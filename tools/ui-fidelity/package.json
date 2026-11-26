@@ -1,0 +1,14 @@
+{
+  "name": "kitchen-ui-fidelity-gate",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "gate": "node fidelity.mjs fidelity.config.json fidelity-out"
+  },
+  "devDependencies": {
+    "playwright": "1.65.1",
+    "pixelmatch": "8.0.0",
+    "pngjs": "7.0.0",
+    "@axe-core/playwright": "4.14.1"
+  }
+}

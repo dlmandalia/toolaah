@@ -1,0 +1,1 @@
+Source: https://github.com/anthropics/skills (commit e4bb5d9), skills/webapp-testing. Apache-2.0 (LICENSE.txt). Unmodified.

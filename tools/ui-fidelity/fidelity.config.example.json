@@ -1,0 +1,19 @@
+{
+  "prototypeBase": "../05-prototype/screens",
+  "appBase": "http://localhost:5173",
+  "breakpoints": [{"name":"desktop","width":1440,"height":900},{"name":"laptop","width":1280,"height":800},{"name":"tablet","width":768,"height":1024},{"name":"mobile","width":390,"height":844}],
+  "thresholds": {"threshold": 0.1, "maxDiffPixelRatio": 0.001, "axeFail": ["serious","critical"]},
+  "mask": ["[data-dynamic]", ".clock", ".live-price"],
+  "tokenSelectors": ["h1","h2","body","header","nav a","button.primary",".card","input","table th","table td"],
+  "screens": [
+    {"name":"rates","prototype":"index.html","app":"/rates",
+     "states":[
+       {"name":"default"},
+       {"name":"hover-primary","actions":[{"do":"hover","selector":"button.primary"}]},
+       {"name":"focus-input","actions":[{"do":"focus","selector":"input"}]},
+       {"name":"error","actions":[{"do":"fill","selector":"input","value":"abc"},{"do":"press","key":"Enter"}]},
+       {"name":"empty","actions":[{"do":"eval","js":"window.__fixture && window.__fixture('empty')"}]},
+       {"name":"loading","actions":[{"do":"eval","js":"window.__fixture && window.__fixture('loading')"}]}
+     ]}
+  ]
+}

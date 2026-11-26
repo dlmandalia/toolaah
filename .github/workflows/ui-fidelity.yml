@@ -1,0 +1,28 @@
+name: UI fidelity
+on:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  ui-fidelity:
+    name: Match HTML prototype
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.1-noble
+      options: --user 1001 --ipc=host
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install gate deps
+        working-directory: tools/ui-fidelity
+        run: npm ci
+      # If appBase is a URL, start the built app here and wait until it is ready.
+      - name: Run UI fidelity gate
+        run: node tools/ui-fidelity/fidelity.mjs tools/ui-fidelity/fidelity.config.json fidelity-out
+      - name: Upload report and diffs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui-fidelity-report
+          path: fidelity-out
+          if-no-files-found: error

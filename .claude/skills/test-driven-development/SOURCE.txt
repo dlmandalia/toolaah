@@ -1,0 +1,1 @@
+Source: https://github.com/obra/superpowers (commit 22f0b46), skills/test-driven-development. MIT, (c) 2025 Jesse Vincent. Unmodified except the `` name prefix removed.

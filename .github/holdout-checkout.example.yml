@@ -1,0 +1,23 @@
+# PATTERN ONLY - not a live workflow (Actions ignores this file). ADR-009.
+# Enable: copy to .github/workflows/holdout-tests.yml, after the private repo
+# dlmandalia/toolaah-holdout exists and the Actions secret HOLDOUT_DEPLOY_KEY is set
+# (read-only deploy key on toolaah-holdout). Builder sessions never get this key.
+#
+# name: Holdout tests
+# on:
+#   pull_request:
+# jobs:
+#   holdout:
+#     # Secrets are not available to fork PRs; run only for same-repo PRs.
+#     if: github.event.pull_request.head.repo.full_name == github.repository
+#     runs-on: ubuntu-latest
+#     steps:
+#       - uses: actions/checkout@v4
+#       - uses: actions/checkout@v4
+#         with:
+#           repository: dlmandalia/toolaah-holdout
+#           ssh-key: ${{ secrets.HOLDOUT_DEPLOY_KEY }}
+#           path: .holdout-ci          # must be inside the workspace; never under src/
+#       - run: npm ci
+#       - run: npx vitest run --root . .holdout-ci/**/*.holdout.test.ts
+#       # Print only pass/fail and the failing case text; never upload .holdout-ci as an artifact.

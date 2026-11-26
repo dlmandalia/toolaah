@@ -1,0 +1,1527 @@
+{
+ "_note": "Source: design/prototype/screens/index.html (single-page demo). States come from its real screens (login, 11 pages, 10 dialogs, toasts, disabled). It has NO loading state and NO empty-list state (.empty CSS exists but nothing renders it); do not invent them. Breakpoints: CSS breaks at 900 and 650 px. If the built app is not a single page, change `app` paths per screen. Actions use real clicks so they work on prototype and app.",
+ "prototypeBase": "design/prototype/screens",
+ "appBase": "http://localhost:5173",
+ "breakpoints": [
+  {
+   "name": "desktop",
+   "width": 1440,
+   "height": 900
+  },
+  {
+   "name": "laptop",
+   "width": 1280,
+   "height": 900
+  },
+  {
+   "name": "tablet-l",
+   "width": 900,
+   "height": 900
+  },
+  {
+   "name": "tablet",
+   "width": 768,
+   "height": 900
+  },
+  {
+   "name": "phone-l",
+   "width": 650,
+   "height": 900
+  },
+  {
+   "name": "mobile",
+   "width": 390,
+   "height": 900
+  },
+  {
+   "name": "mobile-s",
+   "width": 320,
+   "height": 900
+  }
+ ],
+ "thresholds": {
+  "threshold": 0.1,
+  "maxDiffPixelRatio": 0.001,
+  "axeFail": [
+   "serious",
+   "critical"
+  ]
+ },
+ "mask": [],
+ "tokenSelectors": [
+  "body",
+  "h1",
+  "h2",
+  "h3",
+  "aside strong",
+  "#nav button",
+  "#nav button.active",
+  "button",
+  "button.primary",
+  "input",
+  "select",
+  "label",
+  "header",
+  ".panel",
+  ".notice",
+  ".badge",
+  ".stat",
+  ".eyebrow",
+  ".row",
+  "footer",
+  "#toast",
+  "dialog"
+ ],
+ "screens": [
+  {
+   "name": "login",
+   "prototype": "index.html",
+   "app": "/",
+   "states": [
+    {
+     "name": "default"
+    },
+    {
+     "name": "hover-primary",
+     "actions": [
+      {
+       "do": "hover",
+       "selector": "#loginForm button.primary"
+      }
+     ]
+    },
+    {
+     "name": "focus-email",
+     "actions": [
+      {
+       "do": "focus",
+       "selector": "#loginForm input[type=email]"
+      }
+     ]
+    },
+    {
+     "name": "focus-password",
+     "actions": [
+      {
+       "do": "focus",
+       "selector": "#loginForm input[type=password]"
+      }
+     ]
+    },
+    {
+     "name": "recovery-dialog",
+     "actions": [
+      {
+       "do": "click",
+       "selector": "#loginForm button:text-is(\"Account recovery\")"
+      }
+     ]
+    },
+    {
+     "name": "recovery-focus-token",
+     "actions": [
+      {
+       "do": "click",
+       "selector": "#loginForm button:text-is(\"Account recovery\")"
+      },
+      {
+       "do": "focus",
+       "selector": "dialog input[autocomplete=off]"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "page-overview",
+   "prototype": "index.html",
+   "app": "/",
+   "states": [
+    {
+     "name": "default",
+     "actions": [
+      {
+       "do": "click",
+       "selector": "#loginForm button[type=submit]"
+      }
+     ]
+    },
+    {
+     "name": "hover-primary",
+     "actions": [
+      {
+       "do": "click",
+       "selector": "#loginForm button[type=submit]"
+      },
+      {
+       "do": "hover",
+       "selector": "header button.primary"
+      }
+     ]
+    },
+    {
+     "name": "hover-nav",
+     "actions": [
+      {
+       "do": "click",
+       "selector": "#loginForm button[type=submit]"
+      },
+      {
+       "do": "hover",
+       "selector": "#nav button:not(.active)"
+      }
+     ]
+    },
+    {
+     "name": "focus-nav",
+     "actions": [
+      {
+       "do": "click",
+       "selector": "#loginForm button[type=submit]"
+      },
+      {
+       "do": "focus",
+       "selector": "#nav button.active"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "page-today",
+   "prototype": "index.html",
+   "app": "/",
+   "states": [
+    {
+     "name": "default",
+     "actions": [
+      {
+       "do": "click",
+       "selector": "#loginForm button[type=submit]"
+      },
+      {
+       "do": "click",
+       "selector": "#nav button:text-is(\"Today\")"
+      }
+     ]
+    },
+    {
+     "name": "hover-primary",
+     "actions": [
+      {
+       "do": "click",
+       "selector": "#loginForm button[type=submit]"
+      },
+      {
+       "do": "click",
+       "selector": "#nav button:text-is(\"Today\")"
+      },
+      {
+       "do": "hover",
+       "selector": "header button.primary"
+      }
+     ]
+    },
+    {
+     "name": "hover-nav",
+     "actions": [
+      {
+       "do": "click",
+       "selector": "#loginForm button[type=submit]"
+      },
+      {
+       "do": "click",
+       "selector": "#nav button:text-is(\"Today\")"
+      },
+      {
+       "do": "hover",
+       "selector": "#nav button:not(.active)"
+      }
+     ]
+    },
+    {
+     "name": "focus-nav",
+     "actions": [
+      {
+       "do": "click",
+       "selector": "#loginForm button[type=submit]"
+      },
+      {
+       "do": "click",
+       "selector": "#nav button:text-is(\"Today\")"
+      },
+      {
+       "do": "focus",
+       "selector": "#nav button.active"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "page-gold-ledger",
+   "prototype": "index.html",
+   "app": "/",
+   "states": [
+    {
+     "name": "default",
+     "actions": [
+      {
+       "do": "click",
+       "selector": "#loginForm button[type=submit]"
+      },
+      {
+       "do": "click",
+       "selector": "#nav button:text-is(\"Gold Ledger\")"
+      }
+     ]
+    },
+    {
+     "name": "hover-primary",
+     "actions": [
+      {
+       "do": "click",
+       "selector": "#loginForm button[type=submit]"
+      },
+      {
+       "do": "click",
+       "selector": "#nav button:text-is(\"Gold Ledger\")"
+      },
+      {
+       "do": "hover",
+       "selector": "header button.primary"
+      }
+     ]
+    },
+    {
+     "name": "hover-nav",
+     "actions": [
+      {
+       "do": "click",
+       "selector": "#loginForm button[type=submit]"
+      },
+      {
+       "do": "click",
+       "selector": "#nav button:text-is(\"Gold Ledger\")"
+      },
+      {
+       "do": "hover",
+       "selector": "#nav button:not(.active)"
+      }
+     ]
+    },
+    {
+     "name": "focus-nav",
+     "actions": [
+      {
+       "do": "click",
+       "selector": "#loginForm button[type=submit]"
+      },
+      {
+       "do": "click",
+       "selector": "#nav button:text-is(\"Gold Ledger\")"
+      },
+      {
+       "do": "focus",
+       "selector": "#nav button.active"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "page-silver-ledger",
+   "prototype": "index.html",
+   "app": "/",
+   "states": [
+    {
+     "name": "default",
+     "actions": [
+      {
+       "do": "click",
+       "selector": "#loginForm button[type=submit]"
+      },
+      {
+       "do": "click",
+       "selector": "#nav button:text-is(\"Silver Ledger\")"
+      }
+     ]
+    },
+    {
+     "name": "hover-primary",
+     "actions": [
+      {
+       "do": "click",
+       "selector": "#loginForm button[type=submit]"
+      },
+      {
+       "do": "click",
+       "selector": "#nav button:text-is(\"Silver Ledger\")"
+      },
+      {
+       "do": "hover",
+       "selector": "header button.primary"
+      }
+     ]
+    },
+    {
+     "name": "hover-nav",
+     "actions": [
+      {
+       "do": "click",
+       "selector": "#loginForm button[type=submit]"
+      },
+      {
+       "do": "click",
+       "selector": "#nav button:text-is(\"Silver Ledger\")"
+      },
+      {
+       "do": "hover",
+       "selector": "#nav button:not(.active)"
+      }
+     ]
+    },
+    {
+     "name": "focus-nav",
+     "actions": [
+      {
+       "do": "click",
+       "selector": "#loginForm button[type=submit]"
+      },
+      {
+       "do": "click",
+       "selector": "#nav button:text-is(\"Silver Ledger\")"
+      },
+      {
+       "do": "focus",
+       "selector": "#nav button.active"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "page-reference-rate-pending",
+   "prototype": "index.html",
+   "app": "/",
+   "states": [
+    {
+     "name": "default",
+     "actions": [
+      {
+       "do": "click",
+       "selector": "#loginForm button[type=submit]"
+      },
+      {
+       "do": "click",
+       "selector": "#nav button:text-is(\"Reference Rate Pending\")"
+      }
+     ]
+    },
+    {
+     "name": "hover-primary",
+     "actions": [
+      {
+       "do": "click",
+       "selector": "#loginForm button[type=submit]"
+      },
+      {
+       "do": "click",
+       "selector": "#nav button:text-is(\"Reference Rate Pending\")"
+      },
+      {
+       "do": "hover",
+       "selector": "header button.primary"
+      }
+     ]
+    },
+    {
+     "name": "hover-nav",
+     "actions": [
+      {
+       "do": "click",
+       "selector": "#loginForm button[type=submit]"
+      },
+      {
+       "do": "click",
+       "selector": "#nav button:text-is(\"Reference Rate Pending\")"
+      },
+      {
+       "do": "hover",
+       "selector": "#nav button:not(.active)"
+      }
+     ]
+    },
+    {
+     "name": "focus-nav",
+     "actions": [
+      {
+       "do": "click",
+       "selector": "#loginForm button[type=submit]"
+      },
+      {
+       "do": "click",
+       "selector": "#nav button:text-is(\"Reference Rate Pending\")"
+      },
+      {
+       "do": "focus",
+       "selector": "#nav button.active"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "page-deliveries",
+   "prototype": "index.html",
+   "app": "/",
+   "states": [
+    {
+     "name": "default",
+     "actions": [
+      {
+       "do": "click",
+       "selector": "#loginForm button[type=submit]"
+      },
+      {
+       "do": "click",
+       "selector": "#nav button:text-is(\"Delivery Dashboard\")"
+      }
+     ]
+    },
+    {
+     "name": "hover-primary",
+     "actions": [
+      {
+       "do": "click",
+       "selector": "#loginForm button[type=submit]"
+      },
+      {
+       "do": "click",
+       "selector": "#nav button:text-is(\"Delivery Dashboard\")"
+      },
+      {
+       "do": "hover",
+       "selector": "header button.primary"
+      }
+     ]
+    },
+    {
+     "name": "hover-nav",
+     "actions": [
+      {
+       "do": "click",
+       "selector": "#loginForm button[type=submit]"
+      },
+      {
+       "do": "click",
+       "selector": "#nav button:text-is(\"Delivery Dashboard\")"
+      },
+      {
+       "do": "hover",
+       "selector": "#nav button:not(.active)"
+      }
+     ]
+    },
+    {
+     "name": "focus-nav",
+     "actions": [
+      {
+       "do": "click",
+       "selector": "#loginForm button[type=submit]"
+      },
+      {
+       "do": "click",
+       "selector": "#nav button:text-is(\"Delivery Dashboard\")"
+      },
+      {
+       "do": "focus",
+       "selector": "#nav button.active"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "page-received-and-due",
+   "prototype": "index.html",
+   "app": "/",
+   "states": [
+    {
+     "name": "default",
+     "actions": [
+      {
+       "do": "click",
+       "selector": "#loginForm button[type=submit]"
+      },
+      {
+       "do": "click",
+       "selector": "#nav button:text-is(\"Received & Due\")"
+      }
+     ]
+    },
+    {
+     "name": "hover-primary",
+     "actions": [
+      {
+       "do": "click",
+       "selector": "#loginForm button[type=submit]"
+      },
+      {
+       "do": "click",
+       "selector": "#nav button:text-is(\"Received & Due\")"
+      },
+      {
+       "do": "hover",
+       "selector": "header button.primary"
+      }
+     ]
+    },
+    {
+     "name": "hover-nav",
+     "actions": [
+      {
+       "do": "click",
+       "selector": "#loginForm button[type=submit]"
+      },
+      {
+       "do": "click",
+       "selector": "#nav button:text-is(\"Received & Due\")"
+      },
+      {
+       "do": "hover",
+       "selector": "#nav button:not(.active)"
+      }
+     ]
+    },
+    {
+     "name": "focus-nav",
+     "actions": [
+      {
+       "do": "click",
+       "selector": "#loginForm button[type=submit]"
+      },
+      {
+       "do": "click",
+       "selector": "#nav button:text-is(\"Received & Due\")"
+      },
+      {
+       "do": "focus",
+       "selector": "#nav button.active"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "page-stock",
+   "prototype": "index.html",
+   "app": "/",
+   "states": [
+    {
+     "name": "default",
+     "actions": [
+      {
+       "do": "click",
+       "selector": "#loginForm button[type=submit]"
+      },
+      {
+       "do": "click",
+       "selector": "#nav button:text-is(\"Stock\")"
+      }
+     ]
+    },
+    {
+     "name": "hover-primary",
+     "actions": [
+      {
+       "do": "click",
+       "selector": "#loginForm button[type=submit]"
+      },
+      {
+       "do": "click",
+       "selector": "#nav button:text-is(\"Stock\")"
+      },
+      {
+       "do": "hover",
+       "selector": "header button.primary"
+      }
+     ]
+    },
+    {
+     "name": "hover-nav",
+     "actions": [
+      {
+       "do": "click",
+       "selector": "#loginForm button[type=submit]"
+      },
+      {
+       "do": "click",
+       "selector": "#nav button:text-is(\"Stock\")"
+      },
+      {
+       "do": "hover",
+       "selector": "#nav button:not(.active)"
+      }
+     ]
+    },
+    {
+     "name": "focus-nav",
+     "actions": [
+      {
+       "do": "click",
+       "selector": "#loginForm button[type=submit]"
+      },
+      {
+       "do": "click",
+       "selector": "#nav button:text-is(\"Stock\")"
+      },
+      {
+       "do": "focus",
+       "selector": "#nav button.active"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "page-contacts",
+   "prototype": "index.html",
+   "app": "/",
+   "states": [
+    {
+     "name": "default",
+     "actions": [
+      {
+       "do": "click",
+       "selector": "#loginForm button[type=submit]"
+      },
+      {
+       "do": "click",
+       "selector": "#nav button:text-is(\"Contacts\")"
+      }
+     ]
+    },
+    {
+     "name": "hover-primary",
+     "actions": [
+      {
+       "do": "click",
+       "selector": "#loginForm button[type=submit]"
+      },
+      {
+       "do": "click",
+       "selector": "#nav button:text-is(\"Contacts\")"
+      },
+      {
+       "do": "hover",
+       "selector": "header button.primary"
+      }
+     ]
+    },
+    {
+     "name": "hover-nav",
+     "actions": [
+      {
+       "do": "click",
+       "selector": "#loginForm button[type=submit]"
+      },
+      {
+       "do": "click",
+       "selector": "#nav button:text-is(\"Contacts\")"
+      },
+      {
+       "do": "hover",
+       "selector": "#nav button:not(.active)"
+      }
+     ]
+    },
+    {
+     "name": "focus-nav",
+     "actions": [
+      {
+       "do": "click",
+       "selector": "#loginForm button[type=submit]"
+      },
+      {
+       "do": "click",
+       "selector": "#nav button:text-is(\"Contacts\")"
+      },
+      {
+       "do": "focus",
+       "selector": "#nav button.active"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "page-activity-history",
+   "prototype": "index.html",
+   "app": "/",
+   "states": [
+    {
+     "name": "default",
+     "actions": [
+      {
+       "do": "click",
+       "selector": "#loginForm button[type=submit]"
+      },
+      {
+       "do": "click",
+       "selector": "#nav button:text-is(\"Activity history\")"
+      }
+     ]
+    },
+    {
+     "name": "hover-primary",
+     "actions": [
+      {
+       "do": "click",
+       "selector": "#loginForm button[type=submit]"
+      },
+      {
+       "do": "click",
+       "selector": "#nav button:text-is(\"Activity history\")"
+      },
+      {
+       "do": "hover",
+       "selector": "header button.primary"
+      }
+     ]
+    },
+    {
+     "name": "hover-nav",
+     "actions": [
+      {
+       "do": "click",
+       "selector": "#loginForm button[type=submit]"
+      },
+      {
+       "do": "click",
+       "selector": "#nav button:text-is(\"Activity history\")"
+      },
+      {
+       "do": "hover",
+       "selector": "#nav button:not(.active)"
+      }
+     ]
+    },
+    {
+     "name": "focus-nav",
+     "actions": [
+      {
+       "do": "click",
+       "selector": "#loginForm button[type=submit]"
+      },
+      {
+       "do": "click",
+       "selector": "#nav button:text-is(\"Activity history\")"
+      },
+      {
+       "do": "focus",
+       "selector": "#nav button.active"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "page-settings",
+   "prototype": "index.html",
+   "app": "/",
+   "states": [
+    {
+     "name": "default",
+     "actions": [
+      {
+       "do": "click",
+       "selector": "#loginForm button[type=submit]"
+      },
+      {
+       "do": "click",
+       "selector": "#nav button:text-is(\"Settings\")"
+      }
+     ]
+    },
+    {
+     "name": "hover-primary",
+     "actions": [
+      {
+       "do": "click",
+       "selector": "#loginForm button[type=submit]"
+      },
+      {
+       "do": "click",
+       "selector": "#nav button:text-is(\"Settings\")"
+      },
+      {
+       "do": "hover",
+       "selector": "header button.primary"
+      }
+     ]
+    },
+    {
+     "name": "hover-nav",
+     "actions": [
+      {
+       "do": "click",
+       "selector": "#loginForm button[type=submit]"
+      },
+      {
+       "do": "click",
+       "selector": "#nav button:text-is(\"Settings\")"
+      },
+      {
+       "do": "hover",
+       "selector": "#nav button:not(.active)"
+      }
+     ]
+    },
+    {
+     "name": "focus-nav",
+     "actions": [
+      {
+       "do": "click",
+       "selector": "#loginForm button[type=submit]"
+      },
+      {
+       "do": "click",
+       "selector": "#nav button:text-is(\"Settings\")"
+      },
+      {
+       "do": "focus",
+       "selector": "#nav button.active"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "dialogs",
+   "prototype": "index.html",
+   "app": "/",
+   "states": [
+    {
+     "name": "new-booking",
+     "actions": [
+      {
+       "do": "click",
+       "selector": "#loginForm button[type=submit]"
+      },
+      {
+       "do": "click",
+       "selector": "header button:text-is(\"+ New booking\")"
+      }
+     ]
+    },
+    {
+     "name": "new-booking-focus-field",
+     "actions": [
+      {
+       "do": "click",
+       "selector": "#loginForm button[type=submit]"
+      },
+      {
+       "do": "click",
+       "selector": "header button:text-is(\"+ New booking\")"
+      },
+      {
+       "do": "focus",
+       "selector": "dialog input[type=number]"
+      }
+     ]
+    },
+    {
+     "name": "gold-select-inline",
+     "actions": [
+      {
+       "do": "click",
+       "selector": "#loginForm button[type=submit]"
+      },
+      {
+       "do": "click",
+       "selector": "#nav button:text-is(\"Gold Ledger\")"
+      },
+      {
+       "do": "click",
+       "selector": "#content button:text-is(\"Select delivery\")"
+      }
+     ]
+    },
+    {
+     "name": "gold-select-dialog-source",
+     "actions": [
+      {
+       "do": "click",
+       "selector": "#loginForm button[type=submit]"
+      },
+      {
+       "do": "click",
+       "selector": "#nav button:text-is(\"Gold Ledger\")"
+      },
+      {
+       "do": "click",
+       "selector": "#content button:text-is(\"Edit / create gold booking\")"
+      }
+     ]
+    },
+    {
+     "name": "silver-select-inline",
+     "actions": [
+      {
+       "do": "click",
+       "selector": "#loginForm button[type=submit]"
+      },
+      {
+       "do": "click",
+       "selector": "#nav button:text-is(\"Silver Ledger\")"
+      },
+      {
+       "do": "click",
+       "selector": "#content button:text-is(\"Select delivery\")"
+      }
+     ]
+    },
+    {
+     "name": "weight-history",
+     "actions": [
+      {
+       "do": "click",
+       "selector": "#loginForm button[type=submit]"
+      },
+      {
+       "do": "click",
+       "selector": "#nav button:text-is(\"Silver Ledger\")"
+      },
+      {
+       "do": "click",
+       "selector": "#content button:text-is(\"Weight history & apply carried weight\")"
+      }
+     ]
+    },
+    {
+     "name": "settle-weight",
+     "actions": [
+      {
+       "do": "click",
+       "selector": "#loginForm button[type=submit]"
+      },
+      {
+       "do": "click",
+       "selector": "#nav button:text-is(\"Delivery Dashboard\")"
+      },
+      {
+       "do": "click",
+       "selector": "#content button:text-is(\"Settle weight\")"
+      }
+     ]
+    },
+    {
+     "name": "settle-weight-focus",
+     "actions": [
+      {
+       "do": "click",
+       "selector": "#loginForm button[type=submit]"
+      },
+      {
+       "do": "click",
+       "selector": "#nav button:text-is(\"Delivery Dashboard\")"
+      },
+      {
+       "do": "click",
+       "selector": "#content button:text-is(\"Settle weight\")"
+      },
+      {
+       "do": "focus",
+       "selector": "#priced"
+      }
+     ]
+    },
+    {
+     "name": "payment-shortfall",
+     "actions": [
+      {
+       "do": "click",
+       "selector": "#loginForm button[type=submit]"
+      },
+      {
+       "do": "click",
+       "selector": "#nav button:text-is(\"Delivery Dashboard\")"
+      },
+      {
+       "do": "click",
+       "selector": "#content button:text-is(\"Record shortfall release decision\")"
+      }
+     ]
+    },
+    {
+     "name": "documents",
+     "actions": [
+      {
+       "do": "click",
+       "selector": "#loginForm button[type=submit]"
+      },
+      {
+       "do": "click",
+       "selector": "#nav button:text-is(\"Delivery Dashboard\")"
+      },
+      {
+       "do": "click",
+       "selector": "#content button:text-is(\"Documents\")"
+      }
+     ]
+    },
+    {
+     "name": "confirm-receipt",
+     "actions": [
+      {
+       "do": "click",
+       "selector": "#loginForm button[type=submit]"
+      },
+      {
+       "do": "click",
+       "selector": "#nav button:text-is(\"Delivery Dashboard\")"
+      },
+      {
+       "do": "click",
+       "selector": "#content button:text-is(\"Confirm receipt\")"
+      }
+     ]
+    },
+    {
+     "name": "supplier-receipt",
+     "actions": [
+      {
+       "do": "click",
+       "selector": "#loginForm button[type=submit]"
+      },
+      {
+       "do": "click",
+       "selector": "#nav button:text-is(\"Stock\")"
+      },
+      {
+       "do": "click",
+       "selector": "#content button:text-is(\"Supplier receipt\")"
+      }
+     ]
+    },
+    {
+     "name": "api-key-created",
+     "actions": [
+      {
+       "do": "click",
+       "selector": "#loginForm button[type=submit]"
+      },
+      {
+       "do": "click",
+       "selector": "#nav button:text-is(\"Settings\")"
+      },
+      {
+       "do": "click",
+       "selector": "#content button:text-is(\"Create demo API key\")"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "error-and-after-action",
+   "prototype": "index.html",
+   "app": "/",
+   "states": [
+    {
+     "name": "shortfall-decision-recorded",
+     "actions": [
+      {
+       "do": "click",
+       "selector": "#loginForm button[type=submit]"
+      },
+      {
+       "do": "click",
+       "selector": "#nav button:text-is(\"Delivery Dashboard\")"
+      },
+      {
+       "do": "click",
+       "selector": "#content button:text-is(\"Record shortfall release decision\")"
+      },
+      {
+       "do": "fill",
+       "selector": "#decisionReason",
+       "value": "Dealer approved"
+      },
+      {
+       "do": "click",
+       "selector": "dialog button:text-is(\"Record explicit decision\")"
+      }
+     ]
+    },
+    {
+     "name": "documents-issue-enabled",
+     "actions": [
+      {
+       "do": "click",
+       "selector": "#loginForm button[type=submit]"
+      },
+      {
+       "do": "click",
+       "selector": "#nav button:text-is(\"Stock\")"
+      },
+      {
+       "do": "click",
+       "selector": "#content button:text-is(\"Reserve for DL-2041\")"
+      },
+      {
+       "do": "click",
+       "selector": "#nav button:text-is(\"Delivery Dashboard\")"
+      },
+      {
+       "do": "click",
+       "selector": "#content button:text-is(\"Record shortfall release decision\")"
+      },
+      {
+       "do": "fill",
+       "selector": "#decisionReason",
+       "value": "Dealer approved"
+      },
+      {
+       "do": "click",
+       "selector": "dialog button:text-is(\"Record explicit decision\")"
+      },
+      {
+       "do": "click",
+       "selector": "#content button:text-is(\"Documents\")"
+      }
+     ]
+    },
+    {
+     "name": "documents-issued",
+     "actions": [
+      {
+       "do": "click",
+       "selector": "#loginForm button[type=submit]"
+      },
+      {
+       "do": "click",
+       "selector": "#nav button:text-is(\"Stock\")"
+      },
+      {
+       "do": "click",
+       "selector": "#content button:text-is(\"Reserve for DL-2041\")"
+      },
+      {
+       "do": "click",
+       "selector": "#nav button:text-is(\"Delivery Dashboard\")"
+      },
+      {
+       "do": "click",
+       "selector": "#content button:text-is(\"Record shortfall release decision\")"
+      },
+      {
+       "do": "fill",
+       "selector": "#decisionReason",
+       "value": "Dealer approved"
+      },
+      {
+       "do": "click",
+       "selector": "dialog button:text-is(\"Record explicit decision\")"
+      },
+      {
+       "do": "click",
+       "selector": "#content button:text-is(\"Documents\")"
+      },
+      {
+       "do": "click",
+       "selector": "dialog button:text-is(\"Issue demo DO & pro forma\")"
+      }
+     ]
+    },
+    {
+     "name": "stock-disabled-after-issue",
+     "actions": [
+      {
+       "do": "click",
+       "selector": "#loginForm button[type=submit]"
+      },
+      {
+       "do": "click",
+       "selector": "#nav button:text-is(\"Stock\")"
+      },
+      {
+       "do": "click",
+       "selector": "#content button:text-is(\"Reserve for DL-2041\")"
+      },
+      {
+       "do": "click",
+       "selector": "#nav button:text-is(\"Delivery Dashboard\")"
+      },
+      {
+       "do": "click",
+       "selector": "#content button:text-is(\"Record shortfall release decision\")"
+      },
+      {
+       "do": "fill",
+       "selector": "#decisionReason",
+       "value": "Dealer approved"
+      },
+      {
+       "do": "click",
+       "selector": "dialog button:text-is(\"Record explicit decision\")"
+      },
+      {
+       "do": "click",
+       "selector": "#content button:text-is(\"Documents\")"
+      },
+      {
+       "do": "click",
+       "selector": "dialog button:text-is(\"Issue demo DO & pro forma\")"
+      },
+      {
+       "do": "click",
+       "selector": "#nav button:text-is(\"Stock\")"
+      }
+     ]
+    },
+    {
+     "name": "receipt-dialog-enabled",
+     "actions": [
+      {
+       "do": "click",
+       "selector": "#loginForm button[type=submit]"
+      },
+      {
+       "do": "click",
+       "selector": "#nav button:text-is(\"Stock\")"
+      },
+      {
+       "do": "click",
+       "selector": "#content button:text-is(\"Reserve for DL-2041\")"
+      },
+      {
+       "do": "click",
+       "selector": "#nav button:text-is(\"Delivery Dashboard\")"
+      },
+      {
+       "do": "click",
+       "selector": "#content button:text-is(\"Record shortfall release decision\")"
+      },
+      {
+       "do": "fill",
+       "selector": "#decisionReason",
+       "value": "Dealer approved"
+      },
+      {
+       "do": "click",
+       "selector": "dialog button:text-is(\"Record explicit decision\")"
+      },
+      {
+       "do": "click",
+       "selector": "#content button:text-is(\"Documents\")"
+      },
+      {
+       "do": "click",
+       "selector": "dialog button:text-is(\"Issue demo DO & pro forma\")"
+      },
+      {
+       "do": "click",
+       "selector": "#content button:text-is(\"Confirm receipt\")"
+      }
+     ]
+    },
+    {
+     "name": "receipt-missing-ref-toast",
+     "actions": [
+      {
+       "do": "click",
+       "selector": "#loginForm button[type=submit]"
+      },
+      {
+       "do": "click",
+       "selector": "#nav button:text-is(\"Stock\")"
+      },
+      {
+       "do": "click",
+       "selector": "#content button:text-is(\"Reserve for DL-2041\")"
+      },
+      {
+       "do": "click",
+       "selector": "#nav button:text-is(\"Delivery Dashboard\")"
+      },
+      {
+       "do": "click",
+       "selector": "#content button:text-is(\"Record shortfall release decision\")"
+      },
+      {
+       "do": "fill",
+       "selector": "#decisionReason",
+       "value": "Dealer approved"
+      },
+      {
+       "do": "click",
+       "selector": "dialog button:text-is(\"Record explicit decision\")"
+      },
+      {
+       "do": "click",
+       "selector": "#content button:text-is(\"Documents\")"
+      },
+      {
+       "do": "click",
+       "selector": "dialog button:text-is(\"Issue demo DO & pro forma\")"
+      },
+      {
+       "do": "click",
+       "selector": "#content button:text-is(\"Confirm receipt\")"
+      },
+      {
+       "do": "click",
+       "selector": "dialog button:text-is(\"Confirm selected received bars\")"
+      }
+     ]
+    },
+    {
+     "name": "cancel-dialog",
+     "actions": [
+      {
+       "do": "click",
+       "selector": "#loginForm button[type=submit]"
+      },
+      {
+       "do": "click",
+       "selector": "#nav button:text-is(\"Delivery Dashboard\")"
+      },
+      {
+       "do": "click",
+       "selector": "#content button:text-is(\"Documents\")"
+      },
+      {
+       "do": "click",
+       "selector": "dialog button:text-is(\"Cancellation process\")"
+      }
+     ]
+    },
+    {
+     "name": "cancel-no-reason-toast",
+     "actions": [
+      {
+       "do": "click",
+       "selector": "#loginForm button[type=submit]"
+      },
+      {
+       "do": "click",
+       "selector": "#nav button:text-is(\"Delivery Dashboard\")"
+      },
+      {
+       "do": "click",
+       "selector": "#content button:text-is(\"Documents\")"
+      },
+      {
+       "do": "click",
+       "selector": "dialog button:text-is(\"Cancellation process\")"
+      },
+      {
+       "do": "click",
+       "selector": "dialog button:text-is(\"Record cancellation\")"
+      }
+     ]
+    },
+    {
+     "name": "stock-reserved",
+     "actions": [
+      {
+       "do": "click",
+       "selector": "#loginForm button[type=submit]"
+      },
+      {
+       "do": "click",
+       "selector": "#nav button:text-is(\"Stock\")"
+      },
+      {
+       "do": "click",
+       "selector": "#content button:text-is(\"Reserve for DL-2041\")"
+      }
+     ]
+    },
+    {
+     "name": "stock-review-toast",
+     "actions": [
+      {
+       "do": "click",
+       "selector": "#loginForm button[type=submit]"
+      },
+      {
+       "do": "click",
+       "selector": "#nav button:text-is(\"Stock\")"
+      },
+      {
+       "do": "click",
+       "selector": "#content button:text-is(\"Review pasted rows\")"
+      }
+     ]
+    },
+    {
+     "name": "contacts-add-toast",
+     "actions": [
+      {
+       "do": "click",
+       "selector": "#loginForm button[type=submit]"
+      },
+      {
+       "do": "click",
+       "selector": "#nav button:text-is(\"Contacts\")"
+      },
+      {
+       "do": "click",
+       "selector": "#content button:text-is(\"Add company or contact\")"
+      }
+     ]
+    },
+    {
+     "name": "settings-key-created-closed",
+     "actions": [
+      {
+       "do": "click",
+       "selector": "#loginForm button[type=submit]"
+      },
+      {
+       "do": "click",
+       "selector": "#nav button:text-is(\"Settings\")"
+      },
+      {
+       "do": "click",
+       "selector": "#content button:text-is(\"Create demo API key\")"
+      },
+      {
+       "do": "click",
+       "selector": "dialog button:text-is(\"Close\")"
+      }
+     ]
+    },
+    {
+     "name": "settings-revoke-dialog",
+     "actions": [
+      {
+       "do": "click",
+       "selector": "#loginForm button[type=submit]"
+      },
+      {
+       "do": "click",
+       "selector": "#nav button:text-is(\"Settings\")"
+      },
+      {
+       "do": "click",
+       "selector": "#content button:text-is(\"Create demo API key\")"
+      },
+      {
+       "do": "click",
+       "selector": "dialog button:text-is(\"Close\")"
+      },
+      {
+       "do": "click",
+       "selector": "#content button:text-is(\"Revoke demo API key\")"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
