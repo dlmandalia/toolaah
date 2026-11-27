@@ -1,0 +1,72 @@
+date: 2026-11-27T21:51:30Z
+uname -a: Linux prediator 6.6.87.2-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Thu Jun  5 18:30:46 UTC 2025 x86_64 x86_64 x86_64 GNU/Linux
+cargo --version: cargo 1.100.0 (3acc79c0c 2026-11-05)
+commit: 49e8ed8
+
+(cargo 'Compiling'/'Checking'/'Blocking' progress lines are omitted in this log)
+# RED: tests/delivery written first; src/delivery/mod.rs was the U0.9 one-line stub
+$ cargo test -p toolaah-vault --locked delivery
+error[E0432]: unresolved import `toolaah_vault::delivery::SendRequest`
+ --> crates/toolaah-vault/tests/delivery/at_fr_92.rs:5:5
+  |
+5 | use toolaah_vault::delivery::SendRequest;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^-----------
+  |                              |
+  |                              no `SendRequest` in `delivery`
+
+error[E0432]: unresolved import `toolaah_vault::delivery::VaultRecord`
+ --> crates/toolaah-vault/tests/delivery/errors.rs:4:5
+  |
+4 | use toolaah_vault::delivery::VaultRecord;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^-----------
+  |                              |
+  |                              no `VaultRecord` in `delivery`
+
+error[E0432]: unresolved imports `toolaah_vault::delivery::Delivery`, `toolaah_vault::delivery::SendRequest`
+ --> crates/toolaah-vault/tests/delivery/port.rs:7:31
+  |
+7 | use toolaah_vault::delivery::{Delivery, SendRequest};
+  |                               ^^^^^^^^  ^^^^^^^^^^^ no `SendRequest` in `delivery`
+  |                               |
+  |                               no `Delivery` in `delivery`
+
+error[E0432]: unresolved imports `toolaah_vault::delivery::Delivery`, `toolaah_vault::delivery::MethodCfg`, `toolaah_vault::delivery::PackSender`, `toolaah_vault::delivery::SendRequest`, `toolaah_vault::delivery::VaultLookup`, `toolaah_vault::delivery::VaultRecord`
+  --> crates/toolaah-vault/tests/delivery/main.rs:19:31
+   |
+19 | use toolaah_vault::delivery::{Delivery, MethodCfg, PackSender, SendRequest, VaultLookup, VaultRecord};
+   |                               ^^^^^^^^  ^^^^^^^^^  ^^^^^^^^^^  ^^^^^^^^^^^  ^^^^^^^^^^^  ^^^^^^^^^^^ no `VaultRecord` in `delivery`
+   |                               |         |          |           |            |
+   |                               |         |          |           |            no `VaultLookup` in `delivery`
+   |                               |         |          |           no `SendRequest` in `delivery`
+   |                               |         |          no `PackSender` in `delivery`
+   |                               |         no `MethodCfg` in `delivery`
+   |                               no `Delivery` in `delivery`
+
+For more information about this error, try `rustc --explain E0432`.
+error: could not compile `toolaah-vault` (test "delivery") due to 4 previous errors
+warning: build failed, waiting for other jobs to finish...
+exit=101
+
+# GREEN: src/delivery/mod.rs implemented
+$ cargo test -p toolaah-vault --locked delivery
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 18.52s
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/50/debug/build/toolaah-vault/1d779e5a3c6ffea1/out/toolaah_vault-1d779e5a3c6ffea1)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/delivery/main.rs (/home/dipen/.cargo-target/50/debug/build/toolaah-vault/5d74fc348ddaa585/out/delivery-5d74fc348ddaa585)
+
+running 3 tests
+test at_fr_92::delivery_at_fr_92_a_each_vault_own_method ... ok
+test port::delivery_implements_port_against_mock ... ok
+test errors::delivery_errors_typed_zero_writes ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+exit=0
+
+$ cargo clippy -p toolaah-vault --locked --all-targets -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 15.44s
+exit=0
