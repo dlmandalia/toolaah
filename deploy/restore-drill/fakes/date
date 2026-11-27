@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Fake date for test.sh, found through PATH. The sandbox is the parent of this script's folder.
+# The clock is state/clock (epoch seconds). Only psql moves it, so reading it writes nothing.
+set -euo pipefail
+S=$(cd -- "$(dirname -- "$0")/.." && pwd)
+envs=$(compgen -e | grep -E '^PG' | paste -sd, - || true)
+{ printf 'date\t'; printf '[%s] ' "$@"; printf '\tenv=%s\n' "$envs"; } >>"$S/calls.log"
+
+now=$(<"$S/state/clock")
+if [[ $# -eq 1 && $1 == +%s ]]; then
+  echo "$now"
+  exit 0
+fi
+for d in /usr/bin /bin; do
+  [[ -x $d/date ]] && exec "$d/date" -d "@$now" "$@"
+done
+exit 1

@@ -1,0 +1,222 @@
+date: 2026-11-27T17:20:25Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 GNU/Linux / Ubuntu 24.04.4 LTS (WSL2, Linux)
+node --version: v22.23.5
+npm --version: 10.9.9
+checkout: factory/123-u1-109-m36-stub working tree (src/, fixtures/, test/ in place)
+
+$ npm --prefix toolaah-gowa-stub test
+
+> test
+> node --test
+
+TAP version 13
+# Subtest: gowa_stub_implements_port_against_mock
+    # Subtest: healthz returns 200 JSON
+    ok 1 - healthz returns 200 JSON
+      ---
+      duration_ms: 34.687482
+      type: 'test'
+      ...
+    # Subtest: three send kinds return unique ids and are recorded in order
+    ok 2 - three send kinds return unique ids and are recorded in order
+      ---
+      duration_ms: 48.466792
+      type: 'test'
+      ...
+    # Subtest: fixture webhook reaches the bridge with the exact JSON
+    ok 3 - fixture webhook reaches the bridge with the exact JSON
+      ---
+      duration_ms: 81.291133
+      type: 'test'
+      ...
+    # Subtest: inline payload webhook reaches the bridge with the exact JSON
+    ok 4 - inline payload webhook reaches the bridge with the exact JSON
+      ---
+      duration_ms: 10.853445
+      type: 'test'
+      ...
+    # Subtest: reset empties the list
+    ok 5 - reset empties the list
+      ---
+      duration_ms: 7.393367
+      type: 'test'
+      ...
+    1..5
+ok 1 - gowa_stub_implements_port_against_mock
+  ---
+  duration_ms: 205.571133
+  type: 'test'
+  ...
+# Subtest: gowa_stub_errors_typed_zero_writes
+    # Subtest: malformed JSON on /send/message -> 400 BAD_JSON
+    ok 1 - malformed JSON on /send/message -> 400 BAD_JSON
+      ---
+      duration_ms: 13.228498
+      type: 'test'
+      ...
+    # Subtest: malformed JSON on reaction -> 400 BAD_JSON
+    ok 2 - malformed JSON on reaction -> 400 BAD_JSON
+      ---
+      duration_ms: 4.299697
+      type: 'test'
+      ...
+    # Subtest: malformed JSON on /test/webhook -> 400 BAD_JSON
+    ok 3 - malformed JSON on /test/webhook -> 400 BAD_JSON
+      ---
+      duration_ms: 4.711506
+      type: 'test'
+      ...
+    # Subtest: message missing -> 400 MISSING_FIELD
+    ok 4 - message missing -> 400 MISSING_FIELD
+      ---
+      duration_ms: 3.461978
+      type: 'test'
+      ...
+    # Subtest: phone missing -> 400 MISSING_FIELD
+    ok 5 - phone missing -> 400 MISSING_FIELD
+      ---
+      duration_ms: 2.979367
+      type: 'test'
+      ...
+    # Subtest: phone not a string -> 400 MISSING_FIELD
+    ok 6 - phone not a string -> 400 MISSING_FIELD
+      ---
+      duration_ms: 2.859464
+      type: 'test'
+      ...
+    # Subtest: reply_message_id not a string -> 400 MISSING_FIELD
+    ok 7 - reply_message_id not a string -> 400 MISSING_FIELD
+      ---
+      duration_ms: 8.590393
+      type: 'test'
+      ...
+    # Subtest: body is an array -> 400 MISSING_FIELD
+    ok 8 - body is an array -> 400 MISSING_FIELD
+      ---
+      duration_ms: 4.203195
+      type: 'test'
+      ...
+    # Subtest: emoji missing -> 400 MISSING_FIELD
+    ok 9 - emoji missing -> 400 MISSING_FIELD
+      ---
+      duration_ms: 4.232996
+      type: 'test'
+      ...
+    # Subtest: webhook with neither -> 400 MISSING_FIELD
+    ok 10 - webhook with neither -> 400 MISSING_FIELD
+      ---
+      duration_ms: 4.082192
+      type: 'test'
+      ...
+    # Subtest: webhook with both -> 400 MISSING_FIELD
+    ok 11 - webhook with both -> 400 MISSING_FIELD
+      ---
+      duration_ms: 3.56868
+      type: 'test'
+      ...
+    # Subtest: webhook payload not an object -> 400 MISSING_FIELD
+    ok 12 - webhook payload not an object -> 400 MISSING_FIELD
+      ---
+      duration_ms: 3.798286
+      type: 'test'
+      ...
+    # Subtest: unknown route -> 404 NOT_FOUND
+    ok 13 - unknown route -> 404 NOT_FOUND
+      ---
+      duration_ms: 2.391054
+      type: 'test'
+      ...
+    # Subtest: unknown nested route -> 404 NOT_FOUND
+    ok 14 - unknown nested route -> 404 NOT_FOUND
+      ---
+      duration_ms: 2.387854
+      type: 'test'
+      ...
+    # Subtest: wrong method on /healthz -> 405 METHOD_NOT_ALLOWED
+    ok 15 - wrong method on /healthz -> 405 METHOD_NOT_ALLOWED
+      ---
+      duration_ms: 4.724007
+      type: 'test'
+      ...
+    # Subtest: wrong method on /send/message -> 405 METHOD_NOT_ALLOWED
+    ok 16 - wrong method on /send/message -> 405 METHOD_NOT_ALLOWED
+      ---
+      duration_ms: 1.878443
+      type: 'test'
+      ...
+    # Subtest: wrong method on reaction -> 405 METHOD_NOT_ALLOWED
+    ok 17 - wrong method on reaction -> 405 METHOD_NOT_ALLOWED
+      ---
+      duration_ms: 1.894642
+      type: 'test'
+      ...
+    # Subtest: wrong method on /test/sends -> 405 METHOD_NOT_ALLOWED
+    ok 18 - wrong method on /test/sends -> 405 METHOD_NOT_ALLOWED
+      ---
+      duration_ms: 2.007345
+      type: 'test'
+      ...
+    # Subtest: traversal fixture name -> 404 UNKNOWN_FIXTURE
+    ok 19 - traversal fixture name -> 404 UNKNOWN_FIXTURE
+      ---
+      duration_ms: 2.778063
+      type: 'test'
+      ...
+    # Subtest: absent fixture -> 404 UNKNOWN_FIXTURE
+    ok 20 - absent fixture -> 404 UNKNOWN_FIXTURE
+      ---
+      duration_ms: 15.282545
+      type: 'test'
+      ...
+    # Subtest: no bridge URL -> 409 NO_BRIDGE_URL
+    ok 21 - no bridge URL -> 409 NO_BRIDGE_URL
+      ---
+      duration_ms: 4.745107
+      type: 'test'
+      ...
+    # Subtest: bridge on a closed port -> 502 BRIDGE_UNREACHABLE
+    ok 22 - bridge on a closed port -> 502 BRIDGE_UNREACHABLE
+      ---
+      duration_ms: 6.552648
+      type: 'test'
+      ...
+    # Subtest: /send/file without a file part -> 400 MISSING_FIELD
+    ok 23 - /send/file without a file part -> 400 MISSING_FIELD
+      ---
+      duration_ms: 5.186517
+      type: 'test'
+      ...
+    # Subtest: /send/file with a non-multipart body -> 400 MISSING_FIELD
+    ok 24 - /send/file with a non-multipart body -> 400 MISSING_FIELD
+      ---
+      duration_ms: 4.118193
+      type: 'test'
+      ...
+    # Subtest: nothing was recorded and the servers are still up
+    ok 25 - nothing was recorded and the servers are still up
+      ---
+      duration_ms: 14.64633
+      type: 'test'
+      ...
+    1..25
+ok 2 - gowa_stub_errors_typed_zero_writes
+  ---
+  duration_ms: 139.906654
+  type: 'test'
+  ...
+# Subtest: AT-NFR-1-a: webhook t0 and send received_at are readable and ordered
+ok 3 - AT-NFR-1-a: webhook t0 and send received_at are readable and ordered
+  ---
+  duration_ms: 49.874324
+  type: 'test'
+  ...
+1..3
+# tests 33
+# suites 0
+# pass 33
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1110.428627
+exit=0
