@@ -14,6 +14,14 @@ secrets/
 .claude/*
 !.claude/skills/
 !.claude/commands/
+!.claude/agents/
 
 fidelity-out/
 .holdout-ci/
+
+# software factory
+/factory/jobs/
+/factory/stop
+/.worktrees/
+__pycache__/
+*.pyc

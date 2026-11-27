@@ -5,7 +5,7 @@ on:
 
 jobs:
   ui-fidelity:
-    name: Match HTML prototype
+    name: ui-fidelity
     runs-on: ubuntu-latest
     timeout-minutes: 30
     container:
@@ -13,14 +13,35 @@ jobs:
       options: --user 1001 --ipc=host
     steps:
       - uses: actions/checkout@v4
+      - name: Detect UI app
+        id: ui
+        run: |
+          if [ -f toolaah-ui/package.json ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "N/A - no UI app yet"
+            echo "present=false" >> "$GITHUB_OUTPUT"
+          fi
       - name: Install gate deps
+        if: steps.ui.outputs.present == 'true'
         working-directory: tools/ui-fidelity
         run: npm ci
-      # If appBase is a URL, start the built app here and wait until it is ready.
+      - name: Install and start the app
+        if: steps.ui.outputs.present == 'true'
+        working-directory: toolaah-ui
+        run: |
+          npm ci
+          nohup npm run dev -- --host 0.0.0.0 --port 5173 > ../app.log 2>&1 &
+          for i in $(seq 1 120); do
+            if curl -fs http://localhost:5173 >/dev/null; then echo "app up after ${i}s"; exit 0; fi
+            sleep 1
+          done
+          echo "app did not open port 5173 within 120 s"; cat ../app.log; exit 1
       - name: Run UI fidelity gate
+        if: steps.ui.outputs.present == 'true'
         run: node tools/ui-fidelity/fidelity.mjs tools/ui-fidelity/fidelity.config.json fidelity-out
       - name: Upload report and diffs
-        if: always()
+        if: always() && steps.ui.outputs.present == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: ui-fidelity-report
