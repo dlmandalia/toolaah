@@ -1,0 +1,8 @@
+# Flow-style service volumes are outside the supported subset.
+services:
+  toolaah-postgres:
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD", "true"]
+volumes:
+  pgdata:
