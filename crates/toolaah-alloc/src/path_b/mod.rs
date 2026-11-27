@@ -1,10 +1,6 @@
 //! M12 Path B: check a hand-made allotment xlsx bar by bar and save every bar pinned (FR-112..114).
-#![deny(
-    clippy::unwrap_used,
-    clippy::expect_used,
-    clippy::panic,
-    clippy::indexing_slicing
-)]
+#![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
+#![deny(clippy::indexing_slicing)]
 // The `Error` shape is fixed by 04-lld/00-error-codes §1 (>= 256 bytes); same allowance as toolaah-ports.
 #![allow(clippy::result_large_err)]
 
