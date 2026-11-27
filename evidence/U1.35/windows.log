@@ -1,0 +1,130 @@
+date: 2026-11-27T22:17:29Z
+os: Microsoft Windows NT 10.0.26300.0 / Microsoft Windows 11 Home Single Language
+shell: Windows PowerShell 5.1.26100.10068
+commit: c5d5b96
+
+PS> where.exe cargo
+INFO: Could not find files for the given pattern(s).
+exit=1
+
+
+WINDOWS-GAP: no Rust toolchain on Windows host
+(native cargo cannot run; the commands run in WSL from PowerShell below, as in evidence/U1.7/windows.log.
+ The native Windows run is the windows-latest leg of .github/workflows/ci.yml on the PR.
+ cargo 'Compiling'/'Checking' lines are omitted.)
+
+# RED: tests first, src/issue/mod.rs still the U0.9 stub (detached checkout of commit 1d10bab at /tmp/u135-red)
+PS> wsl -d Ubuntu --cd /tmp/u135-red -- bash -lc "cargo test -p toolaah-do --locked --test issue"
+error[E0432]: unresolved imports `toolaah_do::issue::DEFAULT_DO_NUMBER_FORMAT`, `toolaah_do::issue::DO_NUMBER_DEFAULT_FORMAT_KEY`, `toolaah_do::issue::DO_NUMBER_FORMAT_KEY`
+ --> crates/toolaah-do/tests/issue/at_fr_100.rs:1:25
+  |
+1 | ...::{DEFAU...ORMAT, DO_NU...T_KEY, DO_NUMBER_FORMAT_KEY};
+  |       ^^^^^...^^^^^  ^^^^^...^^^^^  ^^^^^^^^^^^^^^^^^^^^ no `DO_NUMBER_FORMAT_KEY` in `issue`
+  |       |                         |
+  |       |                         no `DO_NUMBER_DEFAULT_FORMAT_KEY` in `issue`
+  |       no `DEFAULT_DO_NUMBER_FORMAT` in `issue`
+
+error[E0432]: unresolved import `toolaah_do::issue::DoStore`
+ --> crates/toolaah-do/tests/issue/at_fr_25.rs:1:5
+  |
+1 | use toola...Store;
+  |     ^^^^^...-----
+  |                        |
+  |                        no `DoStore` in `issue`
+
+error[E0432]: unresolved imports `toolaah_do::issue::DO_NUMBER_DEFAULT_FORMAT_KEY`, `toolaah_do::issue::DO_NUMBER_FORMAT_KEY`
+ --> crates/toolaah-do/tests/issue/at_fr_94.rs:1:25
+  |
+1 | ...::{DO_NU...T_KEY, DO_NUMBER_FORMAT_KEY};
+  |       ^^^^^...^^^^^  ^^^^^^^^^^^^^^^^^^^^...MBER_FORMAT_KEY` in `issue`
+  |       |
+  |       no `DO_NUMBER_DEFAULT_FORMAT_KEY` in `issue`
+
+error[E0432]: unresolved import `toolaah_do::issue::NumberState`
+ --> crates/toolaah-do/tests/issue/at_fr_99.rs:1:5
+  |
+1 | use toola...State;
+  |     ^^^^^...-----
+  |                        |
+  |                        no `NumberState` in `issue`
+
+error[E0432]: unresolved imports `toolaah_do::issue::DO_NUMBER_DEFAULT_FORMAT_KEY`, `toolaah_do::issue::DO_NUMBER_FORMAT_KEY`, `toolaah_do::issue::NumberState`
+ --> crates/toolaah-do/tests/issue/errors.rs:1:25
+  |
+1 | ...::{DO_NU...T_KEY, DO_NUMBER_FORMAT_KEY...ate};
+  |       ^^^^^...^^^^^  ^^^^^^^^^^^^^^^^^^^^...^^^ no `NumberState` in `issue`
+  |       |                             |
+  |       |                             no `DO_NUMBER_FORMAT_KEY` in `issue`
+  |       no `DO_NUMBER_DEFAULT_FORMAT_KEY` in `issue`
+
+error[E0432]: unresolved import `toolaah_do::issue::TradeTerms`
+ --> crates/toolaah-do/tests/issue/snapshot.rs:1:5
+  |
+1 | use toola...Terms;
+  |     ^^^^^...-----
+  |                        |
+  |                        no `TradeTerms` in `issue`
+
+error[E0432]: unresolved imports `toolaah_do::issue::DO_NUMBER_DEFAULT_FORMAT_KEY`, `toolaah_do::issue::DoIssuer`, `toolaah_do::issue::DoStore`, `toolaah_do::issue::IssuedDo`, `toolaah_do::issue::NewDo`, `toolaah_do::issue::NumberState`, `toolaah_do::issue::Reissue`, `toolaah_do::issue::TradeTerms`
+  --> crates/toolaah-do/tests/issue/main.rs:22:5
+   |
+22 |     DO_NU...T_KEY, DoIssuer, DoStore, IssuedDo, NewDo, NumberState, Reissue,
+   |     ^^^^^...^^^^^  ^^^^^^^^  ^^^^^^^  ^^^^^^^^  ^^^^^  ^^^^^^^^^^^  ^^^^^^^ no `Reissue` in `issue`
+   |     |                             |         |        |         |      |
+   |     |                             |         |        |         |      no `NumberState` in `issue`
+   |     |                             |         |        |         no `NewDo` in `issue`
+   |     |                             |         |        no `IssuedDo` in `issue`
+   |     |                             |         no `DoStore` in `issue`
+   |     |                             no `DoIssuer` in `issue`
+   |     no `DO_NUMBER_DEFAULT_FORMAT_KEY` in `issue`
+23 |     TradeTerms,
+   |     ^^^^^^^^^^ no `TradeTerms` in `issue`
+
+For more information about this error, try `rustc --explain E0432`.
+error: could not compile `toolaah-do` (test "issue") due to 7 previous errors
+exit=101
+
+# GREEN (commit c5d5b96)
+PS> Set-Location C:\toolaah-wt\046-u1-35-m16-toolaah
+
+PS> wsl -d Ubuntu --cd /mnt/c/toolaah-wt/046-u1-35-m16-toolaah -- bash -lc "cargo --version"
+cargo 1.100.0 (3acc79c0c 2026-11-05)
+exit=0
+
+PS> wsl -d Ubuntu --cd /mnt/c/toolaah-wt/046-u1-35-m16-toolaah -- bash -lc "cargo test -p toolaah-do --locked --test issue"
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.56s
+     Running tests/issue/main.rs (~/.cargo-target/48/debug/build/toolaah-do/556863a64613b5e0/out/issue-556863a64613b5e0)
+
+running 7 tests
+test at_fr_25::issue_at_fr_25_a_delivery_needs_do ... ok
+test at_fr_99::issue_at_fr_99_a_edit_burns_suffix ... ok
+test at_fr_94::issue_at_fr_94_a_config_change_doc_same ... ok
+test port::issue_implements_port_against_mock ... ok
+test errors::issue_errors_typed_zero_writes ... ok
+test at_fr_100::issue_at_fr_100_a_number_from_invoice_and_format ... ok
+test snapshot::issue_snapshot_escapes_strings ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+exit=0
+
+PS> wsl -d Ubuntu --cd /mnt/c/toolaah-wt/046-u1-35-m16-toolaah -- bash -lc "cargo nextest run -p toolaah-do --locked -E 'test(/issue/)'"
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 7.27s
+────────────
+ Nextest run ID 624c4aee-5cb6-4e89-a21c-063cc881336a with nextest profile: default
+    Starting 7 tests across 2 binaries
+        PASS [   0.016s] (1/7) toolaah-do::issue at_fr_94::issue_at_fr_94_a_config_change_doc_same
+        PASS [   0.025s] (2/7) toolaah-do::issue at_fr_25::issue_at_fr_25_a_delivery_needs_do
+        PASS [   0.027s] (3/7) toolaah-do::issue errors::issue_errors_typed_zero_writes
+        PASS [   0.027s] (4/7) toolaah-do::issue snapshot::issue_snapshot_escapes_strings
+        PASS [   0.030s] (5/7) toolaah-do::issue at_fr_100::issue_at_fr_100_a_number_from_invoice_and_format
+        PASS [   0.031s] (6/7) toolaah-do::issue at_fr_99::issue_at_fr_99_a_edit_burns_suffix
+        PASS [   0.035s] (7/7) toolaah-do::issue port::issue_implements_port_against_mock
+────────────
+     Summary [   0.036s] 7 tests run: 7 passed, 0 skipped
+exit=0
+
+PS> wsl -d Ubuntu --cd /mnt/c/toolaah-wt/046-u1-35-m16-toolaah -- bash -lc "cargo clippy -p toolaah-do --all-targets --locked -- -D warnings"
+    Blocking waiting for file lock on package cache
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 7.19s
+exit=0
