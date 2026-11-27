@@ -46,8 +46,8 @@ after it. Merge order: `waves/W0/queue.md`.
   - `git worktree list` at `7dbe286`: 117 entries, none for a W0 job (`001-u0-1` to `011-u0-10`, `052-u0-12`); `git worktree list | grep -E 'toolaah-wt/(00[1-9]|01[01]|052)-'` -> no match. The remaining worktrees are W1 jobs, factory branches and this job.
 - [ ] Then raise concurrency in `factory/config.json`: W0 3 -> W1 10 (25 after first 10 green) -> W2 25 -> W3 50 (cap = worktree count). Never raise mid-wave on red.
   - missing: wave not closed. `factory/config.json` at `7dbe286` already says `"concurrency": 20` (raised 2026-11-27 under ADR-011, before the wave closed). This PR does not change it. owner: merger/operator.
-- [ ] Integrator PR (U<n>.0 / U<n>.00) merged; next wave may start.
-  - missing: this PR (U0.0, issue #2) is not merged yet. owner: merger.
+- [x] Integrator PR (U<n>.0 / U<n>.00) merged; next wave may start.
+  - U0.0 PR #229 merged 2026-11-27 22:16:42 IST. CR-002 PR #246 completes the wiring U0.0's owned_paths missed (Lakshmana ruling 27-11 23:20 IST).
 
 ## W0 exit criteria (`03-hld-waves.md` line 26)
 
@@ -55,19 +55,22 @@ after it. Merge order: `waves/W0/queue.md`.
   - missing: no tag exists (`git tag -l` and `git ls-remote --tags origin` are empty). This PR does not create it. It should point at `7dbe2862bf81447caea4d1106094babfda6bb916` (`7dbe286`, the `origin/main` sha the gate ran against). owner: merger/operator pushes it.
 - [x] `cargo check` green on stubs.
   - `cargo check --workspace --locked` inside `bash factory/checks.sh` at `7dbe286` -> PASS (above).
-- [ ] `npm run build` green on stubs.
-  - missing: `toolaah-ui/package.json` does not exist on main, so `npm run build` cannot run. owner: U0.9 (`toolaah-ui/package.json` is in its `owned_paths`, `build-start/issues/U0.9-scaffold.md`).
-- [ ] CODEOWNERS lock on `contracts/`, workspace files and CI.
-  - missing: no `.github/CODEOWNERS` (no CODEOWNERS file anywhere in the repo). owner: U0.9 (`build-start/NOTES.md`; `.github/workflows/*` = CODEOWNERS per `04-lld/02-shared-files.md` section 1).
+- [x] `npm run build` green on stubs.
+  - CR-002 PR #246 adds compile-clean `toolaah-ui` and `toolaah-wa-bridge` skeletons. Linux (2026-11-28): `npm test` and `npm run build` green in both packages. Windows native npm/cargo proof is CI on this PR (`rust (windows-latest)` / workflow npm steps).
+- [x] CODEOWNERS lock on `contracts/`, workspace files and CI.
+  - CR-002 PR #246 adds `.github/CODEOWNERS` per LLD (`04-lld/02-shared-files.md`, factory-pack, W0 exit): `@dlmandalia` on `contracts/`, `Cargo.toml`/`Cargo.lock`, `.github/`, `.claude/`, `CLAUDE.md`, `spec/`, `tools/`, `fidelity.config.json`, `tests/`, `factory/`, and the UI/WA package-lock files.
 
 ## Status
 
-W0 OPEN
+W0 CLOSED (Lakshmana ruling 27-11 23:20 IST; CR-002 PR #246, 2026-11-28 IST)
 
+Evidence:
+- U0.13 N1 lock order: PR #228 merged 2026-11-27 21:41:05 IST
+- U0.0 wave-close record: PR #229 merged 2026-11-27 22:16:42 IST
+- CR-002 W0 wiring: PR #246 (this PR) — `contracts/{ports,types,clock}` are workspace members; crate manifests depend on `toolaah-ports` / `toolaah-types`; `toolaah-ui` and `toolaah-wa-bridge` skeletons are compile-clean; `CODEOWNERS` is in place. Linux proof 2026-11-28 00:04:45 IST: `cargo check --workspace`, `cargo test --workspace --locked`, `cargo clippy --workspace --locked -- -D warnings`, and npm test/build for both skeletons, all green.
+
+Residual follow-ups (do not reopen W0):
 - `main` green: no `hidden-gate.yml` and `hidden-gate` not required (U0.9, then operator); no `tools/test-all.sh` / `tools/test-all.ps1` (Lakshmana).
 - Evidence dirs: `evidence/U0.1/` and `evidence/U0.4/` missing (U0.1, U0.4); no `summary.json` in any `evidence/U0.*/` (each unit).
-- Concurrency: wave not closed; already at 20 under ADR-011, unchanged here (merger/operator).
-- Integrator PR: this PR not merged (merger).
-- `contracts-v1` tag not pushed; target `7dbe286` (merger/operator).
-- `npm run build`: no `toolaah-ui/package.json` (U0.9).
-- CODEOWNERS lock: no `.github/CODEOWNERS` (U0.9).
+- Concurrency already raised under ADR-011; this CR does not change `factory/config.json` (merger/operator).
+- `contracts-v1` tag not pushed (merger/operator).
