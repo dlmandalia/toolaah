@@ -1,0 +1,54 @@
+#!/usr/bin/env bash
+# PATH shim: cargo takes a shared perf.lock so NFR-timed tests (exclusive
+# holders) never run alongside a cargo build. If this invocation itself is
+# an NFR-timed cargo test, take the exclusive path via run-nfr-timed.
+set -euo pipefail
+# Locate the real cargo, skipping this script and other shims in the same dir.
+here=$(cd "$(dirname "$0")" && pwd)
+REAL=""
+IFS=:
+for d in $PATH; do
+  cand="$d/cargo"
+  if [[ -x "$cand" ]]; then
+    cand_dir=$(cd "$(dirname "$cand")" && pwd)
+    if [[ "$cand_dir" != "$here" ]]; then
+      REAL="$cand"
+      break
+    fi
+  fi
+done
+unset IFS
+if [[ -z "$REAL" ]]; then
+  REAL="$HOME/.cargo/bin/cargo"
+fi
+
+# Avoid deadlock if already running under flock on perf.lock
+if [[ -n "${FACTORY_PERF_LOCK_HELD:-}" ]]; then
+  exec "$REAL" "$@"
+fi
+
+is_nfr=0
+if [[ "${FACTORY_NFR_TIMED:-}" == "1" ]]; then
+  is_nfr=1
+fi
+# tag or name filter: nfr_timed / nfr_perf / AT-NFR- (timing ATs)
+for a in "$@"; do
+  case "$a" in
+    *nfr_timed*|*nfr-timed*|*nfr_perf*|*nfr-perf*|*AT-NFR-*) is_nfr=1 ;;
+  esac
+done
+
+export FACTORY_PERF_LOCK_HELD=1
+LOCK=${FACTORY_PERF_LOCK:-$HOME/.toolaah-factory/perf.lock}
+mkdir -p "$(dirname "$LOCK")"
+touch "$LOCK"
+
+if [[ $is_nfr -eq 1 ]]; then
+  wrap=$(dirname "$0")/run-nfr-timed
+  if [[ ! -x "$wrap" ]]; then
+    wrap=/mnt/c/toolaah/factory/bin/run-nfr-timed
+  fi
+  exec "$wrap" -- "$REAL" "$@"
+fi
+
+exec flock -s "$LOCK" "$REAL" "$@"
