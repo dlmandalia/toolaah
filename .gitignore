@@ -23,3 +23,5 @@ fidelity-out/
 /factory/jobs/
 /factory/stop
 /.worktrees/
+__pycache__/
+*.pyc
