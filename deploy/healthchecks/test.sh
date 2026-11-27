@@ -223,7 +223,7 @@ compose 'anchors' 1 ': unsupported yaml: ' "$fx/anchors.yaml"
 report AT-NFR-11-a
 
 # ---------------------------------------- healthchecks_implements_port_against_mock
-got=$(cd "$here" && for f in check-*.sh; do [ -e "$f" ] && f=${f#check-} && echo "${f%.sh}"; done | LC_ALL=C sort)
+got=$(cd "$here" && for f in check-*.sh; do if [ -e "$f" ]; then f=${f#check-} && echo "${f%.sh}"; fi; done | LC_ALL=C sort)
 want=$(tr -d '\r' <"$fx/expected-services.txt" | LC_ALL=C sort)
 [ "$got" = "$want" ] || note_fail "check-*.sh set [${got//$'\n'/ }] != expected [${want//$'\n'/ }]"
 for s in "${http_scripts[@]}"; do
