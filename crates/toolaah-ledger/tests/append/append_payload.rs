@@ -18,14 +18,31 @@ const DIGEST_FULL_PREV_11: &str =
 fn payload(seq: i64, reverses: Option<i64>, event: &toolaah_ports::NewEvent) -> Vec<u8> {
     let arena = Bump::new();
     let mut out = BumpVec::new_in(&arena);
-    canonical_payload_v1(EventSeq::new(seq), reverses.map(EventSeq::new), event, &mut out)
-        .unwrap();
+    canonical_payload_v1(
+        EventSeq::new(seq),
+        reverses.map(EventSeq::new),
+        event,
+        &mut out,
+    )
+    .unwrap();
     out.to_vec()
 }
 
-fn hash(prev: &[u8; 32], seq: i64, reverses: Option<i64>, event: &toolaah_ports::NewEvent) -> [u8; 32] {
+fn hash(
+    prev: &[u8; 32],
+    seq: i64,
+    reverses: Option<i64>,
+    event: &toolaah_ports::NewEvent,
+) -> [u8; 32] {
     let arena = Bump::new();
-    event_hash_v1(prev, EventSeq::new(seq), reverses.map(EventSeq::new), event, &arena).unwrap()
+    event_hash_v1(
+        prev,
+        EventSeq::new(seq),
+        reverses.map(EventSeq::new),
+        event,
+        &arena,
+    )
+    .unwrap()
 }
 
 fn hex(bytes: &[u8]) -> String {
@@ -34,6 +51,7 @@ fn hex(bytes: &[u8]) -> String {
 
 #[test]
 fn payload_v1_minimal_layout() {
+    #[rustfmt::skip]
     let expected: Vec<u8> = [
         &b"toolaah.event.v1"[..],
         &[0, 0, 0, 0, 0, 0, 0, 1],           // seq
@@ -59,6 +77,7 @@ fn payload_v1_minimal_layout() {
 
 #[test]
 fn payload_v1_full_layout() {
+    #[rustfmt::skip]
     let expected: Vec<u8> = [
         &b"toolaah.event.v1"[..],
         &[0, 0, 0, 0, 0, 0, 0, 9],                               // seq
@@ -96,6 +115,7 @@ fn payload_v1_tags_system_and_code() {
     event.source = Source::System;
     event.parse = Some(ParseStamp::new(ParseMethod::Code, 0));
     let bytes = payload(1, None, &event);
+    #[rustfmt::skip]
     let tail: Vec<u8> = [
         &[0, 0, 0, 0, 0, 0, 0, 2][..], b"42",
         &[0x00, 0x00, 0, 0, 0, 1, 0x00],                 // before, after, version, msg_id
@@ -111,8 +131,14 @@ fn payload_v1_tags_system_and_code() {
 
 #[test]
 fn append_hash_v1_pinned_digests() {
-    assert_eq!(hex(&hash(&GENESIS_HASH, 1, None, &minimal_event())), DIGEST_MINIMAL_GENESIS);
-    assert_eq!(hex(&hash(&[0x11; 32], 9, Some(4), &full_event())), DIGEST_FULL_PREV_11);
+    assert_eq!(
+        hex(&hash(&GENESIS_HASH, 1, None, &minimal_event())),
+        DIGEST_MINIMAL_GENESIS
+    );
+    assert_eq!(
+        hex(&hash(&[0x11; 32], 9, Some(4), &full_event())),
+        DIGEST_FULL_PREV_11
+    );
     assert_eq!(GENESIS_HASH, [0u8; 32]);
 }
 
@@ -134,11 +160,20 @@ fn append_hash_v1_swapped_fields_differ() {
     let base = minimal_event();
     let mut swapped = base.clone();
     std::mem::swap(&mut swapped.object_type, &mut swapped.object_id);
-    assert_ne!(hash(&GENESIS_HASH, 1, None, &base), hash(&GENESIS_HASH, 1, None, &swapped));
+    assert_ne!(
+        hash(&GENESIS_HASH, 1, None, &base),
+        hash(&GENESIS_HASH, 1, None, &swapped)
+    );
     let mut a = base.clone();
     a.before = Some("{}".into());
     let mut b = base.clone();
     b.after = Some("{}".into());
-    assert_ne!(hash(&GENESIS_HASH, 1, None, &a), hash(&GENESIS_HASH, 1, None, &b));
-    assert_ne!(hash(&GENESIS_HASH, 1, None, &base), hash(&[1; 32], 1, None, &base));
+    assert_ne!(
+        hash(&GENESIS_HASH, 1, None, &a),
+        hash(&GENESIS_HASH, 1, None, &b)
+    );
+    assert_ne!(
+        hash(&GENESIS_HASH, 1, None, &base),
+        hash(&[1; 32], 1, None, &base)
+    );
 }

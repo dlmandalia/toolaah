@@ -69,8 +69,14 @@ fn at_fr_2_a() {
         // Every NewEvent field is stored unchanged.
         assert_eq!(&row.event, event);
         let arena = Bump::new();
-        let recomputed =
-            event_hash_v1(&row.prev_hash, row.seq, row.reverses_seq, &row.event, &arena).unwrap();
+        let recomputed = event_hash_v1(
+            &row.prev_hash,
+            row.seq,
+            row.reverses_seq,
+            &row.event,
+            &arena,
+        )
+        .unwrap();
         assert_eq!(row.hash, recomputed);
         prev = row.hash;
     }

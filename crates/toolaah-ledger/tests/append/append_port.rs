@@ -48,13 +48,22 @@ async fn record(ledger: &dyn Ledger, event: NewEvent) -> Result<EventSeq, Error>
 fn append_implements_port_against_mock() {
     let db = FakeDb::genesis();
     let real: Arc<dyn Ledger> = Arc::new(FakeLedger { db: db.clone() });
-    assert_eq!(block_on(record(real.as_ref(), minimal_event())), Ok(EventSeq::new(1)));
-    assert_eq!(block_on(record(real.as_ref(), minimal_event())), Ok(EventSeq::new(2)));
+    assert_eq!(
+        block_on(record(real.as_ref(), minimal_event())),
+        Ok(EventSeq::new(1))
+    );
+    assert_eq!(
+        block_on(record(real.as_ref(), minimal_event())),
+        Ok(EventSeq::new(2))
+    );
     assert_eq!(db.committed().events.len(), 2);
     let mut tx: Box<dyn Tx> = Box::new(MockTx::new());
     let err = block_on(real.reverse(&mut tx, EventSeq::new(1), minimal_event())).unwrap_err();
     assert_eq!(err.code, ErrorCode::Internal);
-    assert_eq!(block_on(real.verify_chain()).unwrap_err().code, ErrorCode::Internal);
+    assert_eq!(
+        block_on(real.verify_chain()).unwrap_err().code,
+        ErrorCode::Internal
+    );
 
     let mut mock = MockLedger::new();
     mock.expect_append()

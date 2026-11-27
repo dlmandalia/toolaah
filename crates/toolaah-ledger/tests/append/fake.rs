@@ -159,7 +159,9 @@ impl AppendStore for FakeTx {
     }
 
     fn update_head(&mut self, head: &Head) -> impl Future<Output = Result<(), Error>> + Send {
-        let out = self.enter(Call::UpdateHead).map(|()| self.head = Some(*head));
+        let out = self
+            .enter(Call::UpdateHead)
+            .map(|()| self.head = Some(*head));
         ready(out)
     }
 }
