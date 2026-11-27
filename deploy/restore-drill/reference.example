@@ -1,0 +1,8 @@
+# Restore drill reference: values from the standby as of backup end (latest drill)
+# or as of the marked event (PITR drill). Parsed, never sourced. Placeholder values.
+ledger_last_seq=0
+ledger_last_hash=0000000000000000000000000000000000000000000000000000000000000000
+flush_lsn=0/0
+rows.ledger_events=0
+# PITR reference only: the named restore point to recover to.
+target_name=example_restore_point

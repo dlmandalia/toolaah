@@ -1,0 +1,18 @@
+# Restore drill config: one key=value per line. The drill parses this file; it never sources it.
+# All keys are required. Paths are absolute. Values below are placeholders.
+stanza=toolaah
+pgbackrest_bin=/usr/bin/pgbackrest
+# The pgBackRest config file shipped by the backup unit (U1.105).
+pgbackrest_config=/path/to/pgbackrest.conf
+# Passed as --config-include-path. Mode 700, holding *.conf files of mode 600 with the
+# B2 key id, B2 application key and cipher pass. The drill never reads these files.
+secret_dir=/run/secrets/pgbackrest
+pg_bin_dir=/usr/lib/postgresql/16/bin
+# Throwaway data directory. Created with mode 700 and a .toolaah-restore-drill marker.
+target_dir=/srv/restore-drill/pgdata
+target_port=55432
+db_name=toolaah
+db_user=toolaah
+# Primary and standby: the drill refuses any target that overlaps these.
+protected_data_dirs=/path/to/primary/pgdata,/path/to/standby/pgdata
+protected_ports=5432,5433
