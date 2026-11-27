@@ -167,7 +167,10 @@ impl ReallotStore for FakeStore {
         assert_eq!(trade_id, self.trade_id);
         let current = self.read_set(&s);
         s.last_read_set = Some(read_set.clone());
-        let outcome = s.apply_script.pop_front().unwrap_or(Ok(ApplyOutcome::Applied));
+        let outcome = s
+            .apply_script
+            .pop_front()
+            .unwrap_or(Ok(ApplyOutcome::Applied));
         match outcome {
             Ok(ApplyOutcome::Applied) => {
                 assert_eq!(version, s.version, "apply re-checks the snapshot version");

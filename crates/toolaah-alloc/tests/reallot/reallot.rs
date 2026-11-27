@@ -95,7 +95,10 @@ async fn at_nfr_2_a_i_fast_solve_ok() {
 #[tokio::test]
 async fn at_nfr_2_a_ii_stale_early_resolves_once() {
     let (op, store, engine) = setup(N, &[1], ms(400), Ok(plan(&[3])));
-    store.state().apply_script.push_back(Ok(ApplyOutcome::Stale));
+    store
+        .state()
+        .apply_script
+        .push_back(Ok(ApplyOutcome::Stale));
 
     assert_eq!(op.reallot(trade(), Version::new(N)).await, Ok(()));
     assert_eq!(engine.calls(), 2);
@@ -108,7 +111,10 @@ async fn at_nfr_2_a_ii_stale_early_resolves_once() {
 #[tokio::test]
 async fn at_nfr_2_a_iii_stale_after_soft_cap_is_version_stale() {
     let (op, store, engine) = setup(N, &[1], ms(1500), Ok(plan(&[3])));
-    store.state().apply_script.push_back(Ok(ApplyOutcome::Stale));
+    store
+        .state()
+        .apply_script
+        .push_back(Ok(ApplyOutcome::Stale));
 
     let err = op.reallot(trade(), Version::new(N)).await.err();
 
@@ -122,8 +128,14 @@ async fn at_nfr_2_a_iii_stale_after_soft_cap_is_version_stale() {
 #[tokio::test]
 async fn at_nfr_2_a_iv_stale_twice_caps_at_two_solves() {
     let (op, store, engine) = setup(N, &[1], ms(300), Ok(plan(&[3])));
-    store.state().apply_script.push_back(Ok(ApplyOutcome::Stale));
-    store.state().apply_script.push_back(Ok(ApplyOutcome::Stale));
+    store
+        .state()
+        .apply_script
+        .push_back(Ok(ApplyOutcome::Stale));
+    store
+        .state()
+        .apply_script
+        .push_back(Ok(ApplyOutcome::Stale));
 
     let err = op.reallot(trade(), Version::new(N)).await.err();
 
@@ -260,7 +272,10 @@ async fn reallot_errors_typed_zero_writes() {
     let (op, store, engine) = setup(N, &[1], ms(10), Ok(plan(&[5])));
     store.state().snapshot_err = Some(Error::new(ErrorCode::NotFound, "trade 7"));
     let err = expect_err(op, &store, N, ErrorCode::NotFound, N).await;
-    assert_eq!(err.detail, "trade 7", "snapshot error passes through unchanged");
+    assert_eq!(
+        err.detail, "trade 7",
+        "snapshot error passes through unchanged"
+    );
     assert_eq!(engine.calls(), 0);
 
     // Snapshot older than the requested version.
