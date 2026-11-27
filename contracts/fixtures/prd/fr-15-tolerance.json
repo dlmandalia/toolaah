@@ -1,0 +1,114 @@
+{
+  "id": "AT-FR-15-a",
+  "source": "02-prd.md FR-15",
+  "rule": "A bar whose weight is off the expected weight by more than the commodity tolerance (Ag 0.001 kg, Au 1 g; commodity.weight_tolerance in 0001_unit_commodity.sql) is blocked with 422 / 2004 WEIGHT_TOLERANCE.",
+  "notes": [
+    "Qty values are string i64 at 1e-4 of unit_code: 0.001 kg = 10, 1 g = 10000.",
+    "expected_qty is the weight the bar should have; the 30 kg silver bar is the peti size in 0001_unit_commodity.sql, the 1 kg gold bar is illustrative."
+  ],
+  "cases": [
+    {
+      "name": "silver 0.0011 kg off blocks",
+      "commodity": "silver",
+      "operation": "createReceipt",
+      "tolerance_qty": {
+        "value": "10",
+        "unit_code": "kg"
+      },
+      "expected_qty": {
+        "value": "300000",
+        "unit_code": "kg"
+      },
+      "off_qty": {
+        "value": "11",
+        "unit_code": "kg"
+      },
+      "request": {
+        "bars": [
+          {
+            "bar_no": "AG-0001",
+            "weight": {
+              "value": "300011",
+              "unit_code": "kg"
+            }
+          }
+        ]
+      },
+      "expected": "blocked",
+      "problem": {
+        "type": "urn:toolaah:err:WEIGHT_TOLERANCE",
+        "title": "Bar weight outside commodity tolerance",
+        "status": 422,
+        "code": "WEIGHT_TOLERANCE",
+        "code_num": 2004,
+        "trace_id": "fr15-ag-0011"
+      }
+    },
+    {
+      "name": "gold 1.1 g off blocks",
+      "commodity": "gold",
+      "operation": "createReceipt",
+      "tolerance_qty": {
+        "value": "10000",
+        "unit_code": "g"
+      },
+      "expected_qty": {
+        "value": "10000000",
+        "unit_code": "g"
+      },
+      "off_qty": {
+        "value": "11000",
+        "unit_code": "g"
+      },
+      "request": {
+        "bars": [
+          {
+            "bar_no": "AU-0001",
+            "weight": {
+              "value": "10011000",
+              "unit_code": "g"
+            }
+          }
+        ]
+      },
+      "expected": "blocked",
+      "problem": {
+        "type": "urn:toolaah:err:WEIGHT_TOLERANCE",
+        "title": "Bar weight outside commodity tolerance",
+        "status": 422,
+        "code": "WEIGHT_TOLERANCE",
+        "code_num": 2004,
+        "trace_id": "fr15-au-11"
+      }
+    },
+    {
+      "name": "gold 0.9 g off is accepted",
+      "commodity": "gold",
+      "operation": "createReceipt",
+      "tolerance_qty": {
+        "value": "10000",
+        "unit_code": "g"
+      },
+      "expected_qty": {
+        "value": "10000000",
+        "unit_code": "g"
+      },
+      "off_qty": {
+        "value": "9000",
+        "unit_code": "g"
+      },
+      "request": {
+        "bars": [
+          {
+            "bar_no": "AU-0002",
+            "weight": {
+              "value": "10009000",
+              "unit_code": "g"
+            }
+          }
+        ]
+      },
+      "expected": "accepted"
+    }
+  ]
+}

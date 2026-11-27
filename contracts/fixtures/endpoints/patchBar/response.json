@@ -1,0 +1,9 @@
+{
+  "id": 9001,
+  "version": 2,
+  "bar_no": "S-000123",
+  "weight": {
+    "value": "300010",
+    "unit_code": "kg"
+  }
+}

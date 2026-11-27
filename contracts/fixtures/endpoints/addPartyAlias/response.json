@@ -1,0 +1,11 @@
+{
+  "id": 7,
+  "version": 4,
+  "code": "JJPL",
+  "display_name": "JJ Precious Ltd",
+  "legal_entity_id": 12,
+  "tds_rate_bp": 10,
+  "roles": [
+    "client"
+  ]
+}
