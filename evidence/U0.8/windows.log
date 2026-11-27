@@ -17,3 +17,20 @@ toolaah checks in /mnt/c/toolaah-wt/006-u0-8-m00-toolaah
 toolaah: no Cargo.toml or toolaah-ui yet (pre-scaffold). checks.sh OK.
 toolaah checks passed
 exit=0
+
+===== ROUND 2 =====
+date: 2026-11-27T09:53:48Z
+os: Microsoft Windows NT 10.0.26300.0
+
+PS> where.exe cargo
+INFO: Could not find files for the given pattern(s).
+exit=1
+
+WINDOWS-GAP: no Rust toolchain on Windows host
+WINDOWS-GAP accepted for W0 by Dipen via Lakshmana (feedback-1, 2026-11-27): native Windows cargo test for contracts/types and contracts/clock is not proven here.
+Follow-up: the W0 integrator (U0.10/U0.0) wires the contracts/* crates into CI (root Cargo.toml currently excludes contracts; U0.8 does not edit it).
+
+PS> wsl -d Ubuntu -- bash -lc "bash factory/checks.sh"
+toolaah checks in /mnt/c/toolaah-wt/006-u0-8-m00-toolaah
+toolaah checks passed
+exit=0

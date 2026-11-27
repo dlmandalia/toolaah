@@ -2,7 +2,9 @@
 
 M00 shared value types: `Money` (i64 paise), `Qty` (i64 at 1e-4 of a unit), `UnitFactor`
 (`unit.to_gram` in 1e-4 g), exact unit conversion, rate-basis pricing, whole-rupee rounding,
-typed ids and `Version`. Every operation uses checked integers: no float, no heap in the
+typed ids and `Version`. `value_at_rate` returns `ExactMoney`, an exact `numer / denom` paise
+amount that keeps sub-paise; only its `round_rupee` rounds, once, to the final whole rupee
+(FR-45, owner decision 2026-11-27). Every operation uses checked integers: no float, no heap in the
 conversion and pricing paths, no panic. Failures return the Copy enum `TypesError`.
 
 Design sources: `03-hld-modules.md` (M00), `04-lld/00-contracts-db-domain.md` §1-§5,
