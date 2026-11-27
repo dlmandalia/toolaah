@@ -114,12 +114,12 @@ def job_dir(job_id):
 _locks = {}
 
 
-def load(job_id):
-    """Read a job, holding its lock until this process exits."""
+def load(job_id, lock=True):
+    """Read a job. Writers hold an exclusive flock until exit; readers pass lock=False (queue/summary) so they cannot deadlock a writer or another queue."""
     path = job_dir(job_id) / "job.json"
     if not path.exists():
         die(f"no job {job_id}")
-    if job_id not in _locks:
+    if lock and job_id not in _locks:
         _locks[job_id] = open(job_dir(job_id) / ".lock", "w")
         fcntl.flock(_locks[job_id], fcntl.LOCK_EX)
     return json.loads(path.read_text())
@@ -132,10 +132,10 @@ def save(job):
     tmp.replace(path)
 
 
-def all_jobs():
+def all_jobs(lock=False):
     if not JOBS.exists():
         return []
-    return [load(p.name) for p in sorted(JOBS.iterdir()) if (p / "job.json").exists()]
+    return [load(p.name, lock=lock) for p in sorted(JOBS.iterdir()) if (p / "job.json").exists()]
 
 
 def running(jobs):
@@ -625,11 +625,13 @@ def cmd_queue():
     if STOP.exists():
         print("STOPPED\tfactory/stop exists; start nothing new, end the run")
         return
-    jobs = {j["issue"]: j for j in all_jobs()}
+    jobs = {j["issue"]: j for j in all_jobs(lock=False)}
     # A job is done once its PR is merged on GitHub, which also closes the issue.
-    for j in jobs.values():
+    for issue, j in list(jobs.items()):
         if j["stage"] not in TERMINAL and j["pr"] and pr_state(j) == "MERGED":
-            save(advance(sync(j), "merged"))
+            locked = load(j["id"], lock=True)
+            save(advance(sync(locked), "merged"))
+            jobs[issue] = locked
     issues = gh_json("issue", "list", "--label", LABELS["queue"], "--state", "open",
                      "--limit", "500", "--json", "number,title,labels,body")
     bodies = {i["number"]: i.get("body") or "" for i in issues}
@@ -688,7 +690,13 @@ def cmd_queue():
         else:
             rows.append(row); slots -= 1
             active.append((row[2], m["owned_paths"]))
-    for row in replied_rows + new_rows:
+    def slot_key(row):
+        # W0 (lowest open wave) and jobs with no unmet deps first, so a wave-0
+        # CR such as U0.12 is not starved by W1 pre-stage (those have lower issue numbers).
+        n = row[1]
+        unmet = [d for d in meta(n)["depends_on"] if not is_merged(d)]
+        return (wave.get(n, 99), 1 if unmet else 0, n)
+    for row in sorted(replied_rows + new_rows, key=slot_key):
         why = None
         if row[0] == "new":
             m = meta(row[1])
