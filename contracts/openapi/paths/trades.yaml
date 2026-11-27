@@ -1,0 +1,407 @@
+# Trade paths (M00, U0.1). Referenced from ../core-v1.yaml `paths`; top-level keys are path keys only.
+# Source: 04-lld/00-contracts-api.md §4.
+/trades:
+  post:
+    operationId: createTrade
+    summary: Create a trade.
+    parameters:
+      - $ref: '../core-v1.yaml#/components/parameters/IdempotencyKey'
+      - $ref: '../core-v1.yaml#/components/parameters/XSource'
+      - $ref: '../core-v1.yaml#/components/parameters/XActor'
+      - $ref: '../core-v1.yaml#/components/parameters/XMsgId'
+      - $ref: '../core-v1.yaml#/components/parameters/XParse'
+      - $ref: '../core-v1.yaml#/components/parameters/XElapsedMs'
+      - $ref: '../core-v1.yaml#/components/parameters/XBudgetMs'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../core-v1.yaml#/components/schemas/TradeCreate'
+    responses:
+      '201':
+        description: Trade created (first create).
+        headers:
+          ETag:
+            $ref: '../core-v1.yaml#/components/headers/ETag'
+        content:
+          application/json:
+            schema:
+              $ref: '../core-v1.yaml#/components/schemas/Trade'
+      '200':
+        description: Replay of the same Idempotency-Key after DONE; the stored first body.
+        headers:
+          ETag:
+            $ref: '../core-v1.yaml#/components/headers/ETag'
+          Idempotent-Replay:
+            $ref: '../core-v1.yaml#/components/headers/IdempotentReplay'
+        content:
+          application/json:
+            schema:
+              $ref: '../core-v1.yaml#/components/schemas/Trade'
+      '202':
+        $ref: '../core-v1.yaml#/components/responses/InProgress'
+      '401':
+        $ref: '../core-v1.yaml#/components/responses/UNAUTHORIZED'
+      '409':
+        $ref: '../core-v1.yaml#/components/responses/DUPLICATE_HELD'
+      '422':
+        description: >-
+          1001 VALIDATION: schema/business rule fails; fields[] lists each.
+          1002 AMBIGUOUS: two readings (MCX vs final net); an ask is opened to the
+          group/user, ask_id is set, 0 writes (the M3 `JJPL 1 PETI 150169` case).
+        x-error-codes: [1001, 1002]
+        content:
+          application/problem+json:
+            schema:
+              $ref: '../core-v1.yaml#/components/schemas/Problem'
+      '500':
+        $ref: '../core-v1.yaml#/components/responses/INTERNAL'
+      '503':
+        description: >-
+          3001 QUORUM_LOST: VPS or link out, or no sync standby ack within deadline; no
+          degrade to async. 3004 BUSY: load-shed or permit full. Both set retry_after_ms.
+        x-error-codes: [3001, 3004]
+        content:
+          application/problem+json:
+            schema:
+              $ref: '../core-v1.yaml#/components/schemas/Problem'
+      '504':
+        $ref: '../core-v1.yaml#/components/responses/DEADLINE'
+
+/trades/{id}:
+  parameters:
+    - $ref: '../core-v1.yaml#/components/parameters/Id'
+  get:
+    operationId: getTrade
+    summary: Read a trade.
+    description: >-
+      Poll fallback for the re-allot signal. Clients poll at an interval of 250 ms or
+      less only when SSE (GET /trades/{id}/events) is down or no event arrives in 2 s.
+      `reallot_state` is PENDING or DONE, and ETag bumps on DONE.
+    responses:
+      '200':
+        description: The trade, including `reallot_state`.
+        headers:
+          ETag:
+            $ref: '../core-v1.yaml#/components/headers/ETag'
+        content:
+          application/json:
+            schema:
+              $ref: '../core-v1.yaml#/components/schemas/Trade'
+      '401':
+        $ref: '../core-v1.yaml#/components/responses/UNAUTHORIZED'
+      '404':
+        $ref: '../core-v1.yaml#/components/responses/NOT_FOUND'
+      '500':
+        $ref: '../core-v1.yaml#/components/responses/INTERNAL'
+      '503':
+        $ref: '../core-v1.yaml#/components/responses/BUSY'
+      '504':
+        $ref: '../core-v1.yaml#/components/responses/DEADLINE'
+  patch:
+    operationId: patchTrade
+    summary: Edit a trade (UI save).
+    description: Partial edit. 200 is sent after COMMIT; re-allot runs after COMMIT.
+    parameters:
+      - $ref: '../core-v1.yaml#/components/parameters/IdempotencyKey'
+      - $ref: '../core-v1.yaml#/components/parameters/IfMatch'
+      - $ref: '../core-v1.yaml#/components/parameters/XSource'
+      - $ref: '../core-v1.yaml#/components/parameters/XActor'
+      - $ref: '../core-v1.yaml#/components/parameters/XMsgId'
+      - $ref: '../core-v1.yaml#/components/parameters/XParse'
+      - $ref: '../core-v1.yaml#/components/parameters/XElapsedMs'
+      - $ref: '../core-v1.yaml#/components/parameters/XBudgetMs'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../core-v1.yaml#/components/schemas/TradePatch'
+    responses:
+      '200':
+        description: Save committed, or a replay of the stored first body.
+        headers:
+          ETag:
+            $ref: '../core-v1.yaml#/components/headers/ETag'
+          Idempotent-Replay:
+            $ref: '../core-v1.yaml#/components/headers/IdempotentReplay'
+        content:
+          application/json:
+            schema:
+              $ref: '../core-v1.yaml#/components/schemas/Trade'
+      '202':
+        $ref: '../core-v1.yaml#/components/responses/InProgress'
+      '401':
+        $ref: '../core-v1.yaml#/components/responses/UNAUTHORIZED'
+      '409':
+        description: >-
+          2001 VERSION_STALE: the If-Match version is stale, 0 writes.
+          2005 RELEASED_LOCKED: qty below delivered, or party change with RELEASED rows; 0 writes.
+        x-error-codes: [2001, 2005]
+        content:
+          application/problem+json:
+            schema:
+              $ref: '../core-v1.yaml#/components/schemas/Problem'
+      '422':
+        $ref: '../core-v1.yaml#/components/responses/VALIDATION'
+      '428':
+        $ref: '../core-v1.yaml#/components/responses/PRECONDITION_REQUIRED'
+      '500':
+        $ref: '../core-v1.yaml#/components/responses/INTERNAL'
+      '503':
+        $ref: '../core-v1.yaml#/components/responses/BUSY'
+      '504':
+        $ref: '../core-v1.yaml#/components/responses/DEADLINE'
+
+/trades/{id}/events:
+  parameters:
+    - $ref: '../core-v1.yaml#/components/parameters/Id'
+  get:
+    operationId: streamTradeEvents
+    summary: Re-allot events for a trade (SSE, primary signal).
+    description: |-
+      Server-sent events, the primary re-allot signal; GET /trades/{id} polling is the fallback.
+      - Event name `reallot`.
+      - `id: <trade_id>:<seq>` (seq = alloc-commit event seq).
+      - `data` = `{trade_id, reallot_state, version}` (ReallotEvent).
+      - `retry: 2000`.
+      - Heartbeat comment `: ping` every 15 s.
+      - Reconnect sends `Last-Event-ID`; the server replays ids greater than that, at-least-once.
+      - Cap 32 streams.
+      - The stream holds no DB connection (F12).
+      - Fan-out budget from alloc commit to write: p50 5 / p95 30 / p99 50 / p99.9 200 ms.
+    parameters:
+      - $ref: '../core-v1.yaml#/components/parameters/LastEventId'
+    responses:
+      '200':
+        description: '`text/event-stream` of `reallot` events.'
+        content:
+          text/event-stream:
+            schema:
+              type: string
+              x-event-data:
+                $ref: '../core-v1.yaml#/components/schemas/ReallotEvent'
+      '401':
+        $ref: '../core-v1.yaml#/components/responses/UNAUTHORIZED'
+      '404':
+        $ref: '../core-v1.yaml#/components/responses/NOT_FOUND'
+      '500':
+        $ref: '../core-v1.yaml#/components/responses/INTERNAL'
+      '503':
+        $ref: '../core-v1.yaml#/components/responses/BUSY'
+      '504':
+        $ref: '../core-v1.yaml#/components/responses/DEADLINE'
+
+/trades/{id}/fix:
+  parameters:
+    - $ref: '../core-v1.yaml#/components/parameters/Id'
+  post:
+    operationId: fixTrade
+    summary: Fix the MCX rate of a trade.
+    parameters:
+      - $ref: '../core-v1.yaml#/components/parameters/IdempotencyKey'
+      - $ref: '../core-v1.yaml#/components/parameters/IfMatch'
+      - $ref: '../core-v1.yaml#/components/parameters/XSource'
+      - $ref: '../core-v1.yaml#/components/parameters/XActor'
+      - $ref: '../core-v1.yaml#/components/parameters/XMsgId'
+      - $ref: '../core-v1.yaml#/components/parameters/XParse'
+      - $ref: '../core-v1.yaml#/components/parameters/XElapsedMs'
+      - $ref: '../core-v1.yaml#/components/parameters/XBudgetMs'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [mcx_paise]
+            properties:
+              mcx_paise:
+                $ref: '../core-v1.yaml#/components/schemas/Money'
+    responses:
+      '200':
+        description: Action committed, or a replay of the stored first body.
+        headers:
+          ETag:
+            $ref: '../core-v1.yaml#/components/headers/ETag'
+          Idempotent-Replay:
+            $ref: '../core-v1.yaml#/components/headers/IdempotentReplay'
+        content:
+          application/json:
+            schema:
+              $ref: '../core-v1.yaml#/components/schemas/Trade'
+      '202':
+        $ref: '../core-v1.yaml#/components/responses/InProgress'
+      '401':
+        $ref: '../core-v1.yaml#/components/responses/UNAUTHORIZED'
+      '409':
+        $ref: '../core-v1.yaml#/components/responses/VERSION_STALE'
+      '422':
+        $ref: '../core-v1.yaml#/components/responses/VALIDATION'
+      '428':
+        $ref: '../core-v1.yaml#/components/responses/PRECONDITION_REQUIRED'
+      '500':
+        $ref: '../core-v1.yaml#/components/responses/INTERNAL'
+      '503':
+        $ref: '../core-v1.yaml#/components/responses/BUSY'
+      '504':
+        $ref: '../core-v1.yaml#/components/responses/DEADLINE'
+
+/trades/{id}/cancel:
+  parameters:
+    - $ref: '../core-v1.yaml#/components/parameters/Id'
+  post:
+    operationId: cancelTrade
+    summary: Cancel a trade.
+    parameters:
+      - $ref: '../core-v1.yaml#/components/parameters/IdempotencyKey'
+      - $ref: '../core-v1.yaml#/components/parameters/IfMatch'
+      - $ref: '../core-v1.yaml#/components/parameters/XSource'
+      - $ref: '../core-v1.yaml#/components/parameters/XActor'
+      - $ref: '../core-v1.yaml#/components/parameters/XMsgId'
+      - $ref: '../core-v1.yaml#/components/parameters/XParse'
+      - $ref: '../core-v1.yaml#/components/parameters/XElapsedMs'
+      - $ref: '../core-v1.yaml#/components/parameters/XBudgetMs'
+    requestBody:
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+    responses:
+      '200':
+        description: Action committed, or a replay of the stored first body.
+        headers:
+          ETag:
+            $ref: '../core-v1.yaml#/components/headers/ETag'
+          Idempotent-Replay:
+            $ref: '../core-v1.yaml#/components/headers/IdempotentReplay'
+        content:
+          application/json:
+            schema:
+              $ref: '../core-v1.yaml#/components/schemas/Trade'
+      '202':
+        $ref: '../core-v1.yaml#/components/responses/InProgress'
+      '401':
+        $ref: '../core-v1.yaml#/components/responses/UNAUTHORIZED'
+      '409':
+        $ref: '../core-v1.yaml#/components/responses/VERSION_STALE'
+      '422':
+        $ref: '../core-v1.yaml#/components/responses/VALIDATION'
+      '428':
+        $ref: '../core-v1.yaml#/components/responses/PRECONDITION_REQUIRED'
+      '500':
+        $ref: '../core-v1.yaml#/components/responses/INTERNAL'
+      '503':
+        $ref: '../core-v1.yaml#/components/responses/BUSY'
+      '504':
+        $ref: '../core-v1.yaml#/components/responses/DEADLINE'
+
+/trades/{id}/side-fix:
+  parameters:
+    - $ref: '../core-v1.yaml#/components/parameters/Id'
+  post:
+    operationId: sideFixTrade
+    summary: Correct the side of a trade.
+    parameters:
+      - $ref: '../core-v1.yaml#/components/parameters/IdempotencyKey'
+      - $ref: '../core-v1.yaml#/components/parameters/IfMatch'
+      - $ref: '../core-v1.yaml#/components/parameters/XSource'
+      - $ref: '../core-v1.yaml#/components/parameters/XActor'
+      - $ref: '../core-v1.yaml#/components/parameters/XMsgId'
+      - $ref: '../core-v1.yaml#/components/parameters/XParse'
+      - $ref: '../core-v1.yaml#/components/parameters/XElapsedMs'
+      - $ref: '../core-v1.yaml#/components/parameters/XBudgetMs'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [side]
+            properties:
+              side:
+                type: string
+                enum: [buy, sell]
+    responses:
+      '200':
+        description: Action committed, or a replay of the stored first body.
+        headers:
+          ETag:
+            $ref: '../core-v1.yaml#/components/headers/ETag'
+          Idempotent-Replay:
+            $ref: '../core-v1.yaml#/components/headers/IdempotentReplay'
+        content:
+          application/json:
+            schema:
+              $ref: '../core-v1.yaml#/components/schemas/Trade'
+      '202':
+        $ref: '../core-v1.yaml#/components/responses/InProgress'
+      '401':
+        $ref: '../core-v1.yaml#/components/responses/UNAUTHORIZED'
+      '409':
+        $ref: '../core-v1.yaml#/components/responses/VERSION_STALE'
+      '422':
+        $ref: '../core-v1.yaml#/components/responses/VALIDATION'
+      '428':
+        $ref: '../core-v1.yaml#/components/responses/PRECONDITION_REQUIRED'
+      '500':
+        $ref: '../core-v1.yaml#/components/responses/INTERNAL'
+      '503':
+        $ref: '../core-v1.yaml#/components/responses/BUSY'
+      '504':
+        $ref: '../core-v1.yaml#/components/responses/DEADLINE'
+
+/trades/{id}/premium:
+  parameters:
+    - $ref: '../core-v1.yaml#/components/parameters/Id'
+  post:
+    operationId: setTradePremium
+    summary: Set the premium of a trade.
+    parameters:
+      - $ref: '../core-v1.yaml#/components/parameters/IdempotencyKey'
+      - $ref: '../core-v1.yaml#/components/parameters/IfMatch'
+      - $ref: '../core-v1.yaml#/components/parameters/XSource'
+      - $ref: '../core-v1.yaml#/components/parameters/XActor'
+      - $ref: '../core-v1.yaml#/components/parameters/XMsgId'
+      - $ref: '../core-v1.yaml#/components/parameters/XParse'
+      - $ref: '../core-v1.yaml#/components/parameters/XElapsedMs'
+      - $ref: '../core-v1.yaml#/components/parameters/XBudgetMs'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [premium_paise]
+            properties:
+              premium_paise:
+                $ref: '../core-v1.yaml#/components/schemas/Money'
+    responses:
+      '200':
+        description: Action committed, or a replay of the stored first body.
+        headers:
+          ETag:
+            $ref: '../core-v1.yaml#/components/headers/ETag'
+          Idempotent-Replay:
+            $ref: '../core-v1.yaml#/components/headers/IdempotentReplay'
+        content:
+          application/json:
+            schema:
+              $ref: '../core-v1.yaml#/components/schemas/Trade'
+      '202':
+        $ref: '../core-v1.yaml#/components/responses/InProgress'
+      '401':
+        $ref: '../core-v1.yaml#/components/responses/UNAUTHORIZED'
+      '409':
+        $ref: '../core-v1.yaml#/components/responses/VERSION_STALE'
+      '422':
+        $ref: '../core-v1.yaml#/components/responses/VALIDATION'
+      '428':
+        $ref: '../core-v1.yaml#/components/responses/PRECONDITION_REQUIRED'
+      '500':
+        $ref: '../core-v1.yaml#/components/responses/INTERNAL'
+      '503':
+        $ref: '../core-v1.yaml#/components/responses/BUSY'
+      '504':
+        $ref: '../core-v1.yaml#/components/responses/DEADLINE'

@@ -1,0 +1,631 @@
+# toolaah core API v1 (M00). Sources: 04-lld/00-contracts-api.md §1, §4; 04-lld/00-error-codes.md.
+# Owned by M00, additive only (04-lld/02-shared-files.md §1). Error codes come from ../errors.toml.
+openapi: 3.0.3
+info:
+  title: toolaah core API
+  version: 1.0.0
+  description: |
+    toolaah core HTTP API. Base path `/v1`; path keys below are written without it.
+
+    Wire format
+    - JSON only (`application/json`); errors are RFC 9457 `application/problem+json`.
+    - JSON body limit 512 KB. The 10 MB cap (413 / 1004 `PAYLOAD_TOO_LARGE`) is for streamed files in the docs paths.
+    - Money is a string i64 in paise; qty is a string i64 at 1e-4 of the base unit plus `unit_code`. No floats on the wire.
+
+    Write headers
+    - `Idempotency-Key` on every POST/PATCH. `If-Match: <version>` on PATCH and versioned actions; missing gives 428 / 1006, stale gives 409 / 2001 with 0 writes.
+    - `X-Source`, `X-Actor`, `X-Msg-Id`, `X-Parse`, `X-Elapsed-Ms`, `X-Budget-Ms`. Responses carry `ETag: <version>`.
+    - Replay (NFR-17): same key and DONE gives 200 with the stored first body and `Idempotent-Replay: true`; same key in lease gives 202 `IN_PROGRESS`. Neither is a problem body.
+
+    Clocks
+    - Only relative `X-Elapsed-Ms` (since the bridge t0) and `X-Budget-Ms` travel on the wire, never an absolute time.
+    - Core sets `t0_core = Instant::now() - elapsed` at t2; all core deadlines use `Instant`.
+
+    Server deadlines
+    - claim+202: 300 ms.
+    - UI save: p95 240 ms (cap 300 ms), hard 1.5 s.
+    - Re-allot: p95 about 680 ms (cap 1.5 s), hard 3 s.
+    - 504 / 3003 `DEADLINE` is returned only before BEGIN, never after BEGIN.
+
+    Access
+    - FR-4: there are no role, party-scope or field-level rules. Any WA-group member or UI user may act (FR-5).
+    - FR-1: there are no login, password or session routes. The UI is tailnet-only with no login.
+    - The wa-bridge to core calls carry a bearer token (`bridgeBearer`); a wrong token gives 401 / 1005.
+servers:
+  - url: /v1
+
+# The 12 path files other than trades.yaml and parties.yaml are filled by U0.2
+# (stock, alloc, docs, do, delivery, recon) and U0.3 (wa, asks, settings, vaults,
+# read, extract). Each file must have exactly the top-level path keys referenced
+# here, and nothing else at the top level. Do not edit this map without a CR.
+paths:
+  /trades:
+    $ref: 'paths/trades.yaml#/~1trades'
+  /trades/{id}:
+    $ref: 'paths/trades.yaml#/~1trades~1{id}'
+  /trades/{id}/events:
+    $ref: 'paths/trades.yaml#/~1trades~1{id}~1events'
+  /trades/{id}/fix:
+    $ref: 'paths/trades.yaml#/~1trades~1{id}~1fix'
+  /trades/{id}/cancel:
+    $ref: 'paths/trades.yaml#/~1trades~1{id}~1cancel'
+  /trades/{id}/side-fix:
+    $ref: 'paths/trades.yaml#/~1trades~1{id}~1side-fix'
+  /trades/{id}/premium:
+    $ref: 'paths/trades.yaml#/~1trades~1{id}~1premium'
+  /parties:
+    $ref: 'paths/parties.yaml#/~1parties'
+  /parties/{id}:
+    $ref: 'paths/parties.yaml#/~1parties~1{id}'
+  /parties/{id}/aliases:
+    $ref: 'paths/parties.yaml#/~1parties~1{id}~1aliases'
+  /parties/{id}/numbers:
+    $ref: 'paths/parties.yaml#/~1parties~1{id}~1numbers'
+  /parties/{id}/gst-cos:
+    $ref: 'paths/parties.yaml#/~1parties~1{id}~1gst-cos'
+  /receipts:
+    $ref: 'paths/stock.yaml#/~1receipts'
+  /bars/{id}:
+    $ref: 'paths/stock.yaml#/~1bars~1{id}'
+  /bars/{id}/same-distinct:
+    $ref: 'paths/stock.yaml#/~1bars~1{id}~1same-distinct'
+  /allotments/run:
+    $ref: 'paths/alloc.yaml#/~1allotments~1run'
+  /allotments/manual:
+    $ref: 'paths/alloc.yaml#/~1allotments~1manual'
+  /allotments/impact:
+    $ref: 'paths/alloc.yaml#/~1allotments~1impact'
+  /docs/{id}/v/{n}/file:
+    $ref: 'paths/docs.yaml#/~1docs~1{id}~1v~1{n}~1file'
+  /dos:
+    $ref: 'paths/do.yaml#/~1dos'
+  /dos/{id}/approve:
+    $ref: 'paths/do.yaml#/~1dos~1{id}~1approve'
+  /deliveries:
+    $ref: 'paths/delivery.yaml#/~1deliveries'
+  /recon/eod:
+    $ref: 'paths/recon.yaml#/~1recon~1eod'
+  /asks/{id}/answer:
+    $ref: 'paths/asks.yaml#/~1asks~1{id}~1answer'
+  /settings/{key}:
+    $ref: 'paths/settings.yaml#/~1settings~1{key}'
+  /issuers:
+    $ref: 'paths/settings.yaml#/~1issuers'
+  /templates:
+    $ref: 'paths/settings.yaml#/~1templates'
+  /vaults:
+    $ref: 'paths/vaults.yaml#/~1vaults'
+  /dashboard:
+    $ref: 'paths/read.yaml#/~1dashboard'
+  /status:
+    $ref: 'paths/read.yaml#/~1status'
+  /pending:
+    $ref: 'paths/read.yaml#/~1pending'
+  /events:
+    $ref: 'paths/read.yaml#/~1events'
+  /healthz:
+    $ref: 'paths/read.yaml#/~1healthz'
+  /readyz:
+    $ref: 'paths/read.yaml#/~1readyz'
+  /wa/inbound:
+    $ref: 'paths/wa.yaml#/~1wa~1inbound'
+  /wa/outbox:
+    $ref: 'paths/wa.yaml#/~1wa~1outbox'
+  /wa/outbox/{id}/ack:
+    $ref: 'paths/wa.yaml#/~1wa~1outbox~1{id}~1ack'
+  /extract:
+    $ref: 'paths/extract.yaml#/~1extract'
+
+components:
+  schemas:
+    Money:
+      type: string
+      pattern: '^-?[0-9]{1,19}$'
+      description: Money as a string i64 in paise. No floats.
+      example: '15016900'
+    DecimalE4:
+      type: string
+      pattern: '^-?[0-9]{1,19}$'
+      description: String i64 scaled by 1e-4, used for `*_e4` fields. No floats.
+      example: '23455000'
+    Qty:
+      type: object
+      required: [value, unit_code]
+      properties:
+        value:
+          type: string
+          pattern: '^-?[0-9]{1,19}$'
+          description: String i64 at 1e-4 of the base unit of `unit_code`. No floats.
+        unit_code:
+          type: string
+          description: Unit of `value`.
+    Problem:
+      type: object
+      description: RFC 9457 problem+json. Codes and numbers come from contracts/errors.toml.
+      required: [type, title, status, code, code_num, trace_id]
+      properties:
+        type:
+          type: string
+          pattern: '^urn:toolaah:err:[A-Z_]+$'
+          example: 'urn:toolaah:err:VERSION_STALE'
+        title:
+          type: string
+        status:
+          type: integer
+        code:
+          type: string
+          enum:
+            - VALIDATION
+            - AMBIGUOUS
+            - NOT_FOUND
+            - PAYLOAD_TOO_LARGE
+            - UNAUTHORIZED
+            - PRECONDITION_REQUIRED
+            - VERSION_STALE
+            - DUPLICATE_HELD
+            - BAR_ALLOCATED
+            - WEIGHT_TOLERANCE
+            - RELEASED_LOCKED
+            - BLOCKED_DO
+            - SERIES_CONFLICT
+            - CLAIM_LEASE_LOST
+            - QUORUM_LOST
+            - AI_EXHAUSTED
+            - DEADLINE
+            - BUSY
+            - RETRY_EXHAUSTED
+            - HELD
+            - INTERNAL
+        code_num:
+          type: integer
+        detail:
+          type: string
+        fields:
+          type: array
+          items:
+            type: object
+            required: [path, rule]
+            properties:
+              path:
+                type: string
+              rule:
+                type: string
+        ask_id:
+          type: string
+          description: Set on 1002 AMBIGUOUS and 2002 DUPLICATE_HELD; the ask opened for the group/user.
+        retry_after_ms:
+          type: integer
+          minimum: 0
+          description: Set on 3001 QUORUM_LOST and 3004 BUSY.
+        trace_id:
+          type: string
+    InProgress:
+      type: object
+      required: [state]
+      properties:
+        state:
+          type: string
+          enum: [IN_PROGRESS]
+    ReallotEvent:
+      type: object
+      description: SSE `data` of the `reallot` event on GET /trades/{id}/events.
+      required: [trade_id, reallot_state, version]
+      properties:
+        trade_id:
+          type: integer
+          format: int64
+        reallot_state:
+          type: string
+          enum: [PENDING, DONE]
+        version:
+          type: integer
+          format: int64
+    TradeCreate:
+      type: object
+      required: [side, pricing_type, trade_type, counterparty_id, commodity_id, qty]
+      properties:
+        side:
+          type: string
+          enum: [buy, sell]
+        pricing_type:
+          type: string
+          enum: [FIXED_MCX, UNFIXED_MCX_LATER, OUTRIGHT, SPOT_USD]
+        trade_type:
+          type: string
+        counterparty_id:
+          type: integer
+          format: int64
+        commodity_id:
+          type: integer
+          format: int64
+        qty:
+          $ref: '#/components/schemas/Qty'
+        premium_paise:
+          $ref: '#/components/schemas/Money'
+        mcx_paise:
+          $ref: '#/components/schemas/Money'
+        gst_incl_price_paise:
+          $ref: '#/components/schemas/Money'
+        duty_inr_per_unit_paise:
+          $ref: '#/components/schemas/Money'
+        spot_usd_oz_e4:
+          $ref: '#/components/schemas/DecimalE4'
+        spot_prem_usd_oz_e4:
+          $ref: '#/components/schemas/DecimalE4'
+        fx_usd_inr_e4:
+          $ref: '#/components/schemas/DecimalE4'
+        promised_date:
+          type: string
+          format: date
+    TradePatch:
+      type: object
+      description: Partial trade edit; every field is optional. Sent with If-Match.
+      properties:
+        side:
+          type: string
+          enum: [buy, sell]
+        pricing_type:
+          type: string
+          enum: [FIXED_MCX, UNFIXED_MCX_LATER, OUTRIGHT, SPOT_USD]
+        trade_type:
+          type: string
+        counterparty_id:
+          type: integer
+          format: int64
+        commodity_id:
+          type: integer
+          format: int64
+        qty:
+          $ref: '#/components/schemas/Qty'
+        premium_paise:
+          $ref: '#/components/schemas/Money'
+        mcx_paise:
+          $ref: '#/components/schemas/Money'
+        gst_incl_price_paise:
+          $ref: '#/components/schemas/Money'
+        duty_inr_per_unit_paise:
+          $ref: '#/components/schemas/Money'
+        spot_usd_oz_e4:
+          $ref: '#/components/schemas/DecimalE4'
+        spot_prem_usd_oz_e4:
+          $ref: '#/components/schemas/DecimalE4'
+        fx_usd_inr_e4:
+          $ref: '#/components/schemas/DecimalE4'
+        promised_date:
+          type: string
+          format: date
+    Trade:
+      type: object
+      required: [id, ref, version, side, pricing_type, trade_type, counterparty_id, commodity_id, qty, reallot_state]
+      properties:
+        id:
+          type: integer
+          format: int64
+        ref:
+          type: string
+        version:
+          type: integer
+          format: int64
+        side:
+          type: string
+          enum: [buy, sell]
+        pricing_type:
+          type: string
+          enum: [FIXED_MCX, UNFIXED_MCX_LATER, OUTRIGHT, SPOT_USD]
+        trade_type:
+          type: string
+        counterparty_id:
+          type: integer
+          format: int64
+        commodity_id:
+          type: integer
+          format: int64
+        qty:
+          $ref: '#/components/schemas/Qty'
+        premium_paise:
+          $ref: '#/components/schemas/Money'
+        mcx_paise:
+          $ref: '#/components/schemas/Money'
+        gst_incl_price_paise:
+          $ref: '#/components/schemas/Money'
+        duty_inr_per_unit_paise:
+          $ref: '#/components/schemas/Money'
+        spot_usd_oz_e4:
+          $ref: '#/components/schemas/DecimalE4'
+        spot_prem_usd_oz_e4:
+          $ref: '#/components/schemas/DecimalE4'
+        fx_usd_inr_e4:
+          $ref: '#/components/schemas/DecimalE4'
+        promised_date:
+          type: string
+          format: date
+        reallot_state:
+          type: string
+          enum: [PENDING, DONE]
+          description: Re-allot state after the last save; ETag bumps on DONE.
+    PartyCreate:
+      type: object
+      required: [code, display_name, legal_entity_id]
+      properties:
+        code:
+          type: string
+        display_name:
+          type: string
+        legal_entity_id:
+          type: integer
+          format: int64
+        tds_rate_bp:
+          type: integer
+          description: TDS rate in basis points.
+        roles:
+          type: array
+          items:
+            type: string
+            enum: [client, supplier]
+    Party:
+      type: object
+      required: [id, version, code, display_name, legal_entity_id]
+      properties:
+        id:
+          type: integer
+          format: int64
+        version:
+          type: integer
+          format: int64
+        code:
+          type: string
+        display_name:
+          type: string
+        legal_entity_id:
+          type: integer
+          format: int64
+        tds_rate_bp:
+          type: integer
+          description: TDS rate in basis points.
+        roles:
+          type: array
+          items:
+            type: string
+            enum: [client, supplier]
+
+  parameters:
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      description: Required on every POST/PATCH. Same key and DONE replays the stored first 200 body; same key in lease gives 202.
+      schema:
+        type: string
+    IfMatch:
+      name: If-Match
+      in: header
+      required: true
+      description: 'The `<version>` the client last saw. Missing gives 428 / 1006; stale gives 409 / 2001 with 0 writes.'
+      schema:
+        type: string
+    XSource:
+      name: X-Source
+      in: header
+      required: true
+      schema:
+        type: string
+        enum: [wa, ui]
+    XActor:
+      name: X-Actor
+      in: header
+      required: false
+      description: WA number of the sender, or `ui`.
+      schema:
+        type: string
+    XMsgId:
+      name: X-Msg-Id
+      in: header
+      required: false
+      description: Source WA message id, when the write comes from WA.
+      schema:
+        type: string
+    XParse:
+      name: X-Parse
+      in: header
+      required: false
+      description: '`code` or `ai;provider;model;prompt_ver;schema_ver`.'
+      schema:
+        type: string
+    XElapsedMs:
+      name: X-Elapsed-Ms
+      in: header
+      required: false
+      description: Relative ms since the bridge t0. Never an absolute time.
+      schema:
+        type: integer
+        minimum: 0
+    XBudgetMs:
+      name: X-Budget-Ms
+      in: header
+      required: false
+      description: Relative budget in ms. Never an absolute time.
+      schema:
+        type: integer
+        minimum: 0
+    LastEventId:
+      name: Last-Event-ID
+      in: header
+      required: false
+      description: 'Last SSE id seen, `<trade_id>:<seq>`; the server replays ids greater than it.'
+      schema:
+        type: string
+    Id:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+
+  headers:
+    ETag:
+      description: 'The current `<version>` of the resource.'
+      schema:
+        type: string
+    IdempotentReplay:
+      description: Present on a replay. This 200 is the stored first body for the same Idempotency-Key (NFR-17).
+      schema:
+        type: string
+        enum: ['true']
+
+  responses:
+    InProgress:
+      description: 202 IN_PROGRESS. Same Idempotency-Key is in lease; not a problem body.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/InProgress'
+    VALIDATION:
+      description: '422 / 1001 VALIDATION: schema/business rule fails; fields[] lists each.'
+      x-error-codes: [1001]
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    AMBIGUOUS:
+      description: '422 / 1002 AMBIGUOUS: two readings (MCX vs net, side, party); ask opened, ask_id set, 0 writes.'
+      x-error-codes: [1002]
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    NOT_FOUND:
+      description: '404 / 1003 NOT_FOUND: id unknown.'
+      x-error-codes: [1003]
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    PAYLOAD_TOO_LARGE:
+      description: '413 / 1004 PAYLOAD_TOO_LARGE: body/file > 10 MB.'
+      x-error-codes: [1004]
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    UNAUTHORIZED:
+      description: '401 / 1005 UNAUTHORIZED: bridge bearer token wrong.'
+      x-error-codes: [1005]
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    PRECONDITION_REQUIRED:
+      description: '428 / 1006 PRECONDITION_REQUIRED: edit without If-Match (If-Match is missing).'
+      x-error-codes: [1006]
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    VERSION_STALE:
+      description: '409 / 2001 VERSION_STALE: stale If-Match/expected_version (the version is stale), 0 writes.'
+      x-error-codes: [2001]
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    DUPLICATE_HELD:
+      description: '409 / 2002 DUPLICATE_HELD: 23505 on trade_dup_key_uq (NFR-25); ask opened, ask_id set, 0 writes.'
+      x-error-codes: [2002]
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    BAR_ALLOCATED:
+      description: '409 / 2003 BAR_ALLOCATED: 23505 on allocation_bar_live_uq.'
+      x-error-codes: [2003]
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    WEIGHT_TOLERANCE:
+      description: '422 / 2004 WEIGHT_TOLERANCE: bar outside commodity tolerance.'
+      x-error-codes: [2004]
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    RELEASED_LOCKED:
+      description: '409 / 2005 RELEASED_LOCKED: qty below delivered, or party change with RELEASED rows.'
+      x-error-codes: [2005]
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    BLOCKED_DO:
+      description: '422 / 2006 BLOCKED_DO: DO check or pack part missing.'
+      x-error-codes: [2006]
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    SERIES_CONFLICT:
+      description: '409 / 2007 SERIES_CONFLICT: number reuse attempt.'
+      x-error-codes: [2007]
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    CLAIM_LEASE_LOST:
+      description: '409 / 2008 CLAIM_LEASE_LOST: write txn finds other attempt_id on msg_claim; no write.'
+      x-error-codes: [2008]
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    QUORUM_LOST:
+      description: '503 / 3001 QUORUM_LOST: VPS or link out, or no sync standby ack within deadline; no degrade to async; retry_after_ms set.'
+      x-error-codes: [3001]
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    DEADLINE:
+      description: '504 / 3003 DEADLINE: deadline passed before BEGIN; 0 writes (never after BEGIN).'
+      x-error-codes: [3003]
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    BUSY:
+      description: '503 / 3004 BUSY: load-shed or permit full (core fails fast); retry_after_ms set.'
+      x-error-codes: [3004]
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    RETRY_EXHAUSTED:
+      description: '503 / 3005 RETRY_EXHAUSTED: deadlock/serialization after 1 retry.'
+      x-error-codes: [3005]
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    HELD:
+      description: '503 / 3006 HELD: COMMIT wait not confirmed (deadline or sync-rep warning); not acked; bridge HELD.'
+      x-error-codes: [3006]
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    INTERNAL:
+      description: '500 / 9001 INTERNAL: bug; logged with trace_id; 0 partial state (NFR-18).'
+      x-error-codes: [9001]
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+
+  securitySchemes:
+    bridgeBearer:
+      type: http
+      scheme: bearer
+      description: >-
+        wa-bridge to core only. The token comes from a secret file. A wrong token
+        gives 401 / 1005 UNAUTHORIZED. The UI is tailnet-only with no login, so this
+        scheme is not a global security requirement.
