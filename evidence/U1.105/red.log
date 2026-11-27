@@ -1,0 +1,19 @@
+date: 2026-11-27T17:18:45Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 GNU/Linux / Ubuntu 24.04.4 LTS (WSL2)
+bash: GNU bash, version 5.2.21(1)-release (x86_64-pc-linux-gnu)
+git: git version 2.43.0
+checkout: 03e04de (factory/119-u1-105-m34-deploy), before backup.sh, pgbackrest.conf.tmpl and schedule.cron existed
+
+# test.sh and the stub written first, run before the wrapper, template and schedule existed.
+$ ls deploy/backup
+.gitattributes
+test-fixtures
+test.sh
+
+$ bash deploy/backup/test.sh
+FAIL AT-NFR-8-a: missing pgbackrest.conf.tmpl
+FAIL AT-NFR-6-a: env run exited 127
+FAIL backup_implements_port_against_mock: 'backup --type full' exited 127: bash: /mnt/c/toolaah-wt/119-u1-105-m34-deploy/deploy/backup/backup.sh: No such file or directory
+FAIL backup_errors_typed_zero_writes: no_args exited 127, want 10
+4 test(s) failed
+exit=1
