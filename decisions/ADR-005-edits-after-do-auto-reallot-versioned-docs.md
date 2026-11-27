@@ -26,5 +26,5 @@ Dipen 22:39: edits after allocation or DO are **allowed** (not locked), with aut
 - `/workspace/bullion/no-excel-structure.md` (UI: Edits after allocation or DO; §1.5; §5)
 - `/workspace/bullion/rules/do-invoice-release.md`
 
-## Note (Vishwakarma G3, 27-Nov IST)
-FR-99 (PRD v0.20): an edited DO or proforma vN+1 gets a **new number** from its issuer/FY series; the old number is BURNED and never reused (cancel burns too). Design: `03-hld-channels.md` §4, ADR-016.
+## Note (Vishwakarma G3, amended 27-Nov 18:20 T1)
+FR-99 (PRD v0.27 wins; one rule for DO, PF, CN/DN): **edit keeps the base number + `-Rn`** (77 -> 77-R1 -> 77-R2); vN is SUPERSEDED, read-only for audit; **cancel burns**, never reused; **new** docs take the next `n` per issuer per FY. Design: `03-hld-channels.md` §4, ADR-016, ADR-020.

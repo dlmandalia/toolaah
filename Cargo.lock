@@ -3798,6 +3798,7 @@ dependencies = [
  "async-trait",
  "mockall",
  "tokio",
+ "toolaah-clock",
  "toolaah-ports",
  "toolaah-types",
 ]
@@ -4060,6 +4061,7 @@ dependencies = [
  "proptest",
  "rust_xlsxwriter",
  "serde",
+ "serde_json",
  "toolaah-ports",
  "toolaah-types",
  "typst",
@@ -4074,6 +4076,7 @@ dependencies = [
  "mockall",
  "serde",
  "serde_json",
+ "toml",
  "toolaah-ports",
  "toolaah-types",
 ]
