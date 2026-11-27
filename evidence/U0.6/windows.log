@@ -1,0 +1,21 @@
+date: 2026-11-27T07:34:10Z
+os: Microsoft Windows NT 10.0.26300.0 / Microsoft Windows 11 Home Single Language
+shell: Windows PowerShell 5.1.26100.10068 (pwsh 7 is not installed on this host)
+python --version: Python 3.15.2
+jsonschema: 4.26.0
+
+PS> python evidence\U0.6\check_schemas.py
+PASS schemas_are_valid_draft_2020_12
+PASS site_schema_rejects_env_keys
+PASS settings_ai_chain_default_gpt_6_luna_claude_haiku_local
+PASS AT-NFR-23-a
+PASS wa_schemas_positive_negative
+PASS ai_job_schemas_positive_negative
+PASS event_schema_positive_negative
+exit=0
+
+PS> wsl -d Ubuntu -- bash -lc "bash factory/checks.sh"
+toolaah checks in /mnt/c/toolaah-wt/005-u0-6-m00-json
+toolaah: no Cargo.toml or toolaah-ui yet (pre-scaffold). checks.sh OK.
+toolaah checks passed
+exit=0
