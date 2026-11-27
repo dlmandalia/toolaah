@@ -1,0 +1,104 @@
+date: 2026-11-27T20:13:03Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS (WSL2)
+cargo: cargo 1.100.0 (3acc79c0c 2026-11-05) / rustc 1.100.0 (0ef1bc386 2026-11-09)
+base: 65e7098 (origin/main); src/reallot/mod.rs is the API skeleton whose reallot() returns Err(Internal "not built")
+cargo nextest: not installed on this host; 'cargo test -p toolaah-alloc --test reallot' runs the same reallot::* tests
+
+$ cargo test -p toolaah-alloc --locked --test reallot
+    Blocking waiting for file lock on package cache
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 7.49s
+     Running tests/reallot/main.rs (/home/dipen/.cargo-target/37/debug/build/toolaah-alloc/198e6a002ebb430d/out/reallot-198e6a002ebb430d)
+
+running 9 tests
+test reallot::at_fr_22_a_post_do_swap_reallots_in_one_txn ... FAILED
+test reallot::at_nfr_2_a_iii_stale_after_soft_cap_is_version_stale ... FAILED
+test reallot::reallot_errors_typed_zero_writes ... FAILED
+test reallot::at_nfr_2_a_resolve_rechecks_version_gate ... FAILED
+test reallot::reallot_implements_port_against_mock ... FAILED
+test reallot::at_nfr_2_a_ii_stale_early_resolves_once ... FAILED
+test reallot::at_nfr_2_a_iv_stale_twice_caps_at_two_solves ... FAILED
+test reallot::at_nfr_2_a_v_hard_cap_is_deadline_before_apply ... FAILED
+test reallot::at_nfr_2_a_i_fast_solve_ok ... FAILED
+
+failures:
+
+---- reallot::at_fr_22_a_post_do_swap_reallots_in_one_txn stdout ----
+
+thread 'reallot::at_fr_22_a_post_do_swap_reallots_in_one_txn' (82254) panicked at crates/toolaah-alloc/tests/reallot/reallot.rs:68:5:
+assertion `left == right` failed
+  left: Err(Error { code: Internal, detail: "not built", fields: [], ask_id: None })
+ right: Ok(())
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- reallot::at_nfr_2_a_iii_stale_after_soft_cap_is_version_stale stdout ----
+
+thread 'reallot::at_nfr_2_a_iii_stale_after_soft_cap_is_version_stale' (82257) panicked at crates/toolaah-alloc/tests/reallot/reallot.rs:115:5:
+assertion `left == right` failed
+  left: Some(Internal)
+ right: Some(VersionStale)
+
+---- reallot::reallot_errors_typed_zero_writes stdout ----
+
+thread 'reallot::reallot_errors_typed_zero_writes' (82262) panicked at crates/toolaah-alloc/tests/reallot/reallot.rs:252:5:
+assertion `left == right` failed
+  left: Internal
+ right: NotFound
+
+---- reallot::at_nfr_2_a_resolve_rechecks_version_gate stdout ----
+
+thread 'reallot::at_nfr_2_a_resolve_rechecks_version_gate' (82259) panicked at crates/toolaah-alloc/tests/reallot/reallot.rs:159:5:
+assertion `left == right` failed
+  left: Err(Error { code: Internal, detail: "not built", fields: [], ask_id: None })
+ right: Ok(())
+
+---- reallot::reallot_implements_port_against_mock stdout ----
+
+thread 'reallot::reallot_implements_port_against_mock' (82263) panicked at crates/toolaah-alloc/tests/reallot/reallot.rs:198:5:
+assertion `left == right` failed
+  left: Err(Error { code: Internal, detail: "not built", fields: [], ask_id: None })
+ right: Ok(())
+
+---- reallot::at_nfr_2_a_ii_stale_early_resolves_once stdout ----
+
+thread 'reallot::at_nfr_2_a_ii_stale_early_resolves_once' (82256) panicked at crates/toolaah-alloc/tests/reallot/reallot.rs:100:5:
+assertion `left == right` failed
+  left: Err(Error { code: Internal, detail: "not built", fields: [], ask_id: None })
+ right: Ok(())
+
+---- reallot::at_nfr_2_a_iv_stale_twice_caps_at_two_solves stdout ----
+
+thread 'reallot::at_nfr_2_a_iv_stale_twice_caps_at_two_solves' (82258) panicked at crates/toolaah-alloc/tests/reallot/reallot.rs:130:5:
+assertion `left == right` failed
+  left: Some(Internal)
+ right: Some(VersionStale)
+
+---- reallot::at_nfr_2_a_v_hard_cap_is_deadline_before_apply stdout ----
+
+thread 'reallot::at_nfr_2_a_v_hard_cap_is_deadline_before_apply' (82260) panicked at crates/toolaah-alloc/tests/reallot/reallot.rs:143:5:
+assertion `left == right` failed
+  left: Some(Internal)
+ right: Some(Deadline)
+
+---- reallot::at_nfr_2_a_i_fast_solve_ok stdout ----
+
+thread 'reallot::at_nfr_2_a_i_fast_solve_ok' (82255) panicked at crates/toolaah-alloc/tests/reallot/reallot.rs:88:5:
+assertion `left == right` failed
+  left: Err(Error { code: Internal, detail: "not built", fields: [], ask_id: None })
+ right: Ok(())
+
+
+failures:
+    reallot::at_fr_22_a_post_do_swap_reallots_in_one_txn
+    reallot::at_nfr_2_a_i_fast_solve_ok
+    reallot::at_nfr_2_a_ii_stale_early_resolves_once
+    reallot::at_nfr_2_a_iii_stale_after_soft_cap_is_version_stale
+    reallot::at_nfr_2_a_iv_stale_twice_caps_at_two_solves
+    reallot::at_nfr_2_a_resolve_rechecks_version_gate
+    reallot::at_nfr_2_a_v_hard_cap_is_deadline_before_apply
+    reallot::reallot_errors_typed_zero_writes
+    reallot::reallot_implements_port_against_mock
+
+test result: FAILED. 0 passed; 9 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+error: test failed, to rerun pass `-p toolaah-alloc --test reallot`
+exit=101
