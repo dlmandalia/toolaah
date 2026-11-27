@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:toolaah:schemas:event",
+  "title": "Event record",
+  "description": "Common event record payload (04-lld/00-contracts-db-ledger.md §1; parse stamp from 03-hld-channels.md §3). before, after and unit_snapshot are open objects; per-action bodies are added later. seq, prev_hash and hash are assigned by the DB and are not part of this payload. Additive only once tagged contracts-v1.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["at", "actor", "source", "action", "object_type", "object_id", "before", "after", "version"],
+  "properties": {
+    "at": { "type": "string", "format": "date-time" },
+    "actor": { "type": "string", "minLength": 1 },
+    "source": { "enum": ["wa", "ui", "system"] },
+    "action": { "type": "string", "minLength": 1 },
+    "object_type": { "type": "string", "minLength": 1 },
+    "object_id": { "type": "string", "minLength": 1 },
+    "before": {
+      "description": "Object state before the action, or null. Open object.",
+      "type": ["object", "null"]
+    },
+    "after": {
+      "description": "Object state after the action, or null. Open object.",
+      "type": ["object", "null"]
+    },
+    "version": { "type": "integer", "minimum": 1 },
+    "msg_id": { "type": ["string", "null"] },
+    "parse": {
+      "anyOf": [{ "$ref": "#/$defs/parse" }, { "type": "null" }]
+    },
+    "unit_snapshot": {
+      "description": "Unit settings in force at the time, or null. Open object.",
+      "type": ["object", "null"]
+    },
+    "asset_sha256": {
+      "type": ["string", "null"],
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "reverses_seq": { "type": ["integer", "null"], "minimum": 1 }
+  },
+  "$defs": {
+    "parse": {
+      "description": "How the input was parsed: by code or by AI.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["method", "provider", "model", "prompt_ver", "schema_ver", "rules_ver", "latency_ms"],
+      "properties": {
+        "method": { "enum": ["code", "ai"] },
+        "provider": { "type": ["string", "null"] },
+        "model": { "type": ["string", "null"] },
+        "prompt_ver": { "type": ["string", "null"] },
+        "schema_ver": { "type": ["string", "null"] },
+        "rules_ver": { "type": ["string", "null"] },
+        "latency_ms": { "type": "integer", "minimum": 0 }
+      }
+    }
+  }
+}

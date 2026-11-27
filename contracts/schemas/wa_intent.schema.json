@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:toolaah:schemas:wa_intent",
+  "title": "AI job A: wa_intent",
+  "description": "Output of AI job A, wa_intent (03-hld-channels.md §3). Strict: every key is required, no extra keys, absent values are null. Money is a string i64 in paise and qty a string i64 at 1e-4; no floats (04-lld/00-contracts-api.md §1). Full field names; the compact wire keys are M29's mapping. Additive only once tagged contracts-v1.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "side",
+    "party_raw",
+    "party_match",
+    "commodity",
+    "qty",
+    "unit",
+    "peti",
+    "premium",
+    "mcx",
+    "gst_incl_price",
+    "price_type",
+    "fix_lines",
+    "total_mode",
+    "delivery_hint",
+    "is_limit_order",
+    "reply_to_msg_id",
+    "confidence",
+    "unsure_fields"
+  ],
+  "properties": {
+    "kind": { "type": ["string", "null"] },
+    "side": { "enum": ["buy", "sell", null] },
+    "party_raw": { "type": ["string", "null"] },
+    "party_match": { "type": ["string", "null"] },
+    "commodity": { "type": ["string", "null"] },
+    "qty": {
+      "description": "Quantity, string i64 at 1e-4.",
+      "type": ["string", "null"],
+      "pattern": "^-?[0-9]+$"
+    },
+    "unit": { "type": ["string", "null"] },
+    "peti": { "type": ["integer", "null"], "minimum": 0 },
+    "premium": {
+      "description": "Money, string i64 paise.",
+      "type": ["string", "null"],
+      "pattern": "^-?[0-9]+$"
+    },
+    "mcx": {
+      "description": "Money, string i64 paise.",
+      "type": ["string", "null"],
+      "pattern": "^-?[0-9]+$"
+    },
+    "gst_incl_price": {
+      "description": "Money, string i64 paise.",
+      "type": ["string", "null"],
+      "pattern": "^-?[0-9]+$"
+    },
+    "price_type": { "type": ["string", "null"] },
+    "fix_lines": {
+      "description": "Part-fix lines: a peti count with an MCX price.",
+      "type": ["array", "null"],
+      "items": { "$ref": "#/$defs/fix_line" }
+    },
+    "total_mode": { "type": ["string", "null"] },
+    "delivery_hint": { "type": ["string", "null"] },
+    "is_limit_order": { "type": ["boolean", "null"] },
+    "reply_to_msg_id": { "type": ["string", "null"] },
+    "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+    "unsure_fields": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string" }
+    }
+  },
+  "$defs": {
+    "fix_line": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["peti", "mcx"],
+      "properties": {
+        "peti": { "type": ["integer", "null"], "minimum": 0 },
+        "mcx": {
+          "description": "Money, string i64 paise.",
+          "type": ["string", "null"],
+          "pattern": "^-?[0-9]+$"
+        }
+      }
+    }
+  }
+}

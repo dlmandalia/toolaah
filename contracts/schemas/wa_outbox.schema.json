@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:toolaah:schemas:wa_outbox",
+  "title": "WA outbox page",
+  "description": "Page of WA outbox items the WA bridge pulls from core (04-lld/00-contracts-api.md §2; 04-lld/00-contracts-db-ledger.md §1). The root is the page; each item is $defs/item. Additive only once tagged contracts-v1.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["items", "next_cursor"],
+  "properties": {
+    "items": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/item" }
+    },
+    "next_cursor": {
+      "description": "Cursor for the next page, or null when there is none.",
+      "type": ["string", "null"]
+    }
+  },
+  "$defs": {
+    "item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "chat_jid", "kind", "reply_to"],
+      "properties": {
+        "id": {
+          "description": "Outbox id; the ack is deduped on it.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "chat_jid": { "type": "string", "minLength": 1 },
+        "kind": { "enum": ["reply", "react", "file", "holding"] },
+        "reply_to": {
+          "description": "msg_id this item answers, or null.",
+          "type": ["string", "null"]
+        },
+        "text": { "type": "string" },
+        "emoji": { "type": "string" },
+        "doc_ref": { "type": "string" },
+        "claim_key": { "type": "string" }
+      }
+    }
+  }
+}
