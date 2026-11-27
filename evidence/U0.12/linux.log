@@ -1,0 +1,37 @@
+date: 2026-11-27T13:48:56Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 GNU/Linux / Ubuntu 24.04.4 LTS (WSL2)
+psql --version: psql (PostgreSQL) 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)
+server: PostgreSQL 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit
+postgresql-16 source: Ubuntu noble apt archive debs (postgresql-16, postgresql-client-16, libpq5 16.15-0ubuntu0.24.04.1),
+  extracted with dpkg -x (no root on this host); fresh local cluster (initdb) on localhost:5620, trust auth.
+checkout: 30a8997 (factory/052-u0-12-m00-sql)
+
+$ bash factory/checks.sh
+toolaah checks in /mnt/c/toolaah-wt/052-u0-12-m00-sql
+    ... (cargo check/test compile lines elided; 66 test binaries, all "test result: ok", 0 FAILED)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 6m 16s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 9m 36s
+toolaah checks passed
+exit=0
+
+# Red run before 0007_bar_brand.sql existed: see red.log.
+$ bash evidence/U0.12/check_sql.sh postgresql://postgres@localhost:5620/postgres
+PASS sql_0001_to_0007_and_0010_to_0015_apply
+PASS bar_brand_required_and_norm_is_lower_trim
+PASS dup_key_is_supplier_brand_norm_bar_no
+PASS 0007_refuses_existing_bar_rows
+PASS 0003_unchanged
+exit=0
+
+$ grep -niE "^[^-]*(commodity|drop |type )" contracts/sql/0007_bar_brand.sql
+exit=1 (1 = no match)
+
+$ git diff --exit-code origin/main -- contracts/sql/0003_trade_stock_alloc.sql
+exit=0
+
+$ git diff --name-only origin/main...HEAD
+contracts/sql/0007_bar_brand.sql
+evidence/U0.12/check_sql.sh
+evidence/U0.12/linux.log
+evidence/U0.12/red.log
+evidence/U0.12/windows.log

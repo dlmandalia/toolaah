@@ -1,0 +1,24 @@
+date: 2026-11-27T13:48:32Z
+os: Microsoft Windows [Version 10.0.26300.10075] / MINGW64_NT-10.0-26300 3.6.7-fb42d713.x86_64 x86_64
+shell: Git Bash 5.3.9(1)-release (C:\Program Files\Git\usr\bin\bash.exe)
+psql --version: psql (PostgreSQL) 16.9 (C:\Users\dipen\AppData\Local\Temp\pg16-win\pgsql\bin\psql.exe)
+server: PostgreSQL 16.9, compiled by Visual C++ build 1943, 64-bit
+postgresql: EDB PostgreSQL 16.9 Windows x64 binaries zip (get.enterprisedb.com), extracted to %LOCALAPPDATA%\Temp\pg16-win;
+  fresh native Windows cluster (initdb.exe/pg_ctl.exe) on localhost:5620, trust auth. No WSL involved in the run itself
+  (Git Bash bash.exe and Windows psql.exe/git.exe only).
+git: git version 2.54.0.windows.1, checkout 30a8997, core.autocrlf=true (fresh Windows git clone of the branch into %LOCALAPPDATA%\Temp\u012-win\toolaah)
+
+# The first native run (checkout 63f1fa7) found a portability bug: Windows psql.exe ends rows with CRLF,
+# so the two-row compare in 0007_refuses_existing_bar_rows got [0\r\n1] and FAILed:
+#   expected [0 new columns, 1 row] got [0
+#   1]
+#   FAIL 0007_refuses_existing_bar_rows
+# Fixed by reading both values as one row ("0|1"), commit 30a8997. Re-run:
+
+$ bash evidence/U0.12/check_sql.sh postgresql://postgres@localhost:5620/postgres
+PASS sql_0001_to_0007_and_0010_to_0015_apply
+PASS bar_brand_required_and_norm_is_lower_trim
+PASS dup_key_is_supplier_brand_norm_bar_no
+PASS 0007_refuses_existing_bar_rows
+PASS 0003_unchanged
+exit=0
