@@ -31,6 +31,16 @@ set -euo pipefail
 
 echo "toolaah checks in $PWD"
 
+# Per-job temp dir (03:45): e2e snapshots std::env::temp_dir(), so concurrent
+# jobs must not share /tmp (AT-NFR / U1.82 leak into toolaah-e2e).
+if [ -z "${TMPDIR:-}" ]; then
+  _id="${FACTORY_JOB_ID:-shared}"
+  TMPDIR="${HOME}/.toolaah-factory/tmp/${_id}"
+  mkdir -p "$TMPDIR"
+  export TMPDIR
+fi
+
+
 if [[ -f Cargo.toml ]]; then
   if [[ -f Cargo.lock ]]; then
     _nfr_or_shared cargo check --workspace --locked
