@@ -1,0 +1,96 @@
+date: 2026-11-27T20:51:36Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS (WSL2)
+cargo: cargo 1.100.0 (3acc79c0c 2026-11-05) / rustc 1.100.0 (0ef1bc386 2026-11-09)
+checkout: c4f8f0b (factory/015-u1-4-m03-toolaah)
+
+# compose.test.yml is not in the repo (defects.md D3); the in-memory store needs no database
+
+$ cargo nextest run -p toolaah-idem -E test(/idem/)
+warning: unused dependency `tokio`
+  --> crates/toolaah-idem/Cargo.toml:12:1
+   |
+12 | tokio = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `tokio`
+help: to still use for development builds, move to `dev-dependencies`
+warning: `toolaah-idem` (manifest) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 22.36s
+────────────
+ Nextest run ID 7550ab0e-62e6-41c6-82e5-b4c05d01a670 with nextest profile: default
+    Starting 11 tests across 2 binaries
+        PASS [   0.068s] ( 1/11) toolaah-idem::idem idem_m03::idem_constants
+        PASS [   0.095s] ( 2/11) toolaah-idem::idem idem_m03::idem_claim_never_takes_over
+        PASS [   0.083s] ( 3/11) toolaah-idem::idem idem_m03::idem_service_is_port_object
+        PASS [   0.093s] ( 4/11) toolaah-idem::idem idem_m03::idem_replays_asked_and_failed_without_writes
+        PASS [   0.113s] ( 5/11) toolaah-idem::idem idem_m03::at_nfr_17_a
+        PASS [   0.112s] ( 6/11) toolaah-idem::idem idem_m03::idem_errors_typed_zero_writes
+        PASS [   0.138s] ( 7/11) toolaah-idem::idem idem_m03::at_fr_11_a
+        PASS [   0.124s] ( 8/11) toolaah-idem::idem idem_m03::idem_lease_overflow_is_validation
+        PASS [   0.147s] ( 9/11) toolaah-idem::idem idem_m03::at_nfr_25_a
+        PASS [   0.151s] (10/11) toolaah-idem::idem idem_m03::idem_key_rules
+        PASS [   0.237s] (11/11) toolaah-idem::idem idem_m03::idem_implements_port_against_mock
+────────────
+     Summary [   0.281s] 11 tests run: 11 passed, 0 skipped
+exit=0
+
+$ cargo nextest list -p toolaah-idem -E test(/idem/)
+warning: unused dependency `tokio`
+  --> crates/toolaah-idem/Cargo.toml:12:1
+   |
+12 | tokio = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `tokio`
+help: to still use for development builds, move to `dev-dependencies`
+warning: `toolaah-idem` (manifest) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 10.84s
+toolaah-idem::idem idem_m03::at_fr_11_a
+toolaah-idem::idem idem_m03::at_nfr_17_a
+toolaah-idem::idem idem_m03::at_nfr_25_a
+toolaah-idem::idem idem_m03::idem_claim_never_takes_over
+toolaah-idem::idem idem_m03::idem_constants
+toolaah-idem::idem idem_m03::idem_errors_typed_zero_writes
+toolaah-idem::idem idem_m03::idem_implements_port_against_mock
+toolaah-idem::idem idem_m03::idem_key_rules
+toolaah-idem::idem idem_m03::idem_lease_overflow_is_validation
+toolaah-idem::idem idem_m03::idem_replays_asked_and_failed_without_writes
+toolaah-idem::idem idem_m03::idem_service_is_port_object
+exit=0
+
+$ cargo clippy -p toolaah-idem --all-targets -- -D warnings
+warning: unused dependency `tokio`
+  --> crates/toolaah-idem/Cargo.toml:12:1
+   |
+12 | tokio = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `tokio`
+help: to still use for development builds, move to `dev-dependencies`
+warning: `toolaah-idem` (manifest) generated 1 warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 9.13s
+exit=0
+
+$ grep -rn 'unwrap(\|expect(\|panic!\|todo!\|unimplemented!\|Instant::now\|SystemTime' crates/toolaah-idem/src/idem/
+exit=1 (1 = no match)
+
+$ bash factory/checks.sh  (from the worktree, main checkout's script)
+toolaah checks in /mnt/c/toolaah-wt/015-u1-4-m03-toolaah
+     Running tests/idem/main.rs (/home/dipen/.cargo-target/17/debug/build/toolaah-idem/940143480c6dc89c/out/idem-940143480c6dc89c)
+test idem_m03::idem_constants ... ok
+test idem_m03::idem_claim_never_takes_over ... ok
+test idem_m03::idem_key_rules ... ok
+test idem_m03::at_fr_11_a ... ok
+test idem_m03::at_nfr_17_a ... ok
+test idem_m03::idem_lease_overflow_is_validation ... ok
+test idem_m03::idem_replays_asked_and_failed_without_writes ... ok
+test idem_m03::at_nfr_25_a ... ok
+test idem_m03::idem_errors_typed_zero_writes ... ok
+test idem_m03::idem_service_is_port_object ... ok
+test idem_m03::idem_implements_port_against_mock ... ok
+toolaah checks passed
+    ... (79 "test result: ok" lines, 0 FAILED)
+exit=0
