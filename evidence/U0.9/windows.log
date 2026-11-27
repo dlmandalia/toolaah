@@ -1,0 +1,13 @@
+date: 2026-11-27T08:42:53Z
+os: Microsoft Windows [Version 10.0.26300.10075] (host of the WSL2 run in linux.log)
+rust: none. No native Windows Rust toolchain is installed on this host:
+  $ ls /mnt/c/Users/*/.cargo/bin/cargo.exe   -> No such file or directory
+  $ which cargo.exe                          -> not found
+
+The native Windows proof for U0.9 is the windows-latest leg of the single
+job in .github/workflows/ci.yml on the pull request. It runs the same steps
+as the ubuntu-latest leg:
+  rustup toolchain install   (reads rust-toolchain.toml, 1.100.0)
+  cargo check --workspace --all-targets --locked
+  cargo clippy --workspace --all-targets --locked -- -D warnings
+  cargo test --workspace --locked   (includes the 7 scaffold tests)
