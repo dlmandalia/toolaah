@@ -164,7 +164,7 @@ impl Tx for FakeTx {
             return Err(e.clone());
         }
         let mut st = lock(&self.state);
-        let rows: Vec<SavedRow> = st.staged.drain(..).collect();
+        let rows = std::mem::take(&mut st.staged);
         st.saved.extend(rows);
         st.commits += 1;
         Ok(())

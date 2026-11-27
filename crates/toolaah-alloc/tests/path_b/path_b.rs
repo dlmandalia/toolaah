@@ -458,7 +458,7 @@ async fn path_b_implements_port_against_mock() {
 
 /// A rig with one good line, so failures come from the case under test.
 fn good_rig() -> Rig {
-    let mut rig = Rig::new();
+    let rig = Rig::new();
     rig.store.add_bar("B001", bar(1, 1_000_000));
     rig.store
         .add_trade(USHA, GOLD, trade(101, 20, 1, Some(1), 0));
