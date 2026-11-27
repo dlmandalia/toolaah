@@ -27,3 +27,8 @@
 - Owner: merger / U0.0 (workspace and crate manifests).
 - No code under `crates/toolaah-render/src/do_doc/` or `tests/do_doc/` was
   written in this round.
+
+**Status: resolved** (round 2, 2026-11-28). CR-002 (PR #246, `65e7098` on
+`main`) made `contracts/ports` a workspace member and added `toolaah-ports` to
+`toolaah-render` `[dependencies]`, with the `mock` feature under
+`[dev-dependencies]`. The branch merged that `main`; U1.30 edited no manifest.
