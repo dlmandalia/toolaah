@@ -34,5 +34,8 @@ fn approve_implements_port_against_mock() {
     ctx.msg_id = Some("wamid.port".into());
     let got = block_on(port.approve(&ctx, DocId::new(11))).unwrap();
     assert_eq!(got, DocRef::new(DocId::new(11), Version::new(2)));
-    assert_eq!(world.calls(), vec!["tx", "read", "mark", "append", "commit"]);
+    assert_eq!(
+        world.calls(),
+        vec!["tx", "read", "mark", "append", "commit"]
+    );
 }

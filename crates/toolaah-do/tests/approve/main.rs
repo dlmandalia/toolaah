@@ -81,7 +81,12 @@ impl World {
 
     /// How many times `op` was called.
     pub fn count(&self, op: &str) -> usize {
-        self.log.lock().unwrap().iter().filter(|o| **o == op).count()
+        self.log
+            .lock()
+            .unwrap()
+            .iter()
+            .filter(|o| **o == op)
+            .count()
     }
 
     pub fn row(&self, id: i64) -> DoRow {

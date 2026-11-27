@@ -23,7 +23,10 @@ fn approve_ask_errors_typed_zero_writes() {
     }
 
     // Unknown id, and a doc that is not a DO.
-    for rows in [vec![], vec![(ID, row(DocKind::Allotment, DocState::Draft, 1, 1))]] {
+    for rows in [
+        vec![],
+        vec![(ID, row(DocKind::Allotment, DocState::Draft, 1, 1))],
+    ] {
         let world = World::with(&rows);
         assert_code(ask(&world, CHAT), ErrorCode::NotFound);
         assert_eq!(world.calls(), vec!["tx", "read"]);
