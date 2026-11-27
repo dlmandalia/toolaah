@@ -1,0 +1,8 @@
+pg_isready -h old-primary.tailnet.invalid -p 5432
+ssh -n -o BatchMode=yes -- old-primary.tailnet.invalid docker compose -p toolaah stop toolaah-postgres
+pg_isready -h old-primary.tailnet.invalid -p 5432
+docker compose -p toolaah -f /srv/toolaah/compose.yaml exec -T toolaah-postgres psql -U postgres -tAc select pg_is_in_recovery()
+docker compose -p toolaah -f /srv/toolaah/compose.yaml exec -T -u postgres toolaah-postgres pg_ctl promote -D /var/lib/postgresql/data
+docker compose -p toolaah -f /srv/toolaah/compose.yaml exec -T toolaah-postgres psql -U postgres -tAc select pg_is_in_recovery()
+docker compose -p toolaah -f /srv/toolaah/compose.yaml --profile primary up -d toolaah-core
+curl -fsS -o /dev/null http://127.0.0.1:8080/readyz
