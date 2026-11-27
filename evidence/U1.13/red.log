@@ -1,0 +1,38 @@
+date: 2026-11-27T19:52:46Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 GNU/Linux / Ubuntu 24.04.4 LTS (WSL2)
+commit: 65e7098 (origin/main, tests written, src/tax/mod.rs still the U0.9 stub)
+cargo nextest: not installed on this host; 'cargo test -p toolaah-tax --test tax' selects the same tax::tax_* tests
+
+# RED 1: AC 2 command as written (no extra features)
+$ cargo test -p toolaah-tax --locked --test tax
+error[E0432]: unresolved import `toolaah_ports::MockTax`
+ --> crates/toolaah-tax/tests/tax/main.rs:6:25
+  |
+6 |     use toolaah_ports::{MockTax, Side, Tax, TaxErr, TaxLines, TaxProfile};
+  |                         ^^^^^^^ no `MockTax` in the root
+
+error[E0432]: unresolved import `toolaah_tax::tax::TaxCalc`
+ --> crates/toolaah-tax/tests/tax/main.rs:7:9
+  |
+7 |     use toolaah_tax::tax::TaxCalc;
+  |         ^^^^^^^^^^^^^^^^^^-------
+  |                           |
+  |                           no `TaxCalc` in `tax`
+
+For more information about this error, try `rustc --explain E0432`.
+error: could not compile `toolaah-tax` (test "tax") due to 2 previous errors
+exit=101
+
+# RED 2: with the mock feature enabled from the command line (MockTax resolves; TaxCalc still missing)
+$ cargo test -p toolaah-tax --locked --features toolaah-ports/mock --test tax
+error[E0432]: unresolved import `toolaah_tax::tax::TaxCalc`
+ --> crates/toolaah-tax/tests/tax/main.rs:7:9
+  |
+7 |     use toolaah_tax::tax::TaxCalc;
+  |         ^^^^^^^^^^^^^^^^^^-------
+  |                           |
+  |                           no `TaxCalc` in `tax`
+
+For more information about this error, try `rustc --explain E0432`.
+error: could not compile `toolaah-tax` (test "tax") due to 1 previous error
+exit=101
