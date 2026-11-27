@@ -1,0 +1,112 @@
+# AI extract path (M00, U0.3). Referenced from ../core-v1.yaml `paths`; top-level keys are path keys only.
+# Source: 04-lld/00-contracts-api.md §3; 04-lld/00-claim-state.md §1; 03-hld-modules.md §1.
+# Core -> ai-adapter. No bridge bearer (the LLD scopes it to bridge->core).
+/extract:
+  post:
+    operationId: postExtract
+    summary: Run one AI job through the provider chain.
+    description: |-
+      Core calls the ai-adapter with one job and the chain to try, in order.
+      - Cloud window = 8000 - 2150 - (t3 - t0) ms, about 5.45 s (reserve 2.15 s = txn 300 + wake 50 + send 1.8 s). 5.45 s is the window, not a step cap.
+      - Per-position caps: s1 at most 3 s; s2 is the rest of the window and at least 1 s. A step with less than 1 s left gets `skipped`. Unused time rolls on.
+      - `local_deadline_ms = min(12 s, task_deadline - now - 2.15 s)`, used only after the cloud steps are exhausted. `exhausted` means core opens an ask (FR-120).
+      - Permits: cloud 2, local 1. A permit wait over `left - 1.0 s` gives `busy` and the next step runs. Wait time counts in `queue_ms`.
+      - Fence: the adapter keeps the highest `attempt_id` per `claim_key`. A lower id gets `fenced` and its providers are killed.
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [job, prompt_ver, schema_ver, input, ctx, chain, claim_key, attempt_id, cloud_window_ms, local_deadline_ms]
+            properties:
+              job:
+                type: string
+                description: AI job name, e.g. `wa_intent`, `doc_extract` (ingest fall-through, FR-63) or `allot_extract`.
+              prompt_ver:
+                type: string
+              schema_ver:
+                type: string
+              input:
+                type: object
+                description: The one message or document for the job; media is passed by sha256 ref.
+              ctx:
+                type: object
+                description: Small context for the prompt.
+              chain:
+                type: array
+                minItems: 1
+                maxItems: 4
+                description: Ordered steps from settings `ai.chain.<job>`; the last `cap_ms` is null.
+                items:
+                  type: object
+                  required: [provider, cap_ms]
+                  properties:
+                    provider:
+                      type: string
+                      minLength: 1
+                    cap_ms:
+                      type: integer
+                      minimum: 1
+                      nullable: true
+                      description: Time cap for this step in ms, or null for the remaining window.
+              claim_key:
+                type: string
+                description: The msg_claim key this call belongs to.
+              attempt_id:
+                type: integer
+                minimum: 1
+                description: Claim attempt; the fence.
+              cloud_window_ms:
+                type: integer
+                minimum: 0
+              local_deadline_ms:
+                type: integer
+                minimum: 0
+    responses:
+      '200':
+        description: The chain result. `ok` carries the provider's JSON; `exhausted` means every step failed.
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status, json, provider, model, latency_ms, queue_ms, attempts]
+              properties:
+                status:
+                  type: string
+                  enum: [ok, exhausted]
+                json:
+                  type: object
+                  nullable: true
+                  description: Output matching the job schema, or null when exhausted.
+                provider:
+                  type: string
+                  nullable: true
+                model:
+                  type: string
+                  nullable: true
+                latency_ms:
+                  type: integer
+                  minimum: 0
+                queue_ms:
+                  type: integer
+                  minimum: 0
+                  description: Total permit wait.
+                attempts:
+                  type: array
+                  items:
+                    type: object
+                    required: [provider, outcome, ms]
+                    properties:
+                      provider:
+                        type: string
+                      outcome:
+                        type: string
+                        enum: [ok, timeout, limit, error, invalid, skipped, busy, fenced]
+                      ms:
+                        type: integer
+                        minimum: 0
+      '422':
+        $ref: '../core-v1.yaml#/components/responses/VALIDATION'
+      '500':
+        $ref: '../core-v1.yaml#/components/responses/INTERNAL'
