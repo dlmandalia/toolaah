@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Fake curl: exit code from scenario key curl (default 0, ready).
+. "$(dirname "$0")/lib.sh"
+fake_log "$@"
+exit "$(fake_next curl 0)"

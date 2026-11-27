@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Fake pg_isready: exit code from scenario key pg_isready (default 2, not accepting).
+. "$(dirname "$0")/lib.sh"
+fake_log "$@"
+exit "$(fake_next pg_isready 2)"

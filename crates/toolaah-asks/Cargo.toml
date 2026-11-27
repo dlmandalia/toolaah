@@ -5,5 +5,9 @@ edition.workspace = true
 publish = false
 
 [dev-dependencies]
-async-trait = { workspace = true }
 mockall = { workspace = true }
+
+[dependencies]
+async-trait = { workspace = true }
+toolaah-ports = { workspace = true }
+toolaah-types = { workspace = true }

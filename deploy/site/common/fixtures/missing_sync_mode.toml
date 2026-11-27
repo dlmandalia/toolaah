@@ -1,0 +1,9 @@
+# U1.102 rejection fixture: missing db.sync_mode
+# Expected exit: 7 (see ../README.md).
+role = "primary"
+site = "pc"
+
+[db]
+url = "postgresql://toolaah_app@toolaah-postgres:5432/toolaah"
+password_file = "/run/secrets/pg_app_password"
+mon_password_file = "/run/secrets/pg_mon_password"

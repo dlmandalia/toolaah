@@ -1,0 +1,34 @@
+# pgBackRest config template for stanza toolaah (U1.105, ADR-008 R2e/R2f).
+# backup.sh fills each placeholder from the site file or a secret file and writes
+# the result to <run_dir>/pgbackrest.conf. Never put a real value here.
+
+[global]
+repo1-type=s3
+repo1-s3-bucket=@@REPO_BUCKET@@
+repo1-s3-endpoint=@@REPO_ENDPOINT@@
+repo1-s3-region=@@REPO_REGION@@
+repo1-path=@@REPO_PATH@@
+repo1-s3-key=@@B2_KEY_ID@@
+repo1-s3-key-secret=@@B2_APPLICATION_KEY@@
+repo1-cipher-type=aes-256-cbc
+repo1-cipher-pass=@@PGBACKREST_CIPHER_PASS@@
+repo1-retention-full-type=count
+repo1-retention-full=4
+repo1-retention-archive-type=full
+repo1-retention-archive=4
+backup-standby=y
+archive-async=y
+spool-path=@@SPOOL_PATH@@
+archive-push-queue-max=4GiB
+compress-type=zst
+
+[toolaah]
+# pg1: the primary, over the tailnet to its pgBackRest TLS server.
+pg1-host=@@PRIMARY_HOST@@
+pg1-host-type=tls
+pg1-host-ca-file=@@PRIMARY_TLS_CA_FILE@@
+pg1-host-cert-file=@@PRIMARY_TLS_CERT_FILE@@
+pg1-host-key-file=@@PRIMARY_TLS_KEY_FILE@@
+pg1-path=@@PRIMARY_PG_PATH@@
+# pg2: the local standby; backup-standby=y copies files from here.
+pg2-path=@@PG_PATH@@

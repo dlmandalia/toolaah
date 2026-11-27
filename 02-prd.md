@@ -1,9 +1,9 @@
-# PRD: toolaah (repo dlmandalia/toolaah; G2, track L) v0.26, 27-11-26
-Bharata/Dipen(Hanuman). In: 01-brd.md v0.11, S v0.6, Dipen 00:04-07:05, ADR-011. SYS=the system; IF x, SYS SHALL=IF x THEN.
+# PRD: toolaah (repo dlmandalia/toolaah; G2, track L) v0.41, 27-11-26
+Bharata/Dipen(Hanuman). In: 01-brd.md v0.16, S v0.6, Dipen 00:04-21:06, ADR-011. SYS=the system; IF x, SYS SHALL=IF x THEN.
 
 ## 1 Scope
-Precious-metals trades. Locked DB; WA+UI; one writer. One flow per commodity; unit/rate from its table. v1: all commodities. Host: NFR-22. AI: gpt-6-luna -> Claude Haiku -> local Qwen -> group, via ai-adapter, order in Settings (FR-13, FR-120). Out: payment/credit (ph.6), invoice gen (D6), buyback/offset, limit/stop orders, user mgmt (logins, roles).
-Channels (WA, DO pack): 02-prd-channels.md (ADR-011).
+Precious-metals trades. Locked DB; WA+UI; one writer. One flow per commodity; unit/rate from its table. v1: all commodities. Host: NFR-22. AI: gpt-6-luna -> Claude Haiku -> local Qwen -> group, via ai-adapter, order in Settings (FR-13, FR-120). Out: payment/credit (ph.6), invoice gen (D6), limit/stop orders, user mgmt (logins, roles).
+Channels: 02-prd-channels.md; confirmations: 02-prd-confirm.md (ADR-011).
 
 ## 2 Stories
 BG-1: versioned events. BG-2: WA <60 s. BG-3: bar used once. BG-4: FIFO least-excess per co. BG-5: versioned DB docs. BG-6: Excel-like UI; Settings. BG-7: shadow+rollback.
@@ -95,7 +95,7 @@ DEFAULT: DF-5 UI = Dipen's (Q10); DF-7 spot delivery date default today.
 |NFR-23|BG-1|SYS SHALL keep config in files or DB Settings, not env vars.|Config not in env.|
 |NFR-24|BG-3|IF a bar is already allocated, SYS SHALL reject a 2nd allocation.|2nd rejected.|
 
-## 5 Coverage (this file; channels file has its own)
+## 5 Coverage (this file; annexes have their own)
 BG-1 FR-1,2,4,7,10,38,67..69 NFR-4,6,13,23. BG-2 NFR-2,5,19. BG-3 FR-15..17,39,48,50,51,57,77..81,97,101..105 NFR-8,15,16,18,24. BG-4 FR-18,22,82..87. BG-5 FR-25,26,28,45,47,55,56,58,59,89..91,93,94,99,100. BG-6 FR-30,33,34,95,96. BG-7 FR-41,98 NFR-7,10,11,20..22.
 
 ## 6 Open Qs

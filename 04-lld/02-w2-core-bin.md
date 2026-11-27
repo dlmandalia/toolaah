@@ -26,7 +26,7 @@ Shutdown (SIGTERM, m2): stop accept -> cancel AI/parse tasks (never a task insid
 |---|---|---|---|---|
 |`sweeper`|`interval(10 s)`, Skip|outbox+sweep, `lock_timeout 1s`|1|`Idem::sweep()` on partial index; FAILED note if attempts >= 3|
 |`outbox`|`Notify` (`enable()` first, F11) or `sleep_until(min due_at)`|outbox+sweep|1, batch 32 `SKIP LOCKED`|kinds render, vault_deliver, sheet_mirror, digest, reminder; **holds no connection while calling ports** (render/SMTP/Sheets); backoff 1 s x2 to 5 min, DEAD after 10|
-|`holding`|outbox kind `holding`|outbox+sweep|1|`msg_claim FOR SHARE`; send only if IN_PROGRESS (F19)|
+|`holding`|outbox kind `holding`|outbox+sweep|1|unlocked -> `msg_claim FOR SHARE` -> outbox; IN_PROGRESS only (F19, N1)|
 |`reallot`|outbox kind `reallot`|writes|1, solver permit|**coalesce per trade, latest version wins** (m9); M12; sets `reallot_state=DONE`, `SseHub::publish`|
 |`sse_hub`|publish|none|cap 32|`mpsc(8)` `try_send`; full -> drop, client replays with `Last-Event-ID`; heartbeat 15 s; retry 2000|
 |`scheduler`|`Clock::sleep_until`|writes|1|21:00 digest, 30 min reminders, nightly recon, asset GC 24 h (A10)|

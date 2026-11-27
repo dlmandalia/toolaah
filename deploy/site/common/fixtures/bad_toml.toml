@@ -1,0 +1,6 @@
+# U1.102 rejection fixture: TOML does not parse
+# Expected exit: 4 (see ../README.md).
+role = "primary"
+site = "pc
+
+[db

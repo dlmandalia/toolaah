@@ -1,0 +1,97 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "delivery_date",
+    "allocations",
+    "confidence",
+    "unsure_fields"
+  ],
+  "properties": {
+    "delivery_date": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "allocations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "sheet",
+          "row",
+          "party_raw",
+          "bar_no",
+          "weight_kg",
+          "booking_ref",
+          "booking_date",
+          "conf"
+        ],
+        "properties": {
+          "sheet": {
+            "type": "string"
+          },
+          "row": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "party_raw": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "bar_no": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "weight_kg": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "booking_ref": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "booking_date": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "conf": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    "confidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "layout"
+      ],
+      "properties": {
+        "layout": {
+          "type": "number"
+        }
+      }
+    },
+    "unsure_fields": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

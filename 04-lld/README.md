@@ -1,9 +1,9 @@
-# 04-lld index: toolaah G4 (waves 0-3) v0.9, 27-11-26
-Owner Nila. Inputs: 03-hld*.md (G3 PASS, R2b), ADR-012..019, PRD v0.20, BRD v0.11, 07-test-plan, gates.md, trace.csv. Reviews: `_reviews/indrajit-g3-hld.md`, `indrajit-g4-lld-w0w1.md`, `indrajit-g4-lld.md` (**G4 W0+W1 PASS**), `indrajit-g4-lld-w2w3.md` (W2+W3 R1 FAIL, fixed below). Rulings: **G3 R2b + Lakshmana 27 Nov**. tasks.md not written.
+# 04-lld index: toolaah G4 (waves 0-3) v0.10, 27-11-26
+Owner Nila. Inputs: 03-hld*.md (G3 PASS, R2b), ADR-012..019, PRD v0.20, BRD v0.11, 07-test-plan, gates.md, trace.csv. Reviews: `_reviews/indrajit-g3-hld.md`, `indrajit-g4-lld*.md` (W0-W3 PASS), `indrajit-g3-delta-v027.md` (PASS 18:37). Rulings: **G3 R2b + Lakshmana 27 Nov**.
 
 ## Files
 00-contracts-api, 00-claim-state, 00-contracts-db-domain, 00-contracts-db-ledger, 00-error-codes (21 codes), 00-walkthrough, 00-bench-hooks, 01-budgets-common, 01-budgets-core / -pure / -edge (37 module rows, p50/p99/p99.9 + memory).
-W2+W3 (Lakshmana 27 Nov; 03-hld-waves v0.3): **02-layout-w2w3** (W2 = 23 active units, U2.23 held; U3.01-21), **02-shared-files**, 02-w2-core-bin (M37), 02-w2-wiring (M25, M32, M31, M29), 02-w2-standby (compose, VPS-only standby, B2 backup), 02-w2-ops (sheet, perf, model-check, CI, golden), 03-w3 (e2e, sweep, cross-OS, G7, restore drill, defects). W2/W3 add 0 MB to core 665 MB.
+W2+W3 (03-hld-waves v0.3): **02-layout-w2w3** (base W2 23, U2.23 held; U3.01-21), **02-shared-files**, 02-w2-*.md, 03-w3. **v0.27+v0.32+v0.38:** `05-delta-v027-*.md`, `06-delta-v032-*.md`, `07-delta-v038-confirm.md` (W2 44 = 23+U2.25-45; W3 +U3.22-26; INDEX 201). W2/W3 add 0 MB to core 665 MB.
 
 ## G4 R1 + R2 fix log (W0+W1; finding -> file §)
 F1 claim state, lease, CAS, sweeper -> claim-state; M03, M24 · F2 window, local deadline -> claim-state §1; api §3 · F3 never cancel COMMIT -> ledger §3; 3006 · F4 `synchronous_commit=on` -> ledger §3 · F5 paced <= 64 KB chunks + COMPLETE -> db-domain §4 · F6 caps s1 3 s / s2 rest >= 1 s -> api §3 · F7 UI save 240 ms, `reallot_state` -> walkthrough §4; api §4 · F8 lock order -> ledger §3 · F9 relative X-Elapsed/X-Budget -> api §1 · F10 LoadShed -> common §2 · F11 Notify only -> ledger §4 · F12 pool 8/6/2 -> common §2 · F13 arenas sync-only · F14 partial indexes, backoff -> ledger §1 · F15 closed: Rust PDF crate, no pdftotext/poppler; fail -> AI `doc_extract` -> M28 · F16 n >= 1,000 for p99 -> bench-hooks §2 · F17 burst test · F18 closed: tailscaled Windows service, 03-hld-deploy §3 (HLD R2c) · F19 holding `FOR SHARE` -> claim-state §3 · N1 cloud 2 / local 1 -> api §3 · R2-1 take-over now + 57.85 s; cancel checks `attempt_id` · R2-3 claim acquire <= 250 ms; `lock_timeout` 1 s
@@ -13,6 +13,7 @@ B1 Linux PG16 only; U2.15 gated on nested virt + **G-VPS**. M1 `db.sync_mode = v
 R2-2/A27: `(key, attempt_id)` batched unnest, cap 64, after COMMIT wait -> core-bin §1; ops §4. R2-3 `max_slot_wal_keep_size=20GB` + lag alert -> standby §1-2. R2-4 primary H-FSYNC -> bench-hooks §3; extra-host H-FSYNC **HELD**. R2-5 C1/C3: normal `vps` + VPS-outage 3001 block test -> U3.11/13.
 - **R3 (Lakshmana 07:51, relays Dipen 07:50):** standby is VPS only; `db.sync_mode = vps` FINAL; U2.23 held; A30/A31/U3.15 extra-host H-FSYNC HELD; G-VPS pre-build gate on U2.14/15; VPS/link out -> 3001 QUORUM_LOST (HTTP 503), no degrade; save hop rechecked at RTT 40 (still 240 / head hold 60).
 - **R3 Indrajit FAIL (1M/2m), fixed:** R3-1 outage table standby §6 (core-bin ref); R3-2 commit-wait flag > 50 ms; R3-3 ledger §5 VPS down -> 3001.
+- **G3-delta v0.27 (PASS 18:37):** C-1 head = 2 RTs within 3-RT/5 ms, U3.24 measures; C-2 F6 CAS old ask OPEN->EXPIRED; B1 numbering BLOCKED; B6 CLOSED (ISSUED|SUPERSEDED|CANCELLED, no DRAFT); M38 no M08.
 
 ## G7 conditions (from G4 PASS; not G4 blockers)
 - C1 F5: UI save p99 <= 300 ms during a 10 MB upload, two configs (normal `vps`; VPS-outage 3001 block test, plus recovery and in-flight COMMIT -> 3006 HELD); else chunks 32 KB / wider gap.
@@ -22,7 +23,7 @@ R2-2/A27: `(key, attempt_id)` batched unnest, cap 64, after COMMIT wait -> core-
 - C6 / **G-VPS** (pre-build, U2.14/15): same-city direct VPS RTT p99 <= 40 ms and fsync p99 <= 10 ms under load, no DERP.
 - C5 H-CLI / H-QWEN (p95 <= 10 s) / H-TS (direct, RTT p99 <= 40 ms) / H-FSYNC (power-pull n >= 10 on the primary) / H-WSL — `00-bench-hooks.md` §3. Extra-host H-FSYNC: **HELD**.
 
-HLD alignment: Vishwakarma. C1-C6 = U3.11-15. Cap 8 KB.
+HLD alignment: Vishwakarma. C1-C6 = U3.11-15; U3.24 = settle F3/C-1. Cap 8 KB.
 
 ## Open ASSUMEs
 A1 15 added error codes. A2 wire fields X-Elapsed-Ms, X-Budget-Ms, cloud_window_ms, local_deadline_ms, attempt_id, reallot_state; SSE cap 32 streams. A3 tails are LLD targets. A4 concurrency 64, bridge in-flight 16. A5 bumpalo/arrayvec/smallvec + pdf-extract/lopdf + criterion/dhat/async-trait (W0 lock via U0.9; no licence escalation). A6 <= 20k aliases. A7 render 128 MB. A10 asset GC 24 h. A11 `_e4` USD/FX. A12 send/Sheets/SMTP tails, UI heap 150 MB. A14 `deadlock_timeout` 100 ms. A15 closed: SSE `reallot` push is primary; `GET /trades/{id}` poll is fallback (Lakshmana 27 Nov). Closed: A8, A9, A13.
