@@ -1,4 +1,4 @@
-# toolaah HLD part: WA path, latency budgets, claim state machine (G3) v0.6, 27-11-26
+# toolaah HLD part: WA path, latency budgets, claim state machine (G3) v0.7, 27-11-26
 Part of `03-hld.md`. Aligned to `04-lld/00-claim-state.md` names and Lakshmana R2b (lease = task_deadline + 5 s, sweeper 10 s, CAS takeover). Fixes Indrajit G3 #1, #2, #4, #6, #12, #15 and R2 #2, N1, N2. Refs: NFR-1, NFR-17, NFR-25, FR-11, FR-76, FR-120, ADR-015, ADR-017. All numbers **PROVISIONAL** until measured in shadow.
 
 ## 1 Two deadlines and one ordered timeout table (Lakshmana #1; Indrajit R2 #2, N1; LLD `00-claim-state.md`)
@@ -64,7 +64,7 @@ Bridge row: `QUEUED -> CLAIMED -> SENT -> DONE`, plus `HELD`, `FAILED`. Core `ms
 |`task_deadline`|task cancelled, row set `lease_until=now()`, FAILED note by sweeper if attempts>=3|-|-|-|-|no (cancelled)|
 |task panic|wrapper sets `lease_until=now()`, logs; sweeper re-runs, attempt+1 (<3) else FAILED + group note|-|-|-|-|via sweeper|
 |core restart / crash|sweeper at startup and every 10 s|re-run at attempt+1; old id cannot commit|-|-|-|via sweeper|
-|bridge restart|resend CLAIMED/SENT -> dup rules|dup rules|dup rules|dup rules|dup rules|per row|
+|bridge restart|resend CLAIMED/SENT -> dup rules. **Party / non-allowlist dests (ADR-021):** no local replay; re-fetch from core and pass the handoff choke again|dup rules; party dests re-handoff|dup rules|dup rules|dup rules|per row; party dest only after new GatedRow|
 |45 s timer|holding worker locks `msg_claim FOR SHARE` and sends only if state IN_PROGRESS (F19)|-|no holding|no holding|no holding|-|
 |503 / 3001 QUORUM_LOST|VPS or link out, nothing written; HTTP 503; bridge HELD, retry 10 s same key|-|-|-|-|no|
 |503 / 3006 HELD|in-flight COMMIT during outage; late COMMIT return never marks DONE, never acks; bridge HELD|-|-|-|-|no|
