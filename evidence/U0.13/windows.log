@@ -1,0 +1,23 @@
+date: 2026-11-27T15:50:05Z
+os: Microsoft Windows [Version 10.0.26300.10075] / MINGW64_NT-10.0-26300 3.6.7-fb42d713.x86_64 x86_64
+shell: Git Bash 5.3.9(1)-release (C:\Program Files\Git\usr\bin\bash.exe)
+psql --version: psql (PostgreSQL) 16.9 (C:\Users\dipen\AppData\Local\Temp\pg16-win\pgsql\bin\psql.exe)
+server: PostgreSQL 16.9, compiled by Visual C++ build 1943, 64-bit
+postgresql: EDB PostgreSQL 16.9 Windows x64 binaries zip (get.enterprisedb.com), extracted to %LOCALAPPDATA%\Temp\pg16-win;
+  fresh native Windows cluster (initdb.exe/pg_ctl.exe) on localhost:6131, trust auth. No WSL involved in the run itself
+  (Git Bash bash.exe and Windows psql.exe/git.exe only).
+git: git version 2.54.0.windows.1, checkout 0a6c4ff, core.autocrlf=true (fresh Windows git clone of the branch into %LOCALAPPDATA%\Temp\u013-win\toolaah)
+
+$ file contracts/sql/lock_order.txt
+contracts/sql/lock_order.txt: ASCII text, with CRLF line terminators
+
+$ bash evidence/U0.13/check_sql.sh postgresql://postgres@localhost:6131/postgres
+PASS sql_0001_to_0007_and_0010_to_0015_and_0020_apply
+PASS lock_order_txt_lists_outbox_after_ask_before_setting
+PASS holding_worker_locks_msg_claim_before_outbox
+PASS outbox_then_claim_is_rejected
+PASS 0012_unchanged
+exit=0
+
+$ psql -At -c "select count(*) from pg_database where datname like 'toolaah_u013%'"
+0
