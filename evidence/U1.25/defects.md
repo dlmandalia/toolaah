@@ -1,42 +1,35 @@
 # U1.25 defects (missing prerequisites)
 
-Checked 2026-11-27 against `origin/main` `03e04de` (after U0.0, PR #229).
+First checked 2026-11-27 against `origin/main` `03e04de`; re-checked 2026-11-28
+against `origin/main` `65e7098` (CR-002, PR #246).
 
-## D1: `toolaah-alloc` has no `toolaah-ports` dependency (blocks the unit)
+## D1: `toolaah-alloc` had no `toolaah-ports` dependency (resolved)
 
-Spec requirement 1: "If the crate lacks `toolaah-ports`, or its `mock` feature
-for dev, when the build starts, write `evidence/U1.25/defects.md` and send the
-job back to the merger. Do not add the dependency."
+At `03e04de` the crate listed only `tokio`, and `contracts/` was excluded from
+the workspace, so the unit could not start (spec requirement 1).
 
-- `crates/toolaah-alloc/Cargo.toml` at `03e04de`:
-  ```
-  [dependencies]
-  tokio = { workspace = true }
+Resolved by CR-002 (PR #246, on `main` at `65e7098`): `contracts/{ports,types,clock}`
+are workspace members, and `crates/toolaah-alloc/Cargo.toml` has `toolaah-ports`
+and `toolaah-types` in `[dependencies]` and `toolaah-ports` with `features = ["mock"]`
+in `[dev-dependencies]`. The unit was built on top of it with no manifest change.
 
-  [dev-dependencies]
-  async-trait = { workspace = true }
-  mockall = { workspace = true }
-  ```
-- `grep -rn toolaah-ports crates/ Cargo.toml` finds nothing: no workspace crate
-  depends on the ports crate.
-- Root `Cargo.toml` still has `exclude = ["ops/model-check", "contracts"]`,
-  with the comment "contracts/{ports,types,clock} build on their own until U0.0
-  moves them into `members`". U0.0 did not move them.
+## D2: `tools/cov-hot` is not on `main` (open, not blocking)
 
-Every part of the unit needs `toolaah-ports` (`AllocService`, `Ingest`,
-`AliasMatcher`, `Units`, `Db`, `Tx`, `Ledger`, `Clock`, `Error`, `ErrorCode`,
-`FieldErr`, the DTOs) and its `mock` feature for tests (`MockIngest`,
-`MockAliasMatcher`, `MockUnits`, `MockDb`, `MockTx`, `MockLedger`, `FakeClock`).
+`tools/` has no `cov-hot`. Spec requirement 12 falls back to a locally installed
+`cargo llvm-cov` (0.9.2); see `coverage.log`. Owner: Lakshmana (`tools/`).
 
-Fix (owner: M00 / U0.0 follow-up, not this unit): in
-`crates/toolaah-alloc/Cargo.toml` add `toolaah-ports` (path
-`../../contracts/ports`) to `[dependencies]` and `toolaah-ports` with
-`features = ["mock"]` to `[dev-dependencies]` (plus `toolaah-types` /
-`toolaah-clock` if M00 wants them named directly), and update `Cargo.lock`.
-Then re-run job `036-u1-25-m12-toolaah`; the spec needs no other change.
+## D3: `FakeClock` is not reachable from crate tests (open, not blocking)
 
-## D2: `tools/cov-hot` is not on `main`
+`toolaah-ports` re-exports `Clock`, `IstDate`, `Mono` and `UtcTime` from
+`toolaah-clock`, but not `FakeClock`, and `toolaah-alloc` does not depend on
+`toolaah-clock` directly. The Path B tests use a small fixed `TestClock` in
+`tests/path_b/fakes.rs` instead (spec requirement 11 allows hand fakes). Fix
+(owner: M00): re-export `FakeClock` from `toolaah-ports` behind `mock`, or add
+`toolaah-clock` as a dev-dependency of the W1 crates.
 
-`tools/` holds only `codegen/` and `ui-fidelity/`. Spec requirement 12 falls
-back to a locally installed `cargo llvm-cov`. Not blocking; owner: Lakshmana
-(`tools/`).
+## D4: `cargo::unused_dependencies` warning for `tokio` (open, not blocking)
+
+`cargo` warns that `tokio` in `[dependencies]` of `crates/toolaah-alloc/Cargo.toml`
+is unused (Path B uses it only in tests through `#[tokio::test]`). It is a
+manifest warning, not a clippy lint, so `cargo clippy -- -D warnings` still exits
+0. Owner: M00 (manifest), if the warning should go.
