@@ -1,0 +1,127 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:toolaah:schemas:site",
+  "title": "site.toml (SiteConfig)",
+  "description": "Shape of site.toml, loaded once at start-up as SiteConfig (04-lld/02-w2-core-bin.md §3; 03-hld-deploy.md §2; decisions/ADR-014-config-secrets-no-env.md). NFR-23/ADR-014: no env vars are read; unknown keys are rejected at every level (deny_unknown_fields), so env, environment, env_file and similar keys fail start-up; secrets are given only as file paths (*_file, e.g. /run/secrets/<name>), never as values. Additive only once tagged contracts-v1.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["role", "site", "db"],
+  "properties": {
+    "role": {
+      "description": "Role of this node (03-hld-deploy.md §2).",
+      "enum": ["primary", "standby", "wa"]
+    },
+    "site": {
+      "description": "Site name.",
+      "type": "string",
+      "minLength": 1
+    },
+    "http": {
+      "description": "HTTP listener.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "port": {
+          "description": "TCP port to listen on.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 65535
+        }
+      }
+    },
+    "db": {
+      "description": "Postgres connection (04-lld/02-w2-core-bin.md §1, §3).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["url", "password_file", "mon_password_file", "sync_mode"],
+      "properties": {
+        "url": {
+          "description": "Postgres URL without a password; the password comes from password_file.",
+          "type": "string",
+          "minLength": 1,
+          "not": { "pattern": "://[^/@]*:[^/@]*@" }
+        },
+        "password_file": {
+          "description": "Path to the secret file holding the app role password, e.g. /run/secrets/<name>.",
+          "type": "string",
+          "minLength": 1
+        },
+        "mon_password_file": {
+          "description": "Path to the secret file holding the monitor role password, e.g. /run/secrets/<name>.",
+          "type": "string",
+          "minLength": 1
+        },
+        "pool": {
+          "description": "Connection pool split: writes 8 / reads 6 / outbox+sweep 2 (04-lld/02-w2-core-bin.md §1).",
+          "type": "object",
+          "additionalProperties": false,
+          "default": { "writes": 8, "reads": 6, "outbox": 2 },
+          "properties": {
+            "writes": { "type": "integer", "minimum": 1, "default": 8 },
+            "reads": { "type": "integer", "minimum": 1, "default": 6 },
+            "outbox": { "type": "integer", "minimum": 1, "default": 2 }
+          }
+        },
+        "lock_timeout_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1000
+        },
+        "sync_standbys": {
+          "description": "Standby names read from pg_stat_replication by ack_gate.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 },
+          "default": ["vps"]
+        },
+        "sync_mode": {
+          "description": "Synchronous replication mode (M1, A26 FINAL). Required with no default: unset exits 2. Shipped site.toml uses vps; any1/any2 are reserved for later.",
+          "enum": ["async", "vps", "any1", "any2"]
+        }
+      }
+    },
+    "ai_adapter": {
+      "description": "ai-adapter service.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["url"],
+      "properties": {
+        "url": {
+          "description": "ai-adapter base URL without credentials.",
+          "type": "string",
+          "minLength": 1,
+          "not": { "pattern": "://[^/@]*:[^/@]*@" }
+        }
+      }
+    },
+    "tailnet": {
+      "description": "Tailscale settings (access is tailnet-only).",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "host": {
+          "description": "This node's Tailscale host name.",
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "limits": {
+      "description": "Request and file size limits.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "concurrency": { "type": "integer", "minimum": 1, "default": 64 },
+        "body_bytes": { "type": "integer", "minimum": 1, "default": 524288 },
+        "file_bytes": { "type": "integer", "minimum": 1, "default": 10485760 },
+        "chunk_bytes": { "type": "integer", "minimum": 1, "default": 65536 }
+      }
+    },
+    "paths": {
+      "description": "Filesystem paths. No children are defined yet, so only {} validates; children are added later as an additive change.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {}
+    }
+  }
+}

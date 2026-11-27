@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:toolaah:schemas:allot_extract",
+  "title": "AI job C: allot_extract",
+  "description": "Output of AI job C, allot_extract (03-hld-channels.md §3). Strict: every key is required, no extra keys. Weight is a string i64 at 1e-4; no floats (04-lld/00-contracts-api.md §1). Additive only once tagged contracts-v1.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["allocations", "confidence", "unsure_fields"],
+  "properties": {
+    "allocations": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/allocation" }
+    },
+    "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+    "unsure_fields": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string" }
+    }
+  },
+  "$defs": {
+    "allocation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["party", "bar_no", "weight"],
+      "properties": {
+        "party": { "type": "string" },
+        "bar_no": {
+          "description": "Bar number as a string so leading zeros are kept.",
+          "type": "string"
+        },
+        "weight": {
+          "description": "Weight, string i64 at 1e-4.",
+          "type": "string",
+          "pattern": "^-?[0-9]+$"
+        }
+      }
+    }
+  }
+}

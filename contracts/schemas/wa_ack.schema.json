@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:toolaah:schemas:wa_ack",
+  "title": "WA outbox ack",
+  "description": "Ack the WA bridge posts after sending an outbox item (04-lld/00-contracts-api.md §2). The ack is at-least-once and deduped on the outbox id. Additive only once tagged contracts-v1.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["gowa_msg_id", "sent_at", "t0", "t1", "t7"],
+  "properties": {
+    "gowa_msg_id": { "type": "string", "minLength": 1 },
+    "sent_at": { "type": "string", "format": "date-time" },
+    "t0": { "type": "string", "format": "date-time" },
+    "t1": { "type": "string", "format": "date-time" },
+    "t7": { "type": "string", "format": "date-time" }
+  }
+}

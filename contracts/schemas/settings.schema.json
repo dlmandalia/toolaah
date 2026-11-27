@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:toolaah:schemas:settings",
+  "title": "Settings keys",
+  "description": "Settings keys (04-lld/00-contracts-api.md §3; decisions ADR-015; 03-hld-channels.md §2). ai.chain.<job> is the ordered provider chain for each AI job: a list of {provider, cap_ms} whose last cap_ms is null. Default: step 1 openai:gpt-6-luna capped at 3000 ms; step 2 claude:haiku (null) gets the rest of the cloud window (>= 1.0 s); the final null on local means local_deadline_ms. The mock provider is test-only and not in the default. The runtime check that fixed caps + 1.0 s <= window is enforced by M04/ai-adapter, not by this schema. Additive only once tagged contracts-v1.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "ai.chain.wa_intent": {
+      "$ref": "#/$defs/ai_chain",
+      "default": [
+        { "provider": "openai:gpt-6-luna", "cap_ms": 3000 },
+        { "provider": "claude:haiku", "cap_ms": null },
+        { "provider": "local", "cap_ms": null }
+      ]
+    },
+    "ai.chain.doc_extract": {
+      "$ref": "#/$defs/ai_chain",
+      "default": [
+        { "provider": "openai:gpt-6-luna", "cap_ms": 3000 },
+        { "provider": "claude:haiku", "cap_ms": null },
+        { "provider": "local", "cap_ms": null }
+      ]
+    },
+    "ai.chain.allot_extract": {
+      "$ref": "#/$defs/ai_chain",
+      "default": [
+        { "provider": "openai:gpt-6-luna", "cap_ms": 3000 },
+        { "provider": "claude:haiku", "cap_ms": null },
+        { "provider": "local", "cap_ms": null }
+      ]
+    }
+  },
+  "$defs": {
+    "ai_chain_step": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["provider", "cap_ms"],
+      "properties": {
+        "provider": { "type": "string", "minLength": 1 },
+        "cap_ms": {
+          "description": "Time cap for this step in ms, or null for the remaining window.",
+          "anyOf": [{ "type": "integer", "minimum": 1 }, { "type": "null" }]
+        }
+      }
+    },
+    "ai_chain_last_step": {
+      "description": "Final step of a chain: cap_ms must be null.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["provider", "cap_ms"],
+      "properties": {
+        "provider": { "type": "string", "minLength": 1 },
+        "cap_ms": { "type": "null" }
+      }
+    },
+    "ai_chain": {
+      "description": "Ordered chain of 1 to 4 steps; the last step's cap_ms must be null.",
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 4,
+      "anyOf": [
+        {
+          "prefixItems": [{ "$ref": "#/$defs/ai_chain_last_step" }],
+          "items": false,
+          "minItems": 1
+        },
+        {
+          "prefixItems": [
+            { "$ref": "#/$defs/ai_chain_step" },
+            { "$ref": "#/$defs/ai_chain_last_step" }
+          ],
+          "items": false,
+          "minItems": 2
+        },
+        {
+          "prefixItems": [
+            { "$ref": "#/$defs/ai_chain_step" },
+            { "$ref": "#/$defs/ai_chain_step" },
+            { "$ref": "#/$defs/ai_chain_last_step" }
+          ],
+          "items": false,
+          "minItems": 3
+        },
+        {
+          "prefixItems": [
+            { "$ref": "#/$defs/ai_chain_step" },
+            { "$ref": "#/$defs/ai_chain_step" },
+            { "$ref": "#/$defs/ai_chain_step" },
+            { "$ref": "#/$defs/ai_chain_last_step" }
+          ],
+          "items": false,
+          "minItems": 4
+        }
+      ]
+    }
+  }
+}
