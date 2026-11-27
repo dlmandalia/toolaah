@@ -1,0 +1,63 @@
+date: 2026-11-27T23:26:22Z
+os: Microsoft Windows 11 Home Single Language Microsoft Windows NT 10.0.26300.0 (PowerShell 5.1.26100.10068)
+node --version: v24.15.0
+npm --version: 11.12.1
+
+$ npm --prefix toolaah-wa-bridge test -- --test-name-pattern timer_clock   # issue command; scaffold test script is `tsc --noEmit`
+
+> toolaah-wa-bridge@0.1.0 test
+> tsc --noEmit --test-name-pattern timer_clock
+
+error TS5023: Unknown compiler option '--test-name-pattern'.
+
+exit: 1
+
+$ (cd toolaah-wa-bridge; node --test --test-name-pattern timer_clock test/timer_clock/timer_clock.test.ts)
+✔ timer_clock AT-FR-11-a: holding due at t1 + 45 s, not before; cancel stops it (10.2599ms)
+✔ timer_clock AT-FR-76-a: core-independent, restart re-arms from stored t1, fires once (4.9737ms)
+✔ timer_clock_implements_port_against_mock (6.7527ms)
+✔ timer_clock_errors_typed_zero_writes (8.5235ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 321.3743
+
+exit: 0
+
+$ (cd toolaah-wa-bridge; node --test --test-name-pattern AT-FR-11-a test/timer_clock/timer_clock.test.ts)
+✔ timer_clock AT-FR-11-a: holding due at t1 + 45 s, not before; cancel stops it (14.2009ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 339.3591
+
+exit: 0
+
+$ (cd toolaah-wa-bridge; node --test --test-name-pattern AT-FR-76-a test/timer_clock/timer_clock.test.ts)
+✔ timer_clock AT-FR-76-a: core-independent, restart re-arms from stored t1, fires once (17.8322ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 335.0869
+
+exit: 0
+
+$ npm --prefix toolaah-wa-bridge run lint
+
+> toolaah-wa-bridge@0.1.0 lint
+> tsc --noEmit
+
+
+exit: 0
