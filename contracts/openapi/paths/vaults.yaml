@@ -1,0 +1,123 @@
+# Vault paths (M00, U0.3). Referenced from ../core-v1.yaml `paths`; top-level keys are path keys only.
+# Source: 04-lld/00-contracts-api.md §4; 04-lld/00-contracts-db-domain.md §4; inputs/vaults.md.
+# Delivery method fields are not on the wire yet (open with Dipen).
+/vaults:
+  get:
+    operationId: listVaults
+    summary: List vaults (current versions).
+    responses:
+      '200':
+        description: All vaults.
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                type: object
+                required: [id, version, name, active]
+                properties:
+                  id:
+                    type: integer
+                    format: int64
+                  version:
+                    type: integer
+                    format: int64
+                  name:
+                    type: string
+                  active:
+                    type: boolean
+            example:
+              - id: 1
+                version: 1
+                name: Brinks India Private Limited, Ahmedabad
+                active: true
+              - id: 2
+                version: 1
+                name: Brink's India Private Limited, Gift City
+                active: false
+      '500':
+        $ref: '../core-v1.yaml#/components/responses/INTERNAL'
+      '503':
+        $ref: '../core-v1.yaml#/components/responses/BUSY'
+  post:
+    operationId: createVault
+    summary: Create a vault.
+    description: Vaults are versioned and append-only (FR-122).
+    parameters:
+      - $ref: '../core-v1.yaml#/components/parameters/IdempotencyKey'
+      - $ref: '../core-v1.yaml#/components/parameters/XSource'
+      - $ref: '../core-v1.yaml#/components/parameters/XActor'
+      - $ref: '../core-v1.yaml#/components/parameters/XMsgId'
+      - $ref: '../core-v1.yaml#/components/parameters/XParse'
+      - $ref: '../core-v1.yaml#/components/parameters/XElapsedMs'
+      - $ref: '../core-v1.yaml#/components/parameters/XBudgetMs'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [name, active]
+            properties:
+              name:
+                type: string
+              active:
+                type: boolean
+          example:
+            name: Brinks India Private Limited, Ahmedabad
+            active: true
+    responses:
+      '201':
+        description: Vault created (first create).
+        headers:
+          ETag:
+            $ref: '../core-v1.yaml#/components/headers/ETag'
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [id, version, name, active]
+              properties:
+                id:
+                  type: integer
+                  format: int64
+                version:
+                  type: integer
+                  format: int64
+                name:
+                  type: string
+                active:
+                  type: boolean
+      '200':
+        description: Replay of the same Idempotency-Key after DONE; the stored first body.
+        headers:
+          ETag:
+            $ref: '../core-v1.yaml#/components/headers/ETag'
+          Idempotent-Replay:
+            $ref: '../core-v1.yaml#/components/headers/IdempotentReplay'
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [id, version, name, active]
+              properties:
+                id:
+                  type: integer
+                  format: int64
+                version:
+                  type: integer
+                  format: int64
+                name:
+                  type: string
+                active:
+                  type: boolean
+      '202':
+        $ref: '../core-v1.yaml#/components/responses/InProgress'
+      '422':
+        $ref: '../core-v1.yaml#/components/responses/VALIDATION'
+      '500':
+        $ref: '../core-v1.yaml#/components/responses/INTERNAL'
+      '503':
+        $ref: '../core-v1.yaml#/components/responses/BUSY'
+      '504':
+        $ref: '../core-v1.yaml#/components/responses/DEADLINE'
