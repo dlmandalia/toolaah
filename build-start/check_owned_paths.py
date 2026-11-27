@@ -106,7 +106,7 @@ def main():
             if i1 == i2 or not overlap(g1, g2): continue
             ok = False
             for late, early, gl in ((i1, i2, g1), (i2, i1, g2)):
-                if wave[late] > wave[early] and any(o == early and overlap(tg, gl) for tg, o in take.get(late, [])):
+                if (wave[late] > wave[early] or early in by[late].get('depends_on', [])) and any(o == early and overlap(tg, gl) for tg, o in take.get(late, [])):
                     ok = True
             if ok: handovers += 1
             else: errs.append(f'OVERLAP {i1}:{g1} <-> {i2}:{g2}')
