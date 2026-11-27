@@ -1,0 +1,149 @@
+date: 2026-11-27T17:15:54Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 GNU/Linux / Ubuntu 24.04.4 LTS (WSL2)
+bash: GNU bash, version 5.2.21(1)-release (x86_64-pc-linux-gnu)
+checkout: 03e04de (factory/115-u1-101-m33-deploy), before deploy/pg-init/toolaah-pg-init existed
+
+# test.sh written first and run before the script existed.
+$ ls deploy/pg-init/toolaah-pg-init
+ls: cannot access 'deploy/pg-init/toolaah-pg-init': No such file or directory
+exit=2
+
+$ bash deploy/pg-init/test.sh
+  primary: exit 127, want 0 (stderr: bash: /mnt/c/toolaah-wt/115-u1-101-m33-deploy/deploy/pg-init/toolaah-pg-init: No such file or directory)
+  primary initdb: not called
+  primary postgres: not called
+  standby: exit 127, want 0 (stderr: bash: /mnt/c/toolaah-wt/115-u1-101-m33-deploy/deploy/pg-init/toolaah-pg-init: No such file or directory)
+  standby pg_basebackup: not called
+  standby: no passfile= in conninfo
+  standby postgres: not called
+FAIL AT-NFR-22-a
+  primary sync_mode=-: exit 127, want 13 (stderr: bash: /mnt/c/toolaah-wt/115-u1-101-m33-deploy/deploy/pg-init/toolaah-pg-init: No such file or directory)
+  primary sync_mode=-: stderr not 'toolaah-pg-init: ...'
+  primary sync_mode=-: stderr does not name 'sync_mode'
+  primary sync_mode=any1: exit 127, want 14 (stderr: bash: /mnt/c/toolaah-wt/115-u1-101-m33-deploy/deploy/pg-init/toolaah-pg-init: No such file or directory)
+  primary sync_mode=any1: stderr not 'toolaah-pg-init: ...'
+  primary sync_mode=any1: stderr does not name 'sync_mode'
+  primary sync_mode=any2: exit 127, want 14 (stderr: bash: /mnt/c/toolaah-wt/115-u1-101-m33-deploy/deploy/pg-init/toolaah-pg-init: No such file or directory)
+  primary sync_mode=any2: stderr not 'toolaah-pg-init: ...'
+  primary sync_mode=any2: stderr does not name 'sync_mode'
+  primary sync_mode=sync: exit 127, want 15 (stderr: bash: /mnt/c/toolaah-wt/115-u1-101-m33-deploy/deploy/pg-init/toolaah-pg-init: No such file or directory)
+  primary sync_mode=sync: stderr not 'toolaah-pg-init: ...'
+  primary sync_mode=sync: stderr does not name 'sync_mode'
+  primary sync_mode=: exit 127, want 15 (stderr: bash: /mnt/c/toolaah-wt/115-u1-101-m33-deploy/deploy/pg-init/toolaah-pg-init: No such file or directory)
+  primary sync_mode=: stderr not 'toolaah-pg-init: ...'
+  primary sync_mode=: stderr does not name 'sync_mode'
+  standby sync_mode=-: exit 127, want 13 (stderr: bash: /mnt/c/toolaah-wt/115-u1-101-m33-deploy/deploy/pg-init/toolaah-pg-init: No such file or directory)
+  standby sync_mode=-: stderr not 'toolaah-pg-init: ...'
+  standby sync_mode=-: stderr does not name 'sync_mode'
+  standby sync_mode=any1: exit 127, want 14 (stderr: bash: /mnt/c/toolaah-wt/115-u1-101-m33-deploy/deploy/pg-init/toolaah-pg-init: No such file or directory)
+  standby sync_mode=any1: stderr not 'toolaah-pg-init: ...'
+  standby sync_mode=any1: stderr does not name 'sync_mode'
+  standby sync_mode=any2: exit 127, want 14 (stderr: bash: /mnt/c/toolaah-wt/115-u1-101-m33-deploy/deploy/pg-init/toolaah-pg-init: No such file or directory)
+  standby sync_mode=any2: stderr not 'toolaah-pg-init: ...'
+  standby sync_mode=any2: stderr does not name 'sync_mode'
+  standby sync_mode=async1: exit 127, want 15 (stderr: bash: /mnt/c/toolaah-wt/115-u1-101-m33-deploy/deploy/pg-init/toolaah-pg-init: No such file or directory)
+  standby sync_mode=async1: stderr not 'toolaah-pg-init: ...'
+  standby sync_mode=async1: stderr does not name 'sync_mode'
+  async: exit 127, want 0 (stderr: bash: /mnt/c/toolaah-wt/115-u1-101-m33-deploy/deploy/pg-init/toolaah-pg-init: No such file or directory)
+  async postgres: not called
+  vps: exit 127, want 0 (stderr: bash: /mnt/c/toolaah-wt/115-u1-101-m33-deploy/deploy/pg-init/toolaah-pg-init: No such file or directory)
+grep: /tmp/tmp.aRhlQ0Soay/8-vps/rec/postgres.argv: No such file or directory
+  vps: names not FIRST 1 (vps)
+grep: /tmp/tmp.aRhlQ0Soay/8-vps/rec/postgres.argv: No such file or directory
+FAIL AT-NFR-8-a
+  primary: exit 127, want 0 (stderr: bash: /mnt/c/toolaah-wt/115-u1-101-m33-deploy/deploy/pg-init/toolaah-pg-init: No such file or directory)
+grep: /tmp/tmp.aRhlQ0Soay/23-primary/rec/*.env: No such file or directory
+grep: /tmp/tmp.aRhlQ0Soay/23-primary/rec/*.env: No such file or directory
+cut: '/tmp/tmp.aRhlQ0Soay/23-primary/rec/*.env': No such file or directory
+grep: /tmp/tmp.aRhlQ0Soay/23-primary/rec/*.argv: No such file or directory
+grep: /tmp/tmp.aRhlQ0Soay/23-primary/rec/*.argv: No such file or directory
+  primary: data dir from --data-dir not used
+tail: cannot open '/tmp/tmp.aRhlQ0Soay/23-primary/rec/postgres.argv' for reading: No such file or directory
+  primary: extra args not passed to postgres
+  standby: exit 127, want 0 (stderr: bash: /mnt/c/toolaah-wt/115-u1-101-m33-deploy/deploy/pg-init/toolaah-pg-init: No such file or directory)
+grep: /tmp/tmp.aRhlQ0Soay/23-standby/rec/*.env: No such file or directory
+grep: /tmp/tmp.aRhlQ0Soay/23-standby/rec/*.env: No such file or directory
+cut: '/tmp/tmp.aRhlQ0Soay/23-standby/rec/*.env': No such file or directory
+grep: /tmp/tmp.aRhlQ0Soay/23-standby/rec/*.argv: No such file or directory
+grep: /tmp/tmp.aRhlQ0Soay/23-standby/rec/*.argv: No such file or directory
+  standby: data dir from --data-dir not used
+tail: cannot open '/tmp/tmp.aRhlQ0Soay/23-standby/rec/postgres.argv' for reading: No such file or directory
+  standby: extra args not passed to postgres
+  no --config: exit 127, want 11 (stderr: bash: /mnt/c/toolaah-wt/115-u1-101-m33-deploy/deploy/pg-init/toolaah-pg-init: No such file or directory)
+  no --config: stderr not 'toolaah-pg-init: ...'
+  no --config: stderr does not name '/etc/toolaah/site.toml'
+FAIL AT-NFR-23-a
+  primary-empty (missing dir): exit 127, want 0 (stderr: bash: /mnt/c/toolaah-wt/115-u1-101-m33-deploy/deploy/pg-init/toolaah-pg-init: No such file or directory)
+  primary-empty initdb: not called
+  primary-empty postgres: not called
+  standby-empty: exit 127, want 0 (stderr: bash: /mnt/c/toolaah-wt/115-u1-101-m33-deploy/deploy/pg-init/toolaah-pg-init: No such file or directory)
+  standby-empty pg_basebackup: not called
+  standby-empty: no passfile= in conninfo
+  standby-empty postgres: not called
+  primary-initialised: exit 127, want 0 (stderr: bash: /mnt/c/toolaah-wt/115-u1-101-m33-deploy/deploy/pg-init/toolaah-pg-init: No such file or directory)
+  primary-initialised postgres: not called
+  standby-initialised: exit 127, want 0 (stderr: bash: /mnt/c/toolaah-wt/115-u1-101-m33-deploy/deploy/pg-init/toolaah-pg-init: No such file or directory)
+  standby-initialised postgres: not called
+FAIL pg_init_implements_port_against_mock
+  10 unknown flag: exit 127, want 10 (stderr: bash: /mnt/c/toolaah-wt/115-u1-101-m33-deploy/deploy/pg-init/toolaah-pg-init: No such file or directory)
+  10 unknown flag: stderr not 'toolaah-pg-init: ...'
+  10 unknown flag: stderr does not name '--bogus'
+  10 missing value: exit 127, want 10 (stderr: bash: /mnt/c/toolaah-wt/115-u1-101-m33-deploy/deploy/pg-init/toolaah-pg-init: No such file or directory)
+  10 missing value: stderr not 'toolaah-pg-init: ...'
+  10 missing value: stderr does not name '--config'
+  10 positional: exit 127, want 10 (stderr: bash: /mnt/c/toolaah-wt/115-u1-101-m33-deploy/deploy/pg-init/toolaah-pg-init: No such file or directory)
+  10 positional: stderr not 'toolaah-pg-init: ...'
+  10 positional: stderr does not name 'stray'
+  11 config missing: exit 127, want 11 (stderr: bash: /mnt/c/toolaah-wt/115-u1-101-m33-deploy/deploy/pg-init/toolaah-pg-init: No such file or directory)
+  11 config missing: stderr not 'toolaah-pg-init: ...'
+  11 config missing: stderr does not name 'nope.toml'
+  11 config is a dir: exit 127, want 11 (stderr: bash: /mnt/c/toolaah-wt/115-u1-101-m33-deploy/deploy/pg-init/toolaah-pg-init: No such file or directory)
+  11 config is a dir: stderr not 'toolaah-pg-init: ...'
+  11 config is a dir: stderr does not name 'config'
+  12 role wa: exit 127, want 12 (stderr: bash: /mnt/c/toolaah-wt/115-u1-101-m33-deploy/deploy/pg-init/toolaah-pg-init: No such file or directory)
+  12 role wa: stderr not 'toolaah-pg-init: ...'
+  12 role wa: stderr does not name 'role'
+  12 role missing: exit 127, want 12 (stderr: bash: /mnt/c/toolaah-wt/115-u1-101-m33-deploy/deploy/pg-init/toolaah-pg-init: No such file or directory)
+  12 role missing: stderr not 'toolaah-pg-init: ...'
+  12 role missing: stderr does not name 'role'
+  12 role other: exit 127, want 12 (stderr: bash: /mnt/c/toolaah-wt/115-u1-101-m33-deploy/deploy/pg-init/toolaah-pg-init: No such file or directory)
+  12 role other: stderr not 'toolaah-pg-init: ...'
+  12 role other: stderr does not name 'role'
+  13 sync_mode missing: exit 127, want 13 (stderr: bash: /mnt/c/toolaah-wt/115-u1-101-m33-deploy/deploy/pg-init/toolaah-pg-init: No such file or directory)
+  13 sync_mode missing: stderr not 'toolaah-pg-init: ...'
+  13 sync_mode missing: stderr does not name 'sync_mode'
+  14 sync_mode reserved: exit 127, want 14 (stderr: bash: /mnt/c/toolaah-wt/115-u1-101-m33-deploy/deploy/pg-init/toolaah-pg-init: No such file or directory)
+  14 sync_mode reserved: stderr not 'toolaah-pg-init: ...'
+  14 sync_mode reserved: stderr does not name 'sync_mode'
+  15 sync_mode unknown: exit 127, want 15 (stderr: bash: /mnt/c/toolaah-wt/115-u1-101-m33-deploy/deploy/pg-init/toolaah-pg-init: No such file or directory)
+  15 sync_mode unknown: stderr not 'toolaah-pg-init: ...'
+  15 sync_mode unknown: stderr does not name 'sync_mode'
+  16 site missing: exit 127, want 16 (stderr: bash: /mnt/c/toolaah-wt/115-u1-101-m33-deploy/deploy/pg-init/toolaah-pg-init: No such file or directory)
+  16 site missing: stderr not 'toolaah-pg-init: ...'
+  16 site missing: stderr does not name 'site'
+  16 url unparsable: exit 127, want 16 (stderr: bash: /mnt/c/toolaah-wt/115-u1-101-m33-deploy/deploy/pg-init/toolaah-pg-init: No such file or directory)
+  16 url unparsable: stderr not 'toolaah-pg-init: ...'
+  16 url unparsable: stderr does not name 'db.url'
+  16 url missing: exit 127, want 16 (stderr: bash: /mnt/c/toolaah-wt/115-u1-101-m33-deploy/deploy/pg-init/toolaah-pg-init: No such file or directory)
+  16 url missing: stderr not 'toolaah-pg-init: ...'
+  16 url missing: stderr does not name 'db.url'
+  16 site unsafe: exit 127, want 16 (stderr: bash: /mnt/c/toolaah-wt/115-u1-101-m33-deploy/deploy/pg-init/toolaah-pg-init: No such file or directory)
+  16 site unsafe: stderr not 'toolaah-pg-init: ...'
+  16 site unsafe: stderr does not name 'site'
+  17 superuser secret missing: exit 127, want 17 (stderr: bash: /mnt/c/toolaah-wt/115-u1-101-m33-deploy/deploy/pg-init/toolaah-pg-init: No such file or directory)
+  17 superuser secret missing: stderr not 'toolaah-pg-init: ...'
+  17 superuser secret missing: stderr does not name 'pg_superuser_password'
+  17 repl secret blank: exit 127, want 17 (stderr: bash: /mnt/c/toolaah-wt/115-u1-101-m33-deploy/deploy/pg-init/toolaah-pg-init: No such file or directory)
+  17 repl secret blank: stderr not 'toolaah-pg-init: ...'
+  17 repl secret blank: stderr does not name 'pg_repl_password'
+  18 data dir not initialised: exit 127, want 18 (stderr: bash: /mnt/c/toolaah-wt/115-u1-101-m33-deploy/deploy/pg-init/toolaah-pg-init: No such file or directory)
+  18 data dir not initialised: stderr not 'toolaah-pg-init: ...'
+  18 data dir not initialised: stderr does not name 'data'
+  19 initdb failed: exit 127, want 19 (stderr: bash: /mnt/c/toolaah-wt/115-u1-101-m33-deploy/deploy/pg-init/toolaah-pg-init: No such file or directory)
+  19 initdb failed: stderr not 'toolaah-pg-init: ...'
+  19 initdb failed: stderr does not name 'initdb'
+  19 pg_basebackup failed: exit 127, want 19 (stderr: bash: /mnt/c/toolaah-wt/115-u1-101-m33-deploy/deploy/pg-init/toolaah-pg-init: No such file or directory)
+  19 pg_basebackup failed: stderr not 'toolaah-pg-init: ...'
+  19 pg_basebackup failed: stderr does not name 'pg_basebackup'
+FAIL pg_init_errors_typed_zero_writes
+exit=1
