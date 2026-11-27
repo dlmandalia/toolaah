@@ -173,10 +173,10 @@ check_refuses_existing_rows() {
     return 1
   fi
   [[ $out == *"existing bar rows have no brand source"* ]] || { echo "  unexpected output [$out]" >&2; return 1; }
-  out=$(psql -X -d "$REFUSE_URL" -At -v ON_ERROR_STOP=1 -c "select count(*) from information_schema.columns
+  out=$(psql -X -d "$REFUSE_URL" -At -v ON_ERROR_STOP=1 -c "select (select count(*) from information_schema.columns
       where table_schema = 'public' and table_name = 'bar'
-      and column_name in ('brand', 'brand_norm', 'supplier_party_id')" -c "select count(*) from bar" 2>&1)
-  [[ $out == $'0\n1' ]] || { echo "  expected [0 new columns, 1 row] got [$out]" >&2; return 1; }
+      and column_name in ('brand', 'brand_norm', 'supplier_party_id')) || '|' || (select count(*) from bar)" 2>&1)
+  [[ $out == "0|1" ]] || { echo "  expected [0|1] (no new columns, one row) got [$out]" >&2; return 1; }
 }
 
 check_0003_unchanged() {
