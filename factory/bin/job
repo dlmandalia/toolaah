@@ -631,7 +631,8 @@ def cmd_queue():
         if j["stage"] not in TERMINAL and j["pr"] and pr_state(j) == "MERGED":
             save(advance(sync(j), "merged"))
     issues = gh_json("issue", "list", "--label", LABELS["queue"], "--state", "open",
-                     "--limit", "500", "--json", "number,title,labels")
+                     "--limit", "500", "--json", "number,title,labels,body")
+    bodies = {i["number"]: i.get("body") or "" for i in issues}
     wave = {i["number"]: wave_of(i) for i in issues}
     prestage_max = min(wave.values(), default=0) + PRESTAGE_AHEAD
     prestaged_rows = []
@@ -672,7 +673,7 @@ def cmd_queue():
     meta_cache = {}
     def meta(n):
         if n not in meta_cache:
-            meta_cache[n] = parse_meta(fetch_issue(n)["body"])
+            meta_cache[n] = parse_meta(bodies[n] if n in bodies else fetch_issue(n)["body"])
         return meta_cache[n]
     active = [(j["id"], meta(j["issue"])["owned_paths"]) for j in running(jobs.values())]
     for row in prestaged_rows:
@@ -692,7 +693,8 @@ def cmd_queue():
         if row[0] == "new":
             m = meta(row[1])
             unmet = [d for d in m["depends_on"] if not is_merged(d)]
-            if unmet and wave.get(row[1], 0) <= prestage_max and PRESTAGE_AHEAD > 0:
+            integrator = re.search(r"\.0+$", uid_of(row[4]) or "") is not None
+            if unmet and not integrator and wave.get(row[1], 0) <= prestage_max and PRESTAGE_AHEAD > 0:
                 row = row[:4] + (f"PRESTAGE (intake, spec, holdout only; depends_on not merged: {', '.join(unmet)})",)
                 if slots <= 0:
                     why = f"concurrency {CONCURRENCY} reached"
