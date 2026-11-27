@@ -28,14 +28,26 @@ fn issued() -> (Issuer, FakeStore, DocRef) {
 fn issue_errors_typed_zero_writes() {
     // Body: empty trades, duplicate trade.
     let (issuer, store, _) = seeded();
-    assert_zero(&store, &pack(&issuer, &[]).unwrap_err(), ErrorCode::Validation);
-    assert_zero(&store, &pack(&issuer, &[1, 1]).unwrap_err(), ErrorCode::Validation);
+    assert_zero(
+        &store,
+        &pack(&issuer, &[]).unwrap_err(),
+        ErrorCode::Validation,
+    );
+    assert_zero(
+        &store,
+        &pack(&issuer, &[1, 1]).unwrap_err(),
+        ErrorCode::Validation,
+    );
     assert!(store.calls().is_empty());
 
     // Both format keys missing: the NotFound is returned.
     let (issuer, store, settings) = seeded();
     settings.lock().values.clear();
-    assert_zero(&store, &pack(&issuer, &[1]).unwrap_err(), ErrorCode::NotFound);
+    assert_zero(
+        &store,
+        &pack(&issuer, &[1]).unwrap_err(),
+        ErrorCode::NotFound,
+    );
     assert_eq!(
         settings.gets(),
         [DO_NUMBER_FORMAT_KEY, DO_NUMBER_DEFAULT_FORMAT_KEY]
@@ -79,23 +91,39 @@ fn issue_errors_typed_zero_writes() {
     // Invoice number without trailing digits under {inv_no}.
     let (issuer, store, _) = world();
     store.trade(1, "GST/26-27/A");
-    assert_zero(&store, &pack(&issuer, &[1]).unwrap_err(), ErrorCode::Validation);
+    assert_zero(
+        &store,
+        &pack(&issuer, &[1]).unwrap_err(),
+        ErrorCode::Validation,
+    );
 
     // Empty result: {inv} on an empty invoice number.
     let (issuer, store, settings) = world();
     store.trade(1, "");
     settings.put(DO_NUMBER_FORMAT_KEY, "{inv}");
-    assert_zero(&store, &pack(&issuer, &[1]).unwrap_err(), ErrorCode::Validation);
+    assert_zero(
+        &store,
+        &pack(&issuer, &[1]).unwrap_err(),
+        ErrorCode::Validation,
+    );
 
     // Missing invoice number.
     let (issuer, store, _) = seeded();
     store.lock().invoices.clear();
-    assert_zero(&store, &pack(&issuer, &[1]).unwrap_err(), ErrorCode::BlockedDo);
+    assert_zero(
+        &store,
+        &pack(&issuer, &[1]).unwrap_err(),
+        ErrorCode::BlockedDo,
+    );
     assert_eq!(store.calls(), ["invoice_no"]);
 
     // Unknown trade.
     let (issuer, store, _) = seeded();
-    assert_zero(&store, &pack(&issuer, &[1, 99]).unwrap_err(), ErrorCode::NotFound);
+    assert_zero(
+        &store,
+        &pack(&issuer, &[1, 99]).unwrap_err(),
+        ErrorCode::NotFound,
+    );
     assert_eq!(store.calls(), ["invoice_no", "trade_terms", "trade_terms"]);
 
     // A store read error is returned unchanged, with no later store call.
@@ -160,7 +188,10 @@ fn issue_errors_typed_zero_writes() {
     assert_eq!(err, e);
     assert_zero(&store, &err, ErrorCode::SeriesConflict);
     assert_eq!(store.calls().last(), Some(&"insert_do"));
-    assert_eq!(store.calls().iter().filter(|c| **c == "insert_do").count(), 1);
+    assert_eq!(
+        store.calls().iter().filter(|c| **c == "insert_do").count(),
+        1
+    );
     assert!(store.lock().docs.is_empty());
 
     let (issuer, store, r) = issued();

@@ -14,10 +14,7 @@ fn issue_at_fr_25_a_delivery_needs_do() {
     let r = block_on(issuer.pack(&ctx(), DoCreate::new(vec![t(2), t(1)], VAULT))).unwrap();
     assert_eq!(block_on(issuer.ensure_issued_do(t(1))).unwrap(), r);
     assert_eq!(block_on(issuer.ensure_issued_do(t(2))).unwrap(), r);
-    assert_eq!(
-        block_on(store.issued_do_for_trade(t(1))).unwrap(),
-        Some(r)
-    );
+    assert_eq!(block_on(store.issued_do_for_trade(t(1))).unwrap(), Some(r));
 
     store.reset();
     let err = block_on(issuer.ensure_issued_do(t(3))).unwrap_err();

@@ -114,7 +114,12 @@ impl FakeStore {
     }
 
     pub fn doc(&self, id: DocId) -> Doc {
-        self.lock().docs.iter().find(|d| d.id == id).unwrap().clone()
+        self.lock()
+            .docs
+            .iter()
+            .find(|d| d.id == id)
+            .unwrap()
+            .clone()
     }
 
     pub fn writes(&self) -> usize {

@@ -1,4 +1,6 @@
-use toolaah_do::issue::{DEFAULT_DO_NUMBER_FORMAT, DO_NUMBER_DEFAULT_FORMAT_KEY, DO_NUMBER_FORMAT_KEY};
+use toolaah_do::issue::{
+    DEFAULT_DO_NUMBER_FORMAT, DO_NUMBER_DEFAULT_FORMAT_KEY, DO_NUMBER_FORMAT_KEY,
+};
 use toolaah_ports::DoCreate;
 
 use crate::{VAULT, block_on, ctx, t, world};
