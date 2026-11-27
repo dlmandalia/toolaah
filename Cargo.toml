@@ -1,0 +1,70 @@
+# toolaah core workspace (U0.9, M00). Owned by M00; locked after W0
+# (04-lld/02-shared-files.md §1). A new crate or dependency needs a CR.
+[workspace]
+resolver = "3"
+members = [
+    "crates/toolaah-alloc",
+    "crates/toolaah-alloc-engine",
+    "crates/toolaah-api",
+    "crates/toolaah-asks",
+    "crates/toolaah-commodity",
+    "crates/toolaah-core-bin",
+    "crates/toolaah-db",
+    "crates/toolaah-delivery",
+    "crates/toolaah-do",
+    "crates/toolaah-docs",
+    "crates/toolaah-excess",
+    "crates/toolaah-idem",
+    "crates/toolaah-ingest",
+    "crates/toolaah-ledger",
+    "crates/toolaah-metrics",
+    "crates/toolaah-notify",
+    "crates/toolaah-outbox",
+    "crates/toolaah-party",
+    "crates/toolaah-pricing",
+    "crates/toolaah-read",
+    "crates/toolaah-recon",
+    "crates/toolaah-render",
+    "crates/toolaah-settings",
+    "crates/toolaah-sheet",
+    "crates/toolaah-stock",
+    "crates/toolaah-tax",
+    "crates/toolaah-trade",
+    "crates/toolaah-vault",
+    "crates/toolaah-wa-flow",
+    "crates/toolaah-wa-parse",
+    "toolaah-ai-adapter",
+    "tests/e2e",
+]
+# ops/model-check is its own workspace. contracts/{ports,types,clock} build on
+# their own until U0.0 moves them into `members`.
+exclude = ["ops/model-check", "contracts"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+
+[workspace.dependencies]
+# Runtime
+arrayvec = "0.7.8"
+axum = "0.8.9"
+bumpalo = "3.20.4"
+hyper = { version = "1.13.0", features = ["client", "http1", "http2", "server"] }
+pdf-extract = "0.12.1"
+regex = "1.13.2"
+rust_xlsxwriter = "0.104.0"
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+sha2 = "0.11.2"
+smallvec = "1.16.6"
+sqlx = { version = "0.9.1", default-features = false, features = ["postgres", "runtime-tokio"] }
+tokio = { version = "1.54.1", features = ["full"] }
+tower = { version = "0.5.3", features = ["limit", "load-shed", "timeout", "util"] }
+typst = "0.15.1"
+typst-pdf = "0.15.1"
+# Dev
+async-trait = "0.1.92"
+criterion = "0.8.2"
+dhat = "0.3.3"
+mockall = "0.15.0"
+proptest = "1.12.0"

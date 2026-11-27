@@ -1,0 +1,3 @@
+# nextest configuration (07-test-plan.md). Run: cargo nextest run --workspace
+[profile.default]
+fail-fast = false
