@@ -1,0 +1,17 @@
+[package]
+name = "toolaah-api"
+version.workspace = true
+edition.workspace = true
+publish = false
+
+[dependencies]
+axum = { workspace = true }
+hyper = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+tokio = { workspace = true }
+tower = { workspace = true }
+
+[dev-dependencies]
+async-trait = { workspace = true }
+mockall = { workspace = true }

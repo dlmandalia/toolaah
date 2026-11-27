@@ -1,0 +1,12 @@
+[package]
+name = "toolaah-docs"
+version.workspace = true
+edition.workspace = true
+publish = false
+
+[dependencies]
+sha2 = { workspace = true }
+
+[dev-dependencies]
+async-trait = { workspace = true }
+mockall = { workspace = true }

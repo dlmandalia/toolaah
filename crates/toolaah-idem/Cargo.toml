@@ -1,0 +1,14 @@
+[package]
+name = "toolaah-idem"
+version.workspace = true
+edition.workspace = true
+publish = false
+
+[dependencies]
+arrayvec = { workspace = true }
+sha2 = { workspace = true }
+tokio = { workspace = true }
+
+[dev-dependencies]
+async-trait = { workspace = true }
+mockall = { workspace = true }

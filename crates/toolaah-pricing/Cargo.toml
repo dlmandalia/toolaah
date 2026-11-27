@@ -1,0 +1,13 @@
+[package]
+name = "toolaah-pricing"
+version.workspace = true
+edition.workspace = true
+publish = false
+
+[dependencies]
+arrayvec = { workspace = true }
+
+[dev-dependencies]
+criterion = { workspace = true }
+dhat = { workspace = true }
+proptest = { workspace = true }

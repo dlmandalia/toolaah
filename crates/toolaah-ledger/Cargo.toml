@@ -1,0 +1,13 @@
+[package]
+name = "toolaah-ledger"
+version.workspace = true
+edition.workspace = true
+publish = false
+
+[dependencies]
+bumpalo = { workspace = true }
+sha2 = { workspace = true }
+
+[dev-dependencies]
+async-trait = { workspace = true }
+mockall = { workspace = true }

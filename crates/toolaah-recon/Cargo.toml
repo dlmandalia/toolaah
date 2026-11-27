@@ -1,0 +1,9 @@
+[package]
+name = "toolaah-recon"
+version.workspace = true
+edition.workspace = true
+publish = false
+
+[dev-dependencies]
+async-trait = { workspace = true }
+mockall = { workspace = true }

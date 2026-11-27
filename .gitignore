@@ -25,3 +25,5 @@ fidelity-out/
 /.worktrees/
 __pycache__/
 *.pyc
+target/
+tests/.secrets/

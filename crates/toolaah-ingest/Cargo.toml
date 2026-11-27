@@ -1,0 +1,15 @@
+[package]
+name = "toolaah-ingest"
+version.workspace = true
+edition.workspace = true
+publish = false
+
+[dependencies]
+bumpalo = { workspace = true }
+pdf-extract = { workspace = true }
+regex = { workspace = true }
+
+[dev-dependencies]
+criterion = { workspace = true }
+dhat = { workspace = true }
+proptest = { workspace = true }

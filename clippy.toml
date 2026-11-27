@@ -1,0 +1,8 @@
+# Time comes only from the Clock port (03-hld-test.md §4, line 41).
+disallowed-methods = [
+    { path = "std::time::SystemTime::now", reason = "use the toolaah-clock Clock port" },
+    { path = "std::time::Instant::now", reason = "use the toolaah-clock Clock port" },
+    { path = "chrono::Utc::now", reason = "use the toolaah-clock Clock port" },
+    { path = "chrono::Local::now", reason = "use the toolaah-clock Clock port" },
+    { path = "tokio::time::sleep", reason = "use the toolaah-clock Clock port" },
+]
