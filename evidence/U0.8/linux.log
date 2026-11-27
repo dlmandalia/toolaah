@@ -1,0 +1,637 @@
+date: 2026-11-27T09:16:16Z
+uname -a: Linux prediator 6.6.87.2-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Thu Jun  5 18:30:46 UTC 2025 x86_64 x86_64 x86_64 GNU/Linux
+cargo --version: cargo 1.100.0 (3acc79c0c 2026-11-05)
+
+$ bash /mnt/c/toolaah/factory/checks.sh
+toolaah checks in /mnt/c/toolaah-wt/006-u0-8-m00-toolaah
+toolaah: no Cargo.toml or toolaah-ui yet (pre-scaffold). checks.sh OK.
+toolaah checks passed
+exit=0
+
+$ cargo test --manifest-path contracts/types/Cargo.toml
+   Compiling toolaah-types v0.1.0 (/mnt/c/toolaah-wt/006-u0-8-m00-toolaah/contracts/types)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.15s
+     Running unittests src/lib.rs (contracts/types/target/debug/build/toolaah-types/e4b768e78e46bc28/out/toolaah_types-e4b768e78e46bc28)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/types_clock.rs (contracts/types/target/debug/build/toolaah-types/7e16b33470b05061/out/types_clock-7e16b33470b05061)
+
+running 6 tests
+test types_clock::at_fr_39_a ... ok
+test types_clock::at_fr_45_a ... ok
+test types_clock::at_fr_77_a ... ok
+test types_clock::ids_and_version ... ok
+test types_clock::hot_paths_toml_lists_03_hld_test_1 ... ok
+test types_clock::money_has_no_float ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Doc-tests toolaah_types
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+exit=0
+
+$ cargo test --manifest-path contracts/clock/Cargo.toml
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.14s
+     Running unittests src/lib.rs (contracts/clock/target/debug/build/toolaah-clock/7e0fa5a66abdab70/out/toolaah_clock-7e0fa5a66abdab70)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/types_clock.rs (contracts/clock/target/debug/build/toolaah-clock/275af0c36b942265/out/types_clock-275af0c36b942265)
+
+running 3 tests
+test types_clock::ist_date_edges ... ok
+test types_clock::fake_clock_advance ... ok
+test types_clock::system_clock_sleep_until ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+   Doc-tests toolaah_clock
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+exit=0
+
+$ cargo test --manifest-path contracts/types/Cargo.toml types_clock
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.13s
+     Running unittests src/lib.rs (contracts/types/target/debug/build/toolaah-types/e4b768e78e46bc28/out/toolaah_types-e4b768e78e46bc28)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/types_clock.rs (contracts/types/target/debug/build/toolaah-types/7e16b33470b05061/out/types_clock-7e16b33470b05061)
+
+running 6 tests
+test types_clock::at_fr_39_a ... ok
+test types_clock::at_fr_45_a ... ok
+test types_clock::at_fr_77_a ... ok
+test types_clock::ids_and_version ... ok
+test types_clock::hot_paths_toml_lists_03_hld_test_1 ... ok
+test types_clock::money_has_no_float ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+exit=0
+
+$ cargo test --manifest-path contracts/clock/Cargo.toml types_clock
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.13s
+     Running unittests src/lib.rs (contracts/clock/target/debug/build/toolaah-clock/7e0fa5a66abdab70/out/toolaah_clock-7e0fa5a66abdab70)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/types_clock.rs (contracts/clock/target/debug/build/toolaah-clock/275af0c36b942265/out/types_clock-275af0c36b942265)
+
+running 3 tests
+test types_clock::ist_date_edges ... ok
+test types_clock::fake_clock_advance ... ok
+test types_clock::system_clock_sleep_until ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+exit=0
+
+$ cargo clippy --manifest-path contracts/types/Cargo.toml --all-targets -- -D warnings
+    Checking toolaah-types v0.1.0 (/mnt/c/toolaah-wt/006-u0-8-m00-toolaah/contracts/types)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.52s
+exit=0
+
+$ cargo clippy --manifest-path contracts/clock/Cargo.toml --all-targets -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.16s
+exit=0
+
+===== RED (tests written, implementation not yet present) =====
+2026-11-27T09:13:13Z
+$ cargo test --manifest-path contracts/types/Cargo.toml
+error[E0425]: cannot find type `UnitFactor` in this scope
+ --> tests/types_clock.rs:9:15
+  |
+9 |     fn g() -> UnitFactor {
+  |               ^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find type `UnitFactor` in this scope
+  --> tests/types_clock.rs:13:16
+   |
+13 |     fn kg() -> UnitFactor {
+   |                ^^^^^^^^^^ not found in this scope
+
+warning: unused import: `toolaah_types::*`
+ --> tests/types_clock.rs:7:9
+  |
+7 |     use toolaah_types::*;
+  |         ^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+error[E0433]: cannot find type `UnitFactor` in this scope
+  --> tests/types_clock.rs:10:9
+   |
+10 |         UnitFactor::new(10_000).unwrap()
+   |         ^^^^^^^^^^ use of undeclared type `UnitFactor`
+
+error[E0433]: cannot find type `UnitFactor` in this scope
+  --> tests/types_clock.rs:14:9
+   |
+14 |         UnitFactor::new(10_000_000).unwrap()
+   |         ^^^^^^^^^^ use of undeclared type `UnitFactor`
+
+error[E0433]: cannot find type `Qty` in this scope
+  --> tests/types_clock.rs:19:28
+   |
+19 |         let half_kg_in_g = Qty::from_e4(5_000).convert(kg(), g()).unwrap();
+   |                            ^^^ use of undeclared type `Qty`
+
+error[E0433]: cannot find type `Qty` in this scope
+  --> tests/types_clock.rs:20:21
+   |
+20 |         let total = Qty::from_e4(5_000_000).checked_add(half_kg_in_g).unwrap();
+   |                     ^^^ use of undeclared type `Qty`
+
+error[E0433]: cannot find type `Qty` in this scope
+  --> tests/types_clock.rs:21:27
+   |
+21 |         assert_eq!(total, Qty::from_e4(10_000_000));
+   |                           ^^^ use of undeclared type `Qty`
+
+error[E0433]: cannot find type `Qty` in this scope
+  --> tests/types_clock.rs:24:13
+   |
+24 |             Qty::from_e4(10_005).convert(kg(), g()),
+   |             ^^^ use of undeclared type `Qty`
+
+error[E0433]: cannot find type `Qty` in this scope
+  --> tests/types_clock.rs:25:16
+   |
+25 |             Ok(Qty::from_e4(10_005_000))
+   |                ^^^ use of undeclared type `Qty`
+
+error[E0433]: cannot find type `Qty` in this scope
+  --> tests/types_clock.rs:27:20
+   |
+27 |         assert_eq!(Qty::from_e4(1).convert(g(), kg()), Err(TypesError::Inexact));
+   |                    ^^^ use of undeclared type `Qty`
+
+error[E0433]: cannot find type `TypesError` in this scope
+  --> tests/types_clock.rs:27:60
+   |
+27 |         assert_eq!(Qty::from_e4(1).convert(g(), kg()), Err(TypesError::Inexact));
+   |                                                            ^^^^^^^^^^ use of undeclared type `TypesError`
+
+error[E0433]: cannot find type `Qty` in this scope
+  --> tests/types_clock.rs:30:13
+   |
+30 |             Qty::from_e4(i64::MAX).convert(kg(), g()),
+   |             ^^^ use of undeclared type `Qty`
+
+error[E0433]: cannot find type `TypesError` in this scope
+  --> tests/types_clock.rs:31:17
+   |
+31 |             Err(TypesError::Overflow)
+   |                 ^^^^^^^^^^ use of undeclared type `TypesError`
+
+error[E0433]: cannot find type `UnitFactor` in this scope
+  --> tests/types_clock.rs:33:20
+   |
+33 |         assert_eq!(UnitFactor::new(0), Err(TypesError::InvalidFactor));
+   |                    ^^^^^^^^^^ use of undeclared type `UnitFactor`
+
+error[E0433]: cannot find type `TypesError` in this scope
+  --> tests/types_clock.rs:33:44
+   |
+33 |         assert_eq!(UnitFactor::new(0), Err(TypesError::InvalidFactor));
+   |                                            ^^^^^^^^^^ use of undeclared type `TypesError`
+
+error[E0433]: cannot find type `UnitFactor` in this scope
+  --> tests/types_clock.rs:34:20
+   |
+34 |         assert_eq!(UnitFactor::new(-1), Err(TypesError::InvalidFactor));
+   |                    ^^^^^^^^^^ use of undeclared type `UnitFactor`
+
+error[E0433]: cannot find type `TypesError` in this scope
+  --> tests/types_clock.rs:34:45
+   |
+34 |         assert_eq!(UnitFactor::new(-1), Err(TypesError::InvalidFactor));
+   |                                             ^^^^^^^^^^ use of undeclared type `TypesError`
+
+error[E0433]: cannot find type `Qty` in this scope
+  --> tests/types_clock.rs:36:13
+   |
+36 |             Qty::from_e4(i64::MAX).checked_add(Qty::from_e4(1)),
+   |             ^^^ use of undeclared type `Qty`
+
+error[E0433]: cannot find type `Qty` in this scope
+  --> tests/types_clock.rs:36:48
+   |
+36 |             Qty::from_e4(i64::MAX).checked_add(Qty::from_e4(1)),
+   |                                                ^^^ use of undeclared type `Qty`
+
+error[E0433]: cannot find type `TypesError` in this scope
+  --> tests/types_clock.rs:37:17
+   |
+37 |             Err(TypesError::Overflow)
+   |                 ^^^^^^^^^^ use of undeclared type `TypesError`
+
+error[E0433]: cannot find type `Qty` in this scope
+  --> tests/types_clock.rs:40:13
+   |
+40 |             Qty::from_e4(i64::MIN).checked_sub(Qty::from_e4(1)),
+   |             ^^^ use of undeclared type `Qty`
+
+error[E0433]: cannot find type `Qty` in this scope
+  --> tests/types_clock.rs:40:48
+   |
+40 |             Qty::from_e4(i64::MIN).checked_sub(Qty::from_e4(1)),
+   |                                                ^^^ use of undeclared type `Qty`
+
+error[E0433]: cannot find type `TypesError` in this scope
+  --> tests/types_clock.rs:41:17
+   |
+41 |             Err(TypesError::Overflow)
+   |                 ^^^^^^^^^^ use of undeclared type `TypesError`
+
+error[E0433]: cannot find type `Money` in this scope
+  --> tests/types_clock.rs:46:17
+   |
+46 |         let r = Money::from_paise(paise).round_rupee().unwrap();
+   |                 ^^^^^ use of undeclared type `Money`
+
+error[E0433]: cannot find type `Money` in this scope
+  --> tests/types_clock.rs:64:13
+   |
+64 |             Money::from_paise(i64::MAX).checked_add(Money::from_paise(1)),
+   |             ^^^^^ use of undeclared type `Money`
+
+error[E0433]: cannot find type `Money` in this scope
+  --> tests/types_clock.rs:64:53
+   |
+64 |             Money::from_paise(i64::MAX).checked_add(Money::from_paise(1)),
+   |                                                     ^^^^^ use of undeclared type `Money`
+
+error[E0433]: cannot find type `TypesError` in this scope
+  --> tests/types_clock.rs:65:17
+   |
+65 |             Err(TypesError::Overflow)
+   |                 ^^^^^^^^^^ use of undeclared type `TypesError`
+
+error[E0433]: cannot find type `Money` in this scope
+  --> tests/types_clock.rs:68:13
+   |
+68 |             Money::from_paise(i64::MIN).checked_sub(Money::from_paise(1)),
+   |             ^^^^^ use of undeclared type `Money`
+
+error[E0433]: cannot find type `Money` in this scope
+  --> tests/types_clock.rs:68:53
+   |
+68 |             Money::from_paise(i64::MIN).checked_sub(Money::from_paise(1)),
+   |                                                     ^^^^^ use of undeclared type `Money`
+
+error[E0433]: cannot find type `TypesError` in this scope
+  --> tests/types_clock.rs:69:17
+   |
+69 |             Err(TypesError::Overflow)
+   |                 ^^^^^^^^^^ use of undeclared type `TypesError`
+
+error[E0433]: cannot find type `Money` in this scope
+  --> tests/types_clock.rs:72:13
+   |
+72 |             Money::from_paise(5).checked_sub(Money::from_paise(7)),
+   |             ^^^^^ use of undeclared type `Money`
+
+error[E0433]: cannot find type `Money` in this scope
+  --> tests/types_clock.rs:72:46
+   |
+72 |             Money::from_paise(5).checked_sub(Money::from_paise(7)),
+   |                                              ^^^^^ use of undeclared type `Money`
+
+error[E0433]: cannot find type `Money` in this scope
+  --> tests/types_clock.rs:73:16
+   |
+73 |             Ok(Money::from_paise(-2))
+   |                ^^^^^ use of undeclared type `Money`
+
+error[E0433]: cannot find type `Qty` in this scope
+  --> tests/types_clock.rs:79:21
+   |
+79 |         let ten_g = Qty::from_e4(10 * 10_000);
+   |                     ^^^ use of undeclared type `Qty`
+
+error[E0433]: cannot find type `Qty` in this scope
+  --> tests/types_clock.rs:80:25
+   |
+80 |         let hundred_g = Qty::from_e4(100 * 10_000);
+   |                         ^^^ use of undeclared type `Qty`
+
+error[E0433]: cannot find type `Money` in this scope
+  --> tests/types_clock.rs:82:38
+   |
+82 |             value_at_rate(hundred_g, Money::from_paise(7_000_000), ten_g),
+   |                                      ^^^^^ use of undeclared type `Money`
+
+error[E0425]: cannot find function `value_at_rate` in this scope
+  --> tests/types_clock.rs:82:13
+   |
+82 |             value_at_rate(hundred_g, Money::from_paise(7_000_000), ten_g),
+   |             ^^^^^^^^^^^^^ not found in this scope
+
+error[E0433]: cannot find type `Money` in this scope
+  --> tests/types_clock.rs:83:16
+   |
+83 |             Ok(Money::from_paise(70_000_000))
+   |                ^^^^^ use of undeclared type `Money`
+
+error[E0433]: cannot find type `Qty` in this scope
+  --> tests/types_clock.rs:89:17
+   |
+89 |                 Qty::from_e4(25_000),
+   |                 ^^^ use of undeclared type `Qty`
+
+error[E0433]: cannot find type `Money` in this scope
+  --> tests/types_clock.rs:90:17
+   |
+90 |                 Money::from_paise(8_500_000),
+   |                 ^^^^^ use of undeclared type `Money`
+
+error[E0433]: cannot find type `Qty` in this scope
+  --> tests/types_clock.rs:91:17
+   |
+91 |                 Qty::from_e4(10_000)
+   |                 ^^^ use of undeclared type `Qty`
+
+error[E0425]: cannot find function `value_at_rate` in this scope
+  --> tests/types_clock.rs:88:13
+   |
+88 |             value_at_rate(
+   |             ^^^^^^^^^^^^^ not found in this scope
+
+error[E0433]: cannot find type `Money` in this scope
+  --> tests/types_clock.rs:93:16
+   |
+93 |             Ok(Money::from_paise(21_250_000))
+   |                ^^^^^ use of undeclared type `Money`
+
+error[E0433]: cannot find type `Money` in this scope
+  --> tests/types_clock.rs:97:38
+   |
+97 |             value_at_rate(hundred_g, Money::from_paise(7_000_000), Qty::from_e4(0)),
+   |                                      ^^^^^ use of undeclared type `Money`
+
+error[E0433]: cannot find type `Qty` in this scope
+  --> tests/types_clock.rs:97:68
+   |
+97 |             value_at_rate(hundred_g, Money::from_paise(7_000_000), Qty::from_e4(0)),
+   |                                                                    ^^^ use of undeclared type `Qty`
+
+error[E0425]: cannot find function `value_at_rate` in this scope
+  --> tests/types_clock.rs:97:13
+   |
+97 |             value_at_rate(hundred_g, Money::from_paise(7_000_000), Qty::from_e4(0)),
+   |             ^^^^^^^^^^^^^ not found in this scope
+
+error[E0433]: cannot find type `TypesError` in this scope
+  --> tests/types_clock.rs:98:17
+   |
+98 |             Err(TypesError::InvalidFactor)
+   |                 ^^^^^^^^^^ use of undeclared type `TypesError`
+
+error[E0433]: cannot find type `Money` in this scope
+   --> tests/types_clock.rs:101:38
+    |
+101 |             value_at_rate(hundred_g, Money::from_paise(7_000_000), Qty::from_e4(-1)),
+    |                                      ^^^^^ use of undeclared type `Money`
+
+error[E0433]: cannot find type `Qty` in this scope
+   --> tests/types_clock.rs:101:68
+    |
+101 |             value_at_rate(hundred_g, Money::from_paise(7_000_000), Qty::from_e4(-1)),
+    |                                                                    ^^^ use of undeclared type `Qty`
+
+error[E0425]: cannot find function `value_at_rate` in this scope
+   --> tests/types_clock.rs:101:13
+    |
+101 |             value_at_rate(hundred_g, Money::from_paise(7_000_000), Qty::from_e4(-1)),
+    |             ^^^^^^^^^^^^^ not found in this scope
+
+error[E0433]: cannot find type `TypesError` in this scope
+   --> tests/types_clock.rs:102:17
+    |
+102 |             Err(TypesError::InvalidFactor)
+    |                 ^^^^^^^^^^ use of undeclared type `TypesError`
+
+error[E0433]: cannot find type `Qty` in this scope
+   --> tests/types_clock.rs:105:27
+    |
+105 |             value_at_rate(Qty::from_e4(i64::MAX), Money::from_paise(7_000_000), ten_g),
+    |                           ^^^ use of undeclared type `Qty`
+
+error[E0433]: cannot find type `Money` in this scope
+   --> tests/types_clock.rs:105:51
+    |
+105 |             value_at_rate(Qty::from_e4(i64::MAX), Money::from_paise(7_000_000), ten_g),
+    |                                                   ^^^^^ use of undeclared type `Money`
+
+error[E0425]: cannot find function `value_at_rate` in this scope
+   --> tests/types_clock.rs:105:13
+    |
+105 |             value_at_rate(Qty::from_e4(i64::MAX), Money::from_paise(7_000_000), ten_g),
+    |             ^^^^^^^^^^^^^ not found in this scope
+
+error[E0433]: cannot find type `TypesError` in this scope
+   --> tests/types_clock.rs:106:17
+    |
+106 |             Err(TypesError::Overflow)
+    |                 ^^^^^^^^^^ use of undeclared type `TypesError`
+
+error[E0433]: cannot find type `Qty` in this scope
+   --> tests/types_clock.rs:110:27
+    |
+110 |             value_at_rate(Qty::from_e4(1), Money::from_paise(7_000_000), ten_g),
+    |                           ^^^ use of undeclared type `Qty`
+
+error[E0433]: cannot find type `Money` in this scope
+   --> tests/types_clock.rs:110:44
+    |
+110 |             value_at_rate(Qty::from_e4(1), Money::from_paise(7_000_000), ten_g),
+    |                                            ^^^^^ use of undeclared type `Money`
+
+error[E0425]: cannot find function `value_at_rate` in this scope
+   --> tests/types_clock.rs:110:13
+    |
+110 |             value_at_rate(Qty::from_e4(1), Money::from_paise(7_000_000), ten_g),
+    |             ^^^^^^^^^^^^^ not found in this scope
+
+error[E0433]: cannot find type `TypesError` in this scope
+   --> tests/types_clock.rs:111:17
+    |
+111 |             Err(TypesError::Inexact)
+    |                 ^^^^^^^^^^ use of undeclared type `TypesError`
+
+error[E0433]: cannot find type `TradeId` in this scope
+   --> tests/types_clock.rs:117:20
+    |
+117 |         assert_eq!(TradeId::new(5).get(), 5);
+    |                    ^^^^^^^ use of undeclared type `TradeId`
+
+error[E0433]: cannot find type `EventSeq` in this scope
+   --> tests/types_clock.rs:118:20
+    |
+118 |         assert_eq!(EventSeq::new(9).get(), 9);
+    |                    ^^^^^^^^ use of undeclared type `EventSeq`
+
+error[E0433]: cannot find type `OutboxId` in this scope
+   --> tests/types_clock.rs:119:20
+    |
+119 |         assert_eq!(OutboxId::new(-3).get(), -3);
+    |                    ^^^^^^^^ use of undeclared type `OutboxId`
+
+error[E0433]: cannot find type `Version` in this scope
+   --> tests/types_clock.rs:120:20
+    |
+120 |         assert_eq!(Version::INITIAL, Version::new(1));
+    |                    ^^^^^^^ use of undeclared type `Version`
+
+error[E0433]: cannot find type `Version` in this scope
+   --> tests/types_clock.rs:120:38
+    |
+120 |         assert_eq!(Version::INITIAL, Version::new(1));
+    |                                      ^^^^^^^ use of undeclared type `Version`
+
+error[E0433]: cannot find type `Version` in this scope
+   --> tests/types_clock.rs:121:20
+    |
+121 |         assert_eq!(Version::INITIAL.get(), 1);
+    |                    ^^^^^^^ use of undeclared type `Version`
+
+error[E0433]: cannot find type `Version` in this scope
+   --> tests/types_clock.rs:122:20
+    |
+122 |         assert_eq!(Version::INITIAL.next(), Ok(Version::new(2)));
+    |                    ^^^^^^^ use of undeclared type `Version`
+
+error[E0433]: cannot find type `Version` in this scope
+   --> tests/types_clock.rs:122:48
+    |
+122 |         assert_eq!(Version::INITIAL.next(), Ok(Version::new(2)));
+    |                                                ^^^^^^^ use of undeclared type `Version`
+
+error[E0433]: cannot find type `Version` in this scope
+   --> tests/types_clock.rs:123:20
+    |
+123 |         assert_eq!(Version::new(i32::MAX).next(), Err(TypesError::Overflow));
+    |                    ^^^^^^^ use of undeclared type `Version`
+
+error[E0433]: cannot find type `TypesError` in this scope
+   --> tests/types_clock.rs:123:55
+    |
+123 |         assert_eq!(Version::new(i32::MAX).next(), Err(TypesError::Overflow));
+    |                                                       ^^^^^^^^^^ use of undeclared type `TypesError`
+
+Some errors have detailed explanations: E0425, E0433.
+For more information about an error, try `rustc --explain E0425`.
+warning: `toolaah-types` (test "types_clock") generated 1 warning
+error: could not compile `toolaah-types` (test "types_clock") due to 69 previous errors; 1 warning emitted
+exit=101
+$ cargo test --manifest-path contracts/clock/Cargo.toml
+error[E0425]: cannot find type `IstDate` in this scope
+  --> tests/types_clock.rs:21:46
+   |
+21 |     fn ist(year: i32, month: u8, day: u8) -> IstDate {
+   |                                              ^^^^^^^ not found in this scope
+
+error[E0422]: cannot find struct, variant or union type `IstDate` in this scope
+  --> tests/types_clock.rs:22:9
+   |
+22 |         IstDate { year, month, day }
+   |         ^^^^^^^ not found in this scope
+
+error[E0405]: cannot find trait `Clock` in this scope
+  --> tests/types_clock.rs:31:29
+   |
+31 |         let shared: Arc<dyn Clock> = Arc::new(clock.clone());
+   |                             ^^^^^ not found in this scope
+
+error[E0405]: cannot find trait `Clock` in this scope
+   --> tests/types_clock.rs:106:28
+    |
+106 |         let clock: Arc<dyn Clock> = Arc::new(SystemClock::new());
+    |                            ^^^^^ not found in this scope
+
+warning: unused import: `toolaah_clock::*`
+  --> tests/types_clock.rs:11:9
+   |
+11 |     use toolaah_clock::*;
+   |         ^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+error[E0433]: cannot find type `FakeClock` in this scope
+  --> tests/types_clock.rs:30:21
+   |
+30 |         let clock = FakeClock::new(UtcTime::from_unix_micros(START_MICROS));
+   |                     ^^^^^^^^^ use of undeclared type `FakeClock`
+
+error[E0433]: cannot find type `UtcTime` in this scope
+  --> tests/types_clock.rs:30:36
+   |
+30 |         let clock = FakeClock::new(UtcTime::from_unix_micros(START_MICROS));
+   |                                    ^^^^^^^ use of undeclared type `UtcTime`
+
+error[E0433]: cannot find type `FakeClock` in this scope
+  --> tests/types_clock.rs:74:32
+   |
+74 |         let at = |micros: i64| FakeClock::new(UtcTime::from_unix_micros(micros)).today_ist();
+   |                                ^^^^^^^^^ use of undeclared type `FakeClock`
+
+error[E0433]: cannot find type `UtcTime` in this scope
+  --> tests/types_clock.rs:74:47
+   |
+74 |         let at = |micros: i64| FakeClock::new(UtcTime::from_unix_micros(micros)).today_ist();
+   |                                               ^^^^^^^ use of undeclared type `UtcTime`
+
+error[E0433]: cannot find type `SystemClock` in this scope
+   --> tests/types_clock.rs:106:46
+    |
+106 |         let clock: Arc<dyn Clock> = Arc::new(SystemClock::new());
+    |                                              ^^^^^^^^^^^ use of undeclared type `SystemClock`
+
+error[E0433]: cannot find type `UtcTime` in this scope
+  --> tests/types_clock.rs:67:38
+   |
+67 |         assert_eq!(shared.now_utc(), UtcTime::from_unix_micros(0));
+   |                                      ^^^^^^^ use of undeclared type `UtcTime`
+
+error[E0433]: cannot find type `Mono` in this scope
+  --> tests/types_clock.rs:33:39
+   |
+33 |         assert_eq!(clock.monotonic(), Mono::from_duration(Duration::ZERO));
+   |                                       ^^^^ use of undeclared type `Mono`
+
+error[E0433]: cannot find type `UtcTime` in this scope
+  --> tests/types_clock.rs:65:19
+   |
+65 |         clock.set(UtcTime::from_unix_micros(0));
+   |                   ^^^^^^^ use of undeclared type `UtcTime`
+
+error[E0433]: cannot find type `UtcTime` in this scope
+  --> tests/types_clock.rs:66:37
+   |
+66 |         assert_eq!(clock.now_utc(), UtcTime::from_unix_micros(0));
+   |                                     ^^^^^^^ use of undeclared type `UtcTime`
+
+Some errors have detailed explanations: E0405, E0422, E0425, E0433.
+For more information about an error, try `rustc --explain E0405`.
+warning: `toolaah-clock` (test "types_clock") generated 1 warning
+error: could not compile `toolaah-clock` (test "types_clock") due to 13 previous errors; 1 warning emitted
+warning: build failed, waiting for other jobs to finish...
+exit=101

@@ -1,0 +1,19 @@
+date: 2026-11-27T09:16:31Z
+os: Microsoft Windows NT 10.0.26300.0 / Microsoft Windows 11 Home Single Language
+shell: Windows PowerShell 5.1.26100.10068
+
+PS> where.exe cargo
+INFO: Could not find files for the given pattern(s).
+exit=1
+
+PS> cargo --version
+The term 'cargo' is not recognized as the name of a cmdlet, function, script file, or operable program. Check the spelling of the name, or if a path was included, verify that the path is correct and try again.
+
+WINDOWS-GAP: no Rust toolchain on Windows host
+(native 'cargo test --manifest-path contracts\types\Cargo.toml' and 'cargo test --manifest-path contracts\clock\Cargo.toml' cannot run; spec Assumption 11: no toolchain install, WSL checks run from PowerShell instead)
+
+PS> wsl -d Ubuntu -- bash -lc "bash factory/checks.sh"
+toolaah checks in /mnt/c/toolaah-wt/006-u0-8-m00-toolaah
+toolaah: no Cargo.toml or toolaah-ui yet (pre-scaffold). checks.sh OK.
+toolaah checks passed
+exit=0
