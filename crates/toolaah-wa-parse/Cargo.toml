@@ -1,0 +1,15 @@
+[package]
+name = "toolaah-wa-parse"
+version.workspace = true
+edition.workspace = true
+publish = false
+
+[dependencies]
+arrayvec = { workspace = true }
+bumpalo = { workspace = true }
+regex = { workspace = true }
+
+[dev-dependencies]
+criterion = { workspace = true }
+dhat = { workspace = true }
+proptest = { workspace = true }

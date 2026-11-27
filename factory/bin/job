@@ -656,8 +656,40 @@ def cmd_queue():
             slots -= 1
             if row[0] == "new":
                 active.append((f"#{row[1]}", meta(row[1])["owned_paths"]))
+    rows = [claim_filter(r) for r in rows]
     for row in rows + other_rows:
         print("\t".join(str(c) for c in row))
+
+
+# toolaah (ADR-010): parallel runners. The kitchen loop starts one `claude -p
+# "/factory run <n>"` per ready job and writes RUNNERS/<n>.pid. A `resume` or
+# `new` row claimed by a live process that is not this process's ancestor shows
+# as `skip`, so two orchestrators never work the same job.
+RUNNERS = Path(os.environ.get("TOOLAAH_RUNNERS", "/mnt/c/toolaah-kitchen/runners"))
+
+
+def _ancestors():
+    out, pid = set(), os.getpid()
+    while pid > 1:
+        out.add(pid)
+        try:
+            pid = int(open(f"/proc/{pid}/stat").read().rsplit(")", 1)[1].split()[1])
+        except (OSError, ValueError, IndexError):
+            break
+    return out
+
+
+def claim_filter(row):
+    if row[0] not in ("resume", "new"):
+        return row
+    f = RUNNERS / f"{row[1]}.pid"
+    try:
+        pid = int(f.read_text().split()[0])
+    except (OSError, ValueError, IndexError):
+        return row
+    if not Path(f"/proc/{pid}").exists() or pid in _ancestors():
+        return row
+    return ("skip",) + tuple(row[1:4]) + (f"claimed by runner pid {pid}",)
 
 
 def cmd_merge(job):

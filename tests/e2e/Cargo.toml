@@ -1,0 +1,9 @@
+[package]
+name = "toolaah-e2e"
+version.workspace = true
+edition.workspace = true
+publish = false
+build = "../../.config/registry.rs"
+
+[lib]
+path = "lib.rs"

@@ -1,5 +1,5 @@
 {
-  "concurrency": 3,
+  "concurrency": 10,
   "max_rounds": 3,
   "base_branch": "main",
   "merge_method": "merge",
@@ -51,7 +51,7 @@
     "holdout_writer_before_builder": true,
     "spec_kit": "optional",
     "factory_base": "https://github.com/zazencodes/zazencodes-season-3/tree/main/src/software-factory-claude-code-v2",
-    "kitchen_approver": "Dipen only, no deputy",
+    "kitchen_approver": "Factory approves technical escalations for Lakshmana (Dipen t253u). Only money, tax, business scope and go-live go to Dipen via Hanuman (needs-human).",
     "worktree_root": "C:\\toolaah-wt\\<id>",
     "worktree_root_wsl": "/mnt/c/toolaah-wt/<id>",
     "concurrency_ramp": {
@@ -60,7 +60,7 @@
         10,
         25
       ],
-      "start": 3,
+      "start": 10,
       "max": 25,
       "W0": 3,
       "W1": 10,
@@ -82,12 +82,14 @@
         "cpu_cap_logical": 25,
         "chosen_max": 25,
         "note": "50 exceeds this PC (CPU cap 25, WSL RAM cap 26). Rate-limit headroom was not visible from non-interactive Claude Code."
-      }
+      },
+      "raised": "2026-11-27 W0 -> 10 (Lakshmana, ADR-010); next step 25 after a green batch"
     },
     "needs_human_after_rounds": 3,
     "issues_index": "build-start/issues/INDEX.md",
     "ownership_check": "python3 build-start/check_owned_paths.py",
-    "shared_files_rules": "04-lld/02-shared-files.md"
+    "shared_files_rules": "04-lld/02-shared-files.md",
+    "parallel_runners": "kitchen scripts/run.sh: one claude -p '/factory run <n>' per ready job, max = concurrency; serial orchestrator only for wave close"
   },
   "prices_usd_per_mtok": {
     "claude-fable-5-1": {

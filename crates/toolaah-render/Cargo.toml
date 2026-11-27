@@ -1,0 +1,17 @@
+[package]
+name = "toolaah-render"
+version.workspace = true
+edition.workspace = true
+publish = false
+
+[dependencies]
+bumpalo = { workspace = true }
+rust_xlsxwriter = { workspace = true }
+serde = { workspace = true }
+typst = { workspace = true }
+typst-pdf = { workspace = true }
+
+[dev-dependencies]
+criterion = { workspace = true }
+dhat = { workspace = true }
+proptest = { workspace = true }

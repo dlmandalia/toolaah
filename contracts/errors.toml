@@ -1,0 +1,140 @@
+# toolaah stable error codes (M00). Source: 04-lld/00-error-codes.md §2.
+#
+# Rules (04-lld/02-shared-files.md §1, §3):
+# - Numbers are never reused or renumbered. A retired code keeps its number.
+# - Additive only: new codes get the next free number in their block.
+# - Next free numbers: 1007 (request), 2009 (domain/conflict), 3007 (availability).
+# - 9xxx is reserved (9001 INTERNAL).
+#
+# Fields: num, code, http (absent when the code never reaches HTTP), when.
+# ask_id = true: the problem body carries ask_id. retry_after_ms = true: it carries retry_after_ms.
+# 202 IN_PROGRESS and 200 replay (NFR-17) are not errors and are not listed here.
+
+[[error]]
+num = 1001
+code = "VALIDATION"
+http = 422
+when = "schema/business rule fails; fields[] lists each"
+
+[[error]]
+num = 1002
+code = "AMBIGUOUS"
+http = 422
+when = "two readings (MCX vs net, side, party); ask opened, ask_id set, 0 writes"
+ask_id = true
+
+[[error]]
+num = 1003
+code = "NOT_FOUND"
+http = 404
+when = "id unknown"
+
+[[error]]
+num = 1004
+code = "PAYLOAD_TOO_LARGE"
+http = 413
+when = "body/file > 10 MB"
+
+[[error]]
+num = 1005
+code = "UNAUTHORIZED"
+http = 401
+when = "bridge bearer token wrong"
+
+[[error]]
+num = 1006
+code = "PRECONDITION_REQUIRED"
+http = 428
+when = "edit without If-Match"
+
+[[error]]
+num = 2001
+code = "VERSION_STALE"
+http = 409
+when = "stale If-Match/expected_version, 0 writes"
+
+[[error]]
+num = 2002
+code = "DUPLICATE_HELD"
+http = 409
+when = "23505 on trade_dup_key_uq (NFR-25); ask opened, 0 writes"
+ask_id = true
+
+[[error]]
+num = 2003
+code = "BAR_ALLOCATED"
+http = 409
+when = "23505 on allocation_bar_live_uq"
+
+[[error]]
+num = 2004
+code = "WEIGHT_TOLERANCE"
+http = 422
+when = "bar outside commodity tolerance"
+
+[[error]]
+num = 2005
+code = "RELEASED_LOCKED"
+http = 409
+when = "qty below delivered, or party change with RELEASED rows"
+
+[[error]]
+num = 2006
+code = "BLOCKED_DO"
+http = 422
+when = "DO check or pack part missing"
+
+[[error]]
+num = 2007
+code = "SERIES_CONFLICT"
+http = 409
+when = "number reuse attempt"
+
+[[error]]
+num = 2008
+code = "CLAIM_LEASE_LOST"
+http = 409
+when = "write txn finds other attempt_id on msg_claim; no write"
+
+[[error]]
+num = 3001
+code = "QUORUM_LOST"
+http = 503
+when = "VPS or link out, or no sync standby ack within deadline; no degrade to async; retry_after_ms"
+retry_after_ms = true
+
+[[error]]
+num = 3002
+code = "AI_EXHAUSTED"
+when = "ai-adapter chain ended; core opens ask (never reaches a user over HTTP)"
+
+[[error]]
+num = 3003
+code = "DEADLINE"
+http = 504
+when = "deadline passed before BEGIN; 0 writes (never after BEGIN)"
+
+[[error]]
+num = 3004
+code = "BUSY"
+http = 503
+when = "load-shed or permit full (core fails fast); retry_after_ms"
+retry_after_ms = true
+
+[[error]]
+num = 3005
+code = "RETRY_EXHAUSTED"
+http = 503
+when = "deadlock/serialization after 1 retry"
+
+[[error]]
+num = 3006
+code = "HELD"
+http = 503
+when = "COMMIT wait not confirmed (deadline or sync-rep warning); not acked; bridge HELD"
+
+[[error]]
+num = 9001
+code = "INTERNAL"
+http = 500
+when = "bug; logged with trace_id; 0 partial state (NFR-18)"

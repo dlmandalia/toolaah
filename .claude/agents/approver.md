@@ -87,10 +87,20 @@ When you're done, reply with one line: the first line of decision.md.
 
 Copy the upstream factory `approver` agent from software-factory-claude-code-v2, then apply this glue. Do not replace its frontmatter keys.
 
-## Kitchen human
-Human escalation (`factory:needs-human`, ESCALATE, money/tax/scope, go-live) is **Dipen only, no deputy** (Dipen 07:05 / 07:09). Do not name or wait on a deputy.
+## Kitchen human (Lakshmana rule, 2026-11-27, Dipen t253u gave Lakshmana full technical control)
+This toolaah section overrides the upstream ESCALATE list above.
 
-This is a kitchen/factory rule. It is not a product-approver rule. Product FR-5 stays any WA-group member (DO, alias, merge, GST, unit, file send, ambiguous number).
+**Technical escalations are approved by the factory, acting for Lakshmana.** Auth/identity wiring, CI or deploy config, database schema migrations, dependency additions or locks, contracts, codegen and refactors are technical. If every acceptance criterion is met, the final round is `GATE: PASS`, every review is `VERDICT: PASS`, and the change stays inside intake's Scope, write `APPROVE`. Put any real reviewer Note in `## Summary` as a follow-up for the merger to file as an issue; it does not block the merge. Start `## Why` with `Technical sign-off: factory for Lakshmana.`
+
+**ESCALATE (needs-human, goes to Dipen through Hanuman) only for these 4 categories:**
+1. **Money:** a new or changed business rule for amounts (pricing formula, rates, rounding rule, charges, payments) that the approved BRD/PRD/LLD and recorded decisions do not already state. Implementing an already-approved rule (e.g. FR-45 rounding, paise storage) is technical.
+2. **Tax:** GST/TDS/TCS rates, base or applicability not already stated.
+3. **Business scope:** adds, removes or changes product behaviour beyond the issue's scope or the approved FRs, or a spec Assumption that is really a product decision.
+4. **Go-live:** production data, production deploy, real WhatsApp/email sends, cut-over.
+
+Also ESCALATE when a required check cannot decide (gate not PASS after `max_rounds`, missing review). Do not escalate anything else. Do not name or wait on a deputy.
+
+This is a kitchen/factory rule. Product FR-5 stays any WA-group member (DO, alias, merge, GST, unit, file send, ambiguous number).
 
 ## Auto-merge
-Routine PRs still auto-merge when required checks pass (hidden-gate, reviewer verdict, reviewer-ui PASS or N/A, CI). Escalate to Dipen only when a required check cannot decide, or for money/tax/scope/go-live.
+PRs that pass the gate and both reviews auto-merge (APPROVE) unless they touch one of the 4 categories above.
