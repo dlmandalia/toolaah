@@ -1,0 +1,46 @@
+# Delivery paths (M00, U0.2). Referenced from ../core-v1.yaml `paths`; top-level keys are path keys only.
+# Source: 04-lld/00-contracts-api.md §4. The delivery DTO lives in toolaah-ports.
+/deliveries:
+  post:
+    operationId: createDelivery
+    summary: Record a delivery.
+    parameters:
+      - $ref: '../core-v1.yaml#/components/parameters/IdempotencyKey'
+      - $ref: '../core-v1.yaml#/components/parameters/XSource'
+      - $ref: '../core-v1.yaml#/components/parameters/XActor'
+      - $ref: '../core-v1.yaml#/components/parameters/XMsgId'
+      - $ref: '../core-v1.yaml#/components/parameters/XParse'
+      - $ref: '../core-v1.yaml#/components/parameters/XElapsedMs'
+      - $ref: '../core-v1.yaml#/components/parameters/XBudgetMs'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            description: Delivery input, per HLD. The DTO is defined in toolaah-ports.
+    responses:
+      '200':
+        description: Delivery committed, or a replay of the stored first body.
+        headers:
+          ETag:
+            $ref: '../core-v1.yaml#/components/headers/ETag'
+          Idempotent-Replay:
+            $ref: '../core-v1.yaml#/components/headers/IdempotentReplay'
+        content:
+          application/json:
+            schema:
+              type: object
+              description: Delivery result. The DTO is defined in toolaah-ports.
+      '202':
+        $ref: '../core-v1.yaml#/components/responses/InProgress'
+      '401':
+        $ref: '../core-v1.yaml#/components/responses/UNAUTHORIZED'
+      '422':
+        $ref: '../core-v1.yaml#/components/responses/VALIDATION'
+      '500':
+        $ref: '../core-v1.yaml#/components/responses/INTERNAL'
+      '503':
+        $ref: '../core-v1.yaml#/components/responses/BUSY'
+      '504':
+        $ref: '../core-v1.yaml#/components/responses/DEADLINE'
