@@ -1,0 +1,16 @@
+{"type":"object","additionalProperties":false,
+"required":["doc_type","issuer","party_raw","gstin","invoice_no","invoice_date","bars","total_bars","total_net_kg","taxable","gst","total_amount","confidence","unsure_fields"],
+"properties":{
+"doc_type":{"type":"string","enum":["packing_list","tax_invoice","supplier_invoice","do_letter","other"]},
+"issuer":{"type":["string","null"]},"party_raw":{"type":["string","null"]},"gstin":{"type":["string","null"]},
+"invoice_no":{"type":["string","null"]},"invoice_date":{"type":["string","null"]},
+"bars":{"type":"array","items":{"type":"object","additionalProperties":false,
+"required":["sr","bar_no","box_label","brand","gross_kg","net_kg","fine","conf"],
+"properties":{"sr":{"type":["integer","null"]},"bar_no":{"type":["string","null"]},"box_label":{"type":["string","null"]},
+"brand":{"type":["string","null"]},"gross_kg":{"type":["number","null"]},"net_kg":{"type":["number","null"]},
+"fine":{"type":["number","null"]},"conf":{"type":"number"}}}},
+"total_bars":{"type":["integer","null"]},"total_net_kg":{"type":["number","null"]},
+"taxable":{"type":["number","null"]},"gst":{"type":["number","null"]},"total_amount":{"type":["number","null"]},
+"confidence":{"type":"object","additionalProperties":false,"required":["doc_type","party","invoice_no","bars","totals"],
+"properties":{"doc_type":{"type":"number"},"party":{"type":"number"},"invoice_no":{"type":"number"},"bars":{"type":"number"},"totals":{"type":"number"}}},
+"unsure_fields":{"type":"array","items":{"type":"string"}}}}
