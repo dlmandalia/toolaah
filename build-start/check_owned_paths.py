@@ -85,6 +85,13 @@ def main():
     u09 = by.get('U0.9', {})
     crates = {m.group(1) for g in u09.get('owned_paths', []) + u09.get('seeds', [])
               if (m := re.match(r'crates/([^/*]+)/', g))}
+    # Crates added after W0 (e.g. toolaah-notes in U2.37 / CR-027) are owned
+    # by the issue that lists crates/<name>/Cargo.toml.
+    for d in by.values():
+        for g in d.get('owned_paths', []):
+            m = re.match(r'crates/([^/*]+)/Cargo\.toml$', g)
+            if m:
+                crates.add(m.group(1))
     # (2) planned tree
     for d in by.values():
         for g in d.get('owned_paths', []):
