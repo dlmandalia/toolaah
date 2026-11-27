@@ -32,6 +32,7 @@ intake (fable)     → ACCEPT (scope possibly changed) | NEEDS-INFO | REJECT, po
 route (script)     → reviewers + models from risk/surfaces via config.json
 worktree           → factory/<job-id> from origin/<base>
 spec-writer (opus) → spec.md
+holdout-writer     → hidden tests in toolaah-holdout (from issue/spec only), red on stub, BEFORE the builder
 builder (opus)     → commits; the first push opens a draft PR "Closes #<n>"
 gate (script)      → checks.sh; FAIL → builder gets the log, no reviewers spawned
 reviewers (routed) → parallel, WAIT FOR ALL; CHANGES → builder → gate → reviewers
@@ -111,8 +112,10 @@ decision:
   the author replies.
 - `REJECT`: `factory/bin/job advance <id> rejected`.
 
-**spec.** Spawn `spec-writer` with `<header>`. When it returns,
-`factory/bin/job advance <id> build` and go to **build**.
+**spec.** Spawn `spec-writer` with `<header>`. When it returns, spawn
+`holdout-writer` with the issue and `spec.md` only (never builder code) and
+wait for its `HOLDOUT: written <n> tests` line; if it fails, `needs-human`.
+Then `factory/bin/job advance <id> build` and go to **build**.
 
 **build.** Spawn or resume `builder-<id>` with
 `<header> Build round <N>. Port: <port>.` plus what this round is for: the
