@@ -1,0 +1,33 @@
+﻿command: cargo test -p toolaah-e2e stack -- --nocapture
+exit_code: 0
+timestamp: 2026-11-27T23:37:49.3705394+05:30
+os: Microsoft Windows NT 10.0.26300.0 / Windows PowerShell 5.1.26100.10068
+WINDOWS-GAP: no Rust toolchain on the Windows host (PS> where.exe cargo -> where.exe : INFO: Could not find files for the given pattern(s).
+At C:\Users\dipen\AppData\Local\Temp\u1108-win.ps1:3 char:11
++ $where = (& where.exe cargo 2>&1 | Out-String).Trim()
++           ~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (INFO: Could not...ven pattern(s).:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError); as in evidence/U0.10/windows.log the same command runs in WSL2 launched from PowerShell:
+PS> wsl -d Ubuntu -- bash -lc "cd /mnt/c/toolaah-wt/122-u1-108-m36-e2e && cargo test -p toolaah-e2e stack -- --nocapture"
+---
+wsl.exe :     Blocking waiting for file lock on build directory
+At C:\Users\dipen\AppData\Local\Temp\u1108-win.ps1:4 char:6
++ $o = & wsl -d Ubuntu -- bash -lc "cd /mnt/c/toolaah-wt/122-u1-108-m36 ...
++      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (    Blocking wa...build directory:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2m 01s
+     Running unittests lib.rs (target/debug/build/toolaah-e2e/cb1967cba3f2ca39/out/toolaah_e2e-cb1967cba3f2ca39)
+
+running 5 tests
+test stack::tests::stack_live_health ... ignored, needs `docker compose -f compose.test.yml up -d --wait` first
+test stack::tests::at_nfr_4_a ... ok
+test stack::tests::stack_implements_port_against_mock ... ok
+skipped: compose.test.yml not on main yet (U1.108 ruling 27-11 21:20): /mnt/c/toolaah-wt/122-u1-108-m36-e2e/tests/e2e/../../compose.test.yml
+test stack::tests::stack_live_up_wait ... ok
+test stack::tests::stack_errors_typed_zero_writes ... ok
+
+test result: ok. 4 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 1.34s
+
+
