@@ -1,0 +1,144 @@
+//! Read-only facts the DO checks run on (FR-89..91). `contracts/` has no DO invoice number,
+//! collector or logistics firm yet, so they live here until a CR via M00 adds them.
+
+use toolaah_types::{BarId, IssuerId, Money, PartyId, Qty, TradeId};
+
+use super::AadhaarLast4;
+
+/// Logistics firm a trade ships with; opaque id local to the DO checks (FR-91).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub struct LogisticsFirmId(i64);
+
+impl LogisticsFirmId {
+    /// Wraps a raw id.
+    pub const fn new(id: i64) -> LogisticsFirmId {
+        LogisticsFirmId(id)
+    }
+
+    /// The raw id.
+    pub const fn get(self) -> i64 {
+        self.0
+    }
+}
+
+/// Total quantity and amount, compared exactly (FR-90).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Totals {
+    /// Total quantity.
+    pub qty: Qty,
+    /// Total amount.
+    pub amount: Money,
+}
+
+impl Totals {
+    /// Builds totals.
+    pub fn new(qty: Qty, amount: Money) -> Totals {
+        Totals { qty, amount }
+    }
+}
+
+/// One trade on the DO (FR-90, FR-91).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct TradeFacts {
+    /// The trade.
+    pub trade_id: TradeId,
+    /// Price is fixed (FR-90).
+    pub price_fixed: bool,
+    /// Issuer (FR-91).
+    pub issuer_id: IssuerId,
+    /// Counterparty, compared by party id (FR-91).
+    pub counterparty_id: PartyId,
+    /// Logistics firm (FR-91).
+    pub logistics_firm: LogisticsFirmId,
+}
+
+impl TradeFacts {
+    /// Builds a trade's facts.
+    pub fn new(
+        trade_id: TradeId,
+        price_fixed: bool,
+        issuer_id: IssuerId,
+        counterparty_id: PartyId,
+        logistics_firm: LogisticsFirmId,
+    ) -> TradeFacts {
+        TradeFacts {
+            trade_id,
+            price_fixed,
+            issuer_id,
+            counterparty_id,
+            logistics_firm,
+        }
+    }
+}
+
+/// The allotment for the DO's trades (FR-89).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Allotment {
+    /// Allotted bars.
+    pub bars: Vec<BarId>,
+    /// Allotted totals.
+    pub totals: Totals,
+}
+
+impl Allotment {
+    /// Builds an allotment.
+    pub fn new(bars: Vec<BarId>, totals: Totals) -> Allotment {
+        Allotment { bars, totals }
+    }
+}
+
+/// The invoice the DO is linked to (FR-89).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct LinkedInvoice {
+    /// Invoice number; blank means unlinked.
+    pub invoice_no: String,
+    /// Invoiced bars.
+    pub bars: Vec<BarId>,
+    /// Invoiced totals.
+    pub totals: Totals,
+}
+
+impl LinkedInvoice {
+    /// Builds a linked invoice.
+    pub fn new(invoice_no: String, bars: Vec<BarId>, totals: Totals) -> LinkedInvoice {
+        LinkedInvoice {
+            invoice_no,
+            bars,
+            totals,
+        }
+    }
+}
+
+/// Everything the checks need for one DO, as returned by `DoFactsLookup`.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct DoFacts {
+    /// One entry per requested trade, in any order.
+    pub trades: Vec<TradeFacts>,
+    /// The allotment, if any (FR-89).
+    pub allotment: Option<Allotment>,
+    /// The linked invoice, if any (FR-89).
+    pub invoice: Option<LinkedInvoice>,
+    /// Collector the DO was issued for (FR-90).
+    pub expected_collector: Option<AadhaarLast4>,
+    /// Collector presented at the vault (FR-90).
+    pub presented_collector: Option<AadhaarLast4>,
+}
+
+impl DoFacts {
+    /// Builds a DO's facts.
+    pub fn new(
+        trades: Vec<TradeFacts>,
+        allotment: Option<Allotment>,
+        invoice: Option<LinkedInvoice>,
+        expected_collector: Option<AadhaarLast4>,
+        presented_collector: Option<AadhaarLast4>,
+    ) -> DoFacts {
+        DoFacts {
+            trades,
+            allotment,
+            invoice,
+            expected_collector,
+            presented_collector,
+        }
+    }
+}
