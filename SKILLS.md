@@ -21,3 +21,6 @@ Installed 2026-11-27 by Nala on Dipen's OK (00:01 IST). Project level. Not commi
 
 External skills are unmodified except `superpowers:` name prefixes removed. See SOURCE.txt in each folder.
 Not installed: the kitchen-native 0.3.x pack (paused), other superpowers/anthropics skills (overlap or not needed).
+
+## Software factory (zazencodes v2)
+Added: `factory` (project skill, `.claude/skills/factory`). Agents in `.claude/agents`: intake, spec-writer, builder, reviewer-code, reviewer-security, reviewer-ux, reviewer-ui, approver, merger, holdout-writer.

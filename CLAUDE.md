@@ -15,3 +15,12 @@ Claude sessions do ALL building, reviewing and checking. No bot runs these.
 <!-- /factory-skills -->
 
 
+
+## Concurrency ramp
+`factory/config.json` `concurrency` starts at 3 (W0). Ramp (`toolaah.concurrency_ramp`): W0 3, W1 10 then 25, W2 25, W3 50. Only the merger raises it, after a clean wave close. Also never raise when WSL free RAM < 8 GB or the 1-min load > 14 (PC: 16 logical CPUs, 64 GB RAM). Drop one step on Claude rate-limit errors.
+
+## Factory notes
+- Stop: if `factory/stop` exists, start no job (human-only file).
+- Worktrees: `C:\toolaah-wt\<id>` (WSL `/mnt/c/toolaah-wt/<id>`), never inside the repo.
+- Review bots Greptile and Codex are advisory, not required checks.
+- After U0.9 merges, add `hidden-gate` to required checks (see build-start/NOTES.md).
