@@ -1,4 +1,4 @@
-# toolaah HLD part: WA command words, AI chain, vaults (G3) v0.1, 27-11-26
+# toolaah HLD part: WA command words, AI chain, vaults (G3) v0.2, 27-11-26
 Part of `03-hld.md`. Refs: 02-prd-channels.md v0.20, command-flows.md, ai-prompts.md, ADR-001, ADR-010, ADR-015, ADR-016.
 
 ## 1 WhatsApp command words (parser M24)
@@ -49,4 +49,4 @@ Wire schemas use compact keys (e.g. `k` kind, `s` side, `p` party_raw) so the ou
 - Pack (FR-118): DO + packing list + authority letter + collector ID; any part missing blocks.
 - Delivery method port `VaultDelivery::deliver(pack) -> receipt`. v1 methods: `email` (SMTP), `whatsapp` (via wa-bridge outbox), `manual` (group posts file). A: Brinks = email until Dipen names its method. No vault login (FR-92).
 - Rendering: Typst (Rust lib, embedded) for PDF; `rust_xlsxwriter` for allotment xlsx; output bytes are written as paced <= 64 KB chunk txns plus a complete marker (content-addressed `asset`), before the doc-version txn (ADR-016).
-- **DO numbers (FR-47, FR-99):** table `do_number(series, n, state ISSUED|BURNED, doc_version_id)`, unique (series, n). **Any edit of an issued DO** issues vN+1 with the **next number** from the locked `series` row; the old number becomes BURNED (listed, never reused); vN is SUPERSEDED. A typed number edit (78 -> 80) burns 78, and 79 is BURNED as a gap; it must be > the series head. Cancel burns too. Same rule for proformas.
+- **DO / PF / CN / DN numbers (FR-47, FR-99, T1 18:20, PRD wins; one rule):** `do_number`/`note_number(series_id, n, rev, state ISSUED|BURNED, doc_version_id)`, unique (series_id, n, rev). **New** docs take the **next `n`** per issuer per FY from the locked `series` row. **Edit** of an issued doc keeps the base and adds `-Rn` (77 -> 77-R1 -> 77-R2); vN is SUPERSEDED, read-only. **Cancel burns** that `n`, never reused. A typed *new* number (78 -> 80) must be > the series head; skipped `n` are BURNED. Same rule for proformas and CN/DN (ADR-016, ADR-020).
