@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+# Fake psql for test.sh. The sandbox is the parent of this script's folder.
+# Answers the drill's queries from state/:
+#   recovery_mode  ok (default, prints f) | once (t, then f) | forever (t, clock +600 s) | die
+#   ledger         "<seq>|<hash hex>"; jump_on_ledger adds its value to the clock
+#   rows/<table>   count; a missing file is a missing table
+#   replay_lsn     pg_last_wal_replay_lsn()
+set -euo pipefail
+S=$(cd -- "$(dirname -- "$0")/.." && pwd)
+envs=$(compgen -e | grep -E '^PG' | paste -sd, - || true)
+{ printf 'psql\t'; printf '[%s] ' "$@"; printf '\tenv=%s\n' "$envs"; } >>"$S/calls.log"
+
+sql='' prev=''
+for a in "$@"; do
+  [[ $prev == -c ]] && sql=$a
+  prev=$a
+done
+
+clock_add() { echo $(($(<"$S/state/clock") + $1)) >"$S/state/clock"; }
+
+case $sql in
+  'select pg_is_in_recovery()')
+    mode=ok
+    [[ -f $S/state/recovery_mode ]] && mode=$(<"$S/state/recovery_mode")
+    case $mode in
+      ok) echo f ;;
+      once)
+        if [[ -f $S/state/recovery_seen ]]; then echo f; else : >"$S/state/recovery_seen"; echo t; fi
+        ;;
+      forever) clock_add 600; echo t ;;
+      die)
+        echo 'psql: error: connection to server on socket failed: No such file or directory' >&2
+        exit 2
+        ;;
+    esac
+    ;;
+  *ledger_head*)
+    [[ -f $S/state/jump_on_ledger ]] && clock_add "$(<"$S/state/jump_on_ledger")"
+    cat "$S/state/ledger"
+    ;;
+  'select count(*) from '*)
+    t=${sql#'select count(*) from '}
+    if [[ -f $S/state/rows/$t ]]; then
+      cat "$S/state/rows/$t"
+    else
+      echo "ERROR:  relation \"$t\" does not exist" >&2
+      exit 1
+    fi
+    ;;
+  'select pg_last_wal_replay_lsn()')
+    cat "$S/state/replay_lsn"
+    ;;
+  *)
+    echo "fake psql: unexpected query: $sql" >&2
+    exit 3
+    ;;
+esac

@@ -1,0 +1,75 @@
+date: 2026-11-27T17:06:31Z
+uname -a: Linux prediator 6.6.87.2-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Thu Jun  5 18:30:46 UTC 2025 x86_64 x86_64 x86_64 GNU/Linux
+cargo --version: cargo 1.100.0 (3acc79c0c 2026-11-05)
+cargo nextest: not installed on this host; 'cargo test -p toolaah-ai-adapter --test job_b' selects the same prompts_job_b tests
+
+(cargo 'Compiling' progress lines are omitted in this log)
+# RED: tests written first; prompts/job_b/v1 does not exist yet
+$ cargo test -p toolaah-ai-adapter --locked --test job_b
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2m 13s
+     Running tests/job_b/main.rs (target/debug/build/toolaah-ai-adapter/e245e8b71d51f86b/out/job_b-e245e8b71d51f86b)
+
+running 10 tests
+test prompts_job_b::template_is_exact ... FAILED
+test prompts_job_b::schema_has_no_action_field ... FAILED
+test prompts_job_b::golden_edge_cases_present ... FAILED
+test prompts_job_b::template_fills_every_golden ... FAILED
+test prompts_job_b::goldens_pass_schema_and_rules ... FAILED
+test prompts_job_b::at_fr_13_a ... FAILED
+test prompts_job_b::system_text_matches_doc ... FAILED
+test prompts_job_b::job_b_implements_port_against_mock ... FAILED
+test prompts_job_b::schema_matches_doc ... FAILED
+test prompts_job_b::job_b_errors_typed_zero_writes ... FAILED
+
+failures:
+
+---- prompts_job_b::template_is_exact stdout ----
+Error: Missing { file: "/mnt/c/toolaah-wt/094-u1-81-m30-prompts/toolaah-ai-adapter/../prompts/job_b/v1/system.txt" }
+
+---- prompts_job_b::schema_has_no_action_field stdout ----
+Error: Missing { file: "/mnt/c/toolaah-wt/094-u1-81-m30-prompts/toolaah-ai-adapter/../prompts/job_b/v1/system.txt" }
+
+---- prompts_job_b::golden_edge_cases_present stdout ----
+Error: Missing { file: "/mnt/c/toolaah-wt/094-u1-81-m30-prompts/toolaah-ai-adapter/../prompts/job_b/v1/system.txt" }
+
+---- prompts_job_b::template_fills_every_golden stdout ----
+Error: Missing { file: "/mnt/c/toolaah-wt/094-u1-81-m30-prompts/toolaah-ai-adapter/../prompts/job_b/v1/system.txt" }
+
+---- prompts_job_b::goldens_pass_schema_and_rules stdout ----
+Error: Missing { file: "/mnt/c/toolaah-wt/094-u1-81-m30-prompts/toolaah-ai-adapter/../prompts/job_b/v1/system.txt" }
+
+---- prompts_job_b::at_fr_13_a stdout ----
+Error: Missing { file: "/mnt/c/toolaah-wt/094-u1-81-m30-prompts/toolaah-ai-adapter/../prompts/job_b/v1/system.txt" }
+
+---- prompts_job_b::system_text_matches_doc stdout ----
+Error: Missing { file: "/mnt/c/toolaah-wt/094-u1-81-m30-prompts/toolaah-ai-adapter/../prompts/job_b/v1/system.txt" }
+
+---- prompts_job_b::job_b_implements_port_against_mock stdout ----
+Error: Missing { file: "/mnt/c/toolaah-wt/094-u1-81-m30-prompts/toolaah-ai-adapter/../prompts/job_b/v1/system.txt" }
+
+---- prompts_job_b::schema_matches_doc stdout ----
+Error: Missing { file: "/mnt/c/toolaah-wt/094-u1-81-m30-prompts/toolaah-ai-adapter/../prompts/job_b/v1/system.txt" }
+
+---- prompts_job_b::job_b_errors_typed_zero_writes stdout ----
+
+thread 'prompts_job_b::job_b_errors_typed_zero_writes' (1309393) panicked at toolaah-ai-adapter/tests/job_b/main.rs:161:9:
+assertion failed: load(&tmp).is_ok()
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    prompts_job_b::at_fr_13_a
+    prompts_job_b::golden_edge_cases_present
+    prompts_job_b::goldens_pass_schema_and_rules
+    prompts_job_b::job_b_errors_typed_zero_writes
+    prompts_job_b::job_b_implements_port_against_mock
+    prompts_job_b::schema_has_no_action_field
+    prompts_job_b::schema_matches_doc
+    prompts_job_b::system_text_matches_doc
+    prompts_job_b::template_fills_every_golden
+    prompts_job_b::template_is_exact
+
+test result: FAILED. 0 passed; 10 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+error: test failed, to rerun pass `-p toolaah-ai-adapter --test job_b`
+exit=101

@@ -1,0 +1,42 @@
+date: 2026-11-27T17:07:18Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 GNU/Linux / Ubuntu 24.04.4 LTS (WSL2)
+cargo: cargo 1.100.0 (3acc79c0c 2026-11-05) / rustc 1.100.0 (0ef1bc386 2026-11-09)
+checkout: 03e04de (factory/093-u1-80-m30-prompts) + uncommitted test tree toolaah-ai-adapter/tests/job_a/** only; prompts/job_a/ not yet created
+
+$ ls prompts/job_a/v1
+ls: cannot access 'prompts/job_a/v1': No such file or directory
+exit=2
+
+$ cargo test -p toolaah-ai-adapter --locked --test job_a prompts_job_a
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2m 13s
+     Running tests/job_a/main.rs (target/debug/build/toolaah-ai-adapter/98d784e9ca9c52da/out/job_a-98d784e9ca9c52da)
+
+running 3 tests
+test prompts_job_a::job_a_errors_typed_zero_writes ... FAILED
+test prompts_job_a::job_a_implements_port_against_mock ... FAILED
+test prompts_job_a::at_fr_13_a_one_provider_neutral_prompt_set ... FAILED
+
+failures:
+
+---- prompts_job_a::job_a_errors_typed_zero_writes stdout ----
+Error: Io { path: "<wt>/toolaah-ai-adapter/../prompts/job_a", kind: NotFound }
+
+---- prompts_job_a::job_a_implements_port_against_mock stdout ----
+Error: Missing { path: "<wt>/toolaah-ai-adapter/../prompts/job_a/v1/system.txt" }
+
+---- prompts_job_a::at_fr_13_a_one_provider_neutral_prompt_set stdout ----
+
+thread 'prompts_job_a::at_fr_13_a_one_provider_neutral_prompt_set' (1312855) panicked at toolaah-ai-adapter/tests/job_a/main.rs:75:13:
+missing prompts/job_a/v1/system.txt
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    prompts_job_a::at_fr_13_a_one_provider_neutral_prompt_set
+    prompts_job_a::job_a_errors_typed_zero_writes
+    prompts_job_a::job_a_implements_port_against_mock
+
+test result: FAILED. 0 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `-p toolaah-ai-adapter --test job_a`
+exit=101
