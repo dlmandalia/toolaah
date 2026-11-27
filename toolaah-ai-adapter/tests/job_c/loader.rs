@@ -188,7 +188,7 @@ fn read_jsonl(dir: &Path, file: &str, keys: &[&str]) -> Result<Vec<(usize, Value
 }
 
 /// Serialises `value` for the template: JSON with every `<` and `>` written
-/// as `<` / `>`, so no data can close the `<input>` tag.
+/// as `\u003c` / `\u003e`, so no data can close the `<input>` tag.
 pub fn guarded_json(value: &Value) -> String {
     value
         .to_string()

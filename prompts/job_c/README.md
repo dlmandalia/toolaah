@@ -29,7 +29,7 @@ row field as `allocations[<i>].<field>`.
 
 ## Fill rule
 - `{ctx}` and `{input}` are replaced once, in one left-to-right pass; text put in by a placeholder is never scanned again.
-- Both values are compact JSON in which every `<` is written as `<` and every `>` as `>`. JSON still reads the same, and no cell text can close the `<input>` tag.
+- Both values are compact JSON in which every `<` is written as `\u003c` and every `>` as `\u003e`. JSON still reads the same, and no cell text can close the `<input>` tag.
 - The filled prompt has exactly one `<input>` and one `</input>`.
 
 M29 (`toolaah-ai-adapter`) must follow these rules when it fills the template,
