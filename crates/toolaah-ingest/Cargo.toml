@@ -5,6 +5,7 @@ edition.workspace = true
 publish = false
 
 [dependencies]
+calamine = { workspace = true }
 bumpalo = { workspace = true }
 pdf-extract = { workspace = true }
 regex = { workspace = true }
