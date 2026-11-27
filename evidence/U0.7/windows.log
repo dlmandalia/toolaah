@@ -1,0 +1,1015 @@
+date: 2026-11-27T10:48:37Z
+os: Microsoft Windows NT 10.0.26300.0 / Microsoft Windows 11 Home Single Language
+shell: Windows PowerShell 5.1.26100.10068
+
+PS> where.exe cargo
+INFO: Could not find files for the given pattern(s).
+exit=1
+
+WINDOWS-GAP: no Rust toolchain on Windows host
+(native 'cargo test --manifest-path contracts\ports\Cargo.toml' cannot run; the same commands run in WSL from PowerShell below, as in evidence/U0.8/windows.log)
+
+# RED: copy of contracts/ports with tests/ports.rs and a header-only src/lib.rs (/tmp/u07/red), as before the code
+PS> wsl -d Ubuntu -- bash -lc "cargo test --manifest-path /tmp/u07/red/contracts/ports/Cargo.toml --features mock"
+error[E0405]: cannot find trait `Ledger` in this scope
+error[E0433]: cannot find type `Error` in this scope
+error[E0405]: cannot find trait `Db` in this scope
+error[E0405]: cannot find trait `Pricing` in this scope
+error[E0405]: cannot find trait `Idem` in this scope
+error[E0405]: cannot find trait `SiteConfig` in this scope
+exit=101
+
+# GREEN
+PS> wsl -d Ubuntu -- bash -lc "cargo test --manifest-path contracts/ports/Cargo.toml"
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.67s
+     Running unittests src/lib.rs (contracts/ports/target/debug/build/toolaah-ports/a49f4858b5c94eb2/out/toolaah_ports-a49f4858b5c94eb2)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/ports.rs (contracts/ports/target/debug/build/toolaah-ports/0778dcb386b2dc55/out/ports-0778dcb386b2dc55)
+
+running 3 tests
+test ports::pure_port_errors_are_copy ... ok
+test ports::error_codes_match_errors_toml ... ok
+test ports::every_module_has_a_trait ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+   Doc-tests toolaah_ports
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+exit=0
+
+PS> wsl -d Ubuntu -- bash -lc "cargo test --manifest-path contracts/ports/Cargo.toml --features mock"
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.10s
+     Running unittests src/lib.rs (contracts/ports/target/debug/build/toolaah-ports/413bab167b19c186/out/toolaah_ports-413bab167b19c186)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/ports.rs (contracts/ports/target/debug/build/toolaah-ports/f67ae5c5f9402d6d/out/ports-f67ae5c5f9402d6d)
+
+running 4 tests
+test ports::pure_port_errors_are_copy ... ok
+test ports::error_codes_match_errors_toml ... ok
+test ports::ports_compile_with_feature_mock ... ok
+test ports::every_module_has_a_trait ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+   Doc-tests toolaah_ports
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+exit=0
+
+PS> wsl -d Ubuntu -- bash -lc "cargo clippy --manifest-path contracts/ports/Cargo.toml --all-targets --features mock -- -D warnings"
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.03s
+exit=0
+
+PS> wsl -d Ubuntu -- bash -lc "bash /mnt/c/toolaah/factory/checks.sh"
+toolaah checks in /mnt/c/toolaah-wt/010-u0-7-m00-toolaah
+warning: unused dependency `axum`
+ --> toolaah-ai-adapter/Cargo.toml:9:1
+  |
+9 | axum = { workspace = true }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `axum`
+warning: unused dependency `sha2`
+  --> toolaah-ai-adapter/Cargo.toml:13:1
+   |
+13 | sha2 = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `sha2`
+warning: `toolaah-ai-adapter` (manifest) generated 2 warnings
+warning: unused dependency `tokio`
+ --> crates/toolaah-alloc/Cargo.toml:8:1
+  |
+8 | tokio = { workspace = true }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `tokio`
+warning: `toolaah-alloc` (manifest) generated 1 warning
+warning: unused dependency `arrayvec`
+ --> crates/toolaah-alloc-engine/Cargo.toml:8:1
+  |
+8 | arrayvec = { workspace = true }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `arrayvec`
+warning: unused dependency `bumpalo`
+ --> crates/toolaah-alloc-engine/Cargo.toml:9:1
+  |
+9 | bumpalo = { workspace = true }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+help: consider removing the dependency on `bumpalo`
+warning: `toolaah-alloc-engine` (manifest) generated 2 warnings
+warning: unused dependency `axum`
+ --> crates/toolaah-api/Cargo.toml:8:1
+  |
+8 | axum = { workspace = true }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `axum`
+warning: `toolaah-api` (manifest) generated 1 warning
+warning: unused dependency `axum`
+ --> crates/toolaah-core-bin/Cargo.toml:8:1
+  |
+8 | axum = { workspace = true }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `axum`
+warning: `toolaah-core-bin` (manifest) generated 1 warning
+warning: unused dependency `sqlx`
+ --> crates/toolaah-db/Cargo.toml:8:1
+  |
+8 | sqlx = { workspace = true }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `sqlx`
+warning: `toolaah-db` (manifest) generated 1 warning
+warning: unused dependency `sha2`
+ --> crates/toolaah-docs/Cargo.toml:8:1
+  |
+8 | sha2 = { workspace = true }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `sha2`
+warning: `toolaah-docs` (manifest) generated 1 warning
+warning: unused dependency `arrayvec`
+ --> crates/toolaah-excess/Cargo.toml:8:1
+  |
+8 | arrayvec = { workspace = true }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `arrayvec`
+warning: `toolaah-excess` (manifest) generated 1 warning
+warning: unused dependency `arrayvec`
+ --> crates/toolaah-idem/Cargo.toml:8:1
+  |
+8 | arrayvec = { workspace = true }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `arrayvec`
+warning: unused dependency `sha2`
+ --> crates/toolaah-idem/Cargo.toml:9:1
+  |
+9 | sha2 = { workspace = true }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+help: consider removing the dependency on `sha2`
+warning: unused dependency `tokio`
+  --> crates/toolaah-idem/Cargo.toml:10:1
+   |
+10 | tokio = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `tokio`
+warning: `toolaah-idem` (manifest) generated 3 warnings
+warning: unused dependency `bumpalo`
+ --> crates/toolaah-ingest/Cargo.toml:8:1
+  |
+8 | bumpalo = { workspace = true }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `bumpalo`
+warning: unused dependency `pdf-extract`
+ --> crates/toolaah-ingest/Cargo.toml:9:1
+  |
+9 | pdf-extract = { workspace = true }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+help: consider removing the dependency on `pdf-extract`
+warning: unused dependency `regex`
+  --> crates/toolaah-ingest/Cargo.toml:10:1
+   |
+10 | regex = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `regex`
+warning: `toolaah-ingest` (manifest) generated 3 warnings
+warning: unused dependency `bumpalo`
+ --> crates/toolaah-ledger/Cargo.toml:8:1
+  |
+8 | bumpalo = { workspace = true }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `bumpalo`
+warning: unused dependency `sha2`
+ --> crates/toolaah-ledger/Cargo.toml:9:1
+  |
+9 | sha2 = { workspace = true }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+help: consider removing the dependency on `sha2`
+warning: `toolaah-ledger` (manifest) generated 2 warnings
+warning: unused dependency `tokio`
+ --> crates/toolaah-outbox/Cargo.toml:8:1
+  |
+8 | tokio = { workspace = true }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `tokio`
+warning: `toolaah-outbox` (manifest) generated 1 warning
+warning: unused dependency `arrayvec`
+ --> crates/toolaah-pricing/Cargo.toml:8:1
+  |
+8 | arrayvec = { workspace = true }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `arrayvec`
+warning: `toolaah-pricing` (manifest) generated 1 warning
+warning: unused dependency `tokio`
+ --> crates/toolaah-read/Cargo.toml:8:1
+  |
+8 | tokio = { workspace = true }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `tokio`
+warning: `toolaah-read` (manifest) generated 1 warning
+warning: unused dependency `rust_xlsxwriter`
+ --> crates/toolaah-render/Cargo.toml:9:1
+  |
+9 | rust_xlsxwriter = { workspace = true }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `rust_xlsxwriter`
+warning: unused dependency `typst`
+  --> crates/toolaah-render/Cargo.toml:11:1
+   |
+11 | typst = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `typst`
+warning: unused dependency `typst-pdf`
+  --> crates/toolaah-render/Cargo.toml:12:1
+   |
+12 | typst-pdf = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `typst-pdf`
+warning: `toolaah-render` (manifest) generated 3 warnings
+warning: unused dependency `serde`
+ --> crates/toolaah-settings/Cargo.toml:8:1
+  |
+8 | serde = { workspace = true }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `serde`
+warning: unused dependency `serde_json`
+ --> crates/toolaah-settings/Cargo.toml:9:1
+  |
+9 | serde_json = { workspace = true }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+help: consider removing the dependency on `serde_json`
+warning: `toolaah-settings` (manifest) generated 2 warnings
+warning: unused dependency `smallvec`
+ --> crates/toolaah-stock/Cargo.toml:8:1
+  |
+8 | smallvec = { workspace = true }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `smallvec`
+warning: `toolaah-stock` (manifest) generated 1 warning
+warning: unused dependency `bumpalo`
+ --> crates/toolaah-trade/Cargo.toml:8:1
+  |
+8 | bumpalo = { workspace = true }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `bumpalo`
+warning: `toolaah-trade` (manifest) generated 1 warning
+warning: unused dependency `tokio`
+ --> crates/toolaah-wa-flow/Cargo.toml:8:1
+  |
+8 | tokio = { workspace = true }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `tokio`
+warning: `toolaah-wa-flow` (manifest) generated 1 warning
+warning: unused dependency `arrayvec`
+ --> crates/toolaah-wa-parse/Cargo.toml:8:1
+  |
+8 | arrayvec = { workspace = true }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `arrayvec`
+warning: unused dependency `bumpalo`
+ --> crates/toolaah-wa-parse/Cargo.toml:9:1
+  |
+9 | bumpalo = { workspace = true }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+help: consider removing the dependency on `bumpalo`
+warning: unused dependency `regex`
+  --> crates/toolaah-wa-parse/Cargo.toml:10:1
+   |
+10 | regex = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `regex`
+warning: `toolaah-wa-parse` (manifest) generated 3 warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1m 09s
+warning: unused dependency `axum`
+ --> toolaah-ai-adapter/Cargo.toml:9:1
+  |
+9 | axum = { workspace = true }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `axum`
+warning: unused dependency `sha2`
+  --> toolaah-ai-adapter/Cargo.toml:13:1
+   |
+13 | sha2 = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `sha2`
+warning: `toolaah-ai-adapter` (manifest) generated 2 warnings
+warning: unused dependency `tokio`
+ --> crates/toolaah-alloc/Cargo.toml:8:1
+  |
+8 | tokio = { workspace = true }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `tokio`
+warning: `toolaah-alloc` (manifest) generated 1 warning
+warning: unused dependency `arrayvec`
+ --> crates/toolaah-alloc-engine/Cargo.toml:8:1
+  |
+8 | arrayvec = { workspace = true }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `arrayvec`
+warning: unused dependency `bumpalo`
+ --> crates/toolaah-alloc-engine/Cargo.toml:9:1
+  |
+9 | bumpalo = { workspace = true }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+help: consider removing the dependency on `bumpalo`
+warning: `toolaah-alloc-engine` (manifest) generated 2 warnings
+warning: unused dependency `axum`
+ --> crates/toolaah-api/Cargo.toml:8:1
+  |
+8 | axum = { workspace = true }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `axum`
+warning: `toolaah-api` (manifest) generated 1 warning
+warning: unused dependency `axum`
+ --> crates/toolaah-core-bin/Cargo.toml:8:1
+  |
+8 | axum = { workspace = true }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `axum`
+warning: `toolaah-core-bin` (manifest) generated 1 warning
+warning: unused dependency `sqlx`
+ --> crates/toolaah-db/Cargo.toml:8:1
+  |
+8 | sqlx = { workspace = true }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `sqlx`
+warning: `toolaah-db` (manifest) generated 1 warning
+warning: unused dependency `sha2`
+ --> crates/toolaah-docs/Cargo.toml:8:1
+  |
+8 | sha2 = { workspace = true }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `sha2`
+warning: `toolaah-docs` (manifest) generated 1 warning
+warning: unused dependency `arrayvec`
+ --> crates/toolaah-excess/Cargo.toml:8:1
+  |
+8 | arrayvec = { workspace = true }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `arrayvec`
+warning: `toolaah-excess` (manifest) generated 1 warning
+warning: unused dependency `arrayvec`
+ --> crates/toolaah-idem/Cargo.toml:8:1
+  |
+8 | arrayvec = { workspace = true }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `arrayvec`
+warning: unused dependency `sha2`
+ --> crates/toolaah-idem/Cargo.toml:9:1
+  |
+9 | sha2 = { workspace = true }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+help: consider removing the dependency on `sha2`
+warning: unused dependency `tokio`
+  --> crates/toolaah-idem/Cargo.toml:10:1
+   |
+10 | tokio = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `tokio`
+warning: `toolaah-idem` (manifest) generated 3 warnings
+warning: unused dependency `bumpalo`
+ --> crates/toolaah-ingest/Cargo.toml:8:1
+  |
+8 | bumpalo = { workspace = true }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `bumpalo`
+warning: unused dependency `pdf-extract`
+ --> crates/toolaah-ingest/Cargo.toml:9:1
+  |
+9 | pdf-extract = { workspace = true }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+help: consider removing the dependency on `pdf-extract`
+warning: unused dependency `regex`
+  --> crates/toolaah-ingest/Cargo.toml:10:1
+   |
+10 | regex = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `regex`
+warning: `toolaah-ingest` (manifest) generated 3 warnings
+warning: unused dependency `bumpalo`
+ --> crates/toolaah-ledger/Cargo.toml:8:1
+  |
+8 | bumpalo = { workspace = true }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `bumpalo`
+warning: unused dependency `sha2`
+ --> crates/toolaah-ledger/Cargo.toml:9:1
+  |
+9 | sha2 = { workspace = true }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+help: consider removing the dependency on `sha2`
+warning: `toolaah-ledger` (manifest) generated 2 warnings
+warning: unused dependency `tokio`
+ --> crates/toolaah-outbox/Cargo.toml:8:1
+  |
+8 | tokio = { workspace = true }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `tokio`
+warning: `toolaah-outbox` (manifest) generated 1 warning
+warning: unused dependency `arrayvec`
+ --> crates/toolaah-pricing/Cargo.toml:8:1
+  |
+8 | arrayvec = { workspace = true }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `arrayvec`
+warning: `toolaah-pricing` (manifest) generated 1 warning
+warning: unused dependency `tokio`
+ --> crates/toolaah-read/Cargo.toml:8:1
+  |
+8 | tokio = { workspace = true }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `tokio`
+warning: `toolaah-read` (manifest) generated 1 warning
+warning: unused dependency `rust_xlsxwriter`
+ --> crates/toolaah-render/Cargo.toml:9:1
+  |
+9 | rust_xlsxwriter = { workspace = true }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `rust_xlsxwriter`
+warning: unused dependency `typst`
+  --> crates/toolaah-render/Cargo.toml:11:1
+   |
+11 | typst = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `typst`
+warning: unused dependency `typst-pdf`
+  --> crates/toolaah-render/Cargo.toml:12:1
+   |
+12 | typst-pdf = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `typst-pdf`
+warning: `toolaah-render` (manifest) generated 3 warnings
+warning: unused dependency `serde`
+ --> crates/toolaah-settings/Cargo.toml:8:1
+  |
+8 | serde = { workspace = true }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `serde`
+warning: unused dependency `serde_json`
+ --> crates/toolaah-settings/Cargo.toml:9:1
+  |
+9 | serde_json = { workspace = true }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+help: consider removing the dependency on `serde_json`
+warning: `toolaah-settings` (manifest) generated 2 warnings
+warning: unused dependency `smallvec`
+ --> crates/toolaah-stock/Cargo.toml:8:1
+  |
+8 | smallvec = { workspace = true }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `smallvec`
+warning: `toolaah-stock` (manifest) generated 1 warning
+warning: unused dependency `bumpalo`
+ --> crates/toolaah-trade/Cargo.toml:8:1
+  |
+8 | bumpalo = { workspace = true }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `bumpalo`
+warning: `toolaah-trade` (manifest) generated 1 warning
+warning: unused dependency `tokio`
+ --> crates/toolaah-wa-flow/Cargo.toml:8:1
+  |
+8 | tokio = { workspace = true }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `tokio`
+warning: `toolaah-wa-flow` (manifest) generated 1 warning
+warning: unused dependency `arrayvec`
+ --> crates/toolaah-wa-parse/Cargo.toml:8:1
+  |
+8 | arrayvec = { workspace = true }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `arrayvec`
+warning: unused dependency `bumpalo`
+ --> crates/toolaah-wa-parse/Cargo.toml:9:1
+  |
+9 | bumpalo = { workspace = true }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+help: consider removing the dependency on `bumpalo`
+warning: unused dependency `regex`
+  --> crates/toolaah-wa-parse/Cargo.toml:10:1
+   |
+10 | regex = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `regex`
+warning: `toolaah-wa-parse` (manifest) generated 3 warnings
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 33.60s
+     Running unittests src/lib.rs (target/debug/build/toolaah-ai-adapter/6c10887871093ccd/out/toolaah_ai_adapter-6c10887871093ccd)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (target/debug/build/toolaah-ai-adapter/cdb3a21e5b529d33/out/toolaah_ai_adapter-cdb3a21e5b529d33)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/toolaah-alloc/8c703cb82ad7fa9f/out/toolaah_alloc-8c703cb82ad7fa9f)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/toolaah-alloc-engine/362884440f8a053f/out/toolaah_alloc_engine-362884440f8a053f)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/toolaah-api/d337fc731b75a600/out/toolaah_api-d337fc731b75a600)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/toolaah-asks/4015f32936f6f09a/out/toolaah_asks-4015f32936f6f09a)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/toolaah-commodity/8af8648b34caa58a/out/toolaah_commodity-8af8648b34caa58a)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/toolaah-core-bin/eaa7cf222dfb2b79/out/toolaah_core_bin-eaa7cf222dfb2b79)
+
+running 7 tests
+test scaffold::at_nfr_4_a ... ok
+test scaffold::criterion_dhat_in_lock ... ok
+test scaffold::build_rs_discovers_unit_dirs ... ok
+test scaffold::a17_slot_stubs_exist ... ok
+test scaffold::every_w1_unit_dir_has_mod_rs_stub ... ok
+test scaffold::at_nfr_5_a ... ok
+test scaffold::workspace_cargo_check_green_on_stubs ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.60s
+
+     Running unittests src/main.rs (target/debug/build/toolaah-core-bin/a409ce88ed93273d/out/toolaah_core_bin-a409ce88ed93273d)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/toolaah-db/5790c726b2f319ac/out/toolaah_db-5790c726b2f319ac)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/toolaah-delivery/b992ae759bc6f109/out/toolaah_delivery-b992ae759bc6f109)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/toolaah-do/0b4bd724bd7c8d45/out/toolaah_do-0b4bd724bd7c8d45)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/toolaah-docs/926eff7d2a32f8eb/out/toolaah_docs-926eff7d2a32f8eb)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests lib.rs (target/debug/build/toolaah-e2e/cb1967cba3f2ca39/out/toolaah_e2e-cb1967cba3f2ca39)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/toolaah-excess/ba834056f2e47843/out/toolaah_excess-ba834056f2e47843)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/toolaah-idem/a3ec3b6c7f6e76cf/out/toolaah_idem-a3ec3b6c7f6e76cf)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/toolaah-ingest/8f55f62384327e8d/out/toolaah_ingest-8f55f62384327e8d)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/toolaah-ledger/be0350ec76a08208/out/toolaah_ledger-be0350ec76a08208)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/toolaah-metrics/a2c32b97f91c1a0d/out/toolaah_metrics-a2c32b97f91c1a0d)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/toolaah-notify/8e08521babb928de/out/toolaah_notify-8e08521babb928de)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/toolaah-outbox/1b2c8215bda48f40/out/toolaah_outbox-1b2c8215bda48f40)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/toolaah-party/9978fab13f5dd1bc/out/toolaah_party-9978fab13f5dd1bc)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/toolaah-pricing/42f52f620491f8be/out/toolaah_pricing-42f52f620491f8be)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/toolaah-read/94732e8177f92723/out/toolaah_read-94732e8177f92723)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/toolaah-recon/6fae596939b9ec77/out/toolaah_recon-6fae596939b9ec77)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/toolaah-render/aef2ebfb148b4323/out/toolaah_render-aef2ebfb148b4323)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/toolaah-settings/880fd0cb8e0b9eb1/out/toolaah_settings-880fd0cb8e0b9eb1)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/toolaah-sheet/3efce6be05a39834/out/toolaah_sheet-3efce6be05a39834)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/toolaah-stock/d69a5ebc041578c7/out/toolaah_stock-d69a5ebc041578c7)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/toolaah-tax/6fdea54b7f2123c8/out/toolaah_tax-6fdea54b7f2123c8)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/toolaah-trade/21d94976947d82b6/out/toolaah_trade-21d94976947d82b6)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/toolaah-vault/9ee15c54a56ee410/out/toolaah_vault-9ee15c54a56ee410)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/toolaah-wa-flow/cc26dc8a92e06eed/out/toolaah_wa_flow-cc26dc8a92e06eed)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/toolaah-wa-parse/880788874c3bc7a4/out/toolaah_wa_parse-880788874c3bc7a4)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests toolaah_ai_adapter
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests toolaah_alloc
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests toolaah_alloc_engine
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests toolaah_api
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests toolaah_asks
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests toolaah_commodity
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests toolaah_core_bin
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests toolaah_db
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests toolaah_delivery
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests toolaah_do
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests toolaah_docs
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests toolaah_e2e
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests toolaah_excess
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests toolaah_idem
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests toolaah_ingest
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests toolaah_ledger
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests toolaah_metrics
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests toolaah_notify
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests toolaah_outbox
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests toolaah_party
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests toolaah_pricing
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests toolaah_read
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests toolaah_recon
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests toolaah_render
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests toolaah_settings
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests toolaah_sheet
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests toolaah_stock
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests toolaah_tax
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests toolaah_trade
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests toolaah_vault
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests toolaah_wa_flow
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests toolaah_wa_parse
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+toolaah checks passed
+exit=0
+
