@@ -1,0 +1,34 @@
+date: 2026-11-27T17:21:24Z
+os: Microsoft Windows 11 Home Single Language 10.0.26300.0
+shell: Windows PowerShell 5.1 (powershell.exe; pwsh 7 is not installed on this PC), running wsl.exe -d Ubuntu (WSL2, Ubuntu 24.04, bash 5.2.21)
+checkout: 7d1bc61 (factory/115-u1-101-m33-deploy), worktree C:\toolaah-wt\115-u1-101-m33-deploy
+
+PS> wsl -d Ubuntu -- bash -lc "cd /mnt/c/toolaah-wt/115-u1-101-m33-deploy; bash deploy/pg-init/test.sh"
+PASS AT-NFR-22-a
+PASS AT-NFR-8-a
+PASS AT-NFR-23-a
+PASS pg_init_implements_port_against_mock
+PASS pg_init_errors_typed_zero_writes
+exit=0
+
+# Fresh Windows git clone with core.autocrlf=true: .gitattributes must keep LF.
+PS> & git -c core.autocrlf=true clone -q --branch factory/115-u1-101-m33-deploy --single-branch C:\toolaah $env:TEMP\u1101-win
+
+exit=0
+PS> & git --version
+git version 2.54.0.windows.1
+PS> & git -C $env:TEMP\u1101-win ls-files --eol deploy/pg-init
+i/lf    w/lf    attr/text eol=lf      	deploy/pg-init/.gitattributes
+i/lf    w/lf    attr/text eol=lf      	deploy/pg-init/README.md
+i/lf    w/lf    attr/text eol=lf      	deploy/pg-init/test.sh
+i/lf    w/lf    attr/text eol=lf      	deploy/pg-init/toolaah-pg-init
+PS> (Get-Content -Raw ...\toolaah-pg-init).Contains("`r")  # CR bytes in working file
+False
+False
+PS> wsl -d Ubuntu -- bash -lc "cd /mnt/c/Users/dipen/AppData/Local/Temp/u1101-win; bash deploy/pg-init/test.sh"
+PASS AT-NFR-22-a
+PASS AT-NFR-8-a
+PASS AT-NFR-23-a
+PASS pg_init_implements_port_against_mock
+PASS pg_init_errors_typed_zero_writes
+exit=0
