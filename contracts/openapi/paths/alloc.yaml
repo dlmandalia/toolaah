@@ -1,0 +1,178 @@
+# Allotment paths (M00, U0.2). Referenced from ../core-v1.yaml `paths`; top-level keys are path keys only.
+# Source: 04-lld/00-contracts-api.md §4. Plan, job and impact DTOs live in toolaah-ports.
+/allotments/run:
+  post:
+    operationId: runAllotment
+    summary: Run the allotment solver for a party, date and peti.
+    parameters:
+      - $ref: '../core-v1.yaml#/components/parameters/IdempotencyKey'
+      - $ref: '../core-v1.yaml#/components/parameters/XSource'
+      - $ref: '../core-v1.yaml#/components/parameters/XActor'
+      - $ref: '../core-v1.yaml#/components/parameters/XMsgId'
+      - $ref: '../core-v1.yaml#/components/parameters/XParse'
+      - $ref: '../core-v1.yaml#/components/parameters/XElapsedMs'
+      - $ref: '../core-v1.yaml#/components/parameters/XBudgetMs'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [date, party, peti]
+            properties:
+              date:
+                type: string
+                format: date
+              party:
+                type: integer
+                format: int64
+                description: Party id.
+              peti:
+                type: integer
+                minimum: 1
+                description: Number of peti to allot.
+    responses:
+      '200':
+        description: The allotment plan, or a replay of the stored first body.
+        headers:
+          ETag:
+            $ref: '../core-v1.yaml#/components/headers/ETag'
+          Idempotent-Replay:
+            $ref: '../core-v1.yaml#/components/headers/IdempotentReplay'
+        content:
+          application/json:
+            schema:
+              type: object
+              description: Allotment plan. The DTO is defined in toolaah-ports.
+      '202':
+        description: >-
+          A long-running allotment job was accepted (`job_id`), or the same
+          Idempotency-Key is in lease (`IN_PROGRESS`). Neither is a problem body.
+        content:
+          application/json:
+            schema:
+              oneOf:
+                - type: object
+                  required: [job_id]
+                  properties:
+                    job_id:
+                      type: integer
+                      format: int64
+                - $ref: '../core-v1.yaml#/components/schemas/InProgress'
+      '401':
+        $ref: '../core-v1.yaml#/components/responses/UNAUTHORIZED'
+      '409':
+        $ref: '../core-v1.yaml#/components/responses/BAR_ALLOCATED'
+      '422':
+        $ref: '../core-v1.yaml#/components/responses/WEIGHT_TOLERANCE'
+      '500':
+        $ref: '../core-v1.yaml#/components/responses/INTERNAL'
+      '503':
+        $ref: '../core-v1.yaml#/components/responses/BUSY'
+      '504':
+        $ref: '../core-v1.yaml#/components/responses/DEADLINE'
+
+/allotments/manual:
+  post:
+    operationId: uploadManualAllotment
+    summary: Upload a manual allotment sheet (Path B xlsx).
+    description: >-
+      The xlsx is the raw request body, streamed with a 10 MB cap. A larger file
+      gives 413 / 1004 PAYLOAD_TOO_LARGE.
+    parameters:
+      - $ref: '../core-v1.yaml#/components/parameters/IdempotencyKey'
+      - $ref: '../core-v1.yaml#/components/parameters/XSource'
+      - $ref: '../core-v1.yaml#/components/parameters/XActor'
+      - $ref: '../core-v1.yaml#/components/parameters/XMsgId'
+      - $ref: '../core-v1.yaml#/components/parameters/XParse'
+      - $ref: '../core-v1.yaml#/components/parameters/XElapsedMs'
+      - $ref: '../core-v1.yaml#/components/parameters/XBudgetMs'
+    requestBody:
+      required: true
+      description: Path B allotment sheet, at most 10 MB.
+      content:
+        application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+          schema:
+            type: string
+            format: binary
+    responses:
+      '200':
+        description: The allotment plan, or a replay of the stored first body.
+        headers:
+          ETag:
+            $ref: '../core-v1.yaml#/components/headers/ETag'
+          Idempotent-Replay:
+            $ref: '../core-v1.yaml#/components/headers/IdempotentReplay'
+        content:
+          application/json:
+            schema:
+              type: object
+              description: Allotment plan. The DTO is defined in toolaah-ports.
+      '202':
+        description: >-
+          A long-running allotment job was accepted (`job_id`), or the same
+          Idempotency-Key is in lease (`IN_PROGRESS`). Neither is a problem body.
+        content:
+          application/json:
+            schema:
+              oneOf:
+                - type: object
+                  required: [job_id]
+                  properties:
+                    job_id:
+                      type: integer
+                      format: int64
+                - $ref: '../core-v1.yaml#/components/schemas/InProgress'
+      '401':
+        $ref: '../core-v1.yaml#/components/responses/UNAUTHORIZED'
+      '409':
+        $ref: '../core-v1.yaml#/components/responses/BAR_ALLOCATED'
+      '413':
+        $ref: '../core-v1.yaml#/components/responses/PAYLOAD_TOO_LARGE'
+      '422':
+        $ref: '../core-v1.yaml#/components/responses/WEIGHT_TOLERANCE'
+      '500':
+        $ref: '../core-v1.yaml#/components/responses/INTERNAL'
+      '503':
+        $ref: '../core-v1.yaml#/components/responses/BUSY'
+      '504':
+        $ref: '../core-v1.yaml#/components/responses/DEADLINE'
+
+/allotments/impact:
+  get:
+    operationId: previewAllotmentImpact
+    summary: Preview the re-allot impact of a trade edit.
+    description: Read-only preview; nothing is written.
+    parameters:
+      - name: trade_id
+        in: query
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - name: patch
+        in: query
+        required: true
+        description: The proposed trade edit, JSON-encoded.
+        content:
+          application/json:
+            schema:
+              $ref: '../core-v1.yaml#/components/schemas/TradePatch'
+    responses:
+      '200':
+        description: The impact preview.
+        content:
+          application/json:
+            schema:
+              type: object
+              description: Impact preview. The DTO is defined in toolaah-ports.
+      '401':
+        $ref: '../core-v1.yaml#/components/responses/UNAUTHORIZED'
+      '404':
+        $ref: '../core-v1.yaml#/components/responses/NOT_FOUND'
+      '500':
+        $ref: '../core-v1.yaml#/components/responses/INTERNAL'
+      '503':
+        $ref: '../core-v1.yaml#/components/responses/BUSY'
+      '504':
+        $ref: '../core-v1.yaml#/components/responses/DEADLINE'

@@ -1,0 +1,192 @@
+# Stock paths (M00, U0.2). Referenced from ../core-v1.yaml `paths`; top-level keys are path keys only.
+# Source: 04-lld/00-contracts-api.md §4. Full bar DTOs live in toolaah-ports.
+/receipts:
+  post:
+    operationId: createReceipt
+    summary: Receive bars into stock.
+    parameters:
+      - $ref: '../core-v1.yaml#/components/parameters/IdempotencyKey'
+      - $ref: '../core-v1.yaml#/components/parameters/XSource'
+      - $ref: '../core-v1.yaml#/components/parameters/XActor'
+      - $ref: '../core-v1.yaml#/components/parameters/XMsgId'
+      - $ref: '../core-v1.yaml#/components/parameters/XParse'
+      - $ref: '../core-v1.yaml#/components/parameters/XElapsedMs'
+      - $ref: '../core-v1.yaml#/components/parameters/XBudgetMs'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [bars]
+            properties:
+              bars:
+                type: array
+                minItems: 1
+                items:
+                  type: object
+                  description: A received bar. The full bar DTO is defined in toolaah-ports.
+                  required: [bar_no, weight]
+                  properties:
+                    bar_no:
+                      type: string
+                    weight:
+                      $ref: '../core-v1.yaml#/components/schemas/Qty'
+    responses:
+      '200':
+        description: Receipt committed, or a replay of the stored first body.
+        headers:
+          ETag:
+            $ref: '../core-v1.yaml#/components/headers/ETag'
+          Idempotent-Replay:
+            $ref: '../core-v1.yaml#/components/headers/IdempotentReplay'
+        content:
+          application/json:
+            schema:
+              type: object
+              description: Receipt result. The DTO is defined in toolaah-ports.
+      '202':
+        $ref: '../core-v1.yaml#/components/responses/InProgress'
+      '401':
+        $ref: '../core-v1.yaml#/components/responses/UNAUTHORIZED'
+      '409':
+        $ref: '../core-v1.yaml#/components/responses/BAR_ALLOCATED'
+      '422':
+        $ref: '../core-v1.yaml#/components/responses/WEIGHT_TOLERANCE'
+      '500':
+        $ref: '../core-v1.yaml#/components/responses/INTERNAL'
+      '503':
+        $ref: '../core-v1.yaml#/components/responses/BUSY'
+      '504':
+        $ref: '../core-v1.yaml#/components/responses/DEADLINE'
+
+/bars/{id}:
+  parameters:
+    - $ref: '../core-v1.yaml#/components/parameters/Id'
+  patch:
+    operationId: patchBar
+    summary: Edit a bar.
+    description: Partial edit of one bar.
+    parameters:
+      - $ref: '../core-v1.yaml#/components/parameters/IdempotencyKey'
+      - $ref: '../core-v1.yaml#/components/parameters/IfMatch'
+      - $ref: '../core-v1.yaml#/components/parameters/XSource'
+      - $ref: '../core-v1.yaml#/components/parameters/XActor'
+      - $ref: '../core-v1.yaml#/components/parameters/XMsgId'
+      - $ref: '../core-v1.yaml#/components/parameters/XParse'
+      - $ref: '../core-v1.yaml#/components/parameters/XElapsedMs'
+      - $ref: '../core-v1.yaml#/components/parameters/XBudgetMs'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            description: Partial bar; every field is optional. The full bar DTO is defined in toolaah-ports.
+            properties:
+              bar_no:
+                type: string
+              weight:
+                $ref: '../core-v1.yaml#/components/schemas/Qty'
+    responses:
+      '200':
+        description: Edit committed, or a replay of the stored first body.
+        headers:
+          ETag:
+            $ref: '../core-v1.yaml#/components/headers/ETag'
+          Idempotent-Replay:
+            $ref: '../core-v1.yaml#/components/headers/IdempotentReplay'
+        content:
+          application/json:
+            schema:
+              type: object
+              description: The bar. The DTO is defined in toolaah-ports.
+      '202':
+        $ref: '../core-v1.yaml#/components/responses/InProgress'
+      '401':
+        $ref: '../core-v1.yaml#/components/responses/UNAUTHORIZED'
+      '404':
+        $ref: '../core-v1.yaml#/components/responses/NOT_FOUND'
+      '409':
+        description: >-
+          2001 VERSION_STALE: the If-Match version is stale, 0 writes.
+          2003 BAR_ALLOCATED: 23505 on allocation_bar_live_uq.
+        x-error-codes: [2001, 2003]
+        content:
+          application/problem+json:
+            schema:
+              $ref: '../core-v1.yaml#/components/schemas/Problem'
+      '422':
+        $ref: '../core-v1.yaml#/components/responses/WEIGHT_TOLERANCE'
+      '428':
+        $ref: '../core-v1.yaml#/components/responses/PRECONDITION_REQUIRED'
+      '500':
+        $ref: '../core-v1.yaml#/components/responses/INTERNAL'
+      '503':
+        $ref: '../core-v1.yaml#/components/responses/BUSY'
+      '504':
+        $ref: '../core-v1.yaml#/components/responses/DEADLINE'
+
+/bars/{id}/same-distinct:
+  parameters:
+    - $ref: '../core-v1.yaml#/components/parameters/Id'
+  post:
+    operationId: markBarSameDistinct
+    summary: Mark bars as the same bar or distinct bars.
+    parameters:
+      - $ref: '../core-v1.yaml#/components/parameters/IdempotencyKey'
+      - $ref: '../core-v1.yaml#/components/parameters/XSource'
+      - $ref: '../core-v1.yaml#/components/parameters/XActor'
+      - $ref: '../core-v1.yaml#/components/parameters/XMsgId'
+      - $ref: '../core-v1.yaml#/components/parameters/XParse'
+      - $ref: '../core-v1.yaml#/components/parameters/XElapsedMs'
+      - $ref: '../core-v1.yaml#/components/parameters/XBudgetMs'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [bars]
+            properties:
+              bars:
+                type: array
+                minItems: 1
+                items:
+                  type: object
+                  description: A bar compared with this one. The full bar DTO is defined in toolaah-ports.
+                  required: [bar_no, weight]
+                  properties:
+                    bar_no:
+                      type: string
+                    weight:
+                      $ref: '../core-v1.yaml#/components/schemas/Qty'
+    responses:
+      '200':
+        description: Decision committed, or a replay of the stored first body.
+        headers:
+          ETag:
+            $ref: '../core-v1.yaml#/components/headers/ETag'
+          Idempotent-Replay:
+            $ref: '../core-v1.yaml#/components/headers/IdempotentReplay'
+        content:
+          application/json:
+            schema:
+              type: object
+              description: Same/distinct result. The DTO is defined in toolaah-ports.
+      '202':
+        $ref: '../core-v1.yaml#/components/responses/InProgress'
+      '401':
+        $ref: '../core-v1.yaml#/components/responses/UNAUTHORIZED'
+      '404':
+        $ref: '../core-v1.yaml#/components/responses/NOT_FOUND'
+      '409':
+        $ref: '../core-v1.yaml#/components/responses/BAR_ALLOCATED'
+      '422':
+        $ref: '../core-v1.yaml#/components/responses/WEIGHT_TOLERANCE'
+      '500':
+        $ref: '../core-v1.yaml#/components/responses/INTERNAL'
+      '503':
+        $ref: '../core-v1.yaml#/components/responses/BUSY'
+      '504':
+        $ref: '../core-v1.yaml#/components/responses/DEADLINE'
