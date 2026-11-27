@@ -1,5 +1,8 @@
 //! U1.17 premium unit tests: AT-FR-68-a, AT-FR-69-a, AT-FR-10-a (07-test-plan GC-03a/GC-03b),
 //! port use against `MockTradeService` and typed zero-write errors.
+// The `Error` shape is fixed by 04-lld/00-error-codes §1 (>= 256 bytes), so result_large_err fires
+// on the mock `return_once` closures; it is allowed in this test target only.
+#![allow(clippy::result_large_err)]
 
 mod support;
 
