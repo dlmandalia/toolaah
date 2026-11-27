@@ -115,4 +115,33 @@ mod types_clock {
         assert!(clock.monotonic() >= deadline);
         assert!(clock.now_utc().unix_micros() > START_MICROS - 400 * 86_400 * 1_000_000);
     }
+
+    #[test]
+    fn system_clock_dropped_sleep_releases_waker() {
+        let clock = SystemClock::new();
+        let deadline = clock
+            .monotonic()
+            .checked_add(Duration::from_secs(60))
+            .unwrap();
+        let counter = Arc::new(CountWaker(AtomicUsize::new(0)));
+        let waker = Waker::from(Arc::clone(&counter));
+        let mut sleep = clock.sleep_until(deadline);
+        assert!(
+            sleep
+                .as_mut()
+                .poll(&mut Context::from_waker(&waker))
+                .is_pending()
+        );
+        drop(waker);
+        drop(sleep);
+        // Cancelling must end the helper thread now, not after 60 s.
+        for _ in 0..200 {
+            if Arc::strong_count(&counter) == 1 {
+                break;
+            }
+            thread::sleep(Duration::from_millis(10));
+        }
+        assert_eq!(Arc::strong_count(&counter), 1);
+        assert_eq!(counter.0.load(Ordering::SeqCst), 0);
+    }
 }

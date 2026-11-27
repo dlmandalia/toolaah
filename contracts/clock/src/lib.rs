@@ -4,7 +4,7 @@
 
 use std::future::Future;
 use std::pin::Pin;
-use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
+use std::sync::{Arc, Condvar, Mutex, MutexGuard, PoisonError};
 use std::task::{Context, Poll, Waker};
 use std::thread;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
@@ -117,6 +117,8 @@ pub struct SystemClock {
 
 impl SystemClock {
     /// Starts a system clock whose monotonic origin is now (03-hld-test §4).
+    // SystemClock is the one place the root clippy.toml time ban points to.
+    #[allow(clippy::disallowed_methods)]
     pub fn new() -> SystemClock {
         SystemClock {
             origin: Instant::now(),
@@ -136,6 +138,7 @@ fn micros_i64(d: Duration) -> i64 {
 }
 
 impl Clock for SystemClock {
+    #[allow(clippy::disallowed_methods)]
     fn now_utc(&self) -> UtcTime {
         match SystemTime::now().duration_since(UNIX_EPOCH) {
             Ok(d) => UtcTime(micros_i64(d)),
@@ -155,17 +158,49 @@ impl Clock for SystemClock {
         Box::pin(SystemSleep {
             origin: self.origin,
             deadline: deadline.0,
-            waker: Arc::new(Mutex::new(None)),
+            timer: Arc::new((Mutex::new(Timer::default()), Condvar::new())),
             spawned: false,
         })
     }
 }
 
+#[derive(Default)]
+struct Timer {
+    waker: Option<Waker>,
+    cancelled: bool,
+}
+
+type SharedTimer = Arc<(Mutex<Timer>, Condvar)>;
+
 struct SystemSleep {
     origin: Instant,
     deadline: Duration,
-    waker: Arc<Mutex<Option<Waker>>>,
+    timer: SharedTimer,
     spawned: bool,
+}
+
+/// Helper thread body: waits until the deadline or cancellation, then wakes the latest waker.
+fn run_timer(origin: Instant, deadline: Duration, timer: SharedTimer) {
+    let (state, cvar) = &*timer;
+    let mut guard = state.lock().unwrap_or_else(PoisonError::into_inner);
+    loop {
+        if guard.cancelled {
+            return;
+        }
+        let now = origin.elapsed();
+        if now >= deadline {
+            break;
+        }
+        guard = match cvar.wait_timeout(guard, deadline.saturating_sub(now)) {
+            Ok((g, _)) => g,
+            Err(e) => e.into_inner().0,
+        };
+    }
+    let latest = guard.waker.take();
+    drop(guard);
+    if let Some(w) = latest {
+        w.wake();
+    }
 }
 
 impl Future for SystemSleep {
@@ -177,17 +212,14 @@ impl Future for SystemSleep {
         if now >= this.deadline {
             return Poll::Ready(());
         }
-        *this.waker.lock().unwrap_or_else(PoisonError::into_inner) = Some(cx.waker().clone());
+        this.timer
+            .0
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .waker = Some(cx.waker().clone());
         if !this.spawned {
-            let remaining = this.deadline.saturating_sub(now);
-            let waker = Arc::clone(&this.waker);
-            let spawned = thread::Builder::new().spawn(move || {
-                thread::sleep(remaining);
-                let latest = waker.lock().unwrap_or_else(PoisonError::into_inner).take();
-                if let Some(w) = latest {
-                    w.wake();
-                }
-            });
+            let (origin, deadline, timer) = (this.origin, this.deadline, Arc::clone(&this.timer));
+            let spawned = thread::Builder::new().spawn(move || run_timer(origin, deadline, timer));
             match spawned {
                 Ok(_) => this.spawned = true,
                 // No thread available: ask to be polled again and retry the spawn then.
@@ -195,6 +227,18 @@ impl Future for SystemSleep {
             }
         }
         Poll::Pending
+    }
+}
+
+impl Drop for SystemSleep {
+    /// Cancels the helper thread so a dropped sleep frees its thread and waker at once.
+    fn drop(&mut self) {
+        let (state, cvar) = &*self.timer;
+        let mut guard = state.lock().unwrap_or_else(PoisonError::into_inner);
+        guard.cancelled = true;
+        guard.waker = None;
+        drop(guard);
+        cvar.notify_all();
     }
 }
 
