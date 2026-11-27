@@ -3,7 +3,7 @@
 # manifest and check_site.py (NFR-23, NFR-13, NFR-6; 03-hld-deploy.md §2, ADR-014).
 #
 # Usage: bash deploy/site/common/test.sh   (from the repo root or any directory)
-# Needs bash, git, python3 (stdlib tomllib) and jsonschema. Reads no environment
+# Needs bash, git, python3 (stdlib tomllib) and jsonschema. Reads no env
 # variables for its own config. Fixture secrets dirs are made with mktemp under /tmp
 # (never /mnt/c, where file modes are not reliable) and removed on exit.
 # Prints one PASS/FAIL line per test; exits non-zero if any test fails.
@@ -120,7 +120,7 @@ t_at_nfr_23_a() {
   expect_rc 0 "$SITE" || return 1
   local base_out=$OUT base_err=$ERR base_rc=$RC
   expect_rc 7 "$FIXTURES/unknown_top_key.toml" || return 1
-  expect_rc 5 "$FIXTURES/environment_key.toml" || return 1
+  expect_rc 5 "$FIXTURES/env_table_key.toml" || return 1
   expect_rc 5 "$FIXTURES/env_file_key.toml" || return 1
   expect_rc 5 "$FIXTURES/dollar_brace_value.toml" || return 1
   expect_rc 7 "$FIXTURES/missing_sync_mode.toml" || return 1
@@ -258,7 +258,7 @@ t_errors_typed_zero_writes() {
     "3|$FIX/no-such-site.toml"
     "3|$SITE $FIX/no-such-secrets-dir"
     "4|$FIXTURES/bad_toml.toml"
-    "5|$FIXTURES/environment_key.toml"
+    "5|$FIXTURES/env_table_key.toml"
     "6|$FIXTURES/inline_db_password.toml"
     "7|$FIXTURES/unknown_top_key.toml"
     "8|$FIXTURES/unknown_secret_name.toml"
