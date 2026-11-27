@@ -78,20 +78,13 @@ mod types_clock {
     fn at_fr_77_a() {
         let ten_g = Qty::from_e4(10 * 10_000);
         let hundred_g = Qty::from_e4(100 * 10_000);
-        assert_eq!(
-            value_at_rate(hundred_g, Money::from_paise(7_000_000), ten_g),
-            Ok(Money::from_paise(70_000_000))
-        );
+        let gold = value_at_rate(hundred_g, Money::from_paise(7_000_000), ten_g).unwrap();
+        assert_eq!((gold.numer(), gold.denom()), (70_000_000, 1));
+        assert_eq!(gold.round_rupee(), Ok(Money::from_paise(70_000_000)));
 
         // Silver: Rs 85000 per kg, 2.5 kg -> Rs 212500.
-        assert_eq!(
-            value_at_rate(
-                Qty::from_e4(25_000),
-                Money::from_paise(8_500_000),
-                Qty::from_e4(10_000)
-            ),
-            Ok(Money::from_paise(21_250_000))
-        );
+        let silver = exact(25_000, 8_500_000, 10_000);
+        assert_eq!((silver.numer(), silver.denom()), (21_250_000, 1));
 
         assert_eq!(
             value_at_rate(hundred_g, Money::from_paise(7_000_000), Qty::from_e4(0)),
@@ -105,10 +98,61 @@ mod types_clock {
             value_at_rate(Qty::from_e4(i64::MAX), Money::from_paise(7_000_000), ten_g),
             Err(TypesError::Overflow)
         );
-        // 1 g at 1 paisa per 10 g is 0.1 paise: not a whole paise.
+        // 1 g at 1 paisa per 10 g is 0.1 paise exactly, never Inexact (owner decision, FR-45).
+        let tenth = value_at_rate(Qty::from_e4(10_000), Money::from_paise(1), ten_g).unwrap();
+        assert_eq!((tenth.numer(), tenth.denom()), (1, 10));
+        assert_eq!(tenth.round_rupee(), Ok(Money::from_paise(0)));
+    }
+
+    fn exact(qty_e4: i64, rate: i64, basis_e4: i64) -> ExactMoney {
+        value_at_rate(
+            Qty::from_e4(qty_e4),
+            Money::from_paise(rate),
+            Qty::from_e4(basis_e4),
+        )
+        .unwrap()
+    }
+
+    #[test]
+    fn exact_money_rounds_once() {
+        // Lowest terms with a positive denominator, so equal values compare equal.
+        let a = exact(20_000, 1, 100_000);
+        assert_eq!((a.numer(), a.denom()), (1, 5));
+        assert_eq!(a, exact(10_000, 2, 100_000));
+        let neg = exact(-10_000, 1, 30_000);
+        assert_eq!((neg.numer(), neg.denom()), (-1, 3));
+
+        // 1049.9 paise rounds to Rs 10; 1050 paise rounds up to Rs 11.
         assert_eq!(
-            value_at_rate(Qty::from_e4(10_000), Money::from_paise(1), ten_g),
-            Err(TypesError::Inexact)
+            exact(10_499, 1, 10).round_rupee(),
+            Ok(Money::from_paise(1000))
+        );
+        assert_eq!(exact(1050, 1, 1).round_rupee(), Ok(Money::from_paise(1100)));
+        // 99.5 paise rounds to Rs 1: only the rupee step rounds, never the paise.
+        assert_eq!(exact(995, 1, 10).round_rupee(), Ok(Money::from_paise(100)));
+        // 1499/30 = 49.97 paise, just under half a rupee, stays at Rs 0.
+        assert_eq!(exact(1499, 1, 30).round_rupee(), Ok(Money::from_paise(0)));
+        // Exactly 50 paise as 150/3 rounds up; negatives half away from zero.
+        assert_eq!(exact(150, 1, 3).round_rupee(), Ok(Money::from_paise(100)));
+        assert_eq!(exact(-150, 1, 3).round_rupee(), Ok(Money::from_paise(-100)));
+        assert_eq!(exact(-1499, 1, 30).round_rupee(), Ok(Money::from_paise(0)));
+        assert_eq!(
+            exact(-1050, 1, 1).round_rupee(),
+            Ok(Money::from_paise(-1100))
+        );
+
+        // Largest representable whole paise still rounds; past i64 is Overflow.
+        assert_eq!(
+            exact(i64::MAX, 1, 1).round_rupee(),
+            Ok(Money::from_paise(i64::MAX - 7))
+        );
+        assert_eq!(
+            value_at_rate(
+                Qty::from_e4(i64::MAX),
+                Money::from_paise(2),
+                Qty::from_e4(1)
+            ),
+            Err(TypesError::Overflow)
         );
     }
 

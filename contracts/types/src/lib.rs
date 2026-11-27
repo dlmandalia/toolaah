@@ -10,7 +10,7 @@ use std::fmt;
 pub enum TypesError {
     /// The result does not fit in the integer type (04-lld/01-budgets-common §4: no wrap, no panic).
     Overflow,
-    /// The result is not a whole number of the target unit (FR-39, FR-77: never round silently).
+    /// A unit conversion does not land on a whole 1e-4 of the target unit (FR-39: never round silently).
     Inexact,
     /// A unit factor or rate basis is zero or negative (ADR-007).
     InvalidFactor,
@@ -160,16 +160,70 @@ impl Qty {
     }
 }
 
-/// Value of `qty` at `rate` paise per `basis` (same unit), exact to the paise (FR-77).
-pub fn value_at_rate(qty: Qty, rate: Money, basis: Qty) -> Result<Money, TypesError> {
+/// An exact amount of `numer / denom` paise, in lowest terms with `denom > 0`; sub-paise is kept, never rounded (FR-77, FR-45).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub struct ExactMoney {
+    numer: i128,
+    denom: i128,
+}
+
+/// Greatest common divisor of `|a|` and `b`, for `b > 0`.
+fn gcd(a: i128, b: i128) -> i128 {
+    let (mut a, mut b) = (a.unsigned_abs(), b.unsigned_abs());
+    while b != 0 {
+        (a, b) = (b, a % b);
+    }
+    // a <= the original b, which came from an i128.
+    i128::try_from(a).unwrap_or(1)
+}
+
+impl ExactMoney {
+    /// Returns the numerator in paise (FR-77).
+    pub const fn numer(self) -> i128 {
+        self.numer
+    }
+
+    /// Returns the positive denominator (FR-77).
+    pub const fn denom(self) -> i128 {
+        self.denom
+    }
+
+    /// Rounds once to whole rupees, 50 paise and above away from zero, or `Overflow` (FR-45).
+    pub fn round_rupee(self) -> Result<Money, TypesError> {
+        let step = self.denom.checked_mul(100).ok_or(TypesError::Overflow)?;
+        let q = self.numer.checked_div(step).ok_or(TypesError::Overflow)?;
+        let r = self.numer.checked_rem(step).ok_or(TypesError::Overflow)?;
+        let twice = r
+            .unsigned_abs()
+            .checked_mul(2)
+            .ok_or(TypesError::Overflow)?;
+        let rupees = if twice >= step.unsigned_abs() {
+            q.checked_add(self.numer.signum())
+                .ok_or(TypesError::Overflow)?
+        } else {
+            q
+        };
+        let paise = rupees.checked_mul(100).ok_or(TypesError::Overflow)?;
+        narrow(paise).map(Money)
+    }
+}
+
+/// Exact value of `qty` at `rate` paise per `basis` (same unit), sub-paise kept; `Overflow` past i64 paise (FR-77).
+pub fn value_at_rate(qty: Qty, rate: Money, basis: Qty) -> Result<ExactMoney, TypesError> {
     if basis.0 <= 0 {
         return Err(TypesError::InvalidFactor);
     }
     let num = i128::from(qty.0)
         .checked_mul(i128::from(rate.0))
         .ok_or(TypesError::Overflow)?;
-    let q = exact_div(num, i128::from(basis.0))?;
-    narrow(q).map(Money)
+    let den = i128::from(basis.0);
+    let whole = num.checked_div(den).ok_or(TypesError::Overflow)?;
+    narrow(whole)?;
+    let g = gcd(num, den);
+    Ok(ExactMoney {
+        numer: num.checked_div(g).ok_or(TypesError::Overflow)?,
+        denom: den.checked_div(g).ok_or(TypesError::Overflow)?,
+    })
 }
 
 macro_rules! id_types {
