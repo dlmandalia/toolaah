@@ -50,7 +50,8 @@ fn open_invalid(open: AskOpen, path: &str, rule: &str) {
 /// `answer` that fails validation: `answer_open` never runs and the OPEN row is unchanged.
 fn answer_invalid(actor: &str, answer: String, path: &str, rule: &str) {
     let ctx = WriteCtx::new(Source::Wa, actor);
-    let err = block_on(core(store_untouched()).answer(&ctx, AskId::new(1), answer.clone())).unwrap_err();
+    let err =
+        block_on(core(store_untouched()).answer(&ctx, AskId::new(1), answer.clone())).unwrap_err();
     assert_err(&err, ErrorCode::Validation, Some((path, rule)));
     assert_no_echo(&err, SECRET);
     if answer.len() > 16 {
@@ -71,17 +72,37 @@ fn open_answer_errors_typed_zero_writes() {
     let member = WriteCtx::new(Source::Wa, "+919800000002");
 
     // ---- open: validation, no store call ----
-    open_invalid(open_with(|o| o.chat_jid = String::new()), "chat_jid", "empty");
-    open_invalid(open_with(|o| o.chat_jid = " \t".into()), "chat_jid", "empty");
+    open_invalid(
+        open_with(|o| o.chat_jid = String::new()),
+        "chat_jid",
+        "empty",
+    );
+    open_invalid(
+        open_with(|o| o.chat_jid = " \t".into()),
+        "chat_jid",
+        "empty",
+    );
     open_invalid(open_with(|o| o.payload = String::new()), "payload", "empty");
-    open_invalid(open_with(|o| o.payload = "  \n ".into()), "payload", "empty");
+    open_invalid(
+        open_with(|o| o.payload = "  \n ".into()),
+        "payload",
+        "empty",
+    );
     let mut big = format!(r#"{{"s":"{SECRET}","pad":""#);
     big.push_str(&"x".repeat(4097 - big.len() - 2));
     big.push_str(r#""}"#);
     assert_eq!(big.len(), 4097);
     open_invalid(open_with(|o| o.payload = big), "payload", "max_4kb");
-    open_invalid(open_with(|o| o.claim_key = Some(String::new())), "claim_key", "empty");
-    open_invalid(open_with(|o| o.claim_key = Some("  ".into())), "claim_key", "empty");
+    open_invalid(
+        open_with(|o| o.claim_key = Some(String::new())),
+        "claim_key",
+        "empty",
+    );
+    open_invalid(
+        open_with(|o| o.claim_key = Some("  ".into())),
+        "claim_key",
+        "empty",
+    );
 
     // ---- open: next_q_seq fails with BUSY; insert_open never runs ----
     let mut store = MockStore::new();
@@ -110,7 +131,10 @@ fn open_answer_errors_typed_zero_writes() {
 
     // ---- open: insert_open fails with INTERNAL; passed through, no row ----
     let fake = FakeStore::new();
-    fake.fail(Method::InsertOpen, Error::new(ErrorCode::Internal, "insert failed"));
+    fake.fail(
+        Method::InsertOpen,
+        Error::new(ErrorCode::Internal, "insert failed"),
+    );
     let err = block_on(core(fake.clone()).open(open_with(|_| ()))).unwrap_err();
     assert_eq!(err, Error::new(ErrorCode::Internal, "insert failed"));
     assert_eq!(fake.writes(), 0);
@@ -132,7 +156,8 @@ fn open_answer_errors_typed_zero_writes() {
     let fake = FakeStore::new();
     let id = fake.seed("OPEN");
     let before = fake.row(id);
-    let err = block_on(core(fake.clone()).answer(&member, AskId::new(999), answer.clone())).unwrap_err();
+    let err =
+        block_on(core(fake.clone()).answer(&member, AskId::new(999), answer.clone())).unwrap_err();
     assert_err(&err, ErrorCode::NotFound, None);
     assert_no_echo(&err, SECRET);
     assert_eq!(fake.writes(), 0);
@@ -154,7 +179,10 @@ fn open_answer_errors_typed_zero_writes() {
     let fake = FakeStore::new();
     let id = fake.seed("OPEN");
     let before = fake.row(id);
-    fake.fail(Method::AnswerOpen, Error::new(ErrorCode::Deadline, "store deadline"));
+    fake.fail(
+        Method::AnswerOpen,
+        Error::new(ErrorCode::Deadline, "store deadline"),
+    );
     let err = block_on(core(fake.clone()).answer(&member, id, answer.clone())).unwrap_err();
     assert_eq!(err, Error::new(ErrorCode::Deadline, "store deadline"));
     assert_eq!(fake.writes(), 0);

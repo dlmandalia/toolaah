@@ -56,7 +56,11 @@ fn open_answer_implements_port_against_mock() {
     let fake = FakeStore::new();
     let asks = core(fake.clone());
     let q: Vec<String> = (0..3)
-        .map(|_| block_on(asks.open(AskOpen::new(AskKind::Alias, "g@g.us", "{}"))).unwrap().q_no)
+        .map(|_| {
+            block_on(asks.open(AskOpen::new(AskKind::Alias, "g@g.us", "{}")))
+                .unwrap()
+                .q_no
+        })
         .collect();
     assert_eq!(q, ["Q-001", "Q-002", "Q-003"]);
     assert_eq!(format_q_no(1), "Q-001");

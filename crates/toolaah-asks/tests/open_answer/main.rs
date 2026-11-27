@@ -191,7 +191,10 @@ pub fn core<S: AskStore>(store: S) -> OpenAnswer<S> {
 pub fn assert_err(err: &Error, code: ErrorCode, field: Option<(&str, &str)>) {
     assert_eq!(err.code, code, "{err:?}");
     match field {
-        Some((path, rule)) => assert_eq!(err.fields.as_slice(), [FieldErr::new(path.to_owned(), rule.to_owned())]),
+        Some((path, rule)) => assert_eq!(
+            err.fields.as_slice(),
+            [FieldErr::new(path.to_owned(), rule.to_owned())]
+        ),
         None => assert!(err.fields.is_empty(), "{err:?}"),
     }
 }
