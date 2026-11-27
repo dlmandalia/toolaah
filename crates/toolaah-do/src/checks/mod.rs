@@ -1,10 +1,4 @@
-#![deny(
-    clippy::unwrap_used,
-    clippy::expect_used,
-    clippy::panic,
-    clippy::indexing_slicing,
-    clippy::arithmetic_side_effects
-)]
+#![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::indexing_slicing, clippy::arithmetic_side_effects)]
 //! U1.34 M16 DO code checks: the order, block cases and mixed-issuer reject that replace the human
 //! checker before a DO goes out (03-hld-modules §2 M16; 02-prd FR-89, FR-90, FR-91).
 //!
