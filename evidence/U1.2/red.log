@@ -1,0 +1,97 @@
+date: 2026-11-27T19:55:15Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS (WSL2)
+rustc: rustc 1.100.0 (0ef1bc386 2026-11-09)
+cargo nextest: not installed on this host; 'cargo test -p toolaah-ledger --test append' runs the same binary, and every test path in it contains 'append'
+compose.test.yml: absent on main; these tests need no database
+state: tests + API skeleton (every function returns Internal "not implemented")
+
+$ cargo test -p toolaah-ledger --locked --test append
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 12.24s
+     Running tests/append/main.rs (/home/dipen/.cargo-target/15/debug/build/toolaah-ledger/669ca44ef571a2b5/out/append-669ca44ef571a2b5)
+
+running 10 tests
+test append_chain::append_errors_typed_zero_writes ... FAILED
+test append_chain::at_nfr_18_a ... FAILED
+test append_payload::append_hash_v1_none_differs_from_empty ... FAILED
+test append_payload::payload_v1_minimal_layout ... FAILED
+test append_payload::append_hash_v1_swapped_fields_differ ... FAILED
+test append_payload::append_hash_v1_pinned_digests ... FAILED
+test append_payload::payload_v1_full_layout ... FAILED
+test append_payload::payload_v1_tags_system_and_code ... FAILED
+test append_chain::at_fr_2_a ... FAILED
+test append_port::append_implements_port_against_mock ... FAILED
+
+failures:
+
+---- append_chain::append_errors_typed_zero_writes stdout ----
+
+thread 'append_chain::append_errors_typed_zero_writes' (4076911) panicked at crates/toolaah-ledger/tests/append/append_chain.rs:117:9:
+assertion `left == right` failed
+  left: Internal
+ right: Busy
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- append_chain::at_nfr_18_a stdout ----
+
+thread 'append_chain::at_nfr_18_a' (4076913) panicked at crates/toolaah-ledger/tests/append/append_chain.rs:33:58:
+called `Result::unwrap()` on an `Err` value: Error { code: Internal, detail: "not implemented", fields: [], ask_id: None }
+
+---- append_payload::append_hash_v1_none_differs_from_empty stdout ----
+
+thread 'append_payload::append_hash_v1_none_differs_from_empty' (4076914) panicked at crates/toolaah-ledger/tests/append/append_payload.rs:28:89:
+called `Result::unwrap()` on an `Err` value: Error { code: Internal, detail: "not implemented", fields: [], ask_id: None }
+
+---- append_payload::payload_v1_minimal_layout stdout ----
+
+thread 'append_payload::payload_v1_minimal_layout' (4076918) panicked at crates/toolaah-ledger/tests/append/append_payload.rs:22:10:
+called `Result::unwrap()` on an `Err` value: Error { code: Internal, detail: "not implemented", fields: [], ask_id: None }
+
+---- append_payload::append_hash_v1_swapped_fields_differ stdout ----
+
+thread 'append_payload::append_hash_v1_swapped_fields_differ' (4076916) panicked at crates/toolaah-ledger/tests/append/append_payload.rs:28:89:
+called `Result::unwrap()` on an `Err` value: Error { code: Internal, detail: "not implemented", fields: [], ask_id: None }
+
+---- append_payload::append_hash_v1_pinned_digests stdout ----
+
+thread 'append_payload::append_hash_v1_pinned_digests' (4076915) panicked at crates/toolaah-ledger/tests/append/append_payload.rs:28:89:
+called `Result::unwrap()` on an `Err` value: Error { code: Internal, detail: "not implemented", fields: [], ask_id: None }
+
+---- append_payload::payload_v1_full_layout stdout ----
+
+thread 'append_payload::payload_v1_full_layout' (4076917) panicked at crates/toolaah-ledger/tests/append/append_payload.rs:22:10:
+called `Result::unwrap()` on an `Err` value: Error { code: Internal, detail: "not implemented", fields: [], ask_id: None }
+
+---- append_payload::payload_v1_tags_system_and_code stdout ----
+
+thread 'append_payload::payload_v1_tags_system_and_code' (4076919) panicked at crates/toolaah-ledger/tests/append/append_payload.rs:22:10:
+called `Result::unwrap()` on an `Err` value: Error { code: Internal, detail: "not implemented", fields: [], ask_id: None }
+
+---- append_chain::at_fr_2_a stdout ----
+
+thread 'append_chain::at_fr_2_a' (4076912) panicked at crates/toolaah-ledger/tests/append/append_chain.rs:33:58:
+called `Result::unwrap()` on an `Err` value: Error { code: Internal, detail: "not implemented", fields: [], ask_id: None }
+
+---- append_port::append_implements_port_against_mock stdout ----
+
+thread 'append_port::append_implements_port_against_mock' (4076920) panicked at crates/toolaah-ledger/tests/append/append_port.rs:51:5:
+assertion `left == right` failed
+  left: Err(Error { code: Internal, detail: "not implemented", fields: [], ask_id: None })
+ right: Ok(EventSeq(1))
+
+
+failures:
+    append_chain::append_errors_typed_zero_writes
+    append_chain::at_fr_2_a
+    append_chain::at_nfr_18_a
+    append_payload::append_hash_v1_none_differs_from_empty
+    append_payload::append_hash_v1_pinned_digests
+    append_payload::append_hash_v1_swapped_fields_differ
+    append_payload::payload_v1_full_layout
+    append_payload::payload_v1_minimal_layout
+    append_payload::payload_v1_tags_system_and_code
+    append_port::append_implements_port_against_mock
+
+test result: FAILED. 0 passed; 10 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p toolaah-ledger --test append`
+exit=101
