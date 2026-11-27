@@ -5,12 +5,15 @@ edition.workspace = true
 publish = false
 
 [dependencies]
+toolaah-ports = { workspace = true }
+toolaah-types = { workspace = true }
 calamine = { workspace = true }
 bumpalo = { workspace = true }
 pdf-extract = { workspace = true }
 regex = { workspace = true }
 
 [dev-dependencies]
+toolaah-ports = { workspace = true, features = ["mock"] }
 criterion = { workspace = true }
 dhat = { workspace = true }
 proptest = { workspace = true }
