@@ -37,3 +37,12 @@ toolaah-ports = { path = "../../contracts/ports", features = ["mock"] }
 (or the workspace-dependency equivalent), plus the matching `Cargo.lock` update.
 Both files are outside U1.58's `owned_paths`, so the builder did not edit them.
 No code was written for U1.58; the job resumes once the dependency is on `main`.
+
+### Resolution (2026-11-28)
+
+Closed by CR-002 (PR #246, merge `65e7098` on `main`). After merging `origin/main`
+(`052152f`) into the branch, `crates/toolaah-wa-flow/Cargo.toml` lists
+`toolaah-ports` and `toolaah-types` under `[dependencies]` and
+`toolaah-ports = { workspace = true, features = ["mock"] }` under
+`[dev-dependencies]`. The prerequisite gate (spec requirement 2) passes and
+U1.58 is built on top of it. The builder still did not edit the manifest.
