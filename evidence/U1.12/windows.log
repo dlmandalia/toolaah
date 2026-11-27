@@ -1,0 +1,246 @@
+date: 2026-11-27T21:07:40Z
+os: Microsoft Windows 11 Home Single Language 10.0.26300 (host) / WSL2 distro Ubuntu
+shell: Windows PowerShell 5.1.26100.10068 (powershell.exe), calling wsl.exe -d Ubuntu
+note: no Rust toolchain on the Windows host (where.exe cargo finds nothing); cargo runs under WSL2 from PowerShell, as in evidence/U0.8/windows.log.
+
+PS> where.exe cargo
+INFO: Could not find files for the given pattern(s).
+exit=1
+
+PS> Set-Location C:\toolaah-wt\023-u1-12-m07-toolaah
+PS> wsl -d Ubuntu -- bash -lc "cd /mnt/c/toolaah-wt/023-u1-12-m07-toolaah; cargo --version"
+cargo 1.100.0 (3acc79c0c 2026-11-05)
+exit=0
+
+PS> wsl -d Ubuntu -- bash -lc "cd /mnt/c/toolaah-wt/023-u1-12-m07-toolaah; git rev-parse --short HEAD"
+b7616a5
+exit=0
+
+PS> wsl -d Ubuntu -- bash -lc "cd /mnt/c/toolaah-wt/023-u1-12-m07-toolaah; cargo test -p toolaah-pricing --test spot"
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling cfg-if v1.0.5
+   Compiling libc v0.2.191
+   Compiling serde_core v1.0.229
+   Compiling rand_core v0.10.1
+   Compiling anstyle v1.0.14
+   Compiling crossbeam-utils v0.8.23
+   Compiling getrandom v0.4.3
+   Compiling zmij v1.0.23
+   Compiling zerocopy v0.8.66
+   Compiling autocfg v1.5.1
+   Compiling serde v1.0.229
+   Compiling memchr v2.8.3
+   Compiling crossbeam-epoch v0.9.21
+   Compiling shlex v2.0.1
+   Compiling predicates-core v1.0.10
+   Compiling serde_json v1.0.154
+   Compiling find-msvc-tools v0.1.16
+   Compiling smallvec v1.16.6
+   Compiling rustix v1.1.6
+   Compiling num-traits v0.2.19
+   Compiling mockall_derive v0.15.0
+   Compiling crossbeam-deque v0.8.8
+   Compiling cc v1.12.0
+   Compiling mockall v0.15.0
+   Compiling bitflags v2.13.2
+   Compiling rayon-core v1.13.0
+   Compiling futures-core v0.3.34
+   Compiling parking_lot_core v0.9.12
+   Compiling termtree v0.5.1
+   Compiling regex-syntax v0.8.12
+   Compiling linux-raw-sys v0.12.1
+   Compiling either v1.19.0
+   Compiling itoa v1.0.19
+   Compiling predicates-tree v1.0.13
+   Compiling fragile v2.1.0
+   Compiling predicates v3.1.4
+   Compiling scopeguard v1.2.0
+   Compiling gimli v0.34.0
+   Compiling ciborium-io v0.2.2
+   Compiling once_cell v1.21.4
+   Compiling adler2 v2.0.1
+   Compiling clap_lex v1.1.2
+   Compiling fastrand v2.5.0
+   Compiling plotters-backend v0.3.7
+   Compiling downcast v0.11.0
+   Compiling clap_builder v4.6.10
+   Compiling syn v2.0.119
+   Compiling syn v3.0.10
+   Compiling plotters-svg v0.3.7
+   Compiling miniz_oxide v0.9.1
+   Compiling lock_api v0.4.14
+   Compiling itertools v0.13.0
+   Compiling object v0.40.0
+   Compiling bit-vec v0.10.2
+   Compiling wait-timeout v0.2.1
+   Compiling toolaah-pricing v0.1.0 (/mnt/c/toolaah-wt/023-u1-12-m07-toolaah/crates/toolaah-pricing)
+   Compiling toolaah-clock v0.1.0 (/mnt/c/toolaah-wt/023-u1-12-m07-toolaah/contracts/clock)
+   Compiling same-file v1.0.6
+   Compiling rustc-demangle v0.1.28
+   Compiling regex-automata v0.4.19
+   Compiling alloca v0.4.0
+   Compiling cast v0.3.0
+   Compiling quick-error v1.2.3
+   Compiling toolaah-types v0.1.0 (/mnt/c/toolaah-wt/023-u1-12-m07-toolaah/contracts/types)
+   Compiling cpufeatures v0.3.1
+   Compiling fnv v1.0.7
+   Compiling chacha20 v0.10.2
+   Compiling walkdir v2.5.1
+   Compiling parking_lot v0.12.5
+   Compiling addr2line v0.27.1
+   Compiling rand v0.10.4
+   Compiling tempfile v3.27.0
+   Compiling criterion-plot v0.8.2
+   Compiling rayon v1.12.0
+   Compiling bit-set v0.11.1
+   Compiling plotters v0.3.7
+   Compiling page_size v0.6.0
+   Compiling rusty-fork v0.3.1
+   Compiling rand_xorshift v0.5.0
+   Compiling rustc-hash v1.1.0
+   Compiling arrayvec v0.7.8
+   Compiling lazy_static v1.5.1
+   Compiling thousands v0.2.0
+   Compiling mintex v0.1.4
+   Compiling clap v4.6.10
+   Compiling unarray v0.1.4
+   Compiling core_detect v1.0.0
+   Compiling anes v0.1.6
+   Compiling oorandom v11.1.5
+   Compiling proptest v1.12.0
+   Compiling regex v1.13.2
+   Compiling serde_derive v1.0.229
+   Compiling async-trait v0.1.92
+   Compiling zerocopy-derive v0.8.66
+   Compiling tinytemplate v1.2.1
+   Compiling backtrace v0.3.77
+   Compiling dhat v0.3.3
+   Compiling toolaah-ports v0.1.0 (/mnt/c/toolaah-wt/023-u1-12-m07-toolaah/contracts/ports)
+   Compiling half v2.7.1
+   Compiling ciborium-ll v0.2.2
+   Compiling ciborium v0.2.2
+   Compiling criterion v0.8.2
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5m 43s
+     Running tests/spot/main.rs (target/debug/build/toolaah-pricing/b2657184c6909200/out/spot-b2657184c6909200)
+
+running 6 tests
+test spot::at_fr_58_a ... ok
+test spot::spot_implements_port_against_mock ... ok
+test spot::spot_errors_typed_zero_writes ... ok
+test spot::spot_hot_path_100pct_lines ... ok
+test spot::spot_proptest_no_panic_small ... ok
+test spot::spot_proptest_no_panic ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s
+
+exit=0
+
+PS> wsl -d Ubuntu -- bash -lc "cd /mnt/c/toolaah-wt/023-u1-12-m07-toolaah; cargo clippy -p toolaah-pricing --all-targets -- -D warnings"
+    Checking cfg-if v1.0.5
+    Checking rand_core v0.10.1
+    Checking anstyle v1.0.14
+    Checking memchr v2.8.3
+    Checking predicates-core v1.0.10
+    Checking libc v0.2.191
+    Checking serde_core v1.0.229
+    Checking crossbeam-utils v0.8.23
+    Checking smallvec v1.16.6
+   Compiling rustix v1.1.6
+   Compiling crossbeam-deque v0.8.8
+   Compiling mockall_derive v0.15.0
+    Checking zmij v1.0.23
+    Checking regex-syntax v0.8.12
+    Checking bitflags v2.13.2
+    Checking termtree v0.5.1
+    Checking itoa v1.0.19
+    Checking zerocopy v0.8.66
+    Checking futures-core v0.3.34
+    Checking either v1.19.0
+    Checking linux-raw-sys v0.12.1
+    Checking predicates v3.1.4
+    Checking num-traits v0.2.19
+    Checking predicates-tree v1.0.13
+    Checking fragile v2.1.0
+    Checking scopeguard v1.2.0
+    Checking gimli v0.34.0
+    Checking ciborium-io v0.2.2
+    Checking crossbeam-epoch v0.9.21
+    Checking plotters-backend v0.3.7
+    Checking once_cell v1.21.4
+    Checking adler2 v2.0.1
+    Checking clap_lex v1.1.2
+    Checking downcast v0.11.0
+    Checking fastrand v2.5.0
+    Checking lock_api v0.4.14
+    Checking itertools v0.13.0
+    Checking plotters-svg v0.3.7
+    Checking miniz_oxide v0.9.1
+    Checking clap_builder v4.6.10
+    Checking object v0.40.0
+   Compiling alloca v0.4.0
+    Checking toolaah-clock v0.1.0 (/mnt/c/toolaah-wt/023-u1-12-m07-toolaah/contracts/clock)
+    Checking cast v0.3.0
+   Compiling toolaah-pricing v0.1.0 (/mnt/c/toolaah-wt/023-u1-12-m07-toolaah/crates/toolaah-pricing)
+    Checking cpufeatures v0.3.1
+    Checking getrandom v0.4.3
+    Checking parking_lot_core v0.9.12
+    Checking rayon-core v1.13.0
+    Checking wait-timeout v0.2.1
+    Checking same-file v1.0.6
+    Checking rustc-demangle v0.1.28
+    Checking bit-vec v0.10.2
+    Checking fnv v1.0.7
+    Checking toolaah-types v0.1.0 (/mnt/c/toolaah-wt/023-u1-12-m07-toolaah/contracts/types)
+    Checking quick-error v1.2.3
+    Checking parking_lot v0.12.5
+    Checking regex-automata v0.4.19
+    Checking walkdir v2.5.1
+    Checking rand v0.10.4
+    Checking bit-set v0.11.1
+    Checking rayon v1.12.0
+    Checking chacha20 v0.10.2
+    Checking page_size v0.6.0
+    Checking criterion-plot v0.8.2
+    Checking plotters v0.3.7
+    Checking rand_xorshift v0.5.0
+    Checking tempfile v3.27.0
+    Checking serde v1.0.229
+    Checking serde_json v1.0.154
+    Checking unarray v0.1.4
+    Checking lazy_static v1.5.1
+    Checking arrayvec v0.7.8
+    Checking clap v4.6.10
+    Checking anes v0.1.6
+    Checking mintex v0.1.4
+    Checking oorandom v11.1.5
+    Checking addr2line v0.27.1
+    Checking rustc-hash v1.1.0
+    Checking core_detect v1.0.0
+    Checking thousands v0.2.0
+    Checking rusty-fork v0.3.1
+    Checking regex v1.13.2
+    Checking tinytemplate v1.2.1
+    Checking proptest v1.12.0
+    Checking half v2.7.1
+    Checking mockall v0.15.0
+    Checking ciborium-ll v0.2.2
+    Checking toolaah-ports v0.1.0 (/mnt/c/toolaah-wt/023-u1-12-m07-toolaah/contracts/ports)
+    Checking ciborium v0.2.2
+    Checking backtrace v0.3.77
+    Checking dhat v0.3.3
+    Checking criterion v0.8.2
+warning: unused dependency `arrayvec`
+  --> crates/toolaah-pricing/Cargo.toml:10:1
+   |
+10 | arrayvec = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `arrayvec`
+warning: `toolaah-pricing` (manifest) generated 1 warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3m 06s
+exit=0
+
+cargo-llvm-cov: not installed natively on the Windows host; the line-coverage run is in linux.log (WSL2, same checkout).
