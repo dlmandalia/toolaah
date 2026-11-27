@@ -1,0 +1,53 @@
+date: 2026-11-27T23:32:56Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS (WSL2)
+node: v22.23.5  npm: 10.9.9
+checkout: bd0d330 (factory/096-u1-83-m31-node)
+
+$ npm --prefix toolaah-wa-bridge test -- --test-name-pattern webhook_queue
+
+> toolaah-wa-bridge@0.1.0 test
+> tsc --noEmit --test-name-pattern webhook_queue
+
+error TS5023: Unknown compiler option '--test-name-pattern'.
+exit=1
+
+$ npm --prefix toolaah-wa-bridge run lint
+
+> toolaah-wa-bridge@0.1.0 lint
+> tsc --noEmit
+
+src/webhook_queue/index.ts(16,25): error TS2307: Cannot find module 'node:fs/promises' or its corresponding type declarations.
+src/webhook_queue/index.ts(17,54): error TS2307: Cannot find module 'node:http' or its corresponding type declarations.
+src/webhook_queue/index.ts(18,22): error TS2307: Cannot find module 'node:path' or its corresponding type declarations.
+src/webhook_queue/index.ts(180,16): error TS2304: Cannot find name 'TextDecoder'.
+src/webhook_queue/index.ts(193,23): error TS2304: Cannot find name 'TextEncoder'.
+src/webhook_queue/index.ts(303,51): error TS2304: Cannot find name 'TextEncoder'.
+src/webhook_queue/index.ts(307,33): error TS2304: Cannot find name 'TextDecoder'.
+src/webhook_queue/index.ts(349,32): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+exit=2
+
+# Both npm commands fail on the CR-002 scaffold: test is 'tsc --noEmit' (no test runner) and there is no @types/node. See build.md.
+# The webhook_queue tests run directly:
+$ node --test --test-name-pattern webhook_queue toolaah-wa-bridge/test/webhook_queue/webhook_queue.test.ts
+▶ webhook_queue
+  ✔ AT-NFR-17-a (1867.610712ms)
+  ✔ AT-FR-76-a (1405.112645ms)
+  ✔ webhook_queue_implements_port_against_mock (628.347288ms)
+  ✔ webhook_queue_errors_typed_zero_writes (6543.988563ms)
+✔ webhook_queue (10454.403045ms)
+ℹ tests 4
+ℹ suites 1
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 15310.218203
+exit=0
+
+# Type check of src/ in a scratch copy outside the repo with @types/node@22 added (not committed):
+$ (cd /tmp/u183probe && npx tsc --noEmit)
+exit=0
+
+$ grep -rnE "Date\.now|new Date\(" toolaah-wa-bridge/src/webhook_queue
+exit=1 (1 = no match)
