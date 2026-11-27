@@ -1,0 +1,55 @@
+date: 2026-11-27T11:57:24Z
+os: Microsoft Windows NT 10.0.26300.0 / Microsoft Windows 11 Home Single Language
+shell: Windows PowerShell 5.1.26100.10068
+
+PS> where.exe cargo
+INFO: Could not find files for the given pattern(s).
+exit=1
+
+WINDOWS-GAP: no Rust toolchain on Windows host
+(native 'cargo test -p toolaah-api codegen_fixtures' cannot run; the same commands run in WSL from PowerShell below, as in evidence/U0.7/windows.log)
+
+# RED: copy of origin/main with only the test module in src/gen (/tmp/u010-red), as before the code
+PS> wsl -d Ubuntu -- bash -lc "set -o pipefail; cd /tmp/u010-red && cargo test -p toolaah-api --locked codegen_fixtures 2>&1 | grep -E '^error'"
+error[E0432]: unresolved import `super::error_code`
+error[E0432]: unresolved import `super::openapi`
+error: could not compile `toolaah-api` (lib test) due to 2 previous errors
+exit=101
+
+# GREEN
+PS> wsl -d Ubuntu -- bash -lc "bash /mnt/c/toolaah/factory/checks.sh 2>&1 | grep -E 'codegen_fixtures|toolaah checks|FAILED|panicked'"
+toolaah checks in /mnt/c/toolaah-wt/011-u0-10-m00-codegen
+test r#gen::codegen_fixtures::at_fr_45_a ... ok
+test r#gen::codegen_fixtures::at_fr_58_a ... ok
+test r#gen::codegen_fixtures::at_fr_15_a ... ok
+test r#gen::codegen_fixtures::fixtures_match_openapi ... ok
+test r#gen::codegen_fixtures::regen_is_clean ... ok
+toolaah checks passed
+exit=0
+
+PS> wsl -d Ubuntu -- bash -lc "cargo test -p toolaah-api --locked codegen_fixtures"
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 6.88s
+
+running 5 tests
+test r#gen::codegen_fixtures::at_fr_45_a ... ok
+test r#gen::codegen_fixtures::at_fr_15_a ... ok
+test r#gen::codegen_fixtures::at_fr_58_a ... ok
+test r#gen::codegen_fixtures::fixtures_match_openapi ... ok
+test r#gen::codegen_fixtures::regen_is_clean ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.12s
+
+exit=0
+
+PS> wsl -d Ubuntu -- bash -lc "cargo clippy --workspace --all-targets --locked -- -D warnings"
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1m 05s
+exit=0
+
+PS> wsl -d Ubuntu -- bash -lc "cargo clippy --locked --manifest-path tools/codegen/Cargo.toml --all-targets -- -D warnings"
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.95s
+exit=0
+
+PS> wsl -d Ubuntu -- bash -lc "cargo run -q --locked --manifest-path tools/codegen/Cargo.toml -- check-fixtures"
+check-fixtures: ok
+exit=0
+
