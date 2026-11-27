@@ -4,6 +4,7 @@
   post:
     operationId: createTrade
     summary: Create a trade.
+    security: [{bridgeBearer: []}, {}]
     parameters:
       - $ref: '../core-v1.yaml#/components/parameters/IdempotencyKey'
       - $ref: '../core-v1.yaml#/components/parameters/XSource'
@@ -103,6 +104,7 @@
     operationId: patchTrade
     summary: Edit a trade (UI save).
     description: Partial edit. 200 is sent after COMMIT; re-allot runs after COMMIT.
+    security: [{bridgeBearer: []}, {}]
     parameters:
       - $ref: '../core-v1.yaml#/components/parameters/IdempotencyKey'
       - $ref: '../core-v1.yaml#/components/parameters/IfMatch'
@@ -199,6 +201,7 @@
   post:
     operationId: fixTrade
     summary: Fix the MCX rate of a trade.
+    security: [{bridgeBearer: []}, {}]
     parameters:
       - $ref: '../core-v1.yaml#/components/parameters/IdempotencyKey'
       - $ref: '../core-v1.yaml#/components/parameters/IfMatch'
@@ -253,6 +256,7 @@
   post:
     operationId: cancelTrade
     summary: Cancel a trade.
+    security: [{bridgeBearer: []}, {}]
     parameters:
       - $ref: '../core-v1.yaml#/components/parameters/IdempotencyKey'
       - $ref: '../core-v1.yaml#/components/parameters/IfMatch'
@@ -303,6 +307,7 @@
   post:
     operationId: sideFixTrade
     summary: Correct the side of a trade.
+    security: [{bridgeBearer: []}, {}]
     parameters:
       - $ref: '../core-v1.yaml#/components/parameters/IdempotencyKey'
       - $ref: '../core-v1.yaml#/components/parameters/IfMatch'
@@ -358,6 +363,7 @@
   post:
     operationId: setTradePremium
     summary: Set the premium of a trade.
+    security: [{bridgeBearer: []}, {}]
     parameters:
       - $ref: '../core-v1.yaml#/components/parameters/IdempotencyKey'
       - $ref: '../core-v1.yaml#/components/parameters/IfMatch'
