@@ -18,13 +18,8 @@
 //! Seams: `UploadReader` turns the file into rows (implemented by U1.72) and `DayStore` loads the
 //! DB day (implemented by U2.07). `nightly` (FR-81) is in `nightly` (U1.43), and the joint
 //! `impl Recon` that delegates to `Eod::eod` lives with the wave integrator.
-#![deny(
-    clippy::unwrap_used,
-    clippy::expect_used,
-    clippy::panic,
-    clippy::indexing_slicing,
-    clippy::arithmetic_side_effects
-)]
+#![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
+#![deny(clippy::indexing_slicing, clippy::arithmetic_side_effects)]
 // `toolaah_ports::Error` is >= 256 bytes by design (04-lld/00-error-codes §1), so result_large_err
 // fires on every fn returning it; allowed here as in contracts/ports/src/service.rs.
 #![allow(clippy::result_large_err)]
