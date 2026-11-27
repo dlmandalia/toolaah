@@ -1,0 +1,36 @@
+# Hot paths (100% line coverage, tools/cov-hot). Source: 03-hld-test.md §1. Owner: M00.
+
+[[hot_path]]
+name = "WA parser"
+crates = ["toolaah-wa-parse"]
+contracts = "`schemas/wa_*.json`, command words (03-hld-channels §1)"
+
+[[hot_path]]
+name = "claim / idempotency"
+crates = ["toolaah-idem"]
+contracts = "`sql/*msg_claim*`, lease rules (03-hld-wa-path §4)"
+
+[[hot_path]]
+name = "allocator"
+crates = ["toolaah-alloc-engine", "toolaah-alloc"]
+contracts = "`ports::AllocEngine`, alloc SQL + partial unique index"
+
+[[hot_path]]
+name = "DO/PF numbers"
+crates = ["toolaah-docs", "toolaah-do"]
+contracts = "`sql/*series*`, `do_number` (FR-47, FR-99)"
+
+[[hot_path]]
+name = "money / tax"
+crates = ["toolaah-types", "toolaah-pricing", "toolaah-tax"]
+contracts = "`types::Money`, PRD fixtures FR-45/58/59"
+
+[[hot_path]]
+name = "EOD recon"
+crates = ["toolaah-recon"]
+contracts = "`ports::Recon`, `fixtures/eod/`"
+
+[[hot_path]]
+name = "ledger"
+crates = ["toolaah-ledger"]
+contracts = "`sql/*event*`, `ledger_head`, hash rule"
