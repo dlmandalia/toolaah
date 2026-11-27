@@ -233,14 +233,18 @@ IN_PROGRESS
 end" ]] || { echo "  recheck: [$out]" >&2; return 1; }
 }
 
+# Reports every failed case, not only the first.
 check_outbox_then_claim() {
+  local rc=0
   [[ -f $LOCK_ORDER ]] || { echo "  missing lock_order.txt" >&2; return 1; }
-  order_ok msg_claim outbox || { echo "  msg_claim -> outbox rejected" >&2; return 1; }
+  order_ok msg_claim outbox || { echo "  msg_claim -> outbox rejected" >&2; rc=1; }
   order_ok msg_claim trade ask outbox ledger_head \
-    || { echo "  save txn msg_claim -> trade -> ask -> outbox -> ledger_head rejected" >&2; return 1; }
-  ! order_ok outbox msg_claim || { echo "  outbox -> msg_claim accepted" >&2; return 1; }
-  ! order_ok outbox ledger_head msg_claim || { echo "  outbox -> ledger_head -> msg_claim accepted" >&2; return 1; }
-  ! order_ok msg_claim no_such_table 2>/dev/null || { echo "  unknown table accepted" >&2; return 1; }
+    || { echo "  save txn msg_claim -> trade -> ask -> outbox -> ledger_head rejected" >&2; rc=1; }
+  ! order_ok outbox msg_claim 2>/dev/null || { echo "  outbox -> msg_claim accepted" >&2; rc=1; }
+  ! order_ok outbox ledger_head msg_claim 2>/dev/null \
+    || { echo "  outbox -> ledger_head -> msg_claim accepted" >&2; rc=1; }
+  ! order_ok msg_claim no_such_table 2>/dev/null || { echo "  unknown table accepted" >&2; rc=1; }
+  return "$rc"
 }
 
 check_0012_unchanged() {
