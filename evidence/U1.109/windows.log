@@ -1,0 +1,56 @@
+date: 2026-11-27T17:20:36Z
+os: Microsoft Windows 11 Home Single Language Microsoft Windows NT 10.0.26300.0 (native Windows)
+shell: Windows PowerShell 5.1.26100.10068
+node --version: v24.15.0 (C:\Program Files\nodejs\node.exe)
+npm --version: 11.12.1
+cwd: C:\toolaah-wt\123-u1-109-m36-stub
+
+PS> npm --prefix toolaah-gowa-stub test
+
+> test
+> node --test
+
+▶ gowa_stub_implements_port_against_mock
+  ✔ healthz returns 200 JSON (44.7772ms)
+  ✔ three send kinds return unique ids and are recorded in order (38.988ms)
+  ✔ fixture webhook reaches the bridge with the exact JSON (18.7834ms)
+  ✔ inline payload webhook reaches the bridge with the exact JSON (9.3682ms)
+  ✔ reset empties the list (6.4429ms)
+✔ gowa_stub_implements_port_against_mock (163.3757ms)
+▶ gowa_stub_errors_typed_zero_writes
+  ✔ malformed JSON on /send/message -> 400 BAD_JSON (13.1263ms)
+  ✔ malformed JSON on reaction -> 400 BAD_JSON (5.8718ms)
+  ✔ malformed JSON on /test/webhook -> 400 BAD_JSON (6.5006ms)
+  ✔ message missing -> 400 MISSING_FIELD (3.6851ms)
+  ✔ phone missing -> 400 MISSING_FIELD (3.0525ms)
+  ✔ phone not a string -> 400 MISSING_FIELD (3.1962ms)
+  ✔ reply_message_id not a string -> 400 MISSING_FIELD (3.242ms)
+  ✔ body is an array -> 400 MISSING_FIELD (3.2374ms)
+  ✔ emoji missing -> 400 MISSING_FIELD (2.9689ms)
+  ✔ webhook with neither -> 400 MISSING_FIELD (3.0446ms)
+  ✔ webhook with both -> 400 MISSING_FIELD (3.2128ms)
+  ✔ webhook payload not an object -> 400 MISSING_FIELD (3.2825ms)
+  ✔ unknown route -> 404 NOT_FOUND (3.0035ms)
+  ✔ unknown nested route -> 404 NOT_FOUND (3.0373ms)
+  ✔ wrong method on /healthz -> 405 METHOD_NOT_ALLOWED (2.7837ms)
+  ✔ wrong method on /send/message -> 405 METHOD_NOT_ALLOWED (2.9119ms)
+  ✔ wrong method on reaction -> 405 METHOD_NOT_ALLOWED (2.3616ms)
+  ✔ wrong method on /test/sends -> 405 METHOD_NOT_ALLOWED (2.2204ms)
+  ✔ traversal fixture name -> 404 UNKNOWN_FIXTURE (3.3332ms)
+  ✔ absent fixture -> 404 UNKNOWN_FIXTURE (3.5686ms)
+  ✔ no bridge URL -> 409 NO_BRIDGE_URL (8.4159ms)
+  ✔ bridge on a closed port -> 502 BRIDGE_UNREACHABLE (7.884ms)
+  ✔ /send/file without a file part -> 400 MISSING_FIELD (4.7619ms)
+  ✔ /send/file with a non-multipart body -> 400 MISSING_FIELD (3.7301ms)
+  ✔ nothing was recorded and the servers are still up (15.1011ms)
+✔ gowa_stub_errors_typed_zero_writes (137.2124ms)
+✔ AT-NFR-1-a: webhook t0 and send received_at are readable and ordered (24.868ms)
+ℹ tests 33
+ℹ suites 0
+ℹ pass 33
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 569.0164
+exit=0

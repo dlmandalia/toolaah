@@ -1,0 +1,67 @@
+date: 2026-11-27T17:21:40Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 GNU/Linux / Ubuntu 24.04.4 LTS (WSL2)
+bash: GNU bash, version 5.2.21(1)-release (x86_64-pc-linux-gnu)
+checkout: 7d1bc61 (factory/115-u1-101-m33-deploy)
+
+# Red run before the script existed: see red.log.
+$ bash deploy/pg-init/test.sh
+PASS AT-NFR-22-a
+PASS AT-NFR-8-a
+PASS AT-NFR-23-a
+PASS pg_init_implements_port_against_mock
+PASS pg_init_errors_typed_zero_writes
+exit=0
+
+$ git ls-files -s deploy/pg-init/toolaah-pg-init
+100755 b6b5be805cf41811718e3bae1db229ed42ff1481 0	deploy/pg-init/toolaah-pg-init
+
+$ file deploy/pg-init/toolaah-pg-init deploy/pg-init/test.sh
+deploy/pg-init/toolaah-pg-init: Bourne-Again shell script, ASCII text executable
+deploy/pg-init/test.sh:         Bourne-Again shell script, ASCII text executable
+
+$ cat deploy/pg-init/.gitattributes
+* text eol=lf
+
+$ grep -nE '\$\{?(PG[A-Z]*|POSTGRES_[A-Z_]*|HOME|PATH)\b' deploy/pg-init/toolaah-pg-init
+exit=1 (1 = no match)
+
+$ head -5 deploy/pg-init/toolaah-pg-init
+#!/usr/bin/env bash
+# toolaah-pg-init: entrypoint for the toolaah-postgres image (U1.101, M33).
+set -euo pipefail
+# Reads only flags, site.toml and secret files; no env (ADR-014, NFR-23).
+# Primary + empty data dir: initdb. Standby + empty data dir: pg_basebackup -R.
+
+$ grep -n 'env -i' deploy/pg-init/toolaah-pg-init
+127:  /usr/bin/env -i "${CHILD_ENV[@]}" "$pg_bin_dir/initdb" -D "$data_dir" -U postgres \
+138:  /usr/bin/env -i "${CHILD_ENV[@]}" "$pg_bin_dir/pg_basebackup" -D "$data_dir" \
+152:exec /usr/bin/env -i "${CHILD_ENV[@]}" "$pg_bin_dir/postgres" -D "$data_dir" "${sync_args[@]}" "${extra[@]}"
+
+# Manual run (criterion 6): role = "primary", [db] sync_mode = "any1", stub tools that touch a marker if called.
+$ bash deploy/pg-init/toolaah-pg-init --config /tmp/tmp.sSBwOK6F9B/site.toml --data-dir /tmp/tmp.sSBwOK6F9B/data --secrets-dir /tmp/tmp.sSBwOK6F9B/secrets --pg-bin-dir /tmp/tmp.sSBwOK6F9B/bin
+toolaah-pg-init: db.sync_mode any1 is reserved in /tmp/tmp.sSBwOK6F9B/site.toml
+exit=14
+$ ls -A /tmp/tmp.sSBwOK6F9B/data | wc -l; ls /tmp/tmp.sSBwOK6F9B/*.called | wc -l
+0
+0
+
+$ python3 build-start/check_owned_paths.py
+issues=176 per_wave={0: 12, 1: 111, 2: 24, 3: 29} globs=598 crates=30 seeds=22 declared_handovers=5
+PASS
+exit=0
+
+$ git diff --name-only origin/main...HEAD
+deploy/pg-init/.gitattributes
+deploy/pg-init/README.md
+deploy/pg-init/test.sh
+deploy/pg-init/toolaah-pg-init
+evidence/U1.101/red.log
+
+$ bash factory/checks.sh   # main checkout copy: bash /mnt/c/toolaah/factory/checks.sh, cwd = this worktree
+toolaah checks in /mnt/c/toolaah-wt/115-u1-101-m33-deploy
+    ... (cargo check/test compile lines elided; 66 "test result: ok", 0 FAILED)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 12m 12s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 26m 26s
+toolaah checks passed
+exit=0
+# cargo/npm only; it does not read deploy/ or evidence/, so the run covers this branch content unchanged.
