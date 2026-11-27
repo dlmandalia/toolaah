@@ -1,0 +1,954 @@
+date: 2026-11-27T09:16:16Z
+uname -a: Linux prediator 6.6.87.2-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Thu Jun  5 18:30:46 UTC 2025 x86_64 x86_64 x86_64 GNU/Linux
+cargo --version: cargo 1.100.0 (3acc79c0c 2026-11-05)
+
+$ bash /mnt/c/toolaah/factory/checks.sh
+toolaah checks in /mnt/c/toolaah-wt/006-u0-8-m00-toolaah
+toolaah: no Cargo.toml or toolaah-ui yet (pre-scaffold). checks.sh OK.
+toolaah checks passed
+exit=0
+
+$ cargo test --manifest-path contracts/types/Cargo.toml
+   Compiling toolaah-types v0.1.0 (/mnt/c/toolaah-wt/006-u0-8-m00-toolaah/contracts/types)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.15s
+     Running unittests src/lib.rs (contracts/types/target/debug/build/toolaah-types/e4b768e78e46bc28/out/toolaah_types-e4b768e78e46bc28)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/types_clock.rs (contracts/types/target/debug/build/toolaah-types/7e16b33470b05061/out/types_clock-7e16b33470b05061)
+
+running 6 tests
+test types_clock::at_fr_39_a ... ok
+test types_clock::at_fr_45_a ... ok
+test types_clock::at_fr_77_a ... ok
+test types_clock::ids_and_version ... ok
+test types_clock::hot_paths_toml_lists_03_hld_test_1 ... ok
+test types_clock::money_has_no_float ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Doc-tests toolaah_types
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+exit=0
+
+$ cargo test --manifest-path contracts/clock/Cargo.toml
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.14s
+     Running unittests src/lib.rs (contracts/clock/target/debug/build/toolaah-clock/7e0fa5a66abdab70/out/toolaah_clock-7e0fa5a66abdab70)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/types_clock.rs (contracts/clock/target/debug/build/toolaah-clock/275af0c36b942265/out/types_clock-275af0c36b942265)
+
+running 3 tests
+test types_clock::ist_date_edges ... ok
+test types_clock::fake_clock_advance ... ok
+test types_clock::system_clock_sleep_until ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+   Doc-tests toolaah_clock
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+exit=0
+
+$ cargo test --manifest-path contracts/types/Cargo.toml types_clock
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.13s
+     Running unittests src/lib.rs (contracts/types/target/debug/build/toolaah-types/e4b768e78e46bc28/out/toolaah_types-e4b768e78e46bc28)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/types_clock.rs (contracts/types/target/debug/build/toolaah-types/7e16b33470b05061/out/types_clock-7e16b33470b05061)
+
+running 6 tests
+test types_clock::at_fr_39_a ... ok
+test types_clock::at_fr_45_a ... ok
+test types_clock::at_fr_77_a ... ok
+test types_clock::ids_and_version ... ok
+test types_clock::hot_paths_toml_lists_03_hld_test_1 ... ok
+test types_clock::money_has_no_float ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+exit=0
+
+$ cargo test --manifest-path contracts/clock/Cargo.toml types_clock
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.13s
+     Running unittests src/lib.rs (contracts/clock/target/debug/build/toolaah-clock/7e0fa5a66abdab70/out/toolaah_clock-7e0fa5a66abdab70)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/types_clock.rs (contracts/clock/target/debug/build/toolaah-clock/275af0c36b942265/out/types_clock-275af0c36b942265)
+
+running 3 tests
+test types_clock::ist_date_edges ... ok
+test types_clock::fake_clock_advance ... ok
+test types_clock::system_clock_sleep_until ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+exit=0
+
+$ cargo clippy --manifest-path contracts/types/Cargo.toml --all-targets -- -D warnings
+    Checking toolaah-types v0.1.0 (/mnt/c/toolaah-wt/006-u0-8-m00-toolaah/contracts/types)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.52s
+exit=0
+
+$ cargo clippy --manifest-path contracts/clock/Cargo.toml --all-targets -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.16s
+exit=0
+
+===== RED (tests written, implementation not yet present) =====
+2026-11-27T09:13:13Z
+$ cargo test --manifest-path contracts/types/Cargo.toml
+error[E0425]: cannot find type `UnitFactor` in this scope
+ --> tests/types_clock.rs:9:15
+  |
+9 |     fn g() -> UnitFactor {
+  |               ^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find type `UnitFactor` in this scope
+  --> tests/types_clock.rs:13:16
+   |
+13 |     fn kg() -> UnitFactor {
+   |                ^^^^^^^^^^ not found in this scope
+
+warning: unused import: `toolaah_types::*`
+ --> tests/types_clock.rs:7:9
+  |
+7 |     use toolaah_types::*;
+  |         ^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+error[E0433]: cannot find type `UnitFactor` in this scope
+  --> tests/types_clock.rs:10:9
+   |
+10 |         UnitFactor::new(10_000).unwrap()
+   |         ^^^^^^^^^^ use of undeclared type `UnitFactor`
+
+error[E0433]: cannot find type `UnitFactor` in this scope
+  --> tests/types_clock.rs:14:9
+   |
+14 |         UnitFactor::new(10_000_000).unwrap()
+   |         ^^^^^^^^^^ use of undeclared type `UnitFactor`
+
+error[E0433]: cannot find type `Qty` in this scope
+  --> tests/types_clock.rs:19:28
+   |
+19 |         let half_kg_in_g = Qty::from_e4(5_000).convert(kg(), g()).unwrap();
+   |                            ^^^ use of undeclared type `Qty`
+
+error[E0433]: cannot find type `Qty` in this scope
+  --> tests/types_clock.rs:20:21
+   |
+20 |         let total = Qty::from_e4(5_000_000).checked_add(half_kg_in_g).unwrap();
+   |                     ^^^ use of undeclared type `Qty`
+
+error[E0433]: cannot find type `Qty` in this scope
+  --> tests/types_clock.rs:21:27
+   |
+21 |         assert_eq!(total, Qty::from_e4(10_000_000));
+   |                           ^^^ use of undeclared type `Qty`
+
+error[E0433]: cannot find type `Qty` in this scope
+  --> tests/types_clock.rs:24:13
+   |
+24 |             Qty::from_e4(10_005).convert(kg(), g()),
+   |             ^^^ use of undeclared type `Qty`
+
+error[E0433]: cannot find type `Qty` in this scope
+  --> tests/types_clock.rs:25:16
+   |
+25 |             Ok(Qty::from_e4(10_005_000))
+   |                ^^^ use of undeclared type `Qty`
+
+error[E0433]: cannot find type `Qty` in this scope
+  --> tests/types_clock.rs:27:20
+   |
+27 |         assert_eq!(Qty::from_e4(1).convert(g(), kg()), Err(TypesError::Inexact));
+   |                    ^^^ use of undeclared type `Qty`
+
+error[E0433]: cannot find type `TypesError` in this scope
+  --> tests/types_clock.rs:27:60
+   |
+27 |         assert_eq!(Qty::from_e4(1).convert(g(), kg()), Err(TypesError::Inexact));
+   |                                                            ^^^^^^^^^^ use of undeclared type `TypesError`
+
+error[E0433]: cannot find type `Qty` in this scope
+  --> tests/types_clock.rs:30:13
+   |
+30 |             Qty::from_e4(i64::MAX).convert(kg(), g()),
+   |             ^^^ use of undeclared type `Qty`
+
+error[E0433]: cannot find type `TypesError` in this scope
+  --> tests/types_clock.rs:31:17
+   |
+31 |             Err(TypesError::Overflow)
+   |                 ^^^^^^^^^^ use of undeclared type `TypesError`
+
+error[E0433]: cannot find type `UnitFactor` in this scope
+  --> tests/types_clock.rs:33:20
+   |
+33 |         assert_eq!(UnitFactor::new(0), Err(TypesError::InvalidFactor));
+   |                    ^^^^^^^^^^ use of undeclared type `UnitFactor`
+
+error[E0433]: cannot find type `TypesError` in this scope
+  --> tests/types_clock.rs:33:44
+   |
+33 |         assert_eq!(UnitFactor::new(0), Err(TypesError::InvalidFactor));
+   |                                            ^^^^^^^^^^ use of undeclared type `TypesError`
+
+error[E0433]: cannot find type `UnitFactor` in this scope
+  --> tests/types_clock.rs:34:20
+   |
+34 |         assert_eq!(UnitFactor::new(-1), Err(TypesError::InvalidFactor));
+   |                    ^^^^^^^^^^ use of undeclared type `UnitFactor`
+
+error[E0433]: cannot find type `TypesError` in this scope
+  --> tests/types_clock.rs:34:45
+   |
+34 |         assert_eq!(UnitFactor::new(-1), Err(TypesError::InvalidFactor));
+   |                                             ^^^^^^^^^^ use of undeclared type `TypesError`
+
+error[E0433]: cannot find type `Qty` in this scope
+  --> tests/types_clock.rs:36:13
+   |
+36 |             Qty::from_e4(i64::MAX).checked_add(Qty::from_e4(1)),
+   |             ^^^ use of undeclared type `Qty`
+
+error[E0433]: cannot find type `Qty` in this scope
+  --> tests/types_clock.rs:36:48
+   |
+36 |             Qty::from_e4(i64::MAX).checked_add(Qty::from_e4(1)),
+   |                                                ^^^ use of undeclared type `Qty`
+
+error[E0433]: cannot find type `TypesError` in this scope
+  --> tests/types_clock.rs:37:17
+   |
+37 |             Err(TypesError::Overflow)
+   |                 ^^^^^^^^^^ use of undeclared type `TypesError`
+
+error[E0433]: cannot find type `Qty` in this scope
+  --> tests/types_clock.rs:40:13
+   |
+40 |             Qty::from_e4(i64::MIN).checked_sub(Qty::from_e4(1)),
+   |             ^^^ use of undeclared type `Qty`
+
+error[E0433]: cannot find type `Qty` in this scope
+  --> tests/types_clock.rs:40:48
+   |
+40 |             Qty::from_e4(i64::MIN).checked_sub(Qty::from_e4(1)),
+   |                                                ^^^ use of undeclared type `Qty`
+
+error[E0433]: cannot find type `TypesError` in this scope
+  --> tests/types_clock.rs:41:17
+   |
+41 |             Err(TypesError::Overflow)
+   |                 ^^^^^^^^^^ use of undeclared type `TypesError`
+
+error[E0433]: cannot find type `Money` in this scope
+  --> tests/types_clock.rs:46:17
+   |
+46 |         let r = Money::from_paise(paise).round_rupee().unwrap();
+   |                 ^^^^^ use of undeclared type `Money`
+
+error[E0433]: cannot find type `Money` in this scope
+  --> tests/types_clock.rs:64:13
+   |
+64 |             Money::from_paise(i64::MAX).checked_add(Money::from_paise(1)),
+   |             ^^^^^ use of undeclared type `Money`
+
+error[E0433]: cannot find type `Money` in this scope
+  --> tests/types_clock.rs:64:53
+   |
+64 |             Money::from_paise(i64::MAX).checked_add(Money::from_paise(1)),
+   |                                                     ^^^^^ use of undeclared type `Money`
+
+error[E0433]: cannot find type `TypesError` in this scope
+  --> tests/types_clock.rs:65:17
+   |
+65 |             Err(TypesError::Overflow)
+   |                 ^^^^^^^^^^ use of undeclared type `TypesError`
+
+error[E0433]: cannot find type `Money` in this scope
+  --> tests/types_clock.rs:68:13
+   |
+68 |             Money::from_paise(i64::MIN).checked_sub(Money::from_paise(1)),
+   |             ^^^^^ use of undeclared type `Money`
+
+error[E0433]: cannot find type `Money` in this scope
+  --> tests/types_clock.rs:68:53
+   |
+68 |             Money::from_paise(i64::MIN).checked_sub(Money::from_paise(1)),
+   |                                                     ^^^^^ use of undeclared type `Money`
+
+error[E0433]: cannot find type `TypesError` in this scope
+  --> tests/types_clock.rs:69:17
+   |
+69 |             Err(TypesError::Overflow)
+   |                 ^^^^^^^^^^ use of undeclared type `TypesError`
+
+error[E0433]: cannot find type `Money` in this scope
+  --> tests/types_clock.rs:72:13
+   |
+72 |             Money::from_paise(5).checked_sub(Money::from_paise(7)),
+   |             ^^^^^ use of undeclared type `Money`
+
+error[E0433]: cannot find type `Money` in this scope
+  --> tests/types_clock.rs:72:46
+   |
+72 |             Money::from_paise(5).checked_sub(Money::from_paise(7)),
+   |                                              ^^^^^ use of undeclared type `Money`
+
+error[E0433]: cannot find type `Money` in this scope
+  --> tests/types_clock.rs:73:16
+   |
+73 |             Ok(Money::from_paise(-2))
+   |                ^^^^^ use of undeclared type `Money`
+
+error[E0433]: cannot find type `Qty` in this scope
+  --> tests/types_clock.rs:79:21
+   |
+79 |         let ten_g = Qty::from_e4(10 * 10_000);
+   |                     ^^^ use of undeclared type `Qty`
+
+error[E0433]: cannot find type `Qty` in this scope
+  --> tests/types_clock.rs:80:25
+   |
+80 |         let hundred_g = Qty::from_e4(100 * 10_000);
+   |                         ^^^ use of undeclared type `Qty`
+
+error[E0433]: cannot find type `Money` in this scope
+  --> tests/types_clock.rs:82:38
+   |
+82 |             value_at_rate(hundred_g, Money::from_paise(7_000_000), ten_g),
+   |                                      ^^^^^ use of undeclared type `Money`
+
+error[E0425]: cannot find function `value_at_rate` in this scope
+  --> tests/types_clock.rs:82:13
+   |
+82 |             value_at_rate(hundred_g, Money::from_paise(7_000_000), ten_g),
+   |             ^^^^^^^^^^^^^ not found in this scope
+
+error[E0433]: cannot find type `Money` in this scope
+  --> tests/types_clock.rs:83:16
+   |
+83 |             Ok(Money::from_paise(70_000_000))
+   |                ^^^^^ use of undeclared type `Money`
+
+error[E0433]: cannot find type `Qty` in this scope
+  --> tests/types_clock.rs:89:17
+   |
+89 |                 Qty::from_e4(25_000),
+   |                 ^^^ use of undeclared type `Qty`
+
+error[E0433]: cannot find type `Money` in this scope
+  --> tests/types_clock.rs:90:17
+   |
+90 |                 Money::from_paise(8_500_000),
+   |                 ^^^^^ use of undeclared type `Money`
+
+error[E0433]: cannot find type `Qty` in this scope
+  --> tests/types_clock.rs:91:17
+   |
+91 |                 Qty::from_e4(10_000)
+   |                 ^^^ use of undeclared type `Qty`
+
+error[E0425]: cannot find function `value_at_rate` in this scope
+  --> tests/types_clock.rs:88:13
+   |
+88 |             value_at_rate(
+   |             ^^^^^^^^^^^^^ not found in this scope
+
+error[E0433]: cannot find type `Money` in this scope
+  --> tests/types_clock.rs:93:16
+   |
+93 |             Ok(Money::from_paise(21_250_000))
+   |                ^^^^^ use of undeclared type `Money`
+
+error[E0433]: cannot find type `Money` in this scope
+  --> tests/types_clock.rs:97:38
+   |
+97 |             value_at_rate(hundred_g, Money::from_paise(7_000_000), Qty::from_e4(0)),
+   |                                      ^^^^^ use of undeclared type `Money`
+
+error[E0433]: cannot find type `Qty` in this scope
+  --> tests/types_clock.rs:97:68
+   |
+97 |             value_at_rate(hundred_g, Money::from_paise(7_000_000), Qty::from_e4(0)),
+   |                                                                    ^^^ use of undeclared type `Qty`
+
+error[E0425]: cannot find function `value_at_rate` in this scope
+  --> tests/types_clock.rs:97:13
+   |
+97 |             value_at_rate(hundred_g, Money::from_paise(7_000_000), Qty::from_e4(0)),
+   |             ^^^^^^^^^^^^^ not found in this scope
+
+error[E0433]: cannot find type `TypesError` in this scope
+  --> tests/types_clock.rs:98:17
+   |
+98 |             Err(TypesError::InvalidFactor)
+   |                 ^^^^^^^^^^ use of undeclared type `TypesError`
+
+error[E0433]: cannot find type `Money` in this scope
+   --> tests/types_clock.rs:101:38
+    |
+101 |             value_at_rate(hundred_g, Money::from_paise(7_000_000), Qty::from_e4(-1)),
+    |                                      ^^^^^ use of undeclared type `Money`
+
+error[E0433]: cannot find type `Qty` in this scope
+   --> tests/types_clock.rs:101:68
+    |
+101 |             value_at_rate(hundred_g, Money::from_paise(7_000_000), Qty::from_e4(-1)),
+    |                                                                    ^^^ use of undeclared type `Qty`
+
+error[E0425]: cannot find function `value_at_rate` in this scope
+   --> tests/types_clock.rs:101:13
+    |
+101 |             value_at_rate(hundred_g, Money::from_paise(7_000_000), Qty::from_e4(-1)),
+    |             ^^^^^^^^^^^^^ not found in this scope
+
+error[E0433]: cannot find type `TypesError` in this scope
+   --> tests/types_clock.rs:102:17
+    |
+102 |             Err(TypesError::InvalidFactor)
+    |                 ^^^^^^^^^^ use of undeclared type `TypesError`
+
+error[E0433]: cannot find type `Qty` in this scope
+   --> tests/types_clock.rs:105:27
+    |
+105 |             value_at_rate(Qty::from_e4(i64::MAX), Money::from_paise(7_000_000), ten_g),
+    |                           ^^^ use of undeclared type `Qty`
+
+error[E0433]: cannot find type `Money` in this scope
+   --> tests/types_clock.rs:105:51
+    |
+105 |             value_at_rate(Qty::from_e4(i64::MAX), Money::from_paise(7_000_000), ten_g),
+    |                                                   ^^^^^ use of undeclared type `Money`
+
+error[E0425]: cannot find function `value_at_rate` in this scope
+   --> tests/types_clock.rs:105:13
+    |
+105 |             value_at_rate(Qty::from_e4(i64::MAX), Money::from_paise(7_000_000), ten_g),
+    |             ^^^^^^^^^^^^^ not found in this scope
+
+error[E0433]: cannot find type `TypesError` in this scope
+   --> tests/types_clock.rs:106:17
+    |
+106 |             Err(TypesError::Overflow)
+    |                 ^^^^^^^^^^ use of undeclared type `TypesError`
+
+error[E0433]: cannot find type `Qty` in this scope
+   --> tests/types_clock.rs:110:27
+    |
+110 |             value_at_rate(Qty::from_e4(1), Money::from_paise(7_000_000), ten_g),
+    |                           ^^^ use of undeclared type `Qty`
+
+error[E0433]: cannot find type `Money` in this scope
+   --> tests/types_clock.rs:110:44
+    |
+110 |             value_at_rate(Qty::from_e4(1), Money::from_paise(7_000_000), ten_g),
+    |                                            ^^^^^ use of undeclared type `Money`
+
+error[E0425]: cannot find function `value_at_rate` in this scope
+   --> tests/types_clock.rs:110:13
+    |
+110 |             value_at_rate(Qty::from_e4(1), Money::from_paise(7_000_000), ten_g),
+    |             ^^^^^^^^^^^^^ not found in this scope
+
+error[E0433]: cannot find type `TypesError` in this scope
+   --> tests/types_clock.rs:111:17
+    |
+111 |             Err(TypesError::Inexact)
+    |                 ^^^^^^^^^^ use of undeclared type `TypesError`
+
+error[E0433]: cannot find type `TradeId` in this scope
+   --> tests/types_clock.rs:117:20
+    |
+117 |         assert_eq!(TradeId::new(5).get(), 5);
+    |                    ^^^^^^^ use of undeclared type `TradeId`
+
+error[E0433]: cannot find type `EventSeq` in this scope
+   --> tests/types_clock.rs:118:20
+    |
+118 |         assert_eq!(EventSeq::new(9).get(), 9);
+    |                    ^^^^^^^^ use of undeclared type `EventSeq`
+
+error[E0433]: cannot find type `OutboxId` in this scope
+   --> tests/types_clock.rs:119:20
+    |
+119 |         assert_eq!(OutboxId::new(-3).get(), -3);
+    |                    ^^^^^^^^ use of undeclared type `OutboxId`
+
+error[E0433]: cannot find type `Version` in this scope
+   --> tests/types_clock.rs:120:20
+    |
+120 |         assert_eq!(Version::INITIAL, Version::new(1));
+    |                    ^^^^^^^ use of undeclared type `Version`
+
+error[E0433]: cannot find type `Version` in this scope
+   --> tests/types_clock.rs:120:38
+    |
+120 |         assert_eq!(Version::INITIAL, Version::new(1));
+    |                                      ^^^^^^^ use of undeclared type `Version`
+
+error[E0433]: cannot find type `Version` in this scope
+   --> tests/types_clock.rs:121:20
+    |
+121 |         assert_eq!(Version::INITIAL.get(), 1);
+    |                    ^^^^^^^ use of undeclared type `Version`
+
+error[E0433]: cannot find type `Version` in this scope
+   --> tests/types_clock.rs:122:20
+    |
+122 |         assert_eq!(Version::INITIAL.next(), Ok(Version::new(2)));
+    |                    ^^^^^^^ use of undeclared type `Version`
+
+error[E0433]: cannot find type `Version` in this scope
+   --> tests/types_clock.rs:122:48
+    |
+122 |         assert_eq!(Version::INITIAL.next(), Ok(Version::new(2)));
+    |                                                ^^^^^^^ use of undeclared type `Version`
+
+error[E0433]: cannot find type `Version` in this scope
+   --> tests/types_clock.rs:123:20
+    |
+123 |         assert_eq!(Version::new(i32::MAX).next(), Err(TypesError::Overflow));
+    |                    ^^^^^^^ use of undeclared type `Version`
+
+error[E0433]: cannot find type `TypesError` in this scope
+   --> tests/types_clock.rs:123:55
+    |
+123 |         assert_eq!(Version::new(i32::MAX).next(), Err(TypesError::Overflow));
+    |                                                       ^^^^^^^^^^ use of undeclared type `TypesError`
+
+Some errors have detailed explanations: E0425, E0433.
+For more information about an error, try `rustc --explain E0425`.
+warning: `toolaah-types` (test "types_clock") generated 1 warning
+error: could not compile `toolaah-types` (test "types_clock") due to 69 previous errors; 1 warning emitted
+exit=101
+$ cargo test --manifest-path contracts/clock/Cargo.toml
+error[E0425]: cannot find type `IstDate` in this scope
+  --> tests/types_clock.rs:21:46
+   |
+21 |     fn ist(year: i32, month: u8, day: u8) -> IstDate {
+   |                                              ^^^^^^^ not found in this scope
+
+error[E0422]: cannot find struct, variant or union type `IstDate` in this scope
+  --> tests/types_clock.rs:22:9
+   |
+22 |         IstDate { year, month, day }
+   |         ^^^^^^^ not found in this scope
+
+error[E0405]: cannot find trait `Clock` in this scope
+  --> tests/types_clock.rs:31:29
+   |
+31 |         let shared: Arc<dyn Clock> = Arc::new(clock.clone());
+   |                             ^^^^^ not found in this scope
+
+error[E0405]: cannot find trait `Clock` in this scope
+   --> tests/types_clock.rs:106:28
+    |
+106 |         let clock: Arc<dyn Clock> = Arc::new(SystemClock::new());
+    |                            ^^^^^ not found in this scope
+
+warning: unused import: `toolaah_clock::*`
+  --> tests/types_clock.rs:11:9
+   |
+11 |     use toolaah_clock::*;
+   |         ^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+error[E0433]: cannot find type `FakeClock` in this scope
+  --> tests/types_clock.rs:30:21
+   |
+30 |         let clock = FakeClock::new(UtcTime::from_unix_micros(START_MICROS));
+   |                     ^^^^^^^^^ use of undeclared type `FakeClock`
+
+error[E0433]: cannot find type `UtcTime` in this scope
+  --> tests/types_clock.rs:30:36
+   |
+30 |         let clock = FakeClock::new(UtcTime::from_unix_micros(START_MICROS));
+   |                                    ^^^^^^^ use of undeclared type `UtcTime`
+
+error[E0433]: cannot find type `FakeClock` in this scope
+  --> tests/types_clock.rs:74:32
+   |
+74 |         let at = |micros: i64| FakeClock::new(UtcTime::from_unix_micros(micros)).today_ist();
+   |                                ^^^^^^^^^ use of undeclared type `FakeClock`
+
+error[E0433]: cannot find type `UtcTime` in this scope
+  --> tests/types_clock.rs:74:47
+   |
+74 |         let at = |micros: i64| FakeClock::new(UtcTime::from_unix_micros(micros)).today_ist();
+   |                                               ^^^^^^^ use of undeclared type `UtcTime`
+
+error[E0433]: cannot find type `SystemClock` in this scope
+   --> tests/types_clock.rs:106:46
+    |
+106 |         let clock: Arc<dyn Clock> = Arc::new(SystemClock::new());
+    |                                              ^^^^^^^^^^^ use of undeclared type `SystemClock`
+
+error[E0433]: cannot find type `UtcTime` in this scope
+  --> tests/types_clock.rs:67:38
+   |
+67 |         assert_eq!(shared.now_utc(), UtcTime::from_unix_micros(0));
+   |                                      ^^^^^^^ use of undeclared type `UtcTime`
+
+error[E0433]: cannot find type `Mono` in this scope
+  --> tests/types_clock.rs:33:39
+   |
+33 |         assert_eq!(clock.monotonic(), Mono::from_duration(Duration::ZERO));
+   |                                       ^^^^ use of undeclared type `Mono`
+
+error[E0433]: cannot find type `UtcTime` in this scope
+  --> tests/types_clock.rs:65:19
+   |
+65 |         clock.set(UtcTime::from_unix_micros(0));
+   |                   ^^^^^^^ use of undeclared type `UtcTime`
+
+error[E0433]: cannot find type `UtcTime` in this scope
+  --> tests/types_clock.rs:66:37
+   |
+66 |         assert_eq!(clock.now_utc(), UtcTime::from_unix_micros(0));
+   |                                     ^^^^^^^ use of undeclared type `UtcTime`
+
+Some errors have detailed explanations: E0405, E0422, E0425, E0433.
+For more information about an error, try `rustc --explain E0405`.
+warning: `toolaah-clock` (test "types_clock") generated 1 warning
+error: could not compile `toolaah-clock` (test "types_clock") due to 13 previous errors; 1 warning emitted
+warning: build failed, waiting for other jobs to finish...
+exit=101
+
+===== ROUND 2 (feedback-1: exact sub-paise value_at_rate; Codex: cancel dropped SystemClock sleep) =====
+date: 2026-11-27T09:43:50Z
+uname -a: Linux prediator 6.6.87.2-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Thu Jun  5 18:30:46 UTC 2025 x86_64 x86_64 x86_64 GNU/Linux
+cargo --version: cargo 1.100.0 (3acc79c0c 2026-11-05)
+
+===== RED 2 (types tests updated for ExactMoney, implementation not yet present) =====
+$ cargo test --manifest-path contracts/types/Cargo.toml
+error[E0425]: cannot find type `ExactMoney` in this scope
+   --> tests/types_clock.rs:107:56
+error[E0599]: no method named `numer` found for struct `toolaah_types::Money` in the current scope
+  --> tests/types_clock.rs:82:26
+error[E0599]: no method named `denom` found for struct `toolaah_types::Money` in the current scope
+  --> tests/types_clock.rs:82:40
+error[E0308]: mismatched types
+  --> tests/types_clock.rs:83:40
+error[E0599]: no method named `numer` found for struct `toolaah_types::Money` in the current scope
+   --> tests/types_clock.rs:103:27
+error[E0599]: no method named `denom` found for struct `toolaah_types::Money` in the current scope
+   --> tests/types_clock.rs:103:42
+error[E0308]: mismatched types
+   --> tests/types_clock.rs:104:41
+error: could not compile `toolaah-types` (test "types_clock") due to 7 previous errors
+exit=101
+
+===== RED 2 (clock: dropped-sleep test, helper thread not yet cancellable) =====
+$ cargo test --manifest-path contracts/clock/Cargo.toml
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test types_clock::fake_clock_advance ... ok
+test types_clock::ist_date_edges ... ok
+test types_clock::system_clock_sleep_until ... ok
+test types_clock::system_clock_dropped_sleep_releases_waker ... FAILED
+thread 'types_clock::system_clock_dropped_sleep_releases_waker' (130137) panicked at tests/types_clock.rs:144:9:
+assertion `left == right` failed
+  left: 2
+ right: 1
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.03s
+exit=101
+
+===== GREEN 2 =====
+$ bash /mnt/c/toolaah/factory/checks.sh
+toolaah checks in /mnt/c/toolaah-wt/006-u0-8-m00-toolaah
+   Compiling toolaah-core-bin v0.1.0 (/mnt/c/toolaah-wt/006-u0-8-m00-toolaah/crates/toolaah-core-bin)
+   Compiling toolaah-ai-adapter v0.1.0 (/mnt/c/toolaah-wt/006-u0-8-m00-toolaah/toolaah-ai-adapter)
+   Compiling toolaah-settings v0.1.0 (/mnt/c/toolaah-wt/006-u0-8-m00-toolaah/crates/toolaah-settings)
+   Compiling toolaah-e2e v0.1.0 (/mnt/c/toolaah-wt/006-u0-8-m00-toolaah/tests/e2e)
+   Compiling toolaah-metrics v0.1.0 (/mnt/c/toolaah-wt/006-u0-8-m00-toolaah/crates/toolaah-metrics)
+   Compiling toolaah-render v0.1.0 (/mnt/c/toolaah-wt/006-u0-8-m00-toolaah/crates/toolaah-render)
+   Compiling toolaah-asks v0.1.0 (/mnt/c/toolaah-wt/006-u0-8-m00-toolaah/crates/toolaah-asks)
+   Compiling toolaah-ingest v0.1.0 (/mnt/c/toolaah-wt/006-u0-8-m00-toolaah/crates/toolaah-ingest)
+   Compiling toolaah-wa-flow v0.1.0 (/mnt/c/toolaah-wt/006-u0-8-m00-toolaah/crates/toolaah-wa-flow)
+   Compiling toolaah-vault v0.1.0 (/mnt/c/toolaah-wt/006-u0-8-m00-toolaah/crates/toolaah-vault)
+   Compiling toolaah-recon v0.1.0 (/mnt/c/toolaah-wt/006-u0-8-m00-toolaah/crates/toolaah-recon)
+   Compiling toolaah-docs v0.1.0 (/mnt/c/toolaah-wt/006-u0-8-m00-toolaah/crates/toolaah-docs)
+   Compiling toolaah-ledger v0.1.0 (/mnt/c/toolaah-wt/006-u0-8-m00-toolaah/crates/toolaah-ledger)
+   Compiling toolaah-do v0.1.0 (/mnt/c/toolaah-wt/006-u0-8-m00-toolaah/crates/toolaah-do)
+   Compiling toolaah-api v0.1.0 (/mnt/c/toolaah-wt/006-u0-8-m00-toolaah/crates/toolaah-api)
+   Compiling toolaah-excess v0.1.0 (/mnt/c/toolaah-wt/006-u0-8-m00-toolaah/crates/toolaah-excess)
+   Compiling toolaah-trade v0.1.0 (/mnt/c/toolaah-wt/006-u0-8-m00-toolaah/crates/toolaah-trade)
+   Compiling toolaah-read v0.1.0 (/mnt/c/toolaah-wt/006-u0-8-m00-toolaah/crates/toolaah-read)
+   Compiling toolaah-tax v0.1.0 (/mnt/c/toolaah-wt/006-u0-8-m00-toolaah/crates/toolaah-tax)
+   Compiling toolaah-wa-parse v0.1.0 (/mnt/c/toolaah-wt/006-u0-8-m00-toolaah/crates/toolaah-wa-parse)
+   Compiling toolaah-pricing v0.1.0 (/mnt/c/toolaah-wt/006-u0-8-m00-toolaah/crates/toolaah-pricing)
+   Compiling toolaah-alloc v0.1.0 (/mnt/c/toolaah-wt/006-u0-8-m00-toolaah/crates/toolaah-alloc)
+   Compiling toolaah-party v0.1.0 (/mnt/c/toolaah-wt/006-u0-8-m00-toolaah/crates/toolaah-party)
+   Compiling toolaah-delivery v0.1.0 (/mnt/c/toolaah-wt/006-u0-8-m00-toolaah/crates/toolaah-delivery)
+   Compiling toolaah-alloc-engine v0.1.0 (/mnt/c/toolaah-wt/006-u0-8-m00-toolaah/crates/toolaah-alloc-engine)
+   Compiling toolaah-stock v0.1.0 (/mnt/c/toolaah-wt/006-u0-8-m00-toolaah/crates/toolaah-stock)
+   Compiling toolaah-idem v0.1.0 (/mnt/c/toolaah-wt/006-u0-8-m00-toolaah/crates/toolaah-idem)
+   Compiling toolaah-sheet v0.1.0 (/mnt/c/toolaah-wt/006-u0-8-m00-toolaah/crates/toolaah-sheet)
+   Compiling toolaah-outbox v0.1.0 (/mnt/c/toolaah-wt/006-u0-8-m00-toolaah/crates/toolaah-outbox)
+   Compiling toolaah-db v0.1.0 (/mnt/c/toolaah-wt/006-u0-8-m00-toolaah/crates/toolaah-db)
+   Compiling toolaah-notify v0.1.0 (/mnt/c/toolaah-wt/006-u0-8-m00-toolaah/crates/toolaah-notify)
+   Compiling toolaah-commodity v0.1.0 (/mnt/c/toolaah-wt/006-u0-8-m00-toolaah/crates/toolaah-commodity)
+ --> toolaah-ai-adapter/Cargo.toml:9:1
+  --> toolaah-ai-adapter/Cargo.toml:13:1
+warning: `toolaah-ai-adapter` (manifest) generated 2 warnings
+ --> crates/toolaah-alloc/Cargo.toml:8:1
+warning: `toolaah-alloc` (manifest) generated 1 warning
+ --> crates/toolaah-alloc-engine/Cargo.toml:8:1
+ --> crates/toolaah-alloc-engine/Cargo.toml:9:1
+warning: `toolaah-alloc-engine` (manifest) generated 2 warnings
+ --> crates/toolaah-api/Cargo.toml:8:1
+warning: `toolaah-api` (manifest) generated 1 warning
+ --> crates/toolaah-core-bin/Cargo.toml:8:1
+warning: `toolaah-core-bin` (manifest) generated 1 warning
+ --> crates/toolaah-db/Cargo.toml:8:1
+warning: `toolaah-db` (manifest) generated 1 warning
+ --> crates/toolaah-docs/Cargo.toml:8:1
+warning: `toolaah-docs` (manifest) generated 1 warning
+ --> crates/toolaah-excess/Cargo.toml:8:1
+warning: `toolaah-excess` (manifest) generated 1 warning
+ --> crates/toolaah-idem/Cargo.toml:8:1
+ --> crates/toolaah-idem/Cargo.toml:9:1
+  --> crates/toolaah-idem/Cargo.toml:10:1
+warning: `toolaah-idem` (manifest) generated 3 warnings
+ --> crates/toolaah-ingest/Cargo.toml:8:1
+ --> crates/toolaah-ingest/Cargo.toml:9:1
+  --> crates/toolaah-ingest/Cargo.toml:10:1
+warning: `toolaah-ingest` (manifest) generated 3 warnings
+ --> crates/toolaah-ledger/Cargo.toml:8:1
+ --> crates/toolaah-ledger/Cargo.toml:9:1
+warning: `toolaah-ledger` (manifest) generated 2 warnings
+ --> crates/toolaah-outbox/Cargo.toml:8:1
+warning: `toolaah-outbox` (manifest) generated 1 warning
+ --> crates/toolaah-pricing/Cargo.toml:8:1
+warning: `toolaah-pricing` (manifest) generated 1 warning
+ --> crates/toolaah-read/Cargo.toml:8:1
+warning: `toolaah-read` (manifest) generated 1 warning
+ --> crates/toolaah-render/Cargo.toml:9:1
+  --> crates/toolaah-render/Cargo.toml:11:1
+  --> crates/toolaah-render/Cargo.toml:12:1
+warning: `toolaah-render` (manifest) generated 3 warnings
+ --> crates/toolaah-settings/Cargo.toml:8:1
+ --> crates/toolaah-settings/Cargo.toml:9:1
+warning: `toolaah-settings` (manifest) generated 2 warnings
+ --> crates/toolaah-stock/Cargo.toml:8:1
+warning: `toolaah-stock` (manifest) generated 1 warning
+ --> crates/toolaah-trade/Cargo.toml:8:1
+warning: `toolaah-trade` (manifest) generated 1 warning
+ --> crates/toolaah-wa-flow/Cargo.toml:8:1
+warning: `toolaah-wa-flow` (manifest) generated 1 warning
+ --> crates/toolaah-wa-parse/Cargo.toml:8:1
+ --> crates/toolaah-wa-parse/Cargo.toml:9:1
+  --> crates/toolaah-wa-parse/Cargo.toml:10:1
+warning: `toolaah-wa-parse` (manifest) generated 3 warnings
+   Compiling toolaah-alloc v0.1.0 (/mnt/c/toolaah-wt/006-u0-8-m00-toolaah/crates/toolaah-alloc)
+   Compiling toolaah-notify v0.1.0 (/mnt/c/toolaah-wt/006-u0-8-m00-toolaah/crates/toolaah-notify)
+   Compiling toolaah-delivery v0.1.0 (/mnt/c/toolaah-wt/006-u0-8-m00-toolaah/crates/toolaah-delivery)
+   Compiling toolaah-commodity v0.1.0 (/mnt/c/toolaah-wt/006-u0-8-m00-toolaah/crates/toolaah-commodity)
+   Compiling toolaah-ai-adapter v0.1.0 (/mnt/c/toolaah-wt/006-u0-8-m00-toolaah/toolaah-ai-adapter)
+   Compiling toolaah-core-bin v0.1.0 (/mnt/c/toolaah-wt/006-u0-8-m00-toolaah/crates/toolaah-core-bin)
+   Compiling toolaah-excess v0.1.0 (/mnt/c/toolaah-wt/006-u0-8-m00-toolaah/crates/toolaah-excess)
+   Compiling toolaah-stock v0.1.0 (/mnt/c/toolaah-wt/006-u0-8-m00-toolaah/crates/toolaah-stock)
+   Compiling toolaah-ledger v0.1.0 (/mnt/c/toolaah-wt/006-u0-8-m00-toolaah/crates/toolaah-ledger)
+   Compiling toolaah-sheet v0.1.0 (/mnt/c/toolaah-wt/006-u0-8-m00-toolaah/crates/toolaah-sheet)
+   Compiling toolaah-outbox v0.1.0 (/mnt/c/toolaah-wt/006-u0-8-m00-toolaah/crates/toolaah-outbox)
+   Compiling toolaah-api v0.1.0 (/mnt/c/toolaah-wt/006-u0-8-m00-toolaah/crates/toolaah-api)
+   Compiling toolaah-party v0.1.0 (/mnt/c/toolaah-wt/006-u0-8-m00-toolaah/crates/toolaah-party)
+   Compiling toolaah-wa-parse v0.1.0 (/mnt/c/toolaah-wt/006-u0-8-m00-toolaah/crates/toolaah-wa-parse)
+   Compiling toolaah-pricing v0.1.0 (/mnt/c/toolaah-wt/006-u0-8-m00-toolaah/crates/toolaah-pricing)
+   Compiling toolaah-tax v0.1.0 (/mnt/c/toolaah-wt/006-u0-8-m00-toolaah/crates/toolaah-tax)
+   Compiling toolaah-trade v0.1.0 (/mnt/c/toolaah-wt/006-u0-8-m00-toolaah/crates/toolaah-trade)
+   Compiling toolaah-wa-flow v0.1.0 (/mnt/c/toolaah-wt/006-u0-8-m00-toolaah/crates/toolaah-wa-flow)
+   Compiling toolaah-e2e v0.1.0 (/mnt/c/toolaah-wt/006-u0-8-m00-toolaah/tests/e2e)
+   Compiling toolaah-vault v0.1.0 (/mnt/c/toolaah-wt/006-u0-8-m00-toolaah/crates/toolaah-vault)
+   Compiling toolaah-asks v0.1.0 (/mnt/c/toolaah-wt/006-u0-8-m00-toolaah/crates/toolaah-asks)
+   Compiling toolaah-metrics v0.1.0 (/mnt/c/toolaah-wt/006-u0-8-m00-toolaah/crates/toolaah-metrics)
+   Compiling toolaah-settings v0.1.0 (/mnt/c/toolaah-wt/006-u0-8-m00-toolaah/crates/toolaah-settings)
+   Compiling toolaah-docs v0.1.0 (/mnt/c/toolaah-wt/006-u0-8-m00-toolaah/crates/toolaah-docs)
+   Compiling toolaah-alloc-engine v0.1.0 (/mnt/c/toolaah-wt/006-u0-8-m00-toolaah/crates/toolaah-alloc-engine)
+   Compiling toolaah-idem v0.1.0 (/mnt/c/toolaah-wt/006-u0-8-m00-toolaah/crates/toolaah-idem)
+   Compiling toolaah-read v0.1.0 (/mnt/c/toolaah-wt/006-u0-8-m00-toolaah/crates/toolaah-read)
+   Compiling toolaah-do v0.1.0 (/mnt/c/toolaah-wt/006-u0-8-m00-toolaah/crates/toolaah-do)
+   Compiling toolaah-recon v0.1.0 (/mnt/c/toolaah-wt/006-u0-8-m00-toolaah/crates/toolaah-recon)
+   Compiling toolaah-db v0.1.0 (/mnt/c/toolaah-wt/006-u0-8-m00-toolaah/crates/toolaah-db)
+   Compiling toolaah-ingest v0.1.0 (/mnt/c/toolaah-wt/006-u0-8-m00-toolaah/crates/toolaah-ingest)
+   Compiling toolaah-render v0.1.0 (/mnt/c/toolaah-wt/006-u0-8-m00-toolaah/crates/toolaah-render)
+ --> toolaah-ai-adapter/Cargo.toml:9:1
+  --> toolaah-ai-adapter/Cargo.toml:13:1
+warning: `toolaah-ai-adapter` (manifest) generated 2 warnings
+ --> crates/toolaah-alloc/Cargo.toml:8:1
+warning: `toolaah-alloc` (manifest) generated 1 warning
+ --> crates/toolaah-alloc-engine/Cargo.toml:8:1
+ --> crates/toolaah-alloc-engine/Cargo.toml:9:1
+warning: `toolaah-alloc-engine` (manifest) generated 2 warnings
+ --> crates/toolaah-api/Cargo.toml:8:1
+warning: `toolaah-api` (manifest) generated 1 warning
+ --> crates/toolaah-core-bin/Cargo.toml:8:1
+warning: `toolaah-core-bin` (manifest) generated 1 warning
+ --> crates/toolaah-db/Cargo.toml:8:1
+warning: `toolaah-db` (manifest) generated 1 warning
+ --> crates/toolaah-docs/Cargo.toml:8:1
+warning: `toolaah-docs` (manifest) generated 1 warning
+ --> crates/toolaah-excess/Cargo.toml:8:1
+warning: `toolaah-excess` (manifest) generated 1 warning
+ --> crates/toolaah-idem/Cargo.toml:8:1
+ --> crates/toolaah-idem/Cargo.toml:9:1
+  --> crates/toolaah-idem/Cargo.toml:10:1
+warning: `toolaah-idem` (manifest) generated 3 warnings
+ --> crates/toolaah-ingest/Cargo.toml:8:1
+ --> crates/toolaah-ingest/Cargo.toml:9:1
+  --> crates/toolaah-ingest/Cargo.toml:10:1
+warning: `toolaah-ingest` (manifest) generated 3 warnings
+ --> crates/toolaah-ledger/Cargo.toml:8:1
+ --> crates/toolaah-ledger/Cargo.toml:9:1
+warning: `toolaah-ledger` (manifest) generated 2 warnings
+ --> crates/toolaah-outbox/Cargo.toml:8:1
+warning: `toolaah-outbox` (manifest) generated 1 warning
+ --> crates/toolaah-pricing/Cargo.toml:8:1
+warning: `toolaah-pricing` (manifest) generated 1 warning
+ --> crates/toolaah-read/Cargo.toml:8:1
+warning: `toolaah-read` (manifest) generated 1 warning
+ --> crates/toolaah-render/Cargo.toml:9:1
+  --> crates/toolaah-render/Cargo.toml:11:1
+  --> crates/toolaah-render/Cargo.toml:12:1
+warning: `toolaah-render` (manifest) generated 3 warnings
+ --> crates/toolaah-settings/Cargo.toml:8:1
+ --> crates/toolaah-settings/Cargo.toml:9:1
+warning: `toolaah-settings` (manifest) generated 2 warnings
+ --> crates/toolaah-stock/Cargo.toml:8:1
+warning: `toolaah-stock` (manifest) generated 1 warning
+ --> crates/toolaah-trade/Cargo.toml:8:1
+warning: `toolaah-trade` (manifest) generated 1 warning
+ --> crates/toolaah-wa-flow/Cargo.toml:8:1
+warning: `toolaah-wa-flow` (manifest) generated 1 warning
+ --> crates/toolaah-wa-parse/Cargo.toml:8:1
+ --> crates/toolaah-wa-parse/Cargo.toml:9:1
+  --> crates/toolaah-wa-parse/Cargo.toml:10:1
+warning: `toolaah-wa-parse` (manifest) generated 3 warnings
+     Running unittests src/lib.rs (target/debug/build/toolaah-ai-adapter/6c10887871093ccd/out/toolaah_ai_adapter-6c10887871093ccd)
+     Running unittests src/main.rs (target/debug/build/toolaah-ai-adapter/cdb3a21e5b529d33/out/toolaah_ai_adapter-cdb3a21e5b529d33)
+     Running unittests src/lib.rs (target/debug/build/toolaah-alloc/8c703cb82ad7fa9f/out/toolaah_alloc-8c703cb82ad7fa9f)
+     Running unittests src/lib.rs (target/debug/build/toolaah-alloc-engine/362884440f8a053f/out/toolaah_alloc_engine-362884440f8a053f)
+     Running unittests src/lib.rs (target/debug/build/toolaah-api/d337fc731b75a600/out/toolaah_api-d337fc731b75a600)
+     Running unittests src/lib.rs (target/debug/build/toolaah-asks/4015f32936f6f09a/out/toolaah_asks-4015f32936f6f09a)
+     Running unittests src/lib.rs (target/debug/build/toolaah-commodity/8af8648b34caa58a/out/toolaah_commodity-8af8648b34caa58a)
+     Running unittests src/lib.rs (target/debug/build/toolaah-core-bin/eaa7cf222dfb2b79/out/toolaah_core_bin-eaa7cf222dfb2b79)
+     Running unittests src/main.rs (target/debug/build/toolaah-core-bin/a409ce88ed93273d/out/toolaah_core_bin-a409ce88ed93273d)
+     Running unittests src/lib.rs (target/debug/build/toolaah-db/5790c726b2f319ac/out/toolaah_db-5790c726b2f319ac)
+     Running unittests src/lib.rs (target/debug/build/toolaah-delivery/b992ae759bc6f109/out/toolaah_delivery-b992ae759bc6f109)
+     Running unittests src/lib.rs (target/debug/build/toolaah-do/0b4bd724bd7c8d45/out/toolaah_do-0b4bd724bd7c8d45)
+     Running unittests src/lib.rs (target/debug/build/toolaah-docs/926eff7d2a32f8eb/out/toolaah_docs-926eff7d2a32f8eb)
+     Running unittests lib.rs (target/debug/build/toolaah-e2e/cb1967cba3f2ca39/out/toolaah_e2e-cb1967cba3f2ca39)
+     Running unittests src/lib.rs (target/debug/build/toolaah-excess/ba834056f2e47843/out/toolaah_excess-ba834056f2e47843)
+     Running unittests src/lib.rs (target/debug/build/toolaah-idem/a3ec3b6c7f6e76cf/out/toolaah_idem-a3ec3b6c7f6e76cf)
+     Running unittests src/lib.rs (target/debug/build/toolaah-ingest/8f55f62384327e8d/out/toolaah_ingest-8f55f62384327e8d)
+     Running unittests src/lib.rs (target/debug/build/toolaah-ledger/be0350ec76a08208/out/toolaah_ledger-be0350ec76a08208)
+     Running unittests src/lib.rs (target/debug/build/toolaah-metrics/a2c32b97f91c1a0d/out/toolaah_metrics-a2c32b97f91c1a0d)
+     Running unittests src/lib.rs (target/debug/build/toolaah-notify/8e08521babb928de/out/toolaah_notify-8e08521babb928de)
+     Running unittests src/lib.rs (target/debug/build/toolaah-outbox/1b2c8215bda48f40/out/toolaah_outbox-1b2c8215bda48f40)
+     Running unittests src/lib.rs (target/debug/build/toolaah-party/9978fab13f5dd1bc/out/toolaah_party-9978fab13f5dd1bc)
+     Running unittests src/lib.rs (target/debug/build/toolaah-pricing/42f52f620491f8be/out/toolaah_pricing-42f52f620491f8be)
+     Running unittests src/lib.rs (target/debug/build/toolaah-read/94732e8177f92723/out/toolaah_read-94732e8177f92723)
+     Running unittests src/lib.rs (target/debug/build/toolaah-recon/6fae596939b9ec77/out/toolaah_recon-6fae596939b9ec77)
+     Running unittests src/lib.rs (target/debug/build/toolaah-render/aef2ebfb148b4323/out/toolaah_render-aef2ebfb148b4323)
+     Running unittests src/lib.rs (target/debug/build/toolaah-settings/880fd0cb8e0b9eb1/out/toolaah_settings-880fd0cb8e0b9eb1)
+     Running unittests src/lib.rs (target/debug/build/toolaah-sheet/3efce6be05a39834/out/toolaah_sheet-3efce6be05a39834)
+     Running unittests src/lib.rs (target/debug/build/toolaah-stock/d69a5ebc041578c7/out/toolaah_stock-d69a5ebc041578c7)
+     Running unittests src/lib.rs (target/debug/build/toolaah-tax/6fdea54b7f2123c8/out/toolaah_tax-6fdea54b7f2123c8)
+     Running unittests src/lib.rs (target/debug/build/toolaah-trade/21d94976947d82b6/out/toolaah_trade-21d94976947d82b6)
+     Running unittests src/lib.rs (target/debug/build/toolaah-vault/9ee15c54a56ee410/out/toolaah_vault-9ee15c54a56ee410)
+     Running unittests src/lib.rs (target/debug/build/toolaah-wa-flow/cc26dc8a92e06eed/out/toolaah_wa_flow-cc26dc8a92e06eed)
+     Running unittests src/lib.rs (target/debug/build/toolaah-wa-parse/880788874c3bc7a4/out/toolaah_wa_parse-880788874c3bc7a4)
+   Doc-tests toolaah_ai_adapter
+   Doc-tests toolaah_alloc
+   Doc-tests toolaah_alloc_engine
+   Doc-tests toolaah_api
+   Doc-tests toolaah_asks
+   Doc-tests toolaah_commodity
+   Doc-tests toolaah_core_bin
+   Doc-tests toolaah_db
+   Doc-tests toolaah_delivery
+   Doc-tests toolaah_do
+   Doc-tests toolaah_docs
+   Doc-tests toolaah_e2e
+   Doc-tests toolaah_excess
+   Doc-tests toolaah_idem
+   Doc-tests toolaah_ingest
+   Doc-tests toolaah_ledger
+   Doc-tests toolaah_metrics
+   Doc-tests toolaah_notify
+   Doc-tests toolaah_outbox
+   Doc-tests toolaah_party
+   Doc-tests toolaah_pricing
+   Doc-tests toolaah_read
+   Doc-tests toolaah_recon
+   Doc-tests toolaah_render
+   Doc-tests toolaah_settings
+   Doc-tests toolaah_sheet
+   Doc-tests toolaah_stock
+   Doc-tests toolaah_tax
+   Doc-tests toolaah_trade
+   Doc-tests toolaah_vault
+   Doc-tests toolaah_wa_flow
+   Doc-tests toolaah_wa_parse
+toolaah checks passed
+exit=0
+
+$ cargo test --manifest-path contracts/types/Cargo.toml
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test types_clock::at_fr_39_a ... ok
+test types_clock::at_fr_45_a ... ok
+test types_clock::at_fr_77_a ... ok
+test types_clock::exact_money_rounds_once ... ok
+test types_clock::ids_and_version ... ok
+test types_clock::hot_paths_toml_lists_03_hld_test_1 ... ok
+test types_clock::money_has_no_float ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit=0
+
+$ cargo test --manifest-path contracts/clock/Cargo.toml
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test types_clock::ist_date_edges ... ok
+test types_clock::fake_clock_advance ... ok
+test types_clock::system_clock_dropped_sleep_releases_waker ... ok
+test types_clock::system_clock_sleep_until ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit=0
+
+$ cargo test --manifest-path contracts/types/Cargo.toml types_clock
+running 7 tests
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+$ cargo test --manifest-path contracts/clock/Cargo.toml types_clock
+running 4 tests
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+$ cargo clippy --manifest-path contracts/types/Cargo.toml --all-targets -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.20s
+exit=0
+
+$ cargo clippy --manifest-path contracts/clock/Cargo.toml --all-targets -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.20s
+exit=0
