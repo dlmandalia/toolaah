@@ -1,0 +1,195 @@
+# Read and health paths (M00, U0.3). Referenced from ../core-v1.yaml `paths`; top-level keys are path keys only.
+# Source: 04-lld/00-contracts-api.md §4 (filters, cursor, page <= 200; healthz/readyz 200 / 503 3001).
+# Page items are left open: the LLD names no DTO for these views yet.
+/dashboard:
+  get:
+    operationId: getDashboard
+    summary: Dashboard view.
+    description: Target p95 1 s (NFR-2).
+    parameters:
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 200
+    responses:
+      '200':
+        description: A page of dashboard rows.
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [items, next_cursor]
+              properties:
+                items:
+                  type: array
+                  items:
+                    type: object
+                next_cursor:
+                  type: string
+                  nullable: true
+      '500':
+        $ref: '../core-v1.yaml#/components/responses/INTERNAL'
+      '503':
+        $ref: '../core-v1.yaml#/components/responses/BUSY'
+      '504':
+        $ref: '../core-v1.yaml#/components/responses/DEADLINE'
+
+/status:
+  get:
+    operationId: getStatus
+    summary: Status view.
+    parameters:
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 200
+    responses:
+      '200':
+        description: A page of status rows.
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [items, next_cursor]
+              properties:
+                items:
+                  type: array
+                  items:
+                    type: object
+                next_cursor:
+                  type: string
+                  nullable: true
+      '500':
+        $ref: '../core-v1.yaml#/components/responses/INTERNAL'
+      '503':
+        $ref: '../core-v1.yaml#/components/responses/BUSY'
+      '504':
+        $ref: '../core-v1.yaml#/components/responses/DEADLINE'
+
+/pending:
+  get:
+    operationId: getPending
+    summary: Pending view.
+    parameters:
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 200
+    responses:
+      '200':
+        description: A page of pending rows.
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [items, next_cursor]
+              properties:
+                items:
+                  type: array
+                  items:
+                    type: object
+                next_cursor:
+                  type: string
+                  nullable: true
+      '500':
+        $ref: '../core-v1.yaml#/components/responses/INTERNAL'
+      '503':
+        $ref: '../core-v1.yaml#/components/responses/BUSY'
+      '504':
+        $ref: '../core-v1.yaml#/components/responses/DEADLINE'
+
+/events:
+  get:
+    operationId: listEvents
+    summary: Event log.
+    parameters:
+      - name: object_type
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: object_id
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int64
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 200
+    responses:
+      '200':
+        description: A page of events.
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [items, next_cursor]
+              properties:
+                items:
+                  type: array
+                  items:
+                    type: object
+                next_cursor:
+                  type: string
+                  nullable: true
+      '422':
+        $ref: '../core-v1.yaml#/components/responses/VALIDATION'
+      '500':
+        $ref: '../core-v1.yaml#/components/responses/INTERNAL'
+      '503':
+        $ref: '../core-v1.yaml#/components/responses/BUSY'
+      '504':
+        $ref: '../core-v1.yaml#/components/responses/DEADLINE'
+
+/healthz:
+  get:
+    operationId: getHealthz
+    summary: Liveness probe.
+    responses:
+      '200':
+        description: The process is up.
+
+/readyz:
+  get:
+    operationId: getReadyz
+    summary: Readiness probe.
+    description: Ready only with quorum and not fenced.
+    responses:
+      '200':
+        description: Ready.
+      '503':
+        $ref: '../core-v1.yaml#/components/responses/QUORUM_LOST'
