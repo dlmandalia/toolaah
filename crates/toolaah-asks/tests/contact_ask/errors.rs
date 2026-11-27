@@ -4,8 +4,8 @@ use toolaah_asks::contact_ask::{answer_contact_ask, open_contact_ask};
 use toolaah_ports::{AskKind, Error, ErrorCode};
 
 use crate::{
-    CHAT, MockAsks, MockPartyService, P1, T1, V3, ask, assert_code, assert_number_invalid,
-    asks_untouched, block_on, ctx, parties_untouched,
+    CHAT, MockAsks, MockPartyService, P1, T1, V3, ask, asks_untouched, assert_code,
+    assert_number_invalid, block_on, ctx, parties_untouched,
 };
 
 fn port_err(code: ErrorCode) -> Error {
@@ -28,8 +28,15 @@ fn contact_ask_errors_typed_zero_writes() {
     ] {
         let asks = asks_untouched();
         let parties = parties_untouched();
-        let err = block_on(answer_contact_ask(&asks, &parties, &ctx(), &ask(), V3, reply))
-            .unwrap_err();
+        let err = block_on(answer_contact_ask(
+            &asks,
+            &parties,
+            &ctx(),
+            &ask(),
+            V3,
+            reply,
+        ))
+        .unwrap_err();
         assert_number_invalid(&err, reply);
     }
 

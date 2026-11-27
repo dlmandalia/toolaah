@@ -43,8 +43,15 @@ fn contact_ask_at_fr_75_a() {
         .times(1)
         .withf(|_, id, v, n| *id == P1 && *v == V3 && n == "+919800000001")
         .returning(|_, _, _, _| Ok(party(V3)));
-    let saved =
-        block_on(answer_contact_ask(&asks, &parties, &ctx(), &ask(), V3, "98000 00001")).unwrap();
+    let saved = block_on(answer_contact_ask(
+        &asks,
+        &parties,
+        &ctx(),
+        &ask(),
+        V3,
+        "98000 00001",
+    ))
+    .unwrap();
     assert_eq!(saved.wa_number, "+919800000001");
     assert_eq!(saved.party, party(V3));
 
