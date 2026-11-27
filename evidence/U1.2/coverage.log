@@ -1,0 +1,27 @@
+date: 2026-11-27T20:12:02Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS (WSL2)
+rustc: rustc 1.100.0 (0ef1bc386 2026-11-09)
+tools/cov-hot: absent on main. cargo llvm-cov: not installed on this host.
+Method: the same instrumentation cargo llvm-cov uses, run by hand with the toolchain's llvm-tools-preview (rust-toolchain.toml):
+  RUSTFLAGS="-C instrument-coverage" LLVM_PROFILE_FILE=prof/%p-%m.profraw cargo test -p toolaah-ledger --locked --tests
+  llvm-profdata merge -sparse prof/*.profraw -o cov.profdata
+  llvm-cov report <append test bin> -object <lib test bin> -instr-profile=cov.profdata crates/toolaah-ledger/src/append/*.rs
+No coverage exclusions are used.
+
+Filename                      Regions    Missed Regions     Cover   Functions  Missed Functions  Executed       Lines      Missed Lines     Cover    Branches   Missed Branches     Cover
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+mod.rs                             31                 1    96.77%           3                 0   100.00%          32                 0   100.00%           0                 0         -
+payload.rs                         97                 5    94.85%           9                 0   100.00%          81                 2    97.53%           0                 0         -
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+TOTAL                             128                 6    95.31%          12                 0   100.00%         113                 2    98.23%           0                 0         -
+
+store.rs holds only type and trait declarations (no executable lines), so llvm-cov does not list it.
+
+Uncovered lines (llvm-cov show, count 0):
+  crates/toolaah-ledger/src/append/payload.rs    33|      0|        _ => return Err(Error::new(ErrorCode::Internal, UNKNOWN_VARIANT)),
+  crates/toolaah-ledger/src/append/payload.rs    39|      0|        Some(_) => return Err(Error::new(ErrorCode::Internal, UNKNOWN_VARIANT)),
+
+Both are the wildcard arm for an unknown future variant of a #[non_exhaustive] enum from
+toolaah-ports (Source at line 33, ParseMethod at line 39). The spec's layout needs both enums, so
+there is one such line per enum. Neither can be reached until toolaah-ports adds a variant.
+Every other line under src/append/ is covered: 111 of 113 lines, the 2 missed being the lines above.

@@ -1,0 +1,32 @@
+date: 2026-11-27T21:27:44Z
+os: Microsoft Windows NT 10.0.26300.0 / Microsoft Windows 11 Home Single Language
+shell: Windows PowerShell 5.1.26100.10068
+
+PS> where.exe cargo
+INFO: Could not find files for the given pattern(s).
+exit=1
+
+WINDOWS-GAP: no Rust toolchain on Windows host
+(native cargo cannot run; the commands run in WSL from PowerShell below, as in evidence/U0.10/windows.log
+ and evidence/U1.82/windows.log. compose.test.yml is not on main, so the docker compose step cannot run;
+ these tests use fakes and the toolaah-ports mocks and need no database.
+ cargo 'Compiling'/'Checking' lines are omitted.)
+
+PS> Set-Location C:\toolaah-wt\030-u1-19-m10-toolaah
+
+PS> wsl -d Ubuntu --cd /mnt/c/toolaah-wt/030-u1-19-m10-toolaah -- bash -lc "cargo nextest run -p toolaah-stock -E 'test(/dup_bar/)'"
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3m 00s
+────────────
+ Nextest run ID a455bc23-a32b-40cb-b518-9d522b7228ee with nextest profile: default
+    Starting 3 tests across 2 binaries
+        PASS [   0.181s] (1/3) toolaah-stock::dup_bar dup_bar::dup_bar_implements_port_against_mock
+        PASS [   0.181s] (2/3) toolaah-stock::dup_bar dup_bar::at_fr_102_a
+        PASS [   0.198s] (3/3) toolaah-stock::dup_bar dup_bar::dup_bar_errors_typed_zero_writes
+────────────
+     Summary [   0.199s] 3 tests run: 3 passed, 0 skipped
+exit=0
+
+PS> wsl -d Ubuntu --cd /mnt/c/toolaah-wt/030-u1-19-m10-toolaah -- bash -lc "cargo clippy -p toolaah-stock --all-targets -- -D warnings"
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1m 14s
+exit=0
+

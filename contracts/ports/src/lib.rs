@@ -7,14 +7,16 @@ mod dto;
 mod error;
 mod pure;
 mod service;
+mod m38_notes;
 
 pub use dto::*;
 pub use error::{Error, ErrorCode, FieldErr};
 pub use pure::*;
 pub use service::*;
+pub use m38_notes::*;
 pub use toolaah_clock::{Clock, IstDate, Mono, UtcTime};
 
-/// Module id to its port trait name(s), M01-M36 in `03-hld-modules.md` §2 order; M37 core-bin has none.
+/// Module id to its port trait name(s), M01-M36 then M38 in `03-hld-modules.md` §2 order; M37 core-bin has none.
 pub const MODULE_PORTS: &[(&str, &[&str])] = &[
     ("M01", &["Db"]),
     ("M02", &["Ledger"]),
@@ -52,4 +54,5 @@ pub const MODULE_PORTS: &[(&str, &[&str])] = &[
     ("M34", &["Ops"]),
     ("M35", &["Metrics"]),
     ("M36", &["E2e"]),
+    ("M38", &["NoteService", "SettleService"]),
 ];
