@@ -4,6 +4,7 @@
   post:
     operationId: createParty
     summary: Create a party.
+    security: [{bridgeBearer: []}, {}]
     parameters:
       - $ref: '../core-v1.yaml#/components/parameters/IdempotencyKey'
       - $ref: '../core-v1.yaml#/components/parameters/XSource'
@@ -58,6 +59,7 @@
   patch:
     operationId: patchParty
     summary: Edit a party.
+    security: [{bridgeBearer: []}, {}]
     parameters:
       - $ref: '../core-v1.yaml#/components/parameters/IdempotencyKey'
       - $ref: '../core-v1.yaml#/components/parameters/IfMatch'
@@ -124,6 +126,7 @@
   post:
     operationId: addPartyAlias
     summary: Add an alias to a party.
+    security: [{bridgeBearer: []}, {}]
     parameters:
       - $ref: '../core-v1.yaml#/components/parameters/IdempotencyKey'
       - $ref: '../core-v1.yaml#/components/parameters/IfMatch'
@@ -178,6 +181,7 @@
   post:
     operationId: addPartyNumber
     summary: Add a WA number to a party.
+    security: [{bridgeBearer: []}, {}]
     parameters:
       - $ref: '../core-v1.yaml#/components/parameters/IdempotencyKey'
       - $ref: '../core-v1.yaml#/components/parameters/IfMatch'
@@ -232,6 +236,7 @@
   post:
     operationId: addPartyGstCo
     summary: Link a GST company (legal entity) to a party.
+    security: [{bridgeBearer: []}, {}]
     parameters:
       - $ref: '../core-v1.yaml#/components/parameters/IdempotencyKey'
       - $ref: '../core-v1.yaml#/components/parameters/IfMatch'

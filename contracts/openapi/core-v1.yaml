@@ -30,7 +30,9 @@ info:
     Access
     - FR-4: there are no role, party-scope or field-level rules. Any WA-group member or UI user may act (FR-5).
     - FR-1: there are no login, password or session routes. The UI is tailnet-only with no login.
-    - The wa-bridge to core calls carry a bearer token (`bridgeBearer`); a wrong token gives 401 / 1005.
+    - A request with `X-Source: wa` must carry `Authorization: Bearer <token>` (`bridgeBearer`), where the token is the bridge token read from the secret file (the bridge reads `/run/secrets/core_token`). A missing or wrong token gives 401 / 1005 `UNAUTHORIZED` with 0 writes.
+    - A request with `X-Source: ui` carries no token (no login, tailnet-only UI, FR-1).
+    - OpenAPI cannot make a security requirement depend on a header value, so write operations declare `security: [{bridgeBearer: []}, {}]` and the server enforces the `X-Source: wa` rule.
 servers:
   - url: /v1
 
@@ -222,6 +224,7 @@ components:
           format: int64
     TradeCreate:
       type: object
+      additionalProperties: false
       required: [side, pricing_type, trade_type, counterparty_id, commodity_id, qty]
       properties:
         side:
@@ -259,6 +262,7 @@ components:
           format: date
     TradePatch:
       type: object
+      additionalProperties: false
       description: Partial trade edit; every field is optional. Sent with If-Match.
       properties:
         side:
@@ -345,6 +349,7 @@ components:
           description: Re-allot state after the last save; ETag bumps on DONE.
     PartyCreate:
       type: object
+      additionalProperties: false
       required: [code, display_name, legal_entity_id]
       properties:
         code:
@@ -509,7 +514,7 @@ components:
           schema:
             $ref: '#/components/schemas/Problem'
     UNAUTHORIZED:
-      description: '401 / 1005 UNAUTHORIZED: bridge bearer token wrong.'
+      description: '401 / 1005 UNAUTHORIZED: an `X-Source: wa` request without a valid bridge bearer (missing or wrong), or any request that presents a wrong bridge bearer; 0 writes.'
       x-error-codes: [1005]
       content:
         application/problem+json:
@@ -626,6 +631,8 @@ components:
       type: http
       scheme: bearer
       description: >-
-        wa-bridge to core only. The token comes from a secret file. A wrong token
-        gives 401 / 1005 UNAUTHORIZED. The UI is tailnet-only with no login, so this
+        wa-bridge to core only. Required for `X-Source: wa`: the request sends
+        `Authorization: Bearer <token>`, and the token comes from a secret file. A
+        missing or wrong token gives 401 / 1005 UNAUTHORIZED with 0 writes. The UI
+        (`X-Source: ui`) does not send it. The UI is tailnet-only with no login, so this
         scheme is not a global security requirement.

@@ -1,0 +1,64 @@
+date: 2026-11-27T09:59:08Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 GNU/Linux / Ubuntu 24.04.4 LTS (WSL2)
+psql --version: psql (PostgreSQL) 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)
+server: PostgreSQL 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit
+postgresql-16 source: Ubuntu noble apt archive debs (postgresql-16, postgresql-client-16, libpq5 16.15-0ubuntu0.24.04.1),
+  fetched with apt-get download and extracted with dpkg -x (no root on this host); local cluster on localhost:5180, trust auth.
+
+$ bash factory/checks.sh
+toolaah checks in /mnt/c/toolaah-wt/008-u0-5-sql-ledger
+    ... (cargo check/test compile lines elided; 66 test binaries, all "test result: ok", 0 FAILED)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2m 02s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 36.85s
+toolaah checks passed
+exit=0
+
+# First run: script written first, run before any contracts/sql/001x file or lock_order.txt existed.
+# (That run passed the URL before the psql options; the script now uses psql -d <url>, see windows.log.)
+$ bash evidence/U0.5/check_sql.sh postgresql://postgres@localhost:5180/postgres   # before any 001x SQL file exists
+  missing 0010_event_ledger.sql
+FAIL sql_0010_to_0015_apply
+FAIL AT-FR-2-a_event_is_insert_select_only_no_update_delete_grant
+  expected [1] got [0]
+FAIL event_has_hash_chain_before_after_and_reverses_seq
+FAIL ledger_head_single_row
+  msg_claim_lease_ix: []
+FAIL msg_claim_lease_attempt_id_and_in_progress_index
+  msg_claim_lease_ix: []
+FAIL AT-NFR-17-a_lease_t0_plus_62_85_and_sweeper_10s_index
+  outbox_due_ix: []
+FAIL outbox_partial_due_at_index_and_reallot_kind
+FAIL AT-FR-11-a_holding_kind_present
+  expected [1] got [0]
+FAIL metric_latency_has_walkthrough_clock_points
+  expected [1] got [0]
+FAIL ai_attempt_has_claim_key_and_attempt_id
+  expected [4] got [0]
+FAIL roles_toolaah_app_ro_ops_replicator
+  missing lock_order.txt
+FAIL lock_order_file_matches_ledger_section_3
+FAIL claim_acquire_timeout_250ms_documented
+exit=1
+
+# Run after adding 0010-0015 and lock_order.txt.
+$ bash evidence/U0.5/check_sql.sh postgresql://postgres@localhost:5180/postgres
+PASS sql_0010_to_0015_apply
+PASS AT-FR-2-a_event_is_insert_select_only_no_update_delete_grant
+PASS event_has_hash_chain_before_after_and_reverses_seq
+PASS ledger_head_single_row
+PASS msg_claim_lease_attempt_id_and_in_progress_index
+PASS AT-NFR-17-a_lease_t0_plus_62_85_and_sweeper_10s_index
+PASS outbox_partial_due_at_index_and_reallot_kind
+PASS AT-FR-11-a_holding_kind_present
+PASS metric_latency_has_walkthrough_clock_points
+PASS ai_attempt_has_claim_key_and_attempt_id
+PASS roles_toolaah_app_ro_ops_replicator
+PASS lock_order_file_matches_ledger_section_3
+PASS claim_acquire_timeout_250ms_documented
+exit=0
+
+$ grep -n -i -E 'password|float|double precision|numeric|real\b' contracts/sql/001*.sql
+exit=1 (1 = no match)
+
+$ git diff --stat origin/main -- contracts/sql/000*
+exit=0

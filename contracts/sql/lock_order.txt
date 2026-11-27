@@ -1,0 +1,12 @@
+msg_claim
+trade
+receipt
+bar
+allocation
+excess_entry
+doc
+doc_version
+series
+ask
+setting
+ledger_head

@@ -1,0 +1,68 @@
+date: 2026-11-27T09:41:42Z
+os: Microsoft Windows NT 10.0.26300.0 / Microsoft Windows 11 Home Single Language
+shell: Windows PowerShell 5.1.26100.10068 (pwsh 7 is not installed on this host)
+python --version: 3.15.2
+pyyaml: 6.0.4
+
+PS> foreach ($f in "wa","asks","settings","vaults","read","extract") { python -c "import yaml,sys,pathlib; yaml.safe_load(pathlib.Path('contracts/openapi/paths/' + sys.argv[1] + '.yaml').read_text(encoding='utf-8'))" $f; if ($LASTEXITCODE) { exit 1 } }
+exit=0
+
+PS> git diff --name-only origin/main...HEAD
+contracts/openapi/paths/asks.yaml
+contracts/openapi/paths/extract.yaml
+contracts/openapi/paths/read.yaml
+contracts/openapi/paths/settings.yaml
+contracts/openapi/paths/vaults.yaml
+contracts/openapi/paths/wa.yaml
+evidence/U0.3/check_openapi.py
+
+PS> Select-String -Pattern "min(1.5" -SimpleMatch contracts\openapi\paths\extract.yaml
+matches=0
+
+PS> Select-String -Pattern "gpt-[0-9a-z.-]+" -AllMatches <six files> | % Matches | % Value | Sort-Object -Unique
+gpt-6-luna
+
+PS> Select-String -Pattern "qwen|llama|mistral" <six files>
+matches=0
+
+PS> Select-String -Pattern "delivery_method|method_cfg" <six files>
+matches=0
+
+PS> python evidence\U0.3\check_openapi.py
+PASS 1 parse
+PASS 2 only_allowed_files_changed
+PASS 3 top_level_keys_equal_core_refs
+PASS 3 all_refs_resolve
+PASS 4 inbound_elapsed_budget_required
+PASS 4 inbound_202_state_eyes
+PASS 4 inbound_responses
+PASS 4 inbound_codes_3004_3001_3006
+PASS 4 inbound_timings_text
+PASS 4 outbox_wait_ms_25000_no_db
+PASS 4 outbox_item_kind_id
+PASS 4 ack_required
+PASS 4 wa_security_bridgeBearer
+PASS 5 extract_request_ten_fields
+PASS 5 extract_outcome_status_enums
+PASS 5 extract_text_fence_window_local_doc
+PASS 5 extract_no_min_1_5
+PASS 6 ai_chain_default_matches_settings_schema
+PASS 6 only_gpt_6_luna
+PASS 6 no_local_model_name
+PASS 7 patch_if_match_409_428
+PASS 8 collections_in_core_files
+PASS 8 vault_examples
+PASS 8 no_delivery_method_cfg
+PASS 9 asks_answer_any_member
+PASS 10 read_gets
+PASS 10 readyz_503_3001
+PASS 10 limit_max_200
+PASS 11 no_login_routes
+PASS 12 auth_bridge_only
+exit=0
+
+PS> wsl -d Ubuntu -- bash -lc 'bash factory/checks.sh > /tmp/u03-win-checks.log 2>&1; rc=$?; tail -3 /tmp/u03-win-checks.log; exit $rc'
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+toolaah checks passed
+exit=0

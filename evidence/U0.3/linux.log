@@ -1,0 +1,1899 @@
+date: 2026-11-27T09:32:56Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS (WSL2)
+python --version: 3.12.3
+pyyaml: 6.0.1
+
+$ bash factory/checks.sh
+toolaah checks in /mnt/c/toolaah-wt/003-u0-3-openapi-wa
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling serde_core v1.0.229
+    Checking cfg-if v1.0.5
+    Checking smallvec v1.16.6
+   Compiling serde v1.0.229
+   Compiling libc v0.2.191
+    Checking memchr v2.8.3
+   Compiling crossbeam-utils v0.8.23
+    Checking foldhash v0.2.0
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+    Checking log v0.4.35
+   Compiling autocfg v1.5.1
+   Compiling rayon-core v1.13.0
+    Checking itoa v1.0.19
+    Checking hashbrown v0.17.2
+    Checking scopeguard v1.2.0
+    Checking equivalent v1.0.3
+    Checking either v1.19.0
+    Checking stable_deref_trait v1.2.1
+   Compiling parking_lot_core v0.9.12
+    Checking lock_api v0.4.14
+   Compiling thiserror v2.0.21
+   Compiling num-traits v0.2.19
+    Checking simd-adler32 v0.3.10
+   Compiling crc32fast v1.5.6
+    Checking adler2 v2.0.1
+   Compiling version_check v0.9.5
+    Checking typenum v1.20.1
+    Checking miniz_oxide v0.9.1
+    Checking arrayvec v0.7.8
+    Checking zlib-rs v0.6.9
+   Compiling libm v0.2.16
+    Checking once_cell v1.21.4
+    Checking writeable v0.6.4
+    Checking slab v0.4.12
+    Checking pin-project-lite v0.2.18
+    Checking bytes v1.12.2
+    Checking utf_types v1.0.0
+    Checking polycool v0.4.0
+    Checking tinyvec v1.13.3
+    Checking ryu v1.0.23
+   Compiling zmij v1.0.23
+    Checking utf8_iter v1.1.0
+    Checking percent-encoding v2.3.2
+    Checking kurbo v0.13.1
+    Checking siphasher v1.0.4
+   Compiling serde_json v1.0.154
+    Checking futures-core v0.3.34
+    Checking unicode-properties v0.1.5
+   Compiling icu_normalizer_data v2.4.0
+   Compiling icu_properties_data v2.4.0
+    Checking form_urlencoded v1.2.3
+    Checking fnv v1.0.7
+    Checking rustc-hash v2.1.3
+    Checking flate2 v1.1.11
+    Checking utf16_iter v1.1.0
+    Checking miniz_oxide v0.8.9
+    Checking fdeflate v0.3.7
+    Checking bumpalo v3.20.4
+    Checking errno v0.3.15
+    Checking socket2 v0.6.5
+   Compiling syn v3.0.10
+   Compiling syn v2.0.119
+    Checking mio v1.2.5
+    Checking unicode-bidi v0.3.18
+    Checking weezl v0.1.12
+    Checking write16 v1.0.0
+    Checking bitflags v2.13.2
+    Checking litemap v0.8.3
+    Checking parking_lot v0.12.5
+    Checking rayon v1.12.0
+    Checking signal-hook-registry v1.4.8
+    Checking fearless_simd v0.4.1
+    Checking zune-core v0.5.3
+    Checking unicode-normalization v0.1.26
+   Compiling zerocopy v0.8.66
+    Checking png v0.18.1
+    Checking base64 v0.22.1
+    Checking serde_path_to_error v0.1.20
+    Checking zune-jpeg v0.5.15
+    Checking futures-sink v0.3.34
+    Checking fearless_simd v1.3.0
+    Checking hayro-ccitt v0.4.0
+    Checking float-cmp v0.9.0
+    Checking tracing-core v0.1.36
+    Checking hybrid-array v0.4.15
+    Checking core_maths v0.1.1
+   Compiling generic-array v0.14.7
+    Checking aho-corasick v1.1.5
+    Checking byteorder-lite v0.1.0
+    Checking color_quant v1.1.0
+   Compiling proc-macro-hack v0.5.20+deprecated
+    Checking ttf-parser v0.25.1
+   Compiling icu_locale_fallback_data v2.4.0
+    Checking regex-syntax v0.8.12
+    Checking quick-error v2.0.1
+    Checking hayro-ccitt v0.3.0
+    Checking gif v0.14.2
+    Checking image-webp v0.2.4
+   Compiling phf_shared v0.13.1
+    Checking strict-num v0.1.1
+   Compiling slotmap v1.1.1
+    Checking indexmap v2.14.2
+   Compiling fastrand v2.5.0
+    Checking cmov v0.5.4
+    Checking arrayref v0.3.9
+    Checking pxfm v0.1.30
+    Checking cpufeatures v0.3.1
+    Checking unicode-script v0.5.9
+    Checking ctutils v0.4.8
+   Compiling phf_generator v0.13.1
+    Checking crypto-common v0.2.2
+    Checking block-buffer v0.12.1
+   Compiling time-core v0.1.9
+    Checking regex-automata v0.4.19
+   Compiling synstructure v0.14.0
+    Checking unicode-bidi-mirroring v0.4.0
+    Checking unicode-ccc v0.4.0
+    Checking hayro-jpeg2000 v0.3.5
+   Compiling num-conv v0.2.2
+    Checking roxmltree v0.20.0
+    Checking const-oid v0.10.3
+   Compiling heck v0.5.0
+   Compiling rustversion v1.0.23
+    Checking memmap2 v0.9.12
+    Checking digest v0.11.3
+   Compiling time-macros v0.2.32
+    Checking fontconfig-parser v0.5.8
+    Checking xmlwriter v0.1.0
+   Compiling icu_locale_data v2.4.0
+    Checking powerfmt v0.2.1
+    Checking imagesize v0.14.0
+    Checking bit-vec v0.8.0
+   Compiling paste v1.0.15
+    Checking moxcms v0.8.1
+    Checking deranged v0.5.9
+   Compiling icu_collator_data v2.4.0
+   Compiling portable-atomic v1.15.0
+    Checking fontdb v0.23.0
+    Checking num-integer v0.1.47
+    Checking bit-set v0.8.0
+    Checking svgtypes v0.16.2
+    Checking http v1.5.0
+    Checking quick-xml v0.42.0
+    Checking roxmltree v0.21.2
+    Checking simplecss v0.2.2
+   Compiling zerocopy-derive v0.8.66
+   Compiling serde_derive v1.0.229
+   Compiling zerofrom-derive v0.1.8
+   Compiling yoke-derive v0.8.4
+   Compiling thiserror-impl v2.0.21
+   Compiling displaydoc v0.2.7
+   Compiling zerovec-derive v0.11.7
+   Compiling bytemuck_derive v1.12.1
+   Compiling tokio-macros v2.7.2
+   Compiling tracing-attributes v0.1.31
+   Compiling phf_macros v0.13.1
+    Checking hayro-jbig2 v0.3.1
+   Compiling enum-ordinalize-derive v4.4.2
+   Compiling strum_macros v0.27.2
+   Compiling comemo-macros v0.5.1
+    Checking time v0.3.55
+    Checking hayro-syntax v0.7.2
+    Checking tokio v1.54.1
+   Compiling tinystr v0.8.5
+    Checking bytemuck v1.25.2
+    Checking rand_core v0.6.4
+   Compiling unic-langid-impl v0.9.6
+    Checking base64 v0.23.1
+    Checking winnow v0.7.15
+    Checking futures-task v0.3.34
+    Checking zerofrom v0.1.8
+    Checking cobs v0.3.0
+    Checking font-types v0.11.3
+    Checking tiny-skia-path v0.12.0
+    Checking rustybuzz v0.20.1
+   Compiling unic-langid-macros-impl v0.9.6
+    Checking yoke v0.8.4
+   Compiling typst-utils v0.15.1
+    Checking rand_core v0.10.1
+    Checking phf v0.13.1
+    Checking tracing v0.1.44
+    Checking pico-args v0.5.0
+    Checking read-fonts v0.39.2
+    Checking unicode-vo v0.1.0
+    Checking toml_write v0.1.2
+    Checking futures-io v0.3.34
+    Checking linked-hash-map v0.5.6
+    Checking ciborium-io v0.2.2
+    Checking unscanny v0.1.0
+    Checking data-url v0.3.2
+   Compiling getrandom v0.4.3
+    Checking same-file v1.0.6
+   Compiling wasmparser v0.239.0
+    Checking futures-util v0.3.34
+    Checking yaml-rust v0.4.5
+    Checking comemo v0.5.1
+    Checking enum-ordinalize v4.4.2
+    Checking walkdir v2.5.1
+    Checking image v0.25.10
+    Checking zerovec v0.11.9
+    Checking postcard v1.2.0
+    Checking serde_spanned v0.6.9
+    Checking toml_datetime v0.6.11
+    Checking strum v0.27.2
+    Checking usvg v0.47.0
+    Checking bincode v1.3.3
+    Checking quick-xml v0.38.4
+    Checking toml_edit v0.22.27
+    Checking plist v1.10.4
+    Checking fancy-regex v0.16.2
+    Checking num-bigint v0.4.8
+    Checking regex v1.13.2
+    Checking wasmi_core v1.1.0
+    Checking futures-channel v0.3.34
+   Compiling codex v0.3.0
+    Checking thin-vec v0.2.21
+    Checking unsafe-libyaml v0.2.11
+   Compiling rust_decimal v1.43.0
+    Checking semver v1.0.28
+    Checking roman-numerals-rs v3.1.0
+    Checking zerotrie v0.2.5
+    Checking potential_utf v0.1.6
+    Checking chinese-variant v1.1.6
+   Compiling by_address v1.2.1
+    Checking unicode-math-class v0.1.0
+    Checking unicode-segmentation v1.13.3
+    Checking chinese-number v0.7.8
+    Checking syntect v5.3.0
+    Checking wasmi_ir v1.1.0
+    Checking half v2.7.1
+    Checking ppv-lite86 v0.2.21
+   Compiling palette_derive v0.7.7
+    Checking icu_collections v2.4.0
+    Checking toml v0.8.23
+    Checking icu_locale_core v2.4.0
+    Checking serde_yaml v0.9.34+deprecated
+    Checking ciborium-ll v0.2.2
+    Checking rand_chacha v0.3.1
+    Checking citationberg v0.7.0
+    Checking unic-langid-macros v0.9.6
+    Checking ciborium v0.2.2
+    Checking skrifa v0.42.1
+    Checking tokio-util v0.7.20
+    Checking ecow v0.2.6
+    Checking typst-timing v0.15.1
+    Checking rand v0.8.8
+    Checking http-body v1.1.0
+    Checking crypto-common v0.1.7
+    Checking palette_math v0.7.7
+    Checking icu_provider v2.4.0
+    Checking approx v0.5.1
+    Checking unic-langid v0.9.6
+    Checking csv-core v0.1.13
+   Compiling shlex v2.0.1
+   Compiling icu_segmenter_data v2.4.0
+   Compiling find-msvc-tools v0.1.16
+    Checking spin v0.9.9
+    Checking wasmi_collections v1.1.0
+   Compiling object v0.39.1
+    Checking mutate_once v0.1.2
+   Compiling httparse v1.10.1
+    Checking kamadak-exif v0.6.2
+   Compiling cc v1.12.0
+    Checking csv v1.4.0
+    Checking typst-syntax v0.15.1
+    Checking lipsum v0.9.1
+    Checking biblatex v0.12.0
+    Checking two-face v0.4.5
+    Checking color v0.3.3
+   Compiling typst-macros v0.15.1
+    Checking icu_properties v2.4.0
+    Checking icu_normalizer v2.4.0
+    Checking icu_locale_fallback v2.4.0
+    Checking sha2 v0.11.2
+    Checking typst-assets v0.15.1
+    Checking euclid v0.22.14
+    Checking typed-arena v2.0.2
+    Checking wasmi v1.1.0
+    Checking palette v0.7.7
+    Checking tower-service v0.3.3
+    Checking glidesort v0.1.2
+    Checking try-lock v0.2.5
+    Checking linebender_resource_handle v0.1.1
+    Checking atomic-waker v1.1.2
+    Checking hayro-postscript v0.2.0
+    Checking az v1.3.0
+    Checking icu_locale v2.4.0
+    Checking want v0.3.2
+    Checking h2 v0.4.21
+    Checking peniko v0.6.1
+    Checking hayro-cmap v0.1.1
+    Checking guillotiere v0.7.0
+    Checking block-padding v0.3.3
+    Checking sync_wrapper v1.0.2
+    Checking tower-layer v0.3.3
+    Checking httpdate v1.0.3
+    Checking icu_segmenter v2.4.0
+    Checking inout v0.1.4
+    Checking hayro-interpret v0.7.0
+    Checking icu_provider_blob v2.4.0
+    Checking http-body-util v0.1.5
+    Checking chacha20 v0.10.2
+    Checking mime v0.3.18
+    Checking vello_common v0.0.8
+    Checking hypher v0.1.8
+    Checking tower v0.5.3
+    Checking serde_urlencoded v0.7.1
+    Checking idna_adapter v1.2.2
+    Checking icu_collator v2.4.0
+    Checking rand v0.10.4
+    Checking cipher v0.4.4
+    Checking axum-core v0.5.6
+    Checking pic-scale v0.7.14
+    Checking block-buffer v0.10.4
+    Checking stringprep v0.1.5
+    Checking idna v1.1.0
+    Checking matchit v0.8.4
+    Checking allocator-api2 v0.2.22
+    Checking digest v0.10.7
+   Compiling stacker v0.1.25
+    Checking write-fonts v0.48.1
+   Compiling constant_time_eq v0.6.2
+   Compiling encoding_rs v0.8.44
+    Checking pdf-writer v0.15.0
+    Checking hashbrown v0.16.1
+    Checking url v2.5.9
+    Checking parking v2.2.1
+    Checking vello_cpu v0.0.8
+    Checking cpufeatures v0.2.17
+    Checking crc-catalog v2.5.0
+    Checking event-listener v5.4.2
+    Checking tokio-stream v0.1.19
+    Checking hashlink v0.11.1
+   Compiling ar_archive_writer v0.5.5
+    Checking crc v3.4.0
+    Checking tiny-skia v0.12.0
+    Checking rgb v0.8.53
+   Compiling zeroize_derive v1.5.0
+    Checking hmac v0.13.0
+    Checking hayro-write v0.7.0
+    Checking futures-intrusive v0.5.0
+    Checking crossbeam-queue v0.3.14
+    Checking xmp-writer v0.3.3
+    Checking core_detect v1.0.0
+    Checking pom v1.1.0
+   Compiling multiversion_no_op v1.0.0
+    Checking hayro-svg v0.7.0
+    Checking simdutf8 v0.1.5
+    Checking aes v0.8.4
+   Compiling psm v0.1.32
+    Checking sha2 v0.10.9
+    Checking hkdf v0.13.0
+    Checking md-5 v0.10.6
+    Checking ecb v0.1.2
+    Checking cbc v0.1.2
+    Checking hayro v0.7.1
+    Checking hyper v1.13.0
+    Checking resvg v0.47.0
+    Checking md-5 v0.11.0
+    Checking zopfli v0.8.4
+    Checking atoi v2.0.0
+    Checking whoami v2.1.3
+    Checking nom v8.0.0
+    Checking typed-path v0.13.0
+    Checking hayagriva v0.10.1
+    Checking sqlx-core v0.9.1
+    Checking hex v0.4.3
+   Compiling toolaah-core-bin v0.1.0 (/mnt/c/toolaah-wt/003-u0-3-openapi-wa/crates/toolaah-core-bin)
+    Checking dotenvy v0.15.7
+    Checking subsetter v0.2.6
+    Checking rangemap v1.9.0
+    Checking byteorder v1.5.0
+   Compiling toolaah-ai-adapter v0.1.0 (/mnt/c/toolaah-wt/003-u0-3-openapi-wa/toolaah-ai-adapter)
+    Checking type1-encoding-parser v0.1.1
+    Checking adobe-cmap-parser v0.4.1
+    Checking euclid v0.20.14
+   Compiling toolaah-alloc v0.1.0 (/mnt/c/toolaah-wt/003-u0-3-openapi-wa/crates/toolaah-alloc)
+   Compiling toolaah-settings v0.1.0 (/mnt/c/toolaah-wt/003-u0-3-openapi-wa/crates/toolaah-settings)
+   Compiling toolaah-delivery v0.1.0 (/mnt/c/toolaah-wt/003-u0-3-openapi-wa/crates/toolaah-delivery)
+    Checking zeroize v1.9.2
+   Compiling toolaah-asks v0.1.0 (/mnt/c/toolaah-wt/003-u0-3-openapi-wa/crates/toolaah-asks)
+   Compiling toolaah-metrics v0.1.0 (/mnt/c/toolaah-wt/003-u0-3-openapi-wa/crates/toolaah-metrics)
+    Checking zip v9.8.2
+    Checking krilla v0.8.2
+   Compiling toolaah-render v0.1.0 (/mnt/c/toolaah-wt/003-u0-3-openapi-wa/crates/toolaah-render)
+    Checking lopdf v0.42.0
+    Checking postscript v0.14.1
+    Checking hyper-util v0.1.21
+   Compiling toolaah-ingest v0.1.0 (/mnt/c/toolaah-wt/003-u0-3-openapi-wa/crates/toolaah-ingest)
+   Compiling toolaah-wa-flow v0.1.0 (/mnt/c/toolaah-wt/003-u0-3-openapi-wa/crates/toolaah-wa-flow)
+   Compiling toolaah-vault v0.1.0 (/mnt/c/toolaah-wt/003-u0-3-openapi-wa/crates/toolaah-vault)
+    Checking axum v0.8.9
+    Checking sqlx-postgres v0.9.1
+    Checking typst-library v0.15.1
+   Compiling toolaah-recon v0.1.0 (/mnt/c/toolaah-wt/003-u0-3-openapi-wa/crates/toolaah-recon)
+   Compiling toolaah-db v0.1.0 (/mnt/c/toolaah-wt/003-u0-3-openapi-wa/crates/toolaah-db)
+   Compiling toolaah-api v0.1.0 (/mnt/c/toolaah-wt/003-u0-3-openapi-wa/crates/toolaah-api)
+    Checking krilla-svg v0.8.1
+   Compiling toolaah-ledger v0.1.0 (/mnt/c/toolaah-wt/003-u0-3-openapi-wa/crates/toolaah-ledger)
+   Compiling toolaah-excess v0.1.0 (/mnt/c/toolaah-wt/003-u0-3-openapi-wa/crates/toolaah-excess)
+   Compiling toolaah-trade v0.1.0 (/mnt/c/toolaah-wt/003-u0-3-openapi-wa/crates/toolaah-trade)
+   Compiling toolaah-read v0.1.0 (/mnt/c/toolaah-wt/003-u0-3-openapi-wa/crates/toolaah-read)
+   Compiling toolaah-tax v0.1.0 (/mnt/c/toolaah-wt/003-u0-3-openapi-wa/crates/toolaah-tax)
+   Compiling toolaah-wa-parse v0.1.0 (/mnt/c/toolaah-wt/003-u0-3-openapi-wa/crates/toolaah-wa-parse)
+   Compiling toolaah-e2e v0.1.0 (/mnt/c/toolaah-wt/003-u0-3-openapi-wa/tests/e2e)
+   Compiling toolaah-pricing v0.1.0 (/mnt/c/toolaah-wt/003-u0-3-openapi-wa/crates/toolaah-pricing)
+   Compiling toolaah-alloc-engine v0.1.0 (/mnt/c/toolaah-wt/003-u0-3-openapi-wa/crates/toolaah-alloc-engine)
+   Compiling toolaah-party v0.1.0 (/mnt/c/toolaah-wt/003-u0-3-openapi-wa/crates/toolaah-party)
+    Checking infer v0.19.0
+   Compiling toolaah-idem v0.1.0 (/mnt/c/toolaah-wt/003-u0-3-openapi-wa/crates/toolaah-idem)
+   Compiling toolaah-stock v0.1.0 (/mnt/c/toolaah-wt/003-u0-3-openapi-wa/crates/toolaah-stock)
+   Compiling toolaah-docs v0.1.0 (/mnt/c/toolaah-wt/003-u0-3-openapi-wa/crates/toolaah-docs)
+    Checking cff-parser v0.2.0
+   Compiling toolaah-sheet v0.1.0 (/mnt/c/toolaah-wt/003-u0-3-openapi-wa/crates/toolaah-sheet)
+   Compiling toolaah-do v0.1.0 (/mnt/c/toolaah-wt/003-u0-3-openapi-wa/crates/toolaah-do)
+   Compiling toolaah-outbox v0.1.0 (/mnt/c/toolaah-wt/003-u0-3-openapi-wa/crates/toolaah-outbox)
+   Compiling toolaah-commodity v0.1.0 (/mnt/c/toolaah-wt/003-u0-3-openapi-wa/crates/toolaah-commodity)
+   Compiling toolaah-notify v0.1.0 (/mnt/c/toolaah-wt/003-u0-3-openapi-wa/crates/toolaah-notify)
+    Checking pdf-extract v0.12.1
+    Checking sqlx v0.9.1
+    Checking rust_xlsxwriter v0.104.0
+    Checking typst-layout v0.15.1
+    Checking typst-eval v0.15.1
+    Checking typst-svg v0.15.1
+    Checking typst-pdf v0.15.1
+    Checking typst-html v0.15.1
+    Checking typst-realize v0.15.1
+    Checking typst v0.15.1
+warning: unused dependency `axum`
+ --> toolaah-ai-adapter/Cargo.toml:9:1
+  |
+9 | axum = { workspace = true }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `axum`
+warning: unused dependency `sha2`
+  --> toolaah-ai-adapter/Cargo.toml:13:1
+   |
+13 | sha2 = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `sha2`
+warning: `toolaah-ai-adapter` (manifest) generated 2 warnings
+warning: unused dependency `tokio`
+ --> crates/toolaah-alloc/Cargo.toml:8:1
+  |
+8 | tokio = { workspace = true }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `tokio`
+warning: `toolaah-alloc` (manifest) generated 1 warning
+warning: unused dependency `arrayvec`
+ --> crates/toolaah-alloc-engine/Cargo.toml:8:1
+  |
+8 | arrayvec = { workspace = true }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `arrayvec`
+warning: unused dependency `bumpalo`
+ --> crates/toolaah-alloc-engine/Cargo.toml:9:1
+  |
+9 | bumpalo = { workspace = true }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+help: consider removing the dependency on `bumpalo`
+warning: `toolaah-alloc-engine` (manifest) generated 2 warnings
+warning: unused dependency `axum`
+ --> crates/toolaah-api/Cargo.toml:8:1
+  |
+8 | axum = { workspace = true }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `axum`
+warning: `toolaah-api` (manifest) generated 1 warning
+warning: unused dependency `axum`
+ --> crates/toolaah-core-bin/Cargo.toml:8:1
+  |
+8 | axum = { workspace = true }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `axum`
+warning: `toolaah-core-bin` (manifest) generated 1 warning
+warning: unused dependency `sqlx`
+ --> crates/toolaah-db/Cargo.toml:8:1
+  |
+8 | sqlx = { workspace = true }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `sqlx`
+warning: `toolaah-db` (manifest) generated 1 warning
+warning: unused dependency `sha2`
+ --> crates/toolaah-docs/Cargo.toml:8:1
+  |
+8 | sha2 = { workspace = true }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `sha2`
+warning: `toolaah-docs` (manifest) generated 1 warning
+warning: unused dependency `arrayvec`
+ --> crates/toolaah-excess/Cargo.toml:8:1
+  |
+8 | arrayvec = { workspace = true }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `arrayvec`
+warning: `toolaah-excess` (manifest) generated 1 warning
+warning: unused dependency `arrayvec`
+ --> crates/toolaah-idem/Cargo.toml:8:1
+  |
+8 | arrayvec = { workspace = true }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `arrayvec`
+warning: unused dependency `sha2`
+ --> crates/toolaah-idem/Cargo.toml:9:1
+  |
+9 | sha2 = { workspace = true }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+help: consider removing the dependency on `sha2`
+warning: unused dependency `tokio`
+  --> crates/toolaah-idem/Cargo.toml:10:1
+   |
+10 | tokio = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `tokio`
+warning: `toolaah-idem` (manifest) generated 3 warnings
+warning: unused dependency `bumpalo`
+ --> crates/toolaah-ingest/Cargo.toml:8:1
+  |
+8 | bumpalo = { workspace = true }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `bumpalo`
+warning: unused dependency `pdf-extract`
+ --> crates/toolaah-ingest/Cargo.toml:9:1
+  |
+9 | pdf-extract = { workspace = true }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+help: consider removing the dependency on `pdf-extract`
+warning: unused dependency `regex`
+  --> crates/toolaah-ingest/Cargo.toml:10:1
+   |
+10 | regex = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `regex`
+warning: `toolaah-ingest` (manifest) generated 3 warnings
+warning: unused dependency `bumpalo`
+ --> crates/toolaah-ledger/Cargo.toml:8:1
+  |
+8 | bumpalo = { workspace = true }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `bumpalo`
+warning: unused dependency `sha2`
+ --> crates/toolaah-ledger/Cargo.toml:9:1
+  |
+9 | sha2 = { workspace = true }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+help: consider removing the dependency on `sha2`
+warning: `toolaah-ledger` (manifest) generated 2 warnings
+warning: unused dependency `tokio`
+ --> crates/toolaah-outbox/Cargo.toml:8:1
+  |
+8 | tokio = { workspace = true }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `tokio`
+warning: `toolaah-outbox` (manifest) generated 1 warning
+warning: unused dependency `arrayvec`
+ --> crates/toolaah-pricing/Cargo.toml:8:1
+  |
+8 | arrayvec = { workspace = true }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `arrayvec`
+warning: `toolaah-pricing` (manifest) generated 1 warning
+warning: unused dependency `tokio`
+ --> crates/toolaah-read/Cargo.toml:8:1
+  |
+8 | tokio = { workspace = true }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `tokio`
+warning: `toolaah-read` (manifest) generated 1 warning
+warning: unused dependency `rust_xlsxwriter`
+ --> crates/toolaah-render/Cargo.toml:9:1
+  |
+9 | rust_xlsxwriter = { workspace = true }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `rust_xlsxwriter`
+warning: unused dependency `typst`
+  --> crates/toolaah-render/Cargo.toml:11:1
+   |
+11 | typst = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `typst`
+warning: unused dependency `typst-pdf`
+  --> crates/toolaah-render/Cargo.toml:12:1
+   |
+12 | typst-pdf = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `typst-pdf`
+warning: `toolaah-render` (manifest) generated 3 warnings
+warning: unused dependency `serde`
+ --> crates/toolaah-settings/Cargo.toml:8:1
+  |
+8 | serde = { workspace = true }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `serde`
+warning: unused dependency `serde_json`
+ --> crates/toolaah-settings/Cargo.toml:9:1
+  |
+9 | serde_json = { workspace = true }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+help: consider removing the dependency on `serde_json`
+warning: `toolaah-settings` (manifest) generated 2 warnings
+warning: unused dependency `smallvec`
+ --> crates/toolaah-stock/Cargo.toml:8:1
+  |
+8 | smallvec = { workspace = true }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `smallvec`
+warning: `toolaah-stock` (manifest) generated 1 warning
+warning: unused dependency `bumpalo`
+ --> crates/toolaah-trade/Cargo.toml:8:1
+  |
+8 | bumpalo = { workspace = true }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `bumpalo`
+warning: `toolaah-trade` (manifest) generated 1 warning
+warning: unused dependency `tokio`
+ --> crates/toolaah-wa-flow/Cargo.toml:8:1
+  |
+8 | tokio = { workspace = true }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `tokio`
+warning: `toolaah-wa-flow` (manifest) generated 1 warning
+warning: unused dependency `arrayvec`
+ --> crates/toolaah-wa-parse/Cargo.toml:8:1
+  |
+8 | arrayvec = { workspace = true }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `arrayvec`
+warning: unused dependency `bumpalo`
+ --> crates/toolaah-wa-parse/Cargo.toml:9:1
+  |
+9 | bumpalo = { workspace = true }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+help: consider removing the dependency on `bumpalo`
+warning: unused dependency `regex`
+  --> crates/toolaah-wa-parse/Cargo.toml:10:1
+   |
+10 | regex = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `regex`
+warning: `toolaah-wa-parse` (manifest) generated 3 warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2m 59s
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling cfg-if v1.0.5
+   Compiling smallvec v1.16.6
+   Compiling memchr v2.8.3
+   Compiling scopeguard v1.2.0
+   Compiling futures-core v0.3.34
+   Compiling anstyle v1.0.14
+   Compiling itoa v1.0.19
+   Compiling quote v1.0.47
+   Compiling serde_core v1.0.229
+   Compiling libc v0.2.191
+   Compiling serde v1.0.229
+   Compiling parking_lot_core v0.9.12
+   Compiling crossbeam-utils v0.8.23
+   Compiling lock_api v0.4.14
+   Compiling either v1.19.0
+   Compiling foldhash v0.2.0
+   Compiling log v0.4.35
+   Compiling predicates-core v1.0.10
+   Compiling mockall_derive v0.15.0
+   Compiling num-traits v0.2.19
+   Compiling equivalent v1.0.3
+   Compiling mockall v0.15.0
+   Compiling termtree v0.5.1
+   Compiling fragile v2.1.0
+   Compiling crossbeam-epoch v0.9.21
+   Compiling hashbrown v0.17.2
+   Compiling predicates-tree v1.0.13
+   Compiling predicates v3.1.4
+   Compiling once_cell v1.21.4
+   Compiling downcast v0.11.0
+   Compiling simd-adler32 v0.3.10
+   Compiling adler2 v2.0.1
+   Compiling crossbeam-deque v0.8.8
+   Compiling zmij v1.0.23
+   Compiling miniz_oxide v0.9.1
+   Compiling rayon-core v1.13.0
+   Compiling pin-project-lite v0.2.18
+   Compiling stable_deref_trait v1.2.1
+   Compiling syn v3.0.10
+   Compiling syn v2.0.119
+   Compiling serde_json v1.0.154
+   Compiling bytes v1.12.2
+   Compiling typenum v1.20.1
+   Compiling arrayvec v0.7.8
+   Compiling thiserror v2.0.21
+   Compiling errno v0.3.15
+   Compiling socket2 v0.6.5
+   Compiling parking_lot v0.12.5
+   Compiling rayon v1.12.0
+   Compiling signal-hook-registry v1.4.8
+   Compiling mio v1.2.5
+   Compiling fnv v1.0.7
+   Compiling cpufeatures v0.3.1
+   Compiling crc32fast v1.5.6
+   Compiling slab v0.4.12
+   Compiling zlib-rs v0.6.9
+   Compiling bitflags v2.13.2
+   Compiling percent-encoding v2.3.2
+   Compiling writeable v0.6.4
+   Compiling libm v0.2.16
+   Compiling litemap v0.8.3
+   Compiling ryu v1.0.23
+   Compiling bumpalo v3.20.4
+   Compiling form_urlencoded v1.2.3
+   Compiling zerocopy v0.8.66
+   Compiling rand_core v0.10.1
+   Compiling regex-syntax v0.8.12
+   Compiling aho-corasick v1.1.5
+   Compiling utf_types v1.0.0
+   Compiling tinyvec v1.13.3
+   Compiling getrandom v0.4.3
+   Compiling siphasher v1.0.4
+   Compiling unicode-properties v0.1.5
+   Compiling hybrid-array v0.4.15
+   Compiling utf8_iter v1.1.0
+   Compiling serde_path_to_error v0.1.20
+   Compiling polycool v0.4.0
+   Compiling cmov v0.5.4
+   Compiling same-file v1.0.6
+   Compiling ciborium-io v0.2.2
+   Compiling futures-sink v0.3.34
+   Compiling unicode-bidi v0.3.18
+   Compiling indexmap v2.14.2
+   Compiling ctutils v0.4.8
+   Compiling crypto-common v0.2.2
+   Compiling block-buffer v0.12.1
+   Compiling kurbo v0.13.1
+   Compiling walkdir v2.5.1
+   Compiling core_maths v0.1.1
+   Compiling unicode-normalization v0.1.26
+   Compiling tracing-core v0.1.36
+   Compiling const-oid v0.10.3
+   Compiling regex-automata v0.4.19
+   Compiling icu_normalizer_data v2.4.0
+   Compiling icu_properties_data v2.4.0
+   Compiling utf16_iter v1.1.0
+   Compiling synstructure v0.14.0
+   Compiling write16 v1.0.0
+   Compiling digest v0.11.3
+   Compiling weezl v0.1.12
+   Compiling ttf-parser v0.25.1
+   Compiling flate2 v1.1.11
+   Compiling chacha20 v0.10.2
+   Compiling rustc-hash v2.1.3
+   Compiling base64 v0.22.1
+   Compiling miniz_oxide v0.8.9
+   Compiling fdeflate v0.3.7
+   Compiling fearless_simd v0.4.1
+   Compiling zune-core v0.5.3
+   Compiling rand v0.10.4
+   Compiling futures-task v0.3.34
+   Compiling futures-io v0.3.34
+   Compiling sha2 v0.11.2
+   Compiling futures-channel v0.3.34
+   Compiling zune-jpeg v0.5.15
+   Compiling png v0.18.1
+   Compiling futures-util v0.3.34
+   Compiling fearless_simd v1.3.0
+   Compiling hayro-ccitt v0.4.0
+   Compiling http v1.5.0
+   Compiling float-cmp v0.9.0
+   Compiling zerocopy-derive v0.8.66
+   Compiling tracing-attributes v0.1.31
+   Compiling byteorder-lite v0.1.0
+   Compiling serde_derive v1.0.229
+   Compiling async-trait v0.1.92
+   Compiling zerofrom-derive v0.1.8
+   Compiling yoke-derive v0.8.4
+   Compiling thiserror-impl v2.0.21
+   Compiling tokio-macros v2.7.2
+   Compiling displaydoc v0.2.7
+   Compiling zerovec-derive v0.11.7
+   Compiling bytemuck_derive v1.12.1
+   Compiling regex v1.13.2
+   Compiling hayro-jpeg2000 v0.3.5
+   Compiling color_quant v1.1.0
+   Compiling tracing v0.1.44
+   Compiling tokio v1.54.1
+   Compiling quick-error v2.0.1
+   Compiling hayro-ccitt v0.3.0
+   Compiling icu_locale_fallback_data v2.4.0
+   Compiling image-webp v0.2.4
+   Compiling gif v0.14.2
+   Compiling zerofrom v0.1.8
+   Compiling tinystr v0.8.5
+   Compiling strict-num v0.1.1
+   Compiling generic-array v0.14.7
+   Compiling yoke v0.8.4
+   Compiling cobs v0.3.0
+   Compiling phf_shared v0.13.1
+   Compiling arrayref v0.3.9
+   Compiling rustix v1.1.6
+   Compiling core_detect v1.0.0
+   Compiling pxfm v0.1.30
+   Compiling unicode-script v0.5.9
+   Compiling bytemuck v1.25.2
+   Compiling phf_generator v0.13.1
+   Compiling slotmap v1.1.1
+   Compiling unic-langid-impl v0.9.6
+   Compiling font-types v0.11.3
+   Compiling tiny-skia-path v0.12.0
+   Compiling rustversion v1.0.23
+   Compiling http-body v1.1.0
+   Compiling linux-raw-sys v0.12.1
+   Compiling num-conv v0.2.2
+   Compiling read-fonts v0.39.2
+   Compiling unicode-bidi-mirroring v0.4.0
+   Compiling unicode-ccc v0.4.0
+   Compiling zerovec v0.11.9
+   Compiling postcard v1.2.0
+   Compiling time-core v0.1.9
+   Compiling roxmltree v0.20.0
+   Compiling rustybuzz v0.20.1
+   Compiling unic-langid-macros-impl v0.9.6
+   Compiling phf_macros v0.13.1
+   Compiling time-macros v0.2.32
+   Compiling fontconfig-parser v0.5.8
+   Compiling alloca v0.4.0
+   Compiling moxcms v0.8.1
+   Compiling memmap2 v0.9.12
+   Compiling xmlwriter v0.1.0
+   Compiling gimli v0.34.0
+   Compiling zerotrie v0.2.5
+   Compiling potential_utf v0.1.6
+   Compiling icu_locale_core v2.4.0
+   Compiling icu_collections v2.4.0
+   Compiling half v2.7.1
+   Compiling hayro-jbig2 v0.3.1
+   Compiling fastrand v2.5.0
+   Compiling ciborium-ll v0.2.2
+   Compiling imagesize v0.14.0
+   Compiling powerfmt v0.2.1
+   Compiling clap_lex v1.1.2
+   Compiling bit-vec v0.8.0
+   Compiling tokio-util v0.7.20
+   Compiling deranged v0.5.9
+   Compiling ciborium v0.2.2
+   Compiling try-lock v0.2.5
+   Compiling tower-service v0.3.3
+   Compiling plotters-backend v0.3.7
+   Compiling atomic-waker v1.1.2
+   Compiling hayro-syntax v0.7.2
+   Compiling want v0.3.2
+   Compiling icu_collator_data v2.4.0
+   Compiling icu_provider v2.4.0
+   Compiling plotters-svg v0.3.7
+   Compiling addr2line v0.27.1
+   Compiling bit-set v0.8.0
+   Compiling h2 v0.4.21
+   Compiling time v0.3.55
+   Compiling clap_builder v4.6.10
+   Compiling portable-atomic v1.15.0
+   Compiling phf v0.13.1
+   Compiling unic-langid-macros v0.9.6
+   Compiling tempfile v3.27.0
+   Compiling fontdb v0.23.0
+   Compiling httparse v1.10.1
+   Compiling icu_properties v2.4.0
+   Compiling icu_normalizer v2.4.0
+   Compiling icu_locale_fallback v2.4.0
+   Compiling strum_macros v0.27.2
+   Compiling serde_spanned v0.6.9
+   Compiling toml_datetime v0.6.11
+   Compiling enum-ordinalize-derive v4.4.2
+   Compiling comemo-macros v0.5.1
+   Compiling svgtypes v0.16.2
+   Compiling num-integer v0.1.47
+   Compiling wait-timeout v0.2.1
+   Compiling skrifa v0.42.1
+   Compiling simplecss v0.2.2
+   Compiling itertools v0.13.0
+   Compiling object v0.40.0
+   Compiling roxmltree v0.21.2
+   Compiling quick-xml v0.42.0
+   Compiling pico-args v0.5.0
+   Compiling idna_adapter v1.2.2
+   Compiling cast v0.3.0
+   Compiling unicode-vo v0.1.0
+   Compiling bit-vec v0.10.2
+   Compiling toml_write v0.1.2
+   Compiling idna v1.1.0
+   Compiling quick-error v1.2.3
+   Compiling data-url v0.3.2
+   Compiling sync_wrapper v1.0.2
+   Compiling rustc-demangle v0.1.28
+   Compiling tower-layer v0.3.3
+   Compiling httpdate v1.0.3
+   Compiling unscanny v0.1.0
+   Compiling linked-hash-map v0.5.6
+   Compiling base64 v0.23.1
+   Compiling winnow v0.7.15
+   Compiling rand_core v0.6.4
+   Compiling yaml-rust v0.4.5
+   Compiling typst-utils v0.15.1
+   Compiling wasmparser v0.239.0
+   Compiling usvg v0.47.0
+   Compiling bit-set v0.11.1
+   Compiling plist v1.10.4
+   Compiling rusty-fork v0.3.1
+   Compiling comemo v0.5.1
+   Compiling enum-ordinalize v4.4.2
+   Compiling criterion-plot v0.8.2
+   Compiling strum v0.27.2
+   Compiling hyper v1.13.0
+   Compiling clap v4.6.10
+   Compiling num-bigint v0.4.8
+   Compiling url v2.5.9
+   Compiling unic-langid v0.9.6
+   Compiling image v0.25.10
+   Compiling toml_edit v0.22.27
+   Compiling icu_locale_data v2.4.0
+   Compiling fancy-regex v0.16.2
+   Compiling plotters v0.3.7
+   Compiling ppv-lite86 v0.2.21
+   Compiling tinytemplate v1.2.1
+   Compiling quick-xml v0.38.4
+   Compiling bincode v1.3.3
+   Compiling http-body-util v0.1.5
+   Compiling wasmi_core v1.1.0
+   Compiling rand_xorshift v0.5.0
+   Compiling page_size v0.6.0
+   Compiling backtrace v0.3.77
+   Compiling unicode-math-class v0.1.0
+   Compiling unsafe-libyaml v0.2.11
+   Compiling rustc-hash v1.1.0
+   Compiling oorandom v11.1.5
+   Compiling anes v0.1.6
+   Compiling thin-vec v0.2.21
+   Compiling mime v0.3.18
+   Compiling roman-numerals-rs v3.1.0
+   Compiling semver v1.0.28
+   Compiling chinese-variant v1.1.6
+   Compiling lazy_static v1.5.1
+   Compiling mintex v0.1.4
+   Compiling thousands v0.2.0
+   Compiling unicode-segmentation v1.13.3
+   Compiling unarray v0.1.4
+   Compiling citationberg v0.7.0
+   Compiling serde_yaml v0.9.34+deprecated
+   Compiling wasmi_ir v1.1.0
+   Compiling dhat v0.3.3
+   Compiling proptest v1.12.0
+   Compiling chinese-number v0.7.8
+   Compiling axum-core v0.5.6
+   Compiling biblatex v0.12.0
+   Compiling palette_derive v0.7.7
+   Compiling criterion v0.8.2
+   Compiling toml v0.8.23
+   Compiling syntect v5.3.0
+   Compiling rand_chacha v0.3.1
+   Compiling hyper-util v0.1.21
+   Compiling icu_locale v2.4.0
+   Compiling icu_collator v2.4.0
+   Compiling rand v0.8.8
+   Compiling tower v0.5.3
+   Compiling ecow v0.2.6
+   Compiling serde_urlencoded v0.7.1
+   Compiling typst-timing v0.15.1
+   Compiling crypto-common v0.1.7
+   Compiling palette_math v0.7.7
+   Compiling approx v0.5.1
+   Compiling csv-core v0.1.13
+   Compiling matchit v0.8.4
+   Compiling spin v0.9.9
+   Compiling wasmi_collections v1.1.0
+   Compiling mutate_once v0.1.2
+   Compiling object v0.39.1
+   Compiling two-face v0.4.5
+   Compiling kamadak-exif v0.6.2
+   Compiling palette v0.7.7
+   Compiling axum v0.8.9
+   Compiling csv v1.4.0
+   Compiling typst-syntax v0.15.1
+   Compiling lipsum v0.9.1
+   Compiling codex v0.3.0
+   Compiling hayagriva v0.10.1
+   Compiling rust_decimal v1.43.0
+   Compiling typst-macros v0.15.1
+   Compiling color v0.3.3
+   Compiling typst-assets v0.15.1
+   Compiling euclid v0.22.14
+   Compiling linebender_resource_handle v0.1.1
+   Compiling hayro-postscript v0.2.0
+   Compiling glidesort v0.1.2
+   Compiling typed-arena v2.0.2
+   Compiling az v1.3.0
+   Compiling guillotiere v0.7.0
+   Compiling hayro-cmap v0.1.1
+   Compiling peniko v0.6.1
+   Compiling icu_segmenter_data v2.4.0
+   Compiling block-padding v0.3.3
+   Compiling wasmi v1.1.0
+   Compiling stringprep v0.1.5
+   Compiling inout v0.1.4
+   Compiling icu_segmenter v2.4.0
+   Compiling vello_common v0.0.8
+   Compiling hayro-interpret v0.7.0
+   Compiling icu_provider_blob v2.4.0
+   Compiling hypher v0.1.8
+   Compiling cipher v0.4.4
+   Compiling pic-scale v0.7.14
+   Compiling block-buffer v0.10.4
+   Compiling allocator-api2 v0.2.22
+   Compiling digest v0.10.7
+   Compiling write-fonts v0.48.1
+   Compiling constant_time_eq v0.6.2
+   Compiling hashbrown v0.16.1
+   Compiling encoding_rs v0.8.44
+   Compiling pdf-writer v0.15.0
+   Compiling vello_cpu v0.0.8
+   Compiling parking v2.2.1
+   Compiling ar_archive_writer v0.5.5
+   Compiling cpufeatures v0.2.17
+   Compiling crc-catalog v2.5.0
+   Compiling crc v3.4.0
+   Compiling event-listener v5.4.2
+   Compiling hashlink v0.11.1
+   Compiling tokio-stream v0.1.19
+   Compiling tiny-skia v0.12.0
+   Compiling hayro-write v0.7.0
+   Compiling rgb v0.8.53
+   Compiling zeroize_derive v1.5.0
+   Compiling psm v0.1.32
+   Compiling hmac v0.13.0
+   Compiling hayro-svg v0.7.0
+   Compiling hayro v0.7.1
+   Compiling futures-intrusive v0.5.0
+   Compiling typst-library v0.15.1
+   Compiling crossbeam-queue v0.3.14
+   Compiling xmp-writer v0.3.3
+   Compiling pom v1.1.0
+   Compiling simdutf8 v0.1.5
+   Compiling sqlx-core v0.9.1
+   Compiling resvg v0.47.0
+   Compiling hkdf v0.13.0
+   Compiling zeroize v1.9.2
+   Compiling aes v0.8.4
+   Compiling sha2 v0.10.9
+   Compiling md-5 v0.10.6
+   Compiling ecb v0.1.2
+   Compiling stacker v0.1.25
+   Compiling cbc v0.1.2
+   Compiling md-5 v0.11.0
+   Compiling subsetter v0.2.6
+   Compiling zopfli v0.8.4
+   Compiling atoi v2.0.0
+   Compiling whoami v2.1.3
+   Compiling nom v8.0.0
+   Compiling hex v0.4.3
+   Compiling rangemap v1.9.0
+   Compiling dotenvy v0.15.7
+   Compiling typed-path v0.13.0
+   Compiling byteorder v1.5.0
+   Compiling type1-encoding-parser v0.1.1
+   Compiling adobe-cmap-parser v0.4.1
+   Compiling euclid v0.20.14
+   Compiling krilla v0.8.2
+   Compiling infer v0.19.0
+   Compiling postscript v0.14.1
+   Compiling zip v9.8.2
+   Compiling cff-parser v0.2.0
+   Compiling toolaah-ai-adapter v0.1.0 (/mnt/c/toolaah-wt/003-u0-3-openapi-wa/toolaah-ai-adapter)
+   Compiling toolaah-core-bin v0.1.0 (/mnt/c/toolaah-wt/003-u0-3-openapi-wa/crates/toolaah-core-bin)
+   Compiling toolaah-asks v0.1.0 (/mnt/c/toolaah-wt/003-u0-3-openapi-wa/crates/toolaah-asks)
+   Compiling toolaah-excess v0.1.0 (/mnt/c/toolaah-wt/003-u0-3-openapi-wa/crates/toolaah-excess)
+   Compiling sqlx-postgres v0.9.1
+   Compiling toolaah-stock v0.1.0 (/mnt/c/toolaah-wt/003-u0-3-openapi-wa/crates/toolaah-stock)
+   Compiling toolaah-ledger v0.1.0 (/mnt/c/toolaah-wt/003-u0-3-openapi-wa/crates/toolaah-ledger)
+   Compiling toolaah-delivery v0.1.0 (/mnt/c/toolaah-wt/003-u0-3-openapi-wa/crates/toolaah-delivery)
+   Compiling toolaah-alloc v0.1.0 (/mnt/c/toolaah-wt/003-u0-3-openapi-wa/crates/toolaah-alloc)
+   Compiling toolaah-outbox v0.1.0 (/mnt/c/toolaah-wt/003-u0-3-openapi-wa/crates/toolaah-outbox)
+   Compiling lopdf v0.42.0
+   Compiling toolaah-sheet v0.1.0 (/mnt/c/toolaah-wt/003-u0-3-openapi-wa/crates/toolaah-sheet)
+   Compiling toolaah-notify v0.1.0 (/mnt/c/toolaah-wt/003-u0-3-openapi-wa/crates/toolaah-notify)
+   Compiling toolaah-party v0.1.0 (/mnt/c/toolaah-wt/003-u0-3-openapi-wa/crates/toolaah-party)
+   Compiling toolaah-wa-parse v0.1.0 (/mnt/c/toolaah-wt/003-u0-3-openapi-wa/crates/toolaah-wa-parse)
+   Compiling toolaah-trade v0.1.0 (/mnt/c/toolaah-wt/003-u0-3-openapi-wa/crates/toolaah-trade)
+   Compiling toolaah-pricing v0.1.0 (/mnt/c/toolaah-wt/003-u0-3-openapi-wa/crates/toolaah-pricing)
+   Compiling toolaah-alloc-engine v0.1.0 (/mnt/c/toolaah-wt/003-u0-3-openapi-wa/crates/toolaah-alloc-engine)
+   Compiling toolaah-tax v0.1.0 (/mnt/c/toolaah-wt/003-u0-3-openapi-wa/crates/toolaah-tax)
+   Compiling toolaah-wa-flow v0.1.0 (/mnt/c/toolaah-wt/003-u0-3-openapi-wa/crates/toolaah-wa-flow)
+   Compiling toolaah-e2e v0.1.0 (/mnt/c/toolaah-wt/003-u0-3-openapi-wa/tests/e2e)
+   Compiling toolaah-commodity v0.1.0 (/mnt/c/toolaah-wt/003-u0-3-openapi-wa/crates/toolaah-commodity)
+   Compiling rust_xlsxwriter v0.104.0
+   Compiling toolaah-vault v0.1.0 (/mnt/c/toolaah-wt/003-u0-3-openapi-wa/crates/toolaah-vault)
+   Compiling toolaah-idem v0.1.0 (/mnt/c/toolaah-wt/003-u0-3-openapi-wa/crates/toolaah-idem)
+   Compiling toolaah-settings v0.1.0 (/mnt/c/toolaah-wt/003-u0-3-openapi-wa/crates/toolaah-settings)
+   Compiling toolaah-metrics v0.1.0 (/mnt/c/toolaah-wt/003-u0-3-openapi-wa/crates/toolaah-metrics)
+   Compiling toolaah-recon v0.1.0 (/mnt/c/toolaah-wt/003-u0-3-openapi-wa/crates/toolaah-recon)
+   Compiling toolaah-api v0.1.0 (/mnt/c/toolaah-wt/003-u0-3-openapi-wa/crates/toolaah-api)
+   Compiling toolaah-docs v0.1.0 (/mnt/c/toolaah-wt/003-u0-3-openapi-wa/crates/toolaah-docs)
+   Compiling toolaah-do v0.1.0 (/mnt/c/toolaah-wt/003-u0-3-openapi-wa/crates/toolaah-do)
+   Compiling toolaah-read v0.1.0 (/mnt/c/toolaah-wt/003-u0-3-openapi-wa/crates/toolaah-read)
+   Compiling krilla-svg v0.8.1
+   Compiling sqlx v0.9.1
+   Compiling pdf-extract v0.12.1
+   Compiling toolaah-db v0.1.0 (/mnt/c/toolaah-wt/003-u0-3-openapi-wa/crates/toolaah-db)
+   Compiling toolaah-ingest v0.1.0 (/mnt/c/toolaah-wt/003-u0-3-openapi-wa/crates/toolaah-ingest)
+   Compiling typst-layout v0.15.1
+   Compiling typst-eval v0.15.1
+   Compiling typst-svg v0.15.1
+   Compiling typst-pdf v0.15.1
+   Compiling typst-html v0.15.1
+   Compiling typst-realize v0.15.1
+   Compiling typst v0.15.1
+   Compiling toolaah-render v0.1.0 (/mnt/c/toolaah-wt/003-u0-3-openapi-wa/crates/toolaah-render)
+warning: unused dependency `axum`
+ --> toolaah-ai-adapter/Cargo.toml:9:1
+  |
+9 | axum = { workspace = true }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `axum`
+warning: unused dependency `sha2`
+  --> toolaah-ai-adapter/Cargo.toml:13:1
+   |
+13 | sha2 = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `sha2`
+warning: `toolaah-ai-adapter` (manifest) generated 2 warnings
+warning: unused dependency `tokio`
+ --> crates/toolaah-alloc/Cargo.toml:8:1
+  |
+8 | tokio = { workspace = true }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `tokio`
+warning: `toolaah-alloc` (manifest) generated 1 warning
+warning: unused dependency `arrayvec`
+ --> crates/toolaah-alloc-engine/Cargo.toml:8:1
+  |
+8 | arrayvec = { workspace = true }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `arrayvec`
+warning: unused dependency `bumpalo`
+ --> crates/toolaah-alloc-engine/Cargo.toml:9:1
+  |
+9 | bumpalo = { workspace = true }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+help: consider removing the dependency on `bumpalo`
+warning: `toolaah-alloc-engine` (manifest) generated 2 warnings
+warning: unused dependency `axum`
+ --> crates/toolaah-api/Cargo.toml:8:1
+  |
+8 | axum = { workspace = true }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `axum`
+warning: `toolaah-api` (manifest) generated 1 warning
+warning: unused dependency `axum`
+ --> crates/toolaah-core-bin/Cargo.toml:8:1
+  |
+8 | axum = { workspace = true }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `axum`
+warning: `toolaah-core-bin` (manifest) generated 1 warning
+warning: unused dependency `sqlx`
+ --> crates/toolaah-db/Cargo.toml:8:1
+  |
+8 | sqlx = { workspace = true }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `sqlx`
+warning: `toolaah-db` (manifest) generated 1 warning
+warning: unused dependency `sha2`
+ --> crates/toolaah-docs/Cargo.toml:8:1
+  |
+8 | sha2 = { workspace = true }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `sha2`
+warning: `toolaah-docs` (manifest) generated 1 warning
+warning: unused dependency `arrayvec`
+ --> crates/toolaah-excess/Cargo.toml:8:1
+  |
+8 | arrayvec = { workspace = true }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `arrayvec`
+warning: `toolaah-excess` (manifest) generated 1 warning
+warning: unused dependency `arrayvec`
+ --> crates/toolaah-idem/Cargo.toml:8:1
+  |
+8 | arrayvec = { workspace = true }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `arrayvec`
+warning: unused dependency `sha2`
+ --> crates/toolaah-idem/Cargo.toml:9:1
+  |
+9 | sha2 = { workspace = true }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+help: consider removing the dependency on `sha2`
+warning: unused dependency `tokio`
+  --> crates/toolaah-idem/Cargo.toml:10:1
+   |
+10 | tokio = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `tokio`
+warning: `toolaah-idem` (manifest) generated 3 warnings
+warning: unused dependency `bumpalo`
+ --> crates/toolaah-ingest/Cargo.toml:8:1
+  |
+8 | bumpalo = { workspace = true }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `bumpalo`
+warning: unused dependency `pdf-extract`
+ --> crates/toolaah-ingest/Cargo.toml:9:1
+  |
+9 | pdf-extract = { workspace = true }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+help: consider removing the dependency on `pdf-extract`
+warning: unused dependency `regex`
+  --> crates/toolaah-ingest/Cargo.toml:10:1
+   |
+10 | regex = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `regex`
+warning: `toolaah-ingest` (manifest) generated 3 warnings
+warning: unused dependency `bumpalo`
+ --> crates/toolaah-ledger/Cargo.toml:8:1
+  |
+8 | bumpalo = { workspace = true }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `bumpalo`
+warning: unused dependency `sha2`
+ --> crates/toolaah-ledger/Cargo.toml:9:1
+  |
+9 | sha2 = { workspace = true }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+help: consider removing the dependency on `sha2`
+warning: `toolaah-ledger` (manifest) generated 2 warnings
+warning: unused dependency `tokio`
+ --> crates/toolaah-outbox/Cargo.toml:8:1
+  |
+8 | tokio = { workspace = true }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `tokio`
+warning: `toolaah-outbox` (manifest) generated 1 warning
+warning: unused dependency `arrayvec`
+ --> crates/toolaah-pricing/Cargo.toml:8:1
+  |
+8 | arrayvec = { workspace = true }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `arrayvec`
+warning: `toolaah-pricing` (manifest) generated 1 warning
+warning: unused dependency `tokio`
+ --> crates/toolaah-read/Cargo.toml:8:1
+  |
+8 | tokio = { workspace = true }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `tokio`
+warning: `toolaah-read` (manifest) generated 1 warning
+warning: unused dependency `rust_xlsxwriter`
+ --> crates/toolaah-render/Cargo.toml:9:1
+  |
+9 | rust_xlsxwriter = { workspace = true }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `rust_xlsxwriter`
+warning: unused dependency `typst`
+  --> crates/toolaah-render/Cargo.toml:11:1
+   |
+11 | typst = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `typst`
+warning: unused dependency `typst-pdf`
+  --> crates/toolaah-render/Cargo.toml:12:1
+   |
+12 | typst-pdf = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `typst-pdf`
+warning: `toolaah-render` (manifest) generated 3 warnings
+warning: unused dependency `serde`
+ --> crates/toolaah-settings/Cargo.toml:8:1
+  |
+8 | serde = { workspace = true }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `serde`
+warning: unused dependency `serde_json`
+ --> crates/toolaah-settings/Cargo.toml:9:1
+  |
+9 | serde_json = { workspace = true }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+help: consider removing the dependency on `serde_json`
+warning: `toolaah-settings` (manifest) generated 2 warnings
+warning: unused dependency `smallvec`
+ --> crates/toolaah-stock/Cargo.toml:8:1
+  |
+8 | smallvec = { workspace = true }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `smallvec`
+warning: `toolaah-stock` (manifest) generated 1 warning
+warning: unused dependency `bumpalo`
+ --> crates/toolaah-trade/Cargo.toml:8:1
+  |
+8 | bumpalo = { workspace = true }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `bumpalo`
+warning: `toolaah-trade` (manifest) generated 1 warning
+warning: unused dependency `tokio`
+ --> crates/toolaah-wa-flow/Cargo.toml:8:1
+  |
+8 | tokio = { workspace = true }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `tokio`
+warning: `toolaah-wa-flow` (manifest) generated 1 warning
+warning: unused dependency `arrayvec`
+ --> crates/toolaah-wa-parse/Cargo.toml:8:1
+  |
+8 | arrayvec = { workspace = true }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `arrayvec`
+warning: unused dependency `bumpalo`
+ --> crates/toolaah-wa-parse/Cargo.toml:9:1
+  |
+9 | bumpalo = { workspace = true }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+help: consider removing the dependency on `bumpalo`
+warning: unused dependency `regex`
+  --> crates/toolaah-wa-parse/Cargo.toml:10:1
+   |
+10 | regex = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `regex`
+warning: `toolaah-wa-parse` (manifest) generated 3 warnings
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3m 54s
+     Running unittests src/lib.rs (target/debug/build/toolaah-ai-adapter/6c10887871093ccd/out/toolaah_ai_adapter-6c10887871093ccd)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (target/debug/build/toolaah-ai-adapter/cdb3a21e5b529d33/out/toolaah_ai_adapter-cdb3a21e5b529d33)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/toolaah-alloc/8c703cb82ad7fa9f/out/toolaah_alloc-8c703cb82ad7fa9f)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/toolaah-alloc-engine/362884440f8a053f/out/toolaah_alloc_engine-362884440f8a053f)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/toolaah-api/d337fc731b75a600/out/toolaah_api-d337fc731b75a600)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/toolaah-asks/4015f32936f6f09a/out/toolaah_asks-4015f32936f6f09a)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/toolaah-commodity/8af8648b34caa58a/out/toolaah_commodity-8af8648b34caa58a)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/toolaah-core-bin/eaa7cf222dfb2b79/out/toolaah_core_bin-eaa7cf222dfb2b79)
+
+running 7 tests
+test scaffold::build_rs_discovers_unit_dirs ... ok
+test scaffold::criterion_dhat_in_lock ... ok
+test scaffold::at_nfr_4_a ... ok
+test scaffold::a17_slot_stubs_exist ... ok
+test scaffold::every_w1_unit_dir_has_mod_rs_stub ... ok
+test scaffold::at_nfr_5_a ... ok
+test scaffold::workspace_cargo_check_green_on_stubs ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.72s
+
+     Running unittests src/main.rs (target/debug/build/toolaah-core-bin/a409ce88ed93273d/out/toolaah_core_bin-a409ce88ed93273d)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/toolaah-db/5790c726b2f319ac/out/toolaah_db-5790c726b2f319ac)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/toolaah-delivery/b992ae759bc6f109/out/toolaah_delivery-b992ae759bc6f109)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/toolaah-do/0b4bd724bd7c8d45/out/toolaah_do-0b4bd724bd7c8d45)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/toolaah-docs/926eff7d2a32f8eb/out/toolaah_docs-926eff7d2a32f8eb)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests lib.rs (target/debug/build/toolaah-e2e/cb1967cba3f2ca39/out/toolaah_e2e-cb1967cba3f2ca39)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/toolaah-excess/ba834056f2e47843/out/toolaah_excess-ba834056f2e47843)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/toolaah-idem/a3ec3b6c7f6e76cf/out/toolaah_idem-a3ec3b6c7f6e76cf)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/toolaah-ingest/8f55f62384327e8d/out/toolaah_ingest-8f55f62384327e8d)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/toolaah-ledger/be0350ec76a08208/out/toolaah_ledger-be0350ec76a08208)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/toolaah-metrics/a2c32b97f91c1a0d/out/toolaah_metrics-a2c32b97f91c1a0d)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/toolaah-notify/8e08521babb928de/out/toolaah_notify-8e08521babb928de)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/toolaah-outbox/1b2c8215bda48f40/out/toolaah_outbox-1b2c8215bda48f40)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/toolaah-party/9978fab13f5dd1bc/out/toolaah_party-9978fab13f5dd1bc)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/toolaah-pricing/42f52f620491f8be/out/toolaah_pricing-42f52f620491f8be)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/toolaah-read/94732e8177f92723/out/toolaah_read-94732e8177f92723)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/toolaah-recon/6fae596939b9ec77/out/toolaah_recon-6fae596939b9ec77)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/toolaah-render/aef2ebfb148b4323/out/toolaah_render-aef2ebfb148b4323)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/toolaah-settings/880fd0cb8e0b9eb1/out/toolaah_settings-880fd0cb8e0b9eb1)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/toolaah-sheet/3efce6be05a39834/out/toolaah_sheet-3efce6be05a39834)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/toolaah-stock/d69a5ebc041578c7/out/toolaah_stock-d69a5ebc041578c7)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/toolaah-tax/6fdea54b7f2123c8/out/toolaah_tax-6fdea54b7f2123c8)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/toolaah-trade/21d94976947d82b6/out/toolaah_trade-21d94976947d82b6)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/toolaah-vault/9ee15c54a56ee410/out/toolaah_vault-9ee15c54a56ee410)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/toolaah-wa-flow/cc26dc8a92e06eed/out/toolaah_wa_flow-cc26dc8a92e06eed)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/toolaah-wa-parse/880788874c3bc7a4/out/toolaah_wa_parse-880788874c3bc7a4)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests toolaah_ai_adapter
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests toolaah_alloc
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests toolaah_alloc_engine
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests toolaah_api
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests toolaah_asks
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests toolaah_commodity
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests toolaah_core_bin
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests toolaah_db
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests toolaah_delivery
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests toolaah_do
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests toolaah_docs
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests toolaah_e2e
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests toolaah_excess
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests toolaah_idem
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests toolaah_ingest
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests toolaah_ledger
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests toolaah_metrics
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests toolaah_notify
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests toolaah_outbox
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests toolaah_party
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests toolaah_pricing
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests toolaah_read
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests toolaah_recon
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests toolaah_render
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests toolaah_settings
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests toolaah_sheet
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests toolaah_stock
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests toolaah_tax
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests toolaah_trade
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests toolaah_vault
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests toolaah_wa_flow
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests toolaah_wa_parse
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+toolaah checks passed
+exit=0
+
+$ for f in wa asks settings vaults read extract; do python3 -c "import yaml,sys,pathlib; yaml.safe_load(pathlib.Path('contracts/openapi/paths/' + sys.argv[1] + '.yaml').read_text())" "$f" || exit 1; done
+exit=0
+
+$ git diff --name-only origin/main...HEAD
+contracts/openapi/paths/asks.yaml
+contracts/openapi/paths/extract.yaml
+contracts/openapi/paths/read.yaml
+contracts/openapi/paths/settings.yaml
+contracts/openapi/paths/vaults.yaml
+contracts/openapi/paths/wa.yaml
+evidence/U0.3/check_openapi.py
+
+$ grep -n "min(1.5" contracts/openapi/paths/extract.yaml
+exit=1 (1 = no match)
+
+$ grep -rhoE "gpt-[0-9a-z.-]+" contracts/openapi/paths/{wa,asks,settings,vaults,read,extract}.yaml | sort -u
+gpt-6-luna
+
+$ grep -rniE "qwen|llama|mistral" contracts/openapi/paths/{wa,asks,settings,vaults,read,extract}.yaml
+exit=1 (1 = no match)
+
+$ grep -nE "delivery_method|method_cfg" contracts/openapi/paths/{wa,asks,settings,vaults,read,extract}.yaml
+exit=1 (1 = no match)
+
+$ python3 evidence/U0.3/check_openapi.py
+PASS 1 parse
+PASS 2 only_allowed_files_changed
+PASS 3 top_level_keys_equal_core_refs
+PASS 3 all_refs_resolve
+PASS 4 inbound_elapsed_budget_required
+PASS 4 inbound_202_state_eyes
+PASS 4 inbound_responses
+PASS 4 inbound_codes_3004_3001_3006
+PASS 4 inbound_timings_text
+PASS 4 outbox_wait_ms_25000_no_db
+PASS 4 outbox_item_kind_id
+PASS 4 ack_required
+PASS 4 wa_security_bridgeBearer
+PASS 5 extract_request_ten_fields
+PASS 5 extract_outcome_status_enums
+PASS 5 extract_text_fence_window_local_doc
+PASS 5 extract_no_min_1_5
+PASS 6 ai_chain_default_matches_settings_schema
+PASS 6 only_gpt_6_luna
+PASS 6 no_local_model_name
+PASS 7 patch_if_match_409_428
+PASS 8 collections_in_core_files
+PASS 8 vault_examples
+PASS 8 no_delivery_method_cfg
+PASS 9 asks_answer_any_member
+PASS 10 read_gets
+PASS 10 readyz_503_3001
+PASS 10 limit_max_200
+PASS 11 no_login_routes
+PASS 12 auth_bridge_only
+exit=0

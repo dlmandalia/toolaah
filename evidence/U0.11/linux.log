@@ -1,0 +1,52 @@
+date: 2026-11-27T09:57:14Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 GNU/Linux / Ubuntu 24.04.4 LTS (WSL2)
+python --version: Python 3.12.3
+PyYAML: 6.0.1
+
+$ bash factory/checks.sh   (cargo build/test lines trimmed; full run 1835 lines)
+toolaah checks in /mnt/c/toolaah-wt/009-u0-11-m00-contract
+  65 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+  1 test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.92s
+toolaah checks passed
+exit=0
+
+$ python3 evidence/U0.11/check_openapi.py
+PASS wa_source_requires_bearer_documented
+PASS ui_source_has_no_token
+PASS all_refs_resolve
+PASS request_schemas_closed
+SKIP all_refs_resolve: /receipts -> paths/stock.yaml#/~1receipts (path file not created yet)
+SKIP all_refs_resolve: /bars/{id} -> paths/stock.yaml#/~1bars~1{id} (path file not created yet)
+SKIP all_refs_resolve: /bars/{id}/same-distinct -> paths/stock.yaml#/~1bars~1{id}~1same-distinct (path file not created yet)
+SKIP all_refs_resolve: /allotments/run -> paths/alloc.yaml#/~1allotments~1run (path file not created yet)
+SKIP all_refs_resolve: /allotments/manual -> paths/alloc.yaml#/~1allotments~1manual (path file not created yet)
+SKIP all_refs_resolve: /allotments/impact -> paths/alloc.yaml#/~1allotments~1impact (path file not created yet)
+SKIP all_refs_resolve: /docs/{id}/v/{n}/file -> paths/docs.yaml#/~1docs~1{id}~1v~1{n}~1file (path file not created yet)
+SKIP all_refs_resolve: /dos -> paths/do.yaml#/~1dos (path file not created yet)
+SKIP all_refs_resolve: /dos/{id}/approve -> paths/do.yaml#/~1dos~1{id}~1approve (path file not created yet)
+SKIP all_refs_resolve: /deliveries -> paths/delivery.yaml#/~1deliveries (path file not created yet)
+SKIP all_refs_resolve: /recon/eod -> paths/recon.yaml#/~1recon~1eod (path file not created yet)
+SKIP all_refs_resolve: /asks/{id}/answer -> paths/asks.yaml#/~1asks~1{id}~1answer (path file not created yet)
+SKIP all_refs_resolve: /settings/{key} -> paths/settings.yaml#/~1settings~1{key} (path file not created yet)
+SKIP all_refs_resolve: /issuers -> paths/settings.yaml#/~1issuers (path file not created yet)
+SKIP all_refs_resolve: /templates -> paths/settings.yaml#/~1templates (path file not created yet)
+SKIP all_refs_resolve: /vaults -> paths/vaults.yaml#/~1vaults (path file not created yet)
+SKIP all_refs_resolve: /dashboard -> paths/read.yaml#/~1dashboard (path file not created yet)
+SKIP all_refs_resolve: /status -> paths/read.yaml#/~1status (path file not created yet)
+SKIP all_refs_resolve: /pending -> paths/read.yaml#/~1pending (path file not created yet)
+SKIP all_refs_resolve: /events -> paths/read.yaml#/~1events (path file not created yet)
+SKIP all_refs_resolve: /healthz -> paths/read.yaml#/~1healthz (path file not created yet)
+SKIP all_refs_resolve: /readyz -> paths/read.yaml#/~1readyz (path file not created yet)
+SKIP all_refs_resolve: /wa/inbound -> paths/wa.yaml#/~1wa~1inbound (path file not created yet)
+SKIP all_refs_resolve: /wa/outbox -> paths/wa.yaml#/~1wa~1outbox (path file not created yet)
+SKIP all_refs_resolve: /wa/outbox/{id}/ack -> paths/wa.yaml#/~1wa~1outbox~1{id}~1ack (path file not created yet)
+SKIP all_refs_resolve: /extract -> paths/extract.yaml#/~1extract (path file not created yet)
+exit=0
+
+# red: the three contract files at origin/main (0a026f7) copied to a temp root (see also red.log)
+$ python3 evidence/U0.11/check_openapi.py <tmp-root-with-origin/main-contracts> | grep -v ^SKIP
+FAIL wa_source_requires_bearer_documented: UNAUTHORIZED description does not mention 'X-Source: wa'
+FAIL ui_source_has_no_token: createTrade: security has no {} alternative
+PASS all_refs_resolve
+FAIL request_schemas_closed: TradeCreate: additionalProperties is not false
+exit=1

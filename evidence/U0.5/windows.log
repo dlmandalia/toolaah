@@ -1,0 +1,27 @@
+date: 2026-11-27T09:52:52Z
+os: Microsoft Windows [Version 10.0.26300.10075] / MINGW64_NT-10.0-26300 3.6.7-fb42d713.x86_64
+shell: Git Bash 5.3.9(1)-release (C:\Program Files\Git\usr\bin\bash.exe)
+psql --version: psql (PostgreSQL) 16.9 (C:\Users\dipen\AppData\Local\Temp\pg16-win\pgsql\bin\psql.exe)
+server: PostgreSQL 16.9, compiled by Visual C++ build 1943, 64-bit
+postgresql: EDB PostgreSQL 16.9 Windows x64 binaries zip (get.enterprisedb.com), extracted to %LOCALAPPDATA%\Temp\pg16-win;
+  native Windows server started with initdb.exe/pg_ctl.exe on localhost:5181, trust auth. No WSL involved in this run.
+
+# The first native run found a portability bug: Windows psql.exe does not permute arguments, so every
+# option after the URL was ignored ("psql: warning: extra command-line argument ... ignored") and all
+# checks but one FAILed. Fixed by passing the URL with -d (psql -X -d <url> ...). Re-run:
+
+$ bash evidence/U0.5/check_sql.sh postgresql://postgres@localhost:5181/postgres
+PASS sql_0010_to_0015_apply
+PASS AT-FR-2-a_event_is_insert_select_only_no_update_delete_grant
+PASS event_has_hash_chain_before_after_and_reverses_seq
+PASS ledger_head_single_row
+PASS msg_claim_lease_attempt_id_and_in_progress_index
+PASS AT-NFR-17-a_lease_t0_plus_62_85_and_sweeper_10s_index
+PASS outbox_partial_due_at_index_and_reallot_kind
+PASS AT-FR-11-a_holding_kind_present
+PASS metric_latency_has_walkthrough_clock_points
+PASS ai_attempt_has_claim_key_and_attempt_id
+PASS roles_toolaah_app_ro_ops_replicator
+PASS lock_order_file_matches_ledger_section_3
+PASS claim_acquire_timeout_250ms_documented
+exit=0

@@ -1,0 +1,48 @@
+# Ask paths (M00, U0.3). Referenced from ../core-v1.yaml `paths`; top-level keys are path keys only.
+# Source: 04-lld/00-contracts-api.md §4; 04-lld/00-contracts-db-domain.md §5 (ask answer, answered_by).
+/asks/{id}/answer:
+  parameters:
+    - $ref: '../core-v1.yaml#/components/parameters/Id'
+  post:
+    operationId: answerAsk
+    summary: Answer an open ask.
+    description: >-
+      Any WA-group member may answer (FR-5); there is no restriction to a named person.
+      `answered_by` is taken from `X-Actor`. An answer on a claim resumes it at attempt+1.
+    parameters:
+      - $ref: '../core-v1.yaml#/components/parameters/IdempotencyKey'
+      - $ref: '../core-v1.yaml#/components/parameters/XSource'
+      - $ref: '../core-v1.yaml#/components/parameters/XActor'
+      - $ref: '../core-v1.yaml#/components/parameters/XMsgId'
+      - $ref: '../core-v1.yaml#/components/parameters/XParse'
+      - $ref: '../core-v1.yaml#/components/parameters/XElapsedMs'
+      - $ref: '../core-v1.yaml#/components/parameters/XBudgetMs'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [answer]
+            properties:
+              answer:
+                type: object
+                description: The answer to the ask, stored as given.
+    responses:
+      '200':
+        description: Answer stored, or a replay of the stored first body.
+        headers:
+          Idempotent-Replay:
+            $ref: '../core-v1.yaml#/components/headers/IdempotentReplay'
+      '202':
+        $ref: '../core-v1.yaml#/components/responses/InProgress'
+      '404':
+        $ref: '../core-v1.yaml#/components/responses/NOT_FOUND'
+      '422':
+        $ref: '../core-v1.yaml#/components/responses/VALIDATION'
+      '500':
+        $ref: '../core-v1.yaml#/components/responses/INTERNAL'
+      '503':
+        $ref: '../core-v1.yaml#/components/responses/BUSY'
+      '504':
+        $ref: '../core-v1.yaml#/components/responses/DEADLINE'
