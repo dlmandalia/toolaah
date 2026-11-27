@@ -1,0 +1,39 @@
+date: 2026-11-27T17:22:13Z
+os: Microsoft Windows [Version 10.0.26300.10075]
+shell: Windows PowerShell 5.1.26100.10068 (powershell.exe; pwsh 7 is not installed on this host, so the issue's pwsh commands run in Windows PowerShell)
+wsl: distro Ubuntu (Ubuntu 24.04.4 LTS)
+checkout: eb619d8 (factory/118-u1-104-m34-ops), worktree C:\toolaah-wt\118-u1-104-m34-ops
+# Fakes only (ops/promote/fakes): no Postgres, VPS, ssh or network used.
+
+PS> Set-Location C:\toolaah-wt\118-u1-104-m34-ops
+PS> wsl -d Ubuntu -- bash -lc "cd /mnt/c/toolaah-wt/118-u1-104-m34-ops; bash ops/promote/test.sh"
+PASS AT-NFR-10-a
+PASS promote_implements_port_against_mock
+PASS promote_errors_typed_zero_writes
+PASS promote_rerun_skips_done_steps
+PASS promote_reads_no_env_and_never_sources_config
+exit=0
+
+PS> powershell -File ops\promote.ps1 --config /mnt/c/toolaah-wt/118-u1-104-m34-ops/ops/promote/fixtures/missing.conf --site-config /mnt/c/toolaah-wt/118-u1-104-m34-ops/ops/promote/fixtures/site.toml
+promote: start 2026-11-27T17:22:42Z
+promote: FAILED step=config code=3 reason=CONFIG_INVALID
+next: fix promote.conf or site.toml as printed above, then re-run; nothing was changed
+promote: config file not found or not readable: /mnt/c/toolaah-wt/118-u1-104-m34-ops/ops/promote/fixtures/missing.conf
+exit=3
+
+# Same call straight to the shell script, for comparison:
+$ bash ops/promote.sh --config ops/promote/fixtures/missing.conf --site-config ops/promote/fixtures/site.toml
+promote: start 2026-11-27T17:22:42Z
+promote: config file not found or not readable: ops/promote/fixtures/missing.conf
+promote: FAILED step=config code=3 reason=CONFIG_INVALID
+next: fix promote.conf or site.toml as printed above, then re-run; nothing was changed
+exit=3
+
+# Test suite again, so the log ends on the all-PASS run (stdout/stderr order above is interleaved by the PowerShell pipe):
+PS> wsl -d Ubuntu -- bash -lc "cd /mnt/c/toolaah-wt/118-u1-104-m34-ops; bash ops/promote/test.sh"
+PASS AT-NFR-10-a
+PASS promote_implements_port_against_mock
+PASS promote_errors_typed_zero_writes
+PASS promote_rerun_skips_done_steps
+PASS promote_reads_no_env_and_never_sources_config
+exit=0

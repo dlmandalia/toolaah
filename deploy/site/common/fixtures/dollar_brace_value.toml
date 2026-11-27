@@ -1,0 +1,10 @@
+# U1.102 rejection fixture: ${VAR} value
+# Expected exit: 5 (see ../README.md).
+role = "primary"
+site = "${TOOLAAH_SITE}"
+
+[db]
+url = "postgresql://toolaah_app@toolaah-postgres:5432/toolaah"
+password_file = "/run/secrets/pg_app_password"
+mon_password_file = "/run/secrets/pg_mon_password"
+sync_mode = "vps"

@@ -1,0 +1,14 @@
+date: 2026-11-27T17:29:04Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 GNU/Linux / Ubuntu 24.04.4 LTS (WSL2)
+bash: GNU bash, version 5.2.21(1)-release (x86_64-pc-linux-gnu)
+git: git version 2.43.0
+tools: no pgbackrest, no postgres, no network (stub pgbackrest in mktemp -d dirs)
+checkout: 0999291 (factory/119-u1-105-m34-deploy)
+
+$ bash deploy/backup/test.sh
+PASS AT-NFR-8-a
+PASS AT-NFR-6-a
+PASS backup_implements_port_against_mock
+PASS backup_errors_typed_zero_writes
+all tests passed
+exit=0

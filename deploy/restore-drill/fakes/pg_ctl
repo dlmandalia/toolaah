@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+# Fake pg_ctl for test.sh. The sandbox is the parent of this script's folder.
+# start: writes <-D>/postmaster.pid; state/start_exit makes it fail.
+# stop:  removes postmaster.pid, or fails with "does not exist" when not running.
+set -euo pipefail
+S=$(cd -- "$(dirname -- "$0")/.." && pwd)
+envs=$(compgen -e | grep -E '^PG' | paste -sd, - || true)
+{ printf 'pg_ctl\t'; printf '[%s] ' "$@"; printf '\tenv=%s\n' "$envs"; } >>"$S/calls.log"
+
+cmd=${!#}
+D='' opts='' prev=''
+for a in "$@"; do
+  [[ $prev == -D ]] && D=$a
+  [[ $prev == -o ]] && opts=$a
+  prev=$a
+done
+
+case $cmd in
+  start)
+    rc=0
+    [[ -f $S/state/start_exit ]] && rc=$(<"$S/state/start_exit")
+    if [[ $rc != 0 ]]; then
+      echo "pg_ctl: could not start server (fake)" >&2
+      exit "$rc"
+    fi
+    port='' sock=''
+    [[ $opts =~ port=([0-9]+) ]] && port=${BASH_REMATCH[1]}
+    re="unix_socket_directories='([^']*)'"
+    [[ $opts =~ $re ]] && sock=${BASH_REMATCH[1]}
+    printf '%s\n' 4242 "$D" 1795000000 "$port" "$sock" '' 0 ready >"$D/postmaster.pid"
+    echo "server started"
+    ;;
+  stop)
+    if [[ -f $D/postmaster.pid ]]; then
+      rm -f "$D/postmaster.pid"
+      echo "server stopped"
+    else
+      echo "pg_ctl: PID file \"$D/postmaster.pid\" does not exist" >&2
+      echo "Is server running?" >&2
+      exit 1
+    fi
+    ;;
+  *)
+    echo "fake pg_ctl: unexpected command $cmd" >&2
+    exit 99
+    ;;
+esac

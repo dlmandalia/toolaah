@@ -1,0 +1,152 @@
+#!/usr/bin/env bash
+# toolaah-pg-init: entrypoint for the toolaah-postgres image (U1.101, M33).
+set -euo pipefail
+# Reads only flags, site.toml and secret files; no env (ADR-014, NFR-23).
+# Primary + empty data dir: initdb. Standby + empty data dir: pg_basebackup -R.
+# Initialised data dir: untouched. Then exec postgres. Exit codes: README.md.
+
+PATH=/usr/bin:/bin
+readonly CHILD_ENV=(PATH=/usr/bin:/bin LC_ALL=C.UTF-8)
+
+refuse() {
+  printf 'toolaah-pg-init: %s\n' "$2" >&2
+  exit "$1"
+}
+
+config=/etc/toolaah/site.toml
+data_dir=/var/lib/postgresql/data
+secrets_dir=/run/secrets
+pg_bin_dir=/usr/lib/postgresql/16/bin
+extra=()
+
+while (($# > 0)); do
+  case $1 in
+    --config | --data-dir | --secrets-dir | --pg-bin-dir)
+      (($# >= 2)) || refuse 10 "flag $1 needs a value"
+      case $1 in
+        --config) config=$2 ;;
+        --data-dir) data_dir=$2 ;;
+        --secrets-dir) secrets_dir=$2 ;;
+        --pg-bin-dir) pg_bin_dir=$2 ;;
+      esac
+      shift 2
+      ;;
+    --)
+      shift
+      extra=("$@")
+      break
+      ;;
+    *) refuse 10 "unknown flag or argument: $1" ;;
+  esac
+done
+
+[[ -f $config && -r $config ]] || refuse 11 "config $config missing or unreadable"
+
+# toml_get <table> <key>: prints "=<value>" when the key exists in the table
+# ("" = top level). Handles comments, blank lines and quoted string values.
+toml_get() {
+  awk -v want_table="$1" -v want_key="$2" '
+    function trim(s) { sub(/^[ \t]+/, "", s); sub(/[ \t]+$/, "", s); return s }
+    { sub(/\r$/, "") }
+    {
+      line = trim($0)
+      if (line == "" || substr(line, 1, 1) == "#") next
+      if (substr(line, 1, 1) == "[") {
+        t = line; gsub(/^\[+|\].*$/, "", t); table = trim(t); next
+      }
+      if (table != want_table) next
+      if (!match(line, /^[A-Za-z0-9_-]+[ \t]*=/)) next
+      key = trim(substr(line, 1, index(line, "=") - 1))
+      if (key != want_key) next
+      v = trim(substr(line, index(line, "=") + 1))
+      q = substr(v, 1, 1)
+      if (q == "\"" || q == "'\''") {
+        rest = substr(v, 2); end = index(rest, q)
+        if (end == 0) next
+        v = substr(rest, 1, end - 1)
+      } else {
+        sub(/#.*$/, "", v); v = trim(v)
+      }
+      print "=" v; exit
+    }' "$config"
+}
+
+role=$(toml_get "" role)
+case $role in
+  =primary) role=primary ;;
+  =standby) role=standby ;;
+  "") refuse 12 "role missing in $config" ;;
+  *) refuse 12 "role ${role#=} not allowed (want primary or standby) in $config" ;;
+esac
+
+sync_mode=$(toml_get db sync_mode)
+case $sync_mode in
+  =vps) sync_names='FIRST 1 (vps)' ;;
+  =async) sync_names='' ;;
+  "") refuse 13 "db.sync_mode missing in $config" ;;
+  =any1 | =any2) refuse 14 "db.sync_mode ${sync_mode#=} is reserved in $config" ;;
+  *) refuse 15 "db.sync_mode ${sync_mode#=} unknown (want vps or async) in $config" ;;
+esac
+
+if [[ $role == standby ]]; then
+  site=$(toml_get "" site)
+  site=${site#=}
+  [[ $site =~ ^[a-z0-9_]+$ ]] || refuse 16 "site missing or not [a-z0-9_]+ in $config"
+  url=$(toml_get db url)
+  url=${url#=}
+  [[ $url =~ ^postgresql://([^@/]+@)?([A-Za-z0-9._-]+)(:([0-9]+))?(/[^/]*)?$ ]] ||
+    refuse 16 "db.url missing or not postgresql://[user@]host[:port][/db] in $config"
+  up_host=${BASH_REMATCH[2]}
+  up_port=${BASH_REMATCH[4]:-5432}
+  secret=$secrets_dir/pg_repl_password
+else
+  secret=$secrets_dir/pg_superuser_password
+fi
+
+password=''
+if [[ -f $secret && -r $secret ]]; then
+  IFS= read -r password < "$secret" || true
+fi
+[[ $password =~ [^[:space:]] ]] || refuse 17 "secret $secret missing or empty"
+
+if [[ -e $data_dir/PG_VERSION ]]; then
+  state=initialised
+elif [[ ! -e $data_dir ]]; then
+  state=empty
+elif [[ -d $data_dir ]]; then
+  shopt -s nullglob dotglob
+  entries=("$data_dir"/*)
+  shopt -u nullglob dotglob
+  ((${#entries[@]} == 0)) || refuse 18 "data dir $data_dir is not empty and has no PG_VERSION; not touching it"
+  state=empty
+else
+  refuse 18 "data dir $data_dir is not a directory"
+fi
+
+if [[ $state == empty && $role == primary ]]; then
+  /usr/bin/env -i "${CHILD_ENV[@]}" "$pg_bin_dir/initdb" -D "$data_dir" -U postgres \
+    "--pwfile=$secret" --auth-local=scram-sha-256 --auth-host=scram-sha-256 ||
+    refuse 19 "initdb failed for data dir $data_dir"
+elif [[ $state == empty ]]; then
+  tmp=$(mktemp -d /tmp/toolaah-pg-init.XXXXXX) || refuse 19 "cannot create temp dir for the pg_basebackup passfile"
+  trap 'rm -rf -- "$tmp"' EXIT
+  trap 'exit 19' HUP INT TERM
+  esc=${password//\\/\\\\}
+  esc=${esc//:/\\:}
+  (umask 077 && printf '%s:%s:*:replicator:%s\n' "$up_host" "$up_port" "$esc" > "$tmp/pgpass")
+  rc=0
+  /usr/bin/env -i "${CHILD_ENV[@]}" "$pg_bin_dir/pg_basebackup" -D "$data_dir" \
+    -d "host=$up_host port=$up_port user=replicator application_name=$site passfile=$tmp/pgpass" \
+    -X stream -R -C -S "slot_$site" || rc=$?
+  rm -rf -- "$tmp"
+  trap - EXIT HUP INT TERM
+  ((rc == 0)) || refuse 19 "pg_basebackup from $up_host:$up_port failed for data dir $data_dir"
+fi
+password=''
+esc=''
+
+sync_args=()
+if [[ $role == primary ]]; then
+  sync_args=(-c "synchronous_standby_names=$sync_names")
+fi
+exec /usr/bin/env -i "${CHILD_ENV[@]}" "$pg_bin_dir/postgres" -D "$data_dir" "${sync_args[@]}" "${extra[@]}"
