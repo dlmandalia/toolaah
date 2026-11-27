@@ -1,0 +1,94 @@
+date: 2026-11-27T17:28:56Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 GNU/Linux / Ubuntu 24.04.4 LTS (WSL2)
+python3 --version: Python 3.12.3
+jsonschema: 4.10.3
+bash --version: GNU bash, version 5.2.21(1)-release (x86_64-pc-linux-gnu)
+git --version: git version 2.43.0
+checkout: a92f63a (factory/116-u1-102-m33-deploy)
+
+# Red run before check_site.py, site.toml, secret-files.toml and fixtures/ existed: see red.log.
+$ bash deploy/site/common/test.sh
+PASS AT-NFR-23-a
+PASS AT-NFR-13-a
+PASS AT-NFR-6-a
+PASS site_common_implements_port_against_mock
+PASS site_common_errors_typed_zero_writes
+exit=0
+
+$ python3 -I -B deploy/site/common/check_site.py deploy/site/common/site.toml
+OK deploy/site/common/site.toml
+exit=0
+
+$ python3 -c "import tomllib,json,jsonschema;jsonschema.Draft202012Validator(json.load(open('contracts/schemas/site.schema.json'))).validate(tomllib.load(open('deploy/site/common/site.toml','rb')))"
+exit=0
+
+$ for f in deploy/site/common/fixtures/*.toml; do python3 -I -B deploy/site/common/check_site.py "$f"; echo "  rc=$?"; done
+FAIL 4 TOML does not parse: deploy/site/common/fixtures/bad_toml.toml
+  rc=4
+FAIL 5 env-style reference in value of site
+  rc=5
+FAIL 5 env-style key env_file
+  rc=5
+FAIL 5 env-style key environment
+  rc=5
+FAIL 6 inline secret key db.password (use a *_file path)
+  rc=6
+FAIL 7 schema violation at db: 'sync_mode' is a required property
+  rc=7
+FAIL 8 db.password_file is not /run/secrets/<name>
+  rc=8
+FAIL 6 credentials in URL db.url
+  rc=6
+FAIL 8 db.mon_password_file names a secret not in secret-files.toml
+  rc=8
+FAIL 7 schema violation at <root>: Additional properties are not allowed ('log_level' was unexpected)
+  rc=7
+exit=0
+
+$ for f in deploy/site/common/fixtures/*.toml; do python3 -I -B deploy/site/common/check_site.py "$f"; done 2>&1 | grep -c NOT-A-SECRET-fixture
+0
+exit=1
+
+$ grep -nEi 'env|\$\{' deploy/site/common/site.toml
+9:# No env vars are read. Secrets are never written here: each *_file key names a
+exit=0
+
+$ grep -nE 'environ|getenv|putenv' deploy/site/common/check_site.py deploy/site/common/test.sh
+exit=1
+
+$ grep -c '^\[\[secret\]\]' deploy/site/common/secret-files.toml
+10
+exit=0
+
+$ git ls-files | grep -c '/secrets/'
+0
+exit=1
+
+$ git check-ignore secrets/pg_app_password deploy/site/pc/secrets/pg_app_password
+secrets/pg_app_password
+deploy/site/pc/secrets/pg_app_password
+exit=0
+
+$ git diff --name-only origin/main...HEAD
+deploy/site/common/README.md
+deploy/site/common/check_site.py
+deploy/site/common/fixtures/bad_toml.toml
+deploy/site/common/fixtures/dollar_brace_value.toml
+deploy/site/common/fixtures/env_file_key.toml
+deploy/site/common/fixtures/env_table_key.toml
+deploy/site/common/fixtures/inline_db_password.toml
+deploy/site/common/fixtures/missing_sync_mode.toml
+deploy/site/common/fixtures/password_file_outside_run_secrets.toml
+deploy/site/common/fixtures/password_in_url.toml
+deploy/site/common/fixtures/unknown_secret_name.toml
+deploy/site/common/fixtures/unknown_top_key.toml
+deploy/site/common/secret-files.toml
+deploy/site/common/site.toml
+deploy/site/common/test.sh
+evidence/U1.102/red.log
+exit=0
+
+$ python3 build-start/check_owned_paths.py | tail -1
+PASS
+exit=0
+

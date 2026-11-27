@@ -1,0 +1,18 @@
+date: 2026-11-27T17:15:10Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 GNU/Linux / Ubuntu 24.04.4 LTS (WSL2)
+python3 --version: Python 3.12.3
+jsonschema: 4.10.3
+bash --version: GNU bash, version 5.2.21(1)-release (x86_64-pc-linux-gnu)
+checkout: 03e04de (factory/116-u1-102-m33-deploy), test.sh written; check_site.py, site.toml, secret-files.toml and fixtures/ not yet written
+
+# test.sh written first and run before the checker and files existed.
+$ ls deploy/site/common
+test.sh
+
+$ bash deploy/site/common/test.sh
+FAIL AT-NFR-23-a: missing deploy/site/common/check_site.py
+FAIL AT-NFR-13-a: missing deploy/site/common/check_site.py
+FAIL AT-NFR-6-a: missing deploy/site/common/check_site.py
+FAIL site_common_implements_port_against_mock: missing deploy/site/common/check_site.py
+FAIL site_common_errors_typed_zero_writes: missing deploy/site/common/check_site.py
+exit=1
