@@ -1,0 +1,46 @@
+date: 2026-11-27T16:03:33Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 GNU/Linux / Ubuntu 24.04.4 LTS (WSL2)
+psql --version: psql (PostgreSQL) 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)
+server: PostgreSQL 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit
+postgresql-16 source: Ubuntu noble apt archive debs (postgresql-16, postgresql-client-16, libpq5 16.15-0ubuntu0.24.04.1),
+  extracted with dpkg -x (no root on this host); fresh local cluster (initdb) on localhost:6130, trust auth.
+checkout: 2c6a48e (factory/103-u0-13-m00-sql)
+
+$ bash factory/checks.sh
+toolaah checks in /mnt/c/toolaah-wt/103-u0-13-m00-sql
+    ... (cargo check/test compile lines elided; 66 "test result: ok" lines, 0 FAILED)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2m 09s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3m 15s
+toolaah checks passed
+exit=0
+
+# Red run before 0020_outbox_holding_lock.sql and the lock_order.txt edit: see red.log.
+$ bash evidence/U0.13/check_sql.sh postgresql://postgres@localhost:6130/postgres
+PASS sql_0001_to_0007_and_0010_to_0015_and_0020_apply
+PASS lock_order_txt_lists_outbox_after_ask_before_setting
+PASS holding_worker_locks_msg_claim_before_outbox
+PASS outbox_then_claim_is_rejected
+PASS 0012_unchanged
+exit=0
+
+$ psql -At -c "select count(*) from pg_database where datname like 'toolaah_u013%'"
+0
+
+$ tr -d '\r' < contracts/sql/lock_order.txt | sed -n '10,12p'
+ask
+outbox
+setting
+
+$ grep -iE '^\s*(create|alter|drop)\b' contracts/sql/0020_outbox_holding_lock.sql
+exit=1 (1 = no match)
+
+$ git diff --exit-code origin/main -- contracts/sql/0012_outbox.sql
+exit=0
+
+$ git diff --name-only origin/main...HEAD
+contracts/sql/0020_outbox_holding_lock.sql
+contracts/sql/lock_order.txt
+evidence/U0.13/check_sql.sh
+evidence/U0.13/red.log
+evidence/U0.13/windows.log
+evidence/U0.13/linux.log (this file)

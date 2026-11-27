@@ -8,5 +8,6 @@ doc
 doc_version
 series
 ask
+outbox
 setting
 ledger_head

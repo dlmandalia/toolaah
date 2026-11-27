@@ -1,0 +1,32 @@
+-- U0.13 N1 outbox lock order (Indrajit G3-delta v0.32 N1; ADR-017 F8; contracts/sql/lock_order.txt).
+
+-- Comment-only migration: no table, column, index, trigger or function changes; 0012 is not edited.
+-- lock_order.txt places outbox after ask and before setting, so msg_claim is locked before outbox.
+--
+-- Scope: the holding and reallot workers, and any outbox pickup that goes on in the same txn
+-- to lock a table listed before outbox in lock_order.txt.
+--
+-- Worker protocol (N1), in the worker's own txn:
+--   set local lock_timeout = '1s'
+--   1. read the outbox row with no lock:
+--        select id, payload, state from outbox where id = $1
+--   2. lock the claim ($claim_key = payload->>'claim_key'):
+--        select state from msg_claim where key = $claim_key for share
+--   3. lock the outbox row and recheck it is still NEW:
+--        select id from outbox where id = $1 and state = 'NEW' for update skip locked
+--      0 rows: stop and do nothing.
+-- The holding reply is sent only if msg_claim.state = 'IN_PROGRESS'. Otherwise the worker sends
+-- nothing, and the DONE/ASKED save txn marks the holding outbox row DONE.
+--
+-- Invariant: an outbox worker holds no outbox row lock while it locks any table listed before
+-- outbox in lock_order.txt. Workers that lock only outbox (plain FOR UPDATE SKIP LOCKED LIMIT 32
+-- delivery) are unaffected.
+--
+-- Save txn (04-lld/00-contracts-db-ledger.md §3): in step 2, after ask and before setting and
+-- ledger_head, it locks the claim's existing holding row(s):
+--   select id from outbox where kind = 'holding' and payload->>'claim_key' = $claim_key and state in ('NEW','CLAIMED') order by id for update
+-- The step 5 "mark holding row DONE" update ... set state = 'DONE' then touches only rows it
+-- already holds. New outbox rows inserted in step 5 take no lock on existing rows. This is how the
+-- §3 step 5 text is read under F8; the LLD is not edited here.
+
+comment on table outbox is 'N1 lock order (0020, lock_order.txt): holding, reallot and any pickup that locks an earlier table read the row unlocked, take msg_claim FOR SHARE, then lock the row FOR UPDATE SKIP LOCKED only while state = NEW (0 rows: stop), with lock_timeout 1 s. The holding reply is sent only if msg_claim state is IN_PROGRESS; the DONE/ASKED save txn marks the holding row DONE. No outbox row lock is held while locking a table listed before outbox.';
