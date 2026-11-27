@@ -39,7 +39,7 @@ Windows (pwsh 5, `;` not `&&`): `Set-Location C:\toolaah-wt\<id>; pwsh -File too
 Plus CI: Linux + Windows jobs green, `hidden-gate` (holdout, deploy key) green, reviewer PASS, reviewer-ui PASS or N/A. W2: also `cargo nextest run -p toolaah-core-bin -p toolaah-api`.
 
 ## Wave-close checklist (`waves/W<n>/close.md`)
-- [ ] Every wave issue merged or `factory:needs-human` with Dipen's decision recorded.
+- [ ] Every wave issue merged or `factory:needs-human` with the decision recorded (Dipen via Hanuman for money/tax/scope/go-live; Lakshmana rule for technical).
 - [ ] `main` green: full gate + hidden-gate on the merge commit; Linux + Windows.
 - [ ] `check_owned_paths.py` PASS; no open send-backs.
 - [ ] Indrajit benches for the wave signed (00-bench-hooks; W1 per-module budgets, W2 alloc 100-bar + RSS < 1 GB, W3 G7 C1-C5).
