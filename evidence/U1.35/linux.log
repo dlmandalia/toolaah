@@ -1,0 +1,150 @@
+date: 2026-11-27T21:54:15Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 GNU/Linux / Ubuntu 24.04.4 LTS (WSL2)
+rustc --version: rustc 1.100.0 (0ef1bc386 2026-11-09)
+cargo --version: cargo 1.100.0 (3acc79c0c 2026-11-05)
+cargo clippy --version: clippy 0.1.100 (0ef1bc3860 2026-11-09)
+cargo nextest --version: cargo-nextest 0.9.152 (26ebeda79 2026-11-13)
+cargo llvm-cov --version: cargo-llvm-cov 0.9.2
+commit: c5d5b96 (tests 1d10bab, on main ca6171d)
+
+(cargo 'Compiling'/'Checking' progress lines are omitted in this log)
+# RED: tests written first, before DoIssuer/DoStore existed (commit 1d10bab on ca6171d; src/issue/mod.rs was the U0.9 stub)
+$ cargo test -p toolaah-do --locked --test issue
+error[E0432]: unresolved imports `toolaah_do::issue::DEFAULT_DO_NUMBER_FORMAT`, `toolaah_do::issue::DO_NUMBER_DEFAULT_FORMAT_KEY`, `toolaah_do::issue::DO_NUMBER_FORMAT_KEY`
+ --> crates/toolaah-do/tests/issue/at_fr_100.rs:1:25
+  |
+1 | use toolaah_do::issue::{DEFAULT_DO_NUMBER_FORMAT, DO_NUMBER_DEFAULT_FORMAT_KEY, DO_NUMBER_FORMAT_KEY};
+  |                         ^^^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^ no `DO_NUMBER_FORMAT_KEY` in `issue`
+  |                         |                         |
+  |                         |                         no `DO_NUMBER_DEFAULT_FORMAT_KEY` in `issue`
+  |                         no `DEFAULT_DO_NUMBER_FORMAT` in `issue`
+
+error[E0432]: unresolved import `toolaah_do::issue::DoStore`
+ --> crates/toolaah-do/tests/issue/at_fr_25.rs:1:5
+  |
+1 | use toolaah_do::issue::DoStore;
+  |     ^^^^^^^^^^^^^^^^^^^-------
+  |                        |
+  |                        no `DoStore` in `issue`
+
+error[E0432]: unresolved imports `toolaah_do::issue::DO_NUMBER_DEFAULT_FORMAT_KEY`, `toolaah_do::issue::DO_NUMBER_FORMAT_KEY`
+ --> crates/toolaah-do/tests/issue/at_fr_94.rs:1:25
+  |
+1 | use toolaah_do::issue::{DO_NUMBER_DEFAULT_FORMAT_KEY, DO_NUMBER_FORMAT_KEY};
+  |                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^ no `DO_NUMBER_FORMAT_KEY` in `issue`
+  |                         |
+  |                         no `DO_NUMBER_DEFAULT_FORMAT_KEY` in `issue`
+
+error[E0432]: unresolved import `toolaah_do::issue::NumberState`
+ --> crates/toolaah-do/tests/issue/at_fr_99.rs:1:5
+  |
+1 | use toolaah_do::issue::NumberState;
+  |     ^^^^^^^^^^^^^^^^^^^-----------
+  |                        |
+  |                        no `NumberState` in `issue`
+
+error[E0432]: unresolved imports `toolaah_do::issue::DO_NUMBER_DEFAULT_FORMAT_KEY`, `toolaah_do::issue::DO_NUMBER_FORMAT_KEY`, `toolaah_do::issue::NumberState`
+ --> crates/toolaah-do/tests/issue/errors.rs:1:25
+  |
+1 | use toolaah_do::issue::{DO_NUMBER_DEFAULT_FORMAT_KEY, DO_NUMBER_FORMAT_KEY, NumberState};
+  |                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^ no `NumberState` in `issue`
+  |                         |                             |
+  |                         |                             no `DO_NUMBER_FORMAT_KEY` in `issue`
+  |                         no `DO_NUMBER_DEFAULT_FORMAT_KEY` in `issue`
+
+error[E0432]: unresolved import `toolaah_do::issue::TradeTerms`
+ --> crates/toolaah-do/tests/issue/snapshot.rs:1:5
+  |
+1 | use toolaah_do::issue::TradeTerms;
+  |     ^^^^^^^^^^^^^^^^^^^----------
+  |                        |
+  |                        no `TradeTerms` in `issue`
+
+error[E0432]: unresolved imports `toolaah_do::issue::DO_NUMBER_DEFAULT_FORMAT_KEY`, `toolaah_do::issue::DoIssuer`, `toolaah_do::issue::DoStore`, `toolaah_do::issue::IssuedDo`, `toolaah_do::issue::NewDo`, `toolaah_do::issue::NumberState`, `toolaah_do::issue::Reissue`, `toolaah_do::issue::TradeTerms`
+  --> crates/toolaah-do/tests/issue/main.rs:22:5
+   |
+22 |     DO_NUMBER_DEFAULT_FORMAT_KEY, DoIssuer, DoStore, IssuedDo, NewDo, NumberState, Reissue,
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^  ^^^^^^^  ^^^^^^^^  ^^^^^  ^^^^^^^^^^^  ^^^^^^^ no `Reissue` in `issue`
+   |     |                             |         |        |         |      |
+   |     |                             |         |        |         |      no `NumberState` in `issue`
+   |     |                             |         |        |         no `NewDo` in `issue`
+   |     |                             |         |        no `IssuedDo` in `issue`
+   |     |                             |         no `DoStore` in `issue`
+   |     |                             no `DoIssuer` in `issue`
+   |     no `DO_NUMBER_DEFAULT_FORMAT_KEY` in `issue`
+23 |     TradeTerms,
+   |     ^^^^^^^^^^ no `TradeTerms` in `issue`
+
+For more information about this error, try `rustc --explain E0432`.
+error: could not compile `toolaah-do` (test "issue") due to 7 previous errors
+exit=101
+
+# GREEN
+$ cargo test -p toolaah-do --locked --test issue
+    Blocking waiting for file lock on package cache
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 14.54s
+     Running tests/issue/main.rs (~/.cargo-target/48/debug/build/toolaah-do/556863a64613b5e0/out/issue-556863a64613b5e0)
+
+running 7 tests
+test at_fr_25::issue_at_fr_25_a_delivery_needs_do ... ok
+test at_fr_100::issue_at_fr_100_a_number_from_invoice_and_format ... ok
+test at_fr_94::issue_at_fr_94_a_config_change_doc_same ... ok
+test at_fr_99::issue_at_fr_99_a_edit_burns_suffix ... ok
+test port::issue_implements_port_against_mock ... ok
+test snapshot::issue_snapshot_escapes_strings ... ok
+test errors::issue_errors_typed_zero_writes ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+exit=0
+
+$ cargo nextest run -p toolaah-do --locked -E 'test(/issue/)'
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 15.93s
+────────────
+ Nextest run ID 409966a4-fce3-4e44-b02f-f9f50ef1b0b3 with nextest profile: default
+    Starting 7 tests across 2 binaries
+        PASS [   0.022s] (1/7) toolaah-do::issue at_fr_99::issue_at_fr_99_a_edit_burns_suffix
+        PASS [   0.024s] (2/7) toolaah-do::issue at_fr_100::issue_at_fr_100_a_number_from_invoice_and_format
+        PASS [   0.026s] (3/7) toolaah-do::issue at_fr_94::issue_at_fr_94_a_config_change_doc_same
+        PASS [   0.028s] (4/7) toolaah-do::issue at_fr_25::issue_at_fr_25_a_delivery_needs_do
+        PASS [   0.026s] (5/7) toolaah-do::issue port::issue_implements_port_against_mock
+        PASS [   0.031s] (6/7) toolaah-do::issue snapshot::issue_snapshot_escapes_strings
+        PASS [   0.036s] (7/7) toolaah-do::issue errors::issue_errors_typed_zero_writes
+────────────
+     Summary [   0.038s] 7 tests run: 7 passed, 0 skipped
+exit=0
+
+$ cargo clippy -p toolaah-do --all-targets --locked -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 23.56s
+exit=0
+
+# Coverage (hot path 'DO/PF numbers', contracts/hot-paths.toml): tools/cov-hot is not on main; cargo llvm-cov filtered to the issue target
+$ cargo llvm-cov -p toolaah-do --locked --test issue --summary-only --ignore-filename-regex '^(.*/)?(contracts|crates/toolaah-do/(src/lib\.rs|tests))/'
+info: cargo-llvm-cov currently setting cfg(coverage); you can opt-out it by passing --no-cfg-coverage
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 39.28s
+     Running tests/issue/main.rs (~/.cargo-target/48/llvm-cov-target/debug/build/toolaah-do/556863a64613b5e0/out/issue-556863a64613b5e0)
+
+running 7 tests
+test at_fr_100::issue_at_fr_100_a_number_from_invoice_and_format ... ok
+test at_fr_25::issue_at_fr_25_a_delivery_needs_do ... ok
+test at_fr_94::issue_at_fr_94_a_config_change_doc_same ... ok
+test port::issue_implements_port_against_mock ... ok
+test at_fr_99::issue_at_fr_99_a_edit_burns_suffix ... ok
+test snapshot::issue_snapshot_escapes_strings ... ok
+test errors::issue_errors_typed_zero_writes ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Filename                                                                       Regions    Missed Regions     Cover   Functions  Missed Functions  Executed       Lines      Missed Lines     Cover    Branches   Missed Branches     Cover
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+/mnt/c/toolaah-wt/046-u1-35-m16-toolaah/crates/toolaah-do/src/issue/mod.rs         218                 0   100.00%          26                 0   100.00%         190                 0   100.00%           0                 0         -
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+TOTAL                                                                              218                 0   100.00%          26                 0   100.00%         190                 0   100.00%           0                 0         -
+exit=0
+
+# Gate: bash factory/checks.sh (cargo check --workspace OK; cargo test --workspace fails on a main-only test this branch does not touch)
+$ cargo test --workspace --locked --no-fail-fast   (summary)
+test result: ok in 79 test binaries
+thread 'ports::every_module_has_a_trait' panicked at contracts/ports/tests/ports.rs:151:13:
+M38 has no entry in MODULE_PORTS
+cause: 03-hld-modules.md row M38 (PR #281, 3578842) has no MODULE_PORTS entry in contracts/ports/src/lib.rs; red on origin/main ca6171d as well
