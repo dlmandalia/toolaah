@@ -1,0 +1,64 @@
+//! Storage the receipt flow reads and writes; the database version is W2 wiring.
+
+use std::future::Future;
+
+use smallvec::SmallVec;
+use toolaah_ports::{Commodity, Error, UnitQty, WriteCtx};
+use toolaah_types::{CommodityId, Qty, ReceiptId, TradeId};
+
+/// What a receipt needs that `BarIn` lacks: the buy trade and its declared weights.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ReceiptContext {
+    /// Buy trade the bars arrive against (sql/0003 `receipt.trade_id`).
+    pub trade_id: TradeId,
+    /// Commodity of the trade (sql/0003 `bar.commodity_id`).
+    pub commodity_id: CommodityId,
+    /// Lot the bars go into (sql/0003 `bar.lot`).
+    pub lot: String,
+    /// Seq of the first bar; later bars follow in request order (sql/0003 `bar.seq`).
+    pub first_seq: i32,
+    /// Packing list or invoice weight of `bars[i]`, matched by position.
+    pub declared: Vec<UnitQty>,
+}
+
+/// One bar row to insert (sql/0003 `bar`).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct NewBar {
+    pub commodity_id: CommodityId,
+    pub lot: String,
+    pub seq: i32,
+    /// The request's bar no., byte for byte (FR-51).
+    pub bar_no: String,
+    /// Received weight at 1e-4 of the commodity base unit.
+    pub weight: Qty,
+}
+
+/// A receipt and all its bars, saved in one step (04-lld/01-budgets-core M10).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct NewReceipt {
+    pub trade_id: TradeId,
+    pub bars: SmallVec<[NewBar; 128]>,
+}
+
+/// Receipt storage. Async methods return `Send` futures without async_trait.
+pub trait ReceiptStore: Send + Sync {
+    /// The commodity row, or `None` if the id is unknown.
+    fn commodity(&self, id: CommodityId) -> Option<Commodity>;
+
+    /// The buy trade context for a receipt of `bar_count` bars.
+    fn context(
+        &self,
+        ctx: &WriteCtx,
+        bar_count: usize,
+    ) -> impl Future<Output = Result<ReceiptContext, Error>> + Send;
+
+    /// Saves the receipt and every bar in one step; stamps `received_at`.
+    fn save(&self, receipt: NewReceipt) -> impl Future<Output = Result<ReceiptId, Error>> + Send;
+
+    /// True only for a bar saved through `save` (FR-103).
+    fn is_received(
+        &self,
+        commodity_id: CommodityId,
+        bar_no: &str,
+    ) -> impl Future<Output = Result<bool, Error>> + Send;
+}

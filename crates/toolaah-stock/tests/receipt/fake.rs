@@ -1,4 +1,6 @@
 //! In-memory `ReceiptStore` for the U1.18 receipt tests; no database.
+// Results carry the fixed port `Error` (04-lld/00-error-codes §1).
+#![allow(clippy::result_large_err)]
 
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 

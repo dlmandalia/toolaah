@@ -268,17 +268,22 @@ mod receipt {
         Ok(())
     }
 
+    /// Puts the fake store in the state one error case needs.
+    type Setup = Box<dyn Fn(&FakeStore)>;
+    /// Name, bars, setup, expected code, expected field paths.
+    type ErrCase = (
+        &'static str,
+        Vec<BarIn>,
+        Setup,
+        ErrorCode,
+        Vec<&'static str>,
+    );
+
     #[test]
     fn receipt_errors_typed_zero_writes() -> TestResult {
         let ok = |v: i64| bar("AU-OK", v, "g");
         let trade_gone = Error::new(ErrorCode::NotFound, "buy trade 9 unknown");
-        let cases: Vec<(
-            &str,
-            Vec<BarIn>,
-            Box<dyn Fn(&FakeStore)>,
-            ErrorCode,
-            Vec<&str>,
-        )> = vec![
+        let cases: Vec<ErrCase> = vec![
             (
                 "empty bars",
                 Vec::new(),
