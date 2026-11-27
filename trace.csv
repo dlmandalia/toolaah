@@ -1,0 +1,149 @@
+req_id,source_brd,ears_text,hld_ref,adr_ref,lld_ref,budget,code_ref,test_id,test_result,audit_ref,status
+FR-1,BRD v0.11 BG-1,"SYS SHALL accept business writes only via the core API (WA, UI).",,,,,,AT-FR-1-a,,,draft-G2 02-prd
+FR-2,BRD v0.11 BG-1,"WHEN a write applies, SYS SHALL append 1 event (actor, channel, time, before/after, ver, hash-chain).",,,,,,AT-FR-2-a,,,draft-G2 02-prd
+FR-4,BRD v0.11 BG-1,"SYS SHALL treat all WA-group and UI users as masters; no role, party-scope or field-level rules.",,,,,,AT-FR-4-a,,,draft-G2 02-prd
+FR-5,BRD v0.11 BG-1,"WHEN alias, merge, GST (incl. new party), unit change, ambiguous number, DO or file send needs approval, SYS SHALL ask in the WA group, apply nothing before an answer, accept ANY member, and audit the WA sender.",,,,,,AT-FR-5-a,,,draft-G2 02-prd-channels; Dipen 07:09 any member (A)
+FR-7,BRD v0.11 BG-1,"WHEN any user submits a trade, SYS SHALL record it, as INCOMPLETE in pending if counterparty or price is missing.",,,,,,AT-FR-7-a,,,draft-G2 02-prd
+FR-10,BRD v0.11 BG-1,"IF a UI save has a stale expected_version, SYS SHALL return 409, no write.",,,,,,AT-FR-10-a,,,draft-G2 02-prd
+FR-11,BRD v0.11 BG-2,"IF no reply 45 s after claim, SYS SHALL send a holding reply with ref Q-nnn.",,,"00-claim-state; ledger §1,§4","lease t0+62.85 s (take-over: now+62.85 s); cancel 57.85 s, handler checks attempt_id (R2-1); sweeper 10 s; claim acquire <= 250 ms (R2-3); holding 45 s",,AT-FR-11-a,,,draft-G2 02-prd-channels
+FR-13,BRD v0.11 BG-2,"SYS SHALL call AI only via the provider-agnostic ai-adapter, in the order set in Settings (default, locked: cloud OpenAI gpt-6-luna -> Cl...",,,api §3; M29,"cloud window ~5.45 s; s1 <= 3 s, s2 = min(1.5, left-1.0) s, s3 = rest >= 1 s; local min(12 s, task_deadline-now-2.15 s); cloud permits 2, local 1",,AT-FR-13-a,,,draft-G2 02-prd-channels; Dipen 07:05
+FR-15,BRD v0.11 BG-3,"IF bar weight is outside the commodity Setting (Ag +-0.001 kg, Au +-1 g), SYS SHALL block and flag.",,,,,,AT-FR-15-a,,,draft-G2 02-prd
+FR-16,BRD v0.11 BG-3,"WHEN a trade saves, SYS SHALL require qty > 0.",,,,,,AT-FR-16-a,,,draft-G2 02-prd
+FR-17,BRD v0.11 BG-3,"WHILE more deliveries are expected, SYS SHALL keep delivered+pending=qty on both sides, PART_DELIVERED while pending>0 (final short: FR-56).",,,,,,AT-FR-17-a,,,draft-G2 02-prd
+FR-18,BRD v0.11 BG-4,"WHEN allocating, SYS SHALL order priced trades FIFO by trade date, serial tie-break, both sides.",,,"M11, M12","solve p99 600 ms, cap 1 s; re-allot p99 1.3 s",,AT-FR-18-a,,,draft-G2 02-prd
+FR-22,BRD v0.11 BG-4,"WHEN a user edits or swaps a bar after allocation or DO (invoiced too), SYS SHALL apply it and re-allot in 1 txn, impact shown.",,,"M11, M12","solve p99 600 ms, cap 1 s; re-allot p99 1.3 s",,AT-FR-22-a,,,draft-G2 02-prd
+FR-25,BRD v0.11 BG-5,SYS SHALL issue a DO for every delivery.,,,,,,AT-FR-25-a,,,draft-G2 02-prd
+FR-26,BRD v0.11 BG-5,"WHEN any field of an issued DO or proforma is edited, SYS SHALL issue vN+1, keeping vN SUPERSEDED.",,,,,,AT-FR-26-a,,,draft-G2 02-prd
+FR-28,BRD v0.11 BG-5,"WHEN a user uploads the day's invoices and DOs at end of day (WA or UI), SYS SHALL check each against the DB and report missing, altered,...",,,,,,AT-FR-28-a,,,draft-G2 02-prd
+FR-30,BRD v0.11 BG-6,"SYS SHALL let any UI user edit any field of any record (no locked fields), running validation, re-allot and vN+1.",,,,,,AT-FR-30-a,,,draft-G2 02-prd
+FR-33,BRD v0.11 BG-6,"SYS SHALL provide list, add, edit, dashboard (net qty/value by counterparty and period) and Settings on Dipen's UI (DF-5; Q10).",,,,,,AT-FR-33-a,,,draft-G2 02-prd
+FR-34,BRD v0.11 BG-6,"SYS SHALL hold each commodity's unit in a commodity table: silver kg, gold g.",,,,,,AT-FR-34-a,,,draft-G2 02-prd
+FR-38,BRD v0.11 BG-1,"WHEN a unit changes, SYS SHALL leave past records unchanged and open an edit in the saved unit.",,,,,,AT-FR-38-a,,,draft-G2 02-prd
+FR-39,BRD v0.11 BG-3,"WHEN mixed units meet, SYS SHALL convert by exact decimal factor, never float.",,,,,,AT-FR-39-a,,,draft-G2 02-prd
+FR-41,BRD v0.11 BG-7,"WHILE in shadow, SYS SHALL import all sheet history, run live inputs as non-master and log diffs vs sheet.",,,,,,AT-FR-41-a,,,draft-G2 02-prd
+FR-45,BRD v0.11 BG-5,"WHEN computing final INR (bill, proforma, DO, settlement), SYS SHALL round to whole INR, .50 up, show round-off, no mid-step round.",,,,,,AT-FR-45-a,,,draft-G2 02-prd
+FR-47,BRD v0.11 BG-5,"SYS SHALL number proformas per issuer company, sequential per FY from the last number (seed in Settings), never reusing one.",,,,,,AT-FR-47-a,,,draft-G2 02-prd; Lakshmana 07:35
+FR-48,BRD v0.11 BG-3,"WHEN a trade is cancelled, SYS SHALL cancel only open qty, unwinding dependents in reverse order.",,,,,,AT-FR-48-a,,,draft-G2 02-prd
+FR-50,BRD v0.11 BG-3,"WHEN part of a trade is fixed, SYS SHALL add a fix line under the one row, fixed+open=qty.",,,,,,AT-FR-50-a,,,draft-G2 02-prd
+FR-51,BRD v0.11 BG-3,SYS SHALL give every bar or box a bar no. (box = bar).,,,,,,AT-FR-51-a,,,draft-G2 02-prd
+FR-55,BRD v0.11 BG-5,"WHEN delivered weight exceeds trade qty, SYS SHALL bill the extra at the invoice extra-weight rate, else a delivery-day rate.",,,,,,AT-FR-55-a,,,draft-G2 02-prd
+FR-56,BRD v0.11 BG-5,"WHEN a final delivery is short, SYS SHALL close the trade (pending 0, not PART_DELIVERED) and credit the short at the trade rate.",,,,,,AT-FR-56-a,,,draft-G2 02-prd
+FR-57,BRD v0.11 BG-3,"SYS SHALL model buy and sell as one trade (side=buy|sell, one counterparty, same columns and logic) (ADR-010).",,,,,,AT-FR-57-a,,,draft-G2 02-prd
+FR-58,BRD v0.11 BG-5,"WHEN price_method=SPOT, SYS SHALL set INR = (USD spot+premium) x commodity constants x USD/INR + duty, then GST, fixed at deal time; sell...",,,,,,AT-FR-58-a,,,draft-G2 02-prd
+FR-59,BRD v0.11 BG-5,"SYS SHALL tax all sales (incl. spot) GST 3% + TDS, and all purchases (incl. spot) TDS only, TDS at party rate (default 0.10%, editable per trade) on pre-GST value, .50 up (FR-45), no TCS.",,,,,,AT-FR-59-a,,,+; Dipen 11:07 A
+FR-60,BRD v0.11 BG-2,"SYS SHALL route WA by group: LKS Bullion = booking, LKS Delivery = delivery.",,,,,,AT-FR-60-a,,,draft-G2 02-prd-channels
+FR-61,BRD v0.11 BG-2,"SYS SHALL react 👀 only on a deal message (parsed as trade, fix or cancel).",,,,,,AT-FR-61-a,,,draft-G2 02-prd-channels
+FR-62,BRD v0.11 BG-2,"WHEN a member asks a status question, SYS SHALL reply from the DB.",,,,,,AT-FR-62-a,,,draft-G2 02-prd-channels
+FR-63,BRD v0.11 BG-2,"WHEN a member sends a photo, PDF or Excel (invoice, packing list, bars), SYS SHALL read it via the ai-adapter and write only after FR-15/...",,,M28,Rust PDF crate in ingest worker; p50 80 ms / p99 800 ms / p99.9 3 s; 48 MB; fail -> AI `doc_extract`,,AT-FR-63-a,,,draft-G2 02-prd-channels
+FR-64,BRD v0.11 BG-1,"WHEN a member replies to or edits an old message, SYS SHALL apply a versioned edit of that record (FR-67), asking in the group if unclear.",,,,,,AT-FR-64-a,,,draft-G2 02-prd-channels
+FR-65,BRD v0.11 BG-1,"SYS SHALL post a daily 21:00 IST digest in LKS Bullion (S: bookings, fixes, allocations, DOs, holds, awaiting premium, open questions, UI...",,,,,,AT-FR-65-a,,,draft-G2 02-prd-channels
+FR-66,BRD v0.11 BG-7,"At go-live, SYS SHALL switch off bot Sheet writes, leaving the core sole writer; bots stay for shadow and rollback.",,,,,,AT-FR-66-a,,,draft-G2 02-prd-channels
+FR-67,BRD v0.11 BG-1,"IF a record is corrected or undone, SYS SHALL add a reversing event and keep the old one.",,,,,,AT-FR-67-a,,,draft-G2 02-prd; split from FR-2 (was FR-3)
+FR-68,BRD v0.11 BG-1,"IF MCX is given without premium, SYS SHALL save the trade INCOMPLETE awaiting premium, with no allotment, DO or net, listed in pending.",,,,,,AT-FR-68-a,,,draft-G2 02-prd; split from FR-7
+FR-69,BRD v0.11 BG-1,"WHEN the premium arrives (reply or new msg), SYS SHALL complete the awaiting trade with net = MCX + premium.",,,,,,AT-FR-69-a,,,draft-G2 02-prd; split from FR-7
+FR-70,BRD v0.11 BG-1,"WHEN a WA msg says ""Total N"", SYS SHALL add only the missing balance to the open trade.",,,,,,AT-FR-70-a,,,draft-G2 02-prd-channels; split from FR-7
+FR-71,BRD v0.11 BG-1,"WHEN a WA msg says ""N more"", SYS SHALL record a new trade of N.",,,,,,AT-FR-71-a,,,draft-G2 02-prd-channels; split from FR-7
+FR-72,BRD v0.11 BG-2,"WHILE a trade awaits premium (FR-68), SYS SHALL remind the group after N min (Setting, default 30).",,,,,,AT-FR-72-a,,,draft-G2 02-prd-channels; split from FR-7
+FR-73,BRD v0.11 BG-2,"WHEN a trade completes, SYS SHALL confirm it to all saved numbers of the party, on both sides (clients and suppliers).",,,,,,AT-FR-73-a,,,draft-G2 02-prd-channels; split from FR-7
+FR-74,BRD v0.11 BG-6,SYS SHALL store 1..n WA numbers per party under its nickname.,,,,,,AT-FR-74-a,,,draft-G2 02-prd-channels; split from FR-7
+FR-75,BRD v0.11 BG-2,"IF the party has no saved number, SYS SHALL ask in the group ""Give me a contact number for this booking to save"", save the reply, then send.",,,,,,AT-FR-75-a,,,draft-G2 02-prd-channels; split from FR-7
+FR-76,BRD v0.11 BG-2,"WHILE the core is down, SYS SHALL queue WA input on wa-vm and hold-reply within 60 s.",,,"00-claim-state; ledger §1,§4","lease t0+62.85 s (take-over: now+62.85 s); cancel 57.85 s, handler checks attempt_id (R2-1); sweeper 10 s; claim acquire <= 250 ms (R2-3); holding 45 s",,AT-FR-76-a,,,draft-G2 02-prd-channels; split from FR-11 (was FR-12)
+FR-77,BRD v0.11 BG-3,"SYS SHALL price on the commodity's rate basis: gold per 10 g, silver per kg.",,,,,,AT-FR-77-a,,,draft-G2 02-prd; split from FR-16 (was FR-46)
+FR-78,BRD v0.11 BG-3,"WHEN price_method=MCX_PREM and priced, SYS SHALL set net = MCX + premium.",,,,,,AT-FR-78-a,,,draft-G2 02-prd; split from FR-16
+FR-79,BRD v0.11 BG-3,"WHEN a delivery is recorded, SYS SHALL set delivery_date to the physical handover date, not the DO/invoice date.",,,,,,AT-FR-79-a,,,draft-G2 02-prd; split from FR-17
+FR-80,BRD v0.11 BG-3,"SYS SHALL set DELIVERED only on physical release, not on DO sent or invoiced.",,,,,,AT-FR-80-a,,,draft-G2 02-prd; split from FR-17
+FR-81,BRD v0.11 BG-3,"SYS SHALL run a nightly 21:00 IST check: bars/lots, excess = sum of allocations, Sheet mirror = DB.",,,,,,AT-FR-81-a,,,draft-G2 02-prd; split from FR-17
+FR-82,BRD v0.11 BG-4,"IF a trade is unpriced, SYS SHALL give it no bars.",,,,,,AT-FR-82-a,,,draft-G2 02-prd; split from FR-18 (was FR-20)
+FR-83,BRD v0.11 BG-4,"WHEN choosing bars, SYS SHALL minimise carried excess per legal co.",,,,,,AT-FR-83-a,,,draft-G2 02-prd; split from FR-18 (was FR-19)
+FR-84,BRD v0.11 BG-4,SYS SHALL keep valid pinned bars and allocate around them.,,,,,,AT-FR-84-a,,,draft-G2 02-prd; split from FR-18 (was FR-19)
+FR-85,BRD v0.11 BG-4,SYS SHALL run every flow through one code path for all commodities.,,,,,,AT-FR-85-a,,,draft-G2 02-prd; split from FR-18 (was FR-40)
+FR-86,BRD v0.11 BG-4,"SYS SHALL keep the excess ledger per legal co in commodity unit, 4 dp.",,,,,,AT-FR-86-a,,,draft-G2 02-prd; split from FR-18 (was FR-21)
+FR-87,BRD v0.11 BG-4,"WHEN old-sheet excess imports, SYS SHALL store it as a note only (no money), cleared by hand.",,,,,,AT-FR-87-a,,,draft-G2 02-prd; split from FR-18 (was FR-21)
+FR-88,BRD v0.11 BG-4,"WHEN an invoiced bar is edited or swapped (FR-22), SYS SHALL tell the accountant in the WA group.",,,,,,AT-FR-88-a,,,draft-G2 02-prd-channels; split from FR-22 (was FR-49)
+FR-89,BRD v0.11 BG-5,"SYS SHALL order each delivery: allotment, then invoice made from it in accounting software (not SYS), then DO linked to that invoice no. ...",,,,,,AT-FR-89-a,,,draft-G2 02-prd; split from FR-25
+FR-90,BRD v0.11 BG-5,"IF price is unfixed, invoice no. unlinked, invoice bars or totals differ from allotted, or collector mismatches, SYS SHALL block the DO; ...",,,,,,AT-FR-90-a,,,draft-G2 02-prd; split from FR-25
+FR-91,BRD v0.11 BG-5,"IF a DO mixes issuers, counterparty companies or logistics firms, SYS SHALL reject it.",,,,,,AT-FR-91-a,,,draft-G2 02-prd; split from FR-25 (was FR-53)
+FR-92,BRD v0.11 BG-5,"WHEN a member approves a DO (FR-5), SYS SHALL deliver the pack to the DO's vault by that vault's delivery method (FR-122), with no vault ...",,,,,,AT-FR-92-a,,,draft-G2 02-prd-channels; split from FR-25 (was FR-27)
+FR-93,BRD v0.11 BG-5,"WHEN allotted, SYS SHALL build proforma and allotment files from the DB, 1 date per file.",,,,,,AT-FR-93-a,,,draft-G2 02-prd; split from FR-25 (was FR-29)
+FR-94,BRD v0.11 BG-5,"WHEN a DO or proforma issues, SYS SHALL copy its rates, formula and tax-config onto the doc.",,,,,,AT-FR-94-a,,,draft-G2 02-prd; split from FR-26 (was FR-54)
+FR-95,BRD v0.11 BG-6,"WHEN a UI write applies, SYS SHALL audit source=ui, timestamp and before/after.",,,,,,AT-FR-95-a,,,draft-G2 02-prd; split from FR-30 (was FR-31)
+FR-96,BRD v0.11 BG-6,"WHEN a unit change is confirmed in the WA group (FR-5), SYS SHALL store it as a versioned event (old/new, who, when).",,,,,,AT-FR-96-a,,,draft-G2 02-prd; split from FR-34 (was FR-35/36)
+FR-97,BRD v0.11 BG-3,"WHEN any trade record saves, SYS SHALL store its commodity and unit in force.",,,,,,AT-FR-97-a,,,draft-G2 02-prd; split from FR-38 (was FR-37)
+FR-98,BRD v0.11 BG-7,"WHILE in shadow, SYS SHALL measure sheet reply time and error rate.",,,,,,AT-FR-98-a,,,draft-G2 02-prd; split from FR-41 (was FR-42)
+FR-99,BRD v0.11 BG-5,"WHEN an issued DO is edited, SYS SHALL burn its no. and give vN+1 the next suffix (-R1, -R2..), never reused.",,,,,,AT-FR-99-a,,,draft-G2 02-prd; split from FR-47; Lakshmana 07:35
+FR-100,BRD v0.11 BG-5,"SYS SHALL default a DO's no. to its linked invoice no., in the DO no. format set in Settings.",,,,,,AT-FR-100-a,,,draft-G2 02-prd; split from FR-47 (Dipen 01:20); Lakshmana 07:35
+FR-101,BRD v0.11 BG-3,"WHEN an MCX fix arrives for a party with several open trades, SYS SHALL apply it to the oldest, asking in the group if premiums differ.",,,,,,AT-FR-101-a,,,draft-G2 02-prd; split from FR-50
+FR-102,BRD v0.11 BG-3,"IF a bar matches supplier+brand+bar no., SYS SHALL flag it until a user marks same or distinct.",,,,,,AT-FR-102-a,,,draft-G2 02-prd; split from FR-51
+FR-103,BRD v0.11 BG-3,"SYS SHALL count bars as stock only after receipt, never from a counterparty DO alone.",,,,,,AT-FR-103-a,,,draft-G2 02-prd; split from FR-51 (was FR-52)
+FR-104,BRD v0.11 BG-3,SYS SHALL give every buy type a matching sell type (trade-types.md).,,,,,,AT-FR-104-a,,,draft-G2 02-prd; split from FR-57
+FR-105,BRD v0.11 BG-3,"WHEN a trade saves, SYS SHALL require one GST company of the party.",,,,,,AT-FR-105-a,,,draft-G2 02-prd; split from FR-57
+FR-106,BRD v0.11 BG-7,SYS SHALL keep the Google Sheet a read-only DB mirror.,,,,,,AT-FR-106-a,,,draft-G2 02-prd-channels; split from FR-66 (was FR-43)
+FR-107,BRD v0.11 BG-7,"WHEN a rollback drill runs, SYS SHALL restore sheet-as-master with no data loss.",,,,,,AT-FR-107-a,,,draft-G2 02-prd-channels; split from FR-66 (was FR-44)
+FR-108,BRD v0.11 BG-1,"WHEN SYS cannot tell if a number is MCX or net, SYS SHALL ask the user in the group to confirm and write nothing until answered.",,,,,,AT-FR-108-a,,,draft-G2 02-prd-channels; split from FR-5 (was FR-8); Dipen 07:05
+FR-109,BRD v0.11 BG-2,"IF a msg is in the wrong group, SYS SHALL write nothing and answer in the group it came in, with an @mention.",,,,,,AT-FR-109-a,,,draft-G2 02-prd-channels; split from FR-60
+FR-110,BRD v0.11 BG-2,"WHEN a write applies from WA, SYS SHALL react 👍.",,,,,,AT-FR-110-a,,,draft-G2 02-prd-channels; split from FR-61
+FR-111,BRD v0.11 BG-2,"WHEN a member asks for the allotment file, SYS SHALL send it in the group (FR-93).",,,,,,AT-FR-111-a,,,draft-G2 02-prd-channels; split from FR-62
+FR-112,BRD v0.11 BG-4,"WHEN a user sends a hand-made allotment Excel (WA or UI, Path B), SYS SHALL parse it and validate each bar: in stock, not allotted, withi...",,,,,,AT-FR-112-a,,,draft-G2 02-prd-channels; new: allotment-do-flow Path B
+FR-113,BRD v0.11 BG-4,"IF a Path B bar fails validation, SYS SHALL save nothing for that bar and reply listing each error.",,,,,,AT-FR-113-a,,,draft-G2 02-prd-channels; new: allotment-do-flow Path B
+FR-114,BRD v0.11 BG-4,"WHEN all Path B bars pass, SYS SHALL save them as a pinned allotment (FR-84), audited with the sender.",,,,,,AT-FR-114-a,,,draft-G2 02-prd-channels; new: allotment-do-flow Path B
+FR-115,BRD v0.11 BG-5,"WHEN an allotment completes, SYS SHALL build a one-party allotment Excel per party, with only its bars, in today's party-tab layout.",,,,,,AT-FR-115-a,,,draft-G2 02-prd-channels; new: allotment-do-flow
+FR-116,BRD v0.11 BG-5,"WHEN a one-party file is ready, SYS SHALL ask the group to send it (FR-5) and send nothing before a yes.",,,,,,AT-FR-116-a,,,draft-G2 02-prd-channels; new: allotment-do-flow
+FR-117,BRD v0.11 BG-5,"WHEN any member says yes, SYS SHALL send the one-party file to all the party's saved WA numbers (no number: FR-75).",,,,,,AT-FR-117-a,,,draft-G2 02-prd-channels; new: allotment-do-flow
+FR-118,BRD v0.11 BG-5,"WHEN a DO is sent, SYS SHALL send it as a pack: DO, packing list, authority letter and collector ID.",,,,,,AT-FR-118-a,,,draft-G2 02-prd-channels; new: allotment-do-flow
+FR-119,BRD v0.11 BG-5,"SYS SHALL store DO, packing-list and allotment templates per vault and issuer in DB Settings; any user may change one, versioned.",,,,,,AT-FR-119-a,,,draft-G2 02-prd-channels; new: allotment-do-flow (was FR-24)
+FR-120,BRD v0.11 BG-2,"IF a cloud AI step fails or hits a limit, or the one shared 8 s budget for ALL cloud steps runs out, SYS SHALL fall through to the next s...",,,api §3; M29,"cloud window ~5.45 s; s1 <= 3 s, s2 = min(1.5, left-1.0) s, s3 = rest >= 1 s; local min(12 s, task_deadline-now-2.15 s); cloud permits 2, local 1",,AT-FR-120-a,,,draft-G2 02-prd-channels; split from FR-13 (Dipen 01:21; Lakshmana 01:50 shared budget); Dipen 07:05 chain locked
+FR-121,BRD v0.11 BG-5,"SYS SHALL store each issuer's logo (Religo: inputs/Religo-Logo.svg), letterhead, stamp and signature images in Settings as part of its versioned template.",,,,,,AT-FR-121-a,,,draft-G2 02-prd-channels; split from FR-119 (Lakshmana 01:25); Lakshmana 07:35
+FR-122,BRD v0.11 BG-5,"SYS SHALL keep a Settings list of n vaults, each with its own versioned DO template and delivery method; a DO uses its vault entry (names...",,,,,,AT-FR-122-a,,,draft-G2 02-prd-channels; new (Dipen 01:25)
+FR-123,BRD v0.11 BG-5,"WHEN an allotment for a delivery date is created or changed, SYS SHALL give its file the next version (v1, v2..) for that date, never reu...",,,,,,AT-FR-123-a,,,draft-G2 02-prd-channels; new (Lakshmana 01:25)
+NFR-1,BRD v0.11 BG-2,"WHILE host up, SYS SHALL reply to WA asynchronously: cloud path p95 <= 8 s; IF cloud is exhausted, local fallback adds <= 12 s (worst ~21...",,,"00-walkthrough §3; 00-claim-state §1; M24,M29,M31",202 async; cloud window ~5.45 s; code p95 2.55 s; cloud p95 8 s / p99 12 s / p99.9 20 s; local = window + 12 s (<= t0+17.85 s); worst ~21 s; hold 45 s; cancel 57.85 s (re-run: take-over + 57.85 s); max 60 s (recovery may exceed; holding covers),,AT-NFR-1-a,,,draft-G2 02-prd-channels; Lakshmana 01:50
+NFR-2,BRD v0.11 BG-2,"SYS SHALL commit a field save p95 <= 300 ms, run any re-allot it triggers after commit with the result shown p95 <= 1.5 s, and open the d...",,,"00-walkthrough §4; api §4; M09,M12,M26,M32","save p50 80/p95 240 (cap 300)/p99 300/p99.9 800 ms; re-allot p95 ~680 ms (cap 1.5 s, hard 3 s); SSE fan-out p50 5/p95 30/p99 50/p99.9 200 ms; dashboard p95 1 s",,AT-NFR-2-a,,,draft-G2 02-prd; Lakshmana 01:50
+NFR-4,BRD v0.11 BG-1,SYS SHALL pass the same tests on Linux and Windows via Docker Desktop WSL2.,,,,,,AT-NFR-4-a,,,draft-G2 02-prd
+NFR-5,BRD v0.11 BG-2,"SYS SHALL implement the core in native Rust, no managed runtime; Node WA edge only.",,,,,,AT-NFR-5-a,,,draft-G2 02-prd
+NFR-6,BRD v0.11 BG-1,"SYS SHALL keep secrets out of images and git (mounted per-site secret files ok), keep the DB off-internet and send AI only leftover text.",,,,,,AT-NFR-6-a,,,draft-G2 02-prd
+NFR-7,BRD v0.11 BG-7,"WHEN shadow ends and monthly, SYS SHALL report actual host and AI cost per call; no cap.",,,,,,AT-NFR-7-a,,,draft-G2 02-prd
+NFR-8,BRD v0.11 BG-3,"WHEN an event is acked, SYS SHALL have it durable in 2 locations (RPO=0: Dipen's PC + sync standby), losing none if one node fails.",,,ledger §3,`synchronous_commit=on` (ADR-018); COMMIT never cancelled; UNKNOWN -> HELD; **every** ack after standby flush_lsn >= commit LSN (R2-2),,AT-NFR-8-a,,,draft-G2 02-prd
+NFR-10,BRD v0.11 BG-7,"IF the host fails, SYS SHALL recover within RTO 30 min by manual promote (ADR-006).",,,,,,AT-NFR-10-a,,,draft-G2 02-prd
+NFR-11,BRD v0.11 BG-7,"SYS SHALL deploy from one Compose file (postgres+standbys, core, wa-bridge, ai-adapter).",,,,,,AT-NFR-11-a,,,draft-G2 02-prd
+NFR-13,BRD v0.11 BG-1,"SYS SHALL keep secrets in per-site files mounted into containers, never in images or env vars.",,,,,,AT-NFR-13-a,,,draft-G2 02-prd
+NFR-15,BRD v0.11 BG-3,SYS SHALL persist data on named volumes only.,,,,,,AT-NFR-15-a,,,draft-G2 02-prd
+NFR-16,BRD v0.11 BG-3,"WHILE writes race on a bar, number or serial, SYS SHALL let exactly one win.",,,ledger §3; db-domain §3,total lock order; `allocation_bar_live_uq`,,AT-NFR-16-a,,,draft-G2 02-prd
+NFR-17,BRD v0.11 BG-1,"WHEN a msg_id or idempotency key repeats, SYS SHALL drop it and return the first result.",,,"00-claim-state; ledger §1,§4","lease t0+62.85 s (take-over: now+62.85 s); cancel 57.85 s, handler checks attempt_id (R2-1); sweeper 10 s; claim acquire <= 250 ms (R2-3); holding 45 s",,AT-NFR-17-a,,,draft-G2 02-prd-channels
+NFR-18,BRD v0.11 BG-3,"IF SYS crashes mid-write, it SHALL recover with no partial state.",,,db-domain §4; ledger §3,paced <= 64 KB chunk txns + COMPLETE; head hold p99 <= 60 ms,,AT-NFR-18-a,,,draft-G2 02-prd
+NFR-19,BRD v0.11 BG-2,SYS SHALL keep core RSS <= 1 GB; budgets TBD-G4.,,,common §2,"665 MB of 1 GB, alarm 850 MB; arenas sync-only",,AT-NFR-19-a,,,draft-G2 02-prd; split from NFR-2 (was NFR-3)
+NFR-20,BRD v0.11 BG-7,"WHEN an image is referenced, SYS SHALL pin it by digest.",,,,,,AT-NFR-20-a,,,draft-G2 02-prd; split from NFR-11 (was NFR-12)
+NFR-21,BRD v0.11 BG-7,SYS SHALL healthcheck every container.,,,,,,AT-NFR-21-a,,,draft-G2 02-prd; split from NFR-11 (was NFR-14)
+NFR-22,BRD v0.11 BG-7,"SYS SHALL run the primary DB on Dipen's PC 24x7 on UPS, +1 sync standby on Dipen's Win Server 2022 VPS via Tailscale, no new Oracle VM.",,,,,,AT-NFR-22-a,,,draft-G2 02-prd; split from NFR-11; Dipen 07:05
+NFR-23,BRD v0.11 BG-1,"SYS SHALL keep config in files or DB Settings, not env vars.",,,,,,AT-NFR-23-a,,,draft-G2 02-prd; split from NFR-13
+NFR-24,BRD v0.11 BG-3,"IF a bar is already allocated, SYS SHALL reject a 2nd allocation.",,,ledger §3; db-domain §3,total lock order; `allocation_bar_live_uq`,,AT-NFR-24-a,,,draft-G2 02-prd; split from NFR-16 (was FR-14)
+NFR-25,BRD v0.11 BG-1,"IF party+qty+prem+day matches under a different msg_id, SYS SHALL hold it as a possible duplicate, ask in the group and write nothing unt...",,,db-domain §3,`trade_dup_key_uq`,,AT-NFR-25-a,,,draft-G2 02-prd-channels; split from NFR-17
+FR-3,,,,,,,,,,,merged; now FR-67
+FR-6,,,,,,,,,,,merged; now FR-7
+FR-8,,,,,,,,,,,merged; now FR-108
+FR-9,,,,,,,,,,,merged; now NFR-17
+FR-12,,,,,,,,,,,merged; now FR-76
+FR-14,,,,,,,,,,,merged; now NFR-24
+FR-19,,,,,,,,,,,"merged; now FR-83,FR-84"
+FR-20,,,,,,,,,,,merged; now FR-82
+FR-21,,,,,,,,,,,"merged; now FR-86,FR-87"
+FR-23,,,,,,,,,,,merged; now FR-22
+FR-24,,,,,,,,,,,merged; now FR-119
+FR-27,,,,,,,,,,,merged; now FR-92
+FR-29,,,,,,,,,,,merged; now FR-93
+FR-31,,,,,,,,,,,merged; now FR-95
+FR-32,,,,,,,,,,,merged; now FR-33
+FR-35,,,,,,,,,,,merged; now FR-96
+FR-36,,,,,,,,,,,merged; now FR-96
+FR-37,,,,,,,,,,,merged; now FR-97
+FR-40,,,,,,,,,,,merged; now FR-85
+FR-42,,,,,,,,,,,merged; now FR-98
+FR-43,,,,,,,,,,,merged; now FR-106
+FR-44,,,,,,,,,,,merged; now FR-107
+FR-46,,,,,,,,,,,merged; now FR-77
+FR-49,,,,,,,,,,,merged; now FR-88
+FR-52,,,,,,,,,,,merged; now FR-103
+FR-53,,,,,,,,,,,merged; now FR-91
+FR-54,,,,,,,,,,,merged; now FR-94
+NFR-3,,,,,,,,,,,merged; now NFR-19
+NFR-9,,,,,,,,,,,merged; now NFR-8
+NFR-12,,,,,,,,,,,merged; now NFR-20
+NFR-14,,,,,,,,,,,merged; now NFR-21
