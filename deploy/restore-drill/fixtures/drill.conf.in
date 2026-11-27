@@ -1,0 +1,12 @@
+# Fixture drill config. test.sh replaces @S@ with the sandbox path.
+stanza=toolaah
+pgbackrest_bin=@S@/bin/pgbackrest
+pgbackrest_config=@S@/pgbackrest.conf
+secret_dir=@S@/secrets
+pg_bin_dir=@S@/bin
+target_dir=@S@/target
+target_port=6543
+db_name=toolaah
+db_user=toolaah_drill
+protected_data_dirs=@S@/protected/primary,@S@/protected/standby
+protected_ports=5432,5433
