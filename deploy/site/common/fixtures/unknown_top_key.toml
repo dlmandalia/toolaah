@@ -1,0 +1,11 @@
+# U1.102 rejection fixture: unknown top-level key
+# Expected exit: 7 (see ../README.md).
+role = "primary"
+site = "pc"
+log_level = "info"
+
+[db]
+url = "postgresql://toolaah_app@toolaah-postgres:5432/toolaah"
+password_file = "/run/secrets/pg_app_password"
+mon_password_file = "/run/secrets/pg_mon_password"
+sync_mode = "vps"

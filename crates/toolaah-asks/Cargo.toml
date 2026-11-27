@@ -7,3 +7,7 @@ publish = false
 [dev-dependencies]
 async-trait = { workspace = true }
 mockall = { workspace = true }
+
+[dependencies]
+toolaah-ports = { workspace = true }
+toolaah-types = { workspace = true }

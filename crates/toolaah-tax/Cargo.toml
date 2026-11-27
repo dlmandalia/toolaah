@@ -8,3 +8,7 @@ publish = false
 criterion = { workspace = true }
 dhat = { workspace = true }
 proptest = { workspace = true }
+
+[dependencies]
+toolaah-ports = { workspace = true }
+toolaah-types = { workspace = true }

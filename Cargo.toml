@@ -35,16 +35,23 @@ members = [
     "crates/toolaah-wa-parse",
     "toolaah-ai-adapter",
     "tests/e2e",
+    "contracts/ports",
+    "contracts/types",
+    "contracts/clock",
 ]
-# ops/model-check is its own workspace. contracts/{ports,types,clock} build on
-# their own until U0.0 moves them into `members`.
-exclude = ["ops/model-check", "contracts"]
+# ops/model-check is its own workspace. CR-002: contracts/{ports,types,clock}
+# are workspace members; other contracts/ trees are not packages.
+exclude = ["ops/model-check"]
 
 [workspace.package]
 version = "0.1.0"
 edition = "2024"
 
 [workspace.dependencies]
+# Contract crates (CR-002)
+toolaah-ports = { path = "contracts/ports" }
+toolaah-types = { path = "contracts/types" }
+toolaah-clock = { path = "contracts/clock" }
 # Runtime
 arrayvec = "0.7.8"
 axum = "0.8.9"

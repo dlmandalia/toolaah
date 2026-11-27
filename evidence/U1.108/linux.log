@@ -1,0 +1,20 @@
+command: cargo test -p toolaah-e2e stack -- --nocapture
+exit_code: 0
+timestamp: 2026-11-27T17:45:12+00:00
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 GNU/Linux / Ubuntu 24.04.4 LTS (WSL2)
+checkout: a97459a (factory/122-u1-108-m36-e2e)
+---
+    Blocking waiting for file lock on build directory
+   Compiling toolaah-e2e v0.1.0 (/mnt/c/toolaah-wt/122-u1-108-m36-e2e/tests/e2e)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 10m 55s
+     Running unittests lib.rs (target/debug/build/toolaah-e2e/cb1967cba3f2ca39/out/toolaah_e2e-cb1967cba3f2ca39)
+
+running 5 tests
+test stack::tests::stack_live_health ... ignored, needs `docker compose -f compose.test.yml up -d --wait` first
+test stack::tests::at_nfr_4_a ... ok
+test stack::tests::stack_implements_port_against_mock ... ok
+skipped: compose.test.yml not on main yet (U1.108 ruling 27-11 21:20): /mnt/c/toolaah-wt/122-u1-108-m36-e2e/tests/e2e/../../compose.test.yml
+test stack::tests::stack_live_up_wait ... ok
+test stack::tests::stack_errors_typed_zero_writes ... ok
+
+test result: ok. 4 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 1.30s
