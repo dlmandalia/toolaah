@@ -32,5 +32,8 @@ fn at_fr_88_a_confirm_accountant_note_invoiced_swap_and_edit() {
         old_bar_no: " 0042".into(),
         new_bar_no: Some("0043 ".into()),
     };
-    assert_eq!(accountant_note(&padded).unwrap(), accountant_note(&swap).unwrap());
+    assert_eq!(
+        accountant_note(&padded).unwrap(),
+        accountant_note(&swap).unwrap()
+    );
 }

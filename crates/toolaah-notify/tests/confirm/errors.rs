@@ -22,17 +22,32 @@ fn confirm_errors_typed_zero_writes() {
 
     assert_validation(confirmation(&trade(Side::Buy, "", 10_000, "kg")), "ref");
     assert_validation(confirmation(&trade(Side::Buy, "   ", 10_000, "kg")), "ref");
-    assert_validation(confirmations(&trade(Side::Buy, " ", 10_000, "kg"), &ok), "ref");
+    assert_validation(
+        confirmations(&trade(Side::Buy, " ", 10_000, "kg"), &ok),
+        "ref",
+    );
     assert_validation(confirmation(&trade(Side::Buy, "T-1", 0, "kg")), "qty.value");
-    assert_validation(confirmation(&trade(Side::Buy, "T-1", -1, "kg")), "qty.value");
-    assert_validation(confirmation(&trade(Side::Buy, "T-1", 10_000, " ")), "qty.unit_code");
+    assert_validation(
+        confirmation(&trade(Side::Buy, "T-1", -1, "kg")),
+        "qty.value",
+    );
+    assert_validation(
+        confirmation(&trade(Side::Buy, "T-1", 10_000, " ")),
+        "qty.unit_code",
+    );
 
     let t = trade(Side::Sell, "T-1", 10_000, "kg");
-    assert_validation(confirmations(&t, &["+911111111111", "  ", "+912222222222"]), "numbers[1]");
+    assert_validation(
+        confirmations(&t, &["+911111111111", "  ", "+912222222222"]),
+        "numbers[1]",
+    );
 
     let long = "R".repeat(5000);
     assert_validation(confirmation(&trade(Side::Buy, &long, 10_000, "kg")), "text");
-    assert_validation(confirmations(&trade(Side::Buy, &long, 10_000, "kg"), &ok), "text");
+    assert_validation(
+        confirmations(&trade(Side::Buy, &long, 10_000, "kg"), &ok),
+        "text",
+    );
 
     assert_validation(
         accountant_note(&change(" ", BarChangeKind::Edit, "0042", None)),

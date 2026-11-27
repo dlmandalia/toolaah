@@ -11,7 +11,9 @@ mod port;
 
 use std::fmt::Debug;
 
-use toolaah_ports::{Error, ErrorCode, PricingType, ReallotState, Side, Trade, TradeCreate, UnitQty};
+use toolaah_ports::{
+    Error, ErrorCode, PricingType, ReallotState, Side, Trade, TradeCreate, UnitQty,
+};
 use toolaah_types::{CommodityId, PartyId, Qty, TradeId, Version};
 
 /// A trade with no price fields set.
@@ -38,7 +40,10 @@ pub fn assert_validation<T: Debug>(res: Result<T, Error>, path: &str) {
         Ok(v) => panic!("expected VALIDATION at {path}, got Ok({v:?})"),
         Err(e) => {
             assert_eq!(e.code, ErrorCode::Validation, "{e:?}");
-            assert!(e.fields.iter().any(|f| f.path == path), "no field {path} in {e:?}");
+            assert!(
+                e.fields.iter().any(|f| f.path == path),
+                "no field {path} in {e:?}"
+            );
         }
     }
 }

@@ -4,12 +4,30 @@ use toolaah_notify::confirm::group_note;
 use toolaah_ports::ErrorCode;
 
 const TABLE: &[(ErrorCode, &str)] = &[
-    (ErrorCode::Validation, "Some details are missing or wrong. Please check and send again."),
-    (ErrorCode::Ambiguous, "This can be read two ways. Please answer the question asked."),
-    (ErrorCode::NotFound, "That item was not found. Please check the ref."),
-    (ErrorCode::PayloadTooLarge, "The file is too large. Please send a file under 10 MB."),
-    (ErrorCode::Unauthorized, "This message could not be accepted. Please tell the admin."),
-    (ErrorCode::PreconditionRequired, "Please open the latest version and edit again."),
+    (
+        ErrorCode::Validation,
+        "Some details are missing or wrong. Please check and send again.",
+    ),
+    (
+        ErrorCode::Ambiguous,
+        "This can be read two ways. Please answer the question asked.",
+    ),
+    (
+        ErrorCode::NotFound,
+        "That item was not found. Please check the ref.",
+    ),
+    (
+        ErrorCode::PayloadTooLarge,
+        "The file is too large. Please send a file under 10 MB.",
+    ),
+    (
+        ErrorCode::Unauthorized,
+        "This message could not be accepted. Please tell the admin.",
+    ),
+    (
+        ErrorCode::PreconditionRequired,
+        "Please open the latest version and edit again.",
+    ),
     (
         ErrorCode::VersionStale,
         "Someone changed this just now. Please check the latest version and send again.",
@@ -18,7 +36,10 @@ const TABLE: &[(ErrorCode, &str)] = &[
         ErrorCode::DuplicateHeld,
         "This looks like a repeat of an earlier trade. Please confirm before it is saved.",
     ),
-    (ErrorCode::BarAllocated, "That bar is already allotted to another trade."),
+    (
+        ErrorCode::BarAllocated,
+        "That bar is already allotted to another trade.",
+    ),
     (
         ErrorCode::WeightTolerance,
         "The bar weight is outside the allowed range for this commodity.",
@@ -27,8 +48,14 @@ const TABLE: &[(ErrorCode, &str)] = &[
         ErrorCode::ReleasedLocked,
         "This cannot be changed because part of it is already delivered.",
     ),
-    (ErrorCode::BlockedDo, "The DO cannot go ahead: a check or pack part is missing."),
-    (ErrorCode::SeriesConflict, "That number is already used. Please use the next number."),
+    (
+        ErrorCode::BlockedDo,
+        "The DO cannot go ahead: a check or pack part is missing.",
+    ),
+    (
+        ErrorCode::SeriesConflict,
+        "That number is already used. Please use the next number.",
+    ),
     (
         ErrorCode::ClaimLeaseLost,
         "This message is already being handled. No change was made.",
@@ -41,10 +68,22 @@ const TABLE: &[(ErrorCode, &str)] = &[
         ErrorCode::AiExhausted,
         "The message could not be read. Please answer the question asked.",
     ),
-    (ErrorCode::Deadline, "This took too long and was not saved. Please send again."),
-    (ErrorCode::Busy, "The system is busy. It will retry shortly."),
-    (ErrorCode::RetryExhausted, "This could not be saved. Please send again."),
-    (ErrorCode::Held, "This is not confirmed yet. Please wait for the confirmation."),
+    (
+        ErrorCode::Deadline,
+        "This took too long and was not saved. Please send again.",
+    ),
+    (
+        ErrorCode::Busy,
+        "The system is busy. It will retry shortly.",
+    ),
+    (
+        ErrorCode::RetryExhausted,
+        "This could not be saved. Please send again.",
+    ),
+    (
+        ErrorCode::Held,
+        "This is not confirmed yet. Please wait for the confirmation.",
+    ),
     (
         ErrorCode::Internal,
         "Something went wrong and nothing was saved. Please tell the admin.",
@@ -68,7 +107,11 @@ fn confirm_group_note_never_shows_a_code() {
         assert!(text.len() <= 4096, "{c:?}");
         for &any in ErrorCode::ALL {
             assert!(!text.contains(any.as_str()), "{c:?} shows {}", any.as_str());
-            assert!(!text.contains(&any.num().to_string()), "{c:?} shows {}", any.num());
+            assert!(
+                !text.contains(&any.num().to_string()),
+                "{c:?} shows {}",
+                any.num()
+            );
         }
     }
 }
