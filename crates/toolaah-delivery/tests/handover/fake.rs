@@ -156,7 +156,11 @@ pub struct FakeStore(Fake);
 
 #[async_trait]
 impl HandoverStore for FakeStore {
-    async fn lock(&self, _tx: &mut Box<dyn Tx>, ids: &[AllocationId]) -> Result<Vec<HandoverRow>, Error> {
+    async fn lock(
+        &self,
+        _tx: &mut Box<dyn Tx>,
+        ids: &[AllocationId],
+    ) -> Result<Vec<HandoverRow>, Error> {
         let mut st = self.0.state();
         st.lock_calls.push(ids.to_vec());
         if let Some(e) = st.lock_err.take() {
@@ -182,7 +186,12 @@ impl HandoverStore for FakeStore {
         Ok(rows)
     }
 
-    async fn release(&self, _tx: &mut Box<dyn Tx>, _ctx: &WriteCtx, rows: &[Release]) -> Result<(), Error> {
+    async fn release(
+        &self,
+        _tx: &mut Box<dyn Tx>,
+        _ctx: &WriteCtx,
+        rows: &[Release],
+    ) -> Result<(), Error> {
         let mut st = self.0.state();
         st.release_calls.push(rows.to_vec());
         if let Some(e) = st.release_err.take() {
@@ -191,7 +200,10 @@ impl HandoverStore for FakeStore {
         for r in rows {
             let current = st.committed.get(&r.id).map(|row| row.version);
             if current != Some(r.expected_version) {
-                return Err(Error::new(ErrorCode::VersionStale, "allocation version changed"));
+                return Err(Error::new(
+                    ErrorCode::VersionStale,
+                    "allocation version changed",
+                ));
             }
             st.pending.as_mut().unwrap().push(r.clone());
         }

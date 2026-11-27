@@ -17,7 +17,11 @@ fn handover_at_fr_79_a() {
     assert_eq!(fake.row(aid(2)).delivery_date, DO_DATE);
     assert_ne!(DO_DATE, HANDOVER_DATE);
 
-    block_on(fake.handover().handover(&ctx(), vec![aid(2), aid(1)], HANDOVER_DATE)).unwrap();
+    block_on(
+        fake.handover()
+            .handover(&ctx(), vec![aid(2), aid(1)], HANDOVER_DATE),
+    )
+    .unwrap();
 
     for id in [aid(1), aid(2)] {
         let row = fake.row(id);

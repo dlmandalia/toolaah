@@ -7,7 +7,9 @@ use toolaah_ports::{Error, ErrorCode};
 use toolaah_types::{AllocationId, TradeId, Version};
 
 use crate::fake::Fake;
-use crate::{DO_DATE, HANDOVER_DATE, MockDb, MockStore, MockTx, aid, assert_code, block_on, ctx, err};
+use crate::{
+    DO_DATE, HANDOVER_DATE, MockDb, MockStore, MockTx, aid, assert_code, block_on, ctx, err,
+};
 
 const T1: TradeId = TradeId::new(1);
 
@@ -24,7 +26,10 @@ fn fake_with(states: &[AllocState]) -> Fake {
 /// Runs a handover on `fake` and asserts `code` and that no committed row changed.
 fn fake_case(fake: &Fake, ids: Vec<AllocationId>, code: ErrorCode) {
     let before = fake.snapshot();
-    assert_code(block_on(fake.handover().handover(&ctx(), ids, HANDOVER_DATE)), code);
+    assert_code(
+        block_on(fake.handover().handover(&ctx(), ids, HANDOVER_DATE)),
+        code,
+    );
     assert_eq!(fake.snapshot(), before, "committed rows changed on {code}");
     assert_eq!(fake.state().commits, 0);
 }
@@ -41,7 +46,12 @@ fn fake_pass_through(fake: &Fake, ids: Vec<AllocationId>, want: Error) {
 type Step<T> = Option<Result<T, Error>>;
 
 /// Mocks for one call. A `None` step must never run.
-fn mocked(tx: Step<()>, lock: Step<Vec<HandoverRow>>, release: Step<()>, commit: Step<()>) -> Handover<MockStore> {
+fn mocked(
+    tx: Step<()>,
+    lock: Step<Vec<HandoverRow>>,
+    release: Step<()>,
+    commit: Step<()>,
+) -> Handover<MockStore> {
     let mut db = MockDb::new();
     let mut store = MockStore::new();
     db.expect_quorum_probe().never();
@@ -62,7 +72,9 @@ fn mocked(tx: Step<()>, lock: Step<Vec<HandoverRow>>, release: Step<()>, commit:
                     mtx.expect_commit().times(1).return_once(move || r);
                 }
             }
-            db.expect_tx().times(1).return_once(move || Ok(Box::new(mtx)));
+            db.expect_tx()
+                .times(1)
+                .return_once(move || Ok(Box::new(mtx)));
         }
     }
     match lock {
@@ -78,7 +90,10 @@ fn mocked(tx: Step<()>, lock: Step<Vec<HandoverRow>>, release: Step<()>, commit:
             store.expect_release().never();
         }
         Some(r) => {
-            store.expect_release().times(1).return_once(move |_, _, _| r);
+            store
+                .expect_release()
+                .times(1)
+                .return_once(move |_, _, _| r);
         }
     }
     Handover::new(store, Arc::new(db))
@@ -123,7 +138,10 @@ fn handover_errors_typed_zero_writes() {
     fake.state().tx_err = Some(err(ErrorCode::QuorumLost));
     fake_pass_through(&fake, vec![aid(1)], err(ErrorCode::QuorumLost));
     assert!(fake.state().lock_calls.is_empty());
-    let got = run(mocked(Some(Err(err(ErrorCode::QuorumLost))), None, None, None), vec![aid(1)]);
+    let got = run(
+        mocked(Some(Err(err(ErrorCode::QuorumLost))), None, None, None),
+        vec![aid(1)],
+    );
     assert_eq!(got, Err(err(ErrorCode::QuorumLost)));
 
     // lock error: unchanged, no release, no commit.
@@ -132,7 +150,12 @@ fn handover_errors_typed_zero_writes() {
     fake_pass_through(&fake, vec![aid(1)], err(ErrorCode::QuorumLost));
     assert!(fake.state().release_calls.is_empty());
     let got = run(
-        mocked(Some(Ok(())), Some(Err(err(ErrorCode::QuorumLost))), None, None),
+        mocked(
+            Some(Ok(())),
+            Some(Err(err(ErrorCode::QuorumLost))),
+            None,
+            None,
+        ),
         vec![aid(1)],
     );
     assert_eq!(got, Err(err(ErrorCode::QuorumLost)));
@@ -152,7 +175,10 @@ fn handover_errors_typed_zero_writes() {
         let fake = fake_with(&[state]);
         fake_case(&fake, vec![aid(1)], ErrorCode::Validation);
         assert!(fake.state().release_calls.is_empty());
-        let got = run(mocked(Some(Ok(())), Some(Ok(vec![row(1, state)])), None, None), vec![aid(1)]);
+        let got = run(
+            mocked(Some(Ok(())), Some(Ok(vec![row(1, state)])), None, None),
+            vec![aid(1)],
+        );
         assert_code(got, ErrorCode::Validation);
     }
 
@@ -162,7 +188,10 @@ fn handover_errors_typed_zero_writes() {
         fake_case(&fake, vec![aid(1)], ErrorCode::ReleasedLocked);
         assert_eq!(fake.row(aid(1)).delivery_date, DO_DATE);
         assert_eq!(fake.row(aid(1)).state, state);
-        let got = run(mocked(Some(Ok(())), Some(Ok(vec![row(1, state)])), None, None), vec![aid(1)]);
+        let got = run(
+            mocked(Some(Ok(())), Some(Ok(vec![row(1, state)])), None, None),
+            vec![aid(1)],
+        );
         assert_code(got, ErrorCode::ReleasedLocked);
     }
 
@@ -208,7 +237,12 @@ fn handover_errors_typed_zero_writes() {
     fake_case(&fake, vec![aid(1)], ErrorCode::Internal);
     assert!(fake.state().release_calls.is_empty());
     let got = run(
-        mocked(Some(Ok(())), Some(Ok(vec![row(1, Committed), row(2, Committed)])), None, None),
+        mocked(
+            Some(Ok(())),
+            Some(Ok(vec![row(1, Committed), row(2, Committed)])),
+            None,
+            None,
+        ),
         vec![aid(1)],
     );
     assert_code(got, ErrorCode::Internal);
@@ -219,7 +253,12 @@ fn handover_errors_typed_zero_writes() {
     fake_case(&fake, vec![aid(1)], ErrorCode::Internal);
     assert!(fake.state().release_calls.is_empty());
     let got = run(
-        mocked(Some(Ok(())), Some(Ok(vec![row(1, Committed), row(1, Committed)])), None, None),
+        mocked(
+            Some(Ok(())),
+            Some(Ok(vec![row(1, Committed), row(1, Committed)])),
+            None,
+            None,
+        ),
         vec![aid(1)],
     );
     assert_code(got, ErrorCode::Internal);
