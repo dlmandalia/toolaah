@@ -18,7 +18,7 @@ Nila. Sources: NFR-1/2/19, `03-hld.md` §5, `03-hld-deploy.md`, ADR-013/015/016/
 - One tokio multi-thread runtime, workers = cores max 8. Queues: bounded `tokio::sync::mpsc`; full = `BUSY`.
 - Own atomics only: counters `fetch_add(Relaxed)` (M35); `ArcSwap` config (load Acquire / store Release, M04); M29 breaker (edge file); M11 cancel flag.
 - Never hold a txn or pool connection across AI, render, solver, network or blob write. No work > 10 ms under `ledger_head`.
-- **Total lock order (F8):** msg_claim -> trade -> receipt -> bar -> allocation -> excess_entry -> doc -> doc_version -> series -> ask -> setting -> ledger_head; same-table rows `ORDER BY id`; `lock_timeout` = remaining deadline; CI order test (db-ledger §3).
+- **Total lock order (F8, ADR-017 :16):** msg_claim -> trade -> receipt -> bar -> allocation -> excess_entry -> doc -> doc_version -> series -> settlement -> note -> note_number -> ask -> outbox -> party -> setting -> ledger_head; same-table rows `ORDER BY id`; outbox workers hold no outbox lock while locking an earlier table (N1, U0.13); `lock_timeout` = remaining deadline; CI order test (db-ledger §3).
 - `synchronous_commit=on` (ADR-018); COMMIT is never cancelled (db-ledger §3).
 
 ## 4 Error model
