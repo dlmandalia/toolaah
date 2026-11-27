@@ -1,0 +1,13 @@
+# Fixture promote.conf. test.sh replaces @BIN@ with the dir holding the fakes.
+old_primary_host=old-primary.tailnet.invalid
+compose_file=/srv/toolaah/compose.yaml
+readyz_url=http://127.0.0.1:8080/readyz
+
+ssh_bin=@BIN@/ssh
+docker_bin=@BIN@/docker
+pg_isready_bin=@BIN@/pg_isready
+curl_bin=@BIN@/curl
+
+recovery_timeout_s=1
+ready_timeout_s=1
+poll_interval_s=1
