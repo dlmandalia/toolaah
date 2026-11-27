@@ -1,0 +1,31 @@
+date: 2026-11-27T09:48:48Z
+os: Microsoft Windows NT 10.0.26300.0 / Microsoft Windows 11 Home Single Language
+shell: Windows PowerShell 5.1.26100.10068 (pwsh 7 is not installed on this host)
+python3 --version: Python 3.15.2
+pyyaml: 6.0.4
+git: git version 2.54.0.windows.1
+
+PS> foreach ($f in 'stock','alloc','docs','do','delivery','recon') { python3 -c "import yaml,sys,pathlib; yaml.safe_load(pathlib.Path('contracts/openapi/paths/' + sys.argv[1] + '.yaml').read_text())" $f; "$f exit=$LASTEXITCODE" }
+stock exit=0
+alloc exit=0
+docs exit=0
+do exit=0
+delivery exit=0
+recon exit=0
+exit=0
+
+PS> $env:GIT_DIR = "C:\toolaah\.git\worktrees\002-u0-2-openapi-stock"; $env:GIT_WORK_TREE = "C:\toolaah-wt\002-u0-2-openapi-stock"  # the worktree .git file holds a WSL path that Windows git cannot read
+PS> $env:GIT_CONFIG_COUNT = "1"; $env:GIT_CONFIG_KEY_0 = "core.autocrlf"; $env:GIT_CONFIG_VALUE_0 = "false"  # match the LF checkout made by WSL git
+PS> python3 evidence\U0.2\check_openapi.py
+PASS openapi_stock_alloc_docs_do_delivery_recon_parse
+PASS receipts_and_bars_same_distinct_paths_exist
+PASS allotments_run_manual_and_impact_paths_exist
+PASS dos_approve_and_docs_file_etag_sha256
+PASS deliveries_and_recon_eod_paths_exist
+PASS AT-NFR-24-a_bar_allocated_is_409_code_2003
+PASS AT-FR-15-a_weight_tolerance_is_422_code_2004
+PASS AT-FR-25-a_blocked_do_is_422_code_2006
+PASS series_conflict_is_409_code_2007
+PASS file_over_10mb_is_413_code_1004
+PASS core_v1_and_errors_unchanged
+exit=0

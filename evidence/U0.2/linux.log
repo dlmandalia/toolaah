@@ -1,0 +1,36 @@
+date: 2026-11-27T09:56:32Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 GNU/Linux / Ubuntu 24.04.4 LTS (WSL2)
+python3 --version: Python 3.12.3
+pyyaml: 6.0.1
+git: git version 2.43.0
+
+$ for f in stock alloc docs do delivery recon; do python3 -c "import yaml,sys,pathlib; yaml.safe_load(pathlib.Path('contracts/openapi/paths/' + sys.argv[1] + '.yaml').read_text())" "$f"; echo "$f exit=$?"; done
+stock exit=0
+alloc exit=0
+docs exit=0
+do exit=0
+delivery exit=0
+recon exit=0
+exit=0
+
+$ python3 evidence/U0.2/check_openapi.py
+PASS openapi_stock_alloc_docs_do_delivery_recon_parse
+PASS receipts_and_bars_same_distinct_paths_exist
+PASS allotments_run_manual_and_impact_paths_exist
+PASS dos_approve_and_docs_file_etag_sha256
+PASS deliveries_and_recon_eod_paths_exist
+PASS AT-NFR-24-a_bar_allocated_is_409_code_2003
+PASS AT-FR-15-a_weight_tolerance_is_422_code_2004
+PASS AT-FR-25-a_blocked_do_is_422_code_2006
+PASS series_conflict_is_409_code_2007
+PASS file_over_10mb_is_413_code_1004
+PASS core_v1_and_errors_unchanged
+exit=0
+
+$ bash factory/checks.sh
+toolaah checks in /mnt/c/toolaah-wt/002-u0-2-openapi-stock
+Finished `dev` profile [unoptimized + debuginfo] target(s) in 1m 53s
+Finished `test` profile [unoptimized + debuginfo] target(s) in 2m 27s
+(66 test binaries/doc-test sets: 7 passed, 0 failed; cargo compile lines and unused-dependency manifest warnings from the W0 stubs omitted)
+toolaah checks passed
+exit=0
