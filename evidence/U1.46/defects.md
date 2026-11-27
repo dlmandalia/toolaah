@@ -2,32 +2,25 @@
 
 ## Missing crate dependencies (U0.0 prerequisite)
 
-Checked on `origin/main` at 03e04de (after U0.0 #229 merged), 2026-11-27.
+### Round 1: 2026-11-27, `origin/main` 03e04de
 
-`crates/toolaah-outbox/Cargo.toml` has only `tokio` (deps) and `async-trait`,
-`mockall` (dev-deps). `cargo tree -p toolaah-outbox --depth 1`:
+`crates/toolaah-outbox/Cargo.toml` had only `tokio` (deps) and `async-trait`, `mockall`
+(dev-deps), and the root `Cargo.toml` excluded `contracts`. The job stopped; no code was written.
 
-```
-toolaah-outbox v0.1.0
-└── tokio v1.54.1
-[dev-dependencies]
-├── async-trait v0.1.92 (proc-macro)
-└── mockall v0.15.0
-```
+### Round 2: 2026-11-28, `origin/main` ca6171d (after CR-002 #246 and CR-003)
 
-M21 implements `toolaah_ports::Outbox` and needs these, none of which are present:
+CR-002 made `contracts/{ports,types,clock}` workspace members and gave the crate `toolaah-ports`
+(with `mock` for dev) and `toolaah-types`. A gap remained after the pull:
 
-- `toolaah-ports` (path `contracts/ports`), plus `features = ["mock"]` for dev/tests (`MockTx`)
-- `toolaah-types` (path `contracts/types`) for `OutboxId`, `UtcTime`
-- `toolaah-clock` (path `contracts/clock`) for `Clock`
-- `serde_json` (already in `[workspace.dependencies]`) for payload validation
+- `serde_json`: missing; needed to validate `payload` as JSON (spec Requirement 1, 5).
+- `toolaah-clock`: missing as a direct dependency; `toolaah-ports` re-exports `Clock`, `Mono` and
+  `UtcTime` but not `FakeClock`, which the tests need.
+- `async-trait`: only a dev-dependency; `impl Outbox for Queue` and the `OutboxStore` seam use
+  `#[async_trait]` in library code.
 
-Also blocking: the root `Cargo.toml` still has `exclude = ["ops/model-check", "contracts"]`,
-so the contract crates are not workspace members yet.
-
-U1.46 owns only `crates/toolaah-outbox/src/queue/**`, `crates/toolaah-outbox/tests/queue/**`
-and `evidence/U1.46/**`. The crate `Cargo.toml` and root `Cargo.toml` are M00 / merger files
-(04-lld/02-shared-files.md §1), so U1.46 cannot add them. No code was written.
-
-Ask: merger adds the four dependencies above to `crates/toolaah-outbox/Cargo.toml` (and
-brings `contracts/*` into the workspace if needed), then U1.46 is re-run.
+Per the 2026-11-28 ruling in the job feedback ("do not edit workspace manifests unless a new gap
+remains after pull"), U1.46 added these three to `[dependencies]` of
+`crates/toolaah-outbox/Cargo.toml` (moving `async-trait` from dev-deps, as CR-003 did for other
+crates). All three are already in `[workspace.dependencies]`, so the root `Cargo.toml` is unchanged;
+`Cargo.lock` gains only the two new edges of `toolaah-outbox` (`serde_json`, `toolaah-clock`).
+Merger: confirm or fold into the next CR.
