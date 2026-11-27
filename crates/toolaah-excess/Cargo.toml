@@ -1,0 +1,12 @@
+[package]
+name = "toolaah-excess"
+version.workspace = true
+edition.workspace = true
+publish = false
+
+[dependencies]
+arrayvec = { workspace = true }
+
+[dev-dependencies]
+async-trait = { workspace = true }
+mockall = { workspace = true }

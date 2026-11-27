@@ -1,0 +1,10 @@
+[package]
+name = "toolaah-tax"
+version.workspace = true
+edition.workspace = true
+publish = false
+
+[dev-dependencies]
+criterion = { workspace = true }
+dhat = { workspace = true }
+proptest = { workspace = true }

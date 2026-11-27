@@ -1,0 +1,12 @@
+[package]
+name = "toolaah-trade"
+version.workspace = true
+edition.workspace = true
+publish = false
+
+[dependencies]
+bumpalo = { workspace = true }
+
+[dev-dependencies]
+async-trait = { workspace = true }
+mockall = { workspace = true }

@@ -1,0 +1,12 @@
+[package]
+name = "toolaah-stock"
+version.workspace = true
+edition.workspace = true
+publish = false
+
+[dependencies]
+smallvec = { workspace = true }
+
+[dev-dependencies]
+async-trait = { workspace = true }
+mockall = { workspace = true }

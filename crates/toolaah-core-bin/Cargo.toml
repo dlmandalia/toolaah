@@ -1,0 +1,13 @@
+[package]
+name = "toolaah-core-bin"
+version.workspace = true
+edition.workspace = true
+publish = false
+
+[dependencies]
+axum = { workspace = true }
+tokio = { workspace = true }
+
+[dev-dependencies]
+async-trait = { workspace = true }
+mockall = { workspace = true }
