@@ -1,0 +1,74 @@
+date: 2026-11-27T20:54:26Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 GNU/Linux / Ubuntu 24.04.4 LTS (WSL2)
+commit: 807a714 on origin/main 65e7098 (CR-002)
+cargo nextest: not installed on this host; 'cargo test -p toolaah-tax --test tax' runs the same tax::tax_* tests (the tax target holds only mod tax)
+
+# AC 2/3 as written (no extra features): FAILS to compile; MockTax needs toolaah-ports feature 'mock', which crates/toolaah-tax/Cargo.toml does not enable (see build.md)
+$ cargo test -p toolaah-tax --locked --test tax
+error[E0432]: unresolved import `toolaah_ports::MockTax`
+ --> crates/toolaah-tax/tests/tax/main.rs:6:25
+  |
+6 |     use toolaah_ports::{MockTax, Side, Tax, TaxErr, TaxLines, TaxProfile};
+  |                         ^^^^^^^ no `MockTax` in the root
+
+For more information about this error, try `rustc --explain E0432`.
+error: could not compile `toolaah-tax` (test "tax") due to 1 previous error
+exit=101
+
+$ cargo clippy -p toolaah-tax --locked --all-targets -- -D warnings
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+error[E0432]: unresolved import `toolaah_ports::MockTax`
+ --> crates/toolaah-tax/tests/tax/main.rs:6:25
+  |
+6 |     use toolaah_ports::{MockTax, Side, Tax, TaxErr, TaxLines, TaxProfile};
+  |                         ^^^^^^^ no `MockTax` in the root
+
+For more information about this error, try `rustc --explain E0432`.
+error: could not compile `toolaah-tax` (test "tax") due to 1 previous error
+exit=101
+
+# GREEN with the mock feature enabled from the command line (what the missing dev-dependency line would do)
+$ cargo test -p toolaah-tax --locked --features toolaah-ports/mock --test tax
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 14.16s
+     Running tests/tax/main.rs (/home/dipen/.cargo-target/26/debug/build/toolaah-tax/bc86ede252117cba/out/tax-bc86ede252117cba)
+
+running 5 tests
+test tax::tax_implements_port_against_mock ... ok
+test tax::tax_at_fr_59_a ... ok
+test tax::tax_errors_typed_zero_writes ... ok
+test tax::tax_proptest_valid_rate_always_ok ... ok
+test tax::tax_proptest_no_panic ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+exit=0
+
+$ cargo clippy -p toolaah-tax --locked --all-targets --features toolaah-ports/mock -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 6.64s
+exit=0
+
+# Coverage: tools/cov-hot is missing on main (tools/ holds codegen, ui-fidelity); figure from cargo-llvm-cov
+$ cargo llvm-cov -p toolaah-tax --locked --features toolaah-ports/mock --test tax --summary-only
+Filename                                                                      Regions    Missed Regions     Cover   Functions  Missed Functions  Executed       Lines      Missed Lines     Cover    Branches   Missed Branches     Cover
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+/mnt/c/toolaah-wt/024-u1-13-m08-toolaah/crates/toolaah-tax/src/tax/mod.rs          37                 7    81.08%           2                 0   100.00%          25                 0   100.00%           0                 0         -
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+TOTAL                                                                              37                 7    81.08%           2                 0   100.00%          25                 0   100.00%           0                 0         -
+exit=0
+src/tax/ line coverage: 100.00% (25/25 lines), tool: cargo-llvm-cov 0.9.2
+
+# Forbidden patterns (AC 4)
+$ grep -nE 'unwrap|expect\(|panic!|unsafe|Box|Vec|String|format!|std::time|std::fs|static |as i64|as i32' crates/toolaah-tax/src/tax/
+exit=1 (1 = no matches)
+
+# Gate
+$ bash factory/checks.sh   (full run trimmed to the tax lines and the result)
+toolaah checks in /mnt/c/toolaah-wt/024-u1-13-m08-toolaah
+test tax::tax_at_fr_59_a ... ok
+test tax::tax_implements_port_against_mock ... ok
+test tax::tax_errors_typed_zero_writes ... ok
+test tax::tax_proptest_valid_rate_always_ok ... ok
+test tax::tax_proptest_no_panic ... ok
+toolaah checks passed
+exit=0
