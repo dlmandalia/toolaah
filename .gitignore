@@ -17,3 +17,8 @@ secrets/
 
 fidelity-out/
 .holdout-ci/
+
+# software factory
+/factory/jobs/
+/factory/stop
+/.worktrees/

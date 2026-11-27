@@ -1,0 +1,102 @@
+{
+  "concurrency": 3,
+  "max_rounds": 3,
+  "base_branch": "main",
+  "merge_method": "merge",
+  "labels": {
+    "queue": "factory",
+    "needs_info": "factory:needs-info",
+    "needs_human": "factory:needs-human"
+  },
+  "routing": {
+    "low": {
+      "code": "sonnet"
+    },
+    "medium": {
+      "code": "sonnet"
+    },
+    "high": {
+      "code": "sonnet"
+    }
+  },
+  "surface_reviewers": {
+    "ui": {
+      "ux": "sonnet",
+      "ui": "sonnet"
+    },
+    "security": {
+      "security": "opus"
+    }
+  },
+  "protected_paths": [
+    "factory/checks.sh",
+    "factory/config.json",
+    "factory/**",
+    "tests/**"
+  ],
+  "ports": {
+    "base": 5100,
+    "step": 10
+  },
+  "toolaah": {
+    "product": "toolaah",
+    "repo": "dlmandalia/toolaah",
+    "holdout_repo": "dlmandalia/toolaah-holdout",
+    "compose_project": "toolaah",
+    "image_prefix": "toolaah-",
+    "worktree": "C:\\toolaah",
+    "access": "tailnet-only, no login",
+    "stop_file": "factory/stop",
+    "reviewer_ui_model": "sonnet+",
+    "holdout_writer_before_builder": true,
+    "spec_kit": "optional",
+    "factory_base": "https://github.com/zazencodes/zazencodes-season-3/tree/main/src/software-factory-claude-code-v2",
+    "kitchen_approver": "Dipen only, no deputy",
+    "worktree_root": "C:\\toolaah-wt\\<id>",
+    "worktree_root_wsl": "/mnt/c/toolaah-wt/<id>",
+    "concurrency_ramp": {
+      "W0": 3,
+      "W1": 10,
+      "W1_mid": 25,
+      "W2": 25,
+      "W3": 50,
+      "cap": "min(value, worktree count)",
+      "raise_only_after": "clean wave close by merger (roles/merger.md) + Indrajit benches",
+      "W1_mid_rule": "25 after the first 10 W1 merges are green (optional, see launcher-steps 9)"
+    },
+    "needs_human_after_rounds": 3,
+    "issues_index": "build-start/issues/INDEX.md",
+    "ownership_check": "python3 build-start/check_owned_paths.py",
+    "shared_files_rules": "04-lld/02-shared-files.md"
+  },
+  "prices_usd_per_mtok": {
+    "claude-fable-5-1": {
+      "input": 10.0,
+      "output": 50.0,
+      "cache_write_5m": 12.5,
+      "cache_write_1h": 20.0,
+      "cache_read": 0.25
+    },
+    "claude-opus-5-5": {
+      "input": 4.0,
+      "output": 20.0,
+      "cache_write_5m": 5.0,
+      "cache_write_1h": 8.0,
+      "cache_read": 0.2
+    },
+    "claude-sonnet-5-5": {
+      "input": 2.0,
+      "output": 10.0,
+      "cache_write_5m": 2.5,
+      "cache_write_1h": 4.0,
+      "cache_read": 0.2
+    },
+    "claude-haiku-5-5": {
+      "input": 0.1,
+      "output": 0.5,
+      "cache_write_5m": 0.125,
+      "cache_write_1h": 0.2,
+      "cache_read": 0.01
+    }
+  }
+}

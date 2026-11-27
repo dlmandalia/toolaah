@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# toolaah factory checks. Exit 0 only when the branch is fit to review.
+# The gate runs this from the main checkout with the job worktree as cwd.
+# Keep it fast, deterministic and non-interactive: no watch modes, no prompts,
+# nothing that rewrites files (no --fix, no --update-snapshots).
+#
+# W0 exit (03-hld-waves.md): cargo check + npm run build green on stubs.
+# Access is tailnet-only; this phase has no login/auth checks.
+set -euo pipefail
+
+echo "toolaah checks in $PWD"
+
+if [[ -f Cargo.toml ]]; then
+  if [[ -f Cargo.lock ]]; then
+    cargo check --workspace --locked
+    cargo test --workspace --locked
+  else
+    cargo check --workspace
+    cargo test --workspace
+  fi
+fi
+
+if [[ -f toolaah-ui/package.json ]]; then
+  (
+    cd toolaah-ui
+    npm ci --prefer-offline
+    npm test
+    npm run build
+  )
+elif [[ -f package.json ]] && grep -q '"name"[[:space:]]*:[[:space:]]*"toolaah-ui"' package.json 2>/dev/null; then
+  npm ci --prefer-offline
+  npm test
+  npm run build
+fi
+
+# Before the W0 scaffold exists, there is nothing to build. Pass so the
+# factory can be installed on an empty main; U0.9 must make the commands above green.
+if [[ ! -f Cargo.toml && ! -f toolaah-ui/package.json ]]; then
+  echo "toolaah: no Cargo.toml or toolaah-ui yet (pre-scaffold). checks.sh OK."
+fi
+
+echo "toolaah checks passed"
