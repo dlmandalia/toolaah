@@ -11,7 +11,10 @@ fn mirror_at_fr_106_a_user_edit_denied() {
     let person = Principal::Person("clerk@example.test".to_owned());
     let sheet = FakeSheet::with_access(&[(core(), Access::Edit), (person.clone(), Access::Edit)]);
     // The person can edit before the mirror runs.
-    assert_eq!(sheet.try_edit(&person, "trades", row("T-9", &["x"])), Ok(()));
+    assert_eq!(
+        sheet.try_edit(&person, "trades", row("T-9", &["x"])),
+        Ok(())
+    );
     let mirror = Mirror::new(sheet.clone(), core());
 
     assert_eq!(block_on(mirror.mirror(PAYLOAD.to_owned())), Ok(()));

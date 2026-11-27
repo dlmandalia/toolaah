@@ -22,7 +22,10 @@ fn mirror_errors_typed_zero_writes() {
         ("missing rows", r#"{"tab":"trades"}"#),
         ("missing tab", r#"{"rows":[]}"#),
         ("rows not array", r#"{"tab":"trades","rows":"secret-cell"}"#),
-        ("cell not string", r#"{"tab":"t","rows":[{"id":"A","cells":[7]}]}"#),
+        (
+            "cell not string",
+            r#"{"tab":"t","rows":[{"id":"A","cells":[7]}]}"#,
+        ),
         ("unknown top field", r#"{"tab":"t","rows":[],"extra":1}"#),
         (
             "unknown row field",
@@ -30,7 +33,10 @@ fn mirror_errors_typed_zero_writes() {
         ),
         ("empty tab", r#"{"tab":"","rows":[]}"#),
         ("blank tab", r#"{"tab":"  \t","rows":[]}"#),
-        ("empty id", r#"{"tab":"t","rows":[{"id":"","cells":["a"]}]}"#),
+        (
+            "empty id",
+            r#"{"tab":"t","rows":[{"id":"","cells":["a"]}]}"#,
+        ),
         (
             "duplicate id",
             r#"{"tab":"t","rows":[{"id":"A","cells":["a"]},{"id":"A","cells":["b"]}]}"#,
@@ -42,14 +48,18 @@ fn mirror_errors_typed_zero_writes() {
         let err = block_on(mirror.mirror((*payload).to_owned())).expect_err(case);
         assert_eq!(err.code, ErrorCode::Validation, "{case}");
         assert!(!err.fields.is_empty(), "{case}: no FieldErr");
-        assert!(!err.detail.contains("secret-cell"), "{case}: detail echoes cells");
+        assert!(
+            !err.detail.contains("secret-cell"),
+            "{case}: detail echoes cells"
+        );
         assert_eq!(sheet.calls(), vec![], "{case}: seam was called");
     }
 
     // The failing paths are named.
     let sheet = FakeSheet::with_access(&[(core(), Access::Edit)]);
     let mirror = Mirror::new(sheet.clone(), core());
-    let dup = r#"{"tab":"t","rows":[{"id":"A","cells":[]},{"id":"","cells":[]},{"id":"A","cells":[]}]}"#;
+    let dup =
+        r#"{"tab":"t","rows":[{"id":"A","cells":[]},{"id":"","cells":[]},{"id":"A","cells":[]}]}"#;
     let err = block_on(mirror.mirror(dup.to_owned())).expect_err("dup");
     let paths: Vec<&str> = err.fields.iter().map(|f| f.path.as_ref()).collect();
     assert!(paths.contains(&"rows[1].id"), "{paths:?}");
@@ -66,8 +76,10 @@ fn mirror_errors_typed_zero_writes() {
     assert_eq!(err.code, ErrorCode::Internal);
     assert_eq!(sheet.calls(), vec![Call::ListAccess]);
     assert_eq!(sheet.access_of(&person), Access::Edit);
+    sheet.fail_on(Kind::ListAccess, 1);
     let err = block_on(mirror.switch_off_bots()).expect_err("list access");
     assert_eq!(err.code, ErrorCode::Internal);
+    assert_eq!(sheet.calls(), vec![Call::ListAccess, Call::ListAccess]);
 
     // Setting access fails: INTERNAL, no writes after it.
     let sheet = FakeSheet::with_access(&[(core(), Access::Edit), (person.clone(), Access::Edit)]);

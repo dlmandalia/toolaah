@@ -45,7 +45,10 @@ fn mirror_push_is_idempotent() {
     let twice = FakeSheet::with_access(&start);
     let payload = rows_json(7);
 
-    assert_eq!(block_on(Mirror::new(once.clone(), core()).mirror(payload.clone())), Ok(()));
+    assert_eq!(
+        block_on(Mirror::new(once.clone(), core()).mirror(payload.clone())),
+        Ok(())
+    );
     let mirror = Mirror::new(twice.clone(), core());
     assert_eq!(block_on(mirror.mirror(payload.clone())), Ok(()));
     twice.clear_calls();

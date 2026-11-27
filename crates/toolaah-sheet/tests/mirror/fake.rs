@@ -23,7 +23,10 @@ pub fn block_on<F: Future>(fut: F) -> F::Output {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Call {
     /// `write_rows(tab, rows)` with the row count of the batch.
-    Write { tab: String, rows: usize },
+    Write {
+        tab: String,
+        rows: usize,
+    },
     ListAccess,
     SetAccess(Principal, Access),
 }
@@ -39,6 +42,9 @@ pub enum Kind {
 /// Refusal from `try_edit`: the principal lacks `Edit`.
 #[derive(Debug, PartialEq, Eq)]
 pub struct Refused;
+
+/// The fake's full state: access list and every tab with its rows.
+pub type Snapshot = (Vec<(Principal, Access)>, Vec<(String, Vec<Row>)>);
 
 #[derive(Default)]
 struct State {
@@ -113,7 +119,7 @@ impl FakeSheet {
     }
 
     /// A full snapshot of the sheet: access list and every tab.
-    pub fn snapshot(&self) -> (Vec<(Principal, Access)>, Vec<(String, Vec<Row>)>) {
+    pub fn snapshot(&self) -> Snapshot {
         let s = self.lock();
         (s.access.clone(), s.tabs.clone())
     }
@@ -129,11 +135,7 @@ impl FakeSheet {
 
     // Logs the call; returns Err if it is the one chosen to fail.
     fn record(s: &mut State, call: Call, kind: Kind) -> Result<(), SheetError> {
-        let seen = s
-            .calls
-            .iter()
-            .filter(|c| kind_of(c) == kind)
-            .count();
+        let seen = s.calls.iter().filter(|c| kind_of(c) == kind).count();
         s.calls.push(call);
         match s.fail {
             Some((k, nth)) if k == kind && nth == seen => Err(SheetError),
