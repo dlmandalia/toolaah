@@ -1,0 +1,15 @@
+# W0 lock (CR-002). Roles: Lakshmana + Dipen. GitHub owner: @dlmandalia.
+# Sources: 04-lld/02-shared-files.md, factory-pack.md, 03-hld-waves.md W0 exit.
+/Cargo.toml @dlmandalia
+/Cargo.lock @dlmandalia
+/contracts/ @dlmandalia
+/.github/ @dlmandalia
+/.claude/ @dlmandalia
+/CLAUDE.md @dlmandalia
+/spec/ @dlmandalia
+/tools/ @dlmandalia
+/fidelity.config.json @dlmandalia
+/tests/ @dlmandalia
+/factory/ @dlmandalia
+/toolaah-ui/package-lock.json @dlmandalia
+/toolaah-wa-bridge/package-lock.json @dlmandalia

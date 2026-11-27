@@ -1,0 +1,2 @@
+# bare name
+FROM x
