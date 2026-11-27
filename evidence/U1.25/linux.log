@@ -1,6 +1,6 @@
-date: 2026-11-27T20:23:19Z
+date: 2026-11-27T21:23:20Z
 os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 (Ubuntu 24.04.4 LTS)
-checkout: d427841 (factory/036-u1-25-m12-toolaah)
+checkout: 8b93a22 (factory/036-u1-25-m12-toolaah)
 toolchain: rustc 1.100.0 (0ef1bc386 2026-11-09); cargo-nextest 0.9.152 (26ebeda79 2026-11-13)
 
 $ cargo nextest run -p toolaah-alloc -E 'test(/path_b/)'
@@ -15,21 +15,22 @@ warning: unused dependency `tokio`
 help: consider removing the dependency on `tokio`
 help: to still use for development builds, move to `dev-dependencies`
 warning: `toolaah-alloc` (manifest) generated 1 warning
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 17.27s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 17.69s
 ────────────
- Nextest run ID 967bc159-c97f-4c68-a94a-1661b1134bc4 with nextest profile: default
+ Nextest run ID 0cd182ed-1408-4ed0-917c-41881dba88e2 with nextest profile: default
     Starting 6 tests across 2 binaries
-        PASS [   0.049s] (1/6) toolaah-alloc::path_b path_b::at_fr_113_a
-        PASS [   0.057s] (2/6) toolaah-alloc::path_b path_b::path_b_implements_port_against_mock
-        PASS [   0.071s] (3/6) toolaah-alloc::path_b path_b::path_b_errors_typed_zero_writes
-        PASS [   0.082s] (4/6) toolaah-alloc::path_b path_b::at_fr_114_a
-        PASS [   0.095s] (5/6) toolaah-alloc::path_b path_b::path_b_hot_path_100pct_lines
-        PASS [   0.148s] (6/6) toolaah-alloc::path_b path_b::at_fr_112_a
+        PASS [   0.018s] (1/6) toolaah-alloc::path_b path_b::at_fr_113_a
+        PASS [   0.018s] (2/6) toolaah-alloc::path_b path_b::at_fr_114_a
+        PASS [   0.018s] (3/6) toolaah-alloc::path_b path_b::path_b_implements_port_against_mock
+        PASS [   0.018s] (4/6) toolaah-alloc::path_b path_b::path_b_hot_path_100pct_lines
+        PASS [   0.021s] (5/6) toolaah-alloc::path_b path_b::at_fr_112_a
+        PASS [   0.026s] (6/6) toolaah-alloc::path_b path_b::path_b_errors_typed_zero_writes
 ────────────
-     Summary [   0.163s] 6 tests run: 6 passed, 0 skipped
+     Summary [   0.027s] 6 tests run: 6 passed, 0 skipped
 exit: 0
 
 $ cargo clippy -p toolaah-alloc --all-targets -- -D warnings
+   Compiling toolaah-alloc v0.1.0 (/mnt/c/toolaah-wt/036-u1-25-m12-toolaah/crates/toolaah-alloc)
 warning: unused dependency `tokio`
   --> crates/toolaah-alloc/Cargo.toml:10:1
    |
@@ -40,5 +41,5 @@ warning: unused dependency `tokio`
 help: consider removing the dependency on `tokio`
 help: to still use for development builds, move to `dev-dependencies`
 warning: `toolaah-alloc` (manifest) generated 1 warning
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 7.94s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 14.23s
 exit: 0
