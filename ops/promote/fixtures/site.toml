@@ -1,0 +1,15 @@
+# Fixture site.toml for the VPS standby (test data only).
+role = "standby"
+site = "fixture-vps"
+
+[http]
+port = 8080
+
+[db]
+url = "postgresql://toolaah_app@127.0.0.1:5432/toolaah"
+password_file = "/run/secrets/pg_app_password"
+mon_password_file = "/run/secrets/pg_mon_password"
+sync_mode = "vps"
+
+[tailnet]
+host = "vps.tailnet.invalid"

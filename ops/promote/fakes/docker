@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Fake docker. Scenario keys:
+#   recovery  answer of pg_is_in_recovery(): t or f, or "fail" to exit 1 (default f)
+#   pg_ctl    exit code of pg_ctl promote (default 0)
+#   up        exit code of compose up (default 0)
+. "$(dirname "$0")/lib.sh"
+fake_log "$@"
+case " $* " in
+  *pg_is_in_recovery*)
+    v=$(fake_next recovery f)
+    [[ $v == fail ]] && exit 1
+    printf '%s\n' "$v"
+    ;;
+  *" pg_ctl "*) exit "$(fake_next pg_ctl 0)" ;;
+  *" up "*) exit "$(fake_next up 0)" ;;
+esac
+exit 0

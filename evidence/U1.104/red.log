@@ -1,0 +1,125 @@
+date: 2026-11-27T17:16:34Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 GNU/Linux / Ubuntu 24.04.4 LTS (WSL2)
+shell: GNU bash 5.2.21(1)-release
+checkout: 8e37eeb (factory/118-u1-104-m34-ops), before ops/promote.sh existed
+
+# Tests and fakes written first; run before ops/promote.sh existed.
+$ ls ops/promote.sh
+ls: cannot access 'ops/promote.sh': No such file or directory
+
+$ bash ops/promote/test.sh
+missing /mnt/c/toolaah-wt/118-u1-104-m34-ops/ops/promote/../promote.sh
+FAIL AT-NFR-10-a
+  - exit 0 (got 127)
+  - fence, promote, up, readyz in order (,,,)
+  - site.toml is the fixture with role = primary
+  - start line with UTC timestamp
+  - three step timing lines
+  - total line
+  - within RTO budget
+  stderr: bash: /mnt/c/toolaah-wt/118-u1-104-m34-ops/ops/promote/../promote.sh: No such file or directory
+--- /mnt/c/toolaah-wt/118-u1-104-m34-ops/ops/promote/fixtures/expected-calls.txt	2026-11-27 17:15:33.979136700 +0000
++++ /tmp/tmp.R35dRHsaTR/case.tfOysK/calls.log	2026-11-27 17:16:35.424356992 +0000
+@@ -1,8 +0,0 @@
+-pg_isready -h old-primary.tailnet.invalid -p 5432
+-ssh -n -o BatchMode=yes -- old-primary.tailnet.invalid docker compose -p toolaah stop toolaah-postgres
+-pg_isready -h old-primary.tailnet.invalid -p 5432
+-docker compose -p toolaah -f /srv/toolaah/compose.yaml exec -T toolaah-postgres psql -U postgres -tAc select pg_is_in_recovery()
+-docker compose -p toolaah -f /srv/toolaah/compose.yaml exec -T -u postgres toolaah-postgres pg_ctl promote -D /var/lib/postgresql/data
+-docker compose -p toolaah -f /srv/toolaah/compose.yaml exec -T toolaah-postgres psql -U postgres -tAc select pg_is_in_recovery()
+-docker compose -p toolaah -f /srv/toolaah/compose.yaml --profile primary up -d toolaah-core
+-curl -fsS -o /dev/null http://127.0.0.1:8080/readyz
+FAIL promote_implements_port_against_mock
+  - exit 0 (got 127)
+  - call log equals expected-calls.txt
+  stderr: bash: /mnt/c/toolaah-wt/118-u1-104-m34-ops/ops/promote/../promote.sh: No such file or directory
+FAIL promote_errors_typed_zero_writes
+  - usage_bogus: exit 2 (got 127)
+  - usage_bogus: reason=USAGE
+  - usage_bogus: next: line
+  - usage_missing_site: exit 2 (got 127)
+  - usage_missing_site: reason=USAGE
+  - usage_missing_site: next: line
+  - usage_no_args: exit 2 (got 127)
+  - usage_no_args: reason=USAGE
+  - usage_no_args: next: line
+  - config_missing: exit 3 (got 127)
+  - config_missing: reason=CONFIG_INVALID
+  - config_missing: next: line
+  - config_unknown_key: exit 3 (got 127)
+  - config_unknown_key: reason=CONFIG_INVALID
+  - config_unknown_key: next: line
+  - config_duplicate_key: exit 3 (got 127)
+  - config_duplicate_key: reason=CONFIG_INVALID
+  - config_duplicate_key: next: line
+  - config_missing_required: exit 3 (got 127)
+  - config_missing_required: reason=CONFIG_INVALID
+  - config_missing_required: next: line
+  - config_metachar: exit 3 (got 127)
+  - config_metachar: reason=CONFIG_INVALID
+  - config_metachar: next: line
+  - config_bad_number: exit 3 (got 127)
+  - config_bad_number: reason=CONFIG_INVALID
+  - config_bad_number: next: line
+  - config_fence_cmd_spaces: exit 3 (got 127)
+  - config_fence_cmd_spaces: reason=CONFIG_INVALID
+  - config_fence_cmd_spaces: next: line
+  - role_wa: exit 3 (got 127)
+  - role_wa: reason
+  - role_missing: exit 3 (got 127)
+  - role_twice: exit 3 (got 127)
+  - site_missing: exit 3 (got 127)
+  - site_missing: reason=CONFIG_INVALID
+  - site_missing: next: line
+  - declined: exit 4 (got 127)
+  - declined: reason=OPERATOR_DECLINED
+  - declined: next: line
+  - eof: exit 4 (got 127)
+  - eof: reason=OPERATOR_DECLINED
+  - eof: next: line
+  - lowercase: exit 4 (got 127)
+  - lowercase: reason=OPERATOR_DECLINED
+  - lowercase: next: line
+  - fence_not_confirmed: exit 10 (got 127)
+  - fence_not_confirmed: reason=FENCE_NOT_CONFIRMED
+  - fence_not_confirmed: next: line
+  - fence_not_confirmed: fence_cmd tried
+  - fence_rejecting: exit 10 (got 127)
+  - fence_rejecting: reason=FENCE_NOT_CONFIRMED
+  - fence_rejecting: next: line
+  - promote_failed: exit 20 (got 127)
+  - promote_failed: reason=PROMOTE_FAILED
+  - promote_failed: next: line
+  - status_query_failed: exit 20 (got 127)
+  - status_query_failed: reason=PROMOTE_FAILED
+  - status_query_failed: next: line
+  - still_in_recovery: exit 21 (got 127)
+  - still_in_recovery: reason=STILL_IN_RECOVERY
+  - still_in_recovery: next: line
+  - site_not_writable: exit 30 (got 127)
+  - site_not_writable: reason=SITE_CONFIG_WRITE_FAILED
+  - site_not_writable: next: line
+  - core_up_failed: exit 31 (got 127)
+  - core_up_failed: reason=CORE_UP_FAILED
+  - core_up_failed: next: line
+  - core_up_failed: site.toml is site-primary.toml
+  - core_not_ready: exit 32 (got 127)
+  - core_not_ready: reason=CORE_NOT_READY
+  - core_not_ready: next: line
+  - core_not_ready: site.toml is site-primary.toml
+  stderr: bash: /mnt/c/toolaah-wt/118-u1-104-m34-ops/ops/promote/../promote.sh: No such file or directory
+FAIL promote_rerun_skips_done_steps
+  - exit 0 (got 127)
+  - fence skipped line
+  - promote skipped line
+  - site-config skipped line
+  - compose up still run
+  stderr: bash: /mnt/c/toolaah-wt/118-u1-104-m34-ops/ops/promote/../promote.sh: No such file or directory
+grep: /mnt/c/toolaah-wt/118-u1-104-m34-ops/ops/promote/../promote.sh: No such file or directory
+grep: /mnt/c/toolaah-wt/118-u1-104-m34-ops/ops/promote/../promote.sh: No such file or directory
+grep: /mnt/c/toolaah-wt/118-u1-104-m34-ops/ops/promote/../promote.sh: No such file or directory
+FAIL promote_reads_no_env_and_never_sources_config
+  - $(...) value: exit 3 (got 127)
+  - ; value: exit 3 (got 127)
+  stderr: bash: /mnt/c/toolaah-wt/118-u1-104-m34-ops/ops/promote/../promote.sh: No such file or directory
+exit=1
