@@ -1,0 +1,27 @@
+date: 2026-11-27T15:45:57Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 GNU/Linux / Ubuntu 24.04.4 LTS (WSL2)
+psql --version: psql (PostgreSQL) 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)
+server: PostgreSQL 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit
+postgresql-16 source: Ubuntu noble apt archive debs (postgresql-16, postgresql-client-16, libpq5 16.15-0ubuntu0.24.04.1),
+  extracted with dpkg -x (no root on this host); fresh local cluster (initdb) on localhost:6130, trust auth.
+contract: origin/main 8e37eeb, before contracts/sql/0020_outbox_holding_lock.sql existed and before the lock_order.txt edit
+
+# Script written first and run before 0020_outbox_holding_lock.sql existed and before outbox was in lock_order.txt.
+$ ls contracts/sql/0020*
+ls: cannot access 'contracts/sql/0020*': No such file or directory
+
+$ grep -c outbox contracts/sql/lock_order.txt
+0
+
+$ bash evidence/U0.13/check_sql.sh postgresql://postgres@localhost:6130/postgres
+  missing 0020_outbox_holding_lock.sql
+FAIL sql_0001_to_0007_and_0010_to_0015_and_0020_apply
+  lock_order.txt: [msg_claim trade receipt bar allocation excess_entry doc doc_version series ask setting ledger_head ]
+FAIL lock_order_txt_lists_outbox_after_ask_before_setting
+  missing 0020_outbox_holding_lock.sql
+FAIL holding_worker_locks_msg_claim_before_outbox
+  order_ok: outbox is not in lock_order.txt
+  msg_claim -> outbox rejected
+FAIL outbox_then_claim_is_rejected
+PASS 0012_unchanged
+exit=1
