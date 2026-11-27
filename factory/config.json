@@ -55,14 +55,34 @@
     "worktree_root": "C:\\toolaah-wt\\<id>",
     "worktree_root_wsl": "/mnt/c/toolaah-wt/<id>",
     "concurrency_ramp": {
+      "steps": [
+        3,
+        10,
+        25
+      ],
+      "start": 3,
+      "max": 25,
       "W0": 3,
       "W1": 10,
       "W1_mid": 25,
       "W2": 25,
-      "W3": 50,
-      "cap": "min(value, worktree count)",
-      "raise_only_after": "clean wave close by merger (roles/merger.md) + Indrajit benches",
-      "W1_mid_rule": "25 after the first 10 W1 merges are green (optional, see launcher-steps 9)"
+      "W3": 25,
+      "cap": 25,
+      "raise_after": "each green batch (jobs in the batch merged and CI green); merger bumps factory/config.json concurrency to the next step, never above max",
+      "drop_50": true,
+      "computed_at": "2026-11-27 12:28 IST",
+      "computed_from": {
+        "cpu": "Intel i7-10870H, 8 cores / 16 threads",
+        "windows_ram_gb": 63.84,
+        "windows_ram_free_gb": 44.72,
+        "wsl_ram_gi": 50,
+        "disk_c_free_gb": 644.95,
+        "rule": "1.5 GB RAM + 0.5 core per agent, 20% headroom",
+        "ram_cap_wsl": 26,
+        "cpu_cap_logical": 25,
+        "chosen_max": 25,
+        "note": "50 exceeds this PC (CPU cap 25, WSL RAM cap 26). Rate-limit headroom was not visible from non-interactive Claude Code."
+      }
     },
     "needs_human_after_rounds": 3,
     "issues_index": "build-start/issues/INDEX.md",
