@@ -1,0 +1,282 @@
+# Party paths (M00, U0.1). Referenced from ../core-v1.yaml `paths`; top-level keys are path keys only.
+# Source: 04-lld/00-contracts-api.md §4. Sub-resource posts send If-Match with the parent party version.
+/parties:
+  post:
+    operationId: createParty
+    summary: Create a party.
+    parameters:
+      - $ref: '../core-v1.yaml#/components/parameters/IdempotencyKey'
+      - $ref: '../core-v1.yaml#/components/parameters/XSource'
+      - $ref: '../core-v1.yaml#/components/parameters/XActor'
+      - $ref: '../core-v1.yaml#/components/parameters/XMsgId'
+      - $ref: '../core-v1.yaml#/components/parameters/XParse'
+      - $ref: '../core-v1.yaml#/components/parameters/XElapsedMs'
+      - $ref: '../core-v1.yaml#/components/parameters/XBudgetMs'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../core-v1.yaml#/components/schemas/PartyCreate'
+    responses:
+      '201':
+        description: Party created (first create).
+        headers:
+          ETag:
+            $ref: '../core-v1.yaml#/components/headers/ETag'
+        content:
+          application/json:
+            schema:
+              $ref: '../core-v1.yaml#/components/schemas/Party'
+      '200':
+        description: Replay of the same Idempotency-Key after DONE; the stored first body.
+        headers:
+          ETag:
+            $ref: '../core-v1.yaml#/components/headers/ETag'
+          Idempotent-Replay:
+            $ref: '../core-v1.yaml#/components/headers/IdempotentReplay'
+        content:
+          application/json:
+            schema:
+              $ref: '../core-v1.yaml#/components/schemas/Party'
+      '202':
+        $ref: '../core-v1.yaml#/components/responses/InProgress'
+      '401':
+        $ref: '../core-v1.yaml#/components/responses/UNAUTHORIZED'
+      '422':
+        $ref: '../core-v1.yaml#/components/responses/VALIDATION'
+      '500':
+        $ref: '../core-v1.yaml#/components/responses/INTERNAL'
+      '503':
+        $ref: '../core-v1.yaml#/components/responses/BUSY'
+      '504':
+        $ref: '../core-v1.yaml#/components/responses/DEADLINE'
+
+/parties/{id}:
+  parameters:
+    - $ref: '../core-v1.yaml#/components/parameters/Id'
+  patch:
+    operationId: patchParty
+    summary: Edit a party.
+    parameters:
+      - $ref: '../core-v1.yaml#/components/parameters/IdempotencyKey'
+      - $ref: '../core-v1.yaml#/components/parameters/IfMatch'
+      - $ref: '../core-v1.yaml#/components/parameters/XSource'
+      - $ref: '../core-v1.yaml#/components/parameters/XActor'
+      - $ref: '../core-v1.yaml#/components/parameters/XMsgId'
+      - $ref: '../core-v1.yaml#/components/parameters/XParse'
+      - $ref: '../core-v1.yaml#/components/parameters/XElapsedMs'
+      - $ref: '../core-v1.yaml#/components/parameters/XBudgetMs'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            description: Partial party edit; every PartyCreate field is optional.
+            properties:
+              code:
+                type: string
+              display_name:
+                type: string
+              legal_entity_id:
+                type: integer
+                format: int64
+              tds_rate_bp:
+                type: integer
+              roles:
+                type: array
+                items:
+                  type: string
+                  enum: [client, supplier]
+    responses:
+      '200':
+        description: Edit committed, or a replay of the stored first body.
+        headers:
+          ETag:
+            $ref: '../core-v1.yaml#/components/headers/ETag'
+          Idempotent-Replay:
+            $ref: '../core-v1.yaml#/components/headers/IdempotentReplay'
+        content:
+          application/json:
+            schema:
+              $ref: '../core-v1.yaml#/components/schemas/Party'
+      '202':
+        $ref: '../core-v1.yaml#/components/responses/InProgress'
+      '401':
+        $ref: '../core-v1.yaml#/components/responses/UNAUTHORIZED'
+      '409':
+        $ref: '../core-v1.yaml#/components/responses/VERSION_STALE'
+      '422':
+        $ref: '../core-v1.yaml#/components/responses/VALIDATION'
+      '428':
+        $ref: '../core-v1.yaml#/components/responses/PRECONDITION_REQUIRED'
+      '500':
+        $ref: '../core-v1.yaml#/components/responses/INTERNAL'
+      '503':
+        $ref: '../core-v1.yaml#/components/responses/BUSY'
+      '504':
+        $ref: '../core-v1.yaml#/components/responses/DEADLINE'
+
+/parties/{id}/aliases:
+  parameters:
+    - $ref: '../core-v1.yaml#/components/parameters/Id'
+  post:
+    operationId: addPartyAlias
+    summary: Add an alias to a party.
+    parameters:
+      - $ref: '../core-v1.yaml#/components/parameters/IdempotencyKey'
+      - $ref: '../core-v1.yaml#/components/parameters/IfMatch'
+      - $ref: '../core-v1.yaml#/components/parameters/XSource'
+      - $ref: '../core-v1.yaml#/components/parameters/XActor'
+      - $ref: '../core-v1.yaml#/components/parameters/XMsgId'
+      - $ref: '../core-v1.yaml#/components/parameters/XParse'
+      - $ref: '../core-v1.yaml#/components/parameters/XElapsedMs'
+      - $ref: '../core-v1.yaml#/components/parameters/XBudgetMs'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [alias]
+            properties:
+              alias:
+                type: string
+    responses:
+      '200':
+        description: Alias added, or a replay of the stored first body.
+        headers:
+          ETag:
+            $ref: '../core-v1.yaml#/components/headers/ETag'
+          Idempotent-Replay:
+            $ref: '../core-v1.yaml#/components/headers/IdempotentReplay'
+        content:
+          application/json:
+            schema:
+              $ref: '../core-v1.yaml#/components/schemas/Party'
+      '202':
+        $ref: '../core-v1.yaml#/components/responses/InProgress'
+      '401':
+        $ref: '../core-v1.yaml#/components/responses/UNAUTHORIZED'
+      '409':
+        $ref: '../core-v1.yaml#/components/responses/VERSION_STALE'
+      '422':
+        $ref: '../core-v1.yaml#/components/responses/VALIDATION'
+      '428':
+        $ref: '../core-v1.yaml#/components/responses/PRECONDITION_REQUIRED'
+      '500':
+        $ref: '../core-v1.yaml#/components/responses/INTERNAL'
+      '503':
+        $ref: '../core-v1.yaml#/components/responses/BUSY'
+      '504':
+        $ref: '../core-v1.yaml#/components/responses/DEADLINE'
+
+/parties/{id}/numbers:
+  parameters:
+    - $ref: '../core-v1.yaml#/components/parameters/Id'
+  post:
+    operationId: addPartyNumber
+    summary: Add a WA number to a party.
+    parameters:
+      - $ref: '../core-v1.yaml#/components/parameters/IdempotencyKey'
+      - $ref: '../core-v1.yaml#/components/parameters/IfMatch'
+      - $ref: '../core-v1.yaml#/components/parameters/XSource'
+      - $ref: '../core-v1.yaml#/components/parameters/XActor'
+      - $ref: '../core-v1.yaml#/components/parameters/XMsgId'
+      - $ref: '../core-v1.yaml#/components/parameters/XParse'
+      - $ref: '../core-v1.yaml#/components/parameters/XElapsedMs'
+      - $ref: '../core-v1.yaml#/components/parameters/XBudgetMs'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [wa_number]
+            properties:
+              wa_number:
+                type: string
+    responses:
+      '200':
+        description: Number added, or a replay of the stored first body.
+        headers:
+          ETag:
+            $ref: '../core-v1.yaml#/components/headers/ETag'
+          Idempotent-Replay:
+            $ref: '../core-v1.yaml#/components/headers/IdempotentReplay'
+        content:
+          application/json:
+            schema:
+              $ref: '../core-v1.yaml#/components/schemas/Party'
+      '202':
+        $ref: '../core-v1.yaml#/components/responses/InProgress'
+      '401':
+        $ref: '../core-v1.yaml#/components/responses/UNAUTHORIZED'
+      '409':
+        $ref: '../core-v1.yaml#/components/responses/VERSION_STALE'
+      '422':
+        $ref: '../core-v1.yaml#/components/responses/VALIDATION'
+      '428':
+        $ref: '../core-v1.yaml#/components/responses/PRECONDITION_REQUIRED'
+      '500':
+        $ref: '../core-v1.yaml#/components/responses/INTERNAL'
+      '503':
+        $ref: '../core-v1.yaml#/components/responses/BUSY'
+      '504':
+        $ref: '../core-v1.yaml#/components/responses/DEADLINE'
+
+/parties/{id}/gst-cos:
+  parameters:
+    - $ref: '../core-v1.yaml#/components/parameters/Id'
+  post:
+    operationId: addPartyGstCo
+    summary: Link a GST company (legal entity) to a party.
+    parameters:
+      - $ref: '../core-v1.yaml#/components/parameters/IdempotencyKey'
+      - $ref: '../core-v1.yaml#/components/parameters/IfMatch'
+      - $ref: '../core-v1.yaml#/components/parameters/XSource'
+      - $ref: '../core-v1.yaml#/components/parameters/XActor'
+      - $ref: '../core-v1.yaml#/components/parameters/XMsgId'
+      - $ref: '../core-v1.yaml#/components/parameters/XParse'
+      - $ref: '../core-v1.yaml#/components/parameters/XElapsedMs'
+      - $ref: '../core-v1.yaml#/components/parameters/XBudgetMs'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [legal_entity_id]
+            properties:
+              legal_entity_id:
+                type: integer
+                format: int64
+    responses:
+      '200':
+        description: GST company linked, or a replay of the stored first body.
+        headers:
+          ETag:
+            $ref: '../core-v1.yaml#/components/headers/ETag'
+          Idempotent-Replay:
+            $ref: '../core-v1.yaml#/components/headers/IdempotentReplay'
+        content:
+          application/json:
+            schema:
+              $ref: '../core-v1.yaml#/components/schemas/Party'
+      '202':
+        $ref: '../core-v1.yaml#/components/responses/InProgress'
+      '401':
+        $ref: '../core-v1.yaml#/components/responses/UNAUTHORIZED'
+      '409':
+        $ref: '../core-v1.yaml#/components/responses/VERSION_STALE'
+      '422':
+        $ref: '../core-v1.yaml#/components/responses/VALIDATION'
+      '428':
+        $ref: '../core-v1.yaml#/components/responses/PRECONDITION_REQUIRED'
+      '500':
+        $ref: '../core-v1.yaml#/components/responses/INTERNAL'
+      '503':
+        $ref: '../core-v1.yaml#/components/responses/BUSY'
+      '504':
+        $ref: '../core-v1.yaml#/components/responses/DEADLINE'
