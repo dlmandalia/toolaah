@@ -1,0 +1,33 @@
+date: 2026-11-27T21:26:45Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS (WSL2, Linux)
+cargo: cargo 1.100.0 (3acc79c0c 2026-11-05) / rustc 1.100.0 (0ef1bc386 2026-11-09)
+nextest: cargo-nextest 0.9.152 (26ebeda79 2026-11-13)
+checkout: e04d7de (factory/030-u1-19-m10-toolaah)
+
+NOTE: compose.test.yml is not on main, so the issue's 'docker compose -f compose.test.yml --profile db up -d --wait'
+step cannot run. These tests use fakes and the toolaah-ports mocks; they need no database.
+cargo 'Compiling'/'Checking' lines are omitted.
+
+$ cd /mnt/c/toolaah-wt/030-u1-19-m10-toolaah
+
+$ cargo nextest run -p toolaah-stock -E 'test(/dup_bar/)'
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 9.44s
+────────────
+ Nextest run ID 8fff9b8f-d590-480e-bff4-b57e38813e03 with nextest profile: default
+    Starting 3 tests across 2 binaries
+        PASS [   0.013s] (1/3) toolaah-stock::dup_bar dup_bar::dup_bar_errors_typed_zero_writes
+        PASS [   0.013s] (2/3) toolaah-stock::dup_bar dup_bar::at_fr_102_a
+        PASS [   0.016s] (3/3) toolaah-stock::dup_bar dup_bar::dup_bar_implements_port_against_mock
+────────────
+     Summary [   0.017s] 3 tests run: 3 passed, 0 skipped
+exit=0
+
+$ cargo nextest list -p toolaah-stock -E 'test(/dup_bar/)'
+toolaah-stock::dup_bar dup_bar::at_fr_102_a
+toolaah-stock::dup_bar dup_bar::dup_bar_errors_typed_zero_writes
+toolaah-stock::dup_bar dup_bar::dup_bar_implements_port_against_mock
+exit=0
+
+$ cargo clippy -p toolaah-stock --all-targets -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 6.89s
+exit=0
