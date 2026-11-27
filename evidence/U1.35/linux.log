@@ -142,9 +142,16 @@ Filename                                                                       R
 TOTAL                                                                              218                 0   100.00%          26                 0   100.00%         190                 0   100.00%           0                 0         -
 exit=0
 
-# Gate: bash factory/checks.sh (cargo check --workspace OK; cargo test --workspace fails on a main-only test this branch does not touch)
-$ cargo test --workspace --locked --no-fail-fast   (summary)
-test result: ok in 79 test binaries
-thread 'ports::every_module_has_a_trait' panicked at contracts/ports/tests/ports.rs:151:13:
-M38 has no entry in MODULE_PORTS
-cause: 03-hld-modules.md row M38 (PR #281, 3578842) has no MODULE_PORTS entry in contracts/ports/src/lib.rs; red on origin/main ca6171d as well
+# Gate: bash factory/checks.sh after merging origin/main 052152f (merge 6f0c892)
+(on ca6171d it failed only in contracts/ports every_module_has_a_trait: 'M38 has no entry in MODULE_PORTS'; main fixed that by 052152f)
+$ bash /mnt/c/toolaah/factory/checks.sh   (summary)
+test result: ok in 90 test binaries, 0 failed
+test at_fr_100::issue_at_fr_100_a_number_from_invoice_and_format ... ok
+test snapshot::issue_snapshot_escapes_strings ... ok
+test at_fr_25::issue_at_fr_25_a_delivery_needs_do ... ok
+test errors::issue_errors_typed_zero_writes ... ok
+test at_fr_94::issue_at_fr_94_a_config_change_doc_same ... ok
+test at_fr_99::issue_at_fr_99_a_edit_burns_suffix ... ok
+test port::issue_implements_port_against_mock ... ok
+toolaah checks passed
+exit=0
