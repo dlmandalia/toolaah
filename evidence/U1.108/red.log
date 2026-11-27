@@ -1,0 +1,215 @@
+command: cargo test -p toolaah-e2e stack
+exit_code: 101
+timestamp: 2026-11-27T17:21:25+00:00
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 GNU/Linux / Ubuntu 24.04.4 LTS (WSL2)
+checkout: 03e04de (factory/122-u1-108-m36-e2e) with only tests/e2e/stack/mod.rs (doc + deny) and tests/e2e/stack/tests.rs, before any helper code
+---
+   Compiling toolaah-e2e v0.1.0 (/mnt/c/toolaah-wt/122-u1-108-m36-e2e/tests/e2e)
+error[E0425]: cannot find type `RetryPolicy` in this scope
+  --> /mnt/c/toolaah-wt/122-u1-108-m36-e2e/tests/e2e/stack/tests.rs:30:46
+   |
+30 | fn policy(attempts: u32, timeout_ms: u64) -> RetryPolicy {
+   |                                              ^^^^^^^^^^^ not found in this scope
+
+error[E0422]: cannot find struct, variant or union type `RetryPolicy` in this scope
+  --> /mnt/c/toolaah-wt/122-u1-108-m36-e2e/tests/e2e/stack/tests.rs:31:5
+   |
+31 |     RetryPolicy {
+   |     ^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find type `StackError` in this scope
+   --> /mnt/c/toolaah-wt/122-u1-108-m36-e2e/tests/e2e/stack/tests.rs:100:25
+    |
+100 | fn exhausted_cause(err: StackError) -> StackError {
+    |                         ^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find type `StackError` in this scope
+   --> /mnt/c/toolaah-wt/122-u1-108-m36-e2e/tests/e2e/stack/tests.rs:100:40
+    |
+100 | fn exhausted_cause(err: StackError) -> StackError {
+    |                                        ^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find value `PROJECT` in this scope
+   --> /mnt/c/toolaah-wt/122-u1-108-m36-e2e/tests/e2e/stack/tests.rs:109:16
+    |
+109 |     assert_eq!(PROJECT, "toolaah-test");
+    |                ^^^^^^^ not found in this scope
+
+error[E0425]: cannot find value `COMPOSE_FILE` in this scope
+   --> /mnt/c/toolaah-wt/122-u1-108-m36-e2e/tests/e2e/stack/tests.rs:110:16
+    |
+110 |     assert_eq!(COMPOSE_FILE, "compose.test.yml");
+    |                ^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find value `DB_PROFILE` in this scope
+   --> /mnt/c/toolaah-wt/122-u1-108-m36-e2e/tests/e2e/stack/tests.rs:111:16
+    |
+111 |     assert_eq!(DB_PROFILE, "db");
+    |                ^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find value `SERVICES` in this scope
+   --> /mnt/c/toolaah-wt/122-u1-108-m36-e2e/tests/e2e/stack/tests.rs:146:16
+    |
+146 |     assert_eq!(SERVICES.len(), expected.len());
+    |                ^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find value `SERVICES` in this scope
+   --> /mnt/c/toolaah-wt/122-u1-108-m36-e2e/tests/e2e/stack/tests.rs:147:38
+    |
+147 |     for (svc, (name, addr, path)) in SERVICES.iter().zip(expected) {
+    |                                      ^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find type `Stack` in this scope
+   --> /mnt/c/toolaah-wt/122-u1-108-m36-e2e/tests/e2e/stack/tests.rs:156:24
+    |
+156 |     assert_send_sync::<Stack>();
+    |                        ^^^^^ not found in this scope
+    |
+help: you might be missing a type parameter
+    |
+155 | fn stack_implements_port_against_mock<Stack>() {
+    |                                      +++++++
+
+error[E0425]: cannot find type `StackError` in this scope
+   --> /mnt/c/toolaah-wt/122-u1-108-m36-e2e/tests/e2e/stack/tests.rs:157:24
+    |
+157 |     assert_send_sync::<StackError>();
+    |                        ^^^^^^^^^^ not found in this scope
+    |
+help: you might be missing a type parameter
+    |
+155 | fn stack_implements_port_against_mock<StackError>() {
+    |                                      ++++++++++++
+
+warning: unused import: `super::*`
+ --> /mnt/c/toolaah-wt/122-u1-108-m36-e2e/tests/e2e/stack/tests.rs:9:5
+  |
+9 | use super::*;
+  |     ^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `TcpStream`
+  --> /mnt/c/toolaah-wt/122-u1-108-m36-e2e/tests/e2e/stack/tests.rs:12:65
+   |
+12 | use std::net::{Ipv4Addr, SocketAddr, SocketAddrV4, TcpListener, TcpStream};
+   |                                                                 ^^^^^^^^^
+
+error[E0425]: cannot find function `up_command` in this scope
+   --> /mnt/c/toolaah-wt/122-u1-108-m36-e2e/tests/e2e/stack/tests.rs:113:14
+    |
+113 |     let up = up_command();
+    |              ^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find function `up_db_command` in this scope
+   --> /mnt/c/toolaah-wt/122-u1-108-m36-e2e/tests/e2e/stack/tests.rs:119:17
+    |
+119 |     let up_db = up_db_command();
+    |                 ^^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find function `down_command` in this scope
+   --> /mnt/c/toolaah-wt/122-u1-108-m36-e2e/tests/e2e/stack/tests.rs:134:16
+    |
+134 |     let down = down_command();
+    |                ^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find function `wait_healthy` in this scope
+   --> /mnt/c/toolaah-wt/122-u1-108-m36-e2e/tests/e2e/stack/tests.rs:160:16
+    |
+160 |     assert_eq!(wait_healthy(addr, "/readyz", &policy(3, 500)), Ok(()));
+    |                ^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find function `wait_healthy` in this scope
+   --> /mnt/c/toolaah-wt/122-u1-108-m36-e2e/tests/e2e/stack/tests.rs:172:15
+    |
+172 |     let err = wait_healthy(closed, "/readyz", &policy(2, 1000)).unwrap_err();
+    |               ^^^^^^^^^^^^ not found in this scope
+
+error[E0433]: cannot find type `StackError` in this scope
+   --> /mnt/c/toolaah-wt/122-u1-108-m36-e2e/tests/e2e/stack/tests.rs:179:9
+    |
+179 |         StackError::Connect(std::io::ErrorKind::ConnectionRefused)
+    |         ^^^^^^^^^^ use of undeclared type `StackError`
+
+error[E0425]: cannot find function `wait_healthy` in this scope
+   --> /mnt/c/toolaah-wt/122-u1-108-m36-e2e/tests/e2e/stack/tests.rs:184:15
+    |
+184 |     let err = wait_healthy(addr, "/healthz", &policy(2, 500)).unwrap_err();
+    |               ^^^^^^^^^^^^ not found in this scope
+
+error[E0433]: cannot find type `StackError` in this scope
+   --> /mnt/c/toolaah-wt/122-u1-108-m36-e2e/tests/e2e/stack/tests.rs:185:38
+    |
+185 |     assert_eq!(exhausted_cause(err), StackError::Status(503));
+    |                                      ^^^^^^^^^^ use of undeclared type `StackError`
+
+error[E0425]: cannot find function `wait_healthy` in this scope
+   --> /mnt/c/toolaah-wt/122-u1-108-m36-e2e/tests/e2e/stack/tests.rs:195:15
+    |
+195 |     let err = wait_healthy(addr, "/healthz", &policy(1, 200)).unwrap_err();
+    |               ^^^^^^^^^^^^ not found in this scope
+
+error[E0433]: cannot find type `StackError` in this scope
+   --> /mnt/c/toolaah-wt/122-u1-108-m36-e2e/tests/e2e/stack/tests.rs:196:38
+    |
+196 |     assert_eq!(exhausted_cause(err), StackError::Timeout);
+    |                                      ^^^^^^^^^^ use of undeclared type `StackError`
+
+error[E0425]: cannot find function `wait_healthy` in this scope
+   --> /mnt/c/toolaah-wt/122-u1-108-m36-e2e/tests/e2e/stack/tests.rs:201:15
+    |
+201 |     let err = wait_healthy(addr, "/healthz", &policy(1, 500)).unwrap_err();
+    |               ^^^^^^^^^^^^ not found in this scope
+
+error[E0433]: cannot find type `StackError` in this scope
+   --> /mnt/c/toolaah-wt/122-u1-108-m36-e2e/tests/e2e/stack/tests.rs:202:38
+    |
+202 |     assert_eq!(exhausted_cause(err), StackError::Malformed);
+    |                                      ^^^^^^^^^^ use of undeclared type `StackError`
+
+error[E0433]: cannot find type `Stack` in this scope
+   --> /mnt/c/toolaah-wt/122-u1-108-m36-e2e/tests/e2e/stack/tests.rs:205:19
+    |
+205 |     let nowhere = Stack::new(crate_dir().join("stack"));
+    |                   ^^^^^ use of undeclared type `Stack`
+
+error[E0433]: cannot find type `Stack` in this scope
+   --> /mnt/c/toolaah-wt/122-u1-108-m36-e2e/tests/e2e/stack/tests.rs:216:17
+    |
+216 |     let stack = Stack::new(repo_root());
+    |                 ^^^^^ use of undeclared type `Stack`
+
+error[E0433]: cannot find type `Stack` in this scope
+   --> /mnt/c/toolaah-wt/122-u1-108-m36-e2e/tests/e2e/stack/tests.rs:238:17
+    |
+238 |     let stack = Stack::new(repo_root());
+    |                 ^^^^^ use of undeclared type `Stack`
+
+error[E0433]: cannot find type `StackError` in this scope
+   --> /mnt/c/toolaah-wt/122-u1-108-m36-e2e/tests/e2e/stack/tests.rs:102:9
+    |
+102 |         StackError::Exhausted { last, .. } => *last,
+    |         ^^^^^^^^^^ use of undeclared type `StackError`
+
+error[E0433]: cannot find type `StackError` in this scope
+   --> /mnt/c/toolaah-wt/122-u1-108-m36-e2e/tests/e2e/stack/tests.rs:174:23
+    |
+174 |         matches!(err, StackError::Exhausted { attempts: 2, .. }),
+    |                       ^^^^^^^^^^ use of undeclared type `StackError`
+
+error[E0433]: cannot find type `StackError` in this scope
+   --> /mnt/c/toolaah-wt/122-u1-108-m36-e2e/tests/e2e/stack/tests.rs:208:13
+    |
+208 |         Err(StackError::ComposeFileMissing(_))
+    |             ^^^^^^^^^^ use of undeclared type `StackError`
+
+error[E0433]: cannot find type `StackError` in this scope
+   --> /mnt/c/toolaah-wt/122-u1-108-m36-e2e/tests/e2e/stack/tests.rs:218:13
+    |
+218 |         Err(StackError::ComposeFileMissing(path)) => {
+    |             ^^^^^^^^^^ use of undeclared type `StackError`
+
+Some errors have detailed explanations: E0422, E0425, E0433.
+For more information about an error, try `rustc --explain E0422`.
+warning: `toolaah-e2e` (lib test) generated 2 warnings
+error: could not compile `toolaah-e2e` (lib test) due to 30 previous errors; 2 warnings emitted

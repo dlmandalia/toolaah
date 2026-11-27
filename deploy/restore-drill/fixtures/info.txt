@@ -1,0 +1,19 @@
+stanza: toolaah
+    status: ok
+    cipher: aes-256-cbc
+
+    db (current)
+        wal archive min/max (16): 000000010000000000000001/000000010000000000000009
+
+        full backup: 20261126-010000F
+            timestamp start/stop: 2026-11-26 01:00:00+00 / 2026-11-26 01:04:10+00
+            wal start/stop: 000000010000000000000002 / 000000010000000000000002
+            database size: 22.5MB, database backup size: 22.5MB
+            repo1: backup set size: 2.9MB, backup size: 2.9MB
+
+        incr backup: 20261126-010000F_20261127-010000I
+            timestamp start/stop: 2026-11-27 01:00:00+00 / 2026-11-27 01:00:40+00
+            wal start/stop: 000000010000000000000008 / 000000010000000000000008
+            database size: 22.6MB, database backup size: 1.1MB
+            repo1: backup set size: 2.9MB, backup size: 180.2KB
+            backup reference list: 20261126-010000F
