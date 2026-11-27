@@ -1,6 +1,6 @@
-# 07 Test plan: toolaah v7.1, 27-11-26
-Sushena. In: BRD v0.11, PRD v0.26 + channels, HLD+annexes, rules/, samples. Sign-off: Dipen.
-Rulings (Lakshmana; Dipen 07:05/09/50). FR-99: DO edit->-R1/-R2; base never reused. FR-5: any WA member. VPS-only standby
+# 07 Test plan: toolaah v8.0, 27-11-26
+Sushena. In: BRD v0.11, PRD v0.41 + channels, HLD+annexes, rules/, samples. Sign-off: Dipen.
+Rulings (Lakshmana; Dipen 07:05/09/50). FR-99: DO edit->-R1/-R2; base never reused. FR-5: any WA member.
 
 ## 1 Approach
 - Tests-first: ATs red before code; PR merge if ATs green. Rust (NFR-5); nextest, proptest, fuzz.
@@ -8,7 +8,7 @@ Rulings (Lakshmana; Dipen 07:05/09/50). FR-99: DO edit->-R1/-R2; base never reus
 - Gate: 100% FR/NFR >=1 AT; cov >=80%, 100% hot (parser, allocator, DO/PF nos, money/tax, EOD, ledger).
 
 ## 2 Trace
-AT id=`AT-<req_id>-a`=trace.test_id (117 live).
+AT id=`AT-<req_id>-a`=trace.test_id (117).
 
 |ID|T|Pass|
 |---|---|---|
@@ -31,7 +31,7 @@ AT id=`AT-<req_id>-a`=trace.test_id (117 live).
 |FR-38|U|g->kg: old rows same; edit opens in saved unit|
 |FR-39|P|500 g+0.5 kg=1000 g; 1.0005 kg=1000.5 g|
 |FR-41|E|GC-10 5-day shadow, 0 unexplained|
-|FR-45|U,P|GC-07; AT-FR-45-b: loader fails any golden whose .50 rounds down|
+|FR-45|U,P|GC-07 (incl. -1000.50->-1001); AT-FR-45-b: any golden with .50 rounded down fails|
 |FR-47|U,P|GC-05a-d|
 |FR-48|E|cancel open qty only, reverse unwind, doc nos kept|
 |FR-50|U|fix 4/10->4+6 lines, 1 row|
@@ -102,9 +102,9 @@ AT id=`AT-<req_id>-a`=trace.test_id (117 live).
 |FR-70|U|GC-02|
 |FR-71|U|GC-02|
 |FR-72|E|no prem 30 min->exactly 1 reminder|
-|FR-73|E|confirm to every saved no., buy+sell|
+|FR-73|E|07a AT-FR-73-a..f: all saved nos, both sides; INCOMPLETE 0 sends (fake WA bridge)|
 |FR-74|U|2 numbers stored under nickname|
-|FR-75|E|no number->group ask; reply saved; sent|
+|FR-75|E|no number->group ask; reply saved; sent (07a AT-FR-75-b..d)|
 |FR-76|E|core down: queue, hold-reply <=60 s, write once (R2b sweeper)|
 |FR-88|E|invoiced swap->accountant note|
 |FR-92|E|2 vaults: own method each; no login|
@@ -119,8 +119,8 @@ AT id=`AT-<req_id>-a`=trace.test_id (117 live).
 |FR-114|E|all pass->pinned, sender audited; re-run keeps|
 |FR-115|E|2 parties->2 xlsx, own bars, party-tab cols|
 |FR-116|E|no yes->0 sends|
-|FR-117|E|yes->file to every saved no.|
-|FR-118|U|pack=4 parts; missing part blocks|
+|FR-117|E|yes->file to every saved no. (07a AT-FR-117-b..d)|
+|FR-118|U|pack=4 parts; missing part blocks (07a AT-FR-118-b..d)|
 |FR-119|U|template per vault+issuer; edit->new version, old kept|
 |FR-120|E|AT-FR-120-a..d (fake clock): luna fail->Haiku; Haiku fail->Qwen; Qwen fail->ask group, 0 writes; s1 <=3 s, s2 rest >=1 s|
 |FR-121|U|Religo-Logo.svg + letterhead/stamp/sign present; ver pinned on old DOs; image change->new ver|
@@ -131,9 +131,10 @@ AT id=`AT-<req_id>-a`=trace.test_id (117 live).
 |NFR-25|E|same party+qty+prem+day, new msg_id->held, ask, 0 writes|
 
 Mapped: FR 96/96, NFR 21/21. Tails TBD-G4: NFR-1/2/19.
+FR-73, 75, 117..118, 124..141: 07a-test-plan-annex.md.
 
 ## 3 Goldens
-1 peti=30 kg (core.md). chat=bullion/export/lks-bullion-chat.txt. Samples: inputs/.
+1 peti=30 kg. chat=bullion/export/lks-bullion-chat.txt. Samples: inputs/.
 
 |GC|Input|Expected|Source|
 |---|---|---|---|
@@ -153,7 +154,7 @@ Mapped: FR 96/96, NFR 21/21. Tails TBD-G4: NFR-1/2/19.
 |04b|L30-32 Chintamani 2@-1100 + 1@-1000 + 1@-1000; L33 `Mcx price 3 peti - 177008 , 1 peti - 176500`|premiums differ->ask group, 0 writes|chat|
 |05|PF per issuer/FY (FR-47): (a) seed 77, 31 Mar 27->78 (26-27); 1 Apr no seed->1 (27-28); (b) seed 10->10; (c) RV/XY independent, no dup; (d) cancel 78 burned. (e) DO edit (FR-99): 78->78-R1->78-R2; base never reused|PRD|
 |06|Usha 4,934,136.19+4,911,899.70, GST 295,381.08, total 10,141,417; ±1.00/+1.01 line and total; 1 missing/extra/altered|flag line/total > Rs 1 (not at 1); flag missing/extra/altered|FR-28|
-|07|mid-step 10.494 / 10.495; final lines 10.49 / 10.50 / 10.51|full mid-step prec.; paise on final line only; whole INR .50 up (10/11/11); 10,141,417 +0.03|FR-45|
+|07|mid-step 10.494 / 10.495; final 10.49 / 10.50 / 10.51; -1000.50|full mid-step prec.; paise on final line only; whole INR .50 up (10/11/11); negatives half away from 0 (-1000.50->-1001); 10,141,417 +0.03|FR-45|
 |08|Ag 0.0011 kg off; Au 1.1 g, 0.9 g off|block; block; ok|FR-15|
 |09|sell 100k SPOT; buy 100k|GST 3000, TDS 100, TCS 0; buy TDS only: default 0.10%=100; party 0.05%=50. Base=pre-GST, .50 up (FR-45)|PRD|
 |10|5-day shadow: match / rate differs no logged edit / same with ruling|0 unexplained / 1 unexplained / explained. CSV: id, field, db, sheet, reason|FR-41/98|
@@ -164,7 +165,6 @@ Mapped: FR 96/96, NFR 21/21. Tails TBD-G4: NFR-1/2/19.
 |15|Usha GST/26-27/81 25-11, 30.6730 kg @ 143,225; p1 no text, p2 has text (dup PDFs)|taxable 4,393,140.43; GST 3% 131,794.22; printed 4,524,935 (+0.35); GST 3%+TDS, TCS 0; p1 crate empty->AI extract|inputs/*USHA*81*|
 
 Layout (spec; holdout-writer): tests/golden/ GC-01*..15.
-old-bbds: 3 ident. pricing-golden-fixtures.json (src/references/; tip/packages/domain/{test-fixtures,test-independent/fixtures}/) .50 DOWN, 2/8 cases (±1000.50→±1000); correct to half-up before reuse.
 
 ## 4 Runnability
 Windows C:\toolaah:
