@@ -1,0 +1,93 @@
+date: 2026-11-27T18:40:13Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 GNU/Linux / Ubuntu 24.04.4 LTS (WSL2)
+cargo: cargo 1.100.0 (3acc79c0c 2026-11-05) / rustc 1.100.0 (0ef1bc386 2026-11-09)
+checkout: 2aa8401 (factory/093-u1-80-m30-prompts)
+
+$ bash factory/checks.sh
+toolaah checks in /mnt/c/toolaah-wt/093-u1-80-m30-prompts
+    ... (cargo check/test compile lines elided; 67 "test result: ok" lines, 0 FAILED)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 10m 08s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 42s
+     Running tests/job_a/main.rs (target/...)
+
+running 3 tests
+test prompts_job_a::job_a_implements_port_against_mock ... ok
+test prompts_job_a::at_fr_13_a_one_provider_neutral_prompt_set ... ok
+test prompts_job_a::job_a_errors_typed_zero_writes ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.42s
+toolaah checks passed
+exit=0
+
+$ cargo test -p toolaah-ai-adapter --locked --test job_a prompts_job_a
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 39.45s
+     Running tests/job_a/main.rs (target/...)
+
+running 3 tests
+test prompts_job_a::job_a_implements_port_against_mock ... ok
+test prompts_job_a::at_fr_13_a_one_provider_neutral_prompt_set ... ok
+test prompts_job_a::job_a_errors_typed_zero_writes ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.60s
+
+exit=0
+
+$ cargo clippy -p toolaah-ai-adapter --locked --test job_a -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 46.85s
+exit=0
+
+$ rustfmt --edition 2024 --check toolaah-ai-adapter/tests/job_a/main.rs toolaah-ai-adapter/tests/job_a/support.rs
+exit=0
+
+$ grep -c "" prompts/job_a/v1/golden.jsonl
+20
+exit=0
+$ grep -o '"kind":"[a-z_]*"' prompts/job_a/v1/golden.jsonl | sort -u
+"kind":"allotment_request"
+"kind":"booking"
+"kind":"cancel"
+"kind":"delivery_done"
+"kind":"do_request"
+"kind":"mcx_fix"
+"kind":"other"
+"kind":"premium"
+"kind":"status_query"
+exit=0
+$ grep -iE "usha|aarav|chintamani|jjpl|parekh|shyam|rohit|religo" prompts/job_a/v1/examples.jsonl prompts/job_a/v1/golden.jsonl
+exit=1 (1 = no match)
+$ grep -iE "openai|gpt|claude|anthropic|codex|qwen|llama|ollama" prompts/job_a/v1/*
+exit=1 (1 = no match)
+$ grep -rnE "\.unwrap\(\)|\.expect\(|panic!" toolaah-ai-adapter/tests/job_a
+exit=1 (1 = no match)
+$ python3 build-start/check_owned_paths.py
+issues=176 per_wave={0: 12, 1: 111, 2: 24, 3: 29} globs=598 crates=30 seeds=22 declared_handovers=5
+PASS
+exit=0
+$ git diff --name-only origin/main...HEAD
+evidence/U1.80/defects.md
+evidence/U1.80/red.log
+prompts/job_a/v1/examples.jsonl
+prompts/job_a/v1/golden.jsonl
+prompts/job_a/v1/schema.json
+prompts/job_a/v1/system.txt
+prompts/job_a/v1/user.tmpl
+toolaah-ai-adapter/tests/job_a/fixtures/bad_line.jsonl
+toolaah-ai-adapter/tests/job_a/fixtures/golden_bad_enum.jsonl
+toolaah-ai-adapter/tests/job_a/fixtures/golden_extra_key.jsonl
+toolaah-ai-adapter/tests/job_a/fixtures/golden_missing_key.jsonl
+toolaah-ai-adapter/tests/job_a/fixtures/unknown_placeholder.tmpl
+toolaah-ai-adapter/tests/job_a/main.rs
+toolaah-ai-adapter/tests/job_a/support.rs
+exit=0
+$ git diff origin/main...HEAD -- toolaah-ai-adapter/Cargo.toml Cargo.toml Cargo.lock toolaah-ai-adapter/src | wc -c
+0
+exit=0
+
+# Mutation checks (AC3, AC4), run at 2aa8401's file contents, each reverted afterwards (git status clean after):
+# 1) system.txt "Classify ONE" -> "Sort ONE": at_fr_13_a_one_provider_neutral_prompt_set FAILED
+#    "system.txt drifted from docs/ai-prompts.md §3+§4"; exit=101
+# 2) schema.json "mcx_fix" -> "mcx_fixed": at_fr_13_a_one_provider_neutral_prompt_set FAILED
+#    "schema.json drifted from docs/ai-prompts.md §4" (job_a_implements_port_against_mock also FAILED:
+#    SchemaViolation { examples.jsonl, case: "line 2", pointer: "/output/kind" }); exit=101
+# 3) golden case "cancel" expected gets extra key "note": job_a_implements_port_against_mock FAILED
+#    Error: SchemaViolation { path: ".../prompts/job_a/v1/golden.jsonl", case: "cancel", pointer: "/expected/note" }; exit=101
