@@ -1,0 +1,4 @@
+# tag-only Compose image line
+services:
+  db:
+    image: postgres:16

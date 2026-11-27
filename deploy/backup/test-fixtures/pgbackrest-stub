@@ -1,0 +1,24 @@
+#!/bin/bash
+# Stub pgbackrest for deploy/backup/test.sh. It runs with an empty environment
+# (env -i), so it uses only builtins and absolute paths. Each call records its
+# argv, its initial environment and a copy of the --config file into ./log next
+# to itself, then exits with the code in ./exit_code (0 when that is absent).
+set -euo pipefail
+here=${0%/*}
+log=$here/log
+n=0
+while [[ -e $log/call$n.argv ]]; do n=$((n + 1)); done
+printf '%s\n' "$@" > "$log/call$n.argv"
+: > "$log/call$n.env"
+while IFS= read -r -d '' kv; do
+  printf '%s\n' "$kv" >> "$log/call$n.env"
+done < /proc/$$/environ
+for a in "$@"; do
+  case $a in
+    --config=*) /bin/cp -- "${a#--config=}" "$log/call$n.conf" ;;
+  esac
+done
+printf 'stub pgbackrest call %s\n' "$n"
+code=0
+if [[ -f $here/exit_code ]]; then read -r code < "$here/exit_code"; fi
+exit "$code"

@@ -1,0 +1,46 @@
+date: 2026-11-27T18:38:07Z
+os: Microsoft Windows NT 10.0.26300.0 / Microsoft Windows 11 Home Single Language
+shell: Windows PowerShell 5.1.26100.10068
+
+PS> where.exe cargo
+INFO: Could not find files for the given pattern(s).
+exit=1
+
+WINDOWS-GAP: no Rust toolchain on Windows host
+(native cargo cannot run; the commands run in WSL from PowerShell below, as in evidence/U0.10/windows.log.
+ The native Windows run is the windows-latest leg of .github/workflows/ci.yml on PR #240, which runs
+ cargo clippy --workspace --all-targets and cargo test --workspace, including the job_c test target.
+ cargo nextest is not installed; 'cargo test -p toolaah-ai-adapter prompts_job_c' selects the same four tests.
+ cargo 'Compiling'/'Checking' lines and the pre-existing 'unused dependency' manifest warnings are omitted.)
+
+PS> Set-Location C:\toolaah-wt\095-u1-82-m30-prompts
+
+PS> wsl -d Ubuntu --cd /mnt/c/toolaah-wt/095-u1-82-m30-prompts -- bash -lc 'cargo test -p toolaah-ai-adapter --locked prompts_job_c'
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 14.99s
+     Running unittests src/lib.rs (target/debug/build/toolaah-ai-adapter/39e2c9f50d49d374/out/toolaah_ai_adapter-39e2c9f50d49d374)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (target/debug/build/toolaah-ai-adapter/6a72ddbc2b4f4dd2/out/toolaah_ai_adapter-6a72ddbc2b4f4dd2)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/job_c/main.rs (target/debug/build/toolaah-ai-adapter/3f6c5542accd3e53/out/job_c-3f6c5542accd3e53)
+
+running 4 tests
+test prompts_job_c::at_fr_63_a ... ok
+test prompts_job_c::job_c_implements_port_against_mock ... ok
+test prompts_job_c::at_fr_13_a ... ok
+test prompts_job_c::job_c_errors_typed_zero_writes ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.47s
+
+exit=0
+
+PS> wsl -d Ubuntu --cd /mnt/c/toolaah-wt/095-u1-82-m30-prompts -- bash -lc 'cargo clippy -p toolaah-ai-adapter --all-targets --locked -- -D warnings'
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 18.26s
+exit=0

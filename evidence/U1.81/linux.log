@@ -1,0 +1,50 @@
+date: 2026-11-27T18:34:12Z
+uname -a: Linux prediator 6.6.87.2-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Thu Jun  5 18:30:46 UTC 2025 x86_64 x86_64 x86_64 GNU/Linux
+cargo --version: cargo 1.100.0 (3acc79c0c 2026-11-05)
+cargo nextest: not installed on this host; 'cargo test -p toolaah-ai-adapter --test job_b' selects the same prompts_job_b tests
+
+(cargo 'Compiling' progress lines are omitted in this log)
+# GREEN
+$ cargo test -p toolaah-ai-adapter --locked --test job_b
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 51.90s
+     Running tests/job_b/main.rs (target/debug/build/toolaah-ai-adapter/e245e8b71d51f86b/out/job_b-e245e8b71d51f86b)
+
+running 10 tests
+test prompts_job_b::golden_edge_cases_present ... ok
+test prompts_job_b::template_is_exact ... ok
+test prompts_job_b::template_fills_every_golden ... ok
+test prompts_job_b::at_fr_13_a ... ok
+test prompts_job_b::goldens_pass_schema_and_rules ... ok
+test prompts_job_b::schema_has_no_action_field ... ok
+test prompts_job_b::job_b_errors_typed_zero_writes ... ok
+test prompts_job_b::schema_matches_doc ... ok
+test prompts_job_b::system_text_matches_doc ... ok
+test prompts_job_b::job_b_implements_port_against_mock ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+exit=0
+
+$ cargo clippy -p toolaah-ai-adapter --locked --tests -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 40.68s
+exit=0
+
+$ ls "${TMPDIR:-/tmp}" | grep -c toolaah-prompts-job-b
+0
+$ git status --porcelain prompts/
+(empty)
+
+$ bash /mnt/c/toolaah/factory/checks.sh   (lines for this unit and the result)
+toolaah checks in /mnt/c/toolaah-wt/094-u1-81-m30-prompts
+test prompts_job_b::template_fills_every_golden ... ok
+test prompts_job_b::golden_edge_cases_present ... ok
+test prompts_job_b::goldens_pass_schema_and_rules ... ok
+test prompts_job_b::schema_has_no_action_field ... ok
+test prompts_job_b::template_is_exact ... ok
+test prompts_job_b::at_fr_13_a ... ok
+test prompts_job_b::job_b_errors_typed_zero_writes ... ok
+test prompts_job_b::schema_matches_doc ... ok
+test prompts_job_b::system_text_matches_doc ... ok
+test prompts_job_b::job_b_implements_port_against_mock ... ok
+toolaah checks passed
+exit=0

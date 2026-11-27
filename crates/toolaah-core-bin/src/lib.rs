@@ -5,6 +5,9 @@
 //! `src/wire/` or `src/workers/`) and edit nothing here.
 #![forbid(unsafe_code)]
 
+// CR-002: link contract crates on W0 stubs until feature units use them.
+use toolaah_ports as _;
+use toolaah_types as _;
 include!(concat!(env!("OUT_DIR"), "/mods.rs"));
 
 /// U0.9 scaffold tests: the registry generator and the workspace layout.
@@ -163,8 +166,13 @@ mod scaffold {
             .collect();
         expected.insert("toolaah-ai-adapter".into());
         expected.insert("e2e".into());
+        // CR-002: contracts/{ports,types,clock} are workspace members.
+        // cargo metadata ids use the directory name before '#'.
+        for dir_name in ["ports", "types", "clock"] {
+            expected.insert(dir_name.into());
+        }
         assert_eq!(members, expected);
-        assert_eq!(members.len(), 32);
+        assert_eq!(members.len(), 35);
     }
 
     #[test]
