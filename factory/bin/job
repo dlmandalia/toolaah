@@ -45,7 +45,8 @@ WT_ROOT = Path(CONFIG["toolaah"]["worktree_root_wsl"].replace("<id>", "").rstrip
 TRANSITIONS = {
     "intake": {"needs-info", "rejected", "spec"},
     "needs-info": {"intake", "rejected"},
-    "spec": {"build"},
+    "spec": {"build", "prestaged"},
+    "prestaged": {"build"},
     "build": {"gate", "needs-human"},
     "gate": {"review", "build", "needs-human"},
     "review": {"approve", "build", "needs-human"},
@@ -56,7 +57,11 @@ TRANSITIONS = {
 TERMINAL = {"merged", "rejected"}
 # Any unfinished job can move to merged once its PR is merged on GitHub,
 # whether the factory merged it or a person did mid-round.
-WAITING = {"needs-info", "needs-human"}
+WAITING = {"needs-info", "needs-human", "prestaged"}
+# toolaah (ADR-011): a job whose depends_on are not merged may run intake, spec and
+# holdout ahead of its deps ("pre-stage"), then parks in `prestaged` (no slot) until
+# the deps merge. Pre-stage is allowed for waves <= lowest open wave + PRESTAGE_AHEAD.
+PRESTAGE_AHEAD = int(CONFIG.get("toolaah", {}).get("prestage_waves_ahead", 0))
 CONCURRENCY = CONFIG["concurrency"]
 
 
@@ -417,8 +422,17 @@ def advance(job, stage):
         write_issue_md(job)
         label("issue", job["issue"], remove=LABELS["needs_info"])
 
-    elif old == "spec":
+    elif old == "spec" and stage == "prestaged":
         require((d / "spec.md").exists(), "spec.md doesn't exist")
+        require(unmet_deps(job["issue"]), "depends_on are all merged: advance to build instead")
+
+    elif old in ("spec", "prestaged"):
+        require((d / "spec.md").exists(), "spec.md doesn't exist")
+        unmet = unmet_deps(job["issue"])
+        require(not unmet, f"depends_on not merged: {', '.join(unmet)}; "
+                + ("stay prestaged" if old == "prestaged" else f"pre-stage it: job advance {job['id']} prestaged, then end"))
+        if old == "prestaged":
+            require_slot(job["id"])
         next_round(job)
 
     elif old == "build" and stage == "gate":
@@ -577,8 +591,30 @@ def paths_overlap(a, b):
 
 
 def uid_of(title):
-    m = re.match(r"\s*(U\d+\.\d+)\b", title or "")
+    m = re.match(r"\s*(U\d+\.\d+[a-z]?)\b", title or "")
     return m.group(1) if m else None
+
+
+def _all_issues():
+    return gh_json("issue", "list", "--state", "all", "--limit", "1000", "--json", "number,title,state,labels")
+
+
+def unmet_deps(number, all_issues=None, jobs=None):
+    all_issues = all_issues if all_issues is not None else _all_issues()
+    jobs = jobs if jobs is not None else {j["issue"]: j for j in all_jobs()}
+    uid_issue = {uid_of(i["title"]): i for i in all_issues if uid_of(i["title"])}
+    def merged(uid):
+        i = uid_issue.get(uid)
+        return bool(i) and (i["state"] == "CLOSED" or (jobs.get(i["number"]) or {}).get("stage") == "merged")
+    return [d for d in parse_meta(fetch_issue(number)["body"])["depends_on"] if not merged(d)]
+
+
+def wave_of(issue):
+    for l in issue.get("labels", []):
+        m = re.match(r"wave:(\d+)$", l["name"])
+        if m:
+            return int(m.group(1))
+    return 0
 
 
 def cmd_queue():
@@ -595,7 +631,11 @@ def cmd_queue():
         if j["stage"] not in TERMINAL and j["pr"] and pr_state(j) == "MERGED":
             save(advance(sync(j), "merged"))
     issues = gh_json("issue", "list", "--label", LABELS["queue"], "--state", "open",
-                     "--limit", "200", "--json", "number,title")
+                     "--limit", "500", "--json", "number,title,labels,body")
+    bodies = {i["number"]: i.get("body") or "" for i in issues}
+    wave = {i["number"]: wave_of(i) for i in issues}
+    prestage_max = min(wave.values(), default=0) + PRESTAGE_AHEAD
+    prestaged_rows = []
     open_numbers = {i["number"] for i in issues}
     running_rows, replied_rows, new_rows, other_rows = [], [], [], []
     for issue in sorted(issues, key=lambda i: i["number"]):
@@ -608,6 +648,8 @@ def cmd_queue():
                 replied_rows.append(("resume", n, j["id"], j["stage"], "author replied"))
             else:
                 other_rows.append(("wait", n, j["id"], j["stage"], "waiting for the author"))
+        elif j["stage"] == "prestaged":
+            prestaged_rows.append(("resume", n, j["id"], j["stage"], "deps merged: build"))
         elif j["stage"] == "needs-human":
             other_rows.append(("wait", n, j["id"], j["stage"], f"merge PR #{j['pr']}, or give feedback"
                                if j["pr"] else "give feedback"))
@@ -631,14 +673,36 @@ def cmd_queue():
     meta_cache = {}
     def meta(n):
         if n not in meta_cache:
-            meta_cache[n] = parse_meta(fetch_issue(n)["body"])
+            meta_cache[n] = parse_meta(bodies[n] if n in bodies else fetch_issue(n)["body"])
         return meta_cache[n]
     active = [(j["id"], meta(j["issue"])["owned_paths"]) for j in running(jobs.values())]
+    for row in prestaged_rows:
+        m = meta(row[1])
+        unmet = [d for d in m["depends_on"] if not is_merged(d)]
+        if unmet:
+            other_rows.append(("wait",) + row[1:4] + (f"prestaged; depends_on not merged: {', '.join(unmet)}",))
+            continue
+        hit = next((f"{jid}: {a} vs {b}" for jid, paths in active for a in m["owned_paths"] for b in paths if paths_overlap(a, b)), None)
+        if hit or slots <= 0:
+            rows.append(("hold",) + row[1:4] + (f"owned_paths overlap {hit}" if hit else f"concurrency {CONCURRENCY} reached",))
+        else:
+            rows.append(row); slots -= 1
+            active.append((row[2], m["owned_paths"]))
     for row in replied_rows + new_rows:
         why = None
         if row[0] == "new":
             m = meta(row[1])
             unmet = [d for d in m["depends_on"] if not is_merged(d)]
+            integrator = re.search(r"\.0+$", uid_of(row[4]) or "") is not None
+            if unmet and not integrator and wave.get(row[1], 0) <= prestage_max and PRESTAGE_AHEAD > 0:
+                row = row[:4] + (f"PRESTAGE (intake, spec, holdout only; depends_on not merged: {', '.join(unmet)})",)
+                if slots <= 0:
+                    why = f"concurrency {CONCURRENCY} reached"
+                if why:
+                    rows.append(("hold",) + row[1:4] + (why,))
+                else:
+                    rows.append(row); slots -= 1
+                continue
             if unmet:
                 why = f"depends_on not merged: {', '.join(unmet)}"
             else:

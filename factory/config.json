@@ -1,5 +1,5 @@
 {
-  "concurrency": 10,
+  "concurrency": 20,
   "max_rounds": 3,
   "base_branch": "main",
   "merge_method": "merge",
@@ -58,12 +58,13 @@
       "steps": [
         3,
         10,
+        20,
         25
       ],
-      "start": 10,
+      "start": 20,
       "max": 25,
       "W0": 3,
-      "W1": 10,
+      "W1": 20,
       "W1_mid": 25,
       "W2": 25,
       "W3": 25,
@@ -83,13 +84,15 @@
         "chosen_max": 25,
         "note": "50 exceeds this PC (CPU cap 25, WSL RAM cap 26). Rate-limit headroom was not visible from non-interactive Claude Code."
       },
-      "raised": "2026-11-27 W0 -> 10 (Lakshmana, ADR-010); next step 25 after a green batch"
+      "raised": "2026-11-27 16:15 IST -> 20 (Lakshmana, ADR-011, Dipen t268u: use the week's tokens); 25 after a green batch"
     },
     "needs_human_after_rounds": 3,
     "issues_index": "build-start/issues/INDEX.md",
     "ownership_check": "python3 build-start/check_owned_paths.py",
     "shared_files_rules": "04-lld/02-shared-files.md",
-    "parallel_runners": "kitchen scripts/run.sh: one claude -p '/factory run <n>' per ready job, max = concurrency; serial orchestrator only for wave close"
+    "parallel_runners": "kitchen scripts/run.sh: one claude -p '/factory run <n>' per ready job, max = concurrency; serial orchestrator only for wave close",
+    "prestage_waves_ahead": 1,
+    "prestage": "ADR-011: issues up to (lowest open wave + 1) run intake, spec and holdout before depends_on merge, then park in `prestaged` (no slot) until deps merge"
   },
   "prices_usd_per_mtok": {
     "claude-fable-5-1": {
