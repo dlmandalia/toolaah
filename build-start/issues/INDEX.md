@@ -1,23 +1,31 @@
 # toolaah issues INDEX (all waves)
 
-**W2/W3: G4 R2 pending** (Indrajit FAIL 07:33; Nila revising): W2/W3 paths re-sync after R2; do not dispatch W2/W3 before.
+**G4 W0-W3 LLD: PASS** (Indrajit W2+W3 final 08:01, Nila README v0.9). Gates outside the DAG: **G-VPS** before U2.14/U2.15 merge; U2.23 (LAN) HELD, no issue.
 
-Generated from issue `meta` blocks (`_work/gen_index.py`). Proof: `python3 build-start/check_owned_paths.py` -> PASS (no overlap in or across waves; 7 declared hand-overs; deps exist; no cycles; files < 8 KB).
+Generated from issue `meta` blocks (`_work/gen_index.py`). Proof: `python3 build-start/check_owned_paths.py` -> PASS (no overlap in or across waves; 2 declared hand-overs (U3.10 takes ops/promote.* from U1.104); deps exist; no cycles; files < 8 KB).
 
 ## Per wave
 
-|wave|issues|max parallel width|sum est h|ramp concurrency|wall h at ramp (approx)|
+|wave|issues|max parallel width|sum est h|ramp concurrency|
+|---|---|---|---|---|
+|W0|11|5|17.5|3|
+|W1|111|110|180.5|25|
+|W2|24|7|35.5|25|
+|W3|29|17|37.5|50|
+
+Max width: 110 (W1). Counts include one integrator per wave (U0.0, U1.0, U2.00, U3.00). U3.02 and U3.12 are umbrellas with 0 h and no files.
+
+## Wall time (greedy longest-path-first, est h, G-VPS and human gates NOT included)
+
+|plan|wall h|W0 end|W1 end|W2 end|W3 end|
 |---|---|---|---|---|---|
-|W0|11|5|17.5|3|5.8 (floor = DAG depth)|
-|W1|111|110|180.5|10|18.1 (floor = DAG depth)|
-|W2|24|7|35.5|25|5.1 (floor = DAG depth)|
-|W3|21|14|36|50|2.6 (floor = DAG depth)|
+|100 agents flat|24.5|7.5|11.5|20.0|24.5|
+|50 agents flat|26.0|7.5|13.0|21.5|26.0|
+|**ramp 3-25-50 (chosen, Dipen 10:11)**|30.0|8.0|17.0|25.5|30.0|
 
-Max width: 110 (W1). Counts include one integrator per wave (U0.0, U1.0, U2.00, U3.00).
+## Critical path (est h, sum 23.5 h)
 
-## Critical path (est h, sum 28.5 h)
-
-U0.1 -> U0.2 -> U0.7 -> U0.10 -> U0.0 -> U1.2 -> U1.0 -> U2.01 -> U2.02 -> U2.09 -> U2.11 -> U2.00 -> U3.02 -> U3.12 -> U3.00
+U0.1 -> U0.2 -> U0.7 -> U0.10 -> U0.0 -> U1.2 -> U1.0 -> U2.01 -> U2.02 -> U2.14 -> U2.15 -> U2.24 -> U2.00 -> U3.02a -> U3.12a -> U3.12 -> U3.00
 
 ## DAG (W1 collapsed: 110 units, each `U0.0 -> U1.n -> U1.0`)
 
@@ -71,7 +79,7 @@ flowchart LR
   U2_20["U2.20"] --> U2_00["U2.00"]
   U2_21["U2.21"] --> U2_00["U2.00"]
   U2_22["U2.22"] --> U2_00["U2.00"]
-  U2_23["U2.23"] --> U2_00["U2.00"]
+  U2_24["U2.24"] --> U2_00["U2.00"]
   U1_0["U1.0"] --> U2_01["U2.01"]
   U2_01["U2.01"] --> U2_02["U2.02"]
   U2_01["U2.01"] --> U2_03["U2.03"]
@@ -98,9 +106,12 @@ flowchart LR
   U1_0["U1.0"] --> U2_20["U2.20"]
   U1_0["U1.0"] --> U2_21["U2.21"]
   U2_21["U2.21"] --> U2_22["U2.22"]
-  U2_14["U2.14"] --> U2_23["U2.23"]
+  U2_15["U2.15"] --> U2_24["U2.24"]
   U3_01["U3.01"] --> U3_00["U3.00"]
   U3_02["U3.02"] --> U3_00["U3.00"]
+  U3_02a["U3.02a"] --> U3_00["U3.00"]
+  U3_02b["U3.02b"] --> U3_00["U3.00"]
+  U3_02c["U3.02c"] --> U3_00["U3.00"]
   U3_03["U3.03"] --> U3_00["U3.00"]
   U3_04["U3.04"] --> U3_00["U3.00"]
   U3_05["U3.05"] --> U3_00["U3.00"]
@@ -111,6 +122,10 @@ flowchart LR
   U3_10["U3.10"] --> U3_00["U3.00"]
   U3_11["U3.11"] --> U3_00["U3.00"]
   U3_12["U3.12"] --> U3_00["U3.00"]
+  U3_12a["U3.12a"] --> U3_00["U3.00"]
+  U3_12b["U3.12b"] --> U3_00["U3.00"]
+  U3_12c["U3.12c"] --> U3_00["U3.00"]
+  U3_12d["U3.12d"] --> U3_00["U3.00"]
   U3_13["U3.13"] --> U3_00["U3.00"]
   U3_14["U3.14"] --> U3_00["U3.00"]
   U3_15["U3.15"] --> U3_00["U3.00"]
@@ -119,8 +134,14 @@ flowchart LR
   U3_18["U3.18"] --> U3_00["U3.00"]
   U3_19["U3.19"] --> U3_00["U3.00"]
   U3_20["U3.20"] --> U3_00["U3.00"]
+  U3_21["U3.21"] --> U3_00["U3.00"]
   U2_00["U2.00"] --> U3_01["U3.01"]
-  U2_00["U2.00"] --> U3_02["U3.02"]
+  U3_02a["U3.02a"] --> U3_02["U3.02"]
+  U3_02b["U3.02b"] --> U3_02["U3.02"]
+  U3_02c["U3.02c"] --> U3_02["U3.02"]
+  U2_00["U2.00"] --> U3_02a["U3.02a"]
+  U2_00["U2.00"] --> U3_02b["U3.02b"]
+  U2_00["U2.00"] --> U3_02c["U3.02c"]
   U2_00["U2.00"] --> U3_03["U3.03"]
   U2_00["U2.00"] --> U3_04["U3.04"]
   U2_00["U2.00"] --> U3_05["U3.05"]
@@ -130,7 +151,18 @@ flowchart LR
   U2_00["U2.00"] --> U3_09["U3.09"]
   U2_00["U2.00"] --> U3_10["U3.10"]
   U2_00["U2.00"] --> U3_11["U3.11"]
-  U3_02["U3.02"] --> U3_12["U3.12"]
+  U3_12a["U3.12a"] --> U3_12["U3.12"]
+  U3_12b["U3.12b"] --> U3_12["U3.12"]
+  U3_12c["U3.12c"] --> U3_12["U3.12"]
+  U3_12d["U3.12d"] --> U3_12["U3.12"]
+  U2_00["U2.00"] --> U3_12a["U3.12a"]
+  U3_02a["U3.02a"] --> U3_12a["U3.12a"]
+  U2_00["U2.00"] --> U3_12b["U3.12b"]
+  U3_02a["U3.02a"] --> U3_12b["U3.12b"]
+  U2_00["U2.00"] --> U3_12c["U3.12c"]
+  U3_02a["U3.02a"] --> U3_12c["U3.12c"]
+  U2_00["U2.00"] --> U3_12d["U3.12d"]
+  U3_02a["U3.02a"] --> U3_12d["U3.12d"]
   U2_00["U2.00"] --> U3_13["U3.13"]
   U2_00["U2.00"] --> U3_14["U3.14"]
   U2_00["U2.00"] --> U3_15["U3.15"]
@@ -154,6 +186,8 @@ flowchart LR
   U3_05["U3.05"] --> U3_20["U3.20"]
   U3_06["U3.06"] --> U3_20["U3.20"]
   U3_07["U3.07"] --> U3_20["U3.20"]
+  U2_00["U2.00"] --> U3_21["U3.21"]
+  U2_24["U2.24"] --> U3_21["U3.21"]
   U0_0["U0.0"] --> W1x110["W1 x110"]
 ```
 
