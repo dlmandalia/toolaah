@@ -1,0 +1,6 @@
+# Offsite backup schedule for the VPS standby (U1.105, ADR-008). Installing it is U2.24.
+# One daily run: backup --type auto takes a full on Sunday (date +%u = 7, host
+# local time) and an incremental on the other days.
+# WAL push is continuous through Postgres archive_command (backup.sh archive-push),
+# not through cron.
+30 2 * * * /CHANGE_ME/deploy/backup/backup.sh --site /CHANGE_ME/site.conf backup --type auto
