@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Shared/exclusive flock on the factory perf.lock (ext4).
+# usage: with-perf-lock shared|exclusive [--] command...
+set -euo pipefail
+LOCK=${FACTORY_PERF_LOCK:-$HOME/.toolaah-factory/perf.lock}
+mkdir -p "$(dirname "$LOCK")"
+touch "$LOCK"
+mode=${1:-}
+shift || true
+if [[ "$mode" != "shared" && "$mode" != "exclusive" ]]; then
+  echo "usage: with-perf-lock shared|exclusive [--] command..." >&2
+  exit 2
+fi
+[[ "${1:-}" == "--" ]] && shift
+if [[ $# -lt 1 ]]; then
+  echo "usage: with-perf-lock shared|exclusive [--] command..." >&2
+  exit 2
+fi
+flag="-s"
+[[ "$mode" == "exclusive" ]] && flag="-x"
+# flock holds the fd for the life of the command
+exec flock $flag "$LOCK" "$@"

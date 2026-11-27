@@ -1,0 +1,69 @@
+#!/usr/bin/env bash
+# Run an NFR-timed acceptance test in a quiet serialized slot.
+# Does not loosen timing budgets (e.g. AT-NFR-21-a stays at 200ms).
+#
+# Factory rule: every NFR-timed AT (tag nfr_timed / nfr_perf, or a name
+# matching AT-NFR- with a timing budget) must run through this wrapper:
+#   - exclusive flock on $HOME/.toolaah-factory/perf.lock (ext4)
+#   - no cargo build in parallel (cargo takes a shared lock on the same file)
+#   - test run single-threaded (RUST_TEST_THREADS=1, cargo --test-threads=1)
+# In-flight cargo started without the shared-lock wrapper will not be
+# interrupted; this script waits for a quiet slot (no rustc) first.
+#
+# usage: run-nfr-timed [--] command...
+set -euo pipefail
+LOCK=${FACTORY_PERF_LOCK:-$HOME/.toolaah-factory/perf.lock}
+mkdir -p "$(dirname "$LOCK")"
+touch "$LOCK"
+[[ "${1:-}" == "--" ]] && shift
+if [[ $# -lt 1 ]]; then
+  echo "usage: run-nfr-timed [--] command..." >&2
+  exit 2
+fi
+
+wait_quiet() {
+  local max=${FACTORY_NFR_QUIET_MAX_S:-600}
+  local i=0
+  while (( i < max )); do
+    # rustc/cargo compile in flight?
+    if ! pgrep -x rustc >/dev/null 2>&1 && ! pgrep -af 'cargo (build|test|check|clippy|doc)' | grep -vq "run-nfr-timed\|with-perf-lock\|pgrep"; then
+      # double-check after a short settle
+      sleep 2
+      if ! pgrep -x rustc >/dev/null 2>&1; then
+        return 0
+      fi
+    fi
+    sleep 5
+    i=$((i+5))
+  done
+  echo "run-nfr-timed: no quiet slot after ${max}s; taking exclusive lock anyway (will wait for shared holders)" >&2
+}
+
+export RUST_TEST_THREADS=1
+export CARGO_TERM_THREADS=1
+
+# If the command is cargo test, ensure --test-threads=1 is passed to the test harness.
+cmd=("$@")
+if [[ "${cmd[0]##*/}" == "cargo" ]]; then
+  has_sep=0
+  has_threads=0
+  for a in "${cmd[@]}"; do
+    [[ "$a" == "--" ]] && has_sep=1
+    [[ "$a" == --test-threads* || "$a" == --test-threads ]] && has_threads=1
+  done
+  # only adjust cargo test / cargo nextest
+  if [[ " ${cmd[*]} " == *" test "* || " ${cmd[*]} " == *" nextest "* ]]; then
+    if [[ $has_threads -eq 0 ]]; then
+      if [[ $has_sep -eq 0 ]]; then
+        cmd+=(-- --test-threads=1)
+      else
+        cmd+=(--test-threads=1)
+      fi
+    fi
+  fi
+fi
+
+echo "run-nfr-timed: waiting for quiet slot (no rustc), then exclusive $LOCK" >&2
+wait_quiet
+echo "run-nfr-timed: acquired exclusive perf.lock, single-threaded" >&2
+exec flock -x "$LOCK" "${cmd[@]}"
