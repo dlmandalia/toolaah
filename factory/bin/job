@@ -14,6 +14,7 @@ Usage:
   job feedback <job>             needs-human → build, with your feedback (stdin) as feedback-<k>.md
   job reject <job>               needs-info or needs-human → rejected, with your reason (stdin) as rejection.md
   job agents <job> <json>        record the routed agent set (called by factory/bin/route)
+  job holdout <job>              needs-info (or spec/prestaged) → holdout; product-tests lane
   job sync <job>                 refresh reviews, gate and cost from the job's files
   job summary [<job>...]         table of jobs: issue, stage, PR, cost, time
 
@@ -44,9 +45,10 @@ WT_ROOT = Path(CONFIG["toolaah"]["worktree_root_wsl"].replace("<id>", "").rstrip
 
 TRANSITIONS = {
     "intake": {"needs-info", "rejected", "spec"},
-    "needs-info": {"intake", "rejected"},
-    "spec": {"build", "prestaged"},
-    "prestaged": {"build"},
+    "needs-info": {"intake", "rejected", "holdout"},
+    "spec": {"build", "prestaged", "holdout"},
+    "prestaged": {"build", "holdout"},
+    "holdout": {"gate", "prestaged", "needs-human", "needs-info"},
     "build": {"gate", "needs-human"},
     "gate": {"review", "build", "needs-human"},
     "review": {"approve", "build", "needs-human"},
@@ -414,6 +416,16 @@ def advance(job, stage):
             Path(job["worktree"]).parent.mkdir(parents=True, exist_ok=True)
             run(["git", "worktree", "add", "-b", job["branch"], job["worktree"], f"origin/{BASE}"])
 
+    elif old == "needs-info" and stage == "holdout":
+        require_slot(job["id"])
+        job["lane"] = "holdout"
+        job["agents"] = job.get("agents") or {"writer": "holdout-writer", "reviewers": {"code": "sonnet"}}
+        Path(job["worktree"]).parent.mkdir(parents=True, exist_ok=True)
+        if not Path(job["worktree"]).exists():
+            run(["git", "fetch", "origin", BASE])
+            run(["git", "worktree", "add", "-b", job["branch"], job["worktree"], f"origin/{BASE}"], check=False)
+        label("issue", job["issue"], remove=LABELS["needs_info"])
+
     elif old == "needs-info":
         require_slot(job["id"])
         k = len(list(d.glob("intake-*.md"))) + 1
@@ -421,6 +433,14 @@ def advance(job, stage):
         job["intake"] = None
         write_issue_md(job)
         label("issue", job["issue"], remove=LABELS["needs_info"])
+
+    elif old in ("spec", "prestaged") and stage == "holdout":
+        job["lane"] = "holdout"
+        job["agents"] = job.get("agents") or {"writer": "holdout-writer", "reviewers": {"code": "sonnet"}}
+        Path(job["worktree"]).parent.mkdir(parents=True, exist_ok=True)
+        if not Path(job["worktree"]).exists():
+            run(["git", "fetch", "origin", BASE])
+            run(["git", "worktree", "add", "-b", job["branch"], job["worktree"], f"origin/{BASE}"], check=False)
 
     elif old == "spec" and stage == "prestaged":
         require((d / "spec.md").exists(), "spec.md doesn't exist")
@@ -434,6 +454,33 @@ def advance(job, stage):
         if old == "prestaged":
             require_slot(job["id"])
         next_round(job)
+
+    elif old == "holdout" and stage == "gate":
+        status = first_line(d / "holdout.md") if (d / "holdout.md").exists() else None
+        require(status == "STATUS: READY", f"holdout.md starts with {status!r}, not STATUS: READY")
+        require(not git(job, "status", "--porcelain").stdout.strip(), "the worktree has uncommitted changes")
+        require(int(git(job, "rev-list", "--count", f"origin/{BASE}..HEAD").stdout) > 0,
+                f"{job['branch']} has no commits on top of origin/{BASE}")
+        git(job, "fetch", "origin", job["branch"], check=False)
+        head = git(job, "rev-parse", "HEAD").stdout.strip()
+        res = git(job, "rev-parse", f"origin/{job['branch']}", check=False)
+        remote = res.stdout.strip() if res.returncode == 0 else ""
+        require(head == remote, f"{job['branch']} isn't pushed: local {head[:7]}, origin {remote[:7] or 'missing'}")
+        if not job["pr"]:
+            prs = gh_json("pr", "list", "--head", job["branch"], "--state", "open", "--json", "number,url")
+            require(len(prs) == 1, f"expected one open PR from {job['branch']}, found {len(prs)}")
+            job["pr"], job["pr_url"] = prs[0]["number"], prs[0]["url"]
+        job["reviews"] = {r: "pending" for r in reviewers(job)}
+
+    elif old == "holdout" and stage == "prestaged":
+        require((d / "holdout.md").exists(), "holdout.md doesn't exist")
+        require(unmet_deps(job["issue"]), "depends_on are all merged: advance to gate instead")
+
+    elif old == "holdout":  # → needs-human or needs-info
+        if stage == "needs-human":
+            status = first_line(d / "holdout.md") if (d / "holdout.md").exists() else None
+            require(status == "STATUS: BLOCKED", f"holdout.md starts with {status!r}, not STATUS: BLOCKED")
+            escalate(job, "The holdout-writer is blocked:\n\n" + (section(d / "holdout.md", "Blocked") or "(no Blocked section)"))
 
     elif old == "build" and stage == "gate":
         status = first_line(d / "build.md")
@@ -947,6 +994,28 @@ def cmd_agents(job, spec):
     save(job)
 
 
+def cmd_holdout(job):
+    """Move a tests-only unit onto the product holdout-writer lane."""
+    if job["stage"] not in {"needs-info", "spec", "prestaged"}:
+        die(f"{job['id']} is in {job['stage']}, not needs-info, spec or prestaged")
+    job["lane"] = "holdout"
+    agents = job.get("agents") or {}
+    agents["writer"] = "holdout-writer"
+    agents.setdefault("reviewers", {"code": "sonnet"})
+    job["agents"] = agents
+    job = advance(sync(job), "holdout")
+    save(job)
+    comment("issue", job["issue"],
+            "### Factory: holdout lane\n\n"
+            "This unit is on the `job holdout` lane. The holdout-writer agent "
+            "(same role that wrote the U0.0 / U1.108 holdouts) will write only "
+            "`tests/e2e/`, `tests/golden/` and `tests/ai-fixtures/` in this product "
+            "repo. It will not write to toolaah-holdout, and the builder will not "
+            "write those trees. After `holdout.md` is STATUS: READY, the job advances "
+            "to gate (or prestaged if depends_on are still open).")
+    print(f"{job['id']}: holdout (writer=holdout-writer)")
+
+
 def elapsed(job):
     start = datetime.fromisoformat(job["started"].replace("Z", "+00:00"))
     end = datetime.fromisoformat(job["ended"].replace("Z", "+00:00")) if job["ended"] else datetime.now(timezone.utc)
@@ -989,6 +1058,8 @@ def main(argv):
             cmd_reject(resolve(args[0]), sys.stdin.read())
         elif cmd == "agents" and len(args) == 2:
             cmd_agents(sync(resolve(args[0])), args[1])
+        elif cmd == "holdout" and len(args) == 1:
+            cmd_holdout(resolve(args[0]))
         elif cmd == "sync" and len(args) == 1:
             job = sync(resolve(args[0]))
             save(job)
