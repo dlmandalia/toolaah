@@ -9,7 +9,7 @@ ADR-006 (amended 27-Nov 07:51/08:12): one Linux VPS sync standby, `db.sync_mode 
 - `synchronous_commit = on` (remote flush), not `remote_apply`. Replay time and apply-conflict tails leave the commit path. Revisit only if a standby read-your-write need appears. **Ack (M2, 27-Nov):** a UI 200 or outbox delivery is released at COMMIT return. Only UNKNOWN and pre-restart rows wait on `flush_lsn` (`AckGate`). New commits do not use the gate.
 - **Unclean restart rule:** after a crash or power loss the primary starts read-only (`default_transaction_read_only = on`; core `/readyz` = fenced). `ops/restart-check` compares the primary's WAL end LSN with each reachable standby's flush LSN. Writes resume only if primary LSN >= max standby flush LSN. Else: promote that standby (ADR-006 runbook) and `pg_rewind` the old primary into a standby.
 - **Flush honesty evidence before go-live:** a power-pull test on the real PC (n >= 10 pulls under load, 0 acked txns missing on the standby), or an NVMe model on a qualified list (power-loss protection or honest FUA).
-- The G4 model-check adds "unclean restart behind the standby": the correct model never accepts a write that diverges; a broken variant (resume without the LSN check) must fail.
+- The G4 model-check adds "unclean restart behind the standby": the correct model never accepts a write that diverges; a broken variant (resume without the LSN check) must fail. **G3-delta F15:** a note number is never acked or posted before VPS flush (ack at COMMIT return, M2); add this case to the same model-check list.
 
 ## Consequences
 - Slightly lower commit latency and a smaller tail than `remote_apply`.

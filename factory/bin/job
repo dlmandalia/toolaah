@@ -114,12 +114,12 @@ def job_dir(job_id):
 _locks = {}
 
 
-def load(job_id):
-    """Read a job, holding its lock until this process exits."""
+def load(job_id, lock=True):
+    """Read a job. Writers hold an exclusive flock until exit; readers pass lock=False (queue/summary) so they cannot deadlock a writer or another queue."""
     path = job_dir(job_id) / "job.json"
     if not path.exists():
         die(f"no job {job_id}")
-    if job_id not in _locks:
+    if lock and job_id not in _locks:
         _locks[job_id] = open(job_dir(job_id) / ".lock", "w")
         fcntl.flock(_locks[job_id], fcntl.LOCK_EX)
     return json.loads(path.read_text())
@@ -132,10 +132,10 @@ def save(job):
     tmp.replace(path)
 
 
-def all_jobs():
+def all_jobs(lock=False):
     if not JOBS.exists():
         return []
-    return [load(p.name) for p in sorted(JOBS.iterdir()) if (p / "job.json").exists()]
+    return [load(p.name, lock=lock) for p in sorted(JOBS.iterdir()) if (p / "job.json").exists()]
 
 
 def running(jobs):
@@ -625,11 +625,13 @@ def cmd_queue():
     if STOP.exists():
         print("STOPPED\tfactory/stop exists; start nothing new, end the run")
         return
-    jobs = {j["issue"]: j for j in all_jobs()}
+    jobs = {j["issue"]: j for j in all_jobs(lock=False)}
     # A job is done once its PR is merged on GitHub, which also closes the issue.
-    for j in jobs.values():
+    for issue, j in list(jobs.items()):
         if j["stage"] not in TERMINAL and j["pr"] and pr_state(j) == "MERGED":
-            save(advance(sync(j), "merged"))
+            locked = load(j["id"], lock=True)
+            save(advance(sync(locked), "merged"))
+            jobs[issue] = locked
     issues = gh_json("issue", "list", "--label", LABELS["queue"], "--state", "open",
                      "--limit", "500", "--json", "number,title,labels,body")
     bodies = {i["number"]: i.get("body") or "" for i in issues}
@@ -688,7 +690,13 @@ def cmd_queue():
         else:
             rows.append(row); slots -= 1
             active.append((row[2], m["owned_paths"]))
-    for row in replied_rows + new_rows:
+    def slot_key(row):
+        # W0 (lowest open wave) and jobs with no unmet deps first, so a wave-0
+        # CR such as U0.12 is not starved by W1 pre-stage (those have lower issue numbers).
+        n = row[1]
+        unmet = [d for d in meta(n)["depends_on"] if not is_merged(d)]
+        return (wave.get(n, 99), 1 if unmet else 0, n)
+    for row in sorted(replied_rows + new_rows, key=slot_key):
         why = None
         if row[0] == "new":
             m = meta(row[1])
@@ -756,6 +764,117 @@ def claim_filter(row):
     return ("skip",) + tuple(row[1:4]) + (f"claimed by runner pid {pid}",)
 
 
+
+# ---- ADR-009 local proof (Hanuman 00:44 / Lakshmana 01:40) ----
+# Posted as a PR comment immediately before `gh pr merge`. Missing proof
+# refuses the merge (job goes needs-human). See ADR-023 / ADR-009.
+PROOF_MARKER = "<!-- factory-proof adr-009 -->"
+PROOF_TAIL = 80
+
+
+def _changed_paths(job):
+    res = git(job, "diff", "--name-only", f"origin/{BASE}...HEAD", check=False)
+    if res.returncode != 0:
+        return []
+    return [p for p in res.stdout.splitlines() if p]
+
+
+def collect_merge_proof(job):
+    """Return the ADR-009 proof body, or raise Refused if a required piece is missing."""
+    missing = []
+    if not job.get("pr"):
+        raise Refused("merge proof missing: no PR number")
+
+    sha_res = git(job, "rev-parse", "HEAD", check=False)
+    sha = (sha_res.stdout or "").strip() if sha_res.returncode == 0 else ""
+    if not sha or len(sha) < 7:
+        missing.append("commit SHA (git rev-parse HEAD failed)")
+
+    rd = round_dir(job)
+    md = rd / "merge-checks.md"
+    logp = rd / "merge-checks.log"
+    gate_line = first_line(md)
+    if gate_line != "GATE: PASS":
+        missing.append(f"cargo test/clippy log (merge-checks.md is {gate_line!r}, need GATE: PASS)")
+        log_tail = ""
+    else:
+        raw = logp.read_text() if logp.exists() else md.read_text()
+        log_tail = "\n".join(raw.rstrip().splitlines()[-PROOF_TAIL:])
+        if not log_tail.strip():
+            missing.append("cargo test/clippy log tail is empty")
+
+    reviews = job.get("reviews") or {}
+    if not reviews:
+        missing.append("reviewer verdict")
+    else:
+        bad = [f"{r}={v}" for r, v in reviews.items() if v != "PASS"]
+        # ui reviewer is optional if not routed
+        if bad:
+            missing.append(f"reviewer verdict not PASS: {', '.join(bad)}")
+    reviewer_txt = ", ".join(f"{r}={v}" for r, v in sorted(reviews.items())) or "missing"
+
+    paths = _changed_paths(job)
+    hidden_paths = [p for p in paths if "hidden" in p.lower() or "holdout" in p.lower() or "hidden-gate" in p.lower()]
+    if hidden_paths:
+        # Require the merge-checks log to mention hidden tests if the PR touches them.
+        blob = (logp.read_text() if logp.exists() else "") + (md.read_text() if md.exists() else "")
+        if not re.search(r"hidden-?gate|holdout", blob, re.I):
+            missing.append(f"hidden tests (PR touches {', '.join(hidden_paths)}; no hidden-gate result in merge-checks)")
+        else:
+            hidden_txt = "see merge-checks (PR touches " + ", ".join(hidden_paths) + ")"
+    else:
+        hidden_txt = "N/A — this unit's PR does not touch holdout/hidden-gate paths"
+
+    ui_paths = [p for p in paths if p.startswith("toolaah-ui/")]
+    if ui_paths:
+        blob = (logp.read_text() if logp.exists() else "") + (md.read_text() if md.exists() else "")
+        if not re.search(r"npm .*test|ui-fidelity|toolaah-ui", blob, re.I):
+            missing.append("UI check (PR touches toolaah-ui/; no npm/ui result in merge-checks)")
+        else:
+            ui_txt = "see merge-checks (PR touches toolaah-ui/)"
+    else:
+        ui_txt = "N/A — no toolaah-ui/ paths in this PR"
+
+    if missing:
+        raise Refused("merge proof missing: " + "; ".join(missing))
+
+    body = (
+        f"{PROOF_MARKER}\n"
+        f"### Local proof (ADR-009 / ADR-023)\n\n"
+        f"- **Commit SHA:** `{sha}`\n"
+        f"- **cargo test / clippy (Linux, factory/checks.sh):** GATE PASS. Last {PROOF_TAIL} lines:\n\n"
+        f"```\n{log_tail}\n```\n\n"
+        f"- **Hidden tests:** {hidden_txt}\n"
+        f"- **Reviewer:** {reviewer_txt}\n"
+        f"- **UI check:** {ui_txt}\n"
+        f"- **Windows CI:** pre-go-live (ADR-023); not a merge blocker.\n"
+    )
+    return sha, body
+
+
+def proof_already_posted(job, sha):
+    if not job.get("pr"):
+        return False
+    data = gh_json("pr", "view", str(job["pr"]), "--json", "comments")
+    needle = f"`{sha}`"
+    for c in data.get("comments") or []:
+        body = c.get("body") or ""
+        if PROOF_MARKER in body and needle in body:
+            return True
+    return False
+
+
+def post_merge_proof(job):
+    """Post the ADR-009 proof comment, or raise Refused without posting if incomplete."""
+    sha, body = collect_merge_proof(job)
+    if proof_already_posted(job, sha):
+        return sha
+    comment("pr", job["pr"], body)
+    return sha
+
+
+# ---- end ADR-009 local proof ----
+
 def cmd_merge(job):
     sync(job)
     if job["stage"] == "approve":
@@ -785,6 +904,11 @@ def cmd_merge(job):
         git(job, "push", "origin", job["branch"])
         if gh_json("pr", "view", str(job["pr"]), "--json", "isDraft")["isDraft"]:
             gh("pr", "ready", str(job["pr"]))
+        # ADR-009: local proof comment is a merge requirement (ADR-023).
+        try:
+            post_merge_proof(job)
+        except Refused as e:
+            return fail(str(e))
         gh("pr", "merge", str(job["pr"]), f"--{CONFIG['merge_method']}")
     except Refused as e:
         return fail(f"The merge failed:\n\n```\n{e}\n```")
