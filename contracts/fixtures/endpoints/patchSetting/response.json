@@ -1,0 +1,18 @@
+{
+  "key": "ai.chain.wa_intent",
+  "version": 2,
+  "value": [
+    {
+      "provider": "openai:gpt-6-luna",
+      "cap_ms": 3000
+    },
+    {
+      "provider": "claude:haiku",
+      "cap_ms": null
+    },
+    {
+      "provider": "local",
+      "cap_ms": null
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+# M00 code generator (U0.10). A standalone package: the empty [workspace]
+# keeps it out of the root workspace, and every version below is already in
+# the root Cargo.lock, so CI downloads nothing new.
+[package]
+name = "codegen"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[workspace]
+
+[dependencies]
+regex = "=1.13.2"
+serde_json = "=1.0.154"
+serde_yaml = "=0.9.34"
+toml = "=0.8.23"

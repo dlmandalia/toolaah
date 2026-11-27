@@ -1,0 +1,17 @@
+{
+  "status": "ok",
+  "json": {
+    "kind": "deal"
+  },
+  "provider": "openai:gpt-6-luna",
+  "model": "gpt-6-luna",
+  "latency_ms": 840,
+  "queue_ms": 0,
+  "attempts": [
+    {
+      "provider": "openai:gpt-6-luna",
+      "outcome": "ok",
+      "ms": 840
+    }
+  ]
+}

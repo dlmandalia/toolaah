@@ -1,0 +1,29 @@
+{
+  "id": "AT-FR-58-a",
+  "source": "02-prd.md FR-58",
+  "operation": "createTrade",
+  "request": {
+    "side": "buy",
+    "pricing_type": "SPOT_USD",
+    "trade_type": "spot",
+    "counterparty_id": 7,
+    "commodity_id": 1,
+    "qty": {
+      "value": "10000000",
+      "unit_code": "kg"
+    },
+    "spot_usd_oz_e4": "531700",
+    "spot_prem_usd_oz_e4": "5500",
+    "fx_usd_inr_e4": "945300",
+    "duty_inr_per_unit_paise": "2461200"
+  },
+  "expected": {
+    "net_paise": "19351469900"
+  },
+  "notes": [
+    "PRD example: 53.17+0.55 USD/oz, FX 94.53, duty 24612, 1000 kg -> 193,514,699 INR (after GST, rounded per FR-45).",
+    "duty 24612 is taken as INR per kg (the base unit of silver), stored in paise.",
+    "The SPOT commodity constants (commodity.spot_const_a/b: oz per kg, purity) and the GST rate are not stated in the PRD or LLD as values, so they are left out; M07 owns the formula.",
+    "counterparty_id 7, commodity_id 1 (silver, the first row of 0001_unit_commodity.sql) and trade_type are illustrative."
+  ]
+}

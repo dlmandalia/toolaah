@@ -1,0 +1,11 @@
+{
+  "bars": [
+    {
+      "bar_no": "S-000123",
+      "weight": {
+        "value": "300012",
+        "unit_code": "kg"
+      }
+    }
+  ]
+}

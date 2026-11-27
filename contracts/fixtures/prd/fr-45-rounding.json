@@ -1,0 +1,28 @@
+{
+  "id": "AT-FR-45-a",
+  "source": "02-prd.md FR-45",
+  "rule": "Final INR rounds to whole INR, .50 up; the round-off is shown. Amounts are paise; round_off_paise = rounded_paise - input_paise.",
+  "cases": [
+    {
+      "input_paise": "1049",
+      "expected": {
+        "rounded_paise": "1000",
+        "round_off_paise": "-49"
+      }
+    },
+    {
+      "input_paise": "1050",
+      "expected": {
+        "rounded_paise": "1100",
+        "round_off_paise": "50"
+      }
+    },
+    {
+      "input_paise": "1051",
+      "expected": {
+        "rounded_paise": "1100",
+        "round_off_paise": "49"
+      }
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "items": [
+    {
+      "id": 1,
+      "chat_jid": "120363000000000000@g.us",
+      "kind": "reply",
+      "reply_to": "3EB0A1B2C3D4",
+      "text": "Booked T-0101",
+      "claim_key": "wa:3EB0A1B2C3D4"
+    }
+  ],
+  "next_cursor": null
+}

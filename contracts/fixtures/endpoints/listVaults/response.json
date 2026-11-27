@@ -1,0 +1,14 @@
+[
+  {
+    "id": 1,
+    "version": 1,
+    "name": "Brinks India Private Limited, Ahmedabad",
+    "active": true
+  },
+  {
+    "id": 2,
+    "version": 1,
+    "name": "Brink's India Private Limited, Gift City",
+    "active": false
+  }
+]

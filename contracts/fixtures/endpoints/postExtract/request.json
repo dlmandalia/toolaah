@@ -1,0 +1,27 @@
+{
+  "job": "wa_intent",
+  "prompt_ver": "p1",
+  "schema_ver": "s1",
+  "input": {
+    "text": "JJPL 1 PETI 150169"
+  },
+  "ctx": {},
+  "chain": [
+    {
+      "provider": "openai:gpt-6-luna",
+      "cap_ms": 3000
+    },
+    {
+      "provider": "claude:haiku",
+      "cap_ms": null
+    },
+    {
+      "provider": "local",
+      "cap_ms": null
+    }
+  ],
+  "claim_key": "wa:3EB0A1B2C3D4",
+  "attempt_id": 1,
+  "cloud_window_ms": 5450,
+  "local_deadline_ms": 12000
+}

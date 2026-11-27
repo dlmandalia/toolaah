@@ -1,0 +1,14 @@
+{
+  "side": "buy",
+  "pricing_type": "FIXED_MCX",
+  "trade_type": "standard",
+  "counterparty_id": 7,
+  "commodity_id": 1,
+  "qty": {
+    "value": "300000",
+    "unit_code": "kg"
+  },
+  "premium_paise": "50000",
+  "mcx_paise": "15016900",
+  "promised_date": "2026-12-01"
+}
