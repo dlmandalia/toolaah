@@ -1,7 +1,6 @@
-import { describe, it, expect } from "vitest";
+import { test } from "node:test";
+import assert from "node:assert/strict";
 
-describe("wa-bridge test runner", () => {
-  it("runs under npm test", () => {
-    expect(true).toBe(true);
-  });
+test("wa-bridge test runner is node:test", () => {
+  assert.equal(1 + 1, 2);
 });
