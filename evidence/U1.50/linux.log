@@ -1,0 +1,26 @@
+date: 2026-11-27T23:31:48Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS (WSL2)
+cargo: cargo 1.100.0 (3acc79c0c 2026-11-05)
+commit: 195e771
+
+$ cargo nextest run -p toolaah-notify -E 'test(/file_send/)'
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4m 24s
+────────────
+ Nextest run ID cef31c5f-3cbf-43c0-88a8-a85da574a7fb with nextest profile: default
+    Starting 6 tests across 2 binaries
+        PASS [   0.249s] (1/6) toolaah-notify::file_send file_send_implements_port_against_mock
+        PASS [   0.261s] (2/6) toolaah-notify::file_send file_send_errors_typed_zero_writes
+        PASS [   0.266s] (3/6) toolaah-notify::file_send at_fr_117_a_file_send
+        PASS [   0.268s] (4/6) toolaah-notify::file_send at_fr_116_a_file_send
+        PASS [   0.276s] (5/6) toolaah-notify::file_send file_send_caption_sent_v1_resend
+        PASS [   0.304s] (6/6) toolaah-notify::file_send file_send_is_yes_examples
+────────────
+     Summary [   0.324s] 6 tests run: 6 passed, 0 skipped
+exit=0
+
+$ cargo clippy -p toolaah-notify --all-targets -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1m 58s
+exit=0
+
+$ grep -rnE 'unwrap\(|expect\(|panic!|todo!|unimplemented!' crates/toolaah-notify/src/file_send
+exit=1 (1 = no match)

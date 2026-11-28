@@ -1,0 +1,117 @@
+# U1.25 red run (tests before implementation; path_b stub returns INTERNAL)
+$ git rev-parse --short HEAD: c836139 + uncommitted red tests
+$ cargo nextest run -p toolaah-alloc -E 'test(/path_b/)'
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+   Compiling toolaah-alloc v0.1.0 (/mnt/c/toolaah-wt/036-u1-25-m12-toolaah/crates/toolaah-alloc)
+warning: variable does not need to be mutable
+   --> crates/toolaah-alloc/tests/path_b/path_b.rs:399:9
+    |
+399 |     let mut rig = Rig::new();
+    |         ----^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+warning: `toolaah-alloc` (test "path_b") generated 1 warning (run `cargo fix --test "path_b" -p toolaah-alloc` to apply 1 suggestion)
+warning: unused dependency `tokio`
+  --> crates/toolaah-alloc/Cargo.toml:10:1
+   |
+10 | tokio = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `tokio`
+help: to still use for development builds, move to `dev-dependencies`
+warning: `toolaah-alloc` (manifest) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 12.79s
+────────────
+ Nextest run ID c722aae2-5542-4a07-8c7e-92c7c08cd10d with nextest profile: default
+    Starting 6 tests across 2 binaries
+        FAIL [   0.068s] (1/6) toolaah-alloc::path_b path_b::path_b_hot_path_100pct_lines
+  stdout ───
+    running 1 test
+    test path_b::path_b_hot_path_100pct_lines ... FAILED
+    failures:
+    failures:
+        path_b::path_b_hot_path_100pct_lines
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+  stderr ───
+    thread 'path_b::path_b_hot_path_100pct_lines' (60641) panicked at crates/toolaah-alloc/tests/path_b/path_b.rs:176:18:
+    want VALIDATION, got Err(Error { code: Internal, detail: "path_b not built", fields: [], ask_id: None })
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+        FAIL [   0.084s] (2/6) toolaah-alloc::path_b path_b::at_fr_112_a
+  stdout ───
+    running 1 test
+    test path_b::at_fr_112_a ... FAILED
+    failures:
+    failures:
+        path_b::at_fr_112_a
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.01s
+  stderr ───
+    thread 'path_b::at_fr_112_a' (60644) panicked at crates/toolaah-alloc/tests/path_b/path_b.rs:176:18:
+    want VALIDATION, got Err(Error { code: Internal, detail: "path_b not built", fields: [], ask_id: None })
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+        FAIL [   0.081s] (3/6) toolaah-alloc::path_b path_b::at_fr_113_a
+  stdout ───
+    running 1 test
+    test path_b::at_fr_113_a ... FAILED
+    failures:
+    failures:
+        path_b::at_fr_113_a
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+  stderr ───
+    thread 'path_b::at_fr_113_a' (60645) panicked at crates/toolaah-alloc/tests/path_b/path_b.rs:176:18:
+    want VALIDATION, got Err(Error { code: Internal, detail: "path_b not built", fields: [], ask_id: None })
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+        FAIL [   0.095s] (4/6) toolaah-alloc::path_b path_b::at_fr_114_a
+  stdout ───
+    running 1 test
+    test path_b::at_fr_114_a ... FAILED
+    failures:
+    failures:
+        path_b::at_fr_114_a
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.03s
+  stderr ───
+    thread 'path_b::at_fr_114_a' (60640) panicked at contracts/ports/src/service.rs:33:30:
+    MockDb::tx: Expectation(<anything>) called 0 time(s) which is fewer than expected 1
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+        FAIL [   0.093s] (5/6) toolaah-alloc::path_b path_b::path_b_errors_typed_zero_writes
+  stdout ───
+    running 1 test
+    test path_b::path_b_errors_typed_zero_writes ... FAILED
+    failures:
+    failures:
+        path_b::path_b_errors_typed_zero_writes
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.01s
+  stderr ───
+    thread 'path_b::path_b_errors_typed_zero_writes' (60646) panicked at crates/toolaah-alloc/tests/path_b/path_b.rs:428:5:
+    assertion `left == right` failed
+      left: Err(Internal)
+     right: Err(PayloadTooLarge)
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+        FAIL [   0.127s] (6/6) toolaah-alloc::path_b path_b::path_b_implements_port_against_mock
+  stdout ───
+    running 1 test
+    test path_b::path_b_implements_port_against_mock ... FAILED
+    failures:
+    failures:
+        path_b::path_b_implements_port_against_mock
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.03s
+  stderr ───
+    thread 'path_b::path_b_implements_port_against_mock' (60647) panicked at crates/toolaah-alloc/tests/path_b/path_b.rs:385:5:
+    assertion `left == right` failed
+      left: Err(Error { code: Internal, detail: "path_b not built", fields: [], ask_id: None })
+     right: Ok([PlanLine { bar_id: BarId(1), trade_id: TradeId(101), pinned: true }])
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+────────────
+     Summary [   0.130s] 6 tests run: 0 passed, 6 failed, 0 skipped
+        FAIL [   0.068s] (1/6) toolaah-alloc::path_b path_b::path_b_hot_path_100pct_lines
+        FAIL [   0.084s] (2/6) toolaah-alloc::path_b path_b::at_fr_112_a
+        FAIL [   0.081s] (3/6) toolaah-alloc::path_b path_b::at_fr_113_a
+        FAIL [   0.095s] (4/6) toolaah-alloc::path_b path_b::at_fr_114_a
+        FAIL [   0.093s] (5/6) toolaah-alloc::path_b path_b::path_b_errors_typed_zero_writes
+        FAIL [   0.127s] (6/6) toolaah-alloc::path_b path_b::path_b_implements_port_against_mock
+error: test run failed
+exit: 100

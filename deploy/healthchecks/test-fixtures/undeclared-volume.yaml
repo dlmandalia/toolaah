@@ -1,0 +1,9 @@
+# pgdata is used but not declared under top-level volumes (NFR-15).
+services:
+  toolaah-postgres:
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "true"]
+volumes:
+  walarchive:

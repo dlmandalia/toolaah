@@ -1,0 +1,60 @@
+date: 2026-11-27T21:06:35Z
+uname -a: Linux prediator 6.6.87.2-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Thu Jun  5 18:30:46 UTC 2025 x86_64 x86_64 x86_64 GNU/Linux
+cargo --version: cargo 1.100.0 (3acc79c0c 2026-11-05)
+checkout: b7616a5 (factory/023-u1-12-m07-toolaah), /mnt/c/toolaah-wt/023-u1-12-m07-toolaah
+
+$ cargo test -p toolaah-pricing --test spot
+   Compiling toolaah-pricing v0.1.0 (/mnt/c/toolaah-wt/023-u1-12-m07-toolaah/crates/toolaah-pricing)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 11.42s
+     Running tests/spot/main.rs (/home/dipen/.cargo-target/25/debug/build/toolaah-pricing/b2657184c6909200/out/spot-b2657184c6909200)
+
+running 6 tests
+test spot::at_fr_58_a ... ok
+test spot::spot_implements_port_against_mock ... ok
+test spot::spot_hot_path_100pct_lines ... ok
+test spot::spot_errors_typed_zero_writes ... ok
+test spot::spot_proptest_no_panic ... ok
+test spot::spot_proptest_no_panic_small ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+exit=0
+
+$ cargo clippy -p toolaah-pricing --all-targets -- -D warnings
+   Compiling toolaah-pricing v0.1.0 (/mnt/c/toolaah-wt/023-u1-12-m07-toolaah/crates/toolaah-pricing)
+warning: unused dependency `arrayvec`
+  --> crates/toolaah-pricing/Cargo.toml:10:1
+   |
+10 | arrayvec = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `arrayvec`
+warning: `toolaah-pricing` (manifest) generated 1 warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 8.77s
+exit=0
+
+# cargo-llvm-cov is installed on this host; line coverage of src/spot/ from the spot test binary
+$ cargo llvm-cov -p toolaah-pricing --test spot --show-missing-lines --ignore-filename-regex (contracts|src/lib\.rs|build\.rs|/out/)
+info: cargo-llvm-cov currently setting cfg(coverage); you can opt-out it by passing --no-cfg-coverage
+   Compiling toolaah-pricing v0.1.0 (/mnt/c/toolaah-wt/023-u1-12-m07-toolaah/crates/toolaah-pricing)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 18.37s
+     Running tests/spot/main.rs (/home/dipen/.cargo-target/25/llvm-cov-target/debug/build/toolaah-pricing/b2657184c6909200/out/spot-b2657184c6909200)
+
+running 6 tests
+test spot::at_fr_58_a ... ok
+test spot::spot_errors_typed_zero_writes ... ok
+test spot::spot_implements_port_against_mock ... ok
+test spot::spot_hot_path_100pct_lines ... ok
+test spot::spot_proptest_no_panic_small ... ok
+test spot::spot_proptest_no_panic ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+
+Filename                                                                           Regions    Missed Regions     Cover   Functions  Missed Functions  Executed       Lines      Missed Lines     Cover    Branches   Missed Branches     Cover
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+/mnt/c/toolaah-wt/023-u1-12-m07-toolaah/crates/toolaah-pricing/src/spot/mod.rs          91                11    87.91%           8                 0   100.00%          56                 0   100.00%           0                 0         -
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+TOTAL                                                                                   91                11    87.91%           8                 0   100.00%          56                 0   100.00%           0                 0         -
+exit=0
+

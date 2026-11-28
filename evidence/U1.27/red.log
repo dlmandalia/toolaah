@@ -1,0 +1,246 @@
+# U1.27 red run: tests written first against a stub DocStoreImpl that returns INTERNAL "not built".
+# 2026-11-27T20:11:09Z Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 cargo 1.100.0 (3acc79c0c 2026-11-05)
+$ cargo nextest run -p toolaah-docs -E 'test(/docstore/)'
+warning: unused dependency `sha2`
+  --> crates/toolaah-docs/Cargo.toml:10:1
+   |
+10 | sha2 = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `sha2`
+help: to still use for development builds, move to `dev-dependencies`
+warning: `toolaah-docs` (manifest) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 7.91s
+────────────
+ Nextest run ID cdab1cac-691f-4e84-a14b-94405b4de974 with nextest profile: default
+    Starting 12 tests across 2 binaries
+        FAIL [   0.052s] ( 1/12) toolaah-docs::docstore docstore::docstore_accepts_empty_bytes
+  stdout ───
+
+    running 1 test
+    test docstore::docstore_accepts_empty_bytes ... FAILED
+
+    failures:
+
+    failures:
+        docstore::docstore_accepts_empty_bytes
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'docstore::docstore_accepts_empty_bytes' (68747) panicked at crates/toolaah-docs/tests/docstore/main.rs:322:45:
+    called `Result::unwrap()` on an `Err` value: Error { code: Internal, detail: "not built", fields: [], ask_id: None }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.125s] ( 2/12) toolaah-docs::docstore docstore::at_fr_123_a
+  stdout ───
+
+    running 1 test
+    test docstore::at_fr_123_a ... FAILED
+
+    failures:
+
+    failures:
+        docstore::at_fr_123_a
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.04s
+
+  stderr ───
+
+    thread 'docstore::at_fr_123_a' (68760) panicked at crates/toolaah-docs/tests/docstore/main.rs:109:48:
+    called `Result::unwrap()` on an `Err` value: Error { code: Internal, detail: "not built", fields: [], ask_id: None }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.128s] ( 3/12) toolaah-docs::docstore docstore::at_fr_26_a
+  stdout ───
+
+    running 1 test
+    test docstore::at_fr_26_a ... FAILED
+
+    failures:
+
+    failures:
+        docstore::at_fr_26_a
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.10s
+
+  stderr ───
+
+    thread 'docstore::at_fr_26_a' (68741) panicked at crates/toolaah-docs/tests/docstore/main.rs:77:52:
+    called `Result::unwrap()` on an `Err` value: Error { code: Internal, detail: "not built", fields: [], ask_id: None }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.144s] ( 4/12) toolaah-docs::docstore docstore::docstore_dedups_complete_asset
+  stdout ───
+
+    running 1 test
+    test docstore::docstore_dedups_complete_asset ... FAILED
+
+    failures:
+
+    failures:
+        docstore::docstore_dedups_complete_asset
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.05s
+
+  stderr ───
+
+    thread 'docstore::docstore_dedups_complete_asset' (68753) panicked at crates/toolaah-docs/tests/docstore/main.rs:266:52:
+    called `Result::unwrap()` on an `Err` value: Error { code: Internal, detail: "not built", fields: [], ask_id: None }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.166s] ( 5/12) toolaah-docs::docstore docstore::docstore_limits_uploads_in_flight
+  stdout ───
+
+    running 1 test
+    test docstore::docstore_limits_uploads_in_flight ... FAILED
+
+    failures:
+
+    failures:
+        docstore::docstore_limits_uploads_in_flight
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.04s
+
+  stderr ───
+
+    thread 'docstore::docstore_limits_uploads_in_flight' (68761) panicked at crates/toolaah-docs/tests/docstore/main.rs:360:9:
+    assertion `left == right` failed
+      left: 0
+     right: 2
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.165s] ( 6/12) toolaah-docs::docstore docstore::docstore_file_reads_complete_assets_only
+  stdout ───
+
+    running 1 test
+    test docstore::docstore_file_reads_complete_assets_only ... FAILED
+
+    failures:
+
+    failures:
+        docstore::docstore_file_reads_complete_assets_only
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.06s
+
+  stderr ───
+
+    thread 'docstore::docstore_file_reads_complete_assets_only' (68757) panicked at crates/toolaah-docs/tests/docstore/main.rs:307:47:
+    called `Result::unwrap()` on an `Err` value: Error { code: Internal, detail: "not built", fields: [], ask_id: None }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.167s] ( 7/12) toolaah-docs::docstore docstore::docstore_picks_mime_from_magic
+  stdout ───
+
+    running 1 test
+    test docstore::docstore_picks_mime_from_magic ... FAILED
+
+    failures:
+
+    failures:
+        docstore::docstore_picks_mime_from_magic
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.06s
+
+  stderr ───
+
+    thread 'docstore::docstore_picks_mime_from_magic' (68758) panicked at crates/toolaah-docs/tests/docstore/main.rs:339:53:
+    called `Result::unwrap()` on an `Err` value: Error { code: Internal, detail: "not built", fields: [], ask_id: None }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.169s] ( 8/12) toolaah-docs::docstore docstore::docstore_reuploads_incomplete_asset
+  stdout ───
+
+    running 1 test
+    test docstore::docstore_reuploads_incomplete_asset ... FAILED
+
+    failures:
+
+    failures:
+        docstore::docstore_reuploads_incomplete_asset
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.13s
+
+  stderr ───
+
+    thread 'docstore::docstore_reuploads_incomplete_asset' (68745) panicked at crates/toolaah-docs/tests/docstore/main.rs:292:48:
+    called `Result::unwrap()` on an `Err` value: Error { code: Internal, detail: "not built", fields: [], ask_id: None }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.276s] ( 9/12) toolaah-docs::docstore docstore::docstore_errors_typed_zero_writes
+  stdout ───
+
+    running 1 test
+    test docstore::docstore_errors_typed_zero_writes ... FAILED
+
+    failures:
+
+    failures:
+        docstore::docstore_errors_typed_zero_writes
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.19s
+
+  stderr ───
+
+    thread 'docstore::docstore_errors_typed_zero_writes' (68752) panicked at crates/toolaah-docs/tests/docstore/main.rs:192:9:
+    assertion `left == right` failed
+      left: Internal
+     right: PayloadTooLarge
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        PASS [   0.280s] (10/12) toolaah-docs::docstore docstore::docstore_storage_errors_write_no_version
+        FAIL [   0.494s] (11/12) toolaah-docs::docstore docstore::docstore_implements_port_against_mock
+  stdout ───
+
+    running 1 test
+    test docstore::docstore_implements_port_against_mock ... FAILED
+
+    failures:
+
+    failures:
+        docstore::docstore_implements_port_against_mock
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.44s
+
+  stderr ───
+
+    thread 'docstore::docstore_implements_port_against_mock' (68749) panicked at crates/toolaah-docs/tests/docstore/main.rs:137:48:
+    called `Result::unwrap()` on an `Err` value: Error { code: Internal, detail: "not built", fields: [], ask_id: None }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   5.328s] (12/12) toolaah-docs::docstore docstore::docstore_paces_chunks_on_clock
+  stdout ───
+
+    running 1 test
+    test docstore::docstore_paces_chunks_on_clock ... FAILED
+
+    failures:
+
+    failures:
+        docstore::docstore_paces_chunks_on_clock
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 11 filtered out; finished in 5.21s
+
+  stderr ───
+
+    thread 'docstore::docstore_paces_chunks_on_clock' (68762) panicked at crates/toolaah-docs/tests/docstore/main.rs:167:48:
+    called `Result::unwrap()` on an `Err` value: Error { code: Internal, detail: "not built", fields: [], ask_id: None }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+────────────
+     Summary [   5.413s] 12 tests run: 1 passed, 11 failed, 0 skipped
+        FAIL [   0.052s] ( 1/12) toolaah-docs::docstore docstore::docstore_accepts_empty_bytes
+        FAIL [   0.125s] ( 2/12) toolaah-docs::docstore docstore::at_fr_123_a
+        FAIL [   0.128s] ( 3/12) toolaah-docs::docstore docstore::at_fr_26_a
+        FAIL [   0.144s] ( 4/12) toolaah-docs::docstore docstore::docstore_dedups_complete_asset
+        FAIL [   0.166s] ( 5/12) toolaah-docs::docstore docstore::docstore_limits_uploads_in_flight
+        FAIL [   0.165s] ( 6/12) toolaah-docs::docstore docstore::docstore_file_reads_complete_assets_only
+        FAIL [   0.167s] ( 7/12) toolaah-docs::docstore docstore::docstore_picks_mime_from_magic
+        FAIL [   0.169s] ( 8/12) toolaah-docs::docstore docstore::docstore_reuploads_incomplete_asset
+        FAIL [   0.276s] ( 9/12) toolaah-docs::docstore docstore::docstore_errors_typed_zero_writes
+        FAIL [   0.494s] (11/12) toolaah-docs::docstore docstore::docstore_implements_port_against_mock
+        FAIL [   5.328s] (12/12) toolaah-docs::docstore docstore::docstore_paces_chunks_on_clock
+error: test run failed
+exit: 100

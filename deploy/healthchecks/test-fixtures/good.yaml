@@ -1,0 +1,90 @@
+# Correct one-file Compose fixture: all six services, named volumes only,
+# read-only config binds, secrets and tmpfs (NFR-11, NFR-15, NFR-21).
+name: toolaah
+
+services:
+  toolaah-postgres:
+    image: toolaah-postgres@sha256:0000000000000000000000000000000000000000000000000000000000000000
+    profiles: [primary, standby]
+    command: ["--config", "/etc/toolaah/site.toml"]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - /etc/toolaah/site.toml:/etc/toolaah/site.toml:ro
+      - ./deploy/site/pc/pg_hba.conf:/etc/postgresql/pg_hba.conf:ro
+    secrets:
+      - pg_superuser_password
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/check-toolaah-postgres.sh"]
+      interval: 10s
+      timeout: 2s
+      retries: 3
+
+  toolaah-core:
+    image: toolaah-core@sha256:1111111111111111111111111111111111111111111111111111111111111111
+    profiles: [primary]
+    volumes:
+      - type: bind
+        source: /etc/toolaah/site.toml
+        target: /etc/toolaah/site.toml
+        read_only: true
+    tmpfs:
+      - /tmp
+    healthcheck:
+      test:
+        - CMD
+        - /usr/local/bin/check-toolaah-core.sh
+      interval: 10s # inline comment
+
+  toolaah-ai-adapter:
+    image: toolaah-ai-adapter@sha256:2222222222222222222222222222222222222222222222222222222222222222
+    volumes:
+    - type: volume
+      source: ai-cli-home
+      target: /home/app/.cache
+    - type: tmpfs
+      target: /run/scratch
+    secrets:
+      - codex_auth.json
+      - claude_credentials.json
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/check-toolaah-ai-adapter.sh"]
+
+  toolaah-qwen:
+    image: toolaah-qwen@sha256:3333333333333333333333333333333333333333333333333333333333333333
+    volumes:
+      - "models:/models:ro"
+    healthcheck:
+      test: CMD-SHELL /usr/local/bin/check-toolaah-qwen.sh
+
+  toolaah-backup:
+    image: toolaah-postgres@sha256:0000000000000000000000000000000000000000000000000000000000000000
+    command: |
+      pg_receivewal --directory /var/lib/toolaah/walarchive
+      - ./not-a-volume:/x
+    volumes:
+      - walarchive:/var/lib/toolaah/walarchive
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/check-toolaah-backup.sh"]
+
+  toolaah-wa-bridge:
+    image: toolaah-wa-bridge@sha256:4444444444444444444444444444444444444444444444444444444444444444
+    volumes:
+      - 'waqueue:/var/lib/toolaah/waqueue'
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/check-toolaah-wa-bridge.sh"]
+
+volumes:
+  pgdata:
+  walarchive:
+  models:
+  ai-cli-home:
+  waqueue:
+    name: toolaah_waqueue
+
+secrets:
+  pg_superuser_password:
+    file: ./secrets/pg_superuser_password
+  codex_auth.json:
+    file: ./secrets/codex_auth.json
+  claude_credentials.json:
+    file: ./secrets/claude_credentials.json

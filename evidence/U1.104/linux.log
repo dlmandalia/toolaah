@@ -1,0 +1,58 @@
+date: 2026-11-27T17:21:31Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 GNU/Linux / Ubuntu 24.04.4 LTS (WSL2)
+shell: GNU bash 5.2.21(1)-release
+checkout: eb619d8 (factory/118-u1-104-m34-ops)
+# Fakes only (ops/promote/fakes): no Postgres, VPS, ssh or network used.
+
+$ bash ops/promote.sh --help
+Usage: ops/promote.sh --config <promote.conf> --site-config <site.toml>
+       ops/promote.sh --help
+
+Manual failover, run on the standby host: fence the old primary, promote the
+standby, set role = "primary" in site.toml and bring core up. Asks for PROMOTE
+on stdin before changing anything.
+
+promote.conf keys (key=value; # comments; parsed, never sourced):
+  old_primary_host     required  old primary's tailnet host name
+  old_primary_pg_port  default 5432
+  fence_cmd            default "docker compose -p toolaah stop toolaah-postgres"
+  ssh_bin              default ssh
+  docker_bin           default docker
+  pg_isready_bin       default pg_isready
+  curl_bin             default curl
+  compose_file         required  compose file on this host
+  compose_project      default toolaah
+  pg_service           default toolaah-postgres
+  pg_data_dir          default /var/lib/postgresql/data
+  core_service         default toolaah-core
+  core_profile         default primary
+  readyz_url           required  e.g. http://127.0.0.1:8080/readyz
+  recovery_timeout_s   default 120
+  ready_timeout_s      default 300
+  poll_interval_s      default 5
+
+Exit codes: 0 OK, 2 USAGE, 3 CONFIG_INVALID, 4 OPERATOR_DECLINED,
+10 FENCE_NOT_CONFIRMED, 20 PROMOTE_FAILED, 21 STILL_IN_RECOVERY,
+30 SITE_CONFIG_WRITE_FAILED, 31 CORE_UP_FAILED, 32 CORE_NOT_READY
+exit=0
+
+$ bash ops/promote.sh --bogus
+promote: unknown argument: --bogus
+promote: FAILED step=usage code=2 reason=USAGE
+next: run ops/promote.sh --help and pass --config and --site-config
+exit=2
+
+$ grep -nE '(^|[^A-Za-z_])(eval|source)([^A-Za-z_]|$)' ops/promote.sh
+exit=1 (1 = no match)
+
+$ grep -n 'bash -c' ops/promote.sh
+exit=1 (1 = no match)
+
+$ bash ops/promote/test.sh
+PASS AT-NFR-10-a
+PASS promote_implements_port_against_mock
+PASS promote_errors_typed_zero_writes
+PASS promote_rerun_skips_done_steps
+PASS promote_reads_no_env_and_never_sources_config
+elapsed: 24s
+exit=0

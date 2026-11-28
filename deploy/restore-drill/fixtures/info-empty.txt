@@ -1,0 +1,6 @@
+stanza: toolaah
+    status: error (no valid backups)
+    cipher: aes-256-cbc
+
+    db (current)
+        wal archive min/max (16): none present

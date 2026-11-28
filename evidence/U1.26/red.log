@@ -1,0 +1,27 @@
+# RED: tests written first, before ExcessLedgerService/ExcessStore existed (on ca6171d)
+$ cargo nextest run -p toolaah-excess --locked -E 'test(/excess/)'
+error[E0432]: unresolved imports `toolaah_excess::excess::ExcessEntry`, `toolaah_excess::excess::ExcessLedgerService`, `toolaah_excess::excess::ExcessStore`, `toolaah_excess::excess::OldSheetNote`, `toolaah_excess::excess::balance`
+  --> crates/toolaah-excess/tests/excess/main.rs:13:9
+   |
+13 |         ExcessEntry, ExcessLedgerService, ExcessStore, OldSheetNote, balance,
+   |         ^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^  ^^^^^^^^^^^^  ^^^^^^^ no `balance` in `excess`
+   |         |            |                    |            |
+   |         |            |                    |            no `OldSheetNote` in `excess`
+   |         |            |                    no `ExcessStore` in `excess`
+   |         |            no `ExcessLedgerService` in `excess`
+   |         no `ExcessEntry` in `excess`
+
+For more information about this error, try `rustc --explain E0432`.
+error: could not compile `toolaah-excess` (test "excess") due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+warning: unused dependency `arrayvec`
+  --> crates/toolaah-excess/Cargo.toml:11:1
+   |
+11 | arrayvec = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `arrayvec`
+warning: `toolaah-excess` (manifest) generated 1 warning
+error: command `/home/dipen/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo '--color=auto' test --no-run '--message-format=json-render-diagnostics' '--package=toolaah-excess' --locked` exited with code 101
+exit=101

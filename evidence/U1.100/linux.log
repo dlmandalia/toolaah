@@ -1,0 +1,114 @@
+date: 2026-11-27T17:29:18Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 GNU/Linux / Ubuntu 24.04.4 LTS (WSL2)
+bash: 5.2.21(1)-release; GNU Awk 5.2.1, API 3.2, PMA Avon 8-g1, (GNU MPFR 4.2.1, GNU MP 6.3.0); grep (GNU grep) 3.11; sed (GNU sed) 4.9
+checkout: 97cd6ae (factory/114-u1-100-m33-deploy)
+docker: not installed on this host; nothing is built or run (U2.14)
+
+$ bash deploy/images/test.sh
+PASS AT-NFR-20-a
+PASS AT-NFR-5-a
+PASS images_implements_port_against_mock
+PASS images_no_env_no_secrets
+PASS images_errors_typed_zero_writes
+exit=0
+
+$ ls deploy/images/*/Dockerfile
+deploy/images/toolaah-ai-adapter/Dockerfile
+deploy/images/toolaah-core/Dockerfile
+deploy/images/toolaah-postgres/Dockerfile
+deploy/images/toolaah-qwen/Dockerfile
+deploy/images/toolaah-wa-bridge/Dockerfile
+exit=0
+
+$ bash deploy/images/pin-check.sh deploy/images/*/Dockerfile; echo $?
+0
+exit=0
+
+$ bash deploy/images/pin-check.sh /tmp/tmp.hzvLmB6YyZ/tag-only.Dockerfile; echo $?
+/tmp/tmp.hzvLmB6YyZ/tag-only.Dockerfile:1: tag-only reference, no @sha256 digest: postgres:16
+1
+exit=0
+
+$ bash deploy/images/pin-check.sh /tmp/tmp.hzvLmB6YyZ/compose.yaml; echo $?
+/tmp/tmp.hzvLmB6YyZ/compose.yaml:3: tag-only reference, no @sha256 digest: postgres:16
+1
+exit=0
+
+$ bash deploy/images/pin-check.sh; echo $?
+usage: pin-check.sh <file>...
+2
+exit=0
+
+$ bash deploy/images/pin-check.sh /nonexistent; echo $?
+pin-check: /nonexistent: no such file
+2
+exit=0
+
+$ for d in $(grep -ho 'sha256:[0-9a-f]\{64\}' deploy/images/*/Dockerfile | sort -u); do grep -c "$d" evidence/U1.100/digests.md | sed "s|^|$d rows=|"; done
+sha256:535b0b2eb8e184668698ebe8204f86ed5e57825965fc5b81b9992c556822e6b9 rows=1
+sha256:8ce6dd87e9823c5b48dcfb2c8604714ccb351ce59607327bcc4957448da279b5 rows=1
+sha256:abe7e5a82b61a8ef67b315b85497c9e65173387ccf2f4a029248184b8e020be5 rows=1
+sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a rows=1
+sha256:e84068000361bf3d4a5ba2b7647f62893528b1eb9f847d7a23b493f5ce8ea254 rows=1
+exit=0
+
+$ grep -n '^FROM' deploy/images/toolaah-core/Dockerfile deploy/images/toolaah-ai-adapter/Dockerfile
+deploy/images/toolaah-core/Dockerfile:3:FROM rust:1.100.0-trixie@sha256:e84068000361bf3d4a5ba2b7647f62893528b1eb9f847d7a23b493f5ce8ea254 AS build
+deploy/images/toolaah-core/Dockerfile:19:FROM gcr.io/distroless/static-debian13:nonroot@sha256:8ce6dd87e9823c5b48dcfb2c8604714ccb351ce59607327bcc4957448da279b5
+deploy/images/toolaah-ai-adapter/Dockerfile:5:FROM rust:1.100.0-trixie@sha256:e84068000361bf3d4a5ba2b7647f62893528b1eb9f847d7a23b493f5ce8ea254 AS build
+deploy/images/toolaah-ai-adapter/Dockerfile:16:FROM node:26.13.1-trixie-slim@sha256:abe7e5a82b61a8ef67b315b85497c9e65173387ccf2f4a029248184b8e020be5
+exit=0
+
+$ grep -inE '^\s*(ENV|ARG)\b|latest' deploy/images/*/Dockerfile
+exit=1
+
+$ grep -il 'node\|npm' deploy/images/*/Dockerfile
+deploy/images/toolaah-ai-adapter/Dockerfile
+deploy/images/toolaah-wa-bridge/Dockerfile
+exit=0
+
+$ grep -n '^USER' deploy/images/toolaah-core/Dockerfile deploy/images/toolaah-ai-adapter/Dockerfile deploy/images/toolaah-wa-bridge/Dockerfile deploy/images/toolaah-qwen/Dockerfile
+deploy/images/toolaah-core/Dockerfile:23:USER 65532:65532
+deploy/images/toolaah-ai-adapter/Dockerfile:23:USER node
+deploy/images/toolaah-wa-bridge/Dockerfile:19:USER node
+deploy/images/toolaah-qwen/Dockerfile:6:USER 65532:65532
+exit=0
+
+$ grep -n 'npm install' deploy/images/toolaah-ai-adapter/Dockerfile
+18:RUN npm install -g --omit=dev @openai/codex@0.172.0 @anthropic-ai/claude-code@2.1.332 \
+exit=0
+
+$ git diff --name-only origin/main...HEAD
+deploy/images/README.md
+deploy/images/pin-check.sh
+deploy/images/test-fixtures/bad-add-credentials.Dockerfile
+deploy/images/test-fixtures/bad-arg.Dockerfile
+deploy/images/test-fixtures/bad-copy-secrets.Dockerfile
+deploy/images/test-fixtures/bad-copy-site-toml.Dockerfile
+deploy/images/test-fixtures/bad-env.Dockerfile
+deploy/images/test-fixtures/bad-latest.Dockerfile
+deploy/images/test-fixtures/bad-user-missing.Dockerfile
+deploy/images/test-fixtures/bad-user-root.Dockerfile
+deploy/images/test-fixtures/core-with-node.Dockerfile
+deploy/images/test-fixtures/expected-images.txt
+deploy/images/test-fixtures/pinned-compose.yaml
+deploy/images/test-fixtures/pinned.Dockerfile
+deploy/images/test-fixtures/unpinned-compose-tag.yaml
+deploy/images/test-fixtures/unpinned-copy-from-tag.Dockerfile
+deploy/images/test-fixtures/unpinned-digest-short.Dockerfile
+deploy/images/test-fixtures/unpinned-digest-upper.Dockerfile
+deploy/images/test-fixtures/unpinned-from-bare.Dockerfile
+deploy/images/test-fixtures/unpinned-from-latest.Dockerfile
+deploy/images/test-fixtures/unpinned-from-tag.Dockerfile
+deploy/images/test-fixtures/unpinned-from-var-braces.Dockerfile
+deploy/images/test-fixtures/unpinned-from-var.Dockerfile
+deploy/images/test.sh
+deploy/images/toolaah-ai-adapter/Dockerfile
+deploy/images/toolaah-core/Dockerfile
+deploy/images/toolaah-postgres/Dockerfile
+deploy/images/toolaah-qwen/Dockerfile
+deploy/images/toolaah-wa-bridge/Dockerfile
+evidence/U1.100/digests.md
+evidence/U1.100/red.log
+exit=0
+

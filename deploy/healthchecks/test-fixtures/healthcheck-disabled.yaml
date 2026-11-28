@@ -1,0 +1,15 @@
+# Three ways to disable a healthcheck (NFR-21); each is rejected.
+services:
+  toolaah-core:
+    healthcheck:
+      disable: true
+  toolaah-ai-adapter:
+    healthcheck:
+      test: NONE
+  toolaah-qwen:
+    healthcheck:
+      test: ["NONE"]
+  toolaah-wa-bridge:
+    healthcheck:
+      test:
+        - NONE

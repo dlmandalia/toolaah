@@ -1,0 +1,21 @@
+date: 2026-11-28T05:46:26Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 (Ubuntu 24.04.4 LTS)
+rustc: rustc 1.100.0 (0ef1bc386 2026-11-09)
+
+$ cargo nextest run -p toolaah-sheet -E 'test(/rollback/)'
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 7.01s
+────────────
+ Nextest run ID ce1263e2-fac3-4f66-bf35-9a381a3e24bb with nextest profile: default
+    Starting 4 tests across 4 binaries (9 tests skipped)
+        PASS [   0.008s] (1/4) toolaah-sheet::rollback rollback_implements_port_against_mock
+        PASS [   0.009s] (2/4) toolaah-sheet::rollback rollback_at_fr_107_a_zero_lost_events
+        PASS [   0.010s] (3/4) toolaah-sheet::rollback rollback_errors_typed_zero_writes
+        PASS [   0.012s] (4/4) toolaah-sheet::rollback rollback_batches_at_most_500_rows
+────────────
+     Summary [   0.012s] 4 tests run: 4 passed, 9 skipped
+exit=0
+
+$ cargo clippy -p toolaah-sheet --all-targets -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 5.55s
+exit=0
+overall exit=0

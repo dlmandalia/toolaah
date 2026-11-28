@@ -1,0 +1,5 @@
+toolaah-postgres
+toolaah-core
+toolaah-ai-adapter
+toolaah-qwen
+toolaah-wa-bridge

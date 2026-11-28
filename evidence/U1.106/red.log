@@ -1,0 +1,73 @@
+$ bash deploy/restore-drill/test.sh
+date: 2026-11-27T17:23:07Z
+git rev-parse HEAD: 03e04de3bfdea04467e61369db89d5559a2ac34c
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS (WSL2)
+# Red run: test.sh and fakes written, restore-drill.sh does not exist yet.
+
+FAIL AT-NFR-10-a (both drills pass within RTO): exit 127; step=info lines: 0; step=restore lines: 0; step=start lines: 0; step=recovery lines: 0; step=checks lines: 0; step=cleanup lines: 0; no latest total line; no pitr total line; latest did not run first; check_rto=pass not in both blocks; summary blocks != 2; calls []; 
+FAIL AT-NFR-10-a (clock jump 1801 s fails RTO): exit 127, want 33; no CHECK_RTO line; no check_rto=fail; other checks not recorded; no result=fail; no failing total line; 
+FAIL AT-NFR-8-a (replay 0/3000060 vs flush 0/3000060: pass): exit 127, want 0; no check_acked=pass; actual_replay_lsn not recorded; expected_flush_lsn not recorded; 
+FAIL AT-NFR-8-a (replay 0/3000061 vs flush 0/3000060: pass): exit 127, want 0; no check_acked=pass; actual_replay_lsn not recorded; expected_flush_lsn not recorded; 
+FAIL AT-NFR-8-a (replay 0/A0000000 vs flush 0/9FFFFFFF: pass): exit 127, want 0; no check_acked=pass; actual_replay_lsn not recorded; expected_flush_lsn not recorded; 
+FAIL AT-NFR-8-a (replay 0/a0000000 vs flush 0/9FFFFFFF: pass): exit 127, want 0; no check_acked=pass; actual_replay_lsn not recorded; expected_flush_lsn not recorded; 
+FAIL AT-NFR-8-a (replay 1/0 vs flush 0/FFFFFFFF: pass): exit 127, want 0; no check_acked=pass; actual_replay_lsn not recorded; expected_flush_lsn not recorded; 
+FAIL AT-NFR-8-a (replay 0/10000000 vs flush 0/9FFFFFF: pass): exit 127, want 0; no check_acked=pass; actual_replay_lsn not recorded; expected_flush_lsn not recorded; 
+FAIL AT-NFR-8-a (replay 10/0 vs flush 9/FFFFFFFF: pass): exit 127, want 0; no check_acked=pass; actual_replay_lsn not recorded; expected_flush_lsn not recorded; 
+FAIL AT-NFR-8-a (replay 0/305FFFF vs flush 0/3000060: pass): exit 127, want 0; no check_acked=pass; actual_replay_lsn not recorded; expected_flush_lsn not recorded; 
+FAIL AT-NFR-8-a (replay 0/9FFFFFFF vs flush 0/A0000000: fail): exit 127, want 32; no CHECK_ACKED line; no check_acked=fail; actual_replay_lsn not recorded; expected_flush_lsn not recorded; 
+FAIL AT-NFR-8-a (replay 0/9FFFFFF vs flush 0/10000000: fail): exit 127, want 32; no CHECK_ACKED line; no check_acked=fail; actual_replay_lsn not recorded; expected_flush_lsn not recorded; 
+FAIL AT-NFR-8-a (replay 0/FFFFFFFF vs flush 1/0: fail): exit 127, want 32; no CHECK_ACKED line; no check_acked=fail; actual_replay_lsn not recorded; expected_flush_lsn not recorded; 
+FAIL AT-NFR-8-a (replay 0/300005F vs flush 0/3000060: fail): exit 127, want 32; no CHECK_ACKED line; no check_acked=fail; actual_replay_lsn not recorded; expected_flush_lsn not recorded; 
+FAIL AT-NFR-18-a (ledger and rows match): exit 127; no check_ledger=pass; no check_rows=pass; no check_acked=pass; no check_rto=pass; no result=pass; no expected_last_seq=42; no actual_last_seq=42; no expected_last_hash=9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08; no actual_last_hash=9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08; no rows_orders_expected=1200; no rows_orders_actual=1200; no rows_ledger_events_expected=4242; no rows_ledger_events_actual=4242; no backup_label=20261126-010000F_20261127-010000I; no recovery_target=end-of-wal; no drill=latest; 
+FAIL AT-NFR-18-a (hash differs): exit 127, want 30; no CHECK_LEDGER line; no check_ledger=fail; rows check not recorded; acked check not recorded; no result=fail; 
+FAIL AT-NFR-18-a (seq differs): exit 127, want 30; no CHECK_LEDGER line; no check_ledger=fail; rows check not recorded; acked check not recorded; no result=fail; 
+FAIL AT-NFR-18-a (table count off by one): exit 127, want 31; no CHECK_ROWS line; no check_rows=fail; no rows_orders_actual=1201; ledger check not recorded; 
+FAIL AT-NFR-18-a (referenced table missing): exit 127, want 31; no CHECK_ROWS line; no check_rows=fail; missing table not recorded; 
+FAIL restore_drill_implements_port_against_mock (latest call order): exit 127; calls [], want [isready info restore start q:recovery q:ledger q:count q:count q:lsn stop]; 
+FAIL restore_drill_implements_port_against_mock (pgbackrest info and restore arguments): restore lacks --config=/tmp/tmp.8ofrz0u20T/s.xHnbC8/pgbackrest.conf; restore lacks --config-include-path=/tmp/tmp.8ofrz0u20T/s.xHnbC8/secrets; restore lacks --stanza=toolaah; restore lacks --pg1-path=/tmp/tmp.8ofrz0u20T/s.xHnbC8/target; restore lacks --set=20261126-010000F_20261127-010000I; restore lacks --archive-mode=off; restore lacks --type=default; info lacks --config=/tmp/tmp.8ofrz0u20T/s.xHnbC8/pgbackrest.conf; info lacks --config-include-path=/tmp/tmp.8ofrz0u20T/s.xHnbC8/secrets; info lacks --stanza=toolaah; pgbackrest command other than info/restore; 
+FAIL restore_drill_implements_port_against_mock (pg_ctl start isolation options and stop): start lacks -D target; start lacks -w; start lacks port=6543; start lacks listen_addresses=''; start lacks unix_socket_directories='; start lacks archive_mode=off; start lacks synchronous_standby_names=''; start lacks primary_conninfo=''; start lacks hba_file='/; socket dir missing or inside target; socket dir not removed; stop is not -D target -m fast; 
+FAIL restore_drill_implements_port_against_mock (psql queries over the private socket): no psql call for: select pg_is_in_recovery(); no psql call for: select last_seq, encode(last_hash,'hex') from ledger_head where id = 1; no psql call for: select count(*) from orders; no psql call for: select count(*) from ledger_events; no psql call for: select pg_last_wal_replay_lsn(); 
+PASS restore_drill_implements_port_against_mock (no PG*/PGBACKREST_* env reaches tools)
+FAIL restore_drill_implements_port_against_mock (pitr restore arguments): exit 127; calls []; restore lacks --set=20261126-010000F_20261127-010000I; restore lacks --archive-mode=off; restore lacks --type=name; restore lacks --target=drill_mark_20261127; restore lacks --target-action=promote; no recovery_target=name:...; 
+FAIL restore_drill_implements_port_against_mock (--keep stops the instance and keeps the marked target): exit 127; calls []; kept target missing marker or data; target mode is not 700; 
+FAIL restore_drill_implements_port_against_mock (re-run over a kept marked target): exit 127; calls []; 
+FAIL restore_drill_errors_typed_zero_writes (bad argument): exit 127, want 2; no 'USAGE (exit 2)' line; no 'target touched: no'; 
+FAIL restore_drill_errors_typed_zero_writes (missing --ref-latest): exit 127, want 2; no 'USAGE (exit 2)' line; no 'target touched: no'; 
+FAIL restore_drill_errors_typed_zero_writes (missing config): exit 127, want 10; no 'CONFIG (exit 10)' line; no 'target touched: no'; 
+FAIL restore_drill_errors_typed_zero_writes (unknown key): exit 127, want 10; no 'CONFIG (exit 10)' line; no 'target touched: no'; 
+FAIL restore_drill_errors_typed_zero_writes (duplicate key): exit 127, want 10; no 'CONFIG (exit 10)' line; no 'target touched: no'; 
+FAIL restore_drill_errors_typed_zero_writes (stanza with a space): exit 127, want 10; no 'CONFIG (exit 10)' line; no 'target touched: no'; 
+FAIL restore_drill_errors_typed_zero_writes (relative path): exit 127, want 10; no 'CONFIG (exit 10)' line; no 'target touched: no'; 
+FAIL restore_drill_errors_typed_zero_writes (reference with a bad hash): exit 127, want 10; no 'CONFIG (exit 10)' line; no 'target touched: no'; 
+FAIL restore_drill_errors_typed_zero_writes (pitr reference without target_name): exit 127, want 10; no 'CONFIG (exit 10)' line; no 'target touched: no'; 
+FAIL restore_drill_errors_typed_zero_writes (config $(...) payload rejected): exit 127, want 10; no 'CONFIG (exit 10)' line; no 'target touched: no'; 
+FAIL restore_drill_errors_typed_zero_writes (config backtick payload rejected): exit 127, want 10; no 'CONFIG (exit 10)' line; no 'target touched: no'; 
+FAIL restore_drill_errors_typed_zero_writes (reference $(...) payload rejected): exit 127, want 10; no 'CONFIG (exit 10)' line; no 'target touched: no'; 
+FAIL restore_drill_errors_typed_zero_writes (reference backtick table rejected): exit 127, want 10; no 'CONFIG (exit 10)' line; no 'target touched: no'; 
+FAIL restore_drill_errors_typed_zero_writes (missing secret_dir): exit 127, want 11; no 'SECRET (exit 11)' line; no 'target touched: no'; 
+FAIL restore_drill_errors_typed_zero_writes (secret file mode 644): exit 127, want 11; no 'SECRET (exit 11)' line; no 'target touched: no'; 
+FAIL restore_drill_errors_typed_zero_writes (empty secret file): exit 127, want 11; no 'SECRET (exit 11)' line; no 'target touched: no'; 
+FAIL restore_drill_errors_typed_zero_writes (secret dir group-accessible): exit 127, want 11; no 'SECRET (exit 11)' line; no 'target touched: no'; 
+FAIL restore_drill_errors_typed_zero_writes (target equal to a protected dir): exit 127, want 12; no 'UNSAFE_TARGET (exit 12)' line; no 'target touched: no'; 
+FAIL restore_drill_errors_typed_zero_writes (target inside a protected dir via a symlink): exit 127, want 12; no 'UNSAFE_TARGET (exit 12)' line; no 'target touched: no'; 
+FAIL restore_drill_errors_typed_zero_writes (target containing protected dirs via ..): exit 127, want 12; no 'UNSAFE_TARGET (exit 12)' line; no 'target touched: no'; 
+FAIL restore_drill_errors_typed_zero_writes (target port protected): exit 127, want 12; no 'UNSAFE_TARGET (exit 12)' line; no 'target touched: no'; 
+FAIL restore_drill_errors_typed_zero_writes (non-empty unmarked target dir): exit 127, want 12; no 'UNSAFE_TARGET (exit 12)' line; no 'target touched: no'; 
+FAIL restore_drill_errors_typed_zero_writes (unmarked target with postmaster.pid): exit 127, want 12; no 'UNSAFE_TARGET (exit 12)' line; no 'target touched: no'; 
+FAIL restore_drill_errors_typed_zero_writes (server already on the port): exit 127, want 12; no 'UNSAFE_TARGET (exit 12)' line; no 'target touched: no'; calls [], want [isready]; 
+FAIL restore_drill_errors_typed_zero_writes (server rejecting on the port): exit 127, want 12; no 'UNSAFE_TARGET (exit 12)' line; no 'target touched: no'; calls [], want [isready]; 
+FAIL restore_drill_errors_typed_zero_writes (missing pgbackrest_bin): exit 127, want 13; no 'TOOL_MISSING (exit 13)' line; no 'target touched: no'; 
+FAIL restore_drill_errors_typed_zero_writes (psql not executable): exit 127, want 13; no 'TOOL_MISSING (exit 13)' line; no 'target touched: no'; 
+FAIL restore_drill_errors_typed_zero_writes (info with no backup): exit 127, want 20; no 'NO_BACKUP (exit 20)' line; no 'target touched: no'; calls [], want [isready info]; 
+FAIL restore_drill_errors_typed_zero_writes (info fails): exit 127, want 20; no 'NO_BACKUP (exit 20)' line; no 'target touched: no'; calls [], want [isready info]; 
+FAIL restore_drill_errors_typed_zero_writes (restore exits 1): exit 127, want 21; no 'RESTORE_FAILED (exit 21)' line; no 'target touched: yes'; calls [], want [isready info restore]; summary lacks result=fail; 
+FAIL restore_drill_errors_typed_zero_writes (pitr instance dies in recovery): exit 127, want 22; no 'TARGET_UNREACHABLE (exit 22)' line; no 'target touched: yes'; calls [], want [isready info restore start q:recovery stop]; summary lacks result=fail; 
+FAIL restore_drill_errors_typed_zero_writes (pitr instance fails to start): exit 127, want 22; no 'TARGET_UNREACHABLE (exit 22)' line; no 'target touched: yes'; calls [], want [isready info restore start stop]; summary lacks result=fail; 
+FAIL restore_drill_errors_typed_zero_writes (latest instance fails to start): exit 127, want 23; no 'START_FAILED (exit 23)' line; no 'target touched: yes'; calls [], want [isready info restore start stop]; summary lacks result=fail; 
+FAIL restore_drill_errors_typed_zero_writes (latest instance dies in recovery): exit 127, want 23; no 'START_FAILED (exit 23)' line; no 'target touched: yes'; calls [], want [isready info restore start q:recovery stop]; summary lacks result=fail; 
+FAIL restore_drill_errors_typed_zero_writes (still in recovery at budget end): exit 127, want 24; no 'STILL_IN_RECOVERY (exit 24)' line; no 'target touched: yes'; calls [], want [isready info restore start q:recovery stop]; summary lacks result=fail; 
+FAIL restore_drill_errors_typed_zero_writes (both: latest fails, pitr never runs): exit 127, want 21; no 'RESTORE_FAILED (exit 21)' line; no 'target touched: yes'; calls [], want [isready info restore]; summary lacks result=fail; 
+FAIL restore_drill_errors_typed_zero_writes (recovery polled until it ends): exit 127; recovery not polled until f; 
+FAIL restore_drill_errors_typed_zero_writes (payload in a path is a literal): exit 127; path not passed literally; 
+FAIL restore_drill_errors_typed_zero_writes (comments and blank lines are allowed): exit 127; 
+exit=1
