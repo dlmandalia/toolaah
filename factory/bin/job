@@ -575,7 +575,7 @@ def advance(job, stage):
         label("issue", job["issue"], add=LABELS["needs_human"])
 
     if stage in TERMINAL and Path(job["worktree"]).exists():
-        run(["git", "worktree", "remove", "--force", job["worktree"]])
+        run(["git", "worktree", "remove", "--force", job["worktree"]], check=False)
         run(["git", "branch", "-D", job["branch"]], check=False)
 
     job["stage"] = stage
