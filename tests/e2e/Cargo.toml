@@ -7,8 +7,3 @@ build = "../../.config/registry.rs"
 
 [lib]
 path = "lib.rs"
-
-# U3.25 outbound suite (tests/e2e/outbound/**). Already locked in the root
-# workspace; no new crate enters Cargo.lock.
-[dependencies]
-serde_json = { workspace = true }

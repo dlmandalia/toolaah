@@ -7,6 +7,8 @@ use std::io::{self, ErrorKind, Read, Write};
 use std::net::{SocketAddr, TcpStream};
 use std::time::Duration;
 
+use super::json::{self, JsonError, Value};
+
 /// Largest reply body accepted (the stub's send log included).
 pub const MAX_BODY: usize = 8 * 1024 * 1024;
 
@@ -54,8 +56,8 @@ impl Response {
         String::from_utf8_lossy(&self.body).into_owned()
     }
 
-    pub fn json(&self) -> Result<serde_json::Value, serde_json::Error> {
-        serde_json::from_slice(&self.body)
+    pub fn json(&self) -> Result<Value, JsonError> {
+        json::parse(&self.body)
     }
 
     pub fn is_success(&self) -> bool {
@@ -77,14 +79,14 @@ pub fn request(
     method: &str,
     path: &str,
     headers: &[(&str, String)],
-    body: Option<&serde_json::Value>,
+    body: Option<&Value>,
     timeout: Duration,
 ) -> Result<Response, HttpError> {
     let mut stream = TcpStream::connect_timeout(&addr, timeout)?;
     stream.set_read_timeout(Some(timeout))?;
     stream.set_write_timeout(Some(timeout))?;
     stream.set_nodelay(true)?;
-    let body = body.map(serde_json::Value::to_string).unwrap_or_default();
+    let body = body.map(Value::to_string).unwrap_or_default();
     let mut head = format!(
         "{method} {path} HTTP/1.1\r\nHost: {addr}\r\nConnection: close\r\nAccept: application/json\r\n"
     );

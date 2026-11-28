@@ -25,12 +25,11 @@ use std::num::NonZeroU32;
 use std::thread;
 use std::time::Duration;
 
-use serde_json::json;
-
 use super::StackLock;
 use super::api::{
     self, Clock, Core, E2eError, Gate, Held, R, Role, Send, Stub, digits, fail, fresh_number,
 };
+use super::json;
 use crate::stack::{RetryPolicy, SERVICES, wait_healthy};
 
 const POLL: Duration = Duration::from_millis(100);
@@ -595,6 +594,62 @@ fn outbound_harness_parses_lists() {
     assert_eq!(sends[1].message.as_deref(), Some("c"));
     assert!(api::is_expiry_event(&json!({"action": "outbox.held_expired"})));
     assert!(!api::is_expiry_event(&json!({"action": "outbox.held"})));
+}
+
+#[test]
+fn outbound_harness_json() {
+    let v = json::parse(br#" {"b": [1, -2, 18446744073709551615, 1.5e2, true, null],
+        "a": "q\"\\\/\n\u00e9\ud83d\ude00\u0001", "c": {}} "#)
+    .unwrap();
+    assert_eq!(v.get("b").and_then(|b| b.as_array()).map(Vec::len), Some(6));
+    assert_eq!(v["b"][1].as_i64(), Some(-2));
+    assert_eq!(v["b"][2].as_u64(), Some(u64::MAX));
+    assert_eq!(v["b"][0].as_u64(), Some(1));
+    assert_eq!(v["b"][1].as_u64(), None);
+    assert_eq!(v["a"].as_str(), Some("q\"\\/\né😀\u{1}"));
+    assert!(v["missing"].is_null());
+    assert_eq!(
+        v.to_string(),
+        r#"{"a":"q\"\\/\né😀\u0001","b":[1,-2,18446744073709551615,150.0,true,null],"c":{}}"#
+    );
+    assert_eq!(json::parse(v.to_string().as_bytes()).unwrap(), v);
+    for bad in [
+        &b""[..],
+        b"{",
+        b"[1,]",
+        b"{\"a\":1,}",
+        b"01",
+        b"1.",
+        b"\"\\x\"",
+        b"\"\\ud83d\"",
+        b"\"a\nb\"",
+        b"nul",
+        b"{} x",
+        b"{'a':1}",
+    ] {
+        assert!(json::parse(bad).is_err(), "{}", String::from_utf8_lossy(bad));
+    }
+    let deep = "[".repeat(200) + &"]".repeat(200);
+    assert!(json::parse(deep.as_bytes()).is_err());
+
+    let tag = "X1";
+    let r: Option<&str> = Some("3EB0");
+    let mut body = json!({
+        "code": format!("HO{tag}"),
+        "n": 10,
+        "neg": -1,
+        "on": false,
+        "roles": ["client", tag],
+        "qty": { "value": "9550000", "unit_code": "kg" },
+        "none": null,
+    });
+    if let (Some(r), Some(o)) = (r, body.as_object_mut()) {
+        o.insert("replied_to_id".into(), json!(r));
+    }
+    assert_eq!(
+        json!({ "payload": body, "empty": {}, "list": [] }).to_string(),
+        r#"{"empty":{},"list":[],"payload":{"code":"HOX1","n":10,"neg":-1,"none":null,"on":false,"qty":{"unit_code":"kg","value":"9550000"},"replied_to_id":"3EB0","roles":["client","X1"]}}"#
+    );
 }
 
 #[test]

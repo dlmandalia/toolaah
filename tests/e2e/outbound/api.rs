@@ -16,9 +16,8 @@ use std::net::SocketAddr;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Duration;
 
-use serde_json::{Value, json};
-
 use super::http::{self, Response};
+use super::json::Value;
 
 /// Every failure of the suite: a message with enough context to act on.
 #[derive(Clone, PartialEq, Eq)]

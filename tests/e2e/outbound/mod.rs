@@ -14,6 +14,8 @@
     clippy::unimplemented
 )]
 
+#[macro_use]
+pub mod json;
 pub mod api;
 pub mod http;
 
