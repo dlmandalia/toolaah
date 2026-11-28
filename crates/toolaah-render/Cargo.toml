@@ -19,3 +19,4 @@ toolaah-ports = { workspace = true, features = ["mock"] }
 criterion = { workspace = true }
 dhat = { workspace = true }
 proptest = { workspace = true }
+calamine = { workspace = true }

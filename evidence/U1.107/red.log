@@ -1,0 +1,166 @@
+date: 2026-11-27T23:27:48Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS (WSL2)
+rustc: rustc 1.100.0 (0ef1bc386 2026-11-09)
+cargo nextest: cargo-nextest 0.9.152 (26ebeda79 2026-11-13)
+checkout: 052152f (factory/121-u1-107-m35-toolaah, worktree)
+compose.test.yml: absent on main; these tests need no database
+state: tests + API skeleton (every function returns Internal "not implemented" or None)
+
+$ cargo nextest run -p toolaah-metrics --locked -E 'test(/metrics/)'
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+warning: field `store` is never read
+  --> /mnt/c/toolaah-wt/121-u1-107-m35-toolaah/crates/toolaah-metrics/src/metrics/mod.rs:32:5
+   |
+31 | pub struct MetricsRecorder<S: MetricsStore> {
+   |            --------------- field in this struct
+32 |     store: S,
+   |     ^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `toolaah-metrics` (lib) generated 1 warning
+warning: `toolaah-metrics` (lib test) generated 1 warning (1 duplicate)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 18.05s
+────────────
+ Nextest run ID afeabf33-1907-47e0-bbed-2f949bbfa86d with nextest profile: default
+    Starting 6 tests across 2 binaries
+        FAIL [   0.039s] (1/6) toolaah-metrics::metrics metrics::metrics_implements_port_against_mock
+  stdout ───
+
+    running 1 test
+    test metrics::metrics_implements_port_against_mock ... FAILED
+
+    failures:
+
+    failures:
+        metrics::metrics_implements_port_against_mock
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'metrics::metrics_implements_port_against_mock' (1926773) panicked at crates/toolaah-metrics/tests/metrics/main.rs:324:9:
+    assertion `left == right` failed
+      left: Err(Error { code: Internal, detail: "not implemented", fields: [], ask_id: None })
+     right: Ok(())
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.076s] (2/6) toolaah-metrics::metrics metrics::at_nfr_1_a
+  stdout ───
+
+    running 1 test
+    test metrics::at_nfr_1_a ... FAILED
+
+    failures:
+
+    failures:
+        metrics::at_nfr_1_a
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'metrics::at_nfr_1_a' (1926776) panicked at crates/toolaah-metrics/tests/metrics/main.rs:151:9:
+    assertion `left == right` failed
+      left: Err(Error { code: Internal, detail: "not implemented", fields: [], ask_id: None })
+     right: Ok(())
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.076s] (3/6) toolaah-metrics::metrics metrics::metrics_errors_typed_zero_writes
+  stdout ───
+
+    running 1 test
+    test metrics::metrics_errors_typed_zero_writes ... FAILED
+
+    failures:
+
+    failures:
+        metrics::metrics_errors_typed_zero_writes
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'metrics::metrics_errors_typed_zero_writes' (1926779) panicked at crates/toolaah-metrics/tests/metrics/main.rs:351:13:
+    assertion `left == right` failed
+      left: Internal
+     right: Validation
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.093s] (4/6) toolaah-metrics::metrics metrics::at_nfr_2_a
+  stdout ───
+
+    running 1 test
+    test metrics::at_nfr_2_a ... FAILED
+
+    failures:
+
+    failures:
+        metrics::at_nfr_2_a
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'metrics::at_nfr_2_a' (1926780) panicked at crates/toolaah-metrics/tests/metrics/main.rs:181:9:
+    assertion `left == right` failed
+      left: Err(Error { code: Internal, detail: "not implemented", fields: [], ask_id: None })
+     right: Ok(())
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.093s] (5/6) toolaah-metrics::metrics metrics::at_nfr_19_a
+  stdout ───
+
+    running 1 test
+    test metrics::at_nfr_19_a ... FAILED
+
+    failures:
+
+    failures:
+        metrics::at_nfr_19_a
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.02s
+
+  stderr ───
+
+    thread 'metrics::at_nfr_19_a' (1926778) panicked at crates/toolaah-metrics/tests/metrics/main.rs:294:9:
+    assertion `left == right` failed
+      left: Err(Error { code: Internal, detail: "not implemented", fields: [], ask_id: None })
+     right: Ok(())
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.189s] (6/6) toolaah-metrics::metrics metrics::at_nfr_7_a
+  stdout ───
+
+    running 1 test
+    test metrics::at_nfr_7_a ... FAILED
+
+    failures:
+
+    failures:
+        metrics::at_nfr_7_a
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'metrics::at_nfr_7_a' (1926787) panicked at crates/toolaah-metrics/tests/metrics/main.rs:220:13:
+    assertion `left == right` failed
+      left: Err(Error { code: Internal, detail: "not implemented", fields: [], ask_id: None })
+     right: Ok("ok")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+────────────
+     Summary [   0.194s] 6 tests run: 0 passed, 6 failed, 0 skipped
+        FAIL [   0.039s] (1/6) toolaah-metrics::metrics metrics::metrics_implements_port_against_mock
+        FAIL [   0.076s] (2/6) toolaah-metrics::metrics metrics::at_nfr_1_a
+        FAIL [   0.076s] (3/6) toolaah-metrics::metrics metrics::metrics_errors_typed_zero_writes
+        FAIL [   0.093s] (4/6) toolaah-metrics::metrics metrics::at_nfr_2_a
+        FAIL [   0.093s] (5/6) toolaah-metrics::metrics metrics::at_nfr_19_a
+        FAIL [   0.189s] (6/6) toolaah-metrics::metrics metrics::at_nfr_7_a
+error: test run failed
+
+exit=100

@@ -1,0 +1,13 @@
+date: 2026-11-27T17:33:33Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 GNU/Linux / Ubuntu 24.04.4 LTS (WSL2)
+bash: 5.2.21(1)-release
+tools: timeout (GNU coreutils) 9.4; bfs 4.1.1; GNU Awk 5.2.1, API 3.2, PMA Avon 8-g1, (GNU MPFR 4.2.1, GNU MP 6.3.0); curl 8.5.0
+checkout: e906b82 (factory/117-u1-103-m33-deploy)
+
+$ bash deploy/healthchecks/test.sh
+PASS AT-NFR-21-a
+PASS AT-NFR-15-a
+PASS AT-NFR-11-a
+PASS healthchecks_implements_port_against_mock
+PASS healthchecks_errors_typed_zero_writes
+exit=0

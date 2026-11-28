@@ -1,0 +1,58 @@
+date: 2026-11-27T21:52:35Z (red run 2026-11-27T21:47:28Z)
+uname -a: Linux prediator 6.6.87.2-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Thu Jun  5 18:30:46 UTC 2025 x86_64 x86_64 x86_64 GNU/Linux
+cargo --version: cargo 1.100.0 (3acc79c0c 2026-11-05)
+cargo nextest --version: cargo-nextest 0.9.152 (26ebeda79 2026-11-13)
+
+(cargo 'Compiling'/'Checking' progress lines are omitted in this log)
+# RED: tests/templates/main.rs written first; src/templates/mod.rs was still the U0.9 stub
+$ cargo nextest run -p toolaah-vault -E 'test(/templates/)'
+error[E0432]: unresolved imports `toolaah_vault::templates::TemplateDraft`, `toolaah_vault::templates::TemplateRepo`
+ --> crates/toolaah-vault/tests/templates/main.rs:9:36
+  |
+9 |     use toolaah_vault::templates::{TemplateDraft, TemplateRepo};
+  |                                    ^^^^^^^^^^^^^  ^^^^^^^^^^^^ no `TemplateRepo` in `templates`
+  |                                    |
+  |                                    no `TemplateDraft` in `templates`
+
+For more information about this error, try `rustc --explain E0432`.
+error: could not compile `toolaah-vault` (test "templates") due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+error: command `/home/dipen/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo '--color=auto' test --no-run '--message-format=json-render-diagnostics' '--package=toolaah-vault'` exited with code 101
+exit=101
+
+# GREEN: after src/templates/mod.rs (TemplateRepo, TemplateDraft, impl TemplateStore)
+$ cargo nextest run -p toolaah-vault -E 'test(/templates/)'
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 18.35s
+────────────
+ Nextest run ID dcd45a18-0ffb-4aae-863e-78bfbb44f0e3 with nextest profile: default
+    Starting 5 tests across 2 binaries
+        PASS [   0.073s] (1/5) toolaah-vault::templates templates::at_fr_121_a
+        PASS [   0.086s] (2/5) toolaah-vault::templates templates::at_fr_119_a
+        PASS [   0.091s] (3/5) toolaah-vault::templates templates::templates_implements_port_against_mock
+        PASS [   0.093s] (4/5) toolaah-vault::templates templates::templates_errors_typed_zero_writes
+        PASS [   0.129s] (5/5) toolaah-vault templates::tests::templates_poisoned_lock_is_internal
+────────────
+     Summary [   0.130s] 5 tests run: 5 passed, 0 skipped
+exit=0
+
+$ cargo test -p toolaah-vault --test templates
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 11.36s
+     Running tests/templates/main.rs (/home/dipen/.cargo-target/51/debug/build/toolaah-vault/551d02c940cdec3b/out/templates-551d02c940cdec3b)
+
+running 4 tests
+test templates::at_fr_119_a ... ok
+test templates::at_fr_121_a ... ok
+test templates::templates_errors_typed_zero_writes ... ok
+test templates::templates_implements_port_against_mock ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+exit=0
+
+$ cargo clippy -p toolaah-vault --all-targets -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 12.63s
+exit=0
+
+# NOTE: toolaah-ports is not a vault dev-dependency with feature 'mock', so the test builds
+# MockTemplateStore with mockall::mock! over the same toolaah_ports::TemplateStore trait (spec Req 10).
+# NOTE: RELIGO_LOGO_SHA256 is a fixture constant; inputs/Religo-Logo.svg is not in the repo (pinned at seed, U1.93).

@@ -1,0 +1,32 @@
+date: 2026-11-28T06:56:56Z
+commit: 26396c4
+tool: cargo-llvm-cov 0.9.2 (tools/cov-hot not on main)
+
+$ cargo llvm-cov nextest -p toolaah-do -E 'test(/checks/)' --summary-only
+info: cargo-llvm-cov currently setting cfg(coverage); you can opt-out it by passing --no-cfg-coverage
+    Blocking waiting for file lock on package cache
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 29.33s
+────────────
+ Nextest run ID ba730d3b-95bc-479f-8b9a-c41814e81f74 with nextest profile: default
+    Starting 6 tests across 4 binaries (13 tests skipped)
+        PASS [   0.035s] (1/6) toolaah-do::checks checks::checks_implements_port_against_mock
+        PASS [   0.040s] (2/6) toolaah-do::checks checks::at_fr_89_a
+        PASS [   0.042s] (3/6) toolaah-do::checks checks::checks_order_is_fixed
+        PASS [   0.044s] (4/6) toolaah-do::checks checks::checks_errors_typed_zero_writes
+        PASS [   0.054s] (5/6) toolaah-do::checks checks::at_fr_90_a
+        PASS [   0.070s] (6/6) toolaah-do::checks checks::at_fr_91_a
+────────────
+     Summary [   0.072s] 6 tests run: 6 passed, 13 skipped
+Filename                      Regions    Missed Regions     Cover   Functions  Missed Functions  Executed       Lines      Missed Lines     Cover    Branches   Missed Branches     Cover
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+approve/do_approve.rs              88                88     0.00%           7                 7     0.00%          74                74     0.00%           0                 0         -
+checks/facts.rs                    28                 0   100.00%           7                 0   100.00%          49                 0   100.00%           0                 0         -
+checks/last4.rs                    20                 2    90.00%           2                 0   100.00%          17                 0   100.00%           0                 0         -
+checks/rules.rs                   147                 0   100.00%          30                 0   100.00%         149                 0   100.00%           0                 0         -
+checks/run.rs                      14                 0   100.00%           3                 0   100.00%           9                 0   100.00%           0                 0         -
+issue/mod.rs                      218               218     0.00%          26                26     0.00%         190               190     0.00%           0                 0         -
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+TOTAL                             515               308    40.19%          75                33    56.00%         488               264    45.90%           0                 0         -
+exit=0
+
+src/checks/ (facts.rs, last4.rs, rules.rs, run.rs): 100.00% lines. No coverage exclusions. checks/mod.rs has no executable lines. TOTAL also counts approve/ (U1.36) and issue/ (U1.35), which the checks tests do not exercise.

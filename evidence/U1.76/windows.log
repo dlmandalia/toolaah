@@ -1,0 +1,29 @@
+date: 2026-11-28T02:51:00Z
+os: Microsoft Windows 11 Home Single Language
+shell: Windows PowerShell 5.1.26100.10068
+
+PS> where.exe cargo
+INFO: Could not find files for the given pattern(s).
+exit=1
+
+WINDOWS-GAP: no Rust toolchain on Windows host
+(native cargo cannot run; the issue command runs in WSL from PowerShell, as in evidence/U0.10/windows.log)
+/tmp/u176-scripts/run.sh <dir> <target>: cd <dir>; cargo nextest run -p toolaah-ai-adapter --locked -E 'test(/openai/)' | grep -E '^error|PASS|FAIL|Summary|Starting'
+
+# RED: git archive of cf33d78 (tests only, src/openai/mod.rs = U0.9 stub) in /tmp/u176-red
+PS> wsl -d Ubuntu -- bash -l /tmp/u176-scripts/run.sh /tmp/u176-red /home/dipen/.cargo-target/u176-red
+error[E0432]: unresolved imports `toolaah_ai_adapter::openai::OutgoingRequest`, `toolaah_ai_adapter::openai::Reply`, `toolaah_ai_adapter::openai::Transport`, `toolaah_ai_adapter::openai::TransportError`, `toolaah_ai_adapter::openai::TransportFuture`
+error[E0432]: unresolved imports `toolaah_ai_adapter::openai::ENDPOINT`, `toolaah_ai_adapter::openai::MAX_REPLY_BYTES`, `toolaah_ai_adapter::openai::MODEL`, `toolaah_ai_adapter::openai::OpenAiConfig`, `toolaah_ai_adapter::openai::OpenAiProvider`, `toolaah_ai_adapter::openai::PROVIDER_ID`, `toolaah_ai_adapter::openai::StepInput`, `toolaah_ai_adapter::openai::StepOk`, `toolaah_ai_adapter::openai::TransportError`
+error: could not compile `toolaah-ai-adapter` (test "openai") due to 2 previous errors
+error: command `/home/dipen/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo '--color=auto' test --no-run '--message-format=json-render-diagnostics' '--package=toolaah-ai-adapter' --locked` exited with code 101
+exit=101
+
+# GREEN: worktree at 3556ed5
+PS> wsl -d Ubuntu -- bash -l /tmp/u176-scripts/run.sh /mnt/c/toolaah-wt/088-u1-76-m29-adapter /home/dipen/.cargo-target/u176-red
+    Starting 4 tests across 6 binaries (17 tests skipped)
+        PASS [   0.032s] (1/4) toolaah-ai-adapter::openai openai::openai_implements_port_against_mock
+        PASS [   0.033s] (2/4) toolaah-ai-adapter::openai openai::at_fr_13_a
+        PASS [   0.038s] (3/4) toolaah-ai-adapter::openai openai::at_nfr_6_a
+        PASS [   0.042s] (4/4) toolaah-ai-adapter::openai openai::openai_errors_typed_zero_writes
+     Summary [   0.043s] 4 tests run: 4 passed, 17 skipped
+exit=0

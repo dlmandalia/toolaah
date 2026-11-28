@@ -1,0 +1,56 @@
+date: 2026-11-28T01:11:49Z
+os: Microsoft Windows NT 10.0.26300.0 / Microsoft Windows 11 Home Single Language
+shell: Windows PowerShell 5.1.26100.10068
+
+PS> where.exe cargo
+INFO: Could not find files for the given pattern(s).
+exit=1
+
+WINDOWS-GAP: no Rust toolchain on Windows host
+(native cargo cannot run; the commands run in WSL from PowerShell below, as in evidence/U0.10/windows.log.
+ The native Windows run is the windows-latest leg of .github/workflows/ci.yml on the PR.
+ cargo Compiling/Checking lines and the pre-existing unused-dependency manifest warnings are omitted.)
+
+PS> Set-Location C:\toolaah-wt\049-u1-38-m17-toolaah
+PS> wsl -e bash -lc 'cargo --version'
+cargo 1.100.0 (3acc79c0c 2026-11-05)
+
+# RED: tests committed first (77d8e3c), src/templates/mod.rs still the U0.9 stub
+$ cargo nextest run -p toolaah-vault -E 'test(/templates/)'   # in git archive of 77d8e3c
+error[E0432]: unresolved imports `toolaah_vault::templates::TemplateDraft`, `toolaah_vault::templates::TemplateRepo`
+  --> crates/toolaah-vault/tests/templates/main.rs:12:36
+   |
+12 | ...::{TemplateDraft, TemplateRepo};
+   |       ^^^^^^^^^^^^^  ^^^^^^^^^^^^ no `TemplateRepo` in `templates`
+   |       |
+   |       no `TemplateDraft` in `templates`
+
+For more information about this error, try `rustc --explain E0432`.
+error: could not compile `toolaah-vault` (test "templates") due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+error: command `/home/dipen/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo '--color=auto' test --no-run '--message-format=json-render-diagnostics' '--package=toolaah-vault'` exited with code 101
+exit=101
+
+# GREEN: with src/templates/mod.rs
+PS> wsl -e bash -lc '/tmp/u138/win.sh green'
+$ cargo nextest run -p toolaah-vault -E 'test(/templates/)'   # at ee34dbe
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 51.00s
+────────────
+ Nextest run ID 7f222bc9-7290-4c7c-b5f9-2ba8c7a9b2d2 with nextest profile: default
+    Starting 5 tests across 2 binaries
+        PASS [   0.065s] (1/5) toolaah-vault templates::tests::templates_poisoned_lock_is_internal
+        PASS [   0.065s] (2/5) toolaah-vault::templates templates::templates_implements_port_against_mock
+        PASS [   0.069s] (3/5) toolaah-vault::templates templates::at_fr_121_a
+        PASS [   0.069s] (4/5) toolaah-vault::templates templates::templates_errors_typed_zero_writes
+        PASS [   0.084s] (5/5) toolaah-vault::templates templates::at_fr_119_a
+────────────
+     Summary [   0.084s] 5 tests run: 5 passed, 0 skipped
+exit=0
+
+$ cargo clippy -p toolaah-vault --all-targets -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 30m 26s
+exit=0
+
+# NOTE: toolaah-ports is not a vault dev-dependency with feature 'mock', so the test builds
+# MockTemplateStore with mockall::mock! over the same toolaah_ports::TemplateStore trait (spec Req 10).
+# NOTE: the factory cpu-freeze guard paused the clippy run; wall time includes the pause.

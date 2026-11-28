@@ -1,0 +1,23 @@
+date: 2026-11-28T02:51:00Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 (Ubuntu 24.04.4 LTS)
+shell: bash 5.2.21(1)-release
+tools: cargo 1.100.0 (3acc79c0c 2026-11-05), cargo-nextest 0.9.152 (26ebeda79 2026-11-13)
+
+# RED: commit ab5d2f3 + tests/openai only (src/openai/mod.rs = U0.9 stub), before the code
+$ cd /mnt/c/toolaah-wt/088-u1-76-m29-adapter
+$ cargo nextest run -p toolaah-ai-adapter -E 'test(/openai/)'
+error: command `/home/dipen/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo '--color=auto' test --no-run '--message-format=json-render-diagnostics' '--package=toolaah-ai-adapter' --locked` exited with code 101
+error: could not compile `toolaah-ai-adapter` (test "openai") due to 2 previous errors
+error[E0432]: unresolved imports `toolaah_ai_adapter::openai::ENDPOINT`, `toolaah_ai_adapter::openai::MAX_REPLY_BYTES`, `toolaah_ai_adapter::openai::MODEL`, `toolaah_ai_adapter::openai::OpenAiConfig`, `toolaah_ai_adapter::openai::OpenAiProvider`, `toolaah_ai_adapter::openai::PROVIDER_ID`, `toolaah_ai_adapter::openai::StepInput`, `toolaah_ai_adapter::openai::StepOk`, `toolaah_ai_adapter::openai::TransportError`
+error[E0432]: unresolved imports `toolaah_ai_adapter::openai::OutgoingRequest`, `toolaah_ai_adapter::openai::Reply`, `toolaah_ai_adapter::openai::Transport`, `toolaah_ai_adapter::openai::TransportError`, `toolaah_ai_adapter::openai::TransportFuture`
+exit=101
+
+# GREEN: commit 3556ed5 (tests cf33d78 + implementation)
+$ cargo nextest run -p toolaah-ai-adapter -E 'test(/openai/)'
+    Starting 4 tests across 6 binaries (17 tests skipped)
+        PASS [   0.013s] (1/4) toolaah-ai-adapter::openai openai::at_fr_13_a
+        PASS [   0.016s] (2/4) toolaah-ai-adapter::openai openai::openai_implements_port_against_mock
+        PASS [   0.018s] (3/4) toolaah-ai-adapter::openai openai::at_nfr_6_a
+        PASS [   0.020s] (4/4) toolaah-ai-adapter::openai openai::openai_errors_typed_zero_writes
+     Summary [   0.021s] 4 tests run: 4 passed, 17 skipped
+exit=0

@@ -1,0 +1,25 @@
+date: 2026-11-27T23:21:25Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS (WSL2)
+cargo: cargo 1.100.0 (3acc79c0c 2026-11-05)
+commit: 052152f (tests/file_send/main.rs written, src/file_send/mod.rs still the U0.9 stub)
+
+## Red: tests before any code
+$ cargo nextest run -p toolaah-notify -E 'test(/file_send/)'
+error[E0432]: unresolved imports `toolaah_notify::file_send::FileSend`, `toolaah_notify::file_send::FileSendInput`, `toolaah_notify::file_send::SendPlan`, `toolaah_notify::file_send::file_ask`, `toolaah_notify::file_send::file_caption`, `toolaah_notify::file_send::is_yes`, `toolaah_notify::file_send::send_plan`
+ --> crates/toolaah-notify/tests/file_send/main.rs:5:5
+  |
+5 |     FileSend, FileSendInput, SendPlan, file_ask, file_caption, is_yes, send_plan,
+  |     ^^^^^^^^  ^^^^^^^^^^^^^  ^^^^^^^^  ^^^^^^^^  ^^^^^^^^^^^^  ^^^^^^  ^^^^^^^^^ no `send_plan` in `file_send`
+  |     |         |              |         |         |             |
+  |     |         |              |         |         |             no `is_yes` in `file_send`
+  |     |         |              |         |         no `file_caption` in `file_send`
+  |     |         |              |         no `file_ask` in `file_send`
+  |     |         |              no `SendPlan` in `file_send`
+  |     |         no `FileSendInput` in `file_send`
+  |     no `FileSend` in `file_send`
+
+For more information about this error, try `rustc --explain E0432`.
+error: could not compile `toolaah-notify` (test "file_send") due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+error: command `/home/dipen/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo '--color=auto' test --no-run '--message-format=json-render-diagnostics' '--package=toolaah-notify'` exited with code 101
+exit=101

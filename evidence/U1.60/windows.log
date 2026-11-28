@@ -1,0 +1,53 @@
+date: 2026-11-28T03:12:32Z
+os: Microsoft Windows NT 10.0.26300.0 / Microsoft Windows 11 Home Single Language
+shell: Windows PowerShell 5.1.26100.10068
+commit: 284fddb
+
+PS> where.exe cargo
+INFO: Could not find files for the given pattern(s).
+exit=1
+
+WINDOWS-GAP: no Rust toolchain on Windows host
+(native cargo cannot run; the commands run in WSL from PowerShell below, as in evidence/U1.7/windows.log and
+ evidence/U0.10/windows.log. The native Windows run is the windows-latest leg of .github/workflows/ci.yml on the PR,
+ which runs cargo clippy --workspace --all-targets and cargo test --workspace, including the parties target.
+ /tmp/u160win/run.sh cds to the worktree, echoes and runs the named cargo command and drops cargo 'Compiling'/'Checking' lines.)
+
+PS> Set-Location C:\toolaah-wt\073-u1-60-m25-toolaah
+
+PS> wsl -d Ubuntu -- cat /tmp/u160win/run.sh
+#!/usr/bin/env bash
+# Runs one U1.60 evidence command (`nextest` or `clippy`); drops progress lines, keeps the exit code.
+# setsid + </dev/null: detach from the wsl pty so nextest's input handler cannot stop the job.
+. "$HOME/.cargo/env"
+cd /mnt/c/toolaah-wt/073-u1-60-m25-toolaah || exit 2
+case "$1" in
+  nextest) cmd=(cargo nextest run -p toolaah-api -E 'test(/parties/)') ;;
+  clippy) cmd=(cargo clippy -p toolaah-api --all-targets -- -D warnings) ;;
+  *) exit 2 ;;
+esac
+echo "\$ ${cmd[*]}"
+setsid -w "${cmd[@]}" </dev/null 2>&1 | grep -v -E '^\s*(Compiling|Checking|Blocking)\b'
+exit "${PIPESTATUS[0]}"
+
+PS> wsl -d Ubuntu -- bash /tmp/u160win/run.sh nextest
+$ cargo nextest run -p toolaah-api -E test(/parties/)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 31m 29s
+────────────
+ Nextest run ID 4ecabe62-5ccb-47ad-8954-ec1ae5cfc5bd with nextest profile: default
+    Starting 4 tests across 2 binaries (5 tests skipped)
+        PASS [   0.101s] (1/4) toolaah-api::parties at_fr_4_a_parties_any_field_no_role
+        PASS [   0.135s] (2/4) toolaah-api::parties parties_errors_typed_zero_writes
+        PASS [   0.141s] (3/4) toolaah-api::parties at_fr_95_a_parties_ui_write_source
+        PASS [   0.273s] (4/4) toolaah-api::parties parties_implements_port_against_mock
+────────────
+     Summary [   0.275s] 4 tests run: 4 passed, 5 skipped
+exit=0
+
+PS> wsl -d Ubuntu -- bash /tmp/u160win/run.sh clippy
+$ cargo clippy -p toolaah-api --all-targets -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1m 24s
+exit=0
+
+note: the host was heavily loaded (load ~160) and an outside process repeatedly sent SIGSTOP to cargo; the builder resumed its own
+ cargo processes with SIGCONT, which is why the nextest build line shows 31m. Test and clippy results are unaffected.

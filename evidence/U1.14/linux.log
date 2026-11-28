@@ -1,0 +1,63 @@
+date: 2026-11-27T22:02:42Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS (WSL2)
+rustc --version: rustc 1.100.0 (0ef1bc386 2026-11-09)
+cargo --version: cargo 1.100.0 (3acc79c0c 2026-11-05)
+cargo nextest --version: cargo-nextest 0.9.152 (26ebeda79 2026-11-13)
+commit: b113ce8
+
+(cargo 'Compiling'/'Checking' progress lines are omitted in this log)
+# RED: tests written first, before src/create/ had CreateStore/TradeCreator (commit f573c0a on ca6171d)
+$ cargo nextest run -p toolaah-trade -E 'test(/create/)'
+error[E0432]: unresolved import `toolaah_trade::create::trade_types`
+error[E0432]: unresolved imports `toolaah_trade::create::DeliveryStatus`, `toolaah_trade::create::delivery`
+error[E0432]: unresolved import `toolaah_trade::create::resolve`
+error[E0432]: unresolved imports `toolaah_trade::create::CreateStore`, `toolaah_trade::create::CreatedRow`, `toolaah_trade::create::NewTrade`, `toolaah_trade::create::TradeCreator`
+error: could not compile `toolaah-trade` (test "create") due to 4 previous errors
+error: command `/home/dipen/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo '--color=auto' test --no-run '--message-format=json-render-diagnostics' '--package=toolaah-trade'` exited with code 101
+exit=101
+
+# GREEN
+$ cargo nextest run -p toolaah-trade -E 'test(/create/)'
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+warning: unused dependency `bumpalo`
+  --> crates/toolaah-trade/Cargo.toml:11:1
+   |
+11 | bumpalo = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `bumpalo`
+warning: `toolaah-trade` (manifest) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 16.39s
+────────────
+ Nextest run ID a5b4ca4b-bc04-4dd6-86c0-99b11885205b with nextest profile: default
+    Starting 10 tests across 2 binaries
+        PASS [   0.026s] ( 1/10) toolaah-trade::create at_fr_1::create_at_fr_1_a
+        PASS [   0.035s] ( 2/10) toolaah-trade::create port::create_implements_port_against_mock
+        PASS [   0.076s] ( 3/10) toolaah-trade::create at_fr_7::create_resolve_required_fields_per_pricing_type
+        PASS [   0.075s] ( 4/10) toolaah-trade::create at_fr_57::create_at_fr_57_a
+        PASS [   0.098s] ( 5/10) toolaah-trade::create errors::create_errors_typed_zero_writes
+        PASS [   0.094s] ( 6/10) toolaah-trade::create at_fr_104::create_at_fr_104_a
+        PASS [   0.093s] ( 7/10) toolaah-trade::create at_fr_7::create_at_fr_7_a
+        PASS [   0.106s] ( 8/10) toolaah-trade::create at_fr_16::create_at_fr_16_a
+        PASS [   0.125s] ( 9/10) toolaah-trade::create at_fr_17::create_delivery_overflow_is_internal
+        PASS [   0.147s] (10/10) toolaah-trade::create at_fr_17::create_at_fr_17_a
+────────────
+     Summary [   0.158s] 10 tests run: 10 passed, 0 skipped
+exit=0
+
+$ cargo clippy -p toolaah-trade --all-targets -- -D warnings
+warning: unused dependency `bumpalo`
+  --> crates/toolaah-trade/Cargo.toml:11:1
+   |
+11 | bumpalo = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `bumpalo`
+warning: `toolaah-trade` (manifest) generated 1 warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 6.65s
+exit=0

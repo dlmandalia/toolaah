@@ -1,0 +1,42 @@
+date: 2026-11-27T20:09:19Z
+uname -a: Linux prediator 6.6.87.2-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Thu Jun  5 18:30:46 UTC 2025 x86_64 x86_64 x86_64 GNU/Linux
+cargo --version: cargo 1.100.0 (3acc79c0c 2026-11-05)
+cargo nextest --version: cargo-nextest 0.9.152 (26ebeda79 2026-11-13)
+
+(cargo 'Compiling'/'Checking' progress lines are omitted in this log)
+# GREEN
+$ cargo nextest run -p toolaah-trade -E 'test(/premium/)'
+warning: unused dependency `bumpalo`
+  --> crates/toolaah-trade/Cargo.toml:10:1
+   |
+10 | bumpalo = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `bumpalo`
+warning: `toolaah-trade` (manifest) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 11.25s
+────────────
+ Nextest run ID 4bb9b190-e6dd-4f96-a9f2-80f98d12df34 with nextest profile: default
+    Starting 5 tests across 2 binaries
+        PASS [   0.082s] (1/5) toolaah-trade::premium premium_at_fr_69_a
+        PASS [   0.123s] (2/5) toolaah-trade::premium premium_errors_typed_zero_writes
+        PASS [   0.120s] (3/5) toolaah-trade::premium premium_at_fr_10_a
+        PASS [   0.154s] (4/5) toolaah-trade::premium premium_at_fr_68_a
+        PASS [   0.176s] (5/5) toolaah-trade::premium premium_implements_port_against_mock
+────────────
+     Summary [   0.198s] 5 tests run: 5 passed, 0 skipped
+exit=0
+
+$ cargo clippy -p toolaah-trade --all-targets -- -D warnings
+warning: unused dependency `bumpalo`
+  --> crates/toolaah-trade/Cargo.toml:10:1
+   |
+10 | bumpalo = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `bumpalo`
+warning: `toolaah-trade` (manifest) generated 1 warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 8.12s
+exit=0

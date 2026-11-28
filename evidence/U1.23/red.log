@@ -1,0 +1,66 @@
+$ cargo test -p toolaah-alloc --test commit   # red: Committer::commit is a stub returning INTERNAL (cargo-nextest not installed on this host)
+date: 2026-11-27T20:09:37Z
+git rev-parse HEAD: 65e7098bf20a255e5df0f5f84c0ed04d1e933d67 (+ uncommitted tests and stub)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.98s
+     Running tests/commit/main.rs (/home/dipen/.cargo-target/36/debug/build/toolaah-alloc/806f9e1970131afd/out/commit-806f9e1970131afd)
+
+running 6 tests
+test port_mock::commit_implements_port_against_mock ... FAILED
+test errors::commit_errors_typed_zero_writes ... FAILED
+test fr85::commit_at_fr_85_a ... FAILED
+test reject::commit_at_nfr_24_a ... FAILED
+test reject::commit_pins_only_saves_empty_and_appends_event ... FAILED
+test race::commit_at_nfr_16_a ... FAILED
+
+failures:
+
+---- port_mock::commit_implements_port_against_mock stdout ----
+
+thread 'port_mock::commit_implements_port_against_mock' (49943) panicked at crates/toolaah-alloc/tests/commit/port_mock.rs:167:52:
+called `Result::unwrap()` on an `Err` value: Error { code: Internal, detail: "not implemented", fields: [], ask_id: None }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- errors::commit_errors_typed_zero_writes stdout ----
+
+thread 'errors::commit_errors_typed_zero_writes' (49941) panicked at crates/toolaah-alloc/tests/commit/errors.rs:64:5:
+assertion `left == right` failed
+  left: (Internal, None)
+ right: (Validation, Some("peti"))
+
+---- fr85::commit_at_fr_85_a stdout ----
+
+thread 'fr85::commit_at_fr_85_a' (49942) panicked at crates/toolaah-alloc/tests/commit/fr85.rs:18:54:
+called `Result::unwrap()` on an `Err` value: Error { code: Internal, detail: "not implemented", fields: [], ask_id: None }
+
+---- reject::commit_at_nfr_24_a stdout ----
+
+thread 'reject::commit_at_nfr_24_a' (49945) panicked at crates/toolaah-alloc/tests/commit/reject.rs:24:5:
+assertion `left == right` failed
+  left: Internal
+ right: BarAllocated
+
+---- reject::commit_pins_only_saves_empty_and_appends_event stdout ----
+
+thread 'reject::commit_pins_only_saves_empty_and_appends_event' (49946) panicked at crates/toolaah-alloc/tests/commit/reject.rs:58:10:
+called `Result::unwrap()` on an `Err` value: Error { code: Internal, detail: "not implemented", fields: [], ask_id: None }
+
+---- race::commit_at_nfr_16_a stdout ----
+
+thread 'race::commit_at_nfr_16_a' (49944) panicked at crates/toolaah-alloc/tests/commit/race.rs:37:9:
+assertion `left == right` failed: round 0: exactly one winner
+  left: 0
+ right: 1
+
+
+failures:
+    errors::commit_errors_typed_zero_writes
+    fr85::commit_at_fr_85_a
+    port_mock::commit_implements_port_against_mock
+    race::commit_at_nfr_16_a
+    reject::commit_at_nfr_24_a
+    reject::commit_pins_only_saves_empty_and_appends_event
+
+test result: FAILED. 0 passed; 6 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+error: test failed, to rerun pass `-p toolaah-alloc --test commit`
+exit=101

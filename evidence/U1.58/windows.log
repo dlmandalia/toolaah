@@ -1,0 +1,111 @@
+﻿date: 2026-11-27T23:36:43Z
+os: Microsoft Windows NT 10.0.26300.0 / Microsoft Windows 11 Home Single Language
+shell: Windows PowerShell 5.1.26100.10068 (pwsh 7 is not installed on this host)
+
+PS> where.exe cargo
+where.exe : INFO: Could not find files for the given pattern(s).
+At C:\Users\dipen\AppData\Local\Temp\u158\win.ps1:8 char:6
++ $w = & where.exe cargo 2>&1 | Out-String
++      ~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (INFO: Could not...ven pattern(s).:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+exit=1
+
+WINDOWS-GAP: no Rust toolchain on the Windows host. As in evidence/U1.10 and evidence/U1.16 windows.log, the
+cargo commands run in WSL from PowerShell against the Windows checkout C:\toolaah-wt\070-u1-58-m24-toolaah
+(WSL2 counts as the Windows host).
+
+command: cargo nextest run -p toolaah-wa-flow -E 'test(/reply_edit/)'
+exit_code: 0
+timestamp: 2026-11-28T05:12:35.5357579+05:30
+---
+warning: unused dependency `tokio`
+  --> crates/toolaah-wa-flow/Cargo.toml:10:1
+   |
+10 | tokio = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `tokio`
+help: to still use for development builds, move to `dev-dependencies`
+warning: `toolaah-wa-flow` (manifest) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5m 11s
+ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+ Nextest run ID f462ba75-00df-4352-b4d4-e2cb4b5a3607 with nextest profile: default
+    Starting 42 tests across 2 binaries
+        PASS [   0.437s] ( 1/42) toolaah-wa-flow::reply_edit at_fr_111::reply_edit_at_fr_111_a_unknown_party_asks
+        PASS [   0.439s] ( 2/42) toolaah-wa-flow::reply_edit at_fr_62::reply_edit_at_fr_62_a_no_trade_reply_not_posted
+        PASS [   0.497s] ( 3/42) toolaah-wa-flow::reply_edit at_fr_64::reply_edit_at_fr_64_a_reply_to_old_message_edits_v3_to_v4
+        PASS [   0.492s] ( 4/42) toolaah-wa-flow::reply_edit at_fr_62::reply_edit_at_fr_62_a_unknown_party_asks
+        PASS [   0.503s] ( 5/42) toolaah-wa-flow::reply_edit at_fr_62::reply_edit_at_fr_62_a_one_trade_reply_names_ref
+        PASS [   0.504s] ( 6/42) toolaah-wa-flow::reply_edit at_fr_64::reply_edit_at_fr_64_a_patch_has_only_changed_fields
+        PASS [   0.494s] ( 7/42) toolaah-wa-flow::reply_edit at_fr_64::reply_edit_at_fr_64_a_edited_message_edits_v3_to_v4
+        PASS [   0.502s] ( 8/42) toolaah-wa-flow::reply_edit at_fr_62::reply_edit_at_fr_62_a_no_party_no_reply_asks
+        PASS [   0.445s] ( 9/42) toolaah-wa-flow::reply_edit at_fr_62::reply_edit_at_fr_62_a_party_raw_used_without_party_match
+        PASS [   0.502s] (10/42) toolaah-wa-flow::reply_edit at_fr_111::reply_edit_at_fr_111_a_known_party_gets_file
+        PASS [   0.504s] (11/42) toolaah-wa-flow::reply_edit at_fr_111::reply_edit_at_fr_111_a_no_file_replies
+        PASS [   0.445s] (12/42) toolaah-wa-flow::reply_edit at_fr_62::reply_edit_at_fr_62_a_reply_to_looks_up_replied_message
+        PASS [   0.502s] (13/42) toolaah-wa-flow::reply_edit at_fr_111::reply_edit_at_fr_111_a_ambiguous_party_asks
+        PASS [   0.503s] (14/42) toolaah-wa-flow::reply_edit at_fr_62::reply_edit_at_fr_62_a_ambiguous_party_asks
+        PASS [   0.447s] (15/42) toolaah-wa-flow::reply_edit at_fr_62::reply_edit_at_fr_62_a_two_trades_ask_names_both
+        PASS [   0.525s] (16/42) toolaah-wa-flow::reply_edit at_fr_111::reply_edit_at_fr_111_a_no_party_asks
+        PASS [   0.445s] (17/42) toolaah-wa-flow::reply_edit at_fr_64::reply_edit_at_fr_64_a_side_and_qty_change
+        PASS [   0.437s] (18/42) toolaah-wa-flow::reply_edit at_fr_64::reply_edit_at_fr_64_a_unclear_qty_unit_mismatch_asks
+        PASS [   0.432s] (19/42) toolaah-wa-flow::reply_edit at_fr_64::reply_edit_at_fr_64_a_unclear_qty_without_unit_asks
+        PASS [   0.418s] (20/42) toolaah-wa-flow::reply_edit errors::reply_edit_errors_typed_zero_writes_file_send_fails
+        PASS [   0.434s] (21/42) toolaah-wa-flow::reply_edit at_fr_64::reply_edit_at_fr_64_a_unclear_two_trades_asks_naming_both
+        PASS [   0.441s] (22/42) toolaah-wa-flow::reply_edit at_fr_64::reply_edit_at_fr_64_a_unclear_empty_intent_asks
+        PASS [   0.441s] (23/42) toolaah-wa-flow::reply_edit at_fr_64::reply_edit_at_fr_64_a_unclear_commodity_change_asks
+        PASS [   0.436s] (24/42) toolaah-wa-flow::reply_edit at_fr_64::reply_edit_at_fr_64_a_unclear_unknown_party_asks
+        PASS [   0.433s] (25/42) toolaah-wa-flow::reply_edit at_fr_64::reply_edit_at_fr_64_a_unclear_unsure_fields_asks
+        PASS [   0.445s] (26/42) toolaah-wa-flow::reply_edit at_fr_64::reply_edit_at_fr_64_a_unclear_ambiguous_party_asks
+        PASS [   0.433s] (27/42) toolaah-wa-flow::reply_edit at_fr_64::reply_edit_at_fr_64_a_unclear_nothing_changes_asks
+        PASS [   0.435s] (28/42) toolaah-wa-flow::reply_edit errors::reply_edit_errors_typed_zero_writes_ambiguous_from_edit
+        PASS [   0.439s] (29/42) toolaah-wa-flow::reply_edit at_fr_64::reply_edit_at_fr_64_a_unclear_mcx_with_edit_asks
+        PASS [   0.435s] (30/42) toolaah-wa-flow::reply_edit at_fr_64::reply_edit_at_fr_64_a_unclear_no_trade_asks
+        PASS [   0.441s] (31/42) toolaah-wa-flow::reply_edit errors::reply_edit_errors_typed_zero_writes_alias_error_passes_through
+        PASS [   0.457s] (32/42) toolaah-wa-flow::reply_edit errors::reply_edit_errors_typed_zero_writes_file_lookup_fails
+        PASS [   0.250s] (33/42) toolaah-wa-flow::reply_edit port::reply_edit_implements_port_against_mock_kind_constants
+        PASS [   0.323s] (34/42) toolaah-wa-flow::reply_edit port::reply_edit_implements_port_against_mock_not_mine_unknown_kind
+        PASS [   0.324s] (35/42) toolaah-wa-flow::reply_edit port::reply_edit_implements_port_against_mock_dyn_ports
+        PASS [   0.323s] (36/42) toolaah-wa-flow::reply_edit port::reply_edit_implements_port_against_mock_not_mine_mcx_only
+        PASS [   0.323s] (37/42) toolaah-wa-flow::reply_edit port::reply_edit_implements_port_against_mock_not_mine_no_kind
+        PASS [   0.326s] (38/42) toolaah-wa-flow::reply_edit errors::reply_edit_errors_typed_zero_writes_trade_lookup_fails_on_edit
+        PASS [   0.324s] (39/42) toolaah-wa-flow::reply_edit port::reply_edit_wa_text_has_no_error_code
+        PASS [   0.325s] (40/42) toolaah-wa-flow::reply_edit errors::reply_edit_errors_typed_zero_writes_version_stale_no_retry
+        PASS [   0.327s] (41/42) toolaah-wa-flow::reply_edit errors::reply_edit_errors_typed_zero_writes_trade_lookup_fails_on_status
+        PASS [   0.355s] (42/42) toolaah-wa-flow::reply_edit port::reply_edit_implements_port_against_mock_not_mine_fix_lines_only
+ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+     Summary [   1.300s] 42 tests run: 42 passed, 0 skipped
+
+command: cargo clippy -p toolaah-wa-flow --all-targets -- -D warnings
+exit_code: 0
+timestamp: 2026-11-28T05:16:00.2946635+05:30
+---
+    Checking predicates-core v1.0.10
+    Checking smallvec v1.16.6
+    Checking termtree v0.5.1
+    Checking anstyle v1.0.14
+    Checking downcast v0.11.0
+    Checking fragile v2.1.0
+    Checking toolaah-clock v0.1.0 (/mnt/c/toolaah-wt/070-u1-58-m24-toolaah/contracts/clock)
+    Checking toolaah-types v0.1.0 (/mnt/c/toolaah-wt/070-u1-58-m24-toolaah/contracts/types)
+    Checking predicates-tree v1.0.13
+    Checking predicates v3.1.4
+    Checking parking_lot_core v0.9.12
+    Checking parking_lot v0.12.5
+    Checking tokio v1.54.1
+    Checking mockall v0.15.0
+    Checking toolaah-ports v0.1.0 (/mnt/c/toolaah-wt/070-u1-58-m24-toolaah/contracts/ports)
+warning: unused dependency `tokio`
+  --> crates/toolaah-wa-flow/Cargo.toml:10:1
+   |
+10 | tokio = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `tokio`
+help: to still use for development builds, move to `dev-dependencies`
+warning: `toolaah-wa-flow` (manifest) generated 1 warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3m 22s
+

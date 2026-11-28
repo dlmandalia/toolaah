@@ -1,0 +1,55 @@
+commit: 18f87d4782f1adf0002b1b63010335895f2aaa4e
+date: 2026-11-28T02:50:29Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS (WSL2)
+rustc --version: rustc 1.100.0 (0ef1bc386 2026-11-09)
+cargo nextest --version: cargo-nextest 0.9.152 (26ebeda79 2026-11-13)
+
+$ cargo nextest run -p toolaah-ingest -E 'test(/xlsx/)'
+warning: unused dependency `pdf-extract`
+  --> crates/toolaah-ingest/Cargo.toml:12:1
+   |
+12 | pdf-extract = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `pdf-extract`
+warning: unused dependency `regex`
+  --> crates/toolaah-ingest/Cargo.toml:13:1
+   |
+13 | regex = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `regex`
+warning: `toolaah-ingest` (manifest) generated 2 warnings
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 10.12s
+────────────
+ Nextest run ID 42f2f115-34ee-4152-9885-47ae8fcde68c with nextest profile: default
+    Starting 12 tests across 2 binaries
+        PASS [   0.012s] ( 1/12) toolaah-ingest xlsx::tests::xlsx_parse_e4_exact
+        PASS [   0.012s] ( 2/12) toolaah-ingest xlsx::tests::xlsx_weight_cells
+        PASS [   0.015s] ( 3/12) toolaah-ingest::xlsx xlsx_at_fr_112_a_five_decimals_is_layout
+        PASS [   0.017s] ( 4/12) toolaah-ingest xlsx::tests::xlsx_bar_cells
+        PASS [   0.018s] ( 5/12) toolaah-ingest xlsx::tests::xlsx_parse_e4_rejects
+        PASS [   0.019s] ( 6/12) toolaah-ingest::xlsx xlsx_header_variants_accepted
+        PASS [   0.020s] ( 7/12) toolaah-ingest::xlsx xlsx_at_fr_112_a_parse
+        PASS [   0.031s] ( 8/12) toolaah-ingest::xlsx xlsx_implements_port_against_mock
+        PASS [   0.225s] ( 9/12) toolaah-ingest::xlsx xlsx_proptest_no_panic_pk
+        PASS [   0.409s] (10/12) toolaah-ingest::xlsx xlsx_proptest_no_panic_workbooks
+        PASS [   0.411s] (11/12) toolaah-ingest::xlsx xlsx_errors_typed_zero_writes
+        PASS [   2.509s] (12/12) toolaah-ingest::xlsx xlsx_proptest_no_panic_bytes
+────────────
+     Summary [   2.514s] 12 tests run: 12 passed, 0 skipped
+exit=0
+
+$ cargo clippy -p toolaah-ingest --all-targets -- -D warnings
+warning: unused dependency `pdf-extract`
+  --> crates/toolaah-ingest/Cargo.toml:12:1
+   |
+12 | pdf-extract = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `pdf-extract`
+warning: `toolaah-ingest` (manifest) generated 1 warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.40s
+exit=0
