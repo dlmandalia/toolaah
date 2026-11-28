@@ -1,0 +1,76 @@
+commit: dbbda02
+date: 2026-11-28T16:37:54Z
+os: Microsoft Windows NT 10.0.26300.0 / Microsoft Windows 11 Home Single Language
+shell: Windows PowerShell 5.1.26100.10068
+node: v24.15.0 npm: 11.12.1
+note: native Windows run (not WSL). toolaah-ui copied from the worktree to %TEMP%\toolaah-108-win and installed with Windows npm ci
+      from the same package-lock.json (the worktree node_modules hold Linux esbuild/rollup binaries).
+
+PS> npm --prefix toolaah-ui ci --prefer-offline
+
+found 0 vulnerabilities
+exit=0
+
+PS> npm --prefix toolaah-ui test -- allotment --reporter=verbose
+
+> toolaah-ui@0.1.0 test
+> vitest run allotment --reporter=verbose
+
+
+ RUN  v5.1.2 C:/Users/dipen/AppData/Local/Temp/toolaah-108-win/toolaah-ui
+
+ ✓ tests/allotment/allotment.test.tsx > AT-FR-84-a > keeps the server's pinned bar marked after a re-run 176ms
+ ✓ tests/allotment/allotment.test.tsx > AT-FR-112-a > sends a valid xlsx once as the raw body and shows its plan 25ms
+ ✓ tests/allotment/allotment.test.tsx > AT-FR-112-a > refuses a non-xlsx file with a message and no call 16ms
+ ✓ tests/allotment/allotment.test.tsx > AT-FR-112-a > accepts the extension in any case 15ms
+ ✓ tests/allotment/allotment.test.tsx > AT-FR-112-a > refuses an xlsx over 10 MB with a message and no call 13ms
+ ✓ tests/allotment/allotment.test.tsx > AT-FR-115-a > shows one row per party with its own file and downloads only that file 33ms
+ ✓ tests/allotment/allotment.test.tsx > AT-FR-115-a > shows a download error on its own row only 23ms
+ ✓ tests/allotment/allotment.test.tsx > AT-FR-115-a > shows an empty state for no files 7ms
+ ✓ tests/allotment/allotment.test.tsx > AT-FR-116-a > never sends: no send or yes control, and buttons only download 19ms
+ ✓ tests/allotment/allotment.test.tsx > allotment_implements_port_against_mock > submits the exact body once with a key, even on double click 38ms
+ ✓ tests/allotment/allotment.test.tsx > allotment_implements_port_against_mock > reuses the key on Retry and makes a new one after an edit 53ms
+ ✓ tests/allotment/allotment.test.tsx > allotment_implements_port_against_mock > reuses the upload key and file on Retry 21ms
+ ✓ tests/allotment/allotment.test.tsx > allotment_implements_port_against_mock > shows a running job and makes no further call 28ms
+ ✓ tests/allotment/allotment.test.tsx > allotment_implements_port_against_mock > shows an in-progress replay without an id 19ms
+ ✓ tests/allotment/allotment.test.tsx > allotment_implements_port_against_mock > shows field errors and makes no call for a bad form 19ms
+ ✓ tests/allotment/allotment.test.tsx > allotment_implements_port_against_mock > starts idle 6ms
+ ✓ tests/allotment/allotment.test.tsx > allotment_errors_typed_zero_writes > maps 401 to PROBLEM, keeps the plan, writes nothing 52ms
+ ✓ tests/allotment/allotment.test.tsx > allotment_errors_typed_zero_writes > maps 409 to PROBLEM, keeps the plan, writes nothing 66ms
+ ✓ tests/allotment/allotment.test.tsx > allotment_errors_typed_zero_writes > maps 413 to PROBLEM, keeps the plan, writes nothing 49ms
+ ✓ tests/allotment/allotment.test.tsx > allotment_errors_typed_zero_writes > maps 422 to PROBLEM, keeps the plan, writes nothing 50ms
+ ✓ tests/allotment/allotment.test.tsx > allotment_errors_typed_zero_writes > maps 500 to PROBLEM, keeps the plan, writes nothing 53ms
+ ✓ tests/allotment/allotment.test.tsx > allotment_errors_typed_zero_writes > maps 503 to PROBLEM, keeps the plan, writes nothing 46ms
+ ✓ tests/allotment/allotment.test.tsx > allotment_errors_typed_zero_writes > maps 504 to PROBLEM, keeps the plan, writes nothing 46ms
+ ✓ tests/allotment/allotment.test.tsx > allotment_errors_typed_zero_writes > maps network to NETWORK, keeps the plan, writes nothing 42ms
+ ✓ tests/allotment/allotment.test.tsx > allotment_errors_typed_zero_writes > maps bad shape to PLAN_SHAPE, keeps the plan, writes nothing 49ms
+ ✓ tests/allotment/allotment.test.tsx > allotment_errors_typed_zero_writes > maps non-problem 500 to UNEXPECTED_RESPONSE, keeps the plan, writes nothing 52ms
+ ✓ tests/allotment/allotment.test.tsx > allotment_errors_typed_zero_writes > maps a 202 with a bad body to UNEXPECTED_RESPONSE 1ms
+ ✓ tests/allotment/allotment.test.tsx > allotment_errors_typed_zero_writes > maps client-side file checks to VALIDATION 10ms
+ ✓ tests/allotment/allotment.test.tsx > parsePlan > accepts an empty plan and digit-string ids 1ms
+ ✓ tests/allotment/allotment.test.tsx > parsePlan > returns PLAN_SHAPE without throwing for bad bodies 1ms
+
+ Test Files  1 passed (1)
+      Tests  30 passed (30)
+   Start at  22:08:59
+   Duration  5.42s (environment 54%, tests 21%, import 18%, transform 6%, worker 1%)
+
+exit=0
+
+PS> npm --prefix toolaah-ui run build
+
+> toolaah-ui@0.1.0 build
+> vite build
+
+vite v7.3.8 building client environment for production...
+transforming...
+✓ 28 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                  0.32 kB │ gzip:  0.23 kB
+dist/assets/index-D8gIruiX.js  222.60 kB │ gzip: 69.33 kB
+✓ built in 1.95s
+exit=0
+
+PS> Set-Location toolaah-ui; npx tsc --noEmit -p tests/allotment
+exit=0
