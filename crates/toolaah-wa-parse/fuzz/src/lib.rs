@@ -111,21 +111,25 @@ pub fn check_case(case: &Case) -> Result<(), Violation> {
         .iter()
         .try_for_each(|&(label, reader)| {
             check_call(label, case, |case| reader(&case.text, &case.ctx), |_| true)
-        })?;
-    check_call(
-        readers::ROUTE,
-        case,
-        |case| readers::route(&case.kind, &case.ctx, &case.groups),
-        |_| true,
-    )?;
-    readers::ANSWER_HOMES.iter().try_for_each(|&(label, home)| {
-        check_call(
-            label,
-            case,
-            |case| readers::wrong_group_answer(&case.ctx, home),
-            |answer| answer.chat_jid == case.ctx.chat_jid,
-        )
-    })
+        })
+        .and_then(|()| {
+            check_call(
+                readers::ROUTE,
+                case,
+                |case| readers::route(&case.kind, &case.ctx, &case.groups),
+                |_| true,
+            )
+        })
+        .and_then(|()| {
+            readers::ANSWER_HOMES.iter().try_for_each(|&(label, home)| {
+                check_call(
+                    label,
+                    case,
+                    |case| readers::wrong_group_answer(&case.ctx, home),
+                    |answer| answer.chat_jid == case.ctx.chat_jid,
+                )
+            })
+        })
 }
 
 /// Checks any `WaParse` impl with the same rules as the table readers.
