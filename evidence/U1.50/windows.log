@@ -1,0 +1,50 @@
+date: 2026-11-27T23:31:00Z
+os: Microsoft Windows NT 10.0.26300.0
+shell: Windows PowerShell 5.1.26100.10068
+git: git version 2.54.0.windows.1
+
+PS> where.exe cargo
+where.exe : INFO: Could not find files for the given pattern(s).
+At line:8 char:24
++ "PS> where.exe cargo"; where.exe cargo 2>&1 | Out-String; "exit=$LAST ...
++                        ~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (INFO: Could not...ven pattern(s).:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+exit=1
+
+WINDOWS-GAP: no Rust toolchain on the Windows host. As in evidence/U1.10 windows.log, the cargo commands run in WSL from PowerShell against a CRLF Windows checkout (WSL2 counts as the Windows host).
+
+PS> git -c core.autocrlf=true clone -q --depth 1 --branch factory/062-u1-50-m22-toolaah https://github.com/dlmandalia/toolaah.git "C:\Users\dipen\AppData\Local\Temp\u150\toolaah"
+
+exit=0
+checkout: 195e771
+
+PS> wsl -d Ubuntu -- bash -lc "file ..."
+crates/toolaah-notify/src/file_send/mod.rs:    Unicode text, UTF-8 text, with CRLF line terminators
+crates/toolaah-notify/tests/file_send/main.rs: Unicode text, UTF-8 text, with CRLF line terminators
+
+PS> wsl -d Ubuntu -- bash -lc "bash /mnt/c/Users/dipen/AppData/Local/Temp/u150/ev.sh /mnt/c/Users/dipen/AppData/Local/Temp/u150/toolaah /tmp/u150/target-win"
+$ cargo nextest run -p toolaah-notify -E 'test(/file_send/)'
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 52.57s
+────────────
+ Nextest run ID 74ec14d1-6ae3-4b60-8612-a362d5606297 with nextest profile: default
+    Starting 6 tests across 2 binaries
+        PASS [   0.031s] (1/6) toolaah-notify::file_send at_fr_116_a_file_send
+        PASS [   0.037s] (2/6) toolaah-notify::file_send file_send_caption_sent_v1_resend
+        PASS [   0.039s] (3/6) toolaah-notify::file_send at_fr_117_a_file_send
+        PASS [   0.040s] (4/6) toolaah-notify::file_send file_send_implements_port_against_mock
+        PASS [   0.047s] (5/6) toolaah-notify::file_send file_send_errors_typed_zero_writes
+        PASS [   0.053s] (6/6) toolaah-notify::file_send file_send_is_yes_examples
+────────────
+     Summary [   0.057s] 6 tests run: 6 passed, 0 skipped
+exit=0
+
+$ cargo clippy -p toolaah-notify --all-targets -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 37.78s
+exit=0
+
+$ grep -rnE 'unwrap\(|expect\(|panic!|todo!|unimplemented!' crates/toolaah-notify/src/file_send
+exit=1 (1 = no match)
+PS exit=0
