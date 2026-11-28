@@ -1,4 +1,7 @@
 //! U1.60 M25 party write routes against `MockPartyService` (AT-FR-95-a, AT-FR-4-a; paths/parties.yaml).
+// The `Error` shape is fixed by 04-lld/00-error-codes §1 (>= 256 bytes), so result_large_err fires
+// on every mock closure; same allowance as toolaah-ports.
+#![allow(clippy::result_large_err)]
 
 use std::error::Error as StdError;
 use std::path::Path;
@@ -17,6 +20,9 @@ use toolaah_types::{LegalEntityId, PartyId, Version};
 use tower::ServiceExt;
 
 type TestResult = Result<(), Box<dyn StdError>>;
+
+/// A request-error case: method, uri, headers, body and the expected `fields[0].path`.
+type BadCase<'a> = (&'a str, &'a str, &'a [(&'a str, &'a str)], String, &'a str);
 
 /// One response: status, headers and the body as JSON (`Null` when empty).
 struct Reply {
@@ -95,7 +101,7 @@ fn ui_ctx() -> WriteCtx {
     WriteCtx::new(Source::Ui, "ui")
 }
 
-fn header<'a>(reply: &'a Reply, name: header::HeaderName) -> Option<&'a str> {
+fn header(reply: &Reply, name: header::HeaderName) -> Option<&str> {
     reply.headers.get(name).and_then(|v| v.to_str().ok())
 }
 
@@ -120,10 +126,7 @@ fn assert_problem(reply: &Reply, status: u16, code: &str, code_num: u16) {
 /// The first `fields[]` entry of a problem body as `(path, rule)`.
 fn first_field(reply: &Reply) -> Option<(&str, &str)> {
     let field = reply.body.get("fields")?.as_array()?.first()?;
-    Some((
-        field.get("path")?.as_str()?,
-        field.get("rule")?.as_str()?,
-    ))
+    Some((field.get("path")?.as_str()?, field.get("rule")?.as_str()?))
 }
 
 /// Mock that fails the test on any service call.
@@ -152,13 +155,19 @@ async fn parties_implements_port_against_mock() -> TestResult {
     mock.expect_edit()
         .times(1)
         .withf(move |ctx, id, expected, p| {
-            *ctx == ui_ctx() && *id == PartyId::new(7) && *expected == Version::new(3) && *p == patch
+            *ctx == ui_ctx()
+                && *id == PartyId::new(7)
+                && *expected == Version::new(3)
+                && *p == patch
         })
         .returning(|_, _, _, _| Ok(party(4, "JJ Precious Limited")));
     mock.expect_add_alias()
         .times(1)
         .withf(|ctx, id, expected, alias| {
-            *ctx == ui_ctx() && *id == PartyId::new(7) && *expected == Version::new(3) && alias == "JJ"
+            *ctx == ui_ctx()
+                && *id == PartyId::new(7)
+                && *expected == Version::new(3)
+                && alias == "JJ"
         })
         .returning(|_, _, _, _| Ok(party(4, "JJ Precious Ltd")));
     mock.expect_add_number()
@@ -184,9 +193,30 @@ async fn parties_implements_port_against_mock() -> TestResult {
     let cases = [
         ("createParty", "POST", "/parties", UI, 201, "1"),
         ("patchParty", "PATCH", "/parties/7", UI_V3, 200, "4"),
-        ("addPartyAlias", "POST", "/parties/7/aliases", UI_V3, 200, "4"),
-        ("addPartyNumber", "POST", "/parties/7/numbers", UI_V3, 200, "4"),
-        ("addPartyGstCo", "POST", "/parties/7/gst-cos", UI_V3, 200, "4"),
+        (
+            "addPartyAlias",
+            "POST",
+            "/parties/7/aliases",
+            UI_V3,
+            200,
+            "4",
+        ),
+        (
+            "addPartyNumber",
+            "POST",
+            "/parties/7/numbers",
+            UI_V3,
+            200,
+            "4",
+        ),
+        (
+            "addPartyGstCo",
+            "POST",
+            "/parties/7/gst-cos",
+            UI_V3,
+            200,
+            "4",
+        ),
     ];
     for (op, method, uri, headers, status, etag) in cases {
         let request = golden(op, "request.json")?.to_string();
@@ -320,8 +350,14 @@ async fn parties_errors_typed_zero_writes() -> TestResult {
         ("X-Source", "ui"),
         ("If-Match", "v3"),
     ];
-    let cases: [(&str, &str, &[(&str, &str)], String, &str); 9] = [
-        ("POST", "/parties", &no_key, create.clone(), "Idempotency-Key"),
+    let cases: [BadCase; 9] = [
+        (
+            "POST",
+            "/parties",
+            &no_key,
+            create.clone(),
+            "Idempotency-Key",
+        ),
         ("POST", "/parties", &no_source, create.clone(), "X-Source"),
         ("POST", "/parties", &bad_source, create.clone(), "X-Source"),
         ("PATCH", "/parties/abc", UI_V3, patch.clone(), "id"),
@@ -347,7 +383,13 @@ async fn parties_errors_typed_zero_writes() -> TestResult {
             json!({"roles": ["admin"]}).to_string(),
             "roles[0]",
         ),
-        ("PATCH", "/parties/7", &bad_if_match, patch.clone(), "If-Match"),
+        (
+            "PATCH",
+            "/parties/7",
+            &bad_if_match,
+            patch.clone(),
+            "If-Match",
+        ),
     ];
     for (method, uri, headers, body, path) in cases {
         let reply = send(&app, method, uri, headers, &body).await?;
@@ -372,10 +414,25 @@ async fn parties_errors_typed_zero_writes() -> TestResult {
         .fields
         .push(FieldErr::new("display_name", "non_empty"));
     let service_errors = [
-        (Error::new(ErrorCode::VersionStale, "stale"), 409, "VERSION_STALE", 2001),
-        (Error::new(ErrorCode::NotFound, "no party 7"), 404, "NOT_FOUND", 1003),
+        (
+            Error::new(ErrorCode::VersionStale, "stale"),
+            409,
+            "VERSION_STALE",
+            2001,
+        ),
+        (
+            Error::new(ErrorCode::NotFound, "no party 7"),
+            404,
+            "NOT_FOUND",
+            1003,
+        ),
         (invalid, 422, "VALIDATION", 1001),
-        (Error::new(ErrorCode::Internal, "bug"), 500, "INTERNAL", 9001),
+        (
+            Error::new(ErrorCode::Internal, "bug"),
+            500,
+            "INTERNAL",
+            9001,
+        ),
     ];
     for (err, status, code, num) in service_errors {
         let mut mock = MockPartyService::new();
