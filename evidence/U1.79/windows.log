@@ -1,0 +1,18 @@
+date: 2026-11-28T11:39:00Z
+os: Microsoft Windows 11 Home Single Language
+shell: Windows PowerShell 5.1.26100.10068
+
+PS> where.exe cargo
+INFO: Could not find files for the given pattern(s).
+exit=1
+
+WINDOWS-GAP: no Rust toolchain on Windows host
+(native cargo cannot run; the issue command runs in WSL from PowerShell, as in evidence/U0.10/windows.log and evidence/U1.76/windows.log)
+/tmp/u179-scripts/run.sh <dir> <target>: cd <dir>; cargo nextest run -p toolaah-ai-adapter --locked -E 'test(/mock/)' | grep -E '^error|PASS|FAIL|Summary|Starting'
+
+# RED: worktree with tests/mock only (src/mock/mod.rs = U0.9 stub), before the code
+PS> wsl -d Ubuntu -- bash -l /tmp/u179-scripts/run.sh /mnt/c/toolaah-wt/091-u1-79-m29-adapter /home/dipen/.cargo-target/u179
+error[E0432]: unresolved imports `toolaah_ai_adapter::mock::MODEL`, `toolaah_ai_adapter::mock::MockError`, `toolaah_ai_adapter::mock::MockProvider`, `toolaah_ai_adapter::mock::PROVIDER_NAME`, `toolaah_ai_adapter::mock::StepFailure`, `toolaah_ai_adapter::mock::StepProvider`, `toolaah_ai_adapter::mock::StepReply`, `toolaah_ai_adapter::mock::StepResult`, `toolaah_ai_adapter::mock::check_chain_role`, `toolaah_ai_adapter::mock::fixture_key`
+error: could not compile `toolaah-ai-adapter` (test "mock") due to 1 previous error
+error: command `/home/dipen/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo '--color=auto' test --no-run '--message-format=json-render-diagnostics' '--package=toolaah-ai-adapter' --locked` exited with code 101
+exit=101
