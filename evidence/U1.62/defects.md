@@ -43,3 +43,24 @@ toolaah-ports = { path = "../../contracts/ports", features = ["mock"] }
 ```
 
 (or the workspace-dependency equivalent), plus any root `Cargo.toml` members/exclude change needed for `contracts/{ports,types}` and the matching `Cargo.lock` update (`checks.sh` runs with `--locked`). All of these files are outside U1.62's owned paths, so the builder did not edit them. No route code was written; the job resumes in round 1 once the dependencies are on `main`.
+
+### Status (2026-11-28, round 2)
+
+- CR-002 (#246, on `origin/main` `396fd71`) added `toolaah-ports`, `toolaah-types` and the `mock`
+  dev feature to `crates/toolaah-api/Cargo.toml`, and moved `contracts/{ports,types,clock}` into
+  workspace `members`. That part of D1 is closed.
+- `sha2` was still missing; see D2.
+
+## D2: `sha2` still missing from `toolaah-api` after CR-002
+
+- Date: 2026-11-28
+- Checked at: `origin/main` = `396fd71`, merged into the branch as `0f4fa70`.
+- `crates/toolaah-api/Cargo.toml` `[dependencies]` had no `sha2`; the `toolaah-api` entry in
+  `Cargo.lock` did not list it. `sha2 = "0.11.2"` is in the root `[workspace.dependencies]`.
+- Ruling: feedback-1 (Lakshmana, relayed by Dipen) says not to edit manifests "unless a new gap
+  remains after pull". This gap remained, so the builder added the one line
+  `sha2 = { workspace = true }` to `crates/toolaah-api/Cargo.toml`, and cargo added `"sha2 0.11.2"`
+  to the `toolaah-api` dependency list in `Cargo.lock` (commit `b352f90`). No new crate, version
+  or root manifest change.
+- Check: `getDocFile` computes its `ETag` with `sha2::Sha256`, and the test
+  `docs_do_implements_port_against_mock_get_doc_file` checks the known `abc` digest.
