@@ -1,14 +1,13 @@
-date: 2026-11-28T11:30:45Z
-os: Microsoft Windows NT 10.0.26300.0 / Windows PowerShell 5.1.26100.10068
+date: 2026-11-28T12:10:57Z
+os: Microsoft Windows NT 10.0.26300.0 / Microsoft Windows 11 Home Single Language / PowerShell 5.1.26100.10068
 node: v24.15.0  npm: 11.12.1
-checkout: aa5cd43 (factory/096-u1-83-m31-node; git rev from WSL, the worktree .git points at a WSL path)
+checkout: ca54c56 (factory/096-u1-83-m31-node), origin/main 7b4b74c (includes CR-006 #353 runner); git rev from WSL
 
 PS> npm --prefix toolaah-wa-bridge ci
 
-added 3 packages, and audited 4 packages in 2m
+added 3 packages, and audited 4 packages in 6m
 
 found 0 vulnerabilities
-
 exit=0
 
 PS> npm --prefix toolaah-wa-bridge test -- --test-name-pattern webhook_queue
@@ -17,12 +16,12 @@ PS> npm --prefix toolaah-wa-bridge test -- --test-name-pattern webhook_queue
 > tsc --noEmit && node --test --test-name-pattern webhook_queue
 
 ▶ webhook_queue
-  ✔ AT-NFR-17-a (109.1445ms)
-  ✔ AT-FR-76-a (86.3308ms)
-  ✔ webhook_queue_implements_port_against_mock (8.0656ms)
-  ✔ webhook_queue_errors_typed_zero_writes (141.5603ms)
-✔ webhook_queue (348.5003ms)
-✔ tests\smoke.test.ts (2489.6286ms)
+  ✔ AT-NFR-17-a (61.0521ms)
+  ✔ AT-FR-76-a (48.5214ms)
+  ✔ webhook_queue_implements_port_against_mock (6.0369ms)
+  ✔ webhook_queue_errors_typed_zero_writes (171.227ms)
+✔ webhook_queue (290.6428ms)
+✔ tests\smoke.test.ts (233.7476ms)
 ℹ tests 5
 ℹ suites 1
 ℹ pass 5
@@ -30,14 +29,12 @@ PS> npm --prefix toolaah-wa-bridge test -- --test-name-pattern webhook_queue
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 3751.3367
-
+ℹ duration_ms 687.5818
 exit=0
 
 PS> npm --prefix toolaah-wa-bridge run lint
 
 > toolaah-wa-bridge@0.1.0 lint
 > tsc --noEmit
-
 
 exit=0
