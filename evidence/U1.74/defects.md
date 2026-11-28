@@ -2,6 +2,10 @@
 
 ## D1: `toolaah-ai-adapter` cannot use `toolaah_ports` or `toolaah_clock`
 
+Status: resolved on `main` by CR-002 (PR #246): `contracts/{ports,types,clock}`
+are workspace members and `toolaah-ai-adapter/Cargo.toml` depends on
+`toolaah-ports` (round 2, merged at `b94e7ba`). See D2 for what remains.
+
 - Found: 2026-11-27, build round 1, branch `factory/086-u1-74-m29-adapter`
   merged with `origin/main` at `03e04de` (after U0.0, PR #229).
 - Owner: merger (U0.0 wiring; `Cargo.toml` and `Cargo.lock` are not U1.74
@@ -49,6 +53,29 @@ warning: `toolaah-ai-adapter` (manifest) generated 3 warnings
 
 ### Effect on U1.74
 
-No `Cargo.toml` was edited. `src/chain/` and `tests/chain/` are unchanged
-until the lines above land on `main`; then U1.74 resumes with the RED and
-GREEN runs for `evidence/U1.74/linux.log` and `windows.log`.
+No `Cargo.toml` was edited. Round 1 stopped here; round 2 built the chain
+after CR-002 landed.
+
+## D2: `toolaah_clock::FakeClock` is not reachable from `toolaah-ai-adapter`
+
+- Found: 2026-11-28, build round 2, branch merged with `origin/main` at
+  `b94e7ba` (after CR-002).
+- Owner: merger. Not blocking; no `Cargo.toml` edited (spec Requirement 14,
+  feedback-1).
+
+After CR-002 the crate depends on `toolaah-ports` (which re-exports
+`Clock`, `Mono`, `UtcTime`, `IstDate`) but not on `toolaah-clock`, so
+`toolaah_clock::FakeClock` and `toolaah_clock::Sleep` cannot be named.
+`src/chain/` needs only the re-exported `Clock` and `Mono`. The chain test
+target therefore carries a private `FakeClock` in
+`toolaah-ai-adapter/tests/chain/support.rs` with the same semantics
+(monotonic starts at zero, moves only on `advance`, which wakes due sleepers).
+
+If the shared `FakeClock` is wanted instead, the merger adds to
+`[dev-dependencies]` in `toolaah-ai-adapter/Cargo.toml`:
+
+```toml
+toolaah-clock = { workspace = true }
+```
+
+and the test support switches to `toolaah_clock::FakeClock`.
