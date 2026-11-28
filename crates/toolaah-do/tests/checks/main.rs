@@ -1,0 +1,519 @@
+//! U1.34 M16 `checks` tests: DO order, block cases and mixed-issuer reject (AT-FR-89-a, AT-FR-90-a,
+//! AT-FR-91-a) against an in-memory `DoFactsLookup` fake.
+// `toolaah_ports::Error` is >= 256 bytes by design (04-lld/00-error-codes §1); the port signatures trip
+// result_large_err, as in contracts/ports/src/service.rs.
+#![allow(clippy::result_large_err)]
+
+use std::future::Future;
+use std::pin::pin;
+use std::sync::Mutex;
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::task::{Context, Poll, Waker};
+
+use toolaah_do::checks::{
+    AadhaarLast4, Allotment, DoChecks, DoFacts, DoFactsLookup, LinkedInvoice, LogisticsFirmId,
+    Totals, TradeFacts,
+};
+use toolaah_ports::{DoCreate, Error, ErrorCode};
+use toolaah_types::{BarId, IssuerId, Money, PartyId, Qty, TradeId, VaultId};
+
+/// Runs a future that never waits; the fake's futures are ready on the first poll.
+pub fn block_on<F: Future>(fut: F) -> F::Output {
+    let mut fut = pin!(fut);
+    let mut cx = Context::from_waker(Waker::noop());
+    loop {
+        if let Poll::Ready(out) = fut.as_mut().poll(&mut cx) {
+            return out;
+        }
+    }
+}
+
+pub const T1: TradeId = TradeId::new(101);
+pub const T2: TradeId = TradeId::new(102);
+pub const T3: TradeId = TradeId::new(103);
+pub const VAULT: VaultId = VaultId::new(7);
+pub const ISS1: IssuerId = IssuerId::new(1);
+pub const ISS2: IssuerId = IssuerId::new(2);
+pub const P1: PartyId = PartyId::new(11);
+pub const P2: PartyId = PartyId::new(12);
+pub const LF1: LogisticsFirmId = LogisticsFirmId::new(21);
+pub const LF2: LogisticsFirmId = LogisticsFirmId::new(22);
+/// Collector last-4 values used in fixtures; no error string may contain any of these digits.
+pub const LAST4_A: &str = "5678";
+pub const LAST4_B: &str = "8765";
+
+/// Read-only fake: returns a configured result, counts calls and records what it was asked for.
+/// It has no write operation at all.
+pub struct FakeLookup {
+    result: Result<DoFacts, Error>,
+    calls: AtomicUsize,
+    asked: Mutex<Option<(Vec<TradeId>, VaultId)>>,
+}
+
+impl FakeLookup {
+    pub fn new(result: Result<DoFacts, Error>) -> FakeLookup {
+        FakeLookup {
+            result,
+            calls: AtomicUsize::new(0),
+            asked: Mutex::new(None),
+        }
+    }
+
+    pub fn calls(&self) -> usize {
+        self.calls.load(Ordering::SeqCst)
+    }
+
+    pub fn asked(&self) -> Option<(Vec<TradeId>, VaultId)> {
+        self.asked.lock().unwrap().clone()
+    }
+}
+
+impl DoFactsLookup for FakeLookup {
+    fn facts(
+        &self,
+        trade_ids: &[TradeId],
+        vault_id: VaultId,
+    ) -> impl Future<Output = Result<DoFacts, Error>> + Send {
+        self.calls.fetch_add(1, Ordering::SeqCst);
+        *self.asked.lock().unwrap() = Some((trade_ids.to_vec(), vault_id));
+        let out = self.result.clone();
+        async move { out }
+    }
+}
+
+impl DoFactsLookup for &FakeLookup {
+    fn facts(
+        &self,
+        trade_ids: &[TradeId],
+        vault_id: VaultId,
+    ) -> impl Future<Output = Result<DoFacts, Error>> + Send {
+        (**self).facts(trade_ids, vault_id)
+    }
+}
+
+pub fn last4(s: &str) -> AadhaarLast4 {
+    AadhaarLast4::parse(s).unwrap()
+}
+
+pub fn bars() -> Vec<BarId> {
+    vec![BarId::new(1001), BarId::new(1002), BarId::new(1003)]
+}
+
+pub fn totals() -> Totals {
+    Totals::new(Qty::from_e4(30_000_000), Money::from_paise(2_100_000_000))
+}
+
+/// A trade with a fixed price, issuer `ISS1`, counterparty `P1` and logistics firm `LF1`.
+pub fn trade(id: TradeId) -> TradeFacts {
+    TradeFacts::new(id, true, ISS1, P1, LF1)
+}
+
+/// Facts that pass every check for `ids`.
+pub fn valid_facts(ids: &[TradeId]) -> DoFacts {
+    DoFacts::new(
+        ids.iter().copied().map(trade).collect(),
+        Some(Allotment::new(bars(), totals())),
+        Some(LinkedInvoice::new(
+            "INV/25-26/0042".to_owned(),
+            bars(),
+            totals(),
+        )),
+        Some(last4(LAST4_A)),
+        Some(last4(LAST4_A)),
+    )
+}
+
+pub fn body(ids: &[TradeId]) -> DoCreate {
+    DoCreate::new(ids.to_vec(), VAULT)
+}
+
+/// Runs `DoChecks::checks` for `ids` against a fake returning `facts`; returns the result and call count.
+pub fn run(ids: &[TradeId], facts: Result<DoFacts, Error>) -> (Result<(), Error>, usize) {
+    let fake = FakeLookup::new(facts);
+    let out = block_on(DoChecks::new(&fake).checks(&body(ids)));
+    (out, fake.calls())
+}
+
+/// Asserts `res` is `BLOCKED_DO` (2006) with exactly one field `{path, rule}`.
+pub fn assert_blocked(res: &Result<(), Error>, path: &str, rule: &str) {
+    let err = res.as_ref().expect_err("expected BLOCKED_DO");
+    assert_eq!(err.code, ErrorCode::BlockedDo, "{err:?}");
+    assert_eq!(err.code.num(), 2006);
+    assert_eq!(err.fields.len(), 1, "{err:?}");
+    assert_eq!(err.fields[0].path, path, "{err:?}");
+    assert_eq!(err.fields[0].rule, rule, "{err:?}");
+}
+
+/// Asserts `err` is `code` with exactly one field `{path, rule}`.
+pub fn assert_code(err: &Error, code: ErrorCode, path: &str, rule: &str) {
+    assert_eq!(err.code, code, "{err:?}");
+    assert_eq!(err.fields.len(), 1, "{err:?}");
+    assert_eq!(err.fields[0].path, path, "{err:?}");
+    assert_eq!(err.fields[0].rule, rule, "{err:?}");
+}
+
+/// Every collector-bearing string of an error: detail, field paths and rules, and Debug. (Display
+/// adds only the code name and number, e.g. `(2006)`.)
+pub fn error_text(err: &Error) -> String {
+    let mut s = format!("{err:?} {}", err.detail);
+    for f in &err.fields {
+        s.push_str(&f.path);
+        s.push_str(&f.rule);
+    }
+    s
+}
+
+mod checks {
+    use std::sync::Arc;
+
+    use async_trait::async_trait;
+    use toolaah_do::checks::{
+        AadhaarLast4, Allotment, COLLECTOR_MISMATCH, DoChecks, INVOICE_BARS_MISMATCH,
+        INVOICE_TOTALS_MISMATCH, INVOICE_UNLINKED, LinkedInvoice, LogisticsFirmId,
+        MIXED_COUNTERPARTY, MIXED_ISSUER, MIXED_LOGISTICS, NO_ALLOTMENT, PRICE_UNFIXED, Totals,
+        evaluate,
+    };
+    use toolaah_ports::{DoCreate, DoService, DocRef, Error, ErrorCode, WriteCtx};
+    use toolaah_types::{BarId, DocId, Money, Qty};
+
+    use super::*;
+
+    #[test]
+    fn at_fr_89_a() {
+        // Fully valid DO passes, single and multi trade.
+        assert_eq!(run(&[T1], Ok(valid_facts(&[T1]))), (Ok(()), 1));
+        assert_eq!(run(&[T1, T2], Ok(valid_facts(&[T1, T2]))), (Ok(()), 1));
+
+        // No linked invoice number: refused.
+        let mut f = valid_facts(&[T1]);
+        f.invoice = None;
+        assert_blocked(&run(&[T1], Ok(f)).0, "invoice_no", INVOICE_UNLINKED);
+        for no in ["", "  ", "\t"] {
+            let mut f = valid_facts(&[T1]);
+            f.invoice.as_mut().unwrap().invoice_no = no.to_owned();
+            assert_blocked(&run(&[T1], Ok(f)).0, "invoice_no", INVOICE_UNLINKED);
+        }
+
+        // Allotment comes first: none, or no bars, is refused.
+        let mut f = valid_facts(&[T1]);
+        f.allotment = None;
+        assert_blocked(&run(&[T1], Ok(f)).0, "trade_ids", NO_ALLOTMENT);
+        let mut f = valid_facts(&[T1]);
+        f.allotment.as_mut().unwrap().bars.clear();
+        assert_blocked(&run(&[T1], Ok(f)).0, "trade_ids", NO_ALLOTMENT);
+
+        // Invoice bars must equal the allotted bars: one extra, one missing, one swapped id.
+        let mut extra = bars();
+        extra.push(BarId::new(1004));
+        let mut missing = bars();
+        missing.pop();
+        let mut swapped = bars();
+        swapped[1] = BarId::new(1009);
+        let mut twice = bars();
+        twice[2] = BarId::new(1001);
+        for inv_bars in [extra, missing, swapped, twice] {
+            let mut f = valid_facts(&[T1]);
+            f.invoice.as_mut().unwrap().bars = inv_bars;
+            assert_blocked(&run(&[T1], Ok(f)).0, "invoice.bars", INVOICE_BARS_MISMATCH);
+        }
+
+        // Same bars in a different order pass.
+        let mut f = valid_facts(&[T1]);
+        f.invoice.as_mut().unwrap().bars.reverse();
+        assert_eq!(run(&[T1], Ok(f)), (Ok(()), 1));
+    }
+
+    #[test]
+    fn at_fr_90_a() {
+        let base = || valid_facts(&[T1, T2]);
+        let cases: Vec<(DoFacts, &str, &str)> = vec![
+            {
+                let mut f = base();
+                f.trades[1].price_fixed = false;
+                (f, "trade_ids[1]", PRICE_UNFIXED)
+            },
+            {
+                let mut f = base();
+                f.invoice = None;
+                (f, "invoice_no", INVOICE_UNLINKED)
+            },
+            {
+                let mut f = base();
+                f.invoice.as_mut().unwrap().bars.push(BarId::new(1004));
+                (f, "invoice.bars", INVOICE_BARS_MISMATCH)
+            },
+            {
+                let mut f = base();
+                f.invoice.as_mut().unwrap().totals.qty = Qty::from_e4(29_999_999);
+                (f, "invoice.totals", INVOICE_TOTALS_MISMATCH)
+            },
+            {
+                let mut f = base();
+                f.invoice.as_mut().unwrap().totals.amount = Money::from_paise(2_100_000_001);
+                (f, "invoice.totals", INVOICE_TOTALS_MISMATCH)
+            },
+            {
+                let mut f = base();
+                f.presented_collector = Some(last4(LAST4_B));
+                (f, "collector", COLLECTOR_MISMATCH)
+            },
+            {
+                let mut f = base();
+                f.expected_collector = None;
+                (f, "collector", COLLECTOR_MISMATCH)
+            },
+            {
+                let mut f = base();
+                f.presented_collector = None;
+                (f, "collector", COLLECTOR_MISMATCH)
+            },
+            {
+                let mut f = base();
+                f.expected_collector = None;
+                f.presented_collector = None;
+                (f, "collector", COLLECTOR_MISMATCH)
+            },
+        ];
+        for (facts, path, rule) in cases {
+            let (res, calls) = run(&[T1, T2], Ok(facts.clone()));
+            assert_eq!(calls, 1);
+            assert_blocked(&res, path, rule);
+            // The pure entry point gives the same answer.
+            assert_eq!(evaluate(&body(&[T1, T2]), &facts), res);
+            let text = error_text(res.as_ref().unwrap_err());
+            for d in LAST4_A.chars().chain(LAST4_B.chars()) {
+                assert!(!text.contains(d), "collector digit {d} leaked: {text}");
+            }
+            if rule == COLLECTOR_MISMATCH {
+                assert!(
+                    !text.chars().any(|c| c.is_ascii_digit()),
+                    "collector error has digits: {text}"
+                );
+            }
+        }
+        assert_eq!(run(&[T1, T2], Ok(base())), (Ok(()), 1));
+    }
+
+    #[test]
+    fn at_fr_91_a() {
+        let mut f = valid_facts(&[T1, T2]);
+        f.trades[1].issuer_id = ISS2;
+        assert_blocked(&run(&[T1, T2], Ok(f)).0, "trade_ids[1]", MIXED_ISSUER);
+
+        let mut f = valid_facts(&[T1, T2]);
+        f.trades[1].counterparty_id = P2;
+        assert_blocked(&run(&[T1, T2], Ok(f)).0, "trade_ids[1]", MIXED_COUNTERPARTY);
+
+        let mut f = valid_facts(&[T1, T2]);
+        f.trades[1].logistics_firm = LF2;
+        assert_blocked(&run(&[T1, T2], Ok(f)).0, "trade_ids[1]", MIXED_LOGISTICS);
+
+        // The index is into the request, not the lookup's order: T3 is third in the request.
+        let mut f = valid_facts(&[T1, T2, T3]);
+        f.trades.reverse();
+        f.trades[0].issuer_id = ISS2;
+        assert_blocked(&run(&[T1, T2, T3], Ok(f)).0, "trade_ids[2]", MIXED_ISSUER);
+
+        // Same issuer, counterparty and firm at two different rates: rates are not in the facts,
+        // both trades have a fixed price, and the DO passes (multi-rate is ok).
+        let f = valid_facts(&[T1, T2]);
+        assert!(f.trades.iter().all(|t| t.price_fixed));
+        assert_eq!(run(&[T1, T2], Ok(f)), (Ok(()), 1));
+    }
+
+    #[test]
+    fn checks_order_is_fixed() {
+        let ids = [T1, T2];
+        let mut f = valid_facts(&ids);
+        // Break every check.
+        f.trades[1] = super::TradeFacts::new(T2, false, ISS2, P2, LF2);
+        f.trades[0].price_fixed = false;
+        f.allotment = None;
+        f.invoice = Some(LinkedInvoice::new(
+            " ".to_owned(),
+            vec![BarId::new(9)],
+            Totals::new(Qty::from_e4(1), Money::from_paise(1)),
+        ));
+        f.expected_collector = None;
+
+        let mut seen = Vec::new();
+        let mut step = |f: &DoFacts| {
+            let res = evaluate(&body(&ids), f);
+            let rule = res.as_ref().map_err(|e| e.fields[0].rule.to_string());
+            seen.push(rule.err().unwrap_or_default());
+            assert_eq!(run(&ids, Ok(f.clone())).0, res);
+        };
+        step(&f);
+        f.trades[1].issuer_id = ISS1;
+        step(&f);
+        f.trades[1].counterparty_id = P1;
+        step(&f);
+        f.trades[1].logistics_firm = LF1;
+        step(&f);
+        f.trades[0].price_fixed = true;
+        f.trades[1].price_fixed = true;
+        step(&f);
+        f.allotment = Some(Allotment::new(bars(), totals()));
+        step(&f);
+        f.invoice.as_mut().unwrap().invoice_no = "INV-7".to_owned();
+        step(&f);
+        f.invoice.as_mut().unwrap().bars = bars();
+        step(&f);
+        f.invoice.as_mut().unwrap().totals = totals();
+        step(&f);
+        f.expected_collector = Some(last4(LAST4_A));
+        step(&f);
+
+        assert_eq!(
+            seen,
+            [
+                MIXED_ISSUER,
+                MIXED_COUNTERPARTY,
+                MIXED_LOGISTICS,
+                PRICE_UNFIXED,
+                NO_ALLOTMENT,
+                INVOICE_UNLINKED,
+                INVOICE_BARS_MISMATCH,
+                INVOICE_TOTALS_MISMATCH,
+                COLLECTOR_MISMATCH,
+                "",
+            ]
+        );
+    }
+
+    /// Test-only adapter: the production `impl DoService` belongs to the wave integrator.
+    struct PortImpl(DoChecks<FakeLookup>);
+
+    #[async_trait]
+    impl DoService for PortImpl {
+        async fn checks(&self, body: &DoCreate) -> Result<(), Error> {
+            self.0.checks(body).await
+        }
+        async fn pack(&self, _ctx: &WriteCtx, _body: DoCreate) -> Result<DocRef, Error> {
+            Err(Error::new(ErrorCode::Internal, "not U1.34"))
+        }
+        async fn approve(&self, _ctx: &WriteCtx, _id: DocId) -> Result<DocRef, Error> {
+            Err(Error::new(ErrorCode::Internal, "not U1.34"))
+        }
+    }
+
+    /// A caller written only against the port.
+    async fn gate(svc: &dyn DoService, body: &DoCreate) -> Result<(), Error> {
+        svc.checks(body).await
+    }
+
+    #[test]
+    fn checks_implements_port_against_mock() {
+        let ok: Arc<dyn DoService> = Arc::new(PortImpl(DoChecks::new(FakeLookup::new(Ok(
+            valid_facts(&[T1, T2]),
+        )))));
+        assert_eq!(block_on(gate(ok.as_ref(), &body(&[T1, T2]))), Ok(()));
+
+        let mut f = valid_facts(&[T1, T2]);
+        f.trades[1].issuer_id = ISS2;
+        let blocked: Arc<dyn DoService> = Arc::new(PortImpl(DoChecks::new(FakeLookup::new(Ok(f)))));
+        assert_blocked(
+            &block_on(gate(blocked.as_ref(), &body(&[T1, T2]))),
+            "trade_ids[1]",
+            MIXED_ISSUER,
+        );
+
+        // The lookup is asked once, for exactly the requested ids and vault.
+        let fake = FakeLookup::new(Ok(valid_facts(&[T2, T1])));
+        assert_eq!(
+            block_on(DoChecks::new(&fake).checks(&body(&[T2, T1]))),
+            Ok(())
+        );
+        assert_eq!(fake.calls(), 1);
+        assert_eq!(fake.asked(), Some((vec![T2, T1], VAULT)));
+        // `MockDoService` needs toolaah-ports feature `mock`, which crates/toolaah-do/Cargo.toml
+        // does not enable (U0.0/CR-002); that part is skipped and noted in evidence/U1.34.
+    }
+
+    #[test]
+    fn checks_errors_typed_zero_writes() {
+        // Bad input: VALIDATION (1001), no lookup call.
+        let (res, calls) = run(&[], Ok(valid_facts(&[])));
+        let err = res.unwrap_err();
+        assert_code(&err, ErrorCode::Validation, "trade_ids", "min_items");
+        assert_eq!(err.code.num(), 1001);
+        assert_eq!(calls, 0);
+        let (res, calls) = run(&[T1, T2, T1], Ok(valid_facts(&[T1, T2])));
+        assert_code(
+            &res.unwrap_err(),
+            ErrorCode::Validation,
+            "trade_ids[2]",
+            "duplicate",
+        );
+        assert_eq!(calls, 0);
+        // The pure entry point validates the same way.
+        assert_code(
+            &evaluate(&body(&[]), &valid_facts(&[])).unwrap_err(),
+            ErrorCode::Validation,
+            "trade_ids",
+            "min_items",
+        );
+
+        // Unknown trade: NOT_FOUND (1003).
+        let (res, calls) = run(&[T1, T2], Ok(valid_facts(&[T1])));
+        let err = res.unwrap_err();
+        assert_code(&err, ErrorCode::NotFound, "trade_ids[1]", "not_found");
+        assert_eq!(err.code.num(), 1003);
+        assert_eq!(calls, 1);
+
+        // Malformed lookup result: INTERNAL (9001).
+        let mut extra = valid_facts(&[T1]);
+        extra.trades.push(trade(T3));
+        let mut dup = valid_facts(&[T1]);
+        dup.trades.push(trade(T1));
+        for facts in [extra, dup] {
+            let (res, calls) = run(&[T1], Ok(facts));
+            let err = res.unwrap_err();
+            assert_eq!(err.code, ErrorCode::Internal, "{err:?}");
+            assert_eq!(err.code.num(), 9001);
+            assert_eq!(calls, 1);
+        }
+
+        // Lookup errors pass through unchanged.
+        for code in [ErrorCode::Busy, ErrorCode::Deadline, ErrorCode::QuorumLost] {
+            let mut sent = Error::new(code, "store said no");
+            sent.fields.push(toolaah_ports::FieldErr::new("x", "y"));
+            let (res, calls) = run(&[T1], Err(sent.clone()));
+            assert_eq!(res, Err(sent));
+            assert_eq!(calls, 1);
+        }
+
+        // Aadhaar last-4: exactly 4 ASCII digits; errors never echo the input.
+        assert_eq!(format!("{:?}", last4("0912")), "AadhaarLast4(\"0912\")");
+        for bad in [
+            "",
+            "123",
+            "12a4",
+            "123456789012",
+            "12345",
+            "１２３４",
+            " 1234",
+        ] {
+            let err = AadhaarLast4::parse(bad).unwrap_err();
+            assert_code(
+                &err,
+                ErrorCode::Validation,
+                "collector",
+                "aadhaar_last4_format",
+            );
+            // The only digit allowed is the `4` in the fixed rule name.
+            let text = error_text(&err).replace("aadhaar_last4_format", "");
+            assert!(
+                !text.chars().any(|c| c.is_ascii_digit()),
+                "input echoed: {text}"
+            );
+            assert!(
+                bad.is_empty() || !text.contains(bad),
+                "input echoed: {text}"
+            );
+        }
+        assert_eq!(std::mem::size_of::<AadhaarLast4>(), 4);
+        assert_eq!(LogisticsFirmId::new(5).get(), 5);
+        // Every failing path above made at most one lookup call; `FakeLookup` has no write method.
+    }
+}
