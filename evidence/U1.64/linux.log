@@ -1,0 +1,47 @@
+date: 2026-11-28T02:43:48Z
+uname -a: Linux prediator 6.6.87.2-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Thu Jun  5 18:30:46 UTC 2025 x86_64 x86_64 x86_64 GNU/Linux
+cargo --version: cargo 1.100.0 (3acc79c0c 2026-11-05)
+cargo nextest --version: cargo-nextest 0.9.152 (26ebeda79 2026-11-13)
+
+(cargo 'Compiling'/'Checking'/'Blocking' progress lines are omitted in this log)
+
+# RED: tests written first (commit bd16d44); src/edge was the U0.9 stub, no router.rs, read.rs or settings.rs
+$ cargo nextest run -p toolaah-api --locked -E 'test(/edge_read/)'
+error[E0432]: unresolved import `toolaah_api::edge::Problem`
+error[E0432]: unresolved import `toolaah_api::edge::AppState`
+error[E0432]: unresolved import `toolaah_api::router`
+error: could not compile `toolaah-api` (test "edge_read") due to 7 previous errors
+error: command `/home/dipen/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo '--color=auto' test --no-run '--message-format=json-render-diagnostics' '--package=toolaah-api' --locked` exited with code 101
+exit=101
+(the first RED run also flagged 4 test imports of toolaah_ports::Version; the tests were fixed to import toolaah_types::Version before the code was written)
+
+# GREEN
+$ cargo nextest run -p toolaah-api -E 'test(/edge_read/)'
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 18.71s
+────────────
+ Nextest run ID 15353ee4-2f5a-4be4-9af8-439ac9cd7867 with nextest profile: default
+    Starting 5 tests across 2 binaries (5 tests skipped)
+        PASS [   0.019s] (1/5) toolaah-api::edge_read errors::edge_read_errors_typed_zero_writes_problem_map
+        PASS [   0.023s] (2/5) toolaah-api::edge_read port::edge_read_implements_port_against_mock
+        PASS [   0.023s] (3/5) toolaah-api::edge_read fr_1::edge_read_at_fr_1_a
+        PASS [   0.032s] (4/5) toolaah-api::edge_read errors::edge_read_errors_typed_zero_writes
+        PASS [   0.041s] (5/5) toolaah-api::edge_read nfr_2::edge_read_at_nfr_2_a
+────────────
+     Summary [   0.042s] 5 tests run: 5 passed, 5 skipped
+(the 5 "skipped" are the r#gen::codegen_fixtures lib tests the edge_read filter does not select; no edge_read test is skipped)
+exit=0
+
+$ cargo clippy -p toolaah-api --all-targets -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 15.69s
+exit=0
+
+$ bash factory/checks.sh   (edge_read lines and the result)
+toolaah checks in /mnt/c/toolaah-wt/076-u1-64-m25-toolaah
+     Running tests/edge_read/main.rs (/home/dipen/.cargo-target/77/debug/build/toolaah-api/0a9dfa4c09424c0b/out/edge_read-0a9dfa4c09424c0b)
+test fr_1::edge_read_at_fr_1_a ... ok
+test port::edge_read_implements_port_against_mock ... ok
+test errors::edge_read_errors_typed_zero_writes_problem_map ... ok
+test errors::edge_read_errors_typed_zero_writes ... ok
+test nfr_2::edge_read_at_nfr_2_a ... ok
+toolaah checks passed
+exit=0
