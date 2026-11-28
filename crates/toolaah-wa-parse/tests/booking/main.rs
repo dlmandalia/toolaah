@@ -98,7 +98,10 @@ fn samples() -> Vec<(&'static str, Intent)> {
         ("1 peti -400 Usha Jwels", sell),
         ("5 peti buy -600 from JJPL WEDNESDAY delivery", buy),
         ("4 peti moon star -50 and Mcx price is 151982", with_mcx),
-        ("2 peti with GST price 180300 Parekh brothers Rajkot", outright),
+        (
+            "2 peti with GST price 180300 Parekh brothers Rajkot",
+            outright,
+        ),
         ("Mcx price 3 peti - 177008 , 1 peti - 176500", part_fix),
         ("mcx price 151982", fix),
         ("cancel Usha Jwels 2 peti", cancel),
@@ -119,8 +122,16 @@ fn at_fr_61_a_booking_deal_kinds_and_chat_unknown() {
         let got = ok(text);
         assert_eq!(got, expected, "{text:?}");
         assert_untouched(&got);
-        assert_eq!(ok(&text.to_uppercase()), recased(&expected, str::to_uppercase), "{text:?}");
-        assert_eq!(ok(&text.to_lowercase()), recased(&expected, str::to_lowercase), "{text:?}");
+        assert_eq!(
+            ok(&text.to_uppercase()),
+            recased(&expected, str::to_uppercase),
+            "{text:?}"
+        );
+        assert_eq!(
+            ok(&text.to_lowercase()),
+            recased(&expected, str::to_lowercase),
+            "{text:?}"
+        );
     }
 
     // Reply id is copied onto the fix (and every Ok result).
@@ -134,7 +145,10 @@ fn at_fr_61_a_booking_deal_kinds_and_chat_unknown() {
     }
 
     // Any whitespace run is one separator.
-    assert_eq!(ok("1\tpeti \n -400   Usha\r\nJwels"), ok("1 peti -400 Usha Jwels"));
+    assert_eq!(
+        ok("1\tpeti \n -400   Usha\r\nJwels"),
+        ok("1 peti -400 Usha Jwels")
+    );
 
     for chat in ["good morning", "ok thanks", "", "GOOD MORNING", "   \t\n"] {
         assert_eq!(parse(chat, &ctx()), Err(ParseErr::Unknown), "{chat:?}");
@@ -167,7 +181,11 @@ fn at_fr_7_a_booking_missing_party_or_price() {
 #[test]
 fn booking_word_variants() {
     // Every buy word sets Buy; an unsigned premium is positive.
-    for text in ["2 peti buy 300 JJPL", "2 peti purchase 300 JJPL", "2 peti 300 JJPL order confirmed"] {
+    for text in [
+        "2 peti buy 300 JJPL",
+        "2 peti purchase 300 JJPL",
+        "2 peti 300 JJPL order confirmed",
+    ] {
         let i = ok(text);
         assert_eq!(i.side, Some(Side::Buy), "{text:?}");
         assert_eq!(i.premium, paise(30_000), "{text:?}");
@@ -179,17 +197,35 @@ fn booking_word_variants() {
     assert_eq!(from.side, Some(Side::Buy));
     assert_eq!(from.party_raw.as_deref(), Some("Moon Star"));
     assert_eq!(ok("2 peti -100 from").party_raw, None);
+    let before_from = ok("2 peti kindly -100 from Moon Star");
+    assert_eq!(before_from.party_raw.as_deref(), Some("Moon Star"));
+    assert_eq!(before_from.premium, paise(-10_000));
     // `today delivery` is a hint; a weekday with no `delivery` stays in the party.
     let today = ok("1 peti -400 Usha today delivery");
     assert_eq!(today.delivery_hint.as_deref(), Some("today"));
     assert_eq!(today.party_raw.as_deref(), Some("Usha"));
-    assert_eq!(ok("1 peti -400 Monday Jewels").party_raw.as_deref(), Some("Monday Jewels"));
-    assert_eq!(ok("1 peti -400 Usha Friday").party_raw.as_deref(), Some("Usha Friday"));
+    assert_eq!(
+        ok("1 peti -400 Monday Jewels").party_raw.as_deref(),
+        Some("Monday Jewels")
+    );
+    assert_eq!(
+        ok("1 peti -400 Usha Friday").party_raw.as_deref(),
+        Some("Usha Friday")
+    );
     // `and` inside a party name stays; at its edge it goes.
-    assert_eq!(ok("1 peti Ram and Sons").party_raw.as_deref(), Some("Ram and Sons"));
-    assert_eq!(ok("1 peti and Usha -400").party_raw.as_deref(), Some("Usha"));
+    assert_eq!(
+        ok("1 peti Ram and Sons").party_raw.as_deref(),
+        Some("Ram and Sons")
+    );
+    assert_eq!(
+        ok("1 peti and Usha -400").party_raw.as_deref(),
+        Some("Usha")
+    );
     // The party may come before the booking.
-    assert_eq!(ok("Usha Jwels 1 peti -400").party_raw.as_deref(), Some("Usha Jwels"));
+    assert_eq!(
+        ok("Usha Jwels 1 peti -400").party_raw.as_deref(),
+        Some("Usha Jwels")
+    );
     // Booking with mcx and no `is`.
     let m = ok("4 peti -50 mcx price 151982 moon");
     assert_eq!(m.mcx, paise(15_198_200));
@@ -201,7 +237,10 @@ fn booking_word_variants() {
     assert_eq!(c.side, None);
     // Part fix with the dash joined to the price and commas joined to tokens.
     let f = ok("mcx price is 3 peti -177008, 1 peti 176500");
-    assert_eq!(f.fix_lines, Some(vec![line(3, 17_700_800), line(1, 17_650_000)]));
+    assert_eq!(
+        f.fix_lines,
+        Some(vec![line(3, 17_700_800), line(1, 17_650_000)])
+    );
     assert_eq!(f.mcx, None);
 }
 
@@ -271,7 +310,7 @@ impl WaParse for Booking {
 #[test]
 fn booking_implements_port_against_mock() {
     let mut mock = MockWaParse::new();
-    mock.expect_parse().returning(|text, ctx| parse(text, ctx));
+    mock.expect_parse().returning(parse);
     let ports: [&dyn WaParse; 2] = [&mock, &Booking];
     let c = reply_ctx("q9");
     for port in ports {
@@ -289,9 +328,16 @@ fn booking_hot_path_100pct_lines() {
         assert_eq!(ok(text), expected, "{text:?}");
     }
     assert_eq!(ok("1 peti -400").party_raw, None);
-    assert_eq!(ok("2 peti buy 300 from X").side, Some(Side::Buy));
+    let from = ok("2 peti buy 300 pls from X");
+    assert_eq!(from.side, Some(Side::Buy));
+    assert_eq!(from.party_raw.as_deref(), Some("X"));
     assert_eq!(ok("2 peti 300 order confirmed").side, Some(Side::Buy));
-    assert_eq!(ok("1 peti -400 Usha today delivery").delivery_hint.as_deref(), Some("today"));
+    assert_eq!(
+        ok("1 peti -400 Usha today delivery")
+            .delivery_hint
+            .as_deref(),
+        Some("today")
+    );
     assert_eq!(ok(&part_fix(16)).fix_lines.map(|l| l.len()), Some(16));
     for text in [
         "",
@@ -313,20 +359,27 @@ fn booking_hot_path_100pct_lines() {
         assert_eq!(parse(text, &ctx()), Err(ParseErr::Unknown), "{text:?}");
     }
     assert_eq!(parse(&part_fix(17), &ctx()), Err(ParseErr::Unknown));
-    assert_eq!(parse(&"1 peti ".repeat(600), &ctx()), Err(ParseErr::Unknown));
+    assert_eq!(
+        parse(&"1 peti ".repeat(600), &ctx()),
+        Err(ParseErr::Unknown)
+    );
 }
 
 fn any_ctx() -> impl Strategy<Value = ParseCtx> {
-    (any::<String>(), any::<String>(), proptest::option::of(any::<String>()), any::<bool>()).prop_map(
-        |(chat_jid, sender, reply, edited)| {
+    (
+        any::<String>(),
+        any::<String>(),
+        proptest::option::of(any::<String>()),
+        any::<bool>(),
+    )
+        .prop_map(|(chat_jid, sender, reply, edited)| {
             let mut c = ParseCtx::default();
             c.chat_jid = chat_jid;
             c.sender = sender;
             c.reply_to_msg_id = reply;
             c.edited = edited;
             c
-        },
-    )
+        })
 }
 
 fn any_text() -> impl Strategy<Value = String> {
