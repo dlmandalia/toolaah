@@ -1,0 +1,82 @@
+date: 2026-11-27T20:57:47Z
+os: Microsoft Windows NT 10.0.26300.0 / Microsoft Windows 11 Home Single Language
+shell: Windows PowerShell 5.1.26100.10068
+
+PS> Set-Location C:\toolaah-wt\015-u1-4-m03-toolaah
+PS> where.exe cargo
+INFO: Could not find files for the given pattern(s).
+exit=1
+
+WINDOWS-GAP: no Rust toolchain on Windows host
+(native cargo cannot run; the issue's commands run in WSL from PowerShell below, as in evidence/U0.7/windows.log)
+(compose.test.yml is not in the repo, defects.md D3)
+
+PS> wsl -d Ubuntu -- bash -lc "cd /mnt/c/toolaah-wt/015-u1-4-m03-toolaah && cargo nextest run -p toolaah-idem -E 'test(/idem/)'"
+warning: unused dependency `tokio`
+  --> crates/toolaah-idem/Cargo.toml:12:1
+   |
+12 | tokio = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `tokio`
+help: to still use for development builds, move to `dev-dependencies`
+warning: `toolaah-idem` (manifest) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5m 31s
+────────────
+ Nextest run ID 9647250f-2bb9-4d76-a7bd-079e3f784859 with nextest profile: default
+    Starting 11 tests across 2 binaries
+        PASS [   0.194s] ( 1/11) toolaah-idem::idem idem_m03::idem_constants
+        PASS [   0.208s] ( 2/11) toolaah-idem::idem idem_m03::idem_replays_asked_and_failed_without_writes
+        PASS [   0.223s] ( 3/11) toolaah-idem::idem idem_m03::idem_errors_typed_zero_writes
+        PASS [   0.228s] ( 4/11) toolaah-idem::idem idem_m03::idem_claim_never_takes_over
+        PASS [   0.227s] ( 5/11) toolaah-idem::idem idem_m03::at_fr_11_a
+        PASS [   0.223s] ( 6/11) toolaah-idem::idem idem_m03::idem_key_rules
+        PASS [   0.228s] ( 7/11) toolaah-idem::idem idem_m03::at_nfr_17_a
+        PASS [   0.231s] ( 8/11) toolaah-idem::idem idem_m03::at_nfr_25_a
+        PASS [   0.220s] ( 9/11) toolaah-idem::idem idem_m03::idem_service_is_port_object
+        PASS [   0.225s] (10/11) toolaah-idem::idem idem_m03::idem_lease_overflow_is_validation
+        PASS [   0.248s] (11/11) toolaah-idem::idem idem_m03::idem_implements_port_against_mock
+────────────
+     Summary [   0.276s] 11 tests run: 11 passed, 0 skipped
+exit=0
+
+PS> wsl -d Ubuntu -- bash -lc "cd /mnt/c/toolaah-wt/015-u1-4-m03-toolaah && cargo nextest list -p toolaah-idem -E 'test(/idem/)'"
+warning: unused dependency `tokio`
+  --> crates/toolaah-idem/Cargo.toml:12:1
+   |
+12 | tokio = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `tokio`
+help: to still use for development builds, move to `dev-dependencies`
+warning: `toolaah-idem` (manifest) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 58s
+toolaah-idem::idem idem_m03::at_fr_11_a
+toolaah-idem::idem idem_m03::at_nfr_17_a
+toolaah-idem::idem idem_m03::at_nfr_25_a
+toolaah-idem::idem idem_m03::idem_claim_never_takes_over
+toolaah-idem::idem idem_m03::idem_constants
+toolaah-idem::idem idem_m03::idem_errors_typed_zero_writes
+toolaah-idem::idem idem_m03::idem_implements_port_against_mock
+toolaah-idem::idem idem_m03::idem_key_rules
+toolaah-idem::idem idem_m03::idem_lease_overflow_is_validation
+toolaah-idem::idem idem_m03::idem_replays_asked_and_failed_without_writes
+toolaah-idem::idem idem_m03::idem_service_is_port_object
+exit=0
+
+PS> wsl -d Ubuntu -- bash -lc "cd /mnt/c/toolaah-wt/015-u1-4-m03-toolaah && cargo clippy -p toolaah-idem --all-targets -- -D warnings"
+warning: unused dependency `tokio`
+  --> crates/toolaah-idem/Cargo.toml:12:1
+   |
+12 | tokio = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `tokio`
+help: to still use for development builds, move to `dev-dependencies`
+warning: `toolaah-idem` (manifest) generated 1 warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1m 57s
+exit=0
+
