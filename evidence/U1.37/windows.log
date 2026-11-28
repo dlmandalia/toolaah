@@ -1,0 +1,78 @@
+date: 2026-11-27T22:00:05Z
+os: Microsoft Windows NT 10.0.26300.0 / Microsoft Windows 11 Home Single Language
+shell: Windows PowerShell 5.1.26100.10068
+commit: 49e8ed8
+
+PS> where.exe cargo
+INFO: Could not find files for the given pattern(s).
+exit=1
+
+WINDOWS-GAP: no Rust toolchain on Windows host
+(native cargo cannot run; the commands run in WSL from PowerShell below, as in evidence/U1.7/windows.log and
+ evidence/U0.10/windows.log. The native Windows run is the windows-latest leg of .github/workflows/ci.yml on the PR,
+ which runs cargo clippy --workspace --all-targets and cargo test --workspace, including the delivery test target.
+ cargo nextest is not installed; 'cargo test -p toolaah-vault --test delivery delivery' selects the same three tests.
+ cargo 'Compiling'/'Checking'/'Blocking' lines are omitted.)
+
+PS> Set-Location C:\toolaah-wt\048-u1-37-m17-toolaah
+
+# RED: src/delivery/mod.rs set back to the U0.9 stub (git show origin/main:crates/toolaah-vault/src/delivery/mod.rs)
+PS> wsl -d Ubuntu --cd /mnt/c/toolaah-wt/048-u1-37-m17-toolaah -- bash -lc 'cargo test -p toolaah-vault --locked --test delivery delivery'
+error[E0432]: unresolved import `toolaah_vault::delivery::SendRequest`
+ --> crates/toolaah-vault/tests/delivery/at_fr_92.rs:5:5
+  |
+5 | use toola...quest;
+  |     ^^^^^...-----
+  |                              |
+  |                              no `SendRequest` in `delivery`
+
+error[E0432]: unresolved import `toolaah_vault::delivery::VaultRecord`
+ --> crates/toolaah-vault/tests/delivery/errors.rs:4:5
+  |
+4 | use toola...ecord;
+  |     ^^^^^...-----
+  |                              |
+  |                              no `VaultRecord` in `delivery`
+
+error[E0432]: unresolved imports `toolaah_vault::delivery::Delivery`, `toolaah_vault::delivery::SendRequest`
+ --> crates/toolaah-vault/tests/delivery/port.rs:7:31
+  |
+7 | ...::{Delivery, SendRequest};
+  |       ^^^^^^^^  ^^^^^^^^^^^ no `SendRequest` in `delivery`
+  |       |
+  |       no `Delivery` in `delivery`
+
+error[E0432]: unresolved imports `toolaah_vault::delivery::Delivery`, `toolaah_vault::delivery::MethodCfg`, `toolaah_vault::delivery::PackSender`, `toolaah_vault::delivery::SendRequest`, `toolaah_vault::delivery::VaultLookup`, `toolaah_vault::delivery::VaultRecord`
+  --> crates/toolaah-vault/tests/delivery/main.rs:20:5
+   |
+20 |     Delivery, MethodCfg, PackSender, SendRequest, VaultLookup, VaultRecord,
+   |     ^^^^^^^^  ^^^^^^^^^  ^^^^^^^^^^  ^^^^^^^^^^^  ^^^^^^^^^^^  ^^^^^^^^^^^ no `VaultRecord` in `delivery`
+   |     |         |          |           |            |
+   |     |         |          |           |            no `VaultLookup` in `delivery`
+   |     |         |          |           no `SendRequest` in `delivery`
+   |     |         |          no `PackSender` in `delivery`
+   |     |         no `MethodCfg` in `delivery`
+   |     no `Delivery` in `delivery`
+
+For more information about this error, try `rustc --explain E0432`.
+error: could not compile `toolaah-vault` (test "delivery") due to 4 previous errors
+exit=101
+
+# GREEN: src/delivery/mod.rs restored (git checkout)
+PS> wsl -d Ubuntu --cd /mnt/c/toolaah-wt/048-u1-37-m17-toolaah -- bash -lc 'cargo test -p toolaah-vault --locked --test delivery delivery'
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 15s
+     Running tests/delivery/main.rs (target/debug/build/toolaah-vault/5d74fc348ddaa585/out/delivery-5d74fc348ddaa585)
+
+running 3 tests
+test at_fr_92::delivery_at_fr_92_a_each_vault_own_method ... ok
+test errors::delivery_errors_typed_zero_writes ... ok
+test port::delivery_implements_port_against_mock ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+exit=0
+
+PS> wsl -d Ubuntu --cd /mnt/c/toolaah-wt/048-u1-37-m17-toolaah -- bash -lc 'cargo clippy -p toolaah-vault --all-targets --locked -- -D warnings'
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 34.29s
+exit=0
+
