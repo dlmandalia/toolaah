@@ -1,0 +1,30 @@
+date: 2026-11-28T05:17:52Z
+os: Microsoft Windows NT 10.0.26300.0 / Microsoft Windows 11 Home Single Language
+shell: Windows PowerShell 5.1.26100.10068
+
+PS> where.exe cargo
+INFO: Could not find files for the given pattern(s).
+exit=1
+
+WINDOWS-GAP: no Rust toolchain on the Windows host (same as evidence/U0.10/windows.log).
+The same nextest command runs in WSL2 from PowerShell below; WSL2 counts as the Windows host.
+cargo-nextest is installed, so no cargo test substitution was needed.
+(Compiling/Checking lines and the pre-existing axum/sha2 'unused dependency' manifest warnings are omitted)
+
+# RED: copy of this branch at the test commit with src/local/mod.rs reset to the U0.9 stub (/tmp/u178-red)
+PS> wsl -d Ubuntu -- bash -l /tmp/u178/win-red.sh   # cd /tmp/u178-red; cargo nextest run ...
+$ cargo nextest run -p toolaah-ai-adapter --locked -E 'test(/local/)'
+error[E0432]: unresolved imports `toolaah_ai_adapter::local::Failure`, `toolaah_ai_adapter::local::HttpReply`, `toolaah_ai_adapter::local::LocalConfig`, `toolaah_ai_adapter::local::LocalProvider`, `toolaah_ai_adapter::local::LocalRequest`, `toolaah_ai_adapter::local::LocalResult`, `toolaah_ai_adapter::local::LocalStep`, `toolaah_ai_adapter::local::MAX_BODY`, `toolaah_ai_adapter::local::PROVIDER`, `toolaah_ai_adapter::local::ProviderKind`, `toolaah_ai_adapter::local::Transport`, `toolaah_ai_adapter::local::TransportError`, `toolaah_ai_adapter::local::TransportFuture`
+error: could not compile `toolaah-ai-adapter` (test "local") due to 1 previous error
+error: command `/home/dipen/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo '--color=auto' test --no-run '--message-format=json-render-diagnostics' '--package=toolaah-ai-adapter' --locked` exited with code 101
+exit=101
+
+# GREEN
+PS> wsl -d Ubuntu -- bash -l /tmp/u178/win-green.sh   # cd /mnt/c/toolaah-wt/090-u1-78-m29-adapter; cargo nextest run ...
+$ cargo nextest run -p toolaah-ai-adapter --locked -E 'test(/local/)'
+    Starting 3 tests across 6 binaries (17 tests skipped)
+        PASS [   0.167s] (1/3) toolaah-ai-adapter::local local::local_errors_typed_zero_writes
+        PASS [   0.210s] (2/3) toolaah-ai-adapter::local local::local_implements_port_against_mock
+        PASS [   0.244s] (3/3) toolaah-ai-adapter::local local::at_fr_120_a
+     Summary [   0.245s] 3 tests run: 3 passed, 17 skipped
+exit=0
