@@ -1,0 +1,26 @@
+date: 2026-11-27T19:55:17Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS (WSL2)
+rustc: rustc 1.100.0 (0ef1bc386 2026-11-09)
+note: cargo nextest is not installed on this host; 'cargo test -p toolaah-commodity --test units' runs the same tests/units target, every test path contains 'units' (the -E 'test(/units/)' filter)
+
+$ cargo test -p toolaah-commodity --test units
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 17.87s
+     Running tests/units/main.rs (/home/dipen/.cargo-target/22/debug/build/toolaah-commodity/f4c135e26131e2c0/out/units-f4c135e26131e2c0)
+
+running 8 tests
+test units_fr::at_fr_38_a ... ok
+test units_fr::at_fr_77_a ... ok
+test units_port::units_errors_typed_zero_writes ... ok
+test units_port::units_implements_port_against_mock ... ok
+test units_fr::units_int_tokens_sees_separators ... ok
+test units_fr::at_fr_97_a ... ok
+test units_fr::at_fr_39_a ... ok
+test units_fr::at_fr_34_a ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+exit=0
+
+$ cargo clippy -p toolaah-commodity --all-targets -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 10.45s
+exit=0
