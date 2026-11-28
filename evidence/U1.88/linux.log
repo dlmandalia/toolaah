@@ -1,0 +1,262 @@
+commit: a3f8f96 (factory/102-u1-88-m32-ui); red = f84a4a1 (tests only)
+(Run in a Linux-native ext4 mirror at ~/.toolaah-factory/tmp/102/ui-mirror holding toolaah-ui/ (own npm ci) plus the two contract files the tests read: contracts/fixtures/prd/fr-45-rounding.json, contracts/openapi/core-v1.yaml. In the /mnt/c worktree the same command was attempted several times on this host (load 35-49, kitchen merge-cpu-freeze.sh SIGSTOPs build-stage trees) and vitest failed to start its fork workers within 60s ('[vitest-pool-runner]: Timeout waiting for worker to respond', no test ran). The worktree red run that did start is appended at the end. The worktree's full factory/checks.sh result is recorded in build.md.)
+
+date: 2026-11-28T07:18:05Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 GNU/Linux / Ubuntu 24.04.4 LTS (WSL2)
+node: v22.23.5  npm: 10.9.9
+$ npm --prefix toolaah-ui ci --prefer-offline
+
+added 132 packages in 33s
+exit=0
+
+# RED run: toolaah-ui/src/lib removed (tests only, as at commit f84a4a1)
+date: 2026-11-28T07:18:39Z
+$ npm --prefix toolaah-ui test -- lib
+
+> toolaah-ui@0.1.0 test
+> vitest run lib
+
+
+ RUN  v5.1.2 /home/dipen/.toolaah-factory/tmp/102/ui-mirror/toolaah-ui
+
+ ❯ tests/lib/lib_ui_fidelity_vs_design_prototype.test.ts (0 test)
+ ❯ tests/lib/AT-FR-45-a.test.ts (0 test)
+ ❯ tests/lib/lib_implements_port_against_mock.test.ts (0 test)
+ ❯ tests/lib/lib_errors_typed_zero_writes.test.ts (0 test)
+ ❯ tests/lib/AT-FR-34-a.test.ts (0 test)
+ ❯ tests/lib/AT-FR-77-a.test.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/lib/AT-FR-34-a.test.ts [ tests/lib/AT-FR-34-a.test.ts ]
+Error: Failed to resolve import "../../src/lib" from "tests/lib/AT-FR-34-a.test.ts". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /home/dipen/.toolaah-factory/tmp/102/ui-mirror/toolaah-ui/tests/lib/AT-FR-34-a.test.ts:2:36
+  1  |  import { describe, expect, it } from "vitest";
+  2  |  import { LibError, formatQty } from "../../src/lib";
+     |                                       ^
+  3  |  import { gold, libSources, silver } from "./fixtures";
+  4  |  describe("AT-FR-34-a", () => {
+ ❯ TransformPluginContext._formatLog node_modules/vite/dist/node/chunks/config.js:29250:43
+ ❯ TransformPluginContext.error node_modules/vite/dist/node/chunks/config.js:29247:14
+ ❯ normalizeUrl node_modules/vite/dist/node/chunks/config.js:27370:18
+ ❯ node_modules/vite/dist/node/chunks/config.js:27428:32
+ ❯ TransformPluginContext.transform node_modules/vite/dist/node/chunks/config.js:27396:4
+ ❯ EnvironmentPluginContainer.transform node_modules/vite/dist/node/chunks/config.js:29048:14
+ ❯ loadAndTransform node_modules/vite/dist/node/chunks/config.js:22914:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL  tests/lib/AT-FR-45-a.test.ts [ tests/lib/AT-FR-45-a.test.ts ]
+Error: Failed to resolve import "../../src/lib" from "tests/lib/AT-FR-45-a.test.ts". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /home/dipen/.toolaah-factory/tmp/102/ui-mirror/toolaah-ui/tests/lib/AT-FR-45-a.test.ts:2:56
+  1  |  import { describe, expect, it } from "vitest";
+  2  |  import { formatMoney, formatRoundOff, roundRupee } from "../../src/lib";
+     |                                                           ^
+  3  |  import { readRepoFile } from "./fixtures";
+  4  |  describe("AT-FR-45-a", () => {
+ ❯ TransformPluginContext._formatLog node_modules/vite/dist/node/chunks/config.js:29250:43
+ ❯ TransformPluginContext.error node_modules/vite/dist/node/chunks/config.js:29247:14
+ ❯ normalizeUrl node_modules/vite/dist/node/chunks/config.js:27370:18
+ ❯ node_modules/vite/dist/node/chunks/config.js:27428:32
+ ❯ TransformPluginContext.transform node_modules/vite/dist/node/chunks/config.js:27396:4
+ ❯ EnvironmentPluginContainer.transform node_modules/vite/dist/node/chunks/config.js:29048:14
+ ❯ loadAndTransform node_modules/vite/dist/node/chunks/config.js:22914:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+ FAIL  tests/lib/AT-FR-77-a.test.ts [ tests/lib/AT-FR-77-a.test.ts ]
+Error: Failed to resolve import "../../src/lib" from "tests/lib/AT-FR-77-a.test.ts". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /home/dipen/.toolaah-factory/tmp/102/ui-mirror/toolaah-ui/tests/lib/AT-FR-77-a.test.ts:2:79
+  1  |  import { describe, expect, it } from "vitest";
+  2  |  import { LibError, formatMoney, rateLabel, roundExactRupee, valueAtRate } from "../../src/lib";
+     |                                                                                  ^
+  3  |  import { gold, silver } from "./fixtures";
+  4  |  function codeOf(fn) {
+ ❯ TransformPluginContext._formatLog node_modules/vite/dist/node/chunks/config.js:29250:43
+ ❯ TransformPluginContext.error node_modules/vite/dist/node/chunks/config.js:29247:14
+ ❯ normalizeUrl node_modules/vite/dist/node/chunks/config.js:27370:18
+ ❯ node_modules/vite/dist/node/chunks/config.js:27428:32
+ ❯ TransformPluginContext.transform node_modules/vite/dist/node/chunks/config.js:27396:4
+ ❯ EnvironmentPluginContainer.transform node_modules/vite/dist/node/chunks/config.js:29048:14
+ ❯ loadAndTransform node_modules/vite/dist/node/chunks/config.js:22914:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+
+ FAIL  tests/lib/lib_errors_typed_zero_writes.test.ts [ tests/lib/lib_errors_typed_zero_writes.test.ts ]
+Error: Failed to resolve import "../../src/lib" from "tests/lib/lib_errors_typed_zero_writes.test.ts". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /home/dipen/.toolaah-factory/tmp/102/ui-mirror/toolaah-ui/tests/lib/lib_errors_typed_zero_writes.test.ts:12:7
+  9  |    roundRupee,
+  10 |    valueAtRate
+  11 |  } from "../../src/lib";
+     |          ^
+  12 |  import { gold, silver } from "./fixtures";
+  13 |  const cases = [
+ ❯ TransformPluginContext._formatLog node_modules/vite/dist/node/chunks/config.js:29250:43
+ ❯ TransformPluginContext.error node_modules/vite/dist/node/chunks/config.js:29247:14
+ ❯ normalizeUrl node_modules/vite/dist/node/chunks/config.js:27370:18
+ ❯ node_modules/vite/dist/node/chunks/config.js:27428:32
+ ❯ TransformPluginContext.transform node_modules/vite/dist/node/chunks/config.js:27396:4
+ ❯ EnvironmentPluginContainer.transform node_modules/vite/dist/node/chunks/config.js:29048:14
+ ❯ loadAndTransform node_modules/vite/dist/node/chunks/config.js:22914:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯
+
+ FAIL  tests/lib/lib_implements_port_against_mock.test.ts [ tests/lib/lib_implements_port_against_mock.test.ts ]
+Error: Failed to resolve import "../../src/lib" from "tests/lib/lib_implements_port_against_mock.test.ts". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /home/dipen/.toolaah-factory/tmp/102/ui-mirror/toolaah-ui/tests/lib/lib_implements_port_against_mock.test.ts:14:7
+  9  |    roundRupee,
+  10 |    valueAtRate
+  11 |  } from "../../src/lib";
+     |          ^
+  12 |  import { gold, readRepoFile } from "./fixtures";
+  13 |  describe("lib_implements_port_against_mock", () => {
+ ❯ TransformPluginContext._formatLog node_modules/vite/dist/node/chunks/config.js:29250:43
+ ❯ TransformPluginContext.error node_modules/vite/dist/node/chunks/config.js:29247:14
+ ❯ normalizeUrl node_modules/vite/dist/node/chunks/config.js:27370:18
+ ❯ node_modules/vite/dist/node/chunks/config.js:27428:32
+ ❯ TransformPluginContext.transform node_modules/vite/dist/node/chunks/config.js:27396:4
+ ❯ EnvironmentPluginContainer.transform node_modules/vite/dist/node/chunks/config.js:29048:14
+ ❯ loadAndTransform node_modules/vite/dist/node/chunks/config.js:22914:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯
+
+ FAIL  tests/lib/lib_ui_fidelity_vs_design_prototype.test.ts [ tests/lib/lib_ui_fidelity_vs_design_prototype.test.ts ]
+Error: Failed to resolve import "../../src/lib" from "tests/lib/lib_ui_fidelity_vs_design_prototype.test.ts". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /home/dipen/.toolaah-factory/tmp/102/ui-mirror/toolaah-ui/tests/lib/lib_ui_fidelity_vs_design_prototype.test.ts:2:51
+  1  |  import { describe, expect, it } from "vitest";
+  2  |  import { formatMoney, formatRate, rateLabel } from "../../src/lib";
+     |                                                      ^
+  3  |  import { gold, silver } from "./fixtures";
+  4  |  describe("lib_ui_fidelity_vs_design_prototype", () => {
+ ❯ TransformPluginContext._formatLog node_modules/vite/dist/node/chunks/config.js:29250:43
+ ❯ TransformPluginContext.error node_modules/vite/dist/node/chunks/config.js:29247:14
+ ❯ normalizeUrl node_modules/vite/dist/node/chunks/config.js:27370:18
+ ❯ node_modules/vite/dist/node/chunks/config.js:27428:32
+ ❯ TransformPluginContext.transform node_modules/vite/dist/node/chunks/config.js:27396:4
+ ❯ EnvironmentPluginContainer.transform node_modules/vite/dist/node/chunks/config.js:29048:14
+ ❯ loadAndTransform node_modules/vite/dist/node/chunks/config.js:22914:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯
+
+
+ Test Files  6 failed (6)
+      Tests  no tests
+   Start at  12:48:40
+   Duration  1.70s (environment 99%, worker 1%)
+
+exit=1
+
+$ npm --prefix toolaah-ui run build
+
+> toolaah-ui@0.1.0 build
+> vite build
+
+vite v7.3.8 building client environment for production...
+transforming...
+✓ 28 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                  0.32 kB │ gzip:  0.23 kB
+dist/assets/index-D8gIruiX.js  222.60 kB │ gzip: 69.33 kB
+✓ built in 2.56s
+exit=0
+
+# GREEN run: toolaah-ui/src/lib present (commit a3f8f96)
+date: 2026-11-28T07:18:46Z
+$ npm --prefix toolaah-ui test -- lib
+
+> toolaah-ui@0.1.0 test
+> vitest run lib
+
+
+ RUN  v5.1.2 /home/dipen/.toolaah-factory/tmp/102/ui-mirror/toolaah-ui
+
+
+ Test Files  6 passed (6)
+      Tests  19 passed (19)
+   Start at  12:48:47
+   Duration  2.03s (environment 70%, transform 24%, import 4%, tests 1%, worker 1%)
+
+exit=0
+
+$ npm --prefix toolaah-ui test -- lib --reporter=verbose
+
+> toolaah-ui@0.1.0 test
+> vitest run lib --reporter=verbose
+
+
+ RUN  v5.1.2 /home/dipen/.toolaah-factory/tmp/102/ui-mirror/toolaah-ui
+
+ ✓ tests/lib/lib_ui_fidelity_vs_design_prototype.test.ts > lib_ui_fidelity_vs_design_prototype > produces the prototype money and rate strings 6ms
+ ✓ tests/lib/lib_ui_fidelity_vs_design_prototype.test.ts > lib_ui_fidelity_vs_design_prototype > produces the prototype metal labels 1ms
+ ✓ tests/lib/AT-FR-34-a.test.ts > AT-FR-34-a > formats quantities with the descriptor's base unit and display_dp 5ms
+ ✓ tests/lib/AT-FR-34-a.test.ts > AT-FR-34-a > takes the suffix from the descriptor, not the code 1ms
+ ✓ tests/lib/AT-FR-34-a.test.ts > AT-FR-34-a > shows extra digits beyond display_dp instead of rounding 1ms
+ ✓ tests/lib/AT-FR-34-a.test.ts > AT-FR-34-a > raises UNIT_MISMATCH when the qty unit is not the base unit 1ms
+ ✓ tests/lib/AT-FR-34-a.test.ts > AT-FR-34-a > has no unit or metal literal in src/lib 5ms
+ ✓ tests/lib/lib_errors_typed_zero_writes.test.ts > lib_errors_typed_zero_writes > throws only LibError with the right code and never fetches or writes storage 16ms
+ ✓ tests/lib/AT-FR-77-a.test.ts > AT-FR-77-a > prices 100 g at 70000/10 g as 7,00,000 11ms
+ ✓ tests/lib/AT-FR-77-a.test.ts > AT-FR-77-a > prices a kg quantity per kg 1ms
+ ✓ tests/lib/AT-FR-77-a.test.ts > AT-FR-77-a > keeps sub-paise exact in lowest terms and rounds once 2ms
+ ✓ tests/lib/AT-FR-77-a.test.ts > AT-FR-77-a > labels the rate basis 1ms
+ ✓ tests/lib/AT-FR-77-a.test.ts > AT-FR-77-a > rejects a zero or negative basis 4ms
+ ✓ tests/lib/lib_implements_port_against_mock.test.ts > lib_implements_port_against_mock > formats a wire-shaped trade with no server 8ms
+ ✓ tests/lib/lib_implements_port_against_mock.test.ts > lib_implements_port_against_mock > names every pricing_type in contracts/openapi/core-v1.yaml 6ms
+ ✓ tests/lib/AT-FR-45-a.test.ts > AT-FR-45-a > matches every case in contracts/fixtures/prd/fr-45-rounding.json 7ms
+ ✓ tests/lib/AT-FR-45-a.test.ts > AT-FR-45-a > rounds negative halves away from zero like Money::round_rupee 1ms
+ ✓ tests/lib/AT-FR-45-a.test.ts > AT-FR-45-a > shows the round-off with a sign and two decimals 1ms
+ ✓ tests/lib/AT-FR-45-a.test.ts > AT-FR-45-a > shows paise only when non-zero 1ms
+
+ Test Files  6 passed (6)
+      Tests  19 passed (19)
+   Start at  12:48:50
+   Duration  1.46s (environment 90%, import 4%, transform 3%, tests 2%, worker 1%)
+
+exit=0
+
+$ (cd toolaah-ui && npx tsc --noEmit -p .)
+exit=0
+
+$ npm --prefix toolaah-ui run build
+
+> toolaah-ui@0.1.0 build
+> vite build
+
+vite v7.3.8 building client environment for production...
+transforming...
+✓ 28 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                  0.32 kB │ gzip:  0.23 kB
+dist/assets/index-D8gIruiX.js  222.60 kB │ gzip: 69.33 kB
+✓ built in 2.02s
+exit=0
+
+===== worktree red run (/mnt/c, tests only, src/lib absent) =====
+date: 2026-11-28T05:52:15Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 GNU/Linux / Ubuntu 24.04.4 LTS (WSL2)
+node: v22.23.5
+npm: 10.9.9
+
+# RED run: tests written, toolaah-ui/src/lib not yet present
+ FAIL  tests/lib/AT-FR-34-a.test.ts [ tests/lib/AT-FR-34-a.test.ts ]
+Error: Failed to resolve import "../../src/lib" from "tests/lib/AT-FR-34-a.test.ts". Does the file exist?
+ FAIL  tests/lib/AT-FR-45-a.test.ts [ tests/lib/AT-FR-45-a.test.ts ]
+Error: Failed to resolve import "../../src/lib" from "tests/lib/AT-FR-45-a.test.ts". Does the file exist?
+ FAIL  tests/lib/AT-FR-77-a.test.ts [ tests/lib/AT-FR-77-a.test.ts ]
+Error: Failed to resolve import "../../src/lib" from "tests/lib/AT-FR-77-a.test.ts". Does the file exist?
+ FAIL  tests/lib/lib_errors_typed_zero_writes.test.ts [ tests/lib/lib_errors_typed_zero_writes.test.ts ]
+Error: Failed to resolve import "../../src/lib" from "tests/lib/lib_errors_typed_zero_writes.test.ts". Does the file exist?
+ FAIL  tests/lib/lib_implements_port_against_mock.test.ts [ tests/lib/lib_implements_port_against_mock.test.ts ]
+Error: Failed to resolve import "../../src/lib" from "tests/lib/lib_implements_port_against_mock.test.ts". Does the file exist?
+ FAIL  tests/lib/lib_ui_fidelity_vs_design_prototype.test.ts [ tests/lib/lib_ui_fidelity_vs_design_prototype.test.ts ]
+Error: Failed to resolve import "../../src/lib" from "tests/lib/lib_ui_fidelity_vs_design_prototype.test.ts". Does the file exist?
+ Test Files  6 failed (6)
+      Tests  no tests
+exit=1
