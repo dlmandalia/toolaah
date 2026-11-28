@@ -22,11 +22,47 @@ use crate::error::{Error, ErrorCode};
 
 /// Opaque, object-safe transaction handle from `Db::tx`; no `sqlx` type crosses the port. Dropping it
 /// without `commit` rolls back (03-hld-modules §2 M01; 04-lld/00-error-codes §3 single-txn rollback).
+/// One bound statement parameter on [`Tx`]. No `sqlx` type crosses the port.
+/// (`I64` / `Text` / `Bool` cover the statements U1.1 issues through the adapter.)
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Param {
+    /// `bigint`.
+    I64(i64),
+    /// `text` (static or owned; no sqlx type).
+    Text(std::borrow::Cow<'static, str>),
+    /// `boolean`.
+    Bool(bool),
+}
+
 #[cfg_attr(feature = "mock", mockall::automock)]
 #[async_trait]
 pub trait Tx: Send {
     /// Commits; returns at COMMIT return, which is the ack point (04-lld/02-w2-core-bin §1 ack rule).
     async fn commit(self: Box<Self>) -> Result<(), Error>;
+
+    /// Runs one statement with bound parameters; returns the affected row count.
+    /// Default is `INTERNAL`: only the database adapter implements this.
+    async fn execute(&mut self, sql: &'static str, params: &[Param]) -> Result<u64, Error> {
+        let _ = (sql, params);
+        Err(Error::new(
+            ErrorCode::Internal,
+            "Tx::execute is implemented only by the database adapter",
+        ))
+    }
+
+    /// Runs one query; returns column 0 of the first row as `bigint`, or `None`.
+    /// Default is `INTERNAL`: only the database adapter implements this.
+    async fn fetch_i64(
+        &mut self,
+        sql: &'static str,
+        params: &[Param],
+    ) -> Result<Option<i64>, Error> {
+        let _ = (sql, params);
+        Err(Error::new(
+            ErrorCode::Internal,
+            "Tx::fetch_i64 is implemented only by the database adapter",
+        ))
+    }
 }
 
 /// M01 port: `Db::tx()`, quorum probe (03-hld-modules §2 M01).
