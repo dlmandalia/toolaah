@@ -1,0 +1,314 @@
+/**
+ * M31 outbox unit (U1.85): long-poll `GET /wa/outbox`, send each item through GOWA,
+ * then `POST /wa/outbox/{id}/ack` (contracts/openapi/paths/wa.yaml; WaBridge::outbox/ack).
+ * Every dependency is injected. Errors come back as typed values (contracts/errors.toml);
+ * nothing is thrown out of `pollOnce` or `run`.
+ */
+
+/** `wait_ms` on every long-poll; the contract maximum (paths/wa.yaml). */
+export const WAIT_MS = 25000;
+/** Sends in flight per page (04-lld/01-budgets-edge.md row M31). */
+export const MAX_IN_FLIGHT = 16;
+
+const KINDS = ['reply', 'react', 'file', 'holding'] as const;
+export type WaOutboxKind = (typeof KINDS)[number];
+
+/** One outbox item (paths/wa.yaml `getWaOutbox` 200). */
+export interface WaOutboxItem {
+  id: number;
+  chat_jid: string;
+  kind: WaOutboxKind;
+  reply_to: string | null;
+  text?: string;
+  emoji?: string;
+  doc_ref?: string;
+  claim_key?: string;
+}
+
+export interface WaOutboxPage {
+  items: WaOutboxItem[];
+  next_cursor: string | null;
+}
+
+/** Ack body (paths/wa.yaml `ackWaOutbox`). All times RFC 3339. */
+export interface WaAck {
+  gowa_msg_id: string;
+  sent_at: string;
+  t0: string;
+  t1: string;
+  t7: string;
+}
+
+/** An error as the core client reports it: an errors.toml code and num. */
+export interface CoreError {
+  code: string;
+  num: number;
+}
+
+export type CoreResult<T> = { ok: true; value: T } | { ok: false; error: CoreError };
+
+export type ErrorSource = 'core' | 'gowa' | 'page' | 'stamps';
+
+export interface OutboxError {
+  code: string;
+  num: number;
+  source: ErrorSource;
+  outbox_id?: number;
+  message?: string;
+}
+
+export interface OutboxCore {
+  outbox(cursor: string | null, waitMs: number): Promise<CoreResult<WaOutboxPage>>;
+  ack(id: number, body: WaAck, idempotencyKey: string): Promise<CoreResult<unknown>>;
+}
+
+export type GowaResult = { ok: true; gowa_msg_id: string } | { ok: false; message: string };
+
+export interface GowaSender {
+  sendText(chatJid: string, text: string, quote: string | null): Promise<GowaResult>;
+  sendReact(chatJid: string, msgId: string, emoji: string): Promise<GowaResult>;
+  sendFile(chatJid: string, docRef: string): Promise<GowaResult>;
+}
+
+/** Current wall time as RFC 3339. */
+export interface WallClock {
+  now(): string;
+}
+
+/** The bridge's own webhook (t0) and fsync (t1) stamps, RFC 3339. */
+export interface Stamps {
+  t0: string;
+  t1: string;
+}
+
+export interface StampsLookup {
+  /** Keyed by the item's `claim_key`, else its `reply_to`. Null when unknown. */
+  lookup(key: string): Promise<Stamps | null> | Stamps | null;
+}
+
+export interface OutboxSenderDeps {
+  core: OutboxCore;
+  gowa: GowaSender;
+  clock: WallClock;
+  stamps: StampsLookup;
+}
+
+export type PollResult =
+  | { ok: true; cursor: string | null; errors: OutboxError[] }
+  | { ok: false; error: OutboxError };
+
+/** The part of an `AbortSignal` the loop reads (the package has no DOM or Node types). */
+export interface AbortSignalLike {
+  readonly aborted: boolean;
+}
+
+export interface RunOptions {
+  signal: AbortSignalLike;
+  /** Receives the per-item errors of each page; they do not stop the loop. */
+  onErrors?: (errors: OutboxError[]) => void;
+}
+
+/** `run` resolves with the last cursor, plus the poll-level error that stopped it, if any. */
+export interface RunResult {
+  cursor: string | null;
+  error?: OutboxError;
+}
+
+export interface OutboxSender {
+  pollOnce(cursor: string | null): Promise<PollResult>;
+  run(opts: RunOptions): Promise<RunResult>;
+}
+
+const VALIDATION = { code: 'VALIDATION', num: 1001 };
+const NOT_FOUND = 1003;
+const INTERNAL = { code: 'INTERNAL', num: 9001 };
+
+const ITEM_KEYS = new Set(['id', 'chat_jid', 'kind', 'reply_to', 'text', 'emoji', 'doc_ref', 'claim_key']);
+const PAGE_KEYS = new Set(['items', 'next_cursor']);
+
+const describe = (e: unknown): string => (e instanceof Error ? e.message : String(e));
+
+const internal = (source: ErrorSource, outboxId: number | undefined, message: string): OutboxError => ({
+  ...INTERNAL,
+  source,
+  ...(outboxId === undefined ? {} : { outbox_id: outboxId }),
+  message,
+});
+
+const fromCore = (error: CoreError, outboxId?: number): OutboxError => ({
+  code: error.code,
+  num: error.num,
+  source: 'core',
+  ...(outboxId === undefined ? {} : { outbox_id: outboxId }),
+});
+
+const isObject = (v: unknown): v is Record<string, unknown> =>
+  typeof v === 'object' && v !== null && !Array.isArray(v);
+
+const isOptString = (v: unknown): boolean => v === undefined || typeof v === 'string';
+
+/** Returns why the item breaks the schema, or null when it is valid. */
+function itemProblem(v: unknown, i: number): string | null {
+  if (!isObject(v)) return `items[${i}] is not an object`;
+  const extra = Object.keys(v).find((k) => !ITEM_KEYS.has(k));
+  if (extra !== undefined) return `items[${i}].${extra} is not allowed`;
+  if (typeof v.id !== 'number' || !Number.isInteger(v.id) || v.id < 1) return `items[${i}].id must be an integer >= 1`;
+  if (typeof v.chat_jid !== 'string' || v.chat_jid === '') return `items[${i}].chat_jid must be a non-empty string`;
+  if (typeof v.kind !== 'string' || !(KINDS as readonly string[]).includes(v.kind)) return `items[${i}].kind is not in the enum`;
+  if (!('reply_to' in v) || (v.reply_to !== null && typeof v.reply_to !== 'string')) return `items[${i}].reply_to must be a string or null`;
+  for (const k of ['text', 'emoji', 'doc_ref', 'claim_key'] as const) {
+    if (!isOptString(v[k])) return `items[${i}].${k} must be a string`;
+  }
+  if ((v.kind === 'reply' || v.kind === 'holding') && v.text === undefined) return `items[${i}] ${v.kind} needs text`;
+  if (v.kind === 'react' && (v.emoji === undefined || v.reply_to === null)) return `items[${i}] react needs emoji and reply_to`;
+  if (v.kind === 'file' && v.doc_ref === undefined) return `items[${i}] file needs doc_ref`;
+  return null;
+}
+
+function pageProblem(v: unknown): string | null {
+  if (!isObject(v)) return 'page is not an object';
+  const extra = Object.keys(v).find((k) => !PAGE_KEYS.has(k));
+  if (extra !== undefined) return `${extra} is not allowed`;
+  if (!Array.isArray(v.items)) return 'items must be an array';
+  if (!('next_cursor' in v) || (v.next_cursor !== null && typeof v.next_cursor !== 'string')) {
+    return 'next_cursor must be a string or null';
+  }
+  for (let i = 0; i < v.items.length; i++) {
+    const p = itemProblem(v.items[i], i);
+    if (p !== null) return p;
+  }
+  return null;
+}
+
+/** Runs at most `limit` tasks at once; a waiting task holds no slot. */
+function limiter(limit: number) {
+  let active = 0;
+  const queue: Array<() => void> = [];
+  return async <T>(task: () => Promise<T>): Promise<T> => {
+    if (active >= limit) await new Promise<void>((r) => queue.push(r));
+    else active += 1;
+    try {
+      return await task();
+    } finally {
+      const next = queue.shift();
+      if (next) next();
+      else active -= 1;
+    }
+  };
+}
+
+export function createOutboxSender(deps: OutboxSenderDeps): OutboxSender {
+  const { core, gowa, clock, stamps } = deps;
+  /** Ack bodies for confirmed sends whose ack failed, keyed by outbox id. */
+  const pending = new Map<number, WaAck>();
+
+  /** Acks one id; keeps it pending on failure, drops it on success or 404. */
+  async function ack(id: number, body: WaAck): Promise<OutboxError | null> {
+    let r: CoreResult<unknown>;
+    try {
+      r = await core.ack(id, body, String(id));
+    } catch (e) {
+      pending.set(id, body);
+      return internal('core', id, describe(e));
+    }
+    if (r.ok || r.error.num === NOT_FOUND) pending.delete(id);
+    else pending.set(id, body);
+    return r.ok ? null : fromCore(r.error, id);
+  }
+
+  async function send(item: WaOutboxItem): Promise<GowaResult> {
+    const quote = item.reply_to;
+    switch (item.kind) {
+      case 'reply':
+      case 'holding':
+        return gowa.sendText(item.chat_jid, item.text ?? '', quote);
+      case 'react':
+        return gowa.sendReact(item.chat_jid, quote ?? '', item.emoji ?? '');
+      case 'file':
+        return gowa.sendFile(item.chat_jid, item.doc_ref ?? '');
+    }
+  }
+
+  async function handle(item: WaOutboxItem): Promise<OutboxError | null> {
+    const waiting = pending.get(item.id);
+    if (waiting) return ack(item.id, waiting);
+
+    let sentAt: string;
+    let gowaMsgId: string;
+    try {
+      const r = await send(item);
+      if (!r.ok) return internal('gowa', item.id, r.message);
+      gowaMsgId = r.gowa_msg_id;
+      sentAt = clock.now();
+    } catch (e) {
+      return internal('gowa', item.id, describe(e));
+    }
+
+    const key = item.claim_key ?? item.reply_to;
+    if (key === undefined || key === null) return internal('stamps', item.id, 'no claim_key or reply_to');
+    let found: Stamps | null;
+    try {
+      found = await stamps.lookup(key);
+    } catch (e) {
+      return internal('stamps', item.id, describe(e));
+    }
+    if (!found) return internal('stamps', item.id, `no stamps for ${key}`);
+
+    return ack(item.id, { gowa_msg_id: gowaMsgId, sent_at: sentAt, t0: found.t0, t1: found.t1, t7: sentAt });
+  }
+
+  /** Sends a page: parallel up to the cap, reply_to items serialised per chat in page order. */
+  async function dispatch(items: WaOutboxItem[]): Promise<OutboxError[]> {
+    const slot = limiter(MAX_IN_FLIGHT);
+    const chains = new Map<string, Promise<unknown>>();
+    const results = items.map((item) => {
+      if (item.reply_to === null) return slot(() => handle(item));
+      const prev = chains.get(item.chat_jid) ?? Promise.resolve();
+      const done = prev.then(() => slot(() => handle(item)));
+      chains.set(item.chat_jid, done);
+      return done;
+    });
+    return (await Promise.all(results)).filter((e): e is OutboxError => e !== null);
+  }
+
+  async function pollOnce(cursor: string | null): Promise<PollResult> {
+    const errors: OutboxError[] = [];
+    for (const [id, body] of [...pending]) {
+      const e = await ack(id, body);
+      if (e) errors.push(e);
+    }
+
+    let r: CoreResult<WaOutboxPage>;
+    try {
+      r = await core.outbox(cursor, WAIT_MS);
+    } catch (e) {
+      return { ok: false, error: internal('core', undefined, describe(e)) };
+    }
+    if (!r.ok) return { ok: false, error: fromCore(r.error) };
+
+    const problem = pageProblem(r.value);
+    if (problem !== null) return { ok: false, error: { ...VALIDATION, source: 'page', message: problem } };
+
+    errors.push(...(await dispatch(r.value.items)));
+    return { ok: true, cursor: r.value.next_cursor ?? cursor, errors };
+  }
+
+  async function run({ signal, onErrors }: RunOptions): Promise<RunResult> {
+    let cursor: string | null = null;
+    while (!signal.aborted) {
+      const r = await pollOnce(cursor);
+      if (!r.ok) return { cursor, error: r.error };
+      cursor = r.cursor;
+      if (r.errors.length > 0 && onErrors) {
+        try {
+          onErrors(r.errors);
+        } catch {
+          // A faulty reporter must not stop the loop.
+        }
+      }
+    }
+    return { cursor };
+  }
+
+  return { pollOnce, run };
+}
