@@ -18,6 +18,8 @@
 // The `Error` shape is fixed by 04-lld/00-error-codes §1 (>= 256 bytes); same allowance as toolaah-ports.
 #![allow(clippy::result_large_err)]
 
+use std::borrow::Cow;
+use std::collections::BTreeSet;
 use std::future::Future;
 
 use toolaah_ports::{Error, ErrorCode, WriteCtx};
@@ -89,7 +91,53 @@ impl<C: CoreEvents, S: SheetMaster> Rollback<C, S> {
     ///
     /// Follows the module's step order; hand-over is the last call. Every `Err` is
     /// `INTERNAL` and leaves the sheet read-only (01-budgets-common §2).
-    pub async fn rollback(&self, _ctx: &WriteCtx) -> Result<(), Error> {
-        Err(Error::new(ErrorCode::Internal, "rollback not built"))
+    pub async fn rollback(&self, ctx: &WriteCtx) -> Result<(), Error> {
+        let mut events = self
+            .core
+            .events(ctx)
+            .await
+            .map_err(|_| internal("core event list failed"))?;
+        let shown: BTreeSet<i64> = self
+            .sheet
+            .seqs(ctx)
+            .await
+            .map_err(|_| internal("sheet seq list failed"))?
+            .into_iter()
+            .collect();
+
+        events.sort_by_key(|e| e.seq);
+        events.dedup_by_key(|e| e.seq);
+        let wanted: Vec<i64> = events.iter().map(|e| e.seq).collect();
+        events.retain(|e| !shown.contains(&e.seq));
+        for batch in events.chunks(BATCH_MAX) {
+            self.sheet
+                .push(ctx, batch)
+                .await
+                .map_err(|_| internal("sheet push failed"))?;
+        }
+
+        let shown: BTreeSet<i64> = self
+            .sheet
+            .seqs(ctx)
+            .await
+            .map_err(|_| internal("sheet seq recheck failed"))?
+            .into_iter()
+            .collect();
+        let mut missing = wanted.iter().filter(|s| !shown.contains(s));
+        if let Some(lowest) = missing.next() {
+            let count = missing.count().saturating_add(1);
+            return Err(internal(format!(
+                "events still missing on sheet: {count} event(s), lowest seq {lowest}"
+            )));
+        }
+
+        self.sheet
+            .hand_over(ctx)
+            .await
+            .map_err(|_| internal("sheet hand-over failed"))
     }
+}
+
+fn internal(detail: impl Into<Cow<'static, str>>) -> Error {
+    Error::new(ErrorCode::Internal, detail)
 }
