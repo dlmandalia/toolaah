@@ -1,0 +1,47 @@
+date: 2026-11-27T21:59:56Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 (WSL2 Ubuntu)
+commit: ca6171d + uncommitted tests/nightly (src/nightly/mod.rs is still the U0.9 stub)
+RED: the tests name Nightly, NightlyStore, LotFigures, ExcessFigures, ExcessKey and PAGE, none of which exist yet.
+
+$ cargo test -p toolaah-recon --locked --test nightly
+error[E0432]: unresolved import `toolaah_recon::nightly::Nightly`
+ --> crates/toolaah-recon/tests/nightly/at_fr_81.rs:3:5
+  |
+3 | use toolaah_recon::nightly::Nightly;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^-------
+  |                             |
+  |                             no `Nightly` in `nightly`
+
+error[E0432]: unresolved imports `toolaah_recon::nightly::LotFigures`, `toolaah_recon::nightly::Nightly`, `toolaah_recon::nightly::PAGE`
+ --> crates/toolaah-recon/tests/nightly/errors.rs:6:30
+  |
+6 | use toolaah_recon::nightly::{LotFigures, Nightly, PAGE};
+  |                              ^^^^^^^^^^  ^^^^^^^  ^^^^ no `PAGE` in `nightly`
+  |                              |           |
+  |                              |           no `Nightly` in `nightly`
+  |                              no `LotFigures` in `nightly`
+
+error[E0432]: unresolved imports `toolaah_recon::nightly::ExcessFigures`, `toolaah_recon::nightly::LotFigures`, `toolaah_recon::nightly::Nightly`, `toolaah_recon::nightly::NightlyStore`, `toolaah_recon::nightly::PAGE`
+ --> crates/toolaah-recon/tests/nightly/port.rs:8:30
+  |
+8 | use toolaah_recon::nightly::{ExcessFigures, LotFigures, Nightly, NightlyStore, PAGE};
+  |                              ^^^^^^^^^^^^^  ^^^^^^^^^^  ^^^^^^^  ^^^^^^^^^^^^  ^^^^ no `PAGE` in `nightly`
+  |                              |              |           |        |
+  |                              |              |           |        no `NightlyStore` in `nightly`
+  |                              |              |           no `Nightly` in `nightly`
+  |                              |              no `LotFigures` in `nightly`
+  |                              no `ExcessFigures` in `nightly`
+
+error[E0432]: unresolved imports `toolaah_recon::nightly::ExcessFigures`, `toolaah_recon::nightly::ExcessKey`, `toolaah_recon::nightly::LotFigures`, `toolaah_recon::nightly::NightlyStore`
+  --> crates/toolaah-recon/tests/nightly/main.rs:20:30
+   |
+20 | use toolaah_recon::nightly::{ExcessFigures, ExcessKey, LotFigures, NightlyStore};
+   |                              ^^^^^^^^^^^^^  ^^^^^^^^^  ^^^^^^^^^^  ^^^^^^^^^^^^ no `NightlyStore` in `nightly`
+   |                              |              |          |
+   |                              |              |          no `LotFigures` in `nightly`
+   |                              |              no `ExcessKey` in `nightly`
+   |                              no `ExcessFigures` in `nightly`
+
+For more information about this error, try `rustc --explain E0432`.
+error: could not compile `toolaah-recon` (test "nightly") due to 4 previous errors
+exit=101
