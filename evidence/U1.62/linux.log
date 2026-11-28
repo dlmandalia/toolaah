@@ -1,0 +1,29 @@
+date: 2026-11-28T09:49:54Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+rustc: rustc 1.100.0 (0ef1bc386 2026-11-09)
+commit: 700e7b9
+
+$ cargo nextest run -p toolaah-api -E 'test(/docs_do/)'
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.67s
+────────────
+ Nextest run ID b02f1062-492b-48ad-a5f8-2781ed4adf8e with nextest profile: default
+    Starting 12 tests across 4 binaries (16 tests skipped)
+        PASS [   0.010s] ( 1/12) toolaah-api::docs_do docs_do_implements_port_against_mock_get_doc_file_binary
+        PASS [   0.010s] ( 2/12) toolaah-api::docs_do docs_do_errors_typed_zero_writes_file_not_found
+        PASS [   0.010s] ( 3/12) toolaah-api::docs_do docs_do_errors_typed_zero_writes_non_utf8_header
+        PASS [   0.011s] ( 4/12) toolaah-api::docs_do docs_do_errors_typed_zero_writes_approve_errors
+        PASS [   0.011s] ( 5/12) toolaah-api::docs_do docs_do_implements_port_against_mock_get_doc_file
+        PASS [   0.015s] ( 6/12) toolaah-api::docs_do docs_do_implements_port_against_mock_ui_actor_defaults
+        PASS [   0.016s] ( 7/12) toolaah-api::docs_do docs_do_implements_port_against_mock_create_do
+        PASS [   0.016s] ( 8/12) toolaah-api::docs_do docs_do_at_fr_25_a_blocked_do_never_packs
+        PASS [   0.021s] ( 9/12) toolaah-api::docs_do docs_do_errors_typed_zero_writes_request_checks
+        PASS [   0.021s] (10/12) toolaah-api::docs_do docs_do_at_fr_25_a_checks_pass_packs
+        PASS [   0.032s] (11/12) toolaah-api::docs_do docs_do_implements_port_against_mock_approve_do
+        PASS [   0.034s] (12/12) toolaah-api::docs_do docs_do_errors_typed_zero_writes_pack_errors
+────────────
+     Summary [   0.035s] 12 tests run: 12 passed, 16 skipped
+exit=0
+
+$ cargo clippy -p toolaah-api --all-targets -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.71s
+exit=0
