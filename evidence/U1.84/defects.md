@@ -26,3 +26,19 @@ These files are outside U1.84's `owned_paths`, so they are recorded, not changed
    arguments finds both, so this is cosmetic, but one directory name should be picked.
 5. `package.json` pins no Node engine; the test runner needs type stripping (Node >= 22.18). Linux ran on
    Node 22, Windows on Node 24.
+
+## D3. Infrastructure: toolaah-ui vitest worker start times out under host load (not U1.84)
+
+`factory/checks.sh` failed in the round 2 merge-check and again in round 3, only in `toolaah-ui` `npm test`
+(outside U1.84's `owned_paths`; the branch does not touch `toolaah-ui/`). Every cargo test and the wa-bridge
+tests passed. Vitest could not start its fork workers:
+
+    Error: [vitest-pool]: Failed to start forks worker for test files .../toolaah-ui/src/api/gen.test.ts.
+    Caused by: Error: [vitest-pool-runner]: Timeout waiting for worker to respond
+
+The same error hit `src/App.test.tsx`, leaving "Test Files no tests, Errors 2 errors". Load samples: round 2
+merge-check about 45-60. Round 3 full run started at 1-min load 26.7 and climbed to about 60. Round 3
+`toolaah-ui` `npm test` alone ran at 1-min load 50-58 and failed the same way. On 2026-11-28 the 1-min load
+never fell below about 26, so there was no low-load run. Round 2's full `checks.sh` passed on a quieter host
+(toolaah-ui 2 passed). It is not fixed here: the files belong to toolaah-ui, and the cure is a quiet gate
+slot or a vitest pool/timeout setting chosen by that module's owner.
