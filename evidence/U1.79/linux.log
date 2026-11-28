@@ -34,3 +34,25 @@ error[E0432]: unresolved imports `toolaah_ai_adapter::mock::MODEL`, `toolaah_ai_
 error: could not compile `toolaah-ai-adapter` (test "mock") due to 1 previous error
 error: command `/home/dipen/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo '--color=auto' test --no-run '--message-format=json-render-diagnostics' '--package=toolaah-ai-adapter' --locked` exited with code 101
 exit=101
+
+# GREEN: round 2, after merging origin/main 7b4b74c (CR-002 wiring) and the provider
+date: 2026-11-28T12:18:23Z  HEAD 43cf72f
+$ cd /mnt/c/toolaah-wt/091-u1-79-m29-adapter
+$ cargo nextest run -p toolaah-ai-adapter --locked -E 'test(/mock/)'
+    Starting 13 tests across 7 binaries (17 tests skipped)
+        PASS [   0.021s] ( 1/13) toolaah-ai-adapter::mock mock::at_fr_13_a
+        PASS [   0.020s] ( 2/13) toolaah-ai-adapter::mock mock::mock_forced_names
+        PASS [   0.023s] ( 3/13) toolaah-ai-adapter::mock mock::mock_role_gate
+        PASS [   0.024s] ( 4/13) toolaah-ai-adapter::mock mock::mock_path_safety
+        PASS [   0.036s] ( 5/13) toolaah-ai-adapter::mock mock::mock_golden_key
+        PASS [   0.059s] ( 6/13) toolaah-ai-adapter::openai openai::openai_implements_port_against_mock
+        PASS [   0.074s] ( 7/13) toolaah-ai-adapter::mock mock::mock_fake_clock_delay
+        PASS [   0.115s] ( 8/13) toolaah-ai-adapter::mock mock::mock_fail_closed
+        PASS [   0.251s] ( 9/13) toolaah-ai-adapter::job_b prompts_job_b::job_b_implements_port_against_mock
+        PASS [   0.259s] (10/13) toolaah-ai-adapter::job_c prompts_job_c::job_c_implements_port_against_mock
+        PASS [   0.265s] (11/13) toolaah-ai-adapter::mock mock::mock_implements_port_against_mock
+        PASS [   0.332s] (12/13) toolaah-ai-adapter::job_a prompts_job_a::job_a_implements_port_against_mock
+        PASS [   0.363s] (13/13) toolaah-ai-adapter::mock mock::mock_errors_typed_zero_writes
+     Summary [   0.368s] 13 tests run: 13 passed, 17 skipped
+exit=0
+(the filter also matches the sibling *_implements_port_against_mock tests; all 8 tests in the `mock` target pass)
