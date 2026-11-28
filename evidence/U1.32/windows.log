@@ -1,0 +1,34 @@
+date: 2026-11-28T06:07:43Z
+os: Microsoft Windows NT 10.0.26300.0 / Microsoft Windows 11 Home Single Language
+shell: Windows PowerShell 5.1.26100.10068
+commit: cd49105
+
+PS> where.exe cargo
+INFO: Could not find files for the given pattern(s).
+exit=1
+
+WINDOWS-GAP: no Rust toolchain on the Windows host. As in evidence/U1.31/windows.log, the cargo commands run in WSL from PowerShell (WSL2 counts as the Windows host). The native Windows run is the windows-latest leg of .github/workflows/ci.yml on the PR. cargo 'Compiling'/'Checking' lines and PowerShell's stderr wrapper lines are omitted.
+
+PS> Set-Location C:\toolaah-wt\043-u1-32-m15-toolaah
+
+PS> wsl -d Ubuntu --cd /mnt/c/toolaah-wt/043-u1-32-m15-toolaah --exec env PATH=/home/dipen/.cargo/bin:/usr/bin:/bin CARGO_TARGET_DIR=/home/dipen/.cargo-target/45 /mnt/c/toolaah/factory/bin/with-perf-lock shared -- cargo nextest run -p toolaah-render --locked -E "test(/allot_xlsx/)"
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 11.68s
+────────────
+ Nextest run ID 4266411a-1d2a-49ab-be68-622c8b3660c1 with nextest profile: default
+    Starting 9 tests across 6 binaries (23 tests skipped)
+        PASS [   0.018s] (1/9) toolaah-render::allot_xlsx allot_xlsx_cap_boundary
+        PASS [   0.018s] (2/9) toolaah-render::allot_xlsx allot_xlsx_errors_kind
+        PASS [   0.018s] (3/9) toolaah-render::allot_xlsx allot_xlsx_errors_layout
+        PASS [   0.018s] (4/9) toolaah-render::allot_xlsx allot_xlsx_errors_model
+        PASS [   0.019s] (5/9) toolaah-render::allot_xlsx allot_xlsx_errors_xlsx_writer
+        PASS [   0.032s] (6/9) toolaah-render::allot_xlsx allot_xlsx_text_not_formula
+        PASS [   0.051s] (7/9) toolaah-render::allot_xlsx at_fr_115_a_allot_xlsx_two_parties_two_files
+        PASS [   0.085s] (8/9) toolaah-render::allot_xlsx allot_xlsx_implements_port_against_mock
+        PASS [   1.590s] (9/9) toolaah-render::allot_xlsx allot_xlsx_proptest_no_panic
+────────────
+     Summary [   1.591s] 9 tests run: 9 passed, 23 skipped
+exit=0
+
+PS> wsl -d Ubuntu --cd /mnt/c/toolaah-wt/043-u1-32-m15-toolaah --exec env PATH=/home/dipen/.cargo/bin:/usr/bin:/bin CARGO_TARGET_DIR=/home/dipen/.cargo-target/45 /mnt/c/toolaah/factory/bin/with-perf-lock shared -- cargo clippy -p toolaah-render --locked --all-targets -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 10.56s
+exit=0
