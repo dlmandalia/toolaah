@@ -1,0 +1,74 @@
+date: 2026-11-28T14:43:37Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 GNU/Linux / Ubuntu 24.04.4 LTS (WSL2)
+node: v22.23.5 npm: 10.9.9
+checkout: f8cc4bb (factory/104-u1-90-m32-ui), before toolaah-ui/src/screens/booking_spot/ existed
+
+Red run 1, in the worktree (/mnt/c). The tests could not start: vitest's 60s worker start timed out
+(host load ~55; importing one vitest module from /mnt/c took 81s wall, 0.27s CPU). Kept for the record:
+
+$ npm --prefix toolaah-ui test -- booking_spot
+> toolaah-ui@0.1.0 test
+> vitest run booking_spot
+ RUN  v5.1.2 /mnt/c/toolaah-wt/104-u1-90-m32-ui/toolaah-ui
+⎯⎯⎯⎯⎯⎯ Unhandled Errors ⎯⎯⎯⎯⎯⎯
+Vitest caught 1 unhandled error during the test run.
+This might cause false positive tests. Resolve unhandled errors to make sure your tests are not affected.
+⎯⎯⎯⎯⎯⎯ Unhandled Error ⎯⎯⎯⎯⎯⎯⎯
+Error: [vitest-pool]: Failed to start forks worker for test files /mnt/c/toolaah-wt/104-u1-90-m32-ui/toolaah-ui/tests/booking_spot/booking_spot.test.tsx.
+ ❯ node_modules/vitest/dist/chunks/index.6pLw0FLK.js:6039:94
+ ❯ Pool.schedule node_modules/vitest/dist/chunks/index.6pLw0FLK.js:6039:5
+Caused by: Error: [vitest-pool-runner]: Timeout waiting for worker to respond
+ ❯ Timeout.<anonymous> node_modules/vitest/dist/chunks/index.6pLw0FLK.js:5477:58
+ ❯ listOnTimeout node:internal/timers:585:17
+ ❯ processTimers node:internal/timers:521:7
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+ Test Files  no tests
+      Tests  no tests
+     Errors  1 error
+   Start at  14:43:54
+   Duration  60.06s
+[vitest-pool]: Timeout terminating forks worker for test files /mnt/c/toolaah-wt/104-u1-90-m32-ui/toolaah-ui/tests/booking_spot/booking_spot.test.tsx.
+exit=1
+
+Red run 2: the same toolaah-ui tree (src + tests, booking_spot code absent) mirrored to a Linux fs dir
+(~/.toolaah-factory/tmp/103/mirror) with npm ci from the same lockfile, then the same command:
+
+$ npm --prefix toolaah-ui test -- booking_spot
+
+> toolaah-ui@0.1.0 test
+> vitest run booking_spot
+
+
+ RUN  v5.1.2 <mirror>/toolaah-ui
+
+ ❯ tests/booking_spot/booking_spot.test.tsx (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/booking_spot/booking_spot.test.tsx [ tests/booking_spot/booking_spot.test.tsx ]
+Error: Failed to resolve import "../../src/screens/booking_spot" from "tests/booking_spot/booking_spot.test.tsx". Does the file exist?
+  Plugin: vite:import-analysis
+  File: <mirror>/toolaah-ui/tests/booking_spot/booking_spot.test.tsx:14:7
+  9  |    spotDisplay,
+  10 |    toSpotFragment
+  11 |  } from "../../src/screens/booking_spot";
+     |          ^
+  12 |  afterEach(cleanup);
+  13 |  const PRD_INPUTS = {
+ ❯ TransformPluginContext._formatLog node_modules/vite/dist/node/chunks/config.js:29250:43
+ ❯ TransformPluginContext.error node_modules/vite/dist/node/chunks/config.js:29247:14
+ ❯ normalizeUrl node_modules/vite/dist/node/chunks/config.js:27370:18
+ ❯ node_modules/vite/dist/node/chunks/config.js:27428:32
+ ❯ TransformPluginContext.transform node_modules/vite/dist/node/chunks/config.js:27396:4
+ ❯ EnvironmentPluginContainer.transform node_modules/vite/dist/node/chunks/config.js:29048:14
+ ❯ loadAndTransform node_modules/vite/dist/node/chunks/config.js:22914:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  14:54:13
+   Duration  554ms (environment 99%, worker 1%)
+
+exit=1
