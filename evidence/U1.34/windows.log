@@ -1,0 +1,33 @@
+date: 2026-11-28T06:47:15Z
+os: Microsoft Windows NT 10.0.26300.0 / Microsoft Windows 11 Home Single Language
+shell: Windows PowerShell 5.1.26100.10068
+commit: 26396c4
+
+PS> Get-Command cargo
+cargo not found
+exit=1
+
+WINDOWS-GAP: no Rust toolchain on the Windows host. The same commands run in WSL2 from PowerShell (WSL2 counts as the Windows host; as in evidence/U1.2/windows.log).
+compose.test.yml: absent on main; DB step skipped (these tests need no database).
+
+PS> wsl -d Ubuntu -- bash -lc "cd /mnt/c/toolaah-wt/045-u1-34-m16-toolaah && cargo nextest run -p toolaah-do -E 'test(/checks/)'"
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 11.73s
+────────────
+ Nextest run ID 1f0122ef-b796-4e7e-9cc9-75c6d0c40d4b with nextest profile: default
+    Starting 6 tests across 4 binaries (13 tests skipped)
+        PASS [   0.043s] (1/6) toolaah-do::checks checks::at_fr_89_a
+        PASS [   0.043s] (2/6) toolaah-do::checks checks::checks_implements_port_against_mock
+        PASS [   0.043s] (3/6) toolaah-do::checks checks::checks_order_is_fixed
+        PASS [   0.043s] (4/6) toolaah-do::checks checks::at_fr_90_a
+        PASS [   0.043s] (5/6) toolaah-do::checks checks::checks_errors_typed_zero_writes
+        PASS [   0.045s] (6/6) toolaah-do::checks checks::at_fr_91_a
+────────────
+     Summary [   0.045s] 6 tests run: 6 passed, 13 skipped
+exit=0
+
+
+PS> wsl -d Ubuntu -- bash -lc "cd /mnt/c/toolaah-wt/045-u1-34-m16-toolaah && cargo clippy -p toolaah-do --all-targets -- -D warnings"
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 31.03s
+exit=0
+
+MockDoService: skipped. crates/toolaah-do/Cargo.toml depends on toolaah-ports without feature `mock` (CR-002 wiring, outside owned_paths), so checks_implements_port_against_mock covers the Arc<dyn DoService> part only.
