@@ -1,0 +1,13 @@
+date: 2026-11-27T17:24:17Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 GNU/Linux / Ubuntu 24.04.4 LTS (WSL2)
+bash: 5.2.21(1)-release
+checkout: 3bb4436 (factory/117-u1-103-m33-deploy)
+
+# Red run: tests committed, no check-*.sh or compose-rules.sh yet.
+$ bash deploy/healthchecks/test.sh
+FAIL AT-NFR-21-a: pg killed: exit 127, want 1 (stderr: bash: /mnt/c/toolaah-wt/117-u1-103-m33-deploy/deploy/healthchecks/check-toolaah-postgres.sh: No such file or directory)
+FAIL AT-NFR-15-a: bind data dir: exit 127, want 1 (stderr: bash: /mnt/c/toolaah-wt/117-u1-103-m33-deploy/deploy/healthchecks/compose-rules.sh: No such file or directory)
+FAIL AT-NFR-11-a: six services in one file: exit 127, want 0 (stderr: bash: /mnt/c/toolaah-wt/117-u1-103-m33-deploy/deploy/healthchecks/compose-rules.sh: No such file or directory)
+FAIL healthchecks_implements_port_against_mock: check-*.sh set [] != expected [toolaah-ai-adapter toolaah-backup toolaah-core toolaah-postgres toolaah-qwen toolaah-wa-bridge]
+FAIL healthchecks_errors_typed_zero_writes: check-toolaah-postgres.sh unknown flag: exit 127, want 1 (stderr: bash: /mnt/c/toolaah-wt/117-u1-103-m33-deploy/deploy/healthchecks/check-toolaah-postgres.sh: No such file or directory)
+exit=1

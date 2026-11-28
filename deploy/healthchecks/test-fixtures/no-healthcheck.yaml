@@ -1,0 +1,11 @@
+# toolaah-core has no healthcheck (NFR-21).
+services:
+  toolaah-postgres:
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "true"]
+  toolaah-core:
+    image: toolaah-core
+volumes:
+  pgdata:
