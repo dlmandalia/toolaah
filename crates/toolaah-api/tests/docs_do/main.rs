@@ -13,15 +13,18 @@ use axum::body::{Body, Bytes, to_bytes};
 use axum::extract::FromRef;
 use axum::http::{HeaderMap, Request, StatusCode, header};
 use serde_json::{Value, json};
-use toolaah_api::routes::{docs, r#do};
+use toolaah_api::routes::{r#do, docs};
 use toolaah_ports::{
-    DoCreate, DoService, DocRef, DocStore, Error, ErrorCode, FieldErr, MockDoService,
-    MockDocStore, Source, WriteCtx,
+    DoCreate, DoService, DocRef, DocStore, Error, ErrorCode, FieldErr, MockDoService, MockDocStore,
+    Source, WriteCtx,
 };
 use toolaah_types::{AskId, DocId, TradeId, VaultId, Version};
 use tower::ServiceExt;
 
 type TestResult = Result<(), Box<dyn StdError>>;
+
+/// A request-error case: method, uri, headers, body and an expected `fields[].path`.
+type BadCase<'a> = (&'a str, &'a str, &'a [(&'a str, &'a str)], &'a str, &'a str);
 
 /// Both ports, as `AppState` will hold them (U1.64).
 #[derive(Clone)]
@@ -333,37 +336,78 @@ async fn docs_do_implements_port_against_mock_get_doc_file_binary() -> TestResul
     assert_eq!(&reply.bytes[..], &bytes[..]);
     let etag = reply.header(header::ETAG).unwrap_or("");
     assert_eq!(etag.len(), 64);
-    assert!(etag.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b)));
+    assert!(
+        etag.bytes()
+            .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+    );
     Ok(())
 }
 
 #[tokio::test]
 async fn docs_do_errors_typed_zero_writes_request_checks() -> TestResult {
     let body = create_body()?;
-    let no_key: Vec<_> = WA.iter().copied().filter(|h| h.0 != "Idempotency-Key").collect();
+    let no_key: Vec<_> = WA
+        .iter()
+        .copied()
+        .filter(|h| h.0 != "Idempotency-Key")
+        .collect();
     let no_source: Vec<_> = WA.iter().copied().filter(|h| h.0 != "X-Source").collect();
     let no_actor: Vec<_> = WA.iter().copied().filter(|h| h.0 != "X-Actor").collect();
-    let no_type: Vec<_> = WA.iter().copied().filter(|h| h.0 != "Content-Type").collect();
+    let no_type: Vec<_> = WA
+        .iter()
+        .copied()
+        .filter(|h| h.0 != "Content-Type")
+        .collect();
     let mut bad_source = no_source.clone();
     bad_source.push(("X-Source", "sms"));
     let mut text_type = no_type.clone();
     text_type.push(("Content-Type", "text/plain"));
-    let cases: Vec<(&str, &str, &[(&str, &str)], &str, &str)> = vec![
+    let cases: Vec<BadCase> = vec![
         ("POST", "/dos", &no_key, &body, "header.Idempotency-Key"),
         ("POST", "/dos", &no_source, &body, "header.X-Source"),
         ("POST", "/dos", &bad_source, &body, "header.X-Source"),
         ("POST", "/dos", &no_actor, &body, "header.X-Actor"),
         ("POST", "/dos", &no_type, &body, "header.Content-Type"),
         ("POST", "/dos", &text_type, &body, "header.Content-Type"),
-        ("POST", "/dos", WA, r#"{"trade_ids":[],"vault_id":1}"#, "trade_ids"),
-        ("POST", "/dos", WA, r#"{"trade_ids":["x"],"vault_id":1}"#, "trade_ids[0]"),
+        (
+            "POST",
+            "/dos",
+            WA,
+            r#"{"trade_ids":[],"vault_id":1}"#,
+            "trade_ids",
+        ),
+        (
+            "POST",
+            "/dos",
+            WA,
+            r#"{"trade_ids":["x"],"vault_id":1}"#,
+            "trade_ids[0]",
+        ),
         ("POST", "/dos", WA, r#"{"trade_ids":[101]}"#, "vault_id"),
-        ("POST", "/dos", WA, r#"{"trade_ids":[101],"vault_id":"1"}"#, "vault_id"),
-        ("POST", "/dos", WA, r#"{"trade_ids":101,"vault_id":1}"#, "trade_ids"),
+        (
+            "POST",
+            "/dos",
+            WA,
+            r#"{"trade_ids":[101],"vault_id":"1"}"#,
+            "vault_id",
+        ),
+        (
+            "POST",
+            "/dos",
+            WA,
+            r#"{"trade_ids":101,"vault_id":1}"#,
+            "trade_ids",
+        ),
         ("POST", "/dos", WA, r#"{"trade_ids":[101],"#, "body"),
         ("POST", "/dos", WA, "[]", "body"),
         ("POST", "/dos/abc/approve", WA, "", "path.id"),
-        ("POST", "/dos/41/approve", &no_key, "", "header.Idempotency-Key"),
+        (
+            "POST",
+            "/dos/41/approve",
+            &no_key,
+            "",
+            "header.Idempotency-Key",
+        ),
         ("POST", "/dos/41/approve", &no_actor, "", "header.X-Actor"),
         ("GET", "/docs/7/v/0/file", &[], "", "path.n"),
         ("GET", "/docs/7/v/-1/file", &[], "", "path.n"),
