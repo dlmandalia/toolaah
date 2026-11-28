@@ -48,7 +48,11 @@ fn evs(seqs: impl IntoIterator<Item = i64>) -> Vec<RollbackEvent> {
 fn assert_ok_run(calls: &Calls, sheet: &FakeSheet, want: &WriteCtx) {
     let log = calls.all();
     assert!(log.iter().all(|c| c.ctx() == want), "same ctx everywhere");
-    assert_eq!(log.last(), Some(&Call::HandOver(want.clone())), "hand-over last");
+    assert_eq!(
+        log.last(),
+        Some(&Call::HandOver(want.clone())),
+        "hand-over last"
+    );
     assert_eq!(calls.hand_over_calls(), 1);
     assert!(sheet.writable());
 }
@@ -70,7 +74,10 @@ fn rollback_at_fr_107_a_zero_lost_events() {
         assert_eq!(rows.get(&e.seq), Some(&e.cells), "seq {} lost", e.seq);
     }
     assert!(sheet.writable());
-    assert_eq!(calls.pushes(), vec![vec![5, 9, 13, 14, 15, 16, 17, 18, 19, 20]]);
+    assert_eq!(
+        calls.pushes(),
+        vec![vec![5, 9, 13, 14, 15, 16, 17, 18, 19, 20]]
+    );
     assert_ok_run(&calls, &sheet, &c);
 }
 
@@ -130,7 +137,11 @@ fn rollback_implements_port_against_mock() {
     for e in evs(1..=4) {
         assert_eq!(rows.get(&e.seq), Some(&e.cells));
     }
-    assert_eq!(rows.get(&99), Some(&sheet_only.cells), "sheet-only row untouched");
+    assert_eq!(
+        rows.get(&99),
+        Some(&sheet_only.cells),
+        "sheet-only row untouched"
+    );
     assert_ok_run(&calls, &sheet, &c);
 
     // Second run: nothing missing, no push, one hand-over.
@@ -187,7 +198,10 @@ fn rollback_errors_typed_zero_writes() {
     let calls = Calls::default();
     let sheet = FakeSheet::new(&calls, evs([1])).fail_seqs(0);
     let (_, log) = failing(FakeCore::new(&calls, evs(1..=3)), &sheet, &calls);
-    assert_eq!(log, vec![Call::CoreEvents(c.clone()), Call::SheetSeqs(c.clone())]);
+    assert_eq!(
+        log,
+        vec![Call::CoreEvents(c.clone()), Call::SheetSeqs(c.clone())]
+    );
 
     // A push fails (the second of three batches): no further call.
     let calls = Calls::default();
@@ -217,7 +231,11 @@ fn rollback_errors_typed_zero_writes() {
     let (err, log) = failing(FakeCore::new(&calls, evs(1..=4)), &sheet, &calls);
     assert!(err.detail.contains("missing"), "detail: {}", err.detail);
     assert!(err.detail.contains("1 event"), "detail: {}", err.detail);
-    assert!(err.detail.contains("lowest seq 3"), "detail: {}", err.detail);
+    assert!(
+        err.detail.contains("lowest seq 3"),
+        "detail: {}",
+        err.detail
+    );
     assert_eq!(log.last(), Some(&Call::SheetSeqs(c.clone())));
     assert_eq!(calls.hand_over_calls(), 0);
 }
