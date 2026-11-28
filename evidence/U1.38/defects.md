@@ -1,34 +1,17 @@
 # U1.38 defects (for the merger)
 
-Date: 2026-11-27. Base: origin/main 03e04de (after U0.0 #2 closed and W0 wave close #229).
+## D1: `toolaah-vault` cannot see `toolaah-ports` (RESOLVED)
 
-## D1: `toolaah-vault` cannot see `toolaah-ports`
+Raised 2026-11-27 on origin/main 03e04de: `crates/toolaah-vault/Cargo.toml` had no
+`toolaah-ports` dependency and root `Cargo.toml` excluded `contracts` from the
+workspace, so U1.38 stopped per spec Requirement 12 without editing any Cargo.toml.
 
-U1.38 implements the frozen M17 port `toolaah_ports::TemplateStore` and tests it
-against `MockTemplateStore` (feature `mock`). On origin/main 03e04de, the build
-cannot reach either:
+Resolved 2026-11-28 by CR-002 (PR #246, on main): `contracts/{ports,types,clock}`
+are workspace members and `toolaah-vault` depends on `toolaah-ports` and
+`toolaah-types`. U1.38 was rebuilt on origin/main ca6171d with no manifest edits.
 
-- `crates/toolaah-vault/Cargo.toml` has only dev-deps `async-trait` and `mockall`.
-  It has no `toolaah-ports` dependency and no `toolaah-ports` dev-dependency with
-  feature `mock`.
-- Root `Cargo.toml` line 41: `exclude = ["ops/model-check", "contracts"]`. The
-  comment above it says contracts build on their own "until U0.0 moves them into
-  `members`". U0.0 (issue #2) is closed, and the move has not happened.
-- No crate under `crates/` references `toolaah_ports`.
-
-Both Cargo.toml files are outside U1.38's owned paths and are frozen shared files
-(04-lld/02-shared-files.md §1). Per spec Requirement 12, U1.38 does not edit them
-and does not work around the gap (no path includes, no copy of the port).
-
-### Fix needed (merger / M00)
-
-1. Make `contracts/ports` (and its deps `contracts/types`, `contracts/clock` as
-   needed) reachable from the workspace: move them into `members` or add path
-   dependencies, and update `Cargo.lock`.
-2. In `crates/toolaah-vault/Cargo.toml`:
-   - `[dependencies] toolaah-ports = { path = "../../contracts/ports" }`
-     (or the workspace equivalent).
-   - `[dev-dependencies] toolaah-ports = { path = "../../contracts/ports", features = ["mock"] }`.
-
-Once this is on main, U1.38 can be rebuilt as specified with no further changes
-to shared files.
+Remaining note: `toolaah-ports` is not a dev-dependency with feature `mock`, so
+`MockTemplateStore` from the ports crate is not available to the tests.
+`templates_implements_port_against_mock` builds an equivalent `MockTemplateStore`
+with `mockall::mock!` (mockall is already a vault dev-dependency) over the same
+`TemplateStore` trait, as the spec allows. No manifest change is needed.
