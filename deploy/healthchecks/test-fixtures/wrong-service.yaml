@@ -1,0 +1,9 @@
+# pgdata mounted on toolaah-core instead of toolaah-postgres (NFR-15).
+services:
+  toolaah-core:
+    volumes:
+      - pgdata:/data
+    healthcheck:
+      test: ["CMD", "true"]
+volumes:
+  pgdata:

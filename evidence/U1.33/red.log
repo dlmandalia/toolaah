@@ -1,0 +1,49 @@
+date: 2026-11-28T00:09:04Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04 (WSL2)
+cargo: cargo 1.100.0 (3acc79c0c 2026-11-05)
+commit: 052152f (tests/pack/main.rs written, src/pack/mod.rs still the U0.9 stub)
+
+$ cargo nextest run -p toolaah-render -E 'test(/paerror[error[E0432]: unresolved imports `toolaah_render::pack::AssetLookup`, `toolaah_render::pack::MAX_OUTPUT_BYTES`, `toolaah_render::pack::PackCompile`, `toolaah_render::pack::PackErr`, `toolaah_render::pack::PackInput`, `toolaah_render::pack::PackPart`, `toolaah_render::pack::PartRef`, `toolaah_render::pack::assemble_pack`, `toolaah_render::pack::render_pack_doc`
+  --> crates/toolaah-render/tests/pack/main.rs:10:5
+   |
+10 |     AssetLookup, MAX_OUTPUT_BYTES, PackCompile, PackErr, PackInput, PackPart, PartRef,
+   |     ^^^^^^^^^^^  ^^^^^^^^^^^^^^^^  ^^^^^^^^^^^  ^^^^^^^  ^^^^^^^^^  ^^^^^^^^  ^^^^^^^ no `PartRef` in `pack`
+   |     |            |                 |            |        |          |
+   |     |            |                 |            |        |          no `PackPart` in `pack`
+   |     |            |                 |            |        no `PackInput` in `pack`
+   |     |            |                 |            no `PackErr` in `pack`
+   |     |            |                 no `PackCompile` in `pack`
+   |     |            no `MAX_OUTPUT_BYTES` in `pack`
+   |     no `AssetLookup` in `pack`
+11 |     assemble_pack, render_pack_doc,
+   |     ^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^ no `render_pack_doc` in `pack`
+   |     |
+   |     no `assemble_pack` in `pack`
+
+For more information about this error, try `rustc --explain E0432`.
+error: could not compile `toolaah-render` (test "pack") due to 1 previous error
+warning: unused dependency `rust_xlsxwriter`
+  --> crates/toolaah-render/Cargo.toml:12:1
+   |
+12 | rust_xlsxwriter = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `rust_xlsxwriter`
+warning: unused dependency `typst`
+  --> crates/toolaah-render/Cargo.toml:14:1
+   |
+14 | typst = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `typst`
+warning: unused dependency `typst-pdf`
+  --> crates/toolaah-render/Cargo.toml:15:1
+   |
+15 | typst-pdf = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+exit=101
+
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+exit=101

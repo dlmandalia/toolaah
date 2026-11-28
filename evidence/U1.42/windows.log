@@ -1,0 +1,32 @@
+date: 2026-11-27T22:03:56Z
+os: Microsoft Windows NT 10.0.26300.0 / Microsoft Windows 11 Home Single Language
+shell: Windows PowerShell 5.1.26100.10068
+commit: 1bbea47
+
+PS> where.exe cargo
+INFO: Could not find files for the given pattern(s).
+exit=1
+
+WINDOWS-GAP: no Rust toolchain on Windows host
+(native cargo cannot run; the commands run in WSL from PowerShell below, as in evidence/U1.7/windows.log and
+ evidence/U0.10/windows.log. The native Windows run is the windows-latest leg of .github/workflows/ci.yml on the PR,
+ which runs cargo clippy --workspace --all-targets and cargo test --workspace, including the eod target.
+ cargo 'Compiling'/'Checking' lines are omitted.)
+
+PS> Set-Location C:\toolaah-wt\054-u1-42-m19-toolaah
+
+PS> wsl -d Ubuntu --cd /mnt/c/toolaah-wt/054-u1-42-m19-toolaah -- bash -lc 'cargo nextest run -p toolaah-recon --locked -E "test(/eod/)"'
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 56.91s
+────────────
+ Nextest run ID 8e63cc08-4297-4721-813b-56feb10a8011 with nextest profile: default
+    Starting 3 tests across 2 binaries
+        PASS [   0.105s] (1/3) toolaah-recon::eod at_fr_28::eod_at_fr_28_a
+        PASS [   0.113s] (2/3) toolaah-recon::eod port::eod_implements_port_against_mock
+        PASS [   0.139s] (3/3) toolaah-recon::eod errors::eod_errors_typed_zero_writes
+────────────
+     Summary [   0.141s] 3 tests run: 3 passed, 0 skipped
+exit=0
+
+PS> wsl -d Ubuntu --cd /mnt/c/toolaah-wt/054-u1-42-m19-toolaah -- bash -lc 'cargo clippy -p toolaah-recon --all-targets --locked -- -D warnings'
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 28.61s
+exit=0

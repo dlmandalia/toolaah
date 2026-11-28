@@ -1,0 +1,12 @@
+date: 2026-11-27T17:36:55Z
+os: Microsoft Windows [Version 10.0.26300.10075] (host) -> WSL 2.6.3.0, distro Ubuntu (Ubuntu 24.04.4 LTS)
+shell: Windows PowerShell 5.1.26100.10068 (powershell.exe; pwsh 7 is not installed on this host, the command line is the same)
+checkout: e906b82 (factory/117-u1-103-m33-deploy), worktree C:\toolaah-wt\117-u1-103-m33-deploy
+
+PS C:\toolaah-wt\117-u1-103-m33-deploy> wsl -d Ubuntu -- bash -lc "cd /mnt/c/toolaah-wt/117-u1-103-m33-deploy; bash deploy/healthchecks/test.sh"; "exit=$LASTEXITCODE"
+PASS AT-NFR-21-a
+PASS AT-NFR-15-a
+PASS AT-NFR-11-a
+PASS healthchecks_implements_port_against_mock
+PASS healthchecks_errors_typed_zero_writes
+exit=0

@@ -1,0 +1,52 @@
+date: 2026-11-28T03:13:05Z
+os: Microsoft Windows NT 10.0.26300.0 / Microsoft Windows 11 Home Single Language
+shell: Windows PowerShell 5.1.26100.10068
+commit: edc22f3
+
+PS> where.exe cargo
+INFO: Could not find files for the given pattern(s).
+exit=1
+
+WINDOWS-GAP: no Rust toolchain on Windows host
+(native cargo cannot run; the commands run in WSL from PowerShell below (via a no-tty wrapper that runs
+ bash -lc "<cmd>" in the worktree with the shared CARGO_TARGET_DIR and drops progress lines), as in evidence/U1.7/windows.log.
+ The native Windows run is the windows-latest leg of .github/workflows/ci.yml on the PR,
+ which runs cargo clippy --workspace --all-targets and cargo test --workspace, including the scheduler target.
+ cargo 'Compiling'/'Checking' lines are omitted.)
+
+PS> Set-Location C:\toolaah-wt\059-u1-47-m21-toolaah
+
+PS> wsl -d Ubuntu -- bash /tmp/u147-winrun.sh "cargo nextest run -p toolaah-outbox --locked -E 'test(/scheduler/)'"
+warning: unused dependency `tokio`
+  --> crates/toolaah-outbox/Cargo.toml:10:1
+   |
+10 | tokio = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `tokio`
+warning: `toolaah-outbox` (manifest) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 6.38s
+────────────
+ Nextest run ID a67d0ea2-203b-42bd-9c85-8bdcf770b922 with nextest profile: default
+    Starting 4 tests across 2 binaries
+        PASS [   0.013s] (1/4) toolaah-outbox::scheduler scheduler::errors::scheduler_errors_typed_zero_writes
+        PASS [   0.014s] (2/4) toolaah-outbox::scheduler scheduler::port::scheduler_implements_port_against_mock
+        PASS [   0.014s] (3/4) toolaah-outbox::scheduler scheduler::at_fr_72::at_fr_72_a
+        PASS [   0.017s] (4/4) toolaah-outbox::scheduler scheduler::port::scheduler_due_edges
+────────────
+     Summary [   0.018s] 4 tests run: 4 passed, 0 skipped
+exit=0
+
+PS> wsl -d Ubuntu -- bash /tmp/u147-winrun.sh "cargo clippy -p toolaah-outbox --all-targets --locked -- -D warnings"
+warning: unused dependency `tokio`
+  --> crates/toolaah-outbox/Cargo.toml:10:1
+   |
+10 | tokio = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `tokio`
+warning: `toolaah-outbox` (manifest) generated 1 warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 5.67s
+exit=0

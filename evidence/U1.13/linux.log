@@ -1,0 +1,33 @@
+date: 2026-11-27T23:27:20Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 GNU/Linux / Ubuntu 24.04.4 LTS (WSL2)
+commit: 9b11363 (branch merged with origin/main 052152f; toolaah-tax mock dev-dependency from PR #299)
+rustc: rustc 1.100.0 (0ef1bc386 2026-11-09)
+
+# AC 2 as written (standalone, no extra features)
+$ cargo nextest run -p toolaah-tax --locked -E 'test(/tax/)'
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2m 09s
+────────────
+ Nextest run ID 9228bced-7e0b-4600-9d2e-ad9a6aff9cbd with nextest profile: default
+    Starting 5 tests across 2 binaries
+        PASS [   0.066s] (1/5) toolaah-tax::tax tax::tax_errors_typed_zero_writes
+        PASS [   0.069s] (2/5) toolaah-tax::tax tax::tax_at_fr_59_a
+        PASS [   0.154s] (3/5) toolaah-tax::tax tax::tax_implements_port_against_mock
+        PASS [   0.213s] (4/5) toolaah-tax::tax tax::tax_proptest_valid_rate_always_ok
+        PASS [   0.358s] (5/5) toolaah-tax::tax tax::tax_proptest_no_panic
+────────────
+     Summary [   0.360s] 5 tests run: 5 passed, 0 skipped
+exit=0
+
+# AC 3 as written
+$ cargo clippy -p toolaah-tax --locked --all-targets -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1m 23s
+exit=0
+
+# Coverage (src/tax/mod.rs)
+$ cargo llvm-cov -p toolaah-tax --locked --test tax --summary-only
+Filename                                                                      Regions    Missed Regions     Cover   Functions  Missed Functions  Executed       Lines      Missed Lines     Cover    Branches   Missed Branches     Cover
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+/mnt/c/toolaah-wt/024-u1-13-m08-toolaah/crates/toolaah-tax/src/tax/mod.rs          37                 7    81.08%           2                 0   100.00%          25                 0   100.00%           0                 0         -
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+TOTAL                                                                              37                 7    81.08%           2                 0   100.00%          25                 0   100.00%           0                 0         -
+exit=0
