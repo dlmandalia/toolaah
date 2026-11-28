@@ -1,0 +1,26 @@
+$ cargo llvm-cov -p toolaah-alloc --test commit --summary-only   # tools/cov-hot is not on main (spec R12 fallback); local toolchain only
+date: 2026-11-27T21:20:54Z
+git rev-parse HEAD: 65e7098bf20a255e5df0f5f84c0ed04d1e933d67 (+ uncommitted U1.23 changes)
+info: cargo-llvm-cov currently setting cfg(coverage); you can opt-out it by passing --no-cfg-coverage
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 21.04s
+     Running tests/commit/main.rs (/home/dipen/.cargo-target/36/llvm-cov-target/debug/build/toolaah-alloc/806f9e1970131afd/out/commit-806f9e1970131afd)
+
+running 6 tests
+test port_mock::commit_implements_port_against_mock ... ok
+test fr85::commit_at_fr_85_a ... ok
+test reject::commit_at_nfr_24_a ... ok
+test reject::commit_pins_only_saves_empty_and_appends_event ... ok
+test errors::commit_errors_typed_zero_writes ... ok
+test race::commit_at_nfr_16_a ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+Filename                                                                            Regions    Missed Regions     Cover   Functions  Missed Functions  Executed       Lines      Missed Lines     Cover    Branches   Missed Branches     Cover
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+/mnt/c/toolaah-wt/034-u1-23-m12-toolaah/crates/toolaah-alloc/src/commit/flow.rs         203                 1    99.51%          25                 0   100.00%         180                 0   100.00%           0                 0         -
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+TOTAL                                                                                   203                 1    99.51%          25                 0   100.00%         180                 0   100.00%           0                 0         -
+exit=0
+
+src/commit/store.rs and src/commit/mod.rs hold only the trait, struct and module declarations; they have no executable lines, so llvm-cov lists no rows for them.
+Result: 100% line coverage of crates/toolaah-alloc/src/commit/. No uncovered lines, no coverage exclusions.

@@ -1,0 +1,27 @@
+date: 2026-11-28T01:25:56.6710635+05:30
+os: Microsoft Windows NT 10.0.26300.0 / Windows PowerShell 5.1.26100.10068
+PS> where cargo -> INFO: Could not find files for the given pattern(s).
+WINDOWS-GAP: no Rust toolchain on the Windows host; as in evidence/U0.10 and U1.108 the commands run in WSL2 launched from PowerShell (cargo nextest not installed; cargo test --test units runs the same target)
+
+PS> wsl -d Ubuntu -- bash -lc "cd /mnt/c/toolaah-wt/020-u1-9-m06-toolaah && cargo test -p toolaah-commodity --test units"
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 40s
+     Running tests/units/main.rs (target/debug/build/toolaah-commodity/f4c135e26131e2c0/out/units-f4c135e26131e2c0)
+
+running 8 tests
+test units_fr::units_int_tokens_sees_separators ... ok
+test units_port::units_errors_typed_zero_writes ... ok
+test units_fr::at_fr_38_a ... ok
+test units_fr::at_fr_77_a ... ok
+test units_port::units_implements_port_against_mock ... ok
+test units_fr::at_fr_97_a ... ok
+test units_fr::at_fr_34_a ... ok
+test units_fr::at_fr_39_a ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+exit=0
+
+PS> wsl -d Ubuntu -- bash -lc "cd /mnt/c/toolaah-wt/020-u1-9-m06-toolaah && cargo clippy -p toolaah-commodity --all-targets -- -D warnings"
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1m 15s
+exit=0
+

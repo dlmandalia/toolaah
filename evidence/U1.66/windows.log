@@ -1,0 +1,34 @@
+date: 2026-11-28T03:12:43Z
+os: Microsoft Windows 11 Home Single Language Microsoft Windows NT 10.0.26300.0
+shell: Windows PowerShell 5.1.26100.10068
+wsl: PRETTY_NAME="Ubuntu 24.04.4 LTS"
+note: no Rust toolchain on the Windows host (where.exe cargo finds nothing, as in evidence/U0.10/windows.log); the
+  issue commands run in WSL2 from Windows PowerShell 5.1 (pwsh 7 is not installed). The script /tmp/u166-scripts/run.sh
+  holds exactly the two issue commands (nextest filter, clippy) plus the job CARGO_TARGET_DIR.
+checkout: bb45fab
+
+PS> Set-Location C:\toolaah-wt\078-u1-66-m26-toolaah; wsl -d Ubuntu -- bash -l /tmp/u166-scripts/run.sh
+$ cargo nextest run -p toolaah-read --locked -E 'test(/status_sse/)'
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.46s
+────────────
+ Nextest run ID bbf44d32-1685-4fae-924a-4fb2a98c06a5 with nextest profile: default
+    Starting 11 tests across 2 binaries
+        PASS [   0.010s] ( 1/11) toolaah-read::status_sse at_fr_62::status_sse_at_fr_62_a_ref_escaped
+        PASS [   0.008s] ( 2/11) toolaah-read::status_sse at_nfr_2::status_sse_at_nfr_2_a_heartbeat_every_15s
+        PASS [   0.017s] ( 3/11) toolaah-read::status_sse at_fr_62::status_sse_at_fr_62_a
+        PASS [   0.017s] ( 4/11) toolaah-read::status_sse at_nfr_2::status_sse_at_nfr_2_a_stream_cap
+        PASS [   0.015s] ( 5/11) toolaah-read::status_sse port::status_sse_implements_port_against_mock_fixture_shape
+        PASS [   0.022s] ( 6/11) toolaah-read::status_sse errors::status_sse_errors_typed_zero_writes
+        PASS [   0.022s] ( 7/11) toolaah-read::status_sse at_nfr_2::status_sse_at_nfr_2_a_fan_out_and_frame_bytes
+        PASS [   0.020s] ( 8/11) toolaah-read::status_sse at_nfr_2::status_sse_at_nfr_2_a_last_event_id_replay
+        PASS [   0.022s] ( 9/11) toolaah-read::status_sse port::status_sse_implements_port_against_mock_exact_last_page
+        PASS [   0.025s] (10/11) toolaah-read::status_sse port::status_sse_implements_port_against_mock
+        PASS [   0.031s] (11/11) toolaah-read::status_sse at_nfr_2::status_sse_at_nfr_2_a_full_queue_drops_for_that_stream_only
+────────────
+     Summary [   0.032s] 11 tests run: 11 passed, 0 skipped
+exit=0
+
+$ cargo clippy -p toolaah-read --locked --all-targets -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 6.37s
+exit=0
+exit=0

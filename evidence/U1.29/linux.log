@@ -1,0 +1,59 @@
+date: 2026-11-27T21:23:02Z
+uname -a: Linux prediator 6.6.87.2-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Thu Jun  5 18:30:46 UTC 2025 x86_64 x86_64 x86_64 GNU/Linux
+cargo --version: cargo 1.100.0 (3acc79c0c 2026-11-05)
+cargo nextest: not installed on this host; 'cargo test -p toolaah-render --test world' runs the same tests (all in mod world)
+(cargo Compiling/Checking/Finished/Running lines and the pre-existing toolaah-render manifest warning 'unused dependency rust_xlsxwriter' are left out)
+
+# RED: tests and fixtures written first (commit 4fb5f27); src/world/mod.rs is still the U0.9 stub
+$ cd /tmp/u129-red
+$ cargo test -p toolaah-render --locked --test world
+error[E0432]: unresolved imports `toolaah_render::world::MAX_PDF_BYTES`, `toolaah_render::world::TypstRenderer`, `toolaah_render::world::check_size`
+  --> crates/toolaah-render/tests/world/main.rs:10:33
+10 |     use toolaah_render::world::{MAX_PDF_BYTES, TypstRenderer, check_size};
+   |                                 ^^^^^^^^^^^^^  ^^^^^^^^^^^^^  ^^^^^^^^^^ no `check_size` in `world`
+   |                                 |              |
+   |                                 |              no `TypstRenderer` in `world`
+   |                                 no `MAX_PDF_BYTES` in `world`
+
+For more information about this error, try `rustc --explain E0432`.
+error: could not compile `toolaah-render` (test "world") due to 1 previous error
+exit=101
+
+# GREEN (commit c114a27, the world code)
+$ cd /mnt/c/toolaah-wt/040-u1-29-m15-toolaah
+$ cargo test -p toolaah-render --locked --test world
+
+running 5 tests
+test world::world_renderer_is_send_sync ... ok
+test world::at_fr_121_a ... ok
+test world::world_implements_port_against_mock ... ok
+test world::world_errors_typed_zero_writes ... ok
+test world::world_proptest_no_panic ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.62s
+
+exit=0
+
+$ cargo test -p toolaah-render --locked --test world -- --list
+world::at_fr_121_a: test
+world::world_errors_typed_zero_writes: test
+world::world_implements_port_against_mock: test
+world::world_proptest_no_panic: test
+world::world_renderer_is_send_sync: test
+5 tests, 0 benchmarks
+
+$ cargo clippy -p toolaah-render --all-targets --locked -- -D warnings
+exit=0
+
+$ grep -rnE "unwrap\(|expect\(|panic!|allow\(clippy" crates/toolaah-render/src/world
+exit=1 (1 = no match)
+
+$ bash /mnt/c/toolaah/factory/checks.sh   (lines for this unit and the result)
+toolaah checks in /mnt/c/toolaah-wt/040-u1-29-m15-toolaah
+test world::world_renderer_is_send_sync ... ok
+test world::at_fr_121_a ... ok
+test world::world_implements_port_against_mock ... ok
+test world::world_errors_typed_zero_writes ... ok
+test world::world_proptest_no_panic ... ok
+toolaah checks passed
+exit=0

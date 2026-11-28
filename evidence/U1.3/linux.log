@@ -1,0 +1,103 @@
+date: 2026-11-27T20:55:22Z
+uname -a: Linux prediator 6.6.87.2-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Thu Jun  5 18:30:46 UTC 2025 x86_64 x86_64 x86_64 GNU/Linux
+cargo --version: cargo 1.100.0 (3acc79c0c 2026-11-05)
+cargo llvm-cov --version: cargo-llvm-cov 0.9.2 (installed into the local toolchain only; tools/cov-hot is not on main)
+base: origin/main 65e7098 (CR-002 wiring); cargo-nextest is not installed, so the issue's nextest filter is run as 'cargo test -p toolaah-ledger reverse'
+
+(cargo 'Compiling'/'Checking' progress lines are omitted in this log)
+# RED: tests/reverse/{main,fake}.rs written first; src/reverse/mod.rs still the U0.9 stub
+$ cargo test -p toolaah-ledger reverse
+error[E0432]: unresolved imports `toolaah_ledger::reverse::EventRow`, `toolaah_ledger::reverse::GENESIS_HASH`, `toolaah_ledger::reverse::Hash32`, `toolaah_ledger::reverse::Head`, `toolaah_ledger::reverse::ReverseStore`, `toolaah_ledger::reverse::StoredEvent`
+  --> crates/toolaah-ledger/tests/reverse/fake.rs:12:31
+   |
+12 | use toolaah_ledger::reverse::{EventRow, GENESIS_HASH, Hash32, Head, ReverseStore, StoredEvent};
+   |                               ^^^^^^^^  ^^^^^^^^^^^^  ^^^^^^  ^^^^  ^^^^^^^^^^^^  ^^^^^^^^^^^ no `StoredEvent` in `reverse`
+   |                               |         |             |       |     |
+   |                               |         |             |       |     no `ReverseStore` in `reverse`
+   |                               |         |             |       no `Head` in `reverse`
+   |                               |         |             no `Hash32` in `reverse`
+   |                               |         no `GENESIS_HASH` in `reverse`
+   |                               no `EventRow` in `reverse`
+   |
+   = help: consider importing one of these variants instead:
+           crate::Call::Head
+           crate::Op::Head
+
+error[E0432]: unresolved imports `toolaah_ledger::reverse::GENESIS_HASH`, `toolaah_ledger::reverse::Head`, `toolaah_ledger::reverse::VERIFY_BATCH`, `toolaah_ledger::reverse::reverse`, `toolaah_ledger::reverse::verify_chain`, `toolaah_ledger::reverse::verify_chain_batched`
+ --> crates/toolaah-ledger/tests/reverse/main.rs:8:5
+  |
+8 |     GENESIS_HASH, Head, VERIFY_BATCH, reverse, verify_chain, verify_chain_batched,
+  |     ^^^^^^^^^^^^  ^^^^  ^^^^^^^^^^^^  ^^^^^^^  ^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^ no `verify_chain_batched` in `reverse`
+  |     |             |     |             |        |
+  |     |             |     |             |        no `verify_chain` in `reverse`
+  |     |             |     |             no `reverse` in `reverse`
+  |     |             |     no `VERIFY_BATCH` in `reverse`
+  |     |             no `Head` in `reverse`
+  |     no `GENESIS_HASH` in `reverse`
+  |
+  = help: consider importing one of these variants instead:
+          crate::Call::Head
+          crate::Op::Head
+
+For more information about this error, try `rustc --explain E0432`.
+error: could not compile `toolaah-ledger` (test "reverse") due to 2 previous errors
+warning: build failed, waiting for other jobs to finish...
+exit=101
+
+# GREEN: src/reverse/mod.rs implemented
+$ cargo test -p toolaah-ledger reverse
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 14.96s
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/16/debug/build/toolaah-ledger/816bf0da2a38d779/out/toolaah_ledger-816bf0da2a38d779)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/reverse/main.rs (/home/dipen/.cargo-target/16/debug/build/toolaah-ledger/112a98213db92a14/out/reverse-112a98213db92a14)
+
+running 11 tests
+test verify_chain_reverse_seq_gap_is_internal ... ok
+test reverse_at_fr_67_a_undo_adds_reversing_event_keeps_original ... ok
+test verify_chain_reverse_wrong_prev_hash_is_internal ... ok
+test reverse_errors_typed_zero_writes ... ok
+test verify_chain_reverse_empty_ledger_is_zero ... ok
+test reverse_implements_port_against_mock ... ok
+test verify_chain_reverse_store_read_failure_passes_through ... ok
+test reverse_errors_seq_overflow_internal_zero_writes ... ok
+test verify_chain_reverse_head_mismatch_is_internal ... ok
+test verify_chain_reverse_wrong_hash_is_internal ... ok
+test verify_chain_reverse_good_chain_full_and_partial_batches ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.08s
+
+exit=0
+
+$ cargo clippy -p toolaah-ledger --all-targets -- -D warnings
+warning: unused dependency `bumpalo`
+  --> crates/toolaah-ledger/Cargo.toml:10:1
+   |
+10 | bumpalo = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `bumpalo`
+warning: unused dependency `sha2`
+  --> crates/toolaah-ledger/Cargo.toml:11:1
+   |
+11 | sha2 = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `sha2`
+help: to still use for development builds, move to `dev-dependencies`
+warning: `toolaah-ledger` (manifest) generated 2 warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 5.33s
+exit=0
+
+$ cargo llvm-cov -p toolaah-ledger --test reverse --summary-only --ignore-filename-regex '(contracts/|/tests/|\.cargo/registry|/out/)'
+info: cargo-llvm-cov currently setting cfg(coverage); you can opt-out it by passing --no-cfg-coverage
+Filename                                                                            Regions    Missed Regions     Cover   Functions  Missed Functions  Executed       Lines      Missed Lines     Cover    Branches   Missed Branches     Cover
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+/mnt/c/toolaah-wt/014-u1-3-m02-toolaah/crates/toolaah-ledger/src/reverse/mod.rs          92                 0   100.00%           7                 0   100.00%         104                 0   100.00%           0                 0         -
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+TOTAL                                                                                    92                 0   100.00%           7                 0   100.00%         104                 0   100.00%           0                 0         -
+exit=0

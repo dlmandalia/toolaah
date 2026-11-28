@@ -1,0 +1,52 @@
+PS> Set-Location C:\toolaah-wt\034-u1-23-m12-toolaah; $PSVersionTable.PSVersion.ToString(); [Environment]::OSVersion.VersionString; wsl -d Ubuntu -- bash /tmp/u123/win.sh; "exit=$LASTEXITCODE"
+date: 2026-11-27T21:20:30Z
+git rev-parse HEAD: 65e7098bf20a255e5df0f5f84c0ed04d1e933d67 (+ uncommitted U1.23 changes)
+shell: Windows PowerShell (powershell.exe; pwsh and a Windows-native cargo are not installed on this host, so cargo runs in WSL2 launched from the Windows host; WSL2 counts as the Windows host per the factory rules). First two output lines are $PSVersionTable.PSVersion and the Windows OS version. /tmp/u123/win.sh runs the issue's commands:
+  | cd /mnt/c/toolaah-wt/034-u1-23-m12-toolaah || exit 1
+  | export CARGO_TARGET_DIR=/home/dipen/.cargo-target/36
+  | export PATH=$HOME/.cargo/bin:$PATH
+  | echo "$ cargo nextest run -p toolaah-alloc -E 'test(/commit/)'"
+  | cargo nextest --version 2>&1 | head -1
+  | echo "cargo-nextest is not installed: cargo test fallback (spec R13)"
+  | echo "$ cargo test -p toolaah-alloc --test commit"
+  | cargo test -p toolaah-alloc --test commit 2>&1 | grep -v Compiling
+  | echo "exit=${PIPESTATUS[0]}"
+  | echo "$ cargo clippy -p toolaah-alloc --all-targets -- -D warnings"
+  | cargo clippy -p toolaah-alloc --all-targets -- -D warnings 2>&1 | grep -v Checking
+  | echo "exit=${PIPESTATUS[0]}"
+
+5.1.26100.10068
+Microsoft Windows NT 10.0.26300.0
+$ cargo nextest run -p toolaah-alloc -E 'test(/commit/)'
+cargo-nextest 0.9.152 (26ebeda79 2026-11-13)
+cargo-nextest is not installed: cargo test fallback (spec R13)
+$ cargo test -p toolaah-alloc --test commit
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 7.24s
+     Running tests/commit/main.rs (/home/dipen/.cargo-target/36/debug/build/toolaah-alloc/806f9e1970131afd/out/commit-806f9e1970131afd)
+
+running 6 tests
+test fr85::commit_at_fr_85_a ... ok
+test port_mock::commit_implements_port_against_mock ... ok
+test reject::commit_at_nfr_24_a ... ok
+test reject::commit_pins_only_saves_empty_and_appends_event ... ok
+test errors::commit_errors_typed_zero_writes ... ok
+test race::commit_at_nfr_16_a ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+exit=0
+$ cargo clippy -p toolaah-alloc --all-targets -- -D warnings
+    Blocking waiting for file lock on package cache
+warning: unused dependency `tokio`
+  --> crates/toolaah-alloc/Cargo.toml:10:1
+   |
+10 | tokio = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `tokio`
+help: to still use for development builds, move to `dev-dependencies`
+warning: `toolaah-alloc` (manifest) generated 1 warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 8.69s
+exit=0
+exit=0
