@@ -1,0 +1,9 @@
+# A named volume outside the five (NFR-15).
+services:
+  toolaah-postgres:
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "true"]
+volumes:
+  dbdata:

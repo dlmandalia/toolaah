@@ -13,6 +13,7 @@ branch modifies or deletes a file matching config.json `protected_paths`
 """
 
 import fnmatch
+import os
 import json
 import subprocess
 import sys
@@ -52,9 +53,18 @@ def protected_changes(worktree):
     return hits
 
 
-def run_checks(worktree):
+def run_checks(worktree, job_id=None, merge=False):
     start = time.monotonic()
-    res = subprocess.run(["bash", str(CHECKS)], cwd=worktree, capture_output=True, text=True)
+    env = os.environ.copy()
+    tmp = Path.home() / ".toolaah-factory" / "tmp" / (job_id or env.get("FACTORY_JOB_ID") or "shared")
+    tmp.mkdir(parents=True, exist_ok=True)
+    env["TMPDIR"] = str(tmp)
+    env["FACTORY_JOB_ID"] = job_id or env.get("FACTORY_JOB_ID") or "shared"
+    if merge:
+        target = Path.home() / ".cargo-target" / "merge"
+        target.mkdir(parents=True, exist_ok=True)
+        env["CARGO_TARGET_DIR"] = str(target)
+    res = subprocess.run(["bash", str(CHECKS)], cwd=worktree, capture_output=True, text=True, env=env)
     return res.returncode, res.stdout + res.stderr, int(time.monotonic() - start)
 
 
@@ -66,7 +76,7 @@ def gate(job_id, merge):
     round_dir = FACTORY / "jobs" / job_id / f"round-{job['round']}"
     commit = git(worktree, "rev-parse", "HEAD").strip()
     protected = protected_changes(worktree)
-    code, log, seconds = run_checks(worktree)
+    code, log, seconds = run_checks(worktree, job_id, merge)
     verdict = "PASS" if code == 0 and not protected else "FAIL"
     name = "merge-checks" if merge else "checks"
     (round_dir / f"{name}.log").write_text(log)
@@ -97,7 +107,7 @@ def hook():
     prompt = content if isinstance(content, str) else " ".join(b.get("text", "") for b in content)
     job_id = prompt.split("Job: ", 1)[1].split(".", 1)[0]
     job = json.loads((FACTORY / "jobs" / job_id / "job.json").read_text())
-    code, log, _ = run_checks(job["worktree"])
+    code, log, _ = run_checks(job["worktree"], job_id, merge=False)
     if code != 0:
         tail = "\n".join(log.rstrip().splitlines()[-40:])
         print(f"factory/checks.sh fails in your worktree (exit {code}). The gate will reject this "

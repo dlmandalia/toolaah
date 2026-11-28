@@ -1,0 +1,45 @@
+date: 2026-11-28T00:42:42Z
+uname -a: Linux prediator 6.6.87.2-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Thu Jun  5 18:30:46 UTC 2025 x86_64 x86_64 x86_64 GNU/Linux
+cargo --version: cargo 1.100.0 (3acc79c0c 2026-11-05)
+cargo nextest --version: cargo-nextest 0.9.152 (26ebeda79 2026-11-13)
+commit: 4822747
+
+docker compose -f compose.test.yml --profile db up -d --wait: skipped (U1.48 uses no database; all ports are mocks/fakes, spec Requirement 13)
+(cargo 'Compiling'/'Checking' lines and the pre-existing 'unused dependency tokio' manifest warning are omitted)
+
+# RED: tests written first, src/digest/mod.rs still the U0.9 stub
+$ cargo nextest run -p toolaah-outbox -E 'test(/digest/)'
+error[E0432]: unresolved import `toolaah_outbox::digest::run_pass`
+ --> crates/toolaah-outbox/tests/digest/errors.rs:4:5
+  |
+4 | use toolaah_outbox::digest::run_pass;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^--------
+  |                             |
+  |                             no `run_pass` in `digest`
+
+error[E0432]: unresolved imports `toolaah_outbox::digest::DIGEST_HOUR_IST`, `toolaah_outbox::digest::DIGEST_MINUTE_IST`, `toolaah_outbox::digest::DayFigures`, `toolaah_outbox::digest::IST_OFFSET_MINUTES`, `toolaah_outbox::digest::run_pass`
+ --> crates/toolaah-outbox/tests/digest/port.rs:8:5
+  |
+8 |     DIGEST_HOUR_IST, DIGEST_MINUTE_IST, DayFigures, IST_OFFSET_MINUTES, run_pass,
+  |     ^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^  ^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^  ^^^^^^^^ no `run_pass` in `digest`
+  |     |                |                  |           |
+  |     |                |                  |           no `IST_OFFSET_MINUTES` in `digest`
+  |     |                |                  no `DayFigures` in `digest`
+exit=101
+
+# GREEN
+$ cargo nextest run -p toolaah-outbox -E 'test(/digest/)'
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 15.34s
+────────────
+ Nextest run ID 7f8f4f24-9248-4206-97a5-db51f0ede0d6 with nextest profile: default
+    Starting 3 tests across 2 binaries
+        PASS [   0.033s] (1/3) toolaah-outbox::digest port::digest_implements_port_against_mock
+        PASS [   0.033s] (2/3) toolaah-outbox::digest errors::digest_errors_typed_zero_writes
+        PASS [   0.037s] (3/3) toolaah-outbox::digest at_fr_65::digest_at_fr_65_a
+────────────
+     Summary [   0.041s] 3 tests run: 3 passed, 0 skipped
+exit=0
+
+$ cargo clippy -p toolaah-outbox --all-targets -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 20.20s
+exit=0

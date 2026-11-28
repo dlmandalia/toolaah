@@ -1,0 +1,19 @@
+# Data on host paths instead of named volumes (NFR-15).
+services:
+  toolaah-postgres:
+    volumes:
+      - ./pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "true"]
+  toolaah-backup:
+    volumes:
+      - type: bind
+        source: /srv/walarchive
+        target: /var/lib/toolaah/walarchive
+    healthcheck:
+      test: ["CMD", "true"]
+  toolaah-core:
+    volumes:
+      - ~/site.toml:/etc/toolaah/site.toml
+    healthcheck:
+      test: ["CMD", "true"]

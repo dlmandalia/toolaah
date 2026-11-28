@@ -1,0 +1,52 @@
+date: 2026-11-27T21:39:57Z
+os: Microsoft Windows NT 10.0.26300.0 / Microsoft Windows 11 Home Single Language
+shell: Windows PowerShell 5.1.26100.10068
+commit: 05d95b0
+
+PS> where.exe cargo
+INFO: Could not find files for the given pattern(s).
+exit=1
+
+WINDOWS-GAP: no Rust toolchain on Windows host
+(native cargo cannot run; the commands run in WSL from PowerShell below, as in evidence/U0.10/windows.log and
+ evidence/U1.7/windows.log. The native Windows run is the windows-latest leg of .github/workflows/ci.yml on the PR,
+ which runs cargo clippy --workspace --all-targets and cargo test --workspace, including the excess target.
+ docker compose step skipped: no test in U1.26 touches a database. cargo 'Compiling'/'Checking' lines are omitted.)
+
+PS> Set-Location C:\toolaah-wt\037-u1-26-m13-toolaah
+
+PS> wsl -d Ubuntu --cd /mnt/c/toolaah-wt/037-u1-26-m13-toolaah -- bash -lc 'cargo nextest run -p toolaah-excess --locked -E 'test(/excess/)''
+warning: unused dependency `arrayvec`
+  --> crates/toolaah-excess/Cargo.toml:11:1
+   |
+11 | arrayvec = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `arrayvec`
+warning: `toolaah-excess` (manifest) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2m 33s
+────────────
+ Nextest run ID 5f0346b5-6c3b-4c03-aa40-a3640611f35c with nextest profile: default
+    Starting 4 tests across 2 binaries
+        PASS [   0.229s] (1/4) toolaah-excess::excess excess::excess_errors_typed_zero_writes
+        PASS [   0.229s] (2/4) toolaah-excess::excess excess::at_fr_87_a
+        PASS [   0.230s] (3/4) toolaah-excess::excess excess::excess_implements_port_against_mock
+        PASS [   0.259s] (4/4) toolaah-excess::excess excess::at_fr_86_a
+────────────
+     Summary [   0.260s] 4 tests run: 4 passed, 0 skipped
+exit=0
+
+PS> wsl -d Ubuntu --cd /mnt/c/toolaah-wt/037-u1-26-m13-toolaah -- bash -lc 'cargo clippy -p toolaah-excess --all-targets --locked -- -D warnings'
+warning: unused dependency `arrayvec`
+  --> crates/toolaah-excess/Cargo.toml:11:1
+   |
+11 | arrayvec = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `arrayvec`
+warning: `toolaah-excess` (manifest) generated 1 warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1m 21s
+exit=0
+

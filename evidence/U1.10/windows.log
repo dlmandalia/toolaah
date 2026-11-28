@@ -1,0 +1,121 @@
+date: 2026-11-27T20:39:44Z
+os: Microsoft Windows NT 10.0.26300.0 (Windows 11)
+shell: Windows PowerShell 5.1.26100.10068
+git: git version 2.54.0.windows.1, checkout 866806e, core.autocrlf=true
+  (fresh Windows git clone of the branch into %LOCALAPPDATA%\Temp\u110-win\toolaah, so every text file has CRLF endings)
+cargo: cargo 1.100.0 (3acc79c0c 2026-11-05) in WSL Ubuntu, run from PowerShell (no native Rust toolchain on this host)
+
+PS> where.exe cargo
+INFO: Could not find files for the given pattern(s).
+exit=1
+
+WINDOWS-GAP: no Rust toolchain on the Windows host. As in evidence/U0.10 and evidence/U1.80 windows.log, the cargo commands
+run in WSL from PowerShell against the CRLF Windows checkout (WSL2 counts as the Windows host).
+
+PS> git -c core.autocrlf=true clone -q --depth 1 --branch factory/021-u1-10-m07-toolaah https://github.com/dlmandalia/toolaah.git "$env:LOCALAPPDATA\Temp\u110-win\toolaah"
+exit=0
+$ file crates/toolaah-pricing/src/net/mod.rs crates/toolaah-pricing/tests/net/main.rs
+crates/toolaah-pricing/src/net/mod.rs:    Unicode text, UTF-8 text, with CRLF line terminators
+crates/toolaah-pricing/tests/net/main.rs: Unicode text, UTF-8 text, with CRLF line terminators
+
+PS> wsl -d Ubuntu -- bash -lc "bash /mnt/c/Users/dipen/AppData/Local/Temp/u110-ev.sh /mnt/c/Users/dipen/AppData/Local/Temp/u110-win/toolaah /tmp/u110/target-win"
+# u110-ev.sh:
+#   #!/usr/bin/env bash
+#   # usage: ev.sh <checkout> <target-dir>
+#   set -o pipefail
+#   cd "$1"
+#   export CARGO_TARGET_DIR=$2
+#   F='^\s+(Compiling|Blocking|Checking)'
+#   echo "\$ cargo nextest --version"; cargo nextest --version 2>&1 | head -1
+#   echo "\$ cargo llvm-cov --version"; cargo llvm-cov --version 2>&1 | head -1
+#   echo
+#   echo "\$ cargo nextest run -p toolaah-pricing -E 'test(/net/)'"
+#   cargo nextest run -p toolaah-pricing -E 'test(/net/)' 2>&1 | grep -vE "$F"
+#   echo "exit=${PIPESTATUS[0]}"
+#   echo
+#   echo "\$ cargo clippy -p toolaah-pricing --all-targets -- -D warnings"
+#   cargo clippy -p toolaah-pricing --all-targets -- -D warnings 2>&1 | grep -vE "$F"
+#   echo "exit=${PIPESTATUS[0]}"
+#   echo "(the arrayvec unused-dependency warning is a manifest lint already on origin/main; Cargo.toml is not owned by U1.10)"
+#   echo
+#   echo "\$ grep -nE 'unwrap|expect\(|panic!|unsafe|Box::|Vec::|String::|format!|std::time|std::fs|static ' crates/toolaah-pricing/src/net/mod.rs"
+#   grep -nE 'unwrap|expect\(|panic!|unsafe|Box::|Vec::|String::|format!|std::time|std::fs|static ' crates/toolaah-pricing/src/net/mod.rs
+#   echo "exit=$? (1 = no match)"
+#   echo
+#   echo "## Coverage of src/net/: tools/cov-hot does not exist, so the figure comes from cargo llvm-cov"
+#   for filt in 'test(=net_hot_path_100pct_lines)' 'test(/net/)'; do
+#     echo "\$ cargo llvm-cov nextest -p toolaah-pricing -E '$filt' --summary-only"
+#     cargo llvm-cov nextest -p toolaah-pricing -E "$filt" --summary-only 2>&1 | grep -vE "$F" \
+#       | grep -E 'PASS|FAIL|Summary|Filename|net/mod.rs|TOTAL' | sed "s#$PWD/##" | tr -s ' '
+#     echo "exit=${PIPESTATUS[0]}"
+#     echo
+#   done
+#   echo "COVERAGE: crates/toolaah-pricing/src/net/mod.rs lines 100.00% (cargo llvm-cov), for net_hot_path_100pct_lines alone and for all net tests"
+$ cargo nextest --version
+cargo-nextest 0.9.152 (26ebeda79 2026-11-13)
+$ cargo llvm-cov --version
+cargo-llvm-cov 0.9.2
+
+$ cargo nextest run -p toolaah-pricing -E 'test(/net/)'
+warning: unused dependency `arrayvec`
+  --> crates/toolaah-pricing/Cargo.toml:10:1
+   |
+10 | arrayvec = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `arrayvec`
+warning: `toolaah-pricing` (manifest) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4m 33s
+────────────
+ Nextest run ID 5166e2b6-b6f7-448f-9d3d-19716e425f3c with nextest profile: default
+    Starting 5 tests across 2 binaries
+        PASS [   0.036s] (1/5) toolaah-pricing::net net_at_fr_78_a
+        PASS [   0.059s] (2/5) toolaah-pricing::net net_errors_typed_zero_writes
+        PASS [   0.084s] (3/5) toolaah-pricing::net net_implements_port_against_mock
+        PASS [   0.080s] (4/5) toolaah-pricing::net net_hot_path_100pct_lines
+        PASS [   0.173s] (5/5) toolaah-pricing::net net_proptest_no_panic
+────────────
+     Summary [   0.197s] 5 tests run: 5 passed, 0 skipped
+exit=0
+
+$ cargo clippy -p toolaah-pricing --all-targets -- -D warnings
+warning: unused dependency `arrayvec`
+  --> crates/toolaah-pricing/Cargo.toml:10:1
+   |
+10 | arrayvec = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `arrayvec`
+warning: `toolaah-pricing` (manifest) generated 1 warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2m 20s
+exit=0
+(the arrayvec unused-dependency warning is a manifest lint already on origin/main; Cargo.toml is not owned by U1.10)
+
+$ grep -nE 'unwrap|expect\(|panic!|unsafe|Box::|Vec::|String::|format!|std::time|std::fs|static ' crates/toolaah-pricing/src/net/mod.rs
+exit=1 (1 = no match)
+
+## Coverage of src/net/: tools/cov-hot does not exist, so the figure comes from cargo llvm-cov
+$ cargo llvm-cov nextest -p toolaah-pricing -E 'test(=net_hot_path_100pct_lines)' --summary-only
+ PASS [ 0.072s] (1/1) toolaah-pricing::net net_hot_path_100pct_lines
+ Summary [ 0.083s] 1 test run: 1 passed, 4 skipped
+Filename Regions Missed Regions Cover Functions Missed Functions Executed Lines Missed Lines Cover Branches Missed Branches Cover
+crates/toolaah-pricing/src/net/mod.rs 17 0 100.00% 1 0 100.00% 18 0 100.00% 0 0 -
+TOTAL 17 0 100.00% 1 0 100.00% 18 0 100.00% 0 0 -
+exit=0
+
+$ cargo llvm-cov nextest -p toolaah-pricing -E 'test(/net/)' --summary-only
+ PASS [ 0.052s] (1/5) toolaah-pricing::net net_implements_port_against_mock
+ PASS [ 0.074s] (2/5) toolaah-pricing::net net_errors_typed_zero_writes
+ PASS [ 0.083s] (3/5) toolaah-pricing::net net_hot_path_100pct_lines
+ PASS [ 0.086s] (4/5) toolaah-pricing::net net_at_fr_78_a
+ PASS [ 0.244s] (5/5) toolaah-pricing::net net_proptest_no_panic
+ Summary [ 0.245s] 5 tests run: 5 passed, 0 skipped
+Filename Regions Missed Regions Cover Functions Missed Functions Executed Lines Missed Lines Cover Branches Missed Branches Cover
+crates/toolaah-pricing/src/net/mod.rs 17 0 100.00% 1 0 100.00% 18 0 100.00% 0 0 -
+TOTAL 17 0 100.00% 1 0 100.00% 18 0 100.00% 0 0 -
+exit=0
+
+COVERAGE: crates/toolaah-pricing/src/net/mod.rs lines 100.00% (cargo llvm-cov), for net_hot_path_100pct_lines alone and for all net tests
+PS exit=0

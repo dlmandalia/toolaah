@@ -1,0 +1,66 @@
+command: cargo nextest run -p toolaah-wa-flow -E 'test(/reply_edit/)'
+timestamp: 2026-11-28T04:50:01+05:30
+os: Linux 6.6.87.2-microsoft-standard-WSL2
+note: red run, tests written before the code; reply_edit is still the U0.9 stub
+---
+error[E0432]: unresolved imports `toolaah_wa_flow::reply_edit::KIND_FILE`, `toolaah_wa_flow::reply_edit::Outcome`
+ --> crates/toolaah-wa-flow/tests/reply_edit/at_fr_111.rs:4:35
+  |
+4 | use toolaah_wa_flow::reply_edit::{KIND_FILE, Outcome};
+  |                                   ^^^^^^^^^  ^^^^^^^ no `Outcome` in `reply_edit`
+  |                                   |
+  |                                   no `KIND_FILE` in `reply_edit`
+
+error[E0432]: unresolved import `toolaah_wa_flow::reply_edit::KIND_STATUS`
+ --> crates/toolaah-wa-flow/tests/reply_edit/at_fr_62.rs:5:5
+  |
+5 | use toolaah_wa_flow::reply_edit::KIND_STATUS;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^-----------
+  |                                  |
+  |                                  no `KIND_STATUS` in `reply_edit`
+
+error[E0432]: unresolved imports `toolaah_wa_flow::reply_edit::KIND_FILE`, `toolaah_wa_flow::reply_edit::KIND_STATUS`
+ --> crates/toolaah-wa-flow/tests/reply_edit/errors.rs:5:35
+  |
+5 | use toolaah_wa_flow::reply_edit::{KIND_FILE, KIND_STATUS};
+  |                                   ^^^^^^^^^  ^^^^^^^^^^^ no `KIND_STATUS` in `reply_edit`
+  |                                   |
+  |                                   no `KIND_FILE` in `reply_edit`
+
+error[E0432]: unresolved imports `toolaah_wa_flow::reply_edit::Deps`, `toolaah_wa_flow::reply_edit::KIND_FILE`, `toolaah_wa_flow::reply_edit::KIND_STATUS`, `toolaah_wa_flow::reply_edit::Outcome`, `toolaah_wa_flow::reply_edit::handle`
+ --> crates/toolaah-wa-flow/tests/reply_edit/port.rs:7:35
+  |
+7 | use toolaah_wa_flow::reply_edit::{Deps, KIND_FILE, KIND_STATUS, Outcome, handle};
+  |                                   ^^^^  ^^^^^^^^^  ^^^^^^^^^^^  ^^^^^^^  ^^^^^^ no `handle` in `reply_edit`
+  |                                   |     |          |            |
+  |                                   |     |          |            no `Outcome` in `reply_edit`
+  |                                   |     |          no `KIND_STATUS` in `reply_edit`
+  |                                   |     no `KIND_FILE` in `reply_edit`
+  |                                   no `Deps` in `reply_edit`
+
+error[E0432]: unresolved imports `toolaah_wa_flow::reply_edit::AllotmentFileLookup`, `toolaah_wa_flow::reply_edit::Deps`, `toolaah_wa_flow::reply_edit::Outcome`, `toolaah_wa_flow::reply_edit::TradeLookup`, `toolaah_wa_flow::reply_edit::handle`
+  --> crates/toolaah-wa-flow/tests/reply_edit/main.rs:20:35
+   |
+20 | use toolaah_wa_flow::reply_edit::{AllotmentFileLookup, Deps, Outcome, TradeLookup, handle};
+   |                                   ^^^^^^^^^^^^^^^^^^^  ^^^^  ^^^^^^^  ^^^^^^^^^^^  ^^^^^^ no `handle` in `reply_edit`
+   |                                   |                    |     |        |
+   |                                   |                    |     |        no `TradeLookup` in `reply_edit`
+   |                                   |                    |     no `Outcome` in `reply_edit`
+   |                                   |                    no `Deps` in `reply_edit`
+   |                                   no `AllotmentFileLookup` in `reply_edit`
+
+For more information about this error, try `rustc --explain E0432`.
+error: could not compile `toolaah-wa-flow` (test "reply_edit") due to 5 previous errors
+warning: build failed, waiting for other jobs to finish...
+warning: unused dependency `tokio`
+  --> crates/toolaah-wa-flow/Cargo.toml:10:1
+   |
+10 | tokio = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `tokio`
+help: to still use for development builds, move to `dev-dependencies`
+warning: `toolaah-wa-flow` (manifest) generated 1 warning
+error: command `/home/dipen/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo '--color=auto' test --no-run '--message-format=json-render-diagnostics' '--package=toolaah-wa-flow'` exited with code 101
+exit_code: 101
