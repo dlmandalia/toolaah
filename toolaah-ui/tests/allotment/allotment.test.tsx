@@ -24,11 +24,11 @@ const plan = (lines: { bar_id: number; trade_id: number; pinned: boolean }[]): A
   body: { lines },
 });
 
-function makeApi(over: Partial<AllotmentApi> = {}) {
+function makeApi() {
   const runAllotment = vi.fn<RunAllotmentFn>(async () => plan([]));
   const uploadManualAllotment = vi.fn<UploadManualAllotmentFn>(async () => plan([]));
   const getDocFile = vi.fn<GetDocFileFn>(async () => ({ status: 200, body: new Blob(["xlsx"]) }));
-  return { runAllotment, uploadManualAllotment, getDocFile, ...over };
+  return { runAllotment, uploadManualAllotment, getDocFile } satisfies AllotmentApi;
 }
 
 function deferred<T>() {
