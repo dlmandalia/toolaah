@@ -37,3 +37,16 @@ Date: 2026-11-27. Branch `factory/069-u1-57-m24-toolaah`, base `origin/main` =
   3. Update `Cargo.lock`.
 - **owner:** merger (U0.0 integrator) / M00 CR.
 - **Resume:** once that lands on `origin/main`, re-run U1.57 build round 1.
+
+### D1 resolution (2026-11-28, build round 2)
+
+- Closed by CR-002 (PR #246, on `origin/main` `052152f`, merged into the
+  branch as `e90c92f`): `contracts/{ports,types,clock}` are workspace members
+  and `toolaah-wa-flow` depends on `toolaah-ports` (dev: `features = ["mock"]`)
+  and `toolaah-types`.
+- Remaining differences, worked around inside owned paths (no manifest edit):
+  - `toolaah-clock` is not a direct dependency. `Clock` and `Mono` come through
+    the `toolaah-ports` re-export; the tests use a small hand-written test clock
+    instead of `toolaah_clock::FakeClock`.
+  - `async-trait` is still dev-only, so the `WaFlow` impl is the hand-written
+    boxed future the macro expands to (spec Requirement 2).
