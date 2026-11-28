@@ -1,0 +1,18 @@
+date: 2026-11-27T20:01:10Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS (WSL2)
+rustc: rustc 1.100.0 (0ef1bc386 2026-11-09)
+state: tests/least_excess/main.rs written; src/least_excess/mod.rs is still the U0.9 one-line stub
+nextest: not installed on this host (cargo nextest -> 'no such command'); the equivalent cargo test filter is used
+
+$ cargo test -p toolaah-alloc-engine --test least_excess least_excess
+error[E0432]: unresolved imports `toolaah_alloc_engine::least_excess::least_excess`, `toolaah_alloc_engine::least_excess::LeastExcess`
+  --> crates/toolaah-alloc-engine/tests/least_excess/main.rs:12:42
+   |
+12 | use toolaah_alloc_engine::least_excess::{least_excess, LeastExcess};
+   |                                          ^^^^^^^^^^^^  ^^^^^^^^^^^ no `LeastExcess` in `least_excess`
+   |                                          |
+   |                                          no `least_excess` in `least_excess`
+
+For more information about this error, try `rustc --explain E0432`.
+error: could not compile `toolaah-alloc-engine` (test "least_excess") due to 1 previous error
+exit=101

@@ -1,0 +1,72 @@
+date: 2026-11-27T20:00:34Z
+uname -a: Linux prediator 6.6.87.2-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Thu Jun  5 18:30:46 UTC 2025 x86_64 x86_64 x86_64 GNU/Linux
+cargo --version: cargo 1.100.0 (3acc79c0c 2026-11-05)
+
+(cargo 'Compiling'/'Checking' progress lines are omitted in this log)
+# RED: tests at 7ae6cc9 (src/fix_cancel/mod.rs is the U0.9 stub), before the code
+$ cargo test -p toolaah-trade --test fix_cancel
+error[E0432]: unresolved imports `toolaah_trade::fix_cancel::CancelPlan`, `toolaah_trade::fix_cancel::Dependent`, `toolaah_trade::fix_cancel::FixCancel`, `toolaah_trade::fix_cancel::FixCancelStore`, `toolaah_trade::fix_cancel::FixCancelView`, `toolaah_trade::fix_cancel::FixCandidate`, `toolaah_trade::fix_cancel::FixLineRec`, `toolaah_trade::fix_cancel::WriteOutcome`, `toolaah_trade::fix_cancel::route_fix`
+  --> crates/toolaah-trade/tests/fix_cancel/main.rs:17:9
+   |
+17 |         CancelPlan, Dependent, FixCancel, FixCancelStore, FixCancelView, FixCandidate, FixLineRec,
+   |         ^^^^^^^^^^  ^^^^^^^^^  ^^^^^^^^^  ^^^^^^^^^^^^^^  ^^^^^^^^^^^^^  ^^^^^^^^^^^^  ^^^^^^^^^^ no `FixLineRec` in `fix_cancel`
+   |         |           |          |          |               |              |
+   |         |           |          |          |               |              no `FixCandidate` in `fix_cancel`
+   |         |           |          |          |               no `FixCancelView` in `fix_cancel`
+   |         |           |          |          no `FixCancelStore` in `fix_cancel`
+   |         |           |          no `FixCancel` in `fix_cancel`
+   |         |           no `Dependent` in `fix_cancel`
+   |         no `CancelPlan` in `fix_cancel`
+18 |         WriteOutcome, route_fix,
+   |         ^^^^^^^^^^^^  ^^^^^^^^^ no `route_fix` in `fix_cancel`
+   |         |
+   |         no `WriteOutcome` in `fix_cancel`
+
+For more information about this error, try `rustc --explain E0432`.
+error: could not compile `toolaah-trade` (test "fix_cancel") due to 1 previous error
+exit=101
+
+# GREEN: HEAD efe905f
+(cargo-nextest is not installed; cargo test --test fix_cancel per the spec)
+$ cargo test -p toolaah-trade --test fix_cancel
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 24.30s
+     Running tests/fix_cancel/main.rs (/home/dipen/.cargo-target/28/debug/build/toolaah-trade/e84038dfd9710de9/out/fix_cancel-e84038dfd9710de9)
+
+running 10 tests
+test fix_cancel::at_fr_101_a ... ok
+test fix_cancel::fix_cancel_implements_port_against_mock ... ok
+test fix_cancel::fix_whole_without_packages_writes_one_unsized_line ... ok
+test fix_cancel::route_all_none_premiums_count_as_equal ... ok
+test fix_cancel::at_fr_48_a ... ok
+test fix_cancel::fix_lines_without_packages_is_validation ... ok
+test fix_cancel::cancel_after_part_cancel_is_not_void ... ok
+test fix_cancel::at_fr_50_a ... ok
+test fix_cancel::fix_cancel_errors_typed_zero_writes ... ok
+test fix_cancel::cancel_unwind_ties_break_on_id_desc ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+exit=0
+$ cargo test -p toolaah-trade --test fix_cancel -- --list
+fix_cancel::at_fr_101_a: test
+fix_cancel::at_fr_48_a: test
+fix_cancel::at_fr_50_a: test
+fix_cancel::cancel_after_part_cancel_is_not_void: test
+fix_cancel::cancel_unwind_ties_break_on_id_desc: test
+fix_cancel::fix_cancel_errors_typed_zero_writes: test
+fix_cancel::fix_cancel_implements_port_against_mock: test
+fix_cancel::fix_lines_without_packages_is_validation: test
+fix_cancel::fix_whole_without_packages_writes_one_unsized_line: test
+fix_cancel::route_all_none_premiums_count_as_equal: test
+$ cargo clippy -p toolaah-trade --all-targets -- -D warnings
+warning: unused dependency `bumpalo`
+  --> crates/toolaah-trade/Cargo.toml:10:1
+   |
+10 | bumpalo = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `bumpalo`
+warning: `toolaah-trade` (manifest) generated 1 warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 7.26s
+exit=0

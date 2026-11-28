@@ -1,0 +1,46 @@
+date: 2026-11-27T21:25:19Z
+os: Microsoft Windows NT 10.0.26300.0 / Microsoft Windows 11 Home Single Language
+shell: Windows PowerShell 5.1.26100.10068
+
+PS> where.exe cargo
+INFO: Could not find files for the given pattern(s).
+exit=1
+
+WINDOWS-GAP: no Rust toolchain on the Windows host
+(native cargo cannot run; the same commands run in WSL from PowerShell below, as in evidence/U0.10/windows.log. WSL2 counts as the Windows host.)
+(cargo nextest is not installed; 'cargo test -p toolaah-render --test world' runs the same tests. Compiling/Finished lines and the pre-existing rust_xlsxwriter manifest warning are left out.)
+
+# RED: copy of commit 4fb5f27 (tests and fixtures only, src/world/mod.rs still the U0.9 stub) in /tmp/u129-red
+PS> wsl -d Ubuntu -- bash -lc "cd /tmp/u129-red && cargo test -p toolaah-render --locked --test world"
+error[E0432]: unresolved imports `toolaah_render::world::MAX_PDF_BYTES`, `toolaah_render::world::TypstRenderer`, `toolaah_render::world::check_size`
+  --> crates/toolaah-render/tests/world/main.rs:10:33
+10 | ...::{MAX_PDF_BYTES, TypstRenderer, check_size};
+   |       ^^^^^^^^^^^^^  ^^^^^^^^^^^^^  ^^^^^^^^^^ no `check_size` in `world`
+   |       |              |
+   |       |              no `TypstRenderer` in `world`
+   |       no `MAX_PDF_BYTES` in `world`
+
+For more information about this error, try `rustc --explain E0432`.
+error: could not compile `toolaah-render` (test "world") due to 1 previous error
+exit=101
+
+# GREEN (commit c114a27)
+PS> wsl -d Ubuntu -- bash -lc "cd /mnt/c/toolaah-wt/040-u1-29-m15-toolaah && cargo test -p toolaah-render --locked --test world"
+
+running 5 tests
+test world::world_renderer_is_send_sync ... ok
+test world::at_fr_121_a ... ok
+test world::world_implements_port_against_mock ... ok
+test world::world_errors_typed_zero_writes ... ok
+test world::world_proptest_no_panic ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.56s
+
+exit=0
+
+PS> wsl -d Ubuntu -- bash -lc "cd /mnt/c/toolaah-wt/040-u1-29-m15-toolaah && cargo clippy -p toolaah-render --all-targets --locked -- -D warnings"
+exit=0
+
+PS> wsl -d Ubuntu -- bash -lc "cd /mnt/c/toolaah-wt/040-u1-29-m15-toolaah && { ! grep -rnE 'unwrap\(|expect\(|panic!|allow\(clippy' crates/toolaah-render/src/world; }"
+exit=0
+

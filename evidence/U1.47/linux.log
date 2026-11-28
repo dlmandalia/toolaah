@@ -1,0 +1,68 @@
+date: 2026-11-28T00:48:22Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS (WSL2)
+rustc --version: rustc 1.100.0 (0ef1bc386 2026-11-09)
+cargo --version: cargo 1.100.0 (3acc79c0c 2026-11-05)
+cargo clippy --version: clippy 0.1.100 (0ef1bc3860 2026-11-09)
+cargo nextest --version: cargo-nextest 0.9.152 (26ebeda79 2026-11-13)
+commit: edc22f3
+
+(cargo 'Compiling'/'Checking' progress lines are omitted in this log)
+# RED: tests written first, before the scheduler items existed (commit 56cc787 on ca6171d)
+$ cargo test -p toolaah-outbox --locked --test scheduler
+error[E0432]: unresolved import `toolaah_outbox::scheduler::REMINDER_MIN_KEY`
+ --> crates/toolaah-outbox/tests/scheduler/scheduler/errors.rs:3:5
+  |
+3 | use toolaah_outbox::scheduler::REMINDER_MIN_KEY;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^----------------
+  |                                |
+  |                                no `REMINDER_MIN_KEY` in `scheduler`
+
+error[E0432]: unresolved imports `toolaah_outbox::scheduler::AwaitingPremium`, `toolaah_outbox::scheduler::AwaitingTrade`, `toolaah_outbox::scheduler::PassOutcome`, `toolaah_outbox::scheduler::PremiumReminder`, `toolaah_outbox::scheduler::REMINDER_MIN_KEY`
+  --> crates/toolaah-outbox/tests/scheduler/main.rs:21:5
+   |
+21 |     AwaitingPremium, AwaitingTrade, PassOutcome, PremiumReminder, REMINDER_MIN_KEY,
+   |     ^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^  ^^^^^^^^^^^  ^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^ no `REMINDER_MIN_KEY` in `scheduler`
+   |     |                |              |            |
+   |     |                |              |            no `PremiumReminder` in `scheduler`
+   |     |                |              no `PassOutcome` in `scheduler`
+   |     |                no `AwaitingTrade` in `scheduler`
+   |     no `AwaitingPremium` in `scheduler`
+
+For more information about this error, try `rustc --explain E0432`.
+error: could not compile `toolaah-outbox` (test "scheduler") due to 2 previous errors
+
+# GREEN
+$ cargo nextest run -p toolaah-outbox --locked -E 'test(/scheduler/)'
+warning: unused dependency `tokio`
+  --> crates/toolaah-outbox/Cargo.toml:10:1
+   |
+10 | tokio = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `tokio`
+warning: `toolaah-outbox` (manifest) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 17.01s
+────────────
+ Nextest run ID 926bbea6-841e-431a-89cc-7e1bc507d124 with nextest profile: default
+    Starting 4 tests across 2 binaries
+        PASS [   0.014s] (1/4) toolaah-outbox::scheduler scheduler::port::scheduler_due_edges
+        PASS [   0.025s] (2/4) toolaah-outbox::scheduler scheduler::at_fr_72::at_fr_72_a
+        PASS [   0.025s] (3/4) toolaah-outbox::scheduler scheduler::errors::scheduler_errors_typed_zero_writes
+        PASS [   0.036s] (4/4) toolaah-outbox::scheduler scheduler::port::scheduler_implements_port_against_mock
+────────────
+     Summary [   0.042s] 4 tests run: 4 passed, 0 skipped
+exit=0
+
+$ cargo clippy -p toolaah-outbox --all-targets --locked -- -D warnings
+warning: unused dependency `tokio`
+  --> crates/toolaah-outbox/Cargo.toml:10:1
+   |
+10 | tokio = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `tokio`
+warning: `toolaah-outbox` (manifest) generated 1 warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 10.76s
+exit=0

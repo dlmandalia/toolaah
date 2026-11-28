@@ -1,0 +1,84 @@
+date: 2026-11-28T03:13:16Z
+uname -a: Linux prediator 6.6.87.2-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Thu Jun  5 18:30:46 UTC 2025 x86_64 x86_64 x86_64 GNU/Linux
+cargo --version: cargo 1.100.0 (3acc79c0c 2026-11-05)
+cargo nextest --version: cargo-nextest 0.9.152 (26ebeda79 2026-11-13)
+checkout: bb45fab (factory/078-u1-66-m26-toolaah), /mnt/c/toolaah-wt/078-u1-66-m26-toolaah
+
+(cargo 'Compiling'/'Checking'/'Blocking' progress lines are omitted in this log)
+
+# POSTGRES: not applied. No psql, Postgres server or Docker in this WSL host and no compose.test.yml on main,
+# so contracts/sql/0105_v_trade_position.sql was not run against a database (spec Assumption 7; U2.09 binds
+# StatusStore to Postgres). Static check of the view against 0003 instead:
+$ grep -niE 'alter|drop|create index' contracts/sql/0105_v_trade_position.sql; echo exit=$?
+exit=1
+$ grep -nE '^ +(id|ref|version|qty|void) ' contracts/sql/0003_trade_stock_alloc.sql | head -5
+5:    id bigint generated always as identity primary key,
+11:    qty bigint not null,
+24:    ref text not null unique,
+25:    void boolean not null default false,
+31:    version int not null default 1,
+$ grep -nE 'as (trade_id|delivered_qty|pending|status),?$|create view trade_delivery_v' contracts/sql/0003_trade_stock_alloc.sql
+94:create view trade_delivery_v as
+96:    t.id as trade_id,
+99:    coalesce(a.delivered_qty, 0)::bigint as delivered_qty,
+100:    (t.qty - coalesce(a.delivered_qty, 0))::bigint as pending,
+106:    end as status
+113:        sum(b.weight) filter (where al.state in ('RELEASED', 'RECEIVED')) as delivered_qty,
+
+# RED: tests written first; src/status_sse had only the U0.9 stub mod.rs
+$ cargo nextest run -p toolaah-read --locked -E 'test(/status_sse/)'
+error[E0432]: unresolved import `toolaah_read::status_sse::StatusReader`
+error[E0432]: unresolved imports `toolaah_read::status_sse::HEARTBEAT`, `toolaah_read::status_sse::MAX_FRAME_BYTES`, `toolaah_read::status_sse::MAX_STREAMS`, `toolaah_read::status_sse::PING_FRAME`, `toolaah_read::status_sse::QUEUE_DEPTH`, `toolaah_read::status_sse::SseHub`, `toolaah_read::status_sse::SseStream`
+error[E0432]: unresolved imports `toolaah_read::status_sse::MAX_STREAMS`, `toolaah_read::status_sse::SseHub`, `toolaah_read::status_sse::StatusReader`
+error[E0432]: unresolved import `toolaah_read::status_sse::StatusReader`
+error[E0432]: unresolved imports `toolaah_read::status_sse::PositionRow`, `toolaah_read::status_sse::StatusStore`
+error: could not compile `toolaah-read` (test "status_sse") due to 5 previous errors
+error: command `/home/dipen/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo '--color=auto' test --no-run '--message-format=json-render-diagnostics' '--package=toolaah-read' --locked` exited with code 101
+exit=101
+
+# GREEN
+$ cargo nextest run -p toolaah-read --locked -E 'test(/status_sse/)'
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 7.61s
+────────────
+ Nextest run ID e524e916-31e9-4665-8e4c-9b4cbf333999 with nextest profile: default
+    Starting 11 tests across 2 binaries
+        PASS [   0.013s] ( 1/11) toolaah-read::status_sse errors::status_sse_errors_typed_zero_writes
+        PASS [   0.015s] ( 2/11) toolaah-read::status_sse at_fr_62::status_sse_at_fr_62_a_ref_escaped
+        PASS [   0.015s] ( 3/11) toolaah-read::status_sse port::status_sse_implements_port_against_mock_fixture_shape
+        PASS [   0.016s] ( 4/11) toolaah-read::status_sse at_nfr_2::status_sse_at_nfr_2_a_fan_out_and_frame_bytes
+        PASS [   0.018s] ( 5/11) toolaah-read::status_sse at_fr_62::status_sse_at_fr_62_a
+        PASS [   0.018s] ( 6/11) toolaah-read::status_sse at_nfr_2::status_sse_at_nfr_2_a_heartbeat_every_15s
+        PASS [   0.022s] ( 7/11) toolaah-read::status_sse port::status_sse_implements_port_against_mock_exact_last_page
+        PASS [   0.021s] ( 8/11) toolaah-read::status_sse at_nfr_2::status_sse_at_nfr_2_a_stream_cap
+        PASS [   0.023s] ( 9/11) toolaah-read::status_sse port::status_sse_implements_port_against_mock
+        PASS [   0.027s] (10/11) toolaah-read::status_sse at_nfr_2::status_sse_at_nfr_2_a_full_queue_drops_for_that_stream_only
+        PASS [   0.050s] (11/11) toolaah-read::status_sse at_nfr_2::status_sse_at_nfr_2_a_last_event_id_replay
+────────────
+     Summary [   0.052s] 11 tests run: 11 passed, 0 skipped
+exit=0
+
+$ cargo clippy -p toolaah-read --locked --all-targets -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 6.96s
+exit=0
+
+$ grep -rnE 'unwrap\(|expect\(|panic!|todo!|unimplemented!' crates/toolaah-read/src/status_sse; echo exit=$?
+exit=1
+$ grep -rnE 'sqlx|std::net|tokio::net|std::fs' crates/toolaah-read/src/status_sse; echo exit=$?
+exit=1
+
+$ bash /mnt/c/toolaah/factory/checks.sh   (status_sse lines and the result)
+toolaah checks in /mnt/c/toolaah-wt/078-u1-66-m26-toolaah
+     Running tests/status_sse/main.rs (/home/dipen/.cargo-target/79/debug/build/toolaah-read/c2a8ee4836a62b8e/out/status_sse-c2a8ee4836a62b8e)
+test at_fr_62::status_sse_at_fr_62_a_ref_escaped ... ok
+test at_fr_62::status_sse_at_fr_62_a ... ok
+test errors::status_sse_errors_typed_zero_writes ... ok
+test at_nfr_2::status_sse_at_nfr_2_a_last_event_id_replay ... ok
+test at_nfr_2::status_sse_at_nfr_2_a_fan_out_and_frame_bytes ... ok
+test at_nfr_2::status_sse_at_nfr_2_a_heartbeat_every_15s ... ok
+test at_nfr_2::status_sse_at_nfr_2_a_full_queue_drops_for_that_stream_only ... ok
+test port::status_sse_implements_port_against_mock_exact_last_page ... ok
+test port::status_sse_implements_port_against_mock_fixture_shape ... ok
+test at_nfr_2::status_sse_at_nfr_2_a_stream_cap ... ok
+test port::status_sse_implements_port_against_mock ... ok
+toolaah checks passed
+rc=0

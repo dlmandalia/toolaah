@@ -1,0 +1,20 @@
+# Sources on the Windows drive are never allowed, even read-only (NFR-15).
+services:
+  toolaah-core:
+    volumes:
+      - /mnt/c/toolaah/site.toml:/etc/toolaah/site.toml:ro
+    healthcheck:
+      test: ["CMD", "true"]
+  toolaah-postgres:
+    volumes:
+      - type: bind
+        source: C:\toolaah\deploy\site\pc\pg_hba.conf
+        target: /etc/postgresql/pg_hba.conf
+        read_only: true
+    healthcheck:
+      test: ["CMD", "true"]
+  toolaah-qwen:
+    volumes:
+      - /MNT/C/models:/models
+    healthcheck:
+      test: ["CMD", "true"]

@@ -1,0 +1,70 @@
+date: 2026-11-27T19:52:29Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS (WSL2)
+cargo: cargo 1.100.0 (3acc79c0c 2026-11-05)
+commit: 65e7098 (tests/net/main.rs written, src/net/mod.rs still the U0.9 stub)
+cargo nextest: not installed on this host; 'cargo test -p toolaah-pricing --test net net' selects the same net_* tests
+
+## Red 1: tests before any code (src/net/mod.rs is the one-line stub)
+$ cargo test -p toolaah-pricing --locked --test net net
+error[E0432]: unresolved import `toolaah_pricing::net::price_net`
+ --> crates/toolaah-pricing/tests/net/main.rs:6:5
+  |
+6 | use toolaah_pricing::net::price_net;
+  |     ^^^^^^^^^^^^^^^^^^^^^^---------
+  |                           |
+  |                           no `price_net` in `net`
+
+For more information about this error, try `rustc --explain E0432`.
+error: could not compile `toolaah-pricing` (test "net") due to 1 previous error
+exit=101
+
+## Red 2: src/net/mod.rs has the price_net signature only (always Err(BadPricingType)); never committed
+$ cargo test -p toolaah-pricing --locked --test net net
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 12.55s
+     Running tests/net/main.rs (/home/dipen/.cargo-target/23/debug/build/toolaah-pricing/3096287b9e1044b2/out/net-3096287b9e1044b2)
+
+running 5 tests
+test net_at_fr_78_a ... FAILED
+test net_implements_port_against_mock ... FAILED
+test net_hot_path_100pct_lines ... FAILED
+test net_errors_typed_zero_writes ... FAILED
+test net_proptest_no_panic ... ok
+
+failures:
+
+---- net_at_fr_78_a stdout ----
+
+thread 'net_at_fr_78_a' (4046393) panicked at crates/toolaah-pricing/tests/net/main.rs:36:9:
+assertion `left == right` failed
+  left: Err(BadPricingType)
+ right: Ok(Money(69600))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- net_implements_port_against_mock stdout ----
+
+thread 'net_implements_port_against_mock' (4046397) panicked at crates/toolaah-pricing/tests/net/main.rs:51:5:
+assertion failed: direct.is_ok()
+
+---- net_hot_path_100pct_lines stdout ----
+
+thread 'net_hot_path_100pct_lines' (4046396) panicked at crates/toolaah-pricing/tests/net/main.rs:98:5:
+assertion failed: priced(&fixture(PricingType::FixedMcx)).is_ok()
+
+---- net_errors_typed_zero_writes stdout ----
+
+thread 'net_errors_typed_zero_writes' (4046394) panicked at crates/toolaah-pricing/tests/net/main.rs:90:9:
+assertion `left == right` failed: case PriceInput { pricing_type: FixedMcx, qty: Qty(10000), premium_paise: Some(Money(-400)), mcx_paise: None, gst_incl_price_paise: None, spot_usd_oz_e4: None, spot_prem_usd_oz_e4: None, fx_usd_inr_e4: None, duty_inr_per_unit_paise: None, spot_const_a: None, spot_const_b: None }
+  left: Err(BadPricingType)
+ right: Err(MissingField("mcx_paise"))
+
+
+failures:
+    net_at_fr_78_a
+    net_errors_typed_zero_writes
+    net_hot_path_100pct_lines
+    net_implements_port_against_mock
+
+test result: FAILED. 1 passed; 4 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+error: test failed, to rerun pass `-p toolaah-pricing --test net`
+exit=101

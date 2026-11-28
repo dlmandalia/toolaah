@@ -1,0 +1,13 @@
+# Anonymous volumes: target only, short and long syntax (NFR-15).
+services:
+  toolaah-postgres:
+    volumes:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "true"]
+  toolaah-qwen:
+    volumes:
+      - type: volume
+        target: /models
+    healthcheck:
+      test: ["CMD", "true"]

@@ -1,0 +1,17 @@
+date: 2026-11-27T19:58:08Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS (WSL2)
+cargo nextest: not installed on this host; 'cargo test -p toolaah-alloc-engine --test fifo' selects the same fifo tests
+
+# RED: tests written, src/fifo/mod.rs still the U0.9 stub (no fifo_order)
+$ cargo test -p toolaah-alloc-engine --locked --test fifo
+error[E0432]: unresolved import `toolaah_alloc_engine::fifo::fifo_order`
+ --> crates/toolaah-alloc-engine/tests/fifo/main.rs:7:5
+  |
+7 | use toolaah_alloc_engine::fifo::fifo_order;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^----------
+  |                                 |
+  |                                 no `fifo_order` in `fifo`
+
+For more information about this error, try `rustc --explain E0432`.
+error: could not compile `toolaah-alloc-engine` (test "fifo") due to 1 previous error
+exit=101

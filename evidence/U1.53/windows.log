@@ -1,0 +1,150 @@
+date: 2026-11-28T00:41:46Z
+os: Microsoft Windows NT 10.0.26300.0
+shell: Windows PowerShell 5.1.26100.10068
+git: git version 2.54.0.windows.1
+
+git checkout: core.autocrlf=true, fresh Windows git clone of the branch into %LOCALAPPDATA%\Temp\u153-win\toolaah, so every text file has CRLF endings
+cargo: cargo 1.100.0 (3acc79c0c 2026-11-05) in WSL Ubuntu, run from PowerShell (no native Rust toolchain on this host)
+
+PS> where.exe cargo
+where.exe : INFO: Could not find files for the given pattern(s).
+At line:9 char:1
++ where.exe cargo 2>&1 | Out-String
++ ~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (INFO: Could not...ven pattern(s).:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+exit=1
+PS> git -c core.autocrlf=true clone -q --depth 1 --branch factory/065-u1-53-m23-toolaah https://github.com/dlmandalia/toolaah.git "$env:LOCALAPPDATA\Temp\u153-win\toolaah"
+
+exit=0
+e5ca8b7 U1.53: parse_total reads Total N into a top-up intent
+
+WINDOWS-GAP: no Rust toolchain on the Windows host. As in evidence/U1.10 windows.log, the cargo commands
+run in WSL from PowerShell against the CRLF Windows checkout (WSL2 counts as the Windows host).
+
+$ file crates/toolaah-wa-parse/src/total/mod.rs crates/toolaah-wa-parse/tests/total/main.rs
+crates/toolaah-wa-parse/src/total/mod.rs:    Unicode text, UTF-8 text, with CRLF line terminators
+crates/toolaah-wa-parse/tests/total/main.rs: Unicode text, UTF-8 text, with CRLF line terminators
+
+PS> wsl -d Ubuntu -- bash -lc "bash /mnt/c/Users/dipen/AppData/Local/Temp/u153-ev.sh /mnt/c/Users/dipen/AppData/Local/Temp/u153-win/toolaah /tmp/u153/target-win"
+# u153-ev.sh:
+#   #!/usr/bin/env bash
+#   # usage: u153-ev.sh <checkout> [<target-dir>]
+#   set -o pipefail
+#   cd "$1" || exit 1
+#   [ -n "${2:-}" ] && export CARGO_TARGET_DIR=$2
+#   F='^\s+(Compiling|Blocking|Checking)'
+#   echo "\$ cargo nextest --version"; cargo nextest --version 2>&1 | head -1
+#   echo "\$ cargo llvm-cov --version"; cargo llvm-cov --version 2>&1 | head -1
+#   echo
+#   echo "\$ cargo nextest run -p toolaah-wa-parse -E 'test(/total/)'"
+#   cargo nextest run -p toolaah-wa-parse -E 'test(/total/)' </dev/null 2>&1 | grep -vE "$F"
+#   echo "exit=${PIPESTATUS[0]}"
+#   echo
+#   echo "\$ cargo clippy -p toolaah-wa-parse --all-targets -- -D warnings"
+#   cargo clippy -p toolaah-wa-parse --all-targets -- -D warnings </dev/null 2>&1 | grep -vE "$F"
+#   echo "exit=${PIPESTATUS[0]}"
+#   echo "(the arrayvec/bumpalo unused-dependency warnings are manifest lints already on origin/main; Cargo.toml is not owned by U1.53)"
+#   echo
+#   echo "\$ grep -rnE 'unwrap\(|expect\(|panic!|todo!|unimplemented!' crates/toolaah-wa-parse/src/total"
+#   grep -rnE 'unwrap\(|expect\(|panic!|todo!|unimplemented!' crates/toolaah-wa-parse/src/total
+#   echo "exit=$? (1 = no match)"
+#   echo "\$ grep -rniE '\"(total|peti|top_up)\"' crates/toolaah-wa-parse/src/total --include=*.rs | grep -v table.rs"
+#   grep -rniE '"(total|peti|top_up)"' crates/toolaah-wa-parse/src/total --include=*.rs | grep -v table.rs
+#   echo "exit=$? (1 = no match)"
+#   echo
+#   echo "## Coverage of src/total/: tools/cov-hot does not exist, so the figure comes from cargo llvm-cov"
+#   for filt in 'test(=total_hot_path_100pct_lines)' 'test(/total/)'; do
+#     echo "\$ cargo llvm-cov nextest -p toolaah-wa-parse -E '$filt' --summary-only"
+#     cargo llvm-cov nextest -p toolaah-wa-parse -E "$filt" --summary-only </dev/null 2>&1 | grep -vE "$F" \
+#       | grep -E 'PASS|FAIL|Summary|Filename|total/|TOTAL' | sed "s#$PWD/##" | tr -s ' '
+#     echo "exit=${PIPESTATUS[0]}"
+#     echo
+#   done
+$ cargo nextest --version
+cargo-nextest 0.9.152 (26ebeda79 2026-11-13)
+$ cargo llvm-cov --version
+cargo-llvm-cov 0.9.2
+
+$ cargo nextest run -p toolaah-wa-parse -E 'test(/total/)'
+warning: unused dependency `arrayvec`
+  --> crates/toolaah-wa-parse/Cargo.toml:10:1
+   |
+10 | arrayvec = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `arrayvec`
+warning: unused dependency `bumpalo`
+  --> crates/toolaah-wa-parse/Cargo.toml:11:1
+   |
+11 | bumpalo = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `bumpalo`
+warning: `toolaah-wa-parse` (manifest) generated 2 warnings
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 51.86s
+────────────
+ Nextest run ID 6e64832b-e6a1-44b6-a06c-9d919c94016c with nextest profile: default
+    Starting 6 tests across 2 binaries
+        PASS [   0.019s] (1/6) toolaah-wa-parse::total total_errors_typed_zero_writes
+        PASS [   0.019s] (2/6) toolaah-wa-parse::total total_at_fr_70_a
+        PASS [   0.022s] (3/6) toolaah-wa-parse::total total_hot_path_100pct_lines
+        PASS [   0.023s] (4/6) toolaah-wa-parse::total total_implements_port_against_mock
+        PASS [   0.285s] (5/6) toolaah-wa-parse::total total_proptest_any_u32
+        PASS [   0.538s] (6/6) toolaah-wa-parse::total total_proptest_no_panic
+────────────
+     Summary [   0.540s] 6 tests run: 6 passed, 0 skipped
+exit=0
+
+$ cargo clippy -p toolaah-wa-parse --all-targets -- -D warnings
+warning: unused dependency `arrayvec`
+  --> crates/toolaah-wa-parse/Cargo.toml:10:1
+   |
+10 | arrayvec = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `arrayvec`
+warning: unused dependency `bumpalo`
+  --> crates/toolaah-wa-parse/Cargo.toml:11:1
+   |
+11 | bumpalo = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `bumpalo`
+warning: `toolaah-wa-parse` (manifest) generated 2 warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 27.27s
+exit=0
+(the arrayvec/bumpalo unused-dependency warnings are manifest lints already on origin/main; Cargo.toml is not owned by U1.53)
+
+$ grep -rnE 'unwrap\(|expect\(|panic!|todo!|unimplemented!' crates/toolaah-wa-parse/src/total
+exit=1 (1 = no match)
+$ grep -rniE '"(total|peti|top_up)"' crates/toolaah-wa-parse/src/total --include=*.rs | grep -v table.rs
+exit=1 (1 = no match)
+
+## Coverage of src/total/: tools/cov-hot does not exist, so the figure comes from cargo llvm-cov
+$ cargo llvm-cov nextest -p toolaah-wa-parse -E 'test(=total_hot_path_100pct_lines)' --summary-only
+ PASS [ 0.051s] (1/1) toolaah-wa-parse::total total_hot_path_100pct_lines
+ Summary [ 0.053s] 1 test run: 1 passed, 5 skipped
+Filename Regions Missed Regions Cover Functions Missed Functions Executed Lines Missed Lines Cover Branches Missed Branches Cover
+crates/toolaah-wa-parse/src/total/mod.rs 28 0 100.00% 7 0 100.00% 26 0 100.00% 0 0 -
+TOTAL 28 0 100.00% 7 0 100.00% 26 0 100.00% 0 0 -
+exit=0
+
+$ cargo llvm-cov nextest -p toolaah-wa-parse -E 'test(/total/)' --summary-only
+ PASS [ 0.025s] (1/6) toolaah-wa-parse::total total_implements_port_against_mock
+ PASS [ 0.036s] (2/6) toolaah-wa-parse::total total_hot_path_100pct_lines
+ PASS [ 0.041s] (3/6) toolaah-wa-parse::total total_at_fr_70_a
+ PASS [ 0.045s] (4/6) toolaah-wa-parse::total total_errors_typed_zero_writes
+ PASS [ 0.478s] (5/6) toolaah-wa-parse::total total_proptest_any_u32
+ PASS [ 0.694s] (6/6) toolaah-wa-parse::total total_proptest_no_panic
+ Summary [ 0.695s] 6 tests run: 6 passed, 0 skipped
+Filename Regions Missed Regions Cover Functions Missed Functions Executed Lines Missed Lines Cover Branches Missed Branches Cover
+crates/toolaah-wa-parse/src/total/mod.rs 28 0 100.00% 7 0 100.00% 26 0 100.00% 0 0 -
+TOTAL 28 0 100.00% 7 0 100.00% 26 0 100.00% 0 0 -
+exit=0
+
+COVERAGE: crates/toolaah-wa-parse/src/total/mod.rs lines 100.00% (cargo llvm-cov), for total_hot_path_100pct_lines alone and for all total tests. src/total/table.rs holds only consts, so it has no executable lines and llvm-cov does not list it.
