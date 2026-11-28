@@ -1,0 +1,26 @@
+date: 2026-11-28T05:46:30Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 (Ubuntu 24.04.4 LTS)
+commit: cd49105
+(cargo 'Compiling'/'Checking' lines omitted)
+
+$ cargo nextest run -p toolaah-render -E 'test(/allot_xlsx/)'
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 17.49s
+────────────
+ Nextest run ID 0f2cb5f8-15ba-4b23-972b-cb197898c016 with nextest profile: default
+    Starting 9 tests across 6 binaries (23 tests skipped)
+        PASS [   0.014s] (1/9) toolaah-render::allot_xlsx allot_xlsx_errors_layout
+        PASS [   0.015s] (2/9) toolaah-render::allot_xlsx allot_xlsx_errors_model
+        PASS [   0.015s] (3/9) toolaah-render::allot_xlsx allot_xlsx_errors_xlsx_writer
+        PASS [   0.015s] (4/9) toolaah-render::allot_xlsx allot_xlsx_errors_kind
+        PASS [   0.016s] (5/9) toolaah-render::allot_xlsx allot_xlsx_cap_boundary
+        PASS [   0.029s] (6/9) toolaah-render::allot_xlsx allot_xlsx_text_not_formula
+        PASS [   0.050s] (7/9) toolaah-render::allot_xlsx at_fr_115_a_allot_xlsx_two_parties_two_files
+        PASS [   0.085s] (8/9) toolaah-render::allot_xlsx allot_xlsx_implements_port_against_mock
+        PASS [   1.697s] (9/9) toolaah-render::allot_xlsx allot_xlsx_proptest_no_panic
+────────────
+     Summary [   1.698s] 9 tests run: 9 passed, 23 skipped
+exit=0
+
+$ cargo clippy -p toolaah-render --all-targets -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 10.46s
+exit=0

@@ -4067,6 +4067,7 @@ name = "toolaah-render"
 version = "0.1.0"
 dependencies = [
  "bumpalo",
+ "calamine",
  "criterion",
  "dhat",
  "proptest",
