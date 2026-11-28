@@ -68,35 +68,26 @@ pub struct KindRow {
     pub provisional: bool,
 }
 
-const fn row(kind: CommandKind, name: &'static str, home: Home, provisional: bool) -> KindRow {
-    KindRow {
-        kind,
-        name,
-        home,
-        provisional,
-    }
-}
-
 /// Every command kind with its home group (FR-60; 03-hld-channels §1).
 #[rustfmt::skip]
 pub static KINDS: [KindRow; 17] = [
-    row(CommandKind::BookingSell, "booking_sell", Home::Bullion, false),
-    row(CommandKind::BookingBuy, "booking_buy", Home::Bullion, false),
-    row(CommandKind::McxFix, "mcx_fix", Home::Bullion, false),
-    row(CommandKind::Premium, "premium", Home::Bullion, false),
-    row(CommandKind::Outright, "outright", Home::Bullion, false),
-    row(CommandKind::TopUp, "top_up", Home::Bullion, false),
-    row(CommandKind::DeliveryHint, "delivery_hint", Home::Any, false),
-    row(CommandKind::BareNumber, "bare_number", Home::Bullion, false),
-    row(CommandKind::AllotmentRequest, "allotment_request", Home::Delivery, false),
-    row(CommandKind::AllotmentFile, "allotment_file", Home::Any, false),
-    row(CommandKind::Status, "status", Home::Any, false),
-    row(CommandKind::ApproveSend, "approve_send", Home::Any, false),
-    row(CommandKind::LimitOrder, "limit_order", Home::Any, false),
-    row(CommandKind::Cancel, "cancel", Home::Any, true), // PROVISIONAL
-    row(CommandKind::DoRequest, "do_request", Home::Delivery, true), // PROVISIONAL
-    row(CommandKind::DeliveryDone, "delivery_done", Home::Delivery, true), // PROVISIONAL
-    row(CommandKind::Spot, "spot", Home::Bullion, true), // PROVISIONAL
+    KindRow { kind: CommandKind::BookingSell, name: "booking_sell", home: Home::Bullion, provisional: false },
+    KindRow { kind: CommandKind::BookingBuy, name: "booking_buy", home: Home::Bullion, provisional: false },
+    KindRow { kind: CommandKind::McxFix, name: "mcx_fix", home: Home::Bullion, provisional: false },
+    KindRow { kind: CommandKind::Premium, name: "premium", home: Home::Bullion, provisional: false },
+    KindRow { kind: CommandKind::Outright, name: "outright", home: Home::Bullion, provisional: false },
+    KindRow { kind: CommandKind::TopUp, name: "top_up", home: Home::Bullion, provisional: false },
+    KindRow { kind: CommandKind::DeliveryHint, name: "delivery_hint", home: Home::Any, provisional: false },
+    KindRow { kind: CommandKind::BareNumber, name: "bare_number", home: Home::Bullion, provisional: false },
+    KindRow { kind: CommandKind::AllotmentRequest, name: "allotment_request", home: Home::Delivery, provisional: false },
+    KindRow { kind: CommandKind::AllotmentFile, name: "allotment_file", home: Home::Any, provisional: false },
+    KindRow { kind: CommandKind::Status, name: "status", home: Home::Any, provisional: false },
+    KindRow { kind: CommandKind::ApproveSend, name: "approve_send", home: Home::Any, provisional: false },
+    KindRow { kind: CommandKind::LimitOrder, name: "limit_order", home: Home::Any, provisional: false },
+    KindRow { kind: CommandKind::Cancel, name: "cancel", home: Home::Any, provisional: true }, // PROVISIONAL
+    KindRow { kind: CommandKind::DoRequest, name: "do_request", home: Home::Delivery, provisional: true }, // PROVISIONAL
+    KindRow { kind: CommandKind::DeliveryDone, name: "delivery_done", home: Home::Delivery, provisional: true }, // PROVISIONAL
+    KindRow { kind: CommandKind::Spot, name: "spot", home: Home::Bullion, provisional: true }, // PROVISIONAL
 ];
 
 impl CommandKind {
