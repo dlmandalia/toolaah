@@ -1,0 +1,41 @@
+date: 2026-11-27T21:12:23Z
+os: Microsoft Windows NT 10.0.26300.0 / Microsoft Windows 11 Home Single Language
+shell: Windows PowerShell 5.1.26100.10068 (pwsh 7 is not installed on this host)
+
+PS> where.exe cargo
+INFO: Could not find files for the given pattern(s).
+exit=1
+
+WINDOWS-GAP: no Rust toolchain on Windows host
+(native 'cargo test -p toolaah-trade --test total_more' cannot run; the same commands run in WSL from PowerShell below, as in evidence/U1.81/windows.log.
+ cargo nextest is not installed either; 'cargo test -p toolaah-trade --test total_more' selects the same total_more tests)
+
+# GREEN
+PS> wsl -d Ubuntu -- bash -lc 'bash /tmp/u116/run.sh test'
+(run.sh: cd /mnt/c/toolaah-wt/027-u1-16-m09-toolaah && cargo test -p toolaah-trade --locked --test total_more, progress lines filtered, exit = cargo's)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4m 45s
+     Running tests/total_more/main.rs (target/debug/build/toolaah-trade/17005f4183bad68f/out/total_more-17005f4183bad68f)
+
+running 4 tests
+test total_more_at_fr_70_a ... ok
+test total_more_errors_typed_zero_writes ... ok
+test total_more_at_fr_71_a ... ok
+test total_more_implements_port_against_mock ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+exit=0
+
+PS> wsl -d Ubuntu -- bash -lc 'bash /tmp/u116/run.sh clippy'
+(run.sh: cd /mnt/c/toolaah-wt/027-u1-16-m09-toolaah && cargo clippy -p toolaah-trade --locked --all-targets -- -D warnings, progress lines filtered, exit = cargo's)
+warning: unused dependency `bumpalo`
+  --> crates/toolaah-trade/Cargo.toml:10:1
+   |
+10 | bumpalo = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `bumpalo`
+warning: `toolaah-trade` (manifest) generated 1 warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1m 33s
+exit=0

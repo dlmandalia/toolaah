@@ -1,0 +1,49 @@
+date: 2026-11-27T21:24:56Z
+os: Microsoft Windows 11 Home Single Language 10.0.26300.0 (host)
+shell: Windows PowerShell 5.1.26100.10068 (powershell.exe; pwsh 7 is not installed on this PC), calling wsl.exe -d Ubuntu (WSL2 counts as the Windows host; no native Windows Rust toolchain)
+PS> Set-Location C:\toolaah-wt\036-u1-25-m12-toolaah
+PS> wsl.exe -d Ubuntu -- bash -lc "cargo nextest run -p toolaah-alloc -E 'test(/path_b/)'"
+checkout: 8b93a22
+   Compiling toolaah-alloc v0.1.0 (/mnt/c/toolaah-wt/036-u1-25-m12-toolaah/crates/toolaah-alloc)
+   Compiling mockall_derive v0.15.0
+   Compiling tokio v1.54.1
+   Compiling mockall v0.15.0
+   Compiling toolaah-ports v0.1.0 (/mnt/c/toolaah-wt/036-u1-25-m12-toolaah/contracts/ports)
+warning: unused dependency `tokio`
+  --> crates/toolaah-alloc/Cargo.toml:10:1
+   |
+10 | tokio = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `tokio`
+help: to still use for development builds, move to `dev-dependencies`
+warning: `toolaah-alloc` (manifest) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 59s
+────────────
+ Nextest run ID 545021bf-4568-430b-8012-e335bdad4c3d with nextest profile: default
+    Starting 6 tests across 2 binaries
+        PASS [   0.156s] (1/6) toolaah-alloc::path_b path_b::at_fr_113_a
+        PASS [   0.156s] (2/6) toolaah-alloc::path_b path_b::at_fr_112_a
+        PASS [   0.156s] (3/6) toolaah-alloc::path_b path_b::path_b_hot_path_100pct_lines
+        PASS [   0.156s] (4/6) toolaah-alloc::path_b path_b::path_b_implements_port_against_mock
+        PASS [   0.156s] (5/6) toolaah-alloc::path_b path_b::at_fr_114_a
+        PASS [   0.169s] (6/6) toolaah-alloc::path_b path_b::path_b_errors_typed_zero_writes
+────────────
+     Summary [   0.170s] 6 tests run: 6 passed, 0 skipped
+exit=0
+PS> wsl.exe -d Ubuntu -- bash -lc "cargo clippy -p toolaah-alloc --all-targets -- -D warnings"
+   Compiling toolaah-alloc v0.1.0 (/mnt/c/toolaah-wt/036-u1-25-m12-toolaah/crates/toolaah-alloc)
+    Checking tokio v1.54.1
+warning: unused dependency `tokio`
+  --> crates/toolaah-alloc/Cargo.toml:10:1
+   |
+10 | tokio = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `tokio`
+help: to still use for development builds, move to `dev-dependencies`
+warning: `toolaah-alloc` (manifest) generated 1 warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 40.60s
+exit=0
