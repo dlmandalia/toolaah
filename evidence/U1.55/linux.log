@@ -1,0 +1,106 @@
+date: 2026-11-28T00:45:06Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+rustc: rustc 1.100.0 (0ef1bc386 2026-11-09)
+commit: 1ec56c4
+
+$ cargo nextest run -p toolaah-wa-parse --locked -E 'test(/number_kind/)'
+warning: unused dependency `arrayvec`
+  --> crates/toolaah-wa-parse/Cargo.toml:10:1
+   |
+10 | arrayvec = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `arrayvec`
+warning: unused dependency `bumpalo`
+  --> crates/toolaah-wa-parse/Cargo.toml:11:1
+   |
+11 | bumpalo = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `bumpalo`
+warning: unused dependency `regex`
+  --> crates/toolaah-wa-parse/Cargo.toml:12:1
+   |
+12 | regex = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `regex`
+warning: `toolaah-wa-parse` (manifest) generated 3 warnings
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 17.74s
+────────────
+ Nextest run ID 10feabe0-036d-4f63-859e-0a0c1bb494e6 with nextest profile: default
+    Starting 5 tests across 2 binaries
+        PASS [   0.026s] (1/5) toolaah-wa-parse::number_kind number_kind_implements_port_against_mock
+        PASS [   0.043s] (2/5) toolaah-wa-parse::number_kind number_kind_at_fr_108_a
+        PASS [   0.064s] (3/5) toolaah-wa-parse::number_kind number_kind_errors_typed_zero_writes
+        PASS [   0.077s] (4/5) toolaah-wa-parse::number_kind number_kind_hot_path_100pct_lines
+        PASS [   0.643s] (5/5) toolaah-wa-parse::number_kind number_kind_proptest_no_panic
+────────────
+     Summary [   0.650s] 5 tests run: 5 passed, 0 skipped
+exit=0
+
+$ cargo clippy -p toolaah-wa-parse --locked --all-targets -- -D warnings
+warning: unused dependency `arrayvec`
+  --> crates/toolaah-wa-parse/Cargo.toml:10:1
+   |
+10 | arrayvec = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `arrayvec`
+warning: unused dependency `bumpalo`
+  --> crates/toolaah-wa-parse/Cargo.toml:11:1
+   |
+11 | bumpalo = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `bumpalo`
+warning: `toolaah-wa-parse` (manifest) generated 2 warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 7.71s
+exit=0
+
+coverage: tools/cov-hot is missing on main (tools/ has only codegen and ui-fidelity), so cargo llvm-cov is used (Req 12).
+The ignore regex limits the report to src/number_kind/; words.rs holds only consts, so it has no executable lines.
+$ cargo llvm-cov nextest -p toolaah-wa-parse --locked -E 'test(/number_kind/)' --ignore-filename-regex '(contracts/|/tests/|/src/(groups|booking|total|more)/|/src/lib\.rs$|registry\.rs$|mods\.rs$)'
+info: cargo-llvm-cov currently setting cfg(coverage); you can opt-out it by passing --no-cfg-coverage
+warning: unused dependency `arrayvec`
+  --> crates/toolaah-wa-parse/Cargo.toml:10:1
+   |
+10 | arrayvec = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `arrayvec`
+warning: unused dependency `bumpalo`
+  --> crates/toolaah-wa-parse/Cargo.toml:11:1
+   |
+11 | bumpalo = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `bumpalo`
+warning: unused dependency `regex`
+  --> crates/toolaah-wa-parse/Cargo.toml:12:1
+   |
+12 | regex = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `regex`
+warning: `toolaah-wa-parse` (manifest) generated 3 warnings
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 15.96s
+────────────
+ Nextest run ID 55fb504b-0b93-4936-8a9b-f4216c3ef7b5 with nextest profile: default
+    Starting 5 tests across 2 binaries
+        PASS [   0.016s] (1/5) toolaah-wa-parse::number_kind number_kind_errors_typed_zero_writes
+        PASS [   0.017s] (2/5) toolaah-wa-parse::number_kind number_kind_at_fr_108_a
+        PASS [   0.017s] (3/5) toolaah-wa-parse::number_kind number_kind_hot_path_100pct_lines
+        PASS [   0.019s] (4/5) toolaah-wa-parse::number_kind number_kind_implements_port_against_mock
+        PASS [   0.525s] (5/5) toolaah-wa-parse::number_kind number_kind_proptest_no_panic
+────────────
+     Summary [   0.527s] 5 tests run: 5 passed, 0 skipped
+Filename                                                                                   Regions    Missed Regions     Cover   Functions  Missed Functions  Executed       Lines      Missed Lines     Cover    Branches   Missed Branches     Cover
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+/mnt/c/toolaah-wt/067-u1-55-m23-toolaah/crates/toolaah-wa-parse/src/number_kind/mod.rs          67                 0   100.00%          11                 0   100.00%          55                 0   100.00%           0                 0         -
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+TOTAL                                                                                           67                 0   100.00%          11                 0   100.00%          55                 0   100.00%           0                 0         -
+exit=0

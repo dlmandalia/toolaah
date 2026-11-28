@@ -1,0 +1,112 @@
+# U1.70 red run (stub operation returns INTERNAL), 2026-11-28T04:45:18Z, Linux 6.6.87.2-microsoft-standard-WSL2
+$ cargo nextest run -p toolaah-sheet -E 'test(/rollback/)'
+warning: fields `core` and `sheet` are never read
+  --> <worktree>/crates/toolaah-sheet/src/rollback/mod.rs:78:5
+   |
+77 | pub struct Rollback<C, S> {
+   |            -------- fields in this struct
+78 |     core: C,
+   |     ^^^^
+79 |     sheet: S,
+   |     ^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `toolaah-sheet` (lib) generated 1 warning
+warning: `toolaah-sheet` (lib test) generated 1 warning (1 duplicate)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 26.32s
+────────────
+ Nextest run ID d0e1b73c-ef4a-45a9-9a87-faee52419306 with nextest profile: default
+    Starting 4 tests across 4 binaries (9 tests skipped)
+        FAIL [   0.015s] (1/4) toolaah-sheet::rollback rollback_implements_port_against_mock
+  stdout ───
+
+    running 1 test
+    test rollback_implements_port_against_mock ... FAILED
+
+    failures:
+
+    failures:
+        rollback_implements_port_against_mock
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'rollback_implements_port_against_mock' (4096016) panicked at crates/toolaah-sheet/tests/rollback/main.rs:118:5:
+    assertion `left == right` failed
+      left: Err(Error { code: Internal, detail: "rollback not built", fields: [], ask_id: None })
+     right: Ok(())
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.018s] (2/4) toolaah-sheet::rollback rollback_batches_at_most_500_rows
+  stdout ───
+
+    running 1 test
+    test rollback_batches_at_most_500_rows ... FAILED
+
+    failures:
+
+    failures:
+        rollback_batches_at_most_500_rows
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'rollback_batches_at_most_500_rows' (4096013) panicked at crates/toolaah-sheet/tests/rollback/main.rs:235:5:
+    assertion `left == right` failed
+      left: Err(Error { code: Internal, detail: "rollback not built", fields: [], ask_id: None })
+     right: Ok(())
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.018s] (3/4) toolaah-sheet::rollback rollback_errors_typed_zero_writes
+  stdout ───
+
+    running 1 test
+    test rollback_errors_typed_zero_writes ... FAILED
+
+    failures:
+
+    failures:
+        rollback_errors_typed_zero_writes
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'rollback_errors_typed_zero_writes' (4096014) panicked at crates/toolaah-sheet/tests/rollback/main.rs:184:5:
+    assertion `left == right` failed
+      left: []
+     right: [CoreEvents(WriteCtx { source: System, actor: "ops", msg_id: Some("drill-1") })]
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.021s] (4/4) toolaah-sheet::rollback rollback_at_fr_107_a_zero_lost_events
+  stdout ───
+
+    running 1 test
+    test rollback_at_fr_107_a_zero_lost_events ... FAILED
+
+    failures:
+
+    failures:
+        rollback_at_fr_107_a_zero_lost_events
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'rollback_at_fr_107_a_zero_lost_events' (4096015) panicked at crates/toolaah-sheet/tests/rollback/main.rs:66:5:
+    assertion `left == right` failed
+      left: Err(Error { code: Internal, detail: "rollback not built", fields: [], ask_id: None })
+     right: Ok(())
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+────────────
+     Summary [   0.022s] 4 tests run: 0 passed, 4 failed, 9 skipped
+        FAIL [   0.015s] (1/4) toolaah-sheet::rollback rollback_implements_port_against_mock
+        FAIL [   0.018s] (2/4) toolaah-sheet::rollback rollback_batches_at_most_500_rows
+        FAIL [   0.018s] (3/4) toolaah-sheet::rollback rollback_errors_typed_zero_writes
+        FAIL [   0.021s] (4/4) toolaah-sheet::rollback rollback_at_fr_107_a_zero_lost_events
+error: test run failed
+exit=100
