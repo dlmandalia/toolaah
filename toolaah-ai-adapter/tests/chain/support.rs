@@ -70,7 +70,11 @@ impl FakeClock {
 
     /// The earliest deadline of a live sleeper, if any.
     fn next_deadline(&self) -> Option<Duration> {
-        lock(&self.state).sleepers.iter().map(|(_, at, _)| *at).min()
+        lock(&self.state)
+            .sleepers
+            .iter()
+            .map(|(_, at, _)| *at)
+            .min()
     }
 }
 
@@ -156,7 +160,10 @@ pub enum Behave {
         model: &'static str,
     },
     /// Uses `after` of fake time, then fails with `failure`.
-    Fail { after: Duration, failure: CallFailure },
+    Fail {
+        after: Duration,
+        failure: CallFailure,
+    },
     /// Never finishes on its own.
     Hang,
 }

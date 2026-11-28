@@ -48,7 +48,11 @@ mod chain {
         }
     }
 
-    fn request(chain: &[(&str, Option<u32>)], cloud_window_ms: u32, local_deadline_ms: u32) -> ExtractRequest {
+    fn request(
+        chain: &[(&str, Option<u32>)],
+        cloud_window_ms: u32,
+        local_deadline_ms: u32,
+    ) -> ExtractRequest {
         let mut req = ExtractRequest::default();
         req.job = "wa_intent".to_owned();
         req.claim_key = "wa:1".to_owned();
@@ -86,15 +90,21 @@ mod chain {
         let a = FakeProvider::new(ProviderKind::Cloud, fail(3000, CallFailure::Error), &c);
         let b = FakeProvider::new(ProviderKind::Cloud, ok_b(200), &c);
         let ad = adapter(&c, &[("A", &a), ("B", &b)]);
-        let resp = drive(&c, ad.extract(request(&[("A", Some(3000)), ("B", None)], 5450, 8000)))
-            .unwrap_or_else(|e| panic!("extract failed: {e:?}"));
+        let resp = drive(
+            &c,
+            ad.extract(request(&[("A", Some(3000)), ("B", None)], 5450, 8000)),
+        )
+        .unwrap_or_else(|e| panic!("extract failed: {e:?}"));
 
         assert_eq!(resp.status, ExtractStatus::Ok);
         assert_eq!(resp.provider.as_deref(), Some("B"));
         assert_eq!(resp.model.as_deref(), Some(MODEL_B));
         assert_eq!(resp.json.as_deref(), Some(JSON_B));
         assert_eq!(resp.attempts.len(), 2);
-        assert_eq!(resp.attempts[0], ExtractAttempt::new("A", AttemptOutcome::Error, 3000));
+        assert_eq!(
+            resp.attempts[0],
+            ExtractAttempt::new("A", AttemptOutcome::Error, 3000)
+        );
         assert_eq!(resp.attempts[1].provider, "B");
         assert_eq!(resp.attempts[1].outcome, AttemptOutcome::Ok);
         assert_eq!(resp.attempts[1].ms, 200);
@@ -148,7 +158,11 @@ mod chain {
         let b = FakeProvider::new(ProviderKind::Cloud, Behave::Hang, &c);
         let local = FakeProvider::new(ProviderKind::Local, Behave::Hang, &c);
         let ad = adapter(&c, &[("A", &a), ("B", &b), ("C", &local)]);
-        let req = request(&[("A", Some(3000)), ("B", None), ("C", Some(10))], 5450, 8000);
+        let req = request(
+            &[("A", Some(3000)), ("B", None), ("C", Some(10))],
+            5450,
+            8000,
+        );
         let resp = drive(&c, ad.extract(req)).unwrap_or_else(|e| panic!("extract failed: {e:?}"));
 
         assert_eq!(resp.status, ExtractStatus::Exhausted);
@@ -162,7 +176,11 @@ mod chain {
                 ExtractAttempt::new("C", AttemptOutcome::Timeout, 8000),
             ]
         );
-        assert!(resp.latency_ms <= 5450 + 8000, "latency {}", resp.latency_ms);
+        assert!(
+            resp.latency_ms <= 5450 + 8000,
+            "latency {}",
+            resp.latency_ms
+        );
         assert_eq!(resp.queue_ms, 0);
     }
 
@@ -174,8 +192,11 @@ mod chain {
         let a = FakeProvider::new(ProviderKind::Cloud, fail(4451, CallFailure::Limit), &c);
         let b = FakeProvider::new(ProviderKind::Cloud, ok_b(100), &c);
         let ad = adapter(&c, &[("A", &a), ("B", &b)]);
-        let resp = drive(&c, ad.extract(request(&[("A", None), ("B", None)], 5450, 0)))
-            .unwrap_or_else(|e| panic!("extract failed: {e:?}"));
+        let resp = drive(
+            &c,
+            ad.extract(request(&[("A", None), ("B", None)], 5450, 0)),
+        )
+        .unwrap_or_else(|e| panic!("extract failed: {e:?}"));
         assert_eq!(resp.status, ExtractStatus::Exhausted);
         assert_eq!(
             resp.attempts,
@@ -190,12 +211,21 @@ mod chain {
         let a = FakeProvider::new(ProviderKind::Cloud, fail(4450, CallFailure::Limit), &c);
         let b = FakeProvider::new(ProviderKind::Cloud, ok_b(100), &c);
         let ad = adapter(&c, &[("A", &a), ("B", &b)]);
-        let resp = drive(&c, ad.extract(request(&[("A", None), ("B", None)], 5450, 0)))
-            .unwrap_or_else(|e| panic!("extract failed: {e:?}"));
+        let resp = drive(
+            &c,
+            ad.extract(request(&[("A", None), ("B", None)], 5450, 0)),
+        )
+        .unwrap_or_else(|e| panic!("extract failed: {e:?}"));
         assert_eq!(resp.status, ExtractStatus::Ok);
         assert_eq!(b.calls(), 1);
         assert_eq!(b.seen(), vec![(mono(4450), mono(5450))]);
-        assert_eq!(outcomes(&resp), vec![("A".to_owned(), AttemptOutcome::Limit), ("B".to_owned(), AttemptOutcome::Ok)]);
+        assert_eq!(
+            outcomes(&resp),
+            vec![
+                ("A".to_owned(), AttemptOutcome::Limit),
+                ("B".to_owned(), AttemptOutcome::Ok)
+            ]
+        );
     }
 
     /// Unused cap time stays in the window for later steps.
@@ -205,8 +235,11 @@ mod chain {
         let a = FakeProvider::new(ProviderKind::Cloud, fail(500, CallFailure::Invalid), &c);
         let b = FakeProvider::new(ProviderKind::Cloud, ok_b(100), &c);
         let ad = adapter(&c, &[("A", &a), ("B", &b)]);
-        let resp = drive(&c, ad.extract(request(&[("A", Some(3000)), ("B", None)], 5450, 0)))
-            .unwrap_or_else(|e| panic!("extract failed: {e:?}"));
+        let resp = drive(
+            &c,
+            ad.extract(request(&[("A", Some(3000)), ("B", None)], 5450, 0)),
+        )
+        .unwrap_or_else(|e| panic!("extract failed: {e:?}"));
         assert_eq!(resp.status, ExtractStatus::Ok);
         assert_eq!(a.seen(), vec![(mono(0), mono(3000))]);
         assert_eq!(b.seen(), vec![(mono(500), mono(5450))]);
@@ -242,8 +275,11 @@ mod chain {
         let a = FakeProvider::new(ProviderKind::Cloud, fail(100, CallFailure::Error), &c);
         let local = FakeProvider::new(ProviderKind::Local, ok_b(10), &c);
         let ad = adapter(&c, &[("A", &a), ("C", &local)]);
-        let resp = drive(&c, ad.extract(request(&[("A", None), ("C", None)], 5450, 0)))
-            .unwrap_or_else(|e| panic!("extract failed: {e:?}"));
+        let resp = drive(
+            &c,
+            ad.extract(request(&[("A", None), ("C", None)], 5450, 0)),
+        )
+        .unwrap_or_else(|e| panic!("extract failed: {e:?}"));
         assert_eq!(resp.status, ExtractStatus::Exhausted);
         assert_eq!(
             resp.attempts,
@@ -263,7 +299,8 @@ mod chain {
         let a = FakeProvider::new(ProviderKind::Cloud, ok_b(700), &c);
         let b = FakeProvider::new(ProviderKind::Cloud, ok_b(1), &c);
         let local = FakeProvider::new(ProviderKind::Local, ok_b(1), &c);
-        let port: Arc<dyn AiAdapter> = Arc::new(adapter(&c, &[("A", &a), ("B", &b), ("C", &local)]));
+        let port: Arc<dyn AiAdapter> =
+            Arc::new(adapter(&c, &[("A", &a), ("B", &b), ("C", &local)]));
         let req = request(&[("A", Some(3000)), ("B", None), ("C", None)], 5450, 8000);
         let resp = drive(&c, port.extract(req)).unwrap_or_else(|e| panic!("extract failed: {e:?}"));
 
@@ -288,11 +325,18 @@ mod chain {
         let l2 = FakeProvider::new(ProviderKind::Local, ok_b(1), &c);
         let ad = adapter(&c, &[("A", &a), ("B", &b), ("L1", &l1), ("L2", &l2)]);
 
-        let cases: Vec<(&str, Vec<(&str, Option<u32>)>)> = vec![
+        type Case<'a> = (&'a str, Vec<(&'a str, Option<u32>)>);
+        let cases: Vec<Case> = vec![
             ("empty chain", vec![]),
             (
                 "five steps",
-                vec![("A", None), ("B", None), ("A", None), ("B", None), ("L1", None)],
+                vec![
+                    ("A", None),
+                    ("B", None),
+                    ("A", None),
+                    ("B", None),
+                    ("L1", None),
+                ],
             ),
             ("empty provider", vec![("", None)]),
             ("unknown provider", vec![("A", Some(3000)), ("Z", None)]),
