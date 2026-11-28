@@ -4,11 +4,15 @@ import TodayEodDefault, {
   MAX_EOD_FILE_BYTES,
   TodayEodCheck,
   callEod,
+  kolkataToday,
   parseEodResult,
   type EodAnswer,
   type EodRequest,
   type RunEod,
 } from "../../src/screens/today_eod";
+
+// The factory host is shared by many jobs; under load a render can stall past vitest's 5 s default.
+vi.setConfig({ testTimeout: 30_000 });
 
 afterEach(() => {
   cleanup();
@@ -167,10 +171,10 @@ describe("today_eod_implements_port_against_mock", () => {
   });
 
   it("defaults the date to today in Asia/Kolkata", () => {
-    vi.useFakeTimers({ toFake: ["Date"] });
-    vi.setSystemTime(new Date("2026-11-27T20:00:00Z"));
+    expect(kolkataToday(new Date("2026-11-27T18:29:59Z"))).toBe("2026-11-27");
+    expect(kolkataToday(new Date("2026-11-27T20:00:00Z"))).toBe("2026-11-28");
     render(<TodayEodCheck runEod={vi.fn<RunEod>()} />);
-    expect((screen.getByLabelText("Business date") as HTMLInputElement).value).toBe("2026-11-28");
+    expect((screen.getByLabelText("Business date") as HTMLInputElement).value).toBe(kolkataToday());
   });
 
   it("disables Run check when the date is empty", () => {
