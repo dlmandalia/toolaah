@@ -61,7 +61,7 @@ after CR-002 landed.
 - Found: 2026-11-28, build round 2, branch merged with `origin/main` at
   `b94e7ba` (after CR-002).
 - Owner: merger. Not blocking; no `Cargo.toml` edited (spec Requirement 14,
-  feedback-1).
+  feedback-1). Still open after merging `origin/main` at `7b4b74c`.
 
 After CR-002 the crate depends on `toolaah-ports` (which re-exports
 `Clock`, `Mono`, `UtcTime`, `IstDate`) but not on `toolaah-clock`, so
