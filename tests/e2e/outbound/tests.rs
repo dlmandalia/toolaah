@@ -7,6 +7,11 @@
 //! holds the cross-process stack lock and sets the gate state it needs.
 //! A "0 sends" claim is checked only after the row is seen held (so the
 //! handoff has run) and then over a settle window.
+//!
+//! The acceptance tests need the compose stack and are `#[ignore]`d under a
+//! plain `cargo test`. Run them with the stack up:
+//! `docker compose -f compose.test.yml up -d --wait` then
+//! `cargo test -p toolaah-e2e outbound:: -- --ignored`.
 #![allow(
     clippy::unwrap_used,
     clippy::expect_used,
@@ -244,6 +249,7 @@ fn check_fr130_body(text: &str) -> R<()> {
 // 2 FR-130 sends (fake WA bridge).
 // ---------------------------------------------------------------------
 #[test]
+#[ignore = "needs `docker compose -f compose.test.yml up -d --wait` first"]
 fn at_fr_73_a() -> R<()> {
     let cx = setup()?;
     cx.core.ensure_gate(Gate::Open)?;
@@ -397,11 +403,13 @@ fn at_fr_75_b(role: Role) -> R<()> {
 }
 
 #[test]
+#[ignore = "needs `docker compose -f compose.test.yml up -d --wait` first"]
 fn at_fr_75_b_client() -> R<()> {
     at_fr_75_b(Role::Client)
 }
 
 #[test]
+#[ignore = "needs `docker compose -f compose.test.yml up -d --wait` first"]
 fn at_fr_75_b_supplier() -> R<()> {
     at_fr_75_b(Role::Supplier)
 }
@@ -411,6 +419,7 @@ fn at_fr_75_b_supplier() -> R<()> {
 // The global gate is OPEN so the switch alone must stop it.
 // ---------------------------------------------------------------------
 #[test]
+#[ignore = "needs `docker compose -f compose.test.yml up -d --wait` first"]
 fn at_fr_132_a() -> R<()> {
     let cx = setup()?;
     cx.core.ensure_gate(Gate::Open)?;
@@ -430,6 +439,7 @@ fn at_fr_132_a() -> R<()> {
 // held (FR-135).
 // ---------------------------------------------------------------------
 #[test]
+#[ignore = "needs `docker compose -f compose.test.yml up -d --wait` first"]
 fn at_fr_133_a() -> R<()> {
     let cx = setup()?;
     cx.core.ensure_gate(Gate::Closed)?;
@@ -522,21 +532,25 @@ fn at_fr_135_b(role: Role, monday: (u32, u32, u32)) -> R<()> {
 }
 
 #[test]
+#[ignore = "needs `docker compose -f compose.test.yml up -d --wait` first"]
 fn at_fr_135_a_client() -> R<()> {
     at_fr_135_a(Role::Client, (2026, 11, 30))
 }
 
 #[test]
+#[ignore = "needs `docker compose -f compose.test.yml up -d --wait` first"]
 fn at_fr_135_a_supplier() -> R<()> {
     at_fr_135_a(Role::Supplier, (2026, 12, 7))
 }
 
 #[test]
+#[ignore = "needs `docker compose -f compose.test.yml up -d --wait` first"]
 fn at_fr_135_b_client() -> R<()> {
     at_fr_135_b(Role::Client, (2026, 12, 14))
 }
 
 #[test]
+#[ignore = "needs `docker compose -f compose.test.yml up -d --wait` first"]
 fn at_fr_135_b_supplier() -> R<()> {
     at_fr_135_b(Role::Supplier, (2026, 12, 21))
 }
