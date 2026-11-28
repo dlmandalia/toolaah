@@ -260,3 +260,30 @@ Error: Failed to resolve import "../../src/lib" from "tests/lib/lib_ui_fidelity_
  Test Files  6 failed (6)
       Tests  no tests
 exit=1
+
+===== round 2 re-run after merging origin/main (f8cc4bb) into the branch =====
+commit: 473046d; toolaah-ui and the two contract files are unchanged since 8b0471f
+(Linux-native ext4 mirror again: in the /mnt/c worktree vitest fork workers time out because merge-cpu-freeze.sh SIGSTOPs build-stage processes under load; cargo check + cargo test --workspace in the worktree passed)
+date: 2026-11-28T15:25:59Z
+node: v22.22.2  npm: 10.9.7
+$ npm --prefix toolaah-ui test -- lib
+> toolaah-ui@0.1.0 test
+> vitest run lib
+ RUN  v5.1.2 /home/dipen/.toolaah-factory/tmp/102-u1-88-m32-ui/scratch/toolaah-ui
+ Test Files  6 passed (6)
+      Tests  19 passed (19)
+   Start at  15:26:53
+   Duration  3.46s (environment 92%, transform 5%, import 2%, tests 1%, worker 1%)
+exit=0
+$ npm --prefix toolaah-ui run build
+> toolaah-ui@0.1.0 build
+> vite build
+vite v7.3.8 building client environment for production...
+transforming...
+✓ 28 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                  0.32 kB │ gzip:  0.23 kB
+dist/assets/index-D8gIruiX.js  222.60 kB │ gzip: 69.33 kB
+✓ built in 3.41s
+exit=0
