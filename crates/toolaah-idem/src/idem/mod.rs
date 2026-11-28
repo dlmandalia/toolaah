@@ -1,1 +1,56 @@
-//! Stub created by U0.9; owned by U1.4.
+//! U1.4 (M03): WA message claims: claim, fenced finish, CAS take-over, sweep tick and `dup_key`
+//! (03-hld-modules §2 M03; 04-lld/00-claim-state.md §1-§3; sql/0011 `msg_claim`).
+//!
+//! [`IdemService`] implements `toolaah_ports::Idem` over a [`ClaimStore`], the row operations of
+//! 04-lld/00-claim-state §3. [`MemStore`] applies each operation atomically under one lock, with the
+//! same compare-and-swap rules as the LLD SQL; the Postgres binding is later wiring
+//! (evidence/U1.4/defects.md). Time comes only from the caller's `t0` and the injected `Clock`.
+//!
+//! # Constants (04-lld/00-claim-state §1, §2; sql/0011)
+//! | name | value | meaning |
+//! |---|---|---|
+//! | [`TASK_DEADLINE`] | 57.85 s | attempt deadline from t0 or take-over time |
+//! | [`LEASE_MARGIN`] | 5 s | lease past the task deadline |
+//! | [`LEASE`] | 62.85 s | `lease_until` = t0 (or take-over time) + 62.85 s |
+//! | [`MAX_ATTEMPTS`] | 3 | the sweeper marks FAILED at 3 attempts |
+//! | [`SWEEP_PERIOD`] | 10 s | sweeper tick period (timer lives in core-bin) |
+//! | [`SWEEP_LOCK_TIMEOUT`] | 1 s | sweeper `lock_timeout` |
+//! | [`CLAIM_ACQUIRE_TIMEOUT`] | 250 ms | claim connection acquire limit, then `BUSY` |
+//! | [`MAX_KEY_LEN`] | 128 B | key held inline in an `ArrayString` |
+//!
+//! # `dup_key` layout (contract for `trade.dup_key`, 04-lld/00-contracts-db-domain §3)
+//! `dup_key` = SHA-256 over these bytes, all integers big-endian, fixed width:
+//! 1. `party_id.get()`: i64, 8 bytes;
+//! 2. `commodity_id.get()`: i64, 8 bytes;
+//! 3. `qty.e4()`: i64, 8 bytes;
+//! 4. premium: tag byte `0x00` for `None`; or `0x01` then `paise()` as i64, 8 bytes, for `Some`;
+//! 5. trade day: `year` i32 (4 bytes), `month` (1 byte), `day` (1 byte).
+//!
+//! The input is 31 bytes with no premium and 39 bytes with one, so `None` never equals
+//! `Some(Money 0)`. Golden vector: party 1, commodity 2, qty e4 10000, premium 500 paise,
+//! 2026-11-27 hashes to `46a6d93cb458b6ff092afbee2f1321f9b4bccefcd03981814a0d928068f5ee84`.
+
+use std::time::Duration;
+
+mod service;
+mod store;
+
+pub use service::IdemService;
+pub use store::{ClaimRow, ClaimState, ClaimStore, Key, MemStore, StoreError};
+
+/// Attempt deadline: t0 + 57.85 s, or take-over time + 57.85 s (04-lld/00-claim-state §1).
+pub const TASK_DEADLINE: Duration = Duration::from_millis(57_850);
+/// Lease margin past the task deadline (04-lld/00-claim-state §1).
+pub const LEASE_MARGIN: Duration = Duration::from_secs(5);
+/// Lease length = [`TASK_DEADLINE`] + [`LEASE_MARGIN`] = 62.85 s (04-lld/00-claim-state §1, §2 step 8).
+pub const LEASE: Duration = Duration::from_millis(62_850);
+/// The sweeper marks a claim FAILED once it has run this many attempts (04-lld/00-claim-state §3).
+pub const MAX_ATTEMPTS: i32 = 3;
+/// Sweeper tick period; the timer is core-bin's (04-lld/00-claim-state §2 step 9).
+pub const SWEEP_PERIOD: Duration = Duration::from_secs(10);
+/// Sweeper `lock_timeout` (sql/0011 `msg_claim` rules).
+pub const SWEEP_LOCK_TIMEOUT: Duration = Duration::from_secs(1);
+/// Claim pool acquire limit; past it the store reports busy and `claim` returns `BUSY` (sql/0011; 04-lld/01-budgets-core M03).
+pub const CLAIM_ACQUIRE_TIMEOUT: Duration = Duration::from_millis(250);
+/// Largest key in bytes, held inline (04-lld/01-budgets-core M03).
+pub const MAX_KEY_LEN: usize = 128;

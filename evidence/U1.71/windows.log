@@ -1,0 +1,56 @@
+date: 2026-11-28T05:49:21Z
+os: Microsoft Windows NT 10.0.26300.0 / Microsoft Windows 11 Home Single Language
+shell: Windows PowerShell 5.1.26100.10068
+commit: cba9212
+
+PS> where.exe cargo
+INFO: Could not find files for the given pattern(s).
+exit=1
+
+WINDOWS-GAP: no Rust toolchain on Windows host
+(native cargo cannot run; the issue's commands run in WSL from PowerShell below, as in evidence/U1.46/windows.log;
+ cargo Compiling/Checking/Blocking lines are omitted; CARGO_TARGET_DIR is the job target dir, as in the Linux run)
+
+PS> Set-Location C:\toolaah-wt\083-u1-71-m28-toolaah
+
+PS> wsl -d Ubuntu --cd /mnt/c/toolaah-wt/083-u1-71-m28-toolaah -- bash -lc "CARGO_TARGET_DIR=/home/dipen/.cargo-target/84 setsid -w cargo nextest run -p toolaah-ingest -E 'test(/pdf/)'"
+warning: unused dependency `calamine`
+  --> crates/toolaah-ingest/Cargo.toml:10:1
+   |
+10 | calamine = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `calamine`
+warning: `toolaah-ingest` (manifest) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 13.50s
+────────────
+ Nextest run ID 5a1c2917-2170-447d-805e-1730968ed214 with nextest profile: default
+    Starting 11 tests across 2 binaries
+        PASS [   0.020s] ( 1/11) toolaah-ingest pdf::tests::pdf_weight_parser_is_exact
+        PASS [   0.021s] ( 2/11) toolaah-ingest::pdf at_fr_63::pdf_at_fr_63_a_no_text_is_layout
+        PASS [   0.031s] ( 3/11) toolaah-ingest::pdf at_fr_63::pdf_at_fr_63_a_five_decimal_weight_is_layout
+        PASS [   0.031s] ( 4/11) toolaah-ingest pdf::tests::pdf_layout_rules
+        PASS [   0.037s] ( 5/11) toolaah-ingest pdf::tests::pdf_doc_type_and_invoice_no
+        PASS [   0.048s] ( 6/11) toolaah-ingest::pdf at_fr_63::pdf_at_fr_63_a_packing_list_exact
+        PASS [   0.052s] ( 7/11) toolaah-ingest::pdf port::pdf_implements_port_against_mock
+        PASS [   0.065s] ( 8/11) toolaah-ingest pdf::tests::pdf_every_regex_compiles
+        PASS [   0.978s] ( 9/11) toolaah-ingest::pdf errors::pdf_errors_typed_zero_writes
+        PASS [   5.488s] (10/11) toolaah-ingest::pdf props::pdf_proptest_no_panic
+        PASS [   5.707s] (11/11) toolaah-ingest::pdf props::pdf_proptest_no_panic_pdf_header
+────────────
+     Summary [   5.708s] 11 tests run: 11 passed, 0 skipped
+exit=0
+
+PS> wsl -d Ubuntu --cd /mnt/c/toolaah-wt/083-u1-71-m28-toolaah -- bash -lc "CARGO_TARGET_DIR=/home/dipen/.cargo-target/84 setsid -w cargo clippy -p toolaah-ingest --all-targets -- -D warnings"
+warning: unused dependency `calamine`
+  --> crates/toolaah-ingest/Cargo.toml:10:1
+   |
+10 | calamine = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `calamine`
+warning: `toolaah-ingest` (manifest) generated 1 warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 12.99s
+exit=0

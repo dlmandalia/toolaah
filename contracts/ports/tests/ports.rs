@@ -7,8 +7,17 @@ mod ports {
     use std::path::{Path, PathBuf};
     use toolaah_ports::*;
 
+    fn manifest_dir() -> PathBuf {
+        // Runtime path: shared CARGO_TARGET_DIR reuses test binaries compiled
+        // in another worktree, so env!("CARGO_MANIFEST_DIR") can point at a
+        // directory that no longer exists (ADR-024 R9).
+        std::env::var_os("CARGO_MANIFEST_DIR")
+            .map(PathBuf::from)
+            .unwrap_or_else(|| PathBuf::from(env!("CARGO_MANIFEST_DIR")))
+    }
+
     fn root() -> PathBuf {
-        Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
+        manifest_dir().join("../..")
     }
 
     /// Std-only block-on for the ready futures the mocks return; tokio is not a dependency.
@@ -126,7 +135,7 @@ mod ports {
     }
 
     fn src_text() -> String {
-        let src = Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
+        let src = manifest_dir().join("src");
         let mut text = String::new();
         for entry in fs::read_dir(&src).unwrap() {
             let path = entry.unwrap().path();
