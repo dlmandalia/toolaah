@@ -1,0 +1,47 @@
+date: 2026-11-28T05:15:44Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS (WSL2)
+rustc --version: rustc 1.100.0 (0ef1bc386 2026-11-09)
+cargo --version: cargo 1.100.0 (3acc79c0c 2026-11-05)
+cargo clippy --version: clippy 0.1.100 (0ef1bc3860 2026-11-09)
+cargo nextest --version: cargo-nextest 0.9.152 (26ebeda79 2026-11-13)
+commit: d2129da
+
+(cargo 'Compiling'/'Checking'/'Blocking' progress lines are omitted in this log)
+# RED: tests written first; src/confirm/mod.rs as in commit c9ca84e (stub only)
+$ cargo nextest run -p toolaah-notify --locked -E 'test(/confirm/)'
+error[E0432]: unresolved imports `toolaah_notify::confirm::ConfirmMsg`, `toolaah_notify::confirm::confirmation`, `toolaah_notify::confirm::confirmations`
+error[E0432]: unresolved imports `toolaah_notify::confirm::BarChangeKind`, `toolaah_notify::confirm::InvoicedBarChange`, `toolaah_notify::confirm::accountant_note`
+error[E0432]: unresolved imports `toolaah_notify::confirm::BarChangeKind`, `toolaah_notify::confirm::InvoicedBarChange`, `toolaah_notify::confirm::accountant_note`, `toolaah_notify::confirm::confirmation`, `toolaah_notify::confirm::confirmations`
+error[E0432]: unresolved import `toolaah_notify::confirm::group_note`
+error[E0432]: unresolved imports `toolaah_notify::confirm::confirmation`, `toolaah_notify::confirm::group_note`
+error: could not compile `toolaah-notify` (test "confirm") due to 5 previous errors
+exit=101
+
+# GREEN
+$ cargo nextest run -p toolaah-notify --locked -E 'test(/confirm/)'
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 20m 51s
+────────────
+ Nextest run ID cc60983f-0414-41a7-ad31-70de4a0d1c4d with nextest profile: default
+    Starting 10 tests across 3 binaries (6 tests skipped)
+        PASS [   0.011s] ( 1/10) toolaah-notify::confirm at_fr_73::confirm_number_formats_at_i64_extremes
+        PASS [   0.010s] ( 2/10) toolaah-notify::confirm port::confirm_implements_port_against_mock
+        PASS [   0.012s] ( 3/10) toolaah-notify::confirm at_fr_73::confirm_no_numbers_gives_no_messages
+        PASS [   0.011s] ( 4/10) toolaah-notify::confirm at_fr_88::at_fr_88_a_confirm_accountant_note_invoiced_swap_and_edit
+        PASS [   0.013s] ( 5/10) toolaah-notify::confirm at_fr_73::at_fr_73_a_confirm_every_saved_number_buy_and_sell
+        PASS [   0.014s] ( 6/10) toolaah-notify::confirm group_note::confirm_group_note_exact_text_per_code
+        PASS [   0.014s] ( 7/10) toolaah-notify::confirm at_fr_73::confirm_trims_ref_unit_and_numbers
+        PASS [   0.014s] ( 8/10) toolaah-notify::confirm errors::confirm_errors_typed_zero_writes
+        PASS [   0.016s] ( 9/10) toolaah-notify::confirm at_fr_73::confirm_all_seven_price_lines_in_order
+        PASS [   0.017s] (10/10) toolaah-notify::confirm group_note::confirm_group_note_never_shows_a_code
+────────────
+     Summary [   0.018s] 10 tests run: 10 passed, 6 skipped
+exit=0
+
+$ cargo clippy -p toolaah-notify --all-targets --locked -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 8.64s
+exit=0
+
+$ grep -rnE 'unwrap\(|expect\(|panic!|todo!|unimplemented!|f32|f64' crates/toolaah-notify/src/confirm
+exit=1
+
+MOCK-GAP: see defects.md (confirm_implements_port_against_mock uses the Requirement 13 fallback)
