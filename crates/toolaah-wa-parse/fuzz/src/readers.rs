@@ -2,7 +2,11 @@
 //! the future `impl WaParse` here and nowhere else.
 
 use toolaah_ports::{Intent, ParseCtx, ParseErr};
-use toolaah_wa_parse::{booking, more, number_kind, total};
+use toolaah_wa_parse::{booking, groups, more, number_kind, total};
+
+pub use toolaah_wa_parse::groups::{Answer, Group};
+
+use crate::GroupConfig;
 
 /// A reader with the `WaParse::parse` shape.
 pub type TextReader = fn(&str, &ParseCtx) -> Result<Intent, ParseErr>;
@@ -15,4 +19,22 @@ pub const TEXT_READERS: &[(&str, TextReader)] = &[
     ("number_kind::parse", number_kind::parse),
 ];
 
-// pending U1.51: groups::route_name and the wrong-group answer builder (src/groups is a stub).
+/// Label of the [`route`] entry, for findings.
+pub const ROUTE: &str = "groups::route_name";
+
+/// `groups::route_name` on a kind name, ctx and the harness's two-group config.
+pub fn route(kind: &str, ctx: &ParseCtx, config: &GroupConfig) -> Result<Group, ParseErr> {
+    let config = groups::GroupConfig::new(&config.bullion_jid, &config.delivery_jid);
+    groups::route_name(kind, ctx, &config)
+}
+
+/// Each home group the wrong-group answer is built for, with a label for findings.
+pub const ANSWER_HOMES: &[(&str, Group)] = &[
+    ("groups::wrong_group_answer(Bullion)", Group::Bullion),
+    ("groups::wrong_group_answer(Delivery)", Group::Delivery),
+];
+
+/// `groups::wrong_group_answer`.
+pub fn wrong_group_answer(ctx: &ParseCtx, home: Group) -> Result<Answer, ParseErr> {
+    groups::wrong_group_answer(ctx, home)
+}

@@ -5,6 +5,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use toolaah_ports::{Intent, MockWaParse, ParseCtx, ParseErr, WaParse};
+use toolaah_wa_parse_fuzz::readers::Group;
 use toolaah_wa_parse_fuzz::{Case, GroupConfig, check_case, check_port, readers, run};
 
 const BULLION: &str = "120363000000000001@g.us";
@@ -47,10 +48,9 @@ fn ctx(chat: &str) -> ParseCtx {
     ctx
 }
 
-/// AT-FR-60-a: a booking in the Bullion jid and an allotment request in the Delivery jid.
-/// The `groups` route entry is pending U1.51 (see `src/readers.rs`), so this checks the
-/// decoded pair against the fixed two-group config and replays both seeds through the
-/// Req 7 checks for every merged reader.
+/// AT-FR-60-a: with the fixed two-group config, the harness's group entry routes a booking
+/// in the Bullion jid to Bullion and an allotment request in the Delivery jid to Delivery;
+/// the same two in the other group are `WrongGroup`. Both seeds pass the Req 7 checks.
 #[test]
 fn fuzz_at_fr_60_a() {
     let booking = Case::decode(&seed("seed-fr60a-booking-in-bullion"));
@@ -64,6 +64,27 @@ fn fuzz_at_fr_60_a() {
     assert_eq!(delivery.ctx.chat_jid, DELIVERY);
     assert_eq!(delivery.kind, "allotment_request");
     assert_eq!(delivery.text, "Usha Jwels 2 peti today delivery");
+
+    assert_eq!(
+        readers::route(&booking.kind, &booking.ctx, &booking.groups),
+        Ok(Group::Bullion)
+    );
+    assert_eq!(
+        readers::route(&delivery.kind, &delivery.ctx, &delivery.groups),
+        Ok(Group::Delivery)
+    );
+    for name in [
+        "seed-wrong-group-booking-in-delivery",
+        "seed-wrong-group-allotment-in-bullion",
+    ] {
+        let wrong = Case::decode(&seed(name));
+        assert_eq!(
+            readers::route(&wrong.kind, &wrong.ctx, &wrong.groups),
+            Err(ParseErr::WrongGroup),
+            "{name}"
+        );
+        assert_eq!(check_case(&wrong), Ok(()), "{name}");
+    }
 
     for case in [&booking, &delivery] {
         assert_eq!(check_case(case), Ok(()));

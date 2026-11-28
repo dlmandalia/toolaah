@@ -1,5 +1,6 @@
 //! U1.56 M23 fuzz harness: turns fuzzer bytes into one [`Case`] and checks every reader in
-//! [`readers`] against the M23 rule (never panic, typed `ParseErr`, inputs unchanged).
+//! [`readers`] against the M23 rule (never panic, typed `ParseErr`, inputs unchanged, and
+//! a wrong-group answer goes to the chat it came from).
 //!
 //! Byte layout read by [`Case::decode`]: the bytes are decoded with
 //! `String::from_utf8_lossy`. If a line that is exactly `---` appears, the lines before the
@@ -19,7 +20,7 @@
 
 pub mod readers;
 
-use toolaah_ports::{Intent, ParseCtx, ParseErr, WaParse};
+use toolaah_ports::{ParseCtx, ParseErr, WaParse};
 
 /// Line between the header and the message text.
 const SEPARATOR: &str = "---";
@@ -55,6 +56,8 @@ pub struct Violation {
     pub typed: bool,
     /// Text, ctx and group config were equal before and after the call.
     pub unchanged: bool,
+    /// An `Ok` wrong-group answer is addressed to `ctx.chat_jid` (true for other readers).
+    pub in_chat: bool,
 }
 
 impl Case {
@@ -102,11 +105,27 @@ pub fn run(bytes: &[u8]) -> Result<(), Violation> {
     check_case(&Case::decode(bytes))
 }
 
-/// Checks every reader in [`readers::TEXT_READERS`] on one case.
+/// Checks every text reader, the group route and the wrong-group answers on one case.
 pub fn check_case(case: &Case) -> Result<(), Violation> {
     readers::TEXT_READERS
         .iter()
-        .try_for_each(|&(label, reader)| check_call(label, case, reader))
+        .try_for_each(|&(label, reader)| {
+            check_call(label, case, |case| reader(&case.text, &case.ctx), |_| true)
+        })?;
+    check_call(
+        readers::ROUTE,
+        case,
+        |case| readers::route(&case.kind, &case.ctx, &case.groups),
+        |_| true,
+    )?;
+    readers::ANSWER_HOMES.iter().try_for_each(|&(label, home)| {
+        check_call(
+            label,
+            case,
+            |case| readers::wrong_group_answer(&case.ctx, home),
+            |answer| answer.chat_jid == case.ctx.chat_jid,
+        )
+    })
 }
 
 /// Checks any `WaParse` impl with the same rules as the table readers.
@@ -121,33 +140,46 @@ pub fn check_port<P: WaParse + ?Sized>(
         ctx: ctx.clone(),
         ..Case::default()
     };
-    check_call(label, &case, |text, ctx| port.parse(text, ctx))
+    check_call(
+        label,
+        &case,
+        |case| port.parse(&case.text, &case.ctx),
+        |_| true,
+    )
 }
 
-/// Calls one reader on a case and applies the M23 checks to it.
-fn check_call(
+/// Calls one reader on a case and applies the M23 checks to it; `in_chat` judges an `Ok`.
+fn check_call<T>(
     label: &'static str,
     case: &Case,
-    reader: impl FnOnce(&str, &ParseCtx) -> Result<Intent, ParseErr>,
+    reader: impl FnOnce(&Case) -> Result<T, ParseErr>,
+    in_chat: impl FnOnce(&T) -> bool,
 ) -> Result<(), Violation> {
     let before = case.clone();
-    let result = reader(&case.text, &case.ctx);
+    let result = reader(case);
     let typed = matches!(
         result,
         Ok(_) | Err(ParseErr::Unknown | ParseErr::Ambiguous(_, _) | ParseErr::WrongGroup)
     );
-    verdict(label, typed, *case == before)
+    let in_chat = result.as_ref().map_or(true, in_chat);
+    verdict(label, typed, *case == before, in_chat)
 }
 
 /// `Ok` only when every check held.
-fn verdict(reader: &'static str, typed: bool, unchanged: bool) -> Result<(), Violation> {
-    if typed && unchanged {
+fn verdict(
+    reader: &'static str,
+    typed: bool,
+    unchanged: bool,
+    in_chat: bool,
+) -> Result<(), Violation> {
+    if typed && unchanged && in_chat {
         Ok(())
     } else {
         Err(Violation {
             reader,
             typed,
             unchanged,
+            in_chat,
         })
     }
 }
@@ -158,14 +190,20 @@ mod tests {
 
     #[test]
     fn verdict_reports_each_failed_rule() {
-        assert_eq!(verdict("r", true, true), Ok(()));
-        for (typed, unchanged) in [(false, true), (true, false), (false, false)] {
+        assert_eq!(verdict("r", true, true, true), Ok(()));
+        for (typed, unchanged, in_chat) in [
+            (false, true, true),
+            (true, false, true),
+            (true, true, false),
+            (false, false, false),
+        ] {
             assert_eq!(
-                verdict("r", typed, unchanged),
+                verdict("r", typed, unchanged, in_chat),
                 Err(Violation {
                     reader: "r",
                     typed,
                     unchanged,
+                    in_chat,
                 })
             );
         }
