@@ -1,0 +1,70 @@
+date: 2026-11-27T21:21:45Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS (WSL2)
+rustc: rustc 1.100.0 (0ef1bc386 2026-11-09)
+cargo: cargo 1.100.0 (3acc79c0c 2026-11-05)
+clippy: clippy 0.1.100 (0ef1bc3860 2026-11-09)
+llvm-cov: cargo-llvm-cov 0.9.2
+commit: ff312f3 (on origin/main 65e7098, after CR-002 #246)
+nextest: not installed on this host ('cargo nextest' -> no such command). The same filter is run with cargo test;
+  every test name contains least_excess, so -E 'test(/least_excess/)' selects the same 5 tests.
+
+$ cargo test -p toolaah-alloc-engine --test least_excess least_excess
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 13.46s
+     Running tests/least_excess/main.rs (/home/dipen/.cargo-target/34/debug/build/toolaah-alloc-engine/e07363c077e8a24d/out/least_excess-e07363c077e8a24d)
+
+running 5 tests
+test least_excess_at_fr_83_a ... ok
+test least_excess_implements_port_against_mock ... ok
+test least_excess_hot_path_100pct_lines ... ok
+test least_excess_errors_typed_zero_writes ... ok
+test least_excess_proptest_no_panic ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.51s
+
+exit=0
+
+$ cargo clippy -p toolaah-alloc-engine --all-targets -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 13.34s
+exit=0
+
+$ grep -rnE 'unwrap|expect\(|panic!|unsafe|std::time|std::fs|static |thread::|Vec::new|vec!|\.push\(|\[[a-z0-9_]+\]' crates/toolaah-alloc-engine/src/least_excess/
+exit=1 (1 = no match)
+
+# coverage: tools/cov-hot is not on main (tools/ has codegen ui-fidelity ), so cargo llvm-cov is used.
+$ cargo llvm-cov -p toolaah-alloc-engine --test least_excess --summary-only
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 19.77s
+     Running tests/least_excess/main.rs (/home/dipen/.cargo-target/34/llvm-cov-target/debug/build/toolaah-alloc-engine/e07363c077e8a24d/out/least_excess-e07363c077e8a24d)
+
+running 5 tests
+test least_excess_hot_path_100pct_lines ... ok
+test least_excess_at_fr_83_a ... ok
+test least_excess_implements_port_against_mock ... ok
+test least_excess_errors_typed_zero_writes ... ok
+test least_excess_proptest_no_panic ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.42s
+
+Filename                                                                                        Regions    Missed Regions     Cover   Functions  Missed Functions  Executed       Lines      Missed Lines     Cover    Branches   Missed Branches     Cover
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+/mnt/c/toolaah-wt/032-u1-21-m11-toolaah/crates/toolaah-alloc-engine/src/least_excess/mod.rs         113                 2    98.23%           9                 0   100.00%          98                 0   100.00%           0                 0         -
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+TOTAL                                                                                               113                 2    98.23%           9                 0   100.00%          98                 0   100.00%           0                 0         -
+exit=0
+coverage: src/least_excess/mod.rs lines 100.00% (cargo-llvm-cov). The 2 missed regions are the map_err closures for
+  TooMany/excess conversions that cannot fail on a 64-bit target with at most 100 bars.
+
+$ bash /mnt/c/toolaah/factory/checks.sh   (full output trimmed to the result lines)
+      1 exit=0
+     69 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+      1 test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+      1 test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.99s
+      1 test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+      1 test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+      1 test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.25s
+      1 test result: ok. 4 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 1.14s
+      1 test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.39s
+      1 test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 272.97s
+      1 test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+      1 test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.67s
+      1 toolaah checks in /mnt/c/toolaah-wt/032-u1-21-m11-toolaah
+      1 toolaah checks passed
