@@ -1,0 +1,41 @@
+command: cargo nextest run -p toolaah-api -E 'test(/trades/)'
+exit_code: 0
+timestamp: 2026-11-28T11:47:41+05:30
+os: Linux 6.6.87.2-microsoft-standard-WSL2 (Ubuntu 24.04.4 LTS)
+---
+    Blocking waiting for file lock on build directory
+   Compiling toolaah-api v0.1.0 (/mnt/c/toolaah-wt/071-u1-59-m25-toolaah/crates/toolaah-api)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3m 04s
+────────────
+ Nextest run ID 45ac3dd1-065b-457f-98c0-df86603dcc68 with nextest profile: default
+    Starting 17 tests across 4 binaries (16 tests skipped)
+        PASS [   0.017s] ( 1/17) toolaah-api::trades trades::trades_sse_frames_and_last_event_id_replay
+        PASS [   0.025s] ( 2/17) toolaah-api::trades trades::at_fr_10_a_if_match_forms
+        PASS [   0.030s] ( 3/17) toolaah-api::trades trades::trades_sse_subscribe_not_found_is_404
+        PASS [   0.032s] ( 4/17) toolaah-api routes::trades::tests::trades_sse_ping_every_15s
+        PASS [   0.014s] ( 5/17) toolaah-api::trades trades::trades_write_ctx_from_headers
+        PASS [   0.032s] ( 6/17) toolaah-api routes::trades::tests::trades_dates_and_versions
+        PASS [   0.033s] ( 7/17) toolaah-api::trades trades::trades_sse_last_event_id_ignored_when_bad_or_other_trade
+        PASS [   0.036s] ( 8/17) toolaah-api::trades trades::at_fr_10_a_stale_if_match_is_409_after_one_edit
+        PASS [   0.044s] ( 9/17) toolaah-api::trades trades::trades_sse_cap_33rd_stream_is_busy
+        PASS [   0.016s] (10/17) toolaah-api::trades trades::at_fr_30_a_patch_reaches_edit_with_all_14_fields
+        PASS [   0.019s] (11/17) toolaah-api::trades trades::at_nfr_2_a_patch_answers_pending_without_waiting
+        PASS [   0.016s] (12/17) toolaah-api::trades trades::trades_etag_matches_returned_version
+        PASS [   0.027s] (13/17) toolaah-api::trades trades::at_fr_10_a_missing_if_match_is_428_with_no_call
+        PASS [   0.074s] (14/17) toolaah-api::trades trades::at_fr_30_a_patch_fixture_round_trips
+        PASS [   0.113s] (15/17) toolaah-api::trades trades::trades_sse_failed_subscribe_releases_permit
+        PASS [   0.069s] (16/17) toolaah-api::trades trades::trades_errors_typed_zero_writes
+        PASS [   0.463s] (17/17) toolaah-api::trades trades::trades_implements_port_against_mock
+────────────
+     Summary [   0.465s] 17 tests run: 17 passed, 16 skipped
+
+command: cargo clippy -p toolaah-api --all-targets -- -D warnings
+exit_code: 0
+timestamp: 2026-11-28T11:51:50+05:30
+os: Linux 6.6.87.2-microsoft-standard-WSL2 (Ubuntu 24.04.4 LTS)
+---
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2m 13s
