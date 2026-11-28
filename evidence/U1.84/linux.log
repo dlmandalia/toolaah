@@ -1,0 +1,170 @@
+date: 2026-11-28T12:37:07Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS (WSL2)
+node: v22.23.5 npm: 10.9.9
+checkout: 6337647 (factory/097-u1-84-m31-node), src/core_client/ and test/core_client/ as committed
+
+$ npm --prefix toolaah-wa-bridge test -- --test-name-pattern core_client
+
+> toolaah-wa-bridge@0.1.0 test
+> tsc --noEmit && node --test --test-name-pattern core_client
+
+TAP version 13
+# Subtest: AT-FR-76-a core_client: 503 3006, 503 3001, timeout, then 202 -> HELD each, same key and body
+ok 1 - AT-FR-76-a core_client: 503 3006, 503 3001, timeout, then 202 -> HELD each, same key and body
+  ---
+  duration_ms: 10.940445
+  type: 'test'
+  ...
+# Subtest: AT-FR-76-a core_client: 503 3004 retry_after_ms is the wait
+ok 2 - AT-FR-76-a core_client: 503 3004 retry_after_ms is the wait
+  ---
+  duration_ms: 1.636506
+  type: 'test'
+  ...
+# Subtest: AT-FR-76-a core_client: FAILED at t0 + 10 min with repeated 503
+ok 3 - AT-FR-76-a core_client: FAILED at t0 + 10 min with repeated 503
+  ---
+  duration_ms: 4.89132
+  type: 'test'
+  ...
+# Subtest: core_client_implements_port_against_mock: request shape, relative headers, contract body
+ok 4 - core_client_implements_port_against_mock: request shape, relative headers, contract body
+  ---
+  duration_ms: 1.117905
+  type: 'test'
+  ...
+# Subtest: core_client_implements_port_against_mock: optional fields sent when present, base URL slash
+ok 5 - core_client_implements_port_against_mock: optional fields sent when present, base URL slash
+  ---
+  duration_ms: 0.636203
+  type: 'test'
+  ...
+# Subtest: core_client_implements_port_against_mock: X-Elapsed-Ms is now - t0, floored at 0
+ok 6 - core_client_implements_port_against_mock: X-Elapsed-Ms is now - t0, floored at 0
+  ---
+  duration_ms: 1.168004
+  type: 'test'
+  ...
+# Subtest: core_client_implements_port_against_mock: 202 accepted and 200 replay
+ok 7 - core_client_implements_port_against_mock: 202 accepted and 200 replay
+  ---
+  duration_ms: 0.808003
+  type: 'test'
+  ...
+# Subtest: core_client_implements_port_against_mock: try aborted via AbortSignal at exactly 5000 ms
+ok 8 - core_client_implements_port_against_mock: try aborted via AbortSignal at exactly 5000 ms
+  ---
+  duration_ms: 0.848703
+  type: 'test'
+  ...
+# Subtest: core_client_implements_port_against_mock: backoff 1,2,4,8,16 s then capped at 30 s
+ok 9 - core_client_implements_port_against_mock: backoff 1,2,4,8,16 s then capped at 30 s
+  ---
+  duration_ms: 3.062013
+  type: 'test'
+  ...
+# Subtest: core_client_implements_port_against_mock: retry_after_ms honoured and clamped, step advances
+ok 10 - core_client_implements_port_against_mock: retry_after_ms honoured and clamped, step advances
+  ---
+  duration_ms: 2.167209
+  type: 'test'
+  ...
+# Subtest: core_client_implements_port_against_mock: 503 with unknown or missing code is retryable
+ok 11 - core_client_implements_port_against_mock: 503 with unknown or missing code is retryable
+  ---
+  duration_ms: 0.962104
+  type: 'test'
+  ...
+# Subtest: core_client_implements_port_against_mock: deliver keeps no state across calls
+ok 12 - core_client_implements_port_against_mock: deliver keeps no state across calls
+  ---
+  duration_ms: 2.019008
+  type: 'test'
+  ...
+# Subtest: core_client_errors_typed_zero_writes: 401 is a typed error, one call, no retry
+ok 13 - core_client_errors_typed_zero_writes: 401 is a typed error, one call, no retry
+  ---
+  duration_ms: 0.943804
+  type: 'test'
+  ...
+# Subtest: core_client_errors_typed_zero_writes: 422 is a typed error, one call, no retry
+ok 14 - core_client_errors_typed_zero_writes: 422 is a typed error, one call, no retry
+  ---
+  duration_ms: 0.853004
+  type: 'test'
+  ...
+# Subtest: core_client_errors_typed_zero_writes: 500 is a typed error, one call, no retry
+ok 15 - core_client_errors_typed_zero_writes: 500 is a typed error, one call, no retry
+  ---
+  duration_ms: 0.560202
+  type: 'test'
+  ...
+# Subtest: core_client_errors_typed_zero_writes: 418 is a typed error, one call, no retry
+ok 16 - core_client_errors_typed_zero_writes: 418 is a typed error, one call, no retry
+  ---
+  duration_ms: 0.486302
+  type: 'test'
+  ...
+# Subtest: core_client_errors_typed_zero_writes: 202 bad JSON is a typed error, one call, no retry
+ok 17 - core_client_errors_typed_zero_writes: 202 bad JSON is a typed error, one call, no retry
+  ---
+  duration_ms: 0.501802
+  type: 'test'
+  ...
+# Subtest: core_client_errors_typed_zero_writes: 202 wrong shape is a typed error, one call, no retry
+ok 18 - core_client_errors_typed_zero_writes: 202 wrong shape is a typed error, one call, no retry
+  ---
+  duration_ms: 0.610602
+  type: 'test'
+  ...
+# Subtest: core_client_errors_typed_zero_writes: 200 bad JSON is a typed error, one call, no retry
+ok 19 - core_client_errors_typed_zero_writes: 200 bad JSON is a typed error, one call, no retry
+  ---
+  duration_ms: 0.616002
+  type: 'test'
+  ...
+# Subtest: core_client_errors_typed_zero_writes: transport reject or sync throw is a typed network error
+ok 20 - core_client_errors_typed_zero_writes: transport reject or sync throw is a typed network error
+  ---
+  duration_ms: 1.773608
+  type: 'test'
+  ...
+# Subtest: core_client_errors_typed_zero_writes: a throwing onState does not make deliver reject
+ok 21 - core_client_errors_typed_zero_writes: a throwing onState does not make deliver reject
+  ---
+  duration_ms: 0.655403
+  type: 'test'
+  ...
+# Subtest: core_client_errors_typed_zero_writes: src/core_client imports no write-capable module
+ok 22 - core_client_errors_typed_zero_writes: src/core_client imports no write-capable module
+  ---
+  duration_ms: 9.075237
+  type: 'test'
+  ...
+1..0
+# Subtest: tests/smoke.test.ts
+ok 2 - tests/smoke.test.ts
+  ---
+  duration_ms: 113.521071
+  type: 'test'
+  ...
+1..23
+# tests 23
+# suites 0
+# pass 23
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 323.737143
+exit=0
+
+$ npm --prefix toolaah-wa-bridge run lint
+
+> toolaah-wa-bridge@0.1.0 lint
+> tsc --noEmit
+
+exit=0
+
+$ grep -rnE "from ['\"](node:)?(fs|fs/promises|child_process)['\"]|require\(" toolaah-wa-bridge/src/core_client/
+exit=1 (1 = no match)

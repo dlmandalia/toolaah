@@ -1,0 +1,61 @@
+date: 2026-11-28 (run started 18:07:33 IST per Windows %DATE% %TIME% below)
+host: native Windows (cmd.exe), Windows node/npm, no WSL in the run itself
+checkout: 6337647 (factory/097-u1-84-m31-node); toolaah-wa-bridge/ exported with 'git archive 6337647 toolaah-wa-bridge' to %LOCALAPPDATA%\Temp\u184-win, fresh 'npm ci' on Windows
+
+date: 28-11-2026 18:07:33.08
+os: Microsoft Windows [Version 10.0.26300.10075]
+node: v24.15.0
+npm: 11.12.1
+cwd: C:\Users\dipen\AppData\Local\Temp\u184-win
+
+> npm --prefix toolaah-wa-bridge ci
+
+added 3 packages, and audited 4 packages in 24s
+
+found 0 vulnerabilities
+exit=0
+
+$ npm --prefix toolaah-wa-bridge test -- --test-name-pattern core_client
+
+> toolaah-wa-bridge@0.1.0 test
+> tsc --noEmit && node --test --test-name-pattern core_client
+
+✔ AT-FR-76-a core_client: 503 3006, 503 3001, timeout, then 202 -> HELD each, same key and body (21.0339ms)
+✔ AT-FR-76-a core_client: 503 3004 retry_after_ms is the wait (2.6012ms)
+✔ AT-FR-76-a core_client: FAILED at t0 + 10 min with repeated 503 (6.5109ms)
+✔ core_client_implements_port_against_mock: request shape, relative headers, contract body (2.0151ms)
+✔ core_client_implements_port_against_mock: optional fields sent when present, base URL slash (1.5013ms)
+✔ core_client_implements_port_against_mock: X-Elapsed-Ms is now - t0, floored at 0 (2.3341ms)
+✔ core_client_implements_port_against_mock: 202 accepted and 200 replay (1.9671ms)
+✔ core_client_implements_port_against_mock: try aborted via AbortSignal at exactly 5000 ms (1.7967ms)
+✔ core_client_implements_port_against_mock: backoff 1,2,4,8,16 s then capped at 30 s (7.1212ms)
+✔ core_client_implements_port_against_mock: retry_after_ms honoured and clamped, step advances (2.0946ms)
+✔ core_client_implements_port_against_mock: 503 with unknown or missing code is retryable (1.7501ms)
+✔ core_client_implements_port_against_mock: deliver keeps no state across calls (1.5762ms)
+✔ core_client_errors_typed_zero_writes: 401 is a typed error, one call, no retry (1.7009ms)
+✔ core_client_errors_typed_zero_writes: 422 is a typed error, one call, no retry (1.3279ms)
+✔ core_client_errors_typed_zero_writes: 500 is a typed error, one call, no retry (1.3398ms)
+✔ core_client_errors_typed_zero_writes: 418 is a typed error, one call, no retry (1.5656ms)
+✔ core_client_errors_typed_zero_writes: 202 bad JSON is a typed error, one call, no retry (1.6527ms)
+✔ core_client_errors_typed_zero_writes: 202 wrong shape is a typed error, one call, no retry (1.577ms)
+✔ core_client_errors_typed_zero_writes: 200 bad JSON is a typed error, one call, no retry (2.0676ms)
+✔ core_client_errors_typed_zero_writes: transport reject or sync throw is a typed network error (4.9512ms)
+✔ core_client_errors_typed_zero_writes: a throwing onState does not make deliver reject (1.342ms)
+✔ core_client_errors_typed_zero_writes: src/core_client imports no write-capable module (2.0447ms)
+✔ tests\smoke.test.ts (300.0467ms)
+ℹ tests 23
+ℹ suites 0
+ℹ pass 23
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 481.8577
+exit=0
+
+$ npm --prefix toolaah-wa-bridge run lint
+
+> toolaah-wa-bridge@0.1.0 lint
+> tsc --noEmit
+
+exit=0
