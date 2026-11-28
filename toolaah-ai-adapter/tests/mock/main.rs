@@ -125,7 +125,11 @@ mod mock {
 
     #[test]
     fn mock_golden_key() {
-        let key = fixture_key("wa_intent", "v1", "{\"b\":[2,{\"d\":1,\"c\":0}],\"a\":\"x\"}");
+        let key = fixture_key(
+            "wa_intent",
+            "v1",
+            "{\"b\":[2,{\"d\":1,\"c\":0}],\"a\":\"x\"}",
+        );
         assert_eq!(key.as_deref(), Some(GOLDEN_KEY));
         let reordered = fixture_key(
             "wa_intent",
@@ -134,7 +138,11 @@ mod mock {
         );
         assert_eq!(reordered.as_deref(), Some(GOLDEN_KEY));
         // Array order is kept, so a swapped array is a different key.
-        let swapped = fixture_key("wa_intent", "v1", "{\"a\":\"x\",\"b\":[{\"c\":0,\"d\":1},2]}");
+        let swapped = fixture_key(
+            "wa_intent",
+            "v1",
+            "{\"a\":\"x\",\"b\":[{\"c\":0,\"d\":1},2]}",
+        );
         assert_ne!(swapped.as_deref(), Some(GOLDEN_KEY));
         assert_eq!(fixture_key("wa_intent", "v1", "[1]"), None);
         assert_eq!(fixture_key("wa_intent", "v1", "nope"), None);
@@ -283,12 +291,18 @@ mod mock {
         let invalid = failure(AttemptOutcome::Invalid, 0);
 
         for case in ["missing", "not_json", "unknown_field", "ok_no_json"] {
-            assert_eq!(p.call(&request("wa_intent", case), at(5_000)).await, invalid);
+            assert_eq!(
+                p.call(&request("wa_intent", case), at(5_000)).await,
+                invalid
+            );
         }
         let mut bad_input = request("wa_intent", "ok");
         bad_input.input = "nope".to_owned();
         assert_eq!(p.call(&bad_input, at(5_000)).await, invalid);
-        assert_eq!(p.call(&request("../wa_intent", "ok"), at(5_000)).await, invalid);
+        assert_eq!(
+            p.call(&request("../wa_intent", "ok"), at(5_000)).await,
+            invalid
+        );
 
         let shared: Arc<dyn Clock> = Arc::new(clock.clone());
         assert!(MockProvider::new("mock:bogus", shared.clone(), root.clone()).is_err());
