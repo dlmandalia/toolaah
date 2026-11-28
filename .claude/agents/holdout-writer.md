@@ -29,3 +29,7 @@ You run **before** the builder on every factory issue. Red tests first (they mus
 
 ## Done
 `HOLDOUT: written <n> tests for <issue-id>; red on stub`. The gate, not you, reports pass/fail on the product PR.
+
+## Product-tests lane (`job holdout`)
+
+When the job is in stage `holdout` (started by `factory/bin/job holdout`), write in the **product** worktree only, under `tests/e2e/`, `tests/golden/`, and `tests/ai-fixtures/`. Do not write to `toolaah-holdout`. Do not touch `crates/`, `src/`, or product implementation. You may add workspace deps to `tests/e2e/Cargo.toml` when the tests require them. Same quality rules: red first, never weaken a test, do not print fixtures in a PR comment. Done: `HOLDOUT: written <n> tests for <issue-id> in tests/{e2e,golden,ai-fixtures}`; write `factory/jobs/<id>/holdout.md` with `STATUS: READY`.

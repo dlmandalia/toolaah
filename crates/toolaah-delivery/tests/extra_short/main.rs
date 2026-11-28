@@ -1,0 +1,322 @@
+//! U1.41 M18 `extra_short` tests: `ExtraShort` against a mocked and a fake `ExtraShortStore` (AT-FR-55-a, AT-FR-56-a).
+// `toolaah_ports::Error` is >= 256 bytes by design (04-lld/00-error-codes §1); the mock signatures trip
+// result_large_err, as in contracts/ports/src/service.rs.
+#![allow(clippy::result_large_err)]
+
+mod at_fr_55;
+mod at_fr_56;
+mod errors;
+mod port;
+
+use std::collections::HashMap;
+use std::future::Future;
+use std::pin::pin;
+use std::sync::{Arc, Mutex};
+use std::task::{Context, Poll, Waker};
+
+use async_trait::async_trait;
+use mockall::mock;
+use toolaah_delivery::extra_short::{
+    ExtraRates, ExtraShort, ExtraShortStore, Settlement, TradeRow,
+};
+use toolaah_ports::{Db, Error, ErrorCode, Side, Source, Tx, UnitQty, WriteCtx};
+use toolaah_types::{Money, Qty, TradeId, Version};
+
+// `toolaah-delivery` does not enable `toolaah-ports/mock`, so the port mocks are declared here with
+// the same names and signatures `automock` gives (contracts/ports/src/service.rs `Db`, `Tx`).
+mock! {
+    pub Db {}
+
+    #[async_trait]
+    impl Db for Db {
+        async fn tx(&self) -> Result<Box<dyn Tx>, Error>;
+        async fn quorum_probe(&self) -> Result<(), Error>;
+    }
+}
+
+mock! {
+    pub Tx {}
+
+    #[async_trait]
+    impl Tx for Tx {
+        async fn commit(self: Box<Self>) -> Result<(), Error>;
+    }
+}
+
+mock! {
+    pub Store {}
+
+    #[async_trait]
+    impl ExtraShortStore for Store {
+        async fn lock_trade(&self, tx: &mut Box<dyn Tx>, id: TradeId) -> Result<Option<TradeRow>, Error>;
+        async fn extra_rates(&self, tx: &mut Box<dyn Tx>, id: TradeId) -> Result<ExtraRates, Error>;
+        async fn save(&self, tx: &mut Box<dyn Tx>, ctx: &WriteCtx, s: &Settlement) -> Result<(), Error>;
+    }
+}
+
+/// Runs a future that never waits; mock and fake futures are ready on the first poll.
+pub fn block_on<F: Future>(fut: F) -> F::Output {
+    let mut fut = pin!(fut);
+    let mut cx = Context::from_waker(Waker::noop());
+    loop {
+        if let Poll::Ready(out) = fut.as_mut().poll(&mut cx) {
+            return out;
+        }
+    }
+}
+
+pub const T1: TradeId = TradeId::new(1);
+pub const V1: Version = Version::INITIAL;
+/// 7 kg trade quantity.
+pub const QTY_7: Qty = Qty::from_e4(70_000);
+/// Rates are per 1 kg.
+pub const BASIS: Qty = Qty::from_e4(10_000);
+pub const R1: Money = Money::from_paise(9_000_000);
+pub const R2: Money = Money::from_paise(9_100_000);
+pub const DAY_RATE: Money = Money::from_paise(9_050_000);
+
+pub fn ctx() -> WriteCtx {
+    WriteCtx::new(Source::Ui, "ui")
+}
+
+pub fn kg(e4: i64) -> UnitQty {
+    UnitQty::new(Qty::from_e4(e4), "kg")
+}
+
+/// Trade `T1`: 7 kg at R1 per kg, version 1, not void, not settled.
+pub fn trade(side: Side) -> TradeRow {
+    TradeRow {
+        id: T1,
+        side,
+        qty: UnitQty::new(QTY_7, "kg"),
+        rate: Some(R1),
+        rate_basis: BASIS,
+        void: false,
+        settled: false,
+        version: V1,
+    }
+}
+
+pub fn rates(invoice_extra: Option<Money>) -> ExtraRates {
+    ExtraRates {
+        invoice_extra,
+        delivery_day: Some(DAY_RATE),
+    }
+}
+
+pub fn err(code: ErrorCode) -> Error {
+    Error::new(code, "injected")
+}
+
+/// Asserts `err` is `code` and, when given, names `field` in `fields`.
+pub fn assert_err(err: &Error, code: ErrorCode, field: Option<&str>) {
+    assert_eq!(err.code, code, "{err:?}");
+    if let Some(field) = field {
+        assert!(
+            err.fields.iter().any(|f| f.path == field),
+            "expected field {field} in {err:?}"
+        );
+    }
+}
+
+// ---- fake store ---------------------------------------------------------------------------
+
+/// Committed state of the fake: trades, rates, saved settlements and delivered weight.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct State {
+    pub trades: HashMap<TradeId, TradeRow>,
+    pub rates: HashMap<TradeId, ExtraRates>,
+    pub saved: Vec<Settlement>,
+    /// Total delivered per trade, written by the delivery step outside this unit.
+    pub delivered: HashMap<TradeId, Qty>,
+}
+
+/// Failures the fake injects at one port call.
+#[derive(Default)]
+pub struct Faults {
+    pub tx: Option<Error>,
+    pub lock: Option<Error>,
+    pub rates: Option<Error>,
+    pub save: Option<Error>,
+    pub commit: Option<Error>,
+}
+
+#[derive(Default)]
+struct Shared {
+    committed: State,
+    /// Writes of the open transaction `(generation, settlements)`; applied only on commit.
+    staged: Option<(u64, Vec<Settlement>)>,
+    generation: u64,
+    faults: Faults,
+}
+
+/// In-memory store and database sharing one state; pending writes live with the open transaction.
+#[derive(Clone, Default)]
+pub struct Fake {
+    shared: Arc<Mutex<Shared>>,
+}
+
+impl Fake {
+    pub fn with_trade(row: TradeRow, rates: ExtraRates) -> Fake {
+        let fake = Fake::default();
+        {
+            let mut s = fake.shared.lock().unwrap();
+            s.committed.rates.insert(row.id, rates);
+            s.committed.trades.insert(row.id, row);
+        }
+        fake
+    }
+
+    pub fn faults(&self, f: impl FnOnce(&mut Faults)) {
+        f(&mut self.shared.lock().unwrap().faults);
+    }
+
+    pub fn committed(&self) -> State {
+        self.shared.lock().unwrap().committed.clone()
+    }
+
+    pub fn saved(&self) -> Vec<Settlement> {
+        self.committed().saved
+    }
+
+    pub fn set_delivered(&self, id: TradeId, qty: Qty) {
+        self.shared
+            .lock()
+            .unwrap()
+            .committed
+            .delivered
+            .insert(id, qty);
+    }
+
+    /// 0 after a short close, else `qty - delivered`.
+    pub fn pending(&self, id: TradeId) -> Qty {
+        let s = self.committed();
+        let closed = s
+            .saved
+            .iter()
+            .any(|x| matches!(x, Settlement::Short(c) if c.trade_id == id));
+        if closed {
+            return Qty::from_e4(0);
+        }
+        let qty = s.trades[&id].qty.value;
+        let delivered = s.delivered.get(&id).copied().unwrap_or(Qty::from_e4(0));
+        qty.checked_sub(delivered).unwrap()
+    }
+
+    pub fn core(&self) -> ExtraShort<Fake> {
+        ExtraShort::new(self.clone(), Arc::new(self.clone()))
+    }
+}
+
+struct FakeTx {
+    shared: Arc<Mutex<Shared>>,
+    generation: u64,
+}
+
+#[async_trait]
+impl Tx for FakeTx {
+    async fn commit(self: Box<Self>) -> Result<(), Error> {
+        let mut s = self.shared.lock().unwrap();
+        if let Some(e) = s.faults.commit.clone() {
+            return Err(e);
+        }
+        let staged = match s.staged.take() {
+            Some((g, writes)) if g == self.generation => writes,
+            _ => Vec::new(),
+        };
+        for w in staged {
+            let id = match &w {
+                Settlement::Extra(b) => b.trade_id,
+                Settlement::Short(c) => c.trade_id,
+            };
+            let row = s.committed.trades.get_mut(&id).unwrap();
+            row.settled = true;
+            row.version = row.version.next().unwrap();
+            s.committed.saved.push(w);
+        }
+        Ok(())
+    }
+}
+
+impl Drop for FakeTx {
+    fn drop(&mut self) {
+        // Drop without commit rolls back: discard this transaction's pending writes.
+        if let Ok(mut s) = self.shared.lock()
+            && matches!(s.staged, Some((g, _)) if g == self.generation)
+        {
+            s.staged = None;
+        }
+    }
+}
+
+#[async_trait]
+impl Db for Fake {
+    async fn tx(&self) -> Result<Box<dyn Tx>, Error> {
+        let mut s = self.shared.lock().unwrap();
+        if let Some(e) = s.faults.tx.clone() {
+            return Err(e);
+        }
+        s.generation += 1;
+        let generation = s.generation;
+        s.staged = Some((generation, Vec::new()));
+        Ok(Box::new(FakeTx {
+            shared: Arc::clone(&self.shared),
+            generation,
+        }))
+    }
+
+    async fn quorum_probe(&self) -> Result<(), Error> {
+        Ok(())
+    }
+}
+
+#[async_trait]
+impl ExtraShortStore for Fake {
+    async fn lock_trade(
+        &self,
+        _tx: &mut Box<dyn Tx>,
+        id: TradeId,
+    ) -> Result<Option<TradeRow>, Error> {
+        let s = self.shared.lock().unwrap();
+        if let Some(e) = s.faults.lock.clone() {
+            return Err(e);
+        }
+        Ok(s.committed.trades.get(&id).cloned())
+    }
+
+    async fn extra_rates(&self, _tx: &mut Box<dyn Tx>, id: TradeId) -> Result<ExtraRates, Error> {
+        let s = self.shared.lock().unwrap();
+        if let Some(e) = s.faults.rates.clone() {
+            return Err(e);
+        }
+        Ok(s.committed.rates.get(&id).cloned().unwrap_or(ExtraRates {
+            invoice_extra: None,
+            delivery_day: None,
+        }))
+    }
+
+    async fn save(
+        &self,
+        _tx: &mut Box<dyn Tx>,
+        _ctx: &WriteCtx,
+        st: &Settlement,
+    ) -> Result<(), Error> {
+        let mut s = self.shared.lock().unwrap();
+        if let Some(e) = s.faults.save.clone() {
+            return Err(e);
+        }
+        let (id, expected) = match st {
+            Settlement::Extra(b) => (b.trade_id, b.expected_version),
+            Settlement::Short(c) => (c.trade_id, c.expected_version),
+        };
+        let current = s.committed.trades.get(&id).map(|r| r.version);
+        if current != Some(expected) {
+            return Err(Error::new(ErrorCode::VersionStale, "trade version moved"));
+        }
+        match s.staged.as_mut() {
+            Some((_, writes)) => writes.push(st.clone()),
+            None => return Err(Error::new(ErrorCode::Internal, "no open transaction")),
+        }
+        Ok(())
+    }
+}
