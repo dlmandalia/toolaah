@@ -1,0 +1,37 @@
+commands (WSL2, worktree /mnt/c/toolaah-wt/112-u1-99-m32-ui at dd7832e): npm --prefix toolaah-ui test -- receipts; npm --prefix toolaah-ui run build
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 (WSL2 Ubuntu), node v22.23.5
+note: host load was 15-60 during this round; on /mnt/c vitest's fixed 60 s worker-start timeout expired on some runs before any test ran ("Failed to start forks worker"). Attempts: attempt 1 rc=1 start=2026-11-28T17:52:33+00:00 load=22.14;attempt 2 rc=1 start=2026-11-28T17:53:47+00:00 load=18.39;attempt 3 rc=0 start=2026-11-28T17:54:57+00:00 load=15.54;
+=== npm --prefix toolaah-ui test -- receipts --reporter=verbose  (2026-11-28T17:54:57+00:00)
+
+> toolaah-ui@0.1.0 test
+> vitest run receipts --reporter=verbose
+
+
+ RUN  v5.1.2 /mnt/c/toolaah-wt/112-u1-99-m32-ui/toolaah-ui
+
+ ✓ tests/receipts/receipts.test.tsx > receipts screen > AT-FR-51-a: a bar or box is saved with its bar no.; no bar no. is refused 130ms
+ ✓ tests/receipts/receipts.test.tsx > receipts screen > AT-FR-102-a: a matching bar is flagged until marked same or distinct; zeros kept 46ms
+ ✓ tests/receipts/receipts.test.tsx > receipts screen > receipts_implements_port_against_mock: one call per save, keys, in-flight and 202 92ms
+ ✓ tests/receipts/receipts.test.tsx > receipts screen > receipts_errors_typed_zero_writes: every failure is typed, shown with Retry, and writes nothing 164ms
+ ✓ tests/receipts/receipts.test.tsx > receipts screen > receipts helpers: bar no. trim, exact weight value, received-bars parser 10ms
+
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  17:55:11
+   Duration  79.53s (environment 64%, import 34%, transform 1%, tests 1%)
+
+exit_code: 0
+=== npm --prefix toolaah-ui run build  (2026-11-28T17:56:48+00:00)
+
+> toolaah-ui@0.1.0 build
+> vite build
+
+vite v7.3.8 building client environment for production...
+transforming...
+✓ 28 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                  0.32 kB │ gzip:  0.23 kB
+dist/assets/index-D8gIruiX.js  222.60 kB │ gzip: 69.33 kB
+✓ built in 2.58s
+exit_code: 0
