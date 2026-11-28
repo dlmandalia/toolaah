@@ -1,0 +1,41 @@
+command: npm --prefix toolaah-ui test -- booking_editor
+exit_code: 0
+timestamp: 2026-11-28T20:57:38+05:30
+os: Microsoft Windows [Version 10.0.26300.10075] / MINGW64_NT-10.0-26300 3.6.7-fb42d713.x86_64 x86_64
+shell: Git Bash 5.3.9(1)-release; node v24.15.0 (C:\Program Files\nodejs\node.exe)
+checkout: 3b6d721 (native Windows git clone in %LOCALAPPDATA%\Temp\u189-win\toolaah, core.autocrlf=true)
+---
+
+> toolaah-ui@0.1.0 test
+> vitest run booking_editor
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90mC:/Users/dipen/AppData/Local/Temp/u189-win/toolaah/toolaah-ui[39m
+
+ [32m✓[39m tests/booking_editor/booking_editor.test.tsx [2m([22m[2m31 tests[22m[2m)[22m[33m 1228[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m31 passed[39m[22m[90m (31)[39m
+[2m   Start at [22m 20:57:20
+[2m   Duration [22m 16.90s[2m (transform 62%, environment 25%, tests 8%, import 5%)[22m
+
+command: npm --prefix toolaah-ui run build
+exit_code: 0
+timestamp: 2026-11-28T20:58:12+05:30
+os: Microsoft Windows [Version 10.0.26300.10075] / MINGW64_NT-10.0-26300 3.6.7-fb42d713.x86_64 x86_64
+shell: Git Bash 5.3.9(1)-release; node v24.15.0 (C:\Program Files\nodejs\node.exe)
+checkout: 3b6d721 (native Windows git clone in %LOCALAPPDATA%\Temp\u189-win\toolaah, core.autocrlf=true)
+---
+
+> toolaah-ui@0.1.0 build
+> vite build
+
+[36mvite v7.3.8 [32mbuilding client environment for production...[36m[39m
+transforming...
+[32m✓[39m 28 modules transformed.
+rendering chunks...
+computing gzip size...
+[2mdist/[22m[32mindex.html                [39m[1m[2m  0.33 kB[22m[1m[22m[2m │ gzip:  0.24 kB[22m
+[2mdist/[22m[36massets/index-D8gIruiX.js  [39m[1m[2m222.60 kB[22m[1m[22m[2m │ gzip: 69.33 kB[22m
+[32m✓ built in 2.90s[39m
+
