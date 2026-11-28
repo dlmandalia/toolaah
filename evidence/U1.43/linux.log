@@ -1,0 +1,31 @@
+date: 2026-11-28T08:44:16Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 (WSL2 Ubuntu)
+commit: 1151e4b
+(cargo 'Compiling'/'Checking'/'Blocking' lines are omitted.)
+
+$ cargo nextest run -p toolaah-recon --locked -E 'test(/nightly/)'
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 20.12s
+────────────
+ Nextest run ID cfcc720f-f27c-4c93-958a-66773d3b4e0a with nextest profile: default
+    Starting 14 tests across 3 binaries (3 tests skipped)
+        PASS [   0.020s] ( 1/14) toolaah-recon::nightly port::nightly_implements_port_against_mock
+        PASS [   0.018s] ( 2/14) toolaah-recon::nightly errors::nightly_errors_typed_zero_writes_excess_out_of_order
+        PASS [   0.022s] ( 3/14) toolaah-recon::nightly port::nightly_implements_port_against_mock_r7_branches
+        PASS [   0.022s] ( 4/14) toolaah-recon::nightly errors::nightly_errors_typed_zero_writes_second_page_fails_after_mismatch
+        PASS [   0.025s] ( 5/14) toolaah-recon::nightly port::nightly_implements_port_against_mock_mismatch_does_not_stop_later_checks
+        PASS [   0.030s] ( 6/14) toolaah-recon::nightly port::nightly_implements_port_against_mock_paging_page_plus_one
+        PASS [   0.029s] ( 7/14) toolaah-recon::nightly errors::nightly_errors_typed_zero_writes_page_not_after_cursor
+        PASS [   0.027s] ( 8/14) toolaah-recon::nightly port::nightly_implements_port_against_mock_fake_store_pages
+        PASS [   0.029s] ( 9/14) toolaah-recon::nightly errors::nightly_errors_typed_zero_writes
+        PASS [   0.037s] (10/14) toolaah-recon::nightly port::nightly_implements_port_against_mock_paging_exact_pages
+        PASS [   0.036s] (11/14) toolaah-recon::nightly errors::nightly_errors_typed_zero_writes_shadow_diff_fails_after_mismatches
+        PASS [   0.009s] (12/14) toolaah-recon::nightly at_fr_81::nightly_at_fr_81_a
+        PASS [   0.012s] (13/14) toolaah-recon::nightly errors::nightly_errors_typed_zero_writes_lots_out_of_order
+        PASS [   0.015s] (14/14) toolaah-recon::nightly errors::nightly_errors_typed_zero_writes_excess_fails
+────────────
+     Summary [   0.052s] 14 tests run: 14 passed, 3 skipped
+exit=0
+
+$ cargo clippy -p toolaah-recon --locked --all-targets -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 13m 39s
+exit=0
