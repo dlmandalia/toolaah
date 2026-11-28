@@ -1,0 +1,89 @@
+date: 2026-11-27T21:53:56Z
+os: Microsoft Windows NT 10.0.26300.0 / Microsoft Windows 11 Home Single Language
+shell: Windows PowerShell 5.1.26100.10068
+commit: 57cd383 (tests 90090de, code 57cd383)
+
+PS> where.exe cargo
+INFO: Could not find files for the given pattern(s).
+exit=1
+
+WINDOWS-GAP: no Rust toolchain on Windows host
+(native cargo cannot run; the commands run in WSL from PowerShell below, as in evidence/U1.7/windows.log.
+ The native Windows run is the windows-latest leg of .github/workflows/ci.yml on the PR.
+ Each wsl call runs one script; PowerShell 5.1 drops the inner quotes of -E 'test(/site_config/)' otherwise:
+   /tmp/u15/win-nextest.sh:       cd /mnt/c/toolaah-wt/016-u1-5-m04-toolaah && cargo nextest run -p toolaah-settings --locked -E 'test(/site_config/)' -j 4
+   /tmp/u15/win-clippy.sh:        ... && cargo clippy -p toolaah-settings --locked --all-targets -j 4 -- -D warnings
+   /tmp/u15/win-clippy-strict.sh: ... && cargo clippy -p toolaah-settings --locked --all-targets -j 4 -- -D warnings -D clippy::unwrap_used -D clippy::expect_used -D clippy::panic
+ cargo 'Compiling'/'Checking' lines are omitted.)
+
+PS> Set-Location C:\toolaah-wt\016-u1-5-m04-toolaah
+
+# RED (2026-11-27T21:46:19Z): test commit 90090de with src/site_config/mod.rs reset to the U0.9 stub and schema.rs moved aside
+PS> wsl -d Ubuntu -- bash -l /tmp/u15/win-nextest.sh
+error[E0432]: unresolved import `toolaah_settings::site_config::FileSiteConfig`
+ --> crates/toolaah-settings/tests/site_config/port.rs:4:5
+4 | use toola...onfig;
+
+error[E0432]: unresolved import `toolaah_settings::site_config::FileSiteConfig`
+  --> crates/toolaah-settings/tests/site_config/main.rs:21:5
+21 | use toola...onfig;
+
+For more information about this error, try `rustc --explain E0432`.
+error: could not compile `toolaah-settings` (test "site_config") due to 2 previous errors
+warning: build failed, waiting for other jobs to finish...
+warning: `toolaah-settings` (manifest) generated 2 warnings
+error: command `/home/dipen/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo '--color=auto' test --no-run '--message-format=json-render-diagnostics' '--package=toolaah-settings' --locked` exited with code 101
+exit=101
+
+PS> wsl -d Ubuntu -- bash -l /tmp/u15/win-clippy.sh
+error[E0432]: unresolved import `toolaah_settings::site_config::FileSiteConfig`
+ --> crates/toolaah-settings/tests/site_config/port.rs:4:5
+error[E0432]: unresolved import `toolaah_settings::site_config::FileSiteConfig`
+  --> crates/toolaah-settings/tests/site_config/main.rs:21:5
+error: could not compile `toolaah-settings` (test "site_config") due to 2 previous errors
+  --> crates/toolaah-settings/Cargo.toml:13:1
+ --> crates/toolaah-settings/Cargo.toml:9:1
+exit=101
+
+# GREEN (2026-11-27T21:53:56Z)
+PS> wsl -d Ubuntu -- bash -l /tmp/u15/win-nextest.sh
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 17s
+────────────
+ Nextest run ID 38cf0754-f392-4bb1-87e7-44dc40ce0ae1 with nextest profile: default
+    Starting 8 tests across 2 binaries
+        PASS [   0.178s] (1/8) toolaah-settings::site_config at_nfr_23::site_config_at_nfr_23_a_env_probe
+        PASS [   0.221s] (2/8) toolaah-settings::site_config at_nfr_6::site_config_at_nfr_6_a
+        PASS [   0.226s] (3/8) toolaah-settings::site_config at_nfr_13::site_config_at_nfr_13_a
+        PASS [   0.278s] (4/8) toolaah-settings::site_config at_nfr_23::site_config_at_nfr_23_a
+        PASS [   0.080s] (5/8) toolaah-settings::site_config port::site_config_implements_port_against_mock
+        PASS [   0.130s] (6/8) toolaah-settings::site_config errors::site_config_errors_typed_zero_writes
+        PASS [   0.103s] (7/8) toolaah-settings::site_config valid::site_config_accepts_each_role_and_sync_mode
+        PASS [   0.230s] (8/8) toolaah-settings::site_config valid::site_config_loads_minimal_and_full
+────────────
+     Summary [   0.511s] 8 tests run: 8 passed, 0 skipped
+exit=0
+
+PS> wsl -d Ubuntu -- bash -l /tmp/u15/win-clippy.sh
+(src/site_config/mod.rs and tests/site_config/main.rs carry #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic)])
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 41.26s
+exit=0
+
+PS> wsl -d Ubuntu -- bash -l /tmp/u15/win-clippy-strict.sh
+(fails only in the shared build script .config/registry.rs, outside U1.5 owned_paths; see evidence/U1.5/linux.log for the -W run showing no hit in the unit)
+error: used `expect()` on a `Result` value
+  --> crates/toolaah-settings/../../.config/registry.rs:47:34
+error: used `expect()` on a `Result` value
+  --> crates/toolaah-settings/../../.config/registry.rs:48:29
+error: `panic` should not be present in production code
+  --> crates/toolaah-settings/../../.config/registry.rs:60:56
+error: `panic` should not be present in production code
+  --> crates/toolaah-settings/../../.config/registry.rs:69:67
+error: used `expect()` on an `Option` value
+  --> crates/toolaah-settings/../../.config/registry.rs:79:5
+error: `panic` should not be present in production code
+  --> crates/toolaah-settings/../../.config/registry.rs:87:46
+error: `panic` should not be present in production code
+   --> crates/toolaah-settings/../../.config/registry.rs:207:52
+error: could not compile `toolaah-settings` (build script) due to 7 previous errors
+warning: build failed, waiting for other jobs to finish...
+exit=101
