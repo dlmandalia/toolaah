@@ -1,0 +1,66 @@
+date: 2026-11-27T20:50:13Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 GNU/Linux / Ubuntu 24.04.4 LTS (WSL2)
+rustc --version: rustc 1.100.0 (0ef1bc386 2026-11-09)
+cargo --version: cargo 1.100.0 (3acc79c0c 2026-11-05)
+cargo clippy --version: clippy 0.1.100 (0ef1bc3860 2026-11-09)
+cargo nextest: not installed on this host; 'cargo test -p toolaah-party --test party_service party_service' selects the same four tests (the party_service target holds only party_service_* tests)
+commit: cce9bda
+
+(cargo 'Compiling'/'Checking' progress lines are omitted in this log)
+# RED: tests written first, before PartyCore/PartyStore existed (commit d0c07d8 on 65e7098)
+$ cargo test -p toolaah-party --locked --test party_service
+error[E0432]: unresolved import `toolaah_party::party_service::CondWrite`
+ --> crates/toolaah-party/tests/party_service/at_fr_4.rs:3:5
+  |
+3 | use toolaah_party::party_service::CondWrite;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^---------
+  |                                   |
+  |                                   no `CondWrite` in `party_service`
+
+error[E0432]: unresolved import `toolaah_party::party_service::CondWrite`
+ --> crates/toolaah-party/tests/party_service/errors.rs:3:5
+  |
+3 | use toolaah_party::party_service::CondWrite;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^---------
+  |                                   |
+  |                                   no `CondWrite` in `party_service`
+
+error[E0432]: unresolved imports `toolaah_party::party_service::CondWrite`, `toolaah_party::party_service::PartyRecord`
+ --> crates/toolaah-party/tests/party_service/port.rs:5:36
+  |
+5 | use toolaah_party::party_service::{CondWrite, PartyRecord};
+  |                                    ^^^^^^^^^  ^^^^^^^^^^^ no `PartyRecord` in `party_service`
+  |                                    |
+  |                                    no `CondWrite` in `party_service`
+
+error[E0432]: unresolved imports `toolaah_party::party_service::CondWrite`, `toolaah_party::party_service::PartyCore`, `toolaah_party::party_service::PartyRecord`, `toolaah_party::party_service::PartyStore`
+  --> crates/toolaah-party/tests/party_service/main.rs:17:36
+   |
+17 | use toolaah_party::party_service::{CondWrite, PartyCore, PartyRecord, PartyStore};
+   |                                    ^^^^^^^^^  ^^^^^^^^^  ^^^^^^^^^^^  ^^^^^^^^^^ no `PartyStore` in `party_service`
+   |                                    |          |          |
+   |                                    |          |          no `PartyRecord` in `party_service`
+   |                                    |          no `PartyCore` in `party_service`
+   |                                    no `CondWrite` in `party_service`
+
+For more information about this error, try `rustc --explain E0432`.
+error: could not compile `toolaah-party` (test "party_service") due to 4 previous errors
+
+# GREEN
+$ cargo test -p toolaah-party --locked --test party_service party_service
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 13.92s
+     Running tests/party_service/main.rs (/home/dipen/.cargo-target/20/debug/build/toolaah-party/f5a90998eb8c4b19/out/party_service-f5a90998eb8c4b19)
+
+running 4 tests
+test at_fr_105::party_service_at_fr_105_a ... ok
+test errors::party_service_errors_typed_zero_writes ... ok
+test port::party_service_implements_port_against_mock ... ok
+test at_fr_4::party_service_at_fr_4_a ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+exit=0
+
+$ cargo clippy -p toolaah-party --all-targets --locked -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 13.53s
+exit=0

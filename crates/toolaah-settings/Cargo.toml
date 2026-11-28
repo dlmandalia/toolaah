@@ -5,9 +5,15 @@ edition.workspace = true
 publish = false
 
 [dependencies]
+arc-swap = { workspace = true }
+toolaah-clock = { workspace = true }
+async-trait = { workspace = true }
+toml = { workspace = true }
+toolaah-ports = { workspace = true }
+toolaah-types = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 
 [dev-dependencies]
-async-trait = { workspace = true }
+toolaah-ports = { workspace = true, features = ["mock"] }
 mockall = { workspace = true }

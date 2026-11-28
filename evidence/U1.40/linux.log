@@ -1,0 +1,25 @@
+date: 2026-11-28T00:12:05Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS (WSL2)
+rustc --version: rustc 1.100.0 (0ef1bc386 2026-11-09)
+cargo --version: cargo 1.100.0 (3acc79c0c 2026-11-05)
+cargo clippy --version: clippy 0.1.100 (0ef1bc3860 2026-11-09)
+cargo nextest --version: cargo-nextest 0.9.152 (26ebeda79 2026-11-13)
+commit: 3e54181
+
+(cargo 'Compiling'/'Checking' progress lines are omitted in this log)
+$ cargo nextest run -p toolaah-delivery --locked -E 'test(/handover/)'
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 7.51s
+────────────
+ Nextest run ID bd5563e6-7983-4890-9276-d1017987ae15 with nextest profile: default
+    Starting 4 tests across 2 binaries
+        PASS [   0.013s] (1/4) toolaah-delivery::handover errors::handover_errors_typed_zero_writes
+        PASS [   0.013s] (2/4) toolaah-delivery::handover at_fr_79::handover_at_fr_79_a
+        PASS [   0.015s] (3/4) toolaah-delivery::handover port::handover_implements_port_against_mock
+        PASS [   0.017s] (4/4) toolaah-delivery::handover at_fr_80::handover_at_fr_80_a
+────────────
+     Summary [   0.018s] 4 tests run: 4 passed, 0 skipped
+exit=0
+
+$ cargo clippy -p toolaah-delivery --locked --all-targets -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 5.93s
+exit=0

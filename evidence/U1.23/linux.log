@@ -1,0 +1,36 @@
+$ cargo nextest run -p toolaah-alloc -E 'test(/commit/)'
+cargo-nextest 0.9.152 (26ebeda79 2026-11-13)
+cargo-nextest is not installed on this host; spec R13 fallback:
+$ cargo test -p toolaah-alloc --test commit
+date: 2026-11-27T21:19:58Z
+uname: Linux 6.6.87.2-microsoft-standard-WSL2
+git rev-parse HEAD: 65e7098bf20a255e5df0f5f84c0ed04d1e933d67 (+ uncommitted U1.23 changes)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 18.40s
+     Running tests/commit/main.rs (/home/dipen/.cargo-target/36/debug/build/toolaah-alloc/806f9e1970131afd/out/commit-806f9e1970131afd)
+
+running 6 tests
+test port_mock::commit_implements_port_against_mock ... ok
+test fr85::commit_at_fr_85_a ... ok
+test reject::commit_pins_only_saves_empty_and_appends_event ... ok
+test reject::commit_at_nfr_24_a ... ok
+test errors::commit_errors_typed_zero_writes ... ok
+test race::commit_at_nfr_16_a ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+exit=0
+
+$ cargo clippy -p toolaah-alloc --all-targets -- -D warnings
+warning: unused dependency `tokio`
+  --> crates/toolaah-alloc/Cargo.toml:10:1
+   |
+10 | tokio = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `tokio`
+help: to still use for development builds, move to `dev-dependencies`
+warning: `toolaah-alloc` (manifest) generated 1 warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 12.21s
+exit=0
+(the unused-dependency warning is about the existing crate manifest, which U1.23 does not own; clippy exits 0)

@@ -1,0 +1,22 @@
+date: 2026-11-27T23:28:57Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 (Ubuntu 24.04.4 LTS)
+rustc: rustc 1.100.0 (0ef1bc386 2026-11-09)
+
+$ cargo nextest run -p toolaah-sheet -E 'test(/shadow_diff/)'
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 28.12s
+────────────
+ Nextest run ID 9b6e95db-7bda-4d95-9d00-463aa840953c with nextest profile: default
+    Starting 5 tests across 2 binaries
+        PASS [   0.078s] (1/5) toolaah-sheet::shadow_diff shadow_diff_errors_typed_zero_writes
+        PASS [   0.126s] (2/5) toolaah-sheet::shadow_diff shadow_diff_implements_port_against_mock
+        PASS [   0.163s] (3/5) toolaah-sheet::shadow_diff shadow_diff_runs_are_stateless
+        PASS [   0.181s] (4/5) toolaah-sheet::shadow_diff shadow_diff_at_fr_98_a_reply_time_error_rate
+        PASS [   0.197s] (5/5) toolaah-sheet::shadow_diff shadow_diff_at_fr_41_a_gc10_cases
+────────────
+     Summary [   0.200s] 5 tests run: 5 passed, 0 skipped
+exit=0
+
+$ cargo clippy -p toolaah-sheet --all-targets -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1m 04s
+exit=0
+overall exit=0

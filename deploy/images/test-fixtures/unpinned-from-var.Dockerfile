@@ -1,0 +1,2 @@
+# build variable
+FROM $BASE

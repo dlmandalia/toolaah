@@ -1,0 +1,33 @@
+date: 2026-11-28T02:48:09Z
+uname -a: Linux prediator 6.6.87.2-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Thu Jun  5 18:30:46 UTC 2025 x86_64 x86_64 x86_64 GNU/Linux
+cargo --version: cargo 1.100.0 (3acc79c0c 2026-11-05)
+HEAD: 2b7d0f5
+(cargo 'Compiling'/'Checking' progress lines omitted)
+docker compose db step skipped: no U1.68 test touches a database (fake SheetSource/ImportStore only)
+
+# GREEN
+$ cargo nextest run -p toolaah-sheet --locked -E 'test(/import/)'
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 10.87s
+────────────
+ Nextest run ID 9159ea5c-fc38-4ebe-a36c-7b967d607fa3 with nextest profile: default
+    Starting 4 tests across 2 binaries
+        PASS [   0.035s] (1/4) toolaah-sheet::import import::at_fr_87_a
+        PASS [   0.038s] (2/4) toolaah-sheet::import import::import_implements_port_against_mock
+        PASS [   0.054s] (3/4) toolaah-sheet::import import::at_fr_41_a
+        PASS [   0.186s] (4/4) toolaah-sheet::import import::import_errors_typed_zero_writes
+────────────
+     Summary [   0.189s] 4 tests run: 4 passed, 0 skipped
+exit=0
+
+$ cargo clippy -p toolaah-sheet --locked --all-targets -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 10.81s
+exit=0
+
+$ bash factory/checks.sh   (lines for this unit and the result; full run on this HEAD)
+toolaah checks in /mnt/c/toolaah-wt/080-u1-68-m27-toolaah
+test import::import_implements_port_against_mock ... ok
+test import::at_fr_87_a ... ok
+test import::at_fr_41_a ... ok
+test import::import_errors_typed_zero_writes ... ok
+toolaah checks passed
+exit=0

@@ -1,0 +1,49 @@
+date: 2026-11-27T21:11:35Z
+uname -a: Linux prediator 6.6.87.2-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Thu Jun  5 18:30:46 UTC 2025 x86_64 x86_64 x86_64 GNU/Linux
+cargo --version: cargo 1.100.0 (3acc79c0c 2026-11-05)
+cargo nextest: not installed on this host; 'cargo test -p toolaah-trade --test total_more' selects the same total_more tests (as in evidence/U1.81)
+
+(cargo 'Compiling'/'Checking' progress lines are omitted in this log)
+# RED: tests/total_more/main.rs written first; src/total_more/mod.rs was the U0.9 stub
+$ cargo test -p toolaah-trade --locked --test total_more
+error[E0432]: unresolved imports `toolaah_trade::total_more::SetQty`, `toolaah_trade::total_more::StoredTrade`, `toolaah_trade::total_more::TotalMore`, `toolaah_trade::total_more::TotalMoreStore`
+  --> crates/toolaah-trade/tests/total_more/main.rs:13:33
+   |
+13 | use toolaah_trade::total_more::{SetQty, StoredTrade, TotalMore, TotalMoreStore};
+   |                                 ^^^^^^  ^^^^^^^^^^^  ^^^^^^^^^  ^^^^^^^^^^^^^^ no `TotalMoreStore` in `total_more`
+   |                                 |       |            |
+   |                                 |       |            no `TotalMore` in `total_more`
+   |                                 |       no `StoredTrade` in `total_more`
+   |                                 no `SetQty` in `total_more`
+
+For more information about this error, try `rustc --explain E0432`.
+error: could not compile `toolaah-trade` (test "total_more") due to 1 previous error
+exit=101
+
+# GREEN
+$ cargo test -p toolaah-trade --locked --test total_more
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 8.13s
+     Running tests/total_more/main.rs (/home/dipen/.cargo-target/29/debug/build/toolaah-trade/17005f4183bad68f/out/total_more-17005f4183bad68f)
+
+running 4 tests
+test total_more_at_fr_71_a ... ok
+test total_more_implements_port_against_mock ... ok
+test total_more_at_fr_70_a ... ok
+test total_more_errors_typed_zero_writes ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+exit=0
+
+$ cargo clippy -p toolaah-trade --locked --all-targets -- -D warnings
+warning: unused dependency `bumpalo`
+  --> crates/toolaah-trade/Cargo.toml:10:1
+   |
+10 | bumpalo = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `bumpalo`
+warning: `toolaah-trade` (manifest) generated 1 warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 14.63s
+exit=0

@@ -1,0 +1,46 @@
+date: 2026-11-27T21:43:24Z
+commit: ca6171d + tests/eod (first draft; later edited before commit a468967), src/eod/mod.rs still the U0.9 stub
+(cargo 'Compiling'/'Checking' progress lines are omitted in this log)
+
+# RED: tests written first, before Eod/EodRow/UploadReader/DayStore existed
+$ cargo test -p toolaah-recon --locked --test eod
+error[E0432]: unresolved imports `toolaah_recon::eod::Eod`, `toolaah_recon::eod::EodRow`
+ --> crates/toolaah-recon/tests/eod/errors.rs:6:26
+  |
+6 | use toolaah_recon::eod::{Eod, EodRow};
+  |                          ^^^  ^^^^^^ no `EodRow` in `eod`
+  |                          |
+  |                          no `Eod` in `eod`
+
+error[E0432]: unresolved imports `toolaah_recon::eod::DayStore`, `toolaah_recon::eod::Eod`, `toolaah_recon::eod::EodUpload`, `toolaah_recon::eod::UploadReader`
+ --> crates/toolaah-recon/tests/eod/port.rs:8:26
+  |
+8 | use toolaah_recon::eod::{DayStore, Eod, EodUpload, UploadReader};
+  |                          ^^^^^^^^  ^^^  ^^^^^^^^^  ^^^^^^^^^^^^ no `UploadReader` in `eod`
+  |                          |         |    |
+  |                          |         |    no `EodUpload` in `eod`
+  |                          |         no `Eod` in `eod`
+  |                          no `DayStore` in `eod`
+
+error[E0432]: unresolved imports `toolaah_recon::eod::DayStore`, `toolaah_recon::eod::DocKind`, `toolaah_recon::eod::Eod`, `toolaah_recon::eod::EodRow`, `toolaah_recon::eod::EodUpload`, `toolaah_recon::eod::UploadReader`
+  --> crates/toolaah-recon/tests/eod/main.rs:21:26
+   |
+21 | use toolaah_recon::eod::{DayStore, DocKind, Eod, EodRow, EodUpload, UploadReader};
+   |                          ^^^^^^^^  ^^^^^^^  ^^^  ^^^^^^  ^^^^^^^^^  ^^^^^^^^^^^^ no `UploadReader` in `eod`
+   |                          |         |        |    |       |
+   |                          |         |        |    |       no `EodUpload` in `eod`
+   |                          |         |        |    no `EodRow` in `eod`
+   |                          |         |        no `Eod` in `eod`
+   |                          |         no `DocKind` in `eod`
+   |                          no `DayStore` in `eod`
+
+error[E0425]: cannot find type `EodRow` in module `toolaah_recon::eod`
+  --> crates/toolaah-recon/tests/eod/at_fr_28.rs:12:61
+   |
+12 | fn usha(lines: [i64; 3], total: i64) -> toolaah_recon::eod::EodRow {
+   |                                                             ^^^^^^ not found in `toolaah_recon::eod`
+
+Some errors have detailed explanations: E0425, E0432.
+For more information about an error, try `rustc --explain E0425`.
+error: could not compile `toolaah-recon` (test "eod") due to 4 previous errors
+exit=101

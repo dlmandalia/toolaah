@@ -1,0 +1,73 @@
+date: 2026-11-27T23:32:41Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 GNU/Linux / Ubuntu 24.04.4 LTS (WSL2)
+rustc --version: rustc 1.100.0 (0ef1bc386 2026-11-09)
+cargo nextest --version: cargo-nextest 0.9.152 (26ebeda79 2026-11-13)
+commit: 052152f (origin/main) + tests/views only; src/views/ still the U0.9 stub
+
+(cargo 'Compiling'/'Checking' progress lines are omitted in this log)
+# RED: tests written first, before the views module existed
+$ cargo nextest run -p toolaah-read --locked -E 'test(/views/)'
+error[E0432]: unresolved imports `toolaah_read::views::DashboardRow`, `toolaah_read::views::MemStore`, `toolaah_read::views::ReadStore`, `toolaah_read::views::ReadViews`, `toolaah_read::views::Side`
+ --> crates/toolaah-read/tests/views/at_fr_33.rs:6:27
+  |
+6 | use toolaah_read::views::{DashboardRow, MemStore, ReadStore, ReadViews, Side};
+  |                           ^^^^^^^^^^^^  ^^^^^^^^  ^^^^^^^^^  ^^^^^^^^^  ^^^^ no `Side` in `views`
+  |                           |             |         |          |
+  |                           |             |         |          no `ReadViews` in `views`
+  |                           |             |         no `ReadStore` in `views`
+  |                           |             no `MemStore` in `views`
+  |                           no `DashboardRow` in `views`
+
+error[E0432]: unresolved imports `toolaah_read::views::MemStore`, `toolaah_read::views::ReadViews`
+ --> crates/toolaah-read/tests/views/errors.rs:6:27
+  |
+6 | use toolaah_read::views::{MemStore, ReadViews};
+  |                           ^^^^^^^^  ^^^^^^^^^ no `ReadViews` in `views`
+  |                           |
+  |                           no `MemStore` in `views`
+
+error[E0432]: unresolved imports `toolaah_read::views::MemStore`, `toolaah_read::views::ReadViews`, `toolaah_read::views::Side`
+ --> crates/toolaah-read/tests/views/json.rs:4:27
+  |
+4 | use toolaah_read::views::{MemStore, ReadViews, Side};
+  |                           ^^^^^^^^  ^^^^^^^^^  ^^^^ no `Side` in `views`
+  |                           |         |
+  |                           |         no `ReadViews` in `views`
+  |                           no `MemStore` in `views`
+
+error[E0432]: unresolved imports `toolaah_read::views::MemStore`, `toolaah_read::views::ReadViews`, `toolaah_read::views::Side`, `toolaah_read::views::TradeRecord`
+ --> crates/toolaah-read/tests/views/port.rs:6:27
+  |
+6 | use toolaah_read::views::{MemStore, ReadViews, Side, TradeRecord};
+  |                           ^^^^^^^^  ^^^^^^^^^  ^^^^  ^^^^^^^^^^^ no `TradeRecord` in `views`
+  |                           |         |          |
+  |                           |         |          no `Side` in `views`
+  |                           |         no `ReadViews` in `views`
+  |                           no `MemStore` in `views`
+
+error[E0432]: unresolved imports `toolaah_read::views::DashboardKey`, `toolaah_read::views::DashboardRow`, `toolaah_read::views::MemStore`, `toolaah_read::views::PendingRow`, `toolaah_read::views::ReadStore`, `toolaah_read::views::Side`, `toolaah_read::views::TradeRecord`
+  --> crates/toolaah-read/tests/views/main.rs:19:5
+   |
+19 |     DashboardKey, DashboardRow, MemStore, PendingRow, ReadStore, Side, TradeRecord,
+   |     ^^^^^^^^^^^^  ^^^^^^^^^^^^  ^^^^^^^^  ^^^^^^^^^^  ^^^^^^^^^  ^^^^  ^^^^^^^^^^^ no `TradeRecord` in `views`
+   |     |             |             |         |           |          |
+   |     |             |             |         |           |          no `Side` in `views`
+   |     |             |             |         |           no `ReadStore` in `views`
+   |     |             |             |         no `PendingRow` in `views`
+   |     |             |             no `MemStore` in `views`
+   |     |             no `DashboardRow` in `views`
+   |     no `DashboardKey` in `views`
+
+For more information about this error, try `rustc --explain E0432`.
+error: could not compile `toolaah-read` (test "views") due to 5 previous errors
+warning: unused dependency `tokio`
+  --> crates/toolaah-read/Cargo.toml:10:1
+   |
+10 | tokio = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `tokio`
+warning: `toolaah-read` (manifest) generated 1 warning
+error: command `/home/dipen/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo '--color=auto' test --no-run '--message-format=json-render-diagnostics' '--package=toolaah-read' --locked` exited with code 101
+exit=101

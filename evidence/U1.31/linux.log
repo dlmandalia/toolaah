@@ -1,0 +1,26 @@
+date: 2026-11-27T21:44:00Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 GNU/Linux / Ubuntu 24.04.4 LTS (WSL2)
+rustc --version: rustc 1.100.0 (0ef1bc386 2026-11-09)
+cargo clippy --version: clippy 0.1.100 (0ef1bc3860 2026-11-09)
+cargo nextest --version: cargo-nextest 0.9.152 (26ebeda79 2026-11-13)
+commit: c3c7d87
+
+(cargo Compiling/Checking lines and the pre-existing manifest 'unused dependency' warnings are omitted)
+
+$ cargo nextest run -p toolaah-render -E 'test(/proforma/)'
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 17.12s
+────────────
+ Nextest run ID ef65cd0c-5e00-4a79-986c-5d186d380b72 with nextest profile: default
+    Starting 5 tests across 2 binaries
+        PASS [   0.035s] (1/5) toolaah-render::proforma proforma_at_fr_93_a
+        PASS [   0.039s] (2/5) toolaah-render::proforma proforma_implements_port_against_mock
+        PASS [   0.065s] (3/5) toolaah-render::proforma proforma_errors_typed_zero_writes
+        PASS [   0.701s] (4/5) toolaah-render::proforma proforma_proptest_one_date_ok_two_dates_refused
+        PASS [   0.838s] (5/5) toolaah-render::proforma proforma_proptest_no_panic
+────────────
+     Summary [   0.838s] 5 tests run: 5 passed, 0 skipped
+exit=0
+
+$ cargo clippy -p toolaah-render --all-targets -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 15.46s
+exit=0
