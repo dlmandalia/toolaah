@@ -272,10 +272,10 @@ describe("today_eod_implements_port_against_mock", () => {
     const detail = "<img src=x onerror=alert(1)>";
     const body = { date: DATE, mismatches: [{ kind: "ALTERED", detail }] };
     const { container } = render(<TodayEodCheck runEod={() => answer(200, body)} today={DATE} />);
-    chooseFile(dayFile("<b>x</b>.xlsx"));
+    chooseFile(dayFile("<b>x<b>.xlsx"));
     await submit();
     expect(screen.getByText(detail)).toBeTruthy();
-    expect(screen.getByText("<b>x</b>.xlsx")).toBeTruthy();
+    expect(screen.getByText("<b>x<b>.xlsx")).toBeTruthy();
     expect(container.querySelector("img")).toBeNull();
     expect(container.querySelector("b")).toBeNull();
   });
