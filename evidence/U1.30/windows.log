@@ -1,0 +1,50 @@
+date: 2026-11-27T21:42:00Z
+os: Microsoft Windows NT 10.0.26300.0 / Microsoft Windows 11 Home Single Language
+shell: Windows PowerShell 5.1.26100.10068
+
+PS> where.exe cargo
+INFO: Could not find files for the given pattern(s).
+exit=1
+
+WINDOWS-GAP: no Rust toolchain on Windows host
+(native cargo cannot run; the commands run in WSL from PowerShell below, as in evidence/U1.82/windows.log.
+ The native Windows run is the windows-latest leg of .github/workflows/ci.yml on this PR, which runs
+ cargo clippy --workspace --all-targets and cargo test --workspace, including the do_doc test target.
+ CARGO_TARGET_DIR is passed because the WSL login shell does not inherit it from the job environment.
+ cargo nextest is not installed on this host; 'cargo test -p toolaah-render --test do_doc do_doc' selects the same
+ do_doc tests as -E 'test(/do_doc/)'. Cargo 'Compiling'/'Checking' lines are omitted; the 'unused dependency
+ rust_xlsxwriter' manifest warning is pre-existing (sibling unit U1.32 owns its use).
+Requirement 2 gap: none. toolaah-ports is a toolaah-render dependency on main since CR-002 (PR #246),
+ and its mock feature is on in [dev-dependencies], so the MockRender test runs in full.)
+
+PS> Get-Location
+C:\toolaah-wt\041-u1-30-m15-toolaah
+
+PS> wsl -d Ubuntu --cd /mnt/c/toolaah-wt/041-u1-30-m15-toolaah -- bash -lc CARGO_TARGET_DIR=/home/dipen/.cargo-target/43 cargo test -p toolaah-render --locked --test do_doc do_doc
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 13.81s
+     Running tests/do_doc/main.rs (/home/dipen/.cargo-target/43/debug/build/toolaah-render/e6a98b43709d3175/out/do_doc-e6a98b43709d3175)
+
+running 6 tests
+test do_doc_fixture_stamp_sha_matches ... ok
+test do_doc_model_is_data_not_markup ... ok
+test do_doc_implements_port_against_mock ... ok
+test do_doc_at_fr_100_a ... ok
+test do_doc_errors_typed_zero_writes ... ok
+test do_doc_proptest_no_panic ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.17s
+
+exit=0
+
+PS> wsl -d Ubuntu --cd /mnt/c/toolaah-wt/041-u1-30-m15-toolaah -- bash -lc CARGO_TARGET_DIR=/home/dipen/.cargo-target/43 cargo clippy -p toolaah-render --all-targets --locked -- -D warnings
+warning: unused dependency `rust_xlsxwriter`
+  --> crates/toolaah-render/Cargo.toml:11:1
+   |
+11 | rust_xlsxwriter = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `rust_xlsxwriter`
+warning: `toolaah-render` (manifest) generated 1 warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 15.42s
+exit=0

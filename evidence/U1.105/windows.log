@@ -1,0 +1,13 @@
+date: 2026-11-27T17:31:43Z
+os: Microsoft Windows 11 Home Single Language 10.0.26300.0 (host) -> WSL2 Ubuntu 24.04.4 LTS
+shell: Windows PowerShell 5.1.26100.10068 (powershell.exe), calling wsl.exe -d Ubuntu
+bash: GNU bash, version 5.2.21(1)-release (x86_64-pc-linux-gnu)
+checkout: 0999291 (factory/119-u1-105-m34-deploy), C:\toolaah-wt\119-u1-105-m34-deploy
+
+PS C:\toolaah-wt\119-u1-105-m34-deploy> wsl -d Ubuntu -- bash -lc "cd /mnt/c/toolaah-wt/119-u1-105-m34-deploy; bash deploy/backup/test.sh"; "exit=$LASTEXITCODE"
+PASS AT-NFR-8-a
+PASS AT-NFR-6-a
+PASS backup_implements_port_against_mock
+PASS backup_errors_typed_zero_writes
+all tests passed
+exit=0

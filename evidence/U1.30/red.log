@@ -1,0 +1,71 @@
+date: 2026-11-28 (red run before src/do_doc was implemented)
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS (WSL2)
+rustc: rustc 1.100.0 (0ef1bc386 2026-11-09)
+
+State: tests in crates/toolaah-render/tests/do_doc/ written; src/do_doc/mod.rs was a skeleton with the
+public API only (render always Err(Template), cap_output always Ok), so the tests compile and fail.
+cargo nextest is not installed on this host; 'cargo test -p toolaah-render --test do_doc do_doc' selects
+the same do_doc tests as -E 'test(/do_doc/)'. Cargo 'Compiling' lines are omitted.
+The proptest regression file this run wrote (tests/proptest-regressions/, outside owned paths) was deleted
+and failure persistence turned off in the test config.
+
+$ cargo test -p toolaah-render --locked --test do_doc do_doc
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 12m 47s
+     Running tests/do_doc/main.rs (/home/dipen/.cargo-target/43/debug/build/toolaah-render/e6a98b43709d3175/out/do_doc-e6a98b43709d3175)
+
+running 6 tests
+test do_doc_at_fr_100_a ... FAILED
+test do_doc_errors_typed_zero_writes ... FAILED
+test do_doc_model_is_data_not_markup ... FAILED
+test do_doc_fixture_stamp_sha_matches ... ok
+test do_doc_implements_port_against_mock ... FAILED
+test do_doc_proptest_no_panic ... FAILED
+
+failures:
+
+---- do_doc_at_fr_100_a stdout ----
+
+thread 'do_doc_at_fr_100_a' (399036) panicked at crates/toolaah-render/tests/do_doc/main.rs:89:19:
+expected Ok PDF, got Template
+
+---- do_doc_errors_typed_zero_writes stdout ----
+
+thread 'do_doc_errors_typed_zero_writes' (399037) panicked at crates/toolaah-render/tests/do_doc/main.rs:89:19:
+expected Ok PDF, got Template
+
+---- do_doc_model_is_data_not_markup stdout ----
+
+thread 'do_doc_model_is_data_not_markup' (399040) panicked at crates/toolaah-render/tests/do_doc/main.rs:89:19:
+expected Ok PDF, got Template
+
+---- do_doc_implements_port_against_mock stdout ----
+
+thread 'do_doc_implements_port_against_mock' (399039) panicked at crates/toolaah-render/tests/do_doc/main.rs:89:19:
+expected Ok PDF, got Template
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- do_doc_proptest_no_panic stdout ----
+proptest: Saving this and future failures in /mnt/c/toolaah-wt/041-u1-30-m15-toolaah/crates/toolaah-render/tests/proptest-regressions/main.txt
+proptest: If this test was run on a CI system, you may wish to add the following line to your copy of the file. (You may need to create it.)
+cc 4fd6cde45285eaff4ee9a980fc118c95e6815c29c8c7a6a2859a8cdc2076c30f
+
+thread 'do_doc_proptest_no_panic' (399041) panicked at crates/toolaah-render/tests/do_doc/main.rs:320:1:
+Test failed: invoice "0" gave Some(Template) at crates/toolaah-render/tests/do_doc/main.rs:342.
+minimal failing input: kind = Do, body = None, model = "", shas = [], invoice = "0"
+	successes: 0
+	local rejects: 0
+	global rejects: 0
+
+
+
+failures:
+    do_doc_at_fr_100_a
+    do_doc_errors_typed_zero_writes
+    do_doc_implements_port_against_mock
+    do_doc_model_is_data_not_markup
+    do_doc_proptest_no_panic
+
+test result: FAILED. 1 passed; 5 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+error: test failed, to rerun pass `-p toolaah-render --test do_doc`
+exit=101

@@ -1,0 +1,100 @@
+date: 2026-11-28T03:42:37Z
+os: Microsoft Windows NT 10.0.26300.0 (Windows 11)
+shell: Windows PowerShell 5.1.26100.10068
+git: git version 2.54.0.windows.1, checkout 0007299, core.autocrlf=true
+  (fresh Windows git clone of the branch into %LOCALAPPDATA%\Temp\u133-win\toolaah, so every text file has CRLF endings)
+
+PS> where.exe cargo
+where.exe : INFO: Could not find files for the given pattern(s).
+At line:1 char:528
++ ... LF endings)"; ""; "PS> where.exe cargo"; where.exe cargo 2>&1 | Out-S ...
++                                              ~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (INFO: Could not...ven pattern(s).:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+exit=1
+
+WINDOWS-GAP: no Rust toolchain on the Windows host. As in evidence/U1.10 windows.log, the cargo commands run in WSL from PowerShell against the CRLF Windows checkout (WSL2 counts as the Windows host).
+
+(u133-ev.sh is a copy of evidence/U1.33/ev.sh)
+PS> wsl -d Ubuntu -- bash -lc "bash /mnt/c/Users/dipen/AppData/Local/Temp/u133-ev.sh /mnt/c/Users/dipen/AppData/Local/Temp/u133-win/toolaah /home/dipen/.cargo-target/46"
+$ cargo nextest --version
+cargo-nextest 0.9.152 (26ebeda79 2026-11-13)
+
+$ cargo nextest run -p toolaah-render -E 'test(/pack/)'
+warning: unused dependency `rust_xlsxwriter`
+  --> crates/toolaah-render/Cargo.toml:12:1
+   |
+12 | rust_xlsxwriter = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `rust_xlsxwriter`
+warning: unused dependency `typst`
+  --> crates/toolaah-render/Cargo.toml:14:1
+   |
+14 | typst = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `typst`
+warning: unused dependency `typst-pdf`
+  --> crates/toolaah-render/Cargo.toml:15:1
+   |
+15 | typst-pdf = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `typst-pdf`
+warning: `toolaah-render` (manifest) generated 3 warnings
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.49s
+────────────
+ Nextest run ID 4efd0c3d-c3c5-4699-855b-46e7fa85f7ca with nextest profile: default
+    Starting 7 tests across 2 binaries
+        PASS [   0.012s] (1/7) toolaah-render::pack at_fr_118_a_pack
+        PASS [   0.012s] (2/7) toolaah-render::pack pack_implements_port_against_mock
+        PASS [   0.012s] (3/7) toolaah-render::pack pack_deterministic
+        PASS [   0.013s] (4/7) toolaah-render::pack pack_data_not_markup
+        PASS [   0.101s] (5/7) toolaah-render::pack pack_proptest_no_panic
+        PASS [   0.650s] (6/7) toolaah-render::pack pack_size_cap_boundary
+        PASS [   0.722s] (7/7) toolaah-render::pack pack_errors_typed_zero_writes
+────────────
+     Summary [   0.724s] 7 tests run: 7 passed, 0 skipped
+exit=0
+
+$ cargo clippy -p toolaah-render --all-targets -- -D warnings
+warning: unused dependency `rust_xlsxwriter`
+  --> crates/toolaah-render/Cargo.toml:12:1
+   |
+12 | rust_xlsxwriter = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `rust_xlsxwriter`
+warning: unused dependency `typst`
+  --> crates/toolaah-render/Cargo.toml:14:1
+   |
+14 | typst = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `typst`
+warning: unused dependency `typst-pdf`
+  --> crates/toolaah-render/Cargo.toml:15:1
+   |
+15 | typst-pdf = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `typst-pdf`
+warning: `toolaah-render` (manifest) generated 3 warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 5.51s
+exit=0
+(the three unused-dependency warnings are manifest lints already on origin/main for the U1.29-U1.32 stubs; Cargo.toml is not owned by U1.33)
+
+$ grep -rn 'allow(clippy' crates/toolaah-render/src/pack
+exit=1 (1 = no match)
+$ grep -rnE 'unwrap\(|expect\(|panic!|std::fs|std::env|SystemTime|Instant|println!|eprintln!|log::|tracing::' crates/toolaah-render/src/pack
+exit=1 (1 = no match)
+$ grep -rnE '[0-9]{12}' crates/toolaah-render/tests/pack
+crates/toolaah-render/tests/pack/main.rs:269:        r#"{"do_no":"D","party_name":"P","collector_name":"C","collector_id_last4":"123412341234"}"#,
+crates/toolaah-render/tests/pack/main.rs:276:        r#"{"do_no":"D","party_name":"P","collector_name":"C","collector_id_last4":"1234","id_full":"123412341234"}"#,
+(only the deliberate fake full-number fixture 123412341234)
+PS exit=0

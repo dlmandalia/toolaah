@@ -1,0 +1,27 @@
+date: 2026-11-27T19:59:39Z
+uname -a: Linux prediator 6.6.87.2-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Thu Jun  5 18:30:46 UTC 2025 x86_64 x86_64 x86_64 GNU/Linux
+cargo --version: cargo 1.100.0 (3acc79c0c 2026-11-05)
+cargo nextest: not installed on this host; 'cargo test -p toolaah-stock --test receipt receipt' selects the same tests (every name is receipt::<name>)
+
+# RED: tests written first; src/receipt/mod.rs is still the U0.9 one-line stub
+$ cargo test -p toolaah-stock --locked --test receipt receipt
+error[E0432]: unresolved imports `toolaah_stock::receipt::NewReceipt`, `toolaah_stock::receipt::ReceiptContext`, `toolaah_stock::receipt::ReceiptStore`
+ --> crates/toolaah-stock/tests/receipt/fake.rs:6:30
+  |
+6 | use toolaah_stock::receipt::{NewReceipt, ReceiptContext, ReceiptStore};
+  |                              ^^^^^^^^^^  ^^^^^^^^^^^^^^  ^^^^^^^^^^^^ no `ReceiptStore` in `receipt`
+  |                              |           |
+  |                              |           no `ReceiptContext` in `receipt`
+  |                              no `NewReceipt` in `receipt`
+
+error[E0432]: unresolved imports `toolaah_stock::receipt::ReceiptContext`, `toolaah_stock::receipt::ReceiptService`
+  --> crates/toolaah-stock/tests/receipt/main.rs:17:34
+   |
+17 |     use toolaah_stock::receipt::{ReceiptContext, ReceiptService};
+   |                                  ^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^ no `ReceiptService` in `receipt`
+   |                                  |
+   |                                  no `ReceiptContext` in `receipt`
+
+For more information about this error, try `rustc --explain E0432`.
+error: could not compile `toolaah-stock` (test "receipt") due to 2 previous errors
+exit=101

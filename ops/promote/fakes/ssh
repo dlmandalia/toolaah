@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Fake ssh: exit code from scenario key ssh (default 0).
+. "$(dirname "$0")/lib.sh"
+fake_log "$@"
+exit "$(fake_next ssh 0)"

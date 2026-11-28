@@ -35,17 +35,25 @@ members = [
     "crates/toolaah-wa-parse",
     "toolaah-ai-adapter",
     "tests/e2e",
+    "contracts/ports",
+    "contracts/types",
+    "contracts/clock",
 ]
-# ops/model-check is its own workspace. contracts/{ports,types,clock} build on
-# their own until U0.0 moves them into `members`.
-exclude = ["ops/model-check", "contracts"]
+# ops/model-check is its own workspace. CR-002: contracts/{ports,types,clock}
+# are workspace members; other contracts/ trees are not packages.
+exclude = ["ops/model-check"]
 
 [workspace.package]
 version = "0.1.0"
 edition = "2024"
 
 [workspace.dependencies]
+# Contract crates (CR-002)
+toolaah-ports = { path = "contracts/ports" }
+toolaah-types = { path = "contracts/types" }
+toolaah-clock = { path = "contracts/clock" }
 # Runtime
+arc-swap = "1"
 arrayvec = "0.7.8"
 axum = "0.8.9"
 bumpalo = "3.20.4"
@@ -56,6 +64,7 @@ regex = "1.13.2"
 rust_xlsxwriter = "0.104.0"
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1.0.154"
+toml = "0.8.23"
 sha2 = "0.11.2"
 smallvec = "1.16.6"
 sqlx = { version = "0.9.1", default-features = false, features = ["postgres", "runtime-tokio"] }

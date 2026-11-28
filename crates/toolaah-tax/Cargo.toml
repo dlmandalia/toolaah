@@ -5,6 +5,11 @@ edition.workspace = true
 publish = false
 
 [dev-dependencies]
+toolaah-ports = { workspace = true, features = ["mock"] }
 criterion = { workspace = true }
 dhat = { workspace = true }
 proptest = { workspace = true }
+
+[dependencies]
+toolaah-ports = { workspace = true }
+toolaah-types = { workspace = true }

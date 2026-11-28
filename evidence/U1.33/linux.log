@@ -1,0 +1,85 @@
+date: 2026-11-28T03:21:12Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS (WSL2)
+cargo: cargo 1.100.0 (3acc79c0c 2026-11-05)
+commit: 0007299 on factory/044-u1-33-m15-toolaah (origin/main 052152f + U1.33)
+script: evidence/U1.33/ev.sh <worktree> $CARGO_TARGET_DIR
+
+$ cargo nextest --version
+cargo-nextest 0.9.152 (26ebeda79 2026-11-13)
+
+$ cargo nextest run -p toolaah-render -E 'test(/pack/)'
+warning: unused dependency `rust_xlsxwriter`
+  --> crates/toolaah-render/Cargo.toml:12:1
+   |
+12 | rust_xlsxwriter = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `rust_xlsxwriter`
+warning: unused dependency `typst`
+  --> crates/toolaah-render/Cargo.toml:14:1
+   |
+14 | typst = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `typst`
+warning: unused dependency `typst-pdf`
+  --> crates/toolaah-render/Cargo.toml:15:1
+   |
+15 | typst-pdf = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `typst-pdf`
+warning: `toolaah-render` (manifest) generated 3 warnings
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 9.32s
+────────────
+ Nextest run ID 8dd31ed6-4985-4949-8a80-9df11eac7cd1 with nextest profile: default
+    Starting 7 tests across 2 binaries
+        PASS [   0.015s] (1/7) toolaah-render::pack at_fr_118_a_pack
+        PASS [   0.015s] (2/7) toolaah-render::pack pack_deterministic
+        PASS [   0.015s] (3/7) toolaah-render::pack pack_data_not_markup
+        PASS [   0.015s] (4/7) toolaah-render::pack pack_implements_port_against_mock
+        PASS [   0.605s] (5/7) toolaah-render::pack pack_size_cap_boundary
+        PASS [   0.611s] (6/7) toolaah-render::pack pack_errors_typed_zero_writes
+        PASS [   0.728s] (7/7) toolaah-render::pack pack_proptest_no_panic
+────────────
+     Summary [   0.729s] 7 tests run: 7 passed, 0 skipped
+exit=0
+
+$ cargo clippy -p toolaah-render --all-targets -- -D warnings
+warning: unused dependency `rust_xlsxwriter`
+  --> crates/toolaah-render/Cargo.toml:12:1
+   |
+12 | rust_xlsxwriter = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `rust_xlsxwriter`
+warning: unused dependency `typst`
+  --> crates/toolaah-render/Cargo.toml:14:1
+   |
+14 | typst = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `typst`
+warning: unused dependency `typst-pdf`
+  --> crates/toolaah-render/Cargo.toml:15:1
+   |
+15 | typst-pdf = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `typst-pdf`
+warning: `toolaah-render` (manifest) generated 3 warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 6.20s
+exit=0
+(the three unused-dependency warnings are manifest lints already on origin/main for the U1.29-U1.32 stubs; Cargo.toml is not owned by U1.33)
+
+$ grep -rn 'allow(clippy' crates/toolaah-render/src/pack
+exit=1 (1 = no match)
+$ grep -rnE 'unwrap\(|expect\(|panic!|std::fs|std::env|SystemTime|Instant|println!|eprintln!|log::|tracing::' crates/toolaah-render/src/pack
+exit=1 (1 = no match)
+$ grep -rnE '[0-9]{12}' crates/toolaah-render/tests/pack
+crates/toolaah-render/tests/pack/main.rs:269:        r#"{"do_no":"D","party_name":"P","collector_name":"C","collector_id_last4":"123412341234"}"#,
+crates/toolaah-render/tests/pack/main.rs:276:        r#"{"do_no":"D","party_name":"P","collector_name":"C","collector_id_last4":"1234","id_full":"123412341234"}"#,
+(only the deliberate fake full-number fixture 123412341234)
+

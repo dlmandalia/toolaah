@@ -1,0 +1,5 @@
+# Second half of a split Compose setup (NFR-11).
+services:
+  toolaah-qwen:
+    healthcheck:
+      test: ["CMD", "true"]

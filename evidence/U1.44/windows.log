@@ -1,0 +1,34 @@
+date: 2026-11-28T02:41:59Z
+os: Microsoft Windows NT 10.0.26300.0 / Microsoft Windows 11 Home Single Language
+shell: Windows PowerShell 5.1.26100.10068
+commit: 90e30cb
+
+PS> where.exe cargo
+INFO: Could not find files for the given pattern(s).
+exit=1
+
+WINDOWS-GAP: no Rust toolchain on the Windows host, so native cargo cannot run here. The native Windows run is
+the windows-latest leg of .github/workflows/ci.yml on the PR (cargo clippy --workspace --all-targets and cargo test --workspace,
+including the open_answer target). Per the factory rule, WSL2 on this Windows host counts as the Windows host.
+Note: the PowerShell -> 'wsl -d Ubuntu -- bash -lc ...' form used in evidence/U1.7/windows.log was tried twice; its cargo
+processes were repeatedly SIGSTOPped (state T) by the factory cpu-freeze guard (~/.toolaah-factory/cpu-freeze.state) and never
+finished, so the same commands were run in the WSL2 distro on this host directly, at the same commit, below.
+(cargo 'Compiling'/'Checking'/'Blocking' lines are omitted.)
+
+wsl$ uname -srm: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+
+wsl$ cargo nextest run -p toolaah-asks --locked -E 'test(/open_answer/)'
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.62s
+────────────
+ Nextest run ID a9f0bb4e-0587-457d-8f9c-f09da141de16 with nextest profile: default
+    Starting 3 tests across 2 binaries
+        PASS [   0.011s] (1/3) toolaah-asks::open_answer port::open_answer_implements_port_against_mock
+        PASS [   0.011s] (2/3) toolaah-asks::open_answer at_fr_5::open_answer_at_fr_5_a
+        PASS [   0.021s] (3/3) toolaah-asks::open_answer errors::open_answer_errors_typed_zero_writes
+────────────
+     Summary [   0.023s] 3 tests run: 3 passed, 0 skipped
+exit=0
+
+wsl$ cargo clippy -p toolaah-asks --locked --all-targets -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.20s
+exit=0

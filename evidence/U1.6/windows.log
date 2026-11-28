@@ -1,0 +1,47 @@
+date: 2026-11-28T04:21:34Z
+os: Microsoft Windows NT 10.0.26300.0 / Microsoft Windows 11 Home Single Language
+shell: Windows PowerShell 5.1.26100.10068
+HEAD: 23a412d
+
+PS> where.exe cargo
+INFO: Could not find files for the given pattern(s).
+exit=1
+
+WINDOWS-GAP: no Rust toolchain on Windows host
+(native cargo cannot run; the same commands run in WSL2 from PowerShell below, as in evidence/U0.10/windows.log)
+docker compose db step skipped: no U1.6 test touches a database (mocked Db/Tx/Ledger/SettingRows only)
+(cargo 'Compiling'/'Checking' progress lines omitted)
+
+# RED (same run as evidence/U1.6/linux.log: tests committed in 76f270f before the implementation)
+$ cargo nextest run -p toolaah-settings --locked -E 'test(/settings_store/)'
+error[E0432]: unresolved import `toolaah_settings::settings_store::SettingsStore`
+error[E0432]: unresolved import `toolaah_settings::settings_store::SettingsStore`
+error[E0432]: unresolved imports `toolaah_settings::settings_store::SettingRow`, `toolaah_settings::settings_store::SettingRows`, `toolaah_settings::settings_store::SettingsStore`
+error: could not compile `toolaah-settings` (test "settings_store") due to 3 previous errors
+error: command `/home/dipen/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo '--color=auto' test --no-run '--message-format=json-render-diagnostics' '--package=toolaah-settings' --locked` exited with code 101
+exit=101
+
+# GREEN
+PS> wsl -- bash -lc "cd /mnt/c/toolaah-wt/017-u1-6-m04-toolaah && cargo nextest run -p toolaah-settings --locked -E 'test(/settings_store/)' && cargo clippy -p toolaah-settings --all-targets --locked -- -D warnings"
+(no output: powershell.exe -> wsl.exe interop hung under host load and was stopped by a 400 s timeout, as other jobs' PowerShell->WSL runs on this host did)
+
+Per the toolaah factory rule "WSL2 counts as the Windows host", the GREEN runs below are the same commands on this Windows 11 host's WSL2 at the same HEAD.
+
+$ cargo nextest run -p toolaah-settings --locked -E 'test(/settings_store/)'
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.17s
+────────────
+    Starting 7 tests across 3 binaries (8 tests skipped)
+        PASS [   0.011s] (1/7) toolaah-settings::settings_store snapshot::settings_store_snapshot_unchanged_on_append_or_commit_failure
+        PASS [   0.010s] (2/7) toolaah-settings::settings_store at_fr_96::settings_store_at_fr_96_a
+        PASS [   0.012s] (3/7) toolaah-settings::settings_store snapshot::settings_store_snapshot_updates_after_commit
+        PASS [   0.012s] (4/7) toolaah-settings::settings_store port::settings_store_implements_port_against_mock
+        PASS [   0.013s] (5/7) toolaah-settings::settings_store errors::settings_store_errors_typed_zero_writes
+        PASS [   0.032s] (6/7) toolaah-settings::settings_store snapshot::settings_store_snapshot_concurrent_readers_see_whole_pairs
+        PASS [   0.053s] (7/7) toolaah-settings::settings_store snapshot::settings_store_snapshot_keeps_sets_of_different_keys
+────────────
+     Summary [   0.054s] 7 tests run: 7 passed, 8 skipped
+exit=0
+
+$ cargo clippy -p toolaah-settings --all-targets --locked -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 5.71s
+exit=0

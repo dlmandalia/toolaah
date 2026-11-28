@@ -1,0 +1,64 @@
+date: 2026-11-27T21:55:10Z
+os: Microsoft Windows NT 10.0.26300.0 / Microsoft Windows 11 Home Single Language
+shell: Windows PowerShell 5.1.26100.10068
+commit: 9f63c5f (RED at 3dc090c)
+
+PS> where.exe cargo
+INFO: Could not find files for the given pattern(s).
+exit=1
+
+WINDOWS-GAP: no Rust toolchain on Windows host
+(native cargo cannot run; the commands run in WSL from PowerShell below, as in evidence/U1.7/windows.log.
+ The native Windows run is the windows-latest leg of .github/workflows/ci.yml on the PR.
+ RED runs in a temporary detached worktree at 3dc090c (tests only, before the code), removed afterwards;
+ its 'exit=' is cargo's exit code. In the GREEN and clippy runs 'exit=' is the wsl pipeline's exit code;
+ cargo's own result is the 'test result' and 'Finished' lines.
+ cargo 'Compiling'/'Checking' lines are omitted.)
+
+# RED: tests written first (commit 3dc090c on ca6171d)
+PS> git worktree add --detach /tmp/u136-red 3dc090c
+PS> wsl -d Ubuntu -- bash -lc 'cd /tmp/u136-red && cargo test -p toolaah-do --locked --test approve'
+error[E0432]: unresolved import `toolaah_do::approve::DoApprove`
+ --> crates/toolaah-do/tests/approve/port.rs:4:5
+  |
+4 | use toola...prove;
+  |     ^^^^^...-----
+  |                          |
+  |                          no `DoApprove` in `approve`
+
+error[E0432]: unresolved imports `toolaah_do::approve::ApproveStore`, `toolaah_do::approve::DoApprove`, `toolaah_do::approve::DoRow`
+  --> crates/toolaah-do/tests/approve/main.rs:22:27
+   |
+22 | ...::{ApproveStore, DoApprove, DoRow};
+   |       ^^^^^^^^^^^^  ^^^^^^^^^  ^^^^^ no `DoRow` in `approve`
+   |       |             |
+   |       |             no `DoApprove` in `approve`
+   |       no `ApproveStore` in `approve`
+
+For more information about this error, try `rustc --explain E0432`.
+error: could not compile `toolaah-do` (test "approve") due to 2 previous errors
+exit=101
+
+# GREEN
+PS> Set-Location C:\toolaah-wt\047-u1-36-m16-toolaah
+
+PS> wsl -d Ubuntu --cd /mnt/c/toolaah-wt/047-u1-36-m16-toolaah -- bash -lc 'cargo test -p toolaah-do --locked --test approve approve'
+    Blocking waiting for file lock on build directory
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 11m 50s
+     Running tests/approve/main.rs (/home/dipen/.cargo-target/49/debug/build/toolaah-do/d8fbd9476a21343c/out/approve-d8fbd9476a21343c)
+
+running 6 tests
+test ask_errors::approve_ask_errors_typed_zero_writes ... ok
+test errors::approve_errors_typed_zero_writes ... ok
+test port::approve_implements_port_against_mock ... ok
+test any_member::approve_any_member_two_numbers ... ok
+test at_fr_5_a::approve_at_fr_5_a_ask_then_any_member_approves_sender_audited ... ok
+test twice::approve_twice_returns_stored_ref_no_second_write ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+exit=0
+
+PS> wsl -d Ubuntu --cd /mnt/c/toolaah-wt/047-u1-36-m16-toolaah -- bash -lc 'cargo clippy -p toolaah-do --all-targets --locked -- -D warnings'
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 8.62s
+exit=0

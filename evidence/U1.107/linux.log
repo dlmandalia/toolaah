@@ -1,0 +1,29 @@
+date: 2026-11-27T23:39:53Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS (WSL2)
+rustc: rustc 1.100.0 (0ef1bc386 2026-11-09)
+cargo nextest: cargo-nextest 0.9.152 (26ebeda79 2026-11-13)
+checkout: factory/121-u1-107-m35-toolaah on 052152f + U1.107 working tree (worktree /mnt/c/toolaah-wt/121-u1-107-m35-toolaah)
+compose.test.yml: absent on main; the issue's docker compose step is not needed (fake store, no database)
+MockMetrics: the toolaah-ports 'mock' feature is not enabled as a dev-dependency of toolaah-metrics (Cargo.toml is outside owned_paths), so metrics_implements_port_against_mock covers dyn Metrics with the fake store only
+
+$ cargo nextest run -p toolaah-metrics --locked -E 'test(/metrics/)'
+   Compiling toolaah-metrics v0.1.0 (/mnt/c/toolaah-wt/121-u1-107-m35-toolaah/crates/toolaah-metrics)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 30.79s
+────────────
+ Nextest run ID 98800bd9-3828-4c3e-be94-b81f7a8cb94f with nextest profile: default
+    Starting 6 tests across 2 binaries
+        PASS [   0.109s] (1/6) toolaah-metrics::metrics metrics::metrics_errors_typed_zero_writes
+        PASS [   0.148s] (2/6) toolaah-metrics::metrics metrics::at_nfr_7_a
+        PASS [   0.171s] (3/6) toolaah-metrics::metrics metrics::at_nfr_1_a
+        PASS [   0.175s] (4/6) toolaah-metrics::metrics metrics::at_nfr_19_a
+        PASS [   0.214s] (5/6) toolaah-metrics::metrics metrics::at_nfr_2_a
+        PASS [   0.233s] (6/6) toolaah-metrics::metrics metrics::metrics_implements_port_against_mock
+────────────
+     Summary [   0.254s] 6 tests run: 6 passed, 0 skipped
+
+exit=0
+
+$ cargo clippy -p toolaah-metrics --all-targets --locked -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 38.13s
+
+exit=0

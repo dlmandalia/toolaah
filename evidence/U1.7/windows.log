@@ -1,0 +1,39 @@
+date: 2026-11-27T20:51:02Z
+os: Microsoft Windows NT 10.0.26300.0 / Microsoft Windows 11 Home Single Language
+shell: Windows PowerShell 5.1.26100.10068
+commit: cce9bda
+
+PS> where.exe cargo
+INFO: Could not find files for the given pattern(s).
+exit=1
+
+WINDOWS-GAP: no Rust toolchain on Windows host
+(native cargo cannot run; the commands run in WSL from PowerShell below, as in evidence/U0.10/windows.log and
+ evidence/U1.82/windows.log. The native Windows run is the windows-latest leg of .github/workflows/ci.yml on the PR,
+ which runs cargo clippy --workspace --all-targets and cargo test --workspace, including the party_service target.
+ cargo nextest is not installed; 'cargo test -p toolaah-party --test party_service party_service' selects the same four tests.
+ cargo 'Compiling'/'Checking' lines are omitted.)
+
+PS> Set-Location C:\toolaah-wt\018-u1-7-m05-toolaah
+
+PS> wsl -d Ubuntu --cd /mnt/c/toolaah-wt/018-u1-7-m05-toolaah -- bash -lc 'cargo test -p toolaah-party --locked --test party_service party_service'
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2m 31s
+     Running tests/party_service/main.rs (target/debug/build/toolaah-party/f5a90998eb8c4b19/out/party_service-f5a90998eb8c4b19)
+
+running 4 tests
+test port::party_service_implements_port_against_mock ... ok
+test at_fr_4::party_service_at_fr_4_a ... ok
+test at_fr_105::party_service_at_fr_105_a ... ok
+test errors::party_service_errors_typed_zero_writes ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+exit=0
+
+PS> wsl -d Ubuntu --cd /mnt/c/toolaah-wt/018-u1-7-m05-toolaah -- bash -lc 'cargo clippy -p toolaah-party --all-targets --locked -- -D warnings'
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1m 38s
+exit=0
+

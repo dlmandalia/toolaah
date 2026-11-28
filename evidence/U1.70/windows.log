@@ -1,0 +1,37 @@
+date: 2026-11-28T05:46:54Z
+os: Microsoft Windows NT 10.0.26300.0 / Microsoft Windows 11 Home Single Language
+shell: Windows PowerShell 5.1.26100.10068
+
+PS> where.exe cargo
+where.exe : INFO: Could not find files for the given pattern(s).
+At line:1 char:278
++ ... n.ToString(); ""; "PS> where.exe cargo"; where.exe cargo 2>&1 | Out-S ...
++                                              ~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (INFO: Could not...ven pattern(s).:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+exit=1
+
+WINDOWS-GAP: no Rust toolchain on the Windows host; the same commands run in WSL2 from PowerShell (WSL2 counts as the Windows host; same convention as evidence/U1.69/windows.log).
+
+PS> wsl -d Ubuntu -- bash -lc 'bash /tmp/u170/run.sh'
+(run.sh: cd /mnt/c/toolaah-wt/082-u1-70-m27-toolaah, then the issue's nextest and clippy commands; Compiling/Checking lines filtered; exit = cargo's)
+$ cargo nextest run -p toolaah-sheet -E 'test(/rollback/)'
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 23.27s
+────────────
+ Nextest run ID b5d5b6fc-0731-4013-a0dc-a8d42ee875cd with nextest profile: default
+    Starting 4 tests across 4 binaries (9 tests skipped)
+        PASS [   0.118s] (1/4) toolaah-sheet::rollback rollback_implements_port_against_mock
+        PASS [   0.118s] (2/4) toolaah-sheet::rollback rollback_errors_typed_zero_writes
+        PASS [   0.118s] (3/4) toolaah-sheet::rollback rollback_at_fr_107_a_zero_lost_events
+        PASS [   0.134s] (4/4) toolaah-sheet::rollback rollback_batches_at_most_500_rows
+────────────
+     Summary [   0.135s] 4 tests run: 4 passed, 9 skipped
+exit=0
+
+$ cargo clippy -p toolaah-sheet --all-targets -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 48.37s
+exit=0
+overall exit=0
+PS exit=0

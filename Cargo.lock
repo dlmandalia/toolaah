@@ -92,6 +92,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "arc-swap"
+version = "1.9.5"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "84a22b5d51209f6de83d37a0b33d320acb8da88823e42a94c075140708f032a5"
+dependencies = [
+ "rustversion",
+]
+
+[[package]]
 name = "arrayref"
 version = "0.3.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3787,6 +3796,8 @@ dependencies = [
  "serde_json",
  "sha2 0.11.2",
  "tokio",
+ "toolaah-ports",
+ "toolaah-types",
 ]
 
 [[package]]
@@ -3796,6 +3807,9 @@ dependencies = [
  "async-trait",
  "mockall",
  "tokio",
+ "toolaah-clock",
+ "toolaah-ports",
+ "toolaah-types",
 ]
 
 [[package]]
@@ -3807,6 +3821,8 @@ dependencies = [
  "criterion",
  "dhat",
  "proptest",
+ "toolaah-ports",
+ "toolaah-types",
 ]
 
 [[package]]
@@ -3820,6 +3836,8 @@ dependencies = [
  "serde",
  "serde_json",
  "tokio",
+ "toolaah-ports",
+ "toolaah-types",
  "tower",
 ]
 
@@ -3829,7 +3847,13 @@ version = "0.1.0"
 dependencies = [
  "async-trait",
  "mockall",
+ "toolaah-ports",
+ "toolaah-types",
 ]
+
+[[package]]
+name = "toolaah-clock"
+version = "0.1.0"
 
 [[package]]
 name = "toolaah-commodity"
@@ -3837,6 +3861,8 @@ version = "0.1.0"
 dependencies = [
  "async-trait",
  "mockall",
+ "toolaah-ports",
+ "toolaah-types",
 ]
 
 [[package]]
@@ -3847,6 +3873,8 @@ dependencies = [
  "axum",
  "mockall",
  "tokio",
+ "toolaah-ports",
+ "toolaah-types",
 ]
 
 [[package]]
@@ -3857,6 +3885,8 @@ dependencies = [
  "mockall",
  "sqlx",
  "tokio",
+ "toolaah-ports",
+ "toolaah-types",
 ]
 
 [[package]]
@@ -3865,6 +3895,8 @@ version = "0.1.0"
 dependencies = [
  "async-trait",
  "mockall",
+ "toolaah-ports",
+ "toolaah-types",
 ]
 
 [[package]]
@@ -3873,6 +3905,8 @@ version = "0.1.0"
 dependencies = [
  "async-trait",
  "mockall",
+ "toolaah-ports",
+ "toolaah-types",
 ]
 
 [[package]]
@@ -3882,6 +3916,8 @@ dependencies = [
  "async-trait",
  "mockall",
  "sha2 0.11.2",
+ "toolaah-ports",
+ "toolaah-types",
 ]
 
 [[package]]
@@ -3895,6 +3931,8 @@ dependencies = [
  "arrayvec",
  "async-trait",
  "mockall",
+ "toolaah-ports",
+ "toolaah-types",
 ]
 
 [[package]]
@@ -3906,6 +3944,8 @@ dependencies = [
  "mockall",
  "sha2 0.11.2",
  "tokio",
+ "toolaah-ports",
+ "toolaah-types",
 ]
 
 [[package]]
@@ -3919,6 +3959,8 @@ dependencies = [
  "pdf-extract",
  "proptest",
  "regex",
+ "toolaah-ports",
+ "toolaah-types",
 ]
 
 [[package]]
@@ -3929,6 +3971,8 @@ dependencies = [
  "bumpalo",
  "mockall",
  "sha2 0.11.2",
+ "toolaah-ports",
+ "toolaah-types",
 ]
 
 [[package]]
@@ -3937,6 +3981,8 @@ version = "0.1.0"
 dependencies = [
  "async-trait",
  "mockall",
+ "toolaah-ports",
+ "toolaah-types",
 ]
 
 [[package]]
@@ -3945,6 +3991,8 @@ version = "0.1.0"
 dependencies = [
  "async-trait",
  "mockall",
+ "toolaah-ports",
+ "toolaah-types",
 ]
 
 [[package]]
@@ -3953,7 +4001,11 @@ version = "0.1.0"
 dependencies = [
  "async-trait",
  "mockall",
+ "serde_json",
  "tokio",
+ "toolaah-clock",
+ "toolaah-ports",
+ "toolaah-types",
 ]
 
 [[package]]
@@ -3962,6 +4014,19 @@ version = "0.1.0"
 dependencies = [
  "async-trait",
  "mockall",
+ "toolaah-ports",
+ "toolaah-types",
+]
+
+[[package]]
+name = "toolaah-ports"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "mockall",
+ "smallvec",
+ "toolaah-clock",
+ "toolaah-types",
 ]
 
 [[package]]
@@ -3972,6 +4037,8 @@ dependencies = [
  "criterion",
  "dhat",
  "proptest",
+ "toolaah-ports",
+ "toolaah-types",
 ]
 
 [[package]]
@@ -3981,6 +4048,8 @@ dependencies = [
  "async-trait",
  "mockall",
  "tokio",
+ "toolaah-ports",
+ "toolaah-types",
 ]
 
 [[package]]
@@ -3989,6 +4058,8 @@ version = "0.1.0"
 dependencies = [
  "async-trait",
  "mockall",
+ "toolaah-ports",
+ "toolaah-types",
 ]
 
 [[package]]
@@ -3996,11 +4067,15 @@ name = "toolaah-render"
 version = "0.1.0"
 dependencies = [
  "bumpalo",
+ "calamine",
  "criterion",
  "dhat",
  "proptest",
  "rust_xlsxwriter",
  "serde",
+ "serde_json",
+ "toolaah-ports",
+ "toolaah-types",
  "typst",
  "typst-pdf",
 ]
@@ -4009,10 +4084,15 @@ dependencies = [
 name = "toolaah-settings"
 version = "0.1.0"
 dependencies = [
+ "arc-swap",
  "async-trait",
  "mockall",
  "serde",
  "serde_json",
+ "toml",
+ "toolaah-clock",
+ "toolaah-ports",
+ "toolaah-types",
 ]
 
 [[package]]
@@ -4021,6 +4101,8 @@ version = "0.1.0"
 dependencies = [
  "async-trait",
  "mockall",
+ "toolaah-ports",
+ "toolaah-types",
 ]
 
 [[package]]
@@ -4030,6 +4112,8 @@ dependencies = [
  "async-trait",
  "mockall",
  "smallvec",
+ "toolaah-ports",
+ "toolaah-types",
 ]
 
 [[package]]
@@ -4039,6 +4123,8 @@ dependencies = [
  "criterion",
  "dhat",
  "proptest",
+ "toolaah-ports",
+ "toolaah-types",
 ]
 
 [[package]]
@@ -4048,7 +4134,13 @@ dependencies = [
  "async-trait",
  "bumpalo",
  "mockall",
+ "toolaah-ports",
+ "toolaah-types",
 ]
+
+[[package]]
+name = "toolaah-types"
+version = "0.1.0"
 
 [[package]]
 name = "toolaah-vault"
@@ -4056,6 +4148,8 @@ version = "0.1.0"
 dependencies = [
  "async-trait",
  "mockall",
+ "toolaah-ports",
+ "toolaah-types",
 ]
 
 [[package]]
@@ -4065,6 +4159,8 @@ dependencies = [
  "async-trait",
  "mockall",
  "tokio",
+ "toolaah-ports",
+ "toolaah-types",
 ]
 
 [[package]]
@@ -4077,6 +4173,8 @@ dependencies = [
  "dhat",
  "proptest",
  "regex",
+ "toolaah-ports",
+ "toolaah-types",
 ]
 
 [[package]]

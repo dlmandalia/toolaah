@@ -1,0 +1,6 @@
+# Fixture reference for the latest drill.
+ledger_last_seq=42
+ledger_last_hash=9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08
+flush_lsn=0/3000060
+rows.orders=1200
+rows.ledger_events=4242
