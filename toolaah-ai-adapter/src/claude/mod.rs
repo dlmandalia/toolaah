@@ -57,7 +57,11 @@ pub struct Failure {
 
 impl fmt::Display for Failure {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "{:?} after {} ms: {}", self.outcome, self.ms, self.reason)
+        write!(
+            f,
+            "{:?} after {} ms: {}",
+            self.outcome, self.ms, self.reason
+        )
     }
 }
 
@@ -159,14 +163,23 @@ impl ClaudeProvider {
             reason,
         };
         if start >= deadline {
-            return Err(fail(AttemptOutcome::Timeout, "deadline passed before spawn"));
+            return Err(fail(
+                AttemptOutcome::Timeout,
+                "deadline passed before spawn",
+            ));
         }
         let cmd = CliCommand {
             program: self.program.clone(),
-            args: ["-p", "--model", self.model.as_str(), "--output-format", "json"]
-                .into_iter()
-                .map(str::to_owned)
-                .collect(),
+            args: [
+                "-p",
+                "--model",
+                self.model.as_str(),
+                "--output-format",
+                "json",
+            ]
+            .into_iter()
+            .map(str::to_owned)
+            .collect(),
             stdin,
         };
         let Ok(process) = self.launcher.spawn(cmd) else {
@@ -283,11 +296,7 @@ struct Envelope {
 }
 
 /// Maps a finished run to the JSON object text or a failure (spec Req 8).
-fn judge(
-    ok: bool,
-    stdout: &[u8],
-    stderr: &[u8],
-) -> Result<String, (AttemptOutcome, &'static str)> {
+fn judge(ok: bool, stdout: &[u8], stderr: &[u8]) -> Result<String, (AttemptOutcome, &'static str)> {
     let limited = is_limit(stdout) || is_limit(stderr);
     if !ok {
         return Err(if limited {

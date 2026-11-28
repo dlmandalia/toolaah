@@ -74,7 +74,10 @@ mod claude {
         let launcher = FakeLauncher::new(&clock);
         launcher.push(Script::ok(envelope(false, GOOD)));
         let mut providers: HashMap<String, Arc<dyn Provider>> = HashMap::new();
-        providers.insert(PROVIDER_NAME.to_owned(), Arc::new(provider(&clock, &launcher)));
+        providers.insert(
+            PROVIDER_NAME.to_owned(),
+            Arc::new(provider(&clock, &launcher)),
+        );
 
         let step = providers.get("claude:haiku").cloned();
         let Some(step) = step else {
@@ -125,9 +128,15 @@ mod claude {
             let debug = format!("{f:?}");
             let display = f.to_string();
             for shown in [&debug, &display] {
-                assert!(!shown.contains(&secret), "failure leaks the sentinel: {shown}");
+                assert!(
+                    !shown.contains(&secret),
+                    "failure leaks the sentinel: {shown}"
+                );
                 assert!(!shown.contains(PROMPT), "failure leaks the prompt: {shown}");
-                assert!(!shown.contains("urea"), "failure leaks message text: {shown}");
+                assert!(
+                    !shown.contains("urea"),
+                    "failure leaks message text: {shown}"
+                );
             }
             assert_eq!(launcher.live(), 0);
         }
@@ -141,7 +150,10 @@ mod claude {
                 "```json\n{ \"intent\": \"buy\",\n  \"qty\": 5 }\n```\n".to_owned(),
                 Duration::from_millis(870),
             ),
-            ("```\n{\"intent\":\"buy\",\"qty\":5}\n```".to_owned(), Duration::ZERO),
+            (
+                "```\n{\"intent\":\"buy\",\"qty\":5}\n```".to_owned(),
+                Duration::ZERO,
+            ),
         ];
         for (result, took) in cases {
             let clock = FakeClock::new();
@@ -203,10 +215,17 @@ mod claude {
         .await;
         fails_then_recovers(Script::ok(envelope(true, "boom")), AttemptOutcome::Error).await;
         fails_then_recovers(Script::ok(envelope(false, "[1]")), AttemptOutcome::Invalid).await;
-        fails_then_recovers(Script::ok(envelope(false, "\"x\"")), AttemptOutcome::Invalid).await;
+        fails_then_recovers(
+            Script::ok(envelope(false, "\"x\"")),
+            AttemptOutcome::Invalid,
+        )
+        .await;
         fails_then_recovers(Script::ok(envelope(false, "{")), AttemptOutcome::Invalid).await;
-        fails_then_recovers(Script::ok("plain text, not an envelope"), AttemptOutcome::Invalid)
-            .await;
+        fails_then_recovers(
+            Script::ok("plain text, not an envelope"),
+            AttemptOutcome::Invalid,
+        )
+        .await;
         fails_then_recovers(Script::ok(r#"{"is_error":false}"#), AttemptOutcome::Invalid).await;
         fails_then_recovers(
             Script::ok(vec![b' '; MAX_STDOUT_BYTES + 1]),
@@ -240,7 +259,10 @@ mod claude {
         assert_eq!(launcher.kills(), 1);
         assert_eq!(launcher.live(), 0);
         launcher.push(Script::ok(envelope(false, GOOD)));
-        expect_ok(p.call(PROMPT, Mono::from_duration(Duration::from_secs(60))).await);
+        expect_ok(
+            p.call(PROMPT, Mono::from_duration(Duration::from_secs(60)))
+                .await,
+        );
 
         // A deadline already passed: no spawn at all.
         let clock = FakeClock::new();
