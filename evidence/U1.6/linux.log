@@ -1,0 +1,74 @@
+date: 2026-11-28T03:48:55Z
+uname -a: Linux prediator 6.6.87.2-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Thu Jun  5 18:30:46 UTC 2025 x86_64 x86_64 x86_64 GNU/Linux
+cargo --version: cargo 1.100.0 (3acc79c0c 2026-11-05)
+
+(cargo 'Compiling'/'Checking' progress lines are omitted in this log)
+# RED: tests written first; src/settings_store/mod.rs is still the U0.9 stub
+$ cargo nextest run -p toolaah-settings --locked -E 'test(/settings_store/)'
+error[E0432]: unresolved import `toolaah_settings::settings_store::SettingsStore`
+ --> crates/toolaah-settings/tests/settings_store/errors.rs:7:5
+  |
+7 | use toolaah_settings::settings_store::SettingsStore;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^-------------
+  |                                       |
+  |                                       no `SettingsStore` in `settings_store`
+
+error[E0432]: unresolved import `toolaah_settings::settings_store::SettingsStore`
+  --> crates/toolaah-settings/tests/settings_store/snapshot.rs:14:5
+   |
+14 | use toolaah_settings::settings_store::SettingsStore;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^-------------
+   |                                       |
+   |                                       no `SettingsStore` in `settings_store`
+
+error[E0432]: unresolved imports `toolaah_settings::settings_store::SettingRow`, `toolaah_settings::settings_store::SettingRows`, `toolaah_settings::settings_store::SettingsStore`
+  --> crates/toolaah-settings/tests/settings_store/main.rs:24:40
+   |
+24 | use toolaah_settings::settings_store::{SettingRow, SettingRows, SettingsStore};
+   |                                        ^^^^^^^^^^  ^^^^^^^^^^^  ^^^^^^^^^^^^^ no `SettingsStore` in `settings_store`
+   |                                        |           |
+   |                                        |           no `SettingRows` in `settings_store`
+   |                                        no `SettingRow` in `settings_store`
+
+For more information about this error, try `rustc --explain E0432`.
+error: could not compile `toolaah-settings` (test "settings_store") due to 3 previous errors
+warning: unused dependency `arc-swap`
+ --> crates/toolaah-settings/Cargo.toml:8:1
+  |
+8 | arc-swap = { workspace = true }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `arc-swap`
+warning: unused dependency `serde_json`
+  --> crates/toolaah-settings/Cargo.toml:15:1
+   |
+15 | serde_json = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `serde_json`
+help: to still use for development builds, move to `dev-dependencies`
+warning: `toolaah-settings` (manifest) generated 2 warnings
+error: command `/home/dipen/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo '--color=auto' test --no-run '--message-format=json-render-diagnostics' '--package=toolaah-settings' --locked` exited with code 101
+exit=101
+
+# GREEN: implementation added (HEAD 23a412d)
+docker compose db step skipped: no U1.6 test touches a database (mocked Db/Tx/Ledger/SettingRows only)
+$ cargo nextest run -p toolaah-settings --locked -E 'test(/settings_store/)'
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 8.86s
+────────────
+    Starting 7 tests across 3 binaries (8 tests skipped)
+        PASS [   0.022s] (1/7) toolaah-settings::settings_store port::settings_store_implements_port_against_mock
+        PASS [   0.022s] (2/7) toolaah-settings::settings_store errors::settings_store_errors_typed_zero_writes
+        PASS [   0.024s] (3/7) toolaah-settings::settings_store snapshot::settings_store_snapshot_unchanged_on_append_or_commit_failure
+        PASS [   0.031s] (4/7) toolaah-settings::settings_store at_fr_96::settings_store_at_fr_96_a
+        PASS [   0.035s] (5/7) toolaah-settings::settings_store snapshot::settings_store_snapshot_updates_after_commit
+        PASS [   0.056s] (6/7) toolaah-settings::settings_store snapshot::settings_store_snapshot_concurrent_readers_see_whole_pairs
+        PASS [   0.058s] (7/7) toolaah-settings::settings_store snapshot::settings_store_snapshot_keeps_sets_of_different_keys
+────────────
+     Summary [   0.062s] 7 tests run: 7 passed, 8 skipped
+exit=0
+
+$ cargo clippy -p toolaah-settings --all-targets --locked -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 6.27s
+exit=0
