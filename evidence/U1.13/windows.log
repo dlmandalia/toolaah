@@ -1,54 +1,45 @@
-date: 2026-11-27T20:57:02Z
+date: 2026-11-27T23:31:37Z
 os: Microsoft Windows NT 10.0.26300.0 / Microsoft Windows 11 Home Single Language
-shell: Windows PowerShell 5.1.26100.10068 (pwsh 7 is not installed on this host)
+shell: Windows PowerShell 5.1.26100.10068
 
 PS> where.exe cargo
 INFO: Could not find files for the given pattern(s).
 exit=1
 
 WINDOWS-GAP: no Rust toolchain on Windows host
-(native cargo cannot run; the same commands run in WSL from PowerShell below, as in evidence/U1.81/windows.log.
- cargo nextest is not installed either; 'cargo test -p toolaah-tax --test tax' selects the same tax::tax_* tests)
+(native cargo cannot run; the AC commands run in WSL2 launched from PowerShell, as in round 2 and evidence/U1.81/windows.log)
+commit: 9b11363 (branch merged with origin/main 052152f)
 
-PS> wsl -d Ubuntu -- bash -lc 'cd /mnt/c/toolaah-wt/024-u1-13-m08-toolaah && cargo test -p toolaah-tax --locked --test tax 2>&1'
+PS> wsl.exe -e bash -lc "cd /mnt/c/toolaah-wt/024-u1-13-m08-toolaah && cargo nextest run -p toolaah-tax --locked -E 'test(/tax/)'"
     Blocking waiting for file lock on package cache
-error[E0432]: unresolved import `toolaah_ports::MockTax`
- --> crates/toolaah-tax/tests/tax/main.rs:6:25
-  |
-6 | ...::{MockTax, S...
-  |       ^^^^^^^ no `MockTax` in the root
-
-For more information about this error, try `rustc --explain E0432`.
-error: could not compile `toolaah-tax` (test "tax") due to 1 previous error
-exit=101
-
-PS> wsl -d Ubuntu -- bash -lc 'cd /mnt/c/toolaah-wt/024-u1-13-m08-toolaah && cargo clippy -p toolaah-tax --locked --all-targets -- -D warnings 2>&1'
-error[E0432]: unresolved import `toolaah_ports::MockTax`
- --> crates/toolaah-tax/tests/tax/main.rs:6:25
-  |
-6 | ...::{MockTax, S...
-  |       ^^^^^^^ no `MockTax` in the root
-
-For more information about this error, try `rustc --explain E0432`.
-error: could not compile `toolaah-tax` (test "tax") due to 1 previous error
-exit=101
-
-PS> wsl -d Ubuntu -- bash -lc 'cd /mnt/c/toolaah-wt/024-u1-13-m08-toolaah && cargo test -p toolaah-tax --locked --features toolaah-ports/mock --test tax 2>&1'
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 4m 28s
-     Running tests/tax/main.rs (target/debug/build/toolaah-tax/bc86ede252117cba/out/tax-bc86ede252117cba)
-
-running 5 tests
-test tax::tax_at_fr_59_a ... ok
-test tax::tax_errors_typed_zero_writes ... ok
-test tax::tax_implements_port_against_mock ... ok
-test tax::tax_proptest_no_panic ... ok
-test tax::tax_proptest_valid_rate_always_ok ... ok
-
-test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
-
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+   Compiling mockall v0.15.0
+   Compiling toolaah-ports v0.1.0 (/mnt/c/toolaah-wt/024-u1-13-m08-toolaah/contracts/ports)
+   Compiling toolaah-tax v0.1.0 (/mnt/c/toolaah-wt/024-u1-13-m08-toolaah/crates/toolaah-tax)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5m 30s
+────────────
+ Nextest run ID 29c43545-3e9c-440c-b38c-eb12da8ab039 with nextest profile: default
+    Starting 5 tests across 2 binaries
+        PASS [   0.532s] (1/5) toolaah-tax::tax tax::tax_errors_typed_zero_writes
+        PASS [   0.533s] (2/5) toolaah-tax::tax tax::tax_at_fr_59_a
+        PASS [   0.543s] (3/5) toolaah-tax::tax tax::tax_implements_port_against_mock
+        PASS [   0.633s] (4/5) toolaah-tax::tax tax::tax_proptest_no_panic
+        PASS [   0.691s] (5/5) toolaah-tax::tax tax::tax_proptest_valid_rate_always_ok
+────────────
+     Summary [   0.693s] 5 tests run: 5 passed, 0 skipped
 exit=0
 
-PS> wsl -d Ubuntu -- bash -lc 'cd /mnt/c/toolaah-wt/024-u1-13-m08-toolaah && cargo clippy -p toolaah-tax --locked --all-targets --features toolaah-ports/mock -- -D warnings 2>&1'
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2m 41s
+PS> wsl.exe -e bash -lc "cd /mnt/c/toolaah-wt/024-u1-13-m08-toolaah && cargo clippy -p toolaah-tax --locked --all-targets -- -D warnings"
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Checking toolaah-types v0.1.0 (/mnt/c/toolaah-wt/024-u1-13-m08-toolaah/contracts/types)
+   Compiling toolaah-tax v0.1.0 (/mnt/c/toolaah-wt/024-u1-13-m08-toolaah/crates/toolaah-tax)
+    Checking toolaah-clock v0.1.0 (/mnt/c/toolaah-wt/024-u1-13-m08-toolaah/contracts/clock)
+    Checking toolaah-ports v0.1.0 (/mnt/c/toolaah-wt/024-u1-13-m08-toolaah/contracts/ports)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2m 52s
 exit=0
-
