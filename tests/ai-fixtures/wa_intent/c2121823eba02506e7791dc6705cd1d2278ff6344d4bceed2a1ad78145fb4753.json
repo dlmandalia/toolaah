@@ -1,0 +1,27 @@
+{
+  "outcome": "ok",
+  "json": {
+    "kind": "mcx_fix",
+    "side": null,
+    "party_raw": null,
+    "party_match": null,
+    "commodity": "silver",
+    "qty": null,
+    "unit": null,
+    "peti": null,
+    "premium": null,
+    "mcx": null,
+    "gst_incl_price": null,
+    "price_type": null,
+    "fix_lines": [],
+    "total_mode": null,
+    "delivery_hint": null,
+    "is_limit_order": false,
+    "reply_to_msg_id": null,
+    "confidence": 0.0,
+    "unsure_fields": [
+      "mcx"
+    ]
+  },
+  "delay_ms": 800
+}

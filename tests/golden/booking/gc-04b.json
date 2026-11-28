@@ -1,0 +1,88 @@
+{
+  "id": "GC-04b",
+  "fr": [
+    "FR-101"
+  ],
+  "at_ids": [],
+  "source": "07-test-plan.md §3 GC-04b",
+  "path": "code",
+  "chat_line": [
+    "L30 2 peti -1100 Chintamani",
+    "L31-32 1 peti -1000 Chintamani (x2)",
+    "L33 Mcx price 3 peti - 177008 , 1 peti - 176500"
+  ],
+  "wa_msg_json": [
+    {
+      "event": "message",
+      "device_id": "628000000000@s.whatsapp.net",
+      "payload": {
+        "id": "GC04B-M1",
+        "chat_id": "120363000000000000@g.us",
+        "from": "919800000134@s.whatsapp.net",
+        "from_name": "LKS member",
+        "timestamp": "2026-11-25T05:46:00Z",
+        "is_from_me": false,
+        "body": "2 peti -1100 Chintamani"
+      }
+    },
+    {
+      "event": "message",
+      "device_id": "628000000000@s.whatsapp.net",
+      "payload": {
+        "id": "GC04B-M2",
+        "chat_id": "120363000000000000@g.us",
+        "from": "919800000134@s.whatsapp.net",
+        "from_name": "LKS member",
+        "timestamp": "2026-11-25T05:47:00Z",
+        "is_from_me": false,
+        "body": "2 peti -1000 Chintamani"
+      }
+    },
+    {
+      "event": "message",
+      "device_id": "628000000000@s.whatsapp.net",
+      "payload": {
+        "id": "GC04B-M3",
+        "chat_id": "120363000000000000@g.us",
+        "from": "919800000134@s.whatsapp.net",
+        "from_name": "LKS member",
+        "timestamp": "2026-11-25T05:48:00Z",
+        "is_from_me": false,
+        "body": "Mcx price 3 peti - 177008 , 1 peti - 176500",
+        "replied_to_id": "GC04B-M1",
+        "quoted_body": "2 peti -1100 Chintamani"
+      }
+    }
+  ],
+  "expect": {
+    "writes": 2,
+    "asks": 1,
+    "reply_re": null,
+    "eyes": true
+  },
+  "given": {
+    "isolated": true,
+    "clock_from_msg_ts": true,
+    "no_prior_trade_for": "CHINTAMANI"
+  },
+  "want": {
+    "trades": [
+      {
+        "party": "CHINTAMANI",
+        "peti": 2,
+        "premium_inr_per_kg": "-1100",
+        "mcx_inr_per_kg": null,
+        "date": "25-11-2026"
+      },
+      {
+        "party": "CHINTAMANI",
+        "peti": 2,
+        "premium_inr_per_kg": "-1000",
+        "mcx_inr_per_kg": null,
+        "date": "25-11-2026"
+      }
+    ],
+    "fix_applied": false
+  },
+  "note": "L31+L32 (1@-1000 twice) are one 2@-1000 booking so the case has no NFR-25 duplicate hold; open stays 4 peti at two premiums, so the fix asks and writes nothing. writes = the 2 openers. Dated 25-11 so L30 here does not share NFR-25 keys with GC-01a (24-11)."
+}

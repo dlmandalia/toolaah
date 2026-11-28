@@ -1,0 +1,25 @@
+{
+  "outcome": "ok",
+  "json": {
+    "kind": "other",
+    "side": "buy",
+    "party_raw": null,
+    "party_match": null,
+    "commodity": "silver",
+    "qty": null,
+    "unit": null,
+    "peti": 4,
+    "premium": null,
+    "mcx": null,
+    "gst_incl_price": null,
+    "price_type": null,
+    "fix_lines": [],
+    "total_mode": null,
+    "delivery_hint": null,
+    "is_limit_order": true,
+    "reply_to_msg_id": null,
+    "confidence": 1.0,
+    "unsure_fields": []
+  },
+  "delay_ms": 800
+}

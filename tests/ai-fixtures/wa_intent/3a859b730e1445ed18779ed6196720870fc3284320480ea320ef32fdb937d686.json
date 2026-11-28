@@ -1,0 +1,25 @@
+{
+  "outcome": "ok",
+  "json": {
+    "kind": "booking",
+    "side": "sell",
+    "party_raw": "Chintamani",
+    "party_match": "CHINTAMANI",
+    "commodity": "silver",
+    "qty": null,
+    "unit": null,
+    "peti": 2,
+    "premium": "-100000",
+    "mcx": null,
+    "gst_incl_price": null,
+    "price_type": "UNFIXED_MCX_LATER",
+    "fix_lines": [],
+    "total_mode": null,
+    "delivery_hint": null,
+    "is_limit_order": false,
+    "reply_to_msg_id": null,
+    "confidence": 1.0,
+    "unsure_fields": []
+  },
+  "delay_ms": 800
+}
