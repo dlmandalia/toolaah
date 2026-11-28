@@ -1,15 +1,35 @@
-date: 2026-11-28T15:53:48Z
+date: 2026-11-28T17:51:51Z
 os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 (Ubuntu 24.04.4 LTS, WSL2)
 node: v22.23.5  npm: 10.9.9
-commit: 5995661 (git archive of toolaah-ui/ and contracts/fixtures/endpoints/ into the Linux ext4 dir below; npm ci there)
-cwd: /home/dipen/.toolaah-factory/tmp/104/u191-linux
-load: 31.49 36.32 44.84 4/878 1015707
-note: same commit run in the worktree on /mnt/c hit vitest 'Timeout waiting for worker to respond' (60 s) while the host load average was 40-77
-      from other factory jobs; one /mnt/c run passed 20/20. The ext4 copy avoids the 9p file I/O, as the Windows log uses a native copy.
+commit: f0fb564 (git archive of toolaah-ui/ and contracts/fixtures/endpoints/ into the Linux ext4 dir below; npm ci there)
+cwd: /home/dipen/.toolaah-factory/tmp/105/u191-linux
+load: 27.32 36.41 38.71 8/907 1471290
+note: runs on the worktree under /mnt/c hit vitest 'Timeout waiting for worker to respond' (60 s) under host load from other
+      factory jobs, so these runs use an ext4 copy of the exact commit (no 9p file I/O), as the Windows log uses a native copy.
+
+## RED: tests-only commit ead6bc9 (format through src/lib, before the screen used it)
+
+$ npm --prefix toolaah-ui test -- bookings_list   (filtered to result lines)
+     × shows net with the lib formatMoney: Indian grouping, paise only when non-zero, U+2212 minus 112ms
+     × shows qty with the lib formatQty in the row's unit at 4 places 20ms
+     × shows pricing type with the lib pricingName 17ms
+     × rejects an i64 string outside i64 as a typed parse error instead of throwing at render 5ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+Expected: "−₹1,000"
+Received: "-₹1,000.00"
+Expected: "1,23,45,678.0000kg"
+Received: "12345678.0000 kg"
+Expected: "Fixed (MCX)"
+Received: "Fixed MCX"
+ Test Files  1 failed | 1 passed (2)
+      Tests  4 failed | 17 passed (21)
+exit=1
+
+## GREEN: f0fb564
 
 $ npm --prefix toolaah-ui ci --prefer-offline
 
-added 132 packages, and audited 133 packages in 17s
+added 132 packages, and audited 133 packages in 10s
 
 21 packages are looking for funding
   run `npm fund` for details
@@ -23,13 +43,13 @@ $ npm --prefix toolaah-ui test -- bookings_list
 > vitest run bookings_list
 
 
- RUN  v5.1.2 /home/dipen/.toolaah-factory/tmp/104/u191-linux/toolaah-ui
+ RUN  v5.1.2 /home/dipen/.toolaah-factory/tmp/105/u191-linux/toolaah-ui
 
 
  Test Files  2 passed (2)
-      Tests  20 passed (20)
-   Start at  15:54:06
-   Duration  2.16s (environment 53%, tests 19%, transform 17%, import 11%, worker 1%)
+      Tests  21 passed (21)
+   Start at  17:53:19
+   Duration  1.17s (environment 38%, import 21%, transform 21%, tests 20%, worker 1%)
 
 exit=0
 
@@ -39,33 +59,34 @@ $ npm --prefix toolaah-ui test -- bookings_list --reporter=verbose
 > vitest run bookings_list --reporter=verbose
 
 
- RUN  v5.1.2 /home/dipen/.toolaah-factory/tmp/104/u191-linux/toolaah-ui
+ RUN  v5.1.2 /home/dipen/.toolaah-factory/tmp/105/u191-linux/toolaah-ui
 
- ✓ tests/bookings_list/format.test.ts > bookings_list format (string maths on i64) > formats paise with Indian grouping and two decimals 6ms
- ✓ tests/bookings_list/format.test.ts > bookings_list format (string maths on i64) > keeps every digit of a large i64 without float loss 1ms
- ✓ tests/bookings_list/format.test.ts > bookings_list format (string maths on i64) > formats qty at 1e-4 with its unit 1ms
- ✓ tests/bookings_list/bookings_list.test.tsx > AT-FR-7-a > marks rows missing counterparty or price INCOMPLETE, first, with — for missing cells 109ms
- ✓ tests/bookings_list/bookings_list.test.tsx > AT-FR-68-a > shows MCX without premium as INCOMPLETE awaiting premium with — for allotment, DO and net 21ms
- ✓ tests/bookings_list/bookings_list.test.tsx > AT-FR-68-a > shows allotment, DO and net for a complete row that carries them 15ms
- ✓ tests/bookings_list/bookings_list.test.tsx > bookings_list_implements_port_against_mock > calls only getPending and getStatus, within limit, and pages with the cursor 63ms
- ✓ tests/bookings_list/bookings_list.test.tsx > bookings_list_implements_port_against_mock > pages the status read when its next_cursor is set 36ms
- ✓ tests/bookings_list/bookings_list.test.tsx > bookings_list_implements_port_against_mock > has no Load more when both next_cursor values are null 13ms
- ✓ tests/bookings_list/bookings_list.test.tsx > bookings_list_implements_port_against_mock > renders the getPending contract fixture as one row with no error 15ms
- ✓ tests/bookings_list/bookings_list.test.tsx > bookings_list_implements_port_against_mock > lets an explicit server state win over the derived one 16ms
- ✓ tests/bookings_list/bookings_list.test.tsx > bookings_list_errors_typed_zero_writes > 500 INTERNAL: typed error, Retry, rows kept, zero writes, no navigation 50ms
- ✓ tests/bookings_list/bookings_list.test.tsx > bookings_list_errors_typed_zero_writes > 503 BUSY: typed error, Retry, rows kept, zero writes, no navigation 37ms
- ✓ tests/bookings_list/bookings_list.test.tsx > bookings_list_errors_typed_zero_writes > 504 DEADLINE: typed error, Retry, rows kept, zero writes, no navigation 37ms
- ✓ tests/bookings_list/bookings_list.test.tsx > bookings_list_errors_typed_zero_writes > network rejection: typed error, Retry, rows kept, zero writes, no navigation 41ms
- ✓ tests/bookings_list/bookings_list.test.tsx > bookings_list_errors_typed_zero_writes > unparseable item: typed error, Retry, rows kept, zero writes, no navigation 37ms
+ ✓ tests/bookings_list/bookings_list.test.tsx > AT-FR-7-a > marks rows missing counterparty or price INCOMPLETE, first, with — for missing cells 93ms
+ ✓ tests/bookings_list/format.test.ts > bookings_list format (U1.88 src/lib helpers, string maths on i64) > shows net with the lib formatMoney: Indian grouping, paise only when non-zero, U+2212 minus 103ms
+ ✓ tests/bookings_list/format.test.ts > bookings_list format (U1.88 src/lib helpers, string maths on i64) > shows qty with the lib formatQty in the row's unit at 4 places 23ms
+ ✓ tests/bookings_list/format.test.ts > bookings_list format (U1.88 src/lib helpers, string maths on i64) > shows pricing type with the lib pricingName 8ms
+ ✓ tests/bookings_list/format.test.ts > bookings_list format (U1.88 src/lib helpers, string maths on i64) > rejects an i64 string outside i64 as a typed parse error instead of throwing at render 1ms
+ ✓ tests/bookings_list/bookings_list.test.tsx > AT-FR-68-a > shows MCX without premium as INCOMPLETE awaiting premium with — for allotment, DO and net 19ms
+ ✓ tests/bookings_list/bookings_list.test.tsx > AT-FR-68-a > shows allotment, DO and net for a complete row that carries them 11ms
+ ✓ tests/bookings_list/bookings_list.test.tsx > bookings_list_implements_port_against_mock > calls only getPending and getStatus, within limit, and pages with the cursor 52ms
+ ✓ tests/bookings_list/bookings_list.test.tsx > bookings_list_implements_port_against_mock > pages the status read when its next_cursor is set 23ms
+ ✓ tests/bookings_list/bookings_list.test.tsx > bookings_list_implements_port_against_mock > has no Load more when both next_cursor values are null 11ms
+ ✓ tests/bookings_list/bookings_list.test.tsx > bookings_list_implements_port_against_mock > renders the getPending contract fixture as one row with no error 11ms
+ ✓ tests/bookings_list/bookings_list.test.tsx > bookings_list_implements_port_against_mock > lets an explicit server state win over the derived one 13ms
+ ✓ tests/bookings_list/bookings_list.test.tsx > bookings_list_errors_typed_zero_writes > 500 INTERNAL: typed error, Retry, rows kept, zero writes, no navigation 42ms
+ ✓ tests/bookings_list/bookings_list.test.tsx > bookings_list_errors_typed_zero_writes > 503 BUSY: typed error, Retry, rows kept, zero writes, no navigation 30ms
+ ✓ tests/bookings_list/bookings_list.test.tsx > bookings_list_errors_typed_zero_writes > 504 DEADLINE: typed error, Retry, rows kept, zero writes, no navigation 31ms
+ ✓ tests/bookings_list/bookings_list.test.tsx > bookings_list_errors_typed_zero_writes > network rejection: typed error, Retry, rows kept, zero writes, no navigation 31ms
+ ✓ tests/bookings_list/bookings_list.test.tsx > bookings_list_errors_typed_zero_writes > unparseable item: typed error, Retry, rows kept, zero writes, no navigation 27ms
  ✓ tests/bookings_list/bookings_list.test.tsx > bookings_list view states > loading: shows a loading status while the reads are in flight 4ms
- ✓ tests/bookings_list/bookings_list.test.tsx > bookings_list view states > empty: shows No bookings 7ms
+ ✓ tests/bookings_list/bookings_list.test.tsx > bookings_list view states > empty: shows No bookings 8ms
  ✓ tests/bookings_list/bookings_list.test.tsx > bookings_list view states > loaded: shows one row per booking inside the panel 13ms
- ✓ tests/bookings_list/bookings_list.test.tsx > bookings_list view states > error: shows the error and Retry when the first load fails 11ms
+ ✓ tests/bookings_list/bookings_list.test.tsx > bookings_list view states > error: shows the error and Retry when the first load fails 8ms
 
  Test Files  2 passed (2)
-      Tests  20 passed (20)
-   Start at  15:54:10
-   Duration  1.86s (environment 60%, tests 23%, import 13%, transform 2%, worker 1%)
+      Tests  21 passed (21)
+   Start at  17:53:21
+   Duration  1.72s (environment 50%, tests 23%, import 22%, transform 4%, worker 1%)
 
 exit=0
 
@@ -81,5 +102,6 @@ rendering chunks...
 computing gzip size...
 dist/index.html                  0.32 kB │ gzip:  0.23 kB
 dist/assets/index-D8gIruiX.js  222.60 kB │ gzip: 69.33 kB
-✓ built in 2.11s
+✓ built in 1.77s
 exit=0
+
