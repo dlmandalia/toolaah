@@ -1,0 +1,124 @@
+date: 2026-11-28T03:45:43Z
+os: Microsoft Windows NT 10.0.26300.0 / Microsoft Windows 11 Home Single Language
+shell: Windows PowerShell 5.1.26100.10068
+
+PS> where.exe cargo
+where.exe : INFO: Could not find files for the given pattern(s).
+At C:\Users\Public\u155-win.ps1:6 char:6
++ $r = where.exe cargo 2>&1 | Out-String; $r.Trim()
++      ~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (INFO: Could not...ven pattern(s).:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+exit=1
+
+WINDOWS-GAP: no Rust toolchain on the Windows host. The same commands run in WSL2 from PowerShell (WSL2 counts as the Windows host; as in evidence/U1.2/windows.log).
+
+PS> $null | wsl -d Ubuntu -- bash /tmp/u155-scripts/win-env.sh /mnt/c/toolaah-wt/067-u1-55-m23-toolaah | Out-String -Stream
+env: PATH=$HOME/.toolaah-factory/bin:$HOME/.cargo/bin:$PATH CARGO_TARGET_DIR=$HOME/.cargo-target/68 NEXTEST_NO_INPUT_HANDLER=1
+date: 2026-11-28T03:45:44Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+rustc: rustc 1.100.0 (0ef1bc386 2026-11-09)
+commit: 1ec56c4
+
+$ cargo nextest run -p toolaah-wa-parse --locked -E 'test(/number_kind/)'
+warning: unused dependency `arrayvec`
+  --> crates/toolaah-wa-parse/Cargo.toml:10:1
+   |
+10 | arrayvec = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `arrayvec`
+warning: unused dependency `bumpalo`
+  --> crates/toolaah-wa-parse/Cargo.toml:11:1
+   |
+11 | bumpalo = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `bumpalo`
+warning: unused dependency `regex`
+  --> crates/toolaah-wa-parse/Cargo.toml:12:1
+   |
+12 | regex = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `regex`
+warning: `toolaah-wa-parse` (manifest) generated 3 warnings
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.54s
+────────────
+ Nextest run ID dd535087-bd59-4859-b468-e1688ba10608 with nextest profile: default
+    Starting 5 tests across 2 binaries
+        PASS [   0.017s] (1/5) toolaah-wa-parse::number_kind number_kind_hot_path_100pct_lines
+        PASS [   0.019s] (2/5) toolaah-wa-parse::number_kind number_kind_at_fr_108_a
+        PASS [   0.019s] (3/5) toolaah-wa-parse::number_kind number_kind_errors_typed_zero_writes
+        PASS [   0.021s] (4/5) toolaah-wa-parse::number_kind number_kind_implements_port_against_mock
+        PASS [   0.446s] (5/5) toolaah-wa-parse::number_kind number_kind_proptest_no_panic
+────────────
+     Summary [   0.446s] 5 tests run: 5 passed, 0 skipped
+exit=0
+
+$ cargo clippy -p toolaah-wa-parse --locked --all-targets -- -D warnings
+warning: unused dependency `arrayvec`
+  --> crates/toolaah-wa-parse/Cargo.toml:10:1
+   |
+10 | arrayvec = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `arrayvec`
+warning: unused dependency `bumpalo`
+  --> crates/toolaah-wa-parse/Cargo.toml:11:1
+   |
+11 | bumpalo = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `bumpalo`
+warning: `toolaah-wa-parse` (manifest) generated 2 warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.20s
+exit=0
+
+coverage: tools/cov-hot is missing on main (tools/ has only codegen and ui-fidelity), so cargo llvm-cov is used (Req 12).
+The ignore regex limits the report to src/number_kind/; words.rs holds only consts, so it has no executable lines.
+$ cargo llvm-cov nextest -p toolaah-wa-parse --locked -E 'test(/number_kind/)' --ignore-filename-regex '(contracts/|/tests/|/src/(groups|booking|total|more)/|/src/lib\.rs$|registry\.rs$|mods\.rs$)'
+info: cargo-llvm-cov currently setting cfg(coverage); you can opt-out it by passing --no-cfg-coverage
+warning: unused dependency `arrayvec`
+  --> crates/toolaah-wa-parse/Cargo.toml:10:1
+   |
+10 | arrayvec = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `arrayvec`
+warning: unused dependency `bumpalo`
+  --> crates/toolaah-wa-parse/Cargo.toml:11:1
+   |
+11 | bumpalo = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `bumpalo`
+warning: unused dependency `regex`
+  --> crates/toolaah-wa-parse/Cargo.toml:12:1
+   |
+12 | regex = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `regex`
+warning: `toolaah-wa-parse` (manifest) generated 3 warnings
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 11.17s
+────────────
+ Nextest run ID 9b14ad98-a9cc-4b30-8f64-b8ba39de95cd with nextest profile: default
+    Starting 5 tests across 2 binaries
+        PASS [   0.014s] (1/5) toolaah-wa-parse::number_kind number_kind_hot_path_100pct_lines
+        PASS [   0.015s] (2/5) toolaah-wa-parse::number_kind number_kind_implements_port_against_mock
+        PASS [   0.014s] (3/5) toolaah-wa-parse::number_kind number_kind_errors_typed_zero_writes
+        PASS [   0.022s] (4/5) toolaah-wa-parse::number_kind number_kind_at_fr_108_a
+        PASS [   0.493s] (5/5) toolaah-wa-parse::number_kind number_kind_proptest_no_panic
+────────────
+     Summary [   0.494s] 5 tests run: 5 passed, 0 skipped
+Filename                                                                                   Regions    Missed Regions     Cover   Functions  Missed Functions  Executed       Lines      Missed Lines     Cover    Branches   Missed Branches     Cover
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+/mnt/c/toolaah-wt/067-u1-55-m23-toolaah/crates/toolaah-wa-parse/src/number_kind/mod.rs          67                 0   100.00%          11                 0   100.00%          55                 0   100.00%           0                 0         -
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+TOTAL                                                                                           67                 0   100.00%          11                 0   100.00%          55                 0   100.00%           0                 0         -
+exit=0
+exit=0

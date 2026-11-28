@@ -1,0 +1,79 @@
+date: 2026-11-27T21:50:58Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS (WSL2)
+rustc --version: rustc 1.100.0 (0ef1bc386 2026-11-09)
+cargo --version: cargo 1.100.0 (3acc79c0c 2026-11-05)
+cargo nextest --version: cargo-nextest 0.9.152 (26ebeda79 2026-11-13)
+base: ca6171d (origin/main)
+
+(cargo 'Compiling'/'Checking' progress lines are omitted in this log)
+# RED: tests written first, before Handover/HandoverStore existed (src/handover/mod.rs is still the U0.9 stub)
+$ cargo nextest run -p toolaah-delivery --locked -E 'test(/handover/)'
+error[E0432]: unresolved import `toolaah_delivery::handover::AllocState`
+ --> crates/toolaah-delivery/tests/handover/at_fr_79.rs:3:5
+  |
+3 | use toolaah_delivery::handover::AllocState;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^----------
+  |                                 |
+  |                                 no `AllocState` in `handover`
+
+error[E0432]: unresolved import `toolaah_delivery::handover::AllocState`
+ --> crates/toolaah-delivery/tests/handover/at_fr_80.rs:3:5
+  |
+3 | use toolaah_delivery::handover::AllocState;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^----------
+  |                                 |
+  |                                 no `AllocState` in `handover`
+
+error[E0432]: unresolved imports `toolaah_delivery::handover::AllocState`, `toolaah_delivery::handover::Handover`, `toolaah_delivery::handover::HandoverRow`
+ --> crates/toolaah-delivery/tests/handover/errors.rs:5:34
+  |
+5 | use toolaah_delivery::handover::{AllocState, Handover, HandoverRow};
+  |                                  ^^^^^^^^^^  ^^^^^^^^  ^^^^^^^^^^^ no `HandoverRow` in `handover`
+  |                                  |           |
+  |                                  |           no `Handover` in `handover`
+  |                                  no `AllocState` in `handover`
+
+error[E0432]: unresolved imports `toolaah_delivery::handover::AllocState`, `toolaah_delivery::handover::Handover`, `toolaah_delivery::handover::HandoverRow`, `toolaah_delivery::handover::HandoverStore`, `toolaah_delivery::handover::Release`
+ --> crates/toolaah-delivery/tests/handover/fake.rs:7:34
+  |
+7 | use toolaah_delivery::handover::{AllocState, Handover, HandoverRow, HandoverStore, Release};
+  |                                  ^^^^^^^^^^  ^^^^^^^^  ^^^^^^^^^^^  ^^^^^^^^^^^^^  ^^^^^^^ no `Release` in `handover`
+  |                                  |           |         |            |
+  |                                  |           |         |            no `HandoverStore` in `handover`
+  |                                  |           |         no `HandoverRow` in `handover`
+  |                                  |           no `Handover` in `handover`
+  |                                  no `AllocState` in `handover`
+  |
+  = help: consider importing this variant instead:
+          std::sync::atomic::Ordering::Release
+
+error[E0432]: unresolved imports `toolaah_delivery::handover::AllocState`, `toolaah_delivery::handover::Handover`, `toolaah_delivery::handover::HandoverRow`, `toolaah_delivery::handover::Release`
+ --> crates/toolaah-delivery/tests/handover/port.rs:7:34
+  |
+7 | use toolaah_delivery::handover::{AllocState, Handover, HandoverRow, Release};
+  |                                  ^^^^^^^^^^  ^^^^^^^^  ^^^^^^^^^^^  ^^^^^^^ no `Release` in `handover`
+  |                                  |           |         |
+  |                                  |           |         no `HandoverRow` in `handover`
+  |                                  |           no `Handover` in `handover`
+  |                                  no `AllocState` in `handover`
+  |
+  = help: consider importing this variant instead:
+          std::sync::atomic::Ordering::Release
+
+error[E0432]: unresolved imports `toolaah_delivery::handover::HandoverRow`, `toolaah_delivery::handover::HandoverStore`, `toolaah_delivery::handover::Release`
+  --> crates/toolaah-delivery/tests/handover/main.rs:18:34
+   |
+18 | use toolaah_delivery::handover::{HandoverRow, HandoverStore, Release};
+   |                                  ^^^^^^^^^^^  ^^^^^^^^^^^^^  ^^^^^^^ no `Release` in `handover`
+   |                                  |            |
+   |                                  |            no `HandoverStore` in `handover`
+   |                                  no `HandoverRow` in `handover`
+   |
+   = help: consider importing this variant instead:
+           std::sync::atomic::Ordering::Release
+
+For more information about this error, try `rustc --explain E0432`.
+error: could not compile `toolaah-delivery` (test "handover") due to 6 previous errors
+warning: build failed, waiting for other jobs to finish...
+error: command `/home/dipen/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo '--color=auto' test --no-run '--message-format=json-render-diagnostics' '--package=toolaah-delivery' --locked` exited with code 101
+exit=101

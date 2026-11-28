@@ -1,0 +1,33 @@
+date: 2026-11-27T23:38:58Z
+os: Microsoft Windows NT 10.0.26300.0 / Microsoft Windows 11 Home Single Language
+shell: Windows PowerShell 5.1.26100.10068
+commit: c1ca3d9
+
+PS> where.exe cargo
+INFO: Could not find files for the given pattern(s).
+exit=1
+
+WINDOWS-GAP: no Rust toolchain on Windows host
+(native cargo cannot run; the commands run in WSL from PowerShell below, as in evidence/U1.7/windows.log.
+ The native Windows run is the windows-latest leg of .github/workflows/ci.yml on the PR.
+ The script /tmp/s053/win.sh holds the two commands below. cargo 'Compiling'/'Checking' lines are omitted.)
+
+PS> Set-Location C:\toolaah-wt\053-u1-41-m18-toolaah
+
+PS> wsl -d Ubuntu --cd /mnt/c/toolaah-wt/053-u1-41-m18-toolaah -- bash -l /tmp/s053/win.sh
+$ cargo nextest run -p toolaah-delivery --locked -E 'test(/extra_short/)'
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 05s
+────────────
+ Nextest run ID 967097e7-091a-4841-811d-59a79e2acd65 with nextest profile: default
+    Starting 4 tests across 2 binaries
+        PASS [   0.365s] (1/4) toolaah-delivery::extra_short errors::extra_short_errors_typed_zero_writes
+        PASS [   0.365s] (2/4) toolaah-delivery::extra_short at_fr_55::extra_short_at_fr_55_a
+        PASS [   0.366s] (3/4) toolaah-delivery::extra_short at_fr_56::extra_short_at_fr_56_a
+        PASS [   0.399s] (4/4) toolaah-delivery::extra_short port::extra_short_implements_port_against_mock
+────────────
+     Summary [   0.399s] 4 tests run: 4 passed, 0 skipped
+exit=0
+
+$ cargo clippy -p toolaah-delivery --locked --all-targets -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1m 02s
+exit=0

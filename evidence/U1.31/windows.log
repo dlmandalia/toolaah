@@ -1,0 +1,35 @@
+date: 2026-11-27T21:45:03Z
+os: Microsoft Windows NT 10.0.26300.0 / Microsoft Windows 11 Home Single Language
+shell: Windows PowerShell 5.1.26100.10068
+commit: c3c7d87
+
+PS> where.exe cargo
+INFO: Could not find files for the given pattern(s).
+exit=1
+
+WINDOWS-GAP: no Rust toolchain on Windows host
+(native cargo cannot run; the commands run in WSL from PowerShell below, as in evidence/U1.7/windows.log and
+ evidence/U0.10/windows.log. The native Windows run is the windows-latest leg of .github/workflows/ci.yml on the PR,
+ which runs cargo clippy --workspace --all-targets and cargo test --workspace, including the proforma target.
+ cargo 'Compiling'/'Checking' lines and the pre-existing manifest 'unused dependency' warnings are omitted.)
+
+PS> Set-Location C:\toolaah-wt\042-u1-31-m15-toolaah
+
+PS> wsl -d Ubuntu --cd /mnt/c/toolaah-wt/042-u1-31-m15-toolaah --exec env PATH=/home/dipen/.cargo/bin:/usr/bin:/bin cargo nextest run -p toolaah-render --locked -E "test(/proforma/)"
+(--exec passes the double-quoted filter as one argument; Windows PowerShell 5.1 strips the inner quotes under bash -lc)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 9m 36s
+────────────
+ Nextest run ID 70acf7e3-950f-415c-9415-43fd58aea936 with nextest profile: default
+    Starting 5 tests across 2 binaries
+        PASS [   0.287s] (1/5) toolaah-render::proforma proforma_implements_port_against_mock
+        PASS [   0.297s] (2/5) toolaah-render::proforma proforma_errors_typed_zero_writes
+        PASS [   0.442s] (3/5) toolaah-render::proforma proforma_at_fr_93_a
+        PASS [   1.018s] (4/5) toolaah-render::proforma proforma_proptest_one_date_ok_two_dates_refused
+        PASS [   1.236s] (5/5) toolaah-render::proforma proforma_proptest_no_panic
+────────────
+     Summary [   1.237s] 5 tests run: 5 passed, 0 skipped
+exit=0
+
+PS> wsl -d Ubuntu --cd /mnt/c/toolaah-wt/042-u1-31-m15-toolaah -- bash -lc 'cargo clippy -p toolaah-render --all-targets --locked -- -D warnings'
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 10m 55s
+exit=0

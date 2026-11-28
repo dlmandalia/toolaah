@@ -1,0 +1,53 @@
+# RED: tests written first, before src/checks had any code (U1.34, on ca6171d)
+$ cargo nextest run -p toolaah-do -E 'test(/checks/)'
+error[E0432]: unresolved imports `toolaah_do::checks::AadhaarLast4`, `toolaah_do::checks::Allotment`, `toolaah_do::checks::DoChecks`, `toolaah_do::checks::DoFacts`, `toolaah_do::checks::DoFactsLookup`, `toolaah_do::checks::LinkedInvoice`, `toolaah_do::checks::LogisticsFirmId`, `toolaah_do::checks::TradeFacts`, `toolaah_do::checks::Totals`
+  --> crates/toolaah-do/tests/checks/main.rs:14:5
+   |
+14 |     AadhaarLast4, Allotment, DoChecks, DoFacts, DoFactsLookup, LinkedInvoice, LogisticsFirmId,
+   |     ^^^^^^^^^^^^  ^^^^^^^^^  ^^^^^^^^  ^^^^^^^  ^^^^^^^^^^^^^  ^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^ no `LogisticsFirmId` in `checks`
+   |     |             |          |         |        |              |
+   |     |             |          |         |        |              no `LinkedInvoice` in `checks`
+   |     |             |          |         |        no `DoFactsLookup` in `checks`
+   |     |             |          |         no `DoFacts` in `checks`
+   |     |             |          no `DoChecks` in `checks`
+   |     |             no `Allotment` in `checks`
+   |     no `AadhaarLast4` in `checks`
+15 |     TradeFacts, Totals,
+   |     ^^^^^^^^^^  ^^^^^^ no `Totals` in `checks`
+   |     |
+   |     no `TradeFacts` in `checks`
+
+error[E0432]: unresolved imports `toolaah_do::checks::AadhaarLast4`, `toolaah_do::checks::Allotment`, `toolaah_do::checks::COLLECTOR_MISMATCH`, `toolaah_do::checks::DoChecks`, `toolaah_do::checks::INVOICE_BARS_MISMATCH`, `toolaah_do::checks::INVOICE_TOTALS_MISMATCH`, `toolaah_do::checks::INVOICE_UNLINKED`, `toolaah_do::checks::LinkedInvoice`, `toolaah_do::checks::LogisticsFirmId`, `toolaah_do::checks::MIXED_COUNTERPARTY`, `toolaah_do::checks::MIXED_ISSUER`, `toolaah_do::checks::MIXED_LOGISTICS`, `toolaah_do::checks::NO_ALLOTMENT`, `toolaah_do::checks::PRICE_UNFIXED`, `toolaah_do::checks::Totals`, `toolaah_do::checks::evaluate`
+   --> crates/toolaah-do/tests/checks/main.rs:166:9
+    |
+166 |         AadhaarLast4, Allotment, COLLECTOR_MISMATCH, DoChecks, INVOICE_BARS_MISMATCH,
+    |         ^^^^^^^^^^^^  ^^^^^^^^^  ^^^^^^^^^^^^^^^^^^  ^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^ no `INVOICE_BARS_MISMATCH` in `checks`
+    |         |             |          |                   |
+    |         |             |          |                   no `DoChecks` in `checks`
+    |         |             |          no `COLLECTOR_MISMATCH` in `checks`
+    |         |             no `Allotment` in `checks`
+    |         no `AadhaarLast4` in `checks`
+167 |         INVOICE_TOTALS_MISMATCH, INVOICE_UNLINKED, LinkedInvoice, LogisticsFirmId,
+    |         ^^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^ no `LogisticsFirmId` in `checks`
+    |         |                        |                 |
+    |         |                        |                 no `LinkedInvoice` in `checks`
+    |         |                        no `INVOICE_UNLINKED` in `checks`
+    |         no `INVOICE_TOTALS_MISMATCH` in `checks`
+168 |         MIXED_COUNTERPARTY, MIXED_ISSUER, MIXED_LOGISTICS, NO_ALLOTMENT, PRICE_UNFIXED, Totals,
+    |         ^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^  ^^^^^^^^^^^^^^^  ^^^^^^^^^^^^  ^^^^^^^^^^^^^  ^^^^^^
+    |         |
+    |         no `MIXED_COUNTERPARTY` in `checks`
+169 |         evaluate,
+    |         ^^^^^^^^
+
+error[E0432]: unresolved import `toolaah_ports::DocId`
+   --> crates/toolaah-do/tests/checks/main.rs:171:25
+    |
+171 |     use toolaah_ports::{DocId, DocRef, DoCreate, DoService, Error, ErrorCode, WriteCtx};
+    |                         ^^^^^ no `DocId` in the root
+
+For more information about this error, try `rustc --explain E0432`.
+error: could not compile `toolaah-do` (test "checks") due to 3 previous errors
+warning: build failed, waiting for other jobs to finish...
+error: command `/home/dipen/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo '--color=auto' test --no-run '--message-format=json-render-diagnostics' '--package=toolaah-do'` exited with code 101
+exit=101

@@ -1,0 +1,7 @@
+# Anchors, aliases and merge keys are outside the supported subset.
+x-hc: &hc
+  test: ["CMD", "true"]
+services:
+  toolaah-core:
+    healthcheck:
+      <<: *hc

@@ -1,0 +1,7 @@
+# Pulls services from another file (NFR-11).
+include:
+  - other-compose.yaml
+services:
+  toolaah-core:
+    healthcheck:
+      test: ["CMD", "true"]
