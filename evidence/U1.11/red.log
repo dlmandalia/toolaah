@@ -1,0 +1,19 @@
+date: 2026-11-27T19:51:50Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS (WSL2)
+rustc --version: rustc 1.100.0 (0ef1bc386 2026-11-09)
+commit: 65e7098 + tests/round_inr/main.rs only (src/round_inr/mod.rs is still the U0.9 stub)
+cargo nextest: not installed on this host; 'cargo test -p toolaah-pricing round_inr' selects the same tests (every test name contains round_inr)
+
+# RED: tests written first, before src/round_inr/mod.rs had any function
+$ cargo test -p toolaah-pricing --locked round_inr
+error[E0432]: unresolved imports `toolaah_pricing::round_inr::round_inr`, `toolaah_pricing::round_inr::round_off_line`
+ --> crates/toolaah-pricing/tests/round_inr/main.rs:9:34
+  |
+9 | use toolaah_pricing::round_inr::{round_inr, round_off_line};
+  |                                  ^^^^^^^^^  ^^^^^^^^^^^^^^ no `round_off_line` in `round_inr`
+  |                                  |
+  |                                  no `round_inr` in `round_inr`
+
+For more information about this error, try `rustc --explain E0432`.
+error: could not compile `toolaah-pricing` (test "round_inr") due to 1 previous error
+exit=101
