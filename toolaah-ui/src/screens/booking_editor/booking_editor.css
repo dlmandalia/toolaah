@@ -1,0 +1,96 @@
+/* Booking editor, from design/prototype/screens/index.html (booking dialog). */
+.booking-editor {
+  color: #173b38;
+  font: 15px/1.5 system-ui, Arial;
+}
+.booking-editor h2 {
+  font-size: 20px;
+  margin: 0 0 16px;
+}
+.booking-editor p {
+  margin: 8px 0;
+}
+.booking-editor .muted {
+  color: #526966;
+}
+.booking-editor label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  margin: 12px 0;
+}
+.booking-editor input,
+.booking-editor select,
+.booking-editor textarea,
+.booking-editor button {
+  font: inherit;
+}
+.booking-editor input,
+.booking-editor select,
+.booking-editor textarea {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #a6b9b2;
+  border-radius: 4px;
+  color: #173b38;
+  background: white;
+  min-height: 44px;
+  margin-top: 5px;
+  box-sizing: border-box;
+}
+.booking-editor [aria-invalid="true"] {
+  border-color: #805400;
+}
+.booking-editor .field-error {
+  display: block;
+  margin-top: 4px;
+  color: #805400;
+  font-weight: 400;
+}
+.booking-editor .formgrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 20px;
+}
+.booking-editor .wide {
+  grid-column: 1/-1;
+}
+.booking-editor .notice {
+  padding: 12px 16px;
+  background: #fff4d9;
+  border: 1px solid #e6d5ab;
+  color: #644800;
+  border-radius: 4px;
+  margin: 20px 0;
+}
+.booking-editor button {
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid #d5dfdb;
+  background: white;
+  color: #173b38;
+  border-radius: 5px;
+  cursor: pointer;
+}
+.booking-editor .primary {
+  background: #146556;
+  color: white;
+}
+.booking-editor .primary:hover {
+  background: #104f43;
+}
+.booking-editor button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.booking-editor .banner.error {
+  color: #805400;
+}
+@media (max-width: 650px) {
+  .booking-editor .formgrid {
+    grid-template-columns: 1fr;
+  }
+  .booking-editor .wide {
+    grid-column: auto;
+  }
+}
