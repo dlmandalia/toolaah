@@ -4,9 +4,10 @@ node --version: v24.15.0
 npm --version: 11.12.1
 commits: red at df93972 (tests only, src/outbox_send moved aside), green at 9c5d17f
 
-Note: the scaffold's 'test' script is 'tsc --noEmit' (CR-002 skeleton), so the issue's
+Note (round 2): the scaffold's 'test' script was 'tsc --noEmit' (CR-002 skeleton), so the issue's
 'npm --prefix toolaah-wa-bridge test -- --test-name-pattern outbox_send' cannot run tests yet.
-The runs below call the same Node test runner directly; the last block shows the scaffold command.
+The round 2 runs below call the same Node test runner directly; the scaffold block shows that failure.
+Round 3 (after CR-006 #353: "test": "tsc --noEmit && node --test", @types/node) runs the literal command at the end.
 
 # RED: tests written first, before src/outbox_send existed
 $ node --test --test-name-pattern outbox_send "test/outbox_send/*.test.ts"
@@ -116,3 +117,73 @@ $ npm test -- --test-name-pattern outbox_send   (scaffold test script is tsc --n
 error TS5023: Unknown compiler option '--test-name-pattern'.
 
 exit: 1
+
+# ROUND 3: literal issue command after merging origin/main (CR-006 #353)
+date: 2026-11-28 (UTC, run just before the Linux round 3 run at 12:17:27Z)
+os: Microsoft Windows 11 Home Single Language 10.0.26300.0
+node --version: v24.15.0
+npm --version: 11.12.1
+
+$ npm --prefix toolaah-wa-bridge test -- --test-name-pattern outbox_send
+
+> toolaah-wa-bridge@0.1.0 test
+> tsc --noEmit && node --test --test-name-pattern outbox_send
+
+▶ outbox_send_implements_port_against_mock
+  ✔ sends the getWaOutbox fixture as a quoted reply, then acks it (4.7758ms)
+  ✔ looks up stamps by claim_key, else by reply_to (0.9086ms)
+  ✔ long-polls with wait_ms 25000, follows next_cursor, keeps the last cursor on null (0.845ms)
+  ✔ run polls again straight after an empty page, with no timer in between (1.0476ms)
+  ✔ run returns at once when the signal is already aborted (0.3099ms)
+  ✔ run hands per-item errors to onErrors and keeps polling (0.9463ms)
+  ✔ keeps per-chat order for reply_to items, and does not hold back others (10.6215ms)
+  ✔ never has more than 16 sends in flight (4.0393ms)
+  ✔ starts the next poll only after every item on the page has settled (4.1398ms)
+✔ outbox_send_implements_port_against_mock (30.644ms)
+▶ AT-FR-11-a outbox_send
+  ✔ sends the holding text exactly as given, then acks once (0.6705ms)
+✔ AT-FR-11-a outbox_send (0.978ms)
+▶ AT-FR-110-a outbox_send
+  ✔ reply and holding items never react (0.5219ms)
+  ✔ a react item sends its own emoji on reply_to, then acks (0.539ms)
+✔ AT-FR-110-a outbox_send (1.2839ms)
+▶ outbox_send_errors_typed_zero_writes
+  ✔ core outbox 401 UNAUTHORIZED: no send, no ack, cursor kept, run resolves with it (0.973ms)
+  ✔ core outbox 422 VALIDATION: no send, no ack, cursor kept, run resolves with it (0.2112ms)
+  ✔ core outbox 500 INTERNAL: no send, no ack, cursor kept, run resolves with it (0.2019ms)
+  ✔ core outbox 503 BUSY: no send, no ack, cursor kept, run resolves with it (0.1681ms)
+  ✔ malformed page (unknown kind): VALIDATION 1001, nothing sent or acked, cursor kept (0.3ms)
+  ✔ malformed page (react without reply_to): VALIDATION 1001, nothing sent or acked, cursor kept (0.1845ms)
+  ✔ malformed page (file without doc_ref): VALIDATION 1001, nothing sent or acked, cursor kept (0.1489ms)
+  ✔ malformed page (reply without text): VALIDATION 1001, nothing sent or acked, cursor kept (0.1563ms)
+  ✔ malformed page (react without emoji): VALIDATION 1001, nothing sent or acked, cursor kept (0.1304ms)
+  ✔ malformed page (id 0): VALIDATION 1001, nothing sent or acked, cursor kept (0.1266ms)
+  ✔ malformed page (id not an integer): VALIDATION 1001, nothing sent or acked, cursor kept (0.1158ms)
+  ✔ malformed page (missing reply_to): VALIDATION 1001, nothing sent or acked, cursor kept (0.1159ms)
+  ✔ malformed page (empty chat_jid): VALIDATION 1001, nothing sent or acked, cursor kept (0.1101ms)
+  ✔ malformed page (unknown key): VALIDATION 1001, nothing sent or acked, cursor kept (0.1322ms)
+  ✔ malformed page shape (no next_cursor): VALIDATION 1001 (0.3548ms)
+  ✔ a GOWA send fails: INTERNAL 9001, no ack for it, the rest still sent and acked (0.4972ms)
+  ✔ stamps are missing: INTERNAL 9001 from stamps, no ack (0.3233ms)
+  ✔ an item with no claim_key and no reply_to has no stamps key: no ack (0.2922ms)
+  ✔ an ack fails with 503: retried next poll with the same body and key; a re-served item is acked without a resend (1.5734ms)
+  ✔ a retried ack that returns 404 drops the pending entry (0.6759ms)
+  ✔ a throwing dependency becomes a typed INTERNAL error and pollOnce does not reject (1.4415ms)
+✔ outbox_send_errors_typed_zero_writes (9.3291ms)
+✔ tests\smoke.test.ts (201.0856ms)
+ℹ tests 34
+ℹ suites 4
+ℹ pass 34
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 360.0727
+exit: 0
+
+$ npm --prefix toolaah-wa-bridge run lint
+
+> toolaah-wa-bridge@0.1.0 lint
+> tsc --noEmit
+
+exit: 0
