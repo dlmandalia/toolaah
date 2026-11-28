@@ -10,7 +10,8 @@ use toolaah_ports::{DocKind, MockRender, Render, RenderErr, Template};
 use toolaah_render::allot_xlsx::{MAX_BYTES, cap, render_allotment};
 use toolaah_types::TemplateId;
 
-const LAYOUT: &str = r#"{"columns":[{"field":"bar_no","header":"Bar No"},{"field":"weight","header":"Weight"}]}"#;
+const LAYOUT: &str =
+    r#"{"columns":[{"field":"bar_no","header":"Bar No"},{"field":"weight","header":"Weight"}]}"#;
 
 const MODEL_A: &str = r#"{"party":"A","bars":[
     {"party":"A","bar_no":"007","weight":"12.3456"},
@@ -136,7 +137,11 @@ fn allot_xlsx_text_not_formula() {
             row(&["@SUM(A1)", "-3"]),
         ]
     );
-    assert!(r.formulas.is_empty(), "cells hold formulas: {:?}", r.formulas);
+    assert!(
+        r.formulas.is_empty(),
+        "cells hold formulas: {:?}",
+        r.formulas
+    );
 }
 
 #[test]
@@ -144,8 +149,7 @@ fn allot_xlsx_implements_port_against_mock() {
     let as_fn: fn(DocKind, &str, &Template) -> Result<Vec<u8>, RenderErr> = render_allotment;
 
     let mut mock = MockRender::new();
-    mock.expect_render()
-        .returning(|k, m, t| render_allotment(k, m, t));
+    mock.expect_render().returning(render_allotment);
     let tpl = template(DocKind::Allotment, Some(LAYOUT));
 
     for model in [MODEL_A, MODEL_B, "not json"] {
@@ -190,7 +194,11 @@ fn allot_xlsx_errors_layout() {
         Some(r#"{"columns":[{"field":"bar_no"}]}"#),
         Some(r#"{"columns":[{"field":"bar_no","header":7}]}"#),
     ] {
-        assert_template_err(DocKind::Allotment, MODEL_A, &template(DocKind::Allotment, layout));
+        assert_template_err(
+            DocKind::Allotment,
+            MODEL_A,
+            &template(DocKind::Allotment, layout),
+        );
     }
 }
 
@@ -218,7 +226,8 @@ fn allot_xlsx_errors_model() {
 fn allot_xlsx_errors_xlsx_writer() {
     let tpl = template(DocKind::Allotment, Some(LAYOUT));
     let long = "9".repeat(40_000);
-    let model = format!(r#"{{"party":"A","bars":[{{"party":"A","bar_no":"{long}","weight":"1"}}]}}"#);
+    let model =
+        format!(r#"{{"party":"A","bars":[{{"party":"A","bar_no":"{long}","weight":"1"}}]}}"#);
     assert_template_err(DocKind::Allotment, &model, &tpl);
 }
 
