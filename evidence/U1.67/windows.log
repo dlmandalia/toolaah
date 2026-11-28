@@ -1,0 +1,32 @@
+date: 2026-11-28T09:49:59Z
+os: Microsoft Windows NT 10.0.26300.0 / Microsoft Windows 11 Home Single Language
+shell: Windows PowerShell 5.1.26100.10068
+commit: 446f32a
+
+PS> Get-Command cargo
+cargo not found
+exit=1
+
+WINDOWS-GAP: no Rust toolchain on the Windows host. The same commands run in WSL2 from PowerShell (WSL2 counts as the Windows host; as in evidence/U1.34/windows.log).
+compose.test.yml: absent on main; DB step skipped (these tests need no database).
+
+PS> wsl -d Ubuntu -- bash -lc "cd /mnt/c/toolaah-wt/079-u1-67-m27-toolaah && cargo nextest run -p toolaah-sheet --locked -E 'test(/mirror/)'"
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 13s
+────────────
+ Nextest run ID d970fb1b-07ab-4b95-92f5-a850a4208b91 with nextest profile: default
+    Starting 8 tests across 5 binaries (13 tests skipped)
+        PASS [   7.313s] (1/8) toolaah-sheet::mirror mirror_access::mirror_at_fr_66_a_bot_sheet_write_refused
+        PASS [   7.313s] (2/8) toolaah-sheet::mirror mirror_access::mirror_at_fr_106_a_user_edit_denied
+        PASS [   7.411s] (3/8) toolaah-sheet::mirror mirror_push::mirror_push_is_idempotent
+        PASS [   7.411s] (4/8) toolaah-sheet::mirror mirror_payload::mirror_payload_strict_json_decodes_escapes
+        PASS [   7.411s] (5/8) toolaah-sheet::mirror mirror_errors::mirror_errors_typed_zero_writes
+        PASS [   7.411s] (6/8) toolaah-sheet::mirror mirror_port::mirror_implements_port_against_mock
+        PASS [   7.411s] (7/8) toolaah-sheet::mirror mirror_payload::mirror_payload_rejects_non_strict_json
+        PASS [   7.412s] (8/8) toolaah-sheet::mirror mirror_push::mirror_batches_at_most_500_rows
+────────────
+     Summary [   7.413s] 8 tests run: 8 passed, 13 skipped
+exit=0
+
+PS> wsl -d Ubuntu -- bash -lc "cd /mnt/c/toolaah-wt/079-u1-67-m27-toolaah && cargo clippy -p toolaah-sheet --all-targets --locked -- -D warnings"
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1m 07s
+exit=0
