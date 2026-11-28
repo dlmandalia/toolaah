@@ -151,6 +151,61 @@ def require_slot(job_id):
             f"concurrency {CONCURRENCY} reached; running: {', '.join(busy)}")
 
 
+# Lakshmana 28-11 12:02 IST: holdout has its own cap. Frozen (State T)
+# runners and build-stage jobs do not occupy a holdout slot.
+HOLDOUT_CAP = int((CONFIG.get("toolaah") or {}).get("holdout_concurrency", 4))
+
+
+def _pid_state(pid):
+    try:
+        with open(f"/proc/{int(pid)}/status") as fh:
+            for line in fh:
+                if line.startswith("State:"):
+                    return line.split()[1]
+    except (OSError, ValueError):
+        return None
+    return None
+
+
+def _runner_pid(job):
+    root = Path(os.environ.get("TOOLAAH_RUNNERS", "/mnt/c/toolaah-kitchen/runners"))
+    p = root / f"{job['issue']}.pid"
+    if not p.exists():
+        return None
+    try:
+        return int(p.read_text().split()[0])
+    except (ValueError, OSError, IndexError):
+        return None
+
+
+def _runner_frozen(job):
+    pid = _runner_pid(job)
+    return pid is not None and _pid_state(pid) == "T"
+
+
+def holdout_occupying(jobs, exclude_id=None):
+    """Live, unfrozen holdout-stage writers. Build runners never count."""
+    out = []
+    for j in jobs:
+        if exclude_id and j["id"] == exclude_id:
+            continue
+        if j.get("stage") != "holdout":
+            continue
+        pid = _runner_pid(j)
+        if pid is None or _pid_state(pid) is None:
+            continue  # no live runner: does not fill the cap
+        if _pid_state(pid) == "T":
+            continue
+        out.append(j)
+    return out
+
+
+def require_holdout_slot(job_id):
+    busy = [j["id"] for j in holdout_occupying(all_jobs(), exclude_id=job_id)]
+    require(len(busy) < HOLDOUT_CAP,
+            f"holdout concurrency {HOLDOUT_CAP} reached; running: {', '.join(busy) or 'none'}")
+
+
 def resolve(arg):
     if arg.isdigit():
         matches = [j for j in all_jobs() if j["issue"] == int(arg)]
@@ -417,7 +472,7 @@ def advance(job, stage):
             run(["git", "worktree", "add", "-b", job["branch"], job["worktree"], f"origin/{BASE}"])
 
     elif old == "needs-info" and stage == "holdout":
-        require_slot(job["id"])
+        require_holdout_slot(job["id"])
         job["lane"] = "holdout"
         job["agents"] = job.get("agents") or {"writer": "holdout-writer", "reviewers": {"code": "sonnet"}}
         Path(job["worktree"]).parent.mkdir(parents=True, exist_ok=True)
@@ -435,6 +490,7 @@ def advance(job, stage):
         label("issue", job["issue"], remove=LABELS["needs_info"])
 
     elif old in ("spec", "prestaged") and stage == "holdout":
+        require_holdout_slot(job["id"])
         job["lane"] = "holdout"
         job["agents"] = job.get("agents") or {"writer": "holdout-writer", "reviewers": {"code": "sonnet"}}
         Path(job["worktree"]).parent.mkdir(parents=True, exist_ok=True)
