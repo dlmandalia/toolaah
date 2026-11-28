@@ -1,0 +1,41 @@
+date: 2026-11-27T21:07:10Z
+os: Microsoft Windows NT 10.0.26300.0 / Microsoft Windows 11 Home Single Language
+shell: Windows PowerShell 5.1.26100.10068
+
+PS> where.exe cargo
+where.exe : INFO: Could not find files for the given pattern(s).
+At line:1 char:281
++ ... n.ToString(); ""; "PS> where.exe cargo"; where.exe cargo 2>&1 | Out-S ...
++                                              ~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (INFO: Could not...ven pattern(s).:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+exit=1
+
+WINDOWS-GAP: no Rust toolchain on the Windows host. The same commands run in WSL2 from PowerShell (WSL2 counts as the Windows host; as in evidence/U1.81/windows.log).
+
+PS> wsl -d Ubuntu -- bash -lc "cd /mnt/c/toolaah-wt/013-u1-2-m02-toolaah && cargo test -p toolaah-ledger --locked --test append"
+4992b1b
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4m 15s
+     Running tests/append/main.rs (target/debug/build/toolaah-ledger/669ca44ef571a2b5/out/append-669ca44ef571a2b5)
+
+running 10 tests
+test append_payload::append_hash_v1_swapped_fields_differ ... ok
+test append_chain::append_errors_typed_zero_writes ... ok
+test append_payload::payload_v1_tags_system_and_code ... ok
+test append_chain::at_fr_2_a ... ok
+test append_payload::append_hash_v1_none_differs_from_empty ... ok
+test append_payload::append_hash_v1_pinned_digests ... ok
+test append_chain::at_nfr_18_a ... ok
+test append_port::append_implements_port_against_mock ... ok
+test append_payload::payload_v1_full_layout ... ok
+test append_payload::payload_v1_minimal_layout ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+exit=0
+
+PS> wsl -d Ubuntu -- bash -lc "cd /mnt/c/toolaah-wt/013-u1-2-m02-toolaah && cargo clippy -p toolaah-ledger --all-targets --locked -- -D warnings"
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2m 56s
+exit=0
