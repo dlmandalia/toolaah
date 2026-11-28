@@ -1,0 +1,31 @@
+# U1.96 green run, Linux (WSL2) Linux 6.6.87.2-microsoft-standard-WSL2, node v22.23.5, 2026-11-28T16:43:38Z, HEAD 28b0020
+# Run from a WSL ext4 copy of toolaah-ui/ (+ the contract fixture) at HEAD 28b0020: the /mnt/c worktree read ~35 ms/file under load 35-45, so vitest's 60 s worker start timed out there.
+$ npm --prefix toolaah-ui test -- reallot_impact
+
+> toolaah-ui@0.1.0 test
+> vitest run reallot_impact
+
+
+ RUN  v5.1.2 /home/dipen/u196/toolaah-ui
+
+
+ Test Files  1 passed (1)
+      Tests  14 passed (14)
+   Start at  16:43:39
+   Duration  1.51s (environment 48%, tests 27%, import 21%, transform 3%, worker 1%)
+
+exit=0
+$ npm --prefix toolaah-ui run build
+
+> toolaah-ui@0.1.0 build
+> vite build
+
+vite v7.3.8 building client environment for production...
+transforming...
+✓ 28 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                  0.32 kB │ gzip:  0.23 kB
+dist/assets/index-D8gIruiX.js  222.60 kB │ gzip: 69.33 kB
+✓ built in 1.85s
+exit=0
