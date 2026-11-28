@@ -1,0 +1,118 @@
+date: 2026-11-27T23:42:23Z
+os: Microsoft Windows 11 Home Single Language 10.0.26300 (pwsh host, C:\toolaah-wt\098-u1-85-m31-node)
+node --version: v24.15.0
+npm --version: 11.12.1
+commits: red at df93972 (tests only, src/outbox_send moved aside), green at 9c5d17f
+
+Note: the scaffold's 'test' script is 'tsc --noEmit' (CR-002 skeleton), so the issue's
+'npm --prefix toolaah-wa-bridge test -- --test-name-pattern outbox_send' cannot run tests yet.
+The runs below call the same Node test runner directly; the last block shows the scaffold command.
+
+# RED: tests written first, before src/outbox_send existed
+$ node --test --test-name-pattern outbox_send "test/outbox_send/*.test.ts"
+node:internal/modules/esm/resolve:271
+    throw new ERR_MODULE_NOT_FOUND(
+          ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find module 'C:\toolaah-wt\098-u1-85-m31-node\toolaah-wa-bridge\src\outbox_send\index.ts' imported from C:\toolaah-wt\098-u1-85-m31-node\toolaah-wa-bridge\test\outbox_send\outbox_send.test.ts
+    at finalizeResolution (node:internal/modules/esm/resolve:271:11)
+    at moduleResolve (node:internal/modules/esm/resolve:861:10)
+    at defaultResolve (node:internal/modules/esm/resolve:988:11)
+    at #cachedDefaultResolve (node:internal/modules/esm/loader:697:20)
+    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:714:38)
+    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:746:52)
+    at #resolve (node:internal/modules/esm/loader:679:17)
+    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:599:35)
+    at ModuleJob.syncLink (node:internal/modules/esm/module_job:162:33)
+    at ModuleJob.link (node:internal/modules/esm/module_job:252:17) {
+  code: 'ERR_MODULE_NOT_FOUND',
+  url: 'file:///C:/toolaah-wt/098-u1-85-m31-node/toolaah-wa-bridge/src/outbox_send/index.ts'
+}
+
+Node.js v24.15.0
+✖ test\outbox_send\outbox_send.test.ts (268.7325ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 292.5502
+
+✖ failing tests:
+
+test at test\outbox_send\outbox_send.test.ts:1:1
+✖ test\outbox_send\outbox_send.test.ts (268.7325ms)
+  'test failed'
+
+exit: 1
+
+# GREEN (9c5d17f)
+$ node --test --test-reporter=spec --test-name-pattern outbox_send test/outbox_send/*.test.ts
+▶ outbox_send_implements_port_against_mock
+  ✔ sends the getWaOutbox fixture as a quoted reply, then acks it (5.9787ms)
+  ✔ looks up stamps by claim_key, else by reply_to (1.1879ms)
+  ✔ long-polls with wait_ms 25000, follows next_cursor, keeps the last cursor on null (6.1213ms)
+  ✔ run polls again straight after an empty page, with no timer in between (1.2889ms)
+  ✔ run returns at once when the signal is already aborted (0.7206ms)
+  ✔ run hands per-item errors to onErrors and keeps polling (1.1996ms)
+  ✔ keeps per-chat order for reply_to items, and does not hold back others (17.2038ms)
+  ✔ never has more than 16 sends in flight (4.998ms)
+  ✔ starts the next poll only after every item on the page has settled (4.8112ms)
+✔ outbox_send_implements_port_against_mock (47.2146ms)
+▶ AT-FR-11-a outbox_send
+  ✔ sends the holding text exactly as given, then acks once (0.6261ms)
+✔ AT-FR-11-a outbox_send (0.8976ms)
+▶ AT-FR-110-a outbox_send
+  ✔ reply and holding items never react (0.5565ms)
+  ✔ a react item sends its own emoji on reply_to, then acks (0.5152ms)
+✔ AT-FR-110-a outbox_send (1.2642ms)
+▶ outbox_send_errors_typed_zero_writes
+  ✔ core outbox 401 UNAUTHORIZED: no send, no ack, cursor kept, run resolves with it (1.086ms)
+  ✔ core outbox 422 VALIDATION: no send, no ack, cursor kept, run resolves with it (0.2644ms)
+  ✔ core outbox 500 INTERNAL: no send, no ack, cursor kept, run resolves with it (0.2183ms)
+  ✔ core outbox 503 BUSY: no send, no ack, cursor kept, run resolves with it (0.2019ms)
+  ✔ malformed page (unknown kind): VALIDATION 1001, nothing sent or acked, cursor kept (0.7638ms)
+  ✔ malformed page (react without reply_to): VALIDATION 1001, nothing sent or acked, cursor kept (0.2123ms)
+  ✔ malformed page (file without doc_ref): VALIDATION 1001, nothing sent or acked, cursor kept (0.1709ms)
+  ✔ malformed page (reply without text): VALIDATION 1001, nothing sent or acked, cursor kept (0.1676ms)
+  ✔ malformed page (react without emoji): VALIDATION 1001, nothing sent or acked, cursor kept (0.1493ms)
+  ✔ malformed page (id 0): VALIDATION 1001, nothing sent or acked, cursor kept (0.1409ms)
+  ✔ malformed page (id not an integer): VALIDATION 1001, nothing sent or acked, cursor kept (0.1299ms)
+  ✔ malformed page (missing reply_to): VALIDATION 1001, nothing sent or acked, cursor kept (0.1808ms)
+  ✔ malformed page (empty chat_jid): VALIDATION 1001, nothing sent or acked, cursor kept (0.1344ms)
+  ✔ malformed page (unknown key): VALIDATION 1001, nothing sent or acked, cursor kept (0.1476ms)
+  ✔ malformed page shape (no next_cursor): VALIDATION 1001 (0.295ms)
+  ✔ a GOWA send fails: INTERNAL 9001, no ack for it, the rest still sent and acked (0.5898ms)
+  ✔ stamps are missing: INTERNAL 9001 from stamps, no ack (0.4875ms)
+  ✔ an item with no claim_key and no reply_to has no stamps key: no ack (0.362ms)
+  ✔ an ack fails with 503: retried next poll with the same body and key; a re-served item is acked without a resend (1.3545ms)
+  ✔ a retried ack that returns 404 drops the pending entry (0.5781ms)
+  ✔ a throwing dependency becomes a typed INTERNAL error and pollOnce does not reject (1.7156ms)
+✔ outbox_send_errors_typed_zero_writes (10.5425ms)
+ℹ tests 33
+ℹ suites 4
+ℹ pass 33
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 396.8115
+
+exit: 0
+$ npm run lint
+
+> toolaah-wa-bridge@0.1.0 lint
+> tsc --noEmit
+
+
+exit: 0
+$ npm test -- --test-name-pattern outbox_send   (scaffold test script is tsc --noEmit; see build.md Blocked)
+
+> toolaah-wa-bridge@0.1.0 test
+> tsc --noEmit --test-name-pattern outbox_send
+
+error TS5023: Unknown compiler option '--test-name-pattern'.
+
+exit: 1
