@@ -68,6 +68,7 @@ toml = "0.8.23"
 sha2 = "0.11.2"
 smallvec = "1.16.6"
 sqlx = { version = "0.9.1", default-features = false, features = ["postgres", "runtime-tokio"] }
+trybuild = "=1.0.125"
 tokio = { version = "1.54.1", features = ["full"] }
 tower = { version = "0.5.3", features = ["limit", "load-shed", "timeout", "util"] }
 typst = "0.15.1"
