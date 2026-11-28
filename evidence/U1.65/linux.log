@@ -1,0 +1,54 @@
+date: 2026-11-28T02:20:57Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 GNU/Linux / Ubuntu 24.04.4 LTS (WSL2)
+rustc --version: rustc 1.100.0 (0ef1bc386 2026-11-09)
+cargo --version: cargo 1.100.0 (3acc79c0c 2026-11-05)
+cargo clippy --version: clippy 0.1.100 (0ef1bc3860 2026-11-09)
+cargo nextest --version: cargo-nextest 0.9.152 (26ebeda79 2026-11-13)
+commit: 159abbd
+
+compose.test.yml: absent on this branch and on origin/main, so 'docker compose -f compose.test.yml --profile db up -d --wait' was not run; nextest runs without it (the views tests use MemStore, no database).
+check_sql.sh: NOT RUN. No PostgreSQL 16 on this host (no psql and no docker in WSL; 'where psql' and 'where docker' find nothing on Windows). To run it: bash evidence/U1.65/check_sql.sh postgresql://postgres@localhost:5432/postgres
+(cargo 'Compiling'/'Checking' progress lines are omitted in this log)
+
+# GREEN
+$ cargo nextest run -p toolaah-read --locked -E 'test(/views/)'
+warning: unused dependency `tokio`
+  --> crates/toolaah-read/Cargo.toml:10:1
+   |
+10 | tokio = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `tokio`
+warning: `toolaah-read` (manifest) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 6.23s
+────────────
+ Nextest run ID ac1dd5dd-1f89-4b43-a3a2-1fb1dc7519da with nextest profile: default
+    Starting 8 tests across 2 binaries
+        PASS [   0.022s] (1/8) toolaah-read::views at_fr_33::views_dashboard_overflow_is_internal
+        PASS [   0.023s] (2/8) toolaah-read::views at_fr_33::views_at_fr_33_a
+        PASS [   0.020s] (3/8) toolaah-read::views json::views_pending_ref_json_escaped
+        PASS [   0.021s] (4/8) toolaah-read::views errors::views_errors_typed_zero_writes
+        PASS [   0.024s] (5/8) toolaah-read::views at_fr_33::views_dashboard_void_only_group_and_rounding
+        PASS [   0.032s] (6/8) toolaah-read views::cursor::tests::views_cursor_round_trip_and_rejects
+        PASS [   0.047s] (7/8) toolaah-read views::json::tests::views_json_object_escapes_rfc_8259
+        PASS [   0.065s] (8/8) toolaah-read::views port::views_implements_port_against_mock
+────────────
+     Summary [   0.068s] 8 tests run: 8 passed, 0 skipped
+exit=0
+
+$ cargo clippy -p toolaah-read --all-targets --locked -- -D warnings
+warning: unused dependency `tokio`
+  --> crates/toolaah-read/Cargo.toml:10:1
+   |
+10 | tokio = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `tokio`
+warning: `toolaah-read` (manifest) generated 1 warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 7.26s
+exit=0
+
+$ grep -rnE 'unwrap\(|expect\(|panic!|todo!|unimplemented!' crates/toolaah-read/src/views/
+exit=1 (1 = no match)

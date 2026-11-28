@@ -1,0 +1,91 @@
+date: 2026-11-28T00:41:39Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS (WSL2)
+cargo: cargo 1.100.0 (3acc79c0c 2026-11-05)
+commit: e5ca8b7 on factory/065-u1-53-m23-toolaah (origin/main 052152f + U1.53)
+port test: MockWaParse (feature mock) reachable after CR-002; the fn-pointer fallback was not needed
+
+$ cargo nextest --version
+cargo-nextest 0.9.152 (26ebeda79 2026-11-13)
+$ cargo llvm-cov --version
+cargo-llvm-cov 0.9.2
+
+$ cargo nextest run -p toolaah-wa-parse -E 'test(/total/)'
+warning: unused dependency `arrayvec`
+  --> crates/toolaah-wa-parse/Cargo.toml:10:1
+   |
+10 | arrayvec = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `arrayvec`
+warning: unused dependency `bumpalo`
+  --> crates/toolaah-wa-parse/Cargo.toml:11:1
+   |
+11 | bumpalo = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `bumpalo`
+warning: `toolaah-wa-parse` (manifest) generated 2 warnings
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2m 48s
+────────────
+ Nextest run ID 2f10f301-b51a-48e2-95eb-e1aaba7e0ec6 with nextest profile: default
+    Starting 6 tests across 2 binaries
+        PASS [   0.050s] (1/6) toolaah-wa-parse::total total_errors_typed_zero_writes
+        PASS [   0.055s] (2/6) toolaah-wa-parse::total total_hot_path_100pct_lines
+        PASS [   0.055s] (3/6) toolaah-wa-parse::total total_at_fr_70_a
+        PASS [   0.060s] (4/6) toolaah-wa-parse::total total_implements_port_against_mock
+        PASS [   0.547s] (5/6) toolaah-wa-parse::total total_proptest_any_u32
+        PASS [   0.924s] (6/6) toolaah-wa-parse::total total_proptest_no_panic
+────────────
+     Summary [   0.927s] 6 tests run: 6 passed, 0 skipped
+exit=0
+
+$ cargo clippy -p toolaah-wa-parse --all-targets -- -D warnings
+warning: unused dependency `arrayvec`
+  --> crates/toolaah-wa-parse/Cargo.toml:10:1
+   |
+10 | arrayvec = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `arrayvec`
+warning: unused dependency `bumpalo`
+  --> crates/toolaah-wa-parse/Cargo.toml:11:1
+   |
+11 | bumpalo = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `bumpalo`
+warning: `toolaah-wa-parse` (manifest) generated 2 warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 6.15s
+exit=0
+(the arrayvec/bumpalo unused-dependency warnings are manifest lints already on origin/main; Cargo.toml is not owned by U1.53)
+
+$ grep -rnE 'unwrap\(|expect\(|panic!|todo!|unimplemented!' crates/toolaah-wa-parse/src/total
+exit=1 (1 = no match)
+$ grep -rniE '"(total|peti|top_up)"' crates/toolaah-wa-parse/src/total --include=*.rs | grep -v table.rs
+exit=1 (1 = no match)
+
+## Coverage of src/total/: tools/cov-hot does not exist, so the figure comes from cargo llvm-cov
+$ cargo llvm-cov nextest -p toolaah-wa-parse -E 'test(=total_hot_path_100pct_lines)' --summary-only
+ PASS [ 0.033s] (1/1) toolaah-wa-parse::total total_hot_path_100pct_lines
+ Summary [ 0.034s] 1 test run: 1 passed, 5 skipped
+Filename Regions Missed Regions Cover Functions Missed Functions Executed Lines Missed Lines Cover Branches Missed Branches Cover
+crates/toolaah-wa-parse/src/total/mod.rs 28 0 100.00% 7 0 100.00% 26 0 100.00% 0 0 -
+TOTAL 28 0 100.00% 7 0 100.00% 26 0 100.00% 0 0 -
+exit=0
+
+$ cargo llvm-cov nextest -p toolaah-wa-parse -E 'test(/total/)' --summary-only
+ PASS [ 0.034s] (1/6) toolaah-wa-parse::total total_at_fr_70_a
+ PASS [ 0.032s] (2/6) toolaah-wa-parse::total total_hot_path_100pct_lines
+ PASS [ 0.045s] (3/6) toolaah-wa-parse::total total_implements_port_against_mock
+ PASS [ 0.046s] (4/6) toolaah-wa-parse::total total_errors_typed_zero_writes
+ PASS [ 0.435s] (5/6) toolaah-wa-parse::total total_proptest_any_u32
+ PASS [ 0.681s] (6/6) toolaah-wa-parse::total total_proptest_no_panic
+ Summary [ 0.686s] 6 tests run: 6 passed, 0 skipped
+Filename Regions Missed Regions Cover Functions Missed Functions Executed Lines Missed Lines Cover Branches Missed Branches Cover
+crates/toolaah-wa-parse/src/total/mod.rs 28 0 100.00% 7 0 100.00% 26 0 100.00% 0 0 -
+TOTAL 28 0 100.00% 7 0 100.00% 26 0 100.00% 0 0 -
+exit=0
+
+COVERAGE: crates/toolaah-wa-parse/src/total/mod.rs lines 100.00% (cargo llvm-cov), for total_hot_path_100pct_lines alone and for all total tests. src/total/table.rs holds only consts, so it has no executable lines and llvm-cov does not list it.

@@ -1,0 +1,52 @@
+date: 2026-11-27T20:35:56Z
+os: Microsoft Windows NT 10.0.26300.0 / Microsoft Windows 11 Home Single Language
+shell: Windows PowerShell 5.1.26100.10068
+
+PS> where.exe cargo
+INFO: Could not find files for the given pattern(s).
+exit=1
+
+WINDOWS-GAP: no Rust toolchain on Windows host
+(native cargo cannot run; the issue's commands run in WSL from PowerShell below, as in evidence/U0.10/windows.log and evidence/U1.82/windows.log.
+ The native Windows run is the windows-latest leg of .github/workflows/ci.yml on this PR.
+ cargo nextest is not installed; 'cargo test -p toolaah-alloc-engine --test pins' runs the same six pins_* tests.
+ cargo 'Compiling'/'Checking' lines and the pre-existing arrayvec/bumpalo 'unused dependency' manifest warnings are omitted.)
+
+PS> Set-Location C:\toolaah-wt\033-u1-22-m11-toolaah
+
+PS> wsl -d Ubuntu --cd /mnt/c/toolaah-wt/033-u1-22-m11-toolaah -- bash -lc 'cargo test -p toolaah-alloc-engine --locked --test pins'
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5m 42s
+     Running tests/pins/main.rs (target/debug/build/toolaah-alloc-engine/37d3bce6c2b08e03/out/pins-37d3bce6c2b08e03)
+
+running 6 tests
+test pins_errors_typed_zero_writes ... ok
+test pins_at_fr_84_a ... ok
+test pins_implements_port_against_mock ... ok
+test pins_hot_path_100pct_lines ... ok
+test pins_invalid_dropped ... ok
+test pins_proptest_no_panic ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.78s
+
+exit=0
+
+PS> wsl -d Ubuntu --cd /mnt/c/toolaah-wt/033-u1-22-m11-toolaah -- bash -lc 'cargo clippy -p toolaah-alloc-engine --locked --all-targets -- -D warnings'
+warning: `toolaah-alloc-engine` (manifest) generated 2 warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3m 29s
+exit=0
+
+PS> wsl -d Ubuntu --cd /mnt/c/toolaah-wt/033-u1-22-m11-toolaah -- bash -lc 'cargo llvm-cov -p toolaah-alloc-engine --locked --test pins --summary-only'
+info: cargo-llvm-cov currently setting cfg(coverage); you can opt-out it by passing --no-cfg-coverage
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 6m 00s
+     Running tests/pins/main.rs (target/llvm-cov-target/debug/build/toolaah-alloc-engine/37d3bce6c2b08e03/out/pins-37d3bce6c2b08e03)
+running 6 tests
+test pins_implements_port_against_mock ... ok
+test pins_invalid_dropped ... ok
+test pins_at_fr_84_a ... ok
+test pins_errors_typed_zero_writes ... ok
+test pins_hot_path_100pct_lines ... ok
+test pins_proptest_no_panic ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 9.32s
+TOTAL (src/pins/mod.rs is the only file with lines)                                                                                        77                 0   100.00%          11                 0   100.00%          70                 0   100.00%           0                 0         -
+exit=0
+coverage: src/pins/mod.rs 100.00% lines (70/70), 100.00% regions, 100.00% functions (cargo-llvm-cov 0.9.2; tools/cov-hot missing on main)

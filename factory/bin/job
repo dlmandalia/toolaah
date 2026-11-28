@@ -10,7 +10,7 @@ Usage:
   job queue                      what /factory run should do with each labeled issue
   job create <issue>             new job for an open `factory` issue; prints the job id
   job advance <job> <stage>      move a job to <stage>, or refuse
-  job merge <job>                APPROVE → sync with the base branch, gate, merge the PR
+  job merge <job>                approve/merging, or technical needs-human, → merged
   job feedback <job>             needs-human → build, with your feedback (stdin) as feedback-<k>.md
   job reject <job>               needs-info or needs-human → rejected, with your reason (stdin) as rejection.md
   job agents <job> <json>        record the routed agent set (called by factory/bin/route)
@@ -53,8 +53,8 @@ TRANSITIONS = {
     "gate": {"review", "build", "needs-human"},
     "review": {"approve", "build", "needs-human"},
     "approve": {"merging", "needs-human"},
-    "merging": {"needs-human"},
-    "needs-human": {"build", "rejected"},
+    "merging": {"needs-human", "build"},
+    "needs-human": {"build", "rejected", "merging"},
 }
 TERMINAL = {"merged", "rejected"}
 # Any unfinished job can move to merged once its PR is merged on GitHub,
@@ -149,6 +149,61 @@ def require_slot(job_id):
     busy = [j["id"] for j in running(all_jobs()) if j["id"] != job_id]
     require(len(busy) < CONCURRENCY,
             f"concurrency {CONCURRENCY} reached; running: {', '.join(busy)}")
+
+
+# Lakshmana 28-11 12:02 IST: holdout has its own cap. Frozen (State T)
+# runners and build-stage jobs do not occupy a holdout slot.
+HOLDOUT_CAP = int((CONFIG.get("toolaah") or {}).get("holdout_concurrency", 4))
+
+
+def _pid_state(pid):
+    try:
+        with open(f"/proc/{int(pid)}/status") as fh:
+            for line in fh:
+                if line.startswith("State:"):
+                    return line.split()[1]
+    except (OSError, ValueError):
+        return None
+    return None
+
+
+def _runner_pid(job):
+    root = Path(os.environ.get("TOOLAAH_RUNNERS", "/mnt/c/toolaah-kitchen/runners"))
+    p = root / f"{job['issue']}.pid"
+    if not p.exists():
+        return None
+    try:
+        return int(p.read_text().split()[0])
+    except (ValueError, OSError, IndexError):
+        return None
+
+
+def _runner_frozen(job):
+    pid = _runner_pid(job)
+    return pid is not None and _pid_state(pid) == "T"
+
+
+def holdout_occupying(jobs, exclude_id=None):
+    """Live, unfrozen holdout-stage writers. Build runners never count."""
+    out = []
+    for j in jobs:
+        if exclude_id and j["id"] == exclude_id:
+            continue
+        if j.get("stage") != "holdout":
+            continue
+        pid = _runner_pid(j)
+        if pid is None or _pid_state(pid) is None:
+            continue  # no live runner: does not fill the cap
+        if _pid_state(pid) == "T":
+            continue
+        out.append(j)
+    return out
+
+
+def require_holdout_slot(job_id):
+    busy = [j["id"] for j in holdout_occupying(all_jobs(), exclude_id=job_id)]
+    require(len(busy) < HOLDOUT_CAP,
+            f"holdout concurrency {HOLDOUT_CAP} reached; running: {', '.join(busy) or 'none'}")
 
 
 def resolve(arg):
@@ -417,7 +472,7 @@ def advance(job, stage):
             run(["git", "worktree", "add", "-b", job["branch"], job["worktree"], f"origin/{BASE}"])
 
     elif old == "needs-info" and stage == "holdout":
-        require_slot(job["id"])
+        require_holdout_slot(job["id"])
         job["lane"] = "holdout"
         job["agents"] = job.get("agents") or {"writer": "holdout-writer", "reviewers": {"code": "sonnet"}}
         Path(job["worktree"]).parent.mkdir(parents=True, exist_ok=True)
@@ -435,6 +490,7 @@ def advance(job, stage):
         label("issue", job["issue"], remove=LABELS["needs_info"])
 
     elif old in ("spec", "prestaged") and stage == "holdout":
+        require_holdout_slot(job["id"])
         job["lane"] = "holdout"
         job["agents"] = job.get("agents") or {"writer": "holdout-writer", "reviewers": {"code": "sonnet"}}
         Path(job["worktree"]).parent.mkdir(parents=True, exist_ok=True)
@@ -544,6 +600,12 @@ def advance(job, stage):
         line = first_line(d / "decision.md")
         require(line == want, f"decision.md starts with {line!r}, not {want}")
 
+    elif old == "needs-human" and stage == "merging":
+        # Technical merge retry (Hanuman 05:46). Keep gate and reviews.
+        # cmd_merge refuses business/human-only jobs before this transition.
+        job["ended"] = None
+        label("issue", job["issue"], remove=LABELS["needs_human"])
+
     elif old == "needs-human":
         feedback = sorted(d.glob("feedback-*.md"))
         require(feedback and feedback[-1].stat().st_mtime > (d / "decision.md").stat().st_mtime,
@@ -551,6 +613,12 @@ def advance(job, stage):
         job["round_limit"] = job["round"] + CONFIG["max_rounds"]
         next_round(job)
         label("issue", job["issue"], remove=LABELS["needs_human"])
+
+    elif old == "merging" and stage == "build":
+        feedback = sorted(d.glob("feedback-*.md"))
+        require(feedback, "write feedback.md before sending a merge failure back to build")
+        job["round_limit"] = job["round"] + CONFIG["max_rounds"]
+        next_round(job)
 
     if stage == "needs-human":
         body = f"### Factory: needs a human\n\n{(d / 'decision.md').read_text().split(chr(10), 1)[1].strip()}"
@@ -563,7 +631,7 @@ def advance(job, stage):
         label("issue", job["issue"], add=LABELS["needs_human"])
 
     if stage in TERMINAL and Path(job["worktree"]).exists():
-        run(["git", "worktree", "remove", "--force", job["worktree"]])
+        run(["git", "worktree", "remove", "--force", job["worktree"]], check=False)
         run(["git", "branch", "-D", job["branch"]], check=False)
 
     job["stage"] = stage
@@ -922,47 +990,135 @@ def post_merge_proof(job):
 
 # ---- end ADR-009 local proof ----
 
+
+def _human_only_escalation(job):
+    """True when needs-human is for a business or human-only item, not a stale merge-check."""
+    d = job_dir(job["id"])
+    dec = (d / "decision.md").read_text() if (d / "decision.md").exists() else ""
+    bld = (d / "build.md").read_text() if (d / "build.md").exists() else ""
+    blob = (dec + "\n" + bld).lower()
+    if "needs-compose" in blob:
+        return True
+    if re.search(r"business question|pricing policy|hsn code|gst rate to use", blob):
+        return True
+    reviews = job.get("reviews") or {}
+    if not job.get("pr") or job.get("gate") != "PASS" or not reviews or any(v != "PASS" for v in reviews.values()):
+        return True
+    return False
+
+
+def _is_timing_failure(text):
+    if not text:
+        return False
+    if re.search(r"M38 has no entry in MODULE_PORTS", text):
+        return False
+    return bool(re.search(r"timed out|time(?:d)? out|AT-NFR-|nfr_timed|nfr_perf|\b200\s*ms\b", text, re.I))
+
+
+def _run_merge_check(job, exclusive_perf=False):
+    """Rerun only the merge-check with the warm shared merge target."""
+    target = Path.home() / ".cargo-target" / "merge"
+    tmp = Path.home() / ".toolaah-factory" / "tmp" / "merge"
+    target.mkdir(parents=True, exist_ok=True)
+    tmp.mkdir(parents=True, exist_ok=True)
+    env = os.environ.copy()
+    env["CARGO_TARGET_DIR"] = str(target)
+    env["TMPDIR"] = str(tmp)
+    env.setdefault("FACTORY_JOB_ID", job["id"])
+    cmd = [str(BIN / "gate"), job["id"], "--merge"]
+    lock = BIN / "with-perf-lock"
+    if exclusive_perf and lock.exists():
+        cmd = ["bash", str(lock), "exclusive", "--"] + cmd
+    return subprocess.run(cmd, capture_output=True, text=True, env=env)
+
+
+def _send_to_build(job, why):
+    """Technical merge failure → build with a failure note. Never needs-human."""
+    d = job_dir(job["id"])
+    k = len(list(d.glob("feedback-*.md"))) + 1
+    (d / f"feedback-{k}.md").write_text(
+        f"# Feedback {k}\n\nFrom factory `job merge` self-heal (not a business question).\n\n{why.strip()}\n"
+    )
+    save(advance(sync(job), "build"))
+    print(f"{job['id']}: feedback-{k}.md, back to build: {why.splitlines()[0]}")
+
+
 def cmd_merge(job):
+    """Merge with stale-base self-heal (Hanuman 05:46).
+
+    On a stale base: rebase onto origin/main and rerun only the merge-check,
+    with CARGO_TARGET_DIR=$HOME/.cargo-target/merge, up to 2 tries.
+    Flaky timing failures are retried under exclusive perf.lock.
+    A real rebase conflict or real test failure goes to build with the note,
+    not to needs-human. needs-human stays only for business/human-only items.
+    """
     sync(job)
-    if job["stage"] == "approve":
-        save(advance(job, "merging"))
-    if job["stage"] != "merging":
-        die(f"{job['id']} is in {job['stage']}, not approve or merging")
     if job["pr"] and pr_state(job) == "MERGED":
         save(advance(sync(job), "merged"))
         print(f"{job['id']}: merged PR #{job['pr']}")
         return
-
-    def fail(why):
-        escalate(job, why)
-        save(advance(sync(job), "needs-human"))
-        print(f"{job['id']}: needs-human: {why.splitlines()[0]}")
+    if job["stage"] == "needs-human":
+        if _human_only_escalation(job):
+            die(f"{job['id']} is needs-human for a business or human-only item; not auto-merging")
+        save(advance(job, "merging"))
+    elif job["stage"] == "approve":
+        save(advance(job, "merging"))
+    if job["stage"] != "merging":
+        die(f"{job['id']} is in {job['stage']}, not approve, merging, or a technical needs-human")
 
     git(job, "fetch", "origin", BASE)
-    merged = git(job, "merge", "--no-edit", f"origin/{BASE}", check=False)
-    if merged.returncode != 0:
-        git(job, "merge", "--abort", check=False)
-        return fail(f"The branch conflicts with {BASE}:\n\n```\n{merged.stdout.strip()}\n```")
-    gate = subprocess.run([str(BIN / "gate"), job["id"], "--merge"], capture_output=True, text=True)
-    if gate.returncode != 0:
-        return fail(f"The gate failed after syncing with {BASE}. "
-                    f"See round-{job['round']}/merge-checks.md.\n\n{gate.stdout.strip()}")
+    last = ""
+    passed = False
+    for attempt in (1, 2):
+        rb = git(job, "rebase", f"origin/{BASE}", check=False)
+        if rb.returncode != 0:
+            git(job, "rebase", "--abort", check=False)
+            _send_to_build(
+                job,
+                f"Rebase onto {BASE} hit a real conflict (try {attempt}/2). "
+                f"Fix the conflict in the worktree and continue.\n\n```\n"
+                f"{(rb.stdout or '').strip()}\n{(rb.stderr or '').strip()}\n```"
+            )
+            return
+        use_perf = attempt == 2 and _is_timing_failure(last)
+        gate = _run_merge_check(job, exclusive_perf=use_perf)
+        if gate.returncode == 0:
+            passed = True
+            break
+        last = ((gate.stdout or "") + "\n" + (gate.stderr or "")).strip()
+        if attempt == 1:
+            git(job, "fetch", "origin", BASE)
+            continue
+        _send_to_build(
+            job,
+            f"The merge-check failed after rebase onto {BASE} (2 tries"
+            + (", second try under perf.lock" if use_perf else "")
+            + f"). See round-{job['round']}/merge-checks.md.\n\n{last}"
+        )
+        return
+    if not passed:
+        _send_to_build(job, f"The merge-check failed after rebase onto {BASE}.\n\n{last}")
+        return
+
     try:
-        git(job, "push", "origin", job["branch"])
+        push = git(job, "push", "--force-with-lease", "origin", job["branch"], check=False)
+        if push.returncode != 0:
+            raise Refused((push.stdout or "") + (push.stderr or ""))
         if gh_json("pr", "view", str(job["pr"]), "--json", "isDraft")["isDraft"]:
             gh("pr", "ready", str(job["pr"]))
-        # ADR-009: local proof comment is a merge requirement (ADR-023).
         try:
             post_merge_proof(job)
         except Refused as e:
-            return fail(str(e))
+            _send_to_build(job, str(e))
+            return
         gh("pr", "merge", str(job["pr"]), f"--{CONFIG['merge_method']}")
     except Refused as e:
-        return fail(f"The merge failed:\n\n```\n{e}\n```")
-    # GitHub may already have deleted the branch on merge.
+        _send_to_build(job, f"The merge failed:\n\n```\n{e}\n```")
+        return
     run(["git", "push", "origin", "--delete", job["branch"]], check=False)
     save(advance(sync(job), "merged"))
     print(f"{job['id']}: merged PR #{job['pr']}")
+
 
 
 def cmd_feedback(job, text):

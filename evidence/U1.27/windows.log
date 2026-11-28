@@ -1,0 +1,94 @@
+date: 2026-11-27T21:23:39Z
+os: Microsoft Windows NT 10.0.26300.0 / Microsoft Windows 11 Home Single Language
+shell: Windows PowerShell 5.1.26100.10068
+
+PS> where.exe cargo
+INFO: Could not find files for the given pattern(s).
+exit=1
+
+WINDOWS-GAP: no Rust toolchain on the Windows host; the same commands run in WSL2 from PowerShell, as in evidence/U0.10/windows.log
+
+PS> wsl -d Ubuntu -- bash -lc "cd /mnt/c/toolaah-wt/038-u1-27-m14-toolaah && CARGO_TARGET_DIR=/home/dipen/.cargo-target/40 bash /tmp/038-evidence/run.sh"
+date: 2026-11-27T21:23:41Z
+uname -a: Linux prediator 6.6.87.2-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Thu Jun  5 18:30:46 UTC 2025 x86_64 x86_64 x86_64 GNU/Linux
+cargo --version: cargo 1.100.0 (3acc79c0c 2026-11-05)
+cargo nextest --version: cargo-nextest 0.9.152 (26ebeda79 2026-11-13)
+commit: 84c8bf5
+
+(cargo 'Compiling' progress lines are omitted in this log)
+$ cargo nextest run -p toolaah-docs -E test(/docstore/) --color never
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 12.40s
+────────────
+ Nextest run ID 30cd9591-9d2f-4265-926c-116f222cba4e with nextest profile: default
+    Starting 12 tests across 2 binaries
+        PASS [   0.026s] ( 1/12) toolaah-docs::docstore docstore::docstore_picks_mime_from_magic
+        PASS [   0.034s] ( 2/12) toolaah-docs::docstore docstore::docstore_accepts_empty_bytes
+        PASS [   0.035s] ( 3/12) toolaah-docs::docstore docstore::at_fr_123_a
+        PASS [   0.064s] ( 4/12) toolaah-docs::docstore docstore::docstore_errors_typed_zero_writes
+        PASS [   0.077s] ( 5/12) toolaah-docs::docstore docstore::docstore_reuploads_incomplete_asset
+        PASS [   0.079s] ( 6/12) toolaah-docs::docstore docstore::at_fr_26_a
+        PASS [   0.088s] ( 7/12) toolaah-docs::docstore docstore::docstore_file_reads_complete_assets_only
+        PASS [   0.097s] ( 8/12) toolaah-docs::docstore docstore::docstore_storage_errors_write_no_version
+        PASS [   0.103s] ( 9/12) toolaah-docs::docstore docstore::docstore_implements_port_against_mock
+        PASS [   0.131s] (10/12) toolaah-docs::docstore docstore::docstore_limits_uploads_in_flight
+        PASS [   0.132s] (11/12) toolaah-docs::docstore docstore::docstore_dedups_complete_asset
+        PASS [   1.944s] (12/12) toolaah-docs::docstore docstore::docstore_paces_chunks_on_clock
+────────────
+     Summary [   1.945s] 12 tests run: 12 passed, 0 skipped
+exit=0
+
+$ cargo clippy -p toolaah-docs --all-targets --color never -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 12.28s
+exit=0
+
+$ cargo llvm-cov nextest -p toolaah-docs -E test(/docstore/) --color never --lcov --output-path target/llvm-cov/lcov.info
+info: cargo-llvm-cov currently setting cfg(coverage); you can opt-out it by passing --no-cfg-coverage
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 16.03s
+────────────
+ Nextest run ID 23d0de67-506e-4645-b8d5-6d32598582b5 with nextest profile: default
+    Starting 12 tests across 2 binaries
+        PASS [   0.020s] ( 1/12) toolaah-docs::docstore docstore::docstore_picks_mime_from_magic
+        PASS [   0.023s] ( 2/12) toolaah-docs::docstore docstore::at_fr_123_a
+        PASS [   0.049s] ( 3/12) toolaah-docs::docstore docstore::docstore_accepts_empty_bytes
+        PASS [   0.051s] ( 4/12) toolaah-docs::docstore docstore::docstore_errors_typed_zero_writes
+        PASS [   0.069s] ( 5/12) toolaah-docs::docstore docstore::at_fr_26_a
+        PASS [   0.086s] ( 6/12) toolaah-docs::docstore docstore::docstore_implements_port_against_mock
+        PASS [   0.094s] ( 7/12) toolaah-docs::docstore docstore::docstore_dedups_complete_asset
+        PASS [   0.102s] ( 8/12) toolaah-docs::docstore docstore::docstore_file_reads_complete_assets_only
+        PASS [   0.102s] ( 9/12) toolaah-docs::docstore docstore::docstore_reuploads_incomplete_asset
+        PASS [   0.113s] (10/12) toolaah-docs::docstore docstore::docstore_limits_uploads_in_flight
+        PASS [   0.119s] (11/12) toolaah-docs::docstore docstore::docstore_storage_errors_write_no_version
+        PASS [   1.813s] (12/12) toolaah-docs::docstore docstore::docstore_paces_chunks_on_clock
+────────────
+     Summary [   1.814s] 12 tests run: 12 passed, 0 skipped
+
+    Finished report saved to target/llvm-cov/lcov.info
+exit=0
+
+# tools/cov-hot is not on main; per-file line coverage from the lcov just written:
+$ cargo llvm-cov report -p toolaah-docs --color never --summary-only
+Filename                                                                              Regions    Missed Regions     Cover   Functions  Missed Functions  Executed       Lines      Missed Lines     Cover    Branches   Missed Branches     Cover
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+/mnt/c/toolaah-wt/038-u1-27-m14-toolaah/crates/toolaah-docs/src/docstore/store.rs         147                 0   100.00%          18                 0   100.00%         142                 0   100.00%           0                 0         -
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+TOTAL                                                                                     147                 0   100.00%          18                 0   100.00%         142                 0   100.00%           0                 0         -
+exit=0
+
+$ grep '^SF' target/llvm-cov/lcov.info  (mod.rs and storage.rs hold no executable lines)
+SF:/mnt/c/toolaah-wt/038-u1-27-m14-toolaah/crates/toolaah-docs/src/docstore/store.rs
+
+$ grep -rnE 'unwrap\(|expect\(|panic!|todo!|unimplemented!' crates/toolaah-docs/src/docstore
+exit=1 (1 = no match)
+
+$ grep -n 'deny(clippy' crates/toolaah-docs/src/docstore/mod.rs
+1:#![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
+
+$ grep -n 'CHUNK_GAP' crates/toolaah-docs/src/docstore/*.rs
+crates/toolaah-docs/src/docstore/mod.rs:18:pub use store::{CHUNK_GAP, CHUNK_SIZE, DocStoreImpl, MAX_BYTES, MAX_UPLOADS};
+crates/toolaah-docs/src/docstore/store.rs:18:pub const CHUNK_GAP: Duration = Duration::from_millis(50);
+crates/toolaah-docs/src/docstore/store.rs:88:    /// Writes the asset as UPLOADING, its chunks one transaction each `CHUNK_GAP` apart, then COMPLETE.
+crates/toolaah-docs/src/docstore/store.rs:103:                let due = Mono::from_duration(prev.as_duration().saturating_add(CHUNK_GAP));
+
+$ grep -rnE 'Instant::now|SystemTime::now|thread::sleep|unsafe' crates/toolaah-docs/src/docstore
+exit=1 (1 = no match)
+PS exit=0

@@ -1,0 +1,76 @@
+date: 2026-11-27T21:54:54Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 GNU/Linux / Ubuntu 24.04.4 LTS (WSL2)
+rustc --version: rustc 1.100.0 (0ef1bc386 2026-11-09)
+cargo --version: cargo 1.100.0 (3acc79c0c 2026-11-05)
+cargo clippy --version: clippy 0.1.100 (0ef1bc3860 2026-11-09)
+commit: 9f63c5f (tests 3dc090c on ca6171d)
+
+(cargo 'Compiling'/'Checking' progress lines are omitted in this log)
+# RED: tests written first, before DoApprove/ApproveStore/DoRow existed (commit 3dc090c on ca6171d)
+$ cargo test -p toolaah-do --locked --test approve
+error[E0432]: unresolved import `toolaah_do::approve::DoApprove`
+ --> crates/toolaah-do/tests/approve/port.rs:4:5
+  |
+4 | use toolaah_do::approve::DoApprove;
+  |     ^^^^^^^^^^^^^^^^^^^^^---------
+  |                          |
+  |                          no `DoApprove` in `approve`
+
+error[E0432]: unresolved imports `toolaah_do::approve::ApproveStore`, `toolaah_do::approve::DoApprove`, `toolaah_do::approve::DoRow`
+  --> crates/toolaah-do/tests/approve/main.rs:22:27
+   |
+22 | use toolaah_do::approve::{ApproveStore, DoApprove, DoRow};
+   |                           ^^^^^^^^^^^^  ^^^^^^^^^  ^^^^^ no `DoRow` in `approve`
+   |                           |             |
+   |                           |             no `DoApprove` in `approve`
+   |                           no `ApproveStore` in `approve`
+
+For more information about this error, try `rustc --explain E0432`.
+error: could not compile `toolaah-do` (test "approve") due to 2 previous errors
+exit=101
+
+# GREEN
+$ cargo test -p toolaah-do --locked --test approve approve
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 16.74s
+     Running tests/approve/main.rs (/home/dipen/.cargo-target/49/debug/build/toolaah-do/d8fbd9476a21343c/out/approve-d8fbd9476a21343c)
+
+running 6 tests
+test any_member::approve_any_member_two_numbers ... ok
+test ask_errors::approve_ask_errors_typed_zero_writes ... ok
+test twice::approve_twice_returns_stored_ref_no_second_write ... ok
+test port::approve_implements_port_against_mock ... ok
+test at_fr_5_a::approve_at_fr_5_a_ask_then_any_member_approves_sender_audited ... ok
+test errors::approve_errors_typed_zero_writes ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+exit=0
+
+$ cargo clippy -p toolaah-do --all-targets --locked -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 14.68s
+exit=0
+
+# Coverage: tools/cov-hot is not on main; cargo-llvm-cov 0.9.2 in the local toolchain, approve test target only.
+# store.rs and mod.rs hold only a trait, a struct and module items, so they have no executable lines.
+$ cargo llvm-cov -p toolaah-do --locked --test approve --summary-only
+info: cargo-llvm-cov currently setting cfg(coverage); you can opt-out it by passing --no-cfg-coverage
+    Blocking waiting for file lock on package cache
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 51.65s
+     Running tests/approve/main.rs (/home/dipen/.cargo-target/49/llvm-cov-target/debug/build/toolaah-do/d8fbd9476a21343c/out/approve-d8fbd9476a21343c)
+
+running 6 tests
+test ask_errors::approve_ask_errors_typed_zero_writes ... ok
+test port::approve_implements_port_against_mock ... ok
+test any_member::approve_any_member_two_numbers ... ok
+test errors::approve_errors_typed_zero_writes ... ok
+test at_fr_5_a::approve_at_fr_5_a_ask_then_any_member_approves_sender_audited ... ok
+test twice::approve_twice_returns_stored_ref_no_second_write ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+Filename                                                                                Regions    Missed Regions     Cover   Functions  Missed Functions  Executed       Lines      Missed Lines     Cover    Branches   Missed Branches     Cover
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+/mnt/c/toolaah-wt/047-u1-36-m16-toolaah/crates/toolaah-do/src/approve/do_approve.rs          88                 0   100.00%           7                 0   100.00%          74                 0   100.00%           0                 0         -
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+TOTAL                                                                                        88                 0   100.00%           7                 0   100.00%          74                 0   100.00%           0                 0         -
+exit=0

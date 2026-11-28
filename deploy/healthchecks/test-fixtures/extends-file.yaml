@@ -1,0 +1,8 @@
+# extends with file: reaches into another file (NFR-11).
+services:
+  toolaah-core:
+    extends:
+      file: common.yaml
+      service: core-base
+    healthcheck:
+      test: ["CMD", "true"]

@@ -1,0 +1,51 @@
+date: 2026-11-27T20:34:00Z
+os: Microsoft Windows 11 Home Single Language 10.0.26300 (host) -> WSL2 Ubuntu
+shell: Windows PowerShell 5.1.26100.10068 (powershell.exe; pwsh 7 is not installed on this PC), calling wsl.exe -d Ubuntu
+cargo --version: cargo 1.100.0 (3acc79c0c 2026-11-05) (inside WSL; no Rust toolchain on the Windows host)
+checkout: C:\toolaah-wt\019-u1-8-m05-toolaah (factory/019-u1-8-m05-toolaah)
+PS> Set-Location C:\toolaah-wt\019-u1-8-m05-toolaah; wsl -d Ubuntu -- bash -lc "bash /tmp/u18/evidence.sh ..."
+
+(cargo 'Compiling'/'Checking' progress lines are omitted in this log; cargo-nextest is not installed, so the spec's fallback 'cargo test -p toolaah-party --test numbers_alias' is used)
+
+# RED: tests written first; src/numbers_alias/ restored to the U0.9 one-line stub from origin/main
+$ cargo test -p toolaah-party --test numbers_alias
+error[E0432]: unresolved imports `toolaah_party::numbers_alias::ExactAliasMatcher`, `toolaah_party::numbers_alias::NumberStore`, `toolaah_party::numbers_alias::add_number`, `toolaah_party::numbers_alias::normalize_alias`, `toolaah_party::numbers_alias::normalize_number`
+  --> crates/toolaah-party/tests/numbers_alias/main.rs:14:9
+   |
+14 | ...   Exact...tcher, NumberStore, add_number, normalize_alias, normalize...r,
+   |       ^^^^^...^^^^^  ^^^^^^^^^^^  ^^^^^^^^^^  ^^^^^^^^^^^^^^^  ^^^^^^^^^...^ no `normalize_number` in `numbers_alias`
+   |       |                  |            |           |
+   |       |                  |            |           no `normalize_alias` in `numbers_alias`
+   |       |                  |            no `add_number` in `numbers_alias`
+   |       |                  no `NumberStore` in `numbers_alias`
+   |       no `ExactAliasMatcher` in `numbers_alias`
+
+For more information about this error, try `rustc --explain E0432`.
+error: could not compile `toolaah-party` (test "numbers_alias") due to 1 previous error
+exit=101
+
+# GREEN: implementation in src/numbers_alias/{mod,numbers,matcher}.rs
+$ cargo test -p toolaah-party --test numbers_alias
+    Blocking waiting for file lock on package cache
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2m 36s
+     Running tests/numbers_alias/main.rs (target/debug/build/toolaah-party/1f23a76a3b1f6ee7/out/numbers_alias-1f23a76a3b1f6ee7)
+
+running 9 tests
+test numbers_alias::numbers_alias_normalise_number_rules ... ok
+test numbers_alias::at_fr_74_a ... ok
+test numbers_alias::numbers_alias_matcher_unknown_and_empty_none ... ok
+test numbers_alias::numbers_alias_matcher_normalises_input ... ok
+test numbers_alias::numbers_alias_implements_port_against_mock ... ok
+test numbers_alias::numbers_alias_matcher_duplicate_same_party_one_hit ... ok
+test numbers_alias::numbers_alias_matcher_implements_port ... ok
+test numbers_alias::numbers_alias_matcher_two_parties_ambiguous ... ok
+test numbers_alias::numbers_alias_errors_typed_zero_writes ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+exit=0
+
+$ cargo clippy -p toolaah-party --all-targets -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 57.37s
+exit=0
+

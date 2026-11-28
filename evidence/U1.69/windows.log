@@ -1,0 +1,37 @@
+date: 2026-11-27T23:31:19Z
+os: Microsoft Windows NT 10.0.26300.0 / Microsoft Windows 11 Home Single Language
+shell: Windows PowerShell 5.1.26100.10068
+
+PS> where.exe cargo
+where.exe : INFO: Could not find files for the given pattern(s).
+At line:1 char:211
++ ... n.ToString(); ""; "PS> where.exe cargo"; where.exe cargo 2>&1 | Out-S ...
++                                              ~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (INFO: Could not...ven pattern(s).:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+exit=1
+
+WINDOWS-GAP: no Rust toolchain on the Windows host; the same commands run in WSL2 from PowerShell (WSL2 counts as the Windows host; same convention as evidence/U1.16/windows.log).
+
+PS> wsl -d Ubuntu -- bash -lc 'bash /tmp/u169/run.sh'
+(run.sh: cd /mnt/c/toolaah-wt/081-u1-69-m27-toolaah, then the issue's nextest and clippy commands; Compiling/Checking lines filtered; exit = cargo's)
+$ cargo nextest run -p toolaah-sheet -E 'test(/shadow_diff/)'
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2m 31s
+────────────
+ Nextest run ID cc48ad61-52bb-470f-aebf-a884e9b8f6bb with nextest profile: default
+    Starting 5 tests across 2 binaries
+        PASS [   0.233s] (1/5) toolaah-sheet::shadow_diff shadow_diff_runs_are_stateless
+        PASS [   0.234s] (2/5) toolaah-sheet::shadow_diff shadow_diff_at_fr_98_a_reply_time_error_rate
+        PASS [   0.234s] (3/5) toolaah-sheet::shadow_diff shadow_diff_errors_typed_zero_writes
+        PASS [   0.234s] (4/5) toolaah-sheet::shadow_diff shadow_diff_at_fr_41_a_gc10_cases
+        PASS [   0.271s] (5/5) toolaah-sheet::shadow_diff shadow_diff_implements_port_against_mock
+────────────
+     Summary [   0.280s] 5 tests run: 5 passed, 0 skipped
+exit=0
+
+$ cargo clippy -p toolaah-sheet --all-targets -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1m 18s
+exit=0
+PS exit=0

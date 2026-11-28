@@ -1,0 +1,104 @@
+date: 2026-11-27T23:20:02Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS (WSL2)
+commit: 052152f + uncommitted tests and a signature-only stub (parse -> Err(Unknown), ambiguous_number -> None)
+
+$ cargo nextest run -p toolaah-wa-parse --locked -E 'test(/number_kind/)' --no-fail-fast
+warning: unused dependency `arrayvec`
+  --> crates/toolaah-wa-parse/Cargo.toml:10:1
+   |
+10 | arrayvec = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `arrayvec`
+warning: unused dependency `bumpalo`
+  --> crates/toolaah-wa-parse/Cargo.toml:11:1
+   |
+11 | bumpalo = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `bumpalo`
+warning: unused dependency `regex`
+  --> crates/toolaah-wa-parse/Cargo.toml:12:1
+   |
+12 | regex = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `regex`
+warning: `toolaah-wa-parse` (manifest) generated 3 warnings
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 10m 28s
+────────────
+ Nextest run ID 7e367e64-2fb4-4d41-8ae5-025730746fca with nextest profile: default
+    Starting 5 tests across 2 binaries
+        FAIL [   0.061s] (1/5) toolaah-wa-parse::number_kind number_kind_errors_typed_zero_writes
+  stdout ───
+
+    running 1 test
+    test number_kind_errors_typed_zero_writes ... FAILED
+
+    failures:
+
+    failures:
+        number_kind_errors_typed_zero_writes
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'number_kind_errors_typed_zero_writes' (1911378) panicked at crates/toolaah-wa-parse/tests/number_kind/main.rs:115:9:
+    assertion `left == right` failed: "150169"
+      left: Err(Unknown)
+     right: Err(Ambiguous("mcx", "net"))
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.083s] (2/5) toolaah-wa-parse::number_kind number_kind_at_fr_108_a
+  stdout ───
+
+    running 1 test
+    test number_kind_at_fr_108_a ... FAILED
+
+    failures:
+
+    failures:
+        number_kind_at_fr_108_a
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.04s
+
+  stderr ───
+
+    thread 'number_kind_at_fr_108_a' (1911376) panicked at crates/toolaah-wa-parse/tests/number_kind/main.rs:67:9:
+    assertion `left == right` failed: "150169"
+      left: Err(Unknown)
+     right: Err(Ambiguous("mcx", "net"))
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.092s] (3/5) toolaah-wa-parse::number_kind number_kind_hot_path_100pct_lines
+  stdout ───
+
+    running 1 test
+    test number_kind_hot_path_100pct_lines ... FAILED
+
+    failures:
+
+    failures:
+        number_kind_hot_path_100pct_lines
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.05s
+
+  stderr ───
+
+    thread 'number_kind_hot_path_100pct_lines' (1911384) panicked at crates/toolaah-wa-parse/tests/number_kind/main.rs:217:9:
+    assertion `left == right` failed: "92233720368547758"
+      left: None
+     right: Some(Money(9223372036854775800))
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        PASS [   0.143s] (4/5) toolaah-wa-parse::number_kind number_kind_implements_port_against_mock
+        PASS [   6.426s] (5/5) toolaah-wa-parse::number_kind number_kind_proptest_no_panic
+────────────
+     Summary [   6.457s] 5 tests run: 2 passed, 3 failed, 0 skipped
+        FAIL [   0.061s] (1/5) toolaah-wa-parse::number_kind number_kind_errors_typed_zero_writes
+        FAIL [   0.083s] (2/5) toolaah-wa-parse::number_kind number_kind_at_fr_108_a
+        FAIL [   0.092s] (3/5) toolaah-wa-parse::number_kind number_kind_hot_path_100pct_lines
+error: test run failed
+exit=100
