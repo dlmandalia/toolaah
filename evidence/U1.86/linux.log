@@ -1,0 +1,120 @@
+date: 2026-11-28T13:47:27Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS (WSL2)
+node --version: v22.23.5
+npm --version: 10.9.9
+
+$ npm --prefix toolaah-wa-bridge test -- --test-name-pattern timer_clock
+
+> toolaah-wa-bridge@0.1.0 test
+> tsc --noEmit && node --test --test-name-pattern timer_clock
+
+TAP version 13
+# Subtest: timer_clock AT-FR-11-a: holding due at t1 + 45 s, not before; cancel stops it
+ok 1 - timer_clock AT-FR-11-a: holding due at t1 + 45 s, not before; cancel stops it
+  ---
+  duration_ms: 5.231914
+  type: 'test'
+  ...
+# Subtest: timer_clock AT-FR-76-a: core-independent, restart re-arms from stored t1, fires once
+ok 2 - timer_clock AT-FR-76-a: core-independent, restart re-arms from stored t1, fires once
+  ---
+  duration_ms: 5.191615
+  type: 'test'
+  ...
+# Subtest: timer_clock_implements_port_against_mock
+ok 3 - timer_clock_implements_port_against_mock
+  ---
+  duration_ms: 5.408115
+  type: 'test'
+  ...
+# Subtest: timer_clock_errors_typed_zero_writes
+ok 4 - timer_clock_errors_typed_zero_writes
+  ---
+  duration_ms: 4.021911
+  type: 'test'
+  ...
+1..0
+# Subtest: tests/smoke.test.ts
+ok 2 - tests/smoke.test.ts
+  ---
+  duration_ms: 204.678268
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 470.193504
+exit: 0
+
+$ npm --prefix toolaah-wa-bridge test -- --test-name-pattern AT-FR-11-a
+
+> toolaah-wa-bridge@0.1.0 test
+> tsc --noEmit && node --test --test-name-pattern AT-FR-11-a
+
+TAP version 13
+# Subtest: timer_clock AT-FR-11-a: holding due at t1 + 45 s, not before; cancel stops it
+ok 1 - timer_clock AT-FR-11-a: holding due at t1 + 45 s, not before; cancel stops it
+  ---
+  duration_ms: 9.987328
+  type: 'test'
+  ...
+1..0
+# Subtest: tests/smoke.test.ts
+ok 2 - tests/smoke.test.ts
+  ---
+  duration_ms: 201.573975
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 469.490739
+exit: 0
+
+$ npm --prefix toolaah-wa-bridge test -- --test-name-pattern AT-FR-76-a
+
+> toolaah-wa-bridge@0.1.0 test
+> tsc --noEmit && node --test --test-name-pattern AT-FR-76-a
+
+TAP version 13
+# Subtest: timer_clock AT-FR-76-a: core-independent, restart re-arms from stored t1, fires once
+ok 1 - timer_clock AT-FR-76-a: core-independent, restart re-arms from stored t1, fires once
+  ---
+  duration_ms: 10.498637
+  type: 'test'
+  ...
+1..0
+# Subtest: tests/smoke.test.ts
+ok 2 - tests/smoke.test.ts
+  ---
+  duration_ms: 218.009578
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 446.483139
+exit: 0
+
+$ npm --prefix toolaah-wa-bridge run lint
+
+> toolaah-wa-bridge@0.1.0 lint
+> tsc --noEmit
+
+exit: 0
+
