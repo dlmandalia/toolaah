@@ -1,0 +1,45 @@
+date: 2026-11-28T02:48:54Z
+os: Microsoft Windows NT 10.0.26300.0 / Microsoft Windows 11 Home Single Language
+shell: Windows PowerShell 5.1.26100.10068
+HEAD: 2b7d0f5
+
+PS> where.exe cargo
+INFO: Could not find files for the given pattern(s).
+exit=1
+
+WINDOWS-GAP: no Rust toolchain on Windows host
+(native cargo cannot run; the same commands run in WSL2 from PowerShell below, as in evidence/U0.10/windows.log)
+docker compose db step skipped: no U1.68 test touches a database (fake SheetSource/ImportStore only)
+(cargo 'Compiling'/'Checking' progress lines omitted)
+
+# GREEN
+PS> wsl -- bash -lc "cd /mnt/c/toolaah-wt/080-u1-68-m27-toolaah && cargo nextest run -p toolaah-sheet --locked -E 'test(/import/)'"
+(no output: powershell.exe -> wsl.exe interop hung for 23 min under load avg ~150, as other jobs' PowerShell->WSL runs on this host did; stopped)
+
+Per the toolaah factory rule "WSL2 counts as the Windows host", the GREEN runs below are the same commands on this Windows 11 host's WSL2 at the same HEAD.
+
+$ cargo nextest run -p toolaah-sheet --locked -E 'test(/import/)'
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 10.87s
+────────────
+ Nextest run ID 9159ea5c-fc38-4ebe-a36c-7b967d607fa3 with nextest profile: default
+    Starting 4 tests across 2 binaries
+        PASS [   0.035s] (1/4) toolaah-sheet::import import::at_fr_87_a
+        PASS [   0.038s] (2/4) toolaah-sheet::import import::import_implements_port_against_mock
+        PASS [   0.054s] (3/4) toolaah-sheet::import import::at_fr_41_a
+        PASS [   0.186s] (4/4) toolaah-sheet::import import::import_errors_typed_zero_writes
+────────────
+     Summary [   0.189s] 4 tests run: 4 passed, 0 skipped
+exit=0
+
+$ cargo clippy -p toolaah-sheet --locked --all-targets -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 10.81s
+exit=0
+
+$ bash factory/checks.sh   (lines for this unit and the result; full run on this HEAD)
+toolaah checks in /mnt/c/toolaah-wt/080-u1-68-m27-toolaah
+test import::import_implements_port_against_mock ... ok
+test import::at_fr_87_a ... ok
+test import::at_fr_41_a ... ok
+test import::import_errors_typed_zero_writes ... ok
+toolaah checks passed
+exit=0

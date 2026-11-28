@@ -1,0 +1,70 @@
+commit: 18f87d4782f1adf0002b1b63010335895f2aaa4e
+date: 2026-11-28T03:12:11Z
+os: Microsoft Windows NT 10.0.26300.0 / Microsoft Windows 11 Home Single Language
+shell: Windows PowerShell 5.1.26100.10068
+
+PS> where.exe cargo
+INFO: Could not find files for the given pattern(s).
+exit=1
+
+WINDOWS-GAP: no Rust toolchain on Windows host
+(native cargo cannot run; as in evidence/U0.10/windows.log the two issue commands run in WSL, launched from
+ PowerShell below. The native Windows run is the windows-latest leg of .github/workflows/ci.yml on the PR.
+ cargo 'Compiling'/'Checking' lines are omitted. The script /tmp/u172/win.sh pins the job's CARGO_TARGET_DIR
+ and prints the commit before running the commands.)
+
+PS> Set-Location C:\toolaah-wt\084-u1-72-m28-toolaah
+
+PS> wsl -d Ubuntu -- bash -l /tmp/u172/win.sh
+commit: 18f87d4782f1adf0002b1b63010335895f2aaa4e
+CARGO_TARGET_DIR=/home/dipen/.cargo-target/85
+$ cargo nextest run -p toolaah-ingest -E 'test(/xlsx/)'
+warning: unused dependency `pdf-extract`
+  --> crates/toolaah-ingest/Cargo.toml:12:1
+   |
+12 | pdf-extract = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `pdf-extract`
+warning: unused dependency `regex`
+  --> crates/toolaah-ingest/Cargo.toml:13:1
+   |
+13 | regex = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `regex`
+warning: `toolaah-ingest` (manifest) generated 2 warnings
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.41s
+────────────
+ Nextest run ID a7ef9630-dec3-42fa-a093-5dec9f4896cb with nextest profile: default
+    Starting 12 tests across 2 binaries
+        PASS [   0.017s] ( 1/12) toolaah-ingest xlsx::tests::xlsx_bar_cells
+        PASS [   0.017s] ( 2/12) toolaah-ingest::xlsx xlsx_header_variants_accepted
+        PASS [   0.017s] ( 3/12) toolaah-ingest xlsx::tests::xlsx_parse_e4_rejects
+        PASS [   0.018s] ( 4/12) toolaah-ingest xlsx::tests::xlsx_parse_e4_exact
+        PASS [   0.020s] ( 5/12) toolaah-ingest xlsx::tests::xlsx_weight_cells
+        PASS [   0.019s] ( 6/12) toolaah-ingest::xlsx xlsx_at_fr_112_a_parse
+        PASS [   0.021s] ( 7/12) toolaah-ingest::xlsx xlsx_at_fr_112_a_five_decimals_is_layout
+        PASS [   0.028s] ( 8/12) toolaah-ingest::xlsx xlsx_implements_port_against_mock
+        PASS [   0.230s] ( 9/12) toolaah-ingest::xlsx xlsx_proptest_no_panic_pk
+        PASS [   0.397s] (10/12) toolaah-ingest::xlsx xlsx_errors_typed_zero_writes
+        PASS [   0.405s] (11/12) toolaah-ingest::xlsx xlsx_proptest_no_panic_workbooks
+        PASS [   2.677s] (12/12) toolaah-ingest::xlsx xlsx_proptest_no_panic_bytes
+────────────
+     Summary [   2.680s] 12 tests run: 12 passed, 0 skipped
+exit=0
+
+$ cargo clippy -p toolaah-ingest --all-targets -- -D warnings
+warning: unused dependency `pdf-extract`
+  --> crates/toolaah-ingest/Cargo.toml:12:1
+   |
+12 | pdf-extract = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `pdf-extract`
+warning: `toolaah-ingest` (manifest) generated 1 warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 5.98s
+exit=0
+exit=0

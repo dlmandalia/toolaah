@@ -1,0 +1,144 @@
+date: 2026-11-27T21:40:14Z
+uname -a: Linux prediator 6.6.87.2-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Thu Jun  5 18:30:46 UTC 2025 x86_64 x86_64 x86_64 GNU/Linux
+cargo --version: cargo 1.100.0 (3acc79c0c 2026-11-05)
+cargo nextest --version: cargo-nextest 0.9.152 (26ebeda79 2026-11-13)
+cargo clippy --version: clippy 0.1.100 (0ef1bc3860 2026-11-09)
+commit: 57cd383 (tests 90090de, code 57cd383)
+
+(cargo 'Compiling'/'Checking' progress lines are omitted in this log)
+
+# RED (2026-11-27T21:35:15Z): tests written first; src/site_config/mod.rs is the U0.9 stub
+$ cargo nextest run -p toolaah-settings --locked -E 'test(/site_config/)'
+error[E0432]: unresolved import `toolaah_settings::site_config::FileSiteConfig`
+ --> crates/toolaah-settings/tests/site_config/port.rs:4:5
+  |
+4 | use toolaah_settings::site_config::FileSiteConfig;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^--------------
+  |                                    |
+  |                                    no `FileSiteConfig` in `site_config`
+
+error[E0432]: unresolved import `toolaah_settings::site_config::FileSiteConfig`
+  --> crates/toolaah-settings/tests/site_config/main.rs:20:5
+   |
+20 | use toolaah_settings::site_config::FileSiteConfig;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^--------------
+   |                                    |
+   |                                    no `FileSiteConfig` in `site_config`
+
+For more information about this error, try `rustc --explain E0432`.
+error: could not compile `toolaah-settings` (test "site_config") due to 2 previous errors
+warning: build failed, waiting for other jobs to finish...
+warning: unused dependency `serde_json`
+  --> crates/toolaah-settings/Cargo.toml:13:1
+   |
+13 | serde_json = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `serde_json`
+warning: unused dependency `toml`
+ --> crates/toolaah-settings/Cargo.toml:9:1
+  |
+9 | toml = { workspace = true }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+help: consider removing the dependency on `toml`
+warning: `toolaah-settings` (manifest) generated 2 warnings
+error: command `/home/dipen/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo '--color=auto' test --no-run '--message-format=json-render-diagnostics' '--package=toolaah-settings' --locked` exited with code 101
+exit=101
+
+$ cargo clippy -p toolaah-settings --locked --all-targets -- -D warnings -D clippy::unwrap_used -D clippy::expect_used -D clippy::panic
+(fails in the shared build script .config/registry.rs, outside U1.5 owned_paths; it fails the same way on origin/main)
+error: used `expect()` on a `Result` value
+  --> crates/toolaah-settings/../../.config/registry.rs:47:34
+error: used `expect()` on a `Result` value
+  --> crates/toolaah-settings/../../.config/registry.rs:48:29
+error: `panic` should not be present in production code
+  --> crates/toolaah-settings/../../.config/registry.rs:60:56
+error: `panic` should not be present in production code
+  --> crates/toolaah-settings/../../.config/registry.rs:69:67
+error: used `expect()` on an `Option` value
+  --> crates/toolaah-settings/../../.config/registry.rs:79:5
+error: `panic` should not be present in production code
+  --> crates/toolaah-settings/../../.config/registry.rs:87:46
+error: `panic` should not be present in production code
+   --> crates/toolaah-settings/../../.config/registry.rs:207:52
+error: could not compile `toolaah-settings` (build script) due to 7 previous errors
+warning: build failed, waiting for other jobs to finish...
+exit=101
+
+# GREEN (2026-11-27T21:40:14Z): FileSiteConfig in src/site_config/{mod,schema}.rs
+$ cargo nextest run -p toolaah-settings --locked -E 'test(/site_config/)'
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 16.78s
+────────────
+ Nextest run ID e4274deb-eaf8-4f2e-bbd0-db89483e5991 with nextest profile: default
+    Starting 8 tests across 2 binaries
+        PASS [   0.020s] (1/8) toolaah-settings::site_config at_nfr_23::site_config_at_nfr_23_a_env_probe
+        PASS [   0.023s] (2/8) toolaah-settings::site_config at_nfr_6::site_config_at_nfr_6_a
+        PASS [   0.031s] (3/8) toolaah-settings::site_config at_nfr_13::site_config_at_nfr_13_a
+        PASS [   0.011s] (4/8) toolaah-settings::site_config port::site_config_implements_port_against_mock
+        PASS [   0.036s] (5/8) toolaah-settings::site_config at_nfr_23::site_config_at_nfr_23_a
+        PASS [   0.016s] (6/8) toolaah-settings::site_config valid::site_config_accepts_each_role_and_sync_mode
+        PASS [   0.015s] (7/8) toolaah-settings::site_config valid::site_config_loads_minimal_and_full
+        PASS [   0.041s] (8/8) toolaah-settings::site_config errors::site_config_errors_typed_zero_writes
+────────────
+     Summary [   0.061s] 8 tests run: 8 passed, 0 skipped
+exit=0
+
+$ cargo clippy -p toolaah-settings --locked --all-targets -- -D warnings
+(src/site_config/mod.rs and tests/site_config/main.rs carry #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic)], so this run enforces those lints on the unit)
+warning: unused dependency `serde_json`
+  --> crates/toolaah-settings/Cargo.toml:13:1
+   |
+13 | serde_json = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `serde_json`
+warning: `toolaah-settings` (manifest) generated 1 warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 31.69s
+exit=0
+
+$ cargo clippy -p toolaah-settings --locked --all-targets -- -D warnings -D clippy::unwrap_used -D clippy::expect_used -D clippy::panic
+(still fails only in the shared build script .config/registry.rs; no hit in src/site_config or tests/site_config)
+error: used `expect()` on a `Result` value
+  --> crates/toolaah-settings/../../.config/registry.rs:47:34
+error: used `expect()` on a `Result` value
+  --> crates/toolaah-settings/../../.config/registry.rs:48:29
+error: `panic` should not be present in production code
+  --> crates/toolaah-settings/../../.config/registry.rs:60:56
+error: `panic` should not be present in production code
+  --> crates/toolaah-settings/../../.config/registry.rs:69:67
+error: used `expect()` on an `Option` value
+  --> crates/toolaah-settings/../../.config/registry.rs:79:5
+error: `panic` should not be present in production code
+  --> crates/toolaah-settings/../../.config/registry.rs:87:46
+error: `panic` should not be present in production code
+   --> crates/toolaah-settings/../../.config/registry.rs:207:52
+error: could not compile `toolaah-settings` (build script) due to 7 previous errors
+warning: build failed, waiting for other jobs to finish...
+exit=101
+
+$ cargo clippy -p toolaah-settings --locked --all-targets -- -W clippy::unwrap_used -W clippy::expect_used -W clippy::panic
+(same lints as warnings, so the lib and test targets get linted; every hit is in .config/registry.rs)
+warning: used `expect()` on a `Result` value
+  --> crates/toolaah-settings/../../.config/registry.rs:47:34
+warning: used `expect()` on a `Result` value
+  --> crates/toolaah-settings/../../.config/registry.rs:48:29
+warning: `panic` should not be present in production code
+  --> crates/toolaah-settings/../../.config/registry.rs:60:56
+warning: `panic` should not be present in production code
+  --> crates/toolaah-settings/../../.config/registry.rs:69:67
+warning: used `expect()` on an `Option` value
+  --> crates/toolaah-settings/../../.config/registry.rs:79:5
+warning: `panic` should not be present in production code
+  --> crates/toolaah-settings/../../.config/registry.rs:87:46
+warning: `panic` should not be present in production code
+   --> crates/toolaah-settings/../../.config/registry.rs:207:52
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 31.34s
+exit=0
+
+$ grep -rnE 'std::env|env::var|var_os|env!|option_env!' crates/toolaah-settings/src/site_config/
+(no output) exit=1
+$ grep -rnE 'fs::write|File::create|OpenOptions|create_dir|remove_file|remove_dir|rename\(|unsafe|unwrap\(|expect\(|panic!|todo!|unimplemented!' crates/toolaah-settings/src/site_config/
+(no output) exit=1

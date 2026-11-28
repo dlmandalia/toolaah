@@ -1,0 +1,54 @@
+date: 2026-11-27T20:10:09Z
+os: Microsoft Windows NT 10.0.26300.0 / Microsoft Windows 11 Home Single Language
+shell: Windows PowerShell 5.1.26100.10068 (pwsh 7 is not installed on this host)
+
+PS> where.exe cargo
+where.exe : INFO: Could not find files for the given pattern(s).
+At C:\Users\Public\u117\win.ps1:6 char:1
++ where.exe cargo 2>&1 | Out-String -Stream
++ ~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (INFO: Could not...ven pattern(s).:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+exit=1
+
+WINDOWS-GAP: no Rust toolchain on Windows host
+(native cargo cannot run; the same commands run in WSL from PowerShell below, as in evidence/U0.10 and evidence/U1.81 windows.log)
+
+(cargo 'Compiling'/'Checking' progress lines are omitted in this log)
+# GREEN
+PS> wsl -d Ubuntu -- bash -lc "cd /mnt/c/toolaah-wt/028-u1-17-m09-toolaah && cargo nextest run -p toolaah-trade -E \"test(/premium/)\""
+warning: unused dependency `bumpalo`
+  --> crates/toolaah-trade/Cargo.toml:10:1
+   |
+10 | bumpalo = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `bumpalo`
+warning: `toolaah-trade` (manifest) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4m 49s
+────────────
+ Nextest run ID c8e1c137-847f-4131-9f38-f1abffdb10ce with nextest profile: default
+    Starting 5 tests across 2 binaries
+        PASS [   0.152s] (1/5) toolaah-trade::premium premium_at_fr_68_a
+        PASS [   0.159s] (2/5) toolaah-trade::premium premium_errors_typed_zero_writes
+        PASS [   0.160s] (3/5) toolaah-trade::premium premium_implements_port_against_mock
+        PASS [   0.169s] (4/5) toolaah-trade::premium premium_at_fr_69_a
+        PASS [   0.197s] (5/5) toolaah-trade::premium premium_at_fr_10_a
+────────────
+     Summary [   0.202s] 5 tests run: 5 passed, 0 skipped
+exit=0
+
+PS> wsl -d Ubuntu -- bash -lc "cd /mnt/c/toolaah-wt/028-u1-17-m09-toolaah && cargo clippy -p toolaah-trade --all-targets -- -D warnings"
+warning: unused dependency `bumpalo`
+  --> crates/toolaah-trade/Cargo.toml:10:1
+   |
+10 | bumpalo = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `bumpalo`
+warning: `toolaah-trade` (manifest) generated 1 warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3m 30s
+exit=0
