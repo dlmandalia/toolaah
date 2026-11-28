@@ -1,34 +1,23 @@
 # U1.68 defects
 
-## D1: precondition missing, job sent back to the merger (U0.0)
+## D1: precondition missing, job sent back to the merger (U0.0) — resolved
 
 Checked on origin/main `03e04de` (2026-11-27):
 
-- `crates/toolaah-sheet/Cargo.toml` has no `[dependencies]` at all; only the
+- `crates/toolaah-sheet/Cargo.toml` had no `[dependencies]` at all; only the
   dev-dependencies `async-trait` and `mockall`. `toolaah-ports` and
-  `toolaah-types` are missing.
-- Root `Cargo.toml` still has `exclude = ["ops/model-check", "contracts"]`,
-  with the comment "contracts/{ports,types,clock} build on their own until
-  U0.0 moves them into `members`".
-- No crate under `crates/` depends on `toolaah-ports` or `toolaah-types` yet.
+  `toolaah-types` were missing.
+- Root `Cargo.toml` still had `exclude = ["ops/model-check", "contracts"]`.
 
-U1.68 needs `toolaah_ports::{Error, ErrorCode, FieldErr, WriteCtx, IstDate,
-Sheet}` and `toolaah_types::{Qty, Money}`. These files are outside U1.68's
-`owned_paths`, and per `04-lld/02-shared-files.md` §1 dependencies change
-only through a CR or the merger. No code was written.
+Resolved by CR-002 (PR #246). Re-checked on origin/main `052152f`
+(2026-11-28): `crates/toolaah-sheet/Cargo.toml` has `toolaah-ports` and
+`toolaah-types` under `[dependencies]`, and `contracts/{ports,types,clock}`
+are workspace `members`. U1.68 was built on that base with no manifest edit.
 
-Ask to the merger: add to `crates/toolaah-sheet/Cargo.toml`
-
-```toml
-[dependencies]
-toolaah-ports = { path = "../../contracts/ports" }
-toolaah-types = { path = "../../contracts/types" }
-```
-
-(plus `toolaah-ports` with the `mock` feature under `[dev-dependencies]`, if
-`MockSheet` is to be used in tests), and move `contracts/*` from `exclude`
-into `members` (or otherwise make them buildable from the workspace), then
-re-queue U1.68.
+Still open: `toolaah-ports` is not a dev-dependency with the `mock` feature,
+so `MockSheet` is not available to `cargo test -p toolaah-sheet`. The port
+test compares `TestSheet` against a hand-written fixed-result `Sheet` instead,
+as the spec allows.
 
 ## D2: FR-87 old-excess notes cannot be persisted
 
