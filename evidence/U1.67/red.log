@@ -75,3 +75,58 @@ help: consider removing the dependency on `serde_json`
 warning: `toolaah-sheet` (manifest) generated 2 warnings
 error: command `/home/dipen/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo '--color=auto' test --no-run '--message-format=json-render-diagnostics' '--package=toolaah-sheet'` exited with code 101
 exit: 101
+
+# RED (round 2): rebased on origin/main 0785eff; toolaah-sheet has no serde/serde_json, and the
+# round-1 Cargo.toml edit is dropped (outside owned_paths). New strict-JSON tests in tests/mirror/mirror_payload.rs.
+date: 2026-11-28T08:20:53Z
+$ cargo nextest run -p toolaah-sheet -E 'test(/mirror/)'
+error[E0433]: cannot find module or crate `serde_json` in this scope
+ --> /mnt/c/toolaah-wt/079-u1-67-m27-toolaah/crates/toolaah-sheet/src/mirror/payload.rs:6:5
+  |
+6 | use serde_json::error::Category;
+  |     ^^^^^^^^^^ use of unresolved module or unlinked crate `serde_json`
+  |
+  = help: if you wanted to use a crate named `serde_json`, use `cargo add serde_json` to add it to your `Cargo.toml`
+
+error[E0432]: unresolved import `serde`
+ --> /mnt/c/toolaah-wt/079-u1-67-m27-toolaah/crates/toolaah-sheet/src/mirror/payload.rs:5:5
+  |
+5 | use serde::Deserialize;
+  |     ^^^^^ use of unresolved module or unlinked crate `serde`
+  |
+  = help: if you wanted to use a crate named `serde`, use `cargo add serde` to add it to your `Cargo.toml`
+
+error[E0432]: unresolved import `serde`
+ --> /mnt/c/toolaah-wt/079-u1-67-m27-toolaah/crates/toolaah-sheet/src/mirror/seam.rs:7:5
+  |
+7 | use serde::Deserialize;
+  |     ^^^^^ use of unresolved module or unlinked crate `serde`
+  |
+  = help: if you wanted to use a crate named `serde`, use `cargo add serde` to add it to your `Cargo.toml`
+
+error: cannot find attribute `serde` in this scope
+  --> /mnt/c/toolaah-wt/079-u1-67-m27-toolaah/crates/toolaah-sheet/src/mirror/payload.rs:13:3
+   |
+13 | #[serde(deny_unknown_fields)]
+   |   ^^^^^
+
+error: cannot find attribute `serde` in this scope
+  --> /mnt/c/toolaah-wt/079-u1-67-m27-toolaah/crates/toolaah-sheet/src/mirror/seam.rs:33:3
+   |
+33 | #[serde(deny_unknown_fields)]
+   |   ^^^^^
+
+error[E0433]: cannot find module or crate `serde_json` in this scope
+  --> /mnt/c/toolaah-wt/079-u1-67-m27-toolaah/crates/toolaah-sheet/src/mirror/payload.rs:21:27
+   |
+21 |     let parsed: Payload = serde_json::from_str(payload).map_err(|e| {
+   |                           ^^^^^^^^^^ use of unresolved module or unlinked crate `serde_json`
+   |
+   = help: if you wanted to use a crate named `serde_json`, use `cargo add serde_json` to add it to your `Cargo.toml`
+
+Some errors have detailed explanations: E0432, E0433.
+For more information about an error, try `rustc --explain E0432`.
+error: could not compile `toolaah-sheet` (lib) due to 6 previous errors
+warning: build failed, waiting for other jobs to finish...
+error: command `/home/dipen/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo '--color=auto' test --no-run '--message-format=json-render-diagnostics' '--package=toolaah-sheet'` exited with code 101
+exit: 101

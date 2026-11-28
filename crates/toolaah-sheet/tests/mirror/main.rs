@@ -6,5 +6,6 @@
 mod fake;
 mod mirror_access;
 mod mirror_errors;
+mod mirror_payload;
 mod mirror_port;
 mod mirror_push;
