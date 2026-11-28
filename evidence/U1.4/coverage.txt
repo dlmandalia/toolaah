@@ -1,0 +1,32 @@
+date: 2026-11-27T20:57:30Z
+checkout: c4f8f0b (factory/015-u1-4-m03-toolaah)
+tool: cargo-llvm-cov 0.9.2 (tools/cov-hot is not in the repo, defects.md D4)
+scope: crates/toolaah-idem/src/idem/** (mod.rs holds only docs, consts and re-exports, so it has no executable lines)
+
+$ cargo llvm-cov nextest -p toolaah-idem -E 'test(/idem/)' --ignore-filename-regex '(contracts/|/\.cargo/|/rustc/|src/lib\.rs|out/mods\.rs)'
+info: cargo-llvm-cov currently setting cfg(coverage); you can opt-out it by passing --no-cfg-coverage
+12 | tokio = { workspace = true }
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4m 06s
+────────────
+ Nextest run ID 86530b78-dee4-4828-995b-1b6ce8c57389 with nextest profile: default
+    Starting 11 tests across 2 binaries
+        PASS [   0.055s] ( 1/11) toolaah-idem::idem idem_m03::at_nfr_25_a
+        PASS [   0.066s] ( 2/11) toolaah-idem::idem idem_m03::idem_claim_never_takes_over
+        PASS [   0.064s] ( 3/11) toolaah-idem::idem idem_m03::at_nfr_17_a
+        PASS [   0.071s] ( 4/11) toolaah-idem::idem idem_m03::idem_constants
+        PASS [   0.080s] ( 5/11) toolaah-idem::idem idem_m03::at_fr_11_a
+        PASS [   0.083s] ( 6/11) toolaah-idem::idem idem_m03::idem_service_is_port_object
+        PASS [   0.088s] ( 7/11) toolaah-idem::idem idem_m03::idem_lease_overflow_is_validation
+        PASS [   0.090s] ( 8/11) toolaah-idem::idem idem_m03::idem_replays_asked_and_failed_without_writes
+        PASS [   0.115s] ( 9/11) toolaah-idem::idem idem_m03::idem_errors_typed_zero_writes
+        PASS [   0.124s] (10/11) toolaah-idem::idem idem_m03::idem_key_rules
+        PASS [   0.171s] (11/11) toolaah-idem::idem idem_m03::idem_implements_port_against_mock
+────────────
+     Summary [   0.177s] 11 tests run: 11 passed, 0 skipped
+Filename                      Regions    Missed Regions     Cover   Functions  Missed Functions  Executed       Lines      Missed Lines     Cover    Branches   Missed Branches     Cover
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+service.rs                        119                 2    98.32%          14                 0   100.00%         126                 0   100.00%           0                 0         -
+store.rs                           97                 1    98.97%          20                 0   100.00%          95                 0   100.00%           0                 0         -
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+TOTAL                             216                 3    98.61%          34                 0   100.00%         221                 0   100.00%           0                 0         -
+exit=0

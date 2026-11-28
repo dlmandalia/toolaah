@@ -1,0 +1,35 @@
+date: 2026-11-27T19:53:27Z
+checkout: 65e7098 + tests/idem only (src/idem/mod.rs still the U0.9 stub)
+
+$ cargo test -p toolaah-idem --locked --test idem
+error[E0432]: unresolved imports `toolaah_idem::idem::ClaimStore`, `toolaah_idem::idem::IdemService`, `toolaah_idem::idem::MemStore`
+ --> crates/toolaah-idem/tests/idem/support.rs:8:26
+  |
+8 | use toolaah_idem::idem::{ClaimStore, IdemService, MemStore};
+  |                          ^^^^^^^^^^  ^^^^^^^^^^^  ^^^^^^^^ no `MemStore` in `idem`
+  |                          |           |
+  |                          |           no `IdemService` in `idem`
+  |                          no `ClaimStore` in `idem`
+
+error[E0432]: unresolved imports `toolaah_idem::idem::CLAIM_ACQUIRE_TIMEOUT`, `toolaah_idem::idem::ClaimRow`, `toolaah_idem::idem::ClaimState`, `toolaah_idem::idem::IdemService`, `toolaah_idem::idem::Key`, `toolaah_idem::idem::LEASE`, `toolaah_idem::idem::LEASE_MARGIN`, `toolaah_idem::idem::MAX_ATTEMPTS`, `toolaah_idem::idem::MAX_KEY_LEN`, `toolaah_idem::idem::SWEEP_LOCK_TIMEOUT`, `toolaah_idem::idem::SWEEP_PERIOD`, `toolaah_idem::idem::TASK_DEADLINE`
+  --> crates/toolaah-idem/tests/idem/main.rs:12:9
+   |
+12 |         CLAIM_ACQUIRE_TIMEOUT, ClaimRow, ClaimState, IdemService, Key, LEASE, LEASE_MARGIN,
+   |         ^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^  ^^^^^^^^^^  ^^^^^^^^^^^  ^^^  ^^^^^  ^^^^^^^^^^^^ no `LEASE_MARGIN` in `idem`
+   |         |                      |         |           |            |    |
+   |         |                      |         |           |            |    no `LEASE` in `idem`
+   |         |                      |         |           |            no `Key` in `idem`
+   |         |                      |         |           no `IdemService` in `idem`
+   |         |                      |         no `ClaimState` in `idem`
+   |         |                      no `ClaimRow` in `idem`
+   |         no `CLAIM_ACQUIRE_TIMEOUT` in `idem`
+13 |         MAX_ATTEMPTS, MAX_KEY_LEN, SWEEP_LOCK_TIMEOUT, SWEEP_PERIOD, TASK_DEADLINE,
+   |         ^^^^^^^^^^^^  ^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^  ^^^^^^^^^^^^^
+   |         |             |            |
+   |         |             |            no `SWEEP_LOCK_TIMEOUT` in `idem`
+   |         |             no `MAX_KEY_LEN` in `idem`
+   |         no `MAX_ATTEMPTS` in `idem`
+
+For more information about this error, try `rustc --explain E0432`.
+error: could not compile `toolaah-idem` (test "idem") due to 2 previous errors
+exit=101
