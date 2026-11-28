@@ -1,0 +1,28 @@
+command: npm --prefix toolaah-ui test -- contacts --reporter=verbose
+exit_code: 0
+timestamp: 2026-11-28T21:24:26.3080355+05:30
+os: Microsoft Windows NT 10.0.26300.0 (Microsoft Windows 11 Home Single Language), PowerShell 5.1.26100.10068, node v24.15.0
+---
+
+> toolaah-ui@0.1.0 test
+> vitest run contacts --reporter=verbose
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90mC:/toolaah-wt/107-u1-92-m32-ui/toolaah-ui[39m
+
+ [32mG£ô[39m tests/contacts/contacts.test.tsx[2m > [22mcontacts screen[2m > [22mAT-FR-74-a contacts: adds a second and third number using each returned version[32m 112[2mms[22m[39m
+ [32mG£ô[39m tests/contacts/contacts.test.tsx[2m > [22mcontacts screen[2m > [22mAT-FR-95-a contacts: edit and add send X-Source ui, If-Match and distinct Idempotency-Keys[32m 48[2mms[22m[39m
+ [32mG£ô[39m tests/contacts/contacts.test.tsx[2m > [22mcontacts screen[2m > [22mcontacts_implements_port_against_mock: bodies equal the golden requests and golden responses render[32m 44[2mms[22m[39m
+ [32mG£ô[39m tests/contacts/contacts.test.tsx[2m > [22mcontacts screen[2m > [22mcontacts_errors_typed_zero_writes: refused input sends nothing and shows a message[32m 32[2mms[22m[39m
+ [32mG£ô[39m tests/contacts/contacts.test.tsx[2m > [22mcontacts screen[2m > [22mcontacts_errors_typed_zero_writes: each problem code maps to its message and nothing changes[32m 137[2mms[22m[39m
+ [32mG£ô[39m tests/contacts/contacts.test.tsx[2m > [22mcontacts screen[2m > [22mcontacts_errors_typed_zero_writes: retry after 503 reuses the Idempotency-Key, new input gets a new one[32m 23[2mms[22m[39m
+ [32mG£ô[39m tests/contacts/contacts.test.tsx[2m > [22mcontacts screen[2m > [22mcontacts: save and add are disabled while a write is in flight and a second click sends nothing[32m 22[2mms[22m[39m
+ [32mG£ô[39m tests/contacts/contacts.test.tsx[2m > [22mcontacts screen[2m > [22mcontacts: names render as literal text, never as markup[32m 4[2mms[22m[39m
+ [32mG£ô[39m tests/contacts/contacts.test.tsx[2m > [22mcontacts screen[2m > [22mcontacts: follows the prototype layout[32m 14[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m9 passed[39m[22m[90m (9)[39m
+[2m   Start at [22m 21:24:20
+[2m   Duration [22m 5.44s[2m (import 49%, environment 35%, tests 9%, transform 6%)[22m
+
+
