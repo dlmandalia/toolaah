@@ -1,0 +1,220 @@
+date: 2026-11-28T05:47:55Z
+os: Microsoft Windows NT 10.0.26300.0 / Microsoft Windows 11 Home Single Language
+shell: Windows PowerShell 5.1.26100.10068
+node: v24.15.0
+npm: 11.12.1
+
+# RED run: tests written, toolaah-ui/src/lib not yet present
+PS> npm --prefix toolaah-ui test -- lib
+
+> toolaah-ui@0.1.0 test
+> vitest run lib
+
+
+ RUN  v5.1.2 C:/Users/dipen/AppData/Local/Temp/toolaah-102/toolaah-ui
+
+ ❯ tests/lib/lib_implements_port_against_mock.test.ts (0 test)
+ ❯ tests/lib/AT-FR-34-a.test.ts (0 test)
+ ❯ tests/lib/AT-FR-77-a.test.ts (0 test)
+ ❯ tests/lib/lib_ui_fidelity_vs_design_prototype.test.ts (0 test)
+ ❯ tests/lib/lib_errors_typed_zero_writes.test.ts (0 test)
+ ❯ tests/lib/AT-FR-45-a.test.ts (0 test)
+System.Management.Automation.RemoteException
+⎯⎯⎯⎯⎯⎯ Failed Suites 6 ⎯⎯⎯⎯⎯⎯⎯
+System.Management.Automation.RemoteException
+ FAIL  tests/lib/AT-FR-34-a.test.ts [ tests/lib/AT-FR-34-a.test.ts ]
+Error: Failed to resolve import "../../src/lib" from "tests/lib/AT-FR-34-a.test.ts". Does the file exist?
+  Plugin: vite:import-analysis
+  File: C:/Users/dipen/AppData/Local/Temp/toolaah-102/toolaah-ui/tests/lib/AT-FR-34-a.test.ts:2:36
+  1  |  import { describe, expect, it } from "vitest";
+  2  |  import { LibError, formatQty } from "../../src/lib";
+     |                                       ^
+  3  |  import { gold, libSources, silver } from "./fixtures";
+  4  |  describe("AT-FR-34-a", () => {
+ ❯ TransformPluginContext._formatLog node_modules/vite/dist/node/chunks/config.js:29250:43
+ ❯ TransformPluginContext.error node_modules/vite/dist/node/chunks/config.js:29247:14
+ ❯ normalizeUrl node_modules/vite/dist/node/chunks/config.js:27370:18
+ ❯ node_modules/vite/dist/node/chunks/config.js:27428:32
+ ❯ TransformPluginContext.transform node_modules/vite/dist/node/chunks/config.js:27396:4
+ ❯ EnvironmentPluginContainer.transform node_modules/vite/dist/node/chunks/config.js:29048:14
+ ❯ loadAndTransform node_modules/vite/dist/node/chunks/config.js:22914:26
+System.Management.Automation.RemoteException
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+System.Management.Automation.RemoteException
+ FAIL  tests/lib/AT-FR-45-a.test.ts [ tests/lib/AT-FR-45-a.test.ts ]
+Error: Failed to resolve import "../../src/lib" from "tests/lib/AT-FR-45-a.test.ts". Does the file exist?
+  Plugin: vite:import-analysis
+  File: C:/Users/dipen/AppData/Local/Temp/toolaah-102/toolaah-ui/tests/lib/AT-FR-45-a.test.ts:2:56
+  1  |  import { describe, expect, it } from "vitest";
+  2  |  import { formatMoney, formatRoundOff, roundRupee } from "../../src/lib";
+     |                                                           ^
+  3  |  import { readRepoFile } from "./fixtures";
+  4  |  describe("AT-FR-45-a", () => {
+ ❯ TransformPluginContext._formatLog node_modules/vite/dist/node/chunks/config.js:29250:43
+ ❯ TransformPluginContext.error node_modules/vite/dist/node/chunks/config.js:29247:14
+ ❯ normalizeUrl node_modules/vite/dist/node/chunks/config.js:27370:18
+ ❯ node_modules/vite/dist/node/chunks/config.js:27428:32
+ ❯ TransformPluginContext.transform node_modules/vite/dist/node/chunks/config.js:27396:4
+ ❯ EnvironmentPluginContainer.transform node_modules/vite/dist/node/chunks/config.js:29048:14
+ ❯ loadAndTransform node_modules/vite/dist/node/chunks/config.js:22914:26
+System.Management.Automation.RemoteException
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+System.Management.Automation.RemoteException
+ FAIL  tests/lib/AT-FR-77-a.test.ts [ tests/lib/AT-FR-77-a.test.ts ]
+Error: Failed to resolve import "../../src/lib" from "tests/lib/AT-FR-77-a.test.ts". Does the file exist?
+  Plugin: vite:import-analysis
+  File: C:/Users/dipen/AppData/Local/Temp/toolaah-102/toolaah-ui/tests/lib/AT-FR-77-a.test.ts:2:79
+  1  |  import { describe, expect, it } from "vitest";
+  2  |  import { LibError, formatMoney, rateLabel, roundExactRupee, valueAtRate } from "../../src/lib";
+     |                                                                                  ^
+  3  |  import { gold, silver } from "./fixtures";
+  4  |  function codeOf(fn) {
+ ❯ TransformPluginContext._formatLog node_modules/vite/dist/node/chunks/config.js:29250:43
+ ❯ TransformPluginContext.error node_modules/vite/dist/node/chunks/config.js:29247:14
+ ❯ normalizeUrl node_modules/vite/dist/node/chunks/config.js:27370:18
+ ❯ node_modules/vite/dist/node/chunks/config.js:27428:32
+ ❯ TransformPluginContext.transform node_modules/vite/dist/node/chunks/config.js:27396:4
+ ❯ EnvironmentPluginContainer.transform node_modules/vite/dist/node/chunks/config.js:29048:14
+ ❯ loadAndTransform node_modules/vite/dist/node/chunks/config.js:22914:26
+System.Management.Automation.RemoteException
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+System.Management.Automation.RemoteException
+ FAIL  tests/lib/lib_errors_typed_zero_writes.test.ts [ tests/lib/lib_errors_typed_zero_writes.test.ts ]
+Error: Failed to resolve import "../../src/lib" from "tests/lib/lib_errors_typed_zero_writes.test.ts". Does the file exist?
+  Plugin: vite:import-analysis
+  File: C:/Users/dipen/AppData/Local/Temp/toolaah-102/toolaah-ui/tests/lib/lib_errors_typed_zero_writes.test.ts:12:7
+  9  |    roundRupee,
+  10 |    valueAtRate
+  11 |  } from "../../src/lib";
+     |          ^
+  12 |  import { gold, silver } from "./fixtures";
+  13 |  const cases = [
+ ❯ TransformPluginContext._formatLog node_modules/vite/dist/node/chunks/config.js:29250:43
+ ❯ TransformPluginContext.error node_modules/vite/dist/node/chunks/config.js:29247:14
+ ❯ normalizeUrl node_modules/vite/dist/node/chunks/config.js:27370:18
+ ❯ node_modules/vite/dist/node/chunks/config.js:27428:32
+ ❯ TransformPluginContext.transform node_modules/vite/dist/node/chunks/config.js:27396:4
+ ❯ EnvironmentPluginContainer.transform node_modules/vite/dist/node/chunks/config.js:29048:14
+ ❯ loadAndTransform node_modules/vite/dist/node/chunks/config.js:22914:26
+System.Management.Automation.RemoteException
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯
+System.Management.Automation.RemoteException
+ FAIL  tests/lib/lib_implements_port_against_mock.test.ts [ tests/lib/lib_implements_port_against_mock.test.ts ]
+Error: Failed to resolve import "../../src/lib" from "tests/lib/lib_implements_port_against_mock.test.ts". Does the file exist?
+  Plugin: vite:import-analysis
+  File: C:/Users/dipen/AppData/Local/Temp/toolaah-102/toolaah-ui/tests/lib/lib_implements_port_against_mock.test.ts:14:7
+  9  |    roundRupee,
+  10 |    valueAtRate
+  11 |  } from "../../src/lib";
+     |          ^
+  12 |  import { gold, readRepoFile } from "./fixtures";
+  13 |  describe("lib_implements_port_against_mock", () => {
+ ❯ TransformPluginContext._formatLog node_modules/vite/dist/node/chunks/config.js:29250:43
+ ❯ TransformPluginContext.error node_modules/vite/dist/node/chunks/config.js:29247:14
+ ❯ normalizeUrl node_modules/vite/dist/node/chunks/config.js:27370:18
+ ❯ node_modules/vite/dist/node/chunks/config.js:27428:32
+ ❯ TransformPluginContext.transform node_modules/vite/dist/node/chunks/config.js:27396:4
+ ❯ EnvironmentPluginContainer.transform node_modules/vite/dist/node/chunks/config.js:29048:14
+ ❯ loadAndTransform node_modules/vite/dist/node/chunks/config.js:22914:26
+System.Management.Automation.RemoteException
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯
+System.Management.Automation.RemoteException
+ FAIL  tests/lib/lib_ui_fidelity_vs_design_prototype.test.ts [ tests/lib/lib_ui_fidelity_vs_design_prototype.test.ts ]
+Error: Failed to resolve import "../../src/lib" from "tests/lib/lib_ui_fidelity_vs_design_prototype.test.ts". Does the file exist?
+  Plugin: vite:import-analysis
+  File: C:/Users/dipen/AppData/Local/Temp/toolaah-102/toolaah-ui/tests/lib/lib_ui_fidelity_vs_design_prototype.test.ts:2:51
+  1  |  import { describe, expect, it } from "vitest";
+  2  |  import { formatMoney, formatRate, rateLabel } from "../../src/lib";
+     |                                                      ^
+  3  |  import { gold, silver } from "./fixtures";
+  4  |  describe("lib_ui_fidelity_vs_design_prototype", () => {
+ ❯ TransformPluginContext._formatLog node_modules/vite/dist/node/chunks/config.js:29250:43
+ ❯ TransformPluginContext.error node_modules/vite/dist/node/chunks/config.js:29247:14
+ ❯ normalizeUrl node_modules/vite/dist/node/chunks/config.js:27370:18
+ ❯ node_modules/vite/dist/node/chunks/config.js:27428:32
+ ❯ TransformPluginContext.transform node_modules/vite/dist/node/chunks/config.js:27396:4
+ ❯ EnvironmentPluginContainer.transform node_modules/vite/dist/node/chunks/config.js:29048:14
+ ❯ loadAndTransform node_modules/vite/dist/node/chunks/config.js:22914:26
+System.Management.Automation.RemoteException
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯
+System.Management.Automation.RemoteException
+
+ Test Files  6 failed (6)
+      Tests  no tests
+   Start at  11:17:59
+   Duration  2.58s (environment 98%, worker 2%)
+
+exit=1
+
+(Native Windows run in a copy at %TEMP%\toolaah-102 holding toolaah-ui/ (own npm ci, win32 binaries) plus the two contract files the tests read: contracts/fixtures/prd/fr-45-rounding.json, contracts/openapi/core-v1.yaml. The worktree node_modules is a Linux install on /mnt/c and cannot run under Windows node. PowerShell 5.1 'RemoteException' stderr wrapper lines are dropped. After the red run two test-side fixes were made before green: fixtures.ts resolves paths from fileURLToPath(import.meta.url) (happy-dom's URL global rejected new URL(..., import.meta.url)), and the round-past-i64 case became a below-i64 input, since Money::round_rupee cannot overflow from a valid i64 input.)
+
+# GREEN run: toolaah-ui/src/lib added (files identical to commit a3f8f96)
+date: 2026-11-28T06:56:48Z
+PS> npm --prefix toolaah-ui test -- lib
+
+> toolaah-ui@0.1.0 test
+> vitest run lib
+
+
+ RUN  v5.1.2 C:/Users/dipen/AppData/Local/Temp/toolaah-102/toolaah-ui
+
+
+ Test Files  6 passed (6)
+      Tests  19 passed (19)
+   Start at  12:26:52
+   Duration  5.34s (environment 95%, import 2%, transform 1%, worker 1%)
+
+exit=0
+
+PS> npm --prefix toolaah-ui test -- lib --reporter=verbose
+
+> toolaah-ui@0.1.0 test
+> vitest run lib --reporter=verbose
+
+
+ RUN  v5.1.2 C:/Users/dipen/AppData/Local/Temp/toolaah-102/toolaah-ui
+
+ ✓ tests/lib/AT-FR-45-a.test.ts > AT-FR-45-a > matches every case in contracts/fixtures/prd/fr-45-rounding.json 7ms
+ ✓ tests/lib/AT-FR-45-a.test.ts > AT-FR-45-a > rounds negative halves away from zero like Money::round_rupee 1ms
+ ✓ tests/lib/AT-FR-45-a.test.ts > AT-FR-45-a > shows the round-off with a sign and two decimals 1ms
+ ✓ tests/lib/AT-FR-45-a.test.ts > AT-FR-45-a > shows paise only when non-zero 1ms
+ ✓ tests/lib/lib_errors_typed_zero_writes.test.ts > lib_errors_typed_zero_writes > throws only LibError with the right code and never fetches or writes storage 15ms
+ ✓ tests/lib/lib_ui_fidelity_vs_design_prototype.test.ts > lib_ui_fidelity_vs_design_prototype > produces the prototype money and rate strings 6ms
+ ✓ tests/lib/lib_ui_fidelity_vs_design_prototype.test.ts > lib_ui_fidelity_vs_design_prototype > produces the prototype metal labels 1ms
+ ✓ tests/lib/AT-FR-34-a.test.ts > AT-FR-34-a > formats quantities with the descriptor's base unit and display_dp 5ms
+ ✓ tests/lib/AT-FR-34-a.test.ts > AT-FR-34-a > takes the suffix from the descriptor, not the code 1ms
+ ✓ tests/lib/AT-FR-34-a.test.ts > AT-FR-34-a > shows extra digits beyond display_dp instead of rounding 1ms
+ ✓ tests/lib/AT-FR-34-a.test.ts > AT-FR-34-a > raises UNIT_MISMATCH when the qty unit is not the base unit 1ms
+ ✓ tests/lib/AT-FR-34-a.test.ts > AT-FR-34-a > has no unit or metal literal in src/lib 8ms
+ ✓ tests/lib/AT-FR-77-a.test.ts > AT-FR-77-a > prices 100 g at 70000/10 g as 7,00,000 8ms
+ ✓ tests/lib/AT-FR-77-a.test.ts > AT-FR-77-a > prices a kg quantity per kg 1ms
+ ✓ tests/lib/AT-FR-77-a.test.ts > AT-FR-77-a > keeps sub-paise exact in lowest terms and rounds once 1ms
+ ✓ tests/lib/AT-FR-77-a.test.ts > AT-FR-77-a > labels the rate basis 1ms
+ ✓ tests/lib/AT-FR-77-a.test.ts > AT-FR-77-a > rejects a zero or negative basis 4ms
+ ✓ tests/lib/lib_implements_port_against_mock.test.ts > lib_implements_port_against_mock > formats a wire-shaped trade with no server 7ms
+ ✓ tests/lib/lib_implements_port_against_mock.test.ts > lib_implements_port_against_mock > names every pricing_type in contracts/openapi/core-v1.yaml 5ms
+
+ Test Files  6 passed (6)
+      Tests  19 passed (19)
+   Start at  12:27:00
+   Duration  3.57s (environment 93%, import 5%, worker 1%, transform 1%, tests 1%)
+
+exit=0
+
+PS> npm --prefix toolaah-ui run build
+
+> toolaah-ui@0.1.0 build
+> vite build
+
+vite v7.3.8 building client environment for production...
+transforming...
+✓ 28 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                  0.32 kB │ gzip:  0.23 kB
+dist/assets/index-D8gIruiX.js  222.60 kB │ gzip: 69.33 kB
+✓ built in 1.89s
+exit=0
+
+PS> cd toolaah-ui; npx tsc --noEmit -p .
+exit=0
