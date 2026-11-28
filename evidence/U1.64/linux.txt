@@ -45,3 +45,24 @@ test errors::edge_read_errors_typed_zero_writes ... ok
 test nfr_2::edge_read_at_nfr_2_a ... ok
 toolaah checks passed
 exit=0
+
+=== Round 3 rerun after merging origin/main (ded63bd), 2026-11-28T16:07:59+05:30, Linux 6.6.87.2-microsoft-standard-WSL2 ===
+$ cargo nextest run -p toolaah-api -E 'test(/edge_read/)'
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 8m 36s
+────────────
+ Nextest run ID 01cefe24-cfd7-4f9c-b897-351e000ec76d with nextest profile: default
+    Starting 5 tests across 4 binaries (16 tests skipped)
+        PASS [   0.020s] (1/5) toolaah-api::edge_read fr_1::edge_read_at_fr_1_a
+        PASS [   0.024s] (2/5) toolaah-api::edge_read errors::edge_read_errors_typed_zero_writes_problem_map
+        PASS [   0.039s] (3/5) toolaah-api::edge_read port::edge_read_implements_port_against_mock
+        PASS [   0.048s] (4/5) toolaah-api::edge_read errors::edge_read_errors_typed_zero_writes
+        PASS [   0.087s] (5/5) toolaah-api::edge_read nfr_2::edge_read_at_nfr_2_a
+────────────
+     Summary [   0.095s] 5 tests run: 5 passed, 16 skipped
+exit=0
+$ cargo clippy -p toolaah-api --all-targets -- -D warnings
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2m 53s
+exit=0
