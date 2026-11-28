@@ -35,7 +35,13 @@ pub const fn day(year: i32, month: u8, day: u8) -> IstDate {
 }
 
 /// A trade record with no price, not void, nothing delivered.
-pub fn trade(trade_id: i64, side: Side, counterparty_id: i64, qty: i64, trade_day: IstDate) -> TradeRecord {
+pub fn trade(
+    trade_id: i64,
+    side: Side,
+    counterparty_id: i64,
+    qty: i64,
+    trade_day: IstDate,
+) -> TradeRecord {
     TradeRecord {
         trade_id,
         side,
@@ -69,7 +75,10 @@ pub fn fixture() -> Vec<TradeRecord> {
     t3.void = true;
     let mut t4 = trade(4, Side::Buy, 1, 10_000, day(2026, 10, 15));
     t4.r#ref = "B-3".into();
-    let mut t5 = priced(trade(5, Side::Sell, 2, 25_000, day(2026, 10, 20)), 7_000_001);
+    let mut t5 = priced(
+        trade(5, Side::Sell, 2, 25_000, day(2026, 10, 20)),
+        7_000_001,
+    );
     t5.r#ref = "S-2".into();
     let mut t6 = priced(trade(6, Side::Buy, 1, 30_000, day(2026, 11, 2)), 7_000_000);
     t6.r#ref = "B-4".into();
@@ -101,7 +110,11 @@ impl CountingStore {
 // ReadStore has exactly these two read methods and no write method, so no write path exists to count.
 #[async_trait]
 impl ReadStore for CountingStore {
-    async fn dashboard_rows(&self, after: Option<DashboardKey>, n: usize) -> Result<Vec<DashboardRow>, Error> {
+    async fn dashboard_rows(
+        &self,
+        after: Option<DashboardKey>,
+        n: usize,
+    ) -> Result<Vec<DashboardRow>, Error> {
         self.calls.fetch_add(1, Ordering::SeqCst);
         match &self.fail {
             Some(e) => Err(e.clone()),
@@ -129,7 +142,7 @@ pub fn provider_unused() -> MockRead {
 }
 
 /// A page built field by field (`Page` is `non_exhaustive`).
-pub fn page(items: &[&str], next_cursor: Option<&str>) -> Page {
+pub fn make_page(items: &[&str], next_cursor: Option<&str>) -> Page {
     let mut page = Page::default();
     page.items = items.iter().map(|s| s.to_string()).collect();
     page.next_cursor = next_cursor.map(str::to_string);

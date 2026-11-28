@@ -11,13 +11,14 @@ use crate::{block_on, day, fixture, provider_unused, trade};
 fn views_at_fr_33_a() {
     let store = MemStore::new(fixture());
     let rows = block_on(store.dashboard_rows(None, 10)).expect("rows");
-    let row = |counterparty_id, period: &str, net_qty, net_value_paise, unpriced_count| DashboardRow {
-        counterparty_id,
-        period: period.into(),
-        net_qty,
-        net_value_paise,
-        unpriced_count,
-    };
+    let row =
+        |counterparty_id, period: &str, net_qty, net_value_paise, unpriced_count| DashboardRow {
+            counterparty_id,
+            period: period.into(),
+            net_qty,
+            net_value_paise,
+            unpriced_count,
+        };
     assert_eq!(
         rows,
         vec![
@@ -64,8 +65,9 @@ fn views_dashboard_void_only_group_and_rounding() {
     let mut half_down = trade(3, Side::Sell, 9, 5_000, day(2026, 9, 1));
     half_down.gst_incl_price_paise = Some(1);
     let unpriced = trade(4, Side::Sell, 8, 20_000, day(2026, 9, 30));
-    let rows = block_on(MemStore::new(vec![void, half_up, half_down, unpriced]).dashboard_rows(None, 10))
-        .expect("rows");
+    let rows =
+        block_on(MemStore::new(vec![void, half_up, half_down, unpriced]).dashboard_rows(None, 10))
+            .expect("rows");
     assert_eq!(
         rows,
         vec![
@@ -97,6 +99,7 @@ fn views_dashboard_overflow_is_internal() {
 
     let mut c = trade(3, Side::Buy, 2, i64::MAX, day(2026, 9, 1));
     c.gst_incl_price_paise = Some(i64::MAX);
-    let err = block_on(MemStore::new(vec![c]).dashboard_rows(None, 10)).expect_err("value overflow");
+    let err =
+        block_on(MemStore::new(vec![c]).dashboard_rows(None, 10)).expect_err("value overflow");
     assert_eq!(err.code, toolaah_ports::ErrorCode::Internal);
 }
