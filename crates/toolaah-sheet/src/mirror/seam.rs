@@ -4,8 +4,6 @@
 use std::fmt;
 use std::future::Future;
 
-use serde::Deserialize;
-
 /// Who can reach the sheet; each case carries its identifier (FR-66, FR-106).
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub enum Principal {
@@ -29,8 +27,7 @@ pub enum Access {
 }
 
 /// One mirrored row: the record id and its cells in column order (03-hld-modules §2 M27).
-#[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
-#[serde(deny_unknown_fields)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Row {
     /// Record id; the upsert key within a tab.
     pub id: String,
