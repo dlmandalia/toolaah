@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { formatMoney, formatQty, pricingName, type Qty } from "../../lib";
 import { errorMessage, type BookingsError } from "./errors";
-import { formatMoney, formatQty } from "./format";
 import type { BookingsReadClient } from "./port";
 import { deriveState, parseRow, type BookingRow, type BookingSource } from "./row";
 
@@ -10,12 +10,17 @@ export const PAGE_LIMIT = 50;
 const DASH = "—";
 
 const SIDE_LABELS: Record<NonNullable<BookingRow["side"]>, string> = { buy: "Buy", sell: "Sell" };
-const PRICING_LABELS: Record<NonNullable<BookingRow["pricing_type"]>, string> = {
-  FIXED_MCX: "Fixed MCX",
-  UNFIXED_MCX_LATER: "MCX later",
-  OUTRIGHT: "Outright",
-  SPOT_USD: "Spot USD",
-};
+
+// The read rows carry no commodity descriptor, so qty shows in its own unit at the stored 4 places.
+function qtyText(qty: Qty): string {
+  return formatQty(qty, {
+    code: qty.unit_code,
+    name: qty.unit_code,
+    base_unit: qty.unit_code,
+    display_dp: null,
+    rate_basis: { value: "10000", unit_code: qty.unit_code },
+  });
+}
 
 export type PageResult =
   | { ok: true; rows: BookingRow[]; nextCursor: string | null }
@@ -77,11 +82,11 @@ function Row({ row, source }: { row: BookingRow; source: BookingSource }) {
         <br />
         <small>
           <span data-field="side">{cell(row.side && SIDE_LABELS[row.side])}</span> ·{" "}
-          <span data-field="pricing_type">{cell(row.pricing_type && PRICING_LABELS[row.pricing_type])}</span> · Counterparty{" "}
+          <span data-field="pricing_type">{cell(row.pricing_type && pricingName(row.pricing_type))}</span> · Counterparty{" "}
           <span data-field="counterparty">{cell(row.counterparty_id === undefined ? undefined : `#${row.counterparty_id}`)}</span>{" "}
           · Commodity{" "}
           <span data-field="commodity">{cell(row.commodity_id === undefined ? undefined : `#${row.commodity_id}`)}</span> ·
-          Qty <span data-field="qty">{cell(row.qty && formatQty(row.qty))}</span>
+          Qty <span data-field="qty">{cell(row.qty && qtyText(row.qty))}</span>
         </small>
         <br />
         <small>

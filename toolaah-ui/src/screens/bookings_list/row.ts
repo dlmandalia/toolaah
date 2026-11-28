@@ -1,4 +1,5 @@
 import type { components } from "../../api/gen";
+import { parseI64 } from "../../lib";
 
 type Trade = components["schemas"]["Trade"];
 
@@ -39,10 +40,19 @@ const PRICING_TYPES: readonly string[] = [
   "OUTRIGHT",
   "SPOT_USD",
 ] satisfies Trade["pricing_type"][];
-const I64 = /^-?\d{1,19}$/;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function isI64(value: unknown): value is string {
+  if (typeof value !== "string") return false;
+  try {
+    parseI64(value);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 function isId(value: unknown): value is number {
@@ -71,7 +81,7 @@ export function parseRow(item: unknown): ParseResult {
   for (const key of ["premium_paise", "mcx_paise", "gst_incl_price_paise", "spot_usd_oz_e4", "net_paise"] as const) {
     const v = item[key];
     if (v === undefined || v === null) continue;
-    if (typeof v !== "string" || !I64.test(v)) return bad(key);
+    if (!isI64(v)) return bad(key);
     row[key] = v;
   }
   if (item.side !== undefined && item.side !== null) {
@@ -84,7 +94,7 @@ export function parseRow(item: unknown): ParseResult {
   }
   if (item.qty !== undefined && item.qty !== null) {
     const q = item.qty;
-    if (!isRecord(q) || typeof q.value !== "string" || !I64.test(q.value) || typeof q.unit_code !== "string") {
+    if (!isRecord(q) || !isI64(q.value) || typeof q.unit_code !== "string") {
       return bad("qty");
     }
     row.qty = { value: q.value, unit_code: q.unit_code };
