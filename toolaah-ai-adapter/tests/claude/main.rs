@@ -6,7 +6,6 @@ mod support;
 
 mod claude {
     use std::collections::HashMap;
-    use std::future::Future;
     use std::path::PathBuf;
     use std::sync::Arc;
     use std::task::Poll;
@@ -241,7 +240,7 @@ mod claude {
         assert_eq!(launcher.kills(), 1);
         assert_eq!(launcher.live(), 0);
         launcher.push(Script::ok(envelope(false, GOOD)));
-        expect_ok(p.call(PROMPT, deadline()).await);
+        expect_ok(p.call(PROMPT, Mono::from_duration(Duration::from_secs(60))).await);
 
         // A deadline already passed: no spawn at all.
         let clock = FakeClock::new();
