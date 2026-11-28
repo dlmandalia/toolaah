@@ -1,0 +1,83 @@
+date: 2026-11-27T20:03:08Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 GNU/Linux / Ubuntu 24.04.4 LTS (WSL2)
+commit: 65e7098 (+ uncommitted tests and a src/pins stub that returns Err(SolveErr::Deadline))
+cargo nextest: not installed on this host; 'cargo test -p toolaah-alloc-engine --test pins' runs the same six pins_* tests (the pins target holds only them)
+(cargo 'Compiling' progress lines are omitted)
+
+# RED: tests written first, split_pins not implemented yet
+$ cargo test -p toolaah-alloc-engine --locked --test pins
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 15.96s
+     Running tests/pins/main.rs (/home/dipen/.cargo-target/35/debug/build/toolaah-alloc-engine/37d3bce6c2b08e03/out/pins-37d3bce6c2b08e03)
+
+running 6 tests
+test pins_hot_path_100pct_lines ... FAILED
+test pins_at_fr_84_a ... FAILED
+test pins_invalid_dropped ... FAILED
+test pins_errors_typed_zero_writes ... FAILED
+test pins_implements_port_against_mock ... FAILED
+test pins_proptest_no_panic ... FAILED
+
+failures:
+
+---- pins_hot_path_100pct_lines stdout ----
+
+thread 'pins_hot_path_100pct_lines' (4176674) panicked at crates/toolaah-alloc-engine/tests/pins/main.rs:251:5:
+assertion `left == right` failed
+  left: Err(Deadline)
+ right: Err(Infeasible)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- pins_at_fr_84_a stdout ----
+
+thread 'pins_at_fr_84_a' (4176672) panicked at crates/toolaah-alloc-engine/tests/pins/main.rs:87:39:
+first run: Deadline
+
+---- pins_invalid_dropped stdout ----
+
+thread 'pins_invalid_dropped' (4176676) panicked at crates/toolaah-alloc-engine/tests/pins/main.rs:143:32:
+unknown trade: Deadline
+
+---- pins_errors_typed_zero_writes stdout ----
+
+thread 'pins_errors_typed_zero_writes' (4176673) panicked at crates/toolaah-alloc-engine/tests/pins/main.rs:193:5:
+assertion `left == right` failed
+  left: Err(Deadline)
+ right: Err(TooMany(101))
+
+---- pins_implements_port_against_mock stdout ----
+
+thread 'pins_implements_port_against_mock' (4176675) panicked at crates/toolaah-alloc-engine/tests/pins/main.rs:180:33:
+mock solve: Deadline
+
+---- pins_proptest_no_panic stdout ----
+proptest: Saving this and future failures in /mnt/c/toolaah-wt/033-u1-22-m11-toolaah/crates/toolaah-alloc-engine/tests/proptest-regressions/main.txt
+proptest: If this test was run on a CI system, you may wish to add the following line to your copy of the file. (You may need to create it.)
+cc 67f90bb7d33d25401b2e67aedf1234535d2cca26e9c45136225558424fb32925
+
+thread 'pins_proptest_no_panic' (4176677) panicked at crates/toolaah-alloc-engine/tests/pins/main.rs:286:1:
+Test failed: assertion failed: `(left != right)`
+  left: `Err(Deadline)`,
+ right: `Err(Deadline)` at crates/toolaah-alloc-engine/tests/pins/main.rs:293.
+minimal failing input: i = SolveInput {
+    trades: [],
+    bars: [],
+    pins: [],
+}
+	successes: 0
+	local rejects: 0
+	global rejects: 0
+
+
+
+failures:
+    pins_at_fr_84_a
+    pins_errors_typed_zero_writes
+    pins_hot_path_100pct_lines
+    pins_implements_port_against_mock
+    pins_invalid_dropped
+    pins_proptest_no_panic
+
+test result: FAILED. 0 passed; 6 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+
+error: test failed, to rerun pass `-p toolaah-alloc-engine --test pins`
+exit=101

@@ -64,6 +64,13 @@ def run_checks(worktree, job_id=None, merge=False):
         target = Path.home() / ".cargo-target" / "merge"
         target.mkdir(parents=True, exist_ok=True)
         env["CARGO_TARGET_DIR"] = str(target)
+        # Shared merge target can reuse test binaries compiled in another
+        # worktree; env!("CARGO_MANIFEST_DIR") then points at a missing path
+        # (toolaah-ports ports.rs root()). Force a rebuild of that crate.
+        subprocess.run(
+            ["cargo", "clean", "-p", "toolaah-ports"],
+            cwd=worktree, env=env, capture_output=True, text=True,
+        )
     res = subprocess.run(["bash", str(CHECKS)], cwd=worktree, capture_output=True, text=True, env=env)
     return res.returncode, res.stdout + res.stderr, int(time.monotonic() - start)
 
@@ -71,11 +78,19 @@ def run_checks(worktree, job_id=None, merge=False):
 def gate(job_id, merge):
     job = json.loads((FACTORY / "jobs" / job_id / "job.json").read_text())
     worktree = job["worktree"]
-    if job["round"] < 1:
+    # Holdout→gate does not increment round (job.advance), so a ready
+    # holdout-lane job may still be at round 0. Allow that and write
+    # checks.md under round-0/. Product builds still need a started round.
+    if job["round"] < 1 and job.get("lane") != "holdout":
         die(f"{job_id} hasn't started a build round")
-    round_dir = FACTORY / "jobs" / job_id / f"round-{job['round']}"
+    rnd = job["round"] if job["round"] >= 1 else 0
+    round_dir = FACTORY / "jobs" / job_id / f"round-{rnd}"
+    round_dir.mkdir(parents=True, exist_ok=True)
     commit = git(worktree, "rev-parse", "HEAD").strip()
     protected = protected_changes(worktree)
+    # ADR-024 R1: holdout lane may edit tests/e2e/Cargo.toml (holdout writer owns that file).
+    if job.get("lane") == "holdout":
+        protected = [h for h in protected if h.split(None, 1)[-1] != "tests/e2e/Cargo.toml"]
     code, log, seconds = run_checks(worktree, job_id, merge)
     verdict = "PASS" if code == 0 and not protected else "FAIL"
     name = "merge-checks" if merge else "checks"
