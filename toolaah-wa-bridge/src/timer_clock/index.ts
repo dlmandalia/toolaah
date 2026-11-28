@@ -3,7 +3,7 @@
  * fsynced t1 + 45 s. It only reports; sending is U1.85 and the who-sends
  * rule is U2.12. See README.md.
  */
-import type { AbortSignalLike, Clock } from '../clock';
+import type { Clock } from '../clock';
 
 export const HOLDING_DELAY_MS = 45_000;
 /** t1 comes from this host's clock; more than this ahead of now is corrupt. */
@@ -47,32 +47,6 @@ export interface TimerClockOptions {
 
 export type ArmResult = { ok: true } | { ok: false; error: TimerClockError };
 
-// Minimal cancel signal so the timer needs no host AbortController.
-class CancelSignal implements AbortSignalLike {
-  aborted = false;
-  readonly #listeners = new Set<() => void>();
-
-  addEventListener(_type: 'abort', listener: () => void): void {
-    this.#listeners.add(listener);
-  }
-
-  removeEventListener(_type: 'abort', listener: () => void): void {
-    this.#listeners.delete(listener);
-  }
-
-  abort(): void {
-    if (this.aborted) {
-      return;
-    }
-    this.aborted = true;
-    const listeners = [...this.#listeners];
-    this.#listeners.clear();
-    for (const listener of listeners) {
-      listener();
-    }
-  }
-}
-
 function invalid(message: string, msgId?: string): ArmResult {
   return { ok: false, error: { code: 'INVALID_INPUT', message, msgId } };
 }
@@ -83,7 +57,7 @@ export class TimerClock {
   readonly #onHoldingDue: (due: HoldingDue) => void;
   readonly #onError: (error: TimerClockError) => void;
   readonly #delayMs: number;
-  readonly #timers = new Map<string, CancelSignal>();
+  readonly #timers = new Map<string, AbortController>();
 
   constructor(options: TimerClockOptions) {
     this.#clock = options.clock;
@@ -114,11 +88,11 @@ export class TimerClock {
     if (entry.holdingMarked || this.#timers.has(msgId)) {
       return { ok: true };
     }
-    const signal = new CancelSignal();
-    this.#timers.set(msgId, signal);
+    const controller = new AbortController();
+    this.#timers.set(msgId, controller);
     // Callbacks are caller code; a throw from them must not escape as an
     // unhandled rejection.
-    this.#run(msgId, chatJid, t1Ms, signal).catch(() => undefined);
+    this.#run(msgId, chatJid, t1Ms, controller).catch(() => undefined);
     return { ok: true };
   }
 
@@ -141,13 +115,19 @@ export class TimerClock {
 
   /** Cancels every timer. */
   stop(): void {
-    for (const signal of this.#timers.values()) {
-      signal.abort();
+    for (const controller of this.#timers.values()) {
+      controller.abort();
     }
     this.#timers.clear();
   }
 
-  async #run(msgId: string, chatJid: string, t1Ms: number, signal: CancelSignal): Promise<void> {
+  async #run(
+    msgId: string,
+    chatJid: string,
+    t1Ms: number,
+    controller: AbortController,
+  ): Promise<void> {
+    const { signal } = controller;
     const waitMs = Math.max(0, t1Ms + this.#delayMs - this.#clock.nowUtcMs());
     await this.#clock.sleepUntil(this.#clock.monotonicMs() + waitMs, signal);
     if (signal.aborted) {
@@ -156,7 +136,7 @@ export class TimerClock {
     try {
       await this.#store.markHoldingDue(msgId);
     } catch (cause) {
-      this.#release(msgId, signal);
+      this.#release(msgId, controller);
       this.#onError({
         code: 'STORE_WRITE_FAILED',
         message: 'markHoldingDue failed; holding not reported',
@@ -165,15 +145,15 @@ export class TimerClock {
       });
       return;
     }
-    this.#release(msgId, signal);
+    this.#release(msgId, controller);
     if (signal.aborted) {
       return;
     }
     this.#onHoldingDue({ msgId, chatJid });
   }
 
-  #release(msgId: string, signal: CancelSignal): void {
-    if (this.#timers.get(msgId) === signal) {
+  #release(msgId: string, controller: AbortController): void {
+    if (this.#timers.get(msgId) === controller) {
       this.#timers.delete(msgId);
     }
   }

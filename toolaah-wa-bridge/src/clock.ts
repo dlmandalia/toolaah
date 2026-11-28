@@ -6,13 +6,6 @@
  * clock's own origin for monotonic time.
  */
 
-/** The part of `AbortSignal` the clock uses; a real `AbortSignal` satisfies it. */
-export interface AbortSignalLike {
-  readonly aborted: boolean;
-  addEventListener(type: 'abort', listener: () => void, options?: { once?: boolean }): void;
-  removeEventListener(type: 'abort', listener: () => void): void;
-}
-
 export interface Clock {
   /** Wall time, epoch milliseconds UTC. */
   nowUtcMs(): number;
@@ -22,42 +15,33 @@ export interface Clock {
    * Resolves once `monotonicMs() >= deadlineMonoMs`. If `signal` aborts first,
    * it resolves at abort time instead; callers check `signal.aborted`.
    */
-  sleepUntil(deadlineMonoMs: number, signal?: AbortSignalLike): Promise<void>;
+  sleepUntil(deadlineMonoMs: number, signal?: AbortSignal): Promise<void>;
 }
-
-// Host globals the ES2022 lib does not type; read only here.
-interface TimerHost {
-  setTimeout(callback: () => void, ms: number): unknown;
-  clearTimeout(handle: unknown): void;
-  performance: { now(): number };
-}
-
-const host = globalThis as unknown as TimerHost;
 
 export class SystemClock implements Clock {
-  readonly #originMs = host.performance.now();
+  readonly #originMs = performance.now();
 
   nowUtcMs(): number {
     return Date.now();
   }
 
   monotonicMs(): number {
-    return host.performance.now() - this.#originMs;
+    return performance.now() - this.#originMs;
   }
 
-  sleepUntil(deadlineMonoMs: number, signal?: AbortSignalLike): Promise<void> {
+  sleepUntil(deadlineMonoMs: number, signal?: AbortSignal): Promise<void> {
     return new Promise((resolve) => {
       if (signal?.aborted) {
         resolve();
         return;
       }
-      let handle: unknown;
+      let handle: ReturnType<typeof setTimeout> | undefined;
       const finish = (): void => {
         signal?.removeEventListener('abort', onAbort);
         resolve();
       };
       const onAbort = (): void => {
-        host.clearTimeout(handle);
+        clearTimeout(handle);
         finish();
       };
       // Host timers may fire a fraction of a millisecond early; re-arm until due.
@@ -67,7 +51,7 @@ export class SystemClock implements Clock {
           finish();
           return;
         }
-        handle = host.setTimeout(wait, left);
+        handle = setTimeout(wait, left);
       };
       signal?.addEventListener('abort', onAbort, { once: true });
       wait();
@@ -133,7 +117,7 @@ export class FakeClock implements Clock {
     this.#moveTo(target);
   }
 
-  sleepUntil(deadlineMonoMs: number, signal?: AbortSignalLike): Promise<void> {
+  sleepUntil(deadlineMonoMs: number, signal?: AbortSignal): Promise<void> {
     if (signal?.aborted || deadlineMonoMs <= this.#monoMs) {
       return Promise.resolve();
     }
