@@ -111,7 +111,8 @@
     "shared_files_rules": "04-lld/02-shared-files.md",
     "parallel_runners": "kitchen scripts/run.sh: one claude -p '/factory run <n>' per ready job, max = concurrency; serial orchestrator only for wave close",
     "prestage_waves_ahead": 2,
-    "prestage": "ADR-011: issues up to (lowest open wave + prestage_waves_ahead) run intake, spec and holdout before depends_on merge, then park in `prestaged` (no slot) until deps merge. Integrators (U*.0) never pre-stage. t330u: ahead=2 so W2 can pre-stage while W0 is open."
+    "prestage": "ADR-011: issues up to (lowest open wave + prestage_waves_ahead) run intake, spec and holdout before depends_on merge, then park in `prestaged` (no slot) until deps merge. Integrators (U*.0) never pre-stage. t330u: ahead=2 so W2 can pre-stage while W0 is open.",
+    "holdout_concurrency": 4
   },
   "prices_usd_per_mtok": {
     "claude-fable-5-1": {

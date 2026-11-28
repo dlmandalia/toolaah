@@ -1,0 +1,57 @@
+date: 2026-11-27T22:03:36Z
+os: Microsoft Windows NT 10.0.26300.0 / Microsoft Windows 11 Home Single Language
+shell: Windows PowerShell 5.1.26100.10068
+commit: b113ce8
+
+PS> where.exe cargo
+INFO: Could not find files for the given pattern(s).
+exit=1
+
+WINDOWS-GAP: no Rust toolchain on Windows host
+(native cargo cannot run; the commands run in WSL from PowerShell below, as in evidence/U1.7/windows.log.
+ The native Windows run is the windows-latest leg of .github/workflows/ci.yml on the PR.
+ cargo 'Compiling'/'Checking' lines are omitted.)
+
+PS> Set-Location C:\toolaah-wt\025-u1-14-m09-toolaah
+
+PS> wsl -d Ubuntu --cd /mnt/c/toolaah-wt/025-u1-14-m09-toolaah -- bash -lc "cargo nextest run -p toolaah-trade -E 'test(/create/)'"
+    Blocking waiting for file lock on package cache
+warning: unused dependency `bumpalo`
+  --> crates/toolaah-trade/Cargo.toml:11:1
+   |
+11 | bumpalo = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `bumpalo`
+warning: `toolaah-trade` (manifest) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3m 00s
+────────────
+ Nextest run ID 1f444c31-1d65-4c42-aefc-f47430b898b4 with nextest profile: default
+    Starting 10 tests across 2 binaries
+        PASS [   0.137s] ( 1/10) toolaah-trade::create at_fr_17::create_delivery_overflow_is_internal
+        PASS [   0.137s] ( 2/10) toolaah-trade::create at_fr_57::create_at_fr_57_a
+        PASS [   0.137s] ( 3/10) toolaah-trade::create port::create_implements_port_against_mock
+        PASS [   0.138s] ( 4/10) toolaah-trade::create at_fr_1::create_at_fr_1_a
+        PASS [   0.139s] ( 5/10) toolaah-trade::create at_fr_7::create_resolve_required_fields_per_pricing_type
+        PASS [   0.136s] ( 6/10) toolaah-trade::create errors::create_errors_typed_zero_writes
+        PASS [   0.139s] ( 7/10) toolaah-trade::create at_fr_104::create_at_fr_104_a
+        PASS [   0.141s] ( 8/10) toolaah-trade::create at_fr_17::create_at_fr_17_a
+        PASS [   0.146s] ( 9/10) toolaah-trade::create at_fr_16::create_at_fr_16_a
+        PASS [   0.190s] (10/10) toolaah-trade::create at_fr_7::create_at_fr_7_a
+────────────
+     Summary [   0.193s] 10 tests run: 10 passed, 0 skipped
+exit=0
+
+PS> wsl -d Ubuntu --cd /mnt/c/toolaah-wt/025-u1-14-m09-toolaah -- bash -lc "cargo clippy -p toolaah-trade --all-targets -- -D warnings"
+warning: unused dependency `bumpalo`
+  --> crates/toolaah-trade/Cargo.toml:11:1
+   |
+11 | bumpalo = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `bumpalo`
+warning: `toolaah-trade` (manifest) generated 1 warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1m 55s
+exit=0
