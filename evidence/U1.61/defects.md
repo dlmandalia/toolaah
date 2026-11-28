@@ -31,3 +31,13 @@ toolaah-ports = { path = "../../contracts/ports", features = ["mock"] }
 
 or the equivalent workspace entries once `contracts` moves into `members`,
 plus the matching `Cargo.lock` update. Re-queue U1.61 after that lands.
+
+### Resolved (2026-11-28)
+
+CR-002 (PR #246) landed on `main`: `contracts/{ports,types,clock}` are
+workspace members, and `crates/toolaah-api/Cargo.toml` depends on
+`toolaah-ports` and `toolaah-types`, with `toolaah-ports` `features = ["mock"]`
+as a dev-dependency. There is no direct `toolaah-clock` dependency, and none is
+needed: `toolaah-ports` re-exports `IstDate` (`pub use toolaah_clock::{..}`), so
+the routes name it as `toolaah_ports::IstDate`. The branch merged `origin/main`
+(`623f2c3`) and the build went ahead with no manifest edit.
