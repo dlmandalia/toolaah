@@ -1,0 +1,30 @@
+date: 2026-11-27T21:53:09Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS (WSL2)
+rustc --version: rustc 1.100.0 (0ef1bc386 2026-11-09)
+commit: ca6171d (origin/main) + uncommitted tests under crates/toolaah-asks/tests/open_answer/
+(cargo 'Compiling'/'Checking' progress lines are omitted in this log)
+
+# RED: tests written first, before OpenAnswer/AskStore/NewAsk/AnswerOutcome existed in src/open_answer/
+$ cargo test -p toolaah-asks --locked --test open_answer
+error[E0432]: unresolved imports `toolaah_asks::open_answer::AnswerOutcome`, `toolaah_asks::open_answer::format_q_no`, `toolaah_asks::open_answer::kind_str`
+ --> crates/toolaah-asks/tests/open_answer/port.rs:6:33
+  |
+6 | use toolaah_asks::open_answer::{AnswerOutcome, format_q_no, kind_str};
+  |                                 ^^^^^^^^^^^^^  ^^^^^^^^^^^  ^^^^^^^^ no `kind_str` in `open_answer`
+  |                                 |              |
+  |                                 |              no `format_q_no` in `open_answer`
+  |                                 no `AnswerOutcome` in `open_answer`
+
+error[E0432]: unresolved imports `toolaah_asks::open_answer::AnswerOutcome`, `toolaah_asks::open_answer::AskStore`, `toolaah_asks::open_answer::NewAsk`, `toolaah_asks::open_answer::OpenAnswer`
+  --> crates/toolaah-asks/tests/open_answer/main.rs:17:33
+   |
+17 | use toolaah_asks::open_answer::{AnswerOutcome, AskStore, NewAsk, OpenAnswer};
+   |                                 ^^^^^^^^^^^^^  ^^^^^^^^  ^^^^^^  ^^^^^^^^^^ no `OpenAnswer` in `open_answer`
+   |                                 |              |         |
+   |                                 |              |         no `NewAsk` in `open_answer`
+   |                                 |              no `AskStore` in `open_answer`
+   |                                 no `AnswerOutcome` in `open_answer`
+
+For more information about this error, try `rustc --explain E0432`.
+error: could not compile `toolaah-asks` (test "open_answer") due to 2 previous errors
+exit=101

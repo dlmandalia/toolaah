@@ -1,0 +1,59 @@
+date: 2026-11-28T03:13:32Z
+os: Microsoft Windows NT 10.0.26300.0 / Microsoft Windows 11 Home Single Language
+shell: Windows PowerShell 5.1.26100.10068
+commit: 159abbd
+
+PS> where.exe cargo
+INFO: Could not find files for the given pattern(s).
+exit=1
+PS> where.exe psql
+INFO: Could not find files for the given pattern(s).
+exit=1
+
+WINDOWS-GAP: no Rust toolchain and no PostgreSQL on the Windows host
+(native cargo cannot run; the commands run in WSL2 from PowerShell below, as in evidence/U1.7/windows.log.
+ The native Windows run is the windows-latest leg of .github/workflows/ci.yml on the PR.
+ compose.test.yml is absent, so no compose db is started; the views tests need no database.
+ check_sql.sh was not run: no PostgreSQL 16 on this host. cargo 'Compiling'/'Checking' lines are omitted.)
+
+PS> Set-Location C:\toolaah-wt\077-u1-65-m26-toolaah
+
+PS> wsl -d Ubuntu --cd /mnt/c/toolaah-wt/077-u1-65-m26-toolaah -- bash -lc "export CARGO_TARGET_DIR=/home/dipen/.cargo-target/78; cargo nextest run -p toolaah-read --locked -E 'test(/views/)'"
+warning: unused dependency `tokio`
+  --> crates/toolaah-read/Cargo.toml:10:1
+   |
+10 | tokio = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `tokio`
+warning: `toolaah-read` (manifest) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.11s
+────────────
+ Nextest run ID d16223d9-cfa1-448d-bdb4-b4355e84bbd1 with nextest profile: default
+    Starting 8 tests across 2 binaries
+        PASS [   0.025s] (1/8) toolaah-read::views errors::views_errors_typed_zero_writes
+        PASS [   0.025s] (2/8) toolaah-read::views at_fr_33::views_at_fr_33_a
+        PASS [   0.025s] (3/8) toolaah-read::views at_fr_33::views_dashboard_overflow_is_internal
+        PASS [   0.025s] (4/8) toolaah-read::views json::views_pending_ref_json_escaped
+        PASS [   0.026s] (5/8) toolaah-read views::cursor::tests::views_cursor_round_trip_and_rejects
+        PASS [   0.028s] (6/8) toolaah-read views::json::tests::views_json_object_escapes_rfc_8259
+        PASS [   0.035s] (7/8) toolaah-read::views at_fr_33::views_dashboard_void_only_group_and_rounding
+        PASS [   0.053s] (8/8) toolaah-read::views port::views_implements_port_against_mock
+────────────
+     Summary [   0.054s] 8 tests run: 8 passed, 0 skipped
+exit=0
+
+PS> wsl -d Ubuntu --cd /mnt/c/toolaah-wt/077-u1-65-m26-toolaah -- bash -lc "export CARGO_TARGET_DIR=/home/dipen/.cargo-target/78; cargo clippy -p toolaah-read --all-targets --locked -- -D warnings"
+warning: unused dependency `tokio`
+  --> crates/toolaah-read/Cargo.toml:10:1
+   |
+10 | tokio = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `tokio`
+warning: `toolaah-read` (manifest) generated 1 warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.82s
+exit=0
+
