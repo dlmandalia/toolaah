@@ -30,3 +30,28 @@ exit=0
 PS> wsl -d Ubuntu -- bash -lc "cd /mnt/c/toolaah-wt/079-u1-67-m27-toolaah && cargo clippy -p toolaah-sheet --all-targets --locked -- -D warnings"
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 1m 07s
 exit=0
+
+# Round 2 rerun after merging origin/main
+date: 2026-11-28T13:32:14Z
+commit: 9f60468
+PS> wsl -d Ubuntu -- bash -lc "cd /mnt/c/toolaah-wt/079-u1-67-m27-toolaah && cargo nextest run -p toolaah-sheet --locked -E 'test(/mirror/)'"
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 28.29s
+────────────
+ Nextest run ID fbbe668a-73e2-4410-96f5-257357bb214b with nextest profile: default
+    Starting 8 tests across 5 binaries (13 tests skipped)
+        PASS [   0.125s] (1/8) toolaah-sheet::mirror mirror_payload::mirror_payload_strict_json_decodes_escapes
+        PASS [   0.125s] (2/8) toolaah-sheet::mirror mirror_port::mirror_implements_port_against_mock
+        PASS [   0.125s] (3/8) toolaah-sheet::mirror mirror_access::mirror_at_fr_106_a_user_edit_denied
+        PASS [   0.125s] (4/8) toolaah-sheet::mirror mirror_access::mirror_at_fr_66_a_bot_sheet_write_refused
+        PASS [   0.125s] (5/8) toolaah-sheet::mirror mirror_push::mirror_push_is_idempotent
+        PASS [   0.125s] (6/8) toolaah-sheet::mirror mirror_payload::mirror_payload_rejects_non_strict_json
+        PASS [   0.132s] (7/8) toolaah-sheet::mirror mirror_errors::mirror_errors_typed_zero_writes
+        PASS [   0.154s] (8/8) toolaah-sheet::mirror mirror_push::mirror_batches_at_most_500_rows
+────────────
+     Summary [   0.154s] 8 tests run: 8 passed, 13 skipped
+exit=0
+
+PS> wsl -d Ubuntu -- bash -lc "cd /mnt/c/toolaah-wt/079-u1-67-m27-toolaah && cargo clippy -p toolaah-sheet --all-targets --locked -- -D warnings"
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 28.49s
+exit=0
+
