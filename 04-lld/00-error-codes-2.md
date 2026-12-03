@@ -1,4 +1,4 @@
-# LLD: error codes 2014-2027 + 3007 (annex) v0.2, 03-12-26
+# LLD: error codes 2014-2027 + 3007 (annex) v0.3, 03-12-26
 Nila. **Single source of truth** for codes **2014-2027** and **3007**, per Lakshmana ruling, relayed, gates.md **09:05** (2014-2025) and G4-delta v0.53 (2026-2027, 3007). CR-030 codes 2014-2018 were first listed in `08-delta-v042-api.md` §3 (G4 PASS, Indrajit R3; text-only move, that file's G4 PASS content otherwise unchanged). Codes 2019-2025 were first listed in `09-delta-v048-api.md` §2. Codes **2026, 2027, 3007** were first listed in `10-delta-v053-api.md`. 1001-3006 / 9001 stay in `00-error-codes.md`. Numbers never reused or renumbered (ADR-012). 4xx are not retried by callers; 503 `QUORUM_LOST`/`BUSY` retry rules stay in `00-error-codes.md` §3; **3007** is retryable (same report, never a partial body). NFR-17 replay of a prior success is **200** with the first result, not a new code.
 
 |code|name|HTTP|retryable|meaning|owner unit|source file|
@@ -15,8 +15,8 @@ Nila. **Single source of truth** for codes **2014-2027** and **3007**, per Laksh
 |2023|BIND_TOKEN_STALE|409|no|stale or mismatched FR-156 bind token (token must name this exact old/new pair)|U2.52, U2.53|`09-delta-v048-api.md`|
 |2024|INVOICE_QUERY_GUARD_TRIPPED|409 or 400|no|other `toolaah:<rule>` P0001 (adjust append, DN pointer, outbox kind, dest_jid bump)|U2.51, U2.52|`09-delta-v048-api.md`|
 |2025|MSG_CLAIM_REQUIRED|409|no|WA confirm without a live `msg_claim`|U2.52, U2.53|`09-delta-v048-api.md`|
-|2026|PENDING_DELIVERY_PARAM|400|no|any date/from/to/promised_date/range/as_of, or a party id, in query/body/headers/WA text (FR-157); 0 query|U2.54|`10-delta-v053-api.md`|
+|2026|PENDING_DELIVERY_PARAM|400|no|any date/from/to/promised_date/range/as_of, or a party id, in **HTTP** query/body/headers (FR-157); 0 query. WA free text / unknown command → help, not this code (m3)|U2.54|`10-delta-v053-api.md`|
 |2027|PENDING_DELIVERY_ACTOR|403|no|JID maps to 0 parties and chat is not dest class `lks_group`, or maps to 2+ parties; no data; FR-2 audit|U2.54|`10-delta-v053-api.md`|
-|3007|STATEMENT_TIMEOUT|503|yes|`statement_timeout` (~2 s) on the pending-delivery READ ONLY txn; never return partial totals; WA retry text; FR-2 audit|U2.54|`10-delta-v053-api.md`|
+|3007|STATEMENT_TIMEOUT|503|yes|`statement_timeout` (~2 s) on the pending-delivery READ ONLY txn, **or** M26 report-semaphore acquire wait > 2 s (M2); never return partial totals; WA retry text; FR-2 audit|U2.54|`10-delta-v053-api.md`|
 
 Reused (not redefined here; see `00-error-codes.md`): `3001 QUORUM_LOST` 503, `3004 BUSY` 503, `3006 HELD` 503, `2001 VERSION_STALE` 409. v0.48 usage: 3001 at BEGIN = 0 writes, retry same key (escalate retry **must** still insert the banner); 3006 on COMMIT = first result on same-key retry (banner present or re-inserted).
