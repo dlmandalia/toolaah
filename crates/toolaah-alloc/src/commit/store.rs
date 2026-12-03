@@ -30,6 +30,10 @@ pub struct BarMeta {
     pub commodity_id: CommodityId,
     /// Package size of the bar's commodity, in the same unit as `SolveBar::weight` (ADR-004).
     pub package_qty: Qty,
+    /// `commodity.package_qty` exactly as `snapshot` read it: NULL (`None`) for a commodity with
+    /// no package, such as the gold seed. The only source of [`NewAllocation::package_qty`]
+    /// (CR-036).
+    pub commodity_package_qty: Option<Qty>,
 }
 
 /// A candidate trade's version as read by the snapshot (sql/0003 `trade.version`).
@@ -54,6 +58,9 @@ pub struct NewAllocation {
     pub delivery_date: IstDate,
     /// Trade version from the snapshot; a different version under lock is `VERSION_STALE`.
     pub trade_version: Version,
+    /// `allocation.package_qty` (0211, U2.58): stamped at commit from the commodity row via
+    /// [`BarMeta::commodity_package_qty`]; `None` (NULL) for a commodity with no package.
+    pub package_qty: Option<Qty>,
 }
 
 /// An inserted allocation row.
@@ -79,6 +86,12 @@ pub trait CommitStore: Send + Sync {
 
     /// Inserts `rows` as `COMMITTED` allocations in the caller's txn. A 23505 on
     /// `allocation_bar_live_uq` is `BAR_ALLOCATED`; a changed trade version is `VERSION_STALE`.
+    ///
+    /// The SQL implementation must also:
+    /// - write each row's [`NewAllocation::package_qty`] to `allocation.package_qty` as given,
+    ///   with no re-read of `commodity` and no default (CR-036, 04-lld/11-delta-v057-data.md §1);
+    /// - M5: take `trade FOR SHARE` (or `FOR UPDATE`) on each row's trade before the first
+    ///   allocation write (04-lld/10-delta-v053-txn.md §5).
     fn save<'life0, 'life1, 'life2, 'async_trait>(
         &'life0 self,
         tx: &'life1 mut Box<dyn Tx>,

@@ -57,7 +57,8 @@ impl<S: CommitStore> Committer<S> {
         }
         let snapshot = self.store.snapshot(&run).await?;
         let plan = self.engine.solve(&snapshot.input).map_err(solve_error)?;
-        let (rows, row_excess) = plan_rows(&snapshot, &plan, &run)?;
+        let (mut rows, row_excess) = plan_rows(&snapshot, &plan, &run)?;
+        super::package_qty_stamp_hook::stamp(&mut rows, &snapshot.bars)?;
 
         // BEGIN only now; any `?` below drops `tx` without COMMIT, which rolls back.
         let mut tx = self.db.tx().await?;
@@ -122,6 +123,7 @@ fn plan_rows(
             pinned: line.pinned,
             delivery_date: run.date,
             trade_version: version.version,
+            package_qty: None,
         });
         row_excess.push(RowExcess {
             bar_id: line.bar_id,
