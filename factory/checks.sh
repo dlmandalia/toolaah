@@ -52,12 +52,26 @@ if [[ -f Cargo.toml ]]; then
 fi
 
 if [[ -f toolaah-ui/package.json ]]; then
+  # 2026-12-03 (Lakshmana): vitest's 60 s worker START_TIMEOUT is blown by 9p (/mnt/c) I/O
+  # under load (jobs 071/100/104/111). Run the UI step from an ext4 mirror of the same tree
+  # (node_modules/dist excluded); fall back to in-place if the mirror cannot be made.
+  _ui_dir="$PWD/toolaah-ui"
+  case "$PWD" in
+    /mnt/*)
+      _m="${HOME}/.toolaah-factory/ui-mirror/${FACTORY_JOB_ID:-shared}"
+      rm -rf "$_m"; mkdir -p "$_m"
+      if (cd "$PWD/toolaah-ui" && tar --exclude=./node_modules --exclude=./dist -cf - .) | (cd "$_m" && tar -xf -); then
+        _ui_dir="$_m"
+      fi
+      ;;
+  esac
   (
-    cd toolaah-ui
+    cd "$_ui_dir"
     npm ci --prefer-offline
     npm test
     npm run build
   )
+  case "$_ui_dir" in "${HOME}/.toolaah-factory/ui-mirror/"*) rm -rf "$_ui_dir" ;; esac
 elif [[ -f package.json ]] && grep -q '"name"[[:space:]]*:[[:space:]]*"toolaah-ui"' package.json 2>/dev/null; then
   npm ci --prefer-offline
   npm test

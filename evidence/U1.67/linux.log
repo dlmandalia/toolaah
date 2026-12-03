@@ -1,0 +1,52 @@
+date: 2026-11-28T09:47:07Z
+uname -a: Linux prediator 6.6.87.2-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Thu Jun  5 18:30:46 UTC 2025 x86_64 x86_64 x86_64 GNU/Linux
+cargo --version: cargo 1.100.0 (3acc79c0c 2026-11-05)
+cargo nextest --version: cargo-nextest 0.9.152 (26ebeda79 2026-11-13)
+commit: 446f32a
+
+(cargo 'Compiling'/'Checking'/'Blocking' progress lines are omitted)
+$ cargo nextest run -p toolaah-sheet --locked -E 'test(/mirror/)'
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 14.73s
+────────────
+ Nextest run ID 855ba9a2-18a7-4d7c-92a7-305dc454dcb8 with nextest profile: default
+    Starting 8 tests across 5 binaries (13 tests skipped)
+        PASS [   0.016s] (1/8) toolaah-sheet::mirror mirror_access::mirror_at_fr_66_a_bot_sheet_write_refused
+        PASS [   0.016s] (2/8) toolaah-sheet::mirror mirror_access::mirror_at_fr_106_a_user_edit_denied
+        PASS [   0.016s] (3/8) toolaah-sheet::mirror mirror_port::mirror_implements_port_against_mock
+        PASS [   0.017s] (4/8) toolaah-sheet::mirror mirror_push::mirror_push_is_idempotent
+        PASS [   0.017s] (5/8) toolaah-sheet::mirror mirror_payload::mirror_payload_rejects_non_strict_json
+        PASS [   0.022s] (6/8) toolaah-sheet::mirror mirror_payload::mirror_payload_strict_json_decodes_escapes
+        PASS [   0.023s] (7/8) toolaah-sheet::mirror mirror_errors::mirror_errors_typed_zero_writes
+        PASS [   0.031s] (8/8) toolaah-sheet::mirror mirror_push::mirror_batches_at_most_500_rows
+────────────
+     Summary [   0.032s] 8 tests run: 8 passed, 13 skipped
+exit=0
+
+$ cargo clippy -p toolaah-sheet --all-targets --locked -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 7.77s
+exit=0
+
+# Round 2 rerun after merging origin/main
+date: 2026-11-28T13:31:57Z
+commit: 9f60468
+$ cargo nextest run -p toolaah-sheet --locked -E 'test(/mirror/)'
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.12s
+────────────
+ Nextest run ID 52cadbff-8e7a-4c22-b30d-56d3259cb434 with nextest profile: default
+    Starting 8 tests across 5 binaries (13 tests skipped)
+        PASS [   0.011s] (1/8) toolaah-sheet::mirror mirror_push::mirror_push_is_idempotent
+        PASS [   0.010s] (2/8) toolaah-sheet::mirror mirror_port::mirror_implements_port_against_mock
+        PASS [   0.011s] (3/8) toolaah-sheet::mirror mirror_payload::mirror_payload_rejects_non_strict_json
+        PASS [   0.011s] (4/8) toolaah-sheet::mirror mirror_payload::mirror_payload_strict_json_decodes_escapes
+        PASS [   0.012s] (5/8) toolaah-sheet::mirror mirror_access::mirror_at_fr_106_a_user_edit_denied
+        PASS [   0.013s] (6/8) toolaah-sheet::mirror mirror_access::mirror_at_fr_66_a_bot_sheet_write_refused
+        PASS [   0.025s] (7/8) toolaah-sheet::mirror mirror_errors::mirror_errors_typed_zero_writes
+        PASS [   0.032s] (8/8) toolaah-sheet::mirror mirror_push::mirror_batches_at_most_500_rows
+────────────
+     Summary [   0.033s] 8 tests run: 8 passed, 13 skipped
+exit=0
+
+$ cargo clippy -p toolaah-sheet --all-targets --locked -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.40s
+exit=0
+

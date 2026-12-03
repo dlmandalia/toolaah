@@ -1,0 +1,49 @@
+date: 2026-11-28T17:57:16Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS (WSL2)
+node: v22.23.5 npm: 10.9.9
+checkout: a74a46b (factory/110-u1-97-m32-ui), worktree /mnt/c/toolaah-wt/110-u1-97-m32-ui
+
+$ npm --prefix toolaah-ui test -- today_eod
+
+> toolaah-ui@0.1.0 test
+> vitest run today_eod
+
+
+ RUN  v5.1.2 /mnt/c/toolaah-wt/110-u1-97-m32-ui/toolaah-ui
+
+
+ Test Files  1 passed (1)
+      Tests  40 passed (40)
+   Start at  17:57:24
+   Duration  65.27s (environment 62%, import 36%, tests 1%)
+
+exit=0
+
+$ npm --prefix toolaah-ui run build
+
+> toolaah-ui@0.1.0 build
+> vite build
+
+vite v7.3.8 building client environment for production...
+transforming...
+✓ 28 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                  0.32 kB │ gzip:  0.23 kB
+dist/assets/index-D8gIruiX.js  222.60 kB │ gzip: 69.33 kB
+✓ built in 2.66s
+exit=0
+
+$ (cd toolaah-ui && npx tsc --noEmit -p tests/today_eod)
+exit=0
+
+$ grep -rnE "localStorage|sessionStorage|indexedDB|fetch\(|XMLHttpRequest|EventSource|setInterval|FileReader|\.arrayBuffer\(|\.text\(\)|\.stream\(\)|dangerouslySetInnerHTML|innerHTML" toolaah-ui/src/screens/today_eod/
+exit=1 (1 = no match)
+
+$ bash factory/checks.sh  (gate command, run from the main checkout's factory/ with this worktree as cwd)
+    ... (cargo check/test lines elided; 149 "test result: ok", 0 FAILED)
+ Test Files  3 passed (3)
+      Tests  42 passed (42)
+✓ built in 2.15s
+toolaah checks passed
+exit=0

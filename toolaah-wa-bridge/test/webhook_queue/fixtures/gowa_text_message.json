@@ -1,0 +1,13 @@
+{
+  "event": "message",
+  "chat_id": "120363000000000000@g.us",
+  "sender_id": "919800000001@s.whatsapp.net",
+  "pushname": "Made-up Sender",
+  "timestamp": "2026-11-27T10:15:00Z",
+  "message": {
+    "id": "3EB0A1B2C3D4",
+    "text": "JJPL 1 PETI 150169",
+    "replied_id": "",
+    "is_edited": false
+  }
+}

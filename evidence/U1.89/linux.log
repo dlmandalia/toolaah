@@ -1,0 +1,38 @@
+command: npm --prefix toolaah-ui test -- booking_editor
+exit_code: 0
+timestamp: 2026-11-28T15:32:33+00:00
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS (WSL2)
+checkout: 3b6d721 (worktree /mnt/c/toolaah-wt/101-u1-89-m32-ui)
+---
+
+> toolaah-ui@0.1.0 test
+> vitest run booking_editor
+
+
+ RUN  v5.1.2 /mnt/c/toolaah-wt/101-u1-89-m32-ui/toolaah-ui
+
+
+ Test Files  1 passed (1)
+      Tests  31 passed (31)
+   Start at  15:29:24
+   Duration  188.52s (transform 61%, import 19%, environment 18%, tests 1%)
+
+command: npm --prefix toolaah-ui run build
+exit_code: 0
+timestamp: 2026-11-28T15:32:57+00:00
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS (WSL2)
+checkout: 3b6d721 (worktree /mnt/c/toolaah-wt/101-u1-89-m32-ui)
+---
+
+> toolaah-ui@0.1.0 build
+> vite build
+
+vite v7.3.8 building client environment for production...
+transforming...
+✓ 28 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                  0.32 kB │ gzip:  0.23 kB
+dist/assets/index-D8gIruiX.js  222.60 kB │ gzip: 69.33 kB
+✓ built in 7.36s
+
