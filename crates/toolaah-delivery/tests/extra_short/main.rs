@@ -1,10 +1,12 @@
-//! U1.41 M18 `extra_short` tests: `ExtraShort` against a mocked and a fake `ExtraShortStore` (AT-FR-55-a, AT-FR-56-a).
+//! U1.41 M18 `extra_short` tests: `ExtraShort` against a mocked and a fake `ExtraShortStore` and
+//! `CarrySettleAskHook` (AT-FR-55-a, AT-FR-56-a; a final short opens the carry/settle ask, CR-035).
 // `toolaah_ports::Error` is >= 256 bytes by design (04-lld/00-error-codes §1); the mock signatures trip
 // result_large_err, as in contracts/ports/src/service.rs.
 #![allow(clippy::result_large_err)]
 
 mod at_fr_55;
 mod at_fr_56;
+mod carry_settle_ask_hook;
 mod closed_short_stamp;
 mod errors;
 mod port;
@@ -17,6 +19,7 @@ use std::task::{Context, Poll, Waker};
 
 use async_trait::async_trait;
 use mockall::mock;
+use toolaah_delivery::extra_short::carry_settle_ask_hook::{AskOpen, CarrySettleAskHook};
 use toolaah_delivery::extra_short::closed_short_stamp::CLOSED_SHORT_STAMP_SQL;
 use toolaah_delivery::extra_short::{
     ExtraRates, ExtraShort, ExtraShortStore, Settlement, TradeRow,
@@ -54,6 +57,15 @@ mock! {
         async fn lock_trade(&self, tx: &mut Box<dyn Tx>, id: TradeId) -> Result<Option<TradeRow>, Error>;
         async fn extra_rates(&self, tx: &mut Box<dyn Tx>, id: TradeId) -> Result<ExtraRates, Error>;
         async fn save(&self, tx: &mut Box<dyn Tx>, ctx: &WriteCtx, s: &Settlement) -> Result<(), Error>;
+    }
+}
+
+mock! {
+    pub AskHook {}
+
+    #[async_trait]
+    impl CarrySettleAskHook for AskHook {
+        async fn open_ask(&self, tx: &mut Box<dyn Tx>, ctx: &WriteCtx, trade_id: TradeId, short_qty: Qty) -> Result<AskOpen, Error>;
     }
 }
 
@@ -124,7 +136,7 @@ pub fn assert_err(err: &Error, code: ErrorCode, field: Option<&str>) {
 
 // ---- fake store ---------------------------------------------------------------------------
 
-/// Committed state of the fake: trades, rates, saved settlements and delivered weight.
+/// Committed state of the fake: trades, rates, saved settlements, delivered weight and OPEN asks.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct State {
     pub trades: HashMap<TradeId, TradeRow>,
@@ -134,6 +146,8 @@ pub struct State {
     pub delivered: HashMap<TradeId, Qty>,
     /// `trade.closed_short_at` per trade (CR-034); a monotonic counter stands in for the time.
     pub closed_short_at: HashMap<TradeId, u64>,
+    /// OPEN `carry_settle` ask per trade, with its short qty (CR-035); at most one per trade.
+    pub asks: HashMap<TradeId, Qty>,
 }
 
 /// Failures the fake injects at one port call.
@@ -143,6 +157,7 @@ pub struct Faults {
     pub lock: Option<Error>,
     pub rates: Option<Error>,
     pub stamp: Option<Error>,
+    pub ask: Option<Error>,
     pub save: Option<Error>,
     pub commit: Option<Error>,
 }
@@ -152,6 +167,7 @@ pub struct Faults {
 struct Staged {
     saved: Vec<Settlement>,
     stamps: HashMap<TradeId, u64>,
+    asks: HashMap<TradeId, Qty>,
 }
 
 #[derive(Default)]
@@ -164,6 +180,8 @@ struct Shared {
     clock: u64,
     /// Every `Tx::execute` that returned a row count: `(sql, params, rows)`.
     executed: Vec<(&'static str, Vec<Param>, u64)>,
+    /// Every `CarrySettleAskHook::open_ask`: `(trade_id, short_qty)`.
+    ask_calls: Vec<(TradeId, Qty)>,
     faults: Faults,
 }
 
@@ -208,6 +226,18 @@ impl Fake {
         s.committed.closed_short_at.insert(id, at);
     }
 
+    /// The committed OPEN asks `(trade_id, short_qty)`, by trade id.
+    pub fn asks(&self) -> Vec<(TradeId, Qty)> {
+        let mut asks: Vec<_> = self.committed().asks.into_iter().collect();
+        asks.sort_by_key(|(id, _)| id.get());
+        asks
+    }
+
+    /// Every `open_ask` call `(trade_id, short_qty)`, committed or not.
+    pub fn ask_calls(&self) -> Vec<(TradeId, Qty)> {
+        self.shared.lock().unwrap().ask_calls.clone()
+    }
+
     /// Every statement `Tx::execute` ran, with its params and row count.
     pub fn executed(&self) -> Vec<(&'static str, Vec<Param>, u64)> {
         self.shared.lock().unwrap().executed.clone()
@@ -222,23 +252,16 @@ impl Fake {
             .insert(id, qty);
     }
 
-    /// 0 after a short close, else `qty - delivered`.
+    /// `qty - delivered`; an OPEN ask leaves the short pending until it is decided (CR-035).
     pub fn pending(&self, id: TradeId) -> Qty {
         let s = self.committed();
-        let closed = s
-            .saved
-            .iter()
-            .any(|x| matches!(x, Settlement::Short(c) if c.trade_id == id));
-        if closed {
-            return Qty::from_e4(0);
-        }
         let qty = s.trades[&id].qty.value;
         let delivered = s.delivered.get(&id).copied().unwrap_or(Qty::from_e4(0));
         qty.checked_sub(delivered).unwrap()
     }
 
     pub fn core(&self) -> ExtraShort<Fake> {
-        ExtraShort::new(self.clone(), Arc::new(self.clone()))
+        ExtraShort::new(self.clone(), Arc::new(self.clone()), Arc::new(self.clone()))
     }
 }
 
@@ -259,6 +282,7 @@ impl Tx for FakeTx {
             _ => Staged::default(),
         };
         s.committed.closed_short_at.extend(staged.stamps);
+        s.committed.asks.extend(staged.asks);
         for w in staged.saved {
             let id = match &w {
                 Settlement::Extra(b) => b.trade_id,
@@ -401,5 +425,33 @@ impl ExtraShortStore for Fake {
             None => return Err(Error::new(ErrorCode::Internal, "no open transaction")),
         }
         Ok(())
+    }
+}
+
+/// The OPEN ask is staged with the open transaction; a trade with an OPEN ask, committed or staged,
+/// gets `AlreadyOpen` and nothing new, like `ON CONFLICT ... DO NOTHING` (04-lld/10-delta-v053-txn.md §3).
+#[async_trait]
+impl CarrySettleAskHook for Fake {
+    async fn open_ask(
+        &self,
+        _tx: &mut Box<dyn Tx>,
+        _ctx: &WriteCtx,
+        trade_id: TradeId,
+        short_qty: Qty,
+    ) -> Result<AskOpen, Error> {
+        let mut s = self.shared.lock().unwrap();
+        s.ask_calls.push((trade_id, short_qty));
+        if let Some(e) = s.faults.ask.clone() {
+            return Err(e);
+        }
+        let committed = s.committed.asks.contains_key(&trade_id);
+        let Some((_, writes)) = s.staged.as_mut() else {
+            return Err(Error::new(ErrorCode::Internal, "no open transaction"));
+        };
+        if committed || writes.asks.contains_key(&trade_id) {
+            return Ok(AskOpen::AlreadyOpen);
+        }
+        writes.asks.insert(trade_id, short_qty);
+        Ok(AskOpen::Opened)
     }
 }

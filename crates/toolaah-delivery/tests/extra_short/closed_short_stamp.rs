@@ -1,11 +1,11 @@
-//! CR-034: `trade.closed_short_at` is stamped in the FR-56 short-close transaction, once, and never by
-//! another path (04-lld/10-delta-v053-data.md §1, R14).
+//! CR-034: the `trade.closed_short_at` stamp statement sets the stamp once, and no `extra_short` path
+//! runs it: a final short opens the carry/settle ask instead (CR-035; 04-lld/10-delta-v053-txn.md §1).
 
 use std::sync::{Arc, Mutex};
 
 use async_trait::async_trait;
 use toolaah_delivery::extra_short::ExtraShort;
-use toolaah_delivery::extra_short::Settlement;
+use toolaah_delivery::extra_short::carry_settle_ask_hook::AskOpen;
 use toolaah_delivery::extra_short::closed_short_stamp::{
     CLOSED_SHORT_STAMP_SQL, stamp_closed_short,
 };
@@ -13,103 +13,64 @@ use toolaah_delivery::handover::{AllocState, Handover, HandoverRow, HandoverStor
 use toolaah_ports::{Db, Error, ErrorCode, IstDate, Param, Side, Tx, UtcTime, WriteCtx};
 use toolaah_types::{AllocationId, Version};
 
-use crate::{Fake, MockDb, MockStore, MockTx, R2, T1, block_on, ctx, err, kg, rates, trade};
+use crate::{
+    Fake, MockAskHook, MockDb, MockStore, MockTx, R2, T1, block_on, ctx, err, kg, rates, trade,
+};
 
 fn stamp_call() -> (&'static str, Vec<Param>, u64) {
     (CLOSED_SHORT_STAMP_SQL, vec![Param::I64(T1.get())], 1)
 }
 
-/// (a) A short final close commits the credit and the stamp together, with the trade id bound as `$1`.
+/// (a) The statement text, and a direct call commits the stamp with the trade id bound as `$1`.
 #[test]
-fn closed_short_stamp_commits_with_credit() {
+fn closed_short_stamp_commits_on_direct_call() {
     assert_eq!(
         CLOSED_SHORT_STAMP_SQL,
         "UPDATE trade SET closed_short_at = clock_timestamp() WHERE id = $1 AND closed_short_at IS NULL"
     );
-    for side in [Side::Buy, Side::Sell] {
-        let fake = Fake::with_trade(trade(side), rates(Some(R2)));
-        block_on(fake.core().extra_short(&ctx(), T1, kg(68_000), true)).unwrap();
-        let saved = fake.saved();
-        assert!(
-            matches!(saved.as_slice(), [Settlement::Short(c)] if c.trade_id == T1),
-            "{saved:?}"
-        );
-        assert!(fake.stamp(T1).is_some(), "{side:?}");
-        assert_eq!(fake.executed(), vec![stamp_call()]);
-    }
+    let fake = Fake::with_trade(trade(Side::Buy), rates(Some(R2)));
+    let mut tx = block_on(fake.tx()).unwrap();
+    block_on(stamp_closed_short(&mut tx, T1)).unwrap();
+    assert_eq!(fake.stamp(T1), None, "staged until commit");
+    block_on(tx.commit()).unwrap();
+    assert!(fake.stamp(T1).is_some());
+    assert_eq!(fake.executed(), vec![stamp_call()]);
 }
 
-/// (b) A stamp, save or commit fault leaves no credit and no stamp; the error comes back unchanged.
+/// (b) An `execute` error comes back unchanged and the dropped transaction leaves no stamp.
 #[test]
-fn closed_short_stamp_rolls_back_with_credit() {
-    for name in ["stamp", "save", "commit"] {
-        let fake = Fake::with_trade(trade(Side::Buy), rates(Some(R2)));
-        fake.faults(|f| {
-            let slot = match name {
-                "stamp" => &mut f.stamp,
-                "save" => &mut f.save,
-                _ => &mut f.commit,
-            };
-            *slot = Some(err(ErrorCode::Deadline));
-        });
-        let before = fake.committed();
-        let e = block_on(fake.core().extra_short(&ctx(), T1, kg(68_000), true)).unwrap_err();
-        assert_eq!(e, err(ErrorCode::Deadline), "{name}");
-        assert!(fake.saved().is_empty(), "{name}");
-        assert_eq!(fake.stamp(T1), None, "{name}");
-        assert_eq!(fake.committed(), before, "{name}");
-    }
-
-    // Mock: a stamp error stops the flow before `save` and `commit`.
-    let mut db = MockDb::new();
-    let mut store = MockStore::new();
-    let mut tx = MockTx::new();
-    tx.expect_execute()
-        .times(1)
-        .returning(|_, _| Err(err(ErrorCode::Deadline)));
-    tx.expect_commit().never();
-    db.expect_tx()
-        .return_once(move || Ok(Box::new(tx) as Box<dyn Tx>));
-    store
-        .expect_lock_trade()
-        .return_once(|_, _| Ok(Some(trade(Side::Buy))));
-    store.expect_save().never();
-    let core = ExtraShort::new(store, Arc::new(db));
-    let e = block_on(core.extra_short(&ctx(), T1, kg(68_000), true)).unwrap_err();
+fn closed_short_stamp_error_returned_unchanged() {
+    let fake = Fake::with_trade(trade(Side::Buy), rates(Some(R2)));
+    fake.faults(|f| f.stamp = Some(err(ErrorCode::Deadline)));
+    let before = fake.committed();
+    let mut tx = block_on(fake.tx()).unwrap();
+    let e = block_on(stamp_closed_short(&mut tx, T1)).unwrap_err();
     assert_eq!(e, err(ErrorCode::Deadline));
+    drop(tx);
+    assert_eq!(fake.stamp(T1), None);
+    assert_eq!(fake.committed(), before);
 }
 
-/// (c) A trade already stamped but not settled: the close goes on, the statement hits 0 rows and the
-/// stamp keeps its value.
+/// (c) A trade already stamped: the statement hits 0 rows, which is not an error, and the stamp keeps
+/// its value.
 #[test]
 fn closed_short_stamp_already_set_is_noop() {
     let fake = Fake::with_trade(trade(Side::Buy), rates(Some(R2)));
     fake.set_stamp(T1, 7);
-    block_on(fake.core().extra_short(&ctx(), T1, kg(68_000), true)).unwrap();
-    assert_eq!(fake.saved().len(), 1);
+    let mut tx = block_on(fake.tx()).unwrap();
+    assert_eq!(block_on(stamp_closed_short(&mut tx, T1)), Ok(()));
+    block_on(tx.commit()).unwrap();
     assert_eq!(fake.stamp(T1), Some(7));
     assert_eq!(
         fake.executed(),
         vec![(CLOSED_SHORT_STAMP_SQL, vec![Param::I64(T1.get())], 0)]
     );
 
-    // Mock: 0 rows is not an error; `save` and `commit` still run.
-    let mut db = MockDb::new();
-    let mut store = MockStore::new();
+    // Mock: 0 rows is `Ok`.
     let mut tx = MockTx::new();
     tx.expect_execute().times(1).returning(|_, _| Ok(0));
-    tx.expect_commit().times(1).returning(|| Ok(()));
-    db.expect_tx()
-        .return_once(move || Ok(Box::new(tx) as Box<dyn Tx>));
-    store
-        .expect_lock_trade()
-        .return_once(|_, _| Ok(Some(trade(Side::Buy))));
-    store.expect_save().times(1).returning(|_, _, _| Ok(()));
-    let core = ExtraShort::new(store, Arc::new(db));
-    assert_eq!(
-        block_on(core.extra_short(&ctx(), T1, kg(68_000), true)),
-        Ok(())
-    );
+    let mut tx: Box<dyn Tx> = Box::new(tx);
+    assert_eq!(block_on(stamp_closed_short(&mut tx, T1)), Ok(()));
 }
 
 /// (d) The hook twice, in one transaction and in two: the second call hits 0 rows, the stamp is unchanged.
@@ -177,15 +138,17 @@ fn closed_short_stamp_rewrite_rejected() {
     assert_eq!(block_on(stamp_closed_short(&mut tx, T1)), Ok(()));
 }
 
-/// (f) FR-55 extra, exact (final or not) and short-not-final never stamp.
+/// (f) No `extra_short` path executes the stamp: FR-55 extra, exact (final or not), short-not-final,
+/// and the final short, which opens the carry/settle ask instead (CR-035).
 #[test]
-fn closed_short_stamp_only_on_short_final() {
+fn closed_short_stamp_never_run_by_extra_short() {
     let cases = [
         (72_000, true),
         (72_000, false),
         (70_000, true),
         (70_000, false),
         (68_000, false),
+        (68_000, true),
     ];
     for (delivered, is_final) in cases {
         let fake = Fake::with_trade(trade(Side::Buy), rates(Some(R2)));
@@ -207,7 +170,10 @@ fn closed_short_stamp_only_on_short_final() {
             .expect_extra_rates()
             .returning(|_, _| Ok(rates(Some(R2))));
         store.expect_save().returning(|_, _, _| Ok(()));
-        let core = ExtraShort::new(store, Arc::new(db));
+        let mut hook = MockAskHook::new();
+        hook.expect_open_ask()
+            .returning(|_, _, _, _| Ok(AskOpen::Opened));
+        let core = ExtraShort::new(store, Arc::new(db), Arc::new(hook));
         assert_eq!(
             block_on(core.extra_short(&ctx(), T1, kg(delivered), is_final)),
             Ok(()),
