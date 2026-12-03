@@ -339,6 +339,7 @@ fn extra_short_errors_typed_zero_writes() {
             s.expect_lock_trade()
                 .returning(|_, _| Ok(Some(trade(Side::Buy))));
             s.expect_extra_rates().never();
+            t.expect_execute().times(1).returning(|_, _| Ok(1));
             s.expect_save()
                 .times(1)
                 .returning(|_, _, _| Err(err(ErrorCode::VersionStale)));
@@ -369,6 +370,7 @@ fn extra_short_errors_typed_zero_writes() {
         let mut db = MockDb::new();
         let mut store = MockStore::new();
         let mut tx = MockTx::new();
+        tx.expect_execute().never();
         tx.expect_commit().never();
         db.expect_tx()
             .return_once(move || Ok(Box::new(tx) as Box<dyn Tx>));
@@ -385,6 +387,7 @@ fn extra_short_errors_typed_zero_writes() {
         &|_, s, t| {
             s.expect_lock_trade()
                 .returning(|_, _| Ok(Some(trade(Side::Buy))));
+            t.expect_execute().times(1).returning(|_, _| Ok(1));
             s.expect_save().times(1).returning(|_, _, _| Ok(()));
             t.expect_commit()
                 .times(1)
