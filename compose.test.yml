@@ -1,0 +1,254 @@
+# Test stack (03-hld-test.md §2, ADR-019/014/008).
+# Project: toolaah-test. Profile `db` starts only the Postgres pair.
+# App services use profile `full` (images land with later units) and are
+# not started by `--profile db`. No Compose environment or env_file keys (ADR-014).
+# Dummy secrets live in git-ignored tests/.secrets/ (never commit, never print).
+#
+# Host-side DB tests (U1.1 etc.):
+#   TOOLAAH_TEST_DB_URL=postgres://toolaah_app@127.0.0.1:55432/toolaah_test
+#   TOOLAAH_TEST_DB_STANDBY_URL=postgres://toolaah_app@toolaah-postgres-standby:5432/toolaah_test
+#     (standby is not published; in-network only)
+#   TOOLAAH_TEST_DB_STANDBY_NAME=vps
+# Password is read from tests/.secrets/pg_app_password (not in the URL / this file).
+
+name: toolaah-test
+
+secrets:
+  pg_app_password:
+    file: ./tests/.secrets/pg_app_password
+  pg_mon_password:
+    file: ./tests/.secrets/pg_mon_password
+  pg_repl_password:
+    file: ./tests/.secrets/pg_repl_password
+  pg_super_password:
+    file: ./tests/.secrets/pg_super_password
+
+configs:
+  pg_primary_entrypoint:
+    content: |
+      #!/bin/bash
+      set -euo pipefail
+      mkdir -p /run/pg-secrets
+      for f in /run/secrets/*; do
+        [ -f "$$f" ] || continue
+        base=$$(basename "$$f")
+        cp "$$f" "/run/pg-secrets/$$base"
+        chmod 644 "/run/pg-secrets/$$base"
+      done
+      export POSTGRES_USER=postgres
+      export POSTGRES_PASSWORD_FILE=/run/pg-secrets/pg_super_password
+      export POSTGRES_HOST_AUTH_METHOD=scram-sha-256
+      exec /usr/local/bin/docker-entrypoint.sh "$$@"
+  pg_primary_init:
+    content: |
+      #!/bin/bash
+      set -euo pipefail
+      APP_PW=$$(tr -d '\n\r' < /run/pg-secrets/pg_app_password)
+      MON_PW=$$(tr -d '\n\r' < /run/pg-secrets/pg_mon_password)
+      REPL_PW=$$(tr -d '\n\r' < /run/pg-secrets/pg_repl_password)
+      psql -v ON_ERROR_STOP=1 --username "$$POSTGRES_USER" --dbname postgres <<EOSQL
+      SET synchronous_commit = off;
+      CREATE ROLE toolaah_app LOGIN PASSWORD '$${APP_PW}';
+      CREATE ROLE toolaah_mon LOGIN PASSWORD '$${MON_PW}';
+      CREATE ROLE toolaah_repl REPLICATION LOGIN PASSWORD '$${REPL_PW}';
+      CREATE DATABASE toolaah_test OWNER toolaah_app;
+      GRANT pg_monitor TO toolaah_app;
+      GRANT pg_monitor TO toolaah_mon;
+      EOSQL
+      cat >> "$${PGDATA}/pg_hba.conf" <<'HBA'
+      host replication toolaah_repl 0.0.0.0/0 scram-sha-256
+      host replication toolaah_repl ::/0 scram-sha-256
+      host toolaah_test toolaah_app,toolaah_mon 0.0.0.0/0 scram-sha-256
+      host toolaah_test toolaah_app,toolaah_mon ::/0 scram-sha-256
+      HBA
+  pg_standby_entrypoint:
+    content: |
+      #!/bin/bash
+      set -euo pipefail
+      mkdir -p /run/pg-secrets
+      for f in /run/secrets/*; do
+        [ -f "$$f" ] || continue
+        base=$$(basename "$$f")
+        cp "$$f" "/run/pg-secrets/$$base"
+        chmod 644 "/run/pg-secrets/$$base"
+      done
+      DATA="$${PGDATA:-/var/lib/postgresql/data}"
+      mkdir -p "$$DATA"
+      if [ ! -s "$$DATA/PG_VERSION" ]; then
+        until pg_isready -h toolaah-postgres -p 5432 -U postgres >/dev/null 2>&1; do
+          sleep 1
+        done
+        i=0
+        until PGPASSWORD="$$(cat /run/pg-secrets/pg_repl_password)" \
+          psql -h toolaah-postgres -p 5432 -U toolaah_repl -d postgres -c 'SELECT 1' >/dev/null 2>&1; do
+          i=$$((i+1))
+          if [ "$$i" -ge 60 ]; then
+            echo "standby: primary replication login failed" >&2
+            exit 1
+          fi
+          sleep 2
+        done
+        find "$$DATA" -mindepth 1 -maxdepth 1 -exec rm -rf {} +
+        PGPASSWORD="$$(cat /run/pg-secrets/pg_repl_password)" pg_basebackup \
+          -D "$$DATA" -Fp -Xs -P -R --slot=vps --create-slot \
+          --dbname='host=toolaah-postgres port=5432 user=toolaah_repl application_name=vps dbname=postgres'
+        chmod 700 "$$DATA"
+        chown -R postgres:postgres "$$DATA"
+      fi
+      exec gosu postgres postgres -c hot_standby=on -c listen_addresses=*
+
+services:
+  toolaah-postgres:
+    image: postgres:16
+    profiles: ["db"]
+    hostname: toolaah-postgres
+    ports:
+      - "127.0.0.1:55432:5432"
+    volumes:
+      - pgdata_t:/var/lib/postgresql/data
+    secrets:
+      - source: pg_app_password
+        target: pg_app_password
+        mode: 0444
+      - source: pg_mon_password
+        target: pg_mon_password
+        mode: 0444
+      - source: pg_repl_password
+        target: pg_repl_password
+        mode: 0444
+      - source: pg_super_password
+        target: pg_super_password
+        mode: 0444
+    configs:
+      - source: pg_primary_entrypoint
+        target: /usr/local/bin/pg-primary-entrypoint.sh
+        mode: 0755
+      - source: pg_primary_init
+        target: /docker-entrypoint-initdb.d/01-init.sh
+        mode: 0755
+    entrypoint: ["/usr/local/bin/pg-primary-entrypoint.sh"]
+    command:
+      - postgres
+      - -c
+      - wal_level=replica
+      - -c
+      - synchronous_commit=on
+      - -c
+      - synchronous_standby_names=vps
+      - -c
+      - hot_standby=on
+      - -c
+      - max_wal_senders=10
+      - -c
+      - max_replication_slots=10
+      - -c
+      - listen_addresses=*
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U postgres -d toolaah_test && psql -U postgres -d toolaah_test -tAc \"SELECT NOT pg_is_in_recovery() AND EXISTS (SELECT 1 FROM pg_roles WHERE rolname='toolaah_app')\" | grep -qx t",
+        ]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+
+  toolaah-postgres-standby:
+    image: postgres:16
+    profiles: ["db"]
+    hostname: toolaah-postgres-standby
+    volumes:
+      - pgdata_t_standby:/var/lib/postgresql/data
+    secrets:
+      - source: pg_repl_password
+        target: pg_repl_password
+        mode: 0444
+    configs:
+      - source: pg_standby_entrypoint
+        target: /usr/local/bin/pg-standby-entrypoint.sh
+        mode: 0755
+    entrypoint: ["/usr/local/bin/pg-standby-entrypoint.sh"]
+    depends_on:
+      toolaah-postgres:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U postgres && psql -U postgres -tAc \"SELECT pg_is_in_recovery()\" | grep -qx t",
+        ]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+      start_period: 45s
+
+  # Full-stack stubs (03-hld-test.md §2). Images are produced by later units.
+  # Started only with `--profile full`. Site toml is bind-mounted then.
+  toolaah-core:
+    image: toolaah-core:test
+    profiles: ["full"]
+    ports:
+      - "127.0.0.1:18080:8080"
+    volumes:
+      - ./tests/site/primary.toml:/etc/toolaah/site.toml:ro
+    secrets:
+      - source: pg_app_password
+        target: pg_app_password
+        mode: 0444
+      - source: pg_mon_password
+        target: pg_mon_password
+        mode: 0444
+    depends_on:
+      toolaah-postgres:
+        condition: service_healthy
+      toolaah-postgres-standby:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8080/readyz >/dev/null"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  toolaah-ai-adapter:
+    image: toolaah-ai-adapter:test
+    profiles: ["full"]
+    ports:
+      - "127.0.0.1:18081:8080"
+    volumes:
+      - ./tests/site/primary.toml:/etc/toolaah/site.toml:ro
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8080/healthz >/dev/null"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  toolaah-wa-bridge:
+    image: toolaah-wa-bridge:test
+    profiles: ["full"]
+    ports:
+      - "127.0.0.1:18082:8080"
+    volumes:
+      - ./tests/site/primary.toml:/etc/toolaah/site.toml:ro
+      - waqueue_t:/var/lib/toolaah/waqueue
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8080/healthz >/dev/null"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  toolaah-gowa-stub:
+    image: toolaah-gowa-stub:test
+    profiles: ["full"]
+    ports:
+      - "127.0.0.1:18083:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8080/healthz >/dev/null"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+volumes:
+  pgdata_t:
+  pgdata_t_standby:
+  waqueue_t:

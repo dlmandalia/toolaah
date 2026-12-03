@@ -5,6 +5,7 @@
 
 mod at_fr_55;
 mod at_fr_56;
+mod closed_short_stamp;
 mod errors;
 mod port;
 
@@ -16,10 +17,11 @@ use std::task::{Context, Poll, Waker};
 
 use async_trait::async_trait;
 use mockall::mock;
+use toolaah_delivery::extra_short::closed_short_stamp::CLOSED_SHORT_STAMP_SQL;
 use toolaah_delivery::extra_short::{
     ExtraRates, ExtraShort, ExtraShortStore, Settlement, TradeRow,
 };
-use toolaah_ports::{Db, Error, ErrorCode, Side, Source, Tx, UnitQty, WriteCtx};
+use toolaah_ports::{Db, Error, ErrorCode, Param, Side, Source, Tx, UnitQty, WriteCtx};
 use toolaah_types::{Money, Qty, TradeId, Version};
 
 // `toolaah-delivery` does not enable `toolaah-ports/mock`, so the port mocks are declared here with
@@ -40,6 +42,7 @@ mock! {
     #[async_trait]
     impl Tx for Tx {
         async fn commit(self: Box<Self>) -> Result<(), Error>;
+        async fn execute(&mut self, sql: &'static str, params: &[Param]) -> Result<u64, Error>;
     }
 }
 
@@ -129,6 +132,8 @@ pub struct State {
     pub saved: Vec<Settlement>,
     /// Total delivered per trade, written by the delivery step outside this unit.
     pub delivered: HashMap<TradeId, Qty>,
+    /// `trade.closed_short_at` per trade (CR-034); a monotonic counter stands in for the time.
+    pub closed_short_at: HashMap<TradeId, u64>,
 }
 
 /// Failures the fake injects at one port call.
@@ -137,16 +142,28 @@ pub struct Faults {
     pub tx: Option<Error>,
     pub lock: Option<Error>,
     pub rates: Option<Error>,
+    pub stamp: Option<Error>,
     pub save: Option<Error>,
     pub commit: Option<Error>,
+}
+
+/// Writes of one open transaction; applied only on commit.
+#[derive(Default)]
+struct Staged {
+    saved: Vec<Settlement>,
+    stamps: HashMap<TradeId, u64>,
 }
 
 #[derive(Default)]
 struct Shared {
     committed: State,
-    /// Writes of the open transaction `(generation, settlements)`; applied only on commit.
-    staged: Option<(u64, Vec<Settlement>)>,
+    /// Writes of the open transaction `(generation, writes)`.
+    staged: Option<(u64, Staged)>,
     generation: u64,
+    /// Last stamp value handed out.
+    clock: u64,
+    /// Every `Tx::execute` that returned a row count: `(sql, params, rows)`.
+    executed: Vec<(&'static str, Vec<Param>, u64)>,
     faults: Faults,
 }
 
@@ -177,6 +194,23 @@ impl Fake {
 
     pub fn saved(&self) -> Vec<Settlement> {
         self.committed().saved
+    }
+
+    /// The committed `closed_short_at` stamp of `id`.
+    pub fn stamp(&self, id: TradeId) -> Option<u64> {
+        self.committed().closed_short_at.get(&id).copied()
+    }
+
+    /// Commits a stamp for `id` as if an earlier close had set it.
+    pub fn set_stamp(&self, id: TradeId, at: u64) {
+        let mut s = self.shared.lock().unwrap();
+        s.clock = s.clock.max(at);
+        s.committed.closed_short_at.insert(id, at);
+    }
+
+    /// Every statement `Tx::execute` ran, with its params and row count.
+    pub fn executed(&self) -> Vec<(&'static str, Vec<Param>, u64)> {
+        self.shared.lock().unwrap().executed.clone()
     }
 
     pub fn set_delivered(&self, id: TradeId, qty: Qty) {
@@ -222,9 +256,10 @@ impl Tx for FakeTx {
         }
         let staged = match s.staged.take() {
             Some((g, writes)) if g == self.generation => writes,
-            _ => Vec::new(),
+            _ => Staged::default(),
         };
-        for w in staged {
+        s.committed.closed_short_at.extend(staged.stamps);
+        for w in staged.saved {
             let id = match &w {
                 Settlement::Extra(b) => b.trade_id,
                 Settlement::Short(c) => c.trade_id,
@@ -235,6 +270,54 @@ impl Tx for FakeTx {
             s.committed.saved.push(w);
         }
         Ok(())
+    }
+
+    /// Runs only [`CLOSED_SHORT_STAMP_SQL`], with `WHERE closed_short_at IS NULL` semantics. Any other
+    /// statement on `closed_short_at` of a stamped trade is rejected, as `trg_trade_closed_short_immut`
+    /// does (04-lld/10-delta-v053-data.md §1).
+    async fn execute(&mut self, sql: &'static str, params: &[Param]) -> Result<u64, Error> {
+        let mut s = self.shared.lock().unwrap();
+        if let Some(e) = s.faults.stamp.clone() {
+            return Err(e);
+        }
+        let Some(&Param::I64(raw)) = params.first() else {
+            return Err(Error::new(
+                ErrorCode::Internal,
+                "fake: $1 is not a trade id",
+            ));
+        };
+        let id = TradeId::new(raw);
+        let generation = self.generation;
+        let staged = match s.staged.as_ref() {
+            Some((g, w)) if *g == generation => w.stamps.get(&id).copied(),
+            _ => None,
+        };
+        let current = staged.or_else(|| s.committed.closed_short_at.get(&id).copied());
+        if sql != CLOSED_SHORT_STAMP_SQL {
+            if sql.contains("closed_short_at") && current.is_some() {
+                return Err(Error::new(
+                    ErrorCode::Internal,
+                    "P0001 trg_trade_closed_short_immut: closed_short_at is set once",
+                ));
+            }
+            return Err(Error::new(
+                ErrorCode::Internal,
+                "fake: unsupported statement",
+            ));
+        }
+        let rows = if current.is_some() || !s.committed.trades.contains_key(&id) {
+            0
+        } else {
+            s.clock += 1;
+            let at = s.clock;
+            match s.staged.as_mut() {
+                Some((g, w)) if *g == generation => w.stamps.insert(id, at),
+                _ => return Err(Error::new(ErrorCode::Internal, "no open transaction")),
+            };
+            1
+        };
+        s.executed.push((sql, params.to_vec(), rows));
+        Ok(rows)
     }
 }
 
@@ -258,7 +341,7 @@ impl Db for Fake {
         }
         s.generation += 1;
         let generation = s.generation;
-        s.staged = Some((generation, Vec::new()));
+        s.staged = Some((generation, Staged::default()));
         Ok(Box::new(FakeTx {
             shared: Arc::clone(&self.shared),
             generation,
@@ -314,7 +397,7 @@ impl ExtraShortStore for Fake {
             return Err(Error::new(ErrorCode::VersionStale, "trade version moved"));
         }
         match s.staged.as_mut() {
-            Some((_, writes)) => writes.push(st.clone()),
+            Some((_, writes)) => writes.saved.push(st.clone()),
             None => return Err(Error::new(ErrorCode::Internal, "no open transaction")),
         }
         Ok(())

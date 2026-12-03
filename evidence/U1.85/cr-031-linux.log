@@ -1,0 +1,173 @@
+date: 2026-12-03T14:18:27Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 (Ubuntu, ext4 worktree /home/dipen/toolaah-wt/225-cr-031-m31-w1)
+node --version: v22.23.5
+npm --version: 10.9.9
+commits: tests f2cb11b (red: booking_send_hook.ts missing, ERR_MODULE_NOT_FOUND), green at 75ee410
+
+$ npm --prefix toolaah-wa-bridge test -- --test-name-pattern booking_send_hook
+
+> toolaah-wa-bridge@0.1.0 test
+> tsc --noEmit && node --test --test-name-pattern booking_send_hook
+
+TAP version 13
+1..0
+# Subtest: test/core_client/core_client.test.ts
+ok 1 - test/core_client/core_client.test.ts
+  ---
+  duration_ms: 259.770251
+  type: 'test'
+  ...
+# Subtest: booking_send_hook
+    # Subtest: booking_send_attempting_fsync_before_gowa
+    ok 1 - booking_send_attempting_fsync_before_gowa
+      ---
+      duration_ms: 6.631716
+      type: 'test'
+      ...
+    # Subtest: booking_send_fsync_fail_does_not_call_gowa_reports_local_log
+    ok 2 - booking_send_fsync_fail_does_not_call_gowa_reports_local_log
+      ---
+      duration_ms: 4.964513
+      type: 'test'
+      ...
+    # Subtest: booking_send_accepted_then_ack_then_confirmed
+    ok 3 - booking_send_accepted_then_ack_then_confirmed
+      ---
+      duration_ms: 1.577604
+      type: 'test'
+      ...
+    # Subtest: booking_send_past_local_deadline_no_gowa_reports_unknown
+    ok 4 - booking_send_past_local_deadline_no_gowa_reports_unknown
+      ---
+      duration_ms: 0.986003
+      type: 'test'
+      ...
+    # Subtest: replay_attempting_posts_unknown_never_resends
+    ok 5 - replay_attempting_posts_unknown_never_resends
+      ---
+      duration_ms: 0.816502
+      type: 'test'
+      ...
+    # Subtest: replay_accepted_reposts_ack
+    ok 6 - replay_accepted_reposts_ack
+      ---
+      duration_ms: 0.887902
+      type: 'test'
+      ...
+    # Subtest: generic_kind_send_unchanged
+    ok 7 - generic_kind_send_unchanged
+      ---
+      duration_ms: 5.243913
+      type: 'test'
+      ...
+    # Subtest: loadSendLog_undefined_booking_row_does_not_call_gowa
+    ok 8 - loadSendLog_undefined_booking_row_does_not_call_gowa
+      ---
+      duration_ms: 4.427811
+      type: 'test'
+      ...
+    # Subtest: booking_post row validation: valid row passes, missing idem_key and booking keys on reply fail the page
+    ok 9 - booking_post row validation: valid row passes, missing idem_key and booking keys on reply fail the page
+      ---
+      duration_ms: 2.832407
+      type: 'test'
+      ...
+    # Subtest: booking row goes to the port with the run signal, never to sendText/sendReact/sendFile
+    ok 10 - booking row goes to the port with the run signal, never to sendText/sendReact/sendFile
+      ---
+      duration_ms: 2.514906
+      type: 'test'
+      ...
+    # Subtest: mixed page with no booking port still sends and acks the reply
+    ok 11 - mixed page with no booking port still sends and acks the reply
+      ---
+      duration_ms: 2.413906
+      type: 'test'
+      ...
+    # Subtest: run replays booking sends once before the first poll and reports their errors
+    ok 12 - run replays booking sends once before the first poll and reports their errors
+      ---
+      duration_ms: 1.742004
+      type: 'test'
+      ...
+    # Subtest: a /fail answered with 2018 falls back to /unknown
+    ok 13 - a /fail answered with 2018 falls back to /unknown
+      ---
+      duration_ms: 0.521001
+      type: 'test'
+      ...
+    # Subtest: a GOWA error reports /unknown, never /fail, and never resends
+    ok 14 - a GOWA error reports /unknown, never /fail, and never resends
+      ---
+      duration_ms: 0.772302
+      type: 'test'
+      ...
+    # Subtest: ack retry stops on abort without confirmed
+    ok 15 - ack retry stops on abort without confirmed
+      ---
+      duration_ms: 0.922602
+      type: 'test'
+      ...
+    # Subtest: a duplicate idem_key:att makes no second GOWA call
+    ok 16 - a duplicate idem_key:att makes no second GOWA call
+      ---
+      duration_ms: 0.934603
+      type: 'test'
+      ...
+    # Subtest: replay: one failure does not stop the rest, replayOpen throwing is one error, query_escalate keys are skipped
+    ok 17 - replay: one failure does not stop the rest, replayOpen throwing is one error, query_escalate keys are skipped
+      ---
+      duration_ms: 0.614002
+      type: 'test'
+      ...
+    1..17
+ok 2 - booking_send_hook
+  ---
+  duration_ms: 44.236311
+  type: 'suite'
+  ...
+1..0
+# Subtest: test/outbox_send/outbox_send.test.ts
+ok 3 - test/outbox_send/outbox_send.test.ts
+  ---
+  duration_ms: 292.558334
+  type: 'test'
+  ...
+1..0
+# Subtest: test/outbox_send/query_escalate_send_hook.test.ts
+ok 4 - test/outbox_send/query_escalate_send_hook.test.ts
+  ---
+  duration_ms: 271.401982
+  type: 'test'
+  ...
+1..0
+# Subtest: test/timer_clock/timer_clock.test.ts
+ok 5 - test/timer_clock/timer_clock.test.ts
+  ---
+  duration_ms: 238.581699
+  type: 'test'
+  ...
+1..0
+# Subtest: test/webhook_queue/webhook_queue.test.ts
+ok 6 - test/webhook_queue/webhook_queue.test.ts
+  ---
+  duration_ms: 262.960459
+  type: 'test'
+  ...
+1..0
+# Subtest: tests/smoke.test.ts
+ok 7 - tests/smoke.test.ts
+  ---
+  duration_ms: 221.680556
+  type: 'test'
+  ...
+1..7
+# tests 23
+# suites 1
+# pass 23
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 357.872998
+exit: 0
