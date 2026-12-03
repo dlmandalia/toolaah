@@ -1,0 +1,30 @@
+date: 2026-11-28T03:15:37Z
+os: Microsoft Windows NT 10.0.26300.0 / Microsoft Windows 11 Home Single Language
+shell: Windows PowerShell 5.1.26100.10068
+
+PS> where.exe cargo
+INFO: Could not find files for the given pattern(s).
+exit=1
+
+WINDOWS-GAP: no Rust toolchain on Windows host
+(native 'cargo nextest run -p toolaah-ai-adapter -E "test(/permits/)"' cannot run; the same commands run in WSL from PowerShell below, as in evidence/U0.10/windows.log)
+
+PS> wsl -d Ubuntu -- bash -lc "cargo --version; cargo nextest --version | head -1"
+cargo 1.100.0 (3acc79c0c 2026-11-05)
+cargo-nextest 0.9.152 (26ebeda79 2026-11-13)
+
+# RED: copy of the branch with src/permits/mod.rs reset to the origin/main stub (/tmp/u175-red), as before the code
+PS> wsl -d Ubuntu -- bash -lc "set -o pipefail; cd /tmp/u175-red && CARGO_TARGET_DIR=/home/dipen/.cargo-target/88 cargo nextest run -p toolaah-ai-adapter -E 'test(/permits/)' 2>&1 | grep -E '^error'"
+error[E0432]: unresolved imports `toolaah_ai_adapter::permits::Grant`, `toolaah_ai_adapter::permits::PermitClass`, `toolaah_ai_adapter::permits::Permits`, `toolaah_ai_adapter::permits::Refusal`
+error: could not compile `toolaah-ai-adapter` (test "permits") due to 1 previous error
+error: command `/home/dipen/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo '--color=auto' test --no-run '--message-format=json-render-diagnostics' '--package=toolaah-ai-adapter'` exited with code 101
+exit=101
+
+# GREEN
+PS> wsl -d Ubuntu -- bash -lc "set -o pipefail; cd /mnt/c/toolaah-wt/087-u1-75-m29-adapter && CARGO_TARGET_DIR=/home/dipen/.cargo-target/88 cargo nextest run -p toolaah-ai-adapter -E 'test(/permits/)' 2>&1 | grep -E 'PASS|FAIL|Summary|Starting'"
+    Starting 3 tests across 6 binaries (17 tests skipped)
+        PASS [   0.023s] (1/3) toolaah-ai-adapter::permits permits::permits_errors_typed_zero_writes
+        PASS [   0.029s] (2/3) toolaah-ai-adapter::permits permits::permits_implements_port_against_mock
+        PASS [   0.030s] (3/3) toolaah-ai-adapter::permits permits::permits_at_fr_120_a
+     Summary [   0.034s] 3 tests run: 3 passed, 17 skipped
+exit=0
