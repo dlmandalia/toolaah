@@ -15,21 +15,25 @@
 //!    extra-weight rate, or the delivery-day rate when there is none. Delivered below the trade qty on
 //!    the final delivery (FR-56): the trade is closed and the short credited at the trade rate. Exact,
 //!    or short and not final (FR-17), writes nothing and drops the transaction.
-//! 5. [`ExtraShortStore::save`] then `Tx::commit`. Any error drops the transaction uncommitted, so it
+//! 5. FR-56 only: [`closed_short_stamp::stamp_closed_short`] sets `trade.closed_short_at` once, on the
+//!    same transaction, before `save` (CR-034).
+//! 6. [`ExtraShortStore::save`] then `Tx::commit`. Any error drops the transaction uncommitted, so it
 //!    writes nothing (04-lld/00-error-codes §3).
 //!
 //! Amounts are the exact [`ExactMoney`] from [`value_at_rate`] (FR-77), never rounded here: FR-45
-//! rounds once, on the final document. No delivery status is written; "closed" is only the saved
-//! [`Settlement::Short`]. Buy and sell follow the same path.
+//! rounds once, on the final document. No delivery status is written; "closed" is the saved
+//! [`Settlement::Short`] plus the `closed_short_at` stamp. Buy and sell follow the same path.
 //!
 //! Storage is the [`ExtraShortStore`] seam. U2.06 implements it in SQL and appends the M02 ledger
 //! event from the `WriteCtx`, last, in the same transaction (ADR-017). The frozen schema
-//! (`contracts/sql/0003_trade_stock_alloc.sql`) has no place yet for an extra bill, a short close, a
-//! credit or an invoice extra-weight rate, and `trade_delivery_v` would show a short-closed trade as
-//! part delivered; that gap needs an M00 change request before U2.06.
+//! (`contracts/sql/0003_trade_stock_alloc.sql`) has no place yet for an extra bill, a credit or an
+//! invoice extra-weight rate. `trade_delivery_v.closed_short` comes from the `closed_short_at` stamp
+//! (CR-034; 0209, U2.54).
 //!
 //! `handover` (U1.40) and the joint `impl DeliveryService` live elsewhere; this module only provides
 //! the inherent method the joint impl delegates to.
+
+pub mod closed_short_stamp;
 
 use std::cmp::Ordering;
 use std::sync::Arc;
@@ -265,13 +269,16 @@ impl<S: ExtraShortStore> ExtraShort<S> {
                     )
                 })?;
                 let amount = value_at_rate(short_qty, rate, row.rate_basis).map_err(types_err)?;
-                Settlement::Short(ShortClose {
+                let close = ShortClose {
                     trade_id,
                     short_qty,
                     rate,
                     amount,
                     expected_version: row.version,
-                })
+                };
+                // CR-034: stamp in this transaction, before `save` appends the ledger event last.
+                closed_short_stamp::stamp_closed_short(&mut tx, trade_id).await?;
+                Settlement::Short(close)
             }
             // Exact, or short and not final: nothing to write; dropping `tx` releases the lock.
             Ordering::Equal | Ordering::Less => return Ok(()),

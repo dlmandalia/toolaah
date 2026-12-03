@@ -4,9 +4,10 @@ use std::sync::{Arc, Mutex};
 
 use async_trait::async_trait;
 use mockall::Sequence;
+use toolaah_delivery::extra_short::closed_short_stamp::CLOSED_SHORT_STAMP_SQL;
 use toolaah_delivery::extra_short::{ExtraShort, RateSource, Settlement};
 use toolaah_ports::{
-    DeliveryService, Error, ErrorCode, IstDate, Side, Tx, UnitQty, UtcTime, WriteCtx,
+    DeliveryService, Error, ErrorCode, IstDate, Param, Side, Tx, UnitQty, UtcTime, WriteCtx,
 };
 use toolaah_types::{AllocationId, Qty, TradeId, Version};
 
@@ -86,6 +87,7 @@ fn extra_short_implements_port_against_mock() {
             .in_sequence(&mut seq)
             .returning(|_, _, _| Ok(()));
         let mut tx = MockTx::new();
+        tx.expect_execute().never();
         tx.expect_commit()
             .times(1)
             .in_sequence(&mut seq)
@@ -98,7 +100,7 @@ fn extra_short_implements_port_against_mock() {
         );
     }
 
-    // Short-final path: tx -> lock_trade -> save -> commit; no rate lookup.
+    // Short-final path: tx -> lock_trade -> execute(stamp) -> save -> commit; no rate lookup (CR-034).
     {
         let mut seq = Sequence::new();
         let mut db = MockDb::new();
@@ -118,6 +120,12 @@ fn extra_short_implements_port_against_mock() {
             .in_sequence(&mut seq)
             .return_once(move |_, _| Ok(Some(row)));
         store.expect_extra_rates().never();
+        let mut tx = MockTx::new();
+        tx.expect_execute()
+            .withf(|sql, params| sql == CLOSED_SHORT_STAMP_SQL && params == [Param::I64(T1.get())])
+            .times(1)
+            .in_sequence(&mut seq)
+            .returning(|_, _| Ok(1));
         let want = ctx();
         store
             .expect_save()
@@ -131,7 +139,6 @@ fn extra_short_implements_port_against_mock() {
             .times(1)
             .in_sequence(&mut seq)
             .returning(|_, _, _| Ok(()));
-        let mut tx = MockTx::new();
         tx.expect_commit()
             .times(1)
             .in_sequence(&mut seq)
@@ -149,6 +156,7 @@ fn extra_short_implements_port_against_mock() {
         let mut db = MockDb::new();
         let mut store = MockStore::new();
         let mut tx = MockTx::new();
+        tx.expect_execute().never();
         tx.expect_commit().never();
         db.expect_tx()
             .times(1)
