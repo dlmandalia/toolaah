@@ -3,19 +3,23 @@
  * then `POST /wa/outbox/{id}/ack` (contracts/openapi/paths/wa.yaml; WaBridge::outbox/ack).
  * Every dependency is injected. Errors come back as typed values (contracts/errors.toml);
  * nothing is thrown out of `pollOnce` or `run`. `query_escalate` rows go only through
- * `query_escalate_send_hook.ts` (CR-033).
+ * `query_escalate_send_hook.ts` (CR-033). `booking_post` rows go only to the injected
+ * `BookingPort` (`booking_send_hook.ts`, CR-031); without one they fail closed.
  */
 
 // @ts-expect-error TS5097: node runs the .ts sources directly and tsconfig has no allowImportingTsExtensions.
 import { createQueryEscalateHook } from './query_escalate_send_hook.ts';
 import type { QueryEscalateDeps } from './query_escalate_send_hook.ts';
+import type { BookingSendMsg } from './booking_send_hook.ts';
 
 /** `wait_ms` on every long-poll; the contract maximum (paths/wa.yaml). */
 export const WAIT_MS = 25000;
 /** Sends in flight per page (04-lld/01-budgets-edge.md row M31). */
 export const MAX_IN_FLIGHT = 16;
+/** Taken off a `booking_post` lease for the round trip (04-lld/08-delta-v042-budgets.md §4). */
+export const LEASE_RTT_MARGIN_MS = 1000;
 
-const KINDS = ['reply', 'react', 'file', 'holding', 'query_escalate'] as const;
+const KINDS = ['reply', 'react', 'file', 'holding', 'query_escalate', 'booking_post'] as const;
 export type WaOutboxKind = (typeof KINDS)[number];
 
 /** One outbox item (paths/wa.yaml `getWaOutbox` 200). */
@@ -28,9 +32,13 @@ export interface WaOutboxItem {
   emoji?: string;
   doc_ref?: string;
   claim_key?: string;
-  /** `query_escalate` only. */
+  /** `query_escalate` and `booking_post` only. */
   attempt_no?: number;
   lease_remaining_ms?: number;
+  /** `booking_post` only. */
+  idem_key?: string;
+  payload?: unknown;
+  caller_id?: string;
 }
 
 export interface WaOutboxPage {
@@ -55,7 +63,7 @@ export interface CoreError {
 
 export type CoreResult<T> = { ok: true; value: T } | { ok: false; error: CoreError };
 
-export type ErrorSource = 'core' | 'gowa' | 'page' | 'stamps';
+export type ErrorSource = 'core' | 'gowa' | 'page' | 'stamps' | 'booking';
 
 export interface OutboxError {
   code: string;
@@ -101,6 +109,8 @@ export interface OutboxSenderDeps {
   stamps: StampsLookup;
   /** `/unknown`, `/fail` and the SendLog loader for `query_escalate`; without it those rows fail closed. */
   queryEscalate?: QueryEscalateDeps;
+  /** The only path for `booking_post`; without it those rows fail closed. */
+  booking?: BookingPort;
 }
 
 export type PollResult =
@@ -124,6 +134,18 @@ export interface RunResult {
   error?: OutboxError;
 }
 
+/** The `booking_post` send path (`createBookingPort` in booking_send_hook.ts). */
+export interface BookingPort {
+  send(msg: BookingSendMsg, signal: AbortSignalLike): Promise<OutboxError | null>;
+  replay(signal: AbortSignalLike): Promise<OutboxError[]>;
+}
+
+/** Per-page context for the booking path: when the page arrived and the run's signal. */
+interface PageContext {
+  receivedAt: number;
+  signal: AbortSignalLike;
+}
+
 export interface OutboxSender {
   pollOnce(cursor: string | null): Promise<PollResult>;
   run(opts: RunOptions): Promise<RunResult>;
@@ -134,6 +156,8 @@ export interface OutboxSender {
 const VALIDATION = { code: 'VALIDATION', num: 1001 };
 const NOT_FOUND = 1003;
 const INTERNAL = { code: 'INTERNAL', num: 9001 };
+/** The signal a direct `pollOnce` hands the booking port. */
+const NEVER_ABORTED: AbortSignalLike = { aborted: false };
 
 const ITEM_KEYS = new Set([
   'id',
@@ -146,7 +170,12 @@ const ITEM_KEYS = new Set([
   'claim_key',
   'attempt_no',
   'lease_remaining_ms',
+  'idem_key',
+  'payload',
+  'caller_id',
 ]);
+/** Allowed only on `booking_post` items. */
+const BOOKING_KEYS = ['idem_key', 'payload', 'caller_id'] as const;
 const PAGE_KEYS = new Set(['items', 'next_cursor']);
 
 const describe = (e: unknown): string => (e instanceof Error ? e.message : String(e));
@@ -187,6 +216,9 @@ function itemProblem(v: unknown, i: number): string | null {
   if ((v.kind === 'reply' || v.kind === 'holding') && v.text === undefined) return `items[${i}] ${v.kind} needs text`;
   if (v.kind === 'react' && (v.emoji === undefined || v.reply_to === null)) return `items[${i}] react needs emoji and reply_to`;
   if (v.kind === 'file' && v.doc_ref === undefined) return `items[${i}] file needs doc_ref`;
+  if (v.kind === 'booking_post') return bookingProblem(v, i);
+  const bookingKey = BOOKING_KEYS.find((k) => k in v);
+  if (bookingKey !== undefined) return `items[${i}].${bookingKey} is not allowed`;
   if (v.kind !== 'query_escalate') {
     if ('attempt_no' in v || 'lease_remaining_ms' in v) return `items[${i}] ${v.kind} takes no attempt_no or lease_remaining_ms`;
     return null;
@@ -195,6 +227,17 @@ function itemProblem(v: unknown, i: number): string | null {
   if (typeof v.text !== 'string' || v.text === '') return `items[${i}] query_escalate needs non-empty text`;
   if (!isInt(v.attempt_no) || v.attempt_no < 1) return `items[${i}].attempt_no must be an integer >= 1`;
   if (!isInt(v.lease_remaining_ms)) return `items[${i}].lease_remaining_ms must be an integer`;
+  return null;
+}
+
+function bookingProblem(v: Record<string, unknown>, i: number): string | null {
+  if (typeof v.idem_key !== 'string' || v.idem_key === '') return `items[${i}].idem_key must be a non-empty string`;
+  if (!isInt(v.attempt_no) || v.attempt_no < 1) return `items[${i}].attempt_no must be an integer >= 1`;
+  if (v.payload === undefined) return `items[${i}] booking_post needs payload`;
+  if (typeof v.lease_remaining_ms !== 'number' || !Number.isFinite(v.lease_remaining_ms)) {
+    return `items[${i}].lease_remaining_ms must be a finite number`;
+  }
+  if (!isOptString(v.caller_id)) return `items[${i}].caller_id must be a string`;
   return null;
 }
 
@@ -268,6 +311,9 @@ export function createOutboxSender(deps: OutboxSenderDeps): OutboxSender {
       case 'query_escalate':
         // Never sent here: `handle` routes it to sendQueryEscalate.
         return { ok: false, message: 'query_escalate is sent only by its send hook' };
+      case 'booking_post':
+        // Never sent here: `handle` routes it to sendBooking.
+        return { ok: false, message: 'booking_post is sent only by its send hook' };
     }
   }
 
@@ -276,8 +322,42 @@ export function createOutboxSender(deps: OutboxSenderDeps): OutboxSender {
     return queryEscalate.send(item);
   }
 
-  async function handle(item: WaOutboxItem): Promise<OutboxError[]> {
+  /** The one place a page row becomes a booking message (align with paths/booking_post.yaml, U2.46). */
+  async function toBookingMsg(item: WaOutboxItem, receivedAt: number): Promise<BookingSendMsg> {
+    const key = item.claim_key ?? item.reply_to;
+    let found: Stamps | null = null;
+    if (key !== undefined && key !== null) {
+      try {
+        found = (await stamps.lookup(key)) ?? null;
+      } catch {
+        found = null;
+      }
+    }
+    return {
+      outbox_id: item.id,
+      idem_key: item.idem_key ?? '',
+      att: item.attempt_no ?? 0,
+      payload: item.payload,
+      ...(item.caller_id === undefined ? {} : { caller_id: item.caller_id }),
+      lease_deadline_ms: receivedAt + (item.lease_remaining_ms ?? 0) - LEASE_RTT_MARGIN_MS,
+      stamps: found,
+    };
+  }
+
+  /** The only path for `booking_post`; its ids never enter `pending`. */
+  async function sendBooking(item: WaOutboxItem, page: PageContext): Promise<OutboxError[]> {
+    if (!deps.booking) return [internal('booking', item.id, 'no booking port: booking_post is not sent')];
+    try {
+      const e = await deps.booking.send(await toBookingMsg(item, page.receivedAt), page.signal);
+      return e ? [e] : [];
+    } catch (e) {
+      return [internal('booking', item.id, describe(e))];
+    }
+  }
+
+  async function handle(item: WaOutboxItem, page: PageContext): Promise<OutboxError[]> {
     if (item.kind === 'query_escalate') return sendQueryEscalate(item);
+    if (item.kind === 'booking_post') return sendBooking(item, page);
     const e = await handleGeneric(item);
     return e ? [e] : [];
   }
@@ -311,20 +391,20 @@ export function createOutboxSender(deps: OutboxSenderDeps): OutboxSender {
   }
 
   /** Sends a page: parallel up to the cap, reply_to items serialised per chat in page order. */
-  async function dispatch(items: WaOutboxItem[]): Promise<OutboxError[]> {
+  async function dispatch(items: WaOutboxItem[], page: PageContext): Promise<OutboxError[]> {
     const slot = limiter(MAX_IN_FLIGHT);
     const chains = new Map<string, Promise<unknown>>();
     const results = items.map((item) => {
-      if (item.reply_to === null) return slot(() => handle(item));
+      if (item.reply_to === null) return slot(() => handle(item, page));
       const prev = chains.get(item.chat_jid) ?? Promise.resolve();
-      const done = prev.then(() => slot(() => handle(item)));
+      const done = prev.then(() => slot(() => handle(item, page)));
       chains.set(item.chat_jid, done);
       return done;
     });
     return (await Promise.all(results)).flat();
   }
 
-  async function pollOnce(cursor: string | null): Promise<PollResult> {
+  async function poll(cursor: string | null, signal: AbortSignalLike): Promise<PollResult> {
     const errors: OutboxError[] = [];
     for (const [id, body] of [...pending]) {
       const e = await ack(id, body);
@@ -338,17 +418,31 @@ export function createOutboxSender(deps: OutboxSenderDeps): OutboxSender {
     } catch (e) {
       return { ok: false, error: internal('core', undefined, describe(e)) };
     }
+    const receivedAt = Date.now();
     if (!r.ok) return { ok: false, error: fromCore(r.error) };
 
     const problem = pageProblem(r.value);
     if (problem !== null) return { ok: false, error: { ...VALIDATION, source: 'page', message: problem } };
 
-    errors.push(...(await dispatch(r.value.items)));
+    errors.push(...(await dispatch(r.value.items, { receivedAt, signal })));
     return { ok: true, cursor: r.value.next_cursor ?? cursor, errors };
+  }
+
+  function pollOnce(cursor: string | null): Promise<PollResult> {
+    return poll(cursor, NEVER_ABORTED);
   }
 
   function replay(): Promise<OutboxError[]> {
     return queryEscalate.replay();
+  }
+
+  /** The booking port's restart replay; a throwing port becomes one error, not a stopped loop. */
+  async function replayBooking(booking: BookingPort, signal: AbortSignalLike): Promise<OutboxError[]> {
+    try {
+      return await booking.replay(signal);
+    } catch (e) {
+      return [internal('booking', undefined, describe(e))];
+    }
   }
 
   async function run({ signal, onErrors }: RunOptions): Promise<RunResult> {
@@ -362,8 +456,9 @@ export function createOutboxSender(deps: OutboxSenderDeps): OutboxSender {
     };
     let cursor: string | null = null;
     if (!signal.aborted) notify(await replay());
+    if (deps.booking && !signal.aborted) notify(await replayBooking(deps.booking, signal));
     while (!signal.aborted) {
-      const r = await pollOnce(cursor);
+      const r = await poll(cursor, signal);
       if (!r.ok) return { cursor, error: r.error };
       cursor = r.cursor;
       notify(r.errors);
