@@ -1,0 +1,56 @@
+date: 2026-12-03T19:45:00Z
+os: Microsoft Windows NT 10.0.26300.0 / Windows PowerShell 5.1.26100.10068
+commit: 48ce6ea (same tree as the Linux run)
+
+PS> where.exe cargo
+INFO: Could not find files for the given pattern(s).
+exit=1
+
+WINDOWS-GAP: no Rust toolchain on Windows host
+(native cargo cannot run; the command runs in WSL from PowerShell below, as in evidence/U1.41/windows.log.
+ The native Windows run is the windows-latest leg of .github/workflows/ci.yml on the PR.
+ The script /tmp/s242/win.sh holds the command below. cargo 'Compiling' lines are omitted.)
+
+PS> wsl -d Ubuntu --cd /home/dipen/toolaah-wt/242-cr-038-u1-41 -- bash -l /tmp/s242/win.sh
+$ cargo test -p toolaah-delivery --locked
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.09s
+     Running unittests src/lib.rs (target/debug/build/toolaah-delivery/5d74540ff964c6f3/out/toolaah_delivery-5d74540ff964c6f3)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/extra_short/main.rs (target/debug/build/toolaah-delivery/222dd49895afac53/out/extra_short-222dd49895afac53)
+
+running 10 tests
+test at_fr_56::extra_short_at_fr_56_a ... ok
+test at_fr_55::extra_short_at_fr_55_a ... ok
+test closed_short_stamp::closed_short_stamp_not_written_by_handover ... ok
+test closed_short_stamp::closed_short_stamp_never_from_extra_short ... ok
+test closed_short_stamp::closed_short_stamp_rewrite_rejected ... ok
+test closed_short_stamp::closed_short_stamp_rolls_back_with_credit ... ok
+test closed_short_stamp::closed_short_stamp_second_call_hits_zero_rows ... ok
+test closed_short_stamp::closed_short_stamp_not_set_on_short_final ... ok
+test port::extra_short_implements_port_against_mock ... ok
+test errors::extra_short_errors_typed_zero_writes ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/handover/main.rs (target/debug/build/toolaah-delivery/8ddb220cebf6e0bf/out/handover-8ddb220cebf6e0bf)
+
+running 4 tests
+test at_fr_79::handover_at_fr_79_a ... ok
+test at_fr_80::handover_at_fr_80_a ... ok
+test port::handover_implements_port_against_mock ... ok
+test errors::handover_errors_typed_zero_writes ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests toolaah_delivery
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+exit=0
+PS exit=0
