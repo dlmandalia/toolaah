@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { cleanup, render } from "@testing-library/react";
@@ -42,10 +43,12 @@ describe("shell_frame", () => {
   });
 
   it("shell_frame: stylesheet is the prototype's two <style> blocks verbatim, in order", () => {
-    const proto = read("../../../design/prototype/screens/index.html").split("\n");
-    const want = proto.slice(2, 5).join("\n") + "\n";
+    // factory/checks.sh runs this from a mirror of toolaah-ui/ only, so the prototype
+    // is pinned by hash: sha256 of design/prototype/screens/index.html lines 3-5 (999b82d).
     const css = read("../../src/shell/prototype.css");
-    expect(css).toBe(want);
+    expect(createHash("sha256").update(css).digest("hex")).toBe(
+      "f77eefffe317b362f4cf5791e9c5b52234bbc00f2242e4b2c185faf8e63028b9",
+    );
     expect(css).toContain("nav button.active{background:#07854c;color:white}");
     expect(css).toContain("@media(max-width:900px)");
     expect(css).toContain("@media(max-width:650px)");
