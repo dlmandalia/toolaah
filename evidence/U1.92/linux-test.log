@@ -1,0 +1,26 @@
+command: npm --prefix toolaah-ui test -- contacts --reporter=verbose
+exit_code: 0
+timestamp: 2026-11-28T15:52:20+00:00
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 (Ubuntu 24.04.4 LTS), node v22.22.2
+---
+
+> toolaah-ui@0.1.0 test
+> vitest run contacts --reporter=verbose
+
+
+ RUN  v5.1.2 /mnt/c/toolaah-wt/107-u1-92-m32-ui/toolaah-ui
+
+ ✓ tests/contacts/contacts.test.tsx > contacts screen > AT-FR-74-a contacts: adds a second and third number using each returned version 154ms
+ ✓ tests/contacts/contacts.test.tsx > contacts screen > AT-FR-95-a contacts: edit and add send X-Source ui, If-Match and distinct Idempotency-Keys 69ms
+ ✓ tests/contacts/contacts.test.tsx > contacts screen > contacts_implements_port_against_mock: bodies equal the golden requests and golden responses render 77ms
+ ✓ tests/contacts/contacts.test.tsx > contacts screen > contacts_errors_typed_zero_writes: refused input sends nothing and shows a message 56ms
+ ✓ tests/contacts/contacts.test.tsx > contacts screen > contacts_errors_typed_zero_writes: each problem code maps to its message and nothing changes 224ms
+ ✓ tests/contacts/contacts.test.tsx > contacts screen > contacts_errors_typed_zero_writes: retry after 503 reuses the Idempotency-Key, new input gets a new one 39ms
+ ✓ tests/contacts/contacts.test.tsx > contacts screen > contacts: save and add are disabled while a write is in flight and a second click sends nothing 37ms
+ ✓ tests/contacts/contacts.test.tsx > contacts screen > contacts: names render as literal text, never as markup 7ms
+ ✓ tests/contacts/contacts.test.tsx > contacts screen > contacts: follows the prototype layout 30ms
+
+ Test Files  1 passed (1)
+      Tests  9 passed (9)
+   Start at  15:50:17
+   Duration  123.50s (import 74%, environment 22%, transform 2%, tests 1%)

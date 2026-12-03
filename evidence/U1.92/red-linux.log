@@ -1,0 +1,40 @@
+command: npm --prefix toolaah-ui test -- contacts --reporter=verbose
+exit_code: 1
+timestamp: 2026-11-28T15:50:08+00:00
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 (Ubuntu 24.04.4 LTS), node v22.22.2
+---
+
+> toolaah-ui@0.1.0 test
+> vitest run contacts --reporter=verbose
+
+
+ RUN  v5.1.2 /home/dipen/.toolaah-factory/tmp/105/u192/toolaah-ui
+
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/contacts/contacts.test.tsx [ tests/contacts/contacts.test.tsx ]
+Error: Failed to resolve import "../../src/screens/contacts" from "tests/contacts/contacts.test.tsx". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /home/dipen/.toolaah-factory/tmp/105/u192/toolaah-ui/tests/contacts/contacts.test.tsx:14:7
+  8  |  import {
+  9  |    ContactsScreen
+  10 |  } from "../../src/screens/contacts";
+     |          ^
+  11 |  function mockClient() {
+  12 |    const patchCalls = [];
+ ❯ TransformPluginContext._formatLog node_modules/vite/dist/node/chunks/config.js:29250:43
+ ❯ TransformPluginContext.error node_modules/vite/dist/node/chunks/config.js:29247:14
+ ❯ normalizeUrl node_modules/vite/dist/node/chunks/config.js:27370:18
+ ❯ node_modules/vite/dist/node/chunks/config.js:27428:32
+ ❯ TransformPluginContext.transform node_modules/vite/dist/node/chunks/config.js:27396:4
+ ❯ EnvironmentPluginContainer.transform node_modules/vite/dist/node/chunks/config.js:29048:14
+ ❯ loadAndTransform node_modules/vite/dist/node/chunks/config.js:22914:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  15:50:07
+   Duration  942ms (environment 98%, worker 2%)

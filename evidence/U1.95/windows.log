@@ -1,0 +1,91 @@
+date: 2026-11-28T17:21:33Z
+os: Microsoft Windows NT 10.0.26300.0 (Microsoft Windows 11 Home Single Language), PowerShell 5.1.26100.10068, node v24.15.0, npm 11.12.1
+source: branch factory/109-u1-95-m32-ui commit 2551e07, tracked toolaah-ui files copied to %LOCALAPPDATA%\Temp\u195-win\toolaah-ui (native Windows npm/node, no WSL in the run)
+
+$ npm --prefix toolaah-ui ci --prefer-offline
+  run `npm fund` for details
+
+found 0 vulnerabilities
+exit_code: 0
+
+$ npm --prefix toolaah-ui test -- do --reporter=verbose
+
+> toolaah-ui@0.1.0 test
+> vitest run do --reporter=verbose
+
+
+ RUN  v5.1.2 C:/Users/dipen/AppData/Local/Temp/u195-win/toolaah-ui
+
+ ✓ tests/do/do.test.tsx > AT-FR-26-a > lists versions newest first, keeps the full sha256 in title and marks only the issued one current 100ms
+ ✓ tests/do/do.test.tsx > AT-FR-89-a > refuses a DO with invoice_no null 24ms
+ ✓ tests/do/do.test.tsx > AT-FR-89-a > refuses a DO with invoice_no "" 25ms
+ ✓ tests/do/do.test.tsx > AT-FR-89-a > creates once with an invoice no. linked 56ms
+ ✓ tests/do/do.test.tsx > AT-FR-90-a > blocks Create when price_fixed fails 22ms
+ ✓ tests/do/do.test.tsx > AT-FR-90-a > blocks Create when invoice_linked fails 18ms
+ ✓ tests/do/do.test.tsx > AT-FR-90-a > blocks Create when invoice_bars_match fails 16ms
+ ✓ tests/do/do.test.tsx > AT-FR-90-a > blocks Create when invoice_totals_match fails 27ms
+ ✓ tests/do/do.test.tsx > AT-FR-90-a > blocks Create when collector_matches fails 15ms
+ ✓ tests/do/do.test.tsx > AT-FR-90-a > shows the Aadhaar last 4 only, in the DOM and in the parsed view 12ms
+ ✓ tests/do/do.test.tsx > AT-FR-91-a > blocks Create when one_issuer fails 13ms
+ ✓ tests/do/do.test.tsx > AT-FR-91-a > blocks Create when one_company fails 12ms
+ ✓ tests/do/do.test.tsx > AT-FR-91-a > blocks Create when one_logistics fails 14ms
+ ✓ tests/do/do.test.tsx > AT-FR-91-a > allows different rates and sends both trade ids 31ms
+ ✓ tests/do/do.test.tsx > AT-FR-99-a > shows -R numbers as handed in and marks burned numbers 23ms
+ ✓ tests/do/do.test.tsx > AT-FR-99-a > shows a series conflict and nothing as created 26ms
+ ✓ tests/do/do.test.tsx > AT-FR-118-a > lists the four pack parts in order 12ms
+ ✓ tests/do/do.test.tsx > AT-FR-118-a > blocks Create and Approve when a part is missing 22ms
+ ✓ tests/do/do.test.tsx > AT-FR-118-a > shows a server BLOCKED_DO refusal and has no send control 30ms
+ ✓ tests/do/do.test.tsx > do_implements_port_against_mock > creates with the generated body and headers, one call per double click 42ms
+ ✓ tests/do/do.test.tsx > do_implements_port_against_mock > reuses the key on Retry after 503 and stops at 202 94ms
+ ✓ tests/do/do.test.tsx > do_implements_port_against_mock > uses a fresh key for a new submit 43ms
+ ✓ tests/do/do.test.tsx > do_implements_port_against_mock > approves the view's DO when there is no create in this session 22ms
+ ✓ tests/do/do.test.tsx > do_implements_port_against_mock > downloads a version and a present pack part through getDocFile 64ms
+ ✓ tests/do/do.test.tsx > do_implements_port_against_mock > shows No DO yet with zero versions 9ms
+ ✓ tests/do/do.test.tsx > do_implements_port_against_mock > the mock clients saw only createDo, approveDo and getDocFile 1ms
+ ✓ tests/do/do.test.tsx > do_errors_typed_zero_writes > 401: typed PROBLEM, alert with Retry, no further call, view unchanged, no storage writes 82ms
+ ✓ tests/do/do.test.tsx > do_errors_typed_zero_writes > 404 approve: typed PROBLEM, alert with Retry, no further call, view unchanged, no storage writes 69ms
+ ✓ tests/do/do.test.tsx > do_errors_typed_zero_writes > 409: typed PROBLEM, alert with Retry, no further call, view unchanged, no storage writes 80ms
+ ✓ tests/do/do.test.tsx > do_errors_typed_zero_writes > 422: typed PROBLEM, alert with Retry, no further call, view unchanged, no storage writes 78ms
+ ✓ tests/do/do.test.tsx > do_errors_typed_zero_writes > 500: typed PROBLEM, alert with Retry, no further call, view unchanged, no storage writes 81ms
+ ✓ tests/do/do.test.tsx > do_errors_typed_zero_writes > 503: typed PROBLEM, alert with Retry, no further call, view unchanged, no storage writes 64ms
+ ✓ tests/do/do.test.tsx > do_errors_typed_zero_writes > 504: typed PROBLEM, alert with Retry, no further call, view unchanged, no storage writes 91ms
+ ✓ tests/do/do.test.tsx > do_errors_typed_zero_writes > network: typed NETWORK, alert with Retry, no further call, view unchanged, no storage writes 77ms
+ ✓ tests/do/do.test.tsx > do_errors_typed_zero_writes > unexpected body: typed UNEXPECTED_RESPONSE, alert with Retry, no further call, view unchanged, no storage writes 81ms
+ ✓ tests/do/do.test.tsx > do_errors_typed_zero_writes > a download error uses the same alert and leaves the panels alone 42ms
+ ✓ tests/do/do.test.tsx > do_errors_typed_zero_writes > a view that fails parseDoView shows the error state and no panels 5ms
+ ✓ tests/do/do.test.tsx > do_errors_typed_zero_writes > shows loading while a call is in flight 19ms
+ ✓ tests/do/do.test.tsx > parseDoView > returns VIEW_SHAPE for null 1ms
+ ✓ tests/do/do.test.tsx > parseDoView > returns VIEW_SHAPE for {} 1ms
+ ✓ tests/do/do.test.tsx > parseDoView > returns VIEW_SHAPE for seven checks 1ms
+ ✓ tests/do/do.test.tsx > parseDoView > returns VIEW_SHAPE for duplicate pack part 1ms
+ ✓ tests/do/do.test.tsx > parseDoView > returns VIEW_SHAPE for VOID state 0ms
+ ✓ tests/do/do.test.tsx > parseDoView > returns VIEW_SHAPE for 63-char sha256 1ms
+ ✓ tests/do/do.test.tsx > parseDoView > returns VIEW_SHAPE for no trades 0ms
+ ✓ tests/do/do.test.tsx > parseDoView > returns VIEW_SHAPE for float id 0ms
+ ✓ tests/do/do.test.tsx > parseDoView > parses the base view and keeps digit-string ids 1ms
+
+ Test Files  1 passed (1)
+      Tests  47 passed (47)
+   Start at  22:52:42
+   Duration  6.78s (environment 49%, tests 25%, import 18%, transform 8%)
+
+exit_code: 0
+
+$ npm --prefix toolaah-ui run build
+
+> toolaah-ui@0.1.0 build
+> vite build
+
+vite v7.3.8 building client environment for production...
+transforming...
+✓ 28 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                  0.32 kB │ gzip:  0.23 kB
+dist/assets/index-D8gIruiX.js  222.60 kB │ gzip: 69.33 kB
+✓ built in 1.74s
+exit_code: 0
+
+$ npx --prefix toolaah-ui tsc --noEmit -p toolaah-ui/tests/do/tsconfig.json
+exit_code: 0
+exit=0

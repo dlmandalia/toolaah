@@ -1,0 +1,40 @@
+# U1.96 red run: tests written, src/screens/reallot_impact/ not yet present. WSL Linux 6.6.87.2-microsoft-standard-WSL2, 2026-11-28T06:22:27Z
+$ npm --prefix toolaah-ui test -- reallot_impact
+
+> toolaah-ui@0.1.0 test
+> vitest run reallot_impact
+
+
+ RUN  v5.1.2 /mnt/c/toolaah-wt/113-u1-96-m32-ui/toolaah-ui
+
+ ❯ tests/reallot_impact/reallot_impact.test.tsx (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/reallot_impact/reallot_impact.test.tsx [ tests/reallot_impact/reallot_impact.test.tsx ]
+Error: Failed to resolve import "../../src/screens/reallot_impact/ReallotImpactPanel" from "tests/reallot_impact/reallot_impact.test.tsx". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /mnt/c/toolaah-wt/113-u1-96-m32-ui/toolaah-ui/tests/reallot_impact/reallot_impact.test.tsx:7:7
+  5  |  import ReallotImpactPanelDefault, {
+  6  |    ReallotImpactPanel
+  7  |  } from "../../src/screens/reallot_impact/ReallotImpactPanel";
+     |          ^
+  8  |  import {
+  9  |    callPreview
+ ❯ TransformPluginContext._formatLog node_modules/vite/dist/node/chunks/config.js:29250:43
+ ❯ TransformPluginContext.error node_modules/vite/dist/node/chunks/config.js:29247:14
+ ❯ normalizeUrl node_modules/vite/dist/node/chunks/config.js:27370:18
+ ❯ node_modules/vite/dist/node/chunks/config.js:27428:32
+ ❯ TransformPluginContext.transform node_modules/vite/dist/node/chunks/config.js:27396:4
+ ❯ EnvironmentPluginContainer.transform node_modules/vite/dist/node/chunks/config.js:29048:14
+ ❯ loadAndTransform node_modules/vite/dist/node/chunks/config.js:22914:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  11:52:41
+   Duration  44.39s (environment 100%)
+
+exit=1

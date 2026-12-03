@@ -1,0 +1,42 @@
+date: 2026-11-28T11:39:00Z
+os: Microsoft Windows 11 Home Single Language
+shell: Windows PowerShell 5.1.26100.10068
+
+PS> where.exe cargo
+INFO: Could not find files for the given pattern(s).
+exit=1
+
+WINDOWS-GAP: no Rust toolchain on Windows host
+(native cargo cannot run; the issue command runs in WSL from PowerShell, as in evidence/U0.10/windows.log and evidence/U1.76/windows.log)
+/tmp/u179-scripts/run.sh <dir> <target>: cd <dir>; cargo nextest run -p toolaah-ai-adapter --locked -E 'test(/mock/)' | grep -E '^error|PASS|FAIL|Summary|Starting'
+
+# RED: worktree with tests/mock only (src/mock/mod.rs = U0.9 stub), before the code
+PS> wsl -d Ubuntu -- bash -l /tmp/u179-scripts/run.sh /mnt/c/toolaah-wt/091-u1-79-m29-adapter /home/dipen/.cargo-target/u179
+error[E0432]: unresolved imports `toolaah_ai_adapter::mock::MODEL`, `toolaah_ai_adapter::mock::MockError`, `toolaah_ai_adapter::mock::MockProvider`, `toolaah_ai_adapter::mock::PROVIDER_NAME`, `toolaah_ai_adapter::mock::StepFailure`, `toolaah_ai_adapter::mock::StepProvider`, `toolaah_ai_adapter::mock::StepReply`, `toolaah_ai_adapter::mock::StepResult`, `toolaah_ai_adapter::mock::check_chain_role`, `toolaah_ai_adapter::mock::fixture_key`
+error: could not compile `toolaah-ai-adapter` (test "mock") due to 1 previous error
+error: command `/home/dipen/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo '--color=auto' test --no-run '--message-format=json-render-diagnostics' '--package=toolaah-ai-adapter' --locked` exited with code 101
+exit=101
+
+# GREEN: round 2, after merging origin/main 7b4b74c (CR-002 wiring) and the provider
+PS> $PSVersionTable.PSVersion.ToString(); (Get-CimInstance Win32_OperatingSystem).Caption; Get-Date -Format o
+5.1.26100.10068
+Microsoft Windows 11 Home Single Language
+2026-11-28T17:47:01.8398508+05:30
+PS> Set-Location C:\toolaah-wt\091-u1-79-m29-adapter
+PS> wsl -d Ubuntu -- bash -l /tmp/u179-scripts/run.sh /mnt/c/toolaah-wt/091-u1-79-m29-adapter /home/dipen/.cargo-target/u179
+    Starting 13 tests across 7 binaries (17 tests skipped)
+        PASS [   0.019s] ( 1/13) toolaah-ai-adapter::mock mock::at_fr_13_a
+        PASS [   0.021s] ( 2/13) toolaah-ai-adapter::mock mock::mock_golden_key
+        PASS [   0.025s] ( 3/13) toolaah-ai-adapter::openai openai::openai_implements_port_against_mock
+        PASS [   0.025s] ( 4/13) toolaah-ai-adapter::mock mock::mock_role_gate
+        PASS [   0.028s] ( 5/13) toolaah-ai-adapter::mock mock::mock_forced_names
+        PASS [   0.026s] ( 6/13) toolaah-ai-adapter::mock mock::mock_path_safety
+        PASS [   0.053s] ( 7/13) toolaah-ai-adapter::mock mock::mock_fake_clock_delay
+        PASS [   0.073s] ( 8/13) toolaah-ai-adapter::mock mock::mock_fail_closed
+        PASS [   0.141s] ( 9/13) toolaah-ai-adapter::job_b prompts_job_b::job_b_implements_port_against_mock
+        PASS [   0.145s] (10/13) toolaah-ai-adapter::job_c prompts_job_c::job_c_implements_port_against_mock
+        PASS [   0.185s] (11/13) toolaah-ai-adapter::mock mock::mock_implements_port_against_mock
+        PASS [   0.191s] (12/13) toolaah-ai-adapter::job_a prompts_job_a::job_a_implements_port_against_mock
+        PASS [   0.227s] (13/13) toolaah-ai-adapter::mock mock::mock_errors_typed_zero_writes
+     Summary [   0.230s] 13 tests run: 13 passed, 17 skipped
+exit=0

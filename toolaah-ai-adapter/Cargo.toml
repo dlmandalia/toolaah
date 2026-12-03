@@ -16,6 +16,7 @@ sha2 = { workspace = true }
 tokio = { workspace = true }
 
 [dev-dependencies]
+toolaah-clock = { workspace = true }
 toolaah-ports = { workspace = true, features = ["mock"] }
 async-trait = { workspace = true }
 mockall = { workspace = true }
