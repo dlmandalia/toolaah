@@ -1,4 +1,4 @@
-date: 2026-12-03T18:09:23Z
+date: 2026-12-03T22:57:15Z
 os: Microsoft Windows NT 10.0.26300.0 / Microsoft Windows 11 Home Single Language
 shell: Windows PowerShell 5.1.26100.10068
 
@@ -15,6 +15,7 @@ exit=0
 PS> wsl -d Ubuntu -- bash /mnt/c/Users/dipen/AppData/Local/Temp/u11-win.sh
 # u11-win.sh and u11-ev.sh (kept outside the repo):
 #   #!/usr/bin/env bash
+#   . "$HOME/.cargo/env"
 #   cd /mnt/c/Users/dipen/AppData/Local/Temp/u11-win/toolaah || exit 1
 #   echo "\$ file crates/toolaah-db/src/db/tx.rs crates/toolaah-db/tests/db/main.rs"
 #   file crates/toolaah-db/src/db/tx.rs crates/toolaah-db/tests/db/main.rs
@@ -63,35 +64,30 @@ PS> wsl -d Ubuntu -- bash /mnt/c/Users/dipen/AppData/Local/Temp/u11-win.sh
 #   echo "\$ cargo clippy -p toolaah-db --all-targets -- -D warnings"
 #   cargo clippy -p toolaah-db --all-targets -- -D warnings 2>&1 | grep -vE "$F"
 #   echo "exit=${PIPESTATUS[0]}"
-#   echo "(both errors are clippy::result_large_err in crates/toolaah-db/src/statements.rs, added by CR-008 06cee6b on origin/main;"
-#   echo " the file is outside U1.1 owned_paths and identical to origin/main. Diagnostic run for the U1.1 code only:)"
-#   echo "\$ cargo clippy -p toolaah-db --all-targets -- -D warnings -A clippy::result_large_err"
-#   cargo clippy -p toolaah-db --all-targets -- -D warnings -A clippy::result_large_err 2>&1 | grep -vE "$F"
-#   echo "exit=${PIPESTATUS[0]}"
 
 $ file crates/toolaah-db/src/db/tx.rs crates/toolaah-db/tests/db/main.rs
 crates/toolaah-db/src/db/tx.rs:     Unicode text, UTF-8 text, with CRLF line terminators
 crates/toolaah-db/tests/db/main.rs: Unicode text, UTF-8 text, with CRLF line terminators
 
-date: 2026-12-03T18:13:51Z
+date: 2026-12-03T23:00:42Z
 os: Windows host (PowerShell -> WSL2 Ubuntu 24.04), CRLF Windows checkout
 rustc: rustc 1.100.0 (0ef1bc386 2026-11-09)
 nextest: cargo-nextest 0.9.152 (26ebeda79 2026-11-13)
-commit: aebdeb6
+commit: b6c5531
 
 $ docker compose -f compose.test.yml --profile db up -d --wait   (run from C:\toolaah, where the git-ignored tests/.secrets live)
  Container toolaah-test-toolaah-postgres-1  Running
  Container toolaah-test-toolaah-postgres-standby-1  Running
  Container toolaah-test-toolaah-postgres-1  Waiting
  Container toolaah-test-toolaah-postgres-1  Healthy
- Container toolaah-test-toolaah-postgres-standby-1  Waiting
  Container toolaah-test-toolaah-postgres-1  Waiting
+ Container toolaah-test-toolaah-postgres-standby-1  Waiting
  Container toolaah-test-toolaah-postgres-standby-1  Healthy
  Container toolaah-test-toolaah-postgres-1  Healthy
 exit=0
 $ docker compose -f compose.test.yml --profile db ps --format '{{.Service}} {{.Status}}'
-toolaah-postgres Up 28 minutes (healthy)
-toolaah-postgres-standby Up 28 minutes (healthy)
+toolaah-postgres Up 5 hours (healthy)
+toolaah-postgres-standby Up 5 hours (healthy)
 $ psql (primary, as postgres): SELECT application_name, state, sync_state FROM pg_stat_replication
 vps|streaming|sync
 
@@ -104,9 +100,9 @@ env:
   PGPASSWORD=<from tests/.secrets/pg_app_password, not printed>
 
 $ cargo nextest run -p toolaah-db -E 'test(/db/)' --no-capture
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.60s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.11s
 ────────────
- Nextest run ID 7a2f7190-1d61-422b-8608-561bad41cdaa with nextest profile: default
+ Nextest run ID dff360d1-4691-4a5d-b7ab-ff5fd22e8079 with nextest profile: default
     Starting 13 tests across 2 binaries (1 test skipped)
        START [         ] ( 1/13) toolaah-db db::error::tests::pool_timeout_is_busy
 
@@ -115,7 +111,7 @@ test db::error::tests::pool_timeout_is_busy ... ok
 
 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s
 
-        PASS [   0.005s] ( 1/13) toolaah-db db::error::tests::pool_timeout_is_busy
+        PASS [   0.008s] ( 1/13) toolaah-db db::error::tests::pool_timeout_is_busy
        START [         ] ( 2/13) toolaah-db db::error::tests::sqlstate_mapping
 
 running 1 test
@@ -123,7 +119,7 @@ test db::error::tests::sqlstate_mapping ... ok
 
 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s
 
-        PASS [   0.005s] ( 2/13) toolaah-db db::error::tests::sqlstate_mapping
+        PASS [   0.008s] ( 2/13) toolaah-db db::error::tests::sqlstate_mapping
        START [         ] ( 3/13) toolaah-db db::lock_order::tests::check_lock_order_accepts_in_order
 
 running 1 test
@@ -131,7 +127,7 @@ test db::lock_order::tests::check_lock_order_accepts_in_order ... ok
 
 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s
 
-        PASS [   0.005s] ( 3/13) toolaah-db db::lock_order::tests::check_lock_order_accepts_in_order
+        PASS [   0.007s] ( 3/13) toolaah-db db::lock_order::tests::check_lock_order_accepts_in_order
        START [         ] ( 4/13) toolaah-db db::lock_order::tests::check_lock_order_rejects_out_of_order
 
 running 1 test
@@ -139,7 +135,7 @@ test db::lock_order::tests::check_lock_order_rejects_out_of_order ... ok
 
 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s
 
-        PASS [   0.006s] ( 4/13) toolaah-db db::lock_order::tests::check_lock_order_rejects_out_of_order
+        PASS [   0.007s] ( 4/13) toolaah-db db::lock_order::tests::check_lock_order_rejects_out_of_order
        START [         ] ( 5/13) toolaah-db db::lock_order::tests::lock_order_matches_contract_file
 
 running 1 test
@@ -163,7 +159,7 @@ test db::quorum::tests::quorum_cache_serves_under_1s_and_reprobes_at_1s ... ok
 
 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s
 
-        PASS [   0.006s] ( 7/13) toolaah-db db::quorum::tests::quorum_cache_serves_under_1s_and_reprobes_at_1s
+        PASS [   0.007s] ( 7/13) toolaah-db db::quorum::tests::quorum_cache_serves_under_1s_and_reprobes_at_1s
        START [         ] ( 8/13) toolaah-db db::quorum::tests::quorum_row_rules
 
 running 1 test
@@ -171,31 +167,31 @@ test db::quorum::tests::quorum_row_rules ... ok
 
 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s
 
-        PASS [   0.006s] ( 8/13) toolaah-db db::quorum::tests::quorum_row_rules
+        PASS [   0.007s] ( 8/13) toolaah-db db::quorum::tests::quorum_row_rules
        START [         ] ( 9/13) toolaah-db::db db::at_nfr_18_a
 
 running 1 test
 test db::at_nfr_18_a ... ok
 
-test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.21s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.28s
 
-        PASS [   0.218s] ( 9/13) toolaah-db::db db::at_nfr_18_a
+        PASS [   0.286s] ( 9/13) toolaah-db::db db::at_nfr_18_a
        START [         ] (10/13) toolaah-db::db db::at_nfr_8_a
 
 running 1 test
 test db::at_nfr_8_a ... ok
 
-test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.42s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.48s
 
-        PASS [   0.428s] (10/13) toolaah-db::db db::at_nfr_8_a
+        PASS [   0.488s] (10/13) toolaah-db::db db::at_nfr_8_a
        START [         ] (11/13) toolaah-db::db db::db_errors_typed_zero_writes
 
 running 1 test
 test db::db_errors_typed_zero_writes ... ok
 
-test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 1.63s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 1.68s
 
-        PASS [   1.632s] (11/13) toolaah-db::db db::db_errors_typed_zero_writes
+        PASS [   1.683s] (11/13) toolaah-db::db db::db_errors_typed_zero_writes
        START [         ] (12/13) toolaah-db::db db::db_implements_port_against_mock
 
 running 1 test
@@ -211,41 +207,13 @@ test db::db_implements_port_compiles ... ok
 
 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s
 
-        PASS [   0.006s] (13/13) toolaah-db::db db::db_implements_port_compiles
+        PASS [   0.005s] (13/13) toolaah-db::db db::db_implements_port_compiles
 ────────────
-     Summary [   2.336s] 13 tests run: 13 passed, 1 skipped
+     Summary [   2.528s] 13 tests run: 13 passed, 1 skipped
 exit=0
 $ grep -c 'SKIP[ ]db' (nextest output)
 0
 
 $ cargo clippy -p toolaah-db --all-targets -- -D warnings
-error: the `Err`-variant returned from this function is very large
-  --> /mnt/c/Users/dipen/AppData/Local/Temp/u11-win/toolaah/crates/toolaah-db/src/statements.rs:35:6
-   |
-35 | ) -> Resul...rror> {
-   |      ^^^^^...^^^^^ the `Err`-variant is at least 256 bytes
-   |
-   = help: try reducing the size of `toolaah_ports::Error`, for example by boxing large elements or replacing it with `Box<toolaah_ports::Error>`
-   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#result_large_err
-   = note: `-D clippy::result-large-err` implied by `-D warnings`
-   = help: to override `-D warnings` add `#[allow(clippy::result_large_err)]`
-
-error: the `Err`-variant returned from this function is very large
-  --> /mnt/c/Users/dipen/AppData/Local/Temp/u11-win/toolaah/crates/toolaah-db/src/statements.rs:48:6
-   |
-48 | ) -> Resul...rror> {
-   |      ^^^^^...^^^^^ the `Err`-variant is at least 256 bytes
-   |
-   = help: try reducing the size of `toolaah_ports::Error`, for example by boxing large elements or replacing it with `Box<toolaah_ports::Error>`
-   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#result_large_err
-
-error: could not compile `toolaah-db` (lib) due to 2 previous errors
-warning: build failed, waiting for other jobs to finish...
-error: could not compile `toolaah-db` (lib test) due to 2 previous errors
-exit=101
-(both errors are clippy::result_large_err in crates/toolaah-db/src/statements.rs, added by CR-008 06cee6b on origin/main;
- the file is outside U1.1 owned_paths and identical to origin/main. Diagnostic run for the U1.1 code only:)
-$ cargo clippy -p toolaah-db --all-targets -- -D warnings -A clippy::result_large_err
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 6.51s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 7.00s
 exit=0
-wsl exit=0
