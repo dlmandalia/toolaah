@@ -1,0 +1,49 @@
+date: 2026-11-28T16:33:33Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS (WSL2)
+node: v22.23.5 npm: 10.9.9
+commit: 2470a0f + uncommitted toolaah-ui/tests/allotment/ (tests written first)
+note: run from an ext4 copy of toolaah-ui (~/u194, npm ci from the same lockfile). In the /mnt/c worktree vitest's
+      fixed 60 s worker-start timeout expired under host load ~45 ("Timeout waiting for worker to respond").
+
+$ ls toolaah-ui/src/screens/allotment
+ls: cannot access 'toolaah-ui/src/screens/allotment': No such file or directory
+
+$ npm --prefix toolaah-ui test -- allotment
+
+> toolaah-ui@0.1.0 test
+> vitest run allotment
+
+
+ RUN  v5.1.2 /home/dipen/u194/toolaah-ui
+
+ ❯ tests/allotment/allotment.test.tsx (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/allotment/allotment.test.tsx [ tests/allotment/allotment.test.tsx ]
+Error: Failed to resolve import "../../src/screens/allotment" from "tests/allotment/allotment.test.tsx". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /home/dipen/u194/toolaah-ui/tests/allotment/allotment.test.tsx:17:7
+  8  |    callAllotment,
+  9  |    parsePlan
+  10 |  } from "../../src/screens/allotment";
+     |          ^
+  11 |  const plan = (lines) => ({
+  12 |    status: 200,
+ ❯ TransformPluginContext._formatLog node_modules/vite/dist/node/chunks/config.js:29250:43
+ ❯ TransformPluginContext.error node_modules/vite/dist/node/chunks/config.js:29247:14
+ ❯ normalizeUrl node_modules/vite/dist/node/chunks/config.js:27370:18
+ ❯ node_modules/vite/dist/node/chunks/config.js:27428:32
+ ❯ TransformPluginContext.transform node_modules/vite/dist/node/chunks/config.js:27396:4
+ ❯ EnvironmentPluginContainer.transform node_modules/vite/dist/node/chunks/config.js:29048:14
+ ❯ loadAndTransform node_modules/vite/dist/node/chunks/config.js:22914:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  16:33:34
+   Duration  899ms (environment 99%, worker 1%)
+
+exit=1

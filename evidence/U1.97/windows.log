@@ -1,0 +1,43 @@
+Native Windows run (not WSL). The worktree's node_modules hold Linux binaries (esbuild/rollup), so the toolaah-ui tree at
+a74a46b (git archive HEAD toolaah-ui) was copied to %TEMP%\toolaah-110-win and installed there with Windows npm ci from the
+same package-lock.json.
+
+date: 2026-11-28T17:37:53Z
+os: Microsoft Windows NT 10.0.26300.0 / Microsoft Windows 11 Home Single Language
+shell: Windows PowerShell 5.1.26100.10068
+node: v24.15.0 npm: 11.12.1
+
+PS> npm --prefix toolaah-ui test -- today_eod
+
+> toolaah-ui@0.1.0 test
+> vitest run today_eod
+
+
+ RUN  v5.1.2 C:/Users/dipen/AppData/Local/Temp/toolaah-110-win/toolaah-ui
+
+ ✓ tests/today_eod/today_eod.test.tsx (40 tests) 1011ms
+
+ Test Files  1 passed (1)
+      Tests  40 passed (40)
+   Start at  23:08:01
+   Duration  6.96s (environment 51%, import 25%, tests 17%, transform 5%, worker 1%)
+
+exit=0
+
+PS> npm --prefix toolaah-ui run build
+
+> toolaah-ui@0.1.0 build
+> vite build
+
+vite v7.3.8 building client environment for production...
+transforming...
+✓ 28 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                  0.32 kB │ gzip:  0.23 kB
+dist/assets/index-D8gIruiX.js  222.60 kB │ gzip: 69.33 kB
+✓ built in 1.79s
+exit=0
+
+PS> Set-Location toolaah-ui; npx tsc --noEmit -p tests/today_eod
+exit=0

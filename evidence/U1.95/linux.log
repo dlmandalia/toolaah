@@ -1,0 +1,92 @@
+date: 2026-11-28T17:32:46Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS (WSL2), node v22.23.5, npm 10.9.9
+checkout: 2551e07 (factory/109-u1-95-m32-ui), worktree /mnt/c/toolaah-wt/109-u1-95-m32-ui
+
+$ npm --prefix toolaah-ui test -- do --reporter=verbose
+
+> toolaah-ui@0.1.0 test
+> vitest run do --reporter=verbose
+
+
+ RUN  v5.1.2 /mnt/c/toolaah-wt/109-u1-95-m32-ui/toolaah-ui
+
+ ✓ tests/do/do.test.tsx > AT-FR-26-a > lists versions newest first, keeps the full sha256 in title and marks only the issued one current 61ms
+ ✓ tests/do/do.test.tsx > AT-FR-89-a > refuses a DO with invoice_no null 16ms
+ ✓ tests/do/do.test.tsx > AT-FR-89-a > refuses a DO with invoice_no "" 12ms
+ ✓ tests/do/do.test.tsx > AT-FR-89-a > creates once with an invoice no. linked 38ms
+ ✓ tests/do/do.test.tsx > AT-FR-90-a > blocks Create when price_fixed fails 13ms
+ ✓ tests/do/do.test.tsx > AT-FR-90-a > blocks Create when invoice_linked fails 14ms
+ ✓ tests/do/do.test.tsx > AT-FR-90-a > blocks Create when invoice_bars_match fails 14ms
+ ✓ tests/do/do.test.tsx > AT-FR-90-a > blocks Create when invoice_totals_match fails 16ms
+ ✓ tests/do/do.test.tsx > AT-FR-90-a > blocks Create when collector_matches fails 17ms
+ ✓ tests/do/do.test.tsx > AT-FR-90-a > shows the Aadhaar last 4 only, in the DOM and in the parsed view 12ms
+ ✓ tests/do/do.test.tsx > AT-FR-91-a > blocks Create when one_issuer fails 15ms
+ ✓ tests/do/do.test.tsx > AT-FR-91-a > blocks Create when one_company fails 12ms
+ ✓ tests/do/do.test.tsx > AT-FR-91-a > blocks Create when one_logistics fails 17ms
+ ✓ tests/do/do.test.tsx > AT-FR-91-a > allows different rates and sends both trade ids 26ms
+ ✓ tests/do/do.test.tsx > AT-FR-99-a > shows -R numbers as handed in and marks burned numbers 11ms
+ ✓ tests/do/do.test.tsx > AT-FR-99-a > shows a series conflict and nothing as created 20ms
+ ✓ tests/do/do.test.tsx > AT-FR-118-a > lists the four pack parts in order 7ms
+ ✓ tests/do/do.test.tsx > AT-FR-118-a > blocks Create and Approve when a part is missing 24ms
+ ✓ tests/do/do.test.tsx > AT-FR-118-a > shows a server BLOCKED_DO refusal and has no send control 25ms
+ ✓ tests/do/do.test.tsx > do_implements_port_against_mock > creates with the generated body and headers, one call per double click 29ms
+ ✓ tests/do/do.test.tsx > do_implements_port_against_mock > reuses the key on Retry after 503 and stops at 202 65ms
+ ✓ tests/do/do.test.tsx > do_implements_port_against_mock > uses a fresh key for a new submit 30ms
+ ✓ tests/do/do.test.tsx > do_implements_port_against_mock > approves the view's DO when there is no create in this session 15ms
+ ✓ tests/do/do.test.tsx > do_implements_port_against_mock > downloads a version and a present pack part through getDocFile 28ms
+ ✓ tests/do/do.test.tsx > do_implements_port_against_mock > shows No DO yet with zero versions 5ms
+ ✓ tests/do/do.test.tsx > do_implements_port_against_mock > the mock clients saw only createDo, approveDo and getDocFile 1ms
+ ✓ tests/do/do.test.tsx > do_errors_typed_zero_writes > 401: typed PROBLEM, alert with Retry, no further call, view unchanged, no storage writes 48ms
+ ✓ tests/do/do.test.tsx > do_errors_typed_zero_writes > 404 approve: typed PROBLEM, alert with Retry, no further call, view unchanged, no storage writes 56ms
+ ✓ tests/do/do.test.tsx > do_errors_typed_zero_writes > 409: typed PROBLEM, alert with Retry, no further call, view unchanged, no storage writes 45ms
+ ✓ tests/do/do.test.tsx > do_errors_typed_zero_writes > 422: typed PROBLEM, alert with Retry, no further call, view unchanged, no storage writes 47ms
+ ✓ tests/do/do.test.tsx > do_errors_typed_zero_writes > 500: typed PROBLEM, alert with Retry, no further call, view unchanged, no storage writes 48ms
+ ✓ tests/do/do.test.tsx > do_errors_typed_zero_writes > 503: typed PROBLEM, alert with Retry, no further call, view unchanged, no storage writes 51ms
+ ✓ tests/do/do.test.tsx > do_errors_typed_zero_writes > 504: typed PROBLEM, alert with Retry, no further call, view unchanged, no storage writes 45ms
+ ✓ tests/do/do.test.tsx > do_errors_typed_zero_writes > network: typed NETWORK, alert with Retry, no further call, view unchanged, no storage writes 45ms
+ ✓ tests/do/do.test.tsx > do_errors_typed_zero_writes > unexpected body: typed UNEXPECTED_RESPONSE, alert with Retry, no further call, view unchanged, no storage writes 44ms
+ ✓ tests/do/do.test.tsx > do_errors_typed_zero_writes > a download error uses the same alert and leaves the panels alone 19ms
+ ✓ tests/do/do.test.tsx > do_errors_typed_zero_writes > a view that fails parseDoView shows the error state and no panels 2ms
+ ✓ tests/do/do.test.tsx > do_errors_typed_zero_writes > shows loading while a call is in flight 12ms
+ ✓ tests/do/do.test.tsx > parseDoView > returns VIEW_SHAPE for null 1ms
+ ✓ tests/do/do.test.tsx > parseDoView > returns VIEW_SHAPE for {} 0ms
+ ✓ tests/do/do.test.tsx > parseDoView > returns VIEW_SHAPE for seven checks 0ms
+ ✓ tests/do/do.test.tsx > parseDoView > returns VIEW_SHAPE for duplicate pack part 0ms
+ ✓ tests/do/do.test.tsx > parseDoView > returns VIEW_SHAPE for VOID state 0ms
+ ✓ tests/do/do.test.tsx > parseDoView > returns VIEW_SHAPE for 63-char sha256 0ms
+ ✓ tests/do/do.test.tsx > parseDoView > returns VIEW_SHAPE for no trades 0ms
+ ✓ tests/do/do.test.tsx > parseDoView > returns VIEW_SHAPE for float id 0ms
+ ✓ tests/do/do.test.tsx > parseDoView > parses the base view and keeps digit-string ids 1ms
+
+ Test Files  1 passed (1)
+      Tests  47 passed (47)
+   Start at  17:32:54
+   Duration  32.56s (environment 64%, import 32%, tests 3%)
+
+exit_code: 0
+
+$ npm --prefix toolaah-ui run build
+
+> toolaah-ui@0.1.0 build
+> vite build
+
+vite v7.3.8 building client environment for production...
+transforming...
+✓ 28 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                  0.32 kB │ gzip:  0.23 kB
+dist/assets/index-D8gIruiX.js  222.60 kB │ gzip: 69.33 kB
+✓ built in 2.10s
+exit_code: 0
+
+$ (cd toolaah-ui && npx tsc --noEmit -p tests/do/tsconfig.json)
+exit_code: 0
+
+$ bash /mnt/c/toolaah/factory/checks.sh   (same checkout, run 17:05-17:33Z; cargo lines elided)
+toolaah checks in /mnt/c/toolaah-wt/109-u1-95-m32-ui
+ Test Files  3 passed (3)
+      Tests  49 passed (49)
+✓ built in 5.51s
+toolaah checks passed
+exit=0

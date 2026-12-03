@@ -1,0 +1,16 @@
+RED (Linux WSL2, native copy of toolaah-ui): tests written first, src/screens/settings moved aside
+$ npm test -- settings   # before src/screens/settings existed
+ FAIL  tests/settings/ai-order.test.tsx [ tests/settings/ai-order.test.tsx ]
+Error: Failed to resolve import "../../src/screens/settings" from "tests/settings/ai-order.test.tsx". Does the file exist?
+ FAIL  tests/settings/errors.test.tsx [ tests/settings/errors.test.tsx ]
+Error: Failed to resolve import "../../src/screens/settings" from "tests/settings/errors.test.tsx". Does the file exist?
+ FAIL  tests/settings/port.test.tsx [ tests/settings/port.test.tsx ]
+Error: Failed to resolve import "../../src/screens/settings" from "tests/settings/port.test.tsx". Does the file exist?
+ FAIL  tests/settings/templates.test.tsx [ tests/settings/templates.test.tsx ]
+Error: Failed to resolve import "../../src/screens/settings" from "tests/settings/templates.test.tsx". Does the file exist?
+ FAIL  tests/settings/unit-changes.test.tsx [ tests/settings/unit-changes.test.tsx ]
+Error: Failed to resolve import "../../src/screens/settings" from "tests/settings/unit-changes.test.tsx". Does the file exist?
+ FAIL  tests/settings/vaults.test.tsx [ tests/settings/vaults.test.tsx ]
+Error: Failed to resolve import "../../src/screens/settings" from "tests/settings/vaults.test.tsx". Does the file exist?
+ Test Files  6 failed (6)
+      Tests  no tests

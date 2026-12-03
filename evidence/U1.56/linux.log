@@ -1,0 +1,135 @@
+# U1.56 Linux evidence (WSL2 Ubuntu, 6.6.87.2-microsoft-standard-WSL2), 2026-11-28T13:41Z
+# branch HEAD 7264f17, base origin/main f8cc4bb
+# readers: booking::parse, total::parse_total, more::parse_more, number_kind::parse, groups::route_name, groups::wrong_group_answer
+# toolchain: cargo 1.102.0-nightly (ae8f06eb4 2026-11-21), cargo-fuzz 0.13.2
+
+$ cargo +nightly test
+     Running unittests src/lib.rs 
+running 2 tests
+test tests::separator_at_start_and_end ... ok
+test tests::verdict_reports_each_failed_rule ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/harness.rs 
+running 5 tests
+test fuzz_decode_layout ... ok
+test fuzz_implements_port_against_mock ... ok
+test fuzz_at_fr_60_a ... ok
+test fuzz_reader_table_single_source ... ok
+test fuzz_errors_typed_zero_writes ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 10.09s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+$ cargo +nightly clippy --all-targets -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.37s
+exit=0
+
+# fuzz_hot_path_100pct_lines: tools/cov-hot does not exist; tool = cargo-llvm-cov 0.9.2
+$ cargo +nightly llvm-cov --summary-only --ignore-filename-regex '(toolaah-wa-parse/src|contracts|tests/)'
+Filename                      Regions    Missed Regions     Cover   Functions  Missed Functions  Executed       Lines      Missed Lines     Cover    Branches   Missed Branches     Cover
+TOTAL                             150                 2    98.67%          21                 0   100.00%         131                 0   100.00%           0                 0         -
+
+$ cargo +nightly fuzz list
+parse
+
+$ ls corpus/parse   # before the run: only the checked-in seeds (seed-empty is 0 bytes; libFuzzer skips empty files)
+seed-10-more
+seed-bare-number
+seed-empty
+seed-fr60a-allotment-in-delivery
+seed-fr60a-booking-in-bullion
+seed-gujarati
+seed-hindi
+seed-long-over-4k
+seed-mcx-fix-reply-edited
+seed-total-10
+seed-wrong-group-allotment-in-bullion
+seed-wrong-group-booking-in-delivery
+
+$ cargo +nightly fuzz run parse -- -max_total_time=300
+   Compiling toolaah-wa-parse-fuzz v0.0.0 (/mnt/c/toolaah-wt/068-u1-56-m23-toolaah/crates/toolaah-wa-parse/fuzz)
+    Finished `release` profile [optimized + debuginfo] target(s) in 3.90s
+    Finished `release` profile [optimized + debuginfo] target(s) in 1.16s
+     Running `/home/dipen/.cargo-target/69/x86_64-unknown-linux-gnu/release/parse -artifact_prefix=/mnt/c/toolaah-wt/068-u1-56-m23-toolaah/crates/toolaah-wa-parse/fuzz/artifacts/parse/ -max_total_time=300 /mnt/c/toolaah-wt/068-u1-56-m23-toolaah/crates/toolaah-wa-parse/fuzz/corpus/parse`
+INFO: Running with entropic power schedule (0xFF, 100).
+INFO: Seed: 2100636638
+INFO: Loaded 1 modules   (82778 inline 8-bit counters): 82778 [0x5f7691215370, 0x5f76912296ca), 
+INFO: Loaded 1 PC tables (82778 PCs): 82778 [0x5f76912296d0,0x5f769136cc70), 
+INFO:       11 files found in /mnt/c/toolaah-wt/068-u1-56-m23-toolaah/crates/toolaah-wa-parse/fuzz/corpus/parse
+INFO: -max_len is not provided; libFuzzer will not generate inputs larger than 7951 bytes
+INFO: seed corpus: files: 11 min: 152b max: 7951b total: 9730b rss: 47Mb
+#14	INITED cov: 1270 ft: 1713 corp: 10/9526b exec/s: 0 rss: 51Mb
+#10120	DONE   cov: 1565 ft: 3362 corp: 359/237Kb lim: 7951 exec/s: 32 rss: 262Mb
+###### Recommended dictionary. ######
+"\377\377\377\204" # Uses: 31
+"\377\377\377\377\377\377\377\377" # Uses: 22
+"\000\000\000\000\000\000\000\325" # Uses: 23
+"\000\000\000\000\000\000\000\000" # Uses: 25
+"\001\000\000\000\000\000\000\177" # Uses: 19
+"o\000\000\000" # Uses: 21
+"\001\000\000\000\000\000\000\004" # Uses: 28
+"peti" # Uses: 20
+"\000\000\000\000\000\000\000\010" # Uses: 24
+"toda" # Uses: 20
+"\001\000\000\000\000\000\000\033" # Uses: 11
+"\000\000m\365\336\331N\000" # Uses: 23
+"\000\000\000\000\000\000\000\023" # Uses: 19
+":\000\000\000\000\000\000\000" # Uses: 21
+"\377\020\000\000" # Uses: 15
+"\000\000\000\000\000\000\000\021" # Uses: 27
+"\001\000\000\000\000\000\000\000" # Uses: 20
+"\0010" # Uses: 25
+"sunday" # Uses: 16
+"\012\000\000\000\000\000\000\000" # Uses: 22
+"mcx" # Uses: 20
+"stop" # Uses: 24
+"usha" # Uses: 8
+"\004\000\000\000\000\000\000\000" # Uses: 20
+"sender" # Uses: 17
+"208000001" # Uses: 15
+"\031\000" # Uses: 11
+"cancel" # Uses: 28
+"\377\377\377\015" # Uses: 10
+"\377\377\377\377\377\377\377\001" # Uses: 13
+"\204\000" # Uses: 10
+"J\000\000\000" # Uses: 14
+"\000\000\021\000" # Uses: 9
+"-a,@g.us" # Uses: 13
+"\000\000\000-" # Uses: 10
+"edited=1" # Uses: 14
+"\001\000\021\000" # Uses: 7
+"\007\000\000\000" # Uses: 2
+"\000\016" # Uses: 11
+"4\000" # Uses: 8
+"\000\000\000\000" # Uses: 9
+"today" # Uses: 8
+"deliveet" # Uses: 9
+"friday" # Uses: 9
+"%--" # Uses: 10
+"\001\000\000\000\000\000\002=" # Uses: 11
+"with" # Uses: 4
+"\375\377\000\000" # Uses: 7
+"delcvery" # Uses: 7
+"\377\377\377\377\377\377\377\010" # Uses: 10
+"\377\377\377\377\377\377\377\003" # Uses: 8
+"0\000" # Uses: 6
+"\000c" # Uses: 3
+"\377\000" # Uses: 8
+"limit" # Uses: 5
+"order" # Uses: 6
+"\001a" # Uses: 6
+"\377\377\377\377\377\377\377%" # Uses: 3
+"\022\000\000\000\000\000\000\000" # Uses: 1
+"saturday" # Uses: 7
+"P\000\000\000\000\000\000\000" # Uses: 4
+"\000\000\000\000\000\000\000\015" # Uses: 3
+"\001\016" # Uses: 2
+"\377\377\377\020" # Uses: 0
+"\005\000\000\000\000\000\000\000" # Uses: 5
+"\000\000\000\000\000\000\000@" # Uses: 1
+"\0005" # Uses: 0
+"wednesday" # Uses: 0
+"\377\377\020\000" # Uses: 2
+###### End of recommended dictionary. ######
+Done 10120 runs in 309 second(s)
+exit=0

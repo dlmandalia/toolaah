@@ -1,0 +1,74 @@
+date: 2026-11-28T16:37:21Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS (WSL2)
+node: v22.23.5 npm: 10.9.9
+commit: dbbda02
+note: toolaah-ui at dbbda02 copied to ext4 (~/u194) and installed with npm ci from the same lockfile. In the /mnt/c worktree
+      vitest's fixed 60 s worker-start timeout expired under host load ~45; see build.md.
+
+$ npm --prefix toolaah-ui test -- allotment
+
+> toolaah-ui@0.1.0 test
+> vitest run allotment
+
+
+ RUN  v5.1.2 /home/dipen/u194/toolaah-ui
+
+
+ Test Files  1 passed (1)
+      Tests  30 passed (30)
+   Start at  16:37:22
+   Duration  1.97s (tests 54%, environment 31%, import 13%, transform 2%)
+
+exit=0
+
+$ npm --prefix toolaah-ui run build
+
+> toolaah-ui@0.1.0 build
+> vite build
+
+vite v7.3.8 building client environment for production...
+transforming...
+✓ 28 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                  0.32 kB │ gzip:  0.23 kB
+dist/assets/index-D8gIruiX.js  222.60 kB │ gzip: 69.33 kB
+✓ built in 1.68s
+exit=0
+
+$ (cd toolaah-ui && npx tsc --noEmit -p tests/allotment)
+exit=0
+
+$ npm --prefix toolaah-ui test -- allotment --reporter=verbose   (same run, test names listed)
+ ✓ tests/allotment/allotment.test.tsx > AT-FR-84-a > keeps the server's pinned bar marked after a re-run 182ms
+ ✓ tests/allotment/allotment.test.tsx > AT-FR-112-a > sends a valid xlsx once as the raw body and shows its plan 32ms
+ ✓ tests/allotment/allotment.test.tsx > AT-FR-112-a > refuses a non-xlsx file with a message and no call 19ms
+ ✓ tests/allotment/allotment.test.tsx > AT-FR-112-a > accepts the extension in any case 26ms
+ ✓ tests/allotment/allotment.test.tsx > AT-FR-112-a > refuses an xlsx over 10 MB with a message and no call 16ms
+ ✓ tests/allotment/allotment.test.tsx > AT-FR-115-a > shows one row per party with its own file and downloads only that file 27ms
+ ✓ tests/allotment/allotment.test.tsx > AT-FR-115-a > shows a download error on its own row only 19ms
+ ✓ tests/allotment/allotment.test.tsx > AT-FR-115-a > shows an empty state for no files 10ms
+ ✓ tests/allotment/allotment.test.tsx > AT-FR-116-a > never sends: no send or yes control, and buttons only download 25ms
+ ✓ tests/allotment/allotment.test.tsx > allotment_implements_port_against_mock > submits the exact body once with a key, even on double click 51ms
+ ✓ tests/allotment/allotment.test.tsx > allotment_implements_port_against_mock > reuses the key on Retry and makes a new one after an edit 61ms
+ ✓ tests/allotment/allotment.test.tsx > allotment_implements_port_against_mock > reuses the upload key and file on Retry 22ms
+ ✓ tests/allotment/allotment.test.tsx > allotment_implements_port_against_mock > shows a running job and makes no further call 28ms
+ ✓ tests/allotment/allotment.test.tsx > allotment_implements_port_against_mock > shows an in-progress replay without an id 27ms
+ ✓ tests/allotment/allotment.test.tsx > allotment_implements_port_against_mock > shows field errors and makes no call for a bad form 24ms
+ ✓ tests/allotment/allotment.test.tsx > allotment_implements_port_against_mock > starts idle 11ms
+ ✓ tests/allotment/allotment.test.tsx > allotment_errors_typed_zero_writes > maps 401 to PROBLEM, keeps the plan, writes nothing 68ms
+ ✓ tests/allotment/allotment.test.tsx > allotment_errors_typed_zero_writes > maps 409 to PROBLEM, keeps the plan, writes nothing 58ms
+ ✓ tests/allotment/allotment.test.tsx > allotment_errors_typed_zero_writes > maps 413 to PROBLEM, keeps the plan, writes nothing 50ms
+ ✓ tests/allotment/allotment.test.tsx > allotment_errors_typed_zero_writes > maps 422 to PROBLEM, keeps the plan, writes nothing 54ms
+ ✓ tests/allotment/allotment.test.tsx > allotment_errors_typed_zero_writes > maps 500 to PROBLEM, keeps the plan, writes nothing 55ms
+ ✓ tests/allotment/allotment.test.tsx > allotment_errors_typed_zero_writes > maps 503 to PROBLEM, keeps the plan, writes nothing 50ms
+ ✓ tests/allotment/allotment.test.tsx > allotment_errors_typed_zero_writes > maps 504 to PROBLEM, keeps the plan, writes nothing 49ms
+ ✓ tests/allotment/allotment.test.tsx > allotment_errors_typed_zero_writes > maps network to NETWORK, keeps the plan, writes nothing 47ms
+ ✓ tests/allotment/allotment.test.tsx > allotment_errors_typed_zero_writes > maps bad shape to PLAN_SHAPE, keeps the plan, writes nothing 50ms
+ ✓ tests/allotment/allotment.test.tsx > allotment_errors_typed_zero_writes > maps non-problem 500 to UNEXPECTED_RESPONSE, keeps the plan, writes nothing 57ms
+ ✓ tests/allotment/allotment.test.tsx > allotment_errors_typed_zero_writes > maps a 202 with a bad body to UNEXPECTED_RESPONSE 1ms
+ ✓ tests/allotment/allotment.test.tsx > allotment_errors_typed_zero_writes > maps client-side file checks to VALIDATION 10ms
+ ✓ tests/allotment/allotment.test.tsx > parsePlan > accepts an empty plan and digit-string ids 1ms
+ ✓ tests/allotment/allotment.test.tsx > parsePlan > returns PLAN_SHAPE without throwing for bad bodies 4ms
+ Test Files  1 passed (1)
+      Tests  30 passed (30)

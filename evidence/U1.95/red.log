@@ -1,0 +1,48 @@
+date: 2026-11-28T16:45:48Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS (WSL2), node v22.23.5, npm 10.9.9
+checkout: 2470a0f (factory/109-u1-95-m32-ui) + tests/do/ written; toolaah-ui/src/screens/do/ absent
+where: native ext4 copy of /mnt/c/toolaah-wt/109-u1-95-m32-ui/toolaah-ui (npm ci --prefer-offline). The /mnt/c worktree itself timed out starting
+       vitest workers (60s START_TIMEOUT) while load average was ~38 from parallel jobs; see build.md.
+
+$ ls toolaah-ui/src/screens/do
+ls: cannot access 'src/screens/do': No such file or directory
+
+$ npm --prefix toolaah-ui test -- do
+
+> toolaah-ui@0.1.0 test
+> vitest run do
+
+
+ RUN  v5.1.2 /home/dipen/.toolaah-factory/tmp/109/ui-mirror
+
+ ❯ tests/do/do.test.tsx (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/do/do.test.tsx [ tests/do/do.test.tsx ]
+Error: Failed to resolve import "../../src/screens/do" from "tests/do/do.test.tsx". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /home/dipen/.toolaah-factory/tmp/109/ui-mirror/tests/do/do.test.tsx:3:59
+  2  |  import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+  3  |  import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+  4  |  import { DoScreen, callFile, callWrite, parseDoView } from "../../src/screens/do";
+     |                                                              ^
+  5  |  import {
+  6  |    CHECK_IDS,
+ ❯ TransformPluginContext._formatLog node_modules/vite/dist/node/chunks/config.js:29250:43
+ ❯ TransformPluginContext.error node_modules/vite/dist/node/chunks/config.js:29247:14
+ ❯ normalizeUrl node_modules/vite/dist/node/chunks/config.js:27370:18
+ ❯ node_modules/vite/dist/node/chunks/config.js:27428:32
+ ❯ TransformPluginContext.transform node_modules/vite/dist/node/chunks/config.js:27396:4
+ ❯ EnvironmentPluginContainer.transform node_modules/vite/dist/node/chunks/config.js:29048:14
+ ❯ loadAndTransform node_modules/vite/dist/node/chunks/config.js:22914:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  16:45:51
+   Duration  1.29s (environment 99%, worker 1%)
+
+exit=1
