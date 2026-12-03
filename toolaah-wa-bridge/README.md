@@ -11,6 +11,7 @@ adds only a skeleton: no GOWA webhook, no queue, no business logic.
 - Live path / queue: M31 units (U1.83+ / U2.12)
 - `src/gen/`: M00 codegen (U0.10) — never hand-edit
 - `src/live/index.ts`: slot stub from U0.9 §2
+- `src/outbox_send/booking_send_hook.ts`: CR-031 (U1.85); `src/send_log/`: U2.49
 
 ## outbox_send hooks
 
