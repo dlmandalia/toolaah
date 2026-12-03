@@ -9,8 +9,10 @@ mod db {
     use std::time::Duration;
 
     use sqlx::{AssertSqlSafe, Connection, PgConnection};
-    use toolaah_db::db::{DbConfig, Param, PgDb, TxOpts};
-    use toolaah_ports::{Clock, Db, Error, ErrorCode, IstDate, MockDb, MockTx, Mono, Tx, UtcTime};
+    use toolaah_db::db::{DbConfig, PgDb, TxOpts};
+    use toolaah_ports::{
+        Clock, Db, Error, ErrorCode, IstDate, MockDb, MockTx, Mono, Param, Tx, UtcTime,
+    };
 
     /// Real-time test clock on tokio's timer; production uses `toolaah_clock::SystemClock`.
     struct TestClock {
@@ -113,6 +115,10 @@ mod db {
             )
         }
 
+        fn count_sql(&self) -> &'static str {
+            Box::leak(format!("SELECT count(*) FROM {}", self.table).into_boxed_str())
+        }
+
         async fn drop_table(mut self) {
             sqlx::raw_sql(AssertSqlSafe(format!(
                 "DROP TABLE IF EXISTS {}",
@@ -122,6 +128,10 @@ mod db {
             .await
             .unwrap();
         }
+    }
+
+    fn text(s: &'static str) -> Param {
+        Param::Text(s.into())
     }
 
     fn code<T>(r: Result<T, Error>) -> ErrorCode {
@@ -182,14 +192,23 @@ mod db {
         let insert = scratch.insert_sql();
         let clock = TestClock::shared();
 
-        // Committed through the port: the row is readable on the sync standby.
+        // Committed through the port (`Box<dyn Tx>`, CR-008): the row is readable on the sync standby.
         let db = PgDb::new(config(&env), clock.clone()).unwrap();
-        let mut tx = db.begin_with(db.default_opts()).await.unwrap();
-        tx.execute(insert, &[Param::I64(1), Param::Text("a")])
-            .await
-            .unwrap();
-        Box::new(tx).commit().await.unwrap();
+        let mut tx = db.tx().await.unwrap();
+        assert_eq!(
+            tx.execute(insert, &[Param::I64(1), text("a")])
+                .await
+                .unwrap(),
+            1
+        );
+        tx.commit().await.unwrap();
         assert_eq!(scratch.count().await, 1);
+        let mut tx = db.tx().await.unwrap();
+        assert_eq!(
+            tx.fetch_i64(scratch.count_sql(), &[]).await.unwrap(),
+            Some(1)
+        );
+        drop(tx);
         if let Some(standby) = &env.standby_url {
             let mut sb = PgConnection::connect(standby).await.unwrap();
             let n: i64 = sqlx::query_scalar(AssertSqlSafe(format!(
@@ -225,7 +244,7 @@ mod db {
         // Dropped without commit: rolled back.
         let mut tx = db.begin_with(db.default_opts()).await.unwrap();
         for id in 1..=3 {
-            tx.execute(insert, &[Param::I64(id), Param::Text("x")])
+            tx.execute(insert, &[Param::I64(id), text("x")])
                 .await
                 .unwrap();
         }
@@ -234,10 +253,10 @@ mod db {
 
         // Statement error mid-write: nothing it wrote is ever committed.
         let mut tx = db.begin_with(db.default_opts()).await.unwrap();
-        tx.execute(insert, &[Param::I64(1), Param::Text("x")])
+        tx.execute(insert, &[Param::I64(1), text("x")])
             .await
             .unwrap();
-        let dup = tx.execute(insert, &[Param::I64(1), Param::Text("y")]).await;
+        let dup = tx.execute(insert, &[Param::I64(1), text("y")]).await;
         assert_eq!(code(dup), ErrorCode::Internal);
         assert!(Box::new(tx).commit().await.is_err());
         assert_eq!(scratch.count().await, 0);
@@ -314,7 +333,7 @@ mod db {
             acquire_timeout: Duration::from_millis(250),
         };
         let mut tx = db.begin_with(short).await.unwrap();
-        tx.execute(insert, &[Param::I64(7), Param::Text("h")])
+        tx.execute(insert, &[Param::I64(7), text("h")])
             .await
             .unwrap();
         assert_eq!(code(Box::new(tx).commit().await), ErrorCode::Held);

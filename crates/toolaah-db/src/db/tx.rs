@@ -10,7 +10,7 @@ use sqlx::pool::PoolConnection;
 use sqlx::postgres::PgArguments;
 use sqlx::query::Query;
 use sqlx::{Postgres, Row, SqlSafeStr, Transaction};
-use toolaah_ports::{Clock, Error, ErrorCode, Mono, Tx};
+use toolaah_ports::{Clock, Error, ErrorCode, Mono, Param, Tx};
 
 use super::error::map;
 
@@ -21,17 +21,6 @@ pub struct TxOpts {
     pub deadline: Mono,
     /// Writes pool acquire timeout (claim path <= 250 ms, other writes 1 s).
     pub acquire_timeout: Duration,
-}
-
-/// One bound statement parameter.
-#[derive(Clone, Copy, Debug)]
-pub enum Param<'a> {
-    /// `bigint`.
-    I64(i64),
-    /// `text`.
-    Text(&'a str),
-    /// `boolean`.
-    Bool(bool),
 }
 
 /// Open write txn. Dropping it without `commit` rolls back; after a statement error it never commits.
@@ -69,19 +58,15 @@ impl PgTx {
         })
     }
 
-    /// Runs one statement with bound parameters; returns the affected row count.
-    pub async fn execute(&mut self, sql: &'static str, params: &[Param<'_>]) -> Result<u64, Error> {
+    /// `Tx::execute`: one statement with bound parameters; returns the affected row count.
+    async fn run(&mut self, sql: &'static str, params: &[Param]) -> Result<u64, Error> {
         self.usable()?;
         let r = bind(sqlx::query(sql), params).execute(&mut *self.tx).await;
         self.track(r).map(|done| done.rows_affected())
     }
 
-    /// Runs one query with bound parameters; returns column 0 of the first row as `bigint`.
-    pub async fn fetch_i64(
-        &mut self,
-        sql: &'static str,
-        params: &[Param<'_>],
-    ) -> Result<Option<i64>, Error> {
+    /// `Tx::fetch_i64`: one query with bound parameters; returns column 0 of the first row as `bigint`.
+    async fn fetch(&mut self, sql: &'static str, params: &[Param]) -> Result<Option<i64>, Error> {
         self.usable()?;
         let r = bind(sqlx::query(sql), params)
             .fetch_optional(&mut *self.tx)
@@ -140,12 +125,12 @@ impl PgTx {
 
 fn bind<'q>(
     mut q: Query<'q, Postgres, PgArguments>,
-    params: &[Param<'_>],
+    params: &[Param],
 ) -> Query<'q, Postgres, PgArguments> {
     for p in params {
         q = match *p {
             Param::I64(v) => q.bind(v),
-            Param::Text(v) => q.bind(v),
+            Param::Text(ref v) => q.bind(v.as_ref()),
             Param::Bool(v) => q.bind(v),
         };
     }
@@ -172,5 +157,31 @@ impl Tx for PgTx {
         Self: 'async_trait,
     {
         Box::pin((*self).commit_detached())
+    }
+
+    fn execute<'life0, 'life1, 'async_trait>(
+        &'life0 mut self,
+        sql: &'static str,
+        params: &'life1 [Param],
+    ) -> Pin<Box<dyn Future<Output = Result<u64, Error>> + Send + 'async_trait>>
+    where
+        'life0: 'async_trait,
+        'life1: 'async_trait,
+        Self: 'async_trait,
+    {
+        Box::pin(self.run(sql, params))
+    }
+
+    fn fetch_i64<'life0, 'life1, 'async_trait>(
+        &'life0 mut self,
+        sql: &'static str,
+        params: &'life1 [Param],
+    ) -> Pin<Box<dyn Future<Output = Result<Option<i64>, Error>> + Send + 'async_trait>>
+    where
+        'life0: 'async_trait,
+        'life1: 'async_trait,
+        Self: 'async_trait,
+    {
+        Box::pin(self.fetch(sql, params))
     }
 }

@@ -27,4 +27,4 @@ mod tx;
 pub use lock_order::{LOCK_ORDER, check_lock_order};
 pub use pool::{ClassConfig, DbConfig, PgDb};
 pub use quorum::QuorumCache;
-pub use tx::{Param, PgTx, TxOpts};
+pub use tx::{PgTx, TxOpts};
