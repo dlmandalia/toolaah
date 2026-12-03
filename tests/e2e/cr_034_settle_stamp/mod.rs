@@ -9,5 +9,9 @@
 //! the wiring rules (settle only; never handover, initial short or carry).
 //! The golden SQL text is `tests/golden/cr-034/settle_closed_short_stamp.sql`.
 
+// The `Error` shape is fixed by 04-lld/00-error-codes §1, so result_large_err
+// fires on the `Tx` double in `tests.rs`; allowed here so that file stays as
+// written.
 #[cfg(test)]
+#[allow(clippy::result_large_err)]
 mod tests;
