@@ -1,0 +1,28 @@
+
+ RUN  v5.1.2 /home/dipen/.toolaah-factory/ui-mirror/100-probe
+
+ ✓ tests/shell/toast_host.test.tsx > toast_host > toast_host: #toast is hidden, shows the text, then hides after 4500 ms 108ms
+ ✓ tests/shell/dialog_host.test.tsx > dialog_host > dialog_host: opens content inside dialog#modal > #modalBody and closes it 110ms
+ ✓ tests/shell/shell_frame.test.tsx > shell_frame > shell_frame: renders the prototype frame elements, ids, classes, text and ARIA 117ms
+ ✓ tests/shell/shell_frame.test.tsx > shell_frame > shell_frame: date line uses the prototype format in Asia/Kolkata 1ms
+ ✓ tests/shell/shell_frame.test.tsx > shell_frame > shell_frame: stylesheet is the prototype's two <style> blocks verbatim, in order 7ms
+ ✓ tests/shell/shell_frame.test.tsx > shell_frame > shell_frame: shared components use the prototype classes 15ms
+ ✓ tests/shell/AT-FR-4-a.test.tsx > AT-FR-4-a > AT-FR-4-a: with no user or role, every nav item and + New booking is present and enabled 132ms
+ ✓ tests/shell/AT-FR-4-a.test.tsx > AT-FR-4-a > AT-FR-4-a: no role, permission or isAdmin checks in src/shell or src/components 5ms
+ ✓ tests/shell/shell_errors_typed_zero_writes.test.tsx > shell_errors_typed_zero_writes > shell_errors_typed_zero_writes: typed error union and messages 12ms
+ ✓ tests/shell/shell_errors_typed_zero_writes.test.tsx > shell_errors_typed_zero_writes > shell_errors_typed_zero_writes: unknown route shows not_found in #content; nav still works 187ms
+ ✓ tests/shell/shell_errors_typed_zero_writes.test.tsx > shell_errors_typed_zero_writes > shell_errors_typed_zero_writes: throwing screen shows screen_failed in #content; nav still works 108ms
+ ✓ tests/shell/AT-FR-1-a.test.tsx > AT-FR-1-a > AT-FR-1-a: clicking through all eleven destinations makes zero network calls 360ms
+ ✓ tests/shell/AT-FR-1-a.test.tsx > AT-FR-1-a > AT-FR-1-a: no login, password or browser storage in src/shell or src/components 5ms
+ ✓ tests/shell/shell_implements_port_against_mock.test.tsx > shell_implements_port_against_mock > shell_implements_port_against_mock: opens on Overview 171ms
+ ✓ tests/shell/shell_implements_port_against_mock.test.tsx > shell_implements_port_against_mock > shell_implements_port_against_mock: each nav click shows its mock and updates the header 302ms
+ ✓ tests/shell/shell_implements_port_against_mock.test.tsx > shell_implements_port_against_mock > shell_implements_port_against_mock: an empty screen map shows the placeholder everywhere 203ms
+ ✓ tests/shell/shell_implements_port_against_mock.test.tsx > shell_implements_port_against_mock > shell_implements_port_against_mock: a requested route opens that destination 17ms
+ ✓ tests/shell/shell_implements_port_against_mock.test.tsx > shell_implements_port_against_mock > shell_implements_port_against_mock: + New booking calls the handler, and is inert without one 60ms
+ ✓ tests/shell/shell_implements_port_against_mock.test.tsx > shell_implements_port_against_mock > shell_implements_port_against_mock: nav items are native buttons reachable by keyboard 20ms
+
+ Test Files  7 passed (7)
+      Tests  19 passed (19)
+   Start at  13:56:40
+   Duration  4.00s (environment 50%, import 24%, transform 16%, tests 10%, worker 1%)
+

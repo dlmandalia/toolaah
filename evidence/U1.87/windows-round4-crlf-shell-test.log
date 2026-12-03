@@ -1,0 +1,28 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90mC:/Users/dipen/AppData/Local/Temp/u187-r4[39m
+
+ [32m✓[39m tests/shell/toast_host.test.tsx[2m > [22mtoast_host[2m > [22mtoast_host: #toast is hidden, shows the text, then hides after 4500 ms[32m 99[2mms[22m[39m
+ [32m✓[39m tests/shell/dialog_host.test.tsx[2m > [22mdialog_host[2m > [22mdialog_host: opens content inside dialog#modal > #modalBody and closes it[32m 154[2mms[22m[39m
+ [32m✓[39m tests/shell/shell_frame.test.tsx[2m > [22mshell_frame[2m > [22mshell_frame: renders the prototype frame elements, ids, classes, text and ARIA[32m 120[2mms[22m[39m
+ [32m✓[39m tests/shell/shell_frame.test.tsx[2m > [22mshell_frame[2m > [22mshell_frame: date line uses the prototype format in Asia/Kolkata[32m 1[2mms[22m[39m
+ [32m✓[39m tests/shell/shell_frame.test.tsx[2m > [22mshell_frame[2m > [22mshell_frame: stylesheet is the prototype's two <style> blocks verbatim, in order[32m 3[2mms[22m[39m
+ [32m✓[39m tests/shell/shell_frame.test.tsx[2m > [22mshell_frame[2m > [22mshell_frame: shared components use the prototype classes[32m 8[2mms[22m[39m
+ [32m✓[39m tests/shell/shell_errors_typed_zero_writes.test.tsx[2m > [22mshell_errors_typed_zero_writes[2m > [22mshell_errors_typed_zero_writes: typed error union and messages[32m 18[2mms[22m[39m
+ [32m✓[39m tests/shell/AT-FR-4-a.test.tsx[2m > [22mAT-FR-4-a[2m > [22mAT-FR-4-a: with no user or role, every nav item and + New booking is present and enabled[32m 135[2mms[22m[39m
+ [32m✓[39m tests/shell/AT-FR-4-a.test.tsx[2m > [22mAT-FR-4-a[2m > [22mAT-FR-4-a: no role, permission or isAdmin checks in src/shell or src/components[32m 27[2mms[22m[39m
+ [32m✓[39m tests/shell/shell_errors_typed_zero_writes.test.tsx[2m > [22mshell_errors_typed_zero_writes[2m > [22mshell_errors_typed_zero_writes: unknown route shows not_found in #content; nav still works[32m 157[2mms[22m[39m
+ [32m✓[39m tests/shell/shell_errors_typed_zero_writes.test.tsx[2m > [22mshell_errors_typed_zero_writes[2m > [22mshell_errors_typed_zero_writes: throwing screen shows screen_failed in #content; nav still works[32m 80[2mms[22m[39m
+ [32m✓[39m tests/shell/AT-FR-1-a.test.tsx[2m > [22mAT-FR-1-a[2m > [22mAT-FR-1-a: clicking through all eleven destinations makes zero network calls[32m 296[2mms[22m[39m
+ [32m✓[39m tests/shell/AT-FR-1-a.test.tsx[2m > [22mAT-FR-1-a[2m > [22mAT-FR-1-a: no login, password or browser storage in src/shell or src/components[32m 15[2mms[22m[39m
+ [32m✓[39m tests/shell/shell_implements_port_against_mock.test.tsx[2m > [22mshell_implements_port_against_mock[2m > [22mshell_implements_port_against_mock: opens on Overview[32m 108[2mms[22m[39m
+ [32m✓[39m tests/shell/shell_implements_port_against_mock.test.tsx[2m > [22mshell_implements_port_against_mock[2m > [22mshell_implements_port_against_mock: each nav click shows its mock and updates the header[32m 227[2mms[22m[39m
+ [32m✓[39m tests/shell/shell_implements_port_against_mock.test.tsx[2m > [22mshell_implements_port_against_mock[2m > [22mshell_implements_port_against_mock: an empty screen map shows the placeholder everywhere[32m 113[2mms[22m[39m
+ [32m✓[39m tests/shell/shell_implements_port_against_mock.test.tsx[2m > [22mshell_implements_port_against_mock[2m > [22mshell_implements_port_against_mock: a requested route opens that destination[32m 13[2mms[22m[39m
+ [32m✓[39m tests/shell/shell_implements_port_against_mock.test.tsx[2m > [22mshell_implements_port_against_mock[2m > [22mshell_implements_port_against_mock: + New booking calls the handler, and is inert without one[32m 48[2mms[22m[39m
+ [32m✓[39m tests/shell/shell_implements_port_against_mock.test.tsx[2m > [22mshell_implements_port_against_mock[2m > [22mshell_implements_port_against_mock: nav items are native buttons reachable by keyboard[32m 28[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m7 passed[39m[22m[90m (7)[39m
+[2m      Tests [22m [1m[32m19 passed[39m[22m[90m (19)[39m
+[2m   Start at [22m 19:28:05
+[2m   Duration [22m 20.32s[2m (environment 66%, import 28%, transform 5%, tests 1%)[22m
+

@@ -1,0 +1,14 @@
+# Linux (WSL2 Ubuntu, node v22.23.5), run 2026-11-28 in an identical copy of toolaah-ui + design/prototype on ext4 (<linux-mirror> = ~/.toolaah-factory/tmp/100/mirror); see defects.md section 4.
+
+> toolaah-ui@0.1.0 build
+> vite build
+
+vite v7.3.8 building client environment for production...
+transforming...
+✓ 28 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                  0.32 kB │ gzip:  0.23 kB
+dist/assets/index-D8gIruiX.js  222.60 kB │ gzip: 69.33 kB
+✓ built in 27.78s
+exit=0
