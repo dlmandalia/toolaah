@@ -1,0 +1,30 @@
+date: 2026-12-03T19:43:34Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS (WSL2, ext4 worktree /home/dipen/toolaah-wt/242-cr-038-u1-41)
+commit: 2b31ce6 + uncommitted revert test closed_short_stamp_not_set_on_short_final (src/extra_short/mod.rs still calls stamp_closed_short)
+(cargo 'Compiling' progress lines are omitted in this log)
+# RED
+$ cargo test -p toolaah-delivery --locked --test extra_short closed_short_stamp_not_set_on_short_final
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.75s
+     Running tests/extra_short/main.rs (target/debug/build/toolaah-delivery/222dd49895afac53/out/extra_short-222dd49895afac53)
+
+running 1 test
+test closed_short_stamp::closed_short_stamp_not_set_on_short_final ... FAILED
+
+failures:
+
+---- closed_short_stamp::closed_short_stamp_not_set_on_short_final stdout ----
+
+thread 'closed_short_stamp::closed_short_stamp_not_set_on_short_final' (2008094) panicked at crates/toolaah-delivery/tests/extra_short/closed_short_stamp.rs:39:9:
+assertion `left == right` failed: Buy
+  left: Some(1)
+ right: None
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    closed_short_stamp::closed_short_stamp_not_set_on_short_final
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p toolaah-delivery --test extra_short`
+exit=101
