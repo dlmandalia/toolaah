@@ -28,6 +28,7 @@ fn bind<'q>(
 }
 
 /// Runs one statement inside an open Postgres transaction.
+#[allow(clippy::result_large_err)]
 pub async fn execute(
     tx: &mut Transaction<'_, Postgres>,
     sql: &'static str,
