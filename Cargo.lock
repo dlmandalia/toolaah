@@ -3976,6 +3976,12 @@ dependencies = [
 [[package]]
 name = "toolaah-e2e"
 version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "toolaah-delivery",
+ "toolaah-ports",
+ "toolaah-types",
+]
 
 [[package]]
 name = "toolaah-excess"
