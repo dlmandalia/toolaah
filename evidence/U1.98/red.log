@@ -1,0 +1,87 @@
+date: 2026-11-28T06:11:38Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS (WSL2)
+node: v22.23.5  npm: 10.9.9
+cwd: /home/dipen/.toolaah-factory/tmp/111/ui-mirror
+checkout: 890761f (factory/111-u1-98-m32-ui), tests only, before toolaah-ui/src/screens/dashboard/ existed; run in an ext4 mirror of the worktree because /mnt/c vitest workers time out under load 40+
+
+$ npm --prefix toolaah-ui test -- dashboard
+
+> toolaah-ui@0.1.0 test
+> vitest run dashboard
+
+
+ RUN  v5.1.2 /home/dipen/.toolaah-factory/tmp/111/ui-mirror/toolaah-ui
+
+ ❯ tests/dashboard/at_fr_33_a.test.tsx (0 test)
+ ❯ tests/dashboard/dashboard_implements_port_against_mock.test.tsx (0 test)
+ ❯ tests/dashboard/dashboard_errors_typed_zero_writes.test.tsx (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/dashboard/at_fr_33_a.test.tsx [ tests/dashboard/at_fr_33_a.test.tsx ]
+Error: Failed to resolve import "../../src/screens/dashboard" from "tests/dashboard/at_fr_33_a.test.tsx". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /home/dipen/.toolaah-factory/tmp/111/ui-mirror/toolaah-ui/tests/dashboard/at_fr_33_a.test.tsx:3:32
+  2  |  import { cleanup, render, screen } from "@testing-library/react";
+  3  |  import { afterEach, describe, expect, it, vi } from "vitest";
+  4  |  import { DashboardScreen } from "../../src/screens/dashboard";
+     |                                   ^
+  5  |  import { DASHBOARD_FIXTURE, PAGE_1, PAGE_2 } from "./fixture";
+  6  |  import { bodyRows, fixtureSum } from "./helpers";
+ ❯ TransformPluginContext._formatLog node_modules/vite/dist/node/chunks/config.js:29250:43
+ ❯ TransformPluginContext.error node_modules/vite/dist/node/chunks/config.js:29247:14
+ ❯ normalizeUrl node_modules/vite/dist/node/chunks/config.js:27370:18
+ ❯ node_modules/vite/dist/node/chunks/config.js:27428:32
+ ❯ TransformPluginContext.transform node_modules/vite/dist/node/chunks/config.js:27396:4
+ ❯ EnvironmentPluginContainer.transform node_modules/vite/dist/node/chunks/config.js:29048:14
+ ❯ loadAndTransform node_modules/vite/dist/node/chunks/config.js:22914:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  tests/dashboard/dashboard_errors_typed_zero_writes.test.tsx [ tests/dashboard/dashboard_errors_typed_zero_writes.test.tsx ]
+Error: Failed to resolve import "../../src/screens/dashboard" from "tests/dashboard/dashboard_errors_typed_zero_writes.test.tsx". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /home/dipen/.toolaah-factory/tmp/111/ui-mirror/toolaah-ui/tests/dashboard/dashboard_errors_typed_zero_writes.test.tsx:3:68
+  2  |  import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+  3  |  import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+  4  |  import { callDashboard, DashboardScreen } from "../../src/screens/dashboard";
+     |                                                  ^
+  5  |  import { PAGE_1 } from "./fixture";
+  6  |  const problem = (status, code) => ({
+ ❯ TransformPluginContext._formatLog node_modules/vite/dist/node/chunks/config.js:29250:43
+ ❯ TransformPluginContext.error node_modules/vite/dist/node/chunks/config.js:29247:14
+ ❯ normalizeUrl node_modules/vite/dist/node/chunks/config.js:27370:18
+ ❯ node_modules/vite/dist/node/chunks/config.js:27428:32
+ ❯ TransformPluginContext.transform node_modules/vite/dist/node/chunks/config.js:27396:4
+ ❯ EnvironmentPluginContainer.transform node_modules/vite/dist/node/chunks/config.js:29048:14
+ ❯ loadAndTransform node_modules/vite/dist/node/chunks/config.js:22914:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  tests/dashboard/dashboard_implements_port_against_mock.test.tsx [ tests/dashboard/dashboard_implements_port_against_mock.test.tsx ]
+Error: Failed to resolve import "../../src/screens/dashboard" from "tests/dashboard/dashboard_implements_port_against_mock.test.tsx". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /home/dipen/.toolaah-factory/tmp/111/ui-mirror/toolaah-ui/tests/dashboard/dashboard_implements_port_against_mock.test.tsx:10:7
+  8  |    fyOf,
+  9  |    parseDashboardPage
+  10 |  } from "../../src/screens/dashboard";
+     |          ^
+  11 |  import DefaultDashboardScreen from "../../src/screens/dashboard";
+  12 |  import { PAGE_1, PAGE_2 } from "./fixture";
+ ❯ TransformPluginContext._formatLog node_modules/vite/dist/node/chunks/config.js:29250:43
+ ❯ TransformPluginContext.error node_modules/vite/dist/node/chunks/config.js:29247:14
+ ❯ normalizeUrl node_modules/vite/dist/node/chunks/config.js:27370:18
+ ❯ node_modules/vite/dist/node/chunks/config.js:27428:32
+ ❯ TransformPluginContext.transform node_modules/vite/dist/node/chunks/config.js:27396:4
+ ❯ EnvironmentPluginContainer.transform node_modules/vite/dist/node/chunks/config.js:29048:14
+ ❯ loadAndTransform node_modules/vite/dist/node/chunks/config.js:22914:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  3 failed (3)
+      Tests  no tests
+   Start at  11:41:41
+   Duration  1.43s (environment 99%, worker 1%)
+
+exit=1
