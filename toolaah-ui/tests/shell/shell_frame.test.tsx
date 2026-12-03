@@ -45,7 +45,8 @@ describe("shell_frame", () => {
   it("shell_frame: stylesheet is the prototype's two <style> blocks verbatim, in order", () => {
     // factory/checks.sh runs this from a mirror of toolaah-ui/ only, so the prototype
     // is pinned by hash: sha256 of design/prototype/screens/index.html lines 3-5 (999b82d).
-    const css = read("../../src/shell/prototype.css");
+    // LF-normalised so a Windows autocrlf checkout hashes the same.
+    const css = read("../../src/shell/prototype.css").replace(/\r\n/g, "\n");
     expect(createHash("sha256").update(css).digest("hex")).toBe(
       "f77eefffe317b362f4cf5791e9c5b52234bbc00f2242e4b2c185faf8e63028b9",
     );
