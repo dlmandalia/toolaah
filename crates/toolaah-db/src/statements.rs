@@ -42,6 +42,7 @@ pub async fn execute(
 }
 
 /// Runs one query; returns column 0 of the first row as `bigint`.
+#[allow(clippy::result_large_err)]
 pub async fn fetch_i64(
     tx: &mut Transaction<'_, Postgres>,
     sql: &'static str,
