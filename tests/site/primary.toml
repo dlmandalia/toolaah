@@ -1,0 +1,24 @@
+# Fixed test DB URLs (03-hld-test.md §2, ADR-014). No secrets in this file.
+# Host-side clients (U1.1 etc.):
+#   TOOLAAH_TEST_DB_URL=postgres://toolaah_app@127.0.0.1:55432/toolaah_test
+#   TOOLAAH_TEST_DB_STANDBY_URL=postgres://toolaah_app@toolaah-postgres-standby:5432/toolaah_test
+#     (standby is not published; in-network only)
+#   TOOLAAH_TEST_DB_STANDBY_NAME=vps
+# Password comes from tests/.secrets/pg_app_password (not in the URL).
+# In-container password_file is /run/secrets/pg_app_password (Compose secret).
+
+role = "primary"
+site = "test"
+
+[db]
+url = "postgres://toolaah_app@toolaah-postgres:5432/toolaah_test"
+password_file = "/run/secrets/pg_app_password"
+mon_password_file = "/run/secrets/pg_mon_password"
+sync_mode = "vps"
+sync_standbys = ["vps"]
+lock_timeout_ms = 1000
+
+[db.pool]
+writes = 8
+reads = 6
+outbox = 2
