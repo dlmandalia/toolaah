@@ -20,7 +20,7 @@ use std::task::{Context, Poll, Waker};
 use async_trait::async_trait;
 use mockall::mock;
 use toolaah_delivery::extra_short::carry_settle_ask_hook::{AskOpen, CarrySettleAskHook};
-use toolaah_delivery::extra_short::closed_short_stamp::CLOSED_SHORT_STAMP_SQL;
+use toolaah_delivery::extra_short::closed_short_stamp::SETTLE_CLOSED_SHORT_STAMP_SQL;
 use toolaah_delivery::extra_short::{
     ExtraRates, ExtraShort, ExtraShortStore, Settlement, TradeRow,
 };
@@ -146,6 +146,8 @@ pub struct State {
     pub delivered: HashMap<TradeId, Qty>,
     /// `trade.closed_short_at` per trade (CR-034); a monotonic counter stands in for the time.
     pub closed_short_at: HashMap<TradeId, u64>,
+    /// `trade.short_closed_qty` in 1e-4 kg per trade, set with the stamp (CR-034); absent is 0.
+    pub short_closed_qty: HashMap<TradeId, i64>,
     /// OPEN `carry_settle` ask per trade, with its short qty (CR-035); at most one per trade.
     pub asks: HashMap<TradeId, Qty>,
 }
@@ -166,7 +168,8 @@ pub struct Faults {
 #[derive(Default)]
 struct Staged {
     saved: Vec<Settlement>,
-    stamps: HashMap<TradeId, u64>,
+    /// Settle stamps `(closed_short_at, short_closed_qty)`; each also bumps the trade version.
+    stamps: HashMap<TradeId, (u64, i64)>,
     asks: HashMap<TradeId, Qty>,
 }
 
@@ -219,11 +222,22 @@ impl Fake {
         self.committed().closed_short_at.get(&id).copied()
     }
 
-    /// Commits a stamp for `id` as if an earlier close had set it.
-    pub fn set_stamp(&self, id: TradeId, at: u64) {
+    /// The committed `short_closed_qty` of `id`, in 1e-4 kg.
+    pub fn short_closed_qty(&self, id: TradeId) -> Option<i64> {
+        self.committed().short_closed_qty.get(&id).copied()
+    }
+
+    /// The committed version of trade `id`.
+    pub fn version(&self, id: TradeId) -> Version {
+        self.committed().trades[&id].version
+    }
+
+    /// Commits a stamp and qty for `id` as if an earlier settle had set them.
+    pub fn set_stamp(&self, id: TradeId, at: u64, qty_e4: i64) {
         let mut s = self.shared.lock().unwrap();
         s.clock = s.clock.max(at);
         s.committed.closed_short_at.insert(id, at);
+        s.committed.short_closed_qty.insert(id, qty_e4);
     }
 
     /// The committed OPEN asks `(trade_id, short_qty)`, by trade id.
@@ -281,7 +295,12 @@ impl Tx for FakeTx {
             Some((g, writes)) if g == self.generation => writes,
             _ => Staged::default(),
         };
-        s.committed.closed_short_at.extend(staged.stamps);
+        for (id, (at, qty)) in staged.stamps {
+            s.committed.closed_short_at.insert(id, at);
+            s.committed.short_closed_qty.insert(id, qty);
+            let row = s.committed.trades.get_mut(&id).unwrap();
+            row.version = row.version.next().unwrap();
+        }
         s.committed.asks.extend(staged.asks);
         for w in staged.saved {
             let id = match &w {
@@ -296,9 +315,10 @@ impl Tx for FakeTx {
         Ok(())
     }
 
-    /// Runs only [`CLOSED_SHORT_STAMP_SQL`], with `WHERE closed_short_at IS NULL` semantics. Any other
-    /// statement on `closed_short_at` of a stamped trade is rejected, as `trg_trade_closed_short_immut`
-    /// does (04-lld/10-delta-v053-data.md §1).
+    /// Runs only [`SETTLE_CLOSED_SHORT_STAMP_SQL`], with `WHERE closed_short_at IS NULL` semantics on
+    /// the committed and the staged stamp. Any other statement on `closed_short_at` or
+    /// `short_closed_qty` of a stamped trade is rejected, as `trg_trade_closed_short_immut` does
+    /// (04-lld/10-delta-v053-data.md §1).
     async fn execute(&mut self, sql: &'static str, params: &[Param]) -> Result<u64, Error> {
         let mut s = self.shared.lock().unwrap();
         if let Some(e) = s.faults.stamp.clone() {
@@ -313,15 +333,17 @@ impl Tx for FakeTx {
         let id = TradeId::new(raw);
         let generation = self.generation;
         let staged = match s.staged.as_ref() {
-            Some((g, w)) if *g == generation => w.stamps.get(&id).copied(),
+            Some((g, w)) if *g == generation => w.stamps.get(&id).map(|(at, _)| *at),
             _ => None,
         };
         let current = staged.or_else(|| s.committed.closed_short_at.get(&id).copied());
-        if sql != CLOSED_SHORT_STAMP_SQL {
-            if sql.contains("closed_short_at") && current.is_some() {
+        if sql != SETTLE_CLOSED_SHORT_STAMP_SQL {
+            if (sql.contains("closed_short_at") || sql.contains("short_closed_qty"))
+                && current.is_some()
+            {
                 return Err(Error::new(
                     ErrorCode::Internal,
-                    "P0001 trg_trade_closed_short_immut: closed_short_at is set once",
+                    "P0001 trg_trade_closed_short_immut: closed_short_at and short_closed_qty are set once",
                 ));
             }
             return Err(Error::new(
@@ -329,13 +351,19 @@ impl Tx for FakeTx {
                 "fake: unsupported statement",
             ));
         }
+        let Some(&Param::I64(qty)) = params.get(1) else {
+            return Err(Error::new(
+                ErrorCode::Internal,
+                "fake: $2 is not a quantity",
+            ));
+        };
         let rows = if current.is_some() || !s.committed.trades.contains_key(&id) {
             0
         } else {
             s.clock += 1;
             let at = s.clock;
             match s.staged.as_mut() {
-                Some((g, w)) if *g == generation => w.stamps.insert(id, at),
+                Some((g, w)) if *g == generation => w.stamps.insert(id, (at, qty)),
                 _ => return Err(Error::new(ErrorCode::Internal, "no open transaction")),
             };
             1
