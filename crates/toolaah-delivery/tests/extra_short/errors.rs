@@ -2,14 +2,13 @@
 
 use std::sync::Arc;
 
-use toolaah_delivery::extra_short::carry_settle_ask_hook::AskOpen;
-use toolaah_delivery::extra_short::{ExtraRates, ExtraShort, Settlement, TradeRow};
+use toolaah_delivery::extra_short::{ExtraRates, ExtraShort, TradeRow};
 use toolaah_ports::{Error, ErrorCode, Side, Tx, UnitQty};
 use toolaah_types::{Money, Qty, TradeId};
 
 use crate::{
-    Fake, Faults, MockAskHook, MockDb, MockStore, MockTx, R2, T1, assert_err, block_on, ctx, err,
-    kg, rates, trade,
+    Fake, Faults, MockDb, MockStore, MockTx, R2, T1, assert_err, block_on, ctx, err, kg, rates,
+    trade,
 };
 
 /// Runs one call on a fake holding `row`, asserts the code and that nothing committed changed.
@@ -60,9 +59,7 @@ fn extra_short_errors_typed_zero_writes() {
         store.expect_lock_trade().never();
         store.expect_extra_rates().never();
         store.expect_save().never();
-        let mut hook = MockAskHook::new();
-        hook.expect_open_ask().never();
-        let core = ExtraShort::new(store, Arc::new(db), Arc::new(hook));
+        let core = ExtraShort::new(store, Arc::new(db));
         let e = block_on(core.extra_short(&ctx(), T1, kg(v), true)).unwrap_err();
         assert_err(&e, ErrorCode::Validation, Some("delivered"));
     }
@@ -123,40 +120,23 @@ fn extra_short_errors_typed_zero_writes() {
         None,
     );
 
-    // Already settled after an earlier extra: no second save, no ask.
-    let fake = Fake::with_trade(buy(), rates(Some(R2)));
-    block_on(fake.core().extra_short(&ctx(), T1, kg(72_000), false)).unwrap();
-    assert_eq!(fake.saved().len(), 1);
-    let before = fake.committed();
-    for (again, again_final) in [(72_000, true), (68_000, true)] {
-        let e = block_on(fake.core().extra_short(&ctx(), T1, kg(again), again_final)).unwrap_err();
-        assert_err(&e, ErrorCode::Validation, Some("trade_id"));
-        assert!(
-            e.fields.iter().any(|f| f.rule == "already_settled"),
-            "{e:?}"
-        );
-        assert_eq!(fake.committed(), before);
+    // Already settled after an earlier extra, then after an earlier short: no second save.
+    for (first, is_final) in [(72_000, false), (68_000, true)] {
+        let fake = Fake::with_trade(buy(), rates(Some(R2)));
+        block_on(fake.core().extra_short(&ctx(), T1, kg(first), is_final)).unwrap();
+        assert_eq!(fake.saved().len(), 1);
+        let before = fake.committed();
+        for (again, again_final) in [(72_000, true), (68_000, true)] {
+            let e =
+                block_on(fake.core().extra_short(&ctx(), T1, kg(again), again_final)).unwrap_err();
+            assert_err(&e, ErrorCode::Validation, Some("trade_id"));
+            assert!(
+                e.fields.iter().any(|f| f.rule == "already_settled"),
+                "{e:?}"
+            );
+            assert_eq!(fake.committed(), before);
+        }
     }
-    assert!(fake.ask_calls().is_empty());
-
-    // A final short leaves the trade unsettled (CR-035), so a later extra still bills, and then settles.
-    let fake = Fake::with_trade(buy(), rates(Some(R2)));
-    block_on(fake.core().extra_short(&ctx(), T1, kg(68_000), true)).unwrap();
-    assert!(fake.saved().is_empty());
-    assert!(!fake.committed().trades[&T1].settled);
-    block_on(fake.core().extra_short(&ctx(), T1, kg(72_000), true)).unwrap();
-    let saved = fake.saved();
-    assert!(
-        matches!(saved.as_slice(), [Settlement::Extra(b)] if b.trade_id == T1),
-        "{saved:?}"
-    );
-    let before = fake.committed();
-    let e = block_on(fake.core().extra_short(&ctx(), T1, kg(68_000), true)).unwrap_err();
-    assert!(
-        e.fields.iter().any(|f| f.rule == "already_settled"),
-        "{e:?}"
-    );
-    assert_eq!(fake.committed(), before);
     let mut settled = buy();
     settled.settled = true;
     fake_case(
@@ -216,7 +196,22 @@ fn extra_short_errors_typed_zero_writes() {
         Some("rate"),
     );
 
-    // Overflow: huge extra at a huge rate.
+    // Short-final on an unpriced trade.
+    let mut unpriced = buy();
+    unpriced.rate = None;
+    fake_case(
+        "unpriced",
+        unpriced,
+        rates(Some(R2)),
+        no_faults,
+        T1,
+        kg(68_000),
+        true,
+        ErrorCode::Validation,
+        Some("rate"),
+    );
+
+    // Overflow: huge extra at a huge rate, and a huge short at a huge rate.
     let huge = ExtraRates {
         invoice_extra: Some(Money::from_paise(i64::MAX)),
         delivery_day: None,
@@ -233,6 +228,20 @@ fn extra_short_errors_typed_zero_writes() {
         Some("delivered"),
     );
     assert!(e.fields.iter().any(|f| f.rule == "overflow"), "{e:?}");
+    let mut big = buy();
+    big.qty = UnitQty::new(Qty::from_e4(i64::MAX), "kg");
+    big.rate = Some(Money::from_paise(i64::MAX));
+    fake_case(
+        "overflow short",
+        big,
+        rates(Some(R2)),
+        no_faults,
+        T1,
+        kg(1),
+        true,
+        ErrorCode::Validation,
+        Some("delivered"),
+    );
 
     // extra_rates fails: returned unchanged, no save.
     let e = fake_case(
@@ -264,7 +273,7 @@ fn extra_short_errors_typed_zero_writes() {
         assert_eq!(e, err(code));
     }
 
-    // commit fails after the ask opens: returned unchanged, no ask committed.
+    // commit fails: returned unchanged.
     let e = fake_case(
         "commit",
         buy(),
@@ -281,29 +290,27 @@ fn extra_short_errors_typed_zero_writes() {
     // Mocks: each failure stops the flow; later calls never run.
     let mock_case = |delivered: i64,
                      is_final: bool,
-                     setup: &dyn Fn(&mut MockStore, &mut MockTx, &mut MockAskHook),
+                     setup: &dyn Fn(&mut MockDb, &mut MockStore, &mut MockTx),
                      want: Error| {
         let mut db = MockDb::new();
         let mut store = MockStore::new();
         let mut tx = MockTx::new();
-        let mut hook = MockAskHook::new();
-        setup(&mut store, &mut tx, &mut hook);
+        setup(&mut db, &mut store, &mut tx);
         db.expect_tx()
             .return_once(move || Ok(Box::new(tx) as Box<dyn Tx>));
-        let core = ExtraShort::new(store, Arc::new(db), Arc::new(hook));
+        let core = ExtraShort::new(store, Arc::new(db));
         let e = block_on(core.extra_short(&ctx(), T1, kg(delivered), is_final)).unwrap_err();
         assert_eq!(e, want);
     };
-    // lock_trade error: no rates, no ask, no save, no commit.
+    // lock_trade error: no rates, no save, no commit.
     mock_case(
         72_000,
         true,
-        &|s, t, h| {
+        &|_, s, t| {
             s.expect_lock_trade()
                 .times(1)
                 .returning(|_, _| Err(err(ErrorCode::RetryExhausted)));
             s.expect_extra_rates().never();
-            h.expect_open_ask().never();
             s.expect_save().never();
             t.expect_commit().never();
         },
@@ -313,13 +320,12 @@ fn extra_short_errors_typed_zero_writes() {
     mock_case(
         72_000,
         true,
-        &|s, t, h| {
+        &|_, s, t| {
             s.expect_lock_trade()
                 .returning(|_, _| Ok(Some(trade(Side::Buy))));
             s.expect_extra_rates()
                 .times(1)
                 .returning(|_, _| Err(err(ErrorCode::Deadline)));
-            h.expect_open_ask().never();
             s.expect_save().never();
             t.expect_commit().never();
         },
@@ -327,15 +333,12 @@ fn extra_short_errors_typed_zero_writes() {
     );
     // save VERSION_STALE: no commit.
     mock_case(
-        72_000,
+        68_000,
         true,
-        &|s, t, h| {
+        &|_, s, t| {
             s.expect_lock_trade()
                 .returning(|_, _| Ok(Some(trade(Side::Buy))));
-            s.expect_extra_rates()
-                .times(1)
-                .returning(|_, _| Ok(rates(Some(R2))));
-            h.expect_open_ask().never();
+            s.expect_extra_rates().never();
             t.expect_execute().never();
             s.expect_save()
                 .times(1)
@@ -344,24 +347,7 @@ fn extra_short_errors_typed_zero_writes() {
         },
         err(ErrorCode::VersionStale),
     );
-    // open_ask error on a final short: returned unchanged, no save, no commit.
-    mock_case(
-        68_000,
-        true,
-        &|s, t, h| {
-            s.expect_lock_trade()
-                .returning(|_, _| Ok(Some(trade(Side::Buy))));
-            s.expect_extra_rates().never();
-            h.expect_open_ask()
-                .times(1)
-                .returning(|_, _, _, _| Err(err(ErrorCode::Deadline)));
-            t.expect_execute().never();
-            s.expect_save().never();
-            t.expect_commit().never();
-        },
-        err(ErrorCode::Deadline),
-    );
-    // Unknown, void, settled, basis: no ask, no save, no commit.
+    // Unknown, void, settled, unit, basis, unpriced: no save, no commit.
     for row in [
         None,
         Some(TradeRow {
@@ -376,6 +362,10 @@ fn extra_short_errors_typed_zero_writes() {
             rate_basis: Qty::from_e4(0),
             ..trade(Side::Buy)
         }),
+        Some(TradeRow {
+            rate: None,
+            ..trade(Side::Buy)
+        }),
     ] {
         let mut db = MockDb::new();
         let mut store = MockStore::new();
@@ -387,23 +377,18 @@ fn extra_short_errors_typed_zero_writes() {
         store.expect_lock_trade().return_once(move |_, _| Ok(row));
         store.expect_extra_rates().never();
         store.expect_save().never();
-        let mut hook = MockAskHook::new();
-        hook.expect_open_ask().never();
-        let core = ExtraShort::new(store, Arc::new(db), Arc::new(hook));
+        let core = ExtraShort::new(store, Arc::new(db));
         assert!(block_on(core.extra_short(&ctx(), T1, kg(68_000), true)).is_err());
     }
-    // commit error after the ask is returned unchanged.
+    // commit error is returned unchanged.
     mock_case(
         68_000,
         true,
-        &|s, t, h| {
+        &|_, s, t| {
             s.expect_lock_trade()
                 .returning(|_, _| Ok(Some(trade(Side::Buy))));
-            h.expect_open_ask()
-                .times(1)
-                .returning(|_, _, _, _| Ok(AskOpen::Opened));
             t.expect_execute().never();
-            s.expect_save().never();
+            s.expect_save().times(1).returning(|_, _, _| Ok(()));
             t.expect_commit()
                 .times(1)
                 .returning(|| Err(err(ErrorCode::Held)));

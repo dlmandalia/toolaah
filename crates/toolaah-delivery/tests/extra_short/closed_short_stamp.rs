@@ -1,5 +1,6 @@
-//! CR-034: `trade.closed_short_at` is stamped in the FR-56 short-close transaction, once, and never by
-//! another path (04-lld/10-delta-v053-data.md §1, R14).
+//! CR-034 hook `stamp_closed_short`: sets `trade.closed_short_at` once (04-lld/10-delta-v053-data.md §1,
+//! R14). CR-038: `extra_short` never stamps, the FR-56 short final included; only the FR-159 settle txn
+//! does (04-lld/10-delta-v053-txn.md §1).
 
 use std::sync::{Arc, Mutex};
 
@@ -71,14 +72,13 @@ fn closed_short_stamp_not_set_on_short_final() {
     }
 }
 
-/// (b) A stamp, save or commit fault leaves no credit and no stamp; the error comes back unchanged.
+/// (b) A save or commit fault leaves no credit and no stamp; the error comes back unchanged.
 #[test]
 fn closed_short_stamp_rolls_back_with_credit() {
-    for name in ["stamp", "save", "commit"] {
+    for name in ["save", "commit"] {
         let fake = Fake::with_trade(trade(Side::Buy), rates(Some(R2)));
         fake.faults(|f| {
             let slot = match name {
-                "stamp" => &mut f.stamp,
                 "save" => &mut f.save,
                 _ => &mut f.commit,
             };
@@ -91,57 +91,6 @@ fn closed_short_stamp_rolls_back_with_credit() {
         assert_eq!(fake.stamp(T1), None, "{name}");
         assert_eq!(fake.committed(), before, "{name}");
     }
-
-    // Mock: a stamp error stops the flow before `save` and `commit`.
-    let mut db = MockDb::new();
-    let mut store = MockStore::new();
-    let mut tx = MockTx::new();
-    tx.expect_execute()
-        .times(1)
-        .returning(|_, _| Err(err(ErrorCode::Deadline)));
-    tx.expect_commit().never();
-    db.expect_tx()
-        .return_once(move || Ok(Box::new(tx) as Box<dyn Tx>));
-    store
-        .expect_lock_trade()
-        .return_once(|_, _| Ok(Some(trade(Side::Buy))));
-    store.expect_save().never();
-    let core = ExtraShort::new(store, Arc::new(db));
-    let e = block_on(core.extra_short(&ctx(), T1, kg(68_000), true)).unwrap_err();
-    assert_eq!(e, err(ErrorCode::Deadline));
-}
-
-/// (c) A trade already stamped but not settled: the close goes on, the statement hits 0 rows and the
-/// stamp keeps its value.
-#[test]
-fn closed_short_stamp_already_set_is_noop() {
-    let fake = Fake::with_trade(trade(Side::Buy), rates(Some(R2)));
-    fake.set_stamp(T1, 7);
-    block_on(fake.core().extra_short(&ctx(), T1, kg(68_000), true)).unwrap();
-    assert_eq!(fake.saved().len(), 1);
-    assert_eq!(fake.stamp(T1), Some(7));
-    assert_eq!(
-        fake.executed(),
-        vec![(CLOSED_SHORT_STAMP_SQL, vec![Param::I64(T1.get())], 0)]
-    );
-
-    // Mock: 0 rows is not an error; `save` and `commit` still run.
-    let mut db = MockDb::new();
-    let mut store = MockStore::new();
-    let mut tx = MockTx::new();
-    tx.expect_execute().times(1).returning(|_, _| Ok(0));
-    tx.expect_commit().times(1).returning(|| Ok(()));
-    db.expect_tx()
-        .return_once(move || Ok(Box::new(tx) as Box<dyn Tx>));
-    store
-        .expect_lock_trade()
-        .return_once(|_, _| Ok(Some(trade(Side::Buy))));
-    store.expect_save().times(1).returning(|_, _, _| Ok(()));
-    let core = ExtraShort::new(store, Arc::new(db));
-    assert_eq!(
-        block_on(core.extra_short(&ctx(), T1, kg(68_000), true)),
-        Ok(())
-    );
 }
 
 /// (d) The hook twice, in one transaction and in two: the second call hits 0 rows, the stamp is unchanged.
@@ -209,15 +158,16 @@ fn closed_short_stamp_rewrite_rejected() {
     assert_eq!(block_on(stamp_closed_short(&mut tx, T1)), Ok(()));
 }
 
-/// (f) FR-55 extra, exact (final or not) and short-not-final never stamp.
+/// (f) No branch of `extra_short` stamps: FR-55 extra, exact and short, final or not (CR-038).
 #[test]
-fn closed_short_stamp_only_on_short_final() {
+fn closed_short_stamp_never_from_extra_short() {
     let cases = [
         (72_000, true),
         (72_000, false),
         (70_000, true),
         (70_000, false),
         (68_000, false),
+        (68_000, true),
     ];
     for (delivered, is_final) in cases {
         let fake = Fake::with_trade(trade(Side::Buy), rates(Some(R2)));
