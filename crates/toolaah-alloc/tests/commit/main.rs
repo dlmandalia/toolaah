@@ -5,6 +5,7 @@
 
 mod errors;
 mod fr85;
+mod package_qty_stamp_hook;
 mod port_mock;
 mod race;
 mod reject;

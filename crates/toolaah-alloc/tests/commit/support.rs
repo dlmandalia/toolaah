@@ -55,7 +55,8 @@ pub fn trade(id: i64, legal_entity: i64) -> SolveTrade {
     )
 }
 
-/// Snapshot builder: free bars `(id, weight, commodity, package)`, trades, pins.
+/// Snapshot builder: free bars `(id, weight, commodity, package)`, trades, pins. Each bar's
+/// `commodity_package_qty` is `Some(package)`; see `with_commodity_package` to override it.
 pub fn snapshot(
     trades: &[SolveTrade],
     bars: &[(i64, i64, CommodityId, Qty)],
@@ -73,6 +74,7 @@ pub fn snapshot(
             bar_id: BarId::new(id),
             commodity_id,
             package_qty,
+            commodity_package_qty: Some(package_qty),
         });
     }
     for &(bar, trade, commodity_id, package_qty) in pins {
@@ -83,6 +85,7 @@ pub fn snapshot(
             bar_id: BarId::new(bar),
             commodity_id,
             package_qty,
+            commodity_package_qty: Some(package_qty),
         });
     }
     RunSnapshot {
@@ -96,6 +99,14 @@ pub fn snapshot(
             })
             .collect(),
     }
+}
+
+/// Sets every bar's `commodity_package_qty` to `stamp`, as if `commodity.package_qty` read so.
+pub fn with_commodity_package(mut snap: RunSnapshot, stamp: Option<Qty>) -> RunSnapshot {
+    for meta in &mut snap.bars {
+        meta.commodity_package_qty = stamp;
+    }
+    snap
 }
 
 /// Silver GC-04a: bars 30.0351 and 30.0422 kg on trade 11 (legal co 501).
@@ -200,6 +211,7 @@ pub struct AllocRow {
     pub state: RowState,
     pub pinned: bool,
     pub delivery_date: IstDate,
+    pub package_qty: Option<Qty>,
 }
 
 /// Rows a COMMIT made visible.
@@ -289,6 +301,7 @@ impl FakeDb {
             state,
             pinned: false,
             delivery_date: RUN_DATE,
+            package_qty: None,
         });
     }
 
@@ -470,6 +483,7 @@ impl CommitStore for Conn {
                 state: RowState::Committed,
                 pinned: r.pinned,
                 delivery_date: r.delivery_date,
+                package_qty: r.package_qty,
             });
             saved.push(SavedAllocation {
                 alloc_id: id,

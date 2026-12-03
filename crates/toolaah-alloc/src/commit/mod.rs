@@ -13,6 +13,10 @@
 //! new allocation rows, post one M13 excess entry per row, append one M02 ledger event and commit.
 //! Any error drops the txn without commit, so an `Err` writes nothing.
 //!
+//! Before BEGIN, `package_qty_stamp_hook.rs` also stamps each new row's
+//! [`NewAllocation::package_qty`] from [`BarMeta::commodity_package_qty`], the commodity row as
+//! the snapshot read it (CR-036). A later commodity change does not touch a committed stamp.
+//!
 //! # Store seam
 //! [`CommitStore`] is the storage this step needs: `snapshot` (a read outside the txn) and `save`
 //! (insert in the caller's txn). It surfaces a 23505 on `allocation_bar_live_uq` as
@@ -35,6 +39,7 @@
 //! delegates to [`Committer::commit`] live outside this module.
 
 mod flow;
+mod package_qty_stamp_hook;
 mod store;
 
 pub use flow::Committer;
