@@ -2,15 +2,20 @@
  * M31 outbox unit (U1.85): long-poll `GET /wa/outbox`, send each item through GOWA,
  * then `POST /wa/outbox/{id}/ack` (contracts/openapi/paths/wa.yaml; WaBridge::outbox/ack).
  * Every dependency is injected. Errors come back as typed values (contracts/errors.toml);
- * nothing is thrown out of `pollOnce` or `run`.
+ * nothing is thrown out of `pollOnce` or `run`. `query_escalate` rows go only through
+ * `query_escalate_send_hook.ts` (CR-033).
  */
+
+// @ts-expect-error TS5097: node runs the .ts sources directly and tsconfig has no allowImportingTsExtensions.
+import { createQueryEscalateHook } from './query_escalate_send_hook.ts';
+import type { QueryEscalateDeps } from './query_escalate_send_hook.ts';
 
 /** `wait_ms` on every long-poll; the contract maximum (paths/wa.yaml). */
 export const WAIT_MS = 25000;
 /** Sends in flight per page (04-lld/01-budgets-edge.md row M31). */
 export const MAX_IN_FLIGHT = 16;
 
-const KINDS = ['reply', 'react', 'file', 'holding'] as const;
+const KINDS = ['reply', 'react', 'file', 'holding', 'query_escalate'] as const;
 export type WaOutboxKind = (typeof KINDS)[number];
 
 /** One outbox item (paths/wa.yaml `getWaOutbox` 200). */
@@ -23,6 +28,9 @@ export interface WaOutboxItem {
   emoji?: string;
   doc_ref?: string;
   claim_key?: string;
+  /** `query_escalate` only. */
+  attempt_no?: number;
+  lease_remaining_ms?: number;
 }
 
 export interface WaOutboxPage {
@@ -91,6 +99,8 @@ export interface OutboxSenderDeps {
   gowa: GowaSender;
   clock: WallClock;
   stamps: StampsLookup;
+  /** `/unknown`, `/fail` and the SendLog loader for `query_escalate`; without it those rows fail closed. */
+  queryEscalate?: QueryEscalateDeps;
 }
 
 export type PollResult =
@@ -117,13 +127,26 @@ export interface RunResult {
 export interface OutboxSender {
   pollOnce(cursor: string | null): Promise<PollResult>;
   run(opts: RunOptions): Promise<RunResult>;
+  /** Reports the open `query_escalate` log keys left by a restart; `run` calls it once. */
+  replay(): Promise<OutboxError[]>;
 }
 
 const VALIDATION = { code: 'VALIDATION', num: 1001 };
 const NOT_FOUND = 1003;
 const INTERNAL = { code: 'INTERNAL', num: 9001 };
 
-const ITEM_KEYS = new Set(['id', 'chat_jid', 'kind', 'reply_to', 'text', 'emoji', 'doc_ref', 'claim_key']);
+const ITEM_KEYS = new Set([
+  'id',
+  'chat_jid',
+  'kind',
+  'reply_to',
+  'text',
+  'emoji',
+  'doc_ref',
+  'claim_key',
+  'attempt_no',
+  'lease_remaining_ms',
+]);
 const PAGE_KEYS = new Set(['items', 'next_cursor']);
 
 const describe = (e: unknown): string => (e instanceof Error ? e.message : String(e));
@@ -147,6 +170,8 @@ const isObject = (v: unknown): v is Record<string, unknown> =>
 
 const isOptString = (v: unknown): boolean => v === undefined || typeof v === 'string';
 
+const isInt = (v: unknown): v is number => typeof v === 'number' && Number.isInteger(v);
+
 /** Returns why the item breaks the schema, or null when it is valid. */
 function itemProblem(v: unknown, i: number): string | null {
   if (!isObject(v)) return `items[${i}] is not an object`;
@@ -162,6 +187,14 @@ function itemProblem(v: unknown, i: number): string | null {
   if ((v.kind === 'reply' || v.kind === 'holding') && v.text === undefined) return `items[${i}] ${v.kind} needs text`;
   if (v.kind === 'react' && (v.emoji === undefined || v.reply_to === null)) return `items[${i}] react needs emoji and reply_to`;
   if (v.kind === 'file' && v.doc_ref === undefined) return `items[${i}] file needs doc_ref`;
+  if (v.kind !== 'query_escalate') {
+    if ('attempt_no' in v || 'lease_remaining_ms' in v) return `items[${i}] ${v.kind} takes no attempt_no or lease_remaining_ms`;
+    return null;
+  }
+  if (v.reply_to !== null) return `items[${i}] query_escalate needs reply_to null`;
+  if (typeof v.text !== 'string' || v.text === '') return `items[${i}] query_escalate needs non-empty text`;
+  if (!isInt(v.attempt_no) || v.attempt_no < 1) return `items[${i}].attempt_no must be an integer >= 1`;
+  if (!isInt(v.lease_remaining_ms)) return `items[${i}].lease_remaining_ms must be an integer`;
   return null;
 }
 
@@ -201,6 +234,12 @@ export function createOutboxSender(deps: OutboxSenderDeps): OutboxSender {
   const { core, gowa, clock, stamps } = deps;
   /** Ack bodies for confirmed sends whose ack failed, keyed by outbox id. */
   const pending = new Map<number, WaAck>();
+  const queryEscalate = createQueryEscalateHook({
+    ack: (id, body, key) => core.ack(id, body, key),
+    gowa,
+    clock,
+    deps: deps.queryEscalate,
+  });
 
   /** Acks one id; keeps it pending on failure, drops it on success or 404. */
   async function ack(id: number, body: WaAck): Promise<OutboxError | null> {
@@ -226,10 +265,24 @@ export function createOutboxSender(deps: OutboxSenderDeps): OutboxSender {
         return gowa.sendReact(item.chat_jid, quote ?? '', item.emoji ?? '');
       case 'file':
         return gowa.sendFile(item.chat_jid, item.doc_ref ?? '');
+      case 'query_escalate':
+        // Never sent here: `handle` routes it to sendQueryEscalate.
+        return { ok: false, message: 'query_escalate is sent only by its send hook' };
     }
   }
 
-  async function handle(item: WaOutboxItem): Promise<OutboxError | null> {
+  /** The only GOWA path for `query_escalate`; its ids never enter `pending`. */
+  function sendQueryEscalate(item: WaOutboxItem): Promise<OutboxError[]> {
+    return queryEscalate.send(item);
+  }
+
+  async function handle(item: WaOutboxItem): Promise<OutboxError[]> {
+    if (item.kind === 'query_escalate') return sendQueryEscalate(item);
+    const e = await handleGeneric(item);
+    return e ? [e] : [];
+  }
+
+  async function handleGeneric(item: WaOutboxItem): Promise<OutboxError | null> {
     const waiting = pending.get(item.id);
     if (waiting) return ack(item.id, waiting);
 
@@ -268,7 +321,7 @@ export function createOutboxSender(deps: OutboxSenderDeps): OutboxSender {
       chains.set(item.chat_jid, done);
       return done;
     });
-    return (await Promise.all(results)).filter((e): e is OutboxError => e !== null);
+    return (await Promise.all(results)).flat();
   }
 
   async function pollOnce(cursor: string | null): Promise<PollResult> {
@@ -277,6 +330,7 @@ export function createOutboxSender(deps: OutboxSenderDeps): OutboxSender {
       const e = await ack(id, body);
       if (e) errors.push(e);
     }
+    errors.push(...(await queryEscalate.retryReports()));
 
     let r: CoreResult<WaOutboxPage>;
     try {
@@ -293,22 +347,29 @@ export function createOutboxSender(deps: OutboxSenderDeps): OutboxSender {
     return { ok: true, cursor: r.value.next_cursor ?? cursor, errors };
   }
 
+  function replay(): Promise<OutboxError[]> {
+    return queryEscalate.replay();
+  }
+
   async function run({ signal, onErrors }: RunOptions): Promise<RunResult> {
+    const notify = (errors: OutboxError[]) => {
+      if (errors.length === 0 || !onErrors) return;
+      try {
+        onErrors(errors);
+      } catch {
+        // A faulty reporter must not stop the loop.
+      }
+    };
     let cursor: string | null = null;
+    if (!signal.aborted) notify(await replay());
     while (!signal.aborted) {
       const r = await pollOnce(cursor);
       if (!r.ok) return { cursor, error: r.error };
       cursor = r.cursor;
-      if (r.errors.length > 0 && onErrors) {
-        try {
-          onErrors(r.errors);
-        } catch {
-          // A faulty reporter must not stop the loop.
-        }
-      }
+      notify(r.errors);
     }
     return { cursor };
   }
 
-  return { pollOnce, run };
+  return { pollOnce, run, replay };
 }
