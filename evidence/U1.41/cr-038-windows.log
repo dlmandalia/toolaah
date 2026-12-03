@@ -1,6 +1,6 @@
-date: 2026-12-03T19:45:00Z
+date: 2026-12-03T23:17:04Z
 os: Microsoft Windows NT 10.0.26300.0 / Windows PowerShell 5.1.26100.10068
-commit: 48ce6ea (same tree as the Linux run)
+commit: ae658d6 (same tree as the Linux run)
 
 PS> where.exe cargo
 INFO: Could not find files for the given pattern(s).
@@ -13,7 +13,7 @@ WINDOWS-GAP: no Rust toolchain on Windows host
 
 PS> wsl -d Ubuntu --cd /home/dipen/toolaah-wt/242-cr-038-u1-41 -- bash -l /tmp/s242/win.sh
 $ cargo test -p toolaah-delivery --locked
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.09s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.42s
      Running unittests src/lib.rs (target/debug/build/toolaah-delivery/5d74540ff964c6f3/out/toolaah_delivery-5d74540ff964c6f3)
 
 running 0 tests
@@ -22,19 +22,29 @@ test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 
      Running tests/extra_short/main.rs (target/debug/build/toolaah-delivery/222dd49895afac53/out/extra_short-222dd49895afac53)
 
-running 10 tests
+running 20 tests
 test at_fr_56::extra_short_at_fr_56_a ... ok
 test at_fr_55::extra_short_at_fr_55_a ... ok
+test carry_settle_ask_hook::carry_settle_ask_double_tap_keeps_one ... ok
+test carry_settle_ask_hook::carry_settle_ask_fault_commits_nothing ... ok
+test carry_settle_ask_hook::carry_settle_ask_never_stamps ... ok
+test carry_settle_ask_hook::carry_settle_ask_not_called_off_final_short ... ok
+test carry_settle_ask_hook::carry_settle_ask_opened_on_unpriced_trade ... ok
+test carry_settle_ask_hook::carry_settle_ask_opened_on_final_short ... ok
 test closed_short_stamp::closed_short_stamp_not_written_by_handover ... ok
-test closed_short_stamp::closed_short_stamp_never_from_extra_short ... ok
-test closed_short_stamp::closed_short_stamp_rewrite_rejected ... ok
-test closed_short_stamp::closed_short_stamp_rolls_back_with_credit ... ok
-test closed_short_stamp::closed_short_stamp_second_call_hits_zero_rows ... ok
 test closed_short_stamp::closed_short_stamp_not_set_on_short_final ... ok
+test closed_short_stamp::settle_stamp_error_returned_unchanged ... ok
+test closed_short_stamp::closed_short_stamp_never_run_by_extra_short ... ok
+test closed_short_stamp::settle_stamp_first_call_commits_stamp_qty_version ... ok
+test closed_short_stamp::settle_stamp_pending_not_positive_is_internal ... ok
+test closed_short_stamp::settle_stamp_exact_sql_and_params ... ok
+test closed_short_stamp::settle_stamp_rollback_leaves_nothing ... ok
+test closed_short_stamp::settle_stamp_second_settle_returns_false ... ok
 test port::extra_short_implements_port_against_mock ... ok
+test closed_short_stamp::settle_stamp_rewrite_rejected ... ok
 test errors::extra_short_errors_typed_zero_writes ... ok
 
-test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
      Running tests/handover/main.rs (target/debug/build/toolaah-delivery/8ddb220cebf6e0bf/out/handover-8ddb220cebf6e0bf)
 
