@@ -190,3 +190,83 @@ help: consider removing the dependency on `sqlx`
 help: to still use for development builds, move to `dev-dependencies`
 warning: `toolaah-db` (manifest) generated 1 warning
 exit: 101
+
+# Round 3 RED (after rebase onto 1192a19, CR-008 port Param): at_nfr_8_a now runs statements through Box<dyn Tx> from PgDb::tx();
+# PgTx still had inherent execute/fetch_i64 on its own Param and no Tx::execute/fetch_i64 override.
+$ cargo nextest run -p toolaah-db -E 'test(/db/)'
+error[E0308]: mismatched types
+   --> crates/toolaah-db/tests/db/main.rs:239:34
+    |
+239 |             tx.execute(insert, &[Param::I64(id), text("x")])
+    |                                  ^^^^^^^^^^^^^^ expected `Param<'_>`, found `Param`
+    |
+    = note: `toolaah_ports::Param` and `toolaah_db::db::Param<'_>` have similar names, but are actually distinct types
+note: `toolaah_ports::Param` is defined in crate `toolaah_ports`
+   --> contracts/ports/src/service.rs:28:1
+    |
+ 28 | pub enum Param {
+    | ^^^^^^^^^^^^^^
+note: `toolaah_db::db::Param<'_>` is defined in crate `toolaah_db`
+   --> /home/dipen/toolaah-wt/012-u1-1-m01-toolaah/crates/toolaah-db/src/db/tx.rs:28:1
+    |
+ 28 | pub enum Param<'a> {
+    | ^^^^^^^^^^^^^^^^^^
+
+error[E0308]: mismatched types
+   --> crates/toolaah-db/tests/db/main.rs:248:30
+    |
+248 |         tx.execute(insert, &[Param::I64(1), text("x")])
+    |                              ^^^^^^^^^^^^^ expected `Param<'_>`, found `Param`
+    |
+    = note: `toolaah_ports::Param` and `toolaah_db::db::Param<'_>` have similar names, but are actually distinct types
+note: `toolaah_ports::Param` is defined in crate `toolaah_ports`
+   --> contracts/ports/src/service.rs:28:1
+    |
+ 28 | pub enum Param {
+    | ^^^^^^^^^^^^^^
+note: `toolaah_db::db::Param<'_>` is defined in crate `toolaah_db`
+   --> /home/dipen/toolaah-wt/012-u1-1-m01-toolaah/crates/toolaah-db/src/db/tx.rs:28:1
+    |
+ 28 | pub enum Param<'a> {
+    | ^^^^^^^^^^^^^^^^^^
+
+error[E0308]: mismatched types
+   --> crates/toolaah-db/tests/db/main.rs:251:40
+    |
+251 |         let dup = tx.execute(insert, &[Param::I64(1), text("y")]).await;
+    |                                        ^^^^^^^^^^^^^ expected `Param<'_>`, found `Param`
+    |
+    = note: `toolaah_ports::Param` and `toolaah_db::db::Param<'_>` have similar names, but are actually distinct types
+note: `toolaah_ports::Param` is defined in crate `toolaah_ports`
+   --> contracts/ports/src/service.rs:28:1
+    |
+ 28 | pub enum Param {
+    | ^^^^^^^^^^^^^^
+note: `toolaah_db::db::Param<'_>` is defined in crate `toolaah_db`
+   --> /home/dipen/toolaah-wt/012-u1-1-m01-toolaah/crates/toolaah-db/src/db/tx.rs:28:1
+    |
+ 28 | pub enum Param<'a> {
+    | ^^^^^^^^^^^^^^^^^^
+
+error[E0308]: mismatched types
+   --> crates/toolaah-db/tests/db/main.rs:328:30
+    |
+328 |         tx.execute(insert, &[Param::I64(7), text("h")])
+    |                              ^^^^^^^^^^^^^ expected `Param<'_>`, found `Param`
+    |
+    = note: `toolaah_ports::Param` and `toolaah_db::db::Param<'_>` have similar names, but are actually distinct types
+note: `toolaah_ports::Param` is defined in crate `toolaah_ports`
+   --> contracts/ports/src/service.rs:28:1
+    |
+ 28 | pub enum Param {
+    | ^^^^^^^^^^^^^^
+note: `toolaah_db::db::Param<'_>` is defined in crate `toolaah_db`
+   --> /home/dipen/toolaah-wt/012-u1-1-m01-toolaah/crates/toolaah-db/src/db/tx.rs:28:1
+    |
+ 28 | pub enum Param<'a> {
+    | ^^^^^^^^^^^^^^^^^^
+
+For more information about this error, try `rustc --explain E0308`.
+error: could not compile `toolaah-db` (test "db") due to 4 previous errors
+error: command `/home/dipen/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo '--color=auto' test --no-run '--message-format=json-render-diagnostics' '--package=toolaah-db'` exited with code 101
+exit=101
