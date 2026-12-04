@@ -1,0 +1,164 @@
+date: 2026-12-04T11:44:06Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS (WSL2)
+rust: rustc 1.100.0 (0ef1bc386 2026-11-09)
+checkout: 570c627 (factory/133-u2-09-m25-wire), /mnt/c/toolaah-wt/133-u2-09-m25-wire
+
+$ cargo check --workspace
+    Checking toolaah-clock v0.1.0 (/mnt/c/toolaah-wt/133-u2-09-m25-wire/contracts/clock)
+    Checking toolaah-types v0.1.0 (/mnt/c/toolaah-wt/133-u2-09-m25-wire/contracts/types)
+   Compiling encoding_rs v0.8.44
+    Checking simdutf8 v0.1.5
+   Compiling multiversion_no_op v1.0.0
+    Checking core_detect v1.0.0
+    Checking toolaah-ports v0.1.0 (/mnt/c/toolaah-wt/133-u2-09-m25-wire/contracts/ports)
+   Compiling generic-array v0.14.7
+   Compiling getrandom v0.4.3
+    Checking rand v0.10.4
+    Checking byteorder v1.5.0
+    Checking zip v9.8.2
+    Checking crypto-common v0.1.7
+    Checking block-padding v0.3.3
+    Checking inout v0.1.4
+    Checking cipher v0.4.4
+    Checking block-buffer v0.10.4
+    Checking sqlx-postgres v0.9.1
+    Checking digest v0.10.7
+    Checking quick-xml v0.42.0
+    Checking cpufeatures v0.2.17
+    Checking pom v1.1.0
+    Checking aes v0.8.4
+    Checking plist v1.10.4
+    Checking sha2 v0.10.9
+    Checking rust_xlsxwriter v0.104.0
+    Checking md-5 v0.10.6
+    Checking ecb v0.1.2
+    Checking cbc v0.1.2
+    Checking nom v8.0.0
+    Checking syntect v5.3.0
+    Checking two-face v0.4.5
+    Checking typst-library v0.15.1
+    Checking sqlx v0.9.1
+    Checking debug_unsafe v0.1.4
+    Checking rangemap v1.9.0
+   Compiling toolaah-ai-adapter v0.1.0 (/mnt/c/toolaah-wt/133-u2-09-m25-wire/toolaah-ai-adapter)
+   Compiling toolaah-sheet v0.1.0 (/mnt/c/toolaah-wt/133-u2-09-m25-wire/crates/toolaah-sheet)
+    Checking lopdf v0.42.0
+    Checking atoi_simd v0.18.1
+    Checking toolaah-db v0.1.0 (/mnt/c/toolaah-wt/133-u2-09-m25-wire/crates/toolaah-db)
+    Checking toolaah-stock v0.1.0 (/mnt/c/toolaah-wt/133-u2-09-m25-wire/crates/toolaah-stock)
+    Checking toolaah-party v0.1.0 (/mnt/c/toolaah-wt/133-u2-09-m25-wire/crates/toolaah-party)
+    Checking toolaah-delivery v0.1.0 (/mnt/c/toolaah-wt/133-u2-09-m25-wire/crates/toolaah-delivery)
+    Checking toolaah-excess v0.1.0 (/mnt/c/toolaah-wt/133-u2-09-m25-wire/crates/toolaah-excess)
+    Checking toolaah-trade v0.1.0 (/mnt/c/toolaah-wt/133-u2-09-m25-wire/crates/toolaah-trade)
+    Checking toolaah-api v0.1.0 (/mnt/c/toolaah-wt/133-u2-09-m25-wire/crates/toolaah-api)
+    Checking toolaah-idem v0.1.0 (/mnt/c/toolaah-wt/133-u2-09-m25-wire/crates/toolaah-idem)
+    Checking toolaah-alloc v0.1.0 (/mnt/c/toolaah-wt/133-u2-09-m25-wire/crates/toolaah-alloc)
+    Checking toolaah-pricing v0.1.0 (/mnt/c/toolaah-wt/133-u2-09-m25-wire/crates/toolaah-pricing)
+    Checking toolaah-docs v0.1.0 (/mnt/c/toolaah-wt/133-u2-09-m25-wire/crates/toolaah-docs)
+    Checking toolaah-tax v0.1.0 (/mnt/c/toolaah-wt/133-u2-09-m25-wire/crates/toolaah-tax)
+    Checking toolaah-vault v0.1.0 (/mnt/c/toolaah-wt/133-u2-09-m25-wire/crates/toolaah-vault)
+    Checking toolaah-outbox v0.1.0 (/mnt/c/toolaah-wt/133-u2-09-m25-wire/crates/toolaah-outbox)
+    Checking toolaah-do v0.1.0 (/mnt/c/toolaah-wt/133-u2-09-m25-wire/crates/toolaah-do)
+    Checking toolaah-alloc-engine v0.1.0 (/mnt/c/toolaah-wt/133-u2-09-m25-wire/crates/toolaah-alloc-engine)
+    Checking type1-encoding-parser v0.1.1
+    Checking adobe-cmap-parser v0.4.1
+    Checking codepage v0.1.3
+    Checking euclid v0.20.14
+   Compiling toolaah-asks v0.1.0 (/mnt/c/toolaah-wt/133-u2-09-m25-wire/crates/toolaah-asks)
+   Compiling toolaah-read v0.1.0 (/mnt/c/toolaah-wt/133-u2-09-m25-wire/crates/toolaah-read)
+   Compiling toolaah-metrics v0.1.0 (/mnt/c/toolaah-wt/133-u2-09-m25-wire/crates/toolaah-metrics)
+   Compiling toolaah-wa-parse v0.1.0 (/mnt/c/toolaah-wt/133-u2-09-m25-wire/crates/toolaah-wa-parse)
+   Compiling toolaah-commodity v0.1.0 (/mnt/c/toolaah-wt/133-u2-09-m25-wire/crates/toolaah-commodity)
+    Checking fast-float2 v0.2.4
+   Compiling toolaah-settings v0.1.0 (/mnt/c/toolaah-wt/133-u2-09-m25-wire/crates/toolaah-settings)
+   Compiling toolaah-notes v0.1.0 (/mnt/c/toolaah-wt/133-u2-09-m25-wire/crates/toolaah-notes)
+   Compiling toolaah-ingest v0.1.0 (/mnt/c/toolaah-wt/133-u2-09-m25-wire/crates/toolaah-ingest)
+    Checking postscript v0.14.1
+   Compiling toolaah-notify v0.1.0 (/mnt/c/toolaah-wt/133-u2-09-m25-wire/crates/toolaah-notify)
+   Compiling toolaah-recon v0.1.0 (/mnt/c/toolaah-wt/133-u2-09-m25-wire/crates/toolaah-recon)
+   Compiling toolaah-wa-flow v0.1.0 (/mnt/c/toolaah-wt/133-u2-09-m25-wire/crates/toolaah-wa-flow)
+   Compiling toolaah-e2e v0.1.0 (/mnt/c/toolaah-wt/133-u2-09-m25-wire/tests/e2e)
+   Compiling toolaah-ledger v0.1.0 (/mnt/c/toolaah-wt/133-u2-09-m25-wire/crates/toolaah-ledger)
+    Checking cff-parser v0.2.0
+    Checking pdf-extract v0.12.1
+    Checking calamine v0.38.0
+    Checking arc-swap v1.9.5
+    Checking typst-layout v0.15.1
+    Checking typst-eval v0.15.1
+    Checking typst-svg v0.15.1
+    Checking typst-pdf v0.15.1
+    Checking typst-html v0.15.1
+    Checking typst-realize v0.15.1
+    Checking typst v0.15.1
+    Checking toolaah-render v0.1.0 (/mnt/c/toolaah-wt/133-u2-09-m25-wire/crates/toolaah-render)
+    Checking toolaah-core-bin v0.1.0 (/mnt/c/toolaah-wt/133-u2-09-m25-wire/crates/toolaah-core-bin)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 47.35s
+exit_code: 0
+
+$ cargo nextest run -p toolaah-core-bin -E 'all()'   # TOOLAAH_TEST_DB_URL unset
+    Starting 63 tests across 12 binaries (29 tests skipped)
+        PASS [   0.019s] ( 1/63) toolaah-core-bin::config env_child_probe
+        PASS [   0.027s] ( 2/63) toolaah-core-bin scaffold::build_rs_discovers_unit_dirs
+        PASS [   0.033s] ( 3/63) toolaah-core-bin scaffold::criterion_dhat_in_lock
+        PASS [   0.036s] ( 4/63) toolaah-core-bin::shutdown release_own_sql_fence
+        PASS [   0.036s] ( 5/63) toolaah-core-bin scaffold::at_nfr_4_a
+        PASS [   0.027s] ( 6/63) toolaah-core-bin::startup at_nfr_19_a
+        PASS [   0.052s] ( 7/63) toolaah-core-bin::shutdown shutdown_order
+        PASS [   0.034s] ( 8/63) toolaah-core-bin::startup core_bin_main_di_lib_thin_main_smoke
+        PASS [   0.044s] ( 9/63) toolaah-core-bin::startup at_nfr_8_a
+        PASS [   0.037s] (10/63) toolaah-core-bin::startup exit_code_db_down_after_30s
+        PASS [   0.032s] (11/63) toolaah-core-bin::startup fence_blocks_ready
+        PASS [   0.020s] (12/63) toolaah-core-bin::startup pg_mon_reads_fence_and_l0
+        PASS [   0.019s] (13/63) toolaah-core-bin::startup port_slots_cover_module_ports
+        PASS [   0.026s] (14/63) toolaah-core-bin::startup prod_rejects_unset_or_mock_ports
+        PASS [   0.027s] (15/63) toolaah-core-bin::wire_admin wire_admin_sets_settings_from_deps
+        PASS [   0.119s] (16/63) toolaah-core-bin::shutdown shutdown_caps
+        PASS [   0.035s] (17/63) toolaah-core-bin::startup startup_ack_l0_recorded
+        PASS [   0.011s] (18/63) toolaah-core-bin::wire_pending_delivery wire_pending_delivery_maps_errors_to_problem_json
+        PASS [   0.010s] (19/63) toolaah-core-bin::wire_pending_delivery wire_pending_delivery_no_query_is_none
+        PASS [   0.042s] (20/63) toolaah-core-bin::wire_admin wire_admin_settings
+        PASS [   0.033s] (21/63) toolaah-core-bin::wire_docs wire_docs_in_wire_all
+        PASS [   0.010s] (22/63) toolaah-core-bin::wire_pending_delivery wire_pending_delivery_passes_query_headers_body_through
+        PASS [   0.009s] (23/63) toolaah-core-bin::wire_pending_delivery wire_pending_delivery_path_constant
+        PASS [   0.010s] (24/63) toolaah-core-bin::wire_pending_delivery wire_pending_delivery_only_get_is_routed
+        PASS [   0.145s] (25/63) toolaah-core-bin scaffold::a17_slot_stubs_exist
+        PASS [   0.020s] (26/63) toolaah-core-bin::wire_read wire_read_leaves_unmerged_ports_unset
+        PASS [   0.030s] (27/63) toolaah-core-bin::wire_read wire_read_busy_3004
+        PASS [   0.049s] (28/63) toolaah-core-bin::wire_docs wire_docs_sets_merged_impls
+        PASS [   0.034s] (29/63) toolaah-core-bin::wire_read wire_read_readyz
+        PASS [   0.040s] (30/63) toolaah-core-bin::wire_read wire_read_in_wire_all
+        PASS [   0.025s] (31/63) toolaah-core-bin::wire_stock_alloc wire_stock_alloc_sets_alloc_engine
+        PASS [   0.026s] (32/63) toolaah-core-bin::wire_trades wire_trades_error_map
+        PASS [   0.045s] (33/63) toolaah-core-bin::wire_read wire_read_routes_over_mock_read
+        PASS [   0.038s] (34/63) toolaah-core-bin::wire_stock_alloc wire_all_sets_alloc_engine
+        PASS [   0.018s] (35/63) toolaah-core-bin::wire_trades wire_trades_sets_merged_impls
+        PASS [   0.010s] (36/63) toolaah-core-bin::workers at_fr_22_a
+        PASS [   0.012s] (37/63) toolaah-core-bin::workers ack_gate_fills_slot_and_readiness
+        PASS [   0.010s] (38/63) toolaah-core-bin::workers at_fr_11_a
+        PASS [   0.031s] (39/63) toolaah-core-bin::wire_trades wire_trades_in_wire_all
+        PASS [   0.009s] (40/63) toolaah-core-bin::workers ingest_stub_child
+        PASS [   0.010s] (41/63) toolaah-core-bin::workers holding_lock_order_n1
+        PASS [   0.013s] (42/63) toolaah-core-bin::workers core_bin_workers_incl_ingest_child_super_smoke
+        PASS [   0.013s] (43/63) toolaah-core-bin::workers outbox_backoff_and_dead
+        PASS [   0.011s] (44/63) toolaah-core-bin::workers outbox_routes_sheet_mirror_to_port
+        PASS [   0.013s] (45/63) toolaah-core-bin::workers outbox_wakes_on_notify_and_due_at
+        PASS [   0.028s] (46/63) toolaah-core-bin::workers at_nfr_8_a
+        PASS [   0.028s] (47/63) toolaah-core-bin::workers at_fr_63_a
+        PASS [   0.015s] (48/63) toolaah-core-bin::workers reallot_busy_solver_leaves_rows
+        PASS [   0.012s] (49/63) toolaah-core-bin::workers sse_hub_cap_and_drop
+        PASS [   0.013s] (50/63) toolaah-core-bin::workers scheduler_slots_once_no_burst
+        PASS [   0.013s] (51/63) toolaah-core-bin::workers sweeper_error_is_a_failed_tick
+        PASS [   0.012s] (52/63) toolaah-core-bin::workers sweeper_ticks_every_10s_skip
+        PASS [   0.013s] (53/63) toolaah-core-bin::workers worker_panic_restart_backoff
+        PASS [   1.534s] (54/63) toolaah-core-bin scaffold::workspace_cargo_check_green_on_stubs
+        PASS [   2.564s] (55/63) toolaah-core-bin scaffold::at_nfr_5_a
+        PASS [   4.306s] (56/63) toolaah-core-bin::config at_nfr_13_a
+        PASS [   4.306s] (57/63) toolaah-core-bin::config core_bin_config_secrets_smoke
+        PASS [   5.526s] (58/63) toolaah-core-bin scaffold::every_w1_unit_dir_has_mod_rs_stub
+        PASS [   8.320s] (59/63) toolaah-core-bin::config at_nfr_6_a
+        PASS [  11.172s] (60/63) toolaah-core-bin::config at_nfr_23_a
+        PASS [  15.337s] (61/63) toolaah-core-bin::startup exit_code_config_missing
+        PASS [  15.551s] (62/63) toolaah-core-bin::startup exit_code_ingest_seam
+        PASS [  25.508s] (63/63) toolaah-core-bin::config config_rejects_schema_violations
+     Summary [  25.510s] 63 tests run: 63 passed, 29 skipped
+exit_code: 0
