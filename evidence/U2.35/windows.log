@@ -1,0 +1,82 @@
+date: 2026-12-04T07:02:57Z
+os: Microsoft Windows [Version 10.0.26300.10075]
+git: git version 2.54.0.windows.1, core.autocrlf=true (fresh Windows git clone of the branch into %TEMP%\u235-win)
+cargo host: no Windows-native cargo on this host, so the cargo steps run in WSL2 launched from the Windows host
+  (powershell.exe -> wsl.exe -d Ubuntu), against the same fresh Windows clone with CRLF files.
+  RED/GREEN switch is git.exe checkout of the tests commit (53b6dab) then the branch head.
+
+(cargo 'Compiling'/'Checking' progress lines are omitted in this log)
+cargo: cargo 1.100.0 (3acc79c0c 2026-11-05) / rustc: rustc 1.100.0 (0ef1bc386 2026-11-09); CARGO_TARGET_DIR=$HOME/.toolaah-factory/tmp/158-win-target
+checkout: C:\Users\dipen\AppData\Local\Temp\u235-win\toolaah (Windows git clone, core.autocrlf=true, CRLF files)
+
+$ file crates/toolaah-render/tests/note_pdf/main.rs
+crates/toolaah-render/tests/note_pdf/main.rs: ASCII text, with CRLF line terminators
+
+# RED: tests commit only (53b6dab), src/note_pdf absent
+$ git.exe checkout -q 53b6dab && cargo test --locked -p toolaah-render --test note_pdf
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+error[E0432]: unresolved import `toolaah_render::note_pdf`
+ --> crates/toolaah-render/tests/note_pdf/at_fr_127.rs:3:21
+  |
+3 | ...r::note_pdf::n...
+  |       ^^^^^^^^ could not find `note_pdf` in `toolaah_render`
+
+error[E0432]: unresolved import `toolaah_render::note_pdf`
+ --> crates/toolaah-render/tests/note_pdf/at_fr_129.rs:3:21
+  |
+3 | ...r::note_pdf::{...
+  |       ^^^^^^^^ could not find `note_pdf` in `toolaah_render`
+
+error[E0432]: unresolved import `toolaah_render::note_pdf`
+ --> crates/toolaah-render/tests/note_pdf/main.rs:8:21
+  |
+8 | ...r::note_pdf::{...
+  |       ^^^^^^^^ could not find `note_pdf` in `toolaah_render`
+
+For more information about this error, try `rustc --explain E0432`.
+error: could not compile `toolaah-render` (test "note_pdf") due to 3 previous errors
+exit=101
+
+# GREEN: branch head (9d7c81e)
+$ cargo test --locked -p toolaah-render --test note_pdf
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 9.11s
+     Running tests/note_pdf/main.rs (/home/dipen/.toolaah-factory/tmp/158-win-target/debug/build/toolaah-render/fdb0c7e49be0719b/out/note_pdf-fdb0c7e49be0719b)
+
+running 11 tests
+test at_fr_127::at_fr_127_c ... ok
+test at_fr_129::at_fr_129_a_every_status ... ok
+test formatting_money_and_qty ... ok
+test formatting_paise_grouping_and_grams ... ok
+test note_source_is_deterministic ... ok
+test at_fr_127::at_fr_127_b ... ok
+test escaping_control_characters ... ok
+test at_fr_127::at_fr_127_a ... ok
+test formatting_extremes_do_not_overflow ... ok
+test escaping_prints_markup_as_text ... ok
+test at_fr_129::at_fr_129_a ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+
+exit=0
+
+$ cargo check --workspace --locked
+help: consider removing the dependency on `bumpalo`
+warning: `toolaah-wa-parse` (manifest) generated 2 warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1m 37s
+exit=0

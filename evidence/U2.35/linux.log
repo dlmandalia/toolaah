@@ -1,0 +1,83 @@
+date: 2026-12-04T07:02:46Z
+uname -a: Linux prediator 6.6.87.2-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Thu Jun  5 18:30:46 UTC 2025 x86_64 x86_64 x86_64 GNU/Linux
+cargo --version: cargo 1.100.0 (3acc79c0c 2026-11-05)
+checkout: 9d7c81e in the job worktree (ext4, LF files)
+
+(cargo 'Compiling'/'Checking' progress lines are omitted in this log)
+# RED: tests written first (now commit 53b6dab); src/note_pdf did not exist yet
+$ cargo test -p toolaah-render --test note_pdf
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+error[E0432]: unresolved import `toolaah_render::note_pdf`
+ --> crates/toolaah-render/tests/note_pdf/at_fr_127.rs:3:21
+  |
+3 | use toolaah_render::note_pdf::note_source;
+  |                     ^^^^^^^^ could not find `note_pdf` in `toolaah_render`
+
+error[E0432]: unresolved import `toolaah_render::note_pdf`
+ --> crates/toolaah-render/tests/note_pdf/at_fr_129.rs:3:21
+  |
+3 | use toolaah_render::note_pdf::{NoteStatus, note_source};
+  |                     ^^^^^^^^ could not find `note_pdf` in `toolaah_render`
+
+error[E0432]: unresolved import `toolaah_render::note_pdf`
+ --> crates/toolaah-render/tests/note_pdf/main.rs:8:21
+  |
+8 | use toolaah_render::note_pdf::{NoteKind, NotePdf, NoteStatus, QtyUnit, note_source, render};
+  |                     ^^^^^^^^ could not find `note_pdf` in `toolaah_render`
+
+For more information about this error, try `rustc --explain E0432`.
+error: could not compile `toolaah-render` (test "note_pdf") due to 3 previous errors
+exit=101
+
+# GREEN: src/note_pdf added (commit 9d7c81e)
+$ cargo test --locked -p toolaah-render --test note_pdf
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.83s
+     Running tests/note_pdf/main.rs (/home/dipen/.cargo-target/205/debug/build/toolaah-render/fdb0c7e49be0719b/out/note_pdf-fdb0c7e49be0719b)
+
+running 11 tests
+test at_fr_127::at_fr_127_c ... ok
+test at_fr_129::at_fr_129_a_every_status ... ok
+test formatting_money_and_qty ... ok
+test formatting_paise_grouping_and_grams ... ok
+test note_source_is_deterministic ... ok
+test at_fr_127::at_fr_127_b ... ok
+test at_fr_127::at_fr_127_a ... ok
+test formatting_extremes_do_not_overflow ... ok
+test escaping_prints_markup_as_text ... ok
+test escaping_control_characters ... ok
+test at_fr_129::at_fr_129_a ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+
+exit=0
+
+$ cargo check --workspace --locked
+help: consider removing the dependency on `bumpalo`
+warning: `toolaah-wa-parse` (manifest) generated 2 warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.28s
+exit=0
+
+$ cargo clippy -p toolaah-render --all-targets --locked -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.40s
+exit=0
+
+$ bash factory/checks.sh  (from the main checkout, worktree as cwd)
+toolaah checks passed
+exit=0
