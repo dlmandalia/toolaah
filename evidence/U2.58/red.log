@@ -1,0 +1,72 @@
+command: cargo test -p toolaah-alloc -- package_qty_stamp
+timestamp: 2026-12-04T04:51:38+05:30
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 (Ubuntu WSL2, ext4 worktree)
+commit: 3e5bfec (tests only; no 0211 or module yet)
+---
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling libc v0.2.191
+   Compiling cfg-if v1.0.5
+   Compiling mockall_derive v0.15.0
+   Compiling predicates-core v1.0.10
+   Compiling parking_lot_core v0.9.12
+   Compiling smallvec v1.16.6
+   Compiling termtree v0.5.1
+   Compiling scopeguard v1.2.0
+   Compiling mockall v0.15.0
+   Compiling anstyle v1.0.14
+   Compiling futures-core v0.3.34
+   Compiling predicates v3.1.4
+   Compiling syn v3.0.10
+   Compiling syn v2.0.119
+   Compiling fragile v2.1.0
+   Compiling errno v0.3.15
+   Compiling lock_api v0.4.14
+   Compiling predicates-tree v1.0.13
+   Compiling downcast v0.11.0
+   Compiling parking_lot v0.12.5
+   Compiling signal-hook-registry v1.4.8
+   Compiling socket2 v0.6.5
+   Compiling mio v1.2.5
+   Compiling toolaah-alloc v0.1.0 (/home/dipen/toolaah-wt/245-u2-58-m12-package/crates/toolaah-alloc)
+   Compiling bytes v1.12.2
+   Compiling toolaah-clock v0.1.0 (/home/dipen/toolaah-wt/245-u2-58-m12-package/contracts/clock)
+   Compiling toolaah-types v0.1.0 (/home/dipen/toolaah-wt/245-u2-58-m12-package/contracts/types)
+   Compiling pin-project-lite v0.2.18
+   Compiling async-trait v0.1.92
+   Compiling tokio-macros v2.7.2
+   Compiling tokio v1.54.1
+   Compiling toolaah-ports v0.1.0 (/home/dipen/toolaah-wt/245-u2-58-m12-package/contracts/ports)
+error[E0432]: unresolved import `toolaah_alloc::package_qty_stamp`
+ --> crates/toolaah-alloc/tests/package_qty_stamp/commit.rs:5:20
+  |
+5 | use toolaah_alloc::package_qty_stamp::PackageKind;
+  |                    ^^^^^^^^^^^^^^^^^ could not find `package_qty_stamp` in `toolaah_alloc`
+
+error[E0432]: unresolved import `toolaah_alloc::package_qty_stamp`
+ --> crates/toolaah-alloc/tests/package_qty_stamp/migration.rs:3:20
+  |
+3 | use toolaah_alloc::package_qty_stamp::commodity_package_pair_ok;
+  |                    ^^^^^^^^^^^^^^^^^ could not find `package_qty_stamp` in `toolaah_alloc`
+
+error[E0432]: unresolved import `toolaah_alloc::package_qty_stamp`
+ --> crates/toolaah-alloc/tests/package_qty_stamp/rule.rs:3:20
+  |
+3 | use toolaah_alloc::package_qty_stamp::{PackageKind, backfill_stamp, commodity_package_pair_ok};
+  |                    ^^^^^^^^^^^^^^^^^ could not find `package_qty_stamp` in `toolaah_alloc`
+
+For more information about this error, try `rustc --explain E0432`.
+error: could not compile `toolaah-alloc` (test "package_qty_stamp") due to 3 previous errors
+warning: build failed, waiting for other jobs to finish...
+warning: unused dependency `tokio`
+  --> crates/toolaah-alloc/Cargo.toml:12:1
+   |
+12 | tokio = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `tokio`
+help: to still use for development builds, move to `dev-dependencies`
+warning: `toolaah-alloc` (manifest) generated 1 warning
+exit_code: 101
