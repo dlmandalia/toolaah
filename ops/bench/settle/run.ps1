@@ -26,6 +26,9 @@ $out = (Resolve-Path $out).Path
 $gate = Join-Path $root 'ops\bench\common\latency_gate.py'
 if (-not (Test-Path -LiteralPath $gate)) { $gate = Join-Path $here 'latency_gate.py' }
 
+# Under Windows PowerShell 5.1 a redirected stderr line from a native tool (cargo progress) is a
+# terminating error with 'Stop'; the native calls run with 'Continue' and are judged by exit code.
+$ErrorActionPreference = 'Continue'
 Push-Location $root
 try {
     & cargo bench -p toolaah-notes --features bench --bench settle --locked -- --out $out @rest
