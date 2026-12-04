@@ -7,8 +7,15 @@ publish = false
 [dependencies]
 toolaah-ports = { workspace = true }
 toolaah-types = { workspace = true }
+# CR-039 (U2.01 D1-D6)
+toolaah-clock = { workspace = true }
+toolaah-api = { workspace = true }
+toolaah-db = { workspace = true }
+toolaah-idem = { workspace = true }
 axum = { workspace = true }
+sqlx = { workspace = true }
 tokio = { workspace = true }
+tower = { workspace = true }
 
 [dev-dependencies]
 toolaah-ports = { workspace = true, features = ["mock"] }

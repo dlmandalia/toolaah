@@ -3925,9 +3925,15 @@ dependencies = [
  "async-trait",
  "axum",
  "mockall",
+ "sqlx",
  "tokio",
+ "toolaah-api",
+ "toolaah-clock",
+ "toolaah-db",
+ "toolaah-idem",
  "toolaah-ports",
  "toolaah-types",
+ "tower",
 ]
 
 [[package]]
@@ -4036,6 +4042,16 @@ dependencies = [
 
 [[package]]
 name = "toolaah-metrics"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "mockall",
+ "toolaah-ports",
+ "toolaah-types",
+]
+
+[[package]]
+name = "toolaah-notes"
 version = "0.1.0"
 dependencies = [
  "async-trait",

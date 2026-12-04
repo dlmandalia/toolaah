@@ -18,6 +18,7 @@ members = [
     "crates/toolaah-ingest",
     "crates/toolaah-ledger",
     "crates/toolaah-metrics",
+    "crates/toolaah-notes",
     "crates/toolaah-notify",
     "crates/toolaah-outbox",
     "crates/toolaah-party",
@@ -52,6 +53,11 @@ edition = "2024"
 toolaah-ports = { path = "contracts/ports" }
 toolaah-types = { path = "contracts/types" }
 toolaah-clock = { path = "contracts/clock" }
+# Internal crates core-bin wires (CR-039, U2.01 D3/D4/D6) and the M38 crate (CR-039, U2.37)
+toolaah-api = { path = "crates/toolaah-api" }
+toolaah-db = { path = "crates/toolaah-db" }
+toolaah-idem = { path = "crates/toolaah-idem" }
+toolaah-notes = { path = "crates/toolaah-notes" }
 # Runtime
 arc-swap = "1"
 arrayvec = "0.7.8"

@@ -172,7 +172,8 @@ mod scaffold {
             expected.insert(dir_name.into());
         }
         assert_eq!(members, expected);
-        assert_eq!(members.len(), 35);
+        // CR-039: + crates/toolaah-notes (M38).
+        assert_eq!(members.len(), 36);
     }
 
     #[test]
