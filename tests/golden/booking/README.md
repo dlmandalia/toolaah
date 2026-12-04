@@ -58,10 +58,10 @@ Derived figures (pure arithmetic on plan figures; nothing else is computed):
 
 Where the plan gives no money, tax, rounding or quantity figure, the value is left out of `expect` and `want` (or set to `null` where the plan says it is null).
 
-## Open questions for the owner (intake.md)
-These are not resolved here. Please confirm at review.
-1. GC-01f: the plan says "0 trades; pending note", while `03-hld-channels.md` says a limit order writes nothing. The case expects `writes: 0`. If the pending note is meant to be a stored record, please say so.
-2. GC-02: the plan says "open 6 peti" with no premium, so the openers use made-up premiums (inputs only; no expected price is derived from them).
-3. GC-04b: the plan lists three Chintamani messages (2@-1100, 1@-1000, 1@-1000). The case merges the last two into one message to avoid a duplicate hold. Confirm, or ask for the plan's three messages as written.
-4. GC-04a: the two Usha trades are placed on 24-11 and 25-11 so FIFO by date is exercised. The plan gives no dates.
-5. GC-01i: the plan gives the value (43,489,500) and the rounded result (43,468,389). The TDS figure 21,111 is their difference and is not stated in the plan.
+## Owner rulings (Lakshmana 04-12 19:56 IST)
+Decided by Lakshmana for Dipen on 04-12-2026 19:56 IST (issue #435). All five assumptions are accepted as written. No `gc-*.json` or `seed.toml` change was needed.
+1. GC-01f: accepted. `writes: 0`, following `03-hld-channels.md`: a limit order stores nothing. The pending note is not a stored record.
+2. GC-02: accepted. The made-up opener premiums are OK as inputs (no expected price is derived from them).
+3. GC-04b: accepted. The last two Chintamani messages (1@-1000 twice) are merged into one `2 peti -1000`.
+4. GC-04a: accepted. The two Usha trades use the 24-11 and 25-11 dates.
+5. GC-01i: accepted. TDS `21111` is derived as 43,489,500 − 43,468,389.
