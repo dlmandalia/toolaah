@@ -1,5 +1,6 @@
 //! U1.22 tests: pinned bars kept, the rest handed to the solver (FR-84; 03-hld-modules §2 M11).
 
+use bumpalo::Bump;
 use proptest::prelude::*;
 use toolaah_alloc_engine::pins::{PinSplit, split_pins};
 use toolaah_ports::{
@@ -70,6 +71,7 @@ fn pin_is_valid(input: &SolveInput, p: &PlanLine) -> bool {
 
 #[test]
 fn pins_at_fr_84_a() {
+    let bump = Bump::new();
     let trades = vec![
         trade(1, 100_000, true),
         trade(2, 50_000, true),
@@ -84,7 +86,7 @@ fn pins_at_fr_84_a() {
         bar(15, 25_000),
     ];
     let first_in = input(trades.clone(), bars.clone(), vec![pin(11, 1), pin(13, 2)]);
-    let first = split_pins(&first_in).expect("first run");
+    let first = split_pins(&first_in, &bump).expect("first run");
 
     assert_eq!(first.kept, vec![pin(11, 1), pin(13, 2)]);
     assert!(first.kept.iter().all(|l| l.pinned));
@@ -107,19 +109,23 @@ fn pins_at_fr_84_a() {
     );
 
     // A trade fully covered by its pin leaves open_trades.
-    let covered =
-        split_pins(&input(trades.clone(), bars.clone(), vec![pin(11, 2)])).expect("covered");
+    let covered = split_pins(
+        &input(trades.clone(), bars.clone(), vec![pin(11, 2)]),
+        &bump,
+    )
+    .expect("covered");
     assert_eq!(covered.kept, vec![pin(11, 2)]);
     assert_eq!(covered.open_trades, vec![trades[0], trades[2]]);
 
     // Re-run with the kept pins: the pins stay and the split is identical.
-    let second = split_pins(&input(trades, bars, first.kept.clone())).expect("re-run");
+    let second = split_pins(&input(trades, bars, first.kept.to_vec()), &bump).expect("re-run");
     assert_eq!(second.kept, first.kept);
     assert_eq!(second, first);
 }
 
 #[test]
 fn pins_invalid_dropped() {
+    let bump = Bump::new();
     let trades = vec![
         trade(1, 100_000, true),
         trade(2, 100_000, false),
@@ -146,7 +152,7 @@ fn pins_invalid_dropped() {
     ];
     for (name, pins) in cases {
         let i = input(trades.clone(), bars.clone(), pins);
-        let s = split_pins(&i).expect(name);
+        let s = split_pins(&i, &bump).expect(name);
         assert!(s.kept.is_empty(), "{name}: kept {:?}", s.kept);
         // Every bar, including the pinned one, stays free.
         assert_eq!(s.free_bars, bars, "{name}: free bars changed");
@@ -155,25 +161,28 @@ fn pins_invalid_dropped() {
 
     // An identical duplicate pin is kept once.
     let i = input(trades.clone(), bars.clone(), vec![pin(15, 1), pin(15, 1)]);
-    let s = split_pins(&i).expect("duplicate");
+    let s = split_pins(&i, &bump).expect("duplicate");
     assert_eq!(s.kept, vec![pin(15, 1)]);
     assert!(!s.free_bars.iter().any(|b| b.id == BarId::new(15)));
     assert_eq!(s.open_trades.first(), Some(&with_qty(trades[0], 80_000)));
 
     // The input `pinned` flag does not matter.
     let unflagged = PlanLine::new(BarId::new(15), TradeId::new(1), false);
-    let s = split_pins(&input(trades.clone(), bars.clone(), vec![unflagged])).expect("unflagged");
+    let s = split_pins(&input(trades.clone(), bars.clone(), vec![unflagged]), &bump)
+        .expect("unflagged");
     assert_eq!(s.kept, vec![pin(15, 1)]);
 }
 
 #[test]
 fn pins_implements_port_against_mock() {
-    let as_fn: fn(&SolveInput) -> Result<PinSplit, SolveErr> = split_pins;
+    let bump = Bump::new();
+    let as_fn: for<'b> fn(&SolveInput, &'b Bump) -> Result<PinSplit<'b>, SolveErr> = split_pins;
 
     let mut mock = MockAllocEngine::new();
     mock.expect_solve().times(1).returning(move |i| {
         let mut plan = Plan::default();
-        plan.lines = as_fn(i)?.kept;
+        let bump = Bump::new();
+        plan.lines = as_fn(i, &bump)?.kept.to_vec();
         Ok(plan)
     });
 
@@ -185,18 +194,19 @@ fn pins_implements_port_against_mock() {
     let engine: &dyn AllocEngine = &mock;
     let plan = engine.solve(&i).expect("mock solve");
     assert_eq!(plan.lines, vec![pin(11, 2)]);
-    assert_eq!(plan.lines, split_pins(&i).expect("direct").kept);
+    assert_eq!(plan.lines, split_pins(&i, &bump).expect("direct").kept);
 }
 
 #[test]
 fn pins_errors_typed_zero_writes() {
+    let bump = Bump::new();
     let many_bars = input(
         vec![trade(1, 100_000, true)],
         (0..101).map(|n| bar(n, 10_000)).collect(),
         vec![pin(0, 1)],
     );
     let before = many_bars.clone();
-    assert_eq!(split_pins(&many_bars), Err(SolveErr::TooMany(101)));
+    assert_eq!(split_pins(&many_bars, &bump), Err(SolveErr::TooMany(101)));
     assert_eq!(many_bars, before);
 
     let many_pins = input(
@@ -205,7 +215,7 @@ fn pins_errors_typed_zero_writes() {
         (0..101).map(|n| pin(n % 100, 1)).collect(),
     );
     let before = many_pins.clone();
-    assert_eq!(split_pins(&many_pins), Err(SolveErr::TooMany(101)));
+    assert_eq!(split_pins(&many_pins, &bump), Err(SolveErr::TooMany(101)));
     assert_eq!(many_pins, before);
 
     let overflow = input(
@@ -214,10 +224,10 @@ fn pins_errors_typed_zero_writes() {
         vec![pin(10, 1), pin(11, 1)],
     );
     let before = overflow.clone();
-    assert_eq!(split_pins(&overflow), Err(SolveErr::Infeasible));
+    assert_eq!(split_pins(&overflow, &bump), Err(SolveErr::Infeasible));
     assert_eq!(overflow, before);
 
-    let empty = split_pins(&SolveInput::default()).expect("empty");
+    let empty = split_pins(&SolveInput::default(), &bump).expect("empty");
     assert!(empty.kept.is_empty());
     assert!(empty.free_bars.is_empty());
     assert!(empty.open_trades.is_empty());
@@ -228,11 +238,12 @@ fn pins_errors_typed_zero_writes() {
         (0..100).map(|n| bar(n, 10_000)).collect(),
         (0..100).map(|n| pin(n, 1)).collect(),
     );
-    assert!(split_pins(&at_limit).is_ok());
+    assert!(split_pins(&at_limit, &bump).is_ok());
 }
 
 #[test]
 fn pins_hot_path_100pct_lines() {
+    let bump = Bump::new();
     // Marker: walks every branch of src/pins; the coverage figure is in evidence/U1.22.
     let i = input(
         vec![
@@ -258,13 +269,13 @@ fn pins_hot_path_100pct_lines() {
             pin(14, 4),
         ],
     );
-    let s = split_pins(&i);
+    let s = split_pins(&i, &bump);
     // Trade 4: i64::MIN - 1 overflows.
     assert_eq!(s, Err(SolveErr::Infeasible));
 
     let mut ok = i.clone();
     ok.pins.pop();
-    let s = split_pins(&ok).expect("ok");
+    let s = split_pins(&ok, &bump).expect("ok");
     assert_eq!(s.kept, vec![pin(10, 1), pin(11, 2)]);
     assert_eq!(
         s.open_trades,
@@ -300,10 +311,11 @@ fn arb_input() -> impl Strategy<Value = SolveInput> {
 proptest! {
     #[test]
     fn pins_proptest_no_panic(i in arb_input()) {
+        let bump = Bump::new();
         let before = i.clone();
-        let first = split_pins(&i);
+        let first = split_pins(&i, &bump);
         prop_assert_eq!(&i, &before);
-        prop_assert_eq!(&first, &split_pins(&i));
+        prop_assert_eq!(&first, &split_pins(&i, &bump));
         prop_assert_ne!(&first, &Err(SolveErr::Deadline));
         if let Ok(s) = first {
             for (n, k) in s.kept.iter().enumerate() {
@@ -322,8 +334,8 @@ proptest! {
             prop_assert_eq!(all, want);
 
             let mut again = i.clone();
-            again.pins = s.kept.clone();
-            let rerun = split_pins(&again);
+            again.pins = s.kept.to_vec();
+            let rerun = split_pins(&again, &bump);
             prop_assert_eq!(rerun.map(|r| r.kept), Ok(s.kept));
         }
     }
