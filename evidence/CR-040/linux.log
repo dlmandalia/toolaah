@@ -1,0 +1,71 @@
+date: 2026-12-04T05:38:53Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS (WSL2)
+cargo: cargo 1.100.0 (3acc79c0c 2026-11-05) / rustc 1.100.0 (0ef1bc386 2026-11-09)
+checkout: de02ac4 (factory/250-cr-040-u1-4)
+
+# in-memory store only; no SQL or DB-backed test in this CR (defects.md D1)
+
+$ cargo nextest run -p toolaah-idem --locked
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+    Blocking waiting for file lock on build directory
+warning: unused dependency `tokio`
+  --> crates/toolaah-idem/Cargo.toml:12:1
+   |
+12 | tokio = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `tokio`
+help: to still use for development builds, move to `dev-dependencies`
+warning: `toolaah-idem` (manifest) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.37s
+────────────
+ Nextest run ID 9d66afda-a4f3-4aac-814e-aa538a37e893 with nextest profile: default
+    Starting 22 tests across 2 binaries
+        PASS [   0.008s] ( 1/22) toolaah-idem::idem idem_m03::idem_release_own_frees_own_claims
+        PASS [   0.008s] ( 2/22) toolaah-idem::idem idem_m03::at_nfr_25_a
+        PASS [   0.008s] ( 3/22) toolaah-idem::idem idem_m03::idem_constants
+        PASS [   0.008s] ( 4/22) toolaah-idem::idem idem_m03::idem_release_own_mock_port
+        PASS [   0.008s] ( 5/22) toolaah-idem::idem idem_m03::at_nfr_17_a
+        PASS [   0.009s] ( 6/22) toolaah-idem::idem idem_m03::idem_lease_overflow_is_validation
+        PASS [   0.009s] ( 7/22) toolaah-idem::idem idem_m03::idem_errors_typed_zero_writes
+        PASS [   0.031s] ( 8/22) toolaah-idem::idem idem_m03::idem_implements_port_against_mock
+        PASS [   0.032s] ( 9/22) toolaah-idem::idem idem_m03::idem_key_rules
+        PASS [   0.008s] (10/22) toolaah-idem::idem idem_m03::idem_release_own_skips_finished_rows
+        PASS [   0.009s] (11/22) toolaah-idem::idem idem_m03::idem_release_own_mixed_batch
+        PASS [   0.008s] (12/22) toolaah-idem::idem idem_m03::idem_release_own_skips_taken_over
+        PASS [   0.041s] (13/22) toolaah-idem::idem idem_m03::idem_release_own_fences_old_attempt
+        PASS [   0.041s] (14/22) toolaah-idem::idem idem_m03::at_fr_11_a
+        PASS [   0.041s] (15/22) toolaah-idem::idem idem_m03::idem_release_own_idempotent
+        PASS [   0.009s] (16/22) toolaah-idem::idem idem_m03::idem_release_own_invalid_key_is_validation
+        PASS [   0.041s] (17/22) toolaah-idem::idem idem_m03::idem_claim_never_takes_over
+        PASS [   0.009s] (18/22) toolaah-idem::idem idem_m03::idem_replays_asked_and_failed_without_writes
+        PASS [   0.041s] (19/22) toolaah-idem::idem idem_m03::idem_release_own_empty_no_store_call
+        PASS [   0.010s] (20/22) toolaah-idem::idem idem_m03::idem_release_own_one_store_call
+        PASS [   0.011s] (21/22) toolaah-idem::idem idem_m03::idem_service_is_port_object
+        PASS [   0.015s] (22/22) toolaah-idem::idem idem_m03::idem_release_own_store_errors_zero_writes
+────────────
+     Summary [   0.048s] 22 tests run: 22 passed, 0 skipped
+exit=0
+
+$ cargo build -p toolaah-wa-flow --tests --locked
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.13s
+exit=0
+
+$ cargo nextest run -p toolaah-ports --features mock --locked
+    Starting 4 tests across 2 binaries
+        PASS [   0.007s] (1/4) toolaah-ports::ports ports::pure_port_errors_are_copy
+        PASS [   0.007s] (2/4) toolaah-ports::ports ports::ports_compile_with_feature_mock
+        PASS [   0.007s] (3/4) toolaah-ports::ports ports::error_codes_match_errors_toml
+        PASS [   0.014s] (4/4) toolaah-ports::ports ports::every_module_has_a_trait
+────────────
+     Summary [   0.014s] 4 tests run: 4 passed, 0 skipped
+exit=0
