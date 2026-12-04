@@ -1,4 +1,4 @@
-//! With every slot set, each route of the eight newly mounted routers answers its contract status
+//! With every slot set, each route of the nine newly mounted routers answers its contract status
 //! through the full `router::router` (edge stack included); paths outside them stay 404.
 
 use axum::http::StatusCode;
@@ -25,7 +25,7 @@ async fn router_every_mounted_route_reaches_its_handler() {
 async fn router_unknown_paths_stay_404_with_every_slot_set() {
     let (state, _) = full();
     let app = router(state);
-    for path in ["/v1/login", "/v1/password", "/v1/session", "/v1/deliveries"] {
+    for path in ["/v1/login", "/v1/password", "/v1/session"] {
         let res = send(&app, get_req(path)).await;
         assert_eq!(res.status(), StatusCode::NOT_FOUND, "GET {path}");
     }
