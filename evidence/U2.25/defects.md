@@ -1,0 +1,8 @@
+# U2.25 defects and follow-ups (outside the owned paths)
+
+U2.25 must not edit these files. Each item is for the named owner.
+
+1. **`crates/toolaah-notes/Cargo.toml` (U2.37 / M00): no `proptest` dev-dependency.** The spec expected U2.37 to list `proptest = { workspace = true }` under `[dev-dependencies]`, as `toolaah-tax` does. It does not, so `tests/calc.rs::at_fr_126_f` cannot use `proptest!`. It runs the same properties over 5,000 cases from a fixed-seed splitmix64 generator written in the test, plus the two fixed AT cases. Once the dev-dependency lands, the sweep can become a `proptest!` block without changing what it asserts.
+2. **`Calc` port shape (`contracts/ports/src/m38_notes.rs`, M00).** `CalcInput` takes the two nets already summed, so the port cannot show the "each net = its own MCX + premium" split. `calc::NotesCalc` implements the port by passing each net as MCX with a zero premium; callers that have the split should call `calc::settle` directly. `CalcErr` has only `Overflow`, so every `TypesError` from `settle` maps to it (only `Overflow` can occur: the rate basis is a positive constant).
+3. **Rs 0 rounding (product rule to confirm).** A non-zero diff whose amount rounds to Rs 0 gives `Direction::NoNote` / `kind: None`. The LLD names only diff = 0; the spec's assumption extends it to a Rs 0 amount. A human should confirm this rule before U2.27 relies on it.
+4. **Workspace warning (M00).** Every cargo run prints `unused workspace dependency toolaah-notes` for the root `Cargo.toml`; nothing depends on the crate yet. It is a warning only and does not fail `checks.sh`.
