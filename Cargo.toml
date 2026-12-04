@@ -58,6 +58,21 @@ toolaah-api = { path = "crates/toolaah-api" }
 toolaah-db = { path = "crates/toolaah-db" }
 toolaah-idem = { path = "crates/toolaah-idem" }
 toolaah-notes = { path = "crates/toolaah-notes" }
+# CR-042 (U2.02-U2.06 wiring)
+toolaah-outbox = { path = "crates/toolaah-outbox" }
+toolaah-trade = { path = "crates/toolaah-trade" }
+toolaah-party = { path = "crates/toolaah-party" }
+toolaah-pricing = { path = "crates/toolaah-pricing" }
+toolaah-tax = { path = "crates/toolaah-tax" }
+toolaah-stock = { path = "crates/toolaah-stock" }
+toolaah-alloc-engine = { path = "crates/toolaah-alloc-engine" }
+toolaah-alloc = { path = "crates/toolaah-alloc" }
+toolaah-excess = { path = "crates/toolaah-excess" }
+toolaah-do = { path = "crates/toolaah-do" }
+toolaah-docs = { path = "crates/toolaah-docs" }
+toolaah-render = { path = "crates/toolaah-render" }
+toolaah-vault = { path = "crates/toolaah-vault" }
+toolaah-delivery = { path = "crates/toolaah-delivery" }
 # Runtime
 arc-swap = "1"
 arrayvec = "0.7.8"

@@ -16,6 +16,24 @@ axum = { workspace = true }
 sqlx = { workspace = true }
 tokio = { workspace = true }
 tower = { workspace = true }
+# CR-042 (U2.02 outbox/serde_json, U2.03 serde/toml, U2.04-06 impl crates)
+serde = { workspace = true }
+serde_json = { workspace = true }
+toml = { workspace = true }
+toolaah-outbox = { workspace = true }
+toolaah-trade = { workspace = true }
+toolaah-party = { workspace = true }
+toolaah-pricing = { workspace = true }
+toolaah-tax = { workspace = true }
+toolaah-stock = { workspace = true }
+toolaah-alloc-engine = { workspace = true }
+toolaah-alloc = { workspace = true }
+toolaah-excess = { workspace = true }
+toolaah-do = { workspace = true }
+toolaah-docs = { workspace = true }
+toolaah-render = { workspace = true }
+toolaah-vault = { workspace = true }
+toolaah-delivery = { workspace = true }
 
 [dev-dependencies]
 toolaah-ports = { workspace = true, features = ["mock"] }
