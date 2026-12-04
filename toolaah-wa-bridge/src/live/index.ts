@@ -21,8 +21,10 @@
  *
  * Outbox: outbox_send `pollOnce` in a loop; any poll error backs off 1..30 s and the loop goes on
  * until `stop()`. Restart: QUEUED / HELD / CLAIMED / SENT entries are resent under their msg_id and
- * timers are re-armed from the stored t1. At most 16 inbound posts and 16 GOWA sends are in flight;
- * an inbound waits only for a still-pending `reply_to_msg_id` of the same chat.
+ * timers are re-armed from the stored t1. At most 16 inbound deliveries and 16 GOWA sends are in
+ * flight. An inbound slot is taken before core_client `deliver` starts its first 5 s try, so
+ * waiting for a slot never counts as a try; a slot is held through that entry's backoff sleeps.
+ * An inbound waits only for a still-pending `reply_to_msg_id` of the same chat.
  */
 import { readFile } from 'node:fs/promises';
 
@@ -132,7 +134,7 @@ function iso(ms: number): string {
 
 const unclaimed = (state: BridgeState | undefined): boolean => state === 'QUEUED' || state === 'HELD';
 
-/** Runs at most `limit` tasks at once; a waiter leaves the line when `signal` aborts. */
+/** Runs at most `limit` tasks at once; a waiting task holds no slot. */
 class Gate {
   readonly #limit: number;
   #active = 0;
@@ -142,24 +144,9 @@ class Gate {
     this.#limit = limit;
   }
 
-  async run<T>(task: () => Promise<T>, signal?: AbortSignal): Promise<T> {
-    if (this.#active < this.#limit) {
-      this.#active += 1;
-    } else {
-      if (signal?.aborted) throw abortError();
-      await new Promise<void>((resolve, reject) => {
-        const wake = (): void => {
-          signal?.removeEventListener('abort', onAbort);
-          resolve();
-        };
-        const onAbort = (): void => {
-          this.#waiting = this.#waiting.filter((w) => w !== wake);
-          reject(abortError());
-        };
-        signal?.addEventListener('abort', onAbort, { once: true });
-        this.#waiting.push(wake);
-      });
-    }
+  async run<T>(task: () => Promise<T>): Promise<T> {
+    if (this.#active < this.#limit) this.#active += 1;
+    else await new Promise<void>((resolve) => this.#waiting.push(resolve));
     try {
       return await task();
     } finally {
@@ -218,21 +205,20 @@ export async function startLive(config: LiveConfig, deps: LiveDeps): Promise<Liv
     return clock.sleepUntil(clock.monotonicMs() + ms, s).then(() => (stopped() ? NEVER : undefined));
   }
 
-  const transport: Transport = (req) =>
-    inboundGate.run(async () => {
-      if (stopped()) throw abortError();
-      const res = await deps.fetch(req.url, {
-        method: req.method,
-        headers: req.headers,
-        body: req.body,
-        signal: AbortSignal.any([req.signal, stopper.signal]),
-      });
-      const headers: Record<string, string> = {};
-      res.headers.forEach((value, name) => {
-        headers[name] = value;
-      });
-      return { status: res.status, headers, body: await res.text() };
-    }, req.signal);
+  const transport: Transport = async (req) => {
+    if (stopped()) throw abortError();
+    const res = await deps.fetch(req.url, {
+      method: req.method,
+      headers: req.headers,
+      body: req.body,
+      signal: AbortSignal.any([req.signal, stopper.signal]),
+    });
+    const headers: Record<string, string> = {};
+    res.headers.forEach((value, name) => {
+      headers[name] = value;
+    });
+    return { status: res.status, headers, body: await res.text() };
+  };
 
   const core = deps.createCoreClient({
     config: { baseUrl, token },
@@ -271,7 +257,7 @@ export async function startLive(config: LiveConfig, deps: LiveDeps): Promise<Liv
     },
     async ack(id, body, idempotencyKey) {
       const r = await coreFetch(
-        `/v1/wa/outbox/${id}/ack`,
+        `/v1/wa/outbox/${encodeURIComponent(String(id))}/ack`,
         {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'Idempotency-Key': idempotencyKey },
@@ -352,11 +338,13 @@ export async function startLive(config: LiveConfig, deps: LiveDeps): Promise<Liv
 
   async function post(entry: QueueEntry): Promise<void> {
     const id = entry.msg_id;
-    const outcome = await core.deliver(entry.msg, entry.t0, BUDGET_MS, (state) => {
-      if (state !== 'HELD' || stopped() || tracked.get(id)?.state === 'HELD') return;
-      log({ event: 'inbound_held', msg_id: id });
-      void mark(id, 'HELD');
-    });
+    const outcome = await inboundGate.run(() =>
+      core.deliver(entry.msg, entry.t0, BUDGET_MS, (state) => {
+        if (state !== 'HELD' || stopped() || tracked.get(id)?.state === 'HELD') return;
+        log({ event: 'inbound_held', msg_id: id });
+        void mark(id, 'HELD');
+      }),
+    );
     if (stopped()) return;
     timer.cancel(id);
     if (outcome.kind === 'failed') {

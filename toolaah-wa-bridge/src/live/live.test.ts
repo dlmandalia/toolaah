@@ -543,6 +543,34 @@ test('live in-flight cap: 20 queued entries, at most 16 inbound posts open', asy
   await h.stop();
 });
 
+test('live in-flight cap: waiting for a slot is not a try, so the 17th is never HELD before it posts', async () => {
+  const f = await fixture();
+  f.core.inbound = (n, _seen, signal) => (n <= 16 ? hang(signal) : accepted(false));
+  const h = await f.start();
+  for (let i = 1; i <= 20; i++) await f.receive(h, msg(`F${i}`));
+  await until(() => f.core.open === 16, '16 open');
+
+  // Waiters sit past their own would-be 5 s try without being cut or marked HELD.
+  await tick(f.clock, 4999);
+  assert.equal(f.core.inbounds().length, 16);
+  assert.equal(f.logs.filter((e) => e.event === 'inbound_held').length, 0);
+  await tick(f.clock, 1);
+  await until(() => f.logs.filter((e) => e.event === 'inbound_held').length === 16, '16 timeouts');
+  const waiting = ['F17', 'F18', 'F19', 'F20'];
+  for (const id of waiting) assert.equal(f.stateOf(id), 'QUEUED');
+  assert.equal(f.core.inbounds().length, 16, 'slots are held through the backoff');
+
+  await tick(f.clock, 1000);
+  await until(() => f.queue.pending().every((e) => e.state === 'CLAIMED'), 'all CLAIMED');
+  const held = f.logs.flatMap((e) => (e.event === 'inbound_held' ? [e.msg_id] : []));
+  assert.ok(held.every((id) => !waiting.includes(id)), 'no waiter logged HELD');
+  for (const id of waiting) {
+    assert.equal(f.core.inbounds().filter((s) => s.headers['idempotency-key'] === id).length, 1, `${id} posted once`);
+  }
+  assert.equal(f.core.maxOpen, 16);
+  await h.stop();
+});
+
 test('live outbox: failed GOWA send is not acked; a sent item is acked once after the send', async () => {
   const f = await fixture();
   f.gowa.fail = (c) => c.text === 'fail-me';
