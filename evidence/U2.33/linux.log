@@ -1,0 +1,53 @@
+date: 2026-12-04T06:38:44Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 (Ubuntu 24.04.4 LTS)
+checkout: baf04e0 (factory/156-u2-33-m16-m20)
+toolchain: rustc 1.100.0 (0ef1bc386 2026-11-09)
+
+$ cargo test -p toolaah-do --test future_pack
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.14s
+     Running tests/future_pack/main.rs (/home/dipen/.cargo-target/203/debug/build/toolaah-do/1279f06b97904838/out/future_pack-1279f06b97904838)
+
+running 6 tests
+test at_fr_124_a_future_no_packing_list ... ok
+test at_fr_124_a_hold_no_packing_list ... ok
+test at_fr_124_c_future_zero_pack ... ok
+test due_emits_packing_list ... ok
+test due_missing_packing_list_reported ... ok
+test not_due_omission_not_missing ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+exit: 0
+
+$ cargo test -p toolaah-asks --test pack_list_gate
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.12s
+     Running tests/pack_list_gate/main.rs (/home/dipen/.cargo-target/203/debug/build/toolaah-asks/7f4b3ef4f7dcb74b/out/pack_list_gate-7f4b3ef4f7dcb74b)
+
+running 4 tests
+test at_fr_124_a_no_ask_when_no_packing_list ... ok
+test due_opens_ask_once ... ok
+test open_error_propagates ... ok
+test at_fr_124_c_pack_list_ask_before_due_zero_writes ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+exit: 0
+
