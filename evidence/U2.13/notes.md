@@ -1,9 +1,27 @@
 # U2.13 notes (M29 AI chain smoke on the PC)
 
 Files: `ops/smoke/ai-chain.sh`, `ops/smoke/ai-chain.ps1`, `toolaah-ai-adapter/tests/smoke_chain.rs`.
-All three take the adapter URL from `deploy/site/pc/site.toml` `[ai_adapter] url` and print
-`SKIP U2.13 ai-chain smoke: <reason>` and pass when site.toml is missing or `GET <url>/healthz`
-gives no 200 within 2 s.
+
+## Adapter URL (ruling 2101 item 2, ADR-014)
+
+The smoke runs on the host, not on the Compose network, so it does not read
+`deploy/site/pc/site.toml` (its `http://toolaah-ai-adapter:8080` is for in-network clients).
+All three read `[ai_adapter] url` from a config file in the same shape as site.toml:
+
+- the scripts: `--config <file>`, else `ops/smoke/ai-chain.toml` when it exists;
+- the Rust test: `ops/smoke/ai-chain.toml` (from `CARGO_MANIFEST_DIR/..`) when it exists;
+- otherwise `http://localhost:8080`.
+
+`ops/smoke/ai-chain.toml` is not committed, so the default is the localhost URL. No environment
+variable, IP or machine name is read or hard-coded. A missing `--config` file exits 2. All three
+print `SKIP U2.13 ai-chain smoke: <reason>` and pass only when `GET <url>/healthz` gives no 200
+within 2 s.
+
+## PowerShell 7 (ruling 2101 item 3)
+
+`ai-chain.ps1` first checks `$PSVersionTable.PSVersion.Major -ge 7`. Under Windows PowerShell 5.1
+it prints an error to install PowerShell 7 (pwsh) and re-run, then exits 1. There is no 5.1
+fallback.
 
 ## trace.csv vs LLD: cloud step split
 
@@ -27,22 +45,7 @@ gives no 200 within 2 s.
 
 ## Gaps found (for the merger)
 
-1. **No runnable adapter on the PC.** `toolaah-ai-adapter/src/lib.rs` `run()` is still empty, so
-   the binary serves nothing; `http::router` exists but no `main` wires it to the chain, permits
-   and providers with a listener (U2.08 / adapter wiring).
-2. **No images.** `deploy/compose.yaml` pins `toolaah-ai-adapter` and `toolaah-qwen` to the
-   placeholder digest `sha256:0000…0000`, so `docker compose -p toolaah -f deploy/compose.yaml
-   --profile primary up -d --wait` cannot start the stack.
-3. **Adapter URL not reachable from the host.** `deploy/site/pc/site.toml` `[ai_adapter] url` is
-   `http://toolaah-ai-adapter:8080`, a Compose-network name, and `deploy/compose.yaml` publishes no
-   port for `toolaah-ai-adapter`. From WSL or Windows the name does not resolve, so the smoke
-   prints `SKIP` even with the stack up. Per spec Req 2 this is not worked around here
-   (`deploy/` is read-only to U2.13); the deploy owner must publish the adapter to the host
-   (for example `127.0.0.1:<port>`) or give the smoke a host-reachable URL.
-4. Because of 1-3, the live red run, `linux-U2.13.log`, `windows-U2.13.log`,
-   `calls-linux.csv` and `calls-windows.csv` could not be produced in this round.
-5. **No PowerShell 7 on the PC.** Only Windows PowerShell 5.1 (`powershell.exe`) is installed;
-   `ai-chain.ps1` needs `pwsh` 7 (`-SkipHttpErrorCheck`, `Start-ThreadJob`).
+Missing images, providers and wiring are listed in `evidence/U2.13/defects.md` (ruling 2101 item 4).
 
 ## Test isolation
 
