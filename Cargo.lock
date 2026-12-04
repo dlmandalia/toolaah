@@ -3984,6 +3984,11 @@ name = "toolaah-e2e"
 version = "0.1.0"
 dependencies = [
  "async-trait",
+ "regex",
+ "serde_json",
+ "sqlx",
+ "tokio",
+ "toolaah-clock",
  "toolaah-delivery",
  "toolaah-ports",
  "toolaah-types",
