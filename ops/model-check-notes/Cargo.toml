@@ -1,0 +1,17 @@
+# U3.23 (M38) notes / settle race models (G1, G2, G11, G11-R). Own workspace: the root workspace
+# ignores a nested manifest that declares `[workspace]`, so the root Cargo.toml and Cargo.lock stay
+# untouched. Run with `--manifest-path ops/model-check-notes/Cargo.toml`.
+[workspace]
+
+[package]
+name = "model-check-notes"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+stateright = "=0.31.0"
+
+# The models are CPU-bound; tests run them optimised.
+[profile.dev]
+opt-level = 3
