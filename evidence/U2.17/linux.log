@@ -1,63 +1,66 @@
-date: 2026-12-04T06:23:07Z
+date: 2026-12-04T20:34:47Z
 os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 GNU/Linux / Ubuntu 24.04.4 LTS (WSL2)
 rustc --version: rustc 1.100.0 (0ef1bc386 2026-11-09)
 cargo --version: cargo 1.100.0 (3acc79c0c 2026-11-05)
-checkout: b61cd7c (branch factory/141-u2-17-m11-alloc; origin/main 64bdcb8 merged, CR-041 solve entry)
-load before run: 14.52 16.13 18.22
+checkout: 61fc27f (branch factory/141-u2-17-m11-alloc; rebased on origin/main d92d023, CR-048 bitset DP)
+load before run: 42.10 48.09 37.07
 
 $ cargo bench -p toolaah-alloc-engine --bench solve_100
-    Finished `bench` profile [optimized] target(s) in 3.06s
+    Finished `bench` profile [optimized] target(s) in 42.71s
      Running benches/solve_100.rs (/home/dipen/.cargo-target/156/release/build/toolaah-alloc-engine/8db9a97e13fc3e0f/out/solve_100-8db9a97e13fc3e0f)
 alloc_100_bar_perf_smoke PASS
 Gnuplot not found, using plotters backend
 Benchmarking bench_alloc_engine_solve/10
 Benchmarking bench_alloc_engine_solve/10: Warming up for 3.0000 s
-Benchmarking bench_alloc_engine_solve/10: Collecting 100 samples in estimated 5.0016 s (3.1M iterations)
+Benchmarking bench_alloc_engine_solve/10: Collecting 100 samples in estimated 5.3637 s (71k iterations)
 Benchmarking bench_alloc_engine_solve/10: Analyzing
 bench_alloc_engine_solve/10
-                        time:   [1.6252 µs 1.6461 µs 1.6667 µs]
-                        change: [+6.7112% +9.5150% +12.416%] (p = 0.00 < 0.05)
+                        time:   [61.478 µs 64.431 µs 68.161 µs]
+                        change: [+3.8093% +9.8976% +16.157%] (p = 0.00 < 0.05)
                         Performance has regressed.
-Found 3 outliers among 100 measurements (3.00%)
-  2 (2.00%) low mild
-  1 (1.00%) high mild
+Found 5 outliers among 100 measurements (5.00%)
+  4 (4.00%) high mild
+  1 (1.00%) high severe
 Benchmarking bench_alloc_engine_solve/50
 Benchmarking bench_alloc_engine_solve/50: Warming up for 3.0000 s
-Benchmarking bench_alloc_engine_solve/50: Collecting 100 samples in estimated 5.1598 s (2200 iterations)
+
+Warning: Unable to complete 100 samples in 5.0s. You may wish to increase target time to 7.9s, enable flat sampling, or reduce sample count to 50.
+Benchmarking bench_alloc_engine_solve/50: Collecting 100 samples in estimated 7.9044 s (5050 iterations)
 Benchmarking bench_alloc_engine_solve/50: Analyzing
 bench_alloc_engine_solve/50
-                        time:   [2.2370 ms 2.2876 ms 2.3398 ms]
-                        change: [+14.503% +18.881% +23.428%] (p = 0.00 < 0.05)
-                        Performance has regressed.
-Found 5 outliers among 100 measurements (5.00%)
-  1 (1.00%) low mild
+                        time:   [1.3228 ms 1.3456 ms 1.3706 ms]
+                        change: [−20.517% −15.927% −10.969%] (p = 0.00 < 0.05)
+                        Performance has improved.
+Found 6 outliers among 100 measurements (6.00%)
   4 (4.00%) high mild
+  2 (2.00%) high severe
 Benchmarking bench_alloc_engine_solve/100
 Benchmarking bench_alloc_engine_solve/100: Warming up for 3.0000 s
-Benchmarking bench_alloc_engine_solve/100: Collecting 100 samples in estimated 5.9604 s (400 iterations)
+Benchmarking bench_alloc_engine_solve/100: Collecting 100 samples in estimated 5.0111 s (1100 iterations)
 Benchmarking bench_alloc_engine_solve/100: Analyzing
 bench_alloc_engine_solve/100
-                        time:   [14.976 ms 15.267 ms 15.567 ms]
-                        change: [+11.240% +14.712% +18.259%] (p = 0.00 < 0.05)
-                        Performance has regressed.
-Found 3 outliers among 100 measurements (3.00%)
-  3 (3.00%) high mild
+                        time:   [5.0451 ms 5.2881 ms 5.5531 ms]
+                        change: [+0.8135% +6.5655% +12.795%] (p = 0.03 < 0.05)
+                        Change within noise threshold.
+Found 10 outliers among 100 measurements (10.00%)
+  6 (6.00%) high mild
+  4 (4.00%) high severe
 Benchmarking bench_alloc_engine_solve/120x24
 Benchmarking bench_alloc_engine_solve/120x24: Warming up for 3.0000 s
-Benchmarking bench_alloc_engine_solve/120x24: Collecting 100 samples in estimated 5.0000 s (195M iterations)
+Benchmarking bench_alloc_engine_solve/120x24: Collecting 100 samples in estimated 5.0004 s (400 iterations)
 Benchmarking bench_alloc_engine_solve/120x24: Analyzing
 bench_alloc_engine_solve/120x24
-                        time:   [25.490 ns 25.829 ns 26.193 ns]
-                        change: [+6.0820% +8.1143% +10.167%] (p = 0.00 < 0.05)
+                        time:   [10.872 ms 11.339 ms 11.897 ms]
+                        change: [+1.5099% +6.7116% +12.362%] (p = 0.01 < 0.05)
                         Performance has regressed.
-Found 5 outliers among 100 measurements (5.00%)
-  5 (5.00%) high mild
+Found 11 outliers among 100 measurements (11.00%)
+  6 (6.00%) high mild
+  5 (5.00%) high severe
 
-GATE bench_alloc_engine_solve/10 n=1000 p50=0.002 p99=0.002 p999=0.019 peak_mb=- allocs_per_iter=- PASS
-GATE bench_alloc_engine_solve/50 n=1000 p50=2.374 p99=5.214 p999=9.576 peak_mb=- allocs_per_iter=- PASS
-GATE bench_alloc_engine_solve/100 n=1000 p50=16.519 p99=23.679 p999=29.264 peak_mb=8.01 allocs_per_iter=1 PASS
-GATE bench_alloc_engine_solve/120x24 n=1000 p50=0.000 p99=0.000 p999=0.000 peak_mb=- allocs_per_iter=- FAIL
-  solve error: TooMany(120)
+GATE bench_alloc_engine_solve/10 n=1000 p50=0.076 p99=0.126 p999=0.171 peak_mb=- allocs_per_iter=- PASS
+GATE bench_alloc_engine_solve/50 n=1000 p50=1.252 p99=2.314 p999=2.614 peak_mb=- allocs_per_iter=- PASS
+GATE bench_alloc_engine_solve/100 n=1000 p50=4.193 p99=9.493 p999=10.800 peak_mb=9.96 allocs_per_iter=1 PASS
+GATE bench_alloc_engine_solve/120x24 n=1000 p50=10.129 p99=23.727 p999=30.410 peak_mb=- allocs_per_iter=- FAIL
 error: bench failed, to rerun pass `-p toolaah-alloc-engine --bench solve_100`
 
 Caused by:
@@ -66,16 +69,40 @@ exit: 1
 
 ## AC 7 negative check: P50_MAX lowered to 0 ms in a local, uncommitted edit
 $ git diff --stat
- crates/toolaah-alloc-engine/benches/solve_100.rs |   2 +-
- evidence/U2.17/linux.log                         | 126 +++++++----------------
- 2 files changed, 36 insertions(+), 92 deletions(-)
+ crates/toolaah-alloc-engine/benches/solve_100.rs | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
 $ cargo bench -p toolaah-alloc-engine --bench solve_100 -- --warm-up-time 1 --measurement-time 1
+  --> Cargo.toml:60:1
+   |
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+   Compiling toolaah-alloc-engine v0.1.0 (/mnt/c/toolaah-wt/141-u2-17-m11-alloc/crates/toolaah-alloc-engine)
+    Finished `bench` profile [optimized] target(s) in 4.35s
+     Running benches/solve_100.rs (/home/dipen/.cargo-target/156/release/build/toolaah-alloc-engine/8db9a97e13fc3e0f/out/solve_100-8db9a97e13fc3e0f)
 alloc_100_bar_perf_smoke PASS
-GATE bench_alloc_engine_solve/10 n=1000 p50=0.002 p99=0.002 p999=0.016 peak_mb=- allocs_per_iter=- FAIL
-GATE bench_alloc_engine_solve/50 n=1000 p50=2.400 p99=4.668 p999=10.214 peak_mb=- allocs_per_iter=- FAIL
-GATE bench_alloc_engine_solve/100 n=1000 p50=16.694 p99=57.375 p999=70.590 peak_mb=8.01 allocs_per_iter=1 FAIL
-GATE bench_alloc_engine_solve/120x24 n=1000 p50=0.000 p99=0.000 p999=0.000 peak_mb=- allocs_per_iter=- FAIL
-  solve error: TooMany(120)
+                        time:   [67.858 µs 69.210 µs 70.745 µs]
+                        change: [−4.2133% +1.3752% +7.1210%] (p = 0.64 > 0.05)
+                        No change in performance detected.
+  7 (7.00%) high mild
+  2 (2.00%) high severe
+                        time:   [1.3464 ms 1.3820 ms 1.4205 ms]
+                        change: [−6.6915% −2.9013% +1.1481%] (p = 0.15 > 0.05)
+                        No change in performance detected.
+  4 (4.00%) high mild
+  1 (1.00%) high severe
+                        time:   [4.2410 ms 4.3193 ms 4.4059 ms]
+                        change: [−22.481% −18.322% −14.044%] (p = 0.00 < 0.05)
+                        Performance has improved.
+  2 (2.00%) high mild
+  1 (1.00%) high severe
+                        time:   [20.402 ms 25.086 ms 30.091 ms]
+                        change: [+76.546% +121.24% +170.47%] (p = 0.00 < 0.05)
+                        Performance has regressed.
+GATE bench_alloc_engine_solve/10 n=1000 p50=0.061 p99=0.087 p999=0.152 peak_mb=- allocs_per_iter=- FAIL
+GATE bench_alloc_engine_solve/50 n=1000 p50=1.358 p99=2.827 p999=2.902 peak_mb=- allocs_per_iter=- FAIL
+GATE bench_alloc_engine_solve/100 n=1000 p50=4.119 p99=8.619 p999=9.636 peak_mb=9.96 allocs_per_iter=1 FAIL
+GATE bench_alloc_engine_solve/120x24 n=1000 p50=10.113 p99=17.735 p999=18.903 peak_mb=- allocs_per_iter=- FAIL
 error: bench failed, to rerun pass `-p toolaah-alloc-engine --bench solve_100`
   process didn't exit successfully: `/home/dipen/.cargo-target/156/release/build/toolaah-alloc-engine/8db9a97e13fc3e0f/out/solve_100-8db9a97e13fc3e0f --warm-up-time 1 --measurement-time 1 --bench` (exit status: 1)
 exit: 1

@@ -1,7 +1,8 @@
 # U2.17 defects (M11 solve bench gate misses)
 
 First checked 2026-12-04 against `origin/main` `d1cfeb7` (U1.20, U1.21 and U1.22
-merged). Re-checked 2026-12-04 after merging `origin/main` with CR-041 (#437/#441).
+merged). Re-checked 2026-12-04 after merging `origin/main` with CR-041 (#437/#441),
+and again after rebasing on `origin/main` `d92d023` with CR-048 (#487, PR #521).
 Spec requirement 13: gate misses and API gaps are recorded here and sent back to
 the merger. The bench gates are not lowered and no solver code is changed here.
 
@@ -24,7 +25,7 @@ Bump/ArrayVec-backed. The re-run gives
 `GATE bench_alloc_engine_solve/100 ... peak_mb=8.01 allocs_per_iter=1 PASS`
 (`linux.log`, `windows.log`).
 
-## D3: largest trade size the 1 s cap must cover (open question)
+## D3: largest trade size the 1 s cap must cover (answered by the D3 ruling and CR-048)
 
 `least_excess` is an exact depth-first search that stops early only on a
 zero-excess cover of minimum size, so its cost grows as C(bars, bars per
@@ -44,7 +45,7 @@ case as `bench_alloc_engine_solve/120x24`: 120 bars of 31 kg +- 0.5 kg
 1-5 bars each, one `OPEN_UNPRICED` trade and one pin. Its gates are the same
 p50 20 ms / p99 600 ms / p99.9 1 s and no solve error.
 
-### D3a: the solver rejects any input over 100 bars (open, blocking)
+### D3a: the solver rejects any input over 100 bars (closed by CR-044 / CR-048)
 
 `GATE bench_alloc_engine_solve/120x24 ... FAIL` with `solve error: TooMany(120)`
 on Linux and on the Windows host. The 100-bar ceiling is the M11 budget row of
@@ -66,3 +67,38 @@ cover 120 bars and raise both ceilings in a unit that owns
 `crates/toolaah-alloc-engine/src/**`, or rule that the 120x24 case is out of
 the M11 budget. This unit may not edit `src/**` or the LLD and does not drop the
 case or loosen its gate.
+
+Closed: CR-044 raised the ceiling to 128 bars and CR-048 (ADR-012-m11) replaced
+the search with the exact bitset DP, retired `SolveErr::Deadline` and the 1 s
+wall-clock cap, and amended the M11 row. The 120x24 shape now solves with no
+error and no `needs_review` (`linux.log`, `windows.log`).
+
+## D4: 120x24 misses the amended M11 row's p50 5 ms (open, blocking)
+
+The amended M11 row of `04-lld/01-budgets-pure.md` (CR-048) gives p50 5 ms,
+p99 20 ms, p99.9 50 ms and 16 MB for `solve` on <= 128 bars; ADR-012-m11 item 4
+gives the G7 bar p99 <= 50 ms. The bench now gates every shape on the row
+(`P50_MAX` 5 ms, `P99_MAX` 20 ms, `P999_MAX` 50 ms), and a plan with
+`needs_review` also fails. Release runs on the rebased branch:
+
+| run | load (1 min) | 120x24 p50 | p99 | p99.9 |
+|---|---|---|---|---|
+| Linux (`linux.log`) | 42.1 | 10.129 | 23.727 | 30.410 |
+| Linux, AC 7 run (`linux.log`) | (same session) | 10.113 | 17.735 | 18.903 |
+| Windows host (`windows.log`) | 24.3 | 9.521 | 16.307 | 19.377 |
+
+All three in ms, n = 1,000 after 50 warm-up. The 10 / 50 / 100 lines pass on
+every run (100: p50 about 4.2 ms, p99 8.6-9.5 ms, peak_mb=9.96, allocs_per_iter=1;
+the dhat pass runs on its own thread, so the DP scratch counts in the peak).
+
+So 120x24 meets the G7 bar (p99 <= 50 ms) and the row's p99.9, misses the row's
+p50 on every run by about 2x, and misses or meets the row's p99 depending on
+host load. CR-048's own `least_excess_g7` bench shows the same thing for its
+matching shape: `peaks_2x/ref_120x24` p50 12.278 / p99 25.020 / p99.9 27.409 ms
+(load 44-68, same session); that bench gates only p99 <= 50 ms.
+
+Fix (owner: M11 / decider, needs a human decision): either the row's p50 / p99
+columns are meant for the 120x24 shape, and the DP needs to get about 2x faster
+in a unit that owns `crates/toolaah-alloc-engine/src/**`; or the row's columns
+should read as the G7 bar for that shape, and the row is corrected. This unit does
+not edit `src/**` or the LLD and does not loosen any gate.
