@@ -6,6 +6,7 @@ Nila. Sources: 03-hld-waves §3-4, 03-hld-modules §1, 03-hld-test §1-2, factor
 |---|---|---|
 |root `Cargo.toml`, `Cargo.lock`|M00 (Lakshmana+Dipen CODEOWNERS)|W2/W3 add no crate and no dep (dev-deps `criterion`, `dhat`, `async-trait` are in the W0 lock via U0.9, m5/m4). U0.9 listed `tests/e2e` as a workspace member (Lakshmana ruling 27 Nov). A new binary goes in `crates/<c>/src/bin/<name>.rs` (auto-discovered). A new dep = CR-nnn, batched by M00 (03-hld-waves §3.4). `ops/model-check/` is its own workspace, listed in root `exclude` (U0.9; ASSUME A16).|
 |crate `Cargo.toml` (per crate)|that crate's module|Only the unit listed in 02-layout may add `[[bench]]`/`[[bin]]` sections. No `[dependencies]` change without CR.|
+|`crates/<m>/src/pg/**`|U2.00a-j (one per module)|`postgres` feature + sqlx dep by U2.00p; `lib.rs` is a registry, nobody edits it|
 |crate `lib.rs` / `main.rs` mod lists, every `mod.rs` stub|U0.9 scaffold (W0), then CODEOWNED|W2 adds files only under its own paths. core-bin `wire/`, `workers/` registries are generated (row below), so no unit edits a `mod.rs`.|
 |`contracts/openapi/**`, `schemas/**`, `ports/`, `types/`, `clock/`, `fixtures/`, `hot-paths.toml`, `site.schema.json`|M00|CR-nnn, additive only (`contracts-v1.x`). Hot-path contracts: no CR batch; Indrajit + Lakshmana sign-off (03-hld-test §1).|
 |`contracts/sql/NNNN_*.sql`|M00|Never edit a merged file. New migration = new file in the owner's number block (§3). Additive only (new table/index/view/column with default).|
