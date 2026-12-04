@@ -8,8 +8,8 @@
 //! line and the run goes on; old-sheet excess is a note line only, with no money effect (FR-87).
 //!
 //! Exit codes: 0 the run reached the end of the input (rejected rows included), 2 usage or I/O
-//! error, 3 DB validation unavailable. This build has no DB driver and no M05/M09 crates, so
-//! validation is always unavailable (evidence/U2.16/defects.md).
+//! error or a record over `MAX_RECORD_BYTES`, 3 DB validation unavailable. This build has no DB
+//! driver and no M05/M09 crates, so validation is always unavailable (evidence/U2.16/defects.md).
 #![forbid(unsafe_code)]
 #![deny(
     clippy::unwrap_used,
@@ -21,7 +21,7 @@
 use std::collections::HashSet;
 use std::fmt;
 use std::fs::{self, File, OpenOptions};
-use std::io::{self, BufRead, BufReader, BufWriter, Write};
+use std::io::{self, BufRead, BufReader, BufWriter, Read, Write};
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
@@ -64,6 +64,11 @@ const COMPARED: [&str; 7] = [
 
 /// One unit of the commodity at 1e-4: rates are per unit.
 const UNIT: Qty = Qty::from_e4(10_000);
+
+/// Largest export record, in raw bytes with its line terminators, the reader accepts. A batch of
+/// `BATCH_MAX` (500) records of 4 KiB is 2 MiB per copy, inside the 32 MB M27 budget
+/// (04-lld/02-w2-ops.md §1); real rows run to about 100 bytes.
+const MAX_RECORD_BYTES: usize = 4096;
 
 const UNAVAILABLE: &str = "DB validation unavailable in this build: toolaah-sheet has no Postgres \
                            or M05/M09 dependencies (see evidence/U2.16/defects.md)";
@@ -169,7 +174,7 @@ fn run<R: BufRead, W: Write, T: DryRunTxn>(
 ) -> Result<Summary, RunError> {
     let mut text = String::new();
     let mut cells = Vec::new();
-    if !read_record(&mut input, &mut text, &mut cells)? {
+    if !read_record(&mut input, &mut text, &mut cells, 1)? {
         return Err(RunError::Input(
             "input is empty: expected a header row".to_owned(),
         ));
@@ -190,7 +195,8 @@ fn run<R: BufRead, W: Write, T: DryRunTxn>(
         checks.clear();
         let mut more = true;
         while slots.len() < BATCH_MAX {
-            if !read_record(&mut input, &mut text, &mut cells)? {
+            // The header is record 1, so data record n is sheet row n (`T!2` is the first).
+            if !read_record(&mut input, &mut text, &mut cells, summary.rows + 2)? {
                 more = false;
                 break;
             }
@@ -485,21 +491,41 @@ fn write_line<W: Write>(out: &mut W, cells: [&str; 5]) -> io::Result<()> {
 }
 
 /// Reads one RFC 4180 record into `cells`, reusing `text` and `cells`. A quoted cell may span
-/// lines. Returns `false` at the end of the input.
+/// lines. Returns `false` at the end of the input. A record over `MAX_RECORD_BYTES` (raw bytes,
+/// line terminators included) is an input error naming `record`; the reader stops after at most
+/// `MAX_RECORD_BYTES + 1` bytes of it.
 fn read_record<R: BufRead>(
     input: &mut R,
     text: &mut String,
     cells: &mut Vec<String>,
-) -> io::Result<bool> {
-    text.clear();
-    if input.read_line(text)? == 0 {
-        return Ok(false);
-    }
-    while text.matches('"').count() % 2 == 1 {
-        if input.read_line(text)? == 0 {
+    record: usize,
+) -> Result<bool, RunError> {
+    let mut bytes = std::mem::take(text).into_bytes();
+    bytes.clear();
+    loop {
+        let room = MAX_RECORD_BYTES + 1 - bytes.len();
+        let read = input
+            .by_ref()
+            .take(room as u64)
+            .read_until(b'\n', &mut bytes)?;
+        if bytes.len() > MAX_RECORD_BYTES {
+            return Err(RunError::Input(format!(
+                "record {record} is over the {MAX_RECORD_BYTES}-byte record limit"
+            )));
+        }
+        if read == 0 || bytes.iter().filter(|&&b| b == b'"').count() % 2 == 0 {
             break;
         }
     }
+    if bytes.is_empty() {
+        return Ok(false);
+    }
+    *text = String::from_utf8(bytes).map_err(|_| {
+        io::Error::new(
+            io::ErrorKind::InvalidData,
+            "stream did not contain valid UTF-8",
+        )
+    })?;
     let record = text.strip_suffix('\n').unwrap_or(text);
     let record = record.strip_suffix('\r').unwrap_or(record);
     cells.clear();
@@ -819,5 +845,152 @@ mod tests {
         assert_eq!(summary.batches, 3);
         assert_eq!(fake.rollbacks, 3);
         assert_eq!(fake.writes, 0);
+    }
+
+    /// Asserts an oversize `RunError::Input` naming `record` and the limit, with exit code 2.
+    fn assert_oversize(result: &Result<Summary, RunError>, record: usize) {
+        assert_eq!(exit_code(result), 2);
+        match result {
+            Err(RunError::Input(msg)) => assert_eq!(
+                msg,
+                &format!("record {record} is over the {MAX_RECORD_BYTES}-byte record limit")
+            ),
+            other => panic!("expected an oversize input error, got {other:?}"),
+        }
+    }
+
+    #[test]
+    fn oversize_single_line_record_exits_2() {
+        let mut export = String::from(EXPORT_HEADER);
+        export.push_str(&line("T!2", "B1", "Shah", "1", "10", ""));
+        export.push_str(&"x".repeat(MAX_RECORD_BYTES + 1));
+        export.push_str(&line("T!4", "B3", "Shah", "1", "10", ""));
+        let mut fake = Fake::default();
+
+        let (result, report) = dry_run(&export, &mut fake);
+
+        assert_oversize(&result, 3);
+        assert_eq!(fake.validates, 0);
+        assert_eq!(report, "");
+    }
+
+    #[test]
+    fn oversize_first_data_record_names_record_2() {
+        let export = format!("{EXPORT_HEADER}{}", "x".repeat(MAX_RECORD_BYTES * 2));
+        let mut fake = Fake::default();
+
+        let (result, report) = dry_run(&export, &mut fake);
+
+        assert_oversize(&result, 2);
+        let msg = result.unwrap_err().to_string();
+        assert!(msg.contains("record 2") && msg.contains("4096"), "{msg}");
+        assert_eq!(report, "");
+    }
+
+    #[test]
+    fn oversize_unbalanced_quote_spanning_lines_exits_2() {
+        let mut export = String::from(EXPORT_HEADER);
+        export.push_str("T!2,B1,Toolaah Ltd,\"Shah\n");
+        for i in 3..400 {
+            export.push_str(&line(
+                &format!("T!{i}"),
+                &format!("B{i}"),
+                "Shah",
+                "1",
+                "10",
+                "",
+            ));
+        }
+        let mut fake = Fake::default();
+
+        let (result, report) = dry_run(&export, &mut fake);
+
+        assert_oversize(&result, 2);
+        assert_eq!(fake.validates, 0);
+        assert_eq!(report, "");
+    }
+
+    #[test]
+    fn oversize_header_exits_2_with_no_report() {
+        let export = format!(
+            "{},{}\n{}",
+            EXPORT_HEADER.trim_end(),
+            "h".repeat(MAX_RECORD_BYTES),
+            line("T!2", "B1", "Shah", "1", "10", "")
+        );
+        let mut fake = Fake::default();
+
+        let (result, report) = dry_run(&export, &mut fake);
+
+        assert_oversize(&result, 1);
+        assert_eq!(report, "");
+        assert_eq!(fake.validates, 0);
+    }
+
+    #[test]
+    fn record_of_exactly_the_limit_is_accepted() {
+        let short = line("T!2", "B1", "", "1", "10", "");
+        let party = "p".repeat(MAX_RECORD_BYTES - short.len());
+        let record = line("T!2", "B1", &party, "1", "10", "");
+        assert_eq!(record.len(), MAX_RECORD_BYTES);
+        let export = format!("{EXPORT_HEADER}{record}");
+        let mut fake = Fake::default();
+        fake.db
+            .insert("B1".to_owned(), Ok(row("B1", "Shah", "1", "10")));
+
+        let (result, report) = dry_run(&export, &mut fake);
+
+        assert_eq!(
+            report,
+            format!("booking id,field,sheet,db-would-be,reason\nB1,party,{party},Shah,differs\n")
+        );
+        assert_eq!(exit_code(&result), 0);
+        assert_eq!(result.unwrap().rows, 1);
+
+        let (mut input, mut text, mut cells) = (record.as_bytes(), String::new(), Vec::new());
+        assert!(read_record(&mut input, &mut text, &mut cells, 2).unwrap());
+        assert_eq!(cells.len(), COLUMNS.len());
+        assert_eq!(cells[3], party);
+        assert_eq!(cells[9], "");
+    }
+
+    #[test]
+    fn oversize_multibyte_record_is_not_a_utf8_error() {
+        // "T!2," is 4 bytes, so the cut at MAX_RECORD_BYTES + 1 falls inside an `é`.
+        let export = format!("{EXPORT_HEADER}T!2,{}\n", "é".repeat(MAX_RECORD_BYTES));
+        let mut fake = Fake::default();
+
+        let (result, report) = dry_run(&export, &mut fake);
+
+        assert_oversize(&result, 2);
+        assert_eq!(report, "");
+    }
+
+    /// Runs `read_record` over `data` and checks it stops after at most `MAX_RECORD_BYTES + 1`
+    /// bytes, holding no more than that in `text`.
+    fn assert_bounded_read(data: &[u8]) {
+        let mut input = data;
+        let (mut text, mut cells) = (String::new(), Vec::new());
+
+        let result = read_record(&mut input, &mut text, &mut cells, 7);
+
+        match result {
+            Err(RunError::Input(msg)) => assert!(msg.contains("record 7"), "{msg}"),
+            other => panic!("expected an oversize input error, got {other:?}"),
+        }
+        assert!(input.len() >= data.len() - (MAX_RECORD_BYTES + 1));
+        assert!(text.len() <= MAX_RECORD_BYTES + 1);
+    }
+
+    #[test]
+    fn oversize_read_consumes_at_most_limit_plus_one() {
+        let single = vec![b'x'; 1 << 20];
+        assert_bounded_read(&single);
+
+        let mut quoted = b"T!2,\"open".to_vec();
+        while quoted.len() < 1 << 20 {
+            quoted.extend_from_slice(b"\nT!3,B3,Toolaah Ltd,Shah,Gold,buy,1,10,2026-04-01,");
+        }
+        assert_bounded_read(&quoted);
     }
 }
