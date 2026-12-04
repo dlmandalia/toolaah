@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# Test stub for pg_test_fsync (U2.15). Run k prints the k-th line of fixture/fsync_usecs as
+# the fdatasync usecs/op of the one-8kB-write section, in pg_test_fsync's output layout.
+# The two-write section repeats fdatasync with a different value, which check.sh must ignore.
+set -euo pipefail
+
+here=${0%/*}
+printf '%s\n' "$*" >>"$here/pg_test_fsync.args"
+n=0
+[[ -f $here/pg_test_fsync.count ]] && read -r n <"$here/pg_test_fsync.count"
+n=$((n + 1))
+printf '%s\n' "$n" >"$here/pg_test_fsync.count"
+mapfile -t samples <"$here/fixture/fsync_usecs"
+usecs=${samples[n - 1]}
+
+cat <<EOF
+1 seconds per test
+O_DIRECT supported on this platform for open_datasync and open_sync.
+
+Compare file sync methods using one 8kB write:
+(in wal_sync_method preference order, except fdatasync is Linux's default)
+        open_datasync                      1000.000 ops/sec    1000 usecs/op
+        fdatasync                          1000.000 ops/sec     $usecs usecs/op
+        fsync                               900.000 ops/sec    1111 usecs/op
+        fsync_writethrough                              n/a
+        open_sync                           800.000 ops/sec    1250 usecs/op
+
+Compare file sync methods using two 8kB writes:
+(in wal_sync_method preference order, except fdatasync is Linux's default)
+        open_datasync                       500.000 ops/sec    2000 usecs/op
+        fdatasync                             1.000 ops/sec  999999 usecs/op
+        fsync                               450.000 ops/sec    2222 usecs/op
+EOF

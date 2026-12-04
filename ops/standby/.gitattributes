@@ -1,0 +1,2 @@
+# The scripts run from a Windows checkout through wsl, so keep LF line endings.
+* text eol=lf
