@@ -406,7 +406,8 @@ pub fn spawn_all(s: &AppState) -> Vec<JoinHandle<()>> {
     handles
 }
 
-/// Step 10 input: the api state with the readiness `Db` wrapper.
+/// Step 10 input: the api state with the readiness `Db` wrapper and every port slot that is set.
+/// `WaFlow` and the api-local seams stay unset until U2.00 (CR-045).
 fn api_state(s: &AppState) -> Result<toolaah_api::edge::AppState, StartError> {
     let (Some(read), Some(settings)) = (s.ports.read.clone(), s.ports.settings.clone()) else {
         return Err(StartError::new(
@@ -414,12 +415,41 @@ fn api_state(s: &AppState) -> Result<toolaah_api::edge::AppState, StartError> {
             "the api router needs the Read and Settings port slots",
         ));
     };
-    Ok(toolaah_api::edge::AppState::new(
+    let mut api = toolaah_api::edge::AppState::new(
         read,
         settings,
         Arc::new(ReadyDb { state: s.clone() }),
         s.clock.clone(),
-    ))
+    );
+    macro_rules! pass {
+        ($($slot:ident, $with:ident;)*) => {
+            $(if let Some(port) = s.ports.$slot.clone() {
+                api = api.$with(port);
+            })*
+        };
+    }
+    pass! {
+        trade_service, with_trade_service;
+        party_service, with_party_service;
+        alias_matcher, with_alias_matcher;
+        pricing, with_pricing;
+        tax, with_tax;
+        stock_service, with_stock_service;
+        alloc_service, with_alloc_service;
+        alloc_engine, with_alloc_engine;
+        excess_ledger, with_excess_ledger;
+        do_service, with_do_service;
+        doc_store, with_doc_store;
+        series, with_series;
+        render, with_render;
+        vault_delivery, with_vault_delivery;
+        template_store, with_template_store;
+        delivery_service, with_delivery_service;
+        recon, with_recon;
+        asks, with_asks;
+        sheet, with_sheet;
+    }
+    Ok(api)
 }
 
 /// `Db` for the api: `quorum_probe` is the readiness rule; `tx` is the real Db's.
