@@ -1,0 +1,185 @@
+date: 2026-12-04T07:12:19Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS (WSL2)
+checkout: b4adc7e (factory/131-u2-07-m25-wire) + uncommitted tests/wire_admin.rs, before wire/admin.rs had a wire fn
+
+## 1. Tests written, wire/admin.rs still the U0.9 seed (no wire fn): compile red
+$ cargo nextest run -p toolaah-core-bin --test wire_admin --run-ignored all
+error[E0425]: cannot find function `wire` in module `wire::admin`
+   --> crates/toolaah-core-bin/tests/wire_admin.rs:263:18
+263 |     wire::admin::wire(&mut b, &deps);
+
+For more information about this error, try `rustc --explain E0425`.
+error: could not compile `toolaah-core-bin` (test "wire_admin") due to 1 previous error
+error: command `/home/dipen/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo '--color=auto' test --no-run '--message-format=json-render-diagnostics' '--package=toolaah-core-bin' '--test=wire_admin'` exited with code 101
+exit=101
+
+## 2. Placeholder wire fn that sets no slot: every new test fails at run time
+$ cargo nextest run -p toolaah-core-bin --test wire_admin --run-ignored all --no-fail-fast
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.31s
+────────────
+ Nextest run ID 8bf139e0-f92f-48f8-acfc-40b172cbaf57 with nextest profile: default
+    Starting 8 tests across 1 binary
+        FAIL [   0.007s] (1/8) toolaah-core-bin::wire_admin wire_admin_sets_settings_from_deps
+  stdout ───
+
+    running 1 test
+    test wire_admin_sets_settings_from_deps ... FAILED
+
+    failures:
+
+    failures:
+        wire_admin_sets_settings_from_deps
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'wire_admin_sets_settings_from_deps' (1512382) panicked at crates/toolaah-core-bin/tests/wire_admin.rs:265:46:
+    Settings is wired
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.042s] (2/8) toolaah-core-bin::wire_admin wire_admin
+  stdout ───
+
+    running 1 test
+    test wire_admin ... FAILED
+
+    failures:
+
+    failures:
+        wire_admin
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'wire_admin' (1512380) panicked at crates/toolaah-core-bin/tests/common/mod.rs:181:19:
+    start failed: exit 4: the api router needs the Read and Settings port slots
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.042s] (3/8) toolaah-core-bin::wire_admin at_fr_96_a
+  stdout ───
+
+    running 1 test
+    test at_fr_96_a ... FAILED
+
+    failures:
+
+    failures:
+        at_fr_96_a
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'at_fr_96_a' (1512385) panicked at crates/toolaah-core-bin/tests/common/mod.rs:181:19:
+    start failed: exit 4: the api router needs the Read and Settings port slots
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.042s] (4/8) toolaah-core-bin::wire_admin at_fr_5_a
+  stdout ───
+
+    running 1 test
+    test at_fr_5_a ... FAILED
+
+    failures:
+
+    failures:
+        at_fr_5_a
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'at_fr_5_a' (1512379) panicked at crates/toolaah-core-bin/tests/common/mod.rs:181:19:
+    start failed: exit 4: the api router needs the Read and Settings port slots
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.042s] (5/8) toolaah-core-bin::wire_admin wire_recon_asks_settings_vaults_smoke
+  stdout ───
+
+    running 1 test
+    test wire_recon_asks_settings_vaults_smoke ... FAILED
+
+    failures:
+
+    failures:
+        wire_recon_asks_settings_vaults_smoke
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'wire_recon_asks_settings_vaults_smoke' (1512381) panicked at crates/toolaah-core-bin/tests/common/mod.rs:181:19:
+    start failed: exit 4: the api router needs the Read and Settings port slots
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.042s] (6/8) toolaah-core-bin::wire_admin wire_admin_settings
+  stdout ───
+
+    running 1 test
+    test wire_admin_settings ... FAILED
+
+    failures:
+
+    failures:
+        wire_admin_settings
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'wire_admin_settings' (1512383) panicked at crates/toolaah-core-bin/tests/common/mod.rs:181:19:
+    start failed: exit 4: the api router needs the Read and Settings port slots
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.042s] (7/8) toolaah-core-bin::wire_admin at_fr_122_a
+  stdout ───
+
+    running 1 test
+    test at_fr_122_a ... FAILED
+
+    failures:
+
+    failures:
+        at_fr_122_a
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'at_fr_122_a' (1512384) panicked at crates/toolaah-core-bin/tests/common/mod.rs:181:19:
+    start failed: exit 4: the api router needs the Read and Settings port slots
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.043s] (8/8) toolaah-core-bin::wire_admin at_fr_28_a
+  stdout ───
+
+    running 1 test
+    test at_fr_28_a ... FAILED
+
+    failures:
+
+    failures:
+        at_fr_28_a
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'at_fr_28_a' (1512386) panicked at crates/toolaah-core-bin/tests/common/mod.rs:181:19:
+    start failed: exit 4: the api router needs the Read and Settings port slots
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+────────────
+     Summary [   0.046s] 8 tests run: 0 passed, 8 failed, 0 skipped
+        FAIL [   0.007s] (1/8) toolaah-core-bin::wire_admin wire_admin_sets_settings_from_deps
+        FAIL [   0.042s] (2/8) toolaah-core-bin::wire_admin wire_admin
+        FAIL [   0.042s] (3/8) toolaah-core-bin::wire_admin at_fr_96_a
+        FAIL [   0.042s] (4/8) toolaah-core-bin::wire_admin at_fr_5_a
+        FAIL [   0.042s] (5/8) toolaah-core-bin::wire_admin wire_recon_asks_settings_vaults_smoke
+        FAIL [   0.042s] (6/8) toolaah-core-bin::wire_admin wire_admin_settings
+        FAIL [   0.042s] (7/8) toolaah-core-bin::wire_admin at_fr_122_a
+        FAIL [   0.043s] (8/8) toolaah-core-bin::wire_admin at_fr_28_a
+error: test run failed
+exit=100
