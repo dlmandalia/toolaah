@@ -1,0 +1,22 @@
+date: 2026-12-04T15:04:04Z
+git: 3a70072 (red stage: bench checks written, bench body and ops/bench/settle not yet)
+$ cargo test -p toolaah-notes --features bench --bench settle --locked
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 47.20s
+     Running benches/settle.rs (/home/dipen/.cargo-target/211/debug/build/toolaah-notes/c4a34ea6877743bf/out/settle-c4a34ea6877743bf)
+test AT-FR-126-a ... FAILED: bench body not written
+test settle_bench_gate_scripts_exist ... FAILED: /home/dipen/toolaah-wt/189-u3-24-f3-c/crates/toolaah-notes/../../ops/bench/settle/run.sh is missing
+test settle_bench_records_fields ... FAILED: bench body not written
+error: test failed, to rerun pass `-p toolaah-notes --bench settle`
+
+Caused by:
+  process didn't exit successfully: `/home/dipen/.cargo-target/211/debug/build/toolaah-notes/c4a34ea6877743bf/out/settle-c4a34ea6877743bf` (exit status: 1)
+exit=1
