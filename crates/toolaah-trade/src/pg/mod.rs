@@ -19,7 +19,7 @@
 //!   part cancel (`RELEASED_LOCKED`) and a cancel with dependents to unwind (`VALIDATION`
 //!   `id`/`has_dependents`): there is no fix-line table or cancelled-qty column, and the
 //!   dependents belong to M12 and the document modules.
-//! - **Not implemented.** `CutStore`: the `Tx` port cannot return the rows
+//! - **Left out.** `CutStore`: the `Tx` port cannot return the rows
 //!   `LOCK_ALLOCATIONS_SQL` reads or bind the id array `REVERSE_ALLOCATIONS_SQL` needs.
 //!
 //! These gaps, and the missing quorum / deadline / detached COMMIT, are listed in
