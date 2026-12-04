@@ -1,0 +1,17 @@
+# Memory limits for the test stack on the shared PC (U2.20, 04-lld/02-w2-ops.md §5).
+# Override for compose.test.yml, used only by .github/workflows/ci-win-selfhosted.yml:
+#   docker compose -p toolaah-test -f compose.test.yml -f ops/ci-runner/compose.test.limits.yml up -d --wait
+# Sets mem_limit only; no services, ports, environment or env_file (NFR-13). ~4 GB in total.
+services:
+  toolaah-postgres:
+    mem_limit: 1g
+  toolaah-postgres-standby:
+    mem_limit: 1g
+  toolaah-core:
+    mem_limit: 1g
+  toolaah-ai-adapter:
+    mem_limit: 512m
+  toolaah-wa-bridge:
+    mem_limit: 256m
+  toolaah-gowa-stub:
+    mem_limit: 128m
