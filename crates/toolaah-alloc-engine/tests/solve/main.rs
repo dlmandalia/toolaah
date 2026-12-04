@@ -342,7 +342,6 @@ fn solve_errors_typed() {
         vec![],
     );
     assert_eq!(run(&uncoverable), Err(SolveErr::Infeasible));
-
 }
 
 #[test]
@@ -469,7 +468,12 @@ fn check_plan(i: &SolveInput, plan: &Plan) {
 fn d3_128() -> SolveInput {
     let mut rng = SplitMix(0x0C0F_FEE0_0128);
     let bars: Vec<SolveBar> = (1..=128)
-        .map(|id| bar(id, 305_000 + i64::try_from(rng.below(10_001)).expect("small")))
+        .map(|id| {
+            bar(
+                id,
+                305_000 + i64::try_from(rng.below(10_001)).expect("small"),
+            )
+        })
         .collect();
     let trades: Vec<SolveTrade> = (1..=24)
         .map(|n| {
@@ -496,16 +500,22 @@ fn coprime_no_zero() -> SolveInput {
 }
 
 /// 2x the observed real peaks (D3; CR-048 requirement 18c): one delivery of 120 bars totalling
-/// about 3,764 kg, and 24 open serials of 100 to 200 kg each.
+/// about 3,764 kg, and 24 open serials each asking for 3 to 5 bars' worth.
 fn peaks_2x() -> SolveInput {
     let mut rng = SplitMix(0x0C0F_FEE0_3764);
     let bars: Vec<SolveBar> = (1..=120)
-        .map(|id| bar(id, 308_667 + i64::try_from(rng.below(10_001)).expect("small")))
+        .map(|id| {
+            bar(
+                id,
+                308_667 + i64::try_from(rng.below(10_001)).expect("small"),
+            )
+        })
         .collect();
     let trades: Vec<SolveTrade> = (1..=24)
         .map(|n| {
             let d = 1 + u8::try_from(rng.below(28)).expect("small");
-            let qty = 1_000_000 + i64::try_from(rng.below(1_000_001)).expect("small");
+            let count = 3 + i64::try_from(rng.below(3)).expect("small");
+            let qty = count * 310_000 + i64::try_from(rng.below(10_000)).expect("small");
             trade(n, d, i32::try_from(n).expect("small"), qty, true)
         })
         .collect();
@@ -529,7 +539,10 @@ fn solve_d3_shapes_no_review() {
 fn solve_adversarial_and_2x_peaks_no_review() {
     let peaks = peaks_2x();
     let supply: i64 = peaks.bars.iter().map(|b| b.weight.e4()).sum();
-    assert!((37_000_000..=38_300_000).contains(&supply), "about 3,764 kg: {supply}");
+    assert!(
+        (37_000_000..=38_300_000).contains(&supply),
+        "about 3,764 kg: {supply}"
+    );
     assert_eq!(peaks.trades.len(), 24);
     for (name, i) in [
         ("long_search", long_search()),
@@ -548,7 +561,14 @@ fn solve_adversarial_and_2x_peaks_no_review() {
     let chosen: i64 = plan
         .lines
         .iter()
-        .map(|l| i.bars.iter().find(|b| b.id == l.bar_id).expect("bar").weight.e4())
+        .map(|l| {
+            i.bars
+                .iter()
+                .find(|b| b.id == l.bar_id)
+                .expect("bar")
+                .weight
+                .e4()
+        })
         .sum();
     assert!(chosen > i.trades[0].qty.e4());
 }

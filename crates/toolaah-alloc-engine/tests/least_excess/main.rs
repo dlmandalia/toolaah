@@ -8,7 +8,7 @@ use bumpalo::Bump;
 use proptest::collection::vec;
 use proptest::prelude::*;
 use toolaah_alloc_engine::least_excess::{
-    LeastExcess, Rebuild, WORK_CAP, least_excess, least_excess_with,
+    LeastExcess, Rebuild, WORK_CAP, least_excess, least_excess_with, thread_scratch_bytes,
 };
 use toolaah_ports::{
     AllocEngine, IstDate, MockAllocEngine, Plan, PlanLine, PriceState, Side, SolveBar, SolveErr,
@@ -101,7 +101,12 @@ fn oracle(qty: i64, bars: &[SolveBar]) -> Result<(Vec<BarId>, i64), SolveErr> {
             if at == self.weights.len() || sum + self.rest[at] < self.need {
                 return;
             }
-            self.visit(at + 1, sum + self.weights[at], count + 1, picked | (1 << at));
+            self.visit(
+                at + 1,
+                sum + self.weights[at],
+                count + 1,
+                picked | (1 << at),
+            );
             if !self.done {
                 self.visit(at + 1, sum, count, picked);
             }
@@ -461,8 +466,15 @@ fn least_excess_gcd1_worst_case_both_paths() {
     let halves = forced(qty, &bars, Rebuild::Halves).unwrap();
     let last_item = forced(qty, &bars, Rebuild::LastItem).unwrap();
     assert!(!halves.needs_review, "worst case never trips the cap");
-    assert_eq!(halves, last_item, "both reconstruction paths give the same answer");
-    assert_eq!(run(qty, &bars).unwrap(), halves, "Auto takes the Halves path");
+    assert_eq!(
+        halves, last_item,
+        "both reconstruction paths give the same answer"
+    );
+    assert_eq!(
+        run(qty, &bars).unwrap(),
+        halves,
+        "Auto takes the Halves path"
+    );
     check_ok(&halves, qty, &bars);
 }
 
@@ -509,7 +521,11 @@ fn least_excess_work_cap_trip_needs_review() {
     }
     let le = least_excess_with(Qty::from_e4(i64::MAX / 2), &wide, 0, Rebuild::Auto).unwrap();
     assert!(le.needs_review);
-    assert_eq!(le.bars.as_slice(), &[BarId::new(1)], "input-order prefix cover");
+    assert_eq!(
+        le.bars.as_slice(),
+        &[BarId::new(1)],
+        "input-order prefix cover"
+    );
 
     // TooMany and Infeasible are still errors at any cap.
     assert_eq!(
@@ -545,7 +561,10 @@ fn least_excess_hot_path_100pct_lines() {
     // LastItem and Halves forced on the same input, both equal to the oracle.
     let bars = bars_of(&[300_900, 150_200, 150_150, 149_990, 99_000, 51_100, 70, 130]);
     for rebuild in [Rebuild::LastItem, Rebuild::Halves] {
-        assert_eq!(flat(forced(300_000, &bars, rebuild)), oracle(300_000, &bars));
+        assert_eq!(
+            flat(forced(300_000, &bars, rebuild)),
+            oracle(300_000, &bars)
+        );
     }
 
     // Auto picks Halves when the u8 array would not fit: 1,600 kg, GCD 1.
@@ -564,13 +583,20 @@ fn least_excess_hot_path_100pct_lines() {
 
     // Cap trip on both paths.
     assert!(
-        least_excess_with(Qty::from_e4(170), &bars_of(&[65, 40, 35, 30]), 3, Rebuild::Auto)
-            .unwrap()
-            .needs_review
+        least_excess_with(
+            Qty::from_e4(170),
+            &bars_of(&[65, 40, 35, 30]),
+            3,
+            Rebuild::Auto
+        )
+        .unwrap()
+        .needs_review
     );
     assert!(
         least_excess_with(Qty::from_e4(i64::MAX - 1), &wide, 1, Rebuild::Auto)
             .unwrap()
             .needs_review
     );
+    // The scratch this thread grew stays inside the 16 MiB budget.
+    assert!(thread_scratch_bytes() <= 16 * 1024 * 1024);
 }
