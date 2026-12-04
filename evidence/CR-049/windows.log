@@ -1,0 +1,212 @@
+command: cargo test -p toolaah-ports --features mock --locked; cargo test -p toolaah-api --locked; cargo clippy -p toolaah-ports -p toolaah-api --all-targets --all-features --locked -- -D warnings
+timestamp: 2026-12-04T18:14:42+00:00
+os: Microsoft Windows NT 10.0.26300.0 (Windows PowerShell 5.1.26100.10068); no Windows-native cargo on this host, so cargo runs in WSL2 launched from the Windows host (cmd.exe -> wsl.exe -d Ubuntu; OS version read via powershell.exe)
+commit: 3e4699e (on origin/main 3a4c4bd)
+note: CR-049 round 1 green run from the Windows host; the full workspace gate is in linux.log
+--- cargo test -p toolaah-ports --features mock --locked
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+   Compiling toolaah-ports v0.1.0 (/home/dipen/toolaah-wt/264-cr-049-ports-routes/contracts/ports)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2m 58s
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/497/debug/build/toolaah-ports/036fd82df6352246/out/toolaah_ports-036fd82df6352246)
+
+running 3 tests
+test bar_impact::tests::impact_default_is_internal ... ok
+test bar_impact::tests::patch_bar_default_is_internal ... ok
+test m38_notes::tests::m38_port_amended_in_place ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/ports.rs (/home/dipen/.cargo-target/497/debug/build/toolaah-ports/8b534be565c273d5/out/ports-8b534be565c273d5)
+
+running 6 tests
+test ports::cr_043_settle_dup_held_and_ask_cas_failed ... ok
+test ports::pure_port_errors_are_copy ... ok
+test ports::error_codes_match_errors_toml ... ok
+test ports::ports_compile_with_feature_mock ... ok
+test ports::cr_047_gate_still_closed_and_approval_required ... ok
+test ports::every_module_has_a_trait ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Doc-tests toolaah_ports
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+exit=0
+--- cargo test -p toolaah-api --locked
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+    Blocking waiting for file lock on package cache
+   Compiling toolaah-ports v0.1.0 (/home/dipen/toolaah-wt/264-cr-049-ports-routes/contracts/ports)
+   Compiling toolaah-api v0.1.0 (/home/dipen/toolaah-wt/264-cr-049-ports-routes/crates/toolaah-api)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 38.91s
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/497/debug/build/toolaah-api/b19a060104cfaedf/out/toolaah_api-b19a060104cfaedf)
+
+running 9 tests
+test r#gen::codegen_fixtures::at_fr_45_a ... ok
+test r#gen::codegen_fixtures::at_fr_15_a ... ok
+test r#gen::codegen_fixtures::at_fr_58_a ... ok
+test routes::trades::tests::trades_dates_and_versions ... ok
+test routes::trades::tests::trades_sse_ping_every_15s ... ok
+test routes::wa::tests::wa_asks_rfc3339_accepts_z_offset_and_fraction ... ok
+test routes::wa::tests::wa_asks_rfc3339_rejects_bad_input ... ok
+test r#gen::codegen_fixtures::regen_is_clean ... ok
+test r#gen::codegen_fixtures::fixtures_match_openapi ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+
+     Running tests/delivery/main.rs (/home/dipen/.cargo-target/497/debug/build/toolaah-api/d126bf1ecc999ff9/out/delivery-d126bf1ecc999ff9)
+
+running 3 tests
+test delivery_released_locked_passes_through ... ok
+test delivery_handover_ok_echoes_request ... ok
+test delivery_request_errors_zero_calls ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/docs_do/main.rs (/home/dipen/.cargo-target/497/debug/build/toolaah-api/a9450fc4de3122b9/out/docs_do-a9450fc4de3122b9)
+
+running 12 tests
+test docs_do_errors_typed_zero_writes_non_utf8_header ... ok
+test docs_do_errors_typed_zero_writes_file_not_found ... ok
+test docs_do_at_fr_25_a_checks_pass_packs ... ok
+test docs_do_at_fr_25_a_blocked_do_never_packs ... ok
+test docs_do_errors_typed_zero_writes_approve_errors ... ok
+test docs_do_implements_port_against_mock_approve_do ... ok
+test docs_do_implements_port_against_mock_get_doc_file ... ok
+test docs_do_implements_port_against_mock_create_do ... ok
+test docs_do_errors_typed_zero_writes_pack_errors ... ok
+test docs_do_implements_port_against_mock_get_doc_file_binary ... ok
+test docs_do_implements_port_against_mock_ui_actor_defaults ... ok
+test docs_do_errors_typed_zero_writes_request_checks ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/edge_read/main.rs (/home/dipen/.cargo-target/497/debug/build/toolaah-api/7d412907f971cc2a/out/edge_read-7d412907f971cc2a)
+
+running 6 tests
+test errors::cr_043_settle_dup_held_and_ask_cas_failed_problem ... ok
+test errors::edge_read_errors_typed_zero_writes_problem_map ... ok
+test port::edge_read_implements_port_against_mock ... ok
+test fr_1::edge_read_at_fr_1_a ... ok
+test errors::edge_read_errors_typed_zero_writes ... ok
+test nfr_2::edge_read_at_nfr_2_a ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/parties/main.rs (/home/dipen/.cargo-target/497/debug/build/toolaah-api/a27074ea0258ff2b/out/parties-a27074ea0258ff2b)
+
+running 4 tests
+test at_fr_95_a_parties_ui_write_source ... ok
+test at_fr_4_a_parties_any_field_no_role ... ok
+test parties_implements_port_against_mock ... ok
+test parties_errors_typed_zero_writes ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/router/main.rs (/home/dipen/.cargo-target/497/debug/build/toolaah-api/08aa9ae795fc0077/out/router-08aa9ae795fc0077)
+
+running 10 tests
+test reach::router_unknown_paths_stay_404_with_every_slot_set ... ok
+test unset::router_asks_unset_answers_busy_with_or_without_bearer ... ok
+test auth::router_unset_bridge_auth_is_401_before_busy ... ok
+test auth::router_wa_bearer_checked_before_busy ... ok
+test auth::router_unset_bridge_auth_is_401_on_wa_and_asks ... ok
+test unset::router_trades_with_a_missing_seam_answers_busy ... ok
+test sse::router_sse_cap_shared_33rd_stream_is_busy ... ok
+test unset::router_no_slots_set_answers_busy_on_every_route ... ok
+test reach::router_every_mounted_route_reaches_its_handler ... ok
+test unset::router_wa_with_a_missing_slot_answers_busy_after_the_bearer ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/stock_alloc/main.rs (/home/dipen/.cargo-target/497/debug/build/toolaah-api/4677c2c7d7893783/out/stock_alloc-4677c2c7d7893783)
+
+running 12 tests
+test stock_alloc_impact_not_found ... ok
+test stock_alloc_impact_ok_decodes_patch ... ok
+test stock_alloc_patch_bar_ok_echoes_bar_and_etag ... ok
+test stock_alloc_patch_bar_passes_bar_no_and_empty_patch ... ok
+test stock_alloc_errors_typed_service_pass_through ... ok
+test stock_alloc_implements_port_against_mock ... ok
+test stock_alloc_plan_lines_serialize ... ok
+test stock_alloc_impact_request_errors_zero_calls ... ok
+test stock_alloc_patch_bar_port_errors ... ok
+test stock_alloc_patch_bar_request_errors_zero_calls ... ok
+test stock_alloc_errors_typed_zero_writes ... ok
+test stock_alloc_at_fr_112_a ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/trades/main.rs (/home/dipen/.cargo-target/497/debug/build/toolaah-api/68e0039f21af240c/out/trades-68e0039f21af240c)
+
+running 15 tests
+test trades::at_fr_10_a_stale_if_match_is_409_after_one_edit ... ok
+test trades::at_nfr_2_a_patch_answers_pending_without_waiting ... ok
+test trades::at_fr_30_a_patch_fixture_round_trips ... ok
+test trades::at_fr_30_a_patch_reaches_edit_with_all_14_fields ... ok
+test trades::trades_etag_matches_returned_version ... ok
+test trades::trades_sse_frames_and_last_event_id_replay ... ok
+test trades::trades_sse_subscribe_not_found_is_404 ... ok
+test trades::at_fr_10_a_missing_if_match_is_428_with_no_call ... ok
+test trades::at_fr_10_a_if_match_forms ... ok
+test trades::trades_sse_last_event_id_ignored_when_bad_or_other_trade ... ok
+test trades::trades_write_ctx_from_headers ... ok
+test trades::trades_sse_cap_33rd_stream_is_busy ... ok
+test trades::trades_implements_port_against_mock ... ok
+test trades::trades_sse_failed_subscribe_releases_permit ... ok
+test trades::trades_errors_typed_zero_writes ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/wa_asks/main.rs (/home/dipen/.cargo-target/497/debug/build/toolaah-api/194a5b1707e94a89/out/wa_asks-194a5b1707e94a89)
+
+running 5 tests
+test wa_asks_at_fr_5_a ... ok
+test wa_asks_trace_ids_unique_and_text_not_inspected ... ok
+test wa_asks_at_nfr_17_a ... ok
+test wa_asks_implements_port_against_mock ... ok
+test wa_asks_errors_typed_zero_writes ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+   Doc-tests toolaah_api
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+exit=0
+--- cargo clippy -p toolaah-ports -p toolaah-api --all-targets --all-features --locked -- -D warnings
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.41s
+exit=0
