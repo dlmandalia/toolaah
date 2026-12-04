@@ -1,0 +1,218 @@
+date: 2026-12-04T12:20:10Z
+os: Microsoft Windows NT 10.0.26300.0 / Microsoft Windows 11 Home Single Language
+shell: Windows PowerShell 5.1.26100.10068
+
+PS> Set-Location C:\toolaah-wt\132-u2-08-m25-wire
+PS> Get-Command cargo
+cargo: not found on the Windows host
+
+WINDOWS-GAP: no Rust toolchain on the Windows host; the issue commands run in WSL2 from PowerShell (WSL2 counts as the Windows host; as in evidence/U2.01 and U2.07 windows.log). The rust (windows-latest) CI leg runs on the PR.
+
+PS> wsl -- bash -l /tmp/u208/evidence.sh   # cargo check --workspace; cargo nextest run -p toolaah-core-bin -E all()
+date: 2026-12-04T12:28:46Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS (WSL2)
+rust: rustc 1.100.0 (0ef1bc386 2026-11-09)
+checkout: 70d3a1f (factory/132-u2-08-m25-wire), /mnt/c/toolaah-wt/132-u2-08-m25-wire
+
+$ cargo check --workspace
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+warning: unused dependency `tokio`
+  --> crates/toolaah-alloc/Cargo.toml:12:1
+   |
+12 | tokio = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `tokio`
+warning: `toolaah-alloc` (manifest) generated 1 warning
+warning: unused dependency `toolaah-alloc`
+  --> crates/toolaah-core-bin/Cargo.toml:30:1
+   |
+30 | toolaah-alloc = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `toolaah-alloc`
+warning: unused dependency `toolaah-delivery`
+  --> crates/toolaah-core-bin/Cargo.toml:36:1
+   |
+36 | toolaah-delivery = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-delivery`
+warning: unused dependency `toolaah-do`
+  --> crates/toolaah-core-bin/Cargo.toml:32:1
+   |
+32 | toolaah-do = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-do`
+warning: unused dependency `toolaah-docs`
+  --> crates/toolaah-core-bin/Cargo.toml:33:1
+   |
+33 | toolaah-docs = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-docs`
+warning: unused dependency `toolaah-excess`
+  --> crates/toolaah-core-bin/Cargo.toml:31:1
+   |
+31 | toolaah-excess = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-excess`
+warning: unused dependency `toolaah-pricing`
+  --> crates/toolaah-core-bin/Cargo.toml:26:1
+   |
+26 | toolaah-pricing = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-pricing`
+warning: unused dependency `toolaah-stock`
+  --> crates/toolaah-core-bin/Cargo.toml:28:1
+   |
+28 | toolaah-stock = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-stock`
+warning: unused dependency `toolaah-trade`
+  --> crates/toolaah-core-bin/Cargo.toml:24:1
+   |
+24 | toolaah-trade = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-trade`
+warning: `toolaah-core-bin` (manifest) generated 8 warnings
+warning: unused dependency `arrayvec`
+  --> crates/toolaah-excess/Cargo.toml:11:1
+   |
+11 | arrayvec = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `arrayvec`
+warning: `toolaah-excess` (manifest) generated 1 warning
+warning: unused dependency `tokio`
+  --> crates/toolaah-idem/Cargo.toml:12:1
+   |
+12 | tokio = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `tokio`
+warning: `toolaah-idem` (manifest) generated 1 warning
+warning: unused dependency `arrayvec`
+  --> crates/toolaah-pricing/Cargo.toml:10:1
+   |
+10 | arrayvec = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `arrayvec`
+warning: `toolaah-pricing` (manifest) generated 1 warning
+warning: unused dependency `bumpalo`
+  --> crates/toolaah-trade/Cargo.toml:11:1
+   |
+11 | bumpalo = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `bumpalo`
+warning: `toolaah-trade` (manifest) generated 1 warning
+warning: unused dependency `arrayvec`
+  --> crates/toolaah-wa-parse/Cargo.toml:10:1
+   |
+10 | arrayvec = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `arrayvec`
+warning: unused dependency `bumpalo`
+  --> crates/toolaah-wa-parse/Cargo.toml:11:1
+   |
+11 | bumpalo = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `bumpalo`
+warning: `toolaah-wa-parse` (manifest) generated 2 warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 13.42s
+exit=0
+
+$ cargo nextest run -p toolaah-core-bin -E 'all()'
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 10.23s
+────────────
+ Nextest run ID 534fcbcd-972f-4249-baa2-51b42cf86370 with nextest profile: default
+    Starting 61 tests across 12 binaries (33 tests skipped)
+        PASS [   0.014s] ( 1/61) toolaah-core-bin::config env_child_probe
+        PASS [   0.029s] ( 2/61) toolaah-core-bin scaffold::build_rs_discovers_unit_dirs
+        PASS [   0.038s] ( 3/61) toolaah-core-bin::config at_nfr_13_a
+        PASS [   0.039s] ( 4/61) toolaah-core-bin::config core_bin_config_secrets_smoke
+        PASS [   0.039s] ( 5/61) toolaah-core-bin::config at_nfr_6_a
+        PASS [   0.038s] ( 6/61) toolaah-core-bin::shutdown release_own_sql_fence
+        PASS [   0.053s] ( 7/61) toolaah-core-bin scaffold::criterion_dhat_in_lock
+        PASS [   0.057s] ( 8/61) toolaah-core-bin::config at_nfr_23_a
+        PASS [   0.062s] ( 9/61) toolaah-core-bin scaffold::at_nfr_4_a
+        PASS [   0.080s] (10/61) toolaah-core-bin::config config_rejects_schema_violations
+        PASS [   0.032s] (11/61) toolaah-core-bin::startup pg_mon_reads_fence_and_l0
+        PASS [   0.036s] (12/61) toolaah-core-bin::startup port_slots_cover_module_ports
+        PASS [   0.088s] (13/61) toolaah-core-bin::startup at_nfr_19_a
+        PASS [   0.076s] (14/61) toolaah-core-bin::startup exit_code_db_down_after_30s
+        PASS [   0.055s] (15/61) toolaah-core-bin::startup prod_rejects_unset_or_mock_ports
+        PASS [   0.075s] (16/61) toolaah-core-bin::wire_admin wire_admin_sets_settings_from_deps
+        PASS [   0.201s] (17/61) toolaah-core-bin::shutdown shutdown_caps
+        PASS [   0.044s] (18/61) toolaah-core-bin::wire_pending_delivery wire_pending_delivery_maps_errors_to_problem_json
+        PASS [   0.016s] (19/61) toolaah-core-bin::wire_pending_delivery wire_pending_delivery_no_query_is_none
+        PASS [   0.013s] (20/61) toolaah-core-bin::wire_pending_delivery wire_pending_delivery_only_get_is_routed
+        PASS [   0.012s] (21/61) toolaah-core-bin::wire_pending_delivery wire_pending_delivery_passes_query_headers_body_through
+        PASS [   0.014s] (22/61) toolaah-core-bin::wire_pending_delivery wire_pending_delivery_path_constant
+        PASS [   0.249s] (23/61) toolaah-core-bin scaffold::a17_slot_stubs_exist
+        PASS [   0.215s] (24/61) toolaah-core-bin::startup exit_code_config_missing
+        PASS [   0.214s] (25/61) toolaah-core-bin::startup exit_code_ingest_seam
+        PASS [   0.076s] (26/61) toolaah-core-bin::wire_stock_alloc wire_stock_alloc_sets_alloc_engine
+        PASS [   0.234s] (27/61) toolaah-core-bin::startup startup_ack_l0_recorded
+        PASS [   0.073s] (28/61) toolaah-core-bin::wire_trades wire_trades_sets_merged_impls
+        PASS [   0.292s] (29/61) toolaah-core-bin::startup core_bin_main_di_lib_thin_main_smoke
+        PASS [   0.278s] (30/61) toolaah-core-bin::startup fence_blocks_ready
+        PASS [   0.325s] (31/61) toolaah-core-bin::startup at_nfr_8_a
+        PASS [   0.111s] (32/61) toolaah-core-bin::wire_trades wire_trades_error_map
+        PASS [   0.373s] (33/61) toolaah-core-bin::shutdown shutdown_order
+        PASS [   0.067s] (34/61) toolaah-core-bin::workers at_fr_11_a
+        PASS [   0.046s] (35/61) toolaah-core-bin::workers at_fr_22_a
+        PASS [   0.080s] (36/61) toolaah-core-bin::wire_wa wire_wa_sets_outbox_from_deps_no_io
+        PASS [   0.012s] (37/61) toolaah-core-bin::workers holding_lock_order_n1
+        PASS [   0.087s] (38/61) toolaah-core-bin::workers ack_gate_fills_slot_and_readiness
+        PASS [   0.014s] (39/61) toolaah-core-bin::workers ingest_stub_child
+        PASS [   0.023s] (40/61) toolaah-core-bin::workers core_bin_workers_incl_ingest_child_super_smoke
+        PASS [   0.017s] (41/61) toolaah-core-bin::workers outbox_backoff_and_dead
+        PASS [   0.075s] (42/61) toolaah-core-bin::workers at_fr_63_a
+        PASS [   0.018s] (43/61) toolaah-core-bin::workers outbox_routes_sheet_mirror_to_port
+        PASS [   0.022s] (44/61) toolaah-core-bin::workers outbox_wakes_on_notify_and_due_at
+        PASS [   0.019s] (45/61) toolaah-core-bin::workers reallot_busy_solver_leaves_rows
+        PASS [   0.014s] (46/61) toolaah-core-bin::workers scheduler_slots_once_no_burst
+        PASS [   0.069s] (47/61) toolaah-core-bin::workers at_nfr_8_a
+        PASS [   0.016s] (48/61) toolaah-core-bin::workers sweeper_error_is_a_failed_tick
+        PASS [   0.016s] (49/61) toolaah-core-bin::workers sse_hub_cap_and_drop
+        PASS [   0.017s] (50/61) toolaah-core-bin::workers sweeper_ticks_every_10s_skip
+        PASS [   0.025s] (51/61) toolaah-core-bin::workers worker_panic_restart_backoff
+        PASS [   0.147s] (52/61) toolaah-core-bin::wire_wa wire_wa_stand_in_counts_connections_and_hits
+        PASS [   0.378s] (53/61) toolaah-core-bin::wire_docs wire_docs_in_wire_all
+        PASS [   0.432s] (54/61) toolaah-core-bin::wire_admin wire_admin_settings
+        PASS [   0.310s] (55/61) toolaah-core-bin::wire_trades wire_trades_in_wire_all
+        PASS [   0.347s] (56/61) toolaah-core-bin::wire_stock_alloc wire_all_sets_alloc_engine
+        PASS [   0.295s] (57/61) toolaah-core-bin::wire_wa wire_wa_in_wire_all
+        PASS [   0.511s] (58/61) toolaah-core-bin::wire_docs wire_docs_sets_merged_impls
+        PASS [   2.224s] (59/61) toolaah-core-bin scaffold::every_w1_unit_dir_has_mod_rs_stub
+        PASS [   3.803s] (60/61) toolaah-core-bin scaffold::workspace_cargo_check_green_on_stubs
+        PASS [   6.237s] (61/61) toolaah-core-bin scaffold::at_nfr_5_a
+────────────
+     Summary [   6.239s] 61 tests run: 61 passed, 33 skipped
+exit=0
+PS exit=0
