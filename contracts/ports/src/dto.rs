@@ -854,6 +854,9 @@ pub struct SolveInput {
 pub struct Plan {
     /// Allocation lines (sql/0003 `allocation`).
     pub lines: Vec<PlanLine>,
+    /// The M11 work cap tripped, so the plan is the best found so far and wants a human look
+    /// (ADR-012-m11 items 3 and 7). Defaults to false.
+    pub needs_review: bool,
 }
 
 /// Allotment run request (paths/alloc.yaml `POST /allotments/run`).
