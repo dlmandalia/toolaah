@@ -2,16 +2,15 @@
 //! 03-hld-modules §2 M11; 04-lld/01-budgets-pure M11).
 //! Every test name starts with `solve_`, so `-E 'test(/^solve_/)'` selects them all.
 
-use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Arc, mpsc};
+use std::sync::Arc;
+use std::sync::atomic::AtomicBool;
 use std::thread;
-use std::time::Duration;
 
 use bumpalo::Bump;
 use toolaah_alloc_engine::fifo::fifo_order;
 use toolaah_alloc_engine::least_excess::least_excess;
 use toolaah_alloc_engine::pins::split_pins;
-use toolaah_alloc_engine::solve::{Solver, solve};
+use toolaah_alloc_engine::solve::{Solver, solve, solve_with};
 use toolaah_ports::{
     AllocEngine, IstDate, Plan, PlanLine, PriceState, Side, SolveBar, SolveErr, SolveInput,
     SolveTrade,
@@ -88,13 +87,16 @@ fn chained(i: &SolveInput) -> Result<Plan, SolveErr> {
     let split = split_pins(i, &bump)?;
     let mut lines = split.kept.to_vec();
     let mut free = split.free_bars.to_vec();
+    let mut needs_review = false;
     for t in fifo_order(split.open_trades, &bump) {
         let chosen = least_excess(t.qty, &free, &cancel, &bump)?;
         lines.extend(chosen.bars.iter().map(|&id| PlanLine::new(id, t.id, false)));
         free.retain(|b| !chosen.bars.contains(&b.id));
+        needs_review |= chosen.needs_review;
     }
     let mut plan = Plan::default();
     plan.lines = lines;
+    plan.needs_review = needs_review;
     Ok(plan)
 }
 
@@ -341,40 +343,6 @@ fn solve_errors_typed() {
     );
     assert_eq!(run(&uncoverable), Err(SolveErr::Infeasible));
 
-    // A flag set before the call gives Deadline even for an input that solves.
-    let gc = gc04a();
-    assert!(run(&gc).is_ok());
-    let bump = Bump::new();
-    assert_eq!(
-        solve(&gc, &AtomicBool::new(true), &bump),
-        Err(SolveErr::Deadline)
-    );
-    // TooMany is checked before the flag, as in least_excess.
-    assert_eq!(
-        solve(&many_bars, &AtomicBool::new(true), &bump),
-        Err(SolveErr::TooMany(129))
-    );
-}
-
-#[test]
-fn solve_deadline_mid_search() {
-    let long = long_search();
-    let cancel = AtomicBool::new(false);
-    let (done_tx, done_rx) = mpsc::channel();
-    let (result, in_time) = thread::scope(|s| {
-        let flag = &cancel;
-        let setter = s.spawn(move || {
-            thread::sleep(Duration::from_millis(50));
-            flag.store(true, Ordering::Release);
-            done_rx.recv_timeout(Duration::from_secs(5)).is_ok()
-        });
-        let bump = Bump::new();
-        let result = solve(&long, &cancel, &bump);
-        done_tx.send(()).expect("setter waits");
-        (result, setter.join().expect("setter joins"))
-    });
-    assert_eq!(result, Err(SolveErr::Deadline));
-    assert!(in_time, "returned within 5 s of the flag being set");
 }
 
 #[test]
@@ -443,23 +411,9 @@ fn solve_nfr_timed_120x24_within_cap() {
     let supply: i64 = i.bars.iter().map(|b| b.weight.e4()).sum();
     assert!(demand <= supply, "demand {demand} within supply {supply}");
 
-    // 1 s hard cap (04-lld/01-budgets-pure M11) through the cancel seam, not a clock check.
-    let cancel = AtomicBool::new(false);
-    let (done_tx, done_rx) = mpsc::channel();
-    let result = thread::scope(|s| {
-        let flag = &cancel;
-        s.spawn(move || {
-            if done_rx.recv_timeout(Duration::from_secs(1)).is_err() {
-                flag.store(true, Ordering::Release);
-            }
-        });
-        let bump = Bump::new();
-        let result = solve(&i, &cancel, &bump);
-        done_tx.send(()).expect("setter waits");
-        result
-    });
-    assert_ne!(result, Err(SolveErr::Deadline), "missed the 1 s cap");
-    let plan = result.expect("120x24 solves");
+    // CR-048: no wall-clock cap; the plan is exact and unflagged (ADR-012-m11).
+    let plan = run(&i).expect("120x24 solves");
+    assert!(!plan.needs_review);
     assert_eq!(Ok(plan.clone()), chained(&i));
 
     let mut used: Vec<BarId> = plan.lines.iter().map(|l| l.bar_id).collect();
@@ -483,4 +437,148 @@ fn solve_nfr_timed_120x24_within_cap() {
             .sum();
         assert!(chosen >= t.qty.e4(), "trade {:?} covered", t.id);
     }
+}
+
+/// Checks a plan for `i`: no bar twice, and every trade with lines covers its quantity.
+fn check_plan(i: &SolveInput, plan: &Plan) {
+    let mut used: Vec<BarId> = plan.lines.iter().map(|l| l.bar_id).collect();
+    used.sort_by_key(|b| b.get());
+    let n = used.len();
+    used.dedup();
+    assert_eq!(used.len(), n, "no bar twice");
+    for t in i.trades.iter().filter(|t| t.qty.e4() > 0) {
+        let chosen: i64 = plan
+            .lines
+            .iter()
+            .filter(|l| l.trade_id == t.id)
+            .map(|l| {
+                i.bars
+                    .iter()
+                    .find(|b| b.id == l.bar_id)
+                    .expect("bar")
+                    .weight
+                    .e4()
+            })
+            .sum();
+        assert!(chosen >= t.qty.e4(), "trade {:?} covered", t.id);
+    }
+}
+
+/// D3 128-bar shape (CR-048 requirement 18b): 128 bars of 30.5 to 31.5 kg and 24 trades of
+/// 1 to 5 bars' worth each.
+fn d3_128() -> SolveInput {
+    let mut rng = SplitMix(0x0C0F_FEE0_0128);
+    let bars: Vec<SolveBar> = (1..=128)
+        .map(|id| bar(id, 305_000 + i64::try_from(rng.below(10_001)).expect("small")))
+        .collect();
+    let trades: Vec<SolveTrade> = (1..=24)
+        .map(|n| {
+            let count = 1 + i64::try_from(rng.below(5)).expect("small");
+            let d = 1 + u8::try_from(rng.below(28)).expect("small");
+            let qty = count * 300_000 + i64::try_from(rng.below(10_000)).expect("small");
+            trade(n, d, i32::try_from(n).expect("small"), qty, true)
+        })
+        .collect();
+    input(trades, bars, vec![])
+}
+
+/// Adversarial (CR-048 requirement 18c): 100 distinct weights that are all 1 more than a
+/// multiple of 1,000 (so their GCD is 1) and a target that is a multiple of 1,000. Every
+/// subset of k bars sums to k mod 1,000, so no subset has zero excess.
+fn coprime_no_zero() -> SolveInput {
+    let weights: Vec<i64> = (0..100).map(|i| 300_001 + 1_000 * (i * 37 % 100)).collect();
+    let total: i64 = weights.iter().sum();
+    input(
+        vec![trade(1, 28, 1, total / 2 / 1_000 * 1_000, true)],
+        bars_of(&weights),
+        vec![],
+    )
+}
+
+/// 2x the observed real peaks (D3; CR-048 requirement 18c): one delivery of 120 bars totalling
+/// about 3,764 kg, and 24 open serials of 100 to 200 kg each.
+fn peaks_2x() -> SolveInput {
+    let mut rng = SplitMix(0x0C0F_FEE0_3764);
+    let bars: Vec<SolveBar> = (1..=120)
+        .map(|id| bar(id, 308_667 + i64::try_from(rng.below(10_001)).expect("small")))
+        .collect();
+    let trades: Vec<SolveTrade> = (1..=24)
+        .map(|n| {
+            let d = 1 + u8::try_from(rng.below(28)).expect("small");
+            let qty = 1_000_000 + i64::try_from(rng.below(1_000_001)).expect("small");
+            trade(n, d, i32::try_from(n).expect("small"), qty, true)
+        })
+        .collect();
+    input(trades, bars, vec![])
+}
+
+#[test]
+fn solve_d3_shapes_no_review() {
+    for (name, i) in [("d3_128", d3_128()), ("ref_120x24", ref_120x24())] {
+        let plan = run(&i).expect(name);
+        assert!(!plan.needs_review, "{name} tripped the work cap");
+        assert_eq!(Ok(plan.clone()), chained(&i), "{name}");
+        check_plan(&i, &plan);
+    }
+    let i = d3_128();
+    assert_eq!(i.bars.len(), 128);
+    assert!(!run(&i).expect("d3_128").lines.is_empty());
+}
+
+#[test]
+fn solve_adversarial_and_2x_peaks_no_review() {
+    let peaks = peaks_2x();
+    let supply: i64 = peaks.bars.iter().map(|b| b.weight.e4()).sum();
+    assert!((37_000_000..=38_300_000).contains(&supply), "about 3,764 kg: {supply}");
+    assert_eq!(peaks.trades.len(), 24);
+    for (name, i) in [
+        ("long_search", long_search()),
+        ("coprime_no_zero", coprime_no_zero()),
+        ("peaks_2x", peaks),
+    ] {
+        let plan = run(&i).expect(name);
+        assert!(!plan.needs_review, "{name} tripped the work cap");
+        assert_eq!(Ok(plan.clone()), chained(&i), "{name}");
+        check_plan(&i, &plan);
+    }
+
+    // No zero-excess subset exists, so the exact answer carries some excess.
+    let i = coprime_no_zero();
+    let plan = run(&i).expect("coprime");
+    let chosen: i64 = plan
+        .lines
+        .iter()
+        .map(|l| i.bars.iter().find(|b| b.id == l.bar_id).expect("bar").weight.e4())
+        .sum();
+    assert!(chosen > i.trades[0].qty.e4());
+}
+
+#[test]
+fn solve_same_output_cancel_set_and_clear() {
+    let bump = Bump::new();
+    for i in [gc04a(), ref_120x24(), long_search()] {
+        let clear = solve(&i, &AtomicBool::new(false), &bump);
+        let set = solve(&i, &AtomicBool::new(true), &bump);
+        assert!(clear.is_ok());
+        assert_eq!(clear, set, "the cancel flag is never read");
+        assert_eq!(run(&i), clear, "repeated runs agree");
+        assert_eq!(Solver::new().solve(&i), clear, "Solver agrees");
+    }
+}
+
+#[test]
+fn solve_needs_review_propagates_to_plan() {
+    let i = ref_120x24();
+    let exact = solve_with(&i, toolaah_alloc_engine::least_excess::WORK_CAP).expect("solves");
+    assert!(!exact.needs_review);
+    assert_eq!(Ok(exact), run(&i));
+
+    // A tiny cap trips on some trade: still a valid plan, flagged, never an error.
+    let flagged = solve_with(&i, 50).expect("a capped solve still solves");
+    assert!(flagged.needs_review);
+    check_plan(&i, &flagged);
+
+    // Errors are unchanged by the cap.
+    let many = input(vec![], (0..129).map(|n| bar(n, 1)).collect(), vec![]);
+    assert_eq!(solve_with(&many, 0), Err(SolveErr::TooMany(129)));
 }

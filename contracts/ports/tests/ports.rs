@@ -212,6 +212,20 @@ mod ports {
         assert_eq!(i, i2);
     }
 
+    /// CR-048 (ADR-012-m11 items 6 and 7): `Plan.needs_review` defaults to false and
+    /// `SolveErr` has no `Deadline`.
+    #[test]
+    fn plan_needs_review_defaults_false() {
+        let plan = Plan::default();
+        assert!(!plan.needs_review);
+        assert!(plan.lines.is_empty());
+        for e in [SolveErr::Infeasible, SolveErr::TooMany(129)] {
+            match e {
+                SolveErr::Infeasible | SolveErr::TooMany(_) => {}
+            }
+        }
+    }
+
     /// `(num, code)` of every `[[error]]` table in `contracts/errors.toml`, parsed by hand.
     fn parse_errors_toml(toml: &str) -> Vec<(u16, String)> {
         let mut out = Vec::new();

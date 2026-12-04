@@ -1,0 +1,152 @@
+# CR-048 red run (new DP/needs_review tests against the U1.21 branch-and-bound, SolveErr::Deadline still present)
+# command: cargo test -p toolaah-alloc-engine --locked --test least_excess --test solve --test pins; cargo test -p toolaah-ports --locked --test ports
+# timestamp: 2026-12-04T14:47:35Z
+# os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 (WSL2 Linux)
+# commit: bcf3342 (tests changed, src unchanged)
+# note: expected FAIL: least_excess_with / Rebuild / WORK_CAP / solve_with / LeastExcess.needs_review / Plan.needs_review do not exist yet, and the ports match over SolveErr is not exhaustive while Deadline exists
+
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+error[E0432]: unresolved import `toolaah_alloc_engine::solve::solve_with`
+  --> crates/toolaah-alloc-engine/tests/solve/main.rs:13:50
+   |
+13 | use toolaah_alloc_engine::solve::{Solver, solve, solve_with};
+   |                                                  ^^^^^^^^^^ no `solve_with` in `solve`
+
+error[E0425]: cannot find value `WORK_CAP` in module `toolaah_alloc_engine::least_excess`
+   --> crates/toolaah-alloc-engine/tests/solve/main.rs:572:68
+    |
+572 |     let exact = solve_with(&i, toolaah_alloc_engine::least_excess::WORK_CAP).expect("solves");
+    |                                                                    ^^^^^^^^ not found in `toolaah_alloc_engine::least_excess`
+
+error[E0432]: unresolved imports `toolaah_alloc_engine::least_excess::Rebuild`, `toolaah_alloc_engine::least_excess::WORK_CAP`, `toolaah_alloc_engine::least_excess::least_excess_with`
+  --> crates/toolaah-alloc-engine/tests/least_excess/main.rs:11:18
+   |
+11 |     LeastExcess, Rebuild, WORK_CAP, least_excess, least_excess_with,
+   |                  ^^^^^^^  ^^^^^^^^                ^^^^^^^^^^^^^^^^^ no `least_excess_with` in `least_excess`
+   |                  |        |
+   |                  |        no `WORK_CAP` in `least_excess`
+   |                  no `Rebuild` in `least_excess`
+   |
+help: a similar name exists in the module
+   |
+11 -     LeastExcess, Rebuild, WORK_CAP, least_excess, least_excess_with,
+11 +     LeastExcess, Rebuild, WORK_CAP, least_excess, least_excess,
+   |
+
+error[E0609]: no field `needs_review` on type `LeastExcess`
+  --> crates/toolaah-alloc-engine/tests/solve/main.rs:95:32
+   |
+95 |         needs_review |= chosen.needs_review;
+   |                                ^^^^^^^^^^^^ unknown field
+   |
+   = note: available fields are: `bars`, `excess`
+
+error[E0609]: no field `needs_review` on type `Plan`
+  --> crates/toolaah-alloc-engine/tests/solve/main.rs:99:10
+   |
+99 |     plan.needs_review = needs_review;
+   |          ^^^^^^^^^^^^ unknown field
+   |
+   = note: available field is: `lines`
+
+error[E0609]: no field `needs_review` on type `Plan`
+   --> crates/toolaah-alloc-engine/tests/solve/main.rs:416:19
+    |
+416 |     assert!(!plan.needs_review);
+    |                   ^^^^^^^^^^^^ unknown field
+    |
+    = note: available field is: `lines`
+
+error[E0609]: no field `needs_review` on type `Plan`
+   --> crates/toolaah-alloc-engine/tests/solve/main.rs:519:23
+    |
+519 |         assert!(!plan.needs_review, "{name} tripped the work cap");
+    |                       ^^^^^^^^^^^^ unknown field
+    |
+    = note: available field is: `lines`
+
+error[E0609]: no field `needs_review` on type `Plan`
+   --> crates/toolaah-alloc-engine/tests/solve/main.rs:540:23
+    |
+540 |         assert!(!plan.needs_review, "{name} tripped the work cap");
+    |                       ^^^^^^^^^^^^ unknown field
+    |
+    = note: available field is: `lines`
+
+error[E0609]: no field `needs_review` on type `&LeastExcess`
+   --> crates/toolaah-alloc-engine/tests/least_excess/main.rs:445:34
+    |
+445 |                 prop_assert!(!le.needs_review, "{:?} tripped the cap", rebuild);
+    |                                  ^^^^^^^^^^^^ unknown field
+    |
+    = note: available fields are: `bars`, `excess`
+
+error[E0609]: no field `needs_review` on type `LeastExcess`
+   --> crates/toolaah-alloc-engine/tests/least_excess/main.rs:463:21
+    |
+463 |     assert!(!halves.needs_review, "worst case never trips the cap");
+    |                     ^^^^^^^^^^^^ unknown field
+    |
+    = note: available fields are: `bars`, `excess`
+
+error[E0609]: no field `needs_review` on type `LeastExcess`
+   --> crates/toolaah-alloc-engine/tests/least_excess/main.rs:481:24
+    |
+481 |         assert!(!clear.needs_review);
+    |                        ^^^^^^^^^^^^ unknown field
+    |
+    = note: available fields are: `bars`, `excess`
+
+error[E0609]: no field `needs_review` on type `LeastExcess`
+   --> crates/toolaah-alloc-engine/tests/least_excess/main.rs:557:19
+    |
+557 |     assert!(!auto.needs_review);
+    |                   ^^^^^^^^^^^^ unknown field
+    |
+    = note: available fields are: `bars`, `excess`
+
+error[E0609]: no field `needs_review` on type `LeastExcess`
+   --> crates/toolaah-alloc-engine/tests/least_excess/main.rs:562:16
+    |
+562 |     assert!(!r.needs_review);
+    |                ^^^^^^^^^^^^ unknown field
+    |
+    = note: available fields are: `bars`, `excess`
+
+Some errors have detailed explanations: E0425, E0432, E0609.
+For more information about an error, try `rustc --explain E0425`.
+error: could not compile `toolaah-alloc-engine` (test "solve") due to 7 previous errors
+warning: build failed, waiting for other jobs to finish...
+Some errors have detailed explanations: E0432, E0609.
+For more information about an error, try `rustc --explain E0432`.
+error: could not compile `toolaah-alloc-engine` (test "least_excess") due to 6 previous errors
+exit: 101
+--- cargo test -p toolaah-ports --locked --test ports
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+error[E0609]: no field `needs_review` on type `toolaah_ports::Plan`
+   --> contracts/ports/tests/ports.rs:220:23
+    |
+220 |         assert!(!plan.needs_review);
+    |                       ^^^^^^^^^^^^ unknown field
+    |
+    = note: available field is: `lines`
+
+For more information about this error, try `rustc --explain E0609`.
+error: could not compile `toolaah-ports` (test "ports") due to 1 previous error
+exit: 101

@@ -1,15 +1,15 @@
-//! U1.21 tests for `least_excess` (FR-83, AT-FR-83-a / GC-04a; 04-lld/01-budgets-pure M11).
+//! U1.21 tests for `least_excess` (FR-83, AT-FR-83-a / GC-04a; 04-lld/01-budgets-pure M11),
+//! and CR-048 tests for the exact bitset DP that replaced the branch-and-bound (ADR-012-m11).
 //! Every test name contains `least_excess`, so `-E 'test(/least_excess/)'` selects them all.
 
-use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::mpsc;
-use std::thread;
-use std::time::Duration;
+use std::sync::atomic::AtomicBool;
 
 use bumpalo::Bump;
 use proptest::collection::vec;
 use proptest::prelude::*;
-use toolaah_alloc_engine::least_excess::{LeastExcess, least_excess};
+use toolaah_alloc_engine::least_excess::{
+    LeastExcess, Rebuild, WORK_CAP, least_excess, least_excess_with,
+};
 use toolaah_ports::{
     AllocEngine, IstDate, MockAllocEngine, Plan, PlanLine, PriceState, Side, SolveBar, SolveErr,
     SolveInput, SolveTrade, UtcTime,
@@ -73,6 +73,128 @@ fn brute(qty: i64, bars: &[SolveBar]) -> Result<(Vec<BarId>, i64), SolveErr> {
             i64::try_from(excess).map_err(|_| SolveErr::Infeasible)?,
         )),
     }
+}
+
+/// Oracle (CR-048 requirement 18a): the U1.21 depth-first branch-and-bound `least_excess`
+/// as it was before ADR-012-m11, without the cancel flag. Include before exclude, keep only
+/// strictly better (excess, count), stop at a zero-excess set of the fewest possible bars.
+fn oracle(qty: i64, bars: &[SolveBar]) -> Result<(Vec<BarId>, i64), SolveErr> {
+    struct Search<'a> {
+        weights: &'a [i128],
+        rest: &'a [i128],
+        need: i128,
+        min_count: usize,
+        best: Option<(i128, usize, u128)>,
+        done: bool,
+    }
+    impl Search<'_> {
+        fn visit(&mut self, at: usize, sum: i128, count: usize, picked: u128) {
+            if sum >= self.need {
+                let excess = sum - self.need;
+                if self.best.is_some_and(|(e, c, _)| (excess, count) >= (e, c)) {
+                    return;
+                }
+                self.best = Some((excess, count, picked));
+                self.done = excess == 0 && count == self.min_count;
+                return;
+            }
+            if at == self.weights.len() || sum + self.rest[at] < self.need {
+                return;
+            }
+            self.visit(at + 1, sum + self.weights[at], count + 1, picked | (1 << at));
+            if !self.done {
+                self.visit(at + 1, sum, count, picked);
+            }
+        }
+    }
+
+    if bars.len() > 128 {
+        return Err(SolveErr::TooMany(u32::try_from(bars.len()).unwrap()));
+    }
+    let need = i128::from(qty);
+    if need <= 0 {
+        return Ok((Vec::new(), 0));
+    }
+    let positive: Vec<&SolveBar> = bars.iter().filter(|b| b.weight.e4() > 0).collect();
+    let weights: Vec<i128> = positive.iter().map(|b| i128::from(b.weight.e4())).collect();
+    let mut rest = vec![0i128; weights.len()];
+    let mut total = 0i128;
+    for at in (0..weights.len()).rev() {
+        total += weights[at];
+        rest[at] = total;
+    }
+    if total < need {
+        return Err(SolveErr::Infeasible);
+    }
+    let mut heaviest = weights.clone();
+    heaviest.sort_unstable_by(|a, b| b.cmp(a));
+    let (mut covered, mut min_count) = (0i128, 0usize);
+    for w in &heaviest {
+        if covered >= need {
+            break;
+        }
+        covered += w;
+        min_count += 1;
+    }
+    let mut search = Search {
+        weights: &weights,
+        rest: &rest,
+        need,
+        min_count,
+        best: None,
+        done: false,
+    };
+    search.visit(0, 0, 0, 0);
+    let (excess, _, picked) = search.best.unwrap();
+    Ok((
+        (0..positive.len())
+            .filter(|at| (picked >> at) & 1 == 1)
+            .map(|at| positive[at].id)
+            .collect(),
+        i64::try_from(excess).unwrap(),
+    ))
+}
+
+/// Runs the seam with the production cap and a forced reconstruction path.
+fn forced(qty: i64, bars: &[SolveBar], rebuild: Rebuild) -> Result<LeastExcess, SolveErr> {
+    least_excess_with(Qty::from_e4(qty), bars, WORK_CAP, rebuild)
+}
+
+/// Greatest common divisor of the target and every positive weight (ADR-012-m11 item 5a).
+fn gcd_of(qty: i64, bars: &[SolveBar]) -> u64 {
+    fn gcd(a: u64, b: u64) -> u64 {
+        if b == 0 { a } else { gcd(b, a % b) }
+    }
+    bars.iter()
+        .map(|b| b.weight.e4())
+        .filter(|&w| w > 0)
+        .fold(qty.unsigned_abs(), |g, w| gcd(g, w.unsigned_abs()))
+}
+
+/// splitmix64: a small fixed-seed PRNG, copied from `tests/solve` (test binaries cannot share
+/// code).
+struct SplitMix(u64);
+
+impl SplitMix {
+    fn next(&mut self) -> u64 {
+        self.0 = self.0.wrapping_add(0x9E37_79B9_7F4A_7C15);
+        let mut z = self.0;
+        z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
+        z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
+        z ^ (z >> 31)
+    }
+
+    fn below(&mut self, n: u64) -> i64 {
+        i64::try_from(self.next() % n).unwrap()
+    }
+}
+
+/// G7 worst case (ADR-012-m11 item 10): the largest D3 shape, 128 bars of 31 to 37 kg and a
+/// 4,200 kg target, with weights chosen so the GCD is 1 and no scaling is possible.
+fn gcd1_worst() -> (i64, Vec<SolveBar>) {
+    let mut rng = SplitMix(0x0C0F_FEE0_0048);
+    let weights: Vec<i64> = (0..128).map(|_| 310_000 + rng.below(60_001)).collect();
+    (42_000_000, bars_of(&weights))
 }
 
 /// Flattens a result for comparison with `brute`.
@@ -219,42 +341,6 @@ fn least_excess_errors_typed_zero_writes() {
     assert_eq!(light, copy);
     assert_eq!(run(1, &[]), Err(SolveErr::Infeasible));
 
-    // A flag set before the call wins, even with one bar that fits.
-    let one = bars_of(&[300_351]);
-    let copy = one.clone();
-    let cancel = AtomicBool::new(true);
-    let bump = Bump::new();
-    assert_eq!(
-        least_excess(Qty::from_e4(300_000), &one, &cancel, &bump),
-        Err(SolveErr::Deadline)
-    );
-    assert_eq!(one, copy);
-
-    // A flag set during a long search: 100 distinct even weights and an odd qty near half the
-    // total, so no subset has zero excess (no early stop) and about C(100, 50) subsets are live.
-    let weights: Vec<i64> = (0..100).map(|i| 300_000 + 2 * i).collect();
-    let long = bars_of(&weights);
-    let copy = long.clone();
-    let total: i64 = weights.iter().sum();
-    let qty = (total / 2) | 1;
-    let cancel = AtomicBool::new(false);
-    let (done_tx, done_rx) = mpsc::channel();
-    let (result, in_time) = thread::scope(|s| {
-        let flag = &cancel;
-        let setter = s.spawn(move || {
-            thread::sleep(Duration::from_millis(50));
-            flag.store(true, Ordering::Release);
-            done_rx.recv_timeout(Duration::from_secs(5)).is_ok()
-        });
-        let bump = Bump::new();
-        let result = least_excess(Qty::from_e4(qty), &long, &cancel, &bump);
-        done_tx.send(()).unwrap();
-        (result, setter.join().unwrap())
-    });
-    assert_eq!(result, Err(SolveErr::Deadline));
-    assert!(in_time, "returned within 5 s of the flag being set");
-    assert_eq!(long, copy);
-
     // qty <= 0: empty Ok.
     let some = bars_of(&[10, 20]);
     for q in [0, -1, i64::MIN] {
@@ -334,8 +420,111 @@ proptest! {
     }
 }
 
-/// Marker for the 100% line-coverage requirement on `src/least_excess/`: runs every path once.
-/// The figure itself comes from `cargo llvm-cov` and is recorded in `evidence/U1.21/`.
+/// Weights for the oracle cases: small values that make many ties, and coprime values near
+/// D3 bar weights that make few.
+fn oracle_weight() -> impl Strategy<Value = i64> {
+    prop_oneof![
+        -3i64..=40,
+        prop::sample::select(vec![7i64, 11, 13, 17, 19, 23, 29, 31, 37, 41]),
+        300_001i64..=330_000,
+        Just(0i64),
+    ]
+}
+
+proptest! {
+    #[test]
+    fn least_excess_oracle_both_paths(
+        weights in vec(oracle_weight(), 0..=20),
+        qty in prop_oneof![-5i64..=200, 0i64..=3_400_000],
+    ) {
+        let bars = bars_of(&weights);
+        let want = oracle(qty, &bars);
+        for rebuild in [Rebuild::LastItem, Rebuild::Halves, Rebuild::Auto] {
+            let got = forced(qty, &bars, rebuild);
+            if let Ok(le) = &got {
+                prop_assert!(!le.needs_review, "{:?} tripped the cap", rebuild);
+                check_ok(le, qty, &bars);
+            }
+            prop_assert_eq!(flat(got), want.clone(), "{:?}", rebuild);
+        }
+    }
+}
+
+#[test]
+fn least_excess_gcd1_worst_case_both_paths() {
+    let (qty, bars) = gcd1_worst();
+    assert_eq!(bars.len(), 128);
+    assert_eq!(gcd_of(qty, &bars), 1, "worst case has GCD 1");
+    let total: i64 = bars.iter().map(|b| b.weight.e4()).sum();
+    assert!(total >= qty, "the 128 bars cover 4,200 kg");
+
+    let halves = forced(qty, &bars, Rebuild::Halves).unwrap();
+    let last_item = forced(qty, &bars, Rebuild::LastItem).unwrap();
+    assert!(!halves.needs_review, "worst case never trips the cap");
+    assert_eq!(halves, last_item, "both reconstruction paths give the same answer");
+    assert_eq!(run(qty, &bars).unwrap(), halves, "Auto takes the Halves path");
+    check_ok(&halves, qty, &bars);
+}
+
+#[test]
+fn least_excess_same_input_same_output() {
+    let (qty, bars) = gcd1_worst();
+    let small = bars_of(&[300_422, 300_351, 150_200, 150_150, 149_990, 99_000, 51_100]);
+    for (q, b) in [(qty / 4, &bars), (300_000, &small)] {
+        let bump = Bump::new();
+        let clear = least_excess(Qty::from_e4(q), b, &AtomicBool::new(false), &bump).unwrap();
+        let set = least_excess(Qty::from_e4(q), b, &AtomicBool::new(true), &bump).unwrap();
+        assert_eq!(clear, set, "the cancel flag is never read");
+        for _ in 0..3 {
+            assert_eq!(run(q, b).unwrap(), clear, "repeated runs agree");
+        }
+        assert!(!clear.needs_review);
+    }
+}
+
+#[test]
+fn least_excess_work_cap_trip_needs_review() {
+    // DP path: every cap from 0 up gives a valid cover; small caps flag it, the full cap does
+    // not, and no cap gives an error.
+    let bars = bars_of(&[65, 40, 35, 30, 61, 47, 52, 33, 29, 44]);
+    let mut flagged = 0;
+    for rebuild in [Rebuild::LastItem, Rebuild::Halves] {
+        for cap in 0..400 {
+            let le = least_excess_with(Qty::from_e4(170), &bars, cap, rebuild).unwrap();
+            check_ok(&le, 170, &bars);
+            assert!(!le.bars.is_empty());
+            flagged += usize::from(le.needs_review);
+        }
+        let le = least_excess_with(Qty::from_e4(170), &bars, WORK_CAP, rebuild).unwrap();
+        assert!(!le.needs_review);
+        assert_eq!(flat(Ok(le)), brute(170, &bars));
+    }
+    assert!(flagged > 0, "small caps trip");
+
+    // Fallback path (weights near i64::MAX do not fit the DP): a tiny cap still covers.
+    let wide = bars_of(&[i64::MAX - 7, i64::MAX / 3, i64::MAX / 5, i64::MAX / 7, 3]);
+    for cap in 0..20 {
+        let le = least_excess_with(Qty::from_e4(i64::MAX / 2), &wide, cap, Rebuild::Auto).unwrap();
+        check_ok(&le, i64::MAX / 2, &wide);
+    }
+    let le = least_excess_with(Qty::from_e4(i64::MAX / 2), &wide, 0, Rebuild::Auto).unwrap();
+    assert!(le.needs_review);
+    assert_eq!(le.bars.as_slice(), &[BarId::new(1)], "input-order prefix cover");
+
+    // TooMany and Infeasible are still errors at any cap.
+    assert_eq!(
+        least_excess_with(Qty::from_e4(1), &bars_of(&[1; 129]), 0, Rebuild::Auto),
+        Err(SolveErr::TooMany(129))
+    );
+    assert_eq!(
+        least_excess_with(Qty::from_e4(500), &bars, 0, Rebuild::Auto),
+        Err(SolveErr::Infeasible)
+    );
+}
+
+/// Marker for the 100% line-coverage requirement on `src/least_excess/`: runs every path once
+/// (CR-048: LastItem, Halves, fallback, cap trip and GCD scaling). The figure itself comes from
+/// `cargo llvm-cov` and is recorded in `evidence/CR-048/`.
 #[test]
 fn least_excess_hot_path_100pct_lines() {
     assert_eq!(run(1, &bars_of(&[1; 129])), Err(SolveErr::TooMany(129)));
@@ -346,4 +535,42 @@ fn least_excess_hot_path_100pct_lines() {
     assert_eq!(r.bars.as_slice(), &[BarId::new(1), BarId::new(6)]);
     let r = run(8, &bars_of(&[5, 4, 6])).unwrap();
     assert_eq!(r.excess, Qty::from_e4(1));
+
+    // GCD scaling: every weight and the target are multiples of 5,000.
+    let scaled = bars_of(&[65_000, 40_000, 35_000, 30_000]);
+    assert_eq!(gcd_of(70_000, &scaled), 5_000);
+    let r = run(70_000, &scaled).unwrap();
+    assert_eq!(r.bars.as_slice(), &[BarId::new(2), BarId::new(4)]);
+
+    // LastItem and Halves forced on the same input, both equal to the oracle.
+    let bars = bars_of(&[300_900, 150_200, 150_150, 149_990, 99_000, 51_100, 70, 130]);
+    for rebuild in [Rebuild::LastItem, Rebuild::Halves] {
+        assert_eq!(flat(forced(300_000, &bars, rebuild)), oracle(300_000, &bars));
+    }
+
+    // Auto picks Halves when the u8 array would not fit: 1,600 kg, GCD 1.
+    let heavy: Vec<i64> = (0..60).map(|i| 310_001 + 977 * i).collect();
+    let heavy = bars_of(&heavy);
+    assert_eq!(gcd_of(16_000_000, &heavy), 1);
+    let auto = run(16_000_000, &heavy).unwrap();
+    assert_eq!(auto, forced(16_000_000, &heavy, Rebuild::Halves).unwrap());
+    assert!(!auto.needs_review);
+
+    // Fallback: weights near i64::MAX finish exactly, unflagged.
+    let wide = bars_of(&[i64::MAX, i64::MAX / 2, i64::MAX / 2 + 1, 5]);
+    let r = run(i64::MAX - 1, &wide).unwrap();
+    assert!(!r.needs_review);
+    assert_eq!(flat(Ok(r)), brute(i64::MAX - 1, &wide));
+
+    // Cap trip on both paths.
+    assert!(
+        least_excess_with(Qty::from_e4(170), &bars_of(&[65, 40, 35, 30]), 3, Rebuild::Auto)
+            .unwrap()
+            .needs_review
+    );
+    assert!(
+        least_excess_with(Qty::from_e4(i64::MAX - 1), &wide, 1, Rebuild::Auto)
+            .unwrap()
+            .needs_review
+    );
 }
