@@ -7,13 +7,15 @@
 // criterion's test mode. Inputs are built in code from one seed; nothing is read from `tests/`.
 //
 // Every solve goes through the crate entry point `solve(&SolveInput, &AtomicBool, &Bump)`
-// (CR-041), with one reused 8 MB `Bump` per pass.
+// (CR-041), with one reused 8 MB `Bump` per pass. Since CR-048 the solver is the exact bitset
+// DP with a fixed work cap (ADR-012-m11): it never reads the cancel flag and has no
+// `Deadline`, so a solve that trips the cap comes back with `Plan.needs_review`, which fails
+// the gate. Gates are the amended M11 row, timed in release by `cargo bench`.
 
 use std::collections::HashSet;
 use std::hint::black_box;
 use std::process::ExitCode;
-use std::sync::Arc;
-use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+use std::sync::atomic::AtomicBool;
 use std::thread;
 use std::time::{Duration, Instant};
 
@@ -31,7 +33,7 @@ static ALLOC: dhat::Alloc = dhat::Alloc;
 /// The one seed every input comes from.
 const SEED: u64 = 0x0A11_0C00_2017_0100;
 /// Inputs benched: 10 / 50 / 100 bars x 1-8 trades (04-lld/02-w2-ops §2), and the D3 sizing
-/// case of 120 bars x 24 open serials (evidence/U2.17/defects.md D3).
+/// ruling case of 120 bars x 24 open serials (evidence/U2.17/defects.md D3).
 const SHAPES: [Shape; 4] = [
     Shape::seeded("10", 10),
     Shape::seeded("50", 50),
@@ -46,10 +48,12 @@ const SHAPES: [Shape; 4] = [
         trade_bars_max: Some(5),
     },
 ];
-/// Gates (04-lld/01-budgets-pure M11).
-const P50_MAX: Duration = Duration::from_millis(20);
-const P99_MAX: Duration = Duration::from_millis(600);
-const P999_MAX: Duration = Duration::from_secs(1);
+/// Gates (04-lld/01-budgets-pure M11 as amended by CR-048; ADR-012-m11 G7 p99 <= 50 ms).
+const P50_MAX: Duration = Duration::from_millis(5);
+const P99_MAX: Duration = Duration::from_millis(20);
+const P999_MAX: Duration = Duration::from_millis(50);
+/// One cold solve in the smoke (spec requirement 9a).
+const SMOKE_MAX: Duration = Duration::from_secs(1);
 const PEAK_MAX_BYTES: usize = 16 * 1024 * 1024;
 /// Heap blocks one solve may add after warm-up: only the returned `Plan.lines` buffer.
 const ALLOCS_PER_ITER_MAX: u64 = 1;
@@ -120,56 +124,6 @@ impl Rng {
     }
 }
 
-/// Sets the cancel flag when one solve runs past the 1 s hard cap, as the M12 caller does
-/// (04-lld/01-budgets-pure M11), so a runaway search ends as `Deadline`.
-struct Watchdog {
-    base: Instant,
-    cancel: Arc<AtomicBool>,
-    /// Nanoseconds after `base` when the current solve started, plus one; 0 when idle.
-    armed: Arc<AtomicU64>,
-}
-
-impl Watchdog {
-    fn start() -> Watchdog {
-        let base = wall_now();
-        let cancel = Arc::new(AtomicBool::new(false));
-        let armed = Arc::new(AtomicU64::new(0));
-        let (c, a) = (Arc::clone(&cancel), Arc::clone(&armed));
-        thread::spawn(move || {
-            loop {
-                let at = a.load(Ordering::Acquire);
-                if at != 0 && nanos_since(base) + 1 > at + nanos(P999_MAX) {
-                    c.store(true, Ordering::Release);
-                }
-                thread::sleep(Duration::from_millis(1));
-            }
-        });
-        Watchdog {
-            base,
-            cancel,
-            armed,
-        }
-    }
-
-    fn arm(&self) {
-        self.cancel.store(false, Ordering::Release);
-        self.armed
-            .store(nanos_since(self.base) + 1, Ordering::Release);
-    }
-
-    fn disarm(&self) {
-        self.armed.store(0, Ordering::Release);
-    }
-}
-
-fn nanos(d: Duration) -> u64 {
-    u64::try_from(d.as_nanos()).unwrap_or(u64::MAX)
-}
-
-fn nanos_since(base: Instant) -> u64 {
-    nanos(wall_now().duration_since(base))
-}
-
 fn day(d: u8) -> IstDate {
     IstDate {
         year: 2026,
@@ -182,14 +136,12 @@ fn day(d: u8) -> IstDate {
 /// sides and two legal cos, one `OPEN_UNPRICED` trade, and one pin on a valid bar/trade pair.
 /// Demand is bounded by the shape, and a draw is redrawn only when it is `Infeasible`, so the
 /// input is feasible and any other solver error still reaches the gates.
-fn seeded_input(shape: Shape, watchdog: &Watchdog) -> SolveInput {
+fn seeded_input(shape: Shape) -> SolveInput {
     let mut rng = Rng(SEED.wrapping_add(shape.bars as u64));
     let bump = Bump::with_capacity(BUMP_BYTES);
     loop {
         let input = draw_input(shape, &mut rng);
-        watchdog.arm();
-        let result = solve(&input, &watchdog.cancel, &bump);
-        watchdog.disarm();
+        let result = solve(&input, &AtomicBool::new(false), &bump);
         if result != Err(SolveErr::Infeasible) {
             return input;
         }
@@ -347,31 +299,34 @@ fn check_plan(input: &SolveInput, plan: &Plan) -> Result<(), String> {
     Ok(())
 }
 
-/// FIFO (FR-18), least excess (FR-83), pins (FR-84) and the 1 s cap on the seeded 100-bar
+/// FIFO (FR-18), least excess (FR-83), pins (FR-84) and the 1 s limit on the seeded 100-bar
 /// input and the GC-04a-shaped case. Panics with the reason on any miss.
-fn alloc_100_bar_perf_smoke(watchdog: &Watchdog) {
+fn alloc_100_bar_perf_smoke() {
     let bump = Bump::with_capacity(BUMP_BYTES);
+    let cancel = AtomicBool::new(false);
 
-    let input = seeded_input(Shape::seeded("100", 100), watchdog);
-    watchdog.arm();
+    let input = seeded_input(Shape::seeded("100", 100));
     let started = wall_now();
-    let result = solve(&input, &watchdog.cancel, &bump);
+    let result = solve(&input, &cancel, &bump);
     let took = wall_now().duration_since(started);
-    watchdog.disarm();
     let plan = match result {
         Ok(plan) => plan,
         Err(e) => panic!("alloc_100_bar_perf_smoke FAIL: 100-bar solve returned {e:?}"),
     };
     assert!(
-        took <= P999_MAX,
-        "alloc_100_bar_perf_smoke FAIL: 100-bar solve took {took:?} > {P999_MAX:?}"
+        took <= SMOKE_MAX,
+        "alloc_100_bar_perf_smoke FAIL: 100-bar solve took {took:?} > {SMOKE_MAX:?}"
+    );
+    assert!(
+        !plan.needs_review,
+        "alloc_100_bar_perf_smoke FAIL: 100-bar plan tripped the work cap (needs_review)"
     );
     if let Err(why) = check_plan(&input, &plan) {
         panic!("alloc_100_bar_perf_smoke FAIL: 100-bar plan invalid: {why}");
     }
 
     let (gc, expected) = gc04a_case();
-    let got = match solve(&gc, &AtomicBool::new(false), &bump) {
+    let got = match solve(&gc, &cancel, &bump) {
         Ok(plan) => plan,
         Err(e) => panic!("alloc_100_bar_perf_smoke FAIL: GC-04a-shaped solve returned {e:?}"),
     };
@@ -386,10 +341,10 @@ fn alloc_100_bar_perf_smoke(watchdog: &Watchdog) {
     println!("alloc_100_bar_perf_smoke PASS");
 }
 
-fn inputs(watchdog: &Watchdog) -> Vec<(&'static str, SolveInput)> {
+fn inputs() -> Vec<(&'static str, SolveInput)> {
     SHAPES
         .iter()
-        .map(|&shape| (shape.label, seeded_input(shape, watchdog)))
+        .map(|&shape| (shape.label, seeded_input(shape)))
         .collect()
 }
 
@@ -426,24 +381,35 @@ struct MemoryGate {
     peak_bytes: usize,
     allocs_per_iter: Option<u64>,
     error: Option<SolveErr>,
+    needs_review: bool,
 }
 
 /// The dhat pass on the 100-bar input: peak heap from Bump creation through the solves, and
-/// the heap blocks each solve adds after warm-up (the same on every solve, or `None`).
-fn memory_pass(input: &SolveInput, watchdog: &Watchdog) -> MemoryGate {
+/// the heap blocks each solve adds after warm-up (the same on every solve, or `None`). It runs
+/// on a fresh thread, so the solver's per-thread DP scratch is grown inside the profiled
+/// window and counts toward the peak.
+fn memory_pass(input: &SolveInput) -> MemoryGate {
+    thread::scope(|s| s.spawn(|| memory_pass_on_this_thread(input)).join())
+        .unwrap_or_else(|_| panic!("dhat memory pass panicked"))
+}
+
+fn memory_pass_on_this_thread(input: &SolveInput) -> MemoryGate {
     let profiler = dhat::Profiler::builder().testing().build();
+    let cancel = AtomicBool::new(false);
     let mut bump = Bump::with_capacity(BUMP_BYTES);
     let mut error = None;
+    let mut needs_review = false;
     let mut deltas = Vec::with_capacity(DHAT_COUNTED);
     for i in 0..DHAT_WARMUP + DHAT_COUNTED {
         let before = dhat::HeapStats::get().total_blocks;
-        watchdog.arm();
-        let result = solve(input, &watchdog.cancel, &bump);
-        watchdog.disarm();
+        let result = solve(input, &cancel, &bump);
         bump.reset();
         let after = dhat::HeapStats::get().total_blocks;
         match result {
-            Ok(plan) => drop(black_box(plan)),
+            Ok(plan) => {
+                needs_review |= plan.needs_review;
+                drop(black_box(plan));
+            }
             Err(e) => error = error.or(Some(e)),
         }
         if i >= DHAT_WARMUP {
@@ -459,28 +425,25 @@ fn memory_pass(input: &SolveInput, watchdog: &Watchdog) -> MemoryGate {
         peak_bytes,
         allocs_per_iter,
         error,
+        needs_review,
     }
 }
 
 /// Warm-up, then `N` timed solves; prints the `GATE` line and returns whether it passed.
-fn percentile_gate(
-    label: &str,
-    input: &SolveInput,
-    watchdog: &Watchdog,
-    memory: Option<&MemoryGate>,
-) -> bool {
+fn percentile_gate(label: &str, input: &SolveInput, memory: Option<&MemoryGate>) -> bool {
+    let cancel = AtomicBool::new(false);
     let mut bump = Bump::with_capacity(BUMP_BYTES);
     let mut samples = Vec::with_capacity(N);
     let mut error = memory.and_then(|m| m.error);
+    let mut needs_review = memory.is_some_and(|m| m.needs_review);
     for i in 0..WARMUP + N {
-        watchdog.arm();
         let started = wall_now();
-        let result = solve(input, &watchdog.cancel, &bump);
+        let result = solve(input, &cancel, &bump);
         bump.reset();
         let took = wall_now().duration_since(started);
-        watchdog.disarm();
-        if let Err(e) = result {
-            error = error.or(Some(e));
+        match &result {
+            Ok(plan) => needs_review |= plan.needs_review,
+            Err(e) => error = error.or(Some(*e)),
         }
         drop(black_box(result));
         if i >= WARMUP {
@@ -493,7 +456,8 @@ fn percentile_gate(
         nearest_rank(&samples, 990),
         nearest_rank(&samples, 999),
     );
-    let mut pass = error.is_none() && p50 <= P50_MAX && p99 <= P99_MAX && p999 <= P999_MAX;
+    let mut pass =
+        error.is_none() && !needs_review && p50 <= P50_MAX && p99 <= P99_MAX && p999 <= P999_MAX;
     let (peak, allocs) = match memory {
         Some(m) => {
             pass &= m.peak_bytes <= PEAK_MAX_BYTES
@@ -518,14 +482,16 @@ fn percentile_gate(
     if let Some(e) = error {
         println!("  solve error: {e:?}");
     }
+    if needs_review {
+        println!("  plan needs_review: the work cap tripped");
+    }
     pass
 }
 
 fn main() -> ExitCode {
-    let watchdog = Watchdog::start();
-    alloc_100_bar_perf_smoke(&watchdog);
+    alloc_100_bar_perf_smoke();
     let bench_mode = std::env::args().any(|a| a == "--bench");
-    let inputs = inputs(&watchdog);
+    let inputs = inputs();
 
     let mut c = Criterion::default().configure_from_args();
     bench_alloc_engine_solve(&mut c, &inputs);
@@ -537,11 +503,11 @@ fn main() -> ExitCode {
     let memory = inputs
         .iter()
         .find(|(label, _)| *label == "100")
-        .map(|(_, input)| memory_pass(input, &watchdog));
+        .map(|(_, input)| memory_pass(input));
     let mut pass = true;
     for (label, input) in &inputs {
         let mem = memory.as_ref().filter(|_| *label == "100");
-        pass &= percentile_gate(label, input, &watchdog, mem);
+        pass &= percentile_gate(label, input, mem);
     }
     if pass {
         ExitCode::SUCCESS
