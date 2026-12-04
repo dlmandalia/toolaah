@@ -1,7 +1,7 @@
 //! U2.25 M38 qty-cut settle calc: AT-FR-126-a/f, AT-FR-127-e/f, AT-FR-129-a and GC-16
 //! (07a-test-plan-annex §1, §2; 04-lld/05-delta-v027-notes §3).
 
-use toolaah_notes::calc::{settle, Direction, NotesCalc, SettleCalc, SideRate};
+use toolaah_notes::calc::{Direction, NotesCalc, SettleCalc, SideRate, settle};
 use toolaah_ports::{Calc, CalcErr, CalcInput, NoteKind};
 use toolaah_types::{Money, Qty, TypesError};
 
@@ -111,7 +111,11 @@ fn at_fr_126_f() -> Result<(), TypesError> {
         let sell_net = sell.mcx.paise() + sell.prem.paise();
         let buyback_net = buyback.mcx.paise() + buyback.prem.paise();
         assert_eq!(out.sell_net.paise(), sell_net, "case {case}: sell net");
-        assert_eq!(out.buyback_net.paise(), buyback_net, "case {case}: buyback net");
+        assert_eq!(
+            out.buyback_net.paise(),
+            buyback_net,
+            "case {case}: buyback net"
+        );
         assert_eq!(out.diff_per_unit.paise(), sell_net - buyback_net);
         assert_eq!(out.qty, qty);
 
@@ -130,7 +134,10 @@ fn at_fr_126_f() -> Result<(), TypesError> {
 
         let (ro_n, ro_d) = out.round_off();
         assert_eq!(ro_d, d);
-        assert!(ro_n.abs() <= 50 * ro_d, "case {case}: round-off {ro_n}/{ro_d}");
+        assert!(
+            ro_n.abs() <= 50 * ro_d,
+            "case {case}: round-off {ro_n}/{ro_d}"
+        );
 
         let want = match out.amount.paise() {
             a if a > 0 => Direction::Receivable,
@@ -221,7 +228,11 @@ fn rounds_to_zero_no_note() -> Result<(), TypesError> {
 /// CN .50 golden (notes §3): 0.5 kg x -Rs 21 = -Rs 10.50 -> -Rs 11, CN.
 #[test]
 fn cn_half_rupee_rounds_away_from_zero() -> Result<(), TypesError> {
-    let out = settle(Qty::from_e4(5_000), side(1_000_000, 0), side(1_000_000, 2_100))?;
+    let out = settle(
+        Qty::from_e4(5_000),
+        side(1_000_000, 0),
+        side(1_000_000, 2_100),
+    )?;
     assert_eq!(out.diff_per_unit, Money::from_paise(-2_100));
     assert_eq!(out.exact.numer(), -1_050);
     assert_eq!(out.exact.denom(), 1);
