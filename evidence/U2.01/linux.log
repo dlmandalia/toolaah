@@ -1,0 +1,543 @@
+date: 2026-12-04T06:25:49Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 (Ubuntu 24.04.4 LTS)
+head: 1f3b809 on origin/main 64bdcb8
+
+$ cargo check --workspace
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+warning: unused dependency `tokio`
+  --> crates/toolaah-alloc/Cargo.toml:12:1
+   |
+12 | tokio = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `tokio`
+warning: `toolaah-alloc` (manifest) generated 1 warning
+warning: unused dependency `arrayvec`
+  --> crates/toolaah-excess/Cargo.toml:11:1
+   |
+11 | arrayvec = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `arrayvec`
+warning: `toolaah-excess` (manifest) generated 1 warning
+warning: unused dependency `tokio`
+  --> crates/toolaah-idem/Cargo.toml:12:1
+   |
+12 | tokio = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `tokio`
+warning: `toolaah-idem` (manifest) generated 1 warning
+warning: unused dependency `arrayvec`
+  --> crates/toolaah-pricing/Cargo.toml:10:1
+   |
+10 | arrayvec = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `arrayvec`
+warning: `toolaah-pricing` (manifest) generated 1 warning
+warning: unused dependency `bumpalo`
+  --> crates/toolaah-trade/Cargo.toml:11:1
+   |
+11 | bumpalo = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `bumpalo`
+warning: `toolaah-trade` (manifest) generated 1 warning
+warning: unused dependency `arrayvec`
+  --> crates/toolaah-wa-parse/Cargo.toml:10:1
+   |
+10 | arrayvec = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `arrayvec`
+warning: unused dependency `bumpalo`
+  --> crates/toolaah-wa-parse/Cargo.toml:11:1
+   |
+11 | bumpalo = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `bumpalo`
+warning: `toolaah-wa-parse` (manifest) generated 2 warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.74s
+exit=0
+
+$ cargo nextest run -p toolaah-core-bin -E 'all()'   # TOOLAAH_TEST_DB_URL unset
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.40s
+────────────
+ Nextest run ID 03c8140d-1ae8-4123-8770-45167a066475 with nextest profile: default
+    Starting 21 tests across 4 binaries
+       START [         ] ( 1/21) toolaah-core-bin scaffold::a17_slot_stubs_exist
+
+running 1 test
+test scaffold::a17_slot_stubs_exist ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.07s
+
+        PASS [   0.083s] ( 1/21) toolaah-core-bin scaffold::a17_slot_stubs_exist
+       START [         ] ( 2/21) toolaah-core-bin scaffold::at_nfr_4_a
+
+running 1 test
+test scaffold::at_nfr_4_a ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.01s
+
+        PASS [   0.016s] ( 2/21) toolaah-core-bin scaffold::at_nfr_4_a
+       START [         ] ( 3/21) toolaah-core-bin scaffold::at_nfr_5_a
+
+running 1 test
+test scaffold::at_nfr_5_a ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 3.25s
+
+        PASS [   3.260s] ( 3/21) toolaah-core-bin scaffold::at_nfr_5_a
+       START [         ] ( 4/21) toolaah-core-bin scaffold::build_rs_discovers_unit_dirs
+
+running 1 test
+test scaffold::build_rs_discovers_unit_dirs ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.00s
+
+        PASS [   0.018s] ( 4/21) toolaah-core-bin scaffold::build_rs_discovers_unit_dirs
+       START [         ] ( 5/21) toolaah-core-bin scaffold::criterion_dhat_in_lock
+
+running 1 test
+test scaffold::criterion_dhat_in_lock ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.01s
+
+        PASS [   0.018s] ( 5/21) toolaah-core-bin scaffold::criterion_dhat_in_lock
+       START [         ] ( 6/21) toolaah-core-bin scaffold::every_w1_unit_dir_has_mod_rs_stub
+
+running 1 test
+test scaffold::every_w1_unit_dir_has_mod_rs_stub ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 1.11s
+
+        PASS [   1.126s] ( 6/21) toolaah-core-bin scaffold::every_w1_unit_dir_has_mod_rs_stub
+       START [         ] ( 7/21) toolaah-core-bin scaffold::workspace_cargo_check_green_on_stubs
+
+running 1 test
+test scaffold::workspace_cargo_check_green_on_stubs ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 2.54s
+
+        PASS [   2.555s] ( 7/21) toolaah-core-bin scaffold::workspace_cargo_check_green_on_stubs
+       START [         ] ( 8/21) toolaah-core-bin::shutdown release_own_sql_fence
+
+running 1 test
+SKIP db: no test database
+test release_own_sql_fence ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.02s
+
+        PASS [   0.052s] ( 8/21) toolaah-core-bin::shutdown release_own_sql_fence
+       START [         ] ( 9/21) toolaah-core-bin::shutdown shutdown_caps
+
+running 1 test
+toolaah-core-bin: HTTP drain cut at 10 s
+toolaah-core-bin: COMMIT wait cut at 20 s
+test shutdown_caps ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.13s
+
+        PASS [   0.147s] ( 9/21) toolaah-core-bin::shutdown shutdown_caps
+       START [         ] (10/21) toolaah-core-bin::shutdown shutdown_order
+
+running 1 test
+test shutdown_order ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.00s
+
+        PASS [   0.017s] (10/21) toolaah-core-bin::shutdown shutdown_order
+       START [         ] (11/21) toolaah-core-bin::startup at_nfr_19_a
+
+running 1 test
+test at_nfr_19_a ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.00s
+
+        PASS [   0.014s] (11/21) toolaah-core-bin::startup at_nfr_19_a
+       START [         ] (12/21) toolaah-core-bin::startup at_nfr_8_a
+
+running 1 test
+test at_nfr_8_a ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+
+        PASS [   0.024s] (12/21) toolaah-core-bin::startup at_nfr_8_a
+       START [         ] (13/21) toolaah-core-bin::startup core_bin_main_di_lib_thin_main_smoke
+
+running 1 test
+test core_bin_main_di_lib_thin_main_smoke ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+
+        PASS [   0.016s] (13/21) toolaah-core-bin::startup core_bin_main_di_lib_thin_main_smoke
+       START [         ] (14/21) toolaah-core-bin::startup exit_code_config_missing
+
+running 1 test
+toolaah-core-bin: cannot load /nonexistent/toolaah/site.toml: the site.toml loader is not present (config::load, U2.03)
+test exit_code_config_missing ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+
+        PASS [   0.018s] (14/21) toolaah-core-bin::startup exit_code_config_missing
+       START [         ] (15/21) toolaah-core-bin::startup exit_code_db_down_after_30s
+
+running 1 test
+toolaah-core-bin: database not reachable, retrying: INTERNAL (9001): connection refused
+toolaah-core-bin: database not reachable, retrying: INTERNAL (9001): connection refused
+toolaah-core-bin: database not reachable, retrying: INTERNAL (9001): connection refused
+toolaah-core-bin: database not reachable, retrying: INTERNAL (9001): connection refused
+toolaah-core-bin: database not reachable, retrying: INTERNAL (9001): connection refused
+toolaah-core-bin: database not reachable, retrying: INTERNAL (9001): connection refused
+toolaah-core-bin: database not reachable, retrying: INTERNAL (9001): connection refused
+toolaah-core-bin: database not reachable, retrying: INTERNAL (9001): connection refused
+toolaah-core-bin: database not reachable, retrying: INTERNAL (9001): connection refused
+toolaah-core-bin: database not reachable, retrying: INTERNAL (9001): connection refused
+toolaah-core-bin: database not reachable, retrying: INTERNAL (9001): connection refused
+toolaah-core-bin: database not reachable, retrying: INTERNAL (9001): connection refused
+toolaah-core-bin: database not reachable, retrying: INTERNAL (9001): connection refused
+toolaah-core-bin: database not reachable, retrying: INTERNAL (9001): connection refused
+toolaah-core-bin: database not reachable, retrying: INTERNAL (9001): connection refused
+toolaah-core-bin: database not reachable, retrying: INTERNAL (9001): connection refused
+toolaah-core-bin: database not reachable, retrying: INTERNAL (9001): connection refused
+toolaah-core-bin: database not reachable, retrying: INTERNAL (9001): connection refused
+toolaah-core-bin: database not reachable, retrying: INTERNAL (9001): connection refused
+toolaah-core-bin: database not reachable, retrying: INTERNAL (9001): connection refused
+toolaah-core-bin: database not reachable, retrying: INTERNAL (9001): connection refused
+toolaah-core-bin: database not reachable, retrying: INTERNAL (9001): connection refused
+toolaah-core-bin: database not reachable, retrying: INTERNAL (9001): connection refused
+toolaah-core-bin: database not reachable, retrying: INTERNAL (9001): connection refused
+toolaah-core-bin: database not reachable, retrying: INTERNAL (9001): connection refused
+toolaah-core-bin: database not reachable, retrying: INTERNAL (9001): connection refused
+toolaah-core-bin: database not reachable, retrying: INTERNAL (9001): connection refused
+toolaah-core-bin: database not reachable, retrying: INTERNAL (9001): connection refused
+toolaah-core-bin: database not reachable, retrying: INTERNAL (9001): connection refused
+toolaah-core-bin: database not reachable, retrying: INTERNAL (9001): connection refused
+test exit_code_db_down_after_30s ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.02s
+
+        PASS [   0.032s] (15/21) toolaah-core-bin::startup exit_code_db_down_after_30s
+       START [         ] (16/21) toolaah-core-bin::startup exit_code_ingest_seam
+
+running 1 test
+toolaah-core-bin: --ingest: M28 serve_stdio() is not present on this base (toolaah-ingest)
+test exit_code_ingest_seam ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.00s
+
+        PASS [   0.017s] (16/21) toolaah-core-bin::startup exit_code_ingest_seam
+       START [         ] (17/21) toolaah-core-bin::startup fence_blocks_ready
+
+running 1 test
+test fence_blocks_ready ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.00s
+
+        PASS [   0.017s] (17/21) toolaah-core-bin::startup fence_blocks_ready
+       START [         ] (18/21) toolaah-core-bin::startup pg_mon_reads_fence_and_l0
+
+running 1 test
+SKIP db: no test database
+test pg_mon_reads_fence_and_l0 ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.00s
+
+        PASS [   0.012s] (18/21) toolaah-core-bin::startup pg_mon_reads_fence_and_l0
+       START [         ] (19/21) toolaah-core-bin::startup port_slots_cover_module_ports
+
+running 1 test
+test port_slots_cover_module_ports ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.00s
+
+        PASS [   0.013s] (19/21) toolaah-core-bin::startup port_slots_cover_module_ports
+       START [         ] (20/21) toolaah-core-bin::startup prod_rejects_unset_or_mock_ports
+
+running 1 test
+test prod_rejects_unset_or_mock_ports ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.00s
+
+        PASS [   0.013s] (20/21) toolaah-core-bin::startup prod_rejects_unset_or_mock_ports
+       START [         ] (21/21) toolaah-core-bin::startup startup_ack_l0_recorded
+
+running 1 test
+test startup_ack_l0_recorded ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.00s
+
+        PASS [   0.016s] (21/21) toolaah-core-bin::startup startup_ack_l0_recorded
+────────────
+     Summary [   7.492s] 21 tests run: 21 passed, 0 skipped
+exit=0
+
+$ TOOLAAH_TEST_DB_URL=postgres://toolaah_app@127.0.0.1:55432/toolaah_test cargo nextest run -p toolaah-core-bin -E 'all()'   # password via PGPASSWORD from tests/.secrets, not shown
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.74s
+────────────
+ Nextest run ID 55f9a95d-f487-47cf-af86-55da68b4edb8 with nextest profile: default
+    Starting 21 tests across 4 binaries
+       START [         ] ( 1/21) toolaah-core-bin scaffold::a17_slot_stubs_exist
+
+running 1 test
+test scaffold::a17_slot_stubs_exist ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.08s
+
+        PASS [   0.086s] ( 1/21) toolaah-core-bin scaffold::a17_slot_stubs_exist
+       START [         ] ( 2/21) toolaah-core-bin scaffold::at_nfr_4_a
+
+running 1 test
+test scaffold::at_nfr_4_a ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.02s
+
+        PASS [   0.026s] ( 2/21) toolaah-core-bin scaffold::at_nfr_4_a
+       START [         ] ( 3/21) toolaah-core-bin scaffold::at_nfr_5_a
+
+running 1 test
+test scaffold::at_nfr_5_a ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 3.14s
+
+        PASS [   3.155s] ( 3/21) toolaah-core-bin scaffold::at_nfr_5_a
+       START [         ] ( 4/21) toolaah-core-bin scaffold::build_rs_discovers_unit_dirs
+
+running 1 test
+test scaffold::build_rs_discovers_unit_dirs ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.01s
+
+        PASS [   0.025s] ( 4/21) toolaah-core-bin scaffold::build_rs_discovers_unit_dirs
+       START [         ] ( 5/21) toolaah-core-bin scaffold::criterion_dhat_in_lock
+
+running 1 test
+test scaffold::criterion_dhat_in_lock ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.01s
+
+        PASS [   0.033s] ( 5/21) toolaah-core-bin scaffold::criterion_dhat_in_lock
+       START [         ] ( 6/21) toolaah-core-bin scaffold::every_w1_unit_dir_has_mod_rs_stub
+
+running 1 test
+test scaffold::every_w1_unit_dir_has_mod_rs_stub ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 1.51s
+
+        PASS [   1.543s] ( 6/21) toolaah-core-bin scaffold::every_w1_unit_dir_has_mod_rs_stub
+       START [         ] ( 7/21) toolaah-core-bin scaffold::workspace_cargo_check_green_on_stubs
+
+running 1 test
+test scaffold::workspace_cargo_check_green_on_stubs ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 1.70s
+
+        PASS [   1.711s] ( 7/21) toolaah-core-bin scaffold::workspace_cargo_check_green_on_stubs
+       START [         ] ( 8/21) toolaah-core-bin::shutdown release_own_sql_fence
+
+running 1 test
+test release_own_sql_fence ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 2.20s
+
+        PASS [   2.212s] ( 8/21) toolaah-core-bin::shutdown release_own_sql_fence
+       START [         ] ( 9/21) toolaah-core-bin::shutdown shutdown_caps
+
+running 1 test
+toolaah-core-bin: HTTP drain cut at 10 s
+toolaah-core-bin: COMMIT wait cut at 20 s
+test shutdown_caps ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.08s
+
+        PASS [   0.089s] ( 9/21) toolaah-core-bin::shutdown shutdown_caps
+       START [         ] (10/21) toolaah-core-bin::shutdown shutdown_order
+
+running 1 test
+test shutdown_order ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.00s
+
+        PASS [   0.016s] (10/21) toolaah-core-bin::shutdown shutdown_order
+       START [         ] (11/21) toolaah-core-bin::startup at_nfr_19_a
+
+running 1 test
+test at_nfr_19_a ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.00s
+
+        PASS [   0.014s] (11/21) toolaah-core-bin::startup at_nfr_19_a
+       START [         ] (12/21) toolaah-core-bin::startup at_nfr_8_a
+
+running 1 test
+test at_nfr_8_a ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+
+        PASS [   0.025s] (12/21) toolaah-core-bin::startup at_nfr_8_a
+       START [         ] (13/21) toolaah-core-bin::startup core_bin_main_di_lib_thin_main_smoke
+
+running 1 test
+test core_bin_main_di_lib_thin_main_smoke ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.00s
+
+        PASS [   0.015s] (13/21) toolaah-core-bin::startup core_bin_main_di_lib_thin_main_smoke
+       START [         ] (14/21) toolaah-core-bin::startup exit_code_config_missing
+
+running 1 test
+toolaah-core-bin: cannot load /nonexistent/toolaah/site.toml: the site.toml loader is not present (config::load, U2.03)
+test exit_code_config_missing ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.00s
+
+        PASS [   0.015s] (14/21) toolaah-core-bin::startup exit_code_config_missing
+       START [         ] (15/21) toolaah-core-bin::startup exit_code_db_down_after_30s
+
+running 1 test
+toolaah-core-bin: database not reachable, retrying: INTERNAL (9001): connection refused
+toolaah-core-bin: database not reachable, retrying: INTERNAL (9001): connection refused
+toolaah-core-bin: database not reachable, retrying: INTERNAL (9001): connection refused
+toolaah-core-bin: database not reachable, retrying: INTERNAL (9001): connection refused
+toolaah-core-bin: database not reachable, retrying: INTERNAL (9001): connection refused
+toolaah-core-bin: database not reachable, retrying: INTERNAL (9001): connection refused
+toolaah-core-bin: database not reachable, retrying: INTERNAL (9001): connection refused
+toolaah-core-bin: database not reachable, retrying: INTERNAL (9001): connection refused
+toolaah-core-bin: database not reachable, retrying: INTERNAL (9001): connection refused
+toolaah-core-bin: database not reachable, retrying: INTERNAL (9001): connection refused
+toolaah-core-bin: database not reachable, retrying: INTERNAL (9001): connection refused
+toolaah-core-bin: database not reachable, retrying: INTERNAL (9001): connection refused
+toolaah-core-bin: database not reachable, retrying: INTERNAL (9001): connection refused
+toolaah-core-bin: database not reachable, retrying: INTERNAL (9001): connection refused
+toolaah-core-bin: database not reachable, retrying: INTERNAL (9001): connection refused
+toolaah-core-bin: database not reachable, retrying: INTERNAL (9001): connection refused
+toolaah-core-bin: database not reachable, retrying: INTERNAL (9001): connection refused
+toolaah-core-bin: database not reachable, retrying: INTERNAL (9001): connection refused
+toolaah-core-bin: database not reachable, retrying: INTERNAL (9001): connection refused
+toolaah-core-bin: database not reachable, retrying: INTERNAL (9001): connection refused
+toolaah-core-bin: database not reachable, retrying: INTERNAL (9001): connection refused
+toolaah-core-bin: database not reachable, retrying: INTERNAL (9001): connection refused
+toolaah-core-bin: database not reachable, retrying: INTERNAL (9001): connection refused
+toolaah-core-bin: database not reachable, retrying: INTERNAL (9001): connection refused
+toolaah-core-bin: database not reachable, retrying: INTERNAL (9001): connection refused
+toolaah-core-bin: database not reachable, retrying: INTERNAL (9001): connection refused
+toolaah-core-bin: database not reachable, retrying: INTERNAL (9001): connection refused
+toolaah-core-bin: database not reachable, retrying: INTERNAL (9001): connection refused
+toolaah-core-bin: database not reachable, retrying: INTERNAL (9001): connection refused
+toolaah-core-bin: database not reachable, retrying: INTERNAL (9001): connection refused
+test exit_code_db_down_after_30s ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.02s
+
+        PASS [   0.027s] (15/21) toolaah-core-bin::startup exit_code_db_down_after_30s
+       START [         ] (16/21) toolaah-core-bin::startup exit_code_ingest_seam
+
+running 1 test
+toolaah-core-bin: --ingest: M28 serve_stdio() is not present on this base (toolaah-ingest)
+test exit_code_ingest_seam ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.00s
+
+        PASS [   0.015s] (16/21) toolaah-core-bin::startup exit_code_ingest_seam
+       START [         ] (17/21) toolaah-core-bin::startup fence_blocks_ready
+
+running 1 test
+test fence_blocks_ready ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.00s
+
+        PASS [   0.017s] (17/21) toolaah-core-bin::startup fence_blocks_ready
+       START [         ] (18/21) toolaah-core-bin::startup pg_mon_reads_fence_and_l0
+
+running 1 test
+test pg_mon_reads_fence_and_l0 ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.61s
+
+        PASS [   0.620s] (18/21) toolaah-core-bin::startup pg_mon_reads_fence_and_l0
+       START [         ] (19/21) toolaah-core-bin::startup port_slots_cover_module_ports
+
+running 1 test
+test port_slots_cover_module_ports ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.00s
+
+        PASS [   0.012s] (19/21) toolaah-core-bin::startup port_slots_cover_module_ports
+       START [         ] (20/21) toolaah-core-bin::startup prod_rejects_unset_or_mock_ports
+
+running 1 test
+test prod_rejects_unset_or_mock_ports ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.00s
+
+        PASS [   0.014s] (20/21) toolaah-core-bin::startup prod_rejects_unset_or_mock_ports
+       START [         ] (21/21) toolaah-core-bin::startup startup_ack_l0_recorded
+
+running 1 test
+test startup_ack_l0_recorded ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.00s
+
+        PASS [   0.015s] (21/21) toolaah-core-bin::startup startup_ack_l0_recorded
+────────────
+     Summary [   9.692s] 21 tests run: 21 passed, 0 skipped
+exit=0
+
+$ cargo clippy -p toolaah-core-bin --all-targets -- -D warnings
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 5.15s
+exit=0
+
+$ python3 build-start/check_owned_paths.py
+issues=176 per_wave={0: 12, 1: 111, 2: 24, 3: 29} globs=598 crates=30 seeds=22 declared_handovers=5
+PASS
+
+$ bash factory/checks.sh (gate script, from the main checkout)
+toolaah checks in /mnt/c/toolaah-wt/125-u2-01-m37-core
+toolaah checks passed
+exit 0
