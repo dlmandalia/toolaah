@@ -1,0 +1,71 @@
+date: 2026-12-04T05:11:02Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 GNU/Linux / Ubuntu 24.04.4 LTS (WSL2)
+psql --version: psql (PostgreSQL) 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)
+server: PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+postgresql-16: server = docker image postgres:16 on localhost:6700, trust auth; client = Ubuntu noble apt debs
+  (postgresql-client-16, libpq5 16.15) extracted with dpkg -x (no root on this host).
+cargo: cargo 1.100.0 (3acc79c0c 2026-11-05) / rustc: rustc 1.100.0 (0ef1bc386 2026-11-09)
+contract: origin/main c1fdd67 (CR-039 toolaah-notes stub), before 0200_note.sql, 0201_do_number.sql,
+  the m38_notes.rs amendment and the toolaah-notes Cargo.toml/lib.rs amendment existed
+
+# Tests written first: the two #[cfg(test)] modules and evidence/U2.37/check_sql.sh.
+$ ls contracts/sql/0200* contracts/sql/0201* contracts/events/note.yaml
+ls: cannot access 'contracts/sql/0200*': No such file or directory
+ls: cannot access 'contracts/sql/0201*': No such file or directory
+ls: cannot access 'contracts/events/note.yaml': No such file or directory
+
+$ cargo test -p toolaah-ports --locked m38_port_amended_in_place
+error[E0405]: cannot find trait `Calc` in this scope
+   |                               ^^^^ not found in this scope
+error[E0425]: cannot find type `CalcErr` in this scope
+   |                       ^^^^^^^ not found in this scope
+error[E0433]: cannot find type `CalcErr` in this scope
+error[E0433]: cannot find type `CalcErr` in this scope
+error[E0433]: cannot find type `NoteStatus` in this scope
+error[E0433]: cannot find type `NoteStatus` in this scope
+error[E0433]: cannot find type `NoteStatus` in this scope
+error[E0433]: cannot find type `NoteStatus` in this scope
+error[E0433]: cannot find type `NoteStatus` in this scope
+error[E0433]: cannot find type `NoteStatus` in this scope
+error: could not compile `toolaah-ports` (lib test) due to 10 previous errors
+exit=101
+
+$ cargo test -p toolaah-notes --locked notes_crate_and_0200_0201_apply
+running 1 test
+test tests::notes_crate_and_0200_0201_apply ... FAILED
+
+failures:
+
+---- tests::notes_crate_and_0200_0201_apply stdout ----
+Error: "/home/dipen/toolaah-wt/160-u2-37-w2-delta/crates/toolaah-notes/../../contracts/sql/0200_note.sql: No such file or directory (os error 2)"
+
+
+failures:
+    tests::notes_crate_and_0200_0201_apply
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p toolaah-notes --lib`
+exit=101
+
+$ bash evidence/U2.37/check_sql.sh postgresql://postgres@localhost:6700/postgres
+  missing 0200_note.sql
+FAIL notes_crate_and_0200_0201_apply
+  expected [3] got [0]
+FAIL AT-FR-127-d_schema
+PASS 0003_and_merged_sql_unchanged
+exit=1
+
+# 0003_and_merged_sql_unchanged passes while no merged SQL file is touched. To show it fails,
+# one line was appended to contracts/sql/0003_trade_stock_alloc.sql, the script re-run, and the
+# file restored with git checkout:
+$ echo "-- tamper" >> contracts/sql/0003_trade_stock_alloc.sql
+$ bash evidence/U2.37/check_sql.sh postgresql://postgres@localhost:6700/postgres
+  missing 0200_note.sql
+FAIL notes_crate_and_0200_0201_apply
+  expected [3] got [0]
+FAIL AT-FR-127-d_schema
+  merged SQL differs from HEAD in the working tree
+FAIL 0003_and_merged_sql_unchanged
+exit=1
+$ git checkout -- contracts/sql/0003_trade_stock_alloc.sql
