@@ -1,8 +1,11 @@
 //! U2.22 tests (issue #161): AT-NFR-1-a, AT-NFR-4-a, the smoke test, and
-//! edge cases. Stack tests need `docker compose -f compose.test.yml up -d
-//! --wait` and the U2.21 corpus; without them they fail with the reason,
-//! they never skip. The `harness_*` tests check the harness itself and need
-//! no stack.
+//! edge cases. Corpus tests read `tests/golden/booking` (U2.21) and run in
+//! the gate. Stack tests need `docker compose -f compose.test.yml up -d
+//! --wait`; `factory/checks.sh` starts no stack, so they carry
+//! `#[ignore = "needs compose.test.yml stack (U2.00 PC run)"]` (like
+//! `stack::tests::stack_live_health`) and run with `--include-ignored` on
+//! the PC. When run, a missing stack or corpus fails with the reason; they
+//! never skip. The `harness_*` tests check the harness itself.
 //!
 //! Failure messages name case ids and counts only; they never print a
 //! fixture body.
@@ -103,6 +106,7 @@ fn valid_case_json(id: &str) -> Value {
 /// Smoke: the stack is up, the corpus loads, and one booking case
 /// (GC-01a when present) replays end to end and matches `expect`.
 #[test]
+#[ignore = "needs compose.test.yml stack (U2.00 PC run)"]
 fn golden_wa_set_wired_replay_harness_p_smoke() {
     let cases = corpus_or_fail();
     let case = cases
@@ -131,6 +135,7 @@ fn golden_wa_set_wired_replay_harness_p_smoke() {
 /// virtual reply latency t0 -> t7 has p95 <= 8 s (cloud), each path class
 /// meets its own p95 `reply_deadline`, and no reply takes 60 s or more.
 #[test]
+#[ignore = "needs compose.test.yml stack (U2.00 PC run)"]
 fn at_nfr_1_a() {
     let cases = corpus_or_fail();
     let mut r = runner();
@@ -176,6 +181,7 @@ fn at_nfr_1_a() {
 /// (CI runs it on Linux and the Windows PC), through loopback TCP only,
 /// and the corpus reads the same with a BOM and CRLF line ends.
 #[test]
+#[ignore = "needs compose.test.yml stack (U2.00 PC run)"]
 fn at_nfr_4_a() {
     let os = std::env::consts::OS;
     for svc in crate::stack::SERVICES.iter().filter_map(|s| s.host_addr) {
@@ -241,6 +247,7 @@ fn golden_corpus_has_every_booking_case() {
 /// Every case whose `expect.writes` is 0 leaves no ledger object, no trade
 /// row and no 👍 (GC-01e/f/g/h, 04b...).
 #[test]
+#[ignore = "needs compose.test.yml stack (U2.00 PC run)"]
 fn replay_zero_write_cases_write_nothing() {
     let cases: Vec<GoldenCase> = corpus_or_fail()
         .into_iter()
@@ -269,6 +276,7 @@ fn replay_zero_write_cases_write_nothing() {
 /// from the mock and fails closed: claim settles, no write, no trade, no 👍
 /// (03-hld-test.md §3).
 #[test]
+#[ignore = "needs compose.test.yml stack (U2.00 PC run)"]
 fn replay_missing_ai_fixture_key_fails_closed() {
     let cases = corpus_or_fail();
     let mut r = runner();
@@ -308,6 +316,7 @@ fn replay_missing_ai_fixture_key_fails_closed() {
 /// `POST /v1/test/clock` takes `advance` and `set` on core and bridge, and
 /// rejects a body with both or neither (03-hld-test.md §4).
 #[test]
+#[ignore = "needs compose.test.yml stack (U2.00 PC run)"]
 fn clock_advance_and_set_on_core_and_bridge() {
     let r = runner();
     r.clock.advance_ms(1_000).expect("advance 1 s");
@@ -335,6 +344,7 @@ fn clock_advance_and_set_on_core_and_bridge() {
 /// and t7 when its case expects a reply; M35 adds one `metric_latency` row
 /// per replied message, each hop pair ordered on its own host.
 #[test]
+#[ignore = "needs compose.test.yml stack (U2.00 PC run)"]
 fn replay_records_t0_to_t7_per_message() {
     let cases = corpus_or_fail();
     let mut r = runner();
@@ -391,6 +401,7 @@ fn replay_records_t0_to_t7_per_message() {
 /// Harness overhead per message (real time outside I/O and pauses) is
 /// within the M36 budget p50 5 ms / p99 20 ms / max 50 ms.
 #[test]
+#[ignore = "needs compose.test.yml stack (U2.00 PC run)"]
 fn replay_harness_overhead_within_5_20_50_ms() {
     let cases = corpus_or_fail();
     let mut r = runner();
@@ -416,6 +427,7 @@ fn replay_harness_overhead_within_5_20_50_ms() {
 
 /// The full golden set replays within 5 min of real time on the fake clock.
 #[test]
+#[ignore = "needs compose.test.yml stack (U2.00 PC run)"]
 fn full_golden_set_replays_within_5_min_on_fake_clock() {
     let cases = corpus_or_fail();
     let mut r = runner();
@@ -433,6 +445,7 @@ fn full_golden_set_replays_within_5_min_on_fake_clock() {
 /// Re-delivering the same webhook (same message ids) writes nothing new
 /// (NFR-25 claim idempotency): ledger objects and trades are unchanged.
 #[test]
+#[ignore = "needs compose.test.yml stack (U2.00 PC run)"]
 fn replay_duplicate_webhook_is_idempotent() {
     let cases = corpus_or_fail();
     let case = cases
