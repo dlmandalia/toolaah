@@ -1,0 +1,25 @@
+date: 2026-12-04T09:19:21Z
+checkout: 3649214 (factory/130-u2-06-m25-wire), /mnt/c/toolaah-wt/130-u2-06-m25-wire
+state: tests/wire_docs.rs written; wire/docs.rs still the U0.9 seed (no pub fn wire)
+
+$ cargo nextest run -p toolaah-core-bin -E 'test(wire_docs) | test(AT_FR_)' --run-ignored all
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+error[E0425]: cannot find function `wire` in module `wire::docs`
+  --> crates/toolaah-core-bin/tests/wire_docs.rs:47:17
+   |
+47 |     wire::docs::wire(&mut b, &deps());
+   |                 ^^^^ not found in `wire::docs`
+
+For more information about this error, try `rustc --explain E0425`.
+error: could not compile `toolaah-core-bin` (test "wire_docs") due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+error: command `/home/dipen/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo '--color=auto' test --no-run '--message-format=json-render-diagnostics' '--package=toolaah-core-bin'` exited with code 101
+exit: 101
