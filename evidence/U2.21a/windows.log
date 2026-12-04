@@ -1,0 +1,22 @@
+date: 2026-12-04T19:05:00Z
+os: Microsoft Windows [Version 10.0.26300.10075] (from `cmd.exe /c ver` via WSL interop)
+commit: 3e6f9b2 (factory/262-u2-21a-record-owner)
+
+$ timeout 90 powershell.exe -NoProfile -NonInteractive -Command '$PSVersionTable.PSVersion.ToString(); python --version'
+Terminated (exit 124, no output)
+
+$ timeout 60 cmd.exe /c "python --version"
+Terminated (exit 124, no output)
+
+$ timeout 60 /mnt/c/Users/dipen/AppData/Local/Temp/toolaah-146-venv/Scripts/python.exe -c "import sys; print(sys.version)"
+Terminated (exit 124, no output)
+
+WINDOWS-GAP: during this round PowerShell and the Windows Python
+(including the U2.21 venv used for evidence/U2.21/windows.log) hung
+when started from WSL interop, so check_corpus.py could not be run
+natively on Windows. The change is docs-only (one README section; no
+gc-*.json, seed.toml or code changed). `git diff --stat 007d77b HEAD --
+tests/golden/booking` lists only README.md, so the corpus files U2.21
+checked on Windows at 007d77b (evidence/U2.21/windows.log, PASS) are
+unchanged. WSL2
+counts as the Windows host; the WSL2 run is in linux.log (PASS).
