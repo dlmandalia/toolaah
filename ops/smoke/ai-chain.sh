@@ -1,26 +1,41 @@
 #!/usr/bin/env bash
 # AI chain smoke on the PC (U2.13, M29): 04-lld/02-w2-wiring.md §5.
 #
-# Calls the running primary stack's POST /v1/extract (contracts/openapi/paths/extract.yaml) at the
-# [ai_adapter] url of deploy/site/pc/site.toml and checks chain order (openai:gpt-6-luna ->
-# claude:haiku -> local), the cloud window (5.45 s, s1 <= 3 s, s2 = rest >= 1 s), the local
-# deadline, permits (cloud 2 / local 1) and the attempt_id fence. Cases a-f match
-# ops/smoke/ai-chain.ps1 and toolaah-ai-adapter/tests/smoke_chain.rs.
+# Calls the adapter's POST /v1/extract (contracts/openapi/paths/extract.yaml) from the host and
+# checks chain order (openai:gpt-6-luna -> claude:haiku -> local), the cloud window (5.45 s,
+# s1 <= 3 s, s2 = rest >= 1 s), the local deadline, permits (cloud 2 / local 1) and the attempt_id
+# fence. Cases a-f match ops/smoke/ai-chain.ps1 and toolaah-ai-adapter/tests/smoke_chain.rs.
 #
-# Usage: bash ops/smoke/ai-chain.sh
-# Takes no options and reads no environment variables. Never opens a secret file: the adapter
-# reads its own keys. Inputs are fixed synthetic samples. Writes one CSV row of metadata per call
-# (no prompt or response bodies) to evidence/U2.13/calls-linux.csv, overwritten each run.
+# Usage: bash ops/smoke/ai-chain.sh [--config <file>]
+# The host-reachable adapter URL is [ai_adapter] url in <file>, else in ai-chain.toml next to this
+# script when that file exists, else http://localhost:8080 (ADR-014). deploy/site/pc/site.toml
+# holds the in-Compose URL and is not read. Reads no environment variables. Never opens a secret
+# file: the adapter reads its own keys. Inputs are fixed synthetic samples. Writes one CSV row of
+# metadata per call (no prompt or response bodies) to evidence/U2.13/calls-linux.csv, overwritten
+# each run.
 #
 # Prints one "PASS <case>" or "FAIL <case>: <reason>" line per check. Exit 0 when all pass, 1 when
-# any fails. When site.toml is missing or GET <url>/healthz gives no 200 within 2 s, prints one
-# "SKIP U2.13 ai-chain smoke: <reason>" line and exits 0.
+# any fails, 2 on bad arguments or a missing --config file. When GET <url>/healthz gives no 200
+# within 2 s, prints one "SKIP U2.13 ai-chain smoke: <reason>" line and exits 0.
 # Needs bash, curl and python3 (run as python3 -I); jq is not used.
 set -uo pipefail
 
-ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
-SITE="$ROOT/deploy/site/pc/site.toml"
+HERE="$(cd "$(dirname "$0")" && pwd)"
+ROOT="$(cd "$HERE/../.." && pwd)"
+CONFIG="$HERE/ai-chain.toml"
+DEFAULT_URL="http://localhost:8080"
 CSV="$ROOT/evidence/U2.13/calls-linux.csv"
+
+if [[ $# -eq 2 && "$1" == "--config" ]]; then
+  CONFIG="$2"
+  if [[ ! -f "$CONFIG" ]]; then
+    echo "ai-chain.sh: config $CONFIG not found" >&2
+    exit 2
+  fi
+elif [[ $# -ne 0 ]]; then
+  echo "usage: bash ops/smoke/ai-chain.sh [--config <file>]" >&2
+  exit 2
+fi
 
 CLOUD_WINDOW_MS=5450
 TASK_MS=20000
@@ -36,17 +51,15 @@ skip() {
   exit 0
 }
 
-if [[ ! -f "$SITE" ]]; then
-  skip "$SITE not found"
+URL=""
+if [[ -f "$CONFIG" ]]; then
+  URL="$(awk '
+    /^[[:space:]]*\[/ { sec = $0; gsub(/[[:space:]]/, "", sec); next }
+    sec == "[ai_adapter]" && $1 == "url" { sub(/^[^=]*=[[:space:]]*/, ""); gsub(/"/, ""); sub(/[[:space:]]+$/, ""); print; exit }
+  ' "$CONFIG" | tr -d '\r')"
 fi
-URL="$(awk '
-  /^[[:space:]]*\[/ { sec = $0; gsub(/[[:space:]]/, "", sec); next }
-  sec == "[ai_adapter]" && $1 == "url" { sub(/^[^=]*=[[:space:]]*/, ""); gsub(/"/, ""); sub(/[[:space:]]+$/, ""); print; exit }
-' "$SITE")"
+URL="${URL:-$DEFAULT_URL}"
 URL="${URL%/}"
-if [[ -z "$URL" ]]; then
-  skip "$SITE has no [ai_adapter] url"
-fi
 code="$(curl -s -o /dev/null -m 2 -w '%{http_code}' "$URL/healthz")"
 if [[ "$code" != "200" ]]; then
   skip "GET $URL/healthz gave no 200 within 2 s (HTTP ${code:-none})"

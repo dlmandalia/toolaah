@@ -1,8 +1,9 @@
 //! U2.13 (M29): live smoke of the adapter chain on the PC (04-lld/02-w2-wiring.md §5).
-//! Talks HTTP/1.1 to the running `primary` stack's `POST /v1/extract` at the
-//! `[ai_adapter] url` of deploy/site/pc/site.toml. Prints `SKIP U2.13 ai-chain smoke:`
-//! and passes when site.toml is missing or `GET /healthz` gives no 200 within 2 s (CI).
-//! Never opens a secret file; the adapter reads its own keys.
+//! Talks HTTP/1.1 from the host to the adapter's `POST /v1/extract` at the host-reachable
+//! `[ai_adapter] url` of ops/smoke/ai-chain.toml when that file exists, else
+//! `http://localhost:8080` (ADR-014). Prints `SKIP U2.13 ai-chain smoke:` and passes when
+//! `GET /healthz` gives no 200 within 2 s (CI). Never opens a secret file; the adapter reads
+//! its own keys.
 
 use std::time::Duration;
 
@@ -27,7 +28,10 @@ const SCHEMA_VER: &str = "s1";
 /// never share the adapter's permits. The OS frees it when the process ends.
 const RUN_LOCK: &str = "127.0.0.1:47213";
 
-/// Adapter address from site.toml, `host:port`, and the held run lock.
+/// Adapter URL when ops/smoke/ai-chain.toml is absent or names none.
+const DEFAULT_URL: &str = "http://localhost:8080";
+
+/// Adapter address from the smoke config, `host:port`, and the held run lock.
 struct Adapter {
     authority: String,
     clock: SystemClock,
@@ -47,13 +51,14 @@ fn skip(reason: &str) {
     println!("SKIP U2.13 ai-chain smoke: {reason}");
 }
 
-/// Reads `[ai_adapter] url` from deploy/site/pc/site.toml as plain text.
-fn site_url() -> Result<String, String> {
+/// Reads `[ai_adapter] url` from ops/smoke/ai-chain.toml as plain text, else [`DEFAULT_URL`].
+fn smoke_url() -> String {
     let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("..")
-        .join("deploy/site/pc/site.toml");
-    let text = std::fs::read_to_string(&path)
-        .map_err(|e| format!("{} not readable: {e}", path.display()))?;
+        .join("ops/smoke/ai-chain.toml");
+    let Ok(text) = std::fs::read_to_string(&path) else {
+        return DEFAULT_URL.to_string();
+    };
     let mut section = "";
     for line in text.lines().map(str::trim) {
         if line.starts_with('[') {
@@ -62,21 +67,15 @@ fn site_url() -> Result<String, String> {
             && let Some((key, val)) = line.split_once('=')
             && key.trim() == "url"
         {
-            return Ok(val.trim().trim_matches('"').to_string());
+            return val.trim().trim_matches('"').to_string();
         }
     }
-    Err(format!("{} has no [ai_adapter] url", path.display()))
+    DEFAULT_URL.to_string()
 }
 
-/// Connects when site.toml names an adapter whose `/healthz` answers 200 within 2 s.
+/// Connects when the adapter's `/healthz` answers 200 within 2 s.
 async fn adapter() -> Option<Adapter> {
-    let url = match site_url() {
-        Ok(url) => url,
-        Err(reason) => {
-            skip(&reason);
-            return None;
-        }
-    };
+    let url = smoke_url();
     let Some(authority) = url.strip_prefix("http://").map(|a| a.trim_end_matches('/')) else {
         skip(&format!("{url} is not http://"));
         return None;

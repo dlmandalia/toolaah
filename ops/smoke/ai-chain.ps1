@@ -2,25 +2,43 @@
 # AI chain smoke on the PC (U2.13, M29): 04-lld/02-w2-wiring.md §5. PowerShell 7 twin of
 # ops/smoke/ai-chain.sh: same cases a-f, same request values, same PASS/FAIL lines.
 #
-# Calls the running primary stack's POST /v1/extract (contracts/openapi/paths/extract.yaml) at the
-# [ai_adapter] url of deploy/site/pc/site.toml and checks chain order (openai:gpt-6-luna ->
-# claude:haiku -> local), the cloud window (5.45 s, s1 <= 3 s, s2 = rest >= 1 s), the local
-# deadline, permits (cloud 2 / local 1) and the attempt_id fence.
+# Calls the adapter's POST /v1/extract (contracts/openapi/paths/extract.yaml) from the host and
+# checks chain order (openai:gpt-6-luna -> claude:haiku -> local), the cloud window (5.45 s,
+# s1 <= 3 s, s2 = rest >= 1 s), the local deadline, permits (cloud 2 / local 1) and the attempt_id
+# fence.
 #
-# Usage: pwsh -File ops\smoke\ai-chain.ps1
-# Takes no options and reads no environment variables. Never opens a secret file: the adapter
-# reads its own keys. Inputs are fixed synthetic samples. Writes one CSV row of metadata per call
-# (no prompt or response bodies) to evidence/U2.13/calls-windows.csv, overwritten each run.
+# Usage: pwsh -File ops\smoke\ai-chain.ps1 [--config <file>]
+# Needs PowerShell 7 (pwsh); exits 1 under Windows PowerShell 5.1. The host-reachable adapter URL
+# is [ai_adapter] url in <file>, else in ai-chain.toml next to this script when that file exists,
+# else http://localhost:8080 (ADR-014). deploy/site/pc/site.toml holds the in-Compose URL and is
+# not read. Reads no environment variables. Never opens a secret file: the adapter reads its own
+# keys. Inputs are fixed synthetic samples. Writes one CSV row of metadata per call (no prompt or
+# response bodies) to evidence/U2.13/calls-windows.csv, overwritten each run.
 #
 # Prints one "PASS <case>" or "FAIL <case>: <reason>" line per check. Exit 0 when all pass, 1 when
-# any fails. When site.toml is missing or GET <url>/healthz gives no 200 within 2 s, prints one
-# "SKIP U2.13 ai-chain smoke: <reason>" line and exits 0.
-#Requires -Version 7
+# any fails, 2 on bad arguments or a missing --config file. When GET <url>/healthz gives no 200
+# within 2 s, prints one "SKIP U2.13 ai-chain smoke: <reason>" line and exits 0.
+if ($PSVersionTable.PSVersion.Major -lt 7) {
+    [Console]::Error.WriteLine("ai-chain.ps1: PowerShell 7 or later is required (found $($PSVersionTable.PSVersion)). Install PowerShell 7 (pwsh) and re-run: pwsh -File ops\smoke\ai-chain.ps1")
+    exit 1
+}
 $ErrorActionPreference = 'Stop'
 
 $Root = (Resolve-Path (Join-Path $PSScriptRoot '..' '..')).Path
-$Site = Join-Path $Root 'deploy' 'site' 'pc' 'site.toml'
+$Config = Join-Path $PSScriptRoot 'ai-chain.toml'
+$DefaultUrl = 'http://localhost:8080'
 $Csv = Join-Path $Root 'evidence' 'U2.13' 'calls-windows.csv'
+
+if ($args.Count -eq 2 -and $args[0] -eq '--config') {
+    $Config = $args[1]
+    if (-not (Test-Path -LiteralPath $Config -PathType Leaf)) {
+        [Console]::Error.WriteLine("ai-chain.ps1: config $Config not found")
+        exit 2
+    }
+} elseif ($args.Count -ne 0) {
+    [Console]::Error.WriteLine('usage: pwsh -File ops\smoke\ai-chain.ps1 [--config <file>]')
+    exit 2
+}
 
 $Luna = 'openai:gpt-6-luna'
 $Haiku = 'claude:haiku'
@@ -45,15 +63,17 @@ function Skip([string]$Reason) {
     exit 0
 }
 
-if (-not (Test-Path -LiteralPath $Site)) { Skip "$Site not found" }
 $Url = $null
-$section = ''
-foreach ($line in Get-Content -LiteralPath $Site) {
-    $t = $line.Trim()
-    if ($t.StartsWith('[')) { $section = $t -replace '\s', ''; continue }
-    if ($section -eq '[ai_adapter]' -and $t -match '^url\s*=\s*"?([^"]*)"?\s*$') { $Url = $Matches[1].TrimEnd('/'); break }
+if (Test-Path -LiteralPath $Config -PathType Leaf) {
+    $section = ''
+    foreach ($line in Get-Content -LiteralPath $Config) {
+        $t = $line.Trim()
+        if ($t.StartsWith('[')) { $section = $t -replace '\s', ''; continue }
+        if ($section -eq '[ai_adapter]' -and $t -match '^url\s*=\s*"?([^"]*)"?\s*$') { $Url = $Matches[1]; break }
+    }
 }
-if (-not $Url) { Skip "$Site has no [ai_adapter] url" }
+if (-not $Url) { $Url = $DefaultUrl }
+$Url = $Url.TrimEnd('/')
 try {
     $health = Invoke-WebRequest -Uri "$Url/healthz" -TimeoutSec 2 -SkipHttpErrorCheck
     if ($health.StatusCode -ne 200) { Skip "GET $Url/healthz gave no 200 within 2 s (HTTP $($health.StatusCode))" }
