@@ -231,6 +231,11 @@ fn read(path: &Path) -> String {
 
 const HOOK_FILE: &str = "crates/toolaah-delivery/src/extra_short/closed_short_stamp.rs";
 const HOOK_TESTS_DIR: &str = "crates/toolaah-delivery/tests/extra_short/";
+// CR-055: U2.56 is the designed caller of the settle hook (LLD; ruling 2026-12-05).
+const HOOK_CALLER_DIRS: [&str; 2] = [
+    "crates/toolaah-delivery/src/carry_settle_ask/",
+    "crates/toolaah-delivery/tests/carry_settle_ask/",
+];
 
 // ---------------------------------------------------------------- tests
 
@@ -440,7 +445,10 @@ fn cr034_h13_hook_called_from_nowhere_yet() {
         if r == HOOK_FILE {
             defined = text.contains("pub async fn stamp_settle_closed_short")
                 && text.contains("pub const SETTLE_CLOSED_SHORT_STAMP_SQL");
-        } else if mentions && !r.starts_with(HOOK_TESTS_DIR) {
+        } else if mentions
+            && !r.starts_with(HOOK_TESTS_DIR)
+            && !HOOK_CALLER_DIRS.iter().any(|d| r.starts_with(d))
+        {
             stray.push(r);
         }
     }
