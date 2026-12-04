@@ -61,6 +61,14 @@ const TABLE: &[(ErrorCode, &str)] = &[
         "This message is already being handled. No change was made.",
     ),
     (
+        ErrorCode::SettleDupHeld,
+        "Something went wrong. Please check the screen.",
+    ),
+    (
+        ErrorCode::AskCasFailed,
+        "Something went wrong. Please check the screen.",
+    ),
+    (
         ErrorCode::QuorumLost,
         "The system cannot save right now. It will retry; nothing was saved.",
     ),
@@ -92,7 +100,7 @@ const TABLE: &[(ErrorCode, &str)] = &[
 
 #[test]
 fn confirm_group_note_exact_text_per_code() {
-    assert_eq!(TABLE.len(), 21);
+    assert_eq!(TABLE.len(), 23);
     for (code, text) in TABLE {
         assert_eq!(group_note(*code).unwrap(), *text, "{code:?}");
     }

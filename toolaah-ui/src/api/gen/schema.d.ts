@@ -794,7 +794,7 @@ export interface components {
             title: string;
             status: number;
             /** @enum {string} */
-            code: "VALIDATION" | "AMBIGUOUS" | "NOT_FOUND" | "PAYLOAD_TOO_LARGE" | "UNAUTHORIZED" | "PRECONDITION_REQUIRED" | "VERSION_STALE" | "DUPLICATE_HELD" | "BAR_ALLOCATED" | "WEIGHT_TOLERANCE" | "RELEASED_LOCKED" | "BLOCKED_DO" | "SERIES_CONFLICT" | "CLAIM_LEASE_LOST" | "QUORUM_LOST" | "AI_EXHAUSTED" | "DEADLINE" | "BUSY" | "RETRY_EXHAUSTED" | "HELD" | "INTERNAL";
+            code: "VALIDATION" | "AMBIGUOUS" | "NOT_FOUND" | "PAYLOAD_TOO_LARGE" | "UNAUTHORIZED" | "PRECONDITION_REQUIRED" | "VERSION_STALE" | "DUPLICATE_HELD" | "BAR_ALLOCATED" | "WEIGHT_TOLERANCE" | "RELEASED_LOCKED" | "BLOCKED_DO" | "SERIES_CONFLICT" | "CLAIM_LEASE_LOST" | "SETTLE_DUP_HELD" | "ASK_CAS_FAILED" | "QUORUM_LOST" | "AI_EXHAUSTED" | "DEADLINE" | "BUSY" | "RETRY_EXHAUSTED" | "HELD" | "INTERNAL";
             code_num: number;
             detail?: string;
             fields?: {
@@ -1046,6 +1046,24 @@ export interface components {
         };
         /** @description 409 / 2008 CLAIM_LEASE_LOST: write txn finds other attempt_id on msg_claim; no write. */
         CLAIM_LEASE_LOST: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"];
+            };
+        };
+        /** @description 409 / 2009 SETTLE_DUP_HELD: settle_dup_key conflict while a settle is held. */
+        SETTLE_DUP_HELD: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"];
+            };
+        };
+        /** @description 409 / 2010 ASK_CAS_FAILED: ask CAS updated 0 rows; no new ask. */
+        ASK_CAS_FAILED: {
             headers: {
                 [name: string]: unknown;
             };

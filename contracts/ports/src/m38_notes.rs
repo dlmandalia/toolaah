@@ -83,8 +83,9 @@ pub struct Note {
     pub issuer: IssuerId,
     /// `fy`, in the existing `series.fy` form.
     pub fy: String,
-    /// `settlement_id`.
-    pub settlement_id: SettlementId,
+    /// `settlement_id`; nullable: a short-settle note has no settlement row (10-delta-v053-txn m8,
+    /// CR-043).
+    pub settlement_id: Option<SettlementId>,
     /// `version`; sent as ETag, If-Match on edit and cancel.
     pub version: Version,
     /// `supersedes_note_id`: the note this row replaces.

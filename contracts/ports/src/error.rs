@@ -61,6 +61,10 @@ error_codes! {
     SeriesConflict = 2007, "SERIES_CONFLICT";
     /// 409: write txn finds other `attempt_id` on `msg_claim`; no write (errors.toml 2008).
     ClaimLeaseLost = 2008, "CLAIM_LEASE_LOST";
+    /// 409: `settle_dup_key` conflict while a settle is held (errors.toml 2009).
+    SettleDupHeld = 2009, "SETTLE_DUP_HELD";
+    /// 409: ask CAS updated 0 rows; no new ask (errors.toml 2010).
+    AskCasFailed = 2010, "ASK_CAS_FAILED";
     /// 503: no sync standby ack within deadline; no degrade to async (errors.toml 3001).
     QuorumLost = 3001, "QUORUM_LOST";
     /// No HTTP: ai-adapter chain ended; core opens an ask (errors.toml 3002).

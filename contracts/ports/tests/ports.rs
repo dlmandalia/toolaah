@@ -248,7 +248,7 @@ mod ports {
     fn error_codes_match_errors_toml() {
         let toml = fs::read_to_string(root().join("contracts/errors.toml")).unwrap();
         let expected = parse_errors_toml(&toml);
-        assert_eq!(expected.len(), 21);
+        assert_eq!(expected.len(), 23);
 
         let actual: Vec<(u16, String)> = ErrorCode::ALL
             .iter()
@@ -263,5 +263,26 @@ mod ports {
         assert_eq!(e.code.as_str(), "VERSION_STALE");
         assert!(e.fields.is_empty());
         assert_eq!(e.ask_id, None);
+    }
+
+    #[test]
+    fn cr_043_settle_dup_held_and_ask_cas_failed() {
+        assert_eq!(ErrorCode::SettleDupHeld.num(), 2009);
+        assert_eq!(ErrorCode::SettleDupHeld.as_str(), "SETTLE_DUP_HELD");
+        assert_eq!(ErrorCode::AskCasFailed.num(), 2010);
+        assert_eq!(ErrorCode::AskCasFailed.as_str(), "ASK_CAS_FAILED");
+
+        let at = ErrorCode::ALL
+            .iter()
+            .position(|c| *c == ErrorCode::ClaimLeaseLost)
+            .expect("ClaimLeaseLost in ALL");
+        assert_eq!(
+            &ErrorCode::ALL[at..at + 3],
+            &[
+                ErrorCode::ClaimLeaseLost,
+                ErrorCode::SettleDupHeld,
+                ErrorCode::AskCasFailed
+            ]
+        );
     }
 }

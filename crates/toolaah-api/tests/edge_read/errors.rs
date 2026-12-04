@@ -242,3 +242,16 @@ async fn edge_read_errors_typed_zero_writes_problem_map() {
         serde_json::json!([{"path": "side", "rule": "one_of"}])
     );
 }
+
+#[tokio::test]
+async fn cr_043_settle_dup_held_and_ask_cas_failed_problem() {
+    for (code, want, num) in [
+        (ErrorCode::SettleDupHeld, "SETTLE_DUP_HELD", 2009),
+        (ErrorCode::AskCasFailed, "ASK_CAS_FAILED", 2010),
+    ] {
+        let (status, headers, body) =
+            split(Problem::from(Error::new(code, "detail")).into_response()).await;
+        assert_problem(status, &headers, &body, 409, want);
+        assert_eq!(body["code_num"], num, "{want}");
+    }
+}
