@@ -1,0 +1,50 @@
+date: 2026-12-04T05:30:43Z
+os: Microsoft Windows [Version 10.0.26300.10075] / MINGW64_NT-10.0-26300 3.6.7-fb42d713.x86_64 x86_64
+shell: Git Bash 5.3.9(1)-release (C:\Program Files\Git\usr\bin\bash.exe)
+psql --version: psql (PostgreSQL) 16.9 (C:\Users\dipen\AppData\Local\Temp\pg16-win\pgsql\bin\psql.exe)
+server: PostgreSQL 16.9, compiled by Visual C++ build 1943, 64-bit
+postgresql: EDB PostgreSQL 16 Windows x64 binaries (%LOCALAPPDATA%\Temp\pg16-win), fresh native Windows cluster
+  (initdb.exe/pg_ctl.exe) on localhost:6701, trust auth. No WSL in the SQL run (Git Bash bash.exe, Windows psql.exe/git.exe).
+git: git version 2.54.0.windows.1, checkout 5c167a4, core.autocrlf=true (fresh Windows git clone of the branch)
+cargo host: no Windows-native cargo on this host, so the cargo steps run in WSL2 launched from the Windows host
+  (powershell.exe -> wsl.exe -d Ubuntu), against the same fresh Windows clone with CRLF files.
+
+
+$ file contracts/sql/0200_note.sql crates/toolaah-notes/Cargo.toml
+contracts/sql/0200_note.sql:     Unicode text, UTF-8 text, with CRLF line terminators
+crates/toolaah-notes/Cargo.toml: Generic INItialization configuration [dependencies]
+
+$ bash evidence/U2.37/check_sql.sh postgresql://postgres@localhost:6701/postgres
+PASS notes_crate_and_0200_0201_apply
+PASS AT-FR-127-d_schema
+PASS 0003_and_merged_sql_unchanged
+exit=0
+
+$ psql -At -c "select count(*) from pg_database where datname like 'toolaah_u237%'"
+0
+
+# cargo, from powershell.exe -> wsl.exe -d Ubuntu:
+cargo: cargo 1.100.0 (3acc79c0c 2026-11-05) / rustc: rustc 1.100.0 (0ef1bc386 2026-11-09); CARGO_TARGET_DIR=$HOME/.toolaah-factory/tmp/160-win-target
+checkout: 5c167a4 in C:\Users\dipen\AppData\Local\Temp\u237-win\toolaah (Windows git clone, CRLF files)
+
+$ cargo check --workspace --all-targets --locked
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1m 25s
+exit=0
+
+$ cargo clippy --workspace --all-targets --locked -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 32.86s
+exit=0
+
+$ cargo test --locked -p toolaah-notes -p toolaah-ports --features toolaah-ports/mock
+test tests::notes_crate_and_0200_0201_apply ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test m38_notes::tests::m38_port_amended_in_place ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test ports::pure_port_errors_are_copy ... ok
+test ports::ports_compile_with_feature_mock ... ok
+test ports::error_codes_match_errors_toml ... ok
+test ports::every_module_has_a_trait ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit=0
