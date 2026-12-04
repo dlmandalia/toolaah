@@ -1,0 +1,432 @@
+command: cargo test -p toolaah-alloc-engine / toolaah-ports / toolaah-alloc --locked; cargo clippy (same crates) --all-targets -D warnings; cargo llvm-cov -p toolaah-alloc-engine --summary-only --show-missing-lines; cargo bench -p toolaah-alloc-engine --bench least_excess_g7; acceptance greps
+timestamp: 2026-12-04T17:19:23+00:00
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 (Ubuntu WSL2, ext4 worktree)
+cpu: Intel(R) Core(TM) i7-10870H CPU @ 2.20GHz, 16 logical CPUs; load average at start: 16.29 15.30 17.89
+commit: 63514b1 (on origin/main aefac72)
+llvm-cov: cargo-llvm-cov 0.9.2
+
+--- cargo test -p toolaah-alloc-engine --locked
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.77s
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/487/debug/build/toolaah-alloc-engine/de710eda26d88901/out/toolaah_alloc_engine-de710eda26d88901)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/fifo/main.rs (/home/dipen/.cargo-target/487/debug/build/toolaah-alloc-engine/e1a81aefbbd4a230/out/fifo-e1a81aefbbd4a230)
+
+running 6 tests
+test fifo_at_fr_18_a ... ok
+test fifo_at_fr_82_a ... ok
+test fifo_hot_path_100pct_lines ... ok
+test fifo_errors_typed_zero_writes ... ok
+test fifo_implements_port_against_mock ... ok
+test fifo_proptest_no_panic ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.50s
+
+     Running tests/least_excess/main.rs (/home/dipen/.cargo-target/487/debug/build/toolaah-alloc-engine/e07363c077e8a24d/out/least_excess-e07363c077e8a24d)
+
+running 9 tests
+test least_excess_implements_port_against_mock ... ok
+test least_excess_at_fr_83_a ... ok
+test least_excess_errors_typed_zero_writes ... ok
+test least_excess_work_cap_trip_needs_review ... ok
+test least_excess_hot_path_100pct_lines ... ok
+test least_excess_proptest_no_panic ... ok
+test least_excess_gcd1_worst_case_both_paths ... ok
+test least_excess_same_input_same_output ... ok
+test least_excess_oracle_both_paths ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.72s
+
+     Running tests/pins/main.rs (/home/dipen/.cargo-target/487/debug/build/toolaah-alloc-engine/37d3bce6c2b08e03/out/pins-37d3bce6c2b08e03)
+
+running 6 tests
+test pins_at_fr_84_a ... ok
+test pins_hot_path_100pct_lines ... ok
+test pins_errors_typed_zero_writes ... ok
+test pins_invalid_dropped ... ok
+test pins_implements_port_against_mock ... ok
+test pins_proptest_no_panic ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.56s
+
+     Running tests/solve/main.rs (/home/dipen/.cargo-target/487/debug/build/toolaah-alloc-engine/7d58ba451705f9fd/out/solve-7d58ba451705f9fd)
+
+running 11 tests
+test solve_errors_typed ... ok
+test solve_plan_order_pins_then_fifo ... ok
+test solve_solver_via_dyn_alloc_engine ... ok
+test solve_matches_chained_on_fixtures ... ok
+test solve_full_128_bars ... ok
+test solve_solver_arc_two_threads ... ok
+test solve_nfr_timed_120x24_within_cap ... ok
+test solve_needs_review_propagates_to_plan ... ok
+test solve_d3_shapes_no_review ... ok
+test solve_same_output_cancel_set_and_clear ... ok
+test solve_adversarial_and_2x_peaks_no_review ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.74s
+
+     Running tests/solve_alloc/main.rs (/home/dipen/.cargo-target/487/debug/build/toolaah-alloc-engine/b9b54519f392b086/out/solve_alloc-b9b54519f392b086)
+
+running 1 test
+test solve_alloc_le_1_block_per_warm_solve ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.49s
+
+   Doc-tests toolaah_alloc_engine
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+exit: 0
+--- cargo test -p toolaah-ports --locked
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.24s
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/487/debug/build/toolaah-ports/6ae08c0394e43e1e/out/toolaah_ports-6ae08c0394e43e1e)
+
+running 1 test
+test m38_notes::tests::m38_port_amended_in_place ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/ports.rs (/home/dipen/.cargo-target/487/debug/build/toolaah-ports/2f87913a2614b9c9/out/ports-2f87913a2614b9c9)
+
+running 6 tests
+test ports::cr_047_gate_still_closed_and_approval_required ... ok
+test ports::cr_043_settle_dup_held_and_ask_cas_failed ... ok
+test ports::pure_port_errors_are_copy ... ok
+test ports::error_codes_match_errors_toml ... ok
+test ports::plan_needs_review_defaults_false ... ok
+test ports::every_module_has_a_trait ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+   Doc-tests toolaah_ports
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+exit: 0
+--- cargo test -p toolaah-alloc --locked
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+warning: unused dependency `tokio`
+  --> crates/toolaah-alloc/Cargo.toml:12:1
+   |
+12 | tokio = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `tokio`
+help: to still use for development builds, move to `dev-dependencies`
+warning: `toolaah-alloc` (manifest) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.52s
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/487/debug/build/toolaah-alloc/139be74238fe586c/out/toolaah_alloc-139be74238fe586c)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/commit/main.rs (/home/dipen/.cargo-target/487/debug/build/toolaah-alloc/af2748087b733dcf/out/commit-af2748087b733dcf)
+
+running 12 tests
+test port_mock::commit_implements_port_against_mock ... ok
+test package_qty_stamp_hook::commit_stamps_only_new_lines_beside_kept_pin ... ok
+test package_qty_stamp_hook::commit_stamps_non_default_package ... ok
+test package_qty_stamp_hook::commit_stamps_null_package ... ok
+test reject::commit_at_nfr_24_a ... ok
+test fr85::commit_at_fr_85_a ... ok
+test package_qty_stamp_hook::commit_stamp_survives_package_change ... ok
+test reject::commit_pins_only_saves_empty_and_appends_event ... ok
+test errors::commit_errors_typed_zero_writes ... ok
+test package_qty_stamp_hook::commit_without_bar_meta_writes_nothing ... ok
+test package_qty_stamp_hook::commit_stamps_silver_package ... ok
+test race::commit_at_nfr_16_a ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+     Running tests/future_gate/main.rs (/home/dipen/.cargo-target/487/debug/build/toolaah-alloc/31f0fd9ddd351361/out/future_gate-31f0fd9ddd351361)
+
+running 13 tests
+test future_gate::errors_pass_through ... ok
+test future_gate::not_found_skips ... ok
+test future_gate::is_allottable_cases ... ok
+test future_gate::not_open_wins_over_hold_and_future ... ok
+test future_gate::past_due_still_allottable ... ok
+test future_gate::hold_never_eligible ... ok
+test future_gate::at_fr_124_b ... ok
+test future_gate::g13_status_filter_enforced_by_gate ... ok
+test future_gate::today_read_once_per_run ... ok
+test future_gate::at_fr_124_c ... ok
+test future_gate::at_fr_124_a ... ok
+test future_gate::is_due_cases ... ok
+test future_gate::ist_boundary ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/package_qty_stamp/main.rs (/home/dipen/.cargo-target/487/debug/build/toolaah-alloc/cac9fc3c1c52acf5/out/package_qty_stamp-cac9fc3c1c52acf5)
+
+running 11 tests
+test rule::package_qty_stamp_legacy_silver_backfill_is_peti ... ok
+test rule::package_qty_stamp_gold_both_null ... ok
+test rule::package_qty_stamp_backfill_keeps_existing_stamp ... ok
+test migration::package_qty_stamp_0211_pre_check ... ok
+test migration::package_qty_stamp_0211_content ... ok
+test migration::package_qty_stamp_0211_order ... ok
+test rule::package_qty_stamp_legacy_gold_backfill_stays_gold ... ok
+test commit::package_qty_stamp_equals_silver_commodity_at_commit ... ok
+test commit::package_qty_stamp_equals_gold_commodity_at_commit ... ok
+test commit::package_qty_stamp_gold_commodity_change_does_not_flip ... ok
+test commit::package_qty_stamp_silver_commodity_change_does_not_flip ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/path_b/main.rs (/home/dipen/.cargo-target/487/debug/build/toolaah-alloc/09d8b97569b4c3e6/out/path_b-09d8b97569b4c3e6)
+
+running 6 tests
+test path_b::path_b_hot_path_100pct_lines ... ok
+test path_b::at_fr_112_a ... ok
+test path_b::at_fr_113_a ... ok
+test path_b::at_fr_114_a ... ok
+test path_b::path_b_implements_port_against_mock ... ok
+test path_b::path_b_errors_typed_zero_writes ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/reallot/main.rs (/home/dipen/.cargo-target/487/debug/build/toolaah-alloc/482cde5d2b2eae82/out/reallot-482cde5d2b2eae82)
+
+running 9 tests
+test reallot::at_fr_22_a_post_do_swap_reallots_in_one_txn ... ok
+test reallot::at_nfr_2_a_ii_stale_early_resolves_once ... ok
+test reallot::at_nfr_2_a_i_fast_solve_ok ... ok
+test reallot::at_nfr_2_a_v_hard_cap_is_deadline_before_apply ... ok
+test reallot::reallot_implements_port_against_mock ... ok
+test reallot::at_nfr_2_a_iv_stale_twice_caps_at_two_solves ... ok
+test reallot::at_nfr_2_a_iii_stale_after_soft_cap_is_version_stale ... ok
+test reallot::reallot_errors_typed_zero_writes ... ok
+test reallot::at_nfr_2_a_resolve_rechecks_version_gate ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests toolaah_alloc
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+exit: 0
+--- cargo clippy -p toolaah-alloc-engine -p toolaah-ports -p toolaah-alloc --all-targets --locked -- -D warnings
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+warning: unused dependency `tokio`
+  --> crates/toolaah-alloc/Cargo.toml:12:1
+   |
+12 | tokio = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `tokio`
+help: to still use for development builds, move to `dev-dependencies`
+warning: `toolaah-alloc` (manifest) generated 1 warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 14.87s
+exit: 0
+--- cargo llvm-cov -p toolaah-alloc-engine --locked --summary-only --show-missing-lines
+info: cargo-llvm-cov currently setting cfg(coverage); you can opt-out it by passing --no-cfg-coverage
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 7.34s
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/487/llvm-cov-target/debug/build/toolaah-alloc-engine/de710eda26d88901/out/toolaah_alloc_engine-de710eda26d88901)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/fifo/main.rs (/home/dipen/.cargo-target/487/llvm-cov-target/debug/build/toolaah-alloc-engine/e1a81aefbbd4a230/out/fifo-e1a81aefbbd4a230)
+
+running 6 tests
+test fifo_errors_typed_zero_writes ... ok
+test fifo_hot_path_100pct_lines ... ok
+test fifo_at_fr_18_a ... ok
+test fifo_implements_port_against_mock ... ok
+test fifo_at_fr_82_a ... ok
+test fifo_proptest_no_panic ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.22s
+
+     Running tests/least_excess/main.rs (/home/dipen/.cargo-target/487/llvm-cov-target/debug/build/toolaah-alloc-engine/e07363c077e8a24d/out/least_excess-e07363c077e8a24d)
+
+running 9 tests
+test least_excess_at_fr_83_a ... ok
+test least_excess_implements_port_against_mock ... ok
+test least_excess_errors_typed_zero_writes ... ok
+test least_excess_work_cap_trip_needs_review ... ok
+test least_excess_proptest_no_panic ... ok
+test least_excess_hot_path_100pct_lines ... ok
+test least_excess_gcd1_worst_case_both_paths ... ok
+test least_excess_same_input_same_output ... ok
+test least_excess_oracle_both_paths ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.36s
+
+     Running tests/pins/main.rs (/home/dipen/.cargo-target/487/llvm-cov-target/debug/build/toolaah-alloc-engine/37d3bce6c2b08e03/out/pins-37d3bce6c2b08e03)
+
+running 6 tests
+test pins_at_fr_84_a ... ok
+test pins_implements_port_against_mock ... ok
+test pins_hot_path_100pct_lines ... ok
+test pins_invalid_dropped ... ok
+test pins_errors_typed_zero_writes ... ok
+test pins_proptest_no_panic ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.36s
+
+     Running tests/solve/main.rs (/home/dipen/.cargo-target/487/llvm-cov-target/debug/build/toolaah-alloc-engine/7d58ba451705f9fd/out/solve-7d58ba451705f9fd)
+
+running 11 tests
+test solve_errors_typed ... ok
+test solve_plan_order_pins_then_fifo ... ok
+test solve_matches_chained_on_fixtures ... ok
+test solve_solver_via_dyn_alloc_engine ... ok
+test solve_full_128_bars ... ok
+test solve_solver_arc_two_threads ... ok
+test solve_nfr_timed_120x24_within_cap ... ok
+test solve_needs_review_propagates_to_plan ... ok
+test solve_d3_shapes_no_review ... ok
+test solve_same_output_cancel_set_and_clear ... ok
+test solve_adversarial_and_2x_peaks_no_review ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 12.91s
+
+     Running tests/solve_alloc/main.rs (/home/dipen/.cargo-target/487/llvm-cov-target/debug/build/toolaah-alloc-engine/b9b54519f392b086/out/solve_alloc-b9b54519f392b086)
+
+running 1 test
+test solve_alloc_le_1_block_per_warm_solve ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.46s
+
+Filename                      Regions    Missed Regions     Cover   Functions  Missed Functions  Executed       Lines      Missed Lines     Cover    Branches   Missed Branches     Cover
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+fifo/mod.rs                        21                 0   100.00%           4                 0   100.00%          16                 0   100.00%           0                 0         -
+least_excess/mod.rs               898                16    98.22%          72                 0   100.00%         655                 0   100.00%           0                 0         -
+pins/mod.rs                        85                 1    98.82%          10                 0   100.00%          75                 1    98.67%           0                 0         -
+solve/mod.rs                       72                 5    93.06%          11                 1    90.91%          52                 4    92.31%           0                 0         -
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+TOTAL                            1076                22    97.96%          97                 1    98.97%         798                 5    99.37%           0                 0         -
+Uncovered Lines:
+/home/dipen/toolaah-wt/257-cr-048-m11-least/crates/toolaah-alloc-engine/src/pins/mod.rs: 77
+/home/dipen/toolaah-wt/257-cr-048-m11-least/crates/toolaah-alloc-engine/src/solve/mod.rs: 52-53
+exit: 0
+load average before bench: 20.69 16.64 18.15
+--- cargo bench -p toolaah-alloc-engine --bench least_excess_g7 --locked
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+    Finished `bench` profile [optimized] target(s) in 2.91s
+     Running benches/least_excess_g7.rs (/home/dipen/.cargo-target/487/release/build/toolaah-alloc-engine/81ca687e3dd2b76a/out/least_excess_g7-81ca687e3dd2b76a)
+least_excess_g7: WORK_CAP = 134217728 work units per least_excess call
+least_excess_g7: 1000 timed solves per shape after 20 warm-up
+least_excess_g7: gcd1_worst Halves == LastItem: true (123 bars, excess 0 e4)
+shape                                  p50 ms     p99 ms   p99.9 ms      least cap
+adversarial/long_search                12.478     18.973     21.977       26869192
+adversarial/coprime_no_zero            40.499     59.202     70.683       34168884
+least_excess_g7: FAIL adversarial/coprime_no_zero: p99 over 50 ms
+peaks_2x/120x3764kg_24_serials         33.203     46.005     53.053        1896195
+peaks_2x/ref_120x24                    26.224     38.398     49.804        1580152
+gcd1_worst/128x4200kg_halves           11.650     24.180     31.094       11706406
+least_excess_g7: peak scratch bytes = 15305152 (budget 16777216)
+least_excess_g7: FAIL
+error: bench failed, to rerun pass `-p toolaah-alloc-engine --bench least_excess_g7`
+
+Caused by:
+  process didn't exit successfully: `/home/dipen/.cargo-target/487/release/build/toolaah-alloc-engine/81ca687e3dd2b76a/out/least_excess_g7-81ca687e3dd2b76a --bench` (exit status: 1)
+exit: 1
+load average after bench: 20.30 17.28 18.14
+--- AC1: cmp decisions/ADR-012-m11-bitset-dp.md <job folder>/adr-012-m11-bitset-dp.md
+exit: 0
+--- AC2: grep -rn 'SolveErr::Deadline\|Deadline,' contracts/ports/src/pure.rs crates/toolaah-alloc/src crates/toolaah-alloc/tests crates/toolaah-alloc-engine
+crates/toolaah-alloc/src/reallot/mod.rs:143:                    ErrorCode::Deadline,
+crates/toolaah-alloc/src/path_b/mod.rs:363:        IngestErr::Timeout => Error::new(ErrorCode::Deadline, "reading the file took too long"),
+exit: 0 (1 = no match)
+--- AC2: grep -n 'ErrorCode::Deadline' crates/toolaah-alloc/src/reallot/mod.rs
+143:                    ErrorCode::Deadline,
+exit: 0
+--- AC3: grep -rnE 'Instant|SystemTime|\.load\(|CHECK_EVERY|thread::sleep' crates/toolaah-alloc-engine/src
+exit: 1 (1 = no match)
+--- AC4/AC6: git diff --stat origin/main -- contracts/ports/Cargo.toml crates/toolaah-alloc-engine/tests/solve_alloc/
+exit: 0 (empty = unchanged)
+--- AC10: grep -n 'pub const WORK_CAP\|ARENA_BYTES: usize\|arena: Mutex' crates/toolaah-alloc-engine/src
+crates/toolaah-alloc-engine/src/solve/mod.rs:16:const ARENA_BYTES: usize = 8 * 1024 * 1024;
+crates/toolaah-alloc-engine/src/solve/mod.rs:80:    arena: Mutex<(Bump, Scratch)>,
+crates/toolaah-alloc-engine/src/solve/mod.rs:88:            arena: Mutex::new((Bump::with_capacity(ARENA_BYTES), Scratch::default())),
+crates/toolaah-alloc-engine/src/least_excess/mod.rs:20:pub const WORK_CAP: u64 = 1 << 27;
+exit: 0
+--- AC11: grep -c '1 s cap' 04-lld/01-budgets-pure.md; git diff --stat origin/main -- 04-lld/01-budgets-common.md
+0
+exit: 0
+
+--- cargo bench -p toolaah-alloc-engine --bench least_excess_g7 --locked (rerun, same commit 63514b1)
+note: the bench run above missed one p99 (coprime_no_zero 59.2 ms) with ~9 other jobs' rustc processes on this 16-thread host; this rerun of the same commit passed. Both runs are kept. least cap and peak scratch are deterministic and match.
+=== bench rerun 1 at 2026-12-04T17:29:51Z, load average 35.30 45.03 32.90
+    Finished `bench` profile [optimized] target(s) in 0.96s
+     Running benches/least_excess_g7.rs (/home/dipen/.cargo-target/487/release/build/toolaah-alloc-engine/81ca687e3dd2b76a/out/least_excess_g7-81ca687e3dd2b76a)
+least_excess_g7: WORK_CAP = 134217728 work units per least_excess call
+least_excess_g7: 1000 timed solves per shape after 20 warm-up
+least_excess_g7: gcd1_worst Halves == LastItem: true (123 bars, excess 0 e4)
+shape                                  p50 ms     p99 ms   p99.9 ms      least cap
+adversarial/long_search                10.232     18.288     22.200       26869192
+adversarial/coprime_no_zero            22.719     37.491     45.012       34168884
+peaks_2x/120x3764kg_24_serials         15.904     31.758     38.900        1896195
+peaks_2x/ref_120x24                    11.531     19.661     21.208        1580152
+gcd1_worst/128x4200kg_halves            4.902      8.514      9.386       11706406
+least_excess_g7: peak scratch bytes = 15305152 (budget 16777216)
+least_excess_g7: PASS
+exit: 0

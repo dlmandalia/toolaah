@@ -295,10 +295,6 @@ async fn reallot_errors_typed_zero_writes() {
     assert!(err.detail.contains("101"), "{}", err.detail);
     assert_eq!(store.state().apply_calls, 0);
 
-    let (op, store, _) = setup(N, &[1], ms(10), Err(SolveErr::Deadline));
-    expect_err(op, &store, N, ErrorCode::Deadline, N).await;
-    assert_eq!(store.state().apply_calls, 0);
-
     // apply write failures pass through unchanged.
     for code in [ErrorCode::BarAllocated, ErrorCode::ReleasedLocked] {
         let (op, store, _) = setup(N, &[1], ms(10), Ok(plan(&[5])));

@@ -180,7 +180,6 @@ where
 /// Maps an M11 solver failure to a typed port error.
 fn solve_error(e: SolveErr) -> Error {
     match e {
-        SolveErr::Deadline => Error::new(ErrorCode::Deadline, "re-allot solver hit its 1 s cap"),
         SolveErr::Infeasible => Error::new(
             ErrorCode::Validation,
             "re-allot infeasible: no plan satisfies the pins and quantities",

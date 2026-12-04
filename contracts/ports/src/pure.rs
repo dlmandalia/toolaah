@@ -34,8 +34,6 @@ pub enum SolveErr {
     Infeasible,
     /// More than 100 bars; carries the count (04-lld/01-budgets-pure M11).
     TooMany(u32),
-    /// The 1 s hard cap was hit (04-lld/01-budgets-pure M11).
-    Deadline,
 }
 
 /// M15 render failure (04-lld/01-budgets-pure M15).
