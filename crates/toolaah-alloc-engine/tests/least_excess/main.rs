@@ -199,18 +199,18 @@ fn least_excess_implements_port_against_mock() {
 
 #[test]
 fn least_excess_errors_typed_zero_writes() {
-    // 101 bars: TooMany(101) before any search.
-    let many = bars_of(&[1; 101]);
+    // 129 bars: TooMany(129) before any search.
+    let many = bars_of(&[1; 129]);
     let copy = many.clone();
-    assert_eq!(run(1, &many), Err(SolveErr::TooMany(101)));
+    assert_eq!(run(1, &many), Err(SolveErr::TooMany(129)));
     assert_eq!(many, copy);
 
-    // Exactly 100 bars is allowed.
-    let hundred = bars_of(&[1; 100]);
-    let copy = hundred.clone();
-    let r = run(1, &hundred).unwrap();
+    // Exactly 128 bars is allowed.
+    let at_limit = bars_of(&[1; 128]);
+    let copy = at_limit.clone();
+    let r = run(1, &at_limit).unwrap();
     assert_eq!(r.bars.as_slice(), &[BarId::new(1)]);
-    assert_eq!(hundred, copy);
+    assert_eq!(at_limit, copy);
 
     // Too light, and empty with a positive qty.
     let light = bars_of(&[100, 200, 0, -5]);
@@ -314,14 +314,14 @@ fn any_qty() -> impl Strategy<Value = i64> {
 proptest! {
     #[test]
     fn least_excess_proptest_no_panic(
-        weights in prop_oneof![vec(small_weight(), 0..=16), vec(wide_weight(), 17..=110)],
+        weights in prop_oneof![vec(small_weight(), 0..=16), vec(wide_weight(), 17..=140)],
         qty in any_qty(),
     ) {
         let bars = bars_of(&weights);
         let copy = bars.clone();
         let first = run(qty, &bars);
         prop_assert_eq!(&bars, &copy);
-        if bars.len() > 100 {
+        if bars.len() > 128 {
             prop_assert_eq!(first.clone(), Err(SolveErr::TooMany(u32::try_from(bars.len()).unwrap())));
         }
         if bars.len() <= 16 {
@@ -338,7 +338,7 @@ proptest! {
 /// The figure itself comes from `cargo llvm-cov` and is recorded in `evidence/U1.21/`.
 #[test]
 fn least_excess_hot_path_100pct_lines() {
-    assert_eq!(run(1, &bars_of(&[1; 101])), Err(SolveErr::TooMany(101)));
+    assert_eq!(run(1, &bars_of(&[1; 129])), Err(SolveErr::TooMany(129)));
     assert_eq!(run(5, &bars_of(&[1, 2])), Err(SolveErr::Infeasible));
     assert!(run(0, &bars_of(&[1])).unwrap().bars.is_empty());
     let r = run(7, &bars_of(&[5, 0, 4, 3, -2, 2])).unwrap();

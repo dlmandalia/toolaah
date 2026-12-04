@@ -6,7 +6,7 @@ use toolaah_ports::{PlanLine, PriceState, SolveBar, SolveErr, SolveInput, SolveT
 use toolaah_types::Qty;
 
 /// Most bars, and most pins, one solve takes (04-lld/01-budgets-pure M11).
-const MAX_ITEMS: usize = 100;
+const MAX_ITEMS: usize = 128;
 
 /// Valid pins kept, bars still free and trades still open, all in the caller's `Bump`
 /// (FR-84; 03-hld-modules §2 M11; 04-lld/01-budgets-pure M11).
@@ -24,7 +24,7 @@ pub struct PinSplit<'b> {
 ///
 /// A pin is valid when its trade appears once and is priced (FR-82), its bar appears
 /// once with weight above zero, and no other pin puts the bar on a different trade.
-/// Invalid pins are dropped. More than 100 bars or pins gives `TooMany(n)`; quantity
+/// Invalid pins are dropped. More than 128 bars or pins gives `TooMany(n)`; quantity
 /// overflow gives `Infeasible`. The three lists live in `bump`, so the split makes no heap
 /// allocation (04-lld/01-budgets-pure M11).
 pub fn split_pins<'b>(input: &SolveInput, bump: &'b Bump) -> Result<PinSplit<'b>, SolveErr> {

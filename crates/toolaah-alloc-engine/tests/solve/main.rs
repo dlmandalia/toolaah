@@ -110,6 +110,54 @@ fn gc04a() -> SolveInput {
     )
 }
 
+/// Fixed seed for the CR-044 120x24 reference input.
+const SEED: u64 = 0x0C0F_FEE0_0044;
+
+/// splitmix64, copied from `tests/solve_alloc` (test binaries cannot share code).
+struct SplitMix(u64);
+
+impl SplitMix {
+    fn next(&mut self) -> u64 {
+        self.0 = self.0.wrapping_add(0x9E37_79B9_7F4A_7C15);
+        let mut z = self.0;
+        z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
+        z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
+        z ^ (z >> 31)
+    }
+
+    fn below(&mut self, n: u64) -> u64 {
+        self.next() % n
+    }
+}
+
+/// CR-044 reference (U2.17 bench shape): 120 bars of 31 kg +- 0.5 kg with distinct ids, and
+/// 24 priced trades with distinct serials, each asking for 1 to 5 bars' worth.
+fn ref_120x24() -> SolveInput {
+    let mut rng = SplitMix(SEED);
+    let bars: Vec<SolveBar> = (1..=120)
+        .map(|id| {
+            bar(
+                id,
+                305_000 + i64::try_from(rng.below(10_001)).expect("small"),
+            )
+        })
+        .collect();
+    let trades: Vec<SolveTrade> = (1..=24)
+        .map(|n| {
+            let count = 1 + i64::try_from(rng.below(5)).expect("small");
+            let d = 1 + u8::try_from(rng.below(28)).expect("small");
+            trade(
+                n,
+                d,
+                i32::try_from(n).expect("small"),
+                count * 310_000,
+                true,
+            )
+        })
+        .collect();
+    input(trades, bars, vec![])
+}
+
 /// The long-search input of `tests/least_excess`: 100 distinct even weights, an odd qty near
 /// half the total, so no subset has zero excess and the search runs long.
 fn long_search() -> SolveInput {
@@ -271,19 +319,19 @@ fn solve_plan_order_pins_then_fifo() {
 fn solve_errors_typed() {
     let many_bars = input(
         vec![trade(1, 28, 1, 100_000, true)],
-        (0..101).map(|n| bar(n, 10_000)).collect(),
+        (0..129).map(|n| bar(n, 10_000)).collect(),
         vec![],
     );
     let before = many_bars.clone();
-    assert_eq!(run(&many_bars), Err(SolveErr::TooMany(101)));
+    assert_eq!(run(&many_bars), Err(SolveErr::TooMany(129)));
     assert_eq!(many_bars, before);
 
     let many_pins = input(
         vec![trade(1, 28, 1, 100_000, true)],
-        (0..100).map(|n| bar(n, 10_000)).collect(),
-        (0..101).map(|n| pin(n % 100, 1)).collect(),
+        (0..128).map(|n| bar(n, 10_000)).collect(),
+        (0..129).map(|n| pin(n % 128, 1)).collect(),
     );
-    assert_eq!(run(&many_pins), Err(SolveErr::TooMany(101)));
+    assert_eq!(run(&many_pins), Err(SolveErr::TooMany(129)));
 
     // The second trade cannot be covered: the whole solve fails, no partial plan.
     let uncoverable = input(
@@ -304,7 +352,7 @@ fn solve_errors_typed() {
     // TooMany is checked before the flag, as in least_excess.
     assert_eq!(
         solve(&many_bars, &AtomicBool::new(true), &bump),
-        Err(SolveErr::TooMany(101))
+        Err(SolveErr::TooMany(129))
     );
 }
 
@@ -340,8 +388,8 @@ fn solve_solver_via_dyn_alloc_engine() {
     assert_eq!(first, second);
 
     // Errors pass through unchanged, and the engine still works after one.
-    let many_bars = input(vec![], (0..101).map(|n| bar(n, 1)).collect(), vec![]);
-    assert_eq!(e.solve(&many_bars), Err(SolveErr::TooMany(101)));
+    let many_bars = input(vec![], (0..129).map(|n| bar(n, 1)).collect(), vec![]);
+    assert_eq!(e.solve(&many_bars), Err(SolveErr::TooMany(129)));
     assert_eq!(e.solve(&gc), Ok(first));
 
     let d: &dyn AllocEngine = &Solver::default();
@@ -367,5 +415,72 @@ fn solve_solver_arc_two_threads() {
         for got in h.join().expect("thread joins") {
             assert_eq!(got.as_ref(), Ok(&want));
         }
+    }
+}
+
+#[test]
+fn solve_full_128_bars() {
+    let i = input(
+        vec![
+            trade(1, 28, 1, 300_000 * 50, true),
+            trade(2, 28, 2, 300_000 * 40, true),
+            trade(3, 28, 3, 300_000 * 38, true),
+        ],
+        bars_of(&[300_000; 128]),
+        vec![],
+    );
+    let plan = run(&i).expect("128 bars solve");
+    assert_eq!(plan.lines.len(), 128);
+    assert_eq!(Ok(plan), chained(&i));
+}
+
+#[test]
+fn solve_nfr_timed_120x24_within_cap() {
+    let i = ref_120x24();
+    assert_eq!(i.bars.len(), 120);
+    assert_eq!(i.trades.len(), 24);
+    let demand: i64 = i.trades.iter().map(|t| t.qty.e4()).sum();
+    let supply: i64 = i.bars.iter().map(|b| b.weight.e4()).sum();
+    assert!(demand <= supply, "demand {demand} within supply {supply}");
+
+    // 1 s hard cap (04-lld/01-budgets-pure M11) through the cancel seam, not a clock check.
+    let cancel = AtomicBool::new(false);
+    let (done_tx, done_rx) = mpsc::channel();
+    let result = thread::scope(|s| {
+        let flag = &cancel;
+        s.spawn(move || {
+            if done_rx.recv_timeout(Duration::from_secs(1)).is_err() {
+                flag.store(true, Ordering::Release);
+            }
+        });
+        let bump = Bump::new();
+        let result = solve(&i, &cancel, &bump);
+        done_tx.send(()).expect("setter waits");
+        result
+    });
+    assert_ne!(result, Err(SolveErr::Deadline), "missed the 1 s cap");
+    let plan = result.expect("120x24 solves");
+    assert_eq!(Ok(plan.clone()), chained(&i));
+
+    let mut used: Vec<BarId> = plan.lines.iter().map(|l| l.bar_id).collect();
+    used.sort_by_key(|b| b.get());
+    let n = used.len();
+    used.dedup();
+    assert_eq!(used.len(), n, "no bar twice");
+    for t in &i.trades {
+        let chosen: i64 = plan
+            .lines
+            .iter()
+            .filter(|l| l.trade_id == t.id)
+            .map(|l| {
+                i.bars
+                    .iter()
+                    .find(|b| b.id == l.bar_id)
+                    .expect("bar")
+                    .weight
+                    .e4()
+            })
+            .sum();
+        assert!(chosen >= t.qty.e4(), "trade {:?} covered", t.id);
     }
 }

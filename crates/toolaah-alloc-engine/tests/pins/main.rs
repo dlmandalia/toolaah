@@ -202,20 +202,20 @@ fn pins_errors_typed_zero_writes() {
     let bump = Bump::new();
     let many_bars = input(
         vec![trade(1, 100_000, true)],
-        (0..101).map(|n| bar(n, 10_000)).collect(),
+        (0..129).map(|n| bar(n, 10_000)).collect(),
         vec![pin(0, 1)],
     );
     let before = many_bars.clone();
-    assert_eq!(split_pins(&many_bars, &bump), Err(SolveErr::TooMany(101)));
+    assert_eq!(split_pins(&many_bars, &bump), Err(SolveErr::TooMany(129)));
     assert_eq!(many_bars, before);
 
     let many_pins = input(
         vec![trade(1, 100_000, true)],
-        (0..100).map(|n| bar(n, 10_000)).collect(),
-        (0..101).map(|n| pin(n % 100, 1)).collect(),
+        (0..128).map(|n| bar(n, 10_000)).collect(),
+        (0..129).map(|n| pin(n % 128, 1)).collect(),
     );
     let before = many_pins.clone();
-    assert_eq!(split_pins(&many_pins, &bump), Err(SolveErr::TooMany(101)));
+    assert_eq!(split_pins(&many_pins, &bump), Err(SolveErr::TooMany(129)));
     assert_eq!(many_pins, before);
 
     let overflow = input(
@@ -232,11 +232,11 @@ fn pins_errors_typed_zero_writes() {
     assert!(empty.free_bars.is_empty());
     assert!(empty.open_trades.is_empty());
 
-    // Exactly 100 bars and 100 pins is within the limit.
+    // Exactly 128 bars and 128 pins is within the limit.
     let at_limit = input(
         vec![trade(1, 100_000, true)],
-        (0..100).map(|n| bar(n, 10_000)).collect(),
-        (0..100).map(|n| pin(n, 1)).collect(),
+        (0..128).map(|n| bar(n, 10_000)).collect(),
+        (0..128).map(|n| pin(n, 1)).collect(),
     );
     assert!(split_pins(&at_limit, &bump).is_ok());
 }
@@ -297,10 +297,10 @@ fn arb_input() -> impl Strategy<Value = SolveInput> {
             .map(|(id, qty, p)| trade(id, qty, p))
             .collect()
     });
-    let bars = proptest::collection::vec((0i64..130, w), 0..=120)
+    let bars = proptest::collection::vec((0i64..160, w), 0..=140)
         .prop_map(|v| v.into_iter().map(|(id, wt)| bar(id, wt)).collect());
     let pins =
-        proptest::collection::vec((0i64..130, 0i64..10, any::<bool>()), 0..=120).prop_map(|v| {
+        proptest::collection::vec((0i64..160, 0i64..10, any::<bool>()), 0..=140).prop_map(|v| {
             v.into_iter()
                 .map(|(b, t, f)| PlanLine::new(BarId::new(b), TradeId::new(t), f))
                 .collect()
