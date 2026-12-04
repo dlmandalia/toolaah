@@ -1,5 +1,6 @@
-//! M25 stock routes (U1.61): `POST /receipts` and `POST /bars/{id}/same-distinct`
-//! (contracts/openapi/paths/stock.yaml), each one call on the M10 `StockService` port.
+//! M25 stock routes (U1.61, CR-049): `POST /receipts`, `POST /bars/{id}/same-distinct` and
+//! `PATCH /bars/{id}` (contracts/openapi/paths/stock.yaml), each one call on the M10
+//! `StockService` port.
 //!
 //! Also holds the request and problem helpers `routes/alloc.rs` reuses: write headers to
 //! `WriteCtx`, JSON body checks, and RFC 9457 bodies (04-lld/00-error-codes §1). Every request
@@ -21,15 +22,17 @@ use axum::extract::rejection::{BytesRejection, PathRejection};
 use axum::extract::{FromRef, Path, State};
 use axum::http::{HeaderMap, HeaderValue, StatusCode, header};
 use axum::response::{IntoResponse, Response};
-use axum::routing::post;
+use axum::routing::{patch, post};
 use serde_json::{Map, Value, json};
 use toolaah_ports::{
-    BarIn, Error, ErrorCode as PortCode, FieldErr, Source, StockService, UnitQty, WriteCtx,
+    Bar, BarIn, BarPatch, Error, ErrorCode as PortCode, FieldErr, Source, StockService, UnitQty,
+    WriteCtx,
 };
 use toolaah_types::{BarId, Qty};
 
 use crate::r#gen::error_code::ErrorCode;
 use crate::r#gen::openapi::{Problem, ProblemCode, ProblemFieldsItem};
+use crate::routes::trades::if_match;
 
 /// Routes relative to the `/v1` base (paths/stock.yaml).
 pub fn router<S>() -> Router<S>
@@ -39,6 +42,7 @@ where
 {
     Router::new()
         .route("/receipts", post(create_receipt))
+        .route("/bars/{id}", patch(patch_bar))
         .route("/bars/{id}/same-distinct", post(same_distinct))
 }
 
@@ -92,6 +96,86 @@ async fn same_distinct(
         }
         _ => invalid(errs, &trace),
     }
+}
+
+/// `PATCH /bars/{id}` (patchBar): `If-Match` first (428/1006 when missing), then the path id, the
+/// write headers and the body; answers the bar with `ETag: <version>`
+/// (04-lld/00-contracts-api §1, §4).
+async fn patch_bar(
+    State(svc): State<Arc<dyn StockService>>,
+    headers: HeaderMap,
+    path: Result<Path<String>, PathRejection>,
+    body: Result<Bytes, BytesRejection>,
+) -> Response {
+    let trace = trace_id(&headers);
+    let expected = match if_match(&headers) {
+        Ok(version) => version,
+        Err(err) => return problem(&err, &trace),
+    };
+    let mut errs = Vec::new();
+    let id = path
+        .ok()
+        .and_then(|Path(raw)| raw.parse::<i64>().ok())
+        .map(BarId::new);
+    if id.is_none() {
+        errs.push(FieldErr::new("id", "type"));
+    }
+    let ctx = write_ctx(&headers, &mut errs);
+    let patch = match json_object(&headers, body, &mut errs) {
+        Ok(obj) => obj.and_then(|obj| bar_patch(&obj, &mut errs)),
+        Err(resp) => return *resp,
+    };
+    match (ctx, id, patch) {
+        (Some(ctx), Some(id), Some(patch)) if errs.is_empty() => {
+            match svc.patch_bar(&ctx, id, expected, patch).await {
+                Ok(bar) => bar_reply(&bar),
+                Err(err) => problem(&err, &trace),
+            }
+        }
+        _ => invalid(errs, &trace),
+    }
+}
+
+/// `{bar_no?: string, weight?: Qty}`; other keys are ignored (paths/stock.yaml patchBar).
+fn bar_patch(obj: &Map<String, Value>, errs: &mut Vec<FieldErr>) -> Option<BarPatch> {
+    let before = errs.len();
+    let mut patch = BarPatch::default();
+    patch.bar_no = match obj.get("bar_no") {
+        Some(Value::String(s)) => Some(s.clone()),
+        Some(_) => {
+            errs.push(FieldErr::new("bar_no", "type"));
+            None
+        }
+        None => None,
+    };
+    patch.weight = match obj.get("weight") {
+        Some(Value::Object(qty)) => unit_qty(qty, "weight", errs),
+        Some(_) => {
+            errs.push(FieldErr::new("weight", "type"));
+            None
+        }
+        None => None,
+    };
+    (errs.len() == before).then_some(patch)
+}
+
+/// 200 `{id, version, bar_no, weight: Qty}` with `ETag: <version>`
+/// (fixtures patchBar/response.json).
+fn bar_reply(bar: &Bar) -> Response {
+    let body = json!({
+        "id": bar.id.get(),
+        "version": bar.version.get(),
+        "bar_no": bar.bar_no,
+        "weight": {
+            "value": bar.weight.value.e4().to_string(),
+            "unit_code": bar.weight.unit_code,
+        },
+    });
+    (
+        [(header::ETAG, HeaderValue::from(bar.version.get()))],
+        Json(body),
+    )
+        .into_response()
 }
 
 /// `bars`: at least one `{bar_no, weight: Qty}`, in request order (paths/stock.yaml).

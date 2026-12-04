@@ -1,8 +1,10 @@
-//! M25 allotment routes (U1.61): `POST /allotments/run` and `POST /allotments/manual`
-//! (contracts/openapi/paths/alloc.yaml), each one call on the M12 `AllocService` port.
+//! M25 allotment routes (U1.61, CR-049): `POST /allotments/run`, `POST /allotments/manual` and
+//! `GET /allotments/impact` (contracts/openapi/paths/alloc.yaml), each one call on the M12
+//! `AllocService` port.
 //!
 //! The manual route is Path B (FR-112): the raw body is the xlsx, capped at 10 MiB here, and
-//! passed to `path_b` unread. Per-bar checks belong to the service (U1.25).
+//! passed to `path_b` unread. Per-bar checks belong to the service (U1.25). The impact route is a
+//! read: no write headers, and its `patch` query value goes through the trade PATCH body parser.
 #![deny(
     clippy::unwrap_used,
     clippy::expect_used,
@@ -10,6 +12,7 @@
     clippy::indexing_slicing
 )]
 
+use std::collections::HashMap;
 use std::future::poll_fn;
 use std::pin::pin;
 use std::sync::Arc;
@@ -17,16 +20,18 @@ use std::sync::Arc;
 use axum::Json;
 use axum::Router;
 use axum::body::{Body, Bytes, HttpBody};
-use axum::extract::rejection::BytesRejection;
-use axum::extract::{DefaultBodyLimit, FromRef, State};
+use axum::extract::rejection::{BytesRejection, QueryRejection};
+use axum::extract::{DefaultBodyLimit, FromRef, Query, State};
 use axum::http::HeaderMap;
 use axum::response::{IntoResponse, Response};
-use axum::routing::post;
+use axum::routing::{get, post};
 use serde_json::{Map, Value, json};
 use toolaah_ports::{AllocService, AllotRun, Error, FieldErr, IstDate, Plan};
-use toolaah_types::PartyId;
+use toolaah_types::{PartyId, TradeId};
 
 use super::stock::{invalid, json_object, problem, too_large, trace_id, write_ctx};
+use super::trades::{TRADE_FIELDS, parse_body, patch_dto};
+use crate::r#gen::openapi as wire;
 
 /// Path B upload cap: 10 MiB (ADR-013; errors.toml 1004).
 const XLSX_MAX: usize = 10 * 1024 * 1024;
@@ -43,6 +48,7 @@ where
             "/allotments/manual",
             post(upload_manual).layer(DefaultBodyLimit::disable()),
         )
+        .route("/allotments/impact", get(preview_impact))
 }
 
 async fn run_allotment(
@@ -84,6 +90,62 @@ async fn upload_manual(
     }
     match (ctx, xlsx) {
         (Some(ctx), Some(xlsx)) if errs.is_empty() => reply(svc.path_b(&ctx, xlsx).await, &trace),
+        _ => invalid(errs, &trace),
+    }
+}
+
+/// `GET /allotments/impact?trade_id=&patch=` (previewAllotmentImpact): read-only, writes nothing.
+async fn preview_impact(
+    State(svc): State<Arc<dyn AllocService>>,
+    headers: HeaderMap,
+    query: Result<Query<HashMap<String, String>>, QueryRejection>,
+) -> Response {
+    let trace = trace_id(&headers);
+    let Ok(Query(query)) = query else {
+        return invalid(vec![FieldErr::new("query", "format")], &trace);
+    };
+    let mut errs = Vec::new();
+    let trade_id = match query.get("trade_id") {
+        Some(raw) => {
+            let id = raw.parse::<i64>().ok().map(TradeId::new);
+            if id.is_none() {
+                errs.push(FieldErr::new("trade_id", "type"));
+            }
+            id
+        }
+        None => {
+            errs.push(FieldErr::new("trade_id", "required"));
+            None
+        }
+    };
+    // The `patch` value goes through the trade PATCH body parser (paths/trades.yaml patchTrade).
+    let patch = match query.get("patch") {
+        Some(raw) => match parse_body::<wire::TradePatch>(raw.as_bytes(), TRADE_FIELDS, &[])
+            .and_then(patch_dto)
+        {
+            Ok(patch) => Some(patch),
+            Err(err) => {
+                errs.extend(err.fields);
+                None
+            }
+        },
+        None => {
+            errs.push(FieldErr::new("patch", "required"));
+            None
+        }
+    };
+    match (trade_id, patch) {
+        (Some(trade_id), Some(patch)) if errs.is_empty() => {
+            match svc.impact(trade_id, patch).await {
+                Ok(preview) => Json(json!({
+                    "trade_id": preview.trade_id.get(),
+                    "current": plan_json(&preview.current),
+                    "proposed": plan_json(&preview.proposed),
+                }))
+                .into_response(),
+                Err(err) => problem(&err, &trace),
+            }
+        }
         _ => invalid(errs, &trace),
     }
 }
@@ -167,7 +229,7 @@ fn allot_run(obj: &Map<String, Value>, errs: &mut Vec<FieldErr>) -> Option<Allot
 }
 
 /// A real calendar date written exactly `YYYY-MM-DD`.
-fn ist_date(raw: &str) -> Option<IstDate> {
+pub(crate) fn ist_date(raw: &str) -> Option<IstDate> {
     let bytes = raw.as_bytes();
     let shaped = bytes.len() == 10
         && bytes.iter().enumerate().all(|(i, b)| match i {
@@ -196,20 +258,23 @@ fn ist_date(raw: &str) -> Option<IstDate> {
 /// The plan as `{lines: [{bar_id, trade_id, pinned}]}`, or the service error as problem+json.
 fn reply(result: Result<Plan, Error>, trace: &str) -> Response {
     match result {
-        Ok(plan) => {
-            let lines: Vec<Value> = plan
-                .lines
-                .iter()
-                .map(|l| {
-                    json!({
-                        "bar_id": l.bar_id.get(),
-                        "trade_id": l.trade_id.get(),
-                        "pinned": l.pinned,
-                    })
-                })
-                .collect();
-            Json(json!({ "lines": lines })).into_response()
-        }
+        Ok(plan) => Json(plan_json(&plan)).into_response(),
         Err(err) => problem(&err, trace),
     }
+}
+
+/// `{lines: [{bar_id, trade_id, pinned}]}` (paths/alloc.yaml).
+fn plan_json(plan: &Plan) -> Value {
+    let lines: Vec<Value> = plan
+        .lines
+        .iter()
+        .map(|l| {
+            json!({
+                "bar_id": l.bar_id.get(),
+                "trade_id": l.trade_id.get(),
+                "pinned": l.pinned,
+            })
+        })
+        .collect();
+    json!({ "lines": lines })
 }

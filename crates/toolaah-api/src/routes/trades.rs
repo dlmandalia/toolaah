@@ -436,7 +436,7 @@ fn edit_req(
 }
 
 /// `If-Match: 3` or `If-Match: "3"` as a version.
-fn if_match(headers: &HeaderMap) -> Result<Version, Error> {
+pub(crate) fn if_match(headers: &HeaderMap) -> Result<Version, Error> {
     let Some(raw) = headers.get(header::IF_MATCH) else {
         return Err(Error::new(
             ErrorCode::PreconditionRequired,
@@ -518,7 +518,7 @@ fn optional_header(
 
 /// JSON type a body key must have before serde sees it.
 #[derive(Clone, Copy)]
-enum Kind {
+pub(crate) enum Kind {
     Int,
     Str,
     Qty,
@@ -557,7 +557,7 @@ impl Kind {
 }
 
 /// `TradeCreate` / `TradePatch` keys (core-v1.yaml).
-const TRADE_FIELDS: &[(&str, Kind)] = &[
+pub(crate) const TRADE_FIELDS: &[(&str, Kind)] = &[
     ("commodity_id", Kind::Int),
     ("counterparty_id", Kind::Int),
     ("duty_inr_per_unit_paise", Kind::Str),
@@ -591,7 +591,7 @@ fn read_body(body: Result<Bytes, BytesRejection>) -> Result<Bytes, Error> {
 
 /// Parses a JSON object whose keys are all in `fields` with the right JSON type and that has
 /// every `required` key, then deserialises it into `T`. Every bad key is listed.
-fn parse_body<T: DeserializeOwned>(
+pub(crate) fn parse_body<T: DeserializeOwned>(
     bytes: &[u8],
     fields: &[(&'static str, Kind)],
     required: &[&'static str],
@@ -746,7 +746,7 @@ fn create_dto(b: wire::TradeCreate) -> Result<TradeCreate, Error> {
 }
 
 /// Wire `TradePatch` to the port DTO: all 14 fields map across, none is dropped (FR-30).
-fn patch_dto(b: wire::TradePatch) -> Result<TradePatch, Error> {
+pub(crate) fn patch_dto(b: wire::TradePatch) -> Result<TradePatch, Error> {
     let mut errs = Vec::new();
     let mut p = TradePatch::default();
     p.qty = b.qty.and_then(|q| unit_qty(q, &mut errs));
