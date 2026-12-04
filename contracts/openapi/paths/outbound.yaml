@@ -1,0 +1,602 @@
+# Outbound gate, outbound settings and held outbox paths (M00, U2.39, CR-029); not yet referenced from ../core-v1.yaml (that $ref belongs to the M00 CR batch); top-level keys are path keys only.
+# Source: 04-lld/06-delta-v032-data.md §3-5; 04-lld/06-delta-v032-txn.md §2, §4; ADR-021. Routes are U2.45; FR-131, FR-133, FR-134, FR-135.
+/settings/products:
+  get:
+    operationId: getProductList
+    summary: Read the product list.
+    responses:
+      '200':
+        description: The current product list.
+        headers:
+          ETag:
+            $ref: '../core-v1.yaml#/components/headers/ETag'
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [version, value]
+              properties:
+                version:
+                  type: integer
+                  format: int64
+                value:
+                  type: array
+                  minItems: 1
+                  description: Product names used by confirmations and trades (FR-134); default `[SILVER, GOLD]`.
+                  items:
+                    type: string
+                    minLength: 1
+      '500':
+        $ref: '../core-v1.yaml#/components/responses/INTERNAL'
+      '503':
+        $ref: '../core-v1.yaml#/components/responses/BUSY'
+  patch:
+    operationId: patchProductList
+    summary: Set the product list.
+    description: >-
+      Any user may edit the list (FR-4). An edit is a new version of `product_list`; the old version is kept.
+    parameters:
+      - $ref: '../core-v1.yaml#/components/parameters/IdempotencyKey'
+      - $ref: '../core-v1.yaml#/components/parameters/IfMatch'
+      - $ref: '../core-v1.yaml#/components/parameters/XSource'
+      - $ref: '../core-v1.yaml#/components/parameters/XActor'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [value]
+            properties:
+              value:
+                type: array
+                minItems: 1
+                description: Product names used by confirmations and trades (FR-134); default `[SILVER, GOLD]`.
+                items:
+                  type: string
+                  minLength: 1
+    responses:
+      '200':
+        description: New version saved, or a replay of the stored first body.
+        headers:
+          ETag:
+            $ref: '../core-v1.yaml#/components/headers/ETag'
+          Idempotent-Replay:
+            $ref: '../core-v1.yaml#/components/headers/IdempotentReplay'
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [version, value]
+              properties:
+                version:
+                  type: integer
+                  format: int64
+                value:
+                  type: array
+                  minItems: 1
+                  description: Product names used by confirmations and trades (FR-134); default `[SILVER, GOLD]`.
+                  items:
+                    type: string
+                    minLength: 1
+      '202':
+        $ref: '../core-v1.yaml#/components/responses/InProgress'
+      '409':
+        $ref: '../core-v1.yaml#/components/responses/VERSION_STALE'
+      '422':
+        $ref: '../core-v1.yaml#/components/responses/VALIDATION'
+      '428':
+        $ref: '../core-v1.yaml#/components/responses/PRECONDITION_REQUIRED'
+      '500':
+        $ref: '../core-v1.yaml#/components/responses/INTERNAL'
+      '503':
+        $ref: '../core-v1.yaml#/components/responses/BUSY'
+
+/settings/payable-wording:
+  get:
+    operationId: getPayableWording
+    summary: Read the payable wording.
+    responses:
+      '200':
+        description: The current payable wording.
+        headers:
+          ETag:
+            $ref: '../core-v1.yaml#/components/headers/ETag'
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [version, value]
+              properties:
+                version:
+                  type: integer
+                  format: int64
+                value:
+                  type: string
+                  minLength: 1
+                  description: The RTGS payable line (FR-131); default `*RTGS PAYABLE AFTER TDS(<rate>) = APPROXIMATELY ₹<amount>*`.
+      '500':
+        $ref: '../core-v1.yaml#/components/responses/INTERNAL'
+      '503':
+        $ref: '../core-v1.yaml#/components/responses/BUSY'
+  patch:
+    operationId: patchPayableWording
+    summary: Set the payable wording.
+    description: >-
+      An edit is a new version of `payable_wording`; the old version is kept.
+    parameters:
+      - $ref: '../core-v1.yaml#/components/parameters/IdempotencyKey'
+      - $ref: '../core-v1.yaml#/components/parameters/IfMatch'
+      - $ref: '../core-v1.yaml#/components/parameters/XSource'
+      - $ref: '../core-v1.yaml#/components/parameters/XActor'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [value]
+            properties:
+              value:
+                type: string
+                minLength: 1
+                description: The RTGS payable line (FR-131); default `*RTGS PAYABLE AFTER TDS(<rate>) = APPROXIMATELY ₹<amount>*`.
+    responses:
+      '200':
+        description: New version saved, or a replay of the stored first body.
+        headers:
+          ETag:
+            $ref: '../core-v1.yaml#/components/headers/ETag'
+          Idempotent-Replay:
+            $ref: '../core-v1.yaml#/components/headers/IdempotentReplay'
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [version, value]
+              properties:
+                version:
+                  type: integer
+                  format: int64
+                value:
+                  type: string
+                  minLength: 1
+                  description: The RTGS payable line (FR-131); default `*RTGS PAYABLE AFTER TDS(<rate>) = APPROXIMATELY ₹<amount>*`.
+      '202':
+        $ref: '../core-v1.yaml#/components/responses/InProgress'
+      '409':
+        $ref: '../core-v1.yaml#/components/responses/VERSION_STALE'
+      '422':
+        $ref: '../core-v1.yaml#/components/responses/VALIDATION'
+      '428':
+        $ref: '../core-v1.yaml#/components/responses/PRECONDITION_REQUIRED'
+      '500':
+        $ref: '../core-v1.yaml#/components/responses/INTERNAL'
+      '503':
+        $ref: '../core-v1.yaml#/components/responses/BUSY'
+
+/settings/lks-allowlist:
+  get:
+    operationId: getLksAllowlist
+    summary: Read the LKS group JID allowlist.
+    responses:
+      '200':
+        description: The current LKS group JID allowlist.
+        headers:
+          ETag:
+            $ref: '../core-v1.yaml#/components/headers/ETag'
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [version, value, allowlist_version]
+              properties:
+                version:
+                  type: integer
+                  format: int64
+                value:
+                  type: array
+                  description: LKS group JIDs that are not gated; an empty list gates every WA JID.
+                  items:
+                    type: string
+                    minLength: 1
+                allowlist_version:
+                  type: integer
+                  format: int64
+      '500':
+        $ref: '../core-v1.yaml#/components/responses/INTERNAL'
+      '503':
+        $ref: '../core-v1.yaml#/components/responses/BUSY'
+  patch:
+    operationId: patchLksAllowlist
+    summary: Set the LKS group JID allowlist.
+    description: >-
+      An edit is a new version of `lks_jid_allowlist`. A write bumps `allowlist_version` and writes one FR-2 `lks_allowlist.changed` event (G5).
+    parameters:
+      - $ref: '../core-v1.yaml#/components/parameters/IdempotencyKey'
+      - $ref: '../core-v1.yaml#/components/parameters/IfMatch'
+      - $ref: '../core-v1.yaml#/components/parameters/XSource'
+      - $ref: '../core-v1.yaml#/components/parameters/XActor'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [value]
+            properties:
+              value:
+                type: array
+                description: LKS group JIDs that are not gated; an empty list gates every WA JID.
+                items:
+                  type: string
+                  minLength: 1
+    responses:
+      '200':
+        description: New version saved, or a replay of the stored first body.
+        headers:
+          ETag:
+            $ref: '../core-v1.yaml#/components/headers/ETag'
+          Idempotent-Replay:
+            $ref: '../core-v1.yaml#/components/headers/IdempotentReplay'
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [version, value, allowlist_version]
+              properties:
+                version:
+                  type: integer
+                  format: int64
+                value:
+                  type: array
+                  description: LKS group JIDs that are not gated; an empty list gates every WA JID.
+                  items:
+                    type: string
+                    minLength: 1
+                allowlist_version:
+                  type: integer
+                  format: int64
+      '202':
+        $ref: '../core-v1.yaml#/components/responses/InProgress'
+      '409':
+        $ref: '../core-v1.yaml#/components/responses/VERSION_STALE'
+      '422':
+        $ref: '../core-v1.yaml#/components/responses/VALIDATION'
+      '428':
+        $ref: '../core-v1.yaml#/components/responses/PRECONDITION_REQUIRED'
+      '500':
+        $ref: '../core-v1.yaml#/components/responses/INTERNAL'
+      '503':
+        $ref: '../core-v1.yaml#/components/responses/BUSY'
+
+/settings/outbox.trading_day_end:
+  get:
+    operationId: getTradingDayEnd
+    summary: Read the trading day end.
+    responses:
+      '200':
+        description: The current trading day end.
+        headers:
+          ETag:
+            $ref: '../core-v1.yaml#/components/headers/ETag'
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [version, value]
+              properties:
+                version:
+                  type: integer
+                  format: int64
+                value:
+                  type: string
+                  pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$'
+                  description: '`HH:MM`, 00:00-23:59, always IST; default `00:00`.'
+      '500':
+        $ref: '../core-v1.yaml#/components/responses/INTERNAL'
+      '503':
+        $ref: '../core-v1.yaml#/components/responses/BUSY'
+  patch:
+    operationId: patchTradingDayEnd
+    summary: Set the trading day end.
+    description: >-
+      Held rows expire at the first trading day end after `held_at` (FR-135). Always IST; default `00:00`. The expiry job reads this key on each run, so a change applies from the next run.
+    parameters:
+      - $ref: '../core-v1.yaml#/components/parameters/IdempotencyKey'
+      - $ref: '../core-v1.yaml#/components/parameters/IfMatch'
+      - $ref: '../core-v1.yaml#/components/parameters/XSource'
+      - $ref: '../core-v1.yaml#/components/parameters/XActor'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [value]
+            properties:
+              value:
+                type: string
+                pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$'
+                description: '`HH:MM`, 00:00-23:59, always IST; default `00:00`.'
+    responses:
+      '200':
+        description: New version saved, or a replay of the stored first body.
+        headers:
+          ETag:
+            $ref: '../core-v1.yaml#/components/headers/ETag'
+          Idempotent-Replay:
+            $ref: '../core-v1.yaml#/components/headers/IdempotentReplay'
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [version, value]
+              properties:
+                version:
+                  type: integer
+                  format: int64
+                value:
+                  type: string
+                  pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$'
+                  description: '`HH:MM`, 00:00-23:59, always IST; default `00:00`.'
+      '202':
+        $ref: '../core-v1.yaml#/components/responses/InProgress'
+      '409':
+        $ref: '../core-v1.yaml#/components/responses/VERSION_STALE'
+      '422':
+        $ref: '../core-v1.yaml#/components/responses/VALIDATION'
+      '428':
+        $ref: '../core-v1.yaml#/components/responses/PRECONDITION_REQUIRED'
+      '500':
+        $ref: '../core-v1.yaml#/components/responses/INTERNAL'
+      '503':
+        $ref: '../core-v1.yaml#/components/responses/BUSY'
+
+/settings/outbound-gate:
+  get:
+    operationId: getOutboundGate
+    summary: Read the global outbound send gate.
+    description: The gate defaults to CLOSED (FR-133). `gate_version` changes on every open and close (G7).
+    responses:
+      '200':
+        description: The current gate.
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [state, gate_version]
+              properties:
+                state:
+                  type: string
+                  enum: [OPEN, CLOSED]
+                gate_version:
+                  type: integer
+                  format: int64
+      '500':
+        $ref: '../core-v1.yaml#/components/responses/INTERNAL'
+      '503':
+        $ref: '../core-v1.yaml#/components/responses/BUSY'
+
+/settings/outbound-gate/close:
+  post:
+    operationId: closeOutboundGate
+    summary: Close the global outbound send gate.
+    description: >-
+      Takes the gate setting FOR UPDATE, sets CLOSED and bumps `gate_version` (G7), then writes one FR-2 `outbound_gate.closed` event. Nothing handed after this commit is sent; held rows stay held.
+    security: [{bridgeBearer: []}, {}]
+    parameters:
+      - $ref: '../core-v1.yaml#/components/parameters/IdempotencyKey'
+      - $ref: '../core-v1.yaml#/components/parameters/XSource'
+      - $ref: '../core-v1.yaml#/components/parameters/XActor'
+    responses:
+      '200':
+        description: Gate saved with the new `gate_version`, or a replay of the stored first body.
+        headers:
+          Idempotent-Replay:
+            $ref: '../core-v1.yaml#/components/headers/IdempotentReplay'
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [state, gate_version]
+              properties:
+                state:
+                  type: string
+                  enum: [OPEN, CLOSED]
+                gate_version:
+                  type: integer
+                  format: int64
+      '202':
+        $ref: '../core-v1.yaml#/components/responses/InProgress'
+      '401':
+        $ref: '../core-v1.yaml#/components/responses/UNAUTHORIZED'
+      '500':
+        $ref: '../core-v1.yaml#/components/responses/INTERNAL'
+      '503':
+        $ref: '../core-v1.yaml#/components/responses/BUSY'
+
+/settings/outbound-gate/open:
+  post:
+    operationId: openOutboundGate
+    summary: Open the global outbound send gate.
+    description: >-
+      Requires `confirm: true` and a non-empty `approval_text`. Takes the gate setting FOR UPDATE, sets OPEN and bumps `gate_version` (G7), then writes one FR-2 `outbound_gate.opened` event with the approval. Opening never releases held rows; each is released one by one.
+    security: [{bridgeBearer: []}, {}]
+    parameters:
+      - $ref: '../core-v1.yaml#/components/parameters/IdempotencyKey'
+      - $ref: '../core-v1.yaml#/components/parameters/XSource'
+      - $ref: '../core-v1.yaml#/components/parameters/XActor'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [confirm, approval_text]
+            properties:
+              confirm:
+                type: boolean
+                enum: [true]
+              approval_text:
+                type: string
+                minLength: 1
+                description: Who approved opening the gate and why; recorded in the FR-2 event.
+    responses:
+      '200':
+        description: Gate saved with the new `gate_version`, or a replay of the stored first body.
+        headers:
+          Idempotent-Replay:
+            $ref: '../core-v1.yaml#/components/headers/IdempotentReplay'
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [state, gate_version]
+              properties:
+                state:
+                  type: string
+                  enum: [OPEN, CLOSED]
+                gate_version:
+                  type: integer
+                  format: int64
+      '202':
+        $ref: '../core-v1.yaml#/components/responses/InProgress'
+      '400':
+        description: '400 / 2012 APPROVAL_REQUIRED: open without `confirm: true` and a non-empty `approval_text`; 0 writes.'
+        content:
+          application/problem+json:
+            schema:
+              $ref: '../core-v1.yaml#/components/schemas/Problem'
+      '401':
+        $ref: '../core-v1.yaml#/components/responses/UNAUTHORIZED'
+      '500':
+        $ref: '../core-v1.yaml#/components/responses/INTERNAL'
+      '503':
+        $ref: '../core-v1.yaml#/components/responses/BUSY'
+
+/outbox/held:
+  get:
+    operationId: listHeldOutbox
+    summary: List held outbox rows.
+    description: >-
+      Rows in `HELD_GATED` or `HELD_EXPIRED`. There is no bulk action: each row is released or dropped one by
+      one by id (option A). Opening the gate does not release them.
+    responses:
+      '200':
+        description: All held rows, oldest `held_at` first.
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                type: object
+                required: [id, kind, state, party_id, dest_class, held_at]
+                properties:
+                  id:
+                    type: integer
+                    format: int64
+                  kind:
+                    type: string
+                  state:
+                    type: string
+                    enum: [HELD_GATED, HELD_EXPIRED]
+                  party_id:
+                    type: integer
+                    format: int64
+                    nullable: true
+                  dest_class:
+                    type: string
+                    nullable: true
+                    enum: [lks_group, wa_jid, email, vault, internal, null]
+                  held_at:
+                    type: string
+                    format: date-time
+      '500':
+        $ref: '../core-v1.yaml#/components/responses/INTERNAL'
+      '503':
+        $ref: '../core-v1.yaml#/components/responses/BUSY'
+
+/outbox/held/{id}/release:
+  parameters:
+    - $ref: '../core-v1.yaml#/components/parameters/Id'
+  post:
+    operationId: releaseHeldOutbox
+    summary: Release one held outbox row.
+    description: >-
+      One row only. Writes one FR-2 `outbox.released` event, then the row goes back to NEW and through the handoff, which stamps the current `gate_version` if the gates pass. Only rows released here are paced.
+    parameters:
+      - $ref: '../core-v1.yaml#/components/parameters/IdempotencyKey'
+      - $ref: '../core-v1.yaml#/components/parameters/XSource'
+      - $ref: '../core-v1.yaml#/components/parameters/XActor'
+    responses:
+      '200':
+        description: The row after the action, or a replay of the stored first body.
+        headers:
+          Idempotent-Replay:
+            $ref: '../core-v1.yaml#/components/headers/IdempotentReplay'
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [id, state]
+              properties:
+                id:
+                  type: integer
+                  format: int64
+                state:
+                  type: string
+                  description: NEW after a release.
+      '202':
+        $ref: '../core-v1.yaml#/components/responses/InProgress'
+      '404':
+        $ref: '../core-v1.yaml#/components/responses/NOT_FOUND'
+      '409':
+        description: '409 / 2011 GATE_STILL_CLOSED: the global gate is CLOSED or, for a party row, the party switch is OFF; 0 writes.'
+        content:
+          application/problem+json:
+            schema:
+              $ref: '../core-v1.yaml#/components/schemas/Problem'
+      '500':
+        $ref: '../core-v1.yaml#/components/responses/INTERNAL'
+      '503':
+        $ref: '../core-v1.yaml#/components/responses/BUSY'
+
+/outbox/held/{id}/drop:
+  parameters:
+    - $ref: '../core-v1.yaml#/components/parameters/Id'
+  post:
+    operationId: dropHeldOutbox
+    summary: Drop one held outbox row without sending it.
+    description: >-
+      One row only. Writes one FR-2 `outbox.dropped` event; nothing is sent.
+    parameters:
+      - $ref: '../core-v1.yaml#/components/parameters/IdempotencyKey'
+      - $ref: '../core-v1.yaml#/components/parameters/XSource'
+      - $ref: '../core-v1.yaml#/components/parameters/XActor'
+    responses:
+      '200':
+        description: The row after the action, or a replay of the stored first body.
+        headers:
+          Idempotent-Replay:
+            $ref: '../core-v1.yaml#/components/headers/IdempotentReplay'
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [id, state]
+              properties:
+                id:
+                  type: integer
+                  format: int64
+                state:
+                  type: string
+                  description: The row's state after the drop; it is never sent.
+      '202':
+        $ref: '../core-v1.yaml#/components/responses/InProgress'
+      '404':
+        $ref: '../core-v1.yaml#/components/responses/NOT_FOUND'
+      '500':
+        $ref: '../core-v1.yaml#/components/responses/INTERNAL'
+      '503':
+        $ref: '../core-v1.yaml#/components/responses/BUSY'

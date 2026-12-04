@@ -1,0 +1,113 @@
+# M21/M04/M05 FR-2 events for the outbound send gate (U2.39, CR-029; ADR-021; 04-lld/06-delta-v032-txn.md §2, §4;
+# 04-lld/06-delta-v032-data.md §1, §3, §4). Each entry is one FR-2 `event` row shaped by
+# contracts/schemas/event.schema.json: `action` is the event name, `object_type`/`object_id` name the row,
+# `after` (and `before` where given) carries the listed fields, and `version` is as stated.
+# An event is emitted only on a transition, never on a no-op. `actor` is always the authenticated sender (V15).
+events:
+  - action: outbox.held
+    object_type: outbox
+    object_id: outbox.id of the held row
+    source: [system]
+    actor: authenticated sender of the handoff, the worker identity `system`; never free text (V15)
+    before:
+      - state
+    after:
+      state: HELD_GATED
+      party_id: outbox.party_id, or null
+      dest_class: dest_class written by the handoff (G4)
+      held_at: time the row was held
+      reason: gate_closed | switch_off
+    version: always 1; outbox rows carry no version column (0012)
+    when: the handoff read the gate and switch successfully and one said closed, so NEW -> HELD_GATED (no attempts++).
+
+  - action: outbox.expired
+    object_type: outbox
+    object_id: outbox.id of the expired row
+    source: [system]
+    actor: authenticated sender of the expiry job, the worker identity `system`; never free text (V15)
+    before:
+      - state
+    after:
+      state: HELD_EXPIRED
+      held_at: outbox.held_at
+      trading_day_end: the outbox.trading_day_end value (HH:MM IST) used by this run
+    version: always 1; outbox rows carry no version column (0012)
+    when: the expiry job finds Clock.now at or after the first trading_day_end after held_at, so HELD_GATED -> HELD_EXPIRED, no send.
+
+  - action: outbox.released
+    object_type: outbox
+    object_id: outbox.id of the one released row
+    source: [ui]
+    actor: the authenticated UI user who released the row; never free text (V15)
+    before:
+      - state
+    after:
+      state: NEW
+    version: always 1; outbox rows carry no version column (0012)
+    when: POST /v1/outbox/held/{id}/release on one HELD_GATED or HELD_EXPIRED row; the row then goes through the handoff again.
+
+  - action: outbox.dropped
+    object_type: outbox
+    object_id: outbox.id of the one dropped row
+    source: [ui]
+    actor: the authenticated UI user who dropped the row; never free text (V15)
+    before:
+      - state
+    after:
+      state: the row's state after the drop; nothing is sent
+    version: always 1; outbox rows carry no version column (0012)
+    when: POST /v1/outbox/held/{id}/drop on one HELD_GATED or HELD_EXPIRED row; no send.
+
+  - action: outbound_gate.closed
+    object_type: setting
+    object_id: outbound_gate
+    source: [ui, wa]
+    actor: the authenticated UI user or WA sender who closed the gate; never free text (V15)
+    before:
+      - state
+      - gate_version
+    after:
+      state: CLOSED
+      gate_version: the new, bumped gate_version (G7)
+    version: the new gate_version
+    when: POST /v1/settings/outbound-gate/close (or the WA equivalent) commits; nothing handed after this commit is sent.
+
+  - action: outbound_gate.opened
+    object_type: setting
+    object_id: outbound_gate
+    source: [ui, wa]
+    actor: the authenticated UI user or WA sender who opened the gate; never free text (V15)
+    before:
+      - state
+      - gate_version
+    after:
+      state: OPEN
+      gate_version: the new, bumped gate_version (G7)
+      approval_text: the required approval text given with confirm
+    version: the new gate_version
+    when: POST /v1/settings/outbound-gate/open with confirm and approval_text commits; held rows stay held (no bulk release).
+
+  - action: party_send_switch.set
+    object_type: party_send_switch
+    object_id: party.id of the switch row
+    source: [ui]
+    actor: the authenticated UI user who flipped the switch; never free text (V15)
+    before:
+      - send_on
+    after:
+      send_on: the new value
+    version: the new party_send_switch.version
+    when: PATCH /v1/parties/{id}/send-switch changes send_on; set by hand only, never automatically (B2).
+
+  - action: lks_allowlist.changed
+    object_type: setting
+    object_id: lks_jid_allowlist
+    source: [ui]
+    actor: the authenticated UI user who changed the allowlist; never free text (V15)
+    before:
+      - lks_jid_allowlist
+    after:
+      lks_jid_allowlist: the new list of LKS group JIDs
+      allowlist_version: the new, bumped allowlist_version (G5)
+    version: the new allowlist_version
+    when: PATCH /v1/settings/lks-allowlist commits a changed list.
