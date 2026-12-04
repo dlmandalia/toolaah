@@ -42,19 +42,27 @@ async fn g17_cas_one_winner_at_trading_day_end() {
         r.clock.set(at(MON_0000_IST + DAY));
 
         let barrier = Arc::new(Barrier::new(2));
-        let expirer = {
+        let spawn_expirer = || {
             let (barrier, handoff) = (Arc::clone(&barrier), Arc::clone(&r.handoff));
             tokio::spawn(async move {
                 barrier.wait().await;
                 handoff.expire_held().await.unwrap()
             })
         };
-        let releaser = {
+        let spawn_releaser = || {
             let (barrier, store) = (Arc::clone(&barrier), Arc::clone(&r.store));
             tokio::spawn(async move {
                 barrier.wait().await;
                 release(&store, 1).await
             })
+        };
+        // Alternate the spawn order so each contender gets to arrive at the barrier last.
+        let (expirer, releaser) = if i % 2 == 0 {
+            let expirer = spawn_expirer();
+            (expirer, spawn_releaser())
+        } else {
+            let releaser = spawn_releaser();
+            (spawn_expirer(), releaser)
         };
         let expired = expirer.await.unwrap();
         let released = releaser.await.unwrap();
