@@ -65,6 +65,10 @@ error_codes! {
     SettleDupHeld = 2009, "SETTLE_DUP_HELD";
     /// 409: ask CAS updated 0 rows; no new ask (errors.toml 2010).
     AskCasFailed = 2010, "ASK_CAS_FAILED";
+    /// 409: UI release while FR-133 CLOSED or (for a party row) switch OFF (errors.toml 2011).
+    GateStillClosed = 2011, "GATE_STILL_CLOSED";
+    /// 400: FR-133 open without confirm + approval_text (errors.toml 2012).
+    ApprovalRequired = 2012, "APPROVAL_REQUIRED";
     /// 503: no sync standby ack within deadline; no degrade to async (errors.toml 3001).
     QuorumLost = 3001, "QUORUM_LOST";
     /// No HTTP: ai-adapter chain ended; core opens an ask (errors.toml 3002).
