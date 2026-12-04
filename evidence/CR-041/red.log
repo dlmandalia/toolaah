@@ -1,0 +1,718 @@
+command: cargo test -p toolaah-alloc-engine --test solve --test solve_alloc --test pins --test fifo
+timestamp: 2026-12-04T05:40:44+00:00
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 (Ubuntu WSL2, ext4 worktree)
+commit: c1fdd67
+note: red run, CR-041 tests and signature edits written, src/solve, Bump-backed split_pins/fifo_order not yet written. Expected to fail to compile.
+---
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling cfg-if v1.0.5
+   Compiling libc v0.2.191
+   Compiling serde_core v1.0.229
+   Compiling crossbeam-utils v0.8.23
+   Compiling rand_core v0.10.1
+   Compiling anstyle v1.0.14
+   Compiling syn v2.0.119
+   Compiling syn v3.0.10
+   Compiling getrandom v0.4.3
+   Compiling crossbeam-epoch v0.9.21
+   Compiling memchr v2.8.3
+   Compiling zerocopy v0.8.66
+   Compiling zmij v1.0.23
+   Compiling autocfg v1.5.1
+   Compiling serde v1.0.229
+   Compiling num-traits v0.2.19
+   Compiling shlex v2.0.1
+   Compiling predicates-core v1.0.10
+   Compiling serde_json v1.0.154
+   Compiling crossbeam-deque v0.8.8
+   Compiling find-msvc-tools v0.1.16
+   Compiling rustix v1.1.6
+   Compiling mockall_derive v0.15.0
+   Compiling smallvec v1.16.6
+   Compiling serde_derive v1.0.229
+   Compiling cc v1.12.0
+   Compiling zerocopy-derive v0.8.66
+   Compiling bitflags v2.13.2
+   Compiling termtree v0.5.1
+   Compiling parking_lot_core v0.9.12
+   Compiling linux-raw-sys v0.12.1
+   Compiling mockall v0.15.0
+   Compiling regex-syntax v0.8.12
+   Compiling either v1.19.0
+   Compiling futures-core v0.3.34
+   Compiling rayon-core v1.13.0
+   Compiling itoa v1.0.19
+   Compiling fragile v2.1.0
+   Compiling alloca v0.4.0
+   Compiling predicates-tree v1.0.13
+   Compiling predicates v3.1.4
+   Compiling scopeguard v1.2.0
+   Compiling once_cell v1.21.4
+   Compiling gimli v0.34.0
+   Compiling ciborium-io v0.2.2
+   Compiling fastrand v2.5.0
+   Compiling adler2 v2.0.1
+   Compiling downcast v0.11.0
+   Compiling clap_lex v1.1.2
+   Compiling plotters-backend v0.3.7
+   Compiling half v2.7.1
+   Compiling plotters-svg v0.3.7
+   Compiling clap_builder v4.6.10
+   Compiling ciborium-ll v0.2.2
+   Compiling miniz_oxide v0.9.1
+   Compiling tempfile v3.27.0
+   Compiling lock_api v0.4.14
+   Compiling regex-automata v0.4.19
+   Compiling addr2line v0.27.1
+   Compiling itertools v0.13.0
+   Compiling async-trait v0.1.92
+   Compiling object v0.40.0
+   Compiling wait-timeout v0.2.1
+   Compiling bit-vec v0.10.2
+   Compiling fnv v1.0.7
+   Compiling same-file v1.0.6
+   Compiling quick-error v1.2.3
+   Compiling toolaah-clock v0.1.0 (/home/dipen/toolaah-wt/251-cr-041-u1-21/contracts/clock)
+   Compiling toolaah-types v0.1.0 (/home/dipen/toolaah-wt/251-cr-041-u1-21/contracts/types)
+   Compiling rustc-demangle v0.1.28
+   Compiling toolaah-alloc-engine v0.1.0 (/home/dipen/toolaah-wt/251-cr-041-u1-21/crates/toolaah-alloc-engine)
+   Compiling cpufeatures v0.3.1
+   Compiling cast v0.3.0
+   Compiling criterion-plot v0.8.2
+   Compiling chacha20 v0.10.2
+   Compiling toolaah-ports v0.1.0 (/home/dipen/toolaah-wt/251-cr-041-u1-21/contracts/ports)
+   Compiling rusty-fork v0.3.1
+   Compiling walkdir v2.5.1
+   Compiling bit-set v0.11.1
+   Compiling regex v1.13.2
+   Compiling clap v4.6.10
+   Compiling rayon v1.12.0
+   Compiling parking_lot v0.12.5
+   Compiling ciborium v0.2.2
+   Compiling plotters v0.3.7
+   Compiling tinytemplate v1.2.1
+   Compiling rand v0.10.4
+   Compiling page_size v0.6.0
+   Compiling rand_xorshift v0.5.0
+   Compiling bumpalo v3.20.4
+   Compiling backtrace v0.3.77
+   Compiling rustc-hash v1.1.0
+   Compiling anes v0.1.6
+   Compiling oorandom v11.1.5
+   Compiling lazy_static v1.5.1
+   Compiling thousands v0.2.0
+   Compiling arrayvec v0.7.8
+   Compiling mintex v0.1.4
+   Compiling unarray v0.1.4
+   Compiling core_detect v1.0.0
+   Compiling dhat v0.3.3
+   Compiling proptest v1.12.0
+   Compiling criterion v0.8.2
+error[E0432]: unresolved import `toolaah_alloc_engine::solve`
+  --> crates/toolaah-alloc-engine/tests/solve/main.rs:14:27
+   |
+14 | use toolaah_alloc_engine::solve::{Solver, solve};
+   |                           ^^^^^ could not find `solve` in `toolaah_alloc_engine`
+
+error[E0432]: unresolved import `toolaah_alloc_engine::solve`
+ --> crates/toolaah-alloc-engine/tests/solve_alloc/main.rs:8:27
+  |
+8 | use toolaah_alloc_engine::solve::{Solver, solve};
+  |                           ^^^^^ could not find `solve` in `toolaah_alloc_engine`
+
+error[E0061]: this function takes 1 argument but 2 arguments were supplied
+  --> crates/toolaah-alloc-engine/tests/solve/main.rs:88:17
+   |
+88 |     let split = split_pins(i, &bump)?;
+   |                 ^^^^^^^^^^    ----- unexpected argument #2 of type `&Bump`
+   |
+note: function defined here
+  --> /home/dipen/toolaah-wt/251-cr-041-u1-21/crates/toolaah-alloc-engine/src/pins/mod.rs:26:8
+   |
+26 | pub fn split_pins(input: &SolveInput) -> Result<PinSplit, SolveErr> {
+   |        ^^^^^^^^^^
+help: remove the extra argument
+   |
+88 -     let split = split_pins(i, &bump)?;
+88 +     let split = split_pins(i)?;
+   |
+
+error[E0061]: this function takes 1 argument but 2 arguments were supplied
+  --> crates/toolaah-alloc-engine/tests/fifo/main.rs:55:16
+   |
+55 |     let buys = fifo_order(&priced_fixture(Side::Buy), &bump);
+   |                ^^^^^^^^^^                             ----- unexpected argument #2 of type `&Bump`
+   |
+note: function defined here
+  --> /home/dipen/toolaah-wt/251-cr-041-u1-21/crates/toolaah-alloc-engine/src/fifo/mod.rs:11:8
+   |
+11 | pub fn fifo_order(trades: &[SolveTrade]) -> Vec<SolveTrade> {
+   |        ^^^^^^^^^^
+help: remove the extra argument
+   |
+55 -     let buys = fifo_order(&priced_fixture(Side::Buy), &bump);
+55 +     let buys = fifo_order(&priced_fixture(Side::Buy));
+   |
+
+error[E0061]: this function takes 1 argument but 2 arguments were supplied
+  --> crates/toolaah-alloc-engine/tests/fifo/main.rs:56:17
+   |
+56 |     let sells = fifo_order(&priced_fixture(Side::Sell), &bump);
+   |                 ^^^^^^^^^^                              ----- unexpected argument #2 of type `&Bump`
+   |
+note: function defined here
+  --> /home/dipen/toolaah-wt/251-cr-041-u1-21/crates/toolaah-alloc-engine/src/fifo/mod.rs:11:8
+   |
+11 | pub fn fifo_order(trades: &[SolveTrade]) -> Vec<SolveTrade> {
+   |        ^^^^^^^^^^
+help: remove the extra argument
+   |
+56 -     let sells = fifo_order(&priced_fixture(Side::Sell), &bump);
+56 +     let sells = fifo_order(&priced_fixture(Side::Sell));
+   |
+
+error[E0061]: this function takes 1 argument but 2 arguments were supplied
+  --> crates/toolaah-alloc-engine/tests/fifo/main.rs:67:21
+   |
+67 |     assert_eq!(ids(&fifo_order(&mixed, &bump)), PRICED_ORDER);
+   |                     ^^^^^^^^^^         ----- unexpected argument #2 of type `&Bump`
+   |
+note: function defined here
+  --> /home/dipen/toolaah-wt/251-cr-041-u1-21/crates/toolaah-alloc-engine/src/fifo/mod.rs:11:8
+   |
+11 | pub fn fifo_order(trades: &[SolveTrade]) -> Vec<SolveTrade> {
+   |        ^^^^^^^^^^
+help: remove the extra argument
+   |
+67 -     assert_eq!(ids(&fifo_order(&mixed, &bump)), PRICED_ORDER);
+67 +     assert_eq!(ids(&fifo_order(&mixed)), PRICED_ORDER);
+   |
+
+error[E0061]: this function takes 1 argument but 2 arguments were supplied
+  --> crates/toolaah-alloc-engine/tests/fifo/main.rs:81:15
+   |
+81 |     let out = fifo_order(&input, &bump);
+   |               ^^^^^^^^^^         ----- unexpected argument #2 of type `&Bump`
+   |
+note: function defined here
+  --> /home/dipen/toolaah-wt/251-cr-041-u1-21/crates/toolaah-alloc-engine/src/fifo/mod.rs:11:8
+   |
+11 | pub fn fifo_order(trades: &[SolveTrade]) -> Vec<SolveTrade> {
+   |        ^^^^^^^^^^
+help: remove the extra argument
+   |
+81 -     let out = fifo_order(&input, &bump);
+81 +     let out = fifo_order(&input);
+   |
+
+error[E0061]: this function takes 1 argument but 2 arguments were supplied
+  --> crates/toolaah-alloc-engine/tests/pins/main.rs:89:17
+   |
+89 |     let first = split_pins(&first_in, &bump).expect("first run");
+   |                 ^^^^^^^^^^            ----- unexpected argument #2 of type `&Bump`
+   |
+note: function defined here
+  --> /home/dipen/toolaah-wt/251-cr-041-u1-21/crates/toolaah-alloc-engine/src/pins/mod.rs:26:8
+   |
+26 | pub fn split_pins(input: &SolveInput) -> Result<PinSplit, SolveErr> {
+   |        ^^^^^^^^^^
+help: remove the extra argument
+   |
+89 -     let first = split_pins(&first_in, &bump).expect("first run");
+89 +     let first = split_pins(&first_in).expect("first run");
+   |
+
+error[E0061]: this function takes 1 argument but 2 arguments were supplied
+   --> crates/toolaah-alloc-engine/tests/pins/main.rs:113:9
+    |
+113 |         split_pins(&input(trades.clone(), bars.clone(), vec![pin(11, 2)]), &bump).expect("covered");
+    |         ^^^^^^^^^^                                                         ----- unexpected argument #2 of type `&Bump`
+    |
+note: function defined here
+   --> /home/dipen/toolaah-wt/251-cr-041-u1-21/crates/toolaah-alloc-engine/src/pins/mod.rs:26:8
+    |
+ 26 | pub fn split_pins(input: &SolveInput) -> Result<PinSplit, SolveErr> {
+    |        ^^^^^^^^^^
+help: remove the extra argument
+    |
+113 -         split_pins(&input(trades.clone(), bars.clone(), vec![pin(11, 2)]), &bump).expect("covered");
+113 +         split_pins(&input(trades.clone(), bars.clone(), vec![pin(11, 2)])).expect("covered");
+    |
+
+error[E0308]: mismatched types
+  --> crates/toolaah-alloc-engine/tests/fifo/main.rs:94:74
+   |
+94 |     let as_fn: for<'b> fn(&[SolveTrade], &'b Bump) -> &'b [SolveTrade] = fifo_order;
+   |                -------------------------------------------------------   ^^^^^^^^^^ incorrect number of function parameters
+   |                |
+   |                expected due to this
+   |
+   = note: expected fn pointer `for<'a, 'b> fn(&'a [SolveTrade], &'b Bump) -> &'b [SolveTrade]`
+                 found fn item `for<'a> fn(&'a [SolveTrade]) -> Vec<SolveTrade> {fifo_order}`
+
+error[E0061]: this function takes 1 argument but 2 arguments were supplied
+   --> crates/toolaah-alloc-engine/tests/pins/main.rs:118:18
+    |
+118 |     let second = split_pins(&input(trades, bars, first.kept.to_vec()), &bump).expect("re-run");
+    |                  ^^^^^^^^^^                                            ----- unexpected argument #2 of type `&Bump`
+    |
+note: function defined here
+   --> /home/dipen/toolaah-wt/251-cr-041-u1-21/crates/toolaah-alloc-engine/src/pins/mod.rs:26:8
+    |
+ 26 | pub fn split_pins(input: &SolveInput) -> Result<PinSplit, SolveErr> {
+    |        ^^^^^^^^^^
+help: remove the extra argument
+    |
+118 -     let second = split_pins(&input(trades, bars, first.kept.to_vec()), &bump).expect("re-run");
+118 +     let second = split_pins(&input(trades, bars, first.kept.to_vec())).expect("re-run");
+    |
+
+error[E0061]: this function takes 1 argument but 2 arguments were supplied
+   --> crates/toolaah-alloc-engine/tests/pins/main.rs:152:17
+    |
+152 |         let s = split_pins(&i, &bump).expect(name);
+    |                 ^^^^^^^^^^     ----- unexpected argument #2 of type `&Bump`
+    |
+note: function defined here
+   --> /home/dipen/toolaah-wt/251-cr-041-u1-21/crates/toolaah-alloc-engine/src/pins/mod.rs:26:8
+    |
+ 26 | pub fn split_pins(input: &SolveInput) -> Result<PinSplit, SolveErr> {
+    |        ^^^^^^^^^^
+help: remove the extra argument
+    |
+152 -         let s = split_pins(&i, &bump).expect(name);
+152 +         let s = split_pins(&i).expect(name);
+    |
+
+error[E0061]: this function takes 1 argument but 2 arguments were supplied
+   --> crates/toolaah-alloc-engine/tests/fifo/main.rs:126:13
+    |
+126 |     assert!(fifo_order(&[], &bump).is_empty());
+    |             ^^^^^^^^^^      ----- unexpected argument #2 of type `&Bump`
+    |
+note: function defined here
+   --> /home/dipen/toolaah-wt/251-cr-041-u1-21/crates/toolaah-alloc-engine/src/fifo/mod.rs:11:8
+    |
+ 11 | pub fn fifo_order(trades: &[SolveTrade]) -> Vec<SolveTrade> {
+    |        ^^^^^^^^^^
+help: remove the extra argument
+    |
+126 -     assert!(fifo_order(&[], &bump).is_empty());
+126 +     assert!(fifo_order(&[]).is_empty());
+    |
+
+error[E0061]: this function takes 1 argument but 2 arguments were supplied
+   --> crates/toolaah-alloc-engine/tests/fifo/main.rs:133:13
+    |
+133 |     assert!(fifo_order(&unpriced, &bump).is_empty());
+    |             ^^^^^^^^^^            ----- unexpected argument #2 of type `&Bump`
+    |
+note: function defined here
+   --> /home/dipen/toolaah-wt/251-cr-041-u1-21/crates/toolaah-alloc-engine/src/fifo/mod.rs:11:8
+    |
+ 11 | pub fn fifo_order(trades: &[SolveTrade]) -> Vec<SolveTrade> {
+    |        ^^^^^^^^^^
+help: remove the extra argument
+    |
+133 -     assert!(fifo_order(&unpriced, &bump).is_empty());
+133 +     assert!(fifo_order(&unpriced).is_empty());
+    |
+
+error[E0061]: this function takes 1 argument but 2 arguments were supplied
+   --> crates/toolaah-alloc-engine/tests/fifo/main.rs:138:13
+    |
+138 |     let _ = fifo_order(&mixed, &bump);
+    |             ^^^^^^^^^^         ----- unexpected argument #2 of type `&Bump`
+    |
+note: function defined here
+   --> /home/dipen/toolaah-wt/251-cr-041-u1-21/crates/toolaah-alloc-engine/src/fifo/mod.rs:11:8
+    |
+ 11 | pub fn fifo_order(trades: &[SolveTrade]) -> Vec<SolveTrade> {
+    |        ^^^^^^^^^^
+help: remove the extra argument
+    |
+138 -     let _ = fifo_order(&mixed, &bump);
+138 +     let _ = fifo_order(&mixed);
+    |
+
+error[E0061]: this function takes 1 argument but 2 arguments were supplied
+   --> crates/toolaah-alloc-engine/tests/fifo/main.rs:149:21
+    |
+149 |     assert_eq!(ids(&fifo_order(&ties, &bump)), [5, 30, 10, 20]);
+    |                     ^^^^^^^^^^        ----- unexpected argument #2 of type `&Bump`
+    |
+note: function defined here
+   --> /home/dipen/toolaah-wt/251-cr-041-u1-21/crates/toolaah-alloc-engine/src/fifo/mod.rs:11:8
+    |
+ 11 | pub fn fifo_order(trades: &[SolveTrade]) -> Vec<SolveTrade> {
+    |        ^^^^^^^^^^
+help: remove the extra argument
+    |
+149 -     assert_eq!(ids(&fifo_order(&ties, &bump)), [5, 30, 10, 20]);
+149 +     assert_eq!(ids(&fifo_order(&ties)), [5, 30, 10, 20]);
+    |
+
+error[E0061]: this function takes 1 argument but 2 arguments were supplied
+   --> crates/toolaah-alloc-engine/tests/pins/main.rs:161:13
+    |
+161 |     let s = split_pins(&i, &bump).expect("duplicate");
+    |             ^^^^^^^^^^     ----- unexpected argument #2 of type `&Bump`
+    |
+note: function defined here
+   --> /home/dipen/toolaah-wt/251-cr-041-u1-21/crates/toolaah-alloc-engine/src/pins/mod.rs:26:8
+    |
+ 26 | pub fn split_pins(input: &SolveInput) -> Result<PinSplit, SolveErr> {
+    |        ^^^^^^^^^^
+help: remove the extra argument
+    |
+161 -     let s = split_pins(&i, &bump).expect("duplicate");
+161 +     let s = split_pins(&i).expect("duplicate");
+    |
+
+error[E0061]: this function takes 1 argument but 2 arguments were supplied
+   --> crates/toolaah-alloc-engine/tests/fifo/main.rs:157:13
+    |
+157 |     assert!(fifo_order(&[], &bump).is_empty());
+    |             ^^^^^^^^^^      ----- unexpected argument #2 of type `&Bump`
+    |
+note: function defined here
+   --> /home/dipen/toolaah-wt/251-cr-041-u1-21/crates/toolaah-alloc-engine/src/fifo/mod.rs:11:8
+    |
+ 11 | pub fn fifo_order(trades: &[SolveTrade]) -> Vec<SolveTrade> {
+    |        ^^^^^^^^^^
+help: remove the extra argument
+    |
+157 -     assert!(fifo_order(&[], &bump).is_empty());
+157 +     assert!(fifo_order(&[]).is_empty());
+    |
+
+error[E0061]: this function takes 1 argument but 2 arguments were supplied
+   --> crates/toolaah-alloc-engine/tests/pins/main.rs:168:13
+    |
+168 |     let s = split_pins(&input(trades.clone(), bars.clone(), vec![unflagged]), &bump).expect("unflagged");
+    |             ^^^^^^^^^^                                                        ----- unexpected argument #2 of type `&Bump`
+    |
+note: function defined here
+   --> /home/dipen/toolaah-wt/251-cr-041-u1-21/crates/toolaah-alloc-engine/src/pins/mod.rs:26:8
+    |
+ 26 | pub fn split_pins(input: &SolveInput) -> Result<PinSplit, SolveErr> {
+    |        ^^^^^^^^^^
+help: remove the extra argument
+    |
+168 -     let s = split_pins(&input(trades.clone(), bars.clone(), vec![unflagged]), &bump).expect("unflagged");
+168 +     let s = split_pins(&input(trades.clone(), bars.clone(), vec![unflagged])).expect("unflagged");
+    |
+
+error[E0061]: this function takes 1 argument but 2 arguments were supplied
+   --> crates/toolaah-alloc-engine/tests/fifo/main.rs:163:21
+    |
+163 |     assert_eq!(ids(&fifo_order(&input, &bump)), [1, 2]);
+    |                     ^^^^^^^^^^         ----- unexpected argument #2 of type `&Bump`
+    |
+note: function defined here
+   --> /home/dipen/toolaah-wt/251-cr-041-u1-21/crates/toolaah-alloc-engine/src/fifo/mod.rs:11:8
+    |
+ 11 | pub fn fifo_order(trades: &[SolveTrade]) -> Vec<SolveTrade> {
+    |        ^^^^^^^^^^
+help: remove the extra argument
+    |
+163 -     assert_eq!(ids(&fifo_order(&input, &bump)), [1, 2]);
+163 +     assert_eq!(ids(&fifo_order(&input)), [1, 2]);
+    |
+
+error[E0107]: struct takes 0 lifetime arguments but 1 lifetime argument was supplied
+   --> crates/toolaah-alloc-engine/tests/pins/main.rs:175:60
+    |
+175 |     let as_fn: for<'b> fn(&SolveInput, &'b Bump) -> Result<PinSplit<'b>, SolveErr> = split_pins;
+    |                                                            ^^^^^^^^---- help: remove the unnecessary generics
+    |                                                            |
+    |                                                            expected 0 lifetime arguments
+    |
+note: struct defined here, with 0 lifetime parameters
+   --> /home/dipen/toolaah-wt/251-cr-041-u1-21/crates/toolaah-alloc-engine/src/pins/mod.rs:11:12
+    |
+ 11 | pub struct PinSplit {
+    |            ^^^^^^^^
+
+error[E0061]: this function takes 1 argument but 2 arguments were supplied
+   --> crates/toolaah-alloc-engine/tests/fifo/main.rs:198:19
+    |
+198 |         let out = fifo_order(&input, &bump);
+    |                   ^^^^^^^^^^         ----- unexpected argument #2 of type `&Bump`
+    |
+note: function defined here
+   --> /home/dipen/toolaah-wt/251-cr-041-u1-21/crates/toolaah-alloc-engine/src/fifo/mod.rs:11:8
+    |
+ 11 | pub fn fifo_order(trades: &[SolveTrade]) -> Vec<SolveTrade> {
+    |        ^^^^^^^^^^
+help: remove the extra argument
+    |
+198 -         let out = fifo_order(&input, &bump);
+198 +         let out = fifo_order(&input);
+    |
+
+For more information about this error, try `rustc --explain E0432`.
+error[E0061]: this function takes 1 argument but 2 arguments were supplied
+   --> crates/toolaah-alloc-engine/tests/fifo/main.rs:215:25
+    |
+215 |         prop_assert_eq!(fifo_order(&input, &bump), out);
+    |                         ^^^^^^^^^^         ----- unexpected argument #2 of type `&Bump`
+    |
+note: function defined here
+   --> /home/dipen/toolaah-wt/251-cr-041-u1-21/crates/toolaah-alloc-engine/src/fifo/mod.rs:11:8
+    |
+ 11 | pub fn fifo_order(trades: &[SolveTrade]) -> Vec<SolveTrade> {
+    |        ^^^^^^^^^^
+help: remove the extra argument
+    |
+215 -         prop_assert_eq!(fifo_order(&input, &bump), out);
+215 +         prop_assert_eq!(fifo_order(&input), out);
+    |
+
+error: could not compile `toolaah-alloc-engine` (test "solve_alloc") due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+error[E0308]: mismatched types
+   --> crates/toolaah-alloc-engine/tests/pins/main.rs:175:86
+    |
+175 |     let as_fn: for<'b> fn(&SolveInput, &'b Bump) -> Result<PinSplit<'b>, SolveErr> = split_pins;
+    |                -------------------------------------------------------------------   ^^^^^^^^^^ incorrect number of function parameters
+    |                |
+    |                expected due to this
+    |
+    = note: expected fn pointer `for<'a, 'b> fn(&'a SolveInput, &'b Bump) -> Result<_, _>`
+                  found fn item `for<'a> fn(&'a SolveInput) -> Result<_, _> {split_pins}`
+
+error[E0061]: this function takes 1 argument but 2 arguments were supplied
+   --> crates/toolaah-alloc-engine/tests/pins/main.rs:193:28
+    |
+193 |     assert_eq!(plan.lines, split_pins(&i, &bump).expect("direct").kept);
+    |                            ^^^^^^^^^^     ----- unexpected argument #2 of type `&Bump`
+    |
+note: function defined here
+   --> /home/dipen/toolaah-wt/251-cr-041-u1-21/crates/toolaah-alloc-engine/src/pins/mod.rs:26:8
+    |
+ 26 | pub fn split_pins(input: &SolveInput) -> Result<PinSplit, SolveErr> {
+    |        ^^^^^^^^^^
+help: remove the extra argument
+    |
+193 -     assert_eq!(plan.lines, split_pins(&i, &bump).expect("direct").kept);
+193 +     assert_eq!(plan.lines, split_pins(&i).expect("direct").kept);
+    |
+
+Some errors have detailed explanations: E0061, E0308.
+For more information about an error, try `rustc --explain E0061`.
+error[E0061]: this function takes 1 argument but 2 arguments were supplied
+   --> crates/toolaah-alloc-engine/tests/pins/main.rs:205:16
+    |
+205 |     assert_eq!(split_pins(&many_bars, &bump), Err(SolveErr::TooMany(101)));
+    |                ^^^^^^^^^^             ----- unexpected argument #2 of type `&Bump`
+    |
+note: function defined here
+   --> /home/dipen/toolaah-wt/251-cr-041-u1-21/crates/toolaah-alloc-engine/src/pins/mod.rs:26:8
+    |
+ 26 | pub fn split_pins(input: &SolveInput) -> Result<PinSplit, SolveErr> {
+    |        ^^^^^^^^^^
+help: remove the extra argument
+    |
+205 -     assert_eq!(split_pins(&many_bars, &bump), Err(SolveErr::TooMany(101)));
+205 +     assert_eq!(split_pins(&many_bars), Err(SolveErr::TooMany(101)));
+    |
+
+error[E0061]: this function takes 1 argument but 2 arguments were supplied
+   --> crates/toolaah-alloc-engine/tests/pins/main.rs:214:16
+    |
+214 |     assert_eq!(split_pins(&many_pins, &bump), Err(SolveErr::TooMany(101)));
+    |                ^^^^^^^^^^             ----- unexpected argument #2 of type `&Bump`
+    |
+note: function defined here
+   --> /home/dipen/toolaah-wt/251-cr-041-u1-21/crates/toolaah-alloc-engine/src/pins/mod.rs:26:8
+    |
+ 26 | pub fn split_pins(input: &SolveInput) -> Result<PinSplit, SolveErr> {
+    |        ^^^^^^^^^^
+help: remove the extra argument
+    |
+214 -     assert_eq!(split_pins(&many_pins, &bump), Err(SolveErr::TooMany(101)));
+214 +     assert_eq!(split_pins(&many_pins), Err(SolveErr::TooMany(101)));
+    |
+
+error[E0061]: this function takes 1 argument but 2 arguments were supplied
+   --> crates/toolaah-alloc-engine/tests/pins/main.rs:223:16
+    |
+223 |     assert_eq!(split_pins(&overflow, &bump), Err(SolveErr::Infeasible));
+    |                ^^^^^^^^^^            ----- unexpected argument #2 of type `&Bump`
+    |
+note: function defined here
+   --> /home/dipen/toolaah-wt/251-cr-041-u1-21/crates/toolaah-alloc-engine/src/pins/mod.rs:26:8
+    |
+ 26 | pub fn split_pins(input: &SolveInput) -> Result<PinSplit, SolveErr> {
+    |        ^^^^^^^^^^
+help: remove the extra argument
+    |
+223 -     assert_eq!(split_pins(&overflow, &bump), Err(SolveErr::Infeasible));
+223 +     assert_eq!(split_pins(&overflow), Err(SolveErr::Infeasible));
+    |
+
+error[E0061]: this function takes 1 argument but 2 arguments were supplied
+   --> crates/toolaah-alloc-engine/tests/pins/main.rs:226:17
+    |
+226 |     let empty = split_pins(&SolveInput::default(), &bump).expect("empty");
+    |                 ^^^^^^^^^^                         ----- unexpected argument #2 of type `&Bump`
+    |
+note: function defined here
+   --> /home/dipen/toolaah-wt/251-cr-041-u1-21/crates/toolaah-alloc-engine/src/pins/mod.rs:26:8
+    |
+ 26 | pub fn split_pins(input: &SolveInput) -> Result<PinSplit, SolveErr> {
+    |        ^^^^^^^^^^
+help: remove the extra argument
+    |
+226 -     let empty = split_pins(&SolveInput::default(), &bump).expect("empty");
+226 +     let empty = split_pins(&SolveInput::default()).expect("empty");
+    |
+
+error[E0061]: this function takes 1 argument but 2 arguments were supplied
+  --> crates/toolaah-alloc-engine/tests/solve/main.rs:91:14
+   |
+91 |     for t in fifo_order(split.open_trades, &bump) {
+   |              ^^^^^^^^^^                    ----- unexpected argument #2 of type `&Bump`
+   |
+note: expected `&[SolveTrade]`, found `Vec<SolveTrade>`
+  --> crates/toolaah-alloc-engine/tests/solve/main.rs:91:25
+   |
+91 |     for t in fifo_order(split.open_trades, &bump) {
+   |                         ^^^^^^^^^^^^^^^^^
+   = note: expected reference `&[SolveTrade]`
+                 found struct `Vec<SolveTrade>`
+note: function defined here
+  --> /home/dipen/toolaah-wt/251-cr-041-u1-21/crates/toolaah-alloc-engine/src/fifo/mod.rs:11:8
+   |
+11 | pub fn fifo_order(trades: &[SolveTrade]) -> Vec<SolveTrade> {
+   |        ^^^^^^^^^^
+help: consider borrowing here
+   |
+91 |     for t in fifo_order(&split.open_trades, &bump) {
+   |                         +
+help: remove the extra argument
+   |
+91 -     for t in fifo_order(split.open_trades, &bump) {
+91 +     for t in fifo_order(/* &[SolveTrade] */) {
+   |
+
+error[E0061]: this function takes 1 argument but 2 arguments were supplied
+   --> crates/toolaah-alloc-engine/tests/pins/main.rs:237:13
+    |
+237 |     assert!(split_pins(&at_limit, &bump).is_ok());
+    |             ^^^^^^^^^^            ----- unexpected argument #2 of type `&Bump`
+    |
+note: function defined here
+   --> /home/dipen/toolaah-wt/251-cr-041-u1-21/crates/toolaah-alloc-engine/src/pins/mod.rs:26:8
+    |
+ 26 | pub fn split_pins(input: &SolveInput) -> Result<PinSplit, SolveErr> {
+    |        ^^^^^^^^^^
+help: remove the extra argument
+    |
+237 -     assert!(split_pins(&at_limit, &bump).is_ok());
+237 +     assert!(split_pins(&at_limit).is_ok());
+    |
+
+error: could not compile `toolaah-alloc-engine` (test "fifo") due to 13 previous errors
+error[E0061]: this function takes 1 argument but 2 arguments were supplied
+   --> crates/toolaah-alloc-engine/tests/pins/main.rs:268:13
+    |
+268 |     let s = split_pins(&i, &bump);
+    |             ^^^^^^^^^^     ----- unexpected argument #2 of type `&Bump`
+    |
+note: function defined here
+   --> /home/dipen/toolaah-wt/251-cr-041-u1-21/crates/toolaah-alloc-engine/src/pins/mod.rs:26:8
+    |
+ 26 | pub fn split_pins(input: &SolveInput) -> Result<PinSplit, SolveErr> {
+    |        ^^^^^^^^^^
+help: remove the extra argument
+    |
+268 -     let s = split_pins(&i, &bump);
+268 +     let s = split_pins(&i);
+    |
+
+error[E0061]: this function takes 1 argument but 2 arguments were supplied
+   --> crates/toolaah-alloc-engine/tests/pins/main.rs:274:13
+    |
+274 |     let s = split_pins(&ok, &bump).expect("ok");
+    |             ^^^^^^^^^^      ----- unexpected argument #2 of type `&Bump`
+    |
+note: function defined here
+   --> /home/dipen/toolaah-wt/251-cr-041-u1-21/crates/toolaah-alloc-engine/src/pins/mod.rs:26:8
+    |
+ 26 | pub fn split_pins(input: &SolveInput) -> Result<PinSplit, SolveErr> {
+    |        ^^^^^^^^^^
+help: remove the extra argument
+    |
+274 -     let s = split_pins(&ok, &bump).expect("ok");
+274 +     let s = split_pins(&ok).expect("ok");
+    |
+
+error[E0061]: this function takes 1 argument but 2 arguments were supplied
+   --> crates/toolaah-alloc-engine/tests/pins/main.rs:312:21
+    |
+312 |         let first = split_pins(&i, &bump);
+    |                     ^^^^^^^^^^     ----- unexpected argument #2 of type `&Bump`
+    |
+note: function defined here
+   --> /home/dipen/toolaah-wt/251-cr-041-u1-21/crates/toolaah-alloc-engine/src/pins/mod.rs:26:8
+    |
+ 26 | pub fn split_pins(input: &SolveInput) -> Result<PinSplit, SolveErr> {
+    |        ^^^^^^^^^^
+help: remove the extra argument
+    |
+312 -         let first = split_pins(&i, &bump);
+312 +         let first = split_pins(&i);
+    |
+
+error[E0061]: this function takes 1 argument but 2 arguments were supplied
+   --> crates/toolaah-alloc-engine/tests/pins/main.rs:314:34
+    |
+314 |         prop_assert_eq!(&first, &split_pins(&i, &bump));
+    |                                  ^^^^^^^^^^     ----- unexpected argument #2 of type `&Bump`
+    |
+note: function defined here
+   --> /home/dipen/toolaah-wt/251-cr-041-u1-21/crates/toolaah-alloc-engine/src/pins/mod.rs:26:8
+    |
+ 26 | pub fn split_pins(input: &SolveInput) -> Result<PinSplit, SolveErr> {
+    |        ^^^^^^^^^^
+help: remove the extra argument
+    |
+314 -         prop_assert_eq!(&first, &split_pins(&i, &bump));
+314 +         prop_assert_eq!(&first, &split_pins(&i));
+    |
+
+error[E0061]: this function takes 1 argument but 2 arguments were supplied
+   --> crates/toolaah-alloc-engine/tests/pins/main.rs:334:25
+    |
+334 |             let rerun = split_pins(&again, &bump);
+    |                         ^^^^^^^^^^         ----- unexpected argument #2 of type `&Bump`
+    |
+note: function defined here
+   --> /home/dipen/toolaah-wt/251-cr-041-u1-21/crates/toolaah-alloc-engine/src/pins/mod.rs:26:8
+    |
+ 26 | pub fn split_pins(input: &SolveInput) -> Result<PinSplit, SolveErr> {
+    |        ^^^^^^^^^^
+help: remove the extra argument
+    |
+334 -             let rerun = split_pins(&again, &bump);
+334 +             let rerun = split_pins(&again);
+    |
+
+Some errors have detailed explanations: E0061, E0107, E0308.
+error: could not compile `toolaah-alloc-engine` (test "pins") due to 19 previous errors
+Some errors have detailed explanations: E0061, E0432.
+error: could not compile `toolaah-alloc-engine` (test "solve") due to 3 previous errors
+exit: 101
