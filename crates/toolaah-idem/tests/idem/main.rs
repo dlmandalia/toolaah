@@ -1,5 +1,5 @@
-//! U1.4 (M03): `Idem` claim, finish, CAS take-over, sweep and `dup_key` against the in-memory store
-//! (04-lld/00-claim-state.md §1-§3; 03-hld-modules §2 M03).
+//! U1.4 (M03): `Idem` claim, finish, CAS take-over, sweep, `dup_key` and `release_own` (A27) against
+//! the in-memory store (04-lld/00-claim-state.md §1-§3; 04-lld/02-w2-core-bin §1 A27; 03-hld-modules §2 M03).
 
 mod support;
 
@@ -9,13 +9,15 @@ mod idem_m03 {
 
     use tokio::sync::Barrier;
     use toolaah_idem::idem::{
-        CLAIM_ACQUIRE_TIMEOUT, ClaimRow, ClaimState, IdemService, Key, LEASE, LEASE_MARGIN,
-        MAX_ATTEMPTS, MAX_KEY_LEN, SWEEP_LOCK_TIMEOUT, SWEEP_PERIOD, TASK_DEADLINE,
+        CLAIM_ACQUIRE_TIMEOUT, ClaimRow, ClaimState, ClaimStore, IdemService, Key, LEASE,
+        LEASE_MARGIN, MAX_ATTEMPTS, MAX_KEY_LEN, SWEEP_LOCK_TIMEOUT, SWEEP_PERIOD, TASK_DEADLINE,
     };
-    use toolaah_ports::{Claim, Error, ErrorCode, Idem, IstDate, MockTx, Mono, StoredResult, Tx};
+    use toolaah_ports::{
+        Claim, Error, ErrorCode, Idem, IstDate, MockIdem, MockTx, Mono, StoredResult, Tx,
+    };
     use toolaah_types::{CommodityId, Money, PartyId, Qty};
 
-    use crate::support::{Fixture, at, fixture, secs, stored};
+    use crate::support::{Fixture, at, counting_fixture, fixture, secs, stored};
 
     /// Just past the 62.85 s lease, so `lease_until < now` holds.
     const PAST_LEASE: Duration = Duration::from_millis(62_851);
@@ -38,6 +40,21 @@ mod idem_m03 {
 
     fn code<T: std::fmt::Debug>(r: Result<T, Error>) -> ErrorCode {
         r.unwrap_err().code
+    }
+
+    /// The smallest clock step after a release; take-over needs only `lease_until < now`.
+    const TICK: Duration = Duration::from_millis(1);
+
+    fn pairs(list: &[(&str, i32)]) -> Vec<(String, i32)> {
+        list.iter().map(|(k, a)| ((*k).to_owned(), *a)).collect()
+    }
+
+    fn find(f: &Fixture, key: &str) -> ClaimRow {
+        f.store
+            .snapshot()
+            .into_iter()
+            .find(|r| r.key.as_str() == key)
+            .unwrap()
     }
 
     #[tokio::test]
@@ -411,5 +428,221 @@ mod idem_m03 {
     fn idem_service_is_port_object() {
         fn assert_port<T: Idem + 'static>() {}
         assert_port::<IdemService>();
+    }
+
+    /// A27 (a, h): own IN_PROGRESS claims get `lease_until = now`, nothing else changes, and a
+    /// take-over succeeds one tick later instead of after the 62.85 s lease.
+    #[tokio::test]
+    async fn idem_release_own_frees_own_claims() {
+        let f = fixture();
+        f.svc.claim("a", f.clock_now()).await.unwrap();
+        f.svc.claim("b", f.clock_now()).await.unwrap();
+        // An own claim already taken over once, carrying a result, to show no other field moves.
+        let mut seeded = row("c", ClaimState::InProgress, 2, Some(stored(200, "{}")));
+        seeded.lease_until = at(secs(100));
+        f.store.put(seeded);
+        f.clock.advance(secs(5));
+        let now = f.clock_now();
+        let before = f.store.snapshot();
+        f.svc
+            .release_own(&pairs(&[("a", 1), ("b", 1), ("c", 2)]))
+            .await
+            .unwrap();
+        let after = f.store.snapshot();
+        for (b, a) in before.iter().zip(&after) {
+            assert!(a.lease_until <= now, "{}", a.key);
+            assert_eq!(a.lease_until, now);
+            assert_eq!(
+                (a.key, a.state, a.attempt_id, a.attempts, &a.result),
+                (b.key, b.state, b.attempt_id, b.attempts, &b.result)
+            );
+        }
+        // Still inside the original lease: without the release this would be `None`.
+        assert!(now < at(LEASE));
+        f.clock.advance(TICK);
+        assert_eq!(f.svc.cas_takeover("a").await.unwrap(), Some(2));
+        assert_eq!(f.svc.cas_takeover("c").await.unwrap(), Some(3));
+    }
+
+    /// A27 (b): a claim whose `attempt_id` moved on is not touched, nor its new lease.
+    #[tokio::test]
+    async fn idem_release_own_skips_taken_over() {
+        let f = fixture();
+        f.svc.claim("k", f.clock_now()).await.unwrap();
+        f.clock.advance(PAST_LEASE);
+        assert_eq!(f.svc.cas_takeover("k").await.unwrap(), Some(2));
+        let lease = f.clock_now().checked_add(LEASE).unwrap();
+        let before = f.store.snapshot();
+        f.svc.release_own(&pairs(&[("k", 1)])).await.unwrap();
+        assert_eq!(f.store.snapshot(), before);
+        assert_eq!(find(&f, "k").lease_until, lease);
+        assert_eq!(f.svc.cas_takeover("k").await.unwrap(), None);
+    }
+
+    /// A27 (c): DONE, ASKED and FAILED rows are not touched, even with a matching `attempt_id`.
+    #[tokio::test]
+    async fn idem_release_own_skips_finished_rows() {
+        let f = fixture();
+        f.store
+            .put(row("d", ClaimState::Done, 1, Some(stored(200, "{}"))));
+        f.store
+            .put(row("a", ClaimState::Asked, 1, Some(stored(200, "{}"))));
+        f.store
+            .put(row("x", ClaimState::Failed, 3, Some(stored(200, "{}"))));
+        f.clock.advance(secs(5));
+        let before = f.store.snapshot();
+        f.svc
+            .release_own(&pairs(&[("d", 1), ("a", 1), ("x", 3)]))
+            .await
+            .unwrap();
+        assert_eq!(f.store.snapshot(), before);
+        let keys = [("d", 1), ("a", 1), ("x", 3)].map(|(k, a)| (Key::from(k).unwrap(), a));
+        assert_eq!(f.store.release_own(&keys, f.clock_now()).unwrap(), 0);
+        assert_eq!(f.store.snapshot(), before);
+    }
+
+    /// A27 (d): a batch of own, taken-over and unknown keys releases only the own ones.
+    #[tokio::test]
+    async fn idem_release_own_mixed_batch() {
+        let f = fixture();
+        f.svc.claim("moved", f.clock_now()).await.unwrap();
+        f.clock.advance(PAST_LEASE);
+        assert_eq!(f.svc.cas_takeover("moved").await.unwrap(), Some(2));
+        f.svc.claim("own", f.clock_now()).await.unwrap();
+        f.clock.advance(secs(5));
+        let now = f.clock_now();
+        let before = f.store.snapshot();
+        let batch = [("own", 1), ("moved", 1), ("unknown", 1)];
+        f.svc.release_own(&pairs(&batch)).await.unwrap();
+        let mut want = before.clone();
+        for r in &mut want {
+            if r.key.as_str() == "own" {
+                r.lease_until = now;
+            }
+        }
+        assert_eq!(f.store.snapshot(), want);
+        assert_eq!(f.store.snapshot().len(), 2, "unknown key not inserted");
+        // The store reports one row released for the same batch (rows affected).
+        let keys = batch.map(|(k, a)| (Key::from(k).unwrap(), a));
+        assert_eq!(f.store.release_own(&keys, now).unwrap(), 1);
+    }
+
+    /// A27 (e): empty `pairs` is `Ok(())` with no store call.
+    #[tokio::test]
+    async fn idem_release_own_empty_no_store_call() {
+        let f = counting_fixture();
+        f.svc.claim("k", f.clock_now()).await.unwrap();
+        let before = f.store.snapshot();
+        f.svc.release_own(&[]).await.unwrap();
+        assert_eq!(f.counter.releases(), 0);
+        assert_eq!(f.store.snapshot(), before);
+    }
+
+    /// A27 (f): N pairs reach the store as exactly one batched call.
+    #[tokio::test]
+    async fn idem_release_own_one_store_call() {
+        let f = counting_fixture();
+        let t0 = f.clock_now();
+        for k in ["k1", "k2", "k3", "k4"] {
+            f.svc.claim(k, t0).await.unwrap();
+        }
+        f.clock.advance(secs(5));
+        let now = f.clock_now();
+        f.svc
+            .release_own(&pairs(&[("k1", 1), ("k2", 1), ("k3", 1), ("k4", 1)]))
+            .await
+            .unwrap();
+        assert_eq!(f.counter.releases(), 1);
+        assert!(f.store.snapshot().iter().all(|r| r.lease_until == now));
+    }
+
+    /// A27 (g): busy gives `BUSY`, `fail_next(e)` gives exactly `e`; nothing written.
+    #[tokio::test]
+    async fn idem_release_own_store_errors_zero_writes() {
+        let f = fixture();
+        f.svc.claim("k", f.clock_now()).await.unwrap();
+        f.clock.advance(secs(5));
+        let before = f.store.snapshot();
+        f.store.set_busy(true);
+        assert_eq!(
+            code(f.svc.release_own(&pairs(&[("k", 1)])).await),
+            ErrorCode::Busy
+        );
+        f.store.set_busy(false);
+        assert_eq!(f.store.snapshot(), before);
+        let boom = Error::new(ErrorCode::Internal, "store down");
+        f.store.fail_next(boom.clone());
+        assert_eq!(
+            f.svc.release_own(&pairs(&[("k", 1)])).await.unwrap_err(),
+            boom
+        );
+        assert_eq!(f.store.snapshot(), before);
+    }
+
+    /// A27 (i): an empty or over-long key fails the whole batch with `VALIDATION`, no store call.
+    #[tokio::test]
+    async fn idem_release_own_invalid_key_is_validation() {
+        let f = counting_fixture();
+        f.svc.claim("k", f.clock_now()).await.unwrap();
+        f.clock.advance(secs(5));
+        let before = f.store.snapshot();
+        let long = "x".repeat(MAX_KEY_LEN + 1);
+        for bad in ["", long.as_str()] {
+            assert_eq!(
+                code(f.svc.release_own(&pairs(&[("k", 1), (bad, 1)])).await),
+                ErrorCode::Validation
+            );
+        }
+        assert_eq!(f.counter.releases(), 0);
+        assert_eq!(f.store.snapshot(), before);
+    }
+
+    /// A27 is idempotent: the same pairs at the same `now` leave the same rows.
+    #[tokio::test]
+    async fn idem_release_own_idempotent() {
+        let f = fixture();
+        f.svc.claim("k", f.clock_now()).await.unwrap();
+        f.clock.advance(secs(5));
+        let keys = [(Key::from("k").unwrap(), 1)];
+        assert_eq!(f.store.release_own(&keys, f.clock_now()).unwrap(), 1);
+        let once = f.store.snapshot();
+        f.store.release_own(&keys, f.clock_now()).unwrap();
+        assert_eq!(f.store.snapshot(), once);
+        f.svc.release_own(&pairs(&[("k", 1), ("k", 1)])).await.unwrap();
+        assert_eq!(f.store.snapshot(), once);
+    }
+
+    /// A27 (j) fence: after release and take-over, the old attempt cannot finish.
+    #[tokio::test]
+    async fn idem_release_own_fences_old_attempt() {
+        let f = fixture();
+        f.svc.claim("k", f.clock_now()).await.unwrap();
+        f.clock.advance(secs(5));
+        f.svc.release_own(&pairs(&[("k", 1)])).await.unwrap();
+        f.clock.advance(TICK);
+        assert_eq!(f.svc.cas_takeover("k").await.unwrap(), Some(2));
+        let before = f.store.snapshot();
+        assert_eq!(
+            code(f.svc.finish(&mut tx(), "k", 1, stored(200, "{}")).await),
+            ErrorCode::ClaimLeaseLost
+        );
+        assert_eq!(f.store.snapshot(), before);
+        f.svc
+            .finish(&mut tx(), "k", 2, stored(200, "{}"))
+            .await
+            .unwrap();
+        assert_eq!(find(&f, "k").state, ClaimState::Done);
+    }
+
+    /// A27 (k): the generated `MockIdem` carries `release_own` and works through `Arc<dyn Idem>`.
+    #[tokio::test]
+    async fn idem_release_own_mock_port() {
+        let mut mock = MockIdem::new();
+        mock.expect_release_own()
+            .withf(|p: &[(String, i32)]| p == [("k".to_owned(), 1)])
+            .times(1)
+            .returning(|_| Ok(()));
+        let idem: Arc<dyn Idem> = Arc::new(mock);
+        idem.release_own(&pairs(&[("k", 1)])).await.unwrap();
     }
 }
