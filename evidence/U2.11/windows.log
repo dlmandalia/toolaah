@@ -1,0 +1,71 @@
+date: 2026-12-04T14:46:53Z
+os: Microsoft Windows NT 10.0.26300.0 / Microsoft Windows 11 Home Single Language
+shell: Windows PowerShell 5.1.26100.10068 (powershell.exe), native Windows node/npm
+node --version: v24.15.0
+npm --version: 11.12.1
+checkout: 9904886 (factory/134-u2-11-m32-ui), toolaah-ui/ and contracts/ copied to C:\Users\dipen\AppData\Local\Temp\toolaah-134b (npm ci there, so the Linux node_modules in the worktree are not touched)
+cwd: C:\Users\dipen\AppData\Local\Temp\toolaah-134b
+
+PS> npm --prefix toolaah-ui test -- api --reporter=verbose
+
+> toolaah-ui@0.1.0 test
+> vitest run api --reporter=verbose
+
+
+ RUN  v5.1.2 C:/Users/dipen/AppData/Local/Temp/toolaah-134b/toolaah-ui
+
+ ✓ src/api/gen.test.ts > generated OpenAPI types > exposes Problem and TradeCreate 5ms
+ ✓ src/api/sse.test.ts > AT-NFR-2-a: re-allot reaches the caller within budget > delivers an SSE reallot DONE synchronously, before any timer advance 26ms
+ ✓ src/api/sse.test.ts > AT-NFR-2-a: re-allot reaches the caller within budget > with SSE in error, delivers DONE within 250 ms of the server switching to DONE 5ms
+ ✓ src/api/sse.test.ts > AT-FR-22-a: a save's re-allot arrives in order, once each > delivers PENDING v2 then DONE v2 once each, even when DONE v2 is replayed 3ms
+ ✓ src/api/sse.test.ts > ui_sse_poll_fallback_smoke > (a) SSE open, no save: never polls in 5 s 2ms
+ ✓ src/api/sse.test.ts > ui_sse_poll_fallback_smoke > (b) SSE error: polls at a 250 ms cadence 3ms
+ ✓ src/api/sse.test.ts > ui_sse_poll_fallback_smoke > (b) a stream that never opens is polled within one interval 2ms
+ ✓ src/api/sse.test.ts > ui_sse_poll_fallback_smoke > (c) SSE open, save, no event: no poll before 2 s, then every 250 ms 2ms
+ ✓ src/api/sse.test.ts > ui_sse_poll_fallback_smoke > (c) an event within 2 s of the save cancels the silence watch 2ms
+ ✓ src/api/sse.test.ts > ui_sse_poll_fallback_smoke > (c) a poll never starts while one is in flight 2ms
+ ✓ src/api/sse.test.ts > ui_sse_poll_fallback_smoke > (d) a poll returning DONE stops polling 3ms
+ ✓ src/api/sse.test.ts > ui_sse_poll_fallback_smoke > (d) a DONE over SSE stops polling started by an error 2ms
+ ✓ src/api/sse.test.ts > ui_sse_poll_fallback_smoke > (e) SSE errors, then opens and delivers an event: polling stops; a later error polls again 2ms
+ ✓ src/api/sse.test.ts > ui_sse_poll_fallback_smoke > (f) replayed, older and racing updates are not delivered twice or out of order 2ms
+ ✓ src/api/sse.test.ts > ui_sse_poll_fallback_smoke > (g) unsubscribe closes the stream, clears every timer and ignores a fetch in flight 2ms
+ ✓ src/api/sse.test.ts > ui_sse_poll_fallback_smoke > (h) a fetcher 404 / code 1003 gives not_found and stops polling 4ms
+ ✓ src/api/sse.test.ts > ui_sse_poll_fallback_smoke > (h) a code 1003 without a status is not_found too 1ms
+ ✓ src/api/sse.test.ts > ui_sse_poll_fallback_smoke > (h) any other fetcher rejection is poll_failed and retried on the next tick 2ms
+ ✓ src/api/sse.test.ts > ui_sse_poll_fallback_smoke > (i) malformed data gives bad_event and the subscription keeps working 1ms
+ ✓ src/api/sse.test.ts > ui_sse_poll_fallback_smoke > (j) opens /v1/trades/{id}/events, listens for reallot, and never sets Last-Event-ID 4ms
+ ✓ src/api/client.test.ts > AT-FR-1-a > sends a POST and a PATCH through the wrapped client to the server, with no Authorization 16ms
+ ✓ src/api/client.test.ts > AT-FR-10-a > does not retry a stale PATCH, then refetches, diffs and resends with the new ETag and a new key 8ms
+ ✓ src/api/client.test.ts > AT-FR-95-a > marks every write (POST, PATCH, versioned action) with X-Source: ui 3ms
+ ✓ src/api/client.test.ts > ui_api_client_409_smoke > resolves a 2001 end to end, keeping theirs where the user picks it 3ms
+ ✓ src/api/client.test.ts > ui_api_client_409_smoke > maps 2002 to its title and action with exactly one request 2ms
+ ✓ src/api/client.test.ts > ui_api_client_409_smoke > maps 2003 to its title and action with exactly one request 1ms
+ ✓ src/api/client.test.ts > ui_api_client_409_smoke > maps 2005 to its title and action with exactly one request 1ms
+ ✓ src/api/client.test.ts > ui_api_client_409_smoke > retries a 503 BUSY after retry_after_ms and stops after 2 retries 9ms
+ ✓ src/api/client.test.ts > ui_api_client_409_smoke > returns a BUSY that recovers on retry as a success 2ms
+ ✓ src/api/client.test.ts > ui_api_client_409_smoke > retries a network error on a POST with the same Idempotency-Key 1ms
+ ✓ src/api/client.test.ts > ui_api_client_409_smoke > returns a typed network error after 2 retries, and never retries a GET 1ms
+ ✓ src/api/client.test.ts > ui_api_client_409_smoke > does not retry a 428 or a 3001 QUORUM_LOST 1ms
+ ✓ src/api/client.test.ts > ui_api_client_409_smoke > returns a 202 IN_PROGRESS and a replayed 200 as typed results 1ms
+
+ Test Files  3 passed (3)
+      Tests  33 passed (33)
+   Start at  20:17:31
+   Duration  10.76s (environment 93%, transform 5%, import 1%, worker 1%, tests 1%)
+
+exit=0
+
+PS> npm --prefix toolaah-ui run build
+
+> toolaah-ui@0.1.0 build
+> vite build
+
+vite v7.3.8 building client environment for production...
+transforming...
+✓ 28 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                  0.32 kB Γöé gzip:  0.23 kB
+dist/assets/index-D8gIruiX.js  222.60 kB Γöé gzip: 69.33 kB
+✓ built in 3.69s
+exit=0
