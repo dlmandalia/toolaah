@@ -37,8 +37,8 @@ pub struct NoteRecord {
 /// What a settlement hands to `issue`: the 14-field inputs before rounding (FR-127).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct IssueRequest {
-    /// `note.settlement_id`.
-    pub settlement_id: SettlementId,
+    /// `note.settlement_id`; `None` is a note with no settlement row (CR-043).
+    pub settlement_id: Option<SettlementId>,
     /// The settled booking; its invoice issuer picks the series (D-631).
     pub trade: TradeId,
     /// FR-127 party.
@@ -131,6 +131,7 @@ pub trait NoteStore: Send + Sync {
     /// booking_serial, reason, qty, booked_mcx_paise, sqoff_mcx_paise, diff_paise_per_kg,
     /// amount_rupee, direction, source, note_number, status, supersedes_note_id, reverses_note_id)
     /// VALUES (..) RETURNING id`. `record.note.id` and `version` are ignored (identity, default 1).
+    /// A `None` `settlement_id` binds SQL NULL.
     fn note_insert(
         &self,
         tx: &mut Box<dyn Tx>,
@@ -355,7 +356,8 @@ impl<S: NoteStore> Notes<S> {
     }
 
     /// `next_no` for a new series row: Settings seed `last_no + 1` (FR-47), else 1.
-    fn seed_next(&self, issuer: IssuerId, fy: &str, kind: NoteKind) -> Result<i32, Error> {
+    /// Public for M38 settle (U2.27), CR-043.
+    pub fn seed_next(&self, issuer: IssuerId, fy: &str, kind: NoteKind) -> Result<i32, Error> {
         let Some(text) = setting(self.settings.as_ref(), SERIES_SEED_KEY)? else {
             return Ok(1);
         };
@@ -382,7 +384,8 @@ impl<S: NoteStore> Notes<S> {
     }
 
     /// Settings `notes.number_format`, else `{kind}/{fy}/{n}`; it must contain `{n}`.
-    fn number_format(&self) -> Result<String, Error> {
+    /// Public for M38 settle (U2.27), CR-043.
+    pub fn number_format(&self) -> Result<String, Error> {
         let Some(text) = setting(self.settings.as_ref(), NUMBER_FORMAT_KEY)? else {
             return Ok(DEFAULT_NUMBER_FORMAT.to_owned());
         };
@@ -483,7 +486,8 @@ fn base_number(note: &Note, rev: i16) -> Result<String, Error> {
 }
 
 /// Fills `{kind}`, `{fy}` and `{n}` in the number template.
-fn render(format: &str, kind: NoteKind, fy: &str, n: i32) -> String {
+/// Public for M38 settle (U2.27), CR-043.
+pub fn render(format: &str, kind: NoteKind, fy: &str, n: i32) -> String {
     format
         .replace("{kind}", kind_code(kind))
         .replace("{fy}", fy)

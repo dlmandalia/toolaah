@@ -12,8 +12,8 @@ use std::time::Duration;
 
 use async_trait::async_trait;
 use toolaah_notes::note::{
-    IssueRequest, Issued, LockedNote, NoteRecord, NoteStore, Notes, NumberRef, SeriesRow, fy_label,
-    resolve_issuer,
+    DEFAULT_NUMBER_FORMAT, IssueRequest, Issued, LockedNote, NoteRecord, NoteStore, Notes,
+    NumberRef, SeriesRow, fy_label, render, resolve_issuer,
 };
 use toolaah_ports::{
     Clock, Db, Error, ErrorCode, IstDate, Mono, NoteDirection, NoteFilter, NoteId, NoteKind,
@@ -252,8 +252,10 @@ impl NoteStore for FakeStore {
         st.ops.push(format!("note_insert {status}"));
         let t = st.work();
         let n = &record.note;
-        // Partial UNIQUE (settlement_id) WHERE status = 'ISSUED' (not deferrable).
+        // Partial UNIQUE (settlement_id) WHERE status = 'ISSUED' (not deferrable); NULLs are
+        // distinct, so two `None` rows never collide (CR-043).
         if n.status == NoteStatus::Issued
+            && n.settlement_id.is_some()
             && t.notes.iter().any(|r| {
                 r.note.settlement_id == n.settlement_id && r.note.status == NoteStatus::Issued
             })
@@ -562,7 +564,7 @@ fn rig() -> Rig {
 /// AT-FR-127-a golden inputs: 35 kg, booked 153752, sq-off 152739, diff 1013 rupees/kg.
 fn golden(trade: TradeId, settlement: i64, amount_paise: i64) -> IssueRequest {
     IssueRequest {
-        settlement_id: SettlementId::new(settlement),
+        settlement_id: Some(SettlementId::new(settlement)),
         trade,
         party: PartyId::new(11),
         booking_serial: 42,
@@ -1427,4 +1429,70 @@ fn issue_system_source_is_validation() {
     assert_eq!(e.code, ErrorCode::Validation);
     drop(tx);
     assert!(r.store.ops().is_empty());
+}
+
+// ---------------------------------------------------------------- CR-043
+
+impl Rig {
+    /// Issues and commits `req` as given, keeping its `settlement_id`.
+    fn issue_req(&self, req: &IssueRequest) -> Result<NoteRecord, Error> {
+        let mut tx = self.store.tx();
+        let out = run(self.svc.issue(&mut tx, req))?;
+        run(tx.commit())?;
+        match out {
+            Issued::Note(r) => Ok(*r),
+            Issued::NoNote => panic!("expected a note"),
+        }
+    }
+}
+
+#[test]
+fn cr_043_two_null_settlement_issued_notes_both_insert() {
+    let r = rig();
+    let mut req = golden(FUTURE, 0, DN_35455);
+    req.settlement_id = None;
+    let a = r.issue_req(&req).unwrap();
+    let b = r.issue_req(&req).unwrap();
+    assert_eq!(a.note.status, NoteStatus::Issued);
+    assert_eq!(b.note.status, NoteStatus::Issued);
+    assert_ne!(a.note.id, b.note.id);
+    assert_eq!(r.store.tables().notes.len(), 2);
+}
+
+#[test]
+fn cr_043_duplicate_some_settlement_issued_is_rejected() {
+    let r = rig();
+    let req = golden(FUTURE, 5, DN_35455);
+    r.issue_req(&req).unwrap();
+    let e = r.issue_req(&req).unwrap_err();
+    assert_eq!(e.code, ErrorCode::Internal);
+    assert_eq!(r.store.tables().notes.len(), 1);
+}
+
+#[test]
+fn cr_043_settlement_id_copied_through() {
+    let r = rig();
+    for settlement_id in [None, Some(SettlementId::new(9))] {
+        let mut req = golden(FUTURE, 0, CN_35455);
+        req.settlement_id = settlement_id;
+        let rec = r.issue_req(&req).unwrap();
+        assert_eq!(rec.note.settlement_id, settlement_id);
+        assert_eq!(r.store.note(rec.note.id).note.settlement_id, settlement_id);
+    }
+}
+
+#[test]
+fn cr_043_public_series_seam() {
+    assert_eq!(
+        render("{kind}/{fy}/{n}", NoteKind::Cn, "2026-27", 5),
+        "CN/2026-27/5"
+    );
+    let r = rig();
+    assert_eq!(
+        r.svc
+            .seed_next(IssuerId::new(DEFAULT_ISSUER), "26-27", NoteKind::Dn)
+            .unwrap(),
+        1
+    );
+    assert_eq!(r.svc.number_format().unwrap(), DEFAULT_NUMBER_FORMAT);
 }
