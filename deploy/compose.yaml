@@ -1,0 +1,186 @@
+# toolaah production Compose file (U2.14, M33; 03-hld-deploy.md §1-3, 04-lld/02-w2-standby.md §1,
+# ADR-008, ADR-014). One file, all four profiles: primary, local-ai, standby, wa.
+#
+#   docker compose -p toolaah -f deploy/compose.yaml --profile primary --profile local-ai up -d --wait
+#
+# No environment, env_file or variable interpolation (NFR-23, ADR-014): every binary reads
+# /etc/toolaah/site.toml (deploy/site/pc/site.toml, read-only) given by command:, and secrets
+# come from Compose secrets: at /run/secrets/<name> (files in the git-ignored
+# deploy/site/pc/secrets/, layout deploy/site/common/secret-files.toml). Data lives on named
+# volumes only (NFR-15); the only binds are read-only config files. The synchronous standby list
+# is rendered by pg-init from site.toml db.sync_mode, never written here.
+#
+# Images: the digests below are placeholders until the toolaah-* images are built and pushed
+# (evidence/U2.14/defects.md D1). Healthcheck scripts are deploy/healthchecks/ (U1.103).
+
+name: toolaah
+
+services:
+  toolaah-postgres:
+    image: toolaah-postgres@sha256:0000000000000000000000000000000000000000000000000000000000000000
+    profiles: [primary, standby]
+    command: ["--config", "/etc/toolaah/site.toml"]
+    restart: unless-stopped
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./site/pc/site.toml:/etc/toolaah/site.toml:ro
+      - ./pg/postgresql.conf:/etc/toolaah/pg/postgresql.conf:ro
+      - ./pg/pg_hba.conf:/etc/toolaah/pg/pg_hba.conf:ro
+    secrets:
+      - pg_superuser_password
+      - pg_repl_password
+    deploy:
+      resources:
+        limits:
+          memory: 4G
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/check-toolaah-postgres.sh", "--role", "primary"]
+      interval: 10s
+      timeout: 2s
+      retries: 3
+      start_period: 60s
+
+  toolaah-core:
+    image: toolaah-core@sha256:0000000000000000000000000000000000000000000000000000000000000000
+    profiles: [primary]
+    command: ["--config", "/etc/toolaah/site.toml"]
+    restart: unless-stopped
+    stop_grace_period: 40s
+    depends_on:
+      toolaah-postgres:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./site/pc/site.toml:/etc/toolaah/site.toml:ro
+    secrets:
+      - pg_app_password
+      - pg_mon_password
+      - core_bridge_token
+      - sheets_sa.json
+      - smtp_password
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/check-toolaah-core.sh", "--port", "8080"]
+      interval: 10s
+      timeout: 2s
+      retries: 3
+      start_period: 60s
+
+  toolaah-ai-adapter:
+    image: toolaah-ai-adapter@sha256:0000000000000000000000000000000000000000000000000000000000000000
+    profiles: [primary]
+    command: ["--config", "/etc/toolaah/site.toml"]
+    restart: unless-stopped
+    volumes:
+      - ai-cli-home:/home/node
+      - ./site/pc/site.toml:/etc/toolaah/site.toml:ro
+    secrets:
+      - openai_key
+      - codex_auth.json
+      - claude_credentials.json
+    deploy:
+      resources:
+        limits:
+          memory: 1536M
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/check-toolaah-ai-adapter.sh", "--port", "8080"]
+      interval: 10s
+      timeout: 2s
+      retries: 3
+      start_period: 60s
+
+  toolaah-qwen:
+    image: toolaah-qwen@sha256:0000000000000000000000000000000000000000000000000000000000000000
+    profiles: [primary, local-ai]
+    command: ["--config", "/etc/toolaah/site.toml"]
+    restart: unless-stopped
+    volumes:
+      - models:/models
+      - ./site/pc/site.toml:/etc/toolaah/site.toml:ro
+    deploy:
+      resources:
+        limits:
+          memory: 6G
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/check-toolaah-qwen.sh", "--port", "8080"]
+      interval: 10s
+      timeout: 2s
+      retries: 3
+      start_period: 180s
+
+  toolaah-backup:
+    image: toolaah-postgres@sha256:0000000000000000000000000000000000000000000000000000000000000000
+    profiles: [primary]
+    command: ["--config", "/etc/toolaah/site.toml"]
+    restart: unless-stopped
+    volumes:
+      - walarchive:/var/lib/toolaah/walarchive
+      - ./site/pc/site.toml:/etc/toolaah/site.toml:ro
+    secrets:
+      - pg_repl_password
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/check-toolaah-backup.sh", "--archive-dir", "/var/lib/toolaah/walarchive"]
+      interval: 30s
+      timeout: 2s
+      retries: 3
+      start_period: 300s
+
+  toolaah-wa-bridge:
+    image: toolaah-wa-bridge@sha256:0000000000000000000000000000000000000000000000000000000000000000
+    profiles: [wa]
+    command: ["--config", "/etc/toolaah/site.toml"]
+    restart: unless-stopped
+    volumes:
+      - waqueue:/var/lib/toolaah/waqueue
+      - ./site/pc/site.toml:/etc/toolaah/site.toml:ro
+    secrets:
+      - core_bridge_token
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/check-toolaah-wa-bridge.sh", "--queue-dir", "/var/lib/toolaah/waqueue"]
+      interval: 10s
+      timeout: 2s
+      retries: 3
+      start_period: 60s
+
+volumes:
+  pgdata:
+  ai-cli-home:
+  models:
+  walarchive:
+  waqueue:
+
+secrets:
+  pg_app_password:
+    file: ./site/pc/secrets/pg_app_password
+  pg_mon_password:
+    file: ./site/pc/secrets/pg_mon_password
+  pg_repl_password:
+    file: ./site/pc/secrets/pg_repl_password
+  pg_superuser_password:
+    file: ./site/pc/secrets/pg_superuser_password
+  core_bridge_token:
+    file: ./site/pc/secrets/core_bridge_token
+  openai_key:
+    file: ./site/pc/secrets/openai_key
+  codex_auth.json:
+    file: ./site/pc/secrets/codex_auth.json
+  claude_credentials.json:
+    file: ./site/pc/secrets/claude_credentials.json
+  sheets_sa.json:
+    file: ./site/pc/secrets/sheets_sa.json
+  smtp_password:
+    file: ./site/pc/secrets/smtp_password
