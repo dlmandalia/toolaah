@@ -92,7 +92,7 @@ pub trait Ledger: Send + Sync {
     async fn verify_chain(&self) -> Result<EventSeq, Error>;
 }
 
-/// M03 port: claim, finish, CAS take-over, sweep, dup key (03-hld-modules §2 M03; 04-lld/00-claim-state).
+/// M03 port: claim, finish, CAS take-over, sweep, dup key, release own (03-hld-modules §2 M03; 04-lld/00-claim-state).
 #[cfg_attr(feature = "mock", mockall::automock)]
 #[async_trait]
 pub trait Idem: Send + Sync {
@@ -119,6 +119,8 @@ pub trait Idem: Send + Sync {
         premium_paise: Option<Money>,
         trade_day: IstDate,
     ) -> [u8; 32];
+    /// `release_own(pairs)` on shutdown only: for each (key, attempt_id) this process owns, sets `lease_until = now` where the row is IN_PROGRESS and the attempt is still current (owner-checked) (03-hld-modules §2 M03; 04-lld/02-w2-core-bin §1 A27).
+    async fn release_own(&self, pairs: &[(String, i32)]) -> Result<(), Error>;
 }
 
 /// M04 port: `SiteConfig::load` (03-hld-modules §2 M04; 04-lld/02-w2-core-bin §3).

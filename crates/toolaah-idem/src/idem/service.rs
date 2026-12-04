@@ -109,6 +109,20 @@ impl IdemService {
         }
         Ok(count)
     }
+
+    /// `release_own`: empty is a no-op; else every key is checked, then one batched owner-checked
+    /// store call sets `lease_until = now` (04-lld/02-w2-core-bin §1 A27).
+    fn release_now(&self, pairs: &[(String, i32)]) -> Result<(), Error> {
+        if pairs.is_empty() {
+            return Ok(());
+        }
+        let keys = pairs
+            .iter()
+            .map(|(key, attempt_id)| Ok((parse_key(key)?, *attempt_id)))
+            .collect::<Result<Vec<_>, Error>>()?;
+        self.store.release_own(&keys, self.clock.monotonic())?;
+        Ok(())
+    }
 }
 
 /// `dup_key`: SHA-256 over the fixed-width big-endian layout in the module docs, fed field by field
@@ -198,5 +212,17 @@ impl Idem for IdemService {
         trade_day: IstDate,
     ) -> [u8; 32] {
         dup_key_of(party_id, commodity_id, qty, premium_paise, trade_day)
+    }
+
+    fn release_own<'life0, 'life1, 'async_trait>(
+        &'life0 self,
+        pairs: &'life1 [(String, i32)],
+    ) -> PortFuture<'async_trait, ()>
+    where
+        'life0: 'async_trait,
+        'life1: 'async_trait,
+        Self: 'async_trait,
+    {
+        Box::pin(ready(self.release_now(pairs)))
     }
 }

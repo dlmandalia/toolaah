@@ -1,0 +1,154 @@
+date: 2026-12-04T05:29:28Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS (WSL2)
+cargo: cargo 1.100.0 (3acc79c0c 2026-11-05) / rustc 1.100.0 (0ef1bc386 2026-11-09)
+checkout: a6e7f54 + crates/toolaah-idem/tests/idem only (no release_own in the port, store or service yet)
+
+$ cargo test -p toolaah-idem --locked --test idem
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+error[E0407]: method `release_own` is not a member of trait `ClaimStore`
+   --> crates/toolaah-idem/tests/idem/support.rs:109:5
+    |
+109 | /     fn release_own(&self, pairs: &[(Key, i32)], now: Mono) -> Result<u64, StoreError> {
+110 | |         self.release_calls.fetch_add(1, Ordering::SeqCst);
+111 | |         self.inner.release_own(pairs, now)
+112 | |     }
+    | |_____^ not a member of trait `ClaimStore`
+
+error[E0599]: no method named `release_own` found for struct `Arc<MemStore>` in the current scope
+   --> crates/toolaah-idem/tests/idem/support.rs:111:20
+    |
+111 |         self.inner.release_own(pairs, now)
+    |                    ^^^^^^^^^^^ method not found in `Arc<MemStore>`
+
+error[E0599]: no method named `release_own` found for struct `Arc<IdemService>` in the current scope
+   --> crates/toolaah-idem/tests/idem/main.rs:448:14
+    |
+447 |         f.svc
+448 |             .release_own(&pairs(&[("a", 1), ("b", 1), ("c", 2)]))
+    |              ^^^^^^^^^^^ method not found in `Arc<IdemService>`
+
+error[E0599]: no method named `release_own` found for struct `Arc<IdemService>` in the current scope
+   --> crates/toolaah-idem/tests/idem/main.rs:476:15
+    |
+476 |         f.svc.release_own(&pairs(&[("k", 1)])).await.unwrap();
+    |               ^^^^^^^^^^^ method not found in `Arc<IdemService>`
+
+error[E0599]: no method named `release_own` found for struct `Arc<IdemService>` in the current scope
+   --> crates/toolaah-idem/tests/idem/main.rs:495:14
+    |
+494 |         f.svc
+495 |             .release_own(&pairs(&[("d", 1), ("a", 1), ("x", 3)]))
+    |              ^^^^^^^^^^^ method not found in `Arc<IdemService>`
+
+error[E0599]: no method named `release_own` found for struct `Arc<MemStore>` in the current scope
+   --> crates/toolaah-idem/tests/idem/main.rs:500:28
+    |
+500 |         assert_eq!(f.store.release_own(&keys, f.clock_now()).unwrap(), 0);
+    |                            ^^^^^^^^^^^ method not found in `Arc<MemStore>`
+
+error[E0599]: no method named `release_own` found for struct `Arc<IdemService>` in the current scope
+   --> crates/toolaah-idem/tests/idem/main.rs:516:15
+    |
+516 |         f.svc.release_own(&pairs(&batch)).await.unwrap();
+    |               ^^^^^^^^^^^ method not found in `Arc<IdemService>`
+
+error[E0599]: no method named `release_own` found for struct `Arc<MemStore>` in the current scope
+   --> crates/toolaah-idem/tests/idem/main.rs:527:28
+    |
+527 |         assert_eq!(f.store.release_own(&keys, now).unwrap(), 1);
+    |                            ^^^^^^^^^^^ method not found in `Arc<MemStore>`
+
+error[E0599]: no method named `release_own` found for struct `Arc<IdemService>` in the current scope
+   --> crates/toolaah-idem/tests/idem/main.rs:536:15
+    |
+536 |         f.svc.release_own(&[]).await.unwrap();
+    |               ^^^^^^^^^^^ method not found in `Arc<IdemService>`
+
+error[E0599]: no method named `release_own` found for struct `Arc<IdemService>` in the current scope
+   --> crates/toolaah-idem/tests/idem/main.rs:552:14
+    |
+551 |         f.svc
+552 |             .release_own(&pairs(&[("k1", 1), ("k2", 1), ("k3", 1), ("k4", 1)]))
+    |              ^^^^^^^^^^^ method not found in `Arc<IdemService>`
+
+error[E0599]: no method named `release_own` found for struct `Arc<IdemService>` in the current scope
+   --> crates/toolaah-idem/tests/idem/main.rs:568:24
+    |
+568 |             code(f.svc.release_own(&pairs(&[("k", 1)])).await),
+    |                        ^^^^^^^^^^^ method not found in `Arc<IdemService>`
+
+error[E0599]: no method named `release_own` found for struct `Arc<IdemService>` in the current scope
+   --> crates/toolaah-idem/tests/idem/main.rs:576:19
+    |
+576 |             f.svc.release_own(&pairs(&[("k", 1)])).await.unwrap_err(),
+    |                   ^^^^^^^^^^^ method not found in `Arc<IdemService>`
+
+error[E0599]: no method named `release_own` found for struct `Arc<IdemService>` in the current scope
+   --> crates/toolaah-idem/tests/idem/main.rs:592:28
+    |
+592 |                 code(f.svc.release_own(&pairs(&[("k", 1), (bad, 1)])).await),
+    |                            ^^^^^^^^^^^ method not found in `Arc<IdemService>`
+
+error[E0599]: no method named `release_own` found for struct `Arc<MemStore>` in the current scope
+   --> crates/toolaah-idem/tests/idem/main.rs:607:28
+    |
+607 |         assert_eq!(f.store.release_own(&keys, f.clock_now()).unwrap(), 1);
+    |                            ^^^^^^^^^^^ method not found in `Arc<MemStore>`
+
+error[E0599]: no method named `release_own` found for struct `Arc<MemStore>` in the current scope
+   --> crates/toolaah-idem/tests/idem/main.rs:609:17
+    |
+609 |         f.store.release_own(&keys, f.clock_now()).unwrap();
+    |                 ^^^^^^^^^^^ method not found in `Arc<MemStore>`
+
+error[E0599]: no method named `release_own` found for struct `Arc<IdemService>` in the current scope
+   --> crates/toolaah-idem/tests/idem/main.rs:611:15
+    |
+611 |         f.svc.release_own(&pairs(&[("k", 1), ("k", 1)])).await.unwrap();
+    |               ^^^^^^^^^^^ method not found in `Arc<IdemService>`
+
+error[E0599]: no method named `release_own` found for struct `Arc<IdemService>` in the current scope
+   --> crates/toolaah-idem/tests/idem/main.rs:621:15
+    |
+621 |         f.svc.release_own(&pairs(&[("k", 1)])).await.unwrap();
+    |               ^^^^^^^^^^^ method not found in `Arc<IdemService>`
+
+error[E0599]: no method named `expect_release_own` found for struct `MockIdem` in the current scope
+   --> crates/toolaah-idem/tests/idem/main.rs:641:14
+    |
+641 |         mock.expect_release_own()
+    |              ^^^^^^^^^^^^^^^^^^
+    |
+help: there is a method `expect_claim` with a similar name
+    |
+641 -         mock.expect_release_own()
+641 +         mock.expect_claim()
+    |
+
+error[E0599]: no method named `release_own` found for struct `Arc<dyn Idem>` in the current scope
+   --> crates/toolaah-idem/tests/idem/main.rs:646:14
+    |
+646 |         idem.release_own(&pairs(&[("k", 1)])).await.unwrap();
+    |              ^^^^^^^^^^^ method not found in `Arc<dyn Idem>`
+
+warning: unused import: `ClaimStore`
+  --> crates/toolaah-idem/tests/idem/main.rs:12:54
+   |
+12 |         CLAIM_ACQUIRE_TIMEOUT, ClaimRow, ClaimState, ClaimStore, IdemService, Key, LEASE,
+   |                                                      ^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+Some errors have detailed explanations: E0407, E0599.
+For more information about an error, try `rustc --explain E0407`.
+warning: `toolaah-idem` (test "idem") generated 1 warning
+error: could not compile `toolaah-idem` (test "idem") due to 19 previous errors; 1 warning emitted
+exit=101
