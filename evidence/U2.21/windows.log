@@ -1,0 +1,14 @@
+date: 2026-12-04T03:29:52Z
+os: Microsoft Windows NT 10.0.26300.0 / Microsoft Windows 11 Home Single Language
+shell: Windows PowerShell 5.1.26100.10068
+python: Python 3.15.2, jsonschema 4.26.0 (venv in %TEMP%)
+commit: 007d77b
+
+PS> Set-Location C:\toolaah-wt\146-u2-21-m36-golden
+
+PS> python evidence\U2.21\check_corpus.py
+cases: 18 (GC-01a, GC-01b, GC-01c, GC-01d, GC-01e, GC-01f, GC-01g, GC-01h, GC-01i, GC-02a, GC-02b, GC-02c, GC-02d, GC-02e, GC-03a, GC-03b, GC-04a, GC-04b)
+fixtures: 26, ok-outcome schema passes: 26
+index lines: 26, keys matched: 26/26, index = fixture names: True
+cloud-path messages: 12, missing fixtures: 0; distinct bodies: 26
+PASS check_corpus: cases, test ids, fixture keys, schema, index
