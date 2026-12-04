@@ -310,7 +310,8 @@ mod pg {
         let code = err.as_database_error().and_then(|e| e.code()).unwrap();
         assert_eq!(code, "55P03");
 
-        drop(tx);
+        // A dropped sqlx txn rolls back lazily; commit (nothing was written) to end it now.
+        tx.commit().await.unwrap();
         let got: Option<i64> =
             sqlx::query_scalar("select id from bar where id = $1 for update nowait")
                 .bind(id)
