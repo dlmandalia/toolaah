@@ -367,6 +367,7 @@ impl GateModel {
 
     fn lock_order(&self) -> [Lock; 2] {
         match self.variant {
+            Variant::OutboxThenClaim => [Lock::Outbox, Lock::Claim],
             _ => [Lock::Claim, Lock::Outbox],
         }
     }
@@ -598,7 +599,7 @@ impl Model for GateModel {
                 s.gate_open = true;
                 s.gate_version += 1;
                 s.gate_flips += 1;
-                if self.variant == Variant::AutoReleaseOnOpen && false {
+                if self.variant == Variant::AutoReleaseOnOpen {
                     for row in &mut s.rows {
                         if row.state == RowState::HeldGated {
                             GateModel::leave_held(row, RowState::New);
