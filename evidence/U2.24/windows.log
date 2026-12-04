@@ -1,0 +1,20 @@
+STUB RUN (no VPS, no B2)
+date: 2026-12-04T19:44:20Z
+os: Microsoft Windows 11 Home Single Language 10.0.26300 (host) -> WSL2 Ubuntu 24.04.4 LTS
+shell: Windows PowerShell 5.1.26100.10068 (powershell.exe), calling wsl.exe -d Ubuntu
+bash: GNU bash, version 5.2.21(1)-release (x86_64-pc-linux-gnu)
+tools: no pgbackrest, no postgres, no network (stub pgbackrest, psql, pg_isready, sleep in mktemp -d dirs)
+checkout: 78cc452 (factory/147-u2-24-m34-b2), C:\toolaah-wt\147-u2-24-m34-b2
+
+PS C:\toolaah-wt\147-u2-24-m34-b2> wsl -d Ubuntu -- bash -lc "cd /mnt/c/toolaah-wt/147-u2-24-m34-b2; bash ops/backup-run/test.sh"; "exit=$LASTEXITCODE"
+PASS b2_backup_run_pgbackrest_from_the_vps_smoke
+PASS AT-NFR-6-a
+PASS AT-NFR-8-a
+PASS AT-NFR-10-a
+PASS missing_secret_refused
+PASS missing_config_refused
+PASS standby_not_up_refused
+PASS stop_on_failure
+PASS step_selection
+all tests passed
+exit=0
