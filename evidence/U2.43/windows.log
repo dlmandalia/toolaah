@@ -1,0 +1,58 @@
+date: 2026-12-04T08:51:18Z
+os: Microsoft Windows NT 10.0.26300.0 / Microsoft Windows 11 Home Single Language
+shell: Windows PowerShell 5.1.26100.10068
+
+PS> where.exe cargo
+where.exe : INFO: Could not find files for the given pattern(s).
+At line:1 char:1
++ where.exe cargo 2>&1 | Out-String -Stream; "exit=$LASTEXITCODE"
++ ~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (INFO: Could not...ven pattern(s).:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+exit=1
+
+WINDOWS-GAP: no Rust toolchain on Windows host
+(native cargo cannot run; the AC commands run in WSL2 launched from PowerShell, as in evidence/U2.42/windows.log)
+commit: 96a847b (branch factory/165-u2-43-m22-m09 on origin/main 01879ef)
+(cargo 'Compiling'/'Checking' progress lines and manifest warnings are omitted in this log)
+
+PS> wsl.exe -e bash -lc "cd /home/dipen/toolaah-wt/165-u2-43-m22-m09 && CARGO_TARGET_DIR=/home/dipen/.cargo-target/221 cargo check --workspace --locked"
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.46s
+exit=0
+
+PS> wsl.exe -e bash -lc "cd /home/dipen/toolaah-wt/165-u2-43-m22-m09 && CARGO_TARGET_DIR=/home/dipen/.cargo-target/221 cargo test -p toolaah-notify --locked --test client_confirm"
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.22s
+     Running tests/client_confirm/main.rs (/home/dipen/.cargo-target/221/debug/build/toolaah-notify/7ab6d4f43f1aafe6/out/client_confirm-7ab6d4f43f1aafe6)
+
+running 10 tests
+test all_n_numbers_one_handoff_txn ... ok
+test at_fr_73_a ... ok
+test client_sell_confirm_no_payable_line ... ok
+test at_fr_131_a ... ok
+test gold_100gm_body_exact ... ok
+test excl_gst_off_drops_suffix ... ok
+test invalid_input_typed_before_any_call ... ok
+test peti_defaults_and_non_whole_values ... ok
+test s111_body_exact ... ok
+test second_enqueue_same_trade_writes_nothing ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+exit=0
+
+PS> wsl.exe -e bash -lc "cd /home/dipen/toolaah-wt/165-u2-43-m22-m09 && CARGO_TARGET_DIR=/home/dipen/.cargo-target/221 cargo test -p toolaah-trade --locked --test confirm_hook"
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.20s
+     Running tests/confirm_hook/main.rs (/home/dipen/.cargo-target/221/debug/build/toolaah-trade/c85db3da7093e8a3/out/confirm_hook-c85db3da7093e8a3)
+
+running 5 tests
+test no_confirm_if_mcx_missing ... ok
+test at_fr_73_c ... ok
+test no_confirm_if_premium_missing ... ok
+test confirm_once_after_missing_field_booked ... ok
+test supplier_or_incomplete_enqueues_zero ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+exit=0
+
