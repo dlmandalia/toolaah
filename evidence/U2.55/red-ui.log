@@ -1,0 +1,25 @@
+date: 2026-12-04T10:40:06Z
+commit: f5e577a
+
+$ npm test -- pending_delivery
+  4  |  import { PendingDeliveryReport, parseSnapshot } from "../../src/screens/pending_delivery";
+     |                                                        ^
+  5  |  import { PARTY_A, PARTY_B, PRD, commodity, grand, mockRead, ok, problem, row } from "./fixtures";
+  6  |  vi.setConfig({ testTimeout: 3e4 });
+ ❯ TransformPluginContext._formatLog node_modules/vite/dist/node/chunks/config.js:29250:43
+ ❯ TransformPluginContext.error node_modules/vite/dist/node/chunks/config.js:29247:14
+ ❯ normalizeUrl node_modules/vite/dist/node/chunks/config.js:27370:18
+ ❯ node_modules/vite/dist/node/chunks/config.js:27428:32
+ ❯ TransformPluginContext.transform node_modules/vite/dist/node/chunks/config.js:27396:4
+ ❯ EnvironmentPluginContainer.transform node_modules/vite/dist/node/chunks/config.js:29048:14
+ ❯ loadAndTransform node_modules/vite/dist/node/chunks/config.js:22914:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  16:10:08
+   Duration  947ms (environment 99%, worker 1%)
+
+exit=1
