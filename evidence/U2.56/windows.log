@@ -1,0 +1,100 @@
+os: Microsoft Windows NT 10.0.26300.0 (Windows PowerShell 5.1.26100.10068); no Windows-native cargo on this host, so cargo runs in WSL2 launched from the Windows host (powershell.exe -> wsl.exe)
+timestamp: 2026-12-04T15:43:57+00:00
+commit: 5dabe63
+--- command: cargo test -p toolaah-delivery -- carry_settle_ask
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.17s
+running 34 tests
+test expiry::carry_settle_ask_expire_on_fill_binds_trade_text_and_never_commits ... ok
+test expiry::carry_settle_ask_expire_on_fill_sql_exact ... ok
+test expiry::carry_settle_ask_expiry_exclusion_const_exact ... ok
+test hook::carry_settle_ask_hook_already_open_writes_no_outbox_and_no_bump ... ok
+test hook::carry_settle_ask_hook_consecutive_q_no_across_trades ... ok
+test hook::carry_settle_ask_hook_insert_conflict_is_already_open_with_no_outbox ... ok
+test hook::carry_settle_ask_hook_never_stamps_never_commits ... ok
+test hook::carry_settle_ask_hook_opened_series_ask_outbox_order ... ok
+test hook::carry_settle_ask_hook_non_positive_qty_runs_nothing ... ok
+test hook::carry_settle_ask_q_no_format ... ok
+test hook::carry_settle_ask_hook_opened_writes_one_outbox_row ... ok
+test migrations::carry_settle_ask_migration_0210_kind_and_unique_open_index ... ok
+test migrations::carry_settle_ask_migration_0212_index_and_guarded_trigger ... ok
+test paths::carry_settle_ask_no_ask_row_lock_on_any_path ... ok
+test migrations::carry_settle_ask_migration_0213_no_bypass_no_fr162_event ... ok
+test paths::carry_settle_ask_settle_path_matches_adr020_order ... ok
+test migrations::carry_settle_ask_migration_0213_r1_order ... ok
+test paths::carry_settle_ask_paths_ascending_against_lock_order ... ok
+test picks::carry_settle_ask_carry_then_later_short_opens_second_ask_and_event ... ok
+test picks::carry_settle_ask_carry_ui_sequence ... ok
+test picks::carry_settle_ask_claim_done_replays_stored_200_without_tx ... ok
+test picks::carry_settle_ask_carry_wa_sequence_no_stamp_no_note ... ok
+test picks::carry_settle_ask_double_settle_one_note_one_event ... ok
+test picks::carry_settle_ask_settle_ui_exact_sequence ... ok
+test refusals::carry_settle_ask_error_constants ... ok
+test picks::carry_settle_ask_zero_diff_still_stamps_cas_and_appends ... ok
+test picks::carry_settle_ask_settle_wa_exact_sequence ... ok
+test refusals::carry_settle_ask_not_stamped_outcome_is_internal ... ok
+test refusals::carry_settle_ask_refused_cas_zero_rows_rolls_back_stamp_and_note ... ok
+test refusals::carry_settle_ask_refused_ask_not_open ... ok
+test refusals::carry_settle_ask_refused_fill_then_settle_pending_zero ... ok
+test refusals::carry_settle_ask_wa_fence_mismatch_is_claim_lease_lost ... ok
+test refusals::carry_settle_ask_refused_other_key_on_answered_ask ... ok
+test refusals::carry_settle_ask_refused_stamp_false ... ok
+test result: ok. 34 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 6 tests
+test carry_settle_ask_hook::carry_settle_ask_double_tap_keeps_one ... ok
+test carry_settle_ask_hook::carry_settle_ask_fault_commits_nothing ... ok
+test carry_settle_ask_hook::carry_settle_ask_never_stamps ... ok
+test carry_settle_ask_hook::carry_settle_ask_not_called_off_final_short ... ok
+test carry_settle_ask_hook::carry_settle_ask_opened_on_unpriced_trade ... ok
+test carry_settle_ask_hook::carry_settle_ask_opened_on_final_short ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 14 filtered out; finished in 0.00s
+exit: 0
+--- command: cargo test -p toolaah-delivery -- extra_short_settlement
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.12s
+running 6 tests
+test extra_short_settlement_carry_fwd_exact_after ... ok
+test extra_short_settlement_carry_fwd_rejects_non_positive_qty ... ok
+test extra_short_settlement_constants ... ok
+test extra_short_settlement_kinds_match_0212_trigger_literals ... ok
+test extra_short_settlement_price_diff_exact_after ... ok
+test extra_short_settlement_price_diff_rejects_bad_inputs ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit: 0
+--- command: cargo test -p toolaah-notify -- carry_settle_ask
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.14s
+running 7 tests
+test carry_settle_ask_empty_ref_is_validation ... ok
+test carry_settle_ask_four_digit_q_no_kept ... ok
+test carry_settle_ask_empty_q_no_or_unit_is_validation ... ok
+test carry_settle_ask_golden_text ... ok
+test carry_settle_ask_non_positive_qty_is_validation ... ok
+test carry_settle_ask_qty_trimmed_without_float ... ok
+test carry_settle_ask_text_capped_at_4096_bytes ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit: 0
