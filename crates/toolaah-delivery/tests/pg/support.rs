@@ -104,8 +104,10 @@ pub async fn test_db(name: &str) -> Option<TestDb> {
             .await
             .unwrap();
     }
+    // The shared test database can take minutes to hand out a connection under factory load.
     let pool = PgPoolOptions::new()
         .max_connections(6)
+        .acquire_timeout(Duration::from_secs(600))
         .connect_with(opts)
         .await
         .unwrap();

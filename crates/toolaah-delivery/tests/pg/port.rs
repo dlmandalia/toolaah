@@ -12,8 +12,8 @@ use toolaah_ports::{DeliveryService, Error, ErrorCode, Tx, UnitQty, WriteCtx};
 use toolaah_types::{Qty, TradeId};
 
 use crate::support::{
-    DO_DATE, FixedClock, HANDOVER, RecordingLedger, TestDb, aid, alloc, ctx, masters, row,
-    test_db, trade,
+    DO_DATE, FixedClock, HANDOVER, RecordingLedger, TestDb, aid, alloc, ctx, masters, row, test_db,
+    trade,
 };
 
 /// `ExtraShortStore` with no trades; only `lock_trade` is reached.
