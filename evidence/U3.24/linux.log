@@ -1,0 +1,205 @@
+date: 2026-12-04T15:27:28Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 GNU/Linux (Ubuntu 24.04.4 LTS, WSL2)
+git: 537313a on factory/189-u3-24-f3-c
+cargo: cargo 1.100.0 (3acc79c0c 2026-11-05); python3: Python 3.12.3
+
+$ cargo test -p toolaah-notes --features bench --bench settle --locked
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.37s
+     Running benches/settle.rs (/home/dipen/.cargo-target/211/debug/build/toolaah-notes/c4a34ea6877743bf/out/settle-c4a34ea6877743bf)
+test AT-FR-126-a ... ok
+test settle_bench_gate_scripts_exist ... ok
+test settle_bench_records_fields ... ok
+
+self-test: 3 passed; 0 failed
+exit=0
+
+$ python3 -m unittest -v ops/bench/settle/test_latency_gate.py
+test_all_pass_writes_gate_txt (ops.bench.settle.test_latency_gate.GateTest.test_all_pass_writes_gate_txt) ... ok
+test_fail_outage_line_fails (ops.bench.settle.test_latency_gate.GateTest.test_fail_outage_line_fails) ... ok
+test_head_hold_boundary (ops.bench.settle.test_latency_gate.GateTest.test_head_hold_boundary) ... ok
+test_indicative_below_1000 (ops.bench.settle.test_latency_gate.GateTest.test_indicative_below_1000) ... ok
+test_missing_file_exits_2 (ops.bench.settle.test_latency_gate.GateTest.test_missing_file_exits_2) ... ok
+test_missing_rev32_fails (ops.bench.settle.test_latency_gate.GateTest.test_missing_rev32_fails) ... ok
+test_nearest_rank (ops.bench.settle.test_latency_gate.GateTest.test_nearest_rank) ... ok
+test_nine_reps_fails (ops.bench.settle.test_latency_gate.GateTest.test_nine_reps_fails) ... ok
+test_series_hold_boundary (ops.bench.settle.test_latency_gate.GateTest.test_series_hold_boundary) ... ok
+test_three_rts_fails (ops.bench.settle.test_latency_gate.GateTest.test_three_rts_fails) ... ok
+test_txn_boundary (ops.bench.settle.test_latency_gate.GateTest.test_txn_boundary) ... ok
+test_ui_save_boundary (ops.bench.settle.test_latency_gate.GateTest.test_ui_save_boundary) ... ok
+test_under_head_boundary (ops.bench.settle.test_latency_gate.GateTest.test_under_head_boundary) ... ok
+test_usage_exits_2 (ops.bench.settle.test_latency_gate.GateTest.test_usage_exits_2) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 0.152s
+
+OK
+exit=0
+
+$ cargo check --workspace --locked
+warning: unused dependency `tokio`
+  --> crates/toolaah-alloc/Cargo.toml:12:1
+12 | tokio = { workspace = true }
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `tokio`
+warning: unused dependency `toolaah-alloc`
+  --> crates/toolaah-core-bin/Cargo.toml:30:1
+30 | toolaah-alloc = { workspace = true }
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `toolaah-alloc`
+warning: unused dependency `toolaah-delivery`
+  --> crates/toolaah-core-bin/Cargo.toml:36:1
+36 | toolaah-delivery = { workspace = true }
+help: consider removing the dependency on `toolaah-delivery`
+warning: unused dependency `toolaah-do`
+  --> crates/toolaah-core-bin/Cargo.toml:32:1
+32 | toolaah-do = { workspace = true }
+help: consider removing the dependency on `toolaah-do`
+warning: unused dependency `toolaah-docs`
+  --> crates/toolaah-core-bin/Cargo.toml:33:1
+33 | toolaah-docs = { workspace = true }
+help: consider removing the dependency on `toolaah-docs`
+warning: unused dependency `toolaah-excess`
+  --> crates/toolaah-core-bin/Cargo.toml:31:1
+31 | toolaah-excess = { workspace = true }
+help: consider removing the dependency on `toolaah-excess`
+warning: unused dependency `toolaah-pricing`
+  --> crates/toolaah-core-bin/Cargo.toml:26:1
+26 | toolaah-pricing = { workspace = true }
+help: consider removing the dependency on `toolaah-pricing`
+warning: unused dependency `toolaah-settings`
+  --> crates/toolaah-core-bin/Cargo.toml:38:1
+38 | toolaah-settings = { workspace = true }
+help: consider removing the dependency on `toolaah-settings`
+warning: unused dependency `toolaah-stock`
+  --> crates/toolaah-core-bin/Cargo.toml:28:1
+28 | toolaah-stock = { workspace = true }
+help: consider removing the dependency on `toolaah-stock`
+warning: unused dependency `toolaah-trade`
+  --> crates/toolaah-core-bin/Cargo.toml:24:1
+24 | toolaah-trade = { workspace = true }
+help: consider removing the dependency on `toolaah-trade`
+warning: `toolaah-core-bin` (manifest) generated 9 warnings
+warning: unused dependency `arrayvec`
+  --> crates/toolaah-excess/Cargo.toml:11:1
+11 | arrayvec = { workspace = true }
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `arrayvec`
+warning: unused dependency `tokio`
+  --> crates/toolaah-idem/Cargo.toml:12:1
+12 | tokio = { workspace = true }
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `tokio`
+warning: unused dependency `arrayvec`
+  --> crates/toolaah-pricing/Cargo.toml:10:1
+10 | arrayvec = { workspace = true }
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `arrayvec`
+warning: unused dependency `bumpalo`
+  --> crates/toolaah-trade/Cargo.toml:11:1
+11 | bumpalo = { workspace = true }
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `bumpalo`
+warning: unused dependency `arrayvec`
+  --> crates/toolaah-wa-parse/Cargo.toml:10:1
+10 | arrayvec = { workspace = true }
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `arrayvec`
+warning: unused dependency `bumpalo`
+  --> crates/toolaah-wa-parse/Cargo.toml:11:1
+11 | bumpalo = { workspace = true }
+help: consider removing the dependency on `bumpalo`
+warning: `toolaah-wa-parse` (manifest) generated 2 warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3m 51s
+exit=0
+
+$ cargo clippy -p toolaah-notes --features bench --benches --locked -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.48s
+exit=0
+
+$ grep -n disallowed_methods crates/toolaah-notes/benches/settle.rs
+56:#[allow(clippy::disallowed_methods)]
+exit=0
+
+$ bash ops/bench/settle/run.sh --reps 10 --txns-per-rep 20
+    Finished `bench` profile [optimized] target(s) in 8.89s
+     Running benches/settle.rs (/home/dipen/.cargo-target/211/release/build/toolaah-notes/5d4b53882db5b25d/out/settle-5d4b53882db5b25d)
+settle bench: wrote /home/dipen/toolaah-wt/189-u3-24-f3-c/evidence/U3.24/run-linux
+U3.24 settle latency gate: /home/dipen/toolaah-wt/189-u3-24-f3-c/evidence/U3.24/run-linux
+
+stats (ms, nearest-rank):
+under_head_ms:
+  rev32: n=200 p50=0.349 p95=2.295 p99=4.425 (indicative)
+  single: n=200 p50=0.351 p95=2.318 p99=4.863 (indicative)
+  all: n=400 p50=0.350 p95=2.318 p99=4.863 (indicative)
+head_hold_ms:
+  rev32: n=200 p50=10.709 p95=28.021 p99=41.564 (indicative)
+  single: n=200 p50=10.081 p95=31.349 p99=38.468 (indicative)
+  all: n=400 p50=10.578 p95=31.308 p99=40.352 (indicative)
+txn_ms:
+  rev32: n=200 p50=16.356 p95=32.437 p99=48.696 (indicative)
+  single: n=200 p50=15.578 p95=36.214 p99=49.386 (indicative)
+  all: n=400 p50=16.030 p95=36.214 p99=48.975 (indicative)
+series_hold_ms:
+  rev32: n=200 p50=13.444 p95=30.426 p99=46.816 (indicative)
+  single: n=200 p50=12.988 p95=33.882 p99=46.123 (indicative)
+  all: n=400 p50=13.246 p95=33.882 p99=46.816 (indicative)
+ui_save (F17 burst):
+  burst: n=200 p50=118.752 p95=247.492 p99=283.410 (indicative)
+  reallot: n=10 p50=191.611 p95=233.570 p99=233.570 (indicative)
+  settle: n=20 p50=253.904 p95=312.263 p99=327.580 (indicative)
+
+gates:
+PASS under_head_ms rev32 p99 indicative 4.425 <= 5 (n=200)
+PASS under_head_ms single p99 indicative 4.863 <= 5 (n=200)
+PASS under_head_ms all p99 indicative 4.863 <= 5 (n=400)
+PASS head_hold_ms rev32 p99 indicative 41.564 <= 60 (n=200)
+PASS head_hold_ms single p99 indicative 38.468 <= 60 (n=200)
+PASS head_hold_ms all p99 indicative 40.352 <= 60 (n=400)
+PASS txn_ms rev32 p99 indicative 48.696 <= 150 (n=200)
+PASS txn_ms single p99 indicative 49.386 <= 150 (n=200)
+PASS txn_ms all p99 indicative 48.975 <= 150 (n=400)
+PASS series_hold_ms rev32 p99 indicative 46.816 <= 75 (n=200)
+PASS series_hold_ms single p99 indicative 46.123 <= 75 (n=200)
+PASS series_hold_ms all p99 indicative 46.816 <= 75 (n=400)
+PASS under_head_rts == 2 on every row (0 of 400 differ)
+PASS rev32 (32-reversal worst case) present n=200
+PASS ui_save burst p99 indicative 283.410 <= 500 (n=200)
+PASS reps 10 >= 10
+PASS outage: PASS begin_3001_zero_writes
+PASS outage: PASS commit_3006_persisted_retry
+PASS outage: PASS commit_3006_not_persisted_retry
+
+RESULT: PASS
+exit=0
+
+$ python3 ops/bench/settle/latency_gate.py /nonexistent
+latency_gate: /nonexistent/settle.csv: No such file or directory
+exit=2
+
+$ cargo bench -p toolaah-notes --features bench --bench settle --locked -- --bogus
+    Finished `bench` profile [optimized] target(s) in 0.29s
+     Running benches/settle.rs (/home/dipen/.cargo-target/211/release/build/toolaah-notes/5d4b53882db5b25d/out/settle-5d4b53882db5b25d)
+settle bench: unknown flag --bogus
+usage: cargo bench -p toolaah-notes --features bench --bench settle -- --out <dir> [--profile gvps|none] [--reps N] [--txns-per-rep N] [--rtt-p99-ms N] [--fsync-p99-ms N]
+error: bench failed, to rerun pass `-p toolaah-notes --bench settle`
+
+Caused by:
+  process didn't exit successfully: `/home/dipen/.cargo-target/211/release/build/toolaah-notes/5d4b53882db5b25d/out/settle-5d4b53882db5b25d --bogus --bench` (exit status: 2)
+exit=2
+
+$ python3 build-start/check_owned_paths.py
+issues=176 per_wave={0: 12, 1: 111, 2: 24, 3: 29} globs=598 crates=30 seeds=22 declared_handovers=5
+PASS
+exit=0
+
+$ git diff --name-only origin/main...HEAD
+crates/toolaah-notes/benches/settle.rs
+evidence/U3.24/red.log
+ops/bench/settle/README.md
+ops/bench/settle/latency_gate.py
+ops/bench/settle/run.ps1
+ops/bench/settle/run.sh
+ops/bench/settle/test_latency_gate.py
+
+$ git diff origin/main...HEAD -- '*Cargo.toml' Cargo.lock | wc -l
+0
