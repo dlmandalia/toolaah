@@ -61,6 +61,9 @@ on stderr).
 
 `none`: no sleeps (used by the self-test for a fast run).
 
+All injected waits are `std::thread::sleep`, so a busy host adds wake-up jitter to every field.
+`under_head_ms` (2 statements, gate 5 ms) shows it first: run on a quiet host.
+
 ## What runs
 
 - Fakes (in `benches/settle.rs`) implement `SettleStore`, `NoteStore`, `Cutter`, `Db`, `Tx`,

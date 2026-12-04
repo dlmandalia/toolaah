@@ -380,7 +380,8 @@ impl Fields {
 
 // ---------------------------------------------------------------- fakes
 
-/// Every table the fakes count writes to; the first seven are the ones the outage checks read.
+/// Tables whose write counts the outage checks read (the fakes also log `msg_claim`, `series`,
+/// `trade` and `ledger_head` writes).
 const COUNTED: [&str; 7] = [
     "settlement",
     "note",
