@@ -1,0 +1,1342 @@
+//! U2.02 workers (04-lld/02-w2-core-bin §2, §4): restart supervision, sweeper, outbox, holding
+//! (N1, contracts/sql/0020_outbox_holding_lock.sql), reallot, sse_hub, scheduler, ack_gate and the
+//! ingest child supervisor. Queue-backed workers run on M21 `MemStore`; the N1 lock test runs on the
+//! test database and prints `SKIP db` without one.
+// The port `Error` is >= 256 bytes by design (04-lld/00-error-codes §1); mock closures return it.
+#![allow(clippy::result_large_err)]
+
+mod common;
+
+use std::collections::HashMap;
+use std::io::BufRead;
+use std::sync::atomic::{AtomicU32, Ordering};
+use std::sync::{Arc, Mutex};
+use std::time::Duration;
+
+use common::*;
+use sqlx::{Connection, PgConnection, Row};
+use toolaah_clock::{Clock, FakeClock};
+use toolaah_core_bin::app;
+use toolaah_core_bin::state::{
+    AckGate, AppState, BoxFut, Mode, Mon, SseHub, Standby, StateBuilder,
+};
+use toolaah_core_bin::workers::{self, ack_gate, holding, ingest, outbox, reallot, scheduler};
+use toolaah_core_bin::workers::{sse_hub, sweeper};
+use toolaah_outbox::queue::{BACKOFF_CAP, ClaimedRow, Jitter, MemStore, Queue, RowState, backoff};
+use toolaah_ports::*;
+use toolaah_types::OutboxId;
+
+// ---------------------------------------------------------------- helpers
+
+struct NoJitter;
+
+impl Jitter for NoJitter {
+    fn sample(&self, _max: Duration) -> Duration {
+        Duration::ZERO
+    }
+}
+
+fn mem(clock: &Arc<FakeClock>) -> Arc<MemStore> {
+    Arc::new(MemStore::new(clock.clone()))
+}
+
+fn queue(store: &Arc<MemStore>, clock: &Arc<FakeClock>) -> Arc<Queue> {
+    Arc::new(Queue::new(store.clone(), clock.clone(), Arc::new(NoJitter)))
+}
+
+/// A `MockTx` whose commit succeeds, wrapped by `store` so staged rows publish on commit.
+fn tx(store: &MemStore) -> Box<dyn Tx> {
+    let mut inner = MockTx::new();
+    inner.expect_commit().returning(|| Ok(()));
+    store.begin(Box::new(inner))
+}
+
+async fn enqueue(store: &MemStore, q: &Queue, kind: OutboxKind, payload: &str) -> OutboxId {
+    let mut t = tx(store);
+    let id = q.enqueue(&mut t, kind, payload.to_string()).await.unwrap();
+    t.commit().await.unwrap();
+    id
+}
+
+fn row(store: &MemStore, id: OutboxId) -> toolaah_outbox::queue::Row {
+    store
+        .snapshot()
+        .unwrap()
+        .into_iter()
+        .find(|r| r.id == id)
+        .unwrap()
+}
+
+fn state_with(clock: Arc<FakeClock>, f: impl FnOnce(&mut StateBuilder)) -> AppState {
+    let mut b = StateBuilder::new(clock, Arc::new(MockDb::new()), Arc::new(FakeMon::healthy()));
+    f(&mut b);
+    b.build(Mode::Test).unwrap()
+}
+
+/// `Deliver` that records `(kind, payload)` and fails while `fail` is set.
+#[derive(Default)]
+struct Recorder {
+    seen: Mutex<Vec<(String, String)>>,
+    fail: std::sync::atomic::AtomicBool,
+}
+
+impl outbox::Deliver for Recorder {
+    fn deliver<'a>(&'a self, kind: &'a str, payload: &'a str) -> BoxFut<'a, ()> {
+        self.seen
+            .lock()
+            .unwrap()
+            .push((kind.to_string(), payload.to_string()));
+        let fail = self.fail.load(Ordering::SeqCst);
+        Box::pin(async move {
+            if fail {
+                Err(Error::new(ErrorCode::Internal, "delivery failed"))
+            } else {
+                Ok(())
+            }
+        })
+    }
+}
+
+/// SSE hub stand-in that records publishes.
+#[derive(Default)]
+struct SseLog(Mutex<Vec<(String, String, String)>>);
+
+impl SseHub for SseLog {
+    fn publish(&self, topic: &str, event: &str, data: &str) {
+        self.0
+            .lock()
+            .unwrap()
+            .push((topic.into(), event.into(), data.into()));
+    }
+}
+
+// ------------------------------------------------------- restart supervision
+
+#[tokio::test]
+async fn worker_panic_restart_backoff() {
+    // The delay table: 1 s doubling, capped at 30 s.
+    let secs: Vec<u64> = (1..=8)
+        .map(|n| outbox::restart_delay(n).as_secs())
+        .collect();
+    assert_eq!(secs, [1, 2, 4, 8, 16, 30, 30, 30]);
+
+    let clock = clock();
+    let s = test_state(clock.clone());
+    let _ = s.set_ack(Arc::new(OpenAck));
+    set_inputs_good(&s, &clock);
+    // The body panics on its first 4 starts, then ticks clean and idles.
+    let starts = Arc::new(AtomicU32::new(0));
+    let health: Arc<Mutex<Option<outbox::Health>>> = Arc::default();
+    let handle = {
+        let (starts, health, sd) = (starts.clone(), health.clone(), s.shutdown());
+        outbox::supervise(&s, s.shutdown(), "panicky", move |h: outbox::Health| {
+            let n = starts.fetch_add(1, Ordering::SeqCst) + 1;
+            *health.lock().unwrap() = Some(h.clone());
+            let sd = sd.clone();
+            async move {
+                if n <= 4 {
+                    panic!("worker body panic {n}");
+                }
+                h.clean_tick();
+                sd.wait().await;
+            }
+        })
+    };
+    let ready = |s: &AppState, c: &FakeClock| {
+        s.ready.set_quorum_ok_at(c.monotonic());
+        s.is_ready()
+    };
+    settle().await;
+    assert_eq!(starts.load(Ordering::SeqCst), 1);
+    assert!(!ready(&s, &clock), "unhealthy after the panic");
+
+    // Restarts after 1 s, 2 s, 4 s; never earlier.
+    for (n, wait) in [(2, 1000u64), (3, 2000), (4, 4000)] {
+        advance(
+            &clock,
+            Duration::from_millis(wait - 1),
+            Duration::from_millis(wait - 1),
+        )
+        .await;
+        assert_eq!(starts.load(Ordering::SeqCst), n - 1, "not before {wait} ms");
+        assert!(!ready(&s, &clock));
+        advance(&clock, Duration::from_millis(1), Duration::from_millis(1)).await;
+        assert_eq!(
+            starts.load(Ordering::SeqCst),
+            n,
+            "restart {n} after {wait} ms"
+        );
+    }
+    // Fourth panic: next delay 8 s; the fifth start ticks clean.
+    advance(&clock, Duration::from_secs(8), Duration::from_secs(8)).await;
+    assert_eq!(starts.load(Ordering::SeqCst), 5);
+    let h = health.lock().unwrap().clone().unwrap();
+    assert!(h.is_healthy());
+    assert!(ready(&s, &clock), "healthy after one clean tick");
+
+    s.trigger_shutdown();
+    tokio::time::timeout(Duration::from_secs(2), handle)
+        .await
+        .unwrap()
+        .unwrap();
+}
+
+// ----------------------------------------------------------------- sweeper
+
+#[tokio::test]
+async fn sweeper_ticks_every_10s_skip() {
+    let clock = clock();
+    let calls = Arc::new(AtomicU32::new(0));
+    let s = {
+        let calls = calls.clone();
+        state_with(clock.clone(), move |b| {
+            let mut idem = MockIdem::new();
+            idem.expect_sweep().returning(move || {
+                calls.fetch_add(1, Ordering::SeqCst);
+                Ok(0)
+            });
+            b.set_idem(Arc::new(idem));
+        })
+    };
+    let handle = sweeper::spawn(&s, s.shutdown());
+    settle().await;
+    assert_eq!(calls.load(Ordering::SeqCst), 0, "no tick at start");
+    for n in 1..=3 {
+        clock.advance(Duration::from_secs(10));
+        settle().await;
+        assert_eq!(calls.load(Ordering::SeqCst), n);
+    }
+    // A late tick does not catch up: one 35 s jump is one sweep.
+    clock.advance(Duration::from_secs(35));
+    settle().await;
+    assert_eq!(calls.load(Ordering::SeqCst), 4);
+    // The next deadline is the next 10 s boundary (70 s), not 65 + 10 s.
+    clock.advance(Duration::from_secs(5));
+    settle().await;
+    assert_eq!(calls.load(Ordering::SeqCst), 5);
+
+    s.trigger_shutdown();
+    tokio::time::timeout(Duration::from_secs(2), handle)
+        .await
+        .unwrap()
+        .unwrap();
+}
+
+#[tokio::test]
+async fn sweeper_error_is_a_failed_tick() {
+    let clock = clock();
+    let calls = Arc::new(AtomicU32::new(0));
+    let s = {
+        let calls = calls.clone();
+        state_with(clock.clone(), move |b| {
+            let mut idem = MockIdem::new();
+            idem.expect_sweep().returning(move || {
+                calls.fetch_add(1, Ordering::SeqCst);
+                Err(Error::new(ErrorCode::Internal, "lock timeout"))
+            });
+            b.set_idem(Arc::new(idem));
+        })
+    };
+    let handle = sweeper::spawn(&s, s.shutdown());
+    settle().await;
+    for n in 1..=2 {
+        clock.advance(Duration::from_secs(10));
+        settle().await;
+        assert_eq!(calls.load(Ordering::SeqCst), n);
+    }
+    s.trigger_shutdown();
+    tokio::time::timeout(Duration::from_secs(2), handle)
+        .await
+        .unwrap()
+        .unwrap();
+}
+
+// ------------------------------------------------------------------ outbox
+
+#[tokio::test]
+async fn outbox_backoff_and_dead() {
+    // M21's table before jitter: 1, 2, 4 ... capped at 300 s.
+    let table: Vec<u64> = (1..=12).map(|n| backoff(n, &NoJitter).as_secs()).collect();
+    assert_eq!(table, [1, 2, 4, 8, 16, 32, 64, 128, 256, 300, 300, 300]);
+    assert_eq!(BACKOFF_CAP, Duration::from_secs(300));
+
+    // The worker's jitter is deterministic and within the bound.
+    let (a, b) = (outbox::SeqJitter::new(7), outbox::SeqJitter::new(7));
+    let max = Duration::from_millis(1000);
+    for _ in 0..16 {
+        let (x, y) = (a.sample(max), b.sample(max));
+        assert_eq!(x, y);
+        assert!(x <= max);
+    }
+
+    let clock = clock();
+    let s = test_state(clock.clone());
+    let store = mem(&clock);
+    let q = queue(&store, &clock);
+    let deliver = Recorder::default();
+    deliver.fail.store(true, Ordering::SeqCst);
+    let id = enqueue(&store, &q, OutboxKind::Render, r#"{"doc":1}"#).await;
+    let mut batch = Vec::new();
+    // Failures 1..9 back off 1 s doubling (no jitter); the 10th is DEAD.
+    for n in 1..=10u32 {
+        let done = outbox::pass(&q, &deliver, &mut batch, &s.shutdown())
+            .await
+            .unwrap();
+        assert_eq!(done, 1, "attempt {n} picked up");
+        let r = row(&store, id);
+        assert_eq!(r.attempts, n);
+        if n < 10 {
+            assert_eq!(r.state, RowState::New);
+            let wait = r.due_at.unix_micros() - clock.now_utc().unix_micros();
+            assert_eq!(wait, 1_000_000i64 << (n - 1), "backoff after failure {n}");
+            clock.advance(Duration::from_micros(wait as u64));
+        } else {
+            assert_eq!(r.state, RowState::Dead, "DEAD on the 10th failure");
+        }
+    }
+    assert_eq!(
+        outbox::pass(&q, &deliver, &mut batch, &s.shutdown())
+            .await
+            .unwrap(),
+        0
+    );
+
+    // A batch never exceeds 32.
+    deliver.fail.store(false, Ordering::SeqCst);
+    for i in 0..40 {
+        enqueue(
+            &store,
+            &q,
+            OutboxKind::SheetMirror,
+            &format!(r#"{{"n":{i}}}"#),
+        )
+        .await;
+    }
+    let done = outbox::pass(&q, &deliver, &mut batch, &s.shutdown())
+        .await
+        .unwrap();
+    assert_eq!(done, 32);
+    assert!(batch.capacity() >= 32 && batch.len() <= 32);
+    assert_eq!(
+        outbox::pass(&q, &deliver, &mut batch, &s.shutdown())
+            .await
+            .unwrap(),
+        8
+    );
+}
+
+#[tokio::test]
+async fn outbox_wakes_on_notify_and_due_at() {
+    let clock = clock();
+    let s = test_state(clock.clone());
+    let store = mem(&clock);
+    let q = queue(&store, &clock);
+    let deliver = Arc::new(Recorder::default());
+    let handle = outbox::spawn_with(&s, s.shutdown(), q.clone(), deliver.clone());
+    settle().await;
+
+    // NOTIFY: an enqueue wakes the worker with no clock movement.
+    let a = enqueue(&store, &q, OutboxKind::SheetMirror, r#"{"a":1}"#).await;
+    eventually(|| row(&store, a).state == RowState::Done).await;
+    assert_eq!(deliver.seen.lock().unwrap().len(), 1);
+
+    // due_at: a failed row comes back after its 1 s backoff with no NOTIFY.
+    deliver.fail.store(true, Ordering::SeqCst);
+    let b = enqueue(&store, &q, OutboxKind::Digest, r#"{"b":1}"#).await;
+    eventually(|| row(&store, b).attempts == 1).await;
+    deliver.fail.store(false, Ordering::SeqCst);
+    settle().await;
+    assert_eq!(row(&store, b).state, RowState::New);
+    clock.advance(Duration::from_millis(999));
+    settle().await;
+    assert_eq!(row(&store, b).state, RowState::New, "not before due_at");
+    clock.advance(Duration::from_millis(1));
+    eventually(|| row(&store, b).state == RowState::Done).await;
+    assert_eq!(deliver.seen.lock().unwrap().len(), 3);
+
+    // Kinds owned elsewhere are not delivered here.
+    assert!(!outbox::KINDS.contains(&"holding"));
+    assert!(!outbox::KINDS.contains(&"reallot"));
+    assert!(!outbox::KINDS.iter().any(|k| k.starts_with("wa_")));
+
+    s.trigger_shutdown();
+    tokio::time::timeout(Duration::from_secs(2), handle)
+        .await
+        .unwrap()
+        .unwrap();
+}
+
+#[tokio::test]
+async fn outbox_routes_sheet_mirror_to_port() {
+    let clock = clock();
+    let s = state_with(clock.clone(), |b| {
+        let mut sheet = MockSheet::new();
+        sheet
+            .expect_mirror()
+            .withf(|p| p == r#"{"row":1}"#)
+            .times(1)
+            .returning(|_| Ok(()));
+        b.set_sheet(Arc::new(sheet));
+    });
+    let d = outbox::PortDelivery::new(s.ports.clone());
+    use outbox::Deliver;
+    d.deliver("sheet_mirror", r#"{"row":1}"#).await.unwrap();
+    let e = d.deliver("render", "{}").await.unwrap_err();
+    assert_eq!(e.code, ErrorCode::Internal);
+}
+
+// ----------------------------------------------------------------- holding
+
+/// In-memory N1 store: holding rows live in `MemStore`, claims in a map.
+struct MemHolding {
+    store: Arc<MemStore>,
+    claims: Arc<Mutex<HashMap<String, String>>>,
+    clock: Arc<FakeClock>,
+}
+
+struct MemHoldingTx {
+    store: Arc<MemStore>,
+    claims: Arc<Mutex<HashMap<String, String>>>,
+    tx: Box<dyn Tx>,
+}
+
+impl holding::HoldingStore for MemHolding {
+    fn due(&self, limit: usize) -> BoxFut<'_, holding::Due> {
+        let now = self.clock.now_utc();
+        let rows = self.store.snapshot();
+        Box::pin(async move {
+            let rows = rows?;
+            let open: Vec<_> = rows
+                .iter()
+                .filter(|r| r.kind == "holding" && r.state == RowState::New)
+                .collect();
+            Ok(holding::Due {
+                ids: open
+                    .iter()
+                    .filter(|r| r.due_at <= now)
+                    .take(limit)
+                    .map(|r| r.id)
+                    .collect(),
+                next: open.iter().map(|r| r.due_at).filter(|d| *d > now).min(),
+            })
+        })
+    }
+
+    fn begin(&self) -> BoxFut<'_, Box<dyn holding::HoldingTx>> {
+        let t: Box<dyn holding::HoldingTx> = Box::new(MemHoldingTx {
+            store: self.store.clone(),
+            claims: self.claims.clone(),
+            tx: tx(&self.store),
+        });
+        Box::pin(async move { Ok(t) })
+    }
+}
+
+impl holding::HoldingTx for MemHoldingTx {
+    fn read_unlocked(&mut self, id: OutboxId) -> BoxFut<'_, Option<holding::HoldingRow>> {
+        let r = self
+            .store
+            .snapshot()
+            .unwrap()
+            .into_iter()
+            .find(|r| r.id == id);
+        Box::pin(async move {
+            Ok(r.map(|r| {
+                let v: serde_json::Value = serde_json::from_str(&r.payload).unwrap();
+                holding::HoldingRow {
+                    id: r.id,
+                    claim_key: v["claim_key"].as_str().unwrap().to_string(),
+                    payload: r.payload,
+                }
+            }))
+        })
+    }
+
+    fn claim_for_share<'a>(&'a mut self, key: &'a str) -> BoxFut<'a, Option<String>> {
+        let st = self.claims.lock().unwrap().get(key).cloned();
+        Box::pin(async move { Ok(st) })
+    }
+
+    fn lock_new(&mut self, id: OutboxId) -> BoxFut<'_, bool> {
+        let new = self
+            .store
+            .snapshot()
+            .unwrap()
+            .iter()
+            .any(|r| r.id == id && r.state == RowState::New);
+        Box::pin(async move { Ok(new) })
+    }
+
+    fn outbox_tx(&mut self) -> &mut Box<dyn Tx> {
+        &mut self.tx
+    }
+
+    fn commit(self: Box<Self>) -> BoxFut<'static, ()> {
+        Box::pin(async move { self.tx.commit().await })
+    }
+}
+
+fn replies(store: &MemStore) -> usize {
+    store
+        .snapshot()
+        .unwrap()
+        .iter()
+        .filter(|r| r.kind == "wa_reply")
+        .count()
+}
+
+/// AT-FR-11-a: the 45 s holding reply goes out once, and only while the claim is IN_PROGRESS.
+#[tokio::test]
+async fn at_fr_11_a() {
+    let clock = clock();
+    let store = mem(&clock);
+    let q = queue(&store, &clock);
+    let claims: Arc<Mutex<HashMap<String, String>>> = Arc::default();
+    claims
+        .lock()
+        .unwrap()
+        .insert("k1".into(), "IN_PROGRESS".into());
+    claims.lock().unwrap().insert("k2".into(), "DONE".into());
+    let seam = MemHolding {
+        store: store.clone(),
+        claims: claims.clone(),
+        clock: clock.clone(),
+    };
+    let mut t = tx(&store);
+    let busy = q
+        .enqueue_holding(
+            &mut t,
+            r#"{"claim_key":"k1","text":"working on it"}"#.into(),
+            Duration::ZERO,
+        )
+        .await
+        .unwrap();
+    let done = q
+        .enqueue_holding(
+            &mut t,
+            r#"{"claim_key":"k2","text":"working on it"}"#.into(),
+            Duration::ZERO,
+        )
+        .await
+        .unwrap();
+    t.commit().await.unwrap();
+
+    // Not due before 45 s.
+    let p = holding::pass(&seam, &q).await.unwrap();
+    assert_eq!((p.sent, p.left), (0, 0));
+    clock.advance(Duration::from_secs(45));
+
+    let p = holding::pass(&seam, &q).await.unwrap();
+    assert_eq!(p.sent, 1, "IN_PROGRESS: exactly one holding reply");
+    assert_eq!(p.left, 1, "DONE: sends nothing");
+    assert_eq!(replies(&store), 1);
+    assert_eq!(row(&store, busy).state, RowState::Done);
+    assert_eq!(
+        row(&store, done).state,
+        RowState::New,
+        "left for the save txn (F19)"
+    );
+
+    let p = holding::pass(&seam, &q).await.unwrap();
+    assert_eq!(p.sent, 0, "a second pass sends nothing more");
+    assert_eq!(replies(&store), 1);
+}
+
+/// Test-only Postgres N1 store running `holding.rs`'s statements; the M21 writes go to `MemStore`
+/// because the Postgres `OutboxStore` belongs to U2.00.
+struct PgHolding {
+    db: TestDb,
+    store: Arc<MemStore>,
+}
+
+struct PgHoldingTx {
+    conn: PgConnection,
+    tx: Box<dyn Tx>,
+}
+
+fn pg(e: sqlx::Error) -> Error {
+    Error::new(ErrorCode::Internal, e.to_string())
+}
+
+impl holding::HoldingStore for PgHolding {
+    fn due(&self, _limit: usize) -> BoxFut<'_, holding::Due> {
+        Box::pin(async { Ok(holding::Due::default()) })
+    }
+
+    fn begin(&self) -> BoxFut<'_, Box<dyn holding::HoldingTx>> {
+        Box::pin(async move {
+            let mut conn = self.db.connect().await;
+            sqlx::raw_sql("BEGIN")
+                .execute(&mut conn)
+                .await
+                .map_err(pg)?;
+            sqlx::raw_sql(holding::LOCK_TIMEOUT_SQL)
+                .execute(&mut conn)
+                .await
+                .map_err(pg)?;
+            let t: Box<dyn holding::HoldingTx> = Box::new(PgHoldingTx {
+                conn,
+                tx: tx(&self.store),
+            });
+            Ok(t)
+        })
+    }
+}
+
+impl holding::HoldingTx for PgHoldingTx {
+    fn read_unlocked(&mut self, id: OutboxId) -> BoxFut<'_, Option<holding::HoldingRow>> {
+        Box::pin(async move {
+            let r = sqlx::query(holding::READ_SQL)
+                .bind(id.get())
+                .fetch_optional(&mut self.conn)
+                .await
+                .map_err(pg)?;
+            Ok(r.map(|r| holding::HoldingRow {
+                id,
+                claim_key: r.get(0),
+                payload: r.get(1),
+            }))
+        })
+    }
+
+    fn claim_for_share<'a>(&'a mut self, key: &'a str) -> BoxFut<'a, Option<String>> {
+        Box::pin(async move {
+            let r = sqlx::query(holding::CLAIM_SQL)
+                .bind(key)
+                .fetch_optional(&mut self.conn)
+                .await
+                .map_err(pg)?;
+            Ok(r.map(|r| r.get(0)))
+        })
+    }
+
+    fn lock_new(&mut self, id: OutboxId) -> BoxFut<'_, bool> {
+        Box::pin(async move {
+            let r = sqlx::query(holding::LOCK_SQL)
+                .bind(id.get())
+                .fetch_optional(&mut self.conn)
+                .await
+                .map_err(pg)?;
+            Ok(r.is_some())
+        })
+    }
+
+    fn outbox_tx(&mut self) -> &mut Box<dyn Tx> {
+        &mut self.tx
+    }
+
+    fn commit(mut self: Box<Self>) -> BoxFut<'static, ()> {
+        Box::pin(async move {
+            sqlx::raw_sql("COMMIT")
+                .execute(&mut self.conn)
+                .await
+                .map_err(pg)?;
+            self.tx.commit().await
+        })
+    }
+}
+
+/// N1 (contracts/sql/0020): while the step waits on `msg_claim`, it holds no outbox row lock; once
+/// the claim turns DONE it sends nothing.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn holding_lock_order_n1() {
+    let Some(db) = test_db(
+        "holding_n1",
+        &[
+            "0011_msg_claim.sql",
+            "0012_outbox.sql",
+            "0020_outbox_holding_lock.sql",
+        ],
+    )
+    .await
+    else {
+        println!("SKIP db: no test database");
+        return;
+    };
+    let mut c = db.connect().await;
+    sqlx::raw_sql(
+        "INSERT INTO msg_claim (key, state, attempt_id, attempts, lease_until) \
+         VALUES ('k', 'IN_PROGRESS', 1, 1, now() + interval '60 s')",
+    )
+    .execute(&mut c)
+    .await
+    .unwrap();
+    let id: i64 = sqlx::query(
+        "INSERT INTO outbox (kind, payload) VALUES ('holding', '{\"claim_key\":\"k\"}') RETURNING id",
+    )
+    .fetch_one(&mut c)
+    .await
+    .unwrap()
+    .get(0);
+
+    // Session A holds the claim row FOR UPDATE.
+    let mut a = db.connect().await;
+    sqlx::raw_sql("BEGIN; SELECT 1 FROM msg_claim WHERE key = 'k' FOR UPDATE")
+        .execute(&mut a)
+        .await
+        .unwrap();
+
+    let clock = clock();
+    let store = mem(&clock);
+    let q = queue(&store, &clock);
+    let seam = PgHolding {
+        db: db.clone(),
+        store: store.clone(),
+    };
+    let step = tokio::spawn(async move { holding::step(&seam, &q, OutboxId::new(id)).await });
+
+    // Wait (bounded) until the step is blocked on the claim lock.
+    tokio::time::timeout(Duration::from_millis(800), async {
+        loop {
+            let waiting: i64 = sqlx::query(
+                "SELECT count(*) FROM pg_stat_activity WHERE wait_event_type = 'Lock' \
+                 AND query LIKE '%FROM msg_claim%'",
+            )
+            .fetch_one(&mut c)
+            .await
+            .unwrap()
+            .get(0);
+            if waiting > 0 {
+                break;
+            }
+            tokio::task::yield_now().await;
+        }
+    })
+    .await
+    .expect("holding step never blocked on msg_claim");
+
+    // Session B: the outbox row is not locked while the step waits on msg_claim.
+    let mut b = db.connect().await;
+    let mut btx = b.begin().await.unwrap();
+    let got: i64 = sqlx::query("SELECT id FROM outbox WHERE id = $1 FOR UPDATE NOWAIT")
+        .bind(id)
+        .fetch_one(&mut *btx)
+        .await
+        .unwrap()
+        .get(0);
+    assert_eq!(got, id);
+    btx.rollback().await.unwrap();
+
+    // A finishes the claim as DONE; the step then sends nothing.
+    sqlx::raw_sql("UPDATE msg_claim SET state = 'DONE' WHERE key = 'k'; COMMIT")
+        .execute(&mut a)
+        .await
+        .unwrap();
+    let out = tokio::time::timeout(Duration::from_secs(5), step)
+        .await
+        .unwrap()
+        .unwrap()
+        .unwrap();
+    assert_eq!(out, holding::Step::Left);
+    assert_eq!(replies(&store), 0);
+    let state: String = sqlx::query("SELECT state FROM outbox WHERE id = $1")
+        .bind(id)
+        .fetch_one(&mut c)
+        .await
+        .unwrap()
+        .get(0);
+    assert_eq!(state, "NEW", "left for the save txn (F19)");
+
+    drop((a, b, c));
+    db.drop_schema().await;
+}
+
+// ----------------------------------------------------------------- reallot
+
+/// AT-FR-22-a: re-allot coalesces per trade (latest version wins) and publishes once per trade.
+#[tokio::test]
+async fn at_fr_22_a() {
+    let clock = clock();
+    let calls: Arc<Mutex<Vec<(i64, i32)>>> = Arc::default();
+    let s = {
+        let calls = calls.clone();
+        state_with(clock.clone(), move |b| {
+            let mut alloc = MockAllocService::new();
+            alloc.expect_reallot().returning(move |t, v| {
+                calls.lock().unwrap().push((t.get(), v.get()));
+                Ok(())
+            });
+            b.set_alloc_service(Arc::new(alloc));
+        })
+    };
+    let sse = Arc::new(SseLog::default());
+    assert!(s.set_sse(sse.clone()));
+    let store = mem(&clock);
+    let q = queue(&store, &clock);
+    let mut ids = Vec::new();
+    for v in [1, 3, 2] {
+        let p = format!(r#"{{"trade_id":7,"version":{v}}}"#);
+        ids.push(enqueue(&store, &q, OutboxKind::Reallot, &p).await);
+    }
+    let mut batch: Vec<ClaimedRow> = Vec::new();
+    let n = reallot::pass(&s, &q, &mut batch).await.unwrap();
+    assert_eq!(n, 3);
+    assert_eq!(*calls.lock().unwrap(), [(7, 3)], "one call, latest version");
+    assert_eq!(sse.0.lock().unwrap().len(), 1, "one publish");
+    for id in &ids {
+        assert_eq!(row(&store, *id).state, RowState::Done);
+    }
+
+    // Two trades: one call each.
+    calls.lock().unwrap().clear();
+    sse.0.lock().unwrap().clear();
+    for (t, v) in [(8, 1), (9, 4), (8, 2)] {
+        let p = format!(r#"{{"trade_id":{t},"version":{v}}}"#);
+        enqueue(&store, &q, OutboxKind::Reallot, &p).await;
+    }
+    reallot::pass(&s, &q, &mut batch).await.unwrap();
+    let mut got = calls.lock().unwrap().clone();
+    got.sort();
+    assert_eq!(got, [(8, 2), (9, 4)]);
+    assert_eq!(sse.0.lock().unwrap().len(), 2);
+}
+
+#[tokio::test]
+async fn reallot_busy_solver_leaves_rows() {
+    let clock = clock();
+    let s = state_with(clock.clone(), |b| {
+        let mut alloc = MockAllocService::new();
+        alloc.expect_reallot().never();
+        b.set_alloc_service(Arc::new(alloc));
+    });
+    let store = mem(&clock);
+    let q = queue(&store, &clock);
+    let id = enqueue(
+        &store,
+        &q,
+        OutboxKind::Reallot,
+        r#"{"trade_id":1,"version":1}"#,
+    )
+    .await;
+    let held = s.cpu.solver.try_acquire().unwrap();
+    let mut batch = Vec::new();
+    let s2 = s.clone();
+    let q2 = q.clone();
+    let run = tokio::spawn(async move { reallot::pass(&s2, &q2, &mut batch).await });
+    settle().await;
+    advance(&clock, reallot::SOLVER_WAIT, Duration::from_millis(500)).await;
+    tokio::time::timeout(Duration::from_secs(2), run)
+        .await
+        .unwrap()
+        .unwrap()
+        .unwrap();
+    drop(held);
+    let r = row(&store, id);
+    assert_eq!(r.state, RowState::New, "left for retry");
+    assert_eq!(r.attempts, 1);
+}
+
+// ----------------------------------------------------------------- sse_hub
+
+#[tokio::test]
+async fn sse_hub_cap_and_drop() {
+    let hub = sse_hub::Hub::new();
+    let mut subs = Vec::new();
+    for _ in 0..sse_hub::MAX_CLIENTS {
+        subs.push(hub.subscribe("t7").unwrap());
+    }
+    assert_eq!(sse_hub::MAX_CLIENTS, 32);
+    let refused = hub.subscribe("t7").err().expect("client 33 refused");
+    assert_eq!(refused.code, ErrorCode::Busy);
+    // Dropping a client frees its slot.
+    subs.truncate(2);
+    assert_eq!(hub.clients(), 2);
+    let (mut slow, mut fast) = (subs.remove(0), subs.remove(0));
+
+    for i in 1..=9 {
+        hub.publish("t7", "reallot", &format!("{{\"n\":{i}}}"));
+        let got = fast.try_recv().expect("fast client gets every event");
+        assert_eq!(got.data, format!("{{\"n\":{i}}}"));
+    }
+    let mut queued = 0;
+    while let Some(e) = slow.try_recv() {
+        queued += 1;
+        assert_ne!(
+            e.data, "{\"n\":9}",
+            "the 9th is dropped for the full client"
+        );
+    }
+    assert_eq!(queued, sse_hub::CLIENT_QUEUE);
+    assert_eq!(sse_hub::CLIENT_QUEUE, 8);
+    // Another topic is not delivered.
+    hub.publish("t8", "reallot", "{}");
+    assert!(fast.try_recv().is_none());
+    assert_eq!(sse_hub::HEARTBEAT, Duration::from_secs(15));
+    assert_eq!(sse_hub::RETRY_MS, 2000);
+}
+
+// --------------------------------------------------------------- scheduler
+
+struct CountGc(AtomicU32);
+
+impl scheduler::AssetGc for CountGc {
+    fn run(&self) -> BoxFut<'_, u64> {
+        self.0.fetch_add(1, Ordering::SeqCst);
+        Box::pin(async { Ok(0) })
+    }
+}
+
+#[tokio::test]
+async fn scheduler_slots_once_no_burst() {
+    // START is 2027-01-15 08:00 UTC = 13:30 IST; recon is due 23:30 IST, 10 h later.
+    let clock = clock();
+    let recon_calls = Arc::new(AtomicU32::new(0));
+    let s = {
+        let n = recon_calls.clone();
+        state_with(clock.clone(), move |b| {
+            let mut r = MockRecon::new();
+            r.expect_nightly().returning(move || {
+                n.fetch_add(1, Ordering::SeqCst);
+                Ok(Vec::new())
+            });
+            b.set_recon(Arc::new(r));
+        })
+    };
+    let gc = Arc::new(CountGc(AtomicU32::new(0)));
+    let mut jobs = scheduler::Jobs::from_state(&s);
+    jobs.asset_gc = Some(gc.clone());
+    let handle = scheduler::spawn_with(&s, s.shutdown(), jobs);
+    settle().await;
+    clock.advance(Duration::from_secs(10 * 3600 - 1));
+    settle().await;
+    assert_eq!(recon_calls.load(Ordering::SeqCst), 0);
+    clock.advance(Duration::from_secs(1));
+    settle().await;
+    assert_eq!(
+        recon_calls.load(Ordering::SeqCst),
+        1,
+        "nightly recon at 23:30 IST"
+    );
+    // Three days in one jump: one run covers the missed window.
+    clock.advance(Duration::from_secs(3 * 86_400));
+    settle().await;
+    assert_eq!(recon_calls.load(Ordering::SeqCst), 2, "no burst");
+    assert_eq!(
+        gc.0.load(Ordering::SeqCst),
+        1,
+        "asset gc once for the window"
+    );
+    s.trigger_shutdown();
+    tokio::time::timeout(Duration::from_secs(2), handle)
+        .await
+        .unwrap()
+        .unwrap();
+}
+
+// ---------------------------------------------------------------- ack_gate
+
+/// Scripted `pg_stat_replication`; counts reads.
+#[derive(Default)]
+struct FakeRepl {
+    rows: Mutex<Vec<Standby>>,
+    down: std::sync::atomic::AtomicBool,
+    reads: AtomicU32,
+}
+
+impl FakeRepl {
+    fn set(&self, streaming: bool, flush: u64, lag: u64) {
+        *self.rows.lock().unwrap() = vec![Standby {
+            name: "vps".into(),
+            streaming,
+            flush_lsn: flush,
+            flush_lag_ms: Some(lag),
+        }];
+    }
+}
+
+impl Mon for FakeRepl {
+    fn fence_probe(&self) -> BoxFut<'_, toolaah_core_bin::state::FenceProbe> {
+        Box::pin(async { Err(Error::new(ErrorCode::Internal, "unused")) })
+    }
+
+    fn current_wal_lsn(&self) -> BoxFut<'_, u64> {
+        Box::pin(async { Ok(0) })
+    }
+
+    fn standbys(&self) -> BoxFut<'_, Vec<Standby>> {
+        self.reads.fetch_add(1, Ordering::SeqCst);
+        let rows = self.rows.lock().unwrap().clone();
+        let down = self.down.load(Ordering::SeqCst);
+        Box::pin(async move {
+            if down {
+                Err(Error::new(ErrorCode::Internal, "mon connection lost"))
+            } else {
+                Ok(rows)
+            }
+        })
+    }
+}
+
+fn gate(
+    s: &AppState,
+    clock: &Arc<FakeClock>,
+    repl: &Arc<FakeRepl>,
+    mode: ack_gate::SyncMode,
+) -> Arc<ack_gate::Gate> {
+    Arc::new(ack_gate::Gate::new(
+        repl.clone(),
+        clock.clone(),
+        s.ready.clone(),
+        mode,
+        vec!["vps".into()],
+    ))
+}
+
+/// AT-NFR-8-a: an UNKNOWN/startup ack waits for the standby flush; stale or missing quorum is
+/// 3001 and never falls back to async.
+#[tokio::test]
+async fn at_nfr_8_a() {
+    let clock = clock();
+    let s = test_state(clock.clone());
+    let repl = Arc::new(FakeRepl::default());
+    repl.set(true, 100, 0);
+    let g = gate(&s, &clock, &repl, ack_gate::SyncMode::Vps);
+    let run = tokio::spawn(g.clone().run(s.shutdown()));
+    settle().await;
+    assert_eq!(repl.reads.load(Ordering::SeqCst), 1, "first read at start");
+    assert!(g.fresh());
+    assert_eq!(g.last_read(), Some(clock.monotonic()));
+
+    // Poll interval: 500 ms idle.
+    clock.advance(Duration::from_millis(400));
+    settle().await;
+    assert_eq!(repl.reads.load(Ordering::SeqCst), 1);
+    clock.advance(Duration::from_millis(100));
+    settle().await;
+    assert_eq!(repl.reads.load(Ordering::SeqCst), 2);
+
+    // wait(lsn) stays pending while flush < lsn; polls every 100 ms while it waits.
+    let w = {
+        let g = g.clone();
+        tokio::spawn(async move { g.wait(250).await })
+    };
+    settle().await;
+    assert!(!w.is_finished());
+    clock.advance(Duration::from_millis(100));
+    settle().await;
+    assert_eq!(
+        repl.reads.load(Ordering::SeqCst),
+        3,
+        "100 ms while a row waits"
+    );
+    assert!(!w.is_finished(), "flush 100 < 250");
+    repl.set(true, 250, 0);
+    clock.advance(Duration::from_millis(100));
+    settle().await;
+    tokio::time::timeout(Duration::from_secs(2), w)
+        .await
+        .unwrap()
+        .unwrap()
+        .unwrap();
+    // Back to 500 ms once nothing waits.
+    let before = repl.reads.load(Ordering::SeqCst);
+    clock.advance(Duration::from_millis(400));
+    settle().await;
+    assert_eq!(repl.reads.load(Ordering::SeqCst), before);
+
+    // Lag > 50 ms is stale: 3001.
+    repl.set(true, 1000, 51);
+    clock.advance(Duration::from_millis(100));
+    settle().await;
+    assert!(!g.fresh());
+    assert_eq!(g.wait(10).await.unwrap_err().code, ErrorCode::QuorumLost);
+
+    // No fresh read for more than 1 s: 3001, and a waiter is released with 3001.
+    repl.set(true, 1000, 0);
+    clock.advance(Duration::from_millis(500));
+    settle().await;
+    assert!(g.fresh());
+    repl.down.store(true, Ordering::SeqCst);
+    let w = {
+        let g = g.clone();
+        tokio::spawn(async move { g.wait(5000).await })
+    };
+    advance(
+        &clock,
+        Duration::from_millis(1100),
+        Duration::from_millis(100),
+    )
+    .await;
+    assert!(!g.fresh());
+    let e = tokio::time::timeout(Duration::from_secs(2), w)
+        .await
+        .unwrap()
+        .unwrap()
+        .unwrap_err();
+    assert_eq!(e.code, ErrorCode::QuorumLost);
+    s.trigger_shutdown();
+    tokio::time::timeout(Duration::from_secs(2), run)
+        .await
+        .unwrap()
+        .unwrap();
+
+    // vps with no standby never succeeds: no async fallback.
+    let clock = common::clock();
+    let s = test_state(clock.clone());
+    let none = Arc::new(FakeRepl::default());
+    let g = gate(&s, &clock, &none, ack_gate::SyncMode::Vps);
+    let run = tokio::spawn(g.clone().run(s.shutdown()));
+    for _ in 0..5 {
+        advance(
+            &clock,
+            Duration::from_millis(500),
+            Duration::from_millis(100),
+        )
+        .await;
+        assert_eq!(g.wait(0).await.unwrap_err().code, ErrorCode::QuorumLost);
+    }
+    assert!(!g.fresh());
+    s.trigger_shutdown();
+    run.await.unwrap();
+
+    // Needed standbys by mode: async 0, vps 1, any1/any2 refused.
+    assert_eq!(ack_gate::SyncMode::Async.needed(), Some(0));
+    assert_eq!(ack_gate::SyncMode::Vps.needed(), Some(1));
+    assert_eq!(ack_gate::SyncMode::Any1.needed(), None);
+    assert_eq!(ack_gate::SyncMode::Any2.needed(), None);
+    let clock = common::clock();
+    let s = test_state(clock.clone());
+    let any = gate(&s, &clock, &repl, ack_gate::SyncMode::Any1);
+    repl.down.store(false, Ordering::SeqCst);
+    any.poll_once().await;
+    assert_eq!(any.wait(0).await.unwrap_err().code, ErrorCode::QuorumLost);
+}
+
+#[tokio::test]
+async fn ack_gate_fills_slot_and_readiness() {
+    let clock = clock();
+    let repl = Arc::new(FakeRepl::default());
+    repl.set(true, 0x5000, 3);
+    let mut b = StateBuilder::new(clock.clone(), Arc::new(MockDb::new()), repl.clone());
+    b.set_read(Arc::new(MockRead::new()));
+    let s = b.build(Mode::Test).unwrap();
+    s.ready.set_db_ok(true);
+    s.ready.set_standbys_needed(1);
+    let handle = ack_gate::spawn(&s, s.shutdown());
+    settle().await;
+    assert!(s.is_ready(), "fresh read fills the ack slot and readiness");
+    s.ack_wait(0x4000).await.unwrap();
+    s.trigger_shutdown();
+    tokio::time::timeout(Duration::from_secs(2), handle)
+        .await
+        .unwrap()
+        .unwrap();
+}
+
+// ------------------------------------------------------------------ ingest
+
+/// Test-only framing: one request line of hex bytes; the child answers `DOC <line>`; any other
+/// line (the test harness banner) is skipped.
+struct LineCodec;
+
+impl ingest::ChildCodec for LineCodec {
+    fn encode(&self, file: &[u8]) -> Vec<u8> {
+        let mut out: Vec<u8> = file
+            .iter()
+            .flat_map(|b| format!("{b:02x}").into_bytes())
+            .collect();
+        out.push(b'\n');
+        out
+    }
+
+    fn decode(&self, buf: &mut Vec<u8>) -> Option<Result<DocExtract, Error>> {
+        while let Some(end) = buf.iter().position(|b| *b == b'\n') {
+            let line: Vec<u8> = buf.drain(..=end).collect();
+            let line = String::from_utf8_lossy(&line);
+            if let Some(rest) = line.trim_end().strip_prefix("DOC ") {
+                let mut d = DocExtract::default();
+                d.invoice_no = Some(rest.to_string());
+                return Some(Ok(d));
+            }
+        }
+        None
+    }
+}
+
+/// The stub child: this test binary re-run with `ingest_stub_child stubmode_<mode>`. Outside a
+/// stub run it does nothing.
+#[test]
+fn ingest_stub_child() {
+    let Some(mode) = std::env::args().find_map(|a| a.strip_prefix("stubmode_").map(String::from))
+    else {
+        return;
+    };
+    if mode == "exit" {
+        std::process::exit(3);
+    }
+    for line in std::io::stdin().lock().lines() {
+        let Ok(line) = line else { break };
+        match mode.as_str() {
+            "echo" => println!("DOC {line}"),
+            "once" => {
+                println!("DOC {line}");
+                std::process::exit(0);
+            }
+            _ => {} // "hang": never answers
+        }
+    }
+}
+
+fn stub(mode: &str) -> ingest::ChildCommand {
+    ingest::ChildCommand::new(
+        std::env::current_exe().unwrap(),
+        [
+            "ingest_stub_child",
+            &format!("stubmode_{mode}"),
+            "--exact",
+            "--nocapture",
+            "--test-threads=1",
+            "-q",
+        ]
+        .map(String::from),
+    )
+}
+
+fn ai(times: usize) -> Arc<MockAiAdapter> {
+    let mut m = MockAiAdapter::new();
+    m.expect_extract()
+        .times(times)
+        .returning(|_| Ok(ExtractResponse::new(ExtractStatus::Ok, 5, 0)));
+    Arc::new(m)
+}
+
+fn supervisor(
+    mode: &str,
+    clock: &Arc<FakeClock>,
+    ai: Arc<MockAiAdapter>,
+) -> Arc<ingest::Supervisor> {
+    Arc::new(ingest::Supervisor::new(
+        stub(mode),
+        Arc::new(LineCodec),
+        clock.clone(),
+        ai,
+    ))
+}
+
+/// AT-FR-63-a: the warm ingest child answers; a hung child is killed at 3 s and the request falls
+/// back to AI; an exited child is respawned before the next request.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn at_fr_63_a() {
+    // Warm child answers with the parsed DocExtract.
+    let clock = clock();
+    let s = test_state(clock.clone());
+    let sup = supervisor("echo", &clock, ai(0));
+    let run = sup.clone().run(s.shutdown());
+    let got = sup
+        .doc_extract(b"\x01\xab", ExtractRequest::default())
+        .await
+        .unwrap();
+    match got {
+        ingest::Extracted::Child(d) => assert_eq!(d.invoice_no.as_deref(), Some("01ab")),
+        other => panic!("expected the child's answer, got {other:?}"),
+    }
+    assert_eq!((sup.spawns(), sup.kills()), (1, 0));
+    s.trigger_shutdown();
+    tokio::time::timeout(Duration::from_secs(2), run)
+        .await
+        .unwrap()
+        .unwrap();
+
+    // A child that never answers: killed after 3 s, respawned, served by the AI adapter.
+    let wall = tokio::time::Instant::now();
+    let clock = common::clock();
+    let s = test_state(clock.clone());
+    let sup = supervisor("hang", &clock, ai(1));
+    let run = sup.clone().run(s.shutdown());
+    let req = {
+        let sup = sup.clone();
+        tokio::spawn(async move { sup.doc_extract(b"x", ExtractRequest::default()).await })
+    };
+    eventually(|| sup.in_flight()).await;
+    clock.advance(ingest::KILL_AFTER - Duration::from_millis(1));
+    tokio::task::yield_now().await;
+    assert!(!req.is_finished(), "not killed before 3 s");
+    clock.advance(Duration::from_millis(1));
+    let got = tokio::time::timeout(Duration::from_secs(2), req)
+        .await
+        .unwrap()
+        .unwrap()
+        .unwrap();
+    assert!(matches!(got, ingest::Extracted::Ai(_)), "{got:?}");
+    assert_eq!(sup.kills(), 1, "one kill");
+    assert_eq!(sup.spawns(), 2, "one respawn");
+    assert_eq!(sup.fallbacks(), 1, "exactly one AI call");
+    assert!(
+        wall.elapsed() < Duration::from_secs(1),
+        "{:?}",
+        wall.elapsed()
+    );
+    s.trigger_shutdown();
+    tokio::time::timeout(Duration::from_secs(2), run)
+        .await
+        .unwrap()
+        .unwrap();
+
+    // A child that exits is respawned before the next request.
+    let clock = common::clock();
+    let s = test_state(clock.clone());
+    let sup = supervisor("once", &clock, ai(0));
+    let run = sup.clone().run(s.shutdown());
+    for n in 1..=2u32 {
+        let got = sup
+            .doc_extract(b"\x02", ExtractRequest::default())
+            .await
+            .unwrap();
+        assert!(
+            matches!(got, ingest::Extracted::Child(_)),
+            "request {n}: {got:?}"
+        );
+        eventually(|| sup.spawns() == n + 1).await;
+    }
+    assert_eq!(sup.kills(), 0);
+    s.trigger_shutdown();
+    tokio::time::timeout(Duration::from_secs(2), run)
+        .await
+        .unwrap()
+        .unwrap();
+}
+
+// ------------------------------------------------------------------- smoke
+
+#[tokio::test]
+async fn core_bin_workers_incl_ingest_child_super_smoke() {
+    assert_eq!(
+        workers::MODULES,
+        [
+            "outbox",
+            "sweeper",
+            "reallot",
+            "sse_hub",
+            "scheduler",
+            "ack_gate",
+            "holding",
+            "ingest"
+        ]
+    );
+    let clock = clock();
+    let mut b = StateBuilder::new(
+        clock.clone(),
+        Arc::new(MockDb::new()),
+        Arc::new(FakeMon::healthy()),
+    );
+    fill_except(&mut b, "");
+    let s = b.build(Mode::Test).unwrap();
+    let handles = app::spawn_all(&s);
+    assert_eq!(handles.len(), workers::MODULES.len());
+    settle().await;
+    advance(&clock, Duration::from_secs(1), Duration::from_millis(100)).await;
+    assert!(
+        handles.iter().all(|h| !h.is_finished()),
+        "workers run until shutdown"
+    );
+    s.trigger_shutdown();
+    let wall = tokio::time::Instant::now();
+    tokio::time::timeout(Duration::from_secs(2), async {
+        for h in handles {
+            h.await.unwrap();
+        }
+    })
+    .await
+    .expect("every worker stops within 2 s of shutdown");
+    assert!(wall.elapsed() < Duration::from_secs(2));
+}

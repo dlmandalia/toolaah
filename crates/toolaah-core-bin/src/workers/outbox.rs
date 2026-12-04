@@ -1,2 +1,349 @@
 //! ORDER: 10
-//! Worker `outbox`. Seed created by U0.9; owned by U2.02.
+//! Worker `outbox`: delivers `render`, `vault_deliver`, `sheet_mirror`, `digest` and `reminder` rows
+//! (04-lld/02-w2-core-bin §2 `outbox`, §4 "outbox wake"; contracts/sql/0012_outbox.sql).
+//!
+//! - **Trigger.** M21 `Queue::next_batch`: the in-process NOTIFY is armed before each claim (F11),
+//!   else `Clock::sleep_until` the earliest `due_at`. NOTIFY is only a wake-up; the table is the truth.
+//! - **DB class.** outbox+sweep, through the M21 queue. Each claim takes at most 32 due rows
+//!   `FOR UPDATE SKIP LOCKED` and commits before any port is called, so no connection is held while
+//!   rendering, mailing or writing Sheets.
+//! - **Concurrency.** One loop, one batch at a time.
+//! - **Contract.** Success is `Queue::complete`; failure is `Queue::fail` (backoff 1 s doubling to
+//!   5 min plus jitter, `DEAD` after 10). The SQL and backoff rules are M21's; none is copied here.
+//!   `holding` and `reallot` rows belong to their own workers and `wa_*` rows to the bridge long-poll
+//!   (U2.08): the queue handed to [`spawn_with`] must claim only [`KINDS`]. A row of another kind is
+//!   left to its claim lease.
+//!
+//! This file also holds the restart supervisor every worker runs under ([`supervise`]): a panicking
+//! body restarts after 1 s doubling to 30 s on `Clock`, and the worker counts as unhealthy for
+//! `/readyz` from the panic until its first clean tick.
+//!
+//! On this base no Postgres `OutboxStore` exists (U2.00), so the registered [`spawn`] idles until
+//! shutdown; U2.00 builds the queue from `PgDb::outbox()` and calls [`spawn_with`].
+#![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
+// The port `Error` is >= 256 bytes by design (04-lld/00-error-codes §1).
+#![allow(clippy::result_large_err)]
+
+use std::future::Future;
+use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, Ordering};
+use std::sync::{Arc, Mutex, PoisonError, Weak};
+use std::time::Duration;
+
+use tokio::task::JoinHandle;
+use toolaah_clock::Clock;
+use toolaah_outbox::queue::{BATCH, ClaimedRow, Jitter, Queue};
+use toolaah_ports::{Error, ErrorCode};
+
+use crate::state::{AppState, BoxFut, Ports, Readiness, Shutdown};
+
+/// Kinds this worker delivers (04-lld/02-w2-core-bin §2 `outbox`).
+pub const KINDS: [&str; 5] = [
+    "render",
+    "vault_deliver",
+    "sheet_mirror",
+    "digest",
+    "reminder",
+];
+/// First restart delay after a panic.
+pub const RESTART_FIRST: Duration = Duration::from_secs(1);
+/// Restart delay cap.
+pub const RESTART_CAP: Duration = Duration::from_secs(30);
+/// Pause after a failed claim before the next one.
+pub const ERROR_PAUSE: Duration = Duration::from_secs(1);
+
+/// Delay before restart number `restarts` (from 1): 1 s doubling, capped at 30 s.
+pub fn restart_delay(restarts: u32) -> Duration {
+    1u32.checked_shl(restarts.saturating_sub(1))
+        .map_or(RESTART_CAP, |f| RESTART_FIRST.saturating_mul(f))
+        .min(RESTART_CAP)
+}
+
+/// Unhealthy worker count per `Readiness`, fed to `Readiness::set_unhealthy_workers`.
+static UNHEALTHY: Mutex<Vec<(Weak<Readiness>, u32)>> = Mutex::new(Vec::new());
+
+fn count_unhealthy(ready: &Arc<Readiness>, up: bool) {
+    let mut list = UNHEALTHY.lock().unwrap_or_else(PoisonError::into_inner);
+    list.retain(|(w, _)| w.strong_count() > 0);
+    let pos = list
+        .iter()
+        .position(|(w, _)| std::ptr::eq(w.as_ptr(), Arc::as_ptr(ready)));
+    let pos = pos.unwrap_or_else(|| {
+        list.push((Arc::downgrade(ready), 0));
+        list.len() - 1
+    });
+    if let Some((_, n)) = list.get_mut(pos) {
+        *n = if up {
+            n.saturating_add(1)
+        } else {
+            n.saturating_sub(1)
+        };
+        ready.set_unhealthy_workers(*n);
+    }
+}
+
+/// A worker's liveness for `/readyz`: unhealthy from a panic until [`Health::clean_tick`].
+#[derive(Clone)]
+pub struct Health {
+    ready: Arc<Readiness>,
+    sick: Arc<AtomicBool>,
+    restarts: Arc<AtomicU32>,
+}
+
+impl Health {
+    fn new(ready: Arc<Readiness>) -> Health {
+        Health {
+            ready,
+            sick: Arc::new(AtomicBool::new(false)),
+            restarts: Arc::new(AtomicU32::new(0)),
+        }
+    }
+
+    /// One tick or batch finished without a panic.
+    pub fn clean_tick(&self) {
+        self.restarts.store(0, Ordering::Relaxed);
+        if self.sick.swap(false, Ordering::Relaxed) {
+            count_unhealthy(&self.ready, false);
+        }
+    }
+
+    /// No panic since the last clean tick.
+    pub fn is_healthy(&self) -> bool {
+        !self.sick.load(Ordering::Relaxed)
+    }
+
+    /// Marks a panic; the restart number since the last clean tick.
+    fn panicked(&self) -> u32 {
+        if !self.sick.swap(true, Ordering::Relaxed) {
+            count_unhealthy(&self.ready, true);
+        }
+        self.restarts
+            .fetch_add(1, Ordering::Relaxed)
+            .saturating_add(1)
+    }
+}
+
+/// Runs `body` until it returns after shutdown; a panic restarts it after [`restart_delay`] on
+/// `Clock`. The body watches `Shutdown` itself, so a task inside COMMIT is never abandoned.
+pub fn supervise<F, Fut>(
+    s: &AppState,
+    sd: Shutdown,
+    name: &'static str,
+    mut body: F,
+) -> JoinHandle<()>
+where
+    F: FnMut(Health) -> Fut + Send + 'static,
+    Fut: Future<Output = ()> + Send + 'static,
+{
+    let clock = s.clock.clone();
+    let health = Health::new(s.ready.clone());
+    tokio::spawn(async move {
+        loop {
+            let run = tokio::spawn(body(health.clone()));
+            let restarts = match run.await {
+                Ok(()) if sd.is_set() => return,
+                Ok(()) => {
+                    eprintln!("toolaah-core-bin: {name}: worker returned before shutdown");
+                    health.panicked()
+                }
+                Err(e) if e.is_panic() => {
+                    eprintln!("toolaah-core-bin: {name}: worker panicked; restarting");
+                    health.panicked()
+                }
+                Err(_) => return,
+            };
+            if !pause(&*clock, &sd, restart_delay(restarts)).await {
+                return;
+            }
+        }
+    })
+}
+
+/// Sleeps `d` on `clock`; `false` if shutdown came first.
+pub(crate) async fn pause(clock: &dyn Clock, sd: &Shutdown, d: Duration) -> bool {
+    let now = clock.monotonic();
+    let until = now.checked_add(d).unwrap_or(now);
+    tokio::select! {
+        () = clock.sleep_until(until) => !sd.is_set(),
+        () = sd.wait() => false,
+    }
+}
+
+/// A worker with nothing to run on this base: logs `why` once and waits for shutdown.
+pub(crate) fn idle(sd: Shutdown, name: &'static str, why: &'static str) -> JoinHandle<()> {
+    tokio::spawn(async move {
+        eprintln!("toolaah-core-bin: {name}: {why}");
+        sd.wait().await;
+    })
+}
+
+/// Delivers one row's payload through the port its kind names.
+pub trait Deliver: Send + Sync {
+    /// Delivers `payload` of outbox `kind`; `Err` makes the row back off.
+    fn deliver<'a>(&'a self, kind: &'a str, payload: &'a str) -> BoxFut<'a, ()>;
+}
+
+/// [`Deliver`] over the `AppState` port slots.
+///
+/// `sheet_mirror` goes to `Sheet::mirror`. `render`, `vault_deliver`, `digest` and `reminder` have
+/// no payload contract on this base (evidence/U2.02/defects.md), so they fail and back off.
+pub struct PortDelivery {
+    ports: Arc<Ports>,
+}
+
+impl PortDelivery {
+    /// Delivery over `ports`.
+    pub fn new(ports: Arc<Ports>) -> PortDelivery {
+        PortDelivery { ports }
+    }
+}
+
+impl Deliver for PortDelivery {
+    fn deliver<'a>(&'a self, kind: &'a str, payload: &'a str) -> BoxFut<'a, ()> {
+        Box::pin(async move {
+            match (kind, &self.ports.sheet) {
+                ("sheet_mirror", Some(sheet)) => sheet.mirror(payload.to_owned()).await,
+                ("sheet_mirror", None) => Err(Error::new(
+                    ErrorCode::Internal,
+                    "sheet_mirror: the Sheet port is not wired",
+                )),
+                (other, _) => Err(Error::new(
+                    ErrorCode::Internal,
+                    format!("outbox kind {other}: no payload contract on this base"),
+                )),
+            }
+        })
+    }
+}
+
+/// Deterministic backoff jitter for `Queue::new`: a splitmix64 sequence from `seed`, no system time
+/// or RNG.
+pub struct SeqJitter {
+    seed: u64,
+    n: AtomicU64,
+}
+
+impl SeqJitter {
+    /// A sequence starting at `seed`.
+    pub fn new(seed: u64) -> SeqJitter {
+        SeqJitter {
+            seed,
+            n: AtomicU64::new(0),
+        }
+    }
+}
+
+impl Jitter for SeqJitter {
+    fn sample(&self, max: Duration) -> Duration {
+        let i = self.n.fetch_add(1, Ordering::Relaxed);
+        let mut z = self
+            .seed
+            .wrapping_add(i.wrapping_add(1).wrapping_mul(0x9E37_79B9_7F4A_7C15));
+        z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
+        z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
+        z ^= z >> 31;
+        let micros = u64::try_from(max.as_micros()).unwrap_or(u64::MAX);
+        match micros.checked_add(1) {
+            Some(span) => Duration::from_micros(z % span),
+            None => Duration::from_micros(z),
+        }
+    }
+}
+
+/// The registered worker. No Postgres `OutboxStore` on this base (U2.00), so it idles.
+pub fn spawn(_s: &AppState, sd: Shutdown) -> JoinHandle<()> {
+    idle(
+        sd,
+        "outbox",
+        "no M21 queue handle on this base; U2.00 builds it from PgDb::outbox() and calls spawn_with",
+    )
+}
+
+/// The outbox loop on `queue`, delivering through `deliver`, under [`supervise`].
+pub fn spawn_with(
+    s: &AppState,
+    sd: Shutdown,
+    queue: Arc<Queue>,
+    deliver: Arc<dyn Deliver>,
+) -> JoinHandle<()> {
+    let clock = s.clock.clone();
+    let stop = sd.clone();
+    supervise(s, sd, "outbox", move |health| {
+        let (queue, deliver, sd, clock) =
+            (queue.clone(), deliver.clone(), stop.clone(), clock.clone());
+        async move {
+            let mut batch = Vec::with_capacity(BATCH);
+            while !sd.is_set() {
+                let got = tokio::select! {
+                    r = queue.next_batch(&mut batch) => r,
+                    () = sd.wait() => return,
+                };
+                match got {
+                    Ok(()) => {
+                        deliver_batch(&queue, &*deliver, &batch, &sd).await;
+                        health.clean_tick();
+                    }
+                    Err(e) => {
+                        eprintln!("toolaah-core-bin: outbox: claim failed: {e}");
+                        if !pause(&*clock, &sd, ERROR_PAUSE).await {
+                            return;
+                        }
+                    }
+                }
+            }
+        }
+    })
+}
+
+/// One pickup: claims up to 32 due rows into `batch` and delivers them; the rows handled.
+pub async fn pass(
+    queue: &Queue,
+    deliver: &dyn Deliver,
+    batch: &mut Vec<ClaimedRow>,
+    sd: &Shutdown,
+) -> Result<usize, Error> {
+    queue.claim_batch(batch).await?;
+    Ok(deliver_batch(queue, deliver, batch, sd).await)
+}
+
+/// Delivers claimed rows one by one: `complete` on success, `fail` on error. Stops early on shutdown;
+/// rows not reached go back to the queue when their lease ends.
+pub async fn deliver_batch(
+    queue: &Queue,
+    deliver: &dyn Deliver,
+    batch: &[ClaimedRow],
+    sd: &Shutdown,
+) -> usize {
+    let mut handled = 0;
+    for row in batch {
+        if sd.is_set() {
+            break;
+        }
+        if !KINDS.contains(&row.kind) {
+            eprintln!(
+                "toolaah-core-bin: outbox: row {} kind {} is not delivered here; left to its lease",
+                row.id.get(),
+                row.kind
+            );
+            continue;
+        }
+        let done = match deliver.deliver(row.kind, &row.payload).await {
+            Ok(()) => queue.complete(row.id).await,
+            Err(e) => {
+                eprintln!(
+                    "toolaah-core-bin: outbox: row {} ({}) failed: {e}",
+                    row.id.get(),
+                    row.kind
+                );
+                queue.fail(row.id).await
+            }
+        };
+        if let Err(e) = done {
+            eprintln!(
+                "toolaah-core-bin: outbox: row {} not finished: {e}",
+                row.id.get()
+            );
+        }
+        handled += 1;
+    }
+    handled
+}
