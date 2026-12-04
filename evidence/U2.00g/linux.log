@@ -1,0 +1,185 @@
+command: TOOLAAH_TEST_DB_URL=postgres://toolaah_app@127.0.0.1:55432/toolaah_test cargo nextest run -p toolaah-docs --features postgres ; cargo nextest run -p toolaah-docs ; cargo clippy -p toolaah-docs --features postgres --all-targets -- -D warnings ; cargo clippy -p toolaah-docs --all-targets -- -D warnings ; cargo nextest list -p toolaah-docs --features postgres -E binary(pg) ; 
+timestamp: 2026-12-04T21:30:50+00:00
+os: Linux 6.6.87.2-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Thu Jun  5 18:30:46 UTC 2025 GNU/Linux
+commit: a51606b (on origin/main d92d023)
+note: TOOLAAH_TEST_DB_URL points at the compose.test.yml db profile; password via PGPASSWORD from tests/.secrets, not shown
+--- TOOLAAH_TEST_DB_URL=postgres://toolaah_app@127.0.0.1:55432/toolaah_test cargo nextest run -p toolaah-docs --features postgres
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.82s
+────────────
+ Nextest run ID 36e021af-e8b4-4088-a723-33d6de1b9015 with nextest profile: default
+    Starting 58 tests across 4 binaries
+        PASS [   0.016s] ( 1/58) toolaah-docs pg::error::tests::pool_timeout_is_busy
+        PASS [   0.023s] ( 2/58) toolaah-docs pg::error::tests::detail_never_carries_the_message
+        PASS [   0.025s] ( 3/58) toolaah-docs pg::error::tests::serialization_failure_40001_is_retry_exhausted
+        PASS [   0.027s] ( 4/58) toolaah-docs pg::error::tests::deadlock_40p01_is_retry_exhausted
+        PASS [   0.035s] ( 5/58) toolaah-docs pg::error::tests::unique_violation_23505_is_internal
+        PASS [   0.054s] ( 6/58) toolaah-docs::docstore docstore::docstore_accepts_empty_bytes
+        PASS [   0.042s] ( 7/58) toolaah-docs::docstore docstore::docstore_picks_mime_from_magic
+        PASS [   0.081s] ( 8/58) toolaah-docs::docstore docstore::at_fr_123_a
+        PASS [   0.094s] ( 9/58) toolaah-docs::docstore docstore::at_fr_26_a
+        PASS [   0.103s] (10/58) toolaah-docs pg::error::tests::unknown_sqlstate_is_internal
+        PASS [   0.108s] (11/58) toolaah-docs pg::error::tests::lock_timeout_55p03_is_busy
+        PASS [   0.029s] (12/58) toolaah-docs::pg extra_billed::append_event_returns_ledger_error_unchanged
+        PASS [   0.122s] (13/58) toolaah-docs::docstore docstore::docstore_errors_typed_zero_writes
+        PASS [   0.111s] (14/58) toolaah-docs::docstore docstore::docstore_reuploads_incomplete_asset
+        PASS [   0.122s] (15/58) toolaah-docs::docstore docstore::docstore_storage_errors_write_no_version
+        PASS [   0.031s] (16/58) toolaah-docs::pg series::lock_next_no_outside_i32_is_internal
+        PASS [   0.122s] (17/58) toolaah-docs::pg extra_billed::append_event_calls_ledger_once
+        PASS [   0.028s] (18/58) toolaah-docs::pg series::tx_errors_are_returned_unchanged
+        PASS [   0.237s] (19/58) toolaah-docs::docstore docstore::docstore_implements_port_against_mock
+        PASS [   0.331s] (20/58) toolaah-docs::docstore docstore::docstore_dedups_complete_asset
+        PASS [   0.632s] (21/58) toolaah-docs::docstore docstore::docstore_file_reads_complete_assets_only
+        PASS [   0.768s] (22/58) toolaah-docs::docstore docstore::docstore_limits_uploads_in_flight
+        PASS [   3.157s] (23/58) toolaah-docs::docstore docstore::docstore_paces_chunks_on_clock
+        PASS [   3.034s] (24/58) toolaah-docs::pg storage::asset_state_uploading_complete_unknown
+        PASS [   0.083s] (25/58) toolaah-docs::pg storage::pg_storage_is_a_storage
+        PASS [   3.368s] (26/58) toolaah-docs::pg race::race_seeded_key_hands_out_78_then_79
+        PASS [   3.510s] (27/58) toolaah-docs::pg series::write_next_no_missing_key_is_internal
+        PASS [   3.827s] (28/58) toolaah-docs::pg series::insert_row_existing_key_is_series_conflict
+        PASS [   3.836s] (29/58) toolaah-docs::pg series::lock_next_no_seeded_and_missing
+        PASS [   4.137s] (30/58) toolaah-docs::pg series::write_next_no_updates_value
+        PASS [   4.040s] (31/58) toolaah-docs::pg storage::chunks_every_row_or_empty
+        PASS [   4.418s] (32/58) toolaah-docs::pg contracts::series_contract_on_pg_series
+        PASS [   4.459s] (33/58) toolaah-docs::pg contracts::series_fy_is_bound_as_data
+        PASS [   4.475s] (34/58) toolaah-docs::pg series::insert_row_new_key
+        PASS [   4.063s] (35/58) toolaah-docs::pg storage::current_ver_seeded_and_unknown
+        PASS [   5.164s] (36/58) toolaah-docs::pg contracts::docstore_contract_on_pg_storage
+        PASS [   5.312s] (37/58) toolaah-docs::pg series::series_calls_never_commit
+        PASS [   5.382s] (38/58) toolaah-docs::pg race::race_new_key_gives_one_and_series_conflict
+        PASS [   0.023s] (39/58) toolaah-docs::series series_at_fr_47_a_seed_issuers_new_fy_cancelled
+        PASS [   0.021s] (40/58) toolaah-docs::series series_errors_typed_zero_writes
+        PASS [   0.014s] (41/58) toolaah-docs::series series_implements_port_against_mock
+        PASS [   0.043s] (42/58) toolaah-docs::series series_at_fr_99_a_edited_base_never_reused
+        PASS [   0.052s] (43/58) toolaah-docs::series series_race_parallel_calls_distinct_consecutive
+        PASS [   0.057s] (44/58) toolaah-docs::series series_kinds_independent
+        PASS [   5.255s] (45/58) toolaah-docs::pg storage::mark_complete_missing_chunk_or_asset_is_internal
+        PASS [   2.868s] (46/58) toolaah-docs::pg storage::mark_complete_with_every_chunk
+        PASS [   2.688s] (47/58) toolaah-docs::pg storage::upsert_asset_inserts_uploading
+        PASS [   3.229s] (48/58) toolaah-docs::pg storage::upsert_asset_leaves_complete_row
+        PASS [   3.079s] (49/58) toolaah-docs::pg storage::upsert_asset_resets_uploading_row
+        PASS [   3.049s] (50/58) toolaah-docs::pg storage::version_sha_hit_unknown_ver_unknown_doc
+        PASS [   3.067s] (51/58) toolaah-docs::pg storage::version_tx_asset_not_complete_is_internal
+        PASS [   2.796s] (52/58) toolaah-docs::pg storage::version_tx_unknown_doc_is_not_found
+        PASS [   3.016s] (53/58) toolaah-docs::pg storage::version_tx_first_version
+        PASS [   3.122s] (54/58) toolaah-docs::pg storage::version_tx_existing_ver_is_clash
+        PASS [   2.819s] (55/58) toolaah-docs::pg storage::write_chunk_without_asset_is_internal
+        PASS [   3.125s] (56/58) toolaah-docs::pg storage::version_tx_missing_supersedes_row_is_internal
+        PASS [   3.139s] (57/58) toolaah-docs::pg storage::version_tx_second_version_supersedes_first
+        PASS [   2.606s] (58/58) toolaah-docs::pg storage::write_chunk_writes_and_rewrites
+────────────
+     Summary [   7.802s] 58 tests run: 58 passed, 0 skipped
+exit: 0
+--- TOOLAAH_TEST_DB_URL=postgres://toolaah_app@127.0.0.1:55432/toolaah_test cargo nextest run -p toolaah-docs
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.26s
+────────────
+ Nextest run ID 159120f4-9c21-432b-9491-f0942f0636d3 with nextest profile: default
+    Starting 18 tests across 4 binaries
+        PASS [   0.021s] ( 1/18) toolaah-docs::docstore docstore::at_fr_123_a
+        PASS [   0.036s] ( 2/18) toolaah-docs::docstore docstore::docstore_accepts_empty_bytes
+        PASS [   0.037s] ( 3/18) toolaah-docs::docstore docstore::docstore_picks_mime_from_magic
+        PASS [   0.064s] ( 4/18) toolaah-docs::docstore docstore::at_fr_26_a
+        PASS [   0.035s] ( 5/18) toolaah-docs::series series_at_fr_99_a_edited_base_never_reused
+        PASS [   0.074s] ( 6/18) toolaah-docs::docstore docstore::docstore_file_reads_complete_assets_only
+        PASS [   0.035s] ( 7/18) toolaah-docs::series series_at_fr_47_a_seed_issuers_new_fy_cancelled
+        PASS [   0.074s] ( 8/18) toolaah-docs::docstore docstore::docstore_errors_typed_zero_writes
+        PASS [   0.078s] ( 9/18) toolaah-docs::series series_implements_port_against_mock
+        PASS [   0.056s] (10/18) toolaah-docs::series series_errors_typed_zero_writes
+        PASS [   0.065s] (11/18) toolaah-docs::series series_kinds_independent
+        PASS [   0.119s] (12/18) toolaah-docs::docstore docstore::docstore_reuploads_incomplete_asset
+        PASS [   0.095s] (13/18) toolaah-docs::series series_race_parallel_calls_distinct_consecutive
+        PASS [   0.145s] (14/18) toolaah-docs::docstore docstore::docstore_implements_port_against_mock
+        PASS [   0.144s] (15/18) toolaah-docs::docstore docstore::docstore_storage_errors_write_no_version
+        PASS [   0.166s] (16/18) toolaah-docs::docstore docstore::docstore_dedups_complete_asset
+        PASS [   0.212s] (17/18) toolaah-docs::docstore docstore::docstore_limits_uploads_in_flight
+        PASS [   2.410s] (18/18) toolaah-docs::docstore docstore::docstore_paces_chunks_on_clock
+────────────
+     Summary [   2.454s] 18 tests run: 18 passed, 0 skipped
+exit: 0
+--- TOOLAAH_TEST_DB_URL=postgres://toolaah_app@127.0.0.1:55432/toolaah_test cargo clippy -p toolaah-docs --features postgres --all-targets -- -D warnings
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+   Compiling toolaah-docs v0.1.0 (/home/dipen/toolaah-wt/267-u2-00g-m14-postgres/crates/toolaah-docs)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.51s
+exit: 0
+--- TOOLAAH_TEST_DB_URL=postgres://toolaah_app@127.0.0.1:55432/toolaah_test cargo clippy -p toolaah-docs --all-targets -- -D warnings
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.22s
+exit: 0
+--- TOOLAAH_TEST_DB_URL=postgres://toolaah_app@127.0.0.1:55432/toolaah_test cargo nextest list -p toolaah-docs --features postgres -E binary(pg)
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.28s
+toolaah-docs::pg contracts::docstore_contract_on_pg_storage
+toolaah-docs::pg contracts::series_contract_on_pg_series
+toolaah-docs::pg contracts::series_fy_is_bound_as_data
+toolaah-docs::pg extra_billed::append_event_calls_ledger_once
+toolaah-docs::pg extra_billed::append_event_returns_ledger_error_unchanged
+toolaah-docs::pg race::race_new_key_gives_one_and_series_conflict
+toolaah-docs::pg race::race_seeded_key_hands_out_78_then_79
+toolaah-docs::pg series::insert_row_existing_key_is_series_conflict
+toolaah-docs::pg series::insert_row_new_key
+toolaah-docs::pg series::lock_next_no_outside_i32_is_internal
+toolaah-docs::pg series::lock_next_no_seeded_and_missing
+toolaah-docs::pg series::series_calls_never_commit
+toolaah-docs::pg series::tx_errors_are_returned_unchanged
+toolaah-docs::pg series::write_next_no_missing_key_is_internal
+toolaah-docs::pg series::write_next_no_updates_value
+toolaah-docs::pg storage::asset_state_uploading_complete_unknown
+toolaah-docs::pg storage::chunks_every_row_or_empty
+toolaah-docs::pg storage::current_ver_seeded_and_unknown
+toolaah-docs::pg storage::mark_complete_missing_chunk_or_asset_is_internal
+toolaah-docs::pg storage::mark_complete_with_every_chunk
+toolaah-docs::pg storage::pg_storage_is_a_storage
+toolaah-docs::pg storage::upsert_asset_inserts_uploading
+toolaah-docs::pg storage::upsert_asset_leaves_complete_row
+toolaah-docs::pg storage::upsert_asset_resets_uploading_row
+toolaah-docs::pg storage::version_sha_hit_unknown_ver_unknown_doc
+toolaah-docs::pg storage::version_tx_asset_not_complete_is_internal
+toolaah-docs::pg storage::version_tx_existing_ver_is_clash
+toolaah-docs::pg storage::version_tx_first_version
+toolaah-docs::pg storage::version_tx_missing_supersedes_row_is_internal
+toolaah-docs::pg storage::version_tx_second_version_supersedes_first
+toolaah-docs::pg storage::version_tx_unknown_doc_is_not_found
+toolaah-docs::pg storage::write_chunk_without_asset_is_internal
+toolaah-docs::pg storage::write_chunk_writes_and_rewrites
+exit: 0
