@@ -1,0 +1,9 @@
+date: 2026-12-04T13:55:07Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64
+core: http://127.0.0.1:6451  gowa-stub: http://127.0.0.1:6453  budget_ms: 6000
+GET http://127.0.0.1:6451/readyz -> 200
+GET http://127.0.0.1:6453/healthz -> 200
+POST /test/webhook msg_id=SMOKE89355C137E91A9C5 -> {"bridge_status":200,"t0":"2026-12-04T13:55:07.456Z"}
+GET /test/sends -> [{"seq":1,"kind":"reaction","path":"/message/SMOKE89355C137E91A9C5/reaction","fields":{"message_id":"SMOKE89355C137E91A9C5","phone":"919800000001@s.whatsapp.net","emoji":"👀"},"message_id":"3EB0771E92E898AD3F2C0278","received_at":"2026-12-04T13:55:07.573Z"},{"seq":2,"kind":"text","path":"/send/message","fields":{"phone":"919800000001@s.whatsapp.net","message":"Booked","reply_message_id":"SMOKE89355C137E91A9C5"},"message_id":"3EB01A5DAC19D111E178C970","received_at":"2026-12-04T13:55:07.887Z"}]
+check: PASS reply_ms=431
+wa_bridge_core_live_smoke: PASS

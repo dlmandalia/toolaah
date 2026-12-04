@@ -1,0 +1,9 @@
+
+> toolaah-wa-bridge@0.1.0 test
+> tsc --noEmit && node --test --test-name-pattern live
+
+src/live/live.test.ts(23,15): error TS2305: Module '"./index.ts"' has no exported member 'LiveDeps'.
+src/live/live.test.ts(23,25): error TS2305: Module '"./index.ts"' has no exported member 'LiveEvent'.
+src/live/live.test.ts(23,36): error TS2305: Module '"./index.ts"' has no exported member 'LiveHandle'.
+src/live/live.test.ts(252,23): error TS7006: Parameter 'o' implicitly has an 'any' type.
+src/live/live.test.ts(253,15): error TS7006: Parameter 'e' implicitly has an 'any' type.
