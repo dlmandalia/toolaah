@@ -62,3 +62,43 @@ exit=3
 Peak RSS: the binary runs inside WSL2 here, so Windows does not report its RSS; see linux.log (/usr/bin/time -v).
 note: on this build the run stops after the first batch with exit 3 (evidence/U2.16/defects.md row 1),
       so the M27 20k-row budget is measured once the DB-backed DryRunTxn lands.
+
+date: 2026-12-04T08:32:49Z
+os: Microsoft Windows NT 10.0.26300.0 / Microsoft Windows 11 Home Single Language
+shell: Windows PowerShell 5.1.26100.10068
+rustc: rustc 1.100.0 (0ef1bc386 2026-11-09) (WSL2, via the cargo shim below)
+checkout: 01879ef + working tree (factory/252-u2-16-follow-up, issue #465: MAX_RECORD_BYTES)
+
+WINDOWS-GAP: no Rust toolchain on the Windows host (as in the entry above). A PowerShell cargo function
+forwards cargo to WSL2 (WSL2 counts as the Windows host). The oversize input is written natively by PowerShell.
+
+PS> cargo test -p toolaah-sheet --bin sheet_dry_run
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.25s
+     Running unittests src/bin/sheet_dry_run.rs (/home/dipen/.cargo-target/465/debug/build/toolaah-sheet/950f5ffd0ef96c60/out/sheet_dry_run-950f5ffd0ef96c60)
+running 10 tests
+test tests::at_fr_41_a ... ok
+test tests::at_fr_87_a ... ok
+test tests::oversize_first_data_record_names_record_2 ... ok
+test tests::record_of_exactly_the_limit_is_accepted ... ok
+test tests::oversize_unbalanced_quote_spanning_lines_exits_2 ... ok
+test tests::oversize_header_exits_2_with_no_report ... ok
+test tests::oversize_multibyte_record_is_not_a_utf8_error ... ok
+test tests::oversize_single_line_record_exits_2 ... ok
+test tests::oversize_read_consumes_at_most_limit_plus_one ... ok
+test tests::sheet_import_dry_run_smoke ... ok
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+exit=0
+
+PS> [IO.File]::WriteAllText("C:\Users\dipen\AppData\Local\Temp\u252\big.csv", 'row_key,' + ('0' * 5000) + "`n")   # header record of 5009 bytes
+PS> (Get-Item C:\Users\dipen\AppData\Local\Temp\u252\big.csv).Length
+5009
+
+PS> cargo run -q -p toolaah-sheet --bin sheet_dry_run '--' --config tests/site/primary.toml --input /mnt/c/Users/dipen/AppData/Local/Temp/u252/big.csv   # '--' quoted: PowerShell drops a bare -- passed to a function
+sheet_dry_run: record 1 is over the 4096-byte record limit
+exit=2
+
+PS> cargo run -q -p toolaah-sheet --bin sheet_dry_run '--' --config tests/site/primary.toml --input evidence/U2.16/sample.csv
+sheet_dry_run: DB validation unavailable in this build: toolaah-sheet has no Postgres or M05/M09 dependencies (see evidence/U2.16/defects.md)
+exit=3
+
+note: the cargo shim filters cargo 1.100's workspace-manifest warning (unused workspace dependency toolaah-notes).
