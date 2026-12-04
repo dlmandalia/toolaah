@@ -1,0 +1,28 @@
+date: 2026-12-04T03:08:46Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 GNU/Linux / Ubuntu 24.04.4 LTS (WSL2)
+shell: GNU bash 5.2.21(1)-release (/usr/bin/bash)
+checkout: d1cfeb7 (factory/144-u2-20-m33-windows), smoke.sh only
+
+# smoke.sh written first and run before the workflow, register.ps1 and the limits file existed.
+$ ls .github/workflows/ci-win-selfhosted.yml ops/ci-runner/register.ps1 ops/ci-runner/compose.test.limits.yml
+ls: cannot access '.github/workflows/ci-win-selfhosted.yml': No such file or directory
+ls: cannot access 'ops/ci-runner/register.ps1': No such file or directory
+ls: cannot access 'ops/ci-runner/compose.test.limits.yml': No such file or directory
+
+$ bash ops/ci-runner/smoke.sh
+FAIL runs_on_self_hosted_win_pc
+FAIL concurrency_cancel_in_progress_false
+FAIL triggers_only_schedule_and_workflow_dispatch
+FAIL permissions_contents_read_only
+FAIL timeout_minutes_30
+FAIL guards_first_before_checkout
+FAIL nextest_build_jobs_4_and_j_4
+FAIL below_normal_before_cargo_npm_docker
+FAIL compose_project_toolaah_test_with_limits
+FAIL compose_down_if_always_with_volumes
+FAIL limits_mem_limit_on_all_six_services
+FAIL checkout_persist_credentials_false
+FAIL register_ps1_runner_service_and_secret_handling
+FAIL no_secrets_or_token_literals
+windows_self_hosted_ci_smoke: FAIL
+exit=1
