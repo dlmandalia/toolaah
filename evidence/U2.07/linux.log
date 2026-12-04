@@ -1,0 +1,128 @@
+date: 2026-12-04T07:12:59Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS (WSL2)
+rust: rustc 1.100.0 (0ef1bc386 2026-11-09)
+checkout: 586ac2f (factory/131-u2-07-m25-wire), /mnt/c/toolaah-wt/131-u2-07-m25-wire
+
+$ cargo check --workspace
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+warning: unused dependency `tokio`
+  --> crates/toolaah-alloc/Cargo.toml:12:1
+   |
+12 | tokio = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `tokio`
+warning: `toolaah-alloc` (manifest) generated 1 warning
+warning: unused dependency `arrayvec`
+  --> crates/toolaah-excess/Cargo.toml:11:1
+   |
+11 | arrayvec = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `arrayvec`
+warning: `toolaah-excess` (manifest) generated 1 warning
+warning: unused dependency `tokio`
+  --> crates/toolaah-idem/Cargo.toml:12:1
+   |
+12 | tokio = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `tokio`
+warning: `toolaah-idem` (manifest) generated 1 warning
+warning: unused dependency `arrayvec`
+  --> crates/toolaah-pricing/Cargo.toml:10:1
+   |
+10 | arrayvec = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `arrayvec`
+warning: `toolaah-pricing` (manifest) generated 1 warning
+warning: unused dependency `bumpalo`
+  --> crates/toolaah-trade/Cargo.toml:11:1
+   |
+11 | bumpalo = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `bumpalo`
+warning: `toolaah-trade` (manifest) generated 1 warning
+warning: unused dependency `arrayvec`
+  --> crates/toolaah-wa-parse/Cargo.toml:10:1
+   |
+10 | arrayvec = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `arrayvec`
+warning: unused dependency `bumpalo`
+  --> crates/toolaah-wa-parse/Cargo.toml:11:1
+   |
+11 | bumpalo = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `bumpalo`
+warning: `toolaah-wa-parse` (manifest) generated 2 warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1m 10s
+exit=0
+
+$ cargo nextest run -p toolaah-core-bin -E 'all()'
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.50s
+────────────
+ Nextest run ID 3cd9efc6-6949-46c2-8314-e91a6e65dd7c with nextest profile: default
+    Starting 23 tests across 5 binaries (6 tests skipped)
+        PASS [   0.011s] ( 1/23) toolaah-core-bin::startup at_nfr_19_a
+        PASS [   0.013s] ( 2/23) toolaah-core-bin::startup exit_code_ingest_seam
+        PASS [   0.013s] ( 3/23) toolaah-core-bin::startup exit_code_config_missing
+        PASS [   0.013s] ( 4/23) toolaah-core-bin::startup core_bin_main_di_lib_thin_main_smoke
+        PASS [   0.014s] ( 5/23) toolaah-core-bin scaffold::build_rs_discovers_unit_dirs
+        PASS [   0.015s] ( 6/23) toolaah-core-bin scaffold::at_nfr_4_a
+        PASS [   0.011s] ( 7/23) toolaah-core-bin::startup fence_blocks_ready
+        PASS [   0.009s] ( 8/23) toolaah-core-bin::startup port_slots_cover_module_ports
+        PASS [   0.023s] ( 9/23) toolaah-core-bin::startup at_nfr_8_a
+        PASS [   0.008s] (10/23) toolaah-core-bin::wire_admin wire_admin_sets_settings_from_deps
+        PASS [   0.010s] (11/23) toolaah-core-bin::startup startup_ack_l0_recorded
+        PASS [   0.013s] (12/23) toolaah-core-bin::startup prod_rejects_unset_or_mock_ports
+        PASS [   0.015s] (13/23) toolaah-core-bin::startup pg_mon_reads_fence_and_l0
+        PASS [   0.030s] (14/23) toolaah-core-bin::shutdown release_own_sql_fence
+        PASS [   0.012s] (15/23) toolaah-core-bin::shutdown shutdown_order
+        PASS [   0.032s] (16/23) toolaah-core-bin::startup exit_code_db_down_after_30s
+        PASS [   0.035s] (17/23) toolaah-core-bin scaffold::criterion_dhat_in_lock
+        PASS [   0.016s] (18/23) toolaah-core-bin::wire_admin wire_admin_settings
+        PASS [   0.065s] (19/23) toolaah-core-bin::shutdown shutdown_caps
+        PASS [   0.094s] (20/23) toolaah-core-bin scaffold::a17_slot_stubs_exist
+        PASS [   0.585s] (21/23) toolaah-core-bin scaffold::every_w1_unit_dir_has_mod_rs_stub
+        PASS [   0.958s] (22/23) toolaah-core-bin scaffold::workspace_cargo_check_green_on_stubs
+        PASS [   1.582s] (23/23) toolaah-core-bin scaffold::at_nfr_5_a
+────────────
+     Summary [   1.583s] 23 tests run: 23 passed, 6 skipped
+exit=0
+
+$ cargo nextest list -p toolaah-core-bin --test wire_admin --run-ignored ignored-only   # the D: ignored tests (evidence/U2.07/defects.md)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.64s
+toolaah-core-bin::wire_admin at_fr_122_a
+toolaah-core-bin::wire_admin at_fr_28_a
+toolaah-core-bin::wire_admin at_fr_5_a
+toolaah-core-bin::wire_admin at_fr_96_a
+toolaah-core-bin::wire_admin wire_admin
+toolaah-core-bin::wire_admin wire_recon_asks_settings_vaults_smoke
