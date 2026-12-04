@@ -93,7 +93,8 @@ const AI_BURST: usize = 4;
 const BURST_EVERY: Duration = Duration::from_secs(5);
 const UPLOAD_BYTES: usize = 10 * 1024 * 1024;
 const UPLOAD_CHUNK: usize = 64 * 1024;
-const UPLOAD_CHUNK_GAP: Duration = Duration::from_millis(5);
+/// 160 chunks 25 ms apart: the 10 MB stays in flight for about 4 s.
+const UPLOAD_CHUNK_GAP: Duration = Duration::from_millis(25);
 
 /// Latency samples are u32 microseconds, at most this many per path (4 MB).
 /// Later samples are counted as dropped and the report says so.
@@ -1218,7 +1219,7 @@ mod tests {
             "--target",
             &target,
             "--duration-s",
-            "4",
+            "6",
             "--interval-s",
             "1",
             "--bearer-file",

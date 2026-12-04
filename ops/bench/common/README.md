@@ -45,7 +45,7 @@ Non-2xx answers count as errors for the path and are not latency samples.
 |---|---|---|
 | `ui_save` | `PATCH /v1/trades/{id}` (`If-Match`) | One back-to-back stream, plus 20 parallel saves per burst round every 5 s. |
 | `allot_run` | `POST /v1/allotments/run` | 1 per burst round. |
-| `upload` | `POST /v1/allotments/manual` | One 10 MB body in paced 64 KB chunks, starting after the first 10% of the run. |
+| `upload` | `POST /v1/allotments/manual` | One 10 MB body in 64 KB chunks paced 25 ms apart (about 4 s in flight), starting after the first 10% of the run. |
 | `ui_save_during_upload` | `PATCH /v1/trades/{id}` | UI saves sent while the upload is in flight. |
 | `ai_inbound` | `POST /v1/wa/inbound` (bridge bearer) | 4 concurrent per round every 5 s. |
 
