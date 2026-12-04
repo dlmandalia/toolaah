@@ -1,0 +1,108 @@
+date: 2026-12-04T09:09:59Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 GNU/Linux / Ubuntu 24.04.4 LTS (WSL2)
+toolchain: rustc 1.100.0 (0ef1bc386 2026-11-09) / cargo-nextest 0.9.152 (26ebeda79 2026-11-13)
+checkout: eb27658 (factory/127-u2-03-m37-core, on origin/main b3ba9b8)
+
+# RED: tests/config.rs written, src/config.rs and src/secrets.rs still the U0.9 one-line seeds.
+# Run at 2026-12-04T08:23:11Z on b3ba9b8 + tests/config.rs; compile errors counted by kind.
+$ cargo nextest run -p toolaah-core-bin -E 'all()' 2>&1 | grep -E '^error|exited' | sort | uniq -c
+     11 error[E0425]: cannot find function `load` in module `config`
+      6 error[E0425]: cannot find function `load` in module `secrets`
+      2 error[E0422]: cannot find struct, variant or union type `Tailnet` in module `config`
+      2 error[E0422]: cannot find struct, variant or union type `Http` in module `config`
+      1 error[E0432]: unresolved imports `toolaah_core_bin::secrets::Secret`, `toolaah_core_bin::secrets::Secrets`
+      1 error[E0432]: unresolved imports `toolaah_core_bin::config::Role`, `toolaah_core_bin::config::SiteConfig`, `toolaah_core_bin::config::StartupError`, `toolaah_core_bin::config::SyncMode`
+      1 error[E0422]: cannot find struct, variant or union type `Pool` in module `config`
+      1 error[E0422]: cannot find struct, variant or union type `Paths` in module `config`
+      1 error[E0422]: cannot find struct, variant or union type `Limits` in module `config`
+      1 error[E0422]: cannot find struct, variant or union type `Db` in module `config`
+      1 error[E0422]: cannot find struct, variant or union type `AiAdapter` in module `config`
+      1 error: could not compile `toolaah-core-bin` (test "config") due to 28 previous errors
+exit=101
+
+# GREEN: after src/config.rs and src/secrets.rs (cargo output trimmed: Compiling lines and the
+# pre-existing unused-dependency manifest warnings are elided).
+$ cargo check --workspace
+warning: `toolaah-excess` (manifest) generated 1 warning
+warning: `toolaah-idem` (manifest) generated 1 warning
+warning: `toolaah-pricing` (manifest) generated 1 warning
+warning: `toolaah-trade` (manifest) generated 1 warning
+warning: `toolaah-wa-parse` (manifest) generated 2 warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 6.37s
+exit=0
+
+$ cargo nextest list -p toolaah-core-bin | grep 'config'
+toolaah-core-bin::config at_nfr_13_a
+toolaah-core-bin::config at_nfr_23_a
+toolaah-core-bin::config at_nfr_6_a
+toolaah-core-bin::config config_rejects_schema_violations
+toolaah-core-bin::config core_bin_config_secrets_smoke
+toolaah-core-bin::config env_child_probe
+exit=0
+
+$ cargo nextest run -p toolaah-core-bin -E 'all()'   # TOOLAAH_TEST_DB_URL unset
+warning: workspace (manifest) generated 1 warning
+warning: `toolaah-core-bin` (manifest) generated 14 warnings
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.89s
+────────────
+ Nextest run ID 25dbbd17-4dc2-4594-96e7-b29add242cf8 with nextest profile: default
+    Starting 29 tests across 6 binaries (6 tests skipped)
+        PASS [   0.020s] ( 1/29) toolaah-core-bin scaffold::build_rs_discovers_unit_dirs
+        PASS [   0.026s] ( 2/29) toolaah-core-bin::config at_nfr_13_a
+        PASS [   0.027s] ( 3/29) toolaah-core-bin scaffold::at_nfr_4_a
+        PASS [   0.031s] ( 4/29) toolaah-core-bin scaffold::criterion_dhat_in_lock
+        PASS [   0.013s] ( 5/29) toolaah-core-bin::startup at_nfr_19_a
+        PASS [   0.020s] ( 6/29) toolaah-core-bin::startup core_bin_main_di_lib_thin_main_smoke
+        PASS [   0.016s] ( 7/29) toolaah-core-bin::shutdown shutdown_order
+        PASS [   0.059s] ( 8/29) toolaah-core-bin::config env_child_probe
+        PASS [   0.032s] ( 9/29) toolaah-core-bin::startup exit_code_config_missing
+        PASS [   0.026s] (10/29) toolaah-core-bin::config at_nfr_6_a
+        PASS [   0.029s] (11/29) toolaah-core-bin::shutdown release_own_sql_fence
+        PASS [   0.027s] (12/29) toolaah-core-bin::startup exit_code_ingest_seam
+        PASS [   0.018s] (13/29) toolaah-core-bin::startup pg_mon_reads_fence_and_l0
+        PASS [   0.040s] (14/29) toolaah-core-bin::config core_bin_config_secrets_smoke
+        PASS [   0.023s] (15/29) toolaah-core-bin::startup fence_blocks_ready
+        PASS [   0.053s] (16/29) toolaah-core-bin::startup at_nfr_8_a
+        PASS [   0.046s] (17/29) toolaah-core-bin::startup exit_code_db_down_after_30s
+        PASS [   0.017s] (18/29) toolaah-core-bin::startup port_slots_cover_module_ports
+        PASS [   0.086s] (19/29) toolaah-core-bin::config config_rejects_schema_violations
+        PASS [   0.023s] (20/29) toolaah-core-bin::startup prod_rejects_unset_or_mock_ports
+        PASS [   0.014s] (21/29) toolaah-core-bin::wire_admin wire_admin_sets_settings_from_deps
+        PASS [   0.027s] (22/29) toolaah-core-bin::startup startup_ack_l0_recorded
+        PASS [   0.094s] (23/29) toolaah-core-bin::config at_nfr_23_a
+        PASS [   0.025s] (24/29) toolaah-core-bin::wire_admin wire_admin_settings
+        PASS [   0.109s] (25/29) toolaah-core-bin::shutdown shutdown_caps
+        PASS [   0.131s] (26/29) toolaah-core-bin scaffold::a17_slot_stubs_exist
+        PASS [   1.070s] (27/29) toolaah-core-bin scaffold::every_w1_unit_dir_has_mod_rs_stub
+        PASS [   1.806s] (28/29) toolaah-core-bin scaffold::workspace_cargo_check_green_on_stubs
+        PASS [   3.018s] (29/29) toolaah-core-bin scaffold::at_nfr_5_a
+────────────
+     Summary [   3.019s] 29 tests run: 29 passed, 6 skipped
+exit=0
+
+# AC3 command as written: the -D lints also apply to build scripts that are not U2.03's
+# (crates/toolaah-core-bin build.rs -> .config/registry.rs, toolaah-alloc*, toolaah-pricing),
+# so it stops before core-bin's lib. Only the lines naming src/config.rs or src/secrets.rs count.
+$ cargo clippy -p toolaah-core-bin --all-targets -- -D warnings -D clippy::unwrap_used -D clippy::expect_used -D clippy::panic 2>&1 | grep -cE 'src/(config|secrets)\.rs'
+0
+exit=0
+
+$ cargo clippy -p toolaah-core-bin --all-targets --no-deps -- -W warnings -W clippy::unwrap_used -W clippy::expect_used -W clippy::panic 2>&1 | grep -cE 'src/(config|secrets)\.rs'   # same lints as warnings, so every target is linted
+0
+exit=0
+
+$ cargo clippy -p toolaah-core-bin --all-targets -- -D warnings
+warning: workspace (manifest) generated 1 warning
+warning: `toolaah-core-bin` (manifest) generated 14 warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 29.41s
+exit=0
+
+$ python3 build-start/check_owned_paths.py
+issues=176 per_wave={0: 12, 1: 111, 2: 24, 3: 29} globs=598 crates=30 seeds=22 declared_handovers=5
+PASS
+exit=0
+
+$ bash /mnt/c/toolaah/factory/checks.sh   # the gate script
+    ... (cargo check/test/clippy and UI output elided; 182 "test result: ok" lines, 0 FAILED)
+toolaah checks passed
+exit=0
