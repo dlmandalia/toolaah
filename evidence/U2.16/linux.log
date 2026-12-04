@@ -1,0 +1,94 @@
+date: 2026-12-04T07:55:08Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS (WSL2)
+rustc: rustc 1.100.0 (0ef1bc386 2026-11-09)
+checkout: 7cd2fa4 (factory/140-u2-16-m27-sheet)
+
+$ cargo test -p toolaah-sheet --bin sheet_dry_run
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.47s
+     Running unittests src/bin/sheet_dry_run.rs (/home/dipen/.cargo-target/155/debug/build/toolaah-sheet/950f5ffd0ef96c60/out/sheet_dry_run-950f5ffd0ef96c60)
+
+running 3 tests
+test tests::at_fr_87_a ... ok
+test tests::at_fr_41_a ... ok
+test tests::sheet_import_dry_run_smoke ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+exit=0
+
+$ cargo clippy -p toolaah-sheet --all-targets -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.84s
+exit=0
+
+$ cargo run -q -p toolaah-sheet --bin sheet_dry_run -- --input x.csv
+sheet_dry_run: missing --config; usage: sheet_dry_run --config <site toml> --input <export csv> [--out <report csv>]
+exit=2
+
+$ cargo run -q -p toolaah-sheet --bin sheet_dry_run -- --config tests/site/primary.toml --input nope.csv
+sheet_dry_run: cannot read input nope.csv: No such file or directory (os error 2)
+exit=2
+
+$ cargo run -q -p toolaah-sheet --bin sheet_dry_run -- --config tests/site/primary.toml --input evidence/U2.16/sample.csv
+sheet_dry_run: DB validation unavailable in this build: toolaah-sheet has no Postgres or M05/M09 dependencies (see evidence/U2.16/defects.md)
+exit=3
+
+$ bash ops/sheet/dry-run.sh --config tests/site/primary.toml --input evidence/U2.16/sample.csv --out /home/dipen/.toolaah-factory/tmp/140-u2-16-m27-sheet/report-linux.csv
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.65s
+     Running `/home/dipen/.cargo-target/155/debug/sheet_dry_run --config tests/site/primary.toml --input evidence/U2.16/sample.csv --out /home/dipen/.toolaah-factory/tmp/140-u2-16-m27-sheet/report-linux.csv`
+sheet_dry_run: DB validation unavailable in this build: toolaah-sheet has no Postgres or M05/M09 dependencies (see evidence/U2.16/defects.md)
+exit=3
+
+$ ls /home/dipen/.toolaah-factory/tmp/140-u2-16-m27-sheet/report-linux.csv   # no report on the blocked path
+ls: cannot access '/home/dipen/.toolaah-factory/tmp/140-u2-16-m27-sheet/report-linux.csv': No such file or directory
+exit=2
+
+$ bash ops/sheet/dry-run.sh
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.70s
+     Running `/home/dipen/.cargo-target/155/debug/sheet_dry_run --config tests/site/primary.toml`
+sheet_dry_run: missing --input; usage: sheet_dry_run --config <site toml> --input <export csv> [--out <report csv>]
+exit=2
+
+$ bash evidence/U2.16/gen-20k.sh /home/dipen/.toolaah-factory/tmp/140-u2-16-m27-sheet/export-20k.csv
+exit=0
+
+$ wc -l /home/dipen/.toolaah-factory/tmp/140-u2-16-m27-sheet/export-20k.csv
+20001
+
+$ time bash ops/sheet/dry-run.sh --config tests/site/primary.toml --input /home/dipen/.toolaah-factory/tmp/140-u2-16-m27-sheet/export-20k.csv
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.74s
+     Running `/home/dipen/.cargo-target/155/debug/sheet_dry_run --config tests/site/primary.toml --input /home/dipen/.toolaah-factory/tmp/140-u2-16-m27-sheet/export-20k.csv`
+sheet_dry_run: DB validation unavailable in this build: toolaah-sheet has no Postgres or M05/M09 dependencies (see evidence/U2.16/defects.md)
+
+real	0m1.981s
+user	0m0.262s
+sys	0m0.226s
+exit=3
+
+$ /usr/bin/time -v $CARGO_TARGET_DIR/debug/sheet_dry_run --config tests/site/primary.toml --input /home/dipen/.toolaah-factory/tmp/140-u2-16-m27-sheet/export-20k.csv
+sheet_dry_run: DB validation unavailable in this build: toolaah-sheet has no Postgres or M05/M09 dependencies (see evidence/U2.16/defects.md)
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:00.01
+	Maximum resident set size (kbytes): 2560
+	Exit status: 3
+
+note: on this build the run stops after the first batch with exit 3 (evidence/U2.16/defects.md row 1),
+      so the M27 20k-row budget (20 s / 90 s / 180 s, 32 MB) is measured once the DB-backed DryRunTxn lands.
+
+$ grep -nE '\.unwrap\(\)|panic!\(|unsafe ' crates/toolaah-sheet/src/bin/sheet_dry_run.rs   # test module starts at line 634
+701:        (result, String::from_utf8(out).unwrap())
+741:        let summary = result.unwrap();
+770:        let summary = result.unwrap();
+817:        let summary = result.unwrap();
+
+$ head -n 633 crates/toolaah-sheet/src/bin/sheet_dry_run.rs | grep -vE '^\s*//' | grep -niE 'INSERT|UPDATE|DELETE|CREATE|ALTER|DROP|commit'
+exit=1 (1 = no match)
+
+$ python3 build-start/check_owned_paths.py
+issues=176 per_wave={0: 12, 1: 111, 2: 24, 3: 29} globs=598 crates=30 seeds=22 declared_handovers=5
+PASS
+exit=0
+
+$ git diff --name-only origin/main...HEAD
+crates/toolaah-sheet/src/bin/sheet_dry_run.rs
+ops/sheet/dry-run.ps1
+ops/sheet/dry-run.sh
+

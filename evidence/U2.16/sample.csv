@@ -1,0 +1,6 @@
+row_key,booking_ref,legal_entity,party,commodity,side,qty,rate,date,old_excess
+Trades!2,B1,Toolaah Ltd,Shah Traders,Gold,buy,10,500.00,2026-04-01,
+Trades!3,B2,Toolaah Ltd,"Mehta, ""M"" & Sons",Gold,sell,5,100.00,2026-04-01,
+Trades!4,B3,Toolaah Ltd,Shah Traders,Gold,buy,abc,100,2026-04-02,
+Trades!5,B1,Toolaah Ltd,Shah Traders,Gold,buy,1,1,2026-04-02,
+Trades!6,,Toolaah Ltd,,Silver,,,,,12.5 kg

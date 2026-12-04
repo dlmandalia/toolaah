@@ -1,0 +1,85 @@
+date: 2026-12-04T07:40:16Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS (WSL2)
+checkout: 9465127 (factory/140-u2-16-m27-sheet), tests written, run() stubbed
+
+$ cargo test -p toolaah-sheet --bin sheet_dry_run
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+warning: unused import: `std::collections::HashSet`
+
+warning: unused imports: `File`, `OpenOptions`, and `self`
+
+warning: unused imports: `BufReader` and `BufWriter`
+
+warning: unused imports: `PathBuf` and `Path`
+
+warning: unused import: `BATCH_MAX`
+
+warning: unused import: `value_at_rate`
+
+warning: constant `USAGE` is never used
+
+warning: constant `HEADER` is never used
+
+warning: constant `NOTE` is never used
+
+warning: constant `COLUMNS` is never used
+
+warning: constant `COMPARED` is never used
+
+warning: constant `UNIT` is never used
+
+warning: constant `UNAVAILABLE` is never used
+
+warning: methods `validate` and `rollback` are never used
+...
+...
+
+warning: struct `Unavailable` is never constructed
+
+warning: variants `Input` and `Db` are never constructed
+...
+
+warning: `toolaah-sheet` (bin "sheet_dry_run" test) generated 16 warnings (run `cargo fix --bin "sheet_dry_run" -p toolaah-sheet --tests` to apply 6 suggestions)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 8.50s
+     Running unittests src/bin/sheet_dry_run.rs (/home/dipen/.cargo-target/155/debug/build/toolaah-sheet/950f5ffd0ef96c60/out/sheet_dry_run-950f5ffd0ef96c60)
+
+running 3 tests
+test tests::at_fr_87_a ... FAILED
+test tests::at_fr_41_a ... FAILED
+test tests::sheet_import_dry_run_smoke ... FAILED
+
+failures:
+
+---- tests::at_fr_87_a stdout ----
+
+thread 'tests::at_fr_87_a' (1680842) panicked at crates/toolaah-sheet/src/bin/sheet_dry_run.rs:297:9:
+assertion `left == right` failed
+  left: ""
+ right: "booking id,field,sheet,db-would-be,reason\nN!2,old_excess,12.5 kg,12.5 kg,\"note: old-sheet excess, no money effect\"\nB1,old_excess,3.25,3.25,\"note: old-sheet excess, no money effect\"\n"
+
+---- tests::at_fr_41_a stdout ----
+
+thread 'tests::at_fr_41_a' (1680841) panicked at crates/toolaah-sheet/src/bin/sheet_dry_run.rs:265:9:
+assertion `left == right` failed
+  left: ""
+ right: "booking id,field,sheet,db-would-be,reason\nB2,party,Mehta,Mehta & Sons,differs\nB3,qty,abc,,1001 VALIDATION: qty must be a plain decimal number\nB4,party,Patel,,1002 AMBIGUOUS: party matches 2 parties\nB1,booking_ref,B1,,2002 DUPLICATE_HELD: booking_ref repeats an earlier row\n"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- tests::sheet_import_dry_run_smoke stdout ----
+
+thread 'tests::sheet_import_dry_run_smoke' (1680843) panicked at crates/toolaah-sheet/src/bin/sheet_dry_run.rs:332:9:
+assertion `left == right` failed
+  left: None
+ right: Some("booking id,field,sheet,db-would-be,reason")
+
+
+failures:
+    tests::at_fr_41_a
+    tests::at_fr_87_a
+    tests::sheet_import_dry_run_smoke
+
+test result: FAILED. 0 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p toolaah-sheet --bin sheet_dry_run`
+exit=101
