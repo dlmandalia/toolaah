@@ -1,0 +1,73 @@
+# U2.45 Windows host: Windows PowerShell running the same script in WSL2 (no native Windows Rust toolchain on this PC).
+os: Microsoft Windows NT 10.0.26300.0 / Windows PowerShell 5.1.26100.10068 calling wsl.exe -d Ubuntu (WSL2 counts as the Windows host)
+timestamp: 2026-12-05T01:14:46.7048357+05:30
+native cargo: False
+
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 GNU/Linux
+head: 96aa3f0 on factory/169-u2-45-m25-m32
+date: 2026-12-04T19:44:47+00:00
+
+$ cargo test -p toolaah-core-bin --locked --test wire_contacts --test wire_outbound
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2m 26s
+     Running tests/wire_contacts.rs (target/debug/build/toolaah-core-bin/f75822f46dc80b08/out/wire_contacts-f75822f46dc80b08)
+running 12 tests
+test contacts_post_leaves_send_switch_off ... ok
+test contacts_post_without_idempotency_key_is_422_and_no_store_call ... ok
+test missing_x_source_is_422_and_no_store_call ... ok
+test contacts_patch_without_if_match_is_428 ... ok
+test send_switch_body_without_on_is_422 ... ok
+test contacts_duplicate_number_is_422_1001_on_number ... ok
+test contacts_patch_nickname_and_delete_by_contact_id ... ok
+test send_switch_without_if_match_is_428_1006 ... ok
+test contacts_post_second_number_then_get_lists_both ... ok
+test send_switch_stale_if_match_is_409_and_no_write ... ok
+test send_switch_on_bumps_version_and_sets_etag ... ok
+test unauthenticated_wa_call_refused ... ok
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/wire_outbound.rs (target/debug/build/toolaah-core-bin/2bc32858986d4da8/out/wire_outbound-2bc32858986d4da8)
+running 14 tests
+test at_fr_133_e ... ok
+test lks_allowlist_get_and_patch_carry_allowlist_version ... ok
+test products_default_list_reads_at_version_0 ... ok
+test release_without_idempotency_key_is_422_and_no_call ... ok
+test gate_get_defaults_closed_and_close_bumps_version ... ok
+test at_fr_134_b ... ok
+test payable_wording_get_and_patch ... ok
+test no_bulk_release_endpoint ... ok
+test trading_day_end_get_and_patch_checks_hhmm ... ok
+test settings_patch_without_if_match_is_428_and_no_write ... ok
+test release_one_id_2011_if_still_gated ... ok
+test settings_stale_if_match_is_409_2001 ... ok
+test open_gate_requires_approval_text ... ok
+test unauthenticated_wa_call_refused ... ok
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+exit: 0
+
+$ cargo clippy -p toolaah-core-bin --locked --tests -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1m 14s
+exit: 0
+
+$ grep -nE "release_all|bulk" crates/toolaah-core-bin/src/wire/outbound.rs
+exit: 1 (1 = no match)
+
+$ git diff origin/main --stat
+ 04-lld/02-shared-files.md                      |    1 -
+ 04-lld/12-delta-u2-00-split.md                 |   32 -
+ 04-lld/README.md                               |    1 -
+ Cargo.lock                                     |   17 -
+ crates/toolaah-alloc/Cargo.toml                |    5 -
+ crates/toolaah-core-bin/src/wire/contacts.rs   |  353 ++
+ crates/toolaah-core-bin/src/wire/outbound.rs   |  415 +++
+ crates/toolaah-core-bin/tests/wire_contacts.rs |  509 +++
+ crates/toolaah-core-bin/tests/wire_outbound.rs |  709 ++++
+ crates/toolaah-delivery/Cargo.toml             |    7 -
+ crates/toolaah-do/Cargo.toml                   |    7 -
+ crates/toolaah-docs/Cargo.toml                 |    6 -
+ crates/toolaah-excess/Cargo.toml               |    6 -
+ crates/toolaah-party/Cargo.toml                |    7 -
+ crates/toolaah-stock/Cargo.toml                |    6 -
+ crates/toolaah-trade/Cargo.toml                |    6 -
+ crates/toolaah-vault/Cargo.toml                |    7 -
+ evidence/U2.00p/linux.log                      | 3517 -------------------
+ evidence/U2.00p/windows.log                    | 4369 ------------------------
+ 19 files changed, 1986 insertions(+), 7994 deletions(-)
