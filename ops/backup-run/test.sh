@@ -13,7 +13,7 @@ FAILS=0
 SECRET_NAMES=(b2_key_id b2_key pgbackrest_cipher_pass)
 SECRETS=()
 for n in "${SECRET_NAMES[@]}"; do
-  IFS= read -r v < "$HERE/test/fixtures/secrets/$n"
+  IFS= read -r v < "$HERE/test/fixtures/dummy-secrets/$n"
   SECRETS+=("$v")
 done
 SETTINGS=(backup-standby=y archive-async=y repo1-type=s3 repo1-cipher-type=aes-256-cbc)
@@ -27,7 +27,7 @@ setup() {
   cp "$HERE"/test/stubs/* "$T/bin/"
   chmod 755 "$T/bin/"*
   cp -r "$HERE/test/fixtures/config" "$T/config"
-  cp -r "$HERE/test/fixtures/secrets" "$T/secrets"
+  cp -r "$HERE/test/fixtures/dummy-secrets" "$T/secrets"
   CONF=$T/config SEC=$T/secrets EV=$T/evidence STATE=$T/state
   : > "$STATE/calls.log"
 }
