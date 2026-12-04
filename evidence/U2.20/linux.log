@@ -1,0 +1,50 @@
+date: 2026-12-04T03:18:32Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 GNU/Linux / Ubuntu 24.04.4 LTS (WSL2)
+shell: GNU bash 5.2.21(1)-release (/usr/bin/bash); ugrep 7.8.4 x86_64-pc-linux-gnu +sse2; -P:pcre2jit; -z:zlib,bzip2,zstd,brotli,7z,tar/pax/cpio/zip; sed (GNU sed) 4.9; awk: GNU Awk 5.2.1, API 3.2, PMA Avon 8-g1, (GNU MPFR 4.2.1, GNU MP 6.3.0)
+checkout: b11c758 (factory/144-u2-20-m33-windows)
+no runner, network or Docker used by smoke.sh
+
+$ bash ops/ci-runner/smoke.sh
+PASS runs_on_self_hosted_win_pc
+PASS concurrency_cancel_in_progress_false
+PASS triggers_only_schedule_and_workflow_dispatch
+PASS permissions_contents_read_only
+PASS timeout_minutes_30
+PASS guards_first_before_checkout
+PASS nextest_build_jobs_4_and_j_4
+PASS below_normal_before_cargo_npm_docker
+PASS compose_project_toolaah_test_with_limits
+PASS compose_down_if_always_with_volumes
+PASS limits_mem_limit_on_all_six_services
+PASS checkout_persist_credentials_false
+PASS register_ps1_runner_service_and_secret_handling
+PASS no_secrets_or_token_literals
+windows_self_hosted_ci_smoke: PASS
+exit=0
+
+# Mutated copies (acceptance criteria 4-8); each must exit non-zero.
+$ bash ops/ci-runner/smoke.sh /tmp/mut/wf4.yml   # AC4: '  pull_request:' added under on:
+FAIL triggers_only_schedule_and_workflow_dispatch
+windows_self_hosted_ci_smoke: FAIL
+exit=1
+
+$ bash ops/ci-runner/smoke.sh /tmp/mut/wf5.yml   # AC5: actions/checkout moved above the readyz guard
+FAIL guards_first_before_checkout
+windows_self_hosted_ci_smoke: FAIL
+exit=1
+
+$ bash ops/ci-runner/smoke.sh /tmp/mut/wf6.yml   # AC6: if: always() removed from the down step
+FAIL compose_down_if_always_with_volumes
+windows_self_hosted_ci_smoke: FAIL
+exit=1
+
+$ bash ops/ci-runner/smoke.sh .github/workflows/ci-win-selfhosted.yml ops/ci-runner/register.ps1 /tmp/mut/lim7.yml   # AC7: mem_limit removed from toolaah-wa-bridge
+FAIL limits_mem_limit_on_all_six_services
+windows_self_hosted_ci_smoke: FAIL
+exit=1
+
+$ bash ops/ci-runner/smoke.sh /tmp/mut/wf8.yml   # AC8: token: ${{ secrets.X }} added
+FAIL no_secrets_or_token_literals
+windows_self_hosted_ci_smoke: FAIL
+exit=1
+
