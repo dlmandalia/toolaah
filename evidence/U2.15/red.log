@@ -1,0 +1,13 @@
+# U2.15 red run: stubbed inputs; NOT measured on the VPS; not G-VPS evidence.
+date: 2026-12-04T14:29:19Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS (WSL2)
+python3: Python 3.12.3
+checkout: bcf3342 (factory/137-u2-15-m33-vps), tests/stubs/fixtures written; deploy/site/vps/ and ops/standby/check.sh not written yet
+
+$ bash ops/standby/tests/run.sh
+FAIL AT-NFR-22-a: deploy/site/vps/site.toml missing
+FAIL AT-NFR-8-a: [] exited 127, want 0 and no FAIL: bash: /mnt/c/toolaah-wt/137-u2-15-m33-vps/ops/standby/check.sh: No such file or directory
+FAIL AT-NFR-18-a: [] exited 127, want 0 and no FAIL: bash: /mnt/c/toolaah-wt/137-u2-15-m33-vps/ops/standby/check.sh: No such file or directory
+FAIL vps_standby_linux_pg16_only_nested_virt__smoke: healthy run from ops/standby exited 127: bash: check.sh: No such file or directory
+FAIL secret_never_printed: healthy run exited 127
+exit=1

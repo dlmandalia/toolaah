@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# Test stub for psql (U2.15). Never connects anywhere: it answers from the case fixture
+# next to it (fixture/psql_version, fixture/psql_repl, fixture/psql_fail) and records its
+# argv, the passfile path and the passfile mode for the test runner.
+set -euo pipefail
+
+here="$(cd "$(dirname "$0")" && pwd)"
+fx="$here/fixture"
+printf '%s\n' "$*" >>"$here/psql.args"
+
+sql=""
+conninfo=""
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    -c) sql=$2; shift 2 ;;
+    -d) conninfo=$2; shift 2 ;;
+    *) shift ;;
+  esac
+done
+
+passfile=$(sed -n 's/.*passfile=\([^ ]*\).*/\1/p' <<<"$conninfo")
+if [[ -n $passfile && -f $passfile ]]; then
+  printf '%s\n' "$passfile" >"$here/psql.passfile"
+  stat -c '%a' "$passfile" >"$here/psql.passfile_mode"
+fi
+
+if [[ -f $fx/psql_fail ]]; then
+  cat "$fx/psql_fail" >&2
+  exit 2
+fi
+if [[ $sql == *pg_stat_replication* ]]; then
+  cat "$fx/psql_repl"
+else
+  cat "$fx/psql_version"
+fi
