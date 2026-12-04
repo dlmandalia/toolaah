@@ -4,7 +4,7 @@
 mod ports {
     use std::collections::BTreeSet;
     use std::fs;
-    use std::path::{Path, PathBuf};
+    use std::path::PathBuf;
     use toolaah_ports::*;
 
     fn manifest_dir() -> PathBuf {
