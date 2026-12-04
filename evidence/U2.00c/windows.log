@@ -1,0 +1,459 @@
+command: TOOLAAH_TEST_DB_URL=postgres://toolaah_app@127.0.0.1:55432/toolaah_test cargo nextest run -p toolaah-stock --features postgres ; cargo nextest run -p toolaah-stock ; cargo clippy -p toolaah-stock --features postgres -- -D warnings ; cargo clippy -p toolaah-stock -- -D warnings ; cargo clippy -p toolaah-stock --features postgres --all-targets -- -D warnings ; cargo clippy -p toolaah-stock --all-targets -- -D warnings ; cargo build -p toolaah-stock ; cargo tree -p toolaah-stock -e normal --prefix none
+timestamp: 2026-12-04T20:06:40+00:00
+os: Microsoft Windows NT 10.0.26300.0 (Windows PowerShell 5.1.26100.10068); no Windows-native cargo on this host, so cargo runs in WSL2 launched from the Windows host (cmd.exe -> wsl.exe -d Ubuntu; OS version read via powershell.exe)
+commit: 2093e08 (on origin/main d92d023)
+note: TOOLAAH_TEST_DB_URL points at the compose.test.yml db profile; password via PGPASSWORD from tests/.secrets, not shown
+--- TOOLAAH_TEST_DB_URL=postgres://toolaah_app@127.0.0.1:55432/toolaah_test cargo nextest run -p toolaah-stock --features postgres
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling libc v0.2.191
+   Compiling stable_deref_trait v1.2.1
+   Compiling cfg-if v1.0.5
+   Compiling smallvec v1.16.6
+   Compiling typenum v1.20.1
+   Compiling futures-core v0.3.34
+   Compiling utf_types v1.0.0
+   Compiling litemap v0.8.3
+   Compiling writeable v0.6.4
+   Compiling icu_normalizer_data v2.4.0
+   Compiling cmov v0.5.4
+   Compiling icu_properties_data v2.4.0
+   Compiling parking_lot_core v0.9.12
+   Compiling scopeguard v1.2.0
+   Compiling pin-project-lite v0.2.18
+   Compiling crossbeam-utils v0.8.23
+   Compiling lock_api v0.4.14
+   Compiling autocfg v1.5.1
+   Compiling cpufeatures v0.3.1
+   Compiling equivalent v1.0.3
+   Compiling once_cell v1.21.4
+   Compiling ctutils v0.4.8
+   Compiling thiserror v2.0.21
+   Compiling bytes v1.12.2
+   Compiling rand_core v0.10.1
+   Compiling utf8_iter v1.1.0
+   Compiling foldhash v0.2.0
+   Compiling getrandom v0.4.3
+   Compiling percent-encoding v2.3.2
+   Compiling allocator-api2 v0.2.22
+   Compiling futures-sink v0.3.34
+   Compiling tracing-core v0.1.36
+   Compiling num-traits v0.2.19
+   Compiling form_urlencoded v1.2.3
+   Compiling futures-io v0.3.34
+   Compiling memchr v2.8.3
+   Compiling log v0.4.35
+   Compiling predicates-core v1.0.10
+   Compiling futures-task v0.3.34
+   Compiling mockall_derive v0.15.0
+   Compiling hashbrown v0.17.2
+   Compiling tinyvec v1.13.3
+   Compiling parking v2.2.1
+   Compiling crc-catalog v2.5.0
+   Compiling slab v0.4.12
+   Compiling hashbrown v0.16.1
+   Compiling crc v3.4.0
+   Compiling event-listener v5.4.2
+   Compiling chacha20 v0.10.2
+   Compiling termtree v0.5.1
+   Compiling futures-util v0.3.34
+   Compiling either v1.19.0
+   Compiling unicode-properties v0.1.5
+   Compiling hybrid-array v0.4.15
+   Compiling base64 v0.22.1
+   Compiling unicode-bidi v0.3.18
+   Compiling unicode-normalization v0.1.26
+   Compiling mockall v0.15.0
+   Compiling anstyle v1.0.14
+   Compiling crossbeam-queue v0.3.14
+   Compiling predicates-tree v1.0.13
+   Compiling predicates v3.1.4
+   Compiling syn v3.0.10
+   Compiling syn v2.0.119
+   Compiling indexmap v2.14.2
+   Compiling futures-channel v0.3.34
+   Compiling fragile v2.1.0
+   Compiling byteorder v1.5.0
+   Compiling stringprep v0.1.5
+   Compiling hashlink v0.11.1
+   Compiling bitflags v2.13.2
+   Compiling itoa v1.0.19
+   Compiling downcast v0.11.0
+   Compiling dotenvy v0.15.7
+   Compiling crypto-common v0.2.2
+   Compiling block-buffer v0.12.1
+   Compiling hex v0.4.3
+   Compiling toolaah-types v0.1.0 (/home/dipen/toolaah-wt/260-u2-00c-m10-postgres/contracts/types)
+   Compiling toolaah-stock v0.1.0 (/home/dipen/toolaah-wt/260-u2-00c-m10-postgres/crates/toolaah-stock)
+   Compiling atoi v2.0.0
+   Compiling toolaah-clock v0.1.0 (/home/dipen/toolaah-wt/260-u2-00c-m10-postgres/contracts/clock)
+   Compiling errno v0.3.15
+   Compiling socket2 v0.6.5
+   Compiling mio v1.2.5
+   Compiling whoami v2.1.3
+   Compiling signal-hook-registry v1.4.8
+   Compiling rand v0.10.4
+   Compiling parking_lot v0.12.5
+   Compiling futures-intrusive v0.5.0
+   Compiling digest v0.11.3
+   Compiling sha2 v0.11.2
+   Compiling hmac v0.13.0
+   Compiling md-5 v0.11.0
+   Compiling hkdf v0.13.0
+   Compiling tracing-attributes v0.1.31
+   Compiling synstructure v0.14.0
+   Compiling zerofrom-derive v0.1.8
+   Compiling yoke-derive v0.8.4
+   Compiling zerovec-derive v0.11.7
+   Compiling displaydoc v0.2.7
+   Compiling tokio-macros v2.7.2
+   Compiling thiserror-impl v2.0.21
+   Compiling async-trait v0.1.92
+   Compiling tracing v0.1.44
+   Compiling tokio v1.54.1
+   Compiling zerofrom v0.1.8
+   Compiling yoke v0.8.4
+   Compiling zerovec v0.11.9
+   Compiling zerotrie v0.2.5
+   Compiling tinystr v0.8.5
+   Compiling potential_utf v0.1.6
+   Compiling icu_collections v2.4.0
+   Compiling icu_locale_core v2.4.0
+   Compiling toolaah-ports v0.1.0 (/home/dipen/toolaah-wt/260-u2-00c-m10-postgres/contracts/ports)
+   Compiling icu_provider v2.4.0
+   Compiling icu_properties v2.4.0
+   Compiling icu_normalizer v2.4.0
+   Compiling idna_adapter v1.2.2
+   Compiling idna v1.1.0
+   Compiling url v2.5.9
+   Compiling tokio-stream v0.1.19
+   Compiling sqlx-core v0.9.1
+   Compiling sqlx-postgres v0.9.1
+   Compiling sqlx v0.9.1
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 44.77s
+────────────
+ Nextest run ID e6c2a78e-69cd-4611-b8ca-637997082b88 with nextest profile: default
+    Starting 47 tests across 5 binaries
+        PASS [   0.010s] ( 1/47) toolaah-stock::peti peti::at_fr_125_e
+        PASS [   0.014s] ( 2/47) toolaah-stock::dup_bar dup_bar::dup_bar_implements_port_against_mock
+        PASS [   0.014s] ( 3/47) toolaah-stock::peti peti::gc17_peti_955_960_961
+        PASS [   0.016s] ( 4/47) toolaah-stock::peti peti::at_fr_125_a
+        PASS [   0.016s] ( 5/47) toolaah-stock::peti peti::at_fr_125_b
+        PASS [   0.024s] ( 6/47) toolaah-stock::peti peti::at_fr_125_c
+        PASS [   0.023s] ( 7/47) toolaah-stock::peti peti::entered_zero_is_validation
+        PASS [   0.020s] ( 8/47) toolaah-stock::dup_bar dup_bar::at_fr_102_a
+        PASS [   0.024s] ( 9/47) toolaah-stock::peti peti::package_qty_zero_is_validation
+        PASS [   0.030s] (10/47) toolaah-stock::dup_bar dup_bar::dup_bar_errors_typed_zero_writes
+        PASS [   0.034s] (11/47) toolaah-stock::peti peti::recompute_after_cut_uses_new_qty
+        PASS [   0.757s] (12/47) toolaah-stock::peti peti::at_fr_125_d
+        PASS [   1.844s] (13/47) toolaah-stock::pg pg::is_received_bar_no_is_exact
+        PASS [   1.999s] (14/47) toolaah-stock::pg pg::list_matches_without_bar_no_is_empty
+        PASS [   2.158s] (15/47) toolaah-stock::pg pg::commodity_seeded_returns_row
+        PASS [   2.301s] (16/47) toolaah-stock::pg pg::load_for_update_unknown_is_none
+        PASS [   1.583s] (17/47) toolaah-stock::pg pg::patch_bar_empty_patch_is_1001
+        PASS [   2.339s] (18/47) toolaah-stock::pg pg::load_for_update_returns_full_row
+        PASS [   2.376s] (19/47) toolaah-stock::pg pg::context_is_internal_d1
+        PASS [   2.369s] (20/47) toolaah-stock::pg pg::patch_bar_blank_bar_no_is_validation
+        PASS [   2.408s] (21/47) toolaah-stock::pg pg::patch_bar_allocated_is_2003
+        PASS [   2.425s] (22/47) toolaah-stock::pg pg::load_for_update_holds_row_lock
+        PASS [   0.011s] (23/47) toolaah-stock::pg pg::port_contract_arc_dyn_stock_service
+        PASS [   2.480s] (24/47) toolaah-stock::pg pg::commodity_unknown_is_none
+        PASS [   2.535s] (25/47) toolaah-stock::pg pg::is_received_true_for_saved_bar
+        PASS [   2.650s] (26/47) toolaah-stock::pg pg::dup_bar_marks_distinct_end_to_end
+        PASS [   2.736s] (27/47) toolaah-stock::pg pg::is_received_false_without_bar
+        PASS [   0.033s] (28/47) toolaah-stock::receipt receipt::at_fr_103_a
+        PASS [   0.026s] (29/47) toolaah-stock::receipt receipt::at_fr_15_a
+        PASS [   0.028s] (30/47) toolaah-stock::receipt receipt::at_fr_51_a
+        PASS [   0.011s] (31/47) toolaah-stock::receipt receipt::receipt_errors_typed_zero_writes
+        PASS [   0.013s] (32/47) toolaah-stock::receipt receipt::receipt_implements_port_against_mock
+        PASS [   2.860s] (33/47) toolaah-stock::pg pg::list_matches_no_match_is_empty
+        PASS [   2.884s] (34/47) toolaah-stock::pg pg::list_matches_same_key_ascending
+        PASS [   1.711s] (35/47) toolaah-stock::pg pg::patch_bar_one_field_keeps_the_other
+        PASS [   1.741s] (36/47) toolaah-stock::pg pg::patch_bar_reversed_allocation_is_not_live
+        PASS [   1.538s] (37/47) toolaah-stock::pg pg::patch_bar_weight_over_tolerance
+        PASS [   1.583s] (38/47) toolaah-stock::pg pg::patch_bar_unknown_is_1003
+        PASS [   1.555s] (39/47) toolaah-stock::pg pg::patch_bar_weight_wrong_unit_is_validation
+        PASS [   1.509s] (40/47) toolaah-stock::pg pg::save_is_internal_d2
+        PASS [   1.633s] (41/47) toolaah-stock::pg pg::patch_bar_updates_row_and_appends
+        PASS [   1.569s] (42/47) toolaah-stock::pg pg::port_contract_arc_dyn_on_db
+        PASS [   1.549s] (43/47) toolaah-stock::pg pg::set_distinct_of_stale_is_false
+        PASS [   1.847s] (44/47) toolaah-stock::pg pg::patch_bar_stale_is_2001
+        PASS [   1.540s] (45/47) toolaah-stock::pg pg::set_distinct_of_unknown_is_false
+        PASS [   1.378s] (46/47) toolaah-stock::pg pg::tolerance_through_service
+        PASS [   1.518s] (47/47) toolaah-stock::pg pg::set_distinct_of_writes_row
+────────────
+     Summary [   4.075s] 47 tests run: 47 passed, 0 skipped
+exit_code: 0
+--- cargo nextest run -p toolaah-stock
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+   Compiling smallvec v1.16.6
+   Compiling toolaah-stock v0.1.0 (/home/dipen/toolaah-wt/260-u2-00c-m10-postgres/crates/toolaah-stock)
+   Compiling syn v3.0.10
+   Compiling syn v2.0.119
+   Compiling parking_lot_core v0.9.12
+   Compiling parking_lot v0.12.5
+   Compiling async-trait v0.1.92
+   Compiling tokio-macros v2.7.2
+   Compiling mockall_derive v0.15.0
+   Compiling tokio v1.54.1
+   Compiling mockall v0.15.0
+   Compiling toolaah-ports v0.1.0 (/home/dipen/toolaah-wt/260-u2-00c-m10-postgres/contracts/ports)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 30.82s
+────────────
+ Nextest run ID 31afaaa5-09f3-49ff-89e2-2bf9e9b1fd86 with nextest profile: default
+    Starting 17 tests across 5 binaries
+        PASS [   0.013s] ( 1/17) toolaah-stock::receipt receipt::at_fr_15_a
+        PASS [   0.019s] ( 2/17) toolaah-stock::receipt receipt::receipt_errors_typed_zero_writes
+        PASS [   0.019s] ( 3/17) toolaah-stock::peti peti::at_fr_125_c
+        PASS [   0.022s] ( 4/17) toolaah-stock::dup_bar dup_bar::dup_bar_implements_port_against_mock
+        PASS [   0.022s] ( 5/17) toolaah-stock::peti peti::at_fr_125_a
+        PASS [   0.022s] ( 6/17) toolaah-stock::peti peti::entered_zero_is_validation
+        PASS [   0.021s] ( 7/17) toolaah-stock::receipt receipt::at_fr_51_a
+        PASS [   0.023s] ( 8/17) toolaah-stock::dup_bar dup_bar::at_fr_102_a
+        PASS [   0.025s] ( 9/17) toolaah-stock::receipt receipt::at_fr_103_a
+        PASS [   0.025s] (10/17) toolaah-stock::dup_bar dup_bar::dup_bar_errors_typed_zero_writes
+        PASS [   0.029s] (11/17) toolaah-stock::peti peti::gc17_peti_955_960_961
+        PASS [   0.028s] (12/17) toolaah-stock::peti peti::recompute_after_cut_uses_new_qty
+        PASS [   0.028s] (13/17) toolaah-stock::peti peti::at_fr_125_e
+        PASS [   0.030s] (14/17) toolaah-stock::peti peti::package_qty_zero_is_validation
+        PASS [   0.031s] (15/17) toolaah-stock::peti peti::at_fr_125_b
+        PASS [   0.012s] (16/17) toolaah-stock::receipt receipt::receipt_implements_port_against_mock
+        PASS [   0.504s] (17/17) toolaah-stock::peti peti::at_fr_125_d
+────────────
+     Summary [   0.506s] 17 tests run: 17 passed, 0 skipped
+exit_code: 0
+--- cargo clippy -p toolaah-stock --features postgres -- -D warnings
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+    Checking stable_deref_trait v1.2.1
+    Checking cfg-if v1.0.5
+    Checking typenum v1.20.1
+    Checking smallvec v1.16.6
+    Checking utf_types v1.0.0
+    Checking litemap v0.8.3
+    Checking writeable v0.6.4
+    Checking cmov v0.5.4
+    Checking pin-project-lite v0.2.18
+    Checking futures-core v0.3.34
+    Checking libc v0.2.191
+    Checking icu_normalizer_data v2.4.0
+    Checking icu_properties_data v2.4.0
+    Checking scopeguard v1.2.0
+    Checking cpufeatures v0.3.1
+    Checking zerofrom v0.1.8
+    Checking equivalent v1.0.3
+   Compiling syn v2.0.119
+    Checking rand_core v0.10.1
+    Checking allocator-api2 v0.2.22
+    Checking bytes v1.12.2
+    Checking once_cell v1.21.4
+    Checking lock_api v0.4.14
+    Checking yoke v0.8.4
+    Checking percent-encoding v2.3.2
+    Checking futures-sink v0.3.34
+    Checking foldhash v0.2.0
+    Checking tracing-core v0.1.36
+    Checking crossbeam-utils v0.8.23
+    Checking memchr v2.8.3
+    Checking hashbrown v0.17.2
+    Checking form_urlencoded v1.2.3
+    Checking ctutils v0.4.8
+    Checking slab v0.4.12
+    Checking parking v2.2.1
+    Checking utf8_iter v1.1.0
+    Checking zerovec v0.11.9
+    Checking zerotrie v0.2.5
+    Checking futures-io v0.3.34
+    Checking log v0.4.35
+    Checking crc-catalog v2.5.0
+    Checking futures-task v0.3.34
+    Checking tinyvec v1.13.3
+    Checking event-listener v5.4.2
+    Checking hashbrown v0.16.1
+    Checking crc v3.4.0
+    Checking thiserror v2.0.21
+    Checking num-traits v0.2.19
+    Checking chacha20 v0.10.2
+    Checking unicode-properties v0.1.5
+    Checking unicode-bidi v0.3.18
+    Checking either v1.19.0
+    Checking crossbeam-queue v0.3.14
+    Checking base64 v0.22.1
+    Checking futures-channel v0.3.34
+    Checking dotenvy v0.15.7
+    Checking bitflags v2.13.2
+    Checking hex v0.4.3
+    Checking itoa v1.0.19
+    Checking futures-util v0.3.34
+    Checking byteorder v1.5.0
+    Checking toolaah-clock v0.1.0 (/home/dipen/toolaah-wt/260-u2-00c-m10-postgres/contracts/clock)
+    Checking unicode-normalization v0.1.26
+    Checking toolaah-types v0.1.0 (/home/dipen/toolaah-wt/260-u2-00c-m10-postgres/contracts/types)
+   Compiling toolaah-stock v0.1.0 (/home/dipen/toolaah-wt/260-u2-00c-m10-postgres/crates/toolaah-stock)
+    Checking indexmap v2.14.2
+    Checking hybrid-array v0.4.15
+    Checking tinystr v0.8.5
+    Checking potential_utf v0.1.6
+    Checking toolaah-ports v0.1.0 (/home/dipen/toolaah-wt/260-u2-00c-m10-postgres/contracts/ports)
+    Checking icu_collections v2.4.0
+    Checking icu_locale_core v2.4.0
+    Checking stringprep v0.1.5
+    Checking hashlink v0.11.1
+    Checking atoi v2.0.0
+    Checking socket2 v0.6.5
+    Checking parking_lot_core v0.9.12
+    Checking mio v1.2.5
+    Checking getrandom v0.4.3
+    Checking whoami v2.1.3
+    Checking rand v0.10.4
+    Checking parking_lot v0.12.5
+    Checking crypto-common v0.2.2
+    Checking block-buffer v0.12.1
+    Checking futures-intrusive v0.5.0
+    Checking tokio v1.54.1
+    Checking icu_provider v2.4.0
+    Checking icu_properties v2.4.0
+    Checking icu_normalizer v2.4.0
+    Checking digest v0.11.3
+    Checking hmac v0.13.0
+    Checking sha2 v0.11.2
+    Checking md-5 v0.11.0
+    Checking hkdf v0.13.0
+    Checking idna_adapter v1.2.2
+    Checking idna v1.1.0
+    Checking url v2.5.9
+   Compiling tracing-attributes v0.1.31
+    Checking tracing v0.1.44
+    Checking tokio-stream v0.1.19
+    Checking sqlx-core v0.9.1
+    Checking sqlx-postgres v0.9.1
+    Checking sqlx v0.9.1
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 23.58s
+exit_code: 0
+--- cargo clippy -p toolaah-stock -- -D warnings
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+   Compiling syn v3.0.10
+    Checking smallvec v1.16.6
+   Compiling toolaah-stock v0.1.0 (/home/dipen/toolaah-wt/260-u2-00c-m10-postgres/crates/toolaah-stock)
+   Compiling async-trait v0.1.92
+    Checking toolaah-ports v0.1.0 (/home/dipen/toolaah-wt/260-u2-00c-m10-postgres/contracts/ports)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 11.85s
+exit_code: 0
+--- cargo clippy -p toolaah-stock --features postgres --all-targets -- -D warnings
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+    Checking errno v0.3.15
+    Checking predicates-core v1.0.10
+    Checking tracing v0.1.44
+    Checking termtree v0.5.1
+   Compiling cfg-if v1.0.5
+    Checking anstyle v1.0.14
+    Checking fragile v2.1.0
+    Checking downcast v0.11.0
+   Compiling mockall_derive v0.15.0
+    Checking signal-hook-registry v1.4.8
+    Checking predicates-tree v1.0.13
+    Checking predicates v3.1.4
+    Checking tokio v1.54.1
+    Checking mockall v0.15.0
+    Checking toolaah-ports v0.1.0 (/home/dipen/toolaah-wt/260-u2-00c-m10-postgres/contracts/ports)
+    Checking tokio-stream v0.1.19
+    Checking sqlx-core v0.9.1
+    Checking sqlx-postgres v0.9.1
+    Checking sqlx v0.9.1
+    Checking toolaah-stock v0.1.0 (/home/dipen/toolaah-wt/260-u2-00c-m10-postgres/crates/toolaah-stock)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1m 12s
+exit_code: 0
+--- cargo clippy -p toolaah-stock --all-targets -- -D warnings
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+    Checking parking_lot_core v0.9.12
+   Compiling mockall_derive v0.15.0
+    Checking parking_lot v0.12.5
+    Checking tokio v1.54.1
+    Checking mockall v0.15.0
+    Checking toolaah-ports v0.1.0 (/home/dipen/toolaah-wt/260-u2-00c-m10-postgres/contracts/ports)
+    Checking toolaah-stock v0.1.0 (/home/dipen/toolaah-wt/260-u2-00c-m10-postgres/crates/toolaah-stock)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2m 23s
+exit_code: 0
+--- cargo build -p toolaah-stock
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+   Compiling toolaah-ports v0.1.0 (/home/dipen/toolaah-wt/260-u2-00c-m10-postgres/contracts/ports)
+   Compiling toolaah-stock v0.1.0 (/home/dipen/toolaah-wt/260-u2-00c-m10-postgres/crates/toolaah-stock)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1m 26s
+exit_code: 0
+--- cargo tree -p toolaah-stock -e normal --prefix none
+toolaah-stock v0.1.0 (/home/dipen/toolaah-wt/260-u2-00c-m10-postgres/crates/toolaah-stock)
+smallvec v1.16.6
+toolaah-ports v0.1.0 (/home/dipen/toolaah-wt/260-u2-00c-m10-postgres/contracts/ports)
+async-trait v0.1.92 (proc-macro)
+proc-macro2 v1.0.107
+unicode-ident v1.0.27
+quote v1.0.47
+proc-macro2 v1.0.107 (*)
+syn v3.0.10
+proc-macro2 v1.0.107 (*)
+quote v1.0.47 (*)
+unicode-ident v1.0.27
+smallvec v1.16.6
+toolaah-clock v0.1.0 (/home/dipen/toolaah-wt/260-u2-00c-m10-postgres/contracts/clock)
+toolaah-types v0.1.0 (/home/dipen/toolaah-wt/260-u2-00c-m10-postgres/contracts/types)
+toolaah-types v0.1.0 (/home/dipen/toolaah-wt/260-u2-00c-m10-postgres/contracts/types)
+exit_code: 0
+--- sqlx in normal deps without the feature: 0 line(s)
+exit_code: 0
