@@ -1,0 +1,327 @@
+//! `PgDoStore`: `DoStore` over the pool; one txn per write (see the module doc for the lock order).
+
+use std::sync::Arc;
+
+use sqlx::{PgPool, Postgres, Transaction};
+use toolaah_ports::{Clock, DocRef, Error, ErrorCode, Settings, WriteCtx};
+use toolaah_types::{DocId, TradeId, Version};
+
+use super::error::map;
+use super::series;
+use crate::issue::{DoStore, IssuedDo, NewDo, NumberState, Reissue, TradeTerms};
+
+/// `asset_chunk.bytes` limit; the snapshot is stored as one chunk (sql/0004).
+const MAX_SNAPSHOT_BYTES: usize = 65536;
+
+/// `DoStore` over Postgres.
+pub struct PgDoStore {
+    pool: PgPool,
+    settings: Arc<dyn Settings>,
+    clock: Arc<dyn Clock>,
+}
+
+impl PgDoStore {
+    /// A store over `pool`; `settings` gives `default_issuer` and `clock` the FY of the series.
+    pub fn new(pool: PgPool, settings: Arc<dyn Settings>, clock: Arc<dyn Clock>) -> PgDoStore {
+        PgDoStore {
+            pool,
+            settings,
+            clock,
+        }
+    }
+
+    /// `(issuer, fy)` of the DO series.
+    fn series_key(&self) -> Result<(i64, String), Error> {
+        let issuer = series::issuer(self.settings.as_ref())?;
+        Ok((issuer, series::fy_label(self.clock.today_ist())))
+    }
+
+    /// BEGIN READ COMMITTED, then `lock_timeout` 1 s for this txn (R2-3).
+    async fn begin(&self) -> Result<Transaction<'static, Postgres>, Error> {
+        let mut tx = self
+            .pool
+            .begin_with("BEGIN ISOLATION LEVEL READ COMMITTED")
+            .await
+            .map_err(map)?;
+        sqlx::query("SELECT set_config('lock_timeout', '1000ms', true)")
+            .execute(&mut *tx)
+            .await
+            .map_err(map)?;
+        Ok(tx)
+    }
+
+    /// Stores the snapshot as a one-chunk COMPLETE asset in its own committed txn.
+    async fn put_asset(&self, snapshot: &str) -> Result<(), Error> {
+        let mut tx = self.begin().await?;
+        sqlx::query(
+            "INSERT INTO asset (sha256, size, chunks, mime, state) \
+             VALUES (sha256(convert_to($1, 'UTF8')), octet_length(convert_to($1, 'UTF8')), 1, \
+             'application/json', 'COMPLETE') ON CONFLICT DO NOTHING",
+        )
+        .bind(snapshot)
+        .execute(&mut *tx)
+        .await
+        .map_err(map)?;
+        sqlx::query(
+            "INSERT INTO asset_chunk (sha256, seq, bytes) \
+             VALUES (sha256(convert_to($1, 'UTF8')), 0, convert_to($1, 'UTF8')) \
+             ON CONFLICT DO NOTHING",
+        )
+        .bind(snapshot)
+        .execute(&mut *tx)
+        .await
+        .map_err(map)?;
+        tx.commit().await.map_err(map)
+    }
+}
+
+fn internal(detail: &'static str) -> Error {
+    Error::new(ErrorCode::Internal, detail)
+}
+
+fn stale() -> Error {
+    Error::new(ErrorCode::VersionStale, "DO version is stale")
+}
+
+impl DoStore for PgDoStore {
+    async fn trade_terms(&self, trade_id: TradeId) -> Result<Option<TradeTerms>, Error> {
+        let row: Option<(String, String, String)> = sqlx::query_as(
+            "SELECT jsonb_build_object('premium_paise', premium_paise, 'mcx_paise', mcx_paise, \
+             'gst_incl_price_paise', gst_incl_price_paise, 'spot_usd_oz_e4', spot_usd_oz_e4, \
+             'spot_prem_usd_oz_e4', spot_prem_usd_oz_e4, 'fx_usd_inr_e4', fx_usd_inr_e4, \
+             'duty_inr_per_unit_paise', duty_inr_per_unit_paise)::text, pricing_type, \
+             tax_profile::text FROM trade WHERE id = $1 AND NOT void",
+        )
+        .bind(trade_id.get())
+        .fetch_optional(&self.pool)
+        .await
+        .map_err(map)?;
+        Ok(row.map(|(rates, formula, tax_config)| TradeTerms {
+            rates,
+            formula,
+            tax_config,
+        }))
+    }
+
+    async fn invoice_no(&self, _trade_ids: &[TradeId]) -> Result<Option<String>, Error> {
+        // Main has no DO-to-invoice link (0206_invoice.sql); fail closed (defects.md (a)).
+        Ok(None)
+    }
+
+    async fn number_state(&self, number: &str) -> Result<Option<NumberState>, Error> {
+        let (n, rev) = series::parse_number(number)?;
+        let (issuer, fy) = self.series_key()?;
+        let Some(series_id) = series::find(&self.pool, issuer, &fy).await? else {
+            return Ok(None);
+        };
+        let state: Option<String> = sqlx::query_scalar(
+            "SELECT state FROM do_number WHERE series_id = $1 AND n = $2 AND rev = $3",
+        )
+        .bind(series_id)
+        .bind(n)
+        .bind(rev)
+        .fetch_optional(&self.pool)
+        .await
+        .map_err(map)?;
+        match state.as_deref() {
+            None => Ok(None),
+            Some("ISSUED") => Ok(Some(NumberState::Issued)),
+            Some("BURNED") => Ok(Some(NumberState::Burned)),
+            Some(_) => Err(internal("unknown do_number state")),
+        }
+    }
+
+    async fn current_do(&self, id: DocId) -> Result<Option<IssuedDo>, Error> {
+        let row: Option<(i32, String, Option<i32>, Option<i16>)> = sqlx::query_as(
+            "SELECT d.version, dv.snapshot::text, dn.n, dn.rev FROM doc d \
+             JOIN doc_version dv ON dv.doc_id = d.id AND dv.ver = d.current_ver \
+             LEFT JOIN do_number dn ON dn.doc_version_id = dv.id AND dn.state = 'ISSUED' \
+             WHERE d.id = $1 AND d.kind = 'DO' AND dv.state = 'ISSUED'",
+        )
+        .bind(id.get())
+        .fetch_optional(&self.pool)
+        .await
+        .map_err(map)?;
+        let Some((version, snapshot, n, rev)) = row else {
+            return Ok(None);
+        };
+        let (Some(n), Some(rev)) = (n, rev) else {
+            return Err(internal("issued DO version has no do_number row"));
+        };
+        let revision = u32::try_from(rev).map_err(|_| internal("do_number rev is negative"))?;
+        Ok(Some(IssuedDo {
+            doc: DocRef::new(id, Version::new(version)),
+            base_number: n.to_string(),
+            revision,
+            snapshot,
+        }))
+    }
+
+    async fn issued_do_for_trade(&self, trade_id: TradeId) -> Result<Option<DocRef>, Error> {
+        let row: Option<(i64, i32)> = sqlx::query_as(
+            "SELECT d.id, d.version FROM doc d \
+             JOIN doc_version dv ON dv.doc_id = d.id AND dv.ver = d.current_ver \
+             WHERE d.kind = 'DO' AND dv.state IN ('ISSUED', 'SENT') \
+             AND dv.snapshot -> 'trades' @> jsonb_build_array(jsonb_build_object('trade_id', $1::bigint)) \
+             ORDER BY d.id DESC LIMIT 1",
+        )
+        .bind(trade_id.get())
+        .fetch_optional(&self.pool)
+        .await
+        .map_err(map)?;
+        Ok(row.map(|(id, version)| DocRef::new(DocId::new(id), Version::new(version))))
+    }
+
+    async fn insert_do(&self, _ctx: &WriteCtx, new: NewDo) -> Result<DocRef, Error> {
+        let (n, rev) = series::parse_number(&new.number)?;
+        if new.snapshot.len() > MAX_SNAPSHOT_BYTES {
+            return Err(Error::new(
+                ErrorCode::Validation,
+                "DO snapshot is over 65536 bytes",
+            ));
+        }
+        let (issuer, fy) = self.series_key()?;
+        self.put_asset(&new.snapshot).await?;
+
+        let mut tx = self.begin().await?;
+        let doc_id: i64 = sqlx::query_scalar(
+            "INSERT INTO doc (kind, issuer_id, vault_id, number, current_ver) \
+             VALUES ('DO', $1, $2, $3, 1) RETURNING id",
+        )
+        .bind(issuer)
+        .bind(new.vault_id.get())
+        .bind(&new.number)
+        .fetch_one(&mut *tx)
+        .await
+        .map_err(map)?;
+        let ver_id: i64 = sqlx::query_scalar(
+            "INSERT INTO doc_version (doc_id, ver, asset_sha256, state, template_ver, snapshot) \
+             VALUES ($1, 1, sha256(convert_to($2, 'UTF8')), 'ISSUED', 0, $2::jsonb) RETURNING id",
+        )
+        .bind(doc_id)
+        .bind(&new.snapshot)
+        .fetch_one(&mut *tx)
+        .await
+        .map_err(map)?;
+        let series_id = series::lock(&mut tx, issuer, &fy).await?;
+        sqlx::query(
+            "INSERT INTO do_number (series_id, n, rev, state, doc_version_id) \
+             VALUES ($1, $2, $3, 'ISSUED', $4)",
+        )
+        .bind(series_id)
+        .bind(n)
+        .bind(rev)
+        .bind(ver_id)
+        .execute(&mut *tx)
+        .await
+        .map_err(map)?;
+        tx.commit().await.map_err(map)?;
+        Ok(DocRef::new(DocId::new(doc_id), Version::INITIAL))
+    }
+
+    async fn reissue_do(&self, _ctx: &WriteCtx, re: Reissue) -> Result<DocRef, Error> {
+        let (burned_n, burned_rev) = series::parse_number(&re.burned)?;
+        let (n, rev) = series::parse_number(&re.number)?;
+        let (issuer, fy) = self.series_key()?;
+        let next = re
+            .doc
+            .version
+            .get()
+            .checked_add(1)
+            .ok_or_else(|| internal("doc version overflow"))?;
+        let id = re.doc.id.get();
+
+        let mut tx = self.begin().await?;
+        let doc: Option<(i32, i32)> = sqlx::query_as(
+            "SELECT version, current_ver FROM doc WHERE id = $1 AND kind = 'DO' FOR UPDATE",
+        )
+        .bind(id)
+        .fetch_optional(&mut *tx)
+        .await
+        .map_err(map)?;
+        let Some((version, current_ver)) = doc else {
+            return Err(Error::new(ErrorCode::NotFound, "no DO with this id"));
+        };
+        if version != re.doc.version.get() {
+            return Err(stale());
+        }
+        let new_ver = current_ver
+            .checked_add(1)
+            .ok_or_else(|| internal("doc current_ver overflow"))?;
+        let cur: Option<(i64, String)> = sqlx::query_as(
+            "SELECT id, state FROM doc_version WHERE doc_id = $1 AND ver = $2 FOR UPDATE",
+        )
+        .bind(id)
+        .bind(current_ver)
+        .fetch_optional(&mut *tx)
+        .await
+        .map_err(map)?;
+        let Some((cur_id, state)) = cur else {
+            return Err(internal("DO current version row is missing"));
+        };
+        if state != "ISSUED" {
+            return Err(stale());
+        }
+        sqlx::query(
+            "UPDATE doc_version SET state = 'SUPERSEDED', version = version + 1, updated_at = now() \
+             WHERE id = $1",
+        )
+        .bind(cur_id)
+        .execute(&mut *tx)
+        .await
+        .map_err(map)?;
+        let ver_id: i64 = sqlx::query_scalar(
+            "INSERT INTO doc_version \
+             (doc_id, ver, asset_sha256, state, template_ver, snapshot, supersedes_ver) \
+             SELECT doc_id, $2, asset_sha256, 'ISSUED', template_ver, $3::jsonb, ver \
+             FROM doc_version WHERE id = $1 RETURNING id",
+        )
+        .bind(cur_id)
+        .bind(new_ver)
+        .bind(&re.snapshot)
+        .fetch_one(&mut *tx)
+        .await
+        .map_err(map)?;
+        let series_id = series::lock(&mut tx, issuer, &fy).await?;
+        let burned = sqlx::query(
+            "UPDATE do_number SET state = 'BURNED' \
+             WHERE series_id = $1 AND n = $2 AND rev = $3 AND state = 'ISSUED'",
+        )
+        .bind(series_id)
+        .bind(burned_n)
+        .bind(burned_rev)
+        .execute(&mut *tx)
+        .await
+        .map_err(map)?;
+        if burned.rows_affected() == 0 {
+            return Err(Error::new(
+                ErrorCode::SeriesConflict,
+                "DO number to burn is not issued",
+            ));
+        }
+        sqlx::query(
+            "INSERT INTO do_number (series_id, n, rev, state, doc_version_id) \
+             VALUES ($1, $2, $3, 'ISSUED', $4)",
+        )
+        .bind(series_id)
+        .bind(n)
+        .bind(rev)
+        .bind(ver_id)
+        .execute(&mut *tx)
+        .await
+        .map_err(map)?;
+        // `doc` is already locked FOR UPDATE above; this takes no new lock.
+        sqlx::query(
+            "UPDATE doc SET number = $2, current_ver = $3, version = version + 1, updated_at = now() \
+             WHERE id = $1",
+        )
+        .bind(id)
+        .bind(&re.number)
+        .bind(new_ver)
+        .execute(&mut *tx)
+        .await
+        .map_err(map)?;
+        tx.commit().await.map_err(map)?;
+        Ok(DocRef::new(re.doc.id, Version::new(next)))
+    }
+}
