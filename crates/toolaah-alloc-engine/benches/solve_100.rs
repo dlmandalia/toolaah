@@ -6,10 +6,8 @@
 // exiting non-zero on any miss. `cargo test ... --bench solve_100` runs only the smoke and
 // criterion's test mode. Inputs are built in code from one seed; nothing is read from `tests/`.
 //
-// The crate has no public `solve(input) -> plan` entry point yet (evidence/U2.17/defects.md
-// D1), so `solve` below chains its three public steps in the M11 order: pins (U1.22), FIFO
-// (U1.20), then least excess per trade (U1.21). Swap it for the crate entry point once it
-// exists; nothing else in this file depends on the chaining.
+// Every solve goes through the crate entry point `solve(&SolveInput, &AtomicBool, &Bump)`
+// (CR-041), with one reused 8 MB `Bump` per pass.
 
 use std::collections::HashSet;
 use std::hint::black_box;
@@ -21,9 +19,7 @@ use std::time::{Duration, Instant};
 
 use bumpalo::Bump;
 use criterion::{BenchmarkId, Criterion};
-use toolaah_alloc_engine::fifo::fifo_order;
-use toolaah_alloc_engine::least_excess::least_excess;
-use toolaah_alloc_engine::pins::split_pins;
+use toolaah_alloc_engine::solve::solve;
 use toolaah_ports::{
     IstDate, Plan, PlanLine, PriceState, Side, SolveBar, SolveErr, SolveInput, SolveTrade,
 };
@@ -34,8 +30,22 @@ static ALLOC: dhat::Alloc = dhat::Alloc;
 
 /// The one seed every input comes from.
 const SEED: u64 = 0x0A11_0C00_2017_0100;
-/// Bar counts benched (04-lld/02-w2-ops §2).
-const SIZES: [usize; 3] = [10, 50, 100];
+/// Inputs benched: 10 / 50 / 100 bars x 1-8 trades (04-lld/02-w2-ops §2), and the D3 sizing
+/// case of 120 bars x 24 open serials (evidence/U2.17/defects.md D3).
+const SHAPES: [Shape; 4] = [
+    Shape::seeded("10", 10),
+    Shape::seeded("50", 50),
+    Shape::seeded("100", 100),
+    // A 120-bar delivery of at most 3,800 kg (31 kg +- 0.5 kg bars, <= 3,780 kg) against
+    // 24 priced serials of one party, each asking for 1-5 bars (D3 ruling 2026-12-04).
+    Shape {
+        label: "120x24",
+        bars: 120,
+        priced: Some(24),
+        bar_kg: 31,
+        trade_bars_max: Some(5),
+    },
+];
 /// Gates (04-lld/01-budgets-pure M11).
 const P50_MAX: Duration = Duration::from_millis(20);
 const P99_MAX: Duration = Duration::from_millis(600);
@@ -56,6 +66,33 @@ const KG: i64 = 10_000;
 /// Nominal bar weight in kg, and the most bars one seeded trade asks for.
 const BAR_KG: i64 = 30;
 const TRADE_BARS_MAX: i64 = 4;
+
+/// One benched input shape.
+#[derive(Clone, Copy)]
+struct Shape {
+    /// The `BenchmarkId` parameter and `GATE` line suffix.
+    label: &'static str,
+    bars: usize,
+    /// Priced trades; `None` draws 1-8 from the seed.
+    priced: Option<i64>,
+    /// Nominal bar weight in kg.
+    bar_kg: i64,
+    /// Most bars one trade asks for; `None` keeps demand at most a third of the bars, capped
+    /// at `TRADE_BARS_MAX`.
+    trade_bars_max: Option<i64>,
+}
+
+impl Shape {
+    const fn seeded(label: &'static str, bars: usize) -> Shape {
+        Shape {
+            label,
+            bars,
+            priced: None,
+            bar_kg: BAR_KG,
+            trade_bars_max: None,
+        }
+    }
+}
 
 /// Wall-clock reading for the bench. A bench measures real elapsed time, not product time,
 /// so the Clock-port rule does not apply here.
@@ -133,32 +170,6 @@ fn nanos_since(base: Instant) -> u64 {
     nanos(wall_now().duration_since(base))
 }
 
-/// M11 solve through the crate's public steps (see the file header): keep valid pins, then
-/// give each open priced trade, in FIFO order, its least-excess set of the bars still free.
-fn solve(input: &SolveInput, cancel: &AtomicBool, bump: &Bump) -> Result<Plan, SolveErr> {
-    let split = split_pins(input)?;
-    let mut lines = Vec::with_capacity(split.kept.len() + split.free_bars.len());
-    lines.extend_from_slice(&split.kept);
-    let mut free: &mut [SolveBar] = bump.alloc_slice_copy(&split.free_bars);
-    for trade in fifo_order(&split.open_trades) {
-        let chosen = least_excess(trade.qty, free, cancel, bump)?;
-        let mut kept = 0;
-        for at in 0..free.len() {
-            let bar = free[at];
-            if chosen.bars.contains(&bar.id) {
-                lines.push(PlanLine::new(bar.id, trade.id, false));
-            } else {
-                free[kept] = bar;
-                kept += 1;
-            }
-        }
-        free = &mut free[..kept];
-    }
-    let mut plan = Plan::default();
-    plan.lines = lines;
-    Ok(plan)
-}
-
 fn day(d: u8) -> IstDate {
     IstDate {
         year: 2026,
@@ -167,15 +178,15 @@ fn day(d: u8) -> IstDate {
     }
 }
 
-/// Seeded input with `bars` bars: 1-8 priced trades (drawn from the seed) on both sides and
-/// two legal cos, one `OPEN_UNPRICED` trade, and one pin on a valid bar/trade pair. Demand is
-/// at most a third of the bar weight, and a draw is redrawn only when it is `Infeasible`, so
-/// the input is feasible and any other solver error still reaches the gates.
-fn seeded_input(bars: usize, watchdog: &Watchdog) -> SolveInput {
-    let mut rng = Rng(SEED.wrapping_add(bars as u64));
+/// Seeded input of `shape`: its priced trades (1-8 drawn from the seed unless fixed) on both
+/// sides and two legal cos, one `OPEN_UNPRICED` trade, and one pin on a valid bar/trade pair.
+/// Demand is bounded by the shape, and a draw is redrawn only when it is `Infeasible`, so the
+/// input is feasible and any other solver error still reaches the gates.
+fn seeded_input(shape: Shape, watchdog: &Watchdog) -> SolveInput {
+    let mut rng = Rng(SEED.wrapping_add(shape.bars as u64));
     let bump = Bump::with_capacity(BUMP_BYTES);
     loop {
-        let input = draw_input(bars, &mut rng);
+        let input = draw_input(shape, &mut rng);
         watchdog.arm();
         let result = solve(&input, &watchdog.cancel, &bump);
         watchdog.disarm();
@@ -185,19 +196,22 @@ fn seeded_input(bars: usize, watchdog: &Watchdog) -> SolveInput {
     }
 }
 
-fn draw_input(bars: usize, rng: &mut Rng) -> SolveInput {
+fn draw_input(shape: Shape, rng: &mut Rng) -> SolveInput {
+    let Shape { bars, bar_kg, .. } = shape;
     let mut input = SolveInput::default();
     for i in 0..bars {
-        // A 30 kg bar, +-0.5 kg, at 0.1 g resolution.
-        let weight = rng.range(BAR_KG * KG - KG / 2, BAR_KG * KG + KG / 2);
+        // A `bar_kg` bar, +-0.5 kg, at 0.1 g resolution.
+        let weight = rng.range(bar_kg * KG - KG / 2, bar_kg * KG + KG / 2);
         input.bars.push(SolveBar::new(
             BarId::new(i64::try_from(i).unwrap_or(0) + 1),
             Qty::from_e4(weight),
         ));
     }
-    let priced = rng.range(1, 8);
-    // Bars per trade: at most a third of the bars over all priced trades.
-    let most = (i64::try_from(bars).unwrap_or(0) / (3 * priced)).clamp(1, TRADE_BARS_MAX);
+    let priced = shape.priced.unwrap_or_else(|| rng.range(1, 8));
+    // Bars per trade: at most a third of the bars over all priced trades, unless fixed.
+    let most = shape.trade_bars_max.unwrap_or_else(|| {
+        (i64::try_from(bars).unwrap_or(0) / (3 * priced)).clamp(1, TRADE_BARS_MAX)
+    });
     for i in 0..=priced {
         let unpriced = i == priced;
         let side = if unpriced {
@@ -218,7 +232,7 @@ fn draw_input(bars: usize, rng: &mut Rng) -> SolveInput {
             LegalEntityId::new(1 + i % 2),
             day(u8::try_from(rng.range(1, 28)).unwrap_or(1)),
             i32::try_from(i).unwrap_or(0) + 1,
-            Qty::from_e4(rng.range(1, most) * BAR_KG * KG + rng.range(-KG / 2, KG / 2)),
+            Qty::from_e4(rng.range(1, most) * bar_kg * KG + rng.range(-KG / 2, KG / 2)),
             state,
         ));
     }
@@ -338,7 +352,7 @@ fn check_plan(input: &SolveInput, plan: &Plan) -> Result<(), String> {
 fn alloc_100_bar_perf_smoke(watchdog: &Watchdog) {
     let bump = Bump::with_capacity(BUMP_BYTES);
 
-    let input = seeded_input(100, watchdog);
+    let input = seeded_input(Shape::seeded("100", 100), watchdog);
     watchdog.arm();
     let started = wall_now();
     let result = solve(&input, &watchdog.cancel, &bump);
@@ -372,15 +386,15 @@ fn alloc_100_bar_perf_smoke(watchdog: &Watchdog) {
     println!("alloc_100_bar_perf_smoke PASS");
 }
 
-fn inputs(watchdog: &Watchdog) -> Vec<(usize, SolveInput)> {
-    SIZES
+fn inputs(watchdog: &Watchdog) -> Vec<(&'static str, SolveInput)> {
+    SHAPES
         .iter()
-        .map(|&n| (n, seeded_input(n, watchdog)))
+        .map(|&shape| (shape.label, seeded_input(shape, watchdog)))
         .collect()
 }
 
-/// Criterion group: bar count as the parameter; inputs built outside the timed closure.
-fn bench_alloc_engine_solve(c: &mut Criterion, inputs: &[(usize, SolveInput)]) {
+/// Criterion group: shape label as the parameter; inputs built outside the timed closure.
+fn bench_alloc_engine_solve(c: &mut Criterion, inputs: &[(&'static str, SolveInput)]) {
     let mut group = c.benchmark_group("bench_alloc_engine_solve");
     let cancel = AtomicBool::new(false);
     let mut bump = Bump::with_capacity(BUMP_BYTES);
@@ -450,7 +464,7 @@ fn memory_pass(input: &SolveInput, watchdog: &Watchdog) -> MemoryGate {
 
 /// Warm-up, then `N` timed solves; prints the `GATE` line and returns whether it passed.
 fn percentile_gate(
-    bars: usize,
+    label: &str,
     input: &SolveInput,
     watchdog: &Watchdog,
     memory: Option<&MemoryGate>,
@@ -493,7 +507,7 @@ fn percentile_gate(
         None => ("-".to_owned(), "-".to_owned()),
     };
     println!(
-        "GATE bench_alloc_engine_solve/{bars} n={} p50={} p99={} p999={} peak_mb={peak} \
+        "GATE bench_alloc_engine_solve/{label} n={} p50={} p99={} p999={} peak_mb={peak} \
          allocs_per_iter={allocs} {}",
         samples.len(),
         ms(p50),
@@ -522,12 +536,12 @@ fn main() -> ExitCode {
 
     let memory = inputs
         .iter()
-        .find(|(bars, _)| *bars == 100)
+        .find(|(label, _)| *label == "100")
         .map(|(_, input)| memory_pass(input, &watchdog));
     let mut pass = true;
-    for (bars, input) in &inputs {
-        let mem = memory.as_ref().filter(|_| *bars == 100);
-        pass &= percentile_gate(*bars, input, &watchdog, mem);
+    for (label, input) in &inputs {
+        let mem = memory.as_ref().filter(|_| *label == "100");
+        pass &= percentile_gate(label, input, &watchdog, mem);
     }
     if pass {
         ExitCode::SUCCESS
