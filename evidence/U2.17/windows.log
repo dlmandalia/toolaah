@@ -1,4 +1,4 @@
-date: 2026-12-04T03:27:48Z
+date: 2026-12-04T06:25:50Z
 os: Microsoft Windows NT 10.0.26300.0 (host of the WSL2 run)
 rust: none. No native Windows Rust toolchain is installed on this host:
   PS> Get-Command cargo   -> cargo: not found
@@ -13,55 +13,63 @@ The pwsh form would be:
 wsl os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 GNU/Linux / Ubuntu 24.04.4 LTS (WSL2)
 rustc --version: rustc 1.100.0 (0ef1bc386 2026-11-09)
 cargo --version: cargo 1.100.0 (3acc79c0c 2026-11-05)
-checkout: 7b8c158 (branch factory/141-u2-17-m11-alloc)
-load before run: 27.37 30.82 18.62
+checkout: b61cd7c (branch factory/141-u2-17-m11-alloc; origin/main 64bdcb8 merged, CR-041 solve entry)
+load before run: 19.32 17.78 18.50
 
 $ cargo bench -p toolaah-alloc-engine --bench solve_100
-    Finished `bench` profile [optimized] target(s) in 3.68s
+   Compiling toolaah-alloc-engine v0.1.0 (/mnt/c/toolaah-wt/141-u2-17-m11-alloc/crates/toolaah-alloc-engine)
+    Finished `bench` profile [optimized] target(s) in 5.01s
      Running benches/solve_100.rs (/home/dipen/.cargo-target/156/release/build/toolaah-alloc-engine/8db9a97e13fc3e0f/out/solve_100-8db9a97e13fc3e0f)
 alloc_100_bar_perf_smoke PASS
 Gnuplot not found, using plotters backend
 Benchmarking bench_alloc_engine_solve/10
 Benchmarking bench_alloc_engine_solve/10: Warming up for 3.0000 s
-Benchmarking bench_alloc_engine_solve/10: Collecting 100 samples in estimated 5.0047 s (2.2M iterations)
+Benchmarking bench_alloc_engine_solve/10: Collecting 100 samples in estimated 5.0022 s (3.2M iterations)
 Benchmarking bench_alloc_engine_solve/10: Analyzing
 bench_alloc_engine_solve/10
-                        time:   [2.1452 µs 2.2233 µs 2.3095 µs]
-                        change: [+14.606% +18.432% +22.609%] (p = 0.00 < 0.05)
-                        Performance has regressed.
-Found 6 outliers among 100 measurements (6.00%)
-  4 (4.00%) high mild
-  2 (2.00%) high severe
-Benchmarking bench_alloc_engine_solve/50
-Benchmarking bench_alloc_engine_solve/50: Warming up for 3.0000 s
-Benchmarking bench_alloc_engine_solve/50: Collecting 100 samples in estimated 5.0979 s (2400 iterations)
-Benchmarking bench_alloc_engine_solve/50: Analyzing
-bench_alloc_engine_solve/50
-                        time:   [1.8585 ms 1.9142 ms 1.9710 ms]
-                        change: [−32.906% −29.464% −25.820%] (p = 0.00 < 0.05)
+                        time:   [1.5953 µs 1.6324 µs 1.6707 µs]
+                        change: [−42.654% −33.984% −25.091%] (p = 0.00 < 0.05)
                         Performance has improved.
 Found 1 outliers among 100 measurements (1.00%)
-  1 (1.00%) high mild
+  1 (1.00%) low mild
+Benchmarking bench_alloc_engine_solve/50
+Benchmarking bench_alloc_engine_solve/50: Warming up for 3.0000 s
+Benchmarking bench_alloc_engine_solve/50: Collecting 100 samples in estimated 5.2071 s (2100 iterations)
+Benchmarking bench_alloc_engine_solve/50: Analyzing
+bench_alloc_engine_solve/50
+                        time:   [2.2965 ms 2.3308 ms 2.3649 ms]
+                        change: [−2.2780% +0.8642% +3.9694%] (p = 0.59 > 0.05)
+                        No change in performance detected.
 Benchmarking bench_alloc_engine_solve/100
 Benchmarking bench_alloc_engine_solve/100: Warming up for 3.0000 s
-Benchmarking bench_alloc_engine_solve/100: Collecting 100 samples in estimated 6.0359 s (400 iterations)
+Benchmarking bench_alloc_engine_solve/100: Collecting 100 samples in estimated 6.2933 s (400 iterations)
 Benchmarking bench_alloc_engine_solve/100: Analyzing
 bench_alloc_engine_solve/100
-                        time:   [12.940 ms 13.609 ms 14.368 ms]
-                        change: [−69.978% −66.869% −63.309%] (p = 0.00 < 0.05)
+                        time:   [15.918 ms 16.153 ms 16.414 ms]
+                        change: [−9.5258% −3.7007% +1.4772%] (p = 0.23 > 0.05)
+                        No change in performance detected.
+Found 7 outliers among 100 measurements (7.00%)
+  6 (6.00%) high mild
+  1 (1.00%) high severe
+Benchmarking bench_alloc_engine_solve/120x24
+Benchmarking bench_alloc_engine_solve/120x24: Warming up for 3.0000 s
+Benchmarking bench_alloc_engine_solve/120x24: Collecting 100 samples in estimated 5.0001 s (191M iterations)
+Benchmarking bench_alloc_engine_solve/120x24: Analyzing
+bench_alloc_engine_solve/120x24
+                        time:   [25.025 ns 25.354 ns 25.742 ns]
+                        change: [−9.9446% −5.7906% −2.0483%] (p = 0.00 < 0.05)
                         Performance has improved.
-Found 2 outliers among 100 measurements (2.00%)
+Found 5 outliers among 100 measurements (5.00%)
+  3 (3.00%) high mild
   2 (2.00%) high severe
 
-GATE bench_alloc_engine_solve/10 n=1000 p50=0.002 p99=0.004 p999=0.023 peak_mb=- allocs_per_iter=- PASS
-GATE bench_alloc_engine_solve/50 n=1000 p50=2.034 p99=4.365 p999=8.216 peak_mb=- allocs_per_iter=- PASS
-GATE bench_alloc_engine_solve/100 n=1000 p50=13.201 p99=26.693 p999=30.387 peak_mb=8.01 allocs_per_iter=11 FAIL
+GATE bench_alloc_engine_solve/10 n=1000 p50=0.002 p99=0.002 p999=0.039 peak_mb=- allocs_per_iter=- PASS
+GATE bench_alloc_engine_solve/50 n=1000 p50=2.305 p99=3.383 p999=4.599 peak_mb=- allocs_per_iter=- PASS
+GATE bench_alloc_engine_solve/100 n=1000 p50=13.301 p99=18.404 p999=21.782 peak_mb=8.01 allocs_per_iter=1 PASS
+GATE bench_alloc_engine_solve/120x24 n=1000 p50=0.000 p99=0.000 p999=0.000 peak_mb=- allocs_per_iter=- FAIL
+  solve error: TooMany(120)
 error: bench failed, to rerun pass `-p toolaah-alloc-engine --bench solve_100`
 
 Caused by:
   process didn't exit successfully: `/home/dipen/.cargo-target/156/release/build/toolaah-alloc-engine/8db9a97e13fc3e0f/out/solve_100-8db9a97e13fc3e0f --bench` (exit status: 1)
 exit: 1
-
-## Result: same as linux.log: smoke PASS; GATE /10 and /50 PASS; GATE /100 FAIL on allocs_per_iter=11
-## (gate <= 1), exit 1. See evidence/U2.17/defects.md D1-D3. (A first run that overlapped this
-## builder's own cargo check --workspace was discarded: its 100-bar p50 was 32.5 ms.)
