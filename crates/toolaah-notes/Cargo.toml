@@ -12,3 +12,14 @@ toolaah-types = { workspace = true }
 toolaah-ports = { workspace = true, features = ["mock"] }
 async-trait = { workspace = true }
 mockall = { workspace = true }
+
+# M38 bench body lands with U3.24 (`cargo bench -p toolaah-notes --features bench`); the feature
+# keeps `--all-targets` from building the missing file until then.
+[features]
+bench = []
+
+[[bench]]
+name = "settle"
+path = "benches/settle.rs"
+harness = false
+required-features = ["bench"]
