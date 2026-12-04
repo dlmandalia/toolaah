@@ -1,0 +1,77 @@
+date: 2026-12-04T05:25:13Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 GNU/Linux / Ubuntu 24.04.4 LTS (WSL2)
+cargo: cargo 1.100.0 (3acc79c0c 2026-11-05) / rustc: rustc 1.100.0 (0ef1bc386 2026-11-09)
+psql --version: psql (PostgreSQL) 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)
+server: PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+postgresql-16: server = docker image postgres:16 on localhost:6700, trust auth; client = Ubuntu noble apt debs
+  (postgresql-client-16, libpq5 16.15) extracted with dpkg -x (no root on this host).
+checkout: d756cf1 (factory/160-u2-37-w2-delta), base origin/main a6e7f54
+CARGO_TARGET_DIR=/home/dipen/.cargo-target/207
+
+$ bash factory/checks.sh   (run as: bash /mnt/c/toolaah/factory/checks.sh from the worktree)
+    ... (cargo check/test/clippy and toolaah-ui lines elided; 161 "test result: ok" lines, 0 FAILED)
+toolaah checks passed
+exit=0
+
+$ cargo check --workspace --all-targets --locked
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 5.51s
+exit=0
+
+$ cargo clippy --workspace --all-targets --locked -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.42s
+exit=0
+# (the 'unused dependency' manifest warnings from other crates are on main already and are not -D warnings lints)
+
+$ cargo test --workspace --locked
+    ... (compile lines elided; 161 "test result: ok" lines, 0 FAILED)
+test tests::notes_crate_and_0200_0201_apply ... ok
+test m38_notes::tests::m38_port_amended_in_place ... ok
+exit=0
+
+$ cargo test -p toolaah-ports --features mock --locked
+test m38_notes::tests::m38_port_amended_in_place ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test ports::error_codes_match_errors_toml ... ok
+test ports::pure_port_errors_are_copy ... ok
+test ports::ports_compile_with_feature_mock ... ok
+test ports::every_module_has_a_trait ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit=0
+
+$ bash evidence/U2.37/check_sql.sh postgresql://postgres@localhost:6700/postgres
+PASS notes_crate_and_0200_0201_apply
+PASS AT-FR-127-d_schema
+PASS 0003_and_merged_sql_unchanged
+exit=0
+
+$ psql -At -c "select count(*) from pg_database where datname like 'toolaah_u237%'"
+0
+
+$ git diff --name-status origin/main...HEAD
+A	contracts/events/note.yaml
+M	contracts/ports/src/m38_notes.rs
+A	contracts/sql/0200_note.sql
+A	contracts/sql/0201_do_number.sql
+M	crates/toolaah-notes/Cargo.toml
+M	crates/toolaah-notes/src/lib.rs
+A	evidence/U2.37/check_sql.sh
+A	evidence/U2.37/defects.md
+A	evidence/U2.37/red.log
+
+$ python3 build-start/check_owned_paths.py
+issues=176 per_wave={0: 12, 1: 111, 2: 24, 3: 29} globs=598 crates=30 seeds=22 declared_handovers=5
+PASS
+exit=0
+
+$ grep -nE 'promised_date|DRAFT|gst|tds' contracts/sql/0200_note.sql
+12:    check (kind in ('alias', 'merge', 'gst', 'unit', 'ambiguous', 'do', 'file', 'dup', 'settle_prem'));
+# (the one match is the pre-existing 'gst' ask kind, kept in the ask_kind_check superset by requirement 3.2)
+
+$ grep -rn 'toolaah-tax\|toolaah_tax' crates/toolaah-notes/
+exit=1
+
+$ python3 -c "import yaml,sys;yaml.safe_load(open('contracts/events/note.yaml'))"
+exit=0
+$ python3 -c "import yaml;print([e['action'] for e in yaml.safe_load(open('contracts/events/note.yaml'))['events']])"
+['settlement.settled', 'note.issued', 'note.superseded', 'note.void']
