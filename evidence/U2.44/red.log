@@ -1,0 +1,46 @@
+date: 2026-12-04T09:21:39Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 (WSL2 Linux)
+red run: tests written before src/handoff exists
+
+$ cargo test -p toolaah-outbox --test handoff
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+error[E0432]: unresolved import `toolaah_outbox::handoff`
+ --> crates/toolaah-outbox/tests/handoff/at_fr_133_d.rs:5:21
+  |
+5 | use toolaah_outbox::handoff::{
+  |                     ^^^^^^^ could not find `handoff` in `toolaah_outbox`
+
+error[E0432]: unresolved import `toolaah_outbox::handoff`
+ --> crates/toolaah-outbox/tests/handoff/decide.rs:8:21
+  |
+8 | use toolaah_outbox::handoff::{
+  |                     ^^^^^^^ could not find `handoff` in `toolaah_outbox`
+
+error[E0432]: unresolved import `toolaah_outbox::handoff`
+ --> crates/toolaah-outbox/tests/handoff/errors.rs:6:21
+  |
+6 | use toolaah_outbox::handoff::{GateState, HandoffState};
+  |                     ^^^^^^^ could not find `handoff` in `toolaah_outbox`
+
+error[E0432]: unresolved import `toolaah_outbox::handoff`
+ --> crates/toolaah-outbox/tests/handoff/expiry.rs:5:21
+  |
+5 | use toolaah_outbox::handoff::{HandoffOutcome, HandoffState};
+  |                     ^^^^^^^ could not find `handoff` in `toolaah_outbox`
+
+error[E0432]: unresolved import `toolaah_outbox::handoff`
+ --> crates/toolaah-outbox/tests/handoff/lock_order.rs:7:21
+  |
+7 | use toolaah_outbox::handoff::{GateState, HandoffOutcome, LockMode};
+  |                     ^^^^^^^ could not find `handoff` in `toolaah_outbox`
+
+error[E0432]: unresolved import `toolaah_outbox::handoff`
+exit=101
