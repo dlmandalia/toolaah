@@ -1,0 +1,25 @@
+date: 2026-12-04T07:52:36Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 GNU/Linux / Ubuntu 24.04.4 LTS (WSL2)
+commit: cb745dd (origin/main, tests/payable/main.rs written, src/payable/mod.rs not yet created)
+rustc: rustc 1.100.0 (0ef1bc386 2026-11-09)
+
+# RED: payable tests before src/payable/mod.rs exists
+$ cargo test -p toolaah-tax --locked --test payable
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+error[E0432]: unresolved import `toolaah_tax::payable`
+ --> crates/toolaah-tax/tests/payable/main.rs:7:22
+  |
+7 |     use toolaah_tax::payable::{payable, PayableError};
+  |                      ^^^^^^^ could not find `payable` in `toolaah_tax`
+
+For more information about this error, try `rustc --explain E0432`.
+error: could not compile `toolaah-tax` (test "payable") due to 1 previous error
+exit=101
