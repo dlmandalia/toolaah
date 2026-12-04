@@ -46,6 +46,9 @@ or the owning unit, following the U2.54 and CR-037 precedent.
    builder cannot change it. A human needs to retire h13 or let it accept
    `crates/toolaah-delivery/{src,tests}/carry_settle_ask/` now that U2.56 is the caller. Until then
    `factory/checks.sh` fails on `cargo test -p toolaah-e2e --lib`.
+   **Resolved 2026-12-04:** ruling (Lakshmana for Dipen, 23:40 IST) kept h13 and allowed this unit to
+   widen its allow-list to `crates/toolaah-delivery/{src,tests}/carry_settle_ask/`. Only the
+   allow-list changed; the hook, the SQL and the other assertions are untouched.
 
 ## Notes found while building
 
