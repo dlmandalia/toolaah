@@ -1,0 +1,42 @@
+# toolaah site.toml: PC primary (U2.14, M33; 03-hld-deploy.md §2, 04-lld/02-w2-standby.md §1, ADR-014).
+#
+# Copied from deploy/site/common/site.toml. Site lines: role, site, tailnet.host and the host in
+# db.url; this site adds [http] (the port deploy/compose.yaml publishes for toolaah-core) and
+# [ai_adapter] (toolaah-ai-adapter on the Compose network). Every other value is a schema default
+# (contracts/schemas/site.schema.json) or the shipped setting.
+#
+# Mounted read-only at /etc/toolaah/site.toml in every service and passed with --config. No env
+# vars are read. Secrets are never written here: each *_file key names a file Compose mounts at
+# /run/secrets/<name> from deploy/site/pc/secrets/ (git-ignored; deploy/site/common/README.md).
+# Check with: python3 -I -B deploy/site/common/check_site.py deploy/site/pc/site.toml
+
+role = "primary"
+site = "pc"
+
+[http]
+port = 8080
+
+[db]
+url = "postgresql://toolaah_app@toolaah-postgres:5432/toolaah"
+password_file = "/run/secrets/pg_app_password"
+mon_password_file = "/run/secrets/pg_mon_password"
+sync_mode = "vps"
+lock_timeout_ms = 1000
+sync_standbys = ["vps"]
+
+[db.pool]
+writes = 8
+reads = 6
+outbox = 2
+
+[ai_adapter]
+url = "http://toolaah-ai-adapter:8080"
+
+[tailnet]
+host = "toolaah-pc"
+
+[limits]
+concurrency = 64
+body_bytes = 524288
+file_bytes = 10485760
+chunk_bytes = 65536
