@@ -1,0 +1,29 @@
+# U2.15 Linux run: stubbed inputs; NOT measured on the VPS; not G-VPS evidence.
+date: 2026-12-04T15:35:17Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS (WSL2)
+python3: Python 3.12.3; psql, pg_test_fsync and tailscale are stubs (tests/stubs/), not installed
+checkout: 0d31f3f (factory/137-u2-15-m33-vps)
+
+$ bash ops/standby/tests/run.sh
+PASS AT-NFR-22-a
+PASS AT-NFR-8-a
+PASS AT-NFR-18-a
+PASS vps_standby_linux_pg16_only_nested_virt__smoke (gvps.json fields: generated_at, hostname, host_kind, sync_mode, peer, rtt_ms, direct, fsync_ms, commit_wait_ms, disk_write_cache, checks; same_city/under_load/nested_virt_confirmed/separate_host_approved_by_dipen/disk_plp = null; measured_pass true; gate_complete false; 18 checks)
+PASS secret_never_printed
+exit=0
+
+$ cd ops/standby && bash check.sh; echo $?
+error: site file not found: /etc/toolaah/site.toml
+2
+
+$ bash factory/checks.sh   # gate copy from the main checkout, run with the worktree as cwd
+toolaah checks in /mnt/c/toolaah-wt/137-u2-15-m33-vps
+    ... (cargo check/test/clippy and npm compile lines elided; 201 "test result: ok" lines, 0 FAILED)
+        Finished `dev` profile [unoptimized + debuginfo] target(s) in 5m 30s
+        Finished `test` profile [unoptimized + debuginfo] target(s) in 29m 33s
+        Finished `dev` profile [unoptimized + debuginfo] target(s) in 49.48s
+        Finished `dev` profile [unoptimized + debuginfo] target(s) in 4m 23s
+ Test Files  36 passed (36)
+      Tests  347 passed (347)
+toolaah checks passed
+exit=0

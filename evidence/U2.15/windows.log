@@ -1,0 +1,18 @@
+# U2.15 Windows run: stubbed inputs; NOT measured on the VPS; not G-VPS evidence.
+date: 2026-12-04T15:42:01Z
+os: Microsoft Windows NT 10.0.26300.0 / Windows PowerShell 5.1.26100.10068 (pwsh 7 is not installed on this host; Windows PowerShell 5.1 used), WSL distro Ubuntu (6.6.87.2-microsoft-standard-WSL2)
+checkout: 0d31f3f (factory/137-u2-15-m33-vps), C:\toolaah-wt\137-u2-15-m33-vps
+
+PS> Set-Location C:\toolaah-wt\137-u2-15-m33-vps
+PS> wsl -d Ubuntu -- bash -lc "bash ops/standby/tests/run.sh"; "exit=$LASTEXITCODE"
+PASS AT-NFR-22-a
+PASS AT-NFR-8-a
+PASS AT-NFR-18-a
+PASS vps_standby_linux_pg16_only_nested_virt__smoke (gvps.json fields: generated_at, hostname, host_kind, sync_mode, peer, rtt_ms, direct, fsync_ms, commit_wait_ms, disk_write_cache, checks; same_city/under_load/nested_virt_confirmed/separate_host_approved_by_dipen/disk_plp = null; measured_pass true; gate_complete false; 18 checks)
+PASS secret_never_printed
+exit=0
+
+PS> wsl -d Ubuntu -- bash -lc "cd ops/standby; bash check.sh"; "exit=$LASTEXITCODE"
+# the dev box has no /etc/toolaah/site.toml, so check.sh stops with exit 2 before any check
+error: site file not found: /etc/toolaah/site.toml
+exit=2
