@@ -1,0 +1,64 @@
+date: 2026-12-04T07:55:38Z
+os: Microsoft Windows NT 10.0.26300.0 / Microsoft Windows 11 Home Single Language
+shell: Windows PowerShell 5.1.26100.10068 (no pwsh 7 on this host)
+checkout: 7cd2fa4 (read from WSL git: the worktree's .git file points at a WSL path)
+
+PS> where.exe cargo
+where.exe : INFO: Could not find files for the given pattern(s).
+At C:\Users\dipen\AppData\Local\Temp\u216-shim\win-ev.ps1:11 char:1
++ where.exe cargo 2>&1 | Out-String
++ ~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (INFO: Could not...ven pattern(s).:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+exit=1
+
+WINDOWS-GAP: no Rust toolchain on the Windows host (as in evidence/U2.07/windows.log). A cargo.cmd shim in C:\Users\dipen\AppData\Local\Temp\u216-shim
+forwards cargo to WSL2 (WSL2 counts as the Windows host): wsl.exe -e env CARGO_TARGET_DIR=... bash -lc 'cargo "$@"' cargo %*.
+The .ps1 itself runs natively in Windows PowerShell: Set-Location, the default --config and exit $LASTEXITCODE are exercised.
+
+PS> cargo test -p toolaah-sheet --bin sheet_dry_run
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.70s
+     Running unittests src/bin/sheet_dry_run.rs (/home/dipen/.cargo-target/155/debug/build/toolaah-sheet/950f5ffd0ef96c60/out/sheet_dry_run-950f5ffd0ef96c60)
+running 3 tests
+test tests::at_fr_87_a ... ok
+test tests::at_fr_41_a ... ok
+test tests::sheet_import_dry_run_smoke ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+exit=0
+
+PS> cargo clippy -p toolaah-sheet --all-targets -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.44s
+exit=0
+
+PS> cargo run -q -p toolaah-sheet --bin sheet_dry_run -- --input x.csv
+sheet_dry_run: missing --config; usage: sheet_dry_run --config <site toml> --input <export csv> [--out <report csv>]
+exit=2
+
+PS> cargo run -q -p toolaah-sheet --bin sheet_dry_run -- --config tests/site/primary.toml --input nope.csv
+sheet_dry_run: cannot read input nope.csv: No such file or directory (os error 2)
+exit=2
+
+PS> powershell -File ops\sheet\dry-run.ps1 --config tests/site/primary.toml --input evidence/U2.16/sample.csv --out /mnt/c/Users/dipen/AppData/Local/Temp/u216-shim/report-win.csv
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.60s
+     Running `/home/dipen/.cargo-target/155/debug/sheet_dry_run --config tests/site/primary.toml --input evidence/U2.16/sample.csv --out /mnt/c/Users/dipen/AppData/Local/Temp/u216-shim/report-win.csv`
+sheet_dry_run: DB validation unavailable in this build: toolaah-sheet has no Postgres or M05/M09 dependencies (see evidence/U2.16/defects.md)
+exit=3
+
+PS> Test-Path C:\Users\dipen\AppData\Local\Temp\u216-shim\report-win.csv   # no report on the blocked path
+False
+
+PS> powershell -File ops\sheet\dry-run.ps1   # default --config tests\site\primary.toml
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.66s
+     Running `/home/dipen/.cargo-target/155/debug/sheet_dry_run --config 'tests\site\primary.toml'`
+sheet_dry_run: missing --input; usage: sheet_dry_run --config <site toml> --input <export csv> [--out <report csv>]
+exit=2
+
+PS> Measure-Command { powershell -File ops\sheet\dry-run.ps1 --config tests/site/primary.toml --input /home/dipen/.toolaah-factory/tmp/140-u2-16-m27-sheet/export-20k.csv }
+TotalSeconds: 2.24
+exit=3
+
+Peak RSS: the binary runs inside WSL2 here, so Windows does not report its RSS; see linux.log (/usr/bin/time -v).
+note: on this build the run stops after the first batch with exit 3 (evidence/U2.16/defects.md row 1),
+      so the M27 20k-row budget is measured once the DB-backed DryRunTxn lands.
