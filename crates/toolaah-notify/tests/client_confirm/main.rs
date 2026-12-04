@@ -60,6 +60,9 @@ fn assert_no_removed_lines(text: &str) {
     assert!(!text.contains("Round"), "{text}");
 }
 
+/// One change to a valid input.
+type Edit = fn(&mut ClientConfirmInput);
+
 /// Asserts a typed `VALIDATION` error with a `FieldErr` at `path`, and that no value came back.
 fn assert_validation<T: Debug>(res: Result<T, Error>, path: &str) {
     match res {
@@ -114,7 +117,10 @@ fn at_fr_131_a() {
     input.tds_ppm = 500;
     let pay = FakePayable::default();
     let text = body(&input, &pay).expect("custom wording");
-    assert!(text.contains("\n\nPay 15,08,69,787 after TDS 0.05%\n\n"), "{text}");
+    assert!(
+        text.contains("\n\nPay 15,08,69,787 after TDS 0.05%\n\n"),
+        "{text}"
+    );
     assert_eq!(*pay.calls.borrow(), vec![(14_654_666_000, 500)]);
 }
 
@@ -123,7 +129,10 @@ fn excl_gst_off_drops_suffix() {
     let mut input = s111();
     input.excl_gst = false;
     let text = body(&input, &FakePayable::default()).expect("body");
-    assert!(text.contains("\nReference Rate (MCX):  *₹1,53,752 / 1 KG*\n"), "{text}");
+    assert!(
+        text.contains("\nReference Rate (MCX):  *₹1,53,752 / 1 KG*\n"),
+        "{text}"
+    );
     assert!(text.contains("\nPremium:  *-₹300 / 1 KG*\n"), "{text}");
     assert!(!text.contains("(excl. GST)"), "{text}");
 }
@@ -155,7 +164,12 @@ fn at_fr_73_a() {
     let tos: Vec<&str> = outbox.committed.iter().map(|r| r.to.as_str()).collect();
     assert_eq!(tos, vec!["+919800000001", "+919800000002"]);
     assert!(outbox.committed.iter().all(|r| r.text == S111_BODY));
-    assert!(outbox.committed.iter().all(|r| r.trade_id == TradeId::new(111)));
+    assert!(
+        outbox
+            .committed
+            .iter()
+            .all(|r| r.trade_id == TradeId::new(111))
+    );
     assert_eq!(pay.calls.borrow().len(), 1);
 }
 
@@ -223,7 +237,7 @@ fn second_enqueue_same_trade_writes_nothing() {
 
 #[test]
 fn invalid_input_typed_before_any_call() {
-    let cases: Vec<(fn(&mut ClientConfirmInput), &str)> = vec![
+    let cases: Vec<(Edit, &str)> = vec![
         (|i| i.client_name = "  ".to_owned(), "client_name"),
         (|i| i.product_name = String::new(), "product_name"),
         (|i| i.qty = Qty::from_e4(0), "qty"),
@@ -291,9 +305,15 @@ fn peti_defaults_and_non_whole_values() {
     input.qty = Qty::from_e4(605_000);
     input.side = Side::Sell;
     let text = body(&input, &FakePayable::default()).expect("body");
-    assert!(text.contains("\nReference Rate (MCX):  *₹1,53,752.50 / 1 KG* (excl. GST)\n"), "{text}");
+    assert!(
+        text.contains("\nReference Rate (MCX):  *₹1,53,752.50 / 1 KG* (excl. GST)\n"),
+        "{text}"
+    );
     assert!(text.contains("\nPremium:  *₹100 / 1 KG*\n"), "{text}");
-    assert!(text.contains("\nProduct Quantity:  *60.5 Kg/ 3 Peti*\n"), "{text}");
+    assert!(
+        text.contains("\nProduct Quantity:  *60.5 Kg/ 3 Peti*\n"),
+        "{text}"
+    );
 
     let mut input = s111();
     input.peti = None;
