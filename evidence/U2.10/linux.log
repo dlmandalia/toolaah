@@ -1,0 +1,51 @@
+date: 2026-12-04T10:00:53Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 GNU/Linux / Ubuntu 24.04.4 LTS (WSL2)
+node --version: v22.23.5
+npm --version: 10.9.9
+checkout: b0bf0c3 (factory/136-u2-10-m32-ui) + client.ts / conflict.ts implementation
+note: run from an ext4 copy of toolaah-ui + contracts (/home/dipen/u210-mirror), as factory/checks.sh does, because vitest workers time out on /mnt/c
+
+$ npm --prefix toolaah-ui test -- api --reporter=verbose   (verbose only so each test name is listed)
+
+> toolaah-ui@0.1.0 test
+> vitest run api --reporter=verbose
+
+
+ RUN  v5.1.2 /home/dipen/u210-mirror/toolaah-ui
+
+ ✓ src/api/gen.test.ts > generated OpenAPI types > exposes Problem and TradeCreate 7ms
+ ✓ src/api/client.test.ts > AT-FR-1-a > sends a POST and a PATCH through the wrapped client to the server, with no Authorization 18ms
+ ✓ src/api/client.test.ts > AT-FR-10-a > does not retry a stale PATCH, then refetches, diffs and resends with the new ETag and a new key 11ms
+ ✓ src/api/client.test.ts > AT-FR-95-a > marks every write (POST, PATCH, versioned action) with X-Source: ui 2ms
+ ✓ src/api/client.test.ts > ui_api_client_409_smoke > resolves a 2001 end to end, keeping theirs where the user picks it 4ms
+ ✓ src/api/client.test.ts > ui_api_client_409_smoke > maps 2002 to its title and action with exactly one request 5ms
+ ✓ src/api/client.test.ts > ui_api_client_409_smoke > maps 2003 to its title and action with exactly one request 2ms
+ ✓ src/api/client.test.ts > ui_api_client_409_smoke > maps 2005 to its title and action with exactly one request 2ms
+ ✓ src/api/client.test.ts > ui_api_client_409_smoke > retries a 503 BUSY after retry_after_ms and stops after 2 retries 11ms
+ ✓ src/api/client.test.ts > ui_api_client_409_smoke > returns a BUSY that recovers on retry as a success 4ms
+ ✓ src/api/client.test.ts > ui_api_client_409_smoke > retries a network error on a POST with the same Idempotency-Key 4ms
+ ✓ src/api/client.test.ts > ui_api_client_409_smoke > returns a typed network error after 2 retries, and never retries a GET 2ms
+ ✓ src/api/client.test.ts > ui_api_client_409_smoke > does not retry a 428 or a 3001 QUORUM_LOST 2ms
+ ✓ src/api/client.test.ts > ui_api_client_409_smoke > returns a 202 IN_PROGRESS and a replayed 200 as typed results 2ms
+
+ Test Files  2 passed (2)
+      Tests  14 passed (14)
+   Start at  10:00:55
+   Duration  1.64s (environment 85%, transform 7%, tests 4%, import 4%, worker 1%)
+
+exit=0
+
+$ npm --prefix toolaah-ui run build
+
+> toolaah-ui@0.1.0 build
+> vite build
+
+vite v7.3.8 building client environment for production...
+transforming...
+✓ 28 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                  0.32 kB │ gzip:  0.23 kB
+dist/assets/index-D8gIruiX.js  222.60 kB │ gzip: 69.33 kB
+✓ built in 3.07s
+exit=0
