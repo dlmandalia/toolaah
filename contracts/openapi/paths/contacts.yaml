@@ -1,0 +1,285 @@
+# Party contact and send-switch paths (M00, U2.39, CR-029); not yet referenced from ../core-v1.yaml (that $ref belongs to the M00 CR batch); top-level keys are path keys only.
+# Source: 04-lld/06-delta-v032-data.md §1, §4 (contracts/sql/0202_party_contact.sql). Routes are U2.45; FR-74, FR-132.
+/parties/{id}/contacts:
+  description: >-
+    A party's WA numbers, one row per number with its nickname and source msg id (1:N). The unique key is
+    `(party_id, number)`: a number may be shared by parties and nothing is merged (V14). There is no switch
+    here; the send switch is per party (`/parties/{id}/send-switch`).
+  parameters:
+    - $ref: '../core-v1.yaml#/components/parameters/Id'
+  get:
+    operationId: listPartyContacts
+    summary: List a party's contacts.
+    responses:
+      '200':
+        description: All contacts of the party.
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                type: object
+                required: [id, party_id, number, nickname, source_msg_id, at]
+                properties:
+                  id:
+                    type: integer
+                    format: int64
+                  party_id:
+                    type: integer
+                    format: int64
+                  number:
+                    type: string
+                  nickname:
+                    type: string
+                    nullable: true
+                  source_msg_id:
+                    type: string
+                    nullable: true
+                  at:
+                    type: string
+                    format: date-time
+      '404':
+        $ref: '../core-v1.yaml#/components/responses/NOT_FOUND'
+      '500':
+        $ref: '../core-v1.yaml#/components/responses/INTERNAL'
+      '503':
+        $ref: '../core-v1.yaml#/components/responses/BUSY'
+  post:
+    operationId: addPartyContact
+    summary: Add one number to a party.
+    description: A duplicate `(party_id, number)` is rejected; the same number under another party is allowed.
+    parameters:
+      - $ref: '../core-v1.yaml#/components/parameters/IdempotencyKey'
+      - $ref: '../core-v1.yaml#/components/parameters/XSource'
+      - $ref: '../core-v1.yaml#/components/parameters/XActor'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [number]
+            properties:
+              number:
+                type: string
+                minLength: 1
+              nickname:
+                type: string
+                nullable: true
+              source_msg_id:
+                type: string
+                nullable: true
+                description: WA message id the number came from.
+    responses:
+      '201':
+        description: Contact added.
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [id, party_id, number, nickname, source_msg_id, at]
+              properties:
+                id:
+                  type: integer
+                  format: int64
+                party_id:
+                  type: integer
+                  format: int64
+                number:
+                  type: string
+                nickname:
+                  type: string
+                  nullable: true
+                source_msg_id:
+                  type: string
+                  nullable: true
+                at:
+                  type: string
+                  format: date-time
+      '200':
+        description: Replay of the same Idempotency-Key after DONE; the stored first body.
+        headers:
+          Idempotent-Replay:
+            $ref: '../core-v1.yaml#/components/headers/IdempotentReplay'
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [id, party_id, number, nickname, source_msg_id, at]
+              properties:
+                id:
+                  type: integer
+                  format: int64
+                party_id:
+                  type: integer
+                  format: int64
+                number:
+                  type: string
+                nickname:
+                  type: string
+                  nullable: true
+                source_msg_id:
+                  type: string
+                  nullable: true
+                at:
+                  type: string
+                  format: date-time
+      '202':
+        $ref: '../core-v1.yaml#/components/responses/InProgress'
+      '404':
+        $ref: '../core-v1.yaml#/components/responses/NOT_FOUND'
+      '422':
+        $ref: '../core-v1.yaml#/components/responses/VALIDATION'
+      '500':
+        $ref: '../core-v1.yaml#/components/responses/INTERNAL'
+      '503':
+        $ref: '../core-v1.yaml#/components/responses/BUSY'
+  patch:
+    operationId: patchPartyContact
+    summary: Edit one contact of a party.
+    parameters:
+      - name: contact_id
+        in: query
+        required: true
+        description: '`party_contact.id` of the contact.'
+        schema:
+          type: integer
+          format: int64
+      - $ref: '../core-v1.yaml#/components/parameters/IdempotencyKey'
+      - $ref: '../core-v1.yaml#/components/parameters/XSource'
+      - $ref: '../core-v1.yaml#/components/parameters/XActor'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            description: Partial edit; every field is optional.
+            properties:
+              number:
+                type: string
+                minLength: 1
+              nickname:
+                type: string
+                nullable: true
+    responses:
+      '200':
+        description: Edit committed, or a replay of the stored first body.
+        headers:
+          Idempotent-Replay:
+            $ref: '../core-v1.yaml#/components/headers/IdempotentReplay'
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [id, party_id, number, nickname, source_msg_id, at]
+              properties:
+                id:
+                  type: integer
+                  format: int64
+                party_id:
+                  type: integer
+                  format: int64
+                number:
+                  type: string
+                nickname:
+                  type: string
+                  nullable: true
+                source_msg_id:
+                  type: string
+                  nullable: true
+                at:
+                  type: string
+                  format: date-time
+      '202':
+        $ref: '../core-v1.yaml#/components/responses/InProgress'
+      '404':
+        $ref: '../core-v1.yaml#/components/responses/NOT_FOUND'
+      '422':
+        $ref: '../core-v1.yaml#/components/responses/VALIDATION'
+      '500':
+        $ref: '../core-v1.yaml#/components/responses/INTERNAL'
+      '503':
+        $ref: '../core-v1.yaml#/components/responses/BUSY'
+  delete:
+    operationId: deletePartyContact
+    summary: Remove one contact from a party.
+    parameters:
+      - name: contact_id
+        in: query
+        required: true
+        description: '`party_contact.id` of the contact.'
+        schema:
+          type: integer
+          format: int64
+      - $ref: '../core-v1.yaml#/components/parameters/XSource'
+      - $ref: '../core-v1.yaml#/components/parameters/XActor'
+    responses:
+      '204':
+        description: Contact removed.
+      '404':
+        $ref: '../core-v1.yaml#/components/responses/NOT_FOUND'
+      '500':
+        $ref: '../core-v1.yaml#/components/responses/INTERNAL'
+      '503':
+        $ref: '../core-v1.yaml#/components/responses/BUSY'
+
+/parties/{id}/send-switch:
+  parameters:
+    - $ref: '../core-v1.yaml#/components/parameters/Id'
+  patch:
+    operationId: setPartySendSwitch
+    summary: Turn a party's send switch on or off.
+    description: >-
+      Sets `party_send_switch.send_on` for the party and bumps its `version`. The switch defaults to OFF and is
+      only set by hand here; it is never set ON automatically (B2). One FR-2 `party_send_switch.set` event.
+    parameters:
+      - $ref: '../core-v1.yaml#/components/parameters/IdempotencyKey'
+      - $ref: '../core-v1.yaml#/components/parameters/IfMatch'
+      - $ref: '../core-v1.yaml#/components/parameters/XSource'
+      - $ref: '../core-v1.yaml#/components/parameters/XActor'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: ['on']
+            properties:
+              'on':
+                type: boolean
+    responses:
+      '200':
+        description: Switch saved, or a replay of the stored first body.
+        headers:
+          ETag:
+            $ref: '../core-v1.yaml#/components/headers/ETag'
+          Idempotent-Replay:
+            $ref: '../core-v1.yaml#/components/headers/IdempotentReplay'
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [party_id, send_on, version]
+              properties:
+                party_id:
+                  type: integer
+                  format: int64
+                send_on:
+                  type: boolean
+                version:
+                  type: integer
+      '202':
+        $ref: '../core-v1.yaml#/components/responses/InProgress'
+      '404':
+        $ref: '../core-v1.yaml#/components/responses/NOT_FOUND'
+      '409':
+        $ref: '../core-v1.yaml#/components/responses/VERSION_STALE'
+      '422':
+        $ref: '../core-v1.yaml#/components/responses/VALIDATION'
+      '428':
+        $ref: '../core-v1.yaml#/components/responses/PRECONDITION_REQUIRED'
+      '500':
+        $ref: '../core-v1.yaml#/components/responses/INTERNAL'
+      '503':
+        $ref: '../core-v1.yaml#/components/responses/BUSY'
