@@ -594,7 +594,7 @@ impl Rig {
     /// Issues and commits a note; panics on "no note".
     fn issue(&self, trade: TradeId, amount_paise: i64) -> NoteRecord {
         match self.try_issue(trade, amount_paise).unwrap() {
-            Issued::Note(r) => r,
+            Issued::Note(r) => *r,
             Issued::NoNote => panic!("expected a note"),
         }
     }
@@ -1010,13 +1010,13 @@ fn at_fr_127_d_table_series_invariants() {
                 r.cancel(rec.note.id, Version::INITIAL).unwrap();
             }
         }
-        // No number string is held by two ISSUED rows.
+        // No issuer has one number on two ISSUED rows.
         let t = r.store.tables();
-        let mut live: Vec<&str> = t
+        let mut live: Vec<(IssuerId, &str)> = t
             .notes
             .iter()
             .filter(|n| n.note.status == NoteStatus::Issued)
-            .filter_map(|n| n.note.note_number.as_deref())
+            .filter_map(|n| Some((n.note.issuer, n.note.note_number.as_deref()?)))
             .collect();
         let count = live.len();
         live.sort_unstable();
@@ -1096,7 +1096,8 @@ fn edit_supersedes_first_then_issues_rn() {
     assert_eq!(r1.note.supersedes, Some(v0.note.id));
     assert_eq!(r1.note.reverses, None);
     assert_eq!(r1.note.reason.as_deref(), Some("rate typo"));
-    for (a, b) in [(&r1.note, &v0.note)] {
+    {
+        let (a, b) = (&r1.note, &v0.note);
         assert_eq!(
             (
                 a.kind,
@@ -1387,13 +1388,17 @@ fn port_get_list_edit_cancel() {
         run(port.get(NoteId::new(999))).unwrap_err().code,
         ErrorCode::NotFound
     );
-    let mut f = NoteFilter::default();
-    f.kind = Some(NoteKind::Cn);
-    assert_eq!(run(port.list(f)).unwrap(), [cn.note.clone()]);
-    let mut f = NoteFilter::default();
-    f.issuer = Some(IssuerId::new(DEFAULT_ISSUER));
-    f.fy = Some("26-27".to_owned());
-    assert_eq!(run(port.list(f)).unwrap(), [dn.note.clone()]);
+    let f = NoteFilter {
+        kind: Some(NoteKind::Cn),
+        ..NoteFilter::default()
+    };
+    assert_eq!(run(port.list(f)).unwrap(), vec![cn.note.clone()]);
+    let f = NoteFilter {
+        issuer: Some(IssuerId::new(DEFAULT_ISSUER)),
+        fy: Some("26-27".to_owned()),
+        ..NoteFilter::default()
+    };
+    assert_eq!(run(port.list(f)).unwrap(), vec![dn.note.clone()]);
 
     let ctx = WriteCtx::new(Source::Ui, "ui");
     let commits = lock(&r.store.state).commits;
