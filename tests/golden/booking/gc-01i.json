@@ -56,5 +56,5 @@
       }
     ]
   },
-  "note": "TDS = 43489500/1.03 x 0.05% = 21111.41 -> 21111 (whole INR, .50 up, FR-45); 43489500-21111=43468389."
+  "note": "Plan: TDS on value/1.03 at the party rate 0.05%, rounded result 43468389. tds_inr 21111 is derived as 43489500 - 43468389 (README: derived figures)."
 }
