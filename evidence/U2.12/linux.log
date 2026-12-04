@@ -1,7 +1,7 @@
-date: 2026-12-04T14:32:42Z
+date: 2026-12-04T15:48:31Z
 os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS (WSL2)
 node: v22.22.2  npm: 10.9.7
-checkout: 5fd8a66 (factory/135-u2-12-m31-wa)
+checkout: fd5719c (factory/135-u2-12-m31-wa)
 
 $ npm --prefix toolaah-wa-bridge test -- --test-name-pattern live
 > toolaah-wa-bridge@0.1.0 test
@@ -26,14 +26,16 @@ ok 8 - live eyes: one 👀 on 202 eyes true, none on a 200 replay
 ok 9 - live restart: an overdue unclaimed entry gets its holding at once; a sent one never again
 # Subtest: live in-flight cap: 20 queued entries, at most 16 inbound posts open
 ok 10 - live in-flight cap: 20 queued entries, at most 16 inbound posts open
+# Subtest: live in-flight cap: waiting for a slot is not a try, so the 17th is never HELD before it posts
+ok 11 - live in-flight cap: waiting for a slot is not a try, so the 17th is never HELD before it posts
 # Subtest: live outbox: failed GOWA send is not acked; a sent item is acked once after the send
-ok 11 - live outbox: failed GOWA send is not acked; a sent item is acked once after the send
+ok 12 - live outbox: failed GOWA send is not acked; a sent item is acked once after the send
 # Subtest: live outbox: the poll loop backs off on 401, 5xx and network errors and keeps going
-ok 12 - live outbox: the poll loop backs off on 401, 5xx and network errors and keeps going
+ok 13 - live outbox: the poll loop backs off on 401, 5xx and network errors and keeps going
 # Subtest: core_client_implements_port_against_mock: deliver keeps no state across calls
-ok 13 - core_client_implements_port_against_mock: deliver keeps no state across calls
+ok 14 - core_client_implements_port_against_mock: deliver keeps no state across calls
 # Subtest: core_client_errors_typed_zero_writes: a throwing onState does not make deliver reject
-ok 14 - core_client_errors_typed_zero_writes: a throwing onState does not make deliver reject
+ok 15 - core_client_errors_typed_zero_writes: a throwing onState does not make deliver reject
 # Subtest: test/outbox_send/booking_send_hook.test.ts
 ok 3 - test/outbox_send/booking_send_hook.test.ts
 # Subtest: test/outbox_send/outbox_send.test.ts
@@ -46,14 +48,14 @@ ok 6 - test/timer_clock/timer_clock.test.ts
 ok 7 - test/webhook_queue/webhook_queue.test.ts
 # Subtest: tests/smoke.test.ts
 ok 8 - tests/smoke.test.ts
-# tests 20
+# tests 21
 # suites 0
-# pass 20
+# pass 21
 # fail 0
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 3170.153915
+# duration_ms 4648.24113
 exit=0
 
 $ npm --prefix toolaah-wa-bridge run lint

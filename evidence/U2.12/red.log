@@ -7,3 +7,7 @@ src/live/live.test.ts(23,25): error TS2305: Module '"./index.ts"' has no exporte
 src/live/live.test.ts(23,36): error TS2305: Module '"./index.ts"' has no exported member 'LiveHandle'.
 src/live/live.test.ts(252,23): error TS7006: Parameter 'o' implicitly has an 'any' type.
 src/live/live.test.ts(253,15): error TS7006: Parameter 'e' implicitly has an 'any' type.
+
+# Round 2: the 'waiting for a slot is not a try' test against the round-1 index.ts (d50b35d), before the fix:
+not ok 1 - live in-flight cap: waiting for a slot is not a try, so the 17th is never HELD before it posts
+  error: |-

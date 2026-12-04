@@ -1,11 +1,10 @@
-note: Windows host of this PC (WSL2's host). Run from a copy of toolaah-wa-bridge/ + contracts/ at 5fd8a66 in C:\toolaah-wt\u212-win, so the Windows npm ci did not replace the Linux node_modules of the worktree. Windows PowerShell 5.1; pwsh 7 is not installed.
-date: 2026-12-04T14:32:40Z
+note: Windows host of this PC (WSL2's host). Run from a copy of toolaah-wa-bridge/ + contracts/ at fd5719c in C:\toolaah-wt\u212-win. Windows PowerShell 5.1; pwsh 7 is not installed. Round 2: the Windows npm ci hung on the registry under load, so the lockfile packages (pure JS) were copied from the Linux install and the npm test/lint script commands were run directly.
+date: 2026-12-04T16:24:23Z
 os: Microsoft Windows NT 10.0.26300.0 / PowerShell 5.1.26100.10068
-node: v24.15.0  npm: 11.12.1
-(npm --prefix toolaah-wa-bridge ci ran earlier in this copy: added 3 packages, exit=0)
-> npm --prefix toolaah-wa-bridge test -- --test-name-pattern live --test-reporter tap
-> toolaah-wa-bridge@0.1.0 test
-> tsc --noEmit && node --test --test-name-pattern live --test-reporter tap
+node: v24.15.0
+(node_modules: typescript + @types/node copied from the lockfile install, no .bin shims; the npm "test" and "lint" scripts run directly)
+> node node_modules/typescript/bin/tsc --noEmit; node --test --test-name-pattern live --test-reporter tap   (= npm test -- --test-name-pattern live)
+tsc exit=0
 # Subtest: live AT-FR-11-a: holding reply at t1 + 45 s when core is unreachable
 ok 1 - live AT-FR-11-a: holding reply at t1 + 45 s when core is unreachable
 # Subtest: live AT-FR-11-a: no holding reply after an early 202
@@ -26,14 +25,16 @@ ok 8 - live eyes: one ≡ƒæÇ on 202 eyes true, none on a 200 replay
 ok 9 - live restart: an overdue unclaimed entry gets its holding at once; a sent one never again
 # Subtest: live in-flight cap: 20 queued entries, at most 16 inbound posts open
 ok 10 - live in-flight cap: 20 queued entries, at most 16 inbound posts open
+# Subtest: live in-flight cap: waiting for a slot is not a try, so the 17th is never HELD before it posts
+ok 11 - live in-flight cap: waiting for a slot is not a try, so the 17th is never HELD before it posts
 # Subtest: live outbox: failed GOWA send is not acked; a sent item is acked once after the send
-ok 11 - live outbox: failed GOWA send is not acked; a sent item is acked once after the send
+ok 12 - live outbox: failed GOWA send is not acked; a sent item is acked once after the send
 # Subtest: live outbox: the poll loop backs off on 401, 5xx and network errors and keeps going
-ok 12 - live outbox: the poll loop backs off on 401, 5xx and network errors and keeps going
+ok 13 - live outbox: the poll loop backs off on 401, 5xx and network errors and keeps going
 # Subtest: core_client_implements_port_against_mock: deliver keeps no state across calls
-ok 13 - core_client_implements_port_against_mock: deliver keeps no state across calls
+ok 14 - core_client_implements_port_against_mock: deliver keeps no state across calls
 # Subtest: core_client_errors_typed_zero_writes: a throwing onState does not make deliver reject
-ok 14 - core_client_errors_typed_zero_writes: a throwing onState does not make deliver reject
+ok 15 - core_client_errors_typed_zero_writes: a throwing onState does not make deliver reject
 # Subtest: test\\outbox_send\\booking_send_hook.test.ts
 ok 3 - test\\outbox_send\\booking_send_hook.test.ts
 # Subtest: test\\outbox_send\\outbox_send.test.ts
@@ -46,19 +47,15 @@ ok 6 - test\\timer_clock\\timer_clock.test.ts
 ok 7 - test\\webhook_queue\\webhook_queue.test.ts
 # Subtest: tests\\smoke.test.ts
 ok 8 - tests\\smoke.test.ts
-# tests 20
+# tests 21
 # suites 0
-# pass 20
+# pass 21
 # fail 0
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 31173.968
+# duration_ms 70787.2138
 exit=0
-> npm --prefix toolaah-wa-bridge run lint
-
-> toolaah-wa-bridge@0.1.0 lint
-> tsc --noEmit
-
+> node node_modules/typescript/bin/tsc --noEmit   (= npm run lint)
 exit=0
 DONE
