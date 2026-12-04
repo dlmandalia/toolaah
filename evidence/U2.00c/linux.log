@@ -1,0 +1,186 @@
+command: TOOLAAH_TEST_DB_URL=postgres://toolaah_app@127.0.0.1:55432/toolaah_test cargo nextest run -p toolaah-stock --features postgres ; cargo nextest run -p toolaah-stock ; cargo clippy -p toolaah-stock --features postgres -- -D warnings ; cargo clippy -p toolaah-stock -- -D warnings ; cargo clippy -p toolaah-stock --features postgres --all-targets -- -D warnings ; cargo clippy -p toolaah-stock --all-targets -- -D warnings ; cargo build -p toolaah-stock ; cargo tree -p toolaah-stock -e normal --prefix none
+timestamp: 2026-12-04T20:06:09+00:00
+os: Linux 6.6.87.2-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Thu Jun  5 18:30:46 UTC 2025 GNU/Linux
+commit: 2093e08 (on origin/main d92d023)
+note: TOOLAAH_TEST_DB_URL points at the compose.test.yml db profile; password via PGPASSWORD from tests/.secrets, not shown
+--- TOOLAAH_TEST_DB_URL=postgres://toolaah_app@127.0.0.1:55432/toolaah_test cargo nextest run -p toolaah-stock --features postgres
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.16s
+────────────
+ Nextest run ID d2aa7253-14fa-43be-af9c-bb1cfd88652d with nextest profile: default
+    Starting 47 tests across 5 binaries
+        PASS [   0.006s] ( 1/47) toolaah-stock::peti peti::at_fr_125_c
+        PASS [   0.007s] ( 2/47) toolaah-stock::peti peti::package_qty_zero_is_validation
+        PASS [   0.007s] ( 3/47) toolaah-stock::peti peti::at_fr_125_e
+        PASS [   0.007s] ( 4/47) toolaah-stock::peti peti::at_fr_125_a
+        PASS [   0.012s] ( 5/47) toolaah-stock::peti peti::recompute_after_cut_uses_new_qty
+        PASS [   0.043s] ( 6/47) toolaah-stock::dup_bar dup_bar::at_fr_102_a
+        PASS [   0.046s] ( 7/47) toolaah-stock::peti peti::at_fr_125_b
+        PASS [   0.051s] ( 8/47) toolaah-stock::dup_bar dup_bar::dup_bar_errors_typed_zero_writes
+        PASS [   0.060s] ( 9/47) toolaah-stock::peti peti::gc17_peti_955_960_961
+        PASS [   0.062s] (10/47) toolaah-stock::dup_bar dup_bar::dup_bar_implements_port_against_mock
+        PASS [   0.070s] (11/47) toolaah-stock::peti peti::entered_zero_is_validation
+        PASS [   0.621s] (12/47) toolaah-stock::peti peti::at_fr_125_d
+        PASS [   1.264s] (13/47) toolaah-stock::pg pg::list_matches_without_bar_no_is_empty
+        PASS [   1.343s] (14/47) toolaah-stock::pg pg::is_received_false_without_bar
+        PASS [   1.371s] (15/47) toolaah-stock::pg pg::context_is_internal_d1
+        PASS [   1.324s] (16/47) toolaah-stock::pg pg::load_for_update_unknown_is_none
+        PASS [   1.408s] (17/47) toolaah-stock::pg pg::is_received_bar_no_is_exact
+        PASS [   1.432s] (18/47) toolaah-stock::pg pg::commodity_seeded_returns_row
+        PASS [   1.371s] (19/47) toolaah-stock::pg pg::patch_bar_blank_bar_no_is_validation
+        PASS [   1.394s] (20/47) toolaah-stock::pg pg::load_for_update_returns_full_row
+        PASS [   1.509s] (21/47) toolaah-stock::pg pg::list_matches_no_match_is_empty
+        PASS [   0.014s] (22/47) toolaah-stock::pg pg::port_contract_arc_dyn_stock_service
+        PASS [   1.572s] (23/47) toolaah-stock::pg pg::is_received_true_for_saved_bar
+        PASS [   1.525s] (24/47) toolaah-stock::pg pg::patch_bar_allocated_is_2003
+        PASS [   1.626s] (25/47) toolaah-stock::pg pg::commodity_unknown_is_none
+        PASS [   1.781s] (26/47) toolaah-stock::pg pg::load_for_update_holds_row_lock
+        PASS [   1.825s] (27/47) toolaah-stock::pg pg::list_matches_same_key_ascending
+        PASS [   0.017s] (28/47) toolaah-stock::receipt receipt::at_fr_103_a
+        PASS [   0.009s] (29/47) toolaah-stock::receipt receipt::at_fr_15_a
+        PASS [   0.012s] (30/47) toolaah-stock::receipt receipt::at_fr_51_a
+        PASS [   1.877s] (31/47) toolaah-stock::pg pg::dup_bar_marks_distinct_end_to_end
+        PASS [   0.027s] (32/47) toolaah-stock::receipt receipt::receipt_errors_typed_zero_writes
+        PASS [   0.038s] (33/47) toolaah-stock::receipt receipt::receipt_implements_port_against_mock
+        PASS [   1.415s] (34/47) toolaah-stock::pg pg::patch_bar_empty_patch_is_1001
+        PASS [   1.269s] (35/47) toolaah-stock::pg pg::port_contract_arc_dyn_on_db
+        PASS [   1.320s] (36/47) toolaah-stock::pg pg::patch_bar_updates_row_and_appends
+        PASS [   1.303s] (37/47) toolaah-stock::pg pg::patch_bar_weight_over_tolerance
+        PASS [   1.363s] (38/47) toolaah-stock::pg pg::patch_bar_unknown_is_1003
+        PASS [   1.329s] (39/47) toolaah-stock::pg pg::patch_bar_weight_wrong_unit_is_validation
+        PASS [   1.202s] (40/47) toolaah-stock::pg pg::set_distinct_of_stale_is_false
+        PASS [   1.439s] (41/47) toolaah-stock::pg pg::patch_bar_reversed_allocation_is_not_live
+        PASS [   1.495s] (42/47) toolaah-stock::pg pg::patch_bar_one_field_keeps_the_other
+        PASS [   1.278s] (43/47) toolaah-stock::pg pg::save_is_internal_d2
+        PASS [   1.187s] (44/47) toolaah-stock::pg pg::set_distinct_of_writes_row
+        PASS [   1.231s] (45/47) toolaah-stock::pg pg::set_distinct_of_unknown_is_false
+        PASS [   1.453s] (46/47) toolaah-stock::pg pg::patch_bar_stale_is_2001
+        PASS [   1.045s] (47/47) toolaah-stock::pg pg::tolerance_through_service
+────────────
+     Summary [   2.873s] 47 tests run: 47 passed, 0 skipped
+exit_code: 0
+--- cargo nextest run -p toolaah-stock
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+   Compiling toolaah-stock v0.1.0 (/home/dipen/toolaah-wt/260-u2-00c-m10-postgres/crates/toolaah-stock)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.42s
+────────────
+ Nextest run ID b5137f9d-51b9-402f-a81e-625b204afb79 with nextest profile: default
+    Starting 17 tests across 5 binaries
+        PASS [   0.008s] ( 1/17) toolaah-stock::peti peti::at_fr_125_a
+        PASS [   0.007s] ( 2/17) toolaah-stock::peti peti::recompute_after_cut_uses_new_qty
+        PASS [   0.008s] ( 3/17) toolaah-stock::dup_bar dup_bar::dup_bar_implements_port_against_mock
+        PASS [   0.008s] ( 4/17) toolaah-stock::peti peti::package_qty_zero_is_validation
+        PASS [   0.008s] ( 5/17) toolaah-stock::peti peti::at_fr_125_e
+        PASS [   0.008s] ( 6/17) toolaah-stock::dup_bar dup_bar::at_fr_102_a
+        PASS [   0.008s] ( 7/17) toolaah-stock::peti peti::at_fr_125_c
+        PASS [   0.009s] ( 8/17) toolaah-stock::dup_bar dup_bar::dup_bar_errors_typed_zero_writes
+        PASS [   0.010s] ( 9/17) toolaah-stock::peti peti::at_fr_125_b
+        PASS [   0.008s] (10/17) toolaah-stock::receipt receipt::receipt_implements_port_against_mock
+        PASS [   0.040s] (11/17) toolaah-stock::peti peti::gc17_peti_955_960_961
+        PASS [   0.046s] (12/17) toolaah-stock::peti peti::entered_zero_is_validation
+        PASS [   0.046s] (13/17) toolaah-stock::receipt receipt::at_fr_51_a
+        PASS [   0.046s] (14/17) toolaah-stock::receipt receipt::receipt_errors_typed_zero_writes
+        PASS [   0.046s] (15/17) toolaah-stock::receipt receipt::at_fr_15_a
+        PASS [   0.047s] (16/17) toolaah-stock::receipt receipt::at_fr_103_a
+        PASS [   0.330s] (17/17) toolaah-stock::peti peti::at_fr_125_d
+────────────
+     Summary [   0.331s] 17 tests run: 17 passed, 0 skipped
+exit_code: 0
+--- cargo clippy -p toolaah-stock --features postgres -- -D warnings
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.20s
+exit_code: 0
+--- cargo clippy -p toolaah-stock -- -D warnings
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.12s
+exit_code: 0
+--- cargo clippy -p toolaah-stock --features postgres --all-targets -- -D warnings
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+    Checking toolaah-stock v0.1.0 (/home/dipen/toolaah-wt/260-u2-00c-m10-postgres/crates/toolaah-stock)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.71s
+exit_code: 0
+--- cargo clippy -p toolaah-stock --all-targets -- -D warnings
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+    Checking toolaah-stock v0.1.0 (/home/dipen/toolaah-wt/260-u2-00c-m10-postgres/crates/toolaah-stock)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.16s
+exit_code: 0
+--- cargo build -p toolaah-stock
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.15s
+exit_code: 0
+--- cargo tree -p toolaah-stock -e normal --prefix none
+toolaah-stock v0.1.0 (/home/dipen/toolaah-wt/260-u2-00c-m10-postgres/crates/toolaah-stock)
+smallvec v1.16.6
+toolaah-ports v0.1.0 (/home/dipen/toolaah-wt/260-u2-00c-m10-postgres/contracts/ports)
+async-trait v0.1.92 (proc-macro)
+proc-macro2 v1.0.107
+unicode-ident v1.0.27
+quote v1.0.47
+proc-macro2 v1.0.107 (*)
+syn v3.0.10
+proc-macro2 v1.0.107 (*)
+quote v1.0.47 (*)
+unicode-ident v1.0.27
+smallvec v1.16.6
+toolaah-clock v0.1.0 (/home/dipen/toolaah-wt/260-u2-00c-m10-postgres/contracts/clock)
+toolaah-types v0.1.0 (/home/dipen/toolaah-wt/260-u2-00c-m10-postgres/contracts/types)
+toolaah-types v0.1.0 (/home/dipen/toolaah-wt/260-u2-00c-m10-postgres/contracts/types)
+exit_code: 0
+--- sqlx in normal deps without the feature: 0 line(s)
+exit_code: 0
