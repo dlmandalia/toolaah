@@ -1,5 +1,6 @@
 //! U1.61 M25 stock and allotment routes against `MockStockService` / `MockAllocService`
-//! (AT-FR-112-a; paths/stock.yaml, paths/alloc.yaml).
+//! (AT-FR-112-a; paths/stock.yaml, paths/alloc.yaml), and the CR-049 `PATCH /bars/{id}` and
+//! `GET /allotments/impact` routes.
 // The `Error` shape is fixed by 04-lld/00-error-codes §1 (>= 256 bytes), so result_large_err fires
 // on every mock closure; same allowance as toolaah-ports.
 #![allow(clippy::result_large_err)]
@@ -15,10 +16,11 @@ use axum::http::{HeaderMap, Request, StatusCode, header};
 use serde_json::{Value, json};
 use toolaah_api::routes::{alloc, stock};
 use toolaah_ports::{
-    AllocService, AllotRun, BarIn, Error, ErrorCode, FieldErr, IstDate, MockAllocService,
-    MockStockService, Plan, PlanLine, Source, StockService, UnitQty, WriteCtx,
+    AllocService, AllotRun, Bar, BarIn, BarPatch, Error, ErrorCode, FieldErr, ImpactPreview,
+    IstDate, MockAllocService, MockStockService, Plan, PlanLine, Source, StockService, TradePatch,
+    UnitQty, WriteCtx,
 };
-use toolaah_types::{BarId, PartyId, Qty, ReceiptId, TradeId};
+use toolaah_types::{BarId, Money, PartyId, Qty, ReceiptId, TradeId, Version};
 use tower::ServiceExt;
 
 type TestResult = Result<(), Box<dyn StdError>>;
@@ -83,7 +85,18 @@ async fn send(
     content_type: Option<&str>,
     body: Vec<u8>,
 ) -> Result<Reply, Box<dyn StdError>> {
-    let mut req = Request::builder().method("POST").uri(uri);
+    send_method(app, "POST", uri, headers, content_type, body).await
+}
+
+async fn send_method(
+    app: &Router,
+    method: &str,
+    uri: &str,
+    headers: &[(&str, &str)],
+    content_type: Option<&str>,
+    body: Vec<u8>,
+) -> Result<Reply, Box<dyn StdError>> {
+    let mut req = Request::builder().method(method).uri(uri);
     for (name, value) in headers {
         req = req.header(*name, *value);
     }
@@ -189,6 +202,7 @@ fn no_stock() -> MockStockService {
     mock.expect_receipt().times(0);
     mock.expect_dup_bar().times(0);
     mock.expect_tolerance().times(0);
+    mock.expect_patch_bar().times(0);
     mock
 }
 
@@ -197,6 +211,7 @@ fn no_alloc() -> MockAllocService {
     mock.expect_commit().times(0);
     mock.expect_path_b().times(0);
     mock.expect_reallot().times(0);
+    mock.expect_impact().times(0);
     mock
 }
 
@@ -481,5 +496,277 @@ async fn stock_alloc_errors_typed_service_pass_through() -> TestResult {
     let run = golden("runAllotment", "request.json")?.to_string();
     let reply = send_json(&app, "/allotments/run", WA, &run).await?;
     assert_problem(&reply, 500, "INTERNAL", 9001, "k-1");
+    Ok(())
+}
+
+/// Headers of a UI bar edit at version 2.
+const UI_V2: &[(&str, &str)] = &[
+    ("Idempotency-Key", "k-ui"),
+    ("X-Source", "ui"),
+    ("If-Match", "2"),
+];
+
+fn ui_ctx() -> WriteCtx {
+    WriteCtx::new(Source::Ui, "ui")
+}
+
+fn kg(e4: i64) -> UnitQty {
+    UnitQty::new(Qty::from_e4(e4), "kg")
+}
+
+fn stored_bar() -> Bar {
+    Bar::new(BarId::new(9001), "S-000123", kg(300_010), Version::new(2))
+}
+
+async fn patch_bar(
+    app: &Router,
+    uri: &str,
+    headers: &[(&str, &str)],
+    body: &str,
+) -> Result<Reply, Box<dyn StdError>> {
+    send_method(
+        app,
+        "PATCH",
+        uri,
+        headers,
+        Some("application/json"),
+        body.as_bytes().to_vec(),
+    )
+    .await
+}
+
+async fn get(app: &Router, uri: &str) -> Result<Reply, Box<dyn StdError>> {
+    send_method(app, "GET", uri, &[], None, Vec::new()).await
+}
+
+/// A stock mock whose `patch_bar` answers `err` once.
+fn patch_bar_err(code: ErrorCode) -> MockStockService {
+    let mut mock = no_stock();
+    mock.expect_patch_bar()
+        .times(1)
+        .returning(move |_, _, _, _| Err(Error::new(code, "refused")));
+    mock
+}
+
+#[tokio::test]
+async fn stock_alloc_patch_bar_ok_echoes_bar_and_etag() -> TestResult {
+    let mut want = BarPatch::default();
+    want.weight = Some(kg(300_010));
+    let mut stock_mock = no_stock();
+    stock_mock
+        .expect_patch_bar()
+        .times(1)
+        .withf(move |ctx, id, expected, patch| {
+            *ctx == ui_ctx()
+                && *id == BarId::new(9001)
+                && *expected == Version::new(2)
+                && *patch == want
+        })
+        .returning(|_, _, _, _| Ok(stored_bar()));
+    let app = serve(stock_mock, no_alloc());
+    let request = golden("patchBar", "request.json")?.to_string();
+    let reply = patch_bar(&app, "/bars/9001", UI_V2, &request).await?;
+    assert_eq!(reply.status, StatusCode::OK, "{:?}", reply.body);
+    assert_eq!(content_type(&reply), Some("application/json"));
+    assert_eq!(reply.body, golden("patchBar", "response.json")?);
+    assert_eq!(
+        reply
+            .headers
+            .get(header::ETAG)
+            .and_then(|v| v.to_str().ok()),
+        Some("2")
+    );
+    Ok(())
+}
+
+#[tokio::test]
+async fn stock_alloc_patch_bar_passes_bar_no_and_empty_patch() -> TestResult {
+    let mut renamed = BarPatch::default();
+    renamed.bar_no = Some("S-000999".to_owned());
+    let mut stock_mock = no_stock();
+    stock_mock
+        .expect_patch_bar()
+        .times(1)
+        .withf(move |_, id, expected, patch| {
+            *id == BarId::new(77) && *expected == Version::new(5) && *patch == renamed
+        })
+        .returning(|_, _, _, _| Ok(stored_bar()));
+    stock_mock
+        .expect_patch_bar()
+        .times(1)
+        .withf(|_, _, _, patch| *patch == BarPatch::default())
+        .returning(|_, _, _, _| Ok(stored_bar()));
+    let app = serve(stock_mock, no_alloc());
+    let quoted: &[(&str, &str)] = &[
+        ("Idempotency-Key", "k-ui"),
+        ("X-Source", "ui"),
+        ("If-Match", "\"5\""),
+    ];
+    let reply = patch_bar(&app, "/bars/77", quoted, r#"{"bar_no":"S-000999"}"#).await?;
+    assert_eq!(reply.status, StatusCode::OK, "{:?}", reply.body);
+    let reply = patch_bar(&app, "/bars/77", quoted, "{}").await?;
+    assert_eq!(reply.status, StatusCode::OK, "{:?}", reply.body);
+    Ok(())
+}
+
+#[tokio::test]
+async fn stock_alloc_patch_bar_port_errors() -> TestResult {
+    let request = golden("patchBar", "request.json")?.to_string();
+    let cases = [
+        (ErrorCode::NotFound, 404, "NOT_FOUND", 1003),
+        (ErrorCode::VersionStale, 409, "VERSION_STALE", 2001),
+        (ErrorCode::BarAllocated, 409, "BAR_ALLOCATED", 2003),
+        (ErrorCode::WeightTolerance, 422, "WEIGHT_TOLERANCE", 2004),
+    ];
+    for (code, status, name, num) in cases {
+        let app = serve(patch_bar_err(code), no_alloc());
+        let reply = patch_bar(&app, "/bars/9001", UI_V2, &request).await?;
+        assert_problem(&reply, status, name, num, "k-ui");
+    }
+    Ok(())
+}
+
+#[tokio::test]
+async fn stock_alloc_patch_bar_request_errors_zero_calls() -> TestResult {
+    let app = serve(no_stock(), no_alloc());
+    let request = golden("patchBar", "request.json")?.to_string();
+
+    // No If-Match: 428, before anything else is read.
+    let reply = patch_bar(&app, "/bars/abc", UI, "not json").await?;
+    assert_problem(&reply, 428, "PRECONDITION_REQUIRED", 1006, "k-ui");
+
+    let bad_if_match: &[(&str, &str)] = &[
+        ("Idempotency-Key", "k-ui"),
+        ("X-Source", "ui"),
+        ("If-Match", "W/\"2\""),
+    ];
+    let cases: [BadCase; 6] = [
+        ("/bars/9001", bad_if_match, request.clone(), "If-Match"),
+        ("/bars/abc", UI_V2, request.clone(), "id"),
+        (
+            "/bars/9001",
+            UI_V2,
+            r#"{"weight":{"value":"1.5","unit_code":"kg"}}"#.to_owned(),
+            "weight.value",
+        ),
+        (
+            "/bars/9001",
+            UI_V2,
+            r#"{"weight":"300010"}"#.to_owned(),
+            "weight",
+        ),
+        ("/bars/9001", UI_V2, r#"{"bar_no":7}"#.to_owned(), "bar_no"),
+        (
+            "/bars/9001",
+            &[("If-Match", "2"), ("X-Source", "ui")],
+            request.clone(),
+            "header.Idempotency-Key",
+        ),
+    ];
+    for (uri, headers, body, path) in cases {
+        let reply = patch_bar(&app, uri, headers, &body).await?;
+        let trace = headers
+            .iter()
+            .find(|(n, _)| *n == "Idempotency-Key")
+            .map_or("", |(_, v)| *v);
+        assert_problem(&reply, 422, "VALIDATION", 1001, trace);
+        assert!(
+            field_paths(&reply).iter().any(|p| p == path),
+            "{uri} {path}: {:?}",
+            reply.body
+        );
+    }
+    Ok(())
+}
+
+/// `patch` query value for `{"premium_paise":"1"}`.
+const PREMIUM_1: &str = "%7B%22premium_paise%22%3A%221%22%7D";
+
+#[tokio::test]
+async fn stock_alloc_impact_ok_decodes_patch() -> TestResult {
+    let mut want = TradePatch::default();
+    want.premium_paise = Some(Money::from_paise(1));
+    let mut alloc_mock = no_alloc();
+    alloc_mock
+        .expect_impact()
+        .times(1)
+        .withf(move |id, patch| *id == TradeId::new(101) && *patch == want)
+        .returning(|id, _| {
+            Ok(ImpactPreview::new(
+                id,
+                plan(vec![PlanLine::new(BarId::new(9001), id, true)]),
+                plan(vec![
+                    PlanLine::new(BarId::new(9001), id, true),
+                    PlanLine::new(BarId::new(9002), id, false),
+                ]),
+            ))
+        });
+    let app = serve(no_stock(), alloc_mock);
+    let reply = get(
+        &app,
+        &format!("/allotments/impact?trade_id=101&patch={PREMIUM_1}"),
+    )
+    .await?;
+    assert_eq!(reply.status, StatusCode::OK, "{:?}", reply.body);
+    assert_eq!(content_type(&reply), Some("application/json"));
+    assert_eq!(
+        reply.body,
+        json!({
+            "trade_id": 101,
+            "current": {"lines": [{"bar_id": 9001, "trade_id": 101, "pinned": true}]},
+            "proposed": {"lines": [
+                {"bar_id": 9001, "trade_id": 101, "pinned": true},
+                {"bar_id": 9002, "trade_id": 101, "pinned": false},
+            ]},
+        })
+    );
+    Ok(())
+}
+
+#[tokio::test]
+async fn stock_alloc_impact_not_found() -> TestResult {
+    let mut alloc_mock = no_alloc();
+    alloc_mock
+        .expect_impact()
+        .times(1)
+        .returning(|_, _| Err(Error::new(ErrorCode::NotFound, "trade 404 unknown")));
+    let app = serve(no_stock(), alloc_mock);
+    let reply = get(
+        &app,
+        &format!("/allotments/impact?trade_id=404&patch={PREMIUM_1}"),
+    )
+    .await?;
+    assert_problem(&reply, 404, "NOT_FOUND", 1003, "");
+    Ok(())
+}
+
+#[tokio::test]
+async fn stock_alloc_impact_request_errors_zero_calls() -> TestResult {
+    let app = serve(no_stock(), no_alloc());
+    let cases = [
+        (format!("/allotments/impact?patch={PREMIUM_1}"), "trade_id"),
+        (
+            format!("/allotments/impact?trade_id=x1&patch={PREMIUM_1}"),
+            "trade_id",
+        ),
+        ("/allotments/impact?trade_id=101".to_owned(), "patch"),
+        (
+            "/allotments/impact?trade_id=101&patch=not-json".to_owned(),
+            "body",
+        ),
+        (
+            "/allotments/impact?trade_id=101&patch=%7B%22colour%22%3A%22red%22%7D".to_owned(),
+            "colour",
+        ),
+    ];
+    for (uri, path) in cases {
+        let reply = get(&app, &uri).await?;
+        assert_problem(&reply, 422, "VALIDATION", 1001, "");
+        assert!(
+            field_paths(&reply).iter().any(|p| p == path),
+            "{uri} {path}: {:?}",
+            reply.body
+        );
+    }
     Ok(())
 }

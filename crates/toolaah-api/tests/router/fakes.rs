@@ -1,5 +1,5 @@
 //! Test doubles for the router tests: a clock that never fires, fakes for the four api-local seams,
-//! success mocks for every port a mounted router calls, the 24 routes with a valid request each,
+//! success mocks for every port a mounted router calls, the 27 routes with a valid request each,
 //! and helpers that drive `router::router` in process with `oneshot`.
 
 use std::future::Future;
@@ -19,13 +19,13 @@ use toolaah_api::edge::AppState;
 use toolaah_api::routes::trades::{TradeEvent, TradeEvents, TradeReader};
 use toolaah_api::routes::wa::{BridgeAuth, WaOutboxSource};
 use toolaah_ports::{
-    Clock, DocRef, Error, InboundAck, IstDate, MockAllocService, MockAsks, MockDb, MockDoService,
-    MockDocStore, MockPartyService, MockRead, MockSettings, MockStockService, MockTradeService,
-    MockWaFlow, Mono, Party, PartyCreate, Plan, PricingType, ReallotState, Side, Trade,
-    TradeCreate, UnitQty, UtcTime, WaAck, WaOutboxPage,
+    Bar, Clock, DocRef, Error, ImpactPreview, InboundAck, IstDate, MockAllocService, MockAsks,
+    MockDb, MockDeliveryService, MockDoService, MockDocStore, MockPartyService, MockRead,
+    MockSettings, MockStockService, MockTradeService, MockWaFlow, Mono, Party, PartyCreate, Plan,
+    PricingType, ReallotState, Side, Trade, TradeCreate, UnitQty, UtcTime, WaAck, WaOutboxPage,
 };
 use toolaah_types::{
-    CommodityId, DocId, LegalEntityId, OutboxId, PartyId, Qty, ReceiptId, TradeId, Version,
+    BarId, CommodityId, DocId, LegalEntityId, OutboxId, PartyId, Qty, ReceiptId, TradeId, Version,
 };
 
 /// The bridge token `FakeAuth` accepts.
@@ -159,6 +159,7 @@ pub fn full() -> (AppState, Calls) {
         .with_party_service(Arc::new(party_service()))
         .with_stock_service(Arc::new(stock_service()))
         .with_alloc_service(Arc::new(alloc_service()))
+        .with_delivery_service(Arc::new(delivery_service()))
         .with_do_service(Arc::new(do_service()))
         .with_doc_store(Arc::new(doc_store()))
         .with_wa_flow(Arc::new(wa_flow()))
@@ -220,6 +221,14 @@ fn stock_service() -> MockStockService {
     let mut m = MockStockService::new();
     m.expect_receipt().returning(|_, _| Ok(ReceiptId::new(55)));
     m.expect_dup_bar().returning(|_, _, _| Ok(()));
+    m.expect_patch_bar().returning(|_, _, _, _| {
+        Ok(Bar::new(
+            BarId::new(9001),
+            "S-000123",
+            UnitQty::new(Qty::from_e4(300_010), "kg"),
+            Version::new(2),
+        ))
+    });
     m
 }
 
@@ -227,6 +236,14 @@ fn alloc_service() -> MockAllocService {
     let mut m = MockAllocService::new();
     m.expect_commit().returning(|_, _| Ok(Plan::default()));
     m.expect_path_b().returning(|_, _| Ok(Plan::default()));
+    m.expect_impact()
+        .returning(|id, _| Ok(ImpactPreview::new(id, Plan::default(), Plan::default())));
+    m
+}
+
+fn delivery_service() -> MockDeliveryService {
+    let mut m = MockDeliveryService::new();
+    m.expect_handover().returning(|_, _, _| Ok(()));
     m
 }
 
@@ -346,7 +363,7 @@ fn case(
     }
 }
 
-/// Every route of the eight routers CR-045 mounts, with its success status from
+/// Every route of the nine routers CR-045 and CR-049 mount, with its success status from
 /// `contracts/openapi/paths/*.yaml`.
 pub fn routes() -> Vec<Case> {
     let manual: Vec<(&str, &str)> = wa().into_iter().filter(|h| *h != JSON).collect();
@@ -420,6 +437,7 @@ pub fn routes() -> Vec<Case> {
             golden("markBarSameDistinct"),
             200,
         ),
+        case("PATCH", "/v1/bars/9001", ui_v("2"), golden("patchBar"), 200),
         case(
             "POST",
             "/v1/allotments/run",
@@ -434,9 +452,23 @@ pub fn routes() -> Vec<Case> {
             b"PK\x03\x04".to_vec(),
             200,
         ),
+        case(
+            "GET",
+            "/v1/allotments/impact?trade_id=101&patch=%7B%22premium_paise%22%3A%221%22%7D",
+            vec![],
+            "",
+            200,
+        ),
         case("POST", "/v1/dos", wa(), golden("createDo"), 201),
         case("POST", "/v1/dos/41/approve", wa(), "", 200),
         case("GET", "/v1/docs/7/v/3/file", vec![], "", 200),
+        case(
+            "POST",
+            "/v1/deliveries",
+            wa(),
+            r#"{"allocations":[1],"delivery_date":"2026-12-04"}"#,
+            200,
+        ),
         case(
             "POST",
             "/v1/wa/inbound",
