@@ -1,0 +1,46 @@
+date: 2026-12-04T13:31:16Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 GNU/Linux / Ubuntu 24.04.4 LTS (WSL2)
+checkout: 61be777 (factory/134-u2-11-m32-ui), sse.ts = U0.9 slot stub (export {}), sse.test.ts written
+
+$ npm --prefix toolaah-ui test -- api
+       |               ^
+     82|     tradeId: TRADE,
+     83|     onUpdate: (u) => updates.push(u),
+ ❯ src/api/sse.test.ts:340:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/19]⎯
+
+ FAIL  src/api/sse.test.ts > ui_sse_poll_fallback_smoke > (i) malformed data gives bad_event and the subscription keeps working
+TypeError: subscribeReallot is not a function
+ ❯ start src/api/sse.test.ts:81:15
+     79|   const updates: ReallotUpdate[] = [];
+     80|   const errors: ReallotError[] = [];
+     81|   const sub = subscribeReallot({
+       |               ^
+     82|     tradeId: TRADE,
+     83|     onUpdate: (u) => updates.push(u),
+ ❯ startOpen src/api/sse.test.ts:97:13
+ ❯ src/api/sse.test.ts:351:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/19]⎯
+
+ FAIL  src/api/sse.test.ts > ui_sse_poll_fallback_smoke > (j) opens /v1/trades/{id}/events, listens for reallot, and never sets Last-Event-ID
+TypeError: subscribeReallot is not a function
+ ❯ start src/api/sse.test.ts:81:15
+     79|   const updates: ReallotUpdate[] = [];
+     80|   const errors: ReallotError[] = [];
+     81|   const sub = subscribeReallot({
+       |               ^
+     82|     tradeId: TRADE,
+     83|     onUpdate: (u) => updates.push(u),
+ ❯ src/api/sse.test.ts:368:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/19]⎯
+
+
+ Test Files  1 failed | 2 passed (3)
+      Tests  19 failed | 14 passed (33)
+   Start at  19:01:23
+   Duration  29.26s (environment 96%, transform 2%, import 1%)
+
+exit=1

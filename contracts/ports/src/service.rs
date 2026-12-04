@@ -11,6 +11,7 @@ use toolaah_types::{
     LegalEntityId, Money, OutboxId, PartyId, Qty, ReceiptId, TradeId, VaultId, Version,
 };
 
+use crate::bar_impact::{Bar, BarPatch, ImpactPreview};
 use crate::dto::{
     AiAttemptRow, AllotRun, AskOpen, AskRef, BarIn, Claim, Commodity, DoCreate, DocKind, DocRef,
     DocVersion, ExcessEntryIn, ExtractRequest, ExtractResponse, InboundAck, LatencyRow, NewEvent,
@@ -256,6 +257,23 @@ pub trait StockService: Send + Sync {
     fn tolerance(&self, commodity_id: CommodityId, weight: &UnitQty) -> Result<(), Error>;
     /// `POST /bars/{id}/same-distinct`: resolve a duplicate bar number (03-hld-modules §2 M10; paths/stock.yaml).
     async fn dup_bar(&self, ctx: &WriteCtx, id: BarId, bars: Vec<BarIn>) -> Result<(), Error>;
+    /// `PATCH /bars/{id}`: partial edit of one bar (04-lld/00-contracts-api §4; paths/stock.yaml).
+    /// `VERSION_STALE` 2001 on a stale `expected` (0 writes), `BAR_ALLOCATED` 2003,
+    /// `WEIGHT_TOLERANCE` 2004, `NOT_FOUND` 1003.
+    /// Default is `INTERNAL`: the M10 service implements this (U2.00c).
+    async fn patch_bar(
+        &self,
+        ctx: &WriteCtx,
+        id: BarId,
+        expected: Version,
+        patch: BarPatch,
+    ) -> Result<Bar, Error> {
+        let _ = (ctx, id, expected, patch);
+        Err(Error::new(
+            ErrorCode::Internal,
+            "StockService::patch_bar is not implemented",
+        ))
+    }
 }
 
 /// M12 port: `AllocService` commit, re-allot, Path B (03-hld-modules §2 M12; paths/alloc.yaml).
@@ -268,6 +286,16 @@ pub trait AllocService: Send + Sync {
     async fn reallot(&self, trade_id: TradeId, version: Version) -> Result<(), Error>;
     /// `POST /allotments/manual`: Path B xlsx upload (03-hld-modules §2 M12; paths/alloc.yaml).
     async fn path_b(&self, ctx: &WriteCtx, xlsx: Vec<u8>) -> Result<Plan, Error>;
+    /// `GET /allotments/impact`: read-only preview of a trade patch; writes nothing
+    /// (04-lld/00-contracts-api §4; paths/alloc.yaml). `NOT_FOUND` 1003.
+    /// Default is `INTERNAL`: the M12 service implements this (U2.00d).
+    async fn impact(&self, trade_id: TradeId, patch: TradePatch) -> Result<ImpactPreview, Error> {
+        let _ = (trade_id, patch);
+        Err(Error::new(
+            ErrorCode::Internal,
+            "AllocService::impact is not implemented",
+        ))
+    }
 }
 
 /// M13 port: `ExcessLedger` per legal co, 4 dp (03-hld-modules §2 M13; 04-lld/01-budgets-core M13).

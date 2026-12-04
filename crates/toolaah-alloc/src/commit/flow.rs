@@ -217,10 +217,6 @@ fn solve_error(e: SolveErr) -> Error {
     match e {
         SolveErr::Infeasible => peti_error("no plan fills the run", "infeasible"),
         SolveErr::TooMany(_) => peti_error("more bars than the solver takes", "too_many_bars"),
-        SolveErr::Deadline => Error::new(
-            ErrorCode::Deadline,
-            "solver deadline passed before BEGIN; 0 writes",
-        ),
     }
 }
 

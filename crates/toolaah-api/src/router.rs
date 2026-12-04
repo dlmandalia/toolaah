@@ -1,14 +1,16 @@
-//! M25 router (U1.64, CR-045): every resource router under `/v1` inside the edge stack, and
-//! `/v1/healthz`, `/v1/readyz` outside the concurrency limit (04-lld/00-contracts-api.md §1, §4).
+//! M25 router (U1.64, CR-045, CR-049): every resource router under `/v1` inside the edge stack,
+//! and `/v1/healthz`, `/v1/readyz` outside the concurrency limit
+//! (04-lld/00-contracts-api.md §1, §4).
 //!
-//! Mounted in order: `read`, `settings`, `trades`, `parties`, `stock`, `alloc`, `do`, `docs`, `wa`,
-//! `asks`. A router is live when every `AppState` slot its state needs is set: `trades` needs
-//! `trade_service`, `trade_reader` and `trade_events` (one `TradesState`, so one 32-stream SSE cap,
-//! per call); `parties`, `stock`, `alloc`, `do` and `docs` need their service or store; `wa` needs
-//! `wa_flow`, `wa_outbox` and `bridge_auth`; `asks` needs `asks` and `bridge_auth`. Otherwise each
-//! of its paths answers `edge::unset_slot` (503 `BUSY`) and no port is called. `/wa/*` and
-//! `/asks/*` answer `edge::no_bridge_auth` (401) when `bridge_auth` is unset, before any 503; with
-//! it set, an unwired `/wa/*` route checks the bearer first, then answers 503.
+//! Mounted in order: `read`, `settings`, `trades`, `parties`, `stock`, `alloc`, `delivery`, `do`,
+//! `docs`, `wa`, `asks`. A router is live when every `AppState` slot its state needs is set:
+//! `trades` needs `trade_service`, `trade_reader` and `trade_events` (one `TradesState`, so one
+//! 32-stream SSE cap, per call); `parties`, `stock`, `alloc`, `delivery`, `do` and `docs` need
+//! their service or store; `wa` needs `wa_flow`, `wa_outbox` and `bridge_auth`; `asks` needs
+//! `asks` and `bridge_auth`. Otherwise each of its paths answers `edge::unset_slot` (503 `BUSY`)
+//! and no port is called. `/wa/*` and `/asks/*` answer `edge::no_bridge_auth` (401) when
+//! `bridge_auth` is unset, before any 503; with it set, an unwired `/wa/*` route checks the bearer
+//! first, then answers 503.
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
 use std::sync::Arc;
@@ -23,7 +25,7 @@ use crate::edge::{self, AppState};
 use crate::routes::asks::{self, AsksState};
 use crate::routes::trades::{self, TradesState};
 use crate::routes::wa::{self, BridgeAuth, WaState};
-use crate::routes::{alloc, r#do, docs, parties, read, settings, stock};
+use crate::routes::{alloc, delivery, r#do, docs, parties, read, settings, stock};
 
 /// Paths each generic router serves, relative to `/v1`; they answer 503 while it is unwired.
 const TRADES: &[&str] = &[
@@ -42,8 +44,13 @@ const PARTIES: &[&str] = &[
     "/parties/{id}/numbers",
     "/parties/{id}/gst-cos",
 ];
-const STOCK: &[&str] = &["/receipts", "/bars/{id}/same-distinct"];
-const ALLOC: &[&str] = &["/allotments/run", "/allotments/manual"];
+const STOCK: &[&str] = &["/receipts", "/bars/{id}", "/bars/{id}/same-distinct"];
+const ALLOC: &[&str] = &[
+    "/allotments/run",
+    "/allotments/manual",
+    "/allotments/impact",
+];
+const DELIVERY: &[&str] = &["/deliveries"];
 const DO: &[&str] = &["/dos", "/dos/{id}/approve"];
 const DOCS: &[&str] = &["/docs/{id}/v/{n}/file"];
 const WA: &[&str] = &["/wa/inbound", "/wa/outbox", "/wa/outbox/{id}/ack"];
@@ -71,6 +78,11 @@ pub fn router(state: AppState) -> Router {
         .merge(mount(state.party_service.clone(), parties::router, PARTIES))
         .merge(mount(state.stock_service.clone(), stock::router, STOCK))
         .merge(mount(state.alloc_service.clone(), alloc::router, ALLOC))
+        .merge(mount(
+            state.delivery_service.clone(),
+            delivery::router,
+            DELIVERY,
+        ))
         .merge(mount(state.do_service.clone(), r#do::router, DO))
         .merge(mount(state.doc_store.clone(), docs::router, DOCS))
         .merge(wa_routes(&state))

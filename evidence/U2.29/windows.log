@@ -1,0 +1,192 @@
+date: 2026-12-04T15:50:39Z
+os: Microsoft Windows 11 Home Single Language 10.0.26300.0 (host)
+shell: Windows PowerShell 5.1.26100.10068 (powershell.exe; pwsh 7 is not installed on this PC), calling wsl.exe -d Ubuntu (WSL2 counts as the Windows host; no native Windows Rust toolchain)
+helper: /tmp/u229-win.sh runs each quoted command with `bash -lc` in the worktree and prints `$ <cmd>`, its output and `exit=<code>`
+
+(cargo 'Compiling'/'Checking'/'Blocking' progress lines and the pre-existing workspace 'unused workspace dependency `toolaah-notes`' manifest warning are omitted in this log)
+
+# RED: tests written first; crates/toolaah-wa-flow/src/qty_cut does not exist yet
+PS> Set-Location C:\toolaah-wt\152-u2-29-m24-route
+PS> wsl.exe -d Ubuntu -- bash /tmp/u229-win.sh 'cargo test -p toolaah-wa-flow --locked --test qty_cut'
+checkout: bcf3342
+$ cargo test -p toolaah-wa-flow --locked --test qty_cut
+error[E0432]: unresolved import `toolaah_wa_flow::qty_cut`
+ --> crates/toolaah-wa-flow/tests/qty_cut/at_fr_126_b.rs:6:22
+  |
+6 | ...w::qty_cut::Q...
+  |       ^^^^^^^ could not find `qty_cut` in `toolaah_wa_flow`
+
+error[E0432]: unresolved import `toolaah_wa_flow::qty_cut`
+ --> crates/toolaah-wa-flow/tests/qty_cut/at_fr_126_c.rs:5:22
+  |
+5 | ...w::qty_cut::{...
+  |       ^^^^^^^ could not find `qty_cut` in `toolaah_wa_flow`
+
+error[E0432]: unresolved import `toolaah_wa_flow::qty_cut`
+ --> crates/toolaah-wa-flow/tests/qty_cut/at_fr_128_a.rs:5:22
+  |
+5 | ...w::qty_cut::{...
+  |       ^^^^^^^ could not find `qty_cut` in `toolaah_wa_flow`
+
+error[E0432]: unresolved import `toolaah_wa_flow::qty_cut`
+ --> crates/toolaah-wa-flow/tests/qty_cut/at_fr_128_b.rs:7:22
+  |
+7 | ...w::qty_cut::{...
+  |       ^^^^^^^ could not find `qty_cut` in `toolaah_wa_flow`
+
+error[E0432]: unresolved import `toolaah_wa_flow::qty_cut`
+  --> crates/toolaah-wa-flow/tests/qty_cut/main.rs:20:22
+   |
+20 | ...w::qty_cut::{...
+   |       ^^^^^^^ could not find `qty_cut` in `toolaah_wa_flow`
+
+For more information about this error, try `rustc --explain E0432`.
+error: could not compile `toolaah-wa-flow` (test "qty_cut") due to 5 previous errors
+exit=101
+
+# GREEN
+PS> Set-Location C:\toolaah-wt\152-u2-29-m24-route
+PS> wsl.exe -d Ubuntu -- bash /tmp/u229-win.sh 'cargo test -p toolaah-wa-flow --locked --test qty_cut' 'cargo check --workspace --locked'
+checkout: 0b76c1f
+$ cargo test -p toolaah-wa-flow --locked --test qty_cut
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 16s
+     Running tests/qty_cut/main.rs (target/debug/build/toolaah-wa-flow/0759d339b3b9b985/out/qty_cut-0759d339b3b9b985)
+
+running 4 tests
+test at_fr_128_b::qty_cut_at_fr_128_b ... ok
+test at_fr_128_a::qty_cut_at_fr_128_a ... ok
+test at_fr_126_c::qty_cut_at_fr_126_c ... ok
+test at_fr_126_b::qty_cut_at_fr_126_b ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+exit=0
+$ cargo check --workspace --locked
+warning: unused dependency `tokio`
+  --> crates/toolaah-alloc/Cargo.toml:12:1
+   |
+12 | tokio = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `tokio`
+warning: `toolaah-alloc` (manifest) generated 1 warning
+warning: unused dependency `toolaah-alloc`
+  --> crates/toolaah-core-bin/Cargo.toml:30:1
+   |
+30 | toolaah-alloc = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `toolaah-alloc`
+warning: unused dependency `toolaah-delivery`
+  --> crates/toolaah-core-bin/Cargo.toml:36:1
+   |
+36 | toolaah-delivery = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-delivery`
+warning: unused dependency `toolaah-do`
+  --> crates/toolaah-core-bin/Cargo.toml:32:1
+   |
+32 | toolaah-do = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-do`
+warning: unused dependency `toolaah-docs`
+  --> crates/toolaah-core-bin/Cargo.toml:33:1
+   |
+33 | toolaah-docs = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-docs`
+warning: unused dependency `toolaah-excess`
+  --> crates/toolaah-core-bin/Cargo.toml:31:1
+   |
+31 | toolaah-excess = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-excess`
+warning: unused dependency `toolaah-pricing`
+  --> crates/toolaah-core-bin/Cargo.toml:26:1
+   |
+26 | toolaah-pricing = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-pricing`
+warning: unused dependency `toolaah-settings`
+  --> crates/toolaah-core-bin/Cargo.toml:38:1
+   |
+38 | toolaah-settings = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-settings`
+warning: unused dependency `toolaah-stock`
+  --> crates/toolaah-core-bin/Cargo.toml:28:1
+   |
+28 | toolaah-stock = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-stock`
+warning: unused dependency `toolaah-trade`
+  --> crates/toolaah-core-bin/Cargo.toml:24:1
+   |
+24 | toolaah-trade = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-trade`
+warning: `toolaah-core-bin` (manifest) generated 9 warnings
+warning: unused dependency `arrayvec`
+  --> crates/toolaah-excess/Cargo.toml:11:1
+   |
+11 | arrayvec = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `arrayvec`
+warning: `toolaah-excess` (manifest) generated 1 warning
+warning: unused dependency `tokio`
+  --> crates/toolaah-idem/Cargo.toml:12:1
+   |
+12 | tokio = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `tokio`
+warning: `toolaah-idem` (manifest) generated 1 warning
+warning: unused dependency `arrayvec`
+  --> crates/toolaah-pricing/Cargo.toml:10:1
+   |
+10 | arrayvec = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `arrayvec`
+warning: `toolaah-pricing` (manifest) generated 1 warning
+warning: unused dependency `bumpalo`
+  --> crates/toolaah-trade/Cargo.toml:11:1
+   |
+11 | bumpalo = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `bumpalo`
+warning: `toolaah-trade` (manifest) generated 1 warning
+warning: unused dependency `arrayvec`
+  --> crates/toolaah-wa-parse/Cargo.toml:10:1
+   |
+10 | arrayvec = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `arrayvec`
+warning: unused dependency `bumpalo`
+  --> crates/toolaah-wa-parse/Cargo.toml:11:1
+   |
+11 | bumpalo = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `bumpalo`
+warning: `toolaah-wa-parse` (manifest) generated 2 warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 6m 13s
+exit=0

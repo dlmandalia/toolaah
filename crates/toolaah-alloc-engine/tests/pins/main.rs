@@ -316,7 +316,6 @@ proptest! {
         let first = split_pins(&i, &bump);
         prop_assert_eq!(&i, &before);
         prop_assert_eq!(&first, &split_pins(&i, &bump));
-        prop_assert_ne!(&first, &Err(SolveErr::Deadline));
         if let Ok(s) = first {
             for (n, k) in s.kept.iter().enumerate() {
                 prop_assert!(k.pinned);

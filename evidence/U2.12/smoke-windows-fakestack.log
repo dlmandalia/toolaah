@@ -1,0 +1,9 @@
+﻿date: 2026-12-04T14:00:17Z
+os: Microsoft Windows NT 10.0.26300.0 / PowerShell 5.1.26100.10068
+core: http://127.0.0.1:6451  gowa-stub: http://127.0.0.1:6453  budget_ms: 6000
+GET http://127.0.0.1:6451/readyz -> 200
+GET http://127.0.0.1:6453/healthz -> 200
+POST /test/webhook msg_id=SMOKE90638743C3AEA942 -> {"bridge_status":200,"t0":"2026-12-04T14:01:00.179Z"}
+GET /test/sends -> [{"seq":3,"kind":"reaction","path":"/message/SMOKE90638743C3AEA942/reaction","fields":{"message_id":"SMOKE90638743C3AEA942","phone":"919800000001@s.whatsapp.net","emoji":"👀"},"message_id":"3EB008BEA0F4B8F7A95D4193","received_at":"2026-12-04T14:01:00.199Z"},{"seq":4,"kind":"text","path":"/send/message","fields":{"phone":"919800000001@s.whatsapp.net","message":"Booked","reply_message_id":"SMOKE90638743C3AEA942"},"message_id":"3EB07BA4E8819945BE7855B6","received_at":"2026-12-04T14:01:00.505Z"}]
+check: PASS reply_ms=326
+wa_bridge_core_live_smoke: PASS
