@@ -92,3 +92,49 @@ crates/toolaah-sheet/src/bin/sheet_dry_run.rs
 ops/sheet/dry-run.ps1
 ops/sheet/dry-run.sh
 
+
+date: 2026-12-04T08:32:12Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS (WSL2)
+rustc: rustc 1.100.0 (0ef1bc386 2026-11-09)
+checkout: 01879ef + working tree (factory/252-u2-16-follow-up, issue #465: MAX_RECORD_BYTES)
+
+$ cargo test -p toolaah-sheet --bin sheet_dry_run
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.58s
+     Running unittests src/bin/sheet_dry_run.rs (/home/dipen/.cargo-target/465/debug/build/toolaah-sheet/950f5ffd0ef96c60/out/sheet_dry_run-950f5ffd0ef96c60)
+running 10 tests
+test tests::at_fr_41_a ... ok
+test tests::oversize_multibyte_record_is_not_a_utf8_error ... ok
+test tests::oversize_single_line_record_exits_2 ... ok
+test tests::at_fr_87_a ... ok
+test tests::oversize_header_exits_2_with_no_report ... ok
+test tests::oversize_first_data_record_names_record_2 ... ok
+test tests::record_of_exactly_the_limit_is_accepted ... ok
+test tests::oversize_unbalanced_quote_spanning_lines_exits_2 ... ok
+test tests::oversize_read_consumes_at_most_limit_plus_one ... ok
+test tests::sheet_import_dry_run_smoke ... ok
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+exit=0
+
+$ cargo clippy -p toolaah-sheet --all-targets --locked -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.03s
+exit=0
+
+$ printf 'row_key,%05000d\n' 0 > /tmp/big.csv   # header record of 5009 bytes (/tmp here = the job TMPDIR)
+$ wc -c < /tmp/big.csv
+5009
+
+$ cargo run -q -p toolaah-sheet --bin sheet_dry_run -- --config tests/site/primary.toml --input /tmp/big.csv
+sheet_dry_run: record 1 is over the 4096-byte record limit
+exit=2
+
+$ $CARGO_TARGET_DIR/debug/sheet_dry_run --config tests/site/primary.toml --input /tmp/big.csv 2>err.txt; wc -l < err.txt   # stderr is exactly one line
+sheet_dry_run: record 1 is over the 4096-byte record limit
+1
+exit=2
+
+$ cargo run -q -p toolaah-sheet --bin sheet_dry_run -- --config tests/site/primary.toml --input evidence/U2.16/sample.csv
+sheet_dry_run: DB validation unavailable in this build: toolaah-sheet has no Postgres or M05/M09 dependencies (see evidence/U2.16/defects.md)
+exit=3
+
+note: cargo 1.100 also prints a workspace-manifest warning (unused workspace dependency `toolaah-notes`)
+      on every cargo command; it comes from the root Cargo.toml, not the binary, and is left out above.

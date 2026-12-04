@@ -18,4 +18,5 @@ owned paths (spec "Out of scope"). The items below are handed back to the merger
 - The M27 budget (20 s / 90 s / 180 s for 20k rows, 32 MB) cannot be measured until row 1 lands:
   today the 20k-row run stops at the first batch with exit 3. The logs record the timing and peak
   RSS of that run. The pipeline reads the export one record at a time and holds at most one batch
-  of `BATCH_MAX` rows, reusing its buffers.
+  of `BATCH_MAX` rows, reusing its buffers. Each record is capped at `MAX_RECORD_BYTES` (4096 raw
+  bytes), and an oversized record ends the run with exit 2.
