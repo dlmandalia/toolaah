@@ -1,0 +1,15 @@
+# B2 backup schedule for the VPS standby (U2.24, M34; 04-lld/02-w2-standby.md §5).
+# Install with: crontab -l | cat - ops/backup-run/schedule.cron | crontab -
+# Replace /CHANGE_ME first: the checkout path and the pgBackRest config dir.
+# Times are host local time. Each run writes to its own dated evidence dir
+# outside the repo, so scheduled runs never dirty the checkout.
+#
+# Weekly full: Sunday 01:00 (the LLD budget is <= 90 min, so it ends before the
+# daily incremental).
+0 1 * * 0 cd /CHANGE_ME/toolaah && bash ops/backup-run/run.sh --config-dir /CHANGE_ME/pgbackrest-conf --steps full --evidence-dir /var/log/toolaah/backup-run/$(date -u +\%Y\%m\%dT\%H\%M\%SZ)
+# Daily incremental: every day at 03:00.
+0 3 * * * cd /CHANGE_ME/toolaah && bash ops/backup-run/run.sh --config-dir /CHANGE_ME/pgbackrest-conf --steps incr --evidence-dir /var/log/toolaah/backup-run/$(date -u +\%Y\%m\%dT\%H\%M\%SZ)
+#
+# Continuous WAL push is not cron: Postgres archive_command calls pgBackRest
+# archive-push with archive-async=y, as configured from deploy/backup/ (U1.105).
+# The check step (run.sh --steps check) verifies that WAL archiving works.

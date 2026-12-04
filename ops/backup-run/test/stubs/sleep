@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Stub sleep for ops/backup-run/test.sh: records the seconds asked for and
+# returns at once, so the mark step's 300 s wait runs in no time.
+set -euo pipefail
+printf 'sleep %s\n' "$*" >> "${STUB_STATE:?}/calls.log"
