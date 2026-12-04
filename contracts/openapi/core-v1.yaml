@@ -171,6 +171,8 @@ components:
             - BLOCKED_DO
             - SERIES_CONFLICT
             - CLAIM_LEASE_LOST
+            - SETTLE_DUP_HELD
+            - ASK_CAS_FAILED
             - QUORUM_LOST
             - AI_EXHAUSTED
             - DEADLINE
@@ -579,6 +581,20 @@ components:
     CLAIM_LEASE_LOST:
       description: '409 / 2008 CLAIM_LEASE_LOST: write txn finds other attempt_id on msg_claim; no write.'
       x-error-codes: [2008]
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    SETTLE_DUP_HELD:
+      description: '409 / 2009 SETTLE_DUP_HELD: settle_dup_key conflict while a settle is held.'
+      x-error-codes: [2009]
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    ASK_CAS_FAILED:
+      description: '409 / 2010 ASK_CAS_FAILED: ask CAS updated 0 rows; no new ask.'
+      x-error-codes: [2010]
       content:
         application/problem+json:
           schema:
