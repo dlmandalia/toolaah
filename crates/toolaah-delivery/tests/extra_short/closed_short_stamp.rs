@@ -267,6 +267,67 @@ fn closed_short_stamp_never_run_by_extra_short() {
     }
 }
 
+/// CR-038 revert test: a short final leaves `closed_short_at` NULL, runs no statement, saves nothing
+/// and opens one OPEN carry/settle ask; the trade stays open, so a later delivery is accepted. The 2028
+/// guard keys only on the committed stamp (U2.54), so the NULL stamp is its precondition. A stamp set
+/// earlier is left as it was.
+#[test]
+fn closed_short_stamp_not_set_on_short_final() {
+    for side in [Side::Buy, Side::Sell] {
+        let fake = Fake::with_trade(trade(side), rates(Some(R2)));
+        assert_eq!(
+            block_on(fake.core().extra_short(&ctx(), T1, kg(68_000), true)),
+            Ok(()),
+            "{side:?}"
+        );
+        assert_eq!(fake.stamp(T1), None, "{side:?}");
+        assert_eq!(fake.short_closed_qty(T1).unwrap_or(0), 0, "{side:?}");
+        assert!(fake.executed().is_empty(), "{side:?}");
+        assert!(fake.saved().is_empty(), "{side:?}");
+        assert_eq!(fake.asks(), vec![(T1, Qty::from_e4(2_000))], "{side:?}");
+        assert!(!fake.committed().trades[&T1].settled, "{side:?}");
+        assert_eq!(
+            block_on(fake.core().extra_short(&ctx(), T1, kg(70_000), true)),
+            Ok(()),
+            "{side:?} later delivery"
+        );
+        assert_eq!(fake.stamp(T1), None, "{side:?} later delivery");
+
+        let fake = Fake::with_trade(trade(side), rates(Some(R2)));
+        fake.set_stamp(T1, 7, PENDING.e4());
+        block_on(fake.core().extra_short(&ctx(), T1, kg(68_000), true)).unwrap();
+        assert_eq!(fake.stamp(T1), Some(7), "{side:?}");
+        assert_eq!(fake.short_closed_qty(T1), Some(PENDING.e4()), "{side:?}");
+        assert!(fake.executed().is_empty(), "{side:?}");
+
+        let mut db = MockDb::new();
+        let mut store = MockStore::new();
+        let mut tx = MockTx::new();
+        tx.expect_execute().never();
+        tx.expect_commit().times(1).returning(|| Ok(()));
+        db.expect_tx()
+            .times(1)
+            .return_once(move || Ok(Box::new(tx) as Box<dyn Tx>));
+        store
+            .expect_lock_trade()
+            .times(1)
+            .return_once(move |_, _| Ok(Some(trade(side))));
+        store.expect_extra_rates().never();
+        store.expect_save().never();
+        let mut hook = MockAskHook::new();
+        hook.expect_open_ask()
+            .withf(|_, _, id, qty| *id == T1 && *qty == Qty::from_e4(2_000))
+            .times(1)
+            .returning(|_, _, _, _| Ok(AskOpen::Opened));
+        let core = ExtraShort::new(store, Arc::new(db), Arc::new(hook));
+        assert_eq!(
+            block_on(core.extra_short(&ctx(), T1, kg(68_000), true)),
+            Ok(()),
+            "{side:?}"
+        );
+    }
+}
+
 /// `Tx` that records every statement and whether it committed.
 struct RecTx {
     log: Arc<Mutex<(Vec<&'static str>, bool)>>,
