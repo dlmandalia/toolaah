@@ -117,9 +117,15 @@ impl HeldOutbox for MemHeld {
             return Err(Error::new(ErrorCode::NotFound, "held row not found"));
         };
         let gate = read_gate(&*self.settings)?;
-        let switch_off = rows[pos]
-            .party_id
-            .is_some_and(|p| !self.switch_on.lock().unwrap().get(&p).copied().unwrap_or(false));
+        let switch_off = rows[pos].party_id.is_some_and(|p| {
+            !self
+                .switch_on
+                .lock()
+                .unwrap()
+                .get(&p)
+                .copied()
+                .unwrap_or(false)
+        });
         if gate.state == GateState::Closed || switch_off {
             return Err(Error::new(ErrorCode::GateStillClosed, "still gated"));
         }
@@ -182,8 +188,11 @@ impl Fx {
     }
 
     fn open_gate(&self, ver: i32) {
-        self.settings
-            .seed("outbound_gate", ver, json!({"state": "OPEN", "approval_text": "ok"}));
+        self.settings.seed(
+            "outbound_gate",
+            ver,
+            json!({"state": "OPEN", "approval_text": "ok"}),
+        );
     }
 
     fn calls(&self) -> (usize, usize) {
@@ -476,7 +485,11 @@ async fn at_fr_133_e() {
     assert_eq!(held[1]["id"], 2);
     assert!(held.iter().all(|r| r["state"] == "HELD_GATED"));
     assert_eq!(held[0]["dest_class"], "wa_jid");
-    assert_eq!(fx.calls(), (0, 0), "opening the gate releases and drops nothing");
+    assert_eq!(
+        fx.calls(),
+        (0, 0),
+        "opening the gate releases and drops nothing"
+    );
 }
 
 #[tokio::test]
@@ -504,7 +517,10 @@ async fn open_gate_requires_approval_text() {
         let (_, _, gate) = fx.get("/v1/settings/outbound-gate").await;
         assert_eq!(gate, json!({"state": "CLOSED", "gate_version": n}));
     }
-    assert!(fx.settings.sets().is_empty(), "the gate open call count is 0");
+    assert!(
+        fx.settings.sets().is_empty(),
+        "the gate open call count is 0"
+    );
 
     // A body `actor` never replaces the X-Actor actor.
     let (status, _, _) = fx
@@ -592,7 +608,13 @@ async fn release_one_id_2011_if_still_gated() {
     // Unknown id: 404 / 1003.
     for action in ["release", "drop"] {
         let (status, _, p) = fx
-            .send("POST", &format!("/v1/outbox/held/99/{action}"), "ui", None, None)
+            .send(
+                "POST",
+                &format!("/v1/outbox/held/99/{action}"),
+                "ui",
+                None,
+                None,
+            )
             .await;
         assert_eq!(status, StatusCode::NOT_FOUND, "{action}");
         assert_eq!(p["code_num"], 1003);
@@ -619,11 +641,19 @@ async fn unauthenticated_wa_call_refused() {
     let fx = Fx::closed_with_two_held(1);
     let open = json!({"confirm": true, "approval_text": "go"});
     let cases = [
-        ("POST", "/v1/settings/outbound-gate/open", Some(open.clone())),
+        (
+            "POST",
+            "/v1/settings/outbound-gate/open",
+            Some(open.clone()),
+        ),
         ("POST", "/v1/settings/outbound-gate/close", None),
         ("POST", "/v1/outbox/held/1/release", None),
         ("POST", "/v1/outbox/held/1/drop", None),
-        ("PATCH", "/v1/settings/products", Some(json!({"value": silver_gold()}))),
+        (
+            "PATCH",
+            "/v1/settings/products",
+            Some(json!({"value": silver_gold()})),
+        ),
         ("GET", "/v1/outbox/held", None),
     ];
     for (method, uri, body) in cases {
@@ -639,9 +669,15 @@ async fn unauthenticated_wa_call_refused() {
             if let Some(v) = bearer {
                 b = b.header("Authorization", v);
             }
-            let body = body.as_ref().map_or_else(Body::empty, |v| Body::from(v.to_string()));
+            let body = body
+                .as_ref()
+                .map_or_else(Body::empty, |v| Body::from(v.to_string()));
             let (status, _, p) = fx.call(b.body(body).unwrap()).await;
-            assert_eq!(status, StatusCode::UNAUTHORIZED, "{method} {uri} {bearer:?}");
+            assert_eq!(
+                status,
+                StatusCode::UNAUTHORIZED,
+                "{method} {uri} {bearer:?}"
+            );
             assert_eq!(p["code_num"], 1005);
         }
     }

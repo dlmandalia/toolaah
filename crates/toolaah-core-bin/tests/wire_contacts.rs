@@ -281,7 +281,10 @@ async fn contacts_post_leaves_send_switch_off() {
     let fx = Fx::new();
     assert_eq!(add(&fx, 7, "919800000001").await.0, StatusCode::CREATED);
     let sw = fx.switch.get(PartyId::new(7)).await.unwrap();
-    assert!(!sw.send_on, "FR-75: saving a contact never turns the switch on");
+    assert!(
+        !sw.send_on,
+        "FR-75: saving a contact never turns the switch on"
+    );
     assert!(fx.switch_store.rows.lock().unwrap().is_empty());
 }
 
@@ -304,14 +307,22 @@ async fn contacts_patch_nickname_and_delete_by_contact_id() {
     assert_eq!(status, StatusCode::OK, "{v}");
     assert_eq!(v["nickname"], "Ravi bhai");
 
-    let req = ui("DELETE", &format!("/v1/parties/7/contacts?contact_id={id}"), None)
-        .body(Body::empty())
-        .unwrap();
+    let req = ui(
+        "DELETE",
+        &format!("/v1/parties/7/contacts?contact_id={id}"),
+        None,
+    )
+    .body(Body::empty())
+    .unwrap();
     assert_eq!(fx.call(req).await.0, StatusCode::NO_CONTENT);
 
-    let req = ui("DELETE", &format!("/v1/parties/7/contacts?contact_id={id}"), None)
-        .body(Body::empty())
-        .unwrap();
+    let req = ui(
+        "DELETE",
+        &format!("/v1/parties/7/contacts?contact_id={id}"),
+        None,
+    )
+    .body(Body::empty())
+    .unwrap();
     let (status, _, problem) = fx.call(req).await;
     assert_eq!(status, StatusCode::NOT_FOUND);
     assert_eq!(problem["code_num"], 1003);
@@ -423,8 +434,16 @@ async fn send_switch_body_without_on_is_422() {
 async fn unauthenticated_wa_call_refused() {
     let fx = Fx::new();
     let cases = [
-        ("PATCH", "/v1/parties/7/send-switch", Some(json!({"on": true}))),
-        ("POST", "/v1/parties/7/contacts", Some(contact("919800000001"))),
+        (
+            "PATCH",
+            "/v1/parties/7/send-switch",
+            Some(json!({"on": true})),
+        ),
+        (
+            "POST",
+            "/v1/parties/7/contacts",
+            Some(contact("919800000001")),
+        ),
         ("GET", "/v1/parties/7/contacts", None),
         ("DELETE", "/v1/parties/7/contacts?contact_id=1", None),
     ];
@@ -441,16 +460,24 @@ async fn unauthenticated_wa_call_refused() {
                 req = req.header("Authorization", v);
             }
             let (status, _, problem) = fx.call(req.body(body(b.clone())).unwrap()).await;
-            assert_eq!(status, StatusCode::UNAUTHORIZED, "{method} {uri} {bearer:?}");
+            assert_eq!(
+                status,
+                StatusCode::UNAUTHORIZED,
+                "{method} {uri} {bearer:?}"
+            );
             assert_eq!(problem["code_num"], 1005);
         }
     }
     // A UI request that presents a wrong bearer is refused too.
-    let req = ui("PATCH", "/v1/parties/7/send-switch", Some(json!({"on": true})))
-        .header("If-Match", "1")
-        .header("Authorization", "Bearer wrong")
-        .body(body(Some(json!({"on": true}))))
-        .unwrap();
+    let req = ui(
+        "PATCH",
+        "/v1/parties/7/send-switch",
+        Some(json!({"on": true})),
+    )
+    .header("If-Match", "1")
+    .header("Authorization", "Bearer wrong")
+    .body(body(Some(json!({"on": true}))))
+    .unwrap();
     assert_eq!(fx.call(req).await.0, StatusCode::UNAUTHORIZED);
     assert_eq!(fx.store_calls(), 0, "no store call on a refused request");
 
