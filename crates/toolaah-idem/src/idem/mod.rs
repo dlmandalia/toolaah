@@ -1,8 +1,11 @@
-//! U1.4 (M03): WA message claims: claim, fenced finish, CAS take-over, sweep tick and `dup_key`
-//! (03-hld-modules §2 M03; 04-lld/00-claim-state.md §1-§3; sql/0011 `msg_claim`).
+//! U1.4 (M03): WA message claims: claim, fenced finish, CAS take-over, sweep tick, `dup_key` and
+//! shutdown `release_own` (A27) (03-hld-modules §2 M03; 04-lld/00-claim-state.md §1-§3;
+//! 04-lld/02-w2-core-bin §1 A27; sql/0011 `msg_claim`).
 //!
 //! [`IdemService`] implements `toolaah_ports::Idem` over a [`ClaimStore`], the row operations of
-//! 04-lld/00-claim-state §3. [`MemStore`] applies each operation atomically under one lock, with the
+//! 04-lld/00-claim-state §3. `release_own` (CR-040, A27) is core-bin's shutdown call: one batched,
+//! owner-checked store call that sets `lease_until = now` on the IN_PROGRESS claims whose key and
+//! current `attempt_id` match, so a take-over can run at once. [`MemStore`] applies each operation atomically under one lock, with the
 //! same compare-and-swap rules as the LLD SQL; the Postgres binding is later wiring
 //! (evidence/U1.4/defects.md). Time comes only from the caller's `t0` and the injected `Clock`.
 //!

@@ -608,7 +608,13 @@ mod idem_m03 {
         let once = f.store.snapshot();
         f.store.release_own(&keys, f.clock_now()).unwrap();
         assert_eq!(f.store.snapshot(), once);
-        f.svc.release_own(&pairs(&[("k", 1), ("k", 1)])).await.unwrap();
+        // A repeated pair still counts the row once (rows affected).
+        let twice = [keys[0], keys[0]];
+        assert_eq!(f.store.release_own(&twice, f.clock_now()).unwrap(), 1);
+        f.svc
+            .release_own(&pairs(&[("k", 1), ("k", 1)]))
+            .await
+            .unwrap();
         assert_eq!(f.store.snapshot(), once);
     }
 
@@ -635,6 +641,9 @@ mod idem_m03 {
     }
 
     /// A27 (k): the generated `MockIdem` carries `release_own` and works through `Arc<dyn Idem>`.
+    // The `Error` shape is fixed by 04-lld/00-error-codes §1 (>= 256 bytes), so result_large_err
+    // fires on the `returning` closure.
+    #[allow(clippy::result_large_err)]
     #[tokio::test]
     async fn idem_release_own_mock_port() {
         let mut mock = MockIdem::new();

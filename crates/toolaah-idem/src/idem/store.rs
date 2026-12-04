@@ -90,6 +90,13 @@ pub trait ClaimStore: Send + Sync {
     /// Only where state is IN_PROGRESS and `lease_until < now`, sets FAILED and the failure note;
     /// `false` when no row matched (04-lld/00-claim-state §3 "task deadline").
     fn fail(&self, key: &Key, now: Mono, note: StoredResult) -> Result<bool, StoreError>;
+    /// Shutdown release, the whole batch in one call: for each (key, attempt_id) pair, only where
+    /// state is IN_PROGRESS and `attempt_id` matches, sets `lease_until = now`; no other field
+    /// changes. Returns the rows updated (04-lld/02-w2-core-bin §1 A27). The Postgres binding is
+    /// `UPDATE msg_claim m SET lease_until=now() FROM unnest($keys,$ids) t(k,a) WHERE m.key=t.k AND
+    /// m.attempt_id=t.a AND m.state='IN_PROGRESS'` in its own txn with `lock_timeout 1 s`; rows
+    /// locked by a detached COMMIT are skipped and keep their lease.
+    fn release_own(&self, pairs: &[(Key, i32)], now: Mono) -> Result<u64, StoreError>;
 }
 
 #[derive(Default)]
@@ -218,5 +225,21 @@ impl ClaimStore for MemStore {
                 r.result = Some(note);
             })
             .is_some())
+    }
+
+    fn release_own(&self, pairs: &[(Key, i32)], now: Mono) -> Result<u64, StoreError> {
+        let mut s = self.lock();
+        s.check()?;
+        // Each matching row counts once, as in the SQL join, even if a pair repeats.
+        let mut count = 0u64;
+        for r in s
+            .rows
+            .values_mut()
+            .filter(|r| r.state == ClaimState::InProgress && pairs.contains(&(r.key, r.attempt_id)))
+        {
+            r.lease_until = now;
+            count = count.saturating_add(1);
+        }
+        Ok(count)
     }
 }
