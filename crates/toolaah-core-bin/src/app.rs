@@ -1,4 +1,590 @@
-//! App start-up and dependency wiring. Seed created by U0.9; owned by U2.01.
+#![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
+//! M37 start-up, wiring and shutdown (04-lld/02-w2-core-bin §0-1, §4).
+//!
+//! `main` builds `SystemClock` and calls [`run`]. Modes: serve (default) and `--ingest` (M28
+//! stdio child). The binary always runs [`Mode::Prod`]; tests call [`start`] in [`Mode::Test`]
+//! with a `FakeClock` and injected config values, connector and dependency ports.
+//!
+//! Runtime: tokio multi-thread with [`worker_threads`] = min(cores, 8) and the default blocking
+//! pool. Start-up order; each step fails fast with its exit code and nothing is served before
+//! step 10:
+//! 1. config: exit 2. `config::load` is not on this base yet (U2.03), so prod exits 2 here.
+//! 2. secrets: exit 3. Skipped until `secrets::load` lands (U2.03).
+//! 3. clock: the injected `Clock` goes into `AppState.clock`.
+//! 4. DB: pool classes 8/6/2 through `toolaah-db` plus one non-pool `toolaah_mon` connection;
+//!    retried while down, exit 5 once 30 s have passed on `Clock`. No statement timeout is set.
+//! 5. unclean-restart fence (ADR-018): read-only with WAL end behind the highest standby flush
+//!    marks the node fenced.
+//! 6. settings snapshot and 7. `Deps`, `wire_all` over the generated registry, then `build(mode)`:
+//!    in prod any unset or mock port slot, or a missing settings/outbox/ledger impl, exits 4.
+//! 8. startup ack L0 = `pg_current_wal_lsn()` on the mon connection, kept in `AppState`.
+//! 9. `spawn_all` over the generated worker registry.
+//! 10. bind: `toolaah-api`'s router with its own edge stack (LoadShed -> ConcurrencyLimit(64) ->
+//!     deadline). Its `Db` is a wrapper whose `quorum_probe` applies the readiness rule, so
+//!     `/v1/readyz` is 200 only when `AppState::is_ready`, else 503 problem 3001.
+//!
+//! Exit codes: 0 clean stop, 1 runtime or bind failure, 2 config, 3 secrets, 4 wiring (or
+//! `--ingest` while M28's `serve_stdio()` is missing), 5 DB.
+//!
+//! Shutdown (SIGTERM on unix, Ctrl-C everywhere, or a test): stop accepting -> cancel AI/parse
+//! tasks (never a task inside COMMIT) -> drain HTTP <= 10 s -> await detached COMMITs <= 20 s ->
+//! `Idem::release_own(pairs)` -> exit 0. All waits are on `Clock`. A27 form only: the pairs are the
+//! `(key, attempt_id)` of the cancelled claim tasks, capped at 64; a `release_own` error is logged
+//! and the exit code stays 0.
 
-/// Called by `main`. No behaviour until U2.01.
-pub fn run() {}
+use std::net::SocketAddr;
+use std::process::ExitCode;
+use std::sync::Arc;
+use std::time::Duration;
+
+use sqlx::{Connection, PgConnection};
+use tokio::net::TcpListener;
+use tokio::sync::Mutex;
+use tokio::task::JoinHandle;
+use toolaah_clock::{Clock, Mono};
+use toolaah_db::db::{DbConfig, PgDb};
+use toolaah_ports::{Db, Error, ErrorCode, Tx};
+
+// The M03 impl is wired by U2.08 (`wire/wa.rs`); linked here until then (CR-039).
+use toolaah_idem as _;
+
+use crate::state::{
+    AppState, BoxFut, DepPorts, Deps, FenceProbe, Mode, Mon, Standby, StartError, StateBuilder,
+    fenced,
+};
+
+/// DB down longer than this at start-up exits 5 (04-lld/02-w2-core-bin §1 step 4).
+pub const DB_DOWN_LIMIT: Duration = Duration::from_secs(30);
+/// Pause between DB connect attempts.
+pub const DB_RETRY: Duration = Duration::from_secs(1);
+/// HTTP drain cap at shutdown.
+pub const DRAIN: Duration = Duration::from_secs(10);
+/// Detached COMMIT wait cap at shutdown.
+pub const COMMIT_WAIT: Duration = Duration::from_secs(20);
+
+/// Tokio worker threads for `cores` available cores: min(cores, 8), at least 1 (NFR-19).
+pub fn worker_threads(cores: usize) -> usize {
+    cores.clamp(1, 8)
+}
+
+/// Config values start-up needs (from `site.toml` once U2.03 lands).
+#[derive(Clone, Debug)]
+pub struct StartConfig {
+    /// `toolaah_app` URL for the pool classes.
+    pub db_url: String,
+    /// `toolaah_mon` URL for the dedicated connection.
+    pub mon_url: String,
+    /// HTTP listen address.
+    pub listen: SocketAddr,
+    /// Standbys `db.sync_mode` needs (0 for `async`, 1 for `vps`).
+    pub standbys_needed: u8,
+}
+
+/// What a successful DB step yields.
+pub struct Connected {
+    /// M01 pool classes.
+    pub db: Arc<dyn Db>,
+    /// The dedicated mon connection.
+    pub mon: Arc<dyn Mon>,
+}
+
+/// Opens the DB pools and the mon connection (step 4); one attempt per call.
+pub trait Connector: Send + Sync {
+    /// One connect attempt.
+    fn connect<'a>(&'a self, cfg: &'a StartConfig) -> BoxFut<'a, Connected>;
+}
+
+/// Wiring a test adds after the registry's wire files.
+pub type WireExtra = Box<dyn FnOnce(&mut StateBuilder, &Deps) + Send>;
+
+/// Start-up collaborators: prod builds them in [`run`], tests inject them.
+pub struct Startup {
+    /// Prod or test.
+    pub mode: Mode,
+    /// The only time source.
+    pub clock: Arc<dyn Clock>,
+    /// Config values (step 1 output).
+    pub config: StartConfig,
+    /// DB and mon connector.
+    pub connector: Arc<dyn Connector>,
+    /// Settings, outbox and ledger impls for `Deps`; `None` exits 4.
+    pub deps: Option<DepPorts>,
+    /// Test wiring run after `wire_all`.
+    pub wire_extra: Option<WireExtra>,
+}
+
+/// The running HTTP server task.
+pub struct Http {
+    done: JoinHandle<()>,
+}
+
+impl Http {
+    /// Wraps the task serving HTTP; it ends when every connection has closed.
+    pub fn new(done: JoinHandle<()>) -> Http {
+        Http { done }
+    }
+
+    /// Waits for the drain until `deadline` on `clock`, then drops what is left.
+    async fn drain(mut self, clock: &dyn Clock, deadline: Mono) {
+        tokio::select! {
+            _ = &mut self.done => {}
+            () = clock.sleep_until(deadline) => {
+                eprintln!("toolaah-core-bin: HTTP drain cut at {} s", DRAIN.as_secs());
+                self.done.abort();
+            }
+        }
+    }
+}
+
+/// A started app (steps 3-10 done), serving until shutdown.
+pub struct App {
+    state: AppState,
+    addr: SocketAddr,
+    http: Http,
+}
+
+impl App {
+    /// The bound address.
+    pub fn addr(&self) -> SocketAddr {
+        self.addr
+    }
+
+    /// The shared state.
+    pub fn state(&self) -> &AppState {
+        &self.state
+    }
+
+    /// Serves until shutdown is triggered, then stops in order; the exit code.
+    pub async fn run(self) -> u8 {
+        self.state.shutdown().wait().await;
+        graceful_stop(&self.state, self.http).await
+    }
+}
+
+/// Process entry: `args` as from `std::env::args()`, `clock` built by `main`.
+pub fn run(args: impl IntoIterator<Item = String>, clock: impl Clock + 'static) -> ExitCode {
+    let args: Vec<String> = args.into_iter().skip(1).collect();
+    match run_prod(&args, Arc::new(clock)) {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(e) => {
+            eprintln!("toolaah-core-bin: {e}");
+            ExitCode::from(e.exit_code())
+        }
+    }
+}
+
+fn run_prod(args: &[String], clock: Arc<dyn Clock>) -> Result<(), StartError> {
+    let config_path = match args {
+        [flag] if flag == "--ingest" => {
+            return Err(StartError::new(
+                4,
+                "--ingest: M28 serve_stdio() is not present on this base (toolaah-ingest)",
+            ));
+        }
+        [flag, path] if flag == "--config" => path,
+        _ => {
+            return Err(StartError::new(
+                2,
+                "usage: toolaah-core-bin --config <site.toml> | --ingest",
+            ));
+        }
+    };
+    let config = load_config(config_path)?;
+    // Step 2 (secrets, exit 3) is skipped until `secrets::load` lands (U2.03).
+    let cores = std::thread::available_parallelism().map_or(1, usize::from);
+    let rt = tokio::runtime::Builder::new_multi_thread()
+        .worker_threads(worker_threads(cores))
+        .enable_all()
+        .build()
+        .map_err(|e| StartError::new(1, format!("tokio runtime: {e}")))?;
+    rt.block_on(async move {
+        let app = start(Startup {
+            mode: Mode::Prod,
+            clock: clock.clone(),
+            config,
+            connector: Arc::new(PgConnector::new(clock)),
+            deps: None,
+            wire_extra: None,
+        })
+        .await?;
+        let state = app.state().clone();
+        tokio::spawn(async move {
+            os_signal().await;
+            state.trigger_shutdown();
+        });
+        app.run().await;
+        Ok(())
+    })
+}
+
+/// Step 1. `config::load` is not on this base (U2.03), so every path exits 2.
+fn load_config(path: &str) -> Result<StartConfig, StartError> {
+    Err(StartError::new(
+        2,
+        format!("cannot load {path}: the site.toml loader is not present (config::load, U2.03)"),
+    ))
+}
+
+/// SIGTERM (unix) or Ctrl-C.
+async fn os_signal() {
+    let ctrl_c = async {
+        if tokio::signal::ctrl_c().await.is_err() {
+            std::future::pending::<()>().await;
+        }
+    };
+    #[cfg(unix)]
+    {
+        let term = async {
+            match tokio::signal::unix::signal(tokio::signal::unix::SignalKind::terminate()) {
+                Ok(mut s) => {
+                    s.recv().await;
+                }
+                Err(_) => std::future::pending::<()>().await,
+            }
+        };
+        tokio::select! {
+            () = ctrl_c => {}
+            () = term => {}
+        }
+    }
+    #[cfg(not(unix))]
+    ctrl_c.await;
+}
+
+/// Steps 3-10: connect, fence, `Deps`, wire, build, L0, workers, bind.
+pub async fn start(st: Startup) -> Result<App, StartError> {
+    let Startup {
+        mode,
+        clock,
+        config,
+        connector,
+        deps,
+        wire_extra,
+    } = st;
+    let conn = connect_db(&*connector, &config, &*clock).await?;
+    let probe = conn
+        .mon
+        .fence_probe()
+        .await
+        .map_err(|e| StartError::new(5, format!("unclean-restart probe: {e}")))?;
+    let Some(dp) = deps else {
+        return Err(StartError::new(
+            4,
+            "Deps needs settings (M04), outbox (M21) and ledger (M02) impls; none is wired on this base",
+        ));
+    };
+    let deps = Deps {
+        db: conn.db.clone(),
+        clock: clock.clone(),
+        settings: dp.settings,
+        outbox: dp.outbox,
+        ledger: dp.ledger,
+    };
+    let mut b = StateBuilder::new(clock, conn.db, conn.mon);
+    wire_all(&mut b, &deps);
+    if let Some(extra) = wire_extra {
+        extra(&mut b, &deps);
+    }
+    let state = b.build(mode)?;
+    state.ready.set_db_ok(true);
+    state.ready.set_standbys_needed(config.standbys_needed);
+    state.ready.set_fenced(fenced(&probe));
+    let l0 = state
+        .mon
+        .current_wal_lsn()
+        .await
+        .map_err(|e| StartError::new(5, format!("startup ack L0: {e}")))?;
+    state.set_startup_l0(l0);
+    let api = api_state(&state)?;
+    spawn_all(&state);
+
+    let listener = TcpListener::bind(config.listen)
+        .await
+        .map_err(|e| StartError::new(1, format!("bind {}: {e}", config.listen)))?;
+    let addr = listener
+        .local_addr()
+        .map_err(|e| StartError::new(1, format!("bind {}: {e}", config.listen)))?;
+    let router = toolaah_api::router::router(api);
+    let stop = state.shutdown();
+    let done = tokio::spawn(async move {
+        let serve = axum::serve(listener, router).with_graceful_shutdown(async move {
+            stop.wait().await;
+        });
+        if let Err(e) = serve.await {
+            eprintln!("toolaah-core-bin: http: {e}");
+        }
+    });
+    Ok(App {
+        state,
+        addr,
+        http: Http::new(done),
+    })
+}
+
+/// Step 4: retries until connected; exit 5 once [`DB_DOWN_LIMIT`] has passed on `clock`.
+async fn connect_db(
+    connector: &dyn Connector,
+    config: &StartConfig,
+    clock: &dyn Clock,
+) -> Result<Connected, StartError> {
+    let start = clock.monotonic();
+    let limit = start.checked_add(DB_DOWN_LIMIT).unwrap_or(start);
+    let down = |e: &dyn std::fmt::Display| {
+        StartError::new(
+            5,
+            format!("database down for {} s: {e}", DB_DOWN_LIMIT.as_secs()),
+        )
+    };
+    loop {
+        let attempt = tokio::select! {
+            r = connector.connect(config) => r,
+            () = clock.sleep_until(limit) => return Err(down(&"connect timed out")),
+        };
+        match attempt {
+            Ok(conn) => return Ok(conn),
+            Err(e) => {
+                let now = clock.monotonic();
+                if now >= limit {
+                    return Err(down(&e));
+                }
+                eprintln!("toolaah-core-bin: database not reachable, retrying: {e}");
+                let next = now.checked_add(DB_RETRY).unwrap_or(limit).min(limit);
+                clock.sleep_until(next).await;
+            }
+        }
+    }
+}
+
+/// Stand-ins for registry files that do not export `wire` / `spawn` yet (U0.9 seeds). A file's
+/// own `pub fn` shadows these through the inner glob import in [`wire_all`] / [`spawn_all`].
+mod seed {
+    use tokio::task::JoinHandle;
+
+    use crate::state::{AppState, Deps, Shutdown, StateBuilder};
+
+    pub fn wire(_: &mut StateBuilder, _: &Deps) {}
+
+    pub fn spawn(_: &AppState, _: Shutdown) -> JoinHandle<()> {
+        tokio::spawn(async {})
+    }
+}
+
+/// Step 7: every `wire/<res>.rs` `wire(b, d)`, in registry order.
+pub fn wire_all(b: &mut StateBuilder, d: &Deps) {
+    macro_rules! wire_one {
+        ($m:ident) => {{
+            #[allow(unused_imports)]
+            use seed::wire;
+            {
+                #[allow(unused_imports)]
+                use crate::wire::$m::*;
+                wire(b, d);
+            }
+        }};
+    }
+    crate::wire::for_each_wire!(wire_one);
+}
+
+/// Step 9: every `workers/<name>.rs` `spawn(s, shutdown)`, in registry order.
+pub fn spawn_all(s: &AppState) -> Vec<JoinHandle<()>> {
+    let mut handles = Vec::new();
+    macro_rules! spawn_one {
+        ($m:ident) => {{
+            #[allow(unused_imports)]
+            use seed::spawn;
+            {
+                #[allow(unused_imports)]
+                use crate::workers::$m::*;
+                handles.push(spawn(s, s.shutdown()));
+            }
+        }};
+    }
+    crate::workers::for_each_worker!(spawn_one);
+    handles
+}
+
+/// Step 10 input: the api state with the readiness `Db` wrapper.
+fn api_state(s: &AppState) -> Result<toolaah_api::edge::AppState, StartError> {
+    let (Some(read), Some(settings)) = (s.ports.read.clone(), s.ports.settings.clone()) else {
+        return Err(StartError::new(
+            4,
+            "the api router needs the Read and Settings port slots",
+        ));
+    };
+    Ok(toolaah_api::edge::AppState::new(
+        read,
+        settings,
+        Arc::new(ReadyDb { state: s.clone() }),
+        s.clock.clone(),
+    ))
+}
+
+/// `Db` for the api: `quorum_probe` is the readiness rule; `tx` is the real Db's.
+struct ReadyDb {
+    state: AppState,
+}
+
+// Written out as the `async_trait` expansion: `async-trait` is only a dev-dependency here.
+impl Db for ReadyDb {
+    fn tx<'life0, 'async_trait>(&'life0 self) -> BoxFut<'async_trait, Box<dyn Tx>>
+    where
+        'life0: 'async_trait,
+        Self: 'async_trait,
+    {
+        self.state.db.tx()
+    }
+
+    fn quorum_probe<'life0, 'async_trait>(&'life0 self) -> BoxFut<'async_trait, ()>
+    where
+        'life0: 'async_trait,
+        Self: 'async_trait,
+    {
+        let ready = self.state.is_ready();
+        Box::pin(async move {
+            if ready {
+                Ok(())
+            } else {
+                Err(Error::new(ErrorCode::QuorumLost, "not ready"))
+            }
+        })
+    }
+}
+
+/// Shutdown in order; returns the exit code (always 0).
+pub async fn graceful_stop(state: &AppState, http: Http) -> u8 {
+    // 1. Stop accepting: the server's graceful signal and the workers' signal.
+    state.trigger_shutdown();
+    let clock = &*state.clock;
+    let now = clock.monotonic();
+    let drain_until = now.checked_add(DRAIN).unwrap_or(now);
+    // 2. Cancel AI/parse tasks; collect their claims.
+    let pairs = state.cancel_tasks(drain_until).await;
+    // 3. Drain HTTP.
+    http.drain(clock, drain_until).await;
+    // 4. Await detached COMMITs.
+    let now = clock.monotonic();
+    if !state
+        .await_commits(now.checked_add(COMMIT_WAIT).unwrap_or(now))
+        .await
+    {
+        eprintln!(
+            "toolaah-core-bin: COMMIT wait cut at {} s",
+            COMMIT_WAIT.as_secs()
+        );
+    }
+    // 5. Release the claims this process held.
+    if let Some(idem) = &state.ports.idem
+        && let Err(e) = idem.release_own(&pairs).await
+    {
+        eprintln!("toolaah-core-bin: release_own: {e}");
+    }
+    0
+}
+
+/// M01 pools through `toolaah-db` plus the dedicated `toolaah_mon` connection (step 4).
+pub struct PgConnector {
+    clock: Arc<dyn Clock>,
+}
+
+impl PgConnector {
+    /// A connector whose pools time out on `clock`.
+    pub fn new(clock: Arc<dyn Clock>) -> PgConnector {
+        PgConnector { clock }
+    }
+}
+
+fn db_err(e: impl std::fmt::Display) -> Error {
+    Error::new(ErrorCode::Internal, e.to_string())
+}
+
+impl Connector for PgConnector {
+    fn connect<'a>(&'a self, cfg: &'a StartConfig) -> BoxFut<'a, Connected> {
+        Box::pin(async move {
+            let db = PgDb::new(DbConfig::new(cfg.db_url.clone()), self.clock.clone())?;
+            sqlx::query("SELECT 1")
+                .execute(db.reads())
+                .await
+                .map_err(db_err)?;
+            let mon = PgConnection::connect(&cfg.mon_url).await.map_err(db_err)?;
+            Ok(Connected {
+                db: Arc::new(db),
+                mon: Arc::new(PgMon::new(mon)),
+            })
+        })
+    }
+}
+
+/// The dedicated non-pool `toolaah_mon` connection.
+pub struct PgMon {
+    conn: Mutex<PgConnection>,
+}
+
+impl PgMon {
+    /// Wraps an open connection.
+    pub fn new(conn: PgConnection) -> PgMon {
+        PgMon {
+            conn: Mutex::new(conn),
+        }
+    }
+}
+
+fn lsn(v: i64) -> u64 {
+    u64::try_from(v).unwrap_or(0)
+}
+
+impl Mon for PgMon {
+    fn fence_probe(&self) -> BoxFut<'_, FenceProbe> {
+        Box::pin(async move {
+            let mut c = self.conn.lock().await;
+            let (read_only, wal_end, flush): (bool, i64, Option<i64>) = sqlx::query_as(
+                "SELECT current_setting('default_transaction_read_only') = 'on', \
+                 (pg_current_wal_lsn() - '0/0'::pg_lsn)::bigint, \
+                 (SELECT max(flush_lsn - '0/0'::pg_lsn) FROM pg_stat_replication)::bigint",
+            )
+            .fetch_one(&mut *c)
+            .await
+            .map_err(db_err)?;
+            Ok(FenceProbe {
+                read_only,
+                wal_end: lsn(wal_end),
+                standby_flush: flush.map(lsn),
+            })
+        })
+    }
+
+    fn current_wal_lsn(&self) -> BoxFut<'_, u64> {
+        Box::pin(async move {
+            let mut c = self.conn.lock().await;
+            let (l0,): (i64,) =
+                sqlx::query_as("SELECT (pg_current_wal_lsn() - '0/0'::pg_lsn)::bigint")
+                    .fetch_one(&mut *c)
+                    .await
+                    .map_err(db_err)?;
+            Ok(lsn(l0))
+        })
+    }
+
+    fn standbys(&self) -> BoxFut<'_, Vec<Standby>> {
+        Box::pin(async move {
+            let mut c = self.conn.lock().await;
+            let rows: Vec<(String, bool, i64, Option<i64>)> = sqlx::query_as(
+                "SELECT application_name, state = 'streaming', \
+                 coalesce((flush_lsn - '0/0'::pg_lsn)::bigint, 0), \
+                 (extract(epoch FROM flush_lag) * 1000)::bigint \
+                 FROM pg_stat_replication",
+            )
+            .fetch_all(&mut *c)
+            .await
+            .map_err(db_err)?;
+            Ok(rows
+                .into_iter()
+                .map(|(name, streaming, flush, lag)| Standby {
+                    name,
+                    streaming,
+                    flush_lsn: lsn(flush),
+                    flush_lag_ms: lag.map(lsn),
+                })
+                .collect())
+        })
+    }
+}
