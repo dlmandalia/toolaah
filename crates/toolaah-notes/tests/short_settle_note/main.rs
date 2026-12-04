@@ -325,19 +325,24 @@ mod short_settle_note {
     #[test]
     fn short_settle_note_goldens_d_positive() {
         assert_eq!(
-            note_kind(ShortSettleSign::DelivererPays, Side::Buy, Ordering::Greater),
+            note_kind(ShortSettleSign::DelivererPays, Side::Buy, Ordering::Greater).unwrap(),
             Some(NoteKind::Cn)
         );
         assert_eq!(
-            note_kind(ShortSettleSign::DelivererPays, Side::Sell, Ordering::Greater),
+            note_kind(
+                ShortSettleSign::DelivererPays,
+                Side::Sell,
+                Ordering::Greater
+            )
+            .unwrap(),
             Some(NoteKind::Dn)
         );
         assert_eq!(
-            note_kind(ShortSettleSign::ClientPays, Side::Buy, Ordering::Greater),
+            note_kind(ShortSettleSign::ClientPays, Side::Buy, Ordering::Greater).unwrap(),
             Some(NoteKind::Dn)
         );
         assert_eq!(
-            note_kind(ShortSettleSign::ClientPays, Side::Sell, Ordering::Greater),
+            note_kind(ShortSettleSign::ClientPays, Side::Sell, Ordering::Greater).unwrap(),
             Some(NoteKind::Cn)
         );
         assert_eq!(direction(NoteKind::Cn), NoteDirection::Payable);
@@ -346,12 +351,19 @@ mod short_settle_note {
             let rig = new_rig();
             // day Rs 5,200 vs booked Rs 5,000: d = +Rs 400.
             let out = issue_one(&rig, &input(rule, side, 520_000)).unwrap();
-            let ShortSettleOutcome::Issued { kind: got, note, .. } = out else {
+            let ShortSettleOutcome::Issued {
+                kind: got, note, ..
+            } = out
+            else {
                 panic!("{rule:?} {side:?}: {out:?}");
             };
             assert_eq!(got, kind, "{rule:?} {side:?}");
             assert_eq!(note.note.kind, kind, "{rule:?} {side:?}");
-            assert_eq!(note.note.direction, want_direction(kind), "{rule:?} {side:?}");
+            assert_eq!(
+                note.note.direction,
+                want_direction(kind),
+                "{rule:?} {side:?}"
+            );
         }
     }
 
@@ -359,7 +371,10 @@ mod short_settle_note {
     #[test]
     fn short_settle_note_d_negative_flips() {
         for (rule, side, kind) in TABLE {
-            assert_eq!(note_kind(rule, side, Ordering::Less), Some(flip(kind)));
+            assert_eq!(
+                note_kind(rule, side, Ordering::Less).unwrap(),
+                Some(flip(kind))
+            );
             let rig = new_rig();
             // day Rs 4,800 vs booked Rs 5,000: d = -Rs 400.
             let out = issue_one(&rig, &input(rule, side, 480_000)).unwrap();
@@ -384,7 +399,7 @@ mod short_settle_note {
     #[test]
     fn short_settle_note_zero_diff_no_note() {
         for (rule, side, _) in TABLE {
-            assert_eq!(note_kind(rule, side, Ordering::Equal), None);
+            assert_eq!(note_kind(rule, side, Ordering::Equal).unwrap(), None);
             let rig = new_rig();
             let out = issue_one(&rig, &input(rule, side, 500_000)).unwrap();
             assert_eq!(out, ShortSettleOutcome::ZeroDiff { sign_rule: rule });
@@ -466,16 +481,17 @@ mod short_settle_note {
     #[test]
     fn short_settle_note_half_up_boundary() {
         let booked = Money::from_paise(500_000);
+        // (day rate, signed d, |d|, note amount_rupee); ClientPays + BUY: d > 0 is DN, d < 0 is CN.
         let cases = [
-            (500_000 + 12_350, 12_400),
-            (500_000 + 12_349, 12_300),
-            (500_000 - 12_350, 12_400),
-            (500_000 - 12_349, 12_300),
+            (500_000 + 12_350, 12_400, 12_400, 124),
+            (500_000 + 12_349, 12_300, 12_300, 123),
+            (500_000 - 12_350, -12_400, 12_400, -124),
+            (500_000 - 12_349, -12_300, 12_300, -123),
         ];
-        for (day, want) in cases {
+        for (day, signed, want, rupee) in cases {
             // 1 kg short at basis 1 kg: amount = day - booked.
             let got = short_amount(KG, Money::from_paise(day), booked, KG).unwrap();
-            assert_eq!(got, Money::from_paise(want), "day {day}");
+            assert_eq!(got, Money::from_paise(signed), "day {day}");
 
             let rig = new_rig();
             let mut s = input(ShortSettleSign::ClientPays, Side::Buy, day);
@@ -485,7 +501,7 @@ mod short_settle_note {
                 panic!("{out:?}");
             };
             assert_eq!(amount, Money::from_paise(want), "day {day}");
-            assert_eq!(note.note.amount_rupee.unsigned_abs(), (want as u64) / 100);
+            assert_eq!(note.note.amount_rupee, rupee, "day {day}");
         }
         // Sub-paise on a 3 kg basis, 1 kg short: Rs 148.49 / 3 = 4949.67 paise -> Rs 49;
         // Rs 148.50 / 3 = 4950 paise -> Rs 50.
@@ -591,7 +607,11 @@ mod short_settle_note {
             assert_eq!(rig.store.notes()[0].note.reason, Some(reason));
         }
         let rig = new_rig();
-        let out = issue_one(&rig, &input(ShortSettleSign::ClientPays, Side::Buy, 520_000)).unwrap();
+        let out = issue_one(
+            &rig,
+            &input(ShortSettleSign::ClientPays, Side::Buy, 520_000),
+        )
+        .unwrap();
         let ShortSettleOutcome::Issued { note, .. } = out else {
             panic!("{out:?}");
         };
