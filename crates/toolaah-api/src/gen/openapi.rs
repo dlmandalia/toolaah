@@ -121,6 +121,10 @@ pub enum ProblemCode {
     SettleDupHeld,
     #[serde(rename = "ASK_CAS_FAILED")]
     AskCasFailed,
+    #[serde(rename = "GATE_STILL_CLOSED")]
+    GateStillClosed,
+    #[serde(rename = "APPROVAL_REQUIRED")]
+    ApprovalRequired,
     #[serde(rename = "QUORUM_LOST")]
     QuorumLost,
     #[serde(rename = "AI_EXHAUSTED")]

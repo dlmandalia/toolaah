@@ -173,6 +173,8 @@ components:
             - CLAIM_LEASE_LOST
             - SETTLE_DUP_HELD
             - ASK_CAS_FAILED
+            - GATE_STILL_CLOSED
+            - APPROVAL_REQUIRED
             - QUORUM_LOST
             - AI_EXHAUSTED
             - DEADLINE
@@ -595,6 +597,20 @@ components:
     ASK_CAS_FAILED:
       description: '409 / 2010 ASK_CAS_FAILED: ask CAS updated 0 rows; no new ask.'
       x-error-codes: [2010]
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    GATE_STILL_CLOSED:
+      description: '409 / 2011 GATE_STILL_CLOSED: UI release while FR-133 CLOSED or (for a party row) switch OFF.'
+      x-error-codes: [2011]
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    APPROVAL_REQUIRED:
+      description: '400 / 2012 APPROVAL_REQUIRED: FR-133 open without confirm + approval_text.'
+      x-error-codes: [2012]
       content:
         application/problem+json:
           schema:

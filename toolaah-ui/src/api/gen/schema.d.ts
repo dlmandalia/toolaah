@@ -794,7 +794,7 @@ export interface components {
             title: string;
             status: number;
             /** @enum {string} */
-            code: "VALIDATION" | "AMBIGUOUS" | "NOT_FOUND" | "PAYLOAD_TOO_LARGE" | "UNAUTHORIZED" | "PRECONDITION_REQUIRED" | "VERSION_STALE" | "DUPLICATE_HELD" | "BAR_ALLOCATED" | "WEIGHT_TOLERANCE" | "RELEASED_LOCKED" | "BLOCKED_DO" | "SERIES_CONFLICT" | "CLAIM_LEASE_LOST" | "SETTLE_DUP_HELD" | "ASK_CAS_FAILED" | "QUORUM_LOST" | "AI_EXHAUSTED" | "DEADLINE" | "BUSY" | "RETRY_EXHAUSTED" | "HELD" | "INTERNAL";
+            code: "VALIDATION" | "AMBIGUOUS" | "NOT_FOUND" | "PAYLOAD_TOO_LARGE" | "UNAUTHORIZED" | "PRECONDITION_REQUIRED" | "VERSION_STALE" | "DUPLICATE_HELD" | "BAR_ALLOCATED" | "WEIGHT_TOLERANCE" | "RELEASED_LOCKED" | "BLOCKED_DO" | "SERIES_CONFLICT" | "CLAIM_LEASE_LOST" | "SETTLE_DUP_HELD" | "ASK_CAS_FAILED" | "GATE_STILL_CLOSED" | "APPROVAL_REQUIRED" | "QUORUM_LOST" | "AI_EXHAUSTED" | "DEADLINE" | "BUSY" | "RETRY_EXHAUSTED" | "HELD" | "INTERNAL";
             code_num: number;
             detail?: string;
             fields?: {
@@ -1064,6 +1064,24 @@ export interface components {
         };
         /** @description 409 / 2010 ASK_CAS_FAILED: ask CAS updated 0 rows; no new ask. */
         ASK_CAS_FAILED: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"];
+            };
+        };
+        /** @description 409 / 2011 GATE_STILL_CLOSED: UI release while FR-133 CLOSED or (for a party row) switch OFF. */
+        GATE_STILL_CLOSED: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"];
+            };
+        };
+        /** @description 400 / 2012 APPROVAL_REQUIRED: FR-133 open without confirm + approval_text. */
+        APPROVAL_REQUIRED: {
             headers: {
                 [name: string]: unknown;
             };

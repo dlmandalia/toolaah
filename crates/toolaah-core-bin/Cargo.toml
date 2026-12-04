@@ -34,6 +34,8 @@ toolaah-docs = { workspace = true }
 toolaah-render = { workspace = true }
 toolaah-vault = { workspace = true }
 toolaah-delivery = { workspace = true }
+# CR-047 (U2.45 outbound gate)
+toolaah-settings = { workspace = true }
 
 [dev-dependencies]
 toolaah-ports = { workspace = true, features = ["mock"] }

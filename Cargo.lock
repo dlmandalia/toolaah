@@ -3945,6 +3945,7 @@ dependencies = [
  "toolaah-ports",
  "toolaah-pricing",
  "toolaah-render",
+ "toolaah-settings",
  "toolaah-stock",
  "toolaah-tax",
  "toolaah-trade",
