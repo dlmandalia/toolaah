@@ -13,17 +13,18 @@ use toolaah_types::{BarId, Qty};
 const MAX_BARS: usize = 128;
 
 /// Work one `least_excess` call may spend before it stops with `needs_review` (ADR-012-m11
-/// items 3 and 9). One unit is one 64-bit bit-set word read and written, or one search node.
-/// Fixed and the same on every host; sized from `benches/least_excess_g7.rs` so the worst
-/// in-envelope case never reaches it (evidence/CR-048).
-pub const WORK_CAP: u64 = 400_000_000;
+/// items 3 and 9). One unit is one 64-bit bit-set word in a sweep window, copied or scanned,
+/// one word of the `u8` last-item array zeroed or written, or one search node. Fixed and the
+/// same on every host: 2^27, sized from `benches/least_excess_g7.rs` at more than twice the
+/// most work any measured in-envelope shape needs (evidence/CR-048).
+pub const WORK_CAP: u64 = 1 << 27;
 
 /// DP scratch budget in 64-bit words: 16 MiB (04-lld/01-budgets-pure M11; ADR-012-m11 item 5).
 const SCRATCH_WORDS: usize = 2 * 1024 * 1024;
 
 /// Most words of suffix reach tables the tie-break pass builds, deepest bars first
 /// (ADR-012-m11 item 2). Part of the 16 MiB scratch.
-const SUFFIX_WORDS: usize = 256 * 1024;
+const SUFFIX_WORDS: usize = 32 * 1024;
 
 /// The bars chosen for one trade and the excess they carry (FR-83).
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -63,13 +64,6 @@ impl Scratch {
             self.words.resize(n, 0);
         }
         self.words.get_mut(..n).unwrap_or_default()
-    }
-
-    /// The first `n` words, zeroed.
-    fn zeroed(&mut self, n: usize) -> &mut [u64] {
-        let out = self.grown(n);
-        out.fill(0);
-        out
     }
 }
 
@@ -294,7 +288,8 @@ fn or_shifted(dst: &mut [u64], src: &[u64], prev: u64, bs: u32) {
 }
 
 /// `or_shifted`, also recording `tag` in the packed `u8` array `last` for every sum the words
-/// gain; `dst[0]` is word `k` of the set. Words that gain nothing are only read.
+/// gain; `dst[0]` is word `k` of the set. Blocks of 64 words that gain nothing are only read.
+/// Gives the number of words that gained a sum.
 fn or_shifted_tagged(
     dst: &mut [u64],
     src: &[u64],
@@ -303,23 +298,33 @@ fn or_shifted_tagged(
     k: usize,
     last: &mut [u64],
     tag: u64,
-) {
+) -> usize {
     let tags = tag * 0x0101_0101_0101_0101;
+    let mut gained = 0;
     let mut p = prev;
-    for (j, (d, &s)) in dst.iter_mut().zip(src).enumerate() {
-        let fresh = ((s << bs) | carry(p, bs)) & !*d;
-        p = s;
-        if fresh == 0 {
-            continue;
+    for (n, (block, from)) in dst.chunks_mut(64).zip(src.chunks(64)).enumerate() {
+        let mut q = p;
+        let mut gains = 0u64;
+        for (&d, &s) in block.iter().zip(from) {
+            gains |= ((s << bs) | carry(q, bs)) & !d;
+            q = s;
         }
-        *d |= fresh;
-        for (b, byte) in last.iter_mut().skip(8 * (k + j)).take(8).enumerate() {
-            let f = (fresh >> (8 * b)) & 0xFF;
-            if f != 0 {
-                *byte |= spread(f) & tags;
+        if gains != 0 {
+            let mut q = p;
+            for (j, (d, &s)) in block.iter_mut().zip(from).enumerate() {
+                let fresh = ((s << bs) | carry(q, bs)) & !*d;
+                q = s;
+                *d |= fresh;
+                gained += usize::from(fresh != 0);
+                let at = 8 * (k + 64 * n + j);
+                for (b, byte) in last.iter_mut().skip(at).take(8).enumerate() {
+                    *byte |= spread((fresh >> (8 * b)) & 0xFF) & tags;
+                }
             }
         }
+        p = q;
     }
+    gained
 }
 
 /// A 0/1-knapsack sweep over a bit set (ADR-012-m11 item 1). Every set bit is a real subset
@@ -327,24 +332,62 @@ fn or_shifted_tagged(
 /// reachable ones, where the caller picks `low` as the least partial sum that can still end
 /// at its target; partial sums of every set that reaches the target stay in that window, so
 /// the words below it are left as they are. Words above `top / 64` are not live yet: they are
-/// zeroed as `top` grows, so a reused scratch needs no clearing.
+/// zeroed as `top` grows, so a reused scratch needs no clearing. A summary bit per block of
+/// 64 words is clear while the block is known to be all zero, so sparse sets skip their gaps.
 struct Sweep<'a> {
     set: &'a mut [u64],
     /// Packed `u8` last-item array, eight per word, or empty.
     last: &'a mut [u64],
     /// Highest sum the set can hold so far.
     top: u64,
+    /// One bit per block of `BLOCK` words: set once the block may hold a sum.
+    busy: [u64; SUMMARY],
+}
+
+/// Words per summary block.
+const BLOCK: usize = 64;
+/// Summary words: one bit per block of the 16 MiB scratch.
+const SUMMARY: usize = SCRATCH_WORDS / BLOCK / 64;
+
+/// Whether block `b` may hold a sum; true past the summary's end.
+fn busy(summary: &[u64; SUMMARY], b: usize) -> bool {
+    summary
+        .get(b / 64)
+        .is_none_or(|word| (word >> (b % 64)) & 1 == 1)
+}
+
+/// Marks block `b` as one that may hold a sum. The first time, its words of the packed `u8`
+/// array `last` (if any) are zeroed: only busy blocks ever gain sums, so only they need it.
+/// Gives the `u8` words zeroed.
+fn mark(summary: &mut [u64; SUMMARY], b: usize, last: &mut [u64]) -> usize {
+    if busy(summary, b) {
+        return 0;
+    }
+    summary
+        .iter_mut()
+        .skip(b / 64)
+        .take(1)
+        .for_each(|word| *word |= 1 << (b % 64));
+    let mut zeroed = 0;
+    for byte in last.iter_mut().skip(8 * BLOCK * b).take(8 * BLOCK) {
+        *byte = 0;
+        zeroed += 1;
+    }
+    zeroed
 }
 
 impl<'a> Sweep<'a> {
     /// The set `{0}`.
     fn new(set: &'a mut [u64], last: &'a mut [u64], work: &mut Work) -> Result<Self, Trip> {
-        work.spend(1 + last.len().min(8))?;
         set.iter_mut().take(1).for_each(|word| *word = 1);
-        for byte in last.iter_mut().take(8) {
-            *byte = 0;
-        }
-        Ok(Self { set, last, top: 0 })
+        let mut summary = [0u64; SUMMARY];
+        work.spend(1 + mark(&mut summary, 0, last))?;
+        Ok(Self {
+            set,
+            last,
+            top: 0,
+            busy: summary,
+        })
     }
 
     /// Adds bar `item` of weight `w`, keeping the sums in `[low, end]` exact.
@@ -358,15 +401,11 @@ impl<'a> Sweep<'a> {
     ) -> Result<(), Trip> {
         let (top, grown, words) = pass(self.top, w, low, end);
         let tagged = !self.last.is_empty();
-        let cost = |n: usize| if tagged { 9 * n } else { n };
-        work.spend(cost(grown) + cost(words))?;
+        work.spend(grown + words)?;
         // Word and bit counts below are bounded by the set's length, so `as usize` is exact.
         let live = (self.top / 64 + 1) as usize;
         for word in self.set.iter_mut().skip(live).take(grown) {
             *word = 0;
-        }
-        for byte in self.last.iter_mut().skip(8 * live).take(8 * grown) {
-            *byte = 0;
         }
         self.top = top;
         if words == 0 {
@@ -376,46 +415,65 @@ impl<'a> Sweep<'a> {
         let from = to + 1 - words;
         let bs = u32::try_from(w % 64).unwrap_or(0);
         let tag = u64::try_from(item).unwrap_or(0);
+        let Self {
+            set,
+            last,
+            busy: summary,
+            ..
+        } = self;
+        // The `u8` words zeroed and written, counted once the step is done.
+        let mut extra = 0;
         if ws == 0 {
             // The shift stays inside a word: ascending, carrying the old lower word.
             let mut carry = from
                 .checked_sub(1)
-                .and_then(|p| self.set.get(p))
+                .and_then(|p| set.get(p))
                 .copied()
                 .unwrap_or(0);
-            for (k, x) in self.set.iter_mut().enumerate().take(to + 1).skip(from) {
+            for (k, x) in set.iter_mut().enumerate().take(to + 1).skip(from) {
+                extra += mark(summary, k / BLOCK, last);
                 let old = *x;
                 let mut cell = [old];
                 if tagged {
-                    or_shifted_tagged(&mut cell, &[old], carry, bs, k, self.last, tag);
+                    extra += 8 * or_shifted_tagged(&mut cell, &[old], carry, bs, k, last, tag);
                 } else {
                     or_shifted(&mut cell, &[old], carry, bs);
                 }
                 *x = cell[0];
                 carry = old;
             }
-            return Ok(());
+            return work.spend(extra);
         }
-        // Chunks of at most `ws` words, top down: each reads only words below itself.
+        // Chunks of at most `ws` words, top down: each reads only words below itself. Within a
+        // chunk, each block of the destination is skipped when every source block is clear.
         let mut b = to + 1;
         while b > from {
             let a = from.max(b.saturating_sub(ws));
-            let (below, above) = self.set.split_at_mut(a);
-            let prev = (a - ws)
-                .checked_sub(1)
-                .and_then(|p| below.get(p))
-                .copied()
-                .unwrap_or(0);
-            let src = below.get(a - ws..b - ws).unwrap_or_default();
-            let dst = above.get_mut(..b - a).unwrap_or_default();
-            if tagged {
-                or_shifted_tagged(dst, src, prev, bs, a, self.last, tag);
-            } else {
-                or_shifted(dst, src, prev, bs);
+            let (below, above) = set.split_at_mut(a);
+            let mut s = a;
+            while s < b {
+                let e = b.min((s / BLOCK + 1) * BLOCK);
+                let sources = (s - ws).saturating_sub(1) / BLOCK..=(e - 1 - ws) / BLOCK;
+                if sources.into_iter().any(|blk| busy(summary, blk)) {
+                    extra += mark(summary, s / BLOCK, last);
+                    let prev = (s - ws)
+                        .checked_sub(1)
+                        .and_then(|p| below.get(p))
+                        .copied()
+                        .unwrap_or(0);
+                    let src = below.get(s - ws..e - ws).unwrap_or_default();
+                    let dst = above.get_mut(s - a..e - a).unwrap_or_default();
+                    if tagged {
+                        extra += 8 * or_shifted_tagged(dst, src, prev, bs, s, last, tag);
+                    } else {
+                        or_shifted(dst, src, prev, bs);
+                    }
+                }
+                s = e;
             }
             b = a;
         }
-        Ok(())
+        work.spend(extra)
     }
 
     /// The least set bit at or above `from`, up to `top`; the words scanned count as work.
@@ -506,16 +564,14 @@ impl Dp {
             len,
             lasts: if last_item { packed } else { 0 },
         };
-        // The forward sweep at its largest: every bar, no early stop.
-        let unit = if last_item { 9 } else { 1 };
-        let mut predicted = 9u64;
+        // The forward sweep's window words at their largest: every bar, no early stop.
+        let mut predicted = 1u64;
         let mut top = 0u64;
         let mut rest: u64 = dp.w.iter().sum();
         for &w in &dp.w {
             rest -= w;
             let (next, grown, words) = pass(top, w, target.saturating_sub(rest), bits - 1);
-            let words = u64::try_from(grown + words).ok()?;
-            predicted = predicted.saturating_add(unit * words);
+            predicted = predicted.saturating_add(u64::try_from(grown + words).ok()?);
             top = next;
         }
         (predicted <= cap).then_some(dp)
@@ -529,14 +585,33 @@ impl Dp {
         work: &mut Work,
         known: &mut Option<u128>,
     ) -> Result<u128, Trip> {
-        let buf = scratch.grown(self.len + self.lasts);
-        let (set, last) = buf.split_at_mut(self.len);
+        // LastItem: [set | u8 array]. Halves: [set | snapshot], the snapshot being the sweep
+        // after the first half of the bars, which is the left half's reach for the rebuild.
+        let extra = if self.lasts > 0 { self.lasts } else { self.len };
+        let buf = scratch.grown(self.len + extra);
+        let (set, other) = buf.split_at_mut(self.len);
+        let (last, snap) = if self.lasts > 0 {
+            (other, &mut [][..])
+        } else {
+            (&mut [][..], other)
+        };
         let mut sweep = Sweep::new(set, last, work)?;
+        let m = self.w.len();
+        let mid = m / 2;
+        let mut half = None;
 
         // Forward sweep. It stops once the target itself is reachable: no sum can beat it.
         let mut rest: u64 = self.w.iter().sum();
         let mut used = 0usize;
         for (item, &w) in self.w.iter().enumerate() {
+            if item == mid && self.lasts == 0 {
+                let live = (sweep.top / 64 + 1) as usize;
+                work.spend(live)?;
+                for (dst, src) in snap.iter_mut().zip(sweep.set.iter()).take(live) {
+                    *dst = *src;
+                }
+                half = Some((sweep.top, sweep.busy, rest));
+            }
             rest -= w;
             sweep.add(
                 item,
@@ -555,18 +630,30 @@ impl Dp {
         let witness = if self.lasts > 0 {
             walk(sweep.last, &self.w, best, work)?
         } else {
-            let n = usize::try_from(best / 64 + 1).unwrap_or(usize::MAX);
-            let (x, y) = scratch.grown(2 * n).split_at_mut(n);
             let mut picked = 0u128;
-            halves(
-                self.w.get(..used).unwrap_or_default(),
-                0,
-                best,
-                x,
-                y,
-                work,
-                &mut picked,
-            )?;
+            let (left, right) = self.w.split_at(mid);
+            match half.filter(|_| used == m) {
+                // Every bar was swept: the snapshot is the left half's reach for the top split.
+                Some((top, busy, right_total)) => {
+                    let left_total = self.w.iter().sum::<u64>() - right_total;
+                    let a = {
+                        let xs = Sweep {
+                            set: &mut *snap,
+                            last: &mut [],
+                            top,
+                            busy,
+                        };
+                        let ys = reach(sweep.set, right, best, left_total, work)?;
+                        pair(&xs, &ys, best, right_total, work)?
+                    };
+                    halves(left, 0, a, snap, sweep.set, work, &mut picked)?;
+                    halves(right, mid, best - a, snap, sweep.set, work, &mut picked)?;
+                }
+                None => {
+                    let used = self.w.get(..used).unwrap_or_default();
+                    halves(used, 0, best, snap, sweep.set, work, &mut picked)?;
+                }
+            }
             picked
         };
         *known = Some(witness);
@@ -638,31 +725,37 @@ fn halves(
     let a = {
         let xs = reach(x, left, t, right_total, work)?;
         let ys = reach(y, right, t, left_total, work)?;
-        // `a` can only pair when `t - a` is at most the right half's total.
-        let from = t.saturating_sub(right_total);
-        let start = (from / 64) as usize;
-        let mut found = None;
-        'scan: for (k, word) in xs.live().skip(start) {
-            work.spend(1)?;
-            let mut bits = if k == start {
-                word & (u64::MAX << (from % 64))
-            } else {
-                word
-            };
-            while bits != 0 {
-                let a = (k as u64) * 64 + u64::from(bits.trailing_zeros());
-                work.spend(1)?;
-                if ys.has(t - a) {
-                    found = Some(a);
-                    break 'scan;
-                }
-                bits &= bits - 1;
-            }
-        }
-        found.ok_or(Trip)?
+        pair(&xs, &ys, t, right_total, work)?
     };
     halves(left, base, a, x, y, work, picked)?;
     halves(right, base + mid, t - a, x, y, work, picked)
+}
+
+/// The least left-half sum `a` in `xs` whose partner `t - a` is in `ys`; `a` can only pair
+/// when `t - a` is at most `right_total`. The words and sums tried count as work.
+fn pair(xs: &Sweep, ys: &Sweep, t: u64, right_total: u64, work: &mut Work) -> Result<u64, Trip> {
+    let from = t.saturating_sub(right_total);
+    let start = (from / 64) as usize;
+    let mut tried = 0;
+    let found = xs.live().skip(start).find_map(|(k, word)| {
+        tried += 1;
+        let mut bits = if k == start {
+            word & (u64::MAX << (from % 64))
+        } else {
+            word
+        };
+        while bits != 0 {
+            let a = (k as u64) * 64 + u64::from(bits.trailing_zeros());
+            tried += 1;
+            if ys.has(t - a) {
+                return Some(a);
+            }
+            bits &= bits - 1;
+        }
+        None
+    });
+    work.spend(tried)?;
+    found.ok_or(Trip)
 }
 
 /// Tie-break pass over the optimal sum `best` (ADR-012-m11 items 2 and 8): the fewest bars,
@@ -697,8 +790,9 @@ fn ties(
         first = at;
     }
 
-    work.spend(2 * cells + words)?;
-    let buf = scratch.zeroed(2 * cells + words);
+    // Nothing here needs clearing: every `lo` cell is set, `hi` is read only where `lo` is a
+    // real sum, and each table starts as a copy and zeroes the words it grows into.
+    let buf = scratch.grown(2 * cells + words);
     let (bounds, tabs) = buf.split_at_mut(2 * cells);
     let (lo, hi) = bounds.split_at_mut(cells);
 
@@ -724,6 +818,8 @@ fn ties(
 
     // tabs: the sums up to `best` that the bars from `at` on reach, built from the last bar up.
     let mut top = 0u64;
+    let mut summary = [0u64; SUMMARY];
+    mark(&mut summary, 0, &mut []);
     for at in (first..m).rev() {
         let (start, len) = spans.get(at).copied().unwrap_or_default();
         let (below, rest) = tabs.split_at_mut(start);
@@ -746,9 +842,11 @@ fn ties(
             set: tab,
             last: &mut [],
             top,
+            busy: summary,
         };
         sweep.add(at, wt, 0, best, work)?;
         top = sweep.top;
+        summary = sweep.busy;
     }
 
     let k_lo = (0..=m)
