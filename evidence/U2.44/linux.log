@@ -1,0 +1,167 @@
+date: 2026-12-04T09:45:21Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 (Ubuntu 24.04.4 LTS, WSL2 Linux)
+toolchain: rustc 1.100.0 (0ef1bc386 2026-11-09)
+commit base: 3649214 (branch factory/167-u2-44-m21-handoff, worktree with src/handoff + tests/handoff); TRYBUILD unset
+(cargo Compiling/Checking lines and the workspace-manifest unused-dependency warning are omitted)
+
+$ cargo check --workspace --locked
+   | ^^^^^^^^^^^^^
+warning: unused dependency `tokio`
+12 | tokio = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+warning: unused dependency `toolaah-alloc`
+30 | toolaah-alloc = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+warning: unused dependency `toolaah-alloc-engine`
+29 | toolaah-alloc-engine = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+warning: unused dependency `toolaah-delivery`
+36 | toolaah-delivery = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+warning: unused dependency `toolaah-do`
+32 | toolaah-do = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+warning: unused dependency `toolaah-docs`
+33 | toolaah-docs = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+warning: unused dependency `toolaah-excess`
+31 | toolaah-excess = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+warning: unused dependency `toolaah-outbox`
+23 | toolaah-outbox = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+warning: unused dependency `toolaah-party`
+25 | toolaah-party = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+warning: unused dependency `toolaah-pricing`
+26 | toolaah-pricing = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+warning: unused dependency `toolaah-render`
+34 | toolaah-render = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+warning: unused dependency `toolaah-stock`
+28 | toolaah-stock = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+warning: unused dependency `toolaah-tax`
+27 | toolaah-tax = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+warning: unused dependency `toolaah-trade`
+24 | toolaah-trade = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+warning: unused dependency `toolaah-vault`
+35 | toolaah-vault = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+warning: `toolaah-core-bin` (manifest) generated 14 warnings
+warning: unused dependency `arrayvec`
+11 | arrayvec = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+warning: unused dependency `tokio`
+12 | tokio = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+warning: unused dependency `arrayvec`
+10 | arrayvec = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+warning: unused dependency `bumpalo`
+11 | bumpalo = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+warning: unused dependency `arrayvec`
+10 | arrayvec = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+warning: unused dependency `bumpalo`
+11 | bumpalo = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+warning: `toolaah-wa-parse` (manifest) generated 2 warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.61s
+exit=0
+
+$ cargo test -p toolaah-outbox --locked
+   | ^^^^^^^^^^^^^
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.30s
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/222/debug/build/toolaah-outbox/11e8a4ee76f7b6c7/out/toolaah_outbox-11e8a4ee76f7b6c7)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/digest/main.rs (/home/dipen/.cargo-target/222/debug/build/toolaah-outbox/b787a4ed75b70e86/out/digest-b787a4ed75b70e86)
+
+running 3 tests
+test errors::digest_errors_typed_zero_writes ... ok
+test at_fr_65::digest_at_fr_65_a ... ok
+test port::digest_implements_port_against_mock ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/handoff/main.rs (/home/dipen/.cargo-target/222/debug/build/toolaah-outbox/792023dd0d13cad6/out/handoff-792023dd0d13cad6)
+
+running 24 tests
+test decide::allowlist_version_mismatch_reloads ... ok
+test decide::cv14_shared_number_all_parties_on ... ok
+test decide::do_pack_needs_only_global_gate ... ok
+test decide::gate_closed_wins_over_switch_off ... ok
+test decide::held_gated_no_auto_send_on_open ... ok
+test at_fr_133_d::at_fr_133_d ... ok
+test decide::lks_and_internal_no_gate_read ... ok
+test decide::lease_ms_left_relative_at_most_30s ... ok
+test decide::unknown_class_no_handoff ... ok
+test errors::gate_read_error_leaves_row_new ... ok
+test errors::quorum_lost_at_begin_hands_nothing ... ok
+test errors::held_on_commit_hands_nothing ... ok
+test expiry::expire_reads_trading_day_end_each_run ... ok
+test lock_order::checker_rules ... ok
+test gated_row::scanner_normalises_crlf ... ok
+test expiry::malformed_trading_day_end_expires_nothing ... ok
+test lock_order::n1_outbox_then_claim_lint_fails ... ok
+test lock_order::n1_msg_claim_before_outbox ... ok
+test lock_order::f8_matches_lock_order_txt ... ok
+test lock_order::n2_party_before_trade_lint_fails ... ok
+test decide::dest_class_written_by_handoff ... ok
+test expiry::expire_held_at_trading_day_end ... ok
+test lock_order::lock_order_lint_real_tree_passes ... ok
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.50s
+
+
+test tests/handoff/ui/pass.rs [should pass] ... ok
+test tests/handoff/ui/mint.rs [should fail to compile] ... ok
+test tests/handoff/ui/clone.rs [should fail to compile] ... ok
+test tests/handoff/ui/deserialize.rs [should fail to compile] ... ok
+test tests/handoff/ui/default.rs [should fail to compile] ... ok
+
+
+test gated_row::gated_row_trybuild_no_mint_outside_m21 ... ok
+
+test result: ok. 24 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.84s
+
+     Running tests/queue/main.rs (/home/dipen/.cargo-target/222/debug/build/toolaah-outbox/b1110985c383f46a/out/queue-b1110985c383f46a)
+
+running 3 tests
+test at_fr_11::queue_at_fr_11_a_holding_due ... ok
+test errors::queue_errors_typed_zero_writes ... ok
+test port::queue_implements_port_against_mock ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/scheduler/main.rs (/home/dipen/.cargo-target/222/debug/build/toolaah-outbox/cf737bc152c63ec7/out/scheduler-cf737bc152c63ec7)
+
+running 4 tests
+test scheduler::at_fr_72::at_fr_72_a ... ok
+test scheduler::port::scheduler_due_edges ... ok
+test scheduler::errors::scheduler_errors_typed_zero_writes ... ok
+test scheduler::port::scheduler_implements_port_against_mock ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests toolaah_outbox
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+exit=0
