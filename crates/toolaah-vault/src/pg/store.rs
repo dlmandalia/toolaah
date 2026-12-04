@@ -14,8 +14,8 @@ const GET: &str = "SELECT id, version, name, active, delivery_method, method_cfg
 const INSERT: &str = "INSERT INTO vault (name, active) VALUES ($1, $2) \
                       RETURNING id, version, name, active, delivery_method, method_cfg::text";
 
-/// `vault` rows over a pool: the `VaultStore` operations as `async` methods (no
-/// `impl VaultStore`; see the module doc).
+/// `vault` rows over a pool: the `VaultStore` operations as `async` methods; it does not
+/// implement the sync `VaultStore` (see the module doc).
 #[derive(Clone, Debug)]
 pub struct PgVaultStore {
     pool: PgPool,

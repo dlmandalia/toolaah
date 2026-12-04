@@ -20,9 +20,9 @@
 //! and nothing here updates a row. sqlx errors map to `BUSY`, `RETRY_EXHAUSTED` or `INTERNAL`
 //! (04-lld/00-error-codes.md) with a fixed detail, never the sqlx text.
 //!
-//! There is no `impl VaultStore`: that trait is sync, sqlx is async, and this crate has no
-//! runtime dependency to bridge them (blocking on a sqlx future inside the runtime can also
-//! deadlock). [`PgVaultStore`] offers the same three operations as `async` methods; the gap is
+//! [`PgVaultStore`] does not implement `VaultStore`: that trait is sync, sqlx is async, and this
+//! crate has no runtime dependency to bridge them (blocking on a sqlx future inside the runtime
+//! can also deadlock). It offers the same three operations as `async` methods; the gap is
 //! `evidence/U2.00h/defects.md` row (a).
 
 mod delivery;
