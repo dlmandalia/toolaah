@@ -9,7 +9,7 @@ use toolaah_ports::{SolveBar, SolveErr};
 use toolaah_types::{BarId, Qty};
 
 /// Most bars one solve may take (04-lld/01-budgets-pure M11).
-const MAX_BARS: usize = 100;
+const MAX_BARS: usize = 128;
 /// Search nodes between reads of the cancel flag (04-lld/01-budgets-pure M11).
 const CHECK_EVERY: u32 = 1024;
 
@@ -29,7 +29,7 @@ pub struct LeastExcess {
 /// to bars earlier in `bars`. The caller turns each chosen id into
 /// `PlanLine::new(id, trade_id, false)` and removes the chosen bars before the next trade.
 ///
-/// Checks, in order, before any search: more than 100 bars gives `TooMany(n)`; a set `cancel`
+/// Checks, in order, before any search: more than 128 bars gives `TooMany(n)`; a set `cancel`
 /// gives `Deadline`; `qty <= 0` gives no bars and zero excess; bars that cannot cover `qty`
 /// give `Infeasible`. The search reads `cancel` (Relaxed) at least every 1,024 nodes and
 /// returns `Deadline` at once when it is set, never a partial answer. Working tables live in
@@ -57,7 +57,7 @@ pub fn least_excess(
     }
 
     // Positive-weight bars in input order, with the weight still to come from each one on.
-    // Sums are i128: 100 weights of at most i64::MAX cannot overflow it.
+    // Sums are i128: 128 weights of at most i64::MAX cannot overflow it.
     let positive = || bars.iter().filter(|b| b.weight.e4() > 0);
     let empty = Slot {
         id: BarId::new(0),
@@ -131,7 +131,7 @@ struct Slot {
 /// Depth-first branch-and-bound over the slots, include before exclude. That order visits
 /// covers in ascending order of their input positions, so keeping only strictly better
 /// (excess, count) keys applies the tie-break. A selection is a bit set over slot positions;
-/// at most 100 slots fit in a `u128`.
+/// at most 128 slots fit in a `u128`.
 struct Search<'a> {
     slots: &'a [Slot],
     need: i128,
