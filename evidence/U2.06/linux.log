@@ -1,0 +1,311 @@
+date: 2026-12-04T09:27:52Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS (WSL2)
+rust: rustc 1.100.0 (0ef1bc386 2026-11-09)
+checkout: aacf276 (factory/130-u2-06-m25-wire), /mnt/c/toolaah-wt/130-u2-06-m25-wire
+
+$ cargo check --workspace
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+    Blocking waiting for file lock on build directory
+warning: unused dependency `tokio`
+  --> crates/toolaah-alloc/Cargo.toml:12:1
+   |
+12 | tokio = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `tokio`
+warning: `toolaah-alloc` (manifest) generated 1 warning
+warning: unused dependency `toolaah-alloc`
+  --> crates/toolaah-core-bin/Cargo.toml:30:1
+   |
+30 | toolaah-alloc = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `toolaah-alloc`
+warning: unused dependency `toolaah-alloc-engine`
+  --> crates/toolaah-core-bin/Cargo.toml:29:1
+   |
+29 | toolaah-alloc-engine = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-alloc-engine`
+warning: unused dependency `toolaah-delivery`
+  --> crates/toolaah-core-bin/Cargo.toml:36:1
+   |
+36 | toolaah-delivery = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-delivery`
+warning: unused dependency `toolaah-do`
+  --> crates/toolaah-core-bin/Cargo.toml:32:1
+   |
+32 | toolaah-do = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-do`
+warning: unused dependency `toolaah-docs`
+  --> crates/toolaah-core-bin/Cargo.toml:33:1
+   |
+33 | toolaah-docs = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-docs`
+warning: unused dependency `toolaah-excess`
+  --> crates/toolaah-core-bin/Cargo.toml:31:1
+   |
+31 | toolaah-excess = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-excess`
+warning: unused dependency `toolaah-outbox`
+  --> crates/toolaah-core-bin/Cargo.toml:23:1
+   |
+23 | toolaah-outbox = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-outbox`
+warning: unused dependency `toolaah-party`
+  --> crates/toolaah-core-bin/Cargo.toml:25:1
+   |
+25 | toolaah-party = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-party`
+warning: unused dependency `toolaah-pricing`
+  --> crates/toolaah-core-bin/Cargo.toml:26:1
+   |
+26 | toolaah-pricing = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-pricing`
+warning: unused dependency `toolaah-stock`
+  --> crates/toolaah-core-bin/Cargo.toml:28:1
+   |
+28 | toolaah-stock = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-stock`
+warning: unused dependency `toolaah-tax`
+  --> crates/toolaah-core-bin/Cargo.toml:27:1
+   |
+27 | toolaah-tax = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-tax`
+warning: unused dependency `toolaah-trade`
+  --> crates/toolaah-core-bin/Cargo.toml:24:1
+   |
+24 | toolaah-trade = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-trade`
+warning: `toolaah-core-bin` (manifest) generated 12 warnings
+warning: unused dependency `arrayvec`
+  --> crates/toolaah-excess/Cargo.toml:11:1
+   |
+11 | arrayvec = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `arrayvec`
+warning: `toolaah-excess` (manifest) generated 1 warning
+warning: unused dependency `tokio`
+  --> crates/toolaah-idem/Cargo.toml:12:1
+   |
+12 | tokio = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `tokio`
+warning: `toolaah-idem` (manifest) generated 1 warning
+warning: unused dependency `arrayvec`
+  --> crates/toolaah-pricing/Cargo.toml:10:1
+   |
+10 | arrayvec = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `arrayvec`
+warning: `toolaah-pricing` (manifest) generated 1 warning
+warning: unused dependency `bumpalo`
+  --> crates/toolaah-trade/Cargo.toml:11:1
+   |
+11 | bumpalo = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `bumpalo`
+warning: `toolaah-trade` (manifest) generated 1 warning
+warning: unused dependency `arrayvec`
+  --> crates/toolaah-wa-parse/Cargo.toml:10:1
+   |
+10 | arrayvec = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `arrayvec`
+warning: unused dependency `bumpalo`
+  --> crates/toolaah-wa-parse/Cargo.toml:11:1
+   |
+11 | bumpalo = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `bumpalo`
+warning: `toolaah-wa-parse` (manifest) generated 2 warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 47.64s
+exit=0
+
+$ cargo nextest run -p toolaah-core-bin -E 'all()'
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+    Blocking waiting for file lock on build directory
+warning: unused dependency `toolaah-alloc`
+  --> crates/toolaah-core-bin/Cargo.toml:30:1
+   |
+30 | toolaah-alloc = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `toolaah-alloc`
+warning: unused dependency `toolaah-alloc-engine`
+  --> crates/toolaah-core-bin/Cargo.toml:29:1
+   |
+29 | toolaah-alloc-engine = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-alloc-engine`
+warning: unused dependency `toolaah-delivery`
+  --> crates/toolaah-core-bin/Cargo.toml:36:1
+   |
+36 | toolaah-delivery = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-delivery`
+warning: unused dependency `toolaah-do`
+  --> crates/toolaah-core-bin/Cargo.toml:32:1
+   |
+32 | toolaah-do = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-do`
+warning: unused dependency `toolaah-docs`
+  --> crates/toolaah-core-bin/Cargo.toml:33:1
+   |
+33 | toolaah-docs = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-docs`
+warning: unused dependency `toolaah-excess`
+  --> crates/toolaah-core-bin/Cargo.toml:31:1
+   |
+31 | toolaah-excess = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-excess`
+warning: unused dependency `toolaah-outbox`
+  --> crates/toolaah-core-bin/Cargo.toml:23:1
+   |
+23 | toolaah-outbox = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-outbox`
+warning: unused dependency `toolaah-party`
+  --> crates/toolaah-core-bin/Cargo.toml:25:1
+   |
+25 | toolaah-party = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-party`
+warning: unused dependency `toolaah-pricing`
+  --> crates/toolaah-core-bin/Cargo.toml:26:1
+   |
+26 | toolaah-pricing = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-pricing`
+warning: unused dependency `toolaah-stock`
+  --> crates/toolaah-core-bin/Cargo.toml:28:1
+   |
+28 | toolaah-stock = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-stock`
+warning: unused dependency `toolaah-tax`
+  --> crates/toolaah-core-bin/Cargo.toml:27:1
+   |
+27 | toolaah-tax = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-tax`
+warning: unused dependency `toolaah-trade`
+  --> crates/toolaah-core-bin/Cargo.toml:24:1
+   |
+24 | toolaah-trade = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-trade`
+warning: `toolaah-core-bin` (manifest) generated 12 warnings
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 7m 27s
+────────────
+ Nextest run ID 5a536b1c-1056-4e4f-be72-4ea03b316e58 with nextest profile: default
+    Starting 25 tests across 6 binaries (13 tests skipped)
+        PASS [   0.025s] ( 1/25) toolaah-core-bin scaffold::build_rs_discovers_unit_dirs
+        PASS [   0.053s] ( 2/25) toolaah-core-bin scaffold::at_nfr_4_a
+        PASS [   0.052s] ( 3/25) toolaah-core-bin::startup core_bin_main_di_lib_thin_main_smoke
+        PASS [   0.070s] ( 4/25) toolaah-core-bin::startup at_nfr_8_a
+        PASS [   0.045s] ( 5/25) toolaah-core-bin::startup fence_blocks_ready
+        PASS [   0.071s] ( 6/25) toolaah-core-bin::shutdown release_own_sql_fence
+        PASS [   0.074s] ( 7/25) toolaah-core-bin::startup exit_code_ingest_seam
+        PASS [   0.078s] ( 8/25) toolaah-core-bin::startup exit_code_config_missing
+        PASS [   0.046s] ( 9/25) toolaah-core-bin::startup at_nfr_19_a
+        PASS [   0.037s] (10/25) toolaah-core-bin::startup pg_mon_reads_fence_and_l0
+        PASS [   0.051s] (11/25) toolaah-core-bin::shutdown shutdown_order
+        PASS [   0.027s] (12/25) toolaah-core-bin::startup prod_rejects_unset_or_mock_ports
+        PASS [   0.041s] (13/25) toolaah-core-bin::wire_admin wire_admin_sets_settings_from_deps
+        PASS [   0.081s] (14/25) toolaah-core-bin scaffold::criterion_dhat_in_lock
+        PASS [   0.113s] (15/25) toolaah-core-bin::startup exit_code_db_down_after_30s
+        PASS [   0.064s] (16/25) toolaah-core-bin::startup port_slots_cover_module_ports
+        PASS [   0.117s] (17/25) toolaah-core-bin::shutdown shutdown_caps
+        PASS [   0.053s] (18/25) toolaah-core-bin::wire_docs wire_docs_in_wire_all
+        PASS [   0.060s] (19/25) toolaah-core-bin::startup startup_ack_l0_recorded
+        PASS [   0.058s] (20/25) toolaah-core-bin::wire_admin wire_admin_settings
+        PASS [   0.101s] (21/25) toolaah-core-bin::wire_docs wire_docs_sets_merged_impls
+        PASS [   0.250s] (22/25) toolaah-core-bin scaffold::a17_slot_stubs_exist
+        PASS [   2.133s] (23/25) toolaah-core-bin scaffold::at_nfr_5_a
+        PASS [   2.868s] (24/25) toolaah-core-bin scaffold::workspace_cargo_check_green_on_stubs
+        PASS [   3.628s] (25/25) toolaah-core-bin scaffold::every_w1_unit_dir_has_mod_rs_stub
+────────────
+     Summary [   3.629s] 25 tests run: 25 passed, 13 skipped
+exit=0
+
+$ cargo test -p toolaah-core-bin --test wire_docs   # shows each #[ignore] blocker (evidence/U2.06/defects.md)
+running 9 tests
+test AT_FR_100_a ... ignored, needs M04 DO-number Settings key
+test AT_FR_25_a ... ignored, needs route mount (CR-045 #470); needs impl DoService (U2.00)
+test AT_FR_26_a ... ignored, needs route mount (CR-045 #470); needs impl DoService, Series and the Db-backed DocStore Storage (U2.00)
+test AT_FR_79_a ... ignored, needs route mount (CR-045 #470); needs impl DoService, DeliveryService (U2.00)
+test AT_FR_99_a ... ignored, needs route mount (CR-045 #470); needs impl DoService, Series and the Db-backed DocStore Storage (U2.00)
+test wire_docs ... ignored, needs route mount (CR-045 #470); needs impl DoService, Series, VaultDelivery, DeliveryService and the Db-backed DocStore Storage (U2.00)
+test wire_docs_do_delivery_smoke ... ignored, needs route mount (CR-045 #470); needs impl DoService, Series, VaultDelivery, DeliveryService and the Db-backed DocStore Storage (U2.00)
+test wire_docs_in_wire_all ... ok
+test wire_docs_sets_merged_impls ... ok
+
+test result: ok. 2 passed; 0 failed; 7 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+exit=0
