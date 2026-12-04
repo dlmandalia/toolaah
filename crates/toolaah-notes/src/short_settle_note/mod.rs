@@ -116,7 +116,7 @@ fn exact_amount(
 /// One short settle, as U2.56 holds it after the stamp (FR-159, FR-127).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ShortSettle {
-    /// `stamp_settle_closed_short` result: `true` on 1 row.
+    /// The step 3 stamp result (CR-034 closed-short stamp): `true` on 1 row.
     pub stamped: bool,
     /// The same `pending` passed to the stamp; it is the note qty (1e-4 units).
     pub pending: Qty,
