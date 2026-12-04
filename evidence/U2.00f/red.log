@@ -1,0 +1,59 @@
+date: 2026-12-04T20:30:01Z
+checkout: d92d023 (factory/266-u2-00f-m16-postgres), tests/pg written, src/pg not yet
+
+$ TOOLAAH_TEST_DB_URL=postgres://toolaah_app@127.0.0.1:55432/toolaah_test cargo nextest run -p toolaah-do --features postgres -E 'binary(pg)'   # password via PGPASSWORD from tests/.secrets, not shown
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+error[E0432]: unresolved import `toolaah_do::pg`
+ --> crates/toolaah-do/tests/pg/approve.rs:4:17
+  |
+4 | use toolaah_do::pg::PgApproveStore;
+  |                 ^^ could not find `pg` in `toolaah_do`
+
+error[E0432]: unresolved import `toolaah_do::pg`
+ --> crates/toolaah-do/tests/pg/facts.rs:4:17
+  |
+4 | use toolaah_do::pg::{LOGISTICS_FIRM_SENTINEL, PgDoFactsLookup, TRADE_ISSUER_SENTINEL};
+  |                 ^^ could not find `pg` in `toolaah_do`
+
+error[E0432]: unresolved import `toolaah_do::pg`
+ --> crates/toolaah-do/tests/pg/service.rs:6:17
+  |
+6 | use toolaah_do::pg::PgDoService;
+  |                 ^^ could not find `pg` in `toolaah_do`
+
+error[E0432]: unresolved import `toolaah_do::pg`
+ --> crates/toolaah-do/tests/pg/store.rs:4:17
+  |
+4 | use toolaah_do::pg::PgDoStore;
+  |                 ^^ could not find `pg` in `toolaah_do`
+
+For more information about this error, try `rustc --explain E0432`.
+error: could not compile `toolaah-do` (test "pg") due to 4 previous errors
+warning: build failed, waiting for other jobs to finish...
+warning: unused dependency `sqlx`
+  --> crates/toolaah-do/Cargo.toml:14:1
+   |
+14 | sqlx = { workspace = true, optional = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `sqlx`
+help: to still use for development builds, move to `dev-dependencies`
+warning: `toolaah-do` (manifest) generated 1 warning
+error: command `/home/dipen/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo '--color=auto' test --no-run '--message-format=json-render-diagnostics' '--package=toolaah-do' '--features=postgres'` exited with code 101
+exit_code: 101
