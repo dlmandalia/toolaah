@@ -1,0 +1,148 @@
+date: 2026-12-03T22:54:07Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04 (WSL2), Docker Engine 29.1.3
+rustc: rustc 1.100.0 (0ef1bc386 2026-11-09)
+nextest: cargo-nextest 0.9.152 (26ebeda79 2026-11-13)
+commit: b6c5531
+
+$ docker compose -f compose.test.yml --profile db up -d --wait   (run from C:\toolaah, where the git-ignored tests/.secrets live)
+ Container toolaah-test-toolaah-postgres-1  Running
+ Container toolaah-test-toolaah-postgres-standby-1  Running
+ Container toolaah-test-toolaah-postgres-1  Waiting
+ Container toolaah-test-toolaah-postgres-1  Healthy
+ Container toolaah-test-toolaah-postgres-1  Waiting
+ Container toolaah-test-toolaah-postgres-standby-1  Waiting
+ Container toolaah-test-toolaah-postgres-standby-1  Healthy
+ Container toolaah-test-toolaah-postgres-1  Healthy
+exit=0
+$ docker compose -f compose.test.yml --profile db ps --format '{{.Service}} {{.Status}}'
+toolaah-postgres Up 5 hours (healthy)
+toolaah-postgres-standby Up 5 hours (healthy)
+$ psql (primary, as postgres): SELECT application_name, state, sync_state FROM pg_stat_replication
+vps|streaming|sync
+
+env:
+  TOOLAAH_TEST_DB_URL=postgres://toolaah_app@127.0.0.1:55432/toolaah_test
+  TOOLAAH_TEST_DB_STANDBY_NAME=vps
+  TOOLAAH_TEST_DB_STANDBY_URL=postgres://toolaah_app@172.18.0.3:5432/toolaah_test
+    (toolaah-postgres-standby is in-network only and its name does not resolve on the host;
+     the host reaches the container's toolaah-test_default bridge IP from docker inspect instead)
+  PGPASSWORD=<from tests/.secrets/pg_app_password, not printed>
+
+$ cargo nextest run -p toolaah-db -E 'test(/db/)' --no-capture
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 10.40s
+────────────
+ Nextest run ID 72c2930f-13c8-403b-b590-89657b6649d9 with nextest profile: default
+    Starting 13 tests across 2 binaries (1 test skipped)
+       START [         ] ( 1/13) toolaah-db db::error::tests::pool_timeout_is_busy
+
+running 1 test
+test db::error::tests::pool_timeout_is_busy ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s
+
+        PASS [   0.005s] ( 1/13) toolaah-db db::error::tests::pool_timeout_is_busy
+       START [         ] ( 2/13) toolaah-db db::error::tests::sqlstate_mapping
+
+running 1 test
+test db::error::tests::sqlstate_mapping ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s
+
+        PASS [   0.004s] ( 2/13) toolaah-db db::error::tests::sqlstate_mapping
+       START [         ] ( 3/13) toolaah-db db::lock_order::tests::check_lock_order_accepts_in_order
+
+running 1 test
+test db::lock_order::tests::check_lock_order_accepts_in_order ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s
+
+        PASS [   0.004s] ( 3/13) toolaah-db db::lock_order::tests::check_lock_order_accepts_in_order
+       START [         ] ( 4/13) toolaah-db db::lock_order::tests::check_lock_order_rejects_out_of_order
+
+running 1 test
+test db::lock_order::tests::check_lock_order_rejects_out_of_order ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s
+
+        PASS [   0.004s] ( 4/13) toolaah-db db::lock_order::tests::check_lock_order_rejects_out_of_order
+       START [         ] ( 5/13) toolaah-db db::lock_order::tests::lock_order_matches_contract_file
+
+running 1 test
+test db::lock_order::tests::lock_order_matches_contract_file ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s
+
+        PASS [   0.005s] ( 5/13) toolaah-db db::lock_order::tests::lock_order_matches_contract_file
+       START [         ] ( 6/13) toolaah-db db::quorum::tests::quorum_cache_keeps_failures_too
+
+running 1 test
+test db::quorum::tests::quorum_cache_keeps_failures_too ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s
+
+        PASS [   0.004s] ( 6/13) toolaah-db db::quorum::tests::quorum_cache_keeps_failures_too
+       START [         ] ( 7/13) toolaah-db db::quorum::tests::quorum_cache_serves_under_1s_and_reprobes_at_1s
+
+running 1 test
+test db::quorum::tests::quorum_cache_serves_under_1s_and_reprobes_at_1s ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s
+
+        PASS [   0.004s] ( 7/13) toolaah-db db::quorum::tests::quorum_cache_serves_under_1s_and_reprobes_at_1s
+       START [         ] ( 8/13) toolaah-db db::quorum::tests::quorum_row_rules
+
+running 1 test
+test db::quorum::tests::quorum_row_rules ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s
+
+        PASS [   0.038s] ( 8/13) toolaah-db db::quorum::tests::quorum_row_rules
+       START [         ] ( 9/13) toolaah-db::db db::at_nfr_18_a
+
+running 1 test
+test db::at_nfr_18_a ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.27s
+
+        PASS [   0.273s] ( 9/13) toolaah-db::db db::at_nfr_18_a
+       START [         ] (10/13) toolaah-db::db db::at_nfr_8_a
+
+running 1 test
+test db::at_nfr_8_a ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.51s
+
+        PASS [   0.518s] (10/13) toolaah-db::db db::at_nfr_8_a
+       START [         ] (11/13) toolaah-db::db db::db_errors_typed_zero_writes
+
+running 1 test
+test db::db_errors_typed_zero_writes ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 1.86s
+
+        PASS [   1.870s] (11/13) toolaah-db::db db::db_errors_typed_zero_writes
+       START [         ] (12/13) toolaah-db::db db::db_implements_port_against_mock
+
+running 1 test
+test db::db_implements_port_against_mock ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s
+
+        PASS [   0.008s] (12/13) toolaah-db::db db::db_implements_port_against_mock
+       START [         ] (13/13) toolaah-db::db db::db_implements_port_compiles
+
+running 1 test
+test db::db_implements_port_compiles ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s
+
+        PASS [   0.006s] (13/13) toolaah-db::db db::db_implements_port_compiles
+────────────
+     Summary [   2.746s] 13 tests run: 13 passed, 1 skipped
+exit=0
+$ grep -c 'SKIP[ ]db' (nextest output)
+0
+
+$ cargo clippy -p toolaah-db --all-targets -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.19s
+exit=0
