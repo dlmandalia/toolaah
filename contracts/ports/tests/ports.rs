@@ -248,7 +248,7 @@ mod ports {
     fn error_codes_match_errors_toml() {
         let toml = fs::read_to_string(root().join("contracts/errors.toml")).unwrap();
         let expected = parse_errors_toml(&toml);
-        assert_eq!(expected.len(), 23);
+        assert_eq!(expected.len(), 25);
 
         let actual: Vec<(u16, String)> = ErrorCode::ALL
             .iter()
@@ -282,6 +282,27 @@ mod ports {
                 ErrorCode::ClaimLeaseLost,
                 ErrorCode::SettleDupHeld,
                 ErrorCode::AskCasFailed
+            ]
+        );
+    }
+
+    #[test]
+    fn cr_047_gate_still_closed_and_approval_required() {
+        assert_eq!(ErrorCode::GateStillClosed.num(), 2011);
+        assert_eq!(ErrorCode::GateStillClosed.as_str(), "GATE_STILL_CLOSED");
+        assert_eq!(ErrorCode::ApprovalRequired.num(), 2012);
+        assert_eq!(ErrorCode::ApprovalRequired.as_str(), "APPROVAL_REQUIRED");
+
+        let at = ErrorCode::ALL
+            .iter()
+            .position(|c| *c == ErrorCode::AskCasFailed)
+            .expect("AskCasFailed in ALL");
+        assert_eq!(
+            &ErrorCode::ALL[at..at + 3],
+            &[
+                ErrorCode::AskCasFailed,
+                ErrorCode::GateStillClosed,
+                ErrorCode::ApprovalRequired
             ]
         );
     }
