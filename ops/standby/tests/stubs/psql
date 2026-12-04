@@ -4,7 +4,7 @@
 # argv, the passfile path and the passfile mode for the test runner.
 set -euo pipefail
 
-here="$(cd "$(dirname "$0")" && pwd)"
+here=${0%/*}
 fx="$here/fixture"
 printf '%s\n' "$*" >>"$here/psql.args"
 

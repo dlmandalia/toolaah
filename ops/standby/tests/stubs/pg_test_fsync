@@ -4,13 +4,14 @@
 # The two-write section repeats fdatasync with a different value, which check.sh must ignore.
 set -euo pipefail
 
-here="$(cd "$(dirname "$0")" && pwd)"
+here=${0%/*}
 printf '%s\n' "$*" >>"$here/pg_test_fsync.args"
 n=0
-[[ -f $here/pg_test_fsync.count ]] && n=$(cat "$here/pg_test_fsync.count")
+[[ -f $here/pg_test_fsync.count ]] && read -r n <"$here/pg_test_fsync.count"
 n=$((n + 1))
 printf '%s\n' "$n" >"$here/pg_test_fsync.count"
-usecs=$(sed -n "${n}p" "$here/fixture/fsync_usecs")
+mapfile -t samples <"$here/fixture/fsync_usecs"
+usecs=${samples[n - 1]}
 
 cat <<EOF
 1 seconds per test

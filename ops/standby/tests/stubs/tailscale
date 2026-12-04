@@ -3,6 +3,6 @@
 # `tailscale ping` output. Never touches the real tailnet.
 set -euo pipefail
 
-here="$(cd "$(dirname "$0")" && pwd)"
+here=${0%/*}
 printf '%s\n' "$*" >>"$here/tailscale.args"
 cat "$here/fixture/ping"

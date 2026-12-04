@@ -10,6 +10,9 @@
 # Prints one PASS/FAIL line per case; exits non-zero if any case fails.
 set -euo pipefail
 
+# One { } group so bash parses the file once (re-reading it from /mnt/c after each command is slow).
+{
+
 if [[ $# -ne 0 ]]; then
   echo "usage: bash $0" >&2
   exit 2
@@ -357,3 +360,4 @@ run_case vps_standby_linux_pg16_only_nested_virt__smoke t_smoke
 run_case secret_never_printed t_secret
 
 exit "$FAILED"
+}
