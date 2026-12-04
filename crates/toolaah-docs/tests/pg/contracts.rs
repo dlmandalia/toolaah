@@ -61,9 +61,14 @@ async fn series_contract_on_pg_series() {
         assert_eq!(series.next(&mut tx, id, kind, fy).await.unwrap(), want);
         tx.commit().await.unwrap();
     }
-    assert_eq!(db.series_row(issuer, "DO", "2026-27").await.map(|r| r.0), Some(80));
     assert_eq!(
-        db.series_row(issuer, "PROFORMA", "2026-27").await.map(|r| r.0),
+        db.series_row(issuer, "DO", "2026-27").await.map(|r| r.0),
+        Some(80)
+    );
+    assert_eq!(
+        db.series_row(issuer, "PROFORMA", "2026-27")
+            .await
+            .map(|r| r.0),
         Some(3)
     );
     db.drop_schema().await;
@@ -78,7 +83,10 @@ async fn series_fy_is_bound_as_data() {
     let fy = "'; DROP TABLE series; --";
     for want in [1, 2] {
         let mut tx = db.tx().await;
-        assert_eq!(series.next(&mut tx, id, DocKind::Do, fy).await.unwrap(), want);
+        assert_eq!(
+            series.next(&mut tx, id, DocKind::Do, fy).await.unwrap(),
+            want
+        );
         tx.commit().await.unwrap();
     }
     let exists: bool = sqlx::query_scalar("select to_regclass('series') is not null")

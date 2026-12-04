@@ -68,7 +68,10 @@ async fn race_new_key_gives_one_and_series_conflict() {
         n
     });
     wait_200ms().await;
-    assert!(!task.is_finished(), "B must wait for A's uncommitted insert");
+    assert!(
+        !task.is_finished(),
+        "B must wait for A's uncommitted insert"
+    );
     a.commit().await.unwrap();
     let second = task.await.unwrap();
 

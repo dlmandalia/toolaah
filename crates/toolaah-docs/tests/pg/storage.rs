@@ -48,8 +48,14 @@ async fn asset_state_uploading_complete_unknown() {
     let (up, done) = (sha(b"up"), sha(b"done"));
     db.asset(up, 2, 1, BIN, "UPLOADING").await;
     db.asset(done, 4, 1, BIN, "COMPLETE").await;
-    assert_eq!(s.asset_state(up).await.unwrap(), Some(AssetState::Uploading));
-    assert_eq!(s.asset_state(done).await.unwrap(), Some(AssetState::Complete));
+    assert_eq!(
+        s.asset_state(up).await.unwrap(),
+        Some(AssetState::Uploading)
+    );
+    assert_eq!(
+        s.asset_state(done).await.unwrap(),
+        Some(AssetState::Complete)
+    );
     assert_eq!(s.asset_state(sha(b"none")).await.unwrap(), None);
     db.drop_schema().await;
 }
@@ -69,7 +75,13 @@ async fn upsert_asset_inserts_uploading() {
         .unwrap();
     let row = db.asset_row(a).await.unwrap();
     assert_eq!(
-        (row.size, row.chunks, row.mime.as_str(), row.state.as_str(), row.version),
+        (
+            row.size,
+            row.chunks,
+            row.mime.as_str(),
+            row.state.as_str(),
+            row.version
+        ),
         (10, 1, PDF, "UPLOADING", 1)
     );
     db.drop_schema().await;
@@ -91,7 +103,13 @@ async fn upsert_asset_resets_uploading_row() {
         .unwrap();
     let row = db.asset_row(a).await.unwrap();
     assert_eq!(
-        (row.size, row.chunks, row.mime.as_str(), row.state.as_str(), row.version),
+        (
+            row.size,
+            row.chunks,
+            row.mime.as_str(),
+            row.state.as_str(),
+            row.version
+        ),
         (70_000, 2, BIN, "UPLOADING", 2)
     );
     db.drop_schema().await;
@@ -328,7 +346,10 @@ async fn version_sha_hit_unknown_ver_unknown_doc() {
     db.version(doc, 1, a, "DRAFT").await;
     assert_eq!(s.version_sha(DocId::new(doc), 1).await.unwrap(), Some(a));
     assert_eq!(s.version_sha(DocId::new(doc), 2).await.unwrap(), None);
-    assert_eq!(s.version_sha(DocId::new(doc + 1000), 1).await.unwrap(), None);
+    assert_eq!(
+        s.version_sha(DocId::new(doc + 1000), 1).await.unwrap(),
+        None
+    );
     db.drop_schema().await;
 }
 

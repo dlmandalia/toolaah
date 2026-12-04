@@ -19,7 +19,10 @@ async fn lock_next_no_seeded_and_missing() {
     let mut tx = db.tx().await;
     let id = IssuerId::new(issuer);
     assert_eq!(
-        store.lock_next_no(&mut tx, id, DocKind::Do, FY).await.unwrap(),
+        store
+            .lock_next_no(&mut tx, id, DocKind::Do, FY)
+            .await
+            .unwrap(),
         Some(78)
     );
     assert_eq!(
@@ -91,7 +94,10 @@ async fn write_next_no_updates_value() {
         .await
         .unwrap();
     tx.commit().await.unwrap();
-    assert_eq!(db.series_row(issuer, "PACKING_LIST", FY).await, Some((79, 2)));
+    assert_eq!(
+        db.series_row(issuer, "PACKING_LIST", FY).await,
+        Some((79, 2))
+    );
     db.drop_schema().await;
 }
 
@@ -102,7 +108,13 @@ async fn write_next_no_missing_key_is_internal() {
     let store = PgSeriesStore::new();
     let mut tx = db.tx().await;
     let r = store
-        .write_next_no(&mut tx, IssuerId::new(issuer), DocKind::AuthorityLetter, FY, 5)
+        .write_next_no(
+            &mut tx,
+            IssuerId::new(issuer),
+            DocKind::AuthorityLetter,
+            FY,
+            5,
+        )
         .await;
     assert_eq!(code(r), ErrorCode::Internal);
     drop(tx);
@@ -118,7 +130,10 @@ async fn series_calls_never_commit() {
     let store = PgSeriesStore::new();
     let id = IssuerId::new(issuer);
     let mut tx = db.tx().await;
-    store.lock_next_no(&mut tx, id, DocKind::Do, FY).await.unwrap();
+    store
+        .lock_next_no(&mut tx, id, DocKind::Do, FY)
+        .await
+        .unwrap();
     store
         .write_next_no(&mut tx, id, DocKind::Do, FY, 79)
         .await
@@ -139,7 +154,8 @@ async fn tx_errors_are_returned_unchanged() {
     let busy = Error::new(ErrorCode::Busy, "lock timeout");
     let mut mock = MockTx::new();
     let e = busy.clone();
-    mock.expect_fetch_i64().returning(move |_, _| Err(e.clone()));
+    mock.expect_fetch_i64()
+        .returning(move |_, _| Err(e.clone()));
     let e = busy.clone();
     mock.expect_execute().returning(move |_, _| Err(e.clone()));
     mock.expect_commit().never();
