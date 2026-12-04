@@ -1,0 +1,97 @@
+date: 2026-12-03T20:42:06Z
+os: Microsoft Windows NT 10.0.26300.0 / Microsoft Windows 11 Home Single Language
+shell: Windows PowerShell 5.1.26100.10068
+job: 248-follow-up-re-land (issue #425; branch factory/248-follow-up-re-land)
+
+PS> where.exe cargo
+INFO: Could not find files for the given pattern(s).
+exit=1
+
+WINDOWS-GAP: no Rust toolchain on Windows host
+(native cargo cannot run; the command runs in WSL from PowerShell below, as in cr-034-windows.log from job 238.
+ The native Windows run is the windows-latest leg of .github/workflows/ci.yml on the PR.
+ The script /tmp/s248/run.sh holds the command below. cargo Compiling/Checking lines are omitted.)
+
+PS> wsl -d Ubuntu --cd /home/dipen/toolaah-wt/248-follow-up-re-land -- bash -l /tmp/s248/run.sh
+$ cargo test -p toolaah-e2e --locked
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 6.45s
+     Running unittests lib.rs (target/debug/build/toolaah-e2e/1ff7cc1ba8752bab/out/toolaah_e2e-1ff7cc1ba8752bab)
+running 33 tests
+test cr_034_settle_stamp::tests::cr034_h02_sql_binds_only_id_and_pending ... ok
+test cr_034_settle_stamp::tests::cr034_h01_sql_matches_golden ... ok
+test cr_034_settle_stamp::tests::cr034_h03_binds_exact_sql_and_params ... ok
+test cr_034_settle_stamp::tests::cr034_h04_one_row_is_true ... ok
+test cr_034_settle_stamp::tests::cr034_h05_zero_rows_is_false_not_error ... ok
+test cr_034_settle_stamp::tests::cr034_h06_pending_zero_is_internal ... ok
+test cr_034_settle_stamp::tests::cr034_h07_pending_negative_is_internal ... ok
+test cr_034_settle_stamp::tests::cr034_h08_deadline_error_unchanged ... ok
+test cr_034_settle_stamp::tests::cr034_h09_other_errors_unchanged ... ok
+test cr_034_settle_stamp::tests::cr034_h10_one_statement_no_fetch ... ok
+test cr_034_settle_stamp::tests::cr034_h11_second_settle_is_noop ... ok
+test cr_034_settle_stamp::tests::cr034_h12_extreme_values_bound_verbatim ... ok
+test outbound::tests::at_fr_132_a ... ignored, needs `docker compose -f compose.test.yml up -d --wait` first
+test outbound::tests::at_fr_133_a ... ignored, needs `docker compose -f compose.test.yml up -d --wait` first
+test outbound::tests::at_fr_135_a_client ... ignored, needs `docker compose -f compose.test.yml up -d --wait` first
+test outbound::tests::at_fr_135_a_supplier ... ignored, needs `docker compose -f compose.test.yml up -d --wait` first
+test outbound::tests::at_fr_135_b_client ... ignored, needs `docker compose -f compose.test.yml up -d --wait` first
+test outbound::tests::at_fr_135_b_supplier ... ignored, needs `docker compose -f compose.test.yml up -d --wait` first
+test outbound::tests::at_fr_73_a ... ignored, needs `docker compose -f compose.test.yml up -d --wait` first
+test outbound::tests::at_fr_75_b_client ... ignored, needs `docker compose -f compose.test.yml up -d --wait` first
+test outbound::tests::at_fr_75_b_supplier ... ignored, needs `docker compose -f compose.test.yml up -d --wait` first
+test cr_034_settle_stamp::tests::cr034_h14_docs_say_settle_only ... ok
+test outbound::tests::outbound_harness_digits_and_ist ... ok
+test outbound::tests::outbound_harness_fr130_body_check ... ok
+test cr_034_settle_stamp::tests::cr034_h15_handover_never_writes_columns ... ok
+test stack::tests::at_nfr_4_a ... ok
+test outbound::tests::outbound_harness_json ... ok
+test stack::tests::stack_live_health ... ignored, needs `docker compose -f compose.test.yml up -d --wait` first
+test stack::tests::stack_live_up_wait ... ok
+test outbound::tests::outbound_harness_parses_lists ... ok
+test stack::tests::stack_implements_port_against_mock ... ok
+test cr_034_settle_stamp::tests::cr034_h13_hook_called_from_nowhere_yet ... ok
+test stack::tests::stack_errors_typed_zero_writes ... ok
+test result: ok. 23 passed; 0 failed; 10 ignored; 0 measured; 0 filtered out; finished in 0.85s
+   Doc-tests toolaah_e2e
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit=0
+
+$ cargo test -p toolaah-delivery --locked
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 6.73s
+     Running unittests src/lib.rs (target/debug/build/toolaah-delivery/5d74540ff964c6f3/out/toolaah_delivery-5d74540ff964c6f3)
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/extra_short/main.rs (target/debug/build/toolaah-delivery/222dd49895afac53/out/extra_short-222dd49895afac53)
+running 19 tests
+test at_fr_55::extra_short_at_fr_55_a ... ok
+test at_fr_56::extra_short_at_fr_56_a ... ok
+test carry_settle_ask_hook::carry_settle_ask_never_stamps ... ok
+test carry_settle_ask_hook::carry_settle_ask_double_tap_keeps_one ... ok
+test carry_settle_ask_hook::carry_settle_ask_fault_commits_nothing ... ok
+test carry_settle_ask_hook::carry_settle_ask_not_called_off_final_short ... ok
+test carry_settle_ask_hook::carry_settle_ask_opened_on_final_short ... ok
+test carry_settle_ask_hook::carry_settle_ask_opened_on_unpriced_trade ... ok
+test closed_short_stamp::closed_short_stamp_never_run_by_extra_short ... ok
+test closed_short_stamp::closed_short_stamp_not_written_by_handover ... ok
+test closed_short_stamp::settle_stamp_exact_sql_and_params ... ok
+test closed_short_stamp::settle_stamp_error_returned_unchanged ... ok
+test closed_short_stamp::settle_stamp_first_call_commits_stamp_qty_version ... ok
+test closed_short_stamp::settle_stamp_pending_not_positive_is_internal ... ok
+test closed_short_stamp::settle_stamp_rollback_leaves_nothing ... ok
+test closed_short_stamp::settle_stamp_rewrite_rejected ... ok
+test closed_short_stamp::settle_stamp_second_settle_returns_false ... ok
+test port::extra_short_implements_port_against_mock ... ok
+test errors::extra_short_errors_typed_zero_writes ... ok
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/handover/main.rs (target/debug/build/toolaah-delivery/8ddb220cebf6e0bf/out/handover-8ddb220cebf6e0bf)
+running 4 tests
+test at_fr_79::handover_at_fr_79_a ... ok
+test at_fr_80::handover_at_fr_80_a ... ok
+test port::handover_implements_port_against_mock ... ok
+test errors::handover_errors_typed_zero_writes ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+   Doc-tests toolaah_delivery
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit=0
+wsl exit=0
