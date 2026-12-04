@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Stub pg_isready for ops/backup-run/test.sh. Records its argv and environment
+# in $STUB_STATE; fails when $STUB_STATE/not_ready exists.
+set -euo pipefail
+S=${STUB_STATE:?}
+printf 'pg_isready %s\n' "$*" >> "$S/calls.log"
+{ printf -- '--- pg_isready %s\n' "$*"; env; } >> "$S/env.log"
+if [[ -e $S/not_ready ]]; then
+  echo 'stub: no response'
+  exit 2
+fi
+echo 'stub: accepting connections'
