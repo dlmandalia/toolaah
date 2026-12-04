@@ -357,6 +357,9 @@ async fn connect_db(
 
 /// Stand-ins for registry files that do not export `wire` / `spawn` yet (U0.9 seeds). A file's
 /// own `pub fn` shadows these through the inner glob import in [`wire_all`] / [`spawn_all`].
+/// CR-046: allow(dead_code) — once every worker (U2.02) or wire file exports its fn, the
+/// seed is unused until a new registry file lands without one. Do not remove the seeds.
+#[allow(dead_code)]
 mod seed {
     use tokio::task::JoinHandle;
 
