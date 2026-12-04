@@ -74,7 +74,10 @@ async fn delivers(name: &str, method: &str, cfg: &str, want: DeliveryMethod, tar
     };
     assert_eq!(own.calls(), expected, "{want:?}: one call");
     for other in others {
-        assert!(other.calls().is_empty(), "{want:?}: other senders get nothing");
+        assert!(
+            other.calls().is_empty(),
+            "{want:?}: other senders get nothing"
+        );
     }
     db.drop_schema().await;
 }
@@ -152,7 +155,13 @@ async fn port_inactive_vault_is_validation() {
     let Some(db) = test_db("port_inactive").await else {
         return;
     };
-    let id = seed(&db.pool, false, Some("email"), r#"{"to":"a@vault.example"}"#).await;
+    let id = seed(
+        &db.pool,
+        false,
+        Some("email"),
+        r#"{"to":"a@vault.example"}"#,
+    )
+    .await;
     let rig = Rig::new(&db);
 
     let err = rig.port.deliver(pack(id)).await.unwrap_err();

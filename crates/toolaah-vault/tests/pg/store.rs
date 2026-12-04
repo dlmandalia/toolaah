@@ -29,8 +29,14 @@ async fn list_returns_seeded_vaults() {
     let vaults = by_id(store.list().await.unwrap());
 
     assert_eq!(vaults.len(), 2, "sql/0004 seeds two vaults");
-    let ahmedabad = vaults.iter().find(|v| v.name.ends_with("Ahmedabad")).unwrap();
-    let gift = vaults.iter().find(|v| v.name.ends_with("Gift City")).unwrap();
+    let ahmedabad = vaults
+        .iter()
+        .find(|v| v.name.ends_with("Ahmedabad"))
+        .unwrap();
+    let gift = vaults
+        .iter()
+        .find(|v| v.name.ends_with("Gift City"))
+        .unwrap();
     assert!(ahmedabad.active);
     assert!(!gift.active, "Gift City is seeded inactive");
     for v in &vaults {

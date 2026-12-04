@@ -19,6 +19,7 @@ mod store;
 
 use std::str::FromStr;
 use std::sync::{Arc, Mutex, PoisonError};
+use std::time::Duration;
 
 use sqlx::postgres::{PgConnectOptions, PgPoolOptions};
 use sqlx::{AssertSqlSafe, Connection, PgConnection, PgPool};
@@ -75,6 +76,7 @@ pub async fn test_db(name: &str) -> Option<TestDb> {
     .execute(&mut c)
     .await
     .unwrap();
+    c.close().await.unwrap();
     let opts = base.options([("search_path", schema.as_str())]);
     let mut c = PgConnection::connect_with(&opts).await.unwrap();
     let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../contracts/sql");
@@ -85,8 +87,11 @@ pub async fn test_db(name: &str) -> Option<TestDb> {
             .await
             .unwrap();
     }
+    c.close().await.unwrap();
+    // The test DB is shared by every job's DB tests; the 30 s default acquire times out under load.
     let pool = PgPoolOptions::new()
         .max_connections(2)
+        .acquire_timeout(Duration::from_secs(600))
         .connect_with(opts.clone())
         .await
         .unwrap();

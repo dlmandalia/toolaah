@@ -60,7 +60,13 @@ async fn vault_reads_chat() {
     let Some(db) = test_db("lookup_chat").await else {
         return;
     };
-    let id = seed(&db.pool, true, Some("whatsapp"), r#"{"chat":"chat-9","to":null}"#).await;
+    let id = seed(
+        &db.pool,
+        true,
+        Some("whatsapp"),
+        r#"{"chat":"chat-9","to":null}"#,
+    )
+    .await;
     let lookup = PgVaultLookup::new(db.pool.clone());
 
     let record = lookup.vault(id).await.unwrap().unwrap();
