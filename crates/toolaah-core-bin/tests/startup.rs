@@ -36,7 +36,10 @@ async fn at_nfr_19_a() {
         })
     };
     settle().await;
-    assert!(!second.is_finished(), "the second acquire waits for its timeout");
+    assert!(
+        !second.is_finished(),
+        "the second acquire waits for its timeout"
+    );
     clock.advance(Duration::from_millis(199));
     settle().await;
     assert!(!second.is_finished());
@@ -45,7 +48,7 @@ async fn at_nfr_19_a() {
     assert_eq!(err.code, ErrorCode::Busy);
     assert_eq!(err.code.num(), 3004);
     drop(held);
-    acquire(&state.cpu.solver, &*clock, timeout).await.unwrap();
+    let _permit = acquire(&state.cpu.solver, &*clock, timeout).await.unwrap();
 }
 
 #[tokio::test]
@@ -76,7 +79,10 @@ async fn at_nfr_8_a() {
             "stale quorum",
             Box::new(|_, c| c.advance(Duration::from_millis(1001))),
         ),
-        ("not streaming", Box::new(|s, _| s.ready.set_streaming(false))),
+        (
+            "not streaming",
+            Box::new(|s, _| s.ready.set_streaming(false)),
+        ),
         ("lag 51 ms", Box::new(|s, _| s.ready.set_flush_lag_ms(51))),
         ("fenced", Box::new(|s, _| s.ready.set_fenced(true))),
         (
@@ -87,7 +93,11 @@ async fn at_nfr_8_a() {
     ];
     for (name, bad) in cases {
         set_inputs_good(s, &clock);
-        assert_eq!(get(app.addr, "/v1/readyz").await.0, 200, "{name}: good first");
+        assert_eq!(
+            get(app.addr, "/v1/readyz").await.0,
+            200,
+            "{name}: good first"
+        );
         bad(s, &clock);
         let (code, body) = get(app.addr, "/v1/readyz").await;
         assert_eq!(code, 503, "{name}");
@@ -101,7 +111,11 @@ async fn at_nfr_8_a() {
     s.ready.set_standbys_needed(0);
     s.ready.set_streaming(false);
     s.ready.set_flush_lag_ms(10_000);
-    assert_eq!(get(app.addr, "/v1/readyz").await.0, 200, "async: no standby");
+    assert_eq!(
+        get(app.addr, "/v1/readyz").await.0,
+        200,
+        "async: no standby"
+    );
 
     app.stop();
     assert_eq!(app.done.await.unwrap(), 0);
@@ -151,7 +165,10 @@ fn prod_rejects_unset_or_mock_ports() {
     assert!(err.contains("Idem") && err.contains("Read"), "{err}");
 
     assert!(builder("").build(Mode::Prod).is_ok(), "all set, none mock");
-    assert!(builder("Read").build(Mode::Test).is_ok(), "test mode: unset");
+    assert!(
+        builder("Read").build(Mode::Test).is_ok(),
+        "test mode: unset"
+    );
     let mut b = builder("");
     b.mark_mock("Tax");
     assert!(b.build(Mode::Test).is_ok(), "test mode: mock");
@@ -201,9 +218,20 @@ async fn exit_code_db_down_after_30s() {
     let clock = clock();
     let st = startup(clock.clone(), FakeConnector::down(), |_, _| {});
     let start = tokio::spawn(app::start(st));
-    advance(&clock, Duration::from_millis(29_900), Duration::from_millis(500)).await;
+    settle().await;
+    advance(
+        &clock,
+        Duration::from_millis(29_900),
+        Duration::from_millis(500),
+    )
+    .await;
     assert!(!start.is_finished(), "still retrying before 30 s");
-    advance(&clock, Duration::from_millis(200), Duration::from_millis(100)).await;
+    advance(
+        &clock,
+        Duration::from_millis(200),
+        Duration::from_millis(100),
+    )
+    .await;
     eventually(|| start.is_finished()).await;
     match start.await.unwrap() {
         Ok(_) => panic!("started with the DB down"),

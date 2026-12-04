@@ -1,2 +1,609 @@
-//! `AppState` and `StateBuilder`: one port field and setter per port.
-//! Seed created by U0.9; owned by U2.01.
+#![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
+//! M37 `AppState`, `StateBuilder` and `Deps` (04-lld/02-w2-core-bin §0-1; 04-lld/02-shared-files §1;
+//! 04-lld/02-w2-wiring §1).
+//!
+//! - **Port slots.** One `Option<Arc<dyn Port>>` slot and one `set_<port>` setter per trait in
+//!   `toolaah_ports::MODULE_PORTS`, except `Db` (held as `db`), `SiteConfig` (start-up only), the
+//!   marker traits `Api`, `Prompts`, `Ui`, `Deploy`, `Ops`, `E2e`, and `WaBridge` (the Node
+//!   bridge's view of core). [`PORTS`] lists the slots. Wire files (`wire/<res>.rs`) call the
+//!   setters from `pub fn wire(b: &mut StateBuilder, d: &Deps)`.
+//! - **Prod and test.** [`StateBuilder::build`] in [`Mode::Prod`] refuses any slot that is unset or
+//!   marked mock with exit 4 and lists every such port; [`Mode::Test`] accepts both.
+//! - **Readiness.** `ready()` holds only when db is ok, the last good quorum read is at most 1 s old
+//!   on `Clock`, with standbys needed >= 1 the standby is streaming with flush lag <= 50 ms, the node
+//!   is not fenced, no worker is unhealthy and the `ack` slot is filled. Nothing degrades
+//!   "not ready" to ready.
+//! - **`ack` / `sse`.** [`AckGate`] and [`SseHub`] live in set-once slots that U2.02's workers fill
+//!   in `spawn`. While `ack` is empty a wait is 3001 `QUORUM_LOST`; while `sse` is empty a publish
+//!   is dropped.
+//! - **CPU permits.** `cpu.solver` and `cpu.render` are `Semaphore(1)`; [`acquire`] waits at most the
+//!   per-op timeout on `Clock`, then 3004 `BUSY`.
+//! - **Shutdown (A27).** Cancellable AI/parse tasks run on one path and detached COMMITs on another.
+//!   On cancel, each claim task returns its `(key, attempt_id)`; the shutdown path collects at most
+//!   64 of them for `Idem::release_own`. No per-request field or registry exists for this.
+//!
+//! `AppState` is built once and is `Clone`; after `build` it is read-only apart from atomics, the
+//! set-once `ack`/`sse` slots and the task sets.
+// The port `Error` is >= 256 bytes by design (04-lld/00-error-codes §1); allowed here as in the ports crate.
+#![allow(clippy::result_large_err)]
+
+use std::fmt;
+use std::future::Future;
+use std::pin::Pin;
+use std::sync::atomic::{AtomicBool, AtomicU8, AtomicU32, AtomicU64, Ordering};
+use std::sync::{Arc, Mutex, OnceLock, PoisonError};
+use std::time::Duration;
+
+use tokio::sync::{Semaphore, SemaphorePermit, watch};
+use tokio::task::JoinSet;
+use toolaah_clock::Clock;
+use toolaah_ports::{
+    AiAdapter, AliasMatcher, AllocEngine, AllocService, Asks, Db, DeliveryService, DoService,
+    DocStore, Error, ErrorCode, ExcessLedger, Idem, Ingest, Ledger, Metrics, Mono, NoteService,
+    Notify, Outbox, PartyService, Pricing, Read, Recon, Render, Series, Settings, SettleService,
+    Sheet, StockService, Tax, TemplateStore, TradeService, Units, VaultDelivery, WaFlow, WaParse,
+};
+
+/// Boxed `Send` future returned by the object-safe traits here (`async-trait` is a dev-dep only).
+pub type BoxFut<'a, T> = Pin<Box<dyn Future<Output = Result<T, Error>> + Send + 'a>>;
+
+/// Oldest quorum read that still counts as fresh (04-lld/02-w2-core-bin §1).
+pub const QUORUM_FRESH: Duration = Duration::from_secs(1);
+/// Largest standby flush lag that is still ready (04-lld/02-w2-core-bin §1).
+pub const MAX_FLUSH_LAG_MS: u64 = 50;
+/// Cap on the `(key, attempt_id)` pairs passed to `Idem::release_own` (A27).
+pub const MAX_RELEASE_PAIRS: usize = 64;
+
+/// Library run mode: the binary is always `Prod`; tests start the app in `Test`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Mode {
+    /// Every port slot must be set with a real impl.
+    Prod,
+    /// Slots may stay unset or mocked.
+    Test,
+}
+
+/// A start-up step failed: the process exit code (2 config, 3 secrets, 4 wiring, 5 DB) and why.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct StartError {
+    code: u8,
+    msg: String,
+}
+
+impl StartError {
+    /// A failure with exit `code`.
+    pub fn new(code: u8, msg: impl Into<String>) -> StartError {
+        StartError {
+            code,
+            msg: msg.into(),
+        }
+    }
+
+    /// The process exit code.
+    pub fn exit_code(&self) -> u8 {
+        self.code
+    }
+}
+
+impl fmt::Display for StartError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(&self.msg)
+    }
+}
+
+impl std::error::Error for StartError {}
+
+/// What wire files build their impls from (04-lld/02-w2-wiring §1).
+#[derive(Clone)]
+pub struct Deps {
+    /// M01 database.
+    pub db: Arc<dyn Db>,
+    /// The only time source.
+    pub clock: Arc<dyn Clock>,
+    /// M04 settings snapshot.
+    pub settings: Arc<dyn Settings>,
+    /// M21 outbox.
+    pub outbox: Arc<dyn Outbox>,
+    /// M02 ledger.
+    pub ledger: Arc<dyn Ledger>,
+}
+
+/// The settings, outbox and ledger impls `Deps` is built from.
+#[derive(Clone)]
+pub struct DepPorts {
+    /// M04 settings snapshot.
+    pub settings: Arc<dyn Settings>,
+    /// M21 outbox.
+    pub outbox: Arc<dyn Outbox>,
+    /// M02 ledger.
+    pub ledger: Arc<dyn Ledger>,
+}
+
+/// Unclean-restart probe read on the mon connection (ADR-018).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct FenceProbe {
+    /// `default_transaction_read_only` is on.
+    pub read_only: bool,
+    /// WAL end LSN of this node.
+    pub wal_end: u64,
+    /// Highest standby flush LSN, `None` with no standby connected.
+    pub standby_flush: Option<u64>,
+}
+
+/// The node is fenced when it is read-only and its WAL end is behind the highest standby flush.
+pub fn fenced(p: &FenceProbe) -> bool {
+    p.read_only && p.standby_flush.is_some_and(|flush| p.wal_end < flush)
+}
+
+/// One `pg_stat_replication` row.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Standby {
+    /// `application_name`.
+    pub name: String,
+    /// `state = 'streaming'`.
+    pub streaming: bool,
+    /// `flush_lsn`.
+    pub flush_lsn: u64,
+    /// `flush_lag` in ms, `None` when idle.
+    pub flush_lag_ms: Option<u64>,
+}
+
+/// The dedicated non-pool `toolaah_mon` connection: the only path to `pg_stat_replication`.
+pub trait Mon: Send + Sync {
+    /// Read-only flag, WAL end and highest standby flush (ADR-018).
+    fn fence_probe(&self) -> BoxFut<'_, FenceProbe>;
+    /// `pg_current_wal_lsn()`.
+    fn current_wal_lsn(&self) -> BoxFut<'_, u64>;
+    /// `pg_stat_replication` rows.
+    fn standbys(&self) -> BoxFut<'_, Vec<Standby>>;
+}
+
+/// Startup/UNKNOWN ack gate (M2): waits until enough standbys flushed `lsn`. Filled by U2.02.
+pub trait AckGate: Send + Sync {
+    /// Resolves once `lsn` is flushed on the standbys `db.sync_mode` needs; 3001 when stale.
+    fn wait(&self, lsn: u64) -> BoxFut<'_, ()>;
+}
+
+/// SSE fan-out hub. Filled by U2.02.
+pub trait SseHub: Send + Sync {
+    /// Sends `event` with `data` to subscribers of `topic`; a full client is dropped.
+    fn publish(&self, topic: &str, event: &str, data: &str);
+}
+
+/// Readiness inputs as atomics; `ack_gate` and the supervisors update them (04-lld/02-w2-standby §6).
+#[derive(Debug, Default)]
+pub struct Readiness {
+    db_ok: AtomicBool,
+    /// Monotonic micros + 1 of the last good quorum read; 0 = never.
+    quorum_at: AtomicU64,
+    streaming: AtomicBool,
+    flush_lag_ms: AtomicU64,
+    standbys_needed: AtomicU8,
+    fenced: AtomicBool,
+    unhealthy_workers: AtomicU32,
+}
+
+impl Readiness {
+    /// DB reachable.
+    pub fn set_db_ok(&self, ok: bool) {
+        self.db_ok.store(ok, Ordering::Relaxed);
+    }
+
+    /// A quorum read succeeded at `at` on `Clock`.
+    pub fn set_quorum_ok_at(&self, at: Mono) {
+        let micros = u64::try_from(at.as_duration().as_micros()).unwrap_or(u64::MAX - 1);
+        self.quorum_at.store(micros + 1, Ordering::Relaxed);
+    }
+
+    /// The `vps` standby is streaming.
+    pub fn set_streaming(&self, streaming: bool) {
+        self.streaming.store(streaming, Ordering::Relaxed);
+    }
+
+    /// Standby flush lag in ms.
+    pub fn set_flush_lag_ms(&self, ms: u64) {
+        self.flush_lag_ms.store(ms, Ordering::Relaxed);
+    }
+
+    /// Standbys `db.sync_mode` needs (0 for `async`).
+    pub fn set_standbys_needed(&self, n: u8) {
+        self.standbys_needed.store(n, Ordering::Relaxed);
+    }
+
+    /// Unclean-restart fence (ADR-018).
+    pub fn set_fenced(&self, fenced: bool) {
+        self.fenced.store(fenced, Ordering::Relaxed);
+    }
+
+    /// Whether the node is fenced.
+    pub fn fenced(&self) -> bool {
+        self.fenced.load(Ordering::Relaxed)
+    }
+
+    /// Workers that have not had a clean tick since their last panic.
+    pub fn set_unhealthy_workers(&self, n: u32) {
+        self.unhealthy_workers.store(n, Ordering::Relaxed);
+    }
+
+    /// The readiness rule at `now`, given whether the `ack` slot is filled.
+    pub fn ready(&self, now: Mono, ack_set: bool) -> bool {
+        let quorum_at = self.quorum_at.load(Ordering::Relaxed);
+        let fresh = quorum_at != 0 && {
+            let at = Duration::from_micros(quorum_at - 1);
+            now.as_duration().saturating_sub(at) <= QUORUM_FRESH
+        };
+        let standby_ok = self.standbys_needed.load(Ordering::Relaxed) == 0
+            || (self.streaming.load(Ordering::Relaxed)
+                && self.flush_lag_ms.load(Ordering::Relaxed) <= MAX_FLUSH_LAG_MS);
+        self.db_ok.load(Ordering::Relaxed)
+            && fresh
+            && standby_ok
+            && !self.fenced()
+            && self.unhealthy_workers.load(Ordering::Relaxed) == 0
+            && ack_set
+    }
+}
+
+/// CPU permits around `spawn_blocking`: `solver` (M11) and `render` (M15 + M28 parse).
+#[derive(Debug)]
+pub struct Cpu {
+    /// M11 solver.
+    pub solver: Semaphore,
+    /// M15 render and M28 parse requests.
+    pub render: Semaphore,
+}
+
+impl Default for Cpu {
+    fn default() -> Cpu {
+        Cpu {
+            solver: Semaphore::new(1),
+            render: Semaphore::new(1),
+        }
+    }
+}
+
+/// Takes a permit from `sem`, waiting at most `timeout` on `clock`; 3004 `BUSY` past it.
+pub async fn acquire<'a>(
+    sem: &'a Semaphore,
+    clock: &dyn Clock,
+    timeout: Duration,
+) -> Result<SemaphorePermit<'a>, Error> {
+    let now = clock.monotonic();
+    let until = now.checked_add(timeout).unwrap_or(now);
+    tokio::select! {
+        permit = sem.acquire() => permit.map_err(|_| Error::new(ErrorCode::Busy, "cpu permits closed")),
+        () = clock.sleep_until(until) => Err(Error::new(
+            ErrorCode::Busy,
+            format!("cpu permit not free within {} ms", timeout.as_millis()),
+        )),
+    }
+}
+
+/// Cloneable shutdown signal a worker can poll (`is_set`) and await (`wait`).
+#[derive(Clone, Debug)]
+pub struct Shutdown {
+    rx: watch::Receiver<bool>,
+}
+
+impl Shutdown {
+    /// A new signal and its sender.
+    fn channel() -> (Arc<watch::Sender<bool>>, Shutdown) {
+        let (tx, rx) = watch::channel(false);
+        (Arc::new(tx), Shutdown { rx })
+    }
+
+    /// Whether shutdown has started.
+    pub fn is_set(&self) -> bool {
+        *self.rx.borrow()
+    }
+
+    /// Resolves once shutdown has started.
+    pub async fn wait(&self) {
+        let mut rx = self.rx.clone();
+        // A dropped sender also ends the wait.
+        let _ = rx.wait_for(|set| *set).await;
+    }
+}
+
+/// The two task paths shutdown treats differently.
+#[derive(Debug)]
+struct Tasks {
+    cancel_tx: Arc<watch::Sender<bool>>,
+    cancel: Shutdown,
+    claims: Mutex<JoinSet<Option<(String, i32)>>>,
+    commits: Mutex<JoinSet<()>>,
+}
+
+macro_rules! ports {
+    ($($field:ident, $setter:ident: $Trait:ident;)*) => {
+        /// Port slot names, in `MODULE_PORTS` order.
+        pub const PORTS: &[&str] = &[$(stringify!($Trait)),*];
+
+        /// One slot per port; `None` until a wire file sets it.
+        #[derive(Clone, Default)]
+        pub struct Ports {
+            $(
+                #[doc = concat!("`", stringify!($Trait), "` slot.")]
+                pub $field: Option<Arc<dyn $Trait>>,
+            )*
+        }
+
+        impl Ports {
+            /// Names of the slots still unset.
+            fn unset(&self) -> Vec<&'static str> {
+                let mut names = Vec::new();
+                $(if self.$field.is_none() {
+                    names.push(stringify!($Trait));
+                })*
+                names
+            }
+        }
+
+        impl StateBuilder {
+            $(
+                #[doc = concat!("Sets the `", stringify!($Trait), "` slot.")]
+                pub fn $setter(&mut self, port: Arc<dyn $Trait>) -> &mut StateBuilder {
+                    self.ports.$field = Some(port);
+                    self
+                }
+            )*
+        }
+    };
+}
+
+ports! {
+    ledger, set_ledger: Ledger;
+    idem, set_idem: Idem;
+    settings, set_settings: Settings;
+    party_service, set_party_service: PartyService;
+    alias_matcher, set_alias_matcher: AliasMatcher;
+    units, set_units: Units;
+    pricing, set_pricing: Pricing;
+    tax, set_tax: Tax;
+    trade_service, set_trade_service: TradeService;
+    stock_service, set_stock_service: StockService;
+    alloc_engine, set_alloc_engine: AllocEngine;
+    alloc_service, set_alloc_service: AllocService;
+    excess_ledger, set_excess_ledger: ExcessLedger;
+    doc_store, set_doc_store: DocStore;
+    series, set_series: Series;
+    render, set_render: Render;
+    do_service, set_do_service: DoService;
+    vault_delivery, set_vault_delivery: VaultDelivery;
+    template_store, set_template_store: TemplateStore;
+    delivery_service, set_delivery_service: DeliveryService;
+    recon, set_recon: Recon;
+    asks, set_asks: Asks;
+    outbox, set_outbox: Outbox;
+    notify, set_notify: Notify;
+    wa_parse, set_wa_parse: WaParse;
+    wa_flow, set_wa_flow: WaFlow;
+    read, set_read: Read;
+    sheet, set_sheet: Sheet;
+    ingest, set_ingest: Ingest;
+    ai_adapter, set_ai_adapter: AiAdapter;
+    metrics, set_metrics: Metrics;
+    note_service, set_note_service: NoteService;
+    settle_service, set_settle_service: SettleService;
+}
+
+/// Collects the port slots, then `build`s the one `AppState`.
+pub struct StateBuilder {
+    ports: Ports,
+    mocks: Vec<&'static str>,
+    clock: Arc<dyn Clock>,
+    db: Arc<dyn Db>,
+    mon: Arc<dyn Mon>,
+}
+
+impl StateBuilder {
+    /// A builder with every slot unset.
+    pub fn new(clock: Arc<dyn Clock>, db: Arc<dyn Db>, mon: Arc<dyn Mon>) -> StateBuilder {
+        StateBuilder {
+            ports: Ports::default(),
+            mocks: Vec::new(),
+            clock,
+            db,
+            mon,
+        }
+    }
+
+    /// Marks slot `port` (a [`PORTS`] name) as a mock; prod refuses it.
+    pub fn mark_mock(&mut self, port: &'static str) -> &mut StateBuilder {
+        if !self.mocks.contains(&port) {
+            self.mocks.push(port);
+        }
+        self
+    }
+
+    /// The state; in prod, exit 4 listing every unset or mock port.
+    pub fn build(self, mode: Mode) -> Result<AppState, StartError> {
+        if mode == Mode::Prod {
+            let mut bad: Vec<String> = self
+                .ports
+                .unset()
+                .into_iter()
+                .map(|p| format!("{p} (unset)"))
+                .collect();
+            bad.extend(self.mocks.iter().map(|p| format!("{p} (mock)")));
+            if !bad.is_empty() {
+                return Err(StartError::new(
+                    4,
+                    format!("prod needs a real impl for every port: {}", bad.join(", ")),
+                ));
+            }
+        }
+        let (shutdown_tx, shutdown) = Shutdown::channel();
+        let (cancel_tx, cancel) = Shutdown::channel();
+        Ok(AppState {
+            ports: Arc::new(self.ports),
+            clock: self.clock,
+            db: self.db,
+            mon: self.mon,
+            cpu: Arc::new(Cpu::default()),
+            ready: Arc::new(Readiness::default()),
+            ack: Arc::new(OnceLock::new()),
+            sse: Arc::new(OnceLock::new()),
+            startup_l0: Arc::new(AtomicU64::new(0)),
+            shutdown_tx,
+            shutdown,
+            tasks: Arc::new(Tasks {
+                cancel_tx,
+                cancel,
+                claims: Mutex::new(JoinSet::new()),
+                commits: Mutex::new(JoinSet::new()),
+            }),
+        })
+    }
+}
+
+/// Everything the app shares: ports, clock, db, mon handle, permits, readiness, `ack`, `sse`.
+#[derive(Clone)]
+pub struct AppState {
+    /// Port slots as wired.
+    pub ports: Arc<Ports>,
+    /// The only time source.
+    pub clock: Arc<dyn Clock>,
+    /// M01 database.
+    pub db: Arc<dyn Db>,
+    /// Dedicated `toolaah_mon` connection.
+    pub mon: Arc<dyn Mon>,
+    /// CPU permits.
+    pub cpu: Arc<Cpu>,
+    /// Readiness inputs.
+    pub ready: Arc<Readiness>,
+    ack: Arc<OnceLock<Arc<dyn AckGate>>>,
+    sse: Arc<OnceLock<Arc<dyn SseHub>>>,
+    startup_l0: Arc<AtomicU64>,
+    shutdown_tx: Arc<watch::Sender<bool>>,
+    shutdown: Shutdown,
+    tasks: Arc<Tasks>,
+}
+
+impl AppState {
+    /// Fills the `ack` slot once; `false` if it was already set.
+    pub fn set_ack(&self, gate: Arc<dyn AckGate>) -> bool {
+        self.ack.set(gate).is_ok()
+    }
+
+    /// Fills the `sse` slot once; `false` if it was already set.
+    pub fn set_sse(&self, hub: Arc<dyn SseHub>) -> bool {
+        self.sse.set(hub).is_ok()
+    }
+
+    /// Waits on the ack gate; 3001 while the slot is empty.
+    pub async fn ack_wait(&self, lsn: u64) -> Result<(), Error> {
+        match self.ack.get() {
+            Some(gate) => gate.wait(lsn).await,
+            None => Err(Error::new(ErrorCode::QuorumLost, "ack gate not running")),
+        }
+    }
+
+    /// Publishes on the SSE hub; dropped while the slot is empty.
+    pub fn publish(&self, topic: &str, event: &str, data: &str) {
+        if let Some(hub) = self.sse.get() {
+            hub.publish(topic, event, data);
+        }
+    }
+
+    /// The readiness rule now.
+    pub fn is_ready(&self) -> bool {
+        self.ready
+            .ready(self.clock.monotonic(), self.ack.get().is_some())
+    }
+
+    /// Records the startup ack L0 (`pg_current_wal_lsn()` at step 8).
+    pub fn set_startup_l0(&self, lsn: u64) {
+        self.startup_l0.store(lsn, Ordering::Relaxed);
+    }
+
+    /// The startup ack L0 for the ack gate.
+    pub fn startup_l0(&self) -> u64 {
+        self.startup_l0.load(Ordering::Relaxed)
+    }
+
+    /// The signal workers get in `spawn`.
+    pub fn shutdown(&self) -> Shutdown {
+        self.shutdown.clone()
+    }
+
+    /// Starts shutdown (SIGTERM, Ctrl-C, or a test).
+    pub fn trigger_shutdown(&self) {
+        self.shutdown_tx.send_replace(true);
+    }
+
+    /// Runs AI/parse `work` on the cancel path. On shutdown it is dropped at its next await and
+    /// returns `claim`, its `(key, attempt_id)`, for `Idem::release_own`. Hand the COMMIT itself to
+    /// [`AppState::spawn_commit`]: a task inside COMMIT is never cancelled.
+    pub fn spawn_cancellable<F>(&self, claim: Option<(String, i32)>, work: F)
+    where
+        F: Future<Output = ()> + Send + 'static,
+    {
+        let cancel = self.tasks.cancel.clone();
+        let mut set = lock(&self.tasks.claims);
+        while set.try_join_next().is_some() {}
+        set.spawn(async move {
+            tokio::select! {
+                () = work => None,
+                () = cancel.wait() => claim,
+            }
+        });
+    }
+
+    /// Runs a detached COMMIT; shutdown waits for it (at most 20 s) and never cancels it.
+    pub fn spawn_commit<F>(&self, commit: F)
+    where
+        F: Future<Output = ()> + Send + 'static,
+    {
+        let mut set = lock(&self.tasks.commits);
+        while set.try_join_next().is_some() {}
+        set.spawn(commit);
+    }
+
+    /// Cancels the AI/parse tasks and collects the claims they held, at most
+    /// [`MAX_RELEASE_PAIRS`], until `deadline` on `Clock`.
+    pub async fn cancel_tasks(&self, deadline: Mono) -> Vec<(String, i32)> {
+        self.tasks.cancel_tx.send_replace(true);
+        let mut set = std::mem::take(&mut *lock(&self.tasks.claims));
+        let mut pairs = Vec::new();
+        let sleep = self.clock.sleep_until(deadline);
+        tokio::pin!(sleep);
+        loop {
+            tokio::select! {
+                next = set.join_next() => match next {
+                    Some(Ok(Some(pair))) if pairs.len() < MAX_RELEASE_PAIRS => pairs.push(pair),
+                    Some(_) => {}
+                    None => break,
+                },
+                () = &mut sleep => {
+                    set.detach_all();
+                    break;
+                }
+            }
+        }
+        pairs
+    }
+
+    /// Waits for the detached COMMITs until `deadline` on `Clock`; any still running is left to
+    /// finish on its own, never aborted. `true` when all finished.
+    pub async fn await_commits(&self, deadline: Mono) -> bool {
+        let mut set = std::mem::take(&mut *lock(&self.tasks.commits));
+        let sleep = self.clock.sleep_until(deadline);
+        tokio::pin!(sleep);
+        loop {
+            tokio::select! {
+                next = set.join_next() => if next.is_none() {
+                    return true;
+                },
+                () = &mut sleep => {
+                    set.detach_all();
+                    return false;
+                }
+            }
+        }
+    }
+}
+
+fn lock<T>(m: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
+    m.lock().unwrap_or_else(PoisonError::into_inner)
+}

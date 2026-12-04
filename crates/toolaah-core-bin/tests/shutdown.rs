@@ -1,6 +1,8 @@
 //! U2.01 shutdown (04-lld/02-w2-core-bin §1, A27): stop accept, cancel AI/parse tasks, drain
 //! HTTP <= 10 s, await detached COMMITs <= 20 s, `Idem::release_own(pairs)`, exit 0; and the
 //! `release_own` SQL fence on a real database.
+// The port `Error` is >= 256 bytes by design (04-lld/00-error-codes §1); mock closures return it.
+#![allow(clippy::result_large_err)]
 
 mod common;
 
@@ -89,7 +91,10 @@ async fn shutdown_order() {
     assert_eq!(app.done.await.unwrap(), 0);
     assert_eq!(*log.lock().unwrap(), ["commit", "release"]);
     assert_eq!(*pairs.lock().unwrap(), [("k1".to_string(), 7)]);
-    assert!(cancelled.lock().unwrap().is_empty(), "the task was cancelled");
+    assert!(
+        cancelled.lock().unwrap().is_empty(),
+        "the task was cancelled"
+    );
 }
 
 #[tokio::test]
@@ -117,14 +122,34 @@ async fn shutdown_caps() {
         tokio::spawn(async move { app::graceful_stop(&state, http).await })
     };
     settle().await;
-    advance(&clock, Duration::from_millis(9_900), Duration::from_millis(100)).await;
+    advance(
+        &clock,
+        Duration::from_millis(9_900),
+        Duration::from_millis(100),
+    )
+    .await;
     assert!(!stop.is_finished(), "drain runs until 10 s");
     // 10 s drain cap, then the 20 s COMMIT cap.
-    advance(&clock, Duration::from_millis(100), Duration::from_millis(100)).await;
-    advance(&clock, Duration::from_millis(19_900), Duration::from_millis(100)).await;
+    advance(
+        &clock,
+        Duration::from_millis(100),
+        Duration::from_millis(100),
+    )
+    .await;
+    advance(
+        &clock,
+        Duration::from_millis(19_900),
+        Duration::from_millis(100),
+    )
+    .await;
     assert!(!stop.is_finished(), "COMMIT wait runs until 20 s");
     assert!(log.lock().unwrap().is_empty());
-    advance(&clock, Duration::from_millis(100), Duration::from_millis(100)).await;
+    advance(
+        &clock,
+        Duration::from_millis(100),
+        Duration::from_millis(100),
+    )
+    .await;
     eventually(|| stop.is_finished()).await;
     assert_eq!(stop.await.unwrap(), 0);
     assert_eq!(*log.lock().unwrap(), ["release"]);
@@ -231,7 +256,11 @@ async fn release_own_sql_fence() {
     .execute(&mut c)
     .await
     .unwrap();
-    let (b0, c0, d0) = (row(&mut c, "b").await, row(&mut c, "c").await, row(&mut c, "d").await);
+    let (b0, c0, d0) = (
+        row(&mut c, "b").await,
+        row(&mut c, "c").await,
+        row(&mut c, "d").await,
+    );
 
     // (d) is locked by another open transaction, like a detached COMMIT.
     let mut locker = db.connect().await;

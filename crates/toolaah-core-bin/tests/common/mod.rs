@@ -193,11 +193,7 @@ pub async fn spawn_app(st: Startup) -> TestApp {
 
 /// A test-mode state with no server: `MockDb`, a healthy mon and the api mocks.
 pub fn test_state(clock: Arc<FakeClock>) -> AppState {
-    let mut b = StateBuilder::new(
-        clock,
-        Arc::new(MockDb::new()),
-        Arc::new(FakeMon::healthy()),
-    );
+    let mut b = StateBuilder::new(clock, Arc::new(MockDb::new()), Arc::new(FakeMon::healthy()));
     b.set_read(Arc::new(MockRead::new()));
     match b.build(Mode::Test) {
         Ok(s) => s,
