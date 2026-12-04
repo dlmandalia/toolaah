@@ -1,0 +1,267 @@
+date: 2026-12-04T12:34:40Z
+os: Microsoft Windows [Version 10.0.26300.10075]
+git: git version 2.54.0.windows.1, checkout d32648d, core.autocrlf=true (fresh shallow Windows git clone of the branch from C:\toolaah into C:\Users\dipen\AppData\Local\Temp\u227-win)
+cargo host: no Windows-native cargo on this host, so cargo runs in WSL2 launched from the Windows host
+  (cmd.exe -> wsl.exe -d Ubuntu) against the fresh Windows clone with CRLF files. PowerShell interop was
+  unresponsive under host load during this run, so cmd.exe launched the same commands.
+
+$ file crates/toolaah-notes/src/settle.rs crates/toolaah-notes/tests/settle.rs crates/toolaah-notes/tests/lock_order.rs
+crates/toolaah-notes/src/settle.rs:       Unicode text, UTF-8 text, with CRLF line terminators
+crates/toolaah-notes/tests/settle.rs:     C source, Unicode text, UTF-8 text, with CRLF line terminators
+crates/toolaah-notes/tests/lock_order.rs: C source, Unicode text, UTF-8 text, with CRLF line terminators
+
+$ cargo test -p toolaah-notes --locked
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4m 02s
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/197/debug/build/toolaah-notes/da255a59037cdfd3/out/toolaah_notes-da255a59037cdfd3)
+
+running 1 test
+test tests::notes_crate_and_0200_0201_apply ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/calc.rs (/home/dipen/.cargo-target/197/debug/build/toolaah-notes/6371156311f25ee1/out/calc-6371156311f25ee1)
+
+running 11 tests
+test at_fr_126_a ... ok
+test at_fr_129_a ... ok
+test calc_port_delegates_to_settle ... ok
+test at_fr_127_f ... ok
+test gc16_calc_35455_receivable ... ok
+test at_fr_126_f ... ok
+test at_fr_127_e ... ok
+test diff_zero_no_note ... ok
+test overflow_is_an_error ... ok
+test cn_half_rupee_rounds_away_from_zero ... ok
+test rounds_to_zero_no_note ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/lock_order.rs (/home/dipen/.cargo-target/197/debug/build/toolaah-notes/2564dd319e6df3f5/out/lock_order-2564dd319e6df3f5)
+
+running 3 tests
+test same_table_rows_ascend_and_relock_is_noop ... ok
+test lock_order_confirm_edit_cancel ... ok
+test canonical_list_keeps_w0_order ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/note.rs (/home/dipen/.cargo-target/197/debug/build/toolaah-notes/f2fc005235662dae/out/note-f2fc005235662dae)
+
+running 37 tests
+test at_fr_127_c_cn_and_dn_total_equals_amount ... ok
+test at_fr_127_b_cn_numbered_from_cn_series ... ok
+test at_fr_127_d_i_cn_dn_independent_series ... ok
+test at_fr_127_d_ii_bad_seed_is_validation ... ok
+test at_fr_127_d_ii_seed_77_gives_78 ... ok
+test at_fr_127_a_dn_all_14_fields_next_number ... ok
+test at_fr_127_d_iii_fy_label_table ... ok
+test at_fr_127_d_iii_fy_rollover_31_mar_1_apr ... ok
+test at_fr_127_d_iv_two_issuers_independent ... ok
+test at_fr_127_d_v_cancel_burns_never_reused ... ok
+test at_fr_127_d_vi_custom_number_format ... ok
+test at_fr_127_d_table_series_invariants ... ok
+test at_fr_127_d_vi_format_without_n_is_validation ... ok
+test at_fr_127_f_minus_1000_50_is_minus_1001_cn ... ok
+test at_fr_127_d_vii_only_cn_dn_series_touched ... ok
+test at_fr_127_e_half_up_to_rupee_with_round_off ... ok
+test cancel_then_edit_is_2001_with_no_new_rows ... ok
+test cr_043_duplicate_some_settlement_issued_is_rejected ... ok
+test cr_043_settlement_id_copied_through ... ok
+test cr_043_two_null_settlement_issued_notes_both_insert ... ok
+test edit_stale_version_is_2001_and_changes_nothing ... ok
+test cancel_stale_version_is_2001 ... ok
+test edit_unknown_note_is_not_found ... ok
+test cancel_twice_is_2001_with_no_new_rows ... ok
+test issuer_no_invoice_uses_default_issuer ... ok
+test at_fr_129_a_no_gst_no_tds_line ... ok
+test cancel_supersedes_then_reversal_then_burn ... ok
+test issuer_invoice_issuer_x_series ... ok
+test issue_system_source_is_validation ... ok
+test issuer_missing_default_is_1001_no_write ... ok
+test cr_043_public_series_seam ... ok
+test issuer_unparsable_default_is_1001 ... ok
+test rollback_after_advance_keeps_next_no ... ok
+test port_get_list_edit_cancel ... ok
+test edit_supersedes_first_then_issues_rn ... ok
+test rollback_on_tx_drop_leaves_no_gap ... ok
+test zero_amount_is_no_note_and_writes_nothing ... ok
+
+test result: ok. 37 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/note_settlement_nullable.rs (/home/dipen/.cargo-target/197/debug/build/toolaah-notes/54baa878eff29e4f/out/note_settlement_nullable-54baa878eff29e4f)
+
+running 2 tests
+test cr_043_0214_header_names_cr_and_m8 ... ok
+test cr_043_0214_drops_not_null_only ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/settle.rs (/home/dipen/.cargo-target/197/debug/build/toolaah-notes/9d208c435ce5645c/out/settle-9d208c435ce5645c)
+
+running 18 tests
+test at_fr_126_d ... ok
+test at_fr_126_c ... ok
+test at_fr_126_b ... ok
+test at_fr_126_e ... ok
+test at_fr_128_a ... ok
+test below_delivered_is_2005_with_zero_writes ... ok
+test at_fr_126_a ... ok
+test c2_cas_fail_gives_2010_and_no_new_ask ... ok
+test expired_ask_answer_writes_nothing ... ok
+test failed_claim_writes_nothing ... ok
+test negative_diff_issues_cn ... ok
+test qty_cut_opens_ask_only ... ok
+test diff_zero_settles_without_note ... ok
+test c2_version_mismatch_opens_new_ask ... ok
+test settle_dup_key_conflict_is_2009_no_number ... ok
+test replay_and_second_answer_return_stored_result ... ok
+test at_fr_128_b ... ok
+test settlement_get_and_list ... ok
+
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Doc-tests toolaah_notes
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+exit: 0
+
+$ cargo check --workspace --locked
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+warning: unused dependency `tokio`
+  --> crates/toolaah-alloc/Cargo.toml:12:1
+   |
+12 | tokio = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `tokio`
+warning: `toolaah-alloc` (manifest) generated 1 warning
+warning: unused dependency `toolaah-alloc`
+  --> crates/toolaah-core-bin/Cargo.toml:30:1
+   |
+30 | toolaah-alloc = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `toolaah-alloc`
+warning: unused dependency `toolaah-delivery`
+  --> crates/toolaah-core-bin/Cargo.toml:36:1
+   |
+36 | toolaah-delivery = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-delivery`
+warning: unused dependency `toolaah-do`
+  --> crates/toolaah-core-bin/Cargo.toml:32:1
+   |
+32 | toolaah-do = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-do`
+warning: unused dependency `toolaah-docs`
+  --> crates/toolaah-core-bin/Cargo.toml:33:1
+   |
+33 | toolaah-docs = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-docs`
+warning: unused dependency `toolaah-excess`
+  --> crates/toolaah-core-bin/Cargo.toml:31:1
+   |
+31 | toolaah-excess = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-excess`
+warning: unused dependency `toolaah-pricing`
+  --> crates/toolaah-core-bin/Cargo.toml:26:1
+   |
+26 | toolaah-pricing = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-pricing`
+warning: unused dependency `toolaah-stock`
+  --> crates/toolaah-core-bin/Cargo.toml:28:1
+   |
+28 | toolaah-stock = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-stock`
+warning: unused dependency `toolaah-trade`
+  --> crates/toolaah-core-bin/Cargo.toml:24:1
+   |
+24 | toolaah-trade = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-trade`
+warning: `toolaah-core-bin` (manifest) generated 8 warnings
+warning: unused dependency `arrayvec`
+  --> crates/toolaah-excess/Cargo.toml:11:1
+   |
+11 | arrayvec = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `arrayvec`
+warning: `toolaah-excess` (manifest) generated 1 warning
+warning: unused dependency `tokio`
+  --> crates/toolaah-idem/Cargo.toml:12:1
+   |
+12 | tokio = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `tokio`
+warning: `toolaah-idem` (manifest) generated 1 warning
+warning: unused dependency `arrayvec`
+  --> crates/toolaah-pricing/Cargo.toml:10:1
+   |
+10 | arrayvec = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `arrayvec`
+warning: `toolaah-pricing` (manifest) generated 1 warning
+warning: unused dependency `bumpalo`
+  --> crates/toolaah-trade/Cargo.toml:11:1
+   |
+11 | bumpalo = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `bumpalo`
+warning: `toolaah-trade` (manifest) generated 1 warning
+warning: unused dependency `arrayvec`
+  --> crates/toolaah-wa-parse/Cargo.toml:10:1
+   |
+10 | arrayvec = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `arrayvec`
+warning: unused dependency `bumpalo`
+  --> crates/toolaah-wa-parse/Cargo.toml:11:1
+   |
+11 | bumpalo = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `bumpalo`
+warning: `toolaah-wa-parse` (manifest) generated 2 warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 29.28s
+exit: 0

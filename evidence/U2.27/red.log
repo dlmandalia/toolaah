@@ -1,0 +1,7 @@
+date: 2026-12-04T11:50:48Z
+checkout: 312ff6e (tests only; src/settle.rs not written yet)
+
+$ cargo test -p toolaah-notes --test settle --test lock_order
+      1 error: could not compile `toolaah-notes` (test "lock_order") due to 1 previous error
+      1 error: could not compile `toolaah-notes` (test "settle") due to 1 previous error
+      2 error[E0432]: unresolved import `toolaah_notes::settle`
