@@ -35,9 +35,10 @@
 //!   lowercase hex; at least one digest. Anything else fails the run.
 //! - `summary.json` is the same bytes for the same samples in any order.
 //!
-//! STATUS: stub. Every function below panics until the suite is written;
-//! the tests are red on purpose (red-first, holdout lane).
-#![allow(dead_code, unused_variables)]
+//! STATUS: implemented (decider ruling option (a), feedback-1, 04-12).
+//! Reason order in a report: save, re-allot (invalid samples first),
+//! dashboard; per flow too-few, p95, p99, hard cap; then provenance.
+#![allow(dead_code)]
 
 /// Unit id written into `summary.json`.
 pub const UNIT: &str = "U3.02c";
@@ -265,24 +266,259 @@ pub struct Report {
 
 /// Nearest-rank p50/p95/p99/max of `samples_us` (any order).
 pub fn percentiles(samples_us: &[u64]) -> Percentiles {
-    unimplemented!("U3.02c percentiles")
+    if samples_us.is_empty() {
+        return Percentiles::default();
+    }
+    let mut sorted = samples_us.to_vec();
+    sorted.sort_unstable();
+    let n = sorted.len();
+    let at = |permille: usize| -> u64 {
+        // rank = ceil(permille * n / 1000), min 1, 1-based.
+        let rank = (permille * n).div_ceil(1000).clamp(1, n);
+        sorted[rank - 1]
+    };
+    Percentiles {
+        n: n as u64,
+        p50_us: at(500),
+        p95_us: at(950),
+        p99_us: at(990),
+        max_us: sorted[n - 1],
+    }
 }
 
 /// Splits one re-allot (sample `index` of the run) into hops.
 pub fn reallot_hops(index: usize, points: &ReallotPoints) -> Result<ReallotHops, SampleError> {
-    unimplemented!("U3.02c reallot_hops")
+    let chain = [
+        points.t_commit_us,
+        points.t_pickup_us,
+        points.t_solve0_us,
+        points.t_solve1_us,
+        points.t_alloc_commit_us,
+        points.t_visible_us,
+    ];
+    let mut d = [0u64; 5];
+    for (i, hop) in HOPS.iter().enumerate() {
+        d[i] = chain[i + 1]
+            .checked_sub(chain[i])
+            .ok_or(SampleError::NonMonotonic { index, hop: *hop })?;
+    }
+    Ok(ReallotHops {
+        pickup_us: d[0],
+        snapshot_us: d[1],
+        solve_us: d[2],
+        alloc_txn_us: d[3],
+        fanout_us: d[4],
+        total_us: points.t_visible_us - points.t_commit_us,
+    })
+}
+
+/// Gate checks shared by the three flows. Reason order per flow:
+/// too few samples, p95, p99, hard cap.
+fn gate(
+    flow: Flow,
+    stats: &Percentiles,
+    p95_limit: u64,
+    p99_limit: Option<u64>,
+    hard: u64,
+    reasons: &mut Vec<Reason>,
+) -> bool {
+    let before = reasons.len();
+    if stats.n < MIN_SAMPLES {
+        reasons.push(Reason::TooFewSamples { flow, n: stats.n });
+    }
+    if stats.p95_us > p95_limit {
+        reasons.push(Reason::P95Over {
+            flow,
+            p95_us: stats.p95_us,
+            limit_us: p95_limit,
+        });
+    }
+    if let Some(limit) = p99_limit
+        && stats.p99_us > limit
+    {
+        reasons.push(Reason::P99Over {
+            flow,
+            p99_us: stats.p99_us,
+            limit_us: limit,
+        });
+    }
+    if stats.max_us > hard {
+        reasons.push(Reason::HardOver {
+            flow,
+            max_us: stats.max_us,
+            limit_us: hard,
+        });
+    }
+    reasons.len() == before
+}
+
+fn is_lower_hex(s: &str, len: usize) -> bool {
+    s.len() == len && s.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
 }
 
 /// Applies the 03-w3 §3 gate to one run.
 pub fn evaluate(input: &RunInput) -> Report {
-    unimplemented!("U3.02c evaluate")
+    let mut reasons = Vec::new();
+
+    // Save.
+    let save_stats = percentiles(&input.save_us);
+    let save_pass = gate(
+        Flow::Save,
+        &save_stats,
+        SAVE_P95_US,
+        Some(SAVE_P99_US),
+        SAVE_HARD_US,
+        &mut reasons,
+    );
+
+    // Re-allot: invalid samples are reported first and left out of the stats.
+    let before = reasons.len();
+    let mut valid: Vec<ReallotHops> = Vec::with_capacity(input.reallot.len());
+    for (i, p) in input.reallot.iter().enumerate() {
+        match reallot_hops(i, p) {
+            Ok(h) => valid.push(h),
+            Err(e) => reasons.push(Reason::InvalidSample(e)),
+        }
+    }
+    let totals: Vec<u64> = valid.iter().map(|h| h.total_us).collect();
+    let reallot_stats = percentiles(&totals);
+    let hop_values: [fn(&ReallotHops) -> u64; 5] = [
+        |h| h.pickup_us,
+        |h| h.snapshot_us,
+        |h| h.solve_us,
+        |h| h.alloc_txn_us,
+        |h| h.fanout_us,
+    ];
+    let mut hop_p95_us = [0u64; 5];
+    for (slot, get) in hop_p95_us.iter_mut().zip(hop_values) {
+        let v: Vec<u64> = valid.iter().map(get).collect();
+        *slot = percentiles(&v).p95_us;
+    }
+    let hop_p95_sum_us = hop_p95_us.iter().fold(0u64, |a, v| a.saturating_add(*v));
+    let gate_ok = gate(
+        Flow::Reallot,
+        &reallot_stats,
+        REALLOT_P95_US,
+        None,
+        REALLOT_HARD_US,
+        &mut reasons,
+    );
+    let reallot_pass = gate_ok && reasons.len() == before;
+
+    // Dashboard.
+    let dashboard_stats = percentiles(&input.dashboard_us);
+    let dashboard_pass = gate(
+        Flow::Dashboard,
+        &dashboard_stats,
+        DASHBOARD_P95_US,
+        None,
+        DASHBOARD_HARD_US,
+        &mut reasons,
+    );
+
+    // Provenance.
+    if !is_lower_hex(&input.commit, 40) {
+        reasons.push(Reason::BadCommit(input.commit.clone()));
+    }
+    if input.image_digests.is_empty() {
+        reasons.push(Reason::NoImageDigests);
+    }
+    for d in &input.image_digests {
+        let ok = d
+            .strip_prefix("sha256:")
+            .is_some_and(|hex| is_lower_hex(hex, 64));
+        if !ok {
+            reasons.push(Reason::BadImageDigest(d.clone()));
+        }
+    }
+
+    let pass = reasons.is_empty();
+    Report {
+        commit: input.commit.clone(),
+        image_digests: input.image_digests.clone(),
+        save: FlowReport {
+            flow: Flow::Save,
+            stats: save_stats,
+            pass: save_pass,
+        },
+        reallot: ReallotReport {
+            stats: reallot_stats,
+            hop_p95_us,
+            hop_p95_sum_us,
+            pass: reallot_pass,
+        },
+        dashboard: FlowReport {
+            flow: Flow::Dashboard,
+            stats: dashboard_stats,
+            pass: dashboard_pass,
+        },
+        reasons,
+        pass,
+    }
+}
+
+/// JSON string literal with RFC 8259 escapes.
+fn json_str(s: &str) -> String {
+    let mut out = String::with_capacity(s.len() + 2);
+    out.push('"');
+    for c in s.chars() {
+        match c {
+            '"' => out.push_str("\\\""),
+            '\\' => out.push_str("\\\\"),
+            '\n' => out.push_str("\\n"),
+            '\r' => out.push_str("\\r"),
+            '\t' => out.push_str("\\t"),
+            c if (c as u32) < 0x20 => out.push_str(&format!("\\u{:04x}", c as u32)),
+            c => out.push(c),
+        }
+    }
+    out.push('"');
+    out
 }
 
 impl Report {
     /// `summary.json {unit, commit, image_digests[], pass, numbers{}}`;
     /// digests in input order; `numbers` holds [`REQUIRED_NUMBER_KEYS`].
     pub fn summary_json(&self) -> String {
-        unimplemented!("U3.02c summary_json")
+        let (s, r, d) = (&self.save.stats, &self.reallot.stats, &self.dashboard.stats);
+        let h = &self.reallot.hop_p95_us;
+        let values: [u64; 21] = [
+            s.n,
+            s.p50_us,
+            s.p95_us,
+            s.p99_us,
+            s.max_us,
+            r.n,
+            r.p50_us,
+            r.p95_us,
+            r.p99_us,
+            r.max_us,
+            h[0],
+            h[1],
+            h[2],
+            h[3],
+            h[4],
+            self.reallot.hop_p95_sum_us,
+            d.n,
+            d.p50_us,
+            d.p95_us,
+            d.p99_us,
+            d.max_us,
+        ];
+        let digests: Vec<String> = self.image_digests.iter().map(|x| json_str(x)).collect();
+        let numbers: Vec<String> = REQUIRED_NUMBER_KEYS
+            .iter()
+            .zip(values)
+            .map(|(k, v)| format!("    {}: {v}", json_str(k)))
+            .collect();
+        format!(
+            "{{\n  \"unit\": {},\n  \"commit\": {},\n  \"image_digests\": [{}],\n  \"pass\": {},\n  \"numbers\": {{\n{}\n  }}\n}}\n",
+            json_str(UNIT),
+            json_str(&self.commit),
+            digests.join(", "),
+            self.pass,
+            numbers.join(",\n"),
+        )
     }
 }
 
