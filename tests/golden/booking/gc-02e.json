@@ -1,0 +1,40 @@
+{
+  "id": "GC-02e",
+  "fr": [
+    "FR-70",
+    "FR-5"
+  ],
+  "at_ids": [
+    "AT-FR-70-a"
+  ],
+  "source": "07-test-plan.md §3 GC-02e",
+  "path": "code",
+  "chat_line": "(no open trade) Total 10",
+  "wa_msg_json": {
+    "event": "message",
+    "device_id": "628000000000@s.whatsapp.net",
+    "payload": {
+      "id": "GC02E-M1",
+      "chat_id": "120363000000000000@g.us",
+      "from": "919800000130@s.whatsapp.net",
+      "from_name": "LKS member",
+      "timestamp": "2026-11-24T05:40:00Z",
+      "is_from_me": false,
+      "body": "Total 10"
+    }
+  },
+  "expect": {
+    "writes": 0,
+    "asks": 1,
+    "reply_re": null,
+    "eyes": true
+  },
+  "given": {
+    "isolated": true,
+    "clock_from_msg_ts": true
+  },
+  "want": {
+    "trades": []
+  },
+  "note": "No open trade and no quoted booking: write nothing, ask the group."
+}

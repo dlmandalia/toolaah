@@ -1,0 +1,25 @@
+{
+  "outcome": "ok",
+  "json": {
+    "kind": "booking",
+    "side": "buy",
+    "party_raw": "AMS",
+    "party_match": "AMS",
+    "commodity": "gold",
+    "qty": "30000000",
+    "unit": "g",
+    "peti": null,
+    "premium": null,
+    "mcx": null,
+    "gst_incl_price": "1449650",
+    "price_type": "OUTRIGHT",
+    "fix_lines": [],
+    "total_mode": null,
+    "delivery_hint": null,
+    "is_limit_order": false,
+    "reply_to_msg_id": null,
+    "confidence": 1.0,
+    "unsure_fields": []
+  },
+  "delay_ms": 800
+}

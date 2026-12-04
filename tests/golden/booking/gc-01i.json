@@ -1,0 +1,60 @@
+{
+  "id": "GC-01i",
+  "fr": [
+    "FR-59",
+    "FR-57",
+    "FR-13"
+  ],
+  "at_ids": [
+    "AT-FR-13-a"
+  ],
+  "source": "07-test-plan.md §3 GC-01i",
+  "path": "cloud",
+  "chat_line": "L3-19 AMS 3000 GM @14496.5/GM Buy",
+  "wa_msg_json": {
+    "event": "message",
+    "device_id": "628000000000@s.whatsapp.net",
+    "payload": {
+      "id": "GC01I-M1",
+      "chat_id": "120363000000000000@g.us",
+      "from": "919800000109@s.whatsapp.net",
+      "from_name": "LKS member",
+      "timestamp": "2026-11-24T05:09:00Z",
+      "is_from_me": false,
+      "body": "AMS 3000 GM @14496.5/GM Buy"
+    }
+  },
+  "expect": {
+    "writes": 1,
+    "asks": 0,
+    "reply_re": null,
+    "eyes": true
+  },
+  "given": {
+    "isolated": true,
+    "clock_from_msg_ts": true,
+    "party_tds": {
+      "AMS": "0.05%"
+    }
+  },
+  "want": {
+    "trades": [
+      {
+        "side": "buy",
+        "party": "AMS",
+        "commodity": "gold",
+        "qty_g": "3000",
+        "peti": null,
+        "rate_gst_incl_inr_per_g": "14496.5",
+        "value_gst_incl_inr": "43489500",
+        "tds_rate": "0.05%",
+        "tds_base_inr": "43489500/1.03",
+        "tds_inr": "21111",
+        "gst_inr": null,
+        "tcs_inr": "0",
+        "payable_inr": "43468389"
+      }
+    ]
+  },
+  "note": "Plan: TDS on value/1.03 at the party rate 0.05%, rounded result 43468389. tds_inr 21111 is derived as 43489500 - 43468389 (README: derived figures)."
+}

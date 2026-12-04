@@ -1,0 +1,67 @@
+{
+  "id": "GC-02a",
+  "fr": [
+    "FR-70"
+  ],
+  "at_ids": [
+    "AT-FR-70-a"
+  ],
+  "source": "07-test-plan.md §3 GC-02a",
+  "path": "code",
+  "chat_line": [
+    "(open 6 peti) 6 peti -100 Usha",
+    "Total 10"
+  ],
+  "wa_msg_json": [
+    {
+      "event": "message",
+      "device_id": "628000000000@s.whatsapp.net",
+      "payload": {
+        "id": "GC02A-M1",
+        "chat_id": "120363000000000000@g.us",
+        "from": "919800000120@s.whatsapp.net",
+        "from_name": "LKS member",
+        "timestamp": "2026-11-24T05:30:00Z",
+        "is_from_me": false,
+        "body": "6 peti -100 Usha"
+      }
+    },
+    {
+      "event": "message",
+      "device_id": "628000000000@s.whatsapp.net",
+      "payload": {
+        "id": "GC02A-M2",
+        "chat_id": "120363000000000000@g.us",
+        "from": "919800000120@s.whatsapp.net",
+        "from_name": "LKS member",
+        "timestamp": "2026-11-24T05:31:00Z",
+        "is_from_me": false,
+        "body": "Total 10",
+        "replied_to_id": "GC02A-M1",
+        "quoted_body": "6 peti -100 Usha"
+      }
+    }
+  ],
+  "expect": {
+    "writes": 1,
+    "asks": 0,
+    "reply_re": null,
+    "eyes": true
+  },
+  "given": {
+    "isolated": true,
+    "clock_from_msg_ts": true
+  },
+  "want": {
+    "trades": [
+      {
+        "party": "USHA JEWELLERS",
+        "peti": 10,
+        "qty_kg": "300",
+        "premium_inr_per_kg": "-100",
+        "same_trade": true
+      }
+    ]
+  },
+  "note": "Open trade set up in the case; 'Total 10' quotes it. writes counts the whole case (the opener is 1 object)."
+}

@@ -1,0 +1,69 @@
+{
+  "id": "GC-03b",
+  "fr": [
+    "FR-7",
+    "FR-69"
+  ],
+  "at_ids": [
+    "AT-FR-7-a"
+  ],
+  "source": "07-test-plan.md §3 GC-03b",
+  "path": "cloud",
+  "chat_line": [
+    "L111 1 peti Jain Jwels -300",
+    "L112 Mcx price 159320"
+  ],
+  "wa_msg_json": [
+    {
+      "event": "message",
+      "device_id": "628000000000@s.whatsapp.net",
+      "payload": {
+        "id": "GC03B-M1",
+        "chat_id": "120363000000000000@g.us",
+        "from": "919800000132@s.whatsapp.net",
+        "from_name": "LKS member",
+        "timestamp": "2026-11-24T05:42:00Z",
+        "is_from_me": false,
+        "body": "1 peti Jain Jwels -300"
+      }
+    },
+    {
+      "event": "message",
+      "device_id": "628000000000@s.whatsapp.net",
+      "payload": {
+        "id": "GC03B-M2",
+        "chat_id": "120363000000000000@g.us",
+        "from": "919800000132@s.whatsapp.net",
+        "from_name": "LKS member",
+        "timestamp": "2026-11-24T05:43:00Z",
+        "is_from_me": false,
+        "body": "Mcx price 159320",
+        "replied_to_id": "GC03B-M1",
+        "quoted_body": "1 peti Jain Jwels -300"
+      }
+    }
+  ],
+  "expect": {
+    "writes": 1,
+    "asks": 0,
+    "reply_re": null,
+    "eyes": true
+  },
+  "given": {
+    "isolated": true,
+    "clock_from_msg_ts": true
+  },
+  "want": {
+    "trades": [
+      {
+        "party": "JAIN JEWELLERS",
+        "peti": 1,
+        "qty_kg": "30",
+        "premium_inr_per_kg": "-300",
+        "mcx_inr_per_kg": "159320",
+        "net_inr_per_kg": "159020",
+        "status": "COMPLETE"
+      }
+    ]
+  }
+}

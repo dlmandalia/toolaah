@@ -1,0 +1,39 @@
+{
+  "id": "GC-01h",
+  "fr": [
+    "FR-108"
+  ],
+  "at_ids": [
+    "AT-FR-108-a"
+  ],
+  "source": "07-test-plan.md §3 GC-01h",
+  "path": "code",
+  "chat_line": "L113 149450",
+  "wa_msg_json": {
+    "event": "message",
+    "device_id": "628000000000@s.whatsapp.net",
+    "payload": {
+      "id": "GC01H-M1",
+      "chat_id": "120363000000000000@g.us",
+      "from": "919800000108@s.whatsapp.net",
+      "from_name": "LKS member",
+      "timestamp": "2026-11-24T05:08:00Z",
+      "is_from_me": false,
+      "body": "149450"
+    }
+  },
+  "expect": {
+    "writes": 0,
+    "asks": 1,
+    "reply_re": "(?i)(mcx.*net|net.*mcx)",
+    "eyes": true
+  },
+  "given": {
+    "isolated": true,
+    "clock_from_msg_ts": true
+  },
+  "want": {
+    "trades": [],
+    "ask": "MCX or net?"
+  }
+}

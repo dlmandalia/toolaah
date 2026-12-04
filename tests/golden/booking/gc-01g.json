@@ -1,0 +1,55 @@
+{
+  "id": "GC-01g",
+  "fr": [
+    "FR-61"
+  ],
+  "at_ids": [],
+  "source": "07-test-plan.md §3 GC-01g",
+  "path": "cloud",
+  "chat_line": [
+    "L23 (wish)",
+    "L80 Ok"
+  ],
+  "wa_msg_json": [
+    {
+      "event": "message",
+      "device_id": "628000000000@s.whatsapp.net",
+      "payload": {
+        "id": "GC01G-M1",
+        "chat_id": "120363000000000000@g.us",
+        "from": "919800000107@s.whatsapp.net",
+        "from_name": "LKS member",
+        "timestamp": "2026-11-24T05:06:00Z",
+        "is_from_me": false,
+        "body": "Good morning"
+      }
+    },
+    {
+      "event": "message",
+      "device_id": "628000000000@s.whatsapp.net",
+      "payload": {
+        "id": "GC01G-M2",
+        "chat_id": "120363000000000000@g.us",
+        "from": "919800000107@s.whatsapp.net",
+        "from_name": "LKS member",
+        "timestamp": "2026-11-24T05:07:00Z",
+        "is_from_me": false,
+        "body": "Ok"
+      }
+    }
+  ],
+  "expect": {
+    "writes": 0,
+    "asks": 0,
+    "reply_re": null,
+    "eyes": false
+  },
+  "given": {
+    "isolated": true,
+    "clock_from_msg_ts": true
+  },
+  "want": {
+    "trades": []
+  },
+  "note": "Plan gives no text for the L23 wish; 'Good morning' stands in (chat, not a deal)."
+}

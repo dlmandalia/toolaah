@@ -1,0 +1,39 @@
+# Parties the golden booking corpus expects to exist before replay (U2.21).
+# Names and aliases are taken from 07-test-plan.md §3 and docs/ai-prompts.md §2.
+# Each party has one saved WA number, so a completed trade's confirmation (FR-73)
+# goes to that number and not to the group.
+
+[[party]]
+name = "CHINTAMANI"
+aliases = ["chintamani"]
+
+[[party]]
+name = "SHYAM BULLION"
+aliases = ["shyam", "shyam bullion", "shyam bullion c g road"]
+
+[[party]]
+name = "MOON STAR"
+aliases = ["moon star"]
+
+[[party]]
+name = "PAREKH BROTHERS RAJKOT"
+aliases = ["parekh brothers", "parekh brothers rajkot"]
+
+[[party]]
+name = "JJPL"
+aliases = ["jjpl"]
+role = ["client", "supplier"]
+
+[[party]]
+name = "AMS"
+aliases = ["ams"]
+role = ["supplier"]
+tds_rate = "0.05%"
+
+[[party]]
+name = "JAIN JEWELLERS"
+aliases = ["jain jwels", "jain jewellers"]
+
+[[party]]
+name = "USHA JEWELLERS"
+aliases = ["usha", "usha jwels", "usha jwells"]
