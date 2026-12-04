@@ -1,0 +1,537 @@
+// U2.17 M11 alloc-engine solve bench (FR-18, FR-83, FR-84, NFR-2; 04-lld/02-w2-ops §2,
+// 04-lld/01-budgets-pure M11, 04-lld/00-bench-hooks §1-2).
+//
+// `cargo bench -p toolaah-alloc-engine --bench solve_100` runs the smoke, the criterion
+// group, the dhat memory pass and the percentile pass, printing one `GATE` line per size and
+// exiting non-zero on any miss. `cargo test ... --bench solve_100` runs only the smoke and
+// criterion's test mode. Inputs are built in code from one seed; nothing is read from `tests/`.
+//
+// The crate has no public `solve(input) -> plan` entry point yet (evidence/U2.17/defects.md
+// D1), so `solve` below chains its three public steps in the M11 order: pins (U1.22), FIFO
+// (U1.20), then least excess per trade (U1.21). Swap it for the crate entry point once it
+// exists; nothing else in this file depends on the chaining.
+
+use std::collections::HashSet;
+use std::hint::black_box;
+use std::process::ExitCode;
+use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+use std::thread;
+use std::time::{Duration, Instant};
+
+use bumpalo::Bump;
+use criterion::{BenchmarkId, Criterion};
+use toolaah_alloc_engine::fifo::fifo_order;
+use toolaah_alloc_engine::least_excess::least_excess;
+use toolaah_alloc_engine::pins::split_pins;
+use toolaah_ports::{
+    IstDate, Plan, PlanLine, PriceState, Side, SolveBar, SolveErr, SolveInput, SolveTrade,
+};
+use toolaah_types::{BarId, LegalEntityId, Qty, TradeId};
+
+#[global_allocator]
+static ALLOC: dhat::Alloc = dhat::Alloc;
+
+/// The one seed every input comes from.
+const SEED: u64 = 0x0A11_0C00_2017_0100;
+/// Bar counts benched (04-lld/02-w2-ops §2).
+const SIZES: [usize; 3] = [10, 50, 100];
+/// Gates (04-lld/01-budgets-pure M11).
+const P50_MAX: Duration = Duration::from_millis(20);
+const P99_MAX: Duration = Duration::from_millis(600);
+const P999_MAX: Duration = Duration::from_secs(1);
+const PEAK_MAX_BYTES: usize = 16 * 1024 * 1024;
+/// Heap blocks one solve may add after warm-up: only the returned `Plan.lines` buffer.
+const ALLOCS_PER_ITER_MAX: u64 = 1;
+/// The caller's reused Bump chunk (04-lld/01-budgets-pure M11).
+const BUMP_BYTES: usize = 8 * 1024 * 1024;
+/// Timed solves per size and warm-up solves before them (04-lld/00-bench-hooks §1).
+const N: usize = 1_000;
+const WARMUP: usize = 50;
+/// Warm-up solves, then counted solves, in the dhat pass.
+const DHAT_WARMUP: usize = 10;
+const DHAT_COUNTED: usize = 100;
+/// Integer kg in `Qty` e4 units.
+const KG: i64 = 10_000;
+/// Nominal bar weight in kg, and the most bars one seeded trade asks for.
+const BAR_KG: i64 = 30;
+const TRADE_BARS_MAX: i64 = 4;
+
+/// Wall-clock reading for the bench. A bench measures real elapsed time, not product time,
+/// so the Clock-port rule does not apply here.
+#[allow(clippy::disallowed_methods)]
+fn wall_now() -> Instant {
+    Instant::now()
+}
+
+/// splitmix64: a small seeded PRNG, so two runs build identical inputs.
+struct Rng(u64);
+
+impl Rng {
+    fn next(&mut self) -> u64 {
+        self.0 = self.0.wrapping_add(0x9E37_79B9_7F4A_7C15);
+        let mut z = self.0;
+        z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
+        z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
+        z ^ (z >> 31)
+    }
+
+    /// Uniform in `lo..=hi`.
+    fn range(&mut self, lo: i64, hi: i64) -> i64 {
+        let span = u64::try_from(hi - lo + 1).unwrap_or(1);
+        lo + i64::try_from(self.next() % span).unwrap_or(0)
+    }
+}
+
+/// Sets the cancel flag when one solve runs past the 1 s hard cap, as the M12 caller does
+/// (04-lld/01-budgets-pure M11), so a runaway search ends as `Deadline`.
+struct Watchdog {
+    base: Instant,
+    cancel: Arc<AtomicBool>,
+    /// Nanoseconds after `base` when the current solve started, plus one; 0 when idle.
+    armed: Arc<AtomicU64>,
+}
+
+impl Watchdog {
+    fn start() -> Watchdog {
+        let base = wall_now();
+        let cancel = Arc::new(AtomicBool::new(false));
+        let armed = Arc::new(AtomicU64::new(0));
+        let (c, a) = (Arc::clone(&cancel), Arc::clone(&armed));
+        thread::spawn(move || {
+            loop {
+                let at = a.load(Ordering::Acquire);
+                if at != 0 && nanos_since(base) + 1 > at + nanos(P999_MAX) {
+                    c.store(true, Ordering::Release);
+                }
+                thread::sleep(Duration::from_millis(1));
+            }
+        });
+        Watchdog {
+            base,
+            cancel,
+            armed,
+        }
+    }
+
+    fn arm(&self) {
+        self.cancel.store(false, Ordering::Release);
+        self.armed
+            .store(nanos_since(self.base) + 1, Ordering::Release);
+    }
+
+    fn disarm(&self) {
+        self.armed.store(0, Ordering::Release);
+    }
+}
+
+fn nanos(d: Duration) -> u64 {
+    u64::try_from(d.as_nanos()).unwrap_or(u64::MAX)
+}
+
+fn nanos_since(base: Instant) -> u64 {
+    nanos(wall_now().duration_since(base))
+}
+
+/// M11 solve through the crate's public steps (see the file header): keep valid pins, then
+/// give each open priced trade, in FIFO order, its least-excess set of the bars still free.
+fn solve(input: &SolveInput, cancel: &AtomicBool, bump: &Bump) -> Result<Plan, SolveErr> {
+    let split = split_pins(input)?;
+    let mut lines = Vec::with_capacity(split.kept.len() + split.free_bars.len());
+    lines.extend_from_slice(&split.kept);
+    let mut free: &mut [SolveBar] = bump.alloc_slice_copy(&split.free_bars);
+    for trade in fifo_order(&split.open_trades) {
+        let chosen = least_excess(trade.qty, free, cancel, bump)?;
+        let mut kept = 0;
+        for at in 0..free.len() {
+            let bar = free[at];
+            if chosen.bars.contains(&bar.id) {
+                lines.push(PlanLine::new(bar.id, trade.id, false));
+            } else {
+                free[kept] = bar;
+                kept += 1;
+            }
+        }
+        free = &mut free[..kept];
+    }
+    let mut plan = Plan::default();
+    plan.lines = lines;
+    Ok(plan)
+}
+
+fn day(d: u8) -> IstDate {
+    IstDate {
+        year: 2026,
+        month: 11,
+        day: d,
+    }
+}
+
+/// Seeded input with `bars` bars: 1-8 priced trades (drawn from the seed) on both sides and
+/// two legal cos, one `OPEN_UNPRICED` trade, and one pin on a valid bar/trade pair. Demand is
+/// at most a third of the bar weight, and a draw is redrawn only when it is `Infeasible`, so
+/// the input is feasible and any other solver error still reaches the gates.
+fn seeded_input(bars: usize, watchdog: &Watchdog) -> SolveInput {
+    let mut rng = Rng(SEED.wrapping_add(bars as u64));
+    let bump = Bump::with_capacity(BUMP_BYTES);
+    loop {
+        let input = draw_input(bars, &mut rng);
+        watchdog.arm();
+        let result = solve(&input, &watchdog.cancel, &bump);
+        watchdog.disarm();
+        if result != Err(SolveErr::Infeasible) {
+            return input;
+        }
+    }
+}
+
+fn draw_input(bars: usize, rng: &mut Rng) -> SolveInput {
+    let mut input = SolveInput::default();
+    for i in 0..bars {
+        // A 30 kg bar, +-0.5 kg, at 0.1 g resolution.
+        let weight = rng.range(BAR_KG * KG - KG / 2, BAR_KG * KG + KG / 2);
+        input.bars.push(SolveBar::new(
+            BarId::new(i64::try_from(i).unwrap_or(0) + 1),
+            Qty::from_e4(weight),
+        ));
+    }
+    let priced = rng.range(1, 8);
+    // Bars per trade: at most a third of the bars over all priced trades.
+    let most = (i64::try_from(bars).unwrap_or(0) / (3 * priced)).clamp(1, TRADE_BARS_MAX);
+    for i in 0..=priced {
+        let unpriced = i == priced;
+        let side = if unpriced {
+            Side::Sell
+        } else if i == 0 || rng.next().is_multiple_of(2) {
+            Side::Buy
+        } else {
+            Side::Sell
+        };
+        let state = if unpriced {
+            PriceState::OpenUnpriced
+        } else {
+            PriceState::OpenPriced
+        };
+        input.trades.push(SolveTrade::new(
+            TradeId::new(1_000 + i),
+            side,
+            LegalEntityId::new(1 + i % 2),
+            day(u8::try_from(rng.range(1, 28)).unwrap_or(1)),
+            i32::try_from(i).unwrap_or(0) + 1,
+            Qty::from_e4(rng.range(1, most) * BAR_KG * KG + rng.range(-KG / 2, KG / 2)),
+            state,
+        ));
+    }
+    // The first trade is priced and bar 1 has weight above zero, so the pin is valid.
+    input
+        .pins
+        .push(PlanLine::new(BarId::new(1), TradeId::new(1_000), true));
+    input
+}
+
+/// GC-04a-shaped case: 6 bars, 4 trades, both sides, legal cos 1 and 2, one pin.
+///
+/// Bars (kg): B101=10, B102=7, B103=5, B104=4, B105=3, B106=12.
+/// Trades: T1 buy  LE1 2026-11-02 #1 12 kg priced
+///         T2 sell LE2 2026-11-01 #5  9 kg priced
+///         T3 buy  LE1 2026-11-01 #7 15 kg priced, pin B106 -> T3
+///         T4 sell LE2 2026-10-30 #1  4 kg OPEN_UNPRICED
+///
+/// Derivation:
+/// - FR-84: the pin B106 -> T3 is valid, so it is kept and T3 still needs 15 - 12 = 3 kg.
+///   Free bars: B101 10, B102 7, B103 5, B104 4, B105 3.
+/// - FR-82: T4 is unpriced and gets nothing, even though it is the oldest trade.
+/// - FR-18 FIFO by (trade_day, serial): T2 (11-01 #5), T3 (11-01 #7), T1 (11-02 #1).
+/// - FR-83 least excess: T2 needs 9: B103+B104 = 9 is the only exact cover (B101 alone
+///   leaves 1). T3 needs 3: B105 = 3 exact, the only one left. T1 needs 12 from B101, B102:
+///   only B101+B102 = 17 covers (excess 5).
+/// - Excess per legal co: LE2 0; LE1 0 (T3) + 5 (T1) = 5. Filling T1 first (no FIFO) would
+///   take B102+B103 = 12 and change T2's and T3's bars; first fit would give T2 B101.
+fn gc04a_case() -> (SolveInput, Vec<PlanLine>) {
+    let bar = |id, kg| SolveBar::new(BarId::new(id), Qty::from_e4(kg * KG));
+    let trade = |id, side, le, d, serial, kg, state| {
+        SolveTrade::new(
+            TradeId::new(id),
+            side,
+            LegalEntityId::new(le),
+            d,
+            serial,
+            Qty::from_e4(kg * KG),
+            state,
+        )
+    };
+    let p = PriceState::OpenPriced;
+    let mut input = SolveInput::default();
+    input.bars = vec![
+        bar(101, 10),
+        bar(102, 7),
+        bar(103, 5),
+        bar(104, 4),
+        bar(105, 3),
+        bar(106, 12),
+    ];
+    input.trades = vec![
+        trade(1, Side::Buy, 1, day(2), 1, 12, p),
+        trade(2, Side::Sell, 2, day(1), 5, 9, p),
+        trade(3, Side::Buy, 1, day(1), 7, 15, p),
+        trade(
+            4,
+            Side::Sell,
+            2,
+            IstDate {
+                year: 2026,
+                month: 10,
+                day: 30,
+            },
+            1,
+            4,
+            PriceState::OpenUnpriced,
+        ),
+    ];
+    input.pins = vec![PlanLine::new(BarId::new(106), TradeId::new(3), true)];
+    let line = |b, t, pinned| PlanLine::new(BarId::new(b), TradeId::new(t), pinned);
+    let expected = vec![
+        line(106, 3, true),
+        line(103, 2, false),
+        line(104, 2, false),
+        line(105, 3, false),
+        line(101, 1, false),
+        line(102, 1, false),
+    ];
+    (input, expected)
+}
+
+/// Every bar at most once, ids from the input, every pin kept as pinned, no bar on an
+/// unpriced trade.
+fn check_plan(input: &SolveInput, plan: &Plan) -> Result<(), String> {
+    let mut used = HashSet::new();
+    for line in &plan.lines {
+        if !used.insert(line.bar_id) {
+            return Err(format!("bar {:?} used twice", line.bar_id));
+        }
+        if !input.bars.iter().any(|b| b.id == line.bar_id) {
+            return Err(format!("bar {:?} is not in the input", line.bar_id));
+        }
+        let Some(trade) = input.trades.iter().find(|t| t.id == line.trade_id) else {
+            return Err(format!("trade {:?} is not in the input", line.trade_id));
+        };
+        if trade.price_state == PriceState::OpenUnpriced {
+            return Err(format!(
+                "unpriced trade {:?} got bar {:?}",
+                trade.id, line.bar_id
+            ));
+        }
+    }
+    for pin in &input.pins {
+        if !plan
+            .lines
+            .contains(&PlanLine::new(pin.bar_id, pin.trade_id, true))
+        {
+            return Err(format!("pin {pin:?} not kept as pinned"));
+        }
+    }
+    Ok(())
+}
+
+/// FIFO (FR-18), least excess (FR-83), pins (FR-84) and the 1 s cap on the seeded 100-bar
+/// input and the GC-04a-shaped case. Panics with the reason on any miss.
+fn alloc_100_bar_perf_smoke(watchdog: &Watchdog) {
+    let bump = Bump::with_capacity(BUMP_BYTES);
+
+    let input = seeded_input(100, watchdog);
+    watchdog.arm();
+    let started = wall_now();
+    let result = solve(&input, &watchdog.cancel, &bump);
+    let took = wall_now().duration_since(started);
+    watchdog.disarm();
+    let plan = match result {
+        Ok(plan) => plan,
+        Err(e) => panic!("alloc_100_bar_perf_smoke FAIL: 100-bar solve returned {e:?}"),
+    };
+    assert!(
+        took <= P999_MAX,
+        "alloc_100_bar_perf_smoke FAIL: 100-bar solve took {took:?} > {P999_MAX:?}"
+    );
+    if let Err(why) = check_plan(&input, &plan) {
+        panic!("alloc_100_bar_perf_smoke FAIL: 100-bar plan invalid: {why}");
+    }
+
+    let (gc, expected) = gc04a_case();
+    let got = match solve(&gc, &AtomicBool::new(false), &bump) {
+        Ok(plan) => plan,
+        Err(e) => panic!("alloc_100_bar_perf_smoke FAIL: GC-04a-shaped solve returned {e:?}"),
+    };
+    let key = |l: &PlanLine| (l.bar_id, l.trade_id, l.pinned);
+    let got_set: HashSet<_> = got.lines.iter().map(key).collect();
+    let want_set: HashSet<_> = expected.iter().map(key).collect();
+    assert!(
+        got.lines.len() == got_set.len() && got_set == want_set,
+        "alloc_100_bar_perf_smoke FAIL: GC-04a-shaped plan {:?}, expected {expected:?}",
+        got.lines
+    );
+    println!("alloc_100_bar_perf_smoke PASS");
+}
+
+fn inputs(watchdog: &Watchdog) -> Vec<(usize, SolveInput)> {
+    SIZES
+        .iter()
+        .map(|&n| (n, seeded_input(n, watchdog)))
+        .collect()
+}
+
+/// Criterion group: bar count as the parameter; inputs built outside the timed closure.
+fn bench_alloc_engine_solve(c: &mut Criterion, inputs: &[(usize, SolveInput)]) {
+    let mut group = c.benchmark_group("bench_alloc_engine_solve");
+    let cancel = AtomicBool::new(false);
+    let mut bump = Bump::with_capacity(BUMP_BYTES);
+    for (bars, input) in inputs {
+        group.bench_with_input(BenchmarkId::from_parameter(bars), input, |b, input| {
+            b.iter(|| {
+                let plan = solve(black_box(input), &cancel, &bump);
+                bump.reset();
+                black_box(plan)
+            });
+        });
+    }
+    group.finish();
+}
+
+/// Nearest-rank percentile of sorted samples: the ceil(p/1000 * n)-th smallest, `p` in
+/// thousandths.
+fn nearest_rank(sorted: &[Duration], p: usize) -> Duration {
+    let rank = (p * sorted.len()).div_ceil(1_000).max(1);
+    sorted.get(rank - 1).copied().unwrap_or(Duration::MAX)
+}
+
+fn ms(d: Duration) -> String {
+    format!("{:.3}", d.as_secs_f64() * 1_000.0)
+}
+
+/// Peak heap and per-solve blocks for one input under dhat.
+struct MemoryGate {
+    peak_bytes: usize,
+    allocs_per_iter: Option<u64>,
+    error: Option<SolveErr>,
+}
+
+/// The dhat pass on the 100-bar input: peak heap from Bump creation through the solves, and
+/// the heap blocks each solve adds after warm-up (the same on every solve, or `None`).
+fn memory_pass(input: &SolveInput, watchdog: &Watchdog) -> MemoryGate {
+    let profiler = dhat::Profiler::builder().testing().build();
+    let mut bump = Bump::with_capacity(BUMP_BYTES);
+    let mut error = None;
+    let mut deltas = Vec::with_capacity(DHAT_COUNTED);
+    for i in 0..DHAT_WARMUP + DHAT_COUNTED {
+        let before = dhat::HeapStats::get().total_blocks;
+        watchdog.arm();
+        let result = solve(input, &watchdog.cancel, &bump);
+        watchdog.disarm();
+        bump.reset();
+        let after = dhat::HeapStats::get().total_blocks;
+        match result {
+            Ok(plan) => drop(black_box(plan)),
+            Err(e) => error = error.or(Some(e)),
+        }
+        if i >= DHAT_WARMUP {
+            deltas.push(after - before);
+        }
+    }
+    let peak_bytes = dhat::HeapStats::get().max_bytes;
+    drop(bump);
+    drop(profiler);
+    let first = deltas.first().copied();
+    let allocs_per_iter = first.filter(|&d| deltas.iter().all(|&x| x == d));
+    MemoryGate {
+        peak_bytes,
+        allocs_per_iter,
+        error,
+    }
+}
+
+/// Warm-up, then `N` timed solves; prints the `GATE` line and returns whether it passed.
+fn percentile_gate(
+    bars: usize,
+    input: &SolveInput,
+    watchdog: &Watchdog,
+    memory: Option<&MemoryGate>,
+) -> bool {
+    let mut bump = Bump::with_capacity(BUMP_BYTES);
+    let mut samples = Vec::with_capacity(N);
+    let mut error = memory.and_then(|m| m.error);
+    for i in 0..WARMUP + N {
+        watchdog.arm();
+        let started = wall_now();
+        let result = solve(input, &watchdog.cancel, &bump);
+        bump.reset();
+        let took = wall_now().duration_since(started);
+        watchdog.disarm();
+        if let Err(e) = result {
+            error = error.or(Some(e));
+        }
+        drop(black_box(result));
+        if i >= WARMUP {
+            samples.push(took);
+        }
+    }
+    samples.sort_unstable();
+    let (p50, p99, p999) = (
+        nearest_rank(&samples, 500),
+        nearest_rank(&samples, 990),
+        nearest_rank(&samples, 999),
+    );
+    let mut pass = error.is_none() && p50 <= P50_MAX && p99 <= P99_MAX && p999 <= P999_MAX;
+    let (peak, allocs) = match memory {
+        Some(m) => {
+            pass &= m.peak_bytes <= PEAK_MAX_BYTES
+                && m.allocs_per_iter.is_some_and(|k| k <= ALLOCS_PER_ITER_MAX);
+            let mb = format!("{:.2}", m.peak_bytes as f64 / (1024.0 * 1024.0));
+            let k = m
+                .allocs_per_iter
+                .map_or_else(|| "varies".to_owned(), |k| k.to_string());
+            (mb, k)
+        }
+        None => ("-".to_owned(), "-".to_owned()),
+    };
+    println!(
+        "GATE bench_alloc_engine_solve/{bars} n={} p50={} p99={} p999={} peak_mb={peak} \
+         allocs_per_iter={allocs} {}",
+        samples.len(),
+        ms(p50),
+        ms(p99),
+        ms(p999),
+        if pass { "PASS" } else { "FAIL" }
+    );
+    if let Some(e) = error {
+        println!("  solve error: {e:?}");
+    }
+    pass
+}
+
+fn main() -> ExitCode {
+    let watchdog = Watchdog::start();
+    alloc_100_bar_perf_smoke(&watchdog);
+    let bench_mode = std::env::args().any(|a| a == "--bench");
+    let inputs = inputs(&watchdog);
+
+    let mut c = Criterion::default().configure_from_args();
+    bench_alloc_engine_solve(&mut c, &inputs);
+    c.final_summary();
+    if !bench_mode {
+        return ExitCode::SUCCESS;
+    }
+
+    let memory = inputs
+        .iter()
+        .find(|(bars, _)| *bars == 100)
+        .map(|(_, input)| memory_pass(input, &watchdog));
+    let mut pass = true;
+    for (bars, input) in &inputs {
+        let mem = memory.as_ref().filter(|_| *bars == 100);
+        pass &= percentile_gate(*bars, input, &watchdog, mem);
+    }
+    if pass {
+        ExitCode::SUCCESS
+    } else {
+        ExitCode::FAILURE
+    }
+}

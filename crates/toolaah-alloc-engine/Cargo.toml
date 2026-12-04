@@ -21,3 +21,7 @@ proptest = { workspace = true }
 name = "least_excess_g7"
 path = "benches/least_excess_g7.rs"
 harness = false
+
+[[bench]]
+name = "solve_100"
+harness = false
