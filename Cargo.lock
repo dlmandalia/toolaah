@@ -3847,6 +3847,7 @@ dependencies = [
  "serde_json",
  "sha2 0.11.2",
  "tokio",
+ "toml 0.8.23",
  "toolaah-clock",
  "toolaah-ports",
  "toolaah-types",

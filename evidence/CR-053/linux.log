@@ -1,0 +1,153 @@
+command: cargo test -p toolaah-ai-adapter --locked
+exit_code: 0
+timestamp: 2026-12-05T08:34:03+00:00
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 (Ubuntu WSL2, ext4 worktree)
+commit: bc601b3
+---
+   Compiling toolaah-ai-adapter v0.1.0 (/home/dipen/toolaah-wt/274-cr-053-m29-ai/toolaah-ai-adapter)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2m 18s
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/534/debug/build/toolaah-ai-adapter/8d1c3730f9032264/out/toolaah_ai_adapter-8d1c3730f9032264)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (/home/dipen/.cargo-target/534/debug/build/toolaah-ai-adapter/f60710b1ed55231a/out/toolaah_ai_adapter-f60710b1ed55231a)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/chain/main.rs (/home/dipen/.cargo-target/534/debug/build/toolaah-ai-adapter/c15289a97ce186ae/out/chain-c15289a97ce186ae)
+
+running 8 tests
+test chain::at_fr_120_a ... ok
+test chain::at_nfr_1_a ... ok
+test chain::chain_errors_typed_zero_writes ... ok
+test chain::chain_exhausted ... ok
+test chain::chain_implements_port_against_mock ... ok
+test chain::chain_local_zero_deadline_skipped ... ok
+test chain::chain_skip_rule ... ok
+test chain::chain_window_carries_unused_time ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/claude/main.rs (/home/dipen/.cargo-target/534/debug/build/toolaah-ai-adapter/99e857e73947ccd1/out/claude-99e857e73947ccd1)
+
+running 5 tests
+test claude::at_fr_13_a ... ok
+test claude::claude_implements_port_against_mock ... ok
+test claude::at_nfr_6_a ... ok
+test claude::claude_errors_typed_zero_writes ... ok
+test claude::claude_kill_tree_reaps_grandchild ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/healthz.rs (/home/dipen/.cargo-target/534/debug/build/toolaah-ai-adapter/b6ce45e54f822442/out/healthz-b6ce45e54f822442)
+
+running 10 tests
+test config_missing_file_names_path ... ok
+test registry_is_empty_until_cr_054 ... ok
+test config_bad_toml_is_one_line ... ok
+test config_no_port_names_key ... ok
+test config_url_port_wins_over_http_port ... ok
+test serve_answers_healthz_then_shuts_down ... ok
+test healthz_ok_without_port_call ... ok
+test config_port_from_pc_site ... ok
+test extract_empty_registry_is_validation ... ok
+test config_url_without_port_uses_http_port ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/http/main.rs (/home/dipen/.cargo-target/534/debug/build/toolaah-ai-adapter/b57ad6f53d691ea4/out/http-b57ad6f53d691ea4)
+
+running 3 tests
+test http_extract::at_fr_13_a ... ok
+test http_extract::http_implements_port_against_mock ... ok
+test http_extract::http_errors_typed_zero_writes ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+     Running tests/job_a/main.rs (/home/dipen/.cargo-target/534/debug/build/toolaah-ai-adapter/cd39b0af6b1cfb60/out/job_a-cd39b0af6b1cfb60)
+
+running 3 tests
+test prompts_job_a::at_fr_13_a_one_provider_neutral_prompt_set ... ok
+test prompts_job_a::job_a_errors_typed_zero_writes ... ok
+test prompts_job_a::job_a_implements_port_against_mock ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/job_b/main.rs (/home/dipen/.cargo-target/534/debug/build/toolaah-ai-adapter/7b10c119bce818fa/out/job_b-7b10c119bce818fa)
+
+running 10 tests
+test prompts_job_b::golden_edge_cases_present ... ok
+test prompts_job_b::at_fr_13_a ... ok
+test prompts_job_b::job_b_implements_port_against_mock ... ok
+test prompts_job_b::schema_has_no_action_field ... ok
+test prompts_job_b::template_is_exact ... ok
+test prompts_job_b::goldens_pass_schema_and_rules ... ok
+test prompts_job_b::system_text_matches_doc ... ok
+test prompts_job_b::template_fills_every_golden ... ok
+test prompts_job_b::schema_matches_doc ... ok
+test prompts_job_b::job_b_errors_typed_zero_writes ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 25.25s
+
+     Running tests/job_c/main.rs (/home/dipen/.cargo-target/534/debug/build/toolaah-ai-adapter/ac5a967e47824073/out/job_c-ac5a967e47824073)
+
+running 4 tests
+test prompts_job_c::at_fr_13_a ... ok
+test prompts_job_c::job_c_implements_port_against_mock ... ok
+test prompts_job_c::at_fr_63_a ... ok
+test prompts_job_c::job_c_errors_typed_zero_writes ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+
+     Running tests/local/main.rs (/home/dipen/.cargo-target/534/debug/build/toolaah-ai-adapter/bb6f9a228853a345/out/local-bb6f9a228853a345)
+
+running 3 tests
+test local::local_implements_port_against_mock ... ok
+test local::local_errors_typed_zero_writes ... ok
+test local::at_fr_120_a ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/mock/main.rs (/home/dipen/.cargo-target/534/debug/build/toolaah-ai-adapter/56f6415a88a91405/out/mock-56f6415a88a91405)
+
+running 9 tests
+test mock::mock_fake_clock_delay ... ok
+test mock::mock_golden_key ... ok
+test mock::mock_fail_closed ... ok
+test mock::mock_role_gate ... ok
+test mock::mock_errors_typed_zero_writes ... ok
+test mock::mock_implements_port_against_mock ... ok
+test mock::at_fr_13_a ... ok
+test mock::mock_forced_names ... ok
+test mock::mock_path_safety ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/openai/main.rs (/home/dipen/.cargo-target/534/debug/build/toolaah-ai-adapter/32154dac84eb5b77/out/openai-32154dac84eb5b77)
+
+running 4 tests
+test openai::at_fr_13_a ... ok
+test openai::openai_implements_port_against_mock ... ok
+test openai::at_nfr_6_a ... ok
+test openai::openai_errors_typed_zero_writes ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/permits/main.rs (/home/dipen/.cargo-target/534/debug/build/toolaah-ai-adapter/46347fa438fb3545/out/permits-46347fa438fb3545)
+
+running 3 tests
+test permits::permits_at_fr_120_a ... ok
+test permits::permits_errors_typed_zero_writes ... ok
+test permits::permits_implements_port_against_mock ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests toolaah_ai_adapter
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
