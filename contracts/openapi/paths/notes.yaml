@@ -1,0 +1,590 @@
+# Notes, settlement and qty-cut paths (M25, U2.28); referenced from ../core-v1.yaml by M00 CR-027; top-level keys are path keys only.
+# Source: 04-lld/05-delta-v027-notes.md §2 (§3 money, §4 numbering); 04-lld/05-delta-v027-txn.md §2. Routes are wire/notes.rs; FR-126, FR-127.
+# Money and qty are strings of i64 (paise, 1e-4 qty, whole rupees for amount_rupee); no floats on the wire.
+/trades/{id}/qty-cut:
+  parameters:
+    - $ref: '../core-v1.yaml#/components/parameters/Id'
+  post:
+    operationId: qtyCutTrade
+    summary: Cut a trade's qty and open the settle_prem ask.
+    description: >-
+      Opens a `settle_prem` ask in the group (FR-126); the settlement and the CN/DN come only from the
+      group's confirm. The route writes nothing itself (0 business writes, FR-5). A UI cut has no cut msg id;
+      the sender is `X-Actor`. `qty <= 0`, or a missing or non-integer field, is 422 / 1001 with 0 writes.
+    parameters:
+      - $ref: '../core-v1.yaml#/components/parameters/IdempotencyKey'
+      - $ref: '../core-v1.yaml#/components/parameters/XSource'
+      - $ref: '../core-v1.yaml#/components/parameters/XActor'
+      - name: If-Match
+        in: header
+        required: false
+        description: 'Optional trade `<version>` the client last saw; stale gives 409 / 2001.'
+        schema:
+          type: string
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [qty, sqoff_mcx_paise]
+            properties:
+              qty:
+                type: string
+                pattern: '^[0-9]+$'
+                description: Qty to cut, i64 at 1e-4; must be > 0.
+              sqoff_mcx_paise:
+                type: string
+                pattern: '^-?[0-9]+$'
+                description: Square-off MCX rate, i64 paise per kg.
+    responses:
+      '202':
+        description: The settle_prem ask is open; nothing is settled yet.
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [ask]
+              properties:
+                ask:
+                  type: object
+                  required: [id, q_no]
+                  properties:
+                    id:
+                      type: string
+                      description: Ask id.
+                    q_no:
+                      type: string
+                      description: Ask number, e.g. `Q-012`.
+      '404':
+        $ref: '../core-v1.yaml#/components/responses/NOT_FOUND'
+      '409':
+        description: 409 / 2001 VERSION_STALE (stale If-Match) or 409 / 2005 RELEASED_LOCKED (cut below delivered), 0 writes.
+        content:
+          application/problem+json:
+            schema:
+              $ref: '../core-v1.yaml#/components/schemas/Problem'
+      '422':
+        $ref: '../core-v1.yaml#/components/responses/VALIDATION'
+      '500':
+        $ref: '../core-v1.yaml#/components/responses/INTERNAL'
+      '503':
+        $ref: '../core-v1.yaml#/components/responses/BUSY'
+/settlements:
+  get:
+    operationId: listSettlements
+    summary: List settlements.
+    responses:
+      '200':
+        description: All settlements; each is immutable.
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                type: object
+                required: [id, trade_id, ask_id, cut_msg_id, qty, sell_net_paise, buyback_net_paise, diff_paise_per_kg, sqoff_mcx_paise, amount_rupee, trade_version, dup_ord, today_ist, at_unix_micros]
+                properties:
+                  id:
+                    type: integer
+                    format: int64
+                  trade_id:
+                    type: integer
+                    format: int64
+                  ask_id:
+                    type: string
+                  cut_msg_id:
+                    type: string
+                    nullable: true
+                    description: WA msg id of the cut; null for a UI cut.
+                  qty:
+                    type: string
+                  sell_net_paise:
+                    type: string
+                  buyback_net_paise:
+                    type: string
+                  diff_paise_per_kg:
+                    type: string
+                  sqoff_mcx_paise:
+                    type: string
+                  amount_rupee:
+                    type: string
+                    description: Signed whole rupees; > 0 receivable, < 0 payable.
+                  trade_version:
+                    type: integer
+                    format: int32
+                  dup_ord:
+                    type: integer
+                  today_ist:
+                    type: string
+                    format: date
+                  at_unix_micros:
+                    type: string
+                    description: Settle time, UTC microseconds since the Unix epoch.
+      '500':
+        $ref: '../core-v1.yaml#/components/responses/INTERNAL'
+      '503':
+        $ref: '../core-v1.yaml#/components/responses/BUSY'
+/settlements/{id}:
+  parameters:
+    - $ref: '../core-v1.yaml#/components/parameters/Id'
+  get:
+    operationId: getSettlement
+    summary: View one settlement.
+    responses:
+      '200':
+        description: The settlement (immutable).
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [id, trade_id, ask_id, cut_msg_id, qty, sell_net_paise, buyback_net_paise, diff_paise_per_kg, sqoff_mcx_paise, amount_rupee, trade_version, dup_ord, today_ist, at_unix_micros]
+              properties:
+                id:
+                  type: integer
+                  format: int64
+                trade_id:
+                  type: integer
+                  format: int64
+                ask_id:
+                  type: string
+                cut_msg_id:
+                  type: string
+                  nullable: true
+                  description: WA msg id of the cut; null for a UI cut.
+                qty:
+                  type: string
+                sell_net_paise:
+                  type: string
+                buyback_net_paise:
+                  type: string
+                diff_paise_per_kg:
+                  type: string
+                sqoff_mcx_paise:
+                  type: string
+                amount_rupee:
+                  type: string
+                  description: Signed whole rupees; > 0 receivable, < 0 payable.
+                trade_version:
+                  type: integer
+                  format: int32
+                dup_ord:
+                  type: integer
+                today_ist:
+                  type: string
+                  format: date
+                at_unix_micros:
+                  type: string
+                  description: Settle time, UTC microseconds since the Unix epoch.
+      '404':
+        $ref: '../core-v1.yaml#/components/responses/NOT_FOUND'
+      '422':
+        $ref: '../core-v1.yaml#/components/responses/VALIDATION'
+      '500':
+        $ref: '../core-v1.yaml#/components/responses/INTERNAL'
+      '503':
+        $ref: '../core-v1.yaml#/components/responses/BUSY'
+/notes:
+  get:
+    operationId: listNotes
+    summary: List CN/DN notes.
+    parameters:
+      - name: type
+        in: query
+        required: false
+        schema:
+          type: string
+          enum: [CN, DN]
+      - name: issuer
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int64
+      - name: fy
+        in: query
+        required: false
+        schema:
+          type: string
+    responses:
+      '200':
+        description: The notes that match every given filter.
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                type: object
+                required: [id, issuer_id, fy, settlement_id, version, supersedes_note_id, reverses_note_id, note_date, type, party_id, booking_serial, reason, qty, booked_mcx_paise, sqoff_mcx_paise, diff_paise_per_kg, amount_rupee, direction, source, note_number, status]
+                properties:
+                  id:
+                    type: integer
+                    format: int64
+                  issuer_id:
+                    type: integer
+                    format: int64
+                  fy:
+                    type: string
+                  settlement_id:
+                    type: integer
+                    format: int64
+                    nullable: true
+                  version:
+                    type: integer
+                    format: int32
+                  supersedes_note_id:
+                    type: integer
+                    format: int64
+                    nullable: true
+                  reverses_note_id:
+                    type: integer
+                    format: int64
+                    nullable: true
+                  note_date:
+                    type: string
+                    format: date
+                  type:
+                    type: string
+                    enum: [CN, DN]
+                  party_id:
+                    type: integer
+                    format: int64
+                  booking_serial:
+                    type: integer
+                    format: int32
+                  reason:
+                    type: string
+                    nullable: true
+                  qty:
+                    type: string
+                  booked_mcx_paise:
+                    type: string
+                  sqoff_mcx_paise:
+                    type: string
+                  diff_paise_per_kg:
+                    type: string
+                  amount_rupee:
+                    type: string
+                    description: Signed whole rupees.
+                  direction:
+                    type: string
+                    enum: [RECEIVABLE, PAYABLE]
+                  source:
+                    type: string
+                    enum: [wa, ui, system]
+                  note_number:
+                    type: string
+                    nullable: true
+                    description: Display number, `n` for rev 0 and `n-Rk` for rev k; null on a CANCELLED row.
+                  status:
+                    type: string
+                    enum: [ISSUED, SUPERSEDED, CANCELLED]
+      '422':
+        $ref: '../core-v1.yaml#/components/responses/VALIDATION'
+      '500':
+        $ref: '../core-v1.yaml#/components/responses/INTERNAL'
+      '503':
+        $ref: '../core-v1.yaml#/components/responses/BUSY'
+/notes/{id}:
+  parameters:
+    - $ref: '../core-v1.yaml#/components/parameters/Id'
+  get:
+    operationId: getNote
+    summary: View one note with the 14 FR-127 fields.
+    responses:
+      '200':
+        description: The note; `ETag` is its version.
+        headers:
+          ETag:
+            $ref: '../core-v1.yaml#/components/headers/ETag'
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [id, issuer_id, fy, settlement_id, version, supersedes_note_id, reverses_note_id, note_date, type, party_id, booking_serial, reason, qty, booked_mcx_paise, sqoff_mcx_paise, diff_paise_per_kg, amount_rupee, direction, source, note_number, status]
+              properties:
+                id:
+                  type: integer
+                  format: int64
+                issuer_id:
+                  type: integer
+                  format: int64
+                fy:
+                  type: string
+                settlement_id:
+                  type: integer
+                  format: int64
+                  nullable: true
+                version:
+                  type: integer
+                  format: int32
+                supersedes_note_id:
+                  type: integer
+                  format: int64
+                  nullable: true
+                reverses_note_id:
+                  type: integer
+                  format: int64
+                  nullable: true
+                note_date:
+                  type: string
+                  format: date
+                type:
+                  type: string
+                  enum: [CN, DN]
+                party_id:
+                  type: integer
+                  format: int64
+                booking_serial:
+                  type: integer
+                  format: int32
+                reason:
+                  type: string
+                  nullable: true
+                qty:
+                  type: string
+                booked_mcx_paise:
+                  type: string
+                sqoff_mcx_paise:
+                  type: string
+                diff_paise_per_kg:
+                  type: string
+                amount_rupee:
+                  type: string
+                  description: Signed whole rupees.
+                direction:
+                  type: string
+                  enum: [RECEIVABLE, PAYABLE]
+                source:
+                  type: string
+                  enum: [wa, ui, system]
+                note_number:
+                  type: string
+                  nullable: true
+                  description: Display number, `n` for rev 0 and `n-Rk` for rev k; null on a CANCELLED row.
+                status:
+                  type: string
+                  enum: [ISSUED, SUPERSEDED, CANCELLED]
+      '404':
+        $ref: '../core-v1.yaml#/components/responses/NOT_FOUND'
+      '422':
+        $ref: '../core-v1.yaml#/components/responses/VALIDATION'
+      '500':
+        $ref: '../core-v1.yaml#/components/responses/INTERNAL'
+      '503':
+        $ref: '../core-v1.yaml#/components/responses/BUSY'
+  patch:
+    operationId: editNote
+    summary: Edit a note as a new `-Rn` revision.
+    description: >-
+      The If-Match note is SUPERSEDED and a new ISSUED `-Rn` row is inserted; money fields never change after
+      ISSUED. A stale version or a note that is not ISSUED is 409 / 2001.
+    parameters:
+      - $ref: '../core-v1.yaml#/components/parameters/IdempotencyKey'
+      - $ref: '../core-v1.yaml#/components/parameters/IfMatch'
+      - $ref: '../core-v1.yaml#/components/parameters/XSource'
+      - $ref: '../core-v1.yaml#/components/parameters/XActor'
+    requestBody:
+      required: false
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              reason:
+                type: string
+                nullable: true
+    responses:
+      '200':
+        description: The new `-Rn` note; `ETag` is its version.
+        headers:
+          ETag:
+            $ref: '../core-v1.yaml#/components/headers/ETag'
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [id, issuer_id, fy, settlement_id, version, supersedes_note_id, reverses_note_id, note_date, type, party_id, booking_serial, reason, qty, booked_mcx_paise, sqoff_mcx_paise, diff_paise_per_kg, amount_rupee, direction, source, note_number, status]
+              properties:
+                id:
+                  type: integer
+                  format: int64
+                issuer_id:
+                  type: integer
+                  format: int64
+                fy:
+                  type: string
+                settlement_id:
+                  type: integer
+                  format: int64
+                  nullable: true
+                version:
+                  type: integer
+                  format: int32
+                supersedes_note_id:
+                  type: integer
+                  format: int64
+                  nullable: true
+                reverses_note_id:
+                  type: integer
+                  format: int64
+                  nullable: true
+                note_date:
+                  type: string
+                  format: date
+                type:
+                  type: string
+                  enum: [CN, DN]
+                party_id:
+                  type: integer
+                  format: int64
+                booking_serial:
+                  type: integer
+                  format: int32
+                reason:
+                  type: string
+                  nullable: true
+                qty:
+                  type: string
+                booked_mcx_paise:
+                  type: string
+                sqoff_mcx_paise:
+                  type: string
+                diff_paise_per_kg:
+                  type: string
+                amount_rupee:
+                  type: string
+                  description: Signed whole rupees.
+                direction:
+                  type: string
+                  enum: [RECEIVABLE, PAYABLE]
+                source:
+                  type: string
+                  enum: [wa, ui, system]
+                note_number:
+                  type: string
+                  nullable: true
+                  description: Display number, `n` for rev 0 and `n-Rk` for rev k; null on a CANCELLED row.
+                status:
+                  type: string
+                  enum: [ISSUED, SUPERSEDED, CANCELLED]
+      '404':
+        $ref: '../core-v1.yaml#/components/responses/NOT_FOUND'
+      '409':
+        $ref: '../core-v1.yaml#/components/responses/VERSION_STALE'
+      '422':
+        $ref: '../core-v1.yaml#/components/responses/VALIDATION'
+      '428':
+        $ref: '../core-v1.yaml#/components/responses/PRECONDITION_REQUIRED'
+      '500':
+        $ref: '../core-v1.yaml#/components/responses/INTERNAL'
+      '503':
+        $ref: '../core-v1.yaml#/components/responses/BUSY'
+/notes/{id}/cancel:
+  parameters:
+    - $ref: '../core-v1.yaml#/components/parameters/Id'
+  post:
+    operationId: cancelNote
+    summary: Cancel a note and burn its number.
+    description: >-
+      The If-Match note is SUPERSEDED and a CANCELLED reversal row is inserted; the number `n` (all revs) is
+      burned and never reused. A stale version or a note that is not ISSUED is 409 / 2001. An optional `reason`
+      is accepted and checked to be a string; the M38 cancel port takes no reason, so it is not stored.
+    parameters:
+      - $ref: '../core-v1.yaml#/components/parameters/IdempotencyKey'
+      - $ref: '../core-v1.yaml#/components/parameters/IfMatch'
+      - $ref: '../core-v1.yaml#/components/parameters/XSource'
+      - $ref: '../core-v1.yaml#/components/parameters/XActor'
+    requestBody:
+      required: false
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              reason:
+                type: string
+                nullable: true
+    responses:
+      '200':
+        description: The CANCELLED reversal row.
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [id, issuer_id, fy, settlement_id, version, supersedes_note_id, reverses_note_id, note_date, type, party_id, booking_serial, reason, qty, booked_mcx_paise, sqoff_mcx_paise, diff_paise_per_kg, amount_rupee, direction, source, note_number, status]
+              properties:
+                id:
+                  type: integer
+                  format: int64
+                issuer_id:
+                  type: integer
+                  format: int64
+                fy:
+                  type: string
+                settlement_id:
+                  type: integer
+                  format: int64
+                  nullable: true
+                version:
+                  type: integer
+                  format: int32
+                supersedes_note_id:
+                  type: integer
+                  format: int64
+                  nullable: true
+                reverses_note_id:
+                  type: integer
+                  format: int64
+                  nullable: true
+                note_date:
+                  type: string
+                  format: date
+                type:
+                  type: string
+                  enum: [CN, DN]
+                party_id:
+                  type: integer
+                  format: int64
+                booking_serial:
+                  type: integer
+                  format: int32
+                reason:
+                  type: string
+                  nullable: true
+                qty:
+                  type: string
+                booked_mcx_paise:
+                  type: string
+                sqoff_mcx_paise:
+                  type: string
+                diff_paise_per_kg:
+                  type: string
+                amount_rupee:
+                  type: string
+                  description: Signed whole rupees.
+                direction:
+                  type: string
+                  enum: [RECEIVABLE, PAYABLE]
+                source:
+                  type: string
+                  enum: [wa, ui, system]
+                note_number:
+                  type: string
+                  nullable: true
+                  description: Display number, `n` for rev 0 and `n-Rk` for rev k; null on a CANCELLED row.
+                status:
+                  type: string
+                  enum: [ISSUED, SUPERSEDED, CANCELLED]
+      '404':
+        $ref: '../core-v1.yaml#/components/responses/NOT_FOUND'
+      '409':
+        $ref: '../core-v1.yaml#/components/responses/VERSION_STALE'
+      '422':
+        $ref: '../core-v1.yaml#/components/responses/VALIDATION'
+      '428':
+        $ref: '../core-v1.yaml#/components/responses/PRECONDITION_REQUIRED'
+      '500':
+        $ref: '../core-v1.yaml#/components/responses/INTERNAL'
+      '503':
+        $ref: '../core-v1.yaml#/components/responses/BUSY'
