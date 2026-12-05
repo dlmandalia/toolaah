@@ -404,6 +404,81 @@ mod wire_booking_post {
         assert_eq!(api.calls(), [Call::Alerts]);
     }
 
+    /// Clerk writes are UI only and need a user: `X-Source: wa` or a blank `X-Actor` is 422 / 1001
+    /// with no call, so the FR-148 audit never stores an empty `acked_by`.
+    #[tokio::test]
+    async fn clerk_writes_refuse_non_ui_source_and_blank_actor() {
+        let api = Arc::new(FakeApi::new(BpState::SendUnknown));
+        for path in ["resend", "mark-sent", "drop"] {
+            let body =
+                json!({"expected_version": 3, "seen_in_group": true, "reason": "x"}).to_string();
+            let wa = Request::post(format!("/v1/booking-posts/5/{path}"))
+                .header("X-Source", "wa")
+                .header("Idempotency-Key", "k-1")
+                .body(Body::from(body.clone()))
+                .unwrap();
+            let (status, res) = send(app(api.clone()), wa).await;
+            assert_problem(status, &res, StatusCode::UNPROCESSABLE_ENTITY, 1001);
+            assert_eq!(res["fields"][0]["path"], json!("X-Source"), "{res}");
+            for actor in ["", "   "] {
+                let req = post(
+                    &format!("/v1/booking-posts/5/{path}"),
+                    actor,
+                    serde_json::from_str(&body).unwrap(),
+                );
+                let (status, res) = send(app(api.clone()), req).await;
+                assert_problem(status, &res, StatusCode::UNPROCESSABLE_ENTITY, 1001);
+                assert_eq!(res["fields"][0]["path"], json!("X-Actor"), "{res}");
+            }
+        }
+        assert!(api.calls().is_empty(), "{:?}", api.calls());
+    }
+
+    #[tokio::test]
+    async fn guard_detail_names_no_rule() {
+        struct Guarded;
+        impl BookingPostApi for Guarded {
+            fn held(&self, _: Option<BpState>) -> PostFut<'_, Vec<HeldRow>> {
+                Box::pin(async { Ok(Vec::new()) })
+            }
+            fn resend(&self, _: BookingPostId, _: Version) -> PostFut<'_, ClerkOutcome> {
+                Box::pin(async { Err(BookingPostError::Guard("trg_secret_rule").into()) })
+            }
+            fn mark_sent(
+                &self,
+                _: MarkSent,
+                _: UtcTime,
+                _: Option<String>,
+            ) -> PostFut<'_, AckOutcome> {
+                Box::pin(async { Err(BookingPostError::Guard("trg_secret_rule").into()) })
+            }
+            fn drop_post(
+                &self,
+                _: BookingPostId,
+                _: Version,
+                _: String,
+            ) -> PostFut<'_, ClerkOutcome> {
+                Box::pin(async { Err(BookingPostError::Guard("trg_secret_rule").into()) })
+            }
+            fn alerts(&self) -> PostFut<'_, Alerts> {
+                Box::pin(async { Err(BookingPostError::Guard("trg_secret_rule").into()) })
+            }
+        }
+        let clock: Arc<dyn Clock> = Arc::new(FakeClock::new(UtcTime::from_unix_micros(T)));
+        let app = Router::new().nest("/v1", router::<St>()).with_state(St {
+            api: Arc::new(Guarded),
+            clock,
+        });
+        let req = post(
+            "/v1/booking-posts/5/resend",
+            "clerk1",
+            json!({"expected_version": 3}),
+        );
+        let (status, body) = send(app, req).await;
+        assert_problem(status, &body, StatusCode::CONFLICT, 2014);
+        assert!(!body.to_string().contains("trg_secret_rule"), "{body}");
+    }
+
     #[tokio::test]
     async fn writes_need_idempotency_key_and_source() {
         let api = Arc::new(FakeApi::new(BpState::SendUnknown));
