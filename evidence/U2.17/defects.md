@@ -73,7 +73,7 @@ the search with the exact bitset DP, retired `SolveErr::Deadline` and the 1 s
 wall-clock cap, and amended the M11 row. The 120x24 shape now solves with no
 error and no `needs_review` (`linux.log`, `windows.log`).
 
-## D4: 120x24 misses the amended M11 row's p50 5 ms (open, blocking)
+## D4: 120x24 misses the amended M11 row's p50 5 ms (closed by ruling 2026-12-05 05:40 IST)
 
 The amended M11 row of `04-lld/01-budgets-pure.md` (CR-048) gives p50 5 ms,
 p99 20 ms, p99.9 50 ms and 16 MB for `solve` on <= 128 bars; ADR-012-m11 item 4
@@ -102,3 +102,15 @@ columns are meant for the 120x24 shape, and the DP needs to get about 2x faster
 in a unit that owns `crates/toolaah-alloc-engine/src/**`; or the row's columns
 should read as the G7 bar for that shape, and the row is corrected. This unit does
 not edit `src/**` or the LLD and does not loosen any gate.
+
+Ruling (Lakshmana, decider for Dipen, 2026-12-05 05:40 IST, option 2): the
+ADR-012-m11 G7 bar is the hard bar for the 120x24 shape and any <= 128-bar
+adversarial shape: p99 <= 50 ms in release, and p99.9 <= 50 ms from the row. p50
+is recorded but not gated. The row's p50 5 / p99 20 / p99.9 50 ms stay for the
+standard 10 / 50 / 100-bar seeded shapes only. The ADR and `src/**` are unchanged.
+
+Fix (bench only): each `Shape` now has its own `Gate`. The seeded shapes use
+`LLD_ROW` (5 / 20 / 50 ms) and 120x24 uses `G7` (p50 not gated, p99 50 ms,
+p99.9 50 ms). Under `G7`, the 120x24 `GATE` line is followed by
+`G7 gate: p99 and p99.9 <= 50.000 ms; p50 recorded, not gated`. The numbers are in
+`linux.log` and `windows.log`.
