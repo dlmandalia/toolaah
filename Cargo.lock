@@ -3941,6 +3941,7 @@ dependencies = [
  "toolaah-docs",
  "toolaah-excess",
  "toolaah-idem",
+ "toolaah-notes",
  "toolaah-outbox",
  "toolaah-party",
  "toolaah-ports",
@@ -4088,7 +4089,11 @@ version = "0.1.0"
 dependencies = [
  "async-trait",
  "mockall",
+ "serde_json",
+ "sqlx",
+ "tokio",
  "toolaah-ports",
+ "toolaah-trade",
  "toolaah-types",
 ]
 

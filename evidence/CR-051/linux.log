@@ -1,0 +1,564 @@
+date: 2026-12-05T02:19:21Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+rust: rustc 1.100.0 (0ef1bc386 2026-11-09)
+checkout: 3631fde (factory/272-cr-051-m00-m38), /home/dipen/toolaah-wt/272-cr-051-m00-m38
+base: origin/main merge-base 8d98c93
+
+# AC1 owned paths only
+
+$ git diff --name-only origin/main...HEAD
+Cargo.lock
+crates/toolaah-core-bin/Cargo.toml
+crates/toolaah-notes/Cargo.toml
+crates/toolaah-notes/src/lib.rs
+crates/toolaah-notes/src/store.rs
+crates/toolaah-notes/tests/store.rs
+evidence/CR-051/defects.md
+evidence/CR-051/red.log
+exit: 0
+
+# AC2 D1: one dependency line plus its comment
+
+$ git diff origin/main...HEAD -- crates/toolaah-core-bin/Cargo.toml
+diff --git a/crates/toolaah-core-bin/Cargo.toml b/crates/toolaah-core-bin/Cargo.toml
+index 737ba02..8f86dea 100644
+--- a/crates/toolaah-core-bin/Cargo.toml
++++ b/crates/toolaah-core-bin/Cargo.toml
+@@ -36,6 +36,8 @@ toolaah-vault = { workspace = true }
+ toolaah-delivery = { workspace = true }
+ # CR-047 (U2.45 outbound gate)
+ toolaah-settings = { workspace = true }
++# CR-051 (U2.28 D1)
++toolaah-notes = { workspace = true }
+ 
+ [dev-dependencies]
+ toolaah-ports = { workspace = true, features = ["mock"] }
+exit: 0
+
+# AC3 no external version change
+
+$ cargo check --workspace --locked
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+warning: unused dependency `tokio`
+  --> crates/toolaah-alloc/Cargo.toml:13:1
+   |
+13 | tokio = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `tokio`
+warning: `toolaah-alloc` (manifest) generated 1 warning
+warning: unused dependency `toolaah-alloc`
+  --> crates/toolaah-core-bin/Cargo.toml:30:1
+   |
+30 | toolaah-alloc = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `toolaah-alloc`
+warning: unused dependency `toolaah-delivery`
+  --> crates/toolaah-core-bin/Cargo.toml:36:1
+   |
+36 | toolaah-delivery = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-delivery`
+warning: unused dependency `toolaah-do`
+  --> crates/toolaah-core-bin/Cargo.toml:32:1
+   |
+32 | toolaah-do = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-do`
+warning: unused dependency `toolaah-docs`
+  --> crates/toolaah-core-bin/Cargo.toml:33:1
+   |
+33 | toolaah-docs = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-docs`
+warning: unused dependency `toolaah-excess`
+  --> crates/toolaah-core-bin/Cargo.toml:31:1
+   |
+31 | toolaah-excess = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-excess`
+warning: unused dependency `toolaah-notes`
+  --> crates/toolaah-core-bin/Cargo.toml:40:1
+   |
+40 | toolaah-notes = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-notes`
+warning: unused dependency `toolaah-pricing`
+  --> crates/toolaah-core-bin/Cargo.toml:26:1
+   |
+26 | toolaah-pricing = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-pricing`
+warning: unused dependency `toolaah-stock`
+  --> crates/toolaah-core-bin/Cargo.toml:28:1
+   |
+28 | toolaah-stock = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-stock`
+warning: unused dependency `toolaah-trade`
+  --> crates/toolaah-core-bin/Cargo.toml:24:1
+   |
+24 | toolaah-trade = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-trade`
+warning: `toolaah-core-bin` (manifest) generated 9 warnings
+warning: unused dependency `arrayvec`
+  --> crates/toolaah-excess/Cargo.toml:12:1
+   |
+12 | arrayvec = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `arrayvec`
+warning: `toolaah-excess` (manifest) generated 1 warning
+warning: unused dependency `tokio`
+  --> crates/toolaah-idem/Cargo.toml:12:1
+   |
+12 | tokio = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `tokio`
+warning: `toolaah-idem` (manifest) generated 1 warning
+warning: unused dependency `arrayvec`
+  --> crates/toolaah-pricing/Cargo.toml:10:1
+   |
+10 | arrayvec = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `arrayvec`
+warning: `toolaah-pricing` (manifest) generated 1 warning
+warning: unused dependency `bumpalo`
+  --> crates/toolaah-trade/Cargo.toml:12:1
+   |
+12 | bumpalo = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `bumpalo`
+warning: `toolaah-trade` (manifest) generated 1 warning
+warning: unused dependency `arrayvec`
+  --> crates/toolaah-wa-parse/Cargo.toml:10:1
+   |
+10 | arrayvec = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `arrayvec`
+warning: unused dependency `bumpalo`
+  --> crates/toolaah-wa-parse/Cargo.toml:11:1
+   |
+11 | bumpalo = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `bumpalo`
+warning: `toolaah-wa-parse` (manifest) generated 2 warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 16.91s
+exit: 0
+
+$ git diff origin/main...HEAD -- Cargo.lock | grep -E '^[+-]' | grep -vE '^(\+\+\+|---)'
++ "toolaah-notes",
++ "serde_json",
++ "sqlx",
++ "tokio",
++ "toolaah-trade",
+exit: 0
+
+$ git diff origin/main...HEAD -- Cargo.lock | grep -cE '^[+-](\[\[package\]\]|version = )' || true
+0
+exit: 0
+
+# AC4 default build: no feature, same 88 tests as origin/main
+
+$ env -u TOOLAAH_TEST_DB_URL cargo nextest run -p toolaah-notes 2>&1 | grep -E 'Starting|notes_crate_and_0200_0201_apply|Summary'
+    Starting 88 tests across 9 binaries
+        PASS [   0.052s] (25/88) toolaah-notes tests::notes_crate_and_0200_0201_apply
+     Summary [   0.158s] 88 tests run: 88 passed, 0 skipped
+exit: 0
+
+# AC5 clippy
+
+$ cargo clippy -p toolaah-notes --features postgres --all-targets -- -D warnings
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+   Compiling toolaah-notes v0.1.0 (/home/dipen/toolaah-wt/272-cr-051-m00-m38/crates/toolaah-notes)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 6.11s
+exit: 0
+
+$ cargo clippy -p toolaah-core-bin --all-targets -- -D warnings
+    Checking quick-xml v0.42.0
+    Checking zip v9.8.2
+    Checking sqlx-postgres v0.9.1
+    Checking toolaah-settings v0.1.0 (/home/dipen/toolaah-wt/272-cr-051-m00-m38/crates/toolaah-settings)
+    Checking plist v1.10.4
+    Checking toolaah-api v0.1.0 (/home/dipen/toolaah-wt/272-cr-051-m00-m38/crates/toolaah-api)
+    Checking syntect v5.3.0
+    Checking rust_xlsxwriter v0.104.0
+    Checking two-face v0.4.5
+    Checking typst-library v0.15.1
+    Checking sqlx v0.9.1
+    Checking toolaah-db v0.1.0 (/home/dipen/toolaah-wt/272-cr-051-m00-m38/crates/toolaah-db)
+    Checking typst-layout v0.15.1
+    Checking typst-eval v0.15.1
+    Checking typst-svg v0.15.1
+    Checking typst-pdf v0.15.1
+    Checking typst-html v0.15.1
+    Checking typst-realize v0.15.1
+    Checking typst v0.15.1
+    Checking toolaah-render v0.1.0 (/home/dipen/toolaah-wt/272-cr-051-m00-m38/crates/toolaah-render)
+    Checking toolaah-core-bin v0.1.0 (/home/dipen/toolaah-wt/272-cr-051-m00-m38/crates/toolaah-core-bin)
+warning: unused dependency `toolaah-alloc`
+  --> crates/toolaah-core-bin/Cargo.toml:30:1
+   |
+30 | toolaah-alloc = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `toolaah-alloc`
+warning: unused dependency `toolaah-delivery`
+  --> crates/toolaah-core-bin/Cargo.toml:36:1
+   |
+36 | toolaah-delivery = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-delivery`
+warning: unused dependency `toolaah-do`
+  --> crates/toolaah-core-bin/Cargo.toml:32:1
+   |
+32 | toolaah-do = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-do`
+warning: unused dependency `toolaah-docs`
+  --> crates/toolaah-core-bin/Cargo.toml:33:1
+   |
+33 | toolaah-docs = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-docs`
+warning: unused dependency `toolaah-excess`
+  --> crates/toolaah-core-bin/Cargo.toml:31:1
+   |
+31 | toolaah-excess = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-excess`
+warning: unused dependency `toolaah-notes`
+  --> crates/toolaah-core-bin/Cargo.toml:40:1
+   |
+40 | toolaah-notes = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-notes`
+warning: unused dependency `toolaah-pricing`
+  --> crates/toolaah-core-bin/Cargo.toml:26:1
+   |
+26 | toolaah-pricing = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-pricing`
+warning: unused dependency `toolaah-stock`
+  --> crates/toolaah-core-bin/Cargo.toml:28:1
+   |
+28 | toolaah-stock = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-stock`
+warning: unused dependency `toolaah-trade`
+  --> crates/toolaah-core-bin/Cargo.toml:24:1
+   |
+24 | toolaah-trade = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-trade`
+warning: `toolaah-core-bin` (manifest) generated 9 warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1m 05s
+exit: 0
+
+# AC6 + AC10 DB suite: TOOLAAH_TEST_DB_URL=postgres://toolaah_app@127.0.0.1:55432/toolaah_test (credential via the environment, not shown)
+
+$ cargo nextest run -p toolaah-notes --features postgres --test-threads 4
+exit: 0
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.31s
+────────────
+ Nextest run ID bed1186b-cc7b-41a3-897b-5cdbdd5588e7 with nextest profile: default
+    Starting 119 tests across 9 binaries
+        PASS [   0.012s] (  1/119) toolaah-notes store::tests::rfc3339_and_hex_text
+        PASS [   0.016s] (  2/119) toolaah-notes store::tests::unknown_sqlstate_and_other_errors_are_internal
+        PASS [   0.016s] (  3/119) toolaah-notes store::tests::serialization_and_deadlock_are_retry_exhausted
+        PASS [   0.016s] (  4/119) toolaah-notes store::tests::pool_timeout_and_lock_timeout_are_busy
+        PASS [   0.012s] (  5/119) toolaah-notes tests::notes_crate_and_0200_0201_apply
+        PASS [   0.012s] (  6/119) toolaah-notes::calc at_fr_126_a
+        PASS [   0.012s] (  7/119) toolaah-notes::calc at_fr_127_e
+        PASS [   0.017s] (  8/119) toolaah-notes::calc at_fr_126_f
+        PASS [   0.015s] (  9/119) toolaah-notes::calc at_fr_127_f
+        PASS [   0.011s] ( 10/119) toolaah-notes::calc at_fr_129_a
+        PASS [   0.009s] ( 11/119) toolaah-notes::calc cn_half_rupee_rounds_away_from_zero
+        PASS [   0.018s] ( 12/119) toolaah-notes::calc calc_port_delegates_to_settle
+        PASS [   0.009s] ( 13/119) toolaah-notes::calc gc16_calc_35455_receivable
+        PASS [   0.010s] ( 14/119) toolaah-notes::calc diff_zero_no_note
+        PASS [   0.018s] ( 15/119) toolaah-notes::calc overflow_is_an_error
+        PASS [   0.009s] ( 16/119) toolaah-notes::lock_order lock_order_confirm_edit_cancel
+        PASS [   0.011s] ( 17/119) toolaah-notes::lock_order canonical_list_keeps_w0_order
+        PASS [   0.018s] ( 18/119) toolaah-notes::calc rounds_to_zero_no_note
+        PASS [   0.010s] ( 19/119) toolaah-notes::note at_fr_127_a_dn_all_14_fields_next_number
+        PASS [   0.009s] ( 20/119) toolaah-notes::note at_fr_127_d_i_cn_dn_independent_series
+        PASS [   0.018s] ( 21/119) toolaah-notes::lock_order same_table_rows_ascend_and_relock_is_noop
+        PASS [   0.022s] ( 22/119) toolaah-notes::note at_fr_127_c_cn_and_dn_total_equals_amount
+        PASS [   0.028s] ( 23/119) toolaah-notes::note at_fr_127_b_cn_numbered_from_cn_series
+        PASS [   0.015s] ( 24/119) toolaah-notes::note at_fr_127_d_ii_bad_seed_is_validation
+        PASS [   0.009s] ( 25/119) toolaah-notes::note at_fr_127_d_iii_fy_label_table
+        PASS [   0.028s] ( 26/119) toolaah-notes::note at_fr_127_d_ii_seed_77_gives_78
+        PASS [   0.013s] ( 27/119) toolaah-notes::note at_fr_127_d_table_series_invariants
+        PASS [   0.021s] ( 28/119) toolaah-notes::note at_fr_127_d_iii_fy_rollover_31_mar_1_apr
+        PASS [   0.021s] ( 29/119) toolaah-notes::note at_fr_127_d_iv_two_issuers_independent
+        PASS [   0.013s] ( 30/119) toolaah-notes::note at_fr_127_d_vi_custom_number_format
+        PASS [   0.018s] ( 31/119) toolaah-notes::note at_fr_127_d_v_cancel_burns_never_reused
+        PASS [   0.019s] ( 32/119) toolaah-notes::note at_fr_127_d_vi_format_without_n_is_validation
+        PASS [   0.018s] ( 33/119) toolaah-notes::note at_fr_127_d_vii_only_cn_dn_series_touched
+        PASS [   0.010s] ( 34/119) toolaah-notes::note at_fr_127_f_minus_1000_50_is_minus_1001_cn
+        PASS [   0.018s] ( 35/119) toolaah-notes::note at_fr_127_e_half_up_to_rupee_with_round_off
+        PASS [   0.009s] ( 36/119) toolaah-notes::note cancel_stale_version_is_2001
+        PASS [   0.011s] ( 37/119) toolaah-notes::note at_fr_129_a_no_gst_no_tds_line
+        PASS [   0.009s] ( 38/119) toolaah-notes::note cancel_then_edit_is_2001_with_no_new_rows
+        PASS [   0.013s] ( 39/119) toolaah-notes::note cancel_supersedes_then_reversal_then_burn
+        PASS [   0.011s] ( 40/119) toolaah-notes::note cancel_twice_is_2001_with_no_new_rows
+        PASS [   0.012s] ( 41/119) toolaah-notes::note cr_043_duplicate_some_settlement_issued_is_rejected
+        PASS [   0.011s] ( 42/119) toolaah-notes::note cr_043_public_series_seam
+        PASS [   0.013s] ( 43/119) toolaah-notes::note cr_043_settlement_id_copied_through
+        PASS [   0.010s] ( 44/119) toolaah-notes::note cr_043_two_null_settlement_issued_notes_both_insert
+        PASS [   0.011s] ( 45/119) toolaah-notes::note edit_stale_version_is_2001_and_changes_nothing
+        PASS [   0.008s] ( 46/119) toolaah-notes::note issue_system_source_is_validation
+        PASS [   0.014s] ( 47/119) toolaah-notes::note edit_supersedes_first_then_issues_rn
+        PASS [   0.015s] ( 48/119) toolaah-notes::note edit_unknown_note_is_not_found
+        PASS [   0.011s] ( 49/119) toolaah-notes::note issuer_no_invoice_uses_default_issuer
+        PASS [   0.021s] ( 50/119) toolaah-notes::note issuer_invoice_issuer_x_series
+        PASS [   0.014s] ( 51/119) toolaah-notes::note issuer_missing_default_is_1001_no_write
+        PASS [   0.010s] ( 52/119) toolaah-notes::note issuer_unparsable_default_is_1001
+        PASS [   0.009s] ( 53/119) toolaah-notes::note port_get_list_edit_cancel
+        PASS [   0.008s] ( 54/119) toolaah-notes::note rollback_on_tx_drop_leaves_no_gap
+        PASS [   0.010s] ( 55/119) toolaah-notes::note zero_amount_is_no_note_and_writes_nothing
+        PASS [   0.018s] ( 56/119) toolaah-notes::note rollback_after_advance_keeps_next_no
+        PASS [   0.013s] ( 57/119) toolaah-notes::note_settlement_nullable cr_043_0214_header_names_cr_and_m8
+        PASS [   0.013s] ( 58/119) toolaah-notes::note_settlement_nullable cr_043_0214_drops_not_null_only
+        PASS [   0.017s] ( 59/119) toolaah-notes::race at_fr_126_c
+        PASS [   0.012s] ( 60/119) toolaah-notes::race g11_two_edits_one_winner
+        PASS [   0.010s] ( 61/119) toolaah-notes::race g11r_single_edit_no_23505
+        PASS [   0.015s] ( 62/119) toolaah-notes::race g1_c2_order
+        PASS [   0.011s] ( 63/119) toolaah-notes::settle at_fr_126_b
+        PASS [   0.015s] ( 64/119) toolaah-notes::settle at_fr_126_a
+        PASS [   0.016s] ( 65/119) toolaah-notes::race g2_handover_vs_cut
+        PASS [   0.009s] ( 66/119) toolaah-notes::settle at_fr_126_d
+        PASS [   0.015s] ( 67/119) toolaah-notes::settle at_fr_126_c
+        PASS [   0.012s] ( 68/119) toolaah-notes::settle at_fr_128_a
+        PASS [   0.013s] ( 69/119) toolaah-notes::settle at_fr_126_e
+        PASS [   0.010s] ( 70/119) toolaah-notes::settle below_delivered_is_2005_with_zero_writes
+        PASS [   0.015s] ( 71/119) toolaah-notes::settle at_fr_128_b
+        PASS [   0.016s] ( 72/119) toolaah-notes::settle c2_cas_fail_gives_2010_and_no_new_ask
+        PASS [   0.016s] ( 73/119) toolaah-notes::settle diff_zero_settles_without_note
+        PASS [   0.025s] ( 74/119) toolaah-notes::settle c2_version_mismatch_opens_new_ask
+        PASS [   0.015s] ( 75/119) toolaah-notes::settle expired_ask_answer_writes_nothing
+        PASS [   0.017s] ( 76/119) toolaah-notes::settle failed_claim_writes_nothing
+        PASS [   0.010s] ( 77/119) toolaah-notes::settle negative_diff_issues_cn
+        PASS [   0.010s] ( 78/119) toolaah-notes::settle replay_and_second_answer_return_stored_result
+        PASS [   0.011s] ( 79/119) toolaah-notes::settle settle_dup_key_conflict_is_2009_no_number
+        PASS [   0.018s] ( 80/119) toolaah-notes::settle qty_cut_opens_ask_only
+        PASS [   0.014s] ( 81/119) toolaah-notes::settle settlement_get_and_list
+        PASS [   0.015s] ( 82/119) toolaah-notes::short_settle_note short_settle_note::short_settle_note_d_negative_flips
+        PASS [   0.009s] ( 83/119) toolaah-notes::short_settle_note short_settle_note::short_settle_note_goldens_d_positive
+        PASS [   0.010s] ( 84/119) toolaah-notes::short_settle_note short_settle_note::short_settle_note_default_is_deliverer_pays
+        PASS [   0.013s] ( 85/119) toolaah-notes::short_settle_note short_settle_note::short_settle_note_never_commits
+        PASS [   0.020s] ( 86/119) toolaah-notes::short_settle_note short_settle_note::short_settle_note_half_up_boundary
+        PASS [   0.015s] ( 87/119) toolaah-notes::short_settle_note short_settle_note::short_settle_note_parser_strict
+        PASS [   0.016s] ( 88/119) toolaah-notes::short_settle_note short_settle_note::short_settle_note_not_stamped
+        PASS [   0.013s] ( 89/119) toolaah-notes::short_settle_note short_settle_note::short_settle_note_rs_400_golden
+        PASS [   0.016s] ( 90/119) toolaah-notes::short_settle_note short_settle_note::short_settle_note_qty_is_stamp_pending
+        PASS [   0.013s] ( 91/119) toolaah-notes::short_settle_note short_settle_note::short_settle_note_zero_diff_no_note
+        PASS [   0.012s] ( 92/119) toolaah-notes::short_settle_note short_settle_note::short_settle_note_sign_rule_snapshot
+        SLOW [> 60.000s] (───────) toolaah-notes::store a_duplicate_settle_dup_key_is_2009
+        SLOW [> 60.000s] (───────) toolaah-notes::store ask_insert_then_ask_get_round_trips
+        SLOW [> 60.000s] (───────) toolaah-notes::store an_unpriced_trade_is_validation_not_zero
+        SLOW [> 60.000s] (───────) toolaah-notes::store ask_series_lock_creates_then_reuses_the_q_row
+        PASS [  81.614s] ( 93/119) toolaah-notes::store ask_insert_then_ask_get_round_trips
+        PASS [  81.795s] ( 94/119) toolaah-notes::store a_duplicate_settle_dup_key_is_2009
+        PASS [  81.800s] ( 95/119) toolaah-notes::store ask_series_lock_creates_then_reuses_the_q_row
+        PASS [  82.684s] ( 96/119) toolaah-notes::store an_unpriced_trade_is_validation_not_zero
+        PASS [   3.936s] ( 97/119) toolaah-notes::store ask_state_answer_and_expire
+        PASS [   4.512s] ( 98/119) toolaah-notes::store claim_lock_reads_attempt_and_state
+        PASS [   3.943s] ( 99/119) toolaah-notes::store head_lock_on_genesis_is_seq_0_and_zero_hash
+        PASS [   4.842s] (100/119) toolaah-notes::store claim_done_stores_the_settlement_and_counts_rows
+        PASS [   5.882s] (101/119) toolaah-notes::store invoice_issuer_is_none_without_an_invoice_table
+        PASS [  12.122s] (102/119) toolaah-notes::store head_write_inserts_events_moves_head_and_queues_the_post
+        PASS [  11.595s] (103/119) toolaah-notes::store injection_text_round_trips_verbatim
+        PASS [  11.257s] (104/119) toolaah-notes::store max_rev_and_burn_count_rows
+        PASS [   8.027s] (105/119) toolaah-notes::store note_supersede_returns_1_then_0
+        PASS [  14.139s] (106/119) toolaah-notes::store note_insert_binds_null_for_none_and_note_get_reads_it_back
+        PASS [   8.783s] (107/119) toolaah-notes::store note_lock_holds_the_row_and_reads_its_number
+        PASS [   9.248s] (108/119) toolaah-notes::store note_list_filters_by_kind_issuer_and_fy
+        PASS [  11.391s] (109/119) toolaah-notes::store series_advance_moves_next_no_and_conflict_is_2007
+        PASS [  11.665s] (110/119) toolaah-notes::store number_insert_duplicate_is_2007_and_the_txn_still_commits
+        PASS [  13.808s] (111/119) toolaah-notes::store round_off_read_equals_the_issue_round_off
+        PASS [  14.573s] (112/119) toolaah-notes::store notes_issue_edit_cancel_on_pg_note_store
+        SLOW [> 60.000s] (───────) toolaah-notes::store settle_confirm_in_on_pg_stores
+        SLOW [> 60.000s] (───────) toolaah-notes::store series_lock_seeds_on_create_and_never_reseeds
+        SLOW [> 60.000s] (───────) toolaah-notes::store settlement_insert_get_list_round_trip
+        SLOW [> 60.000s] (───────) toolaah-notes::store stored_returns_the_settlement_and_its_issued_note
+        SLOW [>120.000s] (───────) toolaah-notes::store settle_confirm_in_on_pg_stores
+        SLOW [>120.000s] (───────) toolaah-notes::store series_lock_seeds_on_create_and_never_reseeds
+        SLOW [>120.000s] (───────) toolaah-notes::store settlement_insert_get_list_round_trip
+        SLOW [>120.000s] (───────) toolaah-notes::store stored_returns_the_settlement_and_its_issued_note
+        SLOW [>180.000s] (───────) toolaah-notes::store settle_confirm_in_on_pg_stores
+        SLOW [>180.000s] (───────) toolaah-notes::store series_lock_seeds_on_create_and_never_reseeds
+        SLOW [>180.000s] (───────) toolaah-notes::store settlement_insert_get_list_round_trip
+        SLOW [>180.000s] (───────) toolaah-notes::store stored_returns_the_settlement_and_its_issued_note
+        SLOW [>240.000s] (───────) toolaah-notes::store settle_confirm_in_on_pg_stores
+        SLOW [>240.000s] (───────) toolaah-notes::store stored_returns_the_settlement_and_its_issued_note
+        SLOW [>240.000s] (───────) toolaah-notes::store series_lock_seeds_on_create_and_never_reseeds
+        SLOW [>240.000s] (───────) toolaah-notes::store settlement_insert_get_list_round_trip
+        SLOW [>300.000s] (───────) toolaah-notes::store settle_confirm_in_on_pg_stores
+        SLOW [>300.000s] (───────) toolaah-notes::store settlement_insert_get_list_round_trip
+        SLOW [>300.000s] (───────) toolaah-notes::store stored_returns_the_settlement_and_its_issued_note
+        SLOW [>300.000s] (───────) toolaah-notes::store series_lock_seeds_on_create_and_never_reseeds
+        SLOW [>360.000s] (───────) toolaah-notes::store settle_confirm_in_on_pg_stores
+        SLOW [>360.000s] (───────) toolaah-notes::store settlement_insert_get_list_round_trip
+        SLOW [>360.000s] (───────) toolaah-notes::store stored_returns_the_settlement_and_its_issued_note
+        SLOW [>360.000s] (───────) toolaah-notes::store series_lock_seeds_on_create_and_never_reseeds
+        SLOW [>420.000s] (───────) toolaah-notes::store settle_confirm_in_on_pg_stores
+        SLOW [>420.000s] (───────) toolaah-notes::store series_lock_seeds_on_create_and_never_reseeds
+        SLOW [>420.000s] (───────) toolaah-notes::store settlement_insert_get_list_round_trip
+        SLOW [>420.000s] (───────) toolaah-notes::store stored_returns_the_settlement_and_its_issued_note
+        SLOW [>480.000s] (───────) toolaah-notes::store settle_confirm_in_on_pg_stores
+        SLOW [>480.000s] (───────) toolaah-notes::store stored_returns_the_settlement_and_its_issued_note
+        SLOW [>480.000s] (───────) toolaah-notes::store settlement_insert_get_list_round_trip
+        SLOW [>480.000s] (───────) toolaah-notes::store series_lock_seeds_on_create_and_never_reseeds
+        SLOW [>540.000s] (───────) toolaah-notes::store settle_confirm_in_on_pg_stores
+        SLOW [>540.000s] (───────) toolaah-notes::store series_lock_seeds_on_create_and_never_reseeds
+        SLOW [>540.000s] (───────) toolaah-notes::store stored_returns_the_settlement_and_its_issued_note
+        SLOW [>540.000s] (───────) toolaah-notes::store settlement_insert_get_list_round_trip
+        SLOW [>600.000s] (───────) toolaah-notes::store settle_confirm_in_on_pg_stores
+        SLOW [>600.000s] (───────) toolaah-notes::store settlement_insert_get_list_round_trip
+        SLOW [>600.000s] (───────) toolaah-notes::store series_lock_seeds_on_create_and_never_reseeds
+        SLOW [>600.000s] (───────) toolaah-notes::store stored_returns_the_settlement_and_its_issued_note
+        SLOW [>660.000s] (───────) toolaah-notes::store settle_confirm_in_on_pg_stores
+        SLOW [>660.000s] (───────) toolaah-notes::store series_lock_seeds_on_create_and_never_reseeds
+        SLOW [>660.000s] (───────) toolaah-notes::store settlement_insert_get_list_round_trip
+        SLOW [>660.000s] (───────) toolaah-notes::store stored_returns_the_settlement_and_its_issued_note
+        SLOW [>720.000s] (───────) toolaah-notes::store settle_confirm_in_on_pg_stores
+        SLOW [>720.000s] (───────) toolaah-notes::store stored_returns_the_settlement_and_its_issued_note
+        SLOW [>720.000s] (───────) toolaah-notes::store series_lock_seeds_on_create_and_never_reseeds
+        SLOW [>720.000s] (───────) toolaah-notes::store settlement_insert_get_list_round_trip
+        SLOW [>780.000s] (───────) toolaah-notes::store settle_confirm_in_on_pg_stores
+        SLOW [>780.000s] (───────) toolaah-notes::store settlement_insert_get_list_round_trip
+        SLOW [>780.000s] (───────) toolaah-notes::store stored_returns_the_settlement_and_its_issued_note
+        SLOW [>780.000s] (───────) toolaah-notes::store series_lock_seeds_on_create_and_never_reseeds
+        SLOW [>840.000s] (───────) toolaah-notes::store settle_confirm_in_on_pg_stores
+        SLOW [>840.000s] (───────) toolaah-notes::store series_lock_seeds_on_create_and_never_reseeds
+        SLOW [>840.000s] (───────) toolaah-notes::store settlement_insert_get_list_round_trip
+        SLOW [>840.000s] (───────) toolaah-notes::store stored_returns_the_settlement_and_its_issued_note
+        SLOW [>900.000s] (───────) toolaah-notes::store settle_confirm_in_on_pg_stores
+        SLOW [>900.000s] (───────) toolaah-notes::store stored_returns_the_settlement_and_its_issued_note
+        SLOW [>900.000s] (───────) toolaah-notes::store series_lock_seeds_on_create_and_never_reseeds
+        SLOW [>900.000s] (───────) toolaah-notes::store settlement_insert_get_list_round_trip
+        SLOW [>960.000s] (───────) toolaah-notes::store settle_confirm_in_on_pg_stores
+        SLOW [>960.000s] (───────) toolaah-notes::store settlement_insert_get_list_round_trip
+        SLOW [>960.000s] (───────) toolaah-notes::store stored_returns_the_settlement_and_its_issued_note
+        SLOW [>960.000s] (───────) toolaah-notes::store series_lock_seeds_on_create_and_never_reseeds
+        SLOW [>1020.000s] (───────) toolaah-notes::store settle_confirm_in_on_pg_stores
+        SLOW [>1020.000s] (───────) toolaah-notes::store series_lock_seeds_on_create_and_never_reseeds
+        SLOW [>1020.000s] (───────) toolaah-notes::store settlement_insert_get_list_round_trip
+        SLOW [>1020.000s] (───────) toolaah-notes::store stored_returns_the_settlement_and_its_issued_note
+        SLOW [>1080.000s] (───────) toolaah-notes::store settle_confirm_in_on_pg_stores
+        SLOW [>1080.000s] (───────) toolaah-notes::store stored_returns_the_settlement_and_its_issued_note
+        SLOW [>1080.000s] (───────) toolaah-notes::store series_lock_seeds_on_create_and_never_reseeds
+        SLOW [>1080.000s] (───────) toolaah-notes::store settlement_insert_get_list_round_trip
+        SLOW [>1140.000s] (───────) toolaah-notes::store settle_confirm_in_on_pg_stores
+        SLOW [>1140.000s] (───────) toolaah-notes::store settlement_insert_get_list_round_trip
+        SLOW [>1140.000s] (───────) toolaah-notes::store series_lock_seeds_on_create_and_never_reseeds
+        SLOW [>1140.000s] (───────) toolaah-notes::store stored_returns_the_settlement_and_its_issued_note
+        SLOW [>1200.000s] (───────) toolaah-notes::store settle_confirm_in_on_pg_stores
+        PASS [1200.681s] (113/119) toolaah-notes::store settle_confirm_in_on_pg_stores
+        PASS [   0.008s] (114/119) toolaah-notes::store trade_cutter_passes_store_and_cut_errors_through
+        PASS [   0.026s] (115/119) toolaah-notes::store trade_cutter_returns_the_qty_left
+        PASS [1217.259s] (116/119) toolaah-notes::store series_lock_seeds_on_create_and_never_reseeds
+        PASS [1219.006s] (117/119) toolaah-notes::store settlement_insert_get_list_round_trip
+        PASS [1218.993s] (118/119) toolaah-notes::store stored_returns_the_settlement_and_its_issued_note
+        PASS [  31.369s] (119/119) toolaah-notes::store trade_get_and_trade_lock_read_the_trade
+────────────
+     Summary [1350.726s] 119 tests run: 119 passed (8 slow), 0 skipped
+
+$ grep -c 'SKIP pg' /home/dipen/.toolaah-factory/tmp/527/tmp.DyNgPBqylX || true
+0
+exit: 0
+
+# AC7 gated and exported
+
+$ head -1 crates/toolaah-notes/src/store.rs
+#![cfg(feature = "postgres")]
+exit: 0
+
+$ grep -n 'pub struct PgNoteStore\|pub struct PgSettleStore\|pub struct TradeCutter' crates/toolaah-notes/src/store.rs
+223:pub struct PgNoteStore {
+422:pub struct PgSettleStore {
+717:pub struct TradeCutter<C> {
+exit: 0
+
+$ grep -n 'mod store' crates/toolaah-notes/src/lib.rs || echo '(no match)'
+(no match)
+exit: 0
+
+# AC8 SQL safety
+
+$ grep -nE 'format!|raw_sql|AssertSqlSafe|concat!' crates/toolaah-notes/src/store.rs || echo '(no match)'
+(no match)
+exit: 0
+
+# AC9 pool use
+
+$ grep -n 'self.pool' crates/toolaah-notes/src/store.rs
+359:            .fetch_optional(&self.pool)
+396:            .fetch_optional(&self.pool)
+408:            .fetch_all(&self.pool)
+437:            .fetch_optional(&self.pool)
+451:            .fetch_optional(&self.pool)
+469:            .fetch_optional(&self.pool)
+478:            .fetch_all(&self.pool)
+537:            .fetch_optional(&self.pool)
+546:            .fetch_optional(&self.pool)
+exit: 0
+
+# AC10 no sqlx error text in an Error
+
+$ grep -nE 'Error::new\(.*(to_string|\{e\})' crates/toolaah-notes/src/store.rs || echo '(no match)'
+(no match)
+exit: 0
+
+# AC11 old files untouched
+
+$ git diff origin/main...HEAD -- crates/toolaah-notes/src/note.rs crates/toolaah-notes/src/settle.rs crates/toolaah-notes/src/calc.rs crates/toolaah-notes/tests/note.rs crates/toolaah-notes/tests/settle.rs crates/toolaah-notes/tests/lock_order.rs crates/toolaah-notes/tests/race | wc -l
+0
+exit: 0
+
+# AC12 evidence
+
+$ ls evidence/CR-051/
+defects.md
+red.log
+exit: 0
+
+$ grep -riE '<AC12 pattern>' evidence/CR-051/
+(no match)

@@ -70,20 +70,35 @@ mod tests {
             "M38 must not depend on M08"
         );
 
-        // [dependencies] keeps exactly the stub's two contract crates.
-        let deps: Vec<&str> = manifest
+        // [dependencies] is the two contract crates plus the CR-051 `postgres` feature deps.
+        let lines: Vec<&str> = manifest
             .split("\n[")
             .find(|s| s.starts_with("dependencies]"))
-            .map(|s| {
-                s.lines()
-                    .skip(1)
-                    .filter(|l| !l.trim().is_empty())
-                    .filter_map(|l| l.split('=').next())
-                    .map(str::trim)
-                    .collect()
-            })
+            .map(|s| s.lines().skip(1).filter(|l| !l.trim().is_empty()).collect())
             .unwrap_or_default();
-        assert_eq!(deps, ["toolaah-ports", "toolaah-types"]);
+        let deps: Vec<&str> = lines
+            .iter()
+            .filter_map(|l| l.split('=').next())
+            .map(str::trim)
+            .collect();
+        assert_eq!(
+            deps,
+            [
+                "toolaah-ports",
+                "toolaah-types",
+                "sqlx",
+                "serde_json",
+                "toolaah-trade"
+            ]
+        );
+        for dep in ["sqlx", "serde_json", "toolaah-trade"] {
+            assert!(
+                lines
+                    .iter()
+                    .any(|l| l.starts_with(&format!("{dep} =")) && l.contains("optional = true")),
+                "{dep} must be optional = true (CR-051 `postgres` feature)"
+            );
+        }
         Ok(())
     }
 }
