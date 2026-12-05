@@ -1,0 +1,15 @@
+# U2.48 red runs: tests committed before the code (95a5eed Rust, 47d86c8 UI)
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 GNU/Linux
+date: 2026-12-05 (Linux, WSL2 Ubuntu)
+
+$ cargo test -p toolaah-core-bin --locked --test wire_booking_post -- wire_booking_post
+error[E0432]: unresolved import `toolaah_core_bin::wire::booking_post`
+error: could not compile `toolaah-core-bin` (test "wire_booking_post") due to 1 previous error
+
+$ cd toolaah-ui && npx vitest run tests/held_posts tests/post_banner
+ FAIL  tests/held_posts/held_posts.test.tsx [ tests/held_posts/held_posts.test.tsx ]
+Error: Failed to resolve import "../../src/screens/held_posts" from "tests/held_posts/held_posts.test.tsx". Does the file exist?
+ FAIL  tests/post_banner/post_banner.test.tsx [ tests/post_banner/post_banner.test.tsx ]
+Error: Failed to resolve import "../../src/screens/post_banner" from "tests/post_banner/post_banner.test.tsx". Does the file exist?
+ Test Files  2 failed (2)
+      Tests  no tests
