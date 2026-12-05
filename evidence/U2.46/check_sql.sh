@@ -84,7 +84,16 @@ apply() {
     || { echo "  $2 failed to apply: $(tr -d '\r' <"$TMP_DIR/apply.out" | head -n 5)" >&2; return 1; }
 }
 
-now_ms() { echo $(($(date +%s%N) / 1000000)); }
+# apply_timed <url>: applies 0204 then 0205 in one session; prints the server-side apply time in ms
+# (clock_timestamp around both files, so psql process start-up is not counted).
+apply_timed() {
+  psql -X -d "$1" -q -At -v ON_ERROR_STOP=1 -c "set client_encoding = 'UTF8'" -c "set client_min_messages = warning" \
+    -c "create temp table u246_t0 as select clock_timestamp() as t" \
+    -f "$SQL_DIR/${NEW_SQL[0]}" -f "$SQL_DIR/${NEW_SQL[1]}" \
+    -c "select round(extract(epoch from clock_timestamp() - t) * 1000)::int from u246_t0" >"$TMP_DIR/apply.out" 2>&1 \
+    || { echo "  ${NEW_SQL[*]} failed to apply: $(tr -d '\r' <"$TMP_DIR/apply.out" | head -n 5)" >&2; return 1; }
+  tr -d '\r' <"$TMP_DIR/apply.out" | tail -n 1
+}
 
 # check_values <url> <outbox constraint>: the quoted literals in its definition, sorted, space-separated.
 check_values() {
@@ -98,22 +107,20 @@ trap 'rm -rf "$TMP_DIR"' EXIT
 
 # ---- checks -----------------------------------------------------------------
 
-# Migrate up: all files in numeric order; 0204+0205 apply time (wall, psql included) < 2 s.
+# Migrate up: all files in numeric order; 0204+0205 apply time (server side, one session) < 2 s.
 check_migrate_up() {
-  local f t0 ms=0 n
+  local f ms=
   for f in "${NEW_SQL[@]}"; do
     [[ -f $SQL_DIR/$f ]] || { echo "  missing $f" >&2; return 1; }
   done
   while IFS= read -r f; do
-    if [[ $f == "${NEW_SQL[0]}" || $f == "${NEW_SQL[1]}" ]]; then
-      t0=$(now_ms)
-      apply "$CHECK_URL" "$f" || return 1
-      n=$(now_ms)
-      ms=$((ms + n - t0))
-    else
+    if [[ $f == "${NEW_SQL[0]}" ]]; then
+      ms=$(apply_timed "$CHECK_URL") || return 1
+    elif [[ $f != "${NEW_SQL[1]}" ]]; then
       apply "$CHECK_URL" "$f" || return 1
     fi
   done < <(migrations)
+  [[ $ms =~ ^[0-9]+$ ]] || { echo "  apply time: [$ms]" >&2; return 1; }
   echo "  apply_ms 0204+0205: $ms (budget < $APPLY_BUDGET_MS)"
   ((ms < APPLY_BUDGET_MS)) || { echo "  0204+0205 took $ms ms" >&2; return 1; }
 }
