@@ -13,9 +13,10 @@ type StoreFuture<'a, T> = Pin<Box<dyn Future<Output = Result<T, Error>> + Send +
 /// What `CommitStore::snapshot` read for one run: the solver input plus what the save needs.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct RunSnapshot {
-    /// Candidate trades, free bars and live pins handed to M11 unchanged.
+    /// Candidate trades, bars and live pins handed to M11 unchanged; pinned bars are in
+    /// `input.bars` as well as in `input.pins`.
     pub input: SolveInput,
-    /// One entry per bar in `input.bars` and per pinned bar.
+    /// One entry per bar in `input.bars`, which includes the pinned bars.
     pub bars: Vec<BarMeta>,
     /// Current `trade.version` of each candidate trade, re-checked under lock by `save`.
     pub trades: Vec<TradeVersion>,
@@ -74,7 +75,8 @@ pub struct SavedAllocation {
 
 /// Storage the commit step needs. The SQL implementation is U2.05; this crate ships none.
 pub trait CommitStore: Send + Sync {
-    /// Reads the run's candidate trades, free bars and live pins, outside any write txn.
+    /// Reads the run's candidate trades, bars and live pins, outside any write txn; pinned
+    /// bars go in `input.bars` as well as in `input.pins`.
     fn snapshot<'life0, 'life1, 'async_trait>(
         &'life0 self,
         run: &'life1 AllotRun,

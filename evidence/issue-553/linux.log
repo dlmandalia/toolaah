@@ -1,0 +1,16 @@
+# issue #553 Linux run of pins_bar_must_be_in_bars
+command: cargo test -p toolaah-alloc-engine --test pins pins_bar_must_be_in_bars
+exit_code: 0
+timestamp: 2026-12-05T08:07:31Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 (WSL2 Linux)
+commit: 09ea2f5 (base 7b595ae)
+---
+   Compiling toolaah-ports v0.1.0 (/home/dipen/toolaah-wt/278-m11-m00-solveinput-bars/contracts/ports)
+   Compiling toolaah-alloc-engine v0.1.0 (/home/dipen/toolaah-wt/278-m11-m00-solveinput-bars/crates/toolaah-alloc-engine)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 01s
+     Running tests/pins/main.rs (/home/dipen/.cargo-target/553/debug/build/toolaah-alloc-engine/37d3bce6c2b08e03/out/pins-37d3bce6c2b08e03)
+
+running 1 test
+test pins_bar_must_be_in_bars ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.00s
