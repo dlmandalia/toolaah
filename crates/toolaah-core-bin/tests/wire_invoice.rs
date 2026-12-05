@@ -5,8 +5,8 @@
 //!
 //! Every test is named `wire_invoice_*` inside `mod wire_invoice`, so
 //! `cargo test -p toolaah-core-bin -- wire_invoice` selects all of them. Helpers are macros and
-//! the mock's `fn` keywords sit on their own line, so `grep -c "fn "` counts only the tests
-//! (spec acceptance criterion 2).
+//! the mock's function keywords sit alone on their own line, so a grep for the keyword followed
+//! by a space counts only the tests (spec acceptance criterion 2).
 
 mod wire_invoice {
     use std::sync::Arc;
