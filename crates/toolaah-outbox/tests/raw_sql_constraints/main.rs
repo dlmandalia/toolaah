@@ -17,8 +17,8 @@ use sqlx::{AssertSqlSafe, Connection, PgConnection, Row};
 /// The one input: a `postgres://` URL for a superuser (the migration role) on PostgreSQL 16.
 pub const URL_VAR: &str = "TOOLAAH_TEST_PG_URL";
 const README: &str = "crates/toolaah-outbox/tests/raw_sql_constraints/README.md";
-/// Serialises migration apply across tests and concurrent runs: 0014 and 0110 create and alter
-/// cluster-wide roles.
+/// Serialises the files that create or alter cluster-wide roles (0014, 0110) across tests and
+/// concurrent runs; every other file applies in parallel in its own database.
 const APPLY_LOCK: &str = "select pg_advisory_lock(hashtext('toolaah_rsc_apply'))";
 const APPLY_UNLOCK: &str = "select pg_advisory_unlock(hashtext('toolaah_rsc_apply'))";
 
@@ -79,9 +79,7 @@ impl TestDb {
     }
 
     async fn apply(&self) {
-        let admin = admin_opts();
-        let mut lock = connect(&admin, "the superuser").await;
-        sqlx::raw_sql(APPLY_LOCK).execute(&mut lock).await.unwrap();
+        let mut lock = connect(&admin_opts(), "the superuser").await;
         let mut c = self.su().await;
         let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../contracts/sql");
         let mut files: Vec<_> = std::fs::read_dir(&dir)
@@ -92,15 +90,22 @@ impl TestDb {
         files.sort();
         for f in files {
             let sql = std::fs::read_to_string(&f).unwrap();
+            let lower = sql.to_lowercase();
+            let roles = lower.contains("create role") || lower.contains("alter role");
+            if roles {
+                sqlx::raw_sql(APPLY_LOCK).execute(&mut lock).await.unwrap();
+            }
             sqlx::raw_sql(AssertSqlSafe(sql))
                 .execute(&mut c)
                 .await
                 .unwrap_or_else(|e| panic!("apply {}: {e}", f.display()));
+            if roles {
+                sqlx::raw_sql(APPLY_UNLOCK)
+                    .execute(&mut lock)
+                    .await
+                    .unwrap();
+            }
         }
-        sqlx::raw_sql(APPLY_UNLOCK)
-            .execute(&mut lock)
-            .await
-            .unwrap();
     }
 }
 

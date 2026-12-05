@@ -50,9 +50,9 @@ does not turn the feature on, so it compiles an empty target and runs none of th
 ## What each test does
 
 1. Creates its own database `toolaah_rsc_<pid>_<rule>_<n>` on the superuser connection.
-2. Applies every `contracts/sql/*.sql` in filename order as the superuser. The apply holds
-   `pg_advisory_lock` on the URL's admin database, so parallel tests and concurrent runs from other
-   jobs never race on the cluster-wide roles that `0014` and `0110` create and alter.
+2. Applies every `contracts/sql/*.sql` in filename order as the superuser. A file that creates or
+   alters roles (`0014`, `0110`) is applied under `pg_advisory_lock` on the URL's admin database, so
+   parallel tests and concurrent runs from other jobs never race on those cluster-wide roles.
 3. Seeds fixtures as the superuser (triggers still fire), then attacks as `toolaah_app`.
 4. Drops the database with `DROP DATABASE … WITH (FORCE)` whether the test passed or failed. No
    test deletes rows to clean up; the only DELETEs are attacks that must fail (R18, R21, R22).
