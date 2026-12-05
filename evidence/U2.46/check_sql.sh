@@ -152,7 +152,7 @@ outbox_state_check" "select c.conname from pg_constraint c
 check_triggers() {
   local want got
   want=$(tr ' ' '\n' <<<"$TRIGGERS" | sed '/^$/d' | sed 's/$/:O/' | LC_ALL=C sort)
-  got=$(run_sql "select c.relname || ':' || t.tgname || ':' || t.tgenabled from pg_trigger t
+  got=$(run_sql "select c.relname || ':' || t.tgname || ':' || t.tgenabled::text from pg_trigger t
       join pg_class c on c.oid = t.tgrelid
       where not t.tgisinternal and (t.tgname like 'trg_bp_%' or t.tgname like 'trg_outbox_bp_%'
         or t.tgname like 'trg_trade_bp_%' or t.tgname = 'trg_setting_bullion_pin')") || { echo "  [$got]" >&2; return 1; }
