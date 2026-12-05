@@ -8,6 +8,8 @@
 //! slot of `AppState` and maps the answer; a port error is problem+json through `toolaah-api`'s
 //! `Problem`. Money, numbering, settle and status rules stay in M38. Edit and cancel need
 //! `If-Match` (428 / 1006 before the port); qty-cut takes it optionally. An unset slot is 503 / 3004.
+//! The three writes check the bridge bearer first (core-v1.yaml `Access`): `X-Source: wa` without a
+//! valid bearer, or any wrong bearer, is 401 / 1005 before the port.
 //!
 //! `wire` sets neither slot yet: core-bin names `toolaah-notes` without its `postgres` feature, so
 //! `PgNoteStore` / `PgSettleStore` / `TradeCutter` are not in scope, and no Postgres M09 `CutStore`
@@ -22,16 +24,17 @@ use axum::http::header::IF_MATCH;
 use axum::http::{HeaderMap, StatusCode};
 use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post};
-use axum::{Json, Router};
+use axum::{Extension, Json, Router};
 use serde_json::{Map, Value, json};
 use toolaah_api::edge::Problem;
+use toolaah_api::routes::wa::BridgeAuth;
 use toolaah_ports::{
     Error, ErrorCode, FieldErr, IstDate, Note, NoteDirection, NoteFilter, NoteId, NoteKind,
     NoteService, NoteStatus, QtyCut, SettleService, Settlement, SettlementId, Source,
 };
 use toolaah_types::{IssuerId, Money, Qty, TradeId};
 
-use super::contacts::{if_match, invalid, object, with_etag, write_ctx};
+use super::contacts::{authorize, if_match, invalid, object, with_etag, write_ctx};
 use crate::state::{AppState, Deps, StateBuilder};
 
 /// Qty-cut path.
@@ -53,8 +56,9 @@ pub fn wire(b: &mut StateBuilder, d: &Deps) {
     let _ = (b, d);
 }
 
-/// A router with exactly the 7 M25 notes routes over `AppState`.
-pub fn router() -> Router<AppState> {
+/// A router with exactly the 7 M25 notes routes over `AppState`; `auth` checks the bridge bearer on
+/// the writes.
+pub fn router(auth: Arc<dyn BridgeAuth>) -> Router<AppState> {
     Router::new()
         .route(QTY_CUT, post(qty_cut))
         .route(SETTLEMENTS, get(settlement_list))
@@ -62,16 +66,19 @@ pub fn router() -> Router<AppState> {
         .route(NOTES, get(note_list))
         .route(NOTE, get(note_get).patch(note_edit))
         .route(NOTE_CANCEL, post(note_cancel))
+        .layer(Extension(auth))
 }
 
 /// 202 `{ask}`: opens the `settle_prem` ask only (FR-5). The sender is `X-Actor`; a UI cut has no
 /// cut msg id.
 async fn qty_cut(
     State(s): State<AppState>,
+    Extension(auth): Extension<Arc<dyn BridgeAuth>>,
     Path(id): Path<String>,
     headers: HeaderMap,
     body: Bytes,
 ) -> Result<Response, Problem> {
+    authorize(&headers, &*auth)?;
     let mut ctx = write_ctx(&headers, true)?;
     ctx.msg_id = None;
     let expected = if headers.contains_key(IF_MATCH) {
@@ -164,10 +171,12 @@ async fn note_get(State(s): State<AppState>, Path(id): Path<String>) -> Result<R
 /// 200 with the new `-Rn` note and its `ETag`; the port supersedes the If-Match row.
 async fn note_edit(
     State(s): State<AppState>,
+    Extension(auth): Extension<Arc<dyn BridgeAuth>>,
     Path(id): Path<String>,
     headers: HeaderMap,
     body: Bytes,
 ) -> Result<Response, Problem> {
+    authorize(&headers, &*auth)?;
     let expected = if_match(&headers)?;
     let ctx = write_ctx(&headers, true)?;
     let id = NoteId::new(id_of(&id)?);
@@ -180,10 +189,12 @@ async fn note_edit(
 /// port takes none (paths/notes.yaml).
 async fn note_cancel(
     State(s): State<AppState>,
+    Extension(auth): Extension<Arc<dyn BridgeAuth>>,
     Path(id): Path<String>,
     headers: HeaderMap,
     body: Bytes,
 ) -> Result<Response, Problem> {
+    authorize(&headers, &*auth)?;
     let expected = if_match(&headers)?;
     let ctx = write_ctx(&headers, true)?;
     let id = NoteId::new(id_of(&id)?);

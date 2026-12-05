@@ -13,6 +13,7 @@ use axum::Router;
 use axum::body::{Body, to_bytes};
 use axum::http::{HeaderMap, Request, StatusCode};
 use serde_json::{Value, json};
+use toolaah_api::routes::wa::BridgeAuth;
 use toolaah_core_bin::state::{AppState, Mode, StateBuilder};
 use toolaah_core_bin::wire::notes::router;
 use toolaah_ports::{
@@ -24,6 +25,15 @@ use toolaah_types::{AskId, IssuerId, Money, PartyId, Qty, TradeId, Version};
 use tower::ServiceExt;
 
 const ACTOR: &str = "919800000001";
+const TOKEN: &str = "bridge-token";
+
+struct Auth;
+
+impl BridgeAuth for Auth {
+    fn verify(&self, token: &str) -> bool {
+        token == TOKEN
+    }
+}
 
 /// The router over a test-mode state with only the two M38 slots set.
 fn app(notes: MockNoteService, settle: MockSettleService) -> Router {
@@ -40,7 +50,7 @@ fn app(notes: MockNoteService, settle: MockSettleService) -> Router {
         Ok(s) => s,
         Err(e) => panic!("test build failed: {e}"),
     };
-    router().with_state(state)
+    router(Arc::new(Auth)).with_state(state)
 }
 
 /// Sends one request; `write` adds `X-Source: ui`, `X-Actor` and `Idempotency-Key`.
@@ -555,4 +565,110 @@ async fn notes_routes_against_mock() {
     )
     .await;
     assert_problem(st, &body, StatusCode::UNPROCESSABLE_ENTITY, 1001);
+}
+
+/// One write with `X-Source: wa`, `X-Actor`, `Idempotency-Key`, `If-Match: 3` and `auth` as the
+/// `Authorization` header.
+async fn send_wa(app: Router, method: &str, uri: &str, auth: Option<&str>) -> (StatusCode, Value) {
+    let mut req = Request::builder()
+        .method(method)
+        .uri(uri)
+        .header("X-Source", "wa")
+        .header("X-Actor", ACTOR)
+        .header("Idempotency-Key", "k-wa")
+        .header("If-Match", "3")
+        .header("Content-Type", "application/json");
+    if let Some(v) = auth {
+        req = req.header("Authorization", v);
+    }
+    let body = json!({"qty": "350000", "sqoff_mcx_paise": "14898700", "reason": "r"});
+    let res = app
+        .oneshot(req.body(Body::from(body.to_string())).unwrap())
+        .await
+        .unwrap();
+    let status = res.status();
+    let bytes = to_bytes(res.into_body(), 1 << 20).await.unwrap();
+    (status, serde_json::from_slice(&bytes).unwrap())
+}
+
+/// core-v1.yaml `Access`: an `X-Source: wa` write needs a valid bridge bearer; a missing or wrong
+/// one is 401 / 1005 with zero port calls. A valid one reaches the port with `Source::Wa`.
+#[tokio::test]
+async fn notes_writes_need_bridge_bearer_for_wa() {
+    let writes = [
+        ("POST", "/v1/trades/3/qty-cut"),
+        ("PATCH", "/v1/notes/11"),
+        ("POST", "/v1/notes/11/cancel"),
+    ];
+    let wrong = "Bearer nope".to_string();
+    for (method, uri) in writes {
+        for auth in [None, Some(wrong.as_str())] {
+            let mut n = MockNoteService::new();
+            n.expect_edit().never();
+            n.expect_cancel().never();
+            let mut s = MockSettleService::new();
+            s.expect_qty_cut().never();
+            let (st, body) = send_wa(app(n, s), method, uri, auth).await;
+            assert_problem(st, &body, StatusCode::UNAUTHORIZED, 1005);
+        }
+    }
+
+    let bearer = format!("Bearer {TOKEN}");
+    let mut s = MockSettleService::new();
+    s.expect_qty_cut()
+        .withf(|ctx, _, _, _| ctx.source == Source::Wa)
+        .times(1)
+        .returning(|_, _, _, _| Ok(AskRef::new(AskId::new(9), "Q-001")));
+    let (st, body) = send_wa(
+        app(MockNoteService::new(), s),
+        "POST",
+        "/v1/trades/3/qty-cut",
+        Some(&bearer),
+    )
+    .await;
+    assert_eq!(st, StatusCode::ACCEPTED, "{body}");
+
+    let mut n = MockNoteService::new();
+    n.expect_edit()
+        .withf(|ctx, _, _, _| ctx.source == Source::Wa)
+        .times(1)
+        .returning(|_, _, _, _| Ok(note(12, 1, "-R1")));
+    let (st, body) = send_wa(
+        app(n, MockSettleService::new()),
+        "PATCH",
+        "/v1/notes/11",
+        Some(&bearer),
+    )
+    .await;
+    assert_eq!(st, StatusCode::OK, "{body}");
+
+    let mut n = MockNoteService::new();
+    n.expect_cancel()
+        .withf(|ctx, _, _| ctx.source == Source::Wa)
+        .times(1)
+        .returning(|_, _, _| Ok(note(13, 1, "")));
+    let (st, body) = send_wa(
+        app(n, MockSettleService::new()),
+        "POST",
+        "/v1/notes/11/cancel",
+        Some(&bearer),
+    )
+    .await;
+    assert_eq!(st, StatusCode::OK, "{body}");
+
+    // A UI write with a wrong bearer is 401 too (contacts::authorize); none is still fine above.
+    let mut s = MockSettleService::new();
+    s.expect_qty_cut().never();
+    let req = Request::post("/v1/trades/3/qty-cut")
+        .header("X-Source", "ui")
+        .header("X-Actor", ACTOR)
+        .header("Idempotency-Key", "k-ui")
+        .header("Authorization", "Bearer nope")
+        .header("Content-Type", "application/json")
+        .body(Body::from(
+            json!({"qty": "350000", "sqoff_mcx_paise": "14898700"}).to_string(),
+        ))
+        .unwrap();
+    let res = app(MockNoteService::new(), s).oneshot(req).await.unwrap();
+    assert_eq!(res.status(), StatusCode::UNAUTHORIZED);
 }
