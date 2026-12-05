@@ -1,9 +1,10 @@
 //! CR-057 (M29): the `openai:gpt-6-luna` step as a Codex CLI subprocess on
 //! the ChatGPT subscription, driven against a fake `codex` executable (a
-//! `sh` script, see `support`). No test starts the real CLI or reaches
-//! OpenAI or ChatGPT.
+//! `sh` script, see `support`). Only the ignored `live` test starts the
+//! real CLI; no other test reaches OpenAI or ChatGPT.
 #![cfg(unix)]
 
+mod live;
 mod support;
 
 mod codex {
@@ -156,7 +157,7 @@ mod codex {
     #[tokio::test]
     async fn codex_limit_is_limit() {
         let usage = Turn::failed(json!({
-            "message": "You've hit your usage limit.",
+            "message": "Usage cap reached for this plan.",
             "codexErrorInfo": "usageLimitExceeded"
         }));
         let marker = Turn::failed(json!({ "message": "Rate limit reached, try later" }));
@@ -212,7 +213,7 @@ mod codex {
             assert!(gone(pid), "signed-out helper {pid} left running");
         }
         // Each call checks again, so a later login is picked up.
-        assert_eq!(fake.starts().len(), 2);
+        assert_eq!(fake.starts().len(), codex::POOL_SIZE + 1);
     }
 
     #[tokio::test]
