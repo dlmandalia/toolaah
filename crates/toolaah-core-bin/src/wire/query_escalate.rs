@@ -5,16 +5,20 @@
 //!
 //! Each handler checks the request, then makes one call through the [`EscalateApi`] seam; the
 //! escalate txn, banner insert, outbox handoff and dest_jid pin stay in U2.51. Writes take the
-//! structured FR-2 [`Actor`] (UI button or WA tap, R5), checked before any call. This kind has no
-//! clerk resend route of any shape (R3-3); the banner is the guaranteed channel. 2021 and 2022 are
-//! not in contracts/errors.toml yet, so their bodies are built here (evidence/U2.53/defects.md).
+//! structured FR-2 [`Actor`] (UI button or WA tap, R5), checked before any call; the bridge bearer
+//! is checked first and a `{wa_jid}` actor needs it (`invoice::input`, 401 / 1005). This kind has
+//! no clerk resend route of any shape (R3-3); the banner is the guaranteed channel. 2021 and 2022
+//! are not in contracts/errors.toml yet, so their bodies are built here
+//! (evidence/U2.53/defects.md).
 
 use std::future::Future;
 use std::pin::Pin;
 use std::sync::Arc;
 
+use axum::Extension;
 use axum::body::Bytes;
 use axum::extract::{Path, Query, State};
+use axum::http::HeaderMap;
 use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post, put};
 use axum::{Json, Router};
@@ -25,8 +29,8 @@ use toolaah_api::routes::wa::BridgeAuth;
 use toolaah_ports::{Error, FieldErr};
 use toolaah_types::AskId;
 
-use super::contacts::{invalid, object};
-use super::invoice::{Actor, Refusal, Takes, actor, coded, path_id};
+use super::contacts::invalid;
+use super::invoice::{Actor, Refusal, Takes, coded, input, path_id};
 
 /// Boxed `Send` future of an [`EscalateApi`] call.
 pub type QeFut<T> = Pin<Box<dyn Future<Output = Result<T, Error>> + Send>>;
@@ -80,14 +84,14 @@ pub trait EscalateApi: Send + Sync {
     ) -> QeFut<DestJidReply>;
 }
 
-/// Routes relative to `/v1`. No resend route, by rule R3-3.
+/// Routes relative to `/v1`; `auth` checks the bridge bearer. No resend route, by rule R3-3.
 pub fn router(api: Arc<dyn EscalateApi>, auth: Arc<dyn BridgeAuth>) -> Router {
-    let _ = auth;
     Router::new()
         .route("/asks/{id}/escalate", post(escalate))
         .route("/banners", get(banners))
         .route("/dest-jid/{jid}", put(put_dest_jid))
         .with_state(api)
+        .layer(Extension(auth))
 }
 
 fn port(e: Error) -> Refusal {
@@ -97,12 +101,13 @@ fn port(e: Error) -> Refusal {
 /// 200 `{ask, banner_id, outbox_id}`; U2.51 answers a repeat with the first result (NFR-17).
 async fn escalate(
     State(api): State<Arc<dyn EscalateApi>>,
+    Extension(auth): Extension<Arc<dyn BridgeAuth>>,
     Path(id): Path<String>,
+    headers: HeaderMap,
     body: Bytes,
 ) -> Result<Response, Refusal> {
+    let (_, actor) = input(&headers, &*auth, &body, Takes::Any)?;
     let id = path_id(&id)?;
-    let obj = object(&body)?;
-    let actor = actor(&obj, Takes::Any)?;
     match api.escalate(AskId::new(id), actor).await.map_err(port)? {
         EscalateReply::Escalated {
             banner_id,
@@ -147,11 +152,12 @@ async fn banners(
 
 async fn put_dest_jid(
     State(api): State<Arc<dyn EscalateApi>>,
+    Extension(auth): Extension<Arc<dyn BridgeAuth>>,
     Path(jid): Path<String>,
+    headers: HeaderMap,
     body: Bytes,
 ) -> Result<Response, Refusal> {
-    let obj = object(&body)?;
-    let actor = actor(&obj, Takes::Any)?;
+    let (obj, actor) = input(&headers, &*auth, &body, Takes::Any)?;
     let mut fields = Vec::new();
     let class = match obj.get("class").and_then(Value::as_str) {
         Some("lks_group") => Some(DestClass::LksGroup),

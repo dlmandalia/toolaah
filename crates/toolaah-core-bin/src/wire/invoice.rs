@@ -7,18 +7,21 @@
 //! state machine, CAS, token store and transactions stay in U2.52 (`toolaah_docs::invoice`). No
 //! route binds as a side effect: only a confirm with a `bind_token` naming its exact old/new pair
 //! reaches [`InvoiceApi::confirm`] (409 / 2023 otherwise). Every write takes a structured FR-2
-//! [`Actor`], checked here before any call and passed on unchanged. 2019-2025 are not in
-//! contracts/errors.toml yet, so their problem bodies are built here (evidence/U2.53/defects.md).
+//! [`Actor`], checked here before any call and passed on unchanged. The bridge bearer is checked
+//! first (core-v1.yaml `Access`); the WA confirm and any `{wa_jid}` actor need it (401 / 1005).
+//! 2019-2025 are not in contracts/errors.toml yet, so their problem bodies are built here
+//! (evidence/U2.53/defects.md).
 
 use std::future::Future;
 use std::pin::Pin;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 
+use axum::Extension;
 use axum::body::Bytes;
 use axum::extract::{Path, State};
-use axum::http::header::CONTENT_TYPE;
-use axum::http::{HeaderValue, StatusCode};
+use axum::http::header::{AUTHORIZATION, CONTENT_TYPE};
+use axum::http::{HeaderMap, HeaderValue, StatusCode};
 use axum::response::{IntoResponse, Response};
 use axum::routing::post;
 use axum::{Json, Router};
@@ -29,7 +32,7 @@ use toolaah_clock::IstDate;
 use toolaah_docs::invoice::{Confirmed, FirstCurrent, Ingested, InvoiceError};
 use toolaah_ports::{Error, ErrorCode, FieldErr};
 
-use super::contacts::{invalid, object};
+use super::contacts::{authorize, invalid, object};
 
 /// Boxed `Send` future of an [`InvoiceApi`] call.
 pub type InvFut<T> = Pin<Box<dyn Future<Output = Result<T, InvoiceError>> + Send>>;
@@ -96,9 +99,8 @@ pub trait InvoiceApi: Send + Sync {
     fn confirm(&self, req: Confirm) -> InvFut<Confirmed>;
 }
 
-/// Routes relative to `/v1`.
+/// Routes relative to `/v1`; `auth` checks the bridge bearer.
 pub fn router(api: Arc<dyn InvoiceApi>, auth: Arc<dyn BridgeAuth>) -> Router {
-    let _ = auth;
     Router::new()
         .route("/invoices", post(ingest))
         .route("/invoices/confirm", post(confirm_ui))
@@ -106,6 +108,7 @@ pub fn router(api: Arc<dyn InvoiceApi>, auth: Arc<dyn BridgeAuth>) -> Router {
         .route("/invoices/{id}/bind-prompt", post(bind_prompt))
         .route("/wa/invoices/confirm", post(confirm_wa))
         .with_state(api)
+        .layer(Extension(auth))
 }
 
 /// Which actor shapes a route takes.
@@ -310,15 +313,50 @@ fn checked(fields: Vec<FieldErr>) -> Result<(), Refusal> {
     }
 }
 
-/// The body object and its actor.
-fn input(body: &Bytes, takes: Takes) -> Result<(Map<String, Value>, Actor), Refusal> {
+/// The bridge bearer (core-v1.yaml `Access`, as `contacts::authorize`), then the body object and
+/// its actor. A wrong bearer, or `X-Source: wa` without one, is 401 / 1005 before the body is read.
+/// A WA identity comes only from the bridge: the WA route, or a `{wa_jid}` actor on any route,
+/// without a valid bearer is 401 / 1005; `X-Source: wa` with a UI actor is 422 / 1001.
+pub(crate) fn input(
+    headers: &HeaderMap,
+    auth: &dyn BridgeAuth,
+    body: &Bytes,
+    takes: Takes,
+) -> Result<(Map<String, Value>, Actor), Refusal> {
+    authorize(headers, auth)?;
+    let bridged = headers.contains_key(AUTHORIZATION);
+    let unbridged = || {
+        Error::new(
+            ErrorCode::Unauthorized,
+            "a WA identity needs the bridge bearer",
+        )
+    };
+    if takes == Takes::Wa && !bridged {
+        return Err(Problem::from(unbridged()).into());
+    }
     let obj = object(body)?;
     let actor = actor(&obj, takes)?;
-    Ok((obj, actor))
+    let wa_source = headers
+        .get("X-Source")
+        .is_some_and(|v| v.as_bytes() == b"wa");
+    match actor {
+        Actor::Wa { .. } if !bridged => Err(Problem::from(unbridged()).into()),
+        Actor::Ui { .. } if wa_source => Err(invalid(
+            "X-Source wa needs a WA actor",
+            vec![FieldErr::new("actor", "channel")],
+        )
+        .into()),
+        _ => Ok((obj, actor)),
+    }
 }
 
-async fn ingest(State(api): State<Arc<dyn InvoiceApi>>, body: Bytes) -> Result<Response, Refusal> {
-    let (obj, actor) = input(&body, Takes::Any)?;
+async fn ingest(
+    State(api): State<Arc<dyn InvoiceApi>>,
+    Extension(auth): Extension<Arc<dyn BridgeAuth>>,
+    headers: HeaderMap,
+    body: Bytes,
+) -> Result<Response, Refusal> {
+    let (obj, actor) = input(&headers, &*auth, &body, Takes::Any)?;
     let mut f = Vec::new();
     let issuer_id = int(&obj, "issuer_id", &mut f);
     let issuer_id = required(issuer_id, "issuer_id", &mut f);
@@ -368,11 +406,13 @@ async fn ingest(State(api): State<Arc<dyn InvoiceApi>>, body: Bytes) -> Result<R
 
 async fn first_current(
     State(api): State<Arc<dyn InvoiceApi>>,
+    Extension(auth): Extension<Arc<dyn BridgeAuth>>,
     Path(id): Path<String>,
+    headers: HeaderMap,
     body: Bytes,
 ) -> Result<Response, Refusal> {
     let id = path_id(&id)?;
-    let (obj, actor) = input(&body, Takes::Any)?;
+    let (obj, actor) = input(&headers, &*auth, &body, Takes::Any)?;
     let mut f = Vec::new();
     let expected = version(obj.get("expected_version"), "expected_version", &mut f);
     checked(f)?;
@@ -394,11 +434,13 @@ async fn first_current(
 /// `id` is the new invoice. The prompt never binds; a repeat for the pair is 200, same token.
 async fn bind_prompt(
     State(api): State<Arc<dyn InvoiceApi>>,
+    Extension(auth): Extension<Arc<dyn BridgeAuth>>,
     Path(id): Path<String>,
+    headers: HeaderMap,
     body: Bytes,
 ) -> Result<Response, Refusal> {
     let new_id = path_id(&id)?;
-    let (obj, actor) = input(&body, Takes::Any)?;
+    let (obj, actor) = input(&headers, &*auth, &body, Takes::Any)?;
     let mut f = Vec::new();
     let old_id = int(&obj, "old_invoice_id", &mut f);
     let old_id = required(old_id, "old_invoice_id", &mut f);
@@ -421,22 +463,32 @@ async fn bind_prompt(
 
 async fn confirm_ui(
     State(api): State<Arc<dyn InvoiceApi>>,
+    Extension(auth): Extension<Arc<dyn BridgeAuth>>,
+    headers: HeaderMap,
     body: Bytes,
 ) -> Result<Response, Refusal> {
-    confirm(&*api, &body, Takes::Ui).await
+    let (obj, actor) = input(&headers, &*auth, &body, Takes::Ui)?;
+    confirm(&*api, obj, actor, Takes::Ui).await
 }
 
 async fn confirm_wa(
     State(api): State<Arc<dyn InvoiceApi>>,
+    Extension(auth): Extension<Arc<dyn BridgeAuth>>,
+    headers: HeaderMap,
     body: Bytes,
 ) -> Result<Response, Refusal> {
-    confirm(&*api, &body, Takes::Wa).await
+    let (obj, actor) = input(&headers, &*auth, &body, Takes::Wa)?;
+    confirm(&*api, obj, actor, Takes::Wa).await
 }
 
 /// Checks the body, then that the token names this exact pair (else 409 / 2023, no confirm call),
 /// then makes the one confirm call. A replay of the pair is U2.52's stored first result.
-async fn confirm(api: &dyn InvoiceApi, body: &Bytes, takes: Takes) -> Result<Response, Refusal> {
-    let (obj, actor) = input(body, takes)?;
+async fn confirm(
+    api: &dyn InvoiceApi,
+    obj: Map<String, Value>,
+    actor: Actor,
+    takes: Takes,
+) -> Result<Response, Refusal> {
     let mut f = Vec::new();
     let old_id = int(&obj, "old_invoice_id", &mut f);
     let old_id = required(old_id, "old_invoice_id", &mut f);
