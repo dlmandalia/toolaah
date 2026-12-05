@@ -1,63 +1,68 @@
 # U2.48 Windows host: Windows PowerShell running the same script in WSL2 (no native Windows Rust toolchain on this PC; WSL2 counts as the Windows host).
 os: Microsoft Windows NT 10.0.26300.0 / Microsoft Windows 11 Home Single Language / Windows PowerShell 5.1.26100.10068
-timestamp: 2026-12-05T16:57:34.2685762+05:30
+timestamp: 2026-12-05T17:57:21.9962020+05:30
 native cargo: False
 
 PS> wsl -- bash -l /tmp/u248/run.sh /home/dipen/toolaah-wt/209-u2-48-m25-m32
 os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 GNU/Linux
-head: f16ce27 on factory/209-u2-48-m25-m32
-date: 2026-12-05T11:27:34Z
+head: 95a1f74 on factory/209-u2-48-m25-m32
+date: 2026-12-05T12:27:22Z
 rustc: rustc 1.100.0 (0ef1bc386 2026-11-09)
 node: v22.22.2
 
 $ cargo test -p toolaah-core-bin --locked -- wire_booking_post
      Running tests/wire_booking_post.rs (target/debug/build/toolaah-core-bin/b3987a3c2921a4b0/out/wire_booking_post-b3987a3c2921a4b0)
 test wire_booking_post::alerts_shape ... ok
+test wire_booking_post::guard_detail_names_no_rule ... ok
 test wire_booking_post::drop_from_acked_409_2014 ... ok
-test wire_booking_post::mark_sent_audits_user_and_time ... ok
 test wire_booking_post::drop_needs_a_reason ... ok
-test wire_booking_post::f6_conflict_is_200_acked ... ok
 test wire_booking_post::bad_version_and_unknown_id ... ok
 test wire_booking_post::clerk_adapter_audits_user_and_time_over_u2_47 ... ok
+test wire_booking_post::f6_conflict_is_200_acked ... ok
 test wire_booking_post::mark_sent_offered_in_held_send_unknown_acked ... ok
+test wire_booking_post::held_state_filter_outside_the_three_is_422_1001 ... ok
 test wire_booking_post::resend_while_sending_409_2014 ... ok
 test wire_booking_post::mark_sent_not_seen_400_2016 ... ok
-test wire_booking_post::held_state_filter_outside_the_three_is_422_1001 ... ok
+test wire_booking_post::mark_sent_audits_user_and_time ... ok
 test wire_booking_post::writes_need_idempotency_key_and_source ... ok
-test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test wire_booking_post::clerk_writes_refuse_non_ui_source_and_blank_actor ... ok
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 cargo exit: 0
 
 $ cd toolaah-ui && npm test
- ✓ tests/held_posts/held_posts.test.tsx (15 tests) 795ms
- ✓ tests/post_banner/post_banner.test.tsx (7 tests) 110ms
+ ✓ tests/held_posts/held_posts.test.tsx (17 tests) 2461ms
+ ✓ tests/post_banner/post_banner.test.tsx (8 tests) 409ms
  Test Files  39 passed (39)
-      Tests  388 passed (388)
+      Tests  391 passed (391)
 npm exit: 0
 
 $ npx vitest run tests/held_posts tests/post_banner --reporter=verbose
- ✓ tests/post_banner/post_banner.test.tsx > post banner (G7-8, FR-144, FR-147) > shows no banner when every count is 0 23ms
- ✓ tests/post_banner/post_banner.test.tsx > post banner (G7-8, FR-144, FR-147) > shows only the unhanded_60s banner with its count 16ms
- ✓ tests/post_banner/post_banner.test.tsx > post banner (G7-8, FR-144, FR-147) > shows only the send_unknown banner with its count 10ms
- ✓ tests/post_banner/post_banner.test.tsx > post banner (G7-8, FR-144, FR-147) > shows only the held banner with its count 9ms
- ✓ tests/post_banner/post_banner.test.tsx > post banner (G7-8, FR-144, FR-147) > orders unhanded, SEND_UNKNOWN, then HELD 8ms
- ✓ tests/post_banner/post_banner.test.tsx > post banner (G7-8, FR-144, FR-147) > re-reads the alerts every 15 s 9ms
- ✓ tests/post_banner/post_banner.test.tsx > post banner (G7-8, FR-144, FR-147) > re-reads on a booking-post event and stops on unmount 4ms
- ✓ tests/held_posts/held_posts.test.tsx > held list (FR-148) > offers Mark sent in HELD_UNPOSTED, SEND_UNKNOWN and ACKED 64ms
- ✓ tests/held_posts/held_posts.test.tsx > held list (FR-148) > shows age, attempts and the last reason of each row 15ms
- ✓ tests/held_posts/held_posts.test.tsx > held list (FR-148) > draws buttons only from actions[] 11ms
- ✓ tests/held_posts/held_posts.test.tsx > mark sent (FR-148, FR-149) > asks 'Seen in the LKS group?' and Yes sends seen_in_group: true with the row version 28ms
- ✓ tests/held_posts/held_posts.test.tsx > mark sent (FR-148, FR-149) > 'No' sends nothing, hides Mark sent and leaves Resend and Drop 21ms
- ✓ tests/held_posts/held_posts.test.tsx > mark sent (FR-148, FR-149) > an ACKED row answered 'No' keeps no Mark sent 13ms
- ✓ tests/held_posts/held_posts.test.tsx > resend (FR-149) > warns 'may duplicate' before calling, and Cancel calls nothing 21ms
- ✓ tests/held_posts/held_posts.test.tsx > resend (FR-149) > each attempt gets a fresh Idempotency-Key and Retry keeps it 36ms
- ✓ tests/held_posts/held_posts.test.tsx > drop > needs a reason before it calls 21ms
- ✓ tests/held_posts/held_posts.test.tsx > errors and refresh > 409 / 2014 says the state changed and re-reads the list 17ms
- ✓ tests/held_posts/held_posts.test.tsx > errors and refresh > 2016 and 2001 each show their own message 32ms
- ✓ tests/held_posts/held_posts.test.tsx > errors and refresh > re-reads the list after a successful write 16ms
- ✓ tests/held_posts/held_posts.test.tsx > events > subscribes after resend, updates the row and closes on POSTED 15ms
- ✓ tests/held_posts/held_posts.test.tsx > events > subscribes after mark-sent and closes on unmount 12ms
- ✓ tests/held_posts/held_posts.test.tsx > events > does not subscribe after a drop 14ms
+ ✓ tests/post_banner/post_banner.test.tsx > post banner (G7-8, FR-144, FR-147) > shows no banner when every count is 0 36ms
+ ✓ tests/post_banner/post_banner.test.tsx > post banner (G7-8, FR-144, FR-147) > shows only the unhanded_60s banner with its count 27ms
+ ✓ tests/post_banner/post_banner.test.tsx > post banner (G7-8, FR-144, FR-147) > shows only the send_unknown banner with its count 11ms
+ ✓ tests/post_banner/post_banner.test.tsx > post banner (G7-8, FR-144, FR-147) > shows only the held banner with its count 8ms
+ ✓ tests/post_banner/post_banner.test.tsx > post banner (G7-8, FR-144, FR-147) > uses the singular for a count of 1 10ms
+ ✓ tests/held_posts/held_posts.test.tsx > held list (FR-148) > offers Mark sent in HELD_UNPOSTED, SEND_UNKNOWN and ACKED 97ms
+ ✓ tests/post_banner/post_banner.test.tsx > post banner (G7-8, FR-144, FR-147) > orders unhanded, SEND_UNKNOWN, then HELD 13ms
+ ✓ tests/post_banner/post_banner.test.tsx > post banner (G7-8, FR-144, FR-147) > re-reads the alerts every 15 s 11ms
+ ✓ tests/post_banner/post_banner.test.tsx > post banner (G7-8, FR-144, FR-147) > re-reads on a booking-post event and stops on unmount 6ms
+ ✓ tests/held_posts/held_posts.test.tsx > held list (FR-148) > shows age, attempts and the last reason of each row 16ms
+ ✓ tests/held_posts/held_posts.test.tsx > held list (FR-148) > shows a loading status until the first read answers 8ms
+ ✓ tests/held_posts/held_posts.test.tsx > held list (FR-148) > a failed list read offers Retry, which reads again 22ms
+ ✓ tests/held_posts/held_posts.test.tsx > held list (FR-148) > draws buttons only from actions[] 12ms
+ ✓ tests/held_posts/held_posts.test.tsx > mark sent (FR-148, FR-149) > asks 'Seen in the LKS group?' and Yes sends seen_in_group: true with the row version 31ms
+ ✓ tests/held_posts/held_posts.test.tsx > mark sent (FR-148, FR-149) > 'No' sends nothing, hides Mark sent and leaves Resend and Drop 23ms
+ ✓ tests/held_posts/held_posts.test.tsx > mark sent (FR-148, FR-149) > an ACKED row answered 'No' keeps no Mark sent 15ms
+ ✓ tests/held_posts/held_posts.test.tsx > resend (FR-149) > warns 'may duplicate' before calling, and Cancel calls nothing 26ms
+ ✓ tests/held_posts/held_posts.test.tsx > resend (FR-149) > each attempt gets a fresh Idempotency-Key and Retry keeps it 50ms
+ ✓ tests/held_posts/held_posts.test.tsx > drop > needs a reason before it calls 29ms
+ ✓ tests/held_posts/held_posts.test.tsx > errors and refresh > 409 / 2014 says the state changed and re-reads the list 25ms
+ ✓ tests/held_posts/held_posts.test.tsx > errors and refresh > 2016 and 2001 each show their own message 51ms
+ ✓ tests/held_posts/held_posts.test.tsx > errors and refresh > re-reads the list after a successful write 24ms
+ ✓ tests/held_posts/held_posts.test.tsx > events > subscribes after resend, updates the row and closes on POSTED 20ms
+ ✓ tests/held_posts/held_posts.test.tsx > events > subscribes after mark-sent and closes on unmount 18ms
+ ✓ tests/held_posts/held_posts.test.tsx > events > does not subscribe after a drop 21ms
  Test Files  2 passed (2)
-      Tests  22 passed (22)
+      Tests  25 passed (25)
 vitest exit: 0
 wsl exit: 0
