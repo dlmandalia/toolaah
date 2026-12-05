@@ -31,9 +31,10 @@ const NEXT_NUMBER_PARTY: &str = "SELECT party_id FROM (\
      UNION SELECT party_id FROM party_contact WHERE number = $1) p \
      WHERE party_id > $2 ORDER BY party_id LIMIT 1";
 
-/// Locks switch row $1 FOR SHARE and reads `send_on` as 1/0 (0202).
+/// Locks switch row $1 FOR SHARE and reads `send_on` as 1/0 (0202). `read_gate` runs it once per
+/// party in ascending `party_id` order (N2); the `ORDER BY` states that order for the F8 lint.
 const SHARE_SWITCH: &str = "SELECT CASE WHEN send_on THEN 1 ELSE 0 END::bigint \
-     FROM party_send_switch WHERE party_id = $1 FOR SHARE";
+     FROM party_send_switch WHERE party_id = $1 ORDER BY party_id FOR SHARE";
 
 /// Locks the current `outbound_gate` row FOR SHARE and reads its `ver` (0203).
 const SHARE_GATE: &str = "SELECT ver::bigint FROM setting WHERE key = 'outbound_gate' \
