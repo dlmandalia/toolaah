@@ -10,7 +10,9 @@
 // (CR-041), with one reused 8 MB `Bump` per pass. Since CR-048 the solver is the exact bitset
 // DP with a fixed work cap (ADR-012-m11): it never reads the cancel flag and has no
 // `Deadline`, so a solve that trips the cap comes back with `Plan.needs_review`, which fails
-// the gate. Gates are the amended M11 row, timed in release by `cargo bench`.
+// the gate. Gates are timed in release by `cargo bench`: the 10/50/100-bar seeded shapes take
+// the amended M11 row (p50 5 / p99 20 / p99.9 50 ms); the 120x24 adversarial shape takes the
+// ADR-012-m11 G7 bar (p99 and p99.9 <= 50 ms, p50 recorded only; ruling 2026-12-05 05:40 IST).
 
 use std::collections::HashSet;
 use std::hint::black_box;
@@ -46,12 +48,22 @@ const SHAPES: [Shape; 4] = [
         priced: Some(24),
         bar_kg: 31,
         trade_bars_max: Some(5),
+        gate: G7,
     },
 ];
-/// Gates (04-lld/01-budgets-pure M11 as amended by CR-048; ADR-012-m11 G7 p99 <= 50 ms).
-const P50_MAX: Duration = Duration::from_millis(5);
-const P99_MAX: Duration = Duration::from_millis(20);
-const P999_MAX: Duration = Duration::from_millis(50);
+/// Standard seeded shapes: 04-lld/01-budgets-pure M11 as amended by CR-048.
+const LLD_ROW: Gate = Gate {
+    p50_max: Some(Duration::from_millis(5)),
+    p99_max: Duration::from_millis(20),
+    p999_max: Duration::from_millis(50),
+};
+/// G7/adversarial shapes (<= 128 bars): ADR-012-m11 G7, p99 <= 50 ms; p99.9 <= 50 ms from the
+/// row; p50 is printed but not gated (ruling 2026-12-05 05:40 IST).
+const G7: Gate = Gate {
+    p50_max: None,
+    p99_max: Duration::from_millis(50),
+    p999_max: Duration::from_millis(50),
+};
 /// One cold solve in the smoke (spec requirement 9a).
 const SMOKE_MAX: Duration = Duration::from_secs(1);
 const PEAK_MAX_BYTES: usize = 16 * 1024 * 1024;
@@ -84,6 +96,16 @@ struct Shape {
     /// Most bars one trade asks for; `None` keeps demand at most a third of the bars, capped
     /// at `TRADE_BARS_MAX`.
     trade_bars_max: Option<i64>,
+    /// Latency limits for this shape.
+    gate: Gate,
+}
+
+/// Latency limits of one shape; `p50_max: None` records p50 without gating it.
+#[derive(Clone, Copy)]
+struct Gate {
+    p50_max: Option<Duration>,
+    p99_max: Duration,
+    p999_max: Duration,
 }
 
 impl Shape {
@@ -94,6 +116,7 @@ impl Shape {
             priced: None,
             bar_kg: BAR_KG,
             trade_bars_max: None,
+            gate: LLD_ROW,
         }
     }
 }
@@ -341,19 +364,20 @@ fn alloc_100_bar_perf_smoke() {
     println!("alloc_100_bar_perf_smoke PASS");
 }
 
-fn inputs() -> Vec<(&'static str, SolveInput)> {
+fn inputs() -> Vec<(Shape, SolveInput)> {
     SHAPES
         .iter()
-        .map(|&shape| (shape.label, seeded_input(shape)))
+        .map(|&shape| (shape, seeded_input(shape)))
         .collect()
 }
 
 /// Criterion group: shape label as the parameter; inputs built outside the timed closure.
-fn bench_alloc_engine_solve(c: &mut Criterion, inputs: &[(&'static str, SolveInput)]) {
+fn bench_alloc_engine_solve(c: &mut Criterion, inputs: &[(Shape, SolveInput)]) {
     let mut group = c.benchmark_group("bench_alloc_engine_solve");
     let cancel = AtomicBool::new(false);
     let mut bump = Bump::with_capacity(BUMP_BYTES);
-    for (bars, input) in inputs {
+    for (shape, input) in inputs {
+        let bars = shape.label;
         group.bench_with_input(BenchmarkId::from_parameter(bars), input, |b, input| {
             b.iter(|| {
                 let plan = solve(black_box(input), &cancel, &bump);
@@ -430,7 +454,8 @@ fn memory_pass_on_this_thread(input: &SolveInput) -> MemoryGate {
 }
 
 /// Warm-up, then `N` timed solves; prints the `GATE` line and returns whether it passed.
-fn percentile_gate(label: &str, input: &SolveInput, memory: Option<&MemoryGate>) -> bool {
+fn percentile_gate(shape: Shape, input: &SolveInput, memory: Option<&MemoryGate>) -> bool {
+    let Shape { label, gate, .. } = shape;
     let cancel = AtomicBool::new(false);
     let mut bump = Bump::with_capacity(BUMP_BYTES);
     let mut samples = Vec::with_capacity(N);
@@ -456,8 +481,11 @@ fn percentile_gate(label: &str, input: &SolveInput, memory: Option<&MemoryGate>)
         nearest_rank(&samples, 990),
         nearest_rank(&samples, 999),
     );
-    let mut pass =
-        error.is_none() && !needs_review && p50 <= P50_MAX && p99 <= P99_MAX && p999 <= P999_MAX;
+    let mut pass = error.is_none()
+        && !needs_review
+        && gate.p50_max.is_none_or(|max| p50 <= max)
+        && p99 <= gate.p99_max
+        && p999 <= gate.p999_max;
     let (peak, allocs) = match memory {
         Some(m) => {
             pass &= m.peak_bytes <= PEAK_MAX_BYTES
@@ -479,6 +507,12 @@ fn percentile_gate(label: &str, input: &SolveInput, memory: Option<&MemoryGate>)
         ms(p999),
         if pass { "PASS" } else { "FAIL" }
     );
+    if gate.p50_max.is_none() {
+        println!(
+            "  G7 gate: p99 and p99.9 <= {} ms; p50 recorded, not gated",
+            ms(gate.p99_max)
+        );
+    }
     if let Some(e) = error {
         println!("  solve error: {e:?}");
     }
@@ -502,12 +536,12 @@ fn main() -> ExitCode {
 
     let memory = inputs
         .iter()
-        .find(|(label, _)| *label == "100")
+        .find(|(shape, _)| shape.label == "100")
         .map(|(_, input)| memory_pass(input));
     let mut pass = true;
-    for (label, input) in &inputs {
-        let mem = memory.as_ref().filter(|_| *label == "100");
-        pass &= percentile_gate(label, input, mem);
+    for (shape, input) in &inputs {
+        let mem = memory.as_ref().filter(|_| shape.label == "100");
+        pass &= percentile_gate(*shape, input, mem);
     }
     if pass {
         ExitCode::SUCCESS
