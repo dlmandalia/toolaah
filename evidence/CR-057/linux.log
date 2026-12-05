@@ -1,0 +1,105 @@
+timestamp: 2026-12-05T20:33:45Z
+commit: ba174cf0b4c1f7da678bd394c57cc051f774eca2 (factory/284-cr-057-m29-ai, evidence commit follows)
+base: origin/main 641d404
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 (Ubuntu 24.04.4 LTS)
+
+Real Codex CLI: @openai/codex@0.172.0, the version pinned in deploy/images/toolaah-ai-adapter/Dockerfile.
+It is installed with npm into a scratch prefix and run with a scratch, signed-out CODEX_HOME.
+The factory never runs codex login (that is a Dipen step, #537 CHECKLIST).
+
+$ codex --version
+codex-cli 0.172.0
+
+# 1. Signed out: codex login status (3 runs)
+run 1: rc=1 ms=114 out=Not logged in
+run 2: rc=1 ms=108 out=Not logged in
+run 3: rc=1 ms=118 out=Not logged in
+
+# 2. Per-call codex exec, signed out (2 runs). It retries 401s for 20-30 s, so a per-call exec cannot be step 1.
+run 1: rc=1 ms=20927 first_error="message":"Reconnecting... 2/5 
+run 2: rc=1 ms=29133 first_error="message":"Reconnecting... 2/5 
+
+# 3. Warm-helper timing on the real CLI: codex app-server driven over stdio, signed out; ms from spawn
+   312 ms  response id=1
+   317 ms  response id=2 (account/read) account=null
+   342 ms  response id=3 (thread/start)
+   343 ms  thread/started
+   350 ms  response id=4 (turn/start)
+   350 ms  turn/started
+   998 ms  item/completed
+  1493 ms  error Reconnecting... 2/5 codexErrorInfo={"responseStreamDisconnected": {"httpStatusCode": 401}}
+  2086 ms  error Reconnecting... 3/5 codexErrorInfo={"responseStreamDisconnected": {"httpStatusCode": 401}}
+  3336 ms  error Reconnecting... 4/5 codexErrorInfo={"responseStreamDisconnected": {"httpStatusCode": 401}}
+  5856 ms  error Reconnecting... 5/5 codexErrorInfo={"responseStreamDisconnected": {"httpStatusCode": 401}}
+  8890 ms  warning
+The step stops at the first 401 error notification with "cli not signed in" and kills the helper.
+
+# 4. Codex step tests against the fake CLI (includes cold vs warm under the simulated 3.0 s cap)
+$ cargo test -p toolaah-ai-adapter --locked --test codex
+     Running tests/codex/main.rs (/home/dipen/.cargo-target/573/debug/build/toolaah-ai-adapter/b9cb05561c7466d7/out/codex-b9cb05561c7466d7)
+
+running 22 tests
+test codex::codex_deadline_passed_starts_nothing ... ok
+test codex::codex_fenced_lower_attempt_id_starts_no_helper ... ok
+test codex::codex_server_request_is_error ... ok
+test codex::codex_chain_step_sends_filled_prompt ... ok
+test codex::codex_turn_without_message_is_invalid ... ok
+test codex::codex_protocol_line_not_json_kills_helper ... ok
+test live::live_codex_cold_and_warm ... ignored, runs the real codex CLI from PATH
+test codex::codex_limit_is_limit ... ok
+test codex::codex_reply_not_json_or_short_is_invalid ... ok
+test codex::codex_busy_when_cloud_pool_is_full ... ok
+test codex::codex_spawn_failure_is_error ... ok
+test codex::codex_step_is_cloud ... ok
+test codex::codex_reply_ok_and_helper_reused ... ok
+test codex::codex_failed_turn_is_error ... ok
+test codex::codex_dropped_call_kills_tree ... ok
+test codex::codex_oversize_output_kills_helper ... ok
+test codex::codex_dropping_provider_kills_idle_helpers ... ok
+test codex::codex_fenced_mid_call_kills_tree ... ok
+test codex::codex_unauthorized_mid_turn_fails_closed ... ok
+test codex::codex_not_signed_in_fails_closed ... ok
+test codex::codex_timeout_kills_tree ... ok
+test codex::codex_cold_start_misses_cap_warm_helper_fits ... ok
+
+test result: ok. 21 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 7.05s
+
+
+# 5. Live: the real CLI through CodexProvider. Cold call, warm-up, then a call (2 runs)
+$ PATH=<scratch codex>:$PATH CODEX_HOME=<scratch, signed out> cargo test -p toolaah-ai-adapter --locked --test codex -- --ignored live_codex --nocapture
+live_codex cold_call: Err(Failure { outcome: Error, ms: 322, reason: "cli not signed in" })
+live_codex warm_up: elapsed_ms=242 result=Err(Failure { outcome: Error, ms: 242, reason: "cli not signed in" }) idle=0
+live_codex signed_out_call: Err(Failure { outcome: Error, ms: 290, reason: "cli not signed in" })
+live_codex BLOCKED: not signed in
+test live::live_codex_cold_and_warm ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 21 filtered out; finished in 0.86s
+live_codex cold_call: Err(Failure { outcome: Error, ms: 322, reason: "cli not signed in" })
+live_codex warm_up: elapsed_ms=253 result=Err(Failure { outcome: Error, ms: 253, reason: "cli not signed in" }) idle=0
+live_codex signed_out_call: Err(Failure { outcome: Error, ms: 312, reason: "cli not signed in" })
+live_codex BLOCKED: not signed in
+test live::live_codex_cold_and_warm ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 21 filtered out; finished in 0.89s
+codex app-server helpers still running after the runs: 0
+
+# 6. Untouched suites
+$ cargo test -p toolaah-ai-adapter --locked --test chain --test permits --test providers_chain --test openai --test claude
+     Running tests/chain/main.rs (/home/dipen/.cargo-target/573/debug/build/toolaah-ai-adapter/c15289a97ce186ae/out/chain-c15289a97ce186ae)
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/claude/main.rs (/home/dipen/.cargo-target/573/debug/build/toolaah-ai-adapter/99e857e73947ccd1/out/claude-99e857e73947ccd1)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/openai/main.rs (/home/dipen/.cargo-target/573/debug/build/toolaah-ai-adapter/32154dac84eb5b77/out/openai-32154dac84eb5b77)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/permits/main.rs (/home/dipen/.cargo-target/573/debug/build/toolaah-ai-adapter/46347fa438fb3545/out/permits-46347fa438fb3545)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/providers_chain.rs (/home/dipen/.cargo-target/573/debug/build/toolaah-ai-adapter/7ff3616d70dd7faa/out/providers_chain-7ff3616d70dd7faa)
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+$ git diff --stat origin/main -- toolaah-ai-adapter/src/openai toolaah-ai-adapter/tests/providers_chain.rs toolaah-ai-adapter/tests/chain toolaah-ai-adapter/tests/permits Cargo.lock toolaah-ai-adapter/Cargo.toml
+(empty: unchanged)
+$ grep -rnE "OPENAI_API_KEY|openai_key|env::var|run/secrets" toolaah-ai-adapter/src/codex toolaah-ai-adapter/src/main.rs
+(no match)
+
+# 7. Full gate
+$ bash /mnt/c/toolaah/factory/checks.sh
+test results: 242 binaries, 1465 passed, 0 failed
+toolaah checks passed
+exit=0

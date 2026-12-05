@@ -1,0 +1,64 @@
+timestamp: 2026-12-05T20:35:02Z
+commit: ba174cf0b4c1f7da678bd394c57cc051f774eca2 (factory/284-cr-057-m29-ai, evidence commit follows)
+base: origin/main 641d404
+os: Microsoft Windows NT 10.0.26300.0 / PowerShell 5.1.26100.10068
+
+PS> where.exe cargo
+INFO: Could not find files for the given pattern(s).
+
+WINDOWS-GAP: the Windows host has no Rust toolchain, so the cargo runs below are in the WSL2 distro (6.6.87.2-microsoft-standard-WSL2).
+WSL2 counts as the Windows host. The codex.exe cold-start runs are real Windows PowerShell runs on the Windows host.
+
+# 1. Native codex.exe on Windows: app-server cold start to initialize and account/read (3 runs)
+#    Scratch CODEX_HOME for that process only, so it is signed out and never touches the user login.
+PS> powershell -NoProfile -File %TEMP%\cr057\cold.ps1
+codex: C:\Users\dipen\AppData\Local\Programs\OpenAI\Codex\bin\codex.exe
+codex-cli 0.173.0
+run 1 initialize_ms=126 account_read_ms=131 account=null -> BLOCKED: not signed in
+run 2 initialize_ms=179 account_read_ms=183 account=null -> BLOCKED: not signed in
+run 3 initialize_ms=110 account_read_ms=115 account=null -> BLOCKED: not signed in
+(Windows has codex-cli 0.173.0 installed; the image pins 0.172.0. See defects.md (c).)
+
+# 2. WSL2: Codex step tests against the fake CLI
+$ cargo test -p toolaah-ai-adapter --locked --test codex
+     Running tests/codex/main.rs (/home/dipen/.cargo-target/573/debug/build/toolaah-ai-adapter/b9cb05561c7466d7/out/codex-b9cb05561c7466d7)
+
+running 22 tests
+test codex::codex_deadline_passed_starts_nothing ... ok
+test codex::codex_chain_step_sends_filled_prompt ... ok
+test codex::codex_spawn_failure_is_error ... ok
+test codex::codex_reply_ok_and_helper_reused ... ok
+test codex::codex_step_is_cloud ... ok
+test codex::codex_server_request_is_error ... ok
+test live::live_codex_cold_and_warm ... ignored, runs the real codex CLI from PATH
+test codex::codex_protocol_line_not_json_kills_helper ... ok
+test codex::codex_fenced_lower_attempt_id_starts_no_helper ... ok
+test codex::codex_busy_when_cloud_pool_is_full ... ok
+test codex::codex_failed_turn_is_error ... ok
+test codex::codex_turn_without_message_is_invalid ... ok
+test codex::codex_oversize_output_kills_helper ... ok
+test codex::codex_reply_not_json_or_short_is_invalid ... ok
+test codex::codex_limit_is_limit ... ok
+test codex::codex_dropped_call_kills_tree ... ok
+test codex::codex_dropping_provider_kills_idle_helpers ... ok
+test codex::codex_unauthorized_mid_turn_fails_closed ... ok
+test codex::codex_fenced_mid_call_kills_tree ... ok
+test codex::codex_not_signed_in_fails_closed ... ok
+test codex::codex_timeout_kills_tree ... ok
+test codex::codex_cold_start_misses_cap_warm_helper_fits ... ok
+
+test result: ok. 21 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 7.03s
+
+
+# 3. WSL2: live run of the real CLI (0.172.0, signed out)
+live_codex cold_call: Err(Failure { outcome: Error, ms: 355, reason: "cli not signed in" })
+live_codex warm_up: elapsed_ms=283 result=Err(Failure { outcome: Error, ms: 283, reason: "cli not signed in" }) idle=0
+live_codex signed_out_call: Err(Failure { outcome: Error, ms: 452, reason: "cli not signed in" })
+live_codex BLOCKED: not signed in
+test live::live_codex_cold_and_warm ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 21 filtered out; finished in 1.09s
+
+# 4. WSL2: clippy for the crate
+$ cargo clippy -p toolaah-ai-adapter --all-targets --locked -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.68s
+exit=0
