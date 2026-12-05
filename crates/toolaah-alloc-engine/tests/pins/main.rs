@@ -174,6 +174,31 @@ fn pins_invalid_dropped() {
 }
 
 #[test]
+fn pins_bar_must_be_in_bars() {
+    let bump = Bump::new();
+    let trades = vec![trade(1, 100_000, true)];
+    let pins = vec![pin(20, 1)];
+
+    // (a) The pinned bar is missing from `bars`: the pin is dropped, the qty is unchanged.
+    let missing = input(trades.clone(), vec![bar(21, 30_000)], pins.clone());
+    let s = split_pins(&missing, &bump).expect("bar missing");
+    assert!(s.kept.is_empty(), "kept {:?}", s.kept);
+    assert_eq!(s.open_trades, vec![trades[0]]);
+
+    // (b) The pinned bar is in `bars` once with weight > 0: the pin is kept, the bar is not
+    // free and the trade's qty drops by the bar's weight.
+    let present = input(
+        trades.clone(),
+        vec![bar(20, 30_000), bar(21, 30_000)],
+        pins.clone(),
+    );
+    let s = split_pins(&present, &bump).expect("bar present");
+    assert_eq!(s.kept, pins);
+    assert!(!s.free_bars.iter().any(|b| b.id == BarId::new(20)));
+    assert_eq!(s.open_trades, vec![with_qty(trades[0], 70_000)]);
+}
+
+#[test]
 fn pins_implements_port_against_mock() {
     let bump = Bump::new();
     let as_fn: for<'b> fn(&SolveInput, &'b Bump) -> Result<PinSplit<'b>, SolveErr> = split_pins;
