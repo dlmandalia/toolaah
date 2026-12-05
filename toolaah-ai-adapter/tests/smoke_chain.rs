@@ -5,6 +5,8 @@
 //! `GET /healthz` gives no 200 within 2 s (CI). Never opens a secret file; the adapter reads
 //! its own keys.
 
+use std::future::Future;
+use std::sync::Arc;
 use std::time::Duration;
 
 use serde_json::{Value, json};
@@ -21,8 +23,8 @@ const TASK_MS: i64 = 20_000;
 const RESERVE_MS: i64 = 2150;
 const OVERHEAD_MS: i64 = 50;
 const CLIENT_MS: i64 = 200;
-const PROMPT_VER: &str = "p1";
-const SCHEMA_VER: &str = "s1";
+const PROMPT_VER: &str = "v1";
+const SCHEMA_VER: &str = "v1";
 
 /// Loopback port held while a live test runs, so tests in parallel processes (nextest)
 /// never share the adapter's permits. The OS frees it when the process ends.
@@ -568,20 +570,46 @@ async fn at_nfr_1_a_cloud_window_and_local_deadline() {
     check_timing(&call);
 }
 
+/// Runs one case on its own task, so a failing case still lets the later ones run.
+/// Prints `PASS <case>` or `FAIL <case>` (the panic message is printed above it).
+async fn guarded<F, Fut>(a: &Arc<Adapter>, case: &str, failed: &mut Vec<String>, f: F)
+where
+    F: FnOnce(Arc<Adapter>) -> Fut,
+    Fut: Future<Output = ()> + Send + 'static,
+{
+    if tokio::spawn(f(Arc::clone(a))).await.is_ok() {
+        println!("PASS {case}");
+    } else {
+        println!("FAIL {case}");
+        failed.push(case.to_string());
+    }
+}
+
 #[tokio::test]
 async fn ai_chain_smoke_on_pc_gpt_6_luna_claude_h_smoke() {
     let Some(a) = adapter().await else { return };
+    let a = Arc::new(a);
     let start = a.now_ms();
-    let mut calls = Vec::new();
+    let mut failed = Vec::new();
     for job in ["wa_intent", "doc_extract", "allot_extract"] {
-        calls.push(case_a(&a, job).await);
+        guarded(&a, "a", &mut failed, move |a| async move {
+            check_timing(&case_a(&a, job).await);
+        })
+        .await;
     }
-    calls.extend(case_d(&a).await);
-    calls.extend(case_e(&a).await);
-    calls.extend(case_f(&a).await);
-    for call in calls.iter().filter(|c| c.case != "f") {
-        check_timing(call);
-    }
+    guarded(&a, "d", &mut failed, |a| async move {
+        case_d(&a).await.iter().for_each(check_timing);
+    })
+    .await;
+    guarded(&a, "e", &mut failed, |a| async move {
+        case_e(&a).await.iter().for_each(check_timing);
+    })
+    .await;
+    guarded(&a, "f", &mut failed, |a| async move {
+        case_f(&a).await;
+    })
+    .await;
     let run_ms = a.now_ms() - start;
     assert!(run_ms <= 180_000, "whole run {run_ms} ms over 180 s");
+    assert!(failed.is_empty(), "failed cases: {}", failed.join(", "));
 }
