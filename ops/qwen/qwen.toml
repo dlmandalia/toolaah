@@ -1,0 +1,8 @@
+# CR-059: where the native, loopback-only llama.cpp server (Qwen) listens.
+# Single source of the URL for ops/qwen/qwen.sh, ops/qwen/qwen.ps1 and the adapter's
+# live test (toolaah-ai-adapter/src/local/live.rs). It is not in site.toml because
+# contracts/schemas/site.schema.json forbids the key (additionalProperties: false);
+# see evidence/CR-059/defects.md. The host must stay the literal 127.0.0.1.
+[local]
+url = "http://127.0.0.1:18091"
+model = "qwen3.5-4b"
