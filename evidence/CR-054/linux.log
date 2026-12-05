@@ -1,0 +1,115 @@
+date: 2026-12-05T04:59:05Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+rust: rustc 1.100.0 (0ef1bc386 2026-11-09)
+checkout: 5c933bf (factory/275-cr-054-m29-ai), /home/dipen/toolaah-wt/275-cr-054-m29-ai
+base: origin/main ce417e4
+
+# AC1 providers_chain (red commit d4a53d0 precedes the implementation)
+
+$ git log --oneline origin/main..HEAD --no-merges
+66b35c9 CR-054: providers_chain asserts the exact claude prompt and the fill-rule escapes
+8301dea CR-054: ChainProvider steps for openai, claude and local; loopback-only openai transport
+4d6bf85 CR-054: chain takes a permit per step, honours the fence, fills prompts
+a4e35c2 CR-054: share the local hyper exchange with a path, headers and body cap
+d4a53d0 CR-054: providers_chain tests (red)
+exit: 0
+
+$ cargo nextest run -p toolaah-ai-adapter --test providers_chain
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.11s
+────────────
+ Nextest run ID b1f62088-ce98-41a1-9592-ceed13353ec8 with nextest profile: default
+    Starting 11 tests across 1 binary
+        PASS [   0.006s] ( 1/11) toolaah-ai-adapter::providers_chain step_kinds
+        PASS [   0.007s] ( 2/11) toolaah-ai-adapter::providers_chain file_prompts_none_when_unknown
+        PASS [   0.007s] ( 3/11) toolaah-ai-adapter::providers_chain file_prompts_fill_job_c
+        PASS [   0.007s] ( 4/11) toolaah-ai-adapter::providers_chain claude_step_ok_through_chain
+        PASS [   0.008s] ( 5/11) toolaah-ai-adapter::providers_chain openai_transport_refuses_tls_and_remote_plain_http
+        PASS [   0.008s] ( 6/11) toolaah-ai-adapter::providers_chain local_step_ok_through_chain
+        PASS [   0.008s] ( 7/11) toolaah-ai-adapter::providers_chain queue_ms_sums_permit_waits
+        PASS [   0.009s] ( 8/11) toolaah-ai-adapter::providers_chain fenced_lower_attempt_id_starts_no_provider
+        PASS [   0.009s] ( 9/11) toolaah-ai-adapter::providers_chain openai_step_ok_through_chain
+        PASS [   0.009s] (10/11) toolaah-ai-adapter::providers_chain fenced_when_superseded_mid_call
+        PASS [   0.010s] (11/11) toolaah-ai-adapter::providers_chain busy_when_cloud_pool_is_full
+────────────
+     Summary [   0.011s] 11 tests run: 11 passed, 0 skipped
+exit: 0
+
+# AC2 existing suites, untouched
+
+$ cargo nextest run -p toolaah-ai-adapter --test chain --test permits --test openai --test claude --test local
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.12s
+────────────
+ Nextest run ID 70cacd61-009c-4a69-bb94-b6e1b56376fe with nextest profile: default
+    Starting 23 tests across 5 binaries
+        PASS [   0.006s] ( 1/23) toolaah-ai-adapter::chain chain::at_fr_120_a
+        PASS [   0.006s] ( 2/23) toolaah-ai-adapter::chain chain::chain_errors_typed_zero_writes
+        PASS [   0.006s] ( 3/23) toolaah-ai-adapter::chain chain::at_nfr_1_a
+        PASS [   0.006s] ( 4/23) toolaah-ai-adapter::chain chain::chain_implements_port_against_mock
+        PASS [   0.006s] ( 5/23) toolaah-ai-adapter::chain chain::chain_local_zero_deadline_skipped
+        PASS [   0.007s] ( 6/23) toolaah-ai-adapter::claude claude::at_fr_13_a
+        PASS [   0.008s] ( 7/23) toolaah-ai-adapter::claude claude::at_nfr_6_a
+        PASS [   0.008s] ( 8/23) toolaah-ai-adapter::local local::local_implements_port_against_mock
+        PASS [   0.009s] ( 9/23) toolaah-ai-adapter::local local::local_errors_typed_zero_writes
+        PASS [   0.006s] (10/23) toolaah-ai-adapter::permits permits::permits_at_fr_120_a
+        PASS [   0.006s] (11/23) toolaah-ai-adapter::permits permits::permits_errors_typed_zero_writes
+        PASS [   0.008s] (12/23) toolaah-ai-adapter::openai openai::at_fr_13_a
+        PASS [   0.006s] (13/23) toolaah-ai-adapter::permits permits::permits_implements_port_against_mock
+        PASS [   0.008s] (14/23) toolaah-ai-adapter::openai openai::openai_implements_port_against_mock
+        PASS [   0.010s] (15/23) toolaah-ai-adapter::openai openai::at_nfr_6_a
+        PASS [   0.017s] (16/23) toolaah-ai-adapter::openai openai::openai_errors_typed_zero_writes
+        PASS [   0.037s] (17/23) toolaah-ai-adapter::chain chain::chain_exhausted
+        PASS [   0.006s] (18/23) toolaah-ai-adapter::chain chain::chain_skip_rule
+        PASS [   0.043s] (19/23) toolaah-ai-adapter::chain chain::chain_window_carries_unused_time
+        PASS [   0.043s] (20/23) toolaah-ai-adapter::claude claude::claude_implements_port_against_mock
+        PASS [   0.053s] (21/23) toolaah-ai-adapter::claude claude::claude_errors_typed_zero_writes
+        PASS [   0.065s] (22/23) toolaah-ai-adapter::local local::at_fr_120_a
+        PASS [   0.067s] (23/23) toolaah-ai-adapter::claude claude::claude_kill_tree_reaps_grandchild
+────────────
+     Summary [   0.068s] 23 tests run: 23 passed, 0 skipped
+exit: 0
+
+$ git diff origin/main --stat -- toolaah-ai-adapter/tests/chain toolaah-ai-adapter/tests/permits toolaah-ai-adapter/tests/openai toolaah-ai-adapter/tests/claude toolaah-ai-adapter/tests/local
+exit: 0
+
+# AC3-AC6 greps
+
+$ grep -n -A3 pub fn new toolaah-ai-adapter/src/chain/mod.rs
+147:    pub fn new(root: impl Into<PathBuf>) -> FilePrompts {
+148-        FilePrompts { root: root.into() }
+149-    }
+150-}
+--
+235:    pub fn new(
+236-        clock: Arc<dyn Clock>,
+237-        providers: HashMap<String, Arc<dyn ChainProvider>>,
+238-    ) -> ChainAdapter {
+exit: 0
+
+$ grep -n acquire toolaah-ai-adapter/src/chain/mod.rs
+15://! adapter calls `Permits::acquire` (cloud pool 2, local pool 1) for the
+315:                .acquire(class, &req.claim_key, req.attempt_id, budget)
+exit: 0
+
+$ grep -n U1.75: the permit wait goes here toolaah-ai-adapter/src/chain/mod.rs
+exit: 1
+
+$ grep -rn impl ChainProvider for toolaah-ai-adapter/src
+toolaah-ai-adapter/src/local/mod.rs:266:impl ChainProvider for LocalChainStep {
+toolaah-ai-adapter/src/claude/mod.rs:255:impl ChainProvider for ClaudeChainStep {
+toolaah-ai-adapter/src/openai/mod.rs:226:impl ChainProvider for OpenAiChainStep {
+exit: 0
+
+$ grep -rnE std::env::var|env::var\( toolaah-ai-adapter/src
+exit: 1
+
+# AC7 changed paths
+
+$ git diff origin/main...HEAD --name-only
+toolaah-ai-adapter/src/chain/mod.rs
+toolaah-ai-adapter/src/claude/mod.rs
+toolaah-ai-adapter/src/local/mod.rs
+toolaah-ai-adapter/src/local/transport.rs
+toolaah-ai-adapter/src/openai/mod.rs
+toolaah-ai-adapter/src/openai/plain.rs
+toolaah-ai-adapter/tests/providers_chain.rs
+exit: 0
