@@ -1,0 +1,14 @@
+# U2.28 red run: 2026-12-05T05:27:38Z on Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 (WSL2 Ubuntu), tests/wire_notes.rs written, before wire/notes.rs exists
+$ cargo nextest run -p toolaah-core-bin -E 'binary(wire_notes)'
+error[E0432]: unresolved import `toolaah_core_bin::wire::notes`
+  --> crates/toolaah-core-bin/tests/wire_notes.rs:17:29
+error: could not compile `toolaah-core-bin` (test "wire_notes") due to 1 previous error
+error: command `/home/dipen/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo '--color=auto' test --no-run '--message-format=json-render-diagnostics' '--package=toolaah-core-bin'` exited with code 101
+exit: 101
+
+# Round 4 red run: 2026-12-05T13:23:54Z on Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 (WSL2 Ubuntu): tests/wire_notes.rs passes a BridgeAuth to router(), before router() takes one
+$ cargo nextest run -p toolaah-core-bin -E 'binary(wire_notes)'
+error[E0061]: this function takes 0 arguments but 1 argument was supplied
+  --> crates/toolaah-core-bin/tests/wire_notes.rs:53:5
+   |
+error: could not compile `toolaah-core-bin` (test "wire_notes") due to 1 previous error
