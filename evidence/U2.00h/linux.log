@@ -1,0 +1,254 @@
+date: 2026-12-04T23:01:34Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS (WSL2)
+rust: rustc 1.100.0 (0ef1bc386 2026-11-09)
+checkout: 70a962d (factory/268-u2-00h-m17-postgres), /home/dipen/toolaah-wt/268-u2-00h-m17-postgres
+db: compose.test.yml --profile db (toolaah-test-toolaah-postgres-1 on 127.0.0.1:55432)
+
+# Issue commands, DB-backed (TOOLAAH_TEST_DB_URL=postgres://toolaah_app@127.0.0.1:55432/toolaah_test; password via PGPASSWORD from tests/.secrets, not shown)
+
+$ cargo nextest run -p toolaah-vault --features postgres
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+    Blocking waiting for file lock on package cache
+   Compiling toolaah-vault v0.1.0 (/home/dipen/toolaah-wt/268-u2-00h-m17-postgres/crates/toolaah-vault)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.85s
+────────────
+ Nextest run ID 8583aec9-5659-4ca0-8ee9-a9463549b328 with nextest profile: default
+    Starting 33 tests across 5 binaries
+        PASS [   0.024s] ( 1/33) toolaah-vault pg::error::tests::pool_timeout_is_busy
+        PASS [   0.019s] ( 2/33) toolaah-vault::delivery errors::delivery_errors_typed_zero_writes
+        PASS [   0.026s] ( 3/33) toolaah-vault pg::error::tests::sqlstate_mapping
+        PASS [   0.025s] ( 4/33) toolaah-vault::delivery at_fr_92::delivery_at_fr_92_a_each_vault_own_method
+        PASS [   0.038s] ( 5/33) toolaah-vault pg::error::tests::detail_never_carries_sqlx_text
+        PASS [   0.052s] ( 6/33) toolaah-vault::delivery port::delivery_implements_port_against_mock
+        PASS [   0.023s] ( 7/33) toolaah-vault templates::tests::templates_poisoned_lock_is_internal
+        SLOW [> 60.000s] (─────) toolaah-vault::pg lookup::vault_inactive_row
+        SLOW [> 60.000s] (─────) toolaah-vault::pg port::port_delivers_by_whatsapp
+        SLOW [> 60.000s] (─────) toolaah-vault::pg lookup::vault_null_method_is_none
+        SLOW [> 60.000s] (─────) toolaah-vault::pg port::port_inactive_vault_is_validation
+        SLOW [> 60.000s] (─────) toolaah-vault::pg port::port_delivers_by_manual
+        SLOW [> 60.000s] (─────) toolaah-vault::pg port::port_delivers_by_email
+        SLOW [> 60.000s] (─────) toolaah-vault::pg port::port_null_method_is_validation
+        SLOW [> 60.000s] (─────) toolaah-vault::pg port::port_unknown_vault_is_not_found
+        SLOW [> 60.000s] (─────) toolaah-vault::pg store::get_reads_email_method
+        SLOW [> 60.000s] (─────) toolaah-vault::pg store::get_unknown_id_is_none
+        SLOW [> 60.000s] (─────) toolaah-vault::pg store::get_known_id_returns_row
+        SLOW [> 60.000s] (─────) toolaah-vault::pg store::insert_injection_name_is_stored_verbatim
+        SLOW [> 60.000s] (─────) toolaah-vault::pg lookup::vault_reads_email_to
+        SLOW [> 60.000s] (─────) toolaah-vault::pg lookup::vault_reads_chat
+        SLOW [> 60.000s] (─────) toolaah-vault::pg lookup::vault_unknown_id_is_none
+        SLOW [> 60.000s] (─────) toolaah-vault::pg store::insert_returns_stored_row
+        SLOW [>120.000s] (─────) toolaah-vault::pg lookup::vault_inactive_row
+        SLOW [>120.000s] (─────) toolaah-vault::pg port::port_delivers_by_whatsapp
+        SLOW [>120.000s] (─────) toolaah-vault::pg lookup::vault_null_method_is_none
+        SLOW [>120.000s] (─────) toolaah-vault::pg port::port_delivers_by_manual
+        SLOW [>120.000s] (─────) toolaah-vault::pg port::port_inactive_vault_is_validation
+        SLOW [>120.000s] (─────) toolaah-vault::pg port::port_delivers_by_email
+        SLOW [>120.000s] (─────) toolaah-vault::pg port::port_null_method_is_validation
+        SLOW [>120.000s] (─────) toolaah-vault::pg port::port_unknown_vault_is_not_found
+        SLOW [>120.000s] (─────) toolaah-vault::pg store::get_reads_email_method
+        SLOW [>120.000s] (─────) toolaah-vault::pg store::get_unknown_id_is_none
+        SLOW [>120.000s] (─────) toolaah-vault::pg store::get_known_id_returns_row
+        SLOW [>120.000s] (─────) toolaah-vault::pg store::insert_injection_name_is_stored_verbatim
+        SLOW [>120.000s] (─────) toolaah-vault::pg lookup::vault_reads_chat
+        SLOW [>120.000s] (─────) toolaah-vault::pg lookup::vault_reads_email_to
+        SLOW [>120.000s] (─────) toolaah-vault::pg lookup::vault_unknown_id_is_none
+        SLOW [>120.000s] (─────) toolaah-vault::pg store::insert_returns_stored_row
+        PASS [ 142.679s] ( 8/33) toolaah-vault::pg store::get_unknown_id_is_none
+        PASS [ 142.933s] ( 9/33) toolaah-vault::pg port::port_delivers_by_manual
+        PASS [ 143.373s] (10/33) toolaah-vault::pg lookup::vault_reads_email_to
+        PASS [ 143.735s] (11/33) toolaah-vault::pg port::port_null_method_is_validation
+        PASS [   0.026s] (12/33) toolaah-vault::templates templates::at_fr_119_a
+        PASS [   0.012s] (13/33) toolaah-vault::templates templates::at_fr_121_a
+        PASS [   0.019s] (14/33) toolaah-vault::templates templates::templates_errors_typed_zero_writes
+        PASS [   0.021s] (15/33) toolaah-vault::templates templates::templates_implements_port_against_mock
+        PASS [   0.018s] (16/33) toolaah-vault::vaults vaults_at_fr_122_a
+        PASS [   0.018s] (17/33) toolaah-vault::vaults vaults_errors_typed_zero_writes
+        PASS [   0.017s] (18/33) toolaah-vault::vaults vaults_implements_port_against_mock
+        PASS [ 144.058s] (19/33) toolaah-vault::pg lookup::vault_inactive_row
+        PASS [ 144.068s] (20/33) toolaah-vault::pg store::get_reads_email_method
+        PASS [ 144.164s] (21/33) toolaah-vault::pg lookup::vault_unknown_id_is_none
+        PASS [ 145.283s] (22/33) toolaah-vault::pg store::insert_injection_name_is_stored_verbatim
+        PASS [ 145.336s] (23/33) toolaah-vault::pg port::port_delivers_by_email
+        PASS [ 145.311s] (24/33) toolaah-vault::pg store::get_known_id_returns_row
+        PASS [ 145.284s] (25/33) toolaah-vault::pg lookup::vault_reads_chat
+        PASS [ 145.460s] (26/33) toolaah-vault::pg lookup::vault_null_method_is_none
+        PASS [ 145.993s] (27/33) toolaah-vault::pg port::port_delivers_by_whatsapp
+        PASS [ 145.969s] (28/33) toolaah-vault::pg port::port_unknown_vault_is_not_found
+        PASS [ 145.909s] (29/33) toolaah-vault::pg store::insert_returns_stored_row
+        PASS [ 145.994s] (30/33) toolaah-vault::pg port::port_inactive_vault_is_validation
+        PASS [  10.703s] (31/33) toolaah-vault::pg store::list_includes_inserted_vaults
+        PASS [  10.216s] (32/33) toolaah-vault::pg store::list_returns_seeded_vaults
+        PASS [  11.003s] (33/33) toolaah-vault::pg store::list_empty_table_is_empty
+────────────
+     Summary [ 153.723s] 33 tests run: 33 passed (16 slow), 0 skipped
+exit: 0
+
+$ cargo clippy -p toolaah-vault --features postgres -- -D warnings
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+   Compiling toolaah-vault v0.1.0 (/home/dipen/toolaah-wt/268-u2-00h-m17-postgres/crates/toolaah-vault)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.42s
+exit: 0
+
+$ cargo clippy -p toolaah-vault --features postgres --all-targets -- -D warnings
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+    Checking toolaah-vault v0.1.0 (/home/dipen/toolaah-wt/268-u2-00h-m17-postgres/crates/toolaah-vault)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.71s
+exit: 0
+
+$ cargo nextest run -p toolaah-vault --features postgres --lib
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.22s
+────────────
+ Nextest run ID 8a92d169-aea1-44af-b79f-99c1c1a314e2 with nextest profile: default
+    Starting 4 tests across 1 binary
+        PASS [   0.007s] (1/4) toolaah-vault pg::error::tests::pool_timeout_is_busy
+        PASS [   0.008s] (2/4) toolaah-vault pg::error::tests::sqlstate_mapping
+        PASS [   0.008s] (3/4) toolaah-vault pg::error::tests::detail_never_carries_sqlx_text
+        PASS [   0.008s] (4/4) toolaah-vault templates::tests::templates_poisoned_lock_is_internal
+────────────
+     Summary [   0.009s] 4 tests run: 4 passed, 0 skipped
+exit: 0
+
+$ cargo nextest list -p toolaah-vault --features postgres -E binary(pg)
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.21s
+toolaah-vault::pg lookup::vault_inactive_row
+toolaah-vault::pg lookup::vault_null_method_is_none
+toolaah-vault::pg lookup::vault_reads_chat
+toolaah-vault::pg lookup::vault_reads_email_to
+toolaah-vault::pg lookup::vault_unknown_id_is_none
+toolaah-vault::pg port::port_delivers_by_email
+toolaah-vault::pg port::port_delivers_by_manual
+toolaah-vault::pg port::port_delivers_by_whatsapp
+toolaah-vault::pg port::port_inactive_vault_is_validation
+toolaah-vault::pg port::port_null_method_is_validation
+toolaah-vault::pg port::port_unknown_vault_is_not_found
+toolaah-vault::pg store::get_known_id_returns_row
+toolaah-vault::pg store::get_reads_email_method
+toolaah-vault::pg store::get_unknown_id_is_none
+toolaah-vault::pg store::insert_injection_name_is_stored_verbatim
+toolaah-vault::pg store::insert_returns_stored_row
+toolaah-vault::pg store::list_empty_table_is_empty
+toolaah-vault::pg store::list_includes_inserted_vaults
+toolaah-vault::pg store::list_returns_seeded_vaults
+exit: 0
+
+# Without the feature
+
+$ cargo build -p toolaah-vault
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+   Compiling toolaah-vault v0.1.0 (/home/dipen/toolaah-wt/268-u2-00h-m17-postgres/crates/toolaah-vault)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.33s
+exit: 0
+
+$ cargo nextest run -p toolaah-vault
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+   Compiling toolaah-vault v0.1.0 (/home/dipen/toolaah-wt/268-u2-00h-m17-postgres/crates/toolaah-vault)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.29s
+────────────
+ Nextest run ID b574a089-3dda-43e8-80e5-f3d904b0c145 with nextest profile: default
+    Starting 11 tests across 5 binaries
+        PASS [   0.011s] ( 1/11) toolaah-vault::vaults vaults_at_fr_122_a
+        PASS [   0.012s] ( 2/11) toolaah-vault::vaults vaults_implements_port_against_mock
+        PASS [   0.014s] ( 3/11) toolaah-vault::delivery at_fr_92::delivery_at_fr_92_a_each_vault_own_method
+        PASS [   0.015s] ( 4/11) toolaah-vault::templates templates::at_fr_119_a
+        PASS [   0.015s] ( 5/11) toolaah-vault::templates templates::templates_errors_typed_zero_writes
+        PASS [   0.012s] ( 6/11) toolaah-vault::templates templates::templates_implements_port_against_mock
+        PASS [   0.019s] ( 7/11) toolaah-vault::delivery errors::delivery_errors_typed_zero_writes
+        PASS [   0.021s] ( 8/11) toolaah-vault::vaults vaults_errors_typed_zero_writes
+        PASS [   0.017s] ( 9/11) toolaah-vault::templates templates::at_fr_121_a
+        PASS [   0.024s] (10/11) toolaah-vault::delivery port::delivery_implements_port_against_mock
+        PASS [   0.023s] (11/11) toolaah-vault templates::tests::templates_poisoned_lock_is_internal
+────────────
+     Summary [   0.029s] 11 tests run: 11 passed, 0 skipped
+exit: 0
+
+$ cargo clippy -p toolaah-vault --all-targets -- -D warnings
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+   Compiling toolaah-vault v0.1.0 (/home/dipen/toolaah-wt/268-u2-00h-m17-postgres/crates/toolaah-vault)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.70s
+exit: 0
+
+# Static checks (AC 7, 8)
+$ grep -rnE "format!|raw_sql|AssertSqlSafe|FOR UPDATE|block_on|block_in_place" crates/toolaah-vault/src/pg/
+exit: 1 (1 = no match)
+$ grep -rn "impl VaultStore" crates/toolaah-vault/src/pg/
+exit: 1 (1 = no match)
+$ grep -rn "impl.*VaultDelivery for PgVaultDelivery" crates/toolaah-vault/src/pg/
+crates/toolaah-vault/src/pg/delivery.rs:29:impl<S: PackSender> VaultDelivery for PgVaultDelivery<S> {
+exit: 0
+$ git diff --name-only origin/main...HEAD
+crates/toolaah-vault/src/pg/delivery.rs
+crates/toolaah-vault/src/pg/error.rs
+crates/toolaah-vault/src/pg/lookup.rs
+crates/toolaah-vault/src/pg/mod.rs
+crates/toolaah-vault/src/pg/store.rs
+crates/toolaah-vault/tests/pg/lookup.rs
+crates/toolaah-vault/tests/pg/main.rs
+crates/toolaah-vault/tests/pg/port.rs
+crates/toolaah-vault/tests/pg/store.rs
+evidence/U2.00h/red.log
