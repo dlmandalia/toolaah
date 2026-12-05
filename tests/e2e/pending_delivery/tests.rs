@@ -52,7 +52,7 @@ const HELP_HEAD: &str = "To get the pending-delivery report";
 const REPORT_HEAD: &str = "Pending delivery";
 const GRAND_HEAD: &str = "Grand totals";
 
-/// `toolaah_delivery::extra_short::SETTLE_CLOSED_SHORT_STAMP_SQL` (CR-034) with literals.
+/// The CR-034 settle stamp statement (`crates/toolaah-delivery/src/extra_short/closed_short_stamp.rs`) with literals.
 fn stamp_sql(trade: i64, short: i64) -> String {
     format!(
         "UPDATE trade SET closed_short_at = clock_timestamp(), short_closed_qty = {short}, \

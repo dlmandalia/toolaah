@@ -16,7 +16,7 @@ use sqlx::{PgConnection, PgPool};
 /// 1 kg in the schema's 1e-4 unit.
 pub const KG: i64 = 10_000;
 
-/// `toolaah_delivery::extra_short::SETTLE_CLOSED_SHORT_STAMP_SQL` (CR-034), restated:
+/// The CR-034 settle stamp statement (`crates/toolaah-delivery/src/extra_short/closed_short_stamp.rs`), restated:
 /// `toolaah-read` does not depend on `toolaah-delivery` (evidence/U3.31/defects.md).
 pub const STAMP_SQL: &str = "UPDATE trade SET closed_short_at = clock_timestamp(), short_closed_qty = $2, version = version + 1 WHERE id = $1 AND closed_short_at IS NULL";
 
