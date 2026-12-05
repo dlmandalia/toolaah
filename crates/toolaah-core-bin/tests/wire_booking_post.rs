@@ -172,6 +172,7 @@ mod wire_booking_post {
             age_s: 90,
             auto_attempts: 3,
             manual_resends: 0,
+            version: Version::new(3),
             last_reason: Some("local_log".to_owned()),
             actions: actions.to_vec(),
         }
@@ -247,6 +248,7 @@ mod wire_booking_post {
                 "age_s",
                 "auto_attempts",
                 "manual_resends",
+                "version",
                 "last_reason",
             ] {
                 assert!(row.get(key).is_some(), "{key} missing in {row}");

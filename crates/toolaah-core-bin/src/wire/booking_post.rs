@@ -81,7 +81,8 @@ impl Action {
     }
 }
 
-/// One row of `GET /booking-posts/held`; `actions` come from U2.47 as they are.
+/// One row of `GET /booking-posts/held`; `actions` come from U2.47 as they are. `version` is the
+/// `expected_version` a clerk write needs; the api §2 row lacks it (evidence/U2.48/defects.md).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct HeldRow {
     pub id: BookingPostId,
@@ -89,6 +90,7 @@ pub struct HeldRow {
     pub age_s: u64,
     pub auto_attempts: u8,
     pub manual_resends: u32,
+    pub version: Version,
     pub last_reason: Option<String>,
     pub actions: Vec<Action>,
 }
@@ -372,6 +374,7 @@ async fn held(
                 "age_s": r.age_s,
                 "auto_attempts": r.auto_attempts,
                 "manual_resends": r.manual_resends,
+                "version": r.version.get(),
                 "last_reason": r.last_reason,
                 "actions": r.actions.iter().map(|a| a.as_str()).collect::<Vec<_>>(),
             })
