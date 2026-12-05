@@ -5,13 +5,17 @@ use std::sync::{Arc, Mutex};
 use async_trait::async_trait;
 use mockall::Sequence;
 use toolaah_delivery::extra_short::carry_settle_ask_hook::AskOpen;
+use toolaah_delivery::extra_short::net_member::NET_MEMBER_EXISTS_SQL;
 use toolaah_delivery::extra_short::{ExtraShort, RateSource, Settlement};
 use toolaah_ports::{
-    DeliveryService, Error, ErrorCode, IstDate, Side, Tx, UnitQty, UtcTime, WriteCtx,
+    DeliveryService, Error, ErrorCode, IstDate, Param, Side, Tx, UnitQty, UtcTime, WriteCtx,
 };
 use toolaah_types::{AllocationId, Qty, TradeId, Version};
 
-use crate::{MockAskHook, MockDb, MockStore, MockTx, R2, T1, block_on, ctx, kg, rates, trade};
+use crate::{
+    MockAskHook, MockDb, MockStore, MockTx, R2, T1, block_on, ctx, expect_non_member, kg, rates,
+    trade,
+};
 
 /// The integrator's joint impl, reduced to this unit: `extra_short` delegates in one line.
 struct Svc(ExtraShort<MockStore>);
@@ -102,7 +106,8 @@ fn extra_short_implements_port_against_mock() {
         );
     }
 
-    // Short-final path: tx -> lock_trade -> open_ask -> commit; no rates, no stamp, no save (CR-035).
+    // Short-final path: tx -> lock_trade -> membership read -> open_ask -> commit; no rates, no stamp,
+    // no save (CR-035; CR-060 non-member).
     {
         let mut seq = Sequence::new();
         let mut db = MockDb::new();
@@ -123,6 +128,12 @@ fn extra_short_implements_port_against_mock() {
             .return_once(move |_, _| Ok(Some(row)));
         store.expect_extra_rates().never();
         store.expect_save().never();
+        let mut tx = MockTx::new();
+        tx.expect_fetch_i64()
+            .withf(|sql, params| sql == NET_MEMBER_EXISTS_SQL && params == [Param::I64(T1.get())])
+            .times(1)
+            .in_sequence(&mut seq)
+            .returning(|_, _| Ok(None));
         let mut hook = MockAskHook::new();
         let want = ctx();
         hook.expect_open_ask()
@@ -130,7 +141,6 @@ fn extra_short_implements_port_against_mock() {
             .times(1)
             .in_sequence(&mut seq)
             .returning(|_, _, _, _| Ok(AskOpen::Opened));
-        let mut tx = MockTx::new();
         tx.expect_execute().never();
         tx.expect_commit()
             .times(1)
@@ -150,6 +160,7 @@ fn extra_short_implements_port_against_mock() {
         let mut store = MockStore::new();
         let mut tx = MockTx::new();
         tx.expect_execute().never();
+        expect_non_member(&mut tx);
         tx.expect_commit().times(1).returning(|| Ok(()));
         db.expect_tx()
             .times(1)
