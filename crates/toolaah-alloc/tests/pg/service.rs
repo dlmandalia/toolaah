@@ -5,9 +5,9 @@ use std::sync::Arc;
 
 use toolaah_alloc::pg::PgAllocService;
 use toolaah_ports::{
-    AllocService, AllotExtract, AllotLine, AllotRun, Commodity, ErrorCode, MockAliasMatcher,
-    MockExcessLedger, MockIngest, MockLedger, MockUnits, Plan, PlanLine, Side, Source, TradePatch,
-    UnitQty, WriteCtx,
+    AllocEngine, AllocService, AllotExtract, AllotLine, AllotRun, Commodity, ErrorCode,
+    MockAliasMatcher, MockExcessLedger, MockIngest, MockLedger, MockUnits, Plan, PlanLine, Side,
+    SolveErr, SolveInput, Source, TradePatch, UnitQty, WriteCtx,
 };
 use toolaah_types::{BarId, EventSeq, ExcessEntryId, Money, PartyId, Qty, TradeId, Version};
 
@@ -15,6 +15,16 @@ use crate::support::{Greedy, PoolDb, TODAY, TestDb, World, clock, qty, sell, tes
 
 fn service(
     db: &TestDb,
+    ingest: MockIngest,
+    alias: MockAliasMatcher,
+    units: MockUnits,
+) -> Arc<dyn AllocService> {
+    service_on(db, Arc::new(Greedy), ingest, alias, units)
+}
+
+fn service_on(
+    db: &TestDb,
+    engine: Arc<dyn AllocEngine>,
     ingest: MockIngest,
     alias: MockAliasMatcher,
     units: MockUnits,
@@ -30,7 +40,7 @@ fn service(
     Arc::new(PgAllocService::new(
         db.pool.clone(),
         Arc::new(PoolDb(db.pool.clone())),
-        Arc::new(Greedy),
+        engine,
         Arc::new(excess),
         Arc::new(ledger),
         clock(),
@@ -218,5 +228,46 @@ async fn pg_service_impact_not_found() {
     let e = got.unwrap_err();
     assert_eq!(e.code, ErrorCode::NotFound);
     assert_eq!(e.code.num(), 1003);
+    db.drop_schema().await;
+}
+
+/// `Greedy` behind M11's bar limit (CR-044): more than 128 bars is `TooMany`.
+struct Limited;
+
+impl AllocEngine for Limited {
+    fn solve(&self, input: &SolveInput) -> Result<Plan, SolveErr> {
+        if input.bars.len() > 128 {
+            return Err(SolveErr::TooMany(u32::try_from(input.bars.len()).unwrap()));
+        }
+        Greedy.solve(input)
+    }
+}
+
+#[tokio::test]
+async fn pg_service_impact_over_128_free_bars_is_ok() {
+    let Some(db) = test_db("svc_impact_cap").await else {
+        return;
+    };
+    let w = World::seed(&db).await;
+    let t1 = db.trade(sell(w.usha, w.silver, 1, 300_000)).await;
+    let mut free = Vec::new();
+    for seq in 1..=300 {
+        free.push(
+            db.bar(w.silver, w.silver_receipt, seq, &format!("S{seq}"), 300_100)
+                .await,
+        );
+    }
+    let svc = service_on(
+        &db,
+        Arc::new(Limited),
+        MockIngest::new(),
+        MockAliasMatcher::new(),
+        MockUnits::new(),
+    );
+
+    let got = svc.impact(TradeId::new(t1), TradePatch::default()).await;
+
+    let got = got.expect("impact is not VALIDATION over 128 free bars");
+    assert_eq!(got.proposed.lines, lines(&[(free[0], t1, false)]));
     db.drop_schema().await;
 }
