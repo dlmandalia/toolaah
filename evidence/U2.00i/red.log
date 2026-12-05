@@ -1,0 +1,23 @@
+# U2.00i red: crates/toolaah-delivery/tests/pg written before crates/toolaah-delivery/src/pg existed
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 GNU/Linux
+rust: rustc 1.100.0 (0ef1bc386 2026-11-09)
+head: d92d023 on factory/269-u2-00i-m18-postgres (tests/pg uncommitted, src/pg absent)
+date: 2026-12-04T21:46:06+00:00
+
+$ cargo nextest run -p toolaah-delivery --features postgres --test pg
+  --> Cargo.toml:60:1
+   | ^^^^^^^^^^^^^
+error[E0432]: unresolved import `toolaah_delivery::pg`
+  --> crates/toolaah-delivery/tests/pg/port.rs:10:23
+10 | use toolaah_delivery::pg::PgDelivery;
+   |                       ^^ could not find `pg` in `toolaah_delivery`
+
+error[E0432]: unresolved import `toolaah_delivery::pg`
+  --> crates/toolaah-delivery/tests/pg/support.rs:14:23
+14 | use toolaah_delivery::pg::PgHandoverStore;
+   |                       ^^ could not find `pg` in `toolaah_delivery`
+
+For more information about this error, try `rustc --explain E0432`.
+error: could not compile `toolaah-delivery` (test "pg") due to 2 previous errors
+error: command `/home/dipen/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo '--color=auto' test --no-run '--message-format=json-render-diagnostics' '--package=toolaah-delivery' '--test=pg' '--features=postgres'` exited with code 101
+exit: 101
