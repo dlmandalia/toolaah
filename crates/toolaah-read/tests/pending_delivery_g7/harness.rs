@@ -80,9 +80,11 @@ impl TestDb {
             .unwrap_or_else(|e| panic!("{URL_VAR}: cannot connect to the server: {e}"));
         let name = unique_name();
         admin_server
-            .execute(AssertSqlSafe(format!("CREATE DATABASE {name}")))
+            .execute(AssertSqlSafe(format!(
+                "CREATE DATABASE {name} TEMPLATE template0"
+            )))
             .await
-            .unwrap();
+            .unwrap_or_else(|e| panic!("create database {name}: {e}"));
         let admin = server.clone().database(&name);
         let app = PgConnectOptions::new_without_pgpass()
             .host(server.get_host())
