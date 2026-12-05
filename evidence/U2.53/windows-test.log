@@ -1,14 +1,10 @@
-# U2.53 Windows evidence, 2026-12-05T20:39:05Z
+# U2.53 Windows evidence, 2026-12-05T22:48:13Z
 WINDOWS-GAP: no Rust toolchain on the Windows host; the commands run in WSL2 launched from Windows PowerShell (powershell.exe -> wsl.exe), as in evidence/U2.51/windows.log (WSL2 counts as the Windows host).
 os: Microsoft Windows 11 Home Single Language Microsoft Windows NT 10.0.26300.0
 shell: Windows PowerShell 5.1.26100.10068
 PS> wsl.exe -e bash -lc /home/dipen/.toolaah-factory/tmp/229/u253/run.sh
-commit: cbe1ba9
+commit: 87fee61
 $ cargo test -p toolaah-core-bin -- wire_invoice
-    Blocking waiting for file lock on package cache
-    Blocking waiting for file lock on package cache
-    Blocking waiting for file lock on package cache
-    Blocking waiting for file lock on package cache
 warning: unused dependency `toolaah-alloc`
   --> crates/toolaah-core-bin/Cargo.toml:30:1
    |
@@ -67,7 +63,7 @@ warning: unused dependency `toolaah-trade`
    |
 help: consider removing the dependency on `toolaah-trade`
 warning: `toolaah-core-bin` (manifest) generated 8 warnings
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 15m 14s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 7m 30s
      Running unittests src/lib.rs (target/debug/build/toolaah-core-bin/cac5bb73a15f0bdf/out/toolaah_core_bin-cac5bb73a15f0bdf)
 
 running 0 tests
@@ -136,19 +132,20 @@ test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; fini
 
      Running tests/wire_invoice.rs (target/debug/build/toolaah-core-bin/6104fb9a84a838e3/out/wire_invoice-6104fb9a84a838e3)
 
-running 10 tests
-test wire_invoice::wire_invoice_ingest_and_first_current_never_confirm ... ok
+running 11 tests
 test wire_invoice::wire_invoice_bind_prompt_returns_token_and_prompt_without_binding ... ok
+test wire_invoice::wire_invoice_ingest_and_first_current_never_confirm ... ok
 test wire_invoice::wire_invoice_confirm_without_token_is_rejected_before_any_call ... ok
 test wire_invoice::wire_invoice_replay_of_the_same_pair_returns_the_first_body ... ok
-test wire_invoice::wire_invoice_cas_miss_and_unique_violation_are_2019 ... ok
-test wire_invoice::wire_invoice_ui_and_wa_actors_reach_the_port_unchanged ... ok
-test wire_invoice::wire_invoice_token_for_another_pair_is_2023_with_no_write ... ok
 test wire_invoice::wire_invoice_stale_token_is_2023_with_no_write ... ok
+test wire_invoice::wire_invoice_cas_miss_and_unique_violation_are_2019 ... ok
+test wire_invoice::wire_invoice_token_for_another_pair_is_2023_with_no_write ... ok
 test wire_invoice::wire_invoice_wa_confirm_without_claim_is_2025 ... ok
+test wire_invoice::wire_invoice_ui_and_wa_actors_reach_the_port_unchanged ... ok
+test wire_invoice::wire_invoice_wa_identity_needs_the_bridge_bearer ... ok
 test wire_invoice::wire_invoice_bad_actors_get_4xx_and_no_port_call ... ok
 
-test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 
      Running tests/wire_notes.rs (target/debug/build/toolaah-core-bin/fe5dd68be2f90fef/out/wire_notes-fe5dd68be2f90fef)
 
@@ -172,7 +169,7 @@ test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; fini
 
 running 0 tests
 
-test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s
 
      Running tests/wire_read.rs (target/debug/build/toolaah-core-bin/afbefc919a9b83ae/out/wire_read-afbefc919a9b83ae)
 
@@ -211,9 +208,6 @@ running 0 tests
 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
 $ cargo test -p toolaah-core-bin -- wire_query_escalate
-    Blocking waiting for file lock on package cache
-    Blocking waiting for file lock on package cache
-    Blocking waiting for file lock on package cache
 warning: unused dependency `toolaah-alloc`
   --> crates/toolaah-core-bin/Cargo.toml:30:1
    |
@@ -272,7 +266,7 @@ warning: unused dependency `toolaah-trade`
    |
 help: consider removing the dependency on `toolaah-trade`
 warning: `toolaah-core-bin` (manifest) generated 8 warnings
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 54s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 7.88s
      Running unittests src/lib.rs (target/debug/build/toolaah-core-bin/cac5bb73a15f0bdf/out/toolaah_core_bin-cac5bb73a15f0bdf)
 
 running 0 tests
@@ -343,7 +337,7 @@ test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; fini
 
 running 0 tests
 
-test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.00s
 
      Running tests/wire_notes.rs (target/debug/build/toolaah-core-bin/fe5dd68be2f90fef/out/wire_notes-fe5dd68be2f90fef)
 
@@ -365,16 +359,17 @@ test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; fini
 
      Running tests/wire_query_escalate.rs (target/debug/build/toolaah-core-bin/eb02dcd337357b51/out/wire_query_escalate-eb02dcd337357b51)
 
-running 7 tests
+running 8 tests
 test wire_query_escalate::wire_query_escalate_banners_are_listed ... ok
 test wire_query_escalate::wire_query_escalate_escalates_and_replays_the_first_result ... ok
-test wire_query_escalate::wire_query_escalate_has_no_resend_route ... ok
 test wire_query_escalate::wire_query_escalate_not_open_is_2021 ... ok
-test wire_query_escalate::wire_query_escalate_ui_and_wa_actors_reach_the_port_unchanged ... ok
+test wire_query_escalate::wire_query_escalate_has_no_resend_route ... ok
 test wire_query_escalate::wire_query_escalate_dest_jid_write ... ok
+test wire_query_escalate::wire_query_escalate_ui_and_wa_actors_reach_the_port_unchanged ... ok
+test wire_query_escalate::wire_query_escalate_wa_identity_needs_the_bridge_bearer ... ok
 test wire_query_escalate::wire_query_escalate_bad_actors_get_4xx_and_no_port_call ... ok
 
-test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
      Running tests/wire_read.rs (target/debug/build/toolaah-core-bin/afbefc919a9b83ae/out/wire_read-afbefc919a9b83ae)
 
@@ -416,11 +411,11 @@ $ cd toolaah-ui && npx vitest run tests/invoice_supersede tests/query_escalate
 
  RUN  v5.1.2 /home/dipen/toolaah-wt/229-u2-53-m25-m32/toolaah-ui
 
- ✓ tests/invoice_supersede/invoice_supersede.test.tsx (7 tests) 180ms
- ✓ tests/query_escalate/query_escalate.test.tsx (13 tests) 302ms
+ ✓ tests/invoice_supersede/invoice_supersede.test.tsx (7 tests) 99ms
+ ✓ tests/query_escalate/query_escalate.test.tsx (13 tests) 161ms
 
  Test Files  2 passed (2)
       Tests  20 passed (20)
-   Start at  20:56:33
-   Duration  2.81s (environment 61%, tests 17%, import 16%, transform 6%, worker 1%)
+   Start at  22:56:41
+   Duration  845ms (environment 50%, import 20%, tests 20%, transform 9%, worker 1%)
 
