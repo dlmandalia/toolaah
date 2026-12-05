@@ -133,7 +133,8 @@ The bench and solver were unchanged between runs:
 | Linux final (`linux.log`) | exclusive | 3.717 | PASS |
 | Windows host 1 | exclusive | 5.089 | FAIL |
 | Windows host 2 | exclusive | 5.016 | FAIL |
-| Windows host 3 (`windows.log`) | exclusive | 5.724 | FAIL |
+| Windows host 3 | exclusive | 5.724 | FAIL |
+| Windows host, quiet re-run (`windows.log`, ruling 12:45) | exclusive, load1 7.23, no pressure | 3.971 | PASS |
 
 Round 3 measured 4.19 ms on Linux and 4.27 ms on the Windows host. The A/B run
 shows this round's gate split did not cause the slower runs: the unchanged
@@ -148,3 +149,9 @@ Effect: the `/100` p50 result depends on what else the host is doing, with about
 Fix (owner: M11 / decider): either a faster 100-bar path in a unit that owns
 `crates/toolaah-alloc-engine/src/**`, or run the M11 bench on a quiet host
 (for example, with the factory paused) when its result must be stable.
+
+Round 5 (ruling 05-12 12:45, feedback-4): the `/100` bench was re-run on the
+Windows host only once the 1-minute load was under 8 and merge-cpu-freeze
+reported no pressure. It PASSed (`/100` p50 3.971 ms, exit 0) and replaces
+`windows.log`. The gates and `src/**` are unchanged. D5 stays open as a note on
+the host-dependent margin; it no longer blocks AC 9.
