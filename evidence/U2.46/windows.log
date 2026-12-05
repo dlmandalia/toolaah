@@ -1,0 +1,76 @@
+# Part 1: native Windows run (Git Bash bash.exe, Windows psql.exe, python.exe, node.exe/npm, git.exe) on a fresh Windows git clone.
+date: 2026-12-05T03:18:37Z
+os: Microsoft Windows [Version 10.0.26300.10075] / MINGW64_NT-10.0-26300 3.6.7-fb42d713.x86_64 x86_64
+shell: Git Bash 5.3.9(1)-release (C:\Program Files\Git\usr\bin\bash.exe), started from WSL2 through Windows interop (powershell.exe does not respond on this host under load)
+psql --version: psql (PostgreSQL) 16.9 (C:\Users\dipen\AppData\Local\Temp\pg16-win\pgsql\bin\psql.exe)
+server: PostgreSQL 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit (localhost:7120, the WSL2 throwaway cluster reached from Windows)
+python: Python 3.15.2 (C:\Users\dipen\AppData\Local\Microsoft\WindowsApps\python.exe), PyYAML 6.0.4
+node: v24.15.0 (C:\Program Files\nodejs\node.exe), npm 11.12.1
+git: git version 2.54.0.windows.1, checkout 321af3d, core.autocrlf=true (fresh Windows git clone of origin factory/202-u2-46-w2-integrator, in C:\Users\dipen\AppData\Local\Temp\u246-win-084252\toolaah)
+cargo: no Windows-native Rust toolchain on this host; cargo runs in WSL2 launched from Windows (wsl.exe), as in evidence/U2.00b/windows.log
+
+$ file contracts/sql/lock_order.txt
+contracts/sql/lock_order.txt: ASCII text, with CRLF line terminators
+
+$ bash evidence/U2.46/check_sql.sh postgresql://postgres@localhost:7120/postgres
+  apply_ms 0204+0205: 31 (budget < 2000)
+PASS migrate_up_all_sql_numeric_order_0204_0205_under_2s
+PASS sql_0204_0205_apply_without_0203
+PASS outbox_state_and_kind_checks_widened
+PASS triggers_t1_to_t7_present_enabled_plpgsql_invoker
+PASS gowa_presend_class_seed_is_local_log_only
+PASS toolaah_app_revokes_and_guards
+PASS lock_order_txt_is_the_18_line_list
+exit=0
+
+$ python evidence/U2.46/check_openapi.py .
+PASS paths_are_the_nine_routes
+PASS every_operation_has_operation_id_and_responses
+PASS operation_ids_unique
+PASS all_refs_resolve_into_core_v1
+PASS codes_2014_2016_2017_2018_in_x_error_codes
+PASS new_code_responses_inline_problem_json
+PASS objects_additional_properties_false
+PASS bridge_routes_bridge_bearer_and_idempotency_key
+PASS events_sse_four_names
+PASS events_sse_data_id_state_version_at
+PASS events_audit_actions_start_booking_post
+PASS events_audit_action_set
+PASS events_audit_object_type_and_source
+exit=0
+
+$ grep -c "" contracts/sql/lock_order.txt; sed -n 2p contracts/sql/lock_order.txt
+18
+booking_post
+
+$ cd toolaah-wa-bridge && npm ci && mkdir -p dist/fake && touch dist/fake/stale.js && npm run build:prod
+
+added 3 packages in 2m
+
+> toolaah-wa-bridge@0.1.0 build:prod
+> tsc -p tsconfig.json && node -e "require('fs').rmSync('dist/fake', { recursive: true, force: true })"
+
+exit=0
+dist/fake: absent
+clock.js core_client index.js live outbox_send timer_clock webhook_queue 
+
+# Part 2: cargo. WINDOWS-GAP: no Windows-native Rust toolchain on this host, and wsl.exe started from that Git Bash
+# (itself started through WSL interop) fails with "Catastrophic failure, Wsl/Service/E_UNEXPECTED". cargo runs in WSL2
+# directly (WSL2 counts as the Windows host, per the factory notes), on the same commit.
+date: 2026-12-05T03:24:21Z; checkout: 321af3d; rust: rustc 1.100.0 (0ef1bc386 2026-11-09)
+
+$ cargo check --workspace --locked
+warning: `toolaah-wa-parse` (manifest) generated 2 warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.31s
+exit=0
+
+$ cargo check -p toolaah-core-bin --locked --features gowa-prod
+warning: `toolaah-core-bin` (manifest) generated 8 warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.24s
+exit=0
+
+$ cargo check -p toolaah-core-bin --locked --features fake-transport
+warning: `toolaah-core-bin` (manifest) generated 8 warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.32s
+exit=0
+

@@ -1,4 +1,5 @@
 msg_claim
+booking_post
 trade
 receipt
 bar
@@ -7,7 +8,11 @@ excess_entry
 doc
 doc_version
 series
+settlement
+note
+note_number
 ask
 outbox
+party
 setting
 ledger_head
