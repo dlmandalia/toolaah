@@ -7,6 +7,9 @@
 //! neither calls the port. A port `Err` is written as problem+json with the HTTP
 //! status of its code (04-lld/00-error-codes §1, §2); codes with no HTTP status
 //! (`AI_EXHAUSTED`) or not in the table give 500 `INTERNAL`.
+//!
+//! `GET /healthz` (NFR-21, CR-053) answers 200 `{"status":"ok"}` with no auth; it
+//! never calls the port and takes no permit.
 #![deny(
     clippy::unwrap_used,
     clippy::expect_used,
@@ -25,18 +28,24 @@ use axum::extract::rejection::BytesRejection;
 use axum::extract::{DefaultBodyLimit, State};
 use axum::http::StatusCode;
 use axum::response::Response;
-use axum::routing::post;
+use axum::routing::{get, post};
+use serde_json::json;
 use toolaah_ports::{AiAdapter, Error, ErrorCode, ExtractRequest, FieldErr};
 
 /// Body cap for `/v1/extract`, 512 KB (04-lld/00-contracts-api §1).
 const BODY_LIMIT: usize = 524_288;
 
-/// The `/v1/extract` router over one `AiAdapter` port.
+/// The `/v1/extract` and `/healthz` router over one `AiAdapter` port.
 pub fn router(port: Arc<dyn AiAdapter>) -> Router {
     Router::new()
         .route("/v1/extract", post(extract))
+        .route("/healthz", get(healthz))
         .layer(DefaultBodyLimit::max(BODY_LIMIT))
         .with_state(port)
+}
+
+async fn healthz() -> Response {
+    wire::json(StatusCode::OK, "application/json", &json!({"status": "ok"}))
 }
 
 async fn extract(
