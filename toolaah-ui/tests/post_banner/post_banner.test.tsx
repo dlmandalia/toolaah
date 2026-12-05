@@ -55,6 +55,17 @@ describe("post banner (G7-8, FR-144, FR-147)", () => {
     expect(banners()[0]).toBe(text);
   });
 
+  it("uses the singular for a count of 1", async () => {
+    const m = mockClient({ held: 1, send_unknown: 1, unhanded_60s: 1, oldest_age_s: 61 });
+    render(<PostBanner client={m.client} />);
+    await waitFor(() => expect(banners()).toHaveLength(3));
+    expect(banners()).toEqual([
+      "1 booking post not handed to WhatsApp for over 60 s",
+      "1 booking post in SEND_UNKNOWN: check the LKS group",
+      "1 booking post held (oldest 61 s)",
+    ]);
+  });
+
   it("orders unhanded, SEND_UNKNOWN, then HELD", async () => {
     const m = mockClient({ held: 1, send_unknown: 4, unhanded_60s: 3, oldest_age_s: 75 });
     render(<PostBanner client={m.client} />);

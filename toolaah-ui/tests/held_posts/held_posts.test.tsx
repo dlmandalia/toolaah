@@ -48,6 +48,28 @@ describe("held list (FR-148)", () => {
     expect(text).toContain("local_log");
   });
 
+  it("shows a loading status until the first read answers", async () => {
+    let answer: (v: Awaited<ReturnType<Mock["client"]["listHeld"]>>) => void = () => {};
+    const m = mockClient();
+    m.client.listHeld.mockImplementationOnce(() => new Promise((r) => (answer = r)));
+    render(<HeldPosts client={m.client} />);
+    expect(screen.getByRole("status").textContent).toBe("Loading…");
+    await act(async () => answer(ok([heldRow(1, "HELD_UNPOSTED")])));
+    expect(screen.queryByRole("status")).toBeNull();
+    expect(rowOf(1)).toBeTruthy();
+  });
+
+  it("a failed list read offers Retry, which reads again", async () => {
+    const m = mockClient({ lists: [new Error("offline")] });
+    render(<HeldPosts client={m.client} />);
+    const alert = await screen.findByRole("alert");
+    expect(alert.textContent).toContain("Network error");
+    fireEvent.click(within(alert).getByRole("button", { name: "Retry" }));
+    await screen.findByRole("group", { name: "Booking post 1" });
+    expect(m.client.listHeld).toHaveBeenCalledTimes(2);
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
   it("draws buttons only from actions[]", async () => {
     const m = mockClient({ lists: [ok([heldRow(1, "SEND_UNKNOWN", { actions: ["resend"] }), heldRow(3, "ACKED")])] });
     await renderHeld(m);
