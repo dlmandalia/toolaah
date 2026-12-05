@@ -36,6 +36,18 @@ them. Each screen's `port.ts` declares types that mirror the path files; switch 
 generated types after the `$ref`s land. Registering both screens in `toolaah-ui/src/routes.tsx` is
 left to the merger.
 
-## D5. Write headers are not checked here
-The path files list `Idempotency-Key`, `X-Source` and `X-Actor` on every write. These handlers do
-not check them; the NFR-17 replay (same pair, same ask) is U2.51/U2.52's stored first result.
+## D5. Only the bridge headers are checked here
+Every write checks the bridge bearer first, the same way `wire/contacts.rs::authorize` does.
+- A wrong bearer is 401 / 1005.
+- `X-Source: wa` without a bearer is 401 / 1005.
+- The WA confirm, or any `{wa_jid}` actor, without a valid bearer is 401 / 1005.
+- `X-Source: wa` with a UI actor is 422.
+
+The path files also list `Idempotency-Key` and `X-Actor`. These handlers do not check them; the
+NFR-17 replay (same pair, same ask) is U2.51/U2.52's stored first result. When the routers are
+mounted, consider a body cap for the `POST /invoices` `payload` (axum's default limit is 2 MB).
+
+## D6. The token check is not the only guard
+`confirm` asks `InvoiceApi::token_pair` and then calls `InvoiceApi::confirm` as two separate
+calls. When the D3 adapter is written, U2.52's confirm txn must still check the token again
+inside its lock (`InvoiceError::BindTokenStale`).
