@@ -1,0 +1,59 @@
+# R13 party-filtered plan ($1 = party A, id 1) (U3.31; 04-lld/10-delta-v053-data.md §3, §6)
+# EXPLAIN (ANALYZE, BUFFERS, FORMAT TEXT) of toolaah_read::pending_delivery::REPORT_SQL
+# as toolaah_app in the READ ONLY REPEATABLE READ report transaction, on the U3.31
+# PRD fixture (8 trades). Not the 5-yr data set.
+
+Sort  (cost=71.33..71.34 rows=4 width=97) (actual time=0.138..0.141 rows=11 loops=1)
+  Sort Key: (GROUPING(t.counterparty_id)), t.side, (GROUPING(t.commodity_id)), t.commodity_id, (GROUPING(t.promised_date)), t.promised_date
+  Sort Method: quicksort  Memory: 26kB
+  Buffers: shared hit=26
+  ->  GroupAggregate  (cost=71.11..71.29 rows=4 width=97) (actual time=0.095..0.126 rows=11 loops=1)
+        Group Key: t.side, t.counterparty_id, t.commodity_id, t.promised_date
+        Group Key: t.side, t.counterparty_id, t.commodity_id
+        Group Key: t.side, t.counterparty_id
+        Group Key: t.side
+        Buffers: shared hit=26
+        ->  Sort  (cost=71.11..71.12 rows=1 width=109) (actual time=0.088..0.091 rows=5 loops=1)
+              Sort Key: t.side, t.commodity_id, t.promised_date
+              Sort Method: quicksort  Memory: 25kB
+              Buffers: shared hit=26
+              ->  Hash Right Join  (cost=65.84..71.10 rows=1 width=109) (actual time=0.075..0.083 rows=5 loops=1)
+                    Hash Cond: (al.trade_id = t_1.id)
+                    Filter: ((GREATEST((((t_1.qty)::numeric - COALESCE((sum(b.weight) FILTER (WHERE (al.state = ANY ('{RELEASED,RECEIVED}'::text[])))), '0'::numeric)) - (t_1.short_closed_qty)::numeric), '0'::numeric))::bigint > 0)
+                    Buffers: shared hit=26
+                    ->  HashAggregate  (cost=40.98..43.48 rows=200 width=88) (actual time=0.022..0.025 rows=3 loops=1)
+                          Group Key: al.trade_id
+                          Batches: 1  Memory Usage: 40kB
+                          Buffers: shared hit=2
+                          ->  Hash Left Join  (cost=17.88..36.10 rows=650 width=48) (actual time=0.013..0.016 rows=5 loops=1)
+                                Hash Cond: (al.bar_id = b.id)
+                                Buffers: shared hit=2
+                                ->  Seq Scan on allocation al  (cost=0.00..16.50 rows=650 width=48) (actual time=0.004..0.005 rows=5 loops=1)
+                                      Buffers: shared hit=1
+                                ->  Hash  (cost=13.50..13.50 rows=350 width=16) (actual time=0.004..0.005 rows=5 loops=1)
+                                      Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                                      Buffers: shared hit=1
+                                      ->  Seq Scan on bar b  (cost=0.00..13.50 rows=350 width=16) (actual time=0.002..0.003 rows=5 loops=1)
+                                            Buffers: shared hit=1
+                    ->  Hash  (cost=24.85..24.85 rows=1 width=117) (actual time=0.044..0.044 rows=5 loops=1)
+                          Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                          Buffers: shared hit=24
+                          ->  Nested Loop  (cost=0.29..24.85 rows=1 width=117) (actual time=0.028..0.041 rows=5 loops=1)
+                                Buffers: shared hit=24
+                                ->  Index Scan using trade_counterparty_day_ix on trade t  (cost=0.14..8.16 rows=1 width=100) (actual time=0.020..0.023 rows=6 loops=1)
+                                      Index Cond: (counterparty_id = '1'::bigint)
+                                      Filter: (NOT void)
+                                      Buffers: shared hit=2
+                                ->  Index Scan using trade_pkey on trade t_1  (cost=0.14..16.31 rows=1 width=25) (actual time=0.002..0.002 rows=1 loops=6)
+                                      Index Cond: (id = t.id)
+                                      Filter: (NOT (closed_short_at IS NOT NULL))
+                                      Rows Removed by Filter: 0
+                                      Buffers: shared hit=22
+                                      SubPlan 1
+                                        ->  Index Scan using ask_carry_settle_open_uq on ask k  (cost=0.13..8.15 rows=1 width=0) (actual time=0.001..0.001 rows=0 loops=5)
+                                              Index Cond: ((payload ->> 'trade_id'::text) = (t_1.id)::text)
+                                              Buffers: shared hit=10
+Planning:
+  Buffers: shared hit=8
+Planning Time: 0.519 ms
+Execution Time: 0.248 ms

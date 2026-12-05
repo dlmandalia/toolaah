@@ -1,0 +1,201 @@
+date: 2026-12-05T22:29:44Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 GNU/Linux / Ubuntu 24.04.4 LTS (WSL2)
+rust: rustc 1.100.0 (0ef1bc386 2026-11-09)
+server: PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+postgresql source: docker image postgres:16 (container toolaah-u331-pg, 127.0.0.1:7460->5432),
+  POSTGRES_HOST_AUTH_METHOD=trust (toolaah_app logs in with no password), -c fsync=off
+  -c synchronous_commit=off -c full_page_writes=off (throwaway test cluster).
+TOOLAAH_TEST_PG_URL: postgres://postgres@127.0.0.1:7460/postgres (admin, trust; no password)
+checkout: d226217 (factory/236-u3-31-m26-m36), /home/dipen/toolaah-wt/236-u3-31-m26-m36
+
+$ cargo test -p toolaah-read --features postgres -- pending_delivery_g7 --include-ignored
+   Compiling toolaah-read v0.1.0 (/home/dipen/toolaah-wt/236-u3-31-m26-m36/crates/toolaah-read)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 14.97s
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/405/debug/build/toolaah-read/096392771b917fcf/out/toolaah_read-096392771b917fcf)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.00s
+
+     Running tests/pending_delivery/main.rs (/home/dipen/.cargo-target/405/debug/build/toolaah-read/afce751732b2204c/out/pending_delivery-afce751732b2204c)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 30 filtered out; finished in 0.27s
+
+     Running tests/pending_delivery_g7/main.rs (/home/dipen/.cargo-target/405/debug/build/toolaah-read/45fe7fe46c53668b/out/pending_delivery_g7-45fe7fe46c53668b)
+
+running 16 tests
+test pending_delivery_g7_r5_no_row_lock_clause ... ok
+test pending_delivery_g7_r14_second_stamp_is_noop ... ok
+test pending_delivery_g7_r12b_acquire_miss_3007 ... ok
+test pending_delivery_g7_r13_explain_both_plans ... ok
+test pending_delivery_g7_r12a_statement_timeout_3007 has been running for over 60 seconds
+test pending_delivery_g7_r14_stamp_same_txn_rollback has been running for over 60 seconds
+test pending_delivery_g7_r14_trigger_rejects_rewrite_and_clear has been running for over 60 seconds
+test pending_delivery_g7_r1_short_closed_absent has been running for over 60 seconds
+test pending_delivery_g7_r2_grand_equals_section_sums has been running for over 60 seconds
+test pending_delivery_g7_r2_predicate_and_fr17_identities has been running for over 60 seconds
+test pending_delivery_g7_r2_rr_snapshot_under_concurrent_deliveries has been running for over 60 seconds
+test pending_delivery_g7_r3_no_date_row_not_merged has been running for over 60 seconds
+test pending_delivery_g7_r4_non_short_rows_unchanged has been running for over 60 seconds
+test pending_delivery_g7_r4_readers_exclude_short_closed has been running for over 60 seconds
+test pending_delivery_g7_r4_short_closed_view_row has been running for over 60 seconds
+test pending_delivery_g7_r6_pg_locks_access_share_only has been running for over 60 seconds
+test pending_delivery_g7_r12a_statement_timeout_3007 ... ok
+test pending_delivery_g7_r14_stamp_same_txn_rollback ... ok
+test pending_delivery_g7_r2_grand_equals_section_sums ... ok
+test pending_delivery_g7_r1_short_closed_absent ... ok
+test pending_delivery_g7_r3_no_date_row_not_merged ... ok
+test pending_delivery_g7_r14_trigger_rejects_rewrite_and_clear ... ok
+test pending_delivery_g7_r2_predicate_and_fr17_identities ... ok
+test pending_delivery_g7_r2_rr_snapshot_under_concurrent_deliveries ... ok
+test pending_delivery_g7_r4_readers_exclude_short_closed ... FAILED
+test pending_delivery_g7_r4_non_short_rows_unchanged ... ok
+test pending_delivery_g7_r4_short_closed_view_row ... ok
+test pending_delivery_g7_r6_pg_locks_access_share_only ... FAILED
+
+failures:
+
+---- pending_delivery_g7_r4_readers_exclude_short_closed stdout ----
+
+thread 'pending_delivery_g7_r4_readers_exclude_short_closed' (970361) panicked at crates/toolaah-read/tests/pending_delivery_g7/readers.rs:67:14:
+called `Result::unwrap()` on an `Err` value: Database(PgDatabaseError { severity: Error, code: "42501", message: "permission denied for view v_trade_position", detail: None, hint: None, position: None, where: None, schema: None, table: None, column: None, data_type: None, constraint: None, file: Some("aclchk.c"), line: Some(2812), routine: Some("aclcheck_error") })
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- pending_delivery_g7_r6_pg_locks_access_share_only stdout ----
+
+thread 'pending_delivery_g7_r6_pg_locks_access_share_only' (970385) panicked at crates/toolaah-read/tests/pending_delivery_g7/locks.rs:100:5:
+party_ids_for_number as toolaah_app: Err(Other(Error { code: Internal, detail: "database error", fields: [], ask_id: None })) (evidence/U3.31/defects.md: party_contact grant)
+
+
+failures:
+    pending_delivery_g7_r4_readers_exclude_short_closed
+    pending_delivery_g7_r6_pg_locks_access_share_only
+
+test result: FAILED. 14 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 89.88s
+
+error: test failed, to rerun pass `-p toolaah-read --test pending_delivery_g7`
+exit: 101
+
+$ cargo test -p toolaah-read --features postgres -- pending_delivery_g7 --include-ignored --list
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.44s
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/405/debug/build/toolaah-read/096392771b917fcf/out/toolaah_read-096392771b917fcf)
+0 tests, 0 benchmarks
+     Running tests/pending_delivery/main.rs (/home/dipen/.cargo-target/405/debug/build/toolaah-read/afce751732b2204c/out/pending_delivery-afce751732b2204c)
+0 tests, 0 benchmarks
+     Running tests/pending_delivery_g7/main.rs (/home/dipen/.cargo-target/405/debug/build/toolaah-read/45fe7fe46c53668b/out/pending_delivery_g7-45fe7fe46c53668b)
+pending_delivery_g7_r12a_statement_timeout_3007: test
+pending_delivery_g7_r12b_acquire_miss_3007: test
+pending_delivery_g7_r13_explain_both_plans: test
+pending_delivery_g7_r14_second_stamp_is_noop: test
+pending_delivery_g7_r14_stamp_same_txn_rollback: test
+pending_delivery_g7_r14_trigger_rejects_rewrite_and_clear: test
+pending_delivery_g7_r1_short_closed_absent: test
+pending_delivery_g7_r2_grand_equals_section_sums: test
+pending_delivery_g7_r2_predicate_and_fr17_identities: test
+pending_delivery_g7_r2_rr_snapshot_under_concurrent_deliveries: test
+pending_delivery_g7_r3_no_date_row_not_merged: test
+pending_delivery_g7_r4_non_short_rows_unchanged: test
+pending_delivery_g7_r4_readers_exclude_short_closed: test
+pending_delivery_g7_r4_short_closed_view_row: test
+pending_delivery_g7_r5_no_row_lock_clause: test
+pending_delivery_g7_r6_pg_locks_access_share_only: test
+
+16 tests, 0 benchmarks
+     Running tests/pg/main.rs (/home/dipen/.cargo-target/405/debug/build/toolaah-read/c5bba9bda968597c/out/pg-c5bba9bda968597c)
+0 tests, 0 benchmarks
+     Running tests/status_sse/main.rs (/home/dipen/.cargo-target/405/debug/build/toolaah-read/e12f74db787b35ea/out/status_sse-e12f74db787b35ea)
+0 tests, 0 benchmarks
+     Running tests/views/main.rs (/home/dipen/.cargo-target/405/debug/build/toolaah-read/1b5334a7f97ef199/out/views-1b5334a7f97ef199)
+0 tests, 0 benchmarks
+   Doc-tests toolaah_read
+0 tests, 0 benchmarks
+exit: 0
+
+$ psql "$TOOLAAH_TEST_PG_URL" -Atc "select count(*) from pg_database where datname like 'toolaah_u331_%'"   (psql run in the container)
+0
+
+# AC4: the workspace run has no database and no feature; the G7 tests show as ignored.
+$ cargo test -p toolaah-read -- pending_delivery_g7
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.17s
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/405/debug/build/toolaah-read/26f146ee743bba86/out/toolaah_read-26f146ee743bba86)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.00s
+
+     Running tests/pending_delivery/main.rs (/home/dipen/.cargo-target/405/debug/build/toolaah-read/2fcc487e0fde2c7e/out/pending_delivery-2fcc487e0fde2c7e)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 30 filtered out; finished in 0.00s
+
+     Running tests/pending_delivery_g7/main.rs (/home/dipen/.cargo-target/405/debug/build/toolaah-read/992ca752aac15b5e/out/pending_delivery_g7-992ca752aac15b5e)
+
+running 16 tests
+test pending_delivery_g7_r12a_statement_timeout_3007 ... ignored, needs PostgreSQL: set TOOLAAH_TEST_PG_URL and run with --include-ignored
+test pending_delivery_g7_r12b_acquire_miss_3007 ... ignored, needs PostgreSQL: set TOOLAAH_TEST_PG_URL and run with --include-ignored
+test pending_delivery_g7_r13_explain_both_plans ... ignored, needs PostgreSQL: set TOOLAAH_TEST_PG_URL and run with --include-ignored
+test pending_delivery_g7_r14_second_stamp_is_noop ... ignored, needs PostgreSQL: set TOOLAAH_TEST_PG_URL and run with --include-ignored
+test pending_delivery_g7_r14_stamp_same_txn_rollback ... ignored, needs PostgreSQL: set TOOLAAH_TEST_PG_URL and run with --include-ignored
+test pending_delivery_g7_r14_trigger_rejects_rewrite_and_clear ... ignored, needs PostgreSQL: set TOOLAAH_TEST_PG_URL and run with --include-ignored
+test pending_delivery_g7_r1_short_closed_absent ... ignored, needs PostgreSQL: set TOOLAAH_TEST_PG_URL and run with --include-ignored
+test pending_delivery_g7_r2_grand_equals_section_sums ... ignored, needs PostgreSQL: set TOOLAAH_TEST_PG_URL and run with --include-ignored
+test pending_delivery_g7_r2_predicate_and_fr17_identities ... ignored, needs PostgreSQL: set TOOLAAH_TEST_PG_URL and run with --include-ignored
+test pending_delivery_g7_r2_rr_snapshot_under_concurrent_deliveries ... ignored, needs PostgreSQL: set TOOLAAH_TEST_PG_URL and run with --include-ignored
+test pending_delivery_g7_r3_no_date_row_not_merged ... ignored, needs PostgreSQL: set TOOLAAH_TEST_PG_URL and run with --include-ignored
+test pending_delivery_g7_r4_non_short_rows_unchanged ... ignored, needs PostgreSQL: set TOOLAAH_TEST_PG_URL and run with --include-ignored
+test pending_delivery_g7_r4_readers_exclude_short_closed ... ignored, needs PostgreSQL: set TOOLAAH_TEST_PG_URL and run with --include-ignored
+test pending_delivery_g7_r4_short_closed_view_row ... ignored, needs PostgreSQL: set TOOLAAH_TEST_PG_URL and run with --include-ignored
+test pending_delivery_g7_r6_pg_locks_access_share_only ... ignored, needs PostgreSQL: set TOOLAAH_TEST_PG_URL and run with --include-ignored
+test pending_delivery_g7_r5_no_row_lock_clause ... ok
+
+test result: ok. 1 passed; 0 failed; 15 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/pg/main.rs (/home/dipen/.cargo-target/405/debug/build/toolaah-read/304af8442da7c346/out/pg-304af8442da7c346)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/status_sse/main.rs (/home/dipen/.cargo-target/405/debug/build/toolaah-read/b5bf202ff51ab9f1/out/status_sse-b5bf202ff51ab9f1)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.00s
+
+     Running tests/views/main.rs (/home/dipen/.cargo-target/405/debug/build/toolaah-read/04dfcb3dccf3b6ed/out/views-04dfcb3dccf3b6ed)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.00s
+
+   Doc-tests toolaah_read
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+exit: 0
+
+# e2e: cargo test -p toolaah-e2e pending_delivery:: -- --ignored was NOT run against a stack (README, defects.md).
+$ cargo test -p toolaah-e2e pending_delivery:: -- --ignored --list
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.33s
+     Running unittests lib.rs (/home/dipen/.cargo-target/405/debug/build/toolaah-e2e/70264f607c6e8487/out/toolaah_e2e-70264f607c6e8487)
+pending_delivery::tests::prd_fixture_end_to_end: test
+pending_delivery::tests::r10_wa_number_of_two_parties_is_2027: test
+pending_delivery::tests::r11_wa_unknown_number_in_lks_group_gets_all_parties: test
+pending_delivery::tests::r11_wa_unknown_number_outside_lks_group_is_2027: test
+pending_delivery::tests::r11b_wa_own_number_in_lks_group_gets_own_party_only: test
+pending_delivery::tests::r15_wa_each_accepted_token_gets_a_report: test
+pending_delivery::tests::r15_wa_free_text_gets_help_not_400: test
+pending_delivery::tests::r7_date_param_in_header_and_body_are_400_2026: test
+pending_delivery::tests::r7_date_params_in_query_are_400_2026: test
+pending_delivery::tests::r8_party_params_are_400_2026_with_no_b_data: test
+pending_delivery::tests::r9_wa_own_number_gets_own_party_only: test
+pending_delivery::tests::timeout_3007_on_http_and_wa: test
+
+12 tests, 0 benchmarks
+exit: 0
+
