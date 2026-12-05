@@ -60,3 +60,14 @@ body field (spec A5) and does not demand `If-Match`.
 declare types mirroring api §2. Switch to generated types after the yaml is referenced from
 `core-v1.yaml` and `npm run gen:api` is rerun (M00). Neither screen is registered in `routes.tsx`, and
 the `client.ts` / `sse.ts` slots are not filled.
+
+## D9: Idempotency-Key is required but not passed on (NFR-17)
+The three POSTs require `Idempotency-Key` (422 / 1001 without it), but `clerk::resend` and `clerk::drop`
+take no key and the core-bin wire has no idempotency store in front of them. A repeat of a mark-sent
+replays through `AckOutcome::Replay`; a repeated resend or drop after the first one committed gets
+409 / 2001 (stale version) or 2014 instead of the first result. The version check still stops a second
+resend. Fix: the edge idempotency layer (`toolaah-idem`) in front of the mounted router, or a key on
+the U2.47 clerk txns.
+
+## D10: no length cap on `reason` and `note`
+Both are dropped today (D6). Add a bound when U2.47 starts storing them.
