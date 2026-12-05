@@ -9,6 +9,7 @@ use toolaah_ports::{
 };
 use toolaah_types::{AllocationId, BarId, LegalEntityId, Qty, TradeId, Version};
 
+use super::cap::{SOLVER_MAX_BARS, cap_bars};
 use super::error::{internal, map};
 use super::row::{date_text, parse_date, price_state, side};
 use crate::reallot::{ApplyOutcome, ReadSet, ReallotStore, RowRef, Snapshot};
@@ -136,9 +137,9 @@ impl PgReallotStore {
             Qty::from_e4(t.5),
             price_state(&t.6)?,
         ));
-        // Own non-pinned COMMITTED bars and free bars, plus the pinned bars: M11 keeps a pin only
-        // when its bar is in `bars`.
-        let mut bars: Vec<FreeRow> = free;
+        // Own non-pinned COMMITTED bars and the pinned bars are kept (M11 keeps a pin only when its
+        // bar is in `bars`); free bars fill the places left under the M11 limit.
+        let mut kept: Vec<FreeRow> = Vec::with_capacity(live.len());
         let mut allocations: Vec<(i64, i32)> = Vec::with_capacity(live.len());
         let mut current = Vec::with_capacity(live.len());
         for (alloc, bar, pinned, state, alloc_version, weight, bar_version) in &live {
@@ -148,12 +149,12 @@ impl PgReallotStore {
                 input.pins.push(line);
             }
             if *pinned || locked || state == "COMMITTED" {
-                bars.push((*bar, *weight, *bar_version));
+                kept.push((*bar, *weight, *bar_version));
             }
             allocations.push((*alloc, *alloc_version));
             current.push(line);
         }
-        bars.sort_unstable_by_key(|b| b.0);
+        let bars = cap_bars(kept, free, SOLVER_MAX_BARS, |b| b.0);
         allocations.sort_unstable_by_key(|a| a.0);
 
         let mut rows = Vec::with_capacity(1 + bars.len() + allocations.len());
