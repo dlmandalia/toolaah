@@ -402,7 +402,10 @@ mod codex {
             vec![(codex::PROVIDER_NAME.to_owned(), AttemptOutcome::Timeout)]
         );
         let ms = resp.attempts[0].ms;
-        assert!((3_000..3_500).contains(&ms), "cold attempt took {ms} ms");
+        assert!(
+            (CAP_MS..WINDOW_MS).contains(&ms),
+            "cold attempt took {ms} ms"
+        );
         assert!(gone(cold.starts()[0]), "timed-out helper left running");
 
         // Warm: the start is paid before the window opens.

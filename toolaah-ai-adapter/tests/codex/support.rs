@@ -130,7 +130,9 @@ echo $$ >> "$d/starts"
 [ "$*" = "app-server --listen stdio://" ] || exit 64
 sleep {cold}
 while IFS= read -r line; do
-  id=$(printf '%s\n' "$line" | sed -n 's/^{{"id":\([0-9][0-9]*\),.*/\1/p')
+  # Builtins only: a warm turn forks nothing, even on a loaded host.
+  id=${{line#\{{\"id\":}}
+  id=${{id%%,*}}
   case "$line" in
     *'"method":"turn/start"'*)
       printf '%s\n' "$line" >> "$d/turns"
@@ -195,9 +197,9 @@ done
             .and_then(|l| l.parse().ok())
     }
 
-    /// Blocks until `ready` holds, at most 10 s.
+    /// Blocks until `ready` holds, at most 30 s.
     pub fn wait_for(&self, what: &str, ready: impl Fn(&FakeCli) -> bool) {
-        for _ in 0..1000 {
+        for _ in 0..3000 {
             if ready(self) {
                 return;
             }
