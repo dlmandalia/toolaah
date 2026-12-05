@@ -40,8 +40,8 @@ fi
 CLOUD_WINDOW_MS=5450
 TASK_MS=20000
 RESERVE_MS=2150
-PROMPT_VER="p1"
-SCHEMA_VER="s1"
+PROMPT_VER="v1"
+SCHEMA_VER="v1"
 DEFAULT_CHAIN='[{"provider":"openai:gpt-6-luna","cap_ms":3000},{"provider":"claude:haiku","cap_ms":null},{"provider":"local","cap_ms":null}]'
 FALL_CHAIN='[{"provider":"openai:gpt-6-luna","cap_ms":1},{"provider":"claude:haiku","cap_ms":null},{"provider":"local","cap_ms":null}]'
 LOCAL_CHAIN='[{"provider":"local","cap_ms":null}]'

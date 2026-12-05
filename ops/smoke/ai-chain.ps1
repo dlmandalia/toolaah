@@ -47,8 +47,8 @@ $Chain = @($Luna, $Haiku, $Local)
 $CloudWindowMs = 5450
 $TaskMs = 20000
 $ReserveMs = 2150
-$PromptVer = 'p1'
-$SchemaVer = 's1'
+$PromptVer = 'v1'
+$SchemaVer = 'v1'
 $DefaultChain = '[{"provider":"openai:gpt-6-luna","cap_ms":3000},{"provider":"claude:haiku","cap_ms":null},{"provider":"local","cap_ms":null}]'
 $FallChain = '[{"provider":"openai:gpt-6-luna","cap_ms":1},{"provider":"claude:haiku","cap_ms":null},{"provider":"local","cap_ms":null}]'
 $LocalChain = '[{"provider":"local","cap_ms":null}]'
@@ -90,7 +90,7 @@ function Key([string]$Case) { "smoke:u2.13:ps:${Case}:$([DateTime]::UtcNow.Ticks
 function Build([string]$Job, [string]$ChainJson, [string]$ClaimKey, [int]$AttemptId, [int64]$CloudWindow, [int64]$LocalDeadlineMs) {
     [ordered]@{
         job = $Job; prompt_ver = $PromptVer; schema_ver = $SchemaVer; input = $Inputs[$Job]; ctx = @{}
-        chain = ($ChainJson | ConvertFrom-Json); claim_key = $ClaimKey; attempt_id = $AttemptId
+        chain = @($ChainJson | ConvertFrom-Json); claim_key = $ClaimKey; attempt_id = $AttemptId
         cloud_window_ms = $CloudWindow; local_deadline_ms = $LocalDeadlineMs
     }
 }
