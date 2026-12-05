@@ -56,7 +56,11 @@ echo "both done: $(date -u +%T.%N)"
 for i in 1 2; do
   f=out$i e=e$i
   echo "run $i: exit=${!e}"
-  grep -E 'Blocking|raw_sql_constraints::|test result: .* [1-9][0-9]* passed|FAILED' "${!f}"
+  if [[ ${!e} -eq 0 ]]; then
+    grep -E 'raw_sql_constraints::|test result: .* [1-9][0-9]* passed' "${!f}"
+  else
+    cat "${!f}"
+  fi
 done
 rm -f "$out1" "$out2"
 step psql "$TOOLAAH_TEST_PG_URL" -Atc "$leftover"

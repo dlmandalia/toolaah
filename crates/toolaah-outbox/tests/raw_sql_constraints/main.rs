@@ -136,12 +136,20 @@ where
         body(db).await;
     })
     .await;
-    sqlx::raw_sql(AssertSqlSafe(format!(
-        "DROP DATABASE IF EXISTS {name} WITH (FORCE)"
-    )))
-    .execute(&mut a)
-    .await
-    .unwrap();
+    let drop_sql = format!("DROP DATABASE IF EXISTS {name} WITH (FORCE)");
+    let mut retries = 0;
+    loop {
+        match exec(&mut a, &drop_sql).await {
+            Ok(()) => break,
+            // FORCE waits 5 s for the backends it terminated; a stalled host can need longer (55006).
+            Err(sqlx::Error::Database(e))
+                if e.code().as_deref() == Some("55006") && retries < 12 =>
+            {
+                retries += 1;
+            }
+            Err(e) => panic!("teardown of {name}: {e}"),
+        }
+    }
     if let Err(e) = res {
         std::panic::resume_unwind(e.into_panic());
     }
