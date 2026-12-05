@@ -47,7 +47,7 @@ fallback.
 
 - Adapter, from this worktree (ruling 2101 item 1, ruling 0136 item 3):
   `toolaah-ai-adapter --config <tmp>/site.toml --prompts prompts`, where the temp site.toml holds
-  only `[ai_adapter] url = "http://127.0.0.1:<port>"`. Round 3 used port 5180.
+  only `[ai_adapter] url = "http://127.0.0.1:<port>"`. Round 3 used port 5180, round 4 port 6480.
 - Smoke config: `--config <file>` or the uncommitted `ops/smoke/ai-chain.toml` with
   `[ai_adapter] url` set to that port.
 - Windows with the adapter in WSL2: use `http://127.0.0.1:<port>`, not `localhost`. Windows
@@ -68,6 +68,27 @@ Round 3 live result on both OSes: (d) and (f) PASS; (a), (b), (c) and (e) FAIL b
 Fixed in round 3: `ai-chain.ps1` sent a one-step chain (case e) as a JSON object instead of an
 array, because `ConvertFrom-Json` unrolls a one-element array; the adapter answered 422. The chain
 is now wrapped in `@(...)`.
+
+## Round 4: amended acceptance (ruling 05-12 19:50 IST)
+
+Lakshmana, deciding for Dipen, amended spec AC 4-7 (technical only; the 5.45 s cloud and 12 s local
+windows stay). Round 4 rebased on `origin/main` 43fc105 and reran everything for real, with the
+adapter from this worktree on `127.0.0.1:6480`:
+
+- (d) cloud `busy`, (f) `fenced` and the 180 s run-time check PASS on Linux (35682 ms) and
+  Windows (38300 ms).
+- (a), (b), (c) and (e) FAIL. Each failed check has a `BLOCKED <case>: <real attempts string>`
+  line at the end of `linux-U2.13.log` and `windows-U2.13.log`, copied from that run's CSV. The
+  CSVs hold the real rows, including the `error` and `timeout` attempts.
+- Owners (details in `defects.md` 6-8):
+  - (a): the OpenAI TLS CR (luna always `error`) and the Claude invocation CR (haiku CLI start-up
+    of about 6.6 s is longer than the 5.45 s window);
+  - (b): the Claude invocation CR;
+  - (c) and (e): a host-reachable qwen, U4.01 or a later decision (no local model on the host,
+    images are placeholders, no Docker on this PC).
+- Live-PASS evidence for AC 4-7 is DEFERRED, not waived. Rerun the smoke for real on a quiet host
+  after those three follow-ups land, and again before G8. The scripts and `smoke_chain.rs` keep
+  every assertion; nothing is mocked, loosened or skipped.
 
 ## Test isolation
 

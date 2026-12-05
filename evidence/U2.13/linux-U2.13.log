@@ -1,58 +1,60 @@
-command: bash ops/smoke/ai-chain.sh --config /tmp/u213/smoke.toml && cargo nextest run -p toolaah-ai-adapter --test smoke_chain --locked --no-fail-fast --success-output immediate --failure-output immediate
+command: bash ops/smoke/ai-chain.sh --config /tmp/u213r4/smoke.toml && cargo nextest run -p toolaah-ai-adapter --test smoke_chain --locked --no-fail-fast --success-output immediate --failure-output immediate
 exit_code: 1
-timestamp: 2026-12-05T17:32:10+05:30
+timestamp: 2026-12-05T19:58:03+05:30
 os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS (WSL2)
-adapter: target/debug/toolaah-ai-adapter --config <tmp>/site.toml ([ai_adapter] url = "http://127.0.0.1:5180") --prompts prompts, started from this worktree; smoke config <tmp>/smoke.toml and uncommitted ops/smoke/ai-chain.toml both url = "http://localhost:5180"
+base: origin/main 43fc105 (round 4 rebase)
+adapter: target/debug/toolaah-ai-adapter --config /tmp/u213r4/site.toml ([ai_adapter] url = "http://127.0.0.1:6480") --prompts prompts, started from this worktree; smoke config /tmp/u213r4/smoke.toml and uncommitted ops/smoke/ai-chain.toml both url = "http://localhost:6480"
 ---
-$ bash ops/smoke/ai-chain.sh --config /tmp/u213/smoke.toml
+$ bash ops/smoke/ai-chain.sh --config /tmp/u213r4/smoke.toml
 FAIL a: status exhausted
 FAIL a: status exhausted
 FAIL a: status exhausted
-FAIL b: attempts openai:gpt-6-luna:timeout:6|claude:haiku:timeout:5448|local:error:101
-FAIL c: attempts openai:gpt-6-luna:skipped:0|claude:haiku:skipped:0|local:error:62
+FAIL b: attempts openai:gpt-6-luna:timeout:12|claude:haiku:timeout:5441|local:error:82
+FAIL c: attempts openai:gpt-6-luna:skipped:0|claude:haiku:skipped:0|local:error:92
 PASS d
 PASS d
 PASS d
 PASS e
-FAIL e: 2nd call local not busy: local:error:62
+FAIL e: 2nd call local not busy: local:error:71
 PASS f
 PASS f
-PASS run-time: 37745 ms <= 180000
+PASS run-time: 35682 ms <= 180000
 ai-chain smoke: 6 check(s) failed
 exit: 1
 
 $ cargo nextest run -p toolaah-ai-adapter --test smoke_chain --locked --no-fail-fast --success-output immediate --failure-output immediate
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.42s
+   Compiling toolaah-ai-adapter v0.1.0 (/mnt/c/toolaah-wt/138-u2-13-m29-ai/toolaah-ai-adapter)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 25.49s
 ────────────
- Nextest run ID 980abb32-6ce3-4824-a7f7-58629d2cc1bc with nextest profile: default
+ Nextest run ID ce4d026b-8f30-427c-b6b2-cdbd955ab0e7 with nextest profile: default
     Starting 4 tests across 1 binary
-        FAIL [   5.566s] (1/4) toolaah-ai-adapter::smoke_chain at_fr_120_a_luna_fail_falls_to_haiku
+        FAIL [   5.541s] (1/4) toolaah-ai-adapter::smoke_chain at_nfr_1_a_cloud_window_and_local_deadline
   stdout ───
 
     running 1 test
-    call case=b job=wa_intent claim_key=smoke:u2.13:rs:b:1:1796472078753731 attempt_id=1 status=exhausted provider= model= latency_ms=5532 queue_ms=0 attempts=openai:gpt-6-luna:timeout:11|claude:haiku:timeout:5443|local:error:76
-    test at_fr_120_a_luna_fail_falls_to_haiku ... FAILED
+    call case=a job=wa_intent claim_key=smoke:u2.13:rs:wa_intent:1:1796480974377953 attempt_id=1 status=exhausted provider= model= latency_ms=5526 queue_ms=0 attempts=openai:gpt-6-luna:error:7|claude:haiku:timeout:5446|local:error:72
+    test at_nfr_1_a_cloud_window_and_local_deadline ... FAILED
 
     failures:
 
     failures:
-        at_fr_120_a_luna_fail_falls_to_haiku
+        at_nfr_1_a_cloud_window_and_local_deadline
 
-    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 5.56s
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 5.53s
 
   stderr ───
 
-    thread 'at_fr_120_a_luna_fail_falls_to_haiku' (2108664) panicked at toolaah-ai-adapter/tests/smoke_chain.rs:419:5:
-    assertion `left == right` failed: case b: attempts openai:gpt-6-luna:timeout:11|claude:haiku:timeout:5443|local:error:76
-      left: [("openai:gpt-6-luna", "timeout"), ("claude:haiku", "timeout")]
-     right: [("openai:gpt-6-luna", "timeout"), ("claude:haiku", "ok")]
+    thread 'at_nfr_1_a_cloud_window_and_local_deadline' (2768466) panicked at toolaah-ai-adapter/tests/smoke_chain.rs:332:5:
+    assertion `left == right` failed: case a: status
+      left: String("exhausted")
+     right: "ok"
     note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
 
-        FAIL [  11.176s] (2/4) toolaah-ai-adapter::smoke_chain at_fr_13_a_default_chain_order
+        FAIL [  11.146s] (2/4) toolaah-ai-adapter::smoke_chain at_fr_13_a_default_chain_order
   stdout ───
 
     running 1 test
-    call case=a job=wa_intent claim_key=smoke:u2.13:rs:wa_intent:1:1796472084369686 attempt_id=1 status=exhausted provider= model= latency_ms=5537 queue_ms=0 attempts=openai:gpt-6-luna:error:40|claude:haiku:timeout:5413|local:error:83
+    call case=a job=wa_intent claim_key=smoke:u2.13:rs:wa_intent:1:1796480979985467 attempt_id=1 status=exhausted provider= model= latency_ms=5523 queue_ms=0 attempts=openai:gpt-6-luna:error:8|claude:haiku:timeout:5445|local:error:69
     test at_fr_13_a_default_chain_order ... FAILED
 
     failures:
@@ -60,35 +62,57 @@ $ cargo nextest run -p toolaah-ai-adapter --test smoke_chain --locked --no-fail-
     failures:
         at_fr_13_a_default_chain_order
 
-    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 11.17s
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 11.14s
 
   stderr ───
 
-    thread 'at_fr_13_a_default_chain_order' (2108666) panicked at toolaah-ai-adapter/tests/smoke_chain.rs:332:5:
+    thread 'at_fr_13_a_default_chain_order' (2768464) panicked at toolaah-ai-adapter/tests/smoke_chain.rs:332:5:
     assertion `left == right` failed: case a: status
       left: String("exhausted")
      right: "ok"
     note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
 
-        FAIL [  40.103s] (3/4) toolaah-ai-adapter::smoke_chain ai_chain_smoke_on_pc_gpt_6_luna_claude_h_smoke
+        FAIL [  16.757s] (3/4) toolaah-ai-adapter::smoke_chain at_fr_120_a_luna_fail_falls_to_haiku
   stdout ───
 
     running 1 test
-    call case=a job=wa_intent claim_key=smoke:u2.13:rs:wa_intent:1:1796472089930692 attempt_id=1 status=exhausted provider= model= latency_ms=6667 queue_ms=0 attempts=openai:gpt-6-luna:error:14|claude:haiku:timeout:6507|local:error:144
+    call case=b job=wa_intent claim_key=smoke:u2.13:rs:b:1:1796480985592897 attempt_id=1 status=exhausted provider= model= latency_ms=5527 queue_ms=0 attempts=openai:gpt-6-luna:timeout:8|claude:haiku:timeout:5447|local:error:72
+    test at_fr_120_a_luna_fail_falls_to_haiku ... FAILED
+
+    failures:
+
+    failures:
+        at_fr_120_a_luna_fail_falls_to_haiku
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 16.75s
+
+  stderr ───
+
+    thread 'at_fr_120_a_luna_fail_falls_to_haiku' (2768467) panicked at toolaah-ai-adapter/tests/smoke_chain.rs:419:5:
+    assertion `left == right` failed: case b: attempts openai:gpt-6-luna:timeout:8|claude:haiku:timeout:5447|local:error:72
+      left: [("openai:gpt-6-luna", "timeout"), ("claude:haiku", "timeout")]
+     right: [("openai:gpt-6-luna", "timeout"), ("claude:haiku", "ok")]
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [  44.768s] (4/4) toolaah-ai-adapter::smoke_chain ai_chain_smoke_on_pc_gpt_6_luna_claude_h_smoke
+  stdout ───
+
+    running 1 test
+    call case=a job=wa_intent claim_key=smoke:u2.13:rs:wa_intent:1:1796480991199862 attempt_id=1 status=exhausted provider= model= latency_ms=5549 queue_ms=0 attempts=openai:gpt-6-luna:error:12|claude:haiku:timeout:5443|local:error:93
     FAIL a
-    call case=a job=doc_extract claim_key=smoke:u2.13:rs:doc_extract:1:1796472096601019 attempt_id=1 status=exhausted provider= model= latency_ms=5513 queue_ms=0 attempts=openai:gpt-6-luna:error:31|claude:haiku:timeout:5421|local:error:60
+    call case=a job=doc_extract claim_key=smoke:u2.13:rs:doc_extract:1:1796480996751337 attempt_id=1 status=exhausted provider= model= latency_ms=5521 queue_ms=0 attempts=openai:gpt-6-luna:error:22|claude:haiku:timeout:5440|local:error:59
     FAIL a
-    call case=a job=allot_extract claim_key=smoke:u2.13:rs:allot_extract:1:1796472102125137 attempt_id=1 status=exhausted provider= model= latency_ms=5530 queue_ms=0 attempts=openai:gpt-6-luna:error:6|claude:haiku:timeout:5446|local:error:77
+    call case=a job=allot_extract claim_key=smoke:u2.13:rs:allot_extract:1:1796481002274973 attempt_id=1 status=exhausted provider= model= latency_ms=5529 queue_ms=0 attempts=openai:gpt-6-luna:error:32|claude:haiku:timeout:5429|local:error:66
     FAIL a
-    call case=d job=wa_intent claim_key=smoke:u2.13:rs:d:3:1796472107656434 attempt_id=1 status=exhausted provider= model= latency_ms=533 queue_ms=500 attempts=openai:gpt-6-luna:busy:500|claude:haiku:skipped:0|local:error:32
-    call case=d job=wa_intent claim_key=smoke:u2.13:rs:d:2:1796472107656421 attempt_id=1 status=exhausted provider= model= latency_ms=5483 queue_ms=0 attempts=openai:gpt-6-luna:error:5|claude:haiku:timeout:5447|local:error:30
-    call case=d job=wa_intent claim_key=smoke:u2.13:rs:d:1:1796472107656405 attempt_id=1 status=exhausted provider= model= latency_ms=5515 queue_ms=30 attempts=openai:gpt-6-luna:error:5|claude:haiku:timeout:5446|local:error:62
+    call case=d job=wa_intent claim_key=smoke:u2.13:rs:d:3:1796481007806703 attempt_id=1 status=exhausted provider= model= latency_ms=614 queue_ms=441 attempts=openai:gpt-6-luna:error:59|claude:haiku:busy:441|local:error:113
+    call case=d job=wa_intent claim_key=smoke:u2.13:rs:d:1:1796481007806631 attempt_id=1 status=exhausted provider= model= latency_ms=5569 queue_ms=0 attempts=openai:gpt-6-luna:error:26|claude:haiku:timeout:5439|local:error:103
+    call case=d job=wa_intent claim_key=smoke:u2.13:rs:d:2:1796481007806668 attempt_id=1 status=exhausted provider= model= latency_ms=5559 queue_ms=102 attempts=openai:gpt-6-luna:error:34|claude:haiku:timeout:5424|local:error:100
     PASS d
-    call case=e job=wa_intent claim_key=smoke:u2.13:rs:e:1:1796472113172933 attempt_id=1 status=exhausted provider= model= latency_ms=31 queue_ms=0 attempts=local:error:31
-    call case=e job=wa_intent claim_key=smoke:u2.13:rs:e:2:1796472113172946 attempt_id=1 status=exhausted provider= model= latency_ms=38 queue_ms=0 attempts=local:error:38
+    call case=e job=wa_intent claim_key=smoke:u2.13:rs:e:1:1796481013437509 attempt_id=1 status=exhausted provider= model= latency_ms=86 queue_ms=0 attempts=local:error:86
+    call case=e job=wa_intent claim_key=smoke:u2.13:rs:e:2:1796481013437528 attempt_id=1 status=exhausted provider= model= latency_ms=51 queue_ms=0 attempts=local:error:51
     FAIL e
-    call case=f job=wa_intent claim_key=smoke:u2.13:rs:f:1:1796472113313696 attempt_id=2 status=exhausted provider= model= latency_ms=5528 queue_ms=0 attempts=openai:gpt-6-luna:error:8|claude:haiku:timeout:5444|local:error:76
-    call case=f job=wa_intent claim_key=smoke:u2.13:rs:f:1:1796472113313696 attempt_id=1 status=exhausted provider= model= latency_ms=0 queue_ms=0 attempts=openai:gpt-6-luna:fenced:0
+    call case=f job=wa_intent claim_key=smoke:u2.13:rs:f:1:1796481013592526 attempt_id=2 status=exhausted provider= model= latency_ms=5534 queue_ms=0 attempts=openai:gpt-6-luna:error:32|claude:haiku:timeout:5423|local:error:79
+    call case=f job=wa_intent claim_key=smoke:u2.13:rs:f:1:1796481013592526 attempt_id=1 status=exhausted provider= model= latency_ms=0 queue_ms=0 attempts=openai:gpt-6-luna:fenced:0
     PASS f
     test ai_chain_smoke_on_pc_gpt_6_luna_claude_h_smoke ... FAILED
 
@@ -97,59 +121,53 @@ $ cargo nextest run -p toolaah-ai-adapter --test smoke_chain --locked --no-fail-
     failures:
         ai_chain_smoke_on_pc_gpt_6_luna_claude_h_smoke
 
-    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 40.10s
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 44.76s
 
   stderr ───
 
-    thread 'ai_chain_smoke_on_pc_gpt_6_luna_claude_h_smoke' (2108667) panicked at toolaah-ai-adapter/tests/smoke_chain.rs:332:5:
+    thread 'ai_chain_smoke_on_pc_gpt_6_luna_claude_h_smoke' (2768465) panicked at toolaah-ai-adapter/tests/smoke_chain.rs:332:5:
     assertion `left == right` failed: case a: status
       left: String("exhausted")
      right: "ok"
     note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
 
-    thread 'ai_chain_smoke_on_pc_gpt_6_luna_claude_h_smoke' (2108667) panicked at toolaah-ai-adapter/tests/smoke_chain.rs:332:5:
+    thread 'ai_chain_smoke_on_pc_gpt_6_luna_claude_h_smoke' (2768465) panicked at toolaah-ai-adapter/tests/smoke_chain.rs:332:5:
     assertion `left == right` failed: case a: status
       left: String("exhausted")
      right: "ok"
 
-    thread 'ai_chain_smoke_on_pc_gpt_6_luna_claude_h_smoke' (2108667) panicked at toolaah-ai-adapter/tests/smoke_chain.rs:332:5:
+    thread 'ai_chain_smoke_on_pc_gpt_6_luna_claude_h_smoke' (2768465) panicked at toolaah-ai-adapter/tests/smoke_chain.rs:332:5:
     assertion `left == right` failed: case a: status
       left: String("exhausted")
      right: "ok"
 
-    thread 'ai_chain_smoke_on_pc_gpt_6_luna_claude_h_smoke' (2108667) panicked at toolaah-ai-adapter/tests/smoke_chain.rs:508:5:
-    case e: 2nd call local not busy: local:error:38
+    thread 'ai_chain_smoke_on_pc_gpt_6_luna_claude_h_smoke' (2768465) panicked at toolaah-ai-adapter/tests/smoke_chain.rs:508:5:
+    case e: 2nd call local not busy: local:error:51
 
-    thread 'ai_chain_smoke_on_pc_gpt_6_luna_claude_h_smoke' (2108667) panicked at toolaah-ai-adapter/tests/smoke_chain.rs:614:5:
+    thread 'ai_chain_smoke_on_pc_gpt_6_luna_claude_h_smoke' (2768465) panicked at toolaah-ai-adapter/tests/smoke_chain.rs:614:5:
     failed cases: a, a, a, e
 
-        FAIL [  45.668s] (4/4) toolaah-ai-adapter::smoke_chain at_nfr_1_a_cloud_window_and_local_deadline
-  stdout ───
-
-    running 1 test
-    call case=a job=wa_intent claim_key=smoke:u2.13:rs:wa_intent:1:1796472118881755 attempt_id=1 status=exhausted provider= model= latency_ms=5525 queue_ms=0 attempts=openai:gpt-6-luna:error:8|claude:haiku:timeout:5444|local:error:72
-    test at_nfr_1_a_cloud_window_and_local_deadline ... FAILED
-
-    failures:
-
-    failures:
-        at_nfr_1_a_cloud_window_and_local_deadline
-
-    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 45.66s
-
-  stderr ───
-
-    thread 'at_nfr_1_a_cloud_window_and_local_deadline' (2108665) panicked at toolaah-ai-adapter/tests/smoke_chain.rs:332:5:
-    assertion `left == right` failed: case a: status
-      left: String("exhausted")
-     right: "ok"
-    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
-
 ────────────
-     Summary [  45.668s] 4 tests run: 0 passed, 4 failed, 0 skipped
-        FAIL [   5.566s] (1/4) toolaah-ai-adapter::smoke_chain at_fr_120_a_luna_fail_falls_to_haiku
-        FAIL [  11.176s] (2/4) toolaah-ai-adapter::smoke_chain at_fr_13_a_default_chain_order
-        FAIL [  40.103s] (3/4) toolaah-ai-adapter::smoke_chain ai_chain_smoke_on_pc_gpt_6_luna_claude_h_smoke
-        FAIL [  45.668s] (4/4) toolaah-ai-adapter::smoke_chain at_nfr_1_a_cloud_window_and_local_deadline
+     Summary [  44.854s] 4 tests run: 0 passed, 4 failed, 0 skipped
+        FAIL [   5.541s] (1/4) toolaah-ai-adapter::smoke_chain at_nfr_1_a_cloud_window_and_local_deadline
+        FAIL [  11.146s] (2/4) toolaah-ai-adapter::smoke_chain at_fr_13_a_default_chain_order
+        FAIL [  16.757s] (3/4) toolaah-ai-adapter::smoke_chain at_fr_120_a_luna_fail_falls_to_haiku
+        FAIL [  44.768s] (4/4) toolaah-ai-adapter::smoke_chain ai_chain_smoke_on_pc_gpt_6_luna_claude_h_smoke
 error: test run failed
 exit: 100
+
+--- BLOCKED (ruling Lakshmana for Dipen, 05-12 19:50 IST, amends spec AC 4-7) ---
+One line per failed check above, attempts copied from calls-linux.csv of this run. Live-PASS evidence for
+these cases is DEFERRED, not waived: rerun on a quiet host after the owners below close them.
+The (d) busy and (f) fenced cases and the 180 s run-time check PASSed for real above.
+BLOCKED a: openai:gpt-6-luna:error:55|claude:haiku:timeout:5400|local:error:96
+BLOCKED a: openai:gpt-6-luna:error:28|claude:haiku:timeout:5427|local:error:78
+BLOCKED a: openai:gpt-6-luna:error:22|claude:haiku:timeout:5431|local:error:84
+BLOCKED b: openai:gpt-6-luna:timeout:12|claude:haiku:timeout:5441|local:error:82
+BLOCKED c: openai:gpt-6-luna:skipped:0|claude:haiku:skipped:0|local:error:92
+BLOCKED e: local:error:71
+owners (evidence/U2.13/defects.md 6-8):
+  a: openai:gpt-6-luna error -> OpenAI TLS CR (defect 6); claude:haiku timeout -> Claude invocation CR (defect 7); local error -> host-reachable qwen, U4.01 / a later decision (defect 8)
+  b: claude:haiku timeout -> Claude invocation CR (defect 7)
+  c: local error -> host-reachable qwen, U4.01 / a later decision (defect 8)
+  e: local error, never busy -> host-reachable qwen, U4.01 / a later decision (defect 8)
