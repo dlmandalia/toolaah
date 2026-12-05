@@ -8,6 +8,9 @@
 //! the deadline, on oversize output or when the call is dropped, the whole
 //! CLI process tree is killed. The CLI finds its own credential in
 //! `ai-cli-home` (03-hld-deploy §1); nothing here reads or passes one (NFR-6).
+//!
+//! `ClaudeChainStep` runs the provider as a `chain::ChainProvider` step; its
+//! prompt is the job's filled `system + "\n\n" + user`.
 
 use std::fmt;
 use std::future::Future;
@@ -20,7 +23,9 @@ use std::sync::Arc;
 use serde::Deserialize;
 use serde_json::{Map, Value};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
-use toolaah_ports::{AttemptOutcome, Clock, Mono};
+use toolaah_ports::{AttemptOutcome, Clock, ExtractRequest, Mono};
+
+use crate::chain::{CallFailure, CallFuture, CallOk, ChainProvider, PromptSource, ProviderKind};
 
 /// Provider name in `attempts[].provider` and the chain order (FR-13).
 pub const PROVIDER_NAME: &str = "claude:haiku";
@@ -230,6 +235,42 @@ impl Provider for ClaudeProvider {
 
     fn call(&self, prompt: &str, deadline: Mono) -> ProviderFuture {
         Box::pin(self.clone().run(prompt.as_bytes().to_vec(), deadline))
+    }
+}
+
+/// The `claude:haiku` provider as a chain step, with its prompts.
+#[derive(Clone)]
+pub struct ClaudeChainStep {
+    provider: ClaudeProvider,
+    prompts: Arc<dyn PromptSource>,
+}
+
+impl ClaudeChainStep {
+    /// A step that fills prompts from `prompts` and calls `provider`.
+    pub fn new(provider: ClaudeProvider, prompts: Arc<dyn PromptSource>) -> ClaudeChainStep {
+        ClaudeChainStep { provider, prompts }
+    }
+}
+
+impl ChainProvider for ClaudeChainStep {
+    fn kind(&self) -> ProviderKind {
+        ProviderKind::Cloud
+    }
+
+    fn call(&self, req: &ExtractRequest, deadline: Mono) -> CallFuture {
+        let Some(filled) = self.prompts.fill(req) else {
+            return Box::pin(std::future::ready(Err(CallFailure::Error)));
+        };
+        let prompt = format!("{}\n\n{}", filled.system, filled.user);
+        let call = Provider::call(&self.provider, &prompt, deadline);
+        Box::pin(async move {
+            call.await
+                .map(|reply| CallOk {
+                    json: reply.json,
+                    model: reply.model,
+                })
+                .map_err(|failure| CallFailure::from_outcome(failure.outcome))
+        })
     }
 }
 

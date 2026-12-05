@@ -1,4 +1,5 @@
 //! The HTTP seam: one plain HTTP/1.1 `POST` over `tokio` + `hyper`, replaceable in tests.
+//! `exchange` is shared with the openai step's plain-HTTP transport.
 
 use std::convert::Infallible;
 use std::future::{Future, poll_fn};
@@ -50,22 +51,40 @@ pub struct HyperTransport;
 
 impl Transport for HyperTransport {
     fn post(&self, addr: &str, body: Vec<u8>) -> TransportFuture {
-        Box::pin(exchange(addr.to_string(), body))
+        let headers = vec![(CONTENT_TYPE.to_string(), "application/json".to_owned())];
+        Box::pin(exchange(
+            addr.to_string(),
+            PATH.to_owned(),
+            headers,
+            body,
+            MAX_BODY,
+        ))
     }
 }
 
-async fn exchange(addr: String, body: Vec<u8>) -> Result<HttpReply, TransportError> {
+/// `POST`s `body` to `path` on `addr` (`host:port`) with `headers`, reading at
+/// most `max_body` reply bytes. Sets `Host` and `Content-Length` itself.
+pub(crate) async fn exchange(
+    addr: String,
+    path: String,
+    headers: Vec<(String, String)>,
+    body: Vec<u8>,
+    max_body: usize,
+) -> Result<HttpReply, TransportError> {
     let stream = TcpStream::connect(addr.as_str())
         .await
         .map_err(|_| TransportError::Io)?;
     let (mut sender, conn) = hyper::client::conn::http1::handshake(Io(stream))
         .await
         .map_err(|_| TransportError::Io)?;
-    let req = Request::builder()
+    let mut req = Request::builder()
         .method(Method::POST)
-        .uri(PATH)
-        .header(HOST, addr.as_str())
-        .header(CONTENT_TYPE, "application/json")
+        .uri(path)
+        .header(HOST, addr.as_str());
+    for (name, value) in &headers {
+        req = req.header(name.as_str(), value.as_str());
+    }
+    let req = req
         .header(CONTENT_LENGTH, body.len())
         .body(Once(Some(Bytes::from(body))))
         .map_err(|_| TransportError::Io)?;
@@ -75,7 +94,7 @@ async fn exchange(addr: String, body: Vec<u8>) -> Result<HttpReply, TransportErr
             .await
             .map_err(|_| TransportError::Io)?;
         let status = resp.status().as_u16();
-        let body = read_capped(resp.into_body()).await?;
+        let body = read_capped(resp.into_body(), max_body).await?;
         Ok(HttpReply { status, body })
     });
     // The connection is driven here, never spawned, so dropping this future closes the socket.
@@ -91,13 +110,16 @@ async fn exchange(addr: String, body: Vec<u8>) -> Result<HttpReply, TransportErr
     }
 }
 
-/// Collects the body, stopping with `TooLarge` once it passes `MAX_BODY`.
-async fn read_capped(mut body: hyper::body::Incoming) -> Result<Vec<u8>, TransportError> {
+/// Collects the body, stopping with `TooLarge` once it passes `max_body`.
+async fn read_capped(
+    mut body: hyper::body::Incoming,
+    max_body: usize,
+) -> Result<Vec<u8>, TransportError> {
     let mut out = Vec::new();
     while let Some(frame) = poll_fn(|cx| Pin::new(&mut body).poll_frame(cx)).await {
         let frame = frame.map_err(|_| TransportError::Io)?;
         if let Ok(data) = frame.into_data() {
-            if out.len().saturating_add(data.len()) > MAX_BODY {
+            if out.len().saturating_add(data.len()) > max_body {
                 return Err(TransportError::TooLarge);
             }
             out.extend_from_slice(&data);
