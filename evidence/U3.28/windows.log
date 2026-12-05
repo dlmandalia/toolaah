@@ -1,0 +1,680 @@
+date: 2026-12-05T15:46:33Z
+os: Microsoft Windows NT 10.0.26300.0 / Microsoft Windows 11 Home Single Language
+shell: Windows PowerShell 5.1.26100.10068
+
+PS> where.exe cargo
+INFO: Could not find files for the given pattern(s).
+
+WINDOWS-GAP: no Rust toolchain on the Windows host; the gate and the model run in WSL2 launched from PowerShell (WSL2 counts as the Windows host, as in evidence/U2.47/windows.log).
+postgresql: the PostgreSQL 16.2 cluster of linux.log (pgserver wheel binaries, fresh initdb, trust auth, fsync=off) on 127.0.0.1:7310 inside WSL2. A native EDB PostgreSQL 16.9 Windows cluster (%LOCALAPPDATA%\Temp\pg16-win) started on 0.0.0.0:7311 with trust for the WSL subnet was not reachable from WSL2 (NAT mode; Windows firewall), so it was stopped and not used.
+
+PS> wsl -- bash -l /home/dipen/.toolaah-factory/tmp/221/win-run.sh /home/dipen/toolaah-wt/221-u3-28-m09-m21   (sets TOOLAAH_TEST_PG_URL=postgres://postgres@127.0.0.1:7310/postgres, runs evidence/U3.28/run.sh)
+uname: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64
+checkout: 42ff592 (factory/221-u3-28-m09-m21), /home/dipen/toolaah-wt/221-u3-28-m09-m21
+rustc: rustc 1.100.0 (0ef1bc386 2026-11-09)
+server: PostgreSQL 16.2 on x86_64-pc-linux-gnu, compiled by gcc (GCC) 10.2.1 20210130 (Red Hat 10.2.1-11), 64-bit
+
+$ cargo test -p toolaah-outbox --features postgres -- raw_sql_constraints
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.12s
+     Running unittests src/lib.rs (target/debug/build/toolaah-outbox/c166f42521b04ed2/out/toolaah_outbox-c166f42521b04ed2)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.00s
+
+     Running tests/booking_post/main.rs (target/debug/build/toolaah-outbox/adb6b129a47ad95d/out/booking_post-adb6b129a47ad95d)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 57 filtered out; finished in 0.00s
+
+     Running tests/digest/main.rs (target/debug/build/toolaah-outbox/989590e81a2b3983/out/digest-989590e81a2b3983)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+     Running tests/gate_races/main.rs (target/debug/build/toolaah-outbox/6c29745f71fa14fe/out/gate_races-6c29745f71fa14fe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 15 filtered out; finished in 0.00s
+
+     Running tests/handoff/main.rs (target/debug/build/toolaah-outbox/499a34c87a5cb405/out/handoff-499a34c87a5cb405)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 24 filtered out; finished in 0.00s
+
+     Running tests/pg/main.rs (target/debug/build/toolaah-outbox/ecf7e5f54aa8bc87/out/pg-ecf7e5f54aa8bc87)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 53 filtered out; finished in 0.00s
+
+     Running tests/queue/main.rs (target/debug/build/toolaah-outbox/eb716f7679d72137/out/queue-eb716f7679d72137)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+     Running tests/raw_sql_constraints/main.rs (target/debug/build/toolaah-outbox/11ecad4826f4e61c/out/raw_sql_constraints-11ecad4826f4e61c)
+
+running 27 tests
+test raw_sql_constraints::booking_post::r12_auto_attempts_reset_without_manual_resend ... ok
+test raw_sql_constraints::outbox::r05_two_live_rows_same_idem_key ... ok
+test raw_sql_constraints::booking_post::r15_clerk_ack_without_acked_by_or_seen ... ok
+test raw_sql_constraints::booking_post::r10_posted_to_sending ... ok
+test raw_sql_constraints::outbox::r04_booking_outbox_set_dead ... ok
+test raw_sql_constraints::booking_post::r13_dup_key_already_in_trade ... ok
+test raw_sql_constraints::outbox::r03_unknown_outbox_back_to_new ... ok
+test raw_sql_constraints::outbox::r19_kind_to_booking_post_or_immutable_cols ... ok
+test raw_sql_constraints::booking_post::r11_version_not_plus_one ... ok
+test raw_sql_constraints::outbox::r23_1_posted_then_unknown_done_commits ... ok
+test raw_sql_constraints::booking_post::r17_reconfirm_after_dropped_allowed ... ok
+test raw_sql_constraints::outbox::r18_delete_claimed_booking_outbox ... ok
+test raw_sql_constraints::booking_post::r09_auto_attempts_four ... ok
+test raw_sql_constraints::booking_post::r16_dest_class_wa_jid ... ok
+test raw_sql_constraints::outbox::r01_attempt_no_not_attempt_seq ... ok
+test raw_sql_constraints::outbox::r02_insert_when_parent_held_unposted ... ok
+test raw_sql_constraints::outbox::r23_2_unknown_done_parent_sending_fails_at_commit ... ok
+test raw_sql_constraints::setting::r14_remove_bullion_jid_while_live ... ok
+test raw_sql_constraints::setting::r22_app_writes_gowa_presend_class ... ok
+test raw_sql_constraints::owner::r25_disable_trigger_all ... ok
+test raw_sql_constraints::owner::tgenabled_guards_origin_mode ... ok
+test raw_sql_constraints::owner::r24_truncate_booking_post_and_outbox ... ok
+test raw_sql_constraints::trade::r07_trade_other_trade_day ... ok
+test raw_sql_constraints::trade::r06_trade_parent_sending ... ok
+test raw_sql_constraints::trade::r20_update_trade_booking_post_id ... ok
+test raw_sql_constraints::trade::r08_second_trade_same_booking_post ... ok
+test raw_sql_constraints::setting::r21_insert_or_delete_allowlist_while_live ... ok
+
+test result: ok. 27 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.09s
+
+     Running tests/scheduler/main.rs (target/debug/build/toolaah-outbox/680c6566ecf8b876/out/scheduler-680c6566ecf8b876)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s
+
+   Doc-tests toolaah_outbox
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+exit=0
+
+$ cargo test -p toolaah-outbox --features postgres --test raw_sql_constraints -- --list
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.11s
+     Running tests/raw_sql_constraints/main.rs (target/debug/build/toolaah-outbox/11ecad4826f4e61c/out/raw_sql_constraints-11ecad4826f4e61c)
+raw_sql_constraints::booking_post::r09_auto_attempts_four: test
+raw_sql_constraints::booking_post::r10_posted_to_sending: test
+raw_sql_constraints::booking_post::r11_version_not_plus_one: test
+raw_sql_constraints::booking_post::r12_auto_attempts_reset_without_manual_resend: test
+raw_sql_constraints::booking_post::r13_dup_key_already_in_trade: test
+raw_sql_constraints::booking_post::r15_clerk_ack_without_acked_by_or_seen: test
+raw_sql_constraints::booking_post::r16_dest_class_wa_jid: test
+raw_sql_constraints::booking_post::r17_reconfirm_after_dropped_allowed: test
+raw_sql_constraints::outbox::r01_attempt_no_not_attempt_seq: test
+raw_sql_constraints::outbox::r02_insert_when_parent_held_unposted: test
+raw_sql_constraints::outbox::r03_unknown_outbox_back_to_new: test
+raw_sql_constraints::outbox::r04_booking_outbox_set_dead: test
+raw_sql_constraints::outbox::r05_two_live_rows_same_idem_key: test
+raw_sql_constraints::outbox::r18_delete_claimed_booking_outbox: test
+raw_sql_constraints::outbox::r19_kind_to_booking_post_or_immutable_cols: test
+raw_sql_constraints::outbox::r23_1_posted_then_unknown_done_commits: test
+raw_sql_constraints::outbox::r23_2_unknown_done_parent_sending_fails_at_commit: test
+raw_sql_constraints::owner::r24_truncate_booking_post_and_outbox: test
+raw_sql_constraints::owner::r25_disable_trigger_all: test
+raw_sql_constraints::owner::tgenabled_guards_origin_mode: test
+raw_sql_constraints::setting::r14_remove_bullion_jid_while_live: test
+raw_sql_constraints::setting::r21_insert_or_delete_allowlist_while_live: test
+raw_sql_constraints::setting::r22_app_writes_gowa_presend_class: test
+raw_sql_constraints::trade::r06_trade_parent_sending: test
+raw_sql_constraints::trade::r07_trade_other_trade_day: test
+raw_sql_constraints::trade::r08_second_trade_same_booking_post: test
+raw_sql_constraints::trade::r20_update_trade_booking_post_id: test
+
+27 tests, 0 benchmarks
+exit=0
+
+$ psql postgres://postgres@127.0.0.1:7310/postgres -Atc select count(*) from pg_database where datname like 'toolaah_rsc_%'
+0
+exit=0
+
+# AC4: feature on, TOOLAAH_TEST_PG_URL unset (must fail, naming the variable)
+
+$ env -u TOOLAAH_TEST_PG_URL cargo test -p toolaah-outbox --features postgres -- raw_sql_constraints
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.12s
+     Running unittests src/lib.rs (target/debug/build/toolaah-outbox/c166f42521b04ed2/out/toolaah_outbox-c166f42521b04ed2)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.00s
+
+     Running tests/booking_post/main.rs (target/debug/build/toolaah-outbox/adb6b129a47ad95d/out/booking_post-adb6b129a47ad95d)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 57 filtered out; finished in 0.00s
+
+     Running tests/digest/main.rs (target/debug/build/toolaah-outbox/989590e81a2b3983/out/digest-989590e81a2b3983)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+     Running tests/gate_races/main.rs (target/debug/build/toolaah-outbox/6c29745f71fa14fe/out/gate_races-6c29745f71fa14fe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 15 filtered out; finished in 0.00s
+
+     Running tests/handoff/main.rs (target/debug/build/toolaah-outbox/499a34c87a5cb405/out/handoff-499a34c87a5cb405)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 24 filtered out; finished in 0.00s
+
+     Running tests/pg/main.rs (target/debug/build/toolaah-outbox/ecf7e5f54aa8bc87/out/pg-ecf7e5f54aa8bc87)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 53 filtered out; finished in 0.00s
+
+     Running tests/queue/main.rs (target/debug/build/toolaah-outbox/eb716f7679d72137/out/queue-eb716f7679d72137)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+     Running tests/raw_sql_constraints/main.rs (target/debug/build/toolaah-outbox/11ecad4826f4e61c/out/raw_sql_constraints-11ecad4826f4e61c)
+
+running 27 tests
+test raw_sql_constraints::booking_post::r11_version_not_plus_one ... FAILED
+test raw_sql_constraints::booking_post::r09_auto_attempts_four ... FAILED
+test raw_sql_constraints::booking_post::r10_posted_to_sending ... FAILED
+test raw_sql_constraints::booking_post::r13_dup_key_already_in_trade ... FAILED
+test raw_sql_constraints::booking_post::r12_auto_attempts_reset_without_manual_resend ... FAILED
+test raw_sql_constraints::booking_post::r15_clerk_ack_without_acked_by_or_seen ... FAILED
+test raw_sql_constraints::booking_post::r17_reconfirm_after_dropped_allowed ... FAILED
+test raw_sql_constraints::booking_post::r16_dest_class_wa_jid ... FAILED
+test raw_sql_constraints::outbox::r01_attempt_no_not_attempt_seq ... FAILED
+test raw_sql_constraints::outbox::r04_booking_outbox_set_dead ... FAILED
+test raw_sql_constraints::outbox::r02_insert_when_parent_held_unposted ... FAILED
+test raw_sql_constraints::outbox::r03_unknown_outbox_back_to_new ... FAILED
+test raw_sql_constraints::outbox::r05_two_live_rows_same_idem_key ... FAILED
+test raw_sql_constraints::outbox::r18_delete_claimed_booking_outbox ... FAILED
+test raw_sql_constraints::outbox::r19_kind_to_booking_post_or_immutable_cols ... FAILED
+test raw_sql_constraints::outbox::r23_1_posted_then_unknown_done_commits ... FAILED
+test raw_sql_constraints::outbox::r23_2_unknown_done_parent_sending_fails_at_commit ... FAILED
+test raw_sql_constraints::owner::r24_truncate_booking_post_and_outbox ... FAILED
+test raw_sql_constraints::owner::r25_disable_trigger_all ... FAILED
+test raw_sql_constraints::owner::tgenabled_guards_origin_mode ... FAILED
+test raw_sql_constraints::setting::r22_app_writes_gowa_presend_class ... FAILED
+test raw_sql_constraints::setting::r14_remove_bullion_jid_while_live ... FAILED
+test raw_sql_constraints::trade::r06_trade_parent_sending ... FAILED
+test raw_sql_constraints::trade::r07_trade_other_trade_day ... FAILED
+test raw_sql_constraints::trade::r08_second_trade_same_booking_post ... FAILED
+test raw_sql_constraints::setting::r21_insert_or_delete_allowlist_while_live ... FAILED
+test raw_sql_constraints::trade::r20_update_trade_booking_post_id ... FAILED
+
+failures:
+
+---- raw_sql_constraints::booking_post::r11_version_not_plus_one stdout ----
+
+thread 'raw_sql_constraints::booking_post::r11_version_not_plus_one' (3164975) panicked at crates/toolaah-outbox/tests/raw_sql_constraints/main.rs:31:9:
+TOOLAAH_TEST_PG_URL is unset or empty: set it to a postgres:// superuser URL on PostgreSQL 16 (see crates/toolaah-outbox/tests/raw_sql_constraints/README.md)
+
+---- raw_sql_constraints::booking_post::r09_auto_attempts_four stdout ----
+
+thread 'raw_sql_constraints::booking_post::r09_auto_attempts_four' (3164973) panicked at crates/toolaah-outbox/tests/raw_sql_constraints/main.rs:31:9:
+TOOLAAH_TEST_PG_URL is unset or empty: set it to a postgres:// superuser URL on PostgreSQL 16 (see crates/toolaah-outbox/tests/raw_sql_constraints/README.md)
+
+---- raw_sql_constraints::booking_post::r10_posted_to_sending stdout ----
+
+thread 'raw_sql_constraints::booking_post::r10_posted_to_sending' (3164974) panicked at crates/toolaah-outbox/tests/raw_sql_constraints/main.rs:31:9:
+TOOLAAH_TEST_PG_URL is unset or empty: set it to a postgres:// superuser URL on PostgreSQL 16 (see crates/toolaah-outbox/tests/raw_sql_constraints/README.md)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- raw_sql_constraints::booking_post::r13_dup_key_already_in_trade stdout ----
+
+thread 'raw_sql_constraints::booking_post::r13_dup_key_already_in_trade' (3164977) panicked at crates/toolaah-outbox/tests/raw_sql_constraints/main.rs:31:9:
+TOOLAAH_TEST_PG_URL is unset or empty: set it to a postgres:// superuser URL on PostgreSQL 16 (see crates/toolaah-outbox/tests/raw_sql_constraints/README.md)
+
+---- raw_sql_constraints::booking_post::r12_auto_attempts_reset_without_manual_resend stdout ----
+
+thread 'raw_sql_constraints::booking_post::r12_auto_attempts_reset_without_manual_resend' (3164976) panicked at crates/toolaah-outbox/tests/raw_sql_constraints/main.rs:31:9:
+TOOLAAH_TEST_PG_URL is unset or empty: set it to a postgres:// superuser URL on PostgreSQL 16 (see crates/toolaah-outbox/tests/raw_sql_constraints/README.md)
+
+---- raw_sql_constraints::booking_post::r15_clerk_ack_without_acked_by_or_seen stdout ----
+
+thread 'raw_sql_constraints::booking_post::r15_clerk_ack_without_acked_by_or_seen' (3164978) panicked at crates/toolaah-outbox/tests/raw_sql_constraints/main.rs:31:9:
+TOOLAAH_TEST_PG_URL is unset or empty: set it to a postgres:// superuser URL on PostgreSQL 16 (see crates/toolaah-outbox/tests/raw_sql_constraints/README.md)
+
+---- raw_sql_constraints::booking_post::r17_reconfirm_after_dropped_allowed stdout ----
+
+thread 'raw_sql_constraints::booking_post::r17_reconfirm_after_dropped_allowed' (3164980) panicked at crates/toolaah-outbox/tests/raw_sql_constraints/main.rs:31:9:
+TOOLAAH_TEST_PG_URL is unset or empty: set it to a postgres:// superuser URL on PostgreSQL 16 (see crates/toolaah-outbox/tests/raw_sql_constraints/README.md)
+
+---- raw_sql_constraints::booking_post::r16_dest_class_wa_jid stdout ----
+
+thread 'raw_sql_constraints::booking_post::r16_dest_class_wa_jid' (3164979) panicked at crates/toolaah-outbox/tests/raw_sql_constraints/main.rs:31:9:
+TOOLAAH_TEST_PG_URL is unset or empty: set it to a postgres:// superuser URL on PostgreSQL 16 (see crates/toolaah-outbox/tests/raw_sql_constraints/README.md)
+
+---- raw_sql_constraints::outbox::r01_attempt_no_not_attempt_seq stdout ----
+
+thread 'raw_sql_constraints::outbox::r01_attempt_no_not_attempt_seq' (3164981) panicked at crates/toolaah-outbox/tests/raw_sql_constraints/main.rs:31:9:
+TOOLAAH_TEST_PG_URL is unset or empty: set it to a postgres:// superuser URL on PostgreSQL 16 (see crates/toolaah-outbox/tests/raw_sql_constraints/README.md)
+
+---- raw_sql_constraints::outbox::r04_booking_outbox_set_dead stdout ----
+
+thread 'raw_sql_constraints::outbox::r04_booking_outbox_set_dead' (3164984) panicked at crates/toolaah-outbox/tests/raw_sql_constraints/main.rs:31:9:
+TOOLAAH_TEST_PG_URL is unset or empty: set it to a postgres:// superuser URL on PostgreSQL 16 (see crates/toolaah-outbox/tests/raw_sql_constraints/README.md)
+
+---- raw_sql_constraints::outbox::r02_insert_when_parent_held_unposted stdout ----
+
+thread 'raw_sql_constraints::outbox::r02_insert_when_parent_held_unposted' (3164982) panicked at crates/toolaah-outbox/tests/raw_sql_constraints/main.rs:31:9:
+TOOLAAH_TEST_PG_URL is unset or empty: set it to a postgres:// superuser URL on PostgreSQL 16 (see crates/toolaah-outbox/tests/raw_sql_constraints/README.md)
+
+---- raw_sql_constraints::outbox::r03_unknown_outbox_back_to_new stdout ----
+
+thread 'raw_sql_constraints::outbox::r03_unknown_outbox_back_to_new' (3164983) panicked at crates/toolaah-outbox/tests/raw_sql_constraints/main.rs:31:9:
+TOOLAAH_TEST_PG_URL is unset or empty: set it to a postgres:// superuser URL on PostgreSQL 16 (see crates/toolaah-outbox/tests/raw_sql_constraints/README.md)
+
+---- raw_sql_constraints::outbox::r05_two_live_rows_same_idem_key stdout ----
+
+thread 'raw_sql_constraints::outbox::r05_two_live_rows_same_idem_key' (3164985) panicked at crates/toolaah-outbox/tests/raw_sql_constraints/main.rs:31:9:
+TOOLAAH_TEST_PG_URL is unset or empty: set it to a postgres:// superuser URL on PostgreSQL 16 (see crates/toolaah-outbox/tests/raw_sql_constraints/README.md)
+
+---- raw_sql_constraints::outbox::r18_delete_claimed_booking_outbox stdout ----
+
+thread 'raw_sql_constraints::outbox::r18_delete_claimed_booking_outbox' (3164986) panicked at crates/toolaah-outbox/tests/raw_sql_constraints/main.rs:31:9:
+TOOLAAH_TEST_PG_URL is unset or empty: set it to a postgres:// superuser URL on PostgreSQL 16 (see crates/toolaah-outbox/tests/raw_sql_constraints/README.md)
+
+---- raw_sql_constraints::outbox::r19_kind_to_booking_post_or_immutable_cols stdout ----
+
+thread 'raw_sql_constraints::outbox::r19_kind_to_booking_post_or_immutable_cols' (3164987) panicked at crates/toolaah-outbox/tests/raw_sql_constraints/main.rs:31:9:
+TOOLAAH_TEST_PG_URL is unset or empty: set it to a postgres:// superuser URL on PostgreSQL 16 (see crates/toolaah-outbox/tests/raw_sql_constraints/README.md)
+
+---- raw_sql_constraints::outbox::r23_1_posted_then_unknown_done_commits stdout ----
+
+thread 'raw_sql_constraints::outbox::r23_1_posted_then_unknown_done_commits' (3164988) panicked at crates/toolaah-outbox/tests/raw_sql_constraints/main.rs:31:9:
+TOOLAAH_TEST_PG_URL is unset or empty: set it to a postgres:// superuser URL on PostgreSQL 16 (see crates/toolaah-outbox/tests/raw_sql_constraints/README.md)
+
+---- raw_sql_constraints::outbox::r23_2_unknown_done_parent_sending_fails_at_commit stdout ----
+
+thread 'raw_sql_constraints::outbox::r23_2_unknown_done_parent_sending_fails_at_commit' (3164989) panicked at crates/toolaah-outbox/tests/raw_sql_constraints/main.rs:31:9:
+TOOLAAH_TEST_PG_URL is unset or empty: set it to a postgres:// superuser URL on PostgreSQL 16 (see crates/toolaah-outbox/tests/raw_sql_constraints/README.md)
+
+---- raw_sql_constraints::owner::r24_truncate_booking_post_and_outbox stdout ----
+
+thread 'raw_sql_constraints::owner::r24_truncate_booking_post_and_outbox' (3164990) panicked at crates/toolaah-outbox/tests/raw_sql_constraints/main.rs:31:9:
+TOOLAAH_TEST_PG_URL is unset or empty: set it to a postgres:// superuser URL on PostgreSQL 16 (see crates/toolaah-outbox/tests/raw_sql_constraints/README.md)
+
+---- raw_sql_constraints::owner::r25_disable_trigger_all stdout ----
+
+thread 'raw_sql_constraints::owner::r25_disable_trigger_all' (3164991) panicked at crates/toolaah-outbox/tests/raw_sql_constraints/main.rs:31:9:
+TOOLAAH_TEST_PG_URL is unset or empty: set it to a postgres:// superuser URL on PostgreSQL 16 (see crates/toolaah-outbox/tests/raw_sql_constraints/README.md)
+
+---- raw_sql_constraints::owner::tgenabled_guards_origin_mode stdout ----
+
+thread 'raw_sql_constraints::owner::tgenabled_guards_origin_mode' (3164992) panicked at crates/toolaah-outbox/tests/raw_sql_constraints/main.rs:31:9:
+TOOLAAH_TEST_PG_URL is unset or empty: set it to a postgres:// superuser URL on PostgreSQL 16 (see crates/toolaah-outbox/tests/raw_sql_constraints/README.md)
+
+---- raw_sql_constraints::setting::r22_app_writes_gowa_presend_class stdout ----
+
+thread 'raw_sql_constraints::setting::r22_app_writes_gowa_presend_class' (3164995) panicked at crates/toolaah-outbox/tests/raw_sql_constraints/main.rs:31:9:
+TOOLAAH_TEST_PG_URL is unset or empty: set it to a postgres:// superuser URL on PostgreSQL 16 (see crates/toolaah-outbox/tests/raw_sql_constraints/README.md)
+
+---- raw_sql_constraints::setting::r14_remove_bullion_jid_while_live stdout ----
+
+thread 'raw_sql_constraints::setting::r14_remove_bullion_jid_while_live' (3164993) panicked at crates/toolaah-outbox/tests/raw_sql_constraints/main.rs:31:9:
+TOOLAAH_TEST_PG_URL is unset or empty: set it to a postgres:// superuser URL on PostgreSQL 16 (see crates/toolaah-outbox/tests/raw_sql_constraints/README.md)
+
+---- raw_sql_constraints::trade::r06_trade_parent_sending stdout ----
+
+thread 'raw_sql_constraints::trade::r06_trade_parent_sending' (3164996) panicked at crates/toolaah-outbox/tests/raw_sql_constraints/main.rs:31:9:
+TOOLAAH_TEST_PG_URL is unset or empty: set it to a postgres:// superuser URL on PostgreSQL 16 (see crates/toolaah-outbox/tests/raw_sql_constraints/README.md)
+
+---- raw_sql_constraints::trade::r07_trade_other_trade_day stdout ----
+
+thread 'raw_sql_constraints::trade::r07_trade_other_trade_day' (3164997) panicked at crates/toolaah-outbox/tests/raw_sql_constraints/main.rs:31:9:
+TOOLAAH_TEST_PG_URL is unset or empty: set it to a postgres:// superuser URL on PostgreSQL 16 (see crates/toolaah-outbox/tests/raw_sql_constraints/README.md)
+
+---- raw_sql_constraints::trade::r08_second_trade_same_booking_post stdout ----
+
+thread 'raw_sql_constraints::trade::r08_second_trade_same_booking_post' (3164998) panicked at crates/toolaah-outbox/tests/raw_sql_constraints/main.rs:31:9:
+TOOLAAH_TEST_PG_URL is unset or empty: set it to a postgres:// superuser URL on PostgreSQL 16 (see crates/toolaah-outbox/tests/raw_sql_constraints/README.md)
+
+---- raw_sql_constraints::setting::r21_insert_or_delete_allowlist_while_live stdout ----
+
+thread 'raw_sql_constraints::setting::r21_insert_or_delete_allowlist_while_live' (3164994) panicked at crates/toolaah-outbox/tests/raw_sql_constraints/main.rs:31:9:
+TOOLAAH_TEST_PG_URL is unset or empty: set it to a postgres:// superuser URL on PostgreSQL 16 (see crates/toolaah-outbox/tests/raw_sql_constraints/README.md)
+
+---- raw_sql_constraints::trade::r20_update_trade_booking_post_id stdout ----
+
+thread 'raw_sql_constraints::trade::r20_update_trade_booking_post_id' (3164999) panicked at crates/toolaah-outbox/tests/raw_sql_constraints/main.rs:31:9:
+TOOLAAH_TEST_PG_URL is unset or empty: set it to a postgres:// superuser URL on PostgreSQL 16 (see crates/toolaah-outbox/tests/raw_sql_constraints/README.md)
+
+
+failures:
+    raw_sql_constraints::booking_post::r09_auto_attempts_four
+    raw_sql_constraints::booking_post::r10_posted_to_sending
+    raw_sql_constraints::booking_post::r11_version_not_plus_one
+    raw_sql_constraints::booking_post::r12_auto_attempts_reset_without_manual_resend
+    raw_sql_constraints::booking_post::r13_dup_key_already_in_trade
+    raw_sql_constraints::booking_post::r15_clerk_ack_without_acked_by_or_seen
+    raw_sql_constraints::booking_post::r16_dest_class_wa_jid
+    raw_sql_constraints::booking_post::r17_reconfirm_after_dropped_allowed
+    raw_sql_constraints::outbox::r01_attempt_no_not_attempt_seq
+    raw_sql_constraints::outbox::r02_insert_when_parent_held_unposted
+    raw_sql_constraints::outbox::r03_unknown_outbox_back_to_new
+    raw_sql_constraints::outbox::r04_booking_outbox_set_dead
+    raw_sql_constraints::outbox::r05_two_live_rows_same_idem_key
+    raw_sql_constraints::outbox::r18_delete_claimed_booking_outbox
+    raw_sql_constraints::outbox::r19_kind_to_booking_post_or_immutable_cols
+    raw_sql_constraints::outbox::r23_1_posted_then_unknown_done_commits
+    raw_sql_constraints::outbox::r23_2_unknown_done_parent_sending_fails_at_commit
+    raw_sql_constraints::owner::r24_truncate_booking_post_and_outbox
+    raw_sql_constraints::owner::r25_disable_trigger_all
+    raw_sql_constraints::owner::tgenabled_guards_origin_mode
+    raw_sql_constraints::setting::r14_remove_bullion_jid_while_live
+    raw_sql_constraints::setting::r21_insert_or_delete_allowlist_while_live
+    raw_sql_constraints::setting::r22_app_writes_gowa_presend_class
+    raw_sql_constraints::trade::r06_trade_parent_sending
+    raw_sql_constraints::trade::r07_trade_other_trade_day
+    raw_sql_constraints::trade::r08_second_trade_same_booking_post
+    raw_sql_constraints::trade::r20_update_trade_booking_post_id
+
+test result: FAILED. 0 passed; 27 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p toolaah-outbox --test raw_sql_constraints`
+exit=101
+
+# AC1: feature off, no variable (the target compiles empty)
+
+$ env -u TOOLAAH_TEST_PG_URL cargo test -p toolaah-outbox -- raw_sql_constraints
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.11s
+     Running unittests src/lib.rs (target/debug/build/toolaah-outbox/11e8a4ee76f7b6c7/out/toolaah_outbox-11e8a4ee76f7b6c7)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/booking_post/main.rs (target/debug/build/toolaah-outbox/1c2ec348faa1c8df/out/booking_post-1c2ec348faa1c8df)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 57 filtered out; finished in 0.00s
+
+     Running tests/digest/main.rs (target/debug/build/toolaah-outbox/b787a4ed75b70e86/out/digest-b787a4ed75b70e86)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+     Running tests/gate_races/main.rs (target/debug/build/toolaah-outbox/263507c5cf3ca1e3/out/gate_races-263507c5cf3ca1e3)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 15 filtered out; finished in 0.00s
+
+     Running tests/handoff/main.rs (target/debug/build/toolaah-outbox/792023dd0d13cad6/out/handoff-792023dd0d13cad6)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 24 filtered out; finished in 0.00s
+
+     Running tests/pg/main.rs (target/debug/build/toolaah-outbox/733572096d5e6bba/out/pg-733572096d5e6bba)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/queue/main.rs (target/debug/build/toolaah-outbox/b1110985c383f46a/out/queue-b1110985c383f46a)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+     Running tests/raw_sql_constraints/main.rs (target/debug/build/toolaah-outbox/c3f08723be60d7e2/out/raw_sql_constraints-c3f08723be60d7e2)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/scheduler/main.rs (target/debug/build/toolaah-outbox/cf737bc152c63ec7/out/scheduler-cf737bc152c63ec7)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s
+
+   Doc-tests toolaah_outbox
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+exit=0
+
+# AC8: two gate runs started at the same time against the same server. Two cargo invocations
+# serialise on the build-directory lock, so both runs start the gate's test binary directly with the
+# gate filter (two processes, own pids, own databases).
+binary: /home/dipen/toolaah-wt/221-u3-28-m09-m21/target/debug/build/toolaah-outbox/11ecad4826f4e61c/out/raw_sql_constraints-11ecad4826f4e61c
+start: 15:46:36.084078869
+both done: 15:46:38.397364465
+run 1: exit=0
+test raw_sql_constraints::booking_post::r10_posted_to_sending ... ok
+test raw_sql_constraints::booking_post::r13_dup_key_already_in_trade ... ok
+test raw_sql_constraints::booking_post::r12_auto_attempts_reset_without_manual_resend ... ok
+test raw_sql_constraints::booking_post::r09_auto_attempts_four ... ok
+test raw_sql_constraints::booking_post::r16_dest_class_wa_jid ... ok
+test raw_sql_constraints::outbox::r19_kind_to_booking_post_or_immutable_cols ... ok
+test raw_sql_constraints::outbox::r05_two_live_rows_same_idem_key ... ok
+test raw_sql_constraints::outbox::r02_insert_when_parent_held_unposted ... ok
+test raw_sql_constraints::booking_post::r11_version_not_plus_one ... ok
+test raw_sql_constraints::outbox::r23_1_posted_then_unknown_done_commits ... ok
+test raw_sql_constraints::outbox::r18_delete_claimed_booking_outbox ... ok
+test raw_sql_constraints::outbox::r01_attempt_no_not_attempt_seq ... ok
+test raw_sql_constraints::outbox::r04_booking_outbox_set_dead ... ok
+test raw_sql_constraints::outbox::r03_unknown_outbox_back_to_new ... ok
+test raw_sql_constraints::booking_post::r17_reconfirm_after_dropped_allowed ... ok
+test raw_sql_constraints::booking_post::r15_clerk_ack_without_acked_by_or_seen ... ok
+test raw_sql_constraints::outbox::r23_2_unknown_done_parent_sending_fails_at_commit ... ok
+test raw_sql_constraints::owner::r25_disable_trigger_all ... ok
+test raw_sql_constraints::owner::r24_truncate_booking_post_and_outbox ... ok
+test raw_sql_constraints::owner::tgenabled_guards_origin_mode ... ok
+test raw_sql_constraints::setting::r22_app_writes_gowa_presend_class ... ok
+test raw_sql_constraints::trade::r07_trade_other_trade_day ... ok
+test raw_sql_constraints::trade::r06_trade_parent_sending ... ok
+test raw_sql_constraints::trade::r08_second_trade_same_booking_post ... ok
+test raw_sql_constraints::setting::r14_remove_bullion_jid_while_live ... ok
+test raw_sql_constraints::setting::r21_insert_or_delete_allowlist_while_live ... ok
+test raw_sql_constraints::trade::r20_update_trade_booking_post_id ... ok
+test result: ok. 27 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.31s
+run 2: exit=0
+test raw_sql_constraints::booking_post::r12_auto_attempts_reset_without_manual_resend ... ok
+test raw_sql_constraints::booking_post::r13_dup_key_already_in_trade ... ok
+test raw_sql_constraints::booking_post::r10_posted_to_sending ... ok
+test raw_sql_constraints::booking_post::r17_reconfirm_after_dropped_allowed ... ok
+test raw_sql_constraints::booking_post::r15_clerk_ack_without_acked_by_or_seen ... ok
+test raw_sql_constraints::booking_post::r16_dest_class_wa_jid ... ok
+test raw_sql_constraints::outbox::r19_kind_to_booking_post_or_immutable_cols ... ok
+test raw_sql_constraints::outbox::r04_booking_outbox_set_dead ... ok
+test raw_sql_constraints::booking_post::r11_version_not_plus_one ... ok
+test raw_sql_constraints::outbox::r23_1_posted_then_unknown_done_commits ... ok
+test raw_sql_constraints::outbox::r01_attempt_no_not_attempt_seq ... ok
+test raw_sql_constraints::booking_post::r09_auto_attempts_four ... ok
+test raw_sql_constraints::outbox::r03_unknown_outbox_back_to_new ... ok
+test raw_sql_constraints::outbox::r18_delete_claimed_booking_outbox ... ok
+test raw_sql_constraints::outbox::r05_two_live_rows_same_idem_key ... ok
+test raw_sql_constraints::outbox::r02_insert_when_parent_held_unposted ... ok
+test raw_sql_constraints::owner::r24_truncate_booking_post_and_outbox ... ok
+test raw_sql_constraints::owner::r25_disable_trigger_all ... ok
+test raw_sql_constraints::owner::tgenabled_guards_origin_mode ... ok
+test raw_sql_constraints::outbox::r23_2_unknown_done_parent_sending_fails_at_commit ... ok
+test raw_sql_constraints::setting::r14_remove_bullion_jid_while_live ... ok
+test raw_sql_constraints::setting::r22_app_writes_gowa_presend_class ... ok
+test raw_sql_constraints::trade::r20_update_trade_booking_post_id ... ok
+test raw_sql_constraints::trade::r08_second_trade_same_booking_post ... ok
+test raw_sql_constraints::trade::r06_trade_parent_sending ... ok
+test raw_sql_constraints::trade::r07_trade_other_trade_day ... ok
+test raw_sql_constraints::setting::r21_insert_or_delete_allowlist_while_live ... ok
+test result: ok. 27 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.31s
+
+$ psql postgres://postgres@127.0.0.1:7310/postgres -Atc select count(*) from pg_database where datname like 'toolaah_rsc_%'
+0
+exit=0
+
+# Model: ops/model-check-booking
+
+$ cargo test --release --locked -- --nocapture
+    Finished `release` profile [optimized] target(s) in 0.05s
+     Running unittests src/lib.rs (target/release/build/model-check-booking/981dffdd7914a8cf/out/model_check_booking-981dffdd7914a8cf)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (target/release/build/model-check-booking/6f2b1862fd3f1ccc/out/model_check_booking-6f2b1862fd3f1ccc)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/variants.rs (target/release/build/model-check-booking/050902a14a25eba0/out/variants-050902a14a25eba0)
+
+running 13 tests
+test lock_order_is_the_contract_file ... ok
+== l3-ask-before-booking-post : FAIL (unique states 2978)
+  F8: VIOLATED, counterexample:
+     1. Confirm
+     2. Handoff(0)
+     3. FailPresend(0)
+     4. Handoff(1)
+     5. Unknown(1)
+     6. MarkSent(0, F6Conflict)
+     7. AskAnswer(0, Distinct)
+     8. Confirm
+test broken_l3_ask_before_booking_post_fails ... ok
+== acked-drop : FAIL (unique states 2981)
+  EDGES: VIOLATED, counterexample:
+     1. Confirm
+     2. ClassifyFail(0)
+     3. Resend(0)
+     4. Handoff(1)
+     5. LeaseExpire(1)
+     6. Sweep(1)
+     7. MarkSent(0, F6Conflict)
+     8. Drop(0)
+test broken_acked_drop_fails ... ok
+== l1-delete-reinsert : FAIL (unique states 3055)
+  P9: VIOLATED, counterexample:
+     1. Confirm
+     2. Handoff(0)
+     3. Send(0)
+     4. LeaseExpire(0)
+     5. Sweep(0)
+     6. Handoff(0)
+     7. Send(0)
+     8. Ack(0, Dup23505)
+  P12: VIOLATED, counterexample:
+     1. Confirm
+     2. Handoff(0)
+     3. Unknown(0)
+     4. Resend(0)
+     5. Handoff(1)
+     6. Send(1)
+     7. LeaseExpire(1)
+     8. Sweep(1)
+== durable-new : FAIL (unique states 2892)
+  EDGES: VIOLATED, counterexample:
+     1. Midnight
+     2. Confirm
+     3. Promote(0)
+     4. Handoff(0)
+     5. Unknown(0)
+     6. Resend(0)
+     7. Handoff(1)
+     8. Unknown(1)
+     9. MarkSent(0, Ok)
+== l2-re-ack-to-acked : FAIL (unique states 3253)
+  P1: VIOLATED, counterexample:
+     1. Confirm
+     2. Handoff(0)
+     3. Send(0)
+     4. Ack(0, F6Conflict)
+     5. AskAnswer(0, Distinct)
+     6. Ack(0, Ok)
+     7. Ack(0, F6Conflict)
+     8. AskAnswer(0, Distinct)
+  P13: VIOLATED, counterexample:
+     1. Confirm
+     2. Handoff(0)
+     3. Send(0)
+     4. Ack(0, F6Conflict)
+     5. AskAnswer(0, SameConflict)
+     6. AskAnswer(0, Distinct)
+     7. Confirm
+     8. Ack(0, Ok)
+  EDGES: VIOLATED, counterexample:
+     1. Confirm
+     2. Handoff(0)
+     3. Send(0)
+     4. Ack(0, F6Conflict)
+     5. AskAnswer(0, SameConflict)
+     6. AskAnswer(0, Distinct)
+     7. Confirm
+     8. Ack(0, Ok)
+test broken_l1_delete_reinsert_fails ... ok
+test broken_durable_new_fails ... ok
+test broken_l2_re_ack_to_acked_fails ... ok
+== r2-1-unknown-done-parent-sending : FAIL (unique states 2919)
+  P14: VIOLATED, counterexample:
+     1. Midnight
+     2. Confirm
+     3. Handoff(0)
+     4. Send(0)
+     5. Unknown(0)
+     6. Resend(0)
+     7. Ack(0, Ok)
+     8. ClassifyFail(1)
+test broken_r2_1_unknown_done_parent_sending_fails ... ok
+== l5-settings-adds-fail-class : FAIL (unique states 3177)
+  P9: VIOLATED, counterexample:
+     1. Confirm
+     2. Midnight
+     3. SettingsWrite
+     4. Handoff(0)
+     5. Send(0)
+     6. FailTimeout(0)
+     7. Handoff(1)
+     8. Send(1)
+test broken_l5_settings_adds_fail_class_fails ... ok
+== l9-23505-to-500 : FAIL (unique states 223632)
+  S_DUP_ACKED: never reached in the whole state space
+test broken_l9_23505_to_500_fails ... ok
+== l4-classify-fail-leaves-sending : FAIL (unique states 216854)
+  S_CLASSIFY_HELD: never reached in the whole state space
+test broken_l4_classify_fail_leaves_sending_fails ... ok
+== uq-bp-dup-no-dropped-exclusion : FAIL (unique states 254338)
+  S_RECONFIRM: never reached in the whole state space
+test broken_uq_bp_dup_without_dropped_exclusion_fails ... ok
+== correct : PASS (unique states 261906)
+test correct_model_passes ... ok
+== l8-conflict-leaves-claimed : FAIL (unique states 262634)
+  S_CONFLICT_DONE: never reached in the whole state space
+test broken_l8_conflict_leaves_claimed_fails ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.72s
+
+   Doc-tests model_check_booking
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+exit=0
+wsl exit=0
