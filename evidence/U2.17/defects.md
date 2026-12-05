@@ -114,3 +114,37 @@ Fix (bench only): each `Shape` now has its own `Gate`. The seeded shapes use
 p99.9 50 ms). Under `G7`, the 120x24 `GATE` line is followed by
 `G7 gate: p99 and p99.9 <= 50.000 ms; p50 recorded, not gated`. The numbers are in
 `linux.log` and `windows.log`.
+
+## D5: the 100-bar p50 sits at the 5 ms row on the shared factory host (open, not blocking)
+
+The `/100` line is gated on the M11 row (p50 5 / p99 20 / p99.9 50 ms). Its p99,
+p99.9, peak and allocs have wide margins. Its p50 does not. Release runs on
+2026-12-05, all on the same 16-CPU WSL2 host while other factory jobs were running.
+The bench and solver were unchanged between runs:
+
+| run | perf slot | `/100` p50 (ms) | result |
+|---|---|---|---|
+| Linux earlier 1 | shared (load 33.8) | 9.069 | FAIL |
+| Linux earlier 2 | exclusive | 6.073 | FAIL |
+| Linux earlier 3 | exclusive | 6.700 | FAIL |
+| Linux A/B (round-3 bench file) | exclusive | 5.462 | FAIL |
+| Linux earlier 4 | exclusive | 4.217 | PASS |
+| Linux AC 7 run | exclusive | 4.056 | (negative check) |
+| Linux final (`linux.log`) | exclusive | 3.717 | PASS |
+| Windows host 1 | exclusive | 5.089 | FAIL |
+| Windows host 2 | exclusive | 5.016 | FAIL |
+| Windows host 3 (`windows.log`) | exclusive | 5.724 | FAIL |
+
+Round 3 measured 4.19 ms on Linux and 4.27 ms on the Windows host. The A/B run
+shows this round's gate split did not cause the slower runs: the unchanged
+round-3 bench was as slow at that time. In the same runs, criterion's `/10`
+(about 60 µs on a quiet host) took 130-210 µs, so the host was slow, not the solver.
+The "exclusive" slot (`FACTORY_NFR_TIMED=1`, factory/nfr-timed.md) holds off only
+cargo that goes through the shim. Other jobs' test binaries, Python, Docker and
+the Windows side still run, and the 1-minute load stayed between 4 and 15.
+
+Effect: the `/100` p50 result depends on what else the host is doing, with about
+0 to 25% margin on a quiet host. No gate was changed and `src/**` was not touched.
+Fix (owner: M11 / decider): either a faster 100-bar path in a unit that owns
+`crates/toolaah-alloc-engine/src/**`, or run the M11 bench on a quiet host
+(for example, with the factory paused) when its result must be stable.

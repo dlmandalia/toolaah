@@ -1,4 +1,4 @@
-date: 2026-12-04T20:40:32Z
+date: 2026-12-05T04:20:15Z
 os: Microsoft Windows NT 10.0.26300.0 (host of the WSL2 run)
 rust: none. No native Windows Rust toolchain is installed on this host:
   PS> Get-Command cargo   -> cargo: not found
@@ -13,68 +13,95 @@ The pwsh form would be:
 wsl os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 GNU/Linux / Ubuntu 24.04.4 LTS (WSL2)
 rustc --version: rustc 1.100.0 (0ef1bc386 2026-11-09)
 cargo --version: cargo 1.100.0 (3acc79c0c 2026-11-05)
-checkout: 61fc27f (branch factory/141-u2-17-m11-alloc; rebased on origin/main d92d023, CR-048 bitset DP)
-load before run: 24.31 33.74 34.27
+checkout: 6cc072d (branch factory/141-u2-17-m11-alloc; rebased on origin/main a65405b)
+run in the factory's exclusive perf slot: FACTORY_NFR_TIMED=1 (factory/nfr-timed.md)
+load before run: 12.96 19.47 18.71
 
 $ cargo bench -p toolaah-alloc-engine --bench solve_100
-   Compiling toolaah-alloc-engine v0.1.0 (/mnt/c/toolaah-wt/141-u2-17-m11-alloc/crates/toolaah-alloc-engine)
-    Finished `bench` profile [optimized] target(s) in 54.84s
+run-nfr-timed: waiting for quiet slot (no rustc), then exclusive /home/dipen/.toolaah-factory/perf.lock
+run-nfr-timed: no quiet slot after 600s; taking exclusive lock anyway (will wait for shared holders)
+run-nfr-timed: acquired exclusive perf.lock, single-threaded
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+    Finished `bench` profile [optimized] target(s) in 2.30s
      Running benches/solve_100.rs (/home/dipen/.cargo-target/156/release/build/toolaah-alloc-engine/8db9a97e13fc3e0f/out/solve_100-8db9a97e13fc3e0f)
 alloc_100_bar_perf_smoke PASS
 Gnuplot not found, using plotters backend
 Benchmarking bench_alloc_engine_solve/10
 Benchmarking bench_alloc_engine_solve/10: Warming up for 3.0000 s
-Benchmarking bench_alloc_engine_solve/10: Collecting 100 samples in estimated 5.1382 s (76k iterations)
+Benchmarking bench_alloc_engine_solve/10: Collecting 100 samples in estimated 5.0012 s (35k iterations)
 Benchmarking bench_alloc_engine_solve/10: Analyzing
 bench_alloc_engine_solve/10
-                        time:   [63.208 µs 64.589 µs 66.142 µs]
-                        change: [−10.565% −7.5166% −4.3954%] (p = 0.00 < 0.05)
-                        Performance has improved.
-Found 7 outliers among 100 measurements (7.00%)
-  4 (4.00%) high mild
-  3 (3.00%) high severe
+                        time:   [69.064 µs 70.675 µs 72.436 µs]
+                        change: [−9.7332% +0.9159% +12.398%] (p = 0.87 > 0.05)
+                        No change in performance detected.
+Found 2 outliers among 100 measurements (2.00%)
+  2 (2.00%) high mild
 Benchmarking bench_alloc_engine_solve/50
 Benchmarking bench_alloc_engine_solve/50: Warming up for 3.0000 s
 
-Warning: Unable to complete 100 samples in 5.0s. You may wish to increase target time to 8.2s, enable flat sampling, or reduce sample count to 50.
-Benchmarking bench_alloc_engine_solve/50: Collecting 100 samples in estimated 8.2159 s (5050 iterations)
+Warning: Unable to complete 100 samples in 5.0s. You may wish to increase target time to 6.8s, enable flat sampling, or reduce sample count to 60.
+Benchmarking bench_alloc_engine_solve/50: Collecting 100 samples in estimated 6.7770 s (5050 iterations)
 Benchmarking bench_alloc_engine_solve/50: Analyzing
 bench_alloc_engine_solve/50
-                        time:   [1.3476 ms 1.3811 ms 1.4189 ms]
-                        change: [−7.1017% −4.0664% −0.9156%] (p = 0.01 < 0.05)
-                        Change within noise threshold.
-Found 8 outliers among 100 measurements (8.00%)
-  6 (6.00%) high mild
-  2 (2.00%) high severe
-Benchmarking bench_alloc_engine_solve/100
-Benchmarking bench_alloc_engine_solve/100: Warming up for 3.0000 s
-Benchmarking bench_alloc_engine_solve/100: Collecting 100 samples in estimated 5.1671 s (900 iterations)
-Benchmarking bench_alloc_engine_solve/100: Analyzing
-bench_alloc_engine_solve/100
-                        time:   [10.800 ms 11.809 ms 12.945 ms]
-                        change: [+151.10% +173.40% +197.94%] (p = 0.00 < 0.05)
-                        Performance has regressed.
-Found 4 outliers among 100 measurements (4.00%)
-  2 (2.00%) high mild
-  2 (2.00%) high severe
-Benchmarking bench_alloc_engine_solve/120x24
-Benchmarking bench_alloc_engine_solve/120x24: Warming up for 3.0000 s
-Benchmarking bench_alloc_engine_solve/120x24: Collecting 100 samples in estimated 5.5706 s (500 iterations)
-Benchmarking bench_alloc_engine_solve/120x24: Analyzing
-bench_alloc_engine_solve/120x24
-                        time:   [10.182 ms 10.375 ms 10.577 ms]
-                        change: [−65.471% −58.643% −49.175%] (p = 0.00 < 0.05)
+                        time:   [1.2885 ms 1.3123 ms 1.3375 ms]
+                        change: [−46.547% −43.828% −41.070%] (p = 0.00 < 0.05)
                         Performance has improved.
 Found 7 outliers among 100 measurements (7.00%)
   6 (6.00%) high mild
   1 (1.00%) high severe
+Benchmarking bench_alloc_engine_solve/100
+Benchmarking bench_alloc_engine_solve/100: Warming up for 3.0000 s
+Benchmarking bench_alloc_engine_solve/100: Collecting 100 samples in estimated 5.3610 s (1300 iterations)
+Benchmarking bench_alloc_engine_solve/100: Analyzing
+bench_alloc_engine_solve/100
+                        time:   [3.8371 ms 3.8925 ms 3.9511 ms]
+                        change: [−27.887% −25.169% −22.312%] (p = 0.00 < 0.05)
+                        Performance has improved.
+Found 3 outliers among 100 measurements (3.00%)
+  3 (3.00%) high mild
+Benchmarking bench_alloc_engine_solve/120x24
+Benchmarking bench_alloc_engine_solve/120x24: Warming up for 3.0000 s
+Benchmarking bench_alloc_engine_solve/120x24: Collecting 100 samples in estimated 5.2979 s (500 iterations)
+Benchmarking bench_alloc_engine_solve/120x24: Analyzing
+bench_alloc_engine_solve/120x24
+                        time:   [11.734 ms 12.087 ms 12.449 ms]
+                        change: [+4.8246% +8.9884% +13.170%] (p = 0.00 < 0.05)
+                        Performance has regressed.
+Found 1 outliers among 100 measurements (1.00%)
+  1 (1.00%) high mild
 
-GATE bench_alloc_engine_solve/10 n=1000 p50=0.058 p99=0.124 p999=0.154 peak_mb=- allocs_per_iter=- PASS
-GATE bench_alloc_engine_solve/50 n=1000 p50=1.353 p99=2.685 p999=2.837 peak_mb=- allocs_per_iter=- PASS
-GATE bench_alloc_engine_solve/100 n=1000 p50=4.265 p99=8.714 p999=11.137 peak_mb=9.96 allocs_per_iter=1 PASS
-GATE bench_alloc_engine_solve/120x24 n=1000 p50=9.521 p99=16.307 p999=19.377 peak_mb=- allocs_per_iter=- FAIL
+GATE bench_alloc_engine_solve/10 n=1000 p50=0.063 p99=0.108 p999=0.145 peak_mb=- allocs_per_iter=- PASS
+GATE bench_alloc_engine_solve/50 n=1000 p50=1.637 p99=3.161 p999=4.085 peak_mb=- allocs_per_iter=- PASS
+GATE bench_alloc_engine_solve/100 n=1000 p50=5.724 p99=9.904 p999=13.953 peak_mb=9.96 allocs_per_iter=1 FAIL
+GATE bench_alloc_engine_solve/120x24 n=1000 p50=11.795 p99=20.426 p999=22.489 peak_mb=- allocs_per_iter=- PASS
+  G7 gate: p99 and p99.9 <= 50.000 ms; p50 recorded, not gated
 error: bench failed, to rerun pass `-p toolaah-alloc-engine --bench solve_100`
 
 Caused by:
   process didn't exit successfully: `/home/dipen/.cargo-target/156/release/build/toolaah-alloc-engine/8db9a97e13fc3e0f/out/solve_100-8db9a97e13fc3e0f --bench` (exit status: 1)
 exit: 1
+load after run: 6.30 14.16 18.11
+
+## Earlier Windows-host runs this round (same checkout 6cc072d, exclusive perf slot; GATE lines only)
+### earlier run 1: load before 9.99 10.80 14.91 -> exit 1
+GATE bench_alloc_engine_solve/10 n=1000 p50=0.059 p99=0.103 p999=0.149 peak_mb=- allocs_per_iter=- PASS
+GATE bench_alloc_engine_solve/50 n=1000 p50=1.474 p99=2.594 p999=2.787 peak_mb=- allocs_per_iter=- PASS
+GATE bench_alloc_engine_solve/100 n=1000 p50=5.089 p99=9.606 p999=11.318 peak_mb=9.96 allocs_per_iter=1 FAIL
+GATE bench_alloc_engine_solve/120x24 n=1000 p50=10.934 p99=19.226 p999=23.252 peak_mb=- allocs_per_iter=- PASS
+  G7 gate: p99 and p99.9 <= 50.000 ms; p50 recorded, not gated
+### earlier run 2: load before 6.22 11.73 14.52 -> exit 1
+GATE bench_alloc_engine_solve/10 n=1000 p50=0.059 p99=0.120 p999=0.158 peak_mb=- allocs_per_iter=- PASS
+GATE bench_alloc_engine_solve/50 n=1000 p50=1.385 p99=2.783 p999=3.246 peak_mb=- allocs_per_iter=- PASS
+GATE bench_alloc_engine_solve/100 n=1000 p50=5.016 p99=9.664 p999=13.075 peak_mb=9.96 allocs_per_iter=1 FAIL
+GATE bench_alloc_engine_solve/120x24 n=1000 p50=10.424 p99=17.409 p999=20.944 peak_mb=- allocs_per_iter=- PASS
+  G7 gate: p99 and p99.9 <= 50.000 ms; p50 recorded, not gated
+
+All three Windows-host runs miss only the /100 row p50 (5.089, 5.016, 5.724 ms against 5 ms). See defects.md D5.
