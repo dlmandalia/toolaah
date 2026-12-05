@@ -11,10 +11,14 @@ export interface PostBannerProps {
 /** The banners in order: unhanded > 60 s, SEND_UNKNOWN, HELD; a count of 0 shows none. */
 function banners(a: Alerts): string[] {
   const out: string[] = [];
-  if (a.unhanded_60s > 0) out.push(`${a.unhanded_60s} booking posts not handed to WhatsApp for over 60 s`);
-  if (a.send_unknown > 0) out.push(`${a.send_unknown} booking posts in SEND_UNKNOWN: check the LKS group`);
-  if (a.held > 0) out.push(`${a.held} booking posts held (oldest ${a.oldest_age_s} s)`);
+  if (a.unhanded_60s > 0) out.push(`${posts(a.unhanded_60s)} not handed to WhatsApp for over 60 s`);
+  if (a.send_unknown > 0) out.push(`${posts(a.send_unknown)} in SEND_UNKNOWN: check the LKS group`);
+  if (a.held > 0) out.push(`${posts(a.held)} held (oldest ${a.oldest_age_s} s)`);
   return out;
+}
+
+function posts(n: number): string {
+  return n === 1 ? "1 booking post" : `${n} booking posts`;
 }
 
 export function PostBanner({ client }: PostBannerProps) {

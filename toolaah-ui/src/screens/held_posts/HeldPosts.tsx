@@ -185,7 +185,8 @@ export function HeldPosts({ client }: HeldPostsProps) {
       <article className="panel">
         <p className="eyebrow">Booking posts</p>
         <h2>Held posts</h2>
-        {listError && <ErrorState error={listError} />}
+        {rows === null && listError === null && <p role="status">Loading…</p>}
+        {listError && <ErrorState error={listError} onRetry={() => void load()} />}
         {rows !== null && rows.length === 0 && <p className="empty">No held booking posts</p>}
         {rows?.map((row) => (
           <div className="row" role="group" aria-label={`Booking post ${row.id}`} key={row.id}>
