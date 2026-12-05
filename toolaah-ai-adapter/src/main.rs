@@ -2,9 +2,12 @@
 //! bind `0.0.0.0:<port>`, serve until SIGTERM (unix) or ctrl-c, exit 0.
 //! Exit 2 on usage, config, prompts or bind errors, with one stderr line.
 //!
-//! The chain runs the `openai`, `claude` and `local` steps (CR-054), all filled
-//! from `--prompts <dir>` (default `prompts`). Their values are in-container
-//! constants: site.toml has no keys for them yet.
+//! The chain runs the `openai:gpt-6-luna`, `claude` and `local` steps (CR-054),
+//! all filled from `--prompts <dir>` (default `prompts`). Their values are
+//! in-container constants: site.toml has no keys for them yet. The
+//! `openai:gpt-6-luna` step is the Codex CLI on the ChatGPT subscription
+//! (CR-057); its helpers are warmed in the background at start-up, outside any
+//! window, and a failed warm-up is one stderr line.
 #![forbid(unsafe_code)]
 #![deny(
     clippy::unwrap_used,
@@ -23,18 +26,15 @@ use std::sync::Arc;
 use tokio::net::TcpListener;
 use toolaah_ai_adapter::chain::{ChainAdapter, ChainProvider, FilePrompts, PromptSource};
 use toolaah_ai_adapter::claude::{self, ClaudeChainStep, ClaudeProvider, CliLauncher};
+use toolaah_ai_adapter::codex::{self, CodexChainStep, CodexProvider};
 use toolaah_ai_adapter::local::{self, LocalChainStep, LocalConfig, LocalProvider};
-use toolaah_ai_adapter::openai::{
-    self, OpenAiChainStep, OpenAiConfig, OpenAiProvider, PlainHttpTransport,
-};
 use toolaah_clock::{Clock, SystemClock};
 
 const ME: &str = "toolaah-ai-adapter";
 const USAGE: &str = "usage: toolaah-ai-adapter [--config <site.toml>] [--prompts <dir>]";
 const DEFAULT_CONFIG: &str = "/etc/toolaah/site.toml";
 const DEFAULT_PROMPTS: &str = "prompts";
-/// The mounted `openai_key` secret (03-hld-deploy line 21; ADR-008/014).
-const OPENAI_KEY_FILE: &str = "/run/secrets/openai_key";
+const CODEX_PROGRAM: &str = "codex";
 const CLAUDE_PROGRAM: &str = "claude";
 const CLAUDE_MODEL: &str = "haiku";
 /// `toolaah-qwen` in `deploy/compose.yaml`.
@@ -117,13 +117,13 @@ fn providers(
     clock: &Arc<dyn Clock>,
     prompts: &Arc<dyn PromptSource>,
 ) -> HashMap<String, Arc<dyn ChainProvider>> {
-    let openai = OpenAiProvider::new(
-        Arc::new(PlainHttpTransport),
-        clock.clone(),
-        OpenAiConfig {
-            key_file: PathBuf::from(OPENAI_KEY_FILE),
-        },
-    );
+    let codex = CodexProvider::new(clock.clone(), PathBuf::from(CODEX_PROGRAM));
+    let warm = codex.clone();
+    tokio::spawn(async move {
+        if let Err(f) = warm.warm().await {
+            eprintln!("{ME}: {} warm-up: {f}", codex::PROVIDER_NAME);
+        }
+    });
     let claude = ClaudeProvider::new(
         clock.clone(),
         PathBuf::from(CLAUDE_PROGRAM),
@@ -139,8 +139,8 @@ fn providers(
     );
     let steps: [(&str, Arc<dyn ChainProvider>); 3] = [
         (
-            openai::PROVIDER_ID,
-            Arc::new(OpenAiChainStep::new(Arc::new(openai), prompts.clone())),
+            codex::PROVIDER_NAME,
+            Arc::new(CodexChainStep::new(codex, prompts.clone())),
         ),
         (
             claude::PROVIDER_NAME,
