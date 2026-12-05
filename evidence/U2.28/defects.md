@@ -6,8 +6,9 @@ and no `crates/toolaah-notes/**` edit. Each item below needs a file this unit do
 
 - **(a) Router mount.** app.rs must merge `wire::notes::router()` into the served router; owner merger/U2.01.
   `app.rs` serves `toolaah_api::router::router` only, and `StateBuilder` has no router hook. The router is
-  `Router<AppState>`, so the mount is `.merge(wire::notes::router())` before `.with_state(state)`, inside the
-  `toolaah_api::edge::wrap` stack.
+  `Router<AppState>`, so the mount is `.merge(wire::notes::router(auth))` before `.with_state(state)`, inside the
+  `toolaah_api::edge::wrap` stack, where `auth` is the app's bridge `BridgeAuth` (the same one `wire::contacts`
+  and `wire::outbound` get).
 - **(b) D1': `postgres` feature not enabled in core-bin (CR-051 D1 is half done).** `crates/toolaah-core-bin/Cargo.toml`
   has `toolaah-notes = { workspace = true }` with no `features = ["postgres"]`. `toolaah_notes::store` is
   `#![cfg(feature = "postgres")]`, so core-bin cannot name `PgNoteStore`, `PgSettleStore` or `TradeCutter`
@@ -32,3 +33,6 @@ and no `crates/toolaah-notes/**` edit. Each item below needs a file this unit do
   does not pass it on (paths/notes.yaml says so). Storing it needs a ports change (U2.37 / ports CR).
 - **(g) Not done at this edge.** `Idempotent-Replay` and the `save` / `read` deadline classes come from the
   idempotency and edge layers once the router is mounted (a); the handlers do not repeat them.
+- **(h) Bridge bearer on older routes.** The round-3 security review found that `toolaah-api` `routes/trades.rs`,
+  `alloc.rs` and others accept `X-Source: wa` without checking the bridge bearer. This gap is pre-existing and
+  outside this unit; the notes write routes now check it (`contacts::authorize`). Owner: a toolaah-api CR.

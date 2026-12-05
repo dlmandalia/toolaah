@@ -31,3 +31,14 @@ test r#gen::codegen_fixtures::fixtures_match_openapi ... ok
 test notes_routes_against_mock ... ok
 toolaah checks passed
 exit: 0
+
+# Round 4 Linux run: 2026-12-05T13:24:01Z; head: cf10f0d
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 GNU/Linux (Ubuntu 24.04.4 LTS, WSL2)
+$ cargo nextest run -p toolaah-core-bin -E 'binary(wire_notes)'
+        PASS [   0.009s] (1/2) toolaah-core-bin::wire_notes notes_writes_need_bridge_bearer_for_wa
+        PASS [   0.014s] (2/2) toolaah-core-bin::wire_notes notes_routes_against_mock
+     Summary [   0.014s] 2 tests run: 2 passed, 0 skipped
+exit: 0
+$ cargo clippy -p toolaah-core-bin --all-targets -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 6.56s
+exit: 0

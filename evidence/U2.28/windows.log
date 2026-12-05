@@ -21,3 +21,13 @@ $ cargo nextest run -p toolaah-core-bin -E 'binary(wire_notes)'
 ────────────
      Summary [   0.022s] 1 test run: 1 passed, 0 skipped
 exit: 0
+
+# Round 4 Windows run: 2026-12-05T13:24:12Z; head: cf10f0d
+> [Environment]::OSVersion.VersionString
+Microsoft Windows NT 10.0.26300.0
+os (WSL2 run on the Windows host): Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 GNU/Linux; worktree C:\toolaah-wt\151-u2-28-m25-notes
+$ cargo nextest run -p toolaah-core-bin -E 'binary(wire_notes)'
+        PASS [   0.012s] (1/2) toolaah-core-bin::wire_notes notes_writes_need_bridge_bearer_for_wa
+        PASS [   0.015s] (2/2) toolaah-core-bin::wire_notes notes_routes_against_mock
+     Summary [   0.016s] 2 tests run: 2 passed, 0 skipped
+exit: 0
