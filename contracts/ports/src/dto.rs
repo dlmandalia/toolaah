@@ -842,9 +842,12 @@ impl PlanLine {
 pub struct SolveInput {
     /// Candidate trades (sql/0003 `trade`).
     pub trades: Vec<SolveTrade>,
-    /// Free bars, at most 100 (sql/0003 `bar`; 04-lld/01-budgets-pure M11).
+    /// Every bar the solve may use, at most 100: the free bars and also every bar named in
+    /// `pins` (sql/0003 `bar`; 04-lld/01-budgets-pure M11).
     pub bars: Vec<SolveBar>,
-    /// Pinned allocations to keep (sql/0003 `allocation.pinned`; FR-84).
+    /// Pinned allocations to keep. Each pin's bar must appear in `bars` exactly once with
+    /// weight above zero; a pin whose bar is missing from `bars` is dropped, not kept
+    /// (sql/0003 `allocation.pinned`; FR-84).
     pub pins: Vec<PlanLine>,
 }
 
