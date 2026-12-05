@@ -43,3 +43,8 @@ toolaah-notes = { workspace = true }
 toolaah-ports = { workspace = true, features = ["mock"] }
 async-trait = { workspace = true }
 mockall = { workspace = true }
+
+[features]
+default = []
+gowa-prod = []
+fake-transport = []
