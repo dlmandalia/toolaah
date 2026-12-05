@@ -7,6 +7,7 @@
   post:
     operationId: qtyCutTrade
     summary: Cut a trade's qty and open the settle_prem ask.
+    security: [{bridgeBearer: []}, {}]
     description: >-
       Opens a `settle_prem` ask in the group (FR-126); the settlement and the CN/DN come only from the
       group's confirm. The route writes nothing itself (0 business writes, FR-5). A UI cut has no cut msg id;
@@ -56,6 +57,8 @@
                     q_no:
                       type: string
                       description: Ask number, e.g. `Q-012`.
+      '401':
+        $ref: '../core-v1.yaml#/components/responses/UNAUTHORIZED'
       '404':
         $ref: '../core-v1.yaml#/components/responses/NOT_FOUND'
       '409':
@@ -376,6 +379,7 @@
   patch:
     operationId: editNote
     summary: Edit a note as a new `-Rn` revision.
+    security: [{bridgeBearer: []}, {}]
     description: >-
       The If-Match note is SUPERSEDED and a new ISSUED `-Rn` row is inserted; money fields never change after
       ISSUED. A stale version or a note that is not ISSUED is 409 / 2001.
@@ -468,6 +472,8 @@
                 status:
                   type: string
                   enum: [ISSUED, SUPERSEDED, CANCELLED]
+      '401':
+        $ref: '../core-v1.yaml#/components/responses/UNAUTHORIZED'
       '404':
         $ref: '../core-v1.yaml#/components/responses/NOT_FOUND'
       '409':
@@ -486,6 +492,7 @@
   post:
     operationId: cancelNote
     summary: Cancel a note and burn its number.
+    security: [{bridgeBearer: []}, {}]
     description: >-
       The If-Match note is SUPERSEDED and a CANCELLED reversal row is inserted; the number `n` (all revs) is
       burned and never reused. A stale version or a note that is not ISSUED is 409 / 2001. An optional `reason`
@@ -576,6 +583,8 @@
                 status:
                   type: string
                   enum: [ISSUED, SUPERSEDED, CANCELLED]
+      '401':
+        $ref: '../core-v1.yaml#/components/responses/UNAUTHORIZED'
       '404':
         $ref: '../core-v1.yaml#/components/responses/NOT_FOUND'
       '409':
