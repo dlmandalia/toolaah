@@ -1,0 +1,31 @@
+STUB RUN (no VPS, no B2)
+date: 2026-12-04T19:38:41Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 GNU/Linux / Ubuntu 24.04.4 LTS (WSL2)
+bash: GNU bash, version 5.2.21(1)-release (x86_64-pc-linux-gnu)
+tools: no pgbackrest, no postgres, no network (stub pgbackrest, psql, pg_isready, sleep in mktemp -d dirs)
+checkout: 7724438 (factory/147-u2-24-m34-b2), before ops/backup-run/run.sh existed
+
+# test.sh, stubs and fixtures written first; run.sh does not exist yet.
+$ ls ops/backup-run/run.sh
+ls: cannot access 'ops/backup-run/run.sh': No such file or directory
+
+$ bash ops/backup-run/test.sh
+  exit 127: bash: /mnt/c/toolaah-wt/147-u2-24-m34-b2/ops/backup-run/run.sh: No such file or directory
+FAIL b2_backup_run_pgbackrest_from_the_vps_smoke
+  exit 127: bash: /mnt/c/toolaah-wt/147-u2-24-m34-b2/ops/backup-run/run.sh: No such file or directory
+FAIL AT-NFR-6-a
+  message does not name backup-standby=y: bash: /mnt/c/toolaah-wt/147-u2-24-m34-b2/ops/backup-run/run.sh: No such file or directory
+FAIL AT-NFR-8-a
+  exit 127: bash: /mnt/c/toolaah-wt/147-u2-24-m34-b2/ops/backup-run/run.sh: No such file or directory
+FAIL AT-NFR-10-a
+  message does not name <tmp>/t.u4RnKw/secrets/b2_key_id
+FAIL missing_secret_refused
+  message does not name <tmp>/t.P5sPC6/nope
+FAIL missing_config_refused
+PASS standby_not_up_refused
+  stderr lacks FAIL full exit=37
+FAIL stop_on_failure
+  exit 127: bash: /mnt/c/toolaah-wt/147-u2-24-m34-b2/ops/backup-run/run.sh: No such file or directory
+FAIL step_selection
+8 test(s) failed
+exit=1

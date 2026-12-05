@@ -231,7 +231,7 @@ fn read(path: &Path) -> String {
 
 const HOOK_FILE: &str = "crates/toolaah-delivery/src/extra_short/closed_short_stamp.rs";
 const HOOK_TESTS_DIR: &str = "crates/toolaah-delivery/tests/extra_short/";
-// U2.56 is the designed caller (ruling 2026-12-04 23:40 IST).
+// CR-055: U2.56 is the designed caller of the settle hook (LLD; ruling 2026-12-05).
 const HOOK_CALLER_DIRS: [&str; 2] = [
     "crates/toolaah-delivery/src/carry_settle_ask/",
     "crates/toolaah-delivery/tests/carry_settle_ask/",

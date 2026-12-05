@@ -8,6 +8,8 @@ is no native Windows PostgreSQL.
 |---|---|
 | `check.sh` | Read-only standby check. Prints one `PASS`/`FAIL`/`FLAG`/`INFO` line per check and writes `gvps.json`. |
 | `tests/run.sh` | Tests for `check.sh` and `deploy/site/vps/`, with stub `psql`, `pg_test_fsync`, `tailscale` and `uname`. No VPS needed. |
+| `gpc-probe.py` | G-PC probe: an isolated PG16 primary + sync standby in containers on the PC, real timings, full teardown. Writes `gpc.json`. |
+| `tests/gpc_json.sh` | Safety checks for the committed `evidence/U2.15/gpc.json`, and that no `gvps.json` is tracked. Never runs the probe. |
 | `.gitattributes` | Keeps LF line endings so the scripts run from a Windows checkout through `wsl`. |
 
 ## Choosing the VPS host
@@ -100,11 +102,43 @@ Copy the filled file to `evidence/U2.15/gvps.json` and commit it in a later comm
 real VPS run. The factory never commits a `gvps.json`: U2.14 and U2.15 do not merge until G-VPS
 passes.
 
+## G-PC (isolated) and G-VPS (deferred)
+
+G-VPS is deferred: there is no same-city VPS host yet, and no tailnet or keys for one. G-PC, an
+isolated probe on prediator, replaces the pre-merge G-VPS probe until then.
+
+```bash
+python3 ops/standby/gpc-probe.py <out.json>
+```
+
+It needs docker and a local `postgres:16` image. It checks the image with `docker image inspect`
+before it creates anything and never pulls it (`image_pulled: false` in the output).
+
+Isolation:
+
+- It creates only `gpc-*` resources labelled `toolaah.gpc=<ts>`: its own network, its own two
+  volumes, and one port bound to 127.0.0.1 only.
+- It tears everything down at the end and writes a leftover check into the JSON (`teardown`,
+  `torn_down_clean`).
+- It touches no other containers, volumes, networks or ports.
+
+What it proves: a sync standby streaming from the primary, and fsync p99, loopback RTT p99 and
+commit latency, idle and under load.
+
+What it does not prove: a same-city VPS, a direct tailnet path, the production toolaah images or
+real data.
+
+The committed result, `evidence/U2.15/gpc.json`, is `g_pc_pass: false`: fsync p99 was over 10 ms on
+a host saturated by the build factory. It is kept unchanged as real evidence. A re-run on a quiet
+host is part of G7/G8; `g_pc_pass` must be `true` from a run on a quiet host before go-live.
+
 ## Tests
 
 ```bash
 bash ops/standby/tests/run.sh
 # from Windows:  wsl -d Ubuntu -- bash -lc "bash ops/standby/tests/run.sh"
+bash ops/standby/tests/gpc_json.sh
+# from Windows:  wsl -d Ubuntu -- bash -lc "bash ops/standby/tests/gpc_json.sh"
 ```
 
 Needs bash, coreutils, awk and python3 (`tomllib`, `jsonschema`). Not wired into

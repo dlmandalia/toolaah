@@ -1,0 +1,30 @@
+date: 2026-12-04T19:07:27Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+python: Python 3.12.3, jsonschema 4.10.3
+commit: 3e6f9b2 (factory/262-u2-21a-record-owner)
+
+$ git diff --name-status origin/main...HEAD
+M	tests/golden/booking/README.md
+
+$ git diff --name-only origin/main...HEAD -- "tests/golden/**/gc-*.json" "tests/golden/**/seed.toml" | wc -l
+0
+
+$ grep -c "Open questions for the owner" tests/golden/booking/README.md
+0
+
+$ sed -n "/^## Owner rulings/,/^## /p" tests/golden/booking/README.md
+## Owner rulings (Lakshmana 04-12 19:56 IST)
+Decided by Lakshmana for Dipen on 04-12-2026 19:56 IST (issue #435). All five assumptions are accepted as written. No `gc-*.json` or `seed.toml` change was needed.
+1. GC-01f: accepted. `writes: 0`, following `03-hld-channels.md`: a limit order stores nothing. The pending note is not a stored record.
+2. GC-02: accepted. The made-up opener premiums are OK as inputs (no expected price is derived from them).
+3. GC-04b: accepted. The last two Chintamani messages (1@-1000 twice) are merged into one `2 peti -1000`.
+4. GC-04a: accepted. The two Usha trades use the 24-11 and 25-11 dates.
+5. GC-01i: accepted. TDS `21111` is derived as 43,489,500 − 43,468,389.
+
+$ python3 evidence/U2.21/check_corpus.py
+cases: 18 (GC-01a, GC-01b, GC-01c, GC-01d, GC-01e, GC-01f, GC-01g, GC-01h, GC-01i, GC-02a, GC-02b, GC-02c, GC-02d, GC-02e, GC-03a, GC-03b, GC-04a, GC-04b)
+fixtures: 26, ok-outcome schema passes: 26
+index lines: 26, keys matched: 26/26, index = fixture names: True
+cloud-path messages: 12, missing fixtures: 0; distinct bodies: 26
+PASS check_corpus: cases, test ids, fixture keys, schema, index
+exit: 0

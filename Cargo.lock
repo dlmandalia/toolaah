@@ -3858,6 +3858,7 @@ version = "0.1.0"
 dependencies = [
  "async-trait",
  "mockall",
+ "sqlx",
  "tokio",
  "toolaah-clock",
  "toolaah-ports",
@@ -3940,6 +3941,7 @@ dependencies = [
  "toolaah-docs",
  "toolaah-excess",
  "toolaah-idem",
+ "toolaah-notes",
  "toolaah-outbox",
  "toolaah-party",
  "toolaah-ports",
@@ -3972,6 +3974,8 @@ version = "0.1.0"
 dependencies = [
  "async-trait",
  "mockall",
+ "sqlx",
+ "tokio",
  "toolaah-ports",
  "toolaah-types",
 ]
@@ -3982,6 +3986,8 @@ version = "0.1.0"
 dependencies = [
  "async-trait",
  "mockall",
+ "sqlx",
+ "tokio",
  "toolaah-ports",
  "toolaah-types",
 ]
@@ -3993,6 +3999,8 @@ dependencies = [
  "async-trait",
  "mockall",
  "sha2 0.11.2",
+ "sqlx",
+ "tokio",
  "toolaah-ports",
  "toolaah-types",
 ]
@@ -4019,6 +4027,8 @@ dependencies = [
  "arrayvec",
  "async-trait",
  "mockall",
+ "sqlx",
+ "tokio",
  "toolaah-ports",
  "toolaah-types",
 ]
@@ -4079,7 +4089,11 @@ version = "0.1.0"
 dependencies = [
  "async-trait",
  "mockall",
+ "serde_json",
+ "sqlx",
+ "tokio",
  "toolaah-ports",
+ "toolaah-trade",
  "toolaah-types",
 ]
 
@@ -4114,6 +4128,8 @@ version = "0.1.0"
 dependencies = [
  "async-trait",
  "mockall",
+ "sqlx",
+ "tokio",
  "toolaah-ports",
  "toolaah-types",
 ]
@@ -4212,6 +4228,8 @@ dependencies = [
  "async-trait",
  "mockall",
  "smallvec",
+ "sqlx",
+ "tokio",
  "toolaah-ports",
  "toolaah-types",
 ]
@@ -4234,6 +4252,8 @@ dependencies = [
  "async-trait",
  "bumpalo",
  "mockall",
+ "sqlx",
+ "tokio",
  "toolaah-ports",
  "toolaah-types",
 ]
@@ -4248,6 +4268,8 @@ version = "0.1.0"
 dependencies = [
  "async-trait",
  "mockall",
+ "sqlx",
+ "tokio",
  "toolaah-ports",
  "toolaah-types",
 ]

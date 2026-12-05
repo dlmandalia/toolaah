@@ -36,8 +36,15 @@ toolaah-vault = { workspace = true }
 toolaah-delivery = { workspace = true }
 # CR-047 (U2.45 outbound gate)
 toolaah-settings = { workspace = true }
+# CR-051 (U2.28 D1)
+toolaah-notes = { workspace = true }
 
 [dev-dependencies]
 toolaah-ports = { workspace = true, features = ["mock"] }
 async-trait = { workspace = true }
 mockall = { workspace = true }
+
+[features]
+default = []
+gowa-prod = []
+fake-transport = []

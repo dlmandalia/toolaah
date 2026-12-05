@@ -1,0 +1,1266 @@
+date: 2026-12-04T19:53:51Z
+os: Microsoft Windows NT 10.0.26300.0 / Microsoft Windows 11 Home Single Language
+shell: Windows PowerShell 5.1.26100.10068
+
+PS> where.exe cargo
+'\\wsl.localhost\Ubuntu\home\dipen\toolaah-wt\258-u2-00a-m05-postgres'
+CMD.EXE was started with the above path as the current directory.
+UNC paths are not supported.  Defaulting to Windows directory.
+INFO: Could not find files for the given pattern(s).
+
+WINDOWS-GAP: no Rust toolchain on the Windows host; the same commands run in WSL2 from PowerShell (WSL2 counts as the Windows host; as in evidence/U2.00p/windows.log). The DB is the same compose.test.yml db profile at 127.0.0.1:55432.
+
+PS> wsl -- bash -l /tmp/u200a/run.sh /home/dipen/toolaah-wt/258-u2-00a-m05-postgres windows
+date: 2026-12-04T19:53:52Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+rust: rustc 1.100.0 (0ef1bc386 2026-11-09)
+checkout: 07ccd33 (factory/258-u2-00a-m05-postgres), /home/dipen/toolaah-wt/258-u2-00a-m05-postgres
+db: compose.test.yml profile db, toolaah-test-toolaah-postgres-1 Up 26 hours (healthy) 127.0.0.1:55432->5432/tcp
+
+$ cargo build -p toolaah-party
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling toolaah-types v0.1.0 (/home/dipen/toolaah-wt/258-u2-00a-m05-postgres/contracts/types)
+   Compiling toolaah-party v0.1.0 (/home/dipen/toolaah-wt/258-u2-00a-m05-postgres/crates/toolaah-party)
+   Compiling toolaah-clock v0.1.0 (/home/dipen/toolaah-wt/258-u2-00a-m05-postgres/contracts/clock)
+   Compiling smallvec v1.16.6
+   Compiling syn v3.0.10
+   Compiling async-trait v0.1.92
+   Compiling toolaah-ports v0.1.0 (/home/dipen/toolaah-wt/258-u2-00a-m05-postgres/contracts/ports)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 5.12s
+exit: 0
+
+# no-feature run: TOOLAAH_TEST_DB_URL unset, the pg binary compiles to nothing
+$ env -u TOOLAAH_TEST_DB_URL cargo nextest run -p toolaah-party
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+   Compiling libc v0.2.191
+   Compiling cfg-if v1.0.5
+   Compiling predicates-core v1.0.10
+   Compiling mockall_derive v0.15.0
+   Compiling anstyle v1.0.14
+   Compiling futures-core v0.3.34
+   Compiling parking_lot_core v0.9.12
+   Compiling termtree v0.5.1
+   Compiling mockall v0.15.0
+   Compiling scopeguard v1.2.0
+   Compiling downcast v0.11.0
+   Compiling bytes v1.12.2
+   Compiling pin-project-lite v0.2.18
+   Compiling syn v3.0.10
+   Compiling syn v2.0.119
+   Compiling lock_api v0.4.14
+   Compiling fragile v2.1.0
+   Compiling predicates-tree v1.0.13
+   Compiling predicates v3.1.4
+   Compiling errno v0.3.15
+   Compiling socket2 v0.6.5
+   Compiling mio v1.2.5
+   Compiling signal-hook-registry v1.4.8
+   Compiling parking_lot v0.12.5
+   Compiling async-trait v0.1.92
+   Compiling tokio-macros v2.7.2
+   Compiling tokio v1.54.1
+   Compiling toolaah-ports v0.1.0 (/home/dipen/toolaah-wt/258-u2-00a-m05-postgres/contracts/ports)
+   Compiling toolaah-party v0.1.0 (/home/dipen/toolaah-wt/258-u2-00a-m05-postgres/crates/toolaah-party)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 28.71s
+────────────
+ Nextest run ID 856d630e-5fed-474f-b4e6-af83eebc7700 with nextest profile: default
+    Starting 40 tests across 7 binaries
+        PASS [   0.021s] ( 1/40) toolaah-party::jid_lookup jid_lookup_one_hit_in_lks_group_is_own_party_r11b
+        PASS [   0.021s] ( 2/40) toolaah-party::jid_lookup jid_lookup_sql_has_no_row_lock_clause
+        PASS [   0.026s] ( 3/40) toolaah-party::contacts errors::contacts_add_one_blank_field_names_only_it
+        PASS [   0.026s] ( 4/40) toolaah-party::jid_lookup jid_lookup_one_hit_is_that_party
+        PASS [   0.026s] ( 5/40) toolaah-party::contacts fr_74::contacts_add_trims_fields_and_compares_numbers_as_given
+        PASS [   0.027s] ( 6/40) toolaah-party::jid_lookup jid_lookup_reader_error_passes_through_without_audit
+        PASS [   0.027s] ( 7/40) toolaah-party::jid_lookup jid_lookup_unparsable_sender_counts_as_zero_hits
+        PASS [   0.027s] ( 8/40) toolaah-party::jid_lookup jid_lookup_two_or_more_hits_is_2027_even_in_lks_group
+        PASS [   0.027s] ( 9/40) toolaah-party::contacts errors::contacts_set_nickname_blank_validation_zero_writes
+        PASS [   0.027s] (10/40) toolaah-party::contacts fr_74::party_contact_unique_party_id_number_shared_ok
+        PASS [   0.027s] (11/40) toolaah-party::jid_lookup jid_lookup_reads_only_through_the_supplied_reader
+        PASS [   0.027s] (12/40) toolaah-party::contacts errors::contacts_store_errors_pass_through
+        PASS [   0.028s] (13/40) toolaah-party::contacts fr_74::contacts_set_nickname_and_remove
+        PASS [   0.029s] (14/40) toolaah-party::jid_lookup jid_lookup_zero_hits_elsewhere_is_2027_with_one_audit
+        PASS [   0.029s] (15/40) toolaah-party::contacts errors::contacts_add_blank_fields_validation_zero_writes
+        PASS [   0.030s] (16/40) toolaah-party::jid_lookup jid_lookup_normalize_strips_server_and_device
+        PASS [   0.017s] (17/40) toolaah-party::jid_lookup jid_lookup_zero_hits_in_lks_group_is_all_parties
+        PASS [   0.017s] (18/40) toolaah-party::numbers_alias numbers_alias::at_fr_74_a
+        PASS [   0.011s] (19/40) toolaah-party::numbers_alias numbers_alias::numbers_alias_implements_port_against_mock
+        PASS [   0.011s] (20/40) toolaah-party::send_switch at_fr_132::send_switch_at_fr_132_a
+        PASS [   0.012s] (21/40) toolaah-party::send_switch at_fr_132::send_switch_at_fr_132_b
+        PASS [   0.012s] (22/40) toolaah-party::party_service port::party_service_implements_port_against_mock
+        PASS [   0.016s] (23/40) toolaah-party::numbers_alias numbers_alias::numbers_alias_matcher_normalises_input
+        PASS [   0.015s] (24/40) toolaah-party::party_service at_fr_105::party_service_at_fr_105_a
+        PASS [   0.016s] (25/40) toolaah-party::numbers_alias numbers_alias::numbers_alias_errors_typed_zero_writes
+        PASS [   0.016s] (26/40) toolaah-party::numbers_alias numbers_alias::numbers_alias_matcher_implements_port
+        PASS [   0.016s] (27/40) toolaah-party::numbers_alias numbers_alias::numbers_alias_matcher_two_parties_ambiguous
+        PASS [   0.017s] (28/40) toolaah-party::party_service errors::party_service_errors_typed_zero_writes
+        PASS [   0.010s] (29/40) toolaah-party::send_switch default_off::send_switch_default_for_is_off_v1
+        PASS [   0.012s] (30/40) toolaah-party::send_switch default_off::send_switch_get_store_error_passes_through
+        PASS [   0.022s] (31/40) toolaah-party::party_service at_fr_4::party_service_at_fr_4_a
+        PASS [   0.023s] (32/40) toolaah-party::numbers_alias numbers_alias::numbers_alias_matcher_unknown_and_empty_none
+        PASS [   0.016s] (33/40) toolaah-party::send_switch default_off::party_send_switch_default_off_never_auto_on
+        PASS [   0.011s] (34/40) toolaah-party::send_switch default_off::send_switch_may_send_true_only_for_on_row
+        PASS [   0.011s] (35/40) toolaah-party::send_switch flip::send_switch_flip_bumps_version
+        PASS [   0.024s] (36/40) toolaah-party::numbers_alias numbers_alias::numbers_alias_normalise_number_rules
+        PASS [   0.026s] (37/40) toolaah-party::numbers_alias numbers_alias::numbers_alias_matcher_duplicate_same_party_one_hit
+        PASS [   0.013s] (38/40) toolaah-party::send_switch flip::send_switch_insert_stale_is_version_stale
+        PASS [   0.012s] (39/40) toolaah-party::send_switch flip::send_switch_version_overflow_is_internal
+        PASS [   0.019s] (40/40) toolaah-party::send_switch flip::send_switch_set_store_errors_pass_through
+────────────
+     Summary [   0.068s] 40 tests run: 40 passed, 0 skipped
+exit: 0
+
+$ cargo clippy -p toolaah-party -- -D warnings
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+    Checking toolaah-types v0.1.0 (/home/dipen/toolaah-wt/258-u2-00a-m05-postgres/contracts/types)
+    Checking toolaah-clock v0.1.0 (/home/dipen/toolaah-wt/258-u2-00a-m05-postgres/contracts/clock)
+   Compiling toolaah-party v0.1.0 (/home/dipen/toolaah-wt/258-u2-00a-m05-postgres/crates/toolaah-party)
+    Checking smallvec v1.16.6
+    Checking toolaah-ports v0.1.0 (/home/dipen/toolaah-wt/258-u2-00a-m05-postgres/contracts/ports)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.43s
+exit: 0
+
+$ cargo clippy -p toolaah-party --features postgres -- -D warnings
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+    Checking stable_deref_trait v1.2.1
+    Checking cfg-if v1.0.5
+    Checking typenum v1.20.1
+    Checking smallvec v1.16.6
+    Checking writeable v0.6.4
+    Checking utf_types v1.0.0
+    Checking litemap v0.8.3
+   Compiling icu_normalizer_data v2.4.0
+    Checking cmov v0.5.4
+   Compiling icu_properties_data v2.4.0
+    Checking pin-project-lite v0.2.18
+    Checking futures-core v0.3.34
+   Compiling crossbeam-utils v0.8.23
+   Compiling syn v3.0.10
+    Checking libc v0.2.191
+   Compiling autocfg v1.5.1
+    Checking scopeguard v1.2.0
+    Checking cpufeatures v0.3.1
+    Checking equivalent v1.0.3
+   Compiling syn v2.0.119
+    Checking lock_api v0.4.14
+    Checking once_cell v1.21.4
+    Checking rand_core v0.10.1
+    Checking allocator-api2 v0.2.22
+   Compiling thiserror v2.0.21
+    Checking ctutils v0.4.8
+    Checking bytes v1.12.2
+    Checking percent-encoding v2.3.2
+    Checking utf8_iter v1.1.0
+    Checking futures-sink v0.3.34
+   Compiling getrandom v0.4.3
+    Checking foldhash v0.2.0
+    Checking form_urlencoded v1.2.3
+    Checking tracing-core v0.1.36
+    Checking futures-task v0.3.34
+    Checking slab v0.4.12
+    Checking memchr v2.8.3
+   Compiling num-traits v0.2.19
+    Checking hashbrown v0.16.1
+    Checking hashbrown v0.17.2
+    Checking tinyvec v1.13.3
+    Checking futures-io v0.3.34
+    Checking parking v2.2.1
+    Checking log v0.4.35
+    Checking crc-catalog v2.5.0
+    Checking event-listener v5.4.2
+    Checking unicode-normalization v0.1.26
+    Checking chacha20 v0.10.2
+    Checking futures-util v0.3.34
+    Checking unicode-properties v0.1.5
+    Checking crc v3.4.0
+    Checking indexmap v2.14.2
+    Checking base64 v0.22.1
+    Checking unicode-bidi v0.3.18
+    Checking hybrid-array v0.4.15
+    Checking hashlink v0.11.1
+    Checking socket2 v0.6.5
+    Checking parking_lot_core v0.9.12
+    Checking mio v1.2.5
+    Checking either v1.19.0
+    Checking crossbeam-queue v0.3.14
+    Checking whoami v2.1.3
+    Checking rand v0.10.4
+    Checking parking_lot v0.12.5
+    Checking futures-channel v0.3.34
+    Checking itoa v1.0.19
+    Checking dotenvy v0.15.7
+    Checking bitflags v2.13.2
+    Checking stringprep v0.1.5
+    Checking hex v0.4.3
+    Checking tokio v1.54.1
+    Checking byteorder v1.5.0
+    Checking futures-intrusive v0.5.0
+   Compiling toolaah-party v0.1.0 (/home/dipen/toolaah-wt/258-u2-00a-m05-postgres/crates/toolaah-party)
+    Checking crypto-common v0.2.2
+    Checking block-buffer v0.12.1
+    Checking atoi v2.0.0
+    Checking digest v0.11.3
+    Checking sha2 v0.11.2
+    Checking hmac v0.13.0
+    Checking md-5 v0.11.0
+    Checking hkdf v0.13.0
+   Compiling tracing-attributes v0.1.31
+   Compiling synstructure v0.14.0
+   Compiling zerofrom-derive v0.1.8
+   Compiling yoke-derive v0.8.4
+   Compiling zerovec-derive v0.11.7
+   Compiling displaydoc v0.2.7
+   Compiling thiserror-impl v2.0.21
+   Compiling async-trait v0.1.92
+    Checking tokio-stream v0.1.19
+    Checking tracing v0.1.44
+    Checking toolaah-ports v0.1.0 (/home/dipen/toolaah-wt/258-u2-00a-m05-postgres/contracts/ports)
+    Checking zerofrom v0.1.8
+    Checking yoke v0.8.4
+    Checking zerovec v0.11.9
+    Checking zerotrie v0.2.5
+    Checking tinystr v0.8.5
+    Checking potential_utf v0.1.6
+    Checking icu_collections v2.4.0
+    Checking icu_locale_core v2.4.0
+    Checking icu_provider v2.4.0
+    Checking icu_normalizer v2.4.0
+    Checking icu_properties v2.4.0
+    Checking idna_adapter v1.2.2
+    Checking idna v1.1.0
+    Checking url v2.5.9
+    Checking sqlx-core v0.9.1
+    Checking sqlx-postgres v0.9.1
+    Checking sqlx v0.9.1
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 25.10s
+exit: 0
+
+$ cargo clippy -p toolaah-party --features postgres --all-targets -- -D warnings
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+   Compiling syn v2.0.119
+    Checking errno v0.3.15
+   Compiling tokio-macros v2.7.2
+    Checking predicates-core v1.0.10
+    Checking anstyle v1.0.14
+    Checking termtree v0.5.1
+   Compiling cfg-if v1.0.5
+    Checking fragile v2.1.0
+    Checking downcast v0.11.0
+    Checking signal-hook-registry v1.4.8
+    Checking predicates-tree v1.0.13
+    Checking predicates v3.1.4
+    Checking tokio v1.54.1
+   Compiling tracing-attributes v0.1.31
+   Compiling mockall_derive v0.15.0
+    Checking tokio-stream v0.1.19
+    Checking tracing v0.1.44
+    Checking sqlx-core v0.9.1
+    Checking mockall v0.15.0
+    Checking toolaah-ports v0.1.0 (/home/dipen/toolaah-wt/258-u2-00a-m05-postgres/contracts/ports)
+    Checking sqlx-postgres v0.9.1
+    Checking sqlx v0.9.1
+    Checking toolaah-party v0.1.0 (/home/dipen/toolaah-wt/258-u2-00a-m05-postgres/crates/toolaah-party)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 30.46s
+exit: 0
+
+# DB runs: TOOLAAH_TEST_DB_URL=postgres://toolaah_app@127.0.0.1:55432/toolaah_test (credential from git-ignored tests/.secrets via the environment, not shown)
+$ cargo nextest run -p toolaah-party --features postgres --no-capture
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+   Compiling stable_deref_trait v1.2.1
+   Compiling smallvec v1.16.6
+   Compiling typenum v1.20.1
+   Compiling utf_types v1.0.0
+   Compiling litemap v0.8.3
+   Compiling writeable v0.6.4
+   Compiling cmov v0.5.4
+   Compiling equivalent v1.0.3
+   Compiling icu_normalizer_data v2.4.0
+   Compiling icu_properties_data v2.4.0
+   Compiling cpufeatures v0.3.1
+   Compiling foldhash v0.2.0
+   Compiling zerofrom v0.1.8
+   Compiling percent-encoding v2.3.2
+   Compiling allocator-api2 v0.2.22
+   Compiling rand_core v0.10.1
+   Compiling futures-sink v0.3.34
+   Compiling once_cell v1.21.4
+   Compiling crossbeam-utils v0.8.23
+   Compiling hashbrown v0.17.2
+   Compiling yoke v0.8.4
+   Compiling crc-catalog v2.5.0
+   Compiling slab v0.4.12
+   Compiling utf8_iter v1.1.0
+   Compiling ctutils v0.4.8
+   Compiling form_urlencoded v1.2.3
+   Compiling futures-task v0.3.34
+   Compiling parking_lot_core v0.9.12
+   Compiling tracing-core v0.1.36
+   Compiling tinyvec v1.13.3
+   Compiling log v0.4.35
+   Compiling futures-io v0.3.34
+   Compiling parking v2.2.1
+   Compiling memchr v2.8.3
+   Compiling event-listener v5.4.2
+   Compiling crc v3.4.0
+   Compiling zerovec v0.11.9
+   Compiling zerotrie v0.2.5
+   Compiling getrandom v0.4.3
+   Compiling chacha20 v0.10.2
+   Compiling num-traits v0.2.19
+   Compiling thiserror v2.0.21
+   Compiling parking_lot v0.12.5
+   Compiling hashbrown v0.16.1
+   Compiling crossbeam-queue v0.3.14
+   Compiling tracing v0.1.44
+   Compiling either v1.19.0
+   Compiling base64 v0.22.1
+   Compiling unicode-properties v0.1.5
+   Compiling unicode-bidi v0.3.18
+   Compiling rand v0.10.4
+   Compiling tokio v1.54.1
+   Compiling futures-util v0.3.34
+   Compiling unicode-normalization v0.1.26
+   Compiling futures-intrusive v0.5.0
+   Compiling mockall_derive v0.15.0
+   Compiling futures-channel v0.3.34
+   Compiling whoami v2.1.3
+   Compiling indexmap v2.14.2
+   Compiling tinystr v0.8.5
+   Compiling potential_utf v0.1.6
+   Compiling hybrid-array v0.4.15
+   Compiling itoa v1.0.19
+   Compiling icu_collections v2.4.0
+   Compiling hashlink v0.11.1
+   Compiling icu_locale_core v2.4.0
+   Compiling stringprep v0.1.5
+   Compiling atoi v2.0.0
+   Compiling dotenvy v0.15.7
+   Compiling hex v0.4.3
+   Compiling byteorder v1.5.0
+   Compiling bitflags v2.13.2
+   Compiling toolaah-party v0.1.0 (/home/dipen/toolaah-wt/258-u2-00a-m05-postgres/crates/toolaah-party)
+   Compiling block-buffer v0.12.1
+   Compiling crypto-common v0.2.2
+   Compiling icu_provider v2.4.0
+   Compiling digest v0.11.3
+   Compiling icu_properties v2.4.0
+   Compiling icu_normalizer v2.4.0
+   Compiling hmac v0.13.0
+   Compiling sha2 v0.11.2
+   Compiling md-5 v0.11.0
+   Compiling hkdf v0.13.0
+   Compiling mockall v0.15.0
+   Compiling toolaah-ports v0.1.0 (/home/dipen/toolaah-wt/258-u2-00a-m05-postgres/contracts/ports)
+   Compiling idna_adapter v1.2.2
+   Compiling idna v1.1.0
+   Compiling url v2.5.9
+   Compiling tokio-stream v0.1.19
+   Compiling sqlx-core v0.9.1
+   Compiling sqlx-postgres v0.9.1
+   Compiling sqlx v0.9.1
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 54s
+────────────
+ Nextest run ID bb0a34cd-37bd-49aa-85c0-f88d30cddae2 with nextest profile: default
+    Starting 92 tests across 7 binaries
+       START [         ] ( 1/92) toolaah-party pg::error::tests::party_foreign_key_is_not_found
+
+running 1 test
+test pg::error::tests::party_foreign_key_is_not_found ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s
+
+        PASS [   0.010s] ( 1/92) toolaah-party pg::error::tests::party_foreign_key_is_not_found
+       START [         ] ( 2/92) toolaah-party pg::error::tests::pool_timeout_and_lock_timeout_are_busy
+
+running 1 test
+test pg::error::tests::pool_timeout_and_lock_timeout_are_busy ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s
+
+        PASS [   0.014s] ( 2/92) toolaah-party pg::error::tests::pool_timeout_and_lock_timeout_are_busy
+       START [         ] ( 3/92) toolaah-party pg::error::tests::serialization_and_deadlock_are_retry_exhausted
+
+running 1 test
+test pg::error::tests::serialization_and_deadlock_are_retry_exhausted ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s
+
+        PASS [   0.011s] ( 3/92) toolaah-party pg::error::tests::serialization_and_deadlock_are_retry_exhausted
+       START [         ] ( 4/92) toolaah-party pg::error::tests::unique_violations_match_the_core_pre_checks
+
+running 1 test
+test pg::error::tests::unique_violations_match_the_core_pre_checks ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s
+
+        PASS [   0.013s] ( 4/92) toolaah-party pg::error::tests::unique_violations_match_the_core_pre_checks
+       START [         ] ( 5/92) toolaah-party pg::error::tests::unknown_sqlstate_and_other_errors_are_internal
+
+running 1 test
+test pg::error::tests::unknown_sqlstate_and_other_errors_are_internal ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s
+
+        PASS [   0.013s] ( 5/92) toolaah-party pg::error::tests::unknown_sqlstate_and_other_errors_are_internal
+       START [         ] ( 6/92) toolaah-party::contacts errors::contacts_add_blank_fields_validation_zero_writes
+
+running 1 test
+test errors::contacts_add_blank_fields_validation_zero_writes ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.00s
+
+        PASS [   0.009s] ( 6/92) toolaah-party::contacts errors::contacts_add_blank_fields_validation_zero_writes
+       START [         ] ( 7/92) toolaah-party::contacts errors::contacts_add_one_blank_field_names_only_it
+
+running 1 test
+test errors::contacts_add_one_blank_field_names_only_it ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.00s
+
+        PASS [   0.017s] ( 7/92) toolaah-party::contacts errors::contacts_add_one_blank_field_names_only_it
+       START [         ] ( 8/92) toolaah-party::contacts errors::contacts_set_nickname_blank_validation_zero_writes
+
+running 1 test
+test errors::contacts_set_nickname_blank_validation_zero_writes ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.00s
+
+        PASS [   0.012s] ( 8/92) toolaah-party::contacts errors::contacts_set_nickname_blank_validation_zero_writes
+       START [         ] ( 9/92) toolaah-party::contacts errors::contacts_store_errors_pass_through
+
+running 1 test
+test errors::contacts_store_errors_pass_through ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.00s
+
+        PASS [   0.010s] ( 9/92) toolaah-party::contacts errors::contacts_store_errors_pass_through
+       START [         ] (10/92) toolaah-party::contacts fr_74::contacts_add_trims_fields_and_compares_numbers_as_given
+
+running 1 test
+test fr_74::contacts_add_trims_fields_and_compares_numbers_as_given ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.00s
+
+        PASS [   0.015s] (10/92) toolaah-party::contacts fr_74::contacts_add_trims_fields_and_compares_numbers_as_given
+       START [         ] (11/92) toolaah-party::contacts fr_74::contacts_set_nickname_and_remove
+
+running 1 test
+test fr_74::contacts_set_nickname_and_remove ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.00s
+
+        PASS [   0.010s] (11/92) toolaah-party::contacts fr_74::contacts_set_nickname_and_remove
+       START [         ] (12/92) toolaah-party::contacts fr_74::party_contact_unique_party_id_number_shared_ok
+
+running 1 test
+test fr_74::party_contact_unique_party_id_number_shared_ok ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.00s
+
+        PASS [   0.012s] (12/92) toolaah-party::contacts fr_74::party_contact_unique_party_id_number_shared_ok
+       START [         ] (13/92) toolaah-party::jid_lookup jid_lookup_normalize_strips_server_and_device
+
+running 1 test
+test jid_lookup_normalize_strips_server_and_device ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.00s
+
+        PASS [   0.010s] (13/92) toolaah-party::jid_lookup jid_lookup_normalize_strips_server_and_device
+       START [         ] (14/92) toolaah-party::jid_lookup jid_lookup_one_hit_in_lks_group_is_own_party_r11b
+
+running 1 test
+test jid_lookup_one_hit_in_lks_group_is_own_party_r11b ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.00s
+
+        PASS [   0.012s] (14/92) toolaah-party::jid_lookup jid_lookup_one_hit_in_lks_group_is_own_party_r11b
+       START [         ] (15/92) toolaah-party::jid_lookup jid_lookup_one_hit_is_that_party
+
+running 1 test
+test jid_lookup_one_hit_is_that_party ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.00s
+
+        PASS [   0.009s] (15/92) toolaah-party::jid_lookup jid_lookup_one_hit_is_that_party
+       START [         ] (16/92) toolaah-party::jid_lookup jid_lookup_reader_error_passes_through_without_audit
+
+running 1 test
+test jid_lookup_reader_error_passes_through_without_audit ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.00s
+
+        PASS [   0.010s] (16/92) toolaah-party::jid_lookup jid_lookup_reader_error_passes_through_without_audit
+       START [         ] (17/92) toolaah-party::jid_lookup jid_lookup_reads_only_through_the_supplied_reader
+
+running 1 test
+test jid_lookup_reads_only_through_the_supplied_reader ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.00s
+
+        PASS [   0.010s] (17/92) toolaah-party::jid_lookup jid_lookup_reads_only_through_the_supplied_reader
+       START [         ] (18/92) toolaah-party::jid_lookup jid_lookup_sql_has_no_row_lock_clause
+
+running 1 test
+test jid_lookup_sql_has_no_row_lock_clause ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.00s
+
+        PASS [   0.012s] (18/92) toolaah-party::jid_lookup jid_lookup_sql_has_no_row_lock_clause
+       START [         ] (19/92) toolaah-party::jid_lookup jid_lookup_two_or_more_hits_is_2027_even_in_lks_group
+
+running 1 test
+test jid_lookup_two_or_more_hits_is_2027_even_in_lks_group ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.00s
+
+        PASS [   0.011s] (19/92) toolaah-party::jid_lookup jid_lookup_two_or_more_hits_is_2027_even_in_lks_group
+       START [         ] (20/92) toolaah-party::jid_lookup jid_lookup_unparsable_sender_counts_as_zero_hits
+
+running 1 test
+test jid_lookup_unparsable_sender_counts_as_zero_hits ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.00s
+
+        PASS [   0.010s] (20/92) toolaah-party::jid_lookup jid_lookup_unparsable_sender_counts_as_zero_hits
+       START [         ] (21/92) toolaah-party::jid_lookup jid_lookup_zero_hits_elsewhere_is_2027_with_one_audit
+
+running 1 test
+test jid_lookup_zero_hits_elsewhere_is_2027_with_one_audit ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.00s
+
+        PASS [   0.015s] (21/92) toolaah-party::jid_lookup jid_lookup_zero_hits_elsewhere_is_2027_with_one_audit
+       START [         ] (22/92) toolaah-party::jid_lookup jid_lookup_zero_hits_in_lks_group_is_all_parties
+
+running 1 test
+test jid_lookup_zero_hits_in_lks_group_is_all_parties ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.00s
+
+        PASS [   0.012s] (22/92) toolaah-party::jid_lookup jid_lookup_zero_hits_in_lks_group_is_all_parties
+       START [         ] (23/92) toolaah-party::numbers_alias numbers_alias::at_fr_74_a
+
+running 1 test
+test numbers_alias::at_fr_74_a ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s
+
+        PASS [   0.010s] (23/92) toolaah-party::numbers_alias numbers_alias::at_fr_74_a
+       START [         ] (24/92) toolaah-party::numbers_alias numbers_alias::numbers_alias_errors_typed_zero_writes
+
+running 1 test
+test numbers_alias::numbers_alias_errors_typed_zero_writes ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s
+
+        PASS [   0.009s] (24/92) toolaah-party::numbers_alias numbers_alias::numbers_alias_errors_typed_zero_writes
+       START [         ] (25/92) toolaah-party::numbers_alias numbers_alias::numbers_alias_implements_port_against_mock
+
+running 1 test
+test numbers_alias::numbers_alias_implements_port_against_mock ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s
+
+        PASS [   0.012s] (25/92) toolaah-party::numbers_alias numbers_alias::numbers_alias_implements_port_against_mock
+       START [         ] (26/92) toolaah-party::numbers_alias numbers_alias::numbers_alias_matcher_duplicate_same_party_one_hit
+
+running 1 test
+test numbers_alias::numbers_alias_matcher_duplicate_same_party_one_hit ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s
+
+        PASS [   0.010s] (26/92) toolaah-party::numbers_alias numbers_alias::numbers_alias_matcher_duplicate_same_party_one_hit
+       START [         ] (27/92) toolaah-party::numbers_alias numbers_alias::numbers_alias_matcher_implements_port
+
+running 1 test
+test numbers_alias::numbers_alias_matcher_implements_port ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s
+
+        PASS [   0.010s] (27/92) toolaah-party::numbers_alias numbers_alias::numbers_alias_matcher_implements_port
+       START [         ] (28/92) toolaah-party::numbers_alias numbers_alias::numbers_alias_matcher_normalises_input
+
+running 1 test
+test numbers_alias::numbers_alias_matcher_normalises_input ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s
+
+        PASS [   0.012s] (28/92) toolaah-party::numbers_alias numbers_alias::numbers_alias_matcher_normalises_input
+       START [         ] (29/92) toolaah-party::numbers_alias numbers_alias::numbers_alias_matcher_two_parties_ambiguous
+
+running 1 test
+test numbers_alias::numbers_alias_matcher_two_parties_ambiguous ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s
+
+        PASS [   0.010s] (29/92) toolaah-party::numbers_alias numbers_alias::numbers_alias_matcher_two_parties_ambiguous
+       START [         ] (30/92) toolaah-party::numbers_alias numbers_alias::numbers_alias_matcher_unknown_and_empty_none
+
+running 1 test
+test numbers_alias::numbers_alias_matcher_unknown_and_empty_none ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s
+
+        PASS [   0.009s] (30/92) toolaah-party::numbers_alias numbers_alias::numbers_alias_matcher_unknown_and_empty_none
+       START [         ] (31/92) toolaah-party::numbers_alias numbers_alias::numbers_alias_normalise_number_rules
+
+running 1 test
+test numbers_alias::numbers_alias_normalise_number_rules ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s
+
+        PASS [   0.010s] (31/92) toolaah-party::numbers_alias numbers_alias::numbers_alias_normalise_number_rules
+       START [         ] (32/92) toolaah-party::party_service at_fr_105::party_service_at_fr_105_a
+
+running 1 test
+test at_fr_105::party_service_at_fr_105_a ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+        PASS [   0.008s] (32/92) toolaah-party::party_service at_fr_105::party_service_at_fr_105_a
+       START [         ] (33/92) toolaah-party::party_service at_fr_4::party_service_at_fr_4_a
+
+running 1 test
+test at_fr_4::party_service_at_fr_4_a ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+        PASS [   0.013s] (33/92) toolaah-party::party_service at_fr_4::party_service_at_fr_4_a
+       START [         ] (34/92) toolaah-party::party_service errors::party_service_errors_typed_zero_writes
+
+running 1 test
+test errors::party_service_errors_typed_zero_writes ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+        PASS [   0.010s] (34/92) toolaah-party::party_service errors::party_service_errors_typed_zero_writes
+       START [         ] (35/92) toolaah-party::party_service port::party_service_implements_port_against_mock
+
+running 1 test
+test port::party_service_implements_port_against_mock ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+        PASS [   0.009s] (35/92) toolaah-party::party_service port::party_service_implements_port_against_mock
+       START [         ] (36/92) toolaah-party::pg contacts::pg_delete_contact_found_and_unknown
+
+running 1 test
+        SLOW [> 60.000s] (─────) toolaah-party::pg contacts::pg_delete_contact_found_and_unknown
+test contacts::pg_delete_contact_found_and_unknown has been running for over 60 seconds
+        SLOW [>120.000s] (─────) toolaah-party::pg contacts::pg_delete_contact_found_and_unknown
+        SLOW [>180.000s] (─────) toolaah-party::pg contacts::pg_delete_contact_found_and_unknown
+test contacts::pg_delete_contact_found_and_unknown ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 46 filtered out; finished in 225.89s
+
+        PASS [ 225.904s] (36/92) toolaah-party::pg contacts::pg_delete_contact_found_and_unknown
+       START [         ] (37/92) toolaah-party::pg contacts::pg_get_contact_found_and_unknown
+
+running 1 test
+test contacts::pg_get_contact_found_and_unknown ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 46 filtered out; finished in 2.21s
+
+        PASS [   2.218s] (37/92) toolaah-party::pg contacts::pg_get_contact_found_and_unknown
+       START [         ] (38/92) toolaah-party::pg contacts::pg_insert_contact_and_list_in_id_order
+
+running 1 test
+test contacts::pg_insert_contact_and_list_in_id_order ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 46 filtered out; finished in 5.33s
+
+        PASS [   5.337s] (38/92) toolaah-party::pg contacts::pg_insert_contact_and_list_in_id_order
+       START [         ] (39/92) toolaah-party::pg contacts::pg_insert_contact_duplicate_is_duplicate_and_writes_nothing
+
+running 1 test
+test contacts::pg_insert_contact_duplicate_is_duplicate_and_writes_nothing ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 46 filtered out; finished in 0.82s
+
+        PASS [   0.825s] (39/92) toolaah-party::pg contacts::pg_insert_contact_duplicate_is_duplicate_and_writes_nothing
+       START [         ] (40/92) toolaah-party::pg contacts::pg_insert_contact_unknown_party_is_not_found
+
+running 1 test
+test contacts::pg_insert_contact_unknown_party_is_not_found ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 46 filtered out; finished in 0.87s
+
+        PASS [   0.880s] (40/92) toolaah-party::pg contacts::pg_insert_contact_unknown_party_is_not_found
+       START [         ] (41/92) toolaah-party::pg contacts::pg_list_contacts_empty_for_party_without_contacts
+
+running 1 test
+test contacts::pg_list_contacts_empty_for_party_without_contacts ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 46 filtered out; finished in 0.75s
+
+        PASS [   0.763s] (41/92) toolaah-party::pg contacts::pg_list_contacts_empty_for_party_without_contacts
+       START [         ] (42/92) toolaah-party::pg contacts::pg_null_nickname_and_source_read_as_empty
+
+running 1 test
+test contacts::pg_null_nickname_and_source_read_as_empty ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 46 filtered out; finished in 0.71s
+
+        PASS [   0.716s] (42/92) toolaah-party::pg contacts::pg_null_nickname_and_source_read_as_empty
+       START [         ] (43/92) toolaah-party::pg contacts::pg_other_partys_contact_is_invisible
+
+running 1 test
+test contacts::pg_other_partys_contact_is_invisible ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 46 filtered out; finished in 0.83s
+
+        PASS [   0.839s] (43/92) toolaah-party::pg contacts::pg_other_partys_contact_is_invisible
+       START [         ] (44/92) toolaah-party::pg contacts::pg_update_nickname_found_and_unknown
+
+running 1 test
+test contacts::pg_update_nickname_found_and_unknown ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 46 filtered out; finished in 0.81s
+
+        PASS [   0.815s] (44/92) toolaah-party::pg contacts::pg_update_nickname_found_and_unknown
+       START [         ] (45/92) toolaah-party::pg injection::pg_injection_payload_round_trips_as_data
+
+running 1 test
+test injection::pg_injection_payload_round_trips_as_data ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 46 filtered out; finished in 1.00s
+
+        PASS [   1.011s] (45/92) toolaah-party::pg injection::pg_injection_payload_round_trips_as_data
+       START [         ] (46/92) toolaah-party::pg jid::pg_dest_class_listed_and_unlisted
+
+running 1 test
+test jid::pg_dest_class_listed_and_unlisted ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 46 filtered out; finished in 0.89s
+
+        PASS [   0.904s] (46/92) toolaah-party::pg jid::pg_dest_class_listed_and_unlisted
+       START [         ] (47/92) toolaah-party::pg jid::pg_party_ids_for_number_distinct_in_id_order
+
+running 1 test
+test jid::pg_party_ids_for_number_distinct_in_id_order ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 46 filtered out; finished in 1.06s
+
+        PASS [   1.067s] (47/92) toolaah-party::pg jid::pg_party_ids_for_number_distinct_in_id_order
+       START [         ] (48/92) toolaah-party::pg numbers::pg_insert_number_bumps_version_and_returns_party
+
+running 1 test
+test numbers::pg_insert_number_bumps_version_and_returns_party ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 46 filtered out; finished in 1.02s
+
+        PASS [   1.029s] (48/92) toolaah-party::pg numbers::pg_insert_number_bumps_version_and_returns_party
+       START [         ] (49/92) toolaah-party::pg numbers::pg_insert_number_held_by_other_party_rolls_back_the_bump
+
+running 1 test
+test numbers::pg_insert_number_held_by_other_party_rolls_back_the_bump ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 46 filtered out; finished in 0.97s
+
+        PASS [   0.982s] (49/92) toolaah-party::pg numbers::pg_insert_number_held_by_other_party_rolls_back_the_bump
+       START [         ] (50/92) toolaah-party::pg numbers::pg_insert_number_stale_is_version_stale_and_writes_nothing
+
+running 1 test
+test numbers::pg_insert_number_stale_is_version_stale_and_writes_nothing ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 46 filtered out; finished in 1.03s
+
+        PASS [   1.033s] (50/92) toolaah-party::pg numbers::pg_insert_number_stale_is_version_stale_and_writes_nothing
+       START [         ] (51/92) toolaah-party::pg numbers::pg_insert_number_unknown_party_is_version_stale
+
+running 1 test
+test numbers::pg_insert_number_unknown_party_is_version_stale ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 46 filtered out; finished in 0.85s
+
+        PASS [   0.859s] (51/92) toolaah-party::pg numbers::pg_insert_number_unknown_party_is_version_stale
+       START [         ] (52/92) toolaah-party::pg numbers::pg_number_owner_is_exact
+
+running 1 test
+test numbers::pg_number_owner_is_exact ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 46 filtered out; finished in 0.97s
+
+        PASS [   0.978s] (52/92) toolaah-party::pg numbers::pg_number_owner_is_exact
+       START [         ] (53/92) toolaah-party::pg numbers::pg_number_store_get_party_with_roles_and_unknown
+
+running 1 test
+test numbers::pg_number_store_get_party_with_roles_and_unknown ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 46 filtered out; finished in 0.89s
+
+        PASS [   0.897s] (53/92) toolaah-party::pg numbers::pg_number_store_get_party_with_roles_and_unknown
+       START [         ] (54/92) toolaah-party::pg party_store::pg_code_in_use_is_exact_and_honours_exclude
+
+running 1 test
+test party_store::pg_code_in_use_is_exact_and_honours_exclude ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 46 filtered out; finished in 0.88s
+
+        PASS [   0.886s] (54/92) toolaah-party::pg party_store::pg_code_in_use_is_exact_and_honours_exclude
+       START [         ] (55/92) toolaah-party::pg party_store::pg_get_party_reads_roles_and_gst_cos_in_id_order
+
+running 1 test
+test party_store::pg_get_party_reads_roles_and_gst_cos_in_id_order ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 46 filtered out; finished in 0.87s
+
+        PASS [   0.873s] (55/92) toolaah-party::pg party_store::pg_get_party_reads_roles_and_gst_cos_in_id_order
+       START [         ] (56/92) toolaah-party::pg party_store::pg_get_party_unknown_is_none
+
+running 1 test
+test party_store::pg_get_party_unknown_is_none ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 46 filtered out; finished in 0.74s
+
+        PASS [   0.746s] (56/92) toolaah-party::pg party_store::pg_get_party_unknown_is_none
+       START [         ] (57/92) toolaah-party::pg party_store::pg_insert_gst_co_links_and_bumps_version
+
+running 1 test
+test party_store::pg_insert_gst_co_links_and_bumps_version ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 46 filtered out; finished in 0.91s
+
+        PASS [   0.915s] (57/92) toolaah-party::pg party_store::pg_insert_gst_co_links_and_bumps_version
+       START [         ] (58/92) toolaah-party::pg party_store::pg_insert_gst_co_stale_writes_nothing
+
+running 1 test
+test party_store::pg_insert_gst_co_stale_writes_nothing ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 46 filtered out; finished in 0.80s
+
+        PASS [   0.810s] (58/92) toolaah-party::pg party_store::pg_insert_gst_co_stale_writes_nothing
+       START [         ] (59/92) toolaah-party::pg party_store::pg_insert_gst_co_unknown_party_is_stale
+
+running 1 test
+test party_store::pg_insert_gst_co_unknown_party_is_stale ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 46 filtered out; finished in 0.85s
+
+        PASS [   0.857s] (59/92) toolaah-party::pg party_store::pg_insert_gst_co_unknown_party_is_stale
+       START [         ] (60/92) toolaah-party::pg party_store::pg_insert_party_keeps_roles_order_at_version_1
+
+running 1 test
+test party_store::pg_insert_party_keeps_roles_order_at_version_1 ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 46 filtered out; finished in 0.94s
+
+        PASS [   0.947s] (60/92) toolaah-party::pg party_store::pg_insert_party_keeps_roles_order_at_version_1
+       START [         ] (61/92) toolaah-party::pg party_store::pg_insert_party_taken_code_is_validation_and_writes_nothing
+
+running 1 test
+test party_store::pg_insert_party_taken_code_is_validation_and_writes_nothing ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 46 filtered out; finished in 0.75s
+
+        PASS [   0.756s] (61/92) toolaah-party::pg party_store::pg_insert_party_taken_code_is_validation_and_writes_nothing
+       START [         ] (62/92) toolaah-party::pg party_store::pg_insert_party_tds_none_reads_column_default_10
+
+running 1 test
+test party_store::pg_insert_party_tds_none_reads_column_default_10 ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 46 filtered out; finished in 0.64s
+
+        PASS [   0.642s] (62/92) toolaah-party::pg party_store::pg_insert_party_tds_none_reads_column_default_10
+       START [         ] (63/92) toolaah-party::pg party_store::pg_legal_entity_exists_true_and_false
+
+running 1 test
+test party_store::pg_legal_entity_exists_true_and_false ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 46 filtered out; finished in 0.58s
+
+        PASS [   0.582s] (63/92) toolaah-party::pg party_store::pg_legal_entity_exists_true_and_false
+       START [         ] (64/92) toolaah-party::pg party_store::pg_update_party_stale_writes_nothing
+
+running 1 test
+test party_store::pg_update_party_stale_writes_nothing ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 46 filtered out; finished in 0.45s
+
+        PASS [   0.460s] (64/92) toolaah-party::pg party_store::pg_update_party_stale_writes_nothing
+       START [         ] (65/92) toolaah-party::pg party_store::pg_update_party_unknown_is_stale
+
+running 1 test
+test party_store::pg_update_party_unknown_is_stale ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 46 filtered out; finished in 0.51s
+
+        PASS [   0.513s] (65/92) toolaah-party::pg party_store::pg_update_party_unknown_is_stale
+       START [         ] (66/92) toolaah-party::pg party_store::pg_update_party_writes_fields_and_replaces_roles
+
+running 1 test
+test party_store::pg_update_party_writes_fields_and_replaces_roles ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 46 filtered out; finished in 0.56s
+
+        PASS [   0.562s] (66/92) toolaah-party::pg party_store::pg_update_party_writes_fields_and_replaces_roles
+       START [         ] (67/92) toolaah-party::pg send_switch::pg_get_switch_without_row_is_none_and_inserts_nothing
+
+running 1 test
+test send_switch::pg_get_switch_without_row_is_none_and_inserts_nothing ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 46 filtered out; finished in 0.59s
+
+        PASS [   0.596s] (67/92) toolaah-party::pg send_switch::pg_get_switch_without_row_is_none_and_inserts_nothing
+       START [         ] (68/92) toolaah-party::pg send_switch::pg_insert_switch_existing_row_is_stale_and_unchanged
+
+running 1 test
+test send_switch::pg_insert_switch_existing_row_is_stale_and_unchanged ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 46 filtered out; finished in 0.71s
+
+        PASS [   0.720s] (68/92) toolaah-party::pg send_switch::pg_insert_switch_existing_row_is_stale_and_unchanged
+       START [         ] (69/92) toolaah-party::pg send_switch::pg_insert_switch_then_get
+
+running 1 test
+test send_switch::pg_insert_switch_then_get ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 46 filtered out; finished in 0.60s
+
+        PASS [   0.614s] (69/92) toolaah-party::pg send_switch::pg_insert_switch_then_get
+       START [         ] (70/92) toolaah-party::pg send_switch::pg_insert_switch_unknown_party_is_not_found
+
+running 1 test
+test send_switch::pg_insert_switch_unknown_party_is_not_found ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 46 filtered out; finished in 0.65s
+
+        PASS [   0.659s] (70/92) toolaah-party::pg send_switch::pg_insert_switch_unknown_party_is_not_found
+       START [         ] (71/92) toolaah-party::pg send_switch::pg_update_switch_flips_at_expected_version
+
+running 1 test
+test send_switch::pg_update_switch_flips_at_expected_version ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 46 filtered out; finished in 1.47s
+
+        PASS [   1.479s] (71/92) toolaah-party::pg send_switch::pg_update_switch_flips_at_expected_version
+       START [         ] (72/92) toolaah-party::pg send_switch::pg_update_switch_stale_writes_nothing
+
+running 1 test
+test send_switch::pg_update_switch_stale_writes_nothing ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 46 filtered out; finished in 1.28s
+
+        PASS [   1.293s] (72/92) toolaah-party::pg send_switch::pg_update_switch_stale_writes_nothing
+       START [         ] (73/92) toolaah-party::pg send_switch::pg_update_switch_without_row_is_stale
+
+running 1 test
+test send_switch::pg_update_switch_without_row_is_stale ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 46 filtered out; finished in 0.91s
+
+        PASS [   0.918s] (73/92) toolaah-party::pg send_switch::pg_update_switch_without_row_is_stale
+       START [         ] (74/92) toolaah-party::pg service::pg_party_service_add_alias_blank_is_validation_blank
+
+running 1 test
+test service::pg_party_service_add_alias_blank_is_validation_blank ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 46 filtered out; finished in 0.80s
+
+        PASS [   0.809s] (74/92) toolaah-party::pg service::pg_party_service_add_alias_blank_is_validation_blank
+       START [         ] (75/92) toolaah-party::pg service::pg_party_service_add_alias_new_bumps_version
+
+running 1 test
+test service::pg_party_service_add_alias_new_bumps_version ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 46 filtered out; finished in 0.88s
+
+        PASS [   0.888s] (75/92) toolaah-party::pg service::pg_party_service_add_alias_new_bumps_version
+       START [         ] (76/92) toolaah-party::pg service::pg_party_service_add_alias_other_party_is_validation_unique
+
+running 1 test
+test service::pg_party_service_add_alias_other_party_is_validation_unique ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 46 filtered out; finished in 17.02s
+
+        PASS [  17.029s] (76/92) toolaah-party::pg service::pg_party_service_add_alias_other_party_is_validation_unique
+       START [         ] (77/92) toolaah-party::pg service::pg_party_service_add_alias_same_party_is_unchanged
+
+running 1 test
+test service::pg_party_service_add_alias_same_party_is_unchanged ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 46 filtered out; finished in 0.87s
+
+        PASS [   0.875s] (77/92) toolaah-party::pg service::pg_party_service_add_alias_same_party_is_unchanged
+       START [         ] (78/92) toolaah-party::pg service::pg_party_service_add_alias_stale_and_unknown
+
+running 1 test
+test service::pg_party_service_add_alias_stale_and_unknown ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 46 filtered out; finished in 0.64s
+
+        PASS [   0.650s] (78/92) toolaah-party::pg service::pg_party_service_add_alias_stale_and_unknown
+       START [         ] (79/92) toolaah-party::pg service::pg_party_service_add_number_new_and_same_party
+
+running 1 test
+test service::pg_party_service_add_number_new_and_same_party ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 46 filtered out; finished in 0.69s
+
+        PASS [   0.700s] (79/92) toolaah-party::pg service::pg_party_service_add_number_new_and_same_party
+       START [         ] (80/92) toolaah-party::pg service::pg_party_service_create_taken_code_is_validation
+
+running 1 test
+test service::pg_party_service_create_taken_code_is_validation ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 46 filtered out; finished in 0.60s
+
+        PASS [   0.606s] (80/92) toolaah-party::pg service::pg_party_service_create_taken_code_is_validation
+       START [         ] (81/92) toolaah-party::pg service::pg_party_service_edit_stale_is_version_stale
+
+running 1 test
+test service::pg_party_service_edit_stale_is_version_stale ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 46 filtered out; finished in 0.57s
+
+        PASS [   0.575s] (81/92) toolaah-party::pg service::pg_party_service_edit_stale_is_version_stale
+       START [         ] (82/92) toolaah-party::pg service::pg_party_service_implements_port_on_db
+
+running 1 test
+test service::pg_party_service_implements_port_on_db ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 46 filtered out; finished in 0.62s
+
+        PASS [   0.624s] (82/92) toolaah-party::pg service::pg_party_service_implements_port_on_db
+       START [         ] (83/92) toolaah-party::send_switch at_fr_132::send_switch_at_fr_132_a
+
+running 1 test
+test at_fr_132::send_switch_at_fr_132_a ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.00s
+
+        PASS [   0.007s] (83/92) toolaah-party::send_switch at_fr_132::send_switch_at_fr_132_a
+       START [         ] (84/92) toolaah-party::send_switch at_fr_132::send_switch_at_fr_132_b
+
+running 1 test
+test at_fr_132::send_switch_at_fr_132_b ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.00s
+
+        PASS [   0.007s] (84/92) toolaah-party::send_switch at_fr_132::send_switch_at_fr_132_b
+       START [         ] (85/92) toolaah-party::send_switch default_off::party_send_switch_default_off_never_auto_on
+
+running 1 test
+test default_off::party_send_switch_default_off_never_auto_on ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.00s
+
+        PASS [   0.006s] (85/92) toolaah-party::send_switch default_off::party_send_switch_default_off_never_auto_on
+       START [         ] (86/92) toolaah-party::send_switch default_off::send_switch_default_for_is_off_v1
+
+running 1 test
+test default_off::send_switch_default_for_is_off_v1 ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.00s
+
+        PASS [   0.007s] (86/92) toolaah-party::send_switch default_off::send_switch_default_for_is_off_v1
+       START [         ] (87/92) toolaah-party::send_switch default_off::send_switch_get_store_error_passes_through
+
+running 1 test
+test default_off::send_switch_get_store_error_passes_through ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.00s
+
+        PASS [   0.007s] (87/92) toolaah-party::send_switch default_off::send_switch_get_store_error_passes_through
+       START [         ] (88/92) toolaah-party::send_switch default_off::send_switch_may_send_true_only_for_on_row
+
+running 1 test
+test default_off::send_switch_may_send_true_only_for_on_row ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.00s
+
+        PASS [   0.007s] (88/92) toolaah-party::send_switch default_off::send_switch_may_send_true_only_for_on_row
+       START [         ] (89/92) toolaah-party::send_switch flip::send_switch_flip_bumps_version
+
+running 1 test
+test flip::send_switch_flip_bumps_version ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.00s
+
+        PASS [   0.006s] (89/92) toolaah-party::send_switch flip::send_switch_flip_bumps_version
+       START [         ] (90/92) toolaah-party::send_switch flip::send_switch_insert_stale_is_version_stale
+
+running 1 test
+test flip::send_switch_insert_stale_is_version_stale ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.00s
+
+        PASS [   0.007s] (90/92) toolaah-party::send_switch flip::send_switch_insert_stale_is_version_stale
+       START [         ] (91/92) toolaah-party::send_switch flip::send_switch_set_store_errors_pass_through
+
+running 1 test
+test flip::send_switch_set_store_errors_pass_through ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.00s
+
+        PASS [   0.008s] (91/92) toolaah-party::send_switch flip::send_switch_set_store_errors_pass_through
+       START [         ] (92/92) toolaah-party::send_switch flip::send_switch_version_overflow_is_internal
+
+running 1 test
+test flip::send_switch_version_overflow_is_internal ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.00s
+
+        PASS [   0.006s] (92/92) toolaah-party::send_switch flip::send_switch_version_overflow_is_internal
+────────────
+     Summary [ 286.127s] 92 tests run: 92 passed (1 slow), 0 skipped
+exit: 0
+
+$ cargo nextest list -p toolaah-party --features postgres -E binary(pg)
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.18s
+toolaah-party::pg contacts::pg_delete_contact_found_and_unknown
+toolaah-party::pg contacts::pg_get_contact_found_and_unknown
+toolaah-party::pg contacts::pg_insert_contact_and_list_in_id_order
+toolaah-party::pg contacts::pg_insert_contact_duplicate_is_duplicate_and_writes_nothing
+toolaah-party::pg contacts::pg_insert_contact_unknown_party_is_not_found
+toolaah-party::pg contacts::pg_list_contacts_empty_for_party_without_contacts
+toolaah-party::pg contacts::pg_null_nickname_and_source_read_as_empty
+toolaah-party::pg contacts::pg_other_partys_contact_is_invisible
+toolaah-party::pg contacts::pg_update_nickname_found_and_unknown
+toolaah-party::pg injection::pg_injection_payload_round_trips_as_data
+toolaah-party::pg jid::pg_dest_class_listed_and_unlisted
+toolaah-party::pg jid::pg_party_ids_for_number_distinct_in_id_order
+toolaah-party::pg numbers::pg_insert_number_bumps_version_and_returns_party
+toolaah-party::pg numbers::pg_insert_number_held_by_other_party_rolls_back_the_bump
+toolaah-party::pg numbers::pg_insert_number_stale_is_version_stale_and_writes_nothing
+toolaah-party::pg numbers::pg_insert_number_unknown_party_is_version_stale
+toolaah-party::pg numbers::pg_number_owner_is_exact
+toolaah-party::pg numbers::pg_number_store_get_party_with_roles_and_unknown
+toolaah-party::pg party_store::pg_code_in_use_is_exact_and_honours_exclude
+toolaah-party::pg party_store::pg_get_party_reads_roles_and_gst_cos_in_id_order
+toolaah-party::pg party_store::pg_get_party_unknown_is_none
+toolaah-party::pg party_store::pg_insert_gst_co_links_and_bumps_version
+toolaah-party::pg party_store::pg_insert_gst_co_stale_writes_nothing
+toolaah-party::pg party_store::pg_insert_gst_co_unknown_party_is_stale
+toolaah-party::pg party_store::pg_insert_party_keeps_roles_order_at_version_1
+toolaah-party::pg party_store::pg_insert_party_taken_code_is_validation_and_writes_nothing
+toolaah-party::pg party_store::pg_insert_party_tds_none_reads_column_default_10
+toolaah-party::pg party_store::pg_legal_entity_exists_true_and_false
+toolaah-party::pg party_store::pg_update_party_stale_writes_nothing
+toolaah-party::pg party_store::pg_update_party_unknown_is_stale
+toolaah-party::pg party_store::pg_update_party_writes_fields_and_replaces_roles
+toolaah-party::pg send_switch::pg_get_switch_without_row_is_none_and_inserts_nothing
+toolaah-party::pg send_switch::pg_insert_switch_existing_row_is_stale_and_unchanged
+toolaah-party::pg send_switch::pg_insert_switch_then_get
+toolaah-party::pg send_switch::pg_insert_switch_unknown_party_is_not_found
+toolaah-party::pg send_switch::pg_update_switch_flips_at_expected_version
+toolaah-party::pg send_switch::pg_update_switch_stale_writes_nothing
+toolaah-party::pg send_switch::pg_update_switch_without_row_is_stale
+toolaah-party::pg service::pg_party_service_add_alias_blank_is_validation_blank
+toolaah-party::pg service::pg_party_service_add_alias_new_bumps_version
+toolaah-party::pg service::pg_party_service_add_alias_other_party_is_validation_unique
+toolaah-party::pg service::pg_party_service_add_alias_same_party_is_unchanged
+toolaah-party::pg service::pg_party_service_add_alias_stale_and_unknown
+toolaah-party::pg service::pg_party_service_add_number_new_and_same_party
+toolaah-party::pg service::pg_party_service_create_taken_code_is_validation
+toolaah-party::pg service::pg_party_service_edit_stale_is_version_stale
+toolaah-party::pg service::pg_party_service_implements_port_on_db
+exit: 0
+
+$ cargo nextest run -p toolaah-party --features postgres --lib
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.35s
+────────────
+ Nextest run ID d48bbffc-3388-49b6-81e9-aec0d4fc52ed with nextest profile: default
+    Starting 5 tests across 1 binary
+        PASS [   0.006s] (1/5) toolaah-party pg::error::tests::unknown_sqlstate_and_other_errors_are_internal
+        PASS [   0.007s] (2/5) toolaah-party pg::error::tests::serialization_and_deadlock_are_retry_exhausted
+        PASS [   0.007s] (3/5) toolaah-party pg::error::tests::party_foreign_key_is_not_found
+        PASS [   0.007s] (4/5) toolaah-party pg::error::tests::unique_violations_match_the_core_pre_checks
+        PASS [   0.007s] (5/5) toolaah-party pg::error::tests::pool_timeout_and_lock_timeout_are_busy
+────────────
+     Summary [   0.007s] 5 tests run: 5 passed, 0 skipped
+exit: 0
+
+$ grep -rniE "for (update|share|no key update)|skip locked|format!\(|raw_sql|AssertSqlSafe" crates/toolaah-party/src/pg/
+exit: 1 (1 = no match)
+$ git diff --name-only origin/main...HEAD
+crates/toolaah-party/src/pg/contacts.rs
+crates/toolaah-party/src/pg/error.rs
+crates/toolaah-party/src/pg/jid.rs
+crates/toolaah-party/src/pg/mod.rs
+crates/toolaah-party/src/pg/numbers.rs
+crates/toolaah-party/src/pg/party.rs
+crates/toolaah-party/src/pg/send_switch.rs
+crates/toolaah-party/src/pg/service.rs
+crates/toolaah-party/tests/pg/contacts.rs
+crates/toolaah-party/tests/pg/injection.rs
+crates/toolaah-party/tests/pg/jid.rs
+crates/toolaah-party/tests/pg/main.rs
+crates/toolaah-party/tests/pg/numbers.rs
+crates/toolaah-party/tests/pg/party_store.rs
+crates/toolaah-party/tests/pg/send_switch.rs
+crates/toolaah-party/tests/pg/service.rs

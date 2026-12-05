@@ -8,8 +8,9 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 /// F8 lock order, copied from txn §1; `party_send_switch` takes the `party` slot.
-pub const F8: [&str; 17] = [
+pub const F8: [&str; 18] = [
     "msg_claim",
+    "booking_post",
     "trade",
     "receipt",
     "bar",

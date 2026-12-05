@@ -5,6 +5,7 @@ edition.workspace = true
 publish = false
 
 [dependencies]
+sqlx = { workspace = true, optional = true }
 async-trait = { workspace = true }
 toolaah-ports = { workspace = true }
 toolaah-types = { workspace = true }
@@ -13,3 +14,8 @@ arrayvec = { workspace = true }
 [dev-dependencies]
 toolaah-ports = { workspace = true, features = ["mock"] }
 mockall = { workspace = true }
+tokio = { workspace = true }
+
+[features]
+default = []
+postgres = ["dep:sqlx"]

@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Stub psql for ops/backup-run/test.sh. Records its argv and environment in
+# $STUB_STATE and answers the three queries run.sh sends. $STUB_STATE/in_recovery
+# and replay_lsn override the standby's answers (defaults t and 0/3000100).
+set -euo pipefail
+S=${STUB_STATE:?}
+printf 'psql %s\n' "$*" >> "$S/calls.log"
+{ printf -- '--- psql %s\n' "$*"; env; } >> "$S/env.log"
+case "$*" in
+  *pg_is_in_recovery*) if [[ -f $S/in_recovery ]]; then cat "$S/in_recovery"; else echo t; fi ;;
+  *pg_create_restore_point*) echo 0/3000060 ;;
+  *pg_last_wal_replay_lsn*) if [[ -f $S/replay_lsn ]]; then cat "$S/replay_lsn"; else echo 0/3000100; fi ;;
+  *) echo "stub psql: unexpected query: $*" >&2; exit 1 ;;
+esac

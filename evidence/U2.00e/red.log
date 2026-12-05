@@ -1,0 +1,43 @@
+date: 2026-12-04T20:23:38Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS (WSL2)
+rust: rustc 1.100.0 (0ef1bc386 2026-11-09)
+checkout: d92d023 (factory/265-u2-00e-m13-postgres), /home/dipen/toolaah-wt/265-u2-00e-m13-postgres
+note: tests/pg written, src/pg not yet; TOOLAAH_TEST_DB_URL points at the compose.test.yml db profile, password via PGPASSWORD from tests/.secrets (not shown)
+
+$ TOOLAAH_TEST_DB_URL=postgres://toolaah_app@127.0.0.1:55432/toolaah_test cargo nextest run -p toolaah-excess --features postgres --no-capture
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+error[E0432]: unresolved import `toolaah_excess::pg`
+  --> crates/toolaah-excess/tests/pg/main.rs:14:25
+   |
+14 |     use toolaah_excess::pg::PgExcessStore;
+   |                         ^^ could not find `pg` in `toolaah_excess`
+
+For more information about this error, try `rustc --explain E0432`.
+error: could not compile `toolaah-excess` (test "pg") due to 1 previous error
+warning: unused dependency `arrayvec`
+  --> crates/toolaah-excess/Cargo.toml:12:1
+   |
+12 | arrayvec = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `arrayvec`
+warning: unused dependency `sqlx`
+ --> crates/toolaah-excess/Cargo.toml:8:1
+  |
+8 | sqlx = { workspace = true, optional = true }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+help: consider removing the dependency on `sqlx`
+help: to still use for development builds, move to `dev-dependencies`
+warning: `toolaah-excess` (manifest) generated 2 warnings
+error: command `/home/dipen/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo '--color=auto' test --no-run '--message-format=json-render-diagnostics' '--package=toolaah-excess' '--features=postgres'` exited with code 101
+exit=101
