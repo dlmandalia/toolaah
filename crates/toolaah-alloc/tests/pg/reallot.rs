@@ -331,3 +331,108 @@ async fn pg_reallot_apply_empty_plan() {
     assert_eq!(db.trade_version(t1).await, 2);
     db.drop_schema().await;
 }
+
+/// The M11 bar limit (CR-044): `SolveInput::bars` never holds more.
+const LIMIT: usize = 128;
+
+/// Re-allot snapshot of a trade with `free` free silver bars seeded first (lower ids), then
+/// `kept` live bars of the trade cycling COMMITTED, pinned COMMITTED and BILLED; asserts the bars
+/// and the read set's bar rows are the kept bars plus the lowest-id free bars.
+async fn reallot_cap_case(name: &str, free: i32, kept: i32, want_free: usize) {
+    let Some(db) = test_db(name).await else {
+        return;
+    };
+    let w = World::seed(&db).await;
+    let t1 = db.trade(sell(w.usha, w.silver, 1, 600_000)).await;
+    let mut free_ids = Vec::new();
+    for seq in 1..=free {
+        free_ids.push(
+            db.bar(w.silver, w.silver_receipt, seq, &format!("S{seq}"), 300_000)
+                .await,
+        );
+    }
+    let mut kept_ids = Vec::new();
+    let mut pins = Vec::new();
+    let mut allocs = Vec::new();
+    for i in 0..kept {
+        let seq = 10_000 + i;
+        let b = db
+            .bar(w.silver, w.silver_receipt, seq, &format!("S{seq}"), 300_000)
+            .await;
+        let (state, pinned) = [("COMMITTED", false), ("COMMITTED", true), ("BILLED", false)]
+            [usize::try_from(i).unwrap() % 3];
+        allocs.push(db.allocation(b, t1, state, pinned).await);
+        if pinned || state == "BILLED" {
+            pins.push(PlanLine::new(BarId::new(b), TradeId::new(t1), pinned));
+        }
+        kept_ids.push(b);
+    }
+
+    let snap = store(&db).snapshot(TradeId::new(t1)).await.unwrap();
+
+    let mut want: Vec<i64> = free_ids.iter().copied().take(want_free).collect();
+    want.extend(&kept_ids);
+    want.sort_unstable();
+    let got: Vec<i64> = snap.input.bars.iter().map(|b| b.id.get()).collect();
+    assert_eq!(got, want);
+    let read_bars: Vec<i64> = snap
+        .read_set
+        .rows
+        .iter()
+        .filter_map(|(r, _)| match r {
+            RowRef::Bar(b) => Some(b.get()),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(read_bars, want, "the read set holds the same capped bars");
+    let read_allocs: Vec<i64> = snap
+        .read_set
+        .rows
+        .iter()
+        .filter_map(|(r, _)| match r {
+            RowRef::Allocation(a) => Some(a.get()),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(
+        read_allocs, allocs,
+        "every live allocation stays in the read set"
+    );
+    assert_eq!(snap.input.pins, pins);
+    db.drop_schema().await;
+}
+
+#[tokio::test]
+async fn pg_reallot_cap_128_free_no_kept() {
+    reallot_cap_case("ra_cap_128", 128, 0, LIMIT).await;
+}
+
+#[tokio::test]
+async fn pg_reallot_cap_129_free_no_kept() {
+    reallot_cap_case("ra_cap_129", 129, 0, LIMIT).await;
+}
+
+#[tokio::test]
+async fn pg_reallot_cap_300_free_no_kept() {
+    reallot_cap_case("ra_cap_300", 300, 0, LIMIT).await;
+}
+
+#[tokio::test]
+async fn pg_reallot_cap_128_free_with_kept() {
+    reallot_cap_case("ra_cap_128k", 128, 3, LIMIT - 3).await;
+}
+
+#[tokio::test]
+async fn pg_reallot_cap_129_free_with_kept() {
+    reallot_cap_case("ra_cap_129k", 129, 3, LIMIT - 3).await;
+}
+
+#[tokio::test]
+async fn pg_reallot_cap_300_free_with_kept() {
+    reallot_cap_case("ra_cap_300k", 300, 3, LIMIT - 3).await;
+}
+
+#[tokio::test]
+async fn pg_reallot_cap_kept_over_limit_offers_no_free() {
+    reallot_cap_case("ra_cap_kept", 5, 129, 0).await;
+}

@@ -330,3 +330,88 @@ async fn pg_commit_save_empty() {
     assert!(saved.is_empty());
     db.drop_schema().await;
 }
+
+/// The M11 bar limit (CR-044): `SolveInput::bars` never holds more.
+const LIMIT: usize = 128;
+
+/// `n` silver bars of `w`, ascending id, with bar numbers from `from`.
+async fn silver_bars(db: &TestDb, w: &World, from: i32, n: i32) -> Vec<i64> {
+    let mut ids = Vec::new();
+    for seq in from..from + n {
+        ids.push(
+            db.bar(w.silver, w.silver_receipt, seq, &format!("S{seq}"), 300_000)
+                .await,
+        );
+    }
+    ids
+}
+
+/// Commit snapshot of Usha's run with `pinned` bars pinned to one due trade and `free` free bars
+/// seeded first (lower ids); asserts the bars, `BarMeta` and pins are the kept bars plus the
+/// lowest-id free bars.
+async fn commit_cap_case(name: &str, free: i32, pinned: i32, want_free: usize) {
+    let Some(db) = test_db(name).await else {
+        return;
+    };
+    let w = World::seed(&db).await;
+    let t1 = db.trade(sell(w.usha, w.silver, 1, 600_000)).await;
+    let free_ids = silver_bars(&db, &w, 1, free).await;
+    let pin_ids = silver_bars(&db, &w, 10_000, pinned).await;
+    for &b in &pin_ids {
+        db.allocation(b, t1, "COMMITTED", true).await;
+    }
+
+    let snap = PgCommitStore::new(db.pool.clone())
+        .snapshot(&run(w.usha))
+        .await
+        .unwrap();
+
+    let mut want: Vec<i64> = free_ids.iter().copied().take(want_free).collect();
+    want.extend(&pin_ids);
+    want.sort_unstable();
+    let got: Vec<i64> = snap.input.bars.iter().map(|b| b.id.get()).collect();
+    assert_eq!(got, want);
+    let metas: Vec<i64> = snap.bars.iter().map(|b| b.bar_id.get()).collect();
+    assert_eq!(metas, want, "BarMeta holds the same capped set");
+    let pins: Vec<PlanLine> = pin_ids
+        .iter()
+        .map(|&b| PlanLine::new(BarId::new(b), TradeId::new(t1), true))
+        .collect();
+    assert_eq!(snap.input.pins, pins);
+    db.drop_schema().await;
+}
+
+#[tokio::test]
+async fn pg_commit_cap_128_free_no_pins() {
+    commit_cap_case("commit_cap_128", 128, 0, LIMIT).await;
+}
+
+#[tokio::test]
+async fn pg_commit_cap_129_free_no_pins() {
+    commit_cap_case("commit_cap_129", 129, 0, LIMIT).await;
+}
+
+#[tokio::test]
+async fn pg_commit_cap_300_free_no_pins() {
+    commit_cap_case("commit_cap_300", 300, 0, LIMIT).await;
+}
+
+#[tokio::test]
+async fn pg_commit_cap_128_free_with_pins() {
+    commit_cap_case("commit_cap_128p", 128, 3, LIMIT - 3).await;
+}
+
+#[tokio::test]
+async fn pg_commit_cap_129_free_with_pins() {
+    commit_cap_case("commit_cap_129p", 129, 3, LIMIT - 3).await;
+}
+
+#[tokio::test]
+async fn pg_commit_cap_300_free_with_pins() {
+    commit_cap_case("commit_cap_300p", 300, 3, LIMIT - 3).await;
+}
+
+#[tokio::test]
+async fn pg_commit_cap_kept_over_limit_offers_no_free() {
+    commit_cap_case("commit_cap_kept", 5, 129, 0).await;
+}
