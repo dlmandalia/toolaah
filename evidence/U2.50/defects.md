@@ -6,9 +6,9 @@ Spec: `factory/jobs/226-u2-50-w2-integrator/spec.md` (issue #395). U2.50 owns on
 `contracts/openapi/paths/invoice.yaml`, `contracts/openapi/paths/query_escalate.yaml`, the takeover of
 `contracts/sql/lock_order.txt` and `evidence/U2.50/**`. Each entry is for the merger or the named owner.
 
-## Blocking: workspace tests pin the 18-line `lock_order.txt`
+## Resolved by ruling: workspace tests pinned the 18-line `lock_order.txt`
 
-The 22-line `lock_order.txt` (Requirement 20) makes `cargo test --workspace` fail in four tests, all in
+The 22-line `lock_order.txt` (Requirement 20) made `cargo test --workspace` fail in four tests, all in
 files this unit does not own (U2.46 hit the same and got a ruling exception, `evidence/U2.46/defects.md`):
 
 | Test | File that pins the old list |
@@ -18,9 +18,10 @@ files this unit does not own (U2.46 hit the same and got a ruling exception, `ev
 | `toolaah-outbox` `lock_order::f8_matches_lock_order_txt` (handoff) | `crates/toolaah-outbox/tests/handoff/lint.rs` (`F8` lacks the four new names) |
 | `toolaah-outbox` `booking_post_lock_order_txt_is_read_from_contracts` | `crates/toolaah-outbox/tests/booking_post/lint_lock_order.rs` (`order.len() == 18`) |
 
-Fix needed (human ruling): either let U2.50 insert `invoice`, `invoice_bind_prompt`, `invoice_adjust` and
-`banner` into those arrays and counts (no logic change, as U2.46 option A), or have the merger land that
-edit with this PR.
+Ruling (Lakshmana, decider for Dipen) 05-12 19:50 IST: option A, the same exception as U2.46. U2.50 may
+edit exactly these five files, only to insert `invoice`, `invoice_bind_prompt`, `invoice_adjust` and
+`banner` at their `lock_order.txt` positions and bump 18 to 22. This amends spec AC 1 for these five files
+only. Done in one commit with no other logic or test change; `factory/checks.sh` passes (`linux.log`).
 
 ## Follow-ups
 
