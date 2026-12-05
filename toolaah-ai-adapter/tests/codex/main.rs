@@ -25,7 +25,9 @@ mod codex {
         AiAdapter, AttemptOutcome, ChainStep, ExtractRequest, ExtractResponse, ExtractStatus,
     };
 
-    use crate::support::{Fake, FakeCli, Turn, error_notification, gone, turn_completed};
+    use crate::support::{
+        Fake, FakeCli, Turn, agent_message, error_notification, gone, item, turn_completed,
+    };
 
     const PROMPT: &str = "Read the leftover text and fill the wa_intent schema: need 5 bags urea";
     const GOOD: &str = r#"{"intent":"buy","qty":5}"#;
@@ -248,6 +250,102 @@ mod codex {
         assert_eq!(f.outcome, AttemptOutcome::Error);
         assert_eq!(f.reason, "cli asked for approval");
         assert_eq!(p.idle(), 0);
+    }
+
+    // ---------- tools off (round-2 security review) ----------
+
+    #[tokio::test]
+    async fn codex_thread_turns_every_tool_off() {
+        let clock = fake_clock();
+        let fake = FakeCli::new("toolsoff", Fake::turn(Turn::reply(GOOD)));
+        let p = provider(&clock, &fake);
+        call(&p, far(&clock)).await.expect("reply");
+        let threads = fake.threads();
+        let config = &threads[0]["params"]["config"];
+        let features = [
+            "shell_tool",
+            "unified_exec",
+            "code_mode",
+            "code_mode_only",
+            "multi_agent",
+            "multi_agent_v2",
+            "view_image",
+            "image_generation",
+            "apps",
+            "plugins",
+            "computer_use",
+            "browser_use",
+            "browser_use_external",
+            "in_app_browser",
+            "hooks",
+            "goals",
+            "memories",
+            "sleep_tool",
+            "skill_search",
+            "tool_suggest",
+            "request_permissions_tool",
+            "default_mode_request_user_input",
+        ];
+        for feature in features {
+            assert_eq!(config[format!("features.{feature}")], false, "{feature}");
+        }
+        assert_eq!(config["web_search"], "disabled");
+        assert_eq!(config["mcp_servers"], json!({}));
+        let keys = config.as_object().expect("config object").len();
+        assert_eq!(keys, features.len() + 2, "nothing else is overridden");
+    }
+
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn codex_tool_item_kills_tree() {
+        let kinds = [
+            "commandExecution",
+            "fileChange",
+            "mcpToolCall",
+            "dynamicToolCall",
+            "collabAgentToolCall",
+            "webSearch",
+            "imageView",
+            "imageGeneration",
+            "functionCallOutput",
+            "someFutureItem",
+        ];
+        for (kind, method, thread) in kinds.iter().map(|k| (*k, "item/started", "t1")).chain([
+            ("commandExecution", "item/completed", "t1"),
+            ("commandExecution", "item/started", "sub-agent"),
+        ]) {
+            let clock = fake_clock();
+            // An accepted-looking reply first: a tool item still fails the call.
+            let turn = Turn::lines_then_hang(&[agent_message(GOOD), item(method, kind, thread)]);
+            let fake = FakeCli::new("tool", Fake::turn(turn));
+            let p = provider(&clock, &fake);
+            let f = expect_fail(call(&p, far(&clock)).await);
+            assert_eq!(f.outcome, AttemptOutcome::Error, "{kind} {method} {thread}");
+            assert_eq!(f.reason, codex::TOOL_USED, "{kind} {method} {thread}");
+            assert_eq!(p.idle(), 0, "{kind}");
+            fake.wait_for("grandchild", |f| f.grandchild().is_some());
+            let grandchild = fake.grandchild().expect("grandchild");
+            assert!(gone(fake.starts()[0]), "helper outlived a {kind} item");
+            assert!(gone(grandchild), "grandchild outlived a {kind} item");
+        }
+    }
+
+    #[tokio::test]
+    async fn codex_text_items_are_allowed() {
+        let clock = fake_clock();
+        let turn = Turn::lines(&[
+            item("item/started", "userMessage", "t1"),
+            item("item/completed", "userMessage", "t1"),
+            item("item/started", "reasoning", "t1"),
+            item("item/completed", "reasoning", "t1"),
+            item("item/started", "agentMessage", "t1"),
+            agent_message(GOOD),
+            turn_completed("completed", Value::Null),
+        ]);
+        let fake = FakeCli::new("text", Fake::turn(turn));
+        let p = provider(&clock, &fake);
+        let reply = call(&p, far(&clock)).await.expect("reply");
+        assert_eq!(reply.json, GOOD);
+        assert_eq!(p.idle(), 1);
     }
 
     #[tokio::test]

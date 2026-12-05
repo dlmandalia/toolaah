@@ -48,8 +48,27 @@ impl Turn {
 
     /// Starts a background `sleep` (the grandchild), records its PID, waits.
     pub fn hang() -> Turn {
-        Turn::shell(r#"sleep 300 </dev/null >/dev/null 2>&1 & echo $! > "$d/grandchild"; wait"#)
+        Turn(format!("{SLEEP}; wait"))
     }
+
+    /// Starts the grandchild, prints each JSON line, then waits.
+    pub fn lines_then_hang(lines: &[Value]) -> Turn {
+        Turn(format!("{SLEEP}; {}; wait", Turn::lines(lines).0))
+    }
+}
+
+const SLEEP: &str = r#"sleep 300 </dev/null >/dev/null 2>&1 & echo $! > "$d/grandchild""#;
+
+/// An `item/started` or `item/completed` line for an item of type `kind`.
+pub fn item(method: &str, kind: &str, thread: &str) -> Value {
+    json!({
+        "method": method,
+        "params": {
+            "threadId": thread,
+            "turnId": "u1",
+            "item": { "type": kind, "id": "i1" }
+        }
+    })
 }
 
 /// `printf` lines for `items`; JSON here never holds a single quote.
@@ -58,7 +77,7 @@ fn emit(items: impl Iterator<Item = String>) -> String {
     format!("printf '%s\\n' {}", quoted.join(" "))
 }
 
-fn agent_message(text: &str) -> Value {
+pub fn agent_message(text: &str) -> Value {
     json!({
         "method": "item/completed",
         "params": {
