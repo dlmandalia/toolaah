@@ -1,0 +1,693 @@
+date: 2026-12-05T20:31:12Z
+uname: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64
+host: WSL2 Ubuntu (Linux)
+postgresql: docker postgres:16 (trust auth, fsync=off) on 127.0.0.1:7410
+$ TOOLAAH_TEST_PG_URL=postgres://postgres@127.0.0.1:7410/postgres PSQL='docker exec -i toolaah-u330-pg psql -U postgres' bash evidence/U3.30/run.sh /home/dipen/toolaah-wt/231-u3-30-m14-m21
+checkout: 114363c (factory/231-u3-30-m14-m21), /home/dipen/toolaah-wt/231-u3-30-m14-m21
+rustc: rustc 1.100.0 (0ef1bc386 2026-11-09)
+server: PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+
+# Build first, so the timings below are test time only.
+
+# AC1 + AC2: the raw-SQL targets, timed together (budget < 30 s)
+
+$ cargo test -p toolaah-docs --features postgres --test raw_sql_invoice -- --include-ignored
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.12s
+     Running tests/raw_sql_invoice/main.rs (/home/dipen/.cargo-target/400/debug/build/toolaah-docs/4fb4be68f61a68ef/out/raw_sql_invoice-4fb4be68f61a68ef)
+
+running 22 tests
+test raw_sql_invoice::invoice::r01_current_without_booking_or_do ... ok
+test raw_sql_invoice::invoice::r06_is_current_status_drift ... ok
+test raw_sql_invoice::invoice::r08_supersedes_id_clash ... ok
+test raw_sql_invoice::invoice::r28_supersedes_self ... ok
+test raw_sql_invoice::invoice::r08_supersedes_id_cycle ... ok
+test raw_sql_invoice::adjust::r12_rewrite_dn_pointer ... FAILED
+test raw_sql_invoice::invoice::r03_two_current_same_party_booking ... ok
+test raw_sql_invoice::invoice::r24_party_booking_5_and_party_do_5_both_current ... ok
+test raw_sql_invoice::adjust::r10_update_or_delete_adjust ... ok
+test raw_sql_invoice::invoice::r25_first_current_without_supersedes_id ... ok
+test raw_sql_invoice::adjust::r11_adjusted_without_stored_ref ... FAILED
+test raw_sql_invoice::invoice::r05_two_current_same_chain_root ... ok
+test raw_sql_invoice::invoice::r02_current_with_null_party ... ok
+test raw_sql_invoice::adjust::r09_second_adjust_same_pair ... ok
+test raw_sql_invoice::invoice::r04_two_current_same_party_do ... ok
+test raw_sql_invoice::invoice::r07_issuer_no_fy_clash ... ok
+test raw_sql_invoice::owner::r13_delete_current_invoice ... ok
+test raw_sql_invoice::owner::r22_disable_trigger_on_invoice ... ok
+test raw_sql_invoice::owner::r23_insert_migration_owned_catalog ... ok
+test raw_sql_invoice::sheet_mirror::r30_second_sheet_mirror_same_idem_key ... ok
+test raw_sql_invoice::owner::raw_sql_invoice_tgenabled_guards_origin_mode ... ok
+test raw_sql_invoice::owner::r21_truncate_five_tables ... ok
+
+failures:
+
+---- raw_sql_invoice::adjust::r12_rewrite_dn_pointer stdout ----
+
+thread 'raw_sql_invoice::adjust::r12_rewrite_dn_pointer' (351108) panicked at crates/toolaah-docs/tests/raw_sql_invoice/adjust.rs:127:9:
+assertion `left == right` failed: SQLSTATE: permission denied for table note
+  left: "42501"
+ right: "P0001"
+
+---- raw_sql_invoice::adjust::r11_adjusted_without_stored_ref stdout ----
+
+thread 'raw_sql_invoice::adjust::r11_adjusted_without_stored_ref' (351107) panicked at crates/toolaah-docs/tests/raw_sql_invoice/adjust.rs:85:9:
+assertion `left == right` failed: SQLSTATE: permission denied for table note
+  left: "42501"
+ right: "P0001"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    raw_sql_invoice::adjust::r11_adjusted_without_stored_ref
+    raw_sql_invoice::adjust::r12_rewrite_dn_pointer
+
+test result: FAILED. 20 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.34s
+
+error: test failed, to rerun pass `-p toolaah-docs --test raw_sql_invoice`
+exit=101
+
+$ cargo test -p toolaah-outbox --features postgres --test raw_sql_query_escalate -- --include-ignored
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.13s
+     Running tests/raw_sql_query_escalate/main.rs (/home/dipen/.cargo-target/400/debug/build/toolaah-outbox/edda943e26c7987a/out/raw_sql_query_escalate-edda943e26c7987a)
+
+running 7 tests
+test raw_sql_query_escalate::r18_two_live_rows_same_ask ... ok
+test raw_sql_query_escalate::r20_delete_live_query_escalate ... ok
+test raw_sql_query_escalate::r27_write_gowa_presend_class ... ok
+test raw_sql_query_escalate::r17_to_dead ... ok
+test raw_sql_query_escalate::r26_escalate_without_banner_fails_at_commit ... ok
+test raw_sql_query_escalate::r17_back_to_new ... ok
+test raw_sql_query_escalate::r19_claimed_without_stamps ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.38s
+
+exit=0
+raw-SQL wall time: 2.115587677 s
+
+# AC3: raw_sql_dest_jid is not written (requirement 7): toolaah-settings has no PostgreSQL client
+
+$ grep -nE sqlx|postgres crates/toolaah-settings/Cargo.toml
+exit=1
+
+$ ls crates/toolaah-settings/tests/raw_sql_dest_jid
+ls: cannot access 'crates/toolaah-settings/tests/raw_sql_dest_jid': No such file or directory
+exit=2
+
+# AC9: no database left behind
+
+$ docker exec -i toolaah-u330-pg psql -U postgres -Atc select count(*) from pg_database where datname like 'toolaah_u330_%'
+0
+exit=0
+
+# AC6: the gate filter lists every raw_sql_invoice test
+
+$ cargo test -p toolaah-docs --features postgres -- raw_sql_invoice --include-ignored --list
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.92s
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/400/debug/build/toolaah-docs/7faf59e2a01c3b25/out/toolaah_docs-7faf59e2a01c3b25)
+0 tests, 0 benchmarks
+     Running tests/docstore/main.rs (/home/dipen/.cargo-target/400/debug/build/toolaah-docs/8551b618da90e753/out/docstore-8551b618da90e753)
+0 tests, 0 benchmarks
+     Running tests/invoice/main.rs (/home/dipen/.cargo-target/400/debug/build/toolaah-docs/9a32569f4ce2f082/out/invoice-9a32569f4ce2f082)
+0 tests, 0 benchmarks
+     Running tests/pg/main.rs (/home/dipen/.cargo-target/400/debug/build/toolaah-docs/f86d3e905a71f5c2/out/pg-f86d3e905a71f5c2)
+0 tests, 0 benchmarks
+     Running tests/raw_sql_invoice/main.rs (/home/dipen/.cargo-target/400/debug/build/toolaah-docs/4fb4be68f61a68ef/out/raw_sql_invoice-4fb4be68f61a68ef)
+raw_sql_invoice::adjust::r09_second_adjust_same_pair: test
+raw_sql_invoice::adjust::r10_update_or_delete_adjust: test
+raw_sql_invoice::adjust::r11_adjusted_without_stored_ref: test
+raw_sql_invoice::adjust::r12_rewrite_dn_pointer: test
+raw_sql_invoice::invoice::r01_current_without_booking_or_do: test
+raw_sql_invoice::invoice::r02_current_with_null_party: test
+raw_sql_invoice::invoice::r03_two_current_same_party_booking: test
+raw_sql_invoice::invoice::r04_two_current_same_party_do: test
+raw_sql_invoice::invoice::r05_two_current_same_chain_root: test
+raw_sql_invoice::invoice::r06_is_current_status_drift: test
+raw_sql_invoice::invoice::r07_issuer_no_fy_clash: test
+raw_sql_invoice::invoice::r08_supersedes_id_clash: test
+raw_sql_invoice::invoice::r08_supersedes_id_cycle: test
+raw_sql_invoice::invoice::r24_party_booking_5_and_party_do_5_both_current: test
+raw_sql_invoice::invoice::r25_first_current_without_supersedes_id: test
+raw_sql_invoice::invoice::r28_supersedes_self: test
+raw_sql_invoice::owner::r13_delete_current_invoice: test
+raw_sql_invoice::owner::r21_truncate_five_tables: test
+raw_sql_invoice::owner::r22_disable_trigger_on_invoice: test
+raw_sql_invoice::owner::r23_insert_migration_owned_catalog: test
+raw_sql_invoice::owner::raw_sql_invoice_tgenabled_guards_origin_mode: test
+raw_sql_invoice::sheet_mirror::r30_second_sheet_mirror_same_idem_key: test
+
+22 tests, 0 benchmarks
+     Running tests/series/main.rs (/home/dipen/.cargo-target/400/debug/build/toolaah-docs/e36008e9c4831b79/out/series-e36008e9c4831b79)
+0 tests, 0 benchmarks
+   Doc-tests toolaah_docs
+0 tests, 0 benchmarks
+exit=0
+
+# AC7: TOOLAAH_TEST_PG_URL unset (must fail, naming the variable)
+
+$ env -u TOOLAAH_TEST_PG_URL cargo test -p toolaah-docs --features postgres --test raw_sql_invoice -- --include-ignored
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.12s
+     Running tests/raw_sql_invoice/main.rs (/home/dipen/.cargo-target/400/debug/build/toolaah-docs/4fb4be68f61a68ef/out/raw_sql_invoice-4fb4be68f61a68ef)
+
+running 22 tests
+test raw_sql_invoice::adjust::r10_update_or_delete_adjust ... FAILED
+test raw_sql_invoice::adjust::r11_adjusted_without_stored_ref ... FAILED
+test raw_sql_invoice::invoice::r01_current_without_booking_or_do ... FAILED
+test raw_sql_invoice::adjust::r12_rewrite_dn_pointer ... FAILED
+test raw_sql_invoice::adjust::r09_second_adjust_same_pair ... FAILED
+test raw_sql_invoice::invoice::r04_two_current_same_party_do ... FAILED
+test raw_sql_invoice::invoice::r05_two_current_same_chain_root ... FAILED
+test raw_sql_invoice::invoice::r02_current_with_null_party ... FAILED
+test raw_sql_invoice::invoice::r06_is_current_status_drift ... FAILED
+test raw_sql_invoice::invoice::r03_two_current_same_party_booking ... FAILED
+test raw_sql_invoice::invoice::r08_supersedes_id_clash ... FAILED
+test raw_sql_invoice::invoice::r07_issuer_no_fy_clash ... FAILED
+test raw_sql_invoice::invoice::r24_party_booking_5_and_party_do_5_both_current ... FAILED
+test raw_sql_invoice::invoice::r08_supersedes_id_cycle ... FAILED
+test raw_sql_invoice::invoice::r28_supersedes_self ... FAILED
+test raw_sql_invoice::invoice::r25_first_current_without_supersedes_id ... FAILED
+test raw_sql_invoice::owner::r21_truncate_five_tables ... FAILED
+test raw_sql_invoice::owner::r13_delete_current_invoice ... FAILED
+test raw_sql_invoice::owner::r22_disable_trigger_on_invoice ... FAILED
+test raw_sql_invoice::owner::r23_insert_migration_owned_catalog ... FAILED
+test raw_sql_invoice::owner::raw_sql_invoice_tgenabled_guards_origin_mode ... FAILED
+test raw_sql_invoice::sheet_mirror::r30_second_sheet_mirror_same_idem_key ... FAILED
+
+failures:
+
+---- raw_sql_invoice::adjust::r10_update_or_delete_adjust stdout ----
+
+thread 'raw_sql_invoice::adjust::r10_update_or_delete_adjust' (352386) panicked at crates/toolaah-docs/tests/raw_sql_invoice/harness.rs:25:9:
+TOOLAAH_TEST_PG_URL is unset or empty: set it to a postgres:// URL of a role that may CREATE DATABASE, on PostgreSQL 16 (see crates/toolaah-docs/tests/raw_sql_invoice/README.md)
+
+---- raw_sql_invoice::adjust::r11_adjusted_without_stored_ref stdout ----
+
+thread 'raw_sql_invoice::adjust::r11_adjusted_without_stored_ref' (352387) panicked at crates/toolaah-docs/tests/raw_sql_invoice/harness.rs:25:9:
+TOOLAAH_TEST_PG_URL is unset or empty: set it to a postgres:// URL of a role that may CREATE DATABASE, on PostgreSQL 16 (see crates/toolaah-docs/tests/raw_sql_invoice/README.md)
+
+---- raw_sql_invoice::invoice::r01_current_without_booking_or_do stdout ----
+
+thread 'raw_sql_invoice::invoice::r01_current_without_booking_or_do' (352389) panicked at crates/toolaah-docs/tests/raw_sql_invoice/harness.rs:25:9:
+TOOLAAH_TEST_PG_URL is unset or empty: set it to a postgres:// URL of a role that may CREATE DATABASE, on PostgreSQL 16 (see crates/toolaah-docs/tests/raw_sql_invoice/README.md)
+
+---- raw_sql_invoice::adjust::r12_rewrite_dn_pointer stdout ----
+
+thread 'raw_sql_invoice::adjust::r12_rewrite_dn_pointer' (352388) panicked at crates/toolaah-docs/tests/raw_sql_invoice/harness.rs:25:9:
+TOOLAAH_TEST_PG_URL is unset or empty: set it to a postgres:// URL of a role that may CREATE DATABASE, on PostgreSQL 16 (see crates/toolaah-docs/tests/raw_sql_invoice/README.md)
+
+---- raw_sql_invoice::adjust::r09_second_adjust_same_pair stdout ----
+
+thread 'raw_sql_invoice::adjust::r09_second_adjust_same_pair' (352385) panicked at crates/toolaah-docs/tests/raw_sql_invoice/harness.rs:25:9:
+TOOLAAH_TEST_PG_URL is unset or empty: set it to a postgres:// URL of a role that may CREATE DATABASE, on PostgreSQL 16 (see crates/toolaah-docs/tests/raw_sql_invoice/README.md)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- raw_sql_invoice::invoice::r04_two_current_same_party_do stdout ----
+
+thread 'raw_sql_invoice::invoice::r04_two_current_same_party_do' (352392) panicked at crates/toolaah-docs/tests/raw_sql_invoice/harness.rs:25:9:
+TOOLAAH_TEST_PG_URL is unset or empty: set it to a postgres:// URL of a role that may CREATE DATABASE, on PostgreSQL 16 (see crates/toolaah-docs/tests/raw_sql_invoice/README.md)
+
+---- raw_sql_invoice::invoice::r05_two_current_same_chain_root stdout ----
+
+thread 'raw_sql_invoice::invoice::r05_two_current_same_chain_root' (352393) panicked at crates/toolaah-docs/tests/raw_sql_invoice/harness.rs:25:9:
+TOOLAAH_TEST_PG_URL is unset or empty: set it to a postgres:// URL of a role that may CREATE DATABASE, on PostgreSQL 16 (see crates/toolaah-docs/tests/raw_sql_invoice/README.md)
+
+---- raw_sql_invoice::invoice::r02_current_with_null_party stdout ----
+
+thread 'raw_sql_invoice::invoice::r02_current_with_null_party' (352390) panicked at crates/toolaah-docs/tests/raw_sql_invoice/harness.rs:25:9:
+TOOLAAH_TEST_PG_URL is unset or empty: set it to a postgres:// URL of a role that may CREATE DATABASE, on PostgreSQL 16 (see crates/toolaah-docs/tests/raw_sql_invoice/README.md)
+
+---- raw_sql_invoice::invoice::r06_is_current_status_drift stdout ----
+
+thread 'raw_sql_invoice::invoice::r06_is_current_status_drift' (352394) panicked at crates/toolaah-docs/tests/raw_sql_invoice/harness.rs:25:9:
+TOOLAAH_TEST_PG_URL is unset or empty: set it to a postgres:// URL of a role that may CREATE DATABASE, on PostgreSQL 16 (see crates/toolaah-docs/tests/raw_sql_invoice/README.md)
+
+---- raw_sql_invoice::invoice::r03_two_current_same_party_booking stdout ----
+
+thread 'raw_sql_invoice::invoice::r03_two_current_same_party_booking' (352391) panicked at crates/toolaah-docs/tests/raw_sql_invoice/harness.rs:25:9:
+TOOLAAH_TEST_PG_URL is unset or empty: set it to a postgres:// URL of a role that may CREATE DATABASE, on PostgreSQL 16 (see crates/toolaah-docs/tests/raw_sql_invoice/README.md)
+
+---- raw_sql_invoice::invoice::r08_supersedes_id_clash stdout ----
+
+thread 'raw_sql_invoice::invoice::r08_supersedes_id_clash' (352396) panicked at crates/toolaah-docs/tests/raw_sql_invoice/harness.rs:25:9:
+TOOLAAH_TEST_PG_URL is unset or empty: set it to a postgres:// URL of a role that may CREATE DATABASE, on PostgreSQL 16 (see crates/toolaah-docs/tests/raw_sql_invoice/README.md)
+
+---- raw_sql_invoice::invoice::r07_issuer_no_fy_clash stdout ----
+
+thread 'raw_sql_invoice::invoice::r07_issuer_no_fy_clash' (352395) panicked at crates/toolaah-docs/tests/raw_sql_invoice/harness.rs:25:9:
+TOOLAAH_TEST_PG_URL is unset or empty: set it to a postgres:// URL of a role that may CREATE DATABASE, on PostgreSQL 16 (see crates/toolaah-docs/tests/raw_sql_invoice/README.md)
+
+---- raw_sql_invoice::invoice::r24_party_booking_5_and_party_do_5_both_current stdout ----
+
+thread 'raw_sql_invoice::invoice::r24_party_booking_5_and_party_do_5_both_current' (352398) panicked at crates/toolaah-docs/tests/raw_sql_invoice/harness.rs:25:9:
+TOOLAAH_TEST_PG_URL is unset or empty: set it to a postgres:// URL of a role that may CREATE DATABASE, on PostgreSQL 16 (see crates/toolaah-docs/tests/raw_sql_invoice/README.md)
+
+---- raw_sql_invoice::invoice::r08_supersedes_id_cycle stdout ----
+
+thread 'raw_sql_invoice::invoice::r08_supersedes_id_cycle' (352397) panicked at crates/toolaah-docs/tests/raw_sql_invoice/harness.rs:25:9:
+TOOLAAH_TEST_PG_URL is unset or empty: set it to a postgres:// URL of a role that may CREATE DATABASE, on PostgreSQL 16 (see crates/toolaah-docs/tests/raw_sql_invoice/README.md)
+
+---- raw_sql_invoice::invoice::r28_supersedes_self stdout ----
+
+thread 'raw_sql_invoice::invoice::r28_supersedes_self' (352400) panicked at crates/toolaah-docs/tests/raw_sql_invoice/harness.rs:25:9:
+TOOLAAH_TEST_PG_URL is unset or empty: set it to a postgres:// URL of a role that may CREATE DATABASE, on PostgreSQL 16 (see crates/toolaah-docs/tests/raw_sql_invoice/README.md)
+
+---- raw_sql_invoice::invoice::r25_first_current_without_supersedes_id stdout ----
+
+thread 'raw_sql_invoice::invoice::r25_first_current_without_supersedes_id' (352399) panicked at crates/toolaah-docs/tests/raw_sql_invoice/harness.rs:25:9:
+TOOLAAH_TEST_PG_URL is unset or empty: set it to a postgres:// URL of a role that may CREATE DATABASE, on PostgreSQL 16 (see crates/toolaah-docs/tests/raw_sql_invoice/README.md)
+
+---- raw_sql_invoice::owner::r21_truncate_five_tables stdout ----
+
+thread 'raw_sql_invoice::owner::r21_truncate_five_tables' (352402) panicked at crates/toolaah-docs/tests/raw_sql_invoice/harness.rs:25:9:
+TOOLAAH_TEST_PG_URL is unset or empty: set it to a postgres:// URL of a role that may CREATE DATABASE, on PostgreSQL 16 (see crates/toolaah-docs/tests/raw_sql_invoice/README.md)
+
+---- raw_sql_invoice::owner::r13_delete_current_invoice stdout ----
+
+thread 'raw_sql_invoice::owner::r13_delete_current_invoice' (352401) panicked at crates/toolaah-docs/tests/raw_sql_invoice/harness.rs:25:9:
+TOOLAAH_TEST_PG_URL is unset or empty: set it to a postgres:// URL of a role that may CREATE DATABASE, on PostgreSQL 16 (see crates/toolaah-docs/tests/raw_sql_invoice/README.md)
+
+---- raw_sql_invoice::owner::r22_disable_trigger_on_invoice stdout ----
+
+thread 'raw_sql_invoice::owner::r22_disable_trigger_on_invoice' (352403) panicked at crates/toolaah-docs/tests/raw_sql_invoice/harness.rs:25:9:
+TOOLAAH_TEST_PG_URL is unset or empty: set it to a postgres:// URL of a role that may CREATE DATABASE, on PostgreSQL 16 (see crates/toolaah-docs/tests/raw_sql_invoice/README.md)
+
+---- raw_sql_invoice::owner::r23_insert_migration_owned_catalog stdout ----
+
+thread 'raw_sql_invoice::owner::r23_insert_migration_owned_catalog' (352404) panicked at crates/toolaah-docs/tests/raw_sql_invoice/harness.rs:25:9:
+TOOLAAH_TEST_PG_URL is unset or empty: set it to a postgres:// URL of a role that may CREATE DATABASE, on PostgreSQL 16 (see crates/toolaah-docs/tests/raw_sql_invoice/README.md)
+
+---- raw_sql_invoice::owner::raw_sql_invoice_tgenabled_guards_origin_mode stdout ----
+
+thread 'raw_sql_invoice::owner::raw_sql_invoice_tgenabled_guards_origin_mode' (352405) panicked at crates/toolaah-docs/tests/raw_sql_invoice/harness.rs:25:9:
+TOOLAAH_TEST_PG_URL is unset or empty: set it to a postgres:// URL of a role that may CREATE DATABASE, on PostgreSQL 16 (see crates/toolaah-docs/tests/raw_sql_invoice/README.md)
+
+---- raw_sql_invoice::sheet_mirror::r30_second_sheet_mirror_same_idem_key stdout ----
+
+thread 'raw_sql_invoice::sheet_mirror::r30_second_sheet_mirror_same_idem_key' (352406) panicked at crates/toolaah-docs/tests/raw_sql_invoice/harness.rs:25:9:
+TOOLAAH_TEST_PG_URL is unset or empty: set it to a postgres:// URL of a role that may CREATE DATABASE, on PostgreSQL 16 (see crates/toolaah-docs/tests/raw_sql_invoice/README.md)
+
+
+failures:
+    raw_sql_invoice::adjust::r09_second_adjust_same_pair
+    raw_sql_invoice::adjust::r10_update_or_delete_adjust
+    raw_sql_invoice::adjust::r11_adjusted_without_stored_ref
+    raw_sql_invoice::adjust::r12_rewrite_dn_pointer
+    raw_sql_invoice::invoice::r01_current_without_booking_or_do
+    raw_sql_invoice::invoice::r02_current_with_null_party
+    raw_sql_invoice::invoice::r03_two_current_same_party_booking
+    raw_sql_invoice::invoice::r04_two_current_same_party_do
+    raw_sql_invoice::invoice::r05_two_current_same_chain_root
+    raw_sql_invoice::invoice::r06_is_current_status_drift
+    raw_sql_invoice::invoice::r07_issuer_no_fy_clash
+    raw_sql_invoice::invoice::r08_supersedes_id_clash
+    raw_sql_invoice::invoice::r08_supersedes_id_cycle
+    raw_sql_invoice::invoice::r24_party_booking_5_and_party_do_5_both_current
+    raw_sql_invoice::invoice::r25_first_current_without_supersedes_id
+    raw_sql_invoice::invoice::r28_supersedes_self
+    raw_sql_invoice::owner::r13_delete_current_invoice
+    raw_sql_invoice::owner::r21_truncate_five_tables
+    raw_sql_invoice::owner::r22_disable_trigger_on_invoice
+    raw_sql_invoice::owner::r23_insert_migration_owned_catalog
+    raw_sql_invoice::owner::raw_sql_invoice_tgenabled_guards_origin_mode
+    raw_sql_invoice::sheet_mirror::r30_second_sheet_mirror_same_idem_key
+
+test result: FAILED. 0 passed; 22 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p toolaah-docs --test raw_sql_invoice`
+exit=101
+
+# AC4 + AC5: the models, timed together (budget 10 min)
+
+$ cargo test --locked --manifest-path ops/model-check-invoice/Cargo.toml -- --nocapture
+    Finished `test` profile [optimized + debuginfo] target(s) in 1.59s
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/400/debug/build/model-check-invoice/e3de25990bfeadda/out/model_check_invoice-e3de25990bfeadda)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (/home/dipen/.cargo-target/400/debug/build/model-check-invoice/62346d2a6b5deec6/out/model_check_invoice-62346d2a6b5deec6)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/variants.rs (/home/dipen/.cargo-target/400/debug/build/model-check-invoice/5859f68143659c4a/out/variants-5859f68143659c4a)
+
+running 11 tests
+== auto-bind : FAIL (unique states 1603)
+  FR155: VIOLATED, counterexample:
+     1. Ingest { party: true, key: Booking }
+     2. Ingest { party: true, key: Neither }
+     3. Ingest { party: true, key: Booking }
+     4. FirstCurrentBegin(0)
+     5. FirstCurrentBegin(2)
+     6. Commit(1)
+     7. FirstCurrentBegin(1)
+     8. Commit(0)
+test broken_auto_bind_from_fr156_prompt_fails ... ok
+== neither-key-current : FAIL (unique states 2338)
+  KEYS: VIOLATED, counterexample:
+     1. Ingest { party: true, key: Booking }
+     2. Ingest { party: true, key: Booking }
+     3. Ingest { party: true, key: Neither }
+     4. FirstCurrentBegin(1)
+     5. FirstCurrentBegin(2)
+     6. Commit(0)
+     7. Commit(0)
+== first-current-race : FAIL (unique states 1811)
+  ONE_CURRENT: VIOLATED, counterexample:
+     1. Ingest { party: false, key: Booking }
+     2. Ingest { party: true, key: Do }
+     3. Ingest { party: true, key: Do }
+     4. FirstCurrentBegin(1)
+     5. FirstCurrentBegin(2)
+     6. Commit(1)
+     7. Commit(0)
+test broken_two_neither_key_first_current_fails ... ok
+test broken_two_first_current_same_live_key_fails ... ok
+== token-mismatch-binds : FAIL (unique states 4302)
+  FR155: VIOLATED, counterexample:
+     1. Ingest { party: true, key: Booking }
+     2. Ingest { party: true, key: Booking }
+     3. Ingest { party: true, key: Booking }
+     4. FirstCurrentBegin(0)
+     5. FirstCurrentBegin(2)
+     6. Commit(0)
+     7. Commit(0)
+     8. ConfirmBegin { old: 0, new: 1, token: 0 }
+     9. Commit(0)
+    10. ConfirmBegin { old: 1, new: 2, token: 0 }
+    11. Commit(0)
+  TOKEN: VIOLATED, counterexample:
+     1. Ingest { party: true, key: Booking }
+     2. Ingest { party: true, key: Booking }
+     3. Ingest { party: true, key: Booking }
+     4. FirstCurrentBegin(0)
+     5. FirstCurrentBegin(2)
+     6. Commit(0)
+     7. Commit(0)
+     8. ConfirmBegin { old: 0, new: 1, token: 0 }
+     9. Commit(0)
+    10. ConfirmBegin { old: 1, new: 2, token: 0 }
+    11. Commit(0)
+== amount-rewrite : FAIL (unique states 3835)
+  POSTED: VIOLATED, counterexample:
+     1. Ingest { party: true, key: Booking }
+     2. Ingest { party: true, key: Booking }
+     3. Ingest { party: true, key: Neither }
+     4. FirstCurrentBegin(0)
+     5. FirstCurrentBegin(1)
+     6. Commit(1)
+     7. Commit(0)
+     8. FirstCurrentBegin(0)
+     9. ConfirmBegin { old: 1, new: 0, token: 0 }
+    10. Commit(1)
+    11. FirstCurrentBegin(2)
+test broken_confirm_names_other_pair_than_token_fails ... ok
+test broken_posted_amount_rewritten_fails ... ok
+== is-current-drift : FAIL (unique states 3835)
+  DRIFT: VIOLATED, counterexample:
+     1. Ingest { party: true, key: Booking }
+     2. Ingest { party: true, key: Booking }
+     3. Ingest { party: true, key: Neither }
+     4. FirstCurrentBegin(0)
+     5. FirstCurrentBegin(1)
+     6. Commit(1)
+     7. Commit(0)
+     8. FirstCurrentBegin(0)
+     9. ConfirmBegin { old: 1, new: 0, token: 0 }
+    10. Commit(1)
+    11. FirstCurrentBegin(2)
+test broken_is_current_status_drift_fails ... ok
+== new-current-first : FAIL (unique states 3819)
+  ONE_CURRENT: VIOLATED, counterexample:
+     1. Ingest { party: true, key: Booking }
+     2. Ingest { party: true, key: Booking }
+     3. Ingest { party: true, key: Do }
+     4. FirstCurrentBegin(0)
+     5. FirstCurrentBegin(1)
+     6. Commit(0)
+     7. FirstCurrentBegin(2)
+     8. Commit(0)
+     9. ConfirmBegin { old: 0, new: 1, token: 0 }
+    10. Commit(0)
+    11. Commit(0)
+test broken_new_current_first_fails ... ok
+== dup-adjust : FAIL (unique states 3947)
+  ONE_ADJUST: VIOLATED, counterexample:
+     1. Ingest { party: true, key: Booking }
+     2. Ingest { party: true, key: Booking }
+     3. Ingest { party: true, key: Do }
+     4. FirstCurrentBegin(0)
+     5. FirstCurrentBegin(1)
+     6. Commit(1)
+     7. Commit(0)
+     8. ConfirmBegin { old: 1, new: 0, token: 0 }
+     9. ConfirmBegin { old: 1, new: 0, token: 0 }
+    10. Commit(0)
+    11. Commit(0)
+test broken_duplicate_adjust_fails ... ok
+== confirm-no-lock : FAIL (unique states 3911)
+  ONE_ADJUST: VIOLATED, counterexample:
+     1. Ingest { party: true, key: Booking }
+     2. Ingest { party: true, key: Booking }
+     3. Ingest { party: true, key: Do }
+     4. FirstCurrentBegin(0)
+     5. FirstCurrentBegin(1)
+     6. Commit(1)
+     7. Commit(0)
+     8. ConfirmBegin { old: 1, new: 0, token: 0 }
+     9. ConfirmBegin { old: 1, new: 0, token: 0 }
+    10. Commit(0)
+    11. Commit(0)
+test broken_two_concurrent_confirms_fails ... ok
+== dn-pointer-rewrite : FAIL (unique states 5834)
+  DN_POINTER: VIOLATED, counterexample:
+     1. Ingest { party: true, key: Booking }
+     2. Ingest { party: true, key: Booking }
+     3. Ingest { party: true, key: Booking }
+     4. FirstCurrentBegin(0)
+     5. FirstCurrentBegin(1)
+     6. Commit(1)
+     7. FirstCurrentBegin(2)
+     8. Commit(0)
+     9. ConfirmBegin { old: 1, new: 0, token: 0 }
+    10. Commit(1)
+    11. Commit(0)
+    12. ConfirmBegin { old: 0, new: 2, token: 1 }
+    13. Commit(0)
+test broken_dn_pointer_rewritten_on_second_supersede_fails ... ok
+== correct : PASS (unique states 9019)
+test correct_model_passes ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+   Doc-tests model_check_invoice
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+exit=0
+
+$ cargo test --locked --manifest-path ops/model-check-query/Cargo.toml -- --nocapture
+    Finished `test` profile [optimized + debuginfo] target(s) in 2.02s
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/400/debug/build/model-check-query/84ecfdc3c9356291/out/model_check_query-84ecfdc3c9356291)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (/home/dipen/.cargo-target/400/debug/build/model-check-query/154b5e0509ccce0d/out/model_check_query-154b5e0509ccce0d)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/variants.rs (/home/dipen/.cargo-target/400/debug/build/model-check-query/f632aef0261feeb1/out/variants-f632aef0261feeb1)
+
+running 12 tests
+== auto-escalate : FAIL (unique states 1696)
+  TAPPED: VIOLATED, counterexample:
+     1. AutoEscalate
+     2. Handoff(0)
+     3. Fail(0, SeededDefinitive)
+     4. Retry(0)
+     5. Handoff(1)
+     6. Fail(1, SeededDefinitive)
+     7. Retry(1)
+     8. Handoff(2)
+test broken_auto_escalate_fails ... ok
+== handoff-fail-leaves-new : FAIL (unique states 1171)
+  HANDOFF: VIOLATED, counterexample:
+     1. TapBegin { tap: 1, fail_begin: false }
+     2. TapBegin { tap: 0, fail_begin: false }
+     3. TapCommit { n: 1, lost_reply: true }
+     4. TapBegin { tap: 0, fail_begin: false }
+     5. Handoff(0)
+test broken_failed_handoff_leaves_new_fails ... ok
+== banner-lost-on-3006 : FAIL (unique states 1581)
+  BANNER: VIOLATED, counterexample:
+     1. TapBegin { tap: 0, fail_begin: false }
+     2. TapBegin { tap: 1, fail_begin: false }
+     3. TapCommit { n: 0, lost_reply: true }
+     4. TapBegin { tap: 0, fail_begin: false }
+     5. Handoff(0)
+     6. Fail(0, SeededDefinitive)
+     7. Retry(0)
+     8. Handoff(1)
+     9. Fail(1, SeededDefinitive)
+    10. Retry(1)
+    11. Handoff(2)
+    12. Send(2)
+    13. Ack(2)
+test broken_banner_missing_on_3006_retry_fails ... ok
+== generic-sweeper-requeue : FAIL (unique states 1087)
+  NEVER_NEW_DEAD: VIOLATED, counterexample:
+     1. TapBegin { tap: 1, fail_begin: false }
+     2. TapBegin { tap: 0, fail_begin: false }
+     3. TapCommit { n: 1, lost_reply: true }
+     4. TapBegin { tap: 0, fail_begin: false }
+     5. Handoff(0)
+     6. Fail(0, SeededDefinitive)
+     7. Retry(0)
+     8. Handoff(1)
+     9. Fail(1, SeededDefinitive)
+    10. Retry(1)
+    11. Handoff(2)
+    12. Send(2)
+    13. LeaseExpire(2)
+    14. Sweep(2)
+  HANDOFF: VIOLATED, counterexample:
+     1. TapBegin { tap: 1, fail_begin: false }
+     2. TapBegin { tap: 0, fail_begin: false }
+     3. TapCommit { n: 1, lost_reply: true }
+     4. TapBegin { tap: 0, fail_begin: false }
+     5. Handoff(0)
+     6. Fail(0, SeededDefinitive)
+     7. Retry(0)
+     8. Handoff(1)
+     9. Fail(1, SeededDefinitive)
+    10. Retry(1)
+    11. Handoff(2)
+    12. Send(2)
+    13. LeaseExpire(2)
+    14. Sweep(2)
+== direct-gowa : FAIL (unique states 1705)
+  VIA_CLAIM: VIOLATED, counterexample:
+     1. TapBegin { tap: 0, fail_begin: false }
+     2. TapCommit { n: 0, lost_reply: true }
+     3. TapBegin { tap: 1, fail_begin: true }
+     4. Handoff(0)
+     5. Fail(0, SeededDefinitive)
+     6. Retry(0)
+     7. Handoff(1)
+     8. DirectSend
+     9. Send(1)
+    10. Ack(1)
+test broken_generic_lease_expiry_requeues_to_new_fails ... ok
+test broken_direct_gowa_bypass_fails ... ok
+== lease-at-enqueue : FAIL (unique states 1367)
+  STAMP_AT_CLAIM: VIOLATED, counterexample:
+     1. TapBegin { tap: 1, fail_begin: false }
+     2. TapBegin { tap: 0, fail_begin: false }
+     3. TapCommit { n: 1, lost_reply: true }
+     4. TapBegin { tap: 0, fail_begin: false }
+     5. Handoff(0)
+     6. Fail(0, SeededDefinitive)
+     7. Retry(0)
+     8. Handoff(1)
+     9. Fail(1, SeededDefinitive)
+    10. Retry(1)
+    11. LeaseExpire(2)
+== empty-allowlist-to-dead : FAIL (unique states 1339)
+  NEVER_NEW_DEAD: VIOLATED, counterexample:
+     1. TapBegin { tap: 1, fail_begin: false }
+     2. TapBegin { tap: 0, fail_begin: false }
+     3. TapCommit { n: 1, lost_reply: true }
+     4. TapBegin { tap: 0, fail_begin: false }
+     5. Handoff(0)
+     6. Handoff(0)
+     7. Handoff(0)
+     8. Handoff(0)
+  HANDOFF: VIOLATED, counterexample:
+     1. TapBegin { tap: 1, fail_begin: false }
+     2. TapBegin { tap: 0, fail_begin: false }
+     3. TapCommit { n: 1, lost_reply: true }
+     4. TapBegin { tap: 0, fail_begin: false }
+     5. Handoff(0)
+     6. Handoff(0)
+     7. Handoff(0)
+test broken_lease_starts_at_enqueue_fails ... ok
+test broken_empty_allowlist_retried_to_dead_fails ... ok
+== unseeded-auto-retry : FAIL (unique states 1987)
+  SEEDED_RETRY: VIOLATED, counterexample:
+     1. TapBegin { tap: 0, fail_begin: false }
+     2. TapBegin { tap: 1, fail_begin: false }
+     3. TapCommit { n: 1, lost_reply: true }
+     4. Handoff(0)
+     5. Fail(0, Unseeded)
+     6. Retry(0)
+     7. Handoff(1)
+     8. Fail(1, Unseeded)
+     9. Retry(1)
+    10. Handoff(2)
+    11. LeaseExpire(2)
+== unlinked-auto-send : FAIL (unique states 1701)
+  VIA_CLAIM: VIOLATED, counterexample:
+     1. TapBegin { tap: 0, fail_begin: false }
+     2. TapBegin { tap: 1, fail_begin: false }
+     3. TapCommit { n: 0, lost_reply: true }
+     4. Handoff(0)
+     5. Fail(0, SeededDefinitive)
+     6. Retry(0)
+     7. Handoff(1)
+     8. UnlinkedSend
+     9. Send(1)
+    10. LeaseExpire(1)
+test broken_fail_with_unseeded_class_auto_retries_fails ... ok
+test broken_unlinked_outbox_id_auto_sends_fails ... ok
+== second-escalate-key : FAIL (unique states 2469)
+  ONE_ESCALATE: VIOLATED, counterexample:
+     1. TapBegin { tap: 0, fail_begin: false }
+     2. TapBegin { tap: 1, fail_begin: false }
+     3. TapCommit { n: 1, lost_reply: true }
+     4. Handoff(0)
+     5. Fail(0, Unseeded)
+     6. TapCommit { n: 0, lost_reply: true }
+     7. Handoff(1)
+     8. Fail(1, SeededDefinitive)
+test broken_second_escalate_key_same_ask_fails ... ok
+== correct : PASS (unique states 1171)
+test correct_model_passes ... ok
+== clerk-resend : FAIL (unique states 2810)
+  ONE_ESCALATE: VIOLATED, counterexample:
+     1. TapBegin { tap: 0, fail_begin: false }
+     2. TapBegin { tap: 1, fail_begin: false }
+     3. TapCommit { n: 1, lost_reply: true }
+     4. TapBegin { tap: 1, fail_begin: false }
+     5. Handoff(0)
+     6. Fail(0, Unseeded)
+     7. ClerkResend(0)
+     8. ClerkResend(0)
+  NO_RESEND: VIOLATED, counterexample:
+     1. TapBegin { tap: 0, fail_begin: false }
+     2. TapBegin { tap: 1, fail_begin: false }
+     3. TapCommit { n: 1, lost_reply: true }
+     4. Handoff(0)
+     5. Send(0)
+     6. LeaseExpire(0)
+     7. Sweep(0)
+     8. ClerkResend(0)
+test broken_clerk_resend_from_held_or_unknown_fails ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+   Doc-tests model_check_query
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+exit=0
+model wall time: 3.850431313 s
