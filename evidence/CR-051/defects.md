@@ -23,3 +23,11 @@ Base: origin/main 8d98c93. CR-051 edits only `crates/toolaah-core-bin/Cargo.toml
   (`ask.version` and `msg_claim.updated_at` are not bumped), as the trait docs say.
 - The 40001/40P01 retry loop, `lock_timeout` and the event hash rule stay out of scope;
   `head_write` writes the hashes it is given.
+- Evidence environment: the Windows host has no Rust toolchain, and during this build launching
+  WSL from PowerShell failed with `Wsl/Service/E_UNEXPECTED` (host load average above 30 with
+  other factory jobs). `windows.log` therefore has the PowerShell header and that failure, then
+  the same evidence script run directly in the WSL2 distro (WSL2 counts as the Windows host):
+  build, clippy and the no-feature run. The DB suite is in `linux.log` (same WSL2 host, same
+  `compose.test.yml` `db` profile). It was not repeated for `windows.log`, because the shared test
+  DB crashed into recovery twice under load during this build (a backend `exited with exit code 2`,
+  followed by a 40-minute fsync recovery). Neither crash was traced to a CR-051 statement.
