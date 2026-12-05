@@ -16,6 +16,9 @@
 //!   the prompt is the filled `system + "\n\n" + user`, the schema the job's.
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
+mod config;
+#[cfg(test)]
+mod live;
 mod llama;
 mod transport;
 
@@ -28,6 +31,7 @@ use serde_json::Value;
 use toolaah_ports::{AttemptOutcome, Clock, ExtractRequest, Mono};
 
 use crate::chain::{self, CallFailure, CallFuture, CallOk, ChainProvider, PromptSource};
+pub use config::{LocalConfigError, config_from_toml};
 pub(crate) use transport::exchange;
 pub use transport::{
     HttpReply, HyperTransport, MAX_BODY, Transport, TransportError, TransportFuture,
