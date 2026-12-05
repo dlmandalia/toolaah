@@ -1,6 +1,6 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { NotesList, NoteView, type LoadNote, type LoadNotes, type NotesResult, type Note } from "../../src/screens/notes";
+import { loadNote, loadNotes, NotesList, NoteView, type LoadNote, type LoadNotes, type NotesResult, type Note } from "../../src/screens/notes";
 import { CN, DN, listLoader, ok, problem } from "./fixtures";
 
 afterEach(cleanup);
@@ -92,6 +92,25 @@ describe("notes_list_view_states", () => {
     expect(container.querySelector(".notice")!.textContent).toBe("Not found");
     expect(container.querySelector("dl")).toBeNull();
     expect(loadNote).toHaveBeenCalledTimes(1);
+  });
+
+  it("notes_list_view_states: the default loaders read /v1/notes through the UI API client", async () => {
+    const calls: { url: string; init: RequestInit }[] = [];
+    vi.stubGlobal("fetch", async (url: string, init: RequestInit) => {
+      calls.push({ url, init });
+      return new Response(JSON.stringify(url.endsWith("/41") ? DN : [DN]), { status: 200 });
+    });
+    try {
+      expect(await loadNotes({ type: "DN", fy: "2026-27" })).toMatchObject({ kind: "ok", body: [DN] });
+      expect(await loadNote(41)).toMatchObject({ kind: "ok", body: DN });
+    } finally {
+      vi.unstubAllGlobals();
+    }
+    expect(calls.map((c) => c.url)).toEqual(["/v1/notes?type=DN&fy=2026-27", "/v1/notes/41"]);
+    for (const c of calls) {
+      expect(c.init.method).toBe("GET");
+      expect((c.init.headers as Record<string, string>)["X-Source"]).toBe("ui");
+    }
   });
 
   it("notes_list_view_states: the view is read-only", async () => {
