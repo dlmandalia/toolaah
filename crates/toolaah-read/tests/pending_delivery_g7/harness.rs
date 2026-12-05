@@ -23,6 +23,9 @@ const MIGRATE_LOCK: i64 = 331_001;
 /// The role every statement under test runs as.
 pub const APP_ROLE: &str = "toolaah_app";
 
+/// Held by each database test for its whole run (`db_test!` in main.rs).
+pub static SERIAL: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
+
 /// One test database. Dropping it drops the database.
 pub struct TestDb {
     pub name: String,

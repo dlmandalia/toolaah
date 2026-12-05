@@ -7,7 +7,7 @@
 //! Run them with the `postgres` feature, an admin URL in `TOOLAAH_TEST_PG_URL` and
 //! `--include-ignored` (evidence/U3.31/README.md). Without the feature, or without the variable,
 //! each one fails and says why; none passes without running. Every test name carries
-//! `pending_delivery_g7` and its rule id.
+//! `pending_delivery_g7` and its rule id. The database tests run one at a time.
 // `toolaah_ports::Error` is >= 256 bytes by design (04-lld/00-error-codes §1); the seam signatures
 // trip result_large_err, as in tests/pg/main.rs.
 #![allow(clippy::result_large_err)]
@@ -40,7 +40,12 @@ macro_rules! db_test {
         #[ignore = "needs PostgreSQL: set TOOLAAH_TEST_PG_URL and run with --include-ignored"]
         async fn $name() {
             #[cfg(feature = "postgres")]
-            $body().await;
+            {
+                // One database test at a time: R12 times 2 s budgets, and parallel databases and
+                // migrations on one server would eat into them.
+                let _serial = harness::SERIAL.lock().await;
+                $body().await;
+            }
             #[cfg(not(feature = "postgres"))]
             panic!(
                 "{} needs the postgres feature: cargo test -p toolaah-read --features postgres -- pending_delivery_g7 --include-ignored",
