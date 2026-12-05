@@ -9,19 +9,37 @@
 //! `min(cap_ms, window left)` and is `skipped` when less than 1.0 s is left.
 //! The one local step runs last on its own `local_deadline_ms`
 //! (04-lld/00-contracts-api §3, 04-lld/01-budgets-edge row M29, FR-120).
-//! Every deadline is raced on the injected `Clock`; the adapter keeps no
-//! state between calls.
+//! Every deadline is raced on the injected `Clock`.
+//!
+//! Permits and fence (U1.75, ADR-015 N1): before each non-skipped step the
+//! adapter calls `Permits::acquire` (cloud pool 2, local pool 1) for the
+//! request's `claim_key` and `attempt_id`. The wait counts against the step's
+//! deadline, and the provider starts only after a grant. `busy` records the
+//! step and moves on; `fenced` (a higher `attempt_id` holds the claim) starts
+//! no provider and ends the chain `exhausted`. A grant superseded mid-call
+//! drops the provider future (closing its socket or killing its process tree)
+//! and also ends `fenced`. The grant is released as soon as its step ends.
+//! `queue_ms` is the sum of every permit wait. The permits and the fence are
+//! the only state kept between calls.
+//!
+//! Prompts (M30 fill, in the adapter): a `PromptSource` turns a request into
+//! its system prompt, filled user prompt and schema; `FilePrompts` reads them
+//! from `prompts/<job dir>/<prompt_ver>/`.
 
 use std::collections::HashMap;
 use std::future::Future;
+use std::path::PathBuf;
 use std::pin::Pin;
 use std::sync::Arc;
 use std::time::Duration;
 
+use serde_json::{Map, Value};
 use toolaah_ports::{
     AiAdapter, AttemptOutcome, ChainStep, Clock, Error, ErrorCode, ExtractAttempt, ExtractRequest,
     ExtractResponse, ExtractStatus, Mono,
 };
+
+use crate::permits::{PermitClass, Permits};
 
 /// Most steps a chain may have (paths/extract.yaml `chain` maxItems).
 pub const MAX_STEPS: usize = 4;
@@ -70,6 +88,17 @@ impl CallFailure {
             CallFailure::Invalid => AttemptOutcome::Invalid,
         }
     }
+
+    /// The failure for a provider's failed `outcome`; anything that is not
+    /// `timeout`, `limit` or `invalid` is `error`.
+    pub fn from_outcome(outcome: AttemptOutcome) -> CallFailure {
+        match outcome {
+            AttemptOutcome::Timeout => CallFailure::Timeout,
+            AttemptOutcome::Limit => CallFailure::Limit,
+            AttemptOutcome::Invalid => CallFailure::Invalid,
+            _ => CallFailure::Error,
+        }
+    }
 }
 
 /// Result of one provider call.
@@ -87,13 +116,118 @@ pub trait ChainProvider: Send + Sync {
     fn call(&self, req: &ExtractRequest, deadline: Mono) -> CallFuture;
 }
 
+/// A job's prompt for one request: system text, filled user text and output schema.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Filled {
+    /// `system.txt`.
+    pub system: String,
+    /// `user.tmpl` with `{ctx}` and `{input}` filled.
+    pub user: String,
+    /// Schema name sent to the provider: the request's `job`.
+    pub schema_name: String,
+    /// `schema.json`.
+    pub schema: Value,
+}
+
+/// Fills the prompt for a request (M30 "prompt fill + schema load (in adapter)").
+pub trait PromptSource: Send + Sync {
+    /// The filled prompt, or `None` when the job or version is unknown or a
+    /// file is missing or bad.
+    fn fill(&self, req: &ExtractRequest) -> Option<Filled>;
+}
+
+/// Prompts read from `<root>/<job dir>/<prompt_ver>/{system.txt,user.tmpl,schema.json}`.
+#[derive(Clone, Debug)]
+pub struct FilePrompts {
+    root: PathBuf,
+}
+
+impl FilePrompts {
+    /// Prompts under `root` (the repo's `prompts/`).
+    pub fn new(root: impl Into<PathBuf>) -> FilePrompts {
+        FilePrompts { root: root.into() }
+    }
+}
+
+impl PromptSource for FilePrompts {
+    fn fill(&self, req: &ExtractRequest) -> Option<Filled> {
+        let dir = match req.job.as_str() {
+            "wa_intent" => "job_a",
+            "doc_extract" => "job_b",
+            "allot_extract" => "job_c",
+            _ => return None,
+        };
+        // A version is one plain path segment, so it never leaves the job directory.
+        let ver = req.prompt_ver.as_str();
+        let plain = |b: u8| b.is_ascii_alphanumeric() || b == b'_' || b == b'-';
+        if ver.is_empty() || !ver.bytes().all(plain) {
+            return None;
+        }
+        let base = self.root.join(dir).join(ver);
+        let system = std::fs::read_to_string(base.join("system.txt")).ok()?;
+        let template = std::fs::read_to_string(base.join("user.tmpl")).ok()?;
+        let schema = std::fs::read_to_string(base.join("schema.json")).ok()?;
+        let schema: Value = serde_json::from_str(&schema).ok()?;
+        let user = fill_user(&template, &fill_value(&req.ctx)?, &fill_value(&req.input)?);
+        if user.matches("<input>").count() != 1 || user.matches("</input>").count() != 1 {
+            return None;
+        }
+        Some(Filled {
+            system,
+            user,
+            schema_name: req.job.clone(),
+            schema,
+        })
+    }
+}
+
+/// A JSON object as compact JSON with every `<` and `>` escaped
+/// (prompts/job_c/README.md "Fill rule").
+fn fill_value(text: &str) -> Option<String> {
+    let object = serde_json::from_str::<Map<String, Value>>(text).ok()?;
+    let compact = serde_json::to_string(&object).ok()?;
+    Some(compact.replace('<', "\\u003c").replace('>', "\\u003e"))
+}
+
+/// Replaces `{ctx}` and `{input}` in one left-to-right pass; inserted text is never rescanned.
+fn fill_user(template: &str, ctx: &str, input: &str) -> String {
+    let mut out = String::with_capacity(template.len() + ctx.len() + input.len());
+    let mut rest = template;
+    while let Some(i) = rest.find('{') {
+        out.push_str(&rest[..i]);
+        let tail = &rest[i..];
+        if let Some(r) = tail.strip_prefix("{ctx}") {
+            out.push_str(ctx);
+            rest = r;
+        } else if let Some(r) = tail.strip_prefix("{input}") {
+            out.push_str(input);
+            rest = r;
+        } else {
+            out.push('{');
+            rest = &tail[1..];
+        }
+    }
+    out.push_str(rest);
+    out
+}
+
 /// A checked step and the provider it runs on.
 type Resolved<'a> = (&'a ChainStep, &'a Arc<dyn ChainProvider>);
 
-/// The M29 chain runner: providers by name on an injected clock.
+/// How a step that got a permit ended.
+enum Held {
+    /// The provider finished, or the deadline passed first.
+    Done(CallResult),
+    /// A higher `attempt_id` arrived for the claim; the provider was dropped.
+    Superseded,
+}
+
+/// The M29 chain runner: providers by name on an injected clock, with one
+/// shared set of permit pools and the attempt fence.
 pub struct ChainAdapter {
     clock: Arc<dyn Clock>,
     providers: HashMap<String, Arc<dyn ChainProvider>>,
+    permits: Permits,
 }
 
 impl ChainAdapter {
@@ -102,7 +236,12 @@ impl ChainAdapter {
         clock: Arc<dyn Clock>,
         providers: HashMap<String, Arc<dyn ChainProvider>>,
     ) -> ChainAdapter {
-        ChainAdapter { clock, providers }
+        let permits = Permits::new(Arc::clone(&clock));
+        ChainAdapter {
+            clock,
+            providers,
+            permits,
+        }
     }
 
     /// Checks the chain and resolves each step's provider; calls none of them.
@@ -142,6 +281,7 @@ impl ChainAdapter {
         let steps = self.resolve(&req.chain)?;
         let mut window_end: Option<Mono> = None;
         let mut attempts = Vec::with_capacity(steps.len());
+        let mut queue = Duration::ZERO;
         for (step, provider) in steps {
             let now = self.clock.monotonic();
             let budget = match provider.kind() {
@@ -166,15 +306,52 @@ impl ChainAdapter {
                 continue;
             };
             let deadline = after(now, budget);
-            // U1.75: the permit wait goes here, before the call, and counts against `deadline`.
+            let class = match provider.kind() {
+                ProviderKind::Cloud => PermitClass::Cloud,
+                ProviderKind::Local => PermitClass::Local,
+            };
+            let grant = self
+                .permits
+                .acquire(class, &req.claim_key, req.attempt_id, budget)
+                .await;
+            let grant = match grant {
+                Ok(grant) => grant,
+                Err(refusal) => {
+                    queue = queue.saturating_add(refusal.queue());
+                    let ms = elapsed_ms(now, self.clock.monotonic());
+                    attempts.push(ExtractAttempt::new(
+                        step.provider.clone(),
+                        refusal.outcome(),
+                        ms,
+                    ));
+                    if refusal.outcome() == AttemptOutcome::Fenced {
+                        return Ok(self.exhausted(start, queue, attempts));
+                    }
+                    continue;
+                }
+            };
+            queue = queue.saturating_add(grant.queue());
             let call = provider.call(&req, deadline);
             let sleep = self.clock.sleep_until(deadline);
-            let result = tokio::select! {
+            let held = tokio::select! {
                 biased;
-                r = call => r,
-                () = sleep => Err(CallFailure::Timeout),
+                () = grant.superseded() => Held::Superseded,
+                r = call => Held::Done(r),
+                () = sleep => Held::Done(Err(CallFailure::Timeout)),
             };
+            drop(grant);
             let ms = elapsed_ms(now, self.clock.monotonic());
+            let result = match held {
+                Held::Done(result) => result,
+                Held::Superseded => {
+                    attempts.push(ExtractAttempt::new(
+                        step.provider.clone(),
+                        AttemptOutcome::Fenced,
+                        ms,
+                    ));
+                    return Ok(self.exhausted(start, queue, attempts));
+                }
+            };
             match result {
                 Ok(ok) => {
                     attempts.push(ExtractAttempt::new(
@@ -183,7 +360,8 @@ impl ChainAdapter {
                         ms,
                     ));
                     let latency = elapsed_ms(start, self.clock.monotonic());
-                    let mut resp = ExtractResponse::new(ExtractStatus::Ok, latency, 0);
+                    let mut resp =
+                        ExtractResponse::new(ExtractStatus::Ok, latency, duration_ms(queue));
                     resp.json = Some(ok.json);
                     resp.provider = Some(step.provider.clone());
                     resp.model = Some(ok.model);
@@ -199,10 +377,20 @@ impl ChainAdapter {
                 }
             }
         }
+        Ok(self.exhausted(start, queue, attempts))
+    }
+
+    /// The `exhausted` response for a chain that started at `start`.
+    fn exhausted(
+        &self,
+        start: Mono,
+        queue: Duration,
+        attempts: Vec<ExtractAttempt>,
+    ) -> ExtractResponse {
         let latency = elapsed_ms(start, self.clock.monotonic());
-        let mut resp = ExtractResponse::new(ExtractStatus::Exhausted, latency, 0);
+        let mut resp = ExtractResponse::new(ExtractStatus::Exhausted, latency, duration_ms(queue));
         resp.attempts = attempts;
-        Ok(resp)
+        resp
     }
 }
 
@@ -236,6 +424,10 @@ fn after(now: Mono, d: Duration) -> Mono {
 
 /// Milliseconds from `from` to `to`, saturating into `u32`.
 fn elapsed_ms(from: Mono, to: Mono) -> u32 {
-    let d = to.as_duration().saturating_sub(from.as_duration());
+    duration_ms(to.as_duration().saturating_sub(from.as_duration()))
+}
+
+/// `d` in whole milliseconds, saturating into `u32`.
+fn duration_ms(d: Duration) -> u32 {
     u32::try_from(d.as_millis()).unwrap_or(u32::MAX)
 }

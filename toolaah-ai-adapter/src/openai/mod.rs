@@ -6,6 +6,13 @@
 //! the deadline is raced on the injected `Clock`. The key is read from the
 //! `site.toml` secret path on every call and only ever sent as the
 //! `Authorization` header (NFR-6, 03-hld-deploy line 21).
+//!
+//! `OpenAiChainStep` runs the provider as a `chain::ChainProvider` step with
+//! the job's filled prompt. `PlainHttpTransport` is the real transport; it
+//! sends plain HTTP to loopback only, so [`ENDPOINT`] (https) is refused
+//! until a TLS client lands (evidence/CR-054/defects.md).
+
+mod plain;
 
 use std::fmt;
 use std::future::Future;
@@ -14,7 +21,10 @@ use std::pin::Pin;
 use std::sync::Arc;
 
 use serde_json::{Map, Value, json};
-use toolaah_ports::{AttemptOutcome, Clock, Mono};
+use toolaah_ports::{AttemptOutcome, Clock, ExtractRequest, Mono};
+
+use crate::chain::{CallFailure, CallFuture, CallOk, ChainProvider, PromptSource, ProviderKind};
+pub use plain::PlainHttpTransport;
 
 /// Provider id reported in `attempts[].provider` (02-prd line 5).
 pub const PROVIDER_ID: &str = "openai:gpt-6-luna";
@@ -196,6 +206,50 @@ impl OpenAiProvider {
             return None;
         }
         Some(ApiKey(key.to_owned()))
+    }
+}
+
+/// The OpenAI provider as a chain step, with its prompts.
+#[derive(Clone)]
+pub struct OpenAiChainStep {
+    provider: Arc<OpenAiProvider>,
+    prompts: Arc<dyn PromptSource>,
+}
+
+impl OpenAiChainStep {
+    /// A step that fills prompts from `prompts` and calls `provider`.
+    pub fn new(provider: Arc<OpenAiProvider>, prompts: Arc<dyn PromptSource>) -> OpenAiChainStep {
+        OpenAiChainStep { provider, prompts }
+    }
+}
+
+impl ChainProvider for OpenAiChainStep {
+    fn kind(&self) -> ProviderKind {
+        ProviderKind::Cloud
+    }
+
+    fn call(&self, req: &ExtractRequest, deadline: Mono) -> CallFuture {
+        let Some(filled) = self.prompts.fill(req) else {
+            return Box::pin(std::future::ready(Err(CallFailure::Error)));
+        };
+        let input = StepInput {
+            prompt: filled.system,
+            schema_name: filled.schema_name,
+            schema: filled.schema,
+            input: req.input.clone(),
+            ctx: req.ctx.clone(),
+        };
+        let provider = Arc::clone(&self.provider);
+        Box::pin(async move {
+            provider
+                .call(&input, deadline)
+                .await
+                .map(|ok| CallOk {
+                    json: ok.json,
+                    model: ok.model.to_owned(),
+                })
+                .map_err(CallFailure::from_outcome)
+        })
     }
 }
 

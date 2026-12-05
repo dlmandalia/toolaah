@@ -19,8 +19,10 @@ fn code_for(state: Option<&str>, constraint: Option<&str>) -> ErrorCode {
     }
 }
 
-/// Maps a sqlx error to a port error; a pool acquire timeout is `BUSY`. A database error carries
-/// only its SQLSTATE, never the server message, so no bound value reaches the detail.
+/// Maps a sqlx error to a port error; a pool acquire timeout is `BUSY`. For every arm the detail is
+/// a fixed string or a SQLSTATE only: a database error carries its SQLSTATE, never the server
+/// message, and any other error is `db: driver error`, so no sqlx error text (server message,
+/// driver or connection text, bound values) reaches the detail.
 pub(crate) fn map(e: sqlx::Error) -> Error {
     match &e {
         sqlx::Error::PoolTimedOut => Error::new(ErrorCode::Busy, "db: pool timed out"),
@@ -33,7 +35,7 @@ pub(crate) fn map(e: sqlx::Error) -> Error {
             };
             Error::new(code, detail)
         }
-        _ => Error::new(ErrorCode::Internal, format!("db: {e}")),
+        _ => Error::new(ErrorCode::Internal, "db: driver error"),
     }
 }
 
@@ -67,5 +69,23 @@ mod tests {
     fn pool_timeout_is_busy() {
         assert_eq!(map(sqlx::Error::PoolTimedOut).code, ErrorCode::Busy);
         assert_eq!(map(sqlx::Error::RowNotFound).code, ErrorCode::Internal);
+        assert_eq!(map(sqlx::Error::PoolTimedOut).detail, "db: pool timed out");
+    }
+
+    #[test]
+    fn row_not_found_has_fixed_detail() {
+        let e = map(sqlx::Error::RowNotFound);
+        assert_eq!(e.code, ErrorCode::Internal);
+        assert_eq!(e.detail, "db: driver error");
+    }
+
+    #[test]
+    fn protocol_text_never_reaches_detail() {
+        let marker = "SECRET-MARKER host=10.0.0.1";
+        let e = map(sqlx::Error::Protocol(marker.to_owned()));
+        assert_eq!(e.code, ErrorCode::Internal);
+        assert_eq!(e.detail, "db: driver error");
+        assert!(!e.detail.contains("SECRET-MARKER"));
+        assert!(!e.detail.contains("10.0.0.1"));
     }
 }

@@ -21,6 +21,12 @@
 //! Pinned bars are passed to M11 in `SolveInput::bars` as well as in `pins`: the solver keeps a
 //! pin only when its bar is in `bars` (`toolaah-alloc-engine` `pins`).
 //!
+//! Both snapshots cap `SolveInput::bars` at the M11 bar limit (`cap::SOLVER_MAX_BARS`, CR-044):
+//! the kept bars first (commit: every live allocation of the candidate trades; re-allot: the
+//! trade's pinned, locked and `COMMITTED` bars), then free bars in ascending bar id up to the
+//! limit. The cap is silent: left-out free bars are not offered, not in the re-allot read set, and
+//! nothing flags the plan. Kept bars alone over the limit are all offered and M11 rejects them.
+//!
 //! # Lock order
 //! `contracts/sql/lock_order.txt`: `trade -> receipt -> bar -> allocation -> ... -> ledger_head`,
 //! same-table rows by id. `save` and `save_pinned` take `trade FOR SHARE` on each distinct trade in
@@ -38,6 +44,7 @@
 //! `trade.version`, else `DONE`. `apply` bumps `trade.version`, so `DONE` and the new ETag
 //! commit together. Rows are never deleted; a replaced allocation becomes `REVERSED`.
 
+mod cap;
 mod commit;
 mod error;
 mod future_gate;

@@ -1,0 +1,64 @@
+date: 2026-12-05T08:08:58Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Thu Jun  5 18:30:46 UTC 2025
+head: 47c2be76e27c5432f771cac0e750691a0d247b5f with the src/pg/reallot.rs guard reverted in the working tree (test kept)
+
+$ TOOLAAH_TEST_DB_URL=postgres://toolaah_app@127.0.0.1:55432/toolaah_test cargo nextest run -p toolaah-alloc --features postgres --success-output immediate pg_reallot_apply_foreign   # PGPASSWORD from tests/.secrets, not shown
+   Compiling toolaah-alloc v0.1.0 (/home/dipen/toolaah-wt/280-m12-pg-reallot-apply/crates/toolaah-alloc)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 6.40s
+────────────
+ Nextest run ID 4b3f6a6c-7b72-4248-9642-be0de8b3d08d with nextest profile: default
+    Starting 1 test across 7 binaries (87 tests skipped)
+        SLOW [> 60.000s] (───) toolaah-alloc::pg reallot::pg_reallot_apply_foreign_plan_line_writes_nothing
+        SLOW [>120.000s] (───) toolaah-alloc::pg reallot::pg_reallot_apply_foreign_plan_line_writes_nothing
+        SLOW [>180.000s] (───) toolaah-alloc::pg reallot::pg_reallot_apply_foreign_plan_line_writes_nothing
+        SLOW [>240.000s] (───) toolaah-alloc::pg reallot::pg_reallot_apply_foreign_plan_line_writes_nothing
+        SLOW [>300.000s] (───) toolaah-alloc::pg reallot::pg_reallot_apply_foreign_plan_line_writes_nothing
+        SLOW [>360.000s] (───) toolaah-alloc::pg reallot::pg_reallot_apply_foreign_plan_line_writes_nothing
+        FAIL [ 363.218s] (1/1) toolaah-alloc::pg reallot::pg_reallot_apply_foreign_plan_line_writes_nothing
+  stdout ───
+
+    running 1 test
+    test reallot::pg_reallot_apply_foreign_plan_line_writes_nothing has been running for over 60 seconds
+    test reallot::pg_reallot_apply_foreign_plan_line_writes_nothing ... FAILED
+
+    failures:
+
+    failures:
+        reallot::pg_reallot_apply_foreign_plan_line_writes_nothing
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 33 filtered out; finished in 363.21s
+
+  stderr ───
+
+    thread 'reallot::pg_reallot_apply_foreign_plan_line_writes_nothing' (831896) panicked at crates/toolaah-alloc/tests/pg/reallot.rs:299:20:
+    called `Result::unwrap_err()` on an `Ok` value: Applied
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+────────────
+     Summary [ 363.251s] 1 test run: 0 passed, 1 failed, 87 skipped
+        FAIL [ 363.218s] (1/1) toolaah-alloc::pg reallot::pg_reallot_apply_foreign_plan_line_writes_nothing
+error: test run failed
+exit: 100
+
+# Left-over schema of the failed run above (the test panics before drop_schema): case A committed.
+$ docker exec toolaah-test-toolaah-postgres-1 psql -h 127.0.0.1 -U toolaah_app -d toolaah_test -c "SET search_path=u2_00d_ra_foreign_831895; SELECT id, bar_id, trade_id, state, pinned, version FROM allocation ORDER BY id; SELECT id, version FROM trade ORDER BY id;"
+SET
+ id | bar_id | trade_id |   state   | pinned | version 
+----+--------+----------+-----------+--------+---------
+  1 |      1 |        3 | REVERSED  | f      |       2
+  2 |      2 |        3 | COMMITTED | t      |       1
+  3 |      3 |        3 | BILLED    | f      |       1
+  4 |      4 |        3 | REVERSED  | f      |       1
+  5 |      6 |        4 | COMMITTED | f      |       1
+  6 |      5 |        4 | COMMITTED | f      |       1
+(6 rows)
+
+ id | version 
+----+---------
+  1 |       1
+  2 |       1
+  3 |       2
+  4 |       1
+(4 rows)
+
+exit: 0

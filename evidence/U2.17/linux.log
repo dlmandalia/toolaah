@@ -1,0 +1,148 @@
+date: 2026-12-05T03:38:12Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 GNU/Linux / Ubuntu 24.04.4 LTS (WSL2)
+rustc --version: rustc 1.100.0 (0ef1bc386 2026-11-09)
+cargo --version: cargo 1.100.0 (3acc79c0c 2026-11-05)
+checkout: 6cc072d (branch factory/141-u2-17-m11-alloc; rebased on origin/main a65405b)
+run in the factory's exclusive perf slot: FACTORY_NFR_TIMED=1 (factory/nfr-timed.md)
+load before run: 9.31 14.41 16.03
+
+$ cargo bench -p toolaah-alloc-engine --bench solve_100
+run-nfr-timed: waiting for quiet slot (no rustc), then exclusive /home/dipen/.toolaah-factory/perf.lock
+run-nfr-timed: acquired exclusive perf.lock, single-threaded
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+    Finished `bench` profile [optimized] target(s) in 1m 25s
+     Running benches/solve_100.rs (/home/dipen/.cargo-target/156/release/build/toolaah-alloc-engine/8db9a97e13fc3e0f/out/solve_100-8db9a97e13fc3e0f)
+alloc_100_bar_perf_smoke PASS
+Gnuplot not found, using plotters backend
+Benchmarking bench_alloc_engine_solve/10
+Benchmarking bench_alloc_engine_solve/10: Warming up for 3.0000 s
+Benchmarking bench_alloc_engine_solve/10: Collecting 100 samples in estimated 5.2363 s (86k iterations)
+Benchmarking bench_alloc_engine_solve/10: Analyzing
+bench_alloc_engine_solve/10
+                        time:   [58.740 µs 60.078 µs 61.568 µs]
+                        change: [−14.581% −12.046% −9.4693%] (p = 0.00 < 0.05)
+                        Performance has improved.
+Found 21 outliers among 100 measurements (21.00%)
+  8 (8.00%) low mild
+  10 (10.00%) high mild
+  3 (3.00%) high severe
+Benchmarking bench_alloc_engine_solve/50
+Benchmarking bench_alloc_engine_solve/50: Warming up for 3.0000 s
+
+Warning: Unable to complete 100 samples in 5.0s. You may wish to increase target time to 6.4s, enable flat sampling, or reduce sample count to 60.
+Benchmarking bench_alloc_engine_solve/50: Collecting 100 samples in estimated 6.4435 s (5050 iterations)
+Benchmarking bench_alloc_engine_solve/50: Analyzing
+bench_alloc_engine_solve/50
+                        time:   [1.1698 ms 1.1857 ms 1.2030 ms]
+                        change: [−69.169% −65.938% −62.410%] (p = 0.00 < 0.05)
+                        Performance has improved.
+Found 6 outliers among 100 measurements (6.00%)
+  3 (3.00%) high mild
+  3 (3.00%) high severe
+Benchmarking bench_alloc_engine_solve/100
+Benchmarking bench_alloc_engine_solve/100: Warming up for 3.0000 s
+Benchmarking bench_alloc_engine_solve/100: Collecting 100 samples in estimated 5.3132 s (1300 iterations)
+Benchmarking bench_alloc_engine_solve/100: Analyzing
+bench_alloc_engine_solve/100
+                        time:   [4.0569 ms 4.1245 ms 4.1942 ms]
+                        change: [−53.932% −50.818% −47.357%] (p = 0.00 < 0.05)
+                        Performance has improved.
+Found 5 outliers among 100 measurements (5.00%)
+  5 (5.00%) high mild
+Benchmarking bench_alloc_engine_solve/120x24
+Benchmarking bench_alloc_engine_solve/120x24: Warming up for 3.0000 s
+Benchmarking bench_alloc_engine_solve/120x24: Collecting 100 samples in estimated 5.3354 s (600 iterations)
+Benchmarking bench_alloc_engine_solve/120x24: Analyzing
+bench_alloc_engine_solve/120x24
+                        time:   [9.5477 ms 9.6810 ms 9.8163 ms]
+                        change: [−5.0304% −2.2580% +0.5052%] (p = 0.12 > 0.05)
+                        No change in performance detected.
+Found 8 outliers among 100 measurements (8.00%)
+  2 (2.00%) low mild
+  6 (6.00%) high mild
+
+GATE bench_alloc_engine_solve/10 n=1000 p50=0.052 p99=0.114 p999=0.161 peak_mb=- allocs_per_iter=- PASS
+GATE bench_alloc_engine_solve/50 n=1000 p50=1.151 p99=2.048 p999=2.779 peak_mb=- allocs_per_iter=- PASS
+GATE bench_alloc_engine_solve/100 n=1000 p50=3.717 p99=6.256 p999=8.634 peak_mb=9.96 allocs_per_iter=1 PASS
+GATE bench_alloc_engine_solve/120x24 n=1000 p50=9.591 p99=15.114 p999=17.659 peak_mb=- allocs_per_iter=- PASS
+  G7 gate: p99 and p99.9 <= 50.000 ms; p50 recorded, not gated
+exit: 0
+load after run: 7.84 12.39 14.78
+
+## AC 7 negative check: LLD_ROW p50_max and G7 p99_max lowered to 0 ms in a local, uncommitted edit
+$ git diff
+diff --git a/crates/toolaah-alloc-engine/benches/solve_100.rs b/crates/toolaah-alloc-engine/benches/solve_100.rs
+index 6c5f1b5..070d777 100644
+--- a/crates/toolaah-alloc-engine/benches/solve_100.rs
++++ b/crates/toolaah-alloc-engine/benches/solve_100.rs
+@@ -53,7 +53,7 @@ const SHAPES: [Shape; 4] = [
+ ];
+ /// Standard seeded shapes: 04-lld/01-budgets-pure M11 as amended by CR-048.
+ const LLD_ROW: Gate = Gate {
+-    p50_max: Some(Duration::from_millis(5)),
++    p50_max: Some(Duration::from_millis(0)),
+     p99_max: Duration::from_millis(20),
+     p999_max: Duration::from_millis(50),
+ };
+@@ -61,7 +61,7 @@ const LLD_ROW: Gate = Gate {
+ /// row; p50 is printed but not gated (ruling 2026-12-05 05:40 IST).
+ const G7: Gate = Gate {
+     p50_max: None,
+-    p99_max: Duration::from_millis(50),
++    p99_max: Duration::from_millis(0),
+     p999_max: Duration::from_millis(50),
+ };
+ /// One cold solve in the smoke (spec requirement 9a).
+$ cargo bench -p toolaah-alloc-engine --bench solve_100 -- --warm-up-time 1 --measurement-time 1
+alloc_100_bar_perf_smoke PASS
+GATE bench_alloc_engine_solve/10 n=1000 p50=0.052 p99=0.133 p999=0.187 peak_mb=- allocs_per_iter=- FAIL
+GATE bench_alloc_engine_solve/50 n=1000 p50=1.334 p99=2.629 p999=3.272 peak_mb=- allocs_per_iter=- FAIL
+GATE bench_alloc_engine_solve/100 n=1000 p50=4.056 p99=6.620 p999=7.769 peak_mb=9.96 allocs_per_iter=1 FAIL
+GATE bench_alloc_engine_solve/120x24 n=1000 p50=9.570 p99=15.846 p999=19.779 peak_mb=- allocs_per_iter=- FAIL
+  G7 gate: p99 and p99.9 <= 0.000 ms; p50 recorded, not gated
+error: bench failed, to rerun pass `-p toolaah-alloc-engine --bench solve_100`
+exit: 1
+$ git checkout -- crates/toolaah-alloc-engine/benches/solve_100.rs   (reverted)
+
+## Earlier runs this round (before the final run above; same bench and solver; GATE lines only, full output not kept)
+Host: 16 logical CPUs shared with other factory jobs. Runs 1-3 are from checkout dce57bc (the same bench code, before the
+final rebase). The A/B run used the round-3 bench file (b1a1fa3, every shape on the row) to check whether this round's edit
+changed the timings. It did not: the unchanged round-3 bench was just as slow at that time.
+
+### earlier run 1: not in the exclusive slot, load 33.78 33.12 39.35 -> exit 1
+GATE bench_alloc_engine_solve/10 n=1000 p50=0.121 p99=0.438 p999=1.446 peak_mb=- allocs_per_iter=- PASS
+GATE bench_alloc_engine_solve/50 n=1000 p50=2.967 p99=6.478 p999=8.143 peak_mb=- allocs_per_iter=- PASS
+GATE bench_alloc_engine_solve/100 n=1000 p50=9.069 p99=14.611 p999=17.585 peak_mb=9.96 allocs_per_iter=1 FAIL
+GATE bench_alloc_engine_solve/120x24 n=1000 p50=19.327 p99=25.359 p999=30.174 peak_mb=- allocs_per_iter=- PASS
+  G7 gate: p99 and p99.9 <= 50.000 ms; p50 recorded, not gated
+### earlier run 2: exclusive slot, load before 44.05 (falling to 6.92 by the end) -> exit 1
+GATE bench_alloc_engine_solve/10 n=1000 p50=0.086 p99=0.188 p999=0.253 peak_mb=- allocs_per_iter=- PASS
+GATE bench_alloc_engine_solve/50 n=1000 p50=1.892 p99=3.317 p999=3.485 peak_mb=- allocs_per_iter=- PASS
+GATE bench_alloc_engine_solve/100 n=1000 p50=6.073 p99=10.220 p999=12.567 peak_mb=9.96 allocs_per_iter=1 FAIL
+GATE bench_alloc_engine_solve/120x24 n=1000 p50=11.728 p99=20.002 p999=22.552 peak_mb=- allocs_per_iter=- PASS
+  G7 gate: p99 and p99.9 <= 50.000 ms; p50 recorded, not gated
+### earlier run 3: exclusive slot, load before 6.68 -> exit 1
+GATE bench_alloc_engine_solve/10 n=1000 p50=0.094 p99=0.252 p999=0.402 peak_mb=- allocs_per_iter=- PASS
+GATE bench_alloc_engine_solve/50 n=1000 p50=1.823 p99=3.095 p999=3.784 peak_mb=- allocs_per_iter=- PASS
+GATE bench_alloc_engine_solve/100 n=1000 p50=6.700 p99=10.255 p999=13.931 peak_mb=9.96 allocs_per_iter=1 FAIL
+GATE bench_alloc_engine_solve/120x24 n=1000 p50=15.597 p99=25.625 p999=31.557 peak_mb=- allocs_per_iter=- PASS
+  G7 gate: p99 and p99.9 <= 50.000 ms; p50 recorded, not gated
+### A/B: round-3 bench file b1a1fa3 (no G7 split), exclusive slot, right after run 3 -> exit 1
+GATE bench_alloc_engine_solve/10 n=1000 p50=0.076 p99=0.138 p999=0.185 peak_mb=- allocs_per_iter=- PASS
+GATE bench_alloc_engine_solve/50 n=1000 p50=1.673 p99=3.112 p999=6.008 peak_mb=- allocs_per_iter=- PASS
+GATE bench_alloc_engine_solve/100 n=1000 p50=5.462 p99=8.971 p999=9.536 peak_mb=9.96 allocs_per_iter=1 FAIL
+GATE bench_alloc_engine_solve/120x24 n=1000 p50=14.650 p99=21.863 p999=27.873 peak_mb=- allocs_per_iter=- FAIL
+### earlier run 4: exclusive slot, load before 12.36 -> exit 0
+GATE bench_alloc_engine_solve/10 n=1000 p50=0.067 p99=0.155 p999=0.200 peak_mb=- allocs_per_iter=- PASS
+GATE bench_alloc_engine_solve/50 n=1000 p50=1.331 p99=2.788 p999=3.108 peak_mb=- allocs_per_iter=- PASS
+GATE bench_alloc_engine_solve/100 n=1000 p50=4.217 p99=7.611 p999=8.803 peak_mb=9.96 allocs_per_iter=1 PASS
+GATE bench_alloc_engine_solve/120x24 n=1000 p50=10.099 p99=18.238 p999=21.158 peak_mb=- allocs_per_iter=- PASS
+  G7 gate: p99 and p99.9 <= 50.000 ms; p50 recorded, not gated

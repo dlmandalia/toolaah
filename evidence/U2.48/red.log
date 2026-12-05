@@ -1,0 +1,33 @@
+# U2.48 red runs: tests committed before the code (95a5eed Rust, 47d86c8 UI)
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 GNU/Linux
+date: 2026-12-05 (Linux, WSL2 Ubuntu)
+
+$ cargo test -p toolaah-core-bin --locked --test wire_booking_post -- wire_booking_post
+error[E0432]: unresolved import `toolaah_core_bin::wire::booking_post`
+error: could not compile `toolaah-core-bin` (test "wire_booking_post") due to 1 previous error
+
+$ cd toolaah-ui && npx vitest run tests/held_posts tests/post_banner
+ FAIL  tests/held_posts/held_posts.test.tsx [ tests/held_posts/held_posts.test.tsx ]
+Error: Failed to resolve import "../../src/screens/held_posts" from "tests/held_posts/held_posts.test.tsx". Does the file exist?
+ FAIL  tests/post_banner/post_banner.test.tsx [ tests/post_banner/post_banner.test.tsx ]
+Error: Failed to resolve import "../../src/screens/post_banner" from "tests/post_banner/post_banner.test.tsx". Does the file exist?
+ Test Files  2 failed (2)
+      Tests  no tests
+
+# Round 2 red runs: tests committed before the fixes (e889a5b Rust, be7710c UI)
+date: 2026-12-05T11:59:15Z (Linux, WSL2 Ubuntu)
+$ cargo test -p toolaah-core-bin --locked --test wire_booking_post -- wire_booking_post
+test wire_booking_post::clerk_writes_refuse_non_ui_source_and_blank_actor ... FAILED
+test wire_booking_post::guard_detail_names_no_rule ... FAILED
+thread 'wire_booking_post::clerk_writes_refuse_non_ui_source_and_blank_actor' (2077282) panicked at crates/toolaah-core-bin/tests/wire_booking_post.rs:211:9:
+thread 'wire_booking_post::guard_detail_names_no_rule' (2077286) panicked at crates/toolaah-core-bin/tests/wire_booking_post.rs:479:9:
+test result: FAILED. 12 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+$ npx vitest run tests/held_posts tests/post_banner
+      Tests  3 failed | 22 passed (25)
+     × a failed list read offers Retry, which reads again 14ms
+     × shows a loading status until the first read answers 23ms
+     × uses the singular for a count of 1 28ms
+ FAIL  tests/held_posts/held_posts.test.tsx > held list (FR-148) > a failed list read offers Retry, which reads again
+ FAIL  tests/held_posts/held_posts.test.tsx > held list (FR-148) > shows a loading status until the first read answers
+ FAIL  tests/post_banner/post_banner.test.tsx > post banner (G7-8, FR-144, FR-147) > uses the singular for a count of 1
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯

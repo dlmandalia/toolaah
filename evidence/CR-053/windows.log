@@ -1,0 +1,249 @@
+command: cargo test -p toolaah-ai-adapter --locked
+exit_code: 0
+timestamp: 2026-12-05T08:42:26+00:00
+os: Microsoft Windows NT 10.0.26300.0 (Windows PowerShell 5.1.26100.10068); no Windows-native cargo on this host, so cargo runs in WSL2 launched from the Windows host
+commit: bc601b3
+---
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling libc v0.2.191
+   Compiling cfg-if v1.0.5
+   Compiling futures-core v0.3.34
+   Compiling serde_core v1.0.229
+   Compiling bytes v1.12.2
+   Compiling pin-project-lite v0.2.18
+   Compiling itoa v1.0.19
+   Compiling smallvec v1.16.6
+   Compiling parking_lot_core v0.9.12
+   Compiling scopeguard v1.2.0
+   Compiling once_cell v1.21.4
+   Compiling serde v1.0.229
+   Compiling log v0.4.35
+   Compiling equivalent v1.0.3
+   Compiling hashbrown v0.17.2
+   Compiling slab v0.4.12
+   Compiling lock_api v0.4.14
+   Compiling futures-sink v0.3.34
+   Compiling typenum v1.20.1
+   Compiling httparse v1.10.1
+   Compiling mockall_derive v0.15.0
+   Compiling tracing-core v0.1.36
+   Compiling atomic-waker v1.1.2
+   Compiling zmij v1.0.23
+   Compiling tower-service v0.3.3
+   Compiling try-lock v0.2.5
+   Compiling fnv v1.0.7
+   Compiling predicates-core v1.0.10
+   Compiling want v0.3.2
+   Compiling futures-channel v0.3.34
+   Compiling sync_wrapper v1.0.2
+   Compiling serde_json v1.0.154
+   Compiling termtree v0.5.1
+   Compiling percent-encoding v2.3.2
+   Compiling mockall v0.15.0
+   Compiling http v1.5.0
+   Compiling indexmap v2.14.2
+   Compiling tracing v0.1.44
+   Compiling tower-layer v0.3.3
+   Compiling httpdate v1.0.3
+   Compiling anstyle v1.0.14
+   Compiling hybrid-array v0.4.15
+   Compiling futures-task v0.3.34
+   Compiling predicates v3.1.4
+   Compiling futures-util v0.3.34
+   Compiling http-body v1.1.0
+   Compiling http-body-util v0.1.5
+   Compiling crypto-common v0.2.2
+   Compiling block-buffer v0.12.1
+   Compiling form_urlencoded v1.2.3
+   Compiling predicates-tree v1.0.13
+   Compiling fragile v2.1.0
+   Compiling mime v0.3.18
+   Compiling memchr v2.8.3
+   Compiling ryu v1.0.23
+   Compiling toml_write v0.1.2
+   Compiling winnow v0.7.15
+   Compiling const-oid v0.10.3
+   Compiling downcast v0.11.0
+   Compiling digest v0.11.3
+   Compiling axum-core v0.5.6
+   Compiling toolaah-clock v0.1.0 (/home/dipen/toolaah-wt/274-cr-053-m29-ai/contracts/clock)
+   Compiling matchit v0.8.4
+   Compiling toolaah-types v0.1.0 (/home/dipen/toolaah-wt/274-cr-053-m29-ai/contracts/types)
+   Compiling cpufeatures v0.3.1
+   Compiling toolaah-ai-adapter v0.1.0 (/home/dipen/toolaah-wt/274-cr-053-m29-ai/toolaah-ai-adapter)
+   Compiling sha2 v0.11.2
+   Compiling syn v3.0.10
+   Compiling syn v2.0.119
+   Compiling errno v0.3.15
+   Compiling socket2 v0.6.5
+   Compiling mio v1.2.5
+   Compiling signal-hook-registry v1.4.8
+   Compiling parking_lot v0.12.5
+   Compiling serde_path_to_error v0.1.20
+   Compiling tokio-macros v2.7.2
+   Compiling serde_derive v1.0.229
+   Compiling async-trait v0.1.92
+   Compiling tokio v1.54.1
+   Compiling toolaah-ports v0.1.0 (/home/dipen/toolaah-wt/274-cr-053-m29-ai/contracts/ports)
+   Compiling serde_spanned v0.6.9
+   Compiling toml_datetime v0.6.11
+   Compiling serde_urlencoded v0.7.1
+   Compiling toml_edit v0.22.27
+   Compiling tokio-util v0.7.20
+   Compiling tower v0.5.3
+   Compiling h2 v0.4.21
+   Compiling toml v0.8.23
+   Compiling hyper v1.13.0
+   Compiling hyper-util v0.1.21
+   Compiling axum v0.8.9
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3m 45s
+     Running unittests src/lib.rs (target/debug/build/toolaah-ai-adapter/8d1c3730f9032264/out/toolaah_ai_adapter-8d1c3730f9032264)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (target/debug/build/toolaah-ai-adapter/f60710b1ed55231a/out/toolaah_ai_adapter-f60710b1ed55231a)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/chain/main.rs (target/debug/build/toolaah-ai-adapter/c15289a97ce186ae/out/chain-c15289a97ce186ae)
+
+running 8 tests
+test chain::at_fr_120_a ... ok
+test chain::at_nfr_1_a ... ok
+test chain::chain_exhausted ... ok
+test chain::chain_errors_typed_zero_writes ... ok
+test chain::chain_implements_port_against_mock ... ok
+test chain::chain_local_zero_deadline_skipped ... ok
+test chain::chain_skip_rule ... ok
+test chain::chain_window_carries_unused_time ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/claude/main.rs (target/debug/build/toolaah-ai-adapter/99e857e73947ccd1/out/claude-99e857e73947ccd1)
+
+running 5 tests
+test claude::at_fr_13_a ... ok
+test claude::claude_implements_port_against_mock ... ok
+test claude::at_nfr_6_a ... ok
+test claude::claude_errors_typed_zero_writes ... ok
+test claude::claude_kill_tree_reaps_grandchild ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.36s
+
+     Running tests/healthz.rs (target/debug/build/toolaah-ai-adapter/b6ce45e54f822442/out/healthz-b6ce45e54f822442)
+
+running 10 tests
+test registry_is_empty_until_cr_054 ... ok
+test healthz_ok_without_port_call ... ok
+test extract_empty_registry_is_validation ... ok
+test serve_answers_healthz_then_shuts_down ... ok
+test config_missing_file_names_path ... ok
+test config_bad_toml_is_one_line ... ok
+test config_no_port_names_key ... ok
+test config_url_port_wins_over_http_port ... ok
+test config_port_from_pc_site ... ok
+test config_url_without_port_uses_http_port ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 30.01s
+
+     Running tests/http/main.rs (target/debug/build/toolaah-ai-adapter/b57ad6f53d691ea4/out/http-b57ad6f53d691ea4)
+
+running 3 tests
+test http_extract::at_fr_13_a ... ok
+test http_extract::http_implements_port_against_mock ... ok
+test http_extract::http_errors_typed_zero_writes ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s
+
+     Running tests/job_a/main.rs (target/debug/build/toolaah-ai-adapter/cd39b0af6b1cfb60/out/job_a-cd39b0af6b1cfb60)
+
+running 3 tests
+test prompts_job_a::at_fr_13_a_one_provider_neutral_prompt_set ... ok
+test prompts_job_a::job_a_errors_typed_zero_writes ... ok
+test prompts_job_a::job_a_implements_port_against_mock ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/job_b/main.rs (target/debug/build/toolaah-ai-adapter/7b10c119bce818fa/out/job_b-7b10c119bce818fa)
+
+running 10 tests
+test prompts_job_b::golden_edge_cases_present ... ok
+test prompts_job_b::at_fr_13_a ... ok
+test prompts_job_b::goldens_pass_schema_and_rules ... ok
+test prompts_job_b::job_b_implements_port_against_mock ... ok
+test prompts_job_b::schema_has_no_action_field ... ok
+test prompts_job_b::template_fills_every_golden ... ok
+test prompts_job_b::template_is_exact ... ok
+test prompts_job_b::schema_matches_doc ... ok
+test prompts_job_b::system_text_matches_doc ... ok
+test prompts_job_b::job_b_errors_typed_zero_writes has been running for over 60 seconds
+test prompts_job_b::job_b_errors_typed_zero_writes ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 122.67s
+
+     Running tests/job_c/main.rs (target/debug/build/toolaah-ai-adapter/ac5a967e47824073/out/job_c-ac5a967e47824073)
+
+running 4 tests
+test prompts_job_c::at_fr_13_a ... ok
+test prompts_job_c::job_c_implements_port_against_mock ... ok
+test prompts_job_c::at_fr_63_a ... ok
+test prompts_job_c::job_c_errors_typed_zero_writes has been running for over 60 seconds
+test prompts_job_c::job_c_errors_typed_zero_writes ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 81.77s
+
+     Running tests/local/main.rs (target/debug/build/toolaah-ai-adapter/bb6f9a228853a345/out/local-bb6f9a228853a345)
+
+running 3 tests
+test local::local_implements_port_against_mock ... ok
+test local::local_errors_typed_zero_writes ... ok
+test local::at_fr_120_a ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/mock/main.rs (target/debug/build/toolaah-ai-adapter/56f6415a88a91405/out/mock-56f6415a88a91405)
+
+running 9 tests
+test mock::mock_fake_clock_delay ... ok
+test mock::mock_golden_key ... ok
+test mock::mock_role_gate ... ok
+test mock::mock_fail_closed ... ok
+test mock::mock_errors_typed_zero_writes ... ok
+test mock::mock_implements_port_against_mock ... ok
+test mock::at_fr_13_a ... ok
+test mock::mock_forced_names ... ok
+test mock::mock_path_safety ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.67s
+
+     Running tests/openai/main.rs (target/debug/build/toolaah-ai-adapter/32154dac84eb5b77/out/openai-32154dac84eb5b77)
+
+running 4 tests
+test openai::at_fr_13_a ... ok
+test openai::at_nfr_6_a ... ok
+test openai::openai_implements_port_against_mock ... ok
+test openai::openai_errors_typed_zero_writes ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/permits/main.rs (target/debug/build/toolaah-ai-adapter/46347fa438fb3545/out/permits-46347fa438fb3545)
+
+running 3 tests
+test permits::permits_at_fr_120_a ... ok
+test permits::permits_errors_typed_zero_writes ... ok
+test permits::permits_implements_port_against_mock ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests toolaah_ai_adapter
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
