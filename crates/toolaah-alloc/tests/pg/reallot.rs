@@ -277,6 +277,45 @@ async fn pg_reallot_apply_bar_allocated_writes_nothing() {
 }
 
 #[tokio::test]
+async fn pg_reallot_apply_foreign_plan_line_writes_nothing() {
+    let Some(db) = test_db("ra_foreign").await else {
+        return;
+    };
+    let f = fx(&db).await;
+    let s = store(&db);
+    let snap = s.snapshot(TradeId::new(f.t1)).await.unwrap();
+    let before = db.allocation_rows().await;
+    let versions = db.trade_versions().await;
+
+    // A: free bar b5 named for Mohan's t2 while t1 is the trade being re-allotted.
+    let p = plan(&[
+        (f.b[1], f.t1, true),
+        (f.b[2], f.t1, true),
+        (f.b[4], f.t2, false),
+    ]);
+    let got = s
+        .apply(TradeId::new(f.t1), snap.version, &snap.read_set, &p)
+        .await;
+    assert_eq!(got.unwrap_err().code, ErrorCode::Validation, "case A");
+    assert_eq!(db.allocation_rows().await, before, "case A rows");
+    assert_eq!(db.trade_versions().await, versions, "case A versions");
+
+    // B: the only foreign line is for b1, a bar t1 already holds (never reaches the insert).
+    let p = plan(&[
+        (f.b[0], f.t2, false),
+        (f.b[1], f.t1, true),
+        (f.b[2], f.t1, true),
+    ]);
+    let got = s
+        .apply(TradeId::new(f.t1), snap.version, &snap.read_set, &p)
+        .await;
+    assert_eq!(got.unwrap_err().code, ErrorCode::Validation, "case B");
+    assert_eq!(db.allocation_rows().await, before, "case B rows");
+    assert_eq!(db.trade_versions().await, versions, "case B versions");
+    db.drop_schema().await;
+}
+
+#[tokio::test]
 async fn pg_reallot_apply_released_locked_writes_nothing() {
     let Some(db) = test_db("ra_locked").await else {
         return;

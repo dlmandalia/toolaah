@@ -187,7 +187,8 @@ impl PgReallotStore {
         })
     }
 
-    /// Steps 1-7 of `apply` on the open txn; the caller commits only on `Applied`.
+    /// Steps 1-7 of `apply` on the open txn; the caller commits only on `Applied`. A plan line for
+    /// another trade is `VALIDATION` before any lock or write.
     async fn locked_apply(
         &self,
         conn: &mut PgConnection,
@@ -206,6 +207,13 @@ impl PgReallotStore {
                 RowRef::Bar(b) => want_bars.push((b.get(), v.get())),
                 RowRef::Allocation(a) => want_allocs.push((a.get(), v.get())),
             }
+        }
+        // Only `trade_id` is locked and version-checked, so every line, held bar or not, must be its.
+        if plan.lines.iter().any(|l| l.trade_id != trade_id) {
+            return Err(Error::new(
+                ErrorCode::Validation,
+                "plan line names another trade",
+            ));
         }
         let bar_ids: Vec<i64> = want_bars.iter().map(|b| b.0).collect();
         let alloc_ids: Vec<i64> = want_allocs.iter().map(|a| a.0).collect();

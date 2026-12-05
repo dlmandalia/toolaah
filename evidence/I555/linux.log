@@ -1,0 +1,844 @@
+date: 2026-12-05T08:15:37Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Thu Jun  5 18:30:46 UTC 2025
+head: 47c2be76e27c5432f771cac0e750691a0d247b5f
+
+$ TOOLAAH_TEST_DB_URL=postgres://toolaah_app@127.0.0.1:55432/toolaah_test cargo nextest run -p toolaah-alloc --features postgres --success-output immediate   # PGPASSWORD from tests/.secrets, not shown
+   Compiling toolaah-alloc v0.1.0 (/home/dipen/toolaah-wt/280-m12-pg-reallot-apply/crates/toolaah-alloc)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 29.00s
+────────────
+ Nextest run ID 9ad7ac0d-dec7-4923-97af-2f9d7039a9da with nextest profile: default
+    Starting 88 tests across 7 binaries
+        PASS [   0.010s] ( 1/88) toolaah-alloc pg::row::tests::date_round_trip
+  stdout ───
+
+    running 1 test
+    test pg::row::tests::date_round_trip ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.00s
+
+
+        PASS [   0.010s] ( 2/88) toolaah-alloc::commit package_qty_stamp_hook::commit_stamp_survives_package_change
+  stdout ───
+
+    running 1 test
+    test package_qty_stamp_hook::commit_stamp_survives_package_change ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.00s
+
+
+        PASS [   0.010s] ( 3/88) toolaah-alloc::commit package_qty_stamp_hook::commit_without_bar_meta_writes_nothing
+  stdout ───
+
+    running 1 test
+    test package_qty_stamp_hook::commit_without_bar_meta_writes_nothing ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.00s
+
+
+        PASS [   0.011s] ( 4/88) toolaah-alloc::commit port_mock::commit_implements_port_against_mock
+  stdout ───
+
+    running 1 test
+    test port_mock::commit_implements_port_against_mock ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.00s
+
+
+        PASS [   0.013s] ( 5/88) toolaah-alloc pg::error::tests::sqlstate_mapping
+  stdout ───
+
+    running 1 test
+    test pg::error::tests::sqlstate_mapping ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.00s
+
+
+        PASS [   0.013s] ( 6/88) toolaah-alloc pg::error::tests::pool_timeout_is_busy
+  stdout ───
+
+    running 1 test
+    test pg::error::tests::pool_timeout_is_busy ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.00s
+
+
+        PASS [   0.015s] ( 7/88) toolaah-alloc::future_gate future_gate::at_fr_124_a
+  stdout ───
+
+    running 1 test
+    test future_gate::at_fr_124_a ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.00s
+
+
+        PASS [   0.015s] ( 8/88) toolaah-alloc::commit package_qty_stamp_hook::commit_stamps_null_package
+  stdout ───
+
+    running 1 test
+    test package_qty_stamp_hook::commit_stamps_null_package ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.00s
+
+
+        PASS [   0.015s] ( 9/88) toolaah-alloc::commit errors::commit_errors_typed_zero_writes
+  stdout ───
+
+    running 1 test
+    test errors::commit_errors_typed_zero_writes ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.00s
+
+
+        PASS [   0.017s] (10/88) toolaah-alloc::commit reject::commit_pins_only_saves_empty_and_appends_event
+  stdout ───
+
+    running 1 test
+    test reject::commit_pins_only_saves_empty_and_appends_event ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.00s
+
+
+        PASS [   0.008s] (11/88) toolaah-alloc::future_gate future_gate::g13_status_filter_enforced_by_gate
+  stdout ───
+
+    running 1 test
+    test future_gate::g13_status_filter_enforced_by_gate ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.00s
+
+
+        PASS [   0.010s] (12/88) toolaah-alloc::future_gate future_gate::at_fr_124_c
+  stdout ───
+
+    running 1 test
+    test future_gate::at_fr_124_c ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.00s
+
+
+        PASS [   0.012s] (13/88) toolaah-alloc::future_gate future_gate::at_fr_124_b
+  stdout ───
+
+    running 1 test
+    test future_gate::at_fr_124_b ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.00s
+
+
+        PASS [   0.009s] (14/88) toolaah-alloc::future_gate future_gate::hold_never_eligible
+  stdout ───
+
+    running 1 test
+    test future_gate::hold_never_eligible ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.00s
+
+
+        PASS [   0.009s] (15/88) toolaah-alloc::future_gate future_gate::is_allottable_cases
+  stdout ───
+
+    running 1 test
+    test future_gate::is_allottable_cases ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.00s
+
+
+        PASS [   0.008s] (16/88) toolaah-alloc::future_gate future_gate::today_read_once_per_run
+  stdout ───
+
+    running 1 test
+    test future_gate::today_read_once_per_run ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.00s
+
+
+        PASS [   0.018s] (17/88) toolaah-alloc::future_gate future_gate::errors_pass_through
+  stdout ───
+
+    running 1 test
+    test future_gate::errors_pass_through ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.01s
+
+
+        PASS [   0.009s] (18/88) toolaah-alloc::future_gate future_gate::past_due_still_allottable
+  stdout ───
+
+    running 1 test
+    test future_gate::past_due_still_allottable ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.00s
+
+
+        PASS [   0.012s] (19/88) toolaah-alloc::future_gate future_gate::not_open_wins_over_hold_and_future
+  stdout ───
+
+    running 1 test
+    test future_gate::not_open_wins_over_hold_and_future ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.00s
+
+
+        PASS [   0.008s] (20/88) toolaah-alloc::package_qty_stamp commit::package_qty_stamp_equals_silver_commodity_at_commit
+  stdout ───
+
+    running 1 test
+    test commit::package_qty_stamp_equals_silver_commodity_at_commit ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.00s
+
+
+        PASS [   0.009s] (21/88) toolaah-alloc::package_qty_stamp commit::package_qty_stamp_gold_commodity_change_does_not_flip
+  stdout ───
+
+    running 1 test
+    test commit::package_qty_stamp_gold_commodity_change_does_not_flip ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.00s
+
+
+        PASS [   0.016s] (22/88) toolaah-alloc::package_qty_stamp commit::package_qty_stamp_equals_gold_commodity_at_commit
+  stdout ───
+
+    running 1 test
+    test commit::package_qty_stamp_equals_gold_commodity_at_commit ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.00s
+
+
+        PASS [   0.008s] (23/88) toolaah-alloc::package_qty_stamp migration::package_qty_stamp_0211_order
+  stdout ───
+
+    running 1 test
+    test migration::package_qty_stamp_0211_order ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.00s
+
+
+        PASS [   0.009s] (24/88) toolaah-alloc::package_qty_stamp commit::package_qty_stamp_silver_commodity_change_does_not_flip
+  stdout ───
+
+    running 1 test
+    test commit::package_qty_stamp_silver_commodity_change_does_not_flip ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.00s
+
+
+        PASS [   0.009s] (25/88) toolaah-alloc::package_qty_stamp migration::package_qty_stamp_0211_pre_check
+  stdout ───
+
+    running 1 test
+    test migration::package_qty_stamp_0211_pre_check ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.00s
+
+
+        PASS [   0.009s] (26/88) toolaah-alloc::package_qty_stamp migration::package_qty_stamp_0211_content
+  stdout ───
+
+    running 1 test
+    test migration::package_qty_stamp_0211_content ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.00s
+
+
+        PASS [   0.007s] (27/88) toolaah-alloc::package_qty_stamp rule::package_qty_stamp_gold_both_null
+  stdout ───
+
+    running 1 test
+    test rule::package_qty_stamp_gold_both_null ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.00s
+
+
+        PASS [   0.024s] (28/88) toolaah-alloc::future_gate future_gate::not_found_skips
+  stdout ───
+
+    running 1 test
+    test future_gate::not_found_skips ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.01s
+
+
+        PASS [   0.008s] (29/88) toolaah-alloc::package_qty_stamp rule::package_qty_stamp_backfill_keeps_existing_stamp
+  stdout ───
+
+    running 1 test
+    test rule::package_qty_stamp_backfill_keeps_existing_stamp ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.00s
+
+
+        PASS [   0.024s] (30/88) toolaah-alloc::future_gate future_gate::ist_boundary
+  stdout ───
+
+    running 1 test
+    test future_gate::ist_boundary ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.01s
+
+
+        PASS [   0.049s] (31/88) toolaah-alloc::commit package_qty_stamp_hook::commit_stamps_non_default_package
+  stdout ───
+
+    running 1 test
+    test package_qty_stamp_hook::commit_stamps_non_default_package ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.00s
+
+
+        PASS [   0.012s] (32/88) toolaah-alloc::path_b path_b::at_fr_113_a
+  stdout ───
+
+    running 1 test
+    test path_b::at_fr_113_a ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+
+
+        PASS [   0.012s] (33/88) toolaah-alloc::package_qty_stamp rule::package_qty_stamp_legacy_silver_backfill_is_peti
+  stdout ───
+
+    running 1 test
+    test rule::package_qty_stamp_legacy_silver_backfill_is_peti ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.00s
+
+
+        PASS [   0.013s] (34/88) toolaah-alloc::package_qty_stamp rule::package_qty_stamp_legacy_gold_backfill_stays_gold
+  stdout ───
+
+    running 1 test
+    test rule::package_qty_stamp_legacy_gold_backfill_stays_gold ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.00s
+
+
+        PASS [   0.013s] (35/88) toolaah-alloc::path_b path_b::path_b_errors_typed_zero_writes
+  stdout ───
+
+    running 1 test
+    test path_b::path_b_errors_typed_zero_writes ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+
+
+        PASS [   0.014s] (36/88) toolaah-alloc::path_b path_b::path_b_hot_path_100pct_lines
+  stdout ───
+
+    running 1 test
+    test path_b::path_b_hot_path_100pct_lines ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+
+
+        PASS [   0.054s] (37/88) toolaah-alloc::commit fr85::commit_at_fr_85_a
+  stdout ───
+
+    running 1 test
+    test fr85::commit_at_fr_85_a ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.00s
+
+
+        PASS [   0.041s] (38/88) toolaah-alloc::future_gate future_gate::is_due_cases
+  stdout ───
+
+    running 1 test
+    test future_gate::is_due_cases ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.00s
+
+
+        PASS [   0.018s] (39/88) toolaah-alloc::path_b path_b::at_fr_112_a
+  stdout ───
+
+    running 1 test
+    test path_b::at_fr_112_a ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+
+
+        PASS [   0.015s] (40/88) toolaah-alloc::path_b path_b::path_b_implements_port_against_mock
+  stdout ───
+
+    running 1 test
+    test path_b::path_b_implements_port_against_mock ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+
+
+        PASS [   0.058s] (41/88) toolaah-alloc::commit package_qty_stamp_hook::commit_stamps_only_new_lines_beside_kept_pin
+  stdout ───
+
+    running 1 test
+    test package_qty_stamp_hook::commit_stamps_only_new_lines_beside_kept_pin ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.00s
+
+
+        PASS [   0.021s] (42/88) toolaah-alloc::path_b path_b::at_fr_114_a
+  stdout ───
+
+    running 1 test
+    test path_b::at_fr_114_a ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+
+
+        PASS [   0.063s] (43/88) toolaah-alloc::commit reject::commit_at_nfr_24_a
+  stdout ───
+
+    running 1 test
+    test reject::commit_at_nfr_24_a ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.01s
+
+
+        PASS [   0.066s] (44/88) toolaah-alloc::commit package_qty_stamp_hook::commit_stamps_silver_package
+  stdout ───
+
+    running 1 test
+    test package_qty_stamp_hook::commit_stamps_silver_package ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.00s
+
+
+        PASS [   0.254s] (45/88) toolaah-alloc::commit race::commit_at_nfr_16_a
+  stdout ───
+
+    running 1 test
+    test race::commit_at_nfr_16_a ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.24s
+
+
+        SLOW [> 60.000s] (─────) toolaah-alloc::pg commit::pg_commit_save_empty
+        SLOW [> 60.000s] (─────) toolaah-alloc::pg commit::pg_commit_save_happy
+        SLOW [> 60.000s] (─────) toolaah-alloc::pg commit::pg_commit_save_race_one_winner
+        SLOW [> 60.000s] (─────) toolaah-alloc::pg commit::pg_commit_save_live_bar
+        SLOW [> 60.000s] (─────) toolaah-alloc::pg commit::pg_commit_save_stale_version
+        SLOW [> 60.000s] (─────) toolaah-alloc::pg commit::pg_commit_snapshot_gold_has_no_package
+        SLOW [> 60.000s] (─────) toolaah-alloc::pg commit::pg_commit_snapshot_empty
+        SLOW [> 60.000s] (─────) toolaah-alloc::pg future_gate::pg_future_gate_due_sell_trades_empty
+        SLOW [> 60.000s] (─────) toolaah-alloc::pg future_gate::pg_future_gate_due_sell_trades_happy
+        SLOW [> 60.000s] (─────) toolaah-alloc::pg path_b::pg_path_b_bars_by_no_empty
+        SLOW [> 60.000s] (─────) toolaah-alloc::pg future_gate::pg_future_gate_sell_trade_none
+        SLOW [> 60.000s] (─────) toolaah-alloc::pg path_b::pg_path_b_bars_by_no_happy
+        SLOW [> 60.000s] (─────) toolaah-alloc::pg commit::pg_commit_snapshot_happy
+        SLOW [> 60.000s] (─────) toolaah-alloc::pg future_gate::pg_future_gate_sell_trade_found
+        SLOW [> 60.000s] (─────) toolaah-alloc::pg commit::pg_commit_snapshot_mixed_commodity_is_validation
+        SLOW [> 60.000s] (─────) toolaah-alloc::pg path_b::pg_path_b_open_sell_trades_empty
+        PASS [  63.186s] (46/88) toolaah-alloc::pg commit::pg_commit_snapshot_empty
+  stdout ───
+
+    running 1 test
+    test commit::pg_commit_snapshot_empty has been running for over 60 seconds
+    test commit::pg_commit_snapshot_empty ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 33 filtered out; finished in 63.17s
+
+
+        PASS [  64.224s] (47/88) toolaah-alloc::pg commit::pg_commit_save_stale_version
+  stdout ───
+
+    running 1 test
+    test commit::pg_commit_save_stale_version has been running for over 60 seconds
+    test commit::pg_commit_save_stale_version ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 33 filtered out; finished in 64.21s
+
+
+        PASS [  65.393s] (48/88) toolaah-alloc::pg future_gate::pg_future_gate_sell_trade_found
+  stdout ───
+
+    running 1 test
+    test future_gate::pg_future_gate_sell_trade_found has been running for over 60 seconds
+    test future_gate::pg_future_gate_sell_trade_found ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 33 filtered out; finished in 65.37s
+
+
+        PASS [  65.593s] (49/88) toolaah-alloc::pg commit::pg_commit_snapshot_gold_has_no_package
+  stdout ───
+
+    running 1 test
+    test commit::pg_commit_snapshot_gold_has_no_package has been running for over 60 seconds
+    test commit::pg_commit_snapshot_gold_has_no_package ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 33 filtered out; finished in 65.57s
+
+
+        PASS [  65.835s] (50/88) toolaah-alloc::pg commit::pg_commit_save_empty
+  stdout ───
+
+    running 1 test
+    test commit::pg_commit_save_empty has been running for over 60 seconds
+    test commit::pg_commit_save_empty ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 33 filtered out; finished in 65.79s
+
+
+        PASS [  65.885s] (51/88) toolaah-alloc::pg path_b::pg_path_b_bars_by_no_happy
+  stdout ───
+
+    running 1 test
+    test path_b::pg_path_b_bars_by_no_happy has been running for over 60 seconds
+    test path_b::pg_path_b_bars_by_no_happy ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 33 filtered out; finished in 65.86s
+
+
+        PASS [  65.730s] (52/88) toolaah-alloc::pg path_b::pg_path_b_open_sell_trades_empty
+  stdout ───
+
+    running 1 test
+    test path_b::pg_path_b_open_sell_trades_empty has been running for over 60 seconds
+    test path_b::pg_path_b_open_sell_trades_empty ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 33 filtered out; finished in 65.69s
+
+
+        PASS [  66.086s] (53/88) toolaah-alloc::pg commit::pg_commit_snapshot_mixed_commodity_is_validation
+  stdout ───
+
+    running 1 test
+    test commit::pg_commit_snapshot_mixed_commodity_is_validation has been running for over 60 seconds
+    test commit::pg_commit_snapshot_mixed_commodity_is_validation ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 33 filtered out; finished in 66.06s
+
+
+        PASS [  66.683s] (54/88) toolaah-alloc::pg path_b::pg_path_b_bars_by_no_empty
+  stdout ───
+
+    running 1 test
+    test path_b::pg_path_b_bars_by_no_empty has been running for over 60 seconds
+    test path_b::pg_path_b_bars_by_no_empty ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 33 filtered out; finished in 66.67s
+
+
+        PASS [  66.879s] (55/88) toolaah-alloc::pg commit::pg_commit_save_race_one_winner
+  stdout ───
+
+    running 1 test
+    test commit::pg_commit_save_race_one_winner has been running for over 60 seconds
+    test commit::pg_commit_save_race_one_winner ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 33 filtered out; finished in 66.87s
+
+
+        PASS [  66.919s] (56/88) toolaah-alloc::pg future_gate::pg_future_gate_sell_trade_none
+  stdout ───
+
+    running 1 test
+    test future_gate::pg_future_gate_sell_trade_none has been running for over 60 seconds
+    test future_gate::pg_future_gate_sell_trade_none ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 33 filtered out; finished in 66.91s
+
+
+        PASS [  66.939s] (57/88) toolaah-alloc::pg commit::pg_commit_snapshot_happy
+  stdout ───
+
+    running 1 test
+    test commit::pg_commit_snapshot_happy has been running for over 60 seconds
+    test commit::pg_commit_snapshot_happy ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 33 filtered out; finished in 66.89s
+
+
+        PASS [  68.330s] (58/88) toolaah-alloc::pg commit::pg_commit_save_live_bar
+  stdout ───
+
+    running 1 test
+    test commit::pg_commit_save_live_bar has been running for over 60 seconds
+    test commit::pg_commit_save_live_bar ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 33 filtered out; finished in 68.32s
+
+
+        PASS [  68.385s] (59/88) toolaah-alloc::pg future_gate::pg_future_gate_due_sell_trades_empty
+  stdout ───
+
+    running 1 test
+    test future_gate::pg_future_gate_due_sell_trades_empty has been running for over 60 seconds
+    test future_gate::pg_future_gate_due_sell_trades_empty ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 33 filtered out; finished in 68.37s
+
+
+        PASS [  68.441s] (60/88) toolaah-alloc::pg commit::pg_commit_save_happy
+  stdout ───
+
+    running 1 test
+    test commit::pg_commit_save_happy has been running for over 60 seconds
+    test commit::pg_commit_save_happy ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 33 filtered out; finished in 68.41s
+
+
+        PASS [  68.448s] (61/88) toolaah-alloc::pg future_gate::pg_future_gate_due_sell_trades_happy
+  stdout ───
+
+    running 1 test
+    test future_gate::pg_future_gate_due_sell_trades_happy has been running for over 60 seconds
+    test future_gate::pg_future_gate_due_sell_trades_happy ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 33 filtered out; finished in 68.43s
+
+
+        PASS [   3.903s] (62/88) toolaah-alloc::pg path_b::pg_path_b_save_pinned_empty
+  stdout ───
+
+    running 1 test
+    test path_b::pg_path_b_save_pinned_empty ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 33 filtered out; finished in 3.86s
+
+
+        PASS [   4.342s] (63/88) toolaah-alloc::pg path_b::pg_path_b_save_pinned_happy
+  stdout ───
+
+    running 1 test
+    test path_b::pg_path_b_save_pinned_happy ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 33 filtered out; finished in 4.31s
+
+
+        PASS [   5.774s] (64/88) toolaah-alloc::pg path_b::pg_path_b_save_pinned_bar_allocated
+  stdout ───
+
+    running 1 test
+    test path_b::pg_path_b_save_pinned_bar_allocated ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 33 filtered out; finished in 5.75s
+
+
+        PASS [   6.816s] (65/88) toolaah-alloc::pg path_b::pg_path_b_open_sell_trades_happy
+  stdout ───
+
+    running 1 test
+    test path_b::pg_path_b_open_sell_trades_happy ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 33 filtered out; finished in 6.81s
+
+
+        PASS [   0.016s] (66/88) toolaah-alloc::reallot reallot::at_fr_22_a_post_do_swap_reallots_in_one_txn
+  stdout ───
+
+    running 1 test
+    test reallot::at_fr_22_a_post_do_swap_reallots_in_one_txn ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.01s
+
+
+        PASS [   0.016s] (67/88) toolaah-alloc::reallot reallot::at_nfr_2_a_i_fast_solve_ok
+  stdout ───
+
+    running 1 test
+    test reallot::at_nfr_2_a_i_fast_solve_ok ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s
+
+
+        PASS [   0.011s] (68/88) toolaah-alloc::reallot reallot::at_nfr_2_a_ii_stale_early_resolves_once
+  stdout ───
+
+    running 1 test
+    test reallot::at_nfr_2_a_ii_stale_early_resolves_once ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s
+
+
+        PASS [   0.009s] (69/88) toolaah-alloc::reallot reallot::at_nfr_2_a_iii_stale_after_soft_cap_is_version_stale
+  stdout ───
+
+    running 1 test
+    test reallot::at_nfr_2_a_iii_stale_after_soft_cap_is_version_stale ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s
+
+
+        PASS [   0.011s] (70/88) toolaah-alloc::reallot reallot::at_nfr_2_a_iv_stale_twice_caps_at_two_solves
+  stdout ───
+
+    running 1 test
+    test reallot::at_nfr_2_a_iv_stale_twice_caps_at_two_solves ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s
+
+
+        PASS [   0.011s] (71/88) toolaah-alloc::reallot reallot::at_nfr_2_a_resolve_rechecks_version_gate
+  stdout ───
+
+    running 1 test
+    test reallot::at_nfr_2_a_resolve_rechecks_version_gate ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s
+
+
+        PASS [   0.011s] (72/88) toolaah-alloc::reallot reallot::at_nfr_2_a_v_hard_cap_is_deadline_before_apply
+  stdout ───
+
+    running 1 test
+    test reallot::at_nfr_2_a_v_hard_cap_is_deadline_before_apply ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s
+
+
+        PASS [   0.021s] (73/88) toolaah-alloc::reallot reallot::reallot_errors_typed_zero_writes
+  stdout ───
+
+    running 1 test
+    test reallot::reallot_errors_typed_zero_writes ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s
+
+
+        PASS [   0.016s] (74/88) toolaah-alloc::reallot reallot::reallot_implements_port_against_mock
+  stdout ───
+
+    running 1 test
+    test reallot::reallot_implements_port_against_mock ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s
+
+
+        PASS [   5.392s] (75/88) toolaah-alloc::pg reallot::pg_reallot_apply_applied
+  stdout ───
+
+    running 1 test
+    test reallot::pg_reallot_apply_applied ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 33 filtered out; finished in 5.35s
+
+
+        PASS [   5.717s] (76/88) toolaah-alloc::pg reallot::pg_reallot_apply_empty_plan
+  stdout ───
+
+    running 1 test
+    test reallot::pg_reallot_apply_empty_plan ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 33 filtered out; finished in 5.64s
+
+
+        PASS [   4.859s] (77/88) toolaah-alloc::pg reallot::pg_reallot_apply_stale_writes_nothing
+  stdout ───
+
+    running 1 test
+    test reallot::pg_reallot_apply_stale_writes_nothing ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 33 filtered out; finished in 4.84s
+
+
+        PASS [   5.984s] (78/88) toolaah-alloc::pg reallot::pg_reallot_apply_bar_allocated_writes_nothing
+  stdout ───
+
+    running 1 test
+    test reallot::pg_reallot_apply_bar_allocated_writes_nothing ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 33 filtered out; finished in 5.96s
+
+
+        PASS [   5.962s] (79/88) toolaah-alloc::pg reallot::pg_reallot_apply_foreign_plan_line_writes_nothing
+  stdout ───
+
+    running 1 test
+    test reallot::pg_reallot_apply_foreign_plan_line_writes_nothing ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 33 filtered out; finished in 5.94s
+
+
+        PASS [   5.605s] (80/88) toolaah-alloc::pg reallot::pg_reallot_snapshot_not_found
+  stdout ───
+
+    running 1 test
+    test reallot::pg_reallot_snapshot_not_found ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 33 filtered out; finished in 5.57s
+
+
+        PASS [   4.323s] (81/88) toolaah-alloc::pg service::pg_service_path_b
+  stdout ───
+
+    running 1 test
+    test service::pg_service_path_b ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 33 filtered out; finished in 4.30s
+
+
+        PASS [   7.068s] (82/88) toolaah-alloc::pg reallot::pg_reallot_apply_released_locked_writes_nothing
+  stdout ───
+
+    running 1 test
+    test reallot::pg_reallot_apply_released_locked_writes_nothing ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 33 filtered out; finished in 7.00s
+
+
+        PASS [   6.883s] (83/88) toolaah-alloc::pg service::pg_service_commit
+  stdout ───
+
+    running 1 test
+    test service::pg_service_commit ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 33 filtered out; finished in 6.85s
+
+
+        PASS [   8.371s] (84/88) toolaah-alloc::pg reallot::pg_reallot_snapshot_happy
+  stdout ───
+
+    running 1 test
+    test reallot::pg_reallot_snapshot_happy ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 33 filtered out; finished in 8.35s
+
+
+        PASS [   6.899s] (85/88) toolaah-alloc::pg service::pg_service_impact_not_found
+  stdout ───
+
+    running 1 test
+    test service::pg_service_impact_not_found ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 33 filtered out; finished in 6.84s
+
+
+        PASS [   7.150s] (86/88) toolaah-alloc::pg reallot::pg_reallot_snapshot_pending_vs_done
+  stdout ───
+
+    running 1 test
+    test reallot::pg_reallot_snapshot_pending_vs_done ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 33 filtered out; finished in 7.10s
+
+
+        PASS [   7.154s] (87/88) toolaah-alloc::pg service::pg_service_impact
+  stdout ───
+
+    running 1 test
+    test service::pg_service_impact ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 33 filtered out; finished in 7.14s
+
+
+        PASS [   5.658s] (88/88) toolaah-alloc::pg service::pg_service_reallot
+  stdout ───
+
+    running 1 test
+    test service::pg_service_reallot ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 33 filtered out; finished in 5.65s
+
+
+────────────
+     Summary [  75.649s] 88 tests run: 88 passed (16 slow), 0 skipped
+exit: 0
+SKIP pg lines: 0
+
+$ cargo clippy -p toolaah-alloc --all-targets --features postgres -- -D warnings
+    Blocking waiting for file lock on package cache
+   Compiling toolaah-alloc v0.1.0 (/home/dipen/toolaah-wt/280-m12-pg-reallot-apply/crates/toolaah-alloc)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 8.31s
+exit: 0
