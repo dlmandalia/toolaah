@@ -821,3 +821,67 @@ Ignored nodes: comments, script, style
    Start at  19:45:04
    Duration  1.72s (environment 56%, import 23%, transform 11%, tests 10%, worker 1%)
 
+
+## U2.53 round 2 red run, Linux (WSL2), 2026-12-05T22:36:14Z: bridge bearer tests; the routers take BridgeAuth but do not check it yet
+$ cargo test -p toolaah-core-bin --no-fail-fast --test wire_invoice --test wire_query_escalate
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.61s
+     Running tests/wire_invoice.rs (/home/dipen/.cargo-target/398/debug/build/toolaah-core-bin/6104fb9a84a838e3/out/wire_invoice-6104fb9a84a838e3)
+
+running 11 tests
+test wire_invoice::wire_invoice_cas_miss_and_unique_violation_are_2019 ... ok
+test wire_invoice::wire_invoice_bind_prompt_returns_token_and_prompt_without_binding ... ok
+test wire_invoice::wire_invoice_stale_token_is_2023_with_no_write ... ok
+test wire_invoice::wire_invoice_bad_actors_get_4xx_and_no_port_call ... ok
+test wire_invoice::wire_invoice_ingest_and_first_current_never_confirm ... ok
+test wire_invoice::wire_invoice_replay_of_the_same_pair_returns_the_first_body ... ok
+test wire_invoice::wire_invoice_token_for_another_pair_is_2023_with_no_write ... ok
+test wire_invoice::wire_invoice_ui_and_wa_actors_reach_the_port_unchanged ... ok
+test wire_invoice::wire_invoice_wa_confirm_without_claim_is_2025 ... ok
+test wire_invoice::wire_invoice_confirm_without_token_is_rejected_before_any_call ... ok
+test wire_invoice::wire_invoice_wa_identity_needs_the_bridge_bearer ... FAILED
+
+failures:
+
+---- wire_invoice::wire_invoice_wa_identity_needs_the_bridge_bearer stdout ----
+
+thread 'wire_invoice::wire_invoice_wa_identity_needs_the_bridge_bearer' (1061154) panicked at crates/toolaah-core-bin/tests/wire_invoice.rs:26:5:
+MockApi::token_pair: Expectation(<anything>) should not have been called
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    wire_invoice::wire_invoice_wa_identity_needs_the_bridge_bearer
+
+test result: FAILED. 10 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+error: test failed, to rerun pass `-p toolaah-core-bin --test wire_invoice`
+     Running tests/wire_query_escalate.rs (/home/dipen/.cargo-target/398/debug/build/toolaah-core-bin/eb02dcd337357b51/out/wire_query_escalate-eb02dcd337357b51)
+
+running 8 tests
+test wire_query_escalate::wire_query_escalate_banners_are_listed ... ok
+test wire_query_escalate::wire_query_escalate_dest_jid_write ... ok
+test wire_query_escalate::wire_query_escalate_has_no_resend_route ... ok
+test wire_query_escalate::wire_query_escalate_escalates_and_replays_the_first_result ... ok
+test wire_query_escalate::wire_query_escalate_ui_and_wa_actors_reach_the_port_unchanged ... ok
+test wire_query_escalate::wire_query_escalate_wa_identity_needs_the_bridge_bearer ... FAILED
+test wire_query_escalate::wire_query_escalate_not_open_is_2021 ... ok
+test wire_query_escalate::wire_query_escalate_bad_actors_get_4xx_and_no_port_call ... ok
+
+failures:
+
+---- wire_query_escalate::wire_query_escalate_wa_identity_needs_the_bridge_bearer stdout ----
+
+thread 'wire_query_escalate::wire_query_escalate_wa_identity_needs_the_bridge_bearer' (1061163) panicked at crates/toolaah-core-bin/tests/wire_query_escalate.rs:25:5:
+MockApi::escalate: Expectation(<anything>) should not have been called
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    wire_query_escalate::wire_query_escalate_wa_identity_needs_the_bridge_bearer
+
+test result: FAILED. 7 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+error: test failed, to rerun pass `-p toolaah-core-bin --test wire_query_escalate`
+error: 2 targets failed:
+    `-p toolaah-core-bin --test wire_invoice`
+    `-p toolaah-core-bin --test wire_query_escalate`

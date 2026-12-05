@@ -21,6 +21,7 @@ use axum::{Json, Router};
 use serde::Deserialize;
 use serde_json::{Value, json};
 use toolaah_api::edge::Problem;
+use toolaah_api::routes::wa::BridgeAuth;
 use toolaah_ports::{Error, FieldErr};
 use toolaah_types::AskId;
 
@@ -80,7 +81,8 @@ pub trait EscalateApi: Send + Sync {
 }
 
 /// Routes relative to `/v1`. No resend route, by rule R3-3.
-pub fn router(api: Arc<dyn EscalateApi>) -> Router {
+pub fn router(api: Arc<dyn EscalateApi>, auth: Arc<dyn BridgeAuth>) -> Router {
+    let _ = auth;
     Router::new()
         .route("/asks/{id}/escalate", post(escalate))
         .route("/banners", get(banners))

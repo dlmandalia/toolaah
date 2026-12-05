@@ -24,6 +24,7 @@ use axum::routing::post;
 use axum::{Json, Router};
 use serde_json::{Map, Value, json};
 use toolaah_api::edge::Problem;
+use toolaah_api::routes::wa::BridgeAuth;
 use toolaah_clock::IstDate;
 use toolaah_docs::invoice::{Confirmed, FirstCurrent, Ingested, InvoiceError};
 use toolaah_ports::{Error, ErrorCode, FieldErr};
@@ -96,7 +97,8 @@ pub trait InvoiceApi: Send + Sync {
 }
 
 /// Routes relative to `/v1`.
-pub fn router(api: Arc<dyn InvoiceApi>) -> Router {
+pub fn router(api: Arc<dyn InvoiceApi>, auth: Arc<dyn BridgeAuth>) -> Router {
+    let _ = auth;
     Router::new()
         .route("/invoices", post(ingest))
         .route("/invoices/confirm", post(confirm_ui))

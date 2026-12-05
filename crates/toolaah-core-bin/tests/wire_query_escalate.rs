@@ -14,6 +14,7 @@ mod wire_query_escalate {
     use axum::http::{Request, StatusCode};
     use mockall::mock;
     use serde_json::{Value, json};
+    use toolaah_api::routes::wa::BridgeAuth;
     use toolaah_core_bin::wire::invoice::Actor;
     use toolaah_core_bin::wire::query_escalate::{
         BannerItem, BannerPage, DestClass, DestJidReply, EscalateApi, EscalateReply, QeFut, router,
@@ -33,10 +34,31 @@ mod wire_query_escalate {
         }
     }
 
+    mock! {
+        Auth {}
+        impl BridgeAuth for Auth {
+            fn
+            verify(&self, token: &str) -> bool;
+        }
+    }
+
+    /// The bridge bearer the mock `BridgeAuth` accepts.
+    const TOKEN: &str = "bridge-token";
+
+    /// `Authorization` and `X-Source` of a bridge (WA) request.
+    /// No extra headers.
+    const NO_HEADERS: [(&str, &str); 0] = [];
+
+    const BRIDGE: [(&str, &str); 2] =
+        [("authorization", "Bearer bridge-token"), ("x-source", "wa")];
+
+    /// The router under `/v1` over `$api`, with a bridge auth that accepts only [`TOKEN`].
     macro_rules! app {
-        ($api:expr) => {
-            Router::new().nest("/v1", router(Arc::new($api)))
-        };
+        ($api:expr) => {{
+            let mut auth = MockAuth::new();
+            auth.expect_verify().returning(|t| t == TOKEN);
+            Router::new().nest("/v1", router(Arc::new($api), Arc::new(auth)))
+        }};
     }
 
     /// Sends `$method $path` with an optional JSON `$body` to `$app`; yields `(status, json)`.
@@ -44,12 +66,19 @@ mod wire_query_escalate {
         ($app:expr, $method:expr, $path:expr) => {
             send!($app, $method, $path, Value::Null)
         };
-        ($app:expr, $method:expr, $path:expr, $body:expr) => {{
+        ($app:expr, $method:expr, $path:expr, $body:expr) => {
+            send!($app, $method, $path, $body, NO_HEADERS)
+        };
+        ($app:expr, $method:expr, $path:expr, $body:expr, $headers:expr) => {{
             let body: Value = $body;
-            let req = Request::builder()
+            let mut req = Request::builder()
                 .method($method)
                 .uri($path)
-                .header("content-type", "application/json")
+                .header("content-type", "application/json");
+            for (k, v) in $headers {
+                req = req.header(k, v);
+            }
+            let req = req
                 .body(if body.is_null() {
                     Body::empty()
                 } else {
@@ -127,7 +156,7 @@ mod wire_query_escalate {
         let app = app!(api);
 
         let body = json!({"actor": {"wa_jid": "919812345678@s.whatsapp.net"}});
-        let (status, body) = send!(app, "POST", "/v1/asks/7/escalate", body);
+        let (status, body) = send!(app, "POST", "/v1/asks/7/escalate", body, BRIDGE);
         assert_eq!(status, StatusCode::CONFLICT);
         assert_eq!(body["code_num"], 2021);
         assert_eq!(body["code"], "QUERY_ESCALATE_STATE");
@@ -197,7 +226,7 @@ mod wire_query_escalate {
         let (status, _) = send!(app, "POST", "/v1/asks/7/escalate", ui);
         assert_eq!(status, StatusCode::OK);
         let wa = json!({"actor": {"wa_jid": "919812345678@s.whatsapp.net"}});
-        let (status, body) = send!(app, "POST", "/v1/asks/8/escalate", wa);
+        let (status, body) = send!(app, "POST", "/v1/asks/8/escalate", wa, BRIDGE);
         assert_eq!(status, StatusCode::OK);
         assert_eq!(body["banner_id"], 8);
     }
@@ -301,5 +330,94 @@ mod wire_query_escalate {
         let body = json!({"class": "supplier", "expected_version": 0, "actor": actor});
         let (status, _) = send!(app, "PUT", "/v1/dest-jid/120363@g.us", body);
         assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY);
+    }
+
+    #[tokio::test]
+    async fn wire_query_escalate_wa_identity_needs_the_bridge_bearer() {
+        let mut api = MockApi::new();
+        api.expect_escalate().times(0);
+        api.expect_put_dest_jid().times(0);
+        let app = app!(api);
+        let wa = json!({"actor": {"wa_jid": "919812345678@s.whatsapp.net"}});
+        let ui = json!({"actor": {"user": "Ravi", "device_id": "desk-2"}});
+        let mut wa_put = wa.clone();
+        wa_put["class"] = json!("dipen_admin");
+        wa_put["expected_version"] = json!(0);
+        let mut ui_put = ui.clone();
+        ui_put["class"] = json!("dipen_admin");
+        ui_put["expected_version"] = json!(0);
+        let wrong = [("authorization", "Bearer nope"), ("x-source", "wa")];
+        let wa_source = [("x-source", "wa")];
+        let put = "/v1/dest-jid/91981@s.whatsapp.net";
+
+        let unauthorized = [
+            (
+                "escalate, WA actor, no bearer",
+                "POST",
+                "/v1/asks/7/escalate",
+                wa.clone(),
+                &[][..],
+            ),
+            (
+                "escalate, WA actor, wrong bearer",
+                "POST",
+                "/v1/asks/7/escalate",
+                wa.clone(),
+                &wrong[..],
+            ),
+            (
+                "escalate, X-Source wa, no bearer",
+                "POST",
+                "/v1/asks/7/escalate",
+                wa.clone(),
+                &wa_source[..],
+            ),
+            (
+                "escalate, UI actor, wrong bearer",
+                "POST",
+                "/v1/asks/7/escalate",
+                ui.clone(),
+                &wrong[..],
+            ),
+            (
+                "dest-jid, WA actor, no bearer",
+                "PUT",
+                put,
+                wa_put.clone(),
+                &[][..],
+            ),
+            (
+                "dest-jid, WA actor, wrong bearer",
+                "PUT",
+                put,
+                wa_put,
+                &wrong[..],
+            ),
+            (
+                "dest-jid, UI actor, wrong bearer",
+                "PUT",
+                put,
+                ui_put.clone(),
+                &wrong[..],
+            ),
+        ];
+        for (why, method, path, body, headers) in unauthorized {
+            let (status, body) = send!(app, method, path, body, headers.iter().copied());
+            assert_eq!(status, StatusCode::UNAUTHORIZED, "{why}");
+            assert_eq!(body["code_num"], 1005, "{why}");
+        }
+
+        let (status, _) = send!(app, "POST", "/v1/asks/7/escalate", ui, BRIDGE);
+        assert_eq!(
+            status,
+            StatusCode::UNPROCESSABLE_ENTITY,
+            "X-Source wa with a UI actor"
+        );
+        let (status, _) = send!(app, "PUT", put, ui_put, BRIDGE);
+        assert_eq!(
+            status,
+            StatusCode::UNPROCESSABLE_ENTITY,
+            "X-Source wa with a UI actor on dest-jid"
+        );
     }
 }

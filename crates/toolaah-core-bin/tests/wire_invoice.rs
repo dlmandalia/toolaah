@@ -16,6 +16,7 @@ mod wire_invoice {
     use axum::http::{Request, StatusCode};
     use mockall::mock;
     use serde_json::{Value, json};
+    use toolaah_api::routes::wa::BridgeAuth;
     use toolaah_core_bin::wire::invoice::{
         Actor, Channel, Confirm, Ingest, InvFut, InvoiceApi, Prompted, router,
     };
@@ -38,20 +39,44 @@ mod wire_invoice {
         }
     }
 
-    /// The router under `/v1` over `$api`.
-    macro_rules! app {
-        ($api:expr) => {
-            Router::new().nest("/v1", router(Arc::new($api)))
-        };
+    mock! {
+        Auth {}
+        impl BridgeAuth for Auth {
+            fn
+            verify(&self, token: &str) -> bool;
+        }
     }
 
-    /// POSTs `$body` to `$path` on `$app`; yields `(status, json body)`.
+    /// The bridge bearer the mock `BridgeAuth` accepts.
+    const TOKEN: &str = "bridge-token";
+
+    /// `Authorization` and `X-Source` of a bridge (WA) request.
+    /// No extra headers.
+    const NO_HEADERS: [(&str, &str); 0] = [];
+
+    const BRIDGE: [(&str, &str); 2] =
+        [("authorization", "Bearer bridge-token"), ("x-source", "wa")];
+
+    /// The router under `/v1` over `$api`, with a bridge auth that accepts only [`TOKEN`].
+    macro_rules! app {
+        ($api:expr) => {{
+            let mut auth = MockAuth::new();
+            auth.expect_verify().returning(|t| t == TOKEN);
+            Router::new().nest("/v1", router(Arc::new($api), Arc::new(auth)))
+        }};
+    }
+
+    /// POSTs `$body` with `$headers` to `$path` on `$app`; yields `(status, json body)`.
     macro_rules! post {
-        ($app:expr, $path:expr, $body:expr) => {{
-            let req = Request::post($path)
-                .header("content-type", "application/json")
-                .body(Body::from($body.to_string()))
-                .unwrap();
+        ($app:expr, $path:expr, $body:expr) => {
+            post!($app, $path, $body, NO_HEADERS)
+        };
+        ($app:expr, $path:expr, $body:expr, $headers:expr) => {{
+            let mut req = Request::post($path).header("content-type", "application/json");
+            for (k, v) in $headers {
+                req = req.header(k, v);
+            }
+            let req = req.body(Body::from($body.to_string())).unwrap();
             let res = $app.clone().oneshot(req).await.unwrap();
             let status = res.status();
             let bytes = to_bytes(res.into_body(), usize::MAX).await.unwrap();
@@ -199,7 +224,7 @@ mod wire_invoice {
             "payload": {"net_paise": 100},
             "actor": wa_actor!(),
         });
-        let (status, body) = post!(app, "/v1/invoices", ingest);
+        let (status, body) = post!(app, "/v1/invoices", ingest, BRIDGE);
         assert_eq!(status, StatusCode::CREATED);
         assert_eq!(body, json!({"id": 83, "status": "RECEIVED"}));
 
@@ -251,7 +276,7 @@ mod wire_invoice {
 
         let mut wa = confirm_body!("tok-81-83", wa_actor!());
         wa["msg_claim_id"] = json!(9);
-        let (status, body) = post!(app, "/v1/wa/invoices/confirm", wa);
+        let (status, body) = post!(app, "/v1/wa/invoices/confirm", wa, BRIDGE);
         assert_eq!(status, StatusCode::CONFLICT);
         assert_eq!(body["code_num"], 2023);
     }
@@ -313,7 +338,7 @@ mod wire_invoice {
 
         let mut body = confirm_body!("tok-82-83", wa_actor!());
         body["msg_claim_id"] = json!(9);
-        let (status, body) = post!(app, "/v1/wa/invoices/confirm", body);
+        let (status, body) = post!(app, "/v1/wa/invoices/confirm", body, BRIDGE);
         assert_eq!(status, StatusCode::CONFLICT);
         assert_eq!(body["code_num"], 2025);
         assert_eq!(body["code"], "MSG_CLAIM_REQUIRED");
@@ -380,7 +405,7 @@ mod wire_invoice {
         assert_eq!(status, StatusCode::OK);
         let mut body = confirm_body!("tok-82-83", wa_actor!());
         body["msg_claim_id"] = json!(9);
-        let (status, _) = post!(app, "/v1/wa/invoices/confirm", body);
+        let (status, _) = post!(app, "/v1/wa/invoices/confirm", body, BRIDGE);
         assert_eq!(status, StatusCode::OK);
     }
 
@@ -444,11 +469,80 @@ mod wire_invoice {
         );
         let mut body = confirm_body!("tok-82-83", ui_actor!());
         body["msg_claim_id"] = json!(9);
-        let (status, _) = post!(app, "/v1/wa/invoices/confirm", body);
+        let (status, _) = post!(app, "/v1/wa/invoices/confirm", body, BRIDGE);
         assert_eq!(
             status,
             StatusCode::UNPROCESSABLE_ENTITY,
             "UI actor on the WA confirm"
+        );
+    }
+
+    #[tokio::test]
+    async fn wire_invoice_wa_identity_needs_the_bridge_bearer() {
+        let mut api = MockApi::new();
+        no_calls!(api: expect_ingest, expect_first_current, expect_bind_prompt, expect_token_pair, expect_confirm);
+        let app = app!(api);
+        let mut wa = confirm_body!("tok-82-83", wa_actor!());
+        wa["msg_claim_id"] = json!(9);
+        let wrong = [("authorization", "Bearer nope"), ("x-source", "wa")];
+        let wa_source = [("x-source", "wa")];
+
+        let unauthorized = [
+            (
+                "WA confirm, no bearer",
+                "/v1/wa/invoices/confirm",
+                wa.clone(),
+                &[][..],
+            ),
+            (
+                "WA confirm, X-Source wa, no bearer",
+                "/v1/wa/invoices/confirm",
+                wa.clone(),
+                &wa_source[..],
+            ),
+            (
+                "WA confirm, wrong bearer",
+                "/v1/wa/invoices/confirm",
+                wa.clone(),
+                &wrong[..],
+            ),
+            (
+                "UI confirm, wrong bearer",
+                "/v1/invoices/confirm",
+                confirm_body!("tok-82-83", ui_actor!()),
+                &wrong[..],
+            ),
+            (
+                "ingest, WA actor, no bearer",
+                "/v1/invoices",
+                json!({"issuer_id": 4, "invoice_no": "1043", "payload": {}, "actor": wa_actor!()}),
+                &[][..],
+            ),
+            (
+                "first-CURRENT, WA actor, no bearer",
+                "/v1/invoices/83/current",
+                json!({"expected_version": 1, "actor": wa_actor!()}),
+                &[][..],
+            ),
+            (
+                "bind-prompt, WA actor, no bearer",
+                "/v1/invoices/83/bind-prompt",
+                json!({"old_invoice_id": 82, "actor": wa_actor!()}),
+                &[][..],
+            ),
+        ];
+        for (why, path, body, headers) in unauthorized {
+            let (status, body) = post!(app, path, body, headers.iter().copied());
+            assert_eq!(status, StatusCode::UNAUTHORIZED, "{why}");
+            assert_eq!(body["code_num"], 1005, "{why}");
+        }
+
+        let ui_as_wa = json!({"expected_version": 1, "actor": ui_actor!()});
+        let (status, _) = post!(app, "/v1/invoices/83/current", ui_as_wa, BRIDGE);
+        assert_eq!(
+            status,
+            StatusCode::UNPROCESSABLE_ENTITY,
+            "X-Source wa with a UI actor"
         );
     }
 }
