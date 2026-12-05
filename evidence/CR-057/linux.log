@@ -103,3 +103,76 @@ $ bash /mnt/c/toolaah/factory/checks.sh
 test results: 242 binaries, 1465 passed, 0 failed
 toolaah checks passed
 exit=0
+
+# 8. Round 3 (security review): every agent tool off, tool items kill the helper
+timestamp: 2026-12-05T22:33:07Z
+Real CLI 0.172.0, scratch signed-out CODEX_HOME. The probe points the thread at a local capture server
+(config model_provider = a 127.0.0.1 Responses endpoint, probe only, not product code) and lists the
+tools in the first model request: top-level tools, then the nested tools the code-mode 'exec' tool exposes.
+base  = thread/start as in round 2 (no config overrides)
+final = thread/start with the round-3 tools_off() overrides (22 features off, web_search disabled, mcp_servers {})
+base top-level tools: 11 ['functions.exec', 'functions.wait', 'functions.request_user_input', 'functions.request_user_input_async', 'clock.sleep', 'collaboration.followup_task', 'collaboration.interrupt_agent', 'collaboration.list_agents', 'collaboration.send_message', 'collaboration.spawn_agent', 'collaboration.wait_agent']
+final top-level tools: 10 ['functions.exec', 'functions.wait', 'functions.request_user_input', 'functions.request_user_input_async', 'collaboration.followup_task', 'collaboration.interrupt_agent', 'collaboration.list_agents', 'collaboration.send_message', 'collaboration.spawn_agent', 'collaboration.wait_agent']
+base exec nested tools: ['apply_patch', 'create_goal', 'exec_command', 'get_goal', 'list_mcp_resource_templates', 'list_mcp_resources', 'read_mcp_resource', 'update_goal', 'view_image', 'write_stdin', 'clock__curr_time']
+final exec nested tools: ['apply_patch', 'list_mcp_resource_templates', 'list_mcp_resources', 'read_mcp_resource', 'clock__curr_time']
+final: thread/start accepted: 1; item types seen: "agentMessage" "userMessage" 
+Gone with the overrides: exec_command, write_stdin (shell), view_image, create_goal/get_goal/update_goal, clock.sleep.
+Left (set by the model catalog for gpt-6-luna, not by config): code-mode exec (JS isolate: no fs, no network,
+no console) with apply_patch, the MCP resource readers (no MCP servers configured) and clock__curr_time;
+request_user_input(_async); collaboration.* sub-agent tools. None of them can read a file. Any tool use still
+surfaces as a non-text item or a server request, and the step kills the helper tree on it (tests below).
+
+Tool calls forced through the capture endpoint (first response = the call, second = a text reply), final overrides:
+collaboration.spawn_agent -> "collab spawn failed: Fatal error: failed to load model context for thread 01a2483e-ea49-7a93-a11f-1131aa4cac43: invalid thread-store request: no rollout found  | item types: "agentMessage" "userMessage" 
+functions.request_user_input -> "request_user_input is unavailable in Default mode" | item types: "agentMessage" "userMessage" 
+functions.exec -> "Script running with cell ID 1\nWall time 41.0 seconds\nOutput:\n" | item types: "agentMessage" "userMessage" 
+exec cell ran apply_patch '*** Add File: x.txt' in cwd /tmp/cr057-probe: file exists afterwards: no
+
+$ cargo test -p toolaah-ai-adapter --locked --test codex
+     Running tests/codex/main.rs (/home/dipen/.cargo-target/573/debug/build/toolaah-ai-adapter/b9cb05561c7466d7/out/codex-b9cb05561c7466d7)
+
+running 26 tests
+test codex::codex_deadline_passed_starts_nothing ... ok
+test codex::codex_fenced_lower_attempt_id_starts_no_helper ... ok
+test codex::codex_spawn_failure_is_error ... ok
+test codex::codex_step_is_cloud ... ok
+test codex::codex_text_items_are_allowed ... ok
+test codex::codex_dropping_provider_kills_idle_helpers ... ok
+test codex::codex_dropped_call_kills_tree ... ok
+test codex::codex_reply_not_json_or_short_is_invalid ... ok
+test codex::codex_thread_turns_every_tool_off ... ok
+test codex::codex_limit_is_limit ... ok
+test live::live_codex_cold_and_warm ... ignored, runs the real codex CLI from PATH
+test codex::codex_turn_without_message_is_invalid ... ok
+test codex::codex_chain_step_sends_filled_prompt ... ok
+test codex::codex_failed_turn_is_error ... ok
+test codex::codex_reply_ok_and_helper_reused ... ok
+test codex::codex_busy_when_cloud_pool_is_full ... ok
+test codex::codex_server_request_is_error ... ok
+test codex::codex_tool_item_kills_tree ... ok
+test codex::codex_protocol_line_not_json_kills_helper ... ok
+test codex::codex_oversize_output_kills_helper ... ok
+test codex::codex_unauthorized_mid_turn_fails_closed ... ok
+test codex::codex_fenced_mid_call_kills_tree ... ok
+test codex::codex_not_signed_in_fails_closed ... ok
+test codex::codex_any_tool_item_is_error ... ok
+test codex::codex_timeout_kills_tree ... ok
+test codex::codex_cold_start_misses_cap_warm_helper_fits ... ok
+
+test result: ok. 25 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 7.10s
+
+$ cargo clippy -p toolaah-ai-adapter --all-targets --locked -- -D warnings
+exit=0
+$ bash /mnt/c/toolaah/factory/checks.sh (round 3, at 72258b6)
+test results: 242 binaries, 1469 passed, 0 failed
+toolaah checks passed
+exit=0
+Earlier round-3 gate run (at d781f61) failed once: codex_cold_start_misses_cap_warm_helper_fits got Exhausted on a warm call while the host load average was 30-60. The new tool-item sweep no longer hangs a grandchild per case; the test passed 8 runs alone and in the rerun gate. Caps unchanged.
+$ PATH=<scratch codex>:$PATH CODEX_HOME=<scratch, signed out> cargo test -p toolaah-ai-adapter --locked --test codex -- --ignored live_codex --nocapture
+live_codex cold_call: Err(Failure { outcome: Error, ms: 832, reason: "cli not signed in" })
+live_codex warm_up: elapsed_ms=340 result=Err(Failure { outcome: Error, ms: 340, reason: "cli not signed in" }) idle=0
+live_codex signed_out_call: Err(Failure { outcome: Error, ms: 441, reason: "cli not signed in" })
+live_codex BLOCKED: not signed in
+test live::live_codex_cold_and_warm ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 25 filtered out; finished in 1.62s
+codex app-server helpers still running: 0

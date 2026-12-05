@@ -62,3 +62,14 @@ test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 21 filtered out; fin
 $ cargo clippy -p toolaah-ai-adapter --all-targets --locked -- -D warnings
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.68s
 exit=0
+
+# 5. Round 3 (security review): WSL2 on this Windows host (the host has no cargo; see defects h)
+timestamp: 2026-12-05T22:33:29Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64
+$ cargo test -p toolaah-ai-adapter --locked --test codex
+     Running tests/codex/main.rs (/home/dipen/.cargo-target/573/debug/build/toolaah-ai-adapter/b9cb05561c7466d7/out/codex-b9cb05561c7466d7)
+test codex::codex_thread_turns_every_tool_off ... ok
+test codex::codex_tool_item_kills_tree ... ok
+test codex::codex_any_tool_item_is_error ... ok
+test result: ok. 25 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 7.02s
+The tools-off probe of the real CLI is in linux.log section 8 (CLI 0.172.0, the image pin). It was not rerun with native codex.exe 0.173.0.
