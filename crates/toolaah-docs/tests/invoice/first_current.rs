@@ -1,0 +1,158 @@
+//! First-CURRENT (txn.md §2; api.md §1 `POST /v1/invoices/{id}/current`).
+
+use toolaah_docs::invoice::{
+    FIRST_CURRENT_PLAN, FirstCurrent, InvoiceError, InvoiceStatus, LksNotice, StoreError,
+    first_current,
+};
+
+use crate::lint::Mode;
+use crate::support::{FakeStore, Inv, block_on, expected, step, stub_tx};
+
+fn run(store: &FakeStore, id: i64, version: i32) -> Result<FirstCurrent, InvoiceError> {
+    let (mut tx, _) = stub_tx();
+    block_on(first_current(store, &mut tx, id, version, "ui:clerk/dev-1"))
+}
+
+#[test]
+fn invoice_first_current_success() {
+    let store = FakeStore::seeded(&[Inv::received(83, "83")]);
+    let out = run(&store, 83, 1).unwrap();
+    assert_eq!(
+        out,
+        FirstCurrent {
+            id: 83,
+            status: InvoiceStatus::Current,
+            chain_root_id: 83,
+        }
+    );
+    let row = store.inv(83);
+    assert_eq!(row.status, InvoiceStatus::Current);
+    assert!(row.is_current);
+    assert_eq!(row.chain_root_id, Some(83));
+    assert_eq!(row.version, 2);
+    let log = store.log();
+    assert_eq!(
+        log,
+        expected(&FIRST_CURRENT_PLAN, "savepoint_success", true)
+    );
+    assert_eq!(
+        log,
+        [
+            step("trade", Mode::ForShare),
+            step("invoice", Mode::ForUpdate),
+            step("first_current", Mode::Savepoint),
+            step("invoice", Mode::Update),
+            step("ledger_head", Mode::ForUpdate),
+        ]
+    );
+    let sp = log.iter().position(|(_, m)| *m == Mode::Savepoint).unwrap();
+    let up = log.iter().position(|(_, m)| *m == Mode::Update).unwrap();
+    assert!(sp < up, "Savepoint before the invoice Update");
+    assert_eq!(store.events()[0].action, "invoice.current");
+}
+
+#[test]
+fn invoice_first_current_unlinked_skips_trade() {
+    let mut inv = Inv::received(90, "90");
+    inv.booking_id = None;
+    inv.do_id = Some(5);
+    let store = FakeStore::seeded(&[inv]);
+    run(&store, 90, 1).unwrap();
+    assert_eq!(
+        store.log(),
+        expected(&FIRST_CURRENT_PLAN, "savepoint_success", false)
+    );
+}
+
+#[test]
+fn invoice_first_current_unique_rolls_back_and_prompts() {
+    // 82 is already CURRENT on the same party and booking: 83's CAS hits the live-key index.
+    let store = FakeStore::seeded(&[Inv::current(82, "82"), Inv::received(83, "83")]);
+    let err = run(&store, 83, 1).unwrap_err();
+    assert_eq!((err.code(), err.name()), (2019, "INVOICE_STATE"));
+    let row = store.inv(83);
+    assert_eq!(row.status, InvoiceStatus::Received);
+    assert!(!row.is_current);
+    assert_eq!(row.version, 1);
+    let log = store.log();
+    assert_eq!(log, expected(&FIRST_CURRENT_PLAN, "unique_rollback", true));
+    let rb = log
+        .iter()
+        .position(|(_, m)| *m == Mode::RollbackTo)
+        .unwrap();
+    assert_eq!(log[rb + 1], step("outbox", Mode::Insert));
+    // The lock is kept: no second invoice lock after the rollback.
+    let locks = log
+        .iter()
+        .filter(|(t, m)| t == "invoice" && *m == Mode::ForUpdate)
+        .count();
+    assert_eq!(locks, 1);
+    assert_eq!(
+        store.outbox()[0].notice,
+        Some(LksNotice::BindNeeded { invoice_id: 83 })
+    );
+    // No auto-bind: 82 is untouched and nothing links the two.
+    assert_eq!(store.inv(82), Inv::current(82, "82"));
+    assert!(store.state().prompts.is_empty());
+    assert!(store.events().is_empty());
+}
+
+#[test]
+fn invoice_first_current_forced_23505_is_2019() {
+    let store = FakeStore {
+        fail_first_cas: Some(StoreError::Unique),
+        ..FakeStore::seeded(&[Inv::received(83, "83")])
+    };
+    let err = run(&store, 83, 1).unwrap_err();
+    assert_eq!(err.code(), 2019);
+    assert_eq!(store.inv(83).status, InvoiceStatus::Received);
+    assert_eq!(
+        store.log(),
+        expected(&FIRST_CURRENT_PLAN, "unique_rollback", true)
+    );
+}
+
+#[test]
+fn invoice_first_current_check_is_2020() {
+    // Neither booking nor DO.
+    let mut neither = Inv::received(83, "83");
+    neither.booking_id = None;
+    let store = FakeStore::seeded(&[neither]);
+    let err = run(&store, 83, 1).unwrap_err();
+    assert_eq!(
+        (err.code(), err.name(), err.http()),
+        (2020, "INVOICE_CHECK", Some(400))
+    );
+    assert_eq!(store.inv(83).status, InvoiceStatus::Received);
+    assert!(store.outbox().is_empty());
+    // Null party.
+    let mut no_party = Inv::received(84, "84");
+    no_party.party_id = None;
+    let store = FakeStore::seeded(&[no_party]);
+    assert_eq!(run(&store, 84, 1).unwrap_err().code(), 2020);
+    // T1 transition trigger.
+    let store = FakeStore {
+        fail_first_cas: Some(StoreError::Raise {
+            rule: "inv_transition".to_owned(),
+        }),
+        ..FakeStore::seeded(&[Inv::received(85, "85")])
+    };
+    assert_eq!(run(&store, 85, 1).unwrap_err().code(), 2020);
+}
+
+#[test]
+fn invoice_first_current_zero_row_cas_is_2019() {
+    let store = FakeStore::seeded(&[Inv::received(83, "83")]);
+    let err = run(&store, 83, 9).unwrap_err();
+    assert_eq!(err.code(), 2019);
+    assert_eq!(store.inv(83).status, InvoiceStatus::Received);
+    assert!(store.outbox().is_empty());
+    assert!(!store.log().iter().any(|(t, _)| t == "ledger_head"));
+}
+
+#[test]
+fn invoice_first_current_not_received_is_2019() {
+    let store = FakeStore::seeded(&[Inv::current(83, "83")]);
+    assert_eq!(run(&store, 83, 2).unwrap_err().code(), 2019);
+    assert_eq!(store.writes(), 0);
+}
