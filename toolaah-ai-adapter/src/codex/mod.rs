@@ -7,7 +7,8 @@
 //! long-lived `codex app-server` helpers (stdio JSON-RPC, no shell, fixed
 //! arguments). [`CodexProvider::warm`] starts them before any window opens;
 //! a call with no idle helper starts one inside its own deadline. Each call
-//! opens an ephemeral read-only thread on a helper, sends the filled prompt
+//! opens an ephemeral read-only thread with the agent's tools turned off
+//! ([`TOOL_FEATURES_OFF`]; a tool item kills the helper), sends the filled prompt
 //! on stdin with the job's schema as `outputSchema`, and reads at most
 //! 256 KiB of stdout (04-lld/01-budgets-edge row M29). The call races the
 //! injected `Clock`; at the deadline, on oversize or unreadable output, on a
