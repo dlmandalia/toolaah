@@ -213,10 +213,19 @@ mod wire_query_escalate {
             ("missing", json!({})),
             ("bare string", json!({"actor": "Ravi"})),
             ("no device_id", json!({"actor": {"user": "Ravi"}})),
-            ("empty user", json!({"actor": {"user": "", "device_id": "desk-2"}})),
-            ("empty device_id", json!({"actor": {"user": "Ravi", "device_id": " "}})),
+            (
+                "empty user",
+                json!({"actor": {"user": "", "device_id": "desk-2"}}),
+            ),
+            (
+                "empty device_id",
+                json!({"actor": {"user": "Ravi", "device_id": " "}}),
+            ),
             ("not a jid", json!({"actor": {"wa_jid": "Ravi"}})),
-            ("mixed", json!({"actor": {"user": "Ravi", "device_id": "d", "wa_jid": "1@g.us"}})),
+            (
+                "mixed",
+                json!({"actor": {"user": "Ravi", "device_id": "d", "wa_jid": "1@g.us"}}),
+            ),
         ];
         for (why, body) in bad {
             let (status, _) = send!(app, "POST", "/v1/asks/7/escalate", body.clone());
@@ -225,7 +234,11 @@ mod wire_query_escalate {
             put["class"] = json!("dipen_admin");
             put["expected_version"] = json!(0);
             let (status, _) = send!(app, "PUT", "/v1/dest-jid/91981@s.whatsapp.net", put);
-            assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY, "{why} on dest-jid");
+            assert_eq!(
+                status,
+                StatusCode::UNPROCESSABLE_ENTITY,
+                "{why} on dest-jid"
+            );
         }
     }
 
@@ -260,7 +273,11 @@ mod wire_query_escalate {
                 jid == "120363@g.us" && *class == DestClass::LksGroup && *v == 0 && *actor == ui!()
             })
             .times(1)
-            .returning(|_, _, _, _| ready!(Ok(DestJidReply::Saved { allowlist_version: 1 })));
+            .returning(|_, _, _, _| {
+                ready!(Ok(DestJidReply::Saved {
+                    allowlist_version: 1
+                }))
+            });
         api.expect_put_dest_jid()
             .withf(|jid, class, v, _| {
                 jid == "919812345678@s.whatsapp.net" && *class == DestClass::DipenAdmin && *v == 3

@@ -222,7 +222,11 @@ mod wire_invoice {
         api.expect_confirm().times(0);
         let app = app!(api);
 
-        let (status, body) = post!(app, "/v1/invoices/confirm", confirm_body!("tok-old", ui_actor!()));
+        let (status, body) = post!(
+            app,
+            "/v1/invoices/confirm",
+            confirm_body!("tok-old", ui_actor!())
+        );
         assert_eq!(status, StatusCode::CONFLICT);
         assert_eq!(body["code_num"], 2023);
         assert_eq!(body["code"], "BIND_TOKEN_STALE");
@@ -237,7 +241,11 @@ mod wire_invoice {
         api.expect_confirm().times(0);
         let app = app!(api);
 
-        let (status, body) = post!(app, "/v1/invoices/confirm", confirm_body!("tok-81-83", ui_actor!()));
+        let (status, body) = post!(
+            app,
+            "/v1/invoices/confirm",
+            confirm_body!("tok-81-83", ui_actor!())
+        );
         assert_eq!(status, StatusCode::CONFLICT);
         assert_eq!(body["code_num"], 2023);
 
@@ -271,16 +279,18 @@ mod wire_invoice {
         api.expect_confirm()
             .times(1)
             .returning(|_| ready!(Err(InvoiceError::State("supersede CAS hit 0 rows"))));
-        api.expect_first_current()
-            .times(1)
-            .returning(|_, _, _| {
-                ready!(Err(InvoiceError::State(
-                    "another CURRENT invoice holds the live key"
-                )))
-            });
+        api.expect_first_current().times(1).returning(|_, _, _| {
+            ready!(Err(InvoiceError::State(
+                "another CURRENT invoice holds the live key"
+            )))
+        });
         let app = app!(api);
 
-        let (status, body) = post!(app, "/v1/invoices/confirm", confirm_body!("tok-82-83", ui_actor!()));
+        let (status, body) = post!(
+            app,
+            "/v1/invoices/confirm",
+            confirm_body!("tok-82-83", ui_actor!())
+        );
         assert_eq!(status, StatusCode::CONFLICT);
         assert_eq!(body["code_num"], 2019);
         assert_eq!(body["code"], "INVOICE_STATE");
@@ -320,13 +330,21 @@ mod wire_invoice {
             .returning(|_| ready!(Ok(confirmed!())));
         let app = app!(api);
 
-        let (status, first) = post!(app, "/v1/invoices/confirm", confirm_body!("tok-82-83", ui_actor!()));
+        let (status, first) = post!(
+            app,
+            "/v1/invoices/confirm",
+            confirm_body!("tok-82-83", ui_actor!())
+        );
         assert_eq!(status, StatusCode::OK);
         assert_eq!(
             first,
             json!({"old": "SUPERSEDED", "new": "CURRENT", "adjust_id": 501})
         );
-        let (status, again) = post!(app, "/v1/invoices/confirm", confirm_body!("tok-82-83", ui_actor!()));
+        let (status, again) = post!(
+            app,
+            "/v1/invoices/confirm",
+            confirm_body!("tok-82-83", ui_actor!())
+        );
         assert_eq!(status, StatusCode::OK);
         assert_eq!(again, first);
     }
@@ -354,7 +372,11 @@ mod wire_invoice {
             .returning(|_| ready!(Ok(confirmed!())));
         let app = app!(api);
 
-        let (status, _) = post!(app, "/v1/invoices/confirm", confirm_body!("tok-82-83", ui_actor!()));
+        let (status, _) = post!(
+            app,
+            "/v1/invoices/confirm",
+            confirm_body!("tok-82-83", ui_actor!())
+        );
         assert_eq!(status, StatusCode::OK);
         let mut body = confirm_body!("tok-82-83", wa_actor!());
         body["msg_claim_id"] = json!(9);
@@ -375,9 +397,15 @@ mod wire_invoice {
             ("empty user", json!({"user": "", "device_id": "desk-2"})),
             ("blank user", json!({"user": "  ", "device_id": "desk-2"})),
             ("empty device_id", json!({"user": "Ravi", "device_id": ""})),
-            ("mixed", json!({"user": "Ravi", "device_id": "desk-2", "wa_jid": "1@s.whatsapp.net"})),
+            (
+                "mixed",
+                json!({"user": "Ravi", "device_id": "desk-2", "wa_jid": "1@s.whatsapp.net"}),
+            ),
             ("not a jid", json!({"wa_jid": "Ravi"})),
-            ("extra key", json!({"user": "Ravi", "device_id": "desk-2", "role": "admin"})),
+            (
+                "extra key",
+                json!({"user": "Ravi", "device_id": "desk-2", "role": "admin"}),
+            ),
         ];
         for (why, actor) in bad {
             let mut ui = confirm_body!("tok-82-83", actor.clone());
@@ -385,7 +413,8 @@ mod wire_invoice {
             wa["msg_claim_id"] = json!(9);
             let mut prompt = json!({"old_invoice_id": 82, "actor": actor.clone()});
             let mut current = json!({"expected_version": 1, "actor": actor.clone()});
-            let mut ingest = json!({"issuer_id": 4, "invoice_no": "1043", "payload": {}, "actor": actor});
+            let mut ingest =
+                json!({"issuer_id": 4, "invoice_no": "1043", "payload": {}, "actor": actor});
             for b in [&mut ui, &mut wa, &mut prompt, &mut current, &mut ingest] {
                 if b["actor"].is_null() {
                     b.as_object_mut().unwrap().remove("actor");
@@ -403,11 +432,23 @@ mod wire_invoice {
             }
         }
 
-        let (status, _) = post!(app, "/v1/invoices/confirm", confirm_body!("tok-82-83", wa_actor!()));
-        assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY, "WA actor on the UI confirm");
+        let (status, _) = post!(
+            app,
+            "/v1/invoices/confirm",
+            confirm_body!("tok-82-83", wa_actor!())
+        );
+        assert_eq!(
+            status,
+            StatusCode::UNPROCESSABLE_ENTITY,
+            "WA actor on the UI confirm"
+        );
         let mut body = confirm_body!("tok-82-83", ui_actor!());
         body["msg_claim_id"] = json!(9);
         let (status, _) = post!(app, "/v1/wa/invoices/confirm", body);
-        assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY, "UI actor on the WA confirm");
+        assert_eq!(
+            status,
+            StatusCode::UNPROCESSABLE_ENTITY,
+            "UI actor on the WA confirm"
+        );
     }
 }
