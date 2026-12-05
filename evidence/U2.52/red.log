@@ -1,0 +1,28 @@
+command: cargo test -p toolaah-docs -- invoice ; cargo test -p toolaah-notes -- invoice_adjust
+timestamp: 2026-12-05T17:35:44+00:00
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 (WSL2)
+note: tests written first; run with only the CR-037 hook lines in src/invoice/mod.rs and no src/invoice_adjust/mod.rs (red: the new API does not exist).
+--- toolaah-docs
+      1 error: could not compile `toolaah-docs` (test "invoice") due to 13 previous errors
+      1 error[E0432]: unresolved import `toolaah_docs::invoice::CONFIRM_UI_PLAN`
+      1 error[E0432]: unresolved imports `toolaah_docs::invoice::AdjustInput`, `toolaah_docs::invoice::IngestRequest`, `toolaah_docs::invoice::InvoiceAdjust`, `toolaah_docs::invoice::InvoiceError`, `toolaah_docs::invoice::InvoiceEvent`, `toolaah_docs::invoice::InvoiceHead`, `toolaah_docs::invoice::InvoiceRow`, `toolaah_docs::invoice::InvoiceStatus`, `toolaah_docs::invoice::InvoiceStore`, `toolaah_docs::invoice::LksNotice`, `toolaah_docs::invoice::StoreError`, `toolaah_docs::invoice::TokenSource`, `toolaah_docs::invoice::TriggerCatalog`, `toolaah_docs::invoice::TxnPlan`, `toolaah_docs::invoice::sql`
+      1 error[E0432]: unresolved imports `toolaah_docs::invoice::Arm`, `toolaah_docs::invoice::BIND_PROMPT_PLAN`, `toolaah_docs::invoice::CONFIRM_UI_PLAN`, `toolaah_docs::invoice::CONFIRM_WA_PLAN`, `toolaah_docs::invoice::FIRST_CURRENT_PLAN`, `toolaah_docs::invoice::INGEST_PLAN`, `toolaah_docs::invoice::PLANS`, `toolaah_docs::invoice::TxnPlan`, `toolaah_docs::invoice::sql`
+      1 error[E0432]: unresolved imports `toolaah_docs::invoice::BIND_PROMPT_PLAN`, `toolaah_docs::invoice::BindPrompt`, `toolaah_docs::invoice::InvoiceError`, `toolaah_docs::invoice::InvoiceStatus`, `toolaah_docs::invoice::LksNotice`, `toolaah_docs::invoice::bind_prompt`
+      1 error[E0432]: unresolved imports `toolaah_docs::invoice::CONFIRM_UI_PLAN`, `toolaah_docs::invoice::CONFIRM_WA_PLAN`, `toolaah_docs::invoice::ConfirmChannel`, `toolaah_docs::invoice::ConfirmRequest`, `toolaah_docs::invoice::Confirmed`, `toolaah_docs::invoice::InvoiceError`, `toolaah_docs::invoice::InvoiceStatus`, `toolaah_docs::invoice::LksNotice`, `toolaah_docs::invoice::StoreError`, `toolaah_docs::invoice::confirm`
+      1 error[E0432]: unresolved imports `toolaah_docs::invoice::FIRST_CURRENT_PLAN`, `toolaah_docs::invoice::FirstCurrent`, `toolaah_docs::invoice::InvoiceError`, `toolaah_docs::invoice::InvoiceStatus`, `toolaah_docs::invoice::LksNotice`, `toolaah_docs::invoice::StoreError`, `toolaah_docs::invoice::first_current`
+      1 error[E0432]: unresolved imports `toolaah_docs::invoice::INGEST_PLAN`, `toolaah_docs::invoice::IngestRequest`, `toolaah_docs::invoice::InvoiceError`, `toolaah_docs::invoice::InvoiceStatus`, `toolaah_docs::invoice::fy_label`, `toolaah_docs::invoice::ingest`
+      1 error[E0432]: unresolved imports `toolaah_docs::invoice::InvoiceError`, `toolaah_docs::invoice::REQUIRED_TRIGGERS`, `toolaah_docs::invoice::check_triggers`, `toolaah_docs::invoice::sql`
+      1 error[E0432]: unresolved imports `toolaah_docs::invoice::InvoiceError`, `toolaah_docs::invoice::StoreError`
+      1 error[E0432]: unresolved imports `toolaah_docs::invoice::PLANS`, `toolaah_docs::invoice::sql`
+      3 error[E0433]: cannot find `sql` in `invoice`
+--- toolaah-notes
+      1 error: could not compile `toolaah-notes` (test "invoice_adjust") due to 2 previous errors
+      2 error[E0432]: unresolved import `toolaah_notes::invoice_adjust`
+--- lint red during the build
+The first lint run failed both confirm plans:
+  confirm_ui arm sheet_posted: step 3: `invoice` (slot 9) after `invoice_bind_prompt` (slot 10)
+  confirm_wa arm sheet_posted: step 4: `invoice` (slot 9) after `invoice_bind_prompt` (slot 10)
+txn.md §3 puts the token check after both invoice locks and before the CAS (R2-3), so the CAS
+UPDATE re-touches rows the path already holds FOR UPDATE. The lint states this re-touch rule
+(the same rule as the handoff outbox UPDATE, txn.md §5); invoice_lock_lint_confirm_cas_needs_the_pair_lock
+shows the CAS still fails the lint when the pair lock is missing.

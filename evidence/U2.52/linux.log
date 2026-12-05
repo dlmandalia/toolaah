@@ -1,0 +1,188 @@
+command: cargo test -p toolaah-docs -- invoice ; cargo test -p toolaah-notes -- invoice_adjust
+timestamp: 2026-12-05T18:34:16+00:00
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 (Ubuntu 24.04.4 LTS)
+commit: db81ae2
+--- toolaah-docs
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 49.03s
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/397/debug/build/toolaah-docs/8c3730bb7dd58712/out/toolaah_docs-8c3730bb7dd58712)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/docstore/main.rs (/home/dipen/.cargo-target/397/debug/build/toolaah-docs/414678f6b45bab7e/out/docstore-414678f6b45bab7e)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.00s
+
+     Running tests/invoice/main.rs (/home/dipen/.cargo-target/397/debug/build/toolaah-docs/252a243ad71eb73d/out/invoice-252a243ad71eb73d)
+
+running 69 tests
+test bind_prompt::invoice_bind_prompt_new_not_received_is_2019 ... ok
+test bind_prompt::invoice_bind_prompt_no_cas ... ok
+test confirm::invoice_confirm_lock_pair_ascending_when_old_id_is_higher ... ok
+test bind_prompt::invoice_bind_prompt_token_and_text ... ok
+test confirm::invoice_confirm_new_cas_unique_is_2019_and_check_is_2020 ... ok
+test confirm::invoice_confirm_replay_returns_first_result ... ok
+test confirm::invoice_confirm_token_missing_is_2023 ... ok
+test bind_prompt::invoice_bind_prompt_unique_pair_same_token ... ok
+test confirm::invoice_confirm_token_swapped_or_unknown_is_2023 ... ok
+test confirm::invoice_confirm_token_wrong_pair_is_2023 ... ok
+test confirm::invoice_confirm_wa_without_claim_is_2025 ... ok
+test confirm::invoice_confirm_wa_lock_order ... ok
+test confirm::invoice_confirm_zero_row_old_cas_is_2019 ... ok
+test confirm::invoice_confirm_zero_row_new_cas_is_2019 ... ok
+test errors::invoice_error_codes_match_annex ... ok
+test errors::invoice_error_store_mapping ... ok
+test confirm::invoice_confirm_ui_lock_order ... ok
+test extra_billed_event_hook::invoice_extra_billed_lock_order ... ok
+test extra_billed_event_hook::invoice_extra_billed_m3_path_wa_arm ... ok
+test extra_billed_event_hook::invoice_extra_billed_m3_path_ui_arm ... ok
+test extra_billed_event_hook::invoice_extra_billed_render_fixture ... ok
+test extra_billed_event_hook::invoice_extra_billed_render_format_rate_inr ... ok
+test extra_billed_event_hook::invoice_extra_billed_render_malformed_is_err ... ok
+test extra_billed_event_hook::invoice_extra_billed_render_max_seq_wins ... ok
+test extra_billed_event_hook::invoice_extra_billed_render_other_kind_or_empty_is_none ... ok
+test extra_billed_event_hook::invoice_extra_billed_rollback_after_success ... ok
+test extra_billed_event_hook::invoice_extra_billed_rollback_on_store_error ... ok
+test extra_billed_event_hook::invoice_extra_billed_same_txn ... ok
+test extra_billed_event_hook::invoice_extra_billed_share_lock_checked_before_trade_mismatch ... ok
+test extra_billed_event_hook::invoice_extra_billed_share_lock_refused ... ok
+test extra_billed_event_hook::invoice_extra_billed_trade_mismatch_refused ... ok
+test first_current::invoice_first_current_check_is_2020 ... ok
+test first_current::invoice_first_current_forced_23505_is_2019 ... ok
+test first_current::invoice_first_current_not_received_is_2019 ... ok
+test first_current::invoice_first_current_success ... ok
+test first_current::invoice_first_current_unique_rolls_back_and_prompts ... ok
+test first_current::invoice_first_current_unlinked_skips_trade ... ok
+test first_current::invoice_first_current_zero_row_cas_is_2019 ... ok
+test ingest::invoice_ingest_fy_from_document_date_else_clock ... ok
+test ingest::invoice_ingest_fy_boundaries ... ok
+test ingest::invoice_ingest_received_without_booking ... ok
+test ingest::invoice_ingest_received_with_booking ... ok
+test lint::invoice_lock_lint_allowlist_removal_declared ... ok
+test ingest::invoice_ingest_unique_clash_is_2019 ... ok
+test lint::invoice_lock_lint_escalate_declared ... ok
+test lint::invoice_lock_lint_confirm_cas_needs_the_pair_lock ... ok
+test lint::invoice_lock_lint_handoff_declared ... ok
+test lint::invoice_lock_lint_confirm_lock_orders_by_id ... ok
+test lint::invoice_lock_lint_first_current_both_arms ... ok
+test lint::invoice_lock_lint_fr156_prompt ... ok
+test lint::invoice_lock_lint_negative_adjust_before_note ... ok
+test lint::invoice_lock_lint_ingest ... ok
+test lint::invoice_lock_lint_negative_joined_arms ... ok
+test lint::invoice_lock_lint_retry_worker_declared ... ok
+test lint::invoice_lock_lint_slot_positions ... ok
+test lint::invoice_lock_lint_unknown_table_fails ... ok
+test lint::invoice_lock_lint_token_check_between_locks_and_cas ... ok
+test sheet_mirror::invoice_sheet_mirror_none_when_not_posted ... ok
+test sheet_mirror::invoice_sheet_mirror_replay_adds_no_row ... ok
+test triggers::invoice_tgenabled_all_origin_ok ... ok
+test lint::invoice_lock_lint_ui_confirm_starts_after_msg_claim ... ok
+test posted::invoice_posted_untouched_after_confirm ... ok
+test triggers::invoice_tgenabled_missing_names_it ... ok
+test triggers::invoice_tgenabled_disabled_or_replica_names_it ... ok
+test sheet_mirror::invoice_sheet_mirror_when_posted ... ok
+test lint::invoice_lock_lint_plans_are_sql_only ... ok
+test triggers::invoice_tgenabled_names_every_bad_trigger ... ok
+test lint::invoice_lock_lint_wa_confirm_starts_at_msg_claim ... ok
+test posted::invoice_posted_untouched_in_every_statement ... ok
+
+test result: ok. 69 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/pg/main.rs (/home/dipen/.cargo-target/397/debug/build/toolaah-docs/26853c5299ef0c81/out/pg-26853c5299ef0c81)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/series/main.rs (/home/dipen/.cargo-target/397/debug/build/toolaah-docs/85c085e352740935/out/series-85c085e352740935)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.00s
+
+   Doc-tests toolaah_docs
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+--- toolaah-notes
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 7.75s
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/397/debug/build/toolaah-notes/069c0429b1ae12ec/out/toolaah_notes-069c0429b1ae12ec)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/calc.rs (/home/dipen/.cargo-target/397/debug/build/toolaah-notes/086ab82bc20b3f43/out/calc-086ab82bc20b3f43)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.00s
+
+     Running tests/invoice_adjust/main.rs (/home/dipen/.cargo-target/397/debug/build/toolaah-notes/9e8e75634e4322f5/out/invoice_adjust-9e8e75634e4322f5)
+
+running 9 tests
+test invoice_adjust_delta_golden ... ok
+test invoice_adjust_delta_replay_returns_first_row ... ok
+test invoice_adjust_delta_overflow_zero_writes ... ok
+test invoice_adjust_dn_pointer_only_stored_ref ... ok
+test invoice_adjust_dn_pointer_kept_on_later_supersede ... ok
+test invoice_adjust_error_mapping ... ok
+test invoice_adjust_posted_untouched ... ok
+test invoice_adjust_lock_order ... ok
+test invoice_adjust_sql_matches_confirm_plan_copy ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/lock_order.rs (/home/dipen/.cargo-target/397/debug/build/toolaah-notes/82796b97119cc947/out/lock_order-82796b97119cc947)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+     Running tests/note.rs (/home/dipen/.cargo-target/397/debug/build/toolaah-notes/dac172d67eeed097/out/note-dac172d67eeed097)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 37 filtered out; finished in 0.00s
+
+     Running tests/note_settlement_nullable.rs (/home/dipen/.cargo-target/397/debug/build/toolaah-notes/c5d97cf1461f40dc/out/note_settlement_nullable-c5d97cf1461f40dc)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.00s
+
+     Running tests/race/main.rs (/home/dipen/.cargo-target/397/debug/build/toolaah-notes/407bab7fedf61bde/out/race-407bab7fedf61bde)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+
+     Running tests/settle.rs (/home/dipen/.cargo-target/397/debug/build/toolaah-notes/1faaa430421a36a1/out/settle-1faaa430421a36a1)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 18 filtered out; finished in 0.00s
+
+     Running tests/short_settle_note/main.rs (/home/dipen/.cargo-target/397/debug/build/toolaah-notes/ffbbd720ac5b9c4b/out/short_settle_note-ffbbd720ac5b9c4b)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.00s
+
+     Running tests/store.rs (/home/dipen/.cargo-target/397/debug/build/toolaah-notes/767bc68b60cd4347/out/store-767bc68b60cd4347)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests toolaah_notes
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
