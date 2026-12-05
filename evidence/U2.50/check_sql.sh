@@ -255,7 +255,7 @@ check_lock_order() {
   local got t
   [[ -f $SQL_DIR/lock_order.txt ]] || { echo "  missing lock_order.txt" >&2; return 1; }
   got=$(tr -d '\r' <"$SQL_DIR/lock_order.txt" | tr '\n' ' ')
-  [[ $got == "$(tr '\n' ' ' <<<"$LOCK_ORDER_NAMES") " ]] || { echo "  lock_order.txt: [$got]" >&2; return 1; }
+  [[ $got == "$(tr '\n' ' ' <<<"$LOCK_ORDER_NAMES")" ]] || { echo "  lock_order.txt: [$got]" >&2; return 1; }
   for t in $LOCK_ORDER_NAMES; do
     expect_value 1 "select count(*) from pg_tables where schemaname = 'public' and tablename = '$t'" || return 1
   done

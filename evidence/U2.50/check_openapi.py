@@ -192,12 +192,14 @@ for name, doc in DOCS.items():
             bad.append("%s %s" % (method, path))
 check("write_ops_security", not bad, ", ".join(bad))
 
-# No resend route (gates.md 08:50) and no /wa/outbox/{id}/... key (those stay in booking_post.yaml).
+# No resend route (gates.md 08:50) and no /wa/outbox/{id}/... key (those stay in booking_post.yaml). "resend"
+# is matched as a word start, so the required failed_presend action and gowa_presend_class do not count.
+RESEND = re.compile(r"(?<![a-z])resend", re.I)
 texts = [read_text(os.path.join(OPENAPI, "paths", n)) for n in PATHS]
 texts.append(read_text(os.path.join(ROOT, "contracts", "events", "query_escalate.yaml")))
 keys = [k for doc in DOCS.values() for k in doc]
 check("no_resend_route",
-      not any("resend" in t.lower() for t in texts) and not any(k.startswith("/wa/outbox/") for k in keys),
+      not any(RESEND.search(t) for t in texts) and not any(k.startswith("/wa/outbox/") for k in keys),
       str(keys))
 
 # Events: both files parse, list the required actions, carry the required keys, and invoice.adjust has
@@ -219,7 +221,7 @@ for name, want in (("invoice.yaml", INVOICE_ACTIONS), ("query_escalate.yaml", QE
     got = {e.get("action") for e in audit if isinstance(e, dict)}
     if not want <= got:
         bad.append("%s missing %s" % (name, sorted(want - got)))
-    if any("resend" in str(a) for a in got):
+    if any(RESEND.search(str(a)) for a in got):
         bad.append("%s has a resend action" % name)
 for action, keys in CARRIES.items():
     e = actions.get(action) or {}
