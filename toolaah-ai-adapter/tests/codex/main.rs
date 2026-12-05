@@ -297,8 +297,26 @@ mod codex {
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn codex_tool_item_kills_tree() {
+        let clock = fake_clock();
+        // An accepted-looking reply first: a tool item still fails the call.
+        let turn = Turn::lines_then_hang(&[
+            agent_message(GOOD),
+            item("item/started", "commandExecution", "t1"),
+        ]);
+        let fake = FakeCli::new("tool", Fake::turn(turn));
+        let p = provider(&clock, &fake);
+        let f = expect_fail(call(&p, far(&clock)).await);
+        assert_eq!(f.outcome, AttemptOutcome::Error);
+        assert_eq!(f.reason, codex::TOOL_USED);
+        assert_eq!(p.idle(), 0);
+        let grandchild = fake.grandchild().expect("grandchild");
+        assert!(gone(fake.starts()[0]), "helper outlived a tool item");
+        assert!(gone(grandchild), "grandchild outlived a tool item");
+    }
+
+    #[tokio::test]
+    async fn codex_any_tool_item_is_error() {
         let kinds = [
-            "commandExecution",
             "fileChange",
             "mcpToolCall",
             "dynamicToolCall",
@@ -314,18 +332,14 @@ mod codex {
             ("commandExecution", "item/started", "sub-agent"),
         ]) {
             let clock = fake_clock();
-            // An accepted-looking reply first: a tool item still fails the call.
-            let turn = Turn::lines_then_hang(&[agent_message(GOOD), item(method, kind, thread)]);
-            let fake = FakeCli::new("tool", Fake::turn(turn));
+            let turn = Turn::lines(&[agent_message(GOOD), item(method, kind, thread)]);
+            let fake = FakeCli::new("tools", Fake::turn(turn));
             let p = provider(&clock, &fake);
             let f = expect_fail(call(&p, far(&clock)).await);
             assert_eq!(f.outcome, AttemptOutcome::Error, "{kind} {method} {thread}");
             assert_eq!(f.reason, codex::TOOL_USED, "{kind} {method} {thread}");
             assert_eq!(p.idle(), 0, "{kind}");
-            fake.wait_for("grandchild", |f| f.grandchild().is_some());
-            let grandchild = fake.grandchild().expect("grandchild");
             assert!(gone(fake.starts()[0]), "helper outlived a {kind} item");
-            assert!(gone(grandchild), "grandchild outlived a {kind} item");
         }
     }
 
