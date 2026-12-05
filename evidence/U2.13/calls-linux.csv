@@ -1,0 +1,13 @@
+case,job,claim_key,attempt_id,status,provider,model,latency_ms,queue_ms,attempts
+a,wa_intent,smoke:u2.13:sh:a-wa_intent:1796471979561117705,1,exhausted,,,5561,0,openai:gpt-6-luna:error:37|claude:haiku:timeout:5415|local:error:108
+a,doc_extract,smoke:u2.13:sh:a-doc_extract:1796471985254258021,1,exhausted,,,5518,0,openai:gpt-6-luna:error:6|claude:haiku:timeout:5445|local:error:66
+a,allot_extract,smoke:u2.13:sh:a-allot_extract:1796471990906152341,1,exhausted,,,5518,0,openai:gpt-6-luna:error:7|claude:haiku:timeout:5444|local:error:66
+b,wa_intent,smoke:u2.13:sh:b:1796471996540788305,1,exhausted,,,5556,0,openai:gpt-6-luna:timeout:6|claude:haiku:timeout:5448|local:error:101
+c,wa_intent,smoke:u2.13:sh:c:1796472002244189875,1,exhausted,,,62,0,openai:gpt-6-luna:skipped:0|claude:haiku:skipped:0|local:error:62
+d,wa_intent,smoke:u2.13:sh:d1:1796472002474910893,1,exhausted,,,5481,0,openai:gpt-6-luna:error:6|claude:haiku:timeout:5445|local:error:28
+d,wa_intent,smoke:u2.13:sh:d2:1796472002506998879,1,exhausted,,,5508,29,openai:gpt-6-luna:error:6|claude:haiku:timeout:5445|local:error:55
+d,wa_intent,smoke:u2.13:sh:d3:1796472002544089679,1,exhausted,,,533,500,openai:gpt-6-luna:busy:500|claude:haiku:skipped:0|local:error:32
+e,wa_intent,smoke:u2.13:sh:e1:1796472010792220069,1,exhausted,,,30,0,local:error:30
+e,wa_intent,smoke:u2.13:sh:e2:1796472010823932247,1,exhausted,,,62,0,local:error:62
+f,wa_intent,smoke:u2.13:sh:f:1796472011507423887,2,exhausted,,,5523,0,openai:gpt-6-luna:error:6|claude:haiku:timeout:5445|local:error:70
+f,wa_intent,smoke:u2.13:sh:f:1796472011507423887,1,exhausted,,,0,0,openai:gpt-6-luna:fenced:0

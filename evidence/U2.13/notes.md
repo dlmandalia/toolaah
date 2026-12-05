@@ -36,16 +36,38 @@ fallback.
 
 ## prompt_ver / schema_ver
 
-- Used `prompt_ver` `p1` and `schema_ver` `s1` for all three jobs, taken from the contract example
-  `contracts/fixtures/endpoints/postExtract/request.json`.
-- `prompts/job_a`, `prompts/job_b` and `prompts/job_c` each hold a `v1` directory, so the merged
-  adapter may expect `v1` instead. This could not be checked against a live adapter (see gaps
-  below). If the live run gives `422` or `invalid`, the values in both scripts and the test must
-  change together.
+- Used `prompt_ver` `v1` and `schema_ver` `v1` for all three jobs, in both scripts and the test.
+- `prompt_ver` must name a directory: the adapter's `FilePrompts` reads
+  `prompts/<job_a|job_b|job_c>/<prompt_ver>/`, and only `v1` exists. The contract example
+  `contracts/fixtures/endpoints/postExtract/request.json` uses `p1`/`s1`; with `p1` every step
+  fails before a provider starts. The adapter does not check `schema_ver`; `v1` matches core
+  (`crates/toolaah-core-bin/tests/wire_wa.rs`) and `tests/providers_chain.rs`.
+
+## Running it live (round 3)
+
+- Adapter, from this worktree (ruling 2101 item 1, ruling 0136 item 3):
+  `toolaah-ai-adapter --config <tmp>/site.toml --prompts prompts`, where the temp site.toml holds
+  only `[ai_adapter] url = "http://127.0.0.1:<port>"`. Round 3 used port 5180.
+- Smoke config: `--config <file>` or the uncommitted `ops/smoke/ai-chain.toml` with
+  `[ai_adapter] url` set to that port.
+- Windows with the adapter in WSL2: use `http://127.0.0.1:<port>`, not `localhost`. Windows
+  resolves `localhost` to `::1` first and reached the WSL2 port only after about 2.3 s, so the 2 s
+  `/healthz` probe skips. `127.0.0.1` answered in about 30 ms.
+- pwsh 7 on this PC is `C:\toolaah-kitchen\tools\pwsh7\pwsh.exe` (about 1 min to start from WSL).
+  The Windows host has no cargo, so the nextest step of `windows-U2.13.log` runs in WSL2 (as in
+  `evidence/CR-054/windows.log`).
+- The 4th Rust test runs each case group on its own task and prints `PASS <case>` or
+  `FAIL <case>`, so a red case (a) no longer hides the results of (d), (e) and (f).
 
 ## Gaps found (for the merger)
 
 Missing images, providers and wiring are listed in `evidence/U2.13/defects.md` (ruling 2101 item 4).
+Round 3 live result on both OSes: (d) and (f) PASS; (a), (b), (c) and (e) FAIL because of defects
+6-8 (openai has no TLS, the haiku CLI is slower than the cloud window, and there is no local model on the host).
+
+Fixed in round 3: `ai-chain.ps1` sent a one-step chain (case e) as a JSON object instead of an
+array, because `ConvertFrom-Json` unrolls a one-element array; the adapter answered 422. The chain
+is now wrapped in `@(...)`.
 
 ## Test isolation
 
