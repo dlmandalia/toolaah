@@ -17,7 +17,10 @@ type Parsed<'a> = Result<ExtraShortSettlement<'a>, ExtraShortSettlementErr>;
 fn parsed(text: &str) -> Parsed<'_> {
     let before = text.to_owned();
     let out = parse_extra_short_settlement(text);
-    assert_eq!(text, before, "parse_extra_short_settlement changed its text");
+    assert_eq!(
+        text, before,
+        "parse_extra_short_settlement changed its text"
+    );
     out
 }
 
@@ -76,8 +79,14 @@ fn render_rate(paise: i64) -> String {
 
 #[test]
 fn extra_short_settlement_templates_accepted() {
-    assert_eq!(parsed("Extra billed @1,52,000 inv 83"), Ok(extra(15_200_000, "83")));
-    assert_eq!(parsed("Short price diff @1,52,000"), Ok(price_diff(15_200_000)));
+    assert_eq!(
+        parsed("Extra billed @1,52,000 inv 83"),
+        Ok(extra(15_200_000, "83"))
+    );
+    assert_eq!(
+        parsed("Short price diff @1,52,000"),
+        Ok(price_diff(15_200_000))
+    );
     assert_eq!(parsed("Short carry fwd"), Ok(CARRY_FWD));
     assert_eq!(
         parsed("Extra billed @950 inv INV/2026-27_0083.A"),
@@ -96,10 +105,17 @@ fn extra_short_settlement_case_and_whitespace_variants() {
     ] {
         assert_eq!(parsed(text), Ok(extra(15_200_000, "83")), "case {text:?}");
     }
-    for text in ["SHORT CARRY FWD", "short\tcarry\t\tfwd", "  Short  Carry Fwd \n"] {
+    for text in [
+        "SHORT CARRY FWD",
+        "short\tcarry\t\tfwd",
+        "  Short  Carry Fwd \n",
+    ] {
         assert_eq!(parsed(text), Ok(CARRY_FWD), "case {text:?}");
     }
-    for text in ["SHORT PRICE DIFF @1,52,000", " short\tprice  diff   @1,52,000\t"] {
+    for text in [
+        "SHORT PRICE DIFF @1,52,000",
+        " short\tprice  diff   @1,52,000\t",
+    ] {
         assert_eq!(parsed(text), Ok(price_diff(15_200_000)), "case {text:?}");
     }
     // The invoice number comes back as written, as a slice of the input.
@@ -108,7 +124,10 @@ fn extra_short_settlement_case_and_whitespace_variants() {
     assert_eq!(out, Ok(Some("Ab-9")));
     if let Ok(Some(inv)) = out {
         let range = text.as_bytes().as_ptr_range();
-        assert!(range.contains(&inv.as_ptr()), "invoice_no is not a slice of the input");
+        assert!(
+            range.contains(&inv.as_ptr()),
+            "invoice_no is not a slice of the input"
+        );
     }
 }
 
@@ -188,8 +207,16 @@ fn extra_short_settlement_rate_grammar_rejected() {
         "1 000",
         "@950",
     ] {
-        assert_eq!(parsed(&format!("Short price diff @{rate}")), INVALID, "rate {rate:?}");
-        assert_eq!(parsed(&format!("Extra billed @{rate} inv 83")), INVALID, "rate {rate:?}");
+        assert_eq!(
+            parsed(&format!("Short price diff @{rate}")),
+            INVALID,
+            "rate {rate:?}"
+        );
+        assert_eq!(
+            parsed(&format!("Extra billed @{rate} inv 83")),
+            INVALID,
+            "rate {rate:?}"
+        );
     }
     // A space after `@`, or no `@` at all.
     assert_eq!(parsed("Short price diff @ 1,52,000"), INVALID);
@@ -314,7 +341,11 @@ fn extra_short_settlement_round_trip_format_rate_inr() {
             "paise {paise} rendered {rate:?}"
         );
         let text = format!("Extra billed @{rate} inv 83");
-        assert_eq!(parsed(&text), Ok(extra(paise, "83")), "paise {paise} rendered {rate:?}");
+        assert_eq!(
+            parsed(&text),
+            Ok(extra(paise, "83")),
+            "paise {paise} rendered {rate:?}"
+        );
     }
 }
 
@@ -379,7 +410,8 @@ fn p99(text: &str, runs: usize) -> Duration {
 #[test]
 fn extra_short_settlement_latency_p99_under_5ms() {
     let inv32 = "A".repeat(32);
-    let accept = format!(" \t EXTRA \t BILLED \t @92,23,37,20,36,85,47,758.07 \t INV \t {inv32} \t ");
+    let accept =
+        format!(" \t EXTRA \t BILLED \t @92,23,37,20,36,85,47,758.07 \t INV \t {inv32} \t ");
     assert!(parsed(&accept).is_ok());
     let reject = format!("{}{}", "Extra billed @1,52,000 inv 83 ", "x".repeat(226));
     assert_eq!(reject.len(), 256);
