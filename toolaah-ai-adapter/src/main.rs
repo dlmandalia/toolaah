@@ -1,6 +1,10 @@
 //! Thin binary (CR-053): `--config <site.toml>` (default `/etc/toolaah/site.toml`),
 //! bind `0.0.0.0:<port>`, serve until SIGTERM (unix) or ctrl-c, exit 0.
-//! Exit 2 on usage, config or bind errors, with one stderr line.
+//! Exit 2 on usage, config, prompts or bind errors, with one stderr line.
+//!
+//! The chain runs the `openai`, `claude` and `local` steps (CR-054), all filled
+//! from `--prompts <dir>` (default `prompts`). Their values are in-container
+//! constants: site.toml has no keys for them yet.
 #![forbid(unsafe_code)]
 #![deny(
     clippy::unwrap_used,
@@ -9,6 +13,7 @@
     clippy::indexing_slicing
 )]
 
+use std::collections::HashMap;
 use std::ffi::OsString;
 use std::net::Ipv4Addr;
 use std::path::PathBuf;
@@ -16,29 +21,51 @@ use std::process::ExitCode;
 use std::sync::Arc;
 
 use tokio::net::TcpListener;
-use toolaah_ai_adapter::chain::ChainAdapter;
-use toolaah_clock::SystemClock;
+use toolaah_ai_adapter::chain::{ChainAdapter, ChainProvider, FilePrompts, PromptSource};
+use toolaah_ai_adapter::claude::{self, ClaudeChainStep, ClaudeProvider, CliLauncher};
+use toolaah_ai_adapter::local::{self, LocalChainStep, LocalConfig, LocalProvider};
+use toolaah_ai_adapter::openai::{
+    self, OpenAiChainStep, OpenAiConfig, OpenAiProvider, PlainHttpTransport,
+};
+use toolaah_clock::{Clock, SystemClock};
 
 const ME: &str = "toolaah-ai-adapter";
-const USAGE: &str = "usage: toolaah-ai-adapter [--config <site.toml>]";
+const USAGE: &str = "usage: toolaah-ai-adapter [--config <site.toml>] [--prompts <dir>]";
 const DEFAULT_CONFIG: &str = "/etc/toolaah/site.toml";
+const DEFAULT_PROMPTS: &str = "prompts";
+/// The mounted `openai_key` secret (03-hld-deploy line 21; ADR-008/014).
+const OPENAI_KEY_FILE: &str = "/run/secrets/openai_key";
+const CLAUDE_PROGRAM: &str = "claude";
+const CLAUDE_MODEL: &str = "haiku";
+/// `toolaah-qwen` in `deploy/compose.yaml`.
+const LOCAL_ADDR: &str = "toolaah-qwen:8080";
+const LOCAL_MODEL: &str = "qwen3.5-4b";
 
 #[tokio::main]
 async fn main() -> ExitCode {
-    let Some(path) = config_path(std::env::args_os().skip(1)) else {
+    let Some(args) = parse_args(std::env::args_os().skip(1)) else {
         eprintln!("{USAGE}");
         return ExitCode::from(2);
     };
-    let port = match toolaah_ai_adapter::listen_port(&path) {
+    let port = match toolaah_ai_adapter::listen_port(&args.config) {
         Ok(port) => port,
         Err(e) => {
             eprintln!("{ME}: {e}");
             return ExitCode::from(2);
         }
     };
+    if !args.prompts.is_dir() {
+        eprintln!(
+            "{ME}: prompts root {} does not exist",
+            args.prompts.display()
+        );
+        return ExitCode::from(2);
+    }
+    let clock: Arc<dyn Clock> = Arc::new(SystemClock::new());
+    let prompts: Arc<dyn PromptSource> = Arc::new(FilePrompts::new(args.prompts));
     let adapter = Arc::new(ChainAdapter::new(
-        Arc::new(SystemClock::new()),
-        toolaah_ai_adapter::providers(),
+        clock.clone(),
+        providers(&clock, &prompts),
     ));
     let listener = match TcpListener::bind((Ipv4Addr::UNSPECIFIED, port)).await {
         Ok(listener) => listener,
@@ -56,13 +83,78 @@ async fn main() -> ExitCode {
     }
 }
 
-/// `--config <path>` or no arguments; anything else is a usage error.
-fn config_path(mut args: impl Iterator<Item = OsString>) -> Option<PathBuf> {
-    match (args.next(), args.next(), args.next()) {
-        (None, _, _) => Some(PathBuf::from(DEFAULT_CONFIG)),
-        (Some(flag), Some(path), None) if flag == "--config" => Some(PathBuf::from(path)),
-        _ => None,
+struct Args {
+    config: PathBuf,
+    prompts: PathBuf,
+}
+
+/// `--config <path>` and `--prompts <dir>`, each at most once, in any order;
+/// anything else is a usage error.
+fn parse_args(mut args: impl Iterator<Item = OsString>) -> Option<Args> {
+    let mut config = None;
+    let mut prompts = None;
+    while let Some(flag) = args.next() {
+        let slot = if flag == "--config" {
+            &mut config
+        } else if flag == "--prompts" {
+            &mut prompts
+        } else {
+            return None;
+        };
+        if slot.is_some() {
+            return None;
+        }
+        *slot = Some(PathBuf::from(args.next()?));
     }
+    Some(Args {
+        config: config.unwrap_or_else(|| PathBuf::from(DEFAULT_CONFIG)),
+        prompts: prompts.unwrap_or_else(|| PathBuf::from(DEFAULT_PROMPTS)),
+    })
+}
+
+/// The three chain steps, keyed by their wire names; all share `prompts`.
+fn providers(
+    clock: &Arc<dyn Clock>,
+    prompts: &Arc<dyn PromptSource>,
+) -> HashMap<String, Arc<dyn ChainProvider>> {
+    let openai = OpenAiProvider::new(
+        Arc::new(PlainHttpTransport),
+        clock.clone(),
+        OpenAiConfig {
+            key_file: PathBuf::from(OPENAI_KEY_FILE),
+        },
+    );
+    let claude = ClaudeProvider::new(
+        clock.clone(),
+        PathBuf::from(CLAUDE_PROGRAM),
+        CLAUDE_MODEL.to_owned(),
+        Arc::new(CliLauncher),
+    );
+    let local = LocalProvider::new(
+        LocalConfig {
+            addr: LOCAL_ADDR.to_owned(),
+            model: LOCAL_MODEL.to_owned(),
+        },
+        clock.clone(),
+    );
+    let steps: [(&str, Arc<dyn ChainProvider>); 3] = [
+        (
+            openai::PROVIDER_ID,
+            Arc::new(OpenAiChainStep::new(Arc::new(openai), prompts.clone())),
+        ),
+        (
+            claude::PROVIDER_NAME,
+            Arc::new(ClaudeChainStep::new(claude, prompts.clone())),
+        ),
+        (
+            local::PROVIDER,
+            Arc::new(LocalChainStep::new(local, prompts.clone())),
+        ),
+    ];
+    steps
+        .into_iter()
+        .map(|(name, step)| (name.to_owned(), step))
+        .collect()
 }
 
 /// Resolves on ctrl-c, or on SIGTERM on unix. A handler that cannot be
