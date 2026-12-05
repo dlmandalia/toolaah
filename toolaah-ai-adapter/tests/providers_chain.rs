@@ -429,8 +429,10 @@ async fn claude_step_ok_through_chain() {
     let stdin = String::from_utf8(seen[0].stdin.clone()).expect("utf8");
     let system =
         std::fs::read_to_string(prompts_root().join("job_c/v1/system.txt")).expect("system");
-    assert!(stdin.starts_with(&format!("{system}\n\n")));
-    assert_eq!(stdin.matches("<input>").count(), 1);
+    let filled = FilePrompts::new(prompts_root())
+        .fill(&request(&[claude::PROVIDER_NAME], "c:claude", 1, 30_000))
+        .expect("filled");
+    assert_eq!(stdin, format!("{system}\n\n{}", filled.user));
 }
 
 #[tokio::test]
@@ -620,7 +622,7 @@ fn file_prompts_fill_job_c() {
     assert_eq!(user.matches("<input>").count(), 1, "{user}");
     assert_eq!(user.matches("</input>").count(), 1, "{user}");
     assert!(!user.contains("a<b>"));
-    assert!(user.contains(r"a<b>.xlsx"));
+    assert!(user.contains(r"a\u003cb\u003e.xlsx"));
     // `{input}` inside ctx is not filled again.
     assert!(user.contains(r#""note":"{input}""#));
     let ctx_text = user
