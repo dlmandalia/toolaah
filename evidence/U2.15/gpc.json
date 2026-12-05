@@ -1,0 +1,144 @@
+{
+  "schema": "gpc/1",
+  "gate": "G-PC",
+  "started_ist": "2026-12-04 19:54:23 IST",
+  "scope": "isolated containers on prediator (loopback/docker bridge); NOT the same-city VPS; NOT production toolaah images; NOT production data",
+  "host": {
+    "hostname": "prediator",
+    "kernel": "6.6.87.2-microsoft-standard-WSL2",
+    "nproc": 16,
+    "loadavg_start": [
+      "9.06",
+      "13.57",
+      "19.32"
+    ],
+    "loadavg_end": [
+      "33.23",
+      "19.78",
+      "20.83"
+    ]
+  },
+  "isolation": {
+    "label": "toolaah.gpc=1204195423",
+    "network": "gpc-net-1204195423",
+    "containers": [
+      "gpc-pg-primary-1204195423",
+      "gpc-pg-standby-1204195423"
+    ],
+    "volumes": [
+      "gpc-pri-1204195423",
+      "gpc-std-1204195423"
+    ],
+    "host_port": 55901,
+    "bind": "127.0.0.1 only",
+    "image": "postgres:16",
+    "image_id": "sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a",
+    "image_pulled": false
+  },
+  "postgres_version": "16.16 (Debian 16.16-1.pgdg13+1)",
+  "health_before": {
+    "primary_ready": true,
+    "standby_ready": true,
+    "standby_in_recovery": true,
+    "repl_state": "streaming",
+    "sync_state": "quorum",
+    "flush_lag_bytes": 0,
+    "replay_lag": "00:00:00.000303",
+    "synchronous_standby_names": "ANY 1 (standby_pc)",
+    "synchronous_commit": "on",
+    "fsync": "on",
+    "wal_sync_method": "fdatasync"
+  },
+  "disk": {
+    "probe_dir": "/home/dipen/.gpc-iso-1204195423",
+    "probe_dev": "/dev/sdd",
+    "docker_root": "/var/lib/docker",
+    "docker_root_dev": "/dev/sdd"
+  },
+  "idle": {
+    "fsync_ms": {
+      "p50": 1.813,
+      "p99": 12.224,
+      "max": 26.724,
+      "samples": 2000
+    },
+    "rtt_ms": {
+      "p50": 2.057,
+      "p99": 11.969,
+      "max": 16.383,
+      "samples": 1000
+    },
+    "commit_ms": {
+      "p50": 2.584,
+      "p99": 5.969,
+      "max": 12.835,
+      "samples": 500
+    }
+  },
+  "loaded": {
+    "load": "pgbench 8 clients x 25 s sync-commit inserts + paced 10 MB upload (10 x 1 MB, 1/s) + 200 MB host disk burst",
+    "fsync_ms": {
+      "p50": 0.68,
+      "p99": 18.289,
+      "max": 16472.696,
+      "samples": 12677
+    },
+    "rtt_ms": {
+      "p50": 2.711,
+      "p99": 17.259,
+      "max": 37.312,
+      "samples": 1935
+    },
+    "commit_ms": {
+      "p50": 5.96,
+      "p99": 120.746,
+      "max": 2628.836,
+      "samples": 15943
+    },
+    "pgbench_tps_line": "tps = 399.129061 (without initial connection time)"
+  },
+  "health_after": {
+    "primary_ready": true,
+    "standby_ready": true,
+    "standby_in_recovery": true,
+    "repl_state": "streaming",
+    "sync_state": "quorum",
+    "flush_lag_bytes": 0,
+    "replay_lag": "00:00:00.16151",
+    "synchronous_standby_names": "ANY 1 (standby_pc)",
+    "synchronous_commit": "on",
+    "fsync": "on",
+    "wal_sync_method": "fdatasync"
+  },
+  "commit_wait_ms_p99_sum": 35.548,
+  "thresholds": {
+    "rtt_p99_max_ms": 40,
+    "fsync_p99_max_ms": 10,
+    "commit_wait_flag_ms": 50,
+    "fsync_p50_min_ms": 0.2
+  },
+  "checks": {
+    "replication_streaming_sync": true,
+    "both_ready": true,
+    "rtt_p99_loaded_le_40": true,
+    "fsync_p99_loaded_le_10": false,
+    "fsync_p50_not_lying_ge_0.2": true,
+    "commit_wait_le_50": true
+  },
+  "g_pc_pass": false,
+  "teardown": {
+    "containers": [],
+    "volumes": [],
+    "networks": [],
+    "dir_exists": false,
+    "other_containers_unchanged": true,
+    "volumes_unchanged": true,
+    "networks_unchanged": true,
+    "port_free": true
+  },
+  "torn_down_clean": true,
+  "finished_ist": "2026-12-04 20:01:17 IST",
+  "production_install_done": false,
+  "real_data_loaded": false,
+  "timezone_note": "started_ist/finished_ist and the resource-name suffix were written in UTC by the first probe version (mislabelled IST). Real IST = +05:30: run 2026-12-05 01:24-01:31 IST. Measured values are unchanged."
+}
