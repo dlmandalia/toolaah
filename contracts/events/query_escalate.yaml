@@ -1,0 +1,79 @@
+# U2.50 CR-032 query_escalate and dest_jid events (04-lld/09-delta-v048-api.md §1, §3; 09-delta-v048-txn.md §4,
+# §5, §7; 09-delta-v048-data.md §1-§2; FR-2, FR-60, FR-150, FR-151). `audit`: one FR-2
+# contracts/schemas/event.schema.json record per transition; `action` is the event name, `object_type` is below,
+# `object_id` is the row id (the outbox id for query_escalate.*), and `before` / `after` carry the listed keys.
+# `from: null` is the insert. The outbox row of kind query_escalate never goes back to NEW and never goes DEAD
+# (T7), and there is no clerk action on it (gates.md 08:50).
+audit:
+  - action: ask.escalated  # escalate CAS; same txn as banner.created and the outbox insert
+    object_type: ask
+    source: [wa, ui]
+    meaning: An OPEN query is escalated to Dipen.
+    from: [OPEN]
+    to: ESCALATED
+    before: [id, state, version]
+    after: [id, state, version, actor]
+    fr: FR-151
+  - action: banner.created  # required in the escalate txn (T9 at COMMIT)
+    object_type: banner
+    source: [wa, ui]
+    meaning: The UI banner for an escalated query is shown (the guaranteed channel).
+    from: null
+    to: null
+    before: []
+    after: [ask_id, at, actor]
+    fr: FR-151
+  - action: query_escalate.claimed  # handoff: one UPDATE stamps allowlist_version, dest_jid and claim_until
+    object_type: outbox
+    source: [system]
+    meaning: The escalate message is handed to the bridge for the dest_jid of class dipen_admin.
+    from: [NEW]
+    to: CLAIMED
+    before: [id, state]
+    after: [id, state, ask_id, dest_class, dest_jid, allowlist_version, claim_until]
+    fr: FR-151
+  - action: query_escalate.done  # bridge ack, also a late ack after UNKNOWN (does not send again)
+    object_type: outbox
+    source: [wa]
+    meaning: The bridge confirmed the escalate message was sent.
+    from: [CLAIMED, UNKNOWN]
+    to: DONE
+    before: [id, state]
+    after: [id, state, ask_id]
+    fr: FR-151
+  - action: query_escalate.unknown  # lease expiry, timeout, 5xx, /unknown, or empty / mismatched dest_jid
+    object_type: outbox
+    source: [wa, system]
+    meaning: The send may or may not have happened; terminal, never retried.
+    from: [CLAIMED]
+    to: UNKNOWN
+    before: [id, state]
+    after: [id, state, ask_id, reason]
+    fr: FR-151
+  - action: query_escalate.held  # after the third definitive pre-send fail
+    object_type: outbox
+    source: [wa, system]
+    meaning: Auto-retry is used up; the banner stays the channel.
+    from: [CLAIMED]
+    to: HELD
+    before: [id, state]
+    after: [id, state, ask_id, reason]
+    fr: FR-151
+  - action: query_escalate.failed_presend  # /fail with a gowa_presend_class class and definitive=true
+    object_type: outbox
+    source: [wa]
+    meaning: A definitive pre-send fail; the retry worker may enqueue the next attempt.
+    from: [CLAIMED]
+    to: FAILED_PRESEND
+    before: [id, state]
+    after: [id, state, ask_id, class, reason]
+    fr: FR-151
+  - action: dest_jid.write  # PUT /v1/dest-jid/{jid}; INSERT starts at 1, every write bumps the version
+    object_type: dest_jid
+    source: [ui]
+    meaning: A destination JID is added or reclassified.
+    from: null
+    to: null
+    before: [jid, class, allowlist_version]
+    after: [jid, class, allowlist_version, actor]
+    fr: FR-2

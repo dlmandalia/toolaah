@@ -1,0 +1,37 @@
+# U2.50 red run: evidence scripts before any contracts/ change (0206-0208, events, paths, lock_order.txt absent).
+date: 2026-12-05T13:28:29Z
+checkout: 485c5f5 (factory/226-u2-50-w2-integrator)
+
+$ bash evidence/U2.50/check_sql.sh postgresql://postgres@localhost:5260/postgres
+  missing 0206_invoice.sql
+FAIL migrate_up_all_and_0206_0208_under_2s
+  triggers: []
+FAIL triggers_compile_and_enabled
+  expected 23514  got [ERROR:  22023: role "toolaah_app" does not exist
+LOCATION:  call_string_check_hook, guc.c:6781] for [set role toolaah_app insert into invoice (issuer_id, invoice_no, fy, status, is_current, booking_id)
+      values (1, 'U250-1', '2026-27', 'CURRENT', true, 5)]
+FAIL invoice_constraints
+  [ERROR:  22023: role "toolaah_app" does not exist
+LOCATION:  call_string_check_hook, guc.c:6781]
+FAIL invoice_adjust_append_only
+  [select class, allowlist_version from dest_jid where jid = (select value #>> '{}' from setting where key = 'fr60_bullion_jid' order by ver desc limit 1)] failed: [ERROR:  42P01: relation "dest_jid" does not exist
+LINE 1: select class, allowlist_version from dest_jid where jid = (s...
+                                             ^
+LOCATION:  parserOpenTable, parse_relation.c:1449]
+FAIL dest_jid_seed_and_fr60_pin
+  [ERROR:  42P01: relation "ask" does not exist
+LINE 1: insert into ask (q_no, kind, chat_jid, payload, state)
+                    ^
+LOCATION:  parserOpenTable, parse_relation.c:1449]
+FAIL query_escalate_banner_at_commit
+  expected 42501  got [ERROR:  22023: role "toolaah_app" does not exist
+LOCATION:  call_string_check_hook, guc.c:6781] for [set role toolaah_app truncate invoice]
+FAIL app_revoke_truncate_trigger
+  lock_order.txt: [msg_claim booking_post trade receipt bar allocation excess_entry doc doc_version series settlement note note_number ask outbox party setting ledger_head ]
+FAIL lock_order_22_and_tables_exist
+PASS merged_migrations_unchanged
+exit=1
+
+$ python3 evidence/U2.50/check_openapi.py .
+FAIL paths_files_parse: invoice.yaml: [Errno 2] No such file or directory: '/home/dipen/toolaah-wt/226-u2-50-w2-integrator/contracts/openapi/paths/invoice.yaml'; query_escalate.yaml: [Errno 2] No such file or directory: '/home/dipen/toolaah-wt/226-u2-50-w2-integrator/contracts/openapi/paths/query_escalate.yaml'
+exit=1

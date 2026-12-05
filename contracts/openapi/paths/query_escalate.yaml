@@ -1,0 +1,191 @@
+# Query escalate, banner and dest_jid paths (M00, U2.50, CR-032); not yet referenced from ../core-v1.yaml (that $ref and the Problem.code names for 2019-2025 belong to the merger, evidence/U2.50/defects.md); top-level keys are path keys only.
+# Source: 04-lld/09-delta-v048-api.md §1-3; 09-delta-v048-txn.md §4, §5, §7; 04-lld/00-error-codes-2.md (2021, 2022). Handlers are U2.51/U2.53; FR-2, FR-60, FR-150, FR-151.
+# The bridge /wa/outbox/{id}/ack|fail|unknown routes for kind query_escalate stay in wa.yaml / booking_post.yaml (defects.md).
+/asks/{id}/escalate:
+  parameters:
+    - $ref: '../core-v1.yaml#/components/parameters/Id'
+  post:
+    operationId: escalateAsk
+    summary: Escalate an open query to Dipen (UI or WA tap).
+    description: >-
+      `id` is the ask id and the idempotency key of the escalate. One txn: ask CAS OPEN -> ESCALATED, the
+      required banner insert (unique on ask_id; a failed insert rolls the txn back), and one outbox row of kind
+      query_escalate with dest_class dipen_admin, enqueued through M21 (never a direct GOWA call). Already
+      ESCALATED is 200 with the first result (NFR-17). There is no clerk route for this kind.
+    security: [{bridgeBearer: []}, {}]
+    parameters:
+      - $ref: '../core-v1.yaml#/components/parameters/IdempotencyKey'
+      - $ref: '../core-v1.yaml#/components/parameters/XSource'
+      - $ref: '../core-v1.yaml#/components/parameters/XActor'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            required: [actor]
+            properties:
+              actor:
+                type: string
+                minLength: 1
+                description: Declared UI user and device id, or the WA sender JID (FR-2).
+    responses:
+      '200':
+        description: Ask escalated with its banner and outbox row, or the stored first result (NFR-17).
+        headers:
+          Idempotent-Replay:
+            $ref: '../core-v1.yaml#/components/headers/IdempotentReplay'
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [ask, banner_id, outbox_id]
+              properties:
+                ask:
+                  type: string
+                  enum: [ESCALATED]
+                banner_id:
+                  type: integer
+                  format: int64
+                  description: The banner key, which is the ask id.
+                outbox_id:
+                  type: integer
+                  format: int64
+      '202':
+        $ref: '../core-v1.yaml#/components/responses/InProgress'
+      '401':
+        $ref: '../core-v1.yaml#/components/responses/UNAUTHORIZED'
+      '404':
+        $ref: '../core-v1.yaml#/components/responses/NOT_FOUND'
+      '409':
+        description: '409 / 2021 QUERY_ESCALATE_STATE: the ask is not OPEN (escalate CAS missed); 0 writes.'
+        x-error-codes: [2021]
+        content:
+          application/problem+json:
+            schema:
+              $ref: '../core-v1.yaml#/components/schemas/Problem'
+      '500':
+        $ref: '../core-v1.yaml#/components/responses/INTERNAL'
+      '503':
+        $ref: '../core-v1.yaml#/components/responses/BUSY'
+
+/banners:
+  get:
+    operationId: listBanners
+    summary: List UI banners, escalate banners included (FR-151 guaranteed channel).
+    parameters:
+      - name: cursor
+        in: query
+        required: false
+        description: Opaque cursor from the previous page.
+        schema:
+          type: string
+    responses:
+      '200':
+        description: One page of banners.
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [items]
+              properties:
+                items:
+                  type: array
+                  items:
+                    type: object
+                    additionalProperties: false
+                    required: [ask_id, at, actor]
+                    properties:
+                      ask_id:
+                        type: integer
+                        format: int64
+                      at:
+                        type: string
+                        format: date-time
+                      actor:
+                        type: string
+                next_cursor:
+                  type: string
+      '500':
+        $ref: '../core-v1.yaml#/components/responses/INTERNAL'
+      '503':
+        $ref: '../core-v1.yaml#/components/responses/BUSY'
+
+/dest-jid/{jid}:
+  parameters:
+    - name: jid
+      in: path
+      required: true
+      description: The destination WA JID.
+      schema:
+        type: string
+        minLength: 1
+  put:
+    operationId: putDestJid
+    summary: Add or reclassify a destination JID.
+    description: >-
+      Locks live query_escalate / booking_post rows FOR SHARE first (FR-60 pin), then writes dest_jid at the
+      setting slot: an INSERT starts at allowlist_version 1, any other write must name `expected_version` and
+      bumps it by 1, with an FR-2 actor. Changing the class of the FR-60 Bullion JID while a booking_post is live
+      is 409 / 2022. The handoff stamps this allowlist_version on the CLAIM, not gate_version.
+    security: [{bridgeBearer: []}, {}]
+    parameters:
+      - $ref: '../core-v1.yaml#/components/parameters/IdempotencyKey'
+      - $ref: '../core-v1.yaml#/components/parameters/XSource'
+      - $ref: '../core-v1.yaml#/components/parameters/XActor'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            required: [class, expected_version, actor]
+            properties:
+              class:
+                type: string
+                enum: [lks_group, dipen_admin]
+              expected_version:
+                type: integer
+                minimum: 0
+                description: The allowlist_version last seen; 0 when the JID is new.
+              actor:
+                type: string
+                minLength: 1
+                description: Declared UI user and device id, or the WA sender JID (FR-2).
+    responses:
+      '200':
+        description: JID saved with its new allowlist_version, or a replay of the stored first result.
+        headers:
+          Idempotent-Replay:
+            $ref: '../core-v1.yaml#/components/headers/IdempotentReplay'
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [allowlist_version]
+              properties:
+                allowlist_version:
+                  type: integer
+                  minimum: 1
+      '202':
+        $ref: '../core-v1.yaml#/components/responses/InProgress'
+      '401':
+        $ref: '../core-v1.yaml#/components/responses/UNAUTHORIZED'
+      '409':
+        description: '409 / 2022 DEST_JID_PINNED: the FR-60 Bullion JID cannot change class while a booking_post is live; 0 writes.'
+        x-error-codes: [2022]
+        content:
+          application/problem+json:
+            schema:
+              $ref: '../core-v1.yaml#/components/schemas/Problem'
+      '422':
+        $ref: '../core-v1.yaml#/components/responses/VALIDATION'
+      '500':
+        $ref: '../core-v1.yaml#/components/responses/INTERNAL'
+      '503':
+        $ref: '../core-v1.yaml#/components/responses/BUSY'

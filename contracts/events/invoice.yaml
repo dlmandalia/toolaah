@@ -1,0 +1,51 @@
+# U2.50 CR-032 invoice events (04-lld/09-delta-v048-api.md §1, §3; 09-delta-v048-txn.md §1-§3, §6;
+# 09-delta-v048-data.md §1; FR-152..FR-156). `audit`: one FR-2 contracts/schemas/event.schema.json record per
+# transition; `action` is the event name, `object_type` is below, `object_id` is the row id, and `before` /
+# `after` carry the listed keys. `from: null` is the insert. The adjust event carries row ids only: the signed
+# delta lives on the invoice_adjust row, never on the event (api §3, M8).
+audit:
+  - action: invoice.received  # ingest; no CAS, notify the LKS group only
+    object_type: invoice
+    source: [wa, ui]
+    meaning: An invoice is ingested as RECEIVED with its fy frozen.
+    from: null
+    to: RECEIVED
+    before: []
+    after: [id, issuer_id, invoice_no, fy, document_date, party_id, booking_id, do_id, status, version, actor]
+    fr: FR-152
+  - action: invoice.current  # first-CURRENT CAS, or the new row of a confirmed supersede
+    object_type: invoice
+    source: [wa, ui]
+    meaning: A RECEIVED invoice becomes the live CURRENT invoice of its chain.
+    from: [RECEIVED]
+    to: CURRENT
+    before: [id, status, version]
+    after: [id, status, is_current, chain_root_id, supersedes_id, version, actor]
+    fr: FR-152
+  - action: invoice.superseded  # confirmed supersede, old row; written before the new row's CURRENT
+    object_type: invoice
+    source: [wa, ui]
+    meaning: The old CURRENT invoice is replaced by a confirmed newer invoice.
+    from: [CURRENT]
+    to: SUPERSEDED
+    before: [id, status, version]
+    after: [id, status, is_current, superseded_by_id, version, actor]
+    fr: FR-155
+  - action: invoice.adjust  # confirm inserts one invoice_adjust row per (old, new) pair
+    object_type: invoice_adjust
+    source: [wa, ui]
+    meaning: Links the old and new invoice of a confirmed supersede; posted figures are never rewritten.
+    from: null
+    to: null
+    before: []
+    after: [adjust_id, old_invoice_id, new_invoice_id, actor]
+    fr: FR-154
+  - action: invoice.bind_prompt  # FR-156 prompt; no CAS, a duplicate returns the same token (NFR-17)
+    object_type: invoice_bind_prompt
+    source: [wa, ui, system]
+    meaning: Asks "Inv N replaces M?" for one old/new pair; the prompt alone binds nothing.
+    from: null
+    to: null
+    before: []
+    after: [token, old_invoice_id, new_invoice_id]
+    fr: FR-156
