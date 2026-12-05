@@ -1,0 +1,426 @@
+# U2.53 Windows evidence, 2026-12-05T20:39:05Z
+WINDOWS-GAP: no Rust toolchain on the Windows host; the commands run in WSL2 launched from Windows PowerShell (powershell.exe -> wsl.exe), as in evidence/U2.51/windows.log (WSL2 counts as the Windows host).
+os: Microsoft Windows 11 Home Single Language Microsoft Windows NT 10.0.26300.0
+shell: Windows PowerShell 5.1.26100.10068
+PS> wsl.exe -e bash -lc /home/dipen/.toolaah-factory/tmp/229/u253/run.sh
+commit: cbe1ba9
+$ cargo test -p toolaah-core-bin -- wire_invoice
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+warning: unused dependency `toolaah-alloc`
+  --> crates/toolaah-core-bin/Cargo.toml:30:1
+   |
+30 | toolaah-alloc = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `toolaah-alloc`
+warning: unused dependency `toolaah-delivery`
+  --> crates/toolaah-core-bin/Cargo.toml:36:1
+   |
+36 | toolaah-delivery = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-delivery`
+warning: unused dependency `toolaah-do`
+  --> crates/toolaah-core-bin/Cargo.toml:32:1
+   |
+32 | toolaah-do = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-do`
+warning: unused dependency `toolaah-excess`
+  --> crates/toolaah-core-bin/Cargo.toml:31:1
+   |
+31 | toolaah-excess = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-excess`
+warning: unused dependency `toolaah-notes`
+  --> crates/toolaah-core-bin/Cargo.toml:40:1
+   |
+40 | toolaah-notes = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-notes`
+warning: unused dependency `toolaah-pricing`
+  --> crates/toolaah-core-bin/Cargo.toml:26:1
+   |
+26 | toolaah-pricing = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-pricing`
+warning: unused dependency `toolaah-stock`
+  --> crates/toolaah-core-bin/Cargo.toml:28:1
+   |
+28 | toolaah-stock = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-stock`
+warning: unused dependency `toolaah-trade`
+  --> crates/toolaah-core-bin/Cargo.toml:24:1
+   |
+24 | toolaah-trade = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-trade`
+warning: `toolaah-core-bin` (manifest) generated 8 warnings
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 15m 14s
+     Running unittests src/lib.rs (target/debug/build/toolaah-core-bin/cac5bb73a15f0bdf/out/toolaah_core_bin-cac5bb73a15f0bdf)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (target/debug/build/toolaah-core-bin/3362e380cebc2c11/out/toolaah_core_bin-3362e380cebc2c11)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/config.rs (target/debug/build/toolaah-core-bin/e987c42894388f21/out/config-e987c42894388f21)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.00s
+
+     Running tests/env_guard.rs (target/debug/build/toolaah-core-bin/b4db6a98a78c5fab/out/env_guard-b4db6a98a78c5fab)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/shutdown.rs (target/debug/build/toolaah-core-bin/2d33f926987549f8/out/shutdown-2d33f926987549f8)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+     Running tests/startup.rs (target/debug/build/toolaah-core-bin/58555b1576ba89a4/out/startup-58555b1576ba89a4)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.00s
+
+     Running tests/wire_admin.rs (target/debug/build/toolaah-core-bin/f1db866032d0df1b/out/wire_admin-f1db866032d0df1b)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s
+
+     Running tests/wire_booking_post.rs (target/debug/build/toolaah-core-bin/b3987a3c2921a4b0/out/wire_booking_post-b3987a3c2921a4b0)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 14 filtered out; finished in 0.00s
+
+     Running tests/wire_contacts.rs (target/debug/build/toolaah-core-bin/388de6bc263fa6fa/out/wire_contacts-388de6bc263fa6fa)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.00s
+
+     Running tests/wire_docs.rs (target/debug/build/toolaah-core-bin/162ca3aebf760b5d/out/wire_docs-162ca3aebf760b5d)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.00s
+
+     Running tests/wire_extra_short_settlement.rs (target/debug/build/toolaah-core-bin/04735f26c7229db0/out/wire_extra_short_settlement-04735f26c7229db0)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s
+
+     Running tests/wire_invoice.rs (target/debug/build/toolaah-core-bin/6104fb9a84a838e3/out/wire_invoice-6104fb9a84a838e3)
+
+running 10 tests
+test wire_invoice::wire_invoice_ingest_and_first_current_never_confirm ... ok
+test wire_invoice::wire_invoice_bind_prompt_returns_token_and_prompt_without_binding ... ok
+test wire_invoice::wire_invoice_confirm_without_token_is_rejected_before_any_call ... ok
+test wire_invoice::wire_invoice_replay_of_the_same_pair_returns_the_first_body ... ok
+test wire_invoice::wire_invoice_cas_miss_and_unique_violation_are_2019 ... ok
+test wire_invoice::wire_invoice_ui_and_wa_actors_reach_the_port_unchanged ... ok
+test wire_invoice::wire_invoice_token_for_another_pair_is_2023_with_no_write ... ok
+test wire_invoice::wire_invoice_stale_token_is_2023_with_no_write ... ok
+test wire_invoice::wire_invoice_wa_confirm_without_claim_is_2025 ... ok
+test wire_invoice::wire_invoice_bad_actors_get_4xx_and_no_port_call ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/wire_notes.rs (target/debug/build/toolaah-core-bin/fe5dd68be2f90fef/out/wire_notes-fe5dd68be2f90fef)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.00s
+
+     Running tests/wire_outbound.rs (target/debug/build/toolaah-core-bin/d2c55ea2d2948d41/out/wire_outbound-d2c55ea2d2948d41)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 14 filtered out; finished in 0.00s
+
+     Running tests/wire_pending_delivery.rs (target/debug/build/toolaah-core-bin/678833c0cf74ed4c/out/wire_pending_delivery-678833c0cf74ed4c)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+
+     Running tests/wire_query_escalate.rs (target/debug/build/toolaah-core-bin/eb02dcd337357b51/out/wire_query_escalate-eb02dcd337357b51)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.00s
+
+     Running tests/wire_read.rs (target/debug/build/toolaah-core-bin/afbefc919a9b83ae/out/wire_read-afbefc919a9b83ae)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.00s
+
+     Running tests/wire_stock_alloc.rs (target/debug/build/toolaah-core-bin/4cec9269cca65a6a/out/wire_stock_alloc-4cec9269cca65a6a)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.00s
+
+     Running tests/wire_trades.rs (target/debug/build/toolaah-core-bin/46cbaf743aca0160/out/wire_trades-46cbaf743aca0160)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.00s
+
+     Running tests/wire_wa.rs (target/debug/build/toolaah-core-bin/e9537682fa0b2067/out/wire_wa-e9537682fa0b2067)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.00s
+
+     Running tests/workers.rs (target/debug/build/toolaah-core-bin/85842610ed7193c7/out/workers-85842610ed7193c7)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 17 filtered out; finished in 0.00s
+
+   Doc-tests toolaah_core_bin
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+$ cargo test -p toolaah-core-bin -- wire_query_escalate
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+warning: unused dependency `toolaah-alloc`
+  --> crates/toolaah-core-bin/Cargo.toml:30:1
+   |
+30 | toolaah-alloc = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `toolaah-alloc`
+warning: unused dependency `toolaah-delivery`
+  --> crates/toolaah-core-bin/Cargo.toml:36:1
+   |
+36 | toolaah-delivery = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-delivery`
+warning: unused dependency `toolaah-do`
+  --> crates/toolaah-core-bin/Cargo.toml:32:1
+   |
+32 | toolaah-do = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-do`
+warning: unused dependency `toolaah-excess`
+  --> crates/toolaah-core-bin/Cargo.toml:31:1
+   |
+31 | toolaah-excess = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-excess`
+warning: unused dependency `toolaah-notes`
+  --> crates/toolaah-core-bin/Cargo.toml:40:1
+   |
+40 | toolaah-notes = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-notes`
+warning: unused dependency `toolaah-pricing`
+  --> crates/toolaah-core-bin/Cargo.toml:26:1
+   |
+26 | toolaah-pricing = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-pricing`
+warning: unused dependency `toolaah-stock`
+  --> crates/toolaah-core-bin/Cargo.toml:28:1
+   |
+28 | toolaah-stock = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-stock`
+warning: unused dependency `toolaah-trade`
+  --> crates/toolaah-core-bin/Cargo.toml:24:1
+   |
+24 | toolaah-trade = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-trade`
+warning: `toolaah-core-bin` (manifest) generated 8 warnings
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 54s
+     Running unittests src/lib.rs (target/debug/build/toolaah-core-bin/cac5bb73a15f0bdf/out/toolaah_core_bin-cac5bb73a15f0bdf)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (target/debug/build/toolaah-core-bin/3362e380cebc2c11/out/toolaah_core_bin-3362e380cebc2c11)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/config.rs (target/debug/build/toolaah-core-bin/e987c42894388f21/out/config-e987c42894388f21)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.00s
+
+     Running tests/env_guard.rs (target/debug/build/toolaah-core-bin/b4db6a98a78c5fab/out/env_guard-b4db6a98a78c5fab)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/shutdown.rs (target/debug/build/toolaah-core-bin/2d33f926987549f8/out/shutdown-2d33f926987549f8)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+     Running tests/startup.rs (target/debug/build/toolaah-core-bin/58555b1576ba89a4/out/startup-58555b1576ba89a4)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.00s
+
+     Running tests/wire_admin.rs (target/debug/build/toolaah-core-bin/f1db866032d0df1b/out/wire_admin-f1db866032d0df1b)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s
+
+     Running tests/wire_booking_post.rs (target/debug/build/toolaah-core-bin/b3987a3c2921a4b0/out/wire_booking_post-b3987a3c2921a4b0)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 14 filtered out; finished in 0.00s
+
+     Running tests/wire_contacts.rs (target/debug/build/toolaah-core-bin/388de6bc263fa6fa/out/wire_contacts-388de6bc263fa6fa)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.00s
+
+     Running tests/wire_docs.rs (target/debug/build/toolaah-core-bin/162ca3aebf760b5d/out/wire_docs-162ca3aebf760b5d)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.00s
+
+     Running tests/wire_extra_short_settlement.rs (target/debug/build/toolaah-core-bin/04735f26c7229db0/out/wire_extra_short_settlement-04735f26c7229db0)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s
+
+     Running tests/wire_invoice.rs (target/debug/build/toolaah-core-bin/6104fb9a84a838e3/out/wire_invoice-6104fb9a84a838e3)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.00s
+
+     Running tests/wire_notes.rs (target/debug/build/toolaah-core-bin/fe5dd68be2f90fef/out/wire_notes-fe5dd68be2f90fef)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.00s
+
+     Running tests/wire_outbound.rs (target/debug/build/toolaah-core-bin/d2c55ea2d2948d41/out/wire_outbound-d2c55ea2d2948d41)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 14 filtered out; finished in 0.00s
+
+     Running tests/wire_pending_delivery.rs (target/debug/build/toolaah-core-bin/678833c0cf74ed4c/out/wire_pending_delivery-678833c0cf74ed4c)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+
+     Running tests/wire_query_escalate.rs (target/debug/build/toolaah-core-bin/eb02dcd337357b51/out/wire_query_escalate-eb02dcd337357b51)
+
+running 7 tests
+test wire_query_escalate::wire_query_escalate_banners_are_listed ... ok
+test wire_query_escalate::wire_query_escalate_escalates_and_replays_the_first_result ... ok
+test wire_query_escalate::wire_query_escalate_has_no_resend_route ... ok
+test wire_query_escalate::wire_query_escalate_not_open_is_2021 ... ok
+test wire_query_escalate::wire_query_escalate_ui_and_wa_actors_reach_the_port_unchanged ... ok
+test wire_query_escalate::wire_query_escalate_dest_jid_write ... ok
+test wire_query_escalate::wire_query_escalate_bad_actors_get_4xx_and_no_port_call ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/wire_read.rs (target/debug/build/toolaah-core-bin/afbefc919a9b83ae/out/wire_read-afbefc919a9b83ae)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.00s
+
+     Running tests/wire_stock_alloc.rs (target/debug/build/toolaah-core-bin/4cec9269cca65a6a/out/wire_stock_alloc-4cec9269cca65a6a)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.00s
+
+     Running tests/wire_trades.rs (target/debug/build/toolaah-core-bin/46cbaf743aca0160/out/wire_trades-46cbaf743aca0160)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.00s
+
+     Running tests/wire_wa.rs (target/debug/build/toolaah-core-bin/e9537682fa0b2067/out/wire_wa-e9537682fa0b2067)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.00s
+
+     Running tests/workers.rs (target/debug/build/toolaah-core-bin/85842610ed7193c7/out/workers-85842610ed7193c7)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 17 filtered out; finished in 0.00s
+
+   Doc-tests toolaah_core_bin
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+$ cd toolaah-ui && npx vitest run tests/invoice_supersede tests/query_escalate
+
+ RUN  v5.1.2 /home/dipen/toolaah-wt/229-u2-53-m25-m32/toolaah-ui
+
+ ✓ tests/invoice_supersede/invoice_supersede.test.tsx (7 tests) 180ms
+ ✓ tests/query_escalate/query_escalate.test.tsx (13 tests) 302ms
+
+ Test Files  2 passed (2)
+      Tests  20 passed (20)
+   Start at  20:56:33
+   Duration  2.81s (environment 61%, tests 17%, import 16%, transform 6%, worker 1%)
+
