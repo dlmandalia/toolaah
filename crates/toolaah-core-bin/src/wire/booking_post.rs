@@ -6,8 +6,9 @@
 //!
 //! Each handler checks the request, then makes one call through the [`BookingPostApi`] seam;
 //! which state allows which action, the version CAS, F6 revalidation, audit and alert retirement
-//! stay in U2.47 (`toolaah_outbox::booking_post`). The three POSTs need `Idempotency-Key` and
-//! `X-Source`, else 422 / 1001 before any call; the version is the body `expected_version`.
+//! stay in U2.47 (`toolaah_outbox::booking_post`). The three POSTs need `Idempotency-Key`,
+//! `X-Source: ui` and a non-blank `X-Actor`, else 422 / 1001 before any call; the version is the
+//! body `expected_version`.
 //! Mark-sent without `seen_in_group: true` is 400 / 2016 with no call; the user is the `X-Actor`
 //! header, never a body field, and the time is the injected `Clock::now_utc`. `F6Conflict` is
 //! 200 `ACKED`. 2014-2016 are not in contracts/errors.toml yet, so their problem bodies are built
@@ -35,7 +36,7 @@ use toolaah_outbox::booking_post::{
     BookingPostError, BookingPostId, BookingPostStore, BpState, CODE_BULLION_PINNED,
     CODE_SEEN_REQUIRED, CODE_STATE,
 };
-use toolaah_ports::{Error, ErrorCode, FieldErr};
+use toolaah_ports::{Error, ErrorCode, FieldErr, Source};
 use toolaah_types::Version;
 
 use super::contacts::{invalid, object, write_ctx};
@@ -278,7 +279,11 @@ impl From<PostError> for Refusal {
             PostError::NotFound => return not_found(),
             PostError::Post(e) => e,
         };
-        let detail = e.to_string();
+        // A guard names an internal trigger or rule; the body gets a generic detail.
+        let detail = match e {
+            BookingPostError::Guard(_) => "booking guard tripped".to_owned(),
+            _ => e.to_string(),
+        };
         let err = match e {
             BookingPostError::State { .. }
             | BookingPostError::NotPresend
@@ -395,12 +400,28 @@ async fn alerts(State(api): State<Arc<dyn BookingPostApi>>) -> Result<Response, 
 }
 
 /// Write headers, the path id and the body of a clerk action; a non-integer id is 404 / 1003.
+/// Clerk actions are UI only and need a user for the FR-148 audit: any other `X-Source`, or a
+/// blank `X-Actor`, is 422 / 1001.
 fn action_input(
     headers: &HeaderMap,
     id: &str,
     body: &Bytes,
 ) -> Result<(String, BookingPostId, Map<String, Value>, Version), Refusal> {
     let ctx = write_ctx(headers, true)?;
+    if ctx.source != Source::Ui {
+        return Err(invalid(
+            "clerk actions are UI only",
+            vec![FieldErr::new("X-Source", "enum")],
+        )
+        .into());
+    }
+    if ctx.actor.trim().is_empty() {
+        return Err(invalid(
+            "X-Actor is required",
+            vec![FieldErr::new("X-Actor", "required")],
+        )
+        .into());
+    }
     let Ok(id) = id.parse() else {
         return Err(not_found());
     };
