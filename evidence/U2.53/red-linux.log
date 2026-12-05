@@ -1,0 +1,823 @@
+## U2.53 red run, Linux (WSL2), 2026-12-05T19:45:00Z, before the handlers and screens
+$ cargo test -p toolaah-core-bin -- wire_invoice
+warning: unused dependency `toolaah-alloc`
+  --> crates/toolaah-core-bin/Cargo.toml:30:1
+   |
+30 | toolaah-alloc = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `toolaah-alloc`
+warning: unused dependency `toolaah-delivery`
+  --> crates/toolaah-core-bin/Cargo.toml:36:1
+   |
+36 | toolaah-delivery = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-delivery`
+warning: unused dependency `toolaah-do`
+  --> crates/toolaah-core-bin/Cargo.toml:32:1
+   |
+32 | toolaah-do = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-do`
+warning: unused dependency `toolaah-excess`
+  --> crates/toolaah-core-bin/Cargo.toml:31:1
+   |
+31 | toolaah-excess = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-excess`
+warning: unused dependency `toolaah-notes`
+  --> crates/toolaah-core-bin/Cargo.toml:40:1
+   |
+40 | toolaah-notes = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-notes`
+warning: unused dependency `toolaah-pricing`
+  --> crates/toolaah-core-bin/Cargo.toml:26:1
+   |
+26 | toolaah-pricing = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-pricing`
+warning: unused dependency `toolaah-stock`
+  --> crates/toolaah-core-bin/Cargo.toml:28:1
+   |
+28 | toolaah-stock = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-stock`
+warning: unused dependency `toolaah-trade`
+  --> crates/toolaah-core-bin/Cargo.toml:24:1
+   |
+24 | toolaah-trade = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-trade`
+warning: `toolaah-core-bin` (manifest) generated 8 warnings
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.31s
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/398/debug/build/toolaah-core-bin/cac5bb73a15f0bdf/out/toolaah_core_bin-cac5bb73a15f0bdf)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (/home/dipen/.cargo-target/398/debug/build/toolaah-core-bin/3362e380cebc2c11/out/toolaah_core_bin-3362e380cebc2c11)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/config.rs (/home/dipen/.cargo-target/398/debug/build/toolaah-core-bin/e987c42894388f21/out/config-e987c42894388f21)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.00s
+
+     Running tests/env_guard.rs (/home/dipen/.cargo-target/398/debug/build/toolaah-core-bin/b4db6a98a78c5fab/out/env_guard-b4db6a98a78c5fab)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/shutdown.rs (/home/dipen/.cargo-target/398/debug/build/toolaah-core-bin/2d33f926987549f8/out/shutdown-2d33f926987549f8)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+     Running tests/startup.rs (/home/dipen/.cargo-target/398/debug/build/toolaah-core-bin/58555b1576ba89a4/out/startup-58555b1576ba89a4)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.00s
+
+     Running tests/wire_admin.rs (/home/dipen/.cargo-target/398/debug/build/toolaah-core-bin/f1db866032d0df1b/out/wire_admin-f1db866032d0df1b)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s
+
+     Running tests/wire_booking_post.rs (/home/dipen/.cargo-target/398/debug/build/toolaah-core-bin/b3987a3c2921a4b0/out/wire_booking_post-b3987a3c2921a4b0)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 14 filtered out; finished in 0.00s
+
+     Running tests/wire_contacts.rs (/home/dipen/.cargo-target/398/debug/build/toolaah-core-bin/388de6bc263fa6fa/out/wire_contacts-388de6bc263fa6fa)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.00s
+
+     Running tests/wire_docs.rs (/home/dipen/.cargo-target/398/debug/build/toolaah-core-bin/162ca3aebf760b5d/out/wire_docs-162ca3aebf760b5d)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.00s
+
+     Running tests/wire_extra_short_settlement.rs (/home/dipen/.cargo-target/398/debug/build/toolaah-core-bin/04735f26c7229db0/out/wire_extra_short_settlement-04735f26c7229db0)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s
+
+     Running tests/wire_invoice.rs (/home/dipen/.cargo-target/398/debug/build/toolaah-core-bin/6104fb9a84a838e3/out/wire_invoice-6104fb9a84a838e3)
+
+running 10 tests
+test wire_invoice::wire_invoice_confirm_without_token_is_rejected_before_any_call ... FAILED
+test wire_invoice::wire_invoice_wa_confirm_without_claim_is_2025 ... FAILED
+test wire_invoice::wire_invoice_token_for_another_pair_is_2023_with_no_write ... FAILED
+test wire_invoice::wire_invoice_cas_miss_and_unique_violation_are_2019 ... FAILED
+test wire_invoice::wire_invoice_ingest_and_first_current_never_confirm ... FAILED
+test wire_invoice::wire_invoice_ui_and_wa_actors_reach_the_port_unchanged ... FAILED
+test wire_invoice::wire_invoice_replay_of_the_same_pair_returns_the_first_body ... FAILED
+test wire_invoice::wire_invoice_bind_prompt_returns_token_and_prompt_without_binding ... FAILED
+test wire_invoice::wire_invoice_stale_token_is_2023_with_no_write ... FAILED
+test wire_invoice::wire_invoice_bad_actors_get_4xx_and_no_port_call ... FAILED
+
+failures:
+
+---- wire_invoice::wire_invoice_confirm_without_token_is_rejected_before_any_call stdout ----
+
+thread 'wire_invoice::wire_invoice_confirm_without_token_is_rejected_before_any_call' (4834) panicked at crates/toolaah-core-bin/tests/wire_invoice.rs:260:9:
+assertion `left == right` failed
+  left: 404
+ right: 422
+
+---- wire_invoice::wire_invoice_wa_confirm_without_claim_is_2025 stdout ----
+
+thread 'wire_invoice::wire_invoice_wa_confirm_without_claim_is_2025' (4840) panicked at crates/toolaah-core-bin/tests/wire_invoice.rs:25:5:
+MockApi::confirm: Expectation(<anything>) called 0 time(s) which is fewer than expected 1
+
+---- wire_invoice::wire_invoice_token_for_another_pair_is_2023_with_no_write stdout ----
+
+thread 'wire_invoice::wire_invoice_token_for_another_pair_is_2023_with_no_write' (4838) panicked at crates/toolaah-core-bin/tests/wire_invoice.rs:25:5:
+MockApi::token_pair: Expectation(<anything>) called 0 time(s) which is fewer than expected 2
+
+---- wire_invoice::wire_invoice_cas_miss_and_unique_violation_are_2019 stdout ----
+
+thread 'wire_invoice::wire_invoice_cas_miss_and_unique_violation_are_2019' (4833) panicked at crates/toolaah-core-bin/tests/wire_invoice.rs:25:5:
+MockApi::first_current: Expectation(<anything>) called 0 time(s) which is fewer than expected 1
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- wire_invoice::wire_invoice_ingest_and_first_current_never_confirm stdout ----
+
+thread 'wire_invoice::wire_invoice_ingest_and_first_current_never_confirm' (4835) panicked at crates/toolaah-core-bin/tests/wire_invoice.rs:25:5:
+MockApi::ingest: Expectation(<function>) called 0 time(s) which is fewer than expected 1
+
+---- wire_invoice::wire_invoice_ui_and_wa_actors_reach_the_port_unchanged stdout ----
+
+thread 'wire_invoice::wire_invoice_ui_and_wa_actors_reach_the_port_unchanged' (4839) panicked at crates/toolaah-core-bin/tests/wire_invoice.rs:25:5:
+MockApi::confirm: Expectation(<function>) called 0 time(s) which is fewer than expected 1
+
+---- wire_invoice::wire_invoice_replay_of_the_same_pair_returns_the_first_body stdout ----
+
+thread 'wire_invoice::wire_invoice_replay_of_the_same_pair_returns_the_first_body' (4836) panicked at crates/toolaah-core-bin/tests/wire_invoice.rs:25:5:
+MockApi::token_pair: Expectation(<anything>) called 0 time(s) which is fewer than expected 2
+
+---- wire_invoice::wire_invoice_bind_prompt_returns_token_and_prompt_without_binding stdout ----
+
+thread 'wire_invoice::wire_invoice_bind_prompt_returns_token_and_prompt_without_binding' (4832) panicked at crates/toolaah-core-bin/tests/wire_invoice.rs:25:5:
+MockApi::bind_prompt: Expectation(<function>) called 0 time(s) which is fewer than expected 2
+
+---- wire_invoice::wire_invoice_stale_token_is_2023_with_no_write stdout ----
+
+thread 'wire_invoice::wire_invoice_stale_token_is_2023_with_no_write' (4837) panicked at crates/toolaah-core-bin/tests/wire_invoice.rs:25:5:
+MockApi::token_pair: Expectation(<function>) called 0 time(s) which is fewer than expected 1
+
+---- wire_invoice::wire_invoice_bad_actors_get_4xx_and_no_port_call stdout ----
+
+thread 'wire_invoice::wire_invoice_bad_actors_get_4xx_and_no_port_call' (4831) panicked at crates/toolaah-core-bin/tests/wire_invoice.rs:407:9:
+assertion `left == right` failed: WA actor on the UI confirm
+  left: 404
+ right: 422
+
+
+failures:
+    wire_invoice::wire_invoice_bad_actors_get_4xx_and_no_port_call
+    wire_invoice::wire_invoice_bind_prompt_returns_token_and_prompt_without_binding
+    wire_invoice::wire_invoice_cas_miss_and_unique_violation_are_2019
+    wire_invoice::wire_invoice_confirm_without_token_is_rejected_before_any_call
+    wire_invoice::wire_invoice_ingest_and_first_current_never_confirm
+    wire_invoice::wire_invoice_replay_of_the_same_pair_returns_the_first_body
+    wire_invoice::wire_invoice_stale_token_is_2023_with_no_write
+    wire_invoice::wire_invoice_token_for_another_pair_is_2023_with_no_write
+    wire_invoice::wire_invoice_ui_and_wa_actors_reach_the_port_unchanged
+    wire_invoice::wire_invoice_wa_confirm_without_claim_is_2025
+
+test result: FAILED. 0 passed; 10 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `-p toolaah-core-bin --test wire_invoice`
+$ cargo test -p toolaah-core-bin -- wire_query_escalate
+warning: unused dependency `toolaah-alloc`
+  --> crates/toolaah-core-bin/Cargo.toml:30:1
+   |
+30 | toolaah-alloc = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `toolaah-alloc`
+warning: unused dependency `toolaah-delivery`
+  --> crates/toolaah-core-bin/Cargo.toml:36:1
+   |
+36 | toolaah-delivery = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-delivery`
+warning: unused dependency `toolaah-do`
+  --> crates/toolaah-core-bin/Cargo.toml:32:1
+   |
+32 | toolaah-do = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-do`
+warning: unused dependency `toolaah-excess`
+  --> crates/toolaah-core-bin/Cargo.toml:31:1
+   |
+31 | toolaah-excess = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-excess`
+warning: unused dependency `toolaah-notes`
+  --> crates/toolaah-core-bin/Cargo.toml:40:1
+   |
+40 | toolaah-notes = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-notes`
+warning: unused dependency `toolaah-pricing`
+  --> crates/toolaah-core-bin/Cargo.toml:26:1
+   |
+26 | toolaah-pricing = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-pricing`
+warning: unused dependency `toolaah-stock`
+  --> crates/toolaah-core-bin/Cargo.toml:28:1
+   |
+28 | toolaah-stock = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-stock`
+warning: unused dependency `toolaah-trade`
+  --> crates/toolaah-core-bin/Cargo.toml:24:1
+   |
+24 | toolaah-trade = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-trade`
+warning: `toolaah-core-bin` (manifest) generated 8 warnings
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.37s
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/398/debug/build/toolaah-core-bin/cac5bb73a15f0bdf/out/toolaah_core_bin-cac5bb73a15f0bdf)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (/home/dipen/.cargo-target/398/debug/build/toolaah-core-bin/3362e380cebc2c11/out/toolaah_core_bin-3362e380cebc2c11)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/config.rs (/home/dipen/.cargo-target/398/debug/build/toolaah-core-bin/e987c42894388f21/out/config-e987c42894388f21)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.00s
+
+     Running tests/env_guard.rs (/home/dipen/.cargo-target/398/debug/build/toolaah-core-bin/b4db6a98a78c5fab/out/env_guard-b4db6a98a78c5fab)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/shutdown.rs (/home/dipen/.cargo-target/398/debug/build/toolaah-core-bin/2d33f926987549f8/out/shutdown-2d33f926987549f8)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+     Running tests/startup.rs (/home/dipen/.cargo-target/398/debug/build/toolaah-core-bin/58555b1576ba89a4/out/startup-58555b1576ba89a4)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.00s
+
+     Running tests/wire_admin.rs (/home/dipen/.cargo-target/398/debug/build/toolaah-core-bin/f1db866032d0df1b/out/wire_admin-f1db866032d0df1b)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s
+
+     Running tests/wire_booking_post.rs (/home/dipen/.cargo-target/398/debug/build/toolaah-core-bin/b3987a3c2921a4b0/out/wire_booking_post-b3987a3c2921a4b0)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 14 filtered out; finished in 0.00s
+
+     Running tests/wire_contacts.rs (/home/dipen/.cargo-target/398/debug/build/toolaah-core-bin/388de6bc263fa6fa/out/wire_contacts-388de6bc263fa6fa)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.00s
+
+     Running tests/wire_docs.rs (/home/dipen/.cargo-target/398/debug/build/toolaah-core-bin/162ca3aebf760b5d/out/wire_docs-162ca3aebf760b5d)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.00s
+
+     Running tests/wire_extra_short_settlement.rs (/home/dipen/.cargo-target/398/debug/build/toolaah-core-bin/04735f26c7229db0/out/wire_extra_short_settlement-04735f26c7229db0)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s
+
+     Running tests/wire_invoice.rs (/home/dipen/.cargo-target/398/debug/build/toolaah-core-bin/6104fb9a84a838e3/out/wire_invoice-6104fb9a84a838e3)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.00s
+
+     Running tests/wire_notes.rs (/home/dipen/.cargo-target/398/debug/build/toolaah-core-bin/fe5dd68be2f90fef/out/wire_notes-fe5dd68be2f90fef)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.00s
+
+     Running tests/wire_outbound.rs (/home/dipen/.cargo-target/398/debug/build/toolaah-core-bin/d2c55ea2d2948d41/out/wire_outbound-d2c55ea2d2948d41)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 14 filtered out; finished in 0.00s
+
+     Running tests/wire_pending_delivery.rs (/home/dipen/.cargo-target/398/debug/build/toolaah-core-bin/678833c0cf74ed4c/out/wire_pending_delivery-678833c0cf74ed4c)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+
+     Running tests/wire_query_escalate.rs (/home/dipen/.cargo-target/398/debug/build/toolaah-core-bin/eb02dcd337357b51/out/wire_query_escalate-eb02dcd337357b51)
+
+running 7 tests
+test wire_query_escalate::wire_query_escalate_has_no_resend_route ... ok
+test wire_query_escalate::wire_query_escalate_bad_actors_get_4xx_and_no_port_call ... FAILED
+test wire_query_escalate::wire_query_escalate_dest_jid_write ... FAILED
+test wire_query_escalate::wire_query_escalate_escalates_and_replays_the_first_result ... FAILED
+test wire_query_escalate::wire_query_escalate_banners_are_listed ... FAILED
+test wire_query_escalate::wire_query_escalate_ui_and_wa_actors_reach_the_port_unchanged ... FAILED
+test wire_query_escalate::wire_query_escalate_not_open_is_2021 ... FAILED
+
+failures:
+
+---- wire_query_escalate::wire_query_escalate_bad_actors_get_4xx_and_no_port_call stdout ----
+
+thread 'wire_query_escalate::wire_query_escalate_bad_actors_get_4xx_and_no_port_call' (4912) panicked at crates/toolaah-core-bin/tests/wire_query_escalate.rs:223:13:
+assertion `left == right` failed: missing
+  left: 404
+ right: 422
+
+---- wire_query_escalate::wire_query_escalate_dest_jid_write stdout ----
+
+thread 'wire_query_escalate::wire_query_escalate_dest_jid_write' (4914) panicked at crates/toolaah-core-bin/tests/wire_query_escalate.rs:24:5:
+MockApi::put_dest_jid: Expectation(<function>) called 0 time(s) which is fewer than expected 1
+
+---- wire_query_escalate::wire_query_escalate_escalates_and_replays_the_first_result stdout ----
+
+thread 'wire_query_escalate::wire_query_escalate_escalates_and_replays_the_first_result' (4915) panicked at crates/toolaah-core-bin/tests/wire_query_escalate.rs:24:5:
+MockApi::escalate: Expectation(<function>) called 0 time(s) which is fewer than expected 2
+
+---- wire_query_escalate::wire_query_escalate_banners_are_listed stdout ----
+
+thread 'wire_query_escalate::wire_query_escalate_banners_are_listed' (4913) panicked at crates/toolaah-core-bin/tests/wire_query_escalate.rs:24:5:
+MockApi::banners: Expectation(<function>) called 0 time(s) which is fewer than expected 1
+
+---- wire_query_escalate::wire_query_escalate_ui_and_wa_actors_reach_the_port_unchanged stdout ----
+
+thread 'wire_query_escalate::wire_query_escalate_ui_and_wa_actors_reach_the_port_unchanged' (4918) panicked at crates/toolaah-core-bin/tests/wire_query_escalate.rs:24:5:
+MockApi::escalate: Expectation(<function>) called 0 time(s) which is fewer than expected 1
+
+---- wire_query_escalate::wire_query_escalate_not_open_is_2021 stdout ----
+
+thread 'wire_query_escalate::wire_query_escalate_not_open_is_2021' (4917) panicked at crates/toolaah-core-bin/tests/wire_query_escalate.rs:24:5:
+MockApi::escalate: Expectation(<anything>) called 0 time(s) which is fewer than expected 1
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    wire_query_escalate::wire_query_escalate_bad_actors_get_4xx_and_no_port_call
+    wire_query_escalate::wire_query_escalate_banners_are_listed
+    wire_query_escalate::wire_query_escalate_dest_jid_write
+    wire_query_escalate::wire_query_escalate_escalates_and_replays_the_first_result
+    wire_query_escalate::wire_query_escalate_not_open_is_2021
+    wire_query_escalate::wire_query_escalate_ui_and_wa_actors_reach_the_port_unchanged
+
+test result: FAILED. 1 passed; 6 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `-p toolaah-core-bin --test wire_query_escalate`
+$ (cd toolaah-ui && npx vitest run tests/invoice_supersede tests/query_escalate)
+
+ RUN  v5.1.2 /home/dipen/toolaah-wt/229-u2-53-m25-m32/toolaah-ui
+
+ ❯ tests/invoice_supersede/invoice_supersede.test.tsx (7 tests | 7 failed) 134ms
+   ❯ FR-156 prompt and token, no auto-bind (4)
+     × shows the prompt and confirms only on the Supersede click, with the prompt token, pair, versions and actor 60ms
+     × never confirms on render, on prompt load or on a timer 16ms
+     × offers no Supersede button until the prompt and its token have loaded 27ms
+     × sends one confirm per click while a confirm is in flight 7ms
+   ❯ stale or mismatched token 2023 (3)
+     × shows the out-of-date message and does not retry 10ms
+     × shows other problems through the error union 6ms
+     × keeps the confirmed result on screen 4ms
+ ❯ tests/query_escalate/query_escalate.test.tsx (13 tests | 11 failed) 142ms
+   ❯ escalate button (6)
+     × calls escalate exactly once per click, with the actor 62ms
+     × sends one escalate while one is in flight 12ms
+     × shows a replayed result as the same banner, not a new one 11ms
+     × shows 2021 QUERY_ESCALATE_STATE through the error union and does not retry 5ms
+   ❯ banners listed (3)
+     × shows each banner from GET /v1/banners 6ms
+     × pages on with the cursor 4ms
+     × says so when the banners cannot be read 5ms
+   ❯ no resend control for this kind (4)
+     × WA HELD: the banner shows and nothing offers a resend 3ms
+     × WA UNKNOWN: the banner shows and nothing offers a resend 2ms
+     × WA DONE: the banner shows and nothing offers a resend 2ms
+     × offers no resend in the error, network and not-open states 2ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 18 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/invoice_supersede/invoice_supersede.test.tsx > FR-156 prompt and token, no auto-bind > shows the prompt and confirms only on the Supersede click, with the prompt token, pair, versions and actor
+TestingLibraryElementError: Unable to find an element with the text: Inv 1043 replaces 1042?. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div />[39m
+[36m</body>[39m
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ tests/invoice_supersede/invoice_supersede.test.tsx:35:19
+     33|   it("shows the prompt and confirms only on the Supersede click, with …
+     34|     const client = await renderScreen();
+     35|     expect(screen.getByText("Inv 1043 replaces 1042?")).toBeTruthy();
+       |                   ^
+     36|     expect(client.createInvoiceBindPrompt).toHaveBeenCalledTimes(1);
+     37|     expect(client.createInvoiceBindPrompt.mock.calls[0][0].path).toEqu…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/16]⎯
+
+ FAIL  tests/invoice_supersede/invoice_supersede.test.tsx > FR-156 prompt and token, no auto-bind > never confirms on render, on prompt load or on a timer
+TestingLibraryElementError: Unable to find an element with the text: Inv 1043 replaces 1042?. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div />[39m
+[36m</body>[39m
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ tests/invoice_supersede/invoice_supersede.test.tsx:59:19
+     57|     vi.useFakeTimers();
+     58|     const client = await renderScreen();
+     59|     expect(screen.getByText(PROMPT.prompt)).toBeTruthy();
+       |                   ^
+     60|     await act(async () => {
+     61|       await vi.advanceTimersByTimeAsync(10 * 60_000);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/16]⎯
+
+ FAIL  tests/invoice_supersede/invoice_supersede.test.tsx > FR-156 prompt and token, no auto-bind > offers no Supersede button until the prompt and its token have loaded
+TestingLibraryElementError: Unable to find an accessible element with the role "alert"
+
+There are no accessible roles. But there might be some inaccessible roles. If you wish to access them, then set the `hidden` option to `true`. Learn more about this here: https://testing-library.com/docs/dom-testing-library/api-queries#byrole
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div />[39m
+[36m</body>[39m
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ tests/invoice_supersede/invoice_supersede.test.tsx:70:19
+     68|     await renderScreen(client);
+     69|     expect(screen.queryByRole("button", { name: "Supersede" })).toBeNu…
+     70|     expect(screen.getByRole("alert").textContent).toContain("Server er…
+       |                   ^
+     71|     expect(client.confirmInvoiceSupersede).toHaveBeenCalledTimes(0);
+     72|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/16]⎯
+
+ FAIL  tests/invoice_supersede/invoice_supersede.test.tsx > FR-156 prompt and token, no auto-bind > sends one confirm per click while a confirm is in flight
+TestingLibraryElementError: Unable to find an accessible element with the role "button" and name "Supersede"
+
+There are no accessible roles. But there might be some inaccessible roles. If you wish to access them, then set the `hidden` option to `true`. Learn more about this here: https://testing-library.com/docs/dom-testing-library/api-queries#byrole
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div />[39m
+[36m</body>[39m
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ supersede tests/invoice_supersede/invoice_supersede.test.tsx:23:17
+     21|
+     22| function supersede(): HTMLButtonElement {
+     23|   return screen.getByRole("button", { name: "Supersede" }) as HTMLButt…
+       |                 ^
+     24| }
+     25|
+ ❯ tests/invoice_supersede/invoice_supersede.test.tsx:77:23
+ ❯ node_modules/@testing-library/react/dist/act-compat.js:47:24
+ ❯ process.env.NODE_ENV.exports.act node_modules/react/cjs/react.development.js:890:22
+ ❯ node_modules/@testing-library/react/dist/act-compat.js:46:25
+ ❯ tests/invoice_supersede/invoice_supersede.test.tsx:76:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/16]⎯
+
+ FAIL  tests/invoice_supersede/invoice_supersede.test.tsx > stale or mismatched token 2023 > shows the out-of-date message and does not retry
+TestingLibraryElementError: Unable to find an accessible element with the role "button" and name "Supersede"
+
+There are no accessible roles. But there might be some inaccessible roles. If you wish to access them, then set the `hidden` option to `true`. Learn more about this here: https://testing-library.com/docs/dom-testing-library/api-queries#byrole
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div />[39m
+[36m</body>[39m
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ supersede tests/invoice_supersede/invoice_supersede.test.tsx:23:17
+     21|
+     22| function supersede(): HTMLButtonElement {
+     23|   return screen.getByRole("button", { name: "Supersede" }) as HTMLButt…
+       |                 ^
+     24| }
+     25|
+ ❯ tests/invoice_supersede/invoice_supersede.test.tsx:88:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/16]⎯
+
+ FAIL  tests/invoice_supersede/invoice_supersede.test.tsx > stale or mismatched token 2023 > shows other problems through the error union
+TestingLibraryElementError: Unable to find an accessible element with the role "button" and name "Supersede"
+
+There are no accessible roles. But there might be some inaccessible roles. If you wish to access them, then set the `hidden` option to `true`. Learn more about this here: https://testing-library.com/docs/dom-testing-library/api-queries#byrole
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div />[39m
+[36m</body>[39m
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ supersede tests/invoice_supersede/invoice_supersede.test.tsx:23:17
+     21|
+     22| function supersede(): HTMLButtonElement {
+     23|   return screen.getByRole("button", { name: "Supersede" }) as HTMLButt…
+       |                 ^
+     24| }
+     25|
+ ❯ tests/invoice_supersede/invoice_supersede.test.tsx:100:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/16]⎯
+
+ FAIL  tests/invoice_supersede/invoice_supersede.test.tsx > stale or mismatched token 2023 > keeps the confirmed result on screen
+TestingLibraryElementError: Unable to find an accessible element with the role "button" and name "Supersede"
+
+There are no accessible roles. But there might be some inaccessible roles. If you wish to access them, then set the `hidden` option to `true`. Learn more about this here: https://testing-library.com/docs/dom-testing-library/api-queries#byrole
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div />[39m
+[36m</body>[39m
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ supersede tests/invoice_supersede/invoice_supersede.test.tsx:23:17
+     21|
+     22| function supersede(): HTMLButtonElement {
+     23|   return screen.getByRole("button", { name: "Supersede" }) as HTMLButt…
+       |                 ^
+     24| }
+     25|
+ ❯ tests/invoice_supersede/invoice_supersede.test.tsx:110:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/16]⎯
+
+ FAIL  tests/query_escalate/query_escalate.test.tsx > escalate button > calls escalate exactly once per click, with the actor
+TestingLibraryElementError: Unable to find an accessible element with the role "button" and name "Escalate"
+
+There are no accessible roles. But there might be some inaccessible roles. If you wish to access them, then set the `hidden` option to `true`. Learn more about this here: https://testing-library.com/docs/dom-testing-library/api-queries#byrole
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div />[39m
+[36m</body>[39m
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ escalate tests/query_escalate/query_escalate.test.tsx:21:17
+     19|
+     20| function escalate(): HTMLButtonElement {
+     21|   return screen.getByRole("button", { name: "Escalate" }) as HTMLButto…
+       |                 ^
+     22| }
+     23|
+ ❯ tests/query_escalate/query_escalate.test.tsx:46:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/16]⎯
+
+ FAIL  tests/query_escalate/query_escalate.test.tsx > escalate button > sends one escalate while one is in flight
+TestingLibraryElementError: Unable to find an accessible element with the role "button" and name "Escalate"
+
+There are no accessible roles. But there might be some inaccessible roles. If you wish to access them, then set the `hidden` option to `true`. Learn more about this here: https://testing-library.com/docs/dom-testing-library/api-queries#byrole
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div />[39m
+[36m</body>[39m
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ escalate tests/query_escalate/query_escalate.test.tsx:21:17
+     19|
+     20| function escalate(): HTMLButtonElement {
+     21|   return screen.getByRole("button", { name: "Escalate" }) as HTMLButto…
+       |                 ^
+     22| }
+     23|
+ ❯ tests/query_escalate/query_escalate.test.tsx:69:23
+ ❯ node_modules/@testing-library/react/dist/act-compat.js:47:24
+ ❯ process.env.NODE_ENV.exports.act node_modules/react/cjs/react.development.js:890:22
+ ❯ node_modules/@testing-library/react/dist/act-compat.js:46:25
+ ❯ tests/query_escalate/query_escalate.test.tsx:68:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/16]⎯
+
+ FAIL  tests/query_escalate/query_escalate.test.tsx > escalate button > shows a replayed result as the same banner, not a new one
+AssertionError: expected [] to have a length of 1 but got +0
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ tests/query_escalate/query_escalate.test.tsx:86:26
+     84|     const client = mockClient({ pages: [page([banner(7)]), page([banne…
+     85|     await renderScreen(client);
+     86|     expect(bannerRows()).toHaveLength(1);
+       |                          ^
+     87|     await click(escalate());
+     88|     expect(client.listBanners).toHaveBeenCalledTimes(2);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/16]⎯
+
+ FAIL  tests/query_escalate/query_escalate.test.tsx > escalate button > shows 2021 QUERY_ESCALATE_STATE through the error union and does not retry
+TestingLibraryElementError: Unable to find an accessible element with the role "button" and name "Escalate"
+
+There are no accessible roles. But there might be some inaccessible roles. If you wish to access them, then set the `hidden` option to `true`. Learn more about this here: https://testing-library.com/docs/dom-testing-library/api-queries#byrole
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div />[39m
+[36m</body>[39m
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ escalate tests/query_escalate/query_escalate.test.tsx:21:17
+     19|
+     20| function escalate(): HTMLButtonElement {
+     21|   return screen.getByRole("button", { name: "Escalate" }) as HTMLButto…
+       |                 ^
+     22| }
+     23|
+ ❯ tests/query_escalate/query_escalate.test.tsx:96:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/16]⎯
+
+ FAIL  tests/query_escalate/query_escalate.test.tsx > banners listed > shows each banner from GET /v1/banners
+AssertionError: expected "vi.fn()" to be called 1 times, but got 0 times
+ ❯ tests/query_escalate/query_escalate.test.tsx:109:32
+    107|   it("shows each banner from GET /v1/banners", async () => {
+    108|     const client = await renderScreen(mockClient({ pages: [page([banne…
+    109|     expect(client.listBanners).toHaveBeenCalledTimes(1);
+       |                                ^
+    110|     expect(client.listBanners.mock.calls[0][0]).toEqual({});
+    111|     const rows = bannerRows();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/16]⎯
+
+ FAIL  tests/query_escalate/query_escalate.test.tsx > banners listed > pages on with the cursor
+TestingLibraryElementError: Unable to find an accessible element with the role "button" and name "More banners"
+
+There are no accessible roles. But there might be some inaccessible roles. If you wish to access them, then set the `hidden` option to `true`. Learn more about this here: https://testing-library.com/docs/dom-testing-library/api-queries#byrole
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div />[39m
+[36m</body>[39m
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ tests/query_escalate/query_escalate.test.tsx:122:24
+    120|     const client = mockClient({ pages: [page([banner(7)], "c2"), page(…
+    121|     await renderScreen(client);
+    122|     await click(screen.getByRole("button", { name: "More banners" }));
+       |                        ^
+    123|     expect(client.listBanners.mock.calls[1][0]).toEqual({ cursor: "c2"…
+    124|     expect(bannerRows()).toHaveLength(2);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/16]⎯
+
+ FAIL  tests/query_escalate/query_escalate.test.tsx > banners listed > says so when the banners cannot be read
+TestingLibraryElementError: Unable to find an accessible element with the role "alert"
+
+There are no accessible roles. But there might be some inaccessible roles. If you wish to access them, then set the `hidden` option to `true`. Learn more about this here: https://testing-library.com/docs/dom-testing-library/api-queries#byrole
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div />[39m
+[36m</body>[39m
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ tests/query_escalate/query_escalate.test.tsx:130:19
+    128|   it("says so when the banners cannot be read", async () => {
+    129|     await renderScreen(mockClient({ pages: [refused(503, 3004, "BUSY")…
+    130|     expect(screen.getByRole("alert").textContent).toContain("Server bu…
+       |                   ^
+    131|   });
+    132| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/16]⎯
+
+ FAIL  tests/query_escalate/query_escalate.test.tsx > no resend control for this kind > WA HELD: the banner shows and nothing offers a resend
+ FAIL  tests/query_escalate/query_escalate.test.tsx > no resend control for this kind > WA UNKNOWN: the banner shows and nothing offers a resend
+ FAIL  tests/query_escalate/query_escalate.test.tsx > no resend control for this kind > WA DONE: the banner shows and nothing offers a resend
+AssertionError: expected [] to have a length of 1 but got +0
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ tests/query_escalate/query_escalate.test.tsx:140:26
+    138|     const client = mockClient({ pages: [page([row]), page([row])] });
+    139|     await renderScreen(client);
+    140|     expect(bannerRows()).toHaveLength(1);
+       |                          ^
+    141|     expect(bannerRows()[0].textContent).toContain("Query 7");
+    142|     expectNoResend();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/16]⎯
+
+ FAIL  tests/query_escalate/query_escalate.test.tsx > no resend control for this kind > offers no resend in the error, network and not-open states
+TestingLibraryElementError: Unable to find an accessible element with the role "button" and name "Escalate"
+
+There are no accessible roles. But there might be some inaccessible roles. If you wish to access them, then set the `hidden` option to `true`. Learn more about this here: https://testing-library.com/docs/dom-testing-library/api-queries#byrole
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div />[39m
+[36m</body>[39m
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ escalate tests/query_escalate/query_escalate.test.tsx:21:17
+     19|
+     20| function escalate(): HTMLButtonElement {
+     21|   return screen.getByRole("button", { name: "Escalate" }) as HTMLButto…
+       |                 ^
+     22| }
+     23|
+ ❯ tests/query_escalate/query_escalate.test.tsx:150:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/16]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  18 failed | 2 passed (20)
+   Start at  19:45:04
+   Duration  1.72s (environment 56%, import 23%, transform 11%, tests 10%, worker 1%)
+

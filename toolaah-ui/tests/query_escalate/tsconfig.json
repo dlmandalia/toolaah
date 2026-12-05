@@ -1,0 +1,4 @@
+{
+  "extends": "../../tsconfig.json",
+  "include": [".", "../../src/screens/query_escalate", "../../src/api/gen"]
+}
