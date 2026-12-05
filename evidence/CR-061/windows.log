@@ -1,0 +1,48 @@
+timestamp: 2026-12-05T22:31:35Z
+branch: factory/289-cr-061-f8-delivery
+base: origin/main 80697a2
+os: Microsoft Windows NT 10.0.26300.0 / PowerShell 5.1.26100.10068
+
+PS> where.exe cargo
+INFO: Could not find files for the given pattern(s).
+
+WINDOWS-GAP: the Windows host has no Rust toolchain. WSL2 counts as the Windows host, so the cargo runs below are in the WSL2 distro (6.6.87.2-microsoft-standard-WSL2); the file read is a real Windows PowerShell run on the Windows host.
+
+# Windows PowerShell reads contracts/sql/lock_order.txt (0-based indexes; no CR line endings)
+PS> $p='\\wsl.localhost\Ubuntu\home\dipen\toolaah-wt\289-cr-061-f8-delivery\contracts\sql\lock_order.txt'; $l=Get-Content $p; 'lines=' + $l.Count; 'allocation=' + [array]::IndexOf($l,'allocation'); 'delivery_net=' + [array]::IndexOf($l,'delivery_net'); 'excess_entry=' + [array]::IndexOf($l,'excess_entry'); 'crlf=' + ([IO.File]::ReadAllText($p).Contains("`r"))
+lines=23
+allocation=5
+delivery_net=6
+excess_entry=7
+crlf=False
+
+# WSL2: the four lock-order targets
+test db::lock_order::tests::check_lock_order_accepts_in_order ... ok
+test db::lock_order::tests::check_lock_order_rejects_out_of_order ... ok
+test db::lock_order::tests::lock_order_matches_contract_file ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.00s
+test canonical_list_keeps_w0_order ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.00s
+test booking_post_lint_lock_order::booking_post_lock_order_txt_is_read_from_contracts ... ok
+test booking_post_lint_lock_order::booking_post_lock_order_lint_side_table_and_unknown_table ... ok
+test booking_post_lint_lock_order::booking_post_lock_order_lint_rollback_to_savepoint_and_helpers ... ok
+test booking_post_lint_lock_order::booking_post_lock_order_lint_finds_sequences_a_b_d ... ok
+test booking_post_lint_lock_order::booking_post_lock_order_lint_passes_on_real_txn_files ... ok
+test booking_post_lint_lock_order::booking_post_lock_order_lint_fails_on_wrong_order_fixture ... ok
+test booking_post_lint_lock_order::booking_post_lock_order_lint_fails_when_one_arm_is_wrong ... ok
+test booking_post_lint_lock_order::booking_post_lock_order_lint_does_not_join_sibling_arms ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 49 filtered out; finished in 4.32s
+test lock_order::checker_rules ... ok
+test lock_order::f8_matches_lock_order_txt ... ok
+test lock_order::n1_msg_claim_before_outbox ... ok
+test lock_order::n1_outbox_then_claim_lint_fails ... ok
+test lock_order::n2_party_before_trade_lint_fails ... ok
+test lock_order::lock_order_lint_real_tree_passes has been running for over 60 seconds
+test lock_order::lock_order_lint_real_tree_passes ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 18 filtered out; finished in 178.28s
+exit=0
+
+# WSL2: bash /mnt/c/toolaah/factory/checks.sh
+test result lines: 240 ok, 0 FAILED
+toolaah checks passed
+exit=0

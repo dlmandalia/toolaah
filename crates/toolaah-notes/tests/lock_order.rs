@@ -684,5 +684,5 @@ fn canonical_list_keeps_w0_order() {
     }
     assert_eq!(LOCK_ORDER.first(), Some(&"msg_claim"));
     assert_eq!(LOCK_ORDER.last(), Some(&"ledger_head"));
-    assert_eq!(LOCK_ORDER.len(), 22);
+    assert_eq!(LOCK_ORDER.len(), 23);
 }
