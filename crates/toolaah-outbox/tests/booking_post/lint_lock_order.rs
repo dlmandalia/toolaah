@@ -788,7 +788,7 @@ fn strings(v: &[&str]) -> Vec<String> {
 #[test]
 fn booking_post_lock_order_txt_is_read_from_contracts() {
     let order = lock_order();
-    assert_eq!(order.len(), 22, "{order:?}");
+    assert_eq!(order.len(), 23, "{order:?}");
     assert_eq!(&order[..2], &strings(&["msg_claim", "booking_post"])[..]);
     assert_eq!(order.last().map(String::as_str), Some("ledger_head"));
 }

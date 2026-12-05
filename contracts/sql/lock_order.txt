@@ -4,6 +4,7 @@ trade
 receipt
 bar
 allocation
+delivery_net
 excess_entry
 doc
 doc_version
