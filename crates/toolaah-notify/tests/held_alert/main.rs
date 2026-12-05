@@ -1,7 +1,7 @@
 //! U2.47 `held_alert` tests: kind strings, insert-once raise, retire.
 
 use toolaah_notify::held_alert::{
-    raise, retire, HeldAlertKind, HeldAlertStore, MemHeldAlertStore, Raise,
+    HeldAlertKind, HeldAlertStore, MemHeldAlertStore, Raise, raise, retire,
 };
 use toolaah_ports::UtcTime;
 
@@ -18,7 +18,10 @@ fn held_alert_kind_strings() {
 #[test]
 fn held_alert_raise_then_repeat_is_already_raised() {
     let mut store = MemHeldAlertStore::default();
-    assert_eq!(raise(&mut store, 1, HeldAlertKind::Held, T0).unwrap(), Raise::Raised);
+    assert_eq!(
+        raise(&mut store, 1, HeldAlertKind::Held, T0).unwrap(),
+        Raise::Raised
+    );
     let before = store.clone();
     assert_eq!(
         raise(&mut store, 1, HeldAlertKind::Held, T1).unwrap(),
@@ -30,7 +33,10 @@ fn held_alert_raise_then_repeat_is_already_raised() {
         raise(&mut store, 1, HeldAlertKind::SendUnknown, T1).unwrap(),
         Raise::Raised
     );
-    assert_eq!(raise(&mut store, 2, HeldAlertKind::Held, T1).unwrap(), Raise::Raised);
+    assert_eq!(
+        raise(&mut store, 2, HeldAlertKind::Held, T1).unwrap(),
+        Raise::Raised
+    );
     assert_eq!(store.alerts.len(), 3);
 }
 

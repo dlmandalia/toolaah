@@ -76,7 +76,10 @@ fn has_word(text: &str, word: &str) -> bool {
     let ident = |ch: char| ch.is_alphanumeric() || ch == '_';
     text.match_indices(word).any(|(p, _)| {
         let before = text[..p].chars().next_back().is_none_or(|ch| !ident(ch));
-        let after = text[p + word.len()..].chars().next().is_none_or(|ch| !ident(ch));
+        let after = text[p + word.len()..]
+            .chars()
+            .next()
+            .is_none_or(|ch| !ident(ch));
         before && after
     })
 }
@@ -86,7 +89,8 @@ pub fn violations(rel: &str, src: &str) -> Vec<String> {
     let code = strip_comments(src);
     let compact: String = code.chars().filter(|c| !c.is_whitespace()).collect();
     let in_txn = rel.starts_with("src/booking_post/txn/");
-    let in_scope = rel.starts_with("src/booking_post/") || rel.starts_with("src/handoff/booking_post/");
+    let in_scope =
+        rel.starts_with("src/booking_post/") || rel.starts_with("src/handoff/booking_post/");
     let mut out = Vec::new();
     if in_txn {
         for name in DENY {
@@ -144,11 +148,15 @@ fn scope() -> Vec<(String, PathBuf)> {
 fn booking_post_net_io_lint_passes_on_real_tree() {
     let files = scope();
     assert!(
-        files.iter().any(|(r, _)| r == "src/booking_post/txn/ack_post.rs"),
+        files
+            .iter()
+            .any(|(r, _)| r == "src/booking_post/txn/ack_post.rs"),
         "{files:?}"
     );
     assert!(
-        files.iter().any(|(r, _)| r == "src/handoff/booking_post/mod.rs"),
+        files
+            .iter()
+            .any(|(r, _)| r == "src/handoff/booking_post/mod.rs"),
         "{files:?}"
     );
     let mut bad = Vec::new();
@@ -160,7 +168,8 @@ fn booking_post_net_io_lint_passes_on_real_tree() {
 
 #[test]
 fn booking_post_net_io_lint_fails_on_reqwest_fixture() {
-    let src = fs::read_to_string(manifest_dir().join("tests/booking_post/fixtures/net_io.rs")).unwrap();
+    let src =
+        fs::read_to_string(manifest_dir().join("tests/booking_post/fixtures/net_io.rs")).unwrap();
     let bad = violations("src/booking_post/txn/fixture.rs", &src);
     assert_eq!(bad.len(), 1, "{bad:?}");
     assert!(bad[0].contains("reqwest"), "{bad:?}");
@@ -168,9 +177,18 @@ fn booking_post_net_io_lint_fails_on_reqwest_fixture() {
 
 #[test]
 fn booking_post_net_io_lint_denies_each_name_and_ignores_comments() {
-    for name in ["hyper::Client", "tokio::net::TcpStream", "std :: net :: TcpStream", "GatedRow::deliver(row)", "bridge_send()"] {
+    for name in [
+        "hyper::Client",
+        "tokio::net::TcpStream",
+        "std :: net :: TcpStream",
+        "GatedRow::deliver(row)",
+        "bridge_send()",
+    ] {
         let src = format!("fn f() {{ let _ = {name}; }}");
-        assert!(!violations("src/booking_post/txn/x.rs", &src).is_empty(), "{name}");
+        assert!(
+            !violations("src/booking_post/txn/x.rs", &src).is_empty(),
+            "{name}"
+        );
     }
     let doc = "//! The bridge calls /ack; reqwest is never used here.\n/* hyper */ fn f() {}\n";
     assert!(violations("src/booking_post/txn/x.rs", doc).is_empty());

@@ -67,7 +67,10 @@ async fn booking_post_answer_same_with_f6_changed_again_stays_acked() {
     let fx = Fx::new();
     let (id, ask) = acked(&fx).await;
     let out = answer(&fx, id, ask, Answer::Same).await;
-    let AckOutcome::F6Conflict { ask_id: new_ask, .. } = out else {
+    let AckOutcome::F6Conflict {
+        ask_id: new_ask, ..
+    } = out
+    else {
         panic!("expected a new ask, got {out:?}");
     };
     assert_ne!(new_ask, ask);
@@ -87,7 +90,10 @@ async fn booking_post_answer_to_an_expired_ask_stays_acked() {
         row.state = AskState::Expired;
     });
     let out = answer(&fx, id, ask, Answer::Same).await;
-    let AckOutcome::F6Conflict { ask_id: new_ask, .. } = out else {
+    let AckOutcome::F6Conflict {
+        ask_id: new_ask, ..
+    } = out
+    else {
         panic!("an expired ask must not post: {out:?}");
     };
     assert_ne!(new_ask, ask);
@@ -103,7 +109,10 @@ async fn booking_post_answer_to_a_stale_ask_id_stays_acked_with_new_ask() {
     fx.store.set_f6_conflict(false);
     let stale = AskId::new(ask.get() + 1000);
     let out = answer(&fx, id, stale, Answer::Same).await;
-    let AckOutcome::F6Conflict { ask_id: new_ask, .. } = out else {
+    let AckOutcome::F6Conflict {
+        ask_id: new_ask, ..
+    } = out
+    else {
         panic!("a stale ask must not post: {out:?}");
     };
     assert_eq!(fx.bp(id).state, BpState::Acked);

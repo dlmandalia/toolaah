@@ -73,7 +73,11 @@ async fn booking_post_human_ack_without_conflict_posts_as_clerk() {
     assert_eq!(bp.seen_in_group, Some(true));
     assert_eq!(bp.ack_at, Some(fx.now()));
     assert_eq!(fx.store.snapshot().trades.len(), 1);
-    assert_eq!(fx.outbox(row).state, OutboxState::Unknown, "clerk ack leaves UNKNOWN");
+    assert_eq!(
+        fx.outbox(row).state,
+        OutboxState::Unknown,
+        "clerk ack leaves UNKNOWN"
+    );
 }
 
 #[tokio::test]
@@ -116,7 +120,12 @@ async fn booking_post_resend_while_sending_is_2014() {
     let (id, _) = fx.intent("k1").await;
     let before = fx.store.snapshot();
     let err = resend(&fx, id).await.unwrap_err();
-    assert_eq!(err, BookingPostError::State { cur: BpState::Sending });
+    assert_eq!(
+        err,
+        BookingPostError::State {
+            cur: BpState::Sending
+        }
+    );
     assert_eq!(err.code_num(), 2014);
     assert_eq!(fx.store.snapshot(), before);
 }
@@ -163,10 +172,11 @@ async fn booking_post_drop_from_send_unknown_retires_alerts() {
     let snap = fx.store.snapshot();
     assert_eq!(fx.bp(id).state, BpState::Dropped);
     assert!(snap.alerts.iter().all(|a| a.retired_at.is_some()));
-    assert!(snap
-        .outbox
-        .iter()
-        .all(|r| !matches!(r.state, OutboxState::New | OutboxState::Claimed)));
+    assert!(
+        snap.outbox
+            .iter()
+            .all(|r| !matches!(r.state, OutboxState::New | OutboxState::Claimed))
+    );
 }
 
 #[tokio::test]

@@ -91,14 +91,26 @@ async fn expire_row<S: BookingPostStore>(
         return Err(BookingPostError::State { cur: bp.state });
     }
     store
-        .cas(tx, bp.id, &[BpState::Sending], bp.version, BpPatch::to(BpState::SendUnknown))
+        .cas(
+            tx,
+            bp.id,
+            &[BpState::Sending],
+            bp.version,
+            BpPatch::to(BpState::SendUnknown),
+        )
         .await?
         .ok_or(BookingPostError::State { cur: bp.state })?;
     store
         .raise_alert(tx, bp.id, AlertKind::SendUnknown, now)
         .await?;
     let moved = store
-        .set_outbox(tx, row.id, &[OutboxState::Claimed], OutboxState::Unknown, None)
+        .set_outbox(
+            tx,
+            row.id,
+            &[OutboxState::Claimed],
+            OutboxState::Unknown,
+            None,
+        )
         .await?;
     if !moved {
         return Err(BookingPostError::Guard("bp_no_requeue"));
@@ -119,7 +131,10 @@ pub mod pg {
     use super::Unknown;
 
     /// `/unknown` in `tx`.
-    pub async fn unknown(tx: &mut Transaction<'_, Postgres>, req: Unknown) -> BpResult<BookingPostId> {
+    pub async fn unknown(
+        tx: &mut Transaction<'_, Postgres>,
+        req: Unknown,
+    ) -> BpResult<BookingPostId> {
         expire(tx, req.outbox_id, Some(req.attempt_no)).await
     }
 

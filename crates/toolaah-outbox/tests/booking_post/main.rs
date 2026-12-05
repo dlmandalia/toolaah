@@ -29,10 +29,10 @@ mod booking_post_allowlist;
 mod booking_post_ask_answer;
 #[path = "cas.rs"]
 mod booking_post_cas;
-#[path = "clerk.rs"]
-mod booking_post_clerk;
 #[path = "../handoff/booking_post/classify_fail.rs"]
 mod booking_post_classify_fail;
+#[path = "clerk.rs"]
+mod booking_post_clerk;
 #[path = "expiry.rs"]
 mod booking_post_expiry;
 #[path = "fail.rs"]
@@ -82,6 +82,12 @@ pub struct Fx {
     pub store: MemBookingPostStore,
 }
 
+impl Default for Fx {
+    fn default() -> Fx {
+        Fx::new()
+    }
+}
+
 impl Fx {
     pub fn new() -> Fx {
         let clock = FakeClock::new(T0);
@@ -115,7 +121,10 @@ impl Fx {
     /// Hands outbox row `id` out until now + 10 s, as the U2.44 handoff + lease do.
     pub fn hand(&self, id: OutboxId) {
         let until = self.now().checked_add(Duration::from_secs(10)).unwrap();
-        assert!(self.store.edit(|d| d.hand_out(id, until)), "row {id:?} not NEW");
+        assert!(
+            self.store.edit(|d| d.hand_out(id, until)),
+            "row {id:?} not NEW"
+        );
     }
 
     pub fn bp(&self, id: BookingPostId) -> BookingPost {

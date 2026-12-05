@@ -10,8 +10,8 @@ use toolaah_clock::Clock;
 use toolaah_types::{AskId, OutboxId, TradeId};
 
 use super::super::{
-    AckInfo, AckKind, BookingPost, BookingPostError, BookingPostId, BookingPostStore, BpPatch,
-    BpResult, BpState, OutboxState, ACKABLE,
+    ACKABLE, AckInfo, AckKind, BookingPost, BookingPostError, BookingPostId, BookingPostStore,
+    BpPatch, BpResult, BpState, OutboxState,
 };
 
 /// `POST /v1/wa/outbox/{id}/ack` (-api.md §1).
@@ -24,7 +24,10 @@ pub struct DeviceAck {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum AckOutcome {
     /// POSTED with its one trade.
-    Posted { id: BookingPostId, trade_id: TradeId },
+    Posted {
+        id: BookingPostId,
+        trade_id: TradeId,
+    },
     /// F6 or `dup_key` conflict: ACKED with a new OPEN ask; Ok-side (200).
     F6Conflict { id: BookingPostId, ask_id: AskId },
     /// Already POSTED/DROPPED, or the CAS lost: the first result, nothing written (NFR-17, L2).
@@ -229,11 +232,12 @@ pub mod pg {
 
     /// The NFR-17 first result.
     pub async fn replay(tx: &mut Transaction<'_, Postgres>, bp: &Locked) -> BpResult<AckOutcome> {
-        let trade: Option<(i64,)> = sqlx::query_as("SELECT id FROM trade WHERE booking_post_id = $1")
-            .bind(bp.id.get())
-            .fetch_optional(&mut **tx)
-            .await
-            .map_err(db)?;
+        let trade: Option<(i64,)> =
+            sqlx::query_as("SELECT id FROM trade WHERE booking_post_id = $1")
+                .bind(bp.id.get())
+                .fetch_optional(&mut **tx)
+                .await
+                .map_err(db)?;
         Ok(AckOutcome::Replay {
             id: bp.id,
             state: bp.state,

@@ -4,9 +4,9 @@
 
 use std::time::Duration;
 
+use toolaah_outbox::booking_post::BookingPostStore;
 use toolaah_outbox::booking_post::handoff::on_handed;
 use toolaah_outbox::booking_post::txn::classify_fail::lease_remaining_ms;
-use toolaah_outbox::booking_post::BookingPostStore;
 
 use super::Fx;
 
@@ -39,6 +39,9 @@ async fn booking_post_lease_of_a_row_not_claimed_is_2014() {
     let fx = Fx::new();
     let (_, row) = fx.intent("k1").await;
     let before = fx.store.snapshot();
-    assert_eq!(on_handed(&fx.store, row).await.unwrap_err().code_num(), 2014);
+    assert_eq!(
+        on_handed(&fx.store, row).await.unwrap_err().code_num(),
+        2014
+    );
     assert_eq!(fx.store.snapshot(), before);
 }

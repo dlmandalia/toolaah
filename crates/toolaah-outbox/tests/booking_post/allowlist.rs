@@ -1,7 +1,7 @@
 //! Allowlist (txn §1 case (b); T6 mirror): removing `fr60_bullion_jid` while a row is live is 2015.
 
 use toolaah_outbox::booking_post::txn::allowlist;
-use toolaah_outbox::booking_post::{BookingPostError, BULLION_JID};
+use toolaah_outbox::booking_post::{BULLION_JID, BookingPostError};
 
 use super::Fx;
 

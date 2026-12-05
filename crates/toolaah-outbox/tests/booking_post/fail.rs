@@ -18,7 +18,11 @@ fn fail(row: OutboxId, attempt_no: u32) -> Fail {
     }
 }
 
-async fn run(fx: &Fx, req: Fail, full: bool) -> Result<FailOutcome, toolaah_outbox::booking_post::BookingPostError> {
+async fn run(
+    fx: &Fx,
+    req: Fail,
+    full: bool,
+) -> Result<FailOutcome, toolaah_outbox::booking_post::BookingPostError> {
     let jitter = FixedJitter { full };
     in_tx!(fx.store, tx => retry::run(&fx.store, tx, &jitter, req))
 }
@@ -65,8 +69,13 @@ async fn three_presend_fails_back_off_then_hold() {
     for (n, (full, base)) in [(false, 1u64), (true, 2)].into_iter().enumerate() {
         fx.hand(row);
         let now = fx.now();
-        let out = run(&fx, fail(row, fx.bp(id).attempt_seq), full).await.unwrap();
-        let FailOutcome::Retrying { next, not_before, .. } = out else {
+        let out = run(&fx, fail(row, fx.bp(id).attempt_seq), full)
+            .await
+            .unwrap();
+        let FailOutcome::Retrying {
+            next, not_before, ..
+        } = out
+        else {
             panic!("fail {} should retry: {out:?}", n + 1);
         };
         let jitter = if full { 250 } else { 0 };
@@ -83,13 +92,18 @@ async fn three_presend_fails_back_off_then_hold() {
         row = next;
     }
     fx.hand(row);
-    let out = run(&fx, fail(row, fx.bp(id).attempt_seq), false).await.unwrap();
+    let out = run(&fx, fail(row, fx.bp(id).attempt_seq), false)
+        .await
+        .unwrap();
     assert_eq!(out, FailOutcome::Held { id, alerted: true });
     let bp = fx.bp(id);
     seqs.push(bp.attempt_seq);
     assert_eq!(bp.auto_attempts, 3);
     assert_eq!(bp.state, BpState::HeldUnposted);
-    assert!(seqs.windows(2).all(|w| w[0] <= w[1]), "attempt_seq {seqs:?}");
+    assert!(
+        seqs.windows(2).all(|w| w[0] <= w[1]),
+        "attempt_seq {seqs:?}"
+    );
     assert_eq!(seqs, vec![1, 2, 3, 3]);
     let snap = fx.store.snapshot();
     let held: Vec<_> = snap
@@ -112,7 +126,9 @@ async fn hold_still_happens_when_the_alert_insert_fails() {
     let (id, mut row) = fx.intent("k1").await;
     for _ in 0..2 {
         fx.hand(row);
-        let out = run(&fx, fail(row, fx.bp(id).attempt_seq), false).await.unwrap();
+        let out = run(&fx, fail(row, fx.bp(id).attempt_seq), false)
+            .await
+            .unwrap();
         let FailOutcome::Retrying { next, .. } = out else {
             panic!("should retry: {out:?}");
         };
@@ -120,10 +136,15 @@ async fn hold_still_happens_when_the_alert_insert_fails() {
     }
     fx.hand(row);
     fx.store.set_fail_alerts(true);
-    let out = run(&fx, fail(row, fx.bp(id).attempt_seq), false).await.unwrap();
+    let out = run(&fx, fail(row, fx.bp(id).attempt_seq), false)
+        .await
+        .unwrap();
     assert_eq!(out, FailOutcome::Held { id, alerted: false });
     assert_eq!(fx.bp(id).state, BpState::HeldUnposted);
     let snap = fx.store.snapshot();
     assert!(snap.alerts.is_empty());
-    assert!(snap.notes.is_empty(), "note rolled back with the alert savepoint");
+    assert!(
+        snap.notes.is_empty(),
+        "note rolled back with the alert savepoint"
+    );
 }

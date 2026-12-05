@@ -278,8 +278,8 @@ impl Parser<'_> {
     /// First index in `lo..hi` where `want` holds outside nested `()`/`[]` (and `{}` if `braces`).
     fn find0(&self, lo: usize, hi: usize, braces: bool, want: &dyn Fn(&Tok) -> bool) -> usize {
         let mut depth = 0i32;
-        for i in lo..hi {
-            let tok = &self.t[i].tok;
+        for (i, t) in self.t.iter().enumerate().take(hi).skip(lo) {
+            let tok = &t.tok;
             if depth == 0 && want(tok) {
                 return i;
             }
@@ -375,14 +375,13 @@ impl Parser<'_> {
                             j += 1;
                         }
                     }
-                    if self.is_punct(j, "(") {
-                        if let Some(T {
+                    if self.is_punct(j, "(")
+                        && let Some(T {
                             tok: Tok::Str(s),
                             line,
                         }) = self.t.get(j + 1)
-                        {
-                            out.push(Node::Sql(s.clone(), *line));
-                        }
+                    {
+                        out.push(Node::Sql(s.clone(), *line));
                     }
                     i = j;
                 }
@@ -421,7 +420,8 @@ impl Parser<'_> {
                     i = next;
                 }
                 Some("return") => {
-                    let end = self.find0(i + 1, hi, true, &|t| matches!(t, Tok::Punct(p) if p == ";"));
+                    let end =
+                        self.find0(i + 1, hi, true, &|t| matches!(t, Tok::Punct(p) if p == ";"));
                     out.extend(self.seq(i + 1, end));
                     out.push(Node::Return);
                     i = end;
@@ -435,7 +435,8 @@ impl Parser<'_> {
                     if self.is_punct(i + 1, "(")
                         && self.names.contains(name)
                         && !KEYWORDS.contains(&name)
-                        && !(i > 0 && (self.is_punct(i - 1, ".") || self.is_punct(i - 1, "::"))) =>
+                        && !(i > 0
+                            && (self.is_punct(i - 1, ".") || self.is_punct(i - 1, "::"))) =>
                 {
                     out.push(Node::Call(name.to_owned()));
                     i += 1;
@@ -486,7 +487,11 @@ impl Parser<'_> {
             if self.is_punct(start, "{") {
                 let (body, next) = self.block(start);
                 arms.push(body);
-                i = if self.is_punct(next, ",") { next + 1 } else { next };
+                i = if self.is_punct(next, ",") {
+                    next + 1
+                } else {
+                    next
+                };
             } else {
                 let end = self.find0(start, hi, true, &|t| matches!(t, Tok::Punct(p) if p == ","));
                 arms.push(self.seq(start, end));
@@ -537,7 +542,12 @@ fn classify(sql: &str) -> Option<Stmt> {
     }
     let after = |kw: &str| up.find(kw).map(|p| first_ident(&norm[p + kw.len()..]));
     if up.starts_with("SELECT ") || up.starts_with("WITH ") {
-        let locks = [" FOR UPDATE", " FOR SHARE", " FOR NO KEY UPDATE", " FOR KEY SHARE"];
+        let locks = [
+            " FOR UPDATE",
+            " FOR SHARE",
+            " FOR NO KEY UPDATE",
+            " FOR KEY SHARE",
+        ];
         if locks.iter().any(|l| up.contains(l)) {
             return after(" FROM ").map(Stmt::Table);
         }
@@ -555,7 +565,13 @@ fn classify(sql: &str) -> Option<Stmt> {
     None
 }
 
-fn walk(fns: &[FnDef], module: &[String], nodes: &[Node], paths: Vec<LPath>, depth: usize) -> Vec<LPath> {
+fn walk(
+    fns: &[FnDef],
+    module: &[String],
+    nodes: &[Node],
+    paths: Vec<LPath>,
+    depth: usize,
+) -> Vec<LPath> {
     let mut cur = paths;
     for node in nodes {
         let (done, live): (Vec<LPath>, Vec<LPath>) = cur.into_iter().partition(|p| p.done);
@@ -605,16 +621,20 @@ fn walk(fns: &[FnDef], module: &[String], nodes: &[Node], paths: Vec<LPath>, dep
             .chain(next)
             .filter(|p| seen.insert(p.clone()))
             .collect();
-        assert!(cur.len() <= MAX_PATHS, "path explosion in the lock-order lint");
+        assert!(
+            cur.len() <= MAX_PATHS,
+            "path explosion in the lock-order lint"
+        );
     }
     cur
 }
 
 /// The same-file fn `name` seen from `module`: same module first, then the closest parent.
 fn resolve<'a>(fns: &'a [FnDef], module: &[String], name: &str) -> Option<&'a FnDef> {
-    (0..=module.len())
-        .rev()
-        .find_map(|n| fns.iter().find(|f| f.name == name && f.module == module[..n]))
+    (0..=module.len()).rev().find_map(|n| {
+        fns.iter()
+            .find(|f| f.name == name && f.module == module[..n])
+    })
 }
 
 /// One linearized path of one fn.
@@ -700,7 +720,9 @@ fn check_path(label: &str, steps: &[(String, usize)], order: &[String]) -> Vec<S
     for (table, line) in steps {
         if SIDE_TABLES.contains(&table.as_str()) {
             if !bp_locked {
-                errors.push(format!("{label}:{line}: {table} before the booking_post lock"));
+                errors.push(format!(
+                    "{label}:{line}: {table} before the booking_post lock"
+                ));
             }
             continue;
         }
@@ -708,10 +730,10 @@ fn check_path(label: &str, steps: &[(String, usize)], order: &[String]) -> Vec<S
             errors.push(format!("{label}:{line}: {table} is not in lock_order.txt"));
             continue;
         };
-        if let Some((h, ht, hl)) = high {
-            if idx < h {
-                errors.push(format!("{label}:{line}: {table} after {ht} (line {hl})"));
-            }
+        if let Some((h, ht, hl)) = high
+            && idx < h
+        {
+            errors.push(format!("{label}:{line}: {table} after {ht} (line {hl})"));
         }
         if high.is_none_or(|(h, _, _)| idx >= h) {
             high = Some((idx, table, *line));
@@ -752,7 +774,9 @@ fn lint_file(path: &Path, order: &[String]) -> Report {
 
 fn fixture(name: &str) -> Report {
     lint_file(
-        &manifest_dir().join("tests/booking_post/fixtures").join(name),
+        &manifest_dir()
+            .join("tests/booking_post/fixtures")
+            .join(name),
         &lock_order(),
     )
 }
@@ -797,13 +821,22 @@ fn booking_post_lock_order_lint_finds_sequences_a_b_d() {
             .collect()
     };
     let ack = seqs("ack_post.rs");
-    let posted = strings(&["booking_post", "trade", "allocation", "series", "outbox", "ledger_head"]);
+    let posted = strings(&[
+        "booking_post",
+        "trade",
+        "allocation",
+        "series",
+        "outbox",
+        "ledger_head",
+    ]);
     let parked = strings(&["booking_post", "ask", "outbox", "ledger_head"]);
     assert!(ack.contains(&posted), "(a) POSTED path missing: {ack:?}");
     assert!(ack.contains(&parked), "(a) ACKED path missing: {ack:?}");
     let allow = seqs("allowlist.rs");
     assert!(
-        allow.iter().any(|p| p.starts_with(&strings(&["booking_post", "setting"]))),
+        allow
+            .iter()
+            .any(|p| p.starts_with(&strings(&["booking_post", "setting"]))),
         "(b) missing: {allow:?}"
     );
     let ask = seqs("ask_answer.rs");
@@ -815,7 +848,10 @@ fn booking_post_lock_order_lint_finds_sequences_a_b_d() {
 fn booking_post_lock_order_lint_fails_on_wrong_order_fixture() {
     let report = fixture("wrong_order.rs");
     assert!(
-        report.errors.iter().any(|e| e.contains("booking_post after trade")),
+        report
+            .errors
+            .iter()
+            .any(|e| e.contains("booking_post after trade")),
         "{:?}",
         report.errors
     );
@@ -832,7 +868,11 @@ fn booking_post_lock_order_lint_does_not_join_sibling_arms() {
 fn booking_post_lock_order_lint_fails_when_one_arm_is_wrong() {
     let report = fixture("one_arm_wrong.rs");
     assert_eq!(report.errors.len(), 1, "{:?}", report.errors);
-    assert!(report.errors[0].contains("trade after ask"), "{:?}", report.errors);
+    assert!(
+        report.errors[0].contains("trade after ask"),
+        "{:?}",
+        report.errors
+    );
 }
 
 #[test]
@@ -843,10 +883,24 @@ fn booking_post_lock_order_lint_side_table_and_unknown_table() {
         sqlx::query("UPDATE booking_post SET version = 2 WHERE id = 1");
     }"#;
     let report = lint_source("inline", early, &order);
-    assert!(report.errors.iter().any(|e| e.contains("before the booking_post lock")), "{:?}", report.errors);
+    assert!(
+        report
+            .errors
+            .iter()
+            .any(|e| e.contains("before the booking_post lock")),
+        "{:?}",
+        report.errors
+    );
     let unknown = r#"fn f() { sqlx::query("UPDATE event SET at = now()"); }"#;
     let report = lint_source("inline", unknown, &order);
-    assert!(report.errors.iter().any(|e| e.contains("not in lock_order.txt")), "{:?}", report.errors);
+    assert!(
+        report
+            .errors
+            .iter()
+            .any(|e| e.contains("not in lock_order.txt")),
+        "{:?}",
+        report.errors
+    );
 }
 
 #[test]
@@ -878,12 +932,23 @@ fn booking_post_lock_order_lint_rollback_to_savepoint_and_helpers() {
         .filter(|p| p.func == "f")
         .map(FnPath::tables)
         .collect();
-    assert!(seqs.contains(&strings(&["booking_post", "trade", "allocation", "ledger_head"])), "{seqs:?}");
+    assert!(
+        seqs.contains(&strings(&[
+            "booking_post",
+            "trade",
+            "allocation",
+            "ledger_head"
+        ])),
+        "{seqs:?}"
+    );
     assert!(seqs.contains(&strings(&["booking_post"])), "{seqs:?}");
     let no_rollback = src.replace(r#"sqlx::query("ROLLBACK TO SAVEPOINT post_trade");"#, "");
     let report = lint_source("inline", &no_rollback, &order);
     assert!(
-        report.errors.iter().any(|e| e.contains("booking_post after trade")),
+        report
+            .errors
+            .iter()
+            .any(|e| e.contains("booking_post after trade")),
         "{:?}",
         report.errors
     );

@@ -28,7 +28,10 @@ pub struct MarkSent {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ClerkOutcome {
     /// SENDING again with a new outbox row.
-    Resent { id: BookingPostId, outbox_id: OutboxId },
+    Resent {
+        id: BookingPostId,
+        outbox_id: OutboxId,
+    },
     /// DROPPED.
     Dropped { id: BookingPostId },
     /// Already POSTED/DROPPED: nothing written (NFR-17).
@@ -93,7 +96,10 @@ pub async fn resend<S: BookingPostStore>(
 ) -> BpResult<ClerkOutcome> {
     let bp = locked(store, tx, id).await?;
     if bp.state.is_final() {
-        return Ok(ClerkOutcome::NoOp { id, state: bp.state });
+        return Ok(ClerkOutcome::NoOp {
+            id,
+            state: bp.state,
+        });
     }
     check(&bp, &PARKED, expected_version)?;
     let mut patch = BpPatch::to(BpState::Sending);
@@ -130,16 +136,17 @@ pub async fn drop<S: BookingPostStore>(
 ) -> BpResult<ClerkOutcome> {
     let bp = locked(store, tx, id).await?;
     if bp.state.is_final() {
-        return Ok(ClerkOutcome::NoOp { id, state: bp.state });
+        return Ok(ClerkOutcome::NoOp {
+            id,
+            state: bp.state,
+        });
     }
     check(&bp, &PARKED, expected_version)?;
     store
         .cas(tx, id, &PARKED, bp.version, BpPatch::to(BpState::Dropped))
         .await?
         .ok_or(BookingPostError::State { cur: bp.state })?;
-    store
-        .retire_alerts(tx, id, store.clock_timestamp())
-        .await?;
+    store.retire_alerts(tx, id, store.clock_timestamp()).await?;
     store.retire_live(tx, &bp.idem_key, None).await?;
     store.ledger_head(tx).await?;
     Ok(ClerkOutcome::Dropped { id })
@@ -155,7 +162,7 @@ pub mod pg {
     use super::super::super::{AckInfo, AckKind, BookingPostError, BookingPostId, BpResult};
     use super::super::ack_post::{self, AckOutcome};
     use super::super::db;
-    use super::{ClerkOutcome, MarkSent, MARKABLE, PARKED};
+    use super::{ClerkOutcome, MARKABLE, MarkSent, PARKED};
 
     /// Mark-sent in `tx`; `at` is `Clock::now_utc`.
     pub async fn mark_sent(
@@ -194,7 +201,10 @@ pub mod pg {
     ) -> BpResult<ClerkOutcome> {
         let bp = ack_post::pg::lock(tx, id).await?;
         if bp.state.is_final() {
-            return Ok(ClerkOutcome::NoOp { id, state: bp.state });
+            return Ok(ClerkOutcome::NoOp {
+                id,
+                state: bp.state,
+            });
         }
         if !PARKED.contains(&bp.state) {
             return Err(BookingPostError::State { cur: bp.state });
@@ -248,7 +258,10 @@ pub mod pg {
     ) -> BpResult<ClerkOutcome> {
         let bp = ack_post::pg::lock(tx, id).await?;
         if bp.state.is_final() {
-            return Ok(ClerkOutcome::NoOp { id, state: bp.state });
+            return Ok(ClerkOutcome::NoOp {
+                id,
+                state: bp.state,
+            });
         }
         if !PARKED.contains(&bp.state) {
             return Err(BookingPostError::State { cur: bp.state });

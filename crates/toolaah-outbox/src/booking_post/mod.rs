@@ -39,10 +39,10 @@ use toolaah_ports::ErrorCode;
 use toolaah_types::{AskId, OutboxId, TradeId, Version};
 
 pub use mem::{
-    AlertRow, AskRow, AskState, BpEvent, MemBookingPostStore, MemData, MemTxn, NoteRow, TradeRow,
-    BULLION_JID,
+    AlertRow, AskRow, AskState, BULLION_JID, BpEvent, MemBookingPostStore, MemData, MemTxn,
+    NoteRow, TradeRow,
 };
-pub use txn::startup::{check_guards, GUARD_TRIGGERS};
+pub use txn::startup::{GUARD_TRIGGERS, check_guards};
 
 /// The `outbox.kind` of a booking post row (contracts/sql/0204_booking_post.sql).
 pub const KIND: &str = "booking_post";
@@ -116,8 +116,10 @@ impl BpState {
         use BpState::*;
         matches!(
             (self, to),
-            (Sending, Sending | Acked | SendUnknown | Posted | HeldUnposted)
-                | (Acked, Acked | Posted)
+            (
+                Sending,
+                Sending | Acked | SendUnknown | Posted | HeldUnposted
+            ) | (Acked, Acked | Posted)
                 | (SendUnknown, Sending | Acked | Posted | Dropped)
                 | (HeldUnposted, Sending | Acked | Posted | Dropped)
         )
@@ -412,7 +414,7 @@ pub trait BookingPostStore: Send + Sync {
 
     /// Unlocked read by `idem_key`.
     async fn bp_by_idem(&self, tx: &mut Self::Txn, idem_key: &str)
-        -> BpResult<Option<BookingPost>>;
+    -> BpResult<Option<BookingPost>>;
     /// Unlocked read of the live row (`state <> 'DROPPED'`) holding `(dup_key, dup_seq)`.
     async fn bp_by_dup(
         &self,
@@ -429,7 +431,7 @@ pub trait BookingPostStore: Send + Sync {
     ) -> BpResult<Option<BookingPostId>>;
     /// `booking_post FOR NO KEY UPDATE` (L9).
     async fn lock_bp(&self, tx: &mut Self::Txn, id: BookingPostId)
-        -> BpResult<Option<BookingPost>>;
+    -> BpResult<Option<BookingPost>>;
     /// CAS `WHERE id AND state IN (from) AND version`, `version + 1`, one FR-2 event. `None` when 0
     /// rows match; `Guard("bp_edge")` for an edge outside -table.md §2 (T3).
     async fn cas(
@@ -466,7 +468,7 @@ pub trait BookingPostStore: Send + Sync {
     ) -> BpResult<u64>;
     /// `CLAIMED` rows with `claim_until < before`.
     async fn expired_claims(&self, tx: &mut Self::Txn, before: UtcTime)
-        -> BpResult<Vec<OutboxRow>>;
+    -> BpResult<Vec<OutboxRow>>;
     /// `NEW` rows with `created_at < before`.
     async fn unhanded(&self, tx: &mut Self::Txn, before: UtcTime) -> BpResult<Vec<OutboxRow>>;
     /// Whether `class` is in `gowa_presend_class` (L5).
@@ -478,7 +480,7 @@ pub trait BookingPostStore: Send + Sync {
     async fn trade_of(&self, tx: &mut Self::Txn, bp: BookingPostId) -> BpResult<Option<TradeId>>;
     /// Inserts the trade of a POSTED `bp` with its `trade_day` (T4); `None` on 23505.
     async fn insert_trade(&self, tx: &mut Self::Txn, bp: &BookingPost)
-        -> BpResult<Option<TradeId>>;
+    -> BpResult<Option<TradeId>>;
     /// The allocation and series steps of a new trade at their F8 slot.
     async fn allocate(&self, tx: &mut Self::Txn, trade: TradeId) -> BpResult<()>;
 
@@ -500,11 +502,14 @@ pub trait BookingPostStore: Send + Sync {
         at: UtcTime,
     ) -> BpResult<bool>;
     /// Sets `retired_at` on every open alert of `bp`.
-    async fn retire_alerts(&self, tx: &mut Self::Txn, bp: BookingPostId, at: UtcTime)
-        -> BpResult<()>;
+    async fn retire_alerts(
+        &self,
+        tx: &mut Self::Txn,
+        bp: BookingPostId,
+        at: UtcTime,
+    ) -> BpResult<()>;
     /// Records the FR-88 group note of a hold.
-    async fn insert_note(&self, tx: &mut Self::Txn, bp: BookingPostId, text: &str)
-        -> BpResult<()>;
+    async fn insert_note(&self, tx: &mut Self::Txn, bp: BookingPostId, text: &str) -> BpResult<()>;
 
     /// `setting` `lks_jid_allowlist` (locked) and `fr60_bullion_jid`.
     async fn allowlist(&self, tx: &mut Self::Txn) -> BpResult<(Vec<String>, String)>;

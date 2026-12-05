@@ -111,9 +111,19 @@ pub async fn run<S: BookingPostStore>(
     Ok(out)
 }
 
-async fn mark_failed<S: BookingPostStore>(store: &S, tx: &mut S::Txn, id: OutboxId) -> BpResult<()> {
+async fn mark_failed<S: BookingPostStore>(
+    store: &S,
+    tx: &mut S::Txn,
+    id: OutboxId,
+) -> BpResult<()> {
     let moved = store
-        .set_outbox(tx, id, &[OutboxState::Claimed], OutboxState::FailedPresend, None)
+        .set_outbox(
+            tx,
+            id,
+            &[OutboxState::Claimed],
+            OutboxState::FailedPresend,
+            None,
+        )
         .await?;
     if moved {
         Ok(())

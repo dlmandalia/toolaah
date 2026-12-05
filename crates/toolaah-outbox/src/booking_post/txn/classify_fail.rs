@@ -37,12 +37,22 @@ pub async fn run<S: BookingPostStore>(
         return Err(BookingPostError::State { cur: bp.state });
     }
     store
-        .cas(tx, bp.id, &[BpState::Sending], bp.version, BpPatch::to(BpState::HeldUnposted))
+        .cas(
+            tx,
+            bp.id,
+            &[BpState::Sending],
+            bp.version,
+            BpPatch::to(BpState::HeldUnposted),
+        )
         .await?
         .ok_or(BookingPostError::State { cur: bp.state })?;
     store.savepoint(tx, SP).await?;
     let at = store.clock_timestamp();
-    if store.raise_alert(tx, bp.id, AlertKind::Held, at).await.is_ok() {
+    if store
+        .raise_alert(tx, bp.id, AlertKind::Held, at)
+        .await
+        .is_ok()
+    {
         store.release(tx, SP).await?;
     } else {
         store.rollback_to(tx, SP).await?;
@@ -166,13 +176,12 @@ pub mod pg {
                     .map_err(db)?;
             }
         }
-        let retired = sqlx::query(
-            "UPDATE outbox SET state = 'RETIRED' WHERE id = $1 AND state = 'NEW'",
-        )
-        .bind(outbox_id.get())
-        .execute(&mut **tx)
-        .await
-        .map_err(db)?;
+        let retired =
+            sqlx::query("UPDATE outbox SET state = 'RETIRED' WHERE id = $1 AND state = 'NEW'")
+                .bind(outbox_id.get())
+                .execute(&mut **tx)
+                .await
+                .map_err(db)?;
         if retired.rows_affected() != 1 {
             return Err(BookingPostError::State { cur });
         }
@@ -184,7 +193,10 @@ pub mod pg {
     }
 
     /// The 10 s lease of a handed booking row; returns `claim_until`.
-    pub async fn lease(tx: &mut Transaction<'_, Postgres>, outbox_id: OutboxId) -> BpResult<UtcTime> {
+    pub async fn lease(
+        tx: &mut Transaction<'_, Postgres>,
+        outbox_id: OutboxId,
+    ) -> BpResult<UtcTime> {
         let until: Option<(i64,)> = sqlx::query_as(
             "UPDATE outbox SET claim_until = clock_timestamp() + interval '10 seconds' \
              WHERE id = $1 AND kind = 'booking_post' AND state = 'CLAIMED' \

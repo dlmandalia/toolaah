@@ -152,7 +152,11 @@ async fn trade_unique_violation_rolls_back_to_savepoint_and_parks_acked() {
     let snap = fx.store.snapshot();
     let bp = fx.bp(id);
     assert_eq!(bp.state, BpState::Acked);
-    assert_eq!(bp.version, Version::new(2), "the rolled-back POSTED CAS left no version");
+    assert_eq!(
+        bp.version,
+        Version::new(2),
+        "the rolled-back POSTED CAS left no version"
+    );
     assert!(snap.trades.is_empty());
     assert!(snap.asks.iter().any(|a| a.id == ask_id));
     assert_eq!(fx.outbox(row).state, OutboxState::Done);
@@ -162,7 +166,12 @@ async fn trade_unique_violation_rolls_back_to_savepoint_and_parks_acked() {
 #[test]
 fn booking_post_error_code_nums() {
     let cases = [
-        (BookingPostError::State { cur: BpState::Sending }, 2014),
+        (
+            BookingPostError::State {
+                cur: BpState::Sending,
+            },
+            2014,
+        ),
         (BookingPostError::BullionPinned, 2015),
         (BookingPostError::SeenRequired, 2016),
         (BookingPostError::Guard("trg_bp_transition"), 2017),

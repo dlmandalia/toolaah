@@ -26,10 +26,11 @@ async fn booking_post_sweeper_expires_to_unknown_and_never_resends() {
     assert_eq!(fx.outbox(row).state, OutboxState::Unknown);
     assert_eq!(snap.outbox.len(), 1);
     no_new_rows(&snap);
-    assert!(snap
-        .alerts
-        .iter()
-        .any(|a| a.booking_post_id == id && a.kind == AlertKind::SendUnknown));
+    assert!(
+        snap.alerts
+            .iter()
+            .any(|a| a.booking_post_id == id && a.kind == AlertKind::SendUnknown)
+    );
 
     fx.clock.advance(Duration::from_secs(60));
     assert!(expire::sweep(&fx.store).await.unwrap().is_empty());
@@ -67,7 +68,11 @@ async fn booking_post_sweeper_uses_clock_timestamp_not_txn_now() {
     fx.store.set_txn_skew_micros(20_000_000);
     let before = fx.store.snapshot();
     assert!(expire::sweep(&fx.store).await.unwrap().is_empty());
-    assert_eq!(fx.store.snapshot(), before, "txn_now past claim_until is not expiry");
+    assert_eq!(
+        fx.store.snapshot(),
+        before,
+        "txn_now past claim_until is not expiry"
+    );
     assert_eq!(fx.bp(id).state, BpState::Sending);
 
     fx.store.set_txn_skew_micros(0);

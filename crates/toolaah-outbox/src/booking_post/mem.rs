@@ -483,8 +483,7 @@ impl BookingPostStore for MemBookingPostStore {
             .iter()
             .any(|r| r.booking_post_id == new.booking_post_id && r.attempt_no == new.attempt_no);
         let live = d.outbox.iter().any(|r| {
-            r.idem_key == new.idem_key
-                && matches!(r.state, OutboxState::New | OutboxState::Claimed)
+            r.idem_key == new.idem_key && matches!(r.state, OutboxState::New | OutboxState::Claimed)
         });
         if dup_attempt || live {
             return Err(guard("uq_outbox"));
@@ -549,7 +548,9 @@ impl BookingPostStore for MemBookingPostStore {
             .data
             .outbox
             .iter()
-            .filter(|r| r.state == OutboxState::Claimed && r.claim_until.is_some_and(|c| c < before))
+            .filter(|r| {
+                r.state == OutboxState::Claimed && r.claim_until.is_some_and(|c| c < before)
+            })
             .cloned()
             .collect())
     }

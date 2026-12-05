@@ -1,6 +1,6 @@
 //! Startup guard check (-data.md §2, §4): `pg_trigger.tgenabled = 'O'` for all nine triggers.
 
-use toolaah_outbox::booking_post::{check_guards, BookingPostError, GUARD_TRIGGERS};
+use toolaah_outbox::booking_post::{BookingPostError, GUARD_TRIGGERS, check_guards};
 
 use super::Fx;
 
