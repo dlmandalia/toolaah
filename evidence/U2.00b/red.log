@@ -1,0 +1,49 @@
+date: 2026-12-04T19:49:42Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS (WSL2)
+rust: rustc 1.100.0 (0ef1bc386 2026-11-09)
+checkout: 7724438 (factory/261-u2-00b-m09-postgres) + tests/pg only, before any src/pg code
+
+$ TOOLAAH_TEST_DB_URL=postgres://toolaah_app@127.0.0.1:55432/toolaah_test cargo nextest run -p toolaah-trade --features postgres -E 'binary(pg)'
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+error[E0432]: unresolved import `toolaah_trade::pg`
+  --> crates/toolaah-trade/tests/pg/db.rs:16:20
+   |
+16 | use toolaah_trade::pg::PgTrade;
+   |                    ^^ could not find `pg` in `toolaah_trade`
+
+error[E0432]: unresolved import `toolaah_trade::pg`
+  --> crates/toolaah-trade/tests/pg/main.rs:17:20
+   |
+17 | use toolaah_trade::pg::PgTradeService;
+   |                    ^^ could not find `pg` in `toolaah_trade`
+
+For more information about this error, try `rustc --explain E0432`.
+error: could not compile `toolaah-trade` (test "pg") due to 2 previous errors
+warning: build failed, waiting for other jobs to finish...
+warning: unused dependency `bumpalo`
+  --> crates/toolaah-trade/Cargo.toml:12:1
+   |
+12 | bumpalo = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `bumpalo`
+warning: unused dependency `sqlx`
+ --> crates/toolaah-trade/Cargo.toml:8:1
+  |
+8 | sqlx = { workspace = true, optional = true }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+help: consider removing the dependency on `sqlx`
+help: to still use for development builds, move to `dev-dependencies`
+warning: `toolaah-trade` (manifest) generated 2 warnings
+error: command `/home/dipen/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo '--color=auto' test --no-run '--message-format=json-render-diagnostics' '--package=toolaah-trade' '--features=postgres'` exited with code 101
+exit=101

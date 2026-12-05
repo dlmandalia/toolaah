@@ -1,0 +1,544 @@
+date: 2026-12-04T21:03:20Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS (WSL2)
+rust: rustc 1.100.0 (0ef1bc386 2026-11-09)
+checkout: ec633b5 (factory/261-u2-00b-m09-postgres), /home/dipen/toolaah-wt/261-u2-00b-m09-postgres
+
+## criterion 1: feature off
+$ cargo nextest run -p toolaah-trade
+    Blocking waiting for file lock on package cache
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+warning: unused dependency `bumpalo`
+  --> crates/toolaah-trade/Cargo.toml:12:1
+   |
+12 | bumpalo = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `bumpalo`
+warning: `toolaah-trade` (manifest) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.69s
+────────────
+ Nextest run ID 603912b4-5fe5-460b-bceb-7a0c078073f3 with nextest profile: default
+    Starting 48 tests across 8 binaries
+        PASS [   0.008s] ( 1/48) toolaah-trade::cut_qty at_fr_124_a_before_delivery_day_is_future
+        PASS [   0.008s] ( 2/48) toolaah-trade::confirm_hook no_confirm_if_mcx_missing
+        PASS [   0.008s] ( 3/48) toolaah-trade::confirm_hook confirm_once_after_missing_field_booked
+        PASS [   0.008s] ( 4/48) toolaah-trade::create at_fr_57::create_at_fr_57_a
+        PASS [   0.008s] ( 5/48) toolaah-trade::confirm_hook at_fr_73_c
+        PASS [   0.008s] ( 6/48) toolaah-trade::create at_fr_1::create_at_fr_1_a
+        PASS [   0.009s] ( 7/48) toolaah-trade::create port::create_implements_port_against_mock
+        PASS [   0.009s] ( 8/48) toolaah-trade::confirm_hook no_confirm_if_premium_missing
+        PASS [   0.009s] ( 9/48) toolaah-trade::create at_fr_16::create_at_fr_16_a
+        PASS [   0.009s] (10/48) toolaah-trade::confirm_hook supplier_or_incomplete_enqueues_zero
+        PASS [   0.007s] (11/48) toolaah-trade::cut_qty at_fr_126_e_cut_above_booked_qty_is_validation_with_zero_writes
+        PASS [   0.008s] (12/48) toolaah-trade::cut_qty at_fr_124_b_on_or_after_delivery_day_is_due
+        PASS [   0.008s] (13/48) toolaah-trade::cut_qty at_fr_126_d_partial_cut_reverses_newest_row_only
+        PASS [   0.008s] (14/48) toolaah-trade::cut_qty at_fr_126_d_partial_cut_uses_unallocated_first_and_keeps_remainder
+        PASS [   0.007s] (15/48) toolaah-trade::cut_qty at_fr_126_e_cut_below_delivered_is_released_locked_with_zero_writes
+        PASS [   0.008s] (16/48) toolaah-trade::cut_qty at_fr_126_d_skips_delivered_and_reversed_rows
+        PASS [   0.009s] (17/48) toolaah-trade::cut_qty at_fr_124_c_future_not_due_and_empty_date_is_hold_and_ask
+        PASS [   0.008s] (18/48) toolaah-trade::cut_qty at_fr_126_e_zero_or_negative_cut_is_validation_with_no_call
+        PASS [   0.008s] (19/48) toolaah-trade::cut_qty cut_qty_call_order_and_store_errors
+        PASS [   0.010s] (20/48) toolaah-trade::cut_qty cut_qty_down_to_exactly_delivered_is_allowed
+        PASS [   0.008s] (21/48) toolaah-trade::cut_qty cut_qty_row_cap_exactly_32_is_one_set_based_call
+        PASS [   0.008s] (22/48) toolaah-trade::cut_qty cut_qty_sql_constants_carry_the_lock_clauses
+        PASS [   0.007s] (23/48) toolaah-trade::fix_cancel fix_cancel::cancel_after_part_cancel_is_not_void
+        PASS [   0.008s] (24/48) toolaah-trade::fix_cancel fix_cancel::at_fr_101_a
+        PASS [   0.007s] (25/48) toolaah-trade::fix_cancel fix_cancel::cancel_unwind_ties_break_on_id_desc
+        PASS [   0.008s] (26/48) toolaah-trade::fix_cancel fix_cancel::at_fr_48_a
+        PASS [   0.007s] (27/48) toolaah-trade::fix_cancel fix_cancel::fix_cancel_errors_typed_zero_writes
+        PASS [   0.009s] (28/48) toolaah-trade::fix_cancel fix_cancel::at_fr_50_a
+        PASS [   0.010s] (29/48) toolaah-trade::cut_qty cut_qty_row_cap_over_32_is_validation_with_zero_writes
+        PASS [   0.026s] (30/48) toolaah-trade::create at_fr_17::create_at_fr_17_a
+        PASS [   0.009s] (31/48) toolaah-trade::fix_cancel fix_cancel::fix_cancel_implements_port_against_mock
+        PASS [   0.008s] (32/48) toolaah-trade::premium premium_at_fr_68_a
+        PASS [   0.033s] (33/48) toolaah-trade::create at_fr_17::create_delivery_overflow_is_internal
+        PASS [   0.008s] (34/48) toolaah-trade::premium premium_implements_port_against_mock
+        PASS [   0.034s] (35/48) toolaah-trade::create at_fr_7::create_resolve_required_fields_per_pricing_type
+        PASS [   0.011s] (36/48) toolaah-trade::fix_cancel fix_cancel::route_all_none_premiums_count_as_equal
+        PASS [   0.035s] (37/48) toolaah-trade::create at_fr_104::create_at_fr_104_a
+        PASS [   0.011s] (38/48) toolaah-trade::create errors::create_errors_typed_zero_writes
+        PASS [   0.011s] (39/48) toolaah-trade::premium premium_at_fr_69_a
+        PASS [   0.036s] (40/48) toolaah-trade::create at_fr_7::create_at_fr_7_a
+        PASS [   0.010s] (41/48) toolaah-trade::total_more total_more_at_fr_71_a
+        PASS [   0.013s] (42/48) toolaah-trade::fix_cancel fix_cancel::fix_lines_without_packages_is_validation
+        PASS [   0.014s] (43/48) toolaah-trade::fix_cancel fix_cancel::fix_whole_without_packages_writes_one_unsized_line
+        PASS [   0.015s] (44/48) toolaah-trade::premium premium_at_fr_10_a
+        PASS [   0.011s] (45/48) toolaah-trade::total_more total_more_errors_typed_zero_writes
+        PASS [   0.015s] (46/48) toolaah-trade::premium premium_errors_typed_zero_writes
+        PASS [   0.015s] (47/48) toolaah-trade::total_more total_more_at_fr_70_a
+        PASS [   0.008s] (48/48) toolaah-trade::total_more total_more_implements_port_against_mock
+────────────
+     Summary [   0.042s] 48 tests run: 48 passed, 0 skipped
+exit=0
+
+$ cargo clippy -p toolaah-trade -- -D warnings
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+warning: unused dependency `bumpalo`
+  --> crates/toolaah-trade/Cargo.toml:12:1
+   |
+12 | bumpalo = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `bumpalo`
+warning: `toolaah-trade` (manifest) generated 1 warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.24s
+exit=0
+
+## criterion 2: feature on, clippy
+$ cargo clippy -p toolaah-trade --features postgres --all-targets -- -D warnings
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+warning: unused dependency `bumpalo`
+  --> crates/toolaah-trade/Cargo.toml:12:1
+   |
+12 | bumpalo = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `bumpalo`
+warning: `toolaah-trade` (manifest) generated 1 warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.50s
+exit=0
+
+## criterion 3: DB-backed suite
+# The db profile was already up (started from the main checkout, where tests/.secrets lives);
+# 'up -d' is not re-run so other jobs' tests on the shared stack are not disturbed.
+$ docker compose -f /mnt/c/toolaah/compose.test.yml --profile db ps --format {{.Service}} {{.Status}}
+toolaah-postgres Up 27 hours (healthy)
+toolaah-postgres-standby Up 27 hours (healthy)
+exit=0
+
+$ TOOLAAH_TEST_DB_URL=postgres://toolaah_app@127.0.0.1:55432/toolaah_test cargo nextest run -p toolaah-trade --features postgres -E 'binary(pg)'
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+warning: unused dependency `bumpalo`
+  --> crates/toolaah-trade/Cargo.toml:12:1
+   |
+12 | bumpalo = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `bumpalo`
+warning: `toolaah-trade` (manifest) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.14s
+────────────
+ Nextest run ID 646a75d2-892e-4401-a14a-fbf7acb6aad5 with nextest profile: default
+    Starting 16 tests across 1 binary (7 binaries skipped)
+        SLOW [> 60.000s] (─────) toolaah-trade::pg pg_service_edit_side_fix_stale_and_not_found
+        SLOW [> 60.000s] (─────) toolaah-trade::pg pg_fix_cancel_read_lists_live_dependents
+        SLOW [> 60.000s] (─────) toolaah-trade::pg pg_write_cancel_whole_stale_and_refused
+        SLOW [> 60.000s] (─────) toolaah-trade::pg pg_create_dup_key_is_duplicate_held
+        SLOW [> 60.000s] (─────) toolaah-trade::pg pg_write_fix_whole_stale_and_part
+        SLOW [> 60.000s] (─────) toolaah-trade::pg pg_create_concurrent_inserts_get_distinct_serials
+        SLOW [> 60.000s] (─────) toolaah-trade::pg pg_total_more_read
+        SLOW [> 60.000s] (─────) toolaah-trade::pg pg_create_insert_assigns_serial_ref_tax_day_dup
+        SLOW [> 60.000s] (─────) toolaah-trade::pg pg_total_more_insert_leaves_source_untouched
+        SLOW [> 60.000s] (─────) toolaah-trade::pg pg_service_side_fix_new_serial_keeps_ref
+        SLOW [> 60.000s] (─────) toolaah-trade::pg pg_create_unknown_counterparty_is_validation
+        SLOW [> 60.000s] (─────) toolaah-trade::pg pg_injection_text_is_stored_as_plain_text
+        SLOW [> 60.000s] (─────) toolaah-trade::pg pg_ledger_error_rolls_back_insert_and_set_qty
+        SLOW [> 60.000s] (─────) toolaah-trade::pg pg_service_create_fix_cancel_total_more
+        SLOW [> 60.000s] (─────) toolaah-trade::pg pg_total_more_set_qty_and_stale
+        SLOW [> 60.000s] (─────) toolaah-trade::pg pg_service_edit_writes_one_field
+        SLOW [>120.000s] (─────) toolaah-trade::pg pg_create_concurrent_inserts_get_distinct_serials
+        SLOW [>120.000s] (─────) toolaah-trade::pg pg_write_cancel_whole_stale_and_refused
+        SLOW [>120.000s] (─────) toolaah-trade::pg pg_service_edit_side_fix_stale_and_not_found
+        SLOW [>120.000s] (─────) toolaah-trade::pg pg_fix_cancel_read_lists_live_dependents
+        SLOW [>120.000s] (─────) toolaah-trade::pg pg_create_dup_key_is_duplicate_held
+        SLOW [>120.000s] (─────) toolaah-trade::pg pg_write_fix_whole_stale_and_part
+        SLOW [>120.000s] (─────) toolaah-trade::pg pg_create_insert_assigns_serial_ref_tax_day_dup
+        SLOW [>120.000s] (─────) toolaah-trade::pg pg_total_more_read
+        SLOW [>120.000s] (─────) toolaah-trade::pg pg_total_more_set_qty_and_stale
+        SLOW [>120.000s] (─────) toolaah-trade::pg pg_injection_text_is_stored_as_plain_text
+        SLOW [>120.000s] (─────) toolaah-trade::pg pg_ledger_error_rolls_back_insert_and_set_qty
+        SLOW [>120.000s] (─────) toolaah-trade::pg pg_service_create_fix_cancel_total_more
+        SLOW [>120.000s] (─────) toolaah-trade::pg pg_create_unknown_counterparty_is_validation
+        SLOW [>120.000s] (─────) toolaah-trade::pg pg_total_more_insert_leaves_source_untouched
+        SLOW [>120.000s] (─────) toolaah-trade::pg pg_service_side_fix_new_serial_keeps_ref
+        SLOW [>120.000s] (─────) toolaah-trade::pg pg_service_edit_writes_one_field
+        SLOW [>180.000s] (─────) toolaah-trade::pg pg_write_fix_whole_stale_and_part
+        SLOW [>180.000s] (─────) toolaah-trade::pg pg_fix_cancel_read_lists_live_dependents
+        SLOW [>180.000s] (─────) toolaah-trade::pg pg_create_dup_key_is_duplicate_held
+        SLOW [>180.000s] (─────) toolaah-trade::pg pg_create_concurrent_inserts_get_distinct_serials
+        SLOW [>180.000s] (─────) toolaah-trade::pg pg_service_edit_side_fix_stale_and_not_found
+        SLOW [>180.000s] (─────) toolaah-trade::pg pg_write_cancel_whole_stale_and_refused
+        SLOW [>180.000s] (─────) toolaah-trade::pg pg_total_more_read
+        SLOW [>180.000s] (─────) toolaah-trade::pg pg_create_insert_assigns_serial_ref_tax_day_dup
+        SLOW [>180.000s] (─────) toolaah-trade::pg pg_service_edit_writes_one_field
+        SLOW [>180.000s] (─────) toolaah-trade::pg pg_create_unknown_counterparty_is_validation
+        SLOW [>180.000s] (─────) toolaah-trade::pg pg_total_more_insert_leaves_source_untouched
+        SLOW [>180.000s] (─────) toolaah-trade::pg pg_service_create_fix_cancel_total_more
+        SLOW [>180.000s] (─────) toolaah-trade::pg pg_service_side_fix_new_serial_keeps_ref
+        SLOW [>180.000s] (─────) toolaah-trade::pg pg_total_more_set_qty_and_stale
+        SLOW [>180.000s] (─────) toolaah-trade::pg pg_injection_text_is_stored_as_plain_text
+        SLOW [>180.000s] (─────) toolaah-trade::pg pg_ledger_error_rolls_back_insert_and_set_qty
+        SLOW [>240.000s] (─────) toolaah-trade::pg pg_write_cancel_whole_stale_and_refused
+        SLOW [>240.000s] (─────) toolaah-trade::pg pg_create_dup_key_is_duplicate_held
+        SLOW [>240.000s] (─────) toolaah-trade::pg pg_write_fix_whole_stale_and_part
+        SLOW [>240.000s] (─────) toolaah-trade::pg pg_fix_cancel_read_lists_live_dependents
+        SLOW [>240.000s] (─────) toolaah-trade::pg pg_service_edit_side_fix_stale_and_not_found
+        SLOW [>240.000s] (─────) toolaah-trade::pg pg_create_concurrent_inserts_get_distinct_serials
+        SLOW [>240.000s] (─────) toolaah-trade::pg pg_create_insert_assigns_serial_ref_tax_day_dup
+        SLOW [>240.000s] (─────) toolaah-trade::pg pg_total_more_read
+        SLOW [>240.000s] (─────) toolaah-trade::pg pg_ledger_error_rolls_back_insert_and_set_qty
+        SLOW [>240.000s] (─────) toolaah-trade::pg pg_service_create_fix_cancel_total_more
+        SLOW [>240.000s] (─────) toolaah-trade::pg pg_service_edit_writes_one_field
+        SLOW [>240.000s] (─────) toolaah-trade::pg pg_create_unknown_counterparty_is_validation
+        SLOW [>240.000s] (─────) toolaah-trade::pg pg_total_more_insert_leaves_source_untouched
+        SLOW [>240.000s] (─────) toolaah-trade::pg pg_total_more_set_qty_and_stale
+        SLOW [>240.000s] (─────) toolaah-trade::pg pg_service_side_fix_new_serial_keeps_ref
+        SLOW [>240.000s] (─────) toolaah-trade::pg pg_injection_text_is_stored_as_plain_text
+        SLOW [>300.000s] (─────) toolaah-trade::pg pg_create_concurrent_inserts_get_distinct_serials
+        SLOW [>300.000s] (─────) toolaah-trade::pg pg_write_fix_whole_stale_and_part
+        SLOW [>300.000s] (─────) toolaah-trade::pg pg_fix_cancel_read_lists_live_dependents
+        SLOW [>300.000s] (─────) toolaah-trade::pg pg_service_edit_side_fix_stale_and_not_found
+        SLOW [>300.000s] (─────) toolaah-trade::pg pg_write_cancel_whole_stale_and_refused
+        SLOW [>300.000s] (─────) toolaah-trade::pg pg_create_dup_key_is_duplicate_held
+        SLOW [>300.000s] (─────) toolaah-trade::pg pg_total_more_read
+        SLOW [>300.000s] (─────) toolaah-trade::pg pg_create_insert_assigns_serial_ref_tax_day_dup
+        SLOW [>300.000s] (─────) toolaah-trade::pg pg_injection_text_is_stored_as_plain_text
+        SLOW [>300.000s] (─────) toolaah-trade::pg pg_ledger_error_rolls_back_insert_and_set_qty
+        SLOW [>300.000s] (─────) toolaah-trade::pg pg_service_create_fix_cancel_total_more
+        SLOW [>300.000s] (─────) toolaah-trade::pg pg_total_more_set_qty_and_stale
+        SLOW [>300.000s] (─────) toolaah-trade::pg pg_service_side_fix_new_serial_keeps_ref
+        SLOW [>300.000s] (─────) toolaah-trade::pg pg_service_edit_writes_one_field
+        SLOW [>300.000s] (─────) toolaah-trade::pg pg_create_unknown_counterparty_is_validation
+        SLOW [>300.000s] (─────) toolaah-trade::pg pg_total_more_insert_leaves_source_untouched
+        SLOW [>360.000s] (─────) toolaah-trade::pg pg_create_dup_key_is_duplicate_held
+        SLOW [>360.000s] (─────) toolaah-trade::pg pg_fix_cancel_read_lists_live_dependents
+        SLOW [>360.000s] (─────) toolaah-trade::pg pg_create_concurrent_inserts_get_distinct_serials
+        SLOW [>360.000s] (─────) toolaah-trade::pg pg_write_fix_whole_stale_and_part
+        SLOW [>360.000s] (─────) toolaah-trade::pg pg_service_edit_side_fix_stale_and_not_found
+        SLOW [>360.000s] (─────) toolaah-trade::pg pg_write_cancel_whole_stale_and_refused
+        SLOW [>360.000s] (─────) toolaah-trade::pg pg_create_insert_assigns_serial_ref_tax_day_dup
+        SLOW [>360.000s] (─────) toolaah-trade::pg pg_total_more_read
+        SLOW [>360.000s] (─────) toolaah-trade::pg pg_total_more_insert_leaves_source_untouched
+        SLOW [>360.000s] (─────) toolaah-trade::pg pg_total_more_set_qty_and_stale
+        SLOW [>360.000s] (─────) toolaah-trade::pg pg_injection_text_is_stored_as_plain_text
+        SLOW [>360.000s] (─────) toolaah-trade::pg pg_ledger_error_rolls_back_insert_and_set_qty
+        SLOW [>360.000s] (─────) toolaah-trade::pg pg_service_create_fix_cancel_total_more
+        SLOW [>360.000s] (─────) toolaah-trade::pg pg_service_edit_writes_one_field
+        SLOW [>360.000s] (─────) toolaah-trade::pg pg_service_side_fix_new_serial_keeps_ref
+        SLOW [>360.000s] (─────) toolaah-trade::pg pg_create_unknown_counterparty_is_validation
+        SLOW [>420.000s] (─────) toolaah-trade::pg pg_write_cancel_whole_stale_and_refused
+        SLOW [>420.000s] (─────) toolaah-trade::pg pg_create_concurrent_inserts_get_distinct_serials
+        SLOW [>420.000s] (─────) toolaah-trade::pg pg_create_dup_key_is_duplicate_held
+        SLOW [>420.000s] (─────) toolaah-trade::pg pg_fix_cancel_read_lists_live_dependents
+        SLOW [>420.000s] (─────) toolaah-trade::pg pg_write_fix_whole_stale_and_part
+        SLOW [>420.000s] (─────) toolaah-trade::pg pg_service_edit_side_fix_stale_and_not_found
+        SLOW [>420.000s] (─────) toolaah-trade::pg pg_total_more_read
+        SLOW [>420.000s] (─────) toolaah-trade::pg pg_create_insert_assigns_serial_ref_tax_day_dup
+        SLOW [>420.000s] (─────) toolaah-trade::pg pg_create_unknown_counterparty_is_validation
+        SLOW [>420.000s] (─────) toolaah-trade::pg pg_ledger_error_rolls_back_insert_and_set_qty
+        SLOW [>420.000s] (─────) toolaah-trade::pg pg_total_more_insert_leaves_source_untouched
+        SLOW [>420.000s] (─────) toolaah-trade::pg pg_total_more_set_qty_and_stale
+        SLOW [>420.000s] (─────) toolaah-trade::pg pg_injection_text_is_stored_as_plain_text
+        SLOW [>420.000s] (─────) toolaah-trade::pg pg_service_edit_writes_one_field
+        SLOW [>420.000s] (─────) toolaah-trade::pg pg_service_create_fix_cancel_total_more
+        SLOW [>420.000s] (─────) toolaah-trade::pg pg_service_side_fix_new_serial_keeps_ref
+        SLOW [>480.000s] (─────) toolaah-trade::pg pg_service_edit_side_fix_stale_and_not_found
+        SLOW [>480.000s] (─────) toolaah-trade::pg pg_fix_cancel_read_lists_live_dependents
+        SLOW [>480.000s] (─────) toolaah-trade::pg pg_write_fix_whole_stale_and_part
+        SLOW [>480.000s] (─────) toolaah-trade::pg pg_write_cancel_whole_stale_and_refused
+        SLOW [>480.000s] (─────) toolaah-trade::pg pg_create_concurrent_inserts_get_distinct_serials
+        SLOW [>480.000s] (─────) toolaah-trade::pg pg_create_dup_key_is_duplicate_held
+        SLOW [>480.000s] (─────) toolaah-trade::pg pg_create_insert_assigns_serial_ref_tax_day_dup
+        SLOW [>480.000s] (─────) toolaah-trade::pg pg_total_more_read
+        SLOW [>480.000s] (─────) toolaah-trade::pg pg_service_side_fix_new_serial_keeps_ref
+        SLOW [>480.000s] (─────) toolaah-trade::pg pg_total_more_set_qty_and_stale
+        SLOW [>480.000s] (─────) toolaah-trade::pg pg_create_unknown_counterparty_is_validation
+        SLOW [>480.000s] (─────) toolaah-trade::pg pg_ledger_error_rolls_back_insert_and_set_qty
+        SLOW [>480.000s] (─────) toolaah-trade::pg pg_total_more_insert_leaves_source_untouched
+        SLOW [>480.000s] (─────) toolaah-trade::pg pg_service_edit_writes_one_field
+        SLOW [>480.000s] (─────) toolaah-trade::pg pg_injection_text_is_stored_as_plain_text
+        SLOW [>480.000s] (─────) toolaah-trade::pg pg_service_create_fix_cancel_total_more
+        SLOW [>540.000s] (─────) toolaah-trade::pg pg_create_dup_key_is_duplicate_held
+        SLOW [>540.000s] (─────) toolaah-trade::pg pg_write_fix_whole_stale_and_part
+        SLOW [>540.000s] (─────) toolaah-trade::pg pg_service_edit_side_fix_stale_and_not_found
+        SLOW [>540.000s] (─────) toolaah-trade::pg pg_fix_cancel_read_lists_live_dependents
+        SLOW [>540.000s] (─────) toolaah-trade::pg pg_write_cancel_whole_stale_and_refused
+        SLOW [>540.000s] (─────) toolaah-trade::pg pg_create_concurrent_inserts_get_distinct_serials
+        SLOW [>540.000s] (─────) toolaah-trade::pg pg_total_more_read
+        SLOW [>540.000s] (─────) toolaah-trade::pg pg_create_insert_assigns_serial_ref_tax_day_dup
+        SLOW [>540.000s] (─────) toolaah-trade::pg pg_service_create_fix_cancel_total_more
+        SLOW [>540.000s] (─────) toolaah-trade::pg pg_ledger_error_rolls_back_insert_and_set_qty
+        SLOW [>540.000s] (─────) toolaah-trade::pg pg_service_side_fix_new_serial_keeps_ref
+        SLOW [>540.000s] (─────) toolaah-trade::pg pg_total_more_set_qty_and_stale
+        SLOW [>540.000s] (─────) toolaah-trade::pg pg_service_edit_writes_one_field
+        SLOW [>540.000s] (─────) toolaah-trade::pg pg_total_more_insert_leaves_source_untouched
+        SLOW [>540.000s] (─────) toolaah-trade::pg pg_injection_text_is_stored_as_plain_text
+        SLOW [>540.000s] (─────) toolaah-trade::pg pg_create_unknown_counterparty_is_validation
+        SLOW [>600.000s] (─────) toolaah-trade::pg pg_create_concurrent_inserts_get_distinct_serials
+        SLOW [>600.000s] (─────) toolaah-trade::pg pg_service_edit_side_fix_stale_and_not_found
+        SLOW [>600.000s] (─────) toolaah-trade::pg pg_create_dup_key_is_duplicate_held
+        SLOW [>600.000s] (─────) toolaah-trade::pg pg_write_fix_whole_stale_and_part
+        SLOW [>600.000s] (─────) toolaah-trade::pg pg_fix_cancel_read_lists_live_dependents
+        SLOW [>600.000s] (─────) toolaah-trade::pg pg_write_cancel_whole_stale_and_refused
+        SLOW [>600.000s] (─────) toolaah-trade::pg pg_create_insert_assigns_serial_ref_tax_day_dup
+        SLOW [>600.000s] (─────) toolaah-trade::pg pg_total_more_read
+        SLOW [>600.000s] (─────) toolaah-trade::pg pg_create_unknown_counterparty_is_validation
+        SLOW [>600.000s] (─────) toolaah-trade::pg pg_service_edit_writes_one_field
+        SLOW [>600.000s] (─────) toolaah-trade::pg pg_total_more_insert_leaves_source_untouched
+        SLOW [>600.000s] (─────) toolaah-trade::pg pg_total_more_set_qty_and_stale
+        SLOW [>600.000s] (─────) toolaah-trade::pg pg_injection_text_is_stored_as_plain_text
+        SLOW [>600.000s] (─────) toolaah-trade::pg pg_ledger_error_rolls_back_insert_and_set_qty
+        SLOW [>600.000s] (─────) toolaah-trade::pg pg_service_create_fix_cancel_total_more
+        SLOW [>600.000s] (─────) toolaah-trade::pg pg_service_side_fix_new_serial_keeps_ref
+        SLOW [>660.000s] (─────) toolaah-trade::pg pg_write_cancel_whole_stale_and_refused
+        SLOW [>660.000s] (─────) toolaah-trade::pg pg_create_dup_key_is_duplicate_held
+        SLOW [>660.000s] (─────) toolaah-trade::pg pg_create_concurrent_inserts_get_distinct_serials
+        SLOW [>660.000s] (─────) toolaah-trade::pg pg_service_edit_side_fix_stale_and_not_found
+        SLOW [>660.000s] (─────) toolaah-trade::pg pg_write_fix_whole_stale_and_part
+        SLOW [>660.000s] (─────) toolaah-trade::pg pg_fix_cancel_read_lists_live_dependents
+        SLOW [>660.000s] (─────) toolaah-trade::pg pg_total_more_read
+        SLOW [>660.000s] (─────) toolaah-trade::pg pg_create_insert_assigns_serial_ref_tax_day_dup
+        SLOW [>660.000s] (─────) toolaah-trade::pg pg_injection_text_is_stored_as_plain_text
+        SLOW [>660.000s] (─────) toolaah-trade::pg pg_total_more_set_qty_and_stale
+        SLOW [>660.000s] (─────) toolaah-trade::pg pg_create_unknown_counterparty_is_validation
+        SLOW [>660.000s] (─────) toolaah-trade::pg pg_service_edit_writes_one_field
+        SLOW [>660.000s] (─────) toolaah-trade::pg pg_total_more_insert_leaves_source_untouched
+        SLOW [>660.000s] (─────) toolaah-trade::pg pg_service_create_fix_cancel_total_more
+        SLOW [>660.000s] (─────) toolaah-trade::pg pg_ledger_error_rolls_back_insert_and_set_qty
+        SLOW [>660.000s] (─────) toolaah-trade::pg pg_service_side_fix_new_serial_keeps_ref
+        SLOW [>720.000s] (─────) toolaah-trade::pg pg_fix_cancel_read_lists_live_dependents
+        SLOW [>720.000s] (─────) toolaah-trade::pg pg_create_concurrent_inserts_get_distinct_serials
+        SLOW [>720.000s] (─────) toolaah-trade::pg pg_service_edit_side_fix_stale_and_not_found
+        SLOW [>720.000s] (─────) toolaah-trade::pg pg_write_cancel_whole_stale_and_refused
+        SLOW [>720.000s] (─────) toolaah-trade::pg pg_write_fix_whole_stale_and_part
+        SLOW [>720.000s] (─────) toolaah-trade::pg pg_create_dup_key_is_duplicate_held
+        SLOW [>720.000s] (─────) toolaah-trade::pg pg_create_insert_assigns_serial_ref_tax_day_dup
+        SLOW [>720.000s] (─────) toolaah-trade::pg pg_total_more_read
+        SLOW [>720.000s] (─────) toolaah-trade::pg pg_service_side_fix_new_serial_keeps_ref
+        SLOW [>720.000s] (─────) toolaah-trade::pg pg_service_edit_writes_one_field
+        SLOW [>720.000s] (─────) toolaah-trade::pg pg_injection_text_is_stored_as_plain_text
+        SLOW [>720.000s] (─────) toolaah-trade::pg pg_total_more_set_qty_and_stale
+        SLOW [>720.000s] (─────) toolaah-trade::pg pg_create_unknown_counterparty_is_validation
+        SLOW [>720.000s] (─────) toolaah-trade::pg pg_service_create_fix_cancel_total_more
+        SLOW [>720.000s] (─────) toolaah-trade::pg pg_total_more_insert_leaves_source_untouched
+        SLOW [>720.000s] (─────) toolaah-trade::pg pg_ledger_error_rolls_back_insert_and_set_qty
+        SLOW [>780.000s] (─────) toolaah-trade::pg pg_create_dup_key_is_duplicate_held
+        SLOW [>780.000s] (─────) toolaah-trade::pg pg_service_edit_side_fix_stale_and_not_found
+        SLOW [>780.000s] (─────) toolaah-trade::pg pg_fix_cancel_read_lists_live_dependents
+        SLOW [>780.000s] (─────) toolaah-trade::pg pg_create_concurrent_inserts_get_distinct_serials
+        SLOW [>780.000s] (─────) toolaah-trade::pg pg_write_cancel_whole_stale_and_refused
+        SLOW [>780.000s] (─────) toolaah-trade::pg pg_write_fix_whole_stale_and_part
+        SLOW [>780.000s] (─────) toolaah-trade::pg pg_total_more_read
+        SLOW [>780.000s] (─────) toolaah-trade::pg pg_create_insert_assigns_serial_ref_tax_day_dup
+        SLOW [>780.000s] (─────) toolaah-trade::pg pg_service_side_fix_new_serial_keeps_ref
+        SLOW [>780.000s] (─────) toolaah-trade::pg pg_ledger_error_rolls_back_insert_and_set_qty
+        SLOW [>780.000s] (─────) toolaah-trade::pg pg_service_edit_writes_one_field
+        SLOW [>780.000s] (─────) toolaah-trade::pg pg_injection_text_is_stored_as_plain_text
+        SLOW [>780.000s] (─────) toolaah-trade::pg pg_total_more_set_qty_and_stale
+        SLOW [>780.000s] (─────) toolaah-trade::pg pg_total_more_insert_leaves_source_untouched
+        SLOW [>780.000s] (─────) toolaah-trade::pg pg_create_unknown_counterparty_is_validation
+        SLOW [>780.000s] (─────) toolaah-trade::pg pg_service_create_fix_cancel_total_more
+        SLOW [>840.000s] (─────) toolaah-trade::pg pg_write_fix_whole_stale_and_part
+        SLOW [>840.000s] (─────) toolaah-trade::pg pg_fix_cancel_read_lists_live_dependents
+        SLOW [>840.000s] (─────) toolaah-trade::pg pg_create_dup_key_is_duplicate_held
+        SLOW [>840.000s] (─────) toolaah-trade::pg pg_service_edit_side_fix_stale_and_not_found
+        SLOW [>840.000s] (─────) toolaah-trade::pg pg_create_concurrent_inserts_get_distinct_serials
+        SLOW [>840.000s] (─────) toolaah-trade::pg pg_write_cancel_whole_stale_and_refused
+        SLOW [>840.000s] (─────) toolaah-trade::pg pg_total_more_read
+        SLOW [>840.000s] (─────) toolaah-trade::pg pg_create_insert_assigns_serial_ref_tax_day_dup
+        SLOW [>840.000s] (─────) toolaah-trade::pg pg_service_side_fix_new_serial_keeps_ref
+        SLOW [>840.000s] (─────) toolaah-trade::pg pg_service_create_fix_cancel_total_more
+        SLOW [>840.000s] (─────) toolaah-trade::pg pg_total_more_set_qty_and_stale
+        SLOW [>840.000s] (─────) toolaah-trade::pg pg_injection_text_is_stored_as_plain_text
+        SLOW [>840.000s] (─────) toolaah-trade::pg pg_ledger_error_rolls_back_insert_and_set_qty
+        SLOW [>840.000s] (─────) toolaah-trade::pg pg_total_more_insert_leaves_source_untouched
+        SLOW [>840.000s] (─────) toolaah-trade::pg pg_create_unknown_counterparty_is_validation
+        SLOW [>840.000s] (─────) toolaah-trade::pg pg_service_edit_writes_one_field
+        SLOW [>900.000s] (─────) toolaah-trade::pg pg_write_cancel_whole_stale_and_refused
+        SLOW [>900.000s] (─────) toolaah-trade::pg pg_service_edit_side_fix_stale_and_not_found
+        SLOW [>900.000s] (─────) toolaah-trade::pg pg_create_dup_key_is_duplicate_held
+        SLOW [>900.000s] (─────) toolaah-trade::pg pg_write_fix_whole_stale_and_part
+        SLOW [>900.000s] (─────) toolaah-trade::pg pg_create_concurrent_inserts_get_distinct_serials
+        SLOW [>900.000s] (─────) toolaah-trade::pg pg_fix_cancel_read_lists_live_dependents
+        SLOW [>900.000s] (─────) toolaah-trade::pg pg_total_more_read
+        SLOW [>900.000s] (─────) toolaah-trade::pg pg_create_insert_assigns_serial_ref_tax_day_dup
+        SLOW [>900.000s] (─────) toolaah-trade::pg pg_service_side_fix_new_serial_keeps_ref
+        SLOW [>900.000s] (─────) toolaah-trade::pg pg_service_edit_writes_one_field
+        SLOW [>900.000s] (─────) toolaah-trade::pg pg_service_create_fix_cancel_total_more
+        SLOW [>900.000s] (─────) toolaah-trade::pg pg_total_more_set_qty_and_stale
+        SLOW [>900.000s] (─────) toolaah-trade::pg pg_injection_text_is_stored_as_plain_text
+        SLOW [>900.000s] (─────) toolaah-trade::pg pg_create_unknown_counterparty_is_validation
+        SLOW [>900.000s] (─────) toolaah-trade::pg pg_ledger_error_rolls_back_insert_and_set_qty
+        SLOW [>900.000s] (─────) toolaah-trade::pg pg_total_more_insert_leaves_source_untouched
+        SLOW [>960.000s] (─────) toolaah-trade::pg pg_fix_cancel_read_lists_live_dependents
+        SLOW [>960.000s] (─────) toolaah-trade::pg pg_create_dup_key_is_duplicate_held
+        SLOW [>960.000s] (─────) toolaah-trade::pg pg_write_cancel_whole_stale_and_refused
+        SLOW [>960.000s] (─────) toolaah-trade::pg pg_service_edit_side_fix_stale_and_not_found
+        SLOW [>960.000s] (─────) toolaah-trade::pg pg_write_fix_whole_stale_and_part
+        SLOW [>960.000s] (─────) toolaah-trade::pg pg_create_concurrent_inserts_get_distinct_serials
+        SLOW [>960.000s] (─────) toolaah-trade::pg pg_total_more_read
+        SLOW [>960.000s] (─────) toolaah-trade::pg pg_create_insert_assigns_serial_ref_tax_day_dup
+        SLOW [>960.000s] (─────) toolaah-trade::pg pg_service_side_fix_new_serial_keeps_ref
+        SLOW [>960.000s] (─────) toolaah-trade::pg pg_total_more_insert_leaves_source_untouched
+        SLOW [>960.000s] (─────) toolaah-trade::pg pg_service_edit_writes_one_field
+        SLOW [>960.000s] (─────) toolaah-trade::pg pg_service_create_fix_cancel_total_more
+        SLOW [>960.000s] (─────) toolaah-trade::pg pg_total_more_set_qty_and_stale
+        SLOW [>960.000s] (─────) toolaah-trade::pg pg_ledger_error_rolls_back_insert_and_set_qty
+        SLOW [>960.000s] (─────) toolaah-trade::pg pg_injection_text_is_stored_as_plain_text
+        SLOW [>960.000s] (─────) toolaah-trade::pg pg_create_unknown_counterparty_is_validation
+        SLOW [>1020.000s] (─────) toolaah-trade::pg pg_create_concurrent_inserts_get_distinct_serials
+        SLOW [>1020.000s] (─────) toolaah-trade::pg pg_service_edit_side_fix_stale_and_not_found
+        SLOW [>1020.000s] (─────) toolaah-trade::pg pg_write_fix_whole_stale_and_part
+        SLOW [>1020.000s] (─────) toolaah-trade::pg pg_fix_cancel_read_lists_live_dependents
+        SLOW [>1020.000s] (─────) toolaah-trade::pg pg_write_cancel_whole_stale_and_refused
+        SLOW [>1020.000s] (─────) toolaah-trade::pg pg_create_dup_key_is_duplicate_held
+        SLOW [>1020.000s] (─────) toolaah-trade::pg pg_total_more_read
+        SLOW [>1020.000s] (─────) toolaah-trade::pg pg_create_insert_assigns_serial_ref_tax_day_dup
+        SLOW [>1020.000s] (─────) toolaah-trade::pg pg_service_side_fix_new_serial_keeps_ref
+        SLOW [>1020.000s] (─────) toolaah-trade::pg pg_create_unknown_counterparty_is_validation
+        SLOW [>1020.000s] (─────) toolaah-trade::pg pg_total_more_insert_leaves_source_untouched
+        SLOW [>1020.000s] (─────) toolaah-trade::pg pg_service_edit_writes_one_field
+        SLOW [>1020.000s] (─────) toolaah-trade::pg pg_ledger_error_rolls_back_insert_and_set_qty
+        SLOW [>1020.000s] (─────) toolaah-trade::pg pg_injection_text_is_stored_as_plain_text
+        SLOW [>1020.000s] (─────) toolaah-trade::pg pg_service_create_fix_cancel_total_more
+        SLOW [>1020.000s] (─────) toolaah-trade::pg pg_total_more_set_qty_and_stale
+        SLOW [>1080.000s] (─────) toolaah-trade::pg pg_create_dup_key_is_duplicate_held
+        SLOW [>1080.000s] (─────) toolaah-trade::pg pg_create_concurrent_inserts_get_distinct_serials
+        SLOW [>1080.000s] (─────) toolaah-trade::pg pg_fix_cancel_read_lists_live_dependents
+        SLOW [>1080.000s] (─────) toolaah-trade::pg pg_write_fix_whole_stale_and_part
+        SLOW [>1080.000s] (─────) toolaah-trade::pg pg_service_edit_side_fix_stale_and_not_found
+        SLOW [>1080.000s] (─────) toolaah-trade::pg pg_write_cancel_whole_stale_and_refused
+        SLOW [>1080.000s] (─────) toolaah-trade::pg pg_total_more_read
+        SLOW [>1080.000s] (─────) toolaah-trade::pg pg_create_insert_assigns_serial_ref_tax_day_dup
+        SLOW [>1080.000s] (─────) toolaah-trade::pg pg_service_side_fix_new_serial_keeps_ref
+        SLOW [>1080.000s] (─────) toolaah-trade::pg pg_total_more_set_qty_and_stale
+        SLOW [>1080.000s] (─────) toolaah-trade::pg pg_create_unknown_counterparty_is_validation
+        SLOW [>1080.000s] (─────) toolaah-trade::pg pg_total_more_insert_leaves_source_untouched
+        SLOW [>1080.000s] (─────) toolaah-trade::pg pg_service_edit_writes_one_field
+        SLOW [>1080.000s] (─────) toolaah-trade::pg pg_service_create_fix_cancel_total_more
+        SLOW [>1080.000s] (─────) toolaah-trade::pg pg_ledger_error_rolls_back_insert_and_set_qty
+        SLOW [>1080.000s] (─────) toolaah-trade::pg pg_injection_text_is_stored_as_plain_text
+        SLOW [>1140.000s] (─────) toolaah-trade::pg pg_write_cancel_whole_stale_and_refused
+        SLOW [>1140.000s] (─────) toolaah-trade::pg pg_fix_cancel_read_lists_live_dependents
+        SLOW [>1140.000s] (─────) toolaah-trade::pg pg_create_dup_key_is_duplicate_held
+        SLOW [>1140.000s] (─────) toolaah-trade::pg pg_create_concurrent_inserts_get_distinct_serials
+        SLOW [>1140.000s] (─────) toolaah-trade::pg pg_write_fix_whole_stale_and_part
+        SLOW [>1140.000s] (─────) toolaah-trade::pg pg_service_edit_side_fix_stale_and_not_found
+        SLOW [>1140.000s] (─────) toolaah-trade::pg pg_total_more_read
+        SLOW [>1140.000s] (─────) toolaah-trade::pg pg_create_insert_assigns_serial_ref_tax_day_dup
+        SLOW [>1140.000s] (─────) toolaah-trade::pg pg_service_side_fix_new_serial_keeps_ref
+        SLOW [>1140.000s] (─────) toolaah-trade::pg pg_injection_text_is_stored_as_plain_text
+        SLOW [>1140.000s] (─────) toolaah-trade::pg pg_total_more_set_qty_and_stale
+        SLOW [>1140.000s] (─────) toolaah-trade::pg pg_create_unknown_counterparty_is_validation
+        SLOW [>1140.000s] (─────) toolaah-trade::pg pg_total_more_insert_leaves_source_untouched
+        SLOW [>1140.000s] (─────) toolaah-trade::pg pg_service_edit_writes_one_field
+        SLOW [>1140.000s] (─────) toolaah-trade::pg pg_ledger_error_rolls_back_insert_and_set_qty
+        SLOW [>1140.000s] (─────) toolaah-trade::pg pg_service_create_fix_cancel_total_more
+        SLOW [>1200.000s] (─────) toolaah-trade::pg pg_service_edit_side_fix_stale_and_not_found
+        SLOW [>1200.000s] (─────) toolaah-trade::pg pg_create_concurrent_inserts_get_distinct_serials
+        SLOW [>1200.000s] (─────) toolaah-trade::pg pg_create_dup_key_is_duplicate_held
+        SLOW [>1200.000s] (─────) toolaah-trade::pg pg_write_cancel_whole_stale_and_refused
+        SLOW [>1200.000s] (─────) toolaah-trade::pg pg_fix_cancel_read_lists_live_dependents
+        SLOW [>1200.000s] (─────) toolaah-trade::pg pg_write_fix_whole_stale_and_part
+        SLOW [>1200.000s] (─────) toolaah-trade::pg pg_total_more_read
+        SLOW [>1200.000s] (─────) toolaah-trade::pg pg_create_insert_assigns_serial_ref_tax_day_dup
+        SLOW [>1200.000s] (─────) toolaah-trade::pg pg_service_side_fix_new_serial_keeps_ref
+        SLOW [>1200.000s] (─────) toolaah-trade::pg pg_service_create_fix_cancel_total_more
+        SLOW [>1200.000s] (─────) toolaah-trade::pg pg_injection_text_is_stored_as_plain_text
+        SLOW [>1200.000s] (─────) toolaah-trade::pg pg_total_more_set_qty_and_stale
+        SLOW [>1200.000s] (─────) toolaah-trade::pg pg_create_unknown_counterparty_is_validation
+        SLOW [>1200.000s] (─────) toolaah-trade::pg pg_ledger_error_rolls_back_insert_and_set_qty
+        SLOW [>1200.000s] (─────) toolaah-trade::pg pg_total_more_insert_leaves_source_untouched
+        SLOW [>1200.000s] (─────) toolaah-trade::pg pg_service_edit_writes_one_field
+        SLOW [>1260.000s] (─────) toolaah-trade::pg pg_service_edit_side_fix_stale_and_not_found
+        SLOW [>1260.000s] (─────) toolaah-trade::pg pg_write_fix_whole_stale_and_part
+        SLOW [>1260.000s] (─────) toolaah-trade::pg pg_create_concurrent_inserts_get_distinct_serials
+        SLOW [>1260.000s] (─────) toolaah-trade::pg pg_fix_cancel_read_lists_live_dependents
+        SLOW [>1260.000s] (─────) toolaah-trade::pg pg_create_dup_key_is_duplicate_held
+        SLOW [>1260.000s] (─────) toolaah-trade::pg pg_write_cancel_whole_stale_and_refused
+        SLOW [>1260.000s] (─────) toolaah-trade::pg pg_total_more_read
+        SLOW [>1260.000s] (─────) toolaah-trade::pg pg_create_insert_assigns_serial_ref_tax_day_dup
+        SLOW [>1260.000s] (─────) toolaah-trade::pg pg_service_side_fix_new_serial_keeps_ref
+        SLOW [>1260.000s] (─────) toolaah-trade::pg pg_total_more_insert_leaves_source_untouched
+        SLOW [>1260.000s] (─────) toolaah-trade::pg pg_create_unknown_counterparty_is_validation
+        SLOW [>1260.000s] (─────) toolaah-trade::pg pg_total_more_set_qty_and_stale
+        SLOW [>1260.000s] (─────) toolaah-trade::pg pg_service_create_fix_cancel_total_more
+        SLOW [>1260.000s] (─────) toolaah-trade::pg pg_ledger_error_rolls_back_insert_and_set_qty
+        SLOW [>1260.000s] (─────) toolaah-trade::pg pg_injection_text_is_stored_as_plain_text
+        SLOW [>1260.000s] (─────) toolaah-trade::pg pg_service_edit_writes_one_field
+        PASS [1271.443s] ( 1/16) toolaah-trade::pg pg_create_dup_key_is_duplicate_held
+        PASS [1310.856s] ( 2/16) toolaah-trade::pg pg_write_fix_whole_stale_and_part
+        PASS [1310.859s] ( 3/16) toolaah-trade::pg pg_service_edit_writes_one_field
+        SLOW [>1320.000s] (─────) toolaah-trade::pg pg_service_edit_side_fix_stale_and_not_found
+        SLOW [>1320.000s] (─────) toolaah-trade::pg pg_write_cancel_whole_stale_and_refused
+        SLOW [>1320.000s] (─────) toolaah-trade::pg pg_create_concurrent_inserts_get_distinct_serials
+        SLOW [>1320.000s] (─────) toolaah-trade::pg pg_fix_cancel_read_lists_live_dependents
+        SLOW [>1320.000s] (─────) toolaah-trade::pg pg_total_more_read
+        SLOW [>1320.000s] (─────) toolaah-trade::pg pg_create_insert_assigns_serial_ref_tax_day_dup
+        SLOW [>1320.000s] (─────) toolaah-trade::pg pg_service_side_fix_new_serial_keeps_ref
+        SLOW [>1320.000s] (─────) toolaah-trade::pg pg_injection_text_is_stored_as_plain_text
+        SLOW [>1320.000s] (─────) toolaah-trade::pg pg_total_more_set_qty_and_stale
+        SLOW [>1320.000s] (─────) toolaah-trade::pg pg_total_more_insert_leaves_source_untouched
+        SLOW [>1320.000s] (─────) toolaah-trade::pg pg_create_unknown_counterparty_is_validation
+        SLOW [>1320.000s] (─────) toolaah-trade::pg pg_service_create_fix_cancel_total_more
+        SLOW [>1320.000s] (─────) toolaah-trade::pg pg_ledger_error_rolls_back_insert_and_set_qty
+        PASS [1330.741s] ( 4/16) toolaah-trade::pg pg_create_insert_assigns_serial_ref_tax_day_dup
+        PASS [1354.943s] ( 5/16) toolaah-trade::pg pg_create_concurrent_inserts_get_distinct_serials
+        PASS [1358.838s] ( 6/16) toolaah-trade::pg pg_service_edit_side_fix_stale_and_not_found
+        PASS [1359.209s] ( 7/16) toolaah-trade::pg pg_ledger_error_rolls_back_insert_and_set_qty
+        PASS [1363.487s] ( 8/16) toolaah-trade::pg pg_write_cancel_whole_stale_and_refused
+        PASS [1363.488s] ( 9/16) toolaah-trade::pg pg_total_more_insert_leaves_source_untouched
+        PASS [1363.808s] (10/16) toolaah-trade::pg pg_total_more_read
+        PASS [1364.550s] (11/16) toolaah-trade::pg pg_service_side_fix_new_serial_keeps_ref
+        PASS [1365.765s] (12/16) toolaah-trade::pg pg_fix_cancel_read_lists_live_dependents
+        PASS [1365.765s] (13/16) toolaah-trade::pg pg_total_more_set_qty_and_stale
+        PASS [1368.929s] (14/16) toolaah-trade::pg pg_injection_text_is_stored_as_plain_text
+        PASS [1370.583s] (15/16) toolaah-trade::pg pg_create_unknown_counterparty_is_validation
+        SLOW [>1380.000s] (─────) toolaah-trade::pg pg_service_create_fix_cancel_total_more
+        PASS [1406.202s] (16/16) toolaah-trade::pg pg_service_create_fix_cancel_total_more
+────────────
+     Summary [1406.203s] 16 tests run: 16 passed (16 slow), 0 skipped
+exit=0
+
+$ TOOLAAH_TEST_DB_URL=postgres://toolaah_app@127.0.0.1:55432/toolaah_test cargo nextest run -p toolaah-trade --features postgres -E 'binary(pg)' --no-capture 2>&1 | grep -c SKIP
+0
+
+## criteria 12-13: greps
+$ grep -rn "format!" crates/toolaah-trade/src/pg/
+exit=1
+
+$ grep -rn "impl.*CutStore" crates/toolaah-trade/src/pg/
+exit=1
+
+$ grep -rniE "(update|from|into) (ledger_head|event)( |$)" crates/toolaah-trade/src/pg/
+exit=1
