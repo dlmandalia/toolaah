@@ -43,6 +43,7 @@ echo "# serialise on the build-directory lock, so both runs start the gate's tes
 echo "# gate filter (two processes, own pids, own databases)."
 bin=$(cargo test -p toolaah-outbox --features postgres --test raw_sql_constraints --no-run 2>&1 \
   | sed -nE 's/.*Executable .*\((.*raw_sql_constraints-[^)]*)\).*/\1/p')
+bin=$(realpath "$bin")
 echo "binary: $bin"
 out1=$(mktemp) out2=$(mktemp)
 echo "start: $(date -u +%T.%N)"
