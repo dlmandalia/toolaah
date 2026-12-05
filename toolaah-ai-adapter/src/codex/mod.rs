@@ -49,6 +49,43 @@ pub const POOL_SIZE: usize = 2;
 pub const NOT_SIGNED_IN: &str = "cli not signed in";
 /// Longest a warm-up start may take; it runs outside any window.
 pub const WARM_CAP: Duration = Duration::from_secs(60);
+/// Fixed reason when the agent starts any tool item.
+pub const TOOL_USED: &str = "cli used a tool";
+/// Features turned off on every thread: each one gives the agent a tool.
+/// Extraction needs only text; the prompt carries untrusted message text.
+pub const TOOL_FEATURES_OFF: [&str; 22] = [
+    "shell_tool",
+    "unified_exec",
+    "code_mode",
+    "code_mode_only",
+    "multi_agent",
+    "multi_agent_v2",
+    "view_image",
+    "image_generation",
+    "apps",
+    "plugins",
+    "computer_use",
+    "browser_use",
+    "browser_use_external",
+    "in_app_browser",
+    "hooks",
+    "goals",
+    "memories",
+    "sleep_tool",
+    "skill_search",
+    "tool_suggest",
+    "request_permissions_tool",
+    "default_mode_request_user_input",
+];
+/// The only item types a turn may carry; any other item is a tool call
+/// and kills the helper.
+const TEXT_ITEMS: [&str; 5] = [
+    "userMessage",
+    "agentMessage",
+    "reasoning",
+    "plan",
+    "contextCompaction",
+];
 
 /// The Codex step. Clones share the helper pool; dropping the last clone
 /// kills every idle helper.
@@ -247,6 +284,7 @@ enum Fault {
     Io,
     NotJson,
     Approval,
+    Tool,
     Rejected,
     Limit,
     /// The turn finished; the helper was returned to the pool.
@@ -263,6 +301,7 @@ impl Fault {
             Fault::Io => (AttemptOutcome::Error, "cli io failed"),
             Fault::NotJson => (AttemptOutcome::Error, "cli output is not json-rpc"),
             Fault::Approval => (AttemptOutcome::Error, "cli asked for approval"),
+            Fault::Tool => (AttemptOutcome::Error, TOOL_USED),
             Fault::Rejected => (AttemptOutcome::Error, "cli rejected a request"),
             Fault::Limit => (AttemptOutcome::Limit, "cli reported a limit"),
             Fault::Turn(outcome, reason) => (outcome, reason),
@@ -333,7 +372,8 @@ impl Helper {
                     "ephemeral": true,
                     "model": MODEL,
                     "sandbox": "read-only",
-                    "approvalPolicy": "never"
+                    "approvalPolicy": "never",
+                    "config": tools_off()
                 }),
                 budget,
             )
@@ -363,6 +403,9 @@ impl Helper {
             };
             if msg.get("id").is_some() {
                 return Err(Fault::Approval);
+            }
+            if tool_item(&msg) {
+                return Err(Fault::Tool);
             }
             let params = msg.get("params").unwrap_or(&Value::Null);
             if params.get("threadId").and_then(Value::as_str) != Some(thread_id.as_str()) {
@@ -435,6 +478,9 @@ impl Helper {
                 if msg.get("id").is_some() {
                     return Err(Fault::Approval);
                 }
+                if tool_item(&msg) {
+                    return Err(Fault::Tool);
+                }
                 continue;
             }
             if msg.get("id").and_then(Value::as_u64) != Some(id) {
@@ -488,6 +534,29 @@ impl Drop for Helper {
         // The group kill covers the child too; this is the backstop.
         let _ = self.child.start_kill();
     }
+}
+
+/// The `thread/start` config overrides: [`TOOL_FEATURES_OFF`], no web
+/// search and no MCP servers.
+fn tools_off() -> Value {
+    let mut config: Map<String, Value> = TOOL_FEATURES_OFF
+        .iter()
+        .map(|f| (format!("features.{f}"), Value::Bool(false)))
+        .collect();
+    config.insert("web_search".to_owned(), json!("disabled"));
+    config.insert("mcp_servers".to_owned(), json!({}));
+    Value::Object(config)
+}
+
+/// An `item/started` or `item/completed` of any thread, a sub-agent's
+/// included, whose item is not one of [`TEXT_ITEMS`].
+fn tool_item(msg: &Value) -> bool {
+    let method = msg.get("method").and_then(Value::as_str);
+    if !matches!(method, Some("item/started" | "item/completed")) {
+        return false;
+    }
+    let kind = msg.pointer("/params/item/type").and_then(Value::as_str);
+    !kind.is_some_and(|k| TEXT_ITEMS.contains(&k))
 }
 
 /// A 401 or `unauthorized` in a turn error: the login is missing or dead.
