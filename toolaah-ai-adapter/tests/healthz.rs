@@ -133,7 +133,10 @@ async fn healthz_ok_without_port_call() {
     assert_eq!(reply.content_type, "application/json");
     let body: Value = serde_json::from_str(&reply.body).expect("json body");
     assert_eq!(body, json!({"status": "ok"}));
-    assert_eq!(*port.calls.lock().unwrap_or_else(PoisonError::into_inner), 0);
+    assert_eq!(
+        *port.calls.lock().unwrap_or_else(PoisonError::into_inner),
+        0
+    );
 }
 
 #[tokio::test]
@@ -221,7 +224,10 @@ fn config_missing_file_names_path() {
 
 #[test]
 fn config_no_port_names_key() {
-    let path = site_toml("none", "[ai_adapter]\nurl = \"http://toolaah-ai-adapter\"\n");
+    let path = site_toml(
+        "none",
+        "[ai_adapter]\nurl = \"http://toolaah-ai-adapter\"\n",
+    );
     let line = toolaah_ai_adapter::listen_port(&path)
         .expect_err("no port")
         .to_string();
