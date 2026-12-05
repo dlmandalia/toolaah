@@ -13,11 +13,16 @@
 //!    basis <= 0 is `INTERNAL`.
 //! 4. Delivered above the trade qty (FR-55, final or not): the extra is billed at the invoice
 //!    extra-weight rate, or the delivery-day rate when there is none. Delivered below the trade qty on
-//!    the final delivery (FR-56): [`CarrySettleAskHook::open_ask`] opens the carry/settle ask for the
-//!    short, then `Tx::commit`; the trade stays open, with no credit and no save (CR-035;
-//!    04-lld/10-delta-v053-txn.md §1, §3). Exact, or short and not final (FR-17), writes nothing and
-//!    drops the transaction.
-//! 5. No `closed_short_at` stamp here: the CR-034 stamp belongs to the FR-159 settle.
+//!    the final delivery (FR-56, decided by [`is_fr56_final_short`], the rule U2.62 also selects net
+//!    members by): [`net_member::is_net_member`] reads the trade's delivery-net membership in the same
+//!    transaction. A member (CR-060) opens no per-trade ask and commits with nothing written; it is
+//!    settled per net (04-lld/12-delta-v061-data.md §0 "a trade is never both"; -txn.md §3 step 9 "No
+//!    per-trade FR-56 ask for members"). A non-member gets [`CarrySettleAskHook::open_ask`], the
+//!    carry/settle ask for the short, then `Tx::commit`; the trade stays open, with no credit and no
+//!    save (CR-035; 04-lld/10-delta-v053-txn.md §1, §3). A read error drops the transaction. Exact, or
+//!    short and not final (FR-17), writes nothing and drops the transaction.
+//! 5. No `closed_short_at` stamp here: the CR-034 stamp belongs to the FR-159 settle, and a net
+//!    member's stamp to the U2.64 net settle ([`net_settle_stamp`]; CR-060).
 //! 6. FR-55 only: [`ExtraShortStore::save`] then `Tx::commit`. Any error drops the transaction
 //!    uncommitted, so it writes nothing (04-lld/00-error-codes §3).
 //!
@@ -37,6 +42,8 @@
 
 pub mod carry_settle_ask_hook;
 pub mod closed_short_stamp;
+pub mod net_member;
+pub mod net_settle_stamp;
 
 use std::cmp::Ordering;
 use std::sync::Arc;
@@ -143,6 +150,12 @@ pub trait ExtraShortStore: Send + Sync {
     -> Result<(), Error>;
 }
 
+/// The FR-56 final short: the final delivery and `delivered` below `trade_qty`. `extra_short` and the
+/// U2.62 net-member selection share this one rule (CR-060).
+pub fn is_fr56_final_short(trade_qty: Qty, delivered: Qty, is_final: bool) -> bool {
+    is_final && delivered < trade_qty
+}
+
 /// The extra/short step behind `DeliveryService::extra_short`.
 pub struct ExtraShort<S: ExtraShortStore> {
     store: S,
@@ -235,6 +248,23 @@ impl<S: ExtraShortStore> ExtraShort<S> {
             return Err(Error::new(ErrorCode::Internal, "trade rate basis <= 0"));
         }
 
+        if is_fr56_final_short(row.qty.value, delivered.value, is_final) {
+            let short_qty = row
+                .qty
+                .value
+                .checked_sub(delivered.value)
+                .map_err(types_err)?;
+            // CR-060: a net member is settled per net, never by a per-trade ask.
+            if net_member::is_net_member(&mut tx, trade_id).await? {
+                return tx.commit().await;
+            }
+            // CR-035: open the ask in this transaction; `Opened` and `AlreadyOpen` both commit.
+            self.ask_hook
+                .open_ask(&mut tx, ctx, trade_id, short_qty)
+                .await?;
+            return tx.commit().await;
+        }
+
         let settlement = match delivered.value.cmp(&row.qty.value) {
             Ordering::Greater => {
                 let extra_qty = delivered
@@ -263,18 +293,6 @@ impl<S: ExtraShortStore> ExtraShort<S> {
                     amount,
                     expected_version: row.version,
                 })
-            }
-            Ordering::Less if is_final => {
-                let short_qty = row
-                    .qty
-                    .value
-                    .checked_sub(delivered.value)
-                    .map_err(types_err)?;
-                // CR-035: open the ask in this transaction; `Opened` and `AlreadyOpen` both commit.
-                self.ask_hook
-                    .open_ask(&mut tx, ctx, trade_id, short_qty)
-                    .await?;
-                return tx.commit().await;
             }
             // Exact, or short and not final: nothing to write; dropping `tx` releases the lock.
             Ordering::Equal | Ordering::Less => return Ok(()),

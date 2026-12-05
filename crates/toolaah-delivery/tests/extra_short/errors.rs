@@ -9,7 +9,7 @@ use toolaah_types::{Money, Qty, TradeId};
 
 use crate::{
     Fake, Faults, MockAskHook, MockDb, MockStore, MockTx, R2, T1, assert_err, block_on, ctx, err,
-    kg, rates, trade,
+    expect_non_member, kg, rates, trade,
 };
 
 /// Runs one call on a fake holding `row`, asserts the code and that nothing committed changed.
@@ -356,6 +356,7 @@ fn extra_short_errors_typed_zero_writes() {
                 .times(1)
                 .returning(|_, _, _, _| Err(err(ErrorCode::Deadline)));
             t.expect_execute().never();
+            expect_non_member(t);
             s.expect_save().never();
             t.expect_commit().never();
         },
@@ -403,6 +404,7 @@ fn extra_short_errors_typed_zero_writes() {
                 .times(1)
                 .returning(|_, _, _, _| Ok(AskOpen::Opened));
             t.expect_execute().never();
+            expect_non_member(t);
             s.expect_save().never();
             t.expect_commit()
                 .times(1)

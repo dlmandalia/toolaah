@@ -15,7 +15,8 @@ use toolaah_ports::{Db, Error, ErrorCode, IstDate, Param, Side, Tx, UtcTime, Wri
 use toolaah_types::{AllocationId, Qty, Version};
 
 use crate::{
-    Fake, MockAskHook, MockDb, MockStore, MockTx, R2, T1, V1, block_on, ctx, err, kg, rates, trade,
+    Fake, MockAskHook, MockDb, MockStore, MockTx, R2, T1, V1, block_on, ctx, err,
+    expect_non_member, kg, rates, trade,
 };
 
 /// 2 kg pending short, re-read by the settle caller.
@@ -245,6 +246,9 @@ fn closed_short_stamp_never_run_by_extra_short() {
         let mut store = MockStore::new();
         let mut tx = MockTx::new();
         tx.expect_execute().never();
+        if delivered < 70_000 && is_final {
+            expect_non_member(&mut tx);
+        }
         tx.expect_commit().returning(|| Ok(()));
         db.expect_tx()
             .return_once(move || Ok(Box::new(tx) as Box<dyn Tx>));
@@ -304,6 +308,7 @@ fn closed_short_stamp_not_set_on_short_final() {
         let mut store = MockStore::new();
         let mut tx = MockTx::new();
         tx.expect_execute().never();
+        expect_non_member(&mut tx);
         tx.expect_commit().times(1).returning(|| Ok(()));
         db.expect_tx()
             .times(1)

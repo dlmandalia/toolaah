@@ -9,6 +9,7 @@ mod at_fr_56;
 mod carry_settle_ask_hook;
 mod closed_short_stamp;
 mod errors;
+mod net_members;
 mod port;
 
 use std::collections::HashMap;
@@ -21,6 +22,8 @@ use async_trait::async_trait;
 use mockall::mock;
 use toolaah_delivery::extra_short::carry_settle_ask_hook::{AskOpen, CarrySettleAskHook};
 use toolaah_delivery::extra_short::closed_short_stamp::SETTLE_CLOSED_SHORT_STAMP_SQL;
+use toolaah_delivery::extra_short::net_member::NET_MEMBER_EXISTS_SQL;
+use toolaah_delivery::extra_short::net_settle_stamp::NET_MEMBERS_STAMP_SQL;
 use toolaah_delivery::extra_short::{
     ExtraRates, ExtraShort, ExtraShortStore, Settlement, TradeRow,
 };
@@ -46,6 +49,7 @@ mock! {
     impl Tx for Tx {
         async fn commit(self: Box<Self>) -> Result<(), Error>;
         async fn execute(&mut self, sql: &'static str, params: &[Param]) -> Result<u64, Error>;
+        async fn fetch_i64(&mut self, sql: &'static str, params: &[Param]) -> Result<Option<i64>, Error>;
     }
 }
 
@@ -123,6 +127,15 @@ pub fn err(code: ErrorCode) -> Error {
     Error::new(code, "injected")
 }
 
+/// One CR-060 membership read of `T1` answering "not a member", as on every final short of a trade
+/// with no `delivery_net_trade` row.
+pub fn expect_non_member(tx: &mut MockTx) {
+    tx.expect_fetch_i64()
+        .withf(|sql, params| sql == NET_MEMBER_EXISTS_SQL && params == [Param::I64(T1.get())])
+        .times(1)
+        .returning(|_, _| Ok(None));
+}
+
 /// Asserts `err` is `code` and, when given, names `field` in `fields`.
 pub fn assert_err(err: &Error, code: ErrorCode, field: Option<&str>) {
     assert_eq!(err.code, code, "{err:?}");
@@ -150,6 +163,10 @@ pub struct State {
     pub short_closed_qty: HashMap<TradeId, i64>,
     /// OPEN `carry_settle` ask per trade, with its short qty (CR-035); at most one per trade.
     pub asks: HashMap<TradeId, Qty>,
+    /// `delivery_net_trade` rows `(net_id, trade_id, resid_e4)` (CR-060; 12-delta-v061-data.md §1).
+    pub net_trades: Vec<(i64, TradeId, i64)>,
+    /// `delivery_net_credit` rows `(net_id, trade_id, credit_e4)`; a member may have several.
+    pub net_credits: Vec<(i64, TradeId, i64)>,
 }
 
 /// Failures the fake injects at one port call.
@@ -159,6 +176,8 @@ pub struct Faults {
     pub lock: Option<Error>,
     pub rates: Option<Error>,
     pub stamp: Option<Error>,
+    /// The CR-060 membership read (`Tx::fetch_i64`).
+    pub member: Option<Error>,
     pub ask: Option<Error>,
     pub save: Option<Error>,
     pub commit: Option<Error>,
@@ -183,6 +202,8 @@ struct Shared {
     clock: u64,
     /// Every `Tx::execute` that returned a row count: `(sql, params, rows)`.
     executed: Vec<(&'static str, Vec<Param>, u64)>,
+    /// Every `Tx::fetch_i64`: `(sql, params)`.
+    fetched: Vec<(&'static str, Vec<Param>)>,
     /// Every `CarrySettleAskHook::open_ask`: `(trade_id, short_qty)`.
     ask_calls: Vec<(TradeId, Qty)>,
     faults: Faults,
@@ -257,6 +278,29 @@ impl Fake {
         self.shared.lock().unwrap().executed.clone()
     }
 
+    /// Every `Tx::fetch_i64` call `(sql, params)`, answered or not.
+    pub fn fetched(&self) -> Vec<(&'static str, Vec<Param>)> {
+        self.shared.lock().unwrap().fetched.clone()
+    }
+
+    /// Commits trade `row` next to the others.
+    pub fn add_trade(&self, row: TradeRow) {
+        let mut s = self.shared.lock().unwrap();
+        s.committed.trades.insert(row.id, row);
+    }
+
+    /// Commits a `delivery_net_trade` row: `id` is a member of net `net_id` with `resid_e4` left.
+    pub fn add_net_member(&self, net_id: i64, id: TradeId, resid_e4: i64) {
+        let mut s = self.shared.lock().unwrap();
+        s.committed.net_trades.push((net_id, id, resid_e4));
+    }
+
+    /// Commits a `delivery_net_credit` row of `credit_e4` for member `id` of net `net_id`.
+    pub fn add_net_credit(&self, net_id: i64, id: TradeId, credit_e4: i64) {
+        let mut s = self.shared.lock().unwrap();
+        s.committed.net_credits.push((net_id, id, credit_e4));
+    }
+
     pub fn set_delivered(&self, id: TradeId, qty: Qty) {
         self.shared
             .lock()
@@ -318,11 +362,14 @@ impl Tx for FakeTx {
     /// Runs only [`SETTLE_CLOSED_SHORT_STAMP_SQL`], with `WHERE closed_short_at IS NULL` semantics on
     /// the committed and the staged stamp. Any other statement on `closed_short_at` or
     /// `short_closed_qty` of a stamped trade is rejected, as `trg_trade_closed_short_immut` does
-    /// (04-lld/10-delta-v053-data.md §1).
+    /// (04-lld/10-delta-v053-data.md §1). [`NET_MEMBERS_STAMP_SQL`] runs through [`net_stamp`] (CR-060).
     async fn execute(&mut self, sql: &'static str, params: &[Param]) -> Result<u64, Error> {
         let mut s = self.shared.lock().unwrap();
         if let Some(e) = s.faults.stamp.clone() {
             return Err(e);
+        }
+        if sql == NET_MEMBERS_STAMP_SQL {
+            return net_stamp(&mut s, self.generation, params);
         }
         let Some(&Param::I64(raw)) = params.first() else {
             return Err(Error::new(
@@ -371,6 +418,80 @@ impl Tx for FakeTx {
         s.executed.push((sql, params.to_vec(), rows));
         Ok(rows)
     }
+
+    /// Answers only [`NET_MEMBER_EXISTS_SQL`]: `Some(1)` when the trade has a `delivery_net_trade` row
+    /// in any net. Any other query is `INTERNAL`.
+    async fn fetch_i64(
+        &mut self,
+        sql: &'static str,
+        params: &[Param],
+    ) -> Result<Option<i64>, Error> {
+        let mut s = self.shared.lock().unwrap();
+        s.fetched.push((sql, params.to_vec()));
+        if let Some(e) = s.faults.member.clone() {
+            return Err(e);
+        }
+        if sql != NET_MEMBER_EXISTS_SQL {
+            return Err(Error::new(ErrorCode::Internal, "fake: unsupported query"));
+        }
+        let [Param::I64(raw)] = params else {
+            return Err(Error::new(
+                ErrorCode::Internal,
+                "fake: $1 is not a trade id",
+            ));
+        };
+        let id = TradeId::new(*raw);
+        Ok(s.committed
+            .net_trades
+            .iter()
+            .any(|(_, t, _)| *t == id)
+            .then_some(1))
+    }
+}
+
+/// [`NET_MEMBERS_STAMP_SQL`] for net `$1`: each member's credits are summed first, then a member whose
+/// `resid_e4 - Σcredit_e4` is above 0 and whose stamp is unset, committed or staged, is stamped with
+/// that qty and its version bumped on commit. Returns the stamped count (12-delta-v061-txn2.md §5).
+fn net_stamp(s: &mut Shared, generation: u64, params: &[Param]) -> Result<u64, Error> {
+    let [Param::I64(net_id)] = params else {
+        return Err(Error::new(ErrorCode::Internal, "fake: $1 is not a net id"));
+    };
+    let net_id = *net_id;
+    let staged: Vec<TradeId> = match s.staged.as_ref() {
+        Some((g, w)) if *g == generation => w.stamps.keys().copied().collect(),
+        _ => return Err(Error::new(ErrorCode::Internal, "no open transaction")),
+    };
+    let mut stamps = Vec::new();
+    for &(net, id, resid) in &s.committed.net_trades {
+        if net != net_id
+            || !s.committed.trades.contains_key(&id)
+            || s.committed.closed_short_at.contains_key(&id)
+            || staged.contains(&id)
+        {
+            continue;
+        }
+        let credit: i64 = s
+            .committed
+            .net_credits
+            .iter()
+            .filter(|(n, t, _)| *n == net_id && *t == id)
+            .map(|(_, _, c)| c)
+            .sum();
+        if resid - credit > 0 {
+            stamps.push((id, resid - credit));
+        }
+    }
+    for &(id, qty) in &stamps {
+        s.clock += 1;
+        let at = s.clock;
+        if let Some((_, w)) = s.staged.as_mut() {
+            w.stamps.insert(id, (at, qty));
+        }
+    }
+    let rows = stamps.len() as u64;
+    s.executed
+        .push((NET_MEMBERS_STAMP_SQL, params.to_vec(), rows));
+    Ok(rows)
 }
 
 impl Drop for FakeTx {
