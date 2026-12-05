@@ -27,7 +27,12 @@ async fn pg_insert_commit_is_new_row_due_now_plus_delay() {
     let before = db_now(&db.pool).await;
     let mut tx = db.tx().await;
     let id = store
-        .insert(&mut tx, "wa_reply", "{\"to\":\"x\"}".to_string(), Duration::from_secs(5))
+        .insert(
+            &mut tx,
+            "wa_reply",
+            "{\"to\":\"x\"}".to_string(),
+            Duration::from_secs(5),
+        )
         .await
         .unwrap();
     tx.commit().await.unwrap();
@@ -43,7 +48,10 @@ async fn pg_insert_commit_is_new_row_due_now_plus_delay() {
     assert_eq!(row.gate_version, None);
     let payload: serde_json::Value = serde_json::from_str(&row.payload).unwrap();
     assert_eq!(payload, serde_json::json!({"to": "x"}));
-    assert!(row.due_at >= before + 5 * SEC && row.due_at <= after + 5 * SEC, "{row:?}");
+    assert!(
+        row.due_at >= before + 5 * SEC && row.due_at <= after + 5 * SEC,
+        "{row:?}"
+    );
     db.drop_schema().await;
 }
 
@@ -59,11 +67,17 @@ async fn pg_insert_uncommitted_is_not_claimed() {
         .await
         .unwrap();
     let mut out = Vec::new();
-    store.claim(10, Duration::from_secs(60), &mut out).await.unwrap();
+    store
+        .claim(10, Duration::from_secs(60), &mut out)
+        .await
+        .unwrap();
     assert!(out.is_empty(), "{out:?}");
 
     tx.commit().await.unwrap();
-    store.claim(10, Duration::from_secs(60), &mut out).await.unwrap();
+    store
+        .claim(10, Duration::from_secs(60), &mut out)
+        .await
+        .unwrap();
     assert_eq!(ids(&out), vec![id]);
     assert_eq!(out[0].kind, "holding");
     db.drop_schema().await;
@@ -130,30 +144,44 @@ async fn pg_claim_order_limit_and_lease() {
     let a = seed(&db.pool, "NEW", -3 * SEC, None).await;
     let b = seed(&db.pool, "NEW", -2 * SEC, None).await;
     let d = seed(&db.pool, "NEW", -SEC / 2, None).await;
-    sqlx::query("UPDATE outbox SET due_at = (SELECT due_at FROM outbox WHERE id = $1) WHERE id = $2")
-        .bind(c.get())
-        .bind(d.get())
-        .execute(&db.pool)
-        .await
-        .unwrap();
+    sqlx::query(
+        "UPDATE outbox SET due_at = (SELECT due_at FROM outbox WHERE id = $1) WHERE id = $2",
+    )
+    .bind(c.get())
+    .bind(d.get())
+    .execute(&db.pool)
+    .await
+    .unwrap();
 
     let before = db_now(&db.pool).await;
     let mut out = Vec::new();
-    store.claim(3, Duration::from_secs(60), &mut out).await.unwrap();
+    store
+        .claim(3, Duration::from_secs(60), &mut out)
+        .await
+        .unwrap();
     let after = db_now(&db.pool).await;
     // c and d share a due_at; ties go by id.
     assert_eq!(ids(&out), vec![a, b, c]);
-    assert!(out.iter().all(|r| r.attempts == 0 && r.kind == "wa_reply" && r.payload.contains("\"n\"")));
+    assert!(
+        out.iter()
+            .all(|r| r.attempts == 0 && r.kind == "wa_reply" && r.payload.contains("\"n\""))
+    );
     for id in [a, b, c] {
         let row = must(&db.pool, id).await;
         assert_eq!(row.state, "CLAIMED");
         let until = row.claim_until.unwrap();
-        assert!(until >= before + 60 * SEC && until <= after + 60 * SEC, "{row:?}");
+        assert!(
+            until >= before + 60 * SEC && until <= after + 60 * SEC,
+            "{row:?}"
+        );
     }
     assert_eq!(must(&db.pool, d).await.state, "NEW");
 
     // `out` is appended to, not cleared.
-    store.claim(3, Duration::from_secs(60), &mut out).await.unwrap();
+    store
+        .claim(3, Duration::from_secs(60), &mut out)
+        .await
+        .unwrap();
     assert_eq!(ids(&out), vec![a, b, c, d]);
     db.drop_schema().await;
 }
@@ -174,7 +202,10 @@ async fn pg_claim_expired_lease_is_reclaimed_live_is_not() {
     let live_before = must(&db.pool, live).await;
 
     let mut out = Vec::new();
-    store.claim(10, Duration::from_secs(60), &mut out).await.unwrap();
+    store
+        .claim(10, Duration::from_secs(60), &mut out)
+        .await
+        .unwrap();
     assert_eq!(ids(&out), vec![expired]);
     assert_eq!(out[0].attempts, 2);
     let row = must(&db.pool, expired).await;
@@ -197,12 +228,18 @@ async fn pg_claim_empty_leaves_out_unchanged() {
         attempts: 7,
     };
     let mut out = vec![sentinel.clone()];
-    store.claim(32, Duration::from_secs(60), &mut out).await.unwrap();
+    store
+        .claim(32, Duration::from_secs(60), &mut out)
+        .await
+        .unwrap();
     assert_eq!(out, vec![sentinel.clone()]);
 
     // limit 0 claims nothing even with a due row.
     let id = seed(&db.pool, "NEW", -SEC, None).await;
-    store.claim(0, Duration::from_secs(60), &mut out).await.unwrap();
+    store
+        .claim(0, Duration::from_secs(60), &mut out)
+        .await
+        .unwrap();
     assert_eq!(out, vec![sentinel]);
     assert_eq!(must(&db.pool, id).await.state, "NEW");
     db.drop_schema().await;
@@ -233,7 +270,10 @@ async fn pg_claim_skips_states_and_future_rows() {
     }
 
     let mut out = Vec::new();
-    store.claim(32, Duration::from_secs(60), &mut out).await.unwrap();
+    store
+        .claim(32, Duration::from_secs(60), &mut out)
+        .await
+        .unwrap();
     assert!(out.is_empty(), "{out:?}");
     for (id, row) in others.iter().zip(before) {
         assert_eq!(must(&db.pool, *id).await, row);
@@ -252,7 +292,10 @@ async fn pg_claim_skip_locked_row() {
     let holder = hold_outbox(&db.pool, locked).await;
 
     let mut out = Vec::new();
-    store.claim(32, Duration::from_secs(60), &mut out).await.unwrap();
+    store
+        .claim(32, Duration::from_secs(60), &mut out)
+        .await
+        .unwrap();
     assert_eq!(ids(&out), vec![free]);
     drop(holder);
     assert_eq!(must(&db.pool, locked).await.state, "NEW");
@@ -311,7 +354,10 @@ async fn pg_claim_gated_null_version_row_is_skipped_batch_goes_on() {
         .unwrap();
 
     let mut out = Vec::new();
-    store.claim(32, Duration::from_secs(60), &mut out).await.unwrap();
+    store
+        .claim(32, Duration::from_secs(60), &mut out)
+        .await
+        .unwrap();
     assert_eq!(ids(&out), vec![lks, plain, stamped]);
     let row = must(&db.pool, gated).await;
     assert_eq!(row.state, "NEW");
@@ -327,7 +373,10 @@ async fn pg_claim_lease_overflow_is_internal_and_claims_nothing() {
     let store = db.store();
     let id = seed(&db.pool, "NEW", -SEC, None).await;
     let mut out = Vec::new();
-    assert_code(store.claim(32, Duration::MAX, &mut out).await, ErrorCode::Internal);
+    assert_code(
+        store.claim(32, Duration::MAX, &mut out).await,
+        ErrorCode::Internal,
+    );
     assert!(out.is_empty());
     assert_eq!(must(&db.pool, id).await.state, "NEW");
     db.drop_schema().await;
@@ -360,7 +409,10 @@ async fn pg_claim_maps_every_kind() {
     }
     tx.commit().await.unwrap();
     let mut out = Vec::new();
-    store.claim(32, Duration::from_secs(60), &mut out).await.unwrap();
+    store
+        .claim(32, Duration::from_secs(60), &mut out)
+        .await
+        .unwrap();
     let got: BTreeSet<&str> = out.iter().map(|r| r.kind).collect();
     assert_eq!(got, kinds.into_iter().collect());
     db.drop_schema().await;
@@ -409,7 +461,10 @@ async fn pg_complete_unknown_is_not_found() {
     let Some(db) = test_db("complete_unknown").await else {
         return;
     };
-    let err = assert_code(db.store().complete(OutboxId::new(404)).await, ErrorCode::NotFound);
+    let err = assert_code(
+        db.store().complete(OutboxId::new(404)).await,
+        ErrorCode::NotFound,
+    );
     assert_eq!(err.detail, "outbox row not found");
     db.drop_schema().await;
 }
@@ -441,7 +496,10 @@ async fn pg_fail_retry_bumps_attempts_and_reschedules() {
     assert_eq!(row.state, "NEW");
     assert_eq!(row.attempts, 4);
     assert_eq!(row.claim_until, None);
-    assert!(row.due_at >= before + 8 * SEC && row.due_at <= after + 8 * SEC, "{row:?}");
+    assert!(
+        row.due_at >= before + 8 * SEC && row.due_at <= after + 8 * SEC,
+        "{row:?}"
+    );
     db.drop_schema().await;
 }
 
@@ -525,7 +583,7 @@ async fn pg_fail_lock_timeout_is_busy_and_row_unchanged() {
     let t0 = db_now(&db.pool).await;
     assert_code(store.fail(id, &|_| None).await, ErrorCode::Busy);
     let waited = db_now(&db.pool).await - t0;
-    assert!(waited >= 900_000 && waited < 5 * SEC, "waited {waited} us");
+    assert!((900_000..5 * SEC).contains(&waited), "waited {waited} us");
     drop(holder);
     assert_eq!(must(&db.pool, id).await, before);
     db.drop_schema().await;
@@ -583,6 +641,7 @@ async fn pg_mark_done_unknown_is_not_found() {
         ErrorCode::NotFound,
     );
     assert_eq!(err.detail, "outbox row not found");
+    drop(tx);
     db.drop_schema().await;
 }
 

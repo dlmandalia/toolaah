@@ -13,7 +13,6 @@ mod handoff;
 mod queue;
 
 use std::str::FromStr;
-use std::time::Duration;
 
 use async_trait::async_trait;
 use sqlx::postgres::{PgArguments, PgConnectOptions, PgPoolOptions};
@@ -35,8 +34,9 @@ const SQL_FILES: &[&str] = &[
     "0203_outbox_gate.sql",
 ];
 
-/// A fresh schema with `SQL_FILES` applied, a test pool on it, and an outbox pool shaped like
-/// `PgDb::outbox()` (2 connections, 1 s acquire timeout).
+/// A fresh schema with `SQL_FILES` applied, a test pool on it, and an outbox pool of 2 connections
+/// like `PgDb::outbox()` (its 1 s acquire timeout is left out: connecting to the shared test DB can
+/// take longer under load).
 pub struct TestDb {
     pub pool: PgPool,
     pub outbox_pool: PgPool,
@@ -114,7 +114,6 @@ pub async fn test_db(name: &str) -> Option<TestDb> {
         .unwrap();
     let outbox_pool = PgPoolOptions::new()
         .max_connections(2)
-        .acquire_timeout(Duration::from_secs(1))
         .connect_with(opts)
         .await
         .unwrap();
@@ -280,7 +279,12 @@ pub async fn count(pool: &PgPool) -> i64 {
 
 /// Inserts a `wa_reply` row in `state` with `due_at = now() + due_micros` and `claim_until =
 /// now() + until_micros` when given.
-pub async fn seed(pool: &PgPool, state: &str, due_micros: i64, until_micros: Option<i64>) -> OutboxId {
+pub async fn seed(
+    pool: &PgPool,
+    state: &str,
+    due_micros: i64,
+    until_micros: Option<i64>,
+) -> OutboxId {
     let id: i64 = sqlx::query_scalar(
         "INSERT INTO outbox (kind, payload, state, due_at, claim_until) \
          VALUES ('wa_reply', '{\"n\":1}', $1, now() + $2 * interval '1 microsecond', \

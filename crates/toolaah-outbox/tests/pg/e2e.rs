@@ -33,7 +33,9 @@ async fn pg_queue_on_pg_enqueue_claim_complete_and_dead() {
     let Some(db) = test_db("queue_on_pg").await else {
         return;
     };
-    let clock = Arc::new(FakeClock::new(UtcTime::from_unix_micros(MON_0000_IST * 1_000_000)));
+    let clock = Arc::new(FakeClock::new(UtcTime::from_unix_micros(
+        MON_0000_IST * 1_000_000,
+    )));
     let queue = Queue::new(
         Arc::new(PgOutboxStore::new(db.outbox_pool.clone())),
         clock,
@@ -42,7 +44,11 @@ async fn pg_queue_on_pg_enqueue_claim_complete_and_dead() {
 
     let mut tx = db.tx().await;
     let id = queue
-        .enqueue(&mut tx, OutboxKind::WaReply, "{\"text\":\"hi\"}".to_string())
+        .enqueue(
+            &mut tx,
+            OutboxKind::WaReply,
+            "{\"text\":\"hi\"}".to_string(),
+        )
         .await
         .unwrap();
     tx.commit().await.unwrap();
@@ -66,7 +72,10 @@ async fn pg_queue_on_pg_enqueue_claim_complete_and_dead() {
     for n in 1..MAX_ATTEMPTS {
         queue.fail(doomed).await.unwrap();
         let row = must(&db.pool, doomed).await;
-        assert_eq!((row.state.as_str(), row.attempts), ("NEW", i32::try_from(n).unwrap()));
+        assert_eq!(
+            (row.state.as_str(), row.attempts),
+            ("NEW", i32::try_from(n).unwrap())
+        );
     }
     queue.fail(doomed).await.unwrap();
     let row = must(&db.pool, doomed).await;
@@ -107,6 +116,9 @@ async fn pg_expire_held_on_pg_expires_past_day_end_only() {
     assert_eq!(handoff.expire_held().await, Ok(1));
     assert_eq!(must(&db.pool, old).await.state, "HELD_EXPIRED");
     assert_eq!(must(&db.pool, fresh).await.state, "HELD_GATED");
-    assert_eq!(must(&db.pool, fresh).await.held_at, Some(ist_mon(17 * 60 + 45)));
+    assert_eq!(
+        must(&db.pool, fresh).await.held_at,
+        Some(ist_mon(17 * 60 + 45))
+    );
     db.drop_schema().await;
 }

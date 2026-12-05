@@ -8,7 +8,9 @@ use toolaah_outbox::pg::PgHandoffStore;
 use toolaah_ports::ErrorCode;
 use toolaah_types::{OutboxId, PartyId};
 
-use crate::{assert_code, count, db_now, exec, hold_outbox, must, seed, seed_held, stored, test_db};
+use crate::{
+    assert_code, count, db_now, exec, hold_outbox, must, seed, seed_held, stored, test_db,
+};
 
 const SEC: i64 = 1_000_000;
 /// A party DM JID.
@@ -67,15 +69,13 @@ async fn seed_switch(pool: &PgPool, party: PartyId, on: bool) {
 
 /// Inserts setting `key` at `ver` with JSON `value`.
 async fn seed_setting(pool: &PgPool, key: &str, ver: i32, value: &str) {
-    sqlx::query(
-        "INSERT INTO setting (key, ver, value, set_by) VALUES ($1, $2, $3::jsonb, 'test')",
-    )
-    .bind(key)
-    .bind(ver)
-    .bind(value)
-    .execute(pool)
-    .await
-    .unwrap();
+    sqlx::query("INSERT INTO setting (key, ver, value, set_by) VALUES ($1, $2, $3::jsonb, 'test')")
+        .bind(key)
+        .bind(ver)
+        .bind(value)
+        .execute(pool)
+        .await
+        .unwrap();
 }
 
 async fn delete_setting(pool: &PgPool, key: &str) {
@@ -131,6 +131,7 @@ async fn pg_share_claim_blocked_is_busy() {
         ErrorCode::Busy,
     );
     drop(holder);
+    drop(tx);
     db.drop_schema().await;
 }
 
@@ -146,7 +147,12 @@ async fn pg_lock_new_true_on_new_row() {
     assert_eq!(PgHandoffStore::new().lock_new(&mut tx, id).await, Ok(true));
     // The lock is held: another claimant skips the row.
     let mut tx2 = db.tx().await;
-    assert_eq!(PgHandoffStore::new().lock_new(&mut tx2, id).await, Ok(false));
+    assert_eq!(
+        PgHandoffStore::new().lock_new(&mut tx2, id).await,
+        Ok(false)
+    );
+    drop(tx);
+    drop(tx2);
     db.drop_schema().await;
 }
 
@@ -162,6 +168,7 @@ async fn pg_lock_new_not_new_is_false() {
     for id in [claimed, held, oid(404)] {
         assert_eq!(store.lock_new(&mut tx, id).await, Ok(false), "{id:?}");
     }
+    drop(tx);
     db.drop_schema().await;
 }
 
@@ -175,6 +182,7 @@ async fn pg_lock_new_locked_elsewhere_is_false() {
     let mut tx = db.tx().await;
     assert_eq!(PgHandoffStore::new().lock_new(&mut tx, id).await, Ok(false));
     drop(holder);
+    drop(tx);
     db.drop_schema().await;
 }
 
@@ -189,9 +197,16 @@ async fn pg_allowlist_version_is_highest_ver() {
     let mut tx = db.tx().await;
     assert_eq!(store.allowlist_version(&mut tx).await, Ok(1));
     drop(tx);
-    seed_setting(&db.pool, "lks_jid_allowlist", 2, "[\"120363000000000001@g.us\"]").await;
+    seed_setting(
+        &db.pool,
+        "lks_jid_allowlist",
+        2,
+        "[\"120363000000000001@g.us\"]",
+    )
+    .await;
     let mut tx = db.tx().await;
     assert_eq!(store.allowlist_version(&mut tx).await, Ok(2));
+    drop(tx);
     db.drop_schema().await;
 }
 
@@ -202,7 +217,11 @@ async fn pg_allowlist_version_missing_is_zero() {
     };
     delete_setting(&db.pool, "lks_jid_allowlist").await;
     let mut tx = db.tx().await;
-    assert_eq!(PgHandoffStore::new().allowlist_version(&mut tx).await, Ok(0));
+    assert_eq!(
+        PgHandoffStore::new().allowlist_version(&mut tx).await,
+        Ok(0)
+    );
+    drop(tx);
     db.drop_schema().await;
 }
 
@@ -234,6 +253,7 @@ async fn pg_number_parties_number_and_shared_contacts() {
             .await,
         Ok(vec![a, b, c])
     );
+    drop(tx);
     db.drop_schema().await;
 }
 
@@ -253,8 +273,13 @@ async fn pg_number_parties_empty_for_unknown_and_group() {
         "@s.whatsapp.net",
         "' OR 1=1 --@s.whatsapp.net",
     ] {
-        assert_eq!(store.number_parties(&mut tx, jid).await, Ok(vec![]), "{jid}");
+        assert_eq!(
+            store.number_parties(&mut tx, jid).await,
+            Ok(vec![]),
+            "{jid}"
+        );
     }
+    drop(tx);
     db.drop_schema().await;
 }
 
@@ -283,7 +308,13 @@ async fn pg_read_gate_state_version_and_switches() {
     );
     drop(tx);
 
-    seed_setting(&db.pool, "outbound_gate", 2, "{\"state\": \"OPEN\", \"gate_version\": 2}").await;
+    seed_setting(
+        &db.pool,
+        "outbound_gate",
+        2,
+        "{\"state\": \"OPEN\", \"gate_version\": 2}",
+    )
+    .await;
     let mut tx = db.tx().await;
     assert_eq!(
         store.read_gate(&mut tx, &[none, off, on, off]).await,
@@ -306,6 +337,7 @@ async fn pg_read_gate_state_version_and_switches() {
     let read = store.read_gate(&mut tx, &[on]).await.unwrap();
     assert_eq!((read.state, read.gate_version), (GateState::Closed, 0));
     assert_eq!(read.switches, vec![(on, true)]);
+    drop(tx);
     db.drop_schema().await;
 }
 
@@ -319,7 +351,11 @@ async fn pg_read_gate_blocked_by_gate_or_switch_lock_is_err() {
     let store = PgHandoffStore::new();
 
     let mut holder = db.pool.begin().await.unwrap();
-    exec_in(&mut holder, "SELECT 1 FROM setting WHERE key = 'outbound_gate' FOR UPDATE").await;
+    exec_in(
+        &mut holder,
+        "SELECT 1 FROM setting WHERE key = 'outbound_gate' FOR UPDATE",
+    )
+    .await;
     let mut tx = db.tx().await;
     assert_code(store.read_gate(&mut tx, &[p]).await, ErrorCode::Busy);
     drop(tx);
@@ -438,7 +474,10 @@ async fn pg_set_claimed_writes_state_lease_and_version() {
     // Gated without a version breaks V4: an Err from the txn, nothing committed.
     let bad = seed(&db.pool, "NEW", 0, None).await;
     let mut tx = db.tx().await;
-    store.set_dest_class(&mut tx, bad, DestClass::Email).await.unwrap();
+    store
+        .set_dest_class(&mut tx, bad, DestClass::Email)
+        .await
+        .unwrap();
     assert_code(
         store
             .set_claimed(&mut tx, bad, UtcTime::from_unix_micros(until), None)
@@ -475,6 +514,7 @@ async fn pg_setters_unknown_is_not_found() {
             .await,
         ErrorCode::NotFound,
     );
+    drop(tx);
     db.drop_schema().await;
 }
 
@@ -503,6 +543,7 @@ async fn pg_held_rows_only_held_ascending_exact() {
             (b, UtcTime::from_unix_micros(t - 86_400 * SEC + 999)),
         ])
     );
+    drop(tx);
     db.drop_schema().await;
 }
 
@@ -514,6 +555,7 @@ async fn pg_held_rows_empty() {
     seed(&db.pool, "NEW", 0, None).await;
     let mut tx = db.tx().await;
     assert_eq!(PgHandoffStore::new().held_rows(&mut tx).await, Ok(vec![]));
+    drop(tx);
     db.drop_schema().await;
 }
 
@@ -535,6 +577,7 @@ async fn pg_trading_day_end_seeded_then_newer_ver() {
     seed_setting(&db.pool, "outbox.trading_day_end", 3, "\"09:05\"").await;
     let mut tx = db.tx().await;
     assert_eq!(store.trading_day_end(&mut tx).await.as_deref(), Ok("09:05"));
+    drop(tx);
     db.drop_schema().await;
 }
 
@@ -546,9 +589,13 @@ async fn pg_trading_day_end_missing_is_midnight() {
     delete_setting(&db.pool, "outbox.trading_day_end").await;
     let mut tx = db.tx().await;
     assert_eq!(
-        PgHandoffStore::new().trading_day_end(&mut tx).await.as_deref(),
+        PgHandoffStore::new()
+            .trading_day_end(&mut tx)
+            .await
+            .as_deref(),
         Ok("00:00")
     );
+    drop(tx);
     db.drop_schema().await;
 }
 
@@ -577,7 +624,11 @@ async fn pg_expire_not_held_is_false() {
     };
     let new = seed(&db.pool, "NEW", 0, None).await;
     let expired = seed_held(&db.pool, db_now(&db.pool).await).await;
-    exec(&db.pool, "UPDATE outbox SET state = 'HELD_EXPIRED' WHERE state = 'HELD_GATED'").await;
+    exec(
+        &db.pool,
+        "UPDATE outbox SET state = 'HELD_EXPIRED' WHERE state = 'HELD_GATED'",
+    )
+    .await;
     let store = PgHandoffStore::new();
     let mut tx = db.tx().await;
     for id in [new, expired, oid(404)] {
