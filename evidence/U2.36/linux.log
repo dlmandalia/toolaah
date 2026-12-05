@@ -1,0 +1,42 @@
+date: 2026-12-05T17:12:55Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS (WSL2)
+node --version: v22.23.5
+npm --version: 10.9.9
+head: 5aa87ad on factory/159-u2-36-m32-notes
+
+$ npx vitest run tests/notes --reporter=verbose   (in toolaah-ui)
+
+ RUN  v5.1.2 /home/dipen/toolaah-wt/159-u2-36-m32-notes/toolaah-ui
+
+ ✓ tests/notes/AT-FR-127-b.test.tsx > AT-FR-127-b > AT-FR-127-b: we pay (diff < 0) is a CN with all 14 fields and the API's note no. 107ms
+ ✓ tests/notes/AT-FR-127-a.test.tsx > AT-FR-127-a > AT-FR-127-a: a 35,455 receivable is a DN with all 14 fields and the API's note no. 106ms
+ ✓ tests/notes/AT-FR-127-a.test.tsx > AT-FR-127-a > AT-FR-127-a: the list shows the DN row and choosing it opens that note 39ms
+ ✓ tests/notes/AT-FR-129-a.test.tsx > AT-FR-129-a > AT-FR-129-a: a CN of Rs 35,455 has no tax line and its total is the amount 118ms
+ ✓ tests/notes/AT-FR-129-a.test.tsx > AT-FR-129-a > AT-FR-129-a: a DN of Rs 35,455 has no tax line and its total is the amount 35ms
+ ✓ tests/notes/notes_list_view_states.test.tsx > notes_list_view_states > notes_list_view_states: filter changes pass type, issuer and fy, leaving empty ones out 180ms
+ ✓ tests/notes/notes_list_view_states.test.tsx > notes_list_view_states > notes_list_view_states: SUPERSEDED and CANCELLED rows are listed with amber badges 54ms
+ ✓ tests/notes/notes_list_view_states.test.tsx > notes_list_view_states > notes_list_view_states: the list columns are in order 41ms
+ ✓ tests/notes/notes_list_view_states.test.tsx > notes_list_view_states > notes_list_view_states: loading, then empty 20ms
+ ✓ tests/notes/notes_list_view_states.test.tsx > notes_list_view_states > notes_list_view_states: the list shows the error title, or Network error, once with no retry 43ms
+ ✓ tests/notes/notes_list_view_states.test.tsx > notes_list_view_states > notes_list_view_states: the view shows loading, then a 404 as the error state 8ms
+ ✓ tests/notes/notes_list_view_states.test.tsx > notes_list_view_states > notes_list_view_states: the default loaders read /v1/notes through the UI API client 6ms
+ ✓ tests/notes/notes_list_view_states.test.tsx > notes_list_view_states > notes_list_view_states: the view is read-only 18ms
+
+ Test Files  4 passed (4)
+      Tests  13 passed (13)
+   Start at  17:14:22
+   Duration  4.01s (environment 73%, import 15%, tests 8%, transform 2%, worker 1%)
+
+vitest exit: 0
+$ npm --prefix toolaah-ui test   (whole UI suite, summary)
+ Test Files  43 passed (43)
+      Tests  404 passed (404)
+npm test exit: 0
+$ npm --prefix toolaah-ui run build
+✓ 28 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                  0.32 kB │ gzip:  0.23 kB
+dist/assets/index-D8gIruiX.js  222.60 kB │ gzip: 69.33 kB
+✓ built in 4.25s
+build exit: 0

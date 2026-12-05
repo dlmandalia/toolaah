@@ -1,0 +1,309 @@
+# U2.51 Linux evidence (WSL2 Ubuntu), 2026-12-05T18:34:33Z
+checkout: a3f5a57 (factory/227-u2-51-m20-m21), /home/dipen/toolaah-wt/227-u2-51-m20-m21
+uname: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64
+rustc: rustc 1.100.0 (0ef1bc386 2026-11-09)
+
+$ cargo check --workspace --locked
+warning: unused dependency `tokio`
+  --> crates/toolaah-alloc/Cargo.toml:13:1
+   |
+13 | tokio = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `tokio`
+warning: `toolaah-alloc` (manifest) generated 1 warning
+warning: unused dependency `toolaah-alloc`
+  --> crates/toolaah-core-bin/Cargo.toml:30:1
+   |
+30 | toolaah-alloc = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `toolaah-alloc`
+warning: unused dependency `toolaah-delivery`
+  --> crates/toolaah-core-bin/Cargo.toml:36:1
+   |
+36 | toolaah-delivery = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-delivery`
+warning: unused dependency `toolaah-do`
+  --> crates/toolaah-core-bin/Cargo.toml:32:1
+   |
+32 | toolaah-do = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-do`
+warning: unused dependency `toolaah-docs`
+  --> crates/toolaah-core-bin/Cargo.toml:33:1
+   |
+33 | toolaah-docs = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-docs`
+warning: unused dependency `toolaah-excess`
+  --> crates/toolaah-core-bin/Cargo.toml:31:1
+   |
+31 | toolaah-excess = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-excess`
+warning: unused dependency `toolaah-notes`
+  --> crates/toolaah-core-bin/Cargo.toml:40:1
+   |
+40 | toolaah-notes = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-notes`
+warning: unused dependency `toolaah-pricing`
+  --> crates/toolaah-core-bin/Cargo.toml:26:1
+   |
+26 | toolaah-pricing = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-pricing`
+warning: unused dependency `toolaah-stock`
+  --> crates/toolaah-core-bin/Cargo.toml:28:1
+   |
+28 | toolaah-stock = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-stock`
+warning: unused dependency `toolaah-trade`
+  --> crates/toolaah-core-bin/Cargo.toml:24:1
+   |
+24 | toolaah-trade = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-trade`
+warning: `toolaah-core-bin` (manifest) generated 9 warnings
+warning: unused dependency `arrayvec`
+  --> crates/toolaah-excess/Cargo.toml:12:1
+   |
+12 | arrayvec = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `arrayvec`
+warning: `toolaah-excess` (manifest) generated 1 warning
+warning: unused dependency `tokio`
+  --> crates/toolaah-idem/Cargo.toml:12:1
+   |
+12 | tokio = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `tokio`
+warning: `toolaah-idem` (manifest) generated 1 warning
+warning: unused dependency `arrayvec`
+  --> crates/toolaah-pricing/Cargo.toml:10:1
+   |
+10 | arrayvec = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `arrayvec`
+warning: `toolaah-pricing` (manifest) generated 1 warning
+warning: unused dependency `bumpalo`
+  --> crates/toolaah-trade/Cargo.toml:12:1
+   |
+12 | bumpalo = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `bumpalo`
+warning: `toolaah-trade` (manifest) generated 1 warning
+warning: unused dependency `arrayvec`
+  --> crates/toolaah-wa-parse/Cargo.toml:10:1
+   |
+10 | arrayvec = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `arrayvec`
+warning: unused dependency `bumpalo`
+  --> crates/toolaah-wa-parse/Cargo.toml:11:1
+   |
+11 | bumpalo = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `bumpalo`
+warning: `toolaah-wa-parse` (manifest) generated 2 warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 28.75s
+exit=0
+
+$ cargo test -p toolaah-outbox --locked -- query_escalate
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 12.10s
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/396/debug/build/toolaah-outbox/11e8a4ee76f7b6c7/out/toolaah_outbox-11e8a4ee76f7b6c7)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/booking_post/main.rs (/home/dipen/.cargo-target/396/debug/build/toolaah-outbox/1c2ec348faa1c8df/out/booking_post-1c2ec348faa1c8df)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 57 filtered out; finished in 0.00s
+
+     Running tests/digest/main.rs (/home/dipen/.cargo-target/396/debug/build/toolaah-outbox/b787a4ed75b70e86/out/digest-b787a4ed75b70e86)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+     Running tests/gate_races/main.rs (/home/dipen/.cargo-target/396/debug/build/toolaah-outbox/263507c5cf3ca1e3/out/gate_races-263507c5cf3ca1e3)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 15 filtered out; finished in 0.00s
+
+     Running tests/handoff/main.rs (/home/dipen/.cargo-target/396/debug/build/toolaah-outbox/792023dd0d13cad6/out/handoff-792023dd0d13cad6)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 24 filtered out; finished in 0.00s
+
+     Running tests/pg/main.rs (/home/dipen/.cargo-target/396/debug/build/toolaah-outbox/733572096d5e6bba/out/pg-733572096d5e6bba)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/query_escalate/main.rs (/home/dipen/.cargo-target/396/debug/build/toolaah-outbox/65a9e913ff54fc43/out/query_escalate-65a9e913ff54fc43)
+
+running 17 tests
+test handoff::query_escalate_handoff_mismatch_unknown ... ok
+test handoff::query_escalate_handoff_empty_dest_unknown_never_new ... ok
+test handoff::query_escalate_handoff_claim_stamp_one_update ... ok
+test handoff::query_escalate_handoff_ignores_enqueued_class ... ok
+test handoff::query_escalate_handoff_lock_order ... ok
+test handoff::query_escalate_handoff_skip_locked ... ok
+test kind_rule::query_escalate_expiry_unknown_never_new_or_dead ... ok
+test kind_rule::query_escalate_fail_only_via_presend_class ... ok
+test kind_rule::query_escalate_group_queries_lks_group_only ... ok
+test kind_rule::query_escalate_late_ack_done_no_send ... ok
+test kind_rule::query_escalate_no_retry_while_lease_held ... ok
+test kind_rule::query_escalate_retry_ask_then_outbox ... ok
+test kind_rule::query_escalate_tgenabled_o ... ok
+test kind_rule::query_escalate_retry_max3_then_held ... ok
+test kind_rule::query_escalate_stale_2014 ... ok
+test handoff::query_escalate_no_direct_gowa ... ok
+test kind_rule::query_escalate_no_clerk_resend ... ok
+
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/queue/main.rs (/home/dipen/.cargo-target/396/debug/build/toolaah-outbox/b1110985c383f46a/out/queue-b1110985c383f46a)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+     Running tests/scheduler/main.rs (/home/dipen/.cargo-target/396/debug/build/toolaah-outbox/cf737bc152c63ec7/out/scheduler-cf737bc152c63ec7)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s
+
+   Doc-tests toolaah_outbox
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+exit=0
+
+$ cargo test -p toolaah-asks --locked -- query_escalate
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 30.18s
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/396/debug/build/toolaah-asks/c215ce0056b6fa3b/out/toolaah_asks-c215ce0056b6fa3b)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/contact_ask/main.rs (/home/dipen/.cargo-target/396/debug/build/toolaah-asks/9886316df7a428e2/out/contact_ask-9886316df7a428e2)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+     Running tests/open_answer/main.rs (/home/dipen/.cargo-target/396/debug/build/toolaah-asks/5ab2c5a9e3cea8d0/out/open_answer-5ab2c5a9e3cea8d0)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+     Running tests/pack_list_gate/main.rs (/home/dipen/.cargo-target/396/debug/build/toolaah-asks/7f4b3ef4f7dcb74b/out/pack_list_gate-7f4b3ef4f7dcb74b)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s
+
+     Running tests/query_escalate/main.rs (/home/dipen/.cargo-target/396/debug/build/toolaah-asks/2f20ddc8c442f572/out/query_escalate-2f20ddc8c442f572)
+
+running 7 tests
+test escalate::query_escalate_cas_open_to_escalated_banner_at_commit ... ok
+test escalate::query_escalate_3001_3006 ... ok
+test escalate::query_escalate_missing_banner_fails_commit ... ok
+test escalate::query_escalate_lock_order ... ok
+test escalate::query_escalate_not_open_2021 ... ok
+test escalate::query_escalate_second_tap_nfr17 ... ok
+test escalate::query_escalate_unique_live_outbox ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests toolaah_asks
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+exit=0
+
+$ cargo test -p toolaah-settings --locked -- dest_jid
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 18.86s
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/396/debug/build/toolaah-settings/d96d4c2754b595c0/out/toolaah_settings-d96d4c2754b595c0)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/dest_jid/main.rs (/home/dipen/.cargo-target/396/debug/build/toolaah-settings/5885ba6d62ac0dc9/out/dest_jid-5885ba6d62ac0dc9)
+
+running 5 tests
+test dest_jid_insert_version_1 ... ok
+test dest_jid_fr60_pin_2022 ... ok
+test dest_jid_stale_version ... ok
+test dest_jid_bump_on_write_fr2 ... ok
+test dest_jid_lock_order ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/outbound_gate/main.rs (/home/dipen/.cargo-target/396/debug/build/toolaah-settings/fcaef2b95afee0a2/out/outbound_gate-fcaef2b95afee0a2)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.00s
+
+     Running tests/settings_store/main.rs (/home/dipen/.cargo-target/396/debug/build/toolaah-settings/d732a975afdebc9e/out/settings_store-d732a975afdebc9e)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.00s
+
+     Running tests/site_config/main.rs (/home/dipen/.cargo-target/396/debug/build/toolaah-settings/b3d0890a3188a2dc/out/site_config-b3d0890a3188a2dc)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s
+
+   Doc-tests toolaah_settings
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+exit=0
+
+overall exit=0

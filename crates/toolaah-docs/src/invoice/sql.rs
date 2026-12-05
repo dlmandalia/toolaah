@@ -1,0 +1,87 @@
+//! Every statement the invoice txns run (09-delta-v048-txn.md §1-§3, §6; tables in
+//! 09-delta-v048-data.md §1, contracts/sql/0206_invoice.sql). The DB adapter runs them as
+//! `&'static str` through `toolaah_ports::Tx`; [`super::PLANS`] orders them for the lock lint.
+//!
+//! The `ADJUST_*` and `NOTE_*` statements belong to the toolaah-notes `invoice_adjust` step, which
+//! confirm calls through [`super::InvoiceAdjust`]. They are copied here, byte for byte, so the
+//! confirm plan lists the whole txn; toolaah-notes tests check the copies match.
+
+/// Unlocked read of `id, booking_id, invoice_no` for the ids in `$1` (no lock, no slot).
+pub const INVOICE_READ: &str =
+    "SELECT id, booking_id, invoice_no FROM invoice WHERE id = ANY($1) ORDER BY id";
+
+/// Linked booking rows, shared (F8 `trade`; txn.md §1-§3).
+pub const TRADE_SHARE: &str = "SELECT id FROM trade WHERE id = ANY($1) ORDER BY id FOR SHARE";
+
+/// Ingest (txn.md §1): a RECEIVED row, `is_current = false`, `version = 1`.
+pub const INVOICE_INSERT: &str = "INSERT INTO invoice (issuer_id, invoice_no, fy, status, is_current, party_id, booking_id, do_id, document_date, payload, version) VALUES ($1, $2, $3, 'RECEIVED', false, $4, $5, $6, $7, $8::jsonb, 1) RETURNING id";
+
+/// The ledger head lock that every txn ends with; the adapter appends the events after it.
+pub const LEDGER_HEAD: &str = "SELECT last_seq FROM ledger_head WHERE id = 1 FOR UPDATE";
+
+/// First-CURRENT (txn.md §2): the one RECEIVED row, exclusive.
+pub const INVOICE_LOCK_RECEIVED: &str = "SELECT id, status, version, invoice_no, booking_id, chain_root_id, supersedes_id, payload FROM invoice WHERE id = $1 AND status = 'RECEIVED' FOR UPDATE";
+
+/// First-CURRENT savepoint (txn.md §2).
+pub const SAVEPOINT_FIRST_CURRENT: &str = "SAVEPOINT first_current";
+
+/// First-CURRENT CAS (txn.md §2): `$1` id, `$2` expected version.
+pub const INVOICE_FIRST_CURRENT_CAS: &str = "UPDATE invoice SET status = 'CURRENT', is_current = true, chain_root_id = id, version = version + 1 WHERE id = $1 AND status = 'RECEIVED' AND version = $2";
+
+/// First-CURRENT loser (txn.md §2): back to the savepoint; the invoice row lock is kept.
+pub const ROLLBACK_FIRST_CURRENT: &str = "ROLLBACK TO SAVEPOINT first_current";
+
+/// LKS group notice (FR-156 prompt, supersede notice); never to the supplier (api.md §1).
+pub const OUTBOX_NOTIFY_LKS: &str =
+    "INSERT INTO outbox (kind, dest_class, payload) VALUES ('wa_reply', 'lks_group', $1::jsonb)";
+
+/// WA confirm fence (txn.md §3): the live claim, exclusive. No row means no live claim (2025).
+pub const MSG_CLAIM_LOCK: &str = "SELECT attempt_id FROM msg_claim WHERE key = $1 AND state = 'IN_PROGRESS' AND lease_until > clock_timestamp() FOR UPDATE";
+
+/// Confirm (txn.md §3): both invoice rows in one statement, `ORDER BY id`.
+pub const INVOICE_LOCK_PAIR: &str = "SELECT id, status, version, invoice_no, booking_id, chain_root_id, supersedes_id, payload FROM invoice WHERE id IN ($1, $2) ORDER BY id FOR UPDATE";
+
+/// Confirm (txn.md §3, R2-3): the FR-156 token row, shared.
+pub const BIND_PROMPT_SHARE: &str =
+    "SELECT old_invoice_id, new_invoice_id FROM invoice_bind_prompt WHERE token = $1 FOR SHARE";
+
+/// Confirm CAS 1 (txn.md §3): old CURRENT -> SUPERSEDED. `$1` old, `$2` new, `$3` expected version.
+pub const INVOICE_SUPERSEDE_OLD_CAS: &str = "UPDATE invoice SET status = 'SUPERSEDED', is_current = false, superseded_by_id = $2, version = version + 1 WHERE id = $1 AND status = 'CURRENT' AND version = $3";
+
+/// Confirm CAS 2 (txn.md §3): new RECEIVED -> CURRENT. `$1` new, `$2` old, `$3` the old row's
+/// `chain_root_id`, `$4` expected version.
+pub const INVOICE_CURRENT_NEW_CAS: &str = "UPDATE invoice SET status = 'CURRENT', is_current = true, supersedes_id = $2, chain_root_id = $3, version = version + 1 WHERE id = $1 AND status = 'RECEIVED' AND version = $4";
+
+/// Confirm (txn.md §3): settlements of the linked bookings, shared.
+pub const SETTLEMENT_SHARE: &str =
+    "SELECT id FROM settlement WHERE trade_id = ANY($1) ORDER BY id FOR SHARE";
+
+/// Adjust step (toolaah-notes): unlocked read of the pair's `invoice_adjust` row (NFR-17 replay).
+pub const ADJUST_READ: &str =
+    "SELECT id, delta_paise FROM invoice_adjust WHERE old_invoice_id = $1 AND new_invoice_id = $2";
+
+/// Adjust step (toolaah-notes): the ISSUED DNs whose stored invoice ref is the old invoice.
+pub const NOTE_LOCK_BY_REF: &str = "SELECT id FROM note WHERE kind = 'DN' AND status = 'ISSUED' AND invoice_id = $1 ORDER BY id FOR UPDATE";
+
+/// Adjust step (toolaah-notes): ISSUED -> ADJUSTED, pointer set once (T5).
+pub const NOTE_ADJUST: &str = "UPDATE note SET status = 'ADJUSTED', adjusted_in_invoice_id = $1, version = version + 1, updated_at = now() WHERE id = ANY($2) AND status = 'ISSUED' AND adjusted_in_invoice_id IS NULL";
+
+/// Adjust step (toolaah-notes): one append-only row per pair (T4, `UNIQUE(old, new)`).
+pub const ADJUST_INSERT: &str = "INSERT INTO invoice_adjust (old_invoice_id, new_invoice_id, delta_paise, actor, at) VALUES ($1, $2, $3, $4, now()) ON CONFLICT (old_invoice_id, new_invoice_id) DO NOTHING RETURNING id";
+
+/// Confirm (txn.md §3, R2-2): the sheet-mirror row when the sheet was already posted;
+/// `idem_key` is `"<old>:<new>"`.
+pub const OUTBOX_SHEET_MIRROR: &str = "INSERT INTO outbox (kind, idem_key, payload) VALUES ('invoice_sheet_mirror', $1, $2::jsonb) ON CONFLICT (idem_key) WHERE kind = 'invoice_sheet_mirror' DO NOTHING";
+
+/// FR-156 prompt (txn.md §6): the new RECEIVED row, shared; no CAS.
+pub const INVOICE_SHARE_RECEIVED: &str = "SELECT id, status, version, invoice_no, booking_id, chain_root_id, supersedes_id, payload FROM invoice WHERE id = $1 AND status = 'RECEIVED' FOR SHARE";
+
+/// FR-156 prompt (txn.md §6): the token row; a conflict returns no row.
+pub const BIND_PROMPT_INSERT: &str = "INSERT INTO invoice_bind_prompt (token, old_invoice_id, new_invoice_id, at) VALUES ($1, $2, $3, now()) ON CONFLICT (old_invoice_id, new_invoice_id) DO NOTHING RETURNING token";
+
+/// FR-156 prompt repeat: the pair's existing token (unlocked read, NFR-17).
+pub const BIND_PROMPT_READ_TOKEN: &str =
+    "SELECT token FROM invoice_bind_prompt WHERE old_invoice_id = $1 AND new_invoice_id = $2";
+
+/// Startup check (data.md §4): `(tgname, tgenabled)` of the named triggers.
+pub const TRIGGERS: &str = "SELECT tgname::text, tgenabled::text FROM pg_trigger WHERE NOT tgisinternal AND tgname = ANY($1)";
