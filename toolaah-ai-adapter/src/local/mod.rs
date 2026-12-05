@@ -12,6 +12,8 @@
 //!   non-2xx, a 2xx body that is not reply JSON, or a body over 256 KiB.
 //!   `Invalid` = non-object `content` or output cut off at `n_predict`.
 //!   `Timeout` = the deadline passed. Schema checking is M30's.
+//! - `LocalChainStep` runs this provider as a `chain::ChainProvider` step:
+//!   the prompt is the filled `system + "\n\n" + user`, the schema the job's.
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
 mod llama;
@@ -23,8 +25,10 @@ use std::pin::Pin;
 use std::sync::Arc;
 
 use serde_json::Value;
-use toolaah_ports::{AttemptOutcome, Clock, Mono};
+use toolaah_ports::{AttemptOutcome, Clock, ExtractRequest, Mono};
 
+use crate::chain::{self, CallFailure, CallFuture, CallOk, ChainProvider, PromptSource};
+pub(crate) use transport::exchange;
 pub use transport::{
     HttpReply, HyperTransport, MAX_BODY, Transport, TransportError, TransportFuture,
 };
@@ -242,5 +246,44 @@ fn classify(reply: Result<HttpReply, TransportError>, model: &str) -> LocalResul
             model: model.to_string(),
         },
         _ => failed(Failure::Invalid),
+    }
+}
+
+/// The local provider as a chain step, with its prompts.
+#[derive(Clone)]
+pub struct LocalChainStep {
+    provider: LocalProvider,
+    prompts: Arc<dyn PromptSource>,
+}
+
+impl LocalChainStep {
+    /// A step that fills prompts from `prompts` and calls `provider`.
+    pub fn new(provider: LocalProvider, prompts: Arc<dyn PromptSource>) -> LocalChainStep {
+        LocalChainStep { provider, prompts }
+    }
+}
+
+impl ChainProvider for LocalChainStep {
+    fn kind(&self) -> chain::ProviderKind {
+        chain::ProviderKind::Local
+    }
+
+    fn call(&self, req: &ExtractRequest, deadline: Mono) -> CallFuture {
+        let Some(filled) = self.prompts.fill(req) else {
+            return Box::pin(std::future::ready(Err(CallFailure::Error)));
+        };
+        let step = self.provider.call(
+            LocalRequest {
+                prompt: format!("{}\n\n{}", filled.system, filled.user),
+                json_schema: filled.schema,
+            },
+            deadline,
+        );
+        Box::pin(async move {
+            match step.await.result {
+                LocalResult::Ok { json, model } => Ok(CallOk { json, model }),
+                LocalResult::Failed(f) => Err(CallFailure::from_outcome(f.outcome())),
+            }
+        })
     }
 }
