@@ -12,6 +12,7 @@
 
 mod e2e;
 mod handoff;
+mod kinds;
 mod queue;
 
 use std::str::FromStr;
@@ -64,6 +65,11 @@ impl TestDb {
     /// `PgOutboxStore` over the outbox pool.
     pub fn store(&self) -> PgOutboxStore {
         PgOutboxStore::new(self.outbox_pool.clone())
+    }
+
+    /// `PgOutboxStore` over the outbox pool, scoped to `kinds`.
+    pub fn scoped(&self, kinds: &[&str]) -> PgOutboxStore {
+        PgOutboxStore::for_kinds(self.outbox_pool.clone(), kinds).unwrap()
     }
 
     /// A `TestTx` from the test pool.
@@ -283,6 +289,15 @@ pub async fn must(pool: &PgPool, id: OutboxId) -> Stored {
     stored(pool, id).await.unwrap()
 }
 
+/// Row `id`'s `xmax`: `0` while no txn has updated, deleted or row-locked it.
+pub async fn xmax(pool: &PgPool, id: OutboxId) -> String {
+    sqlx::query_scalar("SELECT xmax::text FROM outbox WHERE id = $1")
+        .bind(id.get())
+        .fetch_one(pool)
+        .await
+        .unwrap()
+}
+
 /// Rows in `outbox`.
 pub async fn count(pool: &PgPool) -> i64 {
     sqlx::query_scalar("SELECT count(*) FROM outbox")
@@ -299,11 +314,23 @@ pub async fn seed(
     due_micros: i64,
     until_micros: Option<i64>,
 ) -> OutboxId {
+    seed_kind(pool, "wa_reply", state, due_micros, until_micros).await
+}
+
+/// `seed` with the row's `kind`.
+pub async fn seed_kind(
+    pool: &PgPool,
+    kind: &str,
+    state: &str,
+    due_micros: i64,
+    until_micros: Option<i64>,
+) -> OutboxId {
     let id: i64 = sqlx::query_scalar(
         "INSERT INTO outbox (kind, payload, state, due_at, claim_until) \
-         VALUES ('wa_reply', '{\"n\":1}', $1, now() + $2 * interval '1 microsecond', \
-         now() + $3 * interval '1 microsecond') RETURNING id",
+         VALUES ($1, '{\"n\":1}', $2, now() + $3 * interval '1 microsecond', \
+         now() + $4 * interval '1 microsecond') RETURNING id",
     )
+    .bind(kind)
     .bind(state)
     .bind(due_micros)
     .bind(until_micros)
