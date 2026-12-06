@@ -10,13 +10,18 @@ import type { Qty } from "../../lib";
 /** One date row; `promised_date` null is the 'No date' row (data.md §3 n1). */
 export type DateRow = { promised_date: string | null; pending: Qty; incomplete_qty: Qty };
 
-/** One commodity in a section: working line `booked − delivered = pending`, then its date rows. */
+/**
+ * One commodity in a section: working line `booked − delivered − netted = pending`, then its date rows.
+ * `netted` is shown only if > 0; absent means 0 and the line is `booked − delivered = pending`
+ * (04-lld/12-delta-v061-api.md §7, CR-066).
+ */
 export type CommodityPending = {
   commodity_id: number;
   commodity_name: string;
   unit_code: string;
   booked: Qty;
   delivered: Qty;
+  netted?: Qty;
   pending: Qty;
   rows: DateRow[];
 };
@@ -29,7 +34,7 @@ export type PartyPending = {
   sell: CommodityPending[];
 };
 
-/** One grand-total line for one commodity/unit (ADR-007). */
+/** One grand-total line for one commodity/unit (ADR-007), with the same working line and `netted` rule. */
 export type GrandLine = Omit<CommodityPending, "rows">;
 
 export type PendingDeliverySnapshot = {

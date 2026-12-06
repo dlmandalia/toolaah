@@ -1,0 +1,176 @@
+# CR-066 red run (new tests before the code)
+# commands: cargo test -p toolaah-notify --locked -- pending_delivery ; (cd toolaah-ui && npm test -- pending_delivery)
+# timestamp: 2026-12-06T02:05:07Z
+# os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 (WSL2 Linux)
+# commit: 46e6c16 (tests added, src unchanged)
+# note: expected FAIL; Rust does not compile without the netted field, and the UI renders three terms and accepts bad netted
+--- cargo test -p toolaah-notify --locked -- pending_delivery
+error[E0560]: struct `CommodityPending` has no field named `netted`
+  --> crates/toolaah-notify/tests/pending_delivery/main.rs:40:9
+   |
+40 |         netted: Qty::from_e4(0),
+   |         ^^^^^^ `CommodityPending` does not have this field
+   |
+   = note: all struct fields are already assigned
+
+error[E0560]: struct `GrandLine` has no field named `netted`
+  --> crates/toolaah-notify/tests/pending_delivery/main.rs:53:9
+   |
+53 |         netted: Qty::from_e4(0),
+   |         ^^^^^^ `GrandLine` does not have this field
+   |
+   = note: all struct fields are already assigned
+
+error[E0560]: struct `GrandLine` has no field named `netted`
+   --> crates/toolaah-notify/tests/pending_delivery/main.rs:424:9
+    |
+424 |         netted: Qty::from_e4(netted),
+    |         ^^^^^^ `GrandLine` does not have this field
+    |
+    = note: all struct fields are already assigned
+
+error[E0560]: struct `CommodityPending` has no field named `netted`
+   --> crates/toolaah-notify/tests/pending_delivery/main.rs:438:9
+    |
+438 |         netted: g.netted,
+    |         ^^^^^^ `CommodityPending` does not have this field
+    |
+    = note: all struct fields are already assigned
+
+error[E0609]: no field `netted` on type `GrandLine`
+   --> crates/toolaah-notify/tests/pending_delivery/main.rs:438:19
+    |
+438 |         netted: g.netted,
+    |                   ^^^^^^ unknown field
+    |
+    = note: available fields are: `commodity_id`, `commodity_name`, `unit_code`, `booked`, `delivered`, `pending`
+
+error[E0609]: no field `netted` on type `CommodityPending`
+   --> crates/toolaah-notify/tests/pending_delivery/main.rs:490:40
+    |
+490 |     assert_eq!(snap.parties[0].sell[0].netted.e4(), 0);
+    |                                        ^^^^^^ unknown field
+    |
+    = note: available fields are: `commodity_id`, `commodity_name`, `unit_code`, `booked`, `delivered` ... and 2 others
+
+Some errors have detailed explanations: E0560, E0609.
+For more information about an error, try `rustc --explain E0560`.
+error: could not compile `toolaah-notify` (test "pending_delivery") due to 6 previous errors
+warning: build failed, waiting for other jobs to finish...
+exit: 101
+--- npm test -- pending_delivery (toolaah-ui)
+
+> toolaah-ui@0.1.0 test
+> vitest run pending_delivery
+
+
+ RUN  v5.1.2 /home/dipen/toolaah-wt/294-cr-066-m32-m22/toolaah-ui
+
+ ❯ tests/pending_delivery/pending_delivery.test.tsx (22 tests | 5 failed) 265ms
+   ❯ pending_delivery netted term (CR-066) (6)
+     × G-61-7: renders 10 − 9.7 − 0.1 = 0.2 on the working line and the grand line 13ms
+     × rejects a negative netted with the parse error and no report 4ms
+     × rejects a netted line whose booked − delivered − netted is not pending 1ms
+     × rejects a netted that is not a scaled integer 1ms
+     × leaves buy and gold lines (netted 0) unchanged beside a netted sell line 9ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/pending_delivery/pending_delivery.test.tsx > pending_delivery netted term (CR-066) > G-61-7: renders 10 − 9.7 − 0.1 = 0.2 on the working line and the grand line
+AssertionError: expected 'Silver10.0000kg − 9.7000kg = 0.2000kg' to be 'Silver10.0000kg − 9.7000kg − 0.1000kg…' // Object.is equality
+
+Expected: "Silver10.0000kg − 9.7000kg − 0.1000kg = 0.2000kg"
+Received: "Silver10.0000kg − 9.7000kg = 0.2000kg"
+
+ ❯ tests/pending_delivery/pending_delivery.test.tsx:249:33
+    247|     const { container } = await renderReport(nettedSnapshot(g617()));
+    248|     const working = container.querySelector('[data-party-id="1"] [data…
+    249|     expect(working.textContent).toBe("Silver10.0000kg − 9.7000kg − 0.1…
+       |                                 ^
+    250|     const grandLine = container.querySelector('[data-section="grand"] …
+    251|     expect(grandLine.textContent).toBe("Silver10.0000kg − 9.7000kg − 0…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  tests/pending_delivery/pending_delivery.test.tsx > pending_delivery netted term (CR-066) > rejects a negative netted with the parse error and no report
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ expectRejected tests/pending_delivery/pending_delivery.test.tsx:236:36
+    234|
+    235|   async function expectRejected(body: unknown) {
+    236|     expect(parseSnapshot(body).ok).toBe(false);
+       |                                    ^
+    237|     const read = mockRead(ok(body));
+    238|     const { container } = render(<PendingDeliveryReport read={read} />…
+ ❯ tests/pending_delivery/pending_delivery.test.tsx:273:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  tests/pending_delivery/pending_delivery.test.tsx > pending_delivery netted term (CR-066) > rejects a netted line whose booked − delivered − netted is not pending
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ expectRejected tests/pending_delivery/pending_delivery.test.tsx:236:36
+    234|
+    235|   async function expectRejected(body: unknown) {
+    236|     expect(parseSnapshot(body).ok).toBe(false);
+       |                                    ^
+    237|     const read = mockRead(ok(body));
+    238|     const { container } = render(<PendingDeliveryReport read={read} />…
+ ❯ tests/pending_delivery/pending_delivery.test.tsx:278:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  tests/pending_delivery/pending_delivery.test.tsx > pending_delivery netted term (CR-066) > rejects a netted that is not a scaled integer
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ tests/pending_delivery/pending_delivery.test.tsx:283:71
+    281|
+    282|   it("rejects a netted that is not a scaled integer", () => {
+    283|     expect(parseSnapshot(nettedSnapshot(g617({ netted: "0.1" }))).ok).…
+       |                                                                       ^
+    284|   });
+    285|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  tests/pending_delivery/pending_delivery.test.tsx > pending_delivery netted term (CR-066) > leaves buy and gold lines (netted 0) unchanged beside a netted sell line
+AssertionError: expected 'Silver10.0000kg − 9.7000kg = 0.2000kg' to be 'Silver10.0000kg − 9.7000kg − 0.1000kg…' // Object.is equality
+
+Expected: "Silver10.0000kg − 9.7000kg − 0.1000kg = 0.2000kg"
+Received: "Silver10.0000kg − 9.7000kg = 0.2000kg"
+
+ ❯ tests/pending_delivery/pending_delivery.test.tsx:311:30
+    309|     ]);
+    310|     const sell = container.querySelector('[data-party-id="1"] [data-si…
+    311|     expect(sell.textContent).toBe("Silver10.0000kg − 9.7000kg − 0.1000…
+       |                              ^
+    312|     const grandBuy = Array.from(container.querySelectorAll('[data-sect…
+    313|     expect(grandBuy.map((l) => l.textContent)).toEqual([
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  5 failed | 17 passed (22)
+   Start at  02:05:13
+   Duration  1.18s (environment 38%, tests 26%, transform 20%, import 15%, worker 1%)
+
+exit: 1

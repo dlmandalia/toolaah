@@ -5,11 +5,16 @@
 //!   WA path, all parties for staff): per-party sections, Buy before Sell and never netted, a working
 //!   line `booked − delivered = pending` per commodity, dated rows as given, `No date` last and left out
 //!   when 0, `INCOMPLETE` on flagged rows, then grand totals per side, one line per commodity/unit.
+//! - A line with `netted` > 0 reads `booked − delivered − netted = pending` (12-delta-v061-api.md
+//!   §7, CR-066); `netted` 0 means absent and the line is unchanged.
 //! - [`is_pending_delivery_command`] is the api.md §2 grammar; anything else gets
 //!   [`pending_delivery_help`], a normal reply and never 2026.
 //!
 //! Pure: no I/O, clock or DB, and no arithmetic on quantities (nothing is added across commodities
-//! or units, ADR-007). Malformed input is `VALIDATION` with no output, as in `file_send`.
+//! or units, ADR-007). The one exception is the v061 identity check within a single netted line:
+//! `booked − delivered − netted = pending`, in integers, never across commodities or units.
+//! Malformed input is `VALIDATION` with no output, as in `file_send`; a negative `netted`, or a
+//! netted line whose identity does not hold, is malformed.
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 // The port `Error` is >= 256 bytes by design (04-lld/00-error-codes §1).
 #![allow(clippy::result_large_err)]
@@ -61,6 +66,8 @@ pub struct CommodityPending {
     pub booked: Qty,
     /// Working line `delivered`.
     pub delivered: Qty,
+    /// Working line `netted` (api.md §7 v061), shown only if > 0; 0 means absent.
+    pub netted: Qty,
     /// Working line `pending`.
     pub pending: Qty,
     /// Date rows as given; a `promised_date` of `None` is the 'No date' row.
@@ -94,12 +101,14 @@ pub struct GrandLine {
     pub commodity_id: CommodityId,
     /// Display name.
     pub commodity_name: String,
-    /// Unit of the three quantities.
+    /// Unit of the quantities.
     pub unit_code: String,
     /// Side total `booked`.
     pub booked: Qty,
     /// Side total `delivered`.
     pub delivered: Qty,
+    /// Side total `netted` (api.md §7 v061), shown only if > 0; 0 means absent.
+    pub netted: Qty,
     /// Side total `pending`.
     pub pending: Qty,
 }
@@ -178,23 +187,45 @@ fn check_date(date: &str) -> Result<(), Error> {
     Ok(())
 }
 
+/// A netted line must hold `booked − delivered − netted = pending` within itself (api.md §7 v061).
+fn check_identity(booked: Qty, delivered: Qty, netted: Qty, pending: Qty) -> Result<(), Error> {
+    let left = booked
+        .e4()
+        .checked_sub(delivered.e4())
+        .and_then(|v| v.checked_sub(netted.e4()));
+    if left != Some(pending.e4()) {
+        return Err(invalid(
+            "pending_delivery: booked − delivered − netted is not pending",
+        ));
+    }
+    Ok(())
+}
+
 fn working(
     out: &mut Vec<String>,
     name: &str,
     unit: &str,
-    (booked, delivered, pending): (Qty, Qty, Qty),
+    (booked, delivered, netted, pending): (Qty, Qty, Qty, Qty),
 ) -> Result<(), Error> {
     check_text(name, "pending_delivery: commodity name is blank")?;
     check_text(unit, "pending_delivery: unit_code is blank")?;
+    if netted.e4() < 0 {
+        return Err(invalid("pending_delivery: netted is negative"));
+    }
     let mut line = String::new();
     write!(
         line,
-        "  {name}: {} {MINUS} {} = {}",
+        "  {name}: {} {MINUS} {}",
         qty_text(booked, unit),
-        qty_text(delivered, unit),
-        qty_text(pending, unit)
+        qty_text(delivered, unit)
     )
     .map_err(fmt_err)?;
+    // netted is shown only if > 0; at 0 the line is the v053 three-term form.
+    if netted.e4() > 0 {
+        check_identity(booked, delivered, netted, pending)?;
+        write!(line, " {MINUS} {}", qty_text(netted, unit)).map_err(fmt_err)?;
+    }
+    write!(line, " = {}", qty_text(pending, unit)).map_err(fmt_err)?;
     out.push(line);
     Ok(())
 }
@@ -224,7 +255,7 @@ fn side(
             out,
             &c.commodity_name,
             unit,
-            (c.booked, c.delivered, c.pending),
+            (c.booked, c.delivered, c.netted, c.pending),
         )?;
         for row in &c.rows {
             if let Some(date) = &row.promised_date {
@@ -252,7 +283,7 @@ fn grand_side(out: &mut Vec<String>, heading: &str, lines: &[GrandLine]) -> Resu
             out,
             &g.commodity_name,
             &g.unit_code,
-            (g.booked, g.delivered, g.pending),
+            (g.booked, g.delivered, g.netted, g.pending),
         )?;
     }
     Ok(())

@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { PendingDeliveryReport, parseSnapshot } from "../../src/screens/pending_delivery";
-import { PARTY_A, PARTY_B, PRD, commodity, grand, mockRead, ok, problem, row } from "./fixtures";
+import { PARTY_A, PARTY_B, PRD, commodity, g617, grand, mockRead, ok, problem, qe4, row } from "./fixtures";
 
 // The factory host is shared by many jobs; under load a render can stall past vitest's 5 s default.
 vi.setConfig({ testTimeout: 30_000 });
@@ -212,5 +212,109 @@ describe("pending_delivery parseSnapshot", () => {
     expect(parseSnapshot(badDate).ok).toBe(false);
     expect(parseSnapshot({ parties: [] }).ok).toBe(false);
     expect(parseSnapshot(null).ok).toBe(false);
+  });
+});
+
+/** CR-066: the v061 working line `booked − delivered − netted = pending`, netted shown only if > 0. */
+describe("pending_delivery netted term (CR-066)", () => {
+  /** One party selling the given Silver line, with the given grand sell line. */
+  function nettedSnapshot(line: object, grandLine: object = line) {
+    return {
+      parties: [
+        {
+          party_id: 1,
+          party_name: "A Traders",
+          buy: [],
+          sell: [{ ...line, rows: [{ promised_date: "2026-12-05", pending: qe4("2000"), incomplete_qty: qe4("0") }] }],
+        },
+      ],
+      grand_totals: { buy: [], sell: [grandLine] },
+    };
+  }
+
+  async function expectRejected(body: unknown) {
+    expect(parseSnapshot(body).ok).toBe(false);
+    const read = mockRead(ok(body));
+    const { container } = render(<PendingDeliveryReport read={read} />);
+    const alert = await screen.findByRole("alert");
+    expect(alert.textContent).toContain("The server sent a report this screen cannot read.");
+    expect(parties(container)).toHaveLength(0);
+    expect(container.querySelector("[data-row]")).toBeNull();
+    expect(container.textContent).not.toContain("−0.1000kg");
+  }
+
+  it("G-61-7: renders 10 − 9.7 − 0.1 = 0.2 on the working line and the grand line", async () => {
+    const { container } = await renderReport(nettedSnapshot(g617()));
+    const working = container.querySelector('[data-party-id="1"] [data-side="sell"] [data-row="working"]')!;
+    expect(working.textContent).toBe("Silver10.0000kg − 9.7000kg − 0.1000kg = 0.2000kg");
+    const grandLine = container.querySelector('[data-section="grand"] [data-side="sell"] [data-row="grand"]')!;
+    expect(grandLine.textContent).toBe("Silver10.0000kg − 9.7000kg − 0.1000kg = 0.2000kg");
+  });
+
+  it("hides netted at 0 and when the key is missing: the three-term line exactly as today", async () => {
+    for (const netted of [0, undefined]) {
+      const line = commodity(3, "Silver", "kg", [100, 35, 65], [row("2026-12-05", 65)], netted);
+      const grandLine = grand(3, "Silver", "kg", [100, 35, 65], netted);
+      expect(Object.hasOwn(line, "netted")).toBe(netted !== undefined);
+      const view = await renderReport({
+        parties: [{ party_id: 1, party_name: "A Traders", buy: [], sell: [line] }],
+        grand_totals: { buy: [], sell: [grandLine] },
+      });
+      const working = view.container.querySelector('[data-row="working"]')!;
+      expect(working.textContent).toBe("Silver100.0000kg − 35.0000kg = 65.0000kg");
+      expect(view.container.querySelector('[data-row="grand"]')!.textContent).toBe(
+        "Silver100.0000kg − 35.0000kg = 65.0000kg",
+      );
+      view.unmount();
+    }
+  });
+
+  it("rejects a negative netted with the parse error and no report", async () => {
+    await expectRejected(nettedSnapshot(g617({ netted: "-1000" }), g617()));
+    await expectRejected(nettedSnapshot(g617(), g617({ netted: "-1000" })));
+  });
+
+  it("rejects a netted line whose booked − delivered − netted is not pending", async () => {
+    await expectRejected(nettedSnapshot(g617({ pending: "3000" }), g617()));
+    await expectRejected(nettedSnapshot(g617(), g617({ pending: "3000" })));
+  });
+
+  it("rejects a netted that is not a scaled integer", () => {
+    expect(parseSnapshot(nettedSnapshot(g617({ netted: "0.1" }))).ok).toBe(false);
+  });
+
+  it("leaves buy and gold lines (netted 0) unchanged beside a netted sell line", async () => {
+    const snapshot = {
+      parties: [
+        {
+          party_id: 1,
+          party_name: "A Traders",
+          buy: [
+            commodity(3, "Silver", "kg", [30, 0, 30], [row("2026-12-10", 30)], 0),
+            commodity(4, "Gold", "g", [200, 0, 200], [row("2026-12-02", 200, 0, "g")], 0),
+          ],
+          sell: [{ ...g617(), rows: [] }],
+        },
+      ],
+      grand_totals: {
+        buy: [grand(3, "Silver", "kg", [30, 0, 30], 0), grand(4, "Gold", "g", [200, 0, 200], 0)],
+        sell: [g617()],
+      },
+    };
+    const { container } = await renderReport(snapshot);
+    const buy = Array.from(container.querySelectorAll('[data-party-id="1"] [data-side="buy"] [data-row="working"]'));
+    expect(buy.map((l) => l.textContent)).toEqual([
+      "Silver30.0000kg − 0.0000kg = 30.0000kg",
+      "Gold200.0000g − 0.0000g = 200.0000g",
+    ]);
+    const sell = container.querySelector('[data-party-id="1"] [data-side="sell"] [data-row="working"]')!;
+    expect(sell.textContent).toBe("Silver10.0000kg − 9.7000kg − 0.1000kg = 0.2000kg");
+    const grandBuy = Array.from(
+      container.querySelectorAll('[data-section="grand"] [data-side="buy"] [data-row="grand"]'),
+    );
+    expect(grandBuy.map((l) => l.textContent)).toEqual([
+      "Silver30.0000kg − 0.0000kg = 30.0000kg",
+      "Gold200.0000g − 0.0000g = 200.0000g",
+    ]);
   });
 });
