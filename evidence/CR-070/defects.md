@@ -30,6 +30,18 @@ refuses these (`VALIDATION` on `kinds`) and an unscoped claim of such a row is `
 scope per the spec; a separate change must add them to `kind()` (and `OutboxKind`) before any
 worker can claim them.
 
+## D4: workspace `cargo test` fails in `raw_sql_constraints` on this branch (gate blocker)
+
+The holdout commit on this branch (c2ce012) adds `toolaah-outbox = { features = ["postgres"] }` to
+`tests/e2e/Cargo.toml`. Cargo unifies features, so `cargo test --workspace` (factory/checks.sh) now
+builds `toolaah-outbox` with `postgres`, which compiles
+`crates/toolaah-outbox/tests/raw_sql_constraints` (`#![cfg(feature = "postgres")]`, U3.28). Those 27
+tests fail by design when `TOOLAAH_TEST_PG_URL` is unset (its README: "Nothing skips"), so the gate
+exits 101. The CR-070 code is not involved: every other workspace test and workspace clippy pass.
+A fix needs a protected path (`tests/e2e/Cargo.toml`) or a file outside CR-070's owned paths
+(`crates/toolaah-outbox/Cargo.toml` `required-features`/a test-level gate, or
+`raw_sql_constraints/main.rs`), or the gate must export `TOOLAAH_TEST_PG_URL`. Human decision.
+
 ## Note: the trait does not need the kind
 
 The kind set lives on `PgOutboxStore`; `OutboxStore`, `Queue` and `MemStore` are unchanged. No

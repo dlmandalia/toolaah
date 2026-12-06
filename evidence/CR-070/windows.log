@@ -1,0 +1,362 @@
+command: powershell.exe -NoProfile -Command "wsl.exe -e bash -lc '/tmp/cr070-scripts/ev.sh /home/dipen/toolaah-wt/304-cr-070-m21-kind windows'"
+host: Microsoft Windows NT 10.0.26300.0 5.1.26100.10068 (Windows PowerShell version last)
+note: no Windows-native cargo on this host (where.exe cargo finds none); cargo runs in WSL2 launched from the Windows host (powershell.exe -> wsl.exe). WSL2 counts as the Windows host.
+where.exe cargo: INFO: Could not find files for the given pattern(s).
+timestamp: 2026-12-06T05:58:21Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+rust: rustc 1.100.0 (0ef1bc386 2026-11-09)
+commit: c93a1d3 (factory/304-cr-070-m21-kind)
+db: compose.test.yml db profile, TOOLAAH_TEST_DB_URL=postgres://toolaah_app@127.0.0.1:55432/toolaah_test (password from git-ignored tests/.secrets, not shown)
+
+$ TOOLAAH_TEST_DB_URL=... cargo nextest run -p toolaah-outbox --features postgres -E "binary(pg)"
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling libc v0.2.191
+   Compiling cfg-if v1.0.5
+   Compiling stable_deref_trait v1.2.1
+   Compiling smallvec v1.16.6
+   Compiling typenum v1.20.1
+   Compiling futures-core v0.3.34
+   Compiling litemap v0.8.3
+   Compiling writeable v0.6.4
+   Compiling utf_types v1.0.0
+   Compiling icu_properties_data v2.4.0
+   Compiling parking_lot_core v0.9.12
+   Compiling icu_normalizer_data v2.4.0
+   Compiling cmov v0.5.4
+   Compiling serde_core v1.0.229
+   Compiling scopeguard v1.2.0
+   Compiling pin-project-lite v0.2.18
+   Compiling lock_api v0.4.14
+   Compiling cpufeatures v0.3.1
+   Compiling autocfg v1.5.1
+   Compiling equivalent v1.0.3
+   Compiling crossbeam-utils v0.8.23
+   Compiling memchr v2.8.3
+   Compiling rand_core v0.10.1
+   Compiling utf8_iter v1.1.0
+   Compiling ctutils v0.4.8
+   Compiling futures-sink v0.3.34
+   Compiling bytes v1.12.2
+   Compiling once_cell v1.21.4
+   Compiling thiserror v2.0.21
+   Compiling getrandom v0.4.3
+   Compiling foldhash v0.2.0
+   Compiling allocator-api2 v0.2.22
+   Compiling percent-encoding v2.3.2
+   Compiling tracing-core v0.1.36
+   Compiling num-traits v0.2.19
+   Compiling itoa v1.0.19
+   Compiling log v0.4.35
+   Compiling form_urlencoded v1.2.3
+   Compiling futures-io v0.3.34
+   Compiling mockall_derive v0.15.0
+   Compiling hashbrown v0.17.2
+   Compiling parking v2.2.1
+   Compiling hashbrown v0.16.1
+   Compiling predicates-core v1.0.10
+   Compiling tinyvec v1.13.3
+   Compiling slab v0.4.12
+   Compiling hybrid-array v0.4.15
+   Compiling zmij v1.0.23
+   Compiling futures-task v0.3.34
+   Compiling crc-catalog v2.5.0
+   Compiling crc v3.4.0
+   Compiling futures-util v0.3.34
+   Compiling crossbeam-queue v0.3.14
+   Compiling event-listener v5.4.2
+   Compiling chacha20 v0.10.2
+   Compiling unicode-normalization v0.1.26
+   Compiling either v1.19.0
+   Compiling unicode-properties v0.1.5
+   Compiling indexmap v2.14.2
+   Compiling unicode-bidi v0.3.18
+   Compiling hashlink v0.11.1
+   Compiling base64 v0.22.1
+   Compiling serde_json v1.0.154
+   Compiling mockall v0.15.0
+   Compiling anstyle v1.0.14
+   Compiling termtree v0.5.1
+   Compiling crypto-common v0.2.2
+   Compiling block-buffer v0.12.1
+   Compiling predicates v3.1.4
+   Compiling predicates-tree v1.0.13
+   Compiling futures-channel v0.3.34
+   Compiling fragile v2.1.0
+   Compiling stringprep v0.1.5
+   Compiling serde v1.0.229
+   Compiling winnow v1.0.5
+   Compiling dotenvy v0.15.7
+   Compiling bitflags v2.13.2
+   Compiling hex v0.4.3
+   Compiling target-tuple v1.0.2
+   Compiling byteorder v1.5.0
+   Compiling downcast v0.11.0
+   Compiling toml_parser v1.1.7+spec-1.1.0
+   Compiling toml_writer v1.2.0+spec-1.1.0
+   Compiling toolaah-clock v0.1.0 (/home/dipen/toolaah-wt/304-cr-070-m21-kind/contracts/clock)
+   Compiling syn v3.0.10
+   Compiling syn v2.0.119
+   Compiling toolaah-types v0.1.0 (/home/dipen/toolaah-wt/304-cr-070-m21-kind/contracts/types)
+   Compiling toolaah-outbox v0.1.0 (/home/dipen/toolaah-wt/304-cr-070-m21-kind/crates/toolaah-outbox)
+   Compiling glob v0.3.4
+   Compiling atoi v2.0.0
+   Compiling termcolor v1.4.1
+   Compiling digest v0.11.3
+   Compiling sha2 v0.11.2
+   Compiling hmac v0.13.0
+   Compiling md-5 v0.11.0
+   Compiling errno v0.3.15
+   Compiling socket2 v0.6.5
+   Compiling mio v1.2.5
+   Compiling hkdf v0.13.0
+   Compiling whoami v2.1.3
+   Compiling signal-hook-registry v1.4.8
+   Compiling rand v0.10.4
+   Compiling parking_lot v0.12.5
+   Compiling futures-intrusive v0.5.0
+   Compiling toml_datetime v1.1.3+spec-1.1.0
+   Compiling serde_spanned v1.1.3
+   Compiling toml v1.2.3+spec-1.1.0
+   Compiling synstructure v0.14.0
+   Compiling tracing-attributes v0.1.31
+   Compiling zerofrom-derive v0.1.8
+   Compiling yoke-derive v0.8.4
+   Compiling zerovec-derive v0.11.7
+   Compiling displaydoc v0.2.7
+   Compiling tokio-macros v2.7.2
+   Compiling thiserror-impl v2.0.21
+   Compiling async-trait v0.1.92
+   Compiling serde_derive v1.0.229
+   Compiling tokio v1.54.1
+   Compiling tracing v0.1.44
+   Compiling zerofrom v0.1.8
+   Compiling yoke v0.8.4
+   Compiling zerovec v0.11.9
+   Compiling zerotrie v0.2.5
+   Compiling tinystr v0.8.5
+   Compiling potential_utf v0.1.6
+   Compiling toolaah-ports v0.1.0 (/home/dipen/toolaah-wt/304-cr-070-m21-kind/contracts/ports)
+   Compiling icu_collections v2.4.0
+   Compiling icu_locale_core v2.4.0
+   Compiling trybuild v1.0.125
+   Compiling icu_provider v2.4.0
+   Compiling icu_normalizer v2.4.0
+   Compiling icu_properties v2.4.0
+   Compiling idna_adapter v1.2.2
+   Compiling idna v1.1.0
+   Compiling url v2.5.9
+   Compiling tokio-stream v0.1.19
+   Compiling sqlx-core v0.9.1
+   Compiling sqlx-postgres v0.9.1
+   Compiling sqlx v0.9.1
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 40.76s
+────────────
+ Nextest run ID 65fe2863-af02-4be7-81cf-b14043f0f1d2 with nextest profile: default
+    Starting 62 tests across 1 binary (10 binaries skipped)
+        PASS [   4.313s] ( 1/62) toolaah-outbox::pg handoff::pg_load_allowlist_unsupported_is_internal
+        PASS [   4.350s] ( 2/62) toolaah-outbox::pg handoff::pg_lock_new_locked_elsewhere_is_false
+        PASS [   4.490s] ( 3/62) toolaah-outbox::pg handoff::pg_expire_not_held_is_false
+        PASS [   4.570s] ( 4/62) toolaah-outbox::pg handoff::pg_lock_new_not_new_is_false
+        PASS [   4.611s] ( 5/62) toolaah-outbox::pg handoff::pg_allowlist_version_is_highest_ver
+        PASS [   4.691s] ( 6/62) toolaah-outbox::pg handoff::pg_held_rows_empty
+        PASS [   4.738s] ( 7/62) toolaah-outbox::pg handoff::pg_number_parties_empty_for_unknown_and_group
+        PASS [   4.756s] ( 8/62) toolaah-outbox::pg handoff::pg_lock_new_true_on_new_row
+        PASS [   4.873s] ( 9/62) toolaah-outbox::pg handoff::pg_number_parties_number_and_shared_contacts
+        PASS [   4.895s] (10/62) toolaah-outbox::pg e2e::pg_expire_held_on_pg_expires_past_day_end_only
+        PASS [   4.909s] (11/62) toolaah-outbox::pg handoff::pg_held_rows_only_held_ascending_exact
+        PASS [   4.910s] (12/62) toolaah-outbox::pg handoff::pg_expire_held_row_becomes_expired
+        PASS [   4.912s] (13/62) toolaah-outbox::pg handoff::pg_allowlist_version_missing_is_zero
+        PASS [   0.024s] (14/62) toolaah-outbox::pg kinds::pg_for_kinds_refuses_empty_and_unknown_sets
+        PASS [   4.938s] (15/62) toolaah-outbox::pg handoff::pg_read_gate_state_version_and_switches
+        PASS [   5.025s] (16/62) toolaah-outbox::pg e2e::pg_queue_on_pg_enqueue_claim_complete_and_dead
+        PASS [   6.812s] (17/62) toolaah-outbox::pg handoff::pg_read_gate_blocked_by_gate_or_switch_lock_is_err
+        PASS [   2.539s] (18/62) toolaah-outbox::pg handoff::pg_setters_unknown_is_not_found
+        PASS [   2.623s] (19/62) toolaah-outbox::pg handoff::pg_share_claim_existing_and_missing_are_ok
+        PASS [   2.614s] (20/62) toolaah-outbox::pg handoff::pg_trading_day_end_missing_is_midnight
+        PASS [   3.067s] (21/62) toolaah-outbox::pg handoff::pg_read_row_unsupported_is_internal
+        PASS [   2.469s] (22/62) toolaah-outbox::pg kinds::pg_scoped_expired_lease_reclaimed_only_by_owner
+        PASS [   3.065s] (23/62) toolaah-outbox::pg handoff::pg_set_claimed_writes_state_lease_and_version
+        PASS [   2.644s] (24/62) toolaah-outbox::pg handoff::pg_trading_day_end_seeded_then_newer_ver
+        PASS [   2.661s] (25/62) toolaah-outbox::pg kinds::pg_scoped_complete_and_fail_are_not_kind_filtered
+        PASS [   3.008s] (26/62) toolaah-outbox::pg handoff::pg_set_held_writes_state_and_held_at_only
+        PASS [   3.125s] (27/62) toolaah-outbox::pg handoff::pg_set_dest_class_writes_only_dest_class
+        PASS [   2.808s] (28/62) toolaah-outbox::pg kinds::pg_scoped_lease_overflow_is_internal_and_claims_nothing
+        PASS [   2.830s] (29/62) toolaah-outbox::pg kinds::pg_scoped_gated_null_version_row_is_skipped_batch_goes_on
+        PASS [   2.954s] (30/62) toolaah-outbox::pg kinds::pg_scoped_limit_counts_only_own_kinds
+        PASS [   3.562s] (31/62) toolaah-outbox::pg handoff::pg_share_claim_blocked_is_busy
+        PASS [   3.391s] (32/62) toolaah-outbox::pg kinds::pg_scoped_concurrent_claims_never_cross
+        PASS [   2.192s] (33/62) toolaah-outbox::pg kinds::pg_scoped_next_due_ignores_other_kinds
+        PASS [   1.849s] (34/62) toolaah-outbox::pg queue::pg_claim_gated_null_version_row_is_skipped_batch_goes_on
+        PASS [   2.083s] (35/62) toolaah-outbox::pg kinds::pg_scoped_stores_claim_only_their_kinds_holding_unaffected
+        PASS [   1.972s] (36/62) toolaah-outbox::pg queue::pg_claim_empty_leaves_out_unchanged
+        PASS [   1.933s] (37/62) toolaah-outbox::pg queue::pg_claim_lease_overflow_is_internal_and_claims_nothing
+        PASS [   2.070s] (38/62) toolaah-outbox::pg queue::pg_claim_expired_lease_is_reclaimed_live_is_not
+        PASS [   1.935s] (39/62) toolaah-outbox::pg queue::pg_claim_maps_every_kind
+        PASS [   2.266s] (40/62) toolaah-outbox::pg queue::pg_claim_concurrent_sets_are_disjoint_and_complete
+        PASS [   2.252s] (41/62) toolaah-outbox::pg queue::pg_claim_skip_locked_row
+        PASS [   2.216s] (42/62) toolaah-outbox::pg queue::pg_claim_skips_states_and_future_rows
+        PASS [   2.182s] (43/62) toolaah-outbox::pg queue::pg_complete_final_rows_unchanged
+        PASS [   2.182s] (44/62) toolaah-outbox::pg queue::pg_complete_new_and_claimed_become_done
+        PASS [   2.368s] (45/62) toolaah-outbox::pg queue::pg_claim_order_limit_and_lease
+        PASS [   2.166s] (46/62) toolaah-outbox::pg queue::pg_complete_unknown_is_not_found
+        PASS [   2.527s] (47/62) toolaah-outbox::pg queue::pg_fail_dead_when_retry_is_none
+        PASS [   2.620s] (48/62) toolaah-outbox::pg queue::pg_fail_final_row_unchanged_retry_not_called
+        PASS [   2.626s] (49/62) toolaah-outbox::pg queue::pg_fail_unknown_is_not_found
+        PASS [   2.757s] (50/62) toolaah-outbox::pg queue::pg_fail_retry_overflow_is_internal_and_row_unchanged
+        PASS [   2.643s] (51/62) toolaah-outbox::pg queue::pg_insert_bad_payload_is_err_and_writes_nothing
+        PASS [   2.185s] (52/62) toolaah-outbox::pg queue::pg_insert_uncommitted_is_not_claimed
+        PASS [   2.608s] (53/62) toolaah-outbox::pg queue::pg_insert_commit_is_new_row_due_now_plus_delay
+        PASS [   2.157s] (54/62) toolaah-outbox::pg queue::pg_mark_done_unknown_is_not_found
+        PASS [   2.645s] (55/62) toolaah-outbox::pg queue::pg_insert_delay_overflow_is_internal
+        PASS [   2.549s] (56/62) toolaah-outbox::pg queue::pg_insert_rollback_leaves_no_row
+        PASS [   2.952s] (57/62) toolaah-outbox::pg queue::pg_fail_retry_bumps_attempts_and_reschedules
+        PASS [   2.489s] (58/62) toolaah-outbox::pg queue::pg_mark_done_commit_sets_done
+        PASS [   2.411s] (59/62) toolaah-outbox::pg queue::pg_next_due_empty_is_none
+        PASS [   2.427s] (60/62) toolaah-outbox::pg queue::pg_mark_done_rollback_leaves_row
+        PASS [   3.413s] (61/62) toolaah-outbox::pg queue::pg_fail_lock_timeout_is_busy_and_row_unchanged
+        PASS [   2.335s] (62/62) toolaah-outbox::pg queue::pg_next_due_is_earliest_future_new
+────────────
+     Summary [  12.481s] 62 tests run: 62 passed, 0 skipped
+exit: 0
+
+$ TOOLAAH_TEST_DB_URL=... cargo test -p toolaah-outbox --features postgres --test pg -- --nocapture 2>&1 | grep -c "SKIP pg"
+0
+
+$ env -u TOOLAAH_TEST_DB_URL cargo nextest run -p toolaah-outbox --features postgres -E "test(pg_for_kinds)"
+    Starting 1 test across 11 binaries (224 tests skipped)
+        PASS [   0.010s] (1/1) toolaah-outbox::pg kinds::pg_for_kinds_refuses_empty_and_unknown_sets
+     Summary [   0.010s] 1 test run: 1 passed, 224 skipped
+exit: 0
+
+$ cargo clippy -p toolaah-outbox --features postgres --all-targets -- -D warnings
+    Blocking waiting for file lock on package cache
+    Checking stable_deref_trait v1.2.1
+    Checking cfg-if v1.0.5
+    Checking smallvec v1.16.6
+    Checking typenum v1.20.1
+    Checking utf_types v1.0.0
+    Checking litemap v0.8.3
+    Checking writeable v0.6.4
+    Checking futures-core v0.3.34
+    Checking cmov v0.5.4
+    Checking libc v0.2.191
+    Checking pin-project-lite v0.2.18
+    Checking scopeguard v1.2.0
+    Checking icu_properties_data v2.4.0
+    Checking icu_normalizer_data v2.4.0
+    Checking zerofrom v0.1.8
+    Checking serde_core v1.0.229
+    Checking cpufeatures v0.3.1
+    Checking equivalent v1.0.3
+    Checking memchr v2.8.3
+    Checking once_cell v1.21.4
+    Checking lock_api v0.4.14
+    Checking rand_core v0.10.1
+    Checking foldhash v0.2.0
+    Checking allocator-api2 v0.2.22
+    Checking yoke v0.8.4
+    Checking bytes v1.12.2
+    Checking futures-sink v0.3.34
+    Checking percent-encoding v2.3.2
+    Checking crossbeam-utils v0.8.23
+    Checking ctutils v0.4.8
+    Checking futures-io v0.3.34
+    Checking futures-task v0.3.34
+    Checking tracing-core v0.1.36
+    Checking utf8_iter v1.1.0
+    Checking slab v0.4.12
+    Checking form_urlencoded v1.2.3
+    Checking log v0.4.35
+    Checking parking v2.2.1
+    Checking zerovec v0.11.9
+    Checking zerotrie v0.2.5
+    Checking predicates-core v1.0.10
+    Checking hashbrown v0.17.2
+    Checking crc-catalog v2.5.0
+    Checking tinyvec v1.13.3
+    Checking hashbrown v0.16.1
+    Checking itoa v1.0.19
+    Checking event-listener v5.4.2
+    Checking crc v3.4.0
+    Checking thiserror v2.0.21
+    Checking tracing v0.1.44
+    Checking num-traits v0.2.19
+    Checking chacha20 v0.10.2
+    Checking crossbeam-queue v0.3.14
+    Checking base64 v0.22.1
+    Checking anstyle v1.0.14
+    Checking unicode-properties v0.1.5
+    Checking futures-util v0.3.34
+    Checking unicode-bidi v0.3.18
+    Checking either v1.19.0
+    Checking termtree v0.5.1
+   Compiling mockall_derive v0.15.0
+    Checking unicode-normalization v0.1.26
+    Checking predicates v3.1.4
+    Checking predicates-tree v1.0.13
+    Checking zmij v1.0.23
+    Checking futures-channel v0.3.34
+    Checking fragile v2.1.0
+    Checking byteorder v1.5.0
+    Checking downcast v0.11.0
+    Checking hashlink v0.11.1
+    Checking indexmap v2.14.2
+    Checking winnow v1.0.5
+    Checking dotenvy v0.15.7
+    Checking bitflags v2.13.2
+    Checking hybrid-array v0.4.15
+    Checking hex v0.4.3
+    Checking toolaah-types v0.1.0 (/home/dipen/toolaah-wt/304-cr-070-m21-kind/contracts/types)
+    Checking toolaah-clock v0.1.0 (/home/dipen/toolaah-wt/304-cr-070-m21-kind/contracts/clock)
+    Checking tinystr v0.8.5
+    Checking potential_utf v0.1.6
+    Checking atoi v2.0.0
+    Checking toml_writer v1.2.0+spec-1.1.0
+   Compiling toolaah-outbox v0.1.0 (/home/dipen/toolaah-wt/304-cr-070-m21-kind/crates/toolaah-outbox)
+    Checking target-tuple v1.0.2
+    Checking icu_collections v2.4.0
+    Checking glob v0.3.4
+    Checking termcolor v1.4.1
+    Checking icu_locale_core v2.4.0
+    Checking toml_parser v1.1.7+spec-1.1.0
+    Checking stringprep v0.1.5
+    Checking parking_lot_core v0.9.12
+    Checking errno v0.3.15
+    Checking socket2 v0.6.5
+    Checking mio v1.2.5
+    Checking getrandom v0.4.3
+    Checking whoami v2.1.3
+    Checking signal-hook-registry v1.4.8
+    Checking block-buffer v0.12.1
+    Checking crypto-common v0.2.2
+    Checking rand v0.10.4
+    Checking parking_lot v0.12.5
+    Checking tokio v1.54.1
+    Checking futures-intrusive v0.5.0
+    Checking icu_provider v2.4.0
+    Checking icu_properties v2.4.0
+    Checking icu_normalizer v2.4.0
+    Checking digest v0.11.3
+    Checking sha2 v0.11.2
+    Checking hmac v0.13.0
+    Checking md-5 v0.11.0
+    Checking hkdf v0.13.0
+    Checking serde_spanned v1.1.3
+    Checking toml_datetime v1.1.3+spec-1.1.0
+    Checking serde_json v1.0.154
+    Checking serde v1.0.229
+    Checking toml v1.2.3+spec-1.1.0
+    Checking mockall v0.15.0
+    Checking idna_adapter v1.2.2
+    Checking toolaah-ports v0.1.0 (/home/dipen/toolaah-wt/304-cr-070-m21-kind/contracts/ports)
+    Checking idna v1.1.0
+    Checking trybuild v1.0.125
+    Checking url v2.5.9
+    Checking tokio-stream v0.1.19
+    Checking sqlx-core v0.9.1
+    Checking sqlx-postgres v0.9.1
+    Checking sqlx v0.9.1
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 19.03s
+exit: 0
