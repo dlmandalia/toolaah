@@ -1,8 +1,8 @@
-/** Receipts screen (U1.99): enter received bars and boxes by bar no. and weight; show the passed-in received bars with their same-bar flag. */
+/** Receipts screen (U1.99): enter the buy trade no. once, then received bars and boxes by bar no., weight, brand and declared weight; show the passed-in received bars with their same-bar flag. */
 import { useId, useMemo, useRef, useState } from "react";
 import { callCreateReceipt, type CreateReceipt } from "./client";
 import { messageFor, type ReceiptsError } from "./errors";
-import { buildBars, formatQty, parseReceivedBars, rowErrors, type EntryRow, type ReceivedBar } from "./helpers";
+import { buildBars, formatQty, parseReceivedBars, rowErrors, toTradeId, type EntryRow, type ReceivedBar } from "./helpers";
 
 export interface ReceiptsScreenProps {
   createReceipt: CreateReceipt;
@@ -16,6 +16,8 @@ interface Row extends EntryRow {
   id: number;
   touchedBar: boolean;
   touchedWeight: boolean;
+  touchedBrand: boolean;
+  touchedDeclared: boolean;
 }
 
 type Status =
@@ -28,15 +30,30 @@ type Status =
 export function ReceiptsScreen({ createReceipt, unitCode, receivedBars }: ReceiptsScreenProps) {
   const uid = useId();
   const nextId = useRef(1);
-  const emptyRow = (): Row => ({ id: nextId.current++, barNo: "", weight: "", touchedBar: false, touchedWeight: false });
+  const emptyRow = (): Row => ({
+    id: nextId.current++,
+    barNo: "",
+    weight: "",
+    brand: "",
+    declaredWeight: "",
+    touchedBar: false,
+    touchedWeight: false,
+    touchedBrand: false,
+    touchedDeclared: false,
+  });
   const [rows, setRows] = useState<Row[]>(() => [emptyRow()]);
+  const [tradeId, setTradeId] = useState("");
+  const [touchedTrade, setTouchedTrade] = useState(false);
   const [status, setStatus] = useState<Status>({ kind: "idle" });
   const keyRef = useRef<string | null>(null);
   const inFlight = useRef(false);
   const received = useMemo(() => parseReceivedBars(receivedBars), [receivedBars]);
 
   const saving = status.kind === "saving";
-  const invalid = rows.some((r) => Object.keys(rowErrors(r)).length > 0);
+  const tradeBad = toTradeId(tradeId) === null;
+  const invalid = tradeBad || rows.some((r) => Object.keys(rowErrors(r)).length > 0);
+  const tradeErr = touchedTrade && tradeBad ? "Enter a trade no. of 1 or more" : undefined;
+  const tradeErrId = `${uid}-trade-err`;
 
   // Any edit after a failed or pending submit means the next Save is a new request with a new key.
   function edit(next: Row[]) {
@@ -49,16 +66,23 @@ export function ReceiptsScreen({ createReceipt, unitCode, receivedBars }: Receip
     edit(rows.map((r) => (r.id === id ? { ...r, ...patch } : r)));
   }
 
+  function changeTrade(value: string) {
+    keyRef.current = null;
+    setTradeId(value);
+    setTouchedTrade(true);
+    setStatus({ kind: "idle" });
+  }
+
   async function submit() {
     if (inFlight.current) return;
-    const built = buildBars(rows, unitCode);
+    const built = buildBars(rows, unitCode, tradeId);
     if (!built.ok) return;
     const key = (keyRef.current ??= crypto.randomUUID());
     inFlight.current = true;
     setStatus({ kind: "saving" });
     const r = await callCreateReceipt(createReceipt, {
       header: { "Idempotency-Key": key, "X-Source": "ui" },
-      body: { bars: built.bars },
+      body: { trade_id: built.trade_id, bars: built.bars },
     });
     inFlight.current = false;
     if (!r.ok) {
@@ -68,6 +92,8 @@ export function ReceiptsScreen({ createReceipt, unitCode, receivedBars }: Receip
     } else {
       keyRef.current = null;
       setRows([emptyRow()]);
+      setTradeId("");
+      setTouchedTrade(false);
       setStatus({ kind: "saved", count: built.bars.length });
     }
   }
@@ -77,12 +103,34 @@ export function ReceiptsScreen({ createReceipt, unitCode, receivedBars }: Receip
       <article className="panel" aria-labelledby={`${uid}-entry`}>
         <h2 id={`${uid}-entry`}>Receive bars</h2>
         <p className="help">A box is entered as a bar.</p>
+        <div className="formgrid">
+          <label>
+            Buy trade no.
+            <input
+              type="text"
+              value={tradeId}
+              disabled={saving}
+              aria-invalid={tradeErr ? true : undefined}
+              aria-describedby={tradeErr ? tradeErrId : undefined}
+              onChange={(e) => changeTrade(e.target.value)}
+            />
+          </label>
+          {tradeErr && (
+            <p className="help" id={tradeErrId}>
+              {tradeErr}
+            </p>
+          )}
+        </div>
         {rows.map((row) => {
           const errs = rowErrors(row);
           const barErr = row.touchedBar ? errs.barNo : undefined;
           const weightErr = row.touchedWeight ? errs.weight : undefined;
+          const brandErr = row.touchedBrand ? errs.brand : undefined;
+          const declaredErr = row.touchedDeclared ? errs.declaredWeight : undefined;
           const barErrId = `${uid}-bar-${row.id}-err`;
           const weightErrId = `${uid}-weight-${row.id}-err`;
+          const brandErrId = `${uid}-brand-${row.id}-err`;
+          const declaredErrId = `${uid}-declared-${row.id}-err`;
           return (
             <div className="row" key={row.id}>
               <div className="formgrid">
@@ -108,6 +156,28 @@ export function ReceiptsScreen({ createReceipt, unitCode, receivedBars }: Receip
                     onChange={(e) => change(row.id, { weight: e.target.value, touchedWeight: true })}
                   />
                 </label>
+                <label>
+                  Brand
+                  <input
+                    type="text"
+                    value={row.brand}
+                    disabled={saving}
+                    aria-invalid={brandErr ? true : undefined}
+                    aria-describedby={brandErr ? brandErrId : undefined}
+                    onChange={(e) => change(row.id, { brand: e.target.value, touchedBrand: true })}
+                  />
+                </label>
+                <label>
+                  {`Declared weight (${unitCode})`}
+                  <input
+                    type="text"
+                    value={row.declaredWeight}
+                    disabled={saving}
+                    aria-invalid={declaredErr ? true : undefined}
+                    aria-describedby={declaredErr ? declaredErrId : undefined}
+                    onChange={(e) => change(row.id, { declaredWeight: e.target.value, touchedDeclared: true })}
+                  />
+                </label>
                 {barErr && (
                   <p className="help" id={barErrId}>
                     {barErr}
@@ -116,6 +186,16 @@ export function ReceiptsScreen({ createReceipt, unitCode, receivedBars }: Receip
                 {weightErr && (
                   <p className="help" id={weightErrId}>
                     {weightErr}
+                  </p>
+                )}
+                {brandErr && (
+                  <p className="help" id={brandErrId}>
+                    {brandErr}
+                  </p>
+                )}
+                {declaredErr && (
+                  <p className="help" id={declaredErrId}>
+                    {declaredErr}
                   </p>
                 )}
               </div>

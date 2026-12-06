@@ -6,7 +6,7 @@ export type { Problem, Qty } from "../../api/gen";
 
 type Op = operations["createReceipt"];
 type InProgress = components["schemas"]["InProgress"];
-type ProblemStatus = 401 | 409 | 422 | 500 | 503 | 504;
+type ProblemStatus = 401 | 404 | 409 | 422 | 500 | 503 | 504;
 
 export interface CreateReceiptArgs {
   header: Op["parameters"]["header"];
@@ -24,7 +24,7 @@ export type CreateReceipt = (args: CreateReceiptArgs) => Promise<CreateReceiptRe
 
 export type CreateReceiptResult = { ok: true; state: "saved" | "in_progress" } | { ok: false; error: ReceiptsError };
 
-const PROBLEM_STATUSES: readonly number[] = [401, 409, 422, 500, 503, 504];
+const PROBLEM_STATUSES: readonly number[] = [401, 404, 409, 422, 500, 503, 504];
 
 /** Calls `createReceipt` once and maps every outcome, a rejection included, into a typed result. Never throws. */
 export async function callCreateReceipt(createReceipt: CreateReceipt, args: CreateReceiptArgs): Promise<CreateReceiptResult> {

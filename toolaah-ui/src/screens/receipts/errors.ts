@@ -2,7 +2,11 @@
 import type { Problem } from "../../api/gen";
 
 export type ReceiptsError =
-  | { kind: "VALIDATION"; rows: number[] }
+  | {
+      kind: "VALIDATION";
+      rows: number[];
+      fields: { row: number | null; field: "trade_id" | "bar_no" | "weight" | "brand" | "declared_weight" }[];
+    }
   | {
       kind: "PROBLEM";
       status: number;
@@ -40,6 +44,7 @@ export function isProblem(v: unknown): v is Problem {
 const PROBLEM_MESSAGES: Partial<Record<Problem["code"], string>> = {
   WEIGHT_TOLERANCE: "Weight outside tolerance",
   BAR_ALLOCATED: "A bar is already allocated",
+  NOT_FOUND: "Trade not found",
   UNAUTHORIZED: "This request was not accepted",
   INTERNAL: "Server error",
   BUSY: "Server busy",
