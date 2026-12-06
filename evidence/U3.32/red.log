@@ -1,0 +1,233 @@
+# U3.32 red run (tests before the schema they check)
+
+The delivery_net_g7 tests run on main as it was before U2.61 landed 0214_delivery_net.sql,
+0215_net_ask_event_note.sql, 0216_trade_delivery_v_net.sql and 0217_delivery_net_alloc_v.sql
+(merge 64fb6be; its first parent ad8cc8e): a temporary detached worktree of ad8cc8e with
+crates/toolaah-read/tests/delivery_net_g7 copied in, against the same PostgreSQL 16 trust cluster as
+linux.log. 28 of 29 tests fail (no delivery_net tables, no invoice_line, no issued_at, no do_id
+stamp, no 0216/0217 views), and every database is still dropped (leftover count 0 afterwards).
+
+The one pass is a5_app_role_not_superuser_or_bypassrls: it reads the role flags of toolaah_app,
+which 0014 creates without SUPERUSER or BYPASSRLS long before v061; no v061 object is involved.
+
+date: 2026-12-06T21:17:01Z
+checkout: ad8cc8e (main before U2.61 0214-0217 landed, 64fb6be) + crates/toolaah-read/tests/delivery_net_g7 from the job branch
+server: PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+$ cargo test -p toolaah-read --features postgres --test delivery_net_g7 -- delivery_net_g7 --include-ignored --skip g61_2_remainder_full
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 27.24s
+     Running tests/delivery_net_g7/main.rs (/home/dipen/.cargo-target/300-red/debug/build/toolaah-read/519e63994d827883/out/delivery_net_g7-519e63994d827883)
+
+running 29 tests
+test delivery_net_g7::immut::g61_4_second_event_per_net_trade_kind ... FAILED
+test delivery_net_g7::immut::g61_4_child_update_delete_denied ... FAILED
+test delivery_net_g7::credit::g61_10_alloc_view_executes_with_case ... FAILED
+test delivery_net_g7::immut::g61_4_backward_and_skipped_status ... FAILED
+test delivery_net_g7::immut::g61_4_member_insert_from_other_xid ... FAILED
+test delivery_net_g7::immut::g61_4_allowed_move_sp_to_cf ... FAILED
+test delivery_net_g7::credit::a8_insert_net_in_later_status ... FAILED
+test delivery_net_g7::credit::g61_10_over_credit_and_non_member_credit ... FAILED
+test delivery_net_g7::immut::g61_4_second_issued_note_per_net ... FAILED
+test delivery_net_g7::immut::g61_4_second_net_same_key ... FAILED
+test delivery_net_g7::link::a7_a15_invoice_line_on_issued_invoice ... FAILED
+test delivery_net_g7::credit::a8_credit_on_closed_status ... FAILED
+test delivery_net_g7::credit::g61_12_over_stamp_breaks_identity ... FAILED
+test delivery_net_g7::immut::g61_4_second_open_ask_per_net ... FAILED
+test delivery_net_g7::link::g61_14_two_commodity_nets_one_invoice ... FAILED
+test delivery_net_g7::credit::a8_concurrent_credits_never_exceed_cap ... FAILED
+test delivery_net_g7::member::a20_member_without_do_stamp ... FAILED
+test delivery_net_g7::read::g61_5_members_pending_zero_and_fulfilled_gone ... FAILED
+test delivery_net_g7::sums::g61_13_a4_net_sums_at_commit ... FAILED
+test delivery_net_g7::member::a5_member_insert_wrong_trade ... FAILED
+test delivery_net_g7::member::a5_app_role_not_superuser_or_bypassrls ... ok
+test delivery_net_g7::member::scope_gold_buy_non_do_unchanged ... FAILED
+test delivery_net_g7::remainder::g61_2_zero_w_and_negative_p_rejected ... FAILED
+test delivery_net_g7::remainder::g61_2_remainder_property ... FAILED
+test delivery_net_g7::read::a16_shared_trade_shows_once ... FAILED
+test delivery_net_g7::read::g61_7_working_line_identity ... FAILED
+test delivery_net_g7::sums::a19_fix_rate_p_range ... FAILED
+test delivery_net_g7::member::a5_member_trade_key_update ... FAILED
+test delivery_net_g7::sums::a19_net_e4_cap ... FAILED
+
+failures:
+
+---- delivery_net_g7::immut::g61_4_second_event_per_net_trade_kind stdout ----
+
+thread 'delivery_net_g7::immut::g61_4_second_event_per_net_trade_kind' (38672) panicked at crates/toolaah-read/tests/delivery_net_g7/fixture.rs:90:6:
+called `Result::unwrap()` on an `Err` value: Database(PgDatabaseError { severity: Error, code: "42703", message: "column \"do_id\" of relation \"allocation\" does not exist", detail: None, hint: None, position: Some(Original(377)), where: None, schema: None, table: None, column: None, data_type: None, constraint: None, file: Some("parse_target.c"), line: Some(1066), routine: Some("checkInsertTargets") })
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- delivery_net_g7::immut::g61_4_child_update_delete_denied stdout ----
+
+thread 'delivery_net_g7::immut::g61_4_child_update_delete_denied' (38669) panicked at crates/toolaah-read/tests/delivery_net_g7/fixture.rs:90:6:
+called `Result::unwrap()` on an `Err` value: Database(PgDatabaseError { severity: Error, code: "42703", message: "column \"do_id\" of relation \"allocation\" does not exist", detail: None, hint: None, position: Some(Original(378)), where: None, schema: None, table: None, column: None, data_type: None, constraint: None, file: Some("parse_target.c"), line: Some(1066), routine: Some("checkInsertTargets") })
+
+---- delivery_net_g7::credit::g61_10_alloc_view_executes_with_case stdout ----
+
+thread 'delivery_net_g7::credit::g61_10_alloc_view_executes_with_case' (38663) panicked at crates/toolaah-read/tests/delivery_net_g7/fixture.rs:90:6:
+called `Result::unwrap()` on an `Err` value: Database(PgDatabaseError { severity: Error, code: "42703", message: "column \"do_id\" of relation \"allocation\" does not exist", detail: None, hint: None, position: Some(Original(377)), where: None, schema: None, table: None, column: None, data_type: None, constraint: None, file: Some("parse_target.c"), line: Some(1066), routine: Some("checkInsertTargets") })
+
+---- delivery_net_g7::immut::g61_4_backward_and_skipped_status stdout ----
+
+thread 'delivery_net_g7::immut::g61_4_backward_and_skipped_status' (38668) panicked at crates/toolaah-read/tests/delivery_net_g7/fixture.rs:90:6:
+called `Result::unwrap()` on an `Err` value: Database(PgDatabaseError { severity: Error, code: "42703", message: "column \"do_id\" of relation \"allocation\" does not exist", detail: None, hint: None, position: Some(Original(378)), where: None, schema: None, table: None, column: None, data_type: None, constraint: None, file: Some("parse_target.c"), line: Some(1066), routine: Some("checkInsertTargets") })
+
+---- delivery_net_g7::immut::g61_4_member_insert_from_other_xid stdout ----
+
+thread 'delivery_net_g7::immut::g61_4_member_insert_from_other_xid' (38671) panicked at crates/toolaah-read/tests/delivery_net_g7/fixture.rs:90:6:
+called `Result::unwrap()` on an `Err` value: Database(PgDatabaseError { severity: Error, code: "42703", message: "column \"do_id\" of relation \"allocation\" does not exist", detail: None, hint: None, position: Some(Original(378)), where: None, schema: None, table: None, column: None, data_type: None, constraint: None, file: Some("parse_target.c"), line: Some(1066), routine: Some("checkInsertTargets") })
+
+---- delivery_net_g7::immut::g61_4_allowed_move_sp_to_cf stdout ----
+
+thread 'delivery_net_g7::immut::g61_4_allowed_move_sp_to_cf' (38666) panicked at crates/toolaah-read/tests/delivery_net_g7/fixture.rs:90:6:
+called `Result::unwrap()` on an `Err` value: Database(PgDatabaseError { severity: Error, code: "42703", message: "column \"do_id\" of relation \"allocation\" does not exist", detail: None, hint: None, position: Some(Original(377)), where: None, schema: None, table: None, column: None, data_type: None, constraint: None, file: Some("parse_target.c"), line: Some(1066), routine: Some("checkInsertTargets") })
+
+---- delivery_net_g7::credit::a8_insert_net_in_later_status stdout ----
+
+thread 'delivery_net_g7::credit::a8_insert_net_in_later_status' (38662) panicked at crates/toolaah-read/tests/delivery_net_g7/credit.rs:110:13:
+assertion `left == right` failed: SQLSTATE: relation "delivery_net" does not exist
+  left: "42P01"
+ right: "P0001"
+
+---- delivery_net_g7::credit::g61_10_over_credit_and_non_member_credit stdout ----
+
+thread 'delivery_net_g7::credit::g61_10_over_credit_and_non_member_credit' (38664) panicked at crates/toolaah-read/tests/delivery_net_g7/fixture.rs:90:6:
+called `Result::unwrap()` on an `Err` value: Database(PgDatabaseError { severity: Error, code: "42703", message: "column \"do_id\" of relation \"allocation\" does not exist", detail: None, hint: None, position: Some(Original(378)), where: None, schema: None, table: None, column: None, data_type: None, constraint: None, file: Some("parse_target.c"), line: Some(1066), routine: Some("checkInsertTargets") })
+
+---- delivery_net_g7::immut::g61_4_second_issued_note_per_net stdout ----
+
+thread 'delivery_net_g7::immut::g61_4_second_issued_note_per_net' (38673) panicked at crates/toolaah-read/tests/delivery_net_g7/fixture.rs:90:6:
+called `Result::unwrap()` on an `Err` value: Database(PgDatabaseError { severity: Error, code: "42703", message: "column \"do_id\" of relation \"allocation\" does not exist", detail: None, hint: None, position: Some(Original(378)), where: None, schema: None, table: None, column: None, data_type: None, constraint: None, file: Some("parse_target.c"), line: Some(1066), routine: Some("checkInsertTargets") })
+
+---- delivery_net_g7::immut::g61_4_second_net_same_key stdout ----
+
+thread 'delivery_net_g7::immut::g61_4_second_net_same_key' (38676) panicked at crates/toolaah-read/tests/delivery_net_g7/fixture.rs:90:6:
+called `Result::unwrap()` on an `Err` value: Database(PgDatabaseError { severity: Error, code: "42703", message: "column \"do_id\" of relation \"allocation\" does not exist", detail: None, hint: None, position: Some(Original(378)), where: None, schema: None, table: None, column: None, data_type: None, constraint: None, file: Some("parse_target.c"), line: Some(1066), routine: Some("checkInsertTargets") })
+
+---- delivery_net_g7::link::a7_a15_invoice_line_on_issued_invoice stdout ----
+
+thread 'delivery_net_g7::link::a7_a15_invoice_line_on_issued_invoice' (38680) panicked at crates/toolaah-read/tests/delivery_net_g7/fixture.rs:90:6:
+called `Result::unwrap()` on an `Err` value: Database(PgDatabaseError { severity: Error, code: "42703", message: "column \"do_id\" of relation \"allocation\" does not exist", detail: None, hint: None, position: Some(Original(378)), where: None, schema: None, table: None, column: None, data_type: None, constraint: None, file: Some("parse_target.c"), line: Some(1066), routine: Some("checkInsertTargets") })
+
+---- delivery_net_g7::credit::a8_credit_on_closed_status stdout ----
+
+thread 'delivery_net_g7::credit::a8_credit_on_closed_status' (38661) panicked at crates/toolaah-read/tests/delivery_net_g7/fixture.rs:90:6:
+called `Result::unwrap()` on an `Err` value: Database(PgDatabaseError { severity: Error, code: "42703", message: "column \"do_id\" of relation \"allocation\" does not exist", detail: None, hint: None, position: Some(Original(378)), where: None, schema: None, table: None, column: None, data_type: None, constraint: None, file: Some("parse_target.c"), line: Some(1066), routine: Some("checkInsertTargets") })
+
+---- delivery_net_g7::credit::g61_12_over_stamp_breaks_identity stdout ----
+
+thread 'delivery_net_g7::credit::g61_12_over_stamp_breaks_identity' (38665) panicked at crates/toolaah-read/tests/delivery_net_g7/fixture.rs:90:6:
+called `Result::unwrap()` on an `Err` value: Database(PgDatabaseError { severity: Error, code: "42703", message: "column \"do_id\" of relation \"allocation\" does not exist", detail: None, hint: None, position: Some(Original(378)), where: None, schema: None, table: None, column: None, data_type: None, constraint: None, file: Some("parse_target.c"), line: Some(1066), routine: Some("checkInsertTargets") })
+
+---- delivery_net_g7::immut::g61_4_second_open_ask_per_net stdout ----
+
+thread 'delivery_net_g7::immut::g61_4_second_open_ask_per_net' (38678) panicked at crates/toolaah-read/tests/delivery_net_g7/fixture.rs:90:6:
+called `Result::unwrap()` on an `Err` value: Database(PgDatabaseError { severity: Error, code: "42703", message: "column \"do_id\" of relation \"allocation\" does not exist", detail: None, hint: None, position: Some(Original(378)), where: None, schema: None, table: None, column: None, data_type: None, constraint: None, file: Some("parse_target.c"), line: Some(1066), routine: Some("checkInsertTargets") })
+
+---- delivery_net_g7::link::g61_14_two_commodity_nets_one_invoice stdout ----
+
+thread 'delivery_net_g7::link::g61_14_two_commodity_nets_one_invoice' (38682) panicked at crates/toolaah-read/tests/delivery_net_g7/fixture.rs:90:6:
+called `Result::unwrap()` on an `Err` value: Database(PgDatabaseError { severity: Error, code: "42703", message: "column \"do_id\" of relation \"allocation\" does not exist", detail: None, hint: None, position: Some(Original(378)), where: None, schema: None, table: None, column: None, data_type: None, constraint: None, file: Some("parse_target.c"), line: Some(1066), routine: Some("checkInsertTargets") })
+
+---- delivery_net_g7::credit::a8_concurrent_credits_never_exceed_cap stdout ----
+
+thread 'tokio-rt-worker' (38670) panicked at crates/toolaah-read/tests/delivery_net_g7/fixture.rs:90:6:
+called `Result::unwrap()` on an `Err` value: Database(PgDatabaseError { severity: Error, code: "42703", message: "column \"do_id\" of relation \"allocation\" does not exist", detail: None, hint: None, position: Some(Original(378)), where: None, schema: None, table: None, column: None, data_type: None, constraint: None, file: Some("parse_target.c"), line: Some(1066), routine: Some("checkInsertTargets") })
+
+---- delivery_net_g7::member::a20_member_without_do_stamp stdout ----
+
+thread 'delivery_net_g7::member::a20_member_without_do_stamp' (38745) panicked at crates/toolaah-read/tests/delivery_net_g7/fixture.rs:90:6:
+called `Result::unwrap()` on an `Err` value: Database(PgDatabaseError { severity: Error, code: "42703", message: "column \"do_id\" of relation \"allocation\" does not exist", detail: None, hint: None, position: Some(Original(378)), where: None, schema: None, table: None, column: None, data_type: None, constraint: None, file: Some("parse_target.c"), line: Some(1066), routine: Some("checkInsertTargets") })
+
+---- delivery_net_g7::read::g61_5_members_pending_zero_and_fulfilled_gone stdout ----
+
+thread 'delivery_net_g7::read::g61_5_members_pending_zero_and_fulfilled_gone' (38754) panicked at crates/toolaah-read/tests/delivery_net_g7/fixture.rs:90:6:
+called `Result::unwrap()` on an `Err` value: Database(PgDatabaseError { severity: Error, code: "42703", message: "column \"do_id\" of relation \"allocation\" does not exist", detail: None, hint: None, position: Some(Original(378)), where: None, schema: None, table: None, column: None, data_type: None, constraint: None, file: Some("parse_target.c"), line: Some(1066), routine: Some("checkInsertTargets") })
+
+---- delivery_net_g7::sums::g61_13_a4_net_sums_at_commit stdout ----
+
+thread 'delivery_net_g7::sums::g61_13_a4_net_sums_at_commit' (38764) panicked at crates/toolaah-read/tests/delivery_net_g7/fixture.rs:90:6:
+called `Result::unwrap()` on an `Err` value: Database(PgDatabaseError { severity: Error, code: "42703", message: "column \"do_id\" of relation \"allocation\" does not exist", detail: None, hint: None, position: Some(Original(378)), where: None, schema: None, table: None, column: None, data_type: None, constraint: None, file: Some("parse_target.c"), line: Some(1066), routine: Some("checkInsertTargets") })
+
+---- delivery_net_g7::member::a5_member_insert_wrong_trade stdout ----
+
+thread 'delivery_net_g7::member::a5_member_insert_wrong_trade' (38748) panicked at crates/toolaah-read/tests/delivery_net_g7/fixture.rs:90:6:
+called `Result::unwrap()` on an `Err` value: Database(PgDatabaseError { severity: Error, code: "42703", message: "column \"do_id\" of relation \"allocation\" does not exist", detail: None, hint: None, position: Some(Original(378)), where: None, schema: None, table: None, column: None, data_type: None, constraint: None, file: Some("parse_target.c"), line: Some(1066), routine: Some("checkInsertTargets") })
+
+---- delivery_net_g7::member::scope_gold_buy_non_do_unchanged stdout ----
+
+thread 'delivery_net_g7::member::scope_gold_buy_non_do_unchanged' (38751) panicked at crates/toolaah-read/tests/delivery_net_g7/fixture.rs:90:6:
+called `Result::unwrap()` on an `Err` value: Database(PgDatabaseError { severity: Error, code: "42703", message: "column \"do_id\" of relation \"allocation\" does not exist", detail: None, hint: None, position: Some(Original(378)), where: None, schema: None, table: None, column: None, data_type: None, constraint: None, file: Some("parse_target.c"), line: Some(1066), routine: Some("checkInsertTargets") })
+
+---- delivery_net_g7::remainder::g61_2_zero_w_and_negative_p_rejected stdout ----
+
+thread 'delivery_net_g7::remainder::g61_2_zero_w_and_negative_p_rejected' (38761) panicked at crates/toolaah-read/tests/delivery_net_g7/fixture.rs:90:6:
+called `Result::unwrap()` on an `Err` value: Database(PgDatabaseError { severity: Error, code: "42703", message: "column \"do_id\" of relation \"allocation\" does not exist", detail: None, hint: None, position: Some(Original(378)), where: None, schema: None, table: None, column: None, data_type: None, constraint: None, file: Some("parse_target.c"), line: Some(1066), routine: Some("checkInsertTargets") })
+
+---- delivery_net_g7::remainder::g61_2_remainder_property stdout ----
+
+thread 'delivery_net_g7::remainder::g61_2_remainder_property' (38760) panicked at crates/toolaah-read/tests/delivery_net_g7/fixture.rs:90:6:
+called `Result::unwrap()` on an `Err` value: Database(PgDatabaseError { severity: Error, code: "42703", message: "column \"do_id\" of relation \"allocation\" does not exist", detail: None, hint: None, position: Some(Original(378)), where: None, schema: None, table: None, column: None, data_type: None, constraint: None, file: Some("parse_target.c"), line: Some(1066), routine: Some("checkInsertTargets") })
+
+---- delivery_net_g7::read::a16_shared_trade_shows_once stdout ----
+
+thread 'delivery_net_g7::read::a16_shared_trade_shows_once' (38752) panicked at crates/toolaah-read/tests/delivery_net_g7/fixture.rs:90:6:
+called `Result::unwrap()` on an `Err` value: Database(PgDatabaseError { severity: Error, code: "42703", message: "column \"do_id\" of relation \"allocation\" does not exist", detail: None, hint: None, position: Some(Original(378)), where: None, schema: None, table: None, column: None, data_type: None, constraint: None, file: Some("parse_target.c"), line: Some(1066), routine: Some("checkInsertTargets") })
+
+---- delivery_net_g7::read::g61_7_working_line_identity stdout ----
+
+thread 'delivery_net_g7::read::g61_7_working_line_identity' (38759) panicked at crates/toolaah-read/tests/delivery_net_g7/fixture.rs:90:6:
+called `Result::unwrap()` on an `Err` value: Database(PgDatabaseError { severity: Error, code: "42703", message: "column \"do_id\" of relation \"allocation\" does not exist", detail: None, hint: None, position: Some(Original(378)), where: None, schema: None, table: None, column: None, data_type: None, constraint: None, file: Some("parse_target.c"), line: Some(1066), routine: Some("checkInsertTargets") })
+
+---- delivery_net_g7::sums::a19_fix_rate_p_range stdout ----
+
+thread 'delivery_net_g7::sums::a19_fix_rate_p_range' (38762) panicked at crates/toolaah-read/tests/delivery_net_g7/fixture.rs:90:6:
+called `Result::unwrap()` on an `Err` value: Database(PgDatabaseError { severity: Error, code: "42703", message: "column \"do_id\" of relation \"allocation\" does not exist", detail: None, hint: None, position: Some(Original(378)), where: None, schema: None, table: None, column: None, data_type: None, constraint: None, file: Some("parse_target.c"), line: Some(1066), routine: Some("checkInsertTargets") })
+
+---- delivery_net_g7::member::a5_member_trade_key_update stdout ----
+
+thread 'delivery_net_g7::member::a5_member_trade_key_update' (38749) panicked at crates/toolaah-read/tests/delivery_net_g7/fixture.rs:90:6:
+called `Result::unwrap()` on an `Err` value: Database(PgDatabaseError { severity: Error, code: "42703", message: "column \"do_id\" of relation \"allocation\" does not exist", detail: None, hint: None, position: Some(Original(378)), where: None, schema: None, table: None, column: None, data_type: None, constraint: None, file: Some("parse_target.c"), line: Some(1066), routine: Some("checkInsertTargets") })
+
+---- delivery_net_g7::sums::a19_net_e4_cap stdout ----
+
+thread 'delivery_net_g7::sums::a19_net_e4_cap' (38763) panicked at crates/toolaah-read/tests/delivery_net_g7/fixture.rs:90:6:
+called `Result::unwrap()` on an `Err` value: Database(PgDatabaseError { severity: Error, code: "42703", message: "column \"do_id\" of relation \"allocation\" does not exist", detail: None, hint: None, position: Some(Original(378)), where: None, schema: None, table: None, column: None, data_type: None, constraint: None, file: Some("parse_target.c"), line: Some(1066), routine: Some("checkInsertTargets") })
+
+
+failures:
+    delivery_net_g7::credit::a8_concurrent_credits_never_exceed_cap
+    delivery_net_g7::credit::a8_credit_on_closed_status
+    delivery_net_g7::credit::a8_insert_net_in_later_status
+    delivery_net_g7::credit::g61_10_alloc_view_executes_with_case
+    delivery_net_g7::credit::g61_10_over_credit_and_non_member_credit
+    delivery_net_g7::credit::g61_12_over_stamp_breaks_identity
+    delivery_net_g7::immut::g61_4_allowed_move_sp_to_cf
+    delivery_net_g7::immut::g61_4_backward_and_skipped_status
+    delivery_net_g7::immut::g61_4_child_update_delete_denied
+    delivery_net_g7::immut::g61_4_member_insert_from_other_xid
+    delivery_net_g7::immut::g61_4_second_event_per_net_trade_kind
+    delivery_net_g7::immut::g61_4_second_issued_note_per_net
+    delivery_net_g7::immut::g61_4_second_net_same_key
+    delivery_net_g7::immut::g61_4_second_open_ask_per_net
+    delivery_net_g7::link::a7_a15_invoice_line_on_issued_invoice
+    delivery_net_g7::link::g61_14_two_commodity_nets_one_invoice
+    delivery_net_g7::member::a20_member_without_do_stamp
+    delivery_net_g7::member::a5_member_insert_wrong_trade
+    delivery_net_g7::member::a5_member_trade_key_update
+    delivery_net_g7::member::scope_gold_buy_non_do_unchanged
+    delivery_net_g7::read::a16_shared_trade_shows_once
+    delivery_net_g7::read::g61_5_members_pending_zero_and_fulfilled_gone
+    delivery_net_g7::read::g61_7_working_line_identity
+    delivery_net_g7::remainder::g61_2_remainder_property
+    delivery_net_g7::remainder::g61_2_zero_w_and_negative_p_rejected
+    delivery_net_g7::sums::a19_fix_rate_p_range
+    delivery_net_g7::sums::a19_net_e4_cap
+    delivery_net_g7::sums::g61_13_a4_net_sums_at_commit
+
+test result: FAILED. 1 passed; 28 failed; 0 ignored; 0 measured; 1 filtered out; finished in 1.07s
+
+error: test failed, to rerun pass `-p toolaah-read --test delivery_net_g7`
+exit=101
+
+$ psql -Atc "select count(*) from pg_database where datname like 'toolaah_u332_%'"
+0
