@@ -45,6 +45,8 @@ use toolaah_ports::{
     Sheet, StockService, Tax, TemplateStore, TradeService, Units, VaultDelivery, WaFlow, WaParse,
 };
 
+use crate::wire::pending_delivery::Reports;
+
 /// Boxed `Send` future returned by the object-safe traits here (`async-trait` is a dev-dep only).
 pub type BoxFut<'a, T> = Pin<Box<dyn Future<Output = Result<T, Error>> + Send + 'a>>;
 
@@ -398,6 +400,7 @@ pub struct StateBuilder {
     clock: Arc<dyn Clock>,
     db: Arc<dyn Db>,
     pg: Option<Arc<PgDb>>,
+    pending_delivery: Option<Arc<Reports>>,
     mon: Arc<dyn Mon>,
 }
 
@@ -410,6 +413,7 @@ impl StateBuilder {
             clock,
             db,
             pg: None,
+            pending_delivery: None,
             mon,
         }
     }
@@ -417,6 +421,12 @@ impl StateBuilder {
     /// Sets the `PgDb` handle the workers build their Postgres stores from.
     pub fn set_pg(&mut self, pg: Arc<PgDb>) -> &mut StateBuilder {
         self.pg = Some(pg);
+        self
+    }
+
+    /// Sets the one pending-delivery report service (not a `PORTS` slot; prod does not check it).
+    pub fn set_pending_delivery(&mut self, reports: Arc<Reports>) -> &mut StateBuilder {
+        self.pending_delivery = Some(reports);
         self
     }
 
@@ -452,6 +462,7 @@ impl StateBuilder {
             clock: self.clock,
             db: self.db,
             pg: self.pg,
+            pending_delivery: self.pending_delivery,
             mon: self.mon,
             cpu: Arc::new(Cpu::default()),
             ready: Arc::new(Readiness::default()),
@@ -481,6 +492,8 @@ pub struct AppState {
     pub db: Arc<dyn Db>,
     /// The `PgDb` behind `db`, `None` on `MockDb`; the workers' Postgres stores use it.
     pub pg: Option<Arc<PgDb>>,
+    /// The pending-delivery report service the HTTP route and the WA handler share; `None` unwired.
+    pub pending_delivery: Option<Arc<Reports>>,
     /// Dedicated `toolaah_mon` connection.
     pub mon: Arc<dyn Mon>,
     /// CPU permits.
