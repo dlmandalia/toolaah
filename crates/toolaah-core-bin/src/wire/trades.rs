@@ -1,23 +1,31 @@
 //! ORDER: 10
-//! Wires trades and parties. Seed created by U0.9; owned by U2.04.
+//! Wires trades and parties. Seed created by U0.9; owned by U2.04; Postgres slots by U2.00z.
 //!
 //! Unit row (04-lld/02-w2-wiring §2): `TradeService` (M09), `PartyService` + `AliasMatcher` (M05),
 //! `Pricing` (M07), `Tax` (M08). `AliasMatcher` is the M05 `ExactAliasMatcher` over an empty
-//! snapshot (no I/O at wire time) and `Tax` is the M08 `TaxCalc`. `TradeService`, `PartyService`
-//! and `Pricing` stay unset (mock in test, exit 4 in prod): their impls and Db-backed stores belong
-//! to the wave integrator U2.00 (evidence/U2.04/defects.md).
+//! snapshot (no I/O at wire time) and `Tax` is the M08 `TaxCalc`. `PartyService` is the U2.00a
+//! `PgPartyService` on the `PgDb` reads pool (`PgDb` exposes no writes pool, evidence/U2.00z/
+//! defects.md D1), set only when `Deps.pg` is present. Still unset (mock in test, exit 4 in prod;
+//! evidence/U2.00z/remaining.md): `TradeService` (needs an `Idem` impl, U2.00q #617) and `Pricing`
+//! (no port impl, U2.00q #617).
 
 use std::sync::Arc;
 
 use toolaah_party::numbers_alias::ExactAliasMatcher;
+#[cfg(feature = "postgres")]
+use toolaah_party::pg::PgPartyService;
 use toolaah_tax::tax::TaxCalc;
 
 use crate::state::{Deps, StateBuilder};
 
-/// Sets this unit's port slots from `deps`; no I/O.
+/// Sets this unit's port slots from `deps`; no I/O (the pools are lazy).
 pub fn wire(b: &mut StateBuilder, deps: &Deps) {
-    // Neither merged impl reads `deps`; the U2.00 impls will.
-    let _ = deps;
     b.set_alias_matcher(Arc::new(ExactAliasMatcher::default()));
     b.set_tax(Arc::new(TaxCalc));
+    #[cfg(feature = "postgres")]
+    if let Some(pg) = &deps.pg {
+        b.set_party_service(Arc::new(PgPartyService::new(pg.reads().clone())));
+    }
+    #[cfg(not(feature = "postgres"))]
+    let _ = deps;
 }

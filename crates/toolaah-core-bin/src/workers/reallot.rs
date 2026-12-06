@@ -14,8 +14,10 @@
 //!   the claim commits before `reallot` runs, so no outbox row lock is held while M12 locks `trade`
 //!   and the other tables listed before `outbox`.
 //!
-//! On this base no Postgres `OutboxStore` exists (U2.00), so the registered [`spawn`] idles until
-//! shutdown; U2.00 calls [`spawn_with`] with the queue.
+//! The U2.00j `PgOutboxStore` claims every due row whatever its kind, and `AllocService` is not
+//! wired (`Ingest` adapter, evidence/CR-068/defects.md a), so the registered [`spawn`] idles until
+//! shutdown; a kind-scoped claim (CR-070 #615) and the core-bin wiring (U2.00q #617, which calls
+//! [`spawn_with`]) are listed in evidence/U2.00z/remaining.md.
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 // The port `Error` is >= 256 bytes by design (04-lld/00-error-codes §1).
 #![allow(clippy::result_large_err)]
@@ -78,12 +80,12 @@ pub fn coalesce(rows: &[ClaimedRow]) -> (Vec<Coalesced>, Vec<OutboxId>) {
     (by_trade.into_values().collect(), bad)
 }
 
-/// The registered worker. No Postgres `OutboxStore` on this base (U2.00), so it idles.
+/// The registered worker. No kind-scoped M21 claim on this base (CR-070 #615), so it idles.
 pub fn spawn(_s: &AppState, sd: Shutdown) -> JoinHandle<()> {
     idle(
         sd,
         "reallot",
-        "no M21 queue handle on this base; U2.00 builds it from PgDb::outbox() and calls spawn_with",
+        "no kind-scoped M21 claim on this base (CR-070 #615); U2.00q calls spawn_with",
     )
 }
 

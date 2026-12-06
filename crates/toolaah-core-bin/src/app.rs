@@ -45,7 +45,8 @@ use toolaah_clock::{Clock, Mono};
 use toolaah_db::db::{DbConfig, PgDb};
 use toolaah_ports::{Db, Error, ErrorCode, Tx};
 
-// The M03 impl is wired by U2.08 (`wire/wa.rs`); linked here until then (CR-039).
+// No M03 `Idem` impl is wired yet (only the in-memory `MemStore` exists; U2.00q #617, see
+// evidence/U2.00z/remaining.md); linked here until then (CR-039).
 use toolaah_idem as _;
 
 use crate::state::{
@@ -84,6 +85,8 @@ pub struct StartConfig {
 pub struct Connected {
     /// M01 pool classes.
     pub db: Arc<dyn Db>,
+    /// The same `PgDb` as `db` when it is Postgres (prod); `None` for a `MockDb` connector.
+    pub pg: Option<Arc<PgDb>>,
     /// The dedicated mon connection.
     pub mon: Arc<dyn Mon>,
 }
@@ -279,8 +282,12 @@ pub async fn start(st: Startup) -> Result<App, StartError> {
         settings: dp.settings,
         outbox: dp.outbox,
         ledger: dp.ledger,
+        pg: conn.pg.clone(),
     };
     let mut b = StateBuilder::new(clock, conn.db, conn.mon);
+    if let Some(pg) = conn.pg {
+        b.set_pg(pg);
+    }
     wire_all(&mut b, &deps);
     if let Some(extra) = wire_extra {
         extra(&mut b, &deps);
@@ -407,7 +414,8 @@ pub fn spawn_all(s: &AppState) -> Vec<JoinHandle<()>> {
 }
 
 /// Step 10 input: the api state with the readiness `Db` wrapper and every port slot that is set.
-/// `WaFlow` and the api-local seams stay unset until U2.00 (CR-045).
+/// `WaFlow` and the api-local seams (`trade_reader`, `trade_events`, `wa_outbox`, `bridge_auth`) stay
+/// unset; each is listed with its owner in evidence/U2.00z/remaining.md.
 fn api_state(s: &AppState) -> Result<toolaah_api::edge::AppState, StartError> {
     let (Some(read), Some(settings)) = (s.ports.read.clone(), s.ports.settings.clone()) else {
         return Err(StartError::new(
@@ -539,8 +547,10 @@ impl Connector for PgConnector {
                 .await
                 .map_err(db_err)?;
             let mon = PgConnection::connect(&cfg.mon_url).await.map_err(db_err)?;
+            let db = Arc::new(db);
             Ok(Connected {
-                db: Arc::new(db),
+                db: db.clone(),
+                pg: Some(db),
                 mon: Arc::new(PgMon::new(mon)),
             })
         })

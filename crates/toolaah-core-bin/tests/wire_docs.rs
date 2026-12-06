@@ -3,8 +3,9 @@
 //! `/v1/dos*`, `/v1/docs/{id}/v/{n}/file`, `/v1/deliveries` (04-lld/02-w2-wiring §1-2). Error map per
 //! 04-lld/00-contracts-api §4: 2006 -> 422, 2007 -> 409, 1003 -> 404, 1004 -> 413.
 //!
-//! Tests marked `#[ignore = "needs ..."]` need a port impl, route mount or Settings key that is not
-//! on this base; each is listed in evidence/U2.06/defects.md.
+//! Tests marked `#[ignore = "needs ..."]` need a port impl or Settings key that is not on this base;
+//! each is listed with its owner in evidence/U2.00z/remaining.md. `DocStore` and `Series` are the
+//! U2.00z Postgres slots, set only with a `PgDb` handle (`db_app`).
 #![allow(non_snake_case)]
 
 mod common;
@@ -32,11 +33,13 @@ fn deps() -> Deps {
         settings: dp.settings,
         outbox: dp.outbox,
         ledger: dp.ledger,
+        pg: None,
     }
 }
 
-/// `wire/docs.rs` alone: the merged impls (Render, TemplateStore) are set; the ports whose impl is
-/// not merged stay unset; no other unit's slot is touched; no I/O.
+/// `wire/docs.rs` alone, without a `PgDb` handle: Render and TemplateStore are set; DocStore and
+/// Series (Postgres only) and the ports with no impl stay unset; no other unit's slot is touched;
+/// no I/O.
 #[test]
 fn wire_docs_sets_merged_impls() {
     let mut b = StateBuilder::new(
@@ -58,11 +61,11 @@ fn wire_docs_sets_merged_impls() {
     let err = templates.active(DocKind::Do, None, None).unwrap_err();
     assert_eq!(err.code, ErrorCode::NotFound, "empty TemplateRepo");
 
-    assert!(p.doc_store.is_none(), "DocStore: no Db-backed Storage");
-    assert!(p.series.is_none(), "Series: no impl");
-    assert!(p.do_service.is_none(), "DoService: no impl");
-    assert!(p.vault_delivery.is_none(), "VaultDelivery: no impl");
-    assert!(p.delivery_service.is_none(), "DeliveryService: no impl");
+    assert!(p.doc_store.is_none(), "DocStore: no PgDb handle");
+    assert!(p.series.is_none(), "Series: no PgDb handle");
+    assert!(p.do_service.is_none(), "DoService: U2.00q");
+    assert!(p.vault_delivery.is_none(), "VaultDelivery: U2.00q");
+    assert!(p.delivery_service.is_none(), "DeliveryService: U2.00q");
     assert!(p.settings.is_none() && p.trade_service.is_none() && p.read.is_none());
 }
 
@@ -307,7 +310,7 @@ async fn deliver(addr: SocketAddr, key: &str, allocs: &[i64], date: &str) -> Res
 /// `If-Match` (do.yaml, docs.yaml, delivery.yaml), so the check here is that a `POST /v1/dos`
 /// without it is not 428 / 1006. The stale-write analogue for this unit is 2007.
 #[tokio::test]
-#[ignore = "needs route mount (CR-045 #470); needs impl DoService, Series, VaultDelivery, DeliveryService and the Db-backed DocStore Storage (U2.00)"]
+#[ignore = "needs DoService, VaultDelivery and DeliveryService wired (impls landed in CR-068, CR-071, CR-069) by U2.00q #617, see evidence/U2.00z/remaining.md"]
 async fn wire_docs() {
     let Some((app, db)) = db_app("wire_docs").await else {
         println!("SKIP db: no test database");
@@ -401,7 +404,7 @@ async fn wire_docs() {
 
 /// AT-FR-25-a: a DO for a trade that fails the M16 checks is 422 / 2006 and writes no `doc` row.
 #[tokio::test]
-#[ignore = "needs route mount (CR-045 #470); needs impl DoService (U2.00)"]
+#[ignore = "needs DoService wired (impl landed in CR-068) by U2.00q #617, see evidence/U2.00z/remaining.md"]
 async fn AT_FR_25_a() {
     let Some((app, db)) = db_app("at_fr_25_a").await else {
         println!("SKIP db: no test database");
@@ -427,7 +430,7 @@ async fn AT_FR_25_a() {
 
 /// AT-FR-26-a: editing an issued DO gives version N+1; vN is SUPERSEDED and its file is unchanged.
 #[tokio::test]
-#[ignore = "needs route mount (CR-045 #470); needs impl DoService, Series and the Db-backed DocStore Storage (U2.00)"]
+#[ignore = "needs DoService wired (impl landed in CR-068) by U2.00q #617, see evidence/U2.00z/remaining.md"]
 async fn AT_FR_26_a() {
     let Some((app, db)) = db_app("at_fr_26_a").await else {
         println!("SKIP db: no test database");
@@ -473,7 +476,7 @@ async fn AT_FR_26_a() {
 /// AT-FR-79-a: a handover on a date other than the DO date sets `allocation.delivery_date` to the
 /// handover date.
 #[tokio::test]
-#[ignore = "needs route mount (CR-045 #470); needs impl DoService, DeliveryService (U2.00)"]
+#[ignore = "needs DoService and DeliveryService wired (impls landed in CR-068, CR-069) by U2.00q #617, see evidence/U2.00z/remaining.md"]
 async fn AT_FR_79_a() {
     let Some((app, db)) = db_app("at_fr_79_a").await else {
         println!("SKIP db: no test database");
@@ -503,7 +506,7 @@ async fn AT_FR_79_a() {
 
 /// AT-FR-99-a: DO 77 edited twice is 77-R1 then 77-R2; 77 is never issued to another DO.
 #[tokio::test]
-#[ignore = "needs route mount (CR-045 #470); needs impl DoService, Series and the Db-backed DocStore Storage (U2.00)"]
+#[ignore = "needs DoService wired (impl landed in CR-068) by U2.00q #617, see evidence/U2.00z/remaining.md"]
 async fn AT_FR_99_a() {
     let Some((app, db)) = db_app("at_fr_99_a").await else {
         println!("SKIP db: no test database");
@@ -571,7 +574,7 @@ async fn AT_FR_100_a() {
 
 /// One happy path: create a DO, approve it, download its file, record the delivery.
 #[tokio::test]
-#[ignore = "needs route mount (CR-045 #470); needs impl DoService, Series, VaultDelivery, DeliveryService and the Db-backed DocStore Storage (U2.00)"]
+#[ignore = "needs DoService, VaultDelivery and DeliveryService wired (impls landed in CR-068, CR-071, CR-069) by U2.00q #617, see evidence/U2.00z/remaining.md"]
 async fn wire_docs_do_delivery_smoke() {
     let Some((app, db)) = db_app("smoke").await else {
         println!("SKIP db: no test database");

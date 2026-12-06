@@ -18,8 +18,10 @@
 //! body restarts after 1 s doubling to 30 s on `Clock`, and the worker counts as unhealthy for
 //! `/readyz` from the panic until its first clean tick.
 //!
-//! On this base no Postgres `OutboxStore` exists (U2.00), so the registered [`spawn`] idles until
-//! shutdown; U2.00 builds the queue from `PgDb::outbox()` and calls [`spawn_with`].
+//! The U2.00j `PgOutboxStore` claims every due row whatever its kind, so a queue over it would take
+//! other workers' rows until their lease ends. The registered [`spawn`] therefore idles until
+//! shutdown; a kind-scoped claim (CR-070 #615) and the core-bin wiring (U2.00q #617, which calls
+//! [`spawn_with`]) are listed in evidence/U2.00z/remaining.md.
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 // The port `Error` is >= 256 bytes by design (04-lld/00-error-codes §1).
 #![allow(clippy::result_large_err)]
@@ -249,12 +251,12 @@ impl Jitter for SeqJitter {
     }
 }
 
-/// The registered worker. No Postgres `OutboxStore` on this base (U2.00), so it idles.
+/// The registered worker. No kind-scoped M21 claim on this base (CR-070 #615), so it idles.
 pub fn spawn(_s: &AppState, sd: Shutdown) -> JoinHandle<()> {
     idle(
         sd,
         "outbox",
-        "no M21 queue handle on this base; U2.00 builds it from PgDb::outbox() and calls spawn_with",
+        "no kind-scoped M21 claim on this base (CR-070 #615); U2.00q calls spawn_with",
     )
 }
 

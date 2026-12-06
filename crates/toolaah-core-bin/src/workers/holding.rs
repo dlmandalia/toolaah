@@ -19,9 +19,11 @@
 //!   sent and the row is left for the save txn to mark DONE (F19). A step error, including
 //!   `lock_timeout` (55P03), gives up the row until the next pass.
 //!
-//! The Postgres [`HoldingStore`] runs the statements above and pairs them with the Postgres
-//! `OutboxStore`; both belong to U2.00, so the registered [`spawn`] idles until shutdown and U2.00
-//! calls [`spawn_with`].
+//! [`PgHoldingStore`] (U2.00z, `postgres` feature) runs the statements above on the `PgDb::outbox()`
+//! pool, and its txn is also the port `Tx` the M21 queue (over the U2.00j `PgOutboxStore`) enqueues
+//! and marks done in. The queue here only enqueues and calls `holding_done`; it never claims, so
+//! no row of another kind is touched. The registered [`spawn`] runs [`spawn_with`] on them when the
+//! state holds a `PgDb`, and idles until shutdown without one (`MockDb` test connectors).
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 // The port `Error` is >= 256 bytes by design (04-lld/00-error-codes §1).
 #![allow(clippy::result_large_err)]
@@ -38,6 +40,9 @@ use toolaah_types::OutboxId;
 
 use super::outbox::{ERROR_PAUSE, idle, pause, supervise};
 use crate::state::{AppState, BoxFut, Shutdown};
+
+#[cfg(feature = "postgres")]
+pub use self::pg::PgHoldingStore;
 
 /// Step 0, first in each row's txn.
 pub const LOCK_TIMEOUT_SQL: &str = "SET LOCAL lock_timeout = '1s'";
@@ -181,12 +186,25 @@ fn next_wake(clock: &dyn Clock, next: Option<UtcTime>) -> Mono {
     now.checked_add(until_due.min(RECHECK)).unwrap_or(now)
 }
 
-/// The registered worker. No Postgres `HoldingStore`/`OutboxStore` on this base (U2.00): idles.
-pub fn spawn(_s: &AppState, sd: Shutdown) -> JoinHandle<()> {
+/// The registered worker: [`spawn_with`] on [`PgHoldingStore`] and a queue over `PgOutboxStore`,
+/// both on the `PgDb::outbox()` pool; idles when the state has no `PgDb`.
+pub fn spawn(s: &AppState, sd: Shutdown) -> JoinHandle<()> {
+    #[cfg(feature = "postgres")]
+    if let Some(pg) = &s.pg {
+        let pool = pg.outbox().clone();
+        let queue = Queue::new(
+            Arc::new(toolaah_outbox::pg::PgOutboxStore::new(pool.clone())),
+            s.clock.clone(),
+            Arc::new(super::outbox::SeqJitter::new(0)),
+        );
+        return spawn_with(s, sd, Arc::new(PgHoldingStore::new(pool)), Arc::new(queue));
+    }
+    #[cfg(not(feature = "postgres"))]
+    let _ = s;
     idle(
         sd,
         "holding",
-        "no Postgres HoldingStore/M21 queue on this base; U2.00 calls spawn_with",
+        "no PgDb handle (MockDb connector); no Postgres HoldingStore to run",
     )
 }
 
@@ -225,4 +243,239 @@ pub fn spawn_with(
             }
         }
     })
+}
+
+#[cfg(feature = "postgres")]
+mod pg {
+    use std::sync::Arc;
+
+    use sqlx::postgres::PgArguments;
+    use sqlx::query::Query;
+    use sqlx::{PgPool, Postgres, Row, Transaction};
+    use tokio::sync::Mutex;
+    use toolaah_ports::{Error, ErrorCode, Param, Tx};
+    use toolaah_types::OutboxId;
+
+    use super::{
+        CLAIM_SQL, DUE_SQL, Due, HoldingRow, HoldingStore, HoldingTx, LOCK_SQL, LOCK_TIMEOUT_SQL,
+        READ_SQL,
+    };
+    use crate::state::BoxFut;
+
+    /// One open txn, shared by [`PgHoldingTx`] and the port `Tx` the M21 queue writes through.
+    type Shared = Arc<Mutex<Option<Transaction<'static, Postgres>>>>;
+
+    /// sqlx errors as in `toolaah-db` (04-lld/00-error-codes §2): pool timeout and `55P03` are
+    /// `BUSY`, `40001`/`40P01` are `RETRY_EXHAUSTED`, the rest `INTERNAL`; fixed details only.
+    fn map(e: sqlx::Error) -> Error {
+        let code = match &e {
+            sqlx::Error::PoolTimedOut => ErrorCode::Busy,
+            sqlx::Error::Database(db) => match db.code().as_deref() {
+                Some("55P03") => ErrorCode::Busy,
+                Some("40001" | "40P01") => ErrorCode::RetryExhausted,
+                _ => ErrorCode::Internal,
+            },
+            _ => ErrorCode::Internal,
+        };
+        Error::new(code, "holding: database error")
+    }
+
+    fn closed() -> Error {
+        Error::new(ErrorCode::Internal, "holding: txn already finished")
+    }
+
+    /// Postgres [`HoldingStore`] on the outbox pool (`PgDb::outbox()`).
+    #[derive(Clone, Debug)]
+    pub struct PgHoldingStore {
+        pool: PgPool,
+    }
+
+    impl PgHoldingStore {
+        /// Store over `pool`, the pool `PgDb::outbox()` returns.
+        pub fn new(pool: PgPool) -> PgHoldingStore {
+            PgHoldingStore { pool }
+        }
+    }
+
+    impl HoldingStore for PgHoldingStore {
+        /// [`DUE_SQL`] in its own short read. `next` is always `None`: no statement reads the next
+        /// `due_at`, so the loop rechecks every `RECHECK`.
+        fn due(&self, limit: usize) -> BoxFut<'_, Due> {
+            Box::pin(async move {
+                let limit = i64::try_from(limit).unwrap_or(i64::MAX);
+                let ids: Vec<i64> = sqlx::query_scalar(DUE_SQL)
+                    .bind(limit)
+                    .fetch_all(&self.pool)
+                    .await
+                    .map_err(map)?;
+                Ok(Due {
+                    ids: ids.into_iter().map(OutboxId::new).collect(),
+                    next: None,
+                })
+            })
+        }
+
+        fn begin(&self) -> BoxFut<'_, Box<dyn HoldingTx>> {
+            Box::pin(async move {
+                let mut tx = self.pool.begin().await.map_err(map)?;
+                sqlx::query(LOCK_TIMEOUT_SQL)
+                    .execute(&mut *tx)
+                    .await
+                    .map_err(map)?;
+                let shared: Shared = Arc::new(Mutex::new(Some(tx)));
+                let t: Box<dyn HoldingTx> = Box::new(PgHoldingTx {
+                    port: Box::new(PortTx { tx: shared.clone() }),
+                    tx: shared,
+                });
+                Ok(t)
+            })
+        }
+    }
+
+    /// One holding row's txn; dropping it rolls back.
+    struct PgHoldingTx {
+        tx: Shared,
+        port: Box<dyn Tx>,
+    }
+
+    impl HoldingTx for PgHoldingTx {
+        fn read_unlocked(&mut self, id: OutboxId) -> BoxFut<'_, Option<HoldingRow>> {
+            Box::pin(async move {
+                let mut guard = self.tx.lock().await;
+                let tx = guard.as_mut().ok_or_else(closed)?;
+                let row = sqlx::query(READ_SQL)
+                    .bind(id.get())
+                    .fetch_optional(&mut **tx)
+                    .await
+                    .map_err(map)?;
+                let Some(row) = row else {
+                    return Ok(None);
+                };
+                let key: Option<String> = row.try_get(0).map_err(map)?;
+                let payload: String = row.try_get(1).map_err(map)?;
+                // A holding row without a claim key has no claim to read; it is left as is.
+                Ok(key.map(|claim_key| HoldingRow {
+                    id,
+                    claim_key,
+                    payload,
+                }))
+            })
+        }
+
+        fn claim_for_share<'a>(&'a mut self, key: &'a str) -> BoxFut<'a, Option<String>> {
+            Box::pin(async move {
+                let mut guard = self.tx.lock().await;
+                let tx = guard.as_mut().ok_or_else(closed)?;
+                sqlx::query_scalar(CLAIM_SQL)
+                    .bind(key)
+                    .fetch_optional(&mut **tx)
+                    .await
+                    .map_err(map)
+            })
+        }
+
+        fn lock_new(&mut self, id: OutboxId) -> BoxFut<'_, bool> {
+            Box::pin(async move {
+                let mut guard = self.tx.lock().await;
+                let tx = guard.as_mut().ok_or_else(closed)?;
+                let got: Option<i64> = sqlx::query_scalar(LOCK_SQL)
+                    .bind(id.get())
+                    .fetch_optional(&mut **tx)
+                    .await
+                    .map_err(map)?;
+                Ok(got.is_some())
+            })
+        }
+
+        fn outbox_tx(&mut self) -> &mut Box<dyn Tx> {
+            &mut self.port
+        }
+
+        fn commit(self: Box<Self>) -> BoxFut<'static, ()> {
+            Box::pin(async move {
+                let tx = self.tx.lock().await.take().ok_or_else(closed)?;
+                tx.commit().await.map_err(map)
+            })
+        }
+    }
+
+    /// The holding txn as a port `Tx` for `Queue::enqueue` and `Queue::holding_done`; committing
+    /// is the holding txn's job, so its own `commit` is refused.
+    struct PortTx {
+        tx: Shared,
+    }
+
+    fn bind<'q>(
+        mut q: Query<'q, Postgres, PgArguments>,
+        params: &[Param],
+    ) -> Query<'q, Postgres, PgArguments> {
+        for p in params {
+            q = match *p {
+                Param::I64(v) => q.bind(v),
+                Param::Text(ref v) => q.bind(v.as_ref()),
+                Param::Bool(v) => q.bind(v),
+            };
+        }
+        q
+    }
+
+    // Written out as the `async_trait` expansion: `async-trait` is only a dev-dependency here.
+    impl Tx for PortTx {
+        fn commit<'async_trait>(self: Box<Self>) -> BoxFut<'async_trait, ()>
+        where
+            Self: 'async_trait,
+        {
+            Box::pin(async {
+                Err(Error::new(
+                    ErrorCode::Internal,
+                    "holding: the outbox Tx commits with its holding txn",
+                ))
+            })
+        }
+
+        fn execute<'life0, 'life1, 'async_trait>(
+            &'life0 mut self,
+            sql: &'static str,
+            params: &'life1 [Param],
+        ) -> BoxFut<'async_trait, u64>
+        where
+            'life0: 'async_trait,
+            'life1: 'async_trait,
+            Self: 'async_trait,
+        {
+            Box::pin(async move {
+                let mut guard = self.tx.lock().await;
+                let tx = guard.as_mut().ok_or_else(closed)?;
+                let done = bind(sqlx::query(sql), params)
+                    .execute(&mut **tx)
+                    .await
+                    .map_err(map)?;
+                Ok(done.rows_affected())
+            })
+        }
+
+        fn fetch_i64<'life0, 'life1, 'async_trait>(
+            &'life0 mut self,
+            sql: &'static str,
+            params: &'life1 [Param],
+        ) -> BoxFut<'async_trait, Option<i64>>
+        where
+            'life0: 'async_trait,
+            'life1: 'async_trait,
+            Self: 'async_trait,
+        {
+            Box::pin(async move {
+                let mut guard = self.tx.lock().await;
+                let tx = guard.as_mut().ok_or_else(closed)?;
+                let row = bind(sqlx::query(sql), params)
+                    .fetch_optional(&mut **tx)
+                    .await
+                    .map_err(map)?;
+                match row {
+                    Some(row) => row.try_get::<i64, _>(0).map(Some).map_err(map),
+                    None => Ok(None),
+                }
+            })
+        }
+    }
 }
