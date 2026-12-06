@@ -1,0 +1,33 @@
+red: the new pg tests on the uncast constant (before the fix)
+date: 2026-12-06T12:55:46Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+checkout: e8a898d (factory/310-cr-u2-56-carry) + uncommitted tests/carry_settle_ask/pg/
+constant: 17:pub const MSG_CLAIM_FENCE_SQL: &str = "SELECT attempt_id FROM msg_claim WHERE key = $1 FOR UPDATE";
+TOOLAAH_TEST_DB_URL=postgres://postgres@127.0.0.1:55432/toolaah_test (compose.test.yml --profile db; PGPASSWORD from tests/.secrets, not shown)
+
+$ cargo test -p toolaah-delivery --features postgres --test carry_settle_ask -- carry_settle_ask_pg --nocapture
+     Running tests/carry_settle_ask/main.rs (/home/dipen/.cargo-target/635/debug/build/toolaah-delivery/fea4f5aa61dc16b3/out/carry_settle_ask-fea4f5aa61dc16b3)
+
+running 2 tests
+
+thread 'pg::fence::carry_settle_ask_pg_wa_carry_current_attempt_passes_fence' (246147) panicked at crates/toolaah-delivery/tests/carry_settle_ask/pg/fence.rs:27:5:
+current attempt must pass the fence: Err(Port(Error { code: Internal, detail: "db: error occurred while decoding column 0: mismatched types; Rust type `i64` (as SQL type `INT8`) is not compatible with SQL type `INT4`", fields: [], ask_id: None }))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test pg::fence::carry_settle_ask_pg_wa_carry_current_attempt_passes_fence ... FAILED
+
+thread 'pg::fence::carry_settle_ask_pg_wa_carry_stale_attempt_is_lease_lost' (246148) panicked at crates/toolaah-delivery/tests/carry_settle_ask/pg/fence.rs:56:41:
+assertion `left == right` failed: Error { code: Internal, detail: "db: error occurred while decoding column 0: mismatched types; Rust type `i64` (as SQL type `INT8`) is not compatible with SQL type `INT4`", fields: [], ask_id: None }
+  left: Internal
+ right: ClaimLeaseLost
+test pg::fence::carry_settle_ask_pg_wa_carry_stale_attempt_is_lease_lost ... FAILED
+
+failures:
+
+failures:
+    pg::fence::carry_settle_ask_pg_wa_carry_current_attempt_passes_fence
+    pg::fence::carry_settle_ask_pg_wa_carry_stale_attempt_is_lease_lost
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 34 filtered out; finished in 0.94s
+
+error: test failed, to rerun pass `-p toolaah-delivery --test carry_settle_ask`
+exit: 101

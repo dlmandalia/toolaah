@@ -5,6 +5,7 @@
 //!
 //! The ports are fakes over one in-memory [`World`]: a transaction stages a copy, `commit` writes it
 //! back, and dropping it rolls back. Every statement, port call and commit is recorded in order.
+//! `pg` (feature `postgres`) runs the WA fence on a real schema.
 // `toolaah_ports::Error` is >= 256 bytes by design (04-lld/00-error-codes §1).
 #![allow(clippy::result_large_err)]
 
@@ -12,6 +13,7 @@ mod expiry;
 mod hook;
 mod migrations;
 mod paths;
+mod pg;
 mod picks;
 mod refusals;
 
