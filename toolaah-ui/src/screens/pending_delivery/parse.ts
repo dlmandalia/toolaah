@@ -47,7 +47,7 @@ function dateRow(v: unknown): DateRow {
 
 function grandLine(v: unknown): GrandLine {
   const r = record(v);
-  return {
+  const line: GrandLine = {
     commodity_id: id(r.commodity_id),
     commodity_name: text(r.commodity_name),
     unit_code: text(r.unit_code),
@@ -55,6 +55,22 @@ function grandLine(v: unknown): GrandLine {
     delivered: qty(r.delivered),
     pending: qty(r.pending),
   };
+  if ("netted" in r) {
+    line.netted = qty(r.netted);
+    checkNetted(line, line.netted);
+  }
+  return line;
+}
+
+// api.md §7 v061: netted is never negative, and a netted line must hold booked − delivered − netted
+// = pending within itself. A missing or 0 netted runs no check, so v053 lines parse as before.
+function checkNetted(line: GrandLine, netted: Qty) {
+  const n = parseI64(netted.value);
+  if (n < 0n) throw new Shape();
+  if (n > 0n) {
+    const left = parseI64(line.booked.value) - parseI64(line.delivered.value) - n;
+    if (left !== parseI64(line.pending.value)) throw new Shape();
+  }
 }
 
 function commodity(v: unknown): CommodityPending {

@@ -117,12 +117,20 @@ function Report({ snapshot }: { snapshot: PendingDeliverySnapshot }) {
 }
 
 function Working({ line, kind }: { line: GrandLine; kind: "working" | "grand" }) {
+  // netted is shown only if > 0 (api.md §7 v061); parse has already checked the identity.
+  const netted = line.netted !== undefined && parseI64(line.netted.value) > 0n ? line.netted : null;
   return (
     <div className="row" data-row={kind} data-commodity-id={kind === "grand" ? line.commodity_id : undefined}>
       <div>{line.commodity_name}</div>
-      <div>
-        {qtyText(line.booked)} {MINUS} {qtyText(line.delivered)} = {qtyText(line.pending)}
-      </div>
+      {netted === null ? (
+        <div>
+          {qtyText(line.booked)} {MINUS} {qtyText(line.delivered)} = {qtyText(line.pending)}
+        </div>
+      ) : (
+        <div>
+          {qtyText(line.booked)} {MINUS} {qtyText(line.delivered)} {MINUS} {qtyText(netted)} = {qtyText(line.pending)}
+        </div>
+      )}
     </div>
   );
 }

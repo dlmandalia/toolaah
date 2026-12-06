@@ -309,7 +309,9 @@ describe("pending_delivery netted term (CR-066)", () => {
     ]);
     const sell = container.querySelector('[data-party-id="1"] [data-side="sell"] [data-row="working"]')!;
     expect(sell.textContent).toBe("Silver10.0000kg − 9.7000kg − 0.1000kg = 0.2000kg");
-    const grandBuy = Array.from(container.querySelectorAll('[data-section="grand"] [data-side="buy"] [data-row="grand"]'));
+    const grandBuy = Array.from(
+      container.querySelectorAll('[data-section="grand"] [data-side="buy"] [data-row="grand"]'),
+    );
     expect(grandBuy.map((l) => l.textContent)).toEqual([
       "Silver30.0000kg − 0.0000kg = 30.0000kg",
       "Gold200.0000g − 0.0000g = 200.0000g",
