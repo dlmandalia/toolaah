@@ -45,6 +45,19 @@ async-trait = { workspace = true }
 mockall = { workspace = true }
 
 [features]
-default = []
+# U2.00z: the Postgres adapters of U2.00a-j; on by default so the binary and checks wire them.
+default = ["postgres"]
+postgres = [
+    "toolaah-party/postgres",
+    "toolaah-trade/postgres",
+    "toolaah-stock/postgres",
+    "toolaah-alloc/postgres",
+    "toolaah-excess/postgres",
+    "toolaah-do/postgres",
+    "toolaah-docs/postgres",
+    "toolaah-vault/postgres",
+    "toolaah-delivery/postgres",
+    "toolaah-outbox/postgres",
+]
 gowa-prod = []
 fake-transport = []

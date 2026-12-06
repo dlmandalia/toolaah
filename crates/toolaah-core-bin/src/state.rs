@@ -37,6 +37,7 @@ use std::time::Duration;
 use tokio::sync::{Semaphore, SemaphorePermit, watch};
 use tokio::task::JoinSet;
 use toolaah_clock::Clock;
+use toolaah_db::db::PgDb;
 use toolaah_ports::{
     AiAdapter, AliasMatcher, AllocEngine, AllocService, Asks, Db, DeliveryService, DoService,
     DocStore, Error, ErrorCode, ExcessLedger, Idem, Ingest, Ledger, Metrics, Mono, NoteService,
@@ -106,6 +107,9 @@ pub struct Deps {
     pub outbox: Arc<dyn Outbox>,
     /// M02 ledger.
     pub ledger: Arc<dyn Ledger>,
+    /// The `PgDb` behind `db` when it is Postgres; `None` for test connectors on `MockDb`. Wire
+    /// files build Postgres-backed impls only from it and leave those slots unset without it.
+    pub pg: Option<Arc<PgDb>>,
 }
 
 /// The settings, outbox and ledger impls `Deps` is built from.
@@ -393,6 +397,7 @@ pub struct StateBuilder {
     mocks: Vec<&'static str>,
     clock: Arc<dyn Clock>,
     db: Arc<dyn Db>,
+    pg: Option<Arc<PgDb>>,
     mon: Arc<dyn Mon>,
 }
 
@@ -404,8 +409,15 @@ impl StateBuilder {
             mocks: Vec::new(),
             clock,
             db,
+            pg: None,
             mon,
         }
+    }
+
+    /// Sets the `PgDb` handle the workers build their Postgres stores from.
+    pub fn set_pg(&mut self, pg: Arc<PgDb>) -> &mut StateBuilder {
+        self.pg = Some(pg);
+        self
     }
 
     /// Marks slot `port` (a [`PORTS`] name) as a mock; prod refuses it.
@@ -439,6 +451,7 @@ impl StateBuilder {
             ports: Arc::new(self.ports),
             clock: self.clock,
             db: self.db,
+            pg: self.pg,
             mon: self.mon,
             cpu: Arc::new(Cpu::default()),
             ready: Arc::new(Readiness::default()),
@@ -466,6 +479,8 @@ pub struct AppState {
     pub clock: Arc<dyn Clock>,
     /// M01 database.
     pub db: Arc<dyn Db>,
+    /// The `PgDb` behind `db`, `None` on `MockDb`; the workers' Postgres stores use it.
+    pub pg: Option<Arc<PgDb>>,
     /// Dedicated `toolaah_mon` connection.
     pub mon: Arc<dyn Mon>,
     /// CPU permits.
