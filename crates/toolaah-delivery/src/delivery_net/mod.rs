@@ -50,9 +50,12 @@
 //! `2028 TRADE_CLOSED_SHORT` and `toolaah:net_sums` (INTERNAL) are read from `Error.detail`. The
 //! codes are crate-local on [`DeliveryNetError`]; `ErrorCode` has no 2024 / 2028 / 2030 / 2033.
 //!
-//! The FR-55 seam is a trait only: its production implementation (the CR-064 invoice line,
-//! `excess_entry`, EXTRA_BILLED) and the wiring of this flow into `DeliveryService` come in the
-//! follow-up wiring CR. `DeliveryService`, `src/handover/**` and `src/pg/**` are not touched.
+//! Wiring (CR-076): `pg::PgDelivery::handover` runs this flow when its delivery-net flag is on
+//! (`with_delivery_net` with `enabled`; off by default and never turned on in the repo). It takes
+//! the DO from the allocations' stamped `do_id`, the key from `WriteCtx.msg_id` and as final the
+//! trades with no booked allocation left. The production FR-55 seam is `pg::PgNetFr55`, which always
+//! refuses with `EXTRA_BILLING_CLOSED`; the real writer (the CR-064 invoice line, `excess_entry`,
+//! EXTRA_BILLED) is its own CR. `DeliveryService` is unchanged.
 
 mod error;
 mod flow;

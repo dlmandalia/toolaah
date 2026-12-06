@@ -99,7 +99,8 @@ impl ExtraShortStore for PgExtraShortStore {
     }
 }
 
-fn extra_billing_closed() -> Error {
+/// The fixed [`EXTRA_BILLING_CLOSED`] `VALIDATION`; also the refusal of `PgNetFr55`.
+pub(crate) fn extra_billing_closed() -> Error {
     let mut e = Error::new(ErrorCode::Validation, EXTRA_BILLING_CLOSED);
     e.fields
         .push(FieldErr::new(EXTRA_BILLING_FIELD, EXTRA_BILLING_RULE));

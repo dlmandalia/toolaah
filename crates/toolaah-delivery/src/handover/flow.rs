@@ -37,7 +37,7 @@ impl<S: HandoverStore> Handover<S> {
 }
 
 /// The ids ascending; `VALIDATION` on `allocations` when empty or repeated.
-fn sorted_ids(allocations: &[AllocationId]) -> Result<Vec<AllocationId>, Error> {
+pub(crate) fn sorted_ids(allocations: &[AllocationId]) -> Result<Vec<AllocationId>, Error> {
     if allocations.is_empty() {
         return Err(invalid("required", "no allocations to hand over"));
     }

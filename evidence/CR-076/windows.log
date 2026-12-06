@@ -1,0 +1,76 @@
+date: 2026-12-06T18:37:35Z
+os: Microsoft Windows 11 Home Single Language / Microsoft Windows NT 10.0.26300.0
+shell: Windows PowerShell 5.1.26100.10068
+
+PS> where.exe cargo
+where.exe : INFO: Could not find files for the given pattern(s).
+At line:1 char:345
++ ...  ''; Write-Output 'PS> where.exe cargo'; where.exe cargo 2>&1 | Out-S ...
++                                              ~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (INFO: Could not...ven pattern(s).:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+exit=1
+
+WINDOWS-GAP: no Rust toolchain on the Windows host; the run goes through WSL2 from PowerShell (WSL2 counts as the Windows host).
+
+PS> wsl -- bash -l /home/dipen/toolaah-wt/313-cr-076-m18-route/evidence/CR-076/run.sh windows /home/dipen/toolaah-wt/313-cr-076-m18-route
+run: windows
+date: 2026-12-06T18:37:36Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+rust: rustc 1.100.0 (0ef1bc386 2026-11-09)
+checkout: f323048 (factory/313-cr-076-m18-route), /home/dipen/toolaah-wt/313-cr-076-m18-route
+TOOLAAH_TEST_DB_URL=postgres://postgres@127.0.0.1:55432/toolaah_test (compose.test.yml --profile db; PGPASSWORD from tests/.secrets, not shown)
+
+$ cargo test -p toolaah-delivery --features postgres --test pg_delivery_net -- --nocapture
+     Running tests/pg_delivery_net/main.rs (target/debug/build/toolaah-delivery/53966cd3ad7b0dc3/out/pg_delivery_net-53966cd3ad7b0dc3)
+running 17 tests
+test errors::pg_delivery_net_error_map_port_error_passes_through ... ok
+test errors::pg_delivery_net_error_map_refusals_are_released_locked_with_code_in_detail ... ok
+test refusals::pg_delivery_net_on_empty_or_repeated_allocations_is_v053_validation ... ok
+test refusals::pg_delivery_net_on_do_id_null_is_validation ... ok
+test refusals::pg_delivery_net_on_mixed_do_id_is_validation ... ok
+test refusals::pg_delivery_net_on_msg_id_absent_is_validation ... ok
+test refusals::pg_delivery_net_on_unknown_allocation_is_not_found ... ok
+test on::pg_delivery_net_on_final_trade_selection ... ok
+test refusals::pg_delivery_net_on_fr55_over_delivery_rolls_back ... ok
+test on::pg_delivery_net_on_multi_trade_credit_to_fulfilled ... ok
+test on::pg_delivery_net_on_mixed_credit_and_new_net ... ok
+test refusals::pg_delivery_net_on_23505_on_net_key_is_2033 ... ok
+test refusals::pg_delivery_net_on_r5_net_exists_is_2033 ... ok
+test on::pg_delivery_net_on_plain_handover ... ok
+test refusals::pg_delivery_net_on_r1_price_diff_is_2030 ... ok
+test order::pg_delivery_net_on_two_deliveries_opposite_trade_order ... ok
+test off::pg_delivery_net_flag_off_equals_v053 ... ok
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.28s
+exit: 0
+SKIP lines: 0
+
+$ git diff origin/main --name-only
+crates/toolaah-delivery/src/delivery_net/mod.rs
+crates/toolaah-delivery/src/delivery_net/seam.rs
+crates/toolaah-delivery/src/handover/flow.rs
+crates/toolaah-delivery/src/handover/mod.rs
+crates/toolaah-delivery/src/pg/extra_short_store.rs
+crates/toolaah-delivery/src/pg/mod.rs
+crates/toolaah-delivery/src/pg/net_fr55.rs
+crates/toolaah-delivery/src/pg/net_handover.rs
+crates/toolaah-delivery/src/pg/service.rs
+crates/toolaah-delivery/tests/pg_delivery_net/errors.rs
+crates/toolaah-delivery/tests/pg_delivery_net/main.rs
+crates/toolaah-delivery/tests/pg_delivery_net/off.rs
+crates/toolaah-delivery/tests/pg_delivery_net/on.rs
+crates/toolaah-delivery/tests/pg_delivery_net/order.rs
+crates/toolaah-delivery/tests/pg_delivery_net/refusals.rs
+crates/toolaah-delivery/tests/pg_delivery_net/support.rs
+evidence/CR-076/defects.md
+evidence/CR-076/red.log
+evidence/CR-076/run.sh
+
+$ git grep -n "with_delivery_net(true" -- ':!crates/toolaah-delivery/tests'
+(no match)
+
+$ diff of PgDelivery::new signature against origin/main
+PgDelivery::new signature unchanged
+exit=0
