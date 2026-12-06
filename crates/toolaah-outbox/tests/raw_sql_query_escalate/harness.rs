@@ -10,6 +10,8 @@ use sqlx::{AssertSqlSafe, Connection, PgConnection, Row};
 /// The one input: a `postgres://` URL for a role that may CREATE and DROP DATABASE and owns the
 /// migrations (a superuser on a throwaway PostgreSQL 16 cluster).
 pub const URL_VAR: &str = "TOOLAAH_TEST_PG_URL";
+/// Alias read only when `URL_VAR` is unset or empty.
+const ALIAS_VAR: &str = "TOOLAAH_TEST_DB_URL";
 const README: &str = "crates/toolaah-outbox/tests/raw_sql_query_escalate/README.md";
 /// Serialises the files that create or alter cluster-wide roles (0014, 0110) across tests and
 /// concurrent runs. Same key as the U3.28 raw-SQL target, so runs of both never race on the roles.
@@ -20,13 +22,16 @@ static COUNTER: AtomicU32 = AtomicU32::new(0);
 
 /// Owner options for the URL's admin database. Panics with one message naming the variable.
 fn admin_opts() -> PgConnectOptions {
-    let url = std::env::var(URL_VAR).unwrap_or_default();
-    if url.is_empty() {
-        panic!(
-            "{URL_VAR} is unset or empty: set it to a postgres:// URL of a role that may CREATE \
-             DATABASE, on PostgreSQL 16 (see {README})"
-        );
-    }
+    let url = [URL_VAR, ALIAS_VAR]
+        .into_iter()
+        .map(|v| std::env::var(v).unwrap_or_default())
+        .find(|u| !u.is_empty())
+        .unwrap_or_else(|| {
+            panic!(
+                "{URL_VAR} (and {ALIAS_VAR}) is unset or empty: set it to a postgres:// URL of a \
+                 role that may CREATE DATABASE, on PostgreSQL 16 (see {README})"
+            )
+        });
     PgConnectOptions::from_str(&url)
         .unwrap_or_else(|_| panic!("{URL_VAR} is not a valid postgres:// URL (see {README})"))
 }

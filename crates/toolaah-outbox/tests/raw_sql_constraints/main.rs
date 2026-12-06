@@ -1,9 +1,11 @@
-#![cfg(feature = "postgres")]
+#![cfg(feature = "pg-tests")]
 //! U3.28 M09+M21 raw-SQL attacks R1-R25 on the booking_post guards (04-lld/08-delta-v042-data.md
 //! §2-4; contracts/sql/0204, 0205). Each test creates its own database `toolaah_rsc_*` from the
-//! superuser URL in `TOOLAAH_TEST_PG_URL`, applies every `contracts/sql/*.sql` in filename order,
-//! attacks it on a connection logged in as `toolaah_app` (or `toolaah_ops` for R18), then drops it
-//! with `DROP DATABASE … WITH (FORCE)`. A missing variable or server fails every test; see README.md.
+//! superuser URL in `TOOLAAH_TEST_PG_URL` (else `TOOLAAH_TEST_DB_URL`), applies every
+//! `contracts/sql/*.sql` in filename order, attacks it on a connection logged in as `toolaah_app`
+//! (or `toolaah_ops` for R18), then drops it with `DROP DATABASE … WITH (FORCE)`. The target builds
+//! only with `--features pg-tests`; then a missing variable or server fails every test (no skip).
+//! See README.md.
 
 mod raw_sql_constraints;
 
@@ -16,6 +18,8 @@ use sqlx::{AssertSqlSafe, Connection, PgConnection, Row};
 
 /// The one input: a `postgres://` URL for a superuser (the migration role) on PostgreSQL 16.
 pub const URL_VAR: &str = "TOOLAAH_TEST_PG_URL";
+/// Alias read only when `URL_VAR` is unset or empty.
+const ALIAS_VAR: &str = "TOOLAAH_TEST_DB_URL";
 const README: &str = "crates/toolaah-outbox/tests/raw_sql_constraints/README.md";
 /// Serialises the files that create or alter cluster-wide roles (0014, 0110) across tests and
 /// concurrent runs; every other file applies in parallel in its own database.
@@ -26,13 +30,16 @@ static COUNTER: AtomicU32 = AtomicU32::new(0);
 
 /// Superuser options for the URL's admin database. Panics with one message naming the variable.
 fn admin_opts() -> PgConnectOptions {
-    let url = std::env::var(URL_VAR).unwrap_or_default();
-    if url.is_empty() {
-        panic!(
-            "{URL_VAR} is unset or empty: set it to a postgres:// superuser URL on PostgreSQL 16 \
-             (see {README})"
-        );
-    }
+    let url = [URL_VAR, ALIAS_VAR]
+        .into_iter()
+        .map(|v| std::env::var(v).unwrap_or_default())
+        .find(|u| !u.is_empty())
+        .unwrap_or_else(|| {
+            panic!(
+                "{URL_VAR} (and {ALIAS_VAR}) is unset or empty: set it to a postgres:// superuser \
+                 URL on PostgreSQL 16 (see {README})"
+            )
+        });
     PgConnectOptions::from_str(&url)
         .unwrap_or_else(|_| panic!("{URL_VAR} is not a valid postgres:// URL (see {README})"))
 }

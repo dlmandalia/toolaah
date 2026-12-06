@@ -8,7 +8,9 @@ not a superuser).
 
 Server, variable and teardown are as in `crates/toolaah-docs/tests/raw_sql_invoice/README.md`:
 PostgreSQL 16, `TOOLAAH_TEST_PG_URL` (a role that may CREATE and DROP DATABASE), `toolaah_app` by
-trust auth, one `toolaah_u330_*` database per test, dropped `WITH (FORCE)` even on panic.
+trust auth, one `toolaah_u330_*` database per test, dropped `WITH (FORCE)` even on panic. When
+`TOOLAAH_TEST_PG_URL` is unset or empty the tests read `TOOLAAH_TEST_DB_URL` instead (an alias, so
+CI can export both from one value).
 
 ## Run
 
@@ -16,17 +18,17 @@ Linux (bash):
 
 ```
 export TOOLAAH_TEST_PG_URL=postgres://postgres@127.0.0.1:7410/postgres
-cargo test -p toolaah-outbox --features postgres --test raw_sql_query_escalate -- --include-ignored
+cargo test -p toolaah-outbox --features pg-tests --test raw_sql_query_escalate -- --include-ignored
 ```
 
 Windows (pwsh):
 
 ```
 $env:TOOLAAH_TEST_PG_URL = "postgres://postgres@127.0.0.1:7410/postgres"
-cargo test -p toolaah-outbox --features postgres --test raw_sql_query_escalate -- --include-ignored
+cargo test -p toolaah-outbox --features pg-tests --test raw_sql_query_escalate -- --include-ignored
 ```
 
-The database code compiles only with `--features postgres`; without it the target holds one
+The database code compiles only with `--features pg-tests`; without it the target holds one
 ignored test that fails when run. Every test path carries `raw_sql_query_escalate`.
 
 | Test | Attack | Expected |

@@ -10,13 +10,14 @@ asserted by SQLSTATE plus the trigger rule token (`toolaah:<rule>`) or the const
 
 - PostgreSQL **16**, reachable from the test host.
 - `TOOLAAH_TEST_PG_URL`: a `postgres://` URL for a **superuser** (the migration role), pointing at an
-  admin database such as `postgres`. The tests read nothing else.
+  admin database such as `postgres`. When it is unset or empty the tests read `TOOLAAH_TEST_DB_URL`
+  instead (an alias, so CI can export both from one value). They read nothing else.
 - `toolaah_app` and `toolaah_ops` must be able to log in from the test host **without a password**
   (trust auth), as in the throwaway clusters of `evidence/U0.13`. The roles themselves come from
   `contracts/sql/0014_grants_roles.sql` (`IF NOT EXISTS`); the tests never alter roles, passwords or
   `pg_hba.conf`.
-- If the variable is unset or empty, or the server cannot be reached, every test fails with a
-  message naming `TOOLAAH_TEST_PG_URL`. Nothing skips. The password is never printed.
+- If both variables are unset or empty, the URL is invalid, or the server cannot be reached, every
+  test fails with a message naming `TOOLAAH_TEST_PG_URL`. Nothing skips. The password is never printed.
 
 For the < 30 s budget on a loaded host, start the throwaway cluster with `-c fsync=off` (each test
 runs `CREATE DATABASE`), for example:
@@ -32,20 +33,24 @@ Linux (bash):
 
 ```
 export TOOLAAH_TEST_PG_URL=postgres://postgres@127.0.0.1:7310/postgres
-cargo test -p toolaah-outbox --features postgres -- raw_sql_constraints
+cargo test -p toolaah-outbox --features pg-tests -- raw_sql_constraints
 ```
 
 Windows (pwsh):
 
 ```
 $env:TOOLAAH_TEST_PG_URL = "postgres://postgres@127.0.0.1:7311/postgres"
-cargo test -p toolaah-outbox --features postgres -- raw_sql_constraints
+cargo test -p toolaah-outbox --features pg-tests -- raw_sql_constraints
 ```
 
-List the tests: `cargo test -p toolaah-outbox --features postgres --test raw_sql_constraints -- --list`.
+List the tests: `cargo test -p toolaah-outbox --features pg-tests --test raw_sql_constraints -- --list`.
 
-The target is `#![cfg(feature = "postgres")]`. `cargo test --workspace` (CI, `factory/checks.sh`)
-does not turn the feature on, so it compiles an empty target and runs none of these tests.
+The target needs the test-only feature `pg-tests` (`required-features` in `Cargo.toml`;
+`#![cfg(feature = "pg-tests")]`). Without it the target is not built, even when another crate turns
+on `toolaah-outbox/postgres`, so `cargo test --workspace` (CI `rust` job, `factory/checks.sh`) needs
+no database. With it, a missing or unreachable URL fails every test. The CI job `rust-pg`
+(`.github/workflows/ci.yml`, Ubuntu with a `postgres:16` service) runs this target with
+`--features pg-tests`.
 
 ## What each test does
 
