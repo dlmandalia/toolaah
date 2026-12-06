@@ -4,7 +4,9 @@
 //! - Endpoint: native `POST /completion` with `json_schema`, temperature 0,
 //!   `n_predict` 128 and `cache_prompt`. Every llama.cpp detail lives in `llama.rs`.
 //! - Address (`host:port`) and the model name reported back come from the
-//!   caller's `LocalConfig`; this module holds no default for either.
+//!   caller's `LocalConfig`; `LocalProvider` holds no default for either. The
+//!   address defaults live in `addr.rs` (`select_addr`, CR-074), which the
+//!   binary calls once at start-up.
 //! - The whole call races `Clock::sleep_until(deadline)`; the chain computes the
 //!   deadline (04-lld/00-contracts-api §3). Losing the race drops the socket.
 //! - Outcomes: `Ok` = 2xx, llama.cpp reply JSON, `content` is a JSON object and
@@ -16,6 +18,7 @@
 //!   the prompt is the filled `system + "\n\n" + user`, the schema the job's.
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
+mod addr;
 mod config;
 #[cfg(test)]
 mod live;
@@ -31,6 +34,9 @@ use serde_json::Value;
 use toolaah_ports::{AttemptOutcome, Clock, ExtractRequest, Mono};
 
 use crate::chain::{self, CallFailure, CallFuture, CallOk, ChainProvider, PromptSource};
+pub use addr::{
+    ADDR_ENV, COMPOSE_ADDR, LocalAddrError, NATIVE_ADDR, compose_present, select_addr,
+};
 pub use config::{LocalConfigError, config_from_toml};
 pub(crate) use transport::exchange;
 pub use transport::{

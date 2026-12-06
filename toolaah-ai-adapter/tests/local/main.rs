@@ -1,10 +1,12 @@
 //! U1.78 local llama.cpp provider step: AT-FR-120-a and port tests (07-test-plan line 125).
+//! CR-074: the selected address over the real transport, and fail-closed dialling.
 
 mod fake_clock;
 mod stub;
 
 mod local {
     use std::collections::{BTreeMap, VecDeque};
+    use std::ffi::OsStr;
     use std::sync::atomic::{AtomicUsize, Ordering};
     use std::sync::{Arc, Mutex};
     use std::time::Duration;
@@ -12,7 +14,7 @@ mod local {
     use serde_json::{Value, json};
     use toolaah_ai_adapter::local::{
         Failure, HttpReply, LocalConfig, LocalProvider, LocalRequest, LocalResult, LocalStep,
-        MAX_BODY, PROVIDER, ProviderKind, Transport, TransportError, TransportFuture,
+        MAX_BODY, PROVIDER, ProviderKind, Transport, TransportError, TransportFuture, select_addr,
     };
     use toolaah_ports::{AttemptOutcome, Clock, Mono};
 
@@ -359,5 +361,39 @@ mod local {
             !text.contains("PROMPT_SECRET") && !text.contains("SCHEMA_SECRET"),
             "{text}"
         );
+    }
+
+    /// CR-074: the selector's address for override `addr`.
+    fn selected(addr: &str) -> String {
+        select_addr(Some(OsStr::new(addr)), || panic!("resolver consulted")).expect("allowed")
+    }
+
+    #[tokio::test]
+    async fn selected_loopback_addr_reaches_fake_llama() {
+        let s = stub::respond(200, reply("{\"a\":1}", "eos")).await;
+        let addr = selected(&s.addr);
+        assert_eq!(addr, s.addr);
+        let clock = FakeClock::new();
+        let step = real(&addr, &clock)
+            .call(req(PROMPT), deadline(&clock, 12))
+            .await;
+        assert_eq!(outcome(&step), AttemptOutcome::Ok);
+        let seen = s.requests();
+        assert_eq!(seen.len(), 1);
+        assert_eq!(seen[0].request_line, "POST /completion HTTP/1.1");
+    }
+
+    #[tokio::test]
+    async fn missing_listener_fails_closed_without_other_dial() {
+        let (other, accepted) = stub::counting().await;
+        let addr = selected(&stub::refused().await);
+        let clock = FakeClock::new();
+        let step = real(&addr, &clock)
+            .call(req(PROMPT), deadline(&clock, 12))
+            .await;
+        assert_eq!(failure(&step), Some(Failure::Error));
+        assert_eq!(outcome(&step), AttemptOutcome::Error);
+        // The other listener is still up and reachable, yet saw nothing.
+        assert_eq!(accepted.load(Ordering::SeqCst), 0, "dialled {other}");
     }
 }

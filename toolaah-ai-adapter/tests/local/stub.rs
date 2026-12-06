@@ -1,5 +1,6 @@
 //! Loopback HTTP/1.1 stub of the llama.cpp server on `127.0.0.1:0`.
 
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
@@ -116,6 +117,20 @@ pub async fn hang() -> (String, mpsc::UnboundedReceiver<&'static str>) {
         }
     });
     (addr, rx)
+}
+
+/// Starts a listener that counts accepted connections and closes each at once.
+pub async fn counting() -> (String, Arc<AtomicUsize>) {
+    let listener = TcpListener::bind("127.0.0.1:0").await.expect("bind");
+    let addr = listener.local_addr().expect("addr").to_string();
+    let accepted = Arc::new(AtomicUsize::new(0));
+    let count = Arc::clone(&accepted);
+    tokio::spawn(async move {
+        while listener.accept().await.is_ok() {
+            count.fetch_add(1, Ordering::SeqCst);
+        }
+    });
+    (addr, accepted)
 }
 
 /// An address that was bound and then closed, so connecting is refused.

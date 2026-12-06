@@ -65,6 +65,12 @@ fn loopback_addr(url: &str) -> Result<String, &'static str> {
     if !path.is_empty() && path != "/" {
         return Err("path must be empty or /");
     }
+    loopback_authority(authority)
+}
+
+/// `127.0.0.1:<port>` from the bare authority `127.0.0.1:<port>`, or why not.
+/// Shared with the address override check in `addr.rs`.
+pub(super) fn loopback_authority(authority: &str) -> Result<String, &'static str> {
     if authority.contains('@') {
         return Err("userinfo is not allowed");
     }
