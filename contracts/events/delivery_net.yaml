@@ -1,0 +1,29 @@
+# U2.61 FR-163 delivery net events (04-lld/12-delta-v061-api.md §3, §6; 12-delta-v061-data.md §1 0215;
+# 12-delta-v061-guards.md §2; FR-162, FR-163). `audit`: one FR-2 contracts/schemas/event.schema.json record per
+# member trade per net; `action` is the event name, `object_type` is below, `object_id` is the member trade id,
+# and `after` carries the listed keys. The net path writes this event only when its net status CAS returns 1
+# row, so a lost race writes nothing. Net status moves are not evented separately. Idempotency: the partial
+# unique index ux_event_net (0215) on (after->>'net_id', object_id, after->>'kind') WHERE action =
+# 'extra_short_settlement' AND after ? 'net_id' allows one event per (net, trade, kind); 23505 on it is a bug
+# (ROLLBACK + 500 + alert, api §2). The 0212 insert guard (FR-162 kinds) still applies.
+audit:
+  - action: extra_short_settlement  # net path: one per member per net, only when the net CAS = 1
+    object_type: trade
+    source: [wa, ui, system]
+    meaning: A silver DO final-delivery net was billed, price-diff settled or carried forward; col T reads it.
+    kinds: [EXTRA_BILLED, SHORT_PRICE_DIFF, SHORT_CARRY_FWD]
+    from: null
+    to: null
+    before: []
+    # Every kind: net_id, kind, inv_no (frozen at the event; "-" when the net has no invoice link, m6),
+    # petis_combined, net_e4 (the original net). net_short_e4 is p_rem = -net_e4 - sum(credit_e4) read under
+    # the net CAS, on SHORT_* only (0 or absent for EXTRA_BILLED, R-8). rate_paise is the billed or settle
+    # rate (EXTRA_BILLED, SHORT_PRICE_DIFF; never on SHORT_CARRY_FWD, 0212). Settle-only (SHORT_PRICE_DIFF,
+    # snapshot so a re-render never recomputes from live rows, api §4): sign_rule, wr, w_e4, fix_p.
+    after: [net_id, kind, inv_no, petis_combined, net_e4, net_short_e4, rate_paise, sign_rule, wr, w_e4, fix_p]
+    settle_only: [sign_rule, wr, w_e4, fix_p]
+    short_only: [net_short_e4]
+    rate_kinds: [EXTRA_BILLED, SHORT_PRICE_DIFF]
+    idempotency: ux_event_net
+    fr: FR-162, FR-163
+    lld: [12-delta-v061-api.md §3, §6, 12-delta-v061-data.md §1 0215, 12-delta-v061-guards.md §2]
