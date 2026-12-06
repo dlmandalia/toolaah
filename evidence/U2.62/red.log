@@ -1,0 +1,41 @@
+$ cargo test -p toolaah-delivery --test delivery_net   # 2026-12-06T10:46:41Z, before src/delivery_net exists
+  |                       ^^^^^^^^^^^^ could not find `delivery_net` in `toolaah_delivery`
+
+error[E0432]: unresolved import `toolaah_delivery::delivery_net`
+ --> crates/toolaah-delivery/tests/delivery_net/nets.rs:4:23
+  |
+4 | use toolaah_delivery::delivery_net::{MEMBER_INSERT_SQL, NET_INSERT_SQL};
+  |                       ^^^^^^^^^^^^ could not find `delivery_net` in `toolaah_delivery`
+
+error[E0432]: unresolved import `toolaah_delivery::delivery_net`
+ --> crates/toolaah-delivery/tests/delivery_net/order.rs:4:23
+  |
+4 | use toolaah_delivery::delivery_net::{DELIVERY_NET_PATH, NET_LOCK_SQL, TRADE_LOCK_SQL};
+  |                       ^^^^^^^^^^^^ could not find `delivery_net` in `toolaah_delivery`
+
+error[E0432]: unresolved import `toolaah_delivery::delivery_net`
+ --> crates/toolaah-delivery/tests/delivery_net/paths.rs:6:23
+  |
+6 | use toolaah_delivery::delivery_net::{
+  |                       ^^^^^^^^^^^^ could not find `delivery_net` in `toolaah_delivery`
+
+error[E0432]: unresolved import `toolaah_delivery::delivery_net`
+ --> crates/toolaah-delivery/tests/delivery_net/refusals.rs:5:23
+  |
+5 | use toolaah_delivery::delivery_net::{
+  |                       ^^^^^^^^^^^^ could not find `delivery_net` in `toolaah_delivery`
+
+error[E0432]: unresolved import `toolaah_delivery::delivery_net`
+ --> crates/toolaah-delivery/tests/delivery_net/retry.rs:4:23
+  |
+4 | use toolaah_delivery::delivery_net::TRADE_LOCK_SQL;
+  |                       ^^^^^^^^^^^^ could not find `delivery_net` in `toolaah_delivery`
+
+error[E0432]: unresolved import `toolaah_delivery::delivery_net`
+  --> crates/toolaah-delivery/tests/delivery_net/main.rs:30:23
+   |
+30 | use toolaah_delivery::delivery_net::{
+   |                       ^^^^^^^^^^^^ could not find `delivery_net` in `toolaah_delivery`
+
+For more information about this error, try `rustc --explain E0432`.
+error: could not compile `toolaah-delivery` (test "delivery_net") due to 8 previous errors
