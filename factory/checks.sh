@@ -29,6 +29,32 @@ _nfr_or_shared() {
 # Access is tailnet-only; this phase has no login/auth checks.
 set -euo pipefail
 
+# CR-079: toolaah-outbox pg-tests in require mode, run after the workspace tests.
+# URL: $HOME/.config/toolaah/test-pg-url if readable, else TOOLAAH_TEST_PG_URL,
+# else TOOLAAH_TEST_DB_URL. Fail when it is unset/empty or its host:port does not
+# accept a connection; never echo the URL. Both variables get the same value.
+_pg_tests_preflight() {
+  local url="${TOOLAAH_TEST_PG_URL:-}"
+  if [ -r "$HOME/.config/toolaah/test-pg-url" ]; then
+    url="$(tr -d '\r\n' < "$HOME/.config/toolaah/test-pg-url")"
+  fi
+  [ -n "$url" ] || url="${TOOLAAH_TEST_DB_URL:-}"
+  if [ -z "$url" ]; then
+    echo "pg-tests: TOOLAAH_TEST_PG_URL (and TOOLAAH_TEST_DB_URL) is unset or empty" >&2
+    return 1
+  fi
+  local hp="${url#*://}"
+  hp="${hp##*@}"; hp="${hp%%/*}"; hp="${hp%%\?*}"
+  local host="${hp%%:*}" port=5432
+  [[ "$hp" == *:* ]] && port="${hp##*:}"
+  if ! timeout 5 bash -c 'exec 3<>"/dev/tcp/$0/$1"' "$host" "$port" 2>/dev/null; then
+    echo "pg-tests: PostgreSQL at TOOLAAH_TEST_PG_URL is unreachable" >&2
+    return 1
+  fi
+  echo "pg-tests: PostgreSQL reachable"
+  export TOOLAAH_TEST_PG_URL="$url" TOOLAAH_TEST_DB_URL="$url"
+}
+
 echo "toolaah checks in $PWD"
 
 # Per-job temp dir (03:45): e2e snapshots std::env::temp_dir(), so concurrent
@@ -45,9 +71,13 @@ if [[ -f Cargo.toml ]]; then
   if [[ -f Cargo.lock ]]; then
     _nfr_or_shared cargo check --workspace --locked
     _nfr_or_shared cargo test --workspace --locked
+    _pg_tests_preflight
+    _nfr_or_shared cargo test -p toolaah-outbox --locked --features pg-tests
   else
     _nfr_or_shared cargo check --workspace
     _nfr_or_shared cargo test --workspace
+    _pg_tests_preflight
+    _nfr_or_shared cargo test -p toolaah-outbox --features pg-tests
   fi
 fi
 
