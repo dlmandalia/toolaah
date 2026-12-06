@@ -1,7 +1,8 @@
 # U2.64 Q-1..Q-4 real-name check
 
-Checked on 2026-12-06 against `origin/main` at `e8a898d` (U2.61 #633, U2.62 #634, CR-064 #610/#630,
-CR-060 and U2.63 #637 merged). Every table, column, index, seam and function name the three modules
+First checked on 2026-12-06 against `origin/main` at `e8a898d` (U2.61 #633, U2.62 #634, CR-064
+#610/#630, CR-060 and U2.63 #637 merged). Re-checked in round 3 after the rebase onto `origin/main`
+at `c80de38` (CR-063 #644 merged: `0218_extra_short_settlement_q2_net.sql`). Every table, column, index, seam and function name the three modules
 use comes from the landed migrations and code below, not from the LLD file names. No semantic
 change.
 
@@ -33,6 +34,8 @@ change.
 | `ux_note_net_issued` | same (alert list) | `0215_net_ask_event_note.sql` |
 | `ux_event_net` | same (alert list) | `0215_net_ask_event_note.sql` |
 | `ux_inv_line_net` | same (alert list; also CR-064 `InvoiceError::State` from the net line INSERT) | `0215_net_ask_event_note.sql` |
+| 0218 q2 trigger | function `event_extra_short_settlement_guard()` replaced in place; the 0212 trigger and index are unchanged | `0218_extra_short_settlement_q2_net.sql` |
+| 0218 net q2 rows | `invoice_line.net_id` or `note (net_id, net_kind = 'NET_EXTRA', status = 'ISSUED')` | `0218_extra_short_settlement_q2_net.sql` |
 | `toolaah:invoice_issued` | same (2024) | `0215_net_ask_event_note.sql` |
 | lock order | `contracts/sql/lock_order.txt` (CR-061), `toolaah_notes::settle::LOCK_ORDER` | |
 
@@ -62,8 +65,24 @@ change.
 - The linked invoice read (no lock) runs at step 5 even when the amount is 0, because the
   `SHORT_PRICE_DIFF` events carry `inv_no`.
 
-## Not landed
+## CR-063 0218 guard (landed)
 
-- CR-063 (`0218` q2 trigger, issue #587) is still open, so no key beyond the api §6 list is added to
-  `after`. The EXTRA_BILLED `after` keys and order are the same as U2.63's
-  `net_extra_billed_event`.
+What `0218` checks on an `extra_short_settlement` event, and how the two event builders meet it.
+No key beyond the api §6 list is required, so none is added (req 13).
+
+| 0218 rule | `EXTRA_BILLED` (net_invoice_link) | `SHORT_PRICE_DIFF` (net_settle_note) |
+|---|---|---|
+| `object_type = 'trade'`, digits-only `object_id` | member trade id | member trade id |
+| `rate_paise` a JSON integer > 0 | `fix_rate_p` | `fix_rate_p` |
+| `net_id` a JSON number of digits (net EXTRA_BILLED branch, `has_net`) | written unquoted | written unquoted (not checked by 0218 for this kind) |
+| no `invoice_id` / `invoice_line_id` | none | none |
+| net q2 row exists before the event | bill path B writes the line or the NET_EXTRA note before the one head call | n/a |
+
+Pinned by `net_invoice_link_after_meets_0218_net_q2` and `net_settle_note_after_meets_0218_guard`,
+which read the 0218 file at test time. The EXTRA_BILLED keys and order stay those of U2.63's
+`net_extra_billed_event`.
+
+The settle-body/ask-CAS split (round 1 review finding 2) is unchanged: CR-063 did not touch
+`net_ask/**`, and `net_ask::flow` still runs `FIX_ASK_ANSWER_CAS_SQL` after `NetSettle::settle`
+(and after `NetBill::bill`). CR-063's only other code change makes `net_fix` asks exempt from age
+expiry (`ASK_EXPIRY_EXCLUDE_CARRY_SETTLE`), which keeps the OPEN ask the caller CASes.

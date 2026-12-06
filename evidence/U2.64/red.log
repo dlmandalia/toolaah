@@ -1,9 +1,9 @@
-note: tests committed first (347ca54); src/net_settle_note, src/net_invoice_link and src/net_col_t moved out of the tree for this run
+note: round 3, after the rebase onto origin/main c80de38 (CR-063 merged); tests-only commit 4d63e29 (was 347ca54), so src/net_settle_note, src/net_invoice_link and src/net_col_t are absent
 run: red
-date: 2026-12-06T12:04:04Z
+date: 2026-12-06T14:55:48Z
 os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
 rust: rustc 1.100.0 (0ef1bc386 2026-11-09)
-checkout: 347ca54 (factory/298-u2-64-m38-net), /home/dipen/toolaah-wt/298-u2-64-m38-net
+checkout: 4d63e29 (), /home/dipen/toolaah-wt/298-u2-64-m38-net
 
 $ cargo test --locked -p toolaah-notes -- net_settle_note
 error[E0432]: unresolved import `toolaah_notes::net_settle_note`
@@ -25,3 +25,20 @@ exit=101
 
 $ grep -rn "UPDATE trade" crates/toolaah-notes/src/net_settle_note
 (no output)
+run exit=101
+
+## round 3 mutation red: the two new 0218 pin tests, with net_id written as a JSON string ("net_id":"{}") in both event builders (temporary edit, reverted)
+
+$ cargo test --locked -p toolaah-notes -- net_settle_note_after_meets_0218_guard
+test net_settle_note::net_settle_note_after_meets_0218_guard ... FAILED
+thread 'net_settle_note::net_settle_note_after_meets_0218_guard' (1113607) panicked at crates/toolaah-notes/tests/net_settle_note/main.rs:794:17:
+net_id number: {"kind":"SHORT_PRICE_DIFF","net_id":"77","inv_no":null,"petis_combined":2,"net_e4":-2000,"net_short_e4":2000,"rate_paise":15300000,"sign_rule":"client_pays","wr":302000000000,"w_e4":20000,"fix_p":15300000}
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 24 filtered out; finished in 0.00s
+exit=101
+
+$ cargo test --locked -p toolaah-docs --test net_invoice_link net_invoice_link_after_meets_0218_net_q2
+test net_invoice_link_after_meets_0218_net_q2 ... FAILED
+thread 'net_invoice_link_after_meets_0218_net_q2' (1113944) panicked at crates/toolaah-docs/tests/net_invoice_link/main.rs:663:13:
+net_id number: {"kind":"EXTRA_BILLED","net_id":"41","inv_no":"INV/26-27/0083","petis_combined":2,"net_e4":2000,"rate_paise":15300000,"fix_p":15300000}
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 21 filtered out; finished in 0.00s
+exit=101

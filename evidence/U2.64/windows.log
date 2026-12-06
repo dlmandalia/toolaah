@@ -1,10 +1,10 @@
-date: 2026-12-06T12:12:58Z
+date: 2026-12-06T14:56:25Z
 os: Microsoft Windows 11 Home Single Language / Microsoft Windows NT 10.0.26300.0
 shell: Windows PowerShell 5.1.26100.10068
 
 PS> where.exe cargo
 where.exe : INFO: Could not find files for the given pattern(s).
-At line:1 char:354
+At line:1 char:343
 + ...  ''; Write-Output 'PS> where.exe cargo'; where.exe cargo 2>&1 | Out-S ...
 +                                              ~~~~~~~~~~~~~~~~~~~~
     + CategoryInfo          : NotSpecified: (INFO: Could not...ven pattern(s).:String) [], RemoteException
@@ -17,19 +17,20 @@ WINDOWS-GAP: no Rust toolchain on the Windows host; the run goes through WSL2 fr
 
 PS> wsl -- bash -l /home/dipen/toolaah-wt/298-u2-64-m38-net/evidence/U2.64/run.sh windows /home/dipen/toolaah-wt/298-u2-64-m38-net
 run: windows
-date: 2026-12-06T12:12:58Z
+date: 2026-12-06T14:56:25Z
 os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
 rust: rustc 1.100.0 (0ef1bc386 2026-11-09)
-checkout: 6b61f51 (factory/298-u2-64-m38-net), /home/dipen/toolaah-wt/298-u2-64-m38-net
+checkout: ab36837 (factory/298-u2-64-m38-net), /home/dipen/toolaah-wt/298-u2-64-m38-net
 
 $ cargo test --locked -p toolaah-notes -- net_settle_note
-running 24 tests
+running 25 tests
 test net_settle_note::net_settle_note_error_map ... ok
-test net_settle_note::net_settle_note_half_up_boundary ... ok
 test net_settle_note::net_settle_note_events_one_per_member ... ok
 test net_settle_note::net_settle_note_insert_23505_is_alert ... ok
-test net_settle_note::net_settle_note_member_without_rate_is_2031 ... ok
+test net_settle_note::net_settle_note_half_up_boundary ... ok
+test net_settle_note::net_settle_note_after_meets_0218_guard ... ok
 test net_settle_note::net_settle_note_lock_order ... ok
+test net_settle_note::net_settle_note_member_without_rate_is_2031 ... ok
 test net_settle_note::net_settle_note_net_cas_zero_rows_is_2030 ... ok
 test net_settle_note::net_settle_note_net_extra_always_dn ... ok
 test net_settle_note::net_settle_note_net_extra_fr45_rounding ... ok
@@ -40,34 +41,35 @@ test net_settle_note::net_settle_note_overflow_is_alert_not_wrap ... ok
 test net_settle_note::net_settle_note_p_rem_and_snapshot ... ok
 test net_settle_note::net_settle_note_p_rem_not_positive_is_500 ... ok
 test net_settle_note::net_settle_note_rounds_to_zero_rupees_no_note ... ok
-test net_settle_note::net_settle_note_rs400_cn_client_pays_dn_deliverer_pays ... ok
 test net_settle_note::net_settle_note_rs400_golden_amount ... ok
-test net_settle_note::net_settle_note_single_member_uses_own_rate ... ok
+test net_settle_note::net_settle_note_rs400_cn_client_pays_dn_deliverer_pays ... ok
 test net_settle_note::net_settle_note_settle_order ... ok
+test net_settle_note::net_settle_note_single_member_uses_own_rate ... ok
 test net_settle_note::net_settle_note_unlinked_without_default_issuer_is_validation ... ok
-test net_settle_note::net_settle_note_stamp_through_seam ... ok
 test net_settle_note::net_settle_note_zero_amount_no_note ... ok
+test net_settle_note::net_settle_note_stamp_through_seam ... ok
 test net_settle_note::net_settle_note_property_matches_rational_reference ... ok
-test result: ok. 24 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 25 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 exit=0
 
 $ cargo test --locked -p toolaah-docs --test net_invoice_link
-running 21 tests
-test net_invoice_link_ask_cas_zero_is_2030 ... ok
-test net_invoice_link_bill_issued_writes_one_note ... ok
+running 22 tests
 test net_invoice_link_bill_line_xor_note ... ok
+test net_invoice_link_bill_issued_writes_one_note ... ok
+test net_invoice_link_after_meets_0218_net_q2 ... ok
+test net_invoice_link_ask_cas_zero_is_2030 ... ok
 test net_invoice_link_bill_unissued_writes_one_line ... ok
 test net_invoice_link_cas_zero_keeps_link ... ok
 test net_invoice_link_error_map ... ok
 test net_invoice_link_insert_names_conflict_target ... ok
 test net_invoice_link_line_errors_map ... ok
 test net_invoice_link_n2_bounds_and_overflow ... ok
-test net_invoice_link_lock_order ... ok
 test net_invoice_link_n2_golden_half_up ... ok
-test net_invoice_link_note_seam_23505_is_alert ... ok
+test net_invoice_link_lock_order ... ok
 test net_invoice_link_null_answer_links_only ... ok
+test net_invoice_link_note_seam_23505_is_alert ... ok
 test net_invoice_link_other_root_is_500 ... ok
 test net_invoice_link_other_status_links_only ... ok
 test net_invoice_link_r3_retry_once_then_bills ... ok
@@ -76,13 +78,13 @@ test net_invoice_link_same_root_is_idempotent ... ok
 test net_invoice_link_two_nets_one_root_two_links ... ok
 test net_invoice_link_wake_bills_and_answers ... ok
 test net_invoice_link_wake_issued_writes_note ... ok
-test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 exit=0
 
 $ cargo test --locked -p toolaah-sheet --test net_col_t
 running 8 tests
-test net_col_t_cr065_goldens ... ok
 test net_col_t_inv_no_charset ... ok
+test net_col_t_cr065_goldens ... ok
 test net_col_t_kg_decimals ... ok
 test net_col_t_never_a_formula ... ok
 test net_col_t_rate_paise_and_grouping ... ok
