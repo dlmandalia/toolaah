@@ -624,6 +624,55 @@ fn net_invoice_link_ask_cas_zero_is_2030() {
     assert!(!f.ops().contains(&"head".to_owned()));
 }
 
+// 13. The landed CR-063 0218 guard: a net EXTRA_BILLED needs an integer rate_paise > 0, a JSON-number
+// net_id and no invoice_id/invoice_line_id, and its line or ISSUED NET_EXTRA note must exist before
+// the event. No other key is required.
+#[test]
+fn net_invoice_link_after_meets_0218_net_q2() {
+    let root = std::env::var_os("CARGO_MANIFEST_DIR")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| PathBuf::from(env!("CARGO_MANIFEST_DIR")));
+    let sql = std::fs::read_to_string(
+        root.join("../../contracts/sql/0218_extra_short_settlement_q2_net.sql"),
+    )
+    .unwrap();
+    for rule in [
+        "IF k = 'EXTRA_BILLED' AND has_net THEN",
+        "IF NOT rate_ok OR NOT net_ok OR has_invoice THEN",
+        "SELECT 1 FROM invoice_line WHERE net_id = (NEW.after->>'net_id')::bigint",
+        "net_kind = 'NET_EXTRA' AND status = 'ISSUED'",
+    ] {
+        assert!(sql.contains(rule), "0218 lacks {rule}");
+    }
+    for issued in [false, true] {
+        let f = Fake::new();
+        f.st().b2 = VecDeque::from([Some(invoice(issued))]);
+        do_link(&f, &link_req(NET)).unwrap();
+        let ops = f.ops();
+        let head = ops.iter().position(|o| o == "head").unwrap();
+        let write = ops
+            .iter()
+            .position(|o| o == "invoice_line" || o == "net_extra_note")
+            .unwrap();
+        assert!(write < head, "issued={issued}: q2 row before the events");
+        let events = f.st().heads.first().cloned().unwrap();
+        for e in &events {
+            assert_eq!(e.object_type, "trade");
+            assert!(e.object_id.bytes().all(|b| b.is_ascii_digit()));
+            let a = e.after.clone().unwrap();
+            assert!(
+                a.contains(&format!("\"net_id\":{NET},")),
+                "net_id number: {a}"
+            );
+            assert!(a.contains(&format!("\"rate_paise\":{FIX_RATE},")), "{a}");
+            assert!(
+                !a.contains("invoice_id") && !a.contains("invoice_line_id"),
+                "{a}"
+            );
+        }
+    }
+}
+
 // 15. Link lock order against contracts/sql/lock_order.txt.
 fn lock_order() -> Vec<String> {
     let root = std::env::var_os("CARGO_MANIFEST_DIR")

@@ -767,6 +767,42 @@ mod net_settle_note {
         }
     }
 
+    // 13/16. The landed CR-063 0218 guard: SHORT_PRICE_DIFF (with or without net_id) needs an integer
+    // rate_paise > 0 and no invoice keys, on a trade id. No other key is required.
+    #[test]
+    fn net_settle_note_after_meets_0218_guard() {
+        let sql = std::fs::read_to_string(
+            manifest_dir().join("../../contracts/sql/0218_extra_short_settlement_q2_net.sql"),
+        )
+        .unwrap();
+        assert!(sql.contains(
+            "ELSIF k = 'SHORT_PRICE_DIFF' THEN\n        IF NOT rate_ok OR has_invoice THEN"
+        ));
+        for linked in [None, Some("83")] {
+            let rig = rig();
+            rig.store.st().linked = linked.map(|n| LinkedInvoice {
+                invoice_no: n.to_owned(),
+                issuer: IssuerId::new(3),
+            });
+            let s = settle(&rig, &req(ShortSettleSign::ClientPays)).unwrap();
+            for e in &s.events {
+                assert_eq!(e.object_type, "trade");
+                assert!(e.object_id.bytes().all(|b| b.is_ascii_digit()));
+                let a = e.after.clone().unwrap();
+                assert!(a.contains("\"kind\":\"SHORT_PRICE_DIFF\""), "{a}");
+                assert!(a.contains(&format!("\"rate_paise\":{FIX},")), "{a}");
+                assert!(
+                    a.contains(&format!("\"net_id\":{NET},")),
+                    "net_id number: {a}"
+                );
+                assert!(
+                    !a.contains("invoice_id") && !a.contains("invoice_line_id"),
+                    "{a}"
+                );
+            }
+        }
+    }
+
     // 6. The N1 stamp is one seam call with the net id; the module has no trade UPDATE.
     #[test]
     fn net_settle_note_stamp_through_seam() {
