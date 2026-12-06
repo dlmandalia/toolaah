@@ -42,6 +42,28 @@ const SQL: &[&str] = &[
     "0209_trade_delivery_closed_short.sql",
 ];
 
+/// CR-069: the files `PgExtraShortStore` and `PgCarrySettleAskHook` need: `trade`, `issuer` and
+/// `series`, `ask`, `outbox`, the 0209 stamp columns and the 0210 `carry_settle` kind and index.
+const EXTRA_SQL: &[&str] = &[
+    "0001_unit_commodity.sql",
+    "0002_party.sql",
+    "0003_trade_stock_alloc.sql",
+    "0004_docs_vaults_templates.sql",
+    "0005_ask.sql",
+    "0012_outbox.sql",
+    "0209_trade_delivery_closed_short.sql",
+    "0210_carry_settle_ask.sql",
+];
+
+/// Test-only stand-in for U2.61's `0214_delivery_net.sql` `delivery_net_trade`
+/// (04-lld/12-delta-v061-data.md §1) without the `delivery_net` FK, so the CR-060 net-member read
+/// runs. Not a migration: main has no `delivery_net_trade`.
+const NET_TRADE_STAND_IN: &str = "\
+CREATE TABLE delivery_net_trade (net_id bigint NOT NULL, trade_id bigint NOT NULL REFERENCES trade (id), \
+petis int NOT NULL CHECK (petis > 0), w_e4 bigint NOT NULL CHECK (w_e4 > 0), d_e4 bigint NOT NULL, \
+resid_e4 bigint NOT NULL CHECK (resid_e4 >= 0), PRIMARY KEY (net_id, trade_id)); \
+CREATE INDEX ix_dnt_trade ON delivery_net_trade (trade_id) INCLUDE (resid_e4)";
+
 /// A fresh schema on the test database with [`SQL`] applied, and a pool on it.
 pub struct TestDb {
     pub pool: PgPool,
@@ -78,6 +100,17 @@ impl TestDb {
 
 /// `TOOLAAH_TEST_DB_URL` (test code only), a new schema, then [`SQL`]; `None` when it is unset.
 pub async fn test_db(name: &str) -> Option<TestDb> {
+    fresh(&format!("u2_00i_{name}"), SQL, None).await
+}
+
+/// CR-069: a new schema with [`EXTRA_SQL`], plus the [`NET_TRADE_STAND_IN`] when `net_stand_in`;
+/// `None` when `TOOLAAH_TEST_DB_URL` is unset.
+pub async fn test_db_extra(name: &str, net_stand_in: bool) -> Option<TestDb> {
+    let extra = net_stand_in.then_some(NET_TRADE_STAND_IN);
+    fresh(&format!("cr069_{name}"), EXTRA_SQL, extra).await
+}
+
+async fn fresh(prefix: &str, files: &[&str], extra: Option<&str>) -> Option<TestDb> {
     let Some(url) = std::env::var("TOOLAAH_TEST_DB_URL")
         .ok()
         .filter(|u| !u.is_empty())
@@ -85,7 +118,7 @@ pub async fn test_db(name: &str) -> Option<TestDb> {
         println!("SKIP db: TOOLAAH_TEST_DB_URL unset");
         return None;
     };
-    let schema = format!("u2_00i_{name}_{}", std::process::id());
+    let schema = format!("{prefix}_{}", std::process::id());
     let base = PgConnectOptions::from_str(&url).unwrap();
     let mut c = PgConnection::connect_with(&base).await.unwrap();
     sqlx::raw_sql(AssertSqlSafe(format!(
@@ -97,9 +130,15 @@ pub async fn test_db(name: &str) -> Option<TestDb> {
     let opts = base.clone().options([("search_path", schema.as_str())]);
     let mut c = PgConnection::connect_with(&opts).await.unwrap();
     let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../contracts/sql");
-    for f in SQL {
+    for f in files {
         let sql = std::fs::read_to_string(dir.join(f)).unwrap();
         sqlx::raw_sql(AssertSqlSafe(sql))
+            .execute(&mut c)
+            .await
+            .unwrap();
+    }
+    if let Some(sql) = extra {
+        sqlx::raw_sql(AssertSqlSafe(sql.to_owned()))
             .execute(&mut c)
             .await
             .unwrap();
