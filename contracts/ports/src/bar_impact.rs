@@ -87,7 +87,12 @@ mod tests {
 
     #[async_trait]
     impl StockService for Legacy {
-        async fn receipt(&self, _: &WriteCtx, _: Vec<BarIn>) -> Result<ReceiptId, Error> {
+        async fn receipt(
+            &self,
+            _: &WriteCtx,
+            _: TradeId,
+            _: Vec<BarIn>,
+        ) -> Result<ReceiptId, Error> {
             Ok(ReceiptId::new(1))
         }
         fn tolerance(&self, _: CommodityId, _: &UnitQty) -> Result<(), Error> {

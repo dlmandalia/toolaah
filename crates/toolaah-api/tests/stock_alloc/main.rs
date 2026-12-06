@@ -153,6 +153,14 @@ fn bar(bar_no: &str, e4: i64) -> BarIn {
     BarIn::new(bar_no, UnitQty::new(Qty::from_e4(e4), "kg"))
 }
 
+/// A receipt bar: `bar` plus `brand` and `declared_weight` (kg).
+fn receipt_bar(bar_no: &str, e4: i64, brand: &str, declared_e4: i64) -> BarIn {
+    let mut b = bar(bar_no, e4);
+    b.brand = Some(brand.to_owned());
+    b.declared_weight = Some(UnitQty::new(Qty::from_e4(declared_e4), "kg"));
+    b
+}
+
 fn plan(lines: Vec<PlanLine>) -> Plan {
     let mut plan = Plan::default();
     plan.lines = lines;
@@ -221,8 +229,12 @@ async fn stock_alloc_implements_port_against_mock() -> TestResult {
     stock_mock
         .expect_receipt()
         .times(1)
-        .withf(|ctx, bars| *ctx == wa_ctx() && *bars == vec![bar("S-000123", 300012)])
-        .returning(|_, _| Ok(ReceiptId::new(55)));
+        .withf(|ctx, trade_id, bars| {
+            *ctx == wa_ctx()
+                && *trade_id == TradeId::new(42)
+                && *bars == vec![receipt_bar("S-000123", 300012, "MMTC-PAMP", 300000)]
+        })
+        .returning(|_, _, _| Ok(ReceiptId::new(55)));
     stock_mock
         .expect_dup_bar()
         .times(1)
@@ -472,7 +484,7 @@ async fn stock_alloc_errors_typed_service_pass_through() -> TestResult {
     stock_mock
         .expect_receipt()
         .times(1)
-        .returning(|_, _| Err(Error::new(ErrorCode::Busy, "permit full")));
+        .returning(|_, _, _| Err(Error::new(ErrorCode::Busy, "permit full")));
     stock_mock
         .expect_dup_bar()
         .times(1)
@@ -496,6 +508,138 @@ async fn stock_alloc_errors_typed_service_pass_through() -> TestResult {
     let run = golden("runAllotment", "request.json")?.to_string();
     let reply = send_json(&app, "/allotments/run", WA, &run).await?;
     assert_problem(&reply, 500, "INTERNAL", 9001, "k-1");
+    Ok(())
+}
+
+/// CR-067: `trade_id`, `bars[i].brand` and `bars[i].declared_weight` are required on
+/// `POST /receipts`; each gap is 422 before the port is called.
+#[tokio::test]
+async fn stock_alloc_receipt_requires_trade_brand_declared_weight() -> TestResult {
+    let app = serve(no_stock(), no_alloc());
+    let w = r#"{"value":"300012","unit_code":"kg"}"#;
+    let cases: Vec<(String, &str, &str)> = vec![
+        (
+            format!(
+                r#"{{"bars":[{{"bar_no":"S-1","weight":{w},"brand":"A","declared_weight":{w}}}]}}"#
+            ),
+            "trade_id",
+            "required",
+        ),
+        (
+            format!(
+                r#"{{"trade_id":"42","bars":[{{"bar_no":"S-1","weight":{w},"brand":"A","declared_weight":{w}}}]}}"#
+            ),
+            "trade_id",
+            "type",
+        ),
+        (
+            format!(
+                r#"{{"trade_id":4.5,"bars":[{{"bar_no":"S-1","weight":{w},"brand":"A","declared_weight":{w}}}]}}"#
+            ),
+            "trade_id",
+            "type",
+        ),
+        (
+            format!(
+                r#"{{"trade_id":42,"bars":[{{"bar_no":"S-1","weight":{w},"declared_weight":{w}}}]}}"#
+            ),
+            "bars[0].brand",
+            "required",
+        ),
+        (
+            format!(
+                r#"{{"trade_id":42,"bars":[{{"bar_no":"S-1","weight":{w},"brand":7,"declared_weight":{w}}}]}}"#
+            ),
+            "bars[0].brand",
+            "type",
+        ),
+        (
+            format!(r#"{{"trade_id":42,"bars":[{{"bar_no":"S-1","weight":{w},"brand":"A"}}]}}"#),
+            "bars[0].declared_weight",
+            "required",
+        ),
+        (
+            format!(
+                r#"{{"trade_id":42,"bars":[{{"bar_no":"S-1","weight":{w},"brand":"A","declared_weight":"300012"}}]}}"#
+            ),
+            "bars[0].declared_weight",
+            "type",
+        ),
+        (
+            format!(
+                r#"{{"trade_id":42,"bars":[{{"bar_no":"S-1","weight":{w},"brand":"A","declared_weight":{{"value":"1.5","unit_code":"kg"}}}}]}}"#
+            ),
+            "bars[0].declared_weight.value",
+            "pattern",
+        ),
+        (
+            format!(
+                r#"{{"trade_id":42,"bars":[{{"bar_no":"S-1","weight":{w},"brand":"A","declared_weight":{{"value":"1"}}}}]}}"#
+            ),
+            "bars[0].declared_weight.unit_code",
+            "required",
+        ),
+    ];
+    for (body, path, rule) in &cases {
+        let reply = send_json(&app, "/receipts", UI, body).await?;
+        assert_problem(&reply, 422, "VALIDATION", 1001, "k-ui");
+        assert_eq!(
+            reply.body.get("fields"),
+            Some(&json!([{"path": path, "rule": rule}])),
+            "{path} {rule}: {body}"
+        );
+    }
+
+    // A valid body reaches the port once with the parsed trade, brand (as sent) and declared weight.
+    let mut stock_mock = MockStockService::new();
+    stock_mock
+        .expect_receipt()
+        .times(1)
+        .withf(|ctx, trade_id, bars| {
+            *ctx == ui_ctx()
+                && *trade_id == TradeId::new(7)
+                && *bars
+                    == vec![
+                        receipt_bar("S-1", 300_012, " Acme ", 300_000),
+                        receipt_bar("S-2", 299_990, "MMTC", 300_005),
+                    ]
+        })
+        .returning(|_, _, _| Ok(ReceiptId::new(77)));
+    let app = serve(stock_mock, no_alloc());
+    let body = json!({
+        "trade_id": 7,
+        "bars": [
+            {"bar_no": "S-1", "weight": {"value": "300012", "unit_code": "kg"},
+             "brand": " Acme ", "declared_weight": {"value": "300000", "unit_code": "kg"}},
+            {"bar_no": "S-2", "weight": {"value": "299990", "unit_code": "kg"},
+             "brand": "MMTC", "declared_weight": {"value": "300005", "unit_code": "kg"}},
+        ],
+    })
+    .to_string();
+    let reply = send_json(&app, "/receipts", UI, &body).await?;
+    assert_eq!(reply.status, StatusCode::OK, "{:?}", reply.body);
+    assert_eq!(reply.body, json!({"receipt_id": 77}));
+    Ok(())
+}
+
+/// CR-067: `POST /bars/{id}/same-distinct` keeps its `{bars:[{bar_no, weight}]}` body; it neither
+/// needs nor reads `trade_id`, `brand` or `declared_weight`.
+#[tokio::test]
+async fn stock_alloc_same_distinct_body_unchanged() -> TestResult {
+    let mut stock_mock = MockStockService::new();
+    stock_mock.expect_receipt().times(0);
+    stock_mock
+        .expect_dup_bar()
+        .times(1)
+        .withf(|ctx, id, bars| {
+            *ctx == ui_ctx() && *id == BarId::new(9001) && *bars == vec![bar("S-9", 300_008)]
+        })
+        .returning(|_, _, _| Ok(()));
+    let app = serve(stock_mock, no_alloc());
+    let body = r#"{"bars":[{"bar_no":"S-9","weight":{"value":"300008","unit_code":"kg"}}]}"#;
+    let reply = send_json(&app, "/bars/9001/same-distinct", UI, body).await?;
+    assert_eq!(reply.status, StatusCode::OK, "{:?}", reply.body);
+    assert_eq!(reply.body, json!({"bar_id": 9001}));
     Ok(())
 }
 

@@ -12,13 +12,19 @@ mod pg {
     use std::sync::Arc;
 
     use smallvec::SmallVec;
-    use toolaah_ports::{Bar, BarIn, BarPatch, ErrorCode, StockService, UnitQty, UtcTime};
-    use toolaah_stock::dup_bar::{DupBarRow, DupBarStore};
-    use toolaah_stock::pg::{PgDupBarStore, PgReceiptStore, PgStockService};
-    use toolaah_stock::receipt::{NewBar, NewReceipt, ReceiptStore};
-    use toolaah_types::{BarId, CommodityId, PartyId, Qty, TradeId, Version};
+    use std::time::Duration;
 
-    use crate::support::{FixedClock, NOW, NewBarRow, TestDb, ctx, ledger, test_db};
+    use sqlx::postgres::{PgConnectOptions, PgPoolOptions};
+    use toolaah_ports::{Bar, BarIn, BarPatch, Error, ErrorCode, StockService, UnitQty, UtcTime};
+    use toolaah_stock::dup_bar::{DupBarRow, DupBarStore};
+    use toolaah_stock::pg::{LazyPgStockService, PgDupBarStore, PgReceiptStore, PgStockService};
+    use toolaah_stock::receipt::{NewBar, NewReceipt, ReceiptContext, ReceiptStore};
+    use toolaah_types::{BarId, CommodityId, PartyId, Qty, ReceiptId, TradeId, Version};
+
+    use crate::support::{
+        BarRow, FixedClock, NOW, NewBarRow, TestDb, ctx, db_on, empty_schema, ledger, migrate,
+        test_db,
+    };
 
     /// Silver (kg, tolerance 10 at 1e-4), two suppliers and one receipt.
     struct World {
@@ -70,7 +76,9 @@ mod pg {
         }
 
         async fn receipts(&self) -> PgReceiptStore {
-            PgReceiptStore::load(self.db.pool.clone()).await.unwrap()
+            PgReceiptStore::load(self.db.db(), Arc::new(FixedClock), self.db.pool.clone())
+                .await
+                .unwrap()
         }
 
         fn dup_bars(&self) -> PgDupBarStore {
@@ -207,40 +215,225 @@ mod pg {
         assert!(store.is_received(silver, "007").await.unwrap());
     }
 
+    /// A receipt bar of silver: received `e4` kg against `declared_e4` kg.
+    fn rx(bar_no: &str, e4: i64, brand: &str, declared_e4: i64) -> BarIn {
+        let mut b = BarIn::new(bar_no, kg(e4));
+        b.brand = Some(brand.to_string());
+        b.declared_weight = Some(kg(declared_e4));
+        b
+    }
+
+    fn new_bar(commodity_id: i64, seq: i32, bar_no: &str, brand: &str) -> NewBar {
+        NewBar {
+            commodity_id: CommodityId::new(commodity_id),
+            seq,
+            bar_no: bar_no.to_string(),
+            weight: Qty::from_e4(10_000_000),
+            brand: brand.to_string(),
+        }
+    }
+
+    /// `trade_id`, `received_at` (unix micros) of one receipt.
+    async fn receipt_row(db: &TestDb, id: i64) -> (i64, i64) {
+        sqlx::query_as(
+            "select trade_id, (extract(epoch from received_at) * 1000000)::bigint from receipt \
+             where id = $1",
+        )
+        .bind(id)
+        .fetch_one(&db.pool)
+        .await
+        .unwrap()
+    }
+
+    fn assert_trade_id_validation(err: &Error) {
+        assert_eq!(err.code, ErrorCode::Validation, "{err}");
+        assert_eq!(err.code.num(), 1001);
+        assert_eq!(err.fields.len(), 1, "{err}");
+        assert_eq!(err.fields[0].path, "trade_id");
+    }
+
+    // D-1 closed by CR-067 (was `context_is_internal_d1`): the context is read from the trade.
     #[tokio::test]
-    async fn context_is_internal_d1() {
-        let Some(w) = world("context_internal").await else {
+    async fn context_reads_buy_trade_d1() {
+        let Some(w) = world("context_d1").await else {
+            return;
+        };
+        let trade = w.db.trade(w.sup_b, w.silver, "buy").await;
+        let store = w.receipts().await;
+        let before = w.counts().await;
+        let got = store.context(&ctx(), TradeId::new(trade)).await.unwrap();
+        assert_eq!(
+            got,
+            ReceiptContext {
+                trade_id: TradeId::new(trade),
+                commodity_id: CommodityId::new(w.silver),
+                first_seq: 1,
+            }
+        );
+        assert_eq!(w.counts().await, before);
+    }
+
+    // D-2 closed by CR-067 (was `save_is_internal_d2`): one receipt and its bars in one txn, lot
+    // `R<receipt id>`, brand as sent, supplier from the trade.
+    #[tokio::test]
+    async fn save_writes_receipt_and_bars_d2() {
+        let Some(w) = world("save_d2").await else {
+            return;
+        };
+        let trade = w.db.trade(w.sup_b, w.silver, "buy").await;
+        let store = w.receipts().await;
+        let (receipts, bars) = w.counts().await;
+        let receipt = NewReceipt {
+            trade_id: TradeId::new(trade),
+            bars: SmallVec::from_iter([
+                new_bar(w.silver, 1, "B1", " Acme "),
+                new_bar(w.silver, 2, "007", "MMTC"),
+            ]),
+        };
+        let id = store.save(receipt).await.unwrap().get();
+        assert_eq!(w.counts().await, (receipts + 1, bars + 2));
+        assert_eq!(receipt_row(&w.db, id).await, (trade, NOW));
+        let lot = format!("R{id}");
+        let row = |seq, no: &str, brand: &str| BarRow {
+            lot: lot.clone(),
+            seq,
+            bar_no: Some(no.to_string()),
+            weight: 10_000_000,
+            commodity_id: w.silver,
+            brand: brand.to_string(),
+            supplier: w.sup_b,
+        };
+        assert_eq!(
+            w.db.receipt_bars(id).await,
+            [row(1, "B1", " Acme "), row(2, "007", "MMTC")]
+        );
+    }
+
+    #[tokio::test]
+    async fn context_unknown_trade_is_1003() {
+        let Some(w) = world("context_unknown").await else {
             return;
         };
         let store = w.receipts().await;
         let before = w.counts().await;
-        let err = store.context(&ctx(), 2).await.unwrap_err();
-        assert_eq!(err.code, ErrorCode::Internal);
-        assert!(err.detail.contains("D-1"), "{}", err.detail);
+        let err = store
+            .context(&ctx(), TradeId::new(999_999))
+            .await
+            .unwrap_err();
+        assert_eq!(err.code, ErrorCode::NotFound);
+        assert_eq!(err.code.num(), 1003);
         assert_eq!(w.counts().await, before);
     }
 
     #[tokio::test]
-    async fn save_is_internal_d2() {
-        let Some(w) = world("save_internal").await else {
+    async fn context_sell_or_void_trade_is_validation() {
+        let Some(w) = world("context_sell").await else {
             return;
         };
+        let sell = w.db.trade(w.sup_a, w.silver, "sell").await;
+        let void = w.db.trade(w.sup_a, w.silver, "buy").await;
+        sqlx::query("update trade set void = true where id = $1")
+            .bind(void)
+            .execute(&w.db.pool)
+            .await
+            .unwrap();
+        let store = w.receipts().await;
+        let before = w.counts().await;
+        for trade in [sell, void] {
+            let err = store
+                .context(&ctx(), TradeId::new(trade))
+                .await
+                .unwrap_err();
+            assert_trade_id_validation(&err);
+        }
+        assert_eq!(w.counts().await, before);
+    }
+
+    #[tokio::test]
+    async fn save_unknown_or_sell_trade_writes_nothing() {
+        let Some(w) = world("save_not_buy").await else {
+            return;
+        };
+        let sell = w.db.trade(w.sup_a, w.silver, "sell").await;
+        let store = w.receipts().await;
+        let before = w.counts().await;
+        for trade in [999_999, sell] {
+            let receipt = NewReceipt {
+                trade_id: TradeId::new(trade),
+                bars: SmallVec::from_iter([new_bar(w.silver, 1, "B1", "ACME")]),
+            };
+            let err = store.save(receipt).await.unwrap_err();
+            assert_eq!(err.code, ErrorCode::NotFound, "{trade}: {err}");
+            assert_eq!(err.code.num(), 1003);
+        }
+        assert_eq!(w.counts().await, before);
+    }
+
+    #[tokio::test]
+    async fn save_commodity_changed_writes_nothing() {
+        let Some(w) = world("save_commodity").await else {
+            return;
+        };
+        let trade = w.db.trade(w.sup_a, w.silver, "buy").await;
+        let gold = w.db.commodity_id("gold").await;
         let store = w.receipts().await;
         let before = w.counts().await;
         let receipt = NewReceipt {
-            trade_id: TradeId::new(1),
-            bars: SmallVec::from_iter([NewBar {
-                commodity_id: CommodityId::new(w.silver),
-                lot: "L9".to_string(),
-                seq: 1,
-                bar_no: "B1".to_string(),
-                weight: Qty::from_e4(10_000_000),
-            }]),
+            trade_id: TradeId::new(trade),
+            bars: SmallVec::from_iter([new_bar(gold, 1, "B1", "ACME")]),
         };
         let err = store.save(receipt).await.unwrap_err();
-        assert_eq!(err.code, ErrorCode::Internal);
-        assert!(err.detail.contains("D-2"), "{}", err.detail);
+        assert_eq!(err.code, ErrorCode::VersionStale, "{err}");
         assert_eq!(w.counts().await, before);
+    }
+
+    #[tokio::test]
+    async fn save_takes_trade_for_share() {
+        let Some(w) = world("save_lock").await else {
+            return;
+        };
+        let trade = w.db.trade(w.sup_a, w.silver, "buy").await;
+        let mut other = w.db.connect().await;
+        let mut held = sqlx::Connection::begin(&mut other).await.unwrap();
+        let holder: i32 = sqlx::query_scalar("select pg_backend_pid()")
+            .fetch_one(&mut *held)
+            .await
+            .unwrap();
+        sqlx::query("select id from trade where id = $1 for update")
+            .bind(trade)
+            .execute(&mut *held)
+            .await
+            .unwrap();
+        let store = w.receipts().await;
+        let receipt = NewReceipt {
+            trade_id: TradeId::new(trade),
+            bars: SmallVec::from_iter([new_bar(w.silver, 1, "B1", "ACME")]),
+        };
+        let save = tokio::spawn(async move { store.save(receipt).await });
+        // The save's first statement waits on the trade row lock held above.
+        let blocked = async {
+            loop {
+                let n: i64 = sqlx::query_scalar(
+                    "select count(*) from pg_stat_activity where $1 = any(pg_blocking_pids(pid))",
+                )
+                .bind(holder)
+                .fetch_one(&w.db.pool)
+                .await
+                .unwrap();
+                if n > 0 {
+                    break;
+                }
+                tokio::task::yield_now().await;
+            }
+        };
+        tokio::time::timeout(Duration::from_secs(10), blocked)
+            .await
+            .unwrap();
+        assert!(!save.is_finished(), "save must wait for the trade lock");
+        assert_eq!(w.counts().await.0, 1);
+        held.rollback().await.unwrap();
+        save.await.unwrap().unwrap();
+        assert_eq!(w.counts().await.0, 2);
     }
 
     // ---- PgDupBarStore --------------------------------------------------------------------
@@ -720,6 +913,229 @@ mod pg {
         let events = seen.lock().unwrap();
         assert_eq!(events.len(), 1);
         assert_eq!(events[0].action, "bar.distinct");
+    }
+
+    // AC 1/2: a receipt through the service on a fresh schema.
+    #[tokio::test]
+    async fn receipt_creates_rows_through_service() {
+        let Some(w) = world("svc_receipt").await else {
+            return;
+        };
+        let trade = w.db.trade(w.sup_b, w.silver, "buy").await;
+        let (svc, _) = w.service(false).await;
+        let (receipts, bars) = w.counts().await;
+        let id = svc
+            .receipt(
+                &ctx(),
+                TradeId::new(trade),
+                vec![
+                    rx("S-2", 10_000_005, " Acme ", 10_000_000),
+                    rx("007", 9_999_990, "ACME", 10_000_000),
+                ],
+            )
+            .await
+            .unwrap()
+            .get();
+        assert_eq!(w.counts().await, (receipts + 1, bars + 2));
+        let n: i64 = sqlx::query_scalar("select count(*) from receipt where trade_id = $1")
+            .bind(trade)
+            .fetch_one(&w.db.pool)
+            .await
+            .unwrap();
+        assert_eq!(n, 1);
+        assert_eq!(receipt_row(&w.db, id).await, (trade, NOW));
+        let lot = format!("R{id}");
+        assert_eq!(
+            w.db.receipt_bars(id).await,
+            [
+                BarRow {
+                    lot: lot.clone(),
+                    seq: 1,
+                    bar_no: Some("S-2".to_string()),
+                    weight: 10_000_005,
+                    commodity_id: w.silver,
+                    brand: " Acme ".to_string(),
+                    supplier: w.sup_b,
+                },
+                BarRow {
+                    lot,
+                    seq: 2,
+                    bar_no: Some("007".to_string()),
+                    weight: 9_999_990,
+                    commodity_id: w.silver,
+                    brand: "ACME".to_string(),
+                    supplier: w.sup_b,
+                },
+            ]
+        );
+        let counterparty: i64 =
+            sqlx::query_scalar("select counterparty_id from trade where id = $1")
+                .bind(trade)
+                .fetch_one(&w.db.pool)
+                .await
+                .unwrap();
+        assert_eq!(counterparty, w.sup_b);
+    }
+
+    // AC 3: a bar on bar_dup_key_uq (same supplier, brand_norm, bar_no) rolls the whole receipt back.
+    #[tokio::test]
+    async fn receipt_duplicate_key_writes_nothing() {
+        let Some(w) = world("svc_dup_key").await else {
+            return;
+        };
+        w.bar(1, w.sup_a, "ACME", Some("007"), None).await;
+        let trade = w.db.trade(w.sup_a, w.silver, "buy").await;
+        let (svc, _) = w.service(false).await;
+        let before = w.counts().await;
+        let err = svc
+            .receipt(
+                &ctx(),
+                TradeId::new(trade),
+                vec![
+                    rx("NEW-1", 10_000_000, "ACME", 10_000_000),
+                    rx("007", 10_000_000, " acme ", 10_000_000),
+                ],
+            )
+            .await
+            .unwrap_err();
+        // D-3: the 23505 still surfaces untyped; the detail names the index.
+        assert!(err.detail.contains("bar_dup_key_uq"), "{err}");
+        assert_eq!(w.counts().await, before);
+    }
+
+    // AC 4: unknown and sell trades through the service write nothing.
+    #[tokio::test]
+    async fn receipt_unknown_or_sell_trade_through_service() {
+        let Some(w) = world("svc_not_buy").await else {
+            return;
+        };
+        let sell = w.db.trade(w.sup_a, w.silver, "sell").await;
+        let (svc, _) = w.service(false).await;
+        let before = w.counts().await;
+        let bars = || vec![rx("S-1", 10_000_000, "ACME", 10_000_000)];
+        let err = svc
+            .receipt(&ctx(), TradeId::new(999_999), bars())
+            .await
+            .unwrap_err();
+        assert_eq!(err.code, ErrorCode::NotFound);
+        assert_eq!(err.code.num(), 1003);
+        let err = svc
+            .receipt(&ctx(), TradeId::new(sell), bars())
+            .await
+            .unwrap_err();
+        assert_trade_id_validation(&err);
+        assert_eq!(w.counts().await, before);
+    }
+
+    // ---- LazyPgStockService ---------------------------------------------------------------
+
+    fn lazy(pool: sqlx::PgPool) -> LazyPgStockService {
+        let (ledger, _) = ledger(false);
+        LazyPgStockService::new(db_on(pool.clone()), ledger, Arc::new(FixedClock), pool)
+    }
+
+    fn assert_busy(r: Result<(), Error>) {
+        let err = r.unwrap_err();
+        assert_eq!(err.code, ErrorCode::Busy, "{err}");
+        assert_eq!(err.code.num(), 3004);
+    }
+
+    // AC 6: the constructor runs no query, so it succeeds against a target nothing listens on.
+    #[tokio::test]
+    async fn lazy_new_runs_no_query_unreachable() {
+        let opts = PgConnectOptions::new()
+            .host("127.0.0.1")
+            .port(1)
+            .username("nobody")
+            .database("nowhere");
+        let pool = PgPoolOptions::new()
+            .acquire_timeout(Duration::from_secs(2))
+            .connect_lazy_with(opts);
+        let svc = lazy(pool);
+        assert_busy(svc.tolerance(CommodityId::new(1), &kg(0)));
+        let err = svc
+            .receipt(
+                &ctx(),
+                TradeId::new(1),
+                vec![rx("S-1", 10_000_000, "ACME", 10_000_000)],
+            )
+            .await;
+        assert!(err.is_err(), "{err:?}");
+        assert_busy(svc.tolerance(CommodityId::new(1), &kg(0)));
+    }
+
+    // AC 6: a failed first load is not cached; once the schema is valid the next call loads.
+    #[tokio::test]
+    async fn lazy_load_failure_is_retried() {
+        let Some(opts) = empty_schema("lazy_retry").await else {
+            return;
+        };
+        let pool = PgPoolOptions::new()
+            .max_connections(4)
+            .connect_lazy_with(opts.clone());
+        let svc = lazy(pool.clone());
+        assert_busy(svc.tolerance(CommodityId::new(1), &kg(0)));
+        let bars = || vec![rx("S-1", 10_000_000, "ACME", 10_000_000)];
+        let err = svc
+            .receipt(&ctx(), TradeId::new(1), bars())
+            .await
+            .unwrap_err();
+        assert_eq!(err.code, ErrorCode::Internal, "{err}");
+        assert_busy(svc.tolerance(CommodityId::new(1), &kg(0)));
+
+        migrate(&opts).await;
+        let db = TestDb { pool, opts };
+        let silver = db.commodity_id("silver").await;
+        let party = db.party("SUP-L").await;
+        let trade = db.trade(party, silver, "buy").await;
+        let id = svc
+            .receipt(&ctx(), TradeId::new(trade), bars())
+            .await
+            .unwrap();
+        assert_eq!(id, ReceiptId::new(1));
+        assert_eq!(db.receipt_bars(1).await.len(), 1);
+        let silver = CommodityId::new(silver);
+        assert!(svc.tolerance(silver, &kg(10)).is_ok());
+        assert_eq!(
+            svc.tolerance(silver, &kg(11)).unwrap_err().code,
+            ErrorCode::WeightTolerance
+        );
+    }
+
+    #[tokio::test]
+    async fn lazy_delegates_dup_bar_and_patch_bar() {
+        let Some(w) = world("lazy_delegates").await else {
+            return;
+        };
+        let b1 = w.bar(1, w.sup_a, "ACME", Some("7"), None).await;
+        let b2 = w.bar(2, w.sup_a, " acme", Some("7"), Some(b1)).await;
+        let (ledger, seen) = ledger(true);
+        let svc =
+            LazyPgStockService::new(w.db.db(), ledger, Arc::new(FixedClock), w.db.pool.clone());
+        svc.dup_bar(
+            &ctx(),
+            BarId::new(b1),
+            vec![BarIn::new("7", kg(10_000_000))],
+        )
+        .await
+        .unwrap();
+        assert_eq!(w.db.bar_state(b1).await.distinct_of, Some(b2));
+        let mut patch = BarPatch::default();
+        patch.bar_no = Some("8".to_string());
+        let got = svc
+            .patch_bar(&ctx(), BarId::new(b2), Version::INITIAL, patch)
+            .await
+            .unwrap();
+        assert_eq!(got.bar_no, "8");
+        assert_eq!(seen.lock().unwrap().len(), 2);
+    }
+
+    // AC 7.
+    #[test]
+    fn port_contract_arc_dyn_lazy_stock_service() {
+        let erase: fn(LazyPgStockService) -> Arc<dyn StockService + Send + Sync> =
+            |svc| Arc::new(svc);
+        let _ = erase;
     }
 
     #[test]

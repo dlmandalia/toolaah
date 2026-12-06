@@ -251,8 +251,15 @@ pub trait TradeService: Send + Sync {
 #[cfg_attr(feature = "mock", mockall::automock)]
 #[async_trait]
 pub trait StockService: Send + Sync {
-    /// `POST /receipts` `{bars[]}` (03-hld-modules §2 M10; paths/stock.yaml).
-    async fn receipt(&self, ctx: &WriteCtx, bars: Vec<BarIn>) -> Result<ReceiptId, Error>;
+    /// `POST /receipts` `{trade_id, bars[]}`: bars received against buy trade `trade_id`; every
+    /// bar carries `brand` and `declared_weight` (03-hld-modules §2 M10; paths/stock.yaml; CR-067).
+    /// `NOT_FOUND` 1003 for an unknown trade, `VALIDATION` 1001 on `trade_id` for a sell or void one.
+    async fn receipt(
+        &self,
+        ctx: &WriteCtx,
+        trade_id: TradeId,
+        bars: Vec<BarIn>,
+    ) -> Result<ReceiptId, Error>;
     /// `WEIGHT_TOLERANCE` if a bar weight is outside the commodity tolerance (03-hld-modules §2 M10; FR-15).
     fn tolerance(&self, commodity_id: CommodityId, weight: &UnitQty) -> Result<(), Error>;
     /// `POST /bars/{id}/same-distinct`: resolve a duplicate bar number (03-hld-modules §2 M10; paths/stock.yaml).

@@ -737,16 +737,24 @@ impl Trade {
 pub struct BarIn {
     /// `bar_no` (paths/stock.yaml).
     pub bar_no: String,
-    /// `weight` (paths/stock.yaml).
+    /// `weight`, the received weight (paths/stock.yaml).
     pub weight: UnitQty,
+    /// `brand`, the refiner or mint stamped on the bar, as sent (sql/0007 `bar.brand`). Required on
+    /// `POST /receipts`; ignored by `POST /bars/{id}/same-distinct` (CR-067).
+    pub brand: Option<String>,
+    /// `declared_weight`, the packing list or invoice weight (FR-15). Required on
+    /// `POST /receipts`; ignored by `POST /bars/{id}/same-distinct` (CR-067).
+    pub declared_weight: Option<UnitQty>,
 }
 
 impl BarIn {
-    /// Builds a bar line (paths/stock.yaml).
+    /// Builds a bar line with no `brand` or `declared_weight` (paths/stock.yaml).
     pub fn new(bar_no: impl Into<String>, weight: UnitQty) -> BarIn {
         BarIn {
             bar_no: bar_no.into(),
             weight,
+            brand: None,
+            declared_weight: None,
         }
     }
 }

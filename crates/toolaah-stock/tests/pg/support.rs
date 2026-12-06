@@ -30,6 +30,19 @@ pub struct TestDb {
 /// `TOOLAAH_TEST_DB_URL` (test code only), a new schema named per test and process, then the
 /// migrations; `None` (after a `SKIP` line) when the variable is unset.
 pub async fn test_db(name: &str) -> Option<TestDb> {
+    let opts = empty_schema(name).await?;
+    migrate(&opts).await;
+    let pool = PgPoolOptions::new()
+        .max_connections(4)
+        .connect_with(opts.clone())
+        .await
+        .unwrap();
+    Some(TestDb { pool, opts })
+}
+
+/// A new, empty schema named per test and process; options whose `search_path` is that schema.
+/// `None` (after a `SKIP` line) when `TOOLAAH_TEST_DB_URL` is unset.
+pub async fn empty_schema(name: &str) -> Option<PgConnectOptions> {
     let Some(url) = std::env::var("TOOLAAH_TEST_DB_URL")
         .ok()
         .filter(|u| !u.is_empty())
@@ -46,8 +59,12 @@ pub async fn test_db(name: &str) -> Option<TestDb> {
     .execute(&mut c)
     .await
     .unwrap();
-    let opts = base.options([("search_path", schema.as_str())]);
-    let mut c = PgConnection::connect_with(&opts).await.unwrap();
+    Some(base.options([("search_path", schema.as_str())]))
+}
+
+/// Applies `contracts/sql` 0001, 0002, 0003 and 0007 to the schema of `opts`.
+pub async fn migrate(opts: &PgConnectOptions) {
+    let mut c = PgConnection::connect_with(opts).await.unwrap();
     let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../contracts/sql");
     for f in [
         "0001_unit_commodity.sql",
@@ -61,12 +78,11 @@ pub async fn test_db(name: &str) -> Option<TestDb> {
             .await
             .unwrap();
     }
-    let pool = PgPoolOptions::new()
-        .max_connections(4)
-        .connect_with(opts.clone())
-        .await
-        .unwrap();
-    Some(TestDb { pool, opts })
+}
+
+/// The test-only `Db` over `pool`.
+pub fn db_on(pool: PgPool) -> Arc<dyn Db> {
+    Arc::new(TestPgDb(pool))
 }
 
 impl TestDb {
@@ -106,20 +122,26 @@ impl TestDb {
         .unwrap()
     }
 
-    /// A buy trade from `party` and a receipt on it; returns the receipt id.
-    pub async fn receipt(&self, party: i64, commodity_id: i64) -> i64 {
-        let trade: i64 = sqlx::query_scalar(
+    /// A `side` (`buy` or `sell`) trade with `party`; returns the trade id.
+    pub async fn trade(&self, party: i64, commodity_id: i64, side: &str) -> i64 {
+        sqlx::query_scalar(
             "insert into trade (side, trade_type, pricing_type, counterparty_id, commodity_id, qty, \
              tax_profile, price_state, serial, ref, source, trade_day) \
-             select 'buy', 'regular', 'FIXED_MCX', $1, $2, 300000, '{}'::jsonb, 'OPEN_UNPRICED', \
+             select $3, 'regular', 'FIXED_MCX', $1, $2, 300000, '{}'::jsonb, 'OPEN_UNPRICED', \
              n, 'T-' || n::text, 'ui', date '2026-12-04' \
              from (select coalesce(max(serial), 0) + 1 as n from trade) s returning id",
         )
         .bind(party)
         .bind(commodity_id)
+        .bind(side)
         .fetch_one(&self.pool)
         .await
-        .unwrap();
+        .unwrap()
+    }
+
+    /// A buy trade from `party` and a receipt on it; returns the receipt id.
+    pub async fn receipt(&self, party: i64, commodity_id: i64) -> i64 {
+        let trade = self.trade(party, commodity_id, "buy").await;
         sqlx::query_scalar(
             "insert into receipt (trade_id, received_at) values ($1, now()) returning id",
         )
@@ -182,7 +204,30 @@ impl TestDb {
     }
 
     pub fn db(&self) -> Arc<dyn Db> {
-        Arc::new(TestPgDb(self.pool.clone()))
+        db_on(self.pool.clone())
+    }
+
+    /// Every `bar` row of `receipt_id` in seq order.
+    pub async fn receipt_bars(&self, receipt_id: i64) -> Vec<BarRow> {
+        sqlx::query(
+            "select lot, seq, bar_no, weight, commodity_id, brand, supplier_party_id from bar \
+             where receipt_id = $1 order by seq",
+        )
+        .bind(receipt_id)
+        .fetch_all(&self.pool)
+        .await
+        .unwrap()
+        .iter()
+        .map(|r| BarRow {
+            lot: r.get("lot"),
+            seq: r.get("seq"),
+            bar_no: r.get("bar_no"),
+            weight: r.get("weight"),
+            commodity_id: r.get("commodity_id"),
+            brand: r.get("brand"),
+            supplier: r.get("supplier_party_id"),
+        })
+        .collect()
     }
 
     pub async fn tx(&self) -> Box<dyn Tx> {
@@ -200,6 +245,18 @@ pub struct NewBarRow<'a> {
     pub receipt_id: i64,
     pub distinct_of: Option<i64>,
     pub brand: &'a str,
+    pub supplier: i64,
+}
+
+/// The receipt-written columns of one `bar` row.
+#[derive(Debug, PartialEq, Eq)]
+pub struct BarRow {
+    pub lot: String,
+    pub seq: i32,
+    pub bar_no: Option<String>,
+    pub weight: i64,
+    pub commodity_id: i64,
+    pub brand: String,
     pub supplier: i64,
 }
 

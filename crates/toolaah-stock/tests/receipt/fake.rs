@@ -17,6 +17,10 @@ pub const AU: CommodityId = CommodityId::new(2);
 struct Inner {
     commodities: Vec<Commodity>,
     context: Option<Result<ReceiptContext, Error>>,
+    /// Declared weights the test sends with the next receipt's bars, matched by position.
+    declared: Vec<UnitQty>,
+    /// Trade ids passed to `context`, in call order.
+    context_calls: Vec<TradeId>,
     save_error: Option<Error>,
     save_calls: usize,
     saved: Vec<NewReceipt>,
@@ -57,18 +61,27 @@ impl FakeStore {
         ));
     }
 
-    /// Sets the buy trade context for the next receipt; `declared` values are in `unit`.
+    /// Sets the buy trade context for the next receipt and the declared weights (in `unit`) the
+    /// test sends with its bars.
     pub fn set_context(&self, commodity_id: CommodityId, unit: &str, declared: &[i64]) {
-        self.lock().context = Some(Ok(ReceiptContext {
+        let mut inner = self.lock();
+        inner.context = Some(Ok(ReceiptContext {
             trade_id: TradeId::new(7),
             commodity_id,
-            lot: "L1".to_owned(),
             first_seq: 1,
-            declared: declared
-                .iter()
-                .map(|v| UnitQty::new(Qty::from_e4(*v), unit))
-                .collect(),
         }));
+        inner.declared = declared
+            .iter()
+            .map(|v| UnitQty::new(Qty::from_e4(*v), unit))
+            .collect();
+    }
+
+    pub fn declared(&self) -> Vec<UnitQty> {
+        self.lock().declared.clone()
+    }
+
+    pub fn context_calls(&self) -> Vec<TradeId> {
+        self.lock().context_calls.clone()
     }
 
     pub fn set_context_result(&self, result: Result<ReceiptContext, Error>) {
@@ -101,8 +114,10 @@ impl ReceiptStore for FakeStore {
         self.lock().commodities.iter().find(|c| c.id == id).cloned()
     }
 
-    async fn context(&self, _ctx: &WriteCtx, _bar_count: usize) -> Result<ReceiptContext, Error> {
-        self.lock()
+    async fn context(&self, _ctx: &WriteCtx, trade_id: TradeId) -> Result<ReceiptContext, Error> {
+        let mut inner = self.lock();
+        inner.context_calls.push(trade_id);
+        inner
             .context
             .clone()
             .unwrap_or_else(|| Err(Error::new(ErrorCode::NotFound, "no buy trade")))
