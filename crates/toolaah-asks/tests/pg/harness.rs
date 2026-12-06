@@ -202,7 +202,7 @@ pub async fn test_db(name: &str) -> Option<TestDb> {
             .unwrap();
     }
     let pool = PgPoolOptions::new()
-        .max_connections(8)
+        .max_connections(4)
         .connect_with(opts.clone())
         .await
         .unwrap();
