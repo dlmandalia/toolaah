@@ -11,6 +11,7 @@ toolaah-ports = { workspace = true, features = ["mock"] }
 tokio = { workspace = true }
 
 [dependencies]
+serde_json = { workspace = true }
 sqlx = { workspace = true, optional = true }
 toolaah-ports = { workspace = true }
 toolaah-types = { workspace = true }
