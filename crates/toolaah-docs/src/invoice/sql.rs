@@ -25,8 +25,10 @@ pub const INVOICE_LOCK_RECEIVED: &str = "SELECT id, status, version, invoice_no,
 /// First-CURRENT savepoint (txn.md §2).
 pub const SAVEPOINT_FIRST_CURRENT: &str = "SAVEPOINT first_current";
 
-/// First-CURRENT CAS (txn.md §2): `$1` id, `$2` expected version.
-pub const INVOICE_FIRST_CURRENT_CAS: &str = "UPDATE invoice SET status = 'CURRENT', is_current = true, chain_root_id = id, version = version + 1 WHERE id = $1 AND status = 'RECEIVED' AND version = $2";
+/// First-CURRENT CAS (txn.md §2), the R-6 issue statement (12-delta-v061-guards.md §1): one
+/// UPDATE that also stamps `issued_at` once, NULL -> `clock_timestamp()`. `$1` id, `$2` expected
+/// version. An already-issued row hits 0 rows.
+pub const INVOICE_FIRST_CURRENT_CAS: &str = "UPDATE invoice SET status = 'CURRENT', is_current = true, chain_root_id = id, issued_at = clock_timestamp(), version = version + 1 WHERE id = $1 AND status = 'RECEIVED' AND version = $2 AND issued_at IS NULL";
 
 /// First-CURRENT loser (txn.md §2): back to the savepoint; the invoice row lock is kept.
 pub const ROLLBACK_FIRST_CURRENT: &str = "ROLLBACK TO SAVEPOINT first_current";
@@ -48,9 +50,11 @@ pub const BIND_PROMPT_SHARE: &str =
 /// Confirm CAS 1 (txn.md §3): old CURRENT -> SUPERSEDED. `$1` old, `$2` new, `$3` expected version.
 pub const INVOICE_SUPERSEDE_OLD_CAS: &str = "UPDATE invoice SET status = 'SUPERSEDED', is_current = false, superseded_by_id = $2, version = version + 1 WHERE id = $1 AND status = 'CURRENT' AND version = $3";
 
-/// Confirm CAS 2 (txn.md §3): new RECEIVED -> CURRENT. `$1` new, `$2` old, `$3` the old row's
-/// `chain_root_id`, `$4` expected version.
-pub const INVOICE_CURRENT_NEW_CAS: &str = "UPDATE invoice SET status = 'CURRENT', is_current = true, supersedes_id = $2, chain_root_id = $3, version = version + 1 WHERE id = $1 AND status = 'RECEIVED' AND version = $4";
+/// Confirm CAS 2 (txn.md §3): new RECEIVED -> CURRENT, the R-6 issue statement
+/// (12-delta-v061-guards.md §1): it also stamps `issued_at` once, NULL -> `clock_timestamp()`.
+/// `$1` new, `$2` old, `$3` the old row's `chain_root_id`, `$4` expected version. An
+/// already-issued row hits 0 rows.
+pub const INVOICE_CURRENT_NEW_CAS: &str = "UPDATE invoice SET status = 'CURRENT', is_current = true, supersedes_id = $2, chain_root_id = $3, issued_at = clock_timestamp(), version = version + 1 WHERE id = $1 AND status = 'RECEIVED' AND version = $4 AND issued_at IS NULL";
 
 /// Confirm (txn.md §3): settlements of the linked bookings, shared.
 pub const SETTLEMENT_SHARE: &str =
@@ -82,6 +86,14 @@ pub const BIND_PROMPT_INSERT: &str = "INSERT INTO invoice_bind_prompt (token, ol
 /// FR-156 prompt repeat: the pair's existing token (unlocked read, NFR-17).
 pub const BIND_PROMPT_READ_TOKEN: &str =
     "SELECT token FROM invoice_bind_prompt WHERE old_invoice_id = $1 AND new_invoice_id = $2";
+
+/// Net bill path B2 (12-delta-v061-txn2.md §1): the CURRENT row of the chain, exclusive, before
+/// the net line INSERT (R-6 iii).
+pub const INVOICE_LOCK_CURRENT_BY_ROOT: &str = "SELECT id, invoice_no, issuer_id, issued_at FROM invoice WHERE chain_root_id = $1 AND is_current FOR UPDATE";
+
+/// One invoice line, per trade (`trade_id`) or per net (`net_id`); exactly one is set (0215
+/// `num_nonnulls`). Written at the `invoice` slot; `ux_inv_line_net` allows one line per net.
+pub const INVOICE_LINE_INSERT: &str = "INSERT INTO invoice_line (invoice_id, trade_id, net_id, rate_paise, amount_p) VALUES ($1, $2, $3, $4, $5) RETURNING id";
 
 /// Startup check (data.md §4): `(tgname, tgenabled)` of the named triggers.
 pub const TRIGGERS: &str = "SELECT tgname::text, tgenabled::text FROM pg_trigger WHERE NOT tgisinternal AND tgname = ANY($1)";
