@@ -862,7 +862,7 @@ fn lease_expiry_then_late_ack_done_no_send() -> R<()> {
         Ok((row_state(&cx, ask, p.id)? == "UNKNOWN").then_some(()))
     })?;
 
-    br.ack(p.id, p.lease_token.as_deref())?.ok()?;
+    br.ack(p.id)?.ok()?;
     wait_for("late ack -> DONE", WAIT_POLLS, || Ok((row_state(&cx, ask, p.id)? == "DONE").then_some(())))?;
     let snap = rows(&cx, ask)?;
     if snap.len() != 1 {
@@ -970,11 +970,11 @@ fn bodies_follow_v048_api_shapes() {
         api::unknown_body(1).to_string(),
         r#"{"attempt_no":1,"phase":"ATTEMPTING","reason":"holdout-e2e send outcome unknown"}"#
     );
-    let ack = api::ack_body("G1", "2026-11-30T05:00:00Z", Some("L"));
-    for k in ["gowa_msg_id", "sent_at", "t0", "t1", "t7", "lease_token"] {
-        assert!(ack.get(k).is_some(), "ack body missing {k}");
-    }
-    assert!(api::ack_body("G1", "x", None).get("lease_token").is_none());
+    // `wa.yaml` ack: exactly these keys (`additionalProperties: false`).
+    assert_eq!(
+        api::ack_body("G1", "2026-11-30T05:00:00Z").to_string(),
+        r#"{"gowa_msg_id":"G1","sent_at":"2026-11-30T05:00:00Z","t0":"2026-11-30T05:00:00Z","t1":"2026-11-30T05:00:00Z","t7":"2026-11-30T05:00:00Z"}"#
+    );
 }
 
 #[test]

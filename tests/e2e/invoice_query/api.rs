@@ -158,19 +158,16 @@ pub fn unknown_body(attempt_no: i64) -> Value {
     ])
 }
 
-/// `POST /v1/wa/outbox/{id}/ack` body (v0.42 api §1 / `wa.yaml`).
-pub fn ack_body(gowa_msg_id: &str, at_rfc3339: &str, lease_token: Option<&str>) -> Value {
-    let mut pairs = vec![
+/// `POST /v1/wa/outbox/{id}/ack` body (v0.42 api §1 / `wa.yaml`; no other
+/// key is allowed, the ack dedups on the outbox id).
+pub fn ack_body(gowa_msg_id: &str, at_rfc3339: &str) -> Value {
+    obj(vec![
         ("gowa_msg_id", gowa_msg_id.into()),
         ("sent_at", at_rfc3339.into()),
         ("t0", at_rfc3339.into()),
         ("t1", at_rfc3339.into()),
         ("t7", at_rfc3339.into()),
-    ];
-    if let Some(t) = lease_token {
-        pairs.push(("lease_token", t.into()));
-    }
-    obj(pairs)
+    ])
 }
 
 /// The FR-156 prompt text names this pair: `Inv <new> replaces <old>?`.
@@ -746,8 +743,8 @@ impl Bridge {
         parse_pulled(&v)
     }
 
-    pub fn ack(&self, id: i64, lease_token: Option<&str>) -> R<Reply> {
-        let body = ack_body(&format!("HOLDOUT{:016X}", random_u64()), "2026-11-30T05:00:00Z", lease_token);
+    pub fn ack(&self, id: i64) -> R<Reply> {
+        let body = ack_body(&format!("HOLDOUT{:016X}", random_u64()), "2026-11-30T05:00:00Z");
         self.req("POST", &format!("/v1/wa/outbox/{id}/ack"), Some(&body))
     }
 
