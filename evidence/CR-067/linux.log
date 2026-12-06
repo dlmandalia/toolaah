@@ -1,0 +1,245 @@
+date: 2026-12-06T09:14:08Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS (WSL2)
+rust: rustc 1.100.0 (0ef1bc386 2026-11-09)
+checkout: 2bcc108 (factory/301-cr-067-m10-receipts), /home/dipen/toolaah-wt/301-cr-067-m10-receipts
+db: compose.test.yml --profile db (toolaah-test-toolaah-postgres-1), TOOLAAH_TEST_DB_URL=postgres://toolaah_app@127.0.0.1:55432/toolaah_test, PGPASSWORD from tests/.secrets/pg_app_password (not shown)
+
+$ cargo test -p toolaah-stock --features postgres --test pg -- --nocapture
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.16s
+     Running tests/pg/main.rs (/home/dipen/.cargo-target/612/debug/build/toolaah-stock/1c5e41cf79e82600/out/pg-1c5e41cf79e82600)
+
+running 42 tests
+test pg::commodity_seeded_returns_row ... ok
+test pg::is_received_bar_no_is_exact ... ok
+test pg::context_unknown_trade_is_1003 ... ok
+test pg::context_sell_or_void_trade_is_validation ... ok
+test pg::is_received_false_without_bar ... ok
+test pg::commodity_unknown_is_none ... ok
+test pg::list_matches_no_match_is_empty ... ok
+test pg::is_received_true_for_saved_bar ... ok
+test pg::lazy_load_failure_is_retried ... ok
+test pg::list_matches_without_bar_no_is_empty ... ok
+test pg::lazy_delegates_dup_bar_and_patch_bar ... ok
+test pg::context_reads_buy_trade_d1 ... ok
+test pg::dup_bar_marks_distinct_end_to_end ... ok
+test pg::port_contract_arc_dyn_lazy_stock_service ... ok
+test pg::list_matches_same_key_ascending ... ok
+test pg::port_contract_arc_dyn_stock_service ... ok
+test pg::load_for_update_holds_row_lock ... ok
+test pg::load_for_update_unknown_is_none ... ok
+test pg::load_for_update_returns_full_row ... ok
+test pg::patch_bar_blank_bar_no_is_validation ... ok
+test pg::patch_bar_empty_patch_is_1001 ... ok
+test pg::patch_bar_one_field_keeps_the_other ... ok
+test pg::patch_bar_allocated_is_2003 ... ok
+test pg::patch_bar_unknown_is_1003 ... ok
+test pg::patch_bar_reversed_allocation_is_not_live ... ok
+test pg::patch_bar_updates_row_and_appends ... ok
+test pg::lazy_new_runs_no_query_unreachable ... ok
+test pg::patch_bar_weight_over_tolerance ... ok
+test pg::port_contract_arc_dyn_on_db ... ok
+test pg::patch_bar_weight_wrong_unit_is_validation ... ok
+test pg::receipt_creates_rows_through_service ... ok
+test pg::patch_bar_stale_is_2001 ... ok
+test pg::receipt_duplicate_key_writes_nothing ... ok
+test pg::receipt_unknown_or_sell_trade_through_service ... ok
+test pg::save_commodity_changed_writes_nothing ... ok
+test pg::save_unknown_or_sell_trade_writes_nothing ... ok
+test pg::set_distinct_of_unknown_is_false ... ok
+test pg::set_distinct_of_stale_is_false ... ok
+test pg::save_writes_receipt_and_bars_d2 ... ok
+test pg::set_distinct_of_writes_row ... ok
+test pg::tolerance_through_service ... ok
+test pg::save_takes_trade_for_share ... ok
+
+test result: ok. 42 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.88s
+
+exit_code: 0
+
+$ cargo test -p toolaah-stock --test receipt
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.09s
+     Running tests/receipt/main.rs (/home/dipen/.cargo-target/612/debug/build/toolaah-stock/58ca029f9b249b4c/out/receipt-58ca029f9b249b4c)
+
+running 6 tests
+test receipt::at_fr_103_a ... ok
+test receipt::at_fr_51_a ... ok
+test receipt::at_fr_15_a ... ok
+test receipt::receipt_brand_and_declared_weight_required ... ok
+test receipt::receipt_implements_port_against_mock ... ok
+test receipt::receipt_errors_typed_zero_writes ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+exit_code: 0
+
+$ cargo test -p toolaah-stock --test dup_bar
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.09s
+     Running tests/dup_bar/main.rs (/home/dipen/.cargo-target/612/debug/build/toolaah-stock/7169045ae50f5b6d/out/dup_bar-7169045ae50f5b6d)
+
+running 3 tests
+test dup_bar::at_fr_102_a ... ok
+test dup_bar::dup_bar_errors_typed_zero_writes ... ok
+test dup_bar::dup_bar_implements_port_against_mock ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+exit_code: 0
+
+$ cargo test -p toolaah-api --test stock_alloc
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.13s
+     Running tests/stock_alloc/main.rs (/home/dipen/.cargo-target/612/debug/build/toolaah-api/4677c2c7d7893783/out/stock_alloc-4677c2c7d7893783)
+
+running 14 tests
+test stock_alloc_impact_not_found ... ok
+test stock_alloc_impact_ok_decodes_patch ... ok
+test stock_alloc_errors_typed_service_pass_through ... ok
+test stock_alloc_patch_bar_ok_echoes_bar_and_etag ... ok
+test stock_alloc_implements_port_against_mock ... ok
+test stock_alloc_patch_bar_passes_bar_no_and_empty_patch ... ok
+test stock_alloc_plan_lines_serialize ... ok
+test stock_alloc_same_distinct_body_unchanged ... ok
+test stock_alloc_impact_request_errors_zero_calls ... ok
+test stock_alloc_patch_bar_port_errors ... ok
+test stock_alloc_patch_bar_request_errors_zero_calls ... ok
+test stock_alloc_receipt_requires_trade_brand_declared_weight ... ok
+test stock_alloc_errors_typed_zero_writes ... ok
+test stock_alloc_at_fr_112_a ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+exit_code: 0
+
+$ cargo test -p toolaah-api fixtures_match_openapi
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.11s
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/612/debug/build/toolaah-api/b19a060104cfaedf/out/toolaah_api-b19a060104cfaedf)
+
+running 1 test
+test r#gen::codegen_fixtures::fixtures_match_openapi ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.08s
+
+     Running tests/delivery/main.rs (/home/dipen/.cargo-target/612/debug/build/toolaah-api/d126bf1ecc999ff9/out/delivery-d126bf1ecc999ff9)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+     Running tests/docs_do/main.rs (/home/dipen/.cargo-target/612/debug/build/toolaah-api/a9450fc4de3122b9/out/docs_do-a9450fc4de3122b9)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.00s
+
+     Running tests/edge_read/main.rs (/home/dipen/.cargo-target/612/debug/build/toolaah-api/7d412907f971cc2a/out/edge_read-7d412907f971cc2a)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.00s
+
+     Running tests/parties/main.rs (/home/dipen/.cargo-target/612/debug/build/toolaah-api/a27074ea0258ff2b/out/parties-a27074ea0258ff2b)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s
+
+     Running tests/router/main.rs (/home/dipen/.cargo-target/612/debug/build/toolaah-api/08aa9ae795fc0077/out/router-08aa9ae795fc0077)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.00s
+
+     Running tests/stock_alloc/main.rs (/home/dipen/.cargo-target/612/debug/build/toolaah-api/4677c2c7d7893783/out/stock_alloc-4677c2c7d7893783)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 14 filtered out; finished in 0.00s
+
+     Running tests/trades/main.rs (/home/dipen/.cargo-target/612/debug/build/toolaah-api/68e0039f21af240c/out/trades-68e0039f21af240c)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 15 filtered out; finished in 0.00s
+
+     Running tests/wa_asks/main.rs (/home/dipen/.cargo-target/612/debug/build/toolaah-api/194a5b1707e94a89/out/wa_asks-194a5b1707e94a89)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+
+exit_code: 0
+
+$ cargo test -p toolaah-api regen_is_clean
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.12s
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/612/debug/build/toolaah-api/b19a060104cfaedf/out/toolaah_api-b19a060104cfaedf)
+
+running 1 test
+test r#gen::codegen_fixtures::regen_is_clean ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.08s
+
+     Running tests/delivery/main.rs (/home/dipen/.cargo-target/612/debug/build/toolaah-api/d126bf1ecc999ff9/out/delivery-d126bf1ecc999ff9)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+     Running tests/docs_do/main.rs (/home/dipen/.cargo-target/612/debug/build/toolaah-api/a9450fc4de3122b9/out/docs_do-a9450fc4de3122b9)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.00s
+
+     Running tests/edge_read/main.rs (/home/dipen/.cargo-target/612/debug/build/toolaah-api/7d412907f971cc2a/out/edge_read-7d412907f971cc2a)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.00s
+
+     Running tests/parties/main.rs (/home/dipen/.cargo-target/612/debug/build/toolaah-api/a27074ea0258ff2b/out/parties-a27074ea0258ff2b)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s
+
+     Running tests/router/main.rs (/home/dipen/.cargo-target/612/debug/build/toolaah-api/08aa9ae795fc0077/out/router-08aa9ae795fc0077)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.00s
+
+     Running tests/stock_alloc/main.rs (/home/dipen/.cargo-target/612/debug/build/toolaah-api/4677c2c7d7893783/out/stock_alloc-4677c2c7d7893783)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 14 filtered out; finished in 0.00s
+
+     Running tests/trades/main.rs (/home/dipen/.cargo-target/612/debug/build/toolaah-api/68e0039f21af240c/out/trades-68e0039f21af240c)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 15 filtered out; finished in 0.00s
+
+     Running tests/wa_asks/main.rs (/home/dipen/.cargo-target/612/debug/build/toolaah-api/194a5b1707e94a89/out/wa_asks-194a5b1707e94a89)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+
+exit_code: 0
+
+$ cargo clippy -p toolaah-stock --features postgres --all-targets -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.16s
+exit_code: 0
+
+$ grep -rn "async fn new" crates/toolaah-stock/src/pg/
+exit_code: 1
+
+$ awk "/^    createReceipt: {/,/^    };/" toolaah-ui/src/api/gen/schema.d.ts | grep -n "declared_weight\|brand\|trade_id"
+29:                    trade_id: number;
+34:                        brand: string;
+35:                        declared_weight: components["schemas"]["Qty"];
+
+$ (cd toolaah-ui && npx tsc --noEmit -p .)  # known gap: Receipts screen, follow-up CR
+src/screens/receipts/ReceiptsScreen.tsx(61,15): error TS2322: Type '{ bar_no: string; weight: { value: string; unit_code: string; }; }[]' is not assignable to type '{ bar_no: string; weight: { value: 
+  Type '{ bar_no: string; weight: { value: string; unit_code: string; }; }' is missing the following properties from type '{ bar_no: string; weight: { value: string; unit_code: string; }; brand: strin
+exit_code: 2

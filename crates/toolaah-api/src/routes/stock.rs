@@ -28,7 +28,7 @@ use toolaah_ports::{
     Bar, BarIn, BarPatch, Error, ErrorCode as PortCode, FieldErr, Source, StockService, UnitQty,
     WriteCtx,
 };
-use toolaah_types::{BarId, Qty};
+use toolaah_types::{BarId, Qty, TradeId};
 
 use crate::r#gen::error_code::ErrorCode;
 use crate::r#gen::openapi::{Problem, ProblemCode, ProblemFieldsItem};
@@ -54,15 +54,21 @@ async fn create_receipt(
     let trace = trace_id(&headers);
     let mut errs = Vec::new();
     let ctx = write_ctx(&headers, &mut errs);
-    let bars = match json_object(&headers, body, &mut errs) {
-        Ok(obj) => obj.and_then(|obj| bars(&obj, &mut errs)),
+    let (trade_id, bars) = match json_object(&headers, body, &mut errs) {
+        Ok(Some(obj)) => (
+            trade_id(&obj, &mut errs),
+            bars(&obj, receipt_bar, &mut errs),
+        ),
+        Ok(None) => (None, None),
         Err(resp) => return *resp,
     };
-    match (ctx, bars) {
-        (Some(ctx), Some(bars)) if errs.is_empty() => match svc.receipt(&ctx, bars).await {
-            Ok(id) => Json(json!({ "receipt_id": id.get() })).into_response(),
-            Err(err) => problem(&err, &trace),
-        },
+    match (ctx, trade_id, bars) {
+        (Some(ctx), Some(trade_id), Some(bars)) if errs.is_empty() => {
+            match svc.receipt(&ctx, trade_id, bars).await {
+                Ok(id) => Json(json!({ "receipt_id": id.get() })).into_response(),
+                Err(err) => problem(&err, &trace),
+            }
+        }
         _ => invalid(errs, &trace),
     }
 }
@@ -84,7 +90,7 @@ async fn same_distinct(
         errs.push(FieldErr::new("id", "type"));
     }
     let bars = match json_object(&headers, body, &mut errs) {
-        Ok(obj) => obj.and_then(|obj| bars(&obj, &mut errs)),
+        Ok(obj) => obj.and_then(|obj| bars(&obj, bar, &mut errs)),
         Err(resp) => return *resp,
     };
     match (ctx, id, bars) {
@@ -178,8 +184,40 @@ fn bar_reply(bar: &Bar) -> Response {
         .into_response()
 }
 
-/// `bars`: at least one `{bar_no, weight: Qty}`, in request order (paths/stock.yaml).
-fn bars(obj: &Map<String, Value>, errs: &mut Vec<FieldErr>) -> Option<Vec<BarIn>> {
+/// `trade_id`: a required integer of at least 1 (paths/stock.yaml createReceipt).
+fn trade_id(obj: &Map<String, Value>, errs: &mut Vec<FieldErr>) -> Option<TradeId> {
+    match obj.get("trade_id") {
+        Some(Value::Number(n)) => match n.as_i64() {
+            Some(id) if id >= 1 => Some(TradeId::new(id)),
+            Some(_) => {
+                errs.push(FieldErr::new("trade_id", "minimum"));
+                None
+            }
+            None => {
+                errs.push(FieldErr::new("trade_id", "type"));
+                None
+            }
+        },
+        Some(_) => {
+            errs.push(FieldErr::new("trade_id", "type"));
+            None
+        }
+        None => {
+            errs.push(FieldErr::new("trade_id", "required"));
+            None
+        }
+    }
+}
+
+/// Parses one `bars[i]` item at `bars[i]`.
+type BarParser = fn(&Value, &str, &mut Vec<FieldErr>) -> Option<BarIn>;
+
+/// `bars`: at least one item, each read by `parse`, in request order (paths/stock.yaml).
+fn bars(
+    obj: &Map<String, Value>,
+    parse: BarParser,
+    errs: &mut Vec<FieldErr>,
+) -> Option<Vec<BarIn>> {
     let items = match obj.get("bars") {
         Some(Value::Array(items)) => items,
         Some(_) => {
@@ -199,29 +237,54 @@ fn bars(obj: &Map<String, Value>, errs: &mut Vec<FieldErr>) -> Option<Vec<BarIn>
     let bars: Vec<BarIn> = items
         .iter()
         .enumerate()
-        .filter_map(|(i, item)| bar(item, &format!("bars[{i}]"), errs))
+        .filter_map(|(i, item)| parse(item, &format!("bars[{i}]"), errs))
         .collect();
     (errs.len() == before).then_some(bars)
 }
 
+/// `{bar_no, weight: Qty}` (paths/stock.yaml markBarSameDistinct); other keys are ignored.
 fn bar(item: &Value, at: &str, errs: &mut Vec<FieldErr>) -> Option<BarIn> {
     let Value::Object(obj) = item else {
         errs.push(FieldErr::new(at.to_owned(), "type"));
         return None;
     };
     let bar_no = string(obj, "bar_no", at, errs);
-    let weight = match obj.get("weight") {
-        Some(Value::Object(qty)) => unit_qty(qty, &format!("{at}.weight"), errs),
+    let weight = qty_field(obj, "weight", at, errs);
+    Some(BarIn::new(bar_no?, weight?))
+}
+
+/// `{bar_no, weight: Qty, brand, declared_weight: Qty}` (paths/stock.yaml createReceipt).
+fn receipt_bar(item: &Value, at: &str, errs: &mut Vec<FieldErr>) -> Option<BarIn> {
+    let base = bar(item, at, errs);
+    let Value::Object(obj) = item else {
+        return None;
+    };
+    let brand = string(obj, "brand", at, errs);
+    let declared = qty_field(obj, "declared_weight", at, errs);
+    let mut bar = base?;
+    bar.brand = Some(brand?);
+    bar.declared_weight = Some(declared?);
+    Some(bar)
+}
+
+/// A required `Qty` field at `<at>.<key>`.
+fn qty_field(
+    obj: &Map<String, Value>,
+    key: &str,
+    at: &str,
+    errs: &mut Vec<FieldErr>,
+) -> Option<UnitQty> {
+    match obj.get(key) {
+        Some(Value::Object(qty)) => unit_qty(qty, &format!("{at}.{key}"), errs),
         Some(_) => {
-            errs.push(FieldErr::new(format!("{at}.weight"), "type"));
+            errs.push(FieldErr::new(format!("{at}.{key}"), "type"));
             None
         }
         None => {
-            errs.push(FieldErr::new(format!("{at}.weight"), "required"));
+            errs.push(FieldErr::new(format!("{at}.{key}"), "required"));
             None
         }
-    };
-    Some(BarIn::new(bar_no?, weight?))
+    }
 }
 
 /// `Qty`: `value` matches `^-?[0-9]{1,19}$` and fits i64 (core-v1.yaml `Qty`).

@@ -12,7 +12,7 @@ use toolaah_ports::{
     Bar, BarIn, BarPatch, Clock, Db, Error, ErrorCode, FieldErr, Ledger, NewEvent, Param,
     StockService, UnitQty, WriteCtx,
 };
-use toolaah_types::{BarId, CommodityId, Qty, ReceiptId, Version};
+use toolaah_types::{BarId, CommodityId, Qty, ReceiptId, TradeId, Version};
 
 use super::{LOCK_BAR, PgDupBarStore, PgReceiptStore, map};
 use crate::dup_bar::DupBarService;
@@ -37,7 +37,8 @@ impl PgStockService {
         clock: Arc<dyn Clock>,
         reads: PgPool,
     ) -> Result<PgStockService, Error> {
-        let commodities = PgReceiptStore::load(reads.clone()).await?;
+        let commodities =
+            PgReceiptStore::load(Arc::clone(&db), Arc::clone(&clock), reads.clone()).await?;
         let dup_bars = DupBarService::new(
             Arc::clone(&db),
             Arc::clone(&ledger),
@@ -241,6 +242,7 @@ impl StockService for PgStockService {
     fn receipt<'life0, 'life1, 'async_trait>(
         &'life0 self,
         ctx: &'life1 WriteCtx,
+        trade_id: TradeId,
         bars: Vec<BarIn>,
     ) -> Pin<Box<dyn Future<Output = Result<ReceiptId, Error>> + Send + 'async_trait>>
     where
@@ -248,7 +250,7 @@ impl StockService for PgStockService {
         'life1: 'async_trait,
         Self: 'async_trait,
     {
-        Box::pin(self.receipts.receipt(ctx, bars))
+        Box::pin(self.receipts.receipt(ctx, trade_id, bars))
     }
 
     fn tolerance(&self, commodity_id: CommodityId, weight: &UnitQty) -> Result<(), Error> {

@@ -24,11 +24,17 @@
         "unit_code": "kg"
       },
       "request": {
+        "trade_id": 1,
         "bars": [
           {
             "bar_no": "AG-0001",
             "weight": {
               "value": "300011",
+              "unit_code": "kg"
+            },
+            "brand": "ACME",
+            "declared_weight": {
+              "value": "300000",
               "unit_code": "kg"
             }
           }
@@ -61,11 +67,17 @@
         "unit_code": "g"
       },
       "request": {
+        "trade_id": 1,
         "bars": [
           {
             "bar_no": "AU-0001",
             "weight": {
               "value": "10011000",
+              "unit_code": "g"
+            },
+            "brand": "ACME",
+            "declared_weight": {
+              "value": "10000000",
               "unit_code": "g"
             }
           }
@@ -98,11 +110,17 @@
         "unit_code": "g"
       },
       "request": {
+        "trade_id": 1,
         "bars": [
           {
             "bar_no": "AU-0002",
             "weight": {
               "value": "10009000",
+              "unit_code": "g"
+            },
+            "brand": "ACME",
+            "declared_weight": {
+              "value": "10000000",
               "unit_code": "g"
             }
           }
