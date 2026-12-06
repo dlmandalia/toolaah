@@ -77,3 +77,5 @@ or the owning unit, following the U2.54 and CR-037 precedent.
     against the `compose.test.yml` db profile (`sql-linux.log`). `run.sh` runs the exact `*_SQL`
     constants from the crate (generated with `rust_consts.py`), so the psql checks cannot drift from the
     Rust statement texts.
+    2026-12-06: the WA fence now has a real-database test under `tests/carry_settle_ask/pg/` (issue #635);
+    it found `MSG_CLAIM_FENCE_SQL` and `TRADE_LOCK_SQL` reading `int` columns, both now cast to `bigint`.
