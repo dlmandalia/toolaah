@@ -43,8 +43,10 @@ echo
 echo "\$ git diff origin/main --name-only"
 git diff origin/main --name-only
 echo
-echo "\$ git grep -n \"with_delivery_net(true\" -- ':!crates/toolaah-delivery/tests'"
-git grep -n "with_delivery_net(true" -- ':!crates/toolaah-delivery/tests' || echo "(no match)"
+# The pattern is split so this file never matches it.
+pat="with_delivery_net""(true"
+echo "\$ git grep -n \"$pat\" -- ':!crates/toolaah-delivery/tests'"
+git grep -n "$pat" -- ':!crates/toolaah-delivery/tests' || echo "(no match)"
 echo
 echo "\$ diff of PgDelivery::new signature against origin/main"
 sig() { sed -n '/pub fn new(/,/) -> PgDelivery<E>/p'; }

@@ -22,7 +22,7 @@
 //! no `sqlx` type is used.
 //!
 //! Delivery-net flag (CR-076): off by default, and nothing in the repo turns it on.
-//! `PgDelivery::with_delivery_net(true, idem, settings, fr55)` builds a `DeliveryNet` over the same
+//! `PgDelivery::with_delivery_net` with `enabled` set builds a `DeliveryNet` over the same
 //! `Db` and `Ledger`; `handover` then refuses a missing `msg_id` (`VALIDATION` on `msg_id`) and the
 //! v053 empty or repeated ids before any database access, reads each allocation's trade and stamped
 //! `do_id` on a txn it drops uncommitted (unknown id `NOT_FOUND`; NULL or more than one DO

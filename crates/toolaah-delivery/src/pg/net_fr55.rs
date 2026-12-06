@@ -1,7 +1,7 @@
 //! `PgNetFr55`: the production FR-55 seam of the delivery txn (12-delta-v061-txn.md §3 step 7).
 //! It always refuses with the [`EXTRA_BILLING_CLOSED`] `VALIDATION` that `PgExtraShortStore`
-//! returns and runs no statement, so an over-delivery on a non-member trade rolls the whole handover
-//! back. The real writer (`excess_entry`, `invoice_line`, EXTRA_BILLED) is its own CR
+//! returns and runs no statement, so an over-delivery on a non-member trade rolls the whole
+//! handover back. The real writer (`excess_entry`, `invoice_line`, EXTRA_BILLED) is its own CR
 //! (evidence/CR-076/defects.md c).
 
 use async_trait::async_trait;

@@ -1,7 +1,7 @@
 # CR-076 defects and gaps
 
 All items are open. The delivery-net flag on `PgDelivery` is off by default, and nothing in the repo
-turns it on (`git grep -n "with_delivery_net(true" -- ':!crates/toolaah-delivery/tests'` is empty).
+turns it on outside the tests (the acceptance criterion 14 `git grep` in `linux.log` is empty).
 Each item names the check that covers it.
 
 a. **Nothing on main stamps `allocation.do_id` at release (CR-060).** With the flag on, `handover`

@@ -1,5 +1,5 @@
 //! `PgDelivery`: the joint `impl DeliveryService`, delegating to `Handover` and `ExtraShort`. With
-//! the delivery-net flag on (`with_delivery_net(true, ..)`, off by default, CR-076), `handover` runs
+//! the delivery-net flag on (`with_delivery_net`, off by default, CR-076), `handover` runs
 //! `DeliveryNet::deliver` instead of `Handover`.
 
 use std::sync::Arc;
