@@ -1,8 +1,8 @@
 run: linux
-date: 2026-12-06T19:59:36Z
+date: 2026-12-06T20:35:57Z
 os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
 rust: rustc 1.100.0 (0ef1bc386 2026-11-09)
-checkout: 5100139 (factory/315-cr-078-make-postgresql), /home/dipen/toolaah-wt/315-cr-078-make-postgresql
+checkout: 10aae67 (factory/315-cr-078-make-postgresql), /home/dipen/toolaah-wt/315-cr-078-make-postgresql
 
 == (a) default workspace run, TOOLAAH_TEST_PG_URL and TOOLAAH_TEST_DB_URL unset
 $ cargo test --workspace --locked
@@ -24,32 +24,32 @@ scaffold::at_nfr_4_a: test scaffold::at_nfr_4_a ... ok
 == (c) pg-tests on, both URL variables unset (require mode)
 $ cargo test -p toolaah-outbox --locked --features pg-tests --test raw_sql_constraints
 test result: FAILED. 0 passed; 27 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-thread 'raw_sql_constraints::booking_post::r09_auto_attempts_four' (3648285) panicked at crates/toolaah-outbox/tests/raw_sql_constraints/main.rs:38:13:
+thread 'raw_sql_constraints::booking_post::r09_auto_attempts_four' (4045665) panicked at crates/toolaah-outbox/tests/raw_sql_constraints/main.rs:38:13:
 TOOLAAH_TEST_PG_URL (and TOOLAAH_TEST_DB_URL) is unset or empty: set it to a postgres:// superuser URL on PostgreSQL 16 (see crates/toolaah-outbox/tests/raw_sql_constraints/README.md)
 exit: 101 (expected non-zero)
 
-== (b) pg-tests on, trust-auth postgres:16 on 127.0.0.1:58250
+== (b) pg-tests on, trust-auth postgres:16 on 127.0.0.1:58153
 server: postgres (PostgreSQL) 16.16 (Debian 16.16-1.pgdg13+1)
-TOOLAAH_TEST_PG_URL=TOOLAAH_TEST_DB_URL=postgres://postgres@127.0.0.1:58250/postgres (trust, no password)
+TOOLAAH_TEST_PG_URL=TOOLAAH_TEST_DB_URL=postgres://postgres@127.0.0.1:58153/postgres (trust, no password)
 $ cargo test -p toolaah-outbox --locked --features pg-tests
      Running unittests src/lib.rs
 test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
      Running tests/booking_post/main.rs
-test result: ok. 57 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 57 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
      Running tests/digest/main.rs
 test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
      Running tests/gate_races/main.rs
-test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
      Running tests/handoff/main.rs
-test result: ok. 24 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.11s
+test result: ok. 24 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.87s
      Running tests/pg/main.rs
-test result: ok. 53 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.96s
+test result: ok. 53 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.71s
      Running tests/query_escalate/main.rs
 test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
      Running tests/queue/main.rs
 test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
      Running tests/raw_sql_constraints/main.rs
-test result: ok. 27 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.88s
+test result: ok. 27 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.16s
      Running tests/raw_sql_query_escalate/main.rs
 test result: ok. 0 passed; 0 failed; 7 ignored; 0 measured; 0 filtered out; finished in 0.00s
      Running tests/scheduler/main.rs
@@ -58,43 +58,12 @@ test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 exit: 0
 $ cargo test -p toolaah-outbox --locked --features pg-tests --test raw_sql_query_escalate -- --include-ignored
      Running tests/raw_sql_query_escalate/main.rs
-test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.55s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.79s
 exit: 0
 $ cargo clippy -p toolaah-outbox --all-targets --locked --features pg-tests -- -D warnings
 exit: 0
-
-== (d) factory/checks.sh pg-tests step (_pg_tests) with the local test PG
-$ _pg_tests   # TOOLAAH_TEST_PG_URL: unset
-pg-tests: TOOLAAH_TEST_PG_URL is unset or empty
-exit: 1
-$ _pg_tests   # TOOLAAH_TEST_PG_URL: unreachable
-pg-tests: PostgreSQL at TOOLAAH_TEST_PG_URL is unreachable
-exit: 1
-$ _pg_tests   # TOOLAAH_TEST_PG_URL: local
-pg-tests: PostgreSQL reachable
-     Running unittests src/lib.rs
-test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-     Running tests/booking_post/main.rs
-test result: ok. 57 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
-     Running tests/digest/main.rs
-test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-     Running tests/gate_races/main.rs
-test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
-     Running tests/handoff/main.rs
-test result: ok. 24 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.02s
-     Running tests/pg/main.rs
-test result: ok. 53 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.61s
-     Running tests/query_escalate/main.rs
-test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
-     Running tests/queue/main.rs
-test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-     Running tests/raw_sql_constraints/main.rs
-test result: ok. 27 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.63s
-     Running tests/raw_sql_query_escalate/main.rs
-test result: ok. 0 passed; 0 failed; 7 ignored; 0 measured; 0 filtered out; finished in 0.00s
-     Running tests/scheduler/main.rs
-test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+$ TOOLAAH_TEST_PG_URL= cargo test -p toolaah-outbox --locked --features pg-tests --test raw_sql_constraints   # TOOLAAH_TEST_DB_URL fallback
+test result: ok. 27 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.79s
 exit: 0
 
 result: ok

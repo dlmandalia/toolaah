@@ -1,4 +1,4 @@
-date: 2026-12-06T20:10:49Z
+date: 2026-12-06T20:37:07Z
 os: Microsoft Windows 11 Home Single Language / Microsoft Windows NT 10.0.26300.0
 shell: Windows PowerShell 5.1.26100.10068
 
@@ -6,10 +6,10 @@ WINDOWS-GAP: no Rust toolchain on the Windows host; the run goes through WSL2 fr
 
 PS> wsl -- bash -l /home/dipen/toolaah-wt/315-cr-078-make-postgresql/evidence/CR-078/run.sh windows /home/dipen/toolaah-wt/315-cr-078-make-postgresql
 run: windows
-date: 2026-12-06T20:10:49Z
+date: 2026-12-06T20:37:08Z
 os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
 rust: rustc 1.100.0 (0ef1bc386 2026-11-09)
-checkout: 5100139 (factory/315-cr-078-make-postgresql), /home/dipen/toolaah-wt/315-cr-078-make-postgresql
+checkout: 10aae67 (factory/315-cr-078-make-postgresql), /home/dipen/toolaah-wt/315-cr-078-make-postgresql
 
 == (a) default workspace run, TOOLAAH_TEST_PG_URL and TOOLAAH_TEST_DB_URL unset
 $ cargo test --workspace --locked

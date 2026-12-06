@@ -17,10 +17,6 @@ with no database, so default CI failed as soon as any crate enabled `toolaah-out
 - Require mode: with `pg-tests` on, the harnesses read `TOOLAAH_TEST_PG_URL`, then
   `TOOLAAH_TEST_DB_URL`. Unset/empty, an invalid URL or a failed connect fails the test. Nothing
   prints `SKIP`, and no URL is printed.
-- `factory/checks.sh` (CI of record): after `cargo test --workspace --locked`, `_pg_tests` fails if
-  `TOOLAAH_TEST_PG_URL` is unset/empty or its host:port does not accept a TCP connection, exports
-  `TOOLAAH_TEST_DB_URL` as the same value, then runs
-  `cargo test -p toolaah-outbox --locked --features pg-tests`. It never echoes either URL.
 - `.github/workflows/ci.yml`: the `rust` matrix job is unchanged; a Linux-only `rust-pg` job runs
   the same suite on a trust-auth `postgres:16` service with a preflight step. Actions billing is
   broken, so a green `rust-pg` run is not required evidence.
@@ -34,8 +30,10 @@ a. **Other crates' PG tests still skip.** `toolaah-alloc`, `-asks`, `-core-bin`,
    and others read only `TOOLAAH_TEST_DB_URL` and skip when it is unset; their `tests/pg` targets
    still build in the default workspace run. Out of scope for CR-078; a follow-up CR can move them
    to `pg-tests` and the URL alias.
-b. **`checks.sh` preflight is TCP only.** No `pg_isready`/`psql` is installed on prediator, so the
-   preflight checks that the URL's host:port accepts a connection. Auth or database errors then
-   fail inside the tests (require mode), so they still fail `checks.sh`.
+b. **`factory/checks.sh` does not run the pg-tests yet.** Ruling-0108 asked `checks.sh` (CI of
+   record) to preflight `TOOLAAH_TEST_PG_URL` and then run
+   `cargo test -p toolaah-outbox --locked --features pg-tests`. `factory/checks.sh` is a protected
+   path, so the factory gate fails any branch that edits it; this branch leaves it unchanged. A
+   human has to add that step on main.
 c. **No Windows PG run.** `windows.log` covers run (a) only, through WSL2 (no Rust toolchain on the
    Windows host); there is no Windows PG job by design.

@@ -4,10 +4,8 @@
 # Run: bash evidence/CR-078/run.sh <linux|windows> [worktree] 2>&1 | tee evidence/CR-078/<run>.log
 # Windows: from PowerShell, wsl -- bash -l <worktree>/evidence/CR-078/run.sh windows <worktree>
 #
-# linux runs (a), (b), (c) and (d); windows runs (a) only (there is no Windows PG job).
+# linux runs (a), (b) and (c); windows runs (a) only (there is no Windows PG job).
 # (b) starts a throwaway trust-auth postgres:16 container on 127.0.0.1:$CR078_PG_PORT (no password).
-# (d) runs the factory/checks.sh pg-tests step against the local test PG (URL from the untracked
-# file; never printed).
 set -uo pipefail
 
 RUN=${1:?linux or windows}
@@ -72,26 +70,14 @@ if [ "$RUN" = linux ]; then
     echo "exit: $status"
     [ "$status" -eq 0 ] || rc=1
   done
+  echo "\$ TOOLAAH_TEST_PG_URL= cargo test -p toolaah-outbox --locked --features pg-tests --test raw_sql_constraints   # TOOLAAH_TEST_DB_URL fallback"
+  out=$(TOOLAAH_TEST_PG_URL= cargo test -p toolaah-outbox --locked --features pg-tests --test raw_sql_constraints 2>&1)
+  status=$?
+  grep -E '^test result|panicked' <<<"$out" | sed -E 's/ \(.*//'
+  echo "exit: $status"
+  [ "$status" -eq 0 ] || rc=1
   docker rm -f "$name" >/dev/null
   unset TOOLAAH_TEST_PG_URL TOOLAAH_TEST_DB_URL
-
-  echo
-  echo "== (d) factory/checks.sh pg-tests step (_pg_tests) with the local test PG"
-  stub='_nfr_or_shared() { "$@"; }'
-  for case in unset unreachable local; do
-    case $case in
-      unset) url= ;;
-      unreachable) url=postgres://postgres@127.0.0.1:1/postgres ;;
-      local) url="$(tr -d '\r\n' < /home/dipen/.config/toolaah/test-pg-url)" ;;
-    esac
-    echo "\$ _pg_tests   # TOOLAAH_TEST_PG_URL: $case"
-    out=$(TOOLAAH_TEST_PG_URL="$url" bash -c "set -euo pipefail; $stub; source <(sed -n '/^_pg_tests()/,/^}/p' factory/checks.sh); _pg_tests" 2>&1)
-    status=$?
-    grep -E '^pg-tests:|Running|^test result|panicked' <<<"$out" | sed -E 's/ \(.*//'
-    echo "exit: $status"
-    if [ "$case" = local ]; then [ "$status" -eq 0 ] || rc=1; else [ "$status" -ne 0 ] || rc=1; fi
-    if [ -n "$url" ] && grep -qF "$url" <<<"$out"; then echo "URL ECHOED"; rc=1; fi
-  done
 fi
 echo
 echo "result: $([ "$rc" -eq 0 ] && echo ok || echo FAILED)"
