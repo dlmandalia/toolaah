@@ -347,8 +347,19 @@ t_uninstall() {
   check "purge --dry-run prints down -v" has_out '^DRY-RUN: docker compose .* down -v$'
   check "purge --dry-run removes nothing" bash -c "test -f '$D/compose.yaml' && test -d '$D/secrets'"
   check "purge --dry-run keeps the volume" volume_exists
+  # Entry names holding a newline must be removed whole, never split into secrets or backups.
+  local odd odds=($'x\nsecrets' $'x\nbackups' $'a\nb')
+  for odd in "${odds[@]}"; do : >"$D/$odd"; done
+  run uninstall --dry-run "${O[@]}"
+  check "uninstall --dry-run exit 0 (got $rc)" rc_is 0
+  for odd in "${odds[@]}"; do
+    check "uninstall --dry-run keeps ${odd/$'\n'/\\n}" test -f "$D/$odd"
+  done
   run uninstall "${O[@]}"
   check "uninstall exit 0 (got $rc): $err" rc_is 0
+  for odd in "${odds[@]}"; do
+    check "uninstall removed ${odd/$'\n'/\\n}" absent "$D/$odd"
+  done
   check "volume kept" volume_exists
   check "marker kept" marker_is keep-me
   check "no container left" bash -c "[[ -z \$(docker ps -aq --filter 'label=com.docker.compose.project=$P') ]]"
@@ -462,6 +473,16 @@ t_refuse() {
   for p in other toolaah-Bad 'toolaah;rm' 'toolaah x' ''; do
     run install --dry-run --install-dir "$work/toolaah-pkgtest-refuse" --compose-file "$c" --project "$p"
     check "project '$p': exit 2 (got $rc)" rc_is 2
+  done
+  # The refusal shows the --project value with its control characters removed.
+  local shown
+  for p in $'toolaah\e[2J' $'toolaah\a' $'toolaah\rFAKE' $'toolaah\nINJECTED'; do
+    shown=$(printf '%s' "$p" | LC_ALL=C tr -d '[:cntrl:]')
+    run install --dry-run --install-dir "$work/toolaah-pkgtest-refuse" --compose-file "$c" --project "$p"
+    check "project '$shown' (control chars): exit 2 (got $rc)" rc_is 2
+    check "project '$shown': no control byte on stderr" not bash -c "tr -d '\n' <'$cap/$n.err' | LC_ALL=C grep -q '[[:cntrl:]]'"
+    check "project '$shown': stderr has 2 lines" test "$(wc -l <"$cap/$n.err")" = 2
+    check "project '$shown': FAIL line shows ($shown)" grep -qF -- "($shown)" <<<"$(head -n 1 "$cap/$n.err")"
   done
   check "bad project: nothing created" absent "$work/toolaah-pkgtest-refuse"
   run bogus --install-dir "$work/toolaah-pkgtest-refuse"
