@@ -25,6 +25,9 @@ use toolaah_types::{CommodityId, EventSeq, Money, PartyId, Qty, Version};
 /// concurrent runs; same key as the other raw-SQL harnesses.
 const APPLY_LOCK: &str = "select pg_advisory_lock(hashtext('toolaah_rsc_apply'))";
 const APPLY_UNLOCK: &str = "select pg_advisory_unlock(hashtext('toolaah_rsc_apply'))";
+/// Serialises the schema drops: one `DROP SCHEMA … CASCADE` locks every object of the schema, and
+/// a dozen at once overflow the shared lock table (53200 out of shared memory).
+const DROP_LOCK: &str = "select pg_advisory_lock(hashtext('toolaah_rsc_drop'))";
 
 /// Test-only: the claim row the fence reads (`attempt_id` 1).
 pub const CLAIM_SEED_SQL: &str = "INSERT INTO msg_claim (key, state, attempt_id, attempts, lease_until) VALUES ($1, 'IN_PROGRESS', 1, 1, now() + interval '1 minute')";
@@ -34,7 +37,7 @@ const FINISH_SQL: &str = "UPDATE msg_claim SET state = 'DONE', http_status = $2:
 /// A fresh schema on the test database with every migration applied, and a pool on it.
 pub struct TestDb {
     pub pool: PgPool,
-    schema: String,
+    pub schema: String,
     base: PgConnectOptions,
     seed: Arc<Mutex<Option<String>>>,
     pub ledger: Arc<RecordingLedger>,
@@ -46,6 +49,8 @@ impl TestDb {
     pub async fn drop_schema(self) {
         self.pool.close().await;
         let mut c = PgConnection::connect_with(&self.base).await.unwrap();
+        // The session lock is released when `c` closes.
+        sqlx::raw_sql(DROP_LOCK).execute(&mut c).await.unwrap();
         sqlx::raw_sql(AssertSqlSafe(format!(
             "DROP SCHEMA IF EXISTS {} CASCADE",
             self.schema
@@ -53,6 +58,7 @@ impl TestDb {
         .execute(&mut c)
         .await
         .unwrap();
+        c.close().await.unwrap();
     }
 
     /// `sql` commits on its own connection right before the next step 6 net INSERT runs, i.e.

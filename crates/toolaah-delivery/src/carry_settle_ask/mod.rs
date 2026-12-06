@@ -10,8 +10,9 @@
 //!   OPEN ask (one per trade, index from 0210) and inserts the M22 `wa_reply` outbox row only when it
 //!   inserted the ask. It never stamps `closed_short_at`, never writes a note or an event, and never
 //!   commits.
-//! - [`expire_carry_settle_ask_on_fill`] is the only EXPIRED writer for this kind; every other
-//!   ask-expiry statement must carry [`ASK_EXPIRY_EXCLUDE_CARRY_SETTLE`] (txn.md §3 M2).
+//! - [`expire_carry_settle_ask_on_fill`] is the only per-trade EXPIRED writer for this kind; every
+//!   other ask-expiry statement must carry [`ASK_EXPIRY_EXCLUDE_CARRY_SETTLE`] (txn.md §3 M2,
+//!   CR-063), so neither a `carry_settle` nor a `net_fix` ask expires by age.
 //! - [`CarrySettlePicks::settle`] and [`CarrySettlePicks::carry`] run the pick in the txn.md §2
 //!   order and refuse with [`ShortPickError::Refused`] (2030 `SHORT_PICK_REFUSED`, 409) with zero
 //!   writes. A same-key replay is the stored NFR-17 200. The settle stamp is the CR-034 call and the

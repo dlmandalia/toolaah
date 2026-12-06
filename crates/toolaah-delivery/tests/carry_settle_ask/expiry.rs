@@ -21,7 +21,7 @@ fn carry_settle_ask_expire_on_fill_sql_exact() {
 fn carry_settle_ask_expiry_exclusion_const_exact() {
     assert_eq!(
         ASK_EXPIRY_EXCLUDE_CARRY_SETTLE,
-        "AND kind <> 'carry_settle'"
+        "AND kind NOT IN ('carry_settle','net_fix')"
     );
 }
 

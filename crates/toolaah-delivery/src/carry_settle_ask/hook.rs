@@ -35,9 +35,10 @@ pub const ASK_OUTBOX_SQL: &str = "INSERT INTO outbox (kind, payload) SELECT 'wa_
 /// writer for `carry_settle`; the delivery path runs it at the `ask` slot when `pending <= 0`.
 pub const EXPIRE_CARRY_SETTLE_ASK_ON_FILL_SQL: &str = "UPDATE ask SET state = 'EXPIRED', version = version + 1, updated_at = now() WHERE kind = 'carry_settle' AND payload->>'trade_id' = $1 AND state = 'OPEN'";
 
-/// Required on every other ask-expiry statement (txn.md §3 M2): a `carry_settle` ask never expires
-/// by age, only by [`expire_carry_settle_ask_on_fill`].
-pub const ASK_EXPIRY_EXCLUDE_CARRY_SETTLE: &str = "AND kind <> 'carry_settle'";
+/// Required on every other ask-expiry statement (txn.md §3 M2; CR-063): neither a `carry_settle`
+/// nor a `net_fix` ask expires by age. A `carry_settle` ask expires only by
+/// [`expire_carry_settle_ask_on_fill`] or the net fill writer (`NET_ASK_EXPIRE_SQL`).
+pub const ASK_EXPIRY_EXCLUDE_CARRY_SETTLE: &str = "AND kind NOT IN ('carry_settle','net_fix')";
 
 /// `Q-` + at least 3 zero-padded digits, as `toolaah_asks::format_q_no`.
 pub fn format_q_no(n: u64) -> String {

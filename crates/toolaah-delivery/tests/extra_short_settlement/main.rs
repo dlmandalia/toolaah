@@ -14,6 +14,8 @@ use toolaah_types::{Money, Qty, TradeId, Version};
 
 const MIGRATION_0212: &str =
     include_str!("../../../../contracts/sql/0212_extra_short_settlement_event.sql");
+const MIGRATION_0218: &str =
+    include_str!("../../../../contracts/sql/0218_extra_short_settlement_q2_net.sql");
 
 const AT: UtcTime = UtcTime::from_unix_micros(1_764_000_000_000_000);
 
@@ -139,4 +141,51 @@ fn extra_short_settlement_carry_fwd_rejects_non_positive_qty() {
         Qty::from_e4(0),
     );
     assert_eq!(r.unwrap_err().code, ErrorCode::Validation);
+}
+
+#[test]
+fn extra_short_settlement_0218_replaces_guard_with_net_q2() {
+    assert_eq!(
+        MIGRATION_0218
+            .matches("CREATE OR REPLACE FUNCTION event_extra_short_settlement_guard()")
+            .count(),
+        1
+    );
+    for lit in [
+        "net_kind = 'NET_EXTRA'",
+        "status = 'ISSUED'",
+        "toolaah:fr162_net_extra_billed_fields",
+        "toolaah:fr162_net_extra_billed_line",
+        "SECURITY DEFINER SET search_path FROM CURRENT",
+    ] {
+        assert!(MIGRATION_0218.contains(lit), "0218 lacks {lit}");
+    }
+}
+
+#[test]
+fn extra_short_settlement_0218_keeps_0212_messages() {
+    for lit in [
+        "toolaah:fr162_object",
+        "toolaah:fr162_kind",
+        "toolaah:fr162_extra_billed_fields",
+        "toolaah:fr162_extra_billed_line",
+        "toolaah:fr162_short_price_diff_fields",
+        "toolaah:fr162_short_carry_fwd_fields",
+    ] {
+        assert!(MIGRATION_0218.contains(lit), "0218 lacks {lit}");
+    }
+    // The 0212 RAISE lines are carried over unchanged.
+    for line in MIGRATION_0212
+        .lines()
+        .filter(|l| l.trim_start().starts_with("RAISE EXCEPTION"))
+    {
+        assert!(MIGRATION_0218.contains(line), "0218 lacks {line}");
+    }
+}
+
+#[test]
+fn extra_short_settlement_0218_leaves_trigger_and_index() {
+    for lit in ["CREATE TRIGGER", "DROP TRIGGER", "CREATE INDEX"] {
+        assert!(!MIGRATION_0218.contains(lit), "0218 has {lit}");
+    }
 }
