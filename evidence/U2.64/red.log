@@ -1,0 +1,27 @@
+note: tests committed first (347ca54); src/net_settle_note, src/net_invoice_link and src/net_col_t moved out of the tree for this run
+run: red
+date: 2026-12-06T12:04:04Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+rust: rustc 1.100.0 (0ef1bc386 2026-11-09)
+checkout: 347ca54 (factory/298-u2-64-m38-net), /home/dipen/toolaah-wt/298-u2-64-m38-net
+
+$ cargo test --locked -p toolaah-notes -- net_settle_note
+error[E0432]: unresolved import `toolaah_notes::net_settle_note`
+error[E0432]: unresolved import `toolaah_notes::net_settle_note`
+error[E0433]: cannot find `net_settle_note` in `toolaah_notes`
+error: could not compile `toolaah-notes` (test "net_settle_note") due to 3 previous errors
+exit=101
+
+$ cargo test --locked -p toolaah-docs --test net_invoice_link
+error[E0432]: unresolved import `toolaah_docs::net_invoice_link`
+error[E0433]: cannot find `net_invoice_link` in `toolaah_docs`
+error: could not compile `toolaah-docs` (test "net_invoice_link") due to 2 previous errors
+exit=101
+
+$ cargo test --locked -p toolaah-sheet --test net_col_t
+error[E0432]: unresolved import `toolaah_sheet::net_col_t`
+error: could not compile `toolaah-sheet` (test "net_col_t") due to 1 previous error
+exit=101
+
+$ grep -rn "UPDATE trade" crates/toolaah-notes/src/net_settle_note
+(no output)
