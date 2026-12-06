@@ -238,6 +238,70 @@ mod wire_invoice {
     }
 
     #[tokio::test]
+    async fn wire_invoice_amount_overflow_and_line_target_are_500_internal_without_leak() {
+        let mut overflow = MockApi::new();
+        overflow
+            .expect_ingest()
+            .times(1)
+            .returning(|_| ready!(Err(InvoiceError::AmountOverflow)));
+        overflow
+            .expect_first_current()
+            .times(1)
+            .returning(|_, _, _| ready!(Err(InvoiceError::AmountOverflow)));
+        no_calls!(overflow: expect_confirm, expect_token_pair, expect_bind_prompt);
+        let mut line = MockApi::new();
+        line.expect_ingest()
+            .times(1)
+            .returning(|_| ready!(Err(InvoiceError::LineTarget)));
+        line.expect_first_current()
+            .times(1)
+            .returning(|_, _, _| ready!(Err(InvoiceError::LineTarget)));
+        no_calls!(line: expect_confirm, expect_token_pair, expect_bind_prompt);
+        let leaks = [
+            "overflow",
+            "non-positive",
+            "AmountOverflow",
+            "LineTarget",
+            "trade_id",
+            "net_id",
+            "amount kind",
+        ];
+
+        for (variant, api) in [("AmountOverflow", overflow), ("LineTarget", line)] {
+            let app = app!(api);
+            let ingest = json!({
+                "issuer_id": 4,
+                "invoice_no": "1043",
+                "payload": {"net_paise": 100},
+                "actor": wa_actor!(),
+            });
+            let current = json!({"expected_version": 1, "actor": ui_actor!()});
+            for (path, req, headers) in [
+                ("/v1/invoices", ingest, &BRIDGE[..]),
+                ("/v1/invoices/83/current", current, &[][..]),
+            ] {
+                let (status, body) = post!(app, path, req, headers.iter().copied());
+                assert_eq!(
+                    status,
+                    StatusCode::INTERNAL_SERVER_ERROR,
+                    "{variant} on {path}"
+                );
+                assert_eq!(body["code"], "INTERNAL", "{variant} on {path}");
+                assert_eq!(body["code_num"], 9001, "{variant} on {path}");
+                assert_eq!(body["status"], 500, "{variant} on {path}");
+                assert!(body["detail"].is_string(), "{variant} on {path}");
+                let text = body.to_string();
+                for leak in leaks {
+                    assert!(
+                        !text.contains(leak),
+                        "{variant} on {path} leaks {leak:?}: {text}"
+                    );
+                }
+            }
+        }
+    }
+
+    #[tokio::test]
     async fn wire_invoice_stale_token_is_2023_with_no_write() {
         let mut api = MockApi::new();
         api.expect_token_pair()
