@@ -17,6 +17,7 @@ export {
   parseReceivedBars,
   rowErrors,
   toQtyValue,
+  toTradeId,
   type DupState,
   type EntryRow,
   type ParseReceivedResult,

@@ -1,10 +1,18 @@
-/** Pure helpers for the Receipts screen: bar no. as text, exact `Qty.value` strings, and the received-bars parser. */
-import type { Qty } from "../../api/gen";
+/** Pure helpers for the Receipts screen: buy trade no., bar no. and brand as text, exact `Qty.value` strings for weight and declared weight, and the received-bars parser. */
+import type { operations, Qty } from "../../api/gen";
 import type { ReceiptsError } from "./errors";
 
 /** Trims outer whitespace only, so leading zeros and inner text stay as typed. */
 export function normaliseBarNo(s: string): string {
   return s.trim();
+}
+
+/** Trims outer whitespace; a whole number of 1 up to `Number.MAX_SAFE_INTEGER` in ASCII digits, else null. */
+export function toTradeId(s: string): number | null {
+  const t = s.trim();
+  if (!/^[0-9]+$/.test(t)) return null;
+  const n = Number(t);
+  return n >= 1 && n <= Number.MAX_SAFE_INTEGER ? n : null;
 }
 
 /** Turns a decimal of up to 4 places into the exact `Qty.value` (x10^4) by string arithmetic. Null when not above 0 or not representable. */
@@ -28,35 +36,64 @@ export function formatQty(q: Qty): string {
 export interface EntryRow {
   barNo: string;
   weight: string;
+  brand: string;
+  declaredWeight: string;
 }
 
 export interface RowErrors {
   barNo?: string;
   weight?: string;
+  brand?: string;
+  declaredWeight?: string;
 }
 
 export function rowErrors(row: EntryRow): RowErrors {
   return {
     ...(normaliseBarNo(row.barNo) === "" ? { barNo: "Bar no. required" } : {}),
     ...(toQtyValue(row.weight) === null ? { weight: "Enter a weight above 0, up to 4 decimals" } : {}),
+    ...(row.brand.trim() === "" ? { brand: "Brand required" } : {}),
+    ...(toQtyValue(row.declaredWeight) === null
+      ? { declaredWeight: "Enter a declared weight above 0, up to 4 decimals" }
+      : {}),
   };
 }
 
-export type BuildBarsResult =
-  | { ok: true; bars: { bar_no: string; weight: Qty }[] }
-  | { ok: false; error: Extract<ReceiptsError, { kind: "VALIDATION" }> };
+type ReceiptBody = operations["createReceipt"]["requestBody"]["content"]["application/json"];
+type ValidationError = Extract<ReceiptsError, { kind: "VALIDATION" }>;
 
-/** Builds the `createReceipt` bars in screen order, or a VALIDATION error naming the bad rows (0-based). */
-export function buildBars(rows: EntryRow[], unitCode: string): BuildBarsResult {
+export type BuildBarsResult =
+  | { ok: true; trade_id: ReceiptBody["trade_id"]; bars: ReceiptBody["bars"] }
+  | { ok: false; error: ValidationError };
+
+/** Builds the `createReceipt` trade and bars in screen order, or a VALIDATION error naming the bad rows (0-based) and fields. The brand is sent as typed. */
+export function buildBars(rows: EntryRow[], unitCode: string, tradeId: string): BuildBarsResult {
   const bad: number[] = [];
-  const bars: { bar_no: string; weight: Qty }[] = [];
+  const fields: ValidationError["fields"] = [];
+  const bars: ReceiptBody["bars"] = [];
+  const trade = toTradeId(tradeId);
+  if (trade === null) fields.push({ row: null, field: "trade_id" });
   rows.forEach((row, i) => {
-    const value = toQtyValue(row.weight);
     const barNo = normaliseBarNo(row.barNo);
-    if (value === null || barNo === "") bad.push(i);
-    else bars.push({ bar_no: barNo, weight: { value, unit_code: unitCode } });
+    const value = toQtyValue(row.weight);
+    const declared = toQtyValue(row.declaredWeight);
+    const before = fields.length;
+    if (barNo === "") fields.push({ row: i, field: "bar_no" });
+    if (value === null) fields.push({ row: i, field: "weight" });
+    if (row.brand.trim() === "") fields.push({ row: i, field: "brand" });
+    if (declared === null) fields.push({ row: i, field: "declared_weight" });
+    if (fields.length > before) bad.push(i);
+    else if (value !== null && declared !== null) {
+      bars.push({
+        bar_no: barNo,
+        weight: { value, unit_code: unitCode },
+        brand: row.brand,
+        declared_weight: { value: declared, unit_code: unitCode },
+      });
+    }
   });
-  return bad.length > 0 ? { ok: false, error: { kind: "VALIDATION", rows: bad } } : { ok: true, bars };
+  return trade === null || bad.length > 0
+    ? { ok: false, error: { kind: "VALIDATION", rows: bad, fields } }
+    : { ok: true, trade_id: trade, bars };
 }
 
 export type DupState =

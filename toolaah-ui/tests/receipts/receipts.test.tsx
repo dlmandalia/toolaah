@@ -553,7 +553,14 @@ describe("receipts screen", () => {
     expect(buildBars([{ barNo: " B-1 ", weight: "2.5", brand: " PAMP", declaredWeight: "2.4999" }], "g", " 9 ")).toEqual({
       ok: true,
       trade_id: 9,
-      bars: [{ bar_no: "B-1", weight: { value: "25000", unit_code: "g" }, brand: " PAMP", declared_weight: { value: "24999", unit_code: "g" } }],
+      bars: [
+        {
+          bar_no: "B-1",
+          weight: { value: "25000", unit_code: "g" },
+          brand: " PAMP",
+          declared_weight: { value: "24999", unit_code: "g" },
+        },
+      ],
     });
   });
 });
