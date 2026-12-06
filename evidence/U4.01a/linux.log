@@ -1,8 +1,8 @@
-date: 2026-12-06T18:09:47Z
+date: 2026-12-06T19:08:59Z
 os: Ubuntu 24.04.4 LTS (WSL2 kernel 6.6.87.2-microsoft-standard-WSL2)
 docker: Docker version 29.1.3, build 29.1.3-0ubuntu3~24.04.2; Docker Compose version 2.40.3+ds1-0ubuntu1~24.04.1
 python: Python 3.12.3
-checkout: 55de7dc (factory/314-cr-077-u4-01a), worktree /home/dipen/toolaah-wt/314-cr-077-u4-01a
+checkout: 591b09c (factory/314-cr-077-u4-01a), worktree /home/dipen/toolaah-wt/314-cr-077-u4-01a
 
 $ bash ops/package/tests/test.sh
 PASS install_ps1_dry_run_no_admin
@@ -35,34 +35,28 @@ $ grep -rnE 'RunAsAdministrator|-Verb|RunAs|\bsudo\b|pkexec|winget|choco|Docker 
 exit=1
 
 # criterion 4: dry run with a filled fixture
-$ grep -o '@[A-Z_]*@' ops/package/tests/fixtures/compose.yaml.in | sort -u
-@DB_PORT@
-@HTTP_PORT@
-@PROJECT@
-exit=0
-
 $ d=$(mktemp -d /tmp/toolaah-pkgtest-ac4.XXXXXX); sed -e s/@PROJECT@/toolaah-x/g -e s/@HTTP_PORT@/58180/g -e s/@DB_PORT@/58132/g ops/package/tests/fixtures/compose.yaml.in > $d/compose.yaml; bash packaging/scripts/install.sh install --dry-run --install-dir /tmp/toolaah-x$$ --compose-file $d/compose.yaml --project toolaah-x; echo "install exit=$?"; ls -d /tmp/toolaah-x$$ || echo "/tmp/toolaah-x$$ does not exist"; rm -rf $d
-install.sh: preflight passed (python3, docker, compose, project toolaah-x, /tmp/toolaah-x2451627, ports 8080 and 5432)
-DRY-RUN: mkdir /tmp/toolaah-x2451627 (mode 700)
-DRY-RUN: copy /tmp/toolaah-pkgtest-ac4.LVV3JO/compose.yaml -> /tmp/toolaah-x2451627/compose.yaml
-DRY-RUN: copy /home/dipen/toolaah-wt/314-cr-077-u4-01a/packaging/scripts/templates/site.toml -> /tmp/toolaah-x2451627/site.toml
-DRY-RUN: check_site.py /tmp/toolaah-x2451627/site.toml
-DRY-RUN: mkdir /tmp/toolaah-x2451627/secrets (mode 700)
+install.sh: preflight passed (python3, docker, compose, project toolaah-x, /tmp/toolaah-x3089352, ports 8080 and 5432)
+DRY-RUN: mkdir /tmp/toolaah-x3089352 (mode 700)
+DRY-RUN: copy /tmp/toolaah-pkgtest-ac4.7QOK34/compose.yaml -> /tmp/toolaah-x3089352/compose.yaml
+DRY-RUN: copy /home/dipen/toolaah-wt/314-cr-077-u4-01a/packaging/scripts/templates/site.toml -> /tmp/toolaah-x3089352/site.toml
+DRY-RUN: check_site.py /tmp/toolaah-x3089352/site.toml
+DRY-RUN: mkdir /tmp/toolaah-x3089352/secrets (mode 700)
 DRY-RUN: write secrets/pg_app_password (mode 600)
 DRY-RUN: write secrets/pg_mon_password (mode 600)
 DRY-RUN: write secrets/pg_repl_password (mode 600)
 DRY-RUN: write secrets/pg_superuser_password (mode 600)
 DRY-RUN: write secrets/core_bridge_token (mode 600)
-install.sh: place these external secret files under /tmp/toolaah-x2451627/secrets/ (mode 600) before start:
+install.sh: place these external secret files under /tmp/toolaah-x3089352/secrets/ (mode 600) before start:
   openai_key
   codex_auth.json
   claude_credentials.json
   sheets_sa.json
   smtp_password
-next: install.sh start --install-dir /tmp/toolaah-x2451627 --project toolaah-x
+next: install.sh start --install-dir /tmp/toolaah-x3089352 --project toolaah-x
 install exit=0
-ls: cannot access '/tmp/toolaah-x2451627': No such file or directory
-/tmp/toolaah-x2451627 does not exist
+ls: cannot access '/tmp/toolaah-x3089352': No such file or directory
+/tmp/toolaah-x3089352 does not exist
 exit=0
 
 # criterion 5
@@ -99,10 +93,16 @@ $ awk '/^## /{s=($0=="## Steps")} s&&/^[0-9]+\. /' packaging/README-INSTALL.md |
 exit=0
 
 # criterion 8
-$ grep -nE '^- \[ \]' packaging/GO-LIVE-CHECKLIST.md
-exit=1
+$ grep -nE 'install|first start|health|backup taken|rollback tested|who to call|PLACEHOLDER' packaging/GO-LIVE-CHECKLIST.md
+4:> Commands are the `packaging/scripts` ones; on Linux run `bash install.sh <command>` instead of
+11:| 1 | **Install** finished | `install.ps1 --compose-file <compose.yaml>` ended with `next: ... start`, and every external credential it listed is in `secrets/` | |
+14:| 4 | **Backup taken** | `backup.ps1` printed `backup: <install dir>/backups/<time>`; write the path here | |
+21:**[PLACEHOLDER for Valmiki: name, phone and hours of the person to call on go-live day, and a
+26:- Do not run `uninstall.ps1 --purge-data`: it deletes the database volume.
+27:- Do not install Docker Desktop or run the scripts as administrator; they do not need it.
+exit=0
 
-# criterion 9
+# criterion 9 (round 2, D3: -e instead of --, so the Linux shell never re-parses)
 $ ls packaging/scripts packaging/scripts/templates; grep -n "wsl -d Ubuntu" packaging/scripts/*.ps1
 packaging/scripts:
 README.md
@@ -118,18 +118,32 @@ uninstall.ps1
 
 packaging/scripts/templates:
 site.toml
-packaging/scripts/backup.ps1:12:wsl -d Ubuntu -- bash $script backup @args
-packaging/scripts/install.ps1:23:wsl -d Ubuntu -- bash $script install @args
-packaging/scripts/rollback.ps1:12:wsl -d Ubuntu -- bash $script rollback @args
-packaging/scripts/start.ps1:12:wsl -d Ubuntu -- bash $script start @args
-packaging/scripts/status.ps1:12:wsl -d Ubuntu -- bash $script status @args
-packaging/scripts/stop.ps1:12:wsl -d Ubuntu -- bash $script stop @args
-packaging/scripts/uninstall.ps1:12:wsl -d Ubuntu -- bash $script uninstall @args
+packaging/scripts/backup.ps1:12:wsl -d Ubuntu -e bash $script backup @args
+packaging/scripts/install.ps1:23:wsl -d Ubuntu -e bash $script install @args
+packaging/scripts/rollback.ps1:12:wsl -d Ubuntu -e bash $script rollback @args
+packaging/scripts/start.ps1:12:wsl -d Ubuntu -e bash $script start @args
+packaging/scripts/status.ps1:12:wsl -d Ubuntu -e bash $script status @args
+packaging/scripts/stop.ps1:12:wsl -d Ubuntu -e bash $script stop @args
+packaging/scripts/uninstall.ps1:12:wsl -d Ubuntu -e bash $script uninstall @args
+exit=0
+
+$ grep -nE '^[^#]*\bwsl(\.exe)? .* -- ' packaging/scripts/*.ps1
+exit=1
+
+# criterion 10
+$ git ls-files evidence/U4.01a
+evidence/U4.01a/defects.md
+evidence/U4.01a/linux.log
+evidence/U4.01a/red.log
+evidence/U4.01a/windows.log
 exit=0
 
 # criterion 11
 $ git diff --name-only origin/main...HEAD; python3 build-start/check_owned_paths.py
+evidence/U4.01a/defects.md
+evidence/U4.01a/linux.log
 evidence/U4.01a/red.log
+evidence/U4.01a/windows.log
 ops/package/tests/fixtures/compose.yaml.in
 ops/package/tests/test.sh
 packaging/GO-LIVE-CHECKLIST.md
