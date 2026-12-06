@@ -1,5 +1,5 @@
-//! SQL text checks for migration 0209 and the report statement, and the row-lock lint over this read
-//! path (data.md §1-5; txn.md §2, §5; R4, R5).
+//! SQL text checks for migration 0209 and the report statement (with the CR-062 net terms), and the
+//! row-lock lint over this read path (data.md §1-5; txn.md §2, §5; R4, R5; 12-delta-v061-api.md §7).
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -86,7 +86,9 @@ fn pending_delivery_report_sql_grouping_sets_and_predicate() {
         assert!(sql.contains(set), "{set}");
     }
     assert!(sql.contains("from trade t join trade_delivery_v d on d.trade_id = t.id"));
-    assert!(sql.contains("where not t.void and not d.closed_short and d.pending > 0"));
+    assert!(sql.contains(
+        "where not t.void and not d.closed_short and (d.pending > 0 or l.trade_id is not null)"
+    ));
     assert!(sql.contains("and ($1::bigint is null or t.counterparty_id = $1)"));
     assert_eq!(sql.matches("$1").count(), 2);
     assert!(!sql.contains(';'), "one statement, no terminator");
@@ -96,7 +98,8 @@ fn pending_delivery_report_sql_grouping_sets_and_predicate() {
 fn pending_delivery_report_sql_m1_least_and_no_date_filter() {
     let sql = code(REPORT_SQL);
     assert!(sql.contains(
-        "coalesce(sum(d.pending) filter (where t.trade_type = 'incomplete'), 0)::bigint as incomplete_qty"
+        "coalesce(sum(case when l.trade_id is null then d.pending else coalesce(a.alloc_e4, 0) end) \
+         filter (where t.trade_type = 'incomplete'), 0)::bigint as incomplete_qty"
     ));
     assert!(sql.contains("coalesce(sum(least(d.delivered_qty, t.qty)), 0)::bigint as delivered"));
     assert!(sql.contains("bool_or(d.short_awaiting_decision)"));
@@ -112,6 +115,38 @@ fn pending_delivery_report_sql_m1_least_and_no_date_filter() {
     ] {
         assert!(!sql.contains(banned), "{banned}");
     }
+}
+
+#[test]
+fn pending_delivery_cr062_net_terms() {
+    let sql = code(REPORT_SQL);
+    // Live-net membership and alloc shares, each pre-aggregated per trade_id and joined (G-61-1).
+    assert!(sql.contains(
+        "left join ( select m.trade_id from delivery_net_trade m join delivery_net n on n.id = m.net_id \
+         where n.status in ('await_pick', 'carried', 'price_diff_await_fix') group by m.trade_id ) l \
+         on l.trade_id = t.id"
+    ));
+    assert!(sql.contains(
+        "left join ( select trade_id, sum(alloc_e4)::bigint as alloc_e4 from delivery_net_alloc_v \
+         group by trade_id ) a on a.trade_id = t.id"
+    ));
+    // Per-trade pending and netted (api.md §7): live members by alloc share, others by the view.
+    assert!(sql.contains(
+        "coalesce(sum(case when l.trade_id is null then d.pending else coalesce(a.alloc_e4, 0) end), \
+         0)::bigint as pending"
+    ));
+    assert!(sql.contains(
+        "coalesce(sum(case when l.trade_id is null then t.qty - least(d.delivered_qty, t.qty) - d.pending \
+         else greatest(t.qty - d.delivered_qty, 0) - coalesce(a.alloc_e4, 0) end), 0)::bigint as netted"
+    ));
+    // No correlated subquery per trade, and no clamp on netted.
+    assert!(!sql.contains("exists"));
+    assert_eq!(
+        sql.matches("(select").count() + sql.matches("( select").count(),
+        2
+    );
+    assert_eq!(sql.matches("greatest(").count(), 1);
+    assert!(!REPORT_SQL.contains(';'), "one statement, no terminator");
 }
 
 #[test]

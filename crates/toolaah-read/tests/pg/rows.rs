@@ -107,6 +107,7 @@ async fn plain(pool: &PgPool, party: Option<i64>) -> Vec<GroupRow> {
             promised_date: None,
             booked: r.get("booked"),
             delivered: r.get("delivered"),
+            netted: r.get("netted"),
             pending: r.get("pending"),
             incomplete_qty: r.get("incomplete_qty"),
             short_awaiting_decision: r.get("short_awaiting_decision"),
