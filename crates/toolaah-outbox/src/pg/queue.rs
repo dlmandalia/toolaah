@@ -9,7 +9,7 @@ use toolaah_clock::UtcTime;
 use toolaah_ports::{Error, Param, Tx};
 use toolaah_types::OutboxId;
 
-use super::error::{internal, map, micros, not_found};
+use super::error::{internal, map, micros, not_found, validation};
 use crate::queue::{ClaimedRow, OutboxStore};
 
 /// 0012: outbox statements use `lock_timeout = 1 s`.
@@ -20,11 +20,14 @@ const INSERT: &str = "INSERT INTO outbox (kind, payload, due_at) \
      VALUES ($1, $2::jsonb, now() + $3 * interval '1 microsecond') RETURNING id";
 
 /// Claimable rows (due `NEW`, or `CLAIMED` with an expired lease) that `outbox_v4_gated_claim` would
-/// accept as `CLAIMED`, oldest `due_at` first, ties by id, skipping rows locked elsewhere.
+/// accept as `CLAIMED`, oldest `due_at` first, ties by id, skipping rows locked elsewhere. `$3` is
+/// the store's kind set as a bound `text[]` (NULL for an unscoped store); the kind filter sits in
+/// `picked`'s `WHERE`, so other kinds' rows are never locked, changed or counted against `$1`.
 const CLAIM: &str = "WITH picked AS (\
      SELECT id FROM outbox \
      WHERE ((state = 'NEW' AND due_at <= now()) OR (state = 'CLAIMED' AND claim_until <= now())) \
      AND (dest_class IS NULL OR dest_class IN ('lks_group', 'internal') OR gate_version IS NOT NULL) \
+     AND ($3::text[] IS NULL OR kind = ANY($3::text[])) \
      ORDER BY due_at, id LIMIT $1 FOR UPDATE SKIP LOCKED) \
      UPDATE outbox o SET state = 'CLAIMED', claim_until = now() + $2 * interval '1 microsecond' \
      FROM picked WHERE o.id = picked.id \
@@ -45,8 +48,10 @@ const DEAD: &str =
 const RETRY: &str = "UPDATE outbox SET state = 'NEW', attempts = $2, \
      due_at = now() + $3 * interval '1 microsecond', claim_until = NULL WHERE id = $1";
 
+/// Earliest future `NEW` `due_at`; `$1` is the kind set as in `CLAIM` (NULL: every kind).
 const NEXT_DUE: &str = "SELECT (extract(epoch FROM min(due_at)) * 1000000)::bigint \
-     FROM outbox WHERE state = 'NEW' AND due_at > now()";
+     FROM outbox WHERE state = 'NEW' AND due_at > now() \
+     AND ($1::text[] IS NULL OR kind = ANY($1::text[]))";
 
 /// The ten `outbox.kind` strings of 0012 as `&'static str`; any other stored value is `INTERNAL`.
 fn kind(stored: &str) -> Result<&'static str, Error> {
@@ -72,15 +77,38 @@ fn attempts(stored: i32) -> Result<u32, Error> {
 /// `OutboxStore` (queue/store.rs) on Postgres over the `PgDb::outbox()` pool. `insert` and
 /// `mark_done` run in the caller's `Tx`; `claim`, `complete`, `fail` and `next_due` each run in their
 /// own txn with `lock_timeout` 1 s (0012) and lock only `outbox`.
+///
+/// An unscoped store (`new`) claims and wakes for every kind. A scoped store (`for_kinds`) claims
+/// and wakes only for its kinds: `claim` and `next_due` bind the set as one `text[]` and filter in
+/// SQL. `insert`, `complete`, `fail` and `mark_done` are never kind-filtered.
 #[derive(Clone, Debug)]
 pub struct PgOutboxStore {
     pool: PgPool,
+    /// `None`: unscoped.
+    kinds: Option<Vec<&'static str>>,
 }
 
 impl PgOutboxStore {
-    /// Store over `pool`, the pool `PgDb::outbox()` returns.
+    /// Unscoped store over `pool`, the pool `PgDb::outbox()` returns: claims every kind.
     pub fn new(pool: PgPool) -> PgOutboxStore {
-        PgOutboxStore { pool }
+        PgOutboxStore { pool, kinds: None }
+    }
+
+    /// Store over `pool` that claims and wakes only for `kinds`, each one of the ten 0012 kinds;
+    /// duplicates have no effect. An empty set or any other string is `VALIDATION` on `kinds`.
+    pub fn for_kinds(pool: PgPool, kinds: &[&str]) -> Result<PgOutboxStore, Error> {
+        let refuse = || validation("kinds", "kinds must be a non-empty set of outbox kinds");
+        if kinds.is_empty() {
+            return Err(refuse());
+        }
+        let kinds = kinds
+            .iter()
+            .map(|k| kind(k).map_err(|_| refuse()))
+            .collect::<Result<Vec<_>, _>>()?;
+        Ok(PgOutboxStore {
+            pool,
+            kinds: Some(kinds),
+        })
     }
 
     /// BEGIN on the pool, then `SET LOCAL lock_timeout = '1s'`. Dropping the txn rolls back.
@@ -131,6 +159,7 @@ impl OutboxStore for PgOutboxStore {
         let rows: Vec<(i64, String, String, i32, i64)> = sqlx::query_as(CLAIM)
             .bind(limit)
             .bind(lease)
+            .bind(&self.kinds)
             .fetch_all(&mut *tx)
             .await
             .map_err(map)?;
@@ -213,6 +242,7 @@ impl OutboxStore for PgOutboxStore {
     async fn next_due(&self) -> Result<Option<UtcTime>, Error> {
         let mut tx = self.begin().await?;
         let due: Option<i64> = sqlx::query_scalar(NEXT_DUE)
+            .bind(&self.kinds)
             .fetch_one(&mut *tx)
             .await
             .map_err(map)?;

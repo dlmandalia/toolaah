@@ -4021,6 +4021,7 @@ dependencies = [
  "tokio",
  "toolaah-clock",
  "toolaah-delivery",
+ "toolaah-outbox",
  "toolaah-ports",
  "toolaah-types",
 ]

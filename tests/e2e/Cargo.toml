@@ -22,3 +22,5 @@ async-trait = { workspace = true }
 toolaah-delivery = { path = "../../crates/toolaah-delivery" }
 toolaah-ports = { workspace = true }
 toolaah-types = { workspace = true }
+# CR-070 holdout (tests/e2e/cr_070_kind_claim): kind-scoped PgOutboxStore.
+toolaah-outbox = { workspace = true, features = ["postgres"] }

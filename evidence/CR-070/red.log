@@ -1,0 +1,30 @@
+command: cargo test -p toolaah-outbox --features postgres --test pg -- kinds
+timestamp: 2026-12-06T05:13:10Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64
+state: tests written; PgOutboxStore::for_kinds stubbed as Ok(unscoped store) (stub not committed)
+db: TOOLAAH_TEST_DB_URL=postgres://toolaah_app@127.0.0.1:55432/toolaah_test (password from git-ignored tests/.secrets, not shown)
+
+test kinds::pg_for_kinds_refuses_empty_and_unknown_sets ... FAILED
+test kinds::pg_scoped_expired_lease_reclaimed_only_by_owner ... FAILED
+test kinds::pg_scoped_limit_counts_only_own_kinds ... FAILED
+test kinds::pg_scoped_stores_claim_only_their_kinds_holding_unaffected ... FAILED
+test kinds::pg_scoped_next_due_ignores_other_kinds ... FAILED
+test kinds::pg_scoped_lease_overflow_is_internal_and_claims_nothing ... ok
+test kinds::pg_scoped_gated_null_version_row_is_skipped_batch_goes_on ... ok
+test kinds::pg_scoped_complete_and_fail_are_not_kind_filtered ... ok
+test kinds::pg_scoped_concurrent_claims_never_cross ... FAILED
+failures:
+thread 'kinds::pg_for_kinds_refuses_empty_and_unknown_sets' (3192184) panicked at crates/toolaah-outbox/tests/pg/main.rs:361:17:
+thread 'kinds::pg_scoped_expired_lease_reclaimed_only_by_owner' (3192187) panicked at crates/toolaah-outbox/tests/pg/kinds.rs:204:5:
+thread 'kinds::pg_scoped_limit_counts_only_own_kinds' (3192190) panicked at crates/toolaah-outbox/tests/pg/kinds.rs:187:5:
+thread 'kinds::pg_scoped_stores_claim_only_their_kinds_holding_unaffected' (3192192) panicked at crates/toolaah-outbox/tests/pg/kinds.rs:100:5:
+thread 'kinds::pg_scoped_next_due_ignores_other_kinds' (3192191) panicked at crates/toolaah-outbox/tests/pg/kinds.rs:295:5:
+thread 'kinds::pg_scoped_concurrent_claims_never_cross' (3192186) panicked at crates/toolaah-outbox/tests/pg/kinds.rs:159:5:
+failures:
+    kinds::pg_for_kinds_refuses_empty_and_unknown_sets
+    kinds::pg_scoped_concurrent_claims_never_cross
+    kinds::pg_scoped_expired_lease_reclaimed_only_by_owner
+    kinds::pg_scoped_limit_counts_only_own_kinds
+    kinds::pg_scoped_next_due_ignores_other_kinds
+    kinds::pg_scoped_stores_claim_only_their_kinds_holding_unaffected
+test result: FAILED. 3 passed; 6 failed; 0 ignored; 0 measured; 53 filtered out; finished in 1.26s
