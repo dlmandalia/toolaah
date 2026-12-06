@@ -7,9 +7,10 @@
 //! [`KG`]; HTTP qty fields are those integers as JSON strings and WA lines
 //! use 4 decimals (U2.55 render).
 //!
-//! The tests need the compose stack and are `#[ignore]`d under a plain
-//! `cargo test`. Run them with the stack up:
-//! `docker compose -f compose.test.yml up -d --wait` then
+//! The tests need the compose stack, and every one needs the report route or
+//! the WA path that CR-073 (#619) wires, so each is `#[ignore]`d with that CR
+//! until it re-enables them (evidence/U3.31/defects.md). Run them with the
+//! stack up: `docker compose -f compose.test.yml up -d --wait` then
 //! `cargo test -p toolaah-e2e pending_delivery:: -- --ignored`.
 
 use std::net::SocketAddr;
@@ -361,7 +362,7 @@ fn expect_no_data(reply: &str, names: &[&str], what: &str) -> R<()> {
 // ---------------------------------------------------------------- R7, R8
 
 #[test]
-#[ignore = "needs `docker compose -f compose.test.yml up -d --wait` first"]
+#[ignore = "CR-073 #619: report route + WA wiring"]
 fn r7_date_params_in_query_are_400_2026() -> R<()> {
     let ctx = setup()?;
     for p in DATE_PARAMS {
@@ -378,7 +379,7 @@ fn r7_date_params_in_query_are_400_2026() -> R<()> {
 }
 
 #[test]
-#[ignore = "needs `docker compose -f compose.test.yml up -d --wait` first"]
+#[ignore = "CR-073 #619: report route + WA wiring"]
 fn r7_date_param_in_header_and_body_are_400_2026() -> R<()> {
     let ctx = setup()?;
     let resp = report(&ctx.core, "", &[("as_of", "2026-12-01".to_string())], None)?;
@@ -389,7 +390,7 @@ fn r7_date_param_in_header_and_body_are_400_2026() -> R<()> {
 }
 
 #[test]
-#[ignore = "needs `docker compose -f compose.test.yml up -d --wait` first"]
+#[ignore = "CR-073 #619: report route + WA wiring"]
 fn r8_party_params_are_400_2026_with_no_b_data() -> R<()> {
     let ctx = setup()?;
     let p = parties(&ctx.core)?;
@@ -406,7 +407,7 @@ fn r8_party_params_are_400_2026_with_no_b_data() -> R<()> {
 // ---------------------------------------------------------------- R15
 
 #[test]
-#[ignore = "needs `docker compose -f compose.test.yml up -d --wait` first"]
+#[ignore = "CR-073 #619: report route + WA wiring"]
 fn r15_wa_free_text_gets_help_not_400() -> R<()> {
     let ctx = setup()?;
     let p = parties(&ctx.core)?;
@@ -419,7 +420,7 @@ fn r15_wa_free_text_gets_help_not_400() -> R<()> {
 }
 
 #[test]
-#[ignore = "needs `docker compose -f compose.test.yml up -d --wait` first"]
+#[ignore = "CR-073 #619: report route + WA wiring"]
 fn r15_wa_each_accepted_token_gets_a_report() -> R<()> {
     let ctx = setup()?;
     let p = parties(&ctx.core)?;
@@ -434,7 +435,7 @@ fn r15_wa_each_accepted_token_gets_a_report() -> R<()> {
 // ---------------------------------------------------------------- R9-R11b
 
 #[test]
-#[ignore = "needs `docker compose -f compose.test.yml up -d --wait` first"]
+#[ignore = "CR-073 #619: report route + WA wiring"]
 fn r9_wa_own_number_gets_own_party_only() -> R<()> {
     let ctx = setup()?;
     let p = parties(&ctx.core)?;
@@ -444,7 +445,7 @@ fn r9_wa_own_number_gets_own_party_only() -> R<()> {
 }
 
 #[test]
-#[ignore = "needs `docker compose -f compose.test.yml up -d --wait` first"]
+#[ignore = "CR-073 #619: report route + WA wiring"]
 fn r10_wa_number_of_two_parties_is_2027() -> R<()> {
     let ctx = setup()?;
     let p = parties(&ctx.core)?;
@@ -459,7 +460,7 @@ fn r10_wa_number_of_two_parties_is_2027() -> R<()> {
 }
 
 #[test]
-#[ignore = "needs `docker compose -f compose.test.yml up -d --wait` first"]
+#[ignore = "CR-073 #619: report route + WA wiring"]
 fn r11_wa_unknown_number_outside_lks_group_is_2027() -> R<()> {
     let ctx = setup()?;
     let p = parties(&ctx.core)?;
@@ -473,7 +474,7 @@ fn r11_wa_unknown_number_outside_lks_group_is_2027() -> R<()> {
 }
 
 #[test]
-#[ignore = "needs `docker compose -f compose.test.yml up -d --wait` first"]
+#[ignore = "CR-073 #619: report route + WA wiring"]
 fn r11_wa_unknown_number_in_lks_group_gets_all_parties() -> R<()> {
     let ctx = setup()?;
     let p = parties(&ctx.core)?;
@@ -488,7 +489,7 @@ fn r11_wa_unknown_number_in_lks_group_gets_all_parties() -> R<()> {
 }
 
 #[test]
-#[ignore = "needs `docker compose -f compose.test.yml up -d --wait` first"]
+#[ignore = "CR-073 #619: report route + WA wiring"]
 fn r11b_wa_own_number_in_lks_group_gets_own_party_only() -> R<()> {
     let ctx = setup()?;
     let p = parties(&ctx.core)?;
@@ -500,7 +501,7 @@ fn r11b_wa_own_number_in_lks_group_gets_own_party_only() -> R<()> {
 // ---------------------------------------------------------------- PRD fixture
 
 #[test]
-#[ignore = "needs `docker compose -f compose.test.yml up -d --wait` first"]
+#[ignore = "CR-073 #619: report route + WA wiring"]
 fn prd_fixture_end_to_end() -> R<()> {
     let ctx = setup()?;
     let a = ctx.core.create_party(Role::Client)?;
@@ -591,7 +592,7 @@ fn prd_fixture_end_to_end() -> R<()> {
 // ---------------------------------------------------------------- 3007
 
 #[test]
-#[ignore = "needs `docker compose -f compose.test.yml up -d --wait` first"]
+#[ignore = "CR-073 #619: report route + WA wiring"]
 fn timeout_3007_on_http_and_wa() -> R<()> {
     let ctx = setup()?;
     let p = parties(&ctx.core)?;

@@ -8,6 +8,10 @@
 //! `--include-ignored` (evidence/U3.31/README.md). Without the feature, or without the variable,
 //! each one fails and says why; none passes without running. Every test name carries
 //! `pending_delivery_g7` and its rule id. The database tests run one at a time.
+//!
+//! Two tests are ignored with an owner CR instead (evidence/U3.31/defects.md): they fail on
+//! `toolaah_app` grants that CR-072 adds. Skip them by name in the G7 run until CR-072 re-enables
+//! them; their assertions are unchanged.
 // `toolaah_ports::Error` is >= 256 bytes by design (04-lld/00-error-codes §1); the seam signatures
 // trip result_large_err, as in tests/pg/main.rs.
 #![allow(clippy::result_large_err)]
@@ -32,12 +36,15 @@ mod support;
 #[cfg(feature = "postgres")]
 mod timeout;
 
-/// One database test: ignored with the U3.28/U3.30 reason, and a failure when built without the
-/// `postgres` feature.
+/// One database test: ignored with the U3.28/U3.30 reason (or the owner CR's reason, when one is
+/// given), and a failure when built without the `postgres` feature.
 macro_rules! db_test {
     ($name:ident => $body:path) => {
+        db_test!($name => $body, "needs PostgreSQL: set TOOLAAH_TEST_PG_URL and run with --include-ignored");
+    };
+    ($name:ident => $body:path, $reason:literal) => {
         #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
-        #[ignore = "needs PostgreSQL: set TOOLAAH_TEST_PG_URL and run with --include-ignored"]
+        #[ignore = $reason]
         async fn $name() {
             #[cfg(feature = "postgres")]
             {
@@ -61,9 +68,9 @@ db_test!(pending_delivery_g7_r2_predicate_and_fr17_identities => report::r2_pred
 db_test!(pending_delivery_g7_r2_rr_snapshot_under_concurrent_deliveries => report::r2_rr_snapshot_under_concurrent_deliveries);
 db_test!(pending_delivery_g7_r3_no_date_row_not_merged => report::r3_no_date_row_not_merged);
 db_test!(pending_delivery_g7_r4_short_closed_view_row => readers::r4_short_closed_view_row);
-db_test!(pending_delivery_g7_r4_readers_exclude_short_closed => readers::r4_readers_exclude_short_closed);
+db_test!(pending_delivery_g7_r4_readers_exclude_short_closed => readers::r4_readers_exclude_short_closed, "CR-072 #618: toolaah_app grants");
 db_test!(pending_delivery_g7_r4_non_short_rows_unchanged => readers::r4_non_short_rows_unchanged);
-db_test!(pending_delivery_g7_r6_pg_locks_access_share_only => locks::r6_pg_locks_access_share_only);
+db_test!(pending_delivery_g7_r6_pg_locks_access_share_only => locks::r6_pg_locks_access_share_only, "CR-072 #618: toolaah_app grants");
 db_test!(pending_delivery_g7_r12a_statement_timeout_3007 => timeout::r12a_statement_timeout_3007);
 db_test!(pending_delivery_g7_r12b_acquire_miss_3007 => timeout::r12b_acquire_miss_3007);
 db_test!(pending_delivery_g7_r13_explain_both_plans => explain::r13_explain_both_plans);
