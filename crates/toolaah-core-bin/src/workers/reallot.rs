@@ -15,9 +15,9 @@
 //!   and the other tables listed before `outbox`.
 //!
 //! The U2.00j `PgOutboxStore` claims every due row whatever its kind, and `AllocService` is not
-//! wired (CR-068 #613), so the registered [`spawn`] idles until shutdown; a kind-scoped claim
-//! (CR-070 #615) and the core-bin wiring (U2.00q #617, which calls [`spawn_with`]) are listed in
-//! evidence/U2.00z/remaining.md.
+//! wired (`Ingest` adapter, evidence/CR-068/defects.md a), so the registered [`spawn`] idles until
+//! shutdown; a kind-scoped claim (CR-070 #615) and the core-bin wiring (U2.00q #617, which calls
+//! [`spawn_with`]) are listed in evidence/U2.00z/remaining.md.
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 // The port `Error` is >= 256 bytes by design (04-lld/00-error-codes §1).
 #![allow(clippy::result_large_err)]

@@ -230,7 +230,7 @@ fn wire_stock_alloc_sets_alloc_engine() {
     assert!(state.ports.stock_service.is_none(), "StockService: U2.00q");
     assert!(
         state.ports.alloc_service.is_none(),
-        "AllocService: CR-068, U2.00q"
+        "AllocService: Ingest adapter, U2.00q"
     );
     assert!(
         state.ports.excess_ledger.is_none(),
@@ -257,7 +257,7 @@ async fn wire_all_sets_alloc_engine() {
 /// 2004 -> 422, 2003 -> 409, missing `If-Match` -> 428/1006, stale `If-Match` -> 409/2001 with
 /// the bar unchanged, unknown trade impact -> 404/1003.
 #[tokio::test]
-#[ignore = "D: needs StockService wired (impl landed in CR-067), impl AllocService (CR-068 #613), wired by U2.00q #617, see evidence/U2.00z/remaining.md"]
+#[ignore = "D: needs StockService wired (impl landed in CR-067), AllocService (Ingest adapter, evidence/CR-068/defects.md a), wired by U2.00q #617, see evidence/U2.00z/remaining.md"]
 async fn wire_stock_alloc() {
     let app = app().await;
     let addr = app.addr;
@@ -436,7 +436,7 @@ async fn at_fr_15_a() {
 /// AT-FR-22-a: an edit to an allotted bar (valid `If-Match`) is applied and re-allotted; the
 /// version is vN+1 and the impact preview for the edit is 200 with a body.
 #[tokio::test]
-#[ignore = "D: needs StockService wired (impl landed in CR-067), impl AllocService (CR-068 #613), wired by U2.00q #617, see evidence/U2.00z/remaining.md"]
+#[ignore = "D: needs StockService wired (impl landed in CR-067), AllocService (Ingest adapter, evidence/CR-068/defects.md a), wired by U2.00q #617, see evidence/U2.00z/remaining.md"]
 async fn at_fr_22_a() {
     let app = app().await;
     let addr = app.addr;
@@ -487,7 +487,7 @@ async fn at_fr_22_a() {
 /// AT-NFR-24-a: once a bar is allotted, a second allotment that would take it is 409/2003 and the
 /// first allotment is unchanged.
 #[tokio::test]
-#[ignore = "D: needs StockService wired (impl landed in CR-067), impl AllocService (CR-068 #613), wired by U2.00q #617, see evidence/U2.00z/remaining.md"]
+#[ignore = "D: needs StockService wired (impl landed in CR-067), AllocService (Ingest adapter, evidence/CR-068/defects.md a), wired by U2.00q #617, see evidence/U2.00z/remaining.md"]
 async fn at_nfr_24_a() {
     let app = app().await;
     let addr = app.addr;
@@ -519,7 +519,7 @@ async fn at_nfr_24_a() {
 /// `wire_all` with this unit's wiring: a receipt (200), an allotment for it (200 or 202) and the
 /// impact preview (200).
 #[tokio::test]
-#[ignore = "D: needs StockService wired (impl landed in CR-067), impl AllocService (CR-068 #613), wired by U2.00q #617, see evidence/U2.00z/remaining.md"]
+#[ignore = "D: needs StockService wired (impl landed in CR-067), AllocService (Ingest adapter, evidence/CR-068/defects.md a), wired by U2.00q #617, see evidence/U2.00z/remaining.md"]
 async fn wire_stock_alloc_smoke() {
     let app = app().await;
     let addr = app.addr;

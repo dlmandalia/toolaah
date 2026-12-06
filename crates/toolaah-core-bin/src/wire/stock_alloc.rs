@@ -6,8 +6,8 @@
 //! `ExcessLedgerService` over the U2.00e `PgExcessStore` (it runs in the caller's `Tx` and holds no
 //! pool), set only when `Deps.pg` is present. Still unset (mock in test, exit 4 in prod;
 //! evidence/U2.00z/remaining.md): `StockService` (CR-067 landed `LazyPgStockService`; core-bin
-//! wiring U2.00q #617) and `AllocService` (`Ingest` and `Asks` inputs, CR-068 #613; core-bin wiring
-//! U2.00q #617).
+//! wiring U2.00q #617) and `AllocService` (`Ingest` adapter, evidence/CR-068/defects.md a;
+//! core-bin wiring U2.00q #617).
 
 use std::sync::Arc;
 
