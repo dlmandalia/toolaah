@@ -42,6 +42,19 @@ A fix needs a protected path (`tests/e2e/Cargo.toml`) or a file outside CR-070's
 (`crates/toolaah-outbox/Cargo.toml` `required-features`/a test-level gate, or
 `raw_sql_constraints/main.rs`), or the gate must export `TOOLAAH_TEST_PG_URL`. Human decision.
 
+Round 2 (2026-12-06, decision: keep the feature; the gate exports `TOOLAAH_TEST_PG_URL`). The gate
+now exports the URL, which points at the shared compose test server (`compose.test.yml`, host port
+55432). That server had exited (Docker exit 255 at 12:30 UTC), and restarting the container fixed
+the first error, "Connection refused". The superuser now connects and
+`owner::tgenabled_guards_origin_mode` passes. The other 26 tests still fail when the harness logs in
+as `toolaah_app` with no password: `password authentication failed for user "toolaah_app"`. The
+server's `pg_hba.conf` trusts only `127.0.0.1/32` and `::1/128` inside the container. Host
+connections through the Docker port mapping arrive from the bridge network, so they match
+`host all all all scram-sha-256`. The README requires trust login for `toolaah_app` and
+`toolaah_ops`. This is a gate-environment gap, not a SQL or product error. The fix is to point the
+URL at a trust-auth PG16 cluster (see the README `initdb --auth=trust` recipe) or to give the test
+server a trust rule for the host. The tests never alter `pg_hba.conf`, and neither did the builder.
+
 ## Note: the trait does not need the kind
 
 The kind set lives on `PgOutboxStore`; `OutboxStore`, `Queue` and `MemStore` are unchanged. No
