@@ -40,8 +40,25 @@ mod receipt {
         WriteCtx::new(Source::Ui, "ui")
     }
 
+    /// The trade every receipt names; the fake context answers for any id.
+    const TRADE: TradeId = TradeId::new(9);
+
+    /// A bar of brand `ACME` with no declared weight; [`sent`] adds it.
     fn bar(bar_no: &str, value: i64, unit: &str) -> BarIn {
-        BarIn::new(bar_no, UnitQty::new(Qty::from_e4(value), unit))
+        let mut bar = BarIn::new(bar_no, UnitQty::new(Qty::from_e4(value), unit));
+        bar.brand = Some("ACME".to_owned());
+        bar
+    }
+
+    /// `bars` with each missing `declared_weight` taken from the store's declared list by position;
+    /// a bar past the end of that list is sent without one.
+    fn sent(store: &FakeStore, mut bars: Vec<BarIn>) -> Vec<BarIn> {
+        for (bar, declared) in bars.iter_mut().zip(store.declared()) {
+            if bar.declared_weight.is_none() {
+                bar.declared_weight = Some(declared);
+            }
+        }
+        bars
     }
 
     fn service(store: &FakeStore) -> ReceiptService<FakeStore> {
@@ -79,7 +96,11 @@ mod receipt {
             let off = UnitQty::new(Qty::from_e4(case.off.0), case.off.1.as_str());
             let got = block_on(svc.receipt(
                 &ctx(),
-                vec![bar(&case.bar_no, case.weight.0, &case.weight.1)],
+                TRADE,
+                sent(
+                    &store,
+                    vec![bar(&case.bar_no, case.weight.0, &case.weight.1)],
+                ),
             ));
             match case.expected.as_str() {
                 "blocked" => {
@@ -105,7 +126,11 @@ mod receipt {
         store.set_context(AG, "kg", &[300_000]);
         let svc = service(&store);
         let e = err_of(
-            block_on(svc.receipt(&ctx(), vec![bar("AG-1", 300_011, "kg")])),
+            block_on(svc.receipt(
+                &ctx(),
+                TRADE,
+                sent(&store, vec![bar("AG-1", 300_011, "kg")]),
+            )),
             "ag 11 off",
         )?;
         assert_eq!(e.code, ErrorCode::WeightTolerance);
@@ -125,7 +150,11 @@ mod receipt {
         let e = err_of(svc.tolerance(AU, &g(i64::MIN)), "i64::MIN off")?;
         assert_eq!(e.code, ErrorCode::WeightTolerance);
         store.set_context(AU, "g", &[10_000_000]);
-        let got = block_on(svc.receipt(&ctx(), vec![bar("AU-L", 10_010_000, "g")]));
+        let got = block_on(svc.receipt(
+            &ctx(),
+            TRADE,
+            sent(&store, vec![bar("AU-L", 10_010_000, "g")]),
+        ));
         assert!(got.is_ok(), "exactly at limit: {got:?}");
 
         // A g weight for a kg commodity is a unit mismatch.
@@ -144,13 +173,19 @@ mod receipt {
         let store = FakeStore::new();
         store.set_context(AU, "g", &[10_000_000, 50_000_000, 10_000_000]);
         let svc = service(&store);
+        let mut odd = bar(" ab-7 ", 10_000_000, "g");
+        odd.brand = Some(" Acme ".to_owned());
         let id = block_on(svc.receipt(
             &ctx(),
-            vec![
-                bar("007", 10_000_000, "g"),
-                bar("BOX-12", 50_000_000, "g"),
-                bar(" ab-7 ", 10_000_000, "g"),
-            ],
+            TRADE,
+            sent(
+                &store,
+                vec![
+                    bar("007", 10_000_000, "g"),
+                    bar("BOX-12", 50_000_000, "g"),
+                    odd,
+                ],
+            ),
         ))
         .map_err(|e| format!("receipt: {e}"))?;
         assert_eq!(id, ReceiptId::new(1));
@@ -158,17 +193,18 @@ mod receipt {
         assert_eq!(saved.len(), 1);
         let r = saved.first().ok_or("no receipt saved")?;
         assert_eq!(r.trade_id, TradeId::new(7));
+        assert_eq!(store.context_calls(), [TRADE]);
         let got: Vec<(&str, i32, &str, i64)> = r
             .bars
             .iter()
-            .map(|b| (b.bar_no.as_str(), b.seq, b.lot.as_str(), b.weight.e4()))
+            .map(|b| (b.bar_no.as_str(), b.seq, b.brand.as_str(), b.weight.e4()))
             .collect();
         assert_eq!(
             got,
             [
-                ("007", 1, "L1", 10_000_000),
-                ("BOX-12", 2, "L1", 50_000_000),
-                (" ab-7 ", 3, "L1", 10_000_000),
+                ("007", 1, "ACME", 10_000_000),
+                ("BOX-12", 2, "ACME", 50_000_000),
+                (" ab-7 ", 3, " Acme ", 10_000_000),
             ]
         );
         assert!(r.bars.iter().all(|b| b.commodity_id == AU));
@@ -182,7 +218,10 @@ mod receipt {
         ] {
             let store = FakeStore::new();
             store.set_context(AU, "g", &[10_000_000, 10_000_000]);
-            let e = err_of(block_on(service(&store).receipt(&ctx(), bars)), path)?;
+            let e = err_of(
+                block_on(service(&store).receipt(&ctx(), TRADE, sent(&store, bars))),
+                path,
+            )?;
             assert_eq!(e.code, ErrorCode::Validation, "{path}");
             assert_eq!(paths(&e), [path]);
             assert_eq!(store.save_calls(), 0, "{path}");
@@ -199,8 +238,12 @@ mod receipt {
         assert_eq!(block_on(svc.is_stock(AU, "DO-1")), Ok(false));
 
         store.set_context(AU, "g", &[10_000_000]);
-        block_on(svc.receipt(&ctx(), vec![bar("AU-9", 10_000_000, "g")]))
-            .map_err(|e| format!("receipt: {e}"))?;
+        block_on(svc.receipt(
+            &ctx(),
+            TRADE,
+            sent(&store, vec![bar("AU-9", 10_000_000, "g")]),
+        ))
+        .map_err(|e| format!("receipt: {e}"))?;
         assert_eq!(block_on(svc.is_stock(AU, "AU-9")), Ok(true));
         assert_eq!(block_on(svc.is_stock(AG, "AU-9")), Ok(false));
         assert_eq!(block_on(svc.is_stock(AU, "DO-1")), Ok(false));
@@ -209,7 +252,11 @@ mod receipt {
         let e = err_of(
             block_on(svc.receipt(
                 &ctx(),
-                vec![bar("AU-10", 10_000_000, "g"), bar("AU-11", 10_020_000, "g")],
+                TRADE,
+                sent(
+                    &store,
+                    vec![bar("AU-10", 10_000_000, "g"), bar("AU-11", 10_020_000, "g")],
+                ),
             )),
             "rejected receipt",
         )?;
@@ -225,8 +272,13 @@ mod receipt {
 
     #[async_trait]
     impl StockService for Port {
-        async fn receipt(&self, ctx: &WriteCtx, bars: Vec<BarIn>) -> Result<ReceiptId, Error> {
-            self.0.receipt(ctx, bars).await
+        async fn receipt(
+            &self,
+            ctx: &WriteCtx,
+            trade_id: TradeId,
+            bars: Vec<BarIn>,
+        ) -> Result<ReceiptId, Error> {
+            self.0.receipt(ctx, trade_id, bars).await
         }
 
         fn tolerance(&self, commodity_id: CommodityId, weight: &UnitQty) -> Result<(), Error> {
@@ -249,7 +301,7 @@ mod receipt {
         store.set_context(AG, "kg", &[300_000]);
         let svc = service(&store);
         let c = ctx();
-        let fut = svc.receipt(&c, Vec::new());
+        let fut = svc.receipt(&c, TRADE, Vec::new());
         assert_send(&fut);
         drop(fut);
         let fut = svc.is_stock(AG, "AG-1");
@@ -257,7 +309,7 @@ mod receipt {
         drop(fut);
 
         let port: Arc<dyn StockService> = Arc::new(Port(svc));
-        let id = block_on(port.receipt(&c, vec![bar("AG-1", 300_005, "kg")]))
+        let id = block_on(port.receipt(&c, TRADE, sent(&store, vec![bar("AG-1", 300_005, "kg")])))
             .map_err(|e| format!("receipt: {e}"))?;
         assert_eq!(id, ReceiptId::new(1));
         assert_eq!(store.save_calls(), 1);
@@ -299,11 +351,11 @@ mod receipt {
                 vec!["bars[1].bar_no"],
             ),
             (
-                "declared/bars length mismatch",
+                "declared_weight missing on one bar",
                 vec![ok(10_000_000), ok(10_000_000)],
                 Box::new(|s| s.set_context(AU, "g", &[10_000_000])),
                 ErrorCode::Validation,
-                vec![],
+                vec!["bars[1].declared_weight"],
             ),
             (
                 "bar unit mismatch",
@@ -359,7 +411,10 @@ mod receipt {
         for (name, bars, setup, code, want_paths) in cases {
             let store = FakeStore::new();
             setup(&store);
-            let e = err_of(block_on(service(&store).receipt(&ctx(), bars)), name)?;
+            let e = err_of(
+                block_on(service(&store).receipt(&ctx(), TRADE, sent(&store, bars))),
+                name,
+            )?;
             assert_eq!(e.code, code, "{name}: {e}");
             assert_eq!(paths(&e), want_paths, "{name}");
             assert_eq!(store.save_calls(), 0, "{name}");
@@ -368,9 +423,10 @@ mod receipt {
 
         // A context error is returned unchanged.
         let store = FakeStore::new();
+        store.set_context(AU, "g", &[10_000_000]);
         store.set_context_result(Err(trade_gone.clone()));
         let e = err_of(
-            block_on(service(&store).receipt(&ctx(), vec![ok(10_000_000)])),
+            block_on(service(&store).receipt(&ctx(), TRADE, sent(&store, vec![ok(10_000_000)]))),
             "context error",
         )?;
         assert_eq!(e, trade_gone);
@@ -383,7 +439,7 @@ mod receipt {
         store.fail_save(lost.clone());
         let svc = service(&store);
         let e = err_of(
-            block_on(svc.receipt(&ctx(), vec![ok(10_000_000)])),
+            block_on(svc.receipt(&ctx(), TRADE, sent(&store, vec![ok(10_000_000)]))),
             "save error",
         )?;
         assert_eq!(e, lost);
@@ -392,20 +448,98 @@ mod receipt {
 
         // A seq past i32::MAX is rejected before save.
         let store = FakeStore::new();
+        store.set_context(AU, "g", &[10_000_000, 10_000_000]);
         store.set_context_result(Ok(ReceiptContext {
             trade_id: TradeId::new(7),
             commodity_id: AU,
-            lot: "L1".to_owned(),
             first_seq: i32::MAX,
-            declared: vec![UnitQty::new(Qty::from_e4(10_000_000), "g"); 2],
         }));
         let e = err_of(
-            block_on(
-                service(&store).receipt(&ctx(), vec![ok(10_000_000), bar("AU-2", 10_000_000, "g")]),
-            ),
+            block_on(service(&store).receipt(
+                &ctx(),
+                TRADE,
+                sent(&store, vec![ok(10_000_000), bar("AU-2", 10_000_000, "g")]),
+            )),
             "seq overflow",
         )?;
         assert_eq!(e.code, ErrorCode::Validation);
+        assert_eq!(store.save_calls(), 0);
+        Ok(())
+    }
+
+    /// CR-067: `brand` (missing, empty or blank) and `declared_weight` (missing) are checked before
+    /// any store call, each with its own field path.
+    #[test]
+    fn receipt_brand_and_declared_weight_required() -> TestResult {
+        let g = |v: i64| UnitQty::new(Qty::from_e4(v), "g");
+        let with = |brand: Option<&str>, declared: Option<i64>| {
+            let mut b = BarIn::new("AU-1", g(10_000_000));
+            b.brand = brand.map(str::to_owned);
+            b.declared_weight = declared.map(g);
+            b
+        };
+        let good = || with(Some("ACME"), Some(10_000_000));
+        let cases: Vec<(&str, Vec<BarIn>, Vec<&str>)> = vec![
+            (
+                "brand missing",
+                vec![with(None, Some(10_000_000))],
+                vec!["bars[0].brand"],
+            ),
+            (
+                "brand empty",
+                vec![good(), with(Some(""), Some(10_000_000))],
+                vec!["bars[1].brand"],
+            ),
+            (
+                "brand blank",
+                vec![with(Some(" \t "), Some(10_000_000)), good()],
+                vec!["bars[0].brand"],
+            ),
+            (
+                "declared_weight missing",
+                vec![good(), with(Some("ACME"), None)],
+                vec!["bars[1].declared_weight"],
+            ),
+            (
+                "brand checked before declared_weight",
+                vec![with(Some(""), Some(10_000_000)), with(Some("ACME"), None)],
+                vec!["bars[0].brand"],
+            ),
+        ];
+        for (name, bars, want) in cases {
+            let store = FakeStore::new();
+            store.set_context(AU, "g", &[]);
+            let e = err_of(block_on(service(&store).receipt(&ctx(), TRADE, bars)), name)?;
+            assert_eq!(e.code, ErrorCode::Validation, "{name}: {e}");
+            assert_eq!(paths(&e), want, "{name}");
+            assert!(e.fields.iter().all(|f| f.rule == "required"), "{name}");
+            assert!(store.context_calls().is_empty(), "{name}");
+            assert_eq!(store.save_calls(), 0, "{name}");
+        }
+
+        // A blank bar_no is reported first, before brand.
+        let store = FakeStore::new();
+        let mut blank = with(None, None);
+        blank.bar_no = " ".to_owned();
+        let e = err_of(
+            block_on(service(&store).receipt(&ctx(), TRADE, vec![blank])),
+            "blank bar_no first",
+        )?;
+        assert_eq!(paths(&e), ["bars[0].bar_no"]);
+        assert!(store.context_calls().is_empty());
+
+        // A declared_weight in another unit fails the base-unit check after the context.
+        let store = FakeStore::new();
+        store.set_context(AU, "g", &[]);
+        let mut kg = good();
+        kg.declared_weight = Some(UnitQty::new(Qty::from_e4(10_000), "kg"));
+        let e = err_of(
+            block_on(service(&store).receipt(&ctx(), TRADE, vec![kg])),
+            "declared unit",
+        )?;
+        assert_eq!(e.code, ErrorCode::Validation);
+        assert_eq!(paths(&e), ["bars[0].weight"]);
+        assert_eq!(store.context_calls(), [TRADE]);
         assert_eq!(store.save_calls(), 0);
         Ok(())
     }

@@ -2,7 +2,7 @@
 
 use smallvec::SmallVec;
 use toolaah_ports::{BarIn, Commodity, Error, ErrorCode, FieldErr, UnitQty, WriteCtx};
-use toolaah_types::{CommodityId, ReceiptId};
+use toolaah_types::{CommodityId, ReceiptId, TradeId};
 
 use super::store::{NewBar, NewReceipt, ReceiptStore};
 
@@ -46,8 +46,14 @@ impl<S: ReceiptStore> ReceiptService<S> {
         ReceiptService { store }
     }
 
-    /// `POST /receipts`: all bars or none; any error saves nothing (FR-15, FR-51, FR-103).
-    pub async fn receipt(&self, ctx: &WriteCtx, bars: Vec<BarIn>) -> Result<ReceiptId, Error> {
+    /// `POST /receipts`: all bars or none; any error saves nothing (FR-15, FR-51, FR-103). Bar
+    /// checks run before any store call; `declared_weight` minus `weight` is held to FR-15.
+    pub async fn receipt(
+        &self,
+        ctx: &WriteCtx,
+        trade_id: TradeId,
+        bars: Vec<BarIn>,
+    ) -> Result<ReceiptId, Error> {
         if bars.is_empty() {
             return Err(Error::new(ErrorCode::Validation, "receipt has no bars"));
         }
@@ -65,19 +71,40 @@ impl<S: ReceiptStore> ReceiptService<S> {
             return Err(fail(ErrorCode::Validation, "bar_no missing", fields));
         }
 
-        let rc = self.store.context(ctx, bars.len()).await?;
-        if rc.declared.len() != bars.len() {
-            return Err(Error::new(
+        for (i, bar) in bars.iter().enumerate() {
+            if bar.brand.as_deref().is_none_or(|b| b.trim().is_empty()) {
+                fields.push(FieldErr::new(format!("bars[{i}].brand"), "required"));
+            }
+        }
+        if !fields.is_empty() {
+            return Err(fail(ErrorCode::Validation, "brand missing", fields));
+        }
+
+        let mut declared = Vec::with_capacity(bars.len());
+        for (i, bar) in bars.iter().enumerate() {
+            match &bar.declared_weight {
+                Some(w) => declared.push(w.clone()),
+                None => fields.push(FieldErr::new(
+                    format!("bars[{i}].declared_weight"),
+                    "required",
+                )),
+            }
+        }
+        if !fields.is_empty() {
+            return Err(fail(
                 ErrorCode::Validation,
-                "declared weights do not match the bars",
+                "declared_weight missing",
+                fields,
             ));
         }
+
+        let rc = self.store.context(ctx, trade_id).await?;
         let commodity = self
             .store
             .commodity(rc.commodity_id)
             .ok_or_else(unknown_commodity)?;
 
-        for (i, (bar, declared)) in bars.iter().zip(&rc.declared).enumerate() {
+        for (i, (bar, declared)) in bars.iter().zip(&declared).enumerate() {
             if bar.weight.unit_code != commodity.base_unit
                 || declared.unit_code != commodity.base_unit
             {
@@ -95,7 +122,7 @@ impl<S: ReceiptStore> ReceiptService<S> {
             ));
         }
 
-        for (i, (bar, declared)) in bars.iter().zip(&rc.declared).enumerate() {
+        for (i, (bar, declared)) in bars.iter().zip(&declared).enumerate() {
             let Ok(diff) = declared.value.checked_sub(bar.weight.value) else {
                 let field = FieldErr::new(format!("bars[{i}].weight"), "weight out of range");
                 return Err(fail(
@@ -130,12 +157,16 @@ impl<S: ReceiptStore> ReceiptService<S> {
                 .ok()
                 .and_then(|i| rc.first_seq.checked_add(i))
                 .ok_or_else(|| Error::new(ErrorCode::Validation, "bar seq out of range"))?;
+            // Checked above; a bar with no brand never reaches `save`.
+            let Some(brand) = bar.brand else {
+                return Err(Error::new(ErrorCode::Validation, "brand missing"));
+            };
             new_bars.push(NewBar {
                 commodity_id: rc.commodity_id,
-                lot: rc.lot.clone(),
                 seq,
                 bar_no: bar.bar_no,
                 weight: bar.weight.value,
+                brand,
             });
         }
         self.store

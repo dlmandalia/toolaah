@@ -14,7 +14,7 @@ mod dup_bar {
         Source, StockService, Tx, UnitQty, UtcTime, WriteCtx,
     };
     use toolaah_stock::dup_bar::{DupBarRow, DupBarService, DupBarStore, is_flagged};
-    use toolaah_types::{BarId, CommodityId, EventSeq, PartyId, Qty, ReceiptId, Version};
+    use toolaah_types::{BarId, CommodityId, EventSeq, PartyId, Qty, ReceiptId, TradeId, Version};
 
     /// Std-only block-on for the ready futures the mocks and fakes return; tokio is not a dependency.
     fn block_on<F: std::future::Future>(fut: F) -> F::Output {
@@ -245,7 +245,12 @@ mod dup_bar {
 
     #[async_trait]
     impl StockService for Stock {
-        async fn receipt(&self, _ctx: &WriteCtx, _bars: Vec<BarIn>) -> Result<ReceiptId, Error> {
+        async fn receipt(
+            &self,
+            _ctx: &WriteCtx,
+            _trade_id: TradeId,
+            _bars: Vec<BarIn>,
+        ) -> Result<ReceiptId, Error> {
             Err(Error::new(ErrorCode::Internal, "receipt is U1.18"))
         }
         fn tolerance(&self, _commodity_id: CommodityId, _weight: &UnitQty) -> Result<(), Error> {
