@@ -1,0 +1,21 @@
+# CR-073 red run before the code (tests written first), 2026-12-06T19:57:47Z, cbcab7d
+$ cargo test -p toolaah-core-bin --test pending_delivery_route --test pending_delivery_wa --test pending_delivery_audit --no-run
+error[E0432]: unresolved import `toolaah_core_bin::wire::pending_delivery::LedgerAudit`
+error[E0432]: unresolved imports `toolaah_core_bin::wire::wa::FAILED_TEXT`, `toolaah_core_bin::wire::wa::JidResolver`, `toolaah_core_bin::wire::wa::REFUSED_TEXT`, `toolaah_core_bin::wire::wa::RETRY_TEXT`, `toolaah_core_bin::wire::wa::ReportNames`, `toolaah_core_bin::wire::wa::WaReport`
+error: could not compile `toolaah-core-bin` (test "pending_delivery_wa") due to 1 previous error
+error: could not compile `toolaah-core-bin` (test "pending_delivery_audit") due to 1 previous error
+$ cargo test -p toolaah-core-bin --test pending_delivery_route
+test pending_delivery_route_unset_slot_is_3004 ... FAILED
+test pending_delivery_route_body_cap_is_413 ... ok
+test pg::pending_delivery_route_real_pg_2026 ... FAILED
+test pg::pending_delivery_route_real_pg_report ... FAILED
+thread 'pending_delivery_route_unset_slot_is_3004' (3612913) panicked at crates/toolaah-core-bin/tests/pending_delivery_route.rs:63:5:
+  left: 404
+ right: 503
+thread 'pg::pending_delivery_route_real_pg_2026' (3612914) panicked at crates/toolaah-core-bin/tests/pending_delivery_route.rs:283:13:
+  left: 404
+ right: 400
+thread 'pg::pending_delivery_route_real_pg_report' (3612915) panicked at crates/toolaah-core-bin/tests/pending_delivery_route.rs:243:9:
+  left: 404
+ right: 200
+test result: FAILED. 1 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
