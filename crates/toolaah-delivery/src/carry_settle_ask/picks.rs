@@ -18,8 +18,9 @@ use crate::extra_short_settlement::{short_carry_fwd_event, short_price_diff_even
 pub const MSG_CLAIM_FENCE_SQL: &str =
     "SELECT attempt_id::bigint FROM msg_claim WHERE key = $1 FOR UPDATE";
 
-/// Step 1: locks trade `$1` and reads its version, for the event `version`.
-pub const TRADE_LOCK_SQL: &str = "SELECT version FROM trade WHERE id = $1 FOR UPDATE";
+/// Step 1: locks trade `$1` and reads its version, for the event `version`, with `version::bigint`
+/// (`trade.version` is `int` and `Tx::fetch_i64` decodes only `bigint`).
+pub const TRADE_LOCK_SQL: &str = "SELECT version::bigint FROM trade WHERE id = $1 FOR UPDATE";
 
 /// Step 2, plain read with no lock: ask `$1` is the OPEN `carry_settle` ask of trade `$2` (text).
 pub const ASK_OPEN_READ_SQL: &str = "SELECT id FROM ask WHERE id = $1 AND kind = 'carry_settle' AND state = 'OPEN' AND payload->>'trade_id' = $2";
