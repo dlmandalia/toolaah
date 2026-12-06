@@ -1,0 +1,89 @@
+# U2.65 red runs (tests before the code)
+# os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 (WSL2 Linux, ext4 worktree)
+
+## 1. pending_net tests before src/pending_net existed
+# command: cargo test -p toolaah-read --locked -- pending_net
+# timestamp: 2026-12-06T15:28:38Z
+# base: 571911c (tests added, no src/pending_net)
+# note: expected FAIL; toolaah_read::pending_net does not exist yet
+
+error[E0432]: unresolved import `toolaah_read::pending_net`
+ --> crates/toolaah-read/tests/pending_net/line.rs:4:19
+  |
+4 | use toolaah_read::pending_net::{NetReport, WorkingLine};
+  |                   ^^^^^^^^^^^ could not find `pending_net` in `toolaah_read`
+
+error[E0432]: unresolved import `toolaah_read::pending_net`
+ --> crates/toolaah-read/tests/pending_net/report.rs:4:19
+  |
+4 | use toolaah_read::pending_net::NetReport;
+  |                   ^^^^^^^^^^^ could not find `pending_net` in `toolaah_read`
+
+error[E0432]: unresolved import `toolaah_read::pending_net`
+ --> crates/toolaah-read/tests/pending_net/sql.rs:4:19
+  |
+4 | use toolaah_read::pending_net::NET_TERM_SQL;
+  |                   ^^^^^^^^^^^ could not find `pending_net` in `toolaah_read`
+
+error[E0432]: unresolved import `toolaah_read::pending_net`
+  --> crates/toolaah-read/tests/pending_net/main.rs:10:19
+   |
+10 | use toolaah_read::pending_net::NetRow;
+   |                   ^^^^^^^^^^^ could not find `pending_net` in `toolaah_read`
+
+For more information about this error, try `rustc --explain E0432`.
+error: could not compile `toolaah-read` (test "pending_net") due to 4 previous errors
+warning: build failed, waiting for other jobs to finish...
+
+## 2. m11c source scan with an empty pinned list
+# command: cargo test -p toolaah-delivery --locked --test delivery_net_lint
+# timestamp: 2026-12-06T15:33:21Z
+# note: expected FAIL; the scan names the four pre-existing unguarded expiry statements, which then became PINNED (CR-063).
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.61s
+     Running tests/delivery_net_lint/main.rs (/home/dipen/.cargo-target/299/debug/build/toolaah-delivery/1ee26fb2d74726e6/out/delivery_net_lint-1ee26fb2d74726e6)
+
+running 24 tests
+test fail::delivery_net_lint_fail_m11a_credit_after_excess_entry ... ok
+test fail::delivery_net_lint_fail_m11b_trade_update_without_trade_lock ... ok
+test fail::delivery_net_lint_fail_m11a_retouch_after_invoice_line ... ok
+test fail::delivery_net_lint_fail_non_sql_step ... ok
+test fail::delivery_net_lint_fail_net_lock_without_order_by_id ... ok
+test fail::delivery_net_lint_fail_m4_per_row_trade_loop ... ok
+test fail::delivery_net_lint_fail_order_net_lock_after_doc ... ok
+test fail::delivery_net_lint_fail_r3_net_update_without_trade_lock ... ok
+test fail::delivery_net_lint_fail_unknown_table ... ok
+test m11c::delivery_net_lint_m11c_pinned_list_only_shrinks ... ok
+test m11c::delivery_net_lint_m11c_checker ... ok
+test pass::delivery_net_lint_slot_from_lock_order ... ok
+test pass::delivery_net_lint_m4_opposite_trade_order ... ok
+test pass::delivery_net_lint_multi_trade_credit ... ok
+test pass::delivery_net_lint_r3_pass ... ok
+test pass::delivery_net_lint_link_wake ... ok
+test pass::delivery_net_lint_mixed_credit_and_new_net ... ok
+test pass::delivery_net_lint_fix_no_link ... ok
+test pass::delivery_net_lint_settle_with_n1_stamp ... ok
+test pass::delivery_net_lint_fix_with_link_unissued_and_issued ... ok
+test pass::delivery_net_lint_pick_carry_and_price_diff ... ok
+test pass::delivery_net_lint_handover ... ok
+test pass::delivery_net_lint_every_passing_plan_is_sql_only ... ok
+test m11c::delivery_net_lint_m11c_source_scan ... FAILED
+
+failures:
+
+---- m11c::delivery_net_lint_m11c_source_scan stdout ----
+
+thread 'm11c::delivery_net_lint_m11c_source_scan' (1360320) panicked at crates/toolaah-delivery/tests/delivery_net_lint/m11c.rs:169:5:
+m11c: crates/toolaah-delivery/src/carry_settle_ask/hook.rs: expiry without kind NOT IN ('carry_settle','net_fix'): update ask set state='expired',version=version+1,updated_at=now()where kind='carry_settle' and payload->>'trade_id'=$1 and state='open'
+m11c: crates/toolaah-notes/src/store.rs: expiry without kind NOT IN ('carry_settle','net_fix'): update ask set state='expired' where id=$1 and state='open'
+m11c: crates/toolaah-outbox/src/booking_post/txn/ack_post.rs: expiry without kind NOT IN ('carry_settle','net_fix'): update ask set state='expired',version=version+1,updated_at=clock_timestamp()where claim_key=$1 and state='open'
+m11c: crates/toolaah-outbox/src/booking_post/txn/ask_answer.rs: expiry without kind NOT IN ('carry_settle','net_fix'): update ask set state='expired',version=version+1,updated_at=clock_timestamp()where claim_key=$1 and state='open'
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    m11c::delivery_net_lint_m11c_source_scan
+
+test result: FAILED. 23 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.33s
+
+error: test failed, to rerun pass `-p toolaah-delivery --test delivery_net_lint`
