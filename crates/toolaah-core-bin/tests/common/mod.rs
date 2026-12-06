@@ -100,6 +100,7 @@ impl Connector for FakeConnector {
             }
             Ok(Connected {
                 db: Arc::new(MockDb::new()),
+                pg: None,
                 mon: self.mon.clone(),
             })
         })

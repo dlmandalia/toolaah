@@ -3,8 +3,8 @@
 //! `/v1/allotments/run|manual|impact` (04-lld/02-w2-wiring §1-2). Error map per
 //! 04-lld/00-contracts-api §4: 1003 -> 404, 1006 -> 428, 2001 -> 409, 2003 -> 409, 2004 -> 422.
 //!
-//! Tests marked `#[ignore = "D: ..."]` need a port impl or route that is not on this base; each is
-//! listed in evidence/U2.05/defects.md.
+//! Tests marked `#[ignore = "D: ..."]` need a port impl that is not on this base; each is listed
+//! with its owner in evidence/U2.00z/remaining.md.
 
 mod common;
 
@@ -201,8 +201,8 @@ fn assert_real_solver(engine: &dyn AllocEngine) {
     );
 }
 
-/// `wire/stock_alloc.rs` alone: AllocEngine is the merged M11 `Solver`; StockService,
-/// AllocService and ExcessLedger stay unset until their impls merge (Requirement 4).
+/// `wire/stock_alloc.rs` alone, without a `PgDb` handle: AllocEngine is the merged M11 `Solver`;
+/// ExcessLedger (Postgres only), StockService and AllocService stay unset.
 #[test]
 fn wire_stock_alloc_sets_alloc_engine() {
     let dp = deps_ports();
@@ -212,6 +212,7 @@ fn wire_stock_alloc_sets_alloc_engine() {
         settings: dp.settings,
         outbox: dp.outbox,
         ledger: dp.ledger,
+        pg: None,
     };
     let mut b = StateBuilder::new(
         clock(),
@@ -228,15 +229,15 @@ fn wire_stock_alloc_sets_alloc_engine() {
     assert_real_solver(engine.as_ref());
     assert!(
         state.ports.stock_service.is_none(),
-        "StockService needs impl (U2.00)"
+        "StockService: CR-067, U2.00q"
     );
     assert!(
         state.ports.alloc_service.is_none(),
-        "AllocService needs impl (U2.00)"
+        "AllocService: CR-068, U2.00q"
     );
     assert!(
         state.ports.excess_ledger.is_none(),
-        "ExcessLedger needs Db-backed ExcessStore (U2.00)"
+        "ExcessLedger: no PgDb handle"
     );
 }
 
@@ -259,7 +260,7 @@ async fn wire_all_sets_alloc_engine() {
 /// 2004 -> 422, 2003 -> 409, missing `If-Match` -> 428/1006, stale `If-Match` -> 409/2001 with
 /// the bar unchanged, unknown trade impact -> 404/1003.
 #[tokio::test]
-#[ignore = "D: needs impl StockService, AllocService (U2.00) and route mount for /v1/receipts, /v1/bars*, /v1/allotments/* (CR-045 #470), see evidence/U2.05/defects.md"]
+#[ignore = "D: needs impl StockService (CR-067 #612), AllocService (CR-068 #613), wired by U2.00q #617, see evidence/U2.00z/remaining.md"]
 async fn wire_stock_alloc() {
     let app = app().await;
     let addr = app.addr;
@@ -394,7 +395,7 @@ async fn wire_stock_alloc() {
 /// AT-FR-15-a: Ag 0.0011 kg off and Au 1.1 g off are rejected 422/2004 with nothing stored; Au
 /// 0.9 g off is accepted.
 #[tokio::test]
-#[ignore = "D: needs impl StockService (U2.00) and route mount for /v1/receipts (CR-045 #470), see evidence/U2.05/defects.md"]
+#[ignore = "D: needs impl StockService (CR-067 #612), wired by U2.00q #617, see evidence/U2.00z/remaining.md"]
 async fn at_fr_15_a() {
     let app = app().await;
     let addr = app.addr;
@@ -438,7 +439,7 @@ async fn at_fr_15_a() {
 /// AT-FR-22-a: an edit to an allotted bar (valid `If-Match`) is applied and re-allotted; the
 /// version is vN+1 and the impact preview for the edit is 200 with a body.
 #[tokio::test]
-#[ignore = "D: needs impl StockService, AllocService (U2.00) and route mount for PATCH /v1/bars/{id}, GET /v1/allotments/impact (CR-045 #470), see evidence/U2.05/defects.md"]
+#[ignore = "D: needs impl StockService (CR-067 #612), AllocService (CR-068 #613), wired by U2.00q #617, see evidence/U2.00z/remaining.md"]
 async fn at_fr_22_a() {
     let app = app().await;
     let addr = app.addr;
@@ -489,7 +490,7 @@ async fn at_fr_22_a() {
 /// AT-NFR-24-a: once a bar is allotted, a second allotment that would take it is 409/2003 and the
 /// first allotment is unchanged.
 #[tokio::test]
-#[ignore = "D: needs impl StockService, AllocService (U2.00) and route mount for /v1/receipts, /v1/allotments/run (CR-045 #470), see evidence/U2.05/defects.md"]
+#[ignore = "D: needs impl StockService (CR-067 #612), AllocService (CR-068 #613), wired by U2.00q #617, see evidence/U2.00z/remaining.md"]
 async fn at_nfr_24_a() {
     let app = app().await;
     let addr = app.addr;
@@ -521,7 +522,7 @@ async fn at_nfr_24_a() {
 /// `wire_all` with this unit's wiring: a receipt (200), an allotment for it (200 or 202) and the
 /// impact preview (200).
 #[tokio::test]
-#[ignore = "D: needs impl StockService, AllocService (U2.00) and route mount for /v1/receipts, /v1/allotments/* (CR-045 #470), see evidence/U2.05/defects.md"]
+#[ignore = "D: needs impl StockService (CR-067 #612), AllocService (CR-068 #613), wired by U2.00q #617, see evidence/U2.00z/remaining.md"]
 async fn wire_stock_alloc_smoke() {
     let app = app().await;
     let addr = app.addr;

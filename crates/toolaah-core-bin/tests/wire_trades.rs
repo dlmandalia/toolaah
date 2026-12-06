@@ -4,8 +4,9 @@
 //! 1002 -> 422, 1003 -> 404, 1006 -> 428, 2001 -> 409, 2002 -> 409, 2005 -> 409, 3001 -> 503,
 //! 3006 -> 503.
 //!
-//! Tests marked `#[ignore = "..."]` need a port impl or route that is not on this base; each is
-//! listed in evidence/U2.04/defects.md.
+//! Tests marked `#[ignore = "..."]` need a port impl that is not on this base; each is listed with
+//! its owner in evidence/U2.00z/remaining.md. `PartyService` is the U2.00z Postgres slot, so the
+//! parties-only tests run on the test database (`db_app`) and print `SKIP db` without one.
 
 mod common;
 
@@ -18,7 +19,7 @@ use common::*;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::TcpStream;
 use toolaah_api::edge::Problem;
-use toolaah_core_bin::app::Startup;
+use toolaah_core_bin::app::{PgConnector, Startup};
 use toolaah_core_bin::state::{Deps, Mode, StateBuilder};
 use toolaah_core_bin::wire;
 use toolaah_ports::*;
@@ -33,6 +34,7 @@ fn deps() -> Deps {
         settings: dp.settings,
         outbox: dp.outbox,
         ledger: dp.ledger,
+        pg: None,
     }
 }
 
@@ -164,8 +166,8 @@ async fn create_trade(addr: SocketAddr, key: &str, body: &str) -> (i64, i64) {
     (res.id(), res.version())
 }
 
-/// `wire/trades.rs` alone: AliasMatcher and Tax get their real M05/M08 impls; TradeService,
-/// PartyService and Pricing stay unset because no impl is merged (Requirement 4).
+/// `wire/trades.rs` alone, without a `PgDb` handle: AliasMatcher and Tax get their real M05/M08
+/// impls; PartyService (Postgres only), TradeService and Pricing stay unset.
 #[test]
 fn wire_trades_sets_merged_impls() {
     let mut b = StateBuilder::new(
@@ -194,9 +196,9 @@ fn wire_trades_sets_merged_impls() {
     assert_eq!(lines.tds, Money::from_paise(10_000));
     assert_eq!(lines.tcs, Money::from_paise(0));
 
-    assert!(p.trade_service.is_none(), "TradeService impl is U2.00's");
-    assert!(p.party_service.is_none(), "PartyService impl is U2.00's");
-    assert!(p.pricing.is_none(), "Pricing impl is U2.00's");
+    assert!(p.trade_service.is_none(), "TradeService: U2.00q");
+    assert!(p.party_service.is_none(), "PartyService: no PgDb handle");
+    assert!(p.pricing.is_none(), "Pricing: U2.00q");
     assert!(p.stock_service.is_none(), "StockService is U2.05's");
 }
 
@@ -285,7 +287,7 @@ async fn check_if_match(
 }
 
 #[tokio::test]
-#[ignore = "needs impl TradeService, PartyService, Pricing (U2.00) and route mount (CR-045 #470), see evidence/U2.04/defects.md"]
+#[ignore = "needs impl TradeService, Pricing (U2.00q #617), see evidence/U2.00z/remaining.md"]
 async fn wire_trades() {
     let app = spawn_app(trades_startup()).await;
     let addr = app.addr;
@@ -402,7 +404,7 @@ async fn wire_trades() {
 
 /// AT-FR-7-a: a trade submitted without counterparty or price is saved as INCOMPLETE and shows in pending.
 #[tokio::test]
-#[ignore = "needs impl TradeService, Pricing (U2.00) and route mount (CR-045 #470), see evidence/U2.04/defects.md"]
+#[ignore = "needs impl TradeService, Pricing (U2.00q #617), see evidence/U2.00z/remaining.md"]
 async fn at_fr_7_a() {
     let app = spawn_app(trades_startup()).await;
     let body = r#"{"side":"buy","pricing_type":"FIXED_MCX","trade_type":"standard","commodity_id":1,"qty":{"value":"300000","unit_code":"kg"}}"#;
@@ -422,7 +424,7 @@ async fn at_fr_7_a() {
 
 /// AT-FR-10-a: a second save with the old version returns 409 and changes nothing.
 #[tokio::test]
-#[ignore = "needs impl TradeService, PartyService, Pricing (U2.00) and route mount (CR-045 #470), see evidence/U2.04/defects.md"]
+#[ignore = "needs impl TradeService, Pricing (U2.00q #617), see evidence/U2.00z/remaining.md"]
 async fn at_fr_10_a() {
     let app = spawn_app(trades_startup()).await;
     let (party, _) = create_party(app.addr, "FR10").await;
@@ -465,11 +467,44 @@ async fn at_fr_10_a() {
     app.stop();
 }
 
+/// The `contracts/sql` files the parties routes read and write.
+const PARTY_SQL: &[&str] = &["0002_party.sql", "0202_party_contact.sql"];
+
+/// The app on a fresh test schema through the real `PgConnector`, with the registry's wiring and
+/// the api mocks, and legal entity 1 seeded; `None` without a test database.
+async fn db_app(name: &str) -> Option<(TestApp, TestDb)> {
+    let db = test_db(name, PARTY_SQL).await?;
+    let mut c = db.connect().await;
+    sqlx::query("INSERT INTO legal_entity (name, gstin) VALUES ('Own', '24AAAAA0000A1Z5')")
+        .execute(&mut c)
+        .await
+        .unwrap();
+    let url = std::env::var("TOOLAAH_TEST_DB_URL").ok()?;
+    let sep = if url.contains('?') { '&' } else { '?' };
+    let scoped = format!("{url}{sep}options=-c%20search_path%3D{}", db.schema);
+    let mut config = config();
+    config.db_url = scoped.clone();
+    config.mon_url = scoped;
+    config.standbys_needed = 0;
+    let clock = clock();
+    let st = Startup {
+        mode: Mode::Test,
+        clock: clock.clone(),
+        config,
+        connector: Arc::new(PgConnector::new(clock)),
+        deps: Some(deps_ports()),
+        wire_extra: Some(Box::new(api_mocks)),
+    };
+    Some((spawn_app(st).await, db))
+}
+
 /// AT-FR-74-a: a party given 2 WA numbers via /v1/parties/{id}/numbers has both stored.
 #[tokio::test]
-#[ignore = "needs impl PartyService (U2.00) and route mount (CR-045 #470), see evidence/U2.04/defects.md"]
 async fn at_fr_74_a() {
-    let app = spawn_app(trades_startup()).await;
+    let Some((app, db)) = db_app("at_fr_74_a").await else {
+        println!("SKIP db: no test database");
+        return;
+    };
     let (party, mut v) = create_party(app.addr, "FR74").await;
     let path = format!("/v1/parties/{party}/numbers");
     for (i, n) in ["+919800000201", "+919800000202"].iter().enumerate() {
@@ -495,11 +530,13 @@ async fn at_fr_74_a() {
         }
     }
     app.stop();
+    app.done.await.unwrap();
+    db.drop_schema().await;
 }
 
 /// AT-FR-105-a: a trade save for a party with 2 GST companies and none picked is rejected (1001); with one picked it succeeds.
 #[tokio::test]
-#[ignore = "needs impl TradeService, PartyService, Pricing (U2.00) and route mount (CR-045 #470), see evidence/U2.04/defects.md"]
+#[ignore = "needs impl TradeService, Pricing (U2.00q #617), see evidence/U2.00z/remaining.md"]
 async fn at_fr_105_a() {
     let app = spawn_app(trades_startup()).await;
     let (party, v) = create_party(app.addr, "FR105").await;
@@ -538,7 +575,7 @@ async fn at_fr_105_a() {
 }
 
 #[tokio::test]
-#[ignore = "needs impl TradeService, PartyService, Pricing (U2.00) and route mount (CR-045 #470), see evidence/U2.04/defects.md"]
+#[ignore = "needs impl TradeService, Pricing (U2.00q #617), see evidence/U2.00z/remaining.md"]
 async fn wire_trades_parties_smoke() {
     let app = spawn_app(trades_startup()).await;
     let p = &app.state.ports;
