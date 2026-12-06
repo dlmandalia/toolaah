@@ -4,8 +4,8 @@
 //!
 //! One GROUPING SETS statement (`report.sql`) over `trade`, `trade_delivery_v` (0216) and, for the
 //! CR-062 `netted` term and net short rows, `delivery_net_trade` and `delivery_net_alloc_v` (0217;
-//! 04-lld/12-delta-v061-api.md §7) runs in one READ ONLY REPEATABLE READ transaction with the actor lookup, behind a 2-permit semaphore with a
-//! 2 s acquire cap and a 2 s statement timeout. A timeout or a missed permit is 3007 with no rows.
+//! 04-lld/12-delta-v061-api.md §7) runs in one READ ONLY REPEATABLE READ transaction with the actor
+//! lookup, behind a 2-permit semaphore with a 2 s acquire cap and a 2 s statement timeout. A timeout or a missed permit is 3007 with no rows.
 //! The Postgres adapter for `ReportStore`, the FR-2 audit sink and the `toolaah-party::jid_lookup`
 //! resolver adapter belong to the wave integrator (evidence/U2.54/defects.md).
 // `toolaah_ports::Error` is >= 256 bytes by design (04-lld/00-error-codes §1), so result_large_err
