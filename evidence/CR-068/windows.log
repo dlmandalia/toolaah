@@ -1,0 +1,173 @@
+date: 2026-12-06T05:59:24Z
+os: Microsoft Windows NT 10.0.26300.0 / Microsoft Windows 11 Home Single Language
+shell: Windows PowerShell 5.1.26100.10068
+
+PS> where.exe cargo
+where.exe : INFO: Could not find files for the given pattern(s).
+At line:1 char:291
++ ... .PSVersion)"; ""; "PS> where.exe cargo"; where.exe cargo 2>&1 | Out-S ...
++                                              ~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (INFO: Could not...ven pattern(s).:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+exit=1
+
+WINDOWS-GAP: no Rust toolchain on the Windows host; the checks run in WSL2 from PowerShell (WSL2 counts as the Windows host; as in evidence/U2.00f/windows.log).
+
+PS> wsl -- bash -l /tmp/cr068/run.sh /home/dipen/toolaah-wt/302-cr-068-m12-m16 windows
+checkout: 1b7b6db (factory/302-cr-068-m12-m16), /home/dipen/toolaah-wt/302-cr-068-m12-m16
+db: compose.test.yml --profile db (toolaah-test-toolaah-postgres-1), TOOLAAH_TEST_DB_URL=postgres://toolaah_app@127.0.0.1:55432/toolaah_test, PGPASSWORD from tests/.secrets/pg_app_password (not shown)
+
+$ cargo test -p toolaah-asks --features postgres
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 11.31s
+     Running unittests src/lib.rs (target/debug/build/toolaah-asks/f9ce5d62cfaeb330/out/toolaah_asks-f9ce5d62cfaeb330)
+
+running 8 tests
+test pg::error::tests::ask_q_no_unique_is_series_conflict ... ok
+test pg::error::tests::invalid_json_is_validation ... ok
+test pg::error::tests::kind_check_is_validation ... ok
+test pg::error::tests::lock_timeout_is_busy ... ok
+test pg::error::tests::pool_timeout_is_busy ... ok
+test pg::error::tests::serialization_and_deadlock_are_retry_exhausted ... ok
+test pg::error::tests::series_issuer_fkey_is_validation ... ok
+test pg::error::tests::unknown_sqlstate_is_internal ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/contact_ask/main.rs (target/debug/build/toolaah-asks/15128ee3a13b4258/out/contact_ask-15128ee3a13b4258)
+
+running 3 tests
+test at_fr_75::contact_ask_at_fr_75_a ... ok
+test errors::contact_ask_errors_typed_zero_writes ... ok
+test port::contact_ask_implements_port_against_mock ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/open_answer/main.rs (target/debug/build/toolaah-asks/079be5278254c15b/out/open_answer-079be5278254c15b)
+
+running 3 tests
+test at_fr_5::open_answer_at_fr_5_a ... ok
+test errors::open_answer_errors_typed_zero_writes ... ok
+test port::open_answer_implements_port_against_mock ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/pack_list_gate/main.rs (target/debug/build/toolaah-asks/285d399cebea644a/out/pack_list_gate-285d399cebea644a)
+
+running 4 tests
+test at_fr_124_a_no_ask_when_no_packing_list ... ok
+test at_fr_124_c_pack_list_ask_before_due_zero_writes ... ok
+test open_error_propagates ... ok
+test due_opens_ask_once ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/pg/main.rs (target/debug/build/toolaah-asks/4c848a596582c78c/out/pg-4c848a596582c78c)
+
+running 13 tests
+test answer::t8i_non_json_answer_is_validation_and_row_stays_open ... ok
+test insert::t8e_duplicate_q_no_is_series_conflict_and_writes_nothing ... ok
+test insert::t8f_non_json_payload_is_validation_and_writes_nothing ... ok
+test answer::t8g_answer_open_unknown_id_is_not_found ... ok
+test series::t3_next_q_seq_bad_next_no_is_internal_and_not_committed ... ok
+test answer::t8g_answer_open_answers_an_open_row ... ok
+test series::t8a_next_q_seq_starts_at_1_and_never_reuses ... ok
+test series::t8b_next_q_seq_shares_the_delivery_ask_series_row ... ok
+test answer::t8g_answer_open_answered_or_expired_is_not_open_and_unchanged ... ok
+test port::t8j_open_answer_over_pg_store_through_asks_port ... ok
+test answer::t8h_two_concurrent_answers_exactly_one_wins ... ok
+test insert::t8d_insert_open_round_trips_every_kind ... ok
+test series::t8c_twenty_concurrent_next_q_seq_are_distinct_1_to_20 ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.66s
+
+     Running tests/query_escalate/main.rs (target/debug/build/toolaah-asks/fcf8b236378f077e/out/query_escalate-fcf8b236378f077e)
+
+running 7 tests
+test escalate::query_escalate_cas_open_to_escalated_banner_at_commit ... ok
+test escalate::query_escalate_3001_3006 ... ok
+test escalate::query_escalate_lock_order ... ok
+test escalate::query_escalate_not_open_2021 ... ok
+test escalate::query_escalate_second_tap_nfr17 ... ok
+test escalate::query_escalate_missing_banner_fails_commit ... ok
+test escalate::query_escalate_unique_live_outbox ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests toolaah_asks
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+exit_code: 0
+
+$ cargo test -p toolaah-asks --features postgres --test pg -- --nocapture
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.22s
+     Running tests/pg/main.rs (target/debug/build/toolaah-asks/4c848a596582c78c/out/pg-4c848a596582c78c)
+
+running 13 tests
+test insert::t8f_non_json_payload_is_validation_and_writes_nothing ... ok
+test answer::t8g_answer_open_answered_or_expired_is_not_open_and_unchanged ... ok
+test answer::t8g_answer_open_answers_an_open_row ... ok
+test answer::t8h_two_concurrent_answers_exactly_one_wins ... ok
+test series::t8b_next_q_seq_shares_the_delivery_ask_series_row ... ok
+test answer::t8g_answer_open_unknown_id_is_not_found ... ok
+test answer::t8i_non_json_answer_is_validation_and_row_stays_open ... ok
+test series::t8a_next_q_seq_starts_at_1_and_never_reuses ... ok
+test series::t3_next_q_seq_bad_next_no_is_internal_and_not_committed ... ok
+test insert::t8e_duplicate_q_no_is_series_conflict_and_writes_nothing ... ok
+test port::t8j_open_answer_over_pg_store_through_asks_port ... ok
+test insert::t8d_insert_open_round_trips_every_kind ... ok
+test series::t8c_twenty_concurrent_next_q_seq_are_distinct_1_to_20 ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.56s
+
+exit_code: 0
+
+$ cargo clippy -p toolaah-asks --features postgres --all-targets -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.69s
+exit_code: 0
+
+$ cargo tree -p toolaah-asks -e normal | grep -c sqlx
+0
+
+$ cargo tree -p toolaah-asks --features postgres -e normal | grep -m1 sqlx
+├── sqlx v0.9.1
+
+$ env -u TOOLAAH_TEST_DB_URL cargo test -p toolaah-asks --features postgres --test pg -- --nocapture
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.28s
+     Running tests/pg/main.rs (target/debug/build/toolaah-asks/4c848a596582c78c/out/pg-4c848a596582c78c)
+
+running 13 tests
+SKIP pg: TOOLAAH_TEST_DB_URL unset
+SKIP pg: TOOLAAH_TEST_DB_URL unset
+SKIP pg: TOOLAAH_TEST_DB_URL unset
+SKIP pg: TOOLAAH_TEST_DB_URL unset
+SKIP pg: TOOLAAH_TEST_DB_URL unset
+SKIP pg: TOOLAAH_TEST_DB_URL unset
+SKIP pg: TOOLAAH_TEST_DB_URL unset
+SKIP pg: TOOLAAH_TEST_DB_URL unset
+SKIP pg: TOOLAAH_TEST_DB_URL unset
+SKIP pg: TOOLAAH_TEST_DB_URL unset
+test answer::t8g_answer_open_answered_or_expired_is_not_open_and_unchanged ... ok
+test answer::t8i_non_json_answer_is_validation_and_row_stays_open ... ok
+test series::t8b_next_q_seq_shares_the_delivery_ask_series_row ... ok
+test series::t8a_next_q_seq_starts_at_1_and_never_reuses ... ok
+test series::t3_next_q_seq_bad_next_no_is_internal_and_not_committed ... ok
+test answer::t8g_answer_open_answers_an_open_row ... ok
+test series::t8c_twenty_concurrent_next_q_seq_are_distinct_1_to_20 ... ok
+test insert::t8d_insert_open_round_trips_every_kind ... ok
+test answer::t8h_two_concurrent_answers_exactly_one_wins ... ok
+test answer::t8g_answer_open_unknown_id_is_not_found ... ok
+SKIP pg: TOOLAAH_TEST_DB_URL unset
+SKIP pg: TOOLAAH_TEST_DB_URL unset
+SKIP pg: TOOLAAH_TEST_DB_URL unset
+test insert::t8e_duplicate_q_no_is_series_conflict_and_writes_nothing ... ok
+test port::t8j_open_answer_over_pg_store_through_asks_port ... ok
+test insert::t8f_non_json_payload_is_validation_and_writes_nothing ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+exit_code: 0
