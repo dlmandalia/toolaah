@@ -19,11 +19,11 @@ With the `PgDb` handle present (`PgConnector`), `wire_all` sets `Settings`, `Out
 
 | Slot | Blocker | Owner |
 |---|---|---|
-| `StockService` (M10) | Receipt route: `PgReceiptStore::context`/`save` return INTERNAL (U2.00c D-1, D-2). `PgStockService::load` is async and reads the commodity map, so it needs a lazy slot to keep wiring I/O-free. | CR-067 (#612); core-bin wiring U2.00q (#617) |
+| `StockService` (M10) | CR-067 (#612) merged `PgReceiptStore::context`/`save` and `LazyPgStockService` (round 3 rebase); core-bin does not set the slot yet. | core-bin wiring U2.00q (#617) |
 | `AllocService` (M12) | `PgAllocService::new` needs `Ingest` and `Asks` inputs that have no impl, and `Units` (`toolaah-commodity` is not a core-bin dependency). | CR-068 (#613); core-bin wiring U2.00q (#617) |
 | `DoService` (M16) | `PgDoService::new` needs `Asks`; no Postgres `AskStore`. | CR-068 (#613); core-bin wiring U2.00q (#617) |
 | `DeliveryService` (M18) | `PgDelivery::new` needs an `ExtraShortStore` (no impl outside tests) and the `CarrySettleAskHook` inputs (LKS Delivery JID, issuer) that `Deps` does not carry. | CR-069 (#614); core-bin wiring U2.00q (#617) |
-| `VaultDelivery` (M17) | `PgVaultDelivery::new` needs three `PackSender`s; none exists. | CR-071 (#616); core-bin wiring U2.00q (#617) |
+| `VaultDelivery` (M17) | CR-071 (#616) merged `VaultSender` (round 3 rebase); core-bin does not build the three `PackSender`s or set the slot yet. | core-bin wiring U2.00q (#617) |
 | `TradeService` (M09) | `PgTrade::new` needs `Idem`; the only `ClaimStore` is the in-memory `MemStore`. | U2.00q (#617) |
 | `Idem` (M03) | No Postgres `ClaimStore`/`Idem` impl. | U2.00q (#617) |
 | `Pricing` (M07) | No `Pricing` port impl exists. | U2.00q (#617) |
@@ -76,18 +76,18 @@ enqueues and calls `holding_done`, never claims (`tests/holding_pg.rs`, `tests/p
 | `wire_trades.rs` `at_fr_10_a` | `TradeService`, `Pricing` | U2.00q (#617) |
 | `wire_trades.rs` `at_fr_105_a` | `TradeService`, `Pricing` | U2.00q (#617) |
 | `wire_trades.rs` `wire_trades_parties_smoke` | `TradeService`, `Pricing` | U2.00q (#617) |
-| `wire_stock_alloc.rs` `wire_stock_alloc` | `StockService`, `AllocService` | CR-067 (#612), CR-068 (#613), U2.00q (#617) |
-| `wire_stock_alloc.rs` `at_fr_15_a` | `StockService` | CR-067 (#612), U2.00q (#617) |
-| `wire_stock_alloc.rs` `at_fr_22_a` | `StockService`, `AllocService` | CR-067 (#612), CR-068 (#613), U2.00q (#617) |
-| `wire_stock_alloc.rs` `at_nfr_24_a` | `StockService`, `AllocService` | CR-067 (#612), CR-068 (#613), U2.00q (#617) |
-| `wire_stock_alloc.rs` `wire_stock_alloc_smoke` | `StockService`, `AllocService` | CR-067 (#612), CR-068 (#613), U2.00q (#617) |
-| `wire_docs.rs` `wire_docs` | `DoService`, `VaultDelivery`, `DeliveryService` | CR-068 (#613), CR-071 (#616), CR-069 (#614), U2.00q (#617) |
+| `wire_stock_alloc.rs` `wire_stock_alloc` | `StockService` (core-bin wiring), `AllocService` | CR-068 (#613), U2.00q (#617) |
+| `wire_stock_alloc.rs` `at_fr_15_a` | `StockService` (core-bin wiring) | U2.00q (#617) |
+| `wire_stock_alloc.rs` `at_fr_22_a` | `StockService` (core-bin wiring), `AllocService` | CR-068 (#613), U2.00q (#617) |
+| `wire_stock_alloc.rs` `at_nfr_24_a` | `StockService` (core-bin wiring), `AllocService` | CR-068 (#613), U2.00q (#617) |
+| `wire_stock_alloc.rs` `wire_stock_alloc_smoke` | `StockService` (core-bin wiring), `AllocService` | CR-068 (#613), U2.00q (#617) |
+| `wire_docs.rs` `wire_docs` | `DoService`, `VaultDelivery` (core-bin wiring), `DeliveryService` | CR-068 (#613), CR-069 (#614), U2.00q (#617) |
 | `wire_docs.rs` `AT_FR_25_a` | `DoService` | CR-068 (#613), U2.00q (#617) |
 | `wire_docs.rs` `AT_FR_26_a` | `DoService` | CR-068 (#613), U2.00q (#617) |
 | `wire_docs.rs` `AT_FR_79_a` | `DoService`, `DeliveryService` | CR-068 (#613), CR-069 (#614), U2.00q (#617) |
 | `wire_docs.rs` `AT_FR_99_a` | `DoService` | CR-068 (#613), U2.00q (#617) |
 | `wire_docs.rs` `AT_FR_100_a` | M04 DO-number Settings key | evidence/U2.06/defects.md |
-| `wire_docs.rs` `wire_docs_do_delivery_smoke` | `DoService`, `VaultDelivery`, `DeliveryService` | CR-068 (#613), CR-071 (#616), CR-069 (#614), U2.00q (#617) |
+| `wire_docs.rs` `wire_docs_do_delivery_smoke` | `DoService`, `VaultDelivery` (core-bin wiring), `DeliveryService` | CR-068 (#613), CR-069 (#614), U2.00q (#617) |
 | `wire_read.rs` (5 tests) | `Read` impl, `/v1/trades/{id}/events` seams, SSE event id/replay | evidence/U2.09/defects.md |
 | `wire_wa.rs` (9 tests) | `AiClient` (D5, D6), `WaFlow`/`Idem`/`WaParse`/`Notify` (D1-D4), `/v1/wa/*` seams (D7), `wa_in`/poll timeout class (D8) | evidence/U2.08/defects.md |
 | `wire_admin.rs` (6 tests) | `Recon`, `Asks`, `Sheet` impls; vaults route | evidence/U2.07/defects.md |
@@ -100,7 +100,7 @@ Pinned in `tests/pg_boot.rs` `STILL_3004`; the test fails if this set drifts.
 | Paths (`/v1`) | Missing slot | Owner |
 |---|---|---|
 | `/trades`, `/trades/{id}`, `/trades/{id}/events`, `/trades/{id}/fix`, `/trades/{id}/cancel`, `/trades/{id}/side-fix`, `/trades/{id}/premium` | `TradeService`, `trade_reader`, `trade_events` | U2.00q (#617) |
-| `/receipts`, `/bars/{id}`, `/bars/{id}/same-distinct` | `StockService` | CR-067 (#612), U2.00q (#617) |
+| `/receipts`, `/bars/{id}`, `/bars/{id}/same-distinct` | `StockService` | U2.00q (#617) |
 | `/allotments/run`, `/allotments/manual`, `/allotments/impact` | `AllocService` | CR-068 (#613), U2.00q (#617) |
 | `/deliveries` | `DeliveryService` | CR-069 (#614), U2.00q (#617) |
 | `/dos`, `/dos/{id}/approve` | `DoService` | CR-068 (#613), U2.00q (#617) |

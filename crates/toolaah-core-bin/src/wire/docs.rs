@@ -7,9 +7,9 @@
 //! U2.00g `PgStorage` on the `PgDb` reads pool (`PgDb` exposes no writes pool, evidence/U2.00z/
 //! defects.md D1) and `Series` is the U2.00g `PgSeries` (caller's `Tx`, no pool); both are set only
 //! when `Deps.pg` is present. Still unset (mock in test, exit 4 in prod; evidence/U2.00z/
-//! remaining.md): `DoService` (`Asks` input, CR-068 #613), `VaultDelivery` (`PackSender`s, CR-071
-//! #616) and `DeliveryService` (`ExtraShortStore` and hook inputs, CR-069 #614); their core-bin
-//! wiring is U2.00q #617.
+//! remaining.md): `DoService` (`Asks` input, CR-068 #613), `VaultDelivery` (CR-071 landed the
+//! `VaultSender` `PackSender`s) and `DeliveryService` (`ExtraShortStore` and hook inputs, CR-069
+//! #614); their core-bin wiring is U2.00q #617.
 
 use std::collections::HashMap;
 use std::sync::Arc;

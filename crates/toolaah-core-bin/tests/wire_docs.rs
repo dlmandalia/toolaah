@@ -310,7 +310,7 @@ async fn deliver(addr: SocketAddr, key: &str, allocs: &[i64], date: &str) -> Res
 /// `If-Match` (do.yaml, docs.yaml, delivery.yaml), so the check here is that a `POST /v1/dos`
 /// without it is not 428 / 1006. The stale-write analogue for this unit is 2007.
 #[tokio::test]
-#[ignore = "needs impl DoService (CR-068 #613), VaultDelivery (CR-071 #616), DeliveryService (CR-069 #614), wired by U2.00q #617, see evidence/U2.00z/remaining.md"]
+#[ignore = "needs impl DoService (CR-068 #613), VaultDelivery wired (impl landed in CR-071), impl DeliveryService (CR-069 #614), wired by U2.00q #617, see evidence/U2.00z/remaining.md"]
 async fn wire_docs() {
     let Some((app, db)) = db_app("wire_docs").await else {
         println!("SKIP db: no test database");
@@ -574,7 +574,7 @@ async fn AT_FR_100_a() {
 
 /// One happy path: create a DO, approve it, download its file, record the delivery.
 #[tokio::test]
-#[ignore = "needs impl DoService (CR-068 #613), VaultDelivery (CR-071 #616), DeliveryService (CR-069 #614), wired by U2.00q #617, see evidence/U2.00z/remaining.md"]
+#[ignore = "needs impl DoService (CR-068 #613), VaultDelivery wired (impl landed in CR-071), impl DeliveryService (CR-069 #614), wired by U2.00q #617, see evidence/U2.00z/remaining.md"]
 async fn wire_docs_do_delivery_smoke() {
     let Some((app, db)) = db_app("smoke").await else {
         println!("SKIP db: no test database");
