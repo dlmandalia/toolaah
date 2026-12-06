@@ -34,7 +34,7 @@ const FINISH_SQL: &str = "UPDATE msg_claim SET state = 'DONE', http_status = $2:
 /// A fresh schema on the test database with every migration applied, and a pool on it.
 pub struct TestDb {
     pub pool: PgPool,
-    schema: String,
+    pub schema: String,
     base: PgConnectOptions,
     seed: Arc<Mutex<Option<String>>>,
     pub ledger: Arc<RecordingLedger>,
