@@ -1,0 +1,346 @@
+# CR-072 linux run (after 0219_toolaah_app_grants.sql)
+# timestamp: 2026-12-06T06:21:48Z
+# os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 (WSL2 Linux)
+# commit: 6a6355c
+# server: PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit (throwaway postgres:16 container, trust auth, 127.0.0.1:17307)
+# TOOLAAH_TEST_PG_URL=postgres://postgres@127.0.0.1:17307/postgres
+
+--- database cr072_green: contracts/sql/0000..0214 applied in name order as postgres (admin)
+NOTICE:  role "toolaah_mon" has already been granted membership in role "pg_monitor" by role "postgres"
+NOTICE:  column "dest_class" of relation "outbox" already exists, skipping
+NOTICE:  column "created_at" of relation "outbox" already exists, skipping
+applied: 32 files before 0219
+
+--- 0219 applied as postgres (admin), psql \timing and wall time
+Timing is on.
+GRANT
+Time: 1.181 ms
+GRANT
+Time: 0.643 ms
+GRANT
+Time: 0.587 ms
+exit: 0
+wall time incl. docker exec: .329415348 s (budget < 2 s)
+
+--- 0219 applied again (idempotent)
+GRANT
+GRANT
+GRANT
+exit: 0
+
+--- as toolaah_app
+select 1 from v_trade_position limit 1;
+SET
+toolaah_app
+0
+exit: 0
+select 1 from party_contact limit 1;
+SET
+toolaah_app
+0
+exit: 0
+select 1 from party_send_switch limit 1;
+SET
+toolaah_app
+0
+exit: 0
+
+--- grants on the three relations (information_schema.role_table_grants)
+    table_name     |   grantee   | privilege_type 
+-------------------+-------------+----------------
+ party_contact     | toolaah_app | SELECT
+ party_send_switch | toolaah_app | SELECT
+ v_trade_position  | toolaah_app | SELECT
+(3 rows)
+
+
+--- cargo test -p toolaah-read --features postgres --test pending_delivery_g7 -- pending_delivery_g7 --include-ignored
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.15s
+     Running tests/pending_delivery_g7/main.rs (/home/dipen/.cargo-target/618/debug/build/toolaah-read/45fe7fe46c53668b/out/pending_delivery_g7-45fe7fe46c53668b)
+
+running 17 tests
+test pending_delivery_g7_cr072_grants_select_only ... ok
+test pending_delivery_g7_r5_no_row_lock_clause ... ok
+test pending_delivery_g7_r12a_statement_timeout_3007 ... ok
+test pending_delivery_g7_r14_second_stamp_is_noop ... ok
+test pending_delivery_g7_r12b_acquire_miss_3007 ... ok
+test pending_delivery_g7_r14_stamp_same_txn_rollback ... ok
+test pending_delivery_g7_r2_predicate_and_fr17_identities ... ok
+test pending_delivery_g7_r2_rr_snapshot_under_concurrent_deliveries ... ok
+test pending_delivery_g7_r1_short_closed_absent ... ok
+test pending_delivery_g7_r4_non_short_rows_unchanged ... ok
+test pending_delivery_g7_r13_explain_both_plans ... ok
+test pending_delivery_g7_r4_short_closed_view_row ... ok
+test pending_delivery_g7_r2_grand_equals_section_sums ... ok
+test pending_delivery_g7_r4_readers_exclude_short_closed ... ok
+test pending_delivery_g7_r14_trigger_rejects_rewrite_and_clear ... ok
+test pending_delivery_g7_r3_no_date_row_not_merged ... ok
+test pending_delivery_g7_r6_pg_locks_access_share_only ... ok
+
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.21s
+
+exit: 0
+--- leftover toolaah_u331_* databases: 0
+
+--- cargo test -p toolaah-read --test pending_delivery_g7 -- --list --ignored
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.71s
+     Running tests/pending_delivery_g7/main.rs (/home/dipen/.cargo-target/618/debug/build/toolaah-read/992ca752aac15b5e/out/pending_delivery_g7-992ca752aac15b5e)
+pending_delivery_g7_r12a_statement_timeout_3007: test
+pending_delivery_g7_r12b_acquire_miss_3007: test
+pending_delivery_g7_r13_explain_both_plans: test
+pending_delivery_g7_r14_second_stamp_is_noop: test
+pending_delivery_g7_r14_stamp_same_txn_rollback: test
+pending_delivery_g7_r14_trigger_rejects_rewrite_and_clear: test
+pending_delivery_g7_r1_short_closed_absent: test
+pending_delivery_g7_r2_grand_equals_section_sums: test
+pending_delivery_g7_r2_predicate_and_fr17_identities: test
+pending_delivery_g7_r2_rr_snapshot_under_concurrent_deliveries: test
+pending_delivery_g7_r3_no_date_row_not_merged: test
+pending_delivery_g7_r4_non_short_rows_unchanged: test
+pending_delivery_g7_r4_readers_exclude_short_closed: test
+pending_delivery_g7_r4_short_closed_view_row: test
+pending_delivery_g7_r6_pg_locks_access_share_only: test
+
+15 tests, 0 benchmarks
+exit: 0
+
+--- cargo test -p toolaah-read --test pending_delivery_g7
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.12s
+     Running tests/pending_delivery_g7/main.rs (/home/dipen/.cargo-target/618/debug/build/toolaah-read/992ca752aac15b5e/out/pending_delivery_g7-992ca752aac15b5e)
+
+running 17 tests
+test pending_delivery_g7_r12a_statement_timeout_3007 ... ignored, needs PostgreSQL: set TOOLAAH_TEST_PG_URL and run with --include-ignored
+test pending_delivery_g7_r12b_acquire_miss_3007 ... ignored, needs PostgreSQL: set TOOLAAH_TEST_PG_URL and run with --include-ignored
+test pending_delivery_g7_r13_explain_both_plans ... ignored, needs PostgreSQL: set TOOLAAH_TEST_PG_URL and run with --include-ignored
+test pending_delivery_g7_r14_second_stamp_is_noop ... ignored, needs PostgreSQL: set TOOLAAH_TEST_PG_URL and run with --include-ignored
+test pending_delivery_g7_r14_stamp_same_txn_rollback ... ignored, needs PostgreSQL: set TOOLAAH_TEST_PG_URL and run with --include-ignored
+test pending_delivery_g7_r14_trigger_rejects_rewrite_and_clear ... ignored, needs PostgreSQL: set TOOLAAH_TEST_PG_URL and run with --include-ignored
+test pending_delivery_g7_r1_short_closed_absent ... ignored, needs PostgreSQL: set TOOLAAH_TEST_PG_URL and run with --include-ignored
+test pending_delivery_g7_r2_grand_equals_section_sums ... ignored, needs PostgreSQL: set TOOLAAH_TEST_PG_URL and run with --include-ignored
+test pending_delivery_g7_r2_predicate_and_fr17_identities ... ignored, needs PostgreSQL: set TOOLAAH_TEST_PG_URL and run with --include-ignored
+test pending_delivery_g7_r2_rr_snapshot_under_concurrent_deliveries ... ignored, needs PostgreSQL: set TOOLAAH_TEST_PG_URL and run with --include-ignored
+test pending_delivery_g7_r3_no_date_row_not_merged ... ignored, needs PostgreSQL: set TOOLAAH_TEST_PG_URL and run with --include-ignored
+test pending_delivery_g7_r4_non_short_rows_unchanged ... ignored, needs PostgreSQL: set TOOLAAH_TEST_PG_URL and run with --include-ignored
+test pending_delivery_g7_r4_readers_exclude_short_closed ... ignored, needs PostgreSQL: set TOOLAAH_TEST_PG_URL and run with --include-ignored
+test pending_delivery_g7_r4_short_closed_view_row ... ignored, needs PostgreSQL: set TOOLAAH_TEST_PG_URL and run with --include-ignored
+test pending_delivery_g7_r6_pg_locks_access_share_only ... ignored, needs PostgreSQL: set TOOLAAH_TEST_PG_URL and run with --include-ignored
+test pending_delivery_g7_cr072_grants_select_only ... ok
+test pending_delivery_g7_r5_no_row_lock_clause ... ok
+
+test result: ok. 2 passed; 0 failed; 15 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+exit: 0
+
+--- cargo test -p toolaah-read --test pending_delivery
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.69s
+     Running tests/pending_delivery/main.rs (/home/dipen/.cargo-target/618/debug/build/toolaah-read/2fcc487e0fde2c7e/out/pending_delivery-2fcc487e0fde2c7e)
+
+running 30 tests
+test http::pending_delivery_http_2026_on_percent_encoded_query_key ... ok
+test http::pending_delivery_http_2026_on_body_key ... ok
+test http::pending_delivery_http_2026_on_query_key_without_query ... ok
+test http::pending_delivery_http_2026_on_header_name ... ok
+test report::pending_delivery_empty_report_json ... ok
+test report::pending_delivery_awaiting_flag_on_open_ask_rows_carry_unflagged ... ok
+test http::pending_delivery_http_unrelated_params_run_all_party_report ... ok
+test report::pending_delivery_json_body_shape ... ok
+test report::pending_delivery_m1_incomplete_flag_from_incomplete_qty ... ok
+test report::pending_delivery_n1_no_date_row_is_last_and_not_a_rollup ... ok
+test report::pending_delivery_n1_no_date_row_omitted_when_zero ... ok
+test report::pending_delivery_sections_by_party_then_buy_before_sell ... ok
+test report::pending_delivery_working_line_and_grand_equal_section_sums ... ok
+test sql::pending_delivery_0209_columns_check_and_view_order ... ok
+test sql::pending_delivery_read_txn_contract_text ... ok
+test sql::pending_delivery_0209_greatest_pending_and_awaiting_ask ... ok
+test sql::pending_delivery_report_sql_grouping_sets_and_predicate ... ok
+test sql::pending_delivery_0209_immutability_and_2028_triggers ... ok
+test timeout::pending_delivery_defaults_two_permits_two_seconds ... ok
+test sql::pending_delivery_report_sql_m1_least_and_no_date_filter ... ok
+test timeout::pending_delivery_resolver_timeout_is_3007_with_one_audit ... ok
+test timeout::pending_delivery_statement_timeout_is_3007_no_partial ... ok
+test wa::pending_delivery_wa_actor_denied_2027_no_query_no_commit ... ok
+test wa::pending_delivery_wa_grammar_accepts_four_tokens_and_variants ... ok
+test wa::pending_delivery_party_param_comes_only_from_resolver ... ok
+test wa::pending_delivery_wa_grammar_rejects_extra_words ... ok
+test wa::pending_delivery_wa_help_runs_no_query_and_no_error ... ok
+test wa::pending_delivery_wa_resolver_shares_the_query_transaction_m2 ... ok
+test sql::pending_delivery_lint_no_row_lock_clause_on_this_path ... ok
+test timeout::pending_delivery_third_caller_past_acquire_wait_is_3007 ... ok
+
+test result: ok. 30 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+exit: 0
+
+--- cargo test -p toolaah-outbox --features postgres --test raw_sql_constraints -- --include-ignored
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 13.62s
+     Running tests/raw_sql_constraints/main.rs (/home/dipen/.cargo-target/618/debug/build/toolaah-outbox/11ecad4826f4e61c/out/raw_sql_constraints-11ecad4826f4e61c)
+
+running 27 tests
+test raw_sql_constraints::booking_post::r12_auto_attempts_reset_without_manual_resend ... ok
+test raw_sql_constraints::booking_post::r09_auto_attempts_four ... ok
+test raw_sql_constraints::outbox::r18_delete_claimed_booking_outbox ... ok
+test raw_sql_constraints::booking_post::r15_clerk_ack_without_acked_by_or_seen ... ok
+test raw_sql_constraints::booking_post::r16_dest_class_wa_jid ... ok
+test raw_sql_constraints::outbox::r19_kind_to_booking_post_or_immutable_cols ... ok
+test raw_sql_constraints::booking_post::r11_version_not_plus_one ... ok
+test raw_sql_constraints::outbox::r04_booking_outbox_set_dead ... ok
+test raw_sql_constraints::outbox::r01_attempt_no_not_attempt_seq ... ok
+test raw_sql_constraints::booking_post::r13_dup_key_already_in_trade ... ok
+test raw_sql_constraints::outbox::r03_unknown_outbox_back_to_new ... ok
+test raw_sql_constraints::booking_post::r17_reconfirm_after_dropped_allowed ... ok
+test raw_sql_constraints::outbox::r02_insert_when_parent_held_unposted ... ok
+test raw_sql_constraints::booking_post::r10_posted_to_sending ... ok
+test raw_sql_constraints::outbox::r23_1_posted_then_unknown_done_commits ... ok
+test raw_sql_constraints::outbox::r05_two_live_rows_same_idem_key ... ok
+test raw_sql_constraints::owner::r24_truncate_booking_post_and_outbox ... ok
+test raw_sql_constraints::owner::tgenabled_guards_origin_mode ... ok
+test raw_sql_constraints::owner::r25_disable_trigger_all ... ok
+test raw_sql_constraints::setting::r22_app_writes_gowa_presend_class ... ok
+test raw_sql_constraints::trade::r07_trade_other_trade_day ... ok
+test raw_sql_constraints::trade::r20_update_trade_booking_post_id ... ok
+test raw_sql_constraints::trade::r06_trade_parent_sending ... ok
+test raw_sql_constraints::setting::r14_remove_bullion_jid_while_live ... ok
+test raw_sql_constraints::trade::r08_second_trade_same_booking_post ... ok
+test raw_sql_constraints::outbox::r23_2_unknown_done_parent_sending_fails_at_commit ... ok
+test raw_sql_constraints::setting::r21_insert_or_delete_allowlist_while_live ... ok
+
+test result: ok. 27 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.22s
+
+exit: 0
+
+--- cargo test -p toolaah-outbox --features postgres --test query_escalate -- --include-ignored
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.63s
+     Running tests/query_escalate/main.rs (/home/dipen/.cargo-target/618/debug/build/toolaah-outbox/7494718cb907f3be/out/query_escalate-7494718cb907f3be)
+
+running 17 tests
+test handoff::query_escalate_handoff_ignores_enqueued_class ... ok
+test handoff::query_escalate_handoff_claim_stamp_one_update ... ok
+test handoff::query_escalate_handoff_empty_dest_unknown_never_new ... ok
+test handoff::query_escalate_handoff_lock_order ... ok
+test handoff::query_escalate_handoff_skip_locked ... ok
+test handoff::query_escalate_handoff_mismatch_unknown ... ok
+test kind_rule::query_escalate_group_queries_lks_group_only ... ok
+test kind_rule::query_escalate_fail_only_via_presend_class ... ok
+test kind_rule::query_escalate_expiry_unknown_never_new_or_dead ... ok
+test kind_rule::query_escalate_late_ack_done_no_send ... ok
+test kind_rule::query_escalate_retry_ask_then_outbox ... ok
+test kind_rule::query_escalate_no_retry_while_lease_held ... ok
+test kind_rule::query_escalate_retry_max3_then_held ... ok
+test kind_rule::query_escalate_tgenabled_o ... ok
+test kind_rule::query_escalate_stale_2014 ... ok
+test handoff::query_escalate_no_direct_gowa ... ok
+test kind_rule::query_escalate_no_clerk_resend ... ok
+
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+exit: 0
+
+--- cargo test -p toolaah-outbox --features postgres --test raw_sql_query_escalate -- --include-ignored
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.10s
+     Running tests/raw_sql_query_escalate/main.rs (/home/dipen/.cargo-target/618/debug/build/toolaah-outbox/edda943e26c7987a/out/raw_sql_query_escalate-edda943e26c7987a)
+
+running 7 tests
+test raw_sql_query_escalate::r27_write_gowa_presend_class ... ok
+test raw_sql_query_escalate::r18_two_live_rows_same_ask ... ok
+test raw_sql_query_escalate::r19_claimed_without_stamps ... ok
+test raw_sql_query_escalate::r20_delete_live_query_escalate ... ok
+test raw_sql_query_escalate::r17_to_dead ... ok
+test raw_sql_query_escalate::r26_escalate_without_banner_fails_at_commit ... ok
+test raw_sql_query_escalate::r17_back_to_new ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.48s
+
+exit: 0
+
+--- cargo test -p toolaah-outbox --features postgres --test booking_post -- lint_lock_order --include-ignored
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.88s
+     Running tests/booking_post/main.rs (/home/dipen/.cargo-target/618/debug/build/toolaah-outbox/adb6b129a47ad95d/out/booking_post-adb6b129a47ad95d)
+
+running 8 tests
+test booking_post_lint_lock_order::booking_post_lock_order_lint_fails_on_wrong_order_fixture ... ok
+test booking_post_lint_lock_order::booking_post_lock_order_txt_is_read_from_contracts ... ok
+test booking_post_lint_lock_order::booking_post_lock_order_lint_fails_when_one_arm_is_wrong ... ok
+test booking_post_lint_lock_order::booking_post_lock_order_lint_side_table_and_unknown_table ... ok
+test booking_post_lint_lock_order::booking_post_lock_order_lint_does_not_join_sibling_arms ... ok
+test booking_post_lint_lock_order::booking_post_lock_order_lint_rollback_to_savepoint_and_helpers ... ok
+test booking_post_lint_lock_order::booking_post_lock_order_lint_finds_sequences_a_b_d ... ok
+test booking_post_lint_lock_order::booking_post_lock_order_lint_passes_on_real_txn_files ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 49 filtered out; finished in 0.02s
+
+exit: 0
+
+--- cargo test -p toolaah-docs --features postgres --test raw_sql_invoice -- --include-ignored
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 11.88s
+     Running tests/raw_sql_invoice/main.rs (/home/dipen/.cargo-target/618/debug/build/toolaah-docs/4fb4be68f61a68ef/out/raw_sql_invoice-4fb4be68f61a68ef)
+
+running 22 tests
+test raw_sql_invoice::invoice::r02_current_with_null_party ... ok
+test raw_sql_invoice::invoice::r06_is_current_status_drift ... ok
+test raw_sql_invoice::adjust::r12_rewrite_dn_pointer ... FAILED
+test raw_sql_invoice::invoice::r24_party_booking_5_and_party_do_5_both_current ... ok
+test raw_sql_invoice::invoice::r04_two_current_same_party_do ... ok
+test raw_sql_invoice::adjust::r11_adjusted_without_stored_ref ... FAILED
+test raw_sql_invoice::invoice::r01_current_without_booking_or_do ... ok
+test raw_sql_invoice::invoice::r28_supersedes_self ... ok
+test raw_sql_invoice::invoice::r05_two_current_same_chain_root ... ok
+test raw_sql_invoice::invoice::r08_supersedes_id_cycle ... ok
+test raw_sql_invoice::invoice::r08_supersedes_id_clash ... ok
+test raw_sql_invoice::invoice::r25_first_current_without_supersedes_id ... ok
+test raw_sql_invoice::invoice::r03_two_current_same_party_booking ... ok
+test raw_sql_invoice::adjust::r10_update_or_delete_adjust ... ok
+test raw_sql_invoice::adjust::r09_second_adjust_same_pair ... ok
+test raw_sql_invoice::invoice::r07_issuer_no_fy_clash ... ok
+test raw_sql_invoice::owner::r21_truncate_five_tables ... ok
+test raw_sql_invoice::owner::raw_sql_invoice_tgenabled_guards_origin_mode ... ok
+test raw_sql_invoice::owner::r13_delete_current_invoice ... ok
+test raw_sql_invoice::sheet_mirror::r30_second_sheet_mirror_same_idem_key ... ok
+test raw_sql_invoice::owner::r22_disable_trigger_on_invoice ... ok
+test raw_sql_invoice::owner::r23_insert_migration_owned_catalog ... ok
+
+failures:
+
+---- raw_sql_invoice::adjust::r12_rewrite_dn_pointer stdout ----
+
+thread 'raw_sql_invoice::adjust::r12_rewrite_dn_pointer' (3839375) panicked at crates/toolaah-docs/tests/raw_sql_invoice/adjust.rs:127:9:
+assertion `left == right` failed: SQLSTATE: permission denied for table note
+  left: "42501"
+ right: "P0001"
+
+---- raw_sql_invoice::adjust::r11_adjusted_without_stored_ref stdout ----
+
+thread 'raw_sql_invoice::adjust::r11_adjusted_without_stored_ref' (3839374) panicked at crates/toolaah-docs/tests/raw_sql_invoice/adjust.rs:85:9:
+assertion `left == right` failed: SQLSTATE: permission denied for table note
+  left: "42501"
+ right: "P0001"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    raw_sql_invoice::adjust::r11_adjusted_without_stored_ref
+    raw_sql_invoice::adjust::r12_rewrite_dn_pointer
+
+test result: FAILED. 20 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.16s
+
+error: test failed, to rerun pass `-p toolaah-docs --test raw_sql_invoice`
+exit: 101
+
+--- cargo test -p toolaah-settings --test site_config -- --include-ignored
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 19.80s
+     Running tests/site_config/main.rs (/home/dipen/.cargo-target/618/debug/build/toolaah-settings/b3d0890a3188a2dc/out/site_config-b3d0890a3188a2dc)
+
+running 8 tests
+test at_nfr_23::site_config_at_nfr_23_a_env_probe ... ok
+test port::site_config_implements_port_against_mock ... ok
+test at_nfr_6::site_config_at_nfr_6_a ... ok
+test valid::site_config_loads_minimal_and_full ... ok
+test at_nfr_13::site_config_at_nfr_13_a ... ok
+test valid::site_config_accepts_each_role_and_sync_mode ... ok
+test at_nfr_23::site_config_at_nfr_23_a ... ok
+test errors::site_config_errors_typed_zero_writes ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+exit: 0
+
+--- leftover test databases: 

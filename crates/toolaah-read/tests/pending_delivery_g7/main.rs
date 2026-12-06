@@ -9,9 +9,8 @@
 //! each one fails and says why; none passes without running. Every test name carries
 //! `pending_delivery_g7` and its rule id. The database tests run one at a time.
 //!
-//! Two tests are ignored with an owner CR instead (evidence/U3.31/defects.md): they fail on
-//! `toolaah_app` grants that CR-072 adds. Skip them by name in the G7 run until CR-072 re-enables
-//! them; their assertions are unchanged.
+//! R4's reader test and R6 read `v_trade_position` and `party_contact` as `toolaah_app`; CR-072's
+//! `0219_toolaah_app_grants.sql` grants that, and the CR-072 test pins its content without a database.
 // `toolaah_ports::Error` is >= 256 bytes by design (04-lld/00-error-codes §1); the seam signatures
 // trip result_large_err, as in tests/pg/main.rs.
 #![allow(clippy::result_large_err)]
@@ -20,6 +19,7 @@
 mod explain;
 #[cfg(feature = "postgres")]
 mod fixture;
+mod grants;
 #[cfg(feature = "postgres")]
 mod harness;
 #[cfg(feature = "postgres")]
@@ -68,9 +68,9 @@ db_test!(pending_delivery_g7_r2_predicate_and_fr17_identities => report::r2_pred
 db_test!(pending_delivery_g7_r2_rr_snapshot_under_concurrent_deliveries => report::r2_rr_snapshot_under_concurrent_deliveries);
 db_test!(pending_delivery_g7_r3_no_date_row_not_merged => report::r3_no_date_row_not_merged);
 db_test!(pending_delivery_g7_r4_short_closed_view_row => readers::r4_short_closed_view_row);
-db_test!(pending_delivery_g7_r4_readers_exclude_short_closed => readers::r4_readers_exclude_short_closed, "CR-072 #618: toolaah_app grants");
+db_test!(pending_delivery_g7_r4_readers_exclude_short_closed => readers::r4_readers_exclude_short_closed);
 db_test!(pending_delivery_g7_r4_non_short_rows_unchanged => readers::r4_non_short_rows_unchanged);
-db_test!(pending_delivery_g7_r6_pg_locks_access_share_only => locks::r6_pg_locks_access_share_only, "CR-072 #618: toolaah_app grants");
+db_test!(pending_delivery_g7_r6_pg_locks_access_share_only => locks::r6_pg_locks_access_share_only);
 db_test!(pending_delivery_g7_r12a_statement_timeout_3007 => timeout::r12a_statement_timeout_3007);
 db_test!(pending_delivery_g7_r12b_acquire_miss_3007 => timeout::r12b_acquire_miss_3007);
 db_test!(pending_delivery_g7_r13_explain_both_plans => explain::r13_explain_both_plans);
@@ -81,4 +81,9 @@ db_test!(pending_delivery_g7_r14_trigger_rejects_rewrite_and_clear => stamp::r14
 #[test]
 fn pending_delivery_g7_r5_no_row_lock_clause() {
     scan::r5_no_row_lock_clause();
+}
+
+#[test]
+fn pending_delivery_g7_cr072_grants_select_only() {
+    grants::cr072_grants_select_only();
 }
