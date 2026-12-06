@@ -2,26 +2,41 @@
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 //! U1.77 (M29): the `claude:haiku` provider step, the chain's fallback.
 //!
-//! Runs the Claude CLI as a subprocess with no shell: fixed arguments, the
-//! filled prompt on stdin, the reply read from a 256 KiB capped stdout
-//! (04-lld/01-budgets-edge row M29). The call races the injected `Clock`; at
-//! the deadline, on oversize output or when the call is dropped, the whole
-//! CLI process tree is killed. The CLI finds its own credential in
-//! `ai-cli-home` (03-hld-deploy §1); nothing here reads or passes one (NFR-6).
+//! CR-058: a cold Claude CLI start (about 6.6 s) does not fit the 5.45 s
+//! cloud window, so the step keeps [`POOL_SIZE`] spare helpers:
+//! `claude -p` processes started with [`helper_args`] (stream-json on stdio,
+//! no shell, built-in tools and MCP servers off, no session file) that wait
+//! for their one user message. [`ClaudeProvider::warm`] starts them before
+//! any window opens. A call takes a spare, writes the filled prompt as one
+//! stream-json user message, closes stdin and reads stdout up to the
+//! `result` line. Each helper serves one request and is never reused, so
+//! requests never share a session; a replacement spare starts in the
+//! background, outside the caller's deadline. A call with no spare runs the
+//! one-shot command inside its own deadline (`--output-format json`, the
+//! prompt on stdin), as before CR-058.
+//!
+//! Stdout is capped at 256 KiB (04-lld/01-budgets-edge row M29). The call
+//! races the injected `Clock`; at the deadline, on oversize output, on a
+//! tool-use block or any line the step does not expect, on an IO error or
+//! when the call is dropped, the whole CLI process tree is killed. Dropping
+//! the last clone of the provider kills every spare's tree. The CLI finds
+//! its own credential in `ai-cli-home` (03-hld-deploy §1); nothing here
+//! reads or passes one (NFR-6).
 //!
 //! `ClaudeChainStep` runs the provider as a `chain::ChainProvider` step; its
 //! prompt is the job's filled `system + "\n\n" + user`.
 
+use std::collections::VecDeque;
 use std::fmt;
 use std::future::Future;
 use std::io;
 use std::path::PathBuf;
 use std::pin::Pin;
 use std::process::Stdio;
-use std::sync::Arc;
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError, Weak};
 
 use serde::Deserialize;
-use serde_json::{Map, Value};
+use serde_json::{Map, Value, json};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use toolaah_ports::{AttemptOutcome, Clock, ExtractRequest, Mono};
 
@@ -36,6 +51,43 @@ pub const MAX_STDOUT_BYTES: usize = 256 * 1024;
 pub const MAX_STDERR_BYTES: usize = 64 * 1024;
 /// Case-insensitive markers of a rate or usage limit in CLI output.
 pub const LIMIT_MARKERS: &[&str] = &["rate limit", "usage limit", "429"];
+/// Case-insensitive markers of a CLI with no login, in an error result.
+pub const LOGIN_MARKERS: &[&str] = &["not logged in", "please run /login"];
+/// Spare helpers kept: the cloud permit pool (ADR-015 N1).
+pub const POOL_SIZE: usize = 2;
+/// Flags on every run: no built-in tools, no MCP servers, no session file.
+pub const TOOLS_OFF: [&str; 4] = [
+    "--tools",
+    "",
+    "--strict-mcp-config",
+    "--no-session-persistence",
+];
+/// Fixed reason when the stream shows a tool-use block or a tool result.
+pub const TOOL_USED: &str = "cli used a tool";
+/// Fixed reason when the CLI has no login.
+pub const NOT_SIGNED_IN: &str = "cli not signed in";
+/// Assistant content blocks a reply may carry; any other block kills the
+/// helper.
+const TEXT_BLOCKS: [&str; 3] = ["text", "thinking", "redacted_thinking"];
+
+/// The spare helper's arguments: one request in and out as stream-json on
+/// stdio, with [`TOOLS_OFF`].
+pub fn helper_args(model: &str) -> Vec<String> {
+    [
+        "-p",
+        "--model",
+        model,
+        "--input-format",
+        "stream-json",
+        "--output-format",
+        "stream-json",
+        "--verbose",
+    ]
+    .into_iter()
+    .chain(TOOLS_OFF)
+    .map(str::to_owned)
+    .collect()
+}
 
 /// A provider's reply: the model's JSON object text and the model id.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -89,7 +141,8 @@ pub struct CliCommand {
     pub program: PathBuf,
     /// Arguments, passed as a list.
     pub args: Vec<String>,
-    /// Bytes written to stdin, which is then closed.
+    /// Bytes written to stdin, which is then closed. When empty, stdin is
+    /// held open for [`Process::write_stdin`].
     pub stdin: Vec<u8>,
 }
 
@@ -123,29 +176,44 @@ pub trait Process: Send {
     fn wait(&mut self) -> ProcFuture<'_, io::Result<bool>>;
     /// Kills the process and every process it started.
     fn kill_tree(&mut self);
+    /// Writes `bytes` to the stdin held open at spawn, then closes it.
+    fn write_stdin(&mut self, bytes: Vec<u8>) -> ProcFuture<'_, io::Result<()>> {
+        drop(bytes);
+        Box::pin(std::future::ready(Err(io::Error::from(
+            io::ErrorKind::Unsupported,
+        ))))
+    }
 }
 
-/// The `claude:haiku` step. Stateless between calls; writes no files.
+/// The `claude:haiku` step. Clones share the spare pool; dropping the last
+/// clone kills every spare's tree. Writes no files.
 #[derive(Clone)]
 pub struct ClaudeProvider {
+    inner: Arc<Inner>,
+}
+
+struct Inner {
     clock: Arc<dyn Clock>,
     program: PathBuf,
     model: String,
     launcher: Arc<dyn Launcher>,
+    /// Spares, oldest first.
+    idle: Mutex<VecDeque<TreeGuard>>,
 }
 
 impl fmt::Debug for ClaudeProvider {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.debug_struct("ClaudeProvider")
             .field("provider", &PROVIDER_NAME)
-            .field("program", &self.program)
-            .field("model", &self.model)
+            .field("program", &self.inner.program)
+            .field("model", &self.inner.model)
             .finish_non_exhaustive()
     }
 }
 
 impl ClaudeProvider {
     /// Builds the step from its clock, CLI path, model id and launcher.
+    /// Starts nothing.
     pub fn new(
         clock: Arc<dyn Clock>,
         program: PathBuf,
@@ -153,77 +221,171 @@ impl ClaudeProvider {
         launcher: Arc<dyn Launcher>,
     ) -> ClaudeProvider {
         ClaudeProvider {
-            clock,
-            program,
-            model,
-            launcher,
+            inner: Arc::new(Inner {
+                clock,
+                program,
+                model,
+                launcher,
+                idle: Mutex::new(VecDeque::new()),
+            }),
         }
     }
 
-    async fn run(self, stdin: Vec<u8>, deadline: Mono) -> Result<Reply, Failure> {
+    /// Starts spare helpers until [`POOL_SIZE`] are idle, so their start-up
+    /// is paid outside any window. Keeps those that started; fails on the
+    /// first spawn failure.
+    pub async fn warm(&self) -> Result<(), Failure> {
+        let inner = &self.inner;
+        let start = inner.clock.monotonic();
+        while lock(&inner.idle).len() < POOL_SIZE {
+            if !inner.spawn_spare() {
+                return Err(inner.fail(start, AttemptOutcome::Error, "cli spawn failed"));
+            }
+        }
+        Ok(())
+    }
+
+    /// Spare helpers ready for a call.
+    pub fn idle(&self) -> usize {
+        lock(&self.inner.idle).len()
+    }
+}
+
+impl Inner {
+    async fn run(self: Arc<Inner>, prompt: String, deadline: Mono) -> Result<Reply, Failure> {
         let start = self.clock.monotonic();
-        let fail = |outcome, reason| Failure {
-            outcome,
-            ms: elapsed_ms(&*self.clock, start),
-            reason,
-        };
         if start >= deadline {
-            return Err(fail(
+            return Err(self.fail(
+                start,
                 AttemptOutcome::Timeout,
                 "deadline passed before spawn",
             ));
         }
-        let cmd = CliCommand {
-            program: self.program.clone(),
-            args: [
-                "-p",
-                "--model",
-                self.model.as_str(),
-                "--output-format",
-                "json",
-            ]
-            .into_iter()
-            .map(str::to_owned)
-            .collect(),
-            stdin,
+        // The oldest spare has had the longest to start.
+        let spare = lock(&self.idle).pop_front();
+        let (mut tree, collected) = match spare {
+            Some(mut tree) => {
+                self.refill();
+                let line = user_message(&prompt);
+                let sleep = self.clock.sleep_until(deadline);
+                let collected = tokio::select! {
+                    c = stream(&mut *tree.process, line) => Some(c),
+                    () = sleep => None,
+                };
+                (tree, collected)
+            }
+            None => {
+                let mut args: Vec<String> = [
+                    "-p",
+                    "--model",
+                    self.model.as_str(),
+                    "--output-format",
+                    "json",
+                ]
+                .into_iter()
+                .map(str::to_owned)
+                .collect();
+                args.extend(TOOLS_OFF.map(str::to_owned));
+                let cmd = CliCommand {
+                    program: self.program.clone(),
+                    args,
+                    stdin: prompt.into_bytes(),
+                };
+                let Ok(process) = self.launcher.spawn(cmd) else {
+                    return Err(self.fail(start, AttemptOutcome::Error, "cli spawn failed"));
+                };
+                let mut tree = TreeGuard {
+                    process,
+                    live: true,
+                };
+                let sleep = self.clock.sleep_until(deadline);
+                let collected = tokio::select! {
+                    c = collect(&mut *tree.process) => Some(c),
+                    () = sleep => None,
+                };
+                (tree, collected)
+            }
         };
-        let Ok(process) = self.launcher.spawn(cmd) else {
-            return Err(fail(AttemptOutcome::Error, "cli spawn failed"));
-        };
-        let mut tree = TreeGuard {
-            process,
-            live: true,
-        };
-        let sleep = self.clock.sleep_until(deadline);
-        let collected = tokio::select! {
-            c = collect(&mut *tree.process) => Some(c),
-            () = sleep => None,
-        };
-        let (ok, stdout, stderr) = match collected {
+        let judged = match collected {
             Some(Collected::Exited { ok, stdout, stderr }) => {
                 tree.live = false;
-                (ok, stdout, stderr)
+                judge(ok, &stdout, &stderr)
+            }
+            Some(Collected::Result(line)) => {
+                // The helper served its one request.
+                tree.kill_and_reap().await;
+                judge(true, &line, &[])
             }
             Some(Collected::TooLarge) => {
                 tree.kill_and_reap().await;
-                return Err(fail(AttemptOutcome::Error, "cli output over cap"));
+                Err((AttemptOutcome::Error, "cli output over cap"))
             }
             Some(Collected::Io) => {
                 tree.kill_and_reap().await;
-                return Err(fail(AttemptOutcome::Error, "cli io failed"));
+                Err((AttemptOutcome::Error, "cli io failed"))
+            }
+            Some(Collected::Tool) => {
+                tree.kill_and_reap().await;
+                Err((AttemptOutcome::Error, TOOL_USED))
+            }
+            Some(Collected::Unexpected) => {
+                tree.kill_and_reap().await;
+                Err((AttemptOutcome::Error, "cli output is unexpected"))
             }
             None => {
                 tree.kill_and_reap().await;
-                return Err(fail(AttemptOutcome::Timeout, "deadline reached"));
+                Err((AttemptOutcome::Timeout, "deadline reached"))
             }
         };
-        match judge(ok, &stdout, &stderr) {
+        match judged {
             Ok(json) => Ok(Reply {
                 json,
                 model: self.model.clone(),
                 ms: elapsed_ms(&*self.clock, start),
             }),
-            Err((outcome, reason)) => Err(fail(outcome, reason)),
+            Err((outcome, reason)) => Err(self.fail(start, outcome, reason)),
+        }
+    }
+
+    /// Starts one spare in the background, outside the caller's deadline.
+    fn refill(self: &Arc<Inner>) {
+        let weak: Weak<Inner> = Arc::downgrade(self);
+        tokio::spawn(async move {
+            if let Some(inner) = weak.upgrade() {
+                // A failed start leaves the pool short; the next call with
+                // no spare runs cold.
+                let _ = inner.spawn_spare();
+            }
+        });
+    }
+
+    /// Spawns one helper into the pool, or kills it when the pool is full.
+    /// `false` when the spawn failed.
+    fn spawn_spare(&self) -> bool {
+        let cmd = CliCommand {
+            program: self.program.clone(),
+            args: helper_args(&self.model),
+            stdin: Vec::new(),
+        };
+        let Ok(process) = self.launcher.spawn(cmd) else {
+            return false;
+        };
+        let tree = TreeGuard {
+            process,
+            live: true,
+        };
+        let mut idle = lock(&self.idle);
+        if idle.len() < POOL_SIZE {
+            idle.push_back(tree);
+        }
+        true
+    }
+
+    fn fail(&self, start: Mono, outcome: AttemptOutcome, reason: &'static str) -> Failure {
+        Failure {
+            outcome,
+            ms: elapsed_ms(&*self.clock, start),
+            reason,
         }
     }
 }
@@ -234,7 +396,7 @@ impl Provider for ClaudeProvider {
     }
 
     fn call(&self, prompt: &str, deadline: Mono) -> ProviderFuture {
-        Box::pin(self.clone().run(prompt.as_bytes().to_vec(), deadline))
+        Box::pin(Arc::clone(&self.inner).run(prompt.to_owned(), deadline))
     }
 }
 
@@ -303,8 +465,12 @@ enum Collected {
         stdout: Vec<u8>,
         stderr: Vec<u8>,
     },
+    /// A spare's `result` line.
+    Result(Vec<u8>),
     TooLarge,
     Io,
+    Tool,
+    Unexpected,
 }
 
 /// Reads stdout to its end under the cap, then stderr, then reaps.
@@ -329,7 +495,88 @@ async fn collect(process: &mut dyn Process) -> Collected {
     }
 }
 
-/// The CLI's `--output-format json` envelope; other fields are ignored.
+/// Writes the one user message to a spare and closes its stdin, then reads
+/// stdout line by line under the cap up to the `result` line. A tool-use
+/// block or an unexpected line ends the read at once. A stream that ends
+/// with no `result` line is reaped as in [`collect`].
+async fn stream(process: &mut dyn Process, message: Vec<u8>) -> Collected {
+    if process.write_stdin(message).await.is_err() {
+        return Collected::Io;
+    }
+    let mut stdout = Vec::new();
+    let mut seen = 0;
+    loop {
+        let chunk = match process.read_stdout().await {
+            Ok(Some(chunk)) => chunk,
+            Ok(None) => break,
+            Err(_) => return Collected::Io,
+        };
+        if stdout.len() + chunk.len() > MAX_STDOUT_BYTES {
+            return Collected::TooLarge;
+        }
+        stdout.extend_from_slice(&chunk);
+        while let Some(n) = stdout[seen..].iter().position(|b| *b == b'\n') {
+            let line = &stdout[seen..seen + n];
+            seen += n + 1;
+            if let Some(end) = classify(line) {
+                return end;
+            }
+        }
+    }
+    if let Some(end) = classify(&stdout[seen..]) {
+        return end;
+    }
+    let stderr = process.read_stderr().await;
+    match process.wait().await {
+        Ok(ok) => Collected::Exited { ok, stdout, stderr },
+        Err(_) => Collected::Io,
+    }
+}
+
+/// `None` for a blank or expected stream-json line; otherwise how the read
+/// ends.
+fn classify(line: &[u8]) -> Option<Collected> {
+    if line.trim_ascii().is_empty() {
+        return None;
+    }
+    let Ok(msg) = serde_json::from_slice::<Value>(line) else {
+        return Some(Collected::Unexpected);
+    };
+    match msg.get("type").and_then(Value::as_str) {
+        Some("system" | "rate_limit_event") => None,
+        Some("result") => Some(Collected::Result(line.to_vec())),
+        Some("assistant") => {
+            let blocks = msg
+                .pointer("/message/content")
+                .and_then(Value::as_array)
+                .map(Vec::as_slice)
+                .unwrap_or_default();
+            let text = blocks.iter().all(|b| {
+                b.get("type")
+                    .and_then(Value::as_str)
+                    .is_some_and(|t| TEXT_BLOCKS.contains(&t))
+            });
+            if text { None } else { Some(Collected::Tool) }
+        }
+        // A user line in the output is a tool result.
+        Some("user") => Some(Collected::Tool),
+        _ => Some(Collected::Unexpected),
+    }
+}
+
+/// One stream-json user message holding `prompt`, newline-terminated.
+fn user_message(prompt: &str) -> Vec<u8> {
+    let mut line = json!({
+        "type": "user",
+        "message": { "role": "user", "content": [{ "type": "text", "text": prompt }] }
+    })
+    .to_string()
+    .into_bytes();
+    line.push(b'\n');
+    line
+}
+
+/// The CLI's `result` envelope; other fields are ignored.
 #[derive(Deserialize)]
 struct Envelope {
     is_error: bool,
@@ -339,9 +586,12 @@ struct Envelope {
 /// Maps a finished run to the JSON object text or a failure (spec Req 8).
 fn judge(ok: bool, stdout: &[u8], stderr: &[u8]) -> Result<String, (AttemptOutcome, &'static str)> {
     let limited = is_limit(stdout) || is_limit(stderr);
+    let signed_out = has_marker(stdout, LOGIN_MARKERS) || has_marker(stderr, LOGIN_MARKERS);
     if !ok {
         return Err(if limited {
             (AttemptOutcome::Limit, "cli reported a limit")
+        } else if signed_out {
+            (AttemptOutcome::Error, NOT_SIGNED_IN)
         } else {
             (AttemptOutcome::Error, "cli exited non-zero")
         });
@@ -352,6 +602,8 @@ fn judge(ok: bool, stdout: &[u8], stderr: &[u8]) -> Result<String, (AttemptOutco
     if envelope.is_error {
         return Err(if limited {
             (AttemptOutcome::Limit, "cli reported a limit")
+        } else if signed_out {
+            (AttemptOutcome::Error, NOT_SIGNED_IN)
         } else {
             (AttemptOutcome::Error, "cli reported an error")
         });
@@ -366,8 +618,16 @@ fn judge(ok: bool, stdout: &[u8], stderr: &[u8]) -> Result<String, (AttemptOutco
 }
 
 fn is_limit(bytes: &[u8]) -> bool {
+    has_marker(bytes, LIMIT_MARKERS)
+}
+
+fn has_marker(bytes: &[u8], markers: &[&str]) -> bool {
     let text = String::from_utf8_lossy(bytes).to_ascii_lowercase();
-    LIMIT_MARKERS.iter().any(|m| text.contains(m))
+    markers.iter().any(|m| text.contains(m))
+}
+
+fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
+    m.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
 /// Trims `text` and strips one surrounding ```` ``` ```` or ```` ```json ```` fence.
@@ -410,7 +670,10 @@ impl Launcher for CliLauncher {
         command.creation_flags(CREATE_NEW_PROCESS_GROUP);
         let mut child = command.spawn()?;
         let pid = child.id();
-        if let Some(mut stdin) = child.stdin.take() {
+        let mut held = child.stdin.take();
+        if !cmd.stdin.is_empty()
+            && let Some(mut stdin) = held.take()
+        {
             let bytes = cmd.stdin;
             // Ends once written, or when the CLI closes or dies.
             tokio::spawn(async move {
@@ -432,6 +695,7 @@ impl Launcher for CliLauncher {
         Ok(Box::new(CliProcess {
             child,
             pid,
+            stdin: held,
             stdout,
             stderr,
             reaped: false,
@@ -442,6 +706,7 @@ impl Launcher for CliLauncher {
 struct CliProcess {
     child: tokio::process::Child,
     pid: Option<u32>,
+    stdin: Option<tokio::process::ChildStdin>,
     stdout: Option<tokio::process::ChildStdout>,
     stderr: Option<tokio::task::JoinHandle<Vec<u8>>>,
     reaped: bool,
@@ -489,6 +754,17 @@ impl Process for CliProcess {
         }
         // The group kill covers the child too; this is the backstop.
         let _ = self.child.start_kill();
+    }
+
+    fn write_stdin(&mut self, bytes: Vec<u8>) -> ProcFuture<'_, io::Result<()>> {
+        Box::pin(async move {
+            let Some(mut pipe) = self.stdin.take() else {
+                return Err(io::Error::from(io::ErrorKind::BrokenPipe));
+            };
+            pipe.write_all(&bytes).await?;
+            // Dropping `pipe` closes stdin: the CLI reads one message.
+            pipe.flush().await
+        })
     }
 }
 

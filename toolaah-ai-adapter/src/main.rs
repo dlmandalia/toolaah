@@ -130,6 +130,12 @@ fn providers(
         CLAUDE_MODEL.to_owned(),
         Arc::new(CliLauncher),
     );
+    let warm = claude.clone();
+    tokio::spawn(async move {
+        if let Err(f) = warm.warm().await {
+            eprintln!("{ME}: {} warm-up: {f}", claude::PROVIDER_NAME);
+        }
+    });
     let local = LocalProvider::new(
         LocalConfig {
             addr: LOCAL_ADDR.to_owned(),
