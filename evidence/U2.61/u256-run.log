@@ -1,0 +1,45 @@
+U2.56 SQL evidence: 2026-12-06T07:29:11Z, commit 201dbd6
+container: toolaah-test-toolaah-postgres-1 (PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit)
+NOTICE:  database "toolaah_u256_check" does not exist, skipping
+apply 0001_unit_commodity.sql
+apply 0002_party.sql
+apply 0003_trade_stock_alloc.sql
+apply 0004_docs_vaults_templates.sql
+apply 0005_ask.sql
+apply 0006_domain_indexes.sql
+apply 0007_bar_brand.sql
+apply 0010_event_ledger.sql
+apply 0011_msg_claim.sql
+apply 0012_outbox.sql
+apply 0013_setting_metric.sql
+apply 0014_grants_roles.sql
+apply 0015_ledger_indexes.sql
+apply 0020_outbox_holding_lock.sql
+apply 0100_read_views.sql
+apply 0105_v_trade_position.sql
+apply 0110_role_mon.sql
+psql:/tmp/u256-evidence/sql/0110_role_mon.sql:14: NOTICE:  role "toolaah_mon" has already been granted membership in role "pg_monitor" by role "postgres"
+apply 0200_note.sql
+apply 0201_do_number.sql
+apply 0202_party_contact.sql
+apply 0203_outbox_gate.sql
+apply 0204_booking_post.sql
+apply 0205_booking_post_guards.sql
+apply 0206_invoice.sql
+apply 0207_dest_jid_banner.sql
+psql:/tmp/u256-evidence/sql/0207_dest_jid_banner.sql:32: NOTICE:  column "dest_class" of relation "outbox" already exists, skipping
+psql:/tmp/u256-evidence/sql/0207_dest_jid_banner.sql:32: NOTICE:  column "created_at" of relation "outbox" already exists, skipping
+apply 0208_invoice_query_guards.sql
+apply 0209_trade_delivery_closed_short.sql
+=== checks/00_prelude.sql
+psql:/tmp/u256-evidence/checks/00_prelude.sql:42: NOTICE:  present on main: 0209 trade columns, CHECK m4 and trg_trade_closed_short_immut (no stand-in)
+psql:/tmp/u256-evidence/checks/00_prelude.sql:42: NOTICE:  stand-in: minimal invoice_line(id, trade_id, rate_paise, invoice_id) (U2.52 not on main)
+prelude: issuer 1, party 1, settings fr60_delivery_jid and default_issuer seeded
+apply 0210_carry_settle_ask.sql
+apply 0211_allocation_package_qty.sql
+apply 0212_extra_short_settlement_event.sql
+apply 0213_revert_auto_closed_short.sql
+apply 0214_delivery_net.sql
+apply 0214_note_settlement_nullable.sql
+apply 0215_net_ask_event_note.sql
+  psql:/tmp/u256-evidence/sql/0215_net_ask_event_note.sql:98: ERROR:  relation "invoice_line" already exists

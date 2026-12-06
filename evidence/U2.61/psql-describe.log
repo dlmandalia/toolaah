@@ -1,0 +1,139 @@
+# U2.61 AC4/AC5: psql \d and \dp on a database with every contracts/sql migration applied in name order
+# 2026-12-06T07:31:27Z, commit 201dbd6, PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+
+=> \d invoice_line
+                                 Table "public.invoice_line"
+   Column   |           Type           | Collation | Nullable |           Default            
+------------+--------------------------+-----------+----------+------------------------------
+ id         | bigint                   |           | not null | generated always as identity
+ invoice_id | bigint                   |           | not null | 
+ trade_id   | bigint                   |           |          | 
+ net_id     | bigint                   |           |          | 
+ rate_paise | bigint                   |           |          | 
+ amount_p   | bigint                   |           |          | 
+ created_at | timestamp with time zone |           | not null | now()
+Indexes:
+    "invoice_line_pkey" PRIMARY KEY, btree (id)
+    "ix_inv_line_invoice" btree (invoice_id)
+    "ix_inv_line_trade" btree (trade_id) WHERE trade_id IS NOT NULL
+    "ux_inv_line_net" UNIQUE, btree (net_id) WHERE net_id IS NOT NULL
+Check constraints:
+    "invoice_line_rate_or_amount_check" CHECK (trade_id IS NOT NULL AND rate_paise IS NOT NULL OR net_id IS NOT NULL AND amount_p IS NOT NULL)
+    "invoice_line_rate_paise_check" CHECK (rate_paise > 0)
+    "invoice_line_trade_or_net_check" CHECK (num_nonnulls(trade_id, net_id) = 1)
+Foreign-key constraints:
+    "invoice_line_invoice_id_fkey" FOREIGN KEY (invoice_id) REFERENCES invoice(id)
+    "invoice_line_net_id_fkey" FOREIGN KEY (net_id) REFERENCES delivery_net(id)
+    "invoice_line_trade_id_fkey" FOREIGN KEY (trade_id) REFERENCES trade(id)
+Triggers:
+    trg_inv_line_guard_ud BEFORE DELETE OR UPDATE ON invoice_line FOR EACH ROW EXECUTE FUNCTION inv_line_guard_ud()
+    trg_inv_line_net_ins BEFORE INSERT ON invoice_line FOR EACH ROW WHEN (new.net_id IS NOT NULL) EXECUTE FUNCTION inv_line_net_ins()
+
+
+=> \dp invoice_line
+                                    Access privileges
+ Schema |     Name     | Type  |     Access privileges     | Column privileges | Policies 
+--------+--------------+-------+---------------------------+-------------------+----------
+ public | invoice_line | table | postgres=arwdDxt/postgres+|                   | 
+        |              |       | toolaah_app=ar/postgres  +|                   | 
+        |              |       | toolaah_ro=r/postgres     |                   | 
+(1 row)
+
+
+=> \dp delivery_net
+                                        Access privileges
+ Schema |     Name     | Type  |     Access privileges     |    Column privileges     | Policies 
+--------+--------------+-------+---------------------------+--------------------------+----------
+ public | delivery_net | table | postgres=arwdDxt/postgres+| status:                 +| 
+        |              |       | toolaah_app=ar/postgres  +|   toolaah_app=w/postgres+| 
+        |              |       | toolaah_ro=r/postgres     | fix_mcx_p:              +| 
+        |              |       |                           |   toolaah_app=w/postgres+| 
+        |              |       |                           | fix_prem_p:             +| 
+        |              |       |                           |   toolaah_app=w/postgres+| 
+        |              |       |                           | fix_rate_p:             +| 
+        |              |       |                           |   toolaah_app=w/postgres | 
+(1 row)
+
+
+=> \dp delivery_net_trade
+                                       Access privileges
+ Schema |        Name        | Type  |     Access privileges     | Column privileges | Policies 
+--------+--------------------+-------+---------------------------+-------------------+----------
+ public | delivery_net_trade | table | postgres=arwdDxt/postgres+|                   | 
+        |                    |       | toolaah_app=ar/postgres  +|                   | 
+        |                    |       | toolaah_ro=r/postgres     |                   | 
+(1 row)
+
+
+=> \dp delivery_net_credit
+                                        Access privileges
+ Schema |        Name         | Type  |     Access privileges     | Column privileges | Policies 
+--------+---------------------+-------+---------------------------+-------------------+----------
+ public | delivery_net_credit | table | postgres=arwdDxt/postgres+|                   | 
+        |                     |       | toolaah_app=ar/postgres  +|                   | 
+        |                     |       | toolaah_ro=r/postgres     |                   | 
+(1 row)
+
+
+=> \dp delivery_net_invoice
+                                        Access privileges
+ Schema |         Name         | Type  |     Access privileges     | Column privileges | Policies 
+--------+----------------------+-------+---------------------------+-------------------+----------
+ public | delivery_net_invoice | table | postgres=arwdDxt/postgres+|                   | 
+        |                      |       | toolaah_app=ar/postgres  +|                   | 
+        |                      |       | toolaah_ro=r/postgres     |                   | 
+(1 row)
+
+
+=> \dp delivery_net_alloc_v
+                                        Access privileges
+ Schema |         Name         | Type |     Access privileges     | Column privileges | Policies 
+--------+----------------------+------+---------------------------+-------------------+----------
+ public | delivery_net_alloc_v | view | postgres=arwdDxt/postgres+|                   | 
+        |                      |      | toolaah_app=r/postgres   +|                   | 
+        |                      |      | toolaah_ro=r/postgres     |                   | 
+(1 row)
+
+
+=> \d delivery_net
+                               Table "public.delivery_net"
+    Column    |  Type   | Collation | Nullable |                 Default                  
+--------------+---------+-----------+----------+------------------------------------------
+ id           | bigint  |           | not null | nextval('delivery_net_id_seq'::regclass)
+ do_id        | bigint  |           | not null | 
+ party_id     | bigint  |           | not null | 
+ side         | text    |           | not null | 
+ commodity_id | bigint  |           | not null | 
+ net_e4       | bigint  |           | not null | 
+ petis        | integer |           | not null | 
+ w_e4         | bigint  |           | not null | 
+ status       | text    |           | not null | 
+ fix_mcx_p    | bigint  |           |          | 
+ fix_prem_p   | bigint  |           |          | 
+ fix_rate_p   | bigint  |           |          | 
+ created_xid  | xid8    |           | not null | pg_current_xact_id()
+Indexes:
+    "delivery_net_pkey" PRIMARY KEY, btree (id)
+    "delivery_net_do_party_side_commodity_key" UNIQUE CONSTRAINT, btree (do_id, party_id, side, commodity_id)
+    "ix_dn_live" btree (id) WHERE status = ANY (ARRAY['AWAIT_PICK'::text, 'CARRIED'::text, 'PRICE_DIFF_AWAIT_FIX'::text])
+Check constraints:
+    "delivery_net_extra_check" CHECK ((net_e4 > 0) = (status = ANY (ARRAY['AWAIT_FIX'::text, 'EXTRA_BILLED'::text])))
+    "delivery_net_fix_check" CHECK (fix_mcx_p IS NULL AND fix_prem_p IS NULL AND fix_rate_p IS NULL OR (status = ANY (ARRAY['EXTRA_BILLED'::text, 'SETTLED'::text])))
+    "delivery_net_fix_rate_p_check" CHECK (fix_rate_p IS NULL OR fix_rate_p >= 1 AND fix_rate_p <= 1000000000)
+    "delivery_net_net_e4_check" CHECK (net_e4 <= 1000000000)
+    "delivery_net_short_check" CHECK ((- net_e4) <= w_e4)
+    "delivery_net_side_check" CHECK (side = 'sell'::text)
+    "delivery_net_status_check" CHECK (status = ANY (ARRAY['NET_ZERO'::text, 'AWAIT_FIX'::text, 'EXTRA_BILLED'::text, 'AWAIT_PICK'::text, 'CARRIED'::text, 'PRICE_DIFF_AWAIT_FIX'::text, 'SETTLED'::text, 'FULFILLED'::text]))
+    "delivery_net_w_e4_check" CHECK (w_e4 >= 1 AND w_e4 <= 1000000000)
+    "delivery_net_zero_check" CHECK ((net_e4 = 0) = (status = 'NET_ZERO'::text))
+Referenced by:
+    TABLE "delivery_net_invoice" CONSTRAINT "delivery_net_invoice_net_id_fkey" FOREIGN KEY (net_id) REFERENCES delivery_net(id)
+    TABLE "delivery_net_trade" CONSTRAINT "delivery_net_trade_net_id_fkey" FOREIGN KEY (net_id) REFERENCES delivery_net(id)
+    TABLE "invoice_line" CONSTRAINT "invoice_line_net_id_fkey" FOREIGN KEY (net_id) REFERENCES delivery_net(id)
+    TABLE "note" CONSTRAINT "note_net_id_fkey" FOREIGN KEY (net_id) REFERENCES delivery_net(id)
+Triggers:
+    trg_dn_insert BEFORE INSERT ON delivery_net FOR EACH ROW EXECUTE FUNCTION dn_insert()
+    trg_dn_sums AFTER INSERT ON delivery_net DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION fn_dn_sums()
+    trg_dn_transition BEFORE UPDATE ON delivery_net FOR EACH ROW EXECUTE FUNCTION dn_transition()
+    trg_net_immut BEFORE DELETE ON delivery_net FOR EACH ROW EXECUTE FUNCTION net_immut()
+
