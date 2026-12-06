@@ -1,0 +1,151 @@
+date: 2026-12-06T11:04:58Z
+os: Microsoft Windows 11 Home Single Language / Microsoft Windows NT 10.0.26300.0
+shell: Windows PowerShell 5.1.26100.10068
+
+PS> where.exe cargo
+where.exe : INFO: Could not find files for the given pattern(s).
+At line:1 char:260
++ ...  ""; Write-Output "PS> where.exe cargo"; where.exe cargo 2>&1 | Out-S ...
++                                              ~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (INFO: Could not...ven pattern(s).:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+exit=1
+
+WINDOWS-GAP: no Rust toolchain on the Windows host; the run goes through WSL2 from PowerShell (WSL2 counts as the Windows host).
+
+PS> wsl -- bash -l /home/dipen/toolaah-wt/296-u2-62-m18-delivery/evidence/U2.62/run.sh windows /home/dipen/toolaah-wt/296-u2-62-m18-delivery
+run: windows
+date: 2026-12-06T11:04:59Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+rust: rustc 1.100.0 (0ef1bc386 2026-11-09)
+checkout: 53d2346 (factory/296-u2-62-m18-delivery), /home/dipen/toolaah-wt/296-u2-62-m18-delivery
+TOOLAAH_TEST_DB_URL=postgres://postgres@127.0.0.1:55432/toolaah_test (compose.test.yml --profile db; PGPASSWORD from tests/.secrets, not shown)
+
+$ cargo test -p toolaah-delivery -- delivery_net   # the issue's command, no database
+     Running unittests src/lib.rs (target/debug/build/toolaah-delivery/e67e94b6929f0b58/out/toolaah_delivery-e67e94b6929f0b58)
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/carry_settle_ask/main.rs (target/debug/build/toolaah-delivery/c458e20e7a9671c0/out/carry_settle_ask-c458e20e7a9671c0)
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 34 filtered out; finished in 0.00s
+     Running tests/cut_fence/main.rs (target/debug/build/toolaah-delivery/122b7c434cf8ac55/out/cut_fence-122b7c434cf8ac55)
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.00s
+     Running tests/delivery_net/main.rs (target/debug/build/toolaah-delivery/10e2f8215465d0c9/out/delivery_net-10e2f8215465d0c9)
+running 44 tests
+test credit::delivery_net_a16a_running_rem_across_shared_nets ... ok
+test credit::delivery_net_a16a_two_live_nets_sharing_a_trade_credit_once ... ok
+test credit::delivery_net_r1a_credit_least_of_rem_add_prem ... ok
+test credit::delivery_net_fu_from_carried_does_not_expire ... ok
+test errors::delivery_net_codes_2033_2030_2024_2028 ... ok
+test errors::delivery_net_from_error_uses_the_map ... ok
+test errors::delivery_net_map_p0001_rules ... ok
+test errors::delivery_net_map_23505_net_key_only ... ok
+test credit::delivery_net_r1a_running_prem_across_members ... ok
+test nets::delivery_net_m10_no_net_when_all_d_zero_or_not_final ... ok
+test nets::delivery_net_m10_non_final_trade_not_a_member ... ok
+test nets::delivery_net_m3_a2_fr55_skip_only_new_members ... ok
+test nets::delivery_net_m7_invoice_link_when_chain_exists ... ok
+test credit::delivery_net_fu_at_prem_zero_expires_carry_settle_ask ... ok
+test nets::delivery_net_m5_member_sums_equal_net ... ok
+test nets::delivery_net_m7_nets_inserted_in_party_commodity_order ... ok
+test nets::delivery_net_r1b_all_candidates_excluded_no_net ... ok
+test nets::delivery_net_r1b_live_net_member_is_credit_only ... ok
+test nets::delivery_net_status_by_sign_and_no_ask_for_zero ... ok
+test order::delivery_net_m4_lock_set_includes_live_net_members ... ok
+test order::delivery_net_order_credit_only ... ok
+test order::delivery_net_order_handover_only ... ok
+test order::delivery_net_order_mixed_credit_and_new_net ... ok
+test paths::delivery_net_path_ascending_against_lock_order ... ok
+test order::delivery_net_order_two_nets ... ok
+test paths::delivery_net_m11c_single_expired_writer ... ok
+test refusals::delivery_net_empty_or_repeated_allocations_validation ... ok
+test order::delivery_net_m4_one_trade_lock_and_one_net_lock_statement ... ok
+test refusals::delivery_net_m3_zero_row_ask_is_internal ... ok
+test refusals::delivery_net_23505_on_net_key_is_2033_and_rolls_back ... ok
+test refusals::delivery_net_step0_fence_lost_is_claim_lease_lost ... ok
+test refusals::delivery_net_r5_same_do_nonzero_d_is_2033_with_zero_writes ... ok
+test refusals::delivery_net_r5_same_do_all_d_zero_credits_only ... ok
+test refusals::delivery_net_r1_pd_net_is_2030_with_zero_writes ... ok
+test retry::delivery_net_claim_done_returns_stored_200 ... ok
+test retry::delivery_net_lock_timeout_is_3004 ... ok
+test refusals::delivery_net_step4_states_as_handover_plan ... ok
+test refusals::delivery_net_a20_do_id_mismatch_is_2024 ... ok
+test retry::delivery_net_reread_change_retries_once ... ok
+test paths::delivery_net_no_on_conflict_no_savepoint_no_sqlx ... ok
+test retry::delivery_net_deadlock_retried_once ... ok
+test paths::delivery_net_m4_single_trade_and_net_lock_statements_in_source ... ok
+test retry::delivery_net_finish_stores_200_before_events ... ok
+test retry::delivery_net_reread_change_twice_is_3004 ... ok
+test result: ok. 44 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/extra_short/main.rs (target/debug/build/toolaah-delivery/13de63b6841e9095/out/extra_short-13de63b6841e9095)
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 32 filtered out; finished in 0.00s
+     Running tests/extra_short_settlement/main.rs (target/debug/build/toolaah-delivery/f1817265ffd8a07a/out/extra_short_settlement-f1817265ffd8a07a)
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.00s
+     Running tests/handover/main.rs (target/debug/build/toolaah-delivery/3897ec4256a7b3d0/out/handover-3897ec4256a7b3d0)
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s
+     Running tests/pg/main.rs (target/debug/build/toolaah-delivery/bce76ede37a4dc12/out/pg-bce76ede37a4dc12)
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+$ cargo test -p toolaah-delivery --features postgres --test delivery_net
+     Running tests/delivery_net/main.rs (target/debug/build/toolaah-delivery/504e9fdc3a198532/out/delivery_net-504e9fdc3a198532)
+running 48 tests
+test credit::delivery_net_fu_at_prem_zero_expires_carry_settle_ask ... ok
+test credit::delivery_net_a16a_two_live_nets_sharing_a_trade_credit_once ... ok
+test credit::delivery_net_a16a_running_rem_across_shared_nets ... ok
+test credit::delivery_net_r1a_running_prem_across_members ... ok
+test credit::delivery_net_fu_from_carried_does_not_expire ... ok
+test errors::delivery_net_from_error_uses_the_map ... ok
+test errors::delivery_net_codes_2033_2030_2024_2028 ... ok
+test credit::delivery_net_r1a_credit_least_of_rem_add_prem ... ok
+test errors::delivery_net_map_23505_net_key_only ... ok
+test errors::delivery_net_map_p0001_rules ... ok
+test nets::delivery_net_m10_no_net_when_all_d_zero_or_not_final ... ok
+test nets::delivery_net_m10_non_final_trade_not_a_member ... ok
+test nets::delivery_net_m5_member_sums_equal_net ... ok
+test nets::delivery_net_m3_a2_fr55_skip_only_new_members ... ok
+test nets::delivery_net_r1b_all_candidates_excluded_no_net ... ok
+test nets::delivery_net_m7_nets_inserted_in_party_commodity_order ... ok
+test nets::delivery_net_m7_invoice_link_when_chain_exists ... ok
+test nets::delivery_net_r1b_live_net_member_is_credit_only ... ok
+test order::delivery_net_order_credit_only ... ok
+test nets::delivery_net_status_by_sign_and_no_ask_for_zero ... ok
+test order::delivery_net_order_mixed_credit_and_new_net ... ok
+test order::delivery_net_m4_one_trade_lock_and_one_net_lock_statement ... ok
+test order::delivery_net_order_handover_only ... ok
+test order::delivery_net_m4_lock_set_includes_live_net_members ... ok
+test paths::delivery_net_path_ascending_against_lock_order ... ok
+test refusals::delivery_net_empty_or_repeated_allocations_validation ... ok
+test refusals::delivery_net_a20_do_id_mismatch_is_2024 ... ok
+test refusals::delivery_net_23505_on_net_key_is_2033_and_rolls_back ... ok
+test order::delivery_net_order_two_nets ... ok
+test refusals::delivery_net_step0_fence_lost_is_claim_lease_lost ... ok
+test retry::delivery_net_claim_done_returns_stored_200 ... ok
+test refusals::delivery_net_r5_same_do_nonzero_d_is_2033_with_zero_writes ... ok
+test refusals::delivery_net_r5_same_do_all_d_zero_credits_only ... ok
+test refusals::delivery_net_m3_zero_row_ask_is_internal ... ok
+test paths::delivery_net_m4_single_trade_and_net_lock_statements_in_source ... ok
+test retry::delivery_net_finish_stores_200_before_events ... ok
+test retry::delivery_net_deadlock_retried_once ... ok
+test retry::delivery_net_lock_timeout_is_3004 ... ok
+test refusals::delivery_net_r1_pd_net_is_2030_with_zero_writes ... ok
+test paths::delivery_net_no_on_conflict_no_savepoint_no_sqlx ... ok
+test retry::delivery_net_reread_change_twice_is_3004 ... ok
+test refusals::delivery_net_step4_states_as_handover_plan ... ok
+test paths::delivery_net_m11c_single_expired_writer ... ok
+test retry::delivery_net_reread_change_retries_once ... ok
+test pg::txn::delivery_net_pg_a20_net_commits_with_do_stamped ... ok
+test pg::txn::delivery_net_pg_23505_on_net_key_is_2033_with_zero_rows ... ok
+test pg::txn::delivery_net_pg_pd_net_is_2030_with_zero_rows ... ok
+test pg::txn::delivery_net_pg_credit_to_fulfilled_expires_carry_settle_ask ... ok
+test result: ok. 48 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.45s
+SKIP lines: 0
+exit=0
