@@ -49,7 +49,11 @@ async fn pg_delivery_net_flag_off_equals_v053() {
     let want = run(&v053, v053.plain()).await;
     let got = run(&off, off.service(false, 1)).await;
 
-    let codes: Vec<_> = want.0.iter().map(|r| r.as_ref().map_err(|e| e.code).copied()).collect();
+    let codes: Vec<_> = want
+        .0
+        .iter()
+        .map(|r| r.as_ref().map_err(|e| e.code).copied())
+        .collect();
     assert_eq!(
         codes,
         vec![

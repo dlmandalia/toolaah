@@ -16,7 +16,16 @@ async fn pg_delivery_net_on_two_deliveries_opposite_trade_order() {
     let t1 = trade(&t.pool, &m, PETI, 1).await;
     let t2 = trade(&t.pool, &m, PETI, 2).await;
     for tr in [t1, t2] {
-        alloc(&t.pool, &m, tr, PETI - 2_000, true, "RELEASED", Some(m.do_old)).await;
+        alloc(
+            &t.pool,
+            &m,
+            tr,
+            PETI - 2_000,
+            true,
+            "RELEASED",
+            Some(m.do_old),
+        )
+        .await;
     }
     let net = seed_live_net(
         &t.pool,

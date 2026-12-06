@@ -56,7 +56,16 @@ async fn pg_delivery_net_on_mixed_credit_and_new_net() {
     };
     let m = masters(&t.pool).await;
     let t1 = trade(&t.pool, &m, PETI, 1).await;
-    alloc(&t.pool, &m, t1, PETI - 2_000, true, "RELEASED", Some(m.do_old)).await;
+    alloc(
+        &t.pool,
+        &m,
+        t1,
+        PETI - 2_000,
+        true,
+        "RELEASED",
+        Some(m.do_old),
+    )
+    .await;
     let old = seed_live_net(&t.pool, &m, m.do_old, &[(t1, -2_000)], "AWAIT_PICK").await;
     let a1 = peti(&t.pool, &m, t1, 2_000, m.do_new).await;
     let t2 = trade(&t.pool, &m, PETI, 2).await;
@@ -113,7 +122,16 @@ async fn pg_delivery_net_on_multi_trade_credit_to_fulfilled() {
     let t1 = trade(&t.pool, &m, PETI, 1).await;
     let t2 = trade(&t.pool, &m, PETI, 2).await;
     for tr in [t1, t2] {
-        alloc(&t.pool, &m, tr, PETI - 2_000, true, "RELEASED", Some(m.do_old)).await;
+        alloc(
+            &t.pool,
+            &m,
+            tr,
+            PETI - 2_000,
+            true,
+            "RELEASED",
+            Some(m.do_old),
+        )
+        .await;
     }
     let net = seed_live_net(
         &t.pool,
@@ -181,7 +199,12 @@ async fn pg_delivery_net_on_final_trade_selection() {
     );
     assert_eq!(
         row(&t.pool, a2).await,
-        ("COMMITTED".to_owned(), DO_DATE.to_owned(), 1, Some(m.do_new))
+        (
+            "COMMITTED".to_owned(),
+            DO_DATE.to_owned(),
+            1,
+            Some(m.do_new)
+        )
     );
 
     svc.handover(&ctx(Some("wamid.final2")), aids(&[a2]), HANDOVER)

@@ -60,7 +60,16 @@ async fn pg_delivery_net_on_r1_price_diff_is_2030() {
     };
     let m = masters(&t.pool).await;
     let t1 = trade(&t.pool, &m, PETI, 1).await;
-    alloc(&t.pool, &m, t1, PETI - 2_000, true, "RELEASED", Some(m.do_old)).await;
+    alloc(
+        &t.pool,
+        &m,
+        t1,
+        PETI - 2_000,
+        true,
+        "RELEASED",
+        Some(m.do_old),
+    )
+    .await;
     seed_live_net(
         &t.pool,
         &m,
@@ -99,7 +108,16 @@ async fn pg_delivery_net_on_r5_net_exists_is_2033() {
     };
     let m = masters(&t.pool).await;
     let t9 = trade(&t.pool, &m, PETI, 9).await;
-    alloc(&t.pool, &m, t9, PETI - 1_000, true, "RELEASED", Some(m.do_new)).await;
+    alloc(
+        &t.pool,
+        &m,
+        t9,
+        PETI - 1_000,
+        true,
+        "RELEASED",
+        Some(m.do_new),
+    )
+    .await;
     seed_live_net(&t.pool, &m, m.do_new, &[(t9, -1_000)], "AWAIT_PICK").await;
     let t1 = trade(&t.pool, &m, PETI, 1).await;
     let a1 = peti(&t.pool, &m, t1, PETI - 1_000, m.do_new).await;

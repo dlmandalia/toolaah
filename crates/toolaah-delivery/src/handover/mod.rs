@@ -27,4 +27,6 @@ mod flow;
 mod store;
 
 pub use flow::Handover;
+#[cfg(feature = "postgres")]
+pub(crate) use flow::sorted_ids;
 pub use store::{AllocState, HandoverRow, HandoverStore, Release};

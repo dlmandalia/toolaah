@@ -10,8 +10,14 @@ fn pg_delivery_net_error_map_refusals_are_released_locked_with_code_in_detail() 
     let cases = [
         (DeliveryNetError::HandoverDone, "2033 NET_HANDOVER_DONE"),
         (DeliveryNetError::Refused, "2030 SHORT_PICK_REFUSED"),
-        (DeliveryNetError::NetImmut, "2024 INVOICE_QUERY_GUARD_TRIPPED"),
-        (DeliveryNetError::TradeClosedShort, "2028 TRADE_CLOSED_SHORT"),
+        (
+            DeliveryNetError::NetImmut,
+            "2024 INVOICE_QUERY_GUARD_TRIPPED",
+        ),
+        (
+            DeliveryNetError::TradeClosedShort,
+            "2028 TRADE_CLOSED_SHORT",
+        ),
     ];
     for (refusal, prefix) in cases {
         let e = map_net_error(refusal);

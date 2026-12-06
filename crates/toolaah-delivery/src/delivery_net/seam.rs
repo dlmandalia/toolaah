@@ -1,5 +1,7 @@
-//! The FR-55 seam of txn §3 step 7 (M3). The production implementation (the CR-064 invoice line,
-//! `excess_entry`, EXTRA_BILLED) belongs to the follow-up wiring CR; this unit ships the trait only.
+//! The FR-55 seam of txn §3 step 7 (M3). The production implementation is `pg::PgNetFr55`
+//! (CR-076), which always refuses with `EXTRA_BILLING_CLOSED`, so an over-delivery on a non-member
+//! trade rolls the handover back. The real writer (the CR-064 invoice line, `excess_entry`,
+//! EXTRA_BILLED) is its own CR.
 
 use async_trait::async_trait;
 use toolaah_ports::{Error, NewEvent, Tx, UtcTime, WriteCtx};
