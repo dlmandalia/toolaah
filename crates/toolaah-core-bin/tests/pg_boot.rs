@@ -11,7 +11,7 @@
 mod common;
 
 use std::sync::Arc;
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use common::*;
 use sqlx::PgConnection;
@@ -236,16 +236,20 @@ async fn pg_boot() {
     let hold = due_row(&mut c, "holding", r#"{"claim_key":"boot"}"#).await;
     let render = due_row(&mut c, "render", "{}").await;
     let reallot = due_row(&mut c, "reallot", r#"{"trade_id":1,"version":1}"#).await;
-    let until = Instant::now() + Duration::from_secs(10);
-    while state_of(&mut c, hold).await != "DONE" {
-        assert!(Instant::now() < until, "holding worker never sent");
-        clock.advance(Duration::from_secs(1));
-        tokio::time::sleep(Duration::from_millis(20)).await;
-    }
+    // Each check is a DB round trip, which gives the worker time to run (wall time, bounded).
+    tokio::time::timeout(Duration::from_secs(10), async {
+        while state_of(&mut c, hold).await != "DONE" {
+            clock.advance(Duration::from_secs(1));
+            settle().await;
+        }
+    })
+    .await
+    .expect("holding worker never sent");
     // A few more worker wakes: the other kinds are still untouched.
     for _ in 0..3 {
         clock.advance(Duration::from_secs(1));
-        tokio::time::sleep(Duration::from_millis(20)).await;
+        settle().await;
+        state_of(&mut c, hold).await;
     }
     assert_eq!(state_of(&mut c, render).await, "NEW", "outbox worker idle");
     assert_eq!(
