@@ -1,9 +1,11 @@
-#![cfg(feature = "postgres")]
+#![cfg(feature = "pg-tests")]
 //! U2.00j M21 Postgres `PgOutboxStore` and `PgHandoffStore` against the `compose.test.yml` `db`
 //! profile (contracts/sql/0011, 0012, 0013, 0020, 0202, 0203; queue/store.rs, handoff/store.rs).
-//! Each test builds a fresh schema and drops it at the end; without `TOOLAAH_TEST_DB_URL` each test
-//! prints `SKIP pg` and returns. `TestTx` is a test-only `Tx` over a sqlx txn with `lock_timeout`
-//! 1 s; seed rows are plain bound-parameter statements on the pool.
+//! Each test builds a fresh schema and drops it at the end. The target builds only with
+//! `--features pg-tests`; then each test reads `TOOLAAH_TEST_PG_URL` (else `TOOLAAH_TEST_DB_URL`)
+//! and fails when both are unset or the server cannot be reached (no skip). `TestTx` is a
+//! test-only `Tx` over a sqlx txn with `lock_timeout` 1 s; seed rows are plain bound-parameter
+//! statements on the pool.
 // `toolaah_ports::Error` is >= 256 bytes by design (04-lld/00-error-codes §1), so result_large_err
 // fires on helpers returning it; allowed here as in contracts/ports/src/service.rs.
 #![allow(clippy::result_large_err)]
@@ -77,20 +79,32 @@ impl TestDb {
     }
 }
 
-/// `TOOLAAH_TEST_DB_URL` (test code only), a new schema `u2_00j_{name}_{pid}`, then `SQL_FILES`;
-/// `None` (after printing `SKIP pg`) when the variable is unset. Copies
-/// `crates/toolaah-core-bin/tests/common/mod.rs` `test_db`.
+/// The URL variable; `ALIAS_VAR` is read only when it is unset or empty.
+const URL_VAR: &str = "TOOLAAH_TEST_PG_URL";
+const ALIAS_VAR: &str = "TOOLAAH_TEST_DB_URL";
+
+/// `TOOLAAH_TEST_PG_URL` else `TOOLAAH_TEST_DB_URL` (test code only), a new schema
+/// `u2_00j_{name}_{pid}`, then `SQL_FILES`. Panics, naming `TOOLAAH_TEST_PG_URL`, when both are
+/// unset, the URL is invalid or the connection fails; never returns `None` (the `Option` keeps the
+/// callers' `let Some(db) = … else` unchanged).
 pub async fn test_db(name: &str) -> Option<TestDb> {
-    let Some(url) = std::env::var("TOOLAAH_TEST_DB_URL")
-        .ok()
-        .filter(|u| !u.is_empty())
-    else {
-        println!("SKIP pg: TOOLAAH_TEST_DB_URL unset");
-        return None;
-    };
+    let url = [URL_VAR, ALIAS_VAR]
+        .into_iter()
+        .map(|v| std::env::var(v).unwrap_or_default())
+        .find(|u| !u.is_empty())
+        .unwrap_or_else(|| {
+            panic!("{URL_VAR} (and {ALIAS_VAR}) is unset or empty: set it to a postgres:// URL")
+        });
     let schema = format!("u2_00j_{name}_{}", std::process::id());
-    let base = PgConnectOptions::from_str(&url).unwrap();
-    let mut c = PgConnection::connect_with(&base).await.unwrap();
+    let base = PgConnectOptions::from_str(&url)
+        .unwrap_or_else(|_| panic!("{URL_VAR} is not a valid postgres:// URL"));
+    let mut c = PgConnection::connect_with(&base).await.unwrap_or_else(|e| {
+        panic!(
+            "cannot connect to {}:{} from {URL_VAR}: {e}",
+            base.get_host(),
+            base.get_port()
+        )
+    });
     sqlx::raw_sql(AssertSqlSafe(format!(
         "DROP SCHEMA IF EXISTS {schema} CASCADE; CREATE SCHEMA {schema}"
     )))

@@ -223,30 +223,47 @@ mod scaffold {
     }
 
     /// AT-NFR-4-a: one job runs the same steps on a Linux and a Windows runner.
+    /// The Linux-only `rust-pg` job (CR-078, ruling-0108) is the one allowed extra job.
     #[test]
     fn at_nfr_4_a() {
         let ci = read(&repo().join(".github/workflows/ci.yml"));
         let lines: Vec<&str> = ci.lines().map(str::trim_end).collect();
         let jobs = lines.iter().position(|l| *l == "jobs:").expect("jobs:");
-        let job_names: Vec<&&str> = lines[jobs + 1..]
-            .iter()
-            .filter(|l| l.len() > 2 && l.starts_with("  ") && !l.starts_with("   "))
+        let starts: Vec<usize> = (jobs + 1..lines.len())
+            .filter(|&i| {
+                let l = lines[i];
+                l.len() > 2 && l.starts_with("  ") && !l.starts_with("   ") && !l.starts_with("  #")
+            })
             .collect();
-        assert_eq!(job_names.len(), 1, "expected one job, got {job_names:?}");
-        assert!(
-            lines
+        let job = |name: &str| -> &[&str] {
+            let at = starts
                 .iter()
+                .position(|&i| lines[i] == format!("  {name}:"));
+            let at = at.unwrap_or_else(|| panic!("no {name} job"));
+            let end = starts.get(at + 1).copied().unwrap_or(lines.len());
+            &lines[starts[at] + 1..end]
+        };
+        let job_names: Vec<&str> = starts.iter().map(|&i| lines[i].trim()).collect();
+        assert_eq!(job_names, ["rust:", "rust-pg:"], "unexpected jobs");
+        let rust = job("rust");
+        assert!(
+            rust.iter()
                 .any(|l| l.trim() == "os: [ubuntu-latest, windows-latest]")
         );
-        assert_eq!(lines.iter().filter(|l| l.trim() == "steps:").count(), 1);
+        assert_eq!(rust.iter().filter(|l| l.trim() == "steps:").count(), 1);
         assert!(
-            !lines.iter().any(|l| l.trim_start().starts_with("if:")),
+            !rust.iter().any(|l| l.trim_start().starts_with("if:")),
             "OS-specific step"
         );
         assert!(
-            lines
-                .iter()
+            rust.iter()
                 .any(|l| l.trim() == "- run: cargo test --workspace --locked")
+        );
+        let pg = job("rust-pg");
+        assert!(pg.iter().any(|l| l.trim() == "runs-on: ubuntu-latest"));
+        assert!(
+            !pg.iter().any(|l| l.contains("matrix")),
+            "rust-pg is Linux only"
         );
     }
 

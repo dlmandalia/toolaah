@@ -1,0 +1,69 @@
+run: linux
+date: 2026-12-06T20:35:57Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+rust: rustc 1.100.0 (0ef1bc386 2026-11-09)
+checkout: 10aae67 (factory/315-cr-078-make-postgresql), /home/dipen/toolaah-wt/315-cr-078-make-postgresql
+
+== (a) default workspace run, TOOLAAH_TEST_PG_URL and TOOLAAH_TEST_DB_URL unset
+$ cargo test --workspace --locked
+test result lines: 260 ok, 0 FAILED, 0 panics
+exit: 0
+toolaah-outbox targets run:
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/653/debug/build/toolaah-outbox/5a352b4fcdf2ff78/out/toolaah_outbox-5a352b4fcdf2ff78)
+     Running tests/booking_post/main.rs (/home/dipen/.cargo-target/653/debug/build/toolaah-outbox/496946018647c6a8/out/booking_post-496946018647c6a8)
+     Running tests/digest/main.rs (/home/dipen/.cargo-target/653/debug/build/toolaah-outbox/20eecfac13c98df1/out/digest-20eecfac13c98df1)
+     Running tests/gate_races/main.rs (/home/dipen/.cargo-target/653/debug/build/toolaah-outbox/7e74dc74cdbedd13/out/gate_races-7e74dc74cdbedd13)
+     Running tests/handoff/main.rs (/home/dipen/.cargo-target/653/debug/build/toolaah-outbox/2264fcfb7eca13ea/out/handoff-2264fcfb7eca13ea)
+     Running tests/query_escalate/main.rs (/home/dipen/.cargo-target/653/debug/build/toolaah-outbox/04a05932ba8f4386/out/query_escalate-04a05932ba8f4386)
+     Running tests/queue/main.rs (/home/dipen/.cargo-target/653/debug/build/toolaah-outbox/cb5e5690d32adf1a/out/queue-cb5e5690d32adf1a)
+     Running tests/scheduler/main.rs (/home/dipen/.cargo-target/653/debug/build/toolaah-outbox/f6c3393835b77aca/out/scheduler-f6c3393835b77aca)
+toolaah-outbox gated targets (tests/pg, raw_sql_*) in output: 0
+raw_sql_constraints mentions in output: 0
+scaffold::at_nfr_4_a: test scaffold::at_nfr_4_a ... ok
+
+== (c) pg-tests on, both URL variables unset (require mode)
+$ cargo test -p toolaah-outbox --locked --features pg-tests --test raw_sql_constraints
+test result: FAILED. 0 passed; 27 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+thread 'raw_sql_constraints::booking_post::r09_auto_attempts_four' (4045665) panicked at crates/toolaah-outbox/tests/raw_sql_constraints/main.rs:38:13:
+TOOLAAH_TEST_PG_URL (and TOOLAAH_TEST_DB_URL) is unset or empty: set it to a postgres:// superuser URL on PostgreSQL 16 (see crates/toolaah-outbox/tests/raw_sql_constraints/README.md)
+exit: 101 (expected non-zero)
+
+== (b) pg-tests on, trust-auth postgres:16 on 127.0.0.1:58153
+server: postgres (PostgreSQL) 16.16 (Debian 16.16-1.pgdg13+1)
+TOOLAAH_TEST_PG_URL=TOOLAAH_TEST_DB_URL=postgres://postgres@127.0.0.1:58153/postgres (trust, no password)
+$ cargo test -p toolaah-outbox --locked --features pg-tests
+     Running unittests src/lib.rs
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/booking_post/main.rs
+test result: ok. 57 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+     Running tests/digest/main.rs
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/gate_races/main.rs
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+     Running tests/handoff/main.rs
+test result: ok. 24 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.87s
+     Running tests/pg/main.rs
+test result: ok. 53 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.71s
+     Running tests/query_escalate/main.rs
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/queue/main.rs
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/raw_sql_constraints/main.rs
+test result: ok. 27 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.16s
+     Running tests/raw_sql_query_escalate/main.rs
+test result: ok. 0 passed; 0 failed; 7 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/scheduler/main.rs
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit: 0
+$ cargo test -p toolaah-outbox --locked --features pg-tests --test raw_sql_query_escalate -- --include-ignored
+     Running tests/raw_sql_query_escalate/main.rs
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.79s
+exit: 0
+$ cargo clippy -p toolaah-outbox --all-targets --locked --features pg-tests -- -D warnings
+exit: 0
+$ TOOLAAH_TEST_PG_URL= cargo test -p toolaah-outbox --locked --features pg-tests --test raw_sql_constraints   # TOOLAAH_TEST_DB_URL fallback
+test result: ok. 27 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.79s
+exit: 0
+
+result: ok
