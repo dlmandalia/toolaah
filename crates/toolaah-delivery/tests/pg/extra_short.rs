@@ -18,7 +18,9 @@ use toolaah_ports::{
 };
 use toolaah_types::{CommodityId, Money, Qty, TradeId, Version};
 
-use crate::support::{FixedClock, RecordingLedger, TestDb, ctx, masters, test_db_extra, trade};
+use crate::support::{
+    FINISH, FixedClock, RecordingLedger, TestDb, ctx, masters, test_db_extra, trade,
+};
 
 /// The LKS Delivery group the fake `Settings` names.
 const JID: &str = "120363000000000001@g.us";
@@ -510,12 +512,12 @@ async fn cr069_lock_trade_holds_the_trade_lock() {
     let src = include_str!("../../src/pg/extra_short_store.rs");
     assert_eq!(src.matches("FOR UPDATE\"").count(), 1);
 
+    // Dropping the tx rolls back on the pool's next use; the row lock is then free.
     drop(tx);
-    sqlx::query("SELECT id FROM trade WHERE id = $1 FOR UPDATE NOWAIT")
+    let relock = sqlx::query("SELECT id FROM trade WHERE id = $1 FOR UPDATE")
         .bind(tr)
-        .fetch_optional(&mut *c)
-        .await
-        .unwrap();
+        .fetch_optional(&mut *c);
+    tokio::time::timeout(FINISH, relock).await.unwrap().unwrap();
     drop(c);
     t.drop_schema().await;
 }
