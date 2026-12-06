@@ -5,8 +5,9 @@ compose project on Linux or WSL2. It is the only implementation. `install.ps1`, 
 `stop.ps1`, `status.ps1`, `backup.ps1`, `rollback.ps1` and `uninstall.ps1` are Windows
 PowerShell 5.1 wrappers in the `ops/promote.ps1` style: each maps its own folder (`C:\...` or
 `\\wsl.localhost\<distro>\...`) to the WSL path and runs
-`wsl -d Ubuntu -- bash <that path>/install.sh <its command> @args`, passing the exit code
-through. `install.ps1` first checks that `wsl.exe` and the `Ubuntu` distro exist and otherwise
+`wsl -d Ubuntu -e bash <that path>/install.sh <its command> @args`, passing the exit code
+through. `-e` (`--exec`) runs bash directly, so the folder name and every argument reach
+`install.sh` as typed; `wsl ... --` would re-parse them in the Linux shell. `install.ps1` first checks that `wsl.exe` and the `Ubuntu` distro exist and otherwise
 prints the step (`wsl --install -d Ubuntu`, as administrator) and exits 3.
 
 The digest-pinned compose file and the zip that ships these scripts are U4.01; the real install

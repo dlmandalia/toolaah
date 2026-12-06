@@ -9,5 +9,5 @@ if ($root -match '^\\\\wsl(\.localhost|\$)\\[^\\]+(\\.*)?$') {
     $dir = '/mnt/' + $root.Substring(0, 1).ToLower() + ($root.Substring(2) -replace '\\', '/')
 }
 $script = $dir + '/install.sh'
-wsl -d Ubuntu -- bash $script backup @args
+wsl -d Ubuntu -e bash $script backup @args
 exit $LASTEXITCODE

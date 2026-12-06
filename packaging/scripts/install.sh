@@ -139,7 +139,7 @@ if [[ $(basename -- "$dir") != toolaah* ]]; then
   die 2 "refused: install dir basename must start with toolaah ($dir)" "use a dir such as $HOME/toolaah"
 fi
 if [[ ! $project =~ ^toolaah[a-z0-9_-]*$ ]]; then
-  die 2 "refused: --project must match ^toolaah[a-z0-9_-]*\$" "use --project toolaah or another toolaah* name"
+  die 2 "refused: --project must match ^toolaah[a-z0-9_-]*\$ ($project)" "use --project toolaah or another toolaah* name"
 fi
 
 # load_site <site.toml> <exit code>: sets role, http_port and db_port.
