@@ -1,0 +1,164 @@
+date: 2026-12-06T19:08:59Z
+os: Ubuntu 24.04.4 LTS (WSL2 kernel 6.6.87.2-microsoft-standard-WSL2)
+docker: Docker version 29.1.3, build 29.1.3-0ubuntu3~24.04.2; Docker Compose version 2.40.3+ds1-0ubuntu1~24.04.1
+python: Python 3.12.3
+checkout: 591b09c (factory/314-cr-077-u4-01a), worktree /home/dipen/toolaah-wt/314-cr-077-u4-01a
+
+$ bash ops/package/tests/test.sh
+PASS install_ps1_dry_run_no_admin
+PASS install_sh_dry_run
+PASS preflight_port_conflict
+PASS backup_rollback_roundtrip
+PASS uninstall_keeps_data_volume
+PASS readme_steps_5_to_8
+PASS site_template_passes_check
+PASS secrets_owner_only_never_printed
+PASS refuses_unsafe_install_dir
+PASS leftover_check
+exit=0
+
+# criterion 2: leftovers right after the run (each prints nothing)
+$ docker ps -a --filter label=com.docker.compose.project --format '{{.Label "com.docker.compose.project"}}' | grep pkgtest
+exit=1
+
+$ docker volume ls | grep pkgtest
+exit=1
+
+$ docker network ls | grep pkgtest
+exit=1
+
+$ ls /tmp | grep toolaah-pkgtest
+exit=1
+
+# criterion 3: no elevation patterns
+$ grep -rnE 'RunAsAdministrator|-Verb|RunAs|\bsudo\b|pkexec|winget|choco|Docker ?Desktop.*(install|setup)' packaging/scripts
+exit=1
+
+# criterion 4: dry run with a filled fixture
+$ d=$(mktemp -d /tmp/toolaah-pkgtest-ac4.XXXXXX); sed -e s/@PROJECT@/toolaah-x/g -e s/@HTTP_PORT@/58180/g -e s/@DB_PORT@/58132/g ops/package/tests/fixtures/compose.yaml.in > $d/compose.yaml; bash packaging/scripts/install.sh install --dry-run --install-dir /tmp/toolaah-x$$ --compose-file $d/compose.yaml --project toolaah-x; echo "install exit=$?"; ls -d /tmp/toolaah-x$$ || echo "/tmp/toolaah-x$$ does not exist"; rm -rf $d
+install.sh: preflight passed (python3, docker, compose, project toolaah-x, /tmp/toolaah-x3089352, ports 8080 and 5432)
+DRY-RUN: mkdir /tmp/toolaah-x3089352 (mode 700)
+DRY-RUN: copy /tmp/toolaah-pkgtest-ac4.7QOK34/compose.yaml -> /tmp/toolaah-x3089352/compose.yaml
+DRY-RUN: copy /home/dipen/toolaah-wt/314-cr-077-u4-01a/packaging/scripts/templates/site.toml -> /tmp/toolaah-x3089352/site.toml
+DRY-RUN: check_site.py /tmp/toolaah-x3089352/site.toml
+DRY-RUN: mkdir /tmp/toolaah-x3089352/secrets (mode 700)
+DRY-RUN: write secrets/pg_app_password (mode 600)
+DRY-RUN: write secrets/pg_mon_password (mode 600)
+DRY-RUN: write secrets/pg_repl_password (mode 600)
+DRY-RUN: write secrets/pg_superuser_password (mode 600)
+DRY-RUN: write secrets/core_bridge_token (mode 600)
+install.sh: place these external secret files under /tmp/toolaah-x3089352/secrets/ (mode 600) before start:
+  openai_key
+  codex_auth.json
+  claude_credentials.json
+  sheets_sa.json
+  smtp_password
+next: install.sh start --install-dir /tmp/toolaah-x3089352 --project toolaah-x
+install exit=0
+ls: cannot access '/tmp/toolaah-x3089352': No such file or directory
+/tmp/toolaah-x3089352 does not exist
+exit=0
+
+# criterion 5
+$ bash packaging/scripts/install.sh uninstall --purge --install-dir /tmp/toolaah-x
+usage: install.sh <command> [options]
+commands: install | start | stop | status | backup | rollback | uninstall
+options:
+  --install-dir DIR    install dir (default $HOME/toolaah); basename must start with toolaah
+  --compose-file FILE  compose file to install (install only; required)
+  --project NAME       compose project (default toolaah); must match ^toolaah[a-z0-9_-]*$
+  --site-config FILE   site.toml to install (install only; default templates/site.toml)
+  --dry-run            print each action as "DRY-RUN: ..." and change nothing
+  --purge-data         uninstall only: also remove the data volume(s), secrets and backups
+exit=2
+
+$ bash packaging/scripts/install.sh status --install-dir /tmp/notours; echo "status exit=$?"; ls -d /tmp/notours || echo "/tmp/notours not created"
+install.sh: FAIL refused: install dir basename must start with toolaah (/tmp/notours)
+fix: use a dir such as /home/dipen/toolaah
+status exit=2
+ls: cannot access '/tmp/notours': No such file or directory
+/tmp/notours not created
+exit=0
+
+# criterion 6
+$ python3 -I -B deploy/site/common/check_site.py packaging/scripts/templates/site.toml
+OK packaging/scripts/templates/site.toml
+exit=0
+
+# criterion 7
+$ awk '/^## /{s=($0=="## Steps")} s&&/^[0-9]+\. /' packaging/README-INSTALL.md | wc -l; grep -n 'deploy/restore-drill/README.md' packaging/README-INSTALL.md; grep -in draft packaging/README-INSTALL.md | head -3
+6
+38:  `deploy/restore-drill/README.md` (U3.21).
+3:> DRAFT for the docs owner (Valmiki) to put into final wording. Written for U4.01a (CR-077).
+exit=0
+
+# criterion 8
+$ grep -nE 'install|first start|health|backup taken|rollback tested|who to call|PLACEHOLDER' packaging/GO-LIVE-CHECKLIST.md
+4:> Commands are the `packaging/scripts` ones; on Linux run `bash install.sh <command>` instead of
+11:| 1 | **Install** finished | `install.ps1 --compose-file <compose.yaml>` ended with `next: ... start`, and every external credential it listed is in `secrets/` | |
+14:| 4 | **Backup taken** | `backup.ps1` printed `backup: <install dir>/backups/<time>`; write the path here | |
+21:**[PLACEHOLDER for Valmiki: name, phone and hours of the person to call on go-live day, and a
+26:- Do not run `uninstall.ps1 --purge-data`: it deletes the database volume.
+27:- Do not install Docker Desktop or run the scripts as administrator; they do not need it.
+exit=0
+
+# criterion 9 (round 2, D3: -e instead of --, so the Linux shell never re-parses)
+$ ls packaging/scripts packaging/scripts/templates; grep -n "wsl -d Ubuntu" packaging/scripts/*.ps1
+packaging/scripts:
+README.md
+backup.ps1
+install.ps1
+install.sh
+rollback.ps1
+start.ps1
+status.ps1
+stop.ps1
+templates
+uninstall.ps1
+
+packaging/scripts/templates:
+site.toml
+packaging/scripts/backup.ps1:12:wsl -d Ubuntu -e bash $script backup @args
+packaging/scripts/install.ps1:23:wsl -d Ubuntu -e bash $script install @args
+packaging/scripts/rollback.ps1:12:wsl -d Ubuntu -e bash $script rollback @args
+packaging/scripts/start.ps1:12:wsl -d Ubuntu -e bash $script start @args
+packaging/scripts/status.ps1:12:wsl -d Ubuntu -e bash $script status @args
+packaging/scripts/stop.ps1:12:wsl -d Ubuntu -e bash $script stop @args
+packaging/scripts/uninstall.ps1:12:wsl -d Ubuntu -e bash $script uninstall @args
+exit=0
+
+$ grep -nE '^[^#]*\bwsl(\.exe)? .* -- ' packaging/scripts/*.ps1
+exit=1
+
+# criterion 10
+$ git ls-files evidence/U4.01a
+evidence/U4.01a/defects.md
+evidence/U4.01a/linux.log
+evidence/U4.01a/red.log
+evidence/U4.01a/windows.log
+exit=0
+
+# criterion 11
+$ git diff --name-only origin/main...HEAD; python3 build-start/check_owned_paths.py
+evidence/U4.01a/defects.md
+evidence/U4.01a/linux.log
+evidence/U4.01a/red.log
+evidence/U4.01a/windows.log
+ops/package/tests/fixtures/compose.yaml.in
+ops/package/tests/test.sh
+packaging/GO-LIVE-CHECKLIST.md
+packaging/README-INSTALL.md
+packaging/scripts/README.md
+packaging/scripts/backup.ps1
+packaging/scripts/install.ps1
+packaging/scripts/install.sh
+packaging/scripts/rollback.ps1
+packaging/scripts/start.ps1
+packaging/scripts/status.ps1
+packaging/scripts/stop.ps1
+packaging/scripts/templates/site.toml
+packaging/scripts/uninstall.ps1
+issues=176 per_wave={0: 12, 1: 111, 2: 24, 3: 29} globs=598 crates=30 seeds=22 declared_handovers=5
+PASS
+exit=0
+
