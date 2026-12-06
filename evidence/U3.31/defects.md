@@ -1,7 +1,33 @@
 # U3.31 defects for the merger
 
 Each item needs a file outside U3.31's `owned_paths`. Nothing here was worked around: the tests assert the rule
-as written, and a rule that fails on main is left failing.
+as written, and no assertion was changed to pass.
+
+**G7 needs the full route; this slice is partial.** By ruling 0720 item 5 (06-12), this PR may merge as a partial G7
+slice only because the follow-up CRs below are open and linked. It does not meet AC 1 (2 of 16 G7 tests pending on
+CR-072) or AC 7 (the e2e module pending on CR-073).
+
+| ignored test | error seen | owner CR | issue |
+|---|---|---|---|
+| `pending_delivery_g7_r4_readers_exclude_short_closed` | `42501 permission denied for view v_trade_position` | CR-072 | #618 |
+| `pending_delivery_g7_r6_pg_locks_access_share_only` | `party_ids_for_number`: `INTERNAL "database error"`, under it `42501 permission denied for table party_contact` | CR-072 | #618 |
+| `pending_delivery::tests::r7_date_params_in_query_are_400_2026` | not run: `GET /v1/reports/pending-delivery` not mounted (item 2 b) | CR-073 | #619 |
+| `pending_delivery::tests::r7_date_param_in_header_and_body_are_400_2026` | not run: route not mounted (item 2 b) | CR-073 | #619 |
+| `pending_delivery::tests::r8_party_params_are_400_2026_with_no_b_data` | not run: route not mounted (item 2 b) | CR-073 | #619 |
+| `pending_delivery::tests::r15_wa_free_text_gets_help_not_400` | not run: `wire/wa.rs` does not call `PendingDelivery::wa` (item 2 d) | CR-073 | #619 |
+| `pending_delivery::tests::r15_wa_each_accepted_token_gets_a_report` | not run: WA path not wired (item 2 d) | CR-073 | #619 |
+| `pending_delivery::tests::r9_wa_own_number_gets_own_party_only` | not run: no `ActorResolver` adapter, WA path not wired (item 2 c, d) | CR-073 | #619 |
+| `pending_delivery::tests::r10_wa_number_of_two_parties_is_2027` | not run: item 2 c, d | CR-073 | #619 |
+| `pending_delivery::tests::r11_wa_unknown_number_outside_lks_group_is_2027` | not run: item 2 c, d | CR-073 | #619 |
+| `pending_delivery::tests::r11_wa_unknown_number_in_lks_group_gets_all_parties` | not run: item 2 c, d | CR-073 | #619 |
+| `pending_delivery::tests::r11b_wa_own_number_in_lks_group_gets_own_party_only` | not run: item 2 c, d | CR-073 | #619 |
+| `pending_delivery::tests::prd_fixture_end_to_end` | not run: route and WA path (item 2 b, c, d) | CR-073 | #619 |
+| `pending_delivery::tests::timeout_3007_on_http_and_wa` | not run: route and WA path (item 2 b, d) | CR-073 | #619 |
+
+Each carries `#[ignore = "CR-072 #618: toolaah_app grants"]` or `#[ignore = "CR-073 #619: report route + WA wiring"]`.
+The owner CR removes that reason (the G7 two go back to the `needs PostgreSQL` reason, the e2e ones to the stack
+reason) and must show them passing for real. Until then the G7 run skips the two by name (`README.md`), and
+`linux.log` / `windows.log` also run them on their own to show they still fail on the grants.
 
 ## 1. `toolaah_app` cannot read `v_trade_position` or `party_contact` (R4, R6 fail)
 Migrations are applied by a superuser or owner, never by `toolaah_app` (`contracts/sql/0014_grants_roles.sql`
@@ -30,7 +56,7 @@ settlement|r|f
 v_trade_position|v|f
 ```
 
-Needs: a new migration (M00 / the CR batch) with `grant select on v_trade_position to toolaah_app, toolaah_ro` and the
+Owner: **CR-072 (#618)**, migration 0219. Needs: a new migration with `grant select on v_trade_position to toolaah_app, toolaah_ro` and the
 grants `party_contact` and `party_send_switch` need. Owners of the files that missed them: U1.66 (`0105`), U2.39
 (`0202`). The other relations in the list are outside this report and are listed for the merger only.
 
@@ -45,13 +71,15 @@ requires, because these U2.54 defects are still open (`evidence/U2.54/defects.md
 - **(d)** `crates/toolaah-core-bin/src/wire/wa.rs` does not call `PendingDelivery::wa` or render through M22 (U2.55).
   R15, R9-R11b, the WA half of the PRD fixture and the WA retry text get no reply.
 
-Owner: the wave integrator / core-bin (`crates/toolaah-core-bin/src/wire/**`, `Cargo.toml`, `app.rs`).
+Owner: **CR-073 (#619)**: mount the route, the `toolaah-read` seam in core-bin, `ActorResolver` over
+`toolaah_party::jid_lookup`, and `wire/wa.rs` calling `PendingDelivery::wa` (`crates/toolaah-core-bin/src/wire/**`,
+`Cargo.toml`, `app.rs`).
 
 ## 3. R9-R11b are in the e2e module, not the G7 target
 `toolaah_read::pending_delivery` takes the actor through the `ActorResolver` trait and does not resolve it itself, and
 `toolaah-read` cannot depend on `toolaah-party` without editing `crates/toolaah-read/Cargo.toml`. Per spec
 Requirement 12, R9, R10, R11 and R11b are `pending_delivery::tests::r9_*`, `r10_*`, `r11_*` and `r11b_*` in the e2e
-module, so they are blocked by item 2.
+module, so they are blocked by item 2 and wait on CR-073 (#619).
 
 ## 4. R14 drives the stamp statement, not the U1.41 settle path
 The CR-034 hook `toolaah_delivery::extra_short::stamp_settle_closed_short` and its constant

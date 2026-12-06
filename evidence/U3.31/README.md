@@ -1,9 +1,10 @@
 # U3.31 slice 1: pending-delivery G7 correctness tests and e2e
 
-**This PR is not a full G7 pass.** It adds the G7 correctness tests for rules R1-R15 of
-`04-lld/10-delta-v053-data.md` §7 and the evidence below. On main, 14 of the 16 G7 tests pass and 2 fail on missing
-`toolaah_app` grants, and the e2e module cannot pass until the route and WA path are wired (`defects.md` items 1
-and 2). The benches are a separate issue (see "Not covered").
+**This PR is not a full G7 pass. G7 needs the full route; this slice is partial.** It adds the G7 correctness tests
+for rules R1-R15 of `04-lld/10-delta-v053-data.md` §7 and the evidence below. On main, 14 of the 16 G7 tests pass.
+The other 2 fail on missing `toolaah_app` grants and are ignored for CR-072 (#618). The 12 e2e tests cannot pass
+until the route and WA path are wired and are ignored for CR-073 (#619). See `defects.md`. AC 1 and AC 7 are not met
+by this PR. The benches are a separate issue (see "Not covered").
 
 ## Files
 - `crates/toolaah-read/tests/pending_delivery_g7/`: the G7 target (PostgreSQL 16, `postgres` feature).
@@ -24,25 +25,32 @@ throwaway cluster with `POSTGRES_HOST_AUTH_METHOD=trust`). Each test creates `to
 bash (Linux / WSL2):
 ```
 export TOOLAAH_TEST_PG_URL=postgres://postgres@127.0.0.1:7460/postgres
-cargo test -p toolaah-read --features postgres -- pending_delivery_g7 --include-ignored
+cargo test -p toolaah-read --features postgres -- pending_delivery_g7 --include-ignored \
+  --skip pending_delivery_g7_r4_readers_exclude_short_closed --skip pending_delivery_g7_r6_pg_locks_access_share_only
 ```
 
 pwsh (Windows):
 ```
 $env:TOOLAAH_TEST_PG_URL = "postgres://postgres@127.0.0.1:7460/postgres"
-cargo test -p toolaah-read --features postgres -- pending_delivery_g7 --include-ignored
+cargo test -p toolaah-read --features postgres -- pending_delivery_g7 --include-ignored `
+  --skip pending_delivery_g7_r4_readers_exclude_short_closed --skip pending_delivery_g7_r6_pg_locks_access_share_only
 ```
+
+The two `--skip`s are the tests ignored for CR-072 (#618). `--include-ignored` would run them too, and they fail on
+the missing grants. CR-072 removes the skips and must show all 16 passing.
 
 Every database test is `#[ignore = "needs PostgreSQL: set TOOLAAH_TEST_PG_URL and run with --include-ignored"]`, so
 `cargo test --workspace` (no database, no feature) lists them as ignored. Run without the variable, or without
-`--features postgres`, each one fails and says why. R5 needs no database and always runs.
+`--features postgres`, each one fails and says why. R5 needs no database and always runs. The two CR-072 tests carry
+`#[ignore = "CR-072 #618: toolaah_app grants"]` instead.
 
 Leftover check after a run:
 ```
 psql "$TOOLAAH_TEST_PG_URL" -Atc "select count(*) from pg_database where datname like 'toolaah_u331_%'"
 ```
 
-e2e, with the stack up (`docker compose -f compose.test.yml up -d --wait`):
+e2e, with the stack up (`docker compose -f compose.test.yml up -d --wait`), once CR-073 (#619) has wired the route
+and WA path. Until then every e2e test carries `#[ignore = "CR-073 #619: report route + WA wiring"]`:
 ```
 cargo test -p toolaah-e2e pending_delivery:: -- --ignored
 ```
@@ -64,10 +72,11 @@ G7 target names are `pending_delivery_g7_<rule>_…`; e2e names are `pending_del
 | R2 one RR snapshot while 10 deliveries commit; fresh run sees them | `pending_delivery_g7_r2_rr_snapshot_under_concurrent_deliveries` | G7 |
 | R3 'No date' 5 is its own row (n1), last, rollup `g_date = 1` | `pending_delivery_g7_r3_no_date_row_not_merged` | G7 |
 | R4 short-closed view row | `pending_delivery_g7_r4_short_closed_view_row` | G7 |
-| R4 `v_pending`, `v_trade_position`, `v_dashboard_party_period`, due-scan | `pending_delivery_g7_r4_readers_exclude_short_closed` (fails: defects 1) | G7 |
+| R4 `v_pending`, `v_trade_position`, `v_dashboard_party_period`, due-scan | `pending_delivery_g7_r4_readers_exclude_short_closed` (ignored: CR-072 #618, defects 1) | G7 |
 | R4 non-short rows keep the pre-0209 rule | `pending_delivery_g7_r4_non_short_rows_unchanged` | G7 |
 | R5 no row-lock clause in `src/pending_delivery/**`, `src/pg/**` | `pending_delivery_g7_r5_no_row_lock_clause` | G7 (no DB) |
-| R6 `pg_locks` AccessShare only, report then actor reads | `pending_delivery_g7_r6_pg_locks_access_share_only` (fails at the actor read: defects 1) | G7 |
+| R6 `pg_locks` AccessShare only, report then actor reads | `pending_delivery_g7_r6_pg_locks_access_share_only` (ignored: CR-072 #618; fails at the actor read, defects 1) | G7 |
+| R7-R15 below marked e2e: all ignored for CR-073 #619 (defects 2) | | |
 | R7 date params in query, header, body: 400 2026 | `r7_date_params_in_query_are_400_2026`, `r7_date_param_in_header_and_body_are_400_2026` | e2e |
 | R8 `party_id` / `counterparty_id` of B: 400 2026, no B data | `r8_party_params_are_400_2026_with_no_b_data` | e2e |
 | R9 own number: own party only | `r9_wa_own_number_gets_own_party_only` | e2e (defects 3) |
@@ -90,4 +99,4 @@ G7 target names are `pending_delivery_g7_<rule>_…`; e2e names are `pending_del
 - The 5-yr EXPLAIN. The plans here are on the 8-trade fixture.
 - The G5 exit: Dipen's own confirmation of FR-157.
 - R1b, R1c and R1d (FR-158 carry, FR-56 open ask, FR-55 extra), which data.md §7 lists but this slice's spec does not.
-- The e2e run itself (defects 2), and a DB-backed run on a native Windows toolchain (defects 5).
+- AC 1 in full (the two CR-072 tests) and AC 7, the e2e run itself (defects 2, CR-073), and a DB-backed run on a native Windows toolchain (defects 5).
