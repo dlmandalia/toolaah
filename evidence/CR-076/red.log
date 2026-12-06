@@ -1,0 +1,17 @@
+run: red
+date: 2026-12-06T17:59:35Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+rust: rustc 1.100.0 (0ef1bc386 2026-11-09)
+checkout: d8c9720 (factory/313-cr-076-m18-route), /home/dipen/toolaah-wt/313-cr-076-m18-route
+TOOLAAH_TEST_DB_URL=postgres://postgres@127.0.0.1:55432/toolaah_test (compose.test.yml --profile db; PGPASSWORD from tests/.secrets, not shown)
+
+$ cargo test -p toolaah-delivery --features postgres --test pg_delivery_net -- --nocapture
+error[E0432]: unresolved import `toolaah_delivery::pg::map_net_error`
+ --> crates/toolaah-delivery/tests/pg_delivery_net/errors.rs:5:5
+error[E0432]: unresolved import `toolaah_delivery::pg::PgNetFr55`
+  --> crates/toolaah-delivery/tests/pg_delivery_net/support.rs:23:40
+error[E0599]: no method named `with_delivery_net` found for struct `PgDelivery<E>` in the current scope
+   --> crates/toolaah-delivery/tests/pg_delivery_net/support.rs:132:18
+error: could not compile `toolaah-delivery` (test "pg_delivery_net") due to 3 previous errors
+exit: 101
+SKIP lines: 0
