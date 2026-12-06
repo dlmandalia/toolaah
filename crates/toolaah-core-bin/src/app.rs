@@ -21,7 +21,10 @@
 //! 9. `spawn_all` over the generated worker registry.
 //! 10. bind: `toolaah-api`'s router with its own edge stack (LoadShed -> ConcurrencyLimit(64) ->
 //!     deadline). Its `Db` is a wrapper whose `quorum_probe` applies the readiness rule, so
-//!     `/v1/readyz` is 200 only when `AppState::is_ready`, else 503 problem 3001.
+//!     `/v1/readyz` is 200 only when `AppState::is_ready`, else 503 problem 3001. Plus one route,
+//!     `GET /v1/reports/pending-delivery` (CR-073): `wire::pending_delivery::routes` over the
+//!     report slot inside its own `edge::wrap` (same layers and body cap, a separate 64 limiter),
+//!     mounted at that path only; an unset slot answers 503 `3004`.
 //!
 //! Exit codes: 0 clean stop, 1 runtime or bind failure, 2 config, 3 secrets, 4 wiring (or
 //! `--ingest` while M28's `serve_stdio()` is missing), 5 DB.
@@ -311,7 +314,15 @@ pub async fn start(st: Startup) -> Result<App, StartError> {
     let addr = listener
         .local_addr()
         .map_err(|e| StartError::new(1, format!("bind {}: {e}", config.listen)))?;
-    let router = toolaah_api::router::router(api);
+    let reports = toolaah_api::edge::wrap(
+        crate::wire::pending_delivery::routes(state.pending_delivery.clone()),
+        state.clock.clone(),
+    );
+    // `route_service` refuses a `Router`, so the wrapped one goes in as a plain service.
+    let router = toolaah_api::router::router(api).route_service(
+        crate::wire::pending_delivery::PATH,
+        reports.into_service::<axum::body::Body>(),
+    );
     let stop = state.shutdown();
     let done = tokio::spawn(async move {
         let serve = axum::serve(listener, router).with_graceful_shutdown(async move {

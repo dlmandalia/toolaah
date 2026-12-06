@@ -38,6 +38,9 @@ toolaah-delivery = { workspace = true }
 toolaah-settings = { workspace = true }
 # CR-051 (U2.28 D1)
 toolaah-notes = { workspace = true }
+# CR-073 (M26 pending-delivery route, M22 WA body); not workspace deps yet (root Cargo.toml is not owned)
+toolaah-read = { path = "../toolaah-read" }
+toolaah-notify = { path = "../toolaah-notify" }
 
 [dev-dependencies]
 toolaah-ports = { workspace = true, features = ["mock"] }
@@ -58,6 +61,7 @@ postgres = [
     "toolaah-vault/postgres",
     "toolaah-delivery/postgres",
     "toolaah-outbox/postgres",
+    "toolaah-read/postgres",
 ]
 gowa-prod = []
 fake-transport = []

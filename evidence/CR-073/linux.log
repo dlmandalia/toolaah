@@ -1,0 +1,251 @@
+# CR-073 Linux evidence. DB: compose.test.yml profile db (127.0.0.1:55432, sync standby vps), migration-owner role; credential from git-ignored tests/.secrets, not shown.
+date: 2026-12-06T20:30:42Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+rust: rustc 1.100.0 (0ef1bc386 2026-11-09)
+checkout: fdea09c (factory/308-cr-073-pending-delivery), /home/dipen/toolaah-wt/308-cr-073-pending-delivery
+db: toolaah-test-toolaah-postgres-1 Up 8 hours (healthy) 127.0.0.1:55432->5432/tcp
+# TOOLAAH_TEST_DB_URL is set (value not shown)
+
+$ cargo tree -p toolaah-core-bin -e normal --depth 1 -i toolaah-read
+toolaah-read v0.1.0 (/home/dipen/toolaah-wt/308-cr-073-pending-delivery/crates/toolaah-read)
+└── toolaah-core-bin v0.1.0 (/home/dipen/toolaah-wt/308-cr-073-pending-delivery/crates/toolaah-core-bin)
+exit: 0
+
+$ cargo tree -p toolaah-core-bin -e normal --depth 1 -i toolaah-notify
+toolaah-notify v0.1.0 (/home/dipen/toolaah-wt/308-cr-073-pending-delivery/crates/toolaah-notify)
+└── toolaah-core-bin v0.1.0 (/home/dipen/toolaah-wt/308-cr-073-pending-delivery/crates/toolaah-core-bin)
+exit: 0
+
+$ cargo build -p toolaah-core-bin --no-default-features
+warning: unused dependency `toolaah-alloc`
+  --> crates/toolaah-core-bin/Cargo.toml:30:1
+   |
+30 | toolaah-alloc = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `toolaah-alloc`
+warning: unused dependency `toolaah-delivery`
+  --> crates/toolaah-core-bin/Cargo.toml:36:1
+   |
+36 | toolaah-delivery = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-delivery`
+warning: unused dependency `toolaah-do`
+  --> crates/toolaah-core-bin/Cargo.toml:32:1
+   |
+32 | toolaah-do = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-do`
+warning: unused dependency `toolaah-excess`
+  --> crates/toolaah-core-bin/Cargo.toml:31:1
+   |
+31 | toolaah-excess = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-excess`
+warning: unused dependency `toolaah-notes`
+  --> crates/toolaah-core-bin/Cargo.toml:40:1
+   |
+40 | toolaah-notes = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-notes`
+warning: unused dependency `toolaah-pricing`
+  --> crates/toolaah-core-bin/Cargo.toml:26:1
+   |
+26 | toolaah-pricing = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-pricing`
+warning: unused dependency `toolaah-stock`
+  --> crates/toolaah-core-bin/Cargo.toml:28:1
+   |
+28 | toolaah-stock = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-stock`
+warning: unused dependency `toolaah-trade`
+  --> crates/toolaah-core-bin/Cargo.toml:24:1
+   |
+24 | toolaah-trade = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-trade`
+warning: `toolaah-core-bin` (manifest) generated 8 warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.25s
+exit: 0
+
+$ cargo test -p toolaah-core-bin --test pending_delivery_route --test pending_delivery_wa --test pending_delivery_audit --test wire_pending_delivery --test wire_wa --test startup -- --test-threads 4
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 6.89s
+
+running 4 tests
+test audit_append_error_is_swallowed_and_not_committed ... ok
+test audit_3007_appends_one_event_per_entry ... ok
+test audit_2027_appends_one_event ... ok
+test audit_tx_error_is_swallowed ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 4 tests
+test pending_delivery_route_body_cap_is_413 ... ok
+test pending_delivery_route_unset_slot_is_3004 ... ok
+test pg::pending_delivery_route_real_pg_2026 ... ok
+test pg::pending_delivery_route_real_pg_report ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.87s
+
+
+running 13 tests
+test resolver_own_number_is_own_party ... ok
+test resolver_number_on_two_parties_is_2027_once ... ok
+test resolver_own_number_in_lks_is_own_party_only ... ok
+test http_seam_maps_timeout_and_store_errors ... ok
+test resolver_timeout_on_either_read_is_3007_not_2027 ... ok
+test resolver_unknown_number_in_lks_is_all_parties ... ok
+test resolver_unknown_number_outside_lks_is_2027_once ... ok
+test wa_report_2027_is_the_refusal_text ... ok
+test wa_report_3007_is_the_retry_text ... ok
+test wa_report_texts_carry_no_help_or_report ... ok
+test wa_report_free_text_and_token_plus_party_are_help_without_begin ... ok
+test wa_report_store_error_or_missing_name_is_the_failure_text ... ok
+test wa_report_each_token_names_only_the_resolved_party ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 11 tests
+test at_nfr_19_a ... ok
+test core_bin_main_di_lib_thin_main_smoke ... ok
+test exit_code_db_down_after_30s ... ok
+test at_nfr_8_a ... ok
+test fence_blocks_ready ... ok
+test port_slots_cover_module_ports ... ok
+test prod_rejects_unset_or_mock_ports ... ok
+test startup_ack_l0_recorded ... ok
+toolaah-core-bin: toolaah-core-bin: cannot load /nonexistent/toolaah/site.toml: the site.toml loader is not present (config::load, U2.03)
+--ingest: M28 serve_stdio() is not present on this base (toolaah-ingest)
+test exit_code_ingest_seam ... ok
+test exit_code_config_missing ... ok
+test pg_mon_reads_fence_and_l0 ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s
+
+
+running 5 tests
+test wire_pending_delivery_no_query_is_none ... ok
+test wire_pending_delivery_passes_query_headers_body_through ... ok
+test wire_pending_delivery_only_get_is_routed ... ok
+test wire_pending_delivery_path_constant ... ok
+test wire_pending_delivery_maps_errors_to_problem_json ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 12 tests
+test at_fr_11_a_wire_wa_holding_enqueued_45s ... ignored, blocked: WaFlow/Idem/WaParse/Notify impls (D1-D4), AiClient (D5, D6) and /v1/wa/* routes not mounted (D7), see evidence/U2.08/defects.md
+test at_fr_13_a_wire_wa_ai_client_extract_deadline ... ignored, blocked: no AiClient: core-bin has no HTTP client dependency (D5) and Deps has no ai_adapter.url (D6), see evidence/U2.08/defects.md
+test at_nfr_17_a_wire_wa_replay_same_key_returns_first_result ... ignored, blocked: WaFlow/Idem/WaParse/Notify impls (D1-D4), AiClient (D5, D6) and /v1/wa/* routes not mounted (D7), see evidence/U2.08/defects.md
+test wire_wa_ai_client_reuses_connection ... ignored, blocked: no AiClient: core-bin has no HTTP client dependency (D5) and Deps has no ai_adapter.url (D6), see evidence/U2.08/defects.md
+test wire_wa_if_match_not_applicable ... ignored, blocked: /v1/wa/* routes not mounted (D7), see evidence/U2.08/defects.md
+test wire_wa_inbound_outbox_extract_client_smoke ... ignored, blocked: WaFlow/Idem/WaParse/Notify impls (D1-D4), AiClient (D5, D6) and /v1/wa/* routes not mounted (D7), see evidence/U2.08/defects.md
+test wire_wa_no_io_at_wire_time_closed_ai_url ... ignored, blocked: no AiClient (D5) and no ai_adapter.url in Deps (D6), see evidence/U2.08/defects.md
+test wire_wa_route_timeout_classes ... ignored, blocked: /v1/wa/* routes not mounted (D7) and no wa_in / poll timeout class (D8), see evidence/U2.08/defects.md
+test wire_wa_routes_contract_status ... ignored, blocked: WaFlow/Idem/WaParse/Notify impls (D1-D4), AiClient (D5, D6) and /v1/wa/* routes not mounted (D7), see evidence/U2.08/defects.md
+test wire_wa_sets_outbox_from_deps_no_io ... ok
+test wire_wa_stand_in_counts_connections_and_hits ... ok
+test wire_wa_in_wire_all ... ok
+
+test result: ok. 3 passed; 0 failed; 9 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+exit: 0
+
+$ cargo run -q -p toolaah-core-bin -- --config tests/site/primary.toml
+warning: unused dependency `toolaah-alloc`
+  --> crates/toolaah-core-bin/Cargo.toml:30:1
+   |
+30 | toolaah-alloc = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `toolaah-alloc`
+warning: unused dependency `toolaah-delivery`
+  --> crates/toolaah-core-bin/Cargo.toml:36:1
+   |
+36 | toolaah-delivery = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-delivery`
+warning: unused dependency `toolaah-do`
+  --> crates/toolaah-core-bin/Cargo.toml:32:1
+   |
+32 | toolaah-do = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-do`
+warning: unused dependency `toolaah-notes`
+  --> crates/toolaah-core-bin/Cargo.toml:40:1
+   |
+40 | toolaah-notes = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-notes`
+warning: unused dependency `toolaah-pricing`
+  --> crates/toolaah-core-bin/Cargo.toml:26:1
+   |
+26 | toolaah-pricing = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-pricing`
+warning: unused dependency `toolaah-stock`
+  --> crates/toolaah-core-bin/Cargo.toml:28:1
+   |
+28 | toolaah-stock = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-stock`
+warning: unused dependency `toolaah-trade`
+  --> crates/toolaah-core-bin/Cargo.toml:24:1
+   |
+24 | toolaah-trade = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-trade`
+toolaah-core-bin: cannot load tests/site/primary.toml: the site.toml loader is not present (config::load, U2.03)
+exit: 2
+
+$ docker images -q toolaah-core:test | wc -l
+0
+
+$ cargo test -p toolaah-e2e -- --ignored pending_delivery::tests::r7 pending_delivery::tests::r8
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.44s
+
+running 3 tests
+test pending_delivery::tests::r7_date_param_in_header_and_body_are_400_2026 ... FAILED
+test pending_delivery::tests::r8_party_params_are_400_2026_with_no_b_data ... FAILED
+test pending_delivery::tests::r7_date_params_in_query_are_400_2026 ... FAILED
+
+failures:
+
+---- pending_delivery::tests::r7_date_param_in_header_and_body_are_400_2026 stdout ----
+Error: toolaah-core not healthy: not healthy after 10 attempts: connection failed: connection refused
+
+---- pending_delivery::tests::r8_party_params_are_400_2026_with_no_b_data stdout ----
+Error: toolaah-core not healthy: not healthy after 10 attempts: connection failed: connection refused
+
+---- pending_delivery::tests::r7_date_params_in_query_are_400_2026 stdout ----
+Error: toolaah-core not healthy: not healthy after 10 attempts: connection failed: connection refused
+
+
+failures:
+    pending_delivery::tests::r7_date_param_in_header_and_body_are_400_2026
+    pending_delivery::tests::r7_date_params_in_query_are_400_2026
+    pending_delivery::tests::r8_party_params_are_400_2026_with_no_b_data
+
+test result: FAILED. 0 passed; 3 failed; 0 ignored; 0 measured; 107 filtered out; finished in 13.71s
+
+error: test failed, to rerun pass `-p toolaah-e2e --lib`
+exit: 101
