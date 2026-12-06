@@ -1,0 +1,113 @@
+command: cargo test -p toolaah-wa-parse --locked -- extra_short_settlement ; cargo test -p toolaah-core-bin --locked --test wire_extra_short_settlement
+timestamp: 2026-12-05T23:48:55Z
+os: Microsoft Windows NT 10.0.26300.0 (Windows PowerShell 5.1.26100.10068); no Windows-native cargo on this host, so cargo runs in WSL2 launched from the Windows host (powershell.exe -> wsl.exe)
+commit: a976487
+--- cargo test -p toolaah-wa-parse --locked -- extra_short_settlement
+warning: unused dependency `arrayvec`
+  --> crates/toolaah-wa-parse/Cargo.toml:10:1
+   |
+10 | arrayvec = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `arrayvec`
+warning: unused dependency `bumpalo`
+  --> crates/toolaah-wa-parse/Cargo.toml:11:1
+   |
+11 | bumpalo = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `bumpalo`
+warning: `toolaah-wa-parse` (manifest) generated 2 warnings
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.00s
+     Running unittests src/lib.rs (target/debug/build/toolaah-wa-parse/e75a94cb150625d9/out/toolaah_wa_parse-e75a94cb150625d9)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/booking/main.rs (target/debug/build/toolaah-wa-parse/333d3efd3b2e3536/out/booking-333d3efd3b2e3536)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.00s
+
+     Running tests/extra_short_settlement/main.rs (target/debug/build/toolaah-wa-parse/91af382a933be87b/out/extra_short_settlement-91af382a933be87b)
+
+running 23 tests
+test combined::extra_short_settlement_combined_direction ... ok
+test combined::extra_short_settlement_combined_case_and_whitespace_variants ... ok
+test combined::extra_short_settlement_combined_inv_dash_is_none ... ok
+test combined::extra_short_settlement_combined_longest_fits_cap ... ok
+test combined::extra_short_settlement_combined_peti_grammar ... ok
+test combined::extra_short_settlement_combined_v057_still_v057 ... ok
+test combined::extra_short_settlement_combined_three_forms_accepted ... ok
+test extra_short_settlement_err_is_2029_400 ... ok
+test extra_short_settlement_case_and_whitespace_variants ... ok
+test extra_short_settlement_input_unchanged ... ok
+test extra_short_settlement_kind_as_str ... ok
+test combined::extra_short_settlement_combined_kg_grammar ... ok
+test extra_short_settlement_rate_grammar_accepted ... ok
+test combined::extra_short_settlement_combined_rejects_everything_else ... ok
+test extra_short_settlement_templates_accepted ... ok
+test extra_short_settlement_rejects_everything_else ... ok
+test extra_short_settlement_rate_grammar_rejected ... ok
+test extra_short_settlement_round_trip_format_rate_inr ... ok
+test extra_short_settlement_proptest_any_positive_rate ... ok
+test extra_short_settlement_proptest_other_prefix_invalid ... ok
+test extra_short_settlement_proptest_no_panic ... ok
+test combined::extra_short_settlement_combined_proptest_no_panic ... ok
+test extra_short_settlement_latency_p99_under_5ms ... ok
+
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.43s
+
+     Running tests/groups/main.rs (target/debug/build/toolaah-wa-parse/7aad528e8633773c/out/groups-7aad528e8633773c)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s
+
+     Running tests/more/main.rs (target/debug/build/toolaah-wa-parse/24cdd1cef0b90eab/out/more-24cdd1cef0b90eab)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.00s
+
+     Running tests/number_kind/main.rs (target/debug/build/toolaah-wa-parse/f79a7aabd9ace88c/out/number_kind-f79a7aabd9ace88c)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+
+     Running tests/qty_cut/main.rs (target/debug/build/toolaah-wa-parse/47c239d383d0a087/out/qty_cut-47c239d383d0a087)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.00s
+
+     Running tests/total/main.rs (target/debug/build/toolaah-wa-parse/c97b1e2698985297/out/total-c97b1e2698985297)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.00s
+
+   Doc-tests toolaah_wa_parse
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+exit: 0
+--- cargo test -p toolaah-core-bin --locked --test wire_extra_short_settlement
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 7.38s
+     Running tests/wire_extra_short_settlement.rs (target/debug/build/toolaah-core-bin/04735f26c7229db0/out/wire_extra_short_settlement-04735f26c7229db0)
+
+running 4 tests
+test wire_extra_short_settlement_problem_body_2029 ... ok
+test wire_extra_short_settlement_templates_ok ... ok
+test wire_extra_short_settlement_reject_is_400_problem_json ... ok
+test wire_extra_short_settlement_reject_body_is_problem_body ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+exit: 0

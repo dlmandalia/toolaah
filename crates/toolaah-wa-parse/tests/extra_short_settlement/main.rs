@@ -1,6 +1,11 @@
 //! U2.60 (M23): `parse_extra_short_settlement`, the three FR-162 Extra / Short Settlement
 //! templates; every other text is 2029 `EXTRA_SHORT_SETTLEMENT_INVALID` (04-lld/11-delta-v057-api §3).
+//! CR-065: `combined.rs` covers the v061 combined template (04-lld/12-delta-v061-api §6)
+//! `inv {N} | {X} peti combined | net {EXTRA|SHORT} {kg} kg | {billed @rate | price diff @rate |
+//! carry fwd}` through `parse_settlement_text` and `parse_extra_short_settlement`.
 //! Every test name contains `extra_short_settlement`, so `-- extra_short_settlement` selects them all.
+
+mod combined;
 
 use std::time::{Duration, Instant};
 
