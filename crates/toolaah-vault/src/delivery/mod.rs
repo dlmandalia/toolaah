@@ -28,9 +28,9 @@
 //! (04-lld/01-budgets-core M17).
 //!
 //! The vault lookup and the three senders are injected through [`VaultLookup`] and
-//! [`PackSender`]. The integrator (W2, U2.06) wires the lookup to Postgres `vault` and the
-//! senders to SMTP (30 s timeout, 04-lld/01-budgets-core M17), the wa-bridge outbox and the
-//! group post, and writes the one-line `impl VaultDelivery` that calls [`Delivery::deliver`].
+//! [`PackSender`]. The three senders (email, the wa-bridge outbox and the group post) are
+//! [`crate::senders::VaultSender`]. The real SMTP `MailTransport` (30 s timeout,
+//! 04-lld/01-budgets-core M17) and the `core-bin` wiring (U2.00q) are follow-ups.
 #![deny(
     clippy::unwrap_used,
     clippy::expect_used,

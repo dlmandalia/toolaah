@@ -1,0 +1,18 @@
+# CR-071 red run (tests before code)
+# timestamp: 2026-12-06T07:25:57Z
+# os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 (WSL2 Linux)
+# commit: 7bab360 + uncommitted tests/senders
+$ cargo test -p toolaah-vault --test senders
+error[E0432]: unresolved import `toolaah_vault::senders`
+ --> crates/toolaah-vault/tests/senders/email.rs:6:20
+error[E0432]: unresolved import `toolaah_vault::senders`
+ --> crates/toolaah-vault/tests/senders/errors.rs:6:20
+error[E0432]: unresolved import `toolaah_vault::senders`
+ --> crates/toolaah-vault/tests/senders/no_secret.rs:6:20
+error[E0432]: unresolved import `toolaah_vault::senders`
+ --> crates/toolaah-vault/tests/senders/outbox.rs:6:20
+error[E0432]: unresolved import `toolaah_vault::senders`
+ --> crates/toolaah-vault/tests/senders/routing.rs:8:20
+error[E0432]: unresolved import `toolaah_vault::senders`
+  --> crates/toolaah-vault/tests/senders/main.rs:23:20
+error: could not compile `toolaah-vault` (test "senders") due to 6 previous errors
