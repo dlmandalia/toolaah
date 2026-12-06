@@ -1,7 +1,7 @@
 //! Test support: std-only `block_on`, a `StubTx` that records `commit`, a fixed `Clock`, a fixed
-//! token source, and recording in-memory fakes of `InvoiceStore`, `InvoiceAdjust` and
-//! `TriggerCatalog`. The fakes log each step as `(table, mode)` by classifying the `sql` constant
-//! the real store would run, so the log compares directly with a plan path.
+//! token source, and recording in-memory fakes of `InvoiceStore`, `InvoiceLineStore`,
+//! `InvoiceAdjust` and `TriggerCatalog`. The fakes log each step as `(table, mode)` by classifying
+//! the `sql` constant the real store would run, so the log compares directly with a plan path.
 
 use std::collections::{BTreeMap, HashSet};
 use std::future::Future;
@@ -12,8 +12,9 @@ use std::task::{Context, Poll, Waker};
 
 use async_trait::async_trait;
 use toolaah_docs::invoice::{
-    AdjustInput, IngestRequest, InvoiceAdjust, InvoiceError, InvoiceEvent, InvoiceHead, InvoiceRow,
-    InvoiceStatus, InvoiceStore, LksNotice, StoreError, TokenSource, TriggerCatalog, TxnPlan, sql,
+    AdjustInput, IngestRequest, InvoiceAdjust, InvoiceError, InvoiceEvent, InvoiceHead,
+    InvoiceLineInsert, InvoiceLineStore, InvoiceRow, InvoiceStatus, InvoiceStore, LksNotice,
+    StoreError, TokenSource, TriggerCatalog, TxnPlan, sql,
 };
 use toolaah_ports::{Clock, Error, IstDate, Mono, Tx, UtcTime};
 
@@ -88,6 +89,9 @@ impl TokenSource for SeqTokens {
     }
 }
 
+/// `issued_at` of every seeded CURRENT row (issued before the test txn).
+pub const ISSUED_BEFORE: i64 = 1_000;
+
 /// One fake `invoice` row.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Inv {
@@ -106,6 +110,8 @@ pub struct Inv {
     pub superseded_by_id: Option<i64>,
     pub net_paise: i64,
     pub sheet_posted: bool,
+    /// `invoice.issued_at` as the fake clock's tick; `None` until the R-6 issue CAS stamps it.
+    pub issued_at: Option<i64>,
 }
 
 impl Inv {
@@ -127,6 +133,7 @@ impl Inv {
             superseded_by_id: None,
             net_paise: 0,
             sheet_posted: false,
+            issued_at: None,
         }
     }
 
@@ -137,6 +144,7 @@ impl Inv {
             is_current: true,
             version: 2,
             chain_root_id: Some(id),
+            issued_at: Some(ISSUED_BEFORE),
             ..Inv::received(id, no)
         }
     }
@@ -177,13 +185,18 @@ pub struct State {
     /// `invoice_adjust` rows `(id, old, new, delta)`, written by [`FakeAdjust`].
     pub adjusts: Vec<(i64, i64, i64, i64)>,
     pub adjust_inputs: Vec<AdjustInput>,
+    /// `invoice_line` rows `(id, values)`.
+    pub lines: Vec<(i64, InvoiceLineInsert)>,
+    /// The fake `clock_timestamp()`: each issue CAS takes the next tick.
+    pub clock: i64,
     /// Every statement run, in order.
     pub sql: Vec<&'static str>,
 }
 
 /// In-memory invoice tables with the DB rules the txns rely on: `UNIQUE(issuer_id, invoice_no,
-/// fy)`, the live-key unique indexes on CURRENT rows, the R3-1 CHECK, the CAS guards and the
-/// `UNIQUE(old, new)` on bind prompts and sheet-mirror rows. Forced failures are injectable.
+/// fy)`, the live-key unique indexes on CURRENT rows, the R3-1 CHECK, the CAS guards (including
+/// the R-6 `issued_at IS NULL`), the `UNIQUE(old, new)` on bind prompts and sheet-mirror rows, and
+/// `ux_inv_line_net` (one line per `net_id`). Forced failures are injectable.
 #[derive(Default)]
 pub struct FakeStore {
     pub state: Mutex<State>,
@@ -247,6 +260,10 @@ impl FakeStore {
 
     pub fn events(&self) -> Vec<InvoiceEvent> {
         self.state().events.clone()
+    }
+
+    pub fn lines(&self) -> Vec<(i64, InvoiceLineInsert)> {
+        self.state().lines.clone()
     }
 
     fn run(&self, sql: &'static str) {
@@ -382,14 +399,19 @@ impl InvoiceStore for FakeStore {
         let Some(row) = st.invoices.get(&id).cloned() else {
             return Ok(0);
         };
-        if row.status != InvoiceStatus::Received || row.version != expected_version {
+        if row.status != InvoiceStatus::Received
+            || row.version != expected_version
+            || row.issued_at.is_some()
+        {
             return Ok(0);
         }
+        st.clock += 1;
         let cand = Inv {
             status: InvoiceStatus::Current,
             is_current: true,
             chain_root_id: Some(id),
             version: row.version + 1,
+            issued_at: Some(st.clock),
             ..row
         };
         FakeStore::current_ok(&st, &cand)?;
@@ -498,15 +520,20 @@ impl InvoiceStore for FakeStore {
         let Some(row) = st.invoices.get(&new_id).cloned() else {
             return Ok(0);
         };
-        if row.status != InvoiceStatus::Received || row.version != expected_version {
+        if row.status != InvoiceStatus::Received
+            || row.version != expected_version
+            || row.issued_at.is_some()
+        {
             return Ok(0);
         }
+        st.clock += 1;
         let cand = Inv {
             status: InvoiceStatus::Current,
             is_current: true,
             supersedes_id: Some(old_id),
             chain_root_id: Some(chain_root_id),
             version: row.version + 1,
+            issued_at: Some(st.clock),
             ..row
         };
         FakeStore::current_ok(&st, &cand)?;
@@ -593,6 +620,23 @@ impl InvoiceStore for FakeStore {
             .iter()
             .find(|(_, o, n)| *o == old_id && *n == new_id)
             .map(|(t, _, _)| t.clone()))
+    }
+}
+
+impl InvoiceLineStore for FakeStore {
+    async fn insert_invoice_line(
+        &self,
+        _tx: &mut Box<dyn Tx>,
+        line: &InvoiceLineInsert,
+    ) -> Result<i64, StoreError> {
+        self.run(sql::INVOICE_LINE_INSERT);
+        let mut st = self.state();
+        if line.net_id.is_some() && st.lines.iter().any(|(_, l)| l.net_id == line.net_id) {
+            return Err(StoreError::Unique);
+        }
+        let id = 9_000 + i64::try_from(st.lines.len()).unwrap() + 1;
+        st.lines.push((id, *line));
+        Ok(id)
     }
 }
 
