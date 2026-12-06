@@ -2,7 +2,7 @@
 
 use toolaah_docs::invoice::{
     FIRST_CURRENT_PLAN, FirstCurrent, InvoiceError, InvoiceStatus, LksNotice, StoreError,
-    first_current,
+    first_current, sql,
 };
 
 use crate::lint::Mode;
@@ -155,4 +155,62 @@ fn invoice_first_current_not_received_is_2019() {
     let store = FakeStore::seeded(&[Inv::current(83, "83")]);
     assert_eq!(run(&store, 83, 2).unwrap_err().code(), 2019);
     assert_eq!(store.writes(), 0);
+}
+
+// CR-064 R-6: both RECEIVED -> CURRENT CAS statements are the issue statement; the supersede CAS
+// never touches `issued_at`.
+#[test]
+fn invoice_issue_cas_stamps_issued_at() {
+    for cas in [sql::INVOICE_FIRST_CURRENT_CAS, sql::INVOICE_CURRENT_NEW_CAS] {
+        assert_eq!(
+            cas.matches("issued_at = clock_timestamp()").count(),
+            1,
+            "{cas}"
+        );
+        assert!(cas.contains("issued_at IS NULL"), "{cas}");
+        assert!(
+            cas.contains("status = 'CURRENT', is_current = true"),
+            "{cas}"
+        );
+        assert!(cas.contains("status = 'RECEIVED' AND version = $"), "{cas}");
+        assert!(cas.starts_with("UPDATE invoice SET "), "{cas}");
+        assert_eq!(cas.matches(';').count(), 0, "one statement: {cas}");
+    }
+    assert!(sql::INVOICE_FIRST_CURRENT_CAS.contains("chain_root_id = id"));
+    assert!(sql::INVOICE_FIRST_CURRENT_CAS.contains("WHERE id = $1"));
+    assert!(sql::INVOICE_CURRENT_NEW_CAS.contains("supersedes_id = $2, chain_root_id = $3"));
+    assert!(sql::INVOICE_CURRENT_NEW_CAS.contains("version = $4"));
+    assert!(!sql::INVOICE_SUPERSEDE_OLD_CAS.contains("issued_at"));
+}
+
+#[test]
+fn invoice_issue_first_current_stamps_issued_at() {
+    let store = FakeStore::seeded(&[Inv::received(83, "83")]);
+    assert_eq!(store.inv(83).issued_at, None);
+    run(&store, 83, 1).unwrap();
+    let row = store.inv(83);
+    assert_eq!(row.status, InvoiceStatus::Current);
+    assert!(row.issued_at.is_some());
+    // The row lock comes before the issue CAS.
+    let log = store.state().sql.clone();
+    let lock = log
+        .iter()
+        .position(|s| *s == sql::INVOICE_LOCK_RECEIVED)
+        .unwrap();
+    let cas = log
+        .iter()
+        .position(|s| *s == sql::INVOICE_FIRST_CURRENT_CAS)
+        .unwrap();
+    assert!(lock < cas);
+}
+
+#[test]
+fn invoice_issue_first_current_already_issued_is_2019() {
+    let mut inv = Inv::received(83, "83");
+    inv.issued_at = Some(7);
+    let store = FakeStore::seeded(&[inv.clone()]);
+    let err = run(&store, 83, 1).unwrap_err();
+    assert_eq!((err.code(), err.name()), (2019, "INVOICE_STATE"));
+    assert_eq!(store.inv(83), inv, "row unchanged");
+    assert!(store.events().is_empty());
 }

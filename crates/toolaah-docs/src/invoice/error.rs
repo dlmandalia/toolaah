@@ -38,12 +38,18 @@ pub enum InvoiceError {
     MsgClaimRequired,
     /// Startup check failed: every listed trigger is missing or not `tgenabled = 'O'` (data.md §4).
     Triggers(Vec<String>),
+    /// CR-064 N2: the net extra amount overflowed i64, or an input was <= 0 (500, internal).
+    AmountOverflow,
+    /// CR-064: an invoice line needs exactly one of `trade_id` / `net_id` and the matching amount
+    /// kind (500, internal).
+    LineTarget,
     /// A store or port failure, unchanged.
     Port(Error),
 }
 
 impl InvoiceError {
-    /// Code number (00-error-codes-2.md; `Port` keeps its own code, `Triggers` is 9001).
+    /// Code number (00-error-codes-2.md; `Port` keeps its own code, `Triggers`, `AmountOverflow`
+    /// and `LineTarget` are 9001).
     pub fn code(&self) -> u16 {
         match self {
             InvoiceError::State(_) => 2019,
@@ -51,12 +57,15 @@ impl InvoiceError {
             InvoiceError::BindTokenStale => 2023,
             InvoiceError::GuardTripped { .. } => 2024,
             InvoiceError::MsgClaimRequired => 2025,
-            InvoiceError::Triggers(_) => ErrorCode::Internal.num(),
+            InvoiceError::Triggers(_) | InvoiceError::AmountOverflow | InvoiceError::LineTarget => {
+                ErrorCode::Internal.num()
+            }
             InvoiceError::Port(e) => e.code.num(),
         }
     }
 
-    /// Code name (00-error-codes-2.md; `Port` keeps its own name, `Triggers` is `INTERNAL`).
+    /// Code name (00-error-codes-2.md; `Port` keeps its own name, `Triggers`, `AmountOverflow` and
+    /// `LineTarget` are `INTERNAL`).
     pub fn name(&self) -> &'static str {
         match self {
             InvoiceError::State(_) => "INVOICE_STATE",
@@ -64,7 +73,9 @@ impl InvoiceError {
             InvoiceError::BindTokenStale => "BIND_TOKEN_STALE",
             InvoiceError::GuardTripped { .. } => "INVOICE_QUERY_GUARD_TRIPPED",
             InvoiceError::MsgClaimRequired => "MSG_CLAIM_REQUIRED",
-            InvoiceError::Triggers(_) => ErrorCode::Internal.as_str(),
+            InvoiceError::Triggers(_) | InvoiceError::AmountOverflow | InvoiceError::LineTarget => {
+                ErrorCode::Internal.as_str()
+            }
             InvoiceError::Port(e) => e.code.as_str(),
         }
     }
@@ -78,7 +89,9 @@ impl InvoiceError {
             | InvoiceError::GuardTripped { .. }
             | InvoiceError::MsgClaimRequired => Some(409),
             InvoiceError::Check(_) => Some(400),
-            InvoiceError::Triggers(_) => Some(500),
+            InvoiceError::Triggers(_) | InvoiceError::AmountOverflow | InvoiceError::LineTarget => {
+                Some(500)
+            }
             InvoiceError::Port(_) => None,
         }
     }
@@ -119,6 +132,18 @@ impl fmt::Display for InvoiceError {
                 self.name(),
                 self.code(),
                 bad.join(", ")
+            ),
+            InvoiceError::AmountOverflow => write!(
+                f,
+                "{} ({}): net extra amount overflow or non-positive input",
+                self.name(),
+                self.code()
+            ),
+            InvoiceError::LineTarget => write!(
+                f,
+                "{} ({}): invoice line needs exactly one of trade_id / net_id with its amount kind",
+                self.name(),
+                self.code()
             ),
             InvoiceError::Port(e) => e.fmt(f),
             InvoiceError::BindTokenStale | InvoiceError::MsgClaimRequired => {

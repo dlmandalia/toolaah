@@ -156,6 +156,19 @@ pub const BIND_PROMPT_PLAN: TxnPlan = TxnPlan {
     suffix: &[],
 };
 
+/// CR-064 net line (12-delta-v061-txn2.md §1 B2): the chain's CURRENT row `FOR UPDATE`, then the
+/// one `invoice_line` INSERT at the `invoice` slot. The caller (bill path B, U2.64) runs it inside
+/// its own txn.
+pub const NET_LINE_PLAN: TxnPlan = TxnPlan {
+    name: "net_line",
+    prefix: &[],
+    arms: &[Arm {
+        name: "net_line",
+        steps: &[sql::INVOICE_LOCK_CURRENT_BY_ROOT, sql::INVOICE_LINE_INSERT],
+    }],
+    suffix: &[],
+};
+
 /// Every invoice txn plan.
 pub const PLANS: &[TxnPlan] = &[
     INGEST_PLAN,
@@ -163,4 +176,5 @@ pub const PLANS: &[TxnPlan] = &[
     CONFIRM_UI_PLAN,
     CONFIRM_WA_PLAN,
     BIND_PROMPT_PLAN,
+    NET_LINE_PLAN,
 ];

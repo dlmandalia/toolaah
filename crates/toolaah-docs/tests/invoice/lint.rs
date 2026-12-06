@@ -8,7 +8,8 @@
 //! - `SAVEPOINT` / `ROLLBACK TO`, which carry no slot.
 //!
 //! Anything else (`DELETE`, a network call, any non-SQL step) fails. `dest_jid` maps to the
-//! `setting` slot. A table not in the file fails. Along one path the slot index never decreases.
+//! `setting` slot and `invoice_line` to the `invoice` slot (F8 doc→invoice). A table not in the
+//! file fails. Along one path the slot index never decreases.
 //!
 //! Re-touch rule: an `UPDATE <t>` after `<t> FOR UPDATE` on the same path writes rows the path
 //! already holds, so it takes no new lock and is not checked for order. This is the handoff
@@ -22,7 +23,7 @@ use std::path::PathBuf;
 
 use toolaah_docs::invoice::{
     Arm, BIND_PROMPT_PLAN, CONFIRM_UI_PLAN, CONFIRM_WA_PLAN, FIRST_CURRENT_PLAN, INGEST_PLAN,
-    PLANS, TxnPlan, sql,
+    NET_LINE_PLAN, PLANS, TxnPlan, sql,
 };
 
 /// Lock mode of one step.
@@ -107,12 +108,13 @@ pub fn classify(stmt: &str) -> Result<Option<(String, Mode)>, String> {
     }
 }
 
-/// Slot of `table` in `order`; `dest_jid` uses the `setting` slot.
+/// Slot of `table` in `order`; `dest_jid` uses the `setting` slot and `invoice_line` the
+/// `invoice` slot.
 pub fn slot(order: &[String], table: &str) -> Result<usize, String> {
-    let name = if table == "dest_jid" {
-        "setting"
-    } else {
-        table
+    let name = match table {
+        "dest_jid" => "setting",
+        "invoice_line" => "invoice",
+        _ => table,
     };
     order
         .iter()
@@ -469,4 +471,46 @@ fn invoice_lock_lint_confirm_cas_needs_the_pair_lock() {
         .collect();
     let err = check_path(&order, &parse_path(&path).unwrap()).unwrap_err();
     assert!(err.contains("invoice_bind_prompt"), "{err}");
+}
+
+// CR-064 net line (LLD txn2 B2): the CURRENT row of the chain FOR UPDATE, then the line INSERT at
+// the `invoice` slot (R-6 iii).
+#[test]
+fn invoice_lock_lint_net_line() {
+    let order = lock_order();
+    assert!(PLANS.iter().any(|p| p.name == "net_line"));
+    assert!(PLANS.contains(&NET_LINE_PLAN));
+    for plan in PLANS {
+        lint_plan(&order, plan).unwrap_or_else(|e| panic!("{e}"));
+    }
+    assert_eq!(NET_LINE_PLAN.arms.len(), 1);
+    let (_, path) = &NET_LINE_PLAN.paths()[0];
+    assert_eq!(
+        path,
+        &vec![sql::INVOICE_LOCK_CURRENT_BY_ROOT, sql::INVOICE_LINE_INSERT]
+    );
+    assert_eq!(
+        locked_tables(&NET_LINE_PLAN, NET_LINE_PLAN.arms[0].name),
+        [
+            ("invoice".to_owned(), Mode::ForUpdate),
+            ("invoice_line".to_owned(), Mode::Insert),
+        ]
+    );
+    assert_eq!(
+        slot(&order, "invoice_line").unwrap(),
+        slot(&order, "invoice").unwrap()
+    );
+}
+
+#[test]
+fn invoice_lock_lint_negative_net_line_after_series() {
+    let order = lock_order();
+    let bad = parse_path(&[
+        sql::INVOICE_LOCK_CURRENT_BY_ROOT,
+        "SELECT id FROM series WHERE id = $1 FOR UPDATE",
+        sql::INVOICE_LINE_INSERT,
+    ])
+    .unwrap();
+    let err = check_path(&order, &bad).unwrap_err();
+    assert!(err.contains("invoice_line"), "{err}");
 }

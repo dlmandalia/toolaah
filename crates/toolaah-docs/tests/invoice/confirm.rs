@@ -305,3 +305,45 @@ fn invoice_confirm_replay_returns_first_result() {
     assert_eq!(store.events().len(), events);
     assert_eq!(store.state().adjusts.len(), 1);
 }
+
+// CR-064 R-6: confirm stamps `issued_at` on the new row only; the old row keeps its stamp.
+#[test]
+fn invoice_issue_confirm_stamps_new_row_only() {
+    let store = seeded();
+    let old_before = store.inv(82).issued_at;
+    assert!(old_before.is_some());
+    assert_eq!(store.inv(83).issued_at, None);
+    run(&store, &ui(82, 83, Some(TOKEN))).unwrap();
+    assert_eq!(store.inv(82).issued_at, old_before);
+    let new = store.inv(83);
+    assert_eq!(new.status, InvoiceStatus::Current);
+    assert!(new.issued_at.is_some());
+    assert_ne!(new.issued_at, old_before);
+    // The CAS on the new row is the last invoice write.
+    let log = store.log();
+    let last_invoice_write = log
+        .iter()
+        .rposition(|(t, m)| t == "invoice" && matches!(m, Mode::Insert | Mode::Update))
+        .unwrap();
+    let new_cas = store
+        .state()
+        .sql
+        .iter()
+        .filter(|s| crate::lint::classify(s).unwrap().is_some())
+        .position(|s| *s == toolaah_docs::invoice::sql::INVOICE_CURRENT_NEW_CAS)
+        .unwrap();
+    assert_eq!(last_invoice_write, new_cas);
+}
+
+#[test]
+fn invoice_issue_confirm_already_issued_new_is_2019() {
+    let store = seeded();
+    store.update_inv(83, |r| r.issued_at = Some(7));
+    let err = run(&store, &ui(82, 83, Some(TOKEN))).unwrap_err();
+    assert_eq!((err.code(), err.name()), (2019, "INVOICE_STATE"));
+    let new = store.inv(83);
+    assert_eq!(new.status, InvoiceStatus::Received);
+    assert_eq!(new.issued_at, Some(7));
+    assert!(store.outbox().is_empty());
+    assert!(!store.log().iter().any(|(t, _)| t == "ledger_head"));
+}

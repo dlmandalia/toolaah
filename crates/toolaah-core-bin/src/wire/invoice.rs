@@ -209,7 +209,7 @@ fn refused(e: InvoiceError) -> Refusal {
         | InvoiceError::GuardTripped { .. }
         | InvoiceError::MsgClaimRequired => 409,
         InvoiceError::Port(e) => return Problem::from(e).into(),
-        InvoiceError::Triggers(_) => {
+        InvoiceError::Triggers(_) | InvoiceError::AmountOverflow | InvoiceError::LineTarget => {
             let err = Error::new(ErrorCode::Internal, "invoice triggers missing");
             return Problem::from(err).into();
         }

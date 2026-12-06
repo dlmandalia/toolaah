@@ -23,6 +23,14 @@
 //! - [`bind_prompt`]: txn.md §6. The new row `FOR SHARE` only (no CAS), the `invoice_bind_prompt`
 //!   INSERT (`UNIQUE(old, new)`, a repeat returns the same token), the notice and `ledger_head`.
 //! - [`check_triggers`]: data.md §4 startup check, `pg_trigger.tgenabled = 'O'` for T1-T5b and T2c.
+//! - R-6 issue stamp (CR-064, 12-delta-v061-guards.md §1): both RECEIVED -> CURRENT CAS statements
+//!   also set `issued_at = clock_timestamp()` and require `issued_at IS NULL`, so a row is issued
+//!   once.
+//! - [`write_invoice_line`] (CR-064): one `invoice_line` per trade or per net, never both; a net
+//!   line's amount is [`net_extra_amount_paise`] (N2, half-up). The caller holds the `invoice` row
+//!   `FOR UPDATE` first ([`NET_LINE_PLAN`]).
+//! - [`append_extra_billed_unless_new_member`] (CR-064): the CR-037 `EXTRA_BILLED` hook skips a
+//!   trade that became a net member in this handover txn.
 //!
 //! Every statement is a constant in [`sql`]; [`PLANS`] lists each txn as prefix + arms + suffix in
 //! F8 order (txn.md header) for the C-R3-lint. Storage is injected through [`InvoiceStore`] in the
@@ -31,6 +39,7 @@
 
 mod error;
 mod extra_billed_event_hook;
+mod net_line;
 mod plan;
 pub mod sql;
 mod store;
@@ -39,6 +48,7 @@ mod txn;
 
 pub use error::*;
 pub use extra_billed_event_hook::*;
+pub use net_line::*;
 pub use plan::*;
 pub use store::*;
 pub use triggers::*;
