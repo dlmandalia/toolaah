@@ -4,7 +4,7 @@
 
 use std::time::Duration;
 
-use toolaah_ports::{Error, ErrorCode};
+use toolaah_ports::{Error, ErrorCode, FieldErr};
 
 /// Maps a sqlx error to a port error: pool timeout and `55P03` are `BUSY`, `40001`/`40P01` are
 /// `RETRY_EXHAUSTED`, anything else is `INTERNAL`.
@@ -36,6 +36,13 @@ pub(super) fn not_found() -> Error {
 
 pub(super) fn internal(detail: &'static str) -> Error {
     Error::new(ErrorCode::Internal, detail)
+}
+
+/// `VALIDATION` with one `FieldErr` on `path`; `rule` is fixed text, never a caller value.
+pub(super) fn validation(path: &'static str, rule: &'static str) -> Error {
+    let mut err = Error::new(ErrorCode::Validation, rule);
+    err.fields.push(FieldErr::new(path, rule));
+    err
 }
 
 /// `d` as `bigint` microseconds; `INTERNAL` when it does not fit.

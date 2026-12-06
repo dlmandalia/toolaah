@@ -8,6 +8,12 @@
 //! `Tx::fetch_i64`, the only statements the port carries. `read_row` and `load_allowlist` need a
 //! text or row read the port lacks and return `INTERNAL` (evidence/U2.00j/defects.md (b)).
 //!
+//! Kind scoping (CR-070): `PgOutboxStore::new` is unscoped and claims every kind;
+//! `PgOutboxStore::for_kinds` serves a fixed set of 0012 kinds, so workers sharing `outbox` never
+//! claim each other's rows. `claim` and `next_due` filter by kind in SQL with the set bound as one
+//! `text[]` (NULL when unscoped), before `LIMIT` / `FOR UPDATE SKIP LOCKED`; no row is claimed
+//! and then dropped in Rust. The other methods are not kind-filtered.
+//!
 //! Transactions and lock order (04-lld/00-contracts-db-ledger.md §3; contracts/sql/lock_order.txt):
 //! pool methods (`claim`, `complete`, `fail`, `next_due`) run in their own READ COMMITTED txn with
 //! `SET LOCAL lock_timeout = '1s'` (0012), lock only `outbox`, and commit only on success, so every
