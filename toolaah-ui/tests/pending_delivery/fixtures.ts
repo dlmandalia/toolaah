@@ -16,6 +16,7 @@ export function commodity(
   unit_code: string,
   [booked, delivered, pending]: [number, number, number],
   rows: unknown[],
+  netted?: number,
 ) {
   return {
     commodity_id,
@@ -23,6 +24,7 @@ export function commodity(
     unit_code,
     booked: q(booked, unit_code),
     delivered: q(delivered, unit_code),
+    ...(netted === undefined ? {} : { netted: q(netted, unit_code) }),
     pending: q(pending, unit_code),
     rows,
   };
@@ -33,6 +35,7 @@ export function grand(
   commodity_name: string,
   unit_code: string,
   [booked, delivered, pending]: [number, number, number],
+  netted?: number,
 ) {
   return {
     commodity_id,
@@ -40,7 +43,29 @@ export function grand(
     unit_code,
     booked: q(booked, unit_code),
     delivered: q(delivered, unit_code),
+    ...(netted === undefined ? {} : { netted: q(netted, unit_code) }),
     pending: q(pending, unit_code),
+  };
+}
+
+/** A quantity from its 1e-4 scaled string, for fractional figures. */
+export function qe4(value: string, unit_code = "kg") {
+  return { value, unit_code };
+}
+
+/**
+ * api.md §7 v061 golden G-61-7 as a Silver kg line: T1 qty 5 delivered 5.1 and T2 qty 5 delivered 4.7
+ * give booked 10, delivered 9.7, netted 0.1, pending 0.2. `pending` and `netted` may be overridden.
+ */
+export function g617(over: { netted?: string; pending?: string } = {}) {
+  return {
+    commodity_id: 3,
+    commodity_name: "Silver",
+    unit_code: "kg",
+    booked: qe4("100000"),
+    delivered: qe4("97000"),
+    netted: qe4(over.netted ?? "1000"),
+    pending: qe4(over.pending ?? "2000"),
   };
 }
 

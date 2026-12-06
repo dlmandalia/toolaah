@@ -37,6 +37,7 @@ fn commodity(
         unit_code: unit.to_string(),
         booked: q(booked),
         delivered: q(delivered),
+        netted: Qty::from_e4(0),
         pending: q(pending),
         rows,
     }
@@ -49,6 +50,7 @@ fn grand(id: i64, name: &str, unit: &str, (b, d, p): (i64, i64, i64)) -> GrandLi
         unit_code: unit.to_string(),
         booked: q(b),
         delivered: q(d),
+        netted: Qty::from_e4(0),
         pending: q(p),
     }
 }
@@ -408,4 +410,180 @@ fn pending_delivery_malformed_is_validation() {
     let mut long_line = prd_fixture();
     long_line.parties[0].party_name = "A".repeat(MAX_TEXT);
     validation(pending_delivery_body(&long_line));
+}
+
+/// api.md §7 v061 golden G-61-7 as a Silver kg grand line: T1 qty 5 delivered 5.1 and T2 qty 5
+/// delivered 4.7 give booked 10, delivered 9.7, netted 0.1, pending 0.2 (e4 values).
+fn g617_grand(netted: i64, pending: i64) -> GrandLine {
+    GrandLine {
+        commodity_id: CommodityId::new(3),
+        commodity_name: "Silver".to_string(),
+        unit_code: "kg".to_string(),
+        booked: Qty::from_e4(100_000),
+        delivered: Qty::from_e4(97_000),
+        netted: Qty::from_e4(netted),
+        pending: Qty::from_e4(pending),
+    }
+}
+
+/// The same G-61-7 figures as a commodity working line with one dated row.
+fn g617_commodity(netted: i64, pending: i64) -> CommodityPending {
+    let g = g617_grand(netted, pending);
+    CommodityPending {
+        commodity_id: g.commodity_id,
+        commodity_name: g.commodity_name,
+        unit_code: g.unit_code,
+        booked: g.booked,
+        delivered: g.delivered,
+        netted: g.netted,
+        pending: g.pending,
+        rows: vec![DateRow {
+            promised_date: Some("2026-12-05".to_string()),
+            pending: Qty::from_e4(2_000),
+            incomplete_qty: Qty::from_e4(0),
+        }],
+    }
+}
+
+/// One party selling the given Silver line, with the given grand sell line.
+fn netted_snapshot(line: CommodityPending, grand_line: GrandLine) -> PendingDeliverySnapshot {
+    PendingDeliverySnapshot {
+        parties: vec![PartyPending {
+            party_id: PartyId::new(1),
+            party_name: "A Traders".to_string(),
+            buy: vec![],
+            sell: vec![line],
+        }],
+        grand_totals: GrandTotals {
+            buy: vec![],
+            sell: vec![grand_line],
+        },
+    }
+}
+
+const G617_LINE: &str = "  Silver: 10.0000kg − 9.7000kg − 0.1000kg = 0.2000kg";
+
+/// CR-066 G-61-7: the four-term working line on the commodity and the grand line.
+#[test]
+fn pending_delivery_netted_g61_7_four_terms() {
+    let snap = netted_snapshot(g617_commodity(1_000, 2_000), g617_grand(1_000, 2_000));
+    let lines = pending_delivery_lines(&snap).expect("pending_delivery_lines");
+    let at: Vec<usize> = lines
+        .iter()
+        .enumerate()
+        .filter(|(_, l)| *l == G617_LINE)
+        .map(|(i, _)| i)
+        .collect();
+    assert_eq!(at.len(), 2, "{lines:#?}");
+    let grand_at = lines
+        .iter()
+        .position(|l| l == "*Grand totals*")
+        .expect("grand heading");
+    assert!(at[0] < grand_at && at[1] > grand_at, "{lines:#?}");
+    assert_eq!(lines[at[0] + 1], "    2026-12-05: 0.2000kg");
+}
+
+/// CR-066: netted 0 means absent; the three-term line is unchanged.
+#[test]
+fn pending_delivery_netted_zero_hidden() {
+    let snap = party_a_only();
+    assert_eq!(snap.parties[0].sell[0].netted.e4(), 0);
+    let lines = pending_delivery_lines(&snap).expect("pending_delivery_lines");
+    let silver: Vec<&String> = lines
+        .iter()
+        .filter(|l| l.starts_with("  Silver: 100.0000kg"))
+        .collect();
+    assert_eq!(
+        silver,
+        [
+            "  Silver: 100.0000kg − 35.0000kg = 65.0000kg",
+            "  Silver: 100.0000kg − 35.0000kg = 65.0000kg",
+        ]
+    );
+}
+
+/// CR-066: a negative netted is VALIDATION with no body, on a commodity or a grand line.
+#[test]
+fn pending_delivery_netted_negative_is_validation() {
+    validation(pending_delivery_body(&netted_snapshot(
+        g617_commodity(-1_000, 2_000),
+        g617_grand(1_000, 2_000),
+    )));
+    validation(pending_delivery_body(&netted_snapshot(
+        g617_commodity(1_000, 2_000),
+        g617_grand(-1_000, 2_000),
+    )));
+    validation(pending_delivery_lines(&netted_snapshot(
+        g617_commodity(-1_000, 2_000),
+        g617_grand(1_000, 2_000),
+    )));
+}
+
+/// CR-066: netted > 0 with booked − delivered − netted ≠ pending is VALIDATION with no body.
+#[test]
+fn pending_delivery_netted_identity_is_validation() {
+    validation(pending_delivery_body(&netted_snapshot(
+        g617_commodity(1_000, 3_000),
+        g617_grand(1_000, 2_000),
+    )));
+    validation(pending_delivery_body(&netted_snapshot(
+        g617_commodity(1_000, 2_000),
+        g617_grand(1_000, 3_000),
+    )));
+    // An identity that overflows i64 is VALIDATION too, never a panic.
+    let mut overflow = g617_grand(1, 0);
+    overflow.booked = Qty::from_e4(i64::MIN);
+    validation(pending_delivery_body(&netted_snapshot(
+        g617_commodity(1_000, 2_000),
+        overflow,
+    )));
+}
+
+/// CR-066: buy and gold lines (netted 0) beside a netted sell line keep their three-term text.
+#[test]
+fn pending_delivery_netted_mixed_other_lines_unchanged() {
+    let snap = PendingDeliverySnapshot {
+        parties: vec![PartyPending {
+            party_id: PartyId::new(1),
+            party_name: "A Traders".to_string(),
+            buy: vec![
+                commodity(3, "Silver", "kg", (30, 0, 30), vec![]),
+                commodity(4, "Gold", "g", (200, 0, 200), vec![]),
+            ],
+            sell: vec![g617_commodity(1_000, 2_000)],
+        }],
+        grand_totals: GrandTotals {
+            buy: vec![
+                grand(3, "Silver", "kg", (30, 0, 30)),
+                grand(4, "Gold", "g", (200, 0, 200)),
+            ],
+            sell: vec![g617_grand(1_000, 2_000)],
+        },
+    };
+    let body = text(&snap);
+    let lines: Vec<&str> = body.lines().collect();
+    let grand_at = position(&lines, "*Grand totals*");
+    assert_eq!(
+        &lines[1..grand_at],
+        [
+            "*A Traders*",
+            "Buy",
+            "  Silver: 30.0000kg − 0.0000kg = 30.0000kg",
+            "  Gold: 200.0000g − 0.0000g = 200.0000g",
+            "Sell",
+            G617_LINE,
+            "    2026-12-05: 0.2000kg",
+        ]
+    );
+    assert_eq!(
+        &lines[grand_at..],
+        [
+            "*Grand totals*",
+            "Buy",
+            "  Silver: 30.0000kg − 0.0000kg = 30.0000kg",
+            "  Gold: 200.0000g − 0.0000g = 200.0000g",
+            "Sell",
+            G617_LINE,
+        ]
+    );
 }
