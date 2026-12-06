@@ -1,0 +1,174 @@
+date: 2026-12-06T16:44:48Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 GNU/Linux / Ubuntu 24.04.4 LTS (WSL2)
+shell: GNU bash 5.2.21(1)-release
+docker: Engine 29.1.3, compose plugin 2.40.3+ds1-0ubuntu1~24.04.1, image postgres:16 local
+checkout: 67c8e3d (factory/314-cr-077-u4-01a): tests and fixture only, before packaging/ existed (git archive of that commit in <archive>)
+
+# Tests and compose fixture written first; run before packaging/scripts, the site template and the docs existed.
+$ ls packaging
+ls: cannot access 'packaging': No such file or directory
+
+$ bash ops/package/tests/test.sh
+missing <archive>/packaging/scripts/install.sh
+grep: <archive>/packaging/scripts/install.ps1: No such file or directory
+FAIL install_ps1_dry_run_no_admin
+  - install.ps1 exists
+  - start.ps1 exists
+  - stop.ps1 exists
+  - status.ps1 exists
+  - uninstall.ps1 exists
+  - backup.ps1 exists
+  - rollback.ps1 exists
+  - scripts to scan found
+  - install.ps1 checks wsl.exe and the Ubuntu distro
+  - DRY-RUN: lines
+  - secret write line
+FAIL install_sh_dry_run
+  - exit 0 (got 127): bash: <archive>/packaging/scripts/install.sh: No such file or directory
+  - mkdir line
+  - copy compose line
+  - copy site.toml line
+  - check_site line
+  - secret line pg_app_password
+  - secret line pg_mon_password
+  - secret line pg_repl_password
+  - secret line pg_superuser_password
+  - secret line core_bridge_token
+sed: can't read /tmp/toolaah-pkgtest-df46ee18.9hgWKN/port.site.toml: No such file or directory
+sed: can't read /tmp/toolaah-pkgtest-df46ee18.9hgWKN/port.site.toml: No such file or directory
+FAIL preflight_port_conflict
+  - names port 44443 and http.port
+  - names port 44443 and db.url
+ls: cannot access '': No such file or directory
+ops/package/tests/test.sh: line 288: /tmp/toolaah-pkgtest-df46ee18.9hgWKN/toolaah-pkgtest-rb/site.toml: No such file or directory
+FAIL backup_rollback_roundtrip
+  - install exit 0 (got 127): bash: <archive>/packaging/scripts/install.sh: No such file or directory
+  - rollback with no backup: site.toml unchanged
+  - start --dry-run exit 0 (got 127): bash: <archive>/packaging/scripts/install.sh: No such file or directory
+  - start --dry-run prints the up line
+  - start exit 0 (got 127): bash: <archive>/packaging/scripts/install.sh: No such file or directory
+  - running after start
+  - status exit 0 when running (got 127)
+  - status names the install dir
+  - status lists a missing external secret by name
+  - backup exit 0 (got 127): bash: <archive>/packaging/scripts/install.sh: No such file or directory
+  - backup prints its path ()
+  - backup holds site.toml and compose.yaml
+  - backup holds no secrets
+  - second backup is a new dir ()
+  - stop --dry-run leaves it running
+  - stop exit 0 (got 127)
+  - rollback --dry-run exit 0 (got 127)
+  - rollback exit 0 (got 127): bash: <archive>/packaging/scripts/install.sh: No such file or directory
+  - site.toml restored
+  - running again after rollback
+  - volume kept
+ls: cannot access '/tmp/toolaah-pkgtest-df46ee18.9hgWKN/toolaah-pkgtest-un': No such file or directory
+FAIL uninstall_keeps_data_volume
+  - install exit 0 (got 127): bash: <archive>/packaging/scripts/install.sh: No such file or directory
+  - start exit 0 (got 127)
+  - marker written
+  - uninstall --purge: exit 2 (got 127)
+  - uninstall --purge: usage on stderr
+  - uninstall --purge: install dir intact
+  - uninstall --purge: still running
+  - uninstall --purge-dat: exit 2 (got 127)
+  - uninstall --purge-dat: usage on stderr
+  - uninstall --purge-dat: install dir intact
+  - uninstall --purge-dat: still running
+  - uninstall --dry: exit 2 (got 127)
+  - uninstall --dry: usage on stderr
+  - uninstall --dry: install dir intact
+  - uninstall --dry: still running
+  - uninstall --purge-data=yes: exit 2 (got 127)
+  - uninstall --purge-data=yes: usage on stderr
+  - uninstall --purge-data=yes: install dir intact
+  - uninstall --purge-data=yes: still running
+  - purge --dry-run exit 0 (got 127)
+  - purge --dry-run prints down -v
+  - purge --dry-run removes nothing
+  - purge --dry-run keeps the volume
+  - uninstall exit 0 (got 127): bash: <archive>/packaging/scripts/install.sh: No such file or directory
+  - volume kept
+  - marker kept
+  - secrets/ kept
+  - backups/ kept
+  - only secrets/ and backups/ left
+  - says what was kept
+  - prints the purge command
+  - purge exit 0 (got 127): bash: <archive>/packaging/scripts/install.sh: No such file or directory
+grep: <archive>/packaging/README-INSTALL.md: No such file or directory
+grep: <archive>/packaging/README-INSTALL.md: No such file or directory
+FAIL readme_steps_5_to_8
+  - README-INSTALL.md exists
+  - 5 to 8 numbered steps under ## Steps (got 0)
+  - one ## Steps section
+  - points to the restore drill
+  - says it is a draft
+grep: <archive>/packaging/scripts/templates/site.toml: No such file or directory
+ops/package/tests/test.sh: line 69: test: : integer expression expected
+FAIL site_template_passes_check
+  - check_site OK on the template (FAIL 3 site.toml not found: <archive>/packaging/scripts/templates/site.toml)
+  - template sets [http] port = 8080
+  - template keeps the # SITE: markers
+  - install exit 0 (got 127): bash: <archive>/packaging/scripts/install.sh: No such file or directory
+  - check_site OK on the installed site.toml (FAIL 3 site.toml not found: /tmp/toolaah-pkgtest-df46ee18.9hgWKN/toolaah-pkgtest-tpl/site.toml)
+ls: cannot access '/tmp/toolaah-pkgtest-df46ee18.9hgWKN/toolaah-pkgtest-sec/secrets': No such file or directory
+cat: /tmp/toolaah-pkgtest-df46ee18.9hgWKN/toolaah-pkgtest-sec/secrets/pg_app_password: No such file or directory
+cat: /tmp/toolaah-pkgtest-df46ee18.9hgWKN/toolaah-pkgtest-sec/secrets/pg_mon_password: No such file or directory
+cat: /tmp/toolaah-pkgtest-df46ee18.9hgWKN/toolaah-pkgtest-sec/secrets/pg_repl_password: No such file or directory
+cat: /tmp/toolaah-pkgtest-df46ee18.9hgWKN/toolaah-pkgtest-sec/secrets/pg_superuser_password: No such file or directory
+cat: /tmp/toolaah-pkgtest-df46ee18.9hgWKN/toolaah-pkgtest-sec/secrets/core_bridge_token: No such file or directory
+FAIL secrets_owner_only_never_printed
+  - install exit 0 (got 127): bash: <archive>/packaging/scripts/install.sh: No such file or directory
+  - install names external secret openai_key
+  - install names external secret codex_auth.json
+  - install names external secret claude_credentials.json
+  - install names external secret sheets_sa.json
+  - install names external secret smtp_password
+  - install names the next step (start)
+  - secrets dir mode 700
+  - exactly the five generated files
+  - pg_app_password mode 600
+  - pg_app_password at least 32 bytes
+  - pg_app_password URL-safe text
+  - pg_mon_password mode 600
+  - pg_mon_password at least 32 bytes
+  - pg_mon_password URL-safe text
+  - pg_repl_password mode 600
+  - pg_repl_password at least 32 bytes
+  - pg_repl_password URL-safe text
+  - pg_superuser_password mode 600
+  - pg_superuser_password at least 32 bytes
+  - pg_superuser_password URL-safe text
+  - core_bridge_token mode 600
+  - core_bridge_token at least 32 bytes
+  - core_bridge_token URL-safe text
+  - uninstall exit 0 (got 127)
+  - reinstall over kept secrets exit 0 (got 127): bash: <archive>/packaging/scripts/install.sh: No such file or directory
+  - pg_app_password byte-identical after reinstall
+  - pg_mon_password byte-identical after reinstall
+  - pg_repl_password byte-identical after reinstall
+  - pg_superuser_password byte-identical after reinstall
+  - core_bridge_token byte-identical after reinstall
+FAIL refuses_unsafe_install_dir
+  - non-toolaah dir: exit 2 (got 127)
+  - non-toolaah dir (no dry-run): exit 2 (got 127)
+  - status on non-toolaah dir: exit 2 (got 127)
+  - $HOME: exit 2 (got 127)
+  - $HOME/ purge: exit 2 (got 127)
+  - / purge: exit 2 (got 127)
+  - project 'other': exit 2 (got 127)
+  - project 'toolaah-Bad': exit 2 (got 127)
+  - project 'toolaah;rm': exit 2 (got 127)
+  - project 'toolaah x': exit 2 (got 127)
+  - project '': exit 2 (got 127)
+  - unknown command: exit 2 (got 127)
+  - unknown command: usage on stderr
+  - no command: exit 2 (got 127)
+  - missing value: exit 2 (got 127)
+  - unknown option: exit 2 (got 127)
+  - --purge-data outside uninstall: exit 2 (got 127)
+  - --site-config outside install: exit 2 (got 127)
+PASS leftover_check
+exit=1
