@@ -55,6 +55,14 @@ connections through the Docker port mapping arrive from the bridge network, so t
 URL at a trust-auth PG16 cluster (see the README `initdb --auth=trust` recipe) or to give the test
 server a trust rule for the host. The tests never alter `pg_hba.conf`, and neither did the builder.
 
+Resolved by CR-078 (#653, on main as PR #661; ruling-0108, feedback-4). `crates/toolaah-outbox`
+now gates `raw_sql_constraints`, `raw_sql_query_escalate` and `pg` with
+`required-features = ["pg-tests"]`, so the holdout's `features = ["postgres"]` line in
+`tests/e2e/Cargo.toml` (kept, not reverted) no longer builds any PostgreSQL test target in a
+default `cargo test --workspace`. This branch is rebased onto that main; CR-070's `tests/pg/kinds.rs`
+is part of the `pg` target and runs only with `--features pg-tests` (evidence in `linux.log` and
+`windows.log`). `red.log` predates CR-078 and so names `--features postgres`.
+
 ## Note: the trait does not need the kind
 
 The kind set lives on `PgOutboxStore`; `OutboxStore`, `Queue` and `MemStore` are unchanged. No
