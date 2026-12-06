@@ -29,6 +29,11 @@ impl Obj {
         self
     }
 
+    /// A qty that is written only when it is not 0 (CR-062 `netted`).
+    pub(crate) fn qty_nonzero(self, key: &str, value: i64) -> Obj {
+        if value == 0 { self } else { self.qty(key, value) }
+    }
+
     pub(crate) fn str(mut self, key: &str, value: &str) -> Obj {
         self.key(key);
         push_string(&mut self.out, value);
