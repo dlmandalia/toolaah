@@ -3,7 +3,7 @@
 use toolaah_ports::{Error, ErrorCode, VaultPack};
 use toolaah_types::VaultId;
 use toolaah_vault::delivery::{Delivery, PackSender};
-use toolaah_vault::senders::VaultSender;
+use toolaah_vault::senders::{EmailSender, OutboxMethod, OutboxSender, VaultSender};
 
 use crate::routing::{Vaults, vault};
 use crate::{Fail, FakeMail, FakeStore, SECRET, block_on, docs, request};
@@ -12,7 +12,10 @@ const TARGET: &str = "TARGET-MARK@vault.example";
 
 fn assert_clean(text: &str, what: &str) {
     assert!(!text.contains(SECRET), "{what} leaks the secret: {text}");
-    assert!(!text.contains("TARGET-MARK"), "{what} leaks the target: {text}");
+    assert!(
+        !text.contains("TARGET-MARK"),
+        "{what} leaks the target: {text}"
+    );
 }
 
 fn assert_err_clean(err: &Error, what: &str) {
@@ -33,7 +36,21 @@ fn debug_prints_only_the_method() {
         assert_clean(&text, name);
         assert!(text.contains(name), "{text}");
     }
-    assert!(format!("{:?}", FakeMail::new()).contains(SECRET), "the marker is live");
+    assert_eq!(
+        format!("{:?}", EmailSender::new(FakeMail::new())),
+        "EmailSender"
+    );
+    for method in [OutboxMethod::Whatsapp, OutboxMethod::Manual] {
+        let text = format!(
+            "{:?}",
+            OutboxSender::new(store.db(), store.outbox(), method)
+        );
+        assert_eq!(text, format!("OutboxSender {{ method: {method:?} }}"));
+    }
+    assert!(
+        format!("{:?}", FakeMail::new()).contains(SECRET),
+        "the marker is live"
+    );
 }
 
 #[test]

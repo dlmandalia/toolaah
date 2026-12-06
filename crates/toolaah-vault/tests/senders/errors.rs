@@ -32,7 +32,11 @@ fn outbox_tx_failure() {
             tx: Some(ErrorCode::Busy),
             ..Fail::default()
         });
-        let sender = if manual { store.manual() } else { store.whatsapp() };
+        let sender = if manual {
+            store.manual()
+        } else {
+            store.whatsapp()
+        };
         let err = send_err(&sender);
         assert_eq!(err.code, ErrorCode::Busy);
         assert_eq!(err.detail, "vault outbox: failed");
@@ -50,7 +54,11 @@ fn outbox_enqueue_failure_never_commits() {
             enqueue: Some(ErrorCode::RetryExhausted),
             ..Fail::default()
         });
-        let sender = if manual { store.manual() } else { store.whatsapp() };
+        let sender = if manual {
+            store.manual()
+        } else {
+            store.whatsapp()
+        };
         let err = send_err(&sender);
         assert_eq!(err.code, ErrorCode::RetryExhausted);
         assert_eq!(err.detail, "vault outbox: failed");
@@ -68,7 +76,11 @@ fn outbox_commit_failure() {
             commit: Some(ErrorCode::QuorumLost),
             ..Fail::default()
         });
-        let sender = if manual { store.manual() } else { store.whatsapp() };
+        let sender = if manual {
+            store.manual()
+        } else {
+            store.whatsapp()
+        };
         let err = send_err(&sender);
         assert_eq!(err.code, ErrorCode::QuorumLost);
         assert_eq!(err.detail, "vault outbox: failed");

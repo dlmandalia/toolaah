@@ -19,7 +19,11 @@ fn assert_one_wa_file_row(
     assert_eq!(log.enqueues.len(), 1, "{method}: one row");
     assert_eq!(log.commits, 1, "{method}: one commit");
     assert_eq!(log.rollbacks, 0, "{method}: nothing rolled back");
-    let (kind, text) = log.enqueues.first().cloned().unwrap_or_else(|| unreachable!());
+    let (kind, text) = log
+        .enqueues
+        .first()
+        .cloned()
+        .unwrap_or_else(|| unreachable!());
     assert_eq!(kind, OutboxKind::WaFile, "{method}");
 
     let row = payload(&text);
@@ -54,7 +58,11 @@ fn target_with_quotes_stays_one_json_string() -> Result<(), Error> {
     let sender: VaultSender<FakeMail> = store.whatsapp();
     block_on(sender.send(request(1, "a\"b\\c", &[1])))?;
     let log = store.log();
-    let (_, text) = log.enqueues.first().cloned().unwrap_or_else(|| unreachable!());
+    let (_, text) = log
+        .enqueues
+        .first()
+        .cloned()
+        .unwrap_or_else(|| unreachable!());
     assert_eq!(payload(&text).get("chat_jid"), Some(&json!("a\"b\\c")));
     Ok(())
 }

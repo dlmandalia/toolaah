@@ -127,11 +127,28 @@ fn delivery_routes_each_vault_to_its_own_sender() -> Result<(), Error> {
         .first()
         .cloned()
         .unwrap_or_else(|| unreachable!());
-    assert_eq!(payload(&text).get("chat_jid"), Some(&json!("lks-group@g.us")));
+    assert_eq!(
+        payload(&text).get("chat_jid"),
+        Some(&json!("lks-group@g.us"))
+    );
     assert_eq!(payload(&text).get("method"), Some(&json!("manual")));
     assert_eq!(
         payload(&text).get("doc_version_ids"),
         Some(&json!([31, 32, 33]))
     );
     Ok(())
+}
+
+/// `VaultSender` fills all three slots of the Postgres port too.
+#[cfg(feature = "postgres")]
+#[test]
+fn vault_sender_fills_pg_vault_delivery() {
+    use toolaah_ports::VaultDelivery;
+    use toolaah_vault::pg::PgVaultDelivery;
+
+    fn is_port<T: VaultDelivery>() {}
+    type Sender = VaultSender<FakeMail>;
+    let _new: fn(sqlx::PgPool, Sender, Sender, Sender) -> PgVaultDelivery<Sender> =
+        PgVaultDelivery::new;
+    is_port::<PgVaultDelivery<Sender>>();
 }
