@@ -34,3 +34,19 @@ column before the invoice txns run against a real database.
 `contracts/sql/lock_order.txt` has no `invoice_line` entry. Per the LLD, lines are written at the
 `invoice` slot; the lint in `tests/invoice/lint.rs` aliases `invoice_line` to `invoice` (as it
 aliases `dest_jid` to `setting`). `lock_order.txt` is not edited.
+
+## D3: `refused()` mapping for the two new variants (ruling-0720 item 3, 2026-12-06)
+
+`crates/toolaah-core-bin/src/wire/invoice.rs` `refused()` now maps
+`InvoiceError::AmountOverflow` and `InvoiceError::LineTarget` on the existing
+`InvoiceError::Triggers(_)` arm: `Problem::from(Error::new(ErrorCode::Internal, ..))`, a 500
+internal problem. That one line is the only edit in the file.
+
+No test for it in `crates/toolaah-docs/tests/invoice/**`: core-bin is not reachable from there.
+`toolaah-docs` is a dependency of `toolaah-core-bin`, not the other way round, and `refused()` is a
+private fn. The existing `refused()` tests are in `crates/toolaah-core-bin/tests/wire_invoice.rs`
+(2019 / 2023 / 2025 / 409 paths). None of them reaches the internal arm, and that file is outside
+this unit's `owned_paths`. The arm is therefore covered by the compiler (the `match` has no
+wildcard, so a missing variant fails `cargo check --workspace`) and by `tests/invoice/net_line.rs`,
+which asserts both variants carry the INTERNAL code and HTTP 500. A wire-level test for the
+internal arm is left to the U2.53 owner.
