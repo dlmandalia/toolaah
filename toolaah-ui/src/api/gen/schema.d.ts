@@ -1883,9 +1883,17 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
+                    /**
+                     * Format: int64
+                     * @description The buy trade the bars arrive against.
+                     */
+                    trade_id: number;
                     bars: {
                         bar_no: string;
                         weight: components["schemas"]["Qty"];
+                        /** @description Refiner or mint stamped on the bar, stored as sent. */
+                        brand: string;
+                        declared_weight: components["schemas"]["Qty"];
                     }[];
                 };
             };
@@ -1904,6 +1912,7 @@ export interface operations {
             };
             202: components["responses"]["InProgress"];
             401: components["responses"]["UNAUTHORIZED"];
+            404: components["responses"]["NOT_FOUND"];
             409: components["responses"]["BAR_ALLOCATED"];
             422: components["responses"]["WEIGHT_TOLERANCE"];
             500: components["responses"]["INTERNAL"];
