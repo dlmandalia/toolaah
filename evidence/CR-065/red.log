@@ -1,0 +1,45 @@
+# CR-065 red run (new tests before the code)
+# command: cargo test -p toolaah-wa-parse --locked -- extra_short_settlement
+# timestamp: 2026-12-05T23:36:10Z
+# os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 (WSL2 Linux)
+# commit: a8ba6dd (tests added, src unchanged)
+# note: expected FAIL; combined.rs does not compile without parse_settlement_text, SettlementText, CombinedSettlement and NetDirection
+
+error[E0432]: unresolved imports `toolaah_wa_parse::extra_short_settlement::CombinedSettlement`, `toolaah_wa_parse::extra_short_settlement::NetDirection`, `toolaah_wa_parse::extra_short_settlement::SettlementText`, `toolaah_wa_parse::extra_short_settlement::parse_settlement_text`
+ --> crates/toolaah-wa-parse/tests/extra_short_settlement/combined.rs:8:5
+  |
+8 |     CombinedSettlement, ExtraShortSettlement, ExtraShortSettlementErr, NetDirection,
+  |     ^^^^^^^^^^^^^^^^^^                                                 ^^^^^^^^^^^^ no `NetDirection` in `extra_short_settlement`
+  |     |
+  |     no `CombinedSettlement` in `extra_short_settlement`
+9 |     SettlementKind, SettlementText, parse_settlement_text,
+  |                     ^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^ no `parse_settlement_text` in `extra_short_settlement`
+  |                     |
+  |                     no `SettlementText` in `extra_short_settlement`
+  |
+help: a similar name exists in the module
+  |
+9 -     SettlementKind, SettlementText, parse_settlement_text,
+9 +     SettlementKind, SettlementKind, parse_settlement_text,
+  |
+
+For more information about this error, try `rustc --explain E0432`.
+error: could not compile `toolaah-wa-parse` (test "extra_short_settlement") due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+warning: unused dependency `arrayvec`
+  --> crates/toolaah-wa-parse/Cargo.toml:10:1
+   |
+10 | arrayvec = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `arrayvec`
+warning: unused dependency `bumpalo`
+  --> crates/toolaah-wa-parse/Cargo.toml:11:1
+   |
+11 | bumpalo = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `bumpalo`
+warning: `toolaah-wa-parse` (manifest) generated 2 warnings
+exit: 101
