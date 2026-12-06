@@ -1,0 +1,62 @@
+# R13 all-party plan ($1 = null) (U3.31; 04-lld/10-delta-v053-data.md §3, §6)
+# EXPLAIN (ANALYZE, BUFFERS, FORMAT TEXT) of toolaah_read::pending_delivery::REPORT_SQL
+# as toolaah_app in the READ ONLY REPEATABLE READ report transaction, on the U3.31
+# PRD fixture (8 trades). Not the 5-yr data set.
+
+Sort  (cost=769.72..769.86 rows=56 width=97) (actual time=0.329..0.335 rows=17 loops=1)
+  Sort Key: (GROUPING(t.counterparty_id)), t.counterparty_id, t.side, (GROUPING(t.commodity_id)), t.commodity_id, (GROUPING(t.promised_date)), t.promised_date
+  Sort Method: quicksort  Memory: 26kB
+  Buffers: shared hit=17
+  ->  GroupAggregate  (cost=765.58..768.10 rows=56 width=97) (actual time=0.244..0.275 rows=17 loops=1)
+        Group Key: t.side, t.counterparty_id, t.commodity_id, t.promised_date
+        Group Key: t.side, t.counterparty_id, t.commodity_id
+        Group Key: t.side, t.counterparty_id
+        Group Key: t.side
+        Buffers: shared hit=5
+        ->  Sort  (cost=765.58..765.61 rows=14 width=109) (actual time=0.233..0.238 rows=7 loops=1)
+              Sort Key: t.side, t.counterparty_id, t.commodity_id, t.promised_date
+              Sort Method: quicksort  Memory: 25kB
+              Buffers: shared hit=5
+              ->  Hash Left Join  (cost=60.74..765.31 rows=14 width=109) (actual time=0.186..0.207 rows=7 loops=1)
+                    Hash Cond: (t_1.id = a.trade_id)
+                    Filter: ((GREATEST((((t_1.qty)::numeric - COALESCE(a.delivered_qty, '0'::numeric)) - (t_1.short_closed_qty)::numeric), '0'::numeric))::bigint > 0)
+                    Buffers: shared hit=5
+                    ->  Hash Join  (cost=12.76..717.22 rows=42 width=117) (actual time=0.081..0.090 rows=7 loops=1)
+                          Hash Cond: (t_1.id = t.id)
+                          Buffers: shared hit=3
+                          ->  Seq Scan on trade t_1  (cost=0.00..704.24 rows=85 width=25) (actual time=0.040..0.045 rows=7 loops=1)
+                                Filter: (NOT (closed_short_at IS NOT NULL))
+                                Rows Removed by Filter: 1
+                                Buffers: shared hit=2
+                                SubPlan 2
+                                  ->  Index Scan using ask_carry_settle_open_uq on ask k  (cost=0.12..8.14 rows=1 width=32) (actual time=0.013..0.013 rows=0 loops=1)
+                                        Buffers: shared hit=1
+                          ->  Hash  (cost=11.70..11.70 rows=85 width=100) (actual time=0.019..0.020 rows=8 loops=1)
+                                Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                                Buffers: shared hit=1
+                                ->  Seq Scan on trade t  (cost=0.00..11.70 rows=85 width=100) (actual time=0.007..0.009 rows=8 loops=1)
+                                      Filter: (NOT void)
+                                      Buffers: shared hit=1
+                    ->  Hash  (cost=45.48..45.48 rows=200 width=40) (actual time=0.082..0.083 rows=3 loops=1)
+                          Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                          Buffers: shared hit=2
+                          ->  Subquery Scan on a  (cost=40.98..45.48 rows=200 width=40) (actual time=0.074..0.078 rows=3 loops=1)
+                                Buffers: shared hit=2
+                                ->  HashAggregate  (cost=40.98..43.48 rows=200 width=88) (actual time=0.074..0.076 rows=3 loops=1)
+                                      Group Key: al.trade_id
+                                      Batches: 1  Memory Usage: 40kB
+                                      Buffers: shared hit=2
+                                      ->  Hash Left Join  (cost=17.88..36.10 rows=650 width=48) (actual time=0.057..0.060 rows=5 loops=1)
+                                            Hash Cond: (al.bar_id = b.id)
+                                            Buffers: shared hit=2
+                                            ->  Seq Scan on allocation al  (cost=0.00..16.50 rows=650 width=48) (actual time=0.010..0.011 rows=5 loops=1)
+                                                  Buffers: shared hit=1
+                                            ->  Hash  (cost=13.50..13.50 rows=350 width=16) (actual time=0.013..0.013 rows=5 loops=1)
+                                                  Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                                                  Buffers: shared hit=1
+                                                  ->  Seq Scan on bar b  (cost=0.00..13.50 rows=350 width=16) (actual time=0.006..0.007 rows=5 loops=1)
+                                                        Buffers: shared hit=1
+Planning:
+  Buffers: shared hit=333 read=3
+Planning Time: 2.824 ms
+Execution Time: 0.833 ms
