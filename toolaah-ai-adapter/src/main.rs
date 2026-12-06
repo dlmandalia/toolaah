@@ -4,7 +4,10 @@
 //!
 //! The chain runs the `openai:gpt-6-luna`, `claude` and `local` steps (CR-054),
 //! all filled from `--prompts <dir>` (default `prompts`). Their values are
-//! in-container constants: site.toml has no keys for them yet. The
+//! constants: site.toml has no keys for them yet. The `local` step's address
+//! is picked once at start-up by `local::select_addr` (CR-074): the
+//! `TOOLAAH_QWEN_ADDR` override, else the compose name if it resolves, else
+//! the native loopback listener; a refused override is exit 2. The
 //! `openai:gpt-6-luna` step is the Codex CLI on the ChatGPT subscription
 //! (CR-057); its helpers are warmed in the background at start-up, outside any
 //! window, and a failed warm-up is one stderr line.
@@ -37,8 +40,6 @@ const DEFAULT_PROMPTS: &str = "prompts";
 const CODEX_PROGRAM: &str = "codex";
 const CLAUDE_PROGRAM: &str = "claude";
 const CLAUDE_MODEL: &str = "haiku";
-/// `toolaah-qwen` in `deploy/compose.yaml`.
-const LOCAL_ADDR: &str = "toolaah-qwen:8080";
 const LOCAL_MODEL: &str = "qwen3.5-4b";
 
 #[tokio::main]
@@ -61,11 +62,21 @@ async fn main() -> ExitCode {
         );
         return ExitCode::from(2);
     }
+    let local_addr = match local::select_addr(
+        std::env::var_os(local::ADDR_ENV).as_deref(),
+        local::compose_present,
+    ) {
+        Ok(addr) => addr,
+        Err(e) => {
+            eprintln!("{ME}: {}: {e}", local::ADDR_ENV);
+            return ExitCode::from(2);
+        }
+    };
     let clock: Arc<dyn Clock> = Arc::new(SystemClock::new());
     let prompts: Arc<dyn PromptSource> = Arc::new(FilePrompts::new(args.prompts));
     let adapter = Arc::new(ChainAdapter::new(
         clock.clone(),
-        providers(&clock, &prompts),
+        providers(&clock, &prompts, local_addr),
     ));
     let listener = match TcpListener::bind((Ipv4Addr::UNSPECIFIED, port)).await {
         Ok(listener) => listener,
@@ -113,9 +124,11 @@ fn parse_args(mut args: impl Iterator<Item = OsString>) -> Option<Args> {
 }
 
 /// The three chain steps, keyed by their wire names; all share `prompts`.
+/// The `local` step dials `local_addr` only.
 fn providers(
     clock: &Arc<dyn Clock>,
     prompts: &Arc<dyn PromptSource>,
+    local_addr: String,
 ) -> HashMap<String, Arc<dyn ChainProvider>> {
     let codex = CodexProvider::new(clock.clone(), PathBuf::from(CODEX_PROGRAM));
     let warm = codex.clone();
@@ -138,7 +151,7 @@ fn providers(
     });
     let local = LocalProvider::new(
         LocalConfig {
-            addr: LOCAL_ADDR.to_owned(),
+            addr: local_addr,
             model: LOCAL_MODEL.to_owned(),
         },
         clock.clone(),
