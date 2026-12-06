@@ -1,0 +1,146 @@
+date: 2026-12-06T01:57:27Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+rustc: rustc 1.100.0 (0ef1bc386 2026-11-09)
+commit: f0f0cf1
+
+$ cargo test -p toolaah-e2e invoice_query::
+
+running 24 tests
+test invoice_query::tests::empty_dest_banner_unknown_no_send ... ignored, needs `docker compose -f compose.test.yml up -d --wait` first
+test invoice_query::tests::fault_3001_confirm_at_begin ... ignored, needs `docker compose -f compose.test.yml up -d --wait` first
+test invoice_query::tests::fault_3001_escalate_at_begin ... ignored, needs `docker compose -f compose.test.yml up -d --wait` first
+test invoice_query::tests::fault_3006_confirm_on_commit ... ignored, needs `docker compose -f compose.test.yml up -d --wait` first
+test invoice_query::tests::fault_3006_escalate_on_commit ... ignored, needs `docker compose -f compose.test.yml up -d --wait` first
+test invoice_query::tests::fr156_prompt_without_confirm_no_supersede ... ignored, needs `docker compose -f compose.test.yml up -d --wait` first
+test invoice_query::tests::lease_expiry_then_late_ack_done_no_send ... ignored, needs `docker compose -f compose.test.yml up -d --wait` first
+test invoice_query::tests::compose_args_target_the_test_stack ... ok
+test invoice_query::tests::no_clerk_resend_from_held ... ignored, needs `docker compose -f compose.test.yml up -d --wait` first
+test invoice_query::tests::no_clerk_resend_from_unknown ... ignored, needs `docker compose -f compose.test.yml up -d --wait` first
+test invoice_query::tests::bodies_follow_v048_api_shapes ... ok
+test invoice_query::tests::find_ask_matches_message_id_fields ... ok
+test invoice_query::tests::obj_builds_object_last_key_wins ... ok
+test invoice_query::tests::dipen_admin_filter_counts_only_admin_jids ... ok
+test invoice_query::tests::parse_escalated_needs_all_fields ... ok
+test invoice_query::tests::money_fields_keep_amounts_only ... ok
+test invoice_query::tests::problem_code_and_reply_expect ... ok
+test invoice_query::tests::prompt_text_names_the_pair ... ok
+test invoice_query::tests::qe_rows_and_pull_items_parse ... ok
+test invoice_query::tests::s111_82_83_supersede ... ignored, needs `docker compose -f compose.test.yml up -d --wait` first
+test invoice_query::tests::two_taps_one_banner ... ignored, needs `docker compose -f compose.test.yml up -d --wait` first
+test invoice_query::tests::wa_down_banner_no_auto_send_after_unknown ... ignored, needs `docker compose -f compose.test.yml up -d --wait` first
+test invoice_query::tests::zero_private_dipen_msgs ... ignored, needs `docker compose -f compose.test.yml up -d --wait` first
+test invoice_query::tests::row_guards_and_events ... ok
+
+test result: ok. 11 passed; 0 failed; 13 ignored; 0 measured; 74 filtered out; finished in 0.00s
+
+exit=0
+
+$ cargo test -p toolaah-e2e invoice_query:: -- --list --ignored
+invoice_query::tests::empty_dest_banner_unknown_no_send: test
+invoice_query::tests::fault_3001_confirm_at_begin: test
+invoice_query::tests::fault_3001_escalate_at_begin: test
+invoice_query::tests::fault_3006_confirm_on_commit: test
+invoice_query::tests::fault_3006_escalate_on_commit: test
+invoice_query::tests::fr156_prompt_without_confirm_no_supersede: test
+invoice_query::tests::lease_expiry_then_late_ack_done_no_send: test
+invoice_query::tests::no_clerk_resend_from_held: test
+invoice_query::tests::no_clerk_resend_from_unknown: test
+invoice_query::tests::s111_82_83_supersede: test
+invoice_query::tests::two_taps_one_banner: test
+invoice_query::tests::wa_down_banner_no_auto_send_after_unknown: test
+invoice_query::tests::zero_private_dipen_msgs: test
+
+13 tests, 0 benchmarks
+exit=0
+
+$ cargo clippy -p toolaah-e2e --all-targets --locked -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.18s
+exit=0
+
+$ docker image inspect toolaah-core:test toolaah-wa-bridge:test toolaah-gowa-stub:test --format {{.Id}}
+
+Error response from daemon: No such image: toolaah-core:test
+Error response from daemon: No such image: toolaah-wa-bridge:test
+Error response from daemon: No such image: toolaah-gowa-stub:test
+exit=1
+
+STACK-GAP: the compose.test.yml stack cannot run the invoice/escalate scenarios on main yet. compose.test.yml is on main, but its 'full' profile app images (toolaah-core:test, toolaah-wa-bridge:test, toolaah-gowa-stub:test) are not built on this host and the file has no build recipe ('images land with later units'). Even with images, the U2.53 invoice and escalate routers are not mounted in core and have no adapters to U2.51/U2.52 (evidence/U2.53/defects.md D3), and the routes listed in evidence/U3.29/defects.md are missing. The red run without the stack follows; every stack test fails loudly, none skips.
+
+$ cargo test -p toolaah-e2e invoice_query:: -- --ignored
+
+running 13 tests
+test invoice_query::tests::empty_dest_banner_unknown_no_send ... FAILED
+test invoice_query::tests::fault_3001_escalate_at_begin ... FAILED
+test invoice_query::tests::two_taps_one_banner ... FAILED
+test invoice_query::tests::no_clerk_resend_from_unknown ... FAILED
+test invoice_query::tests::fault_3006_escalate_on_commit ... FAILED
+test invoice_query::tests::fault_3001_confirm_at_begin ... FAILED
+test invoice_query::tests::zero_private_dipen_msgs ... FAILED
+test invoice_query::tests::fault_3006_confirm_on_commit ... FAILED
+test invoice_query::tests::s111_82_83_supersede ... FAILED
+test invoice_query::tests::fr156_prompt_without_confirm_no_supersede ... FAILED
+test invoice_query::tests::no_clerk_resend_from_held ... FAILED
+test invoice_query::tests::lease_expiry_then_late_ack_done_no_send ... FAILED
+test invoice_query::tests::wa_down_banner_no_auto_send_after_unknown ... FAILED
+
+failures:
+
+---- invoice_query::tests::empty_dest_banner_unknown_no_send stdout ----
+Error: toolaah-core not healthy: not healthy after 10 attempts: connection failed: connection refused
+
+---- invoice_query::tests::fault_3001_escalate_at_begin stdout ----
+Error: toolaah-core not healthy: not healthy after 10 attempts: connection failed: connection refused
+
+---- invoice_query::tests::two_taps_one_banner stdout ----
+Error: toolaah-core not healthy: not healthy after 10 attempts: connection failed: connection refused
+
+---- invoice_query::tests::no_clerk_resend_from_unknown stdout ----
+Error: toolaah-core not healthy: not healthy after 10 attempts: connection failed: connection refused
+
+---- invoice_query::tests::fault_3006_escalate_on_commit stdout ----
+Error: toolaah-core not healthy: not healthy after 10 attempts: connection failed: connection refused
+
+---- invoice_query::tests::fault_3001_confirm_at_begin stdout ----
+Error: toolaah-core not healthy: not healthy after 10 attempts: connection failed: connection refused
+
+---- invoice_query::tests::zero_private_dipen_msgs stdout ----
+Error: toolaah-core not healthy: not healthy after 10 attempts: connection failed: connection refused
+
+---- invoice_query::tests::fault_3006_confirm_on_commit stdout ----
+Error: toolaah-core not healthy: not healthy after 10 attempts: connection failed: connection refused
+
+---- invoice_query::tests::s111_82_83_supersede stdout ----
+Error: toolaah-core not healthy: not healthy after 10 attempts: connection failed: connection refused
+
+---- invoice_query::tests::fr156_prompt_without_confirm_no_supersede stdout ----
+Error: toolaah-core not healthy: not healthy after 10 attempts: connection failed: connection refused
+
+---- invoice_query::tests::no_clerk_resend_from_held stdout ----
+Error: toolaah-core not healthy: not healthy after 10 attempts: connection failed: connection refused
+
+---- invoice_query::tests::lease_expiry_then_late_ack_done_no_send stdout ----
+Error: toolaah-core not healthy: not healthy after 10 attempts: connection failed: connection refused
+
+---- invoice_query::tests::wa_down_banner_no_auto_send_after_unknown stdout ----
+Error: toolaah-core not healthy: not healthy after 10 attempts: connection failed: connection refused
+
+
+failures:
+    invoice_query::tests::empty_dest_banner_unknown_no_send
+    invoice_query::tests::fault_3001_confirm_at_begin
+    invoice_query::tests::fault_3001_escalate_at_begin
+    invoice_query::tests::fault_3006_confirm_on_commit
+    invoice_query::tests::fault_3006_escalate_on_commit
+    invoice_query::tests::fr156_prompt_without_confirm_no_supersede
+    invoice_query::tests::lease_expiry_then_late_ack_done_no_send
+    invoice_query::tests::no_clerk_resend_from_held
+    invoice_query::tests::no_clerk_resend_from_unknown
+    invoice_query::tests::s111_82_83_supersede
+    invoice_query::tests::two_taps_one_banner
+    invoice_query::tests::wa_down_banner_no_auto_send_after_unknown
+    invoice_query::tests::zero_private_dipen_msgs
+
+test result: FAILED. 0 passed; 13 failed; 0 ignored; 0 measured; 85 filtered out; finished in 59.76s
+
+error: test failed, to rerun pass `-p toolaah-e2e --lib`
+exit=101

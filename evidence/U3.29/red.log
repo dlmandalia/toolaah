@@ -1,0 +1,122 @@
+date: 2026-12-06T02:00:38Z (red 1 captured before the fix commit f0f0cf1)
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+rustc: rustc 1.100.0 (0ef1bc386 2026-11-09)
+commit: d3dbeb7 + working-tree test edit (bodies_follow_v048_api_shapes and lease_expiry_then_late_ack_done_no_send call the wa.yaml ack shape; ack_body / Bridge::ack not yet changed)
+
+Red 1: the ack body test asks for the wa.yaml shape (no lease_token key) before the helper changes.
+$ cargo test -p toolaah-e2e invoice_query::
+error[E0061]: this method takes 2 arguments but 1 argument was supplied
+   --> /home/dipen/toolaah-wt/230-u3-29-m36-e2e/tests/e2e/invoice_query/tests.rs:865:8
+    |
+865 |     br.ack(p.id)?.ok()?;
+    |        ^^^------ argument #2 of type `Option<&str>` is missing
+    |
+note: method defined here
+   --> /home/dipen/toolaah-wt/230-u3-29-m36-e2e/tests/e2e/invoice_query/api.rs:749:12
+    |
+749 |     pub fn ack(&self, id: i64, lease_token: Option<&str>) -> R<Reply> {
+    |            ^^^                 -------------------------
+help: provide the argument
+    |
+865 |     br.ack(p.id, /* Option<&str> */)?.ok()?;
+    |                ++++++++++++++++++++
+
+error[E0061]: this function takes 3 arguments but 2 arguments were supplied
+   --> /home/dipen/toolaah-wt/230-u3-29-m36-e2e/tests/e2e/invoice_query/tests.rs:975:9
+    |
+975 |         api::ack_body("G1", "2026-11-30T05:00:00Z").to_string(),
+    |         ^^^^^^^^^^^^^------------------------------ argument #3 of type `Option<&str>` is missing
+    |
+note: function defined here
+   --> /home/dipen/toolaah-wt/230-u3-29-m36-e2e/tests/e2e/invoice_query/api.rs:162:8
+    |
+162 | pub fn ack_body(gowa_msg_id: &str, at_rfc3339: &str, lease_token: Option<&str>) -> Value {
+    |        ^^^^^^^^                                      -------------------------
+help: provide the argument
+    |
+975 |         api::ack_body("G1", "2026-11-30T05:00:00Z", /* Option<&str> */).to_string(),
+    |                                                   ++++++++++++++++++++
+
+For more information about this error, try `rustc --explain E0061`.
+error: could not compile `toolaah-e2e` (lib test) due to 2 previous errors
+exit=101
+
+Red 2: the 13 stack tests with no stack up (commit f0f0cf1); each fails loudly, none skips.
+$ cargo test -p toolaah-e2e invoice_query:: -- --ignored
+
+running 13 tests
+test invoice_query::tests::empty_dest_banner_unknown_no_send ... FAILED
+test invoice_query::tests::fault_3001_escalate_at_begin ... FAILED
+test invoice_query::tests::two_taps_one_banner ... FAILED
+test invoice_query::tests::no_clerk_resend_from_unknown ... FAILED
+test invoice_query::tests::fault_3006_escalate_on_commit ... FAILED
+test invoice_query::tests::fault_3001_confirm_at_begin ... FAILED
+test invoice_query::tests::zero_private_dipen_msgs ... FAILED
+test invoice_query::tests::fault_3006_confirm_on_commit ... FAILED
+test invoice_query::tests::s111_82_83_supersede ... FAILED
+test invoice_query::tests::fr156_prompt_without_confirm_no_supersede ... FAILED
+test invoice_query::tests::no_clerk_resend_from_held ... FAILED
+test invoice_query::tests::lease_expiry_then_late_ack_done_no_send ... FAILED
+test invoice_query::tests::wa_down_banner_no_auto_send_after_unknown ... FAILED
+
+failures:
+
+---- invoice_query::tests::empty_dest_banner_unknown_no_send stdout ----
+Error: toolaah-core not healthy: not healthy after 10 attempts: connection failed: connection refused
+
+---- invoice_query::tests::fault_3001_escalate_at_begin stdout ----
+Error: toolaah-core not healthy: not healthy after 10 attempts: connection failed: connection refused
+
+---- invoice_query::tests::two_taps_one_banner stdout ----
+Error: toolaah-core not healthy: not healthy after 10 attempts: connection failed: connection refused
+
+---- invoice_query::tests::no_clerk_resend_from_unknown stdout ----
+Error: toolaah-core not healthy: not healthy after 10 attempts: connection failed: connection refused
+
+---- invoice_query::tests::fault_3006_escalate_on_commit stdout ----
+Error: toolaah-core not healthy: not healthy after 10 attempts: connection failed: connection refused
+
+---- invoice_query::tests::fault_3001_confirm_at_begin stdout ----
+Error: toolaah-core not healthy: not healthy after 10 attempts: connection failed: connection refused
+
+---- invoice_query::tests::zero_private_dipen_msgs stdout ----
+Error: toolaah-core not healthy: not healthy after 10 attempts: connection failed: connection refused
+
+---- invoice_query::tests::fault_3006_confirm_on_commit stdout ----
+Error: toolaah-core not healthy: not healthy after 10 attempts: connection failed: connection refused
+
+---- invoice_query::tests::s111_82_83_supersede stdout ----
+Error: toolaah-core not healthy: not healthy after 10 attempts: connection failed: connection refused
+
+---- invoice_query::tests::fr156_prompt_without_confirm_no_supersede stdout ----
+Error: toolaah-core not healthy: not healthy after 10 attempts: connection failed: connection refused
+
+---- invoice_query::tests::no_clerk_resend_from_held stdout ----
+Error: toolaah-core not healthy: not healthy after 10 attempts: connection failed: connection refused
+
+---- invoice_query::tests::lease_expiry_then_late_ack_done_no_send stdout ----
+Error: toolaah-core not healthy: not healthy after 10 attempts: connection failed: connection refused
+
+---- invoice_query::tests::wa_down_banner_no_auto_send_after_unknown stdout ----
+Error: toolaah-core not healthy: not healthy after 10 attempts: connection failed: connection refused
+
+
+failures:
+    invoice_query::tests::empty_dest_banner_unknown_no_send
+    invoice_query::tests::fault_3001_confirm_at_begin
+    invoice_query::tests::fault_3001_escalate_at_begin
+    invoice_query::tests::fault_3006_confirm_on_commit
+    invoice_query::tests::fault_3006_escalate_on_commit
+    invoice_query::tests::fr156_prompt_without_confirm_no_supersede
+    invoice_query::tests::lease_expiry_then_late_ack_done_no_send
+    invoice_query::tests::no_clerk_resend_from_held
+    invoice_query::tests::no_clerk_resend_from_unknown
+    invoice_query::tests::s111_82_83_supersede
+    invoice_query::tests::two_taps_one_banner
+    invoice_query::tests::wa_down_banner_no_auto_send_after_unknown
+    invoice_query::tests::zero_private_dipen_msgs
+
+test result: FAILED. 0 passed; 13 failed; 0 ignored; 0 measured; 85 filtered out; finished in 59.76s
+
+error: test failed, to rerun pass `-p toolaah-e2e --lib`
+exit=101
