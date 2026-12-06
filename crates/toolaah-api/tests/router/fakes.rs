@@ -219,7 +219,8 @@ fn party_service() -> MockPartyService {
 
 fn stock_service() -> MockStockService {
     let mut m = MockStockService::new();
-    m.expect_receipt().returning(|_, _| Ok(ReceiptId::new(55)));
+    m.expect_receipt()
+        .returning(|_, _, _| Ok(ReceiptId::new(55)));
     m.expect_dup_bar().returning(|_, _, _| Ok(()));
     m.expect_patch_bar().returning(|_, _, _, _| {
         Ok(Bar::new(
