@@ -163,8 +163,10 @@ t_ps1() {
     f="$scripts/$w.ps1"
     check "$w.ps1 exists" test -f "$f"
     [[ -f $f ]] || continue
-    check "$w.ps1 calls wsl -d Ubuntu -- bash .../install.sh $w @args" \
-      grep -qE "^wsl -d Ubuntu -- bash \\\$script $w @args\$" "$f"
+    check "$w.ps1 calls wsl -d Ubuntu -e bash .../install.sh $w @args" \
+      grep -qE "^wsl -d Ubuntu -e bash \\\$script $w @args\$" "$f"
+    # `wsl ... -- cmd` re-parses the arguments in the Linux shell; only -e/--exec passes them as is.
+    check "$w.ps1 never calls wsl with -- (shell re-parse)" bash -c "! grep -qE '^[^#]*\\bwsl(\\.exe)? .* -- ' '$f'"
     check "$w.ps1 passes the WSL exit code" grep -qE '^exit \$LASTEXITCODE$' "$f"
     check "$w.ps1 maps \\\\wsl.localhost\\..., \\\\wsl$\\... and C:\\... paths" maps_paths "$f"
   done
@@ -194,6 +196,21 @@ t_ps1() {
     check "secret write line" has_out '^DRY-RUN: write secrets/pg_app_password \(mode 600\)$'
     check "install dir not created" absent "$D"
     check "no Docker resource for $P" no_resources
+    # Arguments and the wrapper's own folder must reach install.sh unchanged: a copy in a folder
+    # named with a space, $HOME, ; and (), called with a --project holding $x and ;.
+    local odd="$work/toolaah ps1 (1) \$HOME;x" bad='toolaah$x;echo INJECTED'
+    mkdir -p "$odd"
+    cp "$inst" "$scripts/status.ps1" "$odd/"
+    n=$((n + 1))
+    (cd /tmp && powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$(wslpath -w "$odd/status.ps1")" \
+      --install-dir "$D" --project "$bad") >"$cap/$n.out" 2>"$cap/$n.err"
+    rc=$?
+    out=$(tr -d '\r' <"$cap/$n.out")
+    err=$(tr -d '\r' <"$cap/$n.err")
+    check "odd folder, --project '$bad': exit 2 (got $rc): $err" rc_is 2
+    check "--project value reaches install.sh literally" grep -qF -- "($bad)" <<<"$err"
+    check "nothing from the argument was run" not grep -qx INJECTED <<<"$out$err"
+    rm -rf "$odd"
   else
     echo "  (powershell.exe not reachable: static scan only)"
   fi

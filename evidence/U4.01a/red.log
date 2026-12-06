@@ -172,3 +172,37 @@ FAIL refuses_unsafe_install_dir
   - --site-config outside install: exit 2 (got 127)
 PASS leftover_check
 exit=1
+
+# Round 2 (security review: wsl -- re-parses arguments in the Linux shell)
+date: 2026-12-06T19:06:10Z
+checkout: 40d9815 + the new t_ps1 checks, before the .ps1 fix
+
+$ bash ops/package/tests/test.sh
+FAIL install_ps1_dry_run_no_admin
+  - install.ps1 calls wsl -d Ubuntu -e bash .../install.sh install @args
+  - install.ps1 never calls wsl with -- (shell re-parse)
+  - start.ps1 calls wsl -d Ubuntu -e bash .../install.sh start @args
+  - start.ps1 never calls wsl with -- (shell re-parse)
+  - stop.ps1 calls wsl -d Ubuntu -e bash .../install.sh stop @args
+  - stop.ps1 never calls wsl with -- (shell re-parse)
+  - status.ps1 calls wsl -d Ubuntu -e bash .../install.sh status @args
+  - status.ps1 never calls wsl with -- (shell re-parse)
+  - uninstall.ps1 calls wsl -d Ubuntu -e bash .../install.sh uninstall @args
+  - uninstall.ps1 never calls wsl with -- (shell re-parse)
+  - backup.ps1 calls wsl -d Ubuntu -e bash .../install.sh backup @args
+  - backup.ps1 never calls wsl with -- (shell re-parse)
+  - rollback.ps1 calls wsl -d Ubuntu -e bash .../install.sh rollback @args
+  - rollback.ps1 never calls wsl with -- (shell re-parse)
+  - odd folder, --project 'toolaah$x;echo INJECTED': exit 2 (got 127): bash: /tmp/toolaah-pkgtest-11c079e6.HHpmlK/toolaah ps1 (1) /home/dipen;x/install.sh: No such file or directory
+  - --project value reaches install.sh literally
+PASS install_sh_dry_run
+PASS preflight_port_conflict
+PASS backup_rollback_roundtrip
+PASS uninstall_keeps_data_volume
+PASS readme_steps_5_to_8
+PASS site_template_passes_check
+PASS secrets_owner_only_never_printed
+PASS refuses_unsafe_install_dir
+PASS leftover_check
+
+exit=1 (the run above was piped through tail, which hid the status; FAIL install_ps1_dry_run_no_admin sets it to 1)
