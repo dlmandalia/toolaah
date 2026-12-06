@@ -1,0 +1,171 @@
+timestamp: 2026-12-06T00:53:50Z
+commit: b3c92bbf9dffc989478584374d19c1006c63894c (factory/285-cr-058-m29-ai, evidence commit follows)
+base: origin/main 3349ee6
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 (Ubuntu 24.04.4 LTS)
+
+Real Claude CLI: $ claude --version -> 2.1.332 (Claude Code)  (the pin in deploy/images/toolaah-ai-adapter/Dockerfile is @anthropic-ai/claude-code@2.1.332)
+
+# 1. Red: the new tests against the pre-CR-058 src/claude/mod.rs (commit 63764b7 alone)
+$ cargo test -p toolaah-ai-adapter --test claude   # 37 compile errors: no warm, idle, helper_args, POOL_SIZE, TOOL_USED, NOT_SIGNED_IN, Process::write_stdin
+
+# 2. Green: the Req 15 targets plus codex
+$ cargo test -p toolaah-ai-adapter --locked --test claude --test providers_chain --test chain --test permits --test smoke_chain --test codex
+     Running tests/chain/main.rs (/home/dipen/.cargo-target/574/debug/build/toolaah-ai-adapter/c15289a97ce186ae/out/chain-c15289a97ce186ae)
+running 8 tests
+test chain::at_fr_120_a ... ok
+test chain::at_nfr_1_a ... ok
+test chain::chain_exhausted ... ok
+test chain::chain_errors_typed_zero_writes ... ok
+test chain::chain_implements_port_against_mock ... ok
+test chain::chain_local_zero_deadline_skipped ... ok
+test chain::chain_skip_rule ... ok
+test chain::chain_window_carries_unused_time ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/claude/main.rs (/home/dipen/.cargo-target/574/debug/build/toolaah-ai-adapter/99e857e73947ccd1/out/claude-99e857e73947ccd1)
+running 19 tests
+test claude::at_fr_13_a ... ok
+test claude::claude_dropping_provider_kills_idle_spares ... ok
+test claude::claude_dropped_warm_call_kills_its_tree ... ok
+test claude::claude_helper_args_tools_off_stream_json ... ok
+test claude::claude_busy_when_cloud_pool_is_full ... ok
+test claude::claude_chain_step_writes_filled_prompt_as_one_message ... ok
+test live::live_claude_cold_and_warm ... ignored, runs the real claude CLI from PATH
+test claude::claude_warm_spawn_failure_is_error ... ok
+test claude::claude_fenced_lower_attempt_id_takes_no_spare ... ok
+test claude::claude_implements_port_against_mock ... ok
+test claude::claude_helper_serves_one_request_and_is_replaced ... ok
+test claude::claude_warm_timeout_kills_tree ... ok
+test claude::claude_cold_start_misses_window_warm_helper_fits ... ok
+test claude::at_nfr_6_a ... ok
+test claude::claude_unexpected_line_kills_tree ... ok
+test claude::claude_tool_use_kills_tree_and_is_error ... ok
+test claude::claude_warm_result_is_judged_like_cold ... ok
+test claude::claude_errors_typed_zero_writes ... ok
+test claude::claude_kill_tree_reaps_grandchild ... ok
+test result: ok. 18 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/codex/main.rs (/home/dipen/.cargo-target/574/debug/build/toolaah-ai-adapter/b9cb05561c7466d7/out/codex-b9cb05561c7466d7)
+running 26 tests
+test codex::codex_deadline_passed_starts_nothing ... ok
+test codex::codex_chain_step_sends_filled_prompt ... ok
+test codex::codex_spawn_failure_is_error ... ok
+test codex::codex_fenced_lower_attempt_id_starts_no_helper ... ok
+test codex::codex_step_is_cloud ... ok
+test codex::codex_reply_ok_and_helper_reused ... ok
+test codex::codex_text_items_are_allowed ... ok
+test codex::codex_thread_turns_every_tool_off ... ok
+test codex::codex_turn_without_message_is_invalid ... ok
+test codex::codex_failed_turn_is_error ... ok
+test live::live_codex_cold_and_warm ... ignored, runs the real codex CLI from PATH
+test codex::codex_busy_when_cloud_pool_is_full ... ok
+test codex::codex_server_request_is_error ... ok
+test codex::codex_oversize_output_kills_helper ... ok
+test codex::codex_protocol_line_not_json_kills_helper ... ok
+test codex::codex_dropped_call_kills_tree ... ok
+test codex::codex_limit_is_limit ... ok
+test codex::codex_tool_item_kills_tree ... ok
+test codex::codex_dropping_provider_kills_idle_helpers ... ok
+test codex::codex_reply_not_json_or_short_is_invalid ... ok
+test codex::codex_not_signed_in_fails_closed ... ok
+test codex::codex_unauthorized_mid_turn_fails_closed ... ok
+test codex::codex_fenced_mid_call_kills_tree ... ok
+test codex::codex_any_tool_item_is_error ... ok
+test codex::codex_timeout_kills_tree ... ok
+test codex::codex_cold_start_misses_cap_warm_helper_fits ... ok
+test result: ok. 25 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 7.07s
+     Running tests/permits/main.rs (/home/dipen/.cargo-target/574/debug/build/toolaah-ai-adapter/46347fa438fb3545/out/permits-46347fa438fb3545)
+running 3 tests
+test permits::permits_at_fr_120_a ... ok
+test permits::permits_errors_typed_zero_writes ... ok
+test permits::permits_implements_port_against_mock ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/providers_chain.rs (/home/dipen/.cargo-target/574/debug/build/toolaah-ai-adapter/7ff3616d70dd7faa/out/providers_chain-7ff3616d70dd7faa)
+running 11 tests
+test file_prompts_fill_job_c ... ok
+test claude_step_ok_through_chain ... ok
+test file_prompts_none_when_unknown ... ok
+test openai_transport_refuses_tls_and_remote_plain_http ... ok
+test fenced_lower_attempt_id_starts_no_provider ... ok
+test queue_ms_sums_permit_waits ... ok
+test local_step_ok_through_chain ... ok
+test openai_step_ok_through_chain ... ok
+test step_kinds ... ok
+test fenced_when_superseded_mid_call ... ok
+test busy_when_cloud_pool_is_full ... ok
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/smoke_chain.rs (/home/dipen/.cargo-target/574/debug/build/toolaah-ai-adapter/834c05406fedd288/out/smoke_chain-834c05406fedd288)
+running 4 tests
+test ai_chain_smoke_on_pc_gpt_6_luna_claude_h_smoke ... ok
+test at_nfr_1_a_cloud_window_and_local_deadline ... ok
+test at_fr_120_a_luna_fail_falls_to_haiku ... ok
+test at_fr_13_a_default_chain_order ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+# 3. AC1 mutation: the warm() call removed from claude_cold_start_misses_window_warm_helper_fits (then restored)
+thread 'claude::claude_cold_start_misses_window_warm_helper_fits' panicked at toolaah-ai-adapter/tests/claude/main.rs:66:23:
+expected a reply, got Failure { outcome: Timeout, ms: 2450, reason: "deadline reached" }
+
+# 4. Live test listed but ignored by default
+$ cargo test -p toolaah-ai-adapter --test claude -- --ignored --list
+live::live_claude_cold_and_warm: test
+
+1 test, 0 benchmarks
+
+# 5. Live, signed in (the WSL user's own login; cwd = the crate dir): cold one-shot vs warm spares, 2.45 s remainder
+$ cargo test -p toolaah-ai-adapter --test claude -- --ignored live_claude --nocapture
+live_claude cold_call: Err(Failure { outcome: Timeout, ms: 2489, reason: "deadline reached" })
+live_claude warm_up: result=Ok(()) idle=2
+live_claude warm_call_1: elapsed_ms=1438 within_remainder=true Ok(Reply { json: "{\"ok\":true}", model: "haiku", ms: 1438 })
+live_claude warm_call_2: elapsed_ms=1351 within_remainder=true Ok(Reply { json: "{\"ok\":true}", model: "haiku", ms: 1351 })
+test live::live_claude_cold_and_warm ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 18 filtered out; finished in 15.29s
+
+# 6. Live, signed out (HOME set to an empty scratch dir for the cargo process only): fails closed
+$ HOME=<scratch> cargo test -p toolaah-ai-adapter --test claude -- --ignored live_claude --nocapture
+live_claude cold_call: Err(Failure { outcome: Timeout, ms: 2467, reason: "deadline reached" })
+live_claude warm_up: result=Ok(()) idle=2
+live_claude warm_call_1: Err(Failure { outcome: Error, ms: 281, reason: "cli not signed in" })
+live_claude BLOCKED: not signed in
+test live::live_claude_cold_and_warm ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 18 filtered out; finished in 12.75s
+
+# 7. Protocol probe on the real CLI 2.1.332 (python driver, helper args, ms after the stdin write)
+#    started 8 s before the write (warm):
+   161 ms system init  (tools: [], mcp_servers: [])
+  1214 ms assistant    (content: one text block)
+  1223 ms rate_limit_event
+  1237 ms result success (duration_api_ms 1035); the process exits about 1.1 s after the result line
+#    written at once (cold): init at 1044-1055 ms, result at 2289-2666 ms
+#    signed out: assistant text and result.result = "Not logged in · Please run /login", is_error true, exit 1
+#    idle spare RSS: 183 MiB (one claude process, ps -o rss after 9 s idle)
+
+# 8. Acceptance greps
+$ grep -rnE "env::var|set_var|\.env\(|ANTHROPIC|api_key|TcpListener|bind\(" toolaah-ai-adapter/src/claude
+(exit 1: no match)
+$ grep -n '"--tools"' toolaah-ai-adapter/src/claude/mod.rs
+60:    "--tools",
+$ grep -n 'stream-json' toolaah-ai-adapter/src/claude/mod.rs
+7://! `claude -p` processes started with [`helper_args`] (stream-json on stdio,
+11://! stream-json user message, closes stdin and reads stdout up to the
+73:/// The spare helper's arguments: one request in and out as stream-json on
+81:        "stream-json",
+83:        "stream-json",
+536:/// `None` for a blank or expected stream-json line; otherwise how the read
+567:/// One stream-json user message holding `prompt`, newline-terminated.
+$ grep -n "warm" toolaah-ai-adapter/src/main.rs
+9://! (CR-057); its helpers are warmed in the background at start-up, outside any
+10://! window, and a failed warm-up is one stderr line.
+121:    let warm = codex.clone();
+123:        if let Err(f) = warm.warm().await {
+124:            eprintln!("{ME}: {} warm-up: {f}", codex::PROVIDER_NAME);
+133:    let warm = claude.clone();
+135:        if let Err(f) = warm.warm().await {
+136:            eprintln!("{ME}: {} warm-up: {f}", claude::PROVIDER_NAME);
+$ git diff --quiet origin/main -- toolaah-ai-adapter/tests/providers_chain.rs toolaah-ai-adapter/tests/smoke_chain.rs toolaah-ai-adapter/src/chain toolaah-ai-adapter/src/permits
+exit 0
+$ git diff --quiet origin/main -- toolaah-ai-adapter/Cargo.toml Cargo.lock
+exit 0
+
+# 9. Gate
+$ bash factory/checks.sh   (from the worktree, main-checkout copy)
+toolaah checks passed
+exit=0
