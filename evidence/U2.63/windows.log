@@ -1,0 +1,84 @@
+date: 2026-12-06T11:40:02Z
+os: Microsoft Windows 11 Home Single Language / Microsoft Windows NT 10.0.26300.0
+shell: Windows PowerShell 5.1.26100.10068
+
+PS> where.exe cargo
+where.exe : INFO: Could not find files for the given pattern(s).
+At line:1 char:334
++ ...  ""; Write-Output "PS> where.exe cargo"; where.exe cargo 2>&1 | Out-S ...
++                                              ~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (INFO: Could not...ven pattern(s).:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+exit=1
+
+WINDOWS-GAP: no Rust toolchain on the Windows host; the run goes through WSL2 from PowerShell (WSL2 counts as the Windows host).
+
+PS> wsl -- bash -l /home/dipen/toolaah-wt/297-u2-63-net-fix/evidence/U2.63/run.sh windows /home/dipen/toolaah-wt/297-u2-63-net-fix
+run: windows
+date: 2026-12-06T11:40:02Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+rust: rustc 1.100.0 (0ef1bc386 2026-11-09)
+checkout: 31c99a0 (factory/297-u2-63-net-fix), /home/dipen/toolaah-wt/297-u2-63-net-fix
+
+$ cargo test --locked -p toolaah-wa-parse -- net_fix
+running 10 tests
+test net_fix_constants ... ok
+test net_fix_grouped_negative_premium ... ok
+test net_fix_help_text_never_echoes_input ... ok
+test net_fix_outer_whitespace_and_tabs ... ok
+test net_fix_paise_and_plus_zero ... ok
+test net_fix_plain_digits ... ok
+test net_fix_rate_bounds ... ok
+test net_fix_rejects_are_2032 ... ok
+test net_fix_round_trip_whole_rupees ... ok
+test net_fix_never_panics ... ok
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+$ cargo test --locked -p toolaah-core-bin --test wire_net_fix
+running 4 tests
+test wire_net_fix_problem_body_2032 ... ok
+test wire_net_fix_reject_is_400_problem_json ... ok
+test wire_net_fix_accepted_is_ok ... ok
+test wire_net_fix_reject_body_is_problem_body ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+$ cargo test --locked -p toolaah-notify -- net_ask
+running 5 tests
+test net_ask_carry_settle_golden_text ... ok
+test net_ask_fix_golden_texts ... ok
+test net_ask_text_max_4096 ... ok
+test net_ask_inputs_trimmed_and_qty_without_float ... ok
+test net_ask_validation ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+$ cargo test --locked -p toolaah-delivery -- net_ask
+running 23 tests
+test fix::net_ask_fix_fence_lost_and_seam_error ... ok
+test fix::net_ask_fix_link_issued_note_rows_in_order ... ok
+test fix::net_ask_ask_update_pins_kind_and_net_id ... ok
+test fix::net_ask_fix_link_net_then_ask ... ok
+test fix::net_ask_fix_no_link_stores_answer ... ok
+test fix::net_ask_fix_other_status_2030 ... ok
+test fix::net_ask_fix_pd_hands_to_settle ... ok
+test fix::net_ask_unparsable_reply_no_txn ... ok
+test fix::net_ask_second_fix_reply_is_2030 ... ok
+test paths::net_ask_paths_ascending_against_lock_order ... ok
+test pick::net_ask_pick_carry ... ok
+test paths::net_ask_sources_have_no_float ... ok
+test pick::net_ask_pick_carry_linked_inv_no ... ok
+test pick::net_ask_pick_net_fix_insert_zero_rows_500 ... ok
+test pick::net_ask_pick_no_net_lock_before_cas ... ok
+test pick::net_ask_pick_p_rem_zero_is_500_alert ... ok
+test pick::net_ask_pick_price_diff_opens_net_fix ... ok
+test paths::net_ask_recorded_paths_follow_constants ... ok
+test pick::net_ask_price_diff_precheck_2031 ... ok
+test unit::net_ask_error_map ... ok
+test unit::net_ask_event_after_key_order ... ok
+test pick::net_ask_pick_stale_2030 ... ok
+test unit::net_ask_fix_answer_json_round_trip ... ok
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+$ grep -rn "f32\|f64\|as f" crates/toolaah-*/src/net_ask crates/toolaah-wa-parse/src/net_fix crates/toolaah-core-bin/src/wire/net_fix.rs
+(no output)
