@@ -11,10 +11,12 @@
 #![allow(clippy::result_large_err)]
 
 mod dup_bar;
+mod lazy;
 mod receipt;
 mod service;
 
 pub use dup_bar::PgDupBarStore;
+pub use lazy::LazyPgStockService;
 pub use receipt::PgReceiptStore;
 pub use service::PgStockService;
 
