@@ -4,7 +4,7 @@ use toolaah_ports::{Error, ErrorCode};
 
 /// Tables in the order write txns lock them; rows of one table are locked `ORDER BY id`
 /// (04-lld/00-contracts-db-ledger.md §3, contracts/sql/lock_order.txt).
-pub const LOCK_ORDER: [&str; 23] = [
+pub const LOCK_ORDER: [&str; 26] = [
     "msg_claim",
     "booking_post",
     "trade",
@@ -16,8 +16,11 @@ pub const LOCK_ORDER: [&str; 23] = [
     "doc",
     "doc_version",
     "invoice",
+    "invoice_bar",
+    "invoice_line",
     "invoice_bind_prompt",
     "series",
+    "do_number",
     "settlement",
     "note",
     "note_number",
