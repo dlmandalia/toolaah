@@ -5,7 +5,7 @@
 //! 3006 -> 503.
 //!
 //! Tests marked `#[ignore = "..."]` need a port impl that is not on this base; each is listed with
-//! its owner in evidence/U2.00z/remaining.md. `PartyService` is the U2.00z Postgres slot, so the
+//! its owner in evidence/U2.00q/remaining.md. `PartyService` is the U2.00z Postgres slot, so the
 //! parties-only tests run on the test database (`db_app`) and print `SKIP db` without one.
 
 mod common;
@@ -196,9 +196,12 @@ fn wire_trades_sets_merged_impls() {
     assert_eq!(lines.tds, Money::from_paise(10_000));
     assert_eq!(lines.tcs, Money::from_paise(0));
 
-    assert!(p.trade_service.is_none(), "TradeService: U2.00q");
+    assert!(
+        p.trade_service.is_none(),
+        "TradeService: no Postgres ClaimStore"
+    );
     assert!(p.party_service.is_none(), "PartyService: no PgDb handle");
-    assert!(p.pricing.is_none(), "Pricing: U2.00q");
+    assert!(p.pricing.is_none(), "Pricing: no M07 impl");
     assert!(p.stock_service.is_none(), "StockService is U2.05's");
 }
 
@@ -287,7 +290,7 @@ async fn check_if_match(
 }
 
 #[tokio::test]
-#[ignore = "needs impl TradeService, Pricing (U2.00q #617), see evidence/U2.00z/remaining.md"]
+#[ignore = "needs impl TradeService (no Postgres ClaimStore for Idem; new CR) and Pricing (no M07 impl), see evidence/U2.00q/remaining.md"]
 async fn wire_trades() {
     let app = spawn_app(trades_startup()).await;
     let addr = app.addr;
@@ -404,7 +407,7 @@ async fn wire_trades() {
 
 /// AT-FR-7-a: a trade submitted without counterparty or price is saved as INCOMPLETE and shows in pending.
 #[tokio::test]
-#[ignore = "needs impl TradeService, Pricing (U2.00q #617), see evidence/U2.00z/remaining.md"]
+#[ignore = "needs impl TradeService (no Postgres ClaimStore for Idem; new CR) and Pricing (no M07 impl), see evidence/U2.00q/remaining.md"]
 async fn at_fr_7_a() {
     let app = spawn_app(trades_startup()).await;
     let body = r#"{"side":"buy","pricing_type":"FIXED_MCX","trade_type":"standard","commodity_id":1,"qty":{"value":"300000","unit_code":"kg"}}"#;
@@ -424,7 +427,7 @@ async fn at_fr_7_a() {
 
 /// AT-FR-10-a: a second save with the old version returns 409 and changes nothing.
 #[tokio::test]
-#[ignore = "needs impl TradeService, Pricing (U2.00q #617), see evidence/U2.00z/remaining.md"]
+#[ignore = "needs impl TradeService (no Postgres ClaimStore for Idem; new CR) and Pricing (no M07 impl), see evidence/U2.00q/remaining.md"]
 async fn at_fr_10_a() {
     let app = spawn_app(trades_startup()).await;
     let (party, _) = create_party(app.addr, "FR10").await;
@@ -536,7 +539,7 @@ async fn at_fr_74_a() {
 
 /// AT-FR-105-a: a trade save for a party with 2 GST companies and none picked is rejected (1001); with one picked it succeeds.
 #[tokio::test]
-#[ignore = "needs impl TradeService, Pricing (U2.00q #617), see evidence/U2.00z/remaining.md"]
+#[ignore = "needs impl TradeService (no Postgres ClaimStore for Idem; new CR) and Pricing (no M07 impl), see evidence/U2.00q/remaining.md"]
 async fn at_fr_105_a() {
     let app = spawn_app(trades_startup()).await;
     let (party, v) = create_party(app.addr, "FR105").await;
@@ -575,7 +578,7 @@ async fn at_fr_105_a() {
 }
 
 #[tokio::test]
-#[ignore = "needs impl TradeService, Pricing (U2.00q #617), see evidence/U2.00z/remaining.md"]
+#[ignore = "needs impl TradeService (no Postgres ClaimStore for Idem; new CR) and Pricing (no M07 impl), see evidence/U2.00q/remaining.md"]
 async fn wire_trades_parties_smoke() {
     let app = spawn_app(trades_startup()).await;
     let p = &app.state.ports;
