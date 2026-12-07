@@ -8,6 +8,15 @@
 //! Accepted layout (anything else is `Layout`, so the file goes to the AI job):
 //! - Input over 10 MiB is `TooLarge`, before any parsing. Text that `pdf-extract` cannot read,
 //!   or a panic inside it, is `Corrupt`. Empty or whitespace-only text is `Layout`.
+//! - Decompression bombs are `Corrupt` (CR-102 S-04). Before `pdf-extract` runs, a bounded
+//!   pre-scan of the raw bytes (`scan.rs`) counts objects (`obj` headers plus every object
+//!   stream's `/N`) and inflates every Flate stream into a fixed buffer. More than
+//!   `MAX_PDF_OBJECTS` = 20 000 objects or any `/Size` above it, more than
+//!   `MAX_INFLATED_BYTES` = 24 MiB inflated across all streams (inclusive; `/Length`, `/DL` and
+//!   xref offsets are never the bound), a Flate chain longer than `MAX_FLATE_CHAIN` = 8, a filter
+//!   it cannot measure (anything but Flate, or one image-only filter alone) or `/Encrypt` is
+//!   `Corrupt`. The LLD gives no value: 10 MiB of input plus 24 MiB inflated fits the 48 MB M28
+//!   working set with room left for lopdf's own structures.
 //! - Exactly one header line with two labels: a bar-number label (`Bar No`, `Bar No.`,
 //!   `Bar Number`, `Bar #`) then a weight label (`Weight`, `Wt`, `Net Wt`, optionally `(kg)`),
 //!   case-insensitive. A weight label naming any unit other than kg is `Layout`.
@@ -32,6 +41,8 @@
 //! - `unsure_fields` lists `doc_type` then `invoice_no` for each that is `None`. Bars are never
 //!   unsure.
 
+mod scan;
+
 use std::collections::HashSet;
 use std::panic::catch_unwind;
 use std::sync::LazyLock;
@@ -42,6 +53,12 @@ use toolaah_types::Qty;
 
 /// File cap: 10 MiB, inclusive (04-lld/01-budgets-pure M28).
 const MAX_BYTES: usize = 10 * 1024 * 1024;
+/// Inflated bytes across all streams, 24 MiB inclusive (CR-102 S-04; reasons in the module doc).
+const MAX_INFLATED_BYTES: usize = 24 * 1024 * 1024;
+/// Objects (headers plus object-stream `/N`) and any `/Size`, 20 000 inclusive (CR-102 S-04).
+const MAX_PDF_OBJECTS: usize = 20_000;
+/// Longest Flate chain measured; each stage holds its own decoder (CR-102 S-04).
+const MAX_FLATE_CHAIN: usize = 8;
 
 type Re = LazyLock<Result<Regex, regex::Error>>;
 
@@ -75,6 +92,7 @@ pub fn doc_extract(file: &[u8]) -> Result<DocExtract, IngestErr> {
     if file.len() > MAX_BYTES {
         return Err(IngestErr::TooLarge);
     }
+    catch_unwind(|| scan::prescan(file)).map_err(|_| IngestErr::Corrupt)??;
     let text = match catch_unwind(|| pdf_extract::extract_text_from_mem(file)) {
         Ok(Ok(text)) => text,
         Ok(Err(_)) | Err(_) => return Err(IngestErr::Corrupt),
