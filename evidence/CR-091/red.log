@@ -1,0 +1,54 @@
+# CR-091 red run: the cr091_ tests with contracts/sql/0224_number_settlement_grants.sql absent (moved out of the tree for this run only)
+# timestamp: 2026-12-07T13:13:43Z
+# os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 (WSL2 Linux)
+# commit: eda964c4 minus 0224; ls contracts/sql | tail -2:
+#   0221_invoice_do_link.sql
+#   0222_do_collector.sql
+# server: PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit (fresh throwaway postgres:16 container, trust auth, 127.0.0.1:6410)
+# TOOLAAH_TEST_PG_URL=postgres://postgres@127.0.0.1:6410/postgres
+# cr091_red_before_0224_green_after_twice applies only the files before 0224 in every run, so its 42501 asserts pass here; it then fails reading the absent 0224 file.
+$ cargo test -p toolaah-docs --features postgres --test raw_sql_invoice -- --include-ignored cr091
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.28s
+     Running tests/raw_sql_invoice/main.rs (/home/dipen/.cargo-target/684/debug/build/toolaah-docs/4fb4be68f61a68ef/out/raw_sql_invoice-4fb4be68f61a68ef)
+
+running 5 tests
+test raw_sql_invoice::cr091::cr091_do_number_allocate_read_burn_revise ... FAILED
+test raw_sql_invoice::cr091::cr091_red_before_0224_green_after_twice ... FAILED
+test raw_sql_invoice::cr091::cr091_note_number_allocate_read_burn_join ... FAILED
+test raw_sql_invoice::cr091::cr091_delete_truncate_other_column_update_denied ... ok
+test raw_sql_invoice::cr091::cr091_settlement_insert_read_for_share ... FAILED
+
+failures:
+
+---- raw_sql_invoice::cr091::cr091_do_number_allocate_read_burn_revise stdout ----
+
+thread 'raw_sql_invoice::cr091::cr091_do_number_allocate_read_burn_revise' (107054) panicked at crates/toolaah-docs/tests/raw_sql_invoice/cr091.rs:182:67:
+called `Result::unwrap()` on an `Err` value: Database(PgDatabaseError { severity: Error, code: "42501", message: "permission denied for table do_number", detail: None, hint: None, position: None, where: None, schema: None, table: None, column: None, data_type: None, constraint: None, file: Some("aclchk.c"), line: Some(2812), routine: Some("aclcheck_error") })
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- raw_sql_invoice::cr091::cr091_red_before_0224_green_after_twice stdout ----
+
+thread 'raw_sql_invoice::cr091::cr091_red_before_0224_green_after_twice' (107056) panicked at crates/toolaah-docs/tests/raw_sql_invoice/cr091.rs:362:64:
+called `Result::unwrap()` on an `Err` value: Os { code: 2, kind: NotFound, message: "No such file or directory" }
+
+---- raw_sql_invoice::cr091::cr091_note_number_allocate_read_burn_join stdout ----
+
+thread 'raw_sql_invoice::cr091::cr091_note_number_allocate_read_burn_join' (107055) panicked at crates/toolaah-docs/tests/raw_sql_invoice/cr091.rs:235:18:
+called `Result::unwrap()` on an `Err` value: Database(PgDatabaseError { severity: Error, code: "42501", message: "permission denied for table note_number", detail: None, hint: None, position: None, where: None, schema: None, table: None, column: None, data_type: None, constraint: None, file: Some("aclchk.c"), line: Some(2812), routine: Some("aclcheck_error") })
+
+---- raw_sql_invoice::cr091::cr091_settlement_insert_read_for_share stdout ----
+
+thread 'raw_sql_invoice::cr091::cr091_settlement_insert_read_for_share' (107117) panicked at crates/toolaah-docs/tests/raw_sql_invoice/cr091.rs:287:14:
+called `Result::unwrap()` on an `Err` value: Database(PgDatabaseError { severity: Error, code: "42501", message: "permission denied for table settlement", detail: None, hint: None, position: None, where: None, schema: None, table: None, column: None, data_type: None, constraint: None, file: Some("aclchk.c"), line: Some(2812), routine: Some("aclcheck_error") })
+
+
+failures:
+    raw_sql_invoice::cr091::cr091_do_number_allocate_read_burn_revise
+    raw_sql_invoice::cr091::cr091_note_number_allocate_read_burn_join
+    raw_sql_invoice::cr091::cr091_red_before_0224_green_after_twice
+    raw_sql_invoice::cr091::cr091_settlement_insert_read_for_share
+
+test result: FAILED. 1 passed; 4 failed; 0 ignored; 0 measured; 31 filtered out; finished in 3.56s
+
+error: test failed, to rerun pass `-p toolaah-docs --test raw_sql_invoice`
+exit=101

@@ -1,0 +1,567 @@
+# CR-091 linux run (with 0224_number_settlement_grants.sql)
+# timestamp: 2026-12-07T13:25:32Z
+# os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 (WSL2 Linux)
+# commit: eda964c4 (plus the uncommitted evidence/CR-091/ in this run)
+# server: PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit (fresh throwaway postgres:16 container, trust auth, 127.0.0.1:6410)
+# TOOLAAH_TEST_PG_URL=postgres://postgres@127.0.0.1:6410/postgres
+# TOOLAAH_TEST_DB_URL=postgres://postgres@127.0.0.1:6410/toolaah_test
+# PSQL=docker exec -i cr091c-pg16 psql -U postgres
+$ bash evidence/CR-091/run.sh /home/dipen/toolaah-wt/330-cr-091-toolaah-app
+checkout: eda964c4 (factory/330-cr-091-toolaah-app), /home/dipen/toolaah-wt/330-cr-091-toolaah-app
+rustc: rustc 1.100.0 (0ef1bc386 2026-11-09)
+server: PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+
+# Requirement 1: fresh database cr091_priv; contracts/sql 0000..0222 (every file before 0224) applied in name order as the owner
+applied: 41 files before 0224 (last: contracts/sql/0222_do_collector.sql)
+fixtures: do series 1, dn series 2, trade 1, asks 1 2, note 1, settlement 1
+toolaah_app on do_number, note_number, settlement before 0224:
+(none)
+(no column UPDATE)
+toolaah_app: relations in public with no privilege at all, and sequences without USAGE:
+relation|do_number
+relation|note_number
+relation|settlement
+sequence|allocation_id_seq
+sequence|ask_id_seq
+sequence|bar_id_seq
+sequence|booking_post_id_seq
+sequence|commodity_id_seq
+sequence|do_number_id_seq
+sequence|doc_id_seq
+sequence|doc_version_id_seq
+sequence|excess_entry_id_seq
+sequence|invoice_adjust_id_seq
+sequence|invoice_id_seq
+sequence|invoice_line_id_seq
+sequence|issuer_id_seq
+sequence|legal_entity_id_seq
+sequence|note_id_seq
+sequence|note_number_id_seq
+sequence|outbox_id_seq
+sequence|party_alias_id_seq
+sequence|party_contact_id_seq
+sequence|party_gst_co_id_seq
+sequence|party_id_seq
+sequence|party_number_id_seq
+sequence|party_role_id_seq
+sequence|receipt_id_seq
+sequence|series_id_seq
+sequence|settlement_id_seq
+sequence|template_id_seq
+sequence|trade_id_seq
+sequence|vault_id_seq
+toolaah_app effective privileges on every relation in public (relation|privilege):
+ai_attempt|INSERT
+ai_attempt|SELECT
+ai_attempt|UPDATE
+allocation|INSERT
+allocation|SELECT
+allocation|UPDATE
+ask|INSERT
+ask|SELECT
+ask|UPDATE
+asset_chunk|INSERT
+asset_chunk|SELECT
+asset_chunk|UPDATE
+asset|INSERT
+asset|SELECT
+asset|UPDATE
+banner|INSERT
+banner|SELECT
+bar|INSERT
+bar|SELECT
+bar|UPDATE
+booking_alert|INSERT
+booking_alert|SELECT
+booking_alert|UPDATE
+booking_post|INSERT
+booking_post|SELECT
+booking_post|UPDATE
+commodity|INSERT
+commodity|SELECT
+commodity|UPDATE
+delivery_net_alloc_v|SELECT
+delivery_net_credit|INSERT
+delivery_net_credit|SELECT
+delivery_net_invoice|INSERT
+delivery_net_invoice|SELECT
+delivery_net_trade|INSERT
+delivery_net_trade|SELECT
+delivery_net|INSERT
+delivery_net|SELECT
+dest_jid|INSERT
+dest_jid|SELECT
+dest_jid|UPDATE
+do_collector|INSERT
+do_collector|SELECT
+doc_version|INSERT
+doc_version|SELECT
+doc_version|UPDATE
+doc|INSERT
+doc|SELECT
+doc|UPDATE
+event|INSERT
+event|SELECT
+excess_entry|INSERT
+excess_entry|SELECT
+excess_entry|UPDATE
+gowa_presend_class|SELECT
+invoice_adjust|INSERT
+invoice_adjust|SELECT
+invoice_bar|INSERT
+invoice_bar|SELECT
+invoice_bind_prompt|INSERT
+invoice_bind_prompt|SELECT
+invoice_line|INSERT
+invoice_line|SELECT
+invoice|INSERT
+invoice|SELECT
+invoice|UPDATE
+issuer|INSERT
+issuer|SELECT
+issuer|UPDATE
+ledger_head|INSERT
+ledger_head|SELECT
+ledger_head|UPDATE
+legal_entity|INSERT
+legal_entity|SELECT
+legal_entity|UPDATE
+metric_latency|INSERT
+metric_latency|SELECT
+metric_latency|UPDATE
+metric_rss|INSERT
+metric_rss|SELECT
+metric_rss|UPDATE
+msg_claim|INSERT
+msg_claim|SELECT
+msg_claim|UPDATE
+note|INSERT
+note|SELECT
+note|UPDATE
+outbox|INSERT
+outbox|SELECT
+outbox|UPDATE
+party_alias|INSERT
+party_alias|SELECT
+party_alias|UPDATE
+party_contact|SELECT
+party_gst_co|INSERT
+party_gst_co|SELECT
+party_gst_co|UPDATE
+party_number|INSERT
+party_number|SELECT
+party_number|UPDATE
+party_role|INSERT
+party_role|SELECT
+party_role|UPDATE
+party_send_switch|SELECT
+party|INSERT
+party|SELECT
+party|UPDATE
+receipt|INSERT
+receipt|SELECT
+receipt|UPDATE
+series|INSERT
+series|SELECT
+series|UPDATE
+setting|INSERT
+setting|SELECT
+setting|UPDATE
+template|INSERT
+template|SELECT
+template|UPDATE
+trade_delivery_v|INSERT
+trade_delivery_v|SELECT
+trade_delivery_v|UPDATE
+trade|INSERT
+trade|SELECT
+trade|UPDATE
+unit|INSERT
+unit|SELECT
+unit|UPDATE
+v_dashboard_party_period|SELECT
+v_pending|SELECT
+v_trade_position|SELECT
+vault|INSERT
+vault|SELECT
+vault|UPDATE
+probes before 0224 (rolled back; only 42501 is a privilege refusal):
+probe do_number INSERT (toolaah-do link.rs:26 DO_NUMBER_INSERT_SQL): INSERT INTO do_number (series_id, n, rev, state, doc_version_id) VALUES (1, 2, 0, 'ISSUED', NULL)
+ERROR:  42501: permission denied for table do_number
+SQLSTATE=42501
+probe do_number SELECT state (toolaah-do store.rs:281): SELECT state FROM do_number WHERE series_id = 1 AND n = 1 AND rev = 0
+ERROR:  42501: permission denied for table do_number
+SQLSTATE=42501
+probe do_number LEFT JOIN (toolaah-do store.rs:301): SELECT d.version, dn.n, dn.rev FROM doc d JOIN doc_version dv ON dv.doc_id = d.id AND dv.ver = d.current_ver LEFT JOIN do_number dn ON dn.doc_version_id = dv.id AND dn.state = 'ISSUED' WHERE d.id = 1 AND d.kind = 'DO' AND dv.state = 'ISSUED'
+ERROR:  42501: permission denied for table do_number
+SQLSTATE=42501
+probe do_number burn (toolaah-do store.rs:429): UPDATE do_number SET state = 'BURNED' WHERE series_id = 1 AND n = 1 AND rev = 0 AND state = 'ISSUED'
+SQLSTATE=42501
+ERROR:  42501: permission denied for table do_number
+probe do_number revision INSERT (toolaah-do store.rs:445): INSERT INTO do_number (series_id, n, rev, state, doc_version_id) VALUES (1, 1, 1, 'ISSUED', NULL)
+SQLSTATE=42501
+ERROR:  42501: permission denied for table do_number
+probe note_number NUMBER_INSERT (toolaah-notes store.rs): INSERT INTO note_number (series_id, n, rev, state, note_id) VALUES (2, 2, 0, 'ISSUED', 1) ON CONFLICT (series_id, n, rev) DO NOTHING
+SQLSTATE=42501
+ERROR:  42501: permission denied for table note_number
+probe note_number MAX_REV: SELECT rev::bigint FROM note_number WHERE series_id = 2 AND n = 1 ORDER BY rev DESC LIMIT 1
+SQLSTATE=42501
+ERROR:  42501: permission denied for table note_number
+probe note_number BURN: UPDATE note_number SET state = 'BURNED' WHERE series_id = 2 AND n = 1
+SQLSTATE=42501
+ERROR:  42501: permission denied for table note_number
+probe note LEFT JOIN note_number (NOTE_LOCKED_READ): SELECT note.id, nn.series_id, nn.n, nn.rev FROM note LEFT JOIN note_number nn ON nn.note_id = note.id WHERE note.id = 1
+SQLSTATE=42501
+ERROR:  42501: permission denied for table note_number
+probe settlement SETTLEMENT_INSERT (toolaah-notes store.rs): INSERT INTO settlement (trade_id, ask_id, cut_msg_id, qty, sell_net_paise, buyback_net_paise, diff_paise_per_kg, sqoff_mcx_paise, amount_rupee, trade_version, settle_dup_key, dup_ord, today_ist, at) VALUES (1, 2, 'm2', 1, 1, 1, 1, 1, 1, 1, decode('bb', 'hex'), 0, date '2026-12-07', now()) ON CONFLICT (settle_dup_key, dup_ord) DO NOTHING RETURNING id
+SQLSTATE=42501
+ERROR:  42501: permission denied for table settlement
+probe settlement SETTLEMENT_GET / by ask_id: SELECT id, amount_rupee FROM settlement WHERE id = 1 OR ask_id = 1
+SQLSTATE=42501
+ERROR:  42501: permission denied for table settlement
+probe settlement JOIN (toolaah-trade pg/stores.rs:23): SELECT 'note', n.id FROM note n JOIN settlement s ON s.id = n.settlement_id WHERE s.trade_id = 1
+ERROR:  42501: permission denied for table settlement
+SQLSTATE=42501
+probe settlement SETTLEMENT_SHARE (toolaah-docs invoice/sql.rs:68): SELECT id FROM settlement WHERE trade_id = ANY(ARRAY[1]::bigint[]) ORDER BY id FOR SHARE
+SQLSTATE=42501
+ERROR:  42501: permission denied for table settlement
+probe DELETE do_number: delete from do_number
+SQLSTATE=42501
+ERROR:  42501: permission denied for table do_number
+probe DELETE note_number: delete from note_number
+ERROR:  42501: permission denied for table note_number
+SQLSTATE=42501
+probe DELETE settlement: delete from settlement
+SQLSTATE=42501
+ERROR:  42501: permission denied for table settlement
+probe TRUNCATE do_number: truncate do_number
+SQLSTATE=42501
+ERROR:  42501: permission denied for table do_number
+probe TRUNCATE note_number: truncate note_number
+ERROR:  42501: permission denied for table note_number
+SQLSTATE=42501
+probe TRUNCATE settlement: truncate settlement
+ERROR:  42501: permission denied for table settlement
+SQLSTATE=42501
+probe UPDATE do_number.n: update do_number set n = n + 1
+SQLSTATE=42501
+ERROR:  42501: permission denied for table do_number
+probe UPDATE note_number.n: update note_number set n = n + 1
+ERROR:  42501: permission denied for table note_number
+SQLSTATE=42501
+probe UPDATE settlement.amount_rupee: update settlement set amount_rupee = 0
+ERROR:  42501: permission denied for table settlement
+SQLSTATE=42501
+acl rows: 1426, column acl rows: 4, toolaah_app effective rows: 134, toolaah_app column UPDATE rows on the three tables: 0
+
+# AC6: apply 0224 as the owner, dump again, diff (- before, + after)
+$ psql -f contracts/sql/0224_number_settlement_grants.sql
+exit=0
+acl rows: 1432, column acl rows: 7, toolaah_app effective rows: 140, toolaah_app column UPDATE rows on the three tables: 3
+--- diff of every direct grant (grantee|relation|privilege)
++ toolaah_app|do_number|INSERT
++ toolaah_app|do_number|SELECT
++ toolaah_app|note_number|INSERT
++ toolaah_app|note_number|SELECT
++ toolaah_app|settlement|INSERT
++ toolaah_app|settlement|SELECT
+--- diff of every direct column grant (grantee|relation.column|privilege)
++ toolaah_app|do_number.state|UPDATE
++ toolaah_app|note_number.state|UPDATE
++ toolaah_app|settlement.id|UPDATE
+--- diff of toolaah_app effective privileges (relation|privilege)
++ do_number|INSERT
++ do_number|SELECT
++ note_number|INSERT
++ note_number|SELECT
++ settlement|INSERT
++ settlement|SELECT
+--- diff of toolaah_app column UPDATE on the three tables (has_column_privilege)
++ do_number.state|UPDATE
++ note_number.state|UPDATE
++ settlement.id|UPDATE
+
+# AC6: apply 0224 a second time; the dumps must not change
+$ psql -f contracts/sql/0224_number_settlement_grants.sql
+exit=0
+acl rows: 1432, column acl rows: 7, toolaah_app effective rows: 140, toolaah_app column UPDATE rows on the three tables: 3
+acl dump identical to the first post-0224 dump
+col dump identical to the first post-0224 dump
+app dump identical to the first post-0224 dump
+appcol dump identical to the first post-0224 dump
+
+# Probes after 0224 (rolled back; only 42501 is a privilege refusal)
+toolaah_app: relations in public with no privilege at all, and sequences without USAGE:
+sequence|allocation_id_seq
+sequence|ask_id_seq
+sequence|bar_id_seq
+sequence|booking_post_id_seq
+sequence|commodity_id_seq
+sequence|do_number_id_seq
+sequence|doc_id_seq
+sequence|doc_version_id_seq
+sequence|excess_entry_id_seq
+sequence|invoice_adjust_id_seq
+sequence|invoice_id_seq
+sequence|invoice_line_id_seq
+sequence|issuer_id_seq
+sequence|legal_entity_id_seq
+sequence|note_id_seq
+sequence|note_number_id_seq
+sequence|outbox_id_seq
+sequence|party_alias_id_seq
+sequence|party_contact_id_seq
+sequence|party_gst_co_id_seq
+sequence|party_id_seq
+sequence|party_number_id_seq
+sequence|party_role_id_seq
+sequence|receipt_id_seq
+sequence|series_id_seq
+sequence|settlement_id_seq
+sequence|template_id_seq
+sequence|trade_id_seq
+sequence|vault_id_seq
+probe do_number INSERT (toolaah-do link.rs:26 DO_NUMBER_INSERT_SQL): INSERT INTO do_number (series_id, n, rev, state, doc_version_id) VALUES (1, 2, 0, 'ISSUED', NULL)
+SQLSTATE=00000
+probe do_number SELECT state (toolaah-do store.rs:281): SELECT state FROM do_number WHERE series_id = 1 AND n = 1 AND rev = 0
+SQLSTATE=00000
+probe do_number LEFT JOIN (toolaah-do store.rs:301): SELECT d.version, dn.n, dn.rev FROM doc d JOIN doc_version dv ON dv.doc_id = d.id AND dv.ver = d.current_ver LEFT JOIN do_number dn ON dn.doc_version_id = dv.id AND dn.state = 'ISSUED' WHERE d.id = 1 AND d.kind = 'DO' AND dv.state = 'ISSUED'
+SQLSTATE=00000
+probe do_number burn (toolaah-do store.rs:429): UPDATE do_number SET state = 'BURNED' WHERE series_id = 1 AND n = 1 AND rev = 0 AND state = 'ISSUED'
+SQLSTATE=00000
+probe do_number revision INSERT (toolaah-do store.rs:445): INSERT INTO do_number (series_id, n, rev, state, doc_version_id) VALUES (1, 1, 1, 'ISSUED', NULL)
+SQLSTATE=00000
+probe note_number NUMBER_INSERT (toolaah-notes store.rs): INSERT INTO note_number (series_id, n, rev, state, note_id) VALUES (2, 2, 0, 'ISSUED', 1) ON CONFLICT (series_id, n, rev) DO NOTHING
+SQLSTATE=00000
+probe note_number MAX_REV: SELECT rev::bigint FROM note_number WHERE series_id = 2 AND n = 1 ORDER BY rev DESC LIMIT 1
+SQLSTATE=00000
+probe note_number BURN: UPDATE note_number SET state = 'BURNED' WHERE series_id = 2 AND n = 1
+SQLSTATE=00000
+probe note LEFT JOIN note_number (NOTE_LOCKED_READ): SELECT note.id, nn.series_id, nn.n, nn.rev FROM note LEFT JOIN note_number nn ON nn.note_id = note.id WHERE note.id = 1
+SQLSTATE=00000
+probe settlement SETTLEMENT_INSERT (toolaah-notes store.rs): INSERT INTO settlement (trade_id, ask_id, cut_msg_id, qty, sell_net_paise, buyback_net_paise, diff_paise_per_kg, sqoff_mcx_paise, amount_rupee, trade_version, settle_dup_key, dup_ord, today_ist, at) VALUES (1, 2, 'm2', 1, 1, 1, 1, 1, 1, 1, decode('bb', 'hex'), 0, date '2026-12-07', now()) ON CONFLICT (settle_dup_key, dup_ord) DO NOTHING RETURNING id
+SQLSTATE=00000
+probe settlement SETTLEMENT_GET / by ask_id: SELECT id, amount_rupee FROM settlement WHERE id = 1 OR ask_id = 1
+SQLSTATE=00000
+probe settlement JOIN (toolaah-trade pg/stores.rs:23): SELECT 'note', n.id FROM note n JOIN settlement s ON s.id = n.settlement_id WHERE s.trade_id = 1
+SQLSTATE=00000
+probe settlement SETTLEMENT_SHARE (toolaah-docs invoice/sql.rs:68): SELECT id FROM settlement WHERE trade_id = ANY(ARRAY[1]::bigint[]) ORDER BY id FOR SHARE
+SQLSTATE=00000
+probe DELETE do_number: delete from do_number
+SQLSTATE=42501
+ERROR:  42501: permission denied for table do_number
+probe DELETE note_number: delete from note_number
+SQLSTATE=42501
+ERROR:  42501: permission denied for table note_number
+probe DELETE settlement: delete from settlement
+ERROR:  42501: permission denied for table settlement
+SQLSTATE=42501
+probe TRUNCATE do_number: truncate do_number
+SQLSTATE=42501
+ERROR:  42501: permission denied for table do_number
+probe TRUNCATE note_number: truncate note_number
+SQLSTATE=42501
+ERROR:  42501: permission denied for table note_number
+probe TRUNCATE settlement: truncate settlement
+SQLSTATE=42501
+ERROR:  42501: permission denied for table settlement
+probe UPDATE do_number.n: update do_number set n = n + 1
+SQLSTATE=42501
+ERROR:  42501: permission denied for table do_number
+probe UPDATE note_number.n: update note_number set n = n + 1
+ERROR:  42501: permission denied for table note_number
+SQLSTATE=42501
+probe UPDATE settlement.amount_rupee: update settlement set amount_rupee = 0
+SQLSTATE=42501
+ERROR:  42501: permission denied for table settlement
+
+# AC3: the raw_sql_invoice target
+$ cargo test -p toolaah-docs --features postgres --test raw_sql_invoice -- --include-ignored
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.11s
+     Running tests/raw_sql_invoice/main.rs (/home/dipen/.cargo-target/684/debug/build/toolaah-docs/4fb4be68f61a68ef/out/raw_sql_invoice-4fb4be68f61a68ef)
+
+running 36 tests
+test raw_sql_invoice::adjust::r11_adjusted_without_stored_ref ... ok
+test raw_sql_invoice::adjust::r09_second_adjust_same_pair ... ok
+test raw_sql_invoice::adjust::r12_rewrite_dn_pointer ... ok
+test raw_sql_invoice::adjust::r10_update_or_delete_adjust ... ok
+test raw_sql_invoice::cr082::cr082_bar_cap_129_fails_128_commits ... ok
+test raw_sql_invoice::cr082::cr082_bar_duplicate_bar_no ... ok
+test raw_sql_invoice::cr082::cr082_bar_insert_on_issued_invoice ... ok
+test raw_sql_invoice::cr082::cr082_bar_insert_bad_bar_fails_whole_statement ... ok
+test raw_sql_invoice::cr082::cr082_bar_insert_select_ok_update_delete_truncate_denied ... ok
+test raw_sql_invoice::cr082::cr082_precheck_aborts_migration ... ok
+test raw_sql_invoice::cr082::cr082_issued_do_id_set_once ... ok
+test raw_sql_invoice::cr082::cr082_received_do_id_set_once ... ok
+test raw_sql_invoice::cr082::cr082_two_current_same_do_different_parties ... ok
+test raw_sql_invoice::cr091::cr091_delete_truncate_other_column_update_denied ... ok
+test raw_sql_invoice::cr091::cr091_do_number_allocate_read_burn_revise ... ok
+test raw_sql_invoice::cr091::cr091_note_number_allocate_read_burn_join ... ok
+test raw_sql_invoice::invoice::r01_current_without_booking_or_do ... ok
+test raw_sql_invoice::invoice::r02_current_with_null_party ... ok
+test raw_sql_invoice::cr091::cr091_settlement_insert_read_for_share ... ok
+test raw_sql_invoice::cr091::cr091_red_before_0224_green_after_twice ... ok
+test raw_sql_invoice::invoice::r03_two_current_same_party_booking ... ok
+test raw_sql_invoice::invoice::r06_is_current_status_drift ... ok
+test raw_sql_invoice::invoice::r04_two_current_same_party_do ... ok
+test raw_sql_invoice::invoice::r05_two_current_same_chain_root ... ok
+test raw_sql_invoice::invoice::r07_issuer_no_fy_clash ... ok
+test raw_sql_invoice::invoice::r08_supersedes_id_cycle ... ok
+test raw_sql_invoice::invoice::r24_party_booking_5_and_party_do_5_both_current ... ok
+test raw_sql_invoice::invoice::r08_supersedes_id_clash ... ok
+test raw_sql_invoice::invoice::r25_first_current_without_supersedes_id ... ok
+test raw_sql_invoice::invoice::r28_supersedes_self ... ok
+test raw_sql_invoice::owner::r21_truncate_five_tables ... ok
+test raw_sql_invoice::owner::r13_delete_current_invoice ... ok
+test raw_sql_invoice::owner::r22_disable_trigger_on_invoice ... ok
+test raw_sql_invoice::owner::raw_sql_invoice_tgenabled_guards_origin_mode ... ok
+test raw_sql_invoice::owner::r23_insert_migration_owned_catalog ... ok
+test raw_sql_invoice::sheet_mirror::r30_second_sheet_mirror_same_idem_key ... ok
+
+test result: ok. 36 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.31s
+
+exit=0
+
+# AC7: the other Postgres suites (TOOLAAH_TEST_DB_URL setpostgres://postgres@127.0.0.1:6410/toolaah_test)
+$ cargo test -p toolaah-do --features postgres -- --include-ignored 
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/684/debug/build/toolaah-do/ef06c9e629f5f163/out/toolaah_do-ef06c9e629f5f163)
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/approve/main.rs (/home/dipen/.cargo-target/684/debug/build/toolaah-do/8fe12406229abf77/out/approve-8fe12406229abf77)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/checks/main.rs (/home/dipen/.cargo-target/684/debug/build/toolaah-do/0e27a3cdc885a3eb/out/checks-0e27a3cdc885a3eb)
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/do_number/main.rs (/home/dipen/.cargo-target/684/debug/build/toolaah-do/04c5b4a72d5a5209/out/do_number-04c5b4a72d5a5209)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/future_pack/main.rs (/home/dipen/.cargo-target/684/debug/build/toolaah-do/161941d22ef86fb8/out/future_pack-161941d22ef86fb8)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/issue/main.rs (/home/dipen/.cargo-target/684/debug/build/toolaah-do/9af2a1993a4250dc/out/issue-9af2a1993a4250dc)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/pg/main.rs (/home/dipen/.cargo-target/684/debug/build/toolaah-do/524d74b405aeccee/out/pg-524d74b405aeccee)
+test result: ok. 48 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.38s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit=0
+$ cargo test -p toolaah-notes --features postgres -- --include-ignored 
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/684/debug/build/toolaah-notes/134f4bd3faa1e309/out/toolaah_notes-134f4bd3faa1e309)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/calc.rs (/home/dipen/.cargo-target/684/debug/build/toolaah-notes/30eb2c8e6260ce60/out/calc-30eb2c8e6260ce60)
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/invoice_adjust/main.rs (/home/dipen/.cargo-target/684/debug/build/toolaah-notes/467a9f524724e5ad/out/invoice_adjust-467a9f524724e5ad)
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/lock_order.rs (/home/dipen/.cargo-target/684/debug/build/toolaah-notes/60f4615c3bf14b06/out/lock_order-60f4615c3bf14b06)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/net_settle_note/main.rs (/home/dipen/.cargo-target/684/debug/build/toolaah-notes/2b9918ce5fc3fde7/out/net_settle_note-2b9918ce5fc3fde7)
+test result: ok. 25 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/note.rs (/home/dipen/.cargo-target/684/debug/build/toolaah-notes/7d488882c90138ff/out/note-7d488882c90138ff)
+test result: ok. 37 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/note_settlement_nullable.rs (/home/dipen/.cargo-target/684/debug/build/toolaah-notes/7f628b9b28cb4d7c/out/note_settlement_nullable-7f628b9b28cb4d7c)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/race/main.rs (/home/dipen/.cargo-target/684/debug/build/toolaah-notes/70ff960e0d213707/out/race-70ff960e0d213707)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/settle.rs (/home/dipen/.cargo-target/684/debug/build/toolaah-notes/403a71532b66790e/out/settle-403a71532b66790e)
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/short_settle_note/main.rs (/home/dipen/.cargo-target/684/debug/build/toolaah-notes/5f77a4baf63e5ee5/out/short_settle_note-5f77a4baf63e5ee5)
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/store.rs (/home/dipen/.cargo-target/684/debug/build/toolaah-notes/8d31639a78b571f0/out/store-8d31639a78b571f0)
+test result: ok. 27 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.77s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit=0
+$ cargo test -p toolaah-delivery --features postgres -- --include-ignored 
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/684/debug/build/toolaah-delivery/27691a6d4bcbfaa1/out/toolaah_delivery-27691a6d4bcbfaa1)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/carry_settle_ask/main.rs (/home/dipen/.cargo-target/684/debug/build/toolaah-delivery/fea4f5aa61dc16b3/out/carry_settle_ask-fea4f5aa61dc16b3)
+test result: ok. 36 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.47s
+     Running tests/cut_fence/main.rs (/home/dipen/.cargo-target/684/debug/build/toolaah-delivery/32a24610aeaf9a56/out/cut_fence-32a24610aeaf9a56)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/delivery_net/main.rs (/home/dipen/.cargo-target/684/debug/build/toolaah-delivery/504e9fdc3a198532/out/delivery_net-504e9fdc3a198532)
+test result: ok. 57 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.19s
+     Running tests/delivery_net_lint/main.rs (/home/dipen/.cargo-target/684/debug/build/toolaah-delivery/70d73bb1119fe42b/out/delivery_net_lint-70d73bb1119fe42b)
+test result: ok. 24 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+     Running tests/extra_short/main.rs (/home/dipen/.cargo-target/684/debug/build/toolaah-delivery/3574734bf30d1c38/out/extra_short-3574734bf30d1c38)
+test result: ok. 32 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/extra_short_settlement/main.rs (/home/dipen/.cargo-target/684/debug/build/toolaah-delivery/11f6453ef2381ee6/out/extra_short_settlement-11f6453ef2381ee6)
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/handover/main.rs (/home/dipen/.cargo-target/684/debug/build/toolaah-delivery/f40ba40fc266a65d/out/handover-f40ba40fc266a65d)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/net_ask/main.rs (/home/dipen/.cargo-target/684/debug/build/toolaah-delivery/0e361703978e98d6/out/net_ask-0e361703978e98d6)
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/pg/main.rs (/home/dipen/.cargo-target/684/debug/build/toolaah-delivery/cd95f748e64a006b/out/pg-cd95f748e64a006b)
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.48s
+     Running tests/pg_delivery_net/main.rs (/home/dipen/.cargo-target/684/debug/build/toolaah-delivery/53966cd3ad7b0dc3/out/pg_delivery_net-53966cd3ad7b0dc3)
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.95s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit=0
+$ cargo test -p toolaah-read --features postgres -- --include-ignored --skip g61_2_remainder_full
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/684/debug/build/toolaah-read/096392771b917fcf/out/toolaah_read-096392771b917fcf)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/delivery_net_g7/main.rs (/home/dipen/.cargo-target/684/debug/build/toolaah-read/519e63994d827883/out/delivery_net_g7-519e63994d827883)
+failures:
+failures:
+test result: FAILED. 26 passed; 3 failed; 0 ignored; 0 measured; 1 filtered out; finished in 20.10s
+error: test failed, to rerun pass `-p toolaah-read --test delivery_net_g7`
+exit=101
+run.sh exit=0
+
+# AC7 note: the 3 toolaah-read delivery_net_g7 failures above are on origin/main too (open CR-089 #681: a16, g61_5; CR-090 #682: G-61-12). The same target with 0224 absent:
+# toolaah-read delivery_net_g7 with contracts/sql/0224_number_settlement_grants.sql absent (moved out for this run only), commit eda964c4, 2026-12-07T13:27:27Z
+$ cargo test -p toolaah-read --features postgres --test delivery_net_g7 -- --include-ignored --skip g61_2_remainder_full
+test delivery_net_g7::credit::g61_12_over_stamp_breaks_identity ... FAILED
+test delivery_net_g7::read::a16_shared_trade_shows_once ... FAILED
+test delivery_net_g7::read::g61_5_members_pending_zero_and_fulfilled_gone ... FAILED
+thread 'delivery_net_g7::credit::g61_12_over_stamp_breaks_identity' (123478) panicked at crates/toolaah-read/tests/delivery_net_g7/credit.rs:340:9:
+thread 'delivery_net_g7::read::a16_shared_trade_shows_once' (123601) panicked at crates/toolaah-read/tests/delivery_net_g7/read.rs:218:9:
+thread 'delivery_net_g7::read::g61_5_members_pending_zero_and_fulfilled_gone' (123602) panicked at crates/toolaah-read/tests/delivery_net_g7/read.rs:135:9:
+test result: FAILED. 26 passed; 3 failed; 0 ignored; 0 measured; 1 filtered out; finished in 15.25s
+exit=101
+
+# AC4: TOOLAAH_TEST_PG_URL unset; the cr091 tests panic, none skips (2026-12-07T13:28:01Z)
+$ env -u TOOLAAH_TEST_PG_URL cargo test -p toolaah-docs --features postgres --test raw_sql_invoice -- --include-ignored cr091
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.13s
+     Running tests/raw_sql_invoice/main.rs (/home/dipen/.cargo-target/684/debug/build/toolaah-docs/4fb4be68f61a68ef/out/raw_sql_invoice-4fb4be68f61a68ef)
+
+running 5 tests
+test raw_sql_invoice::cr091::cr091_red_before_0224_green_after_twice ... FAILED
+test raw_sql_invoice::cr091::cr091_do_number_allocate_read_burn_revise ... FAILED
+test raw_sql_invoice::cr091::cr091_note_number_allocate_read_burn_join ... FAILED
+test raw_sql_invoice::cr091::cr091_delete_truncate_other_column_update_denied ... FAILED
+test raw_sql_invoice::cr091::cr091_settlement_insert_read_for_share ... FAILED
+
+failures:
+
+---- raw_sql_invoice::cr091::cr091_red_before_0224_green_after_twice stdout ----
+
+thread 'raw_sql_invoice::cr091::cr091_red_before_0224_green_after_twice' (123932) panicked at crates/toolaah-docs/tests/raw_sql_invoice/harness.rs:25:9:
+TOOLAAH_TEST_PG_URL is unset or empty: set it to a postgres:// URL of a role that may CREATE DATABASE, on PostgreSQL 16 (see crates/toolaah-docs/tests/raw_sql_invoice/README.md)
+
+---- raw_sql_invoice::cr091::cr091_do_number_allocate_read_burn_revise stdout ----
+
+thread 'raw_sql_invoice::cr091::cr091_do_number_allocate_read_burn_revise' (123930) panicked at crates/toolaah-docs/tests/raw_sql_invoice/harness.rs:25:9:
+TOOLAAH_TEST_PG_URL is unset or empty: set it to a postgres:// URL of a role that may CREATE DATABASE, on PostgreSQL 16 (see crates/toolaah-docs/tests/raw_sql_invoice/README.md)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- raw_sql_invoice::cr091::cr091_note_number_allocate_read_burn_join stdout ----
+
+thread 'raw_sql_invoice::cr091::cr091_note_number_allocate_read_burn_join' (123931) panicked at crates/toolaah-docs/tests/raw_sql_invoice/harness.rs:25:9:
+TOOLAAH_TEST_PG_URL is unset or empty: set it to a postgres:// URL of a role that may CREATE DATABASE, on PostgreSQL 16 (see crates/toolaah-docs/tests/raw_sql_invoice/README.md)
+
+---- raw_sql_invoice::cr091::cr091_delete_truncate_other_column_update_denied stdout ----
+
+thread 'raw_sql_invoice::cr091::cr091_delete_truncate_other_column_update_denied' (123929) panicked at crates/toolaah-docs/tests/raw_sql_invoice/harness.rs:25:9:
+TOOLAAH_TEST_PG_URL is unset or empty: set it to a postgres:// URL of a role that may CREATE DATABASE, on PostgreSQL 16 (see crates/toolaah-docs/tests/raw_sql_invoice/README.md)
+
+---- raw_sql_invoice::cr091::cr091_settlement_insert_read_for_share stdout ----
+
+thread 'raw_sql_invoice::cr091::cr091_settlement_insert_read_for_share' (123933) panicked at crates/toolaah-docs/tests/raw_sql_invoice/harness.rs:25:9:
+TOOLAAH_TEST_PG_URL is unset or empty: set it to a postgres:// URL of a role that may CREATE DATABASE, on PostgreSQL 16 (see crates/toolaah-docs/tests/raw_sql_invoice/README.md)
+
+
+failures:
+    raw_sql_invoice::cr091::cr091_delete_truncate_other_column_update_denied
+    raw_sql_invoice::cr091::cr091_do_number_allocate_read_burn_revise
+    raw_sql_invoice::cr091::cr091_note_number_allocate_read_burn_join
+    raw_sql_invoice::cr091::cr091_red_before_0224_green_after_twice
+    raw_sql_invoice::cr091::cr091_settlement_insert_read_for_share
+
+test result: FAILED. 0 passed; 5 failed; 0 ignored; 0 measured; 31 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p toolaah-docs --test raw_sql_invoice`
+exit=101
