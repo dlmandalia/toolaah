@@ -139,7 +139,9 @@ if [[ $(basename -- "$dir") != toolaah* ]]; then
   die 2 "refused: install dir basename must start with toolaah ($dir)" "use a dir such as $HOME/toolaah"
 fi
 if [[ ! $project =~ ^toolaah[a-z0-9_-]*$ ]]; then
-  die 2 "refused: --project must match ^toolaah[a-z0-9_-]*\$ ($project)" "use --project toolaah or another toolaah* name"
+  # Only the shown copy is cleaned: control characters (ESC, CR, LF...) never reach the terminal.
+  die 2 "refused: --project must match ^toolaah[a-z0-9_-]*\$ ($(printf '%s' "$project" | LC_ALL=C tr -d '[:cntrl:]'))" \
+    "use --project toolaah or another toolaah* name"
 fi
 
 # load_site <site.toml> <exit code>: sets role, http_port and db_port.
@@ -375,9 +377,10 @@ cmd_uninstall() {
     return 0
   fi
   if [[ -d $dir ]]; then
-    while IFS= read -r e; do
+    # NUL-separated, so a name holding a newline is one entry and never splits into secrets.
+    while IFS= read -r -d '' e; do
       act "remove $dir/$e" rm -rf -- "${dir:?}/$e" || die 1 "cannot remove $dir/$e"
-    done < <(find "$dir" -mindepth 1 -maxdepth 1 ! -name secrets ! -name backups -printf '%f\n')
+    done < <(find "$dir" -mindepth 1 -maxdepth 1 ! -name secrets ! -name backups -printf '%f\0')
   fi
   say "kept: the data volume(s) of project $project, $dir/secrets and $dir/backups"
   say "to remove them too, run: install.sh uninstall --purge-data --install-dir $dir --project $project"
