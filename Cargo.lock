@@ -4065,11 +4065,13 @@ dependencies = [
  "calamine",
  "criterion",
  "dhat",
+ "flate2",
  "pdf-extract",
  "proptest",
  "regex",
  "toolaah-ports",
  "toolaah-types",
+ "zip",
 ]
 
 [[package]]
