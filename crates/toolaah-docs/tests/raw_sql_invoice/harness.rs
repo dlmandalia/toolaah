@@ -82,7 +82,9 @@ impl TestDb {
         c
     }
 
-    async fn apply(&self) {
+    /// Applies the `contracts/sql/*.sql` files in name order; with `before`, only the files whose
+    /// name sorts below it.
+    async fn apply(&self, before: Option<&str>) {
         let mut lock = connect(&admin_opts(), "the owner").await;
         let mut c = self.su().await;
         let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../contracts/sql");
@@ -90,6 +92,12 @@ impl TestDb {
             .unwrap()
             .map(|e| e.unwrap().path())
             .filter(|p| p.extension().is_some_and(|x| x == "sql"))
+            .filter(|p| {
+                before.is_none_or(|b| {
+                    p.file_name()
+                        .is_some_and(|n| n.to_string_lossy().as_ref() < b)
+                })
+            })
             .collect();
         files.sort();
         for f in files {
@@ -120,6 +128,16 @@ where
     F: FnOnce(TestDb) -> Fut + Send + 'static,
     Fut: Future<Output = ()> + Send,
 {
+    run_before(rule, None, body).await;
+}
+
+/// As [`run`], but with `before` only the migration files whose name sorts below it are applied
+/// (CR-082 precheck: seed the state 0221 must refuse, then apply 0221 in the test).
+pub async fn run_before<F, Fut>(rule: &str, before: Option<&'static str>, body: F)
+where
+    F: FnOnce(TestDb) -> Fut + Send + 'static,
+    Fut: Future<Output = ()> + Send,
+{
     let admin = admin_opts();
     let name = format!(
         "toolaah_u330_{}_{rule}_{}",
@@ -136,7 +154,7 @@ where
         name: name.clone(),
     };
     let res = tokio::spawn(async move {
-        db.apply().await;
+        db.apply(before).await;
         body(db).await;
     })
     .await;

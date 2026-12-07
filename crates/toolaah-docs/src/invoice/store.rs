@@ -1,7 +1,8 @@
 //! Store seams for the invoice txns. Every method runs in the caller's txn and names the
 //! [`super::sql`] constant(s) it runs. No method deletes an invoice, updates `invoice_adjust`, or
 //! writes amounts on `note`, `settlement`, the ledger or the sheet; the only invoice UPDATEs are the
-//! three CAS statements.
+//! three CAS statements (CR-082: the confirm CAS 2 also carries the old row's `do_id` to the new row;
+//! the pack stamp of `do_id` is M16's, in toolaah-do).
 
 use std::future::Future;
 
@@ -119,6 +120,15 @@ pub trait InvoiceStore: Sync {
         req: &IngestRequest,
         fy: &str,
     ) -> impl Future<Output = Result<i64, StoreError>> + Send;
+
+    /// Runs [`super::sql::INVOICE_BAR_INSERT`] with the new invoice id and `payload` (the ingest
+    /// request's JSON text); returns the rows inserted.
+    fn insert_bars(
+        &self,
+        tx: &mut Box<dyn Tx>,
+        invoice_id: i64,
+        payload: &str,
+    ) -> impl Future<Output = Result<u64, StoreError>> + Send;
 
     /// Runs [`super::sql::INVOICE_LOCK_RECEIVED`]; `None` when the row is not RECEIVED.
     fn lock_received(

@@ -16,6 +16,12 @@ pub const TRADE_SHARE: &str = "SELECT id FROM trade WHERE id = ANY($1) ORDER BY 
 /// Ingest (txn.md §1): a RECEIVED row, `is_current = false`, `version = 1`.
 pub const INVOICE_INSERT: &str = "INSERT INTO invoice (issuer_id, invoice_no, fy, status, is_current, party_id, booking_id, do_id, document_date, payload, version) VALUES ($1, $2, $3, 'RECEIVED', false, $4, $5, $6, $7, $8::jsonb, 1) RETURNING id";
 
+/// Ingest (CR-082): the payload's `bars` `[{bar_no, weight}]` (weight at 1e-4) into `invoice_bar`,
+/// one multi-row INSERT in the invoice INSERT txn. `$1` the new invoice id, `$2` the payload. The
+/// weight is cast in SQL; a missing `bar_no` or a non-integer weight fails the statement. No `bars`
+/// key or an empty array inserts nothing. The 0221 guard caps an invoice at 128 bars.
+pub const INVOICE_BAR_INSERT: &str = "INSERT INTO invoice_bar (invoice_id, bar_no, weight_e4) SELECT $1, b->>'bar_no', (b->>'weight')::bigint FROM jsonb_array_elements(COALESCE($2::jsonb -> 'bars', '[]'::jsonb)) AS b";
+
 /// The ledger head lock that every txn ends with; the adapter appends the events after it.
 pub const LEDGER_HEAD: &str = "SELECT last_seq FROM ledger_head WHERE id = 1 FOR UPDATE";
 
@@ -53,8 +59,10 @@ pub const INVOICE_SUPERSEDE_OLD_CAS: &str = "UPDATE invoice SET status = 'SUPERS
 /// Confirm CAS 2 (txn.md §3): new RECEIVED -> CURRENT, the R-6 issue statement
 /// (12-delta-v061-guards.md §1): it also stamps `issued_at` once, NULL -> `clock_timestamp()`.
 /// `$1` new, `$2` old, `$3` the old row's `chain_root_id`, `$4` expected version. An
-/// already-issued row hits 0 rows.
-pub const INVOICE_CURRENT_NEW_CAS: &str = "UPDATE invoice SET status = 'CURRENT', is_current = true, supersedes_id = $2, chain_root_id = $3, issued_at = clock_timestamp(), version = version + 1 WHERE id = $1 AND status = 'RECEIVED' AND version = $4 AND issued_at IS NULL";
+/// already-issued row hits 0 rows. CR-082: the new row inherits the old row's `do_id` here, in its
+/// single issue UPDATE after CAS 1 marked the old row SUPERSEDED, so no later UPDATE touches an
+/// issued row for the link.
+pub const INVOICE_CURRENT_NEW_CAS: &str = "UPDATE invoice SET status = 'CURRENT', is_current = true, supersedes_id = $2, chain_root_id = $3, do_id = COALESCE((SELECT do_id FROM invoice WHERE id = $2), do_id), issued_at = clock_timestamp(), version = version + 1 WHERE id = $1 AND status = 'RECEIVED' AND version = $4 AND issued_at IS NULL";
 
 /// Confirm (txn.md §3): settlements of the linked bookings, shared.
 pub const SETTLEMENT_SHARE: &str =

@@ -8,6 +8,10 @@ use toolaah_ports::{Error, ErrorCode};
 /// The T1 rule; its P0001 maps to 2020 like a CHECK violation (00-error-codes-2.md 2020).
 pub const INV_TRANSITION_RULE: &str = "inv_transition";
 
+/// The CR-082 `invoice_bar` 128-row cap (0221 `trg_inv_bar_ins`); its P0001 maps to 2020, a bad
+/// payload like a duplicate `bar_no`.
+pub const INVOICE_BAR_CAP_RULE: &str = "invoice_bar_cap";
+
 /// What the database did, as the store reports it.
 #[derive(Clone, Debug, PartialEq, Eq)]
 #[allow(clippy::large_enum_variant)] // `Port` carries `toolaah_ports::Error` by value.
@@ -96,14 +100,17 @@ impl InvoiceError {
         }
     }
 
-    /// Maps a store outcome: 23505 is 2019, 23514 and the T1 rule are 2020, any other
-    /// `toolaah:<rule>` is 2024, and a port failure is returned unchanged.
+    /// Maps a store outcome: 23505 is 2019, 23514, the T1 rule and the `invoice_bar` cap are 2020,
+    /// any other `toolaah:<rule>` is 2024, and a port failure is returned unchanged.
     pub fn from_store(e: StoreError) -> InvoiceError {
         match e {
             StoreError::Unique => InvoiceError::State("unique violation"),
             StoreError::Check => InvoiceError::Check("check violation"),
             StoreError::Raise { rule } if rule == INV_TRANSITION_RULE => {
                 InvoiceError::Check("invoice transition rejected")
+            }
+            StoreError::Raise { rule } if rule == INVOICE_BAR_CAP_RULE => {
+                InvoiceError::Check("invoice_bar over 128 rows")
             }
             StoreError::Raise { rule } => InvoiceError::GuardTripped { rule },
             StoreError::Port(e) => InvoiceError::Port(e),

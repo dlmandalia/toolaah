@@ -52,7 +52,8 @@ async fn r03_two_current_same_party_booking() {
     .await;
 }
 
-/// The first-CURRENT CAS of a second invoice on the same party + DO.
+/// The first-CURRENT CAS of a second invoice on the same DO (here also the same party; CR-082 0221
+/// keys `uq_inv_live_do` on `do_id` alone, see `cr082_two_current_same_do_different_parties`).
 #[tokio::test]
 #[ignore = "needs PostgreSQL: set TOOLAAH_TEST_PG_URL and run with --include-ignored"]
 async fn r04_two_current_same_party_do() {

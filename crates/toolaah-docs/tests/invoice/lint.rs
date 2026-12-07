@@ -8,8 +8,8 @@
 //! - `SAVEPOINT` / `ROLLBACK TO`, which carry no slot.
 //!
 //! Anything else (`DELETE`, a network call, any non-SQL step) fails. `dest_jid` maps to the
-//! `setting` slot and `invoice_line` to the `invoice` slot (F8 doc→invoice). A table not in the
-//! file fails. Along one path the slot index never decreases.
+//! `setting` slot, and `invoice_line` and `invoice_bar` (CR-082) to the `invoice` slot (F8
+//! doc→invoice). A table not in the file fails. Along one path the slot index never decreases.
 //!
 //! Re-touch rule: an `UPDATE <t>` after `<t> FOR UPDATE` on the same path writes rows the path
 //! already holds, so it takes no new lock and is not checked for order. This is the handoff
@@ -108,12 +108,12 @@ pub fn classify(stmt: &str) -> Result<Option<(String, Mode)>, String> {
     }
 }
 
-/// Slot of `table` in `order`; `dest_jid` uses the `setting` slot and `invoice_line` the
-/// `invoice` slot.
+/// Slot of `table` in `order`; `dest_jid` uses the `setting` slot, and `invoice_line` and
+/// `invoice_bar` the `invoice` slot.
 pub fn slot(order: &[String], table: &str) -> Result<usize, String> {
     let name = match table {
         "dest_jid" => "setting",
-        "invoice_line" => "invoice",
+        "invoice_line" | "invoice_bar" => "invoice",
         _ => table,
     };
     order
@@ -198,9 +198,69 @@ fn invoice_lock_lint_ingest() {
         [
             ("trade".to_owned(), Mode::ForShare),
             ("invoice".to_owned(), Mode::Insert),
+            ("invoice_bar".to_owned(), Mode::Insert),
             ("ledger_head".to_owned(), Mode::ForUpdate),
         ]
     );
+    assert_eq!(
+        slot(&order, "invoice_bar").unwrap(),
+        slot(&order, "invoice").unwrap()
+    );
+}
+
+/// CR-082 pack (ADR-024 amended 07-12 06:45 item 2, F8 / ADR-017): trade FOR UPDATE, allocation,
+/// delivery_net, excess_entry, doc, doc_version, invoice FOR UPDATE, series, then the `do_id`
+/// UPDATE of the locked invoice row (a re-touch). M16 skips the slots it does not touch.
+fn pack_f8() -> Vec<LintStep> {
+    vec![
+        decl("trade", Mode::ForUpdate),
+        decl("allocation", Mode::ForUpdate),
+        decl("delivery_net", Mode::ForUpdate),
+        decl("excess_entry", Mode::ForUpdate),
+        decl("doc", Mode::Insert),
+        decl("doc_version", Mode::Insert),
+        decl("invoice", Mode::ForUpdate),
+        decl("series", Mode::ForUpdate),
+        decl("invoice", Mode::Update),
+    ]
+}
+
+#[test]
+fn invoice_lock_lint_pack_f8_declared() {
+    let order = lock_order();
+    check_path(&order, &pack_f8()).unwrap();
+    // Skipping the untouched slots keeps the order.
+    let skipped: Vec<LintStep> = pack_f8()
+        .into_iter()
+        .filter(|s| !["allocation", "delivery_net", "excess_entry"].contains(&s.table.as_str()))
+        .collect();
+    check_path(&order, &skipped).unwrap();
+}
+
+#[test]
+fn invoice_lock_lint_pack_f8_negative_delivery_net_after_invoice() {
+    let mut path = pack_f8();
+    path.insert(7, decl("delivery_net", Mode::ForUpdate));
+    let err = check_path(&lock_order(), &path).unwrap_err();
+    assert!(err.contains("delivery_net"), "{err}");
+}
+
+#[test]
+fn invoice_lock_lint_pack_f8_negative_invoice_before_doc_version() {
+    let mut path = pack_f8();
+    path.swap(5, 6);
+    let err = check_path(&lock_order(), &path).unwrap_err();
+    assert!(err.contains("doc_version"), "{err}");
+}
+
+#[test]
+fn invoice_lock_lint_pack_f8_negative_stamp_without_lock() {
+    let path: Vec<LintStep> = pack_f8()
+        .into_iter()
+        .filter(|s| !(s.table == "invoice" && s.mode == Mode::ForUpdate))
+        .collect();
+    let err = check_path(&lock_order(), &path).unwrap_err();
+    assert!(err.contains("invoice"), "{err}");
 }
 
 #[test]

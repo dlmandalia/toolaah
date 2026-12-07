@@ -1,9 +1,9 @@
 # raw_sql_invoice (U3.30, M14+M21)
 
 Raw-SQL attacks on the invoice guards (`04-lld/09-delta-v048-data.md` §1-§4;
-`contracts/sql/0206_invoice.sql`, `0207_dest_jid_banner.sql`, `0208_invoice_query_guards.sql`):
-R1-R13, R21-R25, R28, R30 and the `pg_trigger.tgenabled = 'O'` check for the eleven 0208 guard
-triggers. Every attack runs on a connection logged in as `toolaah_app` (asserted:
+`contracts/sql/0206_invoice.sql`, `0207_dest_jid_banner.sql`, `0208_invoice_query_guards.sql`,
+`0221_invoice_do_link.sql`): R1-R13, R21-R25, R28, R30, the CR-082 cases and the
+`pg_trigger.tgenabled = 'O'` check for the eleven 0208 guard triggers. Every attack runs on a connection logged in as `toolaah_app` (asserted:
 `current_user = session_user = 'toolaah_app'`, not a superuser). Each rejection is asserted by
 SQLSTATE plus the trigger rule token (`toolaah:<rule>`) or the constraint name.
 
@@ -54,7 +54,8 @@ variable.
 1. Creates its own database `toolaah_u330_<pid>_<rule>_<n>` on the URL's connection.
 2. Applies every `contracts/sql/*.sql` in filename order on that (owner) connection. A file that
    creates or alters roles (`0014`, `0110`) is applied under `pg_advisory_lock` on the admin
-   database, so parallel tests and other runs never race on those cluster-wide roles.
+   database, so parallel tests and other runs never race on those cluster-wide roles. The CR-082
+   precheck test applies only the files that sort before `0221`, seeds, then applies 0221 itself.
 3. Seeds fixtures on the owner connection (triggers still fire), then attacks as `toolaah_app`.
 4. Drops the database with `DROP DATABASE … WITH (FORCE)` whether the test passed or panicked. No
    test deletes or truncates rows to clean up; the only DELETE/TRUNCATE statements are attacks.
@@ -63,7 +64,7 @@ variable.
 |---|---|---|
 | r01 | INSERT CURRENT with neither booking nor DO | `23514 invoice_current_keys_check` |
 | r02 | INSERT CURRENT with null `party_id` | `23514 invoice_current_keys_check` |
-| r03 / r04 | first-CURRENT of a 2nd invoice on party+booking / party+DO | `23505 uq_inv_live_booking` / `uq_inv_live_do` |
+| r03 / r04 | first-CURRENT of a 2nd invoice on party+booking / the same DO (same party) | `23505 uq_inv_live_booking` / `uq_inv_live_do` |
 | r05 | 2nd CURRENT naming the same `chain_root_id` | `23505 uq_inv_chain` |
 | r06 | `is_current` vs status drift (both ways) | `23514 invoice_is_current_check` |
 | r07 | `(issuer, no, fy)` clash | `23505 invoice_issuer_id_invoice_no_fy_key` |
@@ -82,6 +83,15 @@ variable.
 | r28 | `supersedes_id = id` | `23514 invoice_supersedes_self_check` |
 | r30 | 2nd `invoice_sheet_mirror` row with the same `idem_key` | `23505 uq_outbox_inv_sheet` |
 | tgenabled | the eleven 0208 triggers | present, `tgenabled = 'O'` |
+| cr082 bar grants | `invoice_bar` INSERT (the `INVOICE_BAR_INSERT` constant) on a RECEIVED invoice and SELECT; no `bars` / empty `bars`; UPDATE, DELETE, TRUNCATE | 2 rows, sum read; 0 rows; `42501` each |
+| cr082 bar bad | `INVOICE_BAR_INSERT` with a missing `bar_no`, a non-integer weight, a missing weight | `23502` / `22P02` / `23502`, 0 rows kept |
+| cr082 bar issued | `invoice_bar` INSERT for an issued invoice | `P0001 toolaah:invoice_issued` |
+| cr082 bar cap | 129-row INSERT; 128-row INSERT | `P0001 toolaah:invoice_bar_cap`, 0 rows kept; commits, 128 rows |
+| cr082 bar dup | two rows with the same `bar_no` for one invoice | `23505 invoice_bar_pkey` |
+| cr082 live do | first-CURRENT of a 2nd invoice on the same `do_id`, another party | `23505 uq_inv_live_do` |
+| cr082 do once (issued) | issued CURRENT: `do_id` NULL -> 77, 77 -> 77, 77 -> 78, 77 -> NULL, `payload` change | commits, commits, `P0001`, `P0001`, `P0001 toolaah:invoice_issued` |
+| cr082 do once (T1) | RECEIVED row: `do_id` 77 -> 78 | `P0001 toolaah:inv_transition` |
+| cr082 precheck | files before 0221, two CURRENT on one `do_id` (two parties), then apply 0221 | `P0001` naming `uq_inv_live_do`; index stays `(party_id, do_id)`, no `invoice_bar` |
 
 R11 and R12 fail on the merged migrations: `toolaah_app` has no privilege on `note`, so the UPDATE
 is `42501` before T5/T5b can run. See `evidence/U3.30/defects.md`.

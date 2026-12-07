@@ -12,9 +12,9 @@ use std::task::{Context, Poll, Waker};
 
 use async_trait::async_trait;
 use toolaah_docs::invoice::{
-    AdjustInput, IngestRequest, InvoiceAdjust, InvoiceError, InvoiceEvent, InvoiceHead,
-    InvoiceLineInsert, InvoiceLineStore, InvoiceRow, InvoiceStatus, InvoiceStore, LksNotice,
-    StoreError, TokenSource, TriggerCatalog, TxnPlan, sql,
+    AdjustInput, INVOICE_BAR_CAP_RULE, IngestRequest, InvoiceAdjust, InvoiceError, InvoiceEvent,
+    InvoiceHead, InvoiceLineInsert, InvoiceLineStore, InvoiceRow, InvoiceStatus, InvoiceStore,
+    LksNotice, StoreError, TokenSource, TriggerCatalog, TxnPlan, sql,
 };
 use toolaah_ports::{Clock, Error, IstDate, Mono, Tx, UtcTime};
 
@@ -187,6 +187,8 @@ pub struct State {
     pub adjust_inputs: Vec<AdjustInput>,
     /// `invoice_line` rows `(id, values)`.
     pub lines: Vec<(i64, InvoiceLineInsert)>,
+    /// `invoice_bar` rows `(invoice_id, bar_no, weight)` (CR-082).
+    pub bars: Vec<(i64, String, String)>,
     /// The fake `clock_timestamp()`: each issue CAS takes the next tick.
     pub clock: i64,
     /// Every statement run, in order.
@@ -194,9 +196,10 @@ pub struct State {
 }
 
 /// In-memory invoice tables with the DB rules the txns rely on: `UNIQUE(issuer_id, invoice_no,
-/// fy)`, the live-key unique indexes on CURRENT rows, the R3-1 CHECK, the CAS guards (including
-/// the R-6 `issued_at IS NULL`), the `UNIQUE(old, new)` on bind prompts and sheet-mirror rows, and
-/// `ux_inv_line_net` (one line per `net_id`). Forced failures are injectable.
+/// fy)`, the live-key unique indexes on CURRENT rows (`uq_inv_live_do` on `do_id` alone, CR-082),
+/// the R3-1 CHECK, the CAS guards (including the R-6 `issued_at IS NULL`), the `UNIQUE(old, new)` on
+/// bind prompts and sheet-mirror rows, `ux_inv_line_net` (one line per `net_id`), and the
+/// `invoice_bar` PK, issued guard and 128-row cap. Forced failures are injectable.
 #[derive(Default)]
 pub struct FakeStore {
     pub state: Mutex<State>,
@@ -266,6 +269,10 @@ impl FakeStore {
         self.state().lines.clone()
     }
 
+    pub fn bars(&self) -> Vec<(i64, String, String)> {
+        self.state().bars.clone()
+    }
+
     fn run(&self, sql: &'static str) {
         self.state().sql.push(sql);
     }
@@ -286,10 +293,10 @@ impl FakeStore {
         let clash = st.invoices.values().any(|o| {
             o.id != cand.id
                 && o.is_current
-                && o.party_id == cand.party_id
-                && ((cand.booking_id.is_some() && o.booking_id == cand.booking_id)
-                    || (cand.do_id.is_some() && o.do_id == cand.do_id)
-                    || o.chain_root_id == cand.chain_root_id)
+                && ((o.party_id == cand.party_id
+                    && ((cand.booking_id.is_some() && o.booking_id == cand.booking_id)
+                        || o.chain_root_id == cand.chain_root_id))
+                    || (cand.do_id.is_some() && o.do_id == cand.do_id))
         });
         if clash {
             return Err(StoreError::Unique);
@@ -311,6 +318,23 @@ pub fn expected(plan: &TxnPlan, arm: &str, linked: bool) -> Vec<(String, Mode)> 
 
 pub fn step(table: &str, mode: Mode) -> (String, Mode) {
     (table.to_owned(), mode)
+}
+
+/// The `(bar_no, weight)` string pairs of a test payload's `bars`, in order. Test-only scan of the
+/// fixed fixture shape `{"bar_no":"..","weight":".."}`; the real store casts in SQL.
+fn payload_bars(payload: &str) -> Vec<(String, String)> {
+    let field = |obj: &str, key: &str| {
+        let tag = format!("\"{key}\":\"");
+        obj.split_once(&tag)
+            .and_then(|(_, rest)| rest.split_once('"'))
+            .map(|(v, _)| v.to_owned())
+            .unwrap_or_default()
+    };
+    payload
+        .split('{')
+        .filter(|o| o.contains("\"bar_no\""))
+        .map(|o| (field(o, "bar_no"), field(o, "weight")))
+        .collect()
 }
 
 impl InvoiceStore for FakeStore {
@@ -364,6 +388,41 @@ impl InvoiceStore for FakeStore {
             },
         );
         Ok(id)
+    }
+
+    async fn insert_bars(
+        &self,
+        _tx: &mut Box<dyn Tx>,
+        invoice_id: i64,
+        payload: &str,
+    ) -> Result<u64, StoreError> {
+        self.run(sql::INVOICE_BAR_INSERT);
+        let mut st = self.state();
+        let mut rows = st.bars.clone();
+        let mut added = 0;
+        for (bar_no, weight) in payload_bars(payload) {
+            if st
+                .invoices
+                .get(&invoice_id)
+                .is_none_or(|r| r.issued_at.is_some())
+            {
+                return Err(StoreError::Raise {
+                    rule: "invoice_issued".to_owned(),
+                });
+            }
+            if rows.iter().filter(|r| r.0 == invoice_id).count() >= 128 {
+                return Err(StoreError::Raise {
+                    rule: INVOICE_BAR_CAP_RULE.to_owned(),
+                });
+            }
+            if rows.iter().any(|r| r.0 == invoice_id && r.1 == bar_no) {
+                return Err(StoreError::Unique);
+            }
+            rows.push((invoice_id, bar_no, weight));
+            added += 1;
+        }
+        st.bars = rows;
+        Ok(added)
     }
 
     async fn lock_received(
@@ -527,10 +586,19 @@ impl InvoiceStore for FakeStore {
             return Ok(0);
         }
         st.clock += 1;
+        // CR-082: the new row inherits the old row's do_id (COALESCE in the CAS).
+        let do_id = st.invoices.get(&old_id).and_then(|o| o.do_id).or(row.do_id);
+        // T1 set-once: a do_id already on the new row never changes.
+        if row.do_id.is_some() && do_id != row.do_id {
+            return Err(StoreError::Raise {
+                rule: "inv_transition".to_owned(),
+            });
+        }
         let cand = Inv {
             status: InvoiceStatus::Current,
             is_current: true,
             supersedes_id: Some(old_id),
+            do_id,
             chain_root_id: Some(chain_root_id),
             version: row.version + 1,
             issued_at: Some(st.clock),
