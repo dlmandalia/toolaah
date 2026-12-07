@@ -1,0 +1,61 @@
+date: 2026-12-07T07:19:04Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS (WSL2)
+rust: rustc 1.100.0 (0ef1bc386 2026-11-09)
+checkout: 2559983b (factory/324-cr-085-m06-units), /home/dipen/toolaah-wt/324-cr-085-m06-units
+db: compose.test.yml --profile db (toolaah-test-toolaah-postgres-1), TOOLAAH_TEST_DB_URL=postgres://postgres@127.0.0.1:55432/toolaah_test, PGPASSWORD from tests/.secrets/pg_super_password (not shown)
+
+$ cargo test -p toolaah-commodity --features postgres --test pg -- --nocapture
+   Compiling toolaah-commodity v0.1.0 (/home/dipen/toolaah-wt/324-cr-085-m06-units/crates/toolaah-commodity)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.35s
+     Running tests/pg/main.rs (/home/dipen/.cargo-target/676/debug/build/toolaah-commodity/cc1cffd4f8fa6b87/out/pg-cc1cffd4f8fa6b87)
+
+running 7 tests
+test pg::new_opens_no_connection ... ok
+test pg::load_failure_is_retried ... ok
+test pg::port_contract_arc_dyn_units ... ok
+test pg::load_matches_seed_snapshot ... ok
+test pg::loaded_snapshot_resolves_base_unit ... ok
+test pg::second_load_is_noop ... ok
+test pg::new_runs_no_query_unreachable ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.54s
+
+exit=0
+
+$ cargo test -p toolaah-commodity --features postgres --test pg new_ -- --nocapture   (TOOLAAH_TEST_DB_URL unset)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.18s
+     Running tests/pg/main.rs (/home/dipen/.cargo-target/676/debug/build/toolaah-commodity/cc1cffd4f8fa6b87/out/pg-cc1cffd4f8fa6b87)
+
+running 2 tests
+SKIP pg::new_no_conn: TOOLAAH_TEST_DB_URL unset
+test pg::new_opens_no_connection ... ok
+test pg::new_runs_no_query_unreachable ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 2.00s
+
+exit=0
+
+$ cargo test -p toolaah-commodity --features postgres --test pg port_contract
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.16s
+     Running tests/pg/main.rs (/home/dipen/.cargo-target/676/debug/build/toolaah-commodity/cc1cffd4f8fa6b87/out/pg-cc1cffd4f8fa6b87)
+
+running 1 test
+test pg::port_contract_arc_dyn_units ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.00s
+
+exit=0
+
+$ cargo test -p toolaah-commodity
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/676/debug/build/toolaah-commodity/e7d3ddd83a1319b7/out/toolaah_commodity-e7d3ddd83a1319b7)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/pg/main.rs (/home/dipen/.cargo-target/676/debug/build/toolaah-commodity/d38b3f508930273a/out/pg-d38b3f508930273a)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/units/main.rs (/home/dipen/.cargo-target/676/debug/build/toolaah-commodity/7c7f38d47ee0e986/out/units-7c7f38d47ee0e986)
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit=0
+
+$ cargo clippy -p toolaah-commodity --features postgres --all-targets --locked -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.20s
+exit=0
