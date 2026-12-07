@@ -1,97 +1,65 @@
 run: linux
 $ TOOLAAH_TEST_PG_URL=postgres://postgres@127.0.0.1:55389/postgres PSQL='docker exec -i cr089-pg psql' bash evidence/CR-089/run.sh /home/dipen/toolaah-wt/328-cr-089-pending-delivery
-date: 2026-12-07T09:57:35Z
+date: 2026-12-07T20:54:32Z
 os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
 rustc: rustc 1.100.0 (0ef1bc386 2026-11-09)
-checkout: b9a9fbcbebad5385d9f5b6fcd180258f4955054d (factory/328-cr-089-pending-delivery), /home/dipen/toolaah-wt/328-cr-089-pending-delivery
+checkout: e6bf60a13b8226e65b038a3f1d412734eafcfa4e (factory/328-cr-089-pending-delivery), /home/dipen/toolaah-wt/328-cr-089-pending-delivery
 server: PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
 
 # the two G7 tests of the issue
 
 $ cargo test -p toolaah-read --features postgres --locked --test delivery_net_g7 -- --ignored a16_shared_trade_shows_once
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.18s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.75s
      Running tests/delivery_net_g7/main.rs (/home/dipen/.cargo-target/681/debug/build/toolaah-read/519e63994d827883/out/delivery_net_g7-519e63994d827883)
 
 running 1 test
-test delivery_net_g7::read::a16_shared_trade_shows_once ... FAILED
+test delivery_net_g7::read::a16_shared_trade_shows_once ... ok
 
-failures:
-
----- delivery_net_g7::read::a16_shared_trade_shows_once stdout ----
-
-thread 'delivery_net_g7::read::a16_shared_trade_shows_once' (1554365) panicked at crates/toolaah-read/tests/delivery_net_g7/read.rs:218:9:
-assertion `left == right` failed
-  left: (200000, 160000, 3000)
- right: (100000, 60000, 10000)
-note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
-
-
-failures:
-    delivery_net_g7::read::a16_shared_trade_shows_once
-
-test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.47s
-
-error: test failed, to rerun pass `-p toolaah-read --test delivery_net_g7`
-exit=101
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.40s
+exit=0
 
 $ cargo test -p toolaah-read --features postgres --locked --test delivery_net_g7 -- --ignored g61_5_members_pending_zero_and_fulfilled_gone
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.18s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.15s
      Running tests/delivery_net_g7/main.rs (/home/dipen/.cargo-target/681/debug/build/toolaah-read/519e63994d827883/out/delivery_net_g7-519e63994d827883)
 
 running 1 test
-test delivery_net_g7::read::g61_5_members_pending_zero_and_fulfilled_gone ... FAILED
+test delivery_net_g7::read::g61_5_members_pending_zero_and_fulfilled_gone ... ok
 
-failures:
-
----- delivery_net_g7::read::g61_5_members_pending_zero_and_fulfilled_gone stdout ----
-
-thread 'delivery_net_g7::read::g61_5_members_pending_zero_and_fulfilled_gone' (1554428) panicked at crates/toolaah-read/tests/delivery_net_g7/read.rs:135:9:
-assertion `left == right` failed
-  left: (120000, 107000, 12000)
- right: (20000, 10000, 10000)
-note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
-
-
-failures:
-    delivery_net_g7::read::g61_5_members_pending_zero_and_fulfilled_gone
-
-test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.43s
-
-error: test failed, to rerun pass `-p toolaah-read --test delivery_net_g7`
-exit=101
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.42s
+exit=0
 
 # the delivery_net_g7 suite (spec AC 2 command)
 
 $ cargo test -p toolaah-read --features postgres --locked --test delivery_net_g7 -- delivery_net_g7 --include-ignored --skip g61_2_remainder_full
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.17s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.12s
      Running tests/delivery_net_g7/main.rs (/home/dipen/.cargo-target/681/debug/build/toolaah-read/519e63994d827883/out/delivery_net_g7-519e63994d827883)
 
 running 29 tests
+test delivery_net_g7::credit::g61_10_alloc_view_executes_with_case ... ok
 test delivery_net_g7::credit::a8_insert_net_in_later_status ... ok
 test delivery_net_g7::credit::a8_credit_on_closed_status ... ok
-test delivery_net_g7::credit::g61_10_alloc_view_executes_with_case ... ok
 test delivery_net_g7::credit::g61_10_over_credit_and_non_member_credit ... ok
 test delivery_net_g7::immut::g61_4_allowed_move_sp_to_cf ... ok
 test delivery_net_g7::credit::g61_12_over_stamp_breaks_identity ... FAILED
 test delivery_net_g7::credit::a8_concurrent_credits_never_exceed_cap ... ok
-test delivery_net_g7::immut::g61_4_child_update_delete_denied ... ok
 test delivery_net_g7::immut::g61_4_backward_and_skipped_status ... ok
+test delivery_net_g7::immut::g61_4_child_update_delete_denied ... ok
 test delivery_net_g7::immut::g61_4_member_insert_from_other_xid ... ok
 test delivery_net_g7::immut::g61_4_second_event_per_net_trade_kind ... ok
 test delivery_net_g7::immut::g61_4_second_issued_note_per_net ... ok
 test delivery_net_g7::immut::g61_4_second_net_same_key ... ok
 test delivery_net_g7::immut::g61_4_second_open_ask_per_net ... ok
 test delivery_net_g7::link::a7_a15_invoice_line_on_issued_invoice ... ok
-test delivery_net_g7::member::a20_member_without_do_stamp ... ok
-test delivery_net_g7::link::g61_14_two_commodity_nets_one_invoice ... ok
 test delivery_net_g7::member::a5_app_role_not_superuser_or_bypassrls ... ok
+test delivery_net_g7::link::g61_14_two_commodity_nets_one_invoice ... ok
+test delivery_net_g7::member::a20_member_without_do_stamp ... ok
 test delivery_net_g7::member::a5_member_insert_wrong_trade ... ok
 test delivery_net_g7::member::a5_member_trade_key_update ... ok
 test delivery_net_g7::member::scope_gold_buy_non_do_unchanged ... ok
-test delivery_net_g7::read::a16_shared_trade_shows_once ... FAILED
-test delivery_net_g7::read::g61_5_members_pending_zero_and_fulfilled_gone ... FAILED
+test delivery_net_g7::read::a16_shared_trade_shows_once ... ok
 test delivery_net_g7::read::g61_7_working_line_identity ... ok
 test delivery_net_g7::remainder::g61_2_zero_w_and_negative_p_rejected ... ok
+test delivery_net_g7::read::g61_5_members_pending_zero_and_fulfilled_gone ... ok
 test delivery_net_g7::sums::a19_fix_rate_p_range ... ok
 test delivery_net_g7::sums::a19_net_e4_cap ... ok
 test delivery_net_g7::sums::g61_13_a4_net_sums_at_commit ... ok
@@ -101,33 +69,17 @@ failures:
 
 ---- delivery_net_g7::credit::g61_12_over_stamp_breaks_identity stdout ----
 
-thread 'delivery_net_g7::credit::g61_12_over_stamp_breaks_identity' (1554610) panicked at crates/toolaah-read/tests/delivery_net_g7/credit.rs:340:9:
+thread 'delivery_net_g7::credit::g61_12_over_stamp_breaks_identity' (3680) panicked at crates/toolaah-read/tests/delivery_net_g7/credit.rs:340:9:
 assertion `left == right` failed: over-stamp 0.3 on a 0.2 short must be rejected; the statement returned Ok(())
   left: (1, 1)
  right: (0, 0)
 note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
 
----- delivery_net_g7::read::a16_shared_trade_shows_once stdout ----
-
-thread 'delivery_net_g7::read::a16_shared_trade_shows_once' (1554876) panicked at crates/toolaah-read/tests/delivery_net_g7/read.rs:218:9:
-assertion `left == right` failed
-  left: (200000, 160000, 3000)
- right: (100000, 60000, 10000)
-
----- delivery_net_g7::read::g61_5_members_pending_zero_and_fulfilled_gone stdout ----
-
-thread 'delivery_net_g7::read::g61_5_members_pending_zero_and_fulfilled_gone' (1554926) panicked at crates/toolaah-read/tests/delivery_net_g7/read.rs:135:9:
-assertion `left == right` failed
-  left: (120000, 107000, 12000)
- right: (20000, 10000, 10000)
-
 
 failures:
     delivery_net_g7::credit::g61_12_over_stamp_breaks_identity
-    delivery_net_g7::read::a16_shared_trade_shows_once
-    delivery_net_g7::read::g61_5_members_pending_zero_and_fulfilled_gone
 
-test result: FAILED. 26 passed; 3 failed; 0 ignored; 0 measured; 1 filtered out; finished in 17.46s
+test result: FAILED. 28 passed; 1 failed; 0 ignored; 0 measured; 1 filtered out; finished in 11.43s
 
 error: test failed, to rerun pass `-p toolaah-read --test delivery_net_g7`
 exit=101
@@ -135,23 +87,23 @@ exit=101
 # tests/pg net tests (CR-062, crates/toolaah-read/tests/pg/net.rs)
 
 $ cargo test -p toolaah-read --features postgres --locked --test pg -- net:: --nocapture
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.17s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.12s
      Running tests/pg/main.rs (/home/dipen/.cargo-target/681/debug/build/toolaah-read/c5bba9bda968597c/out/pg-c5bba9bda968597c)
 
 running 5 tests
+test net::pg_net_non_members_unchanged ... ok
 test net::pg_net_golden_working_line_and_alloc_rows ... ok
 test net::pg_net_no_longer_live_members_are_non_members ... ok
 test net::pg_net_party_filter ... ok
-test net::pg_net_non_members_unchanged ... ok
 test net::pg_net_plan_has_no_per_trade_subplan ... ok
 
-test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 1.01s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.63s
 exit=0
 
-# failure 3: REPORT_SQL on the route test's 14-migration schema
+# failure 3: REPORT_SQL on the route test's 14-migration schema (list as of 942db5ec)
 
 $ bash evidence/CR-089/route_repro.sh /home/dipen/toolaah-wt/328-cr-089-pending-delivery
-route test const SQL (crates/toolaah-core-bin/tests/pending_delivery_route.rs): 14 files
+route test const SQL (942db5ec:crates/toolaah-core-bin/tests/pending_delivery_route.rs): 14 files
   0001_unit_commodity.sql
   0002_party.sql
   0003_trade_stock_alloc.sql
@@ -172,13 +124,28 @@ applied 14 files
 seeded: 2 trades, 1 allocation
 
 REPORT_SQL (crates/toolaah-read/src/pending_delivery/report.sql), $1 null, as toolaah_app:
-SQLSTATE 42P01
-MESSAGE relation "delivery_net_trade" does not exist
 ERROR:  42P01: relation "delivery_net_trade" does not exist
 LINE 34:     from delivery_net_trade m
                   ^
 LOCATION:  parserOpenTable, parse_relation.c:1449
-dropped toolaah_cr089_route_1556192
+SQLSTATE 42P01
+MESSAGE relation "delivery_net_trade" does not exist
+dropped toolaah_cr089_route_4114
+exit=0
+
+# failure 3 on this checkout: the route tests (every migration since PR #672)
+
+$ cargo test -p toolaah-core-bin --features postgres --locked --test pending_delivery_route -- pg:: --include-ignored --nocapture
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.97s
+     Running tests/pending_delivery_route.rs (/home/dipen/.cargo-target/681/debug/build/toolaah-core-bin/867606c50f7fcbf6/out/pending_delivery_route-867606c50f7fcbf6)
+
+running 2 tests
+toolaah-core-bin: ingest: M28 serve_stdio() framing is not on this base; no warm child (A29)
+toolaah-core-bin: ingest: M28 serve_stdio() framing is not on this base; no warm child (A29)
+test pg::pending_delivery_route_real_pg_report ... ok
+test pg::pending_delivery_route_real_pg_2026 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.44s
 exit=0
 
 skip check: no pg test skipped
