@@ -15,7 +15,7 @@ change and no install into system directories.
 
 | File | What it is |
 |---|---|
-| `ops/qwen/qwen.toml` | The one place the URL lives: `[local] url = "http://127.0.0.1:18091"`, `model = "qwen3.5-4b"`. |
+| `ops/qwen/qwen.toml` | The URL for the scripts and the live test: `[local] url = "http://127.0.0.1:18091"`, `model = "qwen3.5-4b"`. The adapter binary does not read it; its native fallback `127.0.0.1:18091` is a separate constant in `toolaah-ai-adapter/src/local/addr.rs`. If you move the server to another port, also set `TOOLAAH_QWEN_ADDR=127.0.0.1:<port>` for the binary. |
 | `ops/qwen/qwen.sh` | Linux / WSL2 script (bash). |
 | `ops/qwen/qwen.ps1` | Windows script (Windows PowerShell 5.1 or pwsh 7). |
 
@@ -103,7 +103,25 @@ Today: parse `ops/qwen/qwen.toml` with `toolaah_ai_adapter::local::config_from_t
 returns the `LocalConfig { addr: "127.0.0.1:18091", model: "qwen3.5-4b" }` that
 `LocalProvider::new(cfg, clock)` takes. The live test does exactly this.
 
-Not yet: the adapter binary (`toolaah-ai-adapter/src/main.rs`) still hard-codes
-`toolaah-qwen:8080`, and `site.toml` cannot carry the URL because
-`contracts/schemas/site.schema.json` forbids extra keys. A follow-up schema CR must add the key
-and make `main.rs` read it; see `evidence/CR-059/defects.md`.
+The adapter binary (`toolaah-ai-adapter/src/main.rs`, through `local::select_addr` in
+`toolaah-ai-adapter/src/local/addr.rs`) picks the local step's address once at start-up, in
+this order:
+
+1. `TOOLAAH_QWEN_ADDR`, if set.
+2. Else `toolaah-qwen:8080`, if that name resolves (the compose network).
+3. Else `127.0.0.1:18091`, the native server this README sets up.
+
+So with the native server running and no compose network, the binary reaches it with no
+configuration.
+
+The override is a bare `host:port`, not a URL. It accepts exactly `toolaah-qwen:8080` or
+`127.0.0.1:<port>`. Anything else is refused: `localhost`, `0.0.0.0`, a LAN or tailnet
+address, a scheme (`http://...`), userinfo, a path, or an empty value. On a refused value the
+binary stops at start-up with exit 2 and one stderr line,
+`toolaah-ai-adapter: TOOLAAH_QWEN_ADDR: <reason>`. When the override is set, the compose name
+lookup is not done. The unit tests in `addr.rs` list every refused case.
+
+Still open: `site.toml` has no key for the local address or model, because
+`contracts/schemas/site.schema.json` is unchanged. The model name is still a constant
+(`LOCAL_MODEL`) in `main.rs`, and the binary does not read `ops/qwen/qwen.toml`. The schema
+follow-up is `evidence/CR-074/defects.md` row (b) and `evidence/CR-059/defects.md`.
