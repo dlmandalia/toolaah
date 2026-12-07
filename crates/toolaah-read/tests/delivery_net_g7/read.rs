@@ -1,8 +1,8 @@
 //! The read path, read as `toolaah_app`: G-61-5 read part (members read pending 0 in every net
 //! state; a fulfilled net leaves the live set), G-61-7 read part (the working-line fixture) and A16
 //! (a) read part (two live nets share a trade; the FR-157 report through `PgReportStore` and
-//! `REPORT_SQL` shows it once). The net term (`pending_net::NET_TERM_SQL`) is not in the report yet
-//! (CR-062 open), so these read `trade_delivery_v` (0216) and `delivery_net_alloc_v` (0217).
+//! `REPORT_SQL` shows it once). Since CR-062 the report follows LLD api §7 (ADR-032): every
+//! live-net member with an alloc share is in it, at pending = its `delivery_net_alloc_v` share.
 
 use sqlx::PgConnection;
 use toolaah_read::pending_delivery::{GroupRow, ReportStore, ReportTx};
@@ -59,7 +59,9 @@ async fn report(db: &TestDb, party: i64) -> Vec<GroupRow> {
 /// Nets in NET_ZERO, AWAIT_FIX (net > 0), CARRIED and SETTLED: every member reads
 /// `trade_delivery_v.pending = 0`. A carried net filled by a later delivery and credit moves to
 /// FULFILLED: no `delivery_net_alloc_v` row is left, its members read pending 0, and the FR-157
-/// report shows only the one non-member trade's 1 kg (nothing counted twice).
+/// report (§7) shows the non-member trade (2 kg, 1 kg delivered, 1 kg pending) and the two members
+/// of the still-live carried net (10 kg, 9.7 kg delivered, alloc 0.1 kg each): 12 / 10.7 / 1.2 kg,
+/// each trade once.
 #[tokio::test]
 #[ignore = "needs PostgreSQL: set TOOLAAH_TEST_PG_URL and run with --include-ignored"]
 async fn g61_5_members_pending_zero_and_fulfilled_gone() {
@@ -130,16 +132,16 @@ async fn g61_5_members_pending_zero_and_fulfilled_gone() {
         assert_eq!(
             dated.len(),
             1,
-            "one date row: the non-member trade only, {rows:?}"
+            "one date row: the non-member and the carried net's members, {rows:?}"
         );
         assert_eq!(
             (dated[0].booked, dated[0].delivered, dated[0].pending),
-            (2 * KG, KG, KG)
+            (12 * KG, 107_000, 12_000)
         );
         let grand = rows.iter().find(|r| r.g_party && r.side == "sell").unwrap();
         assert_eq!(
             (grand.booked, grand.pending),
-            (2 * KG, KG),
+            (12 * KG, 12_000),
             "nothing counted twice"
         );
     })
@@ -180,8 +182,9 @@ async fn g61_7_working_line_identity() {
 }
 
 /// Two live nets (DO 1 and DO 2) share T (qty 10, 6 delivered, resid 3 and 2): `trade_delivery_v`
-/// has one row for T with pending 10 - 6 - max(3, 2) = 1, and the FR-157 report through
-/// `PgReportStore` (`REPORT_SQL`, unchanged) shows T in exactly one date row with booked 10, not 20.
+/// has one row for T with pending 10 - 6 - max(3, 2) = 1. Each net also has a fully delivered U
+/// (qty 5). The FR-157 report through `PgReportStore` (§7) shows T, U1 and U2 once each in one date
+/// row: booked 20, delivered 16, pending the alloc shares T 0.0667 + 0.1333, U1 0.0333, U2 0.0667.
 #[tokio::test]
 #[ignore = "needs PostgreSQL: set TOOLAAH_TEST_PG_URL and run with --include-ignored"]
 async fn a16_shared_trade_shows_once() {
@@ -215,9 +218,9 @@ async fn a16_shared_trade_shows_once() {
         let rows = report(&db, a).await;
         let dated: Vec<&GroupRow> = rows.iter().filter(|r| !r.g_party && !r.g_commodity && !r.g_date).collect();
         assert_eq!(dated.len(), 1, "T in one date row, {rows:?}");
-        assert_eq!((dated[0].booked, dated[0].delivered, dated[0].pending), (10 * KG, 6 * KG, KG));
+        assert_eq!((dated[0].booked, dated[0].delivered, dated[0].pending), (20 * KG, 16 * KG, 3000));
         let grand = rows.iter().find(|r| r.g_party && r.side == "sell").unwrap();
-        assert_eq!(grand.booked, 10 * KG, "T booked once");
+        assert_eq!(grand.booked, 20 * KG, "T, U1 and U2 booked once each");
     })
     .await;
 }
