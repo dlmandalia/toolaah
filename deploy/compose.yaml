@@ -10,6 +10,11 @@
 # volumes only (NFR-15); the only binds are read-only config files. The synchronous standby list
 # is rendered by pg-init from site.toml db.sync_mode, never written here.
 #
+# Ports are published on 127.0.0.1 only (CR-101); remote access is the tailnet operator path, a
+# host-side forward to 127.0.0.1. The default network is pinned to 172.31.101.0/24 with
+# toolaah-postgres at 172.31.101.10, because deploy/pg/postgresql.conf and deploy/pg/pg_hba.conf
+# name those addresses (check: deploy/pg/bind-check.sh).
+#
 # Images: the digests below are placeholders until the toolaah-* images are built and pushed
 # (evidence/U2.14/defects.md D1). Healthcheck scripts are deploy/healthchecks/ (U1.103).
 
@@ -22,7 +27,10 @@ services:
     command: ["--config", "/etc/toolaah/site.toml"]
     restart: unless-stopped
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
+    networks:
+      default:
+        ipv4_address: 172.31.101.10
     volumes:
       - pgdata:/var/lib/postgresql/data
       - ./site/pc/site.toml:/etc/toolaah/site.toml:ro
@@ -52,7 +60,7 @@ services:
       toolaah-postgres:
         condition: service_healthy
     ports:
-      - "8080:8080"
+      - "127.0.0.1:8080:8080"
     volumes:
       - ./site/pc/site.toml:/etc/toolaah/site.toml:ro
     secrets:
@@ -155,6 +163,12 @@ services:
       timeout: 2s
       retries: 3
       start_period: 60s
+
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: 172.31.101.0/24
 
 volumes:
   pgdata:
