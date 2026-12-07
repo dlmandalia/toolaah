@@ -15,7 +15,10 @@ UNIQUE (issuer_id, invoice_no, fy);  -- fy from Clock (doc date else today_ist),
 UNIQUE INDEX uq_inv_supersedes ON invoice(supersedes_id) WHERE supersedes_id IS NOT NULL;
 UNIQUE INDEX uq_inv_chain ON invoice(chain_root_id) WHERE is_current;
 UNIQUE INDEX uq_inv_live_booking ON invoice(party_id, booking_id) WHERE is_current AND booking_id IS NOT NULL;
-UNIQUE INDEX uq_inv_live_do ON invoice(party_id, do_id) WHERE is_current AND do_id IS NOT NULL;
+UNIQUE INDEX uq_inv_live_do ON invoice(do_id) WHERE is_current AND do_id IS NOT NULL;  -- CR-082 0221
+invoice_bar(invoice_id bigint NOT NULL REFERENCES invoice(id), bar_no text NOT NULL, weight_e4 bigint NOT NULL,
+  PRIMARY KEY (invoice_id, bar_no));  -- CR-082 0221; BEFORE INSERT trg_inv_bar_ins: issued invoice -> toolaah:invoice_issued,
+  -- > 128 rows per invoice -> toolaah:invoice_bar_cap; app SELECT, INSERT only (no UPDATE/DELETE/TRUNCATE)
 invoice_adjust(id bigserial PK, old_invoice_id bigint NOT NULL REFERENCES invoice(id),
   new_invoice_id bigint NOT NULL REFERENCES invoice(id), delta_paise bigint NOT NULL /*new−old net, api*/, actor text, at timestamptz,
   UNIQUE (old_invoice_id, new_invoice_id));           -- append-only; posted amounts never rewritten
@@ -34,13 +37,14 @@ UNIQUE INDEX uq_outbox_qe_live ON outbox(ask_id) WHERE kind='query_escalate' AND
 outbox CHECK (kind <> 'query_escalate' OR state <> 'CLAIMED'
   OR (allowlist_version IS NOT NULL AND claim_until IS NOT NULL));  -- immediate; one UPDATE NEW→CLAIMED must include the stamps (R2-1). Enqueue leaves both NULL.
 ```
+CR-082 (0221, ADR-024 amended 07-12 06:45): one live invoice per DO, so `uq_inv_live_do` is keyed on `do_id` alone (0221 aborts if two CURRENT rows already share a `do_id`). 0221 also lets `trg_inv_issued_immut` (0215) accept a `do_id` change from NULL to a value, or to the same value, on an issued row (the M16 pack stamp); every other content column stays frozen. `invoice_bar` holds the payload `bars` (one multi-row INSERT in the ingest txn; see `12-delta-v061-data.md`).
 `gowa_presend_class` is the v0.42 L5 table (0204; migration-owned, non-editable; no second list). `NEW` on this kind is only a crash artefact of the escalate txn. Money: paise `i64`, `i128` intermediate, no floats (NFR-16).
 
 ## 2 DB guards — `contracts/sql/0208_invoice_query_guards.sql`
 Triggers `SECURITY INVOKER` plpgsql, raise `P0001` `toolaah:<rule>` (app -> 2024). Attacked by raw SQL as `toolaah_app` (§3). Cross-row rules are **CONSTRAINT TRIGGER DEFERRABLE INITIALLY DEFERRED** (C-R3-T2), SQL comment on each.
 |trigger|on|rule|
 |---|---|---|
-|T1 `trg_inv_transition`|BEFORE UPDATE invoice|RECEIVED->CURRENT, CURRENT->SUPERSEDED only; `version+1`; issuer/no/fy/date immutable; `chain_root_id` immutable once set; `supersedes_id` set-once; SUPERSEDED final|
+|T1 `trg_inv_transition`|BEFORE UPDATE invoice|RECEIVED->CURRENT, CURRENT->SUPERSEDED only; `version+1`; issuer/no/fy/date immutable; `chain_root_id` immutable once set; `supersedes_id` set-once; `do_id` set-once (NULL to value only; CR-082 0221); SUPERSEDED final|
 |T2 `trg_inv_current_parent`|**CONSTRAINT TRIGGER DEFERRABLE INITIALLY DEFERRED** AFTER UPDATE invoice WHEN CURRENT and supersedes_id NOT NULL|at COMMIT, that old row is SUPERSEDED (order-independent)|
 |T2c `trg_inv_no_cycle`|**CONSTRAINT TRIGGER DEFERRABLE INITIALLY DEFERRED** AFTER INSERT OR UPDATE invoice WHEN supersedes_id NOT NULL|walk the chain; reject a cycle longer than self-ref (M7; self-ref is the CHECK)|
 |T3 `trg_inv_no_del`|BEFORE DELETE invoice|deny always (teardown = DROP DATABASE)|
