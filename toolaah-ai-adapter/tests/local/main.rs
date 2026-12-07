@@ -1,7 +1,9 @@
 //! U1.78 local llama.cpp provider step: AT-FR-120-a and port tests (07-test-plan line 125).
 //! CR-074: the selected address over the real transport, and fail-closed dialling.
+//! CR-083: the lazily addressed step (`lazy.rs`).
 
 mod fake_clock;
+mod lazy;
 mod stub;
 
 mod local {

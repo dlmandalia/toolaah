@@ -1,4 +1,5 @@
-//! CR-074: the local step's `host:port`, picked once at start-up.
+//! CR-074: the local step's `host:port`, picked on the first `local` call
+//! (CR-083, `lazy.rs`); a chain without `local` never triggers it.
 //!
 //! Order: the `TOOLAAH_QWEN_ADDR` override, then the compose name if it
 //! resolves, then the native loopback listener (ops/qwen/README.md).
