@@ -41,6 +41,10 @@ toolaah-notes = { workspace = true }
 # CR-073 (M26 pending-delivery route, M22 WA body); not workspace deps yet (root Cargo.toml is not owned)
 toolaah-read = { path = "../toolaah-read" }
 toolaah-notify = { path = "../toolaah-notify" }
+# U2.00q (M06 Units, M20 PgAskStore, M28 Ingest pass-through); not workspace deps yet (root Cargo.toml is not owned)
+toolaah-commodity = { path = "../toolaah-commodity" }
+toolaah-asks = { path = "../toolaah-asks" }
+toolaah-ingest = { path = "../toolaah-ingest" }
 
 [dev-dependencies]
 toolaah-ports = { workspace = true, features = ["mock"] }
@@ -62,6 +66,7 @@ postgres = [
     "toolaah-delivery/postgres",
     "toolaah-outbox/postgres",
     "toolaah-read/postgres",
+    "toolaah-asks/postgres",
 ]
 gowa-prod = []
 fake-transport = []
