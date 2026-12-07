@@ -15,8 +15,9 @@ set -uo pipefail
 
 RUN=${1:?linux or windows}
 ROOT=${2:-"$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"}
-PORT=${CR079_PG_PORT:-58260}
-DEAD_PORT=${CR079_DEAD_PORT:-58261}
+# Ports above the Linux ephemeral range (32768-60999): under load docker can't bind one in it.
+PORT=${CR079_PG_PORT:-61260}
+DEAD_PORT=${CR079_DEAD_PORT:-61261}
 cd "$ROOT" || exit 1
 unset TOOLAAH_TEST_PG_URL TOOLAAH_TEST_DB_URL
 
