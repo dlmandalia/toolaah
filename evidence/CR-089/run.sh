@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # CR-089 evidence run (spec requirement 6): the two G7 tests alone, the delivery_net_g7 suite
-# (without g61_2_remainder_full), the tests/pg net tests (CR-062) and route_repro.sh. No code is
-# changed by CR-089, so the G7 tests a16 and g61_5 (and g61_12, CR-090) are expected to fail: the
-# run records what main does, it does not stop on a failing step.
+# (without g61_2_remainder_full), the tests/pg net tests (CR-062), route_repro.sh on the round 1
+# route list and the core-bin route tests. Round 2 (ADR-032): a16 and g61_5 expect the §7 tuples;
+# g61_12 (CR-090, #682) is expected to fail, so the run does not stop on a failing step.
 #
 # Linux (bash):
 #   TOOLAAH_TEST_PG_URL=postgres://postgres@127.0.0.1:<port>/postgres bash evidence/CR-089/run.sh <worktree>
@@ -11,7 +11,7 @@
 # The server is a PostgreSQL 16 trust cluster (crates/toolaah-read/tests/delivery_net_g7/README.md).
 # The tests/pg suite reads TOOLAAH_TEST_DB_URL; it defaults to TOOLAAH_TEST_PG_URL (a superuser, so
 # it may apply every migration in its own schema). Needs psql on PATH, or PSQL='docker exec -i
-# <container> psql' (see route_repro.sh). A `SKIP pg` line fails the run.
+# <container> psql' (see route_repro.sh). A `SKIP pg` or `SKIP db` line fails the run.
 set -uo pipefail
 
 wt=${1:?usage: run.sh <worktree>}
@@ -28,7 +28,7 @@ step() {
   rc=$?
   echo "$out" | grep -vE '^\s+(Compiling|Checking|Downloaded|Downloading) '
   echo "exit=$rc"
-  if echo "$out" | grep -q 'SKIP pg'; then
+  if echo "$out" | grep -qE 'SKIP (pg|db)'; then
     skipped=1
   fi
 }
@@ -60,8 +60,12 @@ echo "# tests/pg net tests (CR-062, crates/toolaah-read/tests/pg/net.rs)"
 step cargo test -p toolaah-read --features postgres --locked --test pg -- net:: --nocapture
 
 echo
-echo "# failure 3: REPORT_SQL on the route test's 14-migration schema"
+echo "# failure 3: REPORT_SQL on the route test's 14-migration schema (list as of 942db5ec)"
 step bash evidence/CR-089/route_repro.sh "$wt"
+
+echo
+echo "# failure 3 on this checkout: the route tests (every migration since PR #672)"
+step cargo test -p toolaah-core-bin --features postgres --locked --test pending_delivery_route -- pg:: --include-ignored --nocapture
 
 echo
 if [[ $skipped -eq 1 ]]; then

@@ -10,6 +10,9 @@
 #
 # Run: TOOLAAH_TEST_PG_URL=postgres://postgres@127.0.0.1:<port>/postgres \
 #        bash evidence/CR-089/route_repro.sh <worktree>
+# ROUTE_REF (default 942db5ec, the round 1 base) is the commit the route test's list is read from:
+# PR #672 (merge 034f3204) replaced the `const SQL` list with every migration, so the list exists
+# only before it. The migrations and report.sql are read from the worktree.
 # Without psql on PATH: PSQL='docker exec -i <container> psql' (the container's local socket; the
 # URL's host and port are then ignored).
 set -uo pipefail
@@ -27,8 +30,9 @@ export PGHOST=${BASH_REMATCH[5]} PGPORT=${BASH_REMATCH[7]:-5432}
 admin_db=${BASH_REMATCH[8]:-postgres}
 
 route=crates/toolaah-core-bin/tests/pending_delivery_route.rs
-mapfile -t files < <(sed -n '/const SQL: &\[&str\] = &\[/,/^ *\];/p' "$route" | grep -oE '[0-9]{4}_[a-z0-9_]+\.sql')
-echo "route test const SQL ($route): ${#files[@]} files"
+route_ref=${ROUTE_REF:-942db5ec}
+mapfile -t files < <(git show "$route_ref:$route" | sed -n '/const SQL: &\[&str\] = &\[/,/^ *\];/p' | grep -oE '[0-9]{4}_[a-z0-9_]+\.sql')
+echo "route test const SQL ($route_ref:$route): ${#files[@]} files"
 printf '  %s\n' "${files[@]}"
 [[ ${#files[@]} -eq 14 ]] || { echo "expected 14 files"; exit 1; }
 

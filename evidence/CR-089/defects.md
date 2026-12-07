@@ -1,7 +1,9 @@
 # CR-089 defects: pending-delivery report vs G7 tests (a16, g61_5); core-bin report route 500
 
-Base: origin/main 942db5ec. Issue #681. Outcome: **conflict**. No product code, test or migration
-changes; everything is under `evidence/CR-089/`.
+Base: origin/main 942db5ec (round 1), ab02d80a (round 2). Issue #681. Round 1 outcome:
+**conflict**, evidence only. Round 2: **ADR-032 closed the conflict** (Lakshmana ruling 07-12 22:30
+IST: LLD api §7 is the spec of record). `REPORT_SQL` stays as it is; the G7 tests a16 and g61_5 now
+expect the §7 tuples below (C-1, C-2). No product code or migration changes.
 
 Server for every run: docker `postgres:16` (16.16), trust auth, `fsync=off`, a fresh container
 `cr089-pg` on 127.0.0.1:55389 started for this job (`TOOLAAH_TEST_PG_URL=postgres://postgres@127.0.0.1:55389/postgres`).
@@ -135,7 +137,7 @@ view-pending-0 members fails `net.rs:163` / `net.rs:186` (golden T1 and T2, AWAI
 `net.rs:273-276`. No statement or new migration meets §7, `tests/pg/net.rs` and both G7 tests, so
 no 0224 and no `REPORT_SQL` change.
 
-### Stale doc comments (not edited, spec Out of scope)
+### Stale doc comments (round 1; the `read.rs` ones were rewritten in round 2)
 
 - `crates/toolaah-read/tests/delivery_net_g7/read.rs:3-5` (module doc): "The net term
   (`pending_net::NET_TERM_SQL`) is not in the report yet (CR-062 open)". CR-062 merged (PR #640).
@@ -144,10 +146,33 @@ no 0224 and no `REPORT_SQL` change.
 - `crates/toolaah-read/tests/delivery_net_g7/README.md:98` ("`REPORT_SQL` unchanged") and
   `README.md:127-128` ("not wired into `REPORT_SQL` until CR-062"): the same.
 
+## ADR-032 (round 2)
+
+ADR-032 picks §7 / CR-062 (option A of the round 1 decision). Changed in
+`crates/toolaah-read/tests/delivery_net_g7/read.rs`, expected numbers only, every assertion kept:
+- a16 (`read.rs:221`): (booked, delivered, pending) (100000, 60000, 10000) -> (200000, 160000,
+  3000), the C-1 date row; `read.rs:223` grand booked 100000 -> 200000 (T, U1, U2 once each).
+- g61_5 (`read.rs:137`): (20000, 10000, 10000) -> (120000, 107000, 12000), the C-2 date row;
+  `read.rs:142` grand (booked, pending) (20000, 10000) -> (120000, 12000).
+- The module doc and the a16 / g61_5 doc comments now describe the §7 rule.
+
+The `read.rs` line numbers in C-1, C-2 and the bisect table are as of round 1 (942db5ec).
+
+Not changed: `credit.rs` (g61_12 is #682 under the same ADR), `tests/pg/net.rs`, `README.md` of the
+G7 suite (only `read.rs` is in this round's scope; see Still open), `REPORT_SQL`, any migration.
+With these, the AC 2 suite reports 28 passed and 1 failed (g61_12) on a fresh cluster.
+
 ## Failure 3: core-bin route 500 (`route_repro.sh`, `route_repro.log`)
 
+Round 2: PR #672 (U2.00q, commit 492a6b26, merge 034f3204; the feedback named #617) replaced the
+route test's `const SQL` list with every `contracts/sql` migration in name order. On ab02d80a
+plus this branch `pending_delivery_route_real_pg_report` and `pending_delivery_route_real_pg_2026`
+pass (`linux.log`, `windows.log`), so no route test change is needed. `route_repro.sh` now reads the
+list from `ROUTE_REF` (default 942db5ec, the last base that had it) and still reproduces the round 1
+error below.
+
 `route_repro.sh` builds a throwaway database from exactly the 14 files of the route test's
-`const SQL` list (read from the test file), as `toolaah_app` (the route test applies and reads as
+`const SQL` list (read from the test file at `ROUTE_REF`), as `toolaah_app` (the route test applies and reads as
 the app role), inserts the route test's seed and runs `report.sql` with `$1` null in a READ ONLY
 REPEATABLE READ transaction. Result:
 
@@ -178,12 +203,14 @@ whole gap after 0210 is 0211-0222; which of them the list takes is PR #672's cal
 | # | Was | Now | Pinned by |
 |---|---|---|---|
 | B-1 | Issue #681: which commit broke a16 and g61_5 | 5ef9f91c (PR #640, CR-062); green at 87c98692, bd072774 and c385c3de | `bisect.log` |
-| R-1 | Issue #681 test 3: route 500 with no DB text | `42P01 relation "delivery_net_trade" does not exist` on the route test's 14-file schema; cause in the core-bin test's migration list (Still open, PR #672) | `route_repro.log` |
+| R-1 | Issue #681 test 3: route 500 with no DB text | `42P01 relation "delivery_net_trade" does not exist` on the route test's 14-file schema; cause in the core-bin test's migration list. PR #672 now applies every migration and the route test passes | `route_repro.log`, `linux.log`, `windows.log` |
+| C-1, C-2 | a16 / g61_5 vs LLD api §7: which rule FR-157 follows for live-net members | ADR-032: §7 is the spec of record; `read.rs` a16 and g61_5 expect the §7 tuples, `REPORT_SQL` unchanged | `read.rs:137`, `:142`, `:221`, `:223` |
 
 ## Choices to confirm
 
-- Conflict outcome, no code: the G7 assertions `read.rs:135`, `:140`, `:218`, `:220` and §7 L28-29
-  (with `tests/pg/net.rs`) cannot all hold; per the spec the builder does not pick a side.
+- Round 1 took the conflict outcome (no code). Round 2 follows ADR-032 and the feedback: only the
+  expected tuples of a16 and g61_5 and the stale `read.rs` doc comments changed.
+- `route_repro.sh` reads the route list at 942db5ec, since the list is gone on main.
 - The bisect ran a fourth point, c385c3de (CR-062 tests only), to show the first failing commit is
   5ef9f91c and not the commit before it.
 - `route_repro.sh` applies and reads as `toolaah_app` in a database it owns, as the route test does
@@ -195,7 +222,6 @@ whole gap after 0210 is 0211-0222; which of them the list takes is PR #672's cal
 
 | # | Gap | Owner |
 |---|---|---|
-| C-1, C-2 | Which rule FR-157 follows for net members: §7 / CR-062 (live members with an alloc share shown, pending = alloc share; `tests/pg/net.rs`) or the G7 reading (members with view pending 0 left out, view pending reported; `read.rs:135`, `:140`, `:218`, `:220`). Then either the G7 expectations and stale docs change, or §7, `REPORT_SQL` and `tests/pg/net.rs` change. | Dipen (LLD decision) |
-| R-1 | `crates/toolaah-core-bin/tests/pending_delivery_route.rs:105-120` `const SQL` lacks `0214_delivery_net.sql`, `0216_trade_delivery_v_net.sql`, `0217_delivery_net_alloc_v.sql`, so `REPORT_SQL` fails 42P01 and the route returns 9001. | PR #672 (core-bin) |
-| g61_12 | `g61_12_over_stamp_breaks_identity` fails (`credit.rs:340`, U3.32 D2), unchanged here. | CR-090 |
+| g61_12 | `g61_12_over_stamp_breaks_identity` fails (`credit.rs:340`, U3.32 D2), unchanged here. | #682 (CR-090, ADR-032) |
+| docs | `crates/toolaah-read/tests/delivery_net_g7/README.md:98` and `:127-128` still say `REPORT_SQL` is unchanged / the net term is not wired in until CR-062. Outside this round's `read.rs`-only scope. | follow-up docs CR |
 | tests | The read crate's pg and G7 suites are not in `factory/checks.sh` (protected); their output is in `linux.log` and `windows.log`. | factory owner |

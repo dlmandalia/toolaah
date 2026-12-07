@@ -1,7 +1,4 @@
-$ TOOLAAH_TEST_PG_URL=postgres://postgres@127.0.0.1:55389/postgres PSQL='docker exec -i cr089-pg psql' bash evidence/CR-089/route_repro.sh /home/dipen/toolaah-wt/328-cr-089-pending-delivery
-checkout: 8086dec556f283099a3fc25911b0e5e113fb96dd (factory/328-cr-089-pending-delivery)
-date: 2026-12-07T09:25:02Z
-route test const SQL (crates/toolaah-core-bin/tests/pending_delivery_route.rs): 14 files
+route test const SQL (942db5ec:crates/toolaah-core-bin/tests/pending_delivery_route.rs): 14 files
   0001_unit_commodity.sql
   0002_party.sql
   0003_trade_stock_alloc.sql
@@ -28,4 +25,4 @@ ERROR:  42P01: relation "delivery_net_trade" does not exist
 LINE 34:     from delivery_net_trade m
                   ^
 LOCATION:  parserOpenTable, parse_relation.c:1449
-dropped toolaah_cr089_route_1307838
+dropped toolaah_cr089_route_232477
