@@ -4,12 +4,12 @@
 use axum::http::StatusCode;
 use toolaah_api::router::router;
 
-use crate::fakes::{full, get_req, routes, send};
+use crate::fakes::{full, get_req, routes, send, trusted};
 
 #[tokio::test]
 async fn router_every_mounted_route_reaches_its_handler() {
     let (state, calls) = full();
-    let app = router(state);
+    let app = trusted(state);
     let mut open = Vec::new();
     for case in routes() {
         let res = send(&app, case.request()).await;
