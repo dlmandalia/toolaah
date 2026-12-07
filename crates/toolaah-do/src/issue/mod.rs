@@ -12,7 +12,16 @@
 //!
 //! `DoIssuer::pack` has the `DoService::pack` shape, so the integrator's `impl DoService` delegates in
 //! one line. `DoIssuer::reissue` is the edit, and `DoIssuer::ensure_issued_do` is the "this delivery
-//! has a DO" check. The DO checks (U1.34) and approval (U1.36) are not called from here.
+//! has a DO" check. Approval (U1.36) is not called from here.
+//!
+//! **Pack re-checks** (CR-094, ADR-030). `pack` opens one [`PackTxn`] through
+//! [`DoStore::open_pack`], which locks the DO's trades first. On that txn it reads the DO check
+//! facts, sets the collectors from the request (`checks::set_request_collectors`) and runs the same
+//! `checks::evaluate` as `DoService::checks`: a failing rule returns that `BLOCKED_DO` unchanged and
+//! nothing is written. A warning does not block. Only then does it read the invoice number and every
+//! trade's terms on the same txn, build the snapshot, check the number is free and call the
+//! consuming [`PackTxn::insert`]. So no fact the checks or the snapshot use is read outside the
+//! trade lock.
 //!
 //! **Numbers.** By default the DO number comes from the linked invoice number. The format is read at
 //! each `pack` through `Settings::get`: the custom key [`DO_NUMBER_FORMAT_KEY`] first, then the
@@ -35,9 +44,8 @@
 //!
 //! **Collector** (CR-086, ADR-026). `pack` copies the request's `authority_letter` into
 //! [`NewDo::collector`] unchanged; the store writes it as the DO's one `do_collector` row in the
-//! same txn. `pack` does not re-run rule 9: the route runs `checks` first and packs only when they
-//! pass. The snapshot never holds the collector. [`DoCollector`] is the read shape, shown only as
-//! the name, `****` and the last 4.
+//! same txn. Rule 9 runs inside pack with the other checks (above). The snapshot never holds the
+//! collector. [`DoCollector`] is the read shape, shown only as the name, `****` and the last 4.
 //!
 //! **Missing contracts**, recorded for `defects.md` (written by the sweep unit, not here): the DO's
 //! linked invoice number, the
@@ -53,6 +61,8 @@ use toolaah_ports::{
     AadhaarLast4, AuthorityLetter, DoCreate, DocRef, Error, ErrorCode, Settings, WriteCtx,
 };
 use toolaah_types::{DocId, TradeId, VaultId, Version};
+
+use crate::checks::{DoFacts, evaluate, set_request_collectors};
 
 /// Settings key of the custom DO number format (FR-100).
 pub const DO_NUMBER_FORMAT_KEY: &str = "do.number.format";
@@ -146,6 +156,41 @@ pub struct Reissue {
     pub snapshot: String,
 }
 
+/// The pack txn (CR-094): opened by [`DoStore::open_pack`] with the DO's trades already locked.
+/// Every read runs on that txn; [`PackTxn::insert`] writes, appends the `do_packed` event and
+/// commits it. Dropping it without `insert` writes nothing. Implementations may write each method
+/// as a plain `async fn`.
+pub trait PackTxn: Send {
+    /// The DO check facts for `trade_ids` (request order) delivered from `vault_id`.
+    fn facts(
+        &mut self,
+        trade_ids: &[TradeId],
+        vault_id: VaultId,
+    ) -> impl Future<Output = Result<DoFacts, Error>> + Send;
+    /// The linked invoice number for the DO's trades.
+    fn invoice_no(
+        &mut self,
+        trade_ids: &[TradeId],
+    ) -> impl Future<Output = Result<Option<String>, Error>> + Send;
+    /// The rates, formula and tax config that apply to the trade now.
+    fn trade_terms(
+        &mut self,
+        trade_id: TradeId,
+    ) -> impl Future<Output = Result<Option<TradeTerms>, Error>> + Send;
+    /// Whether a number is already issued or burned in the DO's series.
+    fn number_state(
+        &mut self,
+        number: &str,
+    ) -> impl Future<Output = Result<Option<NumberState>, Error>> + Send;
+    /// Creates the DO as [`DoStore::insert_do`] does, appends one `do_packed` event carrying `ctx`
+    /// and commits, all on this txn.
+    fn insert(
+        self,
+        ctx: &WriteCtx,
+        new: NewDo,
+    ) -> impl Future<Output = Result<DocRef, Error>> + Send;
+}
+
 /// Facts and writes for DO issue; the integrator implements it over Postgres.
 ///
 /// A real store maps a unique-key clash on a number to `SeriesConflict`. Number uniqueness is
@@ -153,6 +198,13 @@ pub struct Reissue {
 /// There is no operation that un-burns, deletes or reuses a number. Implementations may write
 /// each method as a plain `async fn`.
 pub trait DoStore: Send + Sync {
+    /// The pack txn type.
+    type Pack: PackTxn;
+    /// Opens the pack txn and locks the DO's trades (ascending, distinct) before anything else.
+    fn open_pack(
+        &self,
+        trade_ids: &[TradeId],
+    ) -> impl Future<Output = Result<Self::Pack, Error>> + Send;
     /// The rates, formula and tax config that apply to the trade now.
     fn trade_terms(
         &self,
@@ -177,13 +229,15 @@ pub trait DoStore: Send + Sync {
         trade_id: TradeId,
     ) -> impl Future<Output = Result<Option<DocRef>, Error>> + Send;
     /// Atomically creates the DO, version 1 ISSUED with the snapshot, and records the number ISSUED.
+    /// The bare write: it runs no check and appends no event; `pack` goes through [`PackTxn`].
     fn insert_do(
         &self,
         ctx: &WriteCtx,
         new: NewDo,
     ) -> impl Future<Output = Result<DocRef, Error>> + Send;
     /// Atomically marks the current version SUPERSEDED, records `burned` BURNED, inserts version N+1
-    /// ISSUED with the snapshot and `supersedes_ver`, records `number` ISSUED and sets `doc.number`.
+    /// ISSUED with the snapshot and `supersedes_ver`, records `number` ISSUED and sets `doc.number`,
+    /// and appends one `do_reissued` event carrying `ctx` in the same txn (CR-094).
     fn reissue_do(
         &self,
         ctx: &WriteCtx,
@@ -203,9 +257,10 @@ impl<S: DoStore, C: Settings> DoIssuer<S, C> {
         DoIssuer { store, settings }
     }
 
-    /// Issues a DO: number from the invoice number, terms frozen in the snapshot (FR-94, FR-100).
+    /// Issues a DO: re-runs the DO checks on the pack txn after the trade lock (CR-094), then
+    /// numbers it from the invoice number and freezes its terms in the snapshot (FR-94, FR-100).
     pub async fn pack(&self, ctx: &WriteCtx, body: DoCreate) -> Result<DocRef, Error> {
-        let mut trade_ids = body.trade_ids;
+        let mut trade_ids = body.trade_ids.clone();
         if trade_ids.is_empty() {
             return Err(validation("trade_ids is empty"));
         }
@@ -216,20 +271,26 @@ impl<S: DoStore, C: Settings> DoIssuer<S, C> {
             return Err(validation("trade_ids has a duplicate"));
         }
         let format = self.format()?;
-        let invoice =
-            self.store.invoice_no(&trade_ids).await?.ok_or_else(|| {
-                Error::new(ErrorCode::BlockedDo, "DO has no linked invoice number")
-            })?;
+        let mut txn = self.store.open_pack(&trade_ids).await?;
+        let mut facts = txn.facts(&body.trade_ids, body.vault_id).await?;
+        set_request_collectors(&mut facts, &body);
+        evaluate(&body, &facts)?;
+        let invoice = txn
+            .invoice_no(&trade_ids)
+            .await?
+            .ok_or_else(|| Error::new(ErrorCode::BlockedDo, "DO has no linked invoice number"))?;
         let base = apply_format(&format, &invoice)?;
         let mut terms = Vec::with_capacity(trade_ids.len());
         for id in &trade_ids {
-            let t = self.store.trade_terms(*id).await?.ok_or_else(|| {
+            let t = txn.trade_terms(*id).await?.ok_or_else(|| {
                 Error::new(ErrorCode::NotFound, format!("trade {} not found", id.get()))
             })?;
             terms.push((*id, t));
         }
         let snapshot = snapshot(body.vault_id, &invoice, &terms);
-        self.check_free(&base).await?;
+        if txn.number_state(&base).await?.is_some() {
+            return Err(used(&base));
+        }
         let new = NewDo {
             vault_id: body.vault_id,
             trade_ids,
@@ -238,7 +299,7 @@ impl<S: DoStore, C: Settings> DoIssuer<S, C> {
             snapshot,
             collector: body.authority_letter,
         };
-        self.store.insert_do(ctx, new).await
+        txn.insert(ctx, new).await
     }
 
     /// Edits a DO: burns its number and gives the next `-Rk` suffix; the snapshot is copied (FR-99).
@@ -319,10 +380,7 @@ impl<S: DoStore, C: Settings> DoIssuer<S, C> {
     /// `SeriesConflict` if the number is already issued or burned.
     async fn check_free(&self, number: &str) -> Result<(), Error> {
         match self.store.number_state(number).await? {
-            Some(_) => Err(Error::new(
-                ErrorCode::SeriesConflict,
-                format!("DO number {number} is already used"),
-            )),
+            Some(_) => Err(used(number)),
             None => Ok(()),
         }
     }
@@ -330,6 +388,14 @@ impl<S: DoStore, C: Settings> DoIssuer<S, C> {
 
 fn validation(detail: &'static str) -> Error {
     Error::new(ErrorCode::Validation, detail)
+}
+
+/// `SeriesConflict`: the number is already issued or burned.
+fn used(number: &str) -> Error {
+    Error::new(
+        ErrorCode::SeriesConflict,
+        format!("DO number {number} is already used"),
+    )
 }
 
 /// Applies a format to an invoice number: `{inv_no}` trailing digits, `{inv}` whole, rest literal.

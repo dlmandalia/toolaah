@@ -307,6 +307,37 @@ async fn docs_do_cr087_warning_then_pack_error_is_the_problem() -> TestResult {
     Ok(())
 }
 
+/// CR-094: `pack` re-runs the checks under the trade lock, so its `BLOCKED_DO` is answered like
+/// one from `checks`, and the preview's warning is dropped.
+#[tokio::test]
+async fn docs_do_cr094_warning_then_pack_blocked_is_the_problem() -> TestResult {
+    let mut dos = MockDoService::new();
+    dos.expect_checks()
+        .times(1)
+        .returning(|_| Ok(Some(amount_warning())));
+    dos.expect_pack().times(1).returning(|_, _| {
+        let mut err = Error::new(ErrorCode::BlockedDo, "DO check failed");
+        err.fields
+            .push(FieldErr::new("invoice.bars", "invoice_bars_mismatch"));
+        Err(err)
+    });
+    dos.expect_approve().times(0);
+    let app = serve(no_file(), dos);
+
+    let reply = send(&app, "POST", "/dos", WA, &create_body()?).await?;
+
+    let body = assert_problem(&reply, 422, "BLOCKED_DO", 2006)?;
+    assert_eq!(
+        fields(&body),
+        vec![(
+            "invoice.bars".to_owned(),
+            "invoice_bars_mismatch".to_owned()
+        )]
+    );
+    assert!(body.get("warning").is_none(), "{body}");
+    Ok(())
+}
+
 #[test]
 fn docs_do_cr087_warning_log_line() {
     let line = r#do::warning_log_line(DocId::new(41), &amount_warning());

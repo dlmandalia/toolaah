@@ -2,7 +2,7 @@ use async_trait::async_trait;
 use toolaah_ports::{DoCreate, DoService, DoWarning, DocRef, Error, ErrorCode, WriteCtx};
 use toolaah_types::{DocId, Version};
 
-use crate::{Issuer, VAULT, block_on, ctx, t, world};
+use crate::{Issuer, block_on, body, ctx, t, world};
 
 /// Test-only port adapter: what the integrator's `impl DoService` does for `pack`.
 struct Port {
@@ -32,19 +32,21 @@ fn issue_implements_port_against_mock() {
     let port = Port { issuer };
     let svc: &dyn DoService = &port;
 
-    let body = DoCreate::new(vec![t(2), t(1)], VAULT);
-    block_on(svc.checks(&body)).unwrap();
-    let r = block_on(svc.pack(&ctx(), body)).unwrap();
+    let req = body(vec![t(2), t(1)]);
+    block_on(svc.checks(&req)).unwrap();
+    let r = block_on(svc.pack(&ctx(), req)).unwrap();
     assert_eq!(r.version, Version::INITIAL);
     assert_eq!(store.doc(r.id).number, "77");
     assert_eq!(
         store.calls(),
         [
+            "open_pack",
+            "facts",
             "invoice_no",
             "trade_terms",
             "trade_terms",
             "number_state",
-            "insert_do"
+            "insert"
         ]
     );
     assert_eq!(store.writes(), 1);

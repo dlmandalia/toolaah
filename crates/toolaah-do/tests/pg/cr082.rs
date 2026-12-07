@@ -47,6 +47,21 @@ fn body(trades: &[i64]) -> DoCreate {
     )
 }
 
+/// [`body`] with a matching collector and authority letter, so rule 9 passes in pack (CR-094).
+fn pack_body(trades: &[i64]) -> DoCreate {
+    body(trades).with_collector(
+        Some(Collector::new(
+            " ramesh kumar ".to_owned(),
+            AadhaarLast4::parse("0912").unwrap(),
+        )),
+        Some(AuthorityLetter::new(
+            "Ramesh  Kumar".to_owned(),
+            AadhaarLast4::parse("0912").unwrap(),
+            "AL-1".to_owned(),
+        )),
+    )
+}
+
 fn service(db: &TestDb, issuer: i64) -> Arc<dyn DoService> {
     Arc::new(PgDoService::new(
         db.pool.clone(),
@@ -103,7 +118,10 @@ async fn cr082_link_happy_path() {
     };
     // Checks pass rules 6 (linked), 7 (bars) and 8 (totals); rule 9 has no collectors on main.
     assert_eq!(rule(&checks(&db, &[t]).await), COLLECTOR_MISMATCH);
-    let r = service(&db, issuer).pack(&ctx(), body(&[t])).await.unwrap();
+    let r = service(&db, issuer)
+        .pack(&ctx(), pack_body(&[t]))
+        .await
+        .unwrap();
     assert_eq!(r.version, Version::INITIAL);
     assert_eq!(db.invoice_link(inv).await, (Some(r.id.get()), 3));
     assert_eq!(db.counts().await, (1, 1, 1));
@@ -113,7 +131,8 @@ async fn cr082_link_happy_path() {
         .await
         .unwrap();
     assert_eq!(number, "77");
-    assert_eq!(db.alerts().await, (0, 0, 0));
+    // CR-094: no alert; the one event is the pack's `do_packed`.
+    assert_eq!(db.alerts().await, (0, 1, 0));
     db.drop_schema().await;
 }
 
@@ -148,7 +167,8 @@ async fn cr082_no_invoice_blocks_and_writes_nothing() {
         (err.code, rule(&err)),
         (ErrorCode::BlockedDo, INVOICE_UNLINKED)
     );
-    assert_eq!(err.detail, "DO has no linked invoice");
+    // CR-094: pack blocks in its re-run of the checks, with the preview's error.
+    assert_eq!(err.detail, "DO check failed");
     let err = checks(&db, &[t]).await;
     assert_eq!(
         (err.code, rule(&err)),
@@ -240,24 +260,30 @@ async fn cr082_second_do_on_linked_invoice_is_conflict_with_one_alert() {
     let Some((db, issuer, t, inv)) = linked("cr082_conflict").await else {
         return;
     };
-    let first = service(&db, issuer).pack(&ctx(), body(&[t])).await.unwrap();
+    let first = service(&db, issuer)
+        .pack(&ctx(), pack_body(&[t]))
+        .await
+        .unwrap();
     let linked_row = db.invoice_link(inv).await;
     let before = db.snapshot().await;
 
     // Through the service: invoice_no sees the link, before any write.
     let err = service(&db, issuer)
-        .pack(&ctx(), body(&[t]))
+        .pack(&ctx(), pack_body(&[t]))
         .await
         .unwrap_err();
     assert_conflict(&err);
     assert_eq!(db.snapshot().await, before);
     assert_eq!(db.invoice_link(inv).await, linked_row);
-    assert_eq!(db.alerts().await, (1, 1, 1));
-    let (after, object): (String, String) =
-        sqlx::query_as("SELECT after::text, object_type || ':' || object_id FROM event")
-            .fetch_one(&db.pool)
-            .await
-            .unwrap();
+    // CR-094: the first pack's `do_packed` event is the other event row.
+    assert_eq!(db.alerts().await, (1, 2, 1));
+    let (after, object): (String, String) = sqlx::query_as(
+        "SELECT after::text, object_type || ':' || object_id FROM event \
+         WHERE action = 'do_invoice_conflict'",
+    )
+    .fetch_one(&db.pool)
+    .await
+    .unwrap();
     assert_eq!(object, format!("invoice:{inv}"));
     let want = format!(
         r#"{{"kind": "do_invoice_conflict", "invoice_id": {inv}, "invoice_no": "{INVOICE_NO}", "linked_do_id": {}, "trade_ids": [{t}]}}"#,
@@ -281,7 +307,7 @@ async fn cr082_second_do_on_linked_invoice_is_conflict_with_one_alert() {
     assert_conflict(&err);
     assert_eq!(db.snapshot().await, before);
     assert_eq!(db.invoice_link(inv).await, linked_row);
-    assert_eq!(db.alerts().await, (2, 2, 2));
+    assert_eq!(db.alerts().await, (2, 3, 2));
     db.drop_schema().await;
 }
 
@@ -310,7 +336,10 @@ async fn cr082_second_current_same_do_id_is_23505() {
     let Some((db, issuer, t, _inv)) = linked("cr082_23505").await else {
         return;
     };
-    let r = service(&db, issuer).pack(&ctx(), body(&[t])).await.unwrap();
+    let r = service(&db, issuer)
+        .pack(&ctx(), pack_body(&[t]))
+        .await
+        .unwrap();
     let party = db.seed_party().await;
     let id = db.seed_received_invoice("GST/26-27/80", party, "{}").await;
     sqlx::query("UPDATE invoice SET do_id = $2, version = version + 1 WHERE id = $1")
@@ -340,7 +369,10 @@ async fn cr082_idempotent_stamp_same_do() {
     let Some((db, issuer, t, inv)) = linked("cr082_idem").await else {
         return;
     };
-    let r = service(&db, issuer).pack(&ctx(), body(&[t])).await.unwrap();
+    let r = service(&db, issuer)
+        .pack(&ctx(), pack_body(&[t]))
+        .await
+        .unwrap();
     let n = sqlx::query(INVOICE_STAMP_SQL)
         .bind(inv)
         .bind(r.id.get())
@@ -393,7 +425,10 @@ async fn cr082_supersede_inherits_do_id() {
     let Some((db, issuer, t, old)) = linked("cr082_supersede").await else {
         return;
     };
-    let r = service(&db, issuer).pack(&ctx(), body(&[t])).await.unwrap();
+    let r = service(&db, issuer)
+        .pack(&ctx(), pack_body(&[t]))
+        .await
+        .unwrap();
     let party: i64 = sqlx::query_scalar("SELECT party_id FROM invoice WHERE id = $1")
         .bind(old)
         .fetch_one(&db.pool)
@@ -447,7 +482,10 @@ async fn cr082_rk_reissue_never_relinks() {
     let Some((db, issuer, t, inv)) = linked("cr082_rk").await else {
         return;
     };
-    let r = service(&db, issuer).pack(&ctx(), body(&[t])).await.unwrap();
+    let r = service(&db, issuer)
+        .pack(&ctx(), pack_body(&[t]))
+        .await
+        .unwrap();
     let before = db.invoice_link(inv).await;
     let s = store(&db, FakeSettings::new(Some(issuer)));
     let r2 = s

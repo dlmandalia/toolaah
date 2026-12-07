@@ -4,10 +4,13 @@
 //! rounded half-up to paise as `(w_e4 x rate + 5000) / 10000`, summed over the trades; `None` when
 //! a trade with allotted bars has no premium or no MCX (CR-087). The invoice carries
 //! `payload.net_paise`.
+//!
+//! [`read`] holds the one copy of every facts query, on one connection: the preview runs it on a
+//! pool connection, pack on its txn after the trade lock (CR-094).
 
 use std::collections::BTreeMap;
 
-use sqlx::PgPool;
+use sqlx::{PgConnection, PgPool};
 use toolaah_ports::{Error, ErrorCode};
 use toolaah_types::{BarId, IssuerId, Money, PartyId, Qty, TradeId, VaultId};
 
@@ -47,104 +50,113 @@ impl PgDoFactsLookup {
 
 impl DoFactsLookup for PgDoFactsLookup {
     async fn facts(&self, trade_ids: &[TradeId], _vault_id: VaultId) -> Result<DoFacts, Error> {
-        let ids: Vec<i64> = trade_ids.iter().map(|t| t.get()).collect();
-        let rows: Vec<(i64, bool, i64)> = sqlx::query_as(
-            "SELECT id, price_state = 'OPEN_PRICED', counterparty_id FROM trade \
-             WHERE id = ANY($1) AND NOT void ORDER BY id",
-        )
-        .bind(ids.as_slice())
-        .fetch_all(&self.pool)
-        .await
-        .map_err(map)?;
-        let trades = rows
-            .into_iter()
-            .map(|(id, fixed, party)| {
-                TradeFacts::new(
-                    TradeId::new(id),
-                    fixed,
-                    TRADE_ISSUER_SENTINEL,
-                    PartyId::new(party),
-                    LOGISTICS_FIRM_SENTINEL,
-                )
-            })
-            .collect();
-        let bars: Vec<AllottedBar> = sqlx::query_as(
-            "SELECT b.id, b.weight, b.bar_no FROM allocation a JOIN bar b ON b.id = a.bar_id \
-             WHERE a.trade_id = ANY($1) AND a.state <> 'REVERSED' ORDER BY b.id",
-        )
-        .bind(ids.as_slice())
-        .fetch_all(&self.pool)
-        .await
-        .map_err(map)?;
-        let allotment = if bars.is_empty() {
-            None
-        } else {
-            let mut qty = Qty::from_e4(0);
-            for (_, weight, _) in &bars {
-                qty = qty
-                    .checked_add(Qty::from_e4(*weight))
-                    .map_err(|_| Error::new(ErrorCode::Internal, "allotted weight overflow"))?;
-            }
-            let bar_ids = bars.iter().map(|(id, _, _)| BarId::new(*id)).collect();
-            let rated: Vec<RatedBar> = sqlx::query_as(
-                "SELECT a.trade_id, t.premium_paise, t.mcx_paise, b.weight FROM allocation a \
-                 JOIN bar b ON b.id = a.bar_id JOIN trade t ON t.id = a.trade_id \
-                 WHERE a.trade_id = ANY($1) AND a.state <> 'REVERSED'",
-            )
-            .bind(ids.as_slice())
-            .fetch_all(&self.pool)
-            .await
-            .map_err(map)?;
-            Some(Allotment::new(bar_ids, qty, allotted_amount(&rated)?))
-        };
-        let invoice = match link::resolve(&self.pool, &link::distinct_ids(trade_ids)).await? {
-            Link::Unlinked => None,
-            Link::Ambiguous => return Err(ambiguous()),
-            Link::Linked(id) => Some(self.linked(id, &bars).await?),
-        };
-        // The collector facts are the request's; `DoChecks::checks` sets them (CR-086).
-        Ok(DoFacts::new(trades, allotment, invoice, None, None))
+        let mut conn = self.pool.acquire().await.map_err(map)?;
+        read(&mut conn, trade_ids).await
     }
 }
 
-impl PgDoFactsLookup {
-    /// The linked invoice: its number, its `invoice_bar` rows mapped to allotted bars, the sum of
-    /// their weights and `payload.net_paise`.
-    async fn linked(&self, id: i64, allotted: &[AllottedBar]) -> Result<LinkedInvoice, Error> {
-        let (invoice_no, net): (String, Option<String>) =
-            sqlx::query_as("SELECT invoice_no, payload ->> 'net_paise' FROM invoice WHERE id = $1")
-                .bind(id)
-                .fetch_one(&self.pool)
-                .await
-                .map_err(map)?;
-        let rows: Vec<(String, i64)> = sqlx::query_as(
-            "SELECT bar_no, weight_e4 FROM invoice_bar WHERE invoice_id = $1 ORDER BY bar_no",
-        )
-        .bind(id)
-        .fetch_all(&self.pool)
-        .await
-        .map_err(map)?;
+/// The DO check facts for `trade_ids` on `conn` (a pool connection or the pack txn). Plain
+/// `SELECT`s only: no row locks.
+pub(super) async fn read(conn: &mut PgConnection, trade_ids: &[TradeId]) -> Result<DoFacts, Error> {
+    let ids: Vec<i64> = trade_ids.iter().map(|t| t.get()).collect();
+    let rows: Vec<(i64, bool, i64)> = sqlx::query_as(
+        "SELECT id, price_state = 'OPEN_PRICED', counterparty_id FROM trade \
+         WHERE id = ANY($1) AND NOT void ORDER BY id",
+    )
+    .bind(ids.as_slice())
+    .fetch_all(&mut *conn)
+    .await
+    .map_err(map)?;
+    let trades = rows
+        .into_iter()
+        .map(|(id, fixed, party)| {
+            TradeFacts::new(
+                TradeId::new(id),
+                fixed,
+                TRADE_ISSUER_SENTINEL,
+                PartyId::new(party),
+                LOGISTICS_FIRM_SENTINEL,
+            )
+        })
+        .collect();
+    let bars: Vec<AllottedBar> = sqlx::query_as(
+        "SELECT b.id, b.weight, b.bar_no FROM allocation a JOIN bar b ON b.id = a.bar_id \
+         WHERE a.trade_id = ANY($1) AND a.state <> 'REVERSED' ORDER BY b.id",
+    )
+    .bind(ids.as_slice())
+    .fetch_all(&mut *conn)
+    .await
+    .map_err(map)?;
+    let allotment = if bars.is_empty() {
+        None
+    } else {
         let mut qty = Qty::from_e4(0);
-        for (_, weight) in &rows {
+        for (_, weight, _) in &bars {
             qty = qty
                 .checked_add(Qty::from_e4(*weight))
-                .map_err(|_| Error::new(ErrorCode::Internal, "invoice bar weight overflow"))?;
+                .map_err(|_| Error::new(ErrorCode::Internal, "allotted weight overflow"))?;
         }
-        let amount = net
-            .and_then(|n| n.parse::<i64>().ok())
-            .map(Money::from_paise)
-            .ok_or_else(|| {
-                Error::new(
-                    ErrorCode::Internal,
-                    "invoice payload net_paise is not an integer",
-                )
-            })?;
-        Ok(LinkedInvoice::new(
-            invoice_no,
-            match_bars(&rows, allotted),
-            Totals::new(qty, amount),
-        ))
+        let bar_ids = bars.iter().map(|(id, _, _)| BarId::new(*id)).collect();
+        let rated: Vec<RatedBar> = sqlx::query_as(
+            "SELECT a.trade_id, t.premium_paise, t.mcx_paise, b.weight FROM allocation a \
+             JOIN bar b ON b.id = a.bar_id JOIN trade t ON t.id = a.trade_id \
+             WHERE a.trade_id = ANY($1) AND a.state <> 'REVERSED'",
+        )
+        .bind(ids.as_slice())
+        .fetch_all(&mut *conn)
+        .await
+        .map_err(map)?;
+        Some(Allotment::new(bar_ids, qty, allotted_amount(&rated)?))
+    };
+    let invoice = match link::resolve(&mut *conn, &link::distinct_ids(trade_ids)).await? {
+        Link::Unlinked => None,
+        Link::Ambiguous => return Err(ambiguous()),
+        Link::Linked(id) => Some(linked(conn, id, &bars).await?),
+    };
+    // The collector facts are the request's; `set_request_collectors` sets them (CR-086).
+    Ok(DoFacts::new(trades, allotment, invoice, None, None))
+}
+
+/// The linked invoice: its number, its `invoice_bar` rows mapped to allotted bars, the sum of
+/// their weights and `payload.net_paise`.
+async fn linked(
+    conn: &mut PgConnection,
+    id: i64,
+    allotted: &[AllottedBar],
+) -> Result<LinkedInvoice, Error> {
+    let (invoice_no, net): (String, Option<String>) =
+        sqlx::query_as("SELECT invoice_no, payload ->> 'net_paise' FROM invoice WHERE id = $1")
+            .bind(id)
+            .fetch_one(&mut *conn)
+            .await
+            .map_err(map)?;
+    let rows: Vec<(String, i64)> = sqlx::query_as(
+        "SELECT bar_no, weight_e4 FROM invoice_bar WHERE invoice_id = $1 ORDER BY bar_no",
+    )
+    .bind(id)
+    .fetch_all(&mut *conn)
+    .await
+    .map_err(map)?;
+    let mut qty = Qty::from_e4(0);
+    for (_, weight) in &rows {
+        qty = qty
+            .checked_add(Qty::from_e4(*weight))
+            .map_err(|_| Error::new(ErrorCode::Internal, "invoice bar weight overflow"))?;
     }
+    let amount = net
+        .and_then(|n| n.parse::<i64>().ok())
+        .map(Money::from_paise)
+        .ok_or_else(|| {
+            Error::new(
+                ErrorCode::Internal,
+                "invoice payload net_paise is not an integer",
+            )
+        })?;
+    Ok(LinkedInvoice::new(
+        invoice_no,
+        match_bars(&rows, allotted),
+        Totals::new(qty, amount),
+    ))
 }
 
 /// The allotted amount: per trade, `(sum of weight_e4 x (premium + mcx) + 5000) / 10000` (half-up

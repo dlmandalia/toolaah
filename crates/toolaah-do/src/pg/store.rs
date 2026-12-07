@@ -1,29 +1,50 @@
 //! `PgDoStore`: `DoStore` over the pool; one txn per write (see the module doc for the lock order).
+//! `PgPack` is its pack txn (CR-094).
 
 use std::sync::Arc;
 
-use sqlx::{PgPool, Postgres, Transaction};
+use sqlx::{PgConnection, PgExecutor, PgPool, Postgres, Transaction};
 use toolaah_ports::{
-    AadhaarLast4, Clock, Db, DocRef, Error, ErrorCode, Ledger, Settings, WriteCtx,
+    AadhaarLast4, Clock, Db, DocRef, Error, ErrorCode, Ledger, NewEvent, Settings, Tx, WriteCtx,
 };
-use toolaah_types::{DocId, TradeId, Version};
+use toolaah_types::{DocId, TradeId, VaultId, Version};
 
-use super::error::{ambiguous, is_live_do_unique, map, unlinked};
+use super::error::{DO_PACKED, DO_REISSUED, ambiguous, is_live_do_unique, map, unlinked};
+use super::facts;
+use super::ledger_tx::LedgerTx;
 use super::link::{
     self, Alert, DO_NUMBER_INSERT_SQL, DOC_INSERT_SQL, DOC_VERSION_INSERT_SQL, INVOICE_LOCK_SQL,
     INVOICE_READ_SQL, INVOICE_STAMP_SQL, Link, TRADE_LOCK_SQL,
 };
 use super::series;
-use crate::issue::{DoCollector, DoStore, IssuedDo, NewDo, NumberState, Reissue, TradeTerms};
+use crate::checks::DoFacts;
+use crate::issue::{
+    DoCollector, DoStore, IssuedDo, NewDo, NumberState, PackTxn, Reissue, TradeTerms,
+};
 
 /// `asset_chunk.bytes` limit; the snapshot is stored as one chunk (sql/0004).
 const MAX_SNAPSHOT_BYTES: usize = 65536;
+
+/// A trade's rates, formula (pricing type) and tax config as text (FR-94). Plain read, no lock.
+const TRADE_TERMS_SQL: &str = "SELECT jsonb_build_object('premium_paise', premium_paise, 'mcx_paise', mcx_paise, 'gst_incl_price_paise', gst_incl_price_paise, 'spot_usd_oz_e4', spot_usd_oz_e4, 'spot_prem_usd_oz_e4', spot_prem_usd_oz_e4, 'fx_usd_inr_e4', fx_usd_inr_e4, 'duty_inr_per_unit_paise', duty_inr_per_unit_paise)::text, pricing_type, tax_profile::text FROM trade WHERE id = $1 AND NOT void";
+
+/// State of one `(n, rev)` in a series. Plain read, no lock.
+const NUMBER_STATE_SQL: &str =
+    "SELECT state FROM do_number WHERE series_id = $1 AND n = $2 AND rev = $3";
+
+/// The `do_packed` event payload (CR-094), built in SQL like the conflict alert's (this crate has
+/// no JSON library). Reads no table.
+const PACKED_PAYLOAD_SQL: &str = "SELECT jsonb_build_object('kind', $1::text, 'doc_id', $2::bigint, 'number', $3::text, 'invoice_id', $4::bigint, 'trade_ids', to_jsonb($5::bigint[]))::text";
+
+/// The `do_reissued` event payload (CR-094), built in SQL. Reads no table.
+const REISSUED_PAYLOAD_SQL: &str = "SELECT jsonb_build_object('kind', $1::text, 'doc_id', $2::bigint, 'number', $3::text, 'burned', $4::text)::text";
 
 /// The DO's one collector row (sql/0222; CR-086), after the stamp. Locks only its own new row and
 /// the `doc` row this txn created, so it is not in `PACK_LOCK_SEQUENCE`.
 const DO_COLLECTOR_INSERT_SQL: &str = "INSERT INTO do_collector (doc_id, collector_name, aadhaar_last4, letter_ref) VALUES ($1, $2, $3, $4)";
 
 /// `DoStore` over Postgres.
+#[derive(Clone)]
 pub struct PgDoStore {
     pool: PgPool,
     settings: Arc<dyn Settings>,
@@ -117,9 +138,110 @@ impl PgDoStore {
         tx.commit().await.map_err(map)
     }
 
-    /// The pack txn body (module doc, F8): trade FOR UPDATE, doc, doc_version, resolve and lock the
-    /// invoice and re-resolve under the lock, series, do_number, the `do_id` stamp, then the
-    /// `do_collector` row when `new.collector` is set. Returns the doc id; the caller commits.
+    /// BEGIN as [`Self::begin`], then `trade FOR UPDATE` on `ids` (ascending, distinct): pack step 1.
+    async fn begin_locked(&self, ids: &[i64]) -> Result<Transaction<'static, Postgres>, Error> {
+        let mut tx = self.begin().await?;
+        sqlx::query(TRADE_LOCK_SQL)
+            .bind(ids)
+            .execute(&mut *tx)
+            .await
+            .map_err(map)?;
+        Ok(tx)
+    }
+
+    /// The number, series issuer and FY of `new`; `VALIDATION` for a bad number or an oversized
+    /// snapshot. Writes nothing.
+    fn prepare(&self, new: &NewDo) -> Result<((i32, i16), i64, String), Error> {
+        let number = series::parse_number(&new.number)?;
+        if new.snapshot.len() > MAX_SNAPSHOT_BYTES {
+            return Err(Error::new(
+                ErrorCode::Validation,
+                "DO snapshot is over 65536 bytes",
+            ));
+        }
+        let (issuer, fy) = self.series_key()?;
+        Ok((number, issuer, fy))
+    }
+
+    /// The pack writes on `tx`, whose trades are locked: the snapshot asset in its own committed
+    /// txn first (before any doc row), then [`Self::pack`]. Returns the txn, still open, with the
+    /// doc and invoice ids. On a link conflict the txn is rolled back and then the alert written.
+    async fn write(
+        &self,
+        mut tx: Transaction<'static, Postgres>,
+        ids: &[i64],
+        new: &NewDo,
+    ) -> Result<(Transaction<'static, Postgres>, i64, i64), Error> {
+        let (number, issuer, fy) = self.prepare(new)?;
+        self.put_asset(&new.snapshot).await?;
+        match self.pack(&mut tx, issuer, &fy, number, ids, new).await {
+            Ok((doc_id, invoice_id)) => Ok((tx, doc_id, invoice_id)),
+            Err(Stop::Fail(e)) => Err(e),
+            Err(Stop::Conflict(invoice_id)) => {
+                tx.rollback().await.map_err(map)?;
+                Err(self.alert().conflict(invoice_id, ids).await)
+            }
+        }
+    }
+
+    /// Appends one `action` event on doc `doc_id` at `version`, carrying `ctx`, through
+    /// `Ledger::append` on `tx`, then commits `tx` (CR-094). The append is the txn's last statement,
+    /// so `ledger_head` is its last lock.
+    async fn append(
+        &self,
+        tx: Transaction<'static, Postgres>,
+        ctx: &WriteCtx,
+        action: &'static str,
+        doc_id: i64,
+        version: Version,
+        after: String,
+    ) -> Result<(), Error> {
+        let mut event = NewEvent::new(
+            self.clock.now_utc(),
+            ctx.actor.clone(),
+            ctx.source,
+            action,
+            "doc",
+            doc_id.to_string(),
+            version,
+        );
+        event.after = Some(after);
+        event.msg_id = ctx.msg_id.clone();
+        let mut tx: Box<dyn Tx> = Box::new(LedgerTx::new(tx));
+        self.ledger.append(&mut tx, event).await?;
+        tx.commit().await
+    }
+
+    /// Number state of `number` in the DO series, read on `conn`. Plain reads, no row locks.
+    async fn number_state_on(
+        &self,
+        conn: &mut PgConnection,
+        number: &str,
+    ) -> Result<Option<NumberState>, Error> {
+        let (n, rev) = series::parse_number(number)?;
+        let (issuer, fy) = self.series_key()?;
+        let Some(series_id) = series::find(&mut *conn, issuer, &fy).await? else {
+            return Ok(None);
+        };
+        let state: Option<String> = sqlx::query_scalar(NUMBER_STATE_SQL)
+            .bind(series_id)
+            .bind(n)
+            .bind(rev)
+            .fetch_optional(&mut *conn)
+            .await
+            .map_err(map)?;
+        match state.as_deref() {
+            None => Ok(None),
+            Some("ISSUED") => Ok(Some(NumberState::Issued)),
+            Some("BURNED") => Ok(Some(NumberState::Burned)),
+            Some(_) => Err(internal("unknown do_number state")),
+        }
+    }
+
+    /// The pack txn body after the trade lock (module doc, F8): doc, doc_version, resolve and lock
+    /// the invoice and re-resolve under the lock, series, do_number, the `do_id` stamp, then the
+    /// `do_collector` row when `new.collector` is set. Returns the doc and invoice ids; the caller
+    /// commits.
     async fn pack(
         &self,
         tx: &mut Transaction<'static, Postgres>,
@@ -128,12 +250,7 @@ impl PgDoStore {
         (n, rev): (i32, i16),
         ids: &[i64],
         new: &NewDo,
-    ) -> Result<i64, Stop> {
-        sqlx::query(TRADE_LOCK_SQL)
-            .bind(ids)
-            .execute(&mut **tx)
-            .await
-            .map_err(map)?;
+    ) -> Result<(i64, i64), Stop> {
         let doc_id: i64 = sqlx::query_scalar(DOC_INSERT_SQL)
             .bind(issuer)
             .bind(new.vault_id.get())
@@ -200,7 +317,7 @@ impl PgDoStore {
                 .await
                 .map_err(map)?;
         }
-        Ok(doc_id)
+        Ok((doc_id, invoice_id))
     }
 
     /// The DO's stored collector (CR-086), or `None` when it has none. Reads only; no row locks.
@@ -233,38 +350,135 @@ fn stale() -> Error {
     Error::new(ErrorCode::VersionStale, "DO version is stale")
 }
 
-impl DoStore for PgDoStore {
-    async fn trade_terms(&self, trade_id: TradeId) -> Result<Option<TradeTerms>, Error> {
-        let row: Option<(String, String, String)> = sqlx::query_as(
-            "SELECT jsonb_build_object('premium_paise', premium_paise, 'mcx_paise', mcx_paise, \
-             'gst_incl_price_paise', gst_incl_price_paise, 'spot_usd_oz_e4', spot_usd_oz_e4, \
-             'spot_prem_usd_oz_e4', spot_prem_usd_oz_e4, 'fx_usd_inr_e4', fx_usd_inr_e4, \
-             'duty_inr_per_unit_paise', duty_inr_per_unit_paise)::text, pricing_type, \
-             tax_profile::text FROM trade WHERE id = $1 AND NOT void",
-        )
+/// A trade's terms on `ex`; `None` for an unknown or void trade.
+async fn terms<'e>(
+    ex: impl PgExecutor<'e>,
+    trade_id: TradeId,
+) -> Result<Option<TradeTerms>, Error> {
+    let row: Option<(String, String, String)> = sqlx::query_as(TRADE_TERMS_SQL)
         .bind(trade_id.get())
-        .fetch_optional(&self.pool)
+        .fetch_optional(ex)
         .await
         .map_err(map)?;
-        Ok(row.map(|(rates, formula, tax_config)| TradeTerms {
-            rates,
-            formula,
-            tax_config,
-        }))
+    Ok(row.map(|(rates, formula, tax_config)| TradeTerms {
+        rates,
+        formula,
+        tax_config,
+    }))
+}
+
+/// The one current invoice of `ids` on `conn`: id, number and linked DO. `BLOCKED_DO` when
+/// unlinked or ambiguous. Plain reads, no row locks.
+async fn linked_invoice(
+    conn: &mut PgConnection,
+    ids: &[i64],
+) -> Result<(i64, String, Option<i64>), Error> {
+    let id = match link::resolve(&mut *conn, ids).await? {
+        Link::Unlinked => return Err(unlinked()),
+        Link::Ambiguous => return Err(ambiguous()),
+        Link::Linked(id) => id,
+    };
+    let (invoice_no, do_id): (String, Option<i64>) = sqlx::query_as(INVOICE_READ_SQL)
+        .bind(id)
+        .fetch_one(&mut *conn)
+        .await
+        .map_err(map)?;
+    Ok((id, invoice_no, do_id))
+}
+
+/// The pack txn over Postgres (CR-094): opened by `PgDoStore::open_pack` with the DO's trades
+/// locked. Every read runs on it; dropping it rolls back.
+pub struct PgPack {
+    store: PgDoStore,
+    /// `None` once rolled back for the conflict alert.
+    tx: Option<Transaction<'static, Postgres>>,
+    /// The locked trade ids, ascending and distinct.
+    ids: Vec<i64>,
+}
+
+impl PgPack {
+    fn conn(&mut self) -> Result<&mut PgConnection, Error> {
+        self.tx
+            .as_deref_mut()
+            .ok_or_else(|| internal("pack txn is closed"))
+    }
+}
+
+impl PackTxn for PgPack {
+    async fn facts(&mut self, trade_ids: &[TradeId], _vault_id: VaultId) -> Result<DoFacts, Error> {
+        facts::read(self.conn()?, trade_ids).await
+    }
+
+    /// An invoice already linked to another DO rolls the pack txn back, then writes the alert.
+    async fn invoice_no(&mut self, trade_ids: &[TradeId]) -> Result<Option<String>, Error> {
+        let ids = link::distinct_ids(trade_ids);
+        let (id, invoice_no, do_id) = linked_invoice(self.conn()?, &ids).await?;
+        if do_id.is_some() {
+            if let Some(tx) = self.tx.take() {
+                tx.rollback().await.map_err(map)?;
+            }
+            return Err(self.store.alert().conflict(id, &ids).await);
+        }
+        Ok(Some(invoice_no))
+    }
+
+    async fn trade_terms(&mut self, trade_id: TradeId) -> Result<Option<TradeTerms>, Error> {
+        terms(self.conn()?, trade_id).await
+    }
+
+    async fn number_state(&mut self, number: &str) -> Result<Option<NumberState>, Error> {
+        let conn = self
+            .tx
+            .as_deref_mut()
+            .ok_or_else(|| internal("pack txn is closed"))?;
+        self.store.number_state_on(conn, number).await
+    }
+
+    async fn insert(self, ctx: &WriteCtx, new: NewDo) -> Result<DocRef, Error> {
+        let PgPack { store, tx, ids } = self;
+        let tx = tx.ok_or_else(|| internal("pack txn is closed"))?;
+        if link::distinct_ids(&new.trade_ids) != ids {
+            return Err(internal("DO trades are not the locked trades"));
+        }
+        let (mut tx, doc_id, invoice_id) = store.write(tx, &ids, &new).await?;
+        let after: String = sqlx::query_scalar(PACKED_PAYLOAD_SQL)
+            .bind(DO_PACKED)
+            .bind(doc_id)
+            .bind(&new.number)
+            .bind(invoice_id)
+            .bind(&ids)
+            .fetch_one(&mut *tx)
+            .await
+            .map_err(map)?;
+        store
+            .append(tx, ctx, DO_PACKED, doc_id, Version::INITIAL, after)
+            .await?;
+        Ok(DocRef::new(DocId::new(doc_id), Version::INITIAL))
+    }
+}
+
+impl DoStore for PgDoStore {
+    type Pack = PgPack;
+
+    async fn open_pack(&self, trade_ids: &[TradeId]) -> Result<PgPack, Error> {
+        let ids = link::distinct_ids(trade_ids);
+        let tx = self.begin_locked(&ids).await?;
+        Ok(PgPack {
+            store: self.clone(),
+            tx: Some(tx),
+            ids,
+        })
+    }
+
+    async fn trade_terms(&self, trade_id: TradeId) -> Result<Option<TradeTerms>, Error> {
+        terms(&self.pool, trade_id).await
     }
 
     async fn invoice_no(&self, trade_ids: &[TradeId]) -> Result<Option<String>, Error> {
         let ids = link::distinct_ids(trade_ids);
-        let id = match link::resolve(&self.pool, &ids).await? {
-            Link::Unlinked => return Err(unlinked()),
-            Link::Ambiguous => return Err(ambiguous()),
-            Link::Linked(id) => id,
-        };
-        let (invoice_no, do_id): (String, Option<i64>) = sqlx::query_as(INVOICE_READ_SQL)
-            .bind(id)
-            .fetch_one(&self.pool)
-            .await
-            .map_err(map)?;
+        let mut conn = self.pool.acquire().await.map_err(map)?;
+        let (id, invoice_no, do_id) = linked_invoice(&mut conn, &ids).await?;
+        drop(conn);
         if do_id.is_some() {
             return Err(self.alert().conflict(id, &ids).await);
         }
@@ -272,26 +486,8 @@ impl DoStore for PgDoStore {
     }
 
     async fn number_state(&self, number: &str) -> Result<Option<NumberState>, Error> {
-        let (n, rev) = series::parse_number(number)?;
-        let (issuer, fy) = self.series_key()?;
-        let Some(series_id) = series::find(&self.pool, issuer, &fy).await? else {
-            return Ok(None);
-        };
-        let state: Option<String> = sqlx::query_scalar(
-            "SELECT state FROM do_number WHERE series_id = $1 AND n = $2 AND rev = $3",
-        )
-        .bind(series_id)
-        .bind(n)
-        .bind(rev)
-        .fetch_optional(&self.pool)
-        .await
-        .map_err(map)?;
-        match state.as_deref() {
-            None => Ok(None),
-            Some("ISSUED") => Ok(Some(NumberState::Issued)),
-            Some("BURNED") => Ok(Some(NumberState::Burned)),
-            Some(_) => Err(internal("unknown do_number state")),
-        }
+        let mut conn = self.pool.acquire().await.map_err(map)?;
+        self.number_state_on(&mut conn, number).await
     }
 
     async fn current_do(&self, id: DocId) -> Result<Option<IssuedDo>, Error> {
@@ -336,32 +532,15 @@ impl DoStore for PgDoStore {
     }
 
     async fn insert_do(&self, _ctx: &WriteCtx, new: NewDo) -> Result<DocRef, Error> {
-        let (n, rev) = series::parse_number(&new.number)?;
-        if new.snapshot.len() > MAX_SNAPSHOT_BYTES {
-            return Err(Error::new(
-                ErrorCode::Validation,
-                "DO snapshot is over 65536 bytes",
-            ));
-        }
-        let (issuer, fy) = self.series_key()?;
-        self.put_asset(&new.snapshot).await?;
-
+        self.prepare(&new)?;
         let ids = link::distinct_ids(&new.trade_ids);
-        let mut tx = self.begin().await?;
-        match self.pack(&mut tx, issuer, &fy, (n, rev), &ids, &new).await {
-            Ok(doc_id) => {
-                tx.commit().await.map_err(map)?;
-                Ok(DocRef::new(DocId::new(doc_id), Version::INITIAL))
-            }
-            Err(Stop::Fail(e)) => Err(e),
-            Err(Stop::Conflict(invoice_id)) => {
-                tx.rollback().await.map_err(map)?;
-                Err(self.alert().conflict(invoice_id, &ids).await)
-            }
-        }
+        let tx = self.begin_locked(&ids).await?;
+        let (tx, doc_id, _) = self.write(tx, &ids, &new).await?;
+        tx.commit().await.map_err(map)?;
+        Ok(DocRef::new(DocId::new(doc_id), Version::INITIAL))
     }
 
-    async fn reissue_do(&self, _ctx: &WriteCtx, re: Reissue) -> Result<DocRef, Error> {
+    async fn reissue_do(&self, ctx: &WriteCtx, re: Reissue) -> Result<DocRef, Error> {
         let (burned_n, burned_rev) = series::parse_number(&re.burned)?;
         let (n, rev) = series::parse_number(&re.number)?;
         let (issuer, fy) = self.series_key()?;
@@ -463,7 +642,16 @@ impl DoStore for PgDoStore {
         .execute(&mut *tx)
         .await
         .map_err(map)?;
-        tx.commit().await.map_err(map)?;
+        let after: String = sqlx::query_scalar(REISSUED_PAYLOAD_SQL)
+            .bind(DO_REISSUED)
+            .bind(id)
+            .bind(&re.number)
+            .bind(&re.burned)
+            .fetch_one(&mut *tx)
+            .await
+            .map_err(map)?;
+        self.append(tx, ctx, DO_REISSUED, id, Version::new(next), after)
+            .await?;
         Ok(DocRef::new(re.doc.id, Version::new(next)))
     }
 }
