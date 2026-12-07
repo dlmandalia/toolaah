@@ -48,8 +48,9 @@ use toolaah_clock::{Clock, Mono};
 use toolaah_db::db::{DbConfig, PgDb};
 use toolaah_ports::{Db, Error, ErrorCode, Tx};
 
-// No M03 `Idem` impl is wired yet (only the in-memory `MemStore` exists; U2.00q #617, see
-// evidence/U2.00z/remaining.md); linked here until then (CR-039).
+// No M03 `Idem` impl is wired yet (only the in-memory `MemStore` exists, never the prod `Idem`;
+// a Postgres `ClaimStore` needs a new CR, see evidence/U2.00q/remaining.md); linked here until then
+// (CR-039).
 use toolaah_idem as _;
 
 use crate::state::{

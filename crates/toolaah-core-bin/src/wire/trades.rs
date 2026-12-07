@@ -6,8 +6,9 @@
 //! snapshot (no I/O at wire time) and `Tax` is the M08 `TaxCalc`. `PartyService` is the U2.00a
 //! `PgPartyService` on the `PgDb` reads pool (`PgDb` exposes no writes pool, evidence/U2.00z/
 //! defects.md D1), set only when `Deps.pg` is present. Still unset (mock in test, exit 4 in prod;
-//! evidence/U2.00z/remaining.md): `TradeService` (needs an `Idem` impl, U2.00q #617) and `Pricing`
-//! (no port impl, U2.00q #617).
+//! evidence/U2.00q/remaining.md): `TradeService` (`PgTrade::new` needs an `Idem`, and main has no
+//! Postgres `ClaimStore`; the in-memory `MemStore` is never the prod `Idem`; owner: new CR, a
+//! Postgres `ClaimStore` in `toolaah-idem`) and `Pricing` (M07 exports no port impl).
 
 use std::sync::Arc;
 
