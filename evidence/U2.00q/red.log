@@ -1,0 +1,137 @@
+# U2.00q red run: new tests against the unwired base (wire files and workers not yet changed)
+date: 2026-12-07T01:12:34Z
+checkout: 314ed1bb (factory/306-u2-00q-w2-integrator) + uncommitted tests
+db: compose.test.yml profile db, 127.0.0.1:55432 (TOOLAAH_TEST_DB_URL=postgres://postgres@127.0.0.1:55432/toolaah_test, PGPASSWORD=<pg_super_password>)
+
+$ cargo nextest run -p toolaah-core-bin --features postgres --test pg_slots --test pg_boot --test e2e --no-fail-fast
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.26s
+────────────
+ Nextest run ID a64462a3-e049-4e10-a58c-1fd9698fd45e with nextest profile: default
+    Starting 7 tests across 3 binaries
+        FAIL [   0.019s] (1/7) toolaah-core-bin::pg_slots pg_slots_set_with_no_io
+  stdout ───
+
+    running 1 test
+    test pg_slots_set_with_no_io ... FAILED
+
+    failures:
+
+    failures:
+        pg_slots_set_with_no_io
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'pg_slots_set_with_no_io' (834789) panicked at crates/toolaah-core-bin/tests/pg_slots.rs:47:5:
+    StockService
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        PASS [   0.021s] (2/7) toolaah-core-bin::pg_slots no_handle_leaves_u2_00q_slots_unset
+        FAIL [   0.021s] (3/7) toolaah-core-bin::pg_slots do_service_unset_without_default_issuer
+  stdout ───
+
+    running 1 test
+    test do_service_unset_without_default_issuer ... FAILED
+
+    failures:
+
+    failures:
+        do_service_unset_without_default_issuer
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'do_service_unset_without_default_issuer' (834794) panicked at crates/toolaah-core-bin/tests/pg_slots.rs:70:5:
+    StockService
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        PASS [   0.022s] (4/7) toolaah-core-bin::pg_boot pg_boot_without_handle_leaves_slots_unset
+        FAIL [   0.845s] (5/7) toolaah-core-bin::pg_boot pg_boot
+  stdout ───
+
+    running 1 test
+    test pg_boot ... FAILED
+
+    failures:
+
+    failures:
+        pg_boot
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.83s
+
+  stderr ───
+    toolaah-core-bin: outbox: no kind-scoped M21 claim on this base (CR-070 #615); U2.00q calls spawn_with
+    toolaah-core-bin: reallot: no kind-scoped M21 claim on this base (CR-070 #615); U2.00q calls spawn_with
+    toolaah-core-bin: ingest: M28 serve_stdio() framing is not on this base; no warm child (A29)
+
+    thread 'pg_boot' (834797) panicked at crates/toolaah-core-bin/tests/pg_boot.rs:202:5:
+    StockService
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   1.513s] (6/7) toolaah-core-bin::e2e e2e_boot_flow
+  stdout ───
+
+    running 1 test
+    test e2e_boot_flow ... FAILED
+
+    failures:
+
+    failures:
+        e2e_boot_flow
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1 filtered out; finished in 1.50s
+
+  stderr ───
+    toolaah-core-bin: outbox: no kind-scoped M21 claim on this base (CR-070 #615); U2.00q calls spawn_with
+    toolaah-core-bin: reallot: no kind-scoped M21 claim on this base (CR-070 #615); U2.00q calls spawn_with
+    toolaah-core-bin: ingest: M28 serve_stdio() framing is not on this base; no warm child (A29)
+    toolaah-core-bin: holding: due read failed: INTERNAL (9001): holding: database error
+
+    thread 'e2e_boot_flow' (834795) panicked at crates/toolaah-core-bin/tests/e2e/main.rs:470:5:
+    e2e failures:
+    StockService slot is unset
+    AllocService slot is unset
+    DoService slot is unset
+    DeliveryService slot is unset
+    step 1 POST /v1/receipts: 503 {"code":"BUSY","code_num":3004,"detail":"port not wired for this route","fields":[],"retry_after_ms":100,"status":503,"title":"BUSY","trace_id":"1","type":"urn:toolaah:err:BUSY"}
+    step 2 POST /v1/allotments/run: 503 {"code":"BUSY","code_num":3004,"detail":"port not wired for this route","fields":[],"retry_after_ms":100,"status":503,"title":"BUSY","trace_id":"2","type":"urn:toolaah:err:BUSY"}
+    step 3 POST /v1/dos: 503 {"code":"BUSY","code_num":3004,"detail":"port not wired for this route","fields":[],"retry_after_ms":100,"status":503,"title":"BUSY","trace_id":"3","type":"urn:toolaah:err:BUSY"}
+    step 4 POST /v1/deliveries: 503 {"code":"BUSY","code_num":3004,"detail":"port not wired for this route","fields":[],"retry_after_ms":100,"status":503,"title":"BUSY","trace_id":"4","type":"urn:toolaah:err:BUSY"}
+    receipt rows for the buy trade: 0
+    allocation rows for the sell trade: 0
+    DO doc and do_number rows: 0
+    RELEASED allocations of the sell trade: 0
+    extra-billed leg: DeliveryService slot is unset
+    paths answering 503 3004: ["/trades", "/trades/1", "/trades/1/events", "/trades/1/fix", "/trades/1/cancel", "/trades/1/side-fix", "/trades/1/premium", "/receipts", "/bars/1", "/bars/1/same-distinct", "/allotments/run", "/allotments/manual", "/allotments/impact", "/deliveries", "/dos", "/dos/1/approve"]
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [  11.202s] (7/7) toolaah-core-bin::e2e kinds::ac6_each_worker_claims_only_its_kind
+  stdout ───
+
+    running 1 test
+    test kinds::ac6_each_worker_claims_only_its_kind ... FAILED
+
+    failures:
+
+    failures:
+        kinds::ac6_each_worker_claims_only_its_kind
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1 filtered out; finished in 11.19s
+
+  stderr ───
+    toolaah-core-bin: reallot: no kind-scoped M21 claim on this base (CR-070 #615); U2.00q calls spawn_with
+
+    thread 'kinds::ac6_each_worker_claims_only_its_kind' (834790) panicked at crates/toolaah-core-bin/tests/e2e/kinds.rs:93:25:
+    reallot worker never handled its row
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+────────────
+     Summary [  11.203s] 7 tests run: 2 passed, 5 failed, 0 skipped
+        FAIL [   0.019s] (1/7) toolaah-core-bin::pg_slots pg_slots_set_with_no_io
+        FAIL [   0.021s] (3/7) toolaah-core-bin::pg_slots do_service_unset_without_default_issuer
+        FAIL [   0.845s] (5/7) toolaah-core-bin::pg_boot pg_boot
+        FAIL [   1.513s] (6/7) toolaah-core-bin::e2e e2e_boot_flow
+        FAIL [  11.202s] (7/7) toolaah-core-bin::e2e kinds::ac6_each_worker_claims_only_its_kind
+error: test run failed
