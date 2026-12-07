@@ -1,0 +1,66 @@
+$ TOOLAAH_TEST_PG_URL=postgres://postgres@127.0.0.1:55389/postgres bash evidence/CR-089/bisect.sh /home/dipen/toolaah-wt/328-cr-089-pending-delivery 87c98692 bd072774 c385c3de 5ef9f91c
+server: PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+date: 2026-12-07T09:18:16Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64
+rustc: rustc 1.100.0 (0ef1bc386 2026-11-09)
+from: 8086dec5 (factory/328-cr-089-pending-delivery), /home/dipen/toolaah-wt/328-cr-089-pending-delivery
+
+## 87c98692 U3.32: red run, Linux and Windows evidence, coverage, scope note, defects
+migrations: 38, last 0219_toolaah_app_grants.sql
+
+$ cargo test -p toolaah-read --features postgres --locked --test delivery_net_g7 -- --ignored a16_shared_trade_shows_once
+test delivery_net_g7::read::a16_shared_trade_shows_once ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.40s
+exit=0
+
+$ cargo test -p toolaah-read --features postgres --locked --test delivery_net_g7 -- --ignored g61_5_members_pending_zero_and_fulfilled_gone
+test delivery_net_g7::read::g61_5_members_pending_zero_and_fulfilled_gone ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.45s
+exit=0
+
+## bd072774 Merge remote-tracking branch 'origin/factory/300-u3-32-fr-163' into factory/merge-train-20261207-052235
+migrations: 38, last 0219_toolaah_app_grants.sql
+
+$ cargo test -p toolaah-read --features postgres --locked --test delivery_net_g7 -- --ignored a16_shared_trade_shows_once
+test delivery_net_g7::read::a16_shared_trade_shows_once ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.57s
+exit=0
+
+$ cargo test -p toolaah-read --features postgres --locked --test delivery_net_g7 -- --ignored g61_5_members_pending_zero_and_fulfilled_gone
+test delivery_net_g7::read::g61_5_members_pending_zero_and_fulfilled_gone ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.54s
+exit=0
+
+## c385c3de CR-062: netted and net short row tests, pg schema loads every migration
+migrations: 38, last 0219_toolaah_app_grants.sql
+
+$ cargo test -p toolaah-read --features postgres --locked --test delivery_net_g7 -- --ignored a16_shared_trade_shows_once
+test delivery_net_g7::read::a16_shared_trade_shows_once ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.46s
+exit=0
+
+$ cargo test -p toolaah-read --features postgres --locked --test delivery_net_g7 -- --ignored g61_5_members_pending_zero_and_fulfilled_gone
+test delivery_net_g7::read::g61_5_members_pending_zero_and_fulfilled_gone ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.50s
+exit=0
+
+## 5ef9f91c CR-062: report netted term and live-net alloc shares, decode and JSON
+migrations: 38, last 0219_toolaah_app_grants.sql
+
+$ cargo test -p toolaah-read --features postgres --locked --test delivery_net_g7 -- --ignored a16_shared_trade_shows_once
+test delivery_net_g7::read::a16_shared_trade_shows_once ... FAILED
+thread 'delivery_net_g7::read::a16_shared_trade_shows_once' (1487938) panicked at crates/toolaah-read/tests/delivery_net_g7/read.rs:218:9:
+assertion `left == right` failed
+  left: (200000, 160000, 3000)
+ right: (100000, 60000, 10000)
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.40s
+exit=101
+
+$ cargo test -p toolaah-read --features postgres --locked --test delivery_net_g7 -- --ignored g61_5_members_pending_zero_and_fulfilled_gone
+test delivery_net_g7::read::g61_5_members_pending_zero_and_fulfilled_gone ... FAILED
+thread 'delivery_net_g7::read::g61_5_members_pending_zero_and_fulfilled_gone' (1489916) panicked at crates/toolaah-read/tests/delivery_net_g7/read.rs:135:9:
+assertion `left == right` failed
+  left: (120000, 107000, 12000)
+ right: (20000, 10000, 10000)
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.43s
+exit=101
