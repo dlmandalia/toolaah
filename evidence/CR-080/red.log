@@ -1,0 +1,38 @@
+date: 2026-12-07T01:20:00Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 GNU/Linux / Ubuntu 24.04.4 LTS (WSL2)
+shell: GNU bash 5.2.21(1)-release
+docker: Engine 29.1.3, compose plugin 2.40.3+ds1-0ubuntu1~24.04.1
+checkout: 36835016 (factory/317-cr-080-follow-up) with packaging/scripts/install.sh restored to bc19558e (tests only, before the fix)
+
+# New checks in ops/package/tests/test.sh run against the unfixed install.sh.
+$ git show HEAD~1:packaging/scripts/install.sh > packaging/scripts/install.sh
+$ bash ops/package/tests/test.sh
+PASS install_ps1_dry_run_no_admin
+PASS install_sh_dry_run
+PASS preflight_port_conflict
+PASS backup_rollback_roundtrip
+FAIL uninstall_keeps_data_volume
+  - uninstall removed x\nsecrets
+  - uninstall removed x\nbackups
+  - uninstall removed a\nb
+  - secrets/ kept
+  - backups/ kept
+  - only secrets/ and backups/ left
+PASS readme_steps_5_to_8
+PASS site_template_passes_check
+PASS secrets_owner_only_never_printed
+FAIL refuses_unsafe_install_dir
+  - project 'toolaah[2J': no control byte on stderr
+  - project 'toolaah[2J': FAIL line shows (toolaah[2J)
+  - project 'toolaah': no control byte on stderr
+  - project 'toolaah': FAIL line shows (toolaah)
+  - project 'toolaahFAKE': no control byte on stderr
+  - project 'toolaahFAKE': FAIL line shows (toolaahFAKE)
+  - project 'toolaahINJECTED': stderr has 2 lines
+  - project 'toolaahINJECTED': FAIL line shows (toolaahINJECTED)
+PASS leftover_check
+exit=1
+
+# uninstall_keeps_data_volume: the newline names split, so secrets/ and backups/ were removed and the odd files stayed.
+# refuses_unsafe_install_dir: the raw ESC/BEL/CR/LF reached stderr.
+# Then the fixed install.sh (HEAD) was copied back; git diff is empty.
