@@ -1,30 +1,30 @@
 # U2.00q remaining: what is still open in the boot path
 
-Issue #617, follows evidence/U2.00z/remaining.md. Base origin/main fac604f2 (round 3: CR-082
-merged, ruling-1030; CR-070 merged as 90a18638, ruling-0108 option (a)). Each row is either **done** or carries `owner:` and an issue
+Issue #617, follows evidence/U2.00z/remaining.md. Base origin/main 5712ef4b (round 4: CR-085 #679,
+CR-086 #699 and CR-087 #700 merged, Ruling-1213; round 3: CR-082 merged, ruling-1030; CR-070 merged
+as 90a18638, ruling-0108 option (a)). Each row is either **done** or carries `owner:` and an issue
 number. A CR that has not been filed is named "new CR (not filed)" with the issue it is escalated on.
 
-**Any open item below blocks G7.** In particular the full DB boot e2e (`tests/e2e/main.rs`
-`e2e_boot_flow`) is **red**: steps 1, 2 and 4 pass for real. Step 3 (`POST /v1/dos`) now links
-its invoice through CR-082 (`invoice_unlinked` is gone; rules 6-8 pass) and answers
-`422 BLOCKED_DO collector_mismatch` (rule 9, no collector on main), and the extra-billed leg answers
-`NOT_FOUND` solely for lack of an M06 `Units` loader (defects.md 1, 1b, 2). The assertions are
-unchanged; nothing is ignored, pinned or seeded around (spec requirement 9). Ruling-1030: this PR
-stays open until the e2e is green.
+**Any open item below blocks G7.** The full DB boot e2e (`tests/e2e/main.rs` `e2e_boot_flow`) is
+**green** in round 4: steps 1-4 pass over HTTP (step 3 presents the authority letter and a matching
+collector, ADR-026 / CR-086), every row check passes (including the DO's `do_collector` row and the
+CR-082 invoice stamp), the extra-billed leg returns CR-069's `EXTRA_BILLING_CLOSED` through the
+wired slot with the CR-085 `Units` snapshot, and the 3004 sweep matches its pinned list. Nothing is
+ignored, pinned or seeded around (spec requirement 9).
 
 ## Port slots in the boot path (with the `PgDb` handle, `PgConnector`)
 
 | Slot | State | Owner |
 |---|---|---|
 | `StockService` (M10) | done: CR-067 `LazyPgStockService` on the reads pool | done |
-| `AllocService` (M12) | done: `PgAllocService` (same `Solver`, `ExcessLedger`, `ExactAliasMatcher`, `PassIngest`), with an **empty** `CommodityUnits`, so `impact` and `path_b` fail closed `NOT_FOUND` | `Units` loader: owner: new CR M06 Units snapshot loader (not filed; escalated on #617), defects.md 2 |
-| `DoService` (M16) | done: `PgDoService` with `OpenAnswer<PgAskStore>` on the `default_issuer`; the CR-082 invoice link resolves, then `checks` fails `collector_mismatch` (rule 9) for every DO | collector contract: owner: M00 CR (U2.00f defect (c); not filed; escalated on #617), defects.md 1; allotment amount for rule 8: owner: Dipen via Lakshmana (CR-082 defect (b), #667), defects.md 1b |
-| `DeliveryService` (M18) | done: `PgDelivery` over `PgExtraShortStore` and `PgCarrySettleAskHook`; `handover` green; every `extra_short` fails closed `NOT_FOUND` (empty `Units`) | owner: new CR M06 Units snapshot loader (not filed; escalated on #617), defects.md 2; EXTRA_BILLED leg owner: U2.61 (#591) |
+| `AllocService` (M12) | done: `PgAllocService` (same `Solver`, `ExcessLedger`, `ExactAliasMatcher`, `PassIngest`) with the CR-085 `Units` snapshot `app::start` loads (`Deps.units`, defects.md 15) | done |
+| `DoService` (M16) | done: `PgDoService` with `OpenAnswer<PgAskStore>` on the `default_issuer`; e2e step 3 green (CR-082 link, CR-086 collector). Settings keys `default_issuer`, `fr60_delivery_jid` and `do.number.default_format` are not seeded by any migration (the e2e's Settings double carries them) | Settings seed: owner: M04 / M00 (evidence/U2.06/defects.md, #508 D2), defects.md 8 and 16; allotment amount placeholder: owner: Dipen via Lakshmana (CR-082 defect (b), #667), defects.md 1b |
+| `DeliveryService` (M18) | done: `PgDelivery` over `PgExtraShortStore` (with the CR-085 `Units` snapshot) and `PgCarrySettleAskHook`; `handover` green; the EXTRA_BILLED leg fails closed with CR-069's fixed reason | EXTRA_BILLED leg owner: U2.61 (#591) |
 | `VaultDelivery` (M17) | unset: no real `MailTransport` for the email sender | owner: CR-071 follow-up (#616), defects.md 5 |
 | `TradeService` (M09) | unset: no Postgres `ClaimStore` for `Idem` (the in-memory `MemStore` is never the prod `Idem`) | owner: new CR M03 Postgres `ClaimStore` (not filed; escalated on #617), defects.md 3 |
 | `Idem` (M03) | unset, as `TradeService` | owner: new CR M03 Postgres `ClaimStore` (not filed; escalated on #617) |
 | `Pricing` (M07) | unset: M07 exports no impl | owner: new CR M07 `Pricing` impl (not filed; escalated on #617), defects.md 4 |
-| `Units` (M06) | unset as a slot; core-bin builds an empty snapshot for `AllocService` and `PgExtraShortStore` | owner: new CR M06 Units snapshot loader (not filed; escalated on #617) |
+| `Units` (M06) | snapshot loaded by `app::start` (CR-085 `PgUnits`) and passed to `AllocService` and `PgExtraShortStore`; the `Units` port slot itself stays unset (nothing in `src` or `toolaah-api` reads it) | done |
 | `Ledger` (M02) | `Deps.ledger` only; prod `DepPorts` is `None` | owner: #460 (`DepPorts`); slot owner per evidence/U2.00z/defects.md D2 (#508) |
 | `Recon` (M19), `Asks` (M20), `Sheet` (M27) | unset | owner: U2.07 follow-ups, evidence/U2.07/defects.md 1-3 (#508 D2) |
 | `Read` (M26), `Metrics` (M35) | unset (tests use a marked `Read` mock) | owner: evidence/U2.09/defects.md 1-2 (#508 D2) |
@@ -52,7 +52,7 @@ stays open until the e2e is green.
 
 | Test | State | Owner |
 |---|---|---|
-| `tests/e2e/main.rs` `e2e_boot_flow` (full DB boot e2e) | **red**: step 3 `BLOCKED_DO collector_mismatch` (and its DO row and invoice-stamp checks), extra-billed leg `NOT_FOUND`; steps 1, 2, 4, the other row checks and the 3004 sweep pass | owner: M00 collector CR (U2.00f defect (c); not filed; escalated on #617); new CR M06 Units snapshot loader (not filed; escalated on #617; draft in defects.md) |
+| `tests/e2e/main.rs` `e2e_boot_flow` (full DB boot e2e) | done (green on Linux and Windows) | done |
 | `tests/e2e/kinds.rs` AC6 | done (green) | done |
 | `tests/pg_slots.rs` AC4 | done (green) | done |
 | `wire_trades.rs` `wire_trades`, `at_fr_7_a`, `at_fr_10_a`, `at_fr_105_a`, `wire_trades_parties_smoke` (ignored) | `TradeService`, `Pricing` | owner: new CRs M03 `ClaimStore` and M07 `Pricing` (not filed; escalated on #617) |
