@@ -1,8 +1,8 @@
 use toolaah_do::issue::NumberState;
-use toolaah_ports::{DoCreate, DocState, ErrorCode};
+use toolaah_ports::{DocState, ErrorCode};
 use toolaah_types::Version;
 
-use crate::{VAULT, block_on, ctx, t, world};
+use crate::{block_on, body, ctx, t, world};
 
 /// AT-FR-99-a: edit DO 77 gives 77-R1, again 77-R2; 77 is never reused.
 #[test]
@@ -12,7 +12,7 @@ fn issue_at_fr_99_a_edit_burns_suffix() {
     store.trade(2, "INV/77");
     store.trade(3, "GST/26-27/80");
 
-    let r = block_on(issuer.pack(&ctx(), DoCreate::new(vec![t(1)], VAULT))).unwrap();
+    let r = block_on(issuer.pack(&ctx(), body(vec![t(1)]))).unwrap();
     assert_eq!(store.doc(r.id).number, "77");
     assert_eq!(store.number("77"), Some(NumberState::Issued));
 
@@ -40,13 +40,13 @@ fn issue_at_fr_99_a_edit_burns_suffix() {
 
     // A new DO whose base would be 77 again.
     store.reset();
-    let err = block_on(issuer.pack(&ctx(), DoCreate::new(vec![t(2)], VAULT))).unwrap_err();
+    let err = block_on(issuer.pack(&ctx(), body(vec![t(2)]))).unwrap_err();
     assert_eq!(err.code, ErrorCode::SeriesConflict);
     assert_eq!(err.code.num(), 2007);
     assert_eq!(store.writes(), 0);
 
     // An edit whose new number is already burned.
-    let r80 = block_on(issuer.pack(&ctx(), DoCreate::new(vec![t(3)], VAULT))).unwrap();
+    let r80 = block_on(issuer.pack(&ctx(), body(vec![t(3)]))).unwrap();
     assert_eq!(store.doc(r80.id).number, "80");
     store
         .lock()

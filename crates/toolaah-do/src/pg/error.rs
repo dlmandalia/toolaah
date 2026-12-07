@@ -14,6 +14,10 @@ const LIVE_DO_UNIQUE: &str = "uq_inv_live_do";
 pub const INVOICE_AMBIGUOUS: &str = "invoice_ambiguous";
 /// Field rule, event action and outbox `kind` of a link conflict.
 pub const DO_INVOICE_CONFLICT: &str = "do_invoice_conflict";
+/// Event action and payload `kind` of a pack (CR-094).
+pub const DO_PACKED: &str = "do_packed";
+/// Event action and payload `kind` of a `-Rk` reissue (CR-094).
+pub const DO_REISSUED: &str = "do_reissued";
 
 fn link_error(code: ErrorCode, detail: &'static str, rule: &'static str) -> Error {
     let mut e = Error::new(code, detail);

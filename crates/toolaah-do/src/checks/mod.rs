@@ -3,7 +3,10 @@
 //! checker before a DO goes out (03-hld-modules §2 M16; 02-prd FR-89, FR-90, FR-91).
 //!
 //! The checks read only and never write. `DoChecks::checks` matches `DoService::checks`: it
-//! validates the request, asks the read-only `DoFactsLookup` seam once, then runs `evaluate`.
+//! validates the request, asks the read-only `DoFactsLookup` seam once, then runs `evaluate`. The
+//! same `evaluate` also runs inside pack (CR-094): `DoIssuer::pack` reads the facts in the pack txn
+//! after the trade lock, sets the collectors with [`set_request_collectors`] and blocks with the
+//! same error, so `checks` is a lock-free preview of what pack enforces.
 //! The checks run as one fixed array, in this order; the first failure returns `BLOCKED_DO`
 //! (2006) with one field naming the check:
 //!
@@ -56,5 +59,5 @@ pub use rules::{
     INVOICE_TOTALS_MISMATCH, INVOICE_UNLINKED, MIXED_COUNTERPARTY, MIXED_ISSUER, MIXED_LOGISTICS,
     NO_ALLOTMENT, PRICE_UNFIXED, evaluate,
 };
-pub use run::{DoChecks, DoFactsLookup};
+pub use run::{DoChecks, DoFactsLookup, set_request_collectors};
 pub use toolaah_ports::AadhaarLast4;

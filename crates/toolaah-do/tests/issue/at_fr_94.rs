@@ -1,7 +1,7 @@
 use toolaah_do::issue::{DO_NUMBER_DEFAULT_FORMAT_KEY, DO_NUMBER_FORMAT_KEY};
-use toolaah_ports::{DoCreate, DocState};
+use toolaah_ports::DocState;
 
-use crate::{FakeStore, VAULT, block_on, ctx, t, world};
+use crate::{FakeStore, block_on, body, ctx, t, world};
 
 const SNAP: &str = concat!(
     r#"{"kind":"DO","vault_id":5,"invoice_no":"GST/26-27/77","trades":["#,
@@ -16,7 +16,7 @@ fn issue_at_fr_94_a_config_change_doc_same() {
     store.trade(1, "GST/26-27/77");
     store.trade(2, "GST/26-27/77");
 
-    let r = block_on(issuer.pack(&ctx(), DoCreate::new(vec![t(1), t(2)], VAULT))).unwrap();
+    let r = block_on(issuer.pack(&ctx(), body(vec![t(1), t(2)]))).unwrap();
     let before = store.doc(r.id).versions[0].snapshot.clone();
     assert_eq!(before, SNAP);
 
@@ -47,8 +47,8 @@ fn issue_at_fr_94_a_config_change_doc_same() {
         s.trade(1, "GST/26-27/77");
         s.trade(2, "GST/26-27/77");
     }
-    let ra = block_on(a.pack(&ctx(), DoCreate::new(vec![t(1), t(2)], VAULT))).unwrap();
-    let rb = block_on(b.pack(&ctx(), DoCreate::new(vec![t(2), t(1)], VAULT))).unwrap();
+    let ra = block_on(a.pack(&ctx(), body(vec![t(1), t(2)]))).unwrap();
+    let rb = block_on(b.pack(&ctx(), body(vec![t(2), t(1)]))).unwrap();
     assert_eq!(
         a_store.doc(ra.id).versions[0].snapshot,
         b_store.doc(rb.id).versions[0].snapshot
