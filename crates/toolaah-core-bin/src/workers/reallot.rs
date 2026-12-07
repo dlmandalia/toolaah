@@ -2,7 +2,8 @@
 //! Worker `reallot`: runs M12 `AllocService::reallot` for `reallot` outbox rows, coalesced per trade
 //! (04-lld/02-w2-core-bin §2 `reallot`, §4 "re-allot after COMMIT"; m9).
 //!
-//! - **Trigger.** M21 `Queue::next_batch` on a queue that claims only `reallot` rows.
+//! - **Trigger.** `outbox::next_batch` (the M21 claim, its wake and the earliest `due_at`, rechecked
+//!   at least every `holding::RECHECK`) on a queue that claims only `reallot` rows.
 //! - **DB class.** writes, inside M12's `reallot`; the claim itself is M21's.
 //! - **Concurrency.** 1, under the `AppState.cpu.solver` permit. Acquire waits at most
 //!   [`SOLVER_WAIT`] on `Clock`; on timeout the trade's rows go back with `Queue::fail` (retry after
@@ -32,7 +33,7 @@ use toolaah_outbox::queue::{BATCH, ClaimedRow, Queue};
 use toolaah_ports::{Error, ErrorCode};
 use toolaah_types::{OutboxId, TradeId, Version};
 
-use super::outbox::{ERROR_PAUSE, idle, pause, supervise};
+use super::outbox::{ERROR_PAUSE, idle, next_batch, pause, supervise};
 use crate::state::{AppState, Shutdown, acquire};
 
 /// Longest wait for the solver permit (04-lld/02-w2-core-bin §4 re-allot p99.9 3 s).
@@ -119,7 +120,7 @@ pub fn spawn_with(s: &AppState, sd: Shutdown, queue: Arc<Queue>) -> JoinHandle<(
             let mut batch = Vec::with_capacity(BATCH);
             while !sd.is_set() {
                 let got = tokio::select! {
-                    r = queue.next_batch(&mut batch) => r,
+                    r = next_batch(&queue, &*s.clock, &mut batch) => r,
                     () = sd.wait() => return,
                 };
                 match got {

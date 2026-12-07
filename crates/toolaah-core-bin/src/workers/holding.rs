@@ -59,7 +59,8 @@ pub const LOCK_SQL: &str =
 /// Due rows for a pass, no lock. Binds `$1` = limit.
 pub const DUE_SQL: &str = "SELECT id FROM outbox WHERE kind = 'holding' AND state = 'NEW' \
      AND due_at <= now() ORDER BY due_at, id LIMIT $1";
-/// Longest sleep between passes, so rows left for the save txn are rechecked.
+/// Longest sleep between passes, so rows left for the save txn are rechecked; also the outbox and
+/// reallot recheck (`outbox::next_batch`).
 pub const RECHECK: Duration = Duration::from_secs(1);
 /// Claim state that lets the reply go out.
 pub const IN_PROGRESS: &str = "IN_PROGRESS";
@@ -176,8 +177,8 @@ pub async fn pass(store: &dyn HoldingStore, queue: &Queue) -> Result<Pass, Error
     Ok(out)
 }
 
-/// The next wake: the next `due_at`, at most [`RECHECK`] away.
-fn next_wake(clock: &dyn Clock, next: Option<UtcTime>) -> Mono {
+/// The next wake: the next `due_at`, at most [`RECHECK`] away (also the outbox and reallot loops).
+pub(super) fn next_wake(clock: &dyn Clock, next: Option<UtcTime>) -> Mono {
     let now = clock.monotonic();
     let until_due = next.map_or(RECHECK, |due| {
         let micros = due

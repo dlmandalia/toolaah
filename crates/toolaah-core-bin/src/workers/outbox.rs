@@ -2,8 +2,9 @@
 //! Worker `outbox`: delivers `render`, `vault_deliver`, `sheet_mirror`, `digest` and `reminder` rows
 //! (04-lld/02-w2-core-bin §2 `outbox`, §4 "outbox wake"; contracts/sql/0012_outbox.sql).
 //!
-//! - **Trigger.** M21 `Queue::next_batch`: the in-process NOTIFY is armed before each claim (F11),
-//!   else `Clock::sleep_until` the earliest `due_at`. NOTIFY is only a wake-up; the table is the truth.
+//! - **Trigger.** [`next_batch`]: the queue's in-process NOTIFY is armed before each claim (F11),
+//!   else `Clock::sleep_until` the earliest `due_at`, rechecking at least every `holding::RECHECK`.
+//!   NOTIFY is only a wake-up; the table is the truth.
 //! - **DB class.** outbox+sweep, through the M21 queue. Each claim takes at most 32 due rows
 //!   `FOR UPDATE SKIP LOCKED` and commits before any port is called, so no connection is held while
 //!   rendering, mailing or writing Sheets.
@@ -27,6 +28,7 @@
 #![allow(clippy::result_large_err)]
 
 use std::future::Future;
+use std::pin::pin;
 use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, PoisonError, Weak};
 use std::time::Duration;
@@ -52,6 +54,30 @@ pub const RESTART_FIRST: Duration = Duration::from_secs(1);
 pub const RESTART_CAP: Duration = Duration::from_secs(30);
 /// Pause after a failed claim before the next one.
 pub const ERROR_PAUSE: Duration = Duration::from_secs(1);
+
+/// `Queue::next_batch` with a bounded recheck: claims into `batch`, and while nothing is claimed
+/// waits for the queue's wake, the earliest `due_at` or `holding::RECHECK`, whichever comes first.
+/// The registered workers' queues are their own: rows staged through `Deps.outbox` or by SQL never
+/// signal their wake, so without the recheck an idle worker would not see them.
+pub(crate) async fn next_batch(
+    queue: &Queue,
+    clock: &dyn Clock,
+    batch: &mut Vec<ClaimedRow>,
+) -> Result<(), Error> {
+    let wake = queue.notifier();
+    loop {
+        let mut woken = pin!(wake.notified());
+        woken.as_mut().enable();
+        let next = queue.claim_batch(batch).await?;
+        if !batch.is_empty() {
+            return Ok(());
+        }
+        tokio::select! {
+            () = woken => {}
+            () = clock.sleep_until(super::holding::next_wake(clock, next)) => {}
+        }
+    }
+}
 
 /// Delay before restart number `restarts` (from 1): 1 s doubling, capped at 30 s.
 pub fn restart_delay(restarts: u32) -> Duration {
@@ -305,7 +331,7 @@ pub fn spawn_with(
             let mut batch = Vec::with_capacity(BATCH);
             while !sd.is_set() {
                 let got = tokio::select! {
-                    r = queue.next_batch(&mut batch) => r,
+                    r = next_batch(&queue, &*clock, &mut batch) => r,
                     () = sd.wait() => return,
                 };
                 match got {
