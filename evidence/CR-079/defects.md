@@ -31,6 +31,15 @@ workaround is in this branch (`factory/bin/gate` and `factory/config.json` are u
 A human (Lakshmana) reviews this PR and lands the `factory/checks.sh` diff on main. The job stays
 at needs-human until then.
 
+## Evidence script fixes (found while producing the logs)
+- (b)/(c) looked for `Running tests/(pg|raw_sql_)` in the whole `checks.sh` output, but other
+  crates' `tests/pg` targets run in the workspace `cargo test`, so `run.sh` reported FAILED although
+  both runs failed closed correctly. The checks now look only at the output from the first
+  `pg-tests:` line on.
+- The default ports were 58260/58261, inside the Linux ephemeral range (32768-60999). Under load
+  from other jobs `docker run -p 127.0.0.1:58260:5432` failed with `address already in use` (an
+  outbound socket held the port). The defaults are now 61260/61261.
+
 ## Open items
 a. The factory host needs a reachable PostgreSQL 16 superuser URL in
    `$HOME/.config/toolaah/test-pg-url` (or in `TOOLAAH_TEST_PG_URL` / `TOOLAAH_TEST_DB_URL`) once
