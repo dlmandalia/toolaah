@@ -1,11 +1,60 @@
 //! sqlx errors to port `Error` codes (04-lld/00-error-codes §2; mirrors `toolaah-db` `db/error.rs`).
 
-use toolaah_ports::{Error, ErrorCode};
+use toolaah_ports::{Error, ErrorCode, FieldErr};
+
+use crate::checks::INVOICE_UNLINKED;
 
 /// `do_number`'s `unique (series_id, n, rev)` (sql/0201).
 const DO_NUMBER_UNIQUE: &str = "do_number_series_id_n_rev_key";
 /// `doc.vault_id references vault (id)` (sql/0004).
 const DOC_VAULT_FKEY: &str = "doc_vault_id_fkey";
+/// One live invoice per DO, `invoice (do_id) WHERE is_current` (sql/0221).
+const LIVE_DO_UNIQUE: &str = "uq_inv_live_do";
+/// Field rule of an ambiguous link: the DO's trades resolve to two or more invoices.
+pub const INVOICE_AMBIGUOUS: &str = "invoice_ambiguous";
+/// Field rule, event action and outbox `kind` of a link conflict.
+pub const DO_INVOICE_CONFLICT: &str = "do_invoice_conflict";
+
+fn link_error(code: ErrorCode, detail: &'static str, rule: &'static str) -> Error {
+    let mut e = Error::new(code, detail);
+    e.fields.push(FieldErr::new("invoice_no", rule));
+    e
+}
+
+/// `BLOCKED_DO`: no current invoice covers every trade of the DO (none, or partial).
+pub(super) fn unlinked() -> Error {
+    link_error(
+        ErrorCode::BlockedDo,
+        "DO has no linked invoice",
+        INVOICE_UNLINKED,
+    )
+}
+
+/// `BLOCKED_DO`: the DO's trades resolve to more than one current invoice.
+pub(super) fn ambiguous() -> Error {
+    link_error(
+        ErrorCode::BlockedDo,
+        "DO trades resolve to more than one invoice",
+        INVOICE_AMBIGUOUS,
+    )
+}
+
+/// The invoice is already linked to another DO. ADR-024 (amended) asks for 2019 `INVOICE_STATE`,
+/// which `ErrorCode` lacks (evidence/CR-082/defects.md (a)); until an M00 CR adds it this returns
+/// `SERIES_CONFLICT` 2007, the same HTTP 409. Swapping in `ErrorCode::InvoiceState` is this one line.
+pub(super) fn invoice_state_conflict() -> Error {
+    link_error(
+        ErrorCode::SeriesConflict,
+        "INVOICE_STATE: DO invoice is already linked to another DO",
+        DO_INVOICE_CONFLICT,
+    )
+}
+
+/// Whether `e` is the `23505` on `uq_inv_live_do` (the pack stamp raced another DO).
+pub(super) fn is_live_do_unique(e: &sqlx::Error) -> bool {
+    matches!(e, sqlx::Error::Database(db)
+        if db.code().as_deref() == Some("23505") && db.constraint() == Some(LIVE_DO_UNIQUE))
+}
 
 /// Maps a sqlx error to a port error with a fixed detail.
 pub(super) fn map(e: sqlx::Error) -> Error {
@@ -27,6 +76,7 @@ fn classify(state: Option<&str>, constraint: Option<&str>) -> Error {
             Error::new(ErrorCode::SeriesConflict, "DO number is already used")
         }
         (Some("23503"), Some(DOC_VAULT_FKEY)) => Error::new(ErrorCode::NotFound, "vault not found"),
+        (Some("23505"), Some(LIVE_DO_UNIQUE)) => invoice_state_conflict(),
         _ => Error::new(ErrorCode::Internal, "db: query failed"),
     }
 }
@@ -70,6 +120,38 @@ mod tests {
             classify(Some("23503"), Some("doc_issuer_id_fkey")).code,
             ErrorCode::Internal
         );
+    }
+
+    #[test]
+    fn cr082_live_do_unique_is_invoice_state_conflict() {
+        let e = classify(Some("23505"), Some(LIVE_DO_UNIQUE));
+        assert_eq!(e.code, ErrorCode::SeriesConflict);
+        assert!(e.detail.starts_with("INVOICE_STATE"), "{}", e.detail);
+        let f: Vec<(&str, &str)> = e
+            .fields
+            .iter()
+            .map(|f| (f.path.as_ref(), f.rule.as_ref()))
+            .collect();
+        assert_eq!(f, [("invoice_no", DO_INVOICE_CONFLICT)]);
+        assert_eq!(e, invoice_state_conflict());
+        assert_eq!(
+            classify(Some("23505"), Some("uq_inv_live_booking")).code,
+            ErrorCode::Internal
+        );
+    }
+
+    #[test]
+    fn cr082_link_errors_carry_the_rule() {
+        let u = unlinked();
+        assert_eq!(
+            (u.code, u.detail.as_ref()),
+            (ErrorCode::BlockedDo, "DO has no linked invoice")
+        );
+        let rule = |e: &Error| e.fields.first().map(|f| f.rule.to_string());
+        assert_eq!(rule(&u).as_deref(), Some(INVOICE_UNLINKED));
+        let a = ambiguous();
+        assert_eq!(a.code, ErrorCode::BlockedDo);
+        assert_eq!(rule(&a).as_deref(), Some(INVOICE_AMBIGUOUS));
     }
 
     #[test]

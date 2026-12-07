@@ -45,7 +45,8 @@ impl TxnPlan {
     }
 }
 
-/// txn.md §1: `trade` only when a booking is linked.
+/// txn.md §1: `trade` only when a booking is linked; the `invoice_bar` INSERT (CR-082) is at the
+/// `invoice` slot.
 pub const INGEST_PLAN: TxnPlan = TxnPlan {
     name: "ingest",
     prefix: &[],
@@ -59,7 +60,11 @@ pub const INGEST_PLAN: TxnPlan = TxnPlan {
             steps: &[],
         },
     ],
-    suffix: &[sql::INVOICE_INSERT, sql::LEDGER_HEAD],
+    suffix: &[
+        sql::INVOICE_INSERT,
+        sql::INVOICE_BAR_INSERT,
+        sql::LEDGER_HEAD,
+    ],
 };
 
 /// txn.md §2: the SAVEPOINT success arm and the 23505 rollback arm.

@@ -49,7 +49,8 @@ pub struct PgDoService {
 }
 
 impl PgDoService {
-    /// The service over `pool` (checks and pack) and the `Db`/`Ledger`/`Asks`/`Clock` ports (approve).
+    /// The service over `pool` (checks and pack) and the `Db`/`Ledger`/`Asks`/`Clock` ports (approve,
+    /// and the pack's CR-082 conflict alert).
     pub fn new(
         pool: PgPool,
         db: Arc<dyn Db>,
@@ -58,7 +59,13 @@ impl PgDoService {
         clock: Arc<dyn Clock>,
         settings: Arc<dyn Settings>,
     ) -> PgDoService {
-        let store = PgDoStore::new(pool.clone(), settings.clone(), clock.clone());
+        let store = PgDoStore::new(
+            pool.clone(),
+            settings.clone(),
+            clock.clone(),
+            db.clone(),
+            ledger.clone(),
+        );
         PgDoService {
             checks: DoChecks::new(PgDoFactsLookup::new(pool)),
             issuer: DoIssuer::new(store, SharedSettings(settings)),

@@ -102,8 +102,8 @@ fn bookings(heads: &[InvoiceHead]) -> Vec<i64> {
 }
 
 /// txn.md §1 ingest: [`super::INGEST_PLAN`]. `trade FOR SHARE` only when `booking_id` is given,
-/// then the RECEIVED INSERT (`version = 1`), then `ledger_head`. A `(issuer_id, invoice_no, fy)`
-/// clash is 2019.
+/// then the RECEIVED INSERT (`version = 1`), the payload bars into `invoice_bar` (CR-082), then
+/// `ledger_head`. A `(issuer_id, invoice_no, fy)` clash is 2019; a duplicate `bar_no` is 2020.
 pub async fn ingest<S: InvoiceStore, C: Clock + ?Sized>(
     store: &S,
     clock: &C,
@@ -118,6 +118,14 @@ pub async fn ingest<S: InvoiceStore, C: Clock + ?Sized>(
         store.lock_trades(tx, &[booking]).await?;
     }
     let id = store.insert_received(tx, req, &fy).await?;
+    // The invoice id is fresh, so the only unique key the bars INSERT can hit is its PK.
+    store
+        .insert_bars(tx, id, &req.payload)
+        .await
+        .map_err(|e| match e {
+            StoreError::Unique => InvoiceError::Check("duplicate bar_no"),
+            e => InvoiceError::from_store(e),
+        })?;
     store
         .append_events(tx, &[event("invoice.received", "invoice", id, &req.actor)])
         .await?;

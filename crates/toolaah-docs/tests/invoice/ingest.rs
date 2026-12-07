@@ -48,6 +48,7 @@ fn invoice_ingest_received_with_booking() {
         [
             step("trade", Mode::ForShare),
             step("invoice", Mode::Insert),
+            step("invoice_bar", Mode::Insert),
             step("ledger_head", Mode::ForUpdate),
         ]
     );
@@ -66,6 +67,7 @@ fn invoice_ingest_received_without_booking() {
         store.log(),
         [
             step("invoice", Mode::Insert),
+            step("invoice_bar", Mode::Insert),
             step("ledger_head", Mode::ForUpdate)
         ]
     );

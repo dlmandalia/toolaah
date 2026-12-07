@@ -5,6 +5,12 @@ use toolaah_ports::{Error, ErrorCode, IstDate, Settings};
 
 use super::error::map;
 
+/// Creates the series row `(issuer, 'DO', fy)` if missing (first half of [`lock`]).
+pub const SERIES_INSERT_SQL: &str = "INSERT INTO series (issuer_id, kind, fy, next_no) VALUES ($1, 'DO', $2, 1) ON CONFLICT DO NOTHING";
+/// Locks the series row (second half of [`lock`]).
+pub const SERIES_LOCK_SQL: &str =
+    "SELECT id FROM series WHERE issuer_id = $1 AND kind = 'DO' AND fy = $2 FOR UPDATE";
+
 /// Settings key of the fallback issuer (as `toolaah_notes::note::DEFAULT_ISSUER_KEY`).
 const DEFAULT_ISSUER_KEY: &str = "default_issuer";
 
@@ -77,24 +83,19 @@ fn digits(s: &str) -> Option<&str> {
 
 /// Creates (if missing) and locks the series row `(issuer, 'DO', fy)` in the caller's txn.
 pub(super) async fn lock(conn: &mut PgConnection, issuer: i64, fy: &str) -> Result<i64, Error> {
-    sqlx::query(
-        "INSERT INTO series (issuer_id, kind, fy, next_no) VALUES ($1, 'DO', $2, 1) \
-         ON CONFLICT DO NOTHING",
-    )
-    .bind(issuer)
-    .bind(fy)
-    .execute(&mut *conn)
-    .await
-    .map_err(map)?;
-    sqlx::query_scalar(
-        "SELECT id FROM series WHERE issuer_id = $1 AND kind = 'DO' AND fy = $2 FOR UPDATE",
-    )
-    .bind(issuer)
-    .bind(fy)
-    .fetch_optional(&mut *conn)
-    .await
-    .map_err(map)?
-    .ok_or_else(|| Error::new(ErrorCode::Internal, "DO series row is missing"))
+    sqlx::query(SERIES_INSERT_SQL)
+        .bind(issuer)
+        .bind(fy)
+        .execute(&mut *conn)
+        .await
+        .map_err(map)?;
+    sqlx::query_scalar(SERIES_LOCK_SQL)
+        .bind(issuer)
+        .bind(fy)
+        .fetch_optional(&mut *conn)
+        .await
+        .map_err(map)?
+        .ok_or_else(|| Error::new(ErrorCode::Internal, "DO series row is missing"))
 }
 
 /// The series row `(issuer, 'DO', fy)` without locking; `None` when no number was used yet.

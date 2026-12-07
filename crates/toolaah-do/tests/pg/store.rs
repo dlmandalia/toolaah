@@ -5,31 +5,43 @@ use toolaah_do::pg::PgDoStore;
 use toolaah_ports::{DocRef, ErrorCode, Source, WriteCtx};
 use toolaah_types::{DocId, TradeId, VaultId, Version};
 
-use crate::adapters::{FakeSettings, ports};
+use crate::adapters::{FakeSettings, link_ports, ports};
 use crate::harness::{TestDb, test_db};
 
 fn ctx() -> WriteCtx {
     WriteCtx::new(Source::Ui, "ui")
 }
 
-fn store(db: &TestDb, settings: FakeSettings) -> PgDoStore {
+/// The linked invoice number every seeded trade's invoice carries (see [`seeded`]).
+pub const INVOICE_NO: &str = "GST/26-27/77";
+
+pub fn store(db: &TestDb, settings: FakeSettings) -> PgDoStore {
     let (s, c) = ports(settings);
-    PgDoStore::new(db.pool.clone(), s, c)
+    let (d, l) = link_ports(&db.pool);
+    PgDoStore::new(db.pool.clone(), s, c, d, l)
 }
 
 fn snapshot(trade: i64) -> String {
+    snapshot_for(trade, INVOICE_NO)
+}
+
+pub fn snapshot_for(trade: i64, invoice_no: &str) -> String {
     format!(
-        "{{\"kind\":\"DO\",\"vault_id\":1,\"invoice_no\":\"GST/26-27/77\",\"trades\":[{{\"trade_id\":{trade},\"rates\":\"r\",\"formula\":\"FIXED_MCX\",\"tax_config\":\"t\"}}]}}"
+        "{{\"kind\":\"DO\",\"vault_id\":1,\"invoice_no\":\"{invoice_no}\",\"trades\":[{{\"trade_id\":{trade},\"rates\":\"r\",\"formula\":\"FIXED_MCX\",\"tax_config\":\"t\"}}]}}"
     )
 }
 
 fn new_do(trade: i64, number: &str) -> NewDo {
+    new_do_for(trade, number, INVOICE_NO)
+}
+
+pub fn new_do_for(trade: i64, number: &str, invoice_no: &str) -> NewDo {
     NewDo {
         vault_id: VaultId::new(1),
         trade_ids: vec![TradeId::new(trade)],
         base_number: number.to_string(),
         number: number.to_string(),
-        snapshot: snapshot(trade),
+        snapshot: snapshot_for(trade, invoice_no),
     }
 }
 
@@ -50,12 +62,16 @@ fn reissue(doc: DocRef, base: &str, rev: u32, snap: String) -> Reissue {
     }
 }
 
+/// A test db with an issuer and one priced trade whose booking is invoice [`INVOICE_NO`] (CURRENT,
+/// issued, unlinked), so `insert_do` links it (CR-082).
 async fn seeded(name: &str) -> Option<(TestDb, i64, i64)> {
     let db = test_db(name).await?;
     let issuer = db.seed_issuer().await;
     let party = db.seed_party().await;
     let trade = db
         .seed_trade(party, "OPEN_PRICED", r#"{"gst_bp":300}"#)
+        .await;
+    db.seed_invoice(INVOICE_NO, party, Some(trade), r#"{"net_paise":0}"#)
         .await;
     Some((db, issuer, trade))
 }
@@ -95,12 +111,24 @@ async fn trade_terms_none_for_unknown_or_void() {
 }
 
 #[tokio::test]
-async fn invoice_no_is_none_on_main() {
+async fn cr082_invoice_no_reads_the_linked_number() {
     let Some((db, issuer, trade)) = seeded("invoice").await else {
         return;
     };
     let s = store(&db, FakeSettings::new(Some(issuer)));
-    assert_eq!(s.invoice_no(&[TradeId::new(trade)]).await.unwrap(), None);
+    assert_eq!(
+        s.invoice_no(&[TradeId::new(trade)])
+            .await
+            .unwrap()
+            .as_deref(),
+        Some(INVOICE_NO)
+    );
+    let err = s
+        .invoice_no(&[TradeId::new(trade + 100)])
+        .await
+        .unwrap_err();
+    assert_eq!(err.code, ErrorCode::BlockedDo);
+    assert_eq!(err.fields[0].rule, toolaah_do::checks::INVOICE_UNLINKED);
     db.drop_schema().await;
 }
 
@@ -172,10 +200,20 @@ async fn insert_do_series_conflict_writes_nothing() {
     };
     let s = store(&db, FakeSettings::new(Some(issuer)));
     s.insert_do(&ctx(), new_do(trade, "77")).await.unwrap();
+    // A second trade on its own invoice, packed under the number already used.
+    let party = db.seed_party().await;
+    let t2 = db.seed_trade(party, "OPEN_PRICED", "{}").await;
+    let inv2 = db.seed_invoice("GST/26-27/78", party, Some(t2), "{}").await;
     let before = db.snapshot().await;
-    let err = s.insert_do(&ctx(), new_do(trade, "77")).await.unwrap_err();
+    let err = s
+        .insert_do(&ctx(), new_do_for(t2, "77", "GST/26-27/78"))
+        .await
+        .unwrap_err();
     assert_eq!(err.code, ErrorCode::SeriesConflict);
+    assert_eq!(err.detail, "DO number is already used");
     assert_eq!(db.snapshot().await, before);
+    assert_eq!(db.invoice_link(inv2).await, (None, 2));
+    assert_eq!(db.alerts().await, (0, 0, 0));
     db.drop_schema().await;
 }
 
@@ -434,6 +472,7 @@ async fn sql_injection_text_round_trips_as_data() {
     let evil = "'; DROP TABLE doc; --";
     let tax = format!("{{\"note\":\"{evil}\"}}");
     let trade = db.seed_trade(party, "OPEN_PRICED", &tax).await;
+    db.seed_invoice(INVOICE_NO, party, Some(trade), "{}").await;
     let s = store(
         &db,
         FakeSettings::new(Some(issuer)).with("do.number.format", &format!("\"{evil}\"")),
@@ -441,7 +480,9 @@ async fn sql_injection_text_round_trips_as_data() {
     let t = s.trade_terms(TradeId::new(trade)).await.unwrap().unwrap();
     assert_eq!(t.tax_config, format!("{{\"note\": \"{evil}\"}}"));
     let mut d = new_do(trade, "77");
-    d.snapshot = format!("{{\"trades\":[{{\"trade_id\":{trade}}}],\"note\":\"{evil}\"}}");
+    d.snapshot = format!(
+        "{{\"invoice_no\":\"{INVOICE_NO}\",\"trades\":[{{\"trade_id\":{trade}}}],\"note\":\"{evil}\"}}"
+    );
     let r = s.insert_do(&ctx(), d).await.unwrap();
     let cur = s.current_do(r.id).await.unwrap().unwrap();
     assert!(cur.snapshot.contains(evil));

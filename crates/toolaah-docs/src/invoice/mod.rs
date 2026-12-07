@@ -12,14 +12,16 @@
 //! U2.52 M14 invoice txns (FR-152, FR-155, FR-156; 04-lld/09-delta-v048-txn.md §1-§3, §6).
 //!
 //! - [`ingest`]: txn.md §1. `trade FOR SHARE` only when a booking is linked, then the RECEIVED
-//!   `invoice` INSERT, then `ledger_head`. `fy` comes from the Clock when omitted and is frozen.
+//!   `invoice` INSERT, the payload bars into `invoice_bar` (CR-082, one multi-row INSERT; a
+//!   duplicate `bar_no` is 2020), then `ledger_head`. `fy` comes from the Clock when omitted and is
+//!   frozen.
 //! - [`first_current`]: txn.md §2. The one RECEIVED row `FOR UPDATE`, then the CAS inside
 //!   `SAVEPOINT first_current`. A 23505 rolls back to the savepoint (the lock is kept), the row stays
 //!   RECEIVED, an FR-156 prompt notice is enqueued and the result is 2019. No auto-bind.
 //! - [`confirm`]: txn.md §3, UI and WA. Both rows `FOR UPDATE ORDER BY id`, the bind token check,
-//!   then both CAS (old first), then `settlement FOR SHARE`, the DN adjust step through
-//!   [`InvoiceAdjust`], the LKS notice, the sheet-mirror row when the sheet was already posted, and
-//!   `ledger_head`.
+//!   then both CAS (old first; CAS 2 also gives the new row the old row's `do_id`, CR-082), then
+//!   `settlement FOR SHARE`, the DN adjust step through [`InvoiceAdjust`], the LKS notice, the
+//!   sheet-mirror row when the sheet was already posted, and `ledger_head`.
 //! - [`bind_prompt`]: txn.md §6. The new row `FOR SHARE` only (no CAS), the `invoice_bind_prompt`
 //!   INSERT (`UNIQUE(old, new)`, a repeat returns the same token), the notice and `ledger_head`.
 //! - [`check_triggers`]: data.md §4 startup check, `pg_trigger.tgenabled = 'O'` for T1-T5b and T2c.
