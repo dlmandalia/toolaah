@@ -213,6 +213,7 @@ fn wire_stock_alloc_sets_alloc_engine() {
         outbox: dp.outbox,
         ledger: dp.ledger,
         pg: None,
+        units: None,
     };
     let mut b = StateBuilder::new(
         clock(),

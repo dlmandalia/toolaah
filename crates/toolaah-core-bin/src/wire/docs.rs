@@ -10,9 +10,8 @@
 //! without a valid key `DoService` stays unset); `DeliveryService` is the U2.00i `PgDelivery` over
 //! the CR-069 `PgExtraShortStore` and `PgCarrySettleAskHook` (the hook reads `fr60_delivery_jid` and
 //! `default_issuer` from `Settings` on each call). The pools are the `PgDb` reads pool (`PgDb`
-//! exposes no writes pool, evidence/U2.00z/defects.md D1). `PgExtraShortStore` takes the same empty
-//! M06 `CommodityUnits` snapshot as `AllocService` (main has no `Units` loader), so every
-//! `extra_short` call fails closed with NOT_FOUND until one lands (evidence/U2.00q/defects.md).
+//! exposes no writes pool, evidence/U2.00z/defects.md D1). `PgExtraShortStore` takes the same
+//! loaded M06 `Units` snapshot as `AllocService` (`Deps.units`, CR-085).
 //! Still unset (mock in test, exit 4 in prod; evidence/U2.00q/remaining.md): `VaultDelivery`, whose
 //! CR-071 email sender needs a real `MailTransport` that main does not have (evidence/CR-071/
 //! defects.md D1, owner CR-071 follow-up #616).
@@ -24,8 +23,6 @@ use std::sync::Arc;
 use toolaah_asks::open_answer::OpenAnswer;
 #[cfg(feature = "postgres")]
 use toolaah_asks::pg::PgAskStore;
-#[cfg(feature = "postgres")]
-use toolaah_commodity::units::CommodityUnits;
 #[cfg(feature = "postgres")]
 use toolaah_delivery::pg::{
     DEFAULT_ISSUER_KEY, PgCarrySettleAskHook, PgDelivery, PgExtraShortStore,
@@ -69,17 +66,17 @@ pub fn wire(b: &mut StateBuilder, deps: &Deps) {
             }
             None => eprintln!("toolaah-core-bin: DoService unset: no valid default_issuer setting"),
         }
-        match CommodityUnits::new(Vec::new(), Vec::new(), Vec::new()) {
-            Ok(units) => {
+        match &deps.units {
+            Some(units) => {
                 b.set_delivery_service(Arc::new(PgDelivery::new(
                     deps.db.clone(),
                     deps.ledger.clone(),
                     deps.clock.clone(),
-                    PgExtraShortStore::new(Arc::new(units)),
+                    PgExtraShortStore::new(units.clone()),
                     Arc::new(PgCarrySettleAskHook::new(deps.settings.clone())),
                 )));
             }
-            Err(e) => eprintln!("toolaah-core-bin: DeliveryService unset: units snapshot: {e}"),
+            None => eprintln!("toolaah-core-bin: DeliveryService unset: no units snapshot"),
         }
     }
     #[cfg(not(feature = "postgres"))]

@@ -10,6 +10,7 @@ use std::time::Duration;
 use sqlx::PgConnection;
 use tokio::task::JoinHandle;
 use toolaah_clock::FakeClock;
+use toolaah_commodity::pg::PgUnits;
 use toolaah_core_bin::app;
 use toolaah_core_bin::state::{AppState, Deps, Mode, Shutdown, StateBuilder};
 use toolaah_core_bin::workers::{holding, outbox, reallot};
@@ -57,6 +58,9 @@ async fn state(db: &TestDb) -> (AppState, Arc<FakeClock>) {
     let clock = clock();
     let pg = Arc::new(PgDb::new(DbConfig::new(scoped_url(&db.schema)), clock.clone()).unwrap());
     let ports = dep_ports(db, clock.clone(), MapSettings::issuer("1"));
+    // The M06 snapshot as `app::start` loads it (CR-085).
+    let units = PgUnits::new(pg.reads().clone());
+    units.load().await.unwrap();
     let deps = Deps {
         db: pg.clone(),
         clock: clock.clone(),
@@ -64,6 +68,7 @@ async fn state(db: &TestDb) -> (AppState, Arc<FakeClock>) {
         outbox: ports.outbox,
         ledger: ports.ledger,
         pg: Some(pg.clone()),
+        units: units.snapshot(),
     };
     let mut b = StateBuilder::new(clock.clone(), pg.clone(), Arc::new(FakeMon::healthy()));
     b.set_pg(pg);

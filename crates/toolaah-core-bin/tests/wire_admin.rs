@@ -107,6 +107,7 @@ fn deps_with(settings: Arc<dyn Settings>) -> Deps {
         outbox: dp.outbox,
         ledger: dp.ledger,
         pg: None,
+        units: None,
     }
 }
 

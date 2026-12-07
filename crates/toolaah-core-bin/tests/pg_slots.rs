@@ -1,7 +1,8 @@
 #![cfg(feature = "postgres")]
 //! U2.00q AC4: with a `PgDb` handle the registry's wire files set `StockService`, `AllocService`,
-//! `DoService` and `DeliveryService`, and wiring opens no connection. The handle is a lazy `PgDb`
-//! on an unreachable URL, so any connect at wire time would show as an open pool connection.
+//! `DoService` and `DeliveryService` (the last two given the `Deps.units` snapshot `app::start`
+//! loads), and wiring opens no connection. The handle is a lazy `PgDb` on an unreachable URL, so
+//! any connect at wire time would show as an open pool connection.
 //! `VaultDelivery` and `TradeService` stay unset (evidence/U2.00q/remaining.md). No test database
 //! is needed.
 
@@ -11,13 +12,14 @@ use std::collections::HashMap;
 use std::sync::Arc;
 
 use common::*;
+use toolaah_commodity::units::CommodityUnits;
 use toolaah_core_bin::app;
 use toolaah_core_bin::state::{AppState, Deps, Mode, StateBuilder};
 use toolaah_db::db::{DbConfig, PgDb};
 use toolaah_ports::*;
 
-/// `wire_all` alone (no `wire_extra`) on a lazy `PgDb`, with `settings` in `Deps`.
-async fn wired(settings: MapSettings) -> (AppState, Arc<PgDb>) {
+/// `wire_all` alone (no `wire_extra`) on a lazy `PgDb`, with `settings` and `units` in `Deps`.
+async fn wired(settings: MapSettings, units: Option<Arc<CommodityUnits>>) -> (AppState, Arc<PgDb>) {
     let clock = clock();
     let pg = Arc::new(
         PgDb::new(
@@ -33,6 +35,7 @@ async fn wired(settings: MapSettings) -> (AppState, Arc<PgDb>) {
         outbox: Arc::new(MockOutbox::new()),
         ledger: Arc::new(MockLedger::new()),
         pg: Some(pg.clone()),
+        units,
     };
     let mut b = StateBuilder::new(clock, pg.clone(), Arc::new(FakeMon::healthy()));
     b.set_pg(pg.clone());
@@ -40,9 +43,16 @@ async fn wired(settings: MapSettings) -> (AppState, Arc<PgDb>) {
     (b.build(Mode::Test).unwrap(), pg)
 }
 
+/// A snapshot in place of the one `app::start` loads (CR-085 `PgUnits`); no test database here.
+fn snapshot() -> Option<Arc<CommodityUnits>> {
+    Some(Arc::new(
+        CommodityUnits::new(Vec::new(), Vec::new(), Vec::new()).unwrap(),
+    ))
+}
+
 #[tokio::test]
 async fn pg_slots_set_with_no_io() {
-    let (state, pg) = wired(MapSettings::issuer("1")).await;
+    let (state, pg) = wired(MapSettings::issuer("1"), snapshot()).await;
     let p = &state.ports;
     assert!(p.stock_service.is_some(), "StockService");
     assert!(p.alloc_service.is_some(), "AllocService");
@@ -59,7 +69,10 @@ async fn pg_slots_set_with_no_io() {
     );
     assert!(p.pricing.is_none(), "Pricing: no M07 impl");
     assert!(p.idem.is_none(), "Idem: never the in-memory MemStore");
-    assert!(p.units.is_none(), "Units: no loader");
+    assert!(
+        p.units.is_none(),
+        "Units: the snapshot goes only to AllocService and DeliveryService"
+    );
     assert!(p.asks.is_none(), "Asks: U2.07 owns the slot");
     assert_eq!(pg.reads().size(), 0, "no reads connection at wire time");
     assert_eq!(pg.outbox().size(), 0, "no outbox connection at wire time");
@@ -68,12 +81,22 @@ async fn pg_slots_set_with_no_io() {
 /// `PgAskStore` needs the `default_issuer`; without it `DoService` stays unset (fail closed).
 #[tokio::test]
 async fn do_service_unset_without_default_issuer() {
-    let (state, _) = wired(MapSettings(HashMap::new())).await;
+    let (state, _) = wired(MapSettings(HashMap::new()), snapshot()).await;
     assert!(
         state.ports.do_service.is_none(),
         "DoService needs default_issuer"
     );
     assert!(state.ports.stock_service.is_some(), "StockService");
+}
+
+/// Without a loaded `Units` snapshot `AllocService` and `DeliveryService` stay unset (fail closed).
+#[tokio::test]
+async fn alloc_and_delivery_unset_without_units() {
+    let (state, _) = wired(MapSettings::issuer("1"), None).await;
+    let p = &state.ports;
+    assert!(p.alloc_service.is_none(), "AllocService needs units");
+    assert!(p.delivery_service.is_none(), "DeliveryService needs units");
+    assert!(p.stock_service.is_some() && p.do_service.is_some());
 }
 
 /// No `PgDb` handle (`FakeConnector`, `MockDb`): none of the U2.00q slots is set.

@@ -6,19 +6,15 @@
 //! `ExcessLedger` is the M13 `ExcessLedgerService` over the U2.00e `PgExcessStore` (it runs in the
 //! caller's `Tx` and holds no pool); `StockService` is the CR-067 `LazyPgStockService`, which loads
 //! its commodity map on the first call; `AllocService` is the U2.00d `PgAllocService` over the same
-//! `Solver`, that `ExcessLedger`, an `ExactAliasMatcher`, [`PassIngest`] and an empty M06
-//! `CommodityUnits` snapshot. Both run on the `PgDb` reads pool (`PgDb` exposes no writes pool,
-//! evidence/U2.00z/defects.md D1). Main has no `Units` loader, so `impact` and `path_b` fail closed
-//! with NOT_FOUND until one lands (evidence/U2.00q/defects.md, owner: new CR M06 Units snapshot
-//! loader); `commit` and `reallot` do not read `Units`.
+//! `Solver`, that `ExcessLedger`, an `ExactAliasMatcher`, [`PassIngest`] and the M06 `Units`
+//! snapshot `start` loaded into `Deps.units` (CR-085 `PgUnits`; no query here). Both run on the
+//! `PgDb` reads pool (`PgDb` exposes no writes pool, evidence/U2.00z/defects.md D1).
 
 use std::sync::Arc;
 
 #[cfg(feature = "postgres")]
 use toolaah_alloc::pg::PgAllocService;
 use toolaah_alloc_engine::solve::Solver;
-#[cfg(feature = "postgres")]
-use toolaah_commodity::units::CommodityUnits;
 #[cfg(feature = "postgres")]
 use toolaah_excess::excess::ExcessLedgerService;
 #[cfg(feature = "postgres")]
@@ -59,8 +55,8 @@ pub fn wire(b: &mut StateBuilder, deps: &Deps) {
             deps.clock.clone(),
             pg.reads().clone(),
         )));
-        match CommodityUnits::new(Vec::new(), Vec::new(), Vec::new()) {
-            Ok(units) => {
+        match &deps.units {
+            Some(units) => {
                 b.set_alloc_service(Arc::new(PgAllocService::new(
                     pg.reads().clone(),
                     deps.db.clone(),
@@ -70,10 +66,10 @@ pub fn wire(b: &mut StateBuilder, deps: &Deps) {
                     deps.clock.clone(),
                     Arc::new(PassIngest),
                     Arc::new(ExactAliasMatcher::default()),
-                    Arc::new(units),
+                    units.clone(),
                 )));
             }
-            Err(e) => eprintln!("toolaah-core-bin: AllocService unset: units snapshot: {e}"),
+            None => eprintln!("toolaah-core-bin: AllocService unset: no units snapshot"),
         }
     }
     #[cfg(not(feature = "postgres"))]

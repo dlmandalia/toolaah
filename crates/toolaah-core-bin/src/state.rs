@@ -37,6 +37,7 @@ use std::time::Duration;
 use tokio::sync::{Semaphore, SemaphorePermit, watch};
 use tokio::task::JoinSet;
 use toolaah_clock::Clock;
+use toolaah_commodity::units::CommodityUnits;
 use toolaah_db::db::PgDb;
 use toolaah_ports::{
     AiAdapter, AliasMatcher, AllocEngine, AllocService, Asks, Db, DeliveryService, DoService,
@@ -112,6 +113,9 @@ pub struct Deps {
     /// The `PgDb` behind `db` when it is Postgres; `None` for test connectors on `MockDb`. Wire
     /// files build Postgres-backed impls only from it and leave those slots unset without it.
     pub pg: Option<Arc<PgDb>>,
+    /// The M06 `Units` snapshot `start` loads once from `pg` before wiring (CR-085 `PgUnits`);
+    /// `None` without a `PgDb` handle.
+    pub units: Option<Arc<CommodityUnits>>,
 }
 
 /// The settings, outbox and ledger impls `Deps` is built from.

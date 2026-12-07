@@ -35,6 +35,7 @@ fn deps() -> Deps {
         outbox: dp.outbox,
         ledger: dp.ledger,
         pg: None,
+        units: None,
     }
 }
 

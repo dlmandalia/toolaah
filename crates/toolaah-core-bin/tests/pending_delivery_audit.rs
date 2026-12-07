@@ -44,6 +44,7 @@ fn mock_deps(append: Result<EventSeq, Error>, commits: usize) -> (Deps, Arc<Mute
         outbox: dp.outbox,
         ledger: Arc::new(ledger),
         pg: None,
+        units: None,
     };
     (deps, seen)
 }
@@ -131,6 +132,7 @@ async fn audit_tx_error_is_swallowed() {
         outbox: dp.outbox,
         ledger: Arc::new(ledger),
         pg: None,
+        units: None,
     };
     LedgerAudit::new(&deps).report_failed(Entry::Wa, 3007).await;
 }

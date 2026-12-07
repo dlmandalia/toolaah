@@ -14,7 +14,8 @@
 //! 4. DB: pool classes 8/6/2 through `toolaah-db` plus one non-pool `toolaah_mon` connection;
 //!    retried while down, exit 5 once 30 s have passed on `Clock`. No statement timeout is set.
 //! 5. unclean-restart fence (ADR-018): read-only with WAL end behind the highest standby flush
-//!    marks the node fenced.
+//!    marks the node fenced. With a `PgDb` handle, the M06 `Units` snapshot is then read once on
+//!    its reads pool (CR-085 `PgUnits::load`) for `Deps.units`; a failed read exits 5.
 //! 6. settings snapshot and 7. `Deps`, `wire_all` over the generated registry, then `build(mode)`:
 //!    in prod any unset or mock port slot, or a missing settings/outbox/ledger impl, exits 4.
 //! 8. startup ack L0 = `pg_current_wal_lsn()` on the mon connection, kept in `AppState`.
@@ -45,6 +46,9 @@ use tokio::net::TcpListener;
 use tokio::sync::Mutex;
 use tokio::task::JoinHandle;
 use toolaah_clock::{Clock, Mono};
+#[cfg(feature = "postgres")]
+use toolaah_commodity::pg::PgUnits;
+use toolaah_commodity::units::CommodityUnits;
 use toolaah_db::db::{DbConfig, PgDb};
 use toolaah_ports::{Db, Error, ErrorCode, Tx};
 
@@ -280,6 +284,7 @@ pub async fn start(st: Startup) -> Result<App, StartError> {
             "Deps needs settings (M04), outbox (M21) and ledger (M02) impls; none is wired on this base",
         ));
     };
+    let units = load_units(conn.pg.as_ref()).await?;
     let deps = Deps {
         db: conn.db.clone(),
         clock: clock.clone(),
@@ -287,6 +292,7 @@ pub async fn start(st: Startup) -> Result<App, StartError> {
         outbox: dp.outbox,
         ledger: dp.ledger,
         pg: conn.pg.clone(),
+        units,
     };
     let mut b = StateBuilder::new(clock, conn.db, conn.mon);
     if let Some(pg) = conn.pg {
@@ -338,6 +344,27 @@ pub async fn start(st: Startup) -> Result<App, StartError> {
         addr,
         http: Http::new(done),
     })
+}
+
+/// The M06 `Units` snapshot for `Deps.units`: one `PgUnits::load` on the reads pool of `pg`
+/// (CR-085); `None` without a handle. A failed load exits 5.
+#[cfg(feature = "postgres")]
+async fn load_units(pg: Option<&Arc<PgDb>>) -> Result<Option<Arc<CommodityUnits>>, StartError> {
+    let Some(pg) = pg else {
+        return Ok(None);
+    };
+    let units = PgUnits::new(pg.reads().clone());
+    units
+        .load()
+        .await
+        .map_err(|e| StartError::new(5, format!("units snapshot: {e}")))?;
+    Ok(units.snapshot())
+}
+
+/// Without the `postgres` feature there is no loader, so `Deps.units` stays `None`.
+#[cfg(not(feature = "postgres"))]
+async fn load_units(_: Option<&Arc<PgDb>>) -> Result<Option<Arc<CommodityUnits>>, StartError> {
+    Ok(None)
 }
 
 /// Step 4: retries until connected; exit 5 once [`DB_DOWN_LIMIT`] has passed on `clock`.

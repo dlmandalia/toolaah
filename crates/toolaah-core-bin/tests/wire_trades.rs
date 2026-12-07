@@ -35,6 +35,7 @@ fn deps() -> Deps {
         outbox: dp.outbox,
         ledger: dp.ledger,
         pg: None,
+        units: None,
     }
 }
 
@@ -470,8 +471,13 @@ async fn at_fr_10_a() {
     app.stop();
 }
 
-/// The `contracts/sql` files the parties routes read and write.
-const PARTY_SQL: &[&str] = &["0002_party.sql", "0202_party_contact.sql"];
+/// The `contracts/sql` files the parties routes read and write, plus 0001, which `app::start` reads
+/// for the M06 `Units` snapshot (CR-085).
+const PARTY_SQL: &[&str] = &[
+    "0001_unit_commodity.sql",
+    "0002_party.sql",
+    "0202_party_contact.sql",
+];
 
 /// The app on a fresh test schema through the real `PgConnector`, with the registry's wiring and
 /// the api mocks, and legal entity 1 seeded; `None` without a test database.
