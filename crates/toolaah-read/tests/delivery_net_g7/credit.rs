@@ -293,13 +293,21 @@ fn stamp_sql(trade: i64, qty: i64) -> String {
     )
 }
 
-/// Rows of `trade` where `delivered_qty + pending + short_closed_qty <> qty` in `trade_delivery_v`.
+/// Rows of `trade` that break the identity in `trade_delivery_v`. A stamped trade, or one in no net,
+/// must read `delivered_qty + pending + short_closed_qty = qty`. An unstamped net member must read
+/// `pending = greatest(qty - delivered_qty - short_closed_qty - resid_e4, 0)` (LLD api §7 / 0216,
+/// ADR-032).
 async fn identity_breaks(c: &mut PgConnection, trade: i64) -> i64 {
     scalar(
         c,
         &format!(
             "select count(*) from trade t join trade_delivery_v d on d.trade_id = t.id \
-             where t.id = {trade} and d.delivered_qty + d.pending + d.short_closed_qty <> t.qty"
+             left join (select trade_id, max(resid_e4) resid_e4 from delivery_net_trade \
+             group by trade_id) nt on nt.trade_id = t.id \
+             where t.id = {trade} and case \
+             when t.closed_short_at is null and nt.trade_id is not null \
+             then d.pending <> greatest(t.qty - d.delivered_qty - d.short_closed_qty - nt.resid_e4, 0) \
+             else d.delivered_qty + d.pending + d.short_closed_qty <> t.qty end"
         ),
     )
     .await
