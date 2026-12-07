@@ -113,10 +113,10 @@ echo "# Requirement 10: toolaah_app on the other 0200 relations (note_number, se
 on_db -Atc "select relname from pg_class where relname in ('note_number', 'note_series', 'settlement') order by 1"
 on_db -Atc "$app_sql" | grep -E '^(note_number|note_series|settlement)\|' || echo "(no toolaah_app privilege)"
 probe "SELECT note_number" "select count(*) from note_number"
-probe "INSERT note_number""insert into note_number (series_id, n, state) values (0, 1, 'ISSUED')"
+probe "INSERT note_number" "insert into note_number (series_id, n, state) values (0, 1, 'ISSUED')"
 probe "UPDATE note_number" "update note_number set state = 'BURNED'"
 probe "SELECT settlement" "select count(*) from settlement"
-probe "INSERT settlement""insert into settlement (trade_id, ask_id, amount_rupee, settle_dup_key, today_ist) values (0, 0, 0, '\\x00', current_date)"
+probe "INSERT settlement" "insert into settlement (trade_id, ask_id, amount_rupee, settle_dup_key, today_ist) values (0, 0, 0, '\\x00', current_date)"
 probe "SELECT settlement FOR SHARE" "select id from settlement for share"
 
 "${psql[@]}" -X -q -c "drop database $db"
