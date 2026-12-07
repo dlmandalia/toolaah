@@ -5,9 +5,11 @@
 //! The chain runs the `openai:gpt-6-luna`, `claude` and `local` steps (CR-054),
 //! all filled from `--prompts <dir>` (default `prompts`). Their values are
 //! constants: site.toml has no keys for them yet. The `local` step's address
-//! is picked once at start-up by `local::select_addr` (CR-074): the
-//! `TOOLAAH_QWEN_ADDR` override, else the compose name if it resolves, else
-//! the native loopback listener; a refused override is exit 2. The
+//! is picked by `local::select_addr` (CR-074) on the first `local` call
+//! (CR-083, ADR-025): the `TOOLAAH_QWEN_ADDR` override, else the compose name
+//! if it resolves, else the native loopback listener. A chain without `local`
+//! never triggers it, so start-up needs no Qwen. A set override is still
+//! checked at start-up, as text only, and a refused one is exit 2. The
 //! `openai:gpt-6-luna` step is the Codex CLI on the ChatGPT subscription
 //! (CR-057); its helpers are warmed in the background at start-up, outside any
 //! window, and a failed warm-up is one stderr line.
@@ -30,7 +32,7 @@ use tokio::net::TcpListener;
 use toolaah_ai_adapter::chain::{ChainAdapter, ChainProvider, FilePrompts, PromptSource};
 use toolaah_ai_adapter::claude::{self, ClaudeChainStep, ClaudeProvider, CliLauncher};
 use toolaah_ai_adapter::codex::{self, CodexChainStep, CodexProvider};
-use toolaah_ai_adapter::local::{self, LocalChainStep, LocalConfig, LocalProvider};
+use toolaah_ai_adapter::local::{self, LazyLocalStep};
 use toolaah_clock::{Clock, SystemClock};
 
 const ME: &str = "toolaah-ai-adapter";
@@ -62,21 +64,18 @@ async fn main() -> ExitCode {
         );
         return ExitCode::from(2);
     }
-    let local_addr = match local::select_addr(
-        std::env::var_os(local::ADDR_ENV).as_deref(),
-        local::compose_present,
-    ) {
-        Ok(addr) => addr,
-        Err(e) => {
-            eprintln!("{ME}: {}: {e}", local::ADDR_ENV);
-            return ExitCode::from(2);
-        }
-    };
+    let local_override = std::env::var_os(local::ADDR_ENV);
+    if let Some(value) = &local_override
+        && let Err(e) = local::select_addr(Some(value), || false)
+    {
+        eprintln!("{ME}: {}: {e}", local::ADDR_ENV);
+        return ExitCode::from(2);
+    }
     let clock: Arc<dyn Clock> = Arc::new(SystemClock::new());
     let prompts: Arc<dyn PromptSource> = Arc::new(FilePrompts::new(args.prompts));
     let adapter = Arc::new(ChainAdapter::new(
         clock.clone(),
-        providers(&clock, &prompts, local_addr),
+        providers(&clock, &prompts, local_override),
     ));
     let listener = match TcpListener::bind((Ipv4Addr::UNSPECIFIED, port)).await {
         Ok(listener) => listener,
@@ -124,11 +123,11 @@ fn parse_args(mut args: impl Iterator<Item = OsString>) -> Option<Args> {
 }
 
 /// The three chain steps, keyed by their wire names; all share `prompts`.
-/// The `local` step dials `local_addr` only.
+/// The `local` step picks its address from `local_override` on its first call.
 fn providers(
     clock: &Arc<dyn Clock>,
     prompts: &Arc<dyn PromptSource>,
-    local_addr: String,
+    local_override: Option<OsString>,
 ) -> HashMap<String, Arc<dyn ChainProvider>> {
     let codex = CodexProvider::new(clock.clone(), PathBuf::from(CODEX_PROGRAM));
     let warm = codex.clone();
@@ -149,12 +148,12 @@ fn providers(
             eprintln!("{ME}: {} warm-up: {f}", claude::PROVIDER_NAME);
         }
     });
-    let local = LocalProvider::new(
-        LocalConfig {
-            addr: local_addr,
-            model: LOCAL_MODEL.to_owned(),
-        },
+    let local = LazyLocalStep::new(
+        local_override,
+        local::compose_present,
+        LOCAL_MODEL.to_owned(),
         clock.clone(),
+        prompts.clone(),
     );
     let steps: [(&str, Arc<dyn ChainProvider>); 3] = [
         (
@@ -165,10 +164,7 @@ fn providers(
             claude::PROVIDER_NAME,
             Arc::new(ClaudeChainStep::new(claude, prompts.clone())),
         ),
-        (
-            local::PROVIDER,
-            Arc::new(LocalChainStep::new(local, prompts.clone())),
-        ),
+        (local::PROVIDER, Arc::new(local)),
     ];
     steps
         .into_iter()

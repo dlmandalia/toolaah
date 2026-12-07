@@ -5,8 +5,9 @@
 //!   `n_predict` 128 and `cache_prompt`. Every llama.cpp detail lives in `llama.rs`.
 //! - Address (`host:port`) and the model name reported back come from the
 //!   caller's `LocalConfig`; `LocalProvider` holds no default for either. The
-//!   address defaults live in `addr.rs` (`select_addr`, CR-074), which the
-//!   binary calls once at start-up.
+//!   address defaults live in `addr.rs` (`select_addr`, CR-074). The binary's
+//!   `LazyLocalStep` (`lazy.rs`, CR-083) calls it on the first `local` call; a
+//!   chain without `local` never triggers it.
 //! - The whole call races `Clock::sleep_until(deadline)`; the chain computes the
 //!   deadline (04-lld/00-contracts-api §3). Losing the race drops the socket.
 //! - Outcomes: `Ok` = 2xx, llama.cpp reply JSON, `content` is a JSON object and
@@ -20,6 +21,7 @@
 
 mod addr;
 mod config;
+mod lazy;
 #[cfg(test)]
 mod live;
 mod llama;
@@ -38,6 +40,7 @@ pub use addr::{
     ADDR_ENV, COMPOSE_ADDR, LocalAddrError, NATIVE_ADDR, compose_present, select_addr,
 };
 pub use config::{LocalConfigError, config_from_toml};
+pub use lazy::{LazyLocalStep, Resolver};
 pub(crate) use transport::exchange;
 pub use transport::{
     HttpReply, HyperTransport, MAX_BODY, Transport, TransportError, TransportFuture,
