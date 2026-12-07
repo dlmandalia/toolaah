@@ -6,13 +6,18 @@
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use toolaah_do::checks::{COLLECTOR_MISMATCH, DoChecks, INVOICE_BARS_MISMATCH, INVOICE_UNLINKED};
+use toolaah_do::checks::{
+    COLLECTOR_MISMATCH, DoChecks, INVOICE_AMOUNT_MISMATCH, INVOICE_BARS_MISMATCH, INVOICE_UNLINKED,
+};
 use toolaah_do::issue::{DoStore, Reissue};
 use toolaah_do::pg::{
     DO_INVOICE_CONFLICT, INVOICE_AMBIGUOUS, INVOICE_STAMP_SQL, OUTBOX_NOTIFY_LKS,
     PACK_LOCK_SEQUENCE, PgDoFactsLookup, PgDoService,
 };
-use toolaah_ports::{DoCreate, DoService, DocRef, Error, ErrorCode, Source, WriteCtx};
+use toolaah_ports::{
+    AadhaarLast4, AuthorityLetter, Collector, DoCreate, DoService, DoWarning, DocRef, Error,
+    ErrorCode, Source, WriteCtx,
+};
 use toolaah_types::{TradeId, VaultId, Version};
 
 use crate::adapters::{EventLedger, FakeAsks, FakeSettings, FixedClock, PgTestDb};
@@ -500,7 +505,7 @@ async fn cr082_bars_match_and_mismatch() {
             let bar = db.seed_alloc(t, *w, "COMMITTED").await;
             db.set_bar_no(bar, no).await;
         }
-        // The invoice's net matches the allotment amount (0 on main), so only rule 7 decides.
+        // Rule 8 compares weight only (CR-087), so only rule 7 decides.
         db.seed_invoice_bars(
             &format!("GST/26-27/9{i}"),
             party,
@@ -529,8 +534,31 @@ async fn cr082_totals_from_bars_and_net_paise() {
         &[("B1", 300_000)],
     )
     .await;
-    // net 5 paise vs the allotment's 0: rule 8.
-    assert_eq!(rule(&checks(&db, &[t]).await), "invoice_totals_mismatch");
+    // Rule 8 compares weight only (CR-087): net 5 paise passes it, and with a matching collector
+    // and authority letter (CR-086) every check passes, with the amount warning (5 vs 270045000).
+    let req = body(&[t]).with_collector(
+        Some(Collector::new(
+            " ramesh kumar ".to_owned(),
+            AadhaarLast4::parse("0912").unwrap(),
+        )),
+        Some(AuthorityLetter::new(
+            "Ramesh  Kumar".to_owned(),
+            AadhaarLast4::parse("0912").unwrap(),
+            "AL-1".to_owned(),
+        )),
+    );
+    let warning = DoChecks::new(PgDoFactsLookup::new(db.pool.clone()))
+        .checks(&req)
+        .await
+        .unwrap();
+    assert_eq!(
+        warning,
+        Some(DoWarning::new(
+            INVOICE_AMOUNT_MISMATCH,
+            toolaah_types::Money::from_paise(5),
+            toolaah_types::Money::from_paise(270_045_000)
+        ))
+    );
     let facts = toolaah_do::checks::DoFactsLookup::facts(
         &PgDoFactsLookup::new(db.pool.clone()),
         &[TradeId::new(t)],

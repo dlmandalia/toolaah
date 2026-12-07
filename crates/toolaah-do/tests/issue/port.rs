@@ -1,5 +1,5 @@
 use async_trait::async_trait;
-use toolaah_ports::{DoCreate, DoService, DocRef, Error, ErrorCode, WriteCtx};
+use toolaah_ports::{DoCreate, DoService, DoWarning, DocRef, Error, ErrorCode, WriteCtx};
 use toolaah_types::{DocId, Version};
 
 use crate::{Issuer, VAULT, block_on, ctx, t, world};
@@ -11,8 +11,8 @@ struct Port {
 
 #[async_trait]
 impl DoService for Port {
-    async fn checks(&self, _body: &DoCreate) -> Result<(), Error> {
-        Ok(())
+    async fn checks(&self, _body: &DoCreate) -> Result<Option<DoWarning>, Error> {
+        Ok(None)
     }
 
     async fn pack(&self, ctx: &WriteCtx, body: DoCreate) -> Result<DocRef, Error> {

@@ -15,7 +15,7 @@ use toolaah_do::checks::{
     AadhaarLast4, Allotment, DoChecks, DoFacts, DoFactsLookup, LinkedInvoice, LogisticsFirmId,
     Totals, TradeFacts,
 };
-use toolaah_ports::{AuthorityLetter, Collector, DoCreate, Error, ErrorCode};
+use toolaah_ports::{AuthorityLetter, Collector, DoCreate, DoWarning, Error, ErrorCode};
 use toolaah_types::{BarId, IssuerId, Money, PartyId, Qty, TradeId, VaultId};
 
 /// Runs a future that never waits; the fake's futures are ready on the first poll.
@@ -116,6 +116,11 @@ pub fn totals() -> Totals {
     Totals::new(Qty::from_e4(30_000_000), Money::from_paise(2_100_000_000))
 }
 
+/// The allotment for [`bars`]: the [`totals`] weight, allotted amount equal to the invoice net.
+pub fn allotment() -> Allotment {
+    Allotment::new(bars(), totals().qty, Some(Money::from_paise(2_100_000_000)))
+}
+
 /// A trade with a fixed price, issuer `ISS1`, counterparty `P1` and logistics firm `LF1`.
 pub fn trade(id: TradeId) -> TradeFacts {
     TradeFacts::new(id, true, ISS1, P1, LF1)
@@ -125,7 +130,7 @@ pub fn trade(id: TradeId) -> TradeFacts {
 pub fn valid_facts(ids: &[TradeId]) -> DoFacts {
     DoFacts::new(
         ids.iter().copied().map(trade).collect(),
-        Some(Allotment::new(bars(), totals())),
+        Some(allotment()),
         Some(LinkedInvoice::new(
             "INV/25-26/0042".to_owned(),
             bars(),
@@ -147,7 +152,10 @@ pub fn body(ids: &[TradeId]) -> DoCreate {
 /// Runs `DoChecks::checks` for `ids` against a fake returning `facts`; returns the result and call
 /// count. The request carries the facts' collector and letter, since `checks` takes them from the
 /// request (CR-086).
-pub fn run(ids: &[TradeId], facts: Result<DoFacts, Error>) -> (Result<(), Error>, usize) {
+pub fn run(
+    ids: &[TradeId],
+    facts: Result<DoFacts, Error>,
+) -> (Result<Option<DoWarning>, Error>, usize) {
     let req = match &facts {
         Ok(f) => DoCreate::new(ids.to_vec(), VAULT)
             .with_collector(f.presented_collector.clone(), f.expected_collector.clone()),
@@ -157,14 +165,17 @@ pub fn run(ids: &[TradeId], facts: Result<DoFacts, Error>) -> (Result<(), Error>
 }
 
 /// Runs `DoChecks::checks` for `req` against a fake returning `facts`.
-pub fn run_body(req: &DoCreate, facts: Result<DoFacts, Error>) -> (Result<(), Error>, usize) {
+pub fn run_body(
+    req: &DoCreate,
+    facts: Result<DoFacts, Error>,
+) -> (Result<Option<DoWarning>, Error>, usize) {
     let fake = FakeLookup::new(facts);
     let out = block_on(DoChecks::new(&fake).checks(req));
     (out, fake.calls())
 }
 
 /// Asserts `res` is `BLOCKED_DO` (2006) with exactly one field `{path, rule}`.
-pub fn assert_blocked(res: &Result<(), Error>, path: &str, rule: &str) {
+pub fn assert_blocked(res: &Result<Option<DoWarning>, Error>, path: &str, rule: &str) {
     let err = res.as_ref().expect_err("expected BLOCKED_DO");
     assert_eq!(err.code, ErrorCode::BlockedDo, "{err:?}");
     assert_eq!(err.code.num(), 2006);
@@ -197,12 +208,12 @@ mod checks {
 
     use async_trait::async_trait;
     use toolaah_do::checks::{
-        AadhaarLast4, Allotment, COLLECTOR_MISMATCH, DoChecks, INVOICE_BARS_MISMATCH,
-        INVOICE_TOTALS_MISMATCH, INVOICE_UNLINKED, LinkedInvoice, LogisticsFirmId,
-        MIXED_COUNTERPARTY, MIXED_ISSUER, MIXED_LOGISTICS, NO_ALLOTMENT, PRICE_UNFIXED, Totals,
-        evaluate,
+        AadhaarLast4, COLLECTOR_MISMATCH, DoChecks, INVOICE_AMOUNT_MISMATCH,
+        INVOICE_AMOUNT_WARN_PAISE, INVOICE_BARS_MISMATCH, INVOICE_TOTALS_MISMATCH,
+        INVOICE_UNLINKED, LinkedInvoice, LogisticsFirmId, MIXED_COUNTERPARTY, MIXED_ISSUER,
+        MIXED_LOGISTICS, NO_ALLOTMENT, PRICE_UNFIXED, Totals, evaluate,
     };
-    use toolaah_ports::{DoCreate, DoService, DocRef, Error, ErrorCode, WriteCtx};
+    use toolaah_ports::{DoCreate, DoService, DoWarning, DocRef, Error, ErrorCode, WriteCtx};
     use toolaah_types::{BarId, DocId, Money, Qty};
 
     use super::*;
@@ -210,8 +221,8 @@ mod checks {
     #[test]
     fn at_fr_89_a() {
         // Fully valid DO passes, single and multi trade.
-        assert_eq!(run(&[T1], Ok(valid_facts(&[T1]))), (Ok(()), 1));
-        assert_eq!(run(&[T1, T2], Ok(valid_facts(&[T1, T2]))), (Ok(()), 1));
+        assert_eq!(run(&[T1], Ok(valid_facts(&[T1]))), (Ok(None), 1));
+        assert_eq!(run(&[T1, T2], Ok(valid_facts(&[T1, T2]))), (Ok(None), 1));
 
         // No linked invoice number: refused.
         let mut f = valid_facts(&[T1]);
@@ -249,7 +260,7 @@ mod checks {
         // Same bars in a different order pass.
         let mut f = valid_facts(&[T1]);
         f.invoice.as_mut().unwrap().bars.reverse();
-        assert_eq!(run(&[T1], Ok(f)), (Ok(()), 1));
+        assert_eq!(run(&[T1], Ok(f)), (Ok(None), 1));
     }
 
     #[test]
@@ -274,11 +285,6 @@ mod checks {
             {
                 let mut f = base();
                 f.invoice.as_mut().unwrap().totals.qty = Qty::from_e4(29_999_999);
-                (f, "invoice.totals", INVOICE_TOTALS_MISMATCH)
-            },
-            {
-                let mut f = base();
-                f.invoice.as_mut().unwrap().totals.amount = Money::from_paise(2_100_000_001);
                 (f, "invoice.totals", INVOICE_TOTALS_MISMATCH)
             },
             {
@@ -320,7 +326,7 @@ mod checks {
                 );
             }
         }
-        assert_eq!(run(&[T1, T2], Ok(base())), (Ok(()), 1));
+        assert_eq!(run(&[T1, T2], Ok(base())), (Ok(None), 1));
     }
 
     #[test]
@@ -347,7 +353,7 @@ mod checks {
         // both trades have a fixed price, and the DO passes (multi-rate is ok).
         let f = valid_facts(&[T1, T2]);
         assert!(f.trades.iter().all(|t| t.price_fixed));
-        assert_eq!(run(&[T1, T2], Ok(f)), (Ok(()), 1));
+        assert_eq!(run(&[T1, T2], Ok(f)), (Ok(None), 1));
     }
 
     #[test]
@@ -382,7 +388,7 @@ mod checks {
         f.trades[0].price_fixed = true;
         f.trades[1].price_fixed = true;
         step(&f);
-        f.allotment = Some(Allotment::new(bars(), totals()));
+        f.allotment = Some(allotment());
         step(&f);
         f.invoice.as_mut().unwrap().invoice_no = "INV-7".to_owned();
         step(&f);
@@ -410,12 +416,105 @@ mod checks {
         );
     }
 
+    /// Facts that pass every check, with the invoice net and allotted amount set.
+    fn amounts(invoice_net: i64, allotted: Option<i64>) -> DoFacts {
+        let mut f = valid_facts(&[T1, T2]);
+        f.invoice.as_mut().unwrap().totals.amount = Money::from_paise(invoice_net);
+        f.allotment.as_mut().unwrap().amount = allotted.map(Money::from_paise);
+        f
+    }
+
+    /// `DoChecks::checks` and the pure `evaluate` agree; returns the result.
+    fn check_both(f: DoFacts) -> Result<Option<DoWarning>, Error> {
+        let ids = [T1, T2];
+        let pure = evaluate(&body(&ids), &f);
+        assert_eq!(run(&ids, Ok(f)), (pure.clone(), 1));
+        pure
+    }
+
+    #[test]
+    fn cr087_weight_mismatch_blocks_at_rule_8() {
+        for qty in [29_999_999, 30_000_001, 0] {
+            let mut f = valid_facts(&[T1, T2]);
+            f.invoice.as_mut().unwrap().totals.qty = Qty::from_e4(qty);
+            let res = check_both(f);
+            assert_blocked(&res, "invoice.totals", INVOICE_TOTALS_MISMATCH);
+            let mut f = valid_facts(&[T1, T2]);
+            f.allotment.as_mut().unwrap().qty = Qty::from_e4(qty);
+            assert_blocked(&check_both(f), "invoice.totals", INVOICE_TOTALS_MISMATCH);
+        }
+        // A weight mismatch blocks whatever the amounts, with or without a rate.
+        let mut f = amounts(2_100_000_000, None);
+        f.invoice.as_mut().unwrap().totals.qty = Qty::from_e4(1);
+        assert_blocked(&check_both(f), "invoice.totals", INVOICE_TOTALS_MISMATCH);
+    }
+
+    #[test]
+    fn cr087_amount_never_blocks() {
+        let cases = [
+            (2_100_000_001, Some(2_100_000_000)),
+            (0, Some(2_100_000_000)),
+            (2_100_000_000, Some(0)),
+            (5, Some(270_045_000)),
+            (i64::MAX, Some(i64::MIN)),
+            (i64::MIN, Some(i64::MAX)),
+            (0, None),
+            (2_100_000_000, None),
+        ];
+        for (net, allotted) in cases {
+            let res = check_both(amounts(net, allotted));
+            assert!(res.is_ok(), "{net} vs {allotted:?}: {res:?}");
+        }
+        // A warning never hides a block: the first failing check still wins.
+        let mut f = amounts(0, Some(2_100_000_000));
+        f.presented_collector = Some(presented_for(NAME, LAST4_B));
+        assert_blocked(&check_both(f), "collector", COLLECTOR_MISMATCH);
+    }
+
+    #[test]
+    fn cr087_warns_only_over_100_paise() {
+        assert_eq!(INVOICE_AMOUNT_MISMATCH, "invoice_amount_mismatch");
+        assert_eq!(INVOICE_AMOUNT_WARN_PAISE, 100);
+        let allotted = 270_045_000;
+        for diff in [0, 1, 99, 100, -1, -99, -100] {
+            let net = allotted + diff;
+            assert_eq!(check_both(amounts(net, Some(allotted))), Ok(None), "{diff}");
+        }
+        for diff in [101, -101, 2_100_000_000, -270_045_000] {
+            let net = allotted + diff;
+            assert_eq!(
+                check_both(amounts(net, Some(allotted))),
+                Ok(Some(DoWarning::new(
+                    INVOICE_AMOUNT_MISMATCH,
+                    Money::from_paise(net),
+                    Money::from_paise(allotted),
+                ))),
+                "{diff}"
+            );
+        }
+        // Extremes do not overflow.
+        let w = check_both(amounts(i64::MAX, Some(i64::MIN)))
+            .unwrap()
+            .unwrap();
+        assert_eq!(
+            (w.name, w.invoice_net.paise(), w.allotted.paise()),
+            (INVOICE_AMOUNT_MISMATCH, i64::MAX, i64::MIN)
+        );
+    }
+
+    #[test]
+    fn cr087_missing_rate_gives_no_warning() {
+        for net in [0, 101, 270_045_101, -5] {
+            assert_eq!(check_both(amounts(net, None)), Ok(None), "{net}");
+        }
+    }
+
     /// Test-only adapter: the production `impl DoService` belongs to the wave integrator.
     struct PortImpl(DoChecks<FakeLookup>);
 
     #[async_trait]
     impl DoService for PortImpl {
-        async fn checks(&self, body: &DoCreate) -> Result<(), Error> {
+        async fn checks(&self, body: &DoCreate) -> Result<Option<DoWarning>, Error> {
             self.0.checks(body).await
         }
         async fn pack(&self, _ctx: &WriteCtx, _body: DoCreate) -> Result<DocRef, Error> {
@@ -427,7 +526,7 @@ mod checks {
     }
 
     /// A caller written only against the port.
-    async fn gate(svc: &dyn DoService, body: &DoCreate) -> Result<(), Error> {
+    async fn gate(svc: &dyn DoService, body: &DoCreate) -> Result<Option<DoWarning>, Error> {
         svc.checks(body).await
     }
 
@@ -436,7 +535,7 @@ mod checks {
         let ok: Arc<dyn DoService> = Arc::new(PortImpl(DoChecks::new(FakeLookup::new(Ok(
             valid_facts(&[T1, T2]),
         )))));
-        assert_eq!(block_on(gate(ok.as_ref(), &body(&[T1, T2]))), Ok(()));
+        assert_eq!(block_on(gate(ok.as_ref(), &body(&[T1, T2]))), Ok(None));
 
         let mut f = valid_facts(&[T1, T2]);
         f.trades[1].issuer_id = ISS2;
@@ -451,7 +550,7 @@ mod checks {
         let fake = FakeLookup::new(Ok(valid_facts(&[T2, T1])));
         assert_eq!(
             block_on(DoChecks::new(&fake).checks(&body(&[T2, T1]))),
-            Ok(())
+            Ok(None)
         );
         assert_eq!(fake.calls(), 1);
         assert_eq!(fake.asked(), Some((vec![T2, T1], VAULT)));
@@ -547,7 +646,7 @@ mod checks {
     }
 
     /// No collector digit, and no digit at all, in a rule 9 error.
-    fn assert_collector_blocked(res: &Result<(), Error>) {
+    fn assert_collector_blocked(res: &Result<Option<DoWarning>, Error>) {
         assert_blocked(res, "collector", COLLECTOR_MISMATCH);
         let text = error_text(res.as_ref().unwrap_err());
         assert!(
@@ -610,8 +709,8 @@ mod checks {
                 Some(letter_for(letter, "0912")),
                 Some(presented_for(name, "0912")),
             );
-            assert_eq!(evaluate(&req, &f), Ok(()), "{letter:?} vs {name:?}");
-            assert_eq!(run_body(&req, Ok(f)), (Ok(()), 1));
+            assert_eq!(evaluate(&req, &f), Ok(None), "{letter:?} vs {name:?}");
+            assert_eq!(run_body(&req, Ok(f)), (Ok(None), 1));
         }
     }
 
@@ -632,7 +731,7 @@ mod checks {
         let mut f = valid_facts(&[T1]);
         f.expected_collector = None;
         f.presented_collector = None;
-        assert_eq!(run_body(&body(&[T1]), Ok(f)), (Ok(()), 1));
+        assert_eq!(run_body(&body(&[T1]), Ok(f)), (Ok(None), 1));
     }
 
     #[test]

@@ -2254,6 +2254,17 @@ export interface operations {
                     trade_ids: number[];
                     /** Format: int64 */
                     vault_id: number;
+                    /** @description Collector presented for this DO (CR-086). Rule 9 blocks the DO unless it matches the authority letter. Any error here is VALIDATION at path `collector`, with no digits. */
+                    collector?: {
+                        name: string;
+                        aadhaar_last4: string;
+                    } | null;
+                    /** @description The party's authority letter facts for this DO (CR-086). Never taken from history. */
+                    authority_letter?: {
+                        collector_name: string;
+                        aadhaar_last4: string;
+                        letter_ref: string;
+                    } | null;
                 };
             };
         };
@@ -2271,6 +2282,14 @@ export interface operations {
                         id: number;
                         /** Format: int64 */
                         version: number;
+                        /** @description Non-blocking DO check warning (CR-087); absent when there is none. */
+                        warning?: {
+                            name: string;
+                            /** Format: int64 */
+                            invoice_net_paise: number;
+                            /** Format: int64 */
+                            allotted_paise: number;
+                        };
                     };
                 };
             };
@@ -2286,6 +2305,14 @@ export interface operations {
                         id: number;
                         /** Format: int64 */
                         version: number;
+                        /** @description Non-blocking DO check warning (CR-087); absent when there is none. */
+                        warning?: {
+                            name: string;
+                            /** Format: int64 */
+                            invoice_net_paise: number;
+                            /** Format: int64 */
+                            allotted_paise: number;
+                        };
                     };
                 };
             };
