@@ -42,6 +42,7 @@ fn deps_with(outbox: Arc<dyn Outbox>) -> Deps {
         outbox,
         ledger: dp.ledger,
         pg: None,
+        units: None,
     }
 }
 
@@ -480,8 +481,10 @@ async fn ack(addr: SocketAddr, id: i64, key: &str) -> Res {
     send(addr, "POST", &path, &h, &body).await
 }
 
-/// The `contracts/sql` files the wa routes read and write.
+/// The `contracts/sql` files the wa routes read and write, plus 0001, which `app::start` reads for
+/// the M06 `Units` snapshot (CR-085).
 const SQL: &[&str] = &[
+    "0001_unit_commodity.sql",
     "0010_event_ledger.sql",
     "0011_msg_claim.sql",
     "0012_outbox.sql",

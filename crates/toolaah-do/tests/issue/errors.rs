@@ -1,12 +1,12 @@
 use toolaah_do::issue::{DO_NUMBER_DEFAULT_FORMAT_KEY, DO_NUMBER_FORMAT_KEY, NumberState};
-use toolaah_ports::{DoCreate, DocRef, Error, ErrorCode};
+use toolaah_ports::{DocRef, Error, ErrorCode};
 use toolaah_types::{DocId, Version};
 
-use crate::{FakeStore, Issuer, VAULT, assert_zero, block_on, ctx, t, world};
+use crate::{FakeStore, Issuer, assert_zero, block_on, body, ctx, t, world};
 
 fn pack(issuer: &Issuer, ids: &[i64]) -> Result<DocRef, Error> {
     let ids = ids.iter().map(|id| t(*id)).collect();
-    block_on(issuer.pack(&ctx(), DoCreate::new(ids, VAULT)))
+    block_on(issuer.pack(&ctx(), body(ids)))
 }
 
 /// A logic type with trade 1 on invoice 77 and nothing written yet.
@@ -85,7 +85,7 @@ fn issue_errors_typed_zero_writes() {
             .insert(DO_NUMBER_FORMAT_KEY.to_string(), raw.to_string());
         let err = pack(&issuer, &[1]).unwrap_err();
         assert_zero(&store, &err, ErrorCode::Validation);
-        assert!(!store.calls().contains(&"insert_do"), "{raw}");
+        assert!(!store.calls().contains(&"insert"), "{raw}");
     }
 
     // Invoice number without trailing digits under {inv_no}.
@@ -107,7 +107,7 @@ fn issue_errors_typed_zero_writes() {
         ErrorCode::Validation,
     );
 
-    // Missing invoice number.
+    // No linked invoice: rule 6 blocks on the facts read under the lock (CR-094).
     let (issuer, store, _) = seeded();
     store.lock().invoices.clear();
     assert_zero(
@@ -115,19 +115,25 @@ fn issue_errors_typed_zero_writes() {
         &pack(&issuer, &[1]).unwrap_err(),
         ErrorCode::BlockedDo,
     );
-    assert_eq!(store.calls(), ["invoice_no"]);
+    assert_eq!(store.calls(), ["open_pack", "facts"]);
 
-    // Unknown trade.
+    // Unknown trade: the facts lack it.
     let (issuer, store, _) = seeded();
     assert_zero(
         &store,
         &pack(&issuer, &[1, 99]).unwrap_err(),
         ErrorCode::NotFound,
     );
-    assert_eq!(store.calls(), ["invoice_no", "trade_terms", "trade_terms"]);
+    assert_eq!(store.calls(), ["open_pack", "facts"]);
 
     // A store read error is returned unchanged, with no later store call.
-    for op in ["invoice_no", "trade_terms", "number_state"] {
+    for op in [
+        "open_pack",
+        "facts",
+        "invoice_no",
+        "trade_terms",
+        "number_state",
+    ] {
         let (issuer, store, _) = seeded();
         let e = Error::new(ErrorCode::RetryExhausted, op);
         store.lock().fail = Some((op, e.clone()));
@@ -183,15 +189,12 @@ fn issue_errors_typed_zero_writes() {
     // A failing write returns its error, with no retry and no further call.
     let (issuer, store, _) = seeded();
     let e = Error::new(ErrorCode::SeriesConflict, "unique clash");
-    store.lock().fail = Some(("insert_do", e.clone()));
+    store.lock().fail = Some(("insert", e.clone()));
     let err = pack(&issuer, &[1]).unwrap_err();
     assert_eq!(err, e);
     assert_zero(&store, &err, ErrorCode::SeriesConflict);
-    assert_eq!(store.calls().last(), Some(&"insert_do"));
-    assert_eq!(
-        store.calls().iter().filter(|c| **c == "insert_do").count(),
-        1
-    );
+    assert_eq!(store.calls().last(), Some(&"insert"));
+    assert_eq!(store.calls().iter().filter(|c| **c == "insert").count(), 1);
     assert!(store.lock().docs.is_empty());
 
     let (issuer, store, r) = issued();

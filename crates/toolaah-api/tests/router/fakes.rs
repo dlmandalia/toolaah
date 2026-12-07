@@ -250,7 +250,7 @@ fn delivery_service() -> MockDeliveryService {
 
 fn do_service() -> MockDoService {
     let mut m = MockDoService::new();
-    m.expect_checks().returning(|_| Ok(()));
+    m.expect_checks().returning(|_| Ok(None));
     m.expect_pack().returning(|_, _| Ok(doc_ref()));
     m.expect_approve().returning(|_, _| Ok(doc_ref()));
     m

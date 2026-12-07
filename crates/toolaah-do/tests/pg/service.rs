@@ -64,6 +64,8 @@ async fn pack_is_blocked_and_writes_no_doc() {
     let issuer = db.seed_issuer().await;
     let party = db.seed_party().await;
     let t = db.seed_trade(party, "OPEN_PRICED", "{}").await;
+    // CR-094: pack runs the checks first, so the trade needs an allotment to reach rule 6.
+    db.seed_alloc(t, 300_000, "COMMITTED").await;
     let svc = service(&db, Some(issuer), Arc::new(FakeLedger::default()));
     let err = svc
         .pack(

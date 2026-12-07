@@ -1,12 +1,12 @@
 #![cfg(feature = "postgres")]
-//! U2.00z DB-backed boot (feedback-1 option B): the app starts through the real `PgConnector` on a
-//! fresh schema ([`SQL`]), with the registry's wiring and workers.
-//! It checks the slots this unit wires from the `PgDb` handle (`PartyService`, `ExcessLedger`,
-//! `Series`, `DocStore`), a party create through `PartyService`, the live holding worker (it
-//! touches only `holding` rows; the outbox and reallot workers stay idle), and pins the W0 paths
-//! that still answer 503 `3004` for a missing slot. Not the full e2e (receipt -> allotment run ->
-//! DO -> handover): that and the rest are U2.00q (#617), see evidence/U2.00z/remaining.md.
-//! Without `TOOLAAH_TEST_DB_URL` the test prints `SKIP db` and returns.
+//! U2.00z DB-backed boot (feedback-1 option B), extended by U2.00q: the app starts through the real
+//! `PgConnector` on a fresh schema ([`SQL`]), with the registry's wiring and workers.
+//! It checks the slots wired from the `PgDb` handle (U2.00z: `PartyService`, `ExcessLedger`,
+//! `Series`, `DocStore`; U2.00q: `StockService`, `AllocService`, `DoService`, `DeliveryService`), a
+//! party create through `PartyService`, the live holding worker, and pins the paths that still
+//! answer 503 `3004` for a missing slot. The full flow (receipt -> allotment run -> DO -> handover)
+//! and AC6 (each worker claims only its kinds) are in `tests/e2e/`; what is still open is in
+//! evidence/U2.00q/remaining.md. Without `TOOLAAH_TEST_DB_URL` the test prints `SKIP db` and returns.
 
 mod common;
 
@@ -22,7 +22,7 @@ use toolaah_core_bin::app::{PgConnector, Startup};
 use toolaah_core_bin::state::Mode;
 
 /// W0 paths under `/v1` that answer 503 `3004` on this base, each with the slot it lacks
-/// (crates/toolaah-api/src/router.rs; evidence/U2.00z/remaining.md).
+/// (crates/toolaah-api/src/router.rs; evidence/U2.00q/remaining.md).
 const STILL_3004: &[(&str, &str)] = &[
     ("/trades", "TradeService, trade_reader, trade_events"),
     ("/trades/1", "TradeService, trade_reader, trade_events"),
@@ -43,19 +43,19 @@ const STILL_3004: &[(&str, &str)] = &[
         "/trades/1/premium",
         "TradeService, trade_reader, trade_events",
     ),
-    ("/receipts", "StockService"),
-    ("/bars/1", "StockService"),
-    ("/bars/1/same-distinct", "StockService"),
-    ("/allotments/run", "AllocService"),
-    ("/allotments/manual", "AllocService"),
-    ("/allotments/impact", "AllocService"),
-    ("/deliveries", "DeliveryService"),
-    ("/dos", "DoService"),
-    ("/dos/1/approve", "DoService"),
 ];
 
 /// W0 paths whose router is now live: none of them may answer 3004.
 const LIVE: &[&str] = &[
+    "/receipts",
+    "/bars/1",
+    "/bars/1/same-distinct",
+    "/allotments/run",
+    "/allotments/manual",
+    "/allotments/impact",
+    "/deliveries",
+    "/dos",
+    "/dos/1/approve",
     "/parties",
     "/parties/1",
     "/parties/1/aliases",
@@ -195,14 +195,14 @@ async fn pg_boot() {
     assert!(p.excess_ledger.is_some(), "ExcessLedger");
     assert!(p.series.is_some(), "Series");
     assert!(p.doc_store.is_some(), "DocStore");
+    assert!(p.stock_service.is_some(), "StockService");
+    assert!(p.alloc_service.is_some(), "AllocService");
+    assert!(p.do_service.is_some(), "DoService");
+    assert!(p.delivery_service.is_some(), "DeliveryService");
     for (name, set) in [
         ("TradeService", p.trade_service.is_some()),
         ("Pricing", p.pricing.is_some()),
-        ("StockService", p.stock_service.is_some()),
-        ("AllocService", p.alloc_service.is_some()),
-        ("DoService", p.do_service.is_some()),
         ("VaultDelivery", p.vault_delivery.is_some()),
-        ("DeliveryService", p.delivery_service.is_some()),
     ] {
         assert!(!set, "{name} is listed as unset in remaining.md");
     }
@@ -225,7 +225,7 @@ async fn pg_boot() {
         .unwrap();
     assert_eq!(n, 1, "the party row is in Postgres");
 
-    // 3. The holding worker sends for its row only; outbox and reallot stay idle.
+    // 3. The holding worker sends for its row (each worker's kinds alone: tests/e2e/kinds.rs).
     sqlx::query(
         "INSERT INTO msg_claim (key, state, attempt_id, attempts, lease_until) \
          VALUES ('boot', 'IN_PROGRESS', 1, 1, now() + interval '60 s')",
@@ -234,8 +234,6 @@ async fn pg_boot() {
     .await
     .unwrap();
     let hold = due_row(&mut c, "holding", r#"{"claim_key":"boot"}"#).await;
-    let render = due_row(&mut c, "render", "{}").await;
-    let reallot = due_row(&mut c, "reallot", r#"{"trade_id":1,"version":1}"#).await;
     // Each check is a DB round trip, which gives the worker time to run (wall time, bounded).
     tokio::time::timeout(Duration::from_secs(10), async {
         while state_of(&mut c, hold).await != "DONE" {
@@ -245,23 +243,6 @@ async fn pg_boot() {
     })
     .await
     .expect("holding worker never sent");
-    // A few more worker wakes: the other kinds are still untouched.
-    for _ in 0..3 {
-        clock.advance(Duration::from_secs(1));
-        settle().await;
-        state_of(&mut c, hold).await;
-    }
-    assert_eq!(state_of(&mut c, render).await, "NEW", "outbox worker idle");
-    assert_eq!(
-        state_of(&mut c, reallot).await,
-        "NEW",
-        "reallot worker idle"
-    );
-    let claimed: i64 = sqlx::query_scalar("SELECT count(*) FROM outbox WHERE state = 'CLAIMED'")
-        .fetch_one(&mut c)
-        .await
-        .unwrap();
-    assert_eq!(claimed, 0, "no row of another kind is CLAIMED");
     let replies: i64 = sqlx::query_scalar("SELECT count(*) FROM outbox WHERE kind = 'wa_reply'")
         .fetch_one(&mut c)
         .await

@@ -1,6 +1,6 @@
 //! `PgDoFactsLookup::facts`: trades, allotment and the fail-closed invoice and collectors.
 
-use toolaah_do::checks::{Allotment, DoFactsLookup, Totals, TradeFacts};
+use toolaah_do::checks::{Allotment, DoFactsLookup, TradeFacts};
 use toolaah_do::pg::{LOGISTICS_FIRM_SENTINEL, PgDoFactsLookup, TRADE_ISSUER_SENTINEL};
 use toolaah_types::{BarId, Money, PartyId, Qty, TradeId, VaultId};
 
@@ -38,7 +38,9 @@ async fn facts_reads_trades_and_live_allotment() {
         got.allotment,
         Some(Allotment::new(
             vec![BarId::new(b1), BarId::new(b2)],
-            Totals::new(Qty::from_e4(599_500), Money::from_paise(0)),
+            Qty::from_e4(599_500),
+            // Per trade at 9001500 paise/kg: 300000 e4 is 270045000, 299500 e4 is 269594925.
+            Some(Money::from_paise(539_639_925)),
         ))
     );
     assert_eq!((got.invoice, got.expected_collector, got.presented_collector), (None, None, None));

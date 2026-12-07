@@ -116,9 +116,10 @@ impl AckGate for OpenAck {
     }
 }
 
+/// `Deps` ports: map settings with the `default_issuer` the U2.00q wiring reads, and port mocks.
 pub fn deps_ports() -> DepPorts {
     DepPorts {
-        settings: Arc::new(MockSettings::new()),
+        settings: Arc::new(MapSettings::issuer("1")),
         outbox: Arc::new(MockOutbox::new()),
         ledger: Arc::new(MockLedger::new()),
     }
@@ -356,6 +357,39 @@ pub fn fill_except(b: &mut StateBuilder, skip: &str) {
         "Metrics" => set_metrics(MockMetrics);
         "NoteService" => set_note_service(MockNoteService);
         "SettleService" => set_settle_service(MockSettleService);
+    }
+}
+
+/// M04 settings over a fixed map; there is no Postgres `SettingRows` (evidence/U2.07/defects.md).
+pub struct MapSettings(pub std::collections::HashMap<&'static str, &'static str>);
+
+impl MapSettings {
+    /// The keys the U2.00q wiring reads: `default_issuer` (issuer 1) and `fr60_delivery_jid`.
+    pub fn issuer(issuer: &'static str) -> MapSettings {
+        MapSettings(std::collections::HashMap::from([
+            ("default_issuer", issuer),
+            ("fr60_delivery_jid", "\"lks-delivery@g.us\""),
+        ]))
+    }
+}
+
+#[async_trait::async_trait]
+impl Settings for MapSettings {
+    fn get(&self, key: &str) -> Result<Setting, Error> {
+        match self.0.get(key) {
+            Some(v) => Ok(Setting::new(key, toolaah_types::Version::INITIAL, *v)),
+            None => Err(Error::new(ErrorCode::NotFound, "setting key not found")),
+        }
+    }
+
+    async fn set(
+        &self,
+        _: &WriteCtx,
+        _: &str,
+        _: toolaah_types::Version,
+        _: String,
+    ) -> Result<Setting, Error> {
+        Err(Error::new(ErrorCode::Internal, "read-only test settings"))
     }
 }
 

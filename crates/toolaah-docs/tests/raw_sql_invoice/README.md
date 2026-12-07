@@ -2,8 +2,8 @@
 
 Raw-SQL attacks on the invoice guards (`04-lld/09-delta-v048-data.md` §1-§4;
 `contracts/sql/0206_invoice.sql`, `0207_dest_jid_banner.sql`, `0208_invoice_query_guards.sql`,
-`0221_invoice_do_link.sql`): R1-R13, R21-R25, R28, R30, the CR-082 cases and the
-`pg_trigger.tgenabled = 'O'` check for the eleven 0208 guard triggers. Every attack runs on a connection logged in as `toolaah_app` (asserted:
+`0221_invoice_do_link.sql`, `0224_number_settlement_grants.sql`): R1-R13, R21-R25, R28, R30, the
+CR-082 cases, the CR-091 grant cases and the `pg_trigger.tgenabled = 'O'` check for the eleven 0208 guard triggers. Every attack runs on a connection logged in as `toolaah_app` (asserted:
 `current_user = session_user = 'toolaah_app'`, not a superuser). Each rejection is asserted by
 SQLSTATE plus the trigger rule token (`toolaah:<rule>`) or the constraint name.
 
@@ -55,7 +55,8 @@ variable.
 2. Applies every `contracts/sql/*.sql` in filename order on that (owner) connection. A file that
    creates or alters roles (`0014`, `0110`) is applied under `pg_advisory_lock` on the admin
    database, so parallel tests and other runs never race on those cluster-wide roles. The CR-082
-   precheck test applies only the files that sort before `0221`, seeds, then applies 0221 itself.
+   precheck test applies only the files that sort before `0221`, seeds, then applies 0221 itself;
+   the CR-091 red/green test applies the files before `0224`, then applies 0224 twice.
 3. Seeds fixtures on the owner connection (triggers still fire), then attacks as `toolaah_app`.
 4. Drops the database with `DROP DATABASE … WITH (FORCE)` whether the test passed or panicked. No
    test deletes or truncates rows to clean up; the only DELETE/TRUNCATE statements are attacks.
@@ -92,6 +93,11 @@ variable.
 | cr082 do once (issued) | issued CURRENT: `do_id` NULL -> 77, 77 -> 77, 77 -> 78, 77 -> NULL, `payload` change | commits, commits, `P0001`, `P0001`, `P0001 toolaah:invoice_issued` |
 | cr082 do once (T1) | RECEIVED row: `do_id` 77 -> 78 | `P0001 toolaah:inv_transition` |
 | cr082 precheck | files before 0221, two CURRENT on one `do_id` (two parties), then apply 0221 | `P0001` naming `uq_inv_live_do`; index stays `(party_id, do_id)`, no `invoice_bar` |
+| cr091 do_number | `do_number` INSERT (toolaah-do `DO_NUMBER_INSERT_SQL`), `state` read, the `current_do` LEFT JOIN, the revise burn, the `rev + 1` INSERT | 1 row, `ISSUED`, ok, 1 row, 1 row |
+| cr091 note_number | `NUMBER_INSERT` twice (`ON CONFLICT DO NOTHING`), `MAX_REV`, `NOTE_LOCKED_READ`, `BURN` | 1 row then 0, rev 0, the joined `n`, 1 row |
+| cr091 settlement | `SETTLEMENT_INSERT` twice (`ON CONFLICT ... DO NOTHING RETURNING id`), read by id and by `ask_id`, `SETTLEMENT_SHARE` in a txn | id then none, the row, the row, the id |
+| cr091 denied | DELETE and TRUNCATE on `do_number`, `note_number`, `settlement`; UPDATE of `n` / `doc_version_id`, `n` / `note_id`, `amount_rupee` / `trade_id` | `42501` each |
+| cr091 red/green | files before 0224: `do_number` INSERT, `note_number` INSERT, `SETTLEMENT_SHARE`; then apply 0224 twice | `42501` each; then 1 row, 1 row, the id |
 
 R11 and R12 fail on the merged migrations: `toolaah_app` has no privilege on `note`, so the UPDATE
 is `42501` before T5/T5b can run. See `evidence/U3.30/defects.md`.

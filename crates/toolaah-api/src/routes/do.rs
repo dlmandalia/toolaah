@@ -1,10 +1,12 @@
 //! M25 delivery order routes (U1.62): `POST /dos` and `POST /dos/{id}/approve` of
 //! `contracts/openapi/paths/do.yaml`, over the M16 `DoService` port (FR-25). `POST /dos` runs
 //! `checks` first and calls `pack` only when they pass, so a blocked DO creates nothing
-//! (AT-FR-25-a). Every request error is a 422 / 1001 problem body answered before any port call,
-//! and nothing is called after a port `Err`. The problem-body helpers here are shared with
-//! `docs.rs`. Every error in the optional `collector` and `authority_letter` objects (CR-086) is at
-//! path `collector` and never carries Aadhaar digits.
+//! (AT-FR-25-a). `pack` re-runs the same checks under the trade lock (CR-094), so a `BLOCKED_DO`
+//! from `pack` is answered exactly like one from `checks`. Every request error is a 422 / 1001 problem body answered before any port call,
+//! and nothing is called after a port `Err`. A `checks` warning never blocks: after a successful
+//! `pack` the 201 body gains `warning` and one stderr line is written (CR-087). The problem-body
+//! helpers here are shared with `docs.rs`. Every error in the optional `collector` and
+//! `authority_letter` objects (CR-086) is at path `collector` and never carries Aadhaar digits.
 #![deny(
     clippy::unwrap_used,
     clippy::expect_used,
@@ -23,8 +25,8 @@ use axum::routing::post;
 use axum::{Json, Router};
 use serde_json::{Map, Value, json};
 use toolaah_ports::{
-    AadhaarLast4, AuthorityLetter, Collector, DoCreate, DoService, DocRef, Error, FieldErr, Source,
-    WriteCtx,
+    AadhaarLast4, AuthorityLetter, Collector, DoCreate, DoService, DoWarning, DocRef, Error,
+    FieldErr, Source, WriteCtx,
 };
 use toolaah_types::{DocId, TradeId, VaultId};
 
@@ -58,10 +60,40 @@ async fn create_do(
     if !errs.is_empty() {
         return invalid(errs, trace);
     }
-    if let Err(err) = svc.checks(&create).await {
-        return problem(&err, trace);
+    let warning = match svc.checks(&create).await {
+        Ok(warning) => warning,
+        Err(err) => return problem(&err, trace),
+    };
+    let packed = svc.pack(&ctx, create).await;
+    match (packed, warning) {
+        (Ok(doc), Some(warning)) => {
+            eprintln!("{}", warning_log_line(doc.id, &warning));
+            let etag = HeaderValue::from(doc.version.get());
+            let body = json!({
+                "id": doc.id.get(),
+                "version": doc.version.get(),
+                "warning": {
+                    "name": warning.name,
+                    "invoice_net_paise": warning.invoice_net.paise(),
+                    "allotted_paise": warning.allotted.paise(),
+                },
+            });
+            (StatusCode::CREATED, [(header::ETAG, etag)], Json(body)).into_response()
+        }
+        (packed, _) => reply(packed, StatusCode::CREATED, trace),
     }
-    reply(svc.pack(&ctx, create).await, StatusCode::CREATED, trace)
+}
+
+/// The one stderr line for a DO packed with a `checks` warning: the DO id and the two paise
+/// amounts only (CR-087).
+pub fn warning_log_line(id: DocId, warning: &DoWarning) -> String {
+    format!(
+        "toolaah-api: DO {} warning {} invoice_net_paise={} allotted_paise={}",
+        id.get(),
+        warning.name,
+        warning.invoice_net.paise(),
+        warning.allotted.paise()
+    )
 }
 
 /// The contract defines no body, so any body sent is not read.

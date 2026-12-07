@@ -14,7 +14,8 @@
 //! On this base the digest and reminder read seams (`DigestSource`, `AwaitingPremium`) have no
 //! Postgres impl and asset GC has no owner (evidence/U2.02/defects.md), so the registered [`spawn`]
 //! runs only the recon and logs "asset gc: no owner yet" each 24 h. Each `None` job is listed in
-//! evidence/U2.00z/remaining.md; U2.00q (#617) passes the full [`Jobs`] to [`spawn_with`].
+//! evidence/U2.00q/remaining.md with its owner; the full [`Jobs`] go to [`spawn_with`] once those
+//! impls exist.
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 // The port `Error` is >= 256 bytes by design (04-lld/00-error-codes §1).
 #![allow(clippy::result_large_err)]

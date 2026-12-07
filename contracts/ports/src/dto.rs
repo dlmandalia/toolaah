@@ -1180,6 +1180,29 @@ impl DocRef {
     }
 }
 
+/// A non-blocking DO check warning (paths/do.yaml `POST /dos` 201 `warning`; CR-087).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[non_exhaustive]
+pub struct DoWarning {
+    /// Stable warning name, e.g. `invoice_amount_mismatch` (paths/do.yaml `warning.name`).
+    pub name: &'static str,
+    /// Invoice net (paths/do.yaml `warning.invoice_net_paise`).
+    pub invoice_net: Money,
+    /// Allotted amount (paths/do.yaml `warning.allotted_paise`).
+    pub allotted: Money,
+}
+
+impl DoWarning {
+    /// Builds a DO warning (paths/do.yaml).
+    pub fn new(name: &'static str, invoice_net: Money, allotted: Money) -> DoWarning {
+        DoWarning {
+            name,
+            invoice_net,
+            allotted,
+        }
+    }
+}
+
 /// Vault delivery method (sql/0004 `vault.delivery_method`; 03-hld-channels §4).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 #[non_exhaustive]

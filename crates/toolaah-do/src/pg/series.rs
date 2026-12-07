@@ -1,6 +1,6 @@
 //! The DO series rule (D-631: Settings `default_issuer`, Clock FY) and the number <-> `(n, rev)` map.
 
-use sqlx::{PgConnection, PgPool};
+use sqlx::{PgConnection, PgExecutor};
 use toolaah_ports::{Error, ErrorCode, IstDate, Settings};
 
 use super::error::map;
@@ -99,11 +99,15 @@ pub(super) async fn lock(conn: &mut PgConnection, issuer: i64, fy: &str) -> Resu
 }
 
 /// The series row `(issuer, 'DO', fy)` without locking; `None` when no number was used yet.
-pub(super) async fn find(pool: &PgPool, issuer: i64, fy: &str) -> Result<Option<i64>, Error> {
+pub(super) async fn find<'e>(
+    ex: impl PgExecutor<'e>,
+    issuer: i64,
+    fy: &str,
+) -> Result<Option<i64>, Error> {
     sqlx::query_scalar("SELECT id FROM series WHERE issuer_id = $1 AND kind = 'DO' AND fy = $2")
         .bind(issuer)
         .bind(fy)
-        .fetch_optional(pool)
+        .fetch_optional(ex)
         .await
         .map_err(map)
 }

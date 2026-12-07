@@ -2,7 +2,7 @@
 
 use std::future::Future;
 
-use toolaah_ports::{DoCreate, Error};
+use toolaah_ports::{DoCreate, DoWarning, Error};
 use toolaah_types::{TradeId, VaultId};
 
 use super::DoFacts;
@@ -35,11 +35,18 @@ impl<L: DoFactsLookup> DoChecks<L> {
     /// the lookup once (its error is returned unchanged), then runs `evaluate`. The collector
     /// facts are the request's `authority_letter` and `collector`; whatever the lookup returned
     /// for them is discarded, so no collector comes from the database or history (CR-086).
-    pub async fn checks(&self, body: &DoCreate) -> Result<(), Error> {
+    pub async fn checks(&self, body: &DoCreate) -> Result<Option<DoWarning>, Error> {
         validate(body)?;
         let mut facts = self.lookup.facts(&body.trade_ids, body.vault_id).await?;
-        facts.expected_collector = body.authority_letter.clone();
-        facts.presented_collector = body.collector.clone();
+        set_request_collectors(&mut facts, body);
         evaluate(body, &facts)
     }
+}
+
+/// Sets the collector facts from the request (CR-086): `expected_collector` to the body's
+/// `authority_letter` and `presented_collector` to its `collector`, discarding whatever the lookup
+/// returned. `DoChecks::checks` and `DoIssuer::pack` (CR-094) both call it before `evaluate`.
+pub fn set_request_collectors(facts: &mut DoFacts, body: &DoCreate) {
+    facts.expected_collector = body.authority_letter.clone();
+    facts.presented_collector = body.collector.clone();
 }
