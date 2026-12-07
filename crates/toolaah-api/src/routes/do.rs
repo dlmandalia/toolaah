@@ -1,7 +1,8 @@
 //! M25 delivery order routes (U1.62): `POST /dos` and `POST /dos/{id}/approve` of
 //! `contracts/openapi/paths/do.yaml`, over the M16 `DoService` port (FR-25). `POST /dos` runs
 //! `checks` first and calls `pack` only when they pass, so a blocked DO creates nothing
-//! (AT-FR-25-a). Every request error is a 422 / 1001 problem body answered before any port call,
+//! (AT-FR-25-a). `pack` re-runs the same checks under the trade lock (CR-094), so a `BLOCKED_DO`
+//! from `pack` is answered exactly like one from `checks`. Every request error is a 422 / 1001 problem body answered before any port call,
 //! and nothing is called after a port `Err`. A `checks` warning never blocks: after a successful
 //! `pack` the 201 body gains `warning` and one stderr line is written (CR-087). The problem-body
 //! helpers here are shared with `docs.rs`. Every error in the optional `collector` and
