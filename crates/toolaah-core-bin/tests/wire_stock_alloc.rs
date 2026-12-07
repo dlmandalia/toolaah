@@ -4,7 +4,7 @@
 //! 04-lld/00-contracts-api §4: 1003 -> 404, 1006 -> 428, 2001 -> 409, 2003 -> 409, 2004 -> 422.
 //!
 //! Tests marked `#[ignore = "D: ..."]` need a port impl that is not on this base; each is listed
-//! with its owner in evidence/U2.00z/remaining.md.
+//! with its owner in evidence/U2.00q/remaining.md.
 
 mod common;
 
@@ -213,6 +213,7 @@ fn wire_stock_alloc_sets_alloc_engine() {
         outbox: dp.outbox,
         ledger: dp.ledger,
         pg: None,
+        units: None,
     };
     let mut b = StateBuilder::new(
         clock(),
@@ -227,10 +228,13 @@ fn wire_stock_alloc_sets_alloc_engine() {
         .clone()
         .expect("AllocEngine is wired");
     assert_real_solver(engine.as_ref());
-    assert!(state.ports.stock_service.is_none(), "StockService: U2.00q");
+    assert!(
+        state.ports.stock_service.is_none(),
+        "StockService: no PgDb handle"
+    );
     assert!(
         state.ports.alloc_service.is_none(),
-        "AllocService: Ingest adapter, U2.00q"
+        "AllocService: no PgDb handle"
     );
     assert!(
         state.ports.excess_ledger.is_none(),
@@ -257,7 +261,7 @@ async fn wire_all_sets_alloc_engine() {
 /// 2004 -> 422, 2003 -> 409, missing `If-Match` -> 428/1006, stale `If-Match` -> 409/2001 with
 /// the bar unchanged, unknown trade impact -> 404/1003.
 #[tokio::test]
-#[ignore = "D: needs StockService wired (impl landed in CR-067), AllocService (Ingest adapter, evidence/CR-068/defects.md a), wired by U2.00q #617, see evidence/U2.00z/remaining.md"]
+#[ignore = "D: runs on FakeConnector (MockDb, no PgDb handle) and U2.00q wires StockService/AllocService only from Deps.pg; the receipt body predates the CR-067 contract (trade_id, brand, declared_weight); see evidence/U2.00q/remaining.md"]
 async fn wire_stock_alloc() {
     let app = app().await;
     let addr = app.addr;
@@ -392,7 +396,7 @@ async fn wire_stock_alloc() {
 /// AT-FR-15-a: Ag 0.0011 kg off and Au 1.1 g off are rejected 422/2004 with nothing stored; Au
 /// 0.9 g off is accepted.
 #[tokio::test]
-#[ignore = "D: needs StockService wired (impl landed in CR-067), wired by U2.00q #617, see evidence/U2.00z/remaining.md"]
+#[ignore = "D: runs on FakeConnector (MockDb, no PgDb handle) and U2.00q wires StockService only from Deps.pg; the receipt body predates the CR-067 contract (trade_id, brand, declared_weight); see evidence/U2.00q/remaining.md"]
 async fn at_fr_15_a() {
     let app = app().await;
     let addr = app.addr;
@@ -436,7 +440,7 @@ async fn at_fr_15_a() {
 /// AT-FR-22-a: an edit to an allotted bar (valid `If-Match`) is applied and re-allotted; the
 /// version is vN+1 and the impact preview for the edit is 200 with a body.
 #[tokio::test]
-#[ignore = "D: needs StockService wired (impl landed in CR-067), AllocService (Ingest adapter, evidence/CR-068/defects.md a), wired by U2.00q #617, see evidence/U2.00z/remaining.md"]
+#[ignore = "D: runs on FakeConnector (MockDb, no PgDb handle) and U2.00q wires StockService/AllocService only from Deps.pg; the receipt body predates the CR-067 contract (trade_id, brand, declared_weight); see evidence/U2.00q/remaining.md"]
 async fn at_fr_22_a() {
     let app = app().await;
     let addr = app.addr;
@@ -487,7 +491,7 @@ async fn at_fr_22_a() {
 /// AT-NFR-24-a: once a bar is allotted, a second allotment that would take it is 409/2003 and the
 /// first allotment is unchanged.
 #[tokio::test]
-#[ignore = "D: needs StockService wired (impl landed in CR-067), AllocService (Ingest adapter, evidence/CR-068/defects.md a), wired by U2.00q #617, see evidence/U2.00z/remaining.md"]
+#[ignore = "D: runs on FakeConnector (MockDb, no PgDb handle) and U2.00q wires StockService/AllocService only from Deps.pg; the receipt body predates the CR-067 contract (trade_id, brand, declared_weight); see evidence/U2.00q/remaining.md"]
 async fn at_nfr_24_a() {
     let app = app().await;
     let addr = app.addr;
@@ -519,7 +523,7 @@ async fn at_nfr_24_a() {
 /// `wire_all` with this unit's wiring: a receipt (200), an allotment for it (200 or 202) and the
 /// impact preview (200).
 #[tokio::test]
-#[ignore = "D: needs StockService wired (impl landed in CR-067), AllocService (Ingest adapter, evidence/CR-068/defects.md a), wired by U2.00q #617, see evidence/U2.00z/remaining.md"]
+#[ignore = "D: runs on FakeConnector (MockDb, no PgDb handle) and U2.00q wires StockService/AllocService only from Deps.pg; the receipt body predates the CR-067 contract (trade_id, brand, declared_weight); see evidence/U2.00q/remaining.md"]
 async fn wire_stock_alloc_smoke() {
     let app = app().await;
     let addr = app.addr;

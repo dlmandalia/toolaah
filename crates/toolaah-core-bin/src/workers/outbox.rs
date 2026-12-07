@@ -2,8 +2,9 @@
 //! Worker `outbox`: delivers `render`, `vault_deliver`, `sheet_mirror`, `digest` and `reminder` rows
 //! (04-lld/02-w2-core-bin §2 `outbox`, §4 "outbox wake"; contracts/sql/0012_outbox.sql).
 //!
-//! - **Trigger.** M21 `Queue::next_batch`: the in-process NOTIFY is armed before each claim (F11),
-//!   else `Clock::sleep_until` the earliest `due_at`. NOTIFY is only a wake-up; the table is the truth.
+//! - **Trigger.** [`next_batch`]: the queue's in-process NOTIFY is armed before each claim (F11),
+//!   else `Clock::sleep_until` the earliest `due_at`, rechecking at least every `holding::RECHECK`.
+//!   NOTIFY is only a wake-up; the table is the truth.
 //! - **DB class.** outbox+sweep, through the M21 queue. Each claim takes at most 32 due rows
 //!   `FOR UPDATE SKIP LOCKED` and commits before any port is called, so no connection is held while
 //!   rendering, mailing or writing Sheets.
@@ -18,15 +19,16 @@
 //! body restarts after 1 s doubling to 30 s on `Clock`, and the worker counts as unhealthy for
 //! `/readyz` from the panic until its first clean tick.
 //!
-//! The U2.00j `PgOutboxStore` claims every due row whatever its kind, so a queue over it would take
-//! other workers' rows until their lease ends. The registered [`spawn`] therefore idles until
-//! shutdown; a kind-scoped claim (CR-070 #615) and the core-bin wiring (U2.00q #617, which calls
-//! [`spawn_with`]) are listed in evidence/U2.00z/remaining.md.
+//! The registered [`spawn`] (U2.00q) runs [`spawn_with`] with [`PortDelivery`] on a queue over the
+//! CR-070 kind-scoped `PgOutboxStore::for_kinds(PgDb::outbox(), KINDS)`, so it never claims another
+//! worker's rows; it idles until shutdown when the state has no `PgDb` (`MockDb` test connectors).
+//! A refused kind set is a worker error ([`refused`]), never an unscoped store.
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 // The port `Error` is >= 256 bytes by design (04-lld/00-error-codes §1).
 #![allow(clippy::result_large_err)]
 
 use std::future::Future;
+use std::pin::pin;
 use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, PoisonError, Weak};
 use std::time::Duration;
@@ -52,6 +54,30 @@ pub const RESTART_FIRST: Duration = Duration::from_secs(1);
 pub const RESTART_CAP: Duration = Duration::from_secs(30);
 /// Pause after a failed claim before the next one.
 pub const ERROR_PAUSE: Duration = Duration::from_secs(1);
+
+/// `Queue::next_batch` with a bounded recheck: claims into `batch`, and while nothing is claimed
+/// waits for the queue's wake, the earliest `due_at` or `holding::RECHECK`, whichever comes first.
+/// The registered workers' queues are their own: rows staged through `Deps.outbox` or by SQL never
+/// signal their wake, so without the recheck an idle worker would not see them.
+pub(crate) async fn next_batch(
+    queue: &Queue,
+    clock: &dyn Clock,
+    batch: &mut Vec<ClaimedRow>,
+) -> Result<(), Error> {
+    let wake = queue.notifier();
+    loop {
+        let mut woken = pin!(wake.notified());
+        woken.as_mut().enable();
+        let next = queue.claim_batch(batch).await?;
+        if !batch.is_empty() {
+            return Ok(());
+        }
+        tokio::select! {
+            () = woken => {}
+            () = clock.sleep_until(super::holding::next_wake(clock, next)) => {}
+        }
+    }
+}
 
 /// Delay before restart number `restarts` (from 1): 1 s doubling, capped at 30 s.
 pub fn restart_delay(restarts: u32) -> Duration {
@@ -251,12 +277,41 @@ impl Jitter for SeqJitter {
     }
 }
 
-/// The registered worker. No kind-scoped M21 claim on this base (CR-070 #615), so it idles.
-pub fn spawn(_s: &AppState, sd: Shutdown) -> JoinHandle<()> {
+/// A worker whose kind-scoped store was refused: under [`supervise`] its body logs `e` and returns,
+/// so the worker counts as unhealthy for `/readyz` and retries on the restart backoff.
+#[cfg(feature = "postgres")]
+pub(crate) fn refused(s: &AppState, sd: Shutdown, name: &'static str, e: Error) -> JoinHandle<()> {
+    let e = Arc::new(e);
+    supervise(s, sd, name, move |_| {
+        let e = e.clone();
+        async move { eprintln!("toolaah-core-bin: {name}: kind-scoped outbox store refused: {e}") }
+    })
+}
+
+/// The registered worker: [`spawn_with`] on a queue over the kind-scoped `PgOutboxStore` for
+/// [`KINDS`] on the `PgDb::outbox()` pool; idles when the state has no `PgDb`.
+pub fn spawn(s: &AppState, sd: Shutdown) -> JoinHandle<()> {
+    #[cfg(feature = "postgres")]
+    if let Some(pg) = &s.pg {
+        let store = match toolaah_outbox::pg::PgOutboxStore::for_kinds(pg.outbox().clone(), &KINDS)
+        {
+            Ok(store) => store,
+            Err(e) => return refused(s, sd, "outbox", e),
+        };
+        let queue = Queue::new(
+            Arc::new(store),
+            s.clock.clone(),
+            Arc::new(SeqJitter::new(0)),
+        );
+        let deliver = Arc::new(PortDelivery::new(s.ports.clone()));
+        return spawn_with(s, sd, Arc::new(queue), deliver);
+    }
+    #[cfg(not(feature = "postgres"))]
+    let _ = s;
     idle(
         sd,
         "outbox",
-        "no kind-scoped M21 claim on this base (CR-070 #615); U2.00q calls spawn_with",
+        "no PgDb handle (MockDb connector); no Postgres outbox store to claim from",
     )
 }
 
@@ -276,7 +331,7 @@ pub fn spawn_with(
             let mut batch = Vec::with_capacity(BATCH);
             while !sd.is_set() {
                 let got = tokio::select! {
-                    r = queue.next_batch(&mut batch) => r,
+                    r = next_batch(&queue, &*clock, &mut batch) => r,
                     () = sd.wait() => return,
                 };
                 match got {

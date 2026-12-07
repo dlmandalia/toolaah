@@ -20,10 +20,12 @@
 //!   `lock_timeout` (55P03), gives up the row until the next pass.
 //!
 //! [`PgHoldingStore`] (U2.00z, `postgres` feature) runs the statements above on the `PgDb::outbox()`
-//! pool, and its txn is also the port `Tx` the M21 queue (over the U2.00j `PgOutboxStore`) enqueues
-//! and marks done in. The queue here only enqueues and calls `holding_done`; it never claims, so
-//! no row of another kind is touched. The registered [`spawn`] runs [`spawn_with`] on them when the
-//! state holds a `PgDb`, and idles until shutdown without one (`MockDb` test connectors).
+//! pool, and its txn is also the port `Tx` the M21 queue enqueues and marks done in. The queue sits
+//! on the CR-070 kind-scoped `PgOutboxStore::for_kinds(PgDb::outbox(), ["holding"])` (U2.00q); it
+//! only enqueues and calls `holding_done` and never claims, and the scope keeps it so if a claim is
+//! ever added. The registered [`spawn`] runs [`spawn_with`] on them when the state holds a `PgDb`,
+//! and idles until shutdown without one (`MockDb` test connectors). A refused kind set is a worker
+//! error, never an unscoped store.
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 // The port `Error` is >= 256 bytes by design (04-lld/00-error-codes §1).
 #![allow(clippy::result_large_err)]
@@ -57,7 +59,8 @@ pub const LOCK_SQL: &str =
 /// Due rows for a pass, no lock. Binds `$1` = limit.
 pub const DUE_SQL: &str = "SELECT id FROM outbox WHERE kind = 'holding' AND state = 'NEW' \
      AND due_at <= now() ORDER BY due_at, id LIMIT $1";
-/// Longest sleep between passes, so rows left for the save txn are rechecked.
+/// Longest sleep between passes, so rows left for the save txn are rechecked; also the outbox and
+/// reallot recheck (`outbox::next_batch`).
 pub const RECHECK: Duration = Duration::from_secs(1);
 /// Claim state that lets the reply go out.
 pub const IN_PROGRESS: &str = "IN_PROGRESS";
@@ -174,8 +177,8 @@ pub async fn pass(store: &dyn HoldingStore, queue: &Queue) -> Result<Pass, Error
     Ok(out)
 }
 
-/// The next wake: the next `due_at`, at most [`RECHECK`] away.
-fn next_wake(clock: &dyn Clock, next: Option<UtcTime>) -> Mono {
+/// The next wake: the next `due_at`, at most [`RECHECK`] away (also the outbox and reallot loops).
+pub(super) fn next_wake(clock: &dyn Clock, next: Option<UtcTime>) -> Mono {
     let now = clock.monotonic();
     let until_due = next.map_or(RECHECK, |due| {
         let micros = due
@@ -186,14 +189,22 @@ fn next_wake(clock: &dyn Clock, next: Option<UtcTime>) -> Mono {
     now.checked_add(until_due.min(RECHECK)).unwrap_or(now)
 }
 
-/// The registered worker: [`spawn_with`] on [`PgHoldingStore`] and a queue over `PgOutboxStore`,
-/// both on the `PgDb::outbox()` pool; idles when the state has no `PgDb`.
+/// Kinds this worker's queue is scoped to (04-lld/02-w2-core-bin §2 `holding`).
+pub const KINDS: [&str; 1] = ["holding"];
+
+/// The registered worker: [`spawn_with`] on [`PgHoldingStore`] and a queue over the kind-scoped
+/// `PgOutboxStore` for [`KINDS`], both on the `PgDb::outbox()` pool; idles when the state has no
+/// `PgDb`.
 pub fn spawn(s: &AppState, sd: Shutdown) -> JoinHandle<()> {
     #[cfg(feature = "postgres")]
     if let Some(pg) = &s.pg {
         let pool = pg.outbox().clone();
+        let store = match toolaah_outbox::pg::PgOutboxStore::for_kinds(pool.clone(), &KINDS) {
+            Ok(store) => store,
+            Err(e) => return super::outbox::refused(s, sd, "holding", e),
+        };
         let queue = Queue::new(
-            Arc::new(toolaah_outbox::pg::PgOutboxStore::new(pool.clone())),
+            Arc::new(store),
             s.clock.clone(),
             Arc::new(super::outbox::SeqJitter::new(0)),
         );

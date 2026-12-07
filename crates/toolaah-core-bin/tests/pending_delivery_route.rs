@@ -99,25 +99,19 @@ mod pg {
 
     use super::*;
 
-    /// Every `contracts/sql` file the report (`trade`, `trade_delivery_v` over `ask`,
-    /// `party_contact`) and the booted workers read, in name order. As `toolaah_app` the test
-    /// cannot apply 0110 or 0204 (evidence/U2.00z/defects.md D6).
-    const SQL: &[&str] = &[
-        "0001_unit_commodity.sql",
-        "0002_party.sql",
-        "0003_trade_stock_alloc.sql",
-        "0004_docs_vaults_templates.sql",
-        "0005_ask.sql",
-        "0010_event_ledger.sql",
-        "0011_msg_claim.sql",
-        "0012_outbox.sql",
-        "0013_setting_metric.sql",
-        "0020_outbox_holding_lock.sql",
-        "0202_party_contact.sql",
-        "0203_outbox_gate.sql",
-        "0209_trade_delivery_closed_short.sql",
-        "0210_carry_settle_ask.sql",
-    ];
+    /// Every `contracts/sql/NNNN_*.sql`, in name order: since CR-062 the report also reads the 0216
+    /// view and `delivery_net_alloc_v` (0214-0217), which need 0204-0208. The test database URL
+    /// must be a role that can apply them all, not `toolaah_app` (evidence/U2.00z/defects.md D6).
+    fn sql() -> Vec<String> {
+        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../contracts/sql");
+        let mut files: Vec<String> = std::fs::read_dir(dir)
+            .unwrap()
+            .map(|e| e.unwrap().file_name().into_string().unwrap())
+            .filter(|n| n.as_bytes().iter().take(4).all(u8::is_ascii_digit) && n.ends_with(".sql"))
+            .collect();
+        files.sort();
+        files
+    }
 
     /// Extra request headers.
     type Headers = Vec<(&'static str, &'static str)>;
@@ -186,12 +180,14 @@ mod pg {
         .await
         .unwrap();
         let bar: i64 = sqlx::query_scalar(
-            "INSERT INTO bar (commodity_id, lot, seq, weight, receipt_id) \
-             VALUES ($1, 'L1', 1, $2, $3) RETURNING id",
+            "INSERT INTO bar (commodity_id, lot, seq, weight, receipt_id, brand, supplier_party_id) \
+             SELECT $1, 'L1', 1, $2, $3, 'MMTC', counterparty_id FROM trade WHERE id = $4 \
+             RETURNING id",
         )
         .bind(commodity)
         .bind(weight)
         .bind(receipt)
+        .bind(trade)
         .fetch_one(&mut *c)
         .await
         .unwrap();
@@ -232,7 +228,9 @@ mod pg {
     /// The app through the real `PgConnector` on a fresh seeded schema, with no report wiring
     /// beyond the registry. `None` without a test database.
     async fn boot(name: &str) -> Option<(TestApp, TestDb, (i64, i64))> {
-        let Some(db) = test_db(name, SQL).await else {
+        let files = sql();
+        let files: Vec<&str> = files.iter().map(String::as_str).collect();
+        let Some(db) = test_db(name, &files).await else {
             println!("SKIP db: no test database");
             return None;
         };
