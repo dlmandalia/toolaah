@@ -15,8 +15,27 @@
 //! A path fails when the `lock_order.txt` index decreases, when a mapped table is in neither
 //! `lock_order.txt` nor `SIDE_TABLES`, or when a side-table statement comes before the
 //! `booking_post` lock on that path.
+//!
+//! **Targets** (CR-095). A [`Target`] sets, per linted file:
+//! - extra files, each mapped to a module name: `sqlx::query*(IDENT)` resolves `IDENT` to a
+//!   `const IDENT: &str = "<literal>"` of the linted file or an extra file (the linted file wins),
+//!   and `module::f(` inlines `f` from that module's file;
+//! - a method map: a `.method(` call whose name is in it adds the mapped consts' SQL, in order;
+//! - exempt tables: outside F8, dropped from the path, never ordered, no `booking_post`
+//!   prerequisite;
+//! - the opt-in re-touch rule (as `toolaah-docs/tests/invoice/lint.rs`): an `UPDATE <t>` is not
+//!   order-checked when `<t>` was locked `FOR UPDATE` or `FOR NO KEY UPDATE` earlier on the path.
+//!
+//! [`Target::booking_post`] is the lint above with none of these. [`Target::do_store`] lints
+//! `toolaah-do/src/pg/store.rs` (`pack`, `reissue_do`) with the `link` and `series` modules, exempt
+//! `asset`, `asset_chunk` and `do_collector`, and re-touch on. [`Target::invoice_txn`] lints
+//! `toolaah-docs/src/invoice/txn.rs` through a map of every `InvoiceStore` and `InvoiceAdjust`
+//! method to the `invoice/sql.rs` consts its doc names, with re-touch on and no exempt table. The
+//! negative fixtures in `fixtures/` run under the DO target. An unresolved `sqlx::query*(IDENT)` is
+//! an error.
 
-use std::collections::HashSet;
+use std::cell::RefCell;
+use std::collections::{HashMap, HashSet};
 use std::fs;
 use std::path::{Path, PathBuf};
 
@@ -29,6 +48,83 @@ pub const SIDE_TABLES: [&str; 1] = ["booking_alert"];
 const MAX_PATHS: usize = 20_000;
 /// Deepest helper inlining.
 const MAX_INLINE: usize = 8;
+
+/// Per-target lint settings (module doc).
+#[derive(Clone, Debug, Default)]
+pub struct Target {
+    /// `(module, file)`: consts are looked up here too, and `module::f(` inlines `f` from `file`.
+    pub files: Vec<(&'static str, PathBuf)>,
+    /// `.method(` names and the consts whose SQL each one runs, in order.
+    pub methods: Vec<(&'static str, Vec<&'static str>)>,
+    /// Tables outside F8 for this target.
+    pub exempt: Vec<&'static str>,
+    /// An `UPDATE <t>` after `<t> FOR UPDATE | FOR NO KEY UPDATE` on the path is not order-checked.
+    pub retouch: bool,
+}
+
+impl Target {
+    /// The booking_post txn lint: no extra file, no method map, no exempt table, no re-touch.
+    pub fn booking_post() -> Target {
+        Target::default()
+    }
+
+    /// `toolaah-do/src/pg/store.rs`: the pack and `-Rk` reissue txns.
+    pub fn do_store() -> Target {
+        let pg = manifest_dir().join("../toolaah-do/src/pg");
+        Target {
+            files: vec![
+                ("link", pg.join("link.rs")),
+                ("series", pg.join("series.rs")),
+            ],
+            methods: Vec::new(),
+            exempt: vec!["asset", "asset_chunk", "do_collector"],
+            retouch: true,
+        }
+    }
+
+    /// `toolaah-docs/src/invoice/txn.rs`: every `InvoiceStore` / `InvoiceAdjust` method mapped to
+    /// the `sql.rs` consts its doc comment names (unlocked reads map to those reads).
+    pub fn invoice_txn() -> Target {
+        let sql = manifest_dir().join("../toolaah-docs/src/invoice/sql.rs");
+        Target {
+            files: vec![("sql", sql)],
+            methods: vec![
+                ("read_invoices", vec!["INVOICE_READ"]),
+                ("lock_trades", vec!["TRADE_SHARE"]),
+                ("insert_received", vec!["INVOICE_INSERT"]),
+                ("insert_bars", vec!["INVOICE_BAR_INSERT"]),
+                ("lock_received", vec!["INVOICE_LOCK_RECEIVED"]),
+                ("savepoint_first_current", vec!["SAVEPOINT_FIRST_CURRENT"]),
+                ("cas_first_current", vec!["INVOICE_FIRST_CURRENT_CAS"]),
+                ("rollback_first_current", vec!["ROLLBACK_FIRST_CURRENT"]),
+                ("enqueue_lks", vec!["OUTBOX_NOTIFY_LKS"]),
+                ("append_events", vec!["LEDGER_HEAD"]),
+                ("lock_msg_claim", vec!["MSG_CLAIM_LOCK"]),
+                ("lock_pair", vec!["INVOICE_LOCK_PAIR"]),
+                ("share_bind_prompt", vec!["BIND_PROMPT_SHARE"]),
+                ("cas_supersede_old", vec!["INVOICE_SUPERSEDE_OLD_CAS"]),
+                ("cas_current_new", vec!["INVOICE_CURRENT_NEW_CAS"]),
+                ("share_settlements", vec!["SETTLEMENT_SHARE"]),
+                ("enqueue_sheet_mirror", vec!["OUTBOX_SHEET_MIRROR"]),
+                ("share_received", vec!["INVOICE_SHARE_RECEIVED"]),
+                ("insert_bind_prompt", vec!["BIND_PROMPT_INSERT"]),
+                ("read_bind_token", vec!["BIND_PROMPT_READ_TOKEN"]),
+                (
+                    "adjust",
+                    vec![
+                        "ADJUST_READ",
+                        "NOTE_LOCK_BY_REF",
+                        "NOTE_ADJUST",
+                        "ADJUST_INSERT",
+                    ],
+                ),
+                ("existing", vec!["ADJUST_READ"]),
+            ],
+            exempt: Vec::new(),
+            retouch: true,
+        }
+    }
+}
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 enum Tok {
@@ -220,12 +316,16 @@ fn tokenize(src: &str) -> Vec<T> {
 enum Node {
     Sql(String, usize),
     Call(String),
+    /// `module::f(`: `f` in the file at this index.
+    ModCall(usize, String),
     Branch(Vec<Vec<Node>>),
     Return,
 }
 
 #[derive(Clone, Debug)]
 struct FnDef {
+    /// Index of the source file: 0 is the linted file, then the target's extra files.
+    file: usize,
     module: Vec<String>,
     name: String,
     body: Vec<Node>,
@@ -233,7 +333,17 @@ struct FnDef {
 
 struct Parser<'a> {
     t: &'a [T],
-    names: HashSet<String>,
+    file: usize,
+    /// Fn names per source file.
+    names: &'a [HashSet<String>],
+    /// Module name to source file index.
+    modules: &'a HashMap<&'static str, usize>,
+    /// `const NAME: &str = "<literal>"` of every source file.
+    consts: &'a HashMap<String, String>,
+    /// Mapped `.method(` names to their SQL.
+    methods: &'a HashMap<&'static str, Vec<String>>,
+    /// `sqlx::query*(IDENT)` with no const `IDENT`.
+    unresolved: RefCell<Vec<String>>,
 }
 
 const KEYWORDS: [&str; 12] = [
@@ -299,6 +409,13 @@ impl Parser<'_> {
         hi
     }
 
+    /// `(file, f)` when `m` is a target module and the token at `at` names a fn of its file.
+    fn mod_fn(&self, m: &str, at: usize) -> Option<(usize, String)> {
+        let file = *self.modules.get(m)?;
+        let f = self.ident(at)?;
+        self.names[file].contains(f).then(|| (file, f.to_owned()))
+    }
+
     fn brace_open(tok: &Tok) -> bool {
         matches!(tok, Tok::Punct(p) if p == "{")
     }
@@ -326,6 +443,7 @@ impl Parser<'_> {
                 let end = self.close(open);
                 let body = self.seq(open + 1, end);
                 out.push(FnDef {
+                    file: self.file,
                     module: module.to_vec(),
                     name,
                     body,
@@ -382,6 +500,18 @@ impl Parser<'_> {
                         }) = self.t.get(j + 1)
                     {
                         out.push(Node::Sql(s.clone(), *line));
+                    } else if self.is_punct(j, "(")
+                        && self.is_punct(j + 2, ")")
+                        && let Some(name) = self.ident(j + 1)
+                    {
+                        let line = self.t[j + 1].line;
+                        match self.consts.get(name) {
+                            Some(sql) => out.push(Node::Sql(sql.clone(), line)),
+                            None => self
+                                .unresolved
+                                .borrow_mut()
+                                .push(format!(":{line}: unresolved SQL const {name}")),
+                        }
                     }
                     i = j;
                 }
@@ -431,9 +561,33 @@ impl Parser<'_> {
                     out.push(Node::Branch(vec![Vec::new(), body]));
                     i = next;
                 }
+                Some(m)
+                    if self.is_punct(i + 1, "::")
+                        && self.is_punct(i + 3, "(")
+                        && !(i > 0
+                            && (self.is_punct(i - 1, ".") || self.is_punct(i - 1, "::")))
+                        && self.mod_fn(m, i + 2).is_some() =>
+                {
+                    if let Some((file, f)) = self.mod_fn(m, i + 2) {
+                        out.push(Node::ModCall(file, f));
+                    }
+                    i += 3;
+                }
+                Some(name)
+                    if i > 0
+                        && self.is_punct(i - 1, ".")
+                        && self.is_punct(i + 1, "(")
+                        && self.methods.contains_key(name) =>
+                {
+                    let line = self.t[i].line;
+                    for sql in &self.methods[name] {
+                        out.push(Node::Sql(sql.clone(), line));
+                    }
+                    i += 1;
+                }
                 Some(name)
                     if self.is_punct(i + 1, "(")
-                        && self.names.contains(name)
+                        && self.names[self.file].contains(name)
                         && !KEYWORDS.contains(&name)
                         && !(i > 0
                             && (self.is_punct(i - 1, ".") || self.is_punct(i - 1, "::"))) =>
@@ -453,7 +607,15 @@ impl Parser<'_> {
     }
 
     fn parse_if(&self, i: usize, hi: usize) -> (Vec<Node>, usize) {
-        let open = self.find0(i + 1, hi, false, &Self::brace_open);
+        // `if let PAT = ..`: a brace in PAT (a struct pattern) is not the block.
+        let mut from = i + 1;
+        if self.ident(i + 1) == Some("let") {
+            let eq = self.find0(i + 2, hi, true, &|t| matches!(t, Tok::Punct(p) if p == "="));
+            if eq < hi {
+                from = eq;
+            }
+        }
+        let open = self.find0(from, hi, false, &Self::brace_open);
         let mut nodes = self.seq(i + 1, open);
         if open >= hi || !self.is_punct(open, "{") {
             return (nodes, open);
@@ -502,9 +664,21 @@ impl Parser<'_> {
     }
 }
 
+/// How a mapped statement takes its row locks.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+enum Mode {
+    ForUpdate,
+    ForNoKeyUpdate,
+    ForShare,
+    ForKeyShare,
+    Insert,
+    Update,
+    Delete,
+}
+
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 enum Step {
-    Table(String, usize),
+    Table(String, usize, Mode),
     Mark(String),
 }
 
@@ -515,7 +689,7 @@ struct LPath {
 }
 
 enum Stmt {
-    Table(String),
+    Table(String, Mode),
     Savepoint(String),
     Rollback(String),
 }
@@ -529,7 +703,7 @@ fn first_ident(s: &str) -> String {
         .to_ascii_lowercase()
 }
 
-/// The table a statement locks or writes, or a savepoint marker; `None` for unmapped SQL.
+/// The table a statement locks or writes and how, or a savepoint marker; `None` for unmapped SQL.
 fn classify(sql: &str) -> Option<Stmt> {
     let norm = sql.split_whitespace().collect::<Vec<_>>().join(" ");
     let up = norm.to_ascii_uppercase();
@@ -543,30 +717,37 @@ fn classify(sql: &str) -> Option<Stmt> {
     let after = |kw: &str| up.find(kw).map(|p| first_ident(&norm[p + kw.len()..]));
     if up.starts_with("SELECT ") || up.starts_with("WITH ") {
         let locks = [
-            " FOR UPDATE",
-            " FOR SHARE",
-            " FOR NO KEY UPDATE",
-            " FOR KEY SHARE",
+            (" FOR UPDATE", Mode::ForUpdate),
+            (" FOR SHARE", Mode::ForShare),
+            (" FOR NO KEY UPDATE", Mode::ForNoKeyUpdate),
+            (" FOR KEY SHARE", Mode::ForKeyShare),
         ];
-        if locks.iter().any(|l| up.contains(l)) {
-            return after(" FROM ").map(Stmt::Table);
+        if let Some((_, mode)) = locks.iter().find(|(l, _)| up.contains(l)) {
+            return after(" FROM ").map(|t| Stmt::Table(t, *mode));
         }
         return None;
     }
     if up.starts_with("UPDATE ") {
-        return after("UPDATE ").map(Stmt::Table);
+        return after("UPDATE ").map(|t| Stmt::Table(t, Mode::Update));
     }
     if up.starts_with("INSERT INTO ") {
-        return after("INSERT INTO ").map(Stmt::Table);
+        return after("INSERT INTO ").map(|t| Stmt::Table(t, Mode::Insert));
     }
     if up.starts_with("DELETE FROM ") {
-        return after("DELETE FROM ").map(Stmt::Table);
+        return after("DELETE FROM ").map(|t| Stmt::Table(t, Mode::Delete));
     }
     None
 }
 
+/// What every walk step needs: all parsed fns and the target's exempt tables.
+struct Walk<'a> {
+    fns: &'a [FnDef],
+    exempt: &'a [&'static str],
+}
+
 fn walk(
-    fns: &[FnDef],
+    w: &Walk<'_>,
+    file: usize,
     module: &[String],
     nodes: &[Node],
     paths: Vec<LPath>,
@@ -580,7 +761,8 @@ fn walk(
                 .into_iter()
                 .map(|mut p| {
                     match classify(sql) {
-                        Some(Stmt::Table(t)) => p.steps.push(Step::Table(t, *line)),
+                        Some(Stmt::Table(t, _)) if w.exempt.contains(&t.as_str()) => {}
+                        Some(Stmt::Table(t, mode)) => p.steps.push(Step::Table(t, *line, mode)),
                         Some(Stmt::Savepoint(n)) => p.steps.push(Step::Mark(n)),
                         Some(Stmt::Rollback(n)) => {
                             let mark = Step::Mark(n);
@@ -602,18 +784,10 @@ fn walk(
                 .collect(),
             Node::Branch(arms) => arms
                 .iter()
-                .flat_map(|arm| walk(fns, module, arm, live.clone(), depth))
+                .flat_map(|arm| walk(w, file, module, arm, live.clone(), depth))
                 .collect(),
-            Node::Call(name) => match resolve(fns, module, name) {
-                Some(f) if depth < MAX_INLINE => walk(fns, &f.module, &f.body, live, depth + 1)
-                    .into_iter()
-                    .map(|mut p| {
-                        p.done = false;
-                        p
-                    })
-                    .collect(),
-                _ => live,
-            },
+            Node::Call(name) => inline(w, resolve(w.fns, file, module, name), live, depth),
+            Node::ModCall(f, name) => inline(w, resolve(w.fns, *f, &[], name), live, depth),
         };
         let mut seen = HashSet::new();
         cur = done
@@ -629,11 +803,25 @@ fn walk(
     cur
 }
 
-/// The same-file fn `name` seen from `module`: same module first, then the closest parent.
-fn resolve<'a>(fns: &'a [FnDef], module: &[String], name: &str) -> Option<&'a FnDef> {
+/// Walks `f`'s body on `live`; its `return` ends only `f`. No fn (or too deep): `live` unchanged.
+fn inline(w: &Walk<'_>, f: Option<&FnDef>, live: Vec<LPath>, depth: usize) -> Vec<LPath> {
+    match f {
+        Some(f) if depth < MAX_INLINE => walk(w, f.file, &f.module, &f.body, live, depth + 1)
+            .into_iter()
+            .map(|mut p| {
+                p.done = false;
+                p
+            })
+            .collect(),
+        _ => live,
+    }
+}
+
+/// The fn `name` of source `file` seen from `module`: same module first, then the closest parent.
+fn resolve<'a>(fns: &'a [FnDef], file: usize, module: &[String], name: &str) -> Option<&'a FnDef> {
     (0..=module.len()).rev().find_map(|n| {
         fns.iter()
-            .find(|f| f.name == name && f.module == module[..n])
+            .find(|f| f.file == file && f.name == name && f.module == module[..n])
     })
 }
 
@@ -666,21 +854,118 @@ pub struct Report {
     pub paths: Vec<FnPath>,
 }
 
-/// Lints `src` (labelled `label`) against `order`.
-pub fn lint_source(label: &str, src: &str, order: &[String]) -> Report {
-    let toks = tokenize(src);
-    let names = toks
-        .windows(2)
+/// Every `fn <name>` in `toks`.
+fn fn_names(toks: &[T]) -> HashSet<String> {
+    toks.windows(2)
         .filter_map(|w| match (&w[0].tok, &w[1].tok) {
             (Tok::Ident(f), Tok::Ident(n)) if f == "fn" => Some(n.clone()),
             _ => None,
         })
+        .collect()
+}
+
+/// Every `const NAME: <type> = "<literal>";` in `toks`.
+fn const_strs(toks: &[T]) -> HashMap<String, String> {
+    let mut out = HashMap::new();
+    for (i, t) in toks.iter().enumerate() {
+        let (
+            Tok::Ident(kw),
+            Some(T {
+                tok: Tok::Ident(name),
+                ..
+            }),
+        ) = (&t.tok, toks.get(i + 1))
+        else {
+            continue;
+        };
+        if kw != "const" {
+            continue;
+        }
+        let Some(eq) = toks[i + 2..]
+            .iter()
+            .position(|t| matches!(&t.tok, Tok::Punct(p) if p == "=" || p == ";"))
+            .map(|k| i + 2 + k)
+        else {
+            continue;
+        };
+        if let (Tok::Punct(p), Some(Tok::Str(sql)), Some(Tok::Punct(end))) = (
+            &toks[eq].tok,
+            toks.get(eq + 1).map(|t| &t.tok),
+            toks.get(eq + 2).map(|t| &t.tok),
+        ) && p == "="
+            && end == ";"
+        {
+            out.insert(name.clone(), sql.clone());
+        }
+    }
+    out
+}
+
+/// Lints `src` (labelled `label`) against `order` under the booking_post target.
+pub fn lint_source(label: &str, src: &str, order: &[String]) -> Report {
+    lint_target(label, src, order, &Target::booking_post())
+}
+
+/// Lints `src` (labelled `label`) against `order` under `target`.
+pub fn lint_target(label: &str, src: &str, order: &[String], target: &Target) -> Report {
+    let mut texts = vec![src.to_owned()];
+    for (_, path) in &target.files {
+        texts.push(fs::read_to_string(path).unwrap_or_else(|e| panic!("{}: {e}", path.display())));
+    }
+    let toks: Vec<Vec<T>> = texts.iter().map(|s| tokenize(s)).collect();
+    let names: Vec<HashSet<String>> = toks.iter().map(|t| fn_names(t)).collect();
+    let mut consts = HashMap::new();
+    for t in toks.iter().skip(1) {
+        consts.extend(const_strs(t));
+    }
+    consts.extend(const_strs(&toks[0]));
+    let modules: HashMap<&'static str, usize> = target
+        .files
+        .iter()
+        .enumerate()
+        .map(|(k, (m, _))| (*m, k + 1))
         .collect();
-    let parser = Parser { t: &toks, names };
+    let methods: HashMap<&'static str, Vec<String>> = target
+        .methods
+        .iter()
+        .map(|(m, names)| {
+            let sql = names
+                .iter()
+                .map(|c| {
+                    consts
+                        .get(*c)
+                        .cloned()
+                        .unwrap_or_else(|| panic!("method map {m}: no const {c}"))
+                })
+                .collect();
+            (*m, sql)
+        })
+        .collect();
     let mut fns = Vec::new();
-    parser.items(0, toks.len(), &[], &mut fns);
     let mut report = Report::default();
-    for f in &fns {
+    for (file, t) in toks.iter().enumerate() {
+        let parser = Parser {
+            t,
+            file,
+            names: &names,
+            modules: &modules,
+            consts: &consts,
+            methods: &methods,
+            unresolved: RefCell::new(Vec::new()),
+        };
+        parser.items(0, t.len(), &[], &mut fns);
+        if file == 0 {
+            let unresolved = parser.unresolved.into_inner();
+            report
+                .errors
+                .extend(unresolved.into_iter().map(|e| format!("{label}{e}")));
+        }
+    }
+    let w = Walk {
+        fns: &fns,
+        exempt: &target.exempt,
+    };
+    for f in fns.iter().filter(|f| f.file == 0) {
         let start = vec![LPath {
             steps: Vec::new(),
             done: false,
@@ -690,21 +975,24 @@ pub fn lint_source(label: &str, src: &str, order: &[String]) -> Report {
             name.push_str("::");
         }
         name.push_str(&f.name);
-        for p in walk(&fns, &f.module, &f.body, start, 0) {
-            let steps: Vec<(String, usize)> = p
+        for p in walk(&w, 0, &f.module, &f.body, start, 0) {
+            let steps: Vec<(String, usize, Mode)> = p
                 .steps
                 .into_iter()
                 .filter_map(|s| match s {
-                    Step::Table(t, l) => Some((t, l)),
+                    Step::Table(t, l, m) => Some((t, l, m)),
                     Step::Mark(_) => None,
                 })
                 .collect();
-            report
-                .errors
-                .extend(check_path(&format!("{label} {name}"), &steps, order));
+            report.errors.extend(check_path(
+                &format!("{label} {name}"),
+                &steps,
+                order,
+                target.retouch,
+            ));
             report.paths.push(FnPath {
                 func: name.clone(),
-                steps,
+                steps: steps.into_iter().map(|(t, l, _)| (t, l)).collect(),
             });
         }
     }
@@ -713,17 +1001,30 @@ pub fn lint_source(label: &str, src: &str, order: &[String]) -> Report {
     report
 }
 
-fn check_path(label: &str, steps: &[(String, usize)], order: &[String]) -> Vec<String> {
+fn check_path(
+    label: &str,
+    steps: &[(String, usize, Mode)],
+    order: &[String],
+    retouch: bool,
+) -> Vec<String> {
     let mut errors = Vec::new();
     let mut high: Option<(usize, &str, usize)> = None;
     let mut bp_locked = false;
-    for (table, line) in steps {
+    for (k, (table, line, mode)) in steps.iter().enumerate() {
         if SIDE_TABLES.contains(&table.as_str()) {
             if !bp_locked {
                 errors.push(format!(
                     "{label}:{line}: {table} before the booking_post lock"
                 ));
             }
+            continue;
+        }
+        if retouch
+            && *mode == Mode::Update
+            && steps[..k]
+                .iter()
+                .any(|(t, _, m)| t == table && matches!(m, Mode::ForUpdate | Mode::ForNoKeyUpdate))
+        {
             continue;
         }
         let Some(idx) = order.iter().position(|t| t == table) else {
@@ -767,17 +1068,26 @@ pub fn txn_files() -> Vec<PathBuf> {
 }
 
 fn lint_file(path: &Path, order: &[String]) -> Report {
+    lint_file_as(path, order, &Target::booking_post())
+}
+
+fn lint_file_as(path: &Path, order: &[String], target: &Target) -> Report {
     let src = fs::read_to_string(path).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
     let label = path.file_name().unwrap().to_string_lossy().into_owned();
-    lint_source(&label, &src, order)
+    lint_target(&label, &src, order, target)
 }
 
 fn fixture(name: &str) -> Report {
-    lint_file(
+    fixture_as(name, &Target::booking_post())
+}
+
+fn fixture_as(name: &str, target: &Target) -> Report {
+    lint_file_as(
         &manifest_dir()
             .join("tests/booking_post/fixtures")
             .join(name),
         &lock_order(),
+        target,
     )
 }
 
@@ -788,7 +1098,7 @@ fn strings(v: &[&str]) -> Vec<String> {
 #[test]
 fn booking_post_lock_order_txt_is_read_from_contracts() {
     let order = lock_order();
-    assert_eq!(order.len(), 23, "{order:?}");
+    assert_eq!(order.len(), 26, "{order:?}");
     assert_eq!(&order[..2], &strings(&["msg_claim", "booking_post"])[..]);
     assert_eq!(order.last().map(String::as_str), Some("ledger_head"));
 }
@@ -949,6 +1259,206 @@ fn booking_post_lock_order_lint_rollback_to_savepoint_and_helpers() {
             .errors
             .iter()
             .any(|e| e.contains("booking_post after trade")),
+        "{:?}",
+        report.errors
+    );
+}
+
+/// `toolaah-do/src/pg/store.rs`, the DO target's file.
+fn do_store_file() -> PathBuf {
+    manifest_dir().join("../toolaah-do/src/pg/store.rs")
+}
+
+/// `toolaah-docs/src/invoice/txn.rs`, the invoice target's file.
+fn invoice_txn_file() -> PathBuf {
+    manifest_dir().join("../toolaah-docs/src/invoice/txn.rs")
+}
+
+/// [`FnPath::tables`] of every path of `func`.
+fn tables_of(report: &Report, func: &str) -> Vec<Vec<String>> {
+    report
+        .paths
+        .iter()
+        .filter(|p| p.func == func)
+        .map(FnPath::tables)
+        .collect()
+}
+
+/// The `fn` names declared in `trait <name> { .. }` of `src`.
+fn trait_fns(src: &str, name: &str) -> Vec<String> {
+    let t = tokenize(src);
+    let at = t
+        .windows(2)
+        .position(|w| {
+            w[0].tok == Tok::Ident("trait".to_owned()) && w[1].tok == Tok::Ident(name.to_owned())
+        })
+        .unwrap_or_else(|| panic!("no trait {name}"));
+    let open = (at..t.len())
+        .find(|&i| t[i].tok == Tok::Punct("{".to_owned()))
+        .unwrap();
+    let mut depth = 0;
+    let mut out = Vec::new();
+    for i in open..t.len() {
+        match &t[i].tok {
+            Tok::Punct(p) if p == "{" => depth += 1,
+            Tok::Punct(p) if p == "}" => {
+                depth -= 1;
+                if depth == 0 {
+                    break;
+                }
+            }
+            Tok::Ident(f) if f == "fn" => {
+                if let Some(T {
+                    tok: Tok::Ident(n), ..
+                }) = t.get(i + 1)
+                {
+                    out.push(n.clone());
+                }
+            }
+            _ => {}
+        }
+    }
+    out
+}
+
+/// Methods of `InvoiceStore` and `InvoiceAdjust` that `target`'s method map lacks.
+fn unmapped_invoice_methods(target: &Target) -> Vec<String> {
+    let path = manifest_dir().join("../toolaah-docs/src/invoice/store.rs");
+    let src = fs::read_to_string(&path).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
+    let fns: Vec<String> = ["InvoiceStore", "InvoiceAdjust"]
+        .iter()
+        .flat_map(|t| trait_fns(&src, t))
+        .collect();
+    assert!(fns.len() >= 22, "trait methods: {fns:?}");
+    fns.into_iter()
+        .filter(|f| !target.methods.iter().any(|(m, _)| m == f))
+        .collect()
+}
+
+#[test]
+fn booking_post_lock_order_do_target_passes_on_store() {
+    let report = lint_file_as(&do_store_file(), &lock_order(), &Target::do_store());
+    assert!(
+        report.errors.is_empty(),
+        "F8 violations:\n{}",
+        report.errors.join("\n")
+    );
+    let pack = tables_of(&report, "pack");
+    let want = strings(&["doc", "doc_version", "invoice", "series", "do_number"]);
+    assert!(pack.iter().any(|p| p.starts_with(&want)), "pack: {pack:?}");
+    let reissue = tables_of(&report, "reissue_do");
+    let want = strings(&["doc", "doc_version", "series", "do_number"]);
+    assert!(
+        reissue.iter().any(|p| p.starts_with(&want)),
+        "reissue_do: {reissue:?}"
+    );
+}
+
+#[test]
+fn booking_post_lock_order_invoice_target_passes_on_txn() {
+    let report = lint_file_as(&invoice_txn_file(), &lock_order(), &Target::invoice_txn());
+    assert!(
+        report.errors.is_empty(),
+        "F8 violations:\n{}",
+        report.errors.join("\n")
+    );
+    let ingest = tables_of(&report, "ingest");
+    for want in [
+        strings(&["trade", "invoice", "invoice_bar", "ledger_head"]),
+        strings(&["invoice", "invoice_bar", "ledger_head"]),
+    ] {
+        assert!(ingest.contains(&want), "ingest {want:?}: {ingest:?}");
+    }
+    // The WA confirm: the CAS UPDATEs after the token check are re-touches of the locked rows.
+    let confirm = tables_of(&report, "confirm");
+    let wa = strings(&[
+        "msg_claim",
+        "trade",
+        "invoice",
+        "invoice_bind_prompt",
+        "invoice",
+        "settlement",
+        "note",
+        "invoice_adjust",
+        "outbox",
+        "ledger_head",
+    ]);
+    assert!(confirm.contains(&wa), "confirm: {confirm:?}");
+}
+
+#[test]
+fn booking_post_lock_order_invoice_method_map_covers_both_traits() {
+    let target = Target::invoice_txn();
+    let missing = unmapped_invoice_methods(&target);
+    assert!(missing.is_empty(), "methods not in the map: {missing:?}");
+    let mut less = target.clone();
+    less.methods.retain(|(m, _)| *m != "lock_pair");
+    assert_eq!(unmapped_invoice_methods(&less), ["lock_pair"]);
+}
+
+#[test]
+fn booking_post_lock_order_do_fixture_pack_series_first_fails() {
+    let report = fixture_as("do_pack_series_first.rs", &Target::do_store());
+    assert_eq!(report.errors.len(), 1, "{:?}", report.errors);
+    assert!(
+        report.errors[0].contains("invoice after series"),
+        "{:?}",
+        report.errors
+    );
+}
+
+#[test]
+fn booking_post_lock_order_do_fixture_reissue_number_first_fails() {
+    let report = fixture_as("do_reissue_number_first.rs", &Target::do_store());
+    assert_eq!(report.errors.len(), 1, "{:?}", report.errors);
+    assert!(
+        report.errors[0].contains("series after do_number"),
+        "{:?}",
+        report.errors
+    );
+}
+
+#[test]
+fn booking_post_lock_order_do_fixture_stamp_without_update_lock_fails() {
+    let report = fixture_as("do_stamp_unlocked.rs", &Target::do_store());
+    assert_eq!(report.errors.len(), 1, "{:?}", report.errors);
+    assert!(
+        report.errors[0].contains("invoice after series"),
+        "{:?}",
+        report.errors
+    );
+}
+
+#[test]
+fn booking_post_lock_order_retouch_is_opt_in() {
+    let order = lock_order();
+    let src = r#"fn f() {
+        sqlx::query("SELECT id FROM trade WHERE id = $1 FOR UPDATE");
+        sqlx::query("INSERT INTO allocation (id) VALUES (1)");
+        sqlx::query("UPDATE trade SET version = 2 WHERE id = $1");
+    }"#;
+    let report = lint_source("inline", src, &order);
+    assert!(
+        report
+            .errors
+            .iter()
+            .any(|e| e.contains("trade after allocation")),
+        "{:?}",
+        report.errors
+    );
+    let report = lint_target("inline", src, &order, &Target::do_store());
+    assert!(report.errors.is_empty(), "{:?}", report.errors);
+}
+
+#[test]
+fn booking_post_lock_order_unresolved_const_is_an_error() {
+    let src = r#"fn f() { sqlx::query(NO_SUCH_SQL); }"#;
+    let report = lint_target("inline", src, &lock_order(), &Target::do_store());
+    assert!(
+        report
+            .errors
+            .iter()
+            .any(|e| e.contains("unresolved SQL const NO_SUCH_SQL")),
         "{:?}",
         report.errors
     );
