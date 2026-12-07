@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # CR-090 evidence run: the files touched against origin/main (spec AC1), G-61-12 (AC2), the psql probes on a
-# fresh database (AC3), a second apply of 0224 (AC4), the grep and the privilege dump before and after 0224
+# fresh database (AC3), a second apply of 0225 (AC4), the grep and the privilege dump before and after 0225
 # (AC5), the postgres suites of the crates that touch trade (AC6) and the CR-034 e2e tests (AC7).
-# `run.sh <worktree> red` runs only the AC2 command, for red.log on the base (0224 absent).
+# `run.sh <worktree> red` runs only the AC2 command, for red.log on the base (0225 absent).
 #
 # Usage: TOOLAAH_TEST_PG_URL=postgres://postgres@127.0.0.1:<port>/postgres \
 #        TOOLAAH_TEST_DB_URL=postgres://postgres@127.0.0.1:<port>/postgres \
@@ -22,7 +22,7 @@ mode=${2:-all}
 [[ $mode == red ]] || : "${TOOLAAH_TEST_DB_URL:?set TOOLAAH_TEST_DB_URL}"
 cd "$wt" || exit 2
 db=cr090_guard
-mig=contracts/sql/0224_trade_short_over_stamp_guard.sql
+mig=contracts/sql/0225_trade_short_over_stamp_guard.sql
 read -r -a psql <<<"${PSQL:-psql $TOOLAAH_TEST_PG_URL}"
 if [[ -n ${PSQL:-} ]]; then psql_db=("${psql[@]}" -d "$db"); else psql_db=(psql "${TOOLAAH_TEST_PG_URL%/*}/$db"); fi
 tmp=$(mktemp -d)
@@ -118,7 +118,7 @@ echo "\$ grep -Ei 'grant|revoke|role|for update|for share' $mig | grep -v '^\\s*
 grep -Ei 'grant|revoke|role|for update|for share' "$mig" | grep -v '^\s*--' || echo "(no match outside comments)"
 
 echo
-echo "# Fresh database $db; every contracts/sql file except 0224 applied in name order as the owner"
+echo "# Fresh database $db; every contracts/sql file except 0225 applied in name order as the owner"
 "${psql[@]}" -X -q -c "set client_min_messages = warning" -c "drop database if exists $db" -c "create database $db" || exit 1
 mapfile -t files < <(printf '%s\n' contracts/sql/*.sql | LC_ALL=C sort)
 n=0
@@ -127,22 +127,22 @@ for f in "${files[@]}"; do
   apply "$f" >/dev/null || { echo "apply failed: $f"; apply "$f"; exit 1; }
   n=$((n + 1))
 done
-echo "applied: $n files before 0224 (last: $(printf '%s\n' "${files[@]}" | grep -v '/0224_' | tail -1))"
+echo "applied: $n files before 0225 (last: $(printf '%s\n' "${files[@]}" | grep -v '/0225_' | tail -1))"
 dump before
 
 echo
-echo "# AC5 dump: apply 0224 as the owner, dump again, diff (- before, + after)"
+echo "# AC5 dump: apply 0225 as the owner, dump again, diff (- before, + after)"
 echo "\$ psql -v ON_ERROR_STOP=1 -f $mig"
 apply "$mig"
 echo "exit=$?"
 dump after1
-cmp -s "$tmp/before.acl" "$tmp/after1.acl" && echo "acl dump identical before and after 0224" ||
+cmp -s "$tmp/before.acl" "$tmp/after1.acl" && echo "acl dump identical before and after 0225" ||
   diff "$tmp/before.acl" "$tmp/after1.acl"
-cmp -s "$tmp/before.app" "$tmp/after1.app" && echo "toolaah_app dump identical before and after 0224" ||
+cmp -s "$tmp/before.app" "$tmp/after1.app" && echo "toolaah_app dump identical before and after 0225" ||
   diff "$tmp/before.app" "$tmp/after1.app"
 
 echo
-echo "# AC4: apply 0224 a second time"
+echo "# AC4: apply 0225 a second time"
 echo "\$ psql -v ON_ERROR_STOP=1 -f $mig"
 apply "$mig"
 echo "exit=$?"
