@@ -155,3 +155,49 @@ async fn ac6_each_worker_claims_only_its_kind() {
     drop(c);
     db.drop_schema().await;
 }
+
+/// Starts one registered worker on a table with no row of its kinds, lets it go idle, then inserts
+/// a due row of `kind` by SQL (no wake reaches the worker's queue, as for rows other queues or SQL
+/// enqueue) and waits until the worker claims it.
+async fn late_row(db: &TestDb, c: &mut PgConnection, name: &str, kind: &str, payload: &str) {
+    let (s, clock) = state(db).await;
+    let task = match name {
+        "outbox" => outbox::spawn(&s, s.shutdown()),
+        _ => reallot::spawn(&s, s.shutdown()),
+    };
+    pause(c, 0.5).await;
+    let id = due(c, kind, payload).await;
+    let before = row(c, id).await;
+    tokio::time::timeout(Duration::from_secs(10), async {
+        while row(c, id).await == before {
+            pause(c, 0.05).await;
+            clock.advance(Duration::from_secs(1));
+        }
+    })
+    .await
+    .unwrap_or_else(|_| panic!("{name} worker never claimed a row inserted after it went idle"));
+    s.trigger_shutdown();
+    task.await.unwrap();
+    pause(c, 0.5).await;
+}
+
+/// PR #672 review (Codex P1): a worker that found nothing to claim still picks up a row inserted
+/// later, without an in-process wake.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn idle_workers_claim_rows_inserted_later() {
+    let Some(db) = full_db("late").await else {
+        return;
+    };
+    let mut c = db.connect().await;
+    late_row(&db, &mut c, "outbox", "render", "{}").await;
+    late_row(
+        &db,
+        &mut c,
+        "reallot",
+        "reallot",
+        r#"{"trade_id":999999,"version":1}"#,
+    )
+    .await;
+    drop(c);
+    db.drop_schema().await;
+}
