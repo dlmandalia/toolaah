@@ -1,6 +1,6 @@
 # CR-089 defects: pending-delivery report vs G7 tests (a16, g61_5); core-bin report route 500
 
-Base: origin/main 8086dec5. Issue #681. Outcome: **conflict**. No product code, test or migration
+Base: origin/main 942db5ec. Issue #681. Outcome: **conflict**. No product code, test or migration
 changes; everything is under `evidence/CR-089/`.
 
 Server for every run: docker `postgres:16` (16.16), trust auth, `fsync=off`, a fresh container
@@ -18,8 +18,9 @@ Server for every run: docker `postgres:16` (16.16), trust auth, `fsync=off`, a f
 First failing commit: **5ef9f91c, PR #640 (CR-062)**. It is the only commit in 87c98692..main that
 changes `crates/toolaah-read/src/pending_delivery/report.sql` (blob 2db234cc at the three green
 points, bc6024f4 at 5ef9f91c and on main). Between 87c98692 and 5ef9f91c no `contracts/sql` file
-changes; after it only 0220 and 0221 are added, and neither touches `trade`, `trade_delivery_v`,
-`delivery_net*` or `delivery_net_alloc_v`. Explanation: CR-062 implemented LLD api §7 in
+changes; after it only 0220, 0221 and 0222 are added, and none touches `trade`, `trade_delivery_v`,
+`delivery_net*` or `delivery_net_alloc_v` (the only later read-crate `src/` change is a doc rewrap in
+`pending_delivery/mod.rs`). Explanation: CR-062 implemented LLD api §7 in
 `REPORT_SQL`. It keeps every member of a live net (`AWAIT_PICK`, `CARRIED`,
 `PRICE_DIFF_AWAIT_FIX`) in the report through `l.trade_id is not null`, even when its view pending is
 0, and reports such a member's pending as its `delivery_net_alloc_v` share (`a.alloc_e4`) instead of
@@ -170,7 +171,7 @@ ends at `0210_carry_settle_ask.sql`. Since 5ef9f91c `REPORT_SQL` also reads `del
 **`0214_delivery_net.sql`, `0216_trade_delivery_v_net.sql`, `0217_delivery_net_alloc_v.sql`**. A
 probe (ad hoc, same server, as `toolaah_app`: the 14 files plus those three, then `prepare` /
 `execute` of `report.sql` with `$1` null) applied cleanly and ran the statement without error. The
-whole gap after 0210 is 0211-0221; which of them the list takes is PR #672's call.
+whole gap after 0210 is 0211-0222; which of them the list takes is PR #672's call.
 
 ## Closed
 
