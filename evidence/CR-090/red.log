@@ -1,27 +1,29 @@
-# CR-090 red run (base: 0224 moved aside, everything else as on the branch)
-# timestamp: 2026-12-07T10:32:00Z (log written; the run itself was earlier the same session)
+# CR-090 red run, round 2 (base: 0225 moved aside, everything else as on the branch, G-61-12 with the ADR-032 identity)
+# timestamp: 2026-12-07T17:19:12Z (log written right after the run)
 # os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 (WSL2 Linux)
-# commit: d29aeeef (origin/main 942db5ec merged; contracts/sql/0224 absent)
-# server: fresh throwaway postgres:16 container cr090-pg16, trust auth, 127.0.0.1:8390
-# TOOLAAH_TEST_PG_URL=postgres://postgres@127.0.0.1:8390/postgres
+# commit: 7589ac13 (origin/main ab02d80a merged; contracts/sql/0225 absent)
+# server: fresh throwaway postgres:16 container cr090-pg-r2, trust auth, 127.0.0.1:55330
+# TOOLAAH_TEST_PG_URL=postgres://postgres@127.0.0.1:55330/postgres
 $ bash evidence/CR-090/run.sh /home/dipen/toolaah-wt/329-cr-090-db-guard red
-checkout: d29aeeef (factory/329-cr-090-db-guard), /home/dipen/toolaah-wt/329-cr-090-db-guard
+checkout: 7589ac13 (factory/329-cr-090-db-guard), /home/dipen/toolaah-wt/329-cr-090-db-guard
 rustc: rustc 1.100.0 (0ef1bc386 2026-11-09)
-server: PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+evidence/CR-090/run.sh: line 99: psql: command not found
+server: 
 
-# AC2 red: G-61-12 on the base (contracts/sql/0224_trade_short_over_stamp_guard.sql present: no)
+# AC2 red: G-61-12 on the base (contracts/sql/0225_trade_short_over_stamp_guard.sql present: no)
 $ cargo test -p toolaah-read --features postgres --locked --test delivery_net_g7 -- --ignored g61_12_over_stamp_breaks_identity
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 29.36s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.19s
      Running tests/delivery_net_g7/main.rs (/home/dipen/.cargo-target/682/debug/build/toolaah-read/519e63994d827883/out/delivery_net_g7-519e63994d827883)
 
 running 1 test
+test delivery_net_g7::credit::g61_12_over_stamp_breaks_identity has been running for over 60 seconds
 test delivery_net_g7::credit::g61_12_over_stamp_breaks_identity ... FAILED
 
 failures:
 
 ---- delivery_net_g7::credit::g61_12_over_stamp_breaks_identity stdout ----
 
-thread 'delivery_net_g7::credit::g61_12_over_stamp_breaks_identity' (1496423) panicked at crates/toolaah-read/tests/delivery_net_g7/credit.rs:340:9:
+thread 'delivery_net_g7::credit::g61_12_over_stamp_breaks_identity' (195632) panicked at crates/toolaah-read/tests/delivery_net_g7/credit.rs:348:9:
 assertion `left == right` failed: over-stamp 0.3 on a 0.2 short must be rejected; the statement returned Ok(())
   left: (1, 1)
  right: (0, 0)
@@ -31,7 +33,7 @@ note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
 failures:
     delivery_net_g7::credit::g61_12_over_stamp_breaks_identity
 
-test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 8.82s
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 63.34s
 
 error: test failed, to rerun pass `-p toolaah-read --test delivery_net_g7`
 exit=101

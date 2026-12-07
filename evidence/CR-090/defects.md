@@ -1,12 +1,31 @@
 # CR-090 defects
 
-## D1: G-61-12 cannot go green with the guard alone; its identity assert conflicts with 0216 (escalated)
+## D1: G-61-12 cannot go green with the guard alone; its identity assert conflicts with 0216 (closed, ADR-032)
 
-**Status:** open, needs a human decision. The builder stopped here (spec requirement 9: no relaxing,
-no fixture or view edit).
+**Status:** closed in round 2 by ADR-032. Round 1 stopped here (spec requirement 9: no relaxing, no
+fixture or view edit) and escalated.
 
-**What happens with 0224 applied.** `cargo test -p toolaah-read --features postgres --locked --test
-delivery_net_g7 -- --ignored g61_12_over_stamp_breaks_identity` (see `linux.log`, section AC2):
+**Ruling (ADR-032).** Lakshmana, 07-12 22:30 IST, technical (Friday 23:47 rule: the LLD is the spec of
+record), relayed by @dlmandalia in feedback-1. LLD api §7 is the spec of record ("members read
+`pending = 0` everywhere (view term)"); this is option 2 below. Migration 0216's pending term does not
+change and the assert does not move to e2e. The over-stamp guard stays as written. G-61-12's identity
+assert for an unstamped net member follows §7 / 0216: `pending = greatest(qty - delivered_qty -
+short_closed_qty - resid_e4, 0)`, with `resid_e4` the largest over the trade's nets as in the view. A
+stamped trade, or a trade in no net, keeps `delivered_qty + pending + short_closed_qty = qty`. No other
+assertion is skipped, pinned, ignored or weakened. `read.rs` (a16, g61_5) belongs to #681 under the same
+ADR and is not touched here.
+
+**Fix (round 2).** `crates/toolaah-read/tests/delivery_net_g7/credit.rs` `identity_breaks` checks the §7
+formula for unstamped members and the FR-17 identity otherwise. With the guard, G-61-12 passes: the
+stamp 2000 commits and its identity holds, the over-stamp 3000 is rejected (P0001
+`toolaah:short_over_stamp`), T2 stays unstamped and reads pending 0 under §7 (`linux.log`, AC2). Without
+the guard it still fails with `left: (1, 1)`: the over-stamp commits, and the stamped T2 breaks the FR-17
+identity, 48000 + 0 + 3000 <> 50000 (`red.log`). The guard file moved from 0224 to 0225 because CR-091
+took 0224 on main (spec requirement 1, next free number).
+
+**Round 1: what happened with 0224 applied and the old assert.** `cargo test -p toolaah-read
+--features postgres --locked --test delivery_net_g7 -- --ignored g61_12_over_stamp_breaks_identity`
+(round 1 `linux.log` at commit 29651cb8, section AC2):
 
 - the positive control (stamp 2000 on party A's T2) commits and its identity holds;
 - the over-stamp 3000 on party B's T2 is now rejected: `Err(Database(PgDatabaseError { code: "P0001",
@@ -32,7 +51,7 @@ does. No guard on `trade` can make the second half of G-61-12 pass: the rejected
 the trade unstamped (asserted), and an unstamped member always reads pending 0. The positive control
 only holds because the stamp 2000 fills exactly the gap that 0216 removes from pending.
 
-**What would make it pass (each outside this job's scope, so not done):**
+**The round 1 options (ADR-032 ruled option 2):**
 1. Change the 0216 member pending term (for example to subtract `resid_e4 - credits` rather than
    `resid_e4`, or to leave pending in place until the net settles). Needs an LLD ruling: it changes
    the FR-157 report and G-61-5 ("members pending 0"); `trade_delivery_v` changes are out of scope.
@@ -42,9 +61,9 @@ only holds because the stamp 2000 fills exactly the gap that 0216 removes from p
 3. The issue's fallback: the identity becomes an application invariant and the raw part of G-61-12
    moves to e2e. Needs a recorded decision.
 
-**What the branch does deliver.** 0224 rejects every stamp with `delivered + short_closed_qty > qty`
-(P0001, `toolaah:short_over_stamp`); spec AC1, AC3, AC4, AC5 and AC7 are met (`linux.log`). The guard
-did not trip any other `postgres` test (D2).
+**What the branch delivers.** 0225 rejects every stamp with `delivered + short_closed_qty > qty`
+(P0001, `toolaah:short_over_stamp`), and G-61-12 passes under ADR-032 (`linux.log`). The guard did not
+trip any other `postgres` test (D2).
 
 ## D2: three AC6 failures that are not caused by 0224 (pre-existing on main)
 
