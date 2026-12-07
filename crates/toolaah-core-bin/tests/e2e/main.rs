@@ -13,7 +13,8 @@
 //! is reported; the test fails if any one did not reach its 2xx/`Ok`. No step is replaced by SQL.
 //!
 //! Preconditions inserted by SQL, each because no wired route creates it: the legal entity,
-//! parties, buy and sell trades (`TradeService` is unset), the issuer and the vault. Test doubles
+//! parties, buy and sell trades (`TradeService` is unset), the issuer, the vault and the sell
+//! trade's invoice with its `invoice_bar` row (no `InvoiceApi` impl or mount). Test doubles
 //! (mocks), each only where main has no impl: `Read` (marked mock; no Db-backed `ReadStore`), and
 //! in `Deps` the M04 settings (no Postgres `SettingRows`) and the M02 ledger (no Postgres `Ledger`
 //! impl; U2.07 defect 6, #460). Without `TOOLAAH_TEST_DB_URL` the test prints `SKIP db`.
@@ -340,6 +341,37 @@ async fn e2e_boot_flow() {
         format!("step 2 POST /v1/allotments/run: {status} {res}"),
     );
 
+    // Invoice of the sell trade (CR-082 link by `booking_id`): no wired route writes an invoice
+    // (`InvoiceApi` has no impl and is not mounted, evidence/U2.53/defects.md D3). Seeded as the
+    // CR-082 tests do: RECEIVED, its `invoice_bar` row for the received bar while unissued, then the
+    // first-CURRENT update. `net_paise` 0 is the CR-082 fixture value; the DO facts have no allotment
+    // amount yet (evidence/CR-082/defects.md (b), money ruling open), so no real net is guessed here.
+    let invoice = id(
+        &mut c,
+        &format!(
+            "INSERT INTO invoice (issuer_id, invoice_no, fy, status, is_current, party_id, \
+             booking_id, payload) VALUES ({issuer}, 'E2E/26-27/1', '2026-27', 'RECEIVED', false, \
+             {client}, {sell}, '{{\"net_paise\":0}}'::jsonb) RETURNING id"
+        ),
+    )
+    .await;
+    sqlx::query(
+        "INSERT INTO invoice_bar (invoice_id, bar_no, weight_e4) \
+         SELECT $1, bar_no, weight FROM bar WHERE bar_no = 'E2E-1'",
+    )
+    .bind(invoice)
+    .execute(&mut c)
+    .await
+    .unwrap();
+    sqlx::query(
+        "UPDATE invoice SET status = 'CURRENT', is_current = true, chain_root_id = id, \
+         issued_at = clock_timestamp(), version = version + 1 WHERE id = $1",
+    )
+    .bind(invoice)
+    .execute(&mut c)
+    .await
+    .unwrap();
+
     // 3. DO for the sell trade.
     let body = format!(r#"{{"trade_ids":[{sell}],"vault_id":{vault}}}"#);
     let (status, res) = send(addr, "POST", "/v1/dos", "e2e-do", &body).await;
@@ -406,6 +438,17 @@ async fn e2e_boot_flow() {
     )
     .await;
     f.check(n >= 1, format!("DO doc and do_number rows: {n}"));
+    // CR-082 pack stamp: the linked invoice carries the DO's id.
+    let n: i64 = sqlx::query_scalar("SELECT count(*) FROM invoice WHERE id = $1 AND do_id = $2")
+        .bind(invoice)
+        .bind(do_doc.unwrap_or(0))
+        .fetch_one(&mut c)
+        .await
+        .unwrap();
+    f.check(
+        n == 1,
+        format!("invoice {invoice} stamped with the DO: {n}"),
+    );
     let n = count(
         &mut c,
         &format!(
