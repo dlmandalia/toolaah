@@ -53,6 +53,18 @@ impl TestDb {
         (doc, ver, num)
     }
 
+    /// `(doc, doc_version, do_number, asset, asset_chunk, event)` row counts (CR-094).
+    pub async fn pack_counts(&self) -> (i64, i64, i64, i64, i64, i64) {
+        sqlx::query_as(
+            "SELECT (SELECT count(*) FROM doc), (SELECT count(*) FROM doc_version), \
+             (SELECT count(*) FROM do_number), (SELECT count(*) FROM asset), \
+             (SELECT count(*) FROM asset_chunk), (SELECT count(*) FROM event)",
+        )
+        .fetch_one(&self.pool)
+        .await
+        .unwrap()
+    }
+
     /// `doc.version` of every doc, by id.
     pub async fn doc_versions(&self) -> Vec<(i64, i32)> {
         sqlx::query_as("SELECT id, version FROM doc ORDER BY id")
