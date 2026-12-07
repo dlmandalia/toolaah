@@ -48,6 +48,19 @@
                 version:
                   type: integer
                   format: int64
+                warning:
+                  type: object
+                  description: Non-blocking DO check warning (CR-087); absent when there is none.
+                  required: [name, invoice_net_paise, allotted_paise]
+                  properties:
+                    name:
+                      type: string
+                    invoice_net_paise:
+                      type: integer
+                      format: int64
+                    allotted_paise:
+                      type: integer
+                      format: int64
       '200':
         description: Replay of the same Idempotency-Key after DONE; the stored first body.
         headers:
@@ -68,6 +81,19 @@
                 version:
                   type: integer
                   format: int64
+                warning:
+                  type: object
+                  description: Non-blocking DO check warning (CR-087); absent when there is none.
+                  required: [name, invoice_net_paise, allotted_paise]
+                  properties:
+                    name:
+                      type: string
+                    invoice_net_paise:
+                      type: integer
+                      format: int64
+                    allotted_paise:
+                      type: integer
+                      format: int64
       '202':
         $ref: '../core-v1.yaml#/components/responses/InProgress'
       '401':
