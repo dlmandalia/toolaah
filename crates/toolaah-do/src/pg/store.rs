@@ -3,7 +3,9 @@
 use std::sync::Arc;
 
 use sqlx::{PgPool, Postgres, Transaction};
-use toolaah_ports::{Clock, Db, DocRef, Error, ErrorCode, Ledger, Settings, WriteCtx};
+use toolaah_ports::{
+    AadhaarLast4, Clock, Db, DocRef, Error, ErrorCode, Ledger, Settings, WriteCtx,
+};
 use toolaah_types::{DocId, TradeId, Version};
 
 use super::error::{ambiguous, is_live_do_unique, map, unlinked};
@@ -12,10 +14,14 @@ use super::link::{
     INVOICE_READ_SQL, INVOICE_STAMP_SQL, Link, TRADE_LOCK_SQL,
 };
 use super::series;
-use crate::issue::{DoStore, IssuedDo, NewDo, NumberState, Reissue, TradeTerms};
+use crate::issue::{DoCollector, DoStore, IssuedDo, NewDo, NumberState, Reissue, TradeTerms};
 
 /// `asset_chunk.bytes` limit; the snapshot is stored as one chunk (sql/0004).
 const MAX_SNAPSHOT_BYTES: usize = 65536;
+
+/// The DO's one collector row (sql/0222; CR-086), after the stamp. Locks only its own new row and
+/// the `doc` row this txn created, so it is not in `PACK_LOCK_SEQUENCE`.
+const DO_COLLECTOR_INSERT_SQL: &str = "INSERT INTO do_collector (doc_id, collector_name, aadhaar_last4, letter_ref) VALUES ($1, $2, $3, $4)";
 
 /// `DoStore` over Postgres.
 pub struct PgDoStore {
@@ -112,8 +118,8 @@ impl PgDoStore {
     }
 
     /// The pack txn body (module doc, F8): trade FOR UPDATE, doc, doc_version, resolve and lock the
-    /// invoice and re-resolve under the lock, series, do_number, then the `do_id` stamp. Returns
-    /// the doc id; the caller commits.
+    /// invoice and re-resolve under the lock, series, do_number, the `do_id` stamp, then the
+    /// `do_collector` row when `new.collector` is set. Returns the doc id; the caller commits.
     async fn pack(
         &self,
         tx: &mut Transaction<'static, Postgres>,
@@ -179,11 +185,43 @@ impl PgDoStore {
             .execute(&mut **tx)
             .await;
         match stamped {
-            Ok(r) if r.rows_affected() == 1 => Ok(doc_id),
-            Ok(_) => Err(Stop::Conflict(invoice_id)),
-            Err(e) if is_live_do_unique(&e) => Err(Stop::Conflict(invoice_id)),
-            Err(e) => Err(map(e).into()),
+            Ok(r) if r.rows_affected() == 1 => {}
+            Ok(_) => return Err(Stop::Conflict(invoice_id)),
+            Err(e) if is_live_do_unique(&e) => return Err(Stop::Conflict(invoice_id)),
+            Err(e) => return Err(map(e).into()),
         }
+        if let Some(letter) = &new.collector {
+            sqlx::query(DO_COLLECTOR_INSERT_SQL)
+                .bind(doc_id)
+                .bind(&letter.collector_name)
+                .bind(letter.aadhaar_last4.digits())
+                .bind(&letter.letter_ref)
+                .execute(&mut **tx)
+                .await
+                .map_err(map)?;
+        }
+        Ok(doc_id)
+    }
+
+    /// The DO's stored collector (CR-086), or `None` when it has none. Reads only; no row locks.
+    pub async fn collector(&self, id: DocId) -> Result<Option<DoCollector>, Error> {
+        let row: Option<(String, String, String)> = sqlx::query_as(
+            "SELECT collector_name, aadhaar_last4, letter_ref FROM do_collector WHERE doc_id = $1",
+        )
+        .bind(id.get())
+        .fetch_optional(&self.pool)
+        .await
+        .map_err(map)?;
+        let Some((name, last4, letter_ref)) = row else {
+            return Ok(None);
+        };
+        let aadhaar_last4 = AadhaarLast4::parse(&last4)
+            .map_err(|_| internal("do_collector aadhaar_last4 is malformed"))?;
+        Ok(Some(DoCollector {
+            name,
+            aadhaar_last4,
+            letter_ref,
+        }))
     }
 }
 

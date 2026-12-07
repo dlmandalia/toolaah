@@ -1,5 +1,6 @@
 //! U1.34 M16 `checks` tests: DO order, block cases and mixed-issuer reject (AT-FR-89-a, AT-FR-90-a,
-//! AT-FR-91-a) against an in-memory `DoFactsLookup` fake.
+//! AT-FR-91-a) against an in-memory `DoFactsLookup` fake; CR-086 rule 9 from the request's
+//! authority letter and presented collector.
 // `toolaah_ports::Error` is >= 256 bytes by design (04-lld/00-error-codes §1); the port signatures trip
 // result_large_err, as in contracts/ports/src/service.rs.
 #![allow(clippy::result_large_err)]
@@ -14,7 +15,7 @@ use toolaah_do::checks::{
     AadhaarLast4, Allotment, DoChecks, DoFacts, DoFactsLookup, LinkedInvoice, LogisticsFirmId,
     Totals, TradeFacts,
 };
-use toolaah_ports::{DoCreate, Error, ErrorCode};
+use toolaah_ports::{AuthorityLetter, Collector, DoCreate, Error, ErrorCode};
 use toolaah_types::{BarId, IssuerId, Money, PartyId, Qty, TradeId, VaultId};
 
 /// Runs a future that never waits; the fake's futures are ready on the first poll.
@@ -41,6 +42,8 @@ pub const LF2: LogisticsFirmId = LogisticsFirmId::new(22);
 /// Collector last-4 values used in fixtures; no error string may contain any of these digits.
 pub const LAST4_A: &str = "5678";
 pub const LAST4_B: &str = "8765";
+/// Collector name on the fixtures' authority letter.
+pub const NAME: &str = "Ramesh Kumar";
 
 /// Read-only fake: returns a configured result, counts calls and records what it was asked for.
 /// It has no write operation at all.
@@ -95,6 +98,16 @@ pub fn last4(s: &str) -> AadhaarLast4 {
     AadhaarLast4::parse(s).unwrap()
 }
 
+/// An authority letter for `name` with last 4 `l4`.
+pub fn letter_for(name: &str, l4: &str) -> AuthorityLetter {
+    AuthorityLetter::new(name.to_owned(), last4(l4), "AL-1".to_owned())
+}
+
+/// A presented collector `name` with last 4 `l4`.
+pub fn presented_for(name: &str, l4: &str) -> Collector {
+    Collector::new(name.to_owned(), last4(l4))
+}
+
 pub fn bars() -> Vec<BarId> {
     vec![BarId::new(1001), BarId::new(1002), BarId::new(1003)]
 }
@@ -118,19 +131,35 @@ pub fn valid_facts(ids: &[TradeId]) -> DoFacts {
             bars(),
             totals(),
         )),
-        Some(last4(LAST4_A)),
-        Some(last4(LAST4_A)),
+        Some(letter_for(NAME, LAST4_A)),
+        Some(presented_for(NAME, LAST4_A)),
     )
 }
 
+/// A request for `ids` with a matching authority letter and presented collector.
 pub fn body(ids: &[TradeId]) -> DoCreate {
-    DoCreate::new(ids.to_vec(), VAULT)
+    DoCreate::new(ids.to_vec(), VAULT).with_collector(
+        Some(presented_for(NAME, LAST4_A)),
+        Some(letter_for(NAME, LAST4_A)),
+    )
 }
 
-/// Runs `DoChecks::checks` for `ids` against a fake returning `facts`; returns the result and call count.
+/// Runs `DoChecks::checks` for `ids` against a fake returning `facts`; returns the result and call
+/// count. The request carries the facts' collector and letter, since `checks` takes them from the
+/// request (CR-086).
 pub fn run(ids: &[TradeId], facts: Result<DoFacts, Error>) -> (Result<(), Error>, usize) {
+    let req = match &facts {
+        Ok(f) => DoCreate::new(ids.to_vec(), VAULT)
+            .with_collector(f.presented_collector.clone(), f.expected_collector.clone()),
+        Err(_) => body(ids),
+    };
+    run_body(&req, facts)
+}
+
+/// Runs `DoChecks::checks` for `req` against a fake returning `facts`.
+pub fn run_body(req: &DoCreate, facts: Result<DoFacts, Error>) -> (Result<(), Error>, usize) {
     let fake = FakeLookup::new(facts);
-    let out = block_on(DoChecks::new(&fake).checks(&body(ids)));
+    let out = block_on(DoChecks::new(&fake).checks(req));
     (out, fake.calls())
 }
 
@@ -254,7 +283,7 @@ mod checks {
             },
             {
                 let mut f = base();
-                f.presented_collector = Some(last4(LAST4_B));
+                f.presented_collector = Some(presented_for(NAME, LAST4_B));
                 (f, "collector", COLLECTOR_MISMATCH)
             },
             {
@@ -361,7 +390,7 @@ mod checks {
         step(&f);
         f.invoice.as_mut().unwrap().totals = totals();
         step(&f);
-        f.expected_collector = Some(last4(LAST4_A));
+        f.expected_collector = Some(letter_for(NAME, LAST4_A));
         step(&f);
 
         assert_eq!(
@@ -515,5 +544,104 @@ mod checks {
         assert_eq!(std::mem::size_of::<AadhaarLast4>(), 4);
         assert_eq!(LogisticsFirmId::new(5).get(), 5);
         // Every failing path above made at most one lookup call; `FakeLookup` has no write method.
+    }
+
+    /// No collector digit, and no digit at all, in a rule 9 error.
+    fn assert_collector_blocked(res: &Result<(), Error>) {
+        assert_blocked(res, "collector", COLLECTOR_MISMATCH);
+        let text = error_text(res.as_ref().unwrap_err());
+        assert!(
+            !text.chars().any(|c| c.is_ascii_digit()),
+            "collector error has digits: {text}"
+        );
+    }
+
+    /// Facts and request with this letter and presented collector.
+    fn with(letter: Option<AuthorityLetter>, presented: Option<Collector>) -> (DoCreate, DoFacts) {
+        let mut f = valid_facts(&[T1]);
+        f.expected_collector = letter.clone();
+        f.presented_collector = presented.clone();
+        let req = DoCreate::new(vec![T1], VAULT).with_collector(presented, letter);
+        (req, f)
+    }
+
+    #[test]
+    fn cr086_ac2_no_letter_blocks() {
+        let (req, f) = with(None, Some(presented_for(NAME, "0912")));
+        assert_collector_blocked(&evaluate(&req, &f));
+        assert_collector_blocked(&run_body(&req, Ok(f)).0);
+    }
+
+    #[test]
+    fn cr086_ac3_id_alone_is_not_authority() {
+        // A presented collector with a valid last 4 and no letter.
+        let req =
+            DoCreate::new(vec![T1], VAULT).with_collector(Some(presented_for(NAME, "0912")), None);
+        assert_collector_blocked(&run_body(&req, Ok(valid_facts(&[T1]))).0);
+        // A letter with no presented collector.
+        let req =
+            DoCreate::new(vec![T1], VAULT).with_collector(None, Some(letter_for(NAME, "0912")));
+        assert_collector_blocked(&run_body(&req, Ok(valid_facts(&[T1]))).0);
+        // Neither.
+        let req = DoCreate::new(vec![T1], VAULT);
+        assert_collector_blocked(&run_body(&req, Ok(valid_facts(&[T1]))).0);
+    }
+
+    #[test]
+    fn cr086_ac4_mismatches_block() {
+        let blocked = [
+            ("Ramesh Kumar", "0912", "Ramesh Kumari", "0912"),
+            ("R. Kumar", "0912", "R Kumar", "0912"),
+            ("RameshKumar", "0912", "Ramesh Kumar", "0912"),
+            ("Ramesh Kumar", "0912", "Ramesh Kumar", "0913"),
+        ];
+        for (letter, l4, name, p4) in blocked {
+            let (req, f) = with(Some(letter_for(letter, l4)), Some(presented_for(name, p4)));
+            assert_collector_blocked(&evaluate(&req, &f));
+            assert_collector_blocked(&run_body(&req, Ok(f)).0);
+        }
+        let pass = [
+            ("Ramesh  Kumar", " ramesh kumar "),
+            ("RAMESH KUMAR", "ramesh\tkumar"),
+            ("Ramesh\u{2003}Kumar", "ramesh \n kumar"),
+        ];
+        for (letter, name) in pass {
+            let (req, f) = with(
+                Some(letter_for(letter, "0912")),
+                Some(presented_for(name, "0912")),
+            );
+            assert_eq!(evaluate(&req, &f), Ok(()), "{letter:?} vs {name:?}");
+            assert_eq!(run_body(&req, Ok(f)), (Ok(()), 1));
+        }
+    }
+
+    #[test]
+    fn cr086_ac5_lookup_collectors_are_overwritten() {
+        // The lookup returns a matching letter and collector; the request has neither.
+        let req = DoCreate::new(vec![T1], VAULT);
+        let (res, calls) = run_body(&req, Ok(valid_facts(&[T1])));
+        assert_eq!(calls, 1);
+        assert_collector_blocked(&res);
+        // The lookup's matching pair never replaces a mismatching request.
+        let req = DoCreate::new(vec![T1], VAULT).with_collector(
+            Some(presented_for(NAME, LAST4_B)),
+            Some(letter_for(NAME, LAST4_A)),
+        );
+        assert_collector_blocked(&run_body(&req, Ok(valid_facts(&[T1]))).0);
+        // A matching request passes even when the lookup has no collectors.
+        let mut f = valid_facts(&[T1]);
+        f.expected_collector = None;
+        f.presented_collector = None;
+        assert_eq!(run_body(&body(&[T1]), Ok(f)), (Ok(()), 1));
+    }
+
+    #[test]
+    fn cr086_last4_masked() {
+        assert_eq!(last4("0912").masked(), "****0912");
+        assert_eq!(last4("0912").digits(), "0912");
+        assert_eq!(
+            format!("{:?}", presented_for(NAME, "0912")),
+            "Collector { name: \"Ramesh Kumar\", aadhaar_last4: AadhaarLast4(\"0912\") }"
+        );
     }
 }
