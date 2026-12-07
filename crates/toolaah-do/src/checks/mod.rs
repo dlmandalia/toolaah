@@ -16,10 +16,18 @@
 //! | 5 | `no_allotment` | 89 | no allotment, or it has no bars | `trade_ids` |
 //! | 6 | `invoice_unlinked` | 89/90 | no linked invoice, or its number is blank | `invoice_no` |
 //! | 7 | `invoice_bars_mismatch` | 89/90 | invoice bars are not the allotted bars | `invoice.bars` |
-//! | 8 | `invoice_totals_mismatch` | 90 | invoice qty or amount total differs | `invoice.totals` |
+//! | 8 | `invoice_totals_mismatch` | 90 | invoice weight total differs | `invoice.totals` |
 //! | 9 | `collector_mismatch` | 90 | a collector is missing, or they differ | `collector` |
 //!
-//! `<i>` indexes the request's `trade_ids`. Rates are never compared, so a multi-rate DO passes.
+//! `<i>` indexes the request's `trade_ids`. No check compares rates or amounts, so a multi-rate DO
+//! passes and an amount difference never blocks.
+//!
+//! When every check passes, `Ok(Some(_))` carries the non-blocking `invoice_amount_mismatch`
+//! warning (CR-087) if the invoice net and the allotted amount differ by more than 100 paise
+//! (`INVOICE_AMOUNT_WARN_PAISE`; exactly 100 does not warn). The allotted amount is, per trade,
+//! `(allotted weight_e4 x (premium_paise + mcx_paise) + 5000) / 10000` (half-up to paise, as the
+//! invoice's `net_extra_amount_paise`), summed over the trades. If any trade lacks a rate the
+//! amount is `None` and there is no warning; no rate is invented.
 //! An empty or repeated trade id is `VALIDATION`, an unknown trade `NOT_FOUND`, a malformed lookup
 //! result `INTERNAL`; a lookup error is returned unchanged.
 //!
@@ -39,7 +47,8 @@ mod run;
 pub use facts::{Allotment, DoFacts, LinkedInvoice, LogisticsFirmId, Totals, TradeFacts};
 pub use last4::AadhaarLast4;
 pub use rules::{
-    COLLECTOR_MISMATCH, INVOICE_BARS_MISMATCH, INVOICE_TOTALS_MISMATCH, INVOICE_UNLINKED,
-    MIXED_COUNTERPARTY, MIXED_ISSUER, MIXED_LOGISTICS, NO_ALLOTMENT, PRICE_UNFIXED, evaluate,
+    COLLECTOR_MISMATCH, INVOICE_AMOUNT_MISMATCH, INVOICE_AMOUNT_WARN_PAISE, INVOICE_BARS_MISMATCH,
+    INVOICE_TOTALS_MISMATCH, INVOICE_UNLINKED, MIXED_COUNTERPARTY, MIXED_ISSUER, MIXED_LOGISTICS,
+    NO_ALLOTMENT, PRICE_UNFIXED, evaluate,
 };
 pub use run::{DoChecks, DoFactsLookup};

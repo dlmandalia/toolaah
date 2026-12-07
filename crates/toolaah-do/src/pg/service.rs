@@ -6,7 +6,8 @@ use std::sync::Arc;
 
 use sqlx::PgPool;
 use toolaah_ports::{
-    Asks, Clock, Db, DoCreate, DoService, DocRef, Error, Ledger, Setting, Settings, WriteCtx,
+    Asks, Clock, Db, DoCreate, DoService, DoWarning, DocRef, Error, Ledger, Setting, Settings,
+    WriteCtx,
 };
 use toolaah_types::{DocId, Version};
 
@@ -79,7 +80,7 @@ impl DoService for PgDoService {
     fn checks<'life0, 'life1, 'async_trait>(
         &'life0 self,
         body: &'life1 DoCreate,
-    ) -> Pin<Box<dyn Future<Output = Result<(), Error>> + Send + 'async_trait>>
+    ) -> Pin<Box<dyn Future<Output = Result<Option<DoWarning>, Error>> + Send + 'async_trait>>
     where
         'life0: 'async_trait,
         'life1: 'async_trait,

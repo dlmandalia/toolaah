@@ -2,7 +2,7 @@
 
 use std::borrow::Cow;
 
-use toolaah_ports::{DoCreate, Error, ErrorCode, FieldErr};
+use toolaah_ports::{DoCreate, DoWarning, Error, ErrorCode, FieldErr};
 use toolaah_types::BarId;
 
 use super::{DoFacts, TradeFacts};
@@ -21,10 +21,15 @@ pub const NO_ALLOTMENT: &str = "no_allotment";
 pub const INVOICE_UNLINKED: &str = "invoice_unlinked";
 /// Rule 7: invoice bars are not the allotted bars (FR-89, FR-90).
 pub const INVOICE_BARS_MISMATCH: &str = "invoice_bars_mismatch";
-/// Rule 8: invoice totals differ from the allotment's (FR-90).
+/// Rule 8: invoice weight total differs from the allotment's (FR-90; CR-087).
 pub const INVOICE_TOTALS_MISMATCH: &str = "invoice_totals_mismatch";
 /// Rule 9: a collector is missing, or expected and presented differ (FR-90).
 pub const COLLECTOR_MISMATCH: &str = "collector_mismatch";
+/// Non-blocking warning: invoice net and allotted amount differ by more than
+/// [`INVOICE_AMOUNT_WARN_PAISE`] (CR-087).
+pub const INVOICE_AMOUNT_MISMATCH: &str = "invoice_amount_mismatch";
+/// A difference above this many paise warns; exactly this many does not (CR-087).
+pub const INVOICE_AMOUNT_WARN_PAISE: u64 = 100;
 
 /// The facts with `trades` in request order, so an index is an index into `trade_ids`.
 struct Ordered<'a> {
@@ -50,8 +55,9 @@ const CHECKS: [(&str, Check); 9] = [
 
 /// Runs the DO checks on `facts` for `body`; pure and sync. `VALIDATION` for a bad request,
 /// `NOT_FOUND` for a trade the facts lack, `INTERNAL` for a malformed facts set, and `BLOCKED_DO`
-/// with one field on the first failing check.
-pub fn evaluate(body: &DoCreate, facts: &DoFacts) -> Result<(), Error> {
+/// with one field on the first failing check. When every check passes, `Some` carries the
+/// non-blocking [`INVOICE_AMOUNT_MISMATCH`] warning.
+pub fn evaluate(body: &DoCreate, facts: &DoFacts) -> Result<Option<DoWarning>, Error> {
     validate(body)?;
     let ordered = Ordered {
         trades: cover(body, facts)?,
@@ -67,7 +73,16 @@ pub fn evaluate(body: &DoCreate, facts: &DoFacts) -> Result<(), Error> {
             ));
         }
     }
-    Ok(())
+    Ok(amount_warning(facts))
+}
+
+/// The warning when the allotted amount is known and differs from the invoice net by more than
+/// [`INVOICE_AMOUNT_WARN_PAISE`].
+fn amount_warning(facts: &DoFacts) -> Option<DoWarning> {
+    let allotted = facts.allotment.as_ref()?.amount?;
+    let net = facts.invoice.as_ref()?.totals.amount;
+    (net.paise().abs_diff(allotted.paise()) > INVOICE_AMOUNT_WARN_PAISE)
+        .then(|| DoWarning::new(INVOICE_AMOUNT_MISMATCH, net, allotted))
 }
 
 /// Request validation, before any lookup: at least one trade id, none repeated.
@@ -207,7 +222,7 @@ fn invoice_totals_mismatch(o: &Ordered<'_>) -> Result<(), Cow<'static, str>> {
         .allotment
         .as_ref()
         .zip(o.facts.invoice.as_ref())
-        .is_some_and(|(a, inv)| a.totals == inv.totals);
+        .is_some_and(|(a, inv)| a.qty == inv.totals.qty);
     pass_or(ok, "invoice.totals")
 }
 

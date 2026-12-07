@@ -2,7 +2,7 @@
 
 use std::future::Future;
 
-use toolaah_ports::{DoCreate, Error};
+use toolaah_ports::{DoCreate, DoWarning, Error};
 use toolaah_types::{TradeId, VaultId};
 
 use super::DoFacts;
@@ -33,7 +33,7 @@ impl<L: DoFactsLookup> DoChecks<L> {
 
     /// Same contract as `DoService::checks`: validates the request (no lookup on failure), asks
     /// the lookup once (its error is returned unchanged), then runs `evaluate`.
-    pub async fn checks(&self, body: &DoCreate) -> Result<(), Error> {
+    pub async fn checks(&self, body: &DoCreate) -> Result<Option<DoWarning>, Error> {
         validate(body)?;
         let facts = self.lookup.facts(&body.trade_ids, body.vault_id).await?;
         evaluate(body, &facts)

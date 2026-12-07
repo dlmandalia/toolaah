@@ -1,5 +1,11 @@
 //! `PgDoFactsLookup`: the read-only DO check facts over trade, allocation, bar and the linked
-//! invoice with its `invoice_bar` rows (CR-082).
+//! invoice with its `invoice_bar` rows (CR-082). The allotment carries its weight total and the
+//! allotted amount: per trade, the live allotted weight in e4 x (`premium_paise` + `mcx_paise`),
+//! rounded half-up to paise as `(w_e4 x rate + 5000) / 10000`, summed over the trades; `None` when
+//! a trade with allotted bars has no premium or no MCX (CR-087). The invoice carries
+//! `payload.net_paise`.
+
+use std::collections::BTreeMap;
 
 use sqlx::PgPool;
 use toolaah_ports::{Error, ErrorCode};
@@ -22,6 +28,10 @@ const UNMATCHED_BAR: BarId = BarId::new(0);
 
 /// An allotted bar: id, weight at 1e-4, `bar_no`.
 type AllottedBar = (i64, i64, Option<String>);
+
+/// A live allotted bar's trade, the trade's `premium_paise` and `mcx_paise`, and the bar weight at
+/// 1e-4.
+type RatedBar = (i64, Option<i64>, Option<i64>, i64);
 
 /// `DoFactsLookup` over Postgres; read-only, no row locks.
 pub struct PgDoFactsLookup {
@@ -75,9 +85,17 @@ impl DoFactsLookup for PgDoFactsLookup {
                     .checked_add(Qty::from_e4(*weight))
                     .map_err(|_| Error::new(ErrorCode::Internal, "allotted weight overflow"))?;
             }
-            let ids = bars.iter().map(|(id, _, _)| BarId::new(*id)).collect();
-            // No allotment amount column on main (defects.md (c)).
-            Some(Allotment::new(ids, Totals::new(qty, Money::from_paise(0))))
+            let bar_ids = bars.iter().map(|(id, _, _)| BarId::new(*id)).collect();
+            let rated: Vec<RatedBar> = sqlx::query_as(
+                "SELECT a.trade_id, t.premium_paise, t.mcx_paise, b.weight FROM allocation a \
+                 JOIN bar b ON b.id = a.bar_id JOIN trade t ON t.id = a.trade_id \
+                 WHERE a.trade_id = ANY($1) AND a.state <> 'REVERSED'",
+            )
+            .bind(ids.as_slice())
+            .fetch_all(&self.pool)
+            .await
+            .map_err(map)?;
+            Some(Allotment::new(bar_ids, qty, allotted_amount(&rated)?))
         };
         let invoice = match link::resolve(&self.pool, &link::distinct_ids(trade_ids)).await? {
             Link::Unlinked => None,
@@ -129,6 +147,37 @@ impl PgDoFactsLookup {
     }
 }
 
+/// The allotted amount: per trade, `(sum of weight_e4 x (premium + mcx) + 5000) / 10000` (half-up
+/// to paise, the formula of toolaah-docs `net_extra_amount_paise`), summed. `None` when any trade
+/// lacks a rate; `INTERNAL` when the result does not fit `i64`.
+fn allotted_amount(rows: &[RatedBar]) -> Result<Option<Money>, Error> {
+    let overflow = || Error::new(ErrorCode::Internal, "allotted amount overflow");
+    let mut trades: BTreeMap<i64, (i128, Option<i64>, Option<i64>)> = BTreeMap::new();
+    for (trade, premium, mcx, weight) in rows {
+        let entry = trades.entry(*trade).or_insert((0, *premium, *mcx));
+        entry.0 = entry
+            .0
+            .checked_add(i128::from(*weight))
+            .ok_or_else(overflow)?;
+    }
+    let mut total: i128 = 0;
+    for (weight, premium, mcx) in trades.into_values() {
+        let (Some(premium), Some(mcx)) = (premium, mcx) else {
+            return Ok(None);
+        };
+        let amount = i128::from(premium)
+            .checked_add(i128::from(mcx))
+            .and_then(|rate| weight.checked_mul(rate))
+            .and_then(|p| p.checked_add(5_000))
+            .and_then(|p| p.checked_div(10_000))
+            .ok_or_else(overflow)?;
+        total = total.checked_add(amount).ok_or_else(overflow)?;
+    }
+    i64::try_from(total)
+        .map(|p| Some(Money::from_paise(p)))
+        .map_err(|_| overflow())
+}
+
 /// One `BarId` per invoice bar: the one allotted bar with the same `bar_no` and weight, each
 /// allotted bar used at most once. No match, two or more matches, or a NULL allotted `bar_no` gives
 /// [`UNMATCHED_BAR`].
@@ -157,6 +206,39 @@ mod tests {
 
     fn bar(id: i64, weight: i64, no: Option<&str>) -> AllottedBar {
         (id, weight, no.map(str::to_owned))
+    }
+
+    #[test]
+    fn cr087_allotted_amount_per_trade_half_up() {
+        // 300000 e4 at 1500 + 9000000: 270045000.5 before the floor, so 270045000.
+        assert_eq!(
+            allotted_amount(&[(1, Some(1500), Some(9_000_000), 300_000)]),
+            Ok(Some(Money::from_paise(270_045_000)))
+        );
+        // Two bars of one trade are summed before rounding; two trades are rounded apart.
+        let one_trade = [
+            (1, Some(1000), Some(4000), 1),
+            (1, Some(1000), Some(4000), 1),
+        ];
+        assert_eq!(allotted_amount(&one_trade), Ok(Some(Money::from_paise(1))));
+        let two_trades = [
+            (1, Some(1000), Some(4000), 1),
+            (2, Some(1000), Some(4000), 1),
+        ];
+        assert_eq!(allotted_amount(&two_trades), Ok(Some(Money::from_paise(2))));
+        // Any trade without a rate: no amount.
+        let missing = [
+            (1, Some(1500), Some(9_000_000), 300_000),
+            (2, Some(1500), None, 1),
+        ];
+        assert_eq!(allotted_amount(&missing), Ok(None));
+        assert_eq!(allotted_amount(&[(1, None, Some(1), 1)]), Ok(None));
+        // Too large for i64 paise: INTERNAL, no panic.
+        let huge = [(1, Some(i64::MAX), Some(i64::MAX), i64::MAX)];
+        assert_eq!(
+            allotted_amount(&huge).map_err(|e| e.code),
+            Err(ErrorCode::Internal)
+        );
     }
 
     #[test]

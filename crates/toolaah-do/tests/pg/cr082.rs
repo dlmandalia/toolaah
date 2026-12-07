@@ -500,7 +500,7 @@ async fn cr082_bars_match_and_mismatch() {
             let bar = db.seed_alloc(t, *w, "COMMITTED").await;
             db.set_bar_no(bar, no).await;
         }
-        // The invoice's net matches the allotment amount (0 on main), so only rule 7 decides.
+        // Rule 8 compares weight only (CR-087), so only rule 7 decides.
         db.seed_invoice_bars(
             &format!("GST/26-27/9{i}"),
             party,
@@ -529,8 +529,8 @@ async fn cr082_totals_from_bars_and_net_paise() {
         &[("B1", 300_000)],
     )
     .await;
-    // net 5 paise vs the allotment's 0: rule 8.
-    assert_eq!(rule(&checks(&db, &[t]).await), "invoice_totals_mismatch");
+    // Rule 8 compares weight only (CR-087): net 5 paise passes it and stops at rule 9.
+    assert_eq!(rule(&checks(&db, &[t]).await), COLLECTOR_MISMATCH);
     let facts = toolaah_do::checks::DoFactsLookup::facts(
         &PgDoFactsLookup::new(db.pool.clone()),
         &[TradeId::new(t)],
