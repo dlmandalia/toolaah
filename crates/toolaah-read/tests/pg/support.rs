@@ -1,5 +1,5 @@
-//! Test database and seeds for the CR-056 suite. The `test_db` shape follows
-//! `crates/toolaah-party/tests/pg/main.rs`.
+//! Test database and seeds for the CR-056 and CR-062 suites. The `test_db` shape follows
+//! `crates/toolaah-delivery/tests/delivery_net/pg/support.rs`.
 
 use std::str::FromStr;
 use std::sync::{Arc, Mutex};
@@ -8,19 +8,12 @@ use sqlx::postgres::{PgConnectOptions, PgPoolOptions};
 use sqlx::{AssertSqlSafe, Connection, PgConnection, PgPool};
 use toolaah_read::pending_delivery::{Entry, GroupRow, ReportAudit};
 
-/// The files `REPORT_SQL`, `trade_delivery_v` (0209 over `ask`, 0210 kind) and `party_contact`
-/// need, in file-name order. 0014 (cluster-wide roles) is not among them.
-const SQL: &[&str] = &[
-    "0001_unit_commodity.sql",
-    "0002_party.sql",
-    "0003_trade_stock_alloc.sql",
-    "0005_ask.sql",
-    "0202_party_contact.sql",
-    "0209_trade_delivery_closed_short.sql",
-    "0210_carry_settle_ask.sql",
-];
+/// Serialises the files that create or alter cluster-wide roles (0014, 0110) across tests and
+/// concurrent runs; same key as the other raw-SQL harnesses.
+const APPLY_LOCK: &str = "select pg_advisory_lock(hashtext('toolaah_rsc_apply'))";
+const APPLY_UNLOCK: &str = "select pg_advisory_unlock(hashtext('toolaah_rsc_apply'))";
 
-/// A fresh schema with [`SQL`] applied and the `dest_jid` fixture, and a pool on it.
+/// A fresh schema with every migration applied, and a pool on it.
 pub struct TestDb {
     pub pool: PgPool,
     opts: PgConnectOptions,
@@ -57,8 +50,10 @@ impl TestDb {
     }
 }
 
-/// `TOOLAAH_TEST_DB_URL` (test code only), a new schema `cr_056_{name}_{pid}`, then [`SQL`] and
-/// the `dest_jid` fixture; `None` (after printing `SKIP pg`) when the variable is unset or empty.
+/// `TOOLAAH_TEST_DB_URL` (test code only), a new schema `cr_056_{name}_{pid}`, then every
+/// `contracts/sql/*.sql` in name order (0207 creates `dest_jid`); `None` (after printing `SKIP pg`)
+/// when the variable is unset or empty. The URL's role must be able to apply the migrations, i.e.
+/// the owner / superuser.
 pub async fn test_db(name: &str) -> Option<TestDb> {
     let Some(url) = std::env::var("TOOLAAH_TEST_DB_URL")
         .ok()
@@ -77,25 +72,36 @@ pub async fn test_db(name: &str) -> Option<TestDb> {
     .await
     .unwrap();
     let opts = base.clone().options([("search_path", schema.as_str())]);
+    let mut lock = PgConnection::connect_with(&base).await.unwrap();
     let mut c = PgConnection::connect_with(&opts).await.unwrap();
     let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../contracts/sql");
-    for f in SQL {
-        let sql = std::fs::read_to_string(dir.join(f)).unwrap();
-        sqlx::raw_sql(AssertSqlSafe(sql))
-            .execute(&mut c)
-            .await
-            .unwrap();
+    let mut files: Vec<_> = std::fs::read_dir(&dir)
+        .unwrap()
+        .map(|e| e.unwrap().path())
+        .filter(|p| p.extension().is_some_and(|x| x == "sql"))
+        .collect();
+    files.sort();
+    for f in files {
+        let sql = std::fs::read_to_string(&f).unwrap();
+        let lower = sql.to_lowercase();
+        let roles = lower.contains("create role") || lower.contains("alter role");
+        if roles {
+            sqlx::raw_sql(APPLY_LOCK).execute(&mut lock).await.unwrap();
+        }
+        let applied = sqlx::raw_sql(AssertSqlSafe(sql)).execute(&mut c).await;
+        if roles {
+            sqlx::raw_sql(APPLY_UNLOCK)
+                .execute(&mut lock)
+                .await
+                .unwrap();
+        }
+        if let Err(e) = applied {
+            panic!(
+                "apply {}: {e} (TOOLAAH_TEST_DB_URL must name the migration owner role)",
+                f.display()
+            );
+        }
     }
-    // Fixture: `dest_jid` with the DDL of crates/toolaah-party/tests/pg/jid.rs (04-lld/09-delta-v048-data.md §1).
-    sqlx::query(
-        "CREATE TABLE dest_jid (\
-           jid text PRIMARY KEY, \
-           class text NOT NULL CHECK (class IN ('lks_group','dipen_admin')), \
-           allowlist_version int NOT NULL CHECK (allowlist_version >= 1))",
-    )
-    .execute(&mut c)
-    .await
-    .unwrap();
     let pool = PgPoolOptions::new()
         .max_connections(4)
         .connect_with(opts.clone())
@@ -173,7 +179,8 @@ pub async fn seed_trade(pool: &PgPool, t: NewTrade<'_>) -> i64 {
     .unwrap()
 }
 
-/// A receipt, one bar of `weight` and a `RELEASED` allocation of it to `trade` (delivered).
+/// A receipt, one bar of `weight` (brand `B`, the trade's party as supplier, 0007) and a `RELEASED`
+/// allocation of it to `trade` (delivered).
 pub async fn seed_delivery(pool: &PgPool, trade: i64, commodity: i64, weight: i64) {
     let receipt: i64 = sqlx::query_scalar(
         "INSERT INTO receipt (trade_id, received_at) VALUES ($1, now()) RETURNING id",
@@ -183,12 +190,13 @@ pub async fn seed_delivery(pool: &PgPool, trade: i64, commodity: i64, weight: i6
     .await
     .unwrap();
     let bar: i64 = sqlx::query_scalar(
-        "INSERT INTO bar (commodity_id, lot, seq, weight, receipt_id) \
-         VALUES ($1, 'L1', 1, $2, $3) RETURNING id",
+        "INSERT INTO bar (commodity_id, lot, seq, weight, receipt_id, brand, supplier_party_id) \
+         SELECT $1, 'L1', 1, $2, $3, 'B', counterparty_id FROM trade WHERE id = $4 RETURNING id",
     )
     .bind(commodity)
     .bind(weight)
     .bind(receipt)
+    .bind(trade)
     .fetch_one(pool)
     .await
     .unwrap();
@@ -201,6 +209,103 @@ pub async fn seed_delivery(pool: &PgPool, trade: i64, commodity: i64, weight: i6
     .execute(pool)
     .await
     .unwrap();
+}
+
+/// A DO final delivery: a receipt, one bar of `weight` (lot `D{trade}`, as in [`seed_delivery`]) and a `RELEASED` peti
+/// allocation of it to `trade`, stamped with `package_qty` 300000 and `do_id` (0211, 0215), so the
+/// trade can join a net of that DO (`trg_dnt_member`).
+pub async fn seed_do_delivery(pool: &PgPool, trade: i64, commodity: i64, weight: i64, do_id: i64) {
+    let receipt: i64 = sqlx::query_scalar(
+        "INSERT INTO receipt (trade_id, received_at) VALUES ($1, now()) RETURNING id",
+    )
+    .bind(trade)
+    .fetch_one(pool)
+    .await
+    .unwrap();
+    let bar: i64 = sqlx::query_scalar(
+        "INSERT INTO bar (commodity_id, lot, seq, weight, receipt_id, brand, supplier_party_id) \
+         SELECT $1, 'D' || $2::bigint, 1, $3, $4, 'B', counterparty_id FROM trade WHERE id = $2 \
+         RETURNING id",
+    )
+    .bind(commodity)
+    .bind(trade)
+    .bind(weight)
+    .bind(receipt)
+    .fetch_one(pool)
+    .await
+    .unwrap();
+    sqlx::query(
+        "INSERT INTO allocation (bar_id, trade_id, state, delivery_date, package_qty, do_id) \
+         VALUES ($1, $2, 'RELEASED', date '2026-12-05', 300000, $3)",
+    )
+    .bind(bar)
+    .bind(trade)
+    .bind(do_id)
+    .execute(pool)
+    .await
+    .unwrap();
+}
+
+/// One `delivery_net_trade` row to insert.
+#[derive(Clone, Copy, Debug)]
+pub struct Member {
+    pub trade: i64,
+    pub w_e4: i64,
+    pub d_e4: i64,
+    pub resid_e4: i64,
+}
+
+/// Inserts a sell net of `do_id` for `party` / `commodity` and its `members` (one peti each) in one
+/// transaction, as U2.62 does: the starting status follows the sign of `net_e4` (`trg_dn_insert`),
+/// the parent's `w_e4`, `petis` and `net_e4` are the members' sums (`trg_dn_sums` at COMMIT), and
+/// every member already has a RELEASED allocation stamped with `do_id` ([`seed_do_delivery`],
+/// `trg_dnt_member`). No trigger is disabled. Returns the net id.
+pub async fn seed_net(
+    pool: &PgPool,
+    do_id: i64,
+    party: i64,
+    commodity: i64,
+    members: &[Member],
+) -> i64 {
+    let net_e4: i64 = members.iter().map(|m| m.d_e4).sum();
+    let w_e4: i64 = members.iter().map(|m| m.w_e4).sum();
+    let petis = i32::try_from(members.len()).unwrap();
+    let status = match net_e4 {
+        0 => "NET_ZERO",
+        n if n > 0 => "AWAIT_FIX",
+        _ => "AWAIT_PICK",
+    };
+    let mut tx = pool.begin().await.unwrap();
+    let net: i64 = sqlx::query_scalar(
+        "INSERT INTO delivery_net (do_id, party_id, side, commodity_id, net_e4, petis, w_e4, status) \
+         VALUES ($1, $2, 'sell', $3, $4, $5, $6, $7) RETURNING id",
+    )
+    .bind(do_id)
+    .bind(party)
+    .bind(commodity)
+    .bind(net_e4)
+    .bind(petis)
+    .bind(w_e4)
+    .bind(status)
+    .fetch_one(&mut *tx)
+    .await
+    .unwrap();
+    for m in members {
+        sqlx::query(
+            "INSERT INTO delivery_net_trade (net_id, trade_id, petis, w_e4, d_e4, resid_e4) \
+             VALUES ($1, $2, 1, $3, $4, $5)",
+        )
+        .bind(net)
+        .bind(m.trade)
+        .bind(m.w_e4)
+        .bind(m.d_e4)
+        .bind(m.resid_e4)
+        .execute(&mut *tx)
+        .await
+        .unwrap();
+    }
+    tx.commit().await.unwrap();
+    net
 }
 
 /// An OPEN `carry_settle` ask on `trade` (0210): the FR-56 awaiting-decision flag.
@@ -338,6 +443,7 @@ pub fn row(
         promised_date: promised_date.map(str::to_owned),
         booked: sums[0],
         delivered: sums[1],
+        netted: 0,
         pending: sums[2],
         incomplete_qty: sums[3],
         short_awaiting_decision,

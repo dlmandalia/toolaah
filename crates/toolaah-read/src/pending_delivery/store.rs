@@ -12,9 +12,12 @@ pub const BEGIN_SQL: &str = "SET TRANSACTION READ ONLY, ISOLATION LEVEL REPEATAB
 pub const STATEMENT_TIMEOUT_SQL: &str = "SET LOCAL statement_timeout = '2s'";
 
 /// The FR-157 report statement; `$1` is the party id or null. One statement, no row-lock clause.
+/// Reads `trade_delivery_v` (0216) and `delivery_net_alloc_v` (0217) for the CR-062 net terms
+/// (04-lld/12-delta-v061-api.md §7).
 pub const REPORT_SQL: &str = include_str!("report.sql");
 
-/// One row of [`REPORT_SQL`]. The `g_*` flags are `GROUPING(...)` = 1 (rolled up).
+/// One row of [`REPORT_SQL`]. The `g_*` flags are `GROUPING(...)` = 1 (rolled up). Every row holds
+/// `booked - delivered - netted = pending` exactly (CR-062; 04-lld/12-delta-v061-api.md §7).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct GroupRow {
     /// `GROUPING(counterparty_id)`.
@@ -35,7 +38,11 @@ pub struct GroupRow {
     pub booked: i64,
     /// `SUM(LEAST(delivered_qty, qty))`.
     pub delivered: i64,
-    /// `SUM(pending)`.
+    /// CR-062: the part of the short held in live nets (0216, 0217): per live-net member
+    /// `GREATEST(qty - delivered_qty, 0) - SUM(alloc_e4)`, per other trade
+    /// `(qty - LEAST(delivered_qty, qty)) - pending` (0 in no net). Not clamped; may be negative.
+    pub netted: i64,
+    /// `SUM(pending)`: the 0216 view pending, or a live-net member's `delivery_net_alloc_v` share.
     pub pending: i64,
     /// `SUM(pending)` over `trade_type = 'INCOMPLETE'` (m1).
     pub incomplete_qty: i64,

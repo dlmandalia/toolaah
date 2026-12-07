@@ -6,7 +6,8 @@
     clippy::float_arithmetic
 )]
 //! CR-056 M26 Postgres adapter for the pending-delivery report seam (`pending_delivery::store`;
-//! 04-lld/10-delta-v053-data.md v0.5 §5; contracts/sql/0003, 0202, 0209).
+//! 04-lld/10-delta-v053-data.md v0.5 §5; contracts/sql/0003, 0202, 0216, 0217). CR-062 adds the
+//! `netted` column (04-lld/12-delta-v061-api.md §7).
 //!
 //! `PgReportStore` owns a `PgPool`; `begin` opens one transaction from `pool.begin()`, then runs
 //! `BEGIN_SQL` (READ ONLY, REPEATABLE READ) and `STATEMENT_TIMEOUT_SQL` (2 s) on it. `PgReportTx`

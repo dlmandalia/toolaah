@@ -173,10 +173,15 @@ pub fn resolver(
     }
 }
 
-/// One grouping row with the flags of its set.
+/// One grouping row with the flags of its set; `netted` is 0 unless set with [`Row::netted`].
 pub struct Row;
 
 impl Row {
+    /// `row` with `netted` set (CR-062: live-net members' short not in pending).
+    pub fn netted(row: GroupRow, netted: i64) -> GroupRow {
+        GroupRow { netted, ..row }
+    }
+
     fn base(side: &str, booked: i64, delivered: i64, pending: i64) -> GroupRow {
         GroupRow {
             g_party: false,
@@ -188,6 +193,7 @@ impl Row {
             promised_date: None,
             booked,
             delivered,
+            netted: 0,
             pending,
             incomplete_qty: 0,
             short_awaiting_decision: false,

@@ -22,6 +22,8 @@ pub struct Section {
     pub side: String,
     pub booked: i64,
     pub delivered: i64,
+    /// CR-062 live-net term: `booked - delivered - netted = pending`.
+    pub netted: i64,
     pub pending: i64,
     pub incomplete_qty: i64,
     pub short_awaiting_decision: bool,
@@ -29,16 +31,19 @@ pub struct Section {
     pub commodities: Vec<CommodityLine>,
 }
 
-/// The working line `booked - LEAST(delivered, booked) = pending`: the `(party, commodity, side)` set.
+/// The working line `booked - LEAST(delivered, booked) - netted = pending` (CR-062): the
+/// `(party, commodity, side)` set.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct CommodityLine {
     pub commodity_id: i64,
     pub booked: i64,
     pub delivered: i64,
+    /// CR-062 live-net term.
+    pub netted: i64,
     pub pending: i64,
     pub incomplete_qty: i64,
     pub short_awaiting_decision: bool,
-    /// Dated rows ascending, then 'No date' last (omitted when its pending is 0).
+    /// Dated rows ascending, then 'No date' last; a row with pending 0 is omitted.
     pub rows: Vec<DateRow>,
 }
 
@@ -57,6 +62,8 @@ pub struct Grand {
     pub side: String,
     pub booked: i64,
     pub delivered: i64,
+    /// CR-062 live-net term.
+    pub netted: i64,
     pub pending: i64,
 }
 
@@ -87,7 +94,8 @@ type DateKey = (bool, Option<String>);
 impl Report {
     /// Places each row by its grouping flags (n1): `g_party` is grand; `g_commodity` is the section
     /// total; `g_date` is the commodity working line; else a date row, 'No date' when
-    /// `promised_date` is null. A 'No date' row with pending 0 is dropped.
+    /// `promised_date` is null. A date row with pending 0, dated or not, is dropped (CR-062: a net
+    /// short shows only through an `alloc_e4 > 0` share).
     pub fn from_rows(rows: Vec<GroupRow>) -> Report {
         let mut sections: BTreeMap<(i64, String), Section> = BTreeMap::new();
         let mut lines: BTreeMap<(i64, String, i64), CommodityLine> = BTreeMap::new();
@@ -103,6 +111,7 @@ impl Report {
                         side: r.side,
                         booked: r.booked,
                         delivered: r.delivered,
+                        netted: r.netted,
                         pending: r.pending,
                     },
                 );
@@ -114,6 +123,7 @@ impl Report {
                         side: r.side,
                         booked: r.booked,
                         delivered: r.delivered,
+                        netted: r.netted,
                         pending: r.pending,
                         incomplete_qty: r.incomplete_qty,
                         short_awaiting_decision: r.short_awaiting_decision,
@@ -127,13 +137,14 @@ impl Report {
                         commodity_id: commodity,
                         booked: r.booked,
                         delivered: r.delivered,
+                        netted: r.netted,
                         pending: r.pending,
                         incomplete_qty: r.incomplete_qty,
                         short_awaiting_decision: r.short_awaiting_decision,
                         rows: Vec::new(),
                     },
                 );
-            } else if r.promised_date.is_some() || r.pending != 0 {
+            } else if r.pending != 0 {
                 let key = (r.promised_date.is_none(), r.promised_date.clone());
                 dates.insert(
                     (party, r.side, commodity, key),
@@ -173,6 +184,7 @@ impl Report {
                     .str("side", &g.side)
                     .qty("booked", g.booked)
                     .qty("delivered", g.delivered)
+                    .qty_nonzero("netted", g.netted)
                     .qty("pending", g.pending)
                     .finish()
             })
@@ -206,6 +218,7 @@ fn section_json(s: &Section) -> String {
                 .int("commodity_id", c.commodity_id)
                 .qty("booked", c.booked)
                 .qty("delivered", c.delivered)
+                .qty_nonzero("netted", c.netted)
                 .qty("pending", c.pending)
                 .bool("incomplete", c.incomplete())
                 .bool("short_awaiting_decision", c.short_awaiting_decision)
@@ -218,6 +231,7 @@ fn section_json(s: &Section) -> String {
         .str("side", &s.side)
         .qty("booked", s.booked)
         .qty("delivered", s.delivered)
+        .qty_nonzero("netted", s.netted)
         .qty("pending", s.pending)
         .bool("incomplete", s.incomplete())
         .bool("short_awaiting_decision", s.short_awaiting_decision)

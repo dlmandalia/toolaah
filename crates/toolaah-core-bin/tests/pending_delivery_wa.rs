@@ -69,6 +69,7 @@ fn rows(party: i64) -> Vec<GroupRow> {
         promised_date: date.map(str::to_owned),
         booked: 100_000,
         delivered: 40_000,
+        netted: 0,
         pending: 60_000,
         incomplete_qty: 0,
         short_awaiting_decision: false,

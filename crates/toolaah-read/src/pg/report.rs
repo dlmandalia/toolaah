@@ -21,11 +21,12 @@ const DEST_CLASS_SQL: &str = "SELECT class FROM dest_jid WHERE jid = $1";
 
 /// Wraps [`REPORT_SQL`] unchanged so every column decodes without a sqlx date feature: the
 /// `grouping` integers become `= 1` booleans and `promised_date` becomes `"YYYY-MM-DD"` text. The
-/// outer `ORDER BY` repeats the inner key on the inner columns, so row order is unchanged.
+/// outer `ORDER BY` repeats the inner key on the inner columns, so row order is unchanged. `netted`
+/// is the CR-062 column (0216, 0217; 04-lld/12-delta-v061-api.md §7).
 const REPORT_HEAD: &str = "select r.g_party = 1 as g_party, r.g_date = 1 as g_date, \
      r.g_commodity = 1 as g_commodity, r.party_id, r.side, r.commodity_id, \
-     to_char(r.promised_date, 'YYYY-MM-DD') as promised_date, r.booked, r.delivered, r.pending, \
-     r.incomplete_qty, r.short_awaiting_decision from (\n";
+     to_char(r.promised_date, 'YYYY-MM-DD') as promised_date, r.booked, r.delivered, r.netted, \
+     r.pending, r.incomplete_qty, r.short_awaiting_decision from (\n";
 
 const REPORT_TAIL: &str = "\n) r order by r.g_party, r.party_id, r.side, r.g_commodity, \
      r.commodity_id, r.g_date, r.promised_date nulls last";
@@ -118,6 +119,7 @@ fn group_row(r: &PgRow) -> Result<GroupRow, sqlx::Error> {
         promised_date: r.try_get("promised_date")?,
         booked: r.try_get("booked")?,
         delivered: r.try_get("delivered")?,
+        netted: r.try_get("netted")?,
         pending: r.try_get("pending")?,
         incomplete_qty: r.try_get("incomplete_qty")?,
         short_awaiting_decision: r.try_get("short_awaiting_decision")?,
