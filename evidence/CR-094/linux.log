@@ -1,0 +1,243 @@
+# CR-094 Linux evidence (WSL2 Ubuntu, 6.6.87.2-microsoft-standard-WSL2), 2026-12-07T15:56Z, branch factory/331-cr-094-do-pack at 058f32f3
+# origin/main 034f3204; git merge-base --is-ancestor origin/main HEAD: yes
+# PostgreSQL test cluster; TOOLAAH_TEST_DB_URL set (value not logged). WSL2 is also the Windows host run.
+
+## Criteria 1-3, 5-10, 13: cargo test -p toolaah-do --features postgres --locked
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/685/debug/build/toolaah-do/ef06c9e629f5f163/out/toolaah_do-ef06c9e629f5f163)
+test do_number::tests::edit_at_max_revision_is_series_conflict_and_writes_nothing ... ok
+test pg::error::tests::cr082_link_errors_carry_the_rule ... ok
+test do_number::tests::next_suffix_skips_past_the_highest_listed_revision ... ok
+test pg::error::tests::cr082_live_do_unique_is_invoice_state_conflict ... ok
+test pg::error::tests::do_number_unique_is_series_conflict ... ok
+test pg::error::tests::doc_vault_fkey_is_not_found ... ok
+test pg::error::tests::lock_timeout_is_busy ... ok
+test pg::error::tests::pool_timeout_is_busy ... ok
+test pg::error::tests::serialization_and_deadlock_are_retry_exhausted ... ok
+test pg::error::tests::unknown_sqlstate_is_internal ... ok
+test pg::facts::tests::cr082_bars_match_exactly_once ... ok
+test pg::facts::tests::cr087_allotted_amount_per_trade_half_up ... ok
+test pg::series::tests::fy_starts_in_april ... ok
+test pg::series::tests::numbers_map_to_n_and_rev ... ok
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/approve/main.rs (/home/dipen/.cargo-target/685/debug/build/toolaah-do/8fe12406229abf77/out/approve-8fe12406229abf77)
+test any_member::approve_any_member_two_numbers ... ok
+test ask_errors::approve_ask_errors_typed_zero_writes ... ok
+test errors::approve_errors_typed_zero_writes ... ok
+test port::approve_implements_port_against_mock ... ok
+test at_fr_5_a::approve_at_fr_5_a_ask_then_any_member_approves_sender_audited ... ok
+test twice::approve_twice_returns_stored_ref_no_second_write ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/checks/main.rs (/home/dipen/.cargo-target/685/debug/build/toolaah-do/0e27a3cdc885a3eb/out/checks-0e27a3cdc885a3eb)
+test checks::at_fr_89_a ... ok
+test checks::at_fr_91_a ... ok
+test checks::at_fr_90_a ... ok
+test checks::checks_errors_typed_zero_writes ... ok
+test checks::checks_implements_port_against_mock ... ok
+test checks::checks_order_is_fixed ... ok
+test checks::cr086_ac2_no_letter_blocks ... ok
+test checks::cr086_ac3_id_alone_is_not_authority ... ok
+test checks::cr086_ac4_mismatches_block ... ok
+test checks::cr086_ac5_lookup_collectors_are_overwritten ... ok
+test checks::cr086_last4_masked ... ok
+test checks::cr087_amount_never_blocks ... ok
+test checks::cr087_missing_rate_gives_no_warning ... ok
+test checks::cr087_weight_mismatch_blocks_at_rule_8 ... ok
+test checks::cr087_warns_only_over_100_paise ... ok
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/do_number/main.rs (/home/dipen/.cargo-target/685/debug/build/toolaah-do/04c5b4a72d5a5209/out/do_number-04c5b4a72d5a5209)
+test at_fr_99_a ... ok
+test do_edit_78_to_78_R1_to_78_R2_base_not_reused ... ok
+test edit_unlisted_is_not_issued_and_writes_nothing ... ok
+test errors_display_the_number ... ok
+test issue_refuses_any_listed_base ... ok
+test two_bases_get_independent_suffixes ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/future_pack/main.rs (/home/dipen/.cargo-target/685/debug/build/toolaah-do/161941d22ef86fb8/out/future_pack-161941d22ef86fb8)
+test at_fr_124_a_future_no_packing_list ... ok
+test at_fr_124_c_future_zero_pack ... ok
+test at_fr_124_a_hold_no_packing_list ... ok
+test due_emits_packing_list ... ok
+test due_missing_packing_list_reported ... ok
+test not_due_omission_not_missing ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/issue/main.rs (/home/dipen/.cargo-target/685/debug/build/toolaah-do/9af2a1993a4250dc/out/issue-9af2a1993a4250dc)
+test at_fr_25::issue_at_fr_25_a_delivery_needs_do ... ok
+test at_fr_100::issue_at_fr_100_a_number_from_invoice_and_format ... ok
+test at_fr_94::issue_at_fr_94_a_config_change_doc_same ... ok
+test at_fr_99::issue_at_fr_99_a_edit_burns_suffix ... ok
+test cr094::cr094_collector_mismatch_blocks_in_pack ... ok
+test cr094::cr094_failing_rule_blocks_with_the_preview_error_and_no_insert ... ok
+test cr094::cr094_pack_runs_checks_first_and_in_order ... ok
+test cr094::cr094_warning_does_not_block_pack ... ok
+test port::issue_implements_port_against_mock ... ok
+test snapshot::issue_snapshot_escapes_strings ... ok
+test errors::issue_errors_typed_zero_writes ... ok
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/pg/main.rs (/home/dipen/.cargo-target/685/debug/build/toolaah-do/524d74b405aeccee/out/pg-524d74b405aeccee)
+test approve::lock_and_read_none_for_unknown_id ... ok
+test approve::mark_issued_bumps_version_and_issues_current ... ok
+test approve::mark_issued_version_stale_writes_nothing ... ok
+test approve::lock_and_read_maps_kind_and_state ... ok
+test cr082::cr082_bars_match_and_mismatch ... ok
+test cr082::cr082_concurrent_pack_race_one_winner ... ok
+test cr082::cr082_idempotent_stamp_same_do ... ok
+test cr082::cr082_outbox_statement_is_the_docs_copy ... ok
+test cr082::cr082_pack_lock_sequence_follows_lock_order ... ok
+test cr082::cr082_invoice_line_covers_the_other_trade ... ok
+test cr082::cr082_link_happy_path ... ok
+test cr082::cr082_no_invoice_blocks_and_writes_nothing ... ok
+test cr082::cr082_partial_link_blocks_like_no_invoice ... ok
+test cr082::cr082_rk_reissue_never_relinks ... ok
+test cr082::cr082_second_current_same_do_id_is_23505 ... ok
+test cr082::cr082_second_do_on_linked_invoice_is_conflict_with_one_alert ... ok
+test cr082::cr082_snapshot_number_mismatch_is_conflict ... ok
+test cr082::cr082_supersede_inherits_do_id ... ok
+test cr082::cr082_totals_from_bars_and_net_paise ... ok
+test cr082::cr082_two_invoices_are_ambiguous ... ok
+test cr086::cr086_ac1_match_packs_and_stores ... ok
+test cr086::cr086_ac2_no_letter_blocks_and_writes_nothing ... ok
+test cr086::cr086_ac5_never_picked_from_history ... ok
+test cr086::cr086_ac6_last4_check_constraint ... ok
+test cr086::cr086_ac8_app_grants_select_insert_only ... ok
+test cr086::cr086_failed_pack_writes_no_collector ... ok
+test cr087::cr087_allotted_amount_rounds_per_trade ... ok
+test cr087::cr087_facts_carry_allotted_amount_and_invoice_net ... ok
+test cr087::cr087_missing_rate_no_warning_no_block ... ok
+test cr087::cr087_non_zero_net_passes_rule_8 ... ok
+test cr087::cr087_pack_succeeds_with_warning_net ... ok
+test cr087::cr087_warning_only_over_100_paise ... ok
+test cr087::cr087_weight_mismatch_still_blocks ... ok
+test cr094::cr094_blocked_pack_appends_no_event ... ok
+test cr094::cr094_pack_appends_one_do_packed_event ... ok
+test cr094::cr094_pack_with_warning_net_succeeds ... ok
+test cr094::cr094_race_allotment_changed_blocks_pack ... ok
+test cr087::cr087_stored_nets_101_100_minus_99 ... ok
+test cr094::cr094_race_collector_changed_blocks_pack ... ok
+test cr094::cr094_race_invoice_superseded_blocks_pack ... ok
+test cr094::cr094_reissue_appends_one_do_reissued_event ... ok
+test facts::facts_empty_for_unknown_or_void_trades ... ok
+test facts::facts_reads_trades_and_live_allotment ... ok
+test facts::facts_unpriced_trade_without_live_allocation ... ok
+test service::approve_draft_once_then_repeat_returns_same_ref ... ok
+test service::checks_priced_allotted_trade_blocks_at_invoice_unlinked ... ok
+test service::checks_unknown_trade_is_not_found ... ok
+test service::pack_is_blocked_and_writes_no_doc ... ok
+test store::cr082_invoice_no_reads_the_linked_number ... ok
+test store::current_do_none_for_draft_or_other_kind ... ok
+test store::insert_do_series_conflict_writes_nothing ... ok
+test store::insert_do_unknown_vault_is_not_found ... ok
+test store::insert_do_validation_without_issuer_or_bad_number ... ok
+test store::insert_do_writes_doc_version_number_and_asset ... ok
+test store::reads_are_empty_then_follow_insert_and_reissue ... ok
+test store::reissue_do_series_conflict_when_burned_number_is_not_issued ... ok
+test store::reissue_do_series_conflict_when_next_number_exists ... ok
+test store::reissue_do_supersedes_burns_and_copies_snapshot ... ok
+test store::reissue_do_unknown_doc_is_not_found ... ok
+test store::reissue_do_version_stale_writes_nothing ... ok
+test store::sql_injection_text_round_trips_as_data ... ok
+test store::trade_terms_none_for_unknown_or_void ... ok
+test store::trade_terms_reads_rates_formula_and_tax ... ok
+test result: ok. 63 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.03s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+## Criterion 11: cargo test -p toolaah-do --locked (no postgres feature)
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/685/debug/build/toolaah-do/40d2ae4786ed9f7c/out/toolaah_do-40d2ae4786ed9f7c)
+test do_number::tests::edit_at_max_revision_is_series_conflict_and_writes_nothing ... ok
+test do_number::tests::next_suffix_skips_past_the_highest_listed_revision ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/approve/main.rs (/home/dipen/.cargo-target/685/debug/build/toolaah-do/f05906037569f5ce/out/approve-f05906037569f5ce)
+test any_member::approve_any_member_two_numbers ... ok
+test ask_errors::approve_ask_errors_typed_zero_writes ... ok
+test at_fr_5_a::approve_at_fr_5_a_ask_then_any_member_approves_sender_audited ... ok
+test twice::approve_twice_returns_stored_ref_no_second_write ... ok
+test port::approve_implements_port_against_mock ... ok
+test errors::approve_errors_typed_zero_writes ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/checks/main.rs (/home/dipen/.cargo-target/685/debug/build/toolaah-do/aa8978debc1628b5/out/checks-aa8978debc1628b5)
+test checks::at_fr_89_a ... ok
+test checks::at_fr_91_a ... ok
+test checks::at_fr_90_a ... ok
+test checks::checks_implements_port_against_mock ... ok
+test checks::checks_errors_typed_zero_writes ... ok
+test checks::checks_order_is_fixed ... ok
+test checks::cr086_ac2_no_letter_blocks ... ok
+test checks::cr086_ac3_id_alone_is_not_authority ... ok
+test checks::cr086_ac5_lookup_collectors_are_overwritten ... ok
+test checks::cr086_ac4_mismatches_block ... ok
+test checks::cr086_last4_masked ... ok
+test checks::cr087_amount_never_blocks ... ok
+test checks::cr087_missing_rate_gives_no_warning ... ok
+test checks::cr087_warns_only_over_100_paise ... ok
+test checks::cr087_weight_mismatch_blocks_at_rule_8 ... ok
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/do_number/main.rs (/home/dipen/.cargo-target/685/debug/build/toolaah-do/b1a1a1f332f13a2b/out/do_number-b1a1a1f332f13a2b)
+test at_fr_99_a ... ok
+test edit_unlisted_is_not_issued_and_writes_nothing ... ok
+test do_edit_78_to_78_R1_to_78_R2_base_not_reused ... ok
+test errors_display_the_number ... ok
+test issue_refuses_any_listed_base ... ok
+test two_bases_get_independent_suffixes ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/future_pack/main.rs (/home/dipen/.cargo-target/685/debug/build/toolaah-do/1c5a5b63f34941b4/out/future_pack-1c5a5b63f34941b4)
+test at_fr_124_a_future_no_packing_list ... ok
+test at_fr_124_c_future_zero_pack ... ok
+test at_fr_124_a_hold_no_packing_list ... ok
+test due_emits_packing_list ... ok
+test due_missing_packing_list_reported ... ok
+test not_due_omission_not_missing ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/issue/main.rs (/home/dipen/.cargo-target/685/debug/build/toolaah-do/cbbd147bbadb1334/out/issue-cbbd147bbadb1334)
+test at_fr_25::issue_at_fr_25_a_delivery_needs_do ... ok
+test at_fr_100::issue_at_fr_100_a_number_from_invoice_and_format ... ok
+test at_fr_94::issue_at_fr_94_a_config_change_doc_same ... ok
+test cr094::cr094_collector_mismatch_blocks_in_pack ... ok
+test cr094::cr094_failing_rule_blocks_with_the_preview_error_and_no_insert ... ok
+test at_fr_99::issue_at_fr_99_a_edit_burns_suffix ... ok
+test cr094::cr094_pack_runs_checks_first_and_in_order ... ok
+test cr094::cr094_warning_does_not_block_pack ... ok
+test port::issue_implements_port_against_mock ... ok
+test snapshot::issue_snapshot_escapes_strings ... ok
+test errors::issue_errors_typed_zero_writes ... ok
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+## Criterion 12: cargo test -p toolaah-api --locked --test docs_do
+test docs_do_at_fr_25_a_checks_pass_packs ... ok
+test docs_do_at_fr_25_a_blocked_do_never_packs ... ok
+test docs_do_cr086_null_collector_is_absent ... ok
+test docs_do_cr086_ac7_valid_body_reaches_port ... ok
+test docs_do_cr087_no_warning_body_is_id_and_version ... ok
+test docs_do_cr087_warning_in_201_body ... ok
+test docs_do_cr087_warning_log_line ... ok
+test docs_do_cr087_warning_then_pack_error_is_the_problem ... ok
+test docs_do_cr094_warning_then_pack_blocked_is_the_problem ... ok
+test docs_do_cr086_ac6_collector_text_fields ... ok
+test docs_do_cr086_ac6_bad_last4_is_validation_without_digits ... ok
+test docs_do_errors_typed_zero_writes_file_not_found ... ok
+test docs_do_errors_typed_zero_writes_approve_errors ... ok
+test docs_do_errors_typed_zero_writes_non_utf8_header ... ok
+test docs_do_implements_port_against_mock_approve_do ... ok
+test docs_do_errors_typed_zero_writes_pack_errors ... ok
+test docs_do_implements_port_against_mock_create_do ... ok
+test docs_do_implements_port_against_mock_get_doc_file ... ok
+test docs_do_implements_port_against_mock_get_doc_file_binary ... ok
+test docs_do_implements_port_against_mock_ui_actor_defaults ... ok
+test docs_do_errors_typed_zero_writes_request_checks ... ok
+test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+## Criterion 4: grep -nE "sleep|Duration::from" crates/toolaah-do/tests/pg/cr094.rs
+grep exit 1 (1 = no match)
+
+## Criterion 10: new pack read SQL constants contain no FOR UPDATE / FOR SHARE
+0
+(count of matching lines above; 0 = none)
+
+## Criterion 14: doc strings
+0
+(issue/mod.rs matches; 0 = removed)
+      1 COMPLETE `asset` in its own committed txn
+      2 do_packed
+      2 do_reissued
+
+## factory/checks.sh (from the worktree)
+toolaah checks passed
+exit=0
