@@ -102,7 +102,7 @@ impl DoFactsLookup for PgDoFactsLookup {
             Link::Ambiguous => return Err(ambiguous()),
             Link::Linked(id) => Some(self.linked(id, &bars).await?),
         };
-        // No collector columns on main: fail closed (U2.00f defects.md (c)).
+        // The collector facts are the request's; `DoChecks::checks` sets them (CR-086).
         Ok(DoFacts::new(trades, allotment, invoice, None, None))
     }
 }

@@ -1,11 +1,15 @@
 //! Request and result types the port methods use (04-lld/00-contracts-api.md §3, §4; contracts/openapi, schemas, sql).
 //! Every struct and enum is `#[non_exhaustive]` so fields and variants can be added without a break.
 
+use std::fmt::{self, Write as _};
+
 use toolaah_clock::{IstDate, UtcTime};
 use toolaah_types::{
     AllocationId, AskId, BarId, CommodityId, DocId, DocVersionId, ExactMoney, IssuerId,
     LegalEntityId, Money, OutboxId, PartyId, Qty, TemplateId, TradeId, VaultId, Version,
 };
+
+use crate::{Error, ErrorCode, FieldErr};
 
 // ---- common -------------------------------------------------------------------------------
 
@@ -1025,6 +1029,101 @@ impl Template {
     }
 }
 
+/// Last 4 digits of a collector's Aadhaar, as ASCII (FR-90; CR-086). Nothing here can hold more
+/// than 4 digits.
+#[derive(Clone, Copy, PartialEq, Eq)]
+#[non_exhaustive]
+pub struct AadhaarLast4([u8; 4]);
+
+impl AadhaarLast4 {
+    /// Accepts exactly 4 ASCII digits; anything else is `VALIDATION` on `collector`. The error
+    /// never echoes the input.
+    // The `Error` shape is fixed by 04-lld/00-error-codes §1 (>= 256 bytes).
+    #[allow(clippy::result_large_err)]
+    pub fn parse(s: &str) -> Result<AadhaarLast4, Error> {
+        match <[u8; 4]>::try_from(s.as_bytes()) {
+            Ok(b) if b.iter().all(u8::is_ascii_digit) => Ok(AadhaarLast4(b)),
+            _ => {
+                let mut err = Error::new(
+                    ErrorCode::Validation,
+                    "collector must be Aadhaar last four digits",
+                );
+                err.fields
+                    .push(FieldErr::new("collector", "aadhaar_last4_format"));
+                Err(err)
+            }
+        }
+    }
+
+    /// The 4 digits, for storage only; a DO shows [`AadhaarLast4::masked`].
+    pub fn digits(&self) -> String {
+        self.0.iter().map(|b| char::from(*b)).collect()
+    }
+
+    /// `****` then the 4 digits, the only way a DO shows them.
+    pub fn masked(&self) -> String {
+        format!("****{}", self.digits())
+    }
+}
+
+impl fmt::Debug for AadhaarLast4 {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str("AadhaarLast4(\"")?;
+        for b in self.0 {
+            f.write_char(char::from(b))?;
+        }
+        f.write_str("\")")
+    }
+}
+
+/// Collector presented for a DO (paths/do.yaml `POST /dos` `collector`; CR-086).
+#[derive(Clone, Debug, PartialEq, Eq)]
+#[non_exhaustive]
+pub struct Collector {
+    /// `name` (paths/do.yaml).
+    pub name: String,
+    /// `aadhaar_last4` (paths/do.yaml).
+    pub aadhaar_last4: AadhaarLast4,
+}
+
+impl Collector {
+    /// Builds a presented collector (paths/do.yaml).
+    pub fn new(name: String, aadhaar_last4: AadhaarLast4) -> Collector {
+        Collector {
+            name,
+            aadhaar_last4,
+        }
+    }
+}
+
+/// The party's authority letter facts for this DO (paths/do.yaml `POST /dos` `authority_letter`;
+/// CR-086).
+#[derive(Clone, Debug, PartialEq, Eq)]
+#[non_exhaustive]
+pub struct AuthorityLetter {
+    /// `collector_name` (paths/do.yaml).
+    pub collector_name: String,
+    /// `aadhaar_last4` (paths/do.yaml).
+    pub aadhaar_last4: AadhaarLast4,
+    /// `letter_ref` (paths/do.yaml).
+    pub letter_ref: String,
+}
+
+impl AuthorityLetter {
+    /// Builds authority letter facts (paths/do.yaml).
+    pub fn new(
+        collector_name: String,
+        aadhaar_last4: AadhaarLast4,
+        letter_ref: String,
+    ) -> AuthorityLetter {
+        AuthorityLetter {
+            collector_name,
+            aadhaar_last4,
+            letter_ref,
+        }
+    }
+}
+
 /// DO request (paths/do.yaml `POST /dos`).
 #[derive(Clone, Debug, PartialEq, Eq)]
 #[non_exhaustive]
@@ -1033,14 +1132,33 @@ pub struct DoCreate {
     pub trade_ids: Vec<TradeId>,
     /// `vault_id` (paths/do.yaml).
     pub vault_id: VaultId,
+    /// `collector`, the presented collector (paths/do.yaml; CR-086).
+    pub collector: Option<Collector>,
+    /// `authority_letter`, the letter facts for this DO (paths/do.yaml; CR-086).
+    pub authority_letter: Option<AuthorityLetter>,
 }
 
 impl DoCreate {
-    /// Builds a DO request (paths/do.yaml).
+    /// Builds a DO request with no collector and no authority letter (paths/do.yaml).
     pub fn new(trade_ids: Vec<TradeId>, vault_id: VaultId) -> DoCreate {
         DoCreate {
             trade_ids,
             vault_id,
+            collector: None,
+            authority_letter: None,
+        }
+    }
+
+    /// The same request with this presented collector and authority letter (CR-086).
+    pub fn with_collector(
+        self,
+        collector: Option<Collector>,
+        letter: Option<AuthorityLetter>,
+    ) -> DoCreate {
+        DoCreate {
+            collector,
+            authority_letter: letter,
+            ..self
         }
     }
 }

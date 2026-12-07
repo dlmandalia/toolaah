@@ -1,9 +1,9 @@
-//! Read-only facts the DO checks run on (FR-89..91). `contracts/` has no DO invoice number,
-//! collector or logistics firm yet, so they live here until a CR via M00 adds them.
+//! Read-only facts the DO checks run on (FR-89..91). `contracts/` has no DO invoice number or
+//! logistics firm yet, so they live here until a CR via M00 adds them. The collector facts are the
+//! request's `DoCreate` types (CR-086).
 
+use toolaah_ports::{AuthorityLetter, Collector};
 use toolaah_types::{BarId, IssuerId, Money, PartyId, Qty, TradeId};
-
-use super::AadhaarLast4;
 
 /// Logistics firm a trade ships with; opaque id local to the DO checks (FR-91).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -121,10 +121,10 @@ pub struct DoFacts {
     pub allotment: Option<Allotment>,
     /// The linked invoice, if any (FR-89).
     pub invoice: Option<LinkedInvoice>,
-    /// Collector the DO was issued for (FR-90).
-    pub expected_collector: Option<AadhaarLast4>,
-    /// Collector presented at the vault (FR-90).
-    pub presented_collector: Option<AadhaarLast4>,
+    /// Authority letter for this DO (FR-90); `DoChecks::checks` sets it from the request.
+    pub expected_collector: Option<AuthorityLetter>,
+    /// Collector presented for this DO (FR-90); `DoChecks::checks` sets it from the request.
+    pub presented_collector: Option<Collector>,
 }
 
 impl DoFacts {
@@ -133,8 +133,8 @@ impl DoFacts {
         trades: Vec<TradeFacts>,
         allotment: Option<Allotment>,
         invoice: Option<LinkedInvoice>,
-        expected_collector: Option<AadhaarLast4>,
-        presented_collector: Option<AadhaarLast4>,
+        expected_collector: Option<AuthorityLetter>,
+        presented_collector: Option<Collector>,
     ) -> DoFacts {
         DoFacts {
             trades,

@@ -5,11 +5,13 @@
 use std::sync::Arc;
 
 use toolaah_do::checks::{
-    AadhaarLast4, COLLECTOR_MISMATCH, DoChecks, DoFacts, DoFactsLookup, INVOICE_AMOUNT_MISMATCH,
-    INVOICE_BARS_MISMATCH, evaluate,
+    DoChecks, DoFacts, DoFactsLookup, INVOICE_AMOUNT_MISMATCH, INVOICE_BARS_MISMATCH, evaluate,
 };
 use toolaah_do::pg::{PgDoFactsLookup, PgDoService};
-use toolaah_ports::{DoCreate, DoService, DoWarning, Error, ErrorCode, Source, WriteCtx};
+use toolaah_ports::{
+    AadhaarLast4, AuthorityLetter, Collector, DoCreate, DoService, DoWarning, Error, ErrorCode,
+    Source, WriteCtx,
+};
 use toolaah_types::{Money, Qty, TradeId, VaultId, Version};
 
 use crate::adapters::{EventLedger, FakeAsks, FakeSettings, FixedClock, PgTestDb};
@@ -19,10 +21,23 @@ use crate::store::INVOICE_NO;
 /// The seeded trade's allotted amount: (300000 x 9001500 + 5000) / 10000.
 const ALLOTTED: i64 = 270_045_000;
 
+/// A request for `trades` with a matching authority letter and presented collector (CR-086), so
+/// rule 9 passes.
 fn body(trades: &[i64]) -> DoCreate {
     DoCreate::new(
         trades.iter().map(|t| TradeId::new(*t)).collect(),
         VaultId::new(1),
+    )
+    .with_collector(
+        Some(Collector::new(
+            " ramesh kumar ".to_owned(),
+            AadhaarLast4::parse("0912").unwrap(),
+        )),
+        Some(AuthorityLetter::new(
+            "Ramesh  Kumar".to_owned(),
+            AadhaarLast4::parse("0912").unwrap(),
+            "AL-1".to_owned(),
+        )),
     )
 }
 
@@ -46,13 +61,13 @@ fn rule(res: &Result<Option<DoWarning>, Error>) -> &str {
     e.fields[0].rule.as_ref()
 }
 
-/// `evaluate` on real facts with a matching collector pair: rule 9 has no collector source on
-/// this base (CR-086 #677), so this is the outcome once it has one.
-fn with_collector(trades: &[i64], mut f: DoFacts) -> Result<Option<DoWarning>, Error> {
-    let c = AadhaarLast4::parse("1234").unwrap();
-    f.expected_collector = Some(c);
-    f.presented_collector = Some(c);
-    evaluate(&body(trades), &f)
+/// `evaluate` on edited real facts, with the collector facts taken from [`body`] as
+/// `DoChecks::checks` does.
+fn evaluate_body(trades: &[i64], mut f: DoFacts) -> Result<Option<DoWarning>, Error> {
+    let req = body(trades);
+    f.expected_collector = req.authority_letter.clone();
+    f.presented_collector = req.collector.clone();
+    evaluate(&req, &f)
 }
 
 /// An issuer, party and priced trade with allotted bar `B1`/300000, and invoice [`INVOICE_NO`] on
@@ -135,8 +150,13 @@ async fn cr087_non_zero_net_passes_rule_8() {
     let Some((db, _issuer, t)) = seeded("cr087_rule8", ALLOTTED + 101).await else {
         return;
     };
-    // Past rules 7 and 8; rule 9 has no collector source on this base (CR-086 #677).
-    assert_eq!(rule(&checks(&db, &[t]).await), COLLECTOR_MISMATCH);
+    // Past rules 7 and 8 and, with the matching collector, rule 9: the 101 paise is only a warning.
+    let want = DoWarning::new(
+        INVOICE_AMOUNT_MISMATCH,
+        Money::from_paise(ALLOTTED + 101),
+        Money::from_paise(ALLOTTED),
+    );
+    assert_eq!(checks(&db, &[t]).await, Ok(Some(want)));
     db.drop_schema().await;
 }
 
@@ -163,7 +183,7 @@ async fn cr087_warning_only_over_100_paise() {
                 Money::from_paise(ALLOTTED),
             )
         });
-        assert_eq!(with_collector(&[t], f), Ok(want), "net {net}");
+        assert_eq!(evaluate_body(&[t], f), Ok(want), "net {net}");
     }
     db.drop_schema().await;
 }
@@ -179,7 +199,7 @@ async fn cr087_stored_nets_101_100_minus_99() {
         let Some((db, _issuer, t)) = seeded(name, net).await else {
             return;
         };
-        let got = with_collector(&[t], facts(&db, &[t]).await);
+        let got = checks(&db, &[t]).await;
         assert_eq!(got.map(|w| w.is_some()), Ok(warn), "net {net}");
         db.drop_schema().await;
     }
@@ -190,11 +210,6 @@ async fn cr087_pack_succeeds_with_warning_net() {
     let Some((db, issuer, t)) = seeded("cr087_pack", ALLOTTED + 101).await else {
         return;
     };
-    assert!(
-        with_collector(&[t], facts(&db, &[t]).await)
-            .unwrap()
-            .is_some()
-    );
     let svc: Arc<dyn DoService> = Arc::new(PgDoService::new(
         db.pool.clone(),
         Arc::new(PgTestDb(db.pool.clone())),
@@ -203,8 +218,11 @@ async fn cr087_pack_succeeds_with_warning_net() {
         Arc::new(FixedClock),
         Arc::new(FakeSettings::new(Some(issuer))),
     ));
-    // The service's checks carry the same facts: past rule 8, stopped at rule 9 on this base.
-    assert_eq!(rule(&svc.checks(&body(&[t])).await), COLLECTOR_MISMATCH);
+    // Every check passes, with the warning; pack then succeeds end to end.
+    assert_eq!(
+        svc.checks(&body(&[t])).await.unwrap().map(|w| w.name),
+        Some(INVOICE_AMOUNT_MISMATCH)
+    );
     let r = svc
         .pack(&WriteCtx::new(Source::Ui, "ui"), body(&[t]))
         .await
@@ -219,14 +237,14 @@ async fn cr087_missing_rate_no_warning_no_block() {
     let Some((db, _issuer, t)) = seeded("cr087_norate", ALLOTTED + 101).await else {
         return;
     };
-    let with_rate = checks(&db, &[t]).await;
+    assert!(checks(&db, &[t]).await.unwrap().is_some());
     for (premium, mcx) in [(Some(1500), None), (None, Some(9_000_000)), (None, None)] {
         set_rates(&db, t, premium, mcx).await;
         let f = facts(&db, &[t]).await;
         assert_eq!(f.allotment.as_ref().unwrap().amount, None);
         assert_eq!(f.allotment.as_ref().unwrap().qty, Qty::from_e4(300_000));
-        assert_eq!(checks(&db, &[t]).await, with_rate);
-        assert_eq!(with_collector(&[t], f), Ok(None));
+        assert_eq!(checks(&db, &[t]).await, Ok(None));
+        assert_eq!(evaluate_body(&[t], f), Ok(None));
     }
     db.drop_schema().await;
 }

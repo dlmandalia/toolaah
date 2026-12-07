@@ -15,8 +15,8 @@ use axum::http::{HeaderMap, Request, StatusCode, header};
 use serde_json::{Value, json};
 use toolaah_api::routes::{r#do, docs};
 use toolaah_ports::{
-    DoCreate, DoService, DoWarning, DocRef, DocStore, Error, ErrorCode, FieldErr, MockDoService,
-    MockDocStore, Source, WriteCtx,
+    AadhaarLast4, AuthorityLetter, Collector, DoCreate, DoService, DoWarning, DocRef, DocStore,
+    Error, ErrorCode, FieldErr, MockDoService, MockDocStore, Source, WriteCtx,
 };
 use toolaah_types::{AskId, DocId, Money, TradeId, VaultId, Version};
 use tower::ServiceExt;
@@ -614,5 +614,163 @@ async fn docs_do_errors_typed_zero_writes_approve_errors() -> TestResult {
         assert_eq!(body.get("trace_id"), Some(&json!("k-1")));
         assert_eq!(body.get("detail"), Some(&json!("approve failed")));
     }
+    Ok(())
+}
+
+/// A `POST /dos` body for trade 101 / vault 1 with these extra top-level keys.
+fn body_with(extra: Value) -> String {
+    let mut body = json!({"trade_ids": [101], "vault_id": 1});
+    for (k, v) in extra.as_object().into_iter().flatten() {
+        body[k] = v.clone();
+    }
+    body.to_string()
+}
+
+fn good_collector() -> Value {
+    json!({"name": " ramesh kumar ", "aadhaar_last4": "0912"})
+}
+
+fn good_letter() -> Value {
+    json!({"collector_name": "Ramesh  Kumar", "aadhaar_last4": "0912", "letter_ref": "AL-1"})
+}
+
+#[tokio::test]
+async fn docs_do_cr086_ac6_bad_last4_is_validation_without_digits() -> TestResult {
+    let bad = [
+        json!("12345678"),
+        json!("123"),
+        json!("12a4"),
+        json!(""),
+        json!(1234),
+    ];
+    let leaks = ["12345678", "5678", "1234", "123", "12a4"];
+    for value in bad {
+        let mut collector = good_collector();
+        collector["aadhaar_last4"] = value.clone();
+        let mut letter = good_letter();
+        letter["aadhaar_last4"] = value.clone();
+        let bodies = [
+            body_with(json!({"collector": collector, "authority_letter": good_letter()})),
+            body_with(json!({"collector": good_collector(), "authority_letter": letter})),
+        ];
+        for body in bodies {
+            let app = serve(no_file(), no_do());
+            let reply = send(&app, "POST", "/dos", WA, &body).await?;
+            let problem = assert_problem(&reply, 422, "VALIDATION", 1001)?;
+            assert_eq!(
+                fields(&problem),
+                vec![("collector".to_owned(), "aadhaar_last4_format".to_owned())],
+                "{body}"
+            );
+            let raw = String::from_utf8_lossy(&reply.bytes);
+            for leak in leaks {
+                assert!(!raw.contains(leak), "{leak} echoed for {body}: {raw}");
+            }
+        }
+    }
+    Ok(())
+}
+
+#[tokio::test]
+async fn docs_do_cr086_ac6_collector_text_fields() -> TestResult {
+    let cases: Vec<(Value, &str)> = vec![
+        (json!({"collector": {"aadhaar_last4": "0912"}}), "required"),
+        (
+            json!({"collector": {"name": "  ", "aadhaar_last4": "0912"}}),
+            "required",
+        ),
+        (
+            json!({"collector": {"name": 7, "aadhaar_last4": "0912"}}),
+            "type",
+        ),
+        (json!({"collector": "Ramesh"}), "type"),
+        (json!({"authority_letter": [1]}), "type"),
+        (
+            json!({"authority_letter": {"aadhaar_last4": "0912", "letter_ref": "AL-1"}}),
+            "required",
+        ),
+        (
+            json!({"authority_letter": {"collector_name": "", "aadhaar_last4": "0912", "letter_ref": "AL-1"}}),
+            "required",
+        ),
+        (
+            json!({"authority_letter": {"collector_name": "R", "aadhaar_last4": "0912"}}),
+            "required",
+        ),
+        (
+            json!({"authority_letter": {"collector_name": "R", "aadhaar_last4": "0912", "letter_ref": " "}}),
+            "required",
+        ),
+        (
+            json!({"authority_letter": {"collector_name": "R", "aadhaar_last4": "0912", "letter_ref": false}}),
+            "type",
+        ),
+    ];
+    for (extra, rule) in cases {
+        let body = body_with(extra);
+        let app = serve(no_file(), no_do());
+        let reply = send(&app, "POST", "/dos", WA, &body).await?;
+        let problem = assert_problem(&reply, 422, "VALIDATION", 1001)?;
+        assert_eq!(
+            fields(&problem),
+            vec![("collector".to_owned(), rule.to_owned())],
+            "{body}"
+        );
+        assert!(!String::from_utf8_lossy(&reply.bytes).contains("0912"));
+    }
+    Ok(())
+}
+
+#[tokio::test]
+async fn docs_do_cr086_ac7_valid_body_reaches_port() -> TestResult {
+    let last4 = AadhaarLast4::parse("0912")?;
+    let want = do_101().with_collector(
+        Some(Collector::new(" ramesh kumar ".to_owned(), last4)),
+        Some(AuthorityLetter::new(
+            "Ramesh  Kumar".to_owned(),
+            last4,
+            "AL-1".to_owned(),
+        )),
+    );
+    let (checked, packed) = (want.clone(), want);
+    let mut dos = MockDoService::new();
+    dos.expect_checks()
+        .withf(move |body| *body == checked)
+        .times(1)
+        .returning(|_| Ok(None));
+    dos.expect_pack()
+        .withf(move |ctx, body| *ctx == wa_ctx() && *body == packed)
+        .times(1)
+        .returning(|_, _| Ok(doc_ref(1)));
+    dos.expect_approve().times(0);
+    let app = serve(no_file(), dos);
+    let body = body_with(json!({"collector": good_collector(), "authority_letter": good_letter()}));
+
+    let reply = send(&app, "POST", "/dos", WA, &body).await?;
+
+    assert_eq!(reply.status, StatusCode::CREATED);
+    assert_eq!(reply.header(header::ETAG), Some("1"));
+    assert_eq!(reply.json()?, golden("createDo", "response.json")?);
+    Ok(())
+}
+
+#[tokio::test]
+async fn docs_do_cr086_null_collector_is_absent() -> TestResult {
+    let mut dos = MockDoService::new();
+    dos.expect_checks()
+        .withf(|body| *body == do_101())
+        .times(1)
+        .returning(|_| Ok(None));
+    dos.expect_pack()
+        .withf(|_, body| *body == do_101())
+        .times(1)
+        .returning(|_, _| Ok(doc_ref(1)));
+    dos.expect_approve().times(0);
+    let app = serve(no_file(), dos);
+    let body = body_with(json!({"collector": null, "authority_letter": null}));
+
+    let reply = send(&app, "POST", "/dos", WA, &body).await?;
+
+    assert_eq!(reply.status, StatusCode::CREATED);
     Ok(())
 }

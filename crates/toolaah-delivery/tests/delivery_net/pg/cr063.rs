@@ -1,6 +1,6 @@
 //! CR-063 on a real schema: the 0218 net branch of `event_extra_short_settlement_guard()` (q2 for a
 //! net `EXTRA_BILLED`: a net invoice line or an ISSUED `NET_EXTRA` note, 12-delta-v061-api.md §6),
-//! the 0212 rules for every other event, the guard as `toolaah_app` (no `note` grant), and an age
+//! the 0212 rules for every other event, the guard run as `toolaah_app`, and an age
 //! sweep built from `ASK_EXPIRY_EXCLUDE_CARRY_SETTLE`. Each event INSERT runs in its own txn and is
 //! rolled back, so `ux_event_net` and the ledger seq never get in the way.
 
@@ -474,11 +474,11 @@ async fn cr063_age_sweep_leaves_net_fix_and_carry_settle_open() {
     f.t.drop_schema().await;
 }
 
-/// The guard as `toolaah_app`, which has no grant on `note` (0200 ran after 0014): the note proof
-/// still decides (the function reads as its owner), and a missing proof is the guard's P0001, not
-/// a privilege error. The function is SECURITY DEFINER with `search_path` pinned to its schema,
-/// `pg_temp` last. The URL's role (the superuser) may `SET ROLE`; the app gets only what 0014
-/// gives it in `public` (`event` INSERT, SELECT) on the test schema.
+/// The guard as `toolaah_app`, which since 0220 holds SELECT, INSERT, UPDATE on `note` but not
+/// DELETE. The guard is SECURITY DEFINER and reads as its owner, so the note proof does not depend
+/// on the caller's grant on `note`, and a missing proof is the guard's P0001, not a privilege
+/// error. Its `search_path` is pinned to its schema, `pg_temp` last. The URL's role (the
+/// superuser) may `SET ROLE`; the test grants the app schema USAGE and `event` SELECT, INSERT.
 #[tokio::test]
 async fn cr063_note_proof_as_toolaah_app() {
     let Some(t) = test_db("c63app").await else {
@@ -510,11 +510,16 @@ async fn cr063_note_proof_as_toolaah_app() {
                 .execute(&mut *c)
                 .await
                 .unwrap();
-            let note: bool = sqlx::query_scalar("SELECT has_table_privilege('note', 'SELECT')")
+            let select: bool = sqlx::query_scalar("SELECT has_table_privilege('note', 'SELECT')")
                 .fetch_one(&mut *c)
                 .await
                 .unwrap();
-            assert!(!note, "toolaah_app must not read note");
+            assert!(select, "0220 grants toolaah_app SELECT on note");
+            let delete: bool = sqlx::query_scalar("SELECT has_table_privilege('note', 'DELETE')")
+                .fetch_one(&mut *c)
+                .await
+                .unwrap();
+            assert!(!delete, "toolaah_app is not granted DELETE on note");
             let r = sqlx::query(EVENT_INSERT_SQL)
                 .bind("trade")
                 .bind(oid)
