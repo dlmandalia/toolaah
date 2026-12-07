@@ -16,8 +16,8 @@
 //! [`PgDoStore`] implements `issue::DoStore`, [`PgApproveStore`] implements
 //! `approve::ApproveStore` and [`PgDoFactsLookup`] implements `checks::DoFactsLookup`, over the
 //! existing tables of `contracts/sql` (0003 trade/bar/allocation, 0004 doc/doc_version/asset/series,
-//! 0201 do_number, 0206/0215/0221 invoice/invoice_line/invoice_bar). [`PgDoService`] joins
-//! `DoChecks`, `DoIssuer` and `DoApprove` over them and adds no rule of its own.
+//! 0201 do_number, 0206/0215/0221 invoice/invoice_line/invoice_bar, 0222 do_collector).
+//! [`PgDoService`] joins `DoChecks`, `DoIssuer` and `DoApprove` over them and adds no rule of its own.
 //!
 //! **SQL.** Every statement is a `&'static str` with `$n` placeholders and bound values; trade ids
 //! go in as one `bigint[]` (`= ANY($1)`). No SQL text is built at run time.
@@ -35,16 +35,21 @@
 //!   trades to one current invoice, lock it `FOR UPDATE`, re-resolve under the lock and require
 //!   the same id, the snapshot's `invoice_no` and no other DO on it), insert and lock the `series`
 //!   row, insert `do_number` `ISSUED`, then the stamp `UPDATE invoice SET do_id` on the locked row
-//!   (`do_id IS NULL OR do_id = $doc`; 0 rows is the conflict). Pack touches no `allocation`,
-//!   `delivery_net` or `excess_entry` row, so those slots are skipped.
+//!   (`do_id IS NULL OR do_id = $doc`; 0 rows is the conflict). Last, when `NewDo.collector` is
+//!   set, one `do_collector` row (CR-086: the letter's name, the 4 digits, `letter_ref`); it locks
+//!   only its own new row and the `doc` row this txn created, so it is not in
+//!   [`PACK_LOCK_SEQUENCE`]. Pack touches no `allocation`, `delivery_net` or `excess_entry` row, so
+//!   those slots are skipped.
 //! - `reissue_do`: lock `doc` `FOR UPDATE`, lock the current `doc_version` `FOR UPDATE`, mark it
 //!   `SUPERSEDED`, insert vN+1 `ISSUED`, lock the `series` row, burn the old `do_number`, insert the
 //!   new one, then update the already-locked `doc` row (number, current_ver, version).
 //! - `PgApproveStore` runs in the caller's `Tx` only: `doc` `FOR UPDATE`, then the current
 //!   `doc_version` `FOR UPDATE`, then the two updates. It never begins, commits or rolls back.
-//! - `reissue_do` never reads or writes `invoice`: `-Rk` keeps the `doc` id, so it never relinks.
+//! - `reissue_do` never reads or writes `invoice` or `do_collector`: `-Rk` keeps the `doc` id, so it
+//!   never relinks and the collector row stays.
 //! - Reads (`trade_terms`, `invoice_no`, `number_state`, `current_do`, `issued_do_for_trade`,
-//!   `facts`) take no row locks.
+//!   `facts`, `collector`) take no row locks. `collector` returns the DO's `issue::DoCollector`, shown
+//!   only as the name, `****` and the last 4.
 //!
 //! **Invoice link** (CR-082). One static resolver serves `invoice_no`, `facts` and `insert_do`: the
 //! current invoices by `invoice.booking_id` or `invoice_line.trade_id` in the trade ids. Exactly one
@@ -71,8 +76,8 @@
 //! `VALIDATION` with no write. No method deletes a `do_number` row, un-burns one or reuses an
 //! `(n, rev)`.
 //!
-//! **Sentinels.** The invoice link is real (above). `facts` still has no collectors, so `checks`
-//! returns `BLOCKED_DO` at rule 9 at the latest. Main has no trade issuer or logistics firm column,
+//! **Sentinels.** The invoice link is real (above). `facts` returns no collectors: `checks` takes
+//! both from the request (CR-086). Main has no trade issuer or logistics firm column,
 //! so every trade carries [`TRADE_ISSUER_SENTINEL`] and [`LOGISTICS_FIRM_SENTINEL`] (both id 0), and
 //! the allotment amount is 0, so rule 8 blocks any invoice with a non-zero `net_paise`. Each gap is
 //! a row in `evidence/U2.00f/defects.md` or `evidence/CR-082/defects.md`.

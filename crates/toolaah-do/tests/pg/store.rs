@@ -42,6 +42,7 @@ pub fn new_do_for(trade: i64, number: &str, invoice_no: &str) -> NewDo {
         base_number: number.to_string(),
         number: number.to_string(),
         snapshot: snapshot_for(trade, invoice_no),
+        collector: None,
     }
 }
 

@@ -33,6 +33,12 @@
 //! `04-lld/01-budgets-common.md`. Every check and read runs before the one write call, so an error
 //! writes nothing.
 //!
+//! **Collector** (CR-086, ADR-026). `pack` copies the request's `authority_letter` into
+//! [`NewDo::collector`] unchanged; the store writes it as the DO's one `do_collector` row in the
+//! same txn. `pack` does not re-run rule 9: the route runs `checks` first and packs only when they
+//! pass. The snapshot never holds the collector. [`DoCollector`] is the read shape, shown only as
+//! the name, `****` and the last 4.
+//!
 //! **Missing contracts**, recorded for `defects.md` (written by the sweep unit, not here): the DO's
 //! linked invoice number, the
 //! `do_number` table with its burned state (`03-hld-channels.md` §4, ADR-016), and the DO number
@@ -43,7 +49,9 @@
 
 use std::future::Future;
 
-use toolaah_ports::{DoCreate, DocRef, Error, ErrorCode, Settings, WriteCtx};
+use toolaah_ports::{
+    AadhaarLast4, AuthorityLetter, DoCreate, DocRef, Error, ErrorCode, Settings, WriteCtx,
+};
 use toolaah_types::{DocId, TradeId, VaultId, Version};
 
 /// Settings key of the custom DO number format (FR-100).
@@ -99,6 +107,26 @@ pub struct NewDo {
     pub number: String,
     /// Frozen terms.
     pub snapshot: String,
+    /// The request's authority letter, stored as the DO's collector (CR-086).
+    pub collector: Option<AuthorityLetter>,
+}
+
+/// A DO's stored collector (CR-086): holds only the last 4 Aadhaar digits.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct DoCollector {
+    /// Collector name from the authority letter.
+    pub name: String,
+    /// Last 4 Aadhaar digits.
+    pub aadhaar_last4: AadhaarLast4,
+    /// The authority letter's reference.
+    pub letter_ref: String,
+}
+
+impl DoCollector {
+    /// `<name> ****<last4>`, the only form a DO shows.
+    pub fn display(&self) -> String {
+        format!("{} {}", self.name, self.aadhaar_last4.masked())
+    }
 }
 
 /// An edit to write: supersede the current version and burn its number.
@@ -208,6 +236,7 @@ impl<S: DoStore, C: Settings> DoIssuer<S, C> {
             number: base.clone(),
             base_number: base,
             snapshot,
+            collector: body.authority_letter,
         };
         self.store.insert_do(ctx, new).await
     }
