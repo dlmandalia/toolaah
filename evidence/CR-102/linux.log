@@ -1,0 +1,211 @@
+# CR-102 S-04 evidence (Linux: WSL2 Ubuntu on the Windows host, rustc 1.100.0)
+
+## RED: cargo test -p toolaah-ingest --locked --test bomb, against the unfixed readers (base ab02d80a; only the new tests and the two dependencies added)
+     Running tests/bomb/main.rs (bomb)
+
+running 18 tests
+test pdf::pdf_bomb_ascii85_flate_chain_is_corrupt ... FAILED
+test pdf::pdf_bomb_dct_image_stream_reads ... ok
+test pdf::pdf_bomb_encrypted_trailer_is_corrupt ... ok
+test pdf::pdf_bomb_flate_packing_list_reads ... ok
+test pdf::pdf_bomb_lzw_filter_is_corrupt ... FAILED
+test pdf::pdf_bomb_objects_over_cap_is_corrupt ... FAILED
+test pdf::pdf_bomb_trailer_size_over_cap_is_corrupt ... FAILED
+test pdf::pdf_bomb_double_flate_chain_over_cap_is_corrupt ... FAILED
+test pdf::pdf_bomb_flate_content_just_over_cap_is_corrupt ... FAILED
+test pdf::pdf_bomb_flate_content_with_small_length_is_corrupt ... FAILED
+test xlsx::xlsx_bomb_entries_each_under_cap_over_in_total_is_corrupt ... FAILED
+test xlsx::xlsx_bomb_entry_count_exactly_cap_reads ... ok
+test xlsx::xlsx_bomb_entry_count_with_lying_end_record_is_corrupt ... FAILED
+test xlsx::xlsx_bomb_entry_count_over_cap_is_corrupt ... FAILED
+test xlsx::xlsx_bomb_good_workbook_reads ... ok
+test xlsx::xlsx_bomb_entry_declaring_small_size_is_corrupt ... FAILED
+test xlsx::xlsx_bomb_one_entry_just_over_cap_is_corrupt ... FAILED
+test xlsx::xlsx_bomb_total_exactly_at_cap_reads ... ok
+
+failures:
+
+---- pdf::pdf_bomb_ascii85_flate_chain_is_corrupt stdout ----
+
+thread 'pdf::pdf_bomb_ascii85_flate_chain_is_corrupt' (347951) panicked at crates/toolaah-ingest/tests/bomb/pdf.rs:104:5:
+assertion `left == right` failed: [/ASCII85Decode /FlateDecode]
+  left: Ok(DocExtract { doc_type: Some("packing_list"), invoice_no: Some("GST/26-27/77"), bars: [ExtractBar { bar_no: "0012", weight: Qty(10005) }, ExtractBar { bar_no: "0013", weight: Qty(25000) }, ExtractBar { bar_no: "0101", weight: Qty(1203210) }], unsure_fields: [] })
+ right: Err(Corrupt)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- pdf::pdf_bomb_lzw_filter_is_corrupt stdout ----
+
+thread 'pdf::pdf_bomb_lzw_filter_is_corrupt' (348042) panicked at crates/toolaah-ingest/tests/bomb/pdf.rs:104:5:
+assertion `left == right` failed: /LZWDecode
+  left: Ok(DocExtract { doc_type: Some("packing_list"), invoice_no: Some("GST/26-27/77"), bars: [ExtractBar { bar_no: "0012", weight: Qty(10005) }, ExtractBar { bar_no: "0013", weight: Qty(25000) }, ExtractBar { bar_no: "0101", weight: Qty(1203210) }], unsure_fields: [] })
+ right: Err(Corrupt)
+
+---- pdf::pdf_bomb_objects_over_cap_is_corrupt stdout ----
+
+thread 'pdf::pdf_bomb_objects_over_cap_is_corrupt' (348055) panicked at crates/toolaah-ingest/tests/bomb/pdf.rs:104:5:
+assertion `left == right` failed: 20 001 objects
+  left: Ok(DocExtract { doc_type: Some("packing_list"), invoice_no: Some("GST/26-27/77"), bars: [ExtractBar { bar_no: "0012", weight: Qty(10005) }, ExtractBar { bar_no: "0013", weight: Qty(25000) }, ExtractBar { bar_no: "0101", weight: Qty(1203210) }], unsure_fields: [] })
+ right: Err(Corrupt)
+
+---- pdf::pdf_bomb_trailer_size_over_cap_is_corrupt stdout ----
+
+thread 'pdf::pdf_bomb_trailer_size_over_cap_is_corrupt' (348081) panicked at crates/toolaah-ingest/tests/bomb/pdf.rs:104:5:
+assertion `left == right` failed: trailer /Size 20001
+  left: Ok(DocExtract { doc_type: Some("packing_list"), invoice_no: Some("GST/26-27/77"), bars: [ExtractBar { bar_no: "0012", weight: Qty(10005) }, ExtractBar { bar_no: "0013", weight: Qty(25000) }, ExtractBar { bar_no: "0101", weight: Qty(1203210) }], unsure_fields: [] })
+ right: Err(Corrupt)
+
+---- pdf::pdf_bomb_double_flate_chain_over_cap_is_corrupt stdout ----
+
+thread 'pdf::pdf_bomb_double_flate_chain_over_cap_is_corrupt' (347953) panicked at crates/toolaah-ingest/tests/bomb/pdf.rs:104:5:
+assertion `left == right` failed: Flate chain
+  left: Ok(DocExtract { doc_type: Some("packing_list"), invoice_no: Some("GST/26-27/77"), bars: [ExtractBar { bar_no: "0012", weight: Qty(10005) }, ExtractBar { bar_no: "0013", weight: Qty(25000) }, ExtractBar { bar_no: "0101", weight: Qty(1203210) }], unsure_fields: [] })
+ right: Err(Corrupt)
+
+---- pdf::pdf_bomb_flate_content_just_over_cap_is_corrupt stdout ----
+
+thread 'pdf::pdf_bomb_flate_content_just_over_cap_is_corrupt' (348018) panicked at crates/toolaah-ingest/tests/bomb/pdf.rs:104:5:
+assertion `left == right` failed: content inflates to cap + 1
+  left: Ok(DocExtract { doc_type: Some("packing_list"), invoice_no: Some("GST/26-27/77"), bars: [ExtractBar { bar_no: "0012", weight: Qty(10005) }, ExtractBar { bar_no: "0013", weight: Qty(25000) }, ExtractBar { bar_no: "0101", weight: Qty(1203210) }], unsure_fields: [] })
+ right: Err(Corrupt)
+
+---- pdf::pdf_bomb_flate_content_with_small_length_is_corrupt stdout ----
+
+thread 'pdf::pdf_bomb_flate_content_with_small_length_is_corrupt' (348031) panicked at crates/toolaah-ingest/tests/bomb/pdf.rs:104:5:
+assertion `left == right` failed: /Length 100
+  left: Err(Layout)
+ right: Err(Corrupt)
+
+---- xlsx::xlsx_bomb_entries_each_under_cap_over_in_total_is_corrupt stdout ----
+
+thread 'xlsx::xlsx_bomb_entries_each_under_cap_over_in_total_is_corrupt' (348082) panicked at crates/toolaah-ingest/tests/bomb/xlsx.rs:157:5:
+assertion `left == right` failed: entries over cap in total
+  left: Ok(AllotExtract { allocations: [AllotLine { party: "Ramesh Jewellers", bar_no: "0012", weight: Qty(10005) }], unsure_fields: [] })
+ right: Err(Corrupt)
+
+---- xlsx::xlsx_bomb_entry_count_with_lying_end_record_is_corrupt stdout ----
+
+thread 'xlsx::xlsx_bomb_entry_count_with_lying_end_record_is_corrupt' (348671) panicked at crates/toolaah-ingest/tests/bomb/xlsx.rs:157:5:
+assertion `left == right` failed: end record claims 5
+  left: Ok(AllotExtract { allocations: [AllotLine { party: "Ramesh Jewellers", bar_no: "0012", weight: Qty(10005) }], unsure_fields: [] })
+ right: Err(Corrupt)
+
+---- xlsx::xlsx_bomb_entry_count_over_cap_is_corrupt stdout ----
+
+thread 'xlsx::xlsx_bomb_entry_count_over_cap_is_corrupt' (348668) panicked at crates/toolaah-ingest/tests/bomb/xlsx.rs:157:5:
+assertion `left == right` failed: 1025 entries
+  left: Ok(AllotExtract { allocations: [AllotLine { party: "Ramesh Jewellers", bar_no: "0012", weight: Qty(10005) }], unsure_fields: [] })
+ right: Err(Corrupt)
+
+---- xlsx::xlsx_bomb_entry_declaring_small_size_is_corrupt stdout ----
+
+thread 'xlsx::xlsx_bomb_entry_declaring_small_size_is_corrupt' (348676) panicked at crates/toolaah-ingest/tests/bomb/xlsx.rs:157:5:
+assertion `left == right` failed: headers declare 100 bytes
+  left: Ok(AllotExtract { allocations: [AllotLine { party: "Ramesh Jewellers", bar_no: "0012", weight: Qty(10005) }], unsure_fields: [] })
+ right: Err(Corrupt)
+
+---- xlsx::xlsx_bomb_one_entry_just_over_cap_is_corrupt stdout ----
+
+thread 'xlsx::xlsx_bomb_one_entry_just_over_cap_is_corrupt' (348736) panicked at crates/toolaah-ingest/tests/bomb/xlsx.rs:157:5:
+assertion `left == right` failed: one entry over cap
+  left: Ok(AllotExtract { allocations: [AllotLine { party: "Ramesh Jewellers", bar_no: "0012", weight: Qty(10005) }], unsure_fields: [] })
+ right: Err(Corrupt)
+
+
+failures:
+    pdf::pdf_bomb_ascii85_flate_chain_is_corrupt
+    pdf::pdf_bomb_double_flate_chain_over_cap_is_corrupt
+    pdf::pdf_bomb_flate_content_just_over_cap_is_corrupt
+    pdf::pdf_bomb_flate_content_with_small_length_is_corrupt
+    pdf::pdf_bomb_lzw_filter_is_corrupt
+    pdf::pdf_bomb_objects_over_cap_is_corrupt
+    pdf::pdf_bomb_trailer_size_over_cap_is_corrupt
+    xlsx::xlsx_bomb_entries_each_under_cap_over_in_total_is_corrupt
+    xlsx::xlsx_bomb_entry_count_over_cap_is_corrupt
+    xlsx::xlsx_bomb_entry_count_with_lying_end_record_is_corrupt
+    xlsx::xlsx_bomb_entry_declaring_small_size_is_corrupt
+    xlsx::xlsx_bomb_one_entry_just_over_cap_is_corrupt
+
+test result: FAILED. 6 passed; 12 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.00s
+
+error: test failed, to rerun pass `-p toolaah-ingest --test bomb`
+
+## GREEN: cargo test -p toolaah-ingest --locked, with the pre-scans (every ingest test binary, the bomb binary included)
+     Running unittests src/lib.rs (toolaah_ingest)
+
+running 16 tests
+test pdf::scan::tests::pdf_dict_keys ... ok
+test pdf::scan::tests::pdf_filter_names ... ok
+test pdf::scan::tests::pdf_trailer_rules ... ok
+test pdf::scan::tests::pdf_unowned_stream_is_corrupt ... ok
+test pdf::scan::tests::pdf_inflated_cap_boundary ... ok
+test pdf::tests::pdf_layout_rules ... ok
+test pdf::tests::pdf_weight_parser_is_exact ... ok
+test xlsx::tests::xlsx_bar_cells ... ok
+test xlsx::tests::xlsx_central_records_counted_in_bytes ... ok
+test pdf::tests::pdf_every_regex_compiles ... ok
+test xlsx::tests::xlsx_parse_e4_exact ... ok
+test xlsx::tests::xlsx_parse_e4_rejects ... ok
+test xlsx::tests::xlsx_weight_cells ... ok
+test xlsx::tests::xlsx_inflated_cap_boundary ... ok
+test pdf::tests::pdf_doc_type_and_invoice_no ... ok
+test pdf::scan::tests::pdf_object_cap_boundary ... ok
+
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/bomb/main.rs (bomb)
+
+running 18 tests
+test pdf::pdf_bomb_ascii85_flate_chain_is_corrupt ... ok
+test pdf::pdf_bomb_dct_image_stream_reads ... ok
+test pdf::pdf_bomb_encrypted_trailer_is_corrupt ... ok
+test pdf::pdf_bomb_flate_packing_list_reads ... ok
+test pdf::pdf_bomb_lzw_filter_is_corrupt ... ok
+test pdf::pdf_bomb_objects_over_cap_is_corrupt ... ok
+test pdf::pdf_bomb_trailer_size_over_cap_is_corrupt ... ok
+test pdf::pdf_bomb_double_flate_chain_over_cap_is_corrupt ... ok
+test pdf::pdf_bomb_flate_content_just_over_cap_is_corrupt ... ok
+test pdf::pdf_bomb_flate_content_with_small_length_is_corrupt ... ok
+test xlsx::xlsx_bomb_entry_count_exactly_cap_reads ... ok
+test xlsx::xlsx_bomb_entry_count_over_cap_is_corrupt ... ok
+test xlsx::xlsx_bomb_good_workbook_reads ... ok
+test xlsx::xlsx_bomb_entry_count_with_lying_end_record_is_corrupt ... ok
+test xlsx::xlsx_bomb_entries_each_under_cap_over_in_total_is_corrupt ... ok
+test xlsx::xlsx_bomb_one_entry_just_over_cap_is_corrupt ... ok
+test xlsx::xlsx_bomb_total_exactly_at_cap_reads ... ok
+test xlsx::xlsx_bomb_entry_declaring_small_size_is_corrupt ... ok
+
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.56s
+
+     Running tests/pdf/main.rs (pdf)
+
+running 7 tests
+test at_fr_63::pdf_at_fr_63_a_no_text_is_layout ... ok
+test at_fr_63::pdf_at_fr_63_a_five_decimal_weight_is_layout ... ok
+test at_fr_63::pdf_at_fr_63_a_packing_list_exact ... ok
+test port::pdf_implements_port_against_mock ... ok
+test errors::pdf_errors_typed_zero_writes ... ok
+test props::pdf_proptest_no_panic_pdf_header ... ok
+test props::pdf_proptest_no_panic ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.36s
+
+     Running tests/xlsx/main.rs (xlsx)
+
+running 8 tests
+test xlsx_header_variants_accepted ... ok
+test xlsx_at_fr_112_a_parse ... ok
+test xlsx_at_fr_112_a_five_decimals_is_layout ... ok
+test xlsx_implements_port_against_mock ... ok
+test xlsx_proptest_no_panic_pk ... ok
+test xlsx_proptest_no_panic_workbooks ... ok
+test xlsx_errors_typed_zero_writes ... ok
+test xlsx_proptest_no_panic_bytes ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.93s
+
+   Doc-tests toolaah_ingest
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
