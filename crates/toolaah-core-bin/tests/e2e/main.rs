@@ -16,8 +16,10 @@
 //! parties, buy and sell trades (`TradeService` is unset), the issuer, the vault and the sell
 //! trade's invoice with its `invoice_bar` row (no `InvoiceApi` impl or mount). Test doubles
 //! (mocks), each only where main has no impl: `Read` (marked mock; no Db-backed `ReadStore`), and
-//! in `Deps` the M04 settings (no Postgres `SettingRows`) and the M02 ledger (no Postgres `Ledger`
-//! impl; U2.07 defect 6, #460). Without `TOOLAAH_TEST_DB_URL` the test prints `SKIP db`.
+//! in `Deps` the M04 settings (no Postgres `SettingRows`; `default_issuer`, `fr60_delivery_jid` and
+//! the seeded DO number default format) and the M02 ledger (no Postgres `Ledger` impl; U2.07
+//! defect 6, #460). Step 3 presents the authority letter and a matching collector in the request
+//! (ADR-026, CR-086). Without `TOOLAAH_TEST_DB_URL` the test prints `SKIP db`.
 
 #[path = "../common/mod.rs"]
 mod common;
@@ -38,6 +40,7 @@ use toolaah_core_bin::app::{PgConnector, Startup};
 use toolaah_core_bin::state::{DepPorts, Mode, StateBuilder};
 use toolaah_core_bin::workers::outbox::SeqJitter;
 use toolaah_delivery::pg::EXTRA_BILLING_CLOSED;
+use toolaah_do::issue::DO_NUMBER_DEFAULT_FORMAT_KEY;
 use toolaah_outbox::pg::PgOutboxStore;
 use toolaah_outbox::queue::Queue;
 use toolaah_ports::*;
@@ -288,6 +291,12 @@ async fn e2e_boot_flow() {
 
     let clock = clock();
     let issuer_text: &'static str = Box::leak(issuer.to_string().into_boxed_str());
+    // Settings (precondition; no Postgres `SettingRows`): the wiring keys plus the DO number default
+    // format the Settings seed writes (FR-100), which `pack` reads when no custom format is set.
+    let mut settings = MapSettings::issuer(issuer_text);
+    settings
+        .0
+        .insert(DO_NUMBER_DEFAULT_FORMAT_KEY, "\"{inv_no}\"");
     let mut config = config();
     config.db_url = scoped_url(&db.schema);
     config.mon_url = config.db_url.clone();
@@ -297,11 +306,7 @@ async fn e2e_boot_flow() {
         clock: clock.clone(),
         config,
         connector: Arc::new(PgConnector::new(clock.clone())),
-        deps: Some(dep_ports(
-            &db,
-            clock.clone(),
-            MapSettings::issuer(issuer_text),
-        )),
+        deps: Some(dep_ports(&db, clock.clone(), settings)),
         wire_extra: Some(Box::new(|b: &mut StateBuilder, _: &_| {
             b.set_read(Arc::new(MockRead::new()));
             b.mark_mock("Read");
@@ -372,8 +377,12 @@ async fn e2e_boot_flow() {
     .await
     .unwrap();
 
-    // 3. DO for the sell trade.
-    let body = format!(r#"{{"trade_ids":[{sell}],"vault_id":{vault}}}"#);
+    // 3. DO for the sell trade. ADR-026 / CR-086: the request presents the party's authority letter
+    // for this DO and the collector at the counter, whose name and last 4 match it (rule 9). Both
+    // come from the request only; nothing is read from past DOs.
+    let body = format!(
+        r#"{{"trade_ids":[{sell}],"vault_id":{vault},"collector":{{"name":"Ramesh Patel","aadhaar_last4":"4321"}},"authority_letter":{{"collector_name":"Ramesh Patel","aadhaar_last4":"4321","letter_ref":"E2E-AL-1"}}}}"#
+    );
     let (status, res) = send(addr, "POST", "/v1/dos", "e2e-do", &body).await;
     f.check(
         (200..300).contains(&status),
@@ -449,6 +458,15 @@ async fn e2e_boot_flow() {
         n == 1,
         format!("invoice {invoice} stamped with the DO: {n}"),
     );
+    // CR-086 pack row: the DO's collector from the presented authority letter.
+    let n = count(
+        &mut c,
+        "SELECT count(*) FROM do_collector WHERE doc_id = $1 AND collector_name = 'Ramesh Patel' \
+         AND aadhaar_last4 = '4321' AND letter_ref = 'E2E-AL-1'",
+        do_doc.unwrap_or(0),
+    )
+    .await;
+    f.check(n == 1, format!("do_collector rows of the DO: {n}"));
     let n = count(
         &mut c,
         &format!(

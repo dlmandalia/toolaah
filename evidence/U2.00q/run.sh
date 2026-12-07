@@ -33,7 +33,7 @@ echo
 echo "\$ cargo nextest run --locked -p toolaah-core-bin --features postgres --no-fail-fast   (TOOLAAH_TEST_DB_URL=$DB_URL, PGPASSWORD=<pg_super_password>)"
 out=$(TOOLAAH_TEST_DB_URL=$DB_URL cargo nextest run --locked -p toolaah-core-bin --features postgres --no-fail-fast 2>&1)
 echo "exit: $?"
-echo "$out" | grep -E '^\s+(PASS|FAIL) |Summary|^\s+(e2e failures:|step |DO doc|invoice [0-9]|extra-billed|receipt rows|bar rows|allocation rows|RELEASED|paths answering)'
+echo "$out" | grep -E '^\s+(PASS|FAIL) |Summary|^\s+(e2e failures:|step |DO doc|invoice [0-9]|do_collector|extra-billed|receipt rows|bar rows|allocation rows|RELEASED|paths answering)'
 if echo "$out" | grep -q 'SKIP db'; then
   echo "NOTE: a test printed SKIP db"
 else

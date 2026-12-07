@@ -144,3 +144,24 @@ $ cargo nextest run --locked -p toolaah-core-bin --features postgres --test e2e 
     thread 'kinds::idle_workers_claim_rows_inserted_later' (257848) panicked at crates/toolaah-core-bin/tests/e2e/kinds.rs:178:25:
      Summary [  11.221s] 1 test run: 0 passed, 1 failed, 2 skipped
         FAIL [  11.220s] (1/1) toolaah-core-bin::e2e kinds::idle_workers_claim_rows_inserted_later
+
+## Round 4 (feedback-3 / Ruling-1213), rebased onto origin/main 5712ef4b (CR-085 #679, CR-086 #699, CR-087 #700)
+### Step 3 fixture on the ADR-026 contract (authority letter + matching collector), before the DO number setting and the Units wiring
+$ cargo nextest run --locked -p toolaah-core-bin --features postgres --test e2e e2e_boot_flow   (TOOLAAH_TEST_DB_URL set)
+        FAIL [  11.903s] (1/1) toolaah-core-bin::e2e e2e_boot_flow
+    e2e failures:
+    step 3 POST /v1/dos: 404 {"code":"NOT_FOUND","code_num":1003,"detail":"setting key not found","status":404,"title":"NOT_FOUND","trace_id":"e2e-do","type":"urn:toolaah:err:NOT_FOUND"}
+    DO doc and do_number rows: 0
+    invoice 1 stamped with the DO: 0
+    do_collector rows of the DO: 0
+    extra-billed leg: want VALIDATION "extra-weight billing is off until invoice_line lands (U2.61)", got Err(Error { code: NotFound, detail: "commodity not found", fields: [], ask_id: None })
+     Summary [  11.908s] 1 test run: 0 passed, 1 failed, 2 skipped
+(rule 9 collector_mismatch is gone; pack then reads the FR-100 DO number default format, which the Settings double did not carry)
+
+### With the seeded DO number default format in the Settings double, before the Units wiring
+$ cargo nextest run --locked -p toolaah-core-bin --features postgres --test e2e e2e_boot_flow   (TOOLAAH_TEST_DB_URL set)
+        FAIL [   1.206s] (1/1) toolaah-core-bin::e2e e2e_boot_flow
+    e2e failures:
+    extra-billed leg: want VALIDATION "extra-weight billing is off until invoice_line lands (U2.61)", got Err(Error { code: NotFound, detail: "commodity not found", fields: [], ask_id: None })
+     Summary [   1.207s] 1 test run: 0 passed, 1 failed, 2 skipped
+(steps 1-4 and every row check pass; only the empty CommodityUnits snapshot is left)
