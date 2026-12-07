@@ -5,6 +5,7 @@
 #![allow(clippy::result_large_err)]
 
 mod at_fr_96;
+mod cr_083;
 mod errors;
 mod port;
 mod snapshot;
@@ -50,7 +51,7 @@ pub fn block_on<F: Future>(fut: F) -> F::Output {
 pub const NOW: UtcTime = UtcTime::from_unix_micros(1_764_000_000_000_000);
 /// WA number of the sender in write contexts.
 pub const ACTOR: &str = "919800000001";
-/// A valid 3-step chain (contracts/schemas/settings.schema.json default).
+/// A valid 3-step chain ending in `local` (the schema default before CR-083).
 pub const CHAIN3: &str = r#"[{"provider":"openai:gpt-6-luna","cap_ms":3000},{"provider":"claude:haiku","cap_ms":null},{"provider":"local","cap_ms":null}]"#;
 
 pub fn v(n: i32) -> Version {
