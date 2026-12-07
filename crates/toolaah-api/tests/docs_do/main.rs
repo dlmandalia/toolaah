@@ -15,10 +15,10 @@ use axum::http::{HeaderMap, Request, StatusCode, header};
 use serde_json::{Value, json};
 use toolaah_api::routes::{r#do, docs};
 use toolaah_ports::{
-    AadhaarLast4, AuthorityLetter, Collector, DoCreate, DoService, DocRef, DocStore, Error,
-    ErrorCode, FieldErr, MockDoService, MockDocStore, Source, WriteCtx,
+    AadhaarLast4, AuthorityLetter, Collector, DoCreate, DoService, DoWarning, DocRef, DocStore,
+    Error, ErrorCode, FieldErr, MockDoService, MockDocStore, Source, WriteCtx,
 };
-use toolaah_types::{AskId, DocId, TradeId, VaultId, Version};
+use toolaah_types::{AskId, DocId, Money, TradeId, VaultId, Version};
 use tower::ServiceExt;
 
 type TestResult = Result<(), Box<dyn StdError>>;
@@ -217,7 +217,7 @@ async fn docs_do_at_fr_25_a_blocked_do_never_packs() -> TestResult {
 #[tokio::test]
 async fn docs_do_at_fr_25_a_checks_pass_packs() -> TestResult {
     let mut dos = MockDoService::new();
-    dos.expect_checks().times(1).returning(|_| Ok(()));
+    dos.expect_checks().times(1).returning(|_| Ok(None));
     dos.expect_pack().times(1).returning(|_, _| Ok(doc_ref(1)));
     dos.expect_approve().times(0);
     let app = serve(no_file(), dos);
@@ -231,13 +231,114 @@ async fn docs_do_at_fr_25_a_checks_pass_packs() -> TestResult {
     Ok(())
 }
 
+fn amount_warning() -> DoWarning {
+    DoWarning::new(
+        "invoice_amount_mismatch",
+        Money::from_paise(270_045_101),
+        Money::from_paise(270_045_000),
+    )
+}
+
+#[tokio::test]
+async fn docs_do_cr087_warning_in_201_body() -> TestResult {
+    let mut dos = MockDoService::new();
+    dos.expect_checks()
+        .times(1)
+        .returning(|_| Ok(Some(amount_warning())));
+    dos.expect_pack().times(1).returning(|_, _| Ok(doc_ref(1)));
+    dos.expect_approve().times(0);
+    let app = serve(no_file(), dos);
+
+    let reply = send(&app, "POST", "/dos", WA, &create_body()?).await?;
+
+    assert_eq!(reply.status, StatusCode::CREATED);
+    assert_eq!(reply.header(header::CONTENT_TYPE), Some("application/json"));
+    assert_eq!(reply.header(header::ETAG), Some("1"));
+    let body = reply.json()?;
+    assert_eq!(
+        body,
+        json!({
+            "id": 41,
+            "version": 1,
+            "warning": {
+                "name": "invoice_amount_mismatch",
+                "invoice_net_paise": 270_045_101,
+                "allotted_paise": 270_045_000,
+            },
+        })
+    );
+    assert!(body["warning"]["invoice_net_paise"].is_i64());
+    assert!(body["warning"]["allotted_paise"].is_i64());
+    Ok(())
+}
+
+#[tokio::test]
+async fn docs_do_cr087_no_warning_body_is_id_and_version() -> TestResult {
+    let mut dos = MockDoService::new();
+    dos.expect_checks().times(1).returning(|_| Ok(None));
+    dos.expect_pack().times(1).returning(|_, _| Ok(doc_ref(1)));
+    dos.expect_approve().times(0);
+    let app = serve(no_file(), dos);
+
+    let reply = send(&app, "POST", "/dos", WA, &create_body()?).await?;
+
+    assert_eq!(reply.status, StatusCode::CREATED);
+    assert_eq!(reply.header(header::ETAG), Some("1"));
+    assert_eq!(&reply.bytes[..], br#"{"id":41,"version":1}"#);
+    Ok(())
+}
+
+#[tokio::test]
+async fn docs_do_cr087_warning_then_pack_error_is_the_problem() -> TestResult {
+    let mut dos = MockDoService::new();
+    dos.expect_checks()
+        .times(1)
+        .returning(|_| Ok(Some(amount_warning())));
+    dos.expect_pack()
+        .times(1)
+        .returning(|_, _| Err(Error::new(ErrorCode::SeriesConflict, "pack failed")));
+    dos.expect_approve().times(0);
+    let app = serve(no_file(), dos);
+
+    let reply = send(&app, "POST", "/dos", WA, &create_body()?).await?;
+
+    let body = assert_problem(&reply, 409, "SERIES_CONFLICT", 2007)?;
+    assert!(body.get("warning").is_none(), "{body}");
+    Ok(())
+}
+
+#[test]
+fn docs_do_cr087_warning_log_line() {
+    let line = r#do::warning_log_line(DocId::new(41), &amount_warning());
+    assert_eq!(
+        line,
+        "toolaah-api: DO 41 warning invoice_amount_mismatch invoice_net_paise=270045101 \
+         allotted_paise=270045000"
+    );
+    // Only the DO id and the two paise integers: no header, key, actor or collector field.
+    let fields: Vec<&str> = line.split(' ').collect();
+    assert_eq!(fields.len(), 7, "{line}");
+    let line = r#do::warning_log_line(
+        DocId::new(-3),
+        &DoWarning::new(
+            "invoice_amount_mismatch",
+            Money::from_paise(-1),
+            Money::from_paise(0),
+        ),
+    );
+    assert_eq!(
+        line,
+        "toolaah-api: DO -3 warning invoice_amount_mismatch invoice_net_paise=-1 allotted_paise=0"
+    );
+}
+
 #[tokio::test]
 async fn docs_do_implements_port_against_mock_create_do() -> TestResult {
     let mut dos = MockDoService::new();
     dos.expect_checks()
         .withf(|body| *body == do_101())
         .times(1)
-        .returning(|_| Ok(()));
+        .returning(|_| Ok(None));
     dos.expect_pack()
         .withf(|ctx, body| *ctx == wa_ctx() && *body == do_101())
         .times(1)
@@ -254,7 +355,7 @@ async fn docs_do_implements_port_against_mock_create_do() -> TestResult {
 #[tokio::test]
 async fn docs_do_implements_port_against_mock_ui_actor_defaults() -> TestResult {
     let mut dos = MockDoService::new();
-    dos.expect_checks().times(1).returning(|_| Ok(()));
+    dos.expect_checks().times(1).returning(|_| Ok(None));
     dos.expect_pack()
         .withf(|ctx, _| *ctx == WriteCtx::new(Source::Ui, "ui"))
         .times(1)
@@ -477,7 +578,7 @@ async fn docs_do_errors_typed_zero_writes_pack_errors() -> TestResult {
     ];
     for (port_code, status, code, code_num) in cases {
         let mut dos = MockDoService::new();
-        dos.expect_checks().times(1).returning(|_| Ok(()));
+        dos.expect_checks().times(1).returning(|_| Ok(None));
         dos.expect_pack()
             .times(1)
             .returning(move |_, _| Err(Error::new(port_code, "pack failed")));
@@ -636,7 +737,7 @@ async fn docs_do_cr086_ac7_valid_body_reaches_port() -> TestResult {
     dos.expect_checks()
         .withf(move |body| *body == checked)
         .times(1)
-        .returning(|_| Ok(()));
+        .returning(|_| Ok(None));
     dos.expect_pack()
         .withf(move |ctx, body| *ctx == wa_ctx() && *body == packed)
         .times(1)
@@ -659,7 +760,7 @@ async fn docs_do_cr086_null_collector_is_absent() -> TestResult {
     dos.expect_checks()
         .withf(|body| *body == do_101())
         .times(1)
-        .returning(|_| Ok(()));
+        .returning(|_| Ok(None));
     dos.expect_pack()
         .withf(|_, body| *body == do_101())
         .times(1)

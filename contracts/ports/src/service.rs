@@ -13,11 +13,11 @@ use toolaah_types::{
 
 use crate::bar_impact::{Bar, BarPatch, ImpactPreview};
 use crate::dto::{
-    AiAttemptRow, AllotRun, AskOpen, AskRef, BarIn, Claim, Commodity, DoCreate, DocKind, DocRef,
-    DocVersion, ExcessEntryIn, ExtractRequest, ExtractResponse, InboundAck, LatencyRow, NewEvent,
-    OutboxKind, Page, PageReq, Party, PartyCreate, PartyPatch, Plan, ReconFlag, Setting, Side,
-    Site, StoredResult, Template, Trade, TradeCreate, TradePatch, UnitQty, VaultPack, VaultReceipt,
-    WaAck, WaInbound, WaOutboxPage, WriteCtx,
+    AiAttemptRow, AllotRun, AskOpen, AskRef, BarIn, Claim, Commodity, DoCreate, DoWarning, DocKind,
+    DocRef, DocVersion, ExcessEntryIn, ExtractRequest, ExtractResponse, InboundAck, LatencyRow,
+    NewEvent, OutboxKind, Page, PageReq, Party, PartyCreate, PartyPatch, Plan, ReconFlag, Setting,
+    Side, Site, StoredResult, Template, Trade, TradeCreate, TradePatch, UnitQty, VaultPack,
+    VaultReceipt, WaAck, WaInbound, WaOutboxPage, WriteCtx,
 };
 use crate::error::{Error, ErrorCode};
 
@@ -358,7 +358,8 @@ pub trait Series: Send + Sync {
 #[async_trait]
 pub trait DoService: Send + Sync {
     /// DO code checks; `BLOCKED_DO` on the first failure (03-hld-modules §2 M16; FR-89..91).
-    async fn checks(&self, body: &DoCreate) -> Result<(), Error>;
+    /// `Ok(Some(_))` carries a warning when every check passed; a warning never blocks (CR-087).
+    async fn checks(&self, body: &DoCreate) -> Result<Option<DoWarning>, Error>;
     /// `POST /dos`: assemble the pack (03-hld-modules §2 M16; paths/do.yaml; FR-118).
     async fn pack(&self, ctx: &WriteCtx, body: DoCreate) -> Result<DocRef, Error>;
     /// `POST /dos/{id}/approve` (03-hld-modules §2 M16; paths/do.yaml).

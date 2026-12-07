@@ -2,7 +2,7 @@
 
 use std::future::Future;
 
-use toolaah_ports::{DoCreate, Error};
+use toolaah_ports::{DoCreate, DoWarning, Error};
 use toolaah_types::{TradeId, VaultId};
 
 use super::DoFacts;
@@ -35,7 +35,7 @@ impl<L: DoFactsLookup> DoChecks<L> {
     /// the lookup once (its error is returned unchanged), then runs `evaluate`. The collector
     /// facts are the request's `authority_letter` and `collector`; whatever the lookup returned
     /// for them is discarded, so no collector comes from the database or history (CR-086).
-    pub async fn checks(&self, body: &DoCreate) -> Result<(), Error> {
+    pub async fn checks(&self, body: &DoCreate) -> Result<Option<DoWarning>, Error> {
         validate(body)?;
         let mut facts = self.lookup.facts(&body.trade_ids, body.vault_id).await?;
         facts.expected_collector = body.authority_letter.clone();

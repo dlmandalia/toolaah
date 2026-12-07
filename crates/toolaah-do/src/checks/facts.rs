@@ -21,7 +21,7 @@ impl LogisticsFirmId {
     }
 }
 
-/// Total quantity and amount, compared exactly (FR-90).
+/// Invoiced total quantity and net amount (FR-90).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Totals {
     /// Total quantity.
@@ -76,14 +76,17 @@ impl TradeFacts {
 pub struct Allotment {
     /// Allotted bars.
     pub bars: Vec<BarId>,
-    /// Allotted totals.
-    pub totals: Totals,
+    /// Allotted weight total, compared exactly with the invoice's (rule 8).
+    pub qty: Qty,
+    /// Allotted amount, weight x (premium + MCX) per trade; `None` when a trade has no rate. Only
+    /// the non-blocking `invoice_amount_mismatch` warning reads it (CR-087).
+    pub amount: Option<Money>,
 }
 
 impl Allotment {
     /// Builds an allotment.
-    pub fn new(bars: Vec<BarId>, totals: Totals) -> Allotment {
-        Allotment { bars, totals }
+    pub fn new(bars: Vec<BarId>, qty: Qty, amount: Option<Money>) -> Allotment {
+        Allotment { bars, qty, amount }
     }
 }
 
