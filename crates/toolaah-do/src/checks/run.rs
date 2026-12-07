@@ -32,10 +32,14 @@ impl<L: DoFactsLookup> DoChecks<L> {
     }
 
     /// Same contract as `DoService::checks`: validates the request (no lookup on failure), asks
-    /// the lookup once (its error is returned unchanged), then runs `evaluate`.
+    /// the lookup once (its error is returned unchanged), then runs `evaluate`. The collector
+    /// facts are the request's `authority_letter` and `collector`; whatever the lookup returned
+    /// for them is discarded, so no collector comes from the database or history (CR-086).
     pub async fn checks(&self, body: &DoCreate) -> Result<(), Error> {
         validate(body)?;
-        let facts = self.lookup.facts(&body.trade_ids, body.vault_id).await?;
+        let mut facts = self.lookup.facts(&body.trade_ids, body.vault_id).await?;
+        facts.expected_collector = body.authority_letter.clone();
+        facts.presented_collector = body.collector.clone();
         evaluate(body, &facts)
     }
 }

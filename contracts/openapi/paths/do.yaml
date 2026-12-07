@@ -29,6 +29,33 @@
               vault_id:
                 type: integer
                 format: int64
+              collector:
+                type: object
+                nullable: true
+                description: >-
+                  Collector presented for this DO (CR-086). Rule 9 blocks the DO unless it matches the
+                  authority letter. Any error here is VALIDATION at path `collector`, with no digits.
+                required: [name, aadhaar_last4]
+                properties:
+                  name:
+                    type: string
+                  aadhaar_last4:
+                    type: string
+                    pattern: '^[0-9]{4}$'
+              authority_letter:
+                type: object
+                nullable: true
+                description: >-
+                  The party's authority letter facts for this DO (CR-086). Never taken from history.
+                required: [collector_name, aadhaar_last4, letter_ref]
+                properties:
+                  collector_name:
+                    type: string
+                  aadhaar_last4:
+                    type: string
+                    pattern: '^[0-9]{4}$'
+                  letter_ref:
+                    type: string
     responses:
       '201':
         description: DO created (first create).

@@ -3,7 +3,8 @@
 //! `checks` first and calls `pack` only when they pass, so a blocked DO creates nothing
 //! (AT-FR-25-a). Every request error is a 422 / 1001 problem body answered before any port call,
 //! and nothing is called after a port `Err`. The problem-body helpers here are shared with
-//! `docs.rs`.
+//! `docs.rs`. Every error in the optional `collector` and `authority_letter` objects (CR-086) is at
+//! path `collector` and never carries Aadhaar digits.
 #![deny(
     clippy::unwrap_used,
     clippy::expect_used,
@@ -21,7 +22,10 @@ use axum::response::{IntoResponse, Response};
 use axum::routing::post;
 use axum::{Json, Router};
 use serde_json::{Map, Value, json};
-use toolaah_ports::{DoCreate, DoService, DocRef, Error, FieldErr, Source, WriteCtx};
+use toolaah_ports::{
+    AadhaarLast4, AuthorityLetter, Collector, DoCreate, DoService, DocRef, Error, FieldErr, Source,
+    WriteCtx,
+};
 use toolaah_types::{DocId, TradeId, VaultId};
 
 use crate::r#gen::error_code::ErrorCode;
@@ -166,7 +170,8 @@ fn json_type(headers: &HeaderMap, errs: &mut Vec<FieldErr>) {
     }
 }
 
-/// The body as `DoCreate`: `trade_ids` (int64, at least one) and `vault_id` (int64), both required.
+/// The body as `DoCreate`: `trade_ids` (int64, at least one) and `vault_id` (int64), both required,
+/// and the optional `collector` and `authority_letter` objects (CR-086).
 fn do_create(body: Result<Bytes, BytesRejection>, errs: &mut Vec<FieldErr>) -> Option<DoCreate> {
     let obj = match body.ok().map(|b| serde_json::from_slice::<Value>(&b)) {
         Some(Ok(Value::Object(obj))) => obj,
@@ -193,7 +198,89 @@ fn do_create(body: Result<Bytes, BytesRejection>, errs: &mut Vec<FieldErr>) -> O
             id
         }
     };
-    Some(DoCreate::new(trade_ids?, VaultId::new(vault_id?)))
+    let collector = collector(&obj, errs);
+    let letter = authority_letter(&obj, errs);
+    Some(DoCreate::new(trade_ids?, VaultId::new(vault_id?)).with_collector(collector?, letter?))
+}
+
+/// `collector: {name, aadhaar_last4}`; absent or `null` is `Some(None)`, an error is `None`.
+fn collector(obj: &Map<String, Value>, errs: &mut Vec<FieldErr>) -> Option<Option<Collector>> {
+    let Some(fields) = optional_object(obj, "collector", errs)? else {
+        return Some(None);
+    };
+    let name = collector_text(fields, "name", errs);
+    let last4 = aadhaar_last4(fields, errs);
+    Some(Some(Collector::new(name?, last4?)))
+}
+
+/// `authority_letter: {collector_name, aadhaar_last4, letter_ref}`; absent or `null` is
+/// `Some(None)`, an error is `None`.
+fn authority_letter(
+    obj: &Map<String, Value>,
+    errs: &mut Vec<FieldErr>,
+) -> Option<Option<AuthorityLetter>> {
+    let Some(fields) = optional_object(obj, "authority_letter", errs)? else {
+        return Some(None);
+    };
+    let name = collector_text(fields, "collector_name", errs);
+    let last4 = aadhaar_last4(fields, errs);
+    let letter_ref = collector_text(fields, "letter_ref", errs);
+    Some(Some(AuthorityLetter::new(name?, last4?, letter_ref?)))
+}
+
+/// An optional object at `key`: absent or `null` is `Some(None)`; anything but an object is a
+/// `type` error at `collector`.
+fn optional_object<'a>(
+    obj: &'a Map<String, Value>,
+    key: &str,
+    errs: &mut Vec<FieldErr>,
+) -> Option<Option<&'a Map<String, Value>>> {
+    match obj.get(key) {
+        None | Some(Value::Null) => Some(None),
+        Some(Value::Object(fields)) => Some(Some(fields)),
+        Some(_) => {
+            errs.push(FieldErr::new("collector", "type"));
+            None
+        }
+    }
+}
+
+/// A collector text field: not a string is `type`, missing or blank is `required`, both at
+/// `collector`. The value is kept as sent.
+fn collector_text(
+    fields: &Map<String, Value>,
+    key: &str,
+    errs: &mut Vec<FieldErr>,
+) -> Option<String> {
+    match fields.get(key) {
+        Some(Value::String(text)) if !text.trim().is_empty() => Some(text.clone()),
+        None | Some(Value::String(_)) => {
+            errs.push(FieldErr::new("collector", "required"));
+            None
+        }
+        Some(_) => {
+            errs.push(FieldErr::new("collector", "type"));
+            None
+        }
+    }
+}
+
+/// `aadhaar_last4` through `AadhaarLast4::parse`; not a string is the same `aadhaar_last4_format`
+/// error. No error carries the value.
+fn aadhaar_last4(fields: &Map<String, Value>, errs: &mut Vec<FieldErr>) -> Option<AadhaarLast4> {
+    let parsed = AadhaarLast4::parse(
+        fields
+            .get("aadhaar_last4")
+            .and_then(Value::as_str)
+            .unwrap_or_default(),
+    );
+    match parsed {
+        Ok(last4) => Some(last4),
+        Err(err) => {
+            errs.extend(err.fields);
+            None
+        }
+    }
 }
 
 fn trade_ids(obj: &Map<String, Value>, errs: &mut Vec<FieldErr>) -> Option<Vec<TradeId>> {
