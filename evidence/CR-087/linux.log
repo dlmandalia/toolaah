@@ -1,4 +1,4 @@
-# CR-087 Linux evidence (WSL2 Ubuntu, 6.6.87.2-microsoft-standard-WSL2), 2026-12-07T08:46Z, branch factory/326-cr-087-do-rule on 8086dec5 (origin/main)
+# CR-087 Linux evidence (WSL2 Ubuntu, 6.6.87.2-microsoft-standard-WSL2), 2026-12-07T08:46Z, branch factory/326-cr-087-do-rule; AC runs on base fac604f2, gate re-run after rebase onto 8086dec5 (origin/main, adds CR-085 only)
 # PostgreSQL test cluster; TOOLAAH_TEST_DB_URL set (value not logged). WSL2 is also the Windows host run.
 # CR-086 (#677) is open with no PR, so rule 9 has no collector source on this base.
 
@@ -80,5 +80,9 @@ codegen: wrote 6 files to crates/toolaah-api/src/gen
 39:|/dos, /dos/{id}/approve|POST|trade ids, vault_id|201 DO (`POST /dos` may add optional `warning` {name, invoice_net_paise, allotted_paise}: non-blocking, CR-087)|2006,2007|
 
 ## Gate: bash /mnt/c/toolaah/factory/checks.sh
+toolaah checks passed
+exit=0
+
+## Gate after rebase onto 8086dec5: bash /mnt/c/toolaah/factory/checks.sh
 toolaah checks passed
 exit=0
