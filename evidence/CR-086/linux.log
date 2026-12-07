@@ -1,0 +1,126 @@
+# CR-086 Linux evidence (WSL2 Ubuntu, 6.6.87.2-microsoft-standard-WSL2), 2026-12-07T08:20Z, branch factory/325-cr-086-do-collector on 8086dec5 (origin/main)
+# PostgreSQL test cluster; TOOLAAH_TEST_PG_URL / TOOLAAH_TEST_DB_URL set (values not logged).
+
+## AC1, AC2, AC5, AC6 (pg), AC8: cargo test -p toolaah-do --features postgres --test pg
+test approve::lock_and_read_none_for_unknown_id ... ok
+test approve::mark_issued_bumps_version_and_issues_current ... ok
+test approve::lock_and_read_maps_kind_and_state ... ok
+test approve::mark_issued_version_stale_writes_nothing ... ok
+test cr082::cr082_bars_match_and_mismatch ... ok
+test cr082::cr082_concurrent_pack_race_one_winner ... ok
+test cr082::cr082_idempotent_stamp_same_do ... ok
+test cr082::cr082_outbox_statement_is_the_docs_copy ... ok
+test cr082::cr082_pack_lock_sequence_follows_lock_order ... ok
+test cr082::cr082_invoice_line_covers_the_other_trade ... ok
+test cr082::cr082_link_happy_path ... ok
+test cr082::cr082_no_invoice_blocks_and_writes_nothing ... ok
+test cr082::cr082_partial_link_blocks_like_no_invoice ... ok
+test cr082::cr082_rk_reissue_never_relinks ... ok
+test cr082::cr082_second_current_same_do_id_is_23505 ... ok
+test cr082::cr082_second_do_on_linked_invoice_is_conflict_with_one_alert ... ok
+test cr082::cr082_snapshot_number_mismatch_is_conflict ... ok
+test cr082::cr082_supersede_inherits_do_id ... ok
+test cr082::cr082_totals_from_bars_and_net_paise ... ok
+test cr082::cr082_two_invoices_are_ambiguous ... ok
+test cr086::cr086_ac1_match_packs_and_stores ... ok
+test cr086::cr086_ac2_no_letter_blocks_and_writes_nothing ... ok
+test cr086::cr086_ac5_never_picked_from_history ... ok
+test cr086::cr086_ac6_last4_check_constraint ... ok
+test cr086::cr086_ac8_app_grants_select_insert_only ... ok
+test cr086::cr086_failed_pack_writes_no_collector ... ok
+test facts::facts_empty_for_unknown_or_void_trades ... ok
+test facts::facts_reads_trades_and_live_allotment ... ok
+test facts::facts_unpriced_trade_without_live_allocation ... ok
+test service::approve_draft_once_then_repeat_returns_same_ref ... ok
+test service::checks_priced_allotted_trade_blocks_at_invoice_unlinked ... ok
+test service::checks_unknown_trade_is_not_found ... ok
+test service::pack_is_blocked_and_writes_no_doc ... ok
+test store::cr082_invoice_no_reads_the_linked_number ... ok
+test store::current_do_none_for_draft_or_other_kind has been running for over 60 seconds
+test store::insert_do_series_conflict_writes_nothing has been running for over 60 seconds
+test store::current_do_none_for_draft_or_other_kind ... ok
+test store::insert_do_series_conflict_writes_nothing ... ok
+test store::insert_do_unknown_vault_is_not_found ... ok
+test store::insert_do_validation_without_issuer_or_bad_number ... ok
+test store::insert_do_writes_doc_version_number_and_asset ... ok
+test store::reads_are_empty_then_follow_insert_and_reissue ... ok
+test store::reissue_do_series_conflict_when_burned_number_is_not_issued ... ok
+test store::reissue_do_series_conflict_when_next_number_exists ... ok
+test store::reissue_do_supersedes_burns_and_copies_snapshot ... ok
+test store::reissue_do_unknown_doc_is_not_found ... ok
+test store::reissue_do_version_stale_writes_nothing ... ok
+test store::sql_injection_text_round_trips_as_data ... ok
+test store::trade_terms_none_for_unknown_or_void ... ok
+test store::trade_terms_reads_rates_formula_and_tax ... ok
+test result: ok. 48 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 71.75s
+
+## AC2..AC5: cargo test -p toolaah-do --test checks
+test checks::at_fr_89_a ... ok
+test checks::at_fr_91_a ... ok
+test checks::checks_errors_typed_zero_writes ... ok
+test checks::at_fr_90_a ... ok
+test checks::cr086_ac2_no_letter_blocks ... ok
+test checks::checks_order_is_fixed ... ok
+test checks::checks_implements_port_against_mock ... ok
+test checks::cr086_ac3_id_alone_is_not_authority ... ok
+test checks::cr086_ac5_lookup_collectors_are_overwritten ... ok
+test checks::cr086_last4_masked ... ok
+test checks::cr086_ac4_mismatches_block ... ok
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+## AC6, AC7: cargo test -p toolaah-api --test docs_do
+test docs_do_at_fr_25_a_checks_pass_packs ... ok
+test docs_do_at_fr_25_a_blocked_do_never_packs ... ok
+test docs_do_cr086_null_collector_is_absent ... ok
+test docs_do_cr086_ac7_valid_body_reaches_port ... ok
+test docs_do_errors_typed_zero_writes_file_not_found ... ok
+test docs_do_errors_typed_zero_writes_approve_errors ... ok
+test docs_do_errors_typed_zero_writes_non_utf8_header ... ok
+test docs_do_cr086_ac6_collector_text_fields ... ok
+test docs_do_errors_typed_zero_writes_pack_errors ... ok
+test docs_do_cr086_ac6_bad_last4_is_validation_without_digits ... ok
+test docs_do_implements_port_against_mock_approve_do ... ok
+test docs_do_implements_port_against_mock_create_do ... ok
+test docs_do_implements_port_against_mock_get_doc_file ... ok
+test docs_do_implements_port_against_mock_get_doc_file_binary ... ok
+test docs_do_implements_port_against_mock_ui_actor_defaults ... ok
+test docs_do_errors_typed_zero_writes_request_checks ... ok
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+## AC8: cargo test -p toolaah-docs --features postgres --test raw_sql_invoice -- --include-ignored
+test raw_sql_invoice::adjust::r09_second_adjust_same_pair has been running for over 60 seconds
+test raw_sql_invoice::adjust::r10_update_or_delete_adjust has been running for over 60 seconds
+test raw_sql_invoice::adjust::r11_adjusted_without_stored_ref has been running for over 60 seconds
+test raw_sql_invoice::adjust::r12_rewrite_dn_pointer has been running for over 60 seconds
+test raw_sql_invoice::adjust::r11_adjusted_without_stored_ref ... ok
+test raw_sql_invoice::adjust::r12_rewrite_dn_pointer ... ok
+test raw_sql_invoice::adjust::r10_update_or_delete_adjust ... ok
+test raw_sql_invoice::adjust::r09_second_adjust_same_pair ... ok
+test raw_sql_invoice::cr082::cr082_bar_duplicate_bar_no ... ok
+test raw_sql_invoice::cr082::cr082_bar_cap_129_fails_128_commits ... ok
+test raw_sql_invoice::cr082::cr082_bar_insert_bad_bar_fails_whole_statement ... ok
+test raw_sql_invoice::cr082::cr082_bar_insert_on_issued_invoice ... ok
+test raw_sql_invoice::cr082::cr082_bar_insert_select_ok_update_delete_truncate_denied ... ok
+test raw_sql_invoice::cr082::cr082_issued_do_id_set_once ... ok
+test raw_sql_invoice::cr082::cr082_precheck_aborts_migration ... ok
+test raw_sql_invoice::cr082::cr082_received_do_id_set_once ... ok
+test raw_sql_invoice::cr082::cr082_two_current_same_do_different_parties ... ok
+test raw_sql_invoice::invoice::r01_current_without_booking_or_do ... ok
+test raw_sql_invoice::invoice::r02_current_with_null_party ... ok
+test raw_sql_invoice::invoice::r03_two_current_same_party_booking ... ok
+test raw_sql_invoice::invoice::r04_two_current_same_party_do ... ok
+test raw_sql_invoice::invoice::r05_two_current_same_chain_root ... ok
+test raw_sql_invoice::invoice::r06_is_current_status_drift ... ok
+test raw_sql_invoice::invoice::r07_issuer_no_fy_clash ... ok
+test raw_sql_invoice::invoice::r08_supersedes_id_cycle ... ok
+test raw_sql_invoice::invoice::r08_supersedes_id_clash ... ok
+test raw_sql_invoice::invoice::r24_party_booking_5_and_party_do_5_both_current ... ok
+test raw_sql_invoice::invoice::r25_first_current_without_supersedes_id ... ok
+test raw_sql_invoice::owner::r21_truncate_five_tables ... ok
+test raw_sql_invoice::invoice::r28_supersedes_self ... ok
+test raw_sql_invoice::owner::r13_delete_current_invoice ... ok
+test raw_sql_invoice::owner::r22_disable_trigger_on_invoice ... ok
+test raw_sql_invoice::owner::r23_insert_migration_owned_catalog ... ok
+test raw_sql_invoice::owner::raw_sql_invoice_tgenabled_guards_origin_mode ... ok
+test raw_sql_invoice::sheet_mirror::r30_second_sheet_mirror_same_idem_key ... ok
+test result: ok. 31 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 121.18s
