@@ -3,10 +3,14 @@
 use std::sync::Arc;
 
 use sqlx::{PgPool, Postgres, Transaction};
-use toolaah_ports::{Clock, DocRef, Error, ErrorCode, Settings, WriteCtx};
+use toolaah_ports::{Clock, Db, DocRef, Error, ErrorCode, Ledger, Settings, WriteCtx};
 use toolaah_types::{DocId, TradeId, Version};
 
-use super::error::map;
+use super::error::{ambiguous, is_live_do_unique, map, unlinked};
+use super::link::{
+    self, Alert, DO_NUMBER_INSERT_SQL, DOC_INSERT_SQL, DOC_VERSION_INSERT_SQL, INVOICE_LOCK_SQL,
+    INVOICE_READ_SQL, INVOICE_STAMP_SQL, Link, TRADE_LOCK_SQL,
+};
 use super::series;
 use crate::issue::{DoStore, IssuedDo, NewDo, NumberState, Reissue, TradeTerms};
 
@@ -18,15 +22,48 @@ pub struct PgDoStore {
     pool: PgPool,
     settings: Arc<dyn Settings>,
     clock: Arc<dyn Clock>,
+    db: Arc<dyn Db>,
+    ledger: Arc<dyn Ledger>,
+}
+
+/// Why the pack txn stopped: an error, or a link conflict on the invoice (alert after rollback).
+#[allow(clippy::large_enum_variant)] // `Fail` carries `toolaah_ports::Error` by value.
+enum Stop {
+    Fail(Error),
+    Conflict(i64),
+}
+
+impl From<Error> for Stop {
+    fn from(e: Error) -> Stop {
+        Stop::Fail(e)
+    }
 }
 
 impl PgDoStore {
-    /// A store over `pool`; `settings` gives `default_issuer` and `clock` the FY of the series.
-    pub fn new(pool: PgPool, settings: Arc<dyn Settings>, clock: Arc<dyn Clock>) -> PgDoStore {
+    /// A store over `pool`; `settings` gives `default_issuer` and `clock` the FY of the series and
+    /// the alert time; `db` and `ledger` write the CR-082 conflict alert.
+    pub fn new(
+        pool: PgPool,
+        settings: Arc<dyn Settings>,
+        clock: Arc<dyn Clock>,
+        db: Arc<dyn Db>,
+        ledger: Arc<dyn Ledger>,
+    ) -> PgDoStore {
         PgDoStore {
             pool,
             settings,
             clock,
+            db,
+            ledger,
+        }
+    }
+
+    fn alert(&self) -> Alert<'_> {
+        Alert {
+            pool: &self.pool,
+            db: self.db.as_ref(),
+            ledger: self.ledger.as_ref(),
+            clock: self.clock.as_ref(),
         }
     }
 
@@ -73,6 +110,81 @@ impl PgDoStore {
         .map_err(map)?;
         tx.commit().await.map_err(map)
     }
+
+    /// The pack txn body (module doc, F8): trade FOR UPDATE, doc, doc_version, resolve and lock the
+    /// invoice and re-resolve under the lock, series, do_number, then the `do_id` stamp. Returns
+    /// the doc id; the caller commits.
+    async fn pack(
+        &self,
+        tx: &mut Transaction<'static, Postgres>,
+        issuer: i64,
+        fy: &str,
+        (n, rev): (i32, i16),
+        ids: &[i64],
+        new: &NewDo,
+    ) -> Result<i64, Stop> {
+        sqlx::query(TRADE_LOCK_SQL)
+            .bind(ids)
+            .execute(&mut **tx)
+            .await
+            .map_err(map)?;
+        let doc_id: i64 = sqlx::query_scalar(DOC_INSERT_SQL)
+            .bind(issuer)
+            .bind(new.vault_id.get())
+            .bind(&new.number)
+            .fetch_one(&mut **tx)
+            .await
+            .map_err(map)?;
+        let (ver_id, snap_no): (i64, Option<String>) = sqlx::query_as(DOC_VERSION_INSERT_SQL)
+            .bind(doc_id)
+            .bind(&new.snapshot)
+            .fetch_one(&mut **tx)
+            .await
+            .map_err(map)?;
+        let invoice_id = match link::resolve(&mut **tx, ids).await? {
+            Link::Unlinked => return Err(unlinked().into()),
+            Link::Ambiguous => return Err(ambiguous().into()),
+            Link::Linked(id) => id,
+        };
+        let row: Option<(i64, String, Option<i64>)> = sqlx::query_as(INVOICE_LOCK_SQL)
+            .bind(invoice_id)
+            .fetch_optional(&mut **tx)
+            .await
+            .map_err(map)?;
+        let Some((_, invoice_no, linked)) = row else {
+            return Err(Stop::Conflict(invoice_id));
+        };
+        match link::resolve(&mut **tx, ids).await? {
+            Link::Unlinked => return Err(unlinked().into()),
+            Link::Ambiguous => return Err(ambiguous().into()),
+            Link::Linked(id) if id != invoice_id => return Err(Stop::Conflict(invoice_id)),
+            Link::Linked(_) => {}
+        }
+        if snap_no.as_deref() != Some(invoice_no.as_str()) || linked.is_some_and(|d| d != doc_id) {
+            return Err(Stop::Conflict(invoice_id));
+        }
+        let series_id = series::lock(tx, issuer, fy).await?;
+        sqlx::query(DO_NUMBER_INSERT_SQL)
+            .bind(series_id)
+            .bind(n)
+            .bind(rev)
+            .bind(ver_id)
+            .execute(&mut **tx)
+            .await
+            .map_err(map)?;
+        // Re-touches the row locked above; takes no new lock.
+        let stamped = sqlx::query(INVOICE_STAMP_SQL)
+            .bind(invoice_id)
+            .bind(doc_id)
+            .execute(&mut **tx)
+            .await;
+        match stamped {
+            Ok(r) if r.rows_affected() == 1 => Ok(doc_id),
+            Ok(_) => Err(Stop::Conflict(invoice_id)),
+            Err(e) if is_live_do_unique(&e) => Err(Stop::Conflict(invoice_id)),
+            Err(e) => Err(map(e).into()),
+        }
+    }
 }
 
 fn internal(detail: &'static str) -> Error {
@@ -103,9 +215,22 @@ impl DoStore for PgDoStore {
         }))
     }
 
-    async fn invoice_no(&self, _trade_ids: &[TradeId]) -> Result<Option<String>, Error> {
-        // Main has no DO-to-invoice link (0206_invoice.sql); fail closed (defects.md (a)).
-        Ok(None)
+    async fn invoice_no(&self, trade_ids: &[TradeId]) -> Result<Option<String>, Error> {
+        let ids = link::distinct_ids(trade_ids);
+        let id = match link::resolve(&self.pool, &ids).await? {
+            Link::Unlinked => return Err(unlinked()),
+            Link::Ambiguous => return Err(ambiguous()),
+            Link::Linked(id) => id,
+        };
+        let (invoice_no, do_id): (String, Option<i64>) = sqlx::query_as(INVOICE_READ_SQL)
+            .bind(id)
+            .fetch_one(&self.pool)
+            .await
+            .map_err(map)?;
+        if do_id.is_some() {
+            return Err(self.alert().conflict(id, &ids).await);
+        }
+        Ok(Some(invoice_no))
     }
 
     async fn number_state(&self, number: &str) -> Result<Option<NumberState>, Error> {
@@ -183,40 +308,19 @@ impl DoStore for PgDoStore {
         let (issuer, fy) = self.series_key()?;
         self.put_asset(&new.snapshot).await?;
 
+        let ids = link::distinct_ids(&new.trade_ids);
         let mut tx = self.begin().await?;
-        let doc_id: i64 = sqlx::query_scalar(
-            "INSERT INTO doc (kind, issuer_id, vault_id, number, current_ver) \
-             VALUES ('DO', $1, $2, $3, 1) RETURNING id",
-        )
-        .bind(issuer)
-        .bind(new.vault_id.get())
-        .bind(&new.number)
-        .fetch_one(&mut *tx)
-        .await
-        .map_err(map)?;
-        let ver_id: i64 = sqlx::query_scalar(
-            "INSERT INTO doc_version (doc_id, ver, asset_sha256, state, template_ver, snapshot) \
-             VALUES ($1, 1, sha256(convert_to($2, 'UTF8')), 'ISSUED', 0, $2::jsonb) RETURNING id",
-        )
-        .bind(doc_id)
-        .bind(&new.snapshot)
-        .fetch_one(&mut *tx)
-        .await
-        .map_err(map)?;
-        let series_id = series::lock(&mut tx, issuer, &fy).await?;
-        sqlx::query(
-            "INSERT INTO do_number (series_id, n, rev, state, doc_version_id) \
-             VALUES ($1, $2, $3, 'ISSUED', $4)",
-        )
-        .bind(series_id)
-        .bind(n)
-        .bind(rev)
-        .bind(ver_id)
-        .execute(&mut *tx)
-        .await
-        .map_err(map)?;
-        tx.commit().await.map_err(map)?;
-        Ok(DocRef::new(DocId::new(doc_id), Version::INITIAL))
+        match self.pack(&mut tx, issuer, &fy, (n, rev), &ids, &new).await {
+            Ok(doc_id) => {
+                tx.commit().await.map_err(map)?;
+                Ok(DocRef::new(DocId::new(doc_id), Version::INITIAL))
+            }
+            Err(Stop::Fail(e)) => Err(e),
+            Err(Stop::Conflict(invoice_id)) => {
+                tx.rollback().await.map_err(map)?;
+                Err(self.alert().conflict(invoice_id, &ids).await)
+            }
+        }
     }
 
     async fn reissue_do(&self, _ctx: &WriteCtx, re: Reissue) -> Result<DocRef, Error> {

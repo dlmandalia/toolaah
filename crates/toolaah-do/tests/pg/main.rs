@@ -9,6 +9,7 @@
 
 mod adapters;
 mod approve;
+mod cr082;
 mod facts;
 mod harness;
 mod service;

@@ -1,5 +1,6 @@
 //! Test-only port adapters: a `Tx`/`Db` over the test pool (binds `Param`, reads column 0 as
-//! `i64`, like `toolaah-db/src/db/tx.rs`) and fakes for `Ledger`, `Asks`, `Clock` and `Settings`.
+//! `i64`, like `toolaah-db/src/db/tx.rs`), fakes for `Ledger`, `Asks`, `Clock` and `Settings`, and
+//! an [`EventLedger`] that writes real `event` rows through the caller's `Tx` (CR-082 alert).
 
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
@@ -11,7 +12,7 @@ use sqlx::{PgPool, Postgres, Row, Transaction};
 use toolaah_do::issue::DO_NUMBER_DEFAULT_FORMAT_KEY;
 use toolaah_ports::{
     AskOpen, AskRef, Asks, Clock, Db, Error, ErrorCode, IstDate, Ledger, Mono, NewEvent, Param,
-    Setting, Settings, Tx, UtcTime, WriteCtx,
+    Setting, Settings, Source, Tx, UtcTime, WriteCtx,
 };
 use toolaah_types::{AskId, EventSeq, Version};
 
@@ -112,6 +113,68 @@ impl Ledger for FakeLedger {
     async fn verify_chain(&self) -> Result<EventSeq, Error> {
         Err(Error::new(ErrorCode::Internal, "verify_chain not used"))
     }
+}
+
+/// Test-only: the next `event` row after the locked `ledger_head` (placeholder hash chain).
+const EVENT_INSERT: &str = "INSERT INTO event (seq, prev_hash, hash, at, actor, source, action, object_type, object_id, after, version) SELECT last_seq + 1, last_hash, sha256(last_hash), now(), $1, $2, $3, $4, $5, $6::jsonb, $7::int FROM ledger_head WHERE id = 1 FOR UPDATE";
+/// Test-only: moves `ledger_head` to the row just written.
+const HEAD_UPDATE: &str =
+    "UPDATE ledger_head SET last_seq = last_seq + 1, last_hash = sha256(last_hash) WHERE id = 1";
+
+/// `Ledger` that records every append and writes it as an `event` row in the caller's `Tx`.
+#[derive(Default)]
+pub struct EventLedger {
+    pub appends: Mutex<Vec<NewEvent>>,
+}
+
+#[async_trait]
+impl Ledger for EventLedger {
+    async fn append(&self, tx: &mut Box<dyn Tx>, event: NewEvent) -> Result<EventSeq, Error> {
+        let source = match event.source {
+            Source::Wa => "wa",
+            Source::Ui => "ui",
+            _ => "system",
+        };
+        let text = |s: &str| Param::Text(s.to_owned().into());
+        tx.execute(
+            EVENT_INSERT,
+            &[
+                text(&event.actor),
+                text(source),
+                text(&event.action),
+                text(&event.object_type),
+                text(&event.object_id),
+                text(event.after.as_deref().unwrap_or("null")),
+                Param::I64(i64::from(event.version.get())),
+            ],
+        )
+        .await?;
+        tx.execute(HEAD_UPDATE, &[]).await?;
+        let mut a = self.appends.lock().unwrap();
+        a.push(event);
+        Ok(EventSeq::new(a.len() as i64))
+    }
+
+    async fn reverse(
+        &self,
+        _tx: &mut Box<dyn Tx>,
+        _reverses: EventSeq,
+        _event: NewEvent,
+    ) -> Result<EventSeq, Error> {
+        Err(Error::new(ErrorCode::Internal, "reverse not used"))
+    }
+
+    async fn verify_chain(&self) -> Result<EventSeq, Error> {
+        Err(Error::new(ErrorCode::Internal, "verify_chain not used"))
+    }
+}
+
+/// The `Db` over `pool` and an [`EventLedger`], for `PgDoStore::new`.
+pub fn link_ports(pool: &PgPool) -> (Arc<dyn Db>, Arc<EventLedger>) {
+    (
+        Arc::new(PgTestDb(pool.clone())),
+        Arc::new(EventLedger::default()),
+    )
 }
 
 /// Asks are not used by `checks`, `pack` or `approve`.

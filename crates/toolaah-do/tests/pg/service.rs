@@ -1,4 +1,5 @@
-//! `PgDoService` as `Arc<dyn DoService>` on the database: the port contract on main.
+//! `PgDoService` as `Arc<dyn DoService>` on the database: the port contract on main (the CR-082
+//! linked cases are in `cr082.rs`).
 
 use std::sync::Arc;
 
@@ -72,6 +73,9 @@ async fn pack_is_blocked_and_writes_no_doc() {
         .await
         .unwrap_err();
     assert_eq!(err.code, ErrorCode::BlockedDo);
+    // CR-082: no current invoice covers the trade; the reason is in the body.
+    assert_eq!(err.fields.len(), 1);
+    assert_eq!(err.fields[0].rule, INVOICE_UNLINKED);
     assert_eq!(db.counts().await, (0, 0, 0));
     db.drop_schema().await;
 }
