@@ -3918,6 +3918,8 @@ version = "0.1.0"
 dependencies = [
  "async-trait",
  "mockall",
+ "sqlx",
+ "tokio",
  "toolaah-ports",
  "toolaah-types",
 ]
