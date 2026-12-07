@@ -68,4 +68,4 @@ if [[ $skipped -eq 1 ]]; then
   echo "FAIL: a pg test was skipped"
   exit 1
 fi
-echo "no SKIP pg"
+echo "skip check: no pg test skipped"
