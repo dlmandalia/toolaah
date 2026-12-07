@@ -135,3 +135,12 @@ $ cargo nextest run -p toolaah-core-bin --features postgres --test pg_slots --te
         FAIL [   1.513s] (6/7) toolaah-core-bin::e2e e2e_boot_flow
         FAIL [  11.202s] (7/7) toolaah-core-bin::e2e kinds::ac6_each_worker_claims_only_its_kind
 error: test run failed
+
+## Round 3 (PR #672 Codex P1: idle workers never see rows enqueued later), before the recheck
+$ cargo nextest run --locked -p toolaah-core-bin --features postgres --test e2e idle_workers   (TOOLAAH_TEST_DB_URL set)
+        FAIL [  11.220s] (1/1) toolaah-core-bin::e2e kinds::idle_workers_claim_rows_inserted_later
+    test kinds::idle_workers_claim_rows_inserted_later ... FAILED
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2 filtered out; finished in 11.21s
+    thread 'kinds::idle_workers_claim_rows_inserted_later' (257848) panicked at crates/toolaah-core-bin/tests/e2e/kinds.rs:178:25:
+     Summary [  11.221s] 1 test run: 0 passed, 1 failed, 2 skipped
+        FAIL [  11.220s] (1/1) toolaah-core-bin::e2e kinds::idle_workers_claim_rows_inserted_later

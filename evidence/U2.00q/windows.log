@@ -1,191 +1,192 @@
 launcher: powershell.exe -NoProfile -Command "wsl.exe -e bash -lc 'bash /home/dipen/toolaah-wt/306-u2-00q-w2-integrator/evidence/U2.00q/run.sh windows /home/dipen/toolaah-wt/306-u2-00q-w2-integrator'"
 
 run: windows
-date: 2026-12-07T05:36:25Z
+date: 2026-12-07T05:44:48Z
 os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
 windows: Microsoft Windows NT 10.0.26300.0
 note: no Windows-native cargo on this host; cargo runs in the WSL2 VM of the Windows host. WSL2 counts as the Windows host.
 rust: rustc 1.100.0 (0ef1bc386 2026-11-09)
-checkout: a2b25989 (factory/306-u2-00q-w2-integrator), base origin/main fac604f2
+checkout: a313688b (factory/306-u2-00q-w2-integrator), base origin/main fac604f2
 
 $ cargo nextest run --locked -p toolaah-core-bin --features postgres --no-fail-fast   (TOOLAAH_TEST_DB_URL=postgres://postgres@127.0.0.1:55432/toolaah_test, PGPASSWORD=<pg_super_password>)
 exit: 100
-        PASS [   0.007s] (  1/169) toolaah-core-bin::config env_child_probe
-        PASS [   0.007s] (  2/169) toolaah-core-bin scaffold::criterion_dhat_in_lock
-        PASS [   0.005s] (  3/169) toolaah-core-bin scaffold::a17_slot_stubs_exist
-        PASS [   0.007s] (  4/169) toolaah-core-bin scaffold::at_nfr_4_a
-        PASS [   0.009s] (  5/169) toolaah-core-bin scaffold::every_w1_unit_dir_has_mod_rs_stub
-        PASS [   0.013s] (  6/169) toolaah-core-bin scaffold::build_rs_discovers_unit_dirs
-        PASS [   0.013s] (  7/169) toolaah-core-bin::config at_nfr_6_a
-        PASS [   0.014s] (  8/169) toolaah-core-bin::config at_nfr_13_a
-        PASS [   0.008s] (  9/169) toolaah-core-bin::pending_delivery_audit audit_2027_appends_one_event
-        PASS [   0.017s] ( 10/169) toolaah-core-bin::config core_bin_config_secrets_smoke
-        PASS [   0.008s] ( 11/169) toolaah-core-bin::pending_delivery_audit audit_3007_appends_one_event_per_entry
-        PASS [   0.020s] ( 12/169) toolaah-core-bin::config at_nfr_23_a
-        PASS [   0.007s] ( 13/169) toolaah-core-bin::pending_delivery_audit audit_append_error_is_swallowed_and_not_committed
-        PASS [   0.007s] ( 14/169) toolaah-core-bin::pending_delivery_audit audit_tx_error_is_swallowed
-        PASS [   0.007s] ( 15/169) toolaah-core-bin::pending_delivery_wa http_seam_maps_timeout_and_store_errors
-        PASS [   0.007s] ( 16/169) toolaah-core-bin::pending_delivery_wa resolver_number_on_two_parties_is_2027_once
-        PASS [   0.009s] ( 17/169) toolaah-core-bin::pending_delivery_wa resolver_own_number_in_lks_is_own_party_only
-        PASS [   0.034s] ( 18/169) toolaah-core-bin scaffold::at_nfr_5_a
-        PASS [   0.034s] ( 19/169) toolaah-core-bin::config config_rejects_schema_violations
-        PASS [   0.007s] ( 20/169) toolaah-core-bin::pending_delivery_wa resolver_timeout_on_either_read_is_3007_not_2027
-        PASS [   0.007s] ( 21/169) toolaah-core-bin::pending_delivery_wa resolver_own_number_is_own_party
-        PASS [   0.010s] ( 22/169) toolaah-core-bin::pending_delivery_wa resolver_unknown_number_in_lks_is_all_parties
-        PASS [   0.027s] ( 23/169) toolaah-core-bin::pending_delivery_route pending_delivery_route_body_cap_is_413
-        PASS [   0.042s] ( 24/169) toolaah-core-bin scaffold::workspace_cargo_check_green_on_stubs
-        PASS [   0.027s] ( 25/169) toolaah-core-bin::pending_delivery_route pending_delivery_route_unset_slot_is_3004
-        PASS [   0.008s] ( 26/169) toolaah-core-bin::pending_delivery_wa resolver_unknown_number_outside_lks_is_2027_once
-        PASS [   0.007s] ( 27/169) toolaah-core-bin::pending_delivery_wa wa_report_3007_is_the_retry_text
-        PASS [   0.007s] ( 28/169) toolaah-core-bin::pending_delivery_wa wa_report_each_token_names_only_the_resolved_party
-        PASS [   0.007s] ( 29/169) toolaah-core-bin::pending_delivery_wa wa_report_2027_is_the_refusal_text
-        PASS [   0.006s] ( 30/169) toolaah-core-bin::pending_delivery_wa wa_report_texts_carry_no_help_or_report
-        PASS [   0.009s] ( 31/169) toolaah-core-bin::pending_delivery_wa wa_report_free_text_and_token_plus_party_are_help_without_begin
-        PASS [   0.007s] ( 32/169) toolaah-core-bin::pending_delivery_wa wa_report_store_error_or_missing_name_is_the_failure_text
-        PASS [   0.019s] ( 33/169) toolaah-core-bin::pg_slots pg_slots_set_with_no_io
-        PASS [   0.022s] ( 34/169) toolaah-core-bin::pg_slots no_handle_leaves_u2_00q_slots_unset
-        PASS [   0.023s] ( 35/169) toolaah-core-bin::pg_slots do_service_unset_without_default_issuer
-        PASS [   0.027s] ( 36/169) toolaah-core-bin::pg_boot pg_boot_without_handle_leaves_slots_unset
-        PASS [   0.028s] ( 37/169) toolaah-core-bin::shutdown shutdown_order
-        PASS [   0.015s] ( 38/169) toolaah-core-bin::startup at_nfr_19_a
-        PASS [   0.030s] ( 39/169) toolaah-core-bin::startup core_bin_main_di_lib_thin_main_smoke
-        PASS [   0.039s] ( 40/169) toolaah-core-bin::startup at_nfr_8_a
-        PASS [   0.041s] ( 41/169) toolaah-core-bin::startup exit_code_config_missing
-        PASS [   0.035s] ( 42/169) toolaah-core-bin::startup exit_code_ingest_seam
-        PASS [   0.038s] ( 43/169) toolaah-core-bin::startup exit_code_db_down_after_30s
-        PASS [   0.027s] ( 44/169) toolaah-core-bin::startup fence_blocks_ready
-        PASS [   0.076s] ( 45/169) toolaah-core-bin::shutdown shutdown_caps
-        PASS [   0.016s] ( 46/169) toolaah-core-bin::startup port_slots_cover_module_ports
-        PASS [   0.018s] ( 47/169) toolaah-core-bin::startup prod_rejects_unset_or_mock_ports
-        PASS [   0.010s] ( 48/169) toolaah-core-bin::wire_booking_post wire_booking_post::alerts_shape
-        PASS [   0.024s] ( 49/169) toolaah-core-bin::startup startup_ack_l0_recorded
-        PASS [   0.010s] ( 50/169) toolaah-core-bin::wire_booking_post wire_booking_post::bad_version_and_unknown_id
-        PASS [   0.018s] ( 51/169) toolaah-core-bin::wire_admin wire_admin_sets_settings_from_deps
-        PASS [   0.010s] ( 52/169) toolaah-core-bin::wire_booking_post wire_booking_post::clerk_adapter_audits_user_and_time_over_u2_47
-        PASS [   0.008s] ( 53/169) toolaah-core-bin::wire_booking_post wire_booking_post::drop_from_acked_409_2014
-        PASS [   0.009s] ( 54/169) toolaah-core-bin::wire_booking_post wire_booking_post::drop_needs_a_reason
-        PASS [   0.029s] ( 55/169) toolaah-core-bin::wire_admin wire_admin_settings
-        PASS [   0.009s] ( 56/169) toolaah-core-bin::wire_booking_post wire_booking_post::guard_detail_names_no_rule
-        PASS [   0.018s] ( 57/169) toolaah-core-bin::wire_booking_post wire_booking_post::clerk_writes_refuse_non_ui_source_and_blank_actor
-        PASS [   0.010s] ( 58/169) toolaah-core-bin::wire_booking_post wire_booking_post::held_state_filter_outside_the_three_is_422_1001
-        PASS [   0.012s] ( 59/169) toolaah-core-bin::wire_booking_post wire_booking_post::f6_conflict_is_200_acked
-        PASS [   0.008s] ( 60/169) toolaah-core-bin::wire_booking_post wire_booking_post::mark_sent_audits_user_and_time
-        PASS [   0.010s] ( 61/169) toolaah-core-bin::wire_booking_post wire_booking_post::mark_sent_not_seen_400_2016
-        PASS [   0.011s] ( 62/169) toolaah-core-bin::wire_booking_post wire_booking_post::mark_sent_offered_in_held_send_unknown_acked
-        PASS [   0.011s] ( 63/169) toolaah-core-bin::wire_booking_post wire_booking_post::resend_while_sending_409_2014
-        PASS [   0.012s] ( 64/169) toolaah-core-bin::wire_booking_post wire_booking_post::writes_need_idempotency_key_and_source
-        PASS [   0.013s] ( 65/169) toolaah-core-bin::wire_contacts contacts_duplicate_number_is_422_1001_on_number
-        PASS [   0.007s] ( 66/169) toolaah-core-bin::wire_contacts contacts_patch_without_if_match_is_428
-        PASS [   0.010s] ( 67/169) toolaah-core-bin::wire_contacts contacts_patch_nickname_and_delete_by_contact_id
-        PASS [   0.008s] ( 68/169) toolaah-core-bin::wire_contacts contacts_post_second_number_then_get_lists_both
-        PASS [   0.007s] ( 69/169) toolaah-core-bin::wire_contacts contacts_post_without_idempotency_key_is_422_and_no_store_call
-        PASS [   0.007s] ( 70/169) toolaah-core-bin::wire_contacts missing_x_source_is_422_and_no_store_call
-        PASS [   0.015s] ( 71/169) toolaah-core-bin::wire_contacts contacts_post_leaves_send_switch_off
-        PASS [   0.008s] ( 72/169) toolaah-core-bin::wire_contacts send_switch_body_without_on_is_422
-        PASS [   0.007s] ( 73/169) toolaah-core-bin::wire_contacts send_switch_on_bumps_version_and_sets_etag
-        PASS [   0.007s] ( 74/169) toolaah-core-bin::wire_contacts send_switch_without_if_match_is_428_1006
-        PASS [   0.009s] ( 75/169) toolaah-core-bin::wire_contacts send_switch_stale_if_match_is_409_and_no_write
-        PASS [   0.007s] ( 76/169) toolaah-core-bin::wire_extra_short_settlement wire_extra_short_settlement_problem_body_2029
-        PASS [   0.011s] ( 77/169) toolaah-core-bin::wire_contacts unauthenticated_wa_call_refused
-        PASS [   0.010s] ( 78/169) toolaah-core-bin::wire_extra_short_settlement wire_extra_short_settlement_reject_body_is_problem_body
-        PASS [   0.008s] ( 79/169) toolaah-core-bin::wire_extra_short_settlement wire_extra_short_settlement_reject_is_400_problem_json
-        PASS [   0.009s] ( 80/169) toolaah-core-bin::wire_extra_short_settlement wire_extra_short_settlement_templates_ok
-        PASS [   0.025s] ( 81/169) toolaah-core-bin::wire_docs wire_docs_in_wire_all
-        PASS [   0.010s] ( 82/169) toolaah-core-bin::wire_invoice wire_invoice::wire_invoice_amount_overflow_and_line_target_are_500_internal_without_leak
-        PASS [   0.007s] ( 83/169) toolaah-core-bin::wire_invoice wire_invoice::wire_invoice_bind_prompt_returns_token_and_prompt_without_binding
-        PASS [   0.007s] ( 84/169) toolaah-core-bin::wire_invoice wire_invoice::wire_invoice_ingest_and_first_current_never_confirm
-        PASS [   0.009s] ( 85/169) toolaah-core-bin::wire_invoice wire_invoice::wire_invoice_confirm_without_token_is_rejected_before_any_call
-        PASS [   0.018s] ( 86/169) toolaah-core-bin::wire_invoice wire_invoice::wire_invoice_bad_actors_get_4xx_and_no_port_call
-        PASS [   0.036s] ( 87/169) toolaah-core-bin::wire_docs wire_docs_sets_merged_impls
-        PASS [   0.014s] ( 88/169) toolaah-core-bin::wire_invoice wire_invoice::wire_invoice_cas_miss_and_unique_violation_are_2019
-        PASS [   0.009s] ( 89/169) toolaah-core-bin::wire_invoice wire_invoice::wire_invoice_replay_of_the_same_pair_returns_the_first_body
-        PASS [   0.007s] ( 90/169) toolaah-core-bin::wire_invoice wire_invoice::wire_invoice_token_for_another_pair_is_2023_with_no_write
-        PASS [   0.006s] ( 91/169) toolaah-core-bin::wire_invoice wire_invoice::wire_invoice_ui_and_wa_actors_reach_the_port_unchanged
-        PASS [   0.008s] ( 92/169) toolaah-core-bin::wire_invoice wire_invoice::wire_invoice_stale_token_is_2023_with_no_write
-        PASS [   0.006s] ( 93/169) toolaah-core-bin::wire_net_fix wire_net_fix_accepted_is_ok
-        PASS [   0.006s] ( 94/169) toolaah-core-bin::wire_net_fix wire_net_fix_problem_body_2032
-        PASS [   0.010s] ( 95/169) toolaah-core-bin::wire_invoice wire_invoice::wire_invoice_wa_confirm_without_claim_is_2025
-        PASS [   0.007s] ( 96/169) toolaah-core-bin::wire_net_fix wire_net_fix_reject_body_is_problem_body
-        PASS [   0.009s] ( 97/169) toolaah-core-bin::wire_invoice wire_invoice::wire_invoice_wa_identity_needs_the_bridge_bearer
-        PASS [   0.006s] ( 98/169) toolaah-core-bin::wire_net_fix wire_net_fix_reject_is_400_problem_json
-        PASS [   0.008s] ( 99/169) toolaah-core-bin::wire_outbound at_fr_133_e
-        PASS [   0.008s] (100/169) toolaah-core-bin::wire_outbound at_fr_134_b
-        PASS [   0.011s] (101/169) toolaah-core-bin::wire_notes notes_writes_need_bridge_bearer_for_wa
-        PASS [   0.010s] (102/169) toolaah-core-bin::wire_outbound gate_get_defaults_closed_and_close_bumps_version
-        PASS [   0.008s] (103/169) toolaah-core-bin::wire_outbound lks_allowlist_get_and_patch_carry_allowlist_version
-        PASS [   0.018s] (104/169) toolaah-core-bin::wire_notes notes_routes_against_mock
-        PASS [   0.009s] (105/169) toolaah-core-bin::wire_outbound no_bulk_release_endpoint
-        PASS [   0.010s] (106/169) toolaah-core-bin::wire_outbound open_gate_requires_approval_text
-        PASS [   0.007s] (107/169) toolaah-core-bin::wire_outbound products_default_list_reads_at_version_0
-        PASS [   0.008s] (108/169) toolaah-core-bin::wire_outbound payable_wording_get_and_patch
-        PASS [   0.007s] (109/169) toolaah-core-bin::wire_outbound release_without_idempotency_key_is_422_and_no_call
-        PASS [   0.011s] (110/169) toolaah-core-bin::wire_outbound release_one_id_2011_if_still_gated
-        PASS [   0.008s] (111/169) toolaah-core-bin::wire_outbound trading_day_end_get_and_patch_checks_hhmm
-        PASS [   0.009s] (112/169) toolaah-core-bin::wire_outbound settings_stale_if_match_is_409_2001
-        PASS [   0.011s] (113/169) toolaah-core-bin::wire_outbound settings_patch_without_if_match_is_428_and_no_write
-        PASS [   0.008s] (114/169) toolaah-core-bin::wire_pending_delivery wire_pending_delivery_maps_errors_to_problem_json
-        PASS [   0.007s] (115/169) toolaah-core-bin::wire_pending_delivery wire_pending_delivery_passes_query_headers_body_through
-        PASS [   0.007s] (116/169) toolaah-core-bin::wire_pending_delivery wire_pending_delivery_no_query_is_none
-        PASS [   0.007s] (117/169) toolaah-core-bin::wire_pending_delivery wire_pending_delivery_only_get_is_routed
-        PASS [   0.016s] (118/169) toolaah-core-bin::wire_outbound unauthenticated_wa_call_refused
-        PASS [   0.006s] (119/169) toolaah-core-bin::wire_pending_delivery wire_pending_delivery_path_constant
-        PASS [   0.007s] (120/169) toolaah-core-bin::wire_query_escalate wire_query_escalate::wire_query_escalate_banners_are_listed
-        PASS [   0.008s] (121/169) toolaah-core-bin::wire_query_escalate wire_query_escalate::wire_query_escalate_dest_jid_write
-        PASS [   0.009s] (122/169) toolaah-core-bin::wire_query_escalate wire_query_escalate::wire_query_escalate_bad_actors_get_4xx_and_no_port_call
-        PASS [   0.006s] (123/169) toolaah-core-bin::wire_query_escalate wire_query_escalate::wire_query_escalate_has_no_resend_route
-        PASS [   0.007s] (124/169) toolaah-core-bin::wire_query_escalate wire_query_escalate::wire_query_escalate_escalates_and_replays_the_first_result
-        PASS [   0.007s] (125/169) toolaah-core-bin::wire_query_escalate wire_query_escalate::wire_query_escalate_not_open_is_2021
-        PASS [   0.007s] (126/169) toolaah-core-bin::wire_query_escalate wire_query_escalate::wire_query_escalate_ui_and_wa_actors_reach_the_port_unchanged
-        PASS [   0.008s] (127/169) toolaah-core-bin::wire_query_escalate wire_query_escalate::wire_query_escalate_wa_identity_needs_the_bridge_bearer
-        PASS [   0.014s] (128/169) toolaah-core-bin::wire_read wire_read_leaves_unmerged_ports_unset
-        PASS [   0.022s] (129/169) toolaah-core-bin::wire_read wire_read_in_wire_all
-        PASS [   0.025s] (130/169) toolaah-core-bin::wire_read wire_read_busy_3004
-        PASS [   0.027s] (131/169) toolaah-core-bin::wire_read wire_read_readyz
-        PASS [   0.030s] (132/169) toolaah-core-bin::wire_read wire_read_routes_over_mock_read
-        PASS [   0.016s] (133/169) toolaah-core-bin::wire_stock_alloc wire_stock_alloc_sets_alloc_engine
-        PASS [   0.023s] (134/169) toolaah-core-bin::wire_stock_alloc wire_all_sets_alloc_engine
-        PASS [   0.013s] (135/169) toolaah-core-bin::wire_trades wire_trades_error_map
-        PASS [   0.013s] (136/169) toolaah-core-bin::wire_trades wire_trades_sets_merged_impls
-        PASS [   0.014s] (137/169) toolaah-core-bin::wire_wa wire_wa_sets_outbox_from_deps_no_io
-        PASS [   0.027s] (138/169) toolaah-core-bin::wire_trades wire_trades_in_wire_all
-        PASS [   0.025s] (139/169) toolaah-core-bin::wire_wa wire_wa_in_wire_all
-        PASS [   0.017s] (140/169) toolaah-core-bin::wire_wa wire_wa_stand_in_counts_connections_and_hits
-        PASS [   0.009s] (141/169) toolaah-core-bin::workers ack_gate_fills_slot_and_readiness
-        PASS [   0.009s] (142/169) toolaah-core-bin::workers at_fr_11_a
-        PASS [   0.009s] (143/169) toolaah-core-bin::workers at_fr_22_a
-        PASS [   0.013s] (144/169) toolaah-core-bin::workers core_bin_workers_incl_ingest_child_super_smoke
-        PASS [   0.020s] (145/169) toolaah-core-bin::workers at_fr_63_a
-        PASS [   0.019s] (146/169) toolaah-core-bin::workers at_nfr_8_a
-        PASS [   0.008s] (147/169) toolaah-core-bin::workers ingest_stub_child
-        PASS [   0.007s] (148/169) toolaah-core-bin::workers outbox_routes_sheet_mirror_to_port
-        PASS [   0.010s] (149/169) toolaah-core-bin::workers outbox_backoff_and_dead
-        PASS [   0.008s] (150/169) toolaah-core-bin::workers outbox_wakes_on_notify_and_due_at
-        PASS [   0.008s] (151/169) toolaah-core-bin::workers scheduler_slots_once_no_burst
-        PASS [   0.010s] (152/169) toolaah-core-bin::workers reallot_busy_solver_leaves_rows
-        PASS [   0.008s] (153/169) toolaah-core-bin::workers sse_hub_cap_and_drop
-        PASS [   0.008s] (154/169) toolaah-core-bin::workers sweeper_error_is_a_failed_tick
-        PASS [   0.009s] (155/169) toolaah-core-bin::workers sweeper_ticks_every_10s_skip
-        PASS [   0.008s] (156/169) toolaah-core-bin::workers worker_panic_restart_backoff
-        PASS [   0.487s] (157/169) toolaah-core-bin::startup pg_mon_reads_fence_and_l0
-        PASS [   0.803s] (158/169) toolaah-core-bin::holding_pg holding_pg_done_claim_left
-        PASS [   0.821s] (159/169) toolaah-core-bin::holding_pg holding_pg_claims_only_holding
-        PASS [   0.820s] (160/169) toolaah-core-bin::holding_pg holding_pg_in_progress_sends_once
-        PASS [   0.842s] (161/169) toolaah-core-bin::holding_pg holding_pg_locked_row_skipped
-        PASS [   0.729s] (162/169) toolaah-core-bin::workers holding_lock_order_n1
-        PASS [   1.197s] (163/169) toolaah-core-bin::pg_boot pg_boot
-        PASS [   1.055s] (164/169) toolaah-core-bin::wire_trades at_fr_74_a
-        PASS [   1.560s] (165/169) toolaah-core-bin::pending_delivery_route pg::pending_delivery_route_real_pg_2026
-        PASS [   1.602s] (166/169) toolaah-core-bin::pending_delivery_route pg::pending_delivery_route_real_pg_report
-        FAIL [   1.819s] (167/169) toolaah-core-bin::e2e e2e_boot_flow
+        PASS [   0.006s] (  1/170) toolaah-core-bin::config env_child_probe
+        PASS [   0.007s] (  2/170) toolaah-core-bin scaffold::a17_slot_stubs_exist
+        PASS [   0.007s] (  3/170) toolaah-core-bin scaffold::at_nfr_4_a
+        PASS [   0.010s] (  4/170) toolaah-core-bin scaffold::every_w1_unit_dir_has_mod_rs_stub
+        PASS [   0.009s] (  5/170) toolaah-core-bin scaffold::criterion_dhat_in_lock
+        PASS [   0.011s] (  6/170) toolaah-core-bin scaffold::build_rs_discovers_unit_dirs
+        PASS [   0.006s] (  7/170) toolaah-core-bin::pending_delivery_audit audit_3007_appends_one_event_per_entry
+        PASS [   0.007s] (  8/170) toolaah-core-bin::pending_delivery_audit audit_2027_appends_one_event
+        PASS [   0.018s] (  9/170) toolaah-core-bin scaffold::at_nfr_5_a
+        PASS [   0.006s] ( 10/170) toolaah-core-bin::pending_delivery_audit audit_append_error_is_swallowed_and_not_committed
+        PASS [   0.006s] ( 11/170) toolaah-core-bin::pending_delivery_audit audit_tx_error_is_swallowed
+        PASS [   0.027s] ( 12/170) toolaah-core-bin::pending_delivery_route pending_delivery_route_body_cap_is_413
+        PASS [   0.025s] ( 13/170) toolaah-core-bin::pending_delivery_route pending_delivery_route_unset_slot_is_3004
+        PASS [   0.007s] ( 14/170) toolaah-core-bin::pending_delivery_wa http_seam_maps_timeout_and_store_errors
+        PASS [   0.006s] ( 15/170) toolaah-core-bin::pending_delivery_wa resolver_number_on_two_parties_is_2027_once
+        PASS [   0.007s] ( 16/170) toolaah-core-bin::pending_delivery_wa resolver_own_number_in_lks_is_own_party_only
+        PASS [   0.072s] ( 17/170) toolaah-core-bin::config at_nfr_13_a
+        PASS [   0.007s] ( 18/170) toolaah-core-bin::pending_delivery_wa resolver_own_number_is_own_party
+        PASS [   0.007s] ( 19/170) toolaah-core-bin::pending_delivery_wa resolver_timeout_on_either_read_is_3007_not_2027
+        PASS [   0.007s] ( 20/170) toolaah-core-bin::pending_delivery_wa resolver_unknown_number_in_lks_is_all_parties
+        PASS [   0.087s] ( 21/170) toolaah-core-bin::config core_bin_config_secrets_smoke
+        PASS [   0.102s] ( 22/170) toolaah-core-bin scaffold::workspace_cargo_check_green_on_stubs
+        PASS [   0.007s] ( 23/170) toolaah-core-bin::pending_delivery_wa wa_report_2027_is_the_refusal_text
+        PASS [   0.007s] ( 24/170) toolaah-core-bin::pending_delivery_wa resolver_unknown_number_outside_lks_is_2027_once
+        PASS [   0.007s] ( 25/170) toolaah-core-bin::pending_delivery_wa wa_report_3007_is_the_retry_text
+        PASS [   0.008s] ( 26/170) toolaah-core-bin::pending_delivery_wa wa_report_each_token_names_only_the_resolved_party
+        PASS [   0.007s] ( 27/170) toolaah-core-bin::pending_delivery_wa wa_report_texts_carry_no_help_or_report
+        PASS [   0.007s] ( 28/170) toolaah-core-bin::pending_delivery_wa wa_report_free_text_and_token_plus_party_are_help_without_begin
+        PASS [   0.007s] ( 29/170) toolaah-core-bin::pending_delivery_wa wa_report_store_error_or_missing_name_is_the_failure_text
+        PASS [   0.021s] ( 30/170) toolaah-core-bin::pg_slots do_service_unset_without_default_issuer
+        PASS [   0.021s] ( 31/170) toolaah-core-bin::pg_slots no_handle_leaves_u2_00q_slots_unset
+        PASS [   0.025s] ( 32/170) toolaah-core-bin::pg_boot pg_boot_without_handle_leaves_slots_unset
+        PASS [   0.020s] ( 33/170) toolaah-core-bin::pg_slots pg_slots_set_with_no_io
+        PASS [   0.029s] ( 34/170) toolaah-core-bin::shutdown shutdown_order
+        PASS [   0.055s] ( 35/170) toolaah-core-bin::shutdown shutdown_caps
+        PASS [   0.012s] ( 36/170) toolaah-core-bin::startup at_nfr_19_a
+        PASS [   0.020s] ( 37/170) toolaah-core-bin::startup core_bin_main_di_lib_thin_main_smoke
+        PASS [   0.029s] ( 38/170) toolaah-core-bin::startup at_nfr_8_a
+        PASS [   0.021s] ( 39/170) toolaah-core-bin::startup exit_code_config_missing
+        PASS [   0.022s] ( 40/170) toolaah-core-bin::startup exit_code_db_down_after_30s
+        PASS [   0.019s] ( 41/170) toolaah-core-bin::startup exit_code_ingest_seam
+        PASS [   0.021s] ( 42/170) toolaah-core-bin::startup fence_blocks_ready
+        PASS [   0.010s] ( 43/170) toolaah-core-bin::startup port_slots_cover_module_ports
+        PASS [   0.011s] ( 44/170) toolaah-core-bin::startup prod_rejects_unset_or_mock_ports
+        PASS [   0.017s] ( 45/170) toolaah-core-bin::startup startup_ack_l0_recorded
+        PASS [   0.316s] ( 46/170) toolaah-core-bin::config at_nfr_6_a
+        PASS [   0.029s] ( 47/170) toolaah-core-bin::wire_admin wire_admin_sets_settings_from_deps
+        PASS [   0.006s] ( 48/170) toolaah-core-bin::wire_booking_post wire_booking_post::alerts_shape
+        PASS [   0.007s] ( 49/170) toolaah-core-bin::wire_booking_post wire_booking_post::bad_version_and_unknown_id
+        PASS [   0.043s] ( 50/170) toolaah-core-bin::wire_admin wire_admin_settings
+        PASS [   0.008s] ( 51/170) toolaah-core-bin::wire_booking_post wire_booking_post::clerk_adapter_audits_user_and_time_over_u2_47
+        PASS [   0.010s] ( 52/170) toolaah-core-bin::wire_booking_post wire_booking_post::clerk_writes_refuse_non_ui_source_and_blank_actor
+        PASS [   0.008s] ( 53/170) toolaah-core-bin::wire_booking_post wire_booking_post::drop_from_acked_409_2014
+        PASS [   0.006s] ( 54/170) toolaah-core-bin::wire_booking_post wire_booking_post::drop_needs_a_reason
+        PASS [   0.006s] ( 55/170) toolaah-core-bin::wire_booking_post wire_booking_post::f6_conflict_is_200_acked
+        PASS [   0.006s] ( 56/170) toolaah-core-bin::wire_booking_post wire_booking_post::guard_detail_names_no_rule
+        PASS [   0.007s] ( 57/170) toolaah-core-bin::wire_booking_post wire_booking_post::held_state_filter_outside_the_three_is_422_1001
+        PASS [   0.006s] ( 58/170) toolaah-core-bin::wire_booking_post wire_booking_post::mark_sent_audits_user_and_time
+        PASS [   0.007s] ( 59/170) toolaah-core-bin::wire_booking_post wire_booking_post::mark_sent_not_seen_400_2016
+        PASS [   0.007s] ( 60/170) toolaah-core-bin::wire_booking_post wire_booking_post::mark_sent_offered_in_held_send_unknown_acked
+        PASS [   0.006s] ( 61/170) toolaah-core-bin::wire_booking_post wire_booking_post::resend_while_sending_409_2014
+        PASS [   0.007s] ( 62/170) toolaah-core-bin::wire_booking_post wire_booking_post::writes_need_idempotency_key_and_source
+        PASS [   0.008s] ( 63/170) toolaah-core-bin::wire_contacts contacts_duplicate_number_is_422_1001_on_number
+        PASS [   0.006s] ( 64/170) toolaah-core-bin::wire_contacts contacts_patch_nickname_and_delete_by_contact_id
+        PASS [   0.006s] ( 65/170) toolaah-core-bin::wire_contacts contacts_patch_without_if_match_is_428
+        PASS [   0.007s] ( 66/170) toolaah-core-bin::wire_contacts contacts_post_leaves_send_switch_off
+        PASS [   0.007s] ( 67/170) toolaah-core-bin::wire_contacts contacts_post_second_number_then_get_lists_both
+        PASS [   0.006s] ( 68/170) toolaah-core-bin::wire_contacts contacts_post_without_idempotency_key_is_422_and_no_store_call
+        PASS [   0.007s] ( 69/170) toolaah-core-bin::wire_contacts missing_x_source_is_422_and_no_store_call
+        PASS [   0.007s] ( 70/170) toolaah-core-bin::wire_contacts send_switch_body_without_on_is_422
+        PASS [   0.006s] ( 71/170) toolaah-core-bin::wire_contacts send_switch_on_bumps_version_and_sets_etag
+        PASS [   0.006s] ( 72/170) toolaah-core-bin::wire_contacts send_switch_stale_if_match_is_409_and_no_write
+        PASS [   0.007s] ( 73/170) toolaah-core-bin::wire_contacts send_switch_without_if_match_is_428_1006
+        PASS [   0.009s] ( 74/170) toolaah-core-bin::wire_contacts unauthenticated_wa_call_refused
+        PASS [   0.020s] ( 75/170) toolaah-core-bin::wire_docs wire_docs_in_wire_all
+        PASS [   0.005s] ( 76/170) toolaah-core-bin::wire_extra_short_settlement wire_extra_short_settlement_problem_body_2029
+        PASS [   0.005s] ( 77/170) toolaah-core-bin::wire_extra_short_settlement wire_extra_short_settlement_reject_body_is_problem_body
+        PASS [   0.027s] ( 78/170) toolaah-core-bin::wire_docs wire_docs_sets_merged_impls
+        PASS [   0.005s] ( 79/170) toolaah-core-bin::wire_extra_short_settlement wire_extra_short_settlement_templates_ok
+        PASS [   0.005s] ( 80/170) toolaah-core-bin::wire_extra_short_settlement wire_extra_short_settlement_reject_is_400_problem_json
+        PASS [   0.006s] ( 81/170) toolaah-core-bin::wire_invoice wire_invoice::wire_invoice_amount_overflow_and_line_target_are_500_internal_without_leak
+        PASS [   0.012s] ( 82/170) toolaah-core-bin::wire_invoice wire_invoice::wire_invoice_bad_actors_get_4xx_and_no_port_call
+        PASS [   0.006s] ( 83/170) toolaah-core-bin::wire_invoice wire_invoice::wire_invoice_bind_prompt_returns_token_and_prompt_without_binding
+        PASS [   0.006s] ( 84/170) toolaah-core-bin::wire_invoice wire_invoice::wire_invoice_cas_miss_and_unique_violation_are_2019
+        PASS [   0.007s] ( 85/170) toolaah-core-bin::wire_invoice wire_invoice::wire_invoice_confirm_without_token_is_rejected_before_any_call
+        PASS [   0.006s] ( 86/170) toolaah-core-bin::wire_invoice wire_invoice::wire_invoice_ingest_and_first_current_never_confirm
+        PASS [   0.006s] ( 87/170) toolaah-core-bin::wire_invoice wire_invoice::wire_invoice_replay_of_the_same_pair_returns_the_first_body
+        PASS [   0.006s] ( 88/170) toolaah-core-bin::wire_invoice wire_invoice::wire_invoice_stale_token_is_2023_with_no_write
+        PASS [   0.005s] ( 89/170) toolaah-core-bin::wire_invoice wire_invoice::wire_invoice_token_for_another_pair_is_2023_with_no_write
+        PASS [   0.006s] ( 90/170) toolaah-core-bin::wire_invoice wire_invoice::wire_invoice_wa_confirm_without_claim_is_2025
+        PASS [   0.007s] ( 91/170) toolaah-core-bin::wire_invoice wire_invoice::wire_invoice_ui_and_wa_actors_reach_the_port_unchanged
+        PASS [   0.005s] ( 92/170) toolaah-core-bin::wire_net_fix wire_net_fix_accepted_is_ok
+        PASS [   0.007s] ( 93/170) toolaah-core-bin::wire_invoice wire_invoice::wire_invoice_wa_identity_needs_the_bridge_bearer
+        PASS [   0.007s] ( 94/170) toolaah-core-bin::wire_net_fix wire_net_fix_problem_body_2032
+        PASS [   0.005s] ( 95/170) toolaah-core-bin::wire_net_fix wire_net_fix_reject_is_400_problem_json
+        PASS [   0.005s] ( 96/170) toolaah-core-bin::wire_net_fix wire_net_fix_reject_body_is_problem_body
+        PASS [   0.009s] ( 97/170) toolaah-core-bin::wire_notes notes_writes_need_bridge_bearer_for_wa
+        PASS [   0.012s] ( 98/170) toolaah-core-bin::wire_notes notes_routes_against_mock
+        PASS [   0.006s] ( 99/170) toolaah-core-bin::wire_outbound at_fr_133_e
+        PASS [   0.007s] (100/170) toolaah-core-bin::wire_outbound at_fr_134_b
+        PASS [   0.006s] (101/170) toolaah-core-bin::wire_outbound gate_get_defaults_closed_and_close_bumps_version
+        PASS [   0.006s] (102/170) toolaah-core-bin::wire_outbound lks_allowlist_get_and_patch_carry_allowlist_version
+        PASS [   0.006s] (103/170) toolaah-core-bin::wire_outbound no_bulk_release_endpoint
+        PASS [   0.007s] (104/170) toolaah-core-bin::wire_outbound open_gate_requires_approval_text
+        PASS [   0.006s] (105/170) toolaah-core-bin::wire_outbound payable_wording_get_and_patch
+        PASS [   0.005s] (106/170) toolaah-core-bin::wire_outbound products_default_list_reads_at_version_0
+        PASS [   0.007s] (107/170) toolaah-core-bin::wire_outbound release_one_id_2011_if_still_gated
+        PASS [   0.006s] (108/170) toolaah-core-bin::wire_outbound release_without_idempotency_key_is_422_and_no_call
+        PASS [   0.006s] (109/170) toolaah-core-bin::wire_outbound settings_patch_without_if_match_is_428_and_no_write
+        PASS [   0.007s] (110/170) toolaah-core-bin::wire_outbound settings_stale_if_match_is_409_2001
+        PASS [   0.007s] (111/170) toolaah-core-bin::wire_outbound trading_day_end_get_and_patch_checks_hhmm
+        PASS [   0.007s] (112/170) toolaah-core-bin::wire_pending_delivery wire_pending_delivery_maps_errors_to_problem_json
+        PASS [   0.011s] (113/170) toolaah-core-bin::wire_outbound unauthenticated_wa_call_refused
+        PASS [   0.005s] (114/170) toolaah-core-bin::wire_pending_delivery wire_pending_delivery_no_query_is_none
+        PASS [   0.006s] (115/170) toolaah-core-bin::wire_pending_delivery wire_pending_delivery_only_get_is_routed
+        PASS [   0.006s] (116/170) toolaah-core-bin::wire_pending_delivery wire_pending_delivery_passes_query_headers_body_through
+        PASS [   0.005s] (117/170) toolaah-core-bin::wire_pending_delivery wire_pending_delivery_path_constant
+        PASS [   0.008s] (118/170) toolaah-core-bin::wire_query_escalate wire_query_escalate::wire_query_escalate_bad_actors_get_4xx_and_no_port_call
+        PASS [   0.006s] (119/170) toolaah-core-bin::wire_query_escalate wire_query_escalate::wire_query_escalate_banners_are_listed
+        PASS [   0.006s] (120/170) toolaah-core-bin::wire_query_escalate wire_query_escalate::wire_query_escalate_escalates_and_replays_the_first_result
+        PASS [   0.006s] (121/170) toolaah-core-bin::wire_query_escalate wire_query_escalate::wire_query_escalate_dest_jid_write
+        PASS [   0.006s] (122/170) toolaah-core-bin::wire_query_escalate wire_query_escalate::wire_query_escalate_has_no_resend_route
+        PASS [   0.006s] (123/170) toolaah-core-bin::wire_query_escalate wire_query_escalate::wire_query_escalate_not_open_is_2021
+        PASS [   0.006s] (124/170) toolaah-core-bin::wire_query_escalate wire_query_escalate::wire_query_escalate_ui_and_wa_actors_reach_the_port_unchanged
+        PASS [   0.007s] (125/170) toolaah-core-bin::wire_query_escalate wire_query_escalate::wire_query_escalate_wa_identity_needs_the_bridge_bearer
+        PASS [   0.017s] (126/170) toolaah-core-bin::wire_read wire_read_in_wire_all
+        PASS [   0.020s] (127/170) toolaah-core-bin::wire_read wire_read_busy_3004
+        PASS [   0.012s] (128/170) toolaah-core-bin::wire_read wire_read_leaves_unmerged_ports_unset
+        PASS [   0.020s] (129/170) toolaah-core-bin::wire_read wire_read_readyz
+        PASS [   0.023s] (130/170) toolaah-core-bin::wire_read wire_read_routes_over_mock_read
+        PASS [   0.022s] (131/170) toolaah-core-bin::wire_stock_alloc wire_all_sets_alloc_engine
+        PASS [   0.013s] (132/170) toolaah-core-bin::wire_stock_alloc wire_stock_alloc_sets_alloc_engine
+        PASS [   0.012s] (133/170) toolaah-core-bin::wire_trades wire_trades_error_map
+        PASS [   0.018s] (134/170) toolaah-core-bin::wire_trades wire_trades_in_wire_all
+        PASS [   0.011s] (135/170) toolaah-core-bin::wire_trades wire_trades_sets_merged_impls
+        PASS [   0.019s] (136/170) toolaah-core-bin::wire_wa wire_wa_in_wire_all
+        PASS [   0.011s] (137/170) toolaah-core-bin::wire_wa wire_wa_sets_outbox_from_deps_no_io
+        PASS [   0.012s] (138/170) toolaah-core-bin::wire_wa wire_wa_stand_in_counts_connections_and_hits
+        PASS [   0.007s] (139/170) toolaah-core-bin::workers ack_gate_fills_slot_and_readiness
+        PASS [   0.006s] (140/170) toolaah-core-bin::workers at_fr_11_a
+        PASS [   0.006s] (141/170) toolaah-core-bin::workers at_fr_22_a
+        PASS [   0.014s] (142/170) toolaah-core-bin::workers at_fr_63_a
+        PASS [   0.012s] (143/170) toolaah-core-bin::workers at_nfr_8_a
+        PASS [   0.008s] (144/170) toolaah-core-bin::workers core_bin_workers_incl_ingest_child_super_smoke
+        PASS [   1.314s] (145/170) toolaah-core-bin::config at_nfr_23_a
+        PASS [   0.005s] (146/170) toolaah-core-bin::workers ingest_stub_child
+        PASS [   0.007s] (147/170) toolaah-core-bin::workers outbox_backoff_and_dead
+        PASS [   0.009s] (148/170) toolaah-core-bin::workers outbox_routes_sheet_mirror_to_port
+        PASS [   0.011s] (149/170) toolaah-core-bin::workers outbox_wakes_on_notify_and_due_at
+        PASS [   0.011s] (150/170) toolaah-core-bin::workers reallot_busy_solver_leaves_rows
+        PASS [   0.007s] (151/170) toolaah-core-bin::workers scheduler_slots_once_no_burst
+        PASS [   0.006s] (152/170) toolaah-core-bin::workers sse_hub_cap_and_drop
+        PASS [   0.007s] (153/170) toolaah-core-bin::workers sweeper_error_is_a_failed_tick
+        PASS [   0.007s] (154/170) toolaah-core-bin::workers sweeper_ticks_every_10s_skip
+        PASS [   0.007s] (155/170) toolaah-core-bin::workers worker_panic_restart_backoff
+        PASS [  29.347s] (156/170) toolaah-core-bin::startup pg_mon_reads_fence_and_l0
+        PASS [  87.076s] (157/170) toolaah-core-bin::config config_rejects_schema_violations
+        PASS [  99.804s] (158/170) toolaah-core-bin::workers holding_lock_order_n1
+        PASS [ 100.785s] (159/170) toolaah-core-bin::shutdown release_own_sql_fence
+        PASS [ 101.340s] (160/170) toolaah-core-bin::holding_pg holding_pg_done_claim_left
+        PASS [ 101.353s] (161/170) toolaah-core-bin::holding_pg holding_pg_in_progress_sends_once
+        PASS [ 101.353s] (162/170) toolaah-core-bin::holding_pg holding_pg_claims_only_holding
+        PASS [ 101.397s] (163/170) toolaah-core-bin::holding_pg holding_pg_locked_row_skipped
+        PASS [ 101.023s] (164/170) toolaah-core-bin::wire_trades at_fr_74_a
+        PASS [ 101.769s] (165/170) toolaah-core-bin::pg_boot pg_boot
+        PASS [ 102.451s] (166/170) toolaah-core-bin::pending_delivery_route pg::pending_delivery_route_real_pg_2026
+        PASS [ 102.434s] (167/170) toolaah-core-bin::pending_delivery_route pg::pending_delivery_route_real_pg_report
+        FAIL [ 102.678s] (168/170) toolaah-core-bin::e2e e2e_boot_flow
     e2e failures:
     step 3 POST /v1/dos: 422 {"code":"BLOCKED_DO","code_num":2006,"detail":"DO check failed","fields":[{"path":"collector","rule":"collector_mismatch"}],"status":422,"title":"BLOCKED_DO","trace_id":"e2e-do","type":"urn:toolaah:err:BLOCKED_DO"}
     DO doc and do_number rows: 0
     invoice 1 stamped with the DO: 0
     extra-billed leg: want VALIDATION "extra-weight billing is off until invoice_line lands (U2.61)", got Err(Error { code: NotFound, detail: "commodity not found", fields: [], ask_id: None })
-        PASS [   1.794s] (168/169) toolaah-core-bin::shutdown release_own_sql_fence
-        PASS [   7.871s] (169/169) toolaah-core-bin::e2e kinds::ac6_each_worker_claims_only_its_kind
-     Summary [   7.872s] 169 tests run: 168 passed, 1 failed, 38 skipped
-        FAIL [   1.819s] (167/169) toolaah-core-bin::e2e e2e_boot_flow
+        PASS [ 104.419s] (169/170) toolaah-core-bin::e2e kinds::idle_workers_claim_rows_inserted_later
+        PASS [ 108.787s] (170/170) toolaah-core-bin::e2e kinds::ac6_each_worker_claims_only_its_kind
+     Summary [ 108.913s] 170 tests run: 169 passed (13 slow), 1 failed, 38 skipped
+        FAIL [ 102.678s] (168/170) toolaah-core-bin::e2e e2e_boot_flow
 no test printed SKIP db
 
 $ cargo clippy --locked -p toolaah-core-bin --all-targets --features postgres -- -D warnings
@@ -194,8 +195,8 @@ warning: unused dependency `toolaah-notes`
 warning: unused dependency `toolaah-pricing`
 warning: unused dependency `toolaah-trade`
 warning: `toolaah-core-bin` (manifest) generated 3 warnings
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.53s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.77s
 
 $ cargo test --workspace --locked   (as factory/checks.sh: TOOLAAH_TEST_DB_URL unset)
 exit: 0
-test result totals: 267 targets, 2233 passed, 0 failed, 189 ignored
+test result totals: 267 targets, 2234 passed, 0 failed, 189 ignored
