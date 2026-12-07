@@ -36,13 +36,15 @@ rc=0
 
 redact() { sed -E 's#postgres(ql)?://[^[:space:]"]*#<redacted>#g'; }
 
-# checks <label>: runs the branch's factory/checks.sh with HOME=$FAKE_HOME; sets $status and $out.
+# checks: runs the branch's factory/checks.sh with HOME=$FAKE_HOME; sets $status, $out and $pg
+# ($pg is the output from the first pg-tests: line on, i.e. the toolaah-outbox pg-tests step only;
+# other crates also have tests/pg targets in the workspace run).
 checks() {
   echo "\$ HOME=<empty tmp> bash factory/checks.sh"
   out=$(HOME="$FAKE_HOME" bash factory/checks.sh 2>&1)
   status=$?
   out=$(redact <<<"$out")
-  local ws pg
+  local ws
   ws=$(sed -n '/^pg-tests:/q;p' <<<"$out")
   pg=$(sed -n '/^pg-tests:/,$p' <<<"$out")
   echo "workspace cargo test: $(grep -c '^test result: ok' <<<"$ws") ok, $(grep -c '^test result: FAILED' <<<"$ws") FAILED"
@@ -58,7 +60,7 @@ echo
 echo "== (b) unset: TOOLAAH_TEST_PG_URL and TOOLAAH_TEST_DB_URL unset, no URL file"
 checks
 if [ "$status" -eq 0 ] || ! grep -q '^pg-tests: .* is unset or empty' <<<"$out" \
-  || grep -qE 'Running tests/(pg|raw_sql_)' <<<"$out"; then rc=1; fi
+  || grep -qE 'Running tests/(pg|raw_sql_)' <<<"$pg"; then rc=1; fi
 echo "(b) $([ "$status" -ne 0 ] && echo 'failed closed (expected)' || echo 'PASSED (unexpected)')"
 
 echo
@@ -70,7 +72,7 @@ export TOOLAAH_TEST_PG_URL="postgres://postgres@127.0.0.1:$DEAD_PORT/postgres"
 echo "TOOLAAH_TEST_PG_URL=$TOOLAAH_TEST_PG_URL" | redact
 checks
 if [ "$status" -eq 0 ] || ! grep -q '^pg-tests: .* is unreachable' <<<"$out" \
-  || grep -qE 'Running tests/(pg|raw_sql_)' <<<"$out"; then rc=1; fi
+  || grep -qE 'Running tests/(pg|raw_sql_)' <<<"$pg"; then rc=1; fi
 echo "(c) $([ "$status" -ne 0 ] && echo 'failed closed (expected)' || echo 'PASSED (unexpected)')"
 unset TOOLAAH_TEST_PG_URL
 
@@ -88,7 +90,7 @@ export TOOLAAH_TEST_PG_URL="postgres://postgres@127.0.0.1:$PORT/postgres"
 echo "TOOLAAH_TEST_PG_URL=$TOOLAAH_TEST_PG_URL (trust, no password); TOOLAAH_TEST_DB_URL unset" | redact
 checks
 if [ "$status" -ne 0 ] || ! grep -q '^toolaah checks passed' <<<"$out" \
-  || [ "$(grep -cE 'Running tests/(pg|raw_sql_[a-z_]+)/' <<<"$out")" -lt 3 ]; then rc=1; fi
+  || [ "$(grep -cE 'Running tests/(pg|raw_sql_[a-z_]+)/' <<<"$pg")" -lt 3 ]; then rc=1; fi
 echo "(a) $([ "$status" -eq 0 ] && echo 'passed (expected)' || echo 'FAILED (unexpected)')"
 docker rm -f "$name" >/dev/null
 unset TOOLAAH_TEST_PG_URL
