@@ -23,7 +23,7 @@ pub const INVOICE_UNLINKED: &str = "invoice_unlinked";
 pub const INVOICE_BARS_MISMATCH: &str = "invoice_bars_mismatch";
 /// Rule 8: invoice totals differ from the allotment's (FR-90).
 pub const INVOICE_TOTALS_MISMATCH: &str = "invoice_totals_mismatch";
-/// Rule 9: a collector is missing, or expected and presented differ (FR-90).
+/// Rule 9: no authority letter, no presented collector, or their names or last 4 differ (FR-90).
 pub const COLLECTOR_MISMATCH: &str = "collector_mismatch";
 
 /// The facts with `trades` in request order, so an index is an index into `trade_ids`.
@@ -211,10 +211,26 @@ fn invoice_totals_mismatch(o: &Ordered<'_>) -> Result<(), Cow<'static, str>> {
     pass_or(ok, "invoice.totals")
 }
 
+// Both sides must be present; an ID with no letter is not authority (CR-086, ADR-026).
 fn collector_mismatch(o: &Ordered<'_>) -> Result<(), Cow<'static, str>> {
     let f = o.facts;
-    let ok = f.expected_collector.is_some() && f.expected_collector == f.presented_collector;
+    let ok = f
+        .expected_collector
+        .as_ref()
+        .zip(f.presented_collector.as_ref())
+        .is_some_and(|(letter, presented)| {
+            normalised(&letter.collector_name) == normalised(&presented.name)
+                && letter.aadhaar_last4 == presented.aadhaar_last4
+        });
     pass_or(ok, "collector")
+}
+
+/// Trimmed, each run of Unicode whitespace collapsed to one space, then lowercased.
+fn normalised(name: &str) -> String {
+    name.split_whitespace()
+        .collect::<Vec<_>>()
+        .join(" ")
+        .to_lowercase()
 }
 
 /// Same multiset of bar ids, order ignored.
