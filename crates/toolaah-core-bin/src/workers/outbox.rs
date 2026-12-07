@@ -18,10 +18,10 @@
 //! body restarts after 1 s doubling to 30 s on `Clock`, and the worker counts as unhealthy for
 //! `/readyz` from the panic until its first clean tick.
 //!
-//! The U2.00j `PgOutboxStore` claims every due row whatever its kind, so a queue over it would take
-//! other workers' rows until their lease ends. The registered [`spawn`] therefore idles until
-//! shutdown; a kind-scoped claim (CR-070 #615) and the core-bin wiring (U2.00q #617, which calls
-//! [`spawn_with`]) are listed in evidence/U2.00z/remaining.md.
+//! The registered [`spawn`] (U2.00q) runs [`spawn_with`] with [`PortDelivery`] on a queue over the
+//! CR-070 kind-scoped `PgOutboxStore::for_kinds(PgDb::outbox(), KINDS)`, so it never claims another
+//! worker's rows; it idles until shutdown when the state has no `PgDb` (`MockDb` test connectors).
+//! A refused kind set is a worker error ([`refused`]), never an unscoped store.
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 // The port `Error` is >= 256 bytes by design (04-lld/00-error-codes §1).
 #![allow(clippy::result_large_err)]
@@ -251,12 +251,41 @@ impl Jitter for SeqJitter {
     }
 }
 
-/// The registered worker. No kind-scoped M21 claim on this base (CR-070 #615), so it idles.
-pub fn spawn(_s: &AppState, sd: Shutdown) -> JoinHandle<()> {
+/// A worker whose kind-scoped store was refused: under [`supervise`] its body logs `e` and returns,
+/// so the worker counts as unhealthy for `/readyz` and retries on the restart backoff.
+#[cfg(feature = "postgres")]
+pub(crate) fn refused(s: &AppState, sd: Shutdown, name: &'static str, e: Error) -> JoinHandle<()> {
+    let e = Arc::new(e);
+    supervise(s, sd, name, move |_| {
+        let e = e.clone();
+        async move { eprintln!("toolaah-core-bin: {name}: kind-scoped outbox store refused: {e}") }
+    })
+}
+
+/// The registered worker: [`spawn_with`] on a queue over the kind-scoped `PgOutboxStore` for
+/// [`KINDS`] on the `PgDb::outbox()` pool; idles when the state has no `PgDb`.
+pub fn spawn(s: &AppState, sd: Shutdown) -> JoinHandle<()> {
+    #[cfg(feature = "postgres")]
+    if let Some(pg) = &s.pg {
+        let store = match toolaah_outbox::pg::PgOutboxStore::for_kinds(pg.outbox().clone(), &KINDS)
+        {
+            Ok(store) => store,
+            Err(e) => return refused(s, sd, "outbox", e),
+        };
+        let queue = Queue::new(
+            Arc::new(store),
+            s.clock.clone(),
+            Arc::new(SeqJitter::new(0)),
+        );
+        let deliver = Arc::new(PortDelivery::new(s.ports.clone()));
+        return spawn_with(s, sd, Arc::new(queue), deliver);
+    }
+    #[cfg(not(feature = "postgres"))]
+    let _ = s;
     idle(
         sd,
         "outbox",
-        "no kind-scoped M21 claim on this base (CR-070 #615); U2.00q calls spawn_with",
+        "no PgDb handle (MockDb connector); no Postgres outbox store to claim from",
     )
 }
 

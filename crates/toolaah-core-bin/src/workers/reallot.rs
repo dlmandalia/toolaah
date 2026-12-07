@@ -14,10 +14,10 @@
 //!   the claim commits before `reallot` runs, so no outbox row lock is held while M12 locks `trade`
 //!   and the other tables listed before `outbox`.
 //!
-//! The U2.00j `PgOutboxStore` claims every due row whatever its kind, and `AllocService` is not
-//! wired (`Ingest` adapter, evidence/CR-068/defects.md a), so the registered [`spawn`] idles until
-//! shutdown; a kind-scoped claim (CR-070 #615) and the core-bin wiring (U2.00q #617, which calls
-//! [`spawn_with`]) are listed in evidence/U2.00z/remaining.md.
+//! The registered [`spawn`] (U2.00q) runs [`spawn_with`] on a queue over the CR-070 kind-scoped
+//! `PgOutboxStore::for_kinds(PgDb::outbox(), ["reallot"])`, with the `AllocService` slot that
+//! `wire/stock_alloc.rs` sets; it idles until shutdown when the state has no `PgDb` (`MockDb` test
+//! connectors). A refused kind set is a worker error, never an unscoped store.
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 // The port `Error` is >= 256 bytes by design (04-lld/00-error-codes §1).
 #![allow(clippy::result_large_err)]
@@ -80,12 +80,32 @@ pub fn coalesce(rows: &[ClaimedRow]) -> (Vec<Coalesced>, Vec<OutboxId>) {
     (by_trade.into_values().collect(), bad)
 }
 
-/// The registered worker. No kind-scoped M21 claim on this base (CR-070 #615), so it idles.
-pub fn spawn(_s: &AppState, sd: Shutdown) -> JoinHandle<()> {
+/// Kinds this worker claims (04-lld/02-w2-core-bin §2 `reallot`).
+pub const KINDS: [&str; 1] = ["reallot"];
+
+/// The registered worker: [`spawn_with`] on a queue over the kind-scoped `PgOutboxStore` for
+/// [`KINDS`] on the `PgDb::outbox()` pool; idles when the state has no `PgDb`.
+pub fn spawn(s: &AppState, sd: Shutdown) -> JoinHandle<()> {
+    #[cfg(feature = "postgres")]
+    if let Some(pg) = &s.pg {
+        let store = match toolaah_outbox::pg::PgOutboxStore::for_kinds(pg.outbox().clone(), &KINDS)
+        {
+            Ok(store) => store,
+            Err(e) => return super::outbox::refused(s, sd, "reallot", e),
+        };
+        let queue = Queue::new(
+            Arc::new(store),
+            s.clock.clone(),
+            Arc::new(super::outbox::SeqJitter::new(0)),
+        );
+        return spawn_with(s, sd, Arc::new(queue));
+    }
+    #[cfg(not(feature = "postgres"))]
+    let _ = s;
     idle(
         sd,
         "reallot",
-        "no kind-scoped M21 claim on this base (CR-070 #615); U2.00q calls spawn_with",
+        "no PgDb handle (MockDb connector); no Postgres outbox store to claim from",
     )
 }
 
