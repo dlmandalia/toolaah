@@ -176,7 +176,7 @@ async fn cr086_failed_pack_writes_no_collector() {
     let err = toolaah_do::issue::DoStore::insert_do(&s, &ctx(), nd)
         .await
         .unwrap_err();
-    assert_eq!(err.code, ErrorCode::SeriesConflict, "{err:?}");
+    assert_eq!(err.code, ErrorCode::InvoiceState, "{err:?}");
     assert_eq!((db.snapshot().await, collector_rows(&db).await), before);
     db.drop_schema().await;
 }

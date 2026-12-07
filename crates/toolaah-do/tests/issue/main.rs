@@ -1,5 +1,5 @@
 //! U1.35 M16 `issue` tests: `DoIssuer` against hand-written fakes (AT-FR-25-a, AT-FR-94-a, AT-FR-99-a, AT-FR-100-a;
-//! CR-094 pack re-checks).
+//! CR-094 pack re-checks; CR-095 replay and DO number digits).
 // `toolaah_ports::Error` is >= 256 bytes by design (04-lld/00-error-codes §1); the fake signatures trip
 // result_large_err, as in contracts/ports/src/service.rs.
 #![allow(clippy::result_large_err)]
@@ -9,6 +9,7 @@ mod at_fr_25;
 mod at_fr_94;
 mod at_fr_99;
 mod cr094;
+mod cr095;
 mod errors;
 mod port;
 mod snapshot;
@@ -95,6 +96,8 @@ pub struct State {
     pub docs: Vec<Doc>,
     /// What `PackTxn::facts` returns; `None` gives facts that pass every check (see `facts`).
     pub facts: Option<DoFacts>,
+    /// What `PackTxn::replay` returns (CR-095).
+    pub replay: Option<DocRef>,
     pub calls: Vec<&'static str>,
     pub writes: usize,
     /// The next call to this operation fails with this error.
@@ -213,6 +216,11 @@ impl PackTxn for FakePack {
         Ok(s.facts
             .clone()
             .unwrap_or_else(|| passing_facts(&s, trade_ids)))
+    }
+
+    async fn replay(&mut self, _trade_ids: &[TradeId]) -> Result<Option<DocRef>, Error> {
+        let s = self.store.enter("replay")?;
+        Ok(s.replay)
     }
 
     async fn invoice_no(&mut self, trade_ids: &[TradeId]) -> Result<Option<String>, Error> {

@@ -42,6 +42,7 @@ fn issue_implements_port_against_mock() {
         [
             "open_pack",
             "facts",
+            "replay",
             "invoice_no",
             "trade_terms",
             "trade_terms",

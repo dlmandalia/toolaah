@@ -23,19 +23,25 @@
 //! go in as one `bigint[]` (`= ANY($1)`). No SQL text is built at run time.
 //!
 //! **Transactions and locks** (04-lld/00-contracts-db-ledger.md §3, `contracts/sql/lock_order.txt`:
-//! `… trade -> … -> doc -> doc_version -> invoice -> … -> series -> …`; `do_number` is locked after
-//! `series`, as `note_number` after `note`). Each `DoStore` write is one READ COMMITTED txn that
-//! first sets `lock_timeout` to 1 s (R2-3); it commits only on success, and an error drops it, so
-//! nothing is written.
+//! `… trade -> … -> doc -> doc_version -> invoice -> … -> series -> do_number -> …`; `do_number` is
+//! a `lock_order.txt` entry right after `series` (CR-095)). Each `DoStore` write is one READ
+//! COMMITTED txn that first sets `lock_timeout` to 1 s (R2-3); it commits only on success, and an
+//! error drops it, so nothing is written. The DO target of the `toolaah-outbox` path-aware
+//! lock-order lint (`tests/booking_post/lint_lock_order.rs`) checks `pack` and `reissue_do` in
+//! `store.rs` against `lock_order.txt`.
 //! - Pack (CR-094, ADR-030; CR-082, F8 per ADR-024 amended 07-12 06:45) is one txn, [`PgPack`],
 //!   opened by `open_pack`. In order:
 //!   1. `trade FOR UPDATE` on the distinct trade ids (one statement, `ORDER BY id`, never
 //!      `FOR SHARE`), before any read.
 //!   2. On that txn, as plain `SELECT`s with no `FOR UPDATE` / `FOR SHARE`: the rule 1-9 facts
 //!      (the same queries `facts` runs for the preview), then, after `DoIssuer::pack` has set the
-//!      collectors from the request and `checks::evaluate` has passed, the linked invoice number,
-//!      every trade's terms and the number state. A failing rule returns its `BLOCKED_DO` and the
-//!      txn is dropped: no row of any kind is written. A warning does not block.
+//!      collectors from the request and `checks::evaluate` has passed, the replay read (CR-095:
+//!      resolve the trades, the linked invoice's `do_id`, and that DO's current version when it is
+//!      a `DO`, `ISSUED` or `SENT`, and its snapshot's trade ids equal the pack's), then the linked
+//!      invoice number, every trade's terms and the number state. A replay hit returns that
+//!      `DocRef` and drops the txn: no asset, no doc row, no `do_number`, no event, no alert. A
+//!      failing rule returns its `BLOCKED_DO` and the txn is dropped: no row of any kind is
+//!      written. A warning does not block.
 //!   3. `PackTxn::insert`: the series issuer is read from the linked invoice (plain reads, CR-103;
 //!      unlinked or ambiguous returns its `BLOCKED_DO` with nothing written). Then the snapshot,
 //!      built from those in-txn reads, is written as a one-chunk COMPLETE `asset` in its own
@@ -43,17 +49,17 @@
 //!      (04-lld/00-contracts-db-domain.md §4: assets in their own txn, no `ledger_head`, doc rows
 //!      reference only a COMPLETE sha; `asset` is not in `lock_order.txt`). So a blocked pack
 //!      writes no asset. If a later step fails (invoice conflict, series conflict, lock timeout)
-//!      the committed asset stays unreferenced, as before, for the nightly GC of 04-lld §4. Holding two connections means pool exhaustion is `BUSY`.
+//!      the committed asset stays unreferenced, as before, for the nightly GC of 04-lld §4.
+//!      Holding two connections means pool exhaustion is `BUSY`.
 //!   4. The doc writes, in [`PACK_LOCK_SEQUENCE`] order after the trade lock: insert `doc`, insert
 //!      `doc_version` v1 `ISSUED`, the invoice step (resolve the trades to one current invoice,
 //!      lock it `FOR UPDATE`, re-resolve under the lock and require the same id, the snapshot's
-//!      `invoice_no` and no other DO on it), insert and lock the `series` row, insert `do_number`
-//!      `ISSUED`, then the stamp `UPDATE invoice SET do_id` on the locked row
-//!      (`do_id IS NULL OR do_id = $doc`; 0 rows is the conflict). Then, when `NewDo.collector` is
-//!      set, one `do_collector` row (CR-086: the letter's name, the 4 digits, `letter_ref`); it
-//!      locks only its own new row and the `doc` row this txn created, so it is not in
-//!      [`PACK_LOCK_SEQUENCE`]. Pack touches no `allocation`, `delivery_net` or `excess_entry`
-//!      row, so those slots are skipped.
+//!      `invoice_no` and no DO on it yet), insert and lock the `series` row, insert `do_number`
+//!      `ISSUED`, then the stamp `UPDATE invoice SET do_id` on the locked row (`do_id IS NULL`;
+//!      0 rows is the conflict). Then, when `NewDo.collector` is set, one `do_collector` row
+//!      (CR-086: the letter's name, the 4 digits, `letter_ref`); it locks only its own new row and
+//!      the `doc` row this txn created, so it is not in [`PACK_LOCK_SEQUENCE`]. Pack touches no
+//!      `allocation`, `delivery_net` or `excess_entry` row, so those slots are skipped.
 //!   5. Last, one `do_packed` event (`DO_PACKED`) through `Ledger::append` on the same txn, then
 //!      commit: `ledger_head` is the last lock.
 //! - `insert_do` is the bare write of step 3-4 in its own txn after the trade lock: no checks and no
@@ -76,23 +82,26 @@
 //! - `reissue_do` never reads or writes `invoice` or `do_collector`: `-Rk` keeps the `doc` id, so it
 //!   never relinks and the collector row stays.
 //! - Reads (`trade_terms`, `invoice_no`, `number_state`, `current_do`, `issued_do_for_trade`,
-//!   `facts`, `collector`, and the same reads on [`PgPack`]) take no row locks. `collector` returns
-//!   the DO's `issue::DoCollector`, shown only as the name, `****` and the last 4.
+//!   `facts`, `collector`, and the same reads and `replay` on [`PgPack`]) take no row locks.
+//!   `collector` returns the DO's `issue::DoCollector`, shown only as the name, `****` and the
+//!   last 4.
 //!
-//! **Invoice link** (CR-082). One static resolver serves `invoice_no`, `facts` and the pack writes:
-//! the current invoices by `invoice.booking_id` or `invoice_line.trade_id` in the trade ids. Exactly one
-//! covering every trade is linked; none or partial is `BLOCKED_DO` `invoice_unlinked`; two or more
-//! is `BLOCKED_DO` `invoice_ambiguous`. `invoice_no` returns the linked number (an error carries the
-//! reason in `fields[].rule`); `facts` gives rule 6 no invoice when unlinked, and otherwise the
-//! number, the `invoice_bar` rows mapped to allotted bars by exact `bar_no` and weight (no single
-//! match is bar id 0, so rule 7 blocks), their weight sum and `payload.net_paise`.
+//! **Invoice link** (CR-082). One static resolver serves `invoice_no`, `facts`, `replay` and the
+//! pack writes: the current invoices by `invoice.booking_id` or `invoice_line.trade_id` in the
+//! trade ids. Exactly one covering every trade is linked; none or partial is `BLOCKED_DO`
+//! `invoice_unlinked`; two or more is `BLOCKED_DO` `invoice_ambiguous`. `invoice_no` returns the
+//! linked number (an error carries the reason in `fields[].rule`); `facts` gives rule 6 no invoice
+//! when unlinked, and otherwise the number, the `invoice_bar` rows mapped to allotted bars by exact
+//! `bar_no` and weight (no single match is bar id 0, so rule 7 blocks), their weight sum and
+//! `payload.net_paise`.
 //!
-//! **Conflict alert.** An invoice already linked to another DO (in `invoice_no`, in the pack invoice
-//! step, a 0-row stamp, or `23505` on `uq_inv_live_do`) returns the conflict error after one new
-//! txn through the `Db` port, written once the pack txn is rolled back (also when [`PgPack`]'s
-//! in-txn `invoice_no` finds the link, before any write; `DoStore::invoice_no` has no txn): one LKS
-//! group `outbox` row (`OUTBOX_NOTIFY_LKS`, copied from toolaah-docs) and one
-//! `do_invoice_conflict` event through `Ledger::append`. No supplier send.
+//! **Conflict alert.** An invoice already linked to another DO (in `invoice_no` when the replay read
+//! found no match, in the pack invoice step, a 0-row stamp, or `23505` on `uq_inv_live_do`)
+//! returns the 2019 `INVOICE_STATE` conflict error after one new txn through the `Db` port, written
+//! once the pack txn is rolled back (also when [`PgPack`]'s in-txn `invoice_no` finds the link,
+//! before any write; `DoStore::invoice_no` has no txn): one LKS group `outbox` row
+//! (`OUTBOX_NOTIFY_LKS`, copied from toolaah-docs) and one `do_invoice_conflict` event through
+//! `Ledger::append`. No supplier send. A replay hit writes neither.
 //!
 //! **Series rule** (CR-103, ADR-031 §1; 05-delta-v027-budgets.md M16 `-Rn`). The issuer is the
 //! `issuer_id` of the one current invoice the DO's trades resolve to, read with plain reads on the
@@ -121,10 +130,9 @@
 //! `55P03` are `BUSY`, `40001`/`40P01` are `RETRY_EXHAUSTED` (no retry here), `23505` on the
 //! `do_number (series_id, n, rev)` unique is `SERIES_CONFLICT`, `23505` on `uq_inv_live_do` is the
 //! link conflict, `23503` on `doc.vault_id` is `NOT_FOUND`, and anything else is `INTERNAL`. The
-//! link conflict should be 2019 `INVOICE_STATE`, which `ErrorCode` lacks: it is `SERIES_CONFLICT`
-//! (409) with detail `INVOICE_STATE: …` and rule `do_invoice_conflict`, set in one function
-//! (evidence/CR-082/defects.md (a)). Details are fixed text, never a sqlx message, SQL, constraint
-//! detail or bound value.
+//! link conflict is 2019 `INVOICE_STATE` (409, CR-095) with detail `INVOICE_STATE: …` and rule
+//! `do_invoice_conflict`, set in one function. Details are fixed text, never a sqlx message, SQL,
+//! constraint detail or bound value.
 
 mod approve;
 mod error;

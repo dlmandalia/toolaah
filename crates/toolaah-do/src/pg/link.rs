@@ -1,6 +1,6 @@
 //! CR-082 DO-to-invoice link (ADR-024 amended 07-12 06:45): the one trade-to-invoice resolver that
-//! `invoice_no`, `facts` and `insert_do` share, the pack txn's lock statements, and the conflict
-//! alert written after the pack txn is dropped.
+//! `invoice_no`, `facts`, the pack `replay` (CR-095) and `insert_do` share, the pack txn's lock
+//! statements, and the conflict alert (2019 `INVOICE_STATE`) written after the pack txn is dropped.
 
 use sqlx::PgExecutor;
 use toolaah_ports::{Clock, Db, Error, ErrorCode, Ledger, NewEvent, Param, Source};
@@ -24,12 +24,14 @@ pub const INVOICE_LOCK_SQL: &str =
     "SELECT id, invoice_no, do_id FROM invoice WHERE id = $1 AND is_current FOR UPDATE";
 /// Pack step 5: the DO number, after the `series` lock.
 pub const DO_NUMBER_INSERT_SQL: &str = "INSERT INTO do_number (series_id, n, rev, state, doc_version_id) VALUES ($1, $2, $3, 'ISSUED', $4)";
-/// Pack step 6: the idempotent `do_id` stamp on the row locked in step 4; 0 rows is the conflict.
-pub const INVOICE_STAMP_SQL: &str = "UPDATE invoice SET do_id = $2, version = version + 1 WHERE id = $1 AND is_current AND (do_id IS NULL OR do_id = $2)";
+/// Pack step 6: the `do_id` stamp on the row locked in step 4, only while `do_id` is unset; 0 rows
+/// (already linked to any DO) is the conflict.
+pub const INVOICE_STAMP_SQL: &str = "UPDATE invoice SET do_id = $2, version = version + 1 WHERE id = $1 AND is_current AND do_id IS NULL";
 
 /// Every locking statement of the pack txn (`PgDoStore::insert_do`) in run order, F8
 /// (`contracts/sql/lock_order.txt`): trade, doc, doc_version, invoice, series (create then lock),
-/// do_number (after `series`), then the `invoice` UPDATE, a re-touch of the locked row.
+/// do_number (after `series`), then the `invoice` UPDATE that stamps `do_id` while it is unset, a
+/// re-touch of the locked row.
 pub const PACK_LOCK_SEQUENCE: &[&str] = &[
     TRADE_LOCK_SQL,
     DOC_INSERT_SQL,
