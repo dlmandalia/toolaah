@@ -43,6 +43,8 @@ pub enum ErrorCode {
     GATE_STILL_CLOSED = 2011,
     /// 2012 `APPROVAL_REQUIRED`, HTTP 400.
     APPROVAL_REQUIRED = 2012,
+    /// 2019 `INVOICE_STATE`, HTTP 409.
+    INVOICE_STATE = 2019,
     /// 3001 `QUORUM_LOST`, HTTP 503.
     QUORUM_LOST = 3001,
     /// 3002 `AI_EXHAUSTED`, no HTTP status.
@@ -80,6 +82,7 @@ impl ErrorCode {
         ErrorCode::ASK_CAS_FAILED,
         ErrorCode::GATE_STILL_CLOSED,
         ErrorCode::APPROVAL_REQUIRED,
+        ErrorCode::INVOICE_STATE,
         ErrorCode::QUORUM_LOST,
         ErrorCode::AI_EXHAUSTED,
         ErrorCode::DEADLINE,
@@ -110,6 +113,7 @@ impl ErrorCode {
             ErrorCode::ASK_CAS_FAILED => "ASK_CAS_FAILED",
             ErrorCode::GATE_STILL_CLOSED => "GATE_STILL_CLOSED",
             ErrorCode::APPROVAL_REQUIRED => "APPROVAL_REQUIRED",
+            ErrorCode::INVOICE_STATE => "INVOICE_STATE",
             ErrorCode::QUORUM_LOST => "QUORUM_LOST",
             ErrorCode::AI_EXHAUSTED => "AI_EXHAUSTED",
             ErrorCode::DEADLINE => "DEADLINE",
@@ -141,6 +145,7 @@ impl ErrorCode {
             ErrorCode::ASK_CAS_FAILED => Some(409),
             ErrorCode::GATE_STILL_CLOSED => Some(409),
             ErrorCode::APPROVAL_REQUIRED => Some(400),
+            ErrorCode::INVOICE_STATE => Some(409),
             ErrorCode::QUORUM_LOST => Some(503),
             ErrorCode::AI_EXHAUSTED => None,
             ErrorCode::DEADLINE => Some(504),

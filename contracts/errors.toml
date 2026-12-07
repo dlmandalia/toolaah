@@ -6,6 +6,7 @@
 # - Next free numbers: 1007 (request), 2013 (domain/conflict), 3007 (availability).
 #   2013 is reserved for DEST_CLASS_UNKNOWN (not landed); 2013-2030 are already assigned
 #   in the LLD (04-lld/06-delta-v032-data.md §5, 04-lld/00-error-codes-2.md); do not reuse them.
+#   2019 INVOICE_STATE has landed (CR-095); the rest of 2013-2030 has not.
 # - 9xxx is reserved (9001 INTERNAL).
 #
 # Fields: num, code, http (absent when the code never reaches HTTP), when.
@@ -121,6 +122,12 @@ num = 2012
 code = "APPROVAL_REQUIRED"
 http = 400
 when = "FR-133 open without confirm + approval_text"
+
+[[error]]
+num = 2019
+code = "INVOICE_STATE"
+http = 409
+when = "invoice unique-violation, 0-row CAS, or concurrent first-CURRENT loser (loser stays RECEIVED + FR-156); or the DO's invoice is already linked to another DO (0-row do_id stamp, 23505 uq_inv_live_do)"
 
 [[error]]
 num = 3001

@@ -125,6 +125,8 @@ pub enum ProblemCode {
     GateStillClosed,
     #[serde(rename = "APPROVAL_REQUIRED")]
     ApprovalRequired,
+    #[serde(rename = "INVOICE_STATE")]
+    InvoiceState,
     #[serde(rename = "QUORUM_LOST")]
     QuorumLost,
     #[serde(rename = "AI_EXHAUSTED")]
