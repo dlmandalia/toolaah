@@ -11,6 +11,8 @@ calamine = { workspace = true }
 bumpalo = { workspace = true }
 pdf-extract = { workspace = true }
 regex = { workspace = true }
+flate2 = { workspace = true }
+zip = { workspace = true }
 
 [dev-dependencies]
 toolaah-ports = { workspace = true, features = ["mock"] }
