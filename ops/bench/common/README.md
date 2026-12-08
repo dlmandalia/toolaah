@@ -68,18 +68,33 @@ samples (u32 microseconds, `SAMPLE_CAP_PER_PATH`); later ones are counted as
 | NFR-1 | AI e2e t0->t7 p95 <= 8 s, max < 60 s; only when hop data exists, else `not measured` | `07-test-plan.md` |
 | tool peak RSS | `VmHWM` <= 256 MiB on Linux; `not measured` elsewhere | U2.18 tool budget |
 
+The RSS lines are measured from the product: core serves its own `VmRSS` as
+`rss_bytes` in `GET /v1/status` (CR-099, Linux). Precondition: core must boot,
+which needs its `Read` slot set; a prod core-bin with the slot unset exits 4
+(`evidence/CR-099/defects.md`). Command:
+
+```
+bash ops/bench/common/run.sh --target 127.0.0.1:8080 --duration-s <n>
+```
+
+NFR-1 and the hops stay `not measured` until the follow-up CR adds
+`GET /v1/status/hops`.
+
 ## Seam
 
 Core RSS and the t0..t7 hops are read through one trait, `CoreSource`, marked
-`// SEAM (U2.18):` in `bench_rss.rs`. No contract exposes either over HTTP
-today:
+`// SEAM (U2.18):` in `bench_rss.rs`.
 
-- RSS: every `--interval-s` the tool reads the first number after the key
-  `"rss_bytes"` in `GET /v1/status` and the integer in `--cgroup-file`, and
-  records the larger one. A sample with neither is counted as missing.
-- Hops: no source, so the report prints
+- RSS: core serves it as the top-level `rss_bytes` in `GET /v1/status`
+  (CR-099): the core process `VmRSS` from `/proc/self/status`, read at request
+  time, Linux only; the key is absent on other platforms. Every `--interval-s`
+  the tool reads the first number after `"rss_bytes"` in that answer and the
+  integer in `--cgroup-file`, and records the larger one. A sample with
+  neither is counted as missing.
+- Hops: no contract exposes them over HTTP yet, so the report prints
   `hops t0..t7: not available (see evidence/U2.18/defects.md)` and NFR-1 is
-  `not measured`.
+  `not measured`. The follow-up CR adds `GET /v1/status/hops`.
 
-The gaps are written up in `evidence/U2.18/defects.md`. When a source lands,
-only the `CoreSource` implementation changes.
+The gaps are written up in `evidence/U2.18/defects.md` and
+`evidence/CR-099/defects.md`. When a hop source lands, only the `CoreSource`
+implementation changes.
