@@ -1,0 +1,16 @@
+# tools/test-all.sh and tools/test-all.ps1 config (CR-097).
+#
+# pg_filter: nextest filterset for the pg pass, run with --run-ignored only, so it picks the
+# #[ignore]d tests in these binaries. It selects exactly the tests whose ignore reason is one of
+#   "needs PostgreSQL: set TOOLAAH_TEST_PG_URL ..."
+#   "needs TOOLAAH_TEST_PG_URL"
+#   "needs TOOLAAH_TEST_DB_URL"
+# and none of the compose-stack (`needs docker compose ...`, `needs compose.test.yml stack`),
+# `D: ...` or `CR-073 ...` ignored tests. Update it when a test gains or loses one of these reasons.
+pg_filter = """
+binary_id(toolaah-docs::raw_sql_invoice)
+| binary_id(toolaah-outbox::raw_sql_query_escalate)
+| binary_id(toolaah-read::delivery_net_g7)
+| binary_id(toolaah-read::pending_delivery_g7)
+| (binary_id(toolaah-e2e) & (test(/^cr_070_kind_claim::/) | test(/^cr_090_short_over_stamp::/) | test(/^cr_091_app_grants::/)))
+"""
