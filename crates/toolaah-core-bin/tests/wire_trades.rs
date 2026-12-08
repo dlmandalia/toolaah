@@ -23,7 +23,7 @@ use toolaah_core_bin::app::{PgConnector, Startup};
 use toolaah_core_bin::state::{Deps, Mode, StateBuilder};
 use toolaah_core_bin::wire;
 use toolaah_ports::*;
-use toolaah_types::Money;
+use toolaah_types::{Money, Qty, value_at_rate};
 
 /// `Deps` over mocks.
 fn deps() -> Deps {
@@ -167,8 +167,8 @@ async fn create_trade(addr: SocketAddr, key: &str, body: &str) -> (i64, i64) {
     (res.id(), res.version())
 }
 
-/// `wire/trades.rs` alone, without a `PgDb` handle: AliasMatcher and Tax get their real M05/M08
-/// impls; PartyService (Postgres only), TradeService and Pricing stay unset.
+/// `wire/trades.rs` alone, without a `PgDb` handle: AliasMatcher, Pricing and Tax get their real
+/// M05/M07/M08 impls; PartyService (Postgres only) and TradeService stay unset.
 #[test]
 fn wire_trades_sets_merged_impls() {
     let mut b = StateBuilder::new(
@@ -197,22 +197,36 @@ fn wire_trades_sets_merged_impls() {
     assert_eq!(lines.tds, Money::from_paise(10_000));
     assert_eq!(lines.tcs, Money::from_paise(0));
 
+    // FR-78 on the real M07 impl: FIXED_MCX at MCX 70000 + premium -400 nets 69600 paise; FR-45
+    // rounds 10.50 to 11 rupees.
+    let pricing = p.pricing.clone().expect("Pricing is wired");
+    let mut trade = PriceInput::new(PricingType::FixedMcx, Qty::from_e4(10_000));
+    trade.mcx_paise = Some(Money::from_paise(70_000));
+    trade.premium_paise = Some(Money::from_paise(-400));
+    assert_eq!(
+        pricing.price(&trade).unwrap().net,
+        Money::from_paise(69_600)
+    );
+    let value = value_at_rate(Qty::from_e4(1_050), Money::from_paise(1), Qty::from_e4(1)).unwrap();
+    assert_eq!(pricing.round_inr(value), Ok(Money::from_paise(1_100)));
+
     assert!(
         p.trade_service.is_none(),
         "TradeService: no PgDb handle in this test (set with one, CR-108)"
     );
     assert!(p.party_service.is_none(), "PartyService: no PgDb handle");
-    assert!(p.pricing.is_none(), "Pricing: no M07 impl");
     assert!(p.stock_service.is_none(), "StockService is U2.05's");
 }
 
-/// `wire_all` runs this unit's wiring: the started app holds the real AliasMatcher and Tax.
+/// `wire_all` runs this unit's wiring: the started app holds the real AliasMatcher, Pricing and
+/// Tax.
 #[tokio::test]
 async fn wire_trades_in_wire_all() {
     let app = spawn_app(trades_startup()).await;
     let p = &app.state.ports;
     let matcher = p.alias_matcher.clone().expect("AliasMatcher is wired");
     assert_eq!(matcher.match_alias("unknown").unwrap(), None);
+    assert!(p.pricing.is_some(), "Pricing is wired");
     let tax = p.tax.clone().expect("Tax is wired");
     let lines = tax
         .tax(
@@ -291,7 +305,7 @@ async fn check_if_match(
 }
 
 #[tokio::test]
-#[ignore = "needs a PgDb handle for TradeService (set with one since CR-108), the api trade_reader and trade_events seams (follow-up CR) and Pricing (no M07 impl, CR-109), see evidence/U2.00q/remaining.md"]
+#[ignore = "needs a PgDb handle for TradeService (set with one since CR-108) and the api trade_reader and trade_events seams (CR-108 follow-up), see evidence/U2.00q/remaining.md"]
 async fn wire_trades() {
     let app = spawn_app(trades_startup()).await;
     let addr = app.addr;
@@ -408,7 +422,7 @@ async fn wire_trades() {
 
 /// AT-FR-7-a: a trade submitted without counterparty or price is saved as INCOMPLETE and shows in pending.
 #[tokio::test]
-#[ignore = "needs a PgDb handle for TradeService (set with one since CR-108), the api trade_reader and trade_events seams (follow-up CR) and Pricing (no M07 impl, CR-109), see evidence/U2.00q/remaining.md"]
+#[ignore = "needs a PgDb handle for TradeService (set with one since CR-108) and the api trade_reader and trade_events seams (CR-108 follow-up), see evidence/U2.00q/remaining.md"]
 async fn at_fr_7_a() {
     let app = spawn_app(trades_startup()).await;
     let body = r#"{"side":"buy","pricing_type":"FIXED_MCX","trade_type":"standard","commodity_id":1,"qty":{"value":"300000","unit_code":"kg"}}"#;
@@ -428,7 +442,7 @@ async fn at_fr_7_a() {
 
 /// AT-FR-10-a: a second save with the old version returns 409 and changes nothing.
 #[tokio::test]
-#[ignore = "needs a PgDb handle for TradeService (set with one since CR-108), the api trade_reader and trade_events seams (follow-up CR) and Pricing (no M07 impl, CR-109), see evidence/U2.00q/remaining.md"]
+#[ignore = "needs a PgDb handle for TradeService (set with one since CR-108) and the api trade_reader and trade_events seams (CR-108 follow-up), see evidence/U2.00q/remaining.md"]
 async fn at_fr_10_a() {
     let app = spawn_app(trades_startup()).await;
     let (party, _) = create_party(app.addr, "FR10").await;
@@ -545,7 +559,7 @@ async fn at_fr_74_a() {
 
 /// AT-FR-105-a: a trade save for a party with 2 GST companies and none picked is rejected (1001); with one picked it succeeds.
 #[tokio::test]
-#[ignore = "needs a PgDb handle for TradeService (set with one since CR-108), the api trade_reader and trade_events seams (follow-up CR) and Pricing (no M07 impl, CR-109), see evidence/U2.00q/remaining.md"]
+#[ignore = "needs a PgDb handle for TradeService (set with one since CR-108) and the api trade_reader and trade_events seams (CR-108 follow-up), see evidence/U2.00q/remaining.md"]
 async fn at_fr_105_a() {
     let app = spawn_app(trades_startup()).await;
     let (party, v) = create_party(app.addr, "FR105").await;
@@ -584,7 +598,7 @@ async fn at_fr_105_a() {
 }
 
 #[tokio::test]
-#[ignore = "needs a PgDb handle for TradeService (set with one since CR-108), the api trade_reader and trade_events seams (follow-up CR) and Pricing (no M07 impl, CR-109), see evidence/U2.00q/remaining.md"]
+#[ignore = "needs a PgDb handle for TradeService (set with one since CR-108) and the api trade_reader and trade_events seams (CR-108 follow-up), see evidence/U2.00q/remaining.md"]
 async fn wire_trades_parties_smoke() {
     let app = spawn_app(trades_startup()).await;
     let p = &app.state.ports;

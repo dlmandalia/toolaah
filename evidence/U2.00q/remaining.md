@@ -23,7 +23,7 @@ ignored, pinned or seeded around (spec requirement 9).
 | `VaultDelivery` (M17) | unset: no real `MailTransport` for the email sender | owner: CR-071 follow-up (#616), defects.md 5 |
 | `TradeService` (M09) | done: `PgTradeService` over `PgTrade` with the Postgres `Idem`, set with a `PgDb` (CR-108, #709); `/trades*` still need the api seams (row 34) | done (CR-108) |
 | `Idem` (M03) | done: `IdemService` over `PgClaimStore` on `idempotency_key` (0223, ADR-028), route `/v1`, set with a `PgDb` (CR-108, #709). `/wa/*` (`msg_claim`) has no Postgres store yet | done (CR-108); WA `Idem` over `msg_claim`: owner: follow-up CR (not filed; evidence/CR-108/defects.md) |
-| `Pricing` (M07) | unset: M07 exports no impl | owner: new CR M07 `Pricing` impl (not filed; escalated on #617), defects.md 4 |
+| `Pricing` (M07) | done: CR-109 `PriceCalc` (pure, set unconditionally in `wire/trades.rs`); OUTRIGHT returns `BadPricingType`, escalated in evidence/CR-109/defects.md | done |
 | `Units` (M06) | snapshot loaded by `app::start` (CR-085 `PgUnits`) and passed to `AllocService` and `PgExtraShortStore`; the `Units` port slot itself stays unset (nothing in `src` or `toolaah-api` reads it) | done |
 | `Ledger` (M02) | `Deps.ledger` only; prod `DepPorts` is `None` | owner: #460 (`DepPorts`); slot owner per evidence/U2.00z/defects.md D2 (#508) |
 | `Recon` (M19), `Asks` (M20), `Sheet` (M27) | unset | owner: U2.07 follow-ups, evidence/U2.07/defects.md 1-3 (#508 D2) |
@@ -55,7 +55,7 @@ ignored, pinned or seeded around (spec requirement 9).
 | `tests/e2e/main.rs` `e2e_boot_flow` (full DB boot e2e) | done (green on Linux and Windows) | done |
 | `tests/e2e/kinds.rs` AC6 | done (green) | done |
 | `tests/pg_slots.rs` AC4 | done (green) | done |
-| `wire_trades.rs` `wire_trades`, `at_fr_7_a`, `at_fr_10_a`, `at_fr_105_a`, `wire_trades_parties_smoke` (ignored) | no `PgDb` handle in the test (`TradeService` is set with one since CR-108), the `trade_reader`/`trade_events` seams, `Pricing` | owner: CR-108 follow-up (seams, not filed) and CR-109 (M07 `Pricing`) |
+| `wire_trades.rs` `wire_trades`, `at_fr_7_a`, `at_fr_10_a`, `at_fr_105_a`, `wire_trades_parties_smoke` (ignored) | no `PgDb` handle in the test (`TradeService` is set with one since CR-108), the `trade_reader`/`trade_events` seams | owner: CR-108 follow-up (not filed; evidence/CR-108/defects.md D6) |
 | `wire_stock_alloc.rs` `wire_stock_alloc`, `at_fr_15_a`, `at_fr_22_a`, `at_nfr_24_a`, `wire_stock_alloc_smoke` (ignored) | `FakeConnector` boot (no `PgDb`), pre-CR-067 receipt body | owner: new CR, port to the `PgConnector` boot (not filed; escalated on #617), defects.md 12 |
 | `wire_docs.rs` `wire_docs`, `AT_FR_25_a`, `AT_FR_26_a`, `AT_FR_79_a`, `AT_FR_99_a`, `wire_docs_do_delivery_smoke` (ignored) | `FakeConnector` boot (no `PgDb`); `VaultDelivery` for `wire_docs` and the smoke | owner: new CR, port to the `PgConnector` boot (not filed; escalated on #617); `VaultDelivery` CR-071 follow-up (#616) |
 | `wire_docs.rs` `AT_FR_100_a` (ignored) | M04 DO-number Settings key | owner: evidence/U2.06/defects.md (#508 D2) |
