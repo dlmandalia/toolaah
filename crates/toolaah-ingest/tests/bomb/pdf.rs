@@ -196,3 +196,48 @@ fn pdf_bomb_dct_image_stream_reads() {
     let extra = [stream("/Filter /DCTDecode", 4, b"\xff\xd8\xff\xd9")];
     assert_reads("/DCTDecode image", &with_extra(&extra, ""));
 }
+
+/// lopdf zero-fills two predictor rows of `Columns * Colors * max(8, bpc) / 8` bytes before it
+/// reads any data, so a few inflated bytes ask for 2 x 20 MB here.
+const HUGE_ROW: &str = "/DecodeParms << /Predictor 12 /Columns 20000000 >>";
+
+#[test]
+fn pdf_bomb_predictor_row_on_content_is_corrupt() {
+    let data = zlib_bytes(&content());
+    let obj = stream(
+        &format!("/Filter /FlateDecode {HUGE_ROW}"),
+        data.len(),
+        &data,
+    );
+    assert_corrupt("content /Columns 20000000", &pdf(obj, &[], 0, ""));
+}
+
+#[test]
+fn pdf_bomb_predictor_row_on_object_stream_is_corrupt() {
+    // lopdf inflates every object stream in the xref while loading.
+    let data = zlib_bytes(b"7 0 null");
+    let extra = [stream(
+        &format!("/Type /ObjStm /N 1 /First 4 /Filter /FlateDecode {HUGE_ROW}"),
+        data.len(),
+        &data,
+    )];
+    assert_corrupt("/ObjStm /Columns 20000000", &with_extra(&extra, ""));
+}
+
+#[test]
+fn pdf_bomb_small_predictor_row_reads() {
+    // PNG rows of 4 bytes, filter type 0, as producers write for xref and object streams.
+    let mut c = content();
+    c.resize(c.len().div_ceil(4) * 4, b' ');
+    let rows: Vec<u8> = c
+        .chunks(4)
+        .flat_map(|row| [&[0][..], row].concat())
+        .collect();
+    let data = zlib_bytes(&rows);
+    let obj = stream(
+        "/Filter /FlateDecode /DecodeParms << /Predictor 12 /Columns 4 >>",
+        data.len(),
+        &data,
+    );
+    assert_reads("content /Predictor 12 /Columns 4", &pdf(obj, &[], 0, ""));
+}
