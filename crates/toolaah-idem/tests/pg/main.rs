@@ -39,6 +39,12 @@ const APP_ROLE: &str = "do $$ begin \
      if not exists (select from pg_roles where rolname = 'toolaah_app') then \
      create role toolaah_app login; end if; end $$";
 
+/// Serialises `APP_ROLE` across parallel tests: roles are cluster-wide, so two tests on a fresh
+/// cluster both pass the existence check and the second `create role` fails (as in
+/// `toolaah-do/tests/pg/harness.rs`).
+const ROLE_LOCK: &str = "select pg_advisory_lock(hashtext('toolaah_cr108_role'))";
+const ROLE_UNLOCK: &str = "select pg_advisory_unlock(hashtext('toolaah_cr108_role'))";
+
 /// Clock fixed at monotonic 1000 s.
 struct FixedClock;
 
@@ -122,7 +128,9 @@ async fn test_db(name: &str) -> TestDb {
     .execute(&mut c)
     .await
     .unwrap();
+    sqlx::raw_sql(ROLE_LOCK).execute(&mut c).await.unwrap();
     sqlx::raw_sql(APP_ROLE).execute(&mut c).await.unwrap();
+    sqlx::raw_sql(ROLE_UNLOCK).execute(&mut c).await.unwrap();
     let opts = base.clone().options([("search_path", schema.as_str())]);
     let mut c = PgConnection::connect_with(&opts).await.unwrap();
     let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
