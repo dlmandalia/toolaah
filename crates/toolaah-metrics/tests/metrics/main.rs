@@ -9,8 +9,8 @@ mod metrics {
 
     use toolaah_metrics::metrics::{
         CostLine, MetricsRecorder, MetricsStore, RSS_ALARM_BYTES, RSS_LIMIT_BYTES, RssLevel,
-        RssSample, attempt_outcome_text, classify_rss, cost_summary, p95, reallot_latency,
-        reply_latency, save_latency,
+        RssSample, attempt_outcome_text, classify_rss, cost_summary, p95, parse_vm_rss,
+        process_rss_bytes, reallot_latency, reply_latency, save_latency,
     };
     use toolaah_ports::{AiAttemptRow, AttemptOutcome, Error, ErrorCode, LatencyRow, Metrics};
     use toolaah_types::Money;
@@ -314,6 +314,39 @@ mod metrics {
         assert_eq!(classify_rss(RSS_LIMIT_BYTES + 1), Ok(RssLevel::OverLimit));
         let err = classify_rss(-1).expect_err("negative rss");
         assert_eq!(err.code, ErrorCode::Validation);
+    }
+
+    /// CR-099: `VmRSS` in kB from a `/proc/self/status` text, as bytes.
+    #[test]
+    fn parse_vm_rss_reads_kb_as_bytes() {
+        let status = "Name:\ttoolaah-core\nVmPeak:\t  912340 kB\nVmHWM:\t   81920 kB\n\
+                      VmRSS:\t   71680 kB\nRssAnon:\t   40960 kB\nThreads:\t17\n";
+        assert_eq!(parse_vm_rss(status), Some(71_680 * 1024));
+    }
+
+    /// CR-099: a missing line, a non-numeric value or an overflow is `None`, never a default.
+    #[test]
+    fn parse_vm_rss_rejects_bad_input() {
+        assert_eq!(parse_vm_rss("Name:\tcore\nVmHWM:\t 81920 kB\n"), None);
+        assert_eq!(parse_vm_rss(""), None);
+        assert_eq!(parse_vm_rss("VmRSS:\t  lots kB\n"), None);
+        assert_eq!(parse_vm_rss("VmRSS:\t  -5 kB\n"), None);
+        assert_eq!(parse_vm_rss("VmRSS:\t  71680\n"), None);
+        let over = format!("VmRSS:\t{} kB\n", i64::MAX / 1024 + 1);
+        assert_eq!(parse_vm_rss(&over), None);
+        let huge = format!("VmRSS:\t{}0 kB\n", u64::MAX);
+        assert_eq!(parse_vm_rss(&huge), None);
+    }
+
+    /// CR-099: the live reader is `Some(n > 0)` on Linux and `None` elsewhere.
+    #[test]
+    fn process_rss_bytes_is_live_on_linux_only() {
+        let rss = process_rss_bytes();
+        if cfg!(target_os = "linux") {
+            assert!(rss.is_some_and(|n| n > 0), "{rss:?}");
+        } else {
+            assert_eq!(rss, None);
+        }
     }
 
     /// `MetricsRecorder` behind `dyn Metrics`: one matching store call per method.

@@ -29,6 +29,11 @@
 //! `classify_rss` alarms from `RSS_ALARM_BYTES` (850 MiB, 04-lld/01-budgets-common.md §2) and
 //! reports `OverLimit` above `RSS_LIMIT_BYTES` (1 GiB, NFR-19).
 //!
+//! # RSS reader
+//! `process_rss_bytes` reads this process's `VmRSS` from `/proc/self/status` on every call
+//! (`parse_vm_rss`: kB to bytes, checked). It is Linux only and `None` elsewhere; there is no
+//! cache and no default. `GET /v1/status` serves it as `rss_bytes` (CR-099).
+//!
 //! # Deferred
 //! Not built here: HDR histograms per path x hop and the 10 s flush (04-lld/01-budgets-edge.md
 //! row M35), the RSS sampler, alerts, the monthly cost report, and the Postgres `MetricsStore`.
@@ -48,7 +53,9 @@ mod store;
 
 pub use cost::{CostLine, cost_summary};
 pub use latency::{p95, reallot_latency, reply_latency, save_latency};
-pub use rss::{RSS_ALARM_BYTES, RSS_LIMIT_BYTES, RssLevel, classify_rss};
+pub use rss::{
+    RSS_ALARM_BYTES, RSS_LIMIT_BYTES, RssLevel, classify_rss, parse_vm_rss, process_rss_bytes,
+};
 pub use store::{MetricsStore, RssSample};
 
 use async_trait::async_trait;
