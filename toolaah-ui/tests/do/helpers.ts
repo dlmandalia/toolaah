@@ -80,9 +80,17 @@ export function refused(status: number, code: Problem["code"], detail?: string):
   return { status, error: problem(status, code, detail) } as DoWriteResult;
 }
 
-export function saved(id: number, version: number, status: 200 | 201 = 201): DoWriteResult {
-  return { status, data: { id, version } };
+type SavedWarning = { name: string; invoice_net_paise: number; allotted_paise?: number };
+
+export function saved(id: number, version: number, status: 200 | 201 = 201, warning?: SavedWarning): DoWriteResult {
+  return { status, data: { id, version, ...(warning === undefined ? {} : { warning }) } };
 }
+
+/** CR-087 warning: invoice net 1 rupee 1 paise over the allotted amount. */
+export const MISMATCH = { name: "invoice_amount_mismatch", invoice_net_paise: 270045101, allotted_paise: 270045000 };
+
+/** CR-107 warning: a rate is missing, so there is no allotted amount. */
+export const RATE_MISSING = { name: "rate_missing", invoice_net_paise: 270045101 };
 
 export const inProgress: DoWriteResult = { status: 202, data: { state: "IN_PROGRESS" } };
 

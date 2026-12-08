@@ -6,9 +6,10 @@
 //! (M21), `Notify` (M22) and `AiClient`: the `AiAdapter` port as an HTTP client to the adapter's
 //! `POST {ai_adapter.url}/v1/extract`, with one keep-alive pool, a per-call timeout of
 //! `cloud_window_ms` or `local_deadline_ms` + 200 ms (3003), `exhausted` mapped to 3002 (ask) and
-//! busy to 3004 with no retry. `Outbox` is the M21 impl `Deps` already holds. `WaFlow`, `Idem`,
-//! `WaParse` and `Notify` stay unset (mock in test, exit 4 in prod): no impl buildable from `Deps`
-//! is a core-bin dependency. `AiClient` is not built: core-bin has no HTTP client dependency and
+//! busy to 3004 with no retry. `Outbox` is the M21 impl `Deps` already holds. `Idem` is set by
+//! `wire/trades.rs` with a `PgDb` (CR-108: the REST store on `idempotency_key`; no `msg_claim`
+//! store for `/wa/*` yet) and stays unset here. `WaFlow`, `WaParse` and `Notify` stay unset (mock in
+//! test, exit 4 in prod): no impl buildable from `Deps` is a core-bin dependency. `AiClient` is not built: core-bin has no HTTP client dependency and
 //! `Deps` carries no `ai_adapter.url` (evidence/U2.08/defects.md).
 //!
 //! Pending delivery (04-lld/10-delta-v053-api.md §2, §3, §5; FR-157): [`WaReport`] runs
@@ -49,7 +50,8 @@ pub const FAILED_TEXT: &str =
 
 /// Sets this unit's port slots from `deps`; no I/O.
 pub fn wire(b: &mut StateBuilder, deps: &Deps) {
-    // Unset (evidence/U2.08/defects.md): WaFlow, Idem, WaParse, Notify, AiAdapter.
+    // Unset here (evidence/U2.08/defects.md): WaFlow, WaParse, Notify, AiAdapter; Idem is set by
+    // wire/trades.rs with a PgDb (CR-108).
     b.set_outbox(deps.outbox.clone());
 }
 

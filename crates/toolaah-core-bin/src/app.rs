@@ -58,9 +58,8 @@ use toolaah_commodity::units::CommodityUnits;
 use toolaah_db::db::{DbConfig, PgDb};
 use toolaah_ports::{Db, Error, ErrorCode, Tx};
 
-// No M03 `Idem` impl is wired yet (`toolaah_idem` has only an in-memory claim store, never the prod
-// `Idem`; a Postgres `ClaimStore` needs a new CR, see evidence/U2.00q/remaining.md); linked here
-// until then (CR-039).
+// The M03 `Idem` is wired in `wire/trades.rs` only with the `postgres` feature (CR-108); linked here
+// so a build without it still uses the crate (CR-039).
 use toolaah_idem as _;
 
 use crate::state::{

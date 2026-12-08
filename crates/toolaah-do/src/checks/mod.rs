@@ -30,7 +30,8 @@
 //! (`INVOICE_AMOUNT_WARN_PAISE`; exactly 100 does not warn). The allotted amount is, per trade,
 //! `(allotted weight_e4 x (premium_paise + mcx_paise) + 5000) / 10000` (half-up to paise, as the
 //! invoice's `net_extra_amount_paise`), summed over the trades. If any trade lacks a rate the
-//! amount is `None` and there is no warning; no rate is invented.
+//! amount is `None` and `Ok(Some(_))` carries the non-blocking `rate_missing` warning instead, with
+//! no allotted amount (CR-107); no rate is invented and no partial sum is used.
 //! An empty or repeated trade id is `VALIDATION`, an unknown trade `NOT_FOUND`, a malformed lookup
 //! result `INTERNAL`; a lookup error is returned unchanged.
 //!
@@ -57,7 +58,7 @@ pub use facts::{Allotment, DoFacts, LinkedInvoice, LogisticsFirmId, Totals, Trad
 pub use rules::{
     COLLECTOR_MISMATCH, INVOICE_AMOUNT_MISMATCH, INVOICE_AMOUNT_WARN_PAISE, INVOICE_BARS_MISMATCH,
     INVOICE_TOTALS_MISMATCH, INVOICE_UNLINKED, MIXED_COUNTERPARTY, MIXED_ISSUER, MIXED_LOGISTICS,
-    NO_ALLOTMENT, PRICE_UNFIXED, evaluate,
+    NO_ALLOTMENT, PRICE_UNFIXED, RATE_MISSING, evaluate,
 };
 pub use run::{DoChecks, DoFactsLookup, set_request_collectors};
 pub use toolaah_ports::AadhaarLast4;

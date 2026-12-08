@@ -2284,11 +2284,15 @@ export interface operations {
                         version: number;
                         /** @description Non-blocking DO check warning (CR-087); absent when there is none. */
                         warning?: {
+                            /** @description invoice_amount_mismatch (CR-087) or rate_missing (CR-107). */
                             name: string;
                             /** Format: int64 */
                             invoice_net_paise: number;
-                            /** Format: int64 */
-                            allotted_paise: number;
+                            /**
+                             * Format: int64
+                             * @description Absent for rate_missing (CR-107).
+                             */
+                            allotted_paise?: number;
                         };
                     };
                 };
@@ -2307,11 +2311,15 @@ export interface operations {
                         version: number;
                         /** @description Non-blocking DO check warning (CR-087); absent when there is none. */
                         warning?: {
+                            /** @description invoice_amount_mismatch (CR-087) or rate_missing (CR-107). */
                             name: string;
                             /** Format: int64 */
                             invoice_net_paise: number;
-                            /** Format: int64 */
-                            allotted_paise: number;
+                            /**
+                             * Format: int64
+                             * @description Absent for rate_missing (CR-107).
+                             */
+                            allotted_paise?: number;
                         };
                     };
                 };

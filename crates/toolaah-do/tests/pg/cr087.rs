@@ -1,11 +1,13 @@
 //! CR-087 (CR-082 (b)): rule 8 blocks on weight only, and the allotted amount, weight x (premium +
 //! MCX) per trade rounded half-up to paise, feeds the non-blocking `invoice_amount_mismatch`
 //! warning. The seeded trade is 300000 e4 at premium 1500 + MCX 9000000, so 270045000 paise.
+//! CR-107: a missing rate gives the non-blocking `rate_missing` warning instead.
 
 use std::sync::Arc;
 
 use toolaah_do::checks::{
-    DoChecks, DoFacts, DoFactsLookup, INVOICE_AMOUNT_MISMATCH, INVOICE_BARS_MISMATCH, evaluate,
+    DoChecks, DoFacts, DoFactsLookup, INVOICE_AMOUNT_MISMATCH, INVOICE_BARS_MISMATCH, RATE_MISSING,
+    evaluate,
 };
 use toolaah_do::pg::{PgDoFactsLookup, PgDoService};
 use toolaah_ports::{
@@ -232,21 +234,43 @@ async fn cr087_pack_succeeds_with_warning_net() {
     db.drop_schema().await;
 }
 
+/// CR-107: a missing rate leaves the amount unknown, so `checks` warns `rate_missing` with no
+/// allotted amount, and pack (which re-runs the checks under the trade lock, CR-094) still packs.
 #[tokio::test]
-async fn cr087_missing_rate_no_warning_no_block() {
-    let Some((db, _issuer, t)) = seeded("cr087_norate", ALLOTTED + 101).await else {
-        return;
-    };
-    assert!(checks(&db, &[t]).await.unwrap().is_some());
-    for (premium, mcx) in [(Some(1500), None), (None, Some(9_000_000)), (None, None)] {
+async fn cr107_missing_rate_warns_no_block() {
+    let cases = [
+        ("cr107_norate_m", Some(1500), None),
+        ("cr107_norate_p", None, Some(9_000_000)),
+        ("cr107_norate_pm", None, None),
+    ];
+    for (name, premium, mcx) in cases {
+        let Some((db, issuer, t)) = seeded(name, ALLOTTED + 101).await else {
+            return;
+        };
         set_rates(&db, t, premium, mcx).await;
         let f = facts(&db, &[t]).await;
         assert_eq!(f.allotment.as_ref().unwrap().amount, None);
         assert_eq!(f.allotment.as_ref().unwrap().qty, Qty::from_e4(300_000));
-        assert_eq!(checks(&db, &[t]).await, Ok(None));
-        assert_eq!(evaluate_body(&[t], f), Ok(None));
+        let want = DoWarning::without_allotted(RATE_MISSING, Money::from_paise(ALLOTTED + 101));
+        assert_eq!(checks(&db, &[t]).await, Ok(Some(want)), "{name}");
+        assert_eq!(evaluate_body(&[t], f), Ok(Some(want)), "{name}");
+        let svc: Arc<dyn DoService> = Arc::new(PgDoService::new(
+            db.pool.clone(),
+            Arc::new(PgTestDb(db.pool.clone())),
+            Arc::new(EventLedger::default()),
+            Arc::new(FakeAsks),
+            Arc::new(FixedClock),
+            Arc::new(FakeSettings::new(Some(issuer))),
+        ));
+        assert_eq!(svc.checks(&body(&[t])).await, Ok(Some(want)), "{name}");
+        let r = svc
+            .pack(&WriteCtx::new(Source::Ui, "ui"), body(&[t]))
+            .await
+            .unwrap();
+        assert_eq!(r.version, Version::INITIAL, "{name}");
+        assert_eq!(db.counts().await, (1, 1, 1), "{name}");
+        db.drop_schema().await;
     }
-    db.drop_schema().await;
 }
 
 /// A different invoice bar weight still blocks (rule 7 matches bars by `bar_no` and weight, so

@@ -1,5 +1,6 @@
 /** The one error union for the DO screen, and the wrapper every client call goes through. */
 import type { DocFileResult, DoWriteResult, Id, Problem } from "./port";
+import { parseWarning, type DoWarningView } from "./warning";
 
 export type DoError =
   | { kind: "PROBLEM"; status: number; code: Problem["code"]; detail?: string; trace_id: string }
@@ -9,7 +10,8 @@ export type DoError =
 
 export type Outcome<T> = { ok: true; value: T } | { ok: false; error: DoError };
 
-export type WriteDone = { kind: "SAVED"; id: Id; version: number } | { kind: "IN_PROGRESS" };
+/** `warning` is the answer's optional non-blocking DO check warning (CR-087, CR-107), or null. */
+export type WriteDone = { kind: "SAVED"; id: Id; version: number; warning: DoWarningView | null } | { kind: "IN_PROGRESS" };
 
 type Obj = Record<string, unknown>;
 
@@ -48,7 +50,9 @@ function readWrite(answer: Obj): WriteDone | null {
   if (answer.status === 202) return data.state === "IN_PROGRESS" ? { kind: "IN_PROGRESS" } : null;
   if (answer.status !== 200 && answer.status !== 201) return null;
   if (!isId(data.id) || !Number.isInteger(data.version) || (data.version as number) < 1) return null;
-  return { kind: "SAVED", id: data.id, version: data.version as number };
+  const warning = data.warning === undefined ? null : parseWarning(data.warning);
+  if (data.warning !== undefined && warning === null) return null;
+  return { kind: "SAVED", id: data.id, version: data.version as number, warning };
 }
 
 export function callWrite(run: () => Promise<DoWriteResult>): Promise<Outcome<WriteDone>> {
