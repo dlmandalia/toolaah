@@ -6,8 +6,20 @@
 //! 04-lld/00-claim-state §3. `release_own` (CR-040, A27) is core-bin's shutdown call: one batched,
 //! owner-checked store call that sets `lease_until = now` on the IN_PROGRESS claims whose key and
 //! current `attempt_id` match, so a take-over can run at once. [`MemStore`] applies each operation atomically under one lock, with the
-//! same compare-and-swap rules as the LLD SQL; the Postgres binding is later wiring
-//! (evidence/U1.4/defects.md). Time comes only from the caller's `t0` and the injected `Clock`.
+//! same compare-and-swap rules as the LLD SQL. Time comes only from the caller's `t0` and the
+//! injected `Clock`.
+//!
+//! # REST claims on Postgres (CR-108; ADR-028; contracts/sql/0223)
+//! `PgClaimStore` (feature `postgres`) is the [`ClaimStore`] on `idempotency_key`, one store per
+//! route (core-bin uses `REST_ROUTE`, `/v1`). The claim is `INSERT ... ON CONFLICT DO NOTHING` in
+//! its own short txn; `finish` writes DONE through the caller's `Tx`, so DONE commits or rolls back
+//! with the business write. The table has no lease or attempt columns: a `CLAIMED` row is stale
+//! once `created_at + LEASE < now()` (DB time; take-over and `release_own` reset `created_at`),
+//! `attempt_id` is always 1, and the fence is the `state = 'CLAIMED'` predicate on the DONE update.
+//! `expired` is empty and `fail` writes nothing, so the sweep never touches REST claims; a stale row
+//! is taken over by `cas_takeover` on the client's retry. [`IdemService::claim_request`] stores and
+//! compares the request hash; the port's `claim` stores none. `msg_claim` (`/wa/*`) is unchanged and
+//! has no Postgres store yet.
 //!
 //! # Constants (04-lld/00-claim-state §1, §2; sql/0011)
 //! | name | value | meaning |
@@ -35,9 +47,13 @@
 
 use std::time::Duration;
 
+#[cfg(feature = "postgres")]
+mod pg;
 mod service;
 mod store;
 
+#[cfg(feature = "postgres")]
+pub use pg::{PgClaimStore, REST_ROUTE};
 pub use service::IdemService;
 pub use store::{ClaimRow, ClaimState, ClaimStore, Key, MemStore, StoreError};
 

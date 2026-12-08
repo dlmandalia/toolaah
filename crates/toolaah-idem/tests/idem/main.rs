@@ -1,6 +1,8 @@
 //! U1.4 (M03): `Idem` claim, finish, CAS take-over, sweep, `dup_key` and `release_own` (A27) against
 //! the in-memory store (04-lld/00-claim-state.md §1-§3; 04-lld/02-w2-core-bin §1 A27; 03-hld-modules §2 M03).
+//! `cr108`: `claim_request` and `finish` passing the caller's `Tx` (CR-108; ADR-028).
 
+mod cr108;
 mod support;
 
 mod idem_m03 {
@@ -34,6 +36,7 @@ mod idem_m03 {
             attempt_id: attempts,
             attempts,
             lease_until: at(LEASE),
+            request_hash: None,
             result,
         }
     }
@@ -497,7 +500,7 @@ mod idem_m03 {
             .unwrap();
         assert_eq!(f.store.snapshot(), before);
         let keys = [("d", 1), ("a", 1), ("x", 3)].map(|(k, a)| (Key::from(k).unwrap(), a));
-        assert_eq!(f.store.release_own(&keys, f.clock_now()).unwrap(), 0);
+        assert_eq!(f.store.release_own(&keys, f.clock_now()).await.unwrap(), 0);
         assert_eq!(f.store.snapshot(), before);
     }
 
@@ -524,7 +527,7 @@ mod idem_m03 {
         assert_eq!(f.store.snapshot().len(), 2, "unknown key not inserted");
         // The store reports one row released for the same batch (rows affected).
         let keys = batch.map(|(k, a)| (Key::from(k).unwrap(), a));
-        assert_eq!(f.store.release_own(&keys, now).unwrap(), 1);
+        assert_eq!(f.store.release_own(&keys, now).await.unwrap(), 1);
     }
 
     /// A27 (e): empty `pairs` is `Ok(())` with no store call.
@@ -604,13 +607,13 @@ mod idem_m03 {
         f.svc.claim("k", f.clock_now()).await.unwrap();
         f.clock.advance(secs(5));
         let keys = [(Key::from("k").unwrap(), 1)];
-        assert_eq!(f.store.release_own(&keys, f.clock_now()).unwrap(), 1);
+        assert_eq!(f.store.release_own(&keys, f.clock_now()).await.unwrap(), 1);
         let once = f.store.snapshot();
-        f.store.release_own(&keys, f.clock_now()).unwrap();
+        f.store.release_own(&keys, f.clock_now()).await.unwrap();
         assert_eq!(f.store.snapshot(), once);
         // A repeated pair still counts the row once (rows affected).
         let twice = [keys[0], keys[0]];
-        assert_eq!(f.store.release_own(&twice, f.clock_now()).unwrap(), 1);
+        assert_eq!(f.store.release_own(&twice, f.clock_now()).await.unwrap(), 1);
         f.svc
             .release_own(&pairs(&[("k", 1), ("k", 1)]))
             .await

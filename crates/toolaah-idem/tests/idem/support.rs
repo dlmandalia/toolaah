@@ -6,8 +6,9 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Duration;
 
+use async_trait::async_trait;
 use toolaah_idem::idem::{ClaimRow, ClaimStore, IdemService, Key, MemStore, StoreError};
-use toolaah_ports::{Clock, IstDate, Mono, StoredResult, UtcTime};
+use toolaah_ports::{Clock, IstDate, Mono, StoredResult, Tx, UtcTime};
 
 /// Test clock moved only by `advance`, standing in for `toolaah_clock::FakeClock`, which this crate
 /// cannot name: `toolaah-clock` is not one of its dependencies (evidence/U1.4/defects.md D1).
@@ -79,36 +80,52 @@ impl CountingStore {
     }
 }
 
+#[async_trait]
 impl ClaimStore for CountingStore {
-    fn insert_or_read(&self, key: &Key, lease_until: Mono) -> Result<ClaimRow, StoreError> {
-        self.inner.insert_or_read(key, lease_until)
+    async fn insert_or_read(
+        &self,
+        key: &Key,
+        lease_until: Mono,
+        request_hash: Option<&[u8; 32]>,
+    ) -> Result<ClaimRow, StoreError> {
+        self.inner
+            .insert_or_read(key, lease_until, request_hash)
+            .await
     }
 
-    fn take_over(
+    async fn take_over(
         &self,
         key: &Key,
         now: Mono,
         lease_until: Mono,
         count_attempt: bool,
     ) -> Result<Option<i32>, StoreError> {
-        self.inner.take_over(key, now, lease_until, count_attempt)
+        self.inner
+            .take_over(key, now, lease_until, count_attempt)
+            .await
     }
 
-    fn finish(&self, key: &Key, attempt_id: i32, result: StoredResult) -> Result<bool, StoreError> {
-        self.inner.finish(key, attempt_id, result)
+    async fn finish(
+        &self,
+        tx: &mut Box<dyn Tx>,
+        key: &Key,
+        attempt_id: i32,
+        result: StoredResult,
+    ) -> Result<bool, StoreError> {
+        self.inner.finish(tx, key, attempt_id, result).await
     }
 
-    fn expired(&self, now: Mono) -> Result<Vec<ClaimRow>, StoreError> {
-        self.inner.expired(now)
+    async fn expired(&self, now: Mono) -> Result<Vec<ClaimRow>, StoreError> {
+        self.inner.expired(now).await
     }
 
-    fn fail(&self, key: &Key, now: Mono, note: StoredResult) -> Result<bool, StoreError> {
-        self.inner.fail(key, now, note)
+    async fn fail(&self, key: &Key, now: Mono, note: StoredResult) -> Result<bool, StoreError> {
+        self.inner.fail(key, now, note).await
     }
 
-    fn release_own(&self, pairs: &[(Key, i32)], now: Mono) -> Result<u64, StoreError> {
+    async fn release_own(&self, pairs: &[(Key, i32)], now: Mono) -> Result<u64, StoreError> {
         self.release_calls.fetch_add(1, Ordering::SeqCst);
-        self.inner.release_own(pairs, now)
+        self.inner.release_own(pairs, now).await
     }
 }
 
