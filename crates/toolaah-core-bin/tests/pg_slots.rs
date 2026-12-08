@@ -3,8 +3,8 @@
 //! `DoService` and `DeliveryService` (the last two given the `Deps.units` snapshot `app::start`
 //! loads), and wiring opens no connection. The handle is a lazy `PgDb` on an unreachable URL, so
 //! any connect at wire time would show as an open pool connection.
-//! `VaultDelivery` and `TradeService` stay unset (evidence/U2.00q/remaining.md). No test database
-//! is needed.
+//! CR-108: `Idem` (`PgClaimStore`) and `TradeService` are set too. `VaultDelivery` and `Pricing`
+//! stay unset (evidence/U2.00q/remaining.md). No test database is needed.
 
 mod common;
 
@@ -64,11 +64,11 @@ async fn pg_slots_set_with_no_io() {
         "VaultDelivery: no MailTransport"
     );
     assert!(
-        p.trade_service.is_none(),
-        "TradeService: no Postgres ClaimStore"
+        p.trade_service.is_some(),
+        "TradeService: PgTradeService over the Postgres Idem (CR-108)"
     );
     assert!(p.pricing.is_none(), "Pricing: no M07 impl");
-    assert!(p.idem.is_none(), "Idem: never the in-memory MemStore");
+    assert!(p.idem.is_some(), "Idem: IdemService over PgClaimStore (CR-108)");
     assert!(
         p.units.is_none(),
         "Units: the snapshot goes only to AllocService and DeliveryService"

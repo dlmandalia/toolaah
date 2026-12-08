@@ -87,6 +87,7 @@ const SQL: &[&str] = &[
     "0020_outbox_holding_lock.sql",
     "0202_party_contact.sql",
     "0203_outbox_gate.sql",
+    "0223_idempotency_key.sql",
 ];
 
 /// The app through `PgConnector` on a fresh schema; only the api mocks (`Read`, `Settings`) are
@@ -199,8 +200,8 @@ async fn pg_boot() {
     assert!(p.alloc_service.is_some(), "AllocService");
     assert!(p.do_service.is_some(), "DoService");
     assert!(p.delivery_service.is_some(), "DeliveryService");
+    assert!(p.trade_service.is_some(), "TradeService (CR-108)");
     for (name, set) in [
-        ("TradeService", p.trade_service.is_some()),
         ("Pricing", p.pricing.is_some()),
         ("VaultDelivery", p.vault_delivery.is_some()),
     ] {

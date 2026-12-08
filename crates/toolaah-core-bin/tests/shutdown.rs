@@ -10,15 +10,15 @@ use std::future::pending;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
+use async_trait::async_trait;
 use common::*;
 use sqlx::{Connection, Row};
 use tokio::net::TcpStream;
-use tokio::runtime::Handle;
 use tokio::sync::oneshot;
 use toolaah_core_bin::app::{self, Http};
 use toolaah_core_bin::state::StateBuilder;
 use toolaah_idem::idem::{ClaimRow, ClaimStore, IdemService, Key, StoreError};
-use toolaah_ports::{Error, ErrorCode, Idem, MockIdem, Mono, StoredResult};
+use toolaah_ports::{Error, ErrorCode, Idem, MockIdem, Mono, StoredResult, Tx};
 
 /// A mock `Idem` whose `release_own` logs "release" and records the pairs.
 fn idem(log: &Log, pairs: &Arc<Mutex<Vec<(String, i32)>>>) -> MockIdem {
@@ -157,8 +157,9 @@ async fn shutdown_caps() {
 }
 
 /// `ClaimStore` on Postgres for `release_own` only: the A27 statement of 04-lld/02-w2-core-bin §1
-/// in its own txn with `lock_timeout 1 s`. toolaah-idem has no Postgres store on `main` yet
-/// (evidence/U2.01/defects.md), so the fence test binds `IdemService` to this one.
+/// in its own txn with `lock_timeout 1 s`. toolaah-idem's Postgres store (CR-108) is on
+/// `idempotency_key`, not `msg_claim` (evidence/U2.01/defects.md), so the fence test binds
+/// `IdemService` to this one.
 struct PgReleaseStore {
     db: TestDb,
 }
@@ -194,26 +195,44 @@ fn unused() -> StoreError {
     )))
 }
 
+#[async_trait]
 impl ClaimStore for PgReleaseStore {
-    fn insert_or_read(&self, _: &Key, _: Mono) -> Result<ClaimRow, StoreError> {
+    async fn insert_or_read(
+        &self,
+        _: &Key,
+        _: Mono,
+        _: Option<&[u8; 32]>,
+    ) -> Result<ClaimRow, StoreError> {
         Err(unused())
     }
-    fn take_over(&self, _: &Key, _: Mono, _: Mono, _: bool) -> Result<Option<i32>, StoreError> {
+    async fn take_over(
+        &self,
+        _: &Key,
+        _: Mono,
+        _: Mono,
+        _: bool,
+    ) -> Result<Option<i32>, StoreError> {
         Err(unused())
     }
-    fn finish(&self, _: &Key, _: i32, _: StoredResult) -> Result<bool, StoreError> {
+    async fn finish(
+        &self,
+        _: &mut Box<dyn Tx>,
+        _: &Key,
+        _: i32,
+        _: StoredResult,
+    ) -> Result<bool, StoreError> {
         Err(unused())
     }
-    fn expired(&self, _: Mono) -> Result<Vec<ClaimRow>, StoreError> {
+    async fn expired(&self, _: Mono) -> Result<Vec<ClaimRow>, StoreError> {
         Err(unused())
     }
-    fn fail(&self, _: &Key, _: Mono, _: StoredResult) -> Result<bool, StoreError> {
+    async fn fail(&self, _: &Key, _: Mono, _: StoredResult) -> Result<bool, StoreError> {
         Err(unused())
     }
-    fn release_own(&self, pairs: &[(Key, i32)], _now: Mono) -> Result<u64, StoreError> {
-        tokio::task::block_in_place(|| Handle::current().block_on(self.release(pairs))).map_err(
-            |e| StoreError::Other(Box::new(Error::new(ErrorCode::Internal, e.to_string()))),
-        )
+    async fn release_own(&self, pairs: &[(Key, i32)], _now: Mono) -> Result<u64, StoreError> {
+        self.release(pairs).await.map_err(|e| {
+            StoreError::Other(Box::new(Error::new(ErrorCode::Internal, e.to_string())))
+        })
     }
 }
 

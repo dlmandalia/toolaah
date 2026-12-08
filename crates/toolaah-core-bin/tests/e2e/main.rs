@@ -264,7 +264,8 @@ async fn e2e_boot_flow() {
     )
     .await;
     let silver = id(&mut c, "SELECT id FROM commodity WHERE code = 'silver'").await;
-    // Trades: `TradeService` is unset (no Postgres ClaimStore), so they cannot come over HTTP.
+    // Trades: `/trades*` still answer 3004 (no api trade_reader / trade_events seams; `TradeService`
+    // is set since CR-108), so they cannot come over HTTP.
     let trade = |side: &str, party: i64, serial: i32, qty: i64| {
         format!(
             "INSERT INTO trade (side, trade_type, pricing_type, counterparty_id, commodity_id, qty, \
