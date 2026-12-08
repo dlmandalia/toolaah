@@ -1180,25 +1180,36 @@ impl DocRef {
     }
 }
 
-/// A non-blocking DO check warning (paths/do.yaml `POST /dos` 201 `warning`; CR-087).
+/// A non-blocking DO check warning (paths/do.yaml `POST /dos` 201 `warning`; CR-087, CR-107).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[non_exhaustive]
 pub struct DoWarning {
-    /// Stable warning name, e.g. `invoice_amount_mismatch` (paths/do.yaml `warning.name`).
+    /// Stable warning name, `invoice_amount_mismatch` or `rate_missing` (paths/do.yaml
+    /// `warning.name`).
     pub name: &'static str,
     /// Invoice net (paths/do.yaml `warning.invoice_net_paise`).
     pub invoice_net: Money,
-    /// Allotted amount (paths/do.yaml `warning.allotted_paise`).
-    pub allotted: Money,
+    /// Allotted amount (paths/do.yaml `warning.allotted_paise`); `None` exactly when the name is
+    /// `rate_missing`, because the amount is not computed without every rate (CR-107).
+    pub allotted: Option<Money>,
 }
 
 impl DoWarning {
-    /// Builds a DO warning (paths/do.yaml).
+    /// Builds a DO warning with a known allotted amount (paths/do.yaml).
     pub fn new(name: &'static str, invoice_net: Money, allotted: Money) -> DoWarning {
         DoWarning {
             name,
             invoice_net,
-            allotted,
+            allotted: Some(allotted),
+        }
+    }
+
+    /// Builds a DO warning with no allotted amount, for `rate_missing` (paths/do.yaml; CR-107).
+    pub fn without_allotted(name: &'static str, invoice_net: Money) -> DoWarning {
+        DoWarning {
+            name,
+            invoice_net,
+            allotted: None,
         }
     }
 }

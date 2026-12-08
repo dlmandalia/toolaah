@@ -4,8 +4,9 @@
 //! (AT-FR-25-a). `pack` re-runs the same checks under the trade lock (CR-094), so a `BLOCKED_DO`
 //! from `pack` is answered exactly like one from `checks`. Every request error is a 422 / 1001 problem body answered before any port call,
 //! and nothing is called after a port `Err`. A `checks` warning never blocks: after a successful
-//! `pack` the 201 body gains `warning` and one stderr line is written (CR-087). The problem-body
-//! helpers here are shared with `docs.rs`. Every error in the optional `collector` and
+//! `pack` the 201 body gains `warning` and one stderr line is written (CR-087). A `rate_missing`
+//! warning has no allotted amount, so its body and line leave out `allotted_paise` (CR-107).
+//! The problem-body helpers here are shared with `docs.rs`. Every error in the optional `collector` and
 //! `authority_letter` objects (CR-086) is at path `collector` and never carries Aadhaar digits.
 #![deny(
     clippy::unwrap_used,
@@ -69,14 +70,19 @@ async fn create_do(
         (Ok(doc), Some(warning)) => {
             eprintln!("{}", warning_log_line(doc.id, &warning));
             let etag = HeaderValue::from(doc.version.get());
+            let mut warning_body = Map::new();
+            warning_body.insert("name".into(), json!(warning.name));
+            warning_body.insert(
+                "invoice_net_paise".into(),
+                json!(warning.invoice_net.paise()),
+            );
+            if let Some(allotted) = warning.allotted {
+                warning_body.insert("allotted_paise".into(), json!(allotted.paise()));
+            }
             let body = json!({
                 "id": doc.id.get(),
                 "version": doc.version.get(),
-                "warning": {
-                    "name": warning.name,
-                    "invoice_net_paise": warning.invoice_net.paise(),
-                    "allotted_paise": warning.allotted.paise(),
-                },
+                "warning": warning_body,
             });
             (StatusCode::CREATED, [(header::ETAG, etag)], Json(body)).into_response()
         }
@@ -84,16 +90,19 @@ async fn create_do(
     }
 }
 
-/// The one stderr line for a DO packed with a `checks` warning: the DO id and the two paise
-/// amounts only (CR-087).
+/// The one stderr line for a DO packed with a `checks` warning: the DO id and the paise amounts
+/// only (CR-087); `allotted_paise=` only when the allotted amount is known (CR-107).
 pub fn warning_log_line(id: DocId, warning: &DoWarning) -> String {
-    format!(
-        "toolaah-api: DO {} warning {} invoice_net_paise={} allotted_paise={}",
+    let line = format!(
+        "toolaah-api: DO {} warning {} invoice_net_paise={}",
         id.get(),
         warning.name,
-        warning.invoice_net.paise(),
-        warning.allotted.paise()
-    )
+        warning.invoice_net.paise()
+    );
+    match warning.allotted {
+        Some(allotted) => format!("{line} allotted_paise={}", allotted.paise()),
+        None => line,
+    }
 }
 
 /// The contract defines no body, so any body sent is not read.

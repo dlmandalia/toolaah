@@ -211,7 +211,7 @@ mod checks {
         AadhaarLast4, COLLECTOR_MISMATCH, DoChecks, INVOICE_AMOUNT_MISMATCH,
         INVOICE_AMOUNT_WARN_PAISE, INVOICE_BARS_MISMATCH, INVOICE_TOTALS_MISMATCH,
         INVOICE_UNLINKED, LinkedInvoice, LogisticsFirmId, MIXED_COUNTERPARTY, MIXED_ISSUER,
-        MIXED_LOGISTICS, NO_ALLOTMENT, PRICE_UNFIXED, Totals, evaluate,
+        MIXED_LOGISTICS, NO_ALLOTMENT, PRICE_UNFIXED, RATE_MISSING, Totals, evaluate,
     };
     use toolaah_ports::{DoCreate, DoService, DoWarning, DocRef, Error, ErrorCode, WriteCtx};
     use toolaah_types::{BarId, DocId, Money, Qty};
@@ -497,15 +497,26 @@ mod checks {
             .unwrap()
             .unwrap();
         assert_eq!(
-            (w.name, w.invoice_net.paise(), w.allotted.paise()),
-            (INVOICE_AMOUNT_MISMATCH, i64::MAX, i64::MIN)
+            (w.name, w.invoice_net.paise(), w.allotted.map(Money::paise)),
+            (INVOICE_AMOUNT_MISMATCH, i64::MAX, Some(i64::MIN))
         );
     }
 
     #[test]
-    fn cr087_missing_rate_gives_no_warning() {
+    fn cr107_missing_rate_warns() {
+        assert_eq!(RATE_MISSING, "rate_missing");
         for net in [0, 101, 270_045_101, -5] {
-            assert_eq!(check_both(amounts(net, None)), Ok(None), "{net}");
+            let res = check_both(amounts(net, None));
+            assert_eq!(
+                res,
+                Ok(Some(DoWarning::without_allotted(
+                    RATE_MISSING,
+                    Money::from_paise(net)
+                ))),
+                "{net}"
+            );
+            let w = res.unwrap().unwrap();
+            assert_eq!((w.name, w.allotted), (RATE_MISSING, None), "{net}");
         }
     }
 

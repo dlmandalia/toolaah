@@ -363,6 +363,53 @@ fn docs_do_cr087_warning_log_line() {
     );
 }
 
+fn rate_missing_warning() -> DoWarning {
+    DoWarning::without_allotted("rate_missing", Money::from_paise(270_045_101))
+}
+
+/// CR-107: a `rate_missing` warning has no allotted amount, so the 201 `warning` has no
+/// `allotted_paise` key.
+#[tokio::test]
+async fn docs_do_cr107_rate_missing_in_201_body() -> TestResult {
+    let mut dos = MockDoService::new();
+    dos.expect_checks()
+        .times(1)
+        .returning(|_| Ok(Some(rate_missing_warning())));
+    dos.expect_pack().times(1).returning(|_, _| Ok(doc_ref(1)));
+    dos.expect_approve().times(0);
+    let app = serve(no_file(), dos);
+
+    let reply = send(&app, "POST", "/dos", WA, &create_body()?).await?;
+
+    assert_eq!(reply.status, StatusCode::CREATED);
+    assert_eq!(reply.header(header::CONTENT_TYPE), Some("application/json"));
+    assert_eq!(reply.header(header::ETAG), Some("1"));
+    let body = reply.json()?;
+    assert_eq!(
+        body,
+        json!({
+            "id": 41,
+            "version": 1,
+            "warning": {
+                "name": "rate_missing",
+                "invoice_net_paise": 270_045_101,
+            },
+        })
+    );
+    assert!(body["warning"].get("allotted_paise").is_none(), "{body}");
+    Ok(())
+}
+
+#[test]
+fn docs_do_cr107_rate_missing_log_line() {
+    let line = r#do::warning_log_line(DocId::new(41), &rate_missing_warning());
+    assert_eq!(
+        line,
+        "toolaah-api: DO 41 warning rate_missing invoice_net_paise=270045101"
+    );
+    assert!(!line.contains("allotted_paise="), "{line}");
+}
+
 #[tokio::test]
 async fn docs_do_implements_port_against_mock_create_do() -> TestResult {
     let mut dos = MockDoService::new();

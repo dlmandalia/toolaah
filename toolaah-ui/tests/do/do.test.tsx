@@ -4,6 +4,8 @@ import { DoScreen, callFile, callWrite, parseDoView } from "../../src/screens/do
 import type { DocFileResult, DoWriteResult } from "../../src/screens/do";
 import {
   CHECK_IDS,
+  MISMATCH,
+  RATE_MISSING,
   SHA_A,
   SHA_B,
   SHA_C,
@@ -398,5 +400,111 @@ describe("parseDoView", () => {
     expect(result.view.do_id).toBe("9007199254740993");
     expect(result.view.invoice_no).toBeNull();
     expect(result.view.checks.map((c) => c.id)).toEqual([...CHECK_IDS]);
+  });
+});
+
+describe("CR-107", () => {
+  const MISMATCH_TEXT = "Invoice amount differs by ₹1.01";
+  const RATE_TEXT = "Amount not checked: rate missing";
+
+  function expectNoWarning() {
+    expect(screen.queryByText(MISMATCH_TEXT)).toBeNull();
+    expect(screen.queryByText(RATE_TEXT)).toBeNull();
+    expect(screen.queryByText(/Invoice amount differs by/)).toBeNull();
+  }
+
+  function expectNotBlocked() {
+    expect(screen.getByText("Ready").className).toBe("badge");
+    expect(screen.queryByText("Blocked")).toBeNull();
+    expect(screen.queryByText("DO blocked")).toBeNull();
+    expect(button("Approve DO").disabled).toBe(false);
+  }
+
+  for (const [label, warning, text] of [
+    ["invoice_amount_mismatch", MISMATCH, MISMATCH_TEXT],
+    ["rate_missing", RATE_MISSING, RATE_TEXT],
+  ] as const) {
+    it(`shows ${label} from the create answer, in a notice, without blocking`, async () => {
+      const client = mockClient({ create: [saved(55, 1, 201, warning)] });
+      renderDo(baseView(), client);
+      expect(button("Create DO").disabled).toBe(false);
+      fireEvent.click(button("Create DO"));
+      const notice = await screen.findByText(text);
+      expect(notice.className).toBe("notice");
+      expect(notice.getAttribute("role")).toBe("status");
+      expect(notice.closest(".panel")?.querySelector("h2")).toBeTruthy();
+      expectNotBlocked();
+    });
+
+    it(`shows ${label} from a view with do_id set straight after mount (reload or view)`, () => {
+      renderDo({ ...baseView(), do_id: 9, do_number: "77", warning });
+      expect(screen.getByText(text)).toBeTruthy();
+      expectNotBlocked();
+    });
+
+    it(`keeps Create enabled with ${label} on a view without a DO yet`, () => {
+      renderDo({ ...baseView(), warning });
+      expect(screen.getByText(text)).toBeTruthy();
+      expect(screen.getByText("Ready").className).toBe("badge");
+      expect(button("Create DO").disabled).toBe(false);
+    });
+  }
+
+  it("shows neither string after a 201 with no warning", async () => {
+    const client = mockClient({ create: [saved(55, 1)] });
+    renderDo(baseView(), client);
+    fireEvent.click(button("Create DO"));
+    await screen.findByText("DO 55 · version 1");
+    expectNoWarning();
+  });
+
+  it("shows the create answer's warning, not the view's, after a create", async () => {
+    const client = mockClient({ create: [saved(55, 1)] });
+    renderDo({ ...baseView(), warning: RATE_MISSING }, client);
+    expect(screen.getByText(RATE_TEXT)).toBeTruthy();
+    fireEvent.click(button("Create DO"));
+    await screen.findByText("DO 55 · version 1");
+    expectNoWarning();
+  });
+
+  it("shows neither string for a view with warning absent or null", () => {
+    const { unmount } = renderDo({ ...baseView(), do_id: 9, do_number: "77" });
+    expectNoWarning();
+    unmount();
+    renderDo({ ...baseView(), do_id: 9, do_number: "77", warning: null });
+    expectNoWarning();
+  });
+
+  it("formats the difference with BigInt in the app rupee format", () => {
+    renderDo({ ...baseView(), do_id: 9, warning: { ...MISMATCH, invoice_net_paise: "270045000", allotted_paise: "270295000" } });
+    expect(screen.getByText("Invoice amount differs by ₹2,500")).toBeTruthy();
+  });
+
+  it("parseDoView keeps a valid warning and returns VIEW_SHAPE for a malformed one", () => {
+    const ok = parseDoView({ ...baseView(), warning: RATE_MISSING });
+    expect(ok.ok && ok.view.warning).toEqual({ name: "rate_missing", invoice_net_paise: "270045101" });
+    const bad: [string, unknown][] = [
+      ["unknown name", { ...MISMATCH, name: "amount_off" }],
+      ["invoice_amount_mismatch without allotted_paise", { name: "invoice_amount_mismatch", invoice_net_paise: 270045101 }],
+      ["float paise", { ...RATE_MISSING, invoice_net_paise: 1.5 }],
+      ["not an object", "rate_missing"],
+    ];
+    for (const [name, warning] of bad) {
+      const result = parseDoView({ ...baseView(), warning });
+      expect(result.ok, name).toBe(false);
+      if (!result.ok) expect(result.error.kind, name).toBe("VIEW_SHAPE");
+    }
+  });
+
+  it("callWrite reads the warning and treats a malformed one as UNEXPECTED_RESPONSE", async () => {
+    const good = await callWrite(() => Promise.resolve(saved(55, 1, 201, MISMATCH)));
+    expect(good).toEqual({
+      ok: true,
+      value: { kind: "SAVED", id: 55, version: 1, warning: { ...MISMATCH, invoice_net_paise: "270045101", allotted_paise: "270045000" } },
+    });
+    const none = await callWrite(() => Promise.resolve(saved(55, 1)));
+    expect(none).toEqual({ ok: true, value: { kind: "SAVED", id: 55, version: 1, warning: null } });
+    const bad = await callWrite(() => Promise.resolve(saved(55, 1, 201, { name: "invoice_amount_mismatch", invoice_net_paise: 1 })));
+    expect(bad).toEqual({ ok: false, error: { kind: "UNEXPECTED_RESPONSE" } });
   });
 });

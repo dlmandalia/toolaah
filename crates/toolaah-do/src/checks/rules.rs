@@ -28,6 +28,9 @@ pub const COLLECTOR_MISMATCH: &str = "collector_mismatch";
 /// Non-blocking warning: invoice net and allotted amount differ by more than
 /// [`INVOICE_AMOUNT_WARN_PAISE`] (CR-087).
 pub const INVOICE_AMOUNT_MISMATCH: &str = "invoice_amount_mismatch";
+/// Non-blocking warning: an allotted trade has no rate, so the amount is not checked; no rate is
+/// invented and no partial sum is used (CR-107).
+pub const RATE_MISSING: &str = "rate_missing";
 /// A difference above this many paise warns; exactly this many does not (CR-087).
 pub const INVOICE_AMOUNT_WARN_PAISE: u64 = 100;
 
@@ -56,7 +59,7 @@ const CHECKS: [(&str, Check); 9] = [
 /// Runs the DO checks on `facts` for `body`; pure and sync. `VALIDATION` for a bad request,
 /// `NOT_FOUND` for a trade the facts lack, `INTERNAL` for a malformed facts set, and `BLOCKED_DO`
 /// with one field on the first failing check. When every check passes, `Some` carries the
-/// non-blocking [`INVOICE_AMOUNT_MISMATCH`] warning.
+/// non-blocking [`INVOICE_AMOUNT_MISMATCH`] or [`RATE_MISSING`] warning.
 pub fn evaluate(body: &DoCreate, facts: &DoFacts) -> Result<Option<DoWarning>, Error> {
     validate(body)?;
     let ordered = Ordered {
@@ -76,11 +79,14 @@ pub fn evaluate(body: &DoCreate, facts: &DoFacts) -> Result<Option<DoWarning>, E
     Ok(amount_warning(facts))
 }
 
-/// The warning when the allotted amount is known and differs from the invoice net by more than
-/// [`INVOICE_AMOUNT_WARN_PAISE`].
+/// [`RATE_MISSING`] when the allotted amount is unknown (CR-107); otherwise the warning when it
+/// differs from the invoice net by more than [`INVOICE_AMOUNT_WARN_PAISE`].
 fn amount_warning(facts: &DoFacts) -> Option<DoWarning> {
-    let allotted = facts.allotment.as_ref()?.amount?;
+    let allotment = facts.allotment.as_ref()?;
     let net = facts.invoice.as_ref()?.totals.amount;
+    let Some(allotted) = allotment.amount else {
+        return Some(DoWarning::without_allotted(RATE_MISSING, net));
+    };
     (net.paise().abs_diff(allotted.paise()) > INVOICE_AMOUNT_WARN_PAISE)
         .then(|| DoWarning::new(INVOICE_AMOUNT_MISMATCH, net, allotted))
 }

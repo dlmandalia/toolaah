@@ -78,16 +78,18 @@
                 warning:
                   type: object
                   description: Non-blocking DO check warning (CR-087); absent when there is none.
-                  required: [name, invoice_net_paise, allotted_paise]
+                  required: [name, invoice_net_paise]
                   properties:
                     name:
                       type: string
+                      description: invoice_amount_mismatch (CR-087) or rate_missing (CR-107).
                     invoice_net_paise:
                       type: integer
                       format: int64
                     allotted_paise:
                       type: integer
                       format: int64
+                      description: Absent for rate_missing (CR-107).
       '200':
         description: Replay of the same Idempotency-Key after DONE; the stored first body.
         headers:
@@ -111,16 +113,18 @@
                 warning:
                   type: object
                   description: Non-blocking DO check warning (CR-087); absent when there is none.
-                  required: [name, invoice_net_paise, allotted_paise]
+                  required: [name, invoice_net_paise]
                   properties:
                     name:
                       type: string
+                      description: invoice_amount_mismatch (CR-087) or rate_missing (CR-107).
                     invoice_net_paise:
                       type: integer
                       format: int64
                     allotted_paise:
                       type: integer
                       format: int64
+                      description: Absent for rate_missing (CR-107).
       '202':
         $ref: '../core-v1.yaml#/components/responses/InProgress'
       '401':
