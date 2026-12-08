@@ -1,0 +1,242 @@
+#!/usr/bin/env python3
+"""The local hidden-gate: run the toolaah-holdout tests against a worktree, fail closed.
+
+Usage:
+  hidden-gate <worktree> <job-id>
+
+Reads $HOME/.config/toolaah/hidden-gate.conf (`key_file`, `local_dir`). With a
+mode-0600 `key_file` it shallow-clones the holdout repo (config.json
+`toolaah.holdout_repo`) into a scratch dir under $HOME/.toolaah-factory/hidden-gate/
+and deletes it on exit; when the clone fails or there is no key, it uses
+`local_dir` read-only. It runs every manifest's `runner` from the holdout root
+with TOOLAAH_PRODUCT_DIR=<worktree>, writes JUnit to a temp dir under $TMPDIR and
+prints only `hidden-gate: <id> / <FR> / PASS|FAIL` lines plus a summary. Runner
+output is discarded; config values and holdout paths are never printed.
+Exit 0 only when at least one test ran and all passed. Operator note:
+factory/hidden-gate.md.
+"""
+
+import json
+import os
+import shlex
+import shutil
+import stat
+import subprocess
+import sys
+import tempfile
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[2]
+FACTORY = REPO / "factory"
+CONF = Path.home() / ".config" / "toolaah" / "hidden-gate.conf"
+SCRATCH_ROOT = Path.home() / ".toolaah-factory" / "hidden-gate"
+
+
+def err(msg):
+    print(f"hidden-gate: {msg}", file=sys.stderr)
+
+
+def read_conf():
+    """key=value lines; None when the file is missing or unreadable."""
+    try:
+        text = CONF.read_text()
+    except (OSError, UnicodeDecodeError):
+        return None
+    conf = {}
+    for line in text.splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, value = line.split("=", 1)
+        if key.strip() in ("key_file", "local_dir") and value.strip():
+            conf[key.strip()] = value.strip()
+    return conf
+
+
+def clone(key_file, scratch):
+    """Shallow clone of holdout main into scratch/holdout; the path on success, else None."""
+    repo = json.loads((FACTORY / "config.json").read_text())["toolaah"]["holdout_repo"]
+    dest = scratch / "holdout"
+    env = os.environ.copy()
+    env["GIT_SSH_COMMAND"] = f"ssh -i {shlex.quote(str(key_file))} -o IdentitiesOnly=yes -o BatchMode=yes"
+    env["GIT_TERMINAL_PROMPT"] = "0"
+    res = subprocess.run(
+        ["git", "clone", "--quiet", "--depth", "1", "--branch", "main", f"git@github.com:{repo}.git", str(dest)],
+        stdin=subprocess.DEVNULL, capture_output=True, env=env,
+    )
+    return dest if res.returncode == 0 else None
+
+
+def source(conf, scratch):
+    """(name, holdout root) or None. A bad key_file is red with no fallback."""
+    key = conf.get("key_file")
+    if key:
+        path = Path(key).expanduser()
+        if not path.is_file():
+            err("key_file is set but the file does not exist")
+            return None
+        if stat.S_IMODE(path.stat().st_mode) != 0o600:
+            err("key_file must have mode 0600 (chmod 600)")
+            return None
+        root = clone(path, scratch)
+        if root:
+            return "repo", root
+        err("holdout clone with key_file failed; trying local_dir")
+    local = conf.get("local_dir")
+    if local:
+        root = Path(local).expanduser()
+        if (root / "manifest").is_dir():
+            return "local-dir", root
+        err("local_dir is not a directory with manifest/")
+    err("no holdout source: neither key_file nor local_dir is usable")
+    return None
+
+
+def job_issue(job_id):
+    """The job's GitHub issue from the main checkout's job record, if there is one."""
+    if not job_id or job_id in (".", "..") or "/" in job_id or os.sep in job_id:
+        return None
+    try:
+        return json.loads((FACTORY / "jobs" / job_id / "job.json").read_text()).get("issue")
+    except FileNotFoundError:
+        return None
+
+
+def is_this_job(manifest, job_id, issue):
+    if manifest.get("job") == job_id:
+        return True
+    return issue is not None and manifest.get("issue") is not None and str(manifest["issue"]) == str(issue)
+
+
+def run_manifest(manifest, root, worktree):
+    """None when the runner exited 0, else the JUnit failure message."""
+    runner = manifest.get("runner")
+    requires = manifest.get("requires", [])
+    extra = manifest.get("env", {})
+    if not isinstance(requires, list) or not all(isinstance(r, str) for r in requires):
+        return "bad manifest"
+    if not isinstance(extra, dict) or not all(isinstance(k, str) and isinstance(v, str) for k, v in extra.items()):
+        return "bad manifest"
+    if not isinstance(runner, str) or not runner.strip():
+        return "runner missing"
+    for name in requires:
+        if not shutil.which(name):
+            return f"requires missing: {name}"
+    env = os.environ.copy()
+    env.update(extra)
+    env["TOOLAAH_PRODUCT_DIR"] = str(worktree)
+    res = subprocess.run(
+        ["bash", "-c", runner], cwd=root, env=env,
+        stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+    )
+    return None if res.returncode == 0 else f"runner exit {res.returncode}"
+
+
+def evaluate(path, root, worktree, job_id, issue):
+    """(rows, mine) for one manifest file; rows are (id, FR, failure message or None)."""
+    try:
+        manifest = json.loads(path.read_text())
+    except (OSError, UnicodeDecodeError, ValueError):
+        manifest = None
+    if not isinstance(manifest, dict):
+        return [(path.stem, "-", "bad manifest")], False
+    mine = is_this_job(manifest, job_id, issue)
+    tests = manifest.get("tests")
+    if not isinstance(tests, dict) or not tests:
+        return [(path.stem, "-", "bad manifest")], mine
+    failure = run_manifest(manifest, root, worktree)
+    return [(str(tid), str(fr), failure) for tid, fr in tests.items()], mine
+
+
+def write_junit(junit, stem, rows):
+    suite = ET.Element("testsuite", name=stem, tests=str(len(rows)),
+                       failures=str(sum(1 for r in rows if r[2])))
+    for tid, fr, failure in rows:
+        case = ET.SubElement(suite, "testcase", name=tid, classname=fr)
+        if failure:
+            ET.SubElement(case, "failure", message=failure)
+    ET.ElementTree(suite).write(junit / f"{stem}.xml", encoding="utf-8", xml_declaration=True)
+
+
+def junit_ok(junit, stems):
+    for stem in stems:
+        try:
+            cases = list(ET.parse(junit / f"{stem}.xml").getroot().iter("testcase"))
+        except (OSError, ET.ParseError):
+            cases = []
+        if not cases:
+            err(f"JUnit missing or empty for manifest {stem}")
+            return False
+    return True
+
+
+def inside(path, parent):
+    return path.resolve().is_relative_to(parent.resolve())
+
+
+def gate(worktree, job_id):
+    conf = read_conf()
+    if conf is None:
+        err("hidden-gate.conf is missing or unreadable (see factory/hidden-gate.md)")
+        return 1
+    if not conf:
+        err("hidden-gate.conf sets neither key_file nor local_dir")
+        return 1
+    tmp_root = Path(os.environ.get("TMPDIR") or tempfile.gettempdir())
+    scratch = None
+    try:
+        if conf.get("key_file"):
+            SCRATCH_ROOT.mkdir(parents=True, exist_ok=True)
+            scratch = Path(tempfile.mkdtemp(dir=SCRATCH_ROOT))
+            if inside(scratch, worktree) or inside(scratch, tmp_root):
+                err("scratch dir would sit inside the worktree or TMPDIR")
+                return 1
+        picked = source(conf, scratch)
+        if picked is None:
+            return 1
+        name, root = picked
+        manifests = sorted((root / "manifest").glob("*.json"))
+        if not manifests:
+            err("holdout has no manifests; treating it as missing")
+            return 1
+        tmp_root.mkdir(parents=True, exist_ok=True)
+        junit = Path(tempfile.mkdtemp(prefix="hidden-gate-junit-", dir=tmp_root))
+        if inside(junit, worktree):
+            shutil.rmtree(junit, ignore_errors=True)
+            err("JUnit dir would sit inside the worktree; set TMPDIR outside it")
+            return 1
+        issue = job_issue(job_id)
+        rows, any_mine = [], False
+        for path in manifests:
+            mrows, mine = evaluate(path, root, worktree, job_id, issue)
+            any_mine = any_mine or mine
+            write_junit(junit, path.stem, mrows)
+            rows.extend(mrows)
+        ok = junit_ok(junit, [p.stem for p in manifests])
+    finally:
+        if scratch is not None:
+            shutil.rmtree(scratch, ignore_errors=True)
+    failed = sum(1 for r in rows if r[2])
+    for tid, fr, failure in rows:
+        print(f"hidden-gate: {tid} / {fr} / {'FAIL' if failure else 'PASS'}")
+    if not any_mine:
+        print(f"hidden-gate: N/A no holdout tests for {job_id}")
+    print(f"hidden-gate: source={name}")
+    print(f"hidden-gate: junit={junit}")
+    if ok and rows and not failed:
+        print(f"hidden-gate: PASS ({len(rows)} tests)")
+        return 0
+    print(f"hidden-gate: FAIL ({failed} failed of {len(rows)})")
+    return 1
+
+
+def main(argv):
+    if len(argv) != 2 or not Path(argv[0]).is_dir():
+        print(__doc__.split("\n\n")[1], file=sys.stderr)
+        sys.exit(2)
+    sys.exit(gate(Path(argv[0]).resolve(), argv[1]))
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

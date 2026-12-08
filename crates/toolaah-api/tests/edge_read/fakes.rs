@@ -14,7 +14,7 @@ use axum::body::{Body, to_bytes};
 use axum::http::{HeaderMap, Request, StatusCode};
 use serde_json::Value;
 use tokio::sync::Semaphore;
-use toolaah_api::edge::AppState;
+use toolaah_api::edge::{AppState, SourceAuth, with_source_auth};
 use toolaah_api::router::router;
 use toolaah_ports::{
     Clock, Db, Error, IstDate, MockRead, MockSettings, Mono, Page, PageReq, Read, Setting,
@@ -184,7 +184,19 @@ impl Settings for GatedSettings {
     }
 }
 
-/// The router over the given ports and a fresh fake clock.
+/// The bridge bearer the injected `SourceAuth` accepts (CR-093).
+pub const BRIDGE_BEARER: &str = "Bearer bridge-secret";
+
+/// Accepts only the token in [`BRIDGE_BEARER`].
+struct Bridge;
+
+impl SourceAuth for Bridge {
+    fn verify(&self, token: &str) -> bool {
+        token == "bridge-secret"
+    }
+}
+
+/// The router over the given ports and a fresh fake clock, with the test `SourceAuth` injected.
 pub fn app(
     read: impl Read + 'static,
     settings: impl Settings + 'static,
@@ -197,7 +209,7 @@ pub fn app(
         Arc::new(db),
         Arc::new(clock.clone()),
     );
-    (router(state), clock)
+    (with_source_auth(router(state), Arc::new(Bridge)), clock)
 }
 
 /// A page with these items and cursor.

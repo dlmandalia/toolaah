@@ -8,10 +8,20 @@
 //! `None`; `with_<slot>` sets one. A router whose slots are not all set answers every route with
 //! `unset_slot` (503 `BUSY` 3004 with `retry_after_ms`); with `bridge_auth` unset, `/wa/*` and
 //! `/asks/*` answer `no_bridge_auth` (401 `UNAUTHORIZED` 1005) first (see `router`).
+//!
+//! CR-093 (ADR-029 S-02): `wrap` ends with a source-trust layer inside the body cap. A request with
+//! an `X-Source: wa` header needs `Authorization: Bearer <token>` that the injected [`SourceAuth`]
+//! accepts, else 401 `UNAUTHORIZED` 1005 before any route or port runs. The app injects the verifier
+//! with [`with_source_auth`] as a request extension; without one every `wa` request fails closed
+//! with 401. Other `X-Source` values pass untouched, and `/wa/*` and `/asks/*` keep their own bearer
+//! check. The same layer answers [`forbidden`] (403) to any non-`GET`/`HEAD` on
+//! `/v1/settings/outbound_gate` or `/v1/settings/lks_jid_allowlist` (percent-decoded), so only the
+//! gated outbound routes write those keys.
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
 mod deadline;
 mod problem;
+mod source;
 
 use std::sync::Arc;
 
@@ -33,6 +43,7 @@ use tower::load_shed::LoadShedLayer;
 
 pub use deadline::{DeadlineLayer, READ_DEADLINE, SAVE_DEADLINE};
 pub use problem::Problem;
+pub use source::{SourceAuth, forbidden, with_source_auth};
 
 use crate::routes::trades::{TradeEvents, TradeReader};
 use crate::routes::wa::{BridgeAuth, WaOutboxSource};
@@ -119,7 +130,8 @@ app_state! {
 }
 
 /// Wraps `inner` in the edge layers, outermost first: shed when full, at most 64 in flight,
-/// route-class deadline, body cap. One limiter instance serves every route of `inner`.
+/// route-class deadline, body cap, source trust. One limiter instance serves every route of
+/// `inner`.
 pub fn wrap(inner: Router, clock: Arc<dyn Clock>) -> Router {
     let service = ServiceBuilder::new()
         .layer(HandleErrorLayer::new(shed))
@@ -127,6 +139,7 @@ pub fn wrap(inner: Router, clock: Arc<dyn Clock>) -> Router {
         .layer(ConcurrencyLimitLayer::new(MAX_IN_FLIGHT))
         .layer(DeadlineLayer::new(clock))
         .layer(middleware::from_fn(body_cap))
+        .layer(middleware::from_fn(source::source_trust))
         .service(inner);
     Router::new().fallback_service(service)
 }
