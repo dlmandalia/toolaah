@@ -8,7 +8,7 @@
   every manifest `runner` with `TOOLAAH_PRODUCT_DIR=<worktree>`, discards runner output, writes
   JUnit under `$TMPDIR` and prints only `id / FR / PASS|FAIL` plus the summary. It fails closed.
 - `factory/hidden-gate.md`: operator note with the `factory/checks.sh` wiring snippet.
-- `factory/test_hidden_gate.py`: 21 stdlib unit tests on synthetic fixtures, including a
+- `evidence/CR-096/test_hidden_gate.py`: 21 stdlib unit tests on synthetic fixtures, including a
   `source=repo` clone from a local bare repo (git `insteadOf`), so no network or real key is used.
 - `run.sh`, `linux.log`, `windows.log` (WSL2 started from PowerShell).
 

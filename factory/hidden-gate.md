@@ -39,6 +39,8 @@ factory/bin/hidden-gate <worktree> <job-id>
 JUnit goes to a new temp dir under `$TMPDIR` (printed as `hidden-gate: junit=<dir>`; it must sit
 outside the worktree). Runner output is discarded.
 
+Unit tests (synthetic fixtures only, no key or network): `python3 evidence/CR-096/test_hidden_gate.py -v`.
+
 ## Wiring into factory/checks.sh (human-land)
 `factory/checks.sh` is a protected path, so a person adds this after the existing steps and before
 `echo "toolaah checks passed"`:

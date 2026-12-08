@@ -13,7 +13,7 @@ import unittest
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-GATE_SRC = Path(__file__).resolve().parent / "bin" / "hidden-gate"
+GATE_SRC = Path(__file__).resolve().parents[2] / "factory" / "bin" / "hidden-gate"
 HOLDOUT_URL = "git@github.com:dlmandalia/toolaah-holdout.git"
 MARKER = "SECRET-BODY-MARKER"
 

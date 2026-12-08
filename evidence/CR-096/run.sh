@@ -4,7 +4,7 @@
 # Run: bash evidence/CR-096/run.sh <linux|windows> [worktree] 2>&1 | tee evidence/CR-096/<run>.log
 # Windows: from PowerShell, wsl -- bash -l <worktree>/evidence/CR-096/run.sh windows <worktree>
 #
-# 1. python3 factory/test_hidden_gate.py -v (synthetic fixtures built in temp dirs).
+# 1. python3 evidence/CR-096/test_hidden_gate.py -v (synthetic fixtures built in temp dirs).
 # 2. Two manual helper runs with HOME pointed at a temp dir holding a synthetic hidden-gate.conf
 #    (local_dir only) and a synthetic local holdout dir:
 #    (a) green: two manifests whose runners are `true` -> must exit 0
@@ -28,8 +28,8 @@ echo "checkout: $(git rev-parse --short HEAD) ($(git branch --show-current))"
 rc=0
 
 echo
-echo "== unit tests: python3 factory/test_hidden_gate.py -v"
-python3 factory/test_hidden_gate.py -v 2>&1 | redact
+echo "== unit tests: python3 evidence/CR-096/test_hidden_gate.py -v"
+python3 evidence/CR-096/test_hidden_gate.py -v 2>&1 | redact
 [ "${PIPESTATUS[0]}" -eq 0 ] || rc=1
 
 mkdir -p "$FAKE/home/.config/toolaah" "$FAKE/holdout/manifest" "$FAKE/wt" "$FAKE/tmp"
