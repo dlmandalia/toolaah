@@ -14,9 +14,11 @@
 //!   `MAX_PDF_OBJECTS` = 20 000 objects or any `/Size` above it, more than
 //!   `MAX_INFLATED_BYTES` = 24 MiB inflated across all streams (inclusive; `/Length`, `/DL` and
 //!   xref offsets are never the bound), a Flate chain longer than `MAX_FLATE_CHAIN` = 8, a filter
-//!   it cannot measure (anything but Flate, or one image-only filter alone) or `/Encrypt` is
-//!   `Corrupt`. The LLD gives no value: 10 MiB of input plus 24 MiB inflated fits the 48 MB M28
-//!   working set with room left for lopdf's own structures.
+//!   it cannot measure (anything but Flate, or one image-only filter alone), a Flate stream whose
+//!   PNG-predictor `/DecodeParms` ask lopdf for two rows over `MAX_PREDICTOR_BYTES` = 1 MiB
+//!   together (lopdf zero-fills them before reading any data; real rows are a few KB) or
+//!   `/Encrypt` is `Corrupt`. The LLD gives no value: 10 MiB of input plus 24 MiB inflated fits
+//!   the 48 MB M28 working set with room left for lopdf's own structures.
 //! - Exactly one header line with two labels: a bar-number label (`Bar No`, `Bar No.`,
 //!   `Bar Number`, `Bar #`) then a weight label (`Weight`, `Wt`, `Net Wt`, optionally `(kg)`),
 //!   case-insensitive. A weight label naming any unit other than kg is `Layout`.
@@ -59,6 +61,8 @@ const MAX_INFLATED_BYTES: usize = 24 * 1024 * 1024;
 const MAX_PDF_OBJECTS: usize = 20_000;
 /// Longest Flate chain measured; each stage holds its own decoder (CR-102 S-04).
 const MAX_FLATE_CHAIN: usize = 8;
+/// The two PNG-predictor rows lopdf allocates for one Flate stream, 1 MiB inclusive (CR-102 S-04).
+const MAX_PREDICTOR_BYTES: usize = 1024 * 1024;
 
 type Re = LazyLock<Result<Regex, regex::Error>>;
 

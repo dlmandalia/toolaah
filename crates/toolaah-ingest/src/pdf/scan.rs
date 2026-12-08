@@ -11,6 +11,11 @@
 //!   first body byte into a fixed buffer, every stage's output counted, until the zlib end
 //!   marker or the total passes the cap. A stage that fails with no output is retried as raw
 //!   deflate after its 2-byte header, as lopdf does. Anything else is `Corrupt`.
+//! - A Flate stream's top-level `/DecodeParms`, when it is a direct dictionary (lopdf ignores
+//!   any other value), is read as lopdf reads it: a `/Predictor` of 10..=15 makes lopdf zero-fill
+//!   two rows of `max(1, Columns) * max(1, Colors) * max(8, BitsPerComponent) / 8` bytes before
+//!   it reads any data, so two rows over `MAX_PREDICTOR_BYTES` are `Corrupt`. One of these keys
+//!   that is not a direct integer, or is given twice, counts as over the cap.
 //! - A `stream` keyword that no parsed dictionary owns is `Corrupt`, so a dictionary this scan
 //!   reads differently from lopdf cannot hide a stream.
 
@@ -20,7 +25,7 @@ use std::io::{self, Read};
 use flate2::read::{DeflateDecoder, ZlibDecoder};
 use toolaah_ports::IngestErr;
 
-use super::{MAX_FLATE_CHAIN, MAX_INFLATED_BYTES, MAX_PDF_OBJECTS};
+use super::{MAX_FLATE_CHAIN, MAX_INFLATED_BYTES, MAX_PDF_OBJECTS, MAX_PREDICTOR_BYTES};
 
 /// Runs the pre-scan; `Corrupt` when a cap is passed or a stream cannot be measured.
 pub(super) fn prescan(file: &[u8]) -> Result<(), IngestErr> {
@@ -74,6 +79,8 @@ struct Dict {
     /// Offset just past the closing `>>`.
     end: usize,
     filter: Chain,
+    /// Bytes of the two predictor rows lopdf allocates per Flate stage (saturating).
+    predictor: usize,
     n: Option<usize>,
     size: Option<usize>,
     encrypt: bool,
@@ -141,6 +148,7 @@ impl Scan<'_> {
         match dict.filter {
             Chain::Plain | Chain::Image => Ok(()),
             Chain::Unmeasurable => Err(IngestErr::Corrupt),
+            Chain::Flate(_) if dict.predictor > MAX_PREDICTOR_BYTES => Err(IngestErr::Corrupt),
             Chain::Flate(stages) => self.inflate(file.get(body..).unwrap_or_default(), stages),
         }
     }
@@ -412,11 +420,13 @@ fn read_dict(file: &[u8], start: usize, bound: usize) -> Option<Dict> {
     let mut dict = Dict {
         end: start,
         filter: Chain::Plain,
+        predictor: 0,
         n: None,
         size: None,
         encrypt: false,
     };
     let mut filter_seen = false;
+    let mut params_seen = false;
     let mut at = start;
     loop {
         at = skip_space(file, at, bound);
@@ -438,6 +448,18 @@ fn read_dict(file: &[u8], start: usize, bound: usize) -> Option<Dict> {
             let (chain, end) = read_filter(file, at, bound)?;
             dict.filter = chain;
             at = end;
+        } else if key.is(b"DecodeParms") {
+            if params_seen {
+                return None;
+            }
+            params_seen = true;
+            if file.get(at..bound)?.starts_with(b"<<") {
+                let (predictor, end) = read_params(file, at + 2, bound)?;
+                dict.predictor = predictor;
+                at = end;
+            } else {
+                at = skip_value(file, at, bound)?;
+            }
         } else if key.is(b"N") || key.is(b"Size") {
             let (value, end) = read_int(file, at, bound);
             if key.is(b"N") {
@@ -472,6 +494,105 @@ fn read_int(file: &[u8], at: usize, bound: usize) -> (Option<usize>, usize) {
         v.saturating_mul(10).saturating_add(usize::from(d - b'0'))
     });
     (Some(value), end)
+}
+
+/// One `/DecodeParms` key as lopdf's `as_i64` sees it.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+enum Param {
+    Absent,
+    Int(i64),
+    /// Not a direct integer (a reference, a real, any other value) or given twice.
+    Other,
+}
+
+/// Reads a `/DecodeParms` dictionary's top level from just after `<<`: the bytes of the two
+/// predictor rows lopdf allocates, and the offset after `>>`. `None` when it is malformed.
+fn read_params(file: &[u8], start: usize, bound: usize) -> Option<(usize, usize)> {
+    // Predictor, Columns, Colors, BitsPerComponent.
+    let mut params = [Param::Absent; 4];
+    let mut at = start;
+    loop {
+        at = skip_space(file, at, bound);
+        let rest = file.get(at..bound)?;
+        if rest.starts_with(b">>") {
+            let [predictor, columns, colors, bits] = params;
+            return Some((predictor_bytes(predictor, columns, colors, bits), at + 2));
+        }
+        if rest.first() != Some(&b'/') {
+            return None;
+        }
+        let (key, after) = read_name(file, at, bound);
+        at = skip_space(file, after, bound);
+        let slot = [
+            b"Predictor".as_slice(),
+            b"Columns",
+            b"Colors",
+            b"BitsPerComponent",
+        ]
+        .iter()
+        .position(|name| key.is(name))
+        .and_then(|k| params.get_mut(k));
+        let Some(slot) = slot else {
+            at = skip_value(file, at, bound)?;
+            continue;
+        };
+        let (value, end) = read_signed(file, at, bound);
+        *slot = match (*slot, value) {
+            (Param::Absent, Some(v)) => Param::Int(v),
+            _ => Param::Other,
+        };
+        at = match value {
+            Some(_) => end,
+            None => skip_value(file, at, bound)?,
+        };
+    }
+}
+
+/// lopdf's `decompress_predictor`: two rows of `bytes_per_pixel * columns` for a PNG predictor
+/// (10..=15), else 0. Saturating, and `usize::MAX` when a key it needs is `Other`.
+fn predictor_bytes(predictor: Param, columns: Param, colors: Param, bits: Param) -> usize {
+    match predictor {
+        Param::Int(p) if (10..=15).contains(&p) => {}
+        Param::Absent | Param::Int(_) => return 0,
+        Param::Other => return usize::MAX,
+    }
+    let value = |param: Param, default: i64, min: i64| {
+        match param {
+            Param::Absent => Some(default.max(min)),
+            Param::Int(v) => Some(v.max(min)),
+            Param::Other => None,
+        }
+        .map(|v| usize::try_from(v).unwrap_or(usize::MAX))
+    };
+    let (Some(columns), Some(colors), Some(bits)) =
+        (value(columns, 1, 1), value(colors, 1, 1), value(bits, 8, 8))
+    else {
+        return usize::MAX;
+    };
+    let bytes_per_pixel = colors.saturating_mul(bits) / 8;
+    bytes_per_pixel.saturating_mul(columns).saturating_mul(2)
+}
+
+/// A direct integer with an optional sign (saturating), and the offset after it. A reference
+/// or any other value is `None`.
+fn read_signed(file: &[u8], at: usize, bound: usize) -> (Option<i64>, usize) {
+    let end = token_end(file, at, bound);
+    let token = file.get(at..end).unwrap_or_default();
+    let (negative, digits) = match token.split_first() {
+        Some((b'-', rest)) => (true, rest),
+        Some((b'+', rest)) => (false, rest),
+        _ => (false, token),
+    };
+    if digits.is_empty()
+        || !digits.iter().all(u8::is_ascii_digit)
+        || reference_end(file, end, bound).is_some()
+    {
+        return (None, end);
+    }
+    let value = digits.iter().fold(0i64, |v, &d| {
+        v.saturating_mul(10).saturating_add(i64::from(d - b'0'))
+    });
+    (Some(if negative { -value } else { value }), end)
 }
 
 /// After an integer ending at `at`: the end of ` <gen> R` when the integer starts a reference.
@@ -725,6 +846,99 @@ mod tests {
         assert_eq!(d.map(|d| (d.size, d.encrypt)), Some((Some(20_001), true)));
         let d = dict("<< /N 5 0 R /Size 99999999999999999999999 >>");
         assert_eq!(d.map(|d| (d.n, d.size)), Some((None, Some(usize::MAX))));
+    }
+
+    fn predictor(params: &str) -> Option<usize> {
+        let dict = format!("<< /Filter /Fl /DecodeParms {params} >>");
+        read_dict(dict.as_bytes(), 2, dict.len()).map(|d| d.predictor)
+    }
+
+    #[test]
+    fn pdf_predictor_params() {
+        // lopdf's defaults and floors: Columns and Colors 1, BitsPerComponent at least 8.
+        assert_eq!(predictor("<< /Predictor 12 >>"), Some(2));
+        assert_eq!(predictor("<< /Predictor 12 /Columns 5 >>"), Some(10));
+        assert_eq!(
+            predictor("<</Predictor 15/Columns 2/Colors 3/BitsPerComponent 16>>"),
+            Some(24)
+        );
+        assert_eq!(
+            predictor("<< /Predictor 10 /Columns 4 /BitsPerComponent 1 >>"),
+            Some(8)
+        );
+        assert_eq!(
+            predictor("<< /Predictor 12 /Columns -5 /Colors 0 >>"),
+            Some(2)
+        );
+        assert_eq!(predictor("<< /Pr#65dictor 12 /Columns 5 >>"), Some(10));
+        // No PNG predictor, or params lopdf does not read as a dictionary: no rows.
+        for none in [
+            "<< /Columns 99999999 >>",
+            "<< /Predictor 2 /Columns 99999999 >>",
+            "<< /Predictor 16 /Columns 99999999 >>",
+            "<< /Predictor -12 /Columns 99999999 >>",
+            "<< /Predictor 1 /Columns 1.5 >>",
+            "[<< /Predictor 12 /Columns 99999999 >>]",
+            "7 0 R",
+            "null",
+            "<< /Predictor 9 /Inner << /Predictor 12 /Columns 99999999 >> >>",
+        ] {
+            assert_eq!(predictor(none), Some(0), "{none}");
+        }
+        // Unmeasurable or oversized keys saturate past any cap.
+        for huge in [
+            "<< /Predictor 7 0 R /Columns 5 >>",
+            "<< /Predictor 12.0 >>",
+            "<< /Predictor 12 /Columns 5.0 >>",
+            "<< /Predictor 12 /Columns 1 /Columns 1 >>",
+            "<< /Predictor 12 /Colors 3 0 R >>",
+            "<< /Predictor 12 /BitsPerComponent /Eight >>",
+        ] {
+            assert_eq!(predictor(huge), Some(usize::MAX), "{huge}");
+        }
+        for wide in [
+            "<< /Predictor 12 /Columns 99999999999999999999999 >>",
+            "<< /Predictor 12 /Columns 9223372036854775807 /Colors 9223372036854775807 >>",
+        ] {
+            assert!(
+                predictor(wide).is_some_and(|bytes| bytes > MAX_PREDICTOR_BYTES),
+                "{wide}"
+            );
+        }
+        let twice = "<< /Filter /Fl /DecodeParms << >> /DecodeParms << >> >>";
+        assert_eq!(
+            read_dict(twice.as_bytes(), 2, twice.len()).map(|d| d.predictor),
+            None
+        );
+        assert_eq!(predictor("<< /Predictor 12 /Columns 5"), None);
+    }
+
+    #[test]
+    fn pdf_predictor_cap_boundary() {
+        let file = |filter: &str, columns: usize| {
+            let data = zlib(b"");
+            let mut out = format!(
+                "%PDF-1.4\n1 0 obj\n<< /Filter {filter} /DecodeParms << /Predictor 12 /Columns {columns} >> /Length {} >>\nstream\n",
+                data.len()
+            )
+            .into_bytes();
+            out.extend_from_slice(&data);
+            out.extend_from_slice(b"\nendstream\nendobj\n");
+            out
+        };
+        // Two rows of one byte per column.
+        let at_cap = MAX_PREDICTOR_BYTES / 2;
+        assert_eq!(prescan(&file("/FlateDecode", at_cap)), Ok(()));
+        assert_eq!(
+            prescan(&file("/FlateDecode", at_cap + 1)),
+            Err(IngestErr::Corrupt)
+        );
+        assert_eq!(
+            prescan(&file("[/Fl /Fl]", at_cap + 1)),
+            Err(IngestErr::Corrupt)
+        );
+        // pdf-extract never decodes an image stream, so its params are not read.
+        assert_eq!(prescan(&file("/DCTDecode", at_cap + 1)), Ok(()));
     }
 
     fn zlib(data: &[u8]) -> Vec<u8> {
