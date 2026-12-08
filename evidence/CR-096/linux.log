@@ -1,10 +1,10 @@
 run: linux
-date: 2026-12-08T04:20:45Z
+date: 2026-12-08T09:02:19Z
 os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
 python: Python 3.12.3
-checkout: 4ed1bf29 (factory/334-cr-096-hidden-gate)
+checkout: 227ca920 (factory/334-cr-096-hidden-gate)
 
-== unit tests: python3 factory/test_hidden_gate.py -v
+== unit tests: python3 evidence/CR-096/test_hidden_gate.py -v
 test_clone_failure_falls_back_to_local_dir (__main__.HiddenGate.test_clone_failure_falls_back_to_local_dir) ... ok
 test_clone_failure_without_local_dir_is_red (__main__.HiddenGate.test_clone_failure_without_local_dir_is_red) ... ok
 test_empty_manifest_dir_is_red (__main__.HiddenGate.test_empty_manifest_dir_is_red) ... ok
@@ -28,7 +28,7 @@ test_runner_output_never_leaks (__main__.HiddenGate.test_runner_output_never_lea
 test_usage (__main__.HiddenGate.test_usage) ... ok
 
 ----------------------------------------------------------------------
-Ran 21 tests in 1.953s
+Ran 21 tests in 1.817s
 
 OK
 
@@ -39,7 +39,7 @@ hidden-gate: other-job-T2 / FR-2 / PASS
 hidden-gate: synthetic-job-T1 / FR-1 / PASS
 hidden-gate: synthetic-job-T2 / FR-2 / PASS
 hidden-gate: source=local-dir
-hidden-gate: junit=<tmp>/tmp/hidden-gate-junit-2p9ix0vj
+hidden-gate: junit=<tmp>/tmp/hidden-gate-junit-i9i3ad12
 hidden-gate: PASS (4 tests)
 exit: 0
 
@@ -50,7 +50,7 @@ hidden-gate: other-job-T2 / FR-2 / FAIL
 hidden-gate: synthetic-job-T1 / FR-1 / PASS
 hidden-gate: synthetic-job-T2 / FR-2 / PASS
 hidden-gate: source=local-dir
-hidden-gate: junit=<tmp>/tmp/hidden-gate-junit-p0zgiw8v
+hidden-gate: junit=<tmp>/tmp/hidden-gate-junit-77eftla8
 hidden-gate: FAIL (2 failed of 4)
 exit: 1
 
