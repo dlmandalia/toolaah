@@ -202,9 +202,10 @@ async fn pg_boot() {
     assert!(p.delivery_service.is_some(), "DeliveryService");
     assert!(p.pricing.is_some(), "Pricing");
     assert!(p.trade_service.is_some(), "TradeService (CR-108)");
-    for (name, set) in [("VaultDelivery", p.vault_delivery.is_some())] {
-        assert!(!set, "{name} is listed as unset in remaining.md");
-    }
+    assert!(
+        p.vault_delivery.is_none(),
+        "VaultDelivery is listed as unset in remaining.md"
+    );
 
     // 2. Party create through the PartyService slot.
     let le: i64 = sqlx::query_scalar(
