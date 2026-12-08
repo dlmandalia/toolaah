@@ -3,8 +3,17 @@
 //! `/v1/allotments/run|manual|impact` (04-lld/02-w2-wiring §1-2). Error map per
 //! 04-lld/00-contracts-api §4: 1003 -> 404, 1006 -> 428, 2001 -> 409, 2003 -> 409, 2004 -> 422.
 //!
-//! Tests marked `#[ignore = "D: ..."]` need a port impl that is not on this base; each is listed
-//! with its owner in evidence/U2.00q/remaining.md.
+//! The route tests boot as `e2e_boot_flow` does (`common::pg_app`): the real `PgConnector` on a
+//! fresh schema with every `contracts/sql` file (`common::full_db`), so `StockService` and
+//! `AllocService` are the Postgres impls. Preconditions no wired route creates (legal entity,
+//! supplier, clients, issuer, buy and sell trades) are inserted by SQL. Facts with no route in the
+//! contract (`GET /v1/bars*`) or behind 3004 (`GET /v1/trades/{id}`) are read by SQL. Without
+//! `TOOLAAH_TEST_DB_URL` they print `SKIP db`.
+//!
+//! Still ignored, each on a product defect in evidence/CR-110/defects.md: `at_fr_22_a` (1: an
+//! allotted bar cannot be edited), `at_nfr_24_a` (2: a second run of an allotted bar is 422/1001,
+//! not 409/2003) and `wire_stock_alloc` (4: same-distinct has no duplicate bar to resolve, then 2).
+#![cfg_attr(not(feature = "postgres"), allow(dead_code, unused_imports))]
 
 mod common;
 
@@ -12,6 +21,7 @@ use std::net::SocketAddr;
 use std::sync::Arc;
 
 use common::*;
+use sqlx::PgConnection;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::TcpStream;
 use toolaah_core_bin::state::{Mode, StateBuilder};
@@ -120,20 +130,19 @@ fn write_headers(key: &str) -> Vec<(&str, &str)> {
     ]
 }
 
-/// A test-mode app started through `wire_all` (this unit's wiring included) plus the api mocks.
-async fn app() -> TestApp {
-    spawn_app(startup(
-        clock(),
-        FakeConnector::ok(FakeMon::healthy()),
-        |_, _| {},
-    ))
-    .await
-}
+/// The run day: `common::START` (2027-01-15 03:00 UTC) is 2027-01-15 in IST.
+const DAY: &str = "2027-01-15";
 
-/// A receipt body with one bar: `weight` received against `declared`, both e4 of `unit`.
-fn receipt(bar_no: &str, unit: &str, declared: i64, weight: i64) -> String {
+/// A received bar that is later allotted weighs 30.0100 kg, 0.0100 kg over the 30 kg peti, as in
+/// `e2e_boot_flow`: an allotment with exactly zero excess is refused (evidence/U2.00q/defects.md
+/// row 6).
+const ALLOTTED: i64 = 300_100;
+
+/// A CR-067 receipt body (paths/stock.yaml createReceipt) for buy trade `trade` with one bar:
+/// `weight` received against `declared`, both e4 of `unit`.
+fn receipt(trade: i64, bar_no: &str, unit: &str, declared: i64, weight: i64) -> String {
     format!(
-        r#"{{"bars":[{{"bar_no":"{bar_no}","declared":{{"value":"{declared}","unit_code":"{unit}"}},"weight":{{"value":"{weight}","unit_code":"{unit}"}}}}]}}"#
+        r#"{{"trade_id":{trade},"bars":[{{"bar_no":"{bar_no}","weight":{{"value":"{weight}","unit_code":"{unit}"}},"brand":"MMTC","declared_weight":{{"value":"{declared}","unit_code":"{unit}"}}}}]}}"#
     )
 }
 
@@ -148,16 +157,143 @@ async fn post_receipt(addr: SocketAddr, key: &str, body: &str) -> Res {
     send(addr, "POST", "/v1/receipts", &write_headers(key), body).await
 }
 
-/// Runs an allotment for party 1 on 2027-01-15.
-async fn run_allotment(addr: SocketAddr, key: &str) -> Res {
+/// Runs an allotment of one peti for `party` on the run day.
+async fn run_allotment(addr: SocketAddr, key: &str, party: i64) -> Res {
     send(
         addr,
         "POST",
         "/v1/allotments/run",
         &write_headers(key),
-        r#"{"date":"2027-01-15","party":1,"peti":1}"#,
+        &format!(r#"{{"date":"{DAY}","party":{party},"peti":1}}"#),
     )
     .await
+}
+
+async fn id(c: &mut PgConnection, sql: &str) -> i64 {
+    sqlx::query_scalar(sqlx::AssertSqlSafe(sql))
+        .fetch_one(c)
+        .await
+        .unwrap()
+}
+
+/// Rows no wired route creates, inserted by SQL as `e2e_boot_flow` does.
+struct Seed {
+    issuer: i64,
+    /// Silver buy trade of the supplier.
+    buy: i64,
+    /// Gold buy trade of the supplier.
+    gold_buy: i64,
+    /// `(party, sell trade)` of each client: one 30 kg silver sell trade promised on the run day.
+    clients: Vec<(i64, i64)>,
+}
+
+/// A legal entity, a supplier with a silver and a gold buy trade, `clients` client parties each
+/// with a silver sell trade, and the issuer.
+async fn seed(db: &TestDb, clients: i32) -> Seed {
+    let mut c = db.connect().await;
+    let le = id(
+        &mut c,
+        "INSERT INTO legal_entity (name, gstin) VALUES ('Wire Pvt Ltd', '24AAAAA0000A1Z5') RETURNING id",
+    )
+    .await;
+    let party = |code: &str| {
+        format!(
+            "INSERT INTO party (code, display_name, legal_entity_id) \
+             VALUES ('{code}', '{code} Ltd', {le}) RETURNING id"
+        )
+    };
+    let supplier = id(&mut c, &party("MOHAN")).await;
+    let trade = |side: &str, party: i64, commodity: &str, serial: i32, qty: i64| {
+        format!(
+            "INSERT INTO trade (side, trade_type, pricing_type, counterparty_id, commodity_id, qty, \
+             qty_packages, tax_profile, promised_date, price_state, serial, ref, void, source, \
+             trade_day) VALUES ('{side}', 'NORMAL', 'OUTRIGHT', {party}, \
+             (SELECT id FROM commodity WHERE code = '{commodity}'), {qty}, 1, '{{}}'::jsonb, \
+             '{DAY}'::date, 'OPEN_PRICED', {serial}, 'T-{side}-{serial}', false, 'ui', \
+             '2027-01-14'::date) RETURNING id"
+        )
+    };
+    let buy = id(&mut c, &trade("buy", supplier, "silver", 1, 300_000)).await;
+    let gold_buy = id(&mut c, &trade("buy", supplier, "gold", 2, 10_000_000)).await;
+    let mut seeded = Vec::new();
+    for n in 1..=clients {
+        let client = id(&mut c, &party(&format!("C{n}"))).await;
+        let sell = id(&mut c, &trade("sell", client, "silver", 10 + n, 300_000)).await;
+        seeded.push((client, sell));
+    }
+    let issuer = id(
+        &mut c,
+        "INSERT INTO issuer (legal_co, gstin, fy_series) \
+         VALUES ('Wire Pvt Ltd', '24AAAAA0000A1Z5', '26-27') RETURNING id",
+    )
+    .await;
+    Seed {
+        issuer,
+        buy,
+        gold_buy,
+        clients: seeded,
+    }
+}
+
+/// The id of the bar received as `bar_no`; the receipt reply carries only `receipt_id`.
+async fn bar_id(db: &TestDb, bar_no: &str) -> i64 {
+    let mut c = db.connect().await;
+    sqlx::query_scalar("SELECT id FROM bar WHERE bar_no = $1")
+        .bind(bar_no)
+        .fetch_one(&mut c)
+        .await
+        .unwrap()
+}
+
+/// The bar's `version`, which `PATCH /bars/{id}` answers as its `ETag`.
+async fn bar_etag(db: &TestDb, bar: i64) -> String {
+    let mut c = db.connect().await;
+    let version: i32 = sqlx::query_scalar("SELECT version FROM bar WHERE id = $1")
+        .bind(bar)
+        .fetch_one(&mut c)
+        .await
+        .unwrap();
+    version.to_string()
+}
+
+async fn bar_no(db: &TestDb, bar: i64) -> Option<String> {
+    let mut c = db.connect().await;
+    sqlx::query_scalar("SELECT bar_no FROM bar WHERE id = $1")
+        .bind(bar)
+        .fetch_one(&mut c)
+        .await
+        .unwrap()
+}
+
+/// Rows of `bar` received as `bar_no`.
+async fn stored(db: &TestDb, bar_no: &str) -> i64 {
+    let mut c = db.connect().await;
+    sqlx::query_scalar("SELECT count(*) FROM bar WHERE bar_no = $1")
+        .bind(bar_no)
+        .fetch_one(&mut c)
+        .await
+        .unwrap()
+}
+
+/// Live (not `REVERSED`) allocations of `trade` on `bar`.
+async fn live_allocations(db: &TestDb, trade: i64, bar: i64) -> i64 {
+    let mut c = db.connect().await;
+    sqlx::query_scalar(
+        "SELECT count(*) FROM allocation WHERE trade_id = $1 AND bar_id = $2 \
+         AND state <> 'REVERSED'",
+    )
+    .bind(trade)
+    .bind(bar)
+    .fetch_one(&mut c)
+    .await
+    .unwrap()
+}
+
+/// Stops the app and drops its schema.
+async fn finish(app: TestApp, db: TestDb) {
+    app.stop();
+    assert_eq!(app.done.await.unwrap(), 0);
+    db.drop_schema().await;
 }
 
 /// GC-04a: 004645 = 30.0422, 004647 = 30.0351; two trades of 30.0000. FIFO gives trade 1 the
@@ -245,7 +381,12 @@ fn wire_stock_alloc_sets_alloc_engine() {
 /// The app built through `wire_all` carries the real AllocEngine from this unit's wiring.
 #[tokio::test]
 async fn wire_all_sets_alloc_engine() {
-    let app = app().await;
+    let app = spawn_app(startup(
+        clock(),
+        FakeConnector::ok(FakeMon::healthy()),
+        |_, _| {},
+    ))
+    .await;
     let engine = app
         .state
         .ports
@@ -260,20 +401,29 @@ async fn wire_all_sets_alloc_engine() {
 /// Each unit-row route returns its contract success status, and the error map holds:
 /// 2004 -> 422, 2003 -> 409, missing `If-Match` -> 428/1006, stale `If-Match` -> 409/2001 with
 /// the bar unchanged, unknown trade impact -> 404/1003.
-#[tokio::test]
-#[ignore = "D: runs on FakeConnector (MockDb, no PgDb handle) and U2.00q wires StockService/AllocService only from Deps.pg; the receipt body predates the CR-067 contract (trade_id, brand, declared_weight); see evidence/U2.00q/remaining.md"]
+#[cfg(feature = "postgres")]
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+#[ignore = "422/1001 no_duplicate on POST /v1/bars/{id}/same-distinct: no second bar with the FR-102 key can exist (bar_dup_key_uq; a duplicate receipt is 500/9001); evidence/CR-110/defects.md 4"]
 async fn wire_stock_alloc() {
-    let app = app().await;
+    let Some(db) = full_db("wire_stock_alloc").await else {
+        return;
+    };
+    let s = seed(&db, 2).await;
+    let (party, sell) = s.clients[0];
+    let app = pg_app(&db, s.issuer).await;
     let addr = app.addr;
 
-    let res = post_receipt(addr, "r-1", &receipt("B-1", "kg", 300_000, 300_000)).await;
+    let res = post_receipt(
+        addr,
+        "r-1",
+        &receipt(s.buy, "B-1", "kg", ALLOTTED, ALLOTTED),
+    )
+    .await;
     assert_eq!(res.status, 200, "POST /receipts: {}", res.body);
-    let bar = res.int("bar_id").expect("receipt names its bar");
+    let bar = bar_id(&db, "B-1").await;
 
     let path = format!("/v1/bars/{bar}");
-    let res = send(addr, "GET", &path, &[], "").await;
-    assert_eq!(res.status, 200, "GET bar: {}", res.body);
-    let etag = res.header("etag").expect("bar ETag");
+    let etag = bar_etag(&db, bar).await;
 
     let mut h = write_headers("p-1");
     h.push(("If-Match", &etag));
@@ -308,9 +458,9 @@ async fn wire_stock_alloc() {
         "{}",
         res.body
     );
-    let res = send(addr, "GET", &path, &[], "").await;
-    assert_eq!(res.header("etag").as_deref(), Some(fresh.as_str()));
-    assert!(res.body.contains("B-1A"), "bar unchanged: {}", res.body);
+    assert_eq!(bar_etag(&db, bar).await, fresh);
+    let no = bar_no(&db, bar).await;
+    assert_eq!(no.as_deref(), Some("B-1A"), "bar unchanged");
 
     let res = send(
         addr,
@@ -322,7 +472,7 @@ async fn wire_stock_alloc() {
     .await;
     assert_eq!(res.status, 200, "same-distinct: {}", res.body);
 
-    let res = run_allotment(addr, "a-1").await;
+    let res = run_allotment(addr, "a-1", party).await;
     assert!(matches!(res.status, 200 | 202), "run: {}", res.body);
     let res = send_as(
         addr,
@@ -337,7 +487,7 @@ async fn wire_stock_alloc() {
     let res = send(
         addr,
         "GET",
-        "/v1/allotments/impact?trade_id=1&patch=%7B%7D",
+        &format!("/v1/allotments/impact?trade_id={sell}&patch=%7B%7D"),
         &[],
         "",
     )
@@ -345,7 +495,7 @@ async fn wire_stock_alloc() {
     assert_eq!(res.status, 200, "impact: {}", res.body);
 
     // 2004 -> 422 problem+json.
-    let res = post_receipt(addr, "r-2", &receipt("B-2", "kg", 300_000, 299_000)).await;
+    let res = post_receipt(addr, "r-2", &receipt(s.buy, "B-2", "kg", 300_000, 299_000)).await;
     assert_eq!(
         (res.status, res.code_num()),
         (422, Some(2004)),
@@ -360,14 +510,7 @@ async fn wire_stock_alloc() {
     );
 
     // 2003 -> 409: a second run that would take the allotted bar.
-    let res = send(
-        addr,
-        "POST",
-        "/v1/allotments/run",
-        &write_headers("a-2"),
-        r#"{"date":"2027-01-15","party":2,"peti":1}"#,
-    )
-    .await;
+    let res = run_allotment(addr, "a-2", s.clients[1].0).await;
     assert_eq!(
         (res.status, res.code_num()),
         (409, Some(2003)),
@@ -390,77 +533,90 @@ async fn wire_stock_alloc() {
         "{}",
         res.body
     );
-    app.stop();
+    finish(app, db).await;
 }
 
 /// AT-FR-15-a: Ag 0.0011 kg off and Au 1.1 g off are rejected 422/2004 with nothing stored; Au
 /// 0.9 g off is accepted.
-#[tokio::test]
-#[ignore = "D: runs on FakeConnector (MockDb, no PgDb handle) and U2.00q wires StockService only from Deps.pg; the receipt body predates the CR-067 contract (trade_id, brand, declared_weight); see evidence/U2.00q/remaining.md"]
+#[cfg(feature = "postgres")]
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn at_fr_15_a() {
-    let app = app().await;
+    let Some(db) = full_db("at_fr_15_a").await else {
+        return;
+    };
+    let s = seed(&db, 0).await;
+    let app = pg_app(&db, s.issuer).await;
     let addr = app.addr;
 
     // Ag: declared 30.0000 kg, received 29.9989 kg (0.0011 kg off, tolerance 0.001 kg).
-    let res = post_receipt(addr, "ag-1", &receipt("AG-1", "kg", 300_000, 299_989)).await;
+    let res = post_receipt(
+        addr,
+        "ag-1",
+        &receipt(s.buy, "AG-1", "kg", 300_000, 299_989),
+    )
+    .await;
     assert_eq!(
         (res.status, res.code_num()),
         (422, Some(2004)),
         "Ag 0.0011 kg: {}",
         res.body
     );
-    let res = send(addr, "GET", "/v1/bars?bar_no=AG-1", &[], "").await;
-    assert!(
-        !res.body.contains("AG-1"),
-        "Ag bar not stored: {}",
-        res.body
-    );
+    assert_eq!(stored(&db, "AG-1").await, 0, "Ag bar not stored");
 
     // Au: declared 1000.0000 g, received 998.9000 g (1.1 g off, tolerance 1 g).
-    let res = post_receipt(addr, "au-1", &receipt("AU-1", "g", 10_000_000, 9_989_000)).await;
+    let body = receipt(s.gold_buy, "AU-1", "g", 10_000_000, 9_989_000);
+    let res = post_receipt(addr, "au-1", &body).await;
     assert_eq!(
         (res.status, res.code_num()),
         (422, Some(2004)),
         "Au 1.1 g: {}",
         res.body
     );
-    let res = send(addr, "GET", "/v1/bars?bar_no=AU-1", &[], "").await;
-    assert!(
-        !res.body.contains("AU-1"),
-        "Au bar not stored: {}",
-        res.body
-    );
+    assert_eq!(stored(&db, "AU-1").await, 0, "Au bar not stored");
 
     // Au: received 999.1000 g (0.9 g off) is accepted.
-    let res = post_receipt(addr, "au-2", &receipt("AU-2", "g", 10_000_000, 9_991_000)).await;
+    let body = receipt(s.gold_buy, "AU-2", "g", 10_000_000, 9_991_000);
+    let res = post_receipt(addr, "au-2", &body).await;
     assert_eq!(res.status, 200, "Au 0.9 g: {}", res.body);
-    app.stop();
+    finish(app, db).await;
 }
 
 /// AT-FR-22-a: an edit to an allotted bar (valid `If-Match`) is applied and re-allotted; the
 /// version is vN+1 and the impact preview for the edit is 200 with a body.
-#[tokio::test]
-#[ignore = "D: runs on FakeConnector (MockDb, no PgDb handle) and U2.00q wires StockService/AllocService only from Deps.pg; the receipt body predates the CR-067 contract (trade_id, brand, declared_weight); see evidence/U2.00q/remaining.md"]
+#[cfg(feature = "postgres")]
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+#[ignore = "409/2003 BAR_ALLOCATED on PATCH /v1/bars/{id} of an allotted bar: StockService refuses edits to a bar with a live allocation, FR-22 says apply and re-allot; evidence/CR-110/defects.md 1"]
 async fn at_fr_22_a() {
-    let app = app().await;
+    let Some(db) = full_db("at_fr_22_a").await else {
+        return;
+    };
+    let s = seed(&db, 1).await;
+    let app = pg_app(&db, s.issuer).await;
     let addr = app.addr;
-    let res = post_receipt(addr, "r-1", &receipt("E-1", "kg", 300_000, 300_000)).await;
+    let res = post_receipt(
+        addr,
+        "r-1",
+        &receipt(s.buy, "E-1", "kg", ALLOTTED, ALLOTTED),
+    )
+    .await;
     assert_eq!(res.status, 200, "{}", res.body);
-    let bar = res.int("bar_id").expect("receipt names its bar");
-    let res = run_allotment(addr, "a-1").await;
+    let bar = bar_id(&db, "E-1").await;
+    let res = run_allotment(addr, "a-1", s.clients[0].0).await;
     assert!(matches!(res.status, 200 | 202), "run: {}", res.body);
     let trade = res.int("trade_id").expect("plan names the trade");
 
     let path = format!("/v1/bars/{bar}");
-    let res = send(addr, "GET", &path, &[], "").await;
-    let etag = res.header("etag").expect("bar ETag");
+    let etag = bar_etag(&db, bar).await;
     let before: i64 = etag.trim_matches('"').parse().expect("numeric ETag");
 
-    let patch = r#"{"weight":{"value":"300100","unit_code":"kg"}}"#;
+    // The edit adds 0.0100 kg to the bar, as before; the bar is received at `ALLOTTED`.
+    let patch = r#"{"weight":{"value":"300200","unit_code":"kg"}}"#;
+    // `patch` of the impact preview is a trade edit (paths/alloc.yaml: `TradePatch`), not a bar
+    // edit: the same 30.0100 kg as the trade's `qty`.
     let res = send(
         addr,
         "GET",
-        &format!("/v1/allotments/impact?trade_id={trade}&patch=%7B%22weight%22%3A%7B%22value%22%3A%22300100%22%2C%22unit_code%22%3A%22kg%22%7D%7D"),
+        &format!("/v1/allotments/impact?trade_id={trade}&patch=%7B%22qty%22%3A%7B%22value%22%3A%22300100%22%2C%22unit_code%22%3A%22kg%22%7D%7D"),
         &[],
         "",
     )
@@ -479,66 +635,74 @@ async fn at_fr_22_a() {
         .parse()
         .expect("numeric ETag");
     assert_eq!(after, before + 1, "vN+1");
-    let res = send(addr, "GET", &format!("/v1/trades/{trade}"), &[], "").await;
-    assert!(
-        res.body.contains(&format!("{bar}")),
-        "re-allotted: {}",
-        res.body
-    );
-    app.stop();
+    assert_eq!(live_allocations(&db, trade, bar).await, 1, "re-allotted");
+    finish(app, db).await;
 }
 
 /// AT-NFR-24-a: once a bar is allotted, a second allotment that would take it is 409/2003 and the
 /// first allotment is unchanged.
-#[tokio::test]
-#[ignore = "D: runs on FakeConnector (MockDb, no PgDb handle) and U2.00q wires StockService/AllocService only from Deps.pg; the receipt body predates the CR-067 contract (trade_id, brand, declared_weight); see evidence/U2.00q/remaining.md"]
+#[cfg(feature = "postgres")]
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+#[ignore = "422/1001 infeasible, not 409/2003, on the second run: the run solves over free bars only, so a sequential run never reaches the allotted bar; evidence/CR-110/defects.md 2"]
 async fn at_nfr_24_a() {
-    let app = app().await;
+    let Some(db) = full_db("at_nfr_24_a").await else {
+        return;
+    };
+    let s = seed(&db, 2).await;
+    let app = pg_app(&db, s.issuer).await;
     let addr = app.addr;
-    let res = post_receipt(addr, "r-1", &receipt("N-1", "kg", 300_000, 300_000)).await;
+    let res = post_receipt(
+        addr,
+        "r-1",
+        &receipt(s.buy, "N-1", "kg", ALLOTTED, ALLOTTED),
+    )
+    .await;
     assert_eq!(res.status, 200, "{}", res.body);
-    let res = run_allotment(addr, "a-1").await;
+    let res = run_allotment(addr, "a-1", s.clients[0].0).await;
     assert!(matches!(res.status, 200 | 202), "first: {}", res.body);
     let first = res.body.clone();
 
-    let res = send(
-        addr,
-        "POST",
-        "/v1/allotments/run",
-        &write_headers("a-2"),
-        r#"{"date":"2027-01-15","party":2,"peti":1}"#,
-    )
-    .await;
+    let res = run_allotment(addr, "a-2", s.clients[1].0).await;
     assert_eq!(
         (res.status, res.code_num()),
         (409, Some(2003)),
         "second rejected: {}",
         res.body
     );
-    let res = run_allotment(addr, "a-1").await;
+    let res = run_allotment(addr, "a-1", s.clients[0].0).await;
     assert_eq!(res.body, first, "first allotment unchanged");
-    app.stop();
+    finish(app, db).await;
 }
 
 /// `wire_all` with this unit's wiring: a receipt (200), an allotment for it (200 or 202) and the
 /// impact preview (200).
-#[tokio::test]
-#[ignore = "D: runs on FakeConnector (MockDb, no PgDb handle) and U2.00q wires StockService/AllocService only from Deps.pg; the receipt body predates the CR-067 contract (trade_id, brand, declared_weight); see evidence/U2.00q/remaining.md"]
+#[cfg(feature = "postgres")]
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn wire_stock_alloc_smoke() {
-    let app = app().await;
+    let Some(db) = full_db("wire_stock_alloc_smoke").await else {
+        return;
+    };
+    let s = seed(&db, 1).await;
+    let (party, sell) = s.clients[0];
+    let app = pg_app(&db, s.issuer).await;
     let addr = app.addr;
-    let res = post_receipt(addr, "r-1", &receipt("S-1", "kg", 300_000, 300_000)).await;
+    let res = post_receipt(
+        addr,
+        "r-1",
+        &receipt(s.buy, "S-1", "kg", ALLOTTED, ALLOTTED),
+    )
+    .await;
     assert_eq!(res.status, 200, "receipt: {}", res.body);
-    let res = run_allotment(addr, "a-1").await;
+    let res = run_allotment(addr, "a-1", party).await;
     assert!(matches!(res.status, 200 | 202), "run: {}", res.body);
     let res = send(
         addr,
         "GET",
-        "/v1/allotments/impact?trade_id=1&patch=%7B%7D",
+        &format!("/v1/allotments/impact?trade_id={sell}&patch=%7B%7D"),
         &[],
         "",
     )
     .await;
     assert_eq!(res.status, 200, "impact: {}", res.body);
-    app.stop();
+    finish(app, db).await;
 }
