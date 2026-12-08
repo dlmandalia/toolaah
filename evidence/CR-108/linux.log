@@ -1,8 +1,8 @@
 run: linux
-date: 2026-12-08T13:41:15Z
+date: 2026-12-08T14:30:37Z
 os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
 rust: rustc 1.100.0 (0ef1bc386 2026-11-09)
-checkout: f5df3074 (factory/340-cr-108-m03-postgres), base origin/main fd85f6e2
+checkout: d596559b (factory/340-cr-108-m03-postgres), base origin/main fd85f6e2
 TOOLAAH_TEST_PG_URL=TOOLAAH_TEST_DB_URL=postgres://postgres@127.0.0.1:55433/postgres (local trust-auth postgres:16 test container, no password)
 
 $ cargo test --locked -p toolaah-idem
@@ -16,7 +16,7 @@ warning: unused dependency `tokio`
 help: consider removing the dependency on `tokio`
 help: to still use for development builds, move to `dev-dependencies`
 warning: `toolaah-idem` (manifest) generated 1 warning
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.23s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 11.56s
      Running unittests src/lib.rs (/home/dipen/.cargo-target/709/debug/build/toolaah-idem/e3e6442f74d65d9a/out/toolaah_idem-e3e6442f74d65d9a)
 
 running 0 tests
@@ -33,16 +33,16 @@ test cr108::claim_request_other_hash_is_validation_row_unchanged ... ok
 test cr108::finish_passes_the_callers_tx_to_the_store ... ok
 test idem_m03::at_fr_11_a ... ok
 test idem_m03::at_nfr_17_a ... ok
-test idem_m03::at_nfr_25_a ... ok
 test idem_m03::idem_constants ... ok
 test idem_m03::idem_claim_never_takes_over ... ok
+test idem_m03::at_nfr_25_a ... ok
 test idem_m03::idem_errors_typed_zero_writes ... ok
 test idem_m03::idem_key_rules ... ok
-test idem_m03::idem_lease_overflow_is_validation ... ok
 test idem_m03::idem_release_own_empty_no_store_call ... ok
+test idem_m03::idem_lease_overflow_is_validation ... ok
 test idem_m03::idem_release_own_fences_old_attempt ... ok
-test idem_m03::idem_release_own_idempotent ... ok
 test idem_m03::idem_release_own_frees_own_claims ... ok
+test idem_m03::idem_release_own_idempotent ... ok
 test idem_m03::idem_release_own_invalid_key_is_validation ... ok
 test idem_m03::idem_release_own_mixed_batch ... ok
 test idem_m03::idem_release_own_mock_port ... ok
@@ -50,11 +50,11 @@ test idem_m03::idem_release_own_one_store_call ... ok
 test idem_m03::idem_release_own_skips_finished_rows ... ok
 test idem_m03::idem_release_own_skips_taken_over ... ok
 test idem_m03::idem_release_own_store_errors_zero_writes ... ok
-test idem_m03::idem_service_is_port_object ... ok
 test idem_m03::idem_replays_asked_and_failed_without_writes ... ok
+test idem_m03::idem_service_is_port_object ... ok
 test idem_m03::idem_implements_port_against_mock ... ok
 
-test result: ok. 27 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 27 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.46s
 
    Doc-tests toolaah_idem
 
@@ -65,7 +65,7 @@ test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 exit: 0
 
 $ cargo test --locked -p toolaah-idem --features pg-tests
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.12s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.13s
      Running unittests src/lib.rs (/home/dipen/.cargo-target/709/debug/build/toolaah-idem/31db1201cec3ae32/out/toolaah_idem-31db1201cec3ae32)
 
 running 1 test
@@ -81,13 +81,13 @@ test cr108::claim_request_same_hash_in_progress_then_replays_done ... ok
 test cr108::claim_request_other_hash_is_validation_row_unchanged ... ok
 test cr108::finish_passes_the_callers_tx_to_the_store ... ok
 test cr108::port_claim_skips_the_hash_check ... ok
-test idem_m03::at_fr_11_a ... ok
 test idem_m03::at_nfr_17_a ... ok
-test idem_m03::at_nfr_25_a ... ok
+test idem_m03::at_fr_11_a ... ok
 test idem_m03::idem_claim_never_takes_over ... ok
 test idem_m03::idem_constants ... ok
-test idem_m03::idem_errors_typed_zero_writes ... ok
+test idem_m03::at_nfr_25_a ... ok
 test idem_m03::idem_key_rules ... ok
+test idem_m03::idem_errors_typed_zero_writes ... ok
 test idem_m03::idem_lease_overflow_is_validation ... ok
 test idem_m03::idem_release_own_empty_no_store_call ... ok
 test idem_m03::idem_release_own_fences_old_attempt ... ok
@@ -104,24 +104,24 @@ test idem_m03::idem_service_is_port_object ... ok
 test idem_m03::idem_replays_asked_and_failed_without_writes ... ok
 test idem_m03::idem_implements_port_against_mock ... ok
 
-test result: ok. 27 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 27 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
 
      Running tests/pg/main.rs (/home/dipen/.cargo-target/709/debug/build/toolaah-idem/410099de2c107b08/out/pg-410099de2c107b08)
 
 running 11 tests
+test finish_then_commit_writes_done ... ok
 test app_role_has_select_insert_update_only ... ok
 test done_row_replays_status_and_body ... ok
 test claim_inserts_one_claimed_row ... ok
-test finish_then_commit_writes_done ... ok
-test other_request_hash_is_validation_row_unchanged ... ok
-test fresh_claimed_row_is_in_progress_and_unchanged ... ok
 test finish_then_rollback_leaves_no_done_row ... ok
+test fresh_claimed_row_is_in_progress_and_unchanged ... ok
+test other_request_hash_is_validation_row_unchanged ... ok
 test release_own_makes_a_claimed_row_stale ... ok
-test second_finish_after_done_is_lease_lost ... ok
 test route_is_an_independent_claim ... ok
+test second_finish_after_done_is_lease_lost ... ok
 test take_over_only_on_a_stale_row ... ok
 
-test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.28s
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.50s
 
    Doc-tests toolaah_idem
 
@@ -132,14 +132,14 @@ test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 exit: 0
 
 $ cargo test --locked -p toolaah-core-bin --test pg_slots --test pg_boot
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.05s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 32.06s
      Running tests/pg_boot.rs (/home/dipen/.cargo-target/709/debug/build/toolaah-core-bin/afded8602c4e09be/out/pg_boot-afded8602c4e09be)
 
 running 2 tests
 test pg_boot_without_handle_leaves_slots_unset ... ok
 test pg_boot ... ok
 
-test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.56s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.60s
 
      Running tests/pg_slots.rs (/home/dipen/.cargo-target/709/debug/build/toolaah-core-bin/31dfab2481268185/out/pg_slots-31dfab2481268185)
 
@@ -149,6 +149,6 @@ test alloc_and_delivery_unset_without_units ... ok
 test pg_slots_set_with_no_io ... ok
 test no_handle_leaves_u2_00q_slots_unset ... ok
 
-test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.30s
 
 exit: 0
