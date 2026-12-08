@@ -293,9 +293,10 @@ impl TestDb {
 /// `TOOLAAH_TEST_DB_URL` (test code only), a new schema, then `files` from `contracts/sql`;
 /// `None` when the variable is unset.
 pub async fn test_db(name: &str, files: &[&str]) -> Option<TestDb> {
-    let url = std::env::var("TOOLAAH_TEST_DB_URL")
-        .ok()
-        .filter(|u| !u.is_empty())?;
+    let url = std::env::var("TOOLAAH_TEST_DB_URL").unwrap_or_default();
+    if url.is_empty() {
+        return None;
+    }
     let schema = format!("u2_01_{name}_{}", std::process::id());
     let base = PgConnectOptions::from_str(&url).unwrap();
     let mut c = PgConnection::connect_with(&base).await.unwrap();
@@ -400,10 +401,13 @@ pub async fn pg_app(db: &TestDb, issuer: i64) -> TestApp {
     settings
         .0
         .insert(DO_NUMBER_DEFAULT_FORMAT_KEY, "\"{inv_no}\"");
-    let mut config = config();
-    config.db_url = scoped_url(&db.schema);
-    config.mon_url = config.db_url.clone();
-    config.standbys_needed = 0;
+    let db_url = scoped_url(&db.schema);
+    let config = StartConfig {
+        mon_url: db_url.clone(),
+        db_url,
+        standbys_needed: 0,
+        ..config()
+    };
     spawn_app(Startup {
         mode: Mode::Test,
         clock: clock.clone(),

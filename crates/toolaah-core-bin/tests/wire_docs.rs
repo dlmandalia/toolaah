@@ -36,13 +36,12 @@ use toolaah_types::TemplateId;
 
 /// `Deps` over mocks; `MockDb` has no expectations, so any DB call at wire time panics.
 fn deps() -> Deps {
-    let dp = deps_ports();
     Deps {
         db: Arc::new(MockDb::new()),
         clock: clock(),
-        settings: dp.settings,
-        outbox: dp.outbox,
-        ledger: dp.ledger,
+        settings: Arc::new(MapSettings::issuer("1")),
+        outbox: Arc::new(MockOutbox::new()),
+        ledger: Arc::new(MockLedger::new()),
         pg: None,
         units: None,
     }
@@ -160,11 +159,7 @@ async fn send(
         .unwrap_or(buf.len());
     let head = String::from_utf8_lossy(&buf[..split]).into_owned();
     let body = buf.get(split + 4..).unwrap_or_default().to_vec();
-    let status = head
-        .split(' ')
-        .nth(1)
-        .and_then(|c| c.parse().ok())
-        .unwrap_or(0);
+    let status = head.split(' ').nth(1).map_or(0, |c| c.parse().unwrap_or(0));
     Res { status, head, body }
 }
 

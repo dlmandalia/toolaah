@@ -50,7 +50,7 @@ impl Res {
     fn code_num(&self) -> Option<u16> {
         let rest = self.body.split_once("\"code_num\":")?.1;
         let digits: String = rest.chars().take_while(char::is_ascii_digit).collect();
-        digits.parse().ok()
+        digits.parse().into_iter().next()
     }
 
     /// The first integer value of `"key":` in the body.
@@ -61,7 +61,7 @@ impl Res {
             .chars()
             .take_while(char::is_ascii_digit)
             .collect();
-        digits.parse().ok()
+        digits.parse().into_iter().next()
     }
 }
 
@@ -90,11 +90,7 @@ async fn send_as(
     s.read_to_end(&mut buf).await.unwrap();
     let text = String::from_utf8_lossy(&buf).into_owned();
     let (head, body) = text.split_once("\r\n\r\n").unwrap_or((&text, ""));
-    let status = head
-        .split(' ')
-        .nth(1)
-        .and_then(|c| c.parse().ok())
-        .unwrap_or(0);
+    let status = head.split(' ').nth(1).map_or(0, |c| c.parse().unwrap_or(0));
     Res {
         status,
         head: head.to_string(),
