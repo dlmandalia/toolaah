@@ -5,6 +5,13 @@
 //! anything it is unsure about, so the AI `allot_extract` job takes it:
 //!
 //! - Files over 10 MiB are `TooLarge`; unreadable workbooks are `Corrupt`.
+//! - Zip bombs are `Corrupt` (CR-102 S-04). Before calamine runs, a bounded pre-scan counts
+//!   the central-directory records (`PK\x01\x02` signatures in the bytes, whatever the end
+//!   record claims) and streams every entry through its decompressor into a fixed buffer.
+//!   More than `MAX_ZIP_ENTRIES` = 1024 entries, more than `MAX_INFLATED_BYTES` = 24 MiB
+//!   inflated across all entries (inclusive; header sizes are never the bound), or a zip read
+//!   error is `Corrupt`. The LLD gives no value: 10 MiB of input plus 24 MiB inflated fits the
+//!   48 MB M28 working set with room left for calamine's own structures.
 //! - Only the first sheet is read; other sheets are ignored. A merged region
 //!   on it is `Layout`.
 //! - The first non-empty row is the header. Its cells are all text and,
@@ -27,15 +34,20 @@
 //! stop (U2.02), the AI fallback on `Layout`, and bar validation (M12).
 
 use std::collections::HashSet;
-use std::io::Cursor;
+use std::io::{Cursor, Read};
 use std::panic::{AssertUnwindSafe, catch_unwind};
 
 use calamine::{Data, Range, Reader, Xlsx, open_workbook_from_rs};
 use toolaah_ports::{AllotExtract, AllotLine, IngestErr};
 use toolaah_types::Qty;
+use zip::ZipArchive;
 
 /// The M28 file cap, 10 MiB inclusive (04-lld/01-budgets-pure M28).
 const MAX_BYTES: usize = 10 * 1024 * 1024;
+/// Inflated bytes across all entries, 24 MiB inclusive (CR-102 S-04; reasons in the module doc).
+const MAX_INFLATED_BYTES: usize = 24 * 1024 * 1024;
+/// Zip entries (central-directory records), 1024 inclusive (CR-102 S-04).
+const MAX_ZIP_ENTRIES: usize = 1024;
 
 const PARTY: [&str; 2] = ["party", "party name"];
 const BAR: [&str; 4] = ["bar no", "bar no.", "bar number", "bar #"];
@@ -46,6 +58,7 @@ pub fn allot_extract(file: &[u8]) -> Result<AllotExtract, IngestErr> {
     if file.len() > MAX_BYTES {
         return Err(IngestErr::TooLarge);
     }
+    catch_unwind(AssertUnwindSafe(|| prescan(file))).map_err(|_| IngestErr::Corrupt)??;
     let range =
         catch_unwind(AssertUnwindSafe(|| first_sheet(file))).map_err(|_| IngestErr::Corrupt)??;
     let allocations =
@@ -53,6 +66,42 @@ pub fn allot_extract(file: &[u8]) -> Result<AllotExtract, IngestErr> {
     let mut out = AllotExtract::default();
     out.allocations = allocations;
     Ok(out)
+}
+
+/// Bounded zip-bomb pre-scan: counts the entries, then reads every entry to its end into a
+/// fixed buffer; nothing inflated is kept.
+fn prescan(file: &[u8]) -> Result<(), IngestErr> {
+    if central_records(file) > MAX_ZIP_ENTRIES {
+        return Err(IngestErr::Corrupt);
+    }
+    let mut archive = ZipArchive::new(Cursor::new(file)).map_err(|_| IngestErr::Corrupt)?;
+    let mut total = 0;
+    for i in 0..archive.len() {
+        let entry = archive.by_index(i).map_err(|_| IngestErr::Corrupt)?;
+        total = drain(entry, total)?;
+    }
+    Ok(())
+}
+
+/// `PK\x01\x02` signatures anywhere in the bytes: at least the central-directory records
+/// present, whatever the end record claims.
+fn central_records(file: &[u8]) -> usize {
+    file.windows(4).filter(|w| *w == b"PK\x01\x02").count()
+}
+
+/// Reads `entry` to its end into a fixed buffer and returns `total` plus its length. Reads
+/// stop at cap + 1 bytes overall; passing the cap or a read error is `Corrupt`.
+fn drain(mut entry: impl Read, mut total: usize) -> Result<usize, IngestErr> {
+    let mut buf = [0u8; 16 * 1024];
+    while total <= MAX_INFLATED_BYTES {
+        let room = (MAX_INFLATED_BYTES + 1 - total).min(buf.len());
+        let chunk = buf.get_mut(..room).ok_or(IngestErr::Corrupt)?;
+        match entry.read(chunk).map_err(|_| IngestErr::Corrupt)? {
+            0 => return Ok(total),
+            n => total += n,
+        }
+    }
+    Err(IngestErr::Corrupt)
 }
 
 /// Opens the workbook and returns the first sheet's range; merged cells are `Layout`.
@@ -239,7 +288,62 @@ fn parse_e4(text: &str) -> Result<i64, IngestErr> {
 
 #[cfg(test)]
 mod tests {
+    use std::io;
+
     use super::*;
+
+    /// Endless zeros that count what was read.
+    struct Zeros(usize);
+
+    impl Read for Zeros {
+        fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
+            buf.fill(0);
+            self.0 += buf.len();
+            Ok(buf.len())
+        }
+    }
+
+    #[test]
+    fn xlsx_inflated_cap_boundary() {
+        let cap = MAX_INFLATED_BYTES as u64;
+        assert_eq!(drain(io::repeat(1).take(cap), 0), Ok(MAX_INFLATED_BYTES));
+        assert_eq!(
+            drain(io::repeat(1).take(cap + 1), 0),
+            Err(IngestErr::Corrupt)
+        );
+        assert_eq!(
+            drain(io::empty(), MAX_INFLATED_BYTES),
+            Ok(MAX_INFLATED_BYTES)
+        );
+        assert_eq!(
+            drain(io::repeat(1).take(5), MAX_INFLATED_BYTES - 5),
+            Ok(MAX_INFLATED_BYTES)
+        );
+        assert_eq!(
+            drain(io::repeat(1).take(6), MAX_INFLATED_BYTES - 5),
+            Err(IngestErr::Corrupt)
+        );
+        // An endless entry is read only to cap + 1 bytes.
+        let mut endless = Zeros(0);
+        assert_eq!(drain(&mut endless, 0), Err(IngestErr::Corrupt));
+        assert_eq!(endless.0, MAX_INFLATED_BYTES + 1);
+    }
+
+    #[test]
+    fn xlsx_central_records_counted_in_bytes() {
+        assert_eq!(central_records(b""), 0);
+        assert_eq!(central_records(b"PK\x01"), 0);
+        assert_eq!(
+            central_records(b"PK\x01\x02PK\x03\x04xxPK\x01\x02PK\x05\x06"),
+            2
+        );
+        let at_cap = b"PK\x01\x02".repeat(MAX_ZIP_ENTRIES);
+        assert_eq!(central_records(&at_cap), MAX_ZIP_ENTRIES);
+        assert_eq!(
+            prescan(&b"PK\x01\x02".repeat(MAX_ZIP_ENTRIES + 1)),
+            Err(IngestErr::Corrupt)
+        );
+    }
 
     #[test]
     fn xlsx_parse_e4_exact() {
