@@ -62,10 +62,7 @@ async fn claim_request_same_hash_in_progress_then_replays_done() {
     );
     assert_eq!(f.store.snapshot(), before);
     let body = stored(201, r#"{"id":7}"#);
-    f.svc
-        .finish(&mut tx(), "k", 1, body.clone())
-        .await
-        .unwrap();
+    f.svc.finish(&mut tx(), "k", 1, body.clone()).await.unwrap();
     assert_eq!(
         f.svc
             .claim_request("k", &HASH_A, f.clock_now())

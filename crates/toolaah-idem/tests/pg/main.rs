@@ -368,11 +368,7 @@ async fn other_request_hash_is_validation_row_unchanged() {
     let db = test_db("hash").await;
     db.svc.claim_request("k", &HASH_A, t0()).await.unwrap();
     let before = row_text(&db.pool, "k").await;
-    let err = db
-        .svc
-        .claim_request("k", &HASH_B, t0())
-        .await
-        .unwrap_err();
+    let err = db.svc.claim_request("k", &HASH_B, t0()).await.unwrap_err();
     assert_eq!(err.code, ErrorCode::Validation);
     assert_eq!(row_text(&db.pool, "k").await, before);
     // The same on a DONE row: no replay for another body.
@@ -383,11 +379,7 @@ async fn other_request_hash_is_validation_row_unchanged() {
         .unwrap();
     tx.commit().await.unwrap();
     let done = row_text(&db.pool, "k").await;
-    let err = db
-        .svc
-        .claim_request("k", &HASH_B, t0())
-        .await
-        .unwrap_err();
+    let err = db.svc.claim_request("k", &HASH_B, t0()).await.unwrap_err();
     assert_eq!(err.code, ErrorCode::Validation);
     assert_eq!(row_text(&db.pool, "k").await, done);
     db.drop_schema().await;
@@ -413,7 +405,12 @@ async fn finish_then_commit_writes_done() {
     tx.commit().await.unwrap();
     let s = stored(&db.pool, "k", "/v1").await;
     assert_eq!(
-        (s.state.as_str(), s.http_status, s.response.as_deref(), s.done_at_set),
+        (
+            s.state.as_str(),
+            s.http_status,
+            s.response.as_deref(),
+            s.done_at_set
+        ),
         ("DONE", Some(201), Some(r#"{"id":1}"#), true)
     );
     let e = stored(&db.pool, "empty", "/v1").await;
@@ -546,7 +543,11 @@ async fn release_own_makes_a_claimed_row_stale() {
         .unwrap();
     assert!(age_secs(&db.pool, "k").await >= 62.85);
     assert_eq!(row_text(&db.pool, "other").await, other);
-    assert_eq!(count(&db.pool).await, 2, "no row inserted for an unknown key");
+    assert_eq!(
+        count(&db.pool).await,
+        2,
+        "no row inserted for an unknown key"
+    );
     assert_eq!(db.svc.cas_takeover("k").await.unwrap(), Some(1));
     db.drop_schema().await;
 }
