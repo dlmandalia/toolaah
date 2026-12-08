@@ -6,7 +6,7 @@ use serde_json::json;
 use toolaah_ports::{MockDb, MockRead, MockSettings, Setting, Source};
 use toolaah_types::Version;
 
-use crate::fakes::{app, get, page, patch, patch_with, send};
+use crate::fakes::{BRIDGE_BEARER, app, get, page, patch, patch_with, send};
 
 #[tokio::test]
 async fn edge_read_implements_port_against_mock() {
@@ -109,6 +109,7 @@ async fn edge_read_implements_port_against_mock() {
             ("if-match", "3"),
             ("idempotency-key", "k-7"),
             ("x-source", "wa"),
+            ("authorization", BRIDGE_BEARER),
             ("x-actor", "+911234"),
             ("x-msg-id", "wamid.1"),
         ],
