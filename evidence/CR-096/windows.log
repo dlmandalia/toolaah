@@ -1,0 +1,57 @@
+run: windows
+date: 2026-12-08T04:20:52Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+python: Python 3.12.3
+checkout: 4ed1bf29 (factory/334-cr-096-hidden-gate)
+
+== unit tests: python3 factory/test_hidden_gate.py -v
+test_clone_failure_falls_back_to_local_dir (__main__.HiddenGate.test_clone_failure_falls_back_to_local_dir) ... ok
+test_clone_failure_without_local_dir_is_red (__main__.HiddenGate.test_clone_failure_without_local_dir_is_red) ... ok
+test_empty_manifest_dir_is_red (__main__.HiddenGate.test_empty_manifest_dir_is_red) ... ok
+test_green_local_dir (__main__.HiddenGate.test_green_local_dir) ... ok
+test_job_matches_by_issue (__main__.HiddenGate.test_job_matches_by_issue) ... ok
+test_junit_inside_worktree_is_red (__main__.HiddenGate.test_junit_inside_worktree_is_red) ... ok
+test_junit_location_and_content (__main__.HiddenGate.test_junit_location_and_content) ... ok
+test_key_mode_0644_is_red_without_fallback (__main__.HiddenGate.test_key_mode_0644_is_red_without_fallback) ... ok
+test_manifest_defects_fail (__main__.HiddenGate.test_manifest_defects_fail) ... ok
+test_missing_key_file_is_red (__main__.HiddenGate.test_missing_key_file_is_red) ... ok
+test_na_still_red_when_another_manifest_fails (__main__.HiddenGate.test_na_still_red_when_another_manifest_fails) ... ok
+test_na_when_no_manifest_for_job (__main__.HiddenGate.test_na_when_no_manifest_for_job) ... ok
+test_product_dir_and_env_handoff (__main__.HiddenGate.test_product_dir_and_env_handoff) ... ok
+test_red_on_failing_runner (__main__.HiddenGate.test_red_on_failing_runner) ... ok
+test_red_with_empty_config (__main__.HiddenGate.test_red_with_empty_config) ... ok
+test_red_with_missing_local_dir (__main__.HiddenGate.test_red_with_missing_local_dir) ... ok
+test_red_without_config (__main__.HiddenGate.test_red_without_config) ... ok
+test_repo_source_clones_and_cleans_scratch (__main__.HiddenGate.test_repo_source_clones_and_cleans_scratch) ... ok
+test_requires_present_runs (__main__.HiddenGate.test_requires_present_runs) ... ok
+test_runner_output_never_leaks (__main__.HiddenGate.test_runner_output_never_leaks) ... ok
+test_usage (__main__.HiddenGate.test_usage) ... ok
+
+----------------------------------------------------------------------
+Ran 21 tests in 2.640s
+
+OK
+
+== (a) green: synthetic-job and other-job runners are true
+$ HOME=<tmp>/home TMPDIR=<tmp>/tmp factory/bin/hidden-gate <tmp>/wt synthetic-job
+hidden-gate: other-job-T1 / FR-1 / PASS
+hidden-gate: other-job-T2 / FR-2 / PASS
+hidden-gate: synthetic-job-T1 / FR-1 / PASS
+hidden-gate: synthetic-job-T2 / FR-2 / PASS
+hidden-gate: source=local-dir
+hidden-gate: junit=<tmp>/tmp/hidden-gate-junit-b54olcr0
+hidden-gate: PASS (4 tests)
+exit: 0
+
+== (b) red: other-job runner is false
+$ HOME=<tmp>/home TMPDIR=<tmp>/tmp factory/bin/hidden-gate <tmp>/wt synthetic-job
+hidden-gate: other-job-T1 / FR-1 / FAIL
+hidden-gate: other-job-T2 / FR-2 / FAIL
+hidden-gate: synthetic-job-T1 / FR-1 / PASS
+hidden-gate: synthetic-job-T2 / FR-2 / PASS
+hidden-gate: source=local-dir
+hidden-gate: junit=<tmp>/tmp/hidden-gate-junit-s29jdtub
+hidden-gate: FAIL (2 failed of 4)
+exit: 1
+
+result: ok
