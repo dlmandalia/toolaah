@@ -175,7 +175,7 @@ async fn insert_do_writes_doc_version_number_and_asset() {
     .unwrap();
     assert_eq!(
         (n, rev, nstate.as_str(), fy.as_str(), linked),
-        (77, 0, "ISSUED", "26-27", true)
+        (77, 0, "ISSUED", "2026-27", true)
     );
     let (astate, chunks, mime, body): (String, i32, String, Vec<u8>) = sqlx::query_as(
         "SELECT a.state, a.chunks, a.mime, c.bytes FROM doc_version dv \
@@ -224,9 +224,6 @@ async fn insert_do_validation_without_issuer_or_bad_number() {
         return;
     };
     let before = db.snapshot().await;
-    let unset = store(&db, FakeSettings::new(None));
-    let err = unset.insert_do(&ctx(), new_do(trade, "77")).await.unwrap_err();
-    assert_eq!(err.code, ErrorCode::Validation);
     let s = store(&db, FakeSettings::new(Some(issuer)));
     for bad in ["DO-77", "077", "0", "77-R0", "77-R", "77-R01", "4294967296", ""] {
         let err = s.insert_do(&ctx(), new_do(trade, bad)).await.unwrap_err();
@@ -238,6 +235,15 @@ async fn insert_do_validation_without_issuer_or_bad_number() {
     assert_eq!(err.code, ErrorCode::Validation);
     assert_eq!(db.snapshot().await, before);
     assert_eq!(before.0.0, 0);
+    // CR-103: an unset `default_issuer` is not read; the DO is on the invoice's issuer.
+    let unset = store(&db, FakeSettings::new(None));
+    let r = unset.insert_do(&ctx(), new_do(trade, "77")).await.unwrap();
+    let iss: i64 = sqlx::query_scalar("SELECT issuer_id FROM doc WHERE id = $1")
+        .bind(r.id.get())
+        .fetch_one(&db.pool)
+        .await
+        .unwrap();
+    assert_eq!(iss, issuer);
     db.drop_schema().await;
 }
 
@@ -268,7 +274,7 @@ async fn reads_are_empty_then_follow_insert_and_reissue() {
         s.issued_do_for_trade(TradeId::new(trade)).await.unwrap(),
         None
     );
-    assert_eq!(s.number_state("77").await.unwrap(), None);
+    assert_eq!(s.number_state(DocId::new(1), "77").await.unwrap(), None);
 
     let r = s.insert_do(&ctx(), new_do(trade, "77")).await.unwrap();
     let cur = s.current_do(r.id).await.unwrap().unwrap();
@@ -292,10 +298,10 @@ async fn reads_are_empty_then_follow_insert_and_reissue() {
         None
     );
     assert_eq!(
-        s.number_state("77").await.unwrap(),
+        s.number_state(r.id, "77").await.unwrap(),
         Some(NumberState::Issued)
     );
-    assert_eq!(s.number_state("77-R1").await.unwrap(), None);
+    assert_eq!(s.number_state(r.id, "77-R1").await.unwrap(), None);
     assert_eq!(s.current_do(DocId::new(r.id.get() + 1)).await.unwrap(), None);
 
     let r2 = s
@@ -303,11 +309,11 @@ async fn reads_are_empty_then_follow_insert_and_reissue() {
         .await
         .unwrap();
     assert_eq!(
-        s.number_state("77").await.unwrap(),
+        s.number_state(r.id, "77").await.unwrap(),
         Some(NumberState::Burned)
     );
     assert_eq!(
-        s.number_state("77-R1").await.unwrap(),
+        s.number_state(r.id, "77-R1").await.unwrap(),
         Some(NumberState::Issued)
     );
     let cur2 = s.current_do(r.id).await.unwrap().unwrap();
@@ -426,7 +432,10 @@ async fn reissue_do_series_conflict_when_next_number_exists() {
     assert_eq!(err.code, ErrorCode::SeriesConflict);
     assert_eq!(db.snapshot().await, before);
     assert_eq!(db.version_state(r.id.get(), 1).await, "ISSUED");
-    assert_eq!(s.number_state("77").await.unwrap(), Some(NumberState::Issued));
+    assert_eq!(
+        s.number_state(r.id, "77").await.unwrap(),
+        Some(NumberState::Issued)
+    );
     db.drop_schema().await;
 }
 
@@ -487,17 +496,29 @@ async fn sql_injection_text_round_trips_as_data() {
     let r = s.insert_do(&ctx(), d).await.unwrap();
     let cur = s.current_do(r.id).await.unwrap().unwrap();
     assert!(cur.snapshot.contains(evil));
+    // CR-103: `default_issuer` is not read, so the evil value has no effect; the second DO (its
+    // own trade and invoice) lands in the invoice issuer's series.
+    let t2 = db.seed_trade(party, "OPEN_PRICED", "{}").await;
+    db.seed_invoice("GST/26-27/78", party, Some(t2), "{}").await;
     let evil_issuer = store(&db, FakeSettings::new(None).with("default_issuer", evil));
-    let err = evil_issuer
-        .insert_do(&ctx(), new_do(trade, "78"))
+    let r2 = evil_issuer
+        .insert_do(&ctx(), new_do_for(t2, "78", "GST/26-27/78"))
         .await
-        .unwrap_err();
-    assert_eq!(err.code, ErrorCode::Validation);
+        .unwrap();
+    let iss: i64 = sqlx::query_scalar(
+        "SELECT s.issuer_id FROM do_number dn JOIN series s ON s.id = dn.series_id \
+         JOIN doc_version dv ON dv.id = dn.doc_version_id WHERE dv.doc_id = $1",
+    )
+    .bind(r2.id.get())
+    .fetch_one(&db.pool)
+    .await
+    .unwrap();
+    assert_eq!(iss, issuer);
     let exists: bool = sqlx::query_scalar("SELECT to_regclass('doc') IS NOT NULL")
         .fetch_one(&db.pool)
         .await
         .unwrap();
     assert!(exists);
-    assert_eq!(db.counts().await.0, 1);
+    assert_eq!(db.counts().await.0, 2);
     db.drop_schema().await;
 }

@@ -228,15 +228,30 @@ impl TestDb {
         payload: &str,
         bars: &[(&str, i64)],
     ) -> i64 {
+        self.seed_issuer_invoice(1, no, party, booking, payload, bars)
+            .await
+    }
+
+    /// As [`TestDb::seed_invoice_bars`], on issuer `issuer` (CR-103).
+    pub async fn seed_issuer_invoice(
+        &self,
+        issuer: i64,
+        no: &str,
+        party: i64,
+        booking: Option<i64>,
+        payload: &str,
+        bars: &[(&str, i64)],
+    ) -> i64 {
         let id: i64 = sqlx::query_scalar(
             "INSERT INTO invoice (issuer_id, invoice_no, fy, status, is_current, party_id, \
-             booking_id, payload) VALUES (1, $1, '2026-27', 'RECEIVED', false, $2, $3, $4::jsonb) \
+             booking_id, payload) VALUES ($5, $1, '2026-27', 'RECEIVED', false, $2, $3, $4::jsonb) \
              RETURNING id",
         )
         .bind(no)
         .bind(party)
         .bind(booking)
         .bind(payload)
+        .bind(issuer)
         .fetch_one(&self.pool)
         .await
         .unwrap();

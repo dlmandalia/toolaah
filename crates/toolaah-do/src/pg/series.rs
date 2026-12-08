@@ -1,7 +1,8 @@
-//! The DO series rule (D-631: Settings `default_issuer`, Clock FY) and the number <-> `(n, rev)` map.
+//! The DO series rule (CR-103: the linked invoice's issuer, the pack day's FY) and the number <->
+//! `(n, rev)` map.
 
 use sqlx::{PgConnection, PgExecutor};
-use toolaah_ports::{Error, ErrorCode, IstDate, Settings};
+use toolaah_ports::{Error, ErrorCode, IstDate};
 
 use super::error::map;
 
@@ -10,36 +11,17 @@ pub const SERIES_INSERT_SQL: &str = "INSERT INTO series (issuer_id, kind, fy, ne
 /// Locks the series row (second half of [`lock`]).
 pub const SERIES_LOCK_SQL: &str =
     "SELECT id FROM series WHERE issuer_id = $1 AND kind = 'DO' AND fy = $2 FOR UPDATE";
-
-/// Settings key of the fallback issuer (as `toolaah_notes::note::DEFAULT_ISSUER_KEY`).
-const DEFAULT_ISSUER_KEY: &str = "default_issuer";
+/// Locks a known series row by id: the `-Rk` reissue's series, taken from the burned number
+/// (CR-103). Same `series` slot as [`SERIES_LOCK_SQL`].
+pub const SERIES_LOCK_BY_ID_SQL: &str = "SELECT id FROM series WHERE id = $1 FOR UPDATE";
 
 fn validation(detail: &'static str) -> Error {
     Error::new(ErrorCode::Validation, detail)
 }
 
-/// The Settings `default_issuer`: a JSON integer or a JSON string of digits, > 0.
-pub(super) fn issuer(settings: &dyn Settings) -> Result<i64, Error> {
-    let text = match settings.get(DEFAULT_ISSUER_KEY) {
-        Ok(s) => s.value,
-        Err(e) if e.code == ErrorCode::NotFound => {
-            return Err(validation("default_issuer is not set"));
-        }
-        Err(e) => return Err(e),
-    };
-    let text = text.trim();
-    let raw = match text.strip_prefix('"').and_then(|t| t.strip_suffix('"')) {
-        Some(inner) => inner,
-        None => text,
-    };
-    raw.parse::<i64>()
-        .ok()
-        .filter(|i| *i > 0)
-        .ok_or_else(|| validation("default_issuer is not an issuer id"))
-}
-
-/// The `series.fy` label `YY-YY` of an IST date; the FY starts on 1 April (local copy of
-/// `toolaah_notes::note::fy_label`).
+/// The `series.fy` label `YYYY-YY` of an IST date; the FY starts on 1 April. A crate-local copy
+/// of `toolaah_docs::invoice::txn::fy_label` (same output for every in-range date; this crate
+/// does not depend on toolaah-docs).
 pub(super) fn fy_label(day: IstDate) -> String {
     let start = if day.month >= 4 {
         day.year
@@ -47,11 +29,7 @@ pub(super) fn fy_label(day: IstDate) -> String {
         day.year.saturating_sub(1)
     };
     // Not SQL: the FY label text, bound as a parameter.
-    format!(
-        "{:02}-{:02}",
-        start.rem_euclid(100),
-        start.saturating_add(1).rem_euclid(100)
-    )
+    format!("{start}-{:02}", start.saturating_add(1).rem_euclid(100))
 }
 
 /// Maps `<n>` to `(n, 0)` and `<n>-R<k>` to `(n, k)`; anything else is `VALIDATION`.
@@ -98,6 +76,16 @@ pub(super) async fn lock(conn: &mut PgConnection, issuer: i64, fy: &str) -> Resu
         .ok_or_else(|| Error::new(ErrorCode::Internal, "DO series row is missing"))
 }
 
+/// Locks the series row `id` in the caller's txn.
+pub(super) async fn lock_by_id(conn: &mut PgConnection, id: i64) -> Result<i64, Error> {
+    sqlx::query_scalar(SERIES_LOCK_BY_ID_SQL)
+        .bind(id)
+        .fetch_optional(&mut *conn)
+        .await
+        .map_err(map)?
+        .ok_or_else(|| Error::new(ErrorCode::Internal, "DO series row is missing"))
+}
+
 /// The series row `(issuer, 'DO', fy)` without locking; `None` when no number was used yet.
 pub(super) async fn find<'e>(
     ex: impl PgExecutor<'e>,
@@ -133,9 +121,9 @@ mod tests {
     #[test]
     fn fy_starts_in_april() {
         let d = |year, month, day| IstDate { year, month, day };
-        assert_eq!(fy_label(d(2026, 12, 5)), "26-27");
-        assert_eq!(fy_label(d(2027, 3, 31)), "26-27");
-        assert_eq!(fy_label(d(2027, 4, 1)), "27-28");
-        assert_eq!(fy_label(d(2099, 4, 1)), "99-00");
+        assert_eq!(fy_label(d(2026, 12, 5)), "2026-27");
+        assert_eq!(fy_label(d(2027, 3, 31)), "2026-27");
+        assert_eq!(fy_label(d(2027, 4, 1)), "2027-28");
+        assert_eq!(fy_label(d(2099, 4, 1)), "2099-00");
     }
 }

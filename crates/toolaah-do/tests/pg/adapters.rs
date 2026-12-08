@@ -220,6 +220,30 @@ impl Clock for FixedClock {
     }
 }
 
+/// [`FixedClock`] with the IST date the test sets (CR-103: FY rolls).
+pub struct DateClock(pub IstDate);
+
+impl Clock for DateClock {
+    fn now_utc(&self) -> UtcTime {
+        FixedClock.now_utc()
+    }
+
+    fn today_ist(&self) -> IstDate {
+        self.0
+    }
+
+    fn monotonic(&self) -> Mono {
+        FixedClock.monotonic()
+    }
+
+    fn sleep_until(
+        &self,
+        deadline: Mono,
+    ) -> std::pin::Pin<Box<dyn std::future::Future<Output = ()> + Send + 'static>> {
+        FixedClock.sleep_until(deadline)
+    }
+}
+
 /// Serves fixed values; a missing key is `NOT_FOUND`.
 pub struct FakeSettings(pub HashMap<String, String>);
 
