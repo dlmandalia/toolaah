@@ -21,8 +21,8 @@ ignored, pinned or seeded around (spec requirement 9).
 | `DoService` (M16) | done: `PgDoService` with `OpenAnswer<PgAskStore>` on the `default_issuer`; e2e step 3 green (CR-082 link, CR-086 collector). Settings keys `default_issuer`, `fr60_delivery_jid` and `do.number.default_format` are not seeded by any migration (the e2e's Settings double carries them) | Settings seed: owner: M04 / M00 (evidence/U2.06/defects.md, #508 D2), defects.md 8 and 16; allotment amount placeholder: owner: Dipen via Lakshmana (CR-082 defect (b), #667), defects.md 1b |
 | `DeliveryService` (M18) | done: `PgDelivery` over `PgExtraShortStore` (with the CR-085 `Units` snapshot) and `PgCarrySettleAskHook`; `handover` green; the EXTRA_BILLED leg fails closed with CR-069's fixed reason | EXTRA_BILLED leg owner: U2.61 (#591) |
 | `VaultDelivery` (M17) | unset: no real `MailTransport` for the email sender | owner: CR-071 follow-up (#616), defects.md 5 |
-| `TradeService` (M09) | unset: no Postgres `ClaimStore` for `Idem` (the in-memory `MemStore` is never the prod `Idem`) | owner: new CR M03 Postgres `ClaimStore` (not filed; escalated on #617), defects.md 3 |
-| `Idem` (M03) | unset, as `TradeService` | owner: new CR M03 Postgres `ClaimStore` (not filed; escalated on #617) |
+| `TradeService` (M09) | done: `PgTradeService` over `PgTrade` with the Postgres `Idem`, set with a `PgDb` (CR-108, #709); `/trades*` still need the api seams (row 34) | done (CR-108) |
+| `Idem` (M03) | done: `IdemService` over `PgClaimStore` on `idempotency_key` (0223, ADR-028), route `/v1`, set with a `PgDb` (CR-108, #709). `/wa/*` (`msg_claim`) has no Postgres store yet | done (CR-108); WA `Idem` over `msg_claim`: owner: follow-up CR (not filed; evidence/CR-108/defects.md) |
 | `Pricing` (M07) | unset: M07 exports no impl | owner: new CR M07 `Pricing` impl (not filed; escalated on #617), defects.md 4 |
 | `Units` (M06) | snapshot loaded by `app::start` (CR-085 `PgUnits`) and passed to `AllocService` and `PgExtraShortStore`; the `Units` port slot itself stays unset (nothing in `src` or `toolaah-api` reads it) | done |
 | `Ledger` (M02) | `Deps.ledger` only; prod `DepPorts` is `None` | owner: #460 (`DepPorts`); slot owner per evidence/U2.00z/defects.md D2 (#508) |
@@ -31,7 +31,7 @@ ignored, pinned or seeded around (spec requirement 9).
 | `WaFlow` (M24), `WaParse` (M23), `Notify` (M22), `AiAdapter` | unset | owner: evidence/U2.08/defects.md D1-D6 (#508 D2) |
 | `Ingest` (M28) slot | unset (`PassIngest` is passed to `AllocService` only) | owner: evidence/U2.02/defects.md 6 (#508 D2) |
 | `NoteService`, `SettleService` (M38) | unset | owner: evidence/U2.28/defects.md (b)-(d) (#508 D2) |
-| api seams `trade_reader`, `trade_events` | none | owner: with `TradeService`, new CR (not filed; escalated on #617); evidence/U2.09/defects.md 3 |
+| api seams `trade_reader`, `trade_events` | none (`TradeService` is set since CR-108) | owner: CR-108 follow-up (not filed; left out of #709 at intake, evidence/CR-108/defects.md); evidence/U2.09/defects.md 3 |
 | `InvoiceApi` impl and `/v1/invoices` mount (the e2e seeds its invoice by SQL meanwhile) | none | owner: U2.53 follow-up (not filed; evidence/U2.53/defects.md D3, escalated on #617), defects.md 14 |
 | api seams `wa_outbox`, `bridge_auth` | none | owner: evidence/U2.08/defects.md D7; #515 |
 | Pool class of the U2.00z/U2.00q slots | reads pool (`PgDb` has no `writes()`) | owner: M01 toolaah-db CR (not filed; evidence/U2.00z/defects.md D1, #508) |
@@ -55,7 +55,7 @@ ignored, pinned or seeded around (spec requirement 9).
 | `tests/e2e/main.rs` `e2e_boot_flow` (full DB boot e2e) | done (green on Linux and Windows) | done |
 | `tests/e2e/kinds.rs` AC6 | done (green) | done |
 | `tests/pg_slots.rs` AC4 | done (green) | done |
-| `wire_trades.rs` `wire_trades`, `at_fr_7_a`, `at_fr_10_a`, `at_fr_105_a`, `wire_trades_parties_smoke` (ignored) | `TradeService`, `Pricing` | owner: new CRs M03 `ClaimStore` and M07 `Pricing` (not filed; escalated on #617) |
+| `wire_trades.rs` `wire_trades`, `at_fr_7_a`, `at_fr_10_a`, `at_fr_105_a`, `wire_trades_parties_smoke` (ignored) | no `PgDb` handle in the test (`TradeService` is set with one since CR-108), the `trade_reader`/`trade_events` seams, `Pricing` | owner: CR-108 follow-up (seams, not filed) and CR-109 (M07 `Pricing`) |
 | `wire_stock_alloc.rs` `wire_stock_alloc`, `at_fr_15_a`, `at_fr_22_a`, `at_nfr_24_a`, `wire_stock_alloc_smoke` (ignored) | `FakeConnector` boot (no `PgDb`), pre-CR-067 receipt body | owner: new CR, port to the `PgConnector` boot (not filed; escalated on #617), defects.md 12 |
 | `wire_docs.rs` `wire_docs`, `AT_FR_25_a`, `AT_FR_26_a`, `AT_FR_79_a`, `AT_FR_99_a`, `wire_docs_do_delivery_smoke` (ignored) | `FakeConnector` boot (no `PgDb`); `VaultDelivery` for `wire_docs` and the smoke | owner: new CR, port to the `PgConnector` boot (not filed; escalated on #617); `VaultDelivery` CR-071 follow-up (#616) |
 | `wire_docs.rs` `AT_FR_100_a` (ignored) | M04 DO-number Settings key | owner: evidence/U2.06/defects.md (#508 D2) |
@@ -70,7 +70,7 @@ Pinned in `tests/e2e/main.rs` and `tests/pg_boot.rs` `STILL_3004`; both fail if 
 
 | Paths (`/v1`) | Missing slot | Owner |
 |---|---|---|
-| `/trades`, `/trades/{id}`, `/trades/{id}/events`, `/trades/{id}/fix`, `/trades/{id}/cancel`, `/trades/{id}/side-fix`, `/trades/{id}/premium` | `TradeService`, `trade_reader`, `trade_events` | owner: new CR M03 Postgres `ClaimStore` and the trades seams (not filed; escalated on #617) |
+| `/trades`, `/trades/{id}`, `/trades/{id}/events`, `/trades/{id}/fix`, `/trades/{id}/cancel`, `/trades/{id}/side-fix`, `/trades/{id}/premium` | `trade_reader`, `trade_events` (`TradeService` set since CR-108; the pins keep their text until the paths answer) | owner: CR-108 follow-up: the trades seams, the `/trades` claim/replay step and its replay test (not filed; evidence/CR-108/defects.md) |
 
 `/receipts`, `/bars/*`, `/allotments/*`, `/deliveries`, `/dos*`, `/parties*`, `/docs/{id}/v/{n}/file`
 and `/settings/{key}` are live: done. `/wa/inbound`, `/wa/outbox`, `/wa/outbox/{id}/ack` and
