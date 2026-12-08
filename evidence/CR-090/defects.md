@@ -65,7 +65,10 @@ only holds because the stamp 2000 fills exactly the gap that 0216 removes from p
 (P0001, `toolaah:short_over_stamp`), and G-61-12 passes under ADR-032 (`linux.log`). The guard did not
 trip any other `postgres` test (D2).
 
-## D2: three AC6 failures that are not caused by 0224 (pre-existing on main)
+## D2: three AC6 failures that are not caused by 0224 (pre-existing on main; gone in round 2)
+
+**Status:** round 2 (`linux.log`, origin/main 4ed1bf29 merged, CR-089 #681 included): all three pass
+with 0225 applied, and every AC6 suite is green with no SKIP. Round 1 notes follow.
 
 AC6 (`cargo test -p <crate> --features postgres --locked --no-fail-fast -- --include-ignored` with
 `TOOLAAH_TEST_PG_URL` and `TOOLAAH_TEST_DB_URL` on the fresh cluster) is green for toolaah-trade,

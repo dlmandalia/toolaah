@@ -1,16 +1,16 @@
-date: 2026-12-07T11:42:47Z
-os: Microsoft Windows NT 10.0.26300.0 / Microsoft Windows 11 Home Single Language
+date: 2026-12-08T05:00:41Z
+os: Microsoft Windows NT 10.0.26300 / Microsoft Windows 11 Home Single Language
 shell: Windows PowerShell 5.1.26100.10068
 
 PS> where.exe cargo psql docker
 INFO: Could not find files for the given pattern(s).
 
-PS> Test-NetConnection -ComputerName 127.0.0.1 -Port 8390 -InformationLevel Quiet   (the WSL2 postgres:16 of the run)
+PS> Test-NetConnection -ComputerName 127.0.0.1 -Port 55390 -InformationLevel Quiet   (the WSL2 postgres:16 of the run)
 True
 
 WINDOWS-GAP: the Windows host has no cargo or psql. The evidence run is evidence/CR-090/run.sh executed in
 WSL2 on this Windows host, which counts as the Windows host (builder glue; as in evidence/CR-081/windows.log),
-against a fresh postgres:16 that the Windows host reaches on 127.0.0.1:8390. That run took about an hour on
-this loaded host, so it was not repeated: its full output is evidence/CR-090/linux.log (same host, same
-commit, same server). Results there: AC1, AC3, AC4, AC5 and AC7 green; AC2 (G-61-12) red, see defects.md D1;
-AC6 green except three failures that also fail on the base without 0224, see defects.md D2.
+against a fresh postgres:16 that the Windows host reaches on 127.0.0.1:55390. That run took an hour on this
+loaded host, so it was not repeated: its full output is evidence/CR-090/linux.log (round 2, same host, same
+commit ac7b1ebc, same server). Results there: AC1 to AC7 green. G-61-12 passes (ADR-032, defects.md D1),
+and every AC6 suite is green with no SKIP; the three round 1 failures in defects.md D2 pass on this base.
