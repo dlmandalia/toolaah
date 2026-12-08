@@ -3013,6 +3013,11 @@ export interface operations {
                     "application/json": {
                         items: Record<string, never>[];
                         next_cursor: string | null;
+                        /**
+                         * Format: int64
+                         * @description Core process resident memory in bytes at request time (`VmRSS` from /proc/self/status). Absent where the platform has no source.
+                         */
+                        rss_bytes?: number;
                     };
                 };
             };
