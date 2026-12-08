@@ -30,14 +30,19 @@ if ($PgUrl) {
     $env:TOOLAAH_TEST_DB_URL = $PgUrl
 }
 
-# Replace the URL, the URL without its scheme, and its password with <pg-url>.
+# Replace the URL, the URL without its scheme, and its password (when longer than the scheme)
+# with <pg-url>.
 $Secrets = @()
 if ($PgUrl) {
+    $scheme = if ($PgUrl.Contains('://')) { $PgUrl.Substring(0, $PgUrl.IndexOf('://')) } else { $PgUrl }
     $rest = if ($PgUrl.Contains('://')) { $PgUrl.Substring($PgUrl.IndexOf('://') + 3) } else { $PgUrl }
     $Secrets += $PgUrl, $rest
     if ($rest.Contains('@')) {
         $userinfo = $rest.Substring(0, $rest.IndexOf('@'))
-        if ($userinfo.Contains(':')) { $Secrets += $userinfo.Substring($userinfo.IndexOf(':') + 1) }
+        if ($userinfo.Contains(':')) {
+            $pass = $userinfo.Substring($userinfo.IndexOf(':') + 1)
+            if ($pass.Length -gt $scheme.Length) { $Secrets += $pass }
+        }
     }
     $Secrets = @($Secrets | Where-Object { $_ })
 }
@@ -80,24 +85,25 @@ function Write-Banner([string]$Text) { Write-Line ''; Write-Line "== $Text" }
 
 $Lcov = 'target/llvm-cov/lcov.info'
 $JunitDir = 'target/nextest/ci'
-$CovJunit = 'target/llvm-cov-target/nextest/ci/junit.xml'
+# cargo-llvm-cov runs nextest in its own target dir (CARGO_LLVM_COV_TARGET_DIR, else
+# <cargo target dir>/llvm-cov-target).
+$CovTarget = if ($env:CARGO_LLVM_COV_TARGET_DIR) { $env:CARGO_LLVM_COV_TARGET_DIR } else {
+    "$((cargo metadata --no-deps --format-version 1 | ConvertFrom-Json).target_directory)/llvm-cov-target"
+}
+$CovJunit = Join-Path $CovTarget 'nextest/ci/junit.xml'
 $HiddenGate = 'factory/bin/hidden-gate'
 $Scratch = Join-Path ([System.IO.Path]::GetTempPath()) ("test-all-" + [System.Guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $Scratch | Out-Null
 
-# cargo-llvm-cov points nextest at its own target dir; copy the ci JUnit to target/nextest/ci.
+# Copy the ci JUnit from the cargo-llvm-cov target dir to target/nextest/ci.
 function Copy-Junit {
-    foreach ($f in @($CovJunit, "$JunitDir/junit.xml")) {
-        if (Test-Path -LiteralPath $f) {
-            New-Item -ItemType Directory -Force -Path $JunitDir | Out-Null
-            if ((Resolve-Path $f).Path -ne (Join-Path $Root "$JunitDir/junit.xml")) {
-                Copy-Item -LiteralPath $f -Destination "$JunitDir/junit.xml" -Force
-            }
-            return $true
-        }
+    if (-not (Test-Path -LiteralPath $CovJunit)) {
+        Write-Line 'no JUnit written by this pass'
+        return $false
     }
-    Write-Line 'no JUnit written by this pass'
-    return $false
+    New-Item -ItemType Directory -Force -Path $JunitDir | Out-Null
+    Copy-Item -LiteralPath $CovJunit -Destination "$JunitDir/junit.xml" -Force
+    return $true
 }
 
 function Get-Uname {

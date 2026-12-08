@@ -38,10 +38,12 @@ PG_URL="${TOOLAAH_TEST_PG_URL:-}"
 # default-run pg tests that read TOOLAAH_TEST_DB_URL do not skip.
 [ -z "$PG_URL" ] || export TOOLAAH_TEST_PG_URL="$PG_URL" TOOLAAH_TEST_DB_URL="$PG_URL"
 
-# Replace the URL, the URL without its scheme, and its password with <pg-url>.
+# Replace the URL, the URL without its scheme, and its password (when longer than the scheme)
+# with <pg-url>.
 redact() {
-  local rest="${PG_URL#*://}" pass=""
+  local rest="${PG_URL#*://}" scheme="${PG_URL%%://*}" pass=""
   case "$rest" in *@*) pass="${rest%%@*}"; case "$pass" in *:*) pass="${pass#*:}" ;; *) pass="" ;; esac ;; esac
+  [ "${#pass}" -gt "${#scheme}" ] || pass=""
   R1="$PG_URL" R2="$rest" R3="$pass" awk '
     BEGIN { n = 0; for (k = 1; k <= 3; k++) { v = ENVIRON["R" k]; if (v != "") r[++n] = v } }
     { for (k = 1; k <= n; k++) while ((i = index($0, r[k])) > 0)
@@ -60,18 +62,18 @@ STATUSES=()
 record() { NAMES+=("$1"); STATUSES+=("$2"); echo "-- $1: $2"; }
 banner() { echo; echo "== $1"; }
 
-# cargo-llvm-cov points nextest at its own target dir; copy the ci JUnit to target/nextest/ci.
+# cargo-llvm-cov runs nextest in its own target dir (CARGO_LLVM_COV_TARGET_DIR, else
+# <cargo target dir>/llvm-cov-target); copy the ci JUnit from there to target/nextest/ci.
+COV_TARGET="${CARGO_LLVM_COV_TARGET_DIR:-$(cargo metadata --no-deps --format-version 1 2>/dev/null |
+  python3 -c 'import json, sys; print(json.load(sys.stdin)["target_directory"])')/llvm-cov-target}"
+COV_JUNIT="$COV_TARGET/nextest/ci/junit.xml"
 collect_junit() {
-  local f
-  for f in target/llvm-cov-target/nextest/ci/junit.xml "$JUNIT_DIR/junit.xml"; do
-    if [ -f "$f" ]; then
-      mkdir -p "$JUNIT_DIR"
-      [ "$f" -ef "$JUNIT_DIR/junit.xml" ] || cp "$f" "$JUNIT_DIR/junit.xml"
-      return 0
-    fi
-  done
-  echo "no JUnit written by this pass"
-  return 1
+  if [ ! -f "$COV_JUNIT" ]; then
+    echo "no JUnit written by this pass"
+    return 1
+  fi
+  mkdir -p "$JUNIT_DIR"
+  cp "$COV_JUNIT" "$JUNIT_DIR/junit.xml"
 }
 
 main() {
@@ -85,7 +87,7 @@ main() {
   echo "require-pg: ${TOOLAAH_REQUIRE_PG:-0}"
 
   local rc pg_state
-  rm -f "$JUNIT_DIR/junit.xml" "$JUNIT_DIR/junit-pg.xml" target/llvm-cov-target/nextest/ci/junit.xml
+  rm -f "$JUNIT_DIR/junit.xml" "$JUNIT_DIR/junit-pg.xml" "$COV_JUNIT"
 
   banner "coverage: cargo llvm-cov nextest --workspace --profile ci --no-report"
   cargo llvm-cov clean --workspace
@@ -112,7 +114,7 @@ main() {
     pg_state=ran
     local default_junit="$SCRATCH/junit-default.xml"
     [ ! -f "$JUNIT_DIR/junit.xml" ] || cp "$JUNIT_DIR/junit.xml" "$default_junit"
-    rm -f target/llvm-cov-target/nextest/ci/junit.xml
+    rm -f "$COV_JUNIT"
     if [ -z "$filter" ]; then
       echo "tools/test-all.toml has no pg_filter"
       rc=1
