@@ -1,8 +1,8 @@
 run: linux
-date: 2026-12-08T08:44:58Z
+date: 2026-12-08T09:01:23Z
 os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
 rust: rustc 1.100.0 (0ef1bc386 2026-11-09)
-checkout: ac0a8c20 (factory/341-cr-109-m07-pricing), base origin/main 709f8075
+checkout: 1edaa0b2 (factory/341-cr-109-m07-pricing), base origin/main 709f8075
 TOOLAAH_TEST_DB_URL=postgres://<user>@127.0.0.1:55433/postgres (local test database; credentials from an untracked file, not shown)
 
 $ cargo test --locked -p toolaah-pricing
@@ -31,7 +31,7 @@ test calc_send_sync_static ... ok
 test calc_proptest_round_inr_matches_delegate ... ok
 test calc_proptest_price_matches_delegate ... ok
 
-test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
 
      Running tests/net/main.rs (/home/dipen/.cargo-target/710/debug/build/toolaah-pricing/3096287b9e1044b2/out/net-3096287b9e1044b2)
 
@@ -42,7 +42,7 @@ test net_hot_path_100pct_lines ... ok
 test net_implements_port_against_mock ... ok
 test net_proptest_no_panic ... ok
 
-test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
 
      Running tests/round_inr/main.rs (/home/dipen/.cargo-target/710/debug/build/toolaah-pricing/5eb5b36a776a49c1/out/round_inr-5eb5b36a776a49c1)
 
@@ -53,19 +53,19 @@ test round_inr_hot_path_100pct_lines ... ok
 test round_inr_implements_port_against_mock ... ok
 test round_inr_proptest_no_panic ... ok
 
-test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 
      Running tests/spot/main.rs (/home/dipen/.cargo-target/710/debug/build/toolaah-pricing/b2657184c6909200/out/spot-b2657184c6909200)
 
 running 6 tests
 test spot::at_fr_58_a ... ok
-test spot::spot_hot_path_100pct_lines ... ok
 test spot::spot_errors_typed_zero_writes ... ok
+test spot::spot_hot_path_100pct_lines ... ok
 test spot::spot_implements_port_against_mock ... ok
 test spot::spot_proptest_no_panic_small ... ok
 test spot::spot_proptest_no_panic ... ok
 
-test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
 
    Doc-tests toolaah_pricing
 
@@ -79,9 +79,9 @@ $ cargo test --locked -p toolaah-core-bin --test wire_trades --test pg_slots
      Running tests/pg_slots.rs (/home/dipen/.cargo-target/710/debug/build/toolaah-core-bin/745f84086eb26bc7/out/pg_slots-745f84086eb26bc7)
 
 running 4 tests
-test do_service_unset_without_default_issuer ... ok
 test pg_slots_set_with_no_io ... ok
 test alloc_and_delivery_unset_without_units ... ok
+test do_service_unset_without_default_issuer ... ok
 test no_handle_leaves_u2_00q_slots_unset ... ok
 
 test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
@@ -110,7 +110,7 @@ running 2 tests
 test pg_boot_without_handle_leaves_slots_unset ... ok
 test pg_boot ... ok
 
-test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.32s
 
 exit: 0
 
@@ -124,3 +124,6 @@ wire_trades_parties_smoke: test
 
 5 tests, 0 benchmarks
 exit: 0
+
+$ bash factory/checks.sh   (from the main checkout, cwd = this worktree)
+exit: 0 ("toolaah checks passed")
