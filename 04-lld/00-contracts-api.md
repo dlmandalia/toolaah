@@ -36,7 +36,7 @@ Nila. Sources: `03-hld-modules.md` §1, `03-hld-wa-path.md`, ADR-003/010/012/015
 |/allotments/impact|GET|trade_id, patch|impact preview|1003|
 |/allotments/run\|manual|POST|date, party, peti / xlsx|202 job or 200 plan|2003,2004|
 |/receipts, /bars/{id}, /bars/{id}/same-distinct|POST/PATCH|bars[]|200|2004,2003|
-|/dos, /dos/{id}/approve|POST|trade ids, vault_id|201 DO (`POST /dos` may add optional `warning` {name, invoice_net_paise, allotted_paise}: non-blocking, CR-087)|2006,2007|
+|/dos, /dos/{id}/approve|POST|trade ids, vault_id|201 DO (`POST /dos` may add optional `warning` {name, invoice_net_paise, allotted_paise?}: non-blocking; `name` is `invoice_amount_mismatch` (CR-087) or `rate_missing` (CR-107, `allotted_paise` absent); the DO view carries the same `warning`, computed on read)|2006,2007|
 |/docs/{id}/v/{n}/file|GET|-|bytes + `ETag: sha256`|1003|
 |/deliveries, /recon/eod, /asks/{id}/answer|POST|per HLD|200|1001|
 |/parties..., /settings, /vaults, /issuers, /templates|per HLD|versioned|200|2001|
