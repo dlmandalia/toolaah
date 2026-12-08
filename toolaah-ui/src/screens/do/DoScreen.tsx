@@ -9,7 +9,9 @@ import {
   currentVersion,
   parseDoView,
   sortedVersions,
+  warningText,
   type DoView,
+  type DoWarningView,
 } from "./view";
 
 type Action =
@@ -70,6 +72,7 @@ export function DoScreen({ client, view: input }: DoScreenProps) {
   const parsed = useMemo(() => parseDoView(input), [input]);
   const [status, setStatus] = useState<Status>({ phase: "idle" });
   const [createdId, setCreatedId] = useState<Id | null>(null);
+  const [createdWarning, setCreatedWarning] = useState<DoWarningView | null>(null);
   const inFlight = useRef(false);
 
   if (!parsed.ok) return <ErrorState error={parsed.error} />;
@@ -80,6 +83,8 @@ export function DoScreen({ client, view: input }: DoScreenProps) {
   const busy = status.phase === "loading";
   const targetId = createdId ?? view.do_id;
   const current = currentVersion(view);
+  // After a create in this session its answer is the newest server result; otherwise the view's.
+  const warning = createdId === null ? view.warning : createdWarning;
 
   async function run(attempt: Attempt) {
     if (inFlight.current) return;
@@ -102,7 +107,10 @@ export function DoScreen({ client, view: input }: DoScreenProps) {
     inFlight.current = false;
     if (!result.ok) return setStatus({ phase: "error", error: result.error, attempt });
     if (result.value.kind === "IN_PROGRESS") return setStatus({ phase: "in_progress" });
-    if (action.op === "create") setCreatedId(result.value.id);
+    if (action.op === "create") {
+      setCreatedId(result.value.id);
+      setCreatedWarning(result.value.warning);
+    }
     setStatus({ phase: "saved", op: action.op, id: result.value.id, version: result.value.version });
   }
 
@@ -142,6 +150,11 @@ export function DoScreen({ client, view: input }: DoScreenProps) {
             Trade {t.trade_id} · rate {t.rate}
           </p>
         ))}
+        {warning !== null && (
+          <div className="notice" role="status">
+            {warningText(warning)}
+          </div>
+        )}
         {blocked && (
           <div className="notice" role="status">
             <strong>DO blocked</strong>

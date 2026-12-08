@@ -1,6 +1,10 @@
 /** The DO view the screen is handed, its one parser, and pure helpers over it. The server works everything out. */
+import { formatMoney } from "../../lib/money";
 import { isId, isObj, type DoError } from "./errors";
 import type { Id } from "./port";
+import { parseWarning, type DoWarningView } from "./warning";
+
+export type { DoWarningView } from "./warning";
 
 export const CHECK_IDS = [
   "price_fixed",
@@ -79,6 +83,11 @@ export interface DoView {
   versions: DoVersion[];
   /** One per part, in PACK_PARTS order. */
   pack: DoPackPart[];
+  /**
+   * The server's compute-on-read result: `DoService::checks` for the DO's trades at read time
+   * (ADR-027; CR-107), never stored. Null (or absent in the input) means no warning.
+   */
+  warning: DoWarningView | null;
 }
 
 export type ParseResult = { ok: true; view: DoView } | { ok: false; error: Extract<DoError, { kind: "VIEW_SHAPE" }> };
@@ -177,6 +186,7 @@ function parse(input: unknown): DoView {
       ...(p.doc_id === undefined ? {} : { doc_id: id(p.doc_id, `pack.${PACK_PARTS[i]}.doc_id`) }),
       ...(p.version === undefined ? {} : { version: version(p.version, `pack.${PACK_PARTS[i]}.version`) }),
     })),
+    warning: v.warning === undefined || v.warning === null ? null : (parseWarning(v.warning) ?? fail("warning is not a DO warning")),
   };
 }
 
@@ -197,6 +207,13 @@ export function blockCauses(view: DoView): string[] {
     ...(view.invoice_no === null ? ["No invoice no."] : []),
     ...view.pack.filter((p) => !p.present).map((p) => `missing ${PART_LABELS[p.part]}`),
   ];
+}
+
+/** The on-screen text of a non-blocking warning (CR-107). The difference is exact (BigInt). */
+export function warningText(warning: DoWarningView): string {
+  if (warning.name === "rate_missing") return "Amount not checked: rate missing";
+  const diff = BigInt(warning.invoice_net_paise) - BigInt(warning.allotted_paise);
+  return `Invoice amount differs by ${formatMoney((diff < 0n ? -diff : diff).toString())}`;
 }
 
 /** Versions newest first. */
