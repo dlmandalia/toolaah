@@ -1,0 +1,123 @@
+# CR-107 Linux evidence (WSL2 Ubuntu); test Postgres from ~/.config/toolaah/test-pg-url
+run: linux
+date: 2026-12-08T09:12:50Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+rust: rustc 1.100.0 (0ef1bc386 2026-11-09)
+node: v22.22.2
+checkout: f18a2429 (factory/339-cr-107-do-screen), /home/dipen/toolaah-wt/339-cr-107-do-screen
+TOOLAAH_TEST_DB_URL: set (value not logged)
+
+$ grep -n RATE_MISSING: &str = "rate_missing" crates/toolaah-do/src/checks/rules.rs
+33:pub const RATE_MISSING: &str = "rate_missing";
+exit=0
+
+$ cargo test -p toolaah-do --locked --test checks
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.23s
+     Running tests/checks/main.rs (/home/dipen/.cargo-target/708/debug/build/toolaah-do/aa8978debc1628b5/out/checks-aa8978debc1628b5)
+
+running 15 tests
+test checks::at_fr_91_a ... ok
+test checks::at_fr_89_a ... ok
+test checks::at_fr_90_a ... ok
+test checks::checks_errors_typed_zero_writes ... ok
+test checks::checks_implements_port_against_mock ... ok
+test checks::checks_order_is_fixed ... ok
+test checks::cr086_ac2_no_letter_blocks ... ok
+test checks::cr086_ac3_id_alone_is_not_authority ... ok
+test checks::cr086_ac4_mismatches_block ... ok
+test checks::cr086_ac5_lookup_collectors_are_overwritten ... ok
+test checks::cr086_last4_masked ... ok
+test checks::cr087_amount_never_blocks ... ok
+test checks::cr087_weight_mismatch_blocks_at_rule_8 ... ok
+test checks::cr107_missing_rate_warns ... ok
+test checks::cr087_warns_only_over_100_paise ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+exit=0
+
+$ cargo test -p toolaah-do --locked --features postgres --test pg -- cr087 cr107
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.16s
+     Running tests/pg/main.rs (/home/dipen/.cargo-target/708/debug/build/toolaah-do/524d74b405aeccee/out/pg-524d74b405aeccee)
+
+running 8 tests
+test cr087::cr087_non_zero_net_passes_rule_8 ... ok
+test cr087::cr087_facts_carry_allotted_amount_and_invoice_net ... ok
+test cr087::cr087_allotted_amount_rounds_per_trade ... ok
+test cr087::cr087_pack_succeeds_with_warning_net ... ok
+test cr087::cr087_warning_only_over_100_paise ... ok
+test cr087::cr087_weight_mismatch_still_blocks ... ok
+test cr087::cr087_stored_nets_101_100_minus_99 ... ok
+test cr087::cr107_missing_rate_warns_no_block ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 55 filtered out; finished in 2.49s
+
+exit=0
+
+$ cargo test -p toolaah-api --locked --test docs_do
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.10s
+     Running tests/docs_do/main.rs (/home/dipen/.cargo-target/708/debug/build/toolaah-api/a9450fc4de3122b9/out/docs_do-a9450fc4de3122b9)
+
+running 23 tests
+test docs_do_at_fr_25_a_checks_pass_packs ... ok
+test docs_do_at_fr_25_a_blocked_do_never_packs ... ok
+test docs_do_cr086_ac7_valid_body_reaches_port ... ok
+test docs_do_cr086_null_collector_is_absent ... ok
+test docs_do_cr087_no_warning_body_is_id_and_version ... ok
+test docs_do_cr087_warning_in_201_body ... ok
+test docs_do_cr087_warning_log_line ... ok
+test docs_do_cr087_warning_then_pack_error_is_the_problem ... ok
+test docs_do_cr094_warning_then_pack_blocked_is_the_problem ... ok
+test docs_do_cr107_rate_missing_log_line ... ok
+test docs_do_cr086_ac6_bad_last4_is_validation_without_digits ... ok
+test docs_do_cr086_ac6_collector_text_fields ... ok
+test docs_do_cr107_rate_missing_in_201_body ... ok
+test docs_do_errors_typed_zero_writes_file_not_found ... ok
+test docs_do_errors_typed_zero_writes_approve_errors ... ok
+test docs_do_errors_typed_zero_writes_non_utf8_header ... ok
+test docs_do_errors_typed_zero_writes_pack_errors ... ok
+test docs_do_implements_port_against_mock_approve_do ... ok
+test docs_do_implements_port_against_mock_create_do ... ok
+test docs_do_implements_port_against_mock_get_doc_file ... ok
+test docs_do_implements_port_against_mock_get_doc_file_binary ... ok
+test docs_do_implements_port_against_mock_ui_actor_defaults ... ok
+test docs_do_errors_typed_zero_writes_request_checks ... ok
+
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+exit=0
+
+$ grep -n required: \[name, invoice_net_paise\] contracts/openapi/paths/do.yaml
+81:                  required: [name, invoice_net_paise]
+116:                  required: [name, invoice_net_paise]
+exit=0
+
+$ grep -n rate_missing contracts/openapi/paths/do.yaml 04-lld/00-contracts-api.md
+contracts/openapi/paths/do.yaml:85:                      description: invoice_amount_mismatch (CR-087) or rate_missing (CR-107).
+contracts/openapi/paths/do.yaml:92:                      description: Absent for rate_missing (CR-107).
+contracts/openapi/paths/do.yaml:120:                      description: invoice_amount_mismatch (CR-087) or rate_missing (CR-107).
+contracts/openapi/paths/do.yaml:127:                      description: Absent for rate_missing (CR-107).
+04-lld/00-contracts-api.md:39:|/dos, /dos/{id}/approve|POST|trade ids, vault_id|201 DO (`POST /dos` may add optional `warning` {name, invoice_net_paise, allotted_paise?}: non-blocking; `name` is `invoice_amount_mismatch` (CR-087) or `rate_missing` (CR-107, `allotted_paise` absent); the DO view carries the same `warning`, computed on read)|2006,2007|
+exit=0
+
+$ grep -n allotted_paise?: toolaah-ui/src/api/gen/schema.d.ts
+2295:                            allotted_paise?: number;
+2322:                            allotted_paise?: number;
+exit=0
+
+$ bash -c cd toolaah-ui && npx vitest run tests/do/do.test.tsx
+
+ RUN  v5.1.2 /home/dipen/toolaah-wt/339-cr-107-do-screen/toolaah-ui
+
+
+ Test Files  1 passed (1)
+      Tests  59 passed (59)
+   Start at  14:42:56
+   Duration  7.28s (tests 46%, environment 39%, import 12%, transform 2%)
+
+exit=0
+
+$ grep -rn 'cr087_missing_rate_gives_no_warning\|cr087_missing_rate_no_warning_no_block' crates/
+exit=1 (1 = no match, expected)
+
+overall=0
