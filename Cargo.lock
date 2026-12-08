@@ -4052,6 +4052,7 @@ dependencies = [
  "async-trait",
  "mockall",
  "sha2 0.11.2",
+ "sqlx",
  "tokio",
  "toolaah-ports",
  "toolaah-types",

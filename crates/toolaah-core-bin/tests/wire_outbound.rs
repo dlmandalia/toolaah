@@ -13,10 +13,10 @@ use std::sync::{Arc, Mutex};
 
 use async_trait::async_trait;
 use axum::body::{Body, to_bytes};
-use axum::http::{Request, StatusCode};
+use axum::http::{HeaderValue, Request, StatusCode};
 use serde_json::{Value, json};
 use toolaah_api::routes::wa::BridgeAuth;
-use toolaah_core_bin::wire::outbound::{HeldOutbox, HeldRow, HeldState, router};
+use toolaah_core_bin::wire::outbound::{GateKey, HeldOutbox, HeldRow, HeldState, router};
 use toolaah_outbox::handoff::DestClass;
 use toolaah_ports::{Error, ErrorCode, Setting, Settings, WriteCtx};
 use toolaah_settings::outbound_gate::{GateState, read_gate};
@@ -24,6 +24,8 @@ use toolaah_types::{OutboxId, PartyId, Version};
 use tower::ServiceExt;
 
 const TOKEN: &str = "bridge-token";
+/// The router's `X-Gate-Key` (CR-093). Never printed by an assertion.
+const GATE_KEY: &str = "gate-key-7f3a91";
 
 struct Auth;
 
@@ -158,6 +160,7 @@ fn held_row(id: i64, kind: &str, party: i64) -> HeldRow {
 struct Fx {
     settings: Arc<MemSettings>,
     held: Arc<MemHeld>,
+    gate_key: GateKey,
 }
 
 impl Fx {
@@ -172,7 +175,11 @@ impl Fx {
             drops: AtomicUsize::new(0),
             sends: AtomicUsize::new(0),
         });
-        Fx { settings, held }
+        Fx {
+            settings,
+            held,
+            gate_key: GateKey::new(GATE_KEY.to_owned()),
+        }
     }
 
     /// Gate CLOSED at `ver` with client row 1 (party 1) and supplier row 2 (party 2) held.
@@ -204,7 +211,12 @@ impl Fx {
 
     async fn call(&self, req: Request<Body>) -> (StatusCode, Option<String>, Value) {
         let settings: Arc<dyn Settings> = self.settings.clone();
-        let app = router(settings, self.held.clone(), Arc::new(Auth));
+        let app = router(
+            settings,
+            self.held.clone(),
+            Arc::new(Auth),
+            self.gate_key.clone(),
+        );
         let res = app.oneshot(req).await.unwrap();
         let status = res.status();
         let etag = res
@@ -239,12 +251,36 @@ impl Fx {
         if_match: Option<i32>,
         body: Option<Value>,
     ) -> (StatusCode, Option<String>, Value) {
+        self.send_key(
+            method,
+            uri,
+            actor,
+            Some(GATE_KEY.as_bytes()),
+            if_match,
+            body,
+        )
+        .await
+    }
+
+    /// As `send`, presenting `key` as `X-Gate-Key` (none when `None`).
+    async fn send_key(
+        &self,
+        method: &str,
+        uri: &str,
+        actor: &str,
+        key: Option<&[u8]>,
+        if_match: Option<i32>,
+        body: Option<Value>,
+    ) -> (StatusCode, Option<String>, Value) {
         let mut b = Request::builder()
             .method(method)
             .uri(uri)
             .header("X-Source", "ui")
             .header("X-Actor", actor)
             .header("Idempotency-Key", format!("k-{method}-{uri}"));
+        if let Some(k) = key {
+            b = b.header("X-Gate-Key", HeaderValue::from_bytes(k).unwrap());
+        }
         if let Some(v) = if_match {
             b = b.header("If-Match", v.to_string());
         }
@@ -628,6 +664,7 @@ async fn release_without_idempotency_key_is_422_and_no_call() {
         .method("POST")
         .uri("/v1/outbox/held/1/release")
         .header("X-Source", "ui")
+        .header("X-Gate-Key", GATE_KEY)
         .body(Body::empty())
         .unwrap();
     let (status, _, p) = fx.call(req).await;
@@ -703,7 +740,237 @@ async fn unauthenticated_wa_call_refused() {
         .header("X-Actor", "919800000001")
         .header("Idempotency-Key", "k")
         .header("Authorization", format!("Bearer {TOKEN}"))
+        .header("X-Gate-Key", GATE_KEY)
         .body(Body::empty())
         .unwrap();
     assert_eq!(fx.call(req).await.0, StatusCode::OK);
+}
+
+/// The four gated routes: method, path, a body that succeeds, and the `If-Match` it needs.
+fn gated() -> [(&'static str, &'static str, Option<Value>, Option<i32>); 4] {
+    [
+        (
+            "POST",
+            "/v1/settings/outbound-gate/open",
+            Some(json!({"confirm": true, "approval_text": "go"})),
+            None,
+        ),
+        ("POST", "/v1/settings/outbound-gate/close", None, None),
+        (
+            "PATCH",
+            "/v1/settings/lks-allowlist",
+            Some(json!({"value": ["120363@g.us"]})),
+            Some(0),
+        ),
+        ("POST", "/v1/outbox/held/1/release", None, None),
+    ]
+}
+
+/// A 403 problem with no code and no trace of the presented key.
+fn assert_forbidden(case: &str, status: StatusCode, p: &Value) {
+    assert_eq!(status, StatusCode::FORBIDDEN, "{case}");
+    assert_eq!(p["status"], 403, "{case}");
+    assert_eq!(p["title"], "FORBIDDEN", "{case}");
+    assert!(p.get("code_num").is_none(), "{case}: no code_num");
+    assert!(
+        !p.to_string().contains("7f3a9"),
+        "{case}: body echoes the key"
+    );
+}
+
+#[tokio::test]
+async fn gate_key_missing_or_wrong_key_is_403_with_no_write() {
+    let wrong: [Option<&[u8]>; 7] = [
+        None,
+        Some(b"wrong"),
+        Some(b"gate-key-7f3a9"),
+        Some(b"gate-key-7f3a911"),
+        Some(b"GATE-KEY-7F3A91"),
+        Some(b""),
+        Some(b"gate-key-7f3a9\xe9"),
+    ];
+    for (i, key) in wrong.iter().enumerate() {
+        let fx = Fx::closed_with_two_held(1);
+        fx.open_gate(2);
+        for (method, uri, body, if_match) in gated() {
+            let (status, _, p) = fx.send_key(method, uri, "ui", *key, if_match, body).await;
+            assert_forbidden(&format!("{method} {uri} wrong key #{i}"), status, &p);
+        }
+        assert!(fx.settings.sets().is_empty(), "wrong key #{i}: no write");
+        assert_eq!(fx.calls(), (0, 0), "wrong key #{i}: no held call");
+    }
+}
+
+#[tokio::test]
+async fn gate_key_right_key_gives_the_existing_answer() {
+    let fx = Fx::closed_with_two_held(1);
+    let [open, close, allow, release] = gated();
+    let (status, _, v) = fx.send(open.0, open.1, "ui", open.3, open.2).await;
+    assert_eq!(status, StatusCode::OK, "{v}");
+    assert_eq!(v["state"], "OPEN");
+    let (status, _, v) = fx.send(allow.0, allow.1, "ui", allow.3, allow.2).await;
+    assert_eq!(status, StatusCode::OK, "{v}");
+    assert_eq!(v["value"], json!(["120363@g.us"]));
+    fx.held
+        .switch_on
+        .lock()
+        .unwrap()
+        .insert(PartyId::new(1), true);
+    let (status, _, v) = fx
+        .send(release.0, release.1, "ui", release.3, release.2)
+        .await;
+    assert_eq!(status, StatusCode::OK, "{v}");
+    assert_eq!(v, json!({"id": 1, "state": "NEW"}));
+    let (status, _, v) = fx.send(close.0, close.1, "ui", close.3, close.2).await;
+    assert_eq!(status, StatusCode::OK, "{v}");
+    assert_eq!(v["state"], "CLOSED");
+    // Release with the gate closed again: the existing 409 / 2011 from the seam.
+    let (status, _, p) = fx
+        .send("POST", "/v1/outbox/held/2/release", "ui", None, None)
+        .await;
+    assert_eq!(status, StatusCode::CONFLICT);
+    assert_eq!(p["code_num"], 2011);
+    assert_eq!(fx.settings.sets().len(), 3);
+    assert_eq!(fx.calls(), (2, 0));
+}
+
+#[tokio::test]
+async fn gate_key_unset_key_refuses_every_gated_route() {
+    for (name, key) in [
+        ("unset", GateKey::unset()),
+        ("empty", GateKey::new(String::new())),
+        ("blank", GateKey::new(" \t".to_owned())),
+    ] {
+        let mut fx = Fx::closed_with_two_held(1);
+        fx.open_gate(2);
+        fx.gate_key = key;
+        for (method, uri, body, if_match) in gated() {
+            for presented in [Some(GATE_KEY.as_bytes()), Some(&b""[..]), None] {
+                let (status, _, p) = fx
+                    .send_key(method, uri, "ui", presented, if_match, body.clone())
+                    .await;
+                assert_forbidden(&format!("{method} {uri} {name}"), status, &p);
+            }
+        }
+        assert!(fx.settings.sets().is_empty(), "{name}: no write");
+        assert_eq!(fx.calls(), (0, 0), "{name}: no held call");
+    }
+}
+
+#[tokio::test]
+async fn gate_key_allowlist_takes_group_jids_only() {
+    let fx = Fx::new();
+    for jids in [
+        json!(["919800000001@s.whatsapp.net"]),
+        json!(["120363@g.us", "919800000001@s.whatsapp.net"]),
+        json!(["@g.us"]),
+        json!(["120363@g.us.evil"]),
+        json!(["919800000001@s.whatsapp.net@g.us"]),
+    ] {
+        let (status, _, p) = fx
+            .send(
+                "PATCH",
+                "/v1/settings/lks-allowlist",
+                "ui",
+                Some(0),
+                Some(json!({"value": jids})),
+            )
+            .await;
+        assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY, "{jids}");
+        assert_eq!(p["code_num"], 1001, "{jids}");
+        assert_eq!(p["fields"][0]["path"], "value", "{jids}");
+        assert_eq!(p["fields"][0]["rule"], "group_jid", "{jids}");
+    }
+    assert!(fx.settings.sets().is_empty(), "no write");
+    // Without the key the same body is 403: the key is checked before validation.
+    let (status, _, p) = fx
+        .send_key(
+            "PATCH",
+            "/v1/settings/lks-allowlist",
+            "ui",
+            None,
+            Some(0),
+            Some(json!({"value": ["919800000001@s.whatsapp.net"]})),
+        )
+        .await;
+    assert_forbidden("user JID without key", status, &p);
+    // An empty list stays valid.
+    let (status, _, v) = fx
+        .send(
+            "PATCH",
+            "/v1/settings/lks-allowlist",
+            "ui",
+            Some(0),
+            Some(json!({"value": []})),
+        )
+        .await;
+    assert_eq!(status, StatusCode::OK, "{v}");
+    assert_eq!(fx.settings.sets().len(), 1);
+}
+
+#[tokio::test]
+async fn gate_key_check_order_and_ungated_routes() {
+    let fx = Fx::closed_with_two_held(1);
+    // 401 before 403: a wa call without a bearer never reaches the key check.
+    let req = Request::builder()
+        .method("POST")
+        .uri("/v1/settings/outbound-gate/close")
+        .header("X-Source", "wa")
+        .header("X-Actor", "919800000001")
+        .header("Idempotency-Key", "k")
+        .body(Body::empty())
+        .unwrap();
+    let (status, _, p) = fx.call(req).await;
+    assert_eq!(status, StatusCode::UNAUTHORIZED);
+    assert_eq!(p["code_num"], 1005);
+    // 2012 after the key; 403 without it.
+    let no_text = Some(json!({"confirm": true}));
+    let uri = "/v1/settings/outbound-gate/open";
+    let (status, _, p) = fx.send("POST", uri, "ui", None, no_text.clone()).await;
+    assert_eq!(status, StatusCode::BAD_REQUEST);
+    assert_eq!(p["code_num"], 2012);
+    let (status, _, p) = fx.send_key("POST", uri, "ui", None, None, no_text).await;
+    assert_forbidden("open without key", status, &p);
+    // Unknown id: 404 with the key, 403 without.
+    let uri = "/v1/outbox/held/99/release";
+    let (status, _, p) = fx.send("POST", uri, "ui", None, None).await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
+    assert_eq!(p["code_num"], 1003);
+    let (status, _, p) = fx.send_key("POST", uri, "ui", None, None, None).await;
+    assert_forbidden("release 99 without key", status, &p);
+    assert!(fx.settings.sets().is_empty());
+    // Not gated: drop, the GETs and the other settings PATCHes.
+    let (status, _, v) = fx
+        .send_key("POST", "/v1/outbox/held/2/drop", "ui", None, None, None)
+        .await;
+    assert_eq!(status, StatusCode::OK, "{v}");
+    for uri in [
+        "/v1/settings/outbound-gate",
+        "/v1/settings/lks-allowlist",
+        "/v1/outbox/held",
+    ] {
+        assert_eq!(fx.get(uri).await.0, StatusCode::OK, "{uri}");
+    }
+    let (status, _, v) = fx
+        .send_key(
+            "PATCH",
+            "/v1/settings/payable-wording",
+            "ui",
+            None,
+            Some(0),
+            Some(json!({"value": "Payable"})),
+        )
+        .await;
+    assert_eq!(status, StatusCode::OK, "{v}");
+    let (status, _, v) = fx
+        .send_key(
+            "PATCH",
+            "/v1/settings/outbox.trading_day_end",
+            "ui",
+            None,
+            Some(0),
+            Some(json!({"value": "17:30"})),
+        )
+        .await;
+    assert_eq!(status, StatusCode::OK, "{v}");
 }

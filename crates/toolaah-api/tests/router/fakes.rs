@@ -15,7 +15,7 @@ use axum::http::{Request, header};
 use axum::response::Response;
 use serde_json::Value;
 use tokio::sync::mpsc;
-use toolaah_api::edge::AppState;
+use toolaah_api::edge::{AppState, SourceAuth, with_source_auth};
 use toolaah_api::routes::trades::{TradeEvent, TradeEvents, TradeReader};
 use toolaah_api::routes::wa::{BridgeAuth, WaOutboxSource};
 use toolaah_ports::{
@@ -137,6 +137,20 @@ impl BridgeAuth for FakeAuth {
     fn verify(&self, token: &str) -> bool {
         token == TOKEN
     }
+}
+
+/// Edge source-trust check (CR-093) that accepts `TOKEN` only.
+pub struct FakeSource;
+
+impl SourceAuth for FakeSource {
+    fn verify(&self, token: &str) -> bool {
+        token == TOKEN
+    }
+}
+
+/// `router::router` over `state` with `FakeSource` injected, as core-bin injects its verifier.
+pub fn trusted(state: AppState) -> Router {
+    with_source_auth(toolaah_api::router::router(state), Arc::new(FakeSource))
 }
 
 /// `AppState::new` with no slot set; the read, settings and db mocks fail on any call.
@@ -340,6 +354,7 @@ fn ui_v(version: &'static str) -> Vec<(&'static str, &'static str)> {
 
 fn wa() -> Vec<(&'static str, &'static str)> {
     vec![
+        BEARER,
         JSON,
         ("idempotency-key", "k-1"),
         ("x-source", "wa"),

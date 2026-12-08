@@ -25,7 +25,11 @@
 //!     `/v1/readyz` is 200 only when `AppState::is_ready`, else 503 problem 3001. Plus one route,
 //!     `GET /v1/reports/pending-delivery` (CR-073): `wire::pending_delivery::routes` over the
 //!     report slot inside its own `edge::wrap` (same layers and body cap, a separate 64 limiter),
-//!     mounted at that path only; an unset slot answers 503 `3004`.
+//!     mounted at that path only; an unset slot answers 503 `3004`. CR-093: both `edge::wrap`
+//!     instances end with the source-trust layer, so `X-Source: wa` needs the bridge bearer. When
+//!     the api state has `bridge_auth`, the final router goes through `edge::with_source_auth`
+//!     with a `SourceAuth` that delegates to it; without one (always, on this base) nothing is
+//!     injected and every `X-Source: wa` request is 401 (evidence/CR-093/defects.md).
 //!
 //! Exit codes: 0 clean stop, 1 runtime or bind failure, 2 config, 3 secrets, 4 wiring (or
 //! `--ingest` while M28's `serve_stdio()` is missing), 5 DB.
@@ -45,6 +49,8 @@ use sqlx::{Connection, PgConnection};
 use tokio::net::TcpListener;
 use tokio::sync::Mutex;
 use tokio::task::JoinHandle;
+use toolaah_api::edge::SourceAuth;
+use toolaah_api::routes::wa::BridgeAuth;
 use toolaah_clock::{Clock, Mono};
 #[cfg(feature = "postgres")]
 use toolaah_commodity::pg::PgUnits;
@@ -52,9 +58,8 @@ use toolaah_commodity::units::CommodityUnits;
 use toolaah_db::db::{DbConfig, PgDb};
 use toolaah_ports::{Db, Error, ErrorCode, Tx};
 
-// No M03 `Idem` impl is wired yet (`toolaah_idem` has only an in-memory claim store, never the prod
-// `Idem`; a Postgres `ClaimStore` needs a new CR, see evidence/U2.00q/remaining.md); linked here
-// until then (CR-039).
+// The M03 `Idem` is wired in `wire/trades.rs` only with the `postgres` feature (CR-108); linked here
+// so a build without it still uses the crate (CR-039).
 use toolaah_idem as _;
 
 use crate::state::{
@@ -325,11 +330,15 @@ pub async fn start(st: Startup) -> Result<App, StartError> {
         crate::wire::pending_delivery::routes(state.pending_delivery.clone()),
         state.clock.clone(),
     );
+    let bridge = api.bridge_auth.clone();
     // `route_service` refuses a `Router`, so the wrapped one goes in as a plain service.
-    let router = toolaah_api::router::router(api).route_service(
+    let mut router = toolaah_api::router::router(api).route_service(
         crate::wire::pending_delivery::PATH,
         reports.into_service::<axum::body::Body>(),
     );
+    if let Some(auth) = bridge {
+        router = toolaah_api::edge::with_source_auth(router, Arc::new(BridgeSource(auth)));
+    }
     let stop = state.shutdown();
     let done = tokio::spawn(async move {
         let serve = axum::serve(listener, router).with_graceful_shutdown(async move {
@@ -497,6 +506,15 @@ fn api_state(s: &AppState) -> Result<toolaah_api::edge::AppState, StartError> {
         sheet, with_sheet;
     }
     Ok(api)
+}
+
+/// The edge `SourceAuth` over the api's `BridgeAuth`: the same bridge token as `/wa/*`.
+struct BridgeSource(Arc<dyn BridgeAuth>);
+
+impl SourceAuth for BridgeSource {
+    fn verify(&self, token: &str) -> bool {
+        self.0.verify(token)
+    }
 }
 
 /// `Db` for the api: `quorum_probe` is the readiness rule; `tx` is the real Db's.
@@ -668,5 +686,26 @@ impl Mon for PgMon {
                 })
                 .collect())
         })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    struct Token;
+
+    impl BridgeAuth for Token {
+        fn verify(&self, token: &str) -> bool {
+            token == "bridge-secret"
+        }
+    }
+
+    #[test]
+    fn source_trust_bridge_source_checks_the_bridge_token() {
+        let source = BridgeSource(Arc::new(Token));
+        assert!(source.verify("bridge-secret"));
+        assert!(!source.verify("bridge-secreT"));
+        assert!(!source.verify(""));
     }
 }

@@ -8,10 +8,23 @@ publish = false
 toolaah-ports = { workspace = true }
 toolaah-types = { workspace = true }
 arrayvec = { workspace = true }
+async-trait = { workspace = true }
 sha2 = { workspace = true }
+sqlx = { workspace = true, optional = true }
 tokio = { workspace = true }
 
 [dev-dependencies]
 toolaah-ports = { workspace = true, features = ["mock"] }
-async-trait = { workspace = true }
 mockall = { workspace = true }
+
+[features]
+default = []
+# CR-108: `PgClaimStore` on `idempotency_key` (contracts/sql/0223; ADR-028).
+postgres = ["dep:sqlx"]
+# Test-only opt-in for the PostgreSQL target below; `postgres` from another crate never builds it.
+pg-tests = ["postgres"]
+
+[[test]]
+name = "pg"
+path = "tests/pg/main.rs"
+required-features = ["pg-tests"]

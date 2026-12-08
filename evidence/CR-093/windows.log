@@ -1,0 +1,451 @@
+run: windows
+date: 2026-12-08T05:01:47Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+windows: Microsoft Windows NT 10.0.26300.0
+note: no Windows-native cargo on this host; cargo runs in the WSL2 VM of the Windows host. WSL2 counts as the Windows host.
+rust: rustc 1.100.0 (0ef1bc386 2026-11-09)
+checkout: 22ef15d9 (factory/333-cr-093-source-trust), base origin/main 4ed1bf29
+
+$ cargo test -p toolaah-api --test source_trust
+exit: 0
+     Running tests/source_trust/main.rs (target/debug/build/toolaah-api/b95c0a164903793b/out/source_trust-b95c0a164903793b)
+test source_trust_health_routes_stay_outside_the_edge ... ok
+test source_trust_other_settings_keys_and_gate_reads_unchanged ... ok
+test source_trust_no_source_header_passes_untouched ... ok
+test source_trust_alloc ... ok
+test source_trust_stock ... ok
+test source_trust_parties ... ok
+test source_trust_wa ... ok
+test source_trust_delivery ... ok
+test source_trust_do ... ok
+test source_trust_asks ... ok
+test source_trust_trades ... ok
+test source_trust_docs ... ok
+test source_trust_read ... ok
+test source_trust_settings ... ok
+test source_trust_raw_gate_settings_writes_are_403 ... ok
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+
+$ cargo test -p toolaah-core-bin --test wire_outbound gate_key
+exit: 0
+     Running tests/wire_outbound.rs (target/debug/build/toolaah-core-bin/5640b9b40bf12c0e/out/wire_outbound-5640b9b40bf12c0e)
+test gate_key_right_key_gives_the_existing_answer ... ok
+test gate_key_allowlist_takes_group_jids_only ... ok
+test gate_key_check_order_and_ungated_routes ... ok
+test gate_key_missing_or_wrong_key_is_403_with_no_write ... ok
+test gate_key_unset_key_refuses_every_gated_route ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 14 filtered out; finished in 0.02s
+
+$ cargo test -p toolaah-api
+exit: 0
+     Running unittests src/lib.rs (target/debug/build/toolaah-api/b19a060104cfaedf/out/toolaah_api-b19a060104cfaedf)
+test edge::source::tests::source_trust_gated_key_decodes_the_path ... ok
+test routes::trades::tests::trades_dates_and_versions ... ok
+test edge::source::tests::source_trust_percent_decode_keeps_malformed_escapes ... ok
+test r#gen::codegen_fixtures::at_fr_58_a ... ok
+test r#gen::codegen_fixtures::at_fr_15_a ... ok
+test routes::trades::tests::trades_sse_ping_every_15s ... ok
+test r#gen::codegen_fixtures::at_fr_45_a ... ok
+test routes::wa::tests::wa_asks_rfc3339_accepts_z_offset_and_fraction ... ok
+test routes::wa::tests::wa_asks_rfc3339_rejects_bad_input ... ok
+test r#gen::codegen_fixtures::fixtures_match_openapi ... ok
+test r#gen::codegen_fixtures::regen_is_clean ... ok
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+     Running tests/delivery/main.rs (target/debug/build/toolaah-api/d126bf1ecc999ff9/out/delivery-d126bf1ecc999ff9)
+test delivery_released_locked_passes_through ... ok
+test delivery_handover_ok_echoes_request ... ok
+test delivery_request_errors_zero_calls ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/docs_do/main.rs (target/debug/build/toolaah-api/a9450fc4de3122b9/out/docs_do-a9450fc4de3122b9)
+test docs_do_cr087_warning_log_line ... ok
+test docs_do_errors_typed_zero_writes_file_not_found ... ok
+test docs_do_errors_typed_zero_writes_non_utf8_header ... ok
+test docs_do_errors_typed_zero_writes_approve_errors ... ok
+test docs_do_implements_port_against_mock_get_doc_file_binary ... ok
+test docs_do_implements_port_against_mock_get_doc_file ... ok
+test docs_do_implements_port_against_mock_ui_actor_defaults ... ok
+test docs_do_cr087_warning_in_201_body ... ok
+test docs_do_errors_typed_zero_writes_pack_errors ... ok
+test docs_do_cr086_ac6_collector_text_fields ... ok
+test docs_do_cr086_ac6_bad_last4_is_validation_without_digits ... ok
+test docs_do_errors_typed_zero_writes_request_checks ... ok
+test docs_do_at_fr_25_a_checks_pass_packs ... ok
+test docs_do_at_fr_25_a_blocked_do_never_packs ... ok
+test docs_do_cr087_warning_then_pack_error_is_the_problem ... ok
+test docs_do_cr087_no_warning_body_is_id_and_version ... ok
+test docs_do_cr094_warning_then_pack_blocked_is_the_problem ... ok
+test docs_do_cr086_null_collector_is_absent ... ok
+test docs_do_implements_port_against_mock_approve_do ... ok
+test docs_do_implements_port_against_mock_create_do ... ok
+test docs_do_cr086_ac7_valid_body_reaches_port ... ok
+test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+     Running tests/edge_read/main.rs (target/debug/build/toolaah-api/7d412907f971cc2a/out/edge_read-7d412907f971cc2a)
+test errors::cr_043_settle_dup_held_and_ask_cas_failed_problem ... ok
+test errors::edge_read_errors_typed_zero_writes_problem_map ... ok
+test port::edge_read_implements_port_against_mock ... ok
+test fr_1::edge_read_at_fr_1_a ... ok
+test errors::edge_read_errors_typed_zero_writes ... ok
+test nfr_2::edge_read_at_nfr_2_a ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+     Running tests/parties/main.rs (target/debug/build/toolaah-api/a27074ea0258ff2b/out/parties-a27074ea0258ff2b)
+test at_fr_95_a_parties_ui_write_source ... ok
+test at_fr_4_a_parties_any_field_no_role ... ok
+test parties_implements_port_against_mock ... ok
+test parties_errors_typed_zero_writes ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/router/main.rs (target/debug/build/toolaah-api/08aa9ae795fc0077/out/router-08aa9ae795fc0077)
+test reach::router_unknown_paths_stay_404_with_every_slot_set ... ok
+test auth::router_unset_bridge_auth_is_401_before_busy ... ok
+test unset::router_asks_unset_answers_busy_with_or_without_bearer ... ok
+test auth::router_wa_bearer_checked_before_busy ... ok
+test unset::router_trades_with_a_missing_seam_answers_busy ... ok
+test unset::router_wa_with_a_missing_slot_answers_busy_after_the_bearer ... ok
+test auth::router_unset_bridge_auth_is_401_on_wa_and_asks ... ok
+test unset::router_no_slots_set_answers_busy_on_every_route ... ok
+test reach::router_every_mounted_route_reaches_its_handler ... ok
+test sse::router_sse_cap_shared_33rd_stream_is_busy ... ok
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+     Running tests/source_trust/main.rs (target/debug/build/toolaah-api/b95c0a164903793b/out/source_trust-b95c0a164903793b)
+test source_trust_health_routes_stay_outside_the_edge ... ok
+test source_trust_no_source_header_passes_untouched ... ok
+test source_trust_other_settings_keys_and_gate_reads_unchanged ... ok
+test source_trust_asks ... ok
+test source_trust_alloc ... ok
+test source_trust_docs ... ok
+test source_trust_do ... ok
+test source_trust_wa ... ok
+test source_trust_parties ... ok
+test source_trust_delivery ... ok
+test source_trust_settings ... ok
+test source_trust_trades ... ok
+test source_trust_read ... ok
+test source_trust_stock ... ok
+test source_trust_raw_gate_settings_writes_are_403 ... ok
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+     Running tests/stock_alloc/main.rs (target/debug/build/toolaah-api/4677c2c7d7893783/out/stock_alloc-4677c2c7d7893783)
+test stock_alloc_same_distinct_body_unchanged ... ok
+test stock_alloc_patch_bar_passes_bar_no_and_empty_patch ... ok
+test stock_alloc_errors_typed_service_pass_through ... ok
+test stock_alloc_impact_request_errors_zero_calls ... ok
+test stock_alloc_impact_ok_decodes_patch ... ok
+test stock_alloc_patch_bar_ok_echoes_bar_and_etag ... ok
+test stock_alloc_patch_bar_request_errors_zero_calls ... ok
+test stock_alloc_implements_port_against_mock ... ok
+test stock_alloc_patch_bar_port_errors ... ok
+test stock_alloc_plan_lines_serialize ... ok
+test stock_alloc_impact_not_found ... ok
+test stock_alloc_receipt_requires_trade_brand_declared_weight ... ok
+test stock_alloc_errors_typed_zero_writes ... ok
+test stock_alloc_at_fr_112_a ... ok
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+     Running tests/trades/main.rs (target/debug/build/toolaah-api/68e0039f21af240c/out/trades-68e0039f21af240c)
+test trades::trades_etag_matches_returned_version ... ok
+test trades::trades_sse_frames_and_last_event_id_replay ... ok
+test trades::at_nfr_2_a_patch_answers_pending_without_waiting ... ok
+test trades::trades_sse_subscribe_not_found_is_404 ... ok
+test trades::at_fr_10_a_stale_if_match_is_409_after_one_edit ... ok
+test trades::at_fr_30_a_patch_reaches_edit_with_all_14_fields ... ok
+test trades::trades_write_ctx_from_headers ... ok
+test trades::at_fr_10_a_if_match_forms ... ok
+test trades::trades_sse_last_event_id_ignored_when_bad_or_other_trade ... ok
+test trades::at_fr_10_a_missing_if_match_is_428_with_no_call ... ok
+test trades::trades_sse_cap_33rd_stream_is_busy ... ok
+test trades::at_fr_30_a_patch_fixture_round_trips ... ok
+test trades::trades_implements_port_against_mock ... ok
+test trades::trades_sse_failed_subscribe_releases_permit ... ok
+test trades::trades_errors_typed_zero_writes ... ok
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+     Running tests/wa_asks/main.rs (target/debug/build/toolaah-api/194a5b1707e94a89/out/wa_asks-194a5b1707e94a89)
+test wa_asks_at_fr_5_a ... ok
+test wa_asks_trace_ids_unique_and_text_not_inspected ... ok
+test wa_asks_implements_port_against_mock ... ok
+test wa_asks_at_nfr_17_a ... ok
+test wa_asks_errors_typed_zero_writes ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+$ cargo test -p toolaah-core-bin
+exit: 0
+     Running unittests src/lib.rs (target/debug/build/toolaah-core-bin/1eaff774d29804e6/out/toolaah_core_bin-1eaff774d29804e6)
+test app::tests::source_trust_bridge_source_checks_the_bridge_token ... ok
+test wire::outbound::tests::gate_key_group_jid_rule ... ok
+test wire::outbound::tests::gate_key_debug_never_shows_the_value ... ok
+test wire::outbound::tests::gate_key_matches_equal_different_and_length ... ok
+test scaffold::at_nfr_4_a ... ok
+test scaffold::a17_slot_stubs_exist ... ok
+test wire::outbound::tests::gate_key_load_trims_the_file ... ok
+test wire::outbound::tests::gate_key_load_missing_empty_or_non_utf8_is_unset ... ok
+test scaffold::criterion_dhat_in_lock ... ok
+test scaffold::build_rs_discovers_unit_dirs ... ok
+test scaffold::every_w1_unit_dir_has_mod_rs_stub ... ok
+test scaffold::at_nfr_5_a ... ok
+test scaffold::workspace_cargo_check_green_on_stubs ... ok
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.41s
+     Running unittests src/main.rs (target/debug/build/toolaah-core-bin/7d1e803171b50b74/out/toolaah_core_bin-7d1e803171b50b74)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/config.rs (target/debug/build/toolaah-core-bin/15da6030b16a00a2/out/config-15da6030b16a00a2)
+test env_child_probe ... ok
+test at_nfr_13_a ... ok
+test core_bin_config_secrets_smoke ... ok
+test at_nfr_6_a ... ok
+test at_nfr_23_a ... ok
+test config_rejects_schema_violations has been running for over 60 seconds
+test config_rejects_schema_violations ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 137.86s
+     Running tests/e2e/main.rs (target/debug/build/toolaah-core-bin/efed53f611fabc92/out/e2e-efed53f611fabc92)
+test kinds::idle_workers_claim_rows_inserted_later ... ok
+test kinds::ac6_each_worker_claims_only_its_kind ... ok
+test e2e_boot_flow ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.83s
+     Running tests/env_guard.rs (target/debug/build/toolaah-core-bin/a7dc4a01666aee5d/out/env_guard-a7dc4a01666aee5d)
+test env_guard_feature_matrix ... ignored, nested cargo builds; run with --ignored for U2.49 evidence
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/holding_pg.rs (target/debug/build/toolaah-core-bin/dc67304784f3d75d/out/holding_pg-dc67304784f3d75d)
+test holding_pg_in_progress_sends_once ... ok
+test holding_pg_done_claim_left ... ok
+test holding_pg_claims_only_holding ... ok
+test holding_pg_locked_row_skipped ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+     Running tests/pending_delivery_audit.rs (target/debug/build/toolaah-core-bin/58b05ef2899eb31f/out/pending_delivery_audit-58b05ef2899eb31f)
+test audit_tx_error_is_swallowed ... ok
+test audit_append_error_is_swallowed_and_not_committed ... ok
+test audit_3007_appends_one_event_per_entry ... ok
+test audit_2027_appends_one_event ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/pending_delivery_route.rs (target/debug/build/toolaah-core-bin/867606c50f7fcbf6/out/pending_delivery_route-867606c50f7fcbf6)
+test pg::pending_delivery_route_real_pg_2026 ... ok
+test pg::pending_delivery_route_real_pg_report ... ok
+test pending_delivery_route_body_cap_is_413 ... ok
+test pending_delivery_route_unset_slot_is_3004 ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/pending_delivery_wa.rs (target/debug/build/toolaah-core-bin/325082f0c24ed46d/out/pending_delivery_wa-325082f0c24ed46d)
+test resolver_number_on_two_parties_is_2027_once ... ok
+test resolver_own_number_in_lks_is_own_party_only ... ok
+test http_seam_maps_timeout_and_store_errors ... ok
+test resolver_own_number_is_own_party ... ok
+test resolver_timeout_on_either_read_is_3007_not_2027 ... ok
+test wa_report_2027_is_the_refusal_text ... ok
+test resolver_unknown_number_outside_lks_is_2027_once ... ok
+test resolver_unknown_number_in_lks_is_all_parties ... ok
+test wa_report_3007_is_the_retry_text ... ok
+test wa_report_texts_carry_no_help_or_report ... ok
+test wa_report_free_text_and_token_plus_party_are_help_without_begin ... ok
+test wa_report_store_error_or_missing_name_is_the_failure_text ... ok
+test wa_report_each_token_names_only_the_resolved_party ... ok
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/pg_boot.rs (target/debug/build/toolaah-core-bin/4fab7698b17919ac/out/pg_boot-4fab7698b17919ac)
+test pg_boot ... ok
+test pg_boot_without_handle_leaves_slots_unset ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/pg_slots.rs (target/debug/build/toolaah-core-bin/745f84086eb26bc7/out/pg_slots-745f84086eb26bc7)
+test do_service_unset_without_default_issuer ... ok
+test pg_slots_set_with_no_io ... ok
+test alloc_and_delivery_unset_without_units ... ok
+test no_handle_leaves_u2_00q_slots_unset ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.87s
+     Running tests/shutdown.rs (target/debug/build/toolaah-core-bin/7416d9ffb38f1480/out/shutdown-7416d9ffb38f1480)
+test release_own_sql_fence ... ok
+test shutdown_order ... ok
+test shutdown_caps ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+     Running tests/startup.rs (target/debug/build/toolaah-core-bin/cbcdd381ea77b747/out/startup-cbcdd381ea77b747)
+test at_nfr_19_a ... ok
+test pg_mon_reads_fence_and_l0 ... ok
+test port_slots_cover_module_ports ... ok
+test prod_rejects_unset_or_mock_ports ... ok
+test startup_ack_l0_recorded ... ok
+test fence_blocks_ready ... ok
+test core_bin_main_di_lib_thin_main_smoke ... ok
+test exit_code_db_down_after_30s ... ok
+test at_nfr_8_a ... ok
+test exit_code_ingest_seam ... ok
+test exit_code_config_missing ... ok
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.20s
+     Running tests/wire_admin.rs (target/debug/build/toolaah-core-bin/4fe34f5fab52cb79/out/wire_admin-4fe34f5fab52cb79)
+test at_fr_122_a ... ignored, D: vaults impl and /v1/vaults route missing, see evidence/U2.07/defects.md
+test at_fr_28_a ... ignored, D: Recon impl missing, see evidence/U2.07/defects.md
+test at_fr_5_a ... ignored, D: Asks impl missing, see evidence/U2.07/defects.md
+test at_fr_96_a ... ignored, D: Asks impl missing, see evidence/U2.07/defects.md
+test wire_admin ... ignored, D: Recon, Asks impl missing and vaults/issuers/templates/recon/asks routes not mounted, see evidence/U2.07/defects.md
+test wire_recon_asks_settings_vaults_smoke ... ignored, D: Recon, Asks, Sheet impl missing, see evidence/U2.07/defects.md
+test wire_admin_sets_settings_from_deps ... ok
+test wire_admin_settings ... ok
+test result: ok. 2 passed; 0 failed; 6 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/wire_booking_post.rs (target/debug/build/toolaah-core-bin/5966e4d6716251ca/out/wire_booking_post-5966e4d6716251ca)
+test wire_booking_post::alerts_shape ... ok
+test wire_booking_post::guard_detail_names_no_rule ... ok
+test wire_booking_post::mark_sent_audits_user_and_time ... ok
+test wire_booking_post::drop_from_acked_409_2014 ... ok
+test wire_booking_post::drop_needs_a_reason ... ok
+test wire_booking_post::bad_version_and_unknown_id ... ok
+test wire_booking_post::clerk_adapter_audits_user_and_time_over_u2_47 ... ok
+test wire_booking_post::f6_conflict_is_200_acked ... ok
+test wire_booking_post::held_state_filter_outside_the_three_is_422_1001 ... ok
+test wire_booking_post::mark_sent_offered_in_held_send_unknown_acked ... ok
+test wire_booking_post::mark_sent_not_seen_400_2016 ... ok
+test wire_booking_post::resend_while_sending_409_2014 ... ok
+test wire_booking_post::writes_need_idempotency_key_and_source ... ok
+test wire_booking_post::clerk_writes_refuse_non_ui_source_and_blank_actor ... ok
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/wire_contacts.rs (target/debug/build/toolaah-core-bin/3d601a1c0dafc49a/out/wire_contacts-3d601a1c0dafc49a)
+test missing_x_source_is_422_and_no_store_call ... ok
+test send_switch_stale_if_match_is_409_and_no_write ... ok
+test send_switch_body_without_on_is_422 ... ok
+test send_switch_without_if_match_is_428_1006 ... ok
+test contacts_post_without_idempotency_key_is_422_and_no_store_call ... ok
+test contacts_post_leaves_send_switch_off ... ok
+test send_switch_on_bumps_version_and_sets_etag ... ok
+test contacts_patch_without_if_match_is_428 ... ok
+test contacts_post_second_number_then_get_lists_both ... ok
+test contacts_patch_nickname_and_delete_by_contact_id ... ok
+test contacts_duplicate_number_is_422_1001_on_number ... ok
+test unauthenticated_wa_call_refused ... ok
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+     Running tests/wire_docs.rs (target/debug/build/toolaah-core-bin/fd1c4f3145186034/out/wire_docs-fd1c4f3145186034)
+test AT_FR_100_a ... ignored, needs M04 DO-number Settings key
+test AT_FR_25_a ... ignored, runs on FakeConnector (MockDb, no PgDb handle) and U2.00q wires DoService only from Deps.pg; see evidence/U2.00q/remaining.md
+test AT_FR_26_a ... ignored, runs on FakeConnector (MockDb, no PgDb handle) and U2.00q wires DoService only from Deps.pg; see evidence/U2.00q/remaining.md
+test AT_FR_79_a ... ignored, runs on FakeConnector (MockDb, no PgDb handle) and U2.00q wires DoService/DeliveryService only from Deps.pg; see evidence/U2.00q/remaining.md
+test AT_FR_99_a ... ignored, runs on FakeConnector (MockDb, no PgDb handle) and U2.00q wires DoService only from Deps.pg; see evidence/U2.00q/remaining.md
+test wire_docs ... ignored, runs on FakeConnector (MockDb, no PgDb handle) and U2.00q wires DoService/DeliveryService only from Deps.pg; VaultDelivery stays unset (no MailTransport, evidence/CR-071/defects.md D1); see evidence/U2.00q/remaining.md
+test wire_docs_do_delivery_smoke ... ignored, runs on FakeConnector (MockDb, no PgDb handle) and U2.00q wires DoService/DeliveryService only from Deps.pg; VaultDelivery stays unset (no MailTransport, evidence/CR-071/defects.md D1); see evidence/U2.00q/remaining.md
+test wire_docs_in_wire_all ... ok
+test wire_docs_sets_merged_impls ... ok
+test result: ok. 2 passed; 0 failed; 7 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/wire_extra_short_settlement.rs (target/debug/build/toolaah-core-bin/8d3192e8d23f23c2/out/wire_extra_short_settlement-8d3192e8d23f23c2)
+test wire_extra_short_settlement_templates_ok ... ok
+test wire_extra_short_settlement_problem_body_2029 ... ok
+test wire_extra_short_settlement_reject_is_400_problem_json ... ok
+test wire_extra_short_settlement_reject_body_is_problem_body ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+     Running tests/wire_invoice.rs (target/debug/build/toolaah-core-bin/589cb45d13c1edbe/out/wire_invoice-589cb45d13c1edbe)
+test wire_invoice::wire_invoice_bind_prompt_returns_token_and_prompt_without_binding ... ok
+test wire_invoice::wire_invoice_ingest_and_first_current_never_confirm ... ok
+test wire_invoice::wire_invoice_cas_miss_and_unique_violation_are_2019 ... ok
+test wire_invoice::wire_invoice_confirm_without_token_is_rejected_before_any_call ... ok
+test wire_invoice::wire_invoice_amount_overflow_and_line_target_are_500_internal_without_leak ... ok
+test wire_invoice::wire_invoice_replay_of_the_same_pair_returns_the_first_body ... ok
+test wire_invoice::wire_invoice_token_for_another_pair_is_2023_with_no_write ... ok
+test wire_invoice::wire_invoice_stale_token_is_2023_with_no_write ... ok
+test wire_invoice::wire_invoice_wa_confirm_without_claim_is_2025 ... ok
+test wire_invoice::wire_invoice_ui_and_wa_actors_reach_the_port_unchanged ... ok
+test wire_invoice::wire_invoice_wa_identity_needs_the_bridge_bearer ... ok
+test wire_invoice::wire_invoice_bad_actors_get_4xx_and_no_port_call ... ok
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/wire_net_fix.rs (target/debug/build/toolaah-core-bin/94a272186f7509c6/out/wire_net_fix-94a272186f7509c6)
+test wire_net_fix_accepted_is_ok ... ok
+test wire_net_fix_problem_body_2032 ... ok
+test wire_net_fix_reject_is_400_problem_json ... ok
+test wire_net_fix_reject_body_is_problem_body ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+     Running tests/wire_notes.rs (target/debug/build/toolaah-core-bin/1062bff6b2cafa28/out/wire_notes-1062bff6b2cafa28)
+test notes_writes_need_bridge_bearer_for_wa ... ok
+test notes_routes_against_mock ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/wire_outbound.rs (target/debug/build/toolaah-core-bin/5640b9b40bf12c0e/out/wire_outbound-5640b9b40bf12c0e)
+test at_fr_133_e ... ok
+test gate_get_defaults_closed_and_close_bumps_version ... ok
+test at_fr_134_b ... ok
+test gate_key_right_key_gives_the_existing_answer ... ok
+test gate_key_allowlist_takes_group_jids_only ... ok
+test gate_key_check_order_and_ungated_routes ... ok
+test lks_allowlist_get_and_patch_carry_allowlist_version ... ok
+test products_default_list_reads_at_version_0 ... ok
+test release_without_idempotency_key_is_422_and_no_call ... ok
+test payable_wording_get_and_patch ... ok
+test no_bulk_release_endpoint ... ok
+test settings_patch_without_if_match_is_428_and_no_write ... ok
+test release_one_id_2011_if_still_gated ... ok
+test settings_stale_if_match_is_409_2001 ... ok
+test open_gate_requires_approval_text ... ok
+test trading_day_end_get_and_patch_checks_hhmm ... ok
+test gate_key_unset_key_refuses_every_gated_route ... ok
+test unauthenticated_wa_call_refused ... ok
+test gate_key_missing_or_wrong_key_is_403_with_no_write ... ok
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/wire_pending_delivery.rs (target/debug/build/toolaah-core-bin/70cdb76f017c9c66/out/wire_pending_delivery-70cdb76f017c9c66)
+test wire_pending_delivery_path_constant ... ok
+test wire_pending_delivery_no_query_is_none ... ok
+test wire_pending_delivery_passes_query_headers_body_through ... ok
+test wire_pending_delivery_only_get_is_routed ... ok
+test wire_pending_delivery_maps_errors_to_problem_json ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+     Running tests/wire_query_escalate.rs (target/debug/build/toolaah-core-bin/b2be6e6d40f5b287/out/wire_query_escalate-b2be6e6d40f5b287)
+test wire_query_escalate::wire_query_escalate_banners_are_listed ... ok
+test wire_query_escalate::wire_query_escalate_escalates_and_replays_the_first_result ... ok
+test wire_query_escalate::wire_query_escalate_has_no_resend_route ... ok
+test wire_query_escalate::wire_query_escalate_not_open_is_2021 ... ok
+test wire_query_escalate::wire_query_escalate_ui_and_wa_actors_reach_the_port_unchanged ... ok
+test wire_query_escalate::wire_query_escalate_dest_jid_write ... ok
+test wire_query_escalate::wire_query_escalate_wa_identity_needs_the_bridge_bearer ... ok
+test wire_query_escalate::wire_query_escalate_bad_actors_get_4xx_and_no_port_call ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/wire_read.rs (target/debug/build/toolaah-core-bin/060c2ffcc4083e87/out/wire_read-060c2ffcc4083e87)
+test at_fr_33_a ... ignored, D: Read impl missing (toolaah-read not a core-bin dependency, no Db-backed ReadStore), see evidence/U2.09/defects.md
+test at_fr_62_a ... ignored, D: Read impl missing (toolaah-read not a core-bin dependency, no Db-backed StatusStore), see evidence/U2.09/defects.md
+test at_nfr_2_a ... ignored, D: Read impl missing (toolaah-read not a core-bin dependency, no Db-backed ReadStore), see evidence/U2.09/defects.md
+test wire_read ... ignored, D: Read impl missing (toolaah-read not a core-bin dependency) and /v1/trades/{id}/events not mounted, see evidence/U2.09/defects.md
+test wire_read_sse_smoke ... ignored, D: /v1/trades/{id}/events not mounted and the AppState SseHub has no event id or replay, see evidence/U2.09/defects.md
+test wire_read_leaves_unmerged_ports_unset ... ok
+test wire_read_in_wire_all ... ok
+test wire_read_readyz ... ok
+test wire_read_routes_over_mock_read ... ok
+test wire_read_busy_3004 ... ok
+test result: ok. 5 passed; 0 failed; 5 ignored; 0 measured; 0 filtered out; finished in 3.64s
+     Running tests/wire_stock_alloc.rs (target/debug/build/toolaah-core-bin/10ebbf881332fe0c/out/wire_stock_alloc-10ebbf881332fe0c)
+test at_fr_15_a ... ignored, D: runs on FakeConnector (MockDb, no PgDb handle) and U2.00q wires StockService only from Deps.pg; the receipt body predates the CR-067 contract (trade_id, brand, declared_weight); see evidence/U2.00q/remaining.md
+test at_fr_22_a ... ignored, D: runs on FakeConnector (MockDb, no PgDb handle) and U2.00q wires StockService/AllocService only from Deps.pg; the receipt body predates the CR-067 contract (trade_id, brand, declared_weight); see evidence/U2.00q/remaining.md
+test at_nfr_24_a ... ignored, D: runs on FakeConnector (MockDb, no PgDb handle) and U2.00q wires StockService/AllocService only from Deps.pg; the receipt body predates the CR-067 contract (trade_id, brand, declared_weight); see evidence/U2.00q/remaining.md
+test wire_stock_alloc ... ignored, D: runs on FakeConnector (MockDb, no PgDb handle) and U2.00q wires StockService/AllocService only from Deps.pg; the receipt body predates the CR-067 contract (trade_id, brand, declared_weight); see evidence/U2.00q/remaining.md
+test wire_stock_alloc_smoke ... ignored, D: runs on FakeConnector (MockDb, no PgDb handle) and U2.00q wires StockService/AllocService only from Deps.pg; the receipt body predates the CR-067 contract (trade_id, brand, declared_weight); see evidence/U2.00q/remaining.md
+test wire_stock_alloc_sets_alloc_engine ... ok
+test wire_all_sets_alloc_engine ... ok
+test result: ok. 2 passed; 0 failed; 5 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/wire_trades.rs (target/debug/build/toolaah-core-bin/7fac64c8a4730708/out/wire_trades-7fac64c8a4730708)
+test at_fr_105_a ... ignored, needs impl TradeService (no Postgres ClaimStore for Idem; new CR) and Pricing (no M07 impl), see evidence/U2.00q/remaining.md
+test at_fr_10_a ... ignored, needs impl TradeService (no Postgres ClaimStore for Idem; new CR) and Pricing (no M07 impl), see evidence/U2.00q/remaining.md
+test at_fr_7_a ... ignored, needs impl TradeService (no Postgres ClaimStore for Idem; new CR) and Pricing (no M07 impl), see evidence/U2.00q/remaining.md
+test wire_trades ... ignored, needs impl TradeService (no Postgres ClaimStore for Idem; new CR) and Pricing (no M07 impl), see evidence/U2.00q/remaining.md
+test wire_trades_parties_smoke ... ignored, needs impl TradeService (no Postgres ClaimStore for Idem; new CR) and Pricing (no M07 impl), see evidence/U2.00q/remaining.md
+test at_fr_74_a ... ok
+test wire_trades_sets_merged_impls ... ok
+test wire_trades_error_map ... ok
+test wire_trades_in_wire_all ... ok
+test result: ok. 4 passed; 0 failed; 5 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/wire_wa.rs (target/debug/build/toolaah-core-bin/a4ca17578aa4518c/out/wire_wa-a4ca17578aa4518c)
+test at_fr_11_a_wire_wa_holding_enqueued_45s ... ignored, blocked: WaFlow/Idem/WaParse/Notify impls (D1-D4), AiClient (D5, D6) and /v1/wa/* routes not mounted (D7), see evidence/U2.08/defects.md
+test at_fr_13_a_wire_wa_ai_client_extract_deadline ... ignored, blocked: no AiClient: core-bin has no HTTP client dependency (D5) and Deps has no ai_adapter.url (D6), see evidence/U2.08/defects.md
+test at_nfr_17_a_wire_wa_replay_same_key_returns_first_result ... ignored, blocked: WaFlow/Idem/WaParse/Notify impls (D1-D4), AiClient (D5, D6) and /v1/wa/* routes not mounted (D7), see evidence/U2.08/defects.md
+test wire_wa_ai_client_reuses_connection ... ignored, blocked: no AiClient: core-bin has no HTTP client dependency (D5) and Deps has no ai_adapter.url (D6), see evidence/U2.08/defects.md
+test wire_wa_if_match_not_applicable ... ignored, blocked: /v1/wa/* routes not mounted (D7), see evidence/U2.08/defects.md
+test wire_wa_inbound_outbox_extract_client_smoke ... ignored, blocked: WaFlow/Idem/WaParse/Notify impls (D1-D4), AiClient (D5, D6) and /v1/wa/* routes not mounted (D7), see evidence/U2.08/defects.md
+test wire_wa_no_io_at_wire_time_closed_ai_url ... ignored, blocked: no AiClient (D5) and no ai_adapter.url in Deps (D6), see evidence/U2.08/defects.md
+test wire_wa_route_timeout_classes ... ignored, blocked: /v1/wa/* routes not mounted (D7) and no wa_in / poll timeout class (D8), see evidence/U2.08/defects.md
+test wire_wa_routes_contract_status ... ignored, blocked: WaFlow/Idem/WaParse/Notify impls (D1-D4), AiClient (D5, D6) and /v1/wa/* routes not mounted (D7), see evidence/U2.08/defects.md
+test wire_wa_sets_outbox_from_deps_no_io ... ok
+test wire_wa_stand_in_counts_connections_and_hits ... ok
+test wire_wa_in_wire_all ... ok
+test result: ok. 3 passed; 0 failed; 9 ignored; 0 measured; 0 filtered out; finished in 0.77s
+     Running tests/workers.rs (target/debug/build/toolaah-core-bin/915dffade543baaa/out/workers-915dffade543baaa)
+test ack_gate_fills_slot_and_readiness ... ok
+test at_fr_11_a ... ok
+test ingest_stub_child ... ok
+test at_fr_22_a ... ok
+test outbox_backoff_and_dead ... ok
+test sse_hub_cap_and_drop ... ok
+test core_bin_workers_incl_ingest_child_super_smoke ... ok
+test outbox_wakes_on_notify_and_due_at ... ok
+test sweeper_error_is_a_failed_tick ... ok
+test outbox_routes_sheet_mirror_to_port ... ok
+test scheduler_slots_once_no_burst ... ok
+test holding_lock_order_n1 ... ok
+test sweeper_ticks_every_10s_skip ... ok
+test reallot_busy_solver_leaves_rows ... ok
+test worker_panic_restart_backoff ... ok
+test at_nfr_8_a ... ok
+test at_fr_63_a ... ok
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+$ cargo test -p toolaah-api -p toolaah-core-bin -- --nocapture 2>&1 | grep -c -e <gate key literal> -e <bridge token literal>
+0

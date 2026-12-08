@@ -15,8 +15,22 @@
 //! the `X-Actor` header, never a body field. U2.44 exports no list, release or drop API and the
 //! router is not mounted in the app yet, so the U0.9 seed `wire` applies
 //! (evidence/U2.45/defects.md).
+//!
+//! CR-093 (ADR-029 S-03): `POST /v1/settings/outbound-gate/{open,close}`,
+//! `PATCH /v1/settings/lks-allowlist` and `POST /v1/outbox/held/{id}/release` also need header
+//! `X-Gate-Key` matching the router's [`GateKey`] (constant-time). Order: the bearer check (401),
+//! then the key, then every check above. A missing, wrong or non-visible-ASCII key, or an unset
+//! [`GateKey`], answers `edge::forbidden` (403) with no settings write and no [`HeldOutbox`] call.
+//! The GETs, `drop` and the other settings PATCHes are not gated. Every allowlist entry must end in
+//! `@g.us` with a non-empty part before it and no other `@`, else 422 / 1001 rule `group_jid`
+//! before `set`; an empty list is valid. [`GateKey::load`] reads the key from its own secret file
+//! once, trimmed; any failure leaves it unset (fail closed). Nothing calls `router` yet, so nothing
+//! calls `GateKey::load` in production (evidence/CR-093/defects.md).
 
+use std::fmt;
 use std::future::Future;
+use std::io::ErrorKind;
+use std::path::Path as FsPath;
 use std::sync::Arc;
 
 use axum::body::Bytes;
@@ -26,7 +40,7 @@ use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post};
 use axum::{Json, Router};
 use serde_json::{Value, json};
-use toolaah_api::edge::Problem;
+use toolaah_api::edge::{Problem, forbidden};
 use toolaah_api::routes::wa::BridgeAuth;
 use toolaah_outbox::handoff::DestClass;
 use toolaah_ports::{Error, ErrorCode, FieldErr, Settings, WriteCtx};
@@ -92,10 +106,83 @@ pub trait HeldOutbox: Send + Sync + 'static {
     ) -> impl Future<Output = Result<String, Error>> + Send;
 }
 
+/// The `X-Gate-Key` secret for the gated routes; `Debug` prints `GateKey(***)` or
+/// `GateKey(unset)` and nothing returns the value.
+#[derive(Clone)]
+pub struct GateKey(Option<Arc<[u8]>>);
+
+impl GateKey {
+    /// No key: every gated route answers 403.
+    pub fn unset() -> GateKey {
+        GateKey(None)
+    }
+
+    /// `value` as the key; empty or all-whitespace is unset.
+    pub fn new(value: String) -> GateKey {
+        if value.trim().is_empty() {
+            GateKey::unset()
+        } else {
+            GateKey(Some(Arc::from(value.into_bytes())))
+        }
+    }
+
+    /// The trimmed contents of `path`, read once. A missing, unreadable, non-UTF-8 or empty file
+    /// is unset, with one stderr line naming the path and the reason, never the contents.
+    pub fn load(path: &FsPath) -> GateKey {
+        let refuse = |reason: &str| {
+            eprintln!(
+                "toolaah-core-bin: gate key file {}: {reason}; gated routes answer 403",
+                path.display()
+            );
+            GateKey::unset()
+        };
+        let bytes = match std::fs::read(path) {
+            Ok(bytes) => bytes,
+            Err(e) if e.kind() == ErrorKind::NotFound => return refuse("missing"),
+            Err(_) => return refuse("unreadable"),
+        };
+        let Ok(text) = String::from_utf8(bytes) else {
+            return refuse("not UTF-8");
+        };
+        match text.trim() {
+            "" => refuse("empty"),
+            value => GateKey::new(value.to_owned()),
+        }
+    }
+
+    /// True when `presented` equals the key; false when unset. Equal lengths are compared with
+    /// an XOR fold over every byte, no early exit.
+    pub fn matches(&self, presented: &[u8]) -> bool {
+        let Some(key) = &self.0 else {
+            return false;
+        };
+        if key.len() != presented.len() {
+            return false;
+        }
+        key.iter()
+            .zip(presented)
+            .fold(0u8, |acc, (a, b)| acc | (a ^ b))
+            == 0
+    }
+}
+
+impl fmt::Debug for GateKey {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self.0 {
+            Some(_) => f.write_str("GateKey(***)"),
+            None => f.write_str("GateKey(unset)"),
+        }
+    }
+}
+
+/// The gated-route header.
+const GATE_KEY_HEADER: &str = "X-Gate-Key";
+
 struct Ctx<H> {
     settings: Arc<dyn Settings>,
     held: Arc<H>,
     auth: Arc<dyn BridgeAuth>,
+    gate_key: GateKey,
 }
 
 impl<H> Clone for Ctx<H> {
@@ -104,15 +191,44 @@ impl<H> Clone for Ctx<H> {
             settings: self.settings.clone(),
             held: self.held.clone(),
             auth: self.auth.clone(),
+            gate_key: self.gate_key.clone(),
         }
     }
 }
 
-/// A router with only the routes in the module doc.
+/// A gated route's refusal: a problem, or the 403 for a missing or wrong `X-Gate-Key`.
+enum Refuse {
+    Problem(Problem),
+    Forbidden,
+}
+
+impl From<Problem> for Refuse {
+    fn from(p: Problem) -> Refuse {
+        Refuse::Problem(p)
+    }
+}
+
+impl From<Error> for Refuse {
+    fn from(e: Error) -> Refuse {
+        Refuse::Problem(e.into())
+    }
+}
+
+impl IntoResponse for Refuse {
+    fn into_response(self) -> Response {
+        match self {
+            Refuse::Problem(p) => p.into_response(),
+            Refuse::Forbidden => forbidden("X-Gate-Key missing or wrong"),
+        }
+    }
+}
+
+/// A router with only the routes in the module doc; `gate_key` guards the gated routes.
 pub fn router<H: HeldOutbox>(
     settings: Arc<dyn Settings>,
     held: Arc<H>,
     auth: Arc<dyn BridgeAuth>,
+    gate_key: GateKey,
 ) -> Router {
     Router::new()
         .route(
@@ -141,7 +257,21 @@ pub fn router<H: HeldOutbox>(
             settings,
             held,
             auth,
+            gate_key,
         })
+}
+
+/// The bearer check (401 unchanged), then `X-Gate-Key`: visible ASCII matching the key, else 403.
+fn gate_ok<H>(s: &Ctx<H>, headers: &HeaderMap) -> Result<(), Refuse> {
+    authorize(headers, &*s.auth)?;
+    let presented = headers
+        .get(GATE_KEY_HEADER)
+        .map(|v| v.as_bytes())
+        .filter(|b| b.iter().all(u8::is_ascii_graphic));
+    match presented {
+        Some(b) if s.gate_key.matches(b) => Ok(()),
+        _ => Err(Refuse::Forbidden),
+    }
 }
 
 /// Auth and `X-Source` for a read.
@@ -158,6 +288,11 @@ fn patch_input<H>(
     body: &Bytes,
 ) -> Result<(WriteCtx, Version, Value), Problem> {
     authorize(headers, &*s.auth)?;
+    patch_body(headers, body)
+}
+
+/// `If-Match`, write headers and the body `value` of a settings `PATCH`.
+fn patch_body(headers: &HeaderMap, body: &Bytes) -> Result<(WriteCtx, Version, Value), Problem> {
     let expected = if_match(headers)?;
     let ctx = write_ctx(headers, true)?;
     let Some(value) = object(body)?.remove("value") else {
@@ -256,13 +391,27 @@ async fn get_allowlist<H: HeldOutbox>(
     Ok(allowlist_body(version, &list.jids))
 }
 
+/// True for `<id>@g.us` with a non-empty `<id>` holding no `@`.
+fn group_jid(jid: &str) -> bool {
+    jid.strip_suffix("@g.us")
+        .is_some_and(|id| !id.is_empty() && !id.contains('@'))
+}
+
 async fn set_allowlist<H: HeldOutbox>(
     State(s): State<Ctx<H>>,
     headers: HeaderMap,
     body: Bytes,
-) -> Result<Response, Problem> {
-    let (ctx, expected, value) = patch_input(&s, &headers, &body)?;
+) -> Result<Response, Refuse> {
+    gate_ok(&s, &headers)?;
+    let (ctx, expected, value) = patch_body(&headers, &body)?;
     let jids: Vec<String> = value_as(value, "string_array")?;
+    if !jids.iter().all(|j| group_jid(j)) {
+        return Err(invalid(
+            "allowlist entries must be group JIDs",
+            vec![FieldErr::new("value", "group_jid")],
+        )
+        .into());
+    }
     let version = gate::set_allowlist(&*s.settings, &ctx, expected, &jids).await?;
     Ok(allowlist_body(version, &jids))
 }
@@ -320,8 +469,8 @@ async fn get_gate<H: HeldOutbox>(
 async fn close<H: HeldOutbox>(
     State(s): State<Ctx<H>>,
     headers: HeaderMap,
-) -> Result<Response, Problem> {
-    authorize(&headers, &*s.auth)?;
+) -> Result<Response, Refuse> {
+    gate_ok(&s, &headers)?;
     let ctx = write_ctx(&headers, true)?;
     let expected = gate_version(&*s.settings)?;
     let version = gate::close_gate(&*s.settings, &ctx, expected).await?;
@@ -333,8 +482,8 @@ async fn open<H: HeldOutbox>(
     State(s): State<Ctx<H>>,
     headers: HeaderMap,
     body: Bytes,
-) -> Result<Response, Problem> {
-    authorize(&headers, &*s.auth)?;
+) -> Result<Response, Refuse> {
+    gate_ok(&s, &headers)?;
     let ctx = write_ctx(&headers, true)?;
     let obj = serde_json::from_slice::<Value>(&body).ok();
     let confirm = obj.as_ref().and_then(|o| o.get("confirm")) == Some(&Value::Bool(true));
@@ -386,6 +535,11 @@ fn action_input<H>(
     id: &str,
 ) -> Result<(WriteCtx, OutboxId), Problem> {
     authorize(headers, &*s.auth)?;
+    action_body(headers, id)
+}
+
+/// Write headers and the path id of a one-row action.
+fn action_body(headers: &HeaderMap, id: &str) -> Result<(WriteCtx, OutboxId), Problem> {
     let ctx = write_ctx(headers, true)?;
     let id = id
         .parse()
@@ -398,8 +552,9 @@ async fn release<H: HeldOutbox>(
     State(s): State<Ctx<H>>,
     Path(id): Path<String>,
     headers: HeaderMap,
-) -> Result<Response, Problem> {
-    let (ctx, id) = action_input(&s, &headers, &id)?;
+) -> Result<Response, Refuse> {
+    gate_ok(&s, &headers)?;
+    let (ctx, id) = action_body(&headers, &id)?;
     let state = s.held.release(&ctx, id).await?;
     Ok(Json(json!({"id": id.get(), "state": state})).into_response())
 }
@@ -412,4 +567,81 @@ async fn drop_row<H: HeldOutbox>(
     let (ctx, id) = action_input(&s, &headers, &id)?;
     let state = s.held.drop_row(&ctx, id).await?;
     Ok(Json(json!({"id": id.get(), "state": state})).into_response())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A per-test file under the temp dir holding `bytes`.
+    fn key_file(name: &str, bytes: &[u8]) -> std::path::PathBuf {
+        let path =
+            std::env::temp_dir().join(format!("toolaah-gate-key-{}-{name}", std::process::id()));
+        assert!(std::fs::write(&path, bytes).is_ok());
+        path
+    }
+
+    #[test]
+    fn gate_key_load_trims_the_file() {
+        let path = key_file("trimmed", b"  gate-key-7f3a91\r\n");
+        let key = GateKey::load(&path);
+        let _ = std::fs::remove_file(&path);
+        assert!(key.matches(b"gate-key-7f3a91"));
+        assert!(!key.matches(b"  gate-key-7f3a91\r\n"));
+        assert_eq!(format!("{key:?}"), "GateKey(***)");
+    }
+
+    #[test]
+    fn gate_key_load_missing_empty_or_non_utf8_is_unset() {
+        let missing = std::env::temp_dir().join("toolaah-gate-key-does-not-exist");
+        assert_eq!(format!("{:?}", GateKey::load(&missing)), "GateKey(unset)");
+        for (name, bytes) in [
+            ("empty", &b""[..]),
+            ("blank", &b" \n\t "[..]),
+            ("binary", &[0xff, 0xfe, 0x41][..]),
+        ] {
+            let path = key_file(name, bytes);
+            let key = GateKey::load(&path);
+            let _ = std::fs::remove_file(&path);
+            assert_eq!(format!("{key:?}"), "GateKey(unset)", "{name}");
+            assert!(!key.matches(b""), "{name}");
+        }
+    }
+
+    #[test]
+    fn gate_key_debug_never_shows_the_value() {
+        let key = GateKey::new("gate-key-7f3a91".to_owned());
+        let shown = format!("{key:?} {key:#?}");
+        assert!(!shown.contains("7f3a91"), "Debug leaks the value");
+        assert_eq!(format!("{:?}", GateKey::unset()), "GateKey(unset)");
+        assert_eq!(
+            format!("{:?}", GateKey::new("  ".to_owned())),
+            "GateKey(unset)"
+        );
+    }
+
+    #[test]
+    fn gate_key_matches_equal_different_and_length() {
+        let key = GateKey::new("gate-key-7f3a91".to_owned());
+        assert!(key.matches(b"gate-key-7f3a91"));
+        assert!(!key.matches(b"gate-key-7f3a92"));
+        assert!(!key.matches(b"gate-key-7f3a9"));
+        assert!(!key.matches(b"gate-key-7f3a911"));
+        assert!(!key.matches(b"GATE-KEY-7F3A91"));
+        assert!(!key.matches(b""));
+        assert!(!GateKey::unset().matches(b""));
+        assert!(!GateKey::unset().matches(b"gate-key-7f3a91"));
+    }
+
+    #[test]
+    fn gate_key_group_jid_rule() {
+        assert!(group_jid("120363@g.us"));
+        assert!(group_jid("1203-63@g.us"));
+        assert!(!group_jid("@g.us"));
+        assert!(!group_jid("919800000001@s.whatsapp.net"));
+        assert!(!group_jid("919800000001@s.whatsapp.net@g.us"));
+        assert!(!group_jid("120363@g.us "));
+        assert!(!group_jid("120363@g.us.evil"));
+        assert!(!group_jid("120363@G.US"));
+    }
 }

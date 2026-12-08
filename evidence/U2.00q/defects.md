@@ -24,7 +24,7 @@ boot e2e is **green**; nothing in it is ignored, pinned or seeded around (spec r
 | # | Gap | Minimum CR | Owner |
 |---|---|---|---|
 | 3 | **`TradeService` / `Idem`.** `PgTrade::new(pool, ledger, idem, clock)` needs an `Idem`; the only `ClaimStore` impls are the in-memory `toolaah_idem::MemStore` and test doubles. The in-memory store is not used as the prod `Idem` (`grep -rn MemStore crates/toolaah-core-bin/src` is empty), so the slot stays unset and `/v1/trades*` answer 503 3004. | A Postgres `ClaimStore` in `toolaah-idem` over `msg_claim` (contracts/sql/0011), then core-bin wires `Idem` and `PgTradeService` | New CR on M03 (not filed) |
-| 4 | **`Pricing`.** No `impl Pricing` exists in `crates/`. | An M07 `Pricing` impl | New CR on M07 (not filed) |
+| 4 | **`Pricing`.** No `impl Pricing` exists in `crates/`. **Resolved by CR-109 #710:** `toolaah_pricing::calc::PriceCalc` is the single `impl Pricing`, set unconditionally in `wire/trades.rs`; OUTRIGHT returns `BadPricingType`, escalated in evidence/CR-109/defects.md. | An M07 `Pricing` impl | New CR on M07 (not filed); done: CR-109 #710 |
 | 5 | **`VaultDelivery`.** CR-071 delivers `VaultSender`, but its email sender needs a `MailTransport`, which only test fakes implement (evidence/CR-071/defects.md D1: no SMTP keys or mail crate). `PgVaultDelivery::new` takes three senders of one type, so the slot cannot be built without a real transport. | The CR-071 follow-up real `MailTransport` with its SMTP settings | CR-071 follow-up, #616 (M04/M17) |
 
 ## Open: found while building (not blocking this unit's wiring)

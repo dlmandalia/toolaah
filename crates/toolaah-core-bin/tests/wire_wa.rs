@@ -71,7 +71,10 @@ fn wire_wa_sets_outbox_from_deps_no_io() {
     );
     assert!(p.wa_parse.is_none(), "WaParse: no port impl (D2)");
     assert!(p.notify.is_none(), "Notify: no port impl (D3)");
-    assert!(p.idem.is_none(), "Idem: no Postgres ClaimStore (D4)");
+    assert!(
+        p.idem.is_none(),
+        "Idem: set by wire/trades.rs only with a PgDb handle (CR-108)"
+    );
     assert!(p.ai_adapter.is_none(), "AiAdapter: no AiClient (D5, D6)");
     assert!(p.settings.is_none() && p.read.is_none() && p.trade_service.is_none());
 }

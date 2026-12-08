@@ -87,6 +87,7 @@ const SQL: &[&str] = &[
     "0020_outbox_holding_lock.sql",
     "0202_party_contact.sql",
     "0203_outbox_gate.sql",
+    "0223_idempotency_key.sql",
 ];
 
 /// The app through `PgConnector` on a fresh schema; only the api mocks (`Read`, `Settings`) are
@@ -199,13 +200,12 @@ async fn pg_boot() {
     assert!(p.alloc_service.is_some(), "AllocService");
     assert!(p.do_service.is_some(), "DoService");
     assert!(p.delivery_service.is_some(), "DeliveryService");
-    for (name, set) in [
-        ("TradeService", p.trade_service.is_some()),
-        ("Pricing", p.pricing.is_some()),
-        ("VaultDelivery", p.vault_delivery.is_some()),
-    ] {
-        assert!(!set, "{name} is listed as unset in remaining.md");
-    }
+    assert!(p.pricing.is_some(), "Pricing");
+    assert!(p.trade_service.is_some(), "TradeService (CR-108)");
+    assert!(
+        p.vault_delivery.is_none(),
+        "VaultDelivery is listed as unset in remaining.md"
+    );
 
     // 2. Party create through the PartyService slot.
     let le: i64 = sqlx::query_scalar(
