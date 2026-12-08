@@ -56,8 +56,13 @@ ignored, pinned or seeded around (spec requirement 9).
 | `tests/e2e/kinds.rs` AC6 | done (green) | done |
 | `tests/pg_slots.rs` AC4 | done (green) | done |
 | `wire_trades.rs` `wire_trades`, `at_fr_7_a`, `at_fr_10_a`, `at_fr_105_a`, `wire_trades_parties_smoke` (ignored) | no `PgDb` handle in the test (`TradeService` is set with one since CR-108), the `trade_reader`/`trade_events` seams | owner: CR-108 follow-up (not filed; evidence/CR-108/defects.md D6) |
-| `wire_stock_alloc.rs` `wire_stock_alloc`, `at_fr_15_a`, `at_fr_22_a`, `at_nfr_24_a`, `wire_stock_alloc_smoke` (ignored) | `FakeConnector` boot (no `PgDb`), pre-CR-067 receipt body | owner: new CR, port to the `PgConnector` boot (not filed; escalated on #617), defects.md 12 |
-| `wire_docs.rs` `wire_docs`, `AT_FR_25_a`, `AT_FR_26_a`, `AT_FR_79_a`, `AT_FR_99_a`, `wire_docs_do_delivery_smoke` (ignored) | `FakeConnector` boot (no `PgDb`); `VaultDelivery` for `wire_docs` and the smoke | owner: new CR, port to the `PgConnector` boot (not filed; escalated on #617); `VaultDelivery` CR-071 follow-up (#616) |
+| `wire_stock_alloc.rs` `at_fr_15_a`, `wire_stock_alloc_smoke` | done: on the `PgConnector` full DB boot with the CR-067 receipt body (green) | done: CR-110 (#711) |
+| `wire_stock_alloc.rs` `at_fr_22_a` (ignored) | ported to the `PgConnector` boot (CR-110, #711); `PATCH /bars/{id}` refuses an allotted bar (409/2003), FR-22 | owner: evidence/CR-110/defects.md 1 |
+| `wire_stock_alloc.rs` `at_nfr_24_a` (ignored) | ported to the `PgConnector` boot (CR-110, #711); a second run of an allotted bar is 422/1001, not 409/2003 | owner: evidence/CR-110/defects.md 2 |
+| `wire_stock_alloc.rs` `wire_stock_alloc` (ignored) | ported to the `PgConnector` boot (CR-110, #711); same-distinct has no duplicate bar to resolve (422 `no_duplicate`), then the 2003 step of defect 2 | owner: evidence/CR-110/defects.md 4, 2 |
+| `wire_docs.rs` `AT_FR_25_a`, `AT_FR_79_a` | done: on the `PgConnector` full DB boot (green) | done: CR-110 (#711) |
+| `wire_docs.rs` `AT_FR_26_a`, `AT_FR_99_a` (ignored) | ported to the `PgConnector` boot (CR-110, #711); no route edits an issued DO (409/2007 on the edit) | owner: evidence/CR-110/defects.md 3 |
+| `wire_docs.rs` `wire_docs`, `wire_docs_do_delivery_smoke` (ignored) | ported to the `PgConnector` boot (CR-110, #711); `VaultDelivery` unset | owner: `VaultDelivery` CR-071 follow-up (#616) |
 | `wire_docs.rs` `AT_FR_100_a` (ignored) | M04 DO-number Settings key | owner: evidence/U2.06/defects.md (#508 D2) |
 | `wire_read.rs` (5 ignored) | `Read` impl, `/v1/trades/{id}/events` seams, SSE event id/replay | owner: evidence/U2.09/defects.md (#508 D2) |
 | `wire_wa.rs` (9 ignored) | `AiClient`, `WaFlow`/`Idem`/`WaParse`/`Notify`, `/v1/wa/*` seams, `wa_in`/poll timeout class | owner: evidence/U2.08/defects.md (#508 D2) |
