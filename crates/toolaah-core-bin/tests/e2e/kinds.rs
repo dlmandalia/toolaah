@@ -17,7 +17,6 @@ use toolaah_core_bin::workers::{holding, outbox, reallot};
 use toolaah_db::db::{DbConfig, PgDb};
 
 use super::common::*;
-use super::{dep_ports, full_db, scoped_url};
 
 /// `(state, attempts, claim_until, due_at)` of one outbox row, times as text.
 type RowState = (String, i32, Option<String>, String);
