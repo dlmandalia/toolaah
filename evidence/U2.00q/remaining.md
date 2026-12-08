@@ -23,7 +23,7 @@ ignored, pinned or seeded around (spec requirement 9).
 | `VaultDelivery` (M17) | unset: no real `MailTransport` for the email sender | owner: CR-071 follow-up (#616), defects.md 5 |
 | `TradeService` (M09) | unset: no Postgres `ClaimStore` for `Idem` (the in-memory `MemStore` is never the prod `Idem`) | owner: new CR M03 Postgres `ClaimStore` (not filed; escalated on #617), defects.md 3 |
 | `Idem` (M03) | unset, as `TradeService` | owner: new CR M03 Postgres `ClaimStore` (not filed; escalated on #617) |
-| `Pricing` (M07) | unset: M07 exports no impl | owner: new CR M07 `Pricing` impl (not filed; escalated on #617), defects.md 4 |
+| `Pricing` (M07) | done: CR-109 `PriceCalc` (pure, set unconditionally in `wire/trades.rs`); OUTRIGHT returns `BadPricingType`, escalated in evidence/CR-109/defects.md | done |
 | `Units` (M06) | snapshot loaded by `app::start` (CR-085 `PgUnits`) and passed to `AllocService` and `PgExtraShortStore`; the `Units` port slot itself stays unset (nothing in `src` or `toolaah-api` reads it) | done |
 | `Ledger` (M02) | `Deps.ledger` only; prod `DepPorts` is `None` | owner: #460 (`DepPorts`); slot owner per evidence/U2.00z/defects.md D2 (#508) |
 | `Recon` (M19), `Asks` (M20), `Sheet` (M27) | unset | owner: U2.07 follow-ups, evidence/U2.07/defects.md 1-3 (#508 D2) |
@@ -55,7 +55,7 @@ ignored, pinned or seeded around (spec requirement 9).
 | `tests/e2e/main.rs` `e2e_boot_flow` (full DB boot e2e) | done (green on Linux and Windows) | done |
 | `tests/e2e/kinds.rs` AC6 | done (green) | done |
 | `tests/pg_slots.rs` AC4 | done (green) | done |
-| `wire_trades.rs` `wire_trades`, `at_fr_7_a`, `at_fr_10_a`, `at_fr_105_a`, `wire_trades_parties_smoke` (ignored) | `TradeService`, `Pricing` | owner: new CRs M03 `ClaimStore` and M07 `Pricing` (not filed; escalated on #617) |
+| `wire_trades.rs` `wire_trades`, `at_fr_7_a`, `at_fr_10_a`, `at_fr_105_a`, `wire_trades_parties_smoke` (ignored) | `TradeService` | owner: CR-108 #709 (M03 Postgres `ClaimStore` and `TradeService`) |
 | `wire_stock_alloc.rs` `wire_stock_alloc`, `at_fr_15_a`, `at_fr_22_a`, `at_nfr_24_a`, `wire_stock_alloc_smoke` (ignored) | `FakeConnector` boot (no `PgDb`), pre-CR-067 receipt body | owner: new CR, port to the `PgConnector` boot (not filed; escalated on #617), defects.md 12 |
 | `wire_docs.rs` `wire_docs`, `AT_FR_25_a`, `AT_FR_26_a`, `AT_FR_79_a`, `AT_FR_99_a`, `wire_docs_do_delivery_smoke` (ignored) | `FakeConnector` boot (no `PgDb`); `VaultDelivery` for `wire_docs` and the smoke | owner: new CR, port to the `PgConnector` boot (not filed; escalated on #617); `VaultDelivery` CR-071 follow-up (#616) |
 | `wire_docs.rs` `AT_FR_100_a` (ignored) | M04 DO-number Settings key | owner: evidence/U2.06/defects.md (#508 D2) |

@@ -58,6 +58,7 @@ async fn pg_slots_set_with_no_io() {
     assert!(p.alloc_service.is_some(), "AllocService");
     assert!(p.do_service.is_some(), "DoService");
     assert!(p.delivery_service.is_some(), "DeliveryService");
+    assert!(p.pricing.is_some(), "Pricing");
     // Listed as undelivered in evidence/U2.00q/remaining.md.
     assert!(
         p.vault_delivery.is_none(),
@@ -67,7 +68,6 @@ async fn pg_slots_set_with_no_io() {
         p.trade_service.is_none(),
         "TradeService: no Postgres ClaimStore"
     );
-    assert!(p.pricing.is_none(), "Pricing: no M07 impl");
     assert!(p.idem.is_none(), "Idem: never the in-memory MemStore");
     assert!(
         p.units.is_none(),

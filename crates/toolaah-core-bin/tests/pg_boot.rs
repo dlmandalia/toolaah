@@ -199,9 +199,9 @@ async fn pg_boot() {
     assert!(p.alloc_service.is_some(), "AllocService");
     assert!(p.do_service.is_some(), "DoService");
     assert!(p.delivery_service.is_some(), "DeliveryService");
+    assert!(p.pricing.is_some(), "Pricing");
     for (name, set) in [
         ("TradeService", p.trade_service.is_some()),
-        ("Pricing", p.pricing.is_some()),
         ("VaultDelivery", p.vault_delivery.is_some()),
     ] {
         assert!(!set, "{name} is listed as unset in remaining.md");
