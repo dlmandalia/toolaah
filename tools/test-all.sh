@@ -62,18 +62,11 @@ STATUSES=()
 record() { NAMES+=("$1"); STATUSES+=("$2"); echo "-- $1: $2"; }
 banner() { echo; echo "== $1"; }
 
-# cargo-llvm-cov runs nextest in its own target dir (CARGO_LLVM_COV_TARGET_DIR, else
-# <cargo target dir>/llvm-cov-target); copy the ci JUnit from there to target/nextest/ci.
-COV_TARGET="${CARGO_LLVM_COV_TARGET_DIR:-$(cargo metadata --no-deps --format-version 1 2>/dev/null |
-  python3 -c 'import json, sys; print(json.load(sys.stdin)["target_directory"])')/llvm-cov-target}"
-COV_JUNIT="$COV_TARGET/nextest/ci/junit.xml"
-collect_junit() {
-  if [ ! -f "$COV_JUNIT" ]; then
-    echo "no JUnit written by this pass"
-    return 1
-  fi
-  mkdir -p "$JUNIT_DIR"
-  cp "$COV_JUNIT" "$JUNIT_DIR/junit.xml"
+# nextest writes the ci JUnit to target/nextest/ci/junit.xml (its store dir under the workspace).
+check_junit() {
+  [ -f "$JUNIT_DIR/junit.xml" ] && return 0
+  echo "no JUnit written by this pass"
+  return 1
 }
 
 main() {
@@ -87,14 +80,14 @@ main() {
   echo "require-pg: ${TOOLAAH_REQUIRE_PG:-0}"
 
   local rc pg_state
-  rm -f "$JUNIT_DIR/junit.xml" "$JUNIT_DIR/junit-pg.xml" "$COV_JUNIT"
+  rm -f "$JUNIT_DIR/junit.xml" "$JUNIT_DIR/junit-pg.xml"
 
   banner "coverage: cargo llvm-cov nextest --workspace --profile ci --no-report"
   cargo llvm-cov clean --workspace
   cargo llvm-cov nextest --workspace --profile ci --no-report --success-output final \
     2>&1 | tee "$SCRATCH/coverage.out"
   rc=${PIPESTATUS[0]}
-  collect_junit || rc=1
+  check_junit || rc=1
   if [ "$rc" -eq 0 ]; then record coverage pass; else record coverage fail; fi
 
   local filter
@@ -113,8 +106,7 @@ main() {
     banner "pg: cargo llvm-cov nextest --workspace --profile ci --no-report --features toolaah-outbox/pg-tests --run-ignored only -E <tools/test-all.toml pg_filter>"
     pg_state=ran
     local default_junit="$SCRATCH/junit-default.xml"
-    [ ! -f "$JUNIT_DIR/junit.xml" ] || cp "$JUNIT_DIR/junit.xml" "$default_junit"
-    rm -f "$COV_JUNIT"
+    [ ! -f "$JUNIT_DIR/junit.xml" ] || mv "$JUNIT_DIR/junit.xml" "$default_junit"
     if [ -z "$filter" ]; then
       echo "tools/test-all.toml has no pg_filter"
       rc=1
@@ -123,9 +115,9 @@ main() {
         --features toolaah-outbox/pg-tests --run-ignored only -E "$filter" \
         2>&1 | tee "$SCRATCH/pg.out"
       rc=${PIPESTATUS[0]}
-      if collect_junit; then mv "$JUNIT_DIR/junit.xml" "$JUNIT_DIR/junit-pg.xml"; else rc=1; fi
+      if check_junit; then mv "$JUNIT_DIR/junit.xml" "$JUNIT_DIR/junit-pg.xml"; else rc=1; fi
     fi
-    [ ! -f "$default_junit" ] || cp "$default_junit" "$JUNIT_DIR/junit.xml"
+    [ ! -f "$default_junit" ] || mv "$default_junit" "$JUNIT_DIR/junit.xml"
     if [ "${TOOLAAH_REQUIRE_PG:-}" = "1" ]; then
       local skips
       skips="$(cat "$SCRATCH"/*.out 2>/dev/null | grep -c 'SKIP pg')"

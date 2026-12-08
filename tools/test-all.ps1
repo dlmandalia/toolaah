@@ -85,25 +85,15 @@ function Write-Banner([string]$Text) { Write-Line ''; Write-Line "== $Text" }
 
 $Lcov = 'target/llvm-cov/lcov.info'
 $JunitDir = 'target/nextest/ci'
-# cargo-llvm-cov runs nextest in its own target dir (CARGO_LLVM_COV_TARGET_DIR, else
-# <cargo target dir>/llvm-cov-target).
-$CovTarget = if ($env:CARGO_LLVM_COV_TARGET_DIR) { $env:CARGO_LLVM_COV_TARGET_DIR } else {
-    "$((cargo metadata --no-deps --format-version 1 | ConvertFrom-Json).target_directory)/llvm-cov-target"
-}
-$CovJunit = Join-Path $CovTarget 'nextest/ci/junit.xml'
 $HiddenGate = 'factory/bin/hidden-gate'
 $Scratch = Join-Path ([System.IO.Path]::GetTempPath()) ("test-all-" + [System.Guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $Scratch | Out-Null
 
-# Copy the ci JUnit from the cargo-llvm-cov target dir to target/nextest/ci.
-function Copy-Junit {
-    if (-not (Test-Path -LiteralPath $CovJunit)) {
-        Write-Line 'no JUnit written by this pass'
-        return $false
-    }
-    New-Item -ItemType Directory -Force -Path $JunitDir | Out-Null
-    Copy-Item -LiteralPath $CovJunit -Destination "$JunitDir/junit.xml" -Force
-    return $true
+# nextest writes the ci JUnit to target/nextest/ci/junit.xml (its store dir under the workspace).
+function Test-Junit {
+    if (Test-Path -LiteralPath "$JunitDir/junit.xml") { return $true }
+    Write-Line 'no JUnit written by this pass'
+    return $false
 }
 
 function Get-Uname {
@@ -126,7 +116,7 @@ try {
     Write-Line "require-pg: $(if ($env:TOOLAAH_REQUIRE_PG) { $env:TOOLAAH_REQUIRE_PG } else { '0' })"
     $requirePg = $env:TOOLAAH_REQUIRE_PG -eq '1'
 
-    foreach ($f in @("$JunitDir/junit.xml", "$JunitDir/junit-pg.xml", $CovJunit)) {
+    foreach ($f in @("$JunitDir/junit.xml", "$JunitDir/junit-pg.xml")) {
         Remove-Item -LiteralPath $f -Force -ErrorAction SilentlyContinue
     }
 
@@ -135,7 +125,7 @@ try {
     Invoke-Step cargo @('llvm-cov', 'clean', '--workspace') | Out-Null
     $rc = Invoke-Step cargo @('llvm-cov', 'nextest', '--workspace', '--profile', 'ci', '--no-report',
         '--success-output', 'final') (Join-Path $Scratch 'coverage.out')
-    if (-not (Copy-Junit)) { $rc = 1 }
+    if (-not (Test-Junit)) { $rc = 1 }
     Set-Step 'coverage' $(if ($rc -eq 0) { 'pass' } else { 'fail' })
 
     # pg
@@ -154,8 +144,7 @@ try {
         Write-Banner 'pg: cargo llvm-cov nextest --workspace --profile ci --no-report --features toolaah-outbox/pg-tests --run-ignored only -E <tools/test-all.toml pg_filter>'
         $pgState = 'ran'
         $defaultJunit = Join-Path $Scratch 'junit-default.xml'
-        if (Test-Path -LiteralPath "$JunitDir/junit.xml") { Copy-Item -LiteralPath "$JunitDir/junit.xml" -Destination $defaultJunit }
-        Remove-Item -LiteralPath $CovJunit -Force -ErrorAction SilentlyContinue
+        if (Test-Path -LiteralPath "$JunitDir/junit.xml") { Move-Item -LiteralPath "$JunitDir/junit.xml" -Destination $defaultJunit }
         if (-not $filter) {
             Write-Line 'tools/test-all.toml has no pg_filter'
             $rc = 1
@@ -163,9 +152,9 @@ try {
             $rc = Invoke-Step cargo @('llvm-cov', 'nextest', '--workspace', '--profile', 'ci', '--no-report',
                 '--success-output', 'final', '--features', 'toolaah-outbox/pg-tests', '--run-ignored', 'only',
                 '-E', "$filter") (Join-Path $Scratch 'pg.out')
-            if (Copy-Junit) { Move-Item -LiteralPath "$JunitDir/junit.xml" -Destination "$JunitDir/junit-pg.xml" -Force } else { $rc = 1 }
+            if (Test-Junit) { Move-Item -LiteralPath "$JunitDir/junit.xml" -Destination "$JunitDir/junit-pg.xml" -Force } else { $rc = 1 }
         }
-        if (Test-Path -LiteralPath $defaultJunit) { Copy-Item -LiteralPath $defaultJunit -Destination "$JunitDir/junit.xml" -Force }
+        if (Test-Path -LiteralPath $defaultJunit) { Move-Item -LiteralPath $defaultJunit -Destination "$JunitDir/junit.xml" -Force }
         if ($requirePg) {
             $skips = @(Get-ChildItem -LiteralPath $Scratch -Filter '*.out' | Select-String -SimpleMatch 'SKIP pg').Count
             Write-Line "TOOLAAH_REQUIRE_PG=1: skipped-pg lines in test output: $skips"
