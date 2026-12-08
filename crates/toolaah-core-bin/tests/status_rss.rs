@@ -1,6 +1,8 @@
 //! CR-099: `GET /v1/status` on the started core-bin serves the process `rss_bytes` (`VmRSS`, read
 //! at request time) next to `items` and `next_cursor`; Linux only, absent elsewhere. No other view
 //! and no problem answer carries it (paths/read.yaml; evidence/U2.18/defects.md item 1).
+// The port `Error` is >= 256 bytes by design (04-lld/00-error-codes §1).
+#![allow(clippy::result_large_err)]
 
 mod common;
 
