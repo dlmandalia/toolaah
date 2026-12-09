@@ -87,6 +87,7 @@ impl Mon for FakeMon {
 
 /// Connector that hands out a `MockDb` and the given mon, or always fails.
 pub struct FakeConnector {
+    pub db: Arc<MockDb>,
     pub mon: Arc<FakeMon>,
     pub fail: bool,
 }
@@ -94,6 +95,7 @@ pub struct FakeConnector {
 impl FakeConnector {
     pub fn ok(mon: FakeMon) -> Arc<FakeConnector> {
         Arc::new(FakeConnector {
+            db: Arc::new(MockDb::new()),
             mon: Arc::new(mon),
             fail: false,
         })
@@ -101,6 +103,7 @@ impl FakeConnector {
 
     pub fn down() -> Arc<FakeConnector> {
         Arc::new(FakeConnector {
+            db: Arc::new(MockDb::new()),
             mon: Arc::new(FakeMon::healthy()),
             fail: true,
         })
@@ -114,7 +117,7 @@ impl Connector for FakeConnector {
                 return Err(Error::new(ErrorCode::Internal, "connection refused"));
             }
             Ok(Connected {
-                db: Arc::new(MockDb::new()),
+                db: self.db.clone(),
                 pg: None,
                 mon: self.mon.clone(),
             })
@@ -239,11 +242,7 @@ pub async fn get(addr: SocketAddr, path: &str) -> (u16, String) {
     let mut buf = Vec::new();
     s.read_to_end(&mut buf).await.unwrap();
     let text = String::from_utf8_lossy(&buf).into_owned();
-    let status = text
-        .split(' ')
-        .nth(1)
-        .and_then(|c| c.parse().ok())
-        .unwrap_or(0);
+    let status = text.split(' ').nth(1).map_or(0, |c| c.parse().unwrap_or(0));
     let body = text.split("\r\n\r\n").nth(1).unwrap_or("").to_owned();
     (status, body)
 }
