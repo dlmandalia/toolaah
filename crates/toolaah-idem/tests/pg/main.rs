@@ -22,7 +22,9 @@ use async_trait::async_trait;
 use sqlx::postgres::{PgArguments, PgConnectOptions, PgPoolOptions};
 use sqlx::query::Query;
 use sqlx::{AssertSqlSafe, Connection, PgConnection, PgPool, Postgres, Row, Transaction};
-use toolaah_idem::idem::{ClaimStore, IdemService, LEASE, PgClaimStore, REST_ROUTE};
+use toolaah_idem::idem::{
+    ClaimStore, IdemService, LEASE, PgClaimStore, REST_ROUTE, RestClaim, rest_request_hash,
+};
 use toolaah_ports::{
     Claim, Clock, Error, ErrorCode, Idem, IstDate, Mono, Param, StoredResult, Tx, UtcTime,
 };
@@ -605,5 +607,146 @@ async fn app_role_has_select_insert_update_only() {
     .unwrap();
     let got: [bool; 5] = [row.get(0), row.get(1), row.get(2), row.get(3), row.get(4)];
     assert_eq!(got, [true, true, true, false, false]);
+    db.drop_schema().await;
+}
+
+// ---- CR-100: `claim_rest` on `idempotency_key` ----------------------------------------------
+
+#[tokio::test]
+async fn claim_rest_first_call_runs_one_claimed_row() {
+    let db = test_db("rest_run").await;
+    assert_eq!(
+        db.svc.claim_rest("k", &HASH_A, t0()).await.unwrap(),
+        RestClaim::Run { attempt_id: 1 }
+    );
+    assert_eq!(count(&db.pool).await, 1);
+    let s = stored(&db.pool, "k", "/v1").await;
+    assert_eq!(
+        (s.state.as_str(), s.request_hash, s.done_at_set),
+        ("CLAIMED", Some(HASH_A.to_vec()), false)
+    );
+    db.drop_schema().await;
+}
+
+#[tokio::test]
+async fn claim_rest_in_lease_is_in_progress_row_unchanged() {
+    let db = test_db("rest_inflight").await;
+    db.svc.claim_rest("k", &HASH_A, t0()).await.unwrap();
+    let before = row_text(&db.pool, "k").await;
+    assert_eq!(
+        db.svc.claim_rest("k", &HASH_A, t0()).await.unwrap(),
+        RestClaim::InProgress
+    );
+    assert_eq!(row_text(&db.pool, "k").await, before);
+    assert_eq!(count(&db.pool).await, 1);
+    db.drop_schema().await;
+}
+
+#[tokio::test]
+async fn claim_rest_after_finish_and_commit_replays() {
+    let db = test_db("rest_replay").await;
+    let RestClaim::Run { attempt_id } = db.svc.claim_rest("k", &HASH_A, t0()).await.unwrap() else {
+        panic!("expected Run");
+    };
+    let mut tx = db.tx().await;
+    db.svc
+        .finish(&mut tx, "k", attempt_id, result(201, r#"{"id":7}"#))
+        .await
+        .unwrap();
+    tx.commit().await.unwrap();
+    let before = row_text(&db.pool, "k").await;
+    assert_eq!(
+        db.svc.claim_rest("k", &HASH_A, t0()).await.unwrap(),
+        RestClaim::Replay(result(201, r#"{"id":7}"#))
+    );
+    assert_eq!(row_text(&db.pool, "k").await, before);
+    assert_eq!(count(&db.pool).await, 1);
+    db.drop_schema().await;
+}
+
+#[tokio::test]
+async fn claim_rest_other_hash_is_validation_row_unchanged() {
+    let db = test_db("rest_hash").await;
+    db.svc.claim_rest("k", &HASH_A, t0()).await.unwrap();
+    let before = row_text(&db.pool, "k").await;
+    let err = db.svc.claim_rest("k", &HASH_B, t0()).await.unwrap_err();
+    assert_eq!(err.code, ErrorCode::Validation);
+    assert_eq!(row_text(&db.pool, "k").await, before);
+    // Stale: another hash still takes nothing over.
+    backdate(&db.pool, "k").await;
+    let stale = row_text(&db.pool, "k").await;
+    let err = db.svc.claim_rest("k", &HASH_B, t0()).await.unwrap_err();
+    assert_eq!(err.code, ErrorCode::Validation);
+    assert_eq!(row_text(&db.pool, "k").await, stale);
+    db.drop_schema().await;
+}
+
+#[tokio::test]
+async fn claim_rest_after_rollback_and_backdate_runs_on_the_same_row() {
+    let db = test_db("rest_rollback").await;
+    db.svc.claim_rest("k", &HASH_A, t0()).await.unwrap();
+    let mut tx = db.tx().await;
+    db.svc
+        .finish(&mut tx, "k", 1, result(201, "{}"))
+        .await
+        .unwrap();
+    // Dropped without commit: the business txn and DONE roll back together.
+    drop(tx);
+    assert_eq!(stored(&db.pool, "k", "/v1").await.state, "CLAIMED");
+    backdate(&db.pool, "k").await;
+    assert_eq!(
+        db.svc.claim_rest("k", &HASH_A, t0()).await.unwrap(),
+        RestClaim::Run { attempt_id: 1 }
+    );
+    assert!(age_secs(&db.pool, "k").await < 5.0, "lease restarted");
+    assert_eq!(count(&db.pool).await, 1);
+    let mut tx = db.tx().await;
+    db.svc
+        .finish(&mut tx, "k", 1, result(201, "{}"))
+        .await
+        .unwrap();
+    tx.commit().await.unwrap();
+    assert_eq!(stored(&db.pool, "k", "/v1").await.state, "DONE");
+    db.drop_schema().await;
+}
+
+#[tokio::test]
+async fn claim_rest_concurrent_new_key_runs_once() {
+    let db = test_db("rest_race").await;
+    let other = db.service(REST_ROUTE);
+    let (a, b) = tokio::join!(
+        db.svc.claim_rest("k", &HASH_A, t0()),
+        other.claim_rest("k", &HASH_A, t0())
+    );
+    let outcomes = [a.unwrap(), b.unwrap()];
+    let runs = outcomes
+        .iter()
+        .filter(|c| matches!(c, RestClaim::Run { .. }))
+        .count();
+    assert_eq!(runs, 1, "{outcomes:?}");
+    assert!(outcomes.contains(&RestClaim::InProgress), "{outcomes:?}");
+    assert_eq!(count(&db.pool).await, 1);
+    db.drop_schema().await;
+}
+
+#[tokio::test]
+async fn claim_rest_same_key_and_body_other_path_is_validation() {
+    let db = test_db("rest_path").await;
+    let body = br#"{"qty":1}"#;
+    let dos = rest_request_hash("POST", "/v1/dos", "ops", body);
+    let receipts = rest_request_hash("POST", "/v1/receipts", "ops", body);
+    let RestClaim::Run { attempt_id } = db.svc.claim_rest("k", &dos, t0()).await.unwrap() else {
+        panic!("expected Run");
+    };
+    let mut tx = db.tx().await;
+    db.svc
+        .finish(&mut tx, "k", attempt_id, result(201, r#"{"id":1}"#))
+        .await
+        .unwrap();
+    tx.commit().await.unwrap();
+    let before = row_text(&db.pool, "k").await;
+    let err = db.svc.claim_rest("k", &receipts, t0()).await.unwrap_err();
+    assert_eq!(err.code, ErrorCode::Validation);
+    assert_eq!(row_text(&db.pool, "k").await, before);
     db.drop_schema().await;
 }

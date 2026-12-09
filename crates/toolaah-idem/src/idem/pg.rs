@@ -148,6 +148,18 @@ impl ClaimStore for PgClaimStore {
         lease_until: Mono,
         request_hash: Option<&[u8; 32]>,
     ) -> Result<ClaimRow, StoreError> {
+        self.insert_or_read_owned(key, lease_until, request_hash)
+            .await
+            .map(|(row, _)| row)
+    }
+
+    /// `true` when the `INSERT ... ON CONFLICT DO NOTHING RETURNING 1` returned a row.
+    async fn insert_or_read_owned(
+        &self,
+        key: &Key,
+        lease_until: Mono,
+        request_hash: Option<&[u8; 32]>,
+    ) -> Result<(ClaimRow, bool), StoreError> {
         let mut tx = self.begin().await?;
         let inserted: Option<i32> = sqlx::query_scalar(INSERT)
             .bind(key.as_str())
@@ -168,7 +180,7 @@ impl ClaimStore for PgClaimStore {
         if inserted.is_some() {
             row.lease_until = lease_until;
         }
-        Ok(row)
+        Ok((row, inserted.is_some()))
     }
 
     /// The `Mono` arguments and `count_attempt` are ignored: staleness is DB time on `created_at`.
