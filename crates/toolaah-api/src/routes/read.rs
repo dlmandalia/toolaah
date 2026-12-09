@@ -1,5 +1,6 @@
 //! M25 read and health routes (U1.64): `GET /dashboard`, `/status`, `/pending`, `/events` on the
 //! M26 `Read` port, and `/healthz`, `/readyz` (04-lld/00-contracts-api.md §1, §4; paths/read.yaml).
+//! `/status` also carries the core `rss_bytes` (CR-099).
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
 use axum::extract::{Query, State};
@@ -7,6 +8,7 @@ use axum::http::StatusCode;
 use axum::routing::get;
 use axum::{Json, Router};
 use serde_json::{Value, json};
+use toolaah_metrics::metrics::process_rss_bytes;
 use toolaah_ports::{Error, ErrorCode, FieldErr, Page, PageReq};
 
 use crate::edge::{AppState, Problem};
@@ -48,9 +50,15 @@ async fn dashboard(
     render(state.read.dashboard(page).await?)
 }
 
+/// The page plus `rss_bytes`, the core process `VmRSS` read now (CR-099); absent when the
+/// platform gives none.
 async fn status(State(state): State<AppState>, Query(q): Params) -> Result<Json<Value>, Problem> {
     let page = page_req(&q).map_err(|f| invalid(vec![f]))?;
-    render(state.read.status(page).await?)
+    let Json(mut body) = render(state.read.status(page).await?)?;
+    if let (Some(rss), Value::Object(map)) = (process_rss_bytes(), &mut body) {
+        map.insert("rss_bytes".into(), rss.into());
+    }
+    Ok(Json(body))
 }
 
 async fn pending(State(state): State<AppState>, Query(q): Params) -> Result<Json<Value>, Problem> {

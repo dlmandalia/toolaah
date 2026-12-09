@@ -82,8 +82,15 @@ async fn edge_read_implements_port_against_mock() {
         json!({"items": [{"party": "A"}, {"party": "B"}], "next_cursor": "c2"})
     );
 
-    let (status, _, body) = send(&app, get("/v1/status")).await;
+    let (status, _, mut body) = send(&app, get("/v1/status")).await;
     assert_eq!(status, StatusCode::OK);
+    // CR-099: `/status` adds the live `rss_bytes` on Linux and leaves it out elsewhere.
+    let rss = body.as_object_mut().and_then(|m| m.remove("rss_bytes"));
+    if cfg!(target_os = "linux") {
+        assert!(rss.and_then(|v| v.as_i64()).is_some_and(|n| n > 0));
+    } else {
+        assert_eq!(rss, None);
+    }
     assert_eq!(body, json!({"items": [{"trade": 7}], "next_cursor": null}));
 
     let (status, _, body) = send(&app, get("/v1/pending?limit=200")).await;

@@ -1,4 +1,5 @@
-//! RSS classifier for NFR-19: alarm at 850 MiB, limit 1 GiB (04-lld/01-budgets-common.md §2).
+//! RSS classifier for NFR-19: alarm at 850 MiB, limit 1 GiB (04-lld/01-budgets-common.md §2),
+//! and the process `VmRSS` reader (CR-099).
 
 use toolaah_ports::{Error, ErrorCode, FieldErr};
 
@@ -33,4 +34,30 @@ pub fn classify_rss(rss_bytes: i64) -> Result<RssLevel, Error> {
     } else {
         RssLevel::OverLimit
     })
+}
+
+/// Bytes from the `VmRSS:` line (kB) of a `/proc/<pid>/status` text (CR-099). A missing line,
+/// a bad number or an overflow is `None`.
+pub fn parse_vm_rss(status: &str) -> Option<i64> {
+    let line = status.lines().find(|l| l.starts_with("VmRSS:"))?;
+    let kib: i64 = line
+        .strip_prefix("VmRSS:")?
+        .trim()
+        .strip_suffix("kB")?
+        .trim()
+        .parse()
+        .ok()?;
+    if kib < 0 {
+        return None;
+    }
+    kib.checked_mul(1024)
+}
+
+/// This process's resident memory in bytes, read from `/proc/self/status` on every call. Linux
+/// only; `None` on other platforms or when the file cannot be read.
+pub fn process_rss_bytes() -> Option<i64> {
+    if !cfg!(target_os = "linux") {
+        return None;
+    }
+    parse_vm_rss(&std::fs::read_to_string("/proc/self/status").ok()?)
 }
