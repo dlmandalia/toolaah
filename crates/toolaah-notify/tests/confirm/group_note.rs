@@ -77,6 +77,10 @@ const TABLE: &[(ErrorCode, &str)] = &[
         "Something went wrong. Please check the screen.",
     ),
     (
+        ErrorCode::InvoiceState,
+        "Something went wrong. Please check the screen.",
+    ),
+    (
         ErrorCode::QuorumLost,
         "The system cannot save right now. It will retry; nothing was saved.",
     ),
@@ -108,7 +112,7 @@ const TABLE: &[(ErrorCode, &str)] = &[
 
 #[test]
 fn confirm_group_note_exact_text_per_code() {
-    assert_eq!(TABLE.len(), 25);
+    assert_eq!(TABLE.len(), 26);
     for (code, text) in TABLE {
         assert_eq!(group_note(*code).unwrap(), *text, "{code:?}");
     }
