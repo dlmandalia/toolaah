@@ -1,0 +1,210 @@
+# CR-104 Linux evidence (WSL2 Ubuntu, 6.6.87.2-microsoft-standard-WSL2), 2026-12-09T21:25Z, branch factory/345-cr-104-block-invoice at 1ff6cc91 (on 9e3ac15b, origin/main)
+# PostgreSQL 16 test cluster (server_version 16.16); each test creates and drops its own fresh database. TOOLAAH_TEST_PG_URL set (value not logged).
+
+## AC1-AC5: cargo test -p toolaah-docs -- invoice
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/696/debug/build/toolaah-docs/8c3730bb7dd58712/out/toolaah_docs-8c3730bb7dd58712)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/docstore/main.rs (/home/dipen/.cargo-target/696/debug/build/toolaah-docs/414678f6b45bab7e/out/docstore-414678f6b45bab7e)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.00s
+     Running tests/invoice/main.rs (/home/dipen/.cargo-target/696/debug/build/toolaah-docs/252a243ad71eb73d/out/invoice-252a243ad71eb73d)
+test bars::invoice_cr082_bar_insert_sql_is_one_multi_row_cast ... ok
+test bars::invoice_cr082_confirm_new_row_carries_old_do_id ... ok
+test bars::invoice_cr082_current_new_cas_inherits_do_id ... ok
+test bars::invoice_cr082_duplicate_bar_no_is_2020_and_no_events ... ok
+test bars::invoice_cr082_ingest_bars_between_insert_and_ledger_head ... ok
+test bars::invoice_cr082_live_do_key_ignores_party ... ok
+test bars::invoice_cr082_store_mapping_cap_2020_issued_2024 ... ok
+test bars::invoice_cr082_no_bars_inserts_nothing ... ok
+test bind_prompt::invoice_bind_prompt_new_not_received_is_2019 ... ok
+test bind_prompt::invoice_bind_prompt_no_cas ... ok
+test bars::invoice_cr082_bar_cap_is_2020_and_no_events ... ok
+test bind_prompt::invoice_bind_prompt_token_and_text ... ok
+test confirm::invoice_confirm_lock_pair_ascending_when_old_id_is_higher ... ok
+test bind_prompt::invoice_bind_prompt_unique_pair_same_token ... ok
+test confirm::invoice_confirm_new_cas_unique_is_2019_and_check_is_2020 ... ok
+test confirm::invoice_confirm_token_missing_is_2023 ... ok
+test confirm::invoice_confirm_token_swapped_or_unknown_is_2023 ... ok
+test confirm::invoice_confirm_replay_returns_first_result ... ok
+test confirm::invoice_confirm_token_wrong_pair_is_2023 ... ok
+test confirm::invoice_confirm_wa_without_claim_is_2025 ... ok
+test confirm::invoice_confirm_wa_lock_order ... ok
+test confirm::invoice_confirm_zero_row_new_cas_is_2019 ... ok
+test confirm::invoice_confirm_ui_lock_order ... ok
+test confirm::invoice_confirm_zero_row_old_cas_is_2019 ... ok
+test confirm::invoice_issue_confirm_already_issued_new_is_2019 ... ok
+test do_block::invoice_cr104_later_revisions_also_release ... ok
+test confirm::invoice_issue_confirm_stamps_new_row_only ... ok
+test do_block::invoice_cr104_no_do_confirms_without_the_revision_read ... ok
+test do_block::invoice_cr104_missing_do_revision_is_2019 ... ok
+test do_block::invoice_cr104_reissued_do_missing_do_id_is_1001 ... ok
+test do_block::invoice_cr104_reissued_do_other_do_id_is_1001 ... ok
+test do_block::invoice_cr104_reissued_do_with_same_do_id_confirms ... ok
+test do_block::invoice_cr104_replay_with_rev0_do_returns_first_result ... ok
+test do_block::invoice_cr104_rev0_do_blocks_a_new_row_without_do_id ... ok
+test errors::invoice_error_codes_match_annex ... ok
+test do_block::invoice_cr104_rev0_do_blocks_ui_and_wa_with_2019 ... ok
+test errors::invoice_error_store_mapping ... ok
+test extra_billed_event_hook::invoice_extra_billed_fr55_qty_goldens ... ok
+test extra_billed_event_hook::invoice_extra_billed_fr55_qty_overflow ... ok
+test extra_billed_event_hook::invoice_extra_billed_gate_delegates_for_non_new_members ... ok
+test extra_billed_event_hook::invoice_extra_billed_gate_keeps_cr037_refusals ... ok
+test extra_billed_event_hook::invoice_extra_billed_later_over_delivery_older_net_member ... ok
+test extra_billed_event_hook::invoice_extra_billed_lock_order ... ok
+test extra_billed_event_hook::invoice_extra_billed_lock_order_member_paths ... ok
+test extra_billed_event_hook::invoice_extra_billed_m3_path_ui_arm ... ok
+test extra_billed_event_hook::invoice_extra_billed_m3_path_wa_arm ... ok
+test extra_billed_event_hook::invoice_extra_billed_new_member_skips ... ok
+test extra_billed_event_hook::invoice_extra_billed_new_member_skips_before_other_checks ... ok
+test extra_billed_event_hook::invoice_extra_billed_render_fixture ... ok
+test extra_billed_event_hook::invoice_extra_billed_render_format_rate_inr ... ok
+test extra_billed_event_hook::invoice_extra_billed_render_malformed_is_err ... ok
+test extra_billed_event_hook::invoice_extra_billed_render_max_seq_wins ... ok
+test extra_billed_event_hook::invoice_extra_billed_render_other_kind_or_empty_is_none ... ok
+test extra_billed_event_hook::invoice_extra_billed_rollback_after_success ... ok
+test extra_billed_event_hook::invoice_extra_billed_rollback_on_store_error ... ok
+test extra_billed_event_hook::invoice_extra_billed_same_txn ... ok
+test extra_billed_event_hook::invoice_extra_billed_share_lock_checked_before_trade_mismatch ... ok
+test extra_billed_event_hook::invoice_extra_billed_share_lock_refused ... ok
+test extra_billed_event_hook::invoice_extra_billed_trade_mismatch_refused ... ok
+test first_current::invoice_first_current_check_is_2020 ... ok
+test first_current::invoice_first_current_not_received_is_2019 ... ok
+test first_current::invoice_first_current_forced_23505_is_2019 ... ok
+test first_current::invoice_first_current_success ... ok
+test first_current::invoice_first_current_unlinked_skips_trade ... ok
+test first_current::invoice_first_current_unique_rolls_back_and_prompts ... ok
+test first_current::invoice_issue_cas_stamps_issued_at ... ok
+test first_current::invoice_issue_first_current_already_issued_is_2019 ... ok
+test first_current::invoice_first_current_zero_row_cas_is_2019 ... ok
+test first_current::invoice_issue_first_current_stamps_issued_at ... ok
+test ingest::invoice_ingest_fy_boundaries ... ok
+test ingest::invoice_ingest_fy_from_document_date_else_clock ... ok
+test ingest::invoice_ingest_received_with_booking ... ok
+test lint::invoice_lock_lint_allowlist_removal_declared ... ok
+test ingest::invoice_ingest_received_without_booking ... ok
+test ingest::invoice_ingest_unique_clash_is_2019 ... ok
+test lint::invoice_lock_lint_confirm_cas_needs_the_pair_lock ... ok
+test lint::invoice_lock_lint_escalate_declared ... ok
+test lint::invoice_lock_lint_confirm_lock_orders_by_id ... ok
+test lint::invoice_lock_lint_first_current_both_arms ... ok
+test lint::invoice_lock_lint_handoff_declared ... ok
+test lint::invoice_lock_lint_fr156_prompt ... ok
+test lint::invoice_lock_lint_confirm_do_rev_read_unlocked ... ok
+test lint::invoice_lock_lint_ingest ... ok
+test lint::invoice_lock_lint_negative_adjust_before_note ... ok
+test lint::invoice_lock_lint_negative_joined_arms ... ok
+test lint::invoice_lock_lint_negative_net_line_after_series ... ok
+test lint::invoice_lock_lint_pack_f8_declared ... ok
+test lint::invoice_lock_lint_pack_f8_negative_delivery_net_after_invoice ... ok
+test lint::invoice_lock_lint_pack_f8_negative_invoice_before_doc_version ... ok
+test lint::invoice_lock_lint_pack_f8_negative_stamp_without_lock ... ok
+test lint::invoice_lock_lint_retry_worker_declared ... ok
+test lint::invoice_lock_lint_slot_positions ... ok
+test lint::invoice_lock_lint_token_check_between_locks_and_cas ... ok
+test lint::invoice_lock_lint_net_line ... ok
+test lint::invoice_lock_lint_unknown_table_fails ... ok
+test lint::invoice_lock_lint_ui_confirm_starts_after_msg_claim ... ok
+test net_line::invoice_net_amount_half_up_goldens ... ok
+test net_line::invoice_net_amount_overflow_and_non_positive ... ok
+test net_line::invoice_net_line_new_errors_are_internal_500 ... ok
+test net_line::invoice_net_line_one_per_net ... ok
+test lint::invoice_lock_lint_plans_are_sql_only ... ok
+test net_line::invoice_net_line_overflow_writes_nothing ... ok
+test net_line::invoice_net_line_refuses_bad_targets ... ok
+test net_line::invoice_net_line_stores_n2_amount ... ok
+test net_line::invoice_net_line_trade_amount_unchanged ... ok
+test lint::invoice_lock_lint_wa_confirm_starts_at_msg_claim ... ok
+test sheet_mirror::invoice_sheet_mirror_none_when_not_posted ... ok
+test posted::invoice_posted_untouched_after_confirm ... ok
+test sheet_mirror::invoice_sheet_mirror_replay_adds_no_row ... ok
+test triggers::invoice_tgenabled_all_origin_ok ... ok
+test triggers::invoice_tgenabled_disabled_or_replica_names_it ... ok
+test triggers::invoice_tgenabled_missing_names_it ... ok
+test triggers::invoice_tgenabled_names_every_bad_trigger ... ok
+test sheet_mirror::invoice_sheet_mirror_when_posted ... ok
+test posted::invoice_posted_untouched_in_every_statement ... ok
+test result: ok. 115 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/net_invoice_link/main.rs (/home/dipen/.cargo-target/696/debug/build/toolaah-docs/5f740133579d377f/out/net_invoice_link-5f740133579d377f)
+test net_invoice_link_bill_issued_writes_one_note ... ok
+test net_invoice_link_ask_cas_zero_is_2030 ... ok
+test net_invoice_link_after_meets_0218_net_q2 ... ok
+test net_invoice_link_bill_line_xor_note ... ok
+test net_invoice_link_bill_unissued_writes_one_line ... ok
+test net_invoice_link_cas_zero_keeps_link ... ok
+test net_invoice_link_error_map ... ok
+test net_invoice_link_insert_names_conflict_target ... ok
+test net_invoice_link_line_errors_map ... ok
+test net_invoice_link_n2_bounds_and_overflow ... ok
+test net_invoice_link_lock_order ... ok
+test net_invoice_link_n2_golden_half_up ... ok
+test net_invoice_link_note_seam_23505_is_alert ... ok
+test net_invoice_link_null_answer_links_only ... ok
+test net_invoice_link_other_root_is_500 ... ok
+test net_invoice_link_other_status_links_only ... ok
+test net_invoice_link_r3_retry_once_then_bills ... ok
+test net_invoice_link_same_root_is_idempotent ... ok
+test net_invoice_link_r3_twice_zero_is_busy ... ok
+test net_invoice_link_two_nets_one_root_two_links ... ok
+test net_invoice_link_wake_bills_and_answers ... ok
+test net_invoice_link_wake_issued_writes_note ... ok
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/pg/main.rs (/home/dipen/.cargo-target/696/debug/build/toolaah-docs/26853c5299ef0c81/out/pg-26853c5299ef0c81)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/raw_sql_invoice/main.rs (/home/dipen/.cargo-target/696/debug/build/toolaah-docs/164aeff71ad92fb9/out/raw_sql_invoice-164aeff71ad92fb9)
+test raw_sql_invoice_needs_postgres_feature ... ignored, needs PostgreSQL: set TOOLAAH_TEST_PG_URL and run with --include-ignored
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/series/main.rs (/home/dipen/.cargo-target/696/debug/build/toolaah-docs/85c085e352740935/out/series-85c085e352740935)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+## AC8: cargo test -p toolaah-docs --features postgres --test raw_sql_invoice -- --include-ignored
+test raw_sql_invoice::adjust::r09_second_adjust_same_pair ... ok
+test raw_sql_invoice::adjust::r11_adjusted_without_stored_ref ... ok
+test raw_sql_invoice::adjust::r12_rewrite_dn_pointer ... ok
+test raw_sql_invoice::adjust::r10_update_or_delete_adjust ... ok
+test raw_sql_invoice::cr082::cr082_bar_cap_129_fails_128_commits has been running for over 60 seconds
+test raw_sql_invoice::cr082::cr082_bar_duplicate_bar_no has been running for over 60 seconds
+test raw_sql_invoice::cr082::cr082_bar_insert_bad_bar_fails_whole_statement has been running for over 60 seconds
+test raw_sql_invoice::cr082::cr082_bar_insert_on_issued_invoice has been running for over 60 seconds
+test raw_sql_invoice::cr082::cr082_bar_cap_129_fails_128_commits ... ok
+test raw_sql_invoice::cr082::cr082_bar_insert_select_ok_update_delete_truncate_denied has been running for over 60 seconds
+test raw_sql_invoice::cr082::cr082_bar_insert_select_ok_update_delete_truncate_denied ... ok
+test raw_sql_invoice::cr082::cr082_bar_insert_on_issued_invoice ... ok
+test raw_sql_invoice::cr082::cr082_issued_do_id_set_once has been running for over 60 seconds
+test raw_sql_invoice::cr082::cr082_precheck_aborts_migration has been running for over 60 seconds
+test raw_sql_invoice::cr082::cr082_bar_insert_bad_bar_fails_whole_statement ... ok
+test raw_sql_invoice::cr082::cr082_bar_duplicate_bar_no ... ok
+test raw_sql_invoice::cr082::cr082_issued_do_id_set_once ... ok
+test raw_sql_invoice::cr082::cr082_received_do_id_set_once has been running for over 60 seconds
+test raw_sql_invoice::cr082::cr082_two_current_same_do_different_parties has been running for over 60 seconds
+test raw_sql_invoice::cr091::cr091_delete_truncate_other_column_update_denied has been running for over 60 seconds
+test raw_sql_invoice::cr082::cr082_precheck_aborts_migration ... ok
+test raw_sql_invoice::cr082::cr082_received_do_id_set_once ... ok
+test raw_sql_invoice::cr082::cr082_two_current_same_do_different_parties ... ok
+test raw_sql_invoice::cr091::cr091_delete_truncate_other_column_update_denied ... ok
+test raw_sql_invoice::cr091::cr091_do_number_allocate_read_burn_revise ... ok
+test raw_sql_invoice::cr104::cr104_do_current_rev_no_issued_number_is_no_row ... ok
+test raw_sql_invoice::cr091::cr091_settlement_insert_read_for_share ... ok
+test raw_sql_invoice::cr091::cr091_note_number_allocate_read_burn_join ... ok
+test raw_sql_invoice::cr091::cr091_red_before_0224_green_after_twice ... ok
+test raw_sql_invoice::cr104::cr104_do_current_rev_reads_rev0 ... ok
+test raw_sql_invoice::cr104::cr104_do_current_rev_reads_rev1_after_reissue ... ok
+test raw_sql_invoice::invoice::r01_current_without_booking_or_do ... ok
+test raw_sql_invoice::cr104::cr104_lock_pair_returns_do_id_last ... ok
+test raw_sql_invoice::invoice::r02_current_with_null_party ... ok
+test raw_sql_invoice::invoice::r04_two_current_same_party_do ... ok
+test raw_sql_invoice::invoice::r03_two_current_same_party_booking ... ok
+test raw_sql_invoice::invoice::r06_is_current_status_drift ... ok
+test raw_sql_invoice::invoice::r05_two_current_same_chain_root ... ok
+test raw_sql_invoice::invoice::r07_issuer_no_fy_clash ... ok
+test raw_sql_invoice::invoice::r08_supersedes_id_clash ... ok
+test raw_sql_invoice::invoice::r24_party_booking_5_and_party_do_5_both_current ... ok
+test raw_sql_invoice::invoice::r08_supersedes_id_cycle ... ok
+test raw_sql_invoice::invoice::r25_first_current_without_supersedes_id ... ok
+test raw_sql_invoice::invoice::r28_supersedes_self ... ok
+test raw_sql_invoice::owner::r13_delete_current_invoice ... ok
+test raw_sql_invoice::owner::r22_disable_trigger_on_invoice ... ok
+test raw_sql_invoice::owner::r21_truncate_five_tables ... ok
+test raw_sql_invoice::owner::r23_insert_migration_owned_catalog ... ok
+test raw_sql_invoice::owner::raw_sql_invoice_tgenabled_guards_origin_mode ... ok
+test raw_sql_invoice::sheet_mirror::r30_second_sheet_mirror_same_idem_key ... ok
+test result: ok. 40 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 338.78s
