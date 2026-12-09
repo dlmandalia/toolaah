@@ -1,0 +1,262 @@
+run: linux
+date: 2026-12-09T06:39:06Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+rust: rustc 1.100.0 (0ef1bc386 2026-11-09)
+checkout: b97d2eae (factory/347-cr-106-allotment-keeps), /home/dipen/toolaah-wt/347-cr-106-allotment-keeps
+TOOLAAH_TEST_DB_URL set: yes
+
+$ cargo test --locked -p toolaah-alloc
+warning: unused dependency `tokio`
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/698/debug/build/toolaah-alloc/616cccf8d1d7215c/out/toolaah_alloc-616cccf8d1d7215c)
+running 1 test
+test bar_cap::tests::bar_cap_line_and_message_are_exact ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/commit/main.rs (/home/dipen/.cargo-target/698/debug/build/toolaah-alloc/75d143bf76c5a81b/out/commit-75d143bf76c5a81b)
+running 17 tests
+test bar_cap::commit_bar_cap_hit_infeasible_is_narrow_by_lot ... ok
+test bar_cap::commit_bar_cap_hit_too_many_keeps_its_text ... ok
+test bar_cap::commit_bar_cap_hit_with_plan_logs_once ... ok
+test bar_cap::commit_bar_cap_none_infeasible_keeps_no_plan_text ... ok
+test bar_cap::commit_bar_cap_none_with_plan_logs_nothing ... ok
+test fr85::commit_at_fr_85_a ... ok
+test package_qty_stamp_hook::commit_stamp_survives_package_change ... ok
+test package_qty_stamp_hook::commit_stamps_non_default_package ... ok
+test package_qty_stamp_hook::commit_stamps_null_package ... ok
+test errors::commit_errors_typed_zero_writes ... ok
+test package_qty_stamp_hook::commit_stamps_only_new_lines_beside_kept_pin ... ok
+test package_qty_stamp_hook::commit_stamps_silver_package ... ok
+test package_qty_stamp_hook::commit_without_bar_meta_writes_nothing ... ok
+test port_mock::commit_implements_port_against_mock ... ok
+test reject::commit_at_nfr_24_a ... ok
+test reject::commit_pins_only_saves_empty_and_appends_event ... ok
+test race::commit_at_nfr_16_a ... ok
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+     Running tests/future_gate/main.rs (/home/dipen/.cargo-target/698/debug/build/toolaah-alloc/38faf5f226af25cd/out/future_gate-38faf5f226af25cd)
+running 13 tests
+test future_gate::errors_pass_through ... ok
+test future_gate::at_fr_124_b ... ok
+test future_gate::at_fr_124_c ... ok
+test future_gate::at_fr_124_a ... ok
+test future_gate::g13_status_filter_enforced_by_gate ... ok
+test future_gate::is_allottable_cases ... ok
+test future_gate::hold_never_eligible ... ok
+test future_gate::is_due_cases ... ok
+test future_gate::ist_boundary ... ok
+test future_gate::not_found_skips ... ok
+test future_gate::not_open_wins_over_hold_and_future ... ok
+test future_gate::past_due_still_allottable ... ok
+test future_gate::today_read_once_per_run ... ok
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/package_qty_stamp/main.rs (/home/dipen/.cargo-target/698/debug/build/toolaah-alloc/9ee8b66bbcbb0aa9/out/package_qty_stamp-9ee8b66bbcbb0aa9)
+running 11 tests
+test commit::package_qty_stamp_equals_silver_commodity_at_commit ... ok
+test commit::package_qty_stamp_equals_gold_commodity_at_commit ... ok
+test commit::package_qty_stamp_silver_commodity_change_does_not_flip ... ok
+test commit::package_qty_stamp_gold_commodity_change_does_not_flip ... ok
+test migration::package_qty_stamp_0211_content ... ok
+test migration::package_qty_stamp_0211_order ... ok
+test rule::package_qty_stamp_backfill_keeps_existing_stamp ... ok
+test migration::package_qty_stamp_0211_pre_check ... ok
+test rule::package_qty_stamp_gold_both_null ... ok
+test rule::package_qty_stamp_legacy_gold_backfill_stays_gold ... ok
+test rule::package_qty_stamp_legacy_silver_backfill_is_peti ... ok
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/path_b/main.rs (/home/dipen/.cargo-target/698/debug/build/toolaah-alloc/274990b30cb39fbb/out/path_b-274990b30cb39fbb)
+running 6 tests
+test path_b::at_fr_113_a ... ok
+test path_b::at_fr_114_a ... ok
+test path_b::at_fr_112_a ... ok
+test path_b::path_b_errors_typed_zero_writes ... ok
+test path_b::path_b_hot_path_100pct_lines ... ok
+test path_b::path_b_implements_port_against_mock ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/pg/main.rs (/home/dipen/.cargo-target/698/debug/build/toolaah-alloc/12cc37a10d19bd9e/out/pg-12cc37a10d19bd9e)
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/reallot/main.rs (/home/dipen/.cargo-target/698/debug/build/toolaah-alloc/ad1e0b0f9730d671/out/reallot-ad1e0b0f9730d671)
+running 16 tests
+test bar_cap::reallot_bar_cap_hit_at_version_gate_logs_nothing ... ok
+test bar_cap::reallot_bar_cap_hit_too_many_keeps_its_text ... ok
+test bar_cap::reallot_bar_cap_hit_infeasible_is_narrow_by_lot ... ok
+test bar_cap::reallot_bar_cap_hit_resolve_after_stale_logs_twice ... ok
+test bar_cap::reallot_bar_cap_hit_with_plan_logs_once ... ok
+test bar_cap::reallot_bar_cap_none_infeasible_keeps_no_plan_text ... ok
+test bar_cap::reallot_bar_cap_none_with_plan_logs_nothing ... ok
+test reallot::at_fr_22_a_post_do_swap_reallots_in_one_txn ... ok
+test reallot::at_nfr_2_a_i_fast_solve_ok ... ok
+test reallot::at_nfr_2_a_ii_stale_early_resolves_once ... ok
+test reallot::at_nfr_2_a_iii_stale_after_soft_cap_is_version_stale ... ok
+test reallot::at_nfr_2_a_iv_stale_twice_caps_at_two_solves ... ok
+test reallot::at_nfr_2_a_resolve_rechecks_version_gate ... ok
+test reallot::at_nfr_2_a_v_hard_cap_is_deadline_before_apply ... ok
+test reallot::reallot_errors_typed_zero_writes ... ok
+test reallot::reallot_implements_port_against_mock ... ok
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit: 0
+
+$ cargo test --locked -p toolaah-alloc --features postgres
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/698/debug/build/toolaah-alloc/b10369c10b520d7e/out/toolaah_alloc-b10369c10b520d7e)
+running 16 tests
+test bar_cap::tests::bar_cap_line_and_message_are_exact ... ok
+test pg::cap::tests::cap_3_kept_125_free_is_no_hit ... ok
+test pg::cap::tests::cap_3_kept_126_free_is_a_hit ... ok
+test pg::cap::tests::cap_kept_plus_free_overflow_fills_to_limit ... ok
+test pg::cap::tests::cap_limit_kept_adds_no_free ... ok
+test pg::cap::tests::cap_limit_kept_no_free_is_no_hit ... ok
+test pg::cap::tests::cap_limit_plus_one_kept_keeps_all_kept_and_no_free ... ok
+test pg::cap::tests::cap_no_kept_1000_free_keeps_lowest_ids ... ok
+test pg::cap::tests::cap_no_kept_limit_free_keeps_all ... ok
+test pg::cap::tests::cap_under_limit_is_the_sorted_merge ... ok
+test pg::cap::tests::cap_no_kept_limit_plus_one_free_drops_highest_id ... ok
+test pg::error::tests::pool_timeout_is_busy ... ok
+test pg::error::tests::protocol_text_never_reaches_detail ... ok
+test pg::error::tests::row_not_found_has_fixed_detail ... ok
+test pg::error::tests::sqlstate_mapping ... ok
+test pg::row::tests::date_round_trip ... ok
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/commit/main.rs (/home/dipen/.cargo-target/698/debug/build/toolaah-alloc/f7b1993bfe1a8985/out/commit-f7b1993bfe1a8985)
+running 17 tests
+test bar_cap::commit_bar_cap_hit_infeasible_is_narrow_by_lot ... ok
+test bar_cap::commit_bar_cap_hit_with_plan_logs_once ... ok
+test bar_cap::commit_bar_cap_hit_too_many_keeps_its_text ... ok
+test bar_cap::commit_bar_cap_none_infeasible_keeps_no_plan_text ... ok
+test bar_cap::commit_bar_cap_none_with_plan_logs_nothing ... ok
+test package_qty_stamp_hook::commit_stamp_survives_package_change ... ok
+test fr85::commit_at_fr_85_a ... ok
+test package_qty_stamp_hook::commit_stamps_non_default_package ... ok
+test errors::commit_errors_typed_zero_writes ... ok
+test package_qty_stamp_hook::commit_stamps_null_package ... ok
+test package_qty_stamp_hook::commit_stamps_only_new_lines_beside_kept_pin ... ok
+test package_qty_stamp_hook::commit_stamps_silver_package ... ok
+test package_qty_stamp_hook::commit_without_bar_meta_writes_nothing ... ok
+test reject::commit_at_nfr_24_a ... ok
+test port_mock::commit_implements_port_against_mock ... ok
+test reject::commit_pins_only_saves_empty_and_appends_event ... ok
+test race::commit_at_nfr_16_a ... ok
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+     Running tests/future_gate/main.rs (/home/dipen/.cargo-target/698/debug/build/toolaah-alloc/49b6132519b128c5/out/future_gate-49b6132519b128c5)
+running 13 tests
+test future_gate::at_fr_124_b ... ok
+test future_gate::at_fr_124_a ... ok
+test future_gate::at_fr_124_c ... ok
+test future_gate::errors_pass_through ... ok
+test future_gate::g13_status_filter_enforced_by_gate ... ok
+test future_gate::is_allottable_cases ... ok
+test future_gate::hold_never_eligible ... ok
+test future_gate::is_due_cases ... ok
+test future_gate::ist_boundary ... ok
+test future_gate::not_found_skips ... ok
+test future_gate::not_open_wins_over_hold_and_future ... ok
+test future_gate::past_due_still_allottable ... ok
+test future_gate::today_read_once_per_run ... ok
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/package_qty_stamp/main.rs (/home/dipen/.cargo-target/698/debug/build/toolaah-alloc/39be5a128ba4099b/out/package_qty_stamp-39be5a128ba4099b)
+running 11 tests
+test commit::package_qty_stamp_equals_silver_commodity_at_commit ... ok
+test commit::package_qty_stamp_equals_gold_commodity_at_commit ... ok
+test commit::package_qty_stamp_gold_commodity_change_does_not_flip ... ok
+test commit::package_qty_stamp_silver_commodity_change_does_not_flip ... ok
+test migration::package_qty_stamp_0211_content ... ok
+test migration::package_qty_stamp_0211_order ... ok
+test migration::package_qty_stamp_0211_pre_check ... ok
+test rule::package_qty_stamp_backfill_keeps_existing_stamp ... ok
+test rule::package_qty_stamp_gold_both_null ... ok
+test rule::package_qty_stamp_legacy_gold_backfill_stays_gold ... ok
+test rule::package_qty_stamp_legacy_silver_backfill_is_peti ... ok
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/path_b/main.rs (/home/dipen/.cargo-target/698/debug/build/toolaah-alloc/4615eb0a4fbbf815/out/path_b-4615eb0a4fbbf815)
+running 6 tests
+test path_b::at_fr_113_a ... ok
+test path_b::at_fr_114_a ... ok
+test path_b::at_fr_112_a ... ok
+test path_b::path_b_errors_typed_zero_writes ... ok
+test path_b::path_b_hot_path_100pct_lines ... ok
+test path_b::path_b_implements_port_against_mock ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/pg/main.rs (/home/dipen/.cargo-target/698/debug/build/toolaah-alloc/f748e735f10af50d/out/pg-f748e735f10af50d)
+running 55 tests
+test commit::pg_commit_cap_128_free_with_pins ... ok
+test commit::pg_commit_cap_129_free_no_pins ... ok
+test commit::pg_commit_cap_129_free_with_pins ... ok
+test commit::pg_commit_cap_128_free_no_pins ... ok
+test commit::pg_commit_cap_hit_129_free_beyond_window_is_narrow_by_lot ... ok
+test commit::pg_commit_cap_hit_128_free_coverable_is_a_plan_and_no_log ... ok
+test commit::pg_commit_cap_300_free_no_pins ... ok
+test commit::pg_commit_cap_300_free_with_pins ... ok
+test commit::pg_commit_save_empty ... ok
+test commit::pg_commit_save_happy ... ok
+test commit::pg_commit_cap_hit_129_free_coverable_is_a_plan_and_logs ... ok
+test commit::pg_commit_cap_kept_over_limit_offers_no_free ... ok
+test commit::pg_commit_save_live_bar ... ok
+test commit::pg_commit_save_stale_version ... ok
+test commit::pg_commit_save_race_one_winner ... ok
+test commit::pg_commit_snapshot_empty ... ok
+test commit::pg_commit_snapshot_gold_has_no_package ... ok
+test commit::pg_commit_snapshot_mixed_commodity_is_validation ... ok
+test commit::pg_commit_snapshot_happy ... ok
+test future_gate::pg_future_gate_due_sell_trades_empty ... ok
+test future_gate::pg_future_gate_sell_trade_found ... ok
+test future_gate::pg_future_gate_due_sell_trades_happy ... ok
+test future_gate::pg_future_gate_sell_trade_none ... ok
+test path_b::pg_path_b_bars_by_no_empty ... ok
+test path_b::pg_path_b_open_sell_trades_empty ... ok
+test path_b::pg_path_b_bars_by_no_happy ... ok
+test path_b::pg_path_b_open_sell_trades_happy ... ok
+test path_b::pg_path_b_save_pinned_bar_allocated ... ok
+test path_b::pg_path_b_save_pinned_empty ... ok
+test path_b::pg_path_b_save_pinned_happy ... ok
+test reallot::pg_reallot_apply_bar_allocated_writes_nothing ... ok
+test reallot::pg_reallot_apply_applied ... ok
+test reallot::pg_reallot_apply_empty_plan ... ok
+test reallot::pg_reallot_apply_foreign_plan_line_writes_nothing ... ok
+test reallot::pg_reallot_apply_released_locked_writes_nothing ... ok
+test reallot::pg_reallot_apply_stale_writes_nothing ... ok
+test reallot::pg_reallot_cap_129_free_no_kept ... ok
+test reallot::pg_reallot_cap_128_free_with_kept ... ok
+test reallot::pg_reallot_cap_128_free_no_kept ... ok
+test reallot::pg_reallot_cap_129_free_with_kept ... ok
+test reallot::pg_reallot_cap_hit_128_free_coverable_is_a_plan_and_no_log ... ok
+test reallot::pg_reallot_cap_hit_129_free_coverable_is_a_plan_and_logs ... ok
+test reallot::pg_reallot_cap_kept_over_limit_offers_no_free ... ok
+test reallot::pg_reallot_snapshot_happy ... ok
+test reallot::pg_reallot_snapshot_not_found ... ok
+test reallot::pg_reallot_snapshot_pending_vs_done ... ok
+test service::pg_service_commit ... ok
+test service::pg_service_impact ... ok
+test service::pg_service_impact_not_found ... ok
+test service::pg_service_impact_over_128_free_bars_is_ok ... ok
+test service::pg_service_path_b ... ok
+test service::pg_service_reallot ... ok
+test reallot::pg_reallot_cap_300_free_no_kept ... ok
+test reallot::pg_reallot_cap_300_free_with_kept has been running for over 60 seconds
+test reallot::pg_reallot_cap_hit_129_free_beyond_window_is_narrow_by_lot has been running for over 60 seconds
+test reallot::pg_reallot_cap_300_free_with_kept ... ok
+test reallot::pg_reallot_cap_hit_129_free_beyond_window_is_narrow_by_lot ... ok
+test result: ok. 55 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 95.21s
+     Running tests/reallot/main.rs (/home/dipen/.cargo-target/698/debug/build/toolaah-alloc/b1aac988f0f269c6/out/reallot-b1aac988f0f269c6)
+running 16 tests
+test bar_cap::reallot_bar_cap_hit_at_version_gate_logs_nothing ... ok
+test bar_cap::reallot_bar_cap_hit_too_many_keeps_its_text ... ok
+test bar_cap::reallot_bar_cap_hit_resolve_after_stale_logs_twice ... ok
+test bar_cap::reallot_bar_cap_hit_infeasible_is_narrow_by_lot ... ok
+test bar_cap::reallot_bar_cap_hit_with_plan_logs_once ... ok
+test bar_cap::reallot_bar_cap_none_infeasible_keeps_no_plan_text ... ok
+test bar_cap::reallot_bar_cap_none_with_plan_logs_nothing ... ok
+test reallot::at_fr_22_a_post_do_swap_reallots_in_one_txn ... ok
+test reallot::at_nfr_2_a_i_fast_solve_ok ... ok
+test reallot::at_nfr_2_a_ii_stale_early_resolves_once ... ok
+test reallot::at_nfr_2_a_iii_stale_after_soft_cap_is_version_stale ... ok
+test reallot::at_nfr_2_a_iv_stale_twice_caps_at_two_solves ... ok
+test reallot::at_nfr_2_a_resolve_rechecks_version_gate ... ok
+test reallot::at_nfr_2_a_v_hard_cap_is_deadline_before_apply ... ok
+test reallot::reallot_errors_typed_zero_writes ... ok
+test reallot::reallot_implements_port_against_mock ... ok
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit: 0
+
+$ grep -n "SOLVER_MAX_BARS: usize = 128" crates/toolaah-alloc/src/pg/cap.rs
+9:pub(crate) const SOLVER_MAX_BARS: usize = 128;
