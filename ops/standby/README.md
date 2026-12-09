@@ -29,6 +29,8 @@ Either way `tailscaled` runs as a Windows service on the VPS host (F18) and the 
 | `deploy/site/vps/postgresql.conf` | `/etc/toolaah/pg/postgresql.conf` in `toolaah-postgres` (read-only). Edit `host=` in `primary_conninfo` the same way. |
 | `deploy/site/vps/pg_hba.conf` | `/etc/toolaah/pg/pg_hba.conf` in `toolaah-postgres` (read-only). |
 
+The standby's `host=toolaah-pc port=5432` works only once the PC forwards 5432 from the tailnet to `127.0.0.1:5432` (a host-side forward, set up outside Compose; CR-101, `deploy/pg/README.md`).
+
 Secret files, one value per file, mode `600`, mounted at `/run/secrets/<name>`
 (`deploy/site/common/secret-files.toml`, `deploy/site/common/README.md`):
 

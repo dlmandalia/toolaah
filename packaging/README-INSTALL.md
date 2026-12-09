@@ -29,6 +29,13 @@ to run.
 6. Take a backup of the settings with `backup.ps1` (on Linux: `bash install.sh backup`). If a
    later settings change goes wrong, `rollback.ps1` puts back the newest backup and restarts.
 
+## Reaching toolaah
+
+toolaah publishes the UI/API (port 8080) and Postgres (port 5432) on `127.0.0.1` only. On the
+PC, open `http://localhost:8080` (or `127.0.0.1`). From any other machine, use the tailnet
+operator path: a host-side forward from the tailnet to `127.0.0.1` (for example Tailscale
+serve). Never bind these ports to the LAN.
+
 ## If something goes wrong
 
 - `stop.ps1` stops toolaah. Your data stays.
