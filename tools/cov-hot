@@ -1,0 +1,107 @@
+#!/usr/bin/env python3
+"""cov-hot: fail when a hot-path crate is below the minimum line coverage (CR-097).
+
+Usage: tools/cov-hot --lcov <file> --min <percent> [--config contracts/hot-paths.toml]
+
+The hot-path list lives in the config file (default contracts/hot-paths.toml, resolved from the
+repo root), never in this script. Each crate is mapped to its source directory through
+`cargo metadata --no-deps` (manifest_path parent + /src/), and LF/LH are summed over the lcov SF
+records under that directory. Prints one tab-separated line per crate:
+<hot-path name> <crate> <percent> ok|BELOW.
+
+Exit 0: every crate at or above --min. Exit 1: a crate below --min, a crate not in the workspace,
+or a crate with no lcov records (reported as 0%). Exit 2: bad usage, unreadable lcov or config.
+"""
+import argparse
+import json
+import os
+import subprocess
+import sys
+import tomllib
+
+REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def crate_dirs():
+    """Workspace crate name -> absolute source dir (with trailing separator)."""
+    out = subprocess.run(
+        ["cargo", "metadata", "--no-deps", "--format-version", "1"],
+        cwd=REPO_ROOT, check=True, capture_output=True, text=True,
+    ).stdout
+    dirs = {}
+    for pkg in json.loads(out)["packages"]:
+        src = os.path.join(os.path.dirname(pkg["manifest_path"]), "src")
+        dirs[pkg["name"]] = os.path.normpath(src) + os.sep
+    return dirs
+
+
+def read_lcov(path):
+    """List of (source file, LF, LH) records."""
+    records = []
+    sf, lf, lh = None, 0, 0
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            line = line.strip()
+            if line.startswith("SF:"):
+                sf, lf, lh = line[3:], 0, 0
+            elif line.startswith("LF:"):
+                lf = int(line[3:])
+            elif line.startswith("LH:"):
+                lh = int(line[3:])
+            elif line == "end_of_record" and sf is not None:
+                if not os.path.isabs(sf):
+                    sf = os.path.join(REPO_ROOT, sf)
+                records.append((os.path.normpath(sf), lf, lh))
+                sf = None
+    return records
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(prog="cov-hot")
+    ap.add_argument("--lcov", required=True)
+    ap.add_argument("--min", required=True, type=float)
+    ap.add_argument("--config", default=os.path.join(REPO_ROOT, "contracts", "hot-paths.toml"))
+    args = ap.parse_args(argv)
+
+    try:
+        with open(args.config, "rb") as f:
+            hot_paths = tomllib.load(f).get("hot_path", [])
+    except (OSError, tomllib.TOMLDecodeError) as e:
+        print(f"cov-hot: cannot read config {args.config}: {e}", file=sys.stderr)
+        return 2
+    try:
+        records = read_lcov(args.lcov)
+    except (OSError, ValueError, UnicodeDecodeError) as e:
+        print(f"cov-hot: cannot read lcov {args.lcov}: {e}", file=sys.stderr)
+        return 2
+    try:
+        dirs = crate_dirs()
+    except (OSError, subprocess.CalledProcessError, ValueError, KeyError) as e:
+        print(f"cov-hot: cargo metadata failed: {e}", file=sys.stderr)
+        return 2
+
+    failed = False
+    for hp in hot_paths:
+        for crate in hp.get("crates", []):
+            src = dirs.get(crate)
+            if src is None:
+                print(f"{hp['name']}\t{crate}\t0.00\tBELOW (not in workspace)")
+                failed = True
+                continue
+            mine = [(lf, lh) for sf, lf, lh in records if sf.startswith(src)]
+            lf = sum(r[0] for r in mine)
+            lh = sum(r[1] for r in mine)
+            pct = 100.0 * lh / lf if lf else 0.0
+            if not mine:
+                print(f"{hp['name']}\t{crate}\t0.00\tBELOW (no lcov records)")
+                failed = True
+            elif pct < args.min:
+                print(f"{hp['name']}\t{crate}\t{pct:.2f}\tBELOW")
+                failed = True
+            else:
+                print(f"{hp['name']}\t{crate}\t{pct:.2f}\tok")
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

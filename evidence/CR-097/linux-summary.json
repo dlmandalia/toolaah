@@ -1,0 +1,80 @@
+{
+  "run": "linux",
+  "commit": "bfd27ff5",
+  "steps": [
+    {
+      "name": "coverage",
+      "status": "fail"
+    },
+    {
+      "name": "pg",
+      "status": "fail"
+    },
+    {
+      "name": "coverage-gate",
+      "status": "pass"
+    },
+    {
+      "name": "cov-hot",
+      "status": "fail"
+    },
+    {
+      "name": "ui",
+      "status": "pass"
+    },
+    {
+      "name": "holdout",
+      "status": "fail"
+    }
+  ],
+  "line_coverage_percent": 90.01,
+  "hot_paths_below": [
+    {
+      "name": "WA parser",
+      "crate": "toolaah-wa-parse",
+      "percent": 87.63
+    },
+    {
+      "name": "claim / idempotency",
+      "crate": "toolaah-idem",
+      "percent": 76.51
+    },
+    {
+      "name": "allocator",
+      "crate": "toolaah-alloc-engine",
+      "percent": 99.37
+    },
+    {
+      "name": "allocator",
+      "crate": "toolaah-alloc",
+      "percent": 96.02
+    },
+    {
+      "name": "DO/PF numbers",
+      "crate": "toolaah-docs",
+      "percent": 96.24
+    },
+    {
+      "name": "DO/PF numbers",
+      "crate": "toolaah-do",
+      "percent": 92.48
+    },
+    {
+      "name": "money / tax",
+      "crate": "toolaah-types",
+      "percent": 96.43
+    },
+    {
+      "name": "money / tax",
+      "crate": "toolaah-pricing",
+      "percent": 98.89
+    },
+    {
+      "name": "ledger",
+      "crate": "toolaah-ledger",
+      "percent": 99.08
+    }
+  ],
+  "pg": "ran",
+  "exit": 1
+}
