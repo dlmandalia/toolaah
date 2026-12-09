@@ -3,6 +3,7 @@
 // `Error` is >= 256 bytes by contract (04-lld/00-error-codes §1); allowed in tests (ports README).
 #![allow(clippy::result_large_err)]
 
+mod bar_cap;
 mod errors;
 mod fr85;
 mod package_qty_stamp_hook;

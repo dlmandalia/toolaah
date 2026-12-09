@@ -4,13 +4,14 @@
 use std::future::Future;
 use std::pin::Pin;
 use std::str::FromStr;
-use std::sync::Arc;
+use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Duration;
 
 use async_trait::async_trait;
 use sqlx::postgres::{PgArguments, PgConnectOptions, PgPoolOptions};
 use sqlx::query::Query;
 use sqlx::{AssertSqlSafe, Connection, PgConnection, PgPool, Postgres, Row, Transaction};
+use toolaah_alloc::bar_cap::{CapHit, CapLog};
 use toolaah_ports::{
     AllocEngine, Clock, Db, Error, ErrorCode, IstDate, Mono, Param, Plan, PlanLine, SolveErr,
     SolveInput, Tx, UtcTime,
@@ -415,6 +416,50 @@ impl AllocEngine for Greedy {
             }
         }
         Ok(plan)
+    }
+}
+
+/// `Greedy`, but `Infeasible` when a trade's qty is not covered, as M11 answers.
+pub struct Covering;
+
+impl AllocEngine for Covering {
+    fn solve(&self, input: &SolveInput) -> Result<Plan, SolveErr> {
+        let plan = Greedy.solve(input)?;
+        for t in &input.trades {
+            let have: i64 = plan
+                .lines
+                .iter()
+                .filter(|l| l.trade_id == t.id)
+                .filter_map(|l| input.bars.iter().find(|b| b.id == l.bar_id))
+                .map(|b| b.weight.e4())
+                .sum();
+            if have < t.qty.e4() {
+                return Err(SolveErr::Infeasible);
+            }
+        }
+        Ok(plan)
+    }
+}
+
+/// `CapLog` that records every hit (CR-106).
+#[derive(Clone, Default)]
+pub struct RecordingCapLog(Arc<Mutex<Vec<CapHit>>>);
+
+impl RecordingCapLog {
+    pub fn hits(&self) -> Vec<CapHit> {
+        self.0
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .clone()
+    }
+}
+
+impl CapLog for RecordingCapLog {
+    fn cap_hit(&self, hit: CapHit) {
+        self.0
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .push(hit);
     }
 }
 

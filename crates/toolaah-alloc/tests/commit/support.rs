@@ -98,6 +98,7 @@ pub fn snapshot(
                 version: Version::new(3),
             })
             .collect(),
+        bar_cap: None,
     }
 }
 

@@ -17,6 +17,7 @@ use super::commit::PgCommitStore;
 use super::error::internal;
 use super::path_b::PgPathBStore;
 use super::reallot::PgReallotStore;
+use crate::bar_cap::{CapHit, CapLog, NARROW_BY_LOT, StderrCapLog};
 use crate::commit::Committer;
 use crate::path_b::PathBService;
 use crate::reallot::Reallot;
@@ -108,9 +109,12 @@ impl PgAllocService {
     }
 }
 
-/// Maps an M11 solver failure as `reallot` does.
-fn solve_error(e: SolveErr) -> Error {
+/// Maps an M11 solver failure as `reallot` does, "narrow by lot" included (CR-106).
+fn solve_error(e: SolveErr, bar_cap: Option<CapHit>) -> Error {
     match e {
+        SolveErr::Infeasible if bar_cap.is_some() => {
+            Error::new(ErrorCode::Validation, NARROW_BY_LOT)
+        }
         SolveErr::Infeasible => Error::new(
             ErrorCode::Validation,
             "re-allot infeasible: no plan satisfies the pins and quantities",
@@ -140,6 +144,7 @@ impl AllocService for PgAllocService {
     /// unit) and `side` applied to this trade. No txn is opened and no row changes.
     async fn impact(&self, trade_id: TradeId, patch: TradePatch) -> Result<ImpactPreview, Error> {
         let read = self.store.read(trade_id).await?;
+        let bar_cap = read.snapshot.bar_cap;
         let mut input = read.snapshot.input;
         let Some(trade) = input.trades.iter_mut().find(|t| t.id == trade_id) else {
             return Err(internal("snapshot has no row for the trade"));
@@ -150,7 +155,13 @@ impl AllocService for PgAllocService {
         if let Some(side) = patch.side {
             trade.side = side;
         }
-        let proposed = self.engine.solve(&input).map_err(solve_error)?;
+        if let Some(hit) = bar_cap {
+            StderrCapLog.cap_hit(hit);
+        }
+        let proposed = self
+            .engine
+            .solve(&input)
+            .map_err(|e| solve_error(e, bar_cap))?;
         let mut current = Plan::default();
         current.lines = read.live;
         Ok(ImpactPreview::new(trade_id, current, proposed))

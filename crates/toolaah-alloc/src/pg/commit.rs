@@ -127,7 +127,7 @@ impl PgCommitStore {
                 .push(PlanLine::new(BarId::new(p.0), TradeId::new(p.1), p.2));
             kept.push((p.0, p.3, p.4, p.5));
         }
-        let bars = cap_bars(kept, free, SOLVER_MAX_BARS, |b| b.0);
+        let (bars, bar_cap) = cap_bars(kept, free, SOLVER_MAX_BARS, |b| b.0);
         for &(id, weight, commodity_id, package) in &bars {
             input
                 .bars
@@ -140,6 +140,7 @@ impl PgCommitStore {
             });
         }
         snap.input = input;
+        snap.bar_cap = bar_cap;
         Ok(snap)
     }
 }
