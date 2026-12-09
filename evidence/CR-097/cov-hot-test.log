@@ -1,0 +1,10 @@
+test_all_at_100_exits_0 (__main__.CovHot.test_all_at_100_exits_0) ... ok
+test_crate_without_records_exits_1_at_0_percent (__main__.CovHot.test_crate_without_records_exits_1_at_0_percent) ... ok
+test_missing_lcov_exits_2 (__main__.CovHot.test_missing_lcov_exits_2) ... ok
+test_one_crate_below_exits_1_and_is_named (__main__.CovHot.test_one_crate_below_exits_1_and_is_named) ... ok
+test_unknown_crate_exits_1 (__main__.CovHot.test_unknown_crate_exits_1) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.005s
+
+OK
