@@ -281,7 +281,7 @@ impl DoStore for FakeStore {
         Ok(trade_ids.first().and_then(|id| s.invoices.get(id).cloned()))
     }
 
-    async fn number_state(&self, number: &str) -> Result<Option<NumberState>, Error> {
+    async fn number_state(&self, _doc: DocId, number: &str) -> Result<Option<NumberState>, Error> {
         let s = self.enter("number_state")?;
         Ok(s.numbers.get(number).copied())
     }

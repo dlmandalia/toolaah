@@ -177,7 +177,8 @@ pub trait PackTxn: Send {
         &mut self,
         trade_id: TradeId,
     ) -> impl Future<Output = Result<Option<TradeTerms>, Error>> + Send;
-    /// Whether a number is already issued or burned in the DO's series.
+    /// Whether a number is already issued or burned in the new DO's series: the series of the
+    /// locked trades' linked invoice issuer and the FY of the pack day (CR-103).
     fn number_state(
         &mut self,
         number: &str,
@@ -194,7 +195,8 @@ pub trait PackTxn: Send {
 /// Facts and writes for DO issue; the integrator implements it over Postgres.
 ///
 /// A real store maps a unique-key clash on a number to `SeriesConflict`. Number uniqueness is
-/// checked within the series the store resolves for the DO (issuer/FY, `03-hld-channels.md` §4).
+/// checked within the DO's series (issuer/FY, `03-hld-channels.md` §4): the linked invoice's issuer
+/// and the pack day's FY, kept by every `-Rk` reissue (CR-103).
 /// There is no operation that un-burns, deletes or reuses a number. Implementations may write
 /// each method as a plain `async fn`.
 pub trait DoStore: Send + Sync {
@@ -215,9 +217,11 @@ pub trait DoStore: Send + Sync {
         &self,
         trade_ids: &[TradeId],
     ) -> impl Future<Output = Result<Option<String>, Error>> + Send;
-    /// Whether a number is already issued or burned in the DO's series.
+    /// Whether a number is already issued or burned in the series of `doc`'s current issued
+    /// number (CR-103); `None` when `doc` has none.
     fn number_state(
         &self,
+        doc: DocId,
         number: &str,
     ) -> impl Future<Output = Result<Option<NumberState>, Error>> + Send;
     /// The DO's current issued version.
@@ -334,7 +338,7 @@ impl<S: DoStore, C: Settings> DoIssuer<S, C> {
             format!("{}-R{}", cur.base_number, cur.revision)
         };
         let number = format!("{}-R{revision}", cur.base_number);
-        self.check_free(&number).await?;
+        self.check_free(cur.doc.id, &number).await?;
         let re = Reissue {
             doc: cur.doc,
             burned,
@@ -377,9 +381,9 @@ impl<S: DoStore, C: Settings> DoIssuer<S, C> {
         Ok(inner.to_string())
     }
 
-    /// `SeriesConflict` if the number is already issued or burned.
-    async fn check_free(&self, number: &str) -> Result<(), Error> {
-        match self.store.number_state(number).await? {
+    /// `SeriesConflict` if the number is already issued or burned in `doc`'s series.
+    async fn check_free(&self, doc: DocId, number: &str) -> Result<(), Error> {
+        match self.store.number_state(doc, number).await? {
             Some(_) => Err(used(number)),
             None => Ok(()),
         }

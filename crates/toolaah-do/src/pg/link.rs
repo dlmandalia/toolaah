@@ -44,6 +44,10 @@ pub const PACK_LOCK_SEQUENCE: &[&str] = &[
 /// Unlocked read of a resolved invoice: number and linked DO.
 pub(super) const INVOICE_READ_SQL: &str = "SELECT invoice_no, do_id FROM invoice WHERE id = $1";
 
+/// Unlocked read of a resolved invoice's issuer, the DO series issuer (CR-103). `issuer_id` is
+/// immutable (sql/0221 triggers), so the row locked later carries the same value.
+pub(super) const INVOICE_ISSUER_SQL: &str = "SELECT issuer_id FROM invoice WHERE id = $1";
+
 /// Alert payload and the invoice's version, built in SQL (this crate has no JSON library).
 const ALERT_PAYLOAD_SQL: &str = "SELECT jsonb_build_object('kind', 'do_invoice_conflict', 'invoice_id', id, 'invoice_no', invoice_no, 'linked_do_id', do_id, 'trade_ids', to_jsonb($2::bigint[]))::text, version FROM invoice WHERE id = $1";
 

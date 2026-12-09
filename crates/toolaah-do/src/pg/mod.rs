@@ -36,13 +36,14 @@
 //!      collectors from the request and `checks::evaluate` has passed, the linked invoice number,
 //!      every trade's terms and the number state. A failing rule returns its `BLOCKED_DO` and the
 //!      txn is dropped: no row of any kind is written. A warning does not block.
-//!   3. `PackTxn::insert`: the snapshot, built from those in-txn reads, is written as a one-chunk
-//!      COMPLETE `asset` in its own committed txn on a second pool connection, after the checks
-//!      and before any doc row (04-lld/00-contracts-db-domain.md §4: assets in their own txn,
-//!      no `ledger_head`, doc rows reference only a COMPLETE sha; `asset` is not in
-//!      `lock_order.txt`). So a blocked pack writes no asset. If a later step fails (invoice
-//!      conflict, series conflict, lock timeout) the committed asset stays unreferenced, as before,
-//!      for the nightly GC of 04-lld §4. Holding two connections means pool exhaustion is `BUSY`.
+//!   3. `PackTxn::insert`: the series issuer is read from the linked invoice (plain reads, CR-103;
+//!      unlinked or ambiguous returns its `BLOCKED_DO` with nothing written). Then the snapshot,
+//!      built from those in-txn reads, is written as a one-chunk COMPLETE `asset` in its own
+//!      committed txn on a second pool connection, after the checks and before any doc row
+//!      (04-lld/00-contracts-db-domain.md §4: assets in their own txn, no `ledger_head`, doc rows
+//!      reference only a COMPLETE sha; `asset` is not in `lock_order.txt`). So a blocked pack
+//!      writes no asset. If a later step fails (invoice conflict, series conflict, lock timeout)
+//!      the committed asset stays unreferenced, as before, for the nightly GC of 04-lld §4. Holding two connections means pool exhaustion is `BUSY`.
 //!   4. The doc writes, in [`PACK_LOCK_SEQUENCE`] order after the trade lock: insert `doc`, insert
 //!      `doc_version` v1 `ISSUED`, the invoice step (resolve the trades to one current invoice,
 //!      lock it `FOR UPDATE`, re-resolve under the lock and require the same id, the snapshot's
@@ -57,11 +58,12 @@
 //!      commit: `ledger_head` is the last lock.
 //! - `insert_do` is the bare write of step 3-4 in its own txn after the trade lock: no checks and no
 //!   event. `DoIssuer::pack` does not call it.
-//! - `reissue_do`: lock `doc` `FOR UPDATE`, lock the current `doc_version` `FOR UPDATE`, mark it
-//!   `SUPERSEDED`, insert vN+1 `ISSUED`, lock the `series` row, burn the old `do_number`, insert the
-//!   new one, then update the already-locked `doc` row (number, current_ver, version), then one
-//!   `do_reissued` event (`DO_REISSUED`) through `Ledger::append` on the same txn, then commit. It
-//!   does not re-run the checks.
+//! - `reissue_do`: lock `doc` `FOR UPDATE`, lock the current `doc_version` `FOR UPDATE`, read (plain)
+//!   the series of its `ISSUED` `do_number` (none is `SERIES_CONFLICT`), mark it `SUPERSEDED`, insert
+//!   vN+1 `ISSUED`, lock that `series` row by id (`SERIES_LOCK_BY_ID_SQL`), burn the old
+//!   `do_number`, insert the new one in the same series, then update the already-locked `doc` row
+//!   (number, current_ver, version), then one `do_reissued` event (`DO_REISSUED`) through
+//!   `Ledger::append` on the same txn, then commit. It does not re-run the checks.
 //! - **Ledger events** (CR-094). Both events are `object_type` `doc`, `object_id` the doc id,
 //!   `version` the new doc version (1 for pack), with `actor`, `source` and `msg_id` from the
 //!   `WriteCtx`. `after` is a JSON object built in static SQL like the conflict alert's:
@@ -92,12 +94,18 @@
 //! group `outbox` row (`OUTBOX_NOTIFY_LKS`, copied from toolaah-docs) and one
 //! `do_invoice_conflict` event through `Ledger::append`. No supplier send.
 //!
-//! **Series rule** (04-lld/05-delta-v027-notes.md §4, D-631; 05-delta-v027-budgets.md M16 `-Rn`).
-//! Main has no trade issuer column, so the issuer is the Settings `default_issuer` (a JSON integer
-//! or numeric string, > 0, read as `toolaah_notes::note::resolve_issuer` reads it); unset or
-//! unparsable is `VALIDATION`. The FY is `YY-YY` of the Clock's `today_ist` (FY starts 1 April). The
-//! series row is `(issuer, 'DO', fy)`: writes create it with `INSERT … ON CONFLICT DO NOTHING` then
-//! lock it with `SELECT … FOR UPDATE`; reads only select it. DO numbers live in `do_number (n, rev)`;
+//! **Series rule** (CR-103, ADR-031 §1; 05-delta-v027-budgets.md M16 `-Rn`). The issuer is the
+//! `issuer_id` of the one current invoice the DO's trades resolve to, read with plain reads on the
+//! pack txn after the trade lock and before the `doc` insert (`invoice.issuer_id` is immutable and
+//! the locked invoice must have the same id, so it is the locked row's issuer); `doc.issuer_id` is
+//! that issuer. The FY is the pack day's: `YYYY-YY` (`2026-27`) of the Clock's `today_ist`, the FY
+//! starting 1 April (a crate-local copy of `toolaah_docs::invoice::txn::fy_label`). The invoice's own
+//! `fy` and date are not read, and Settings `default_issuer` is not read at all. The series row is
+//! `(issuer, 'DO', fy)`: pack creates it with `INSERT … ON CONFLICT DO NOTHING` then locks it with
+//! `SELECT … FOR UPDATE`; the pack's number-state read only selects it. A `-Rk` reissue stays in
+//! the series of the number it burns (the current version's `ISSUED` `do_number`), locked by id,
+//! so an FY roll or a Settings change never moves a DO to another series; `DoStore::number_state`
+//! reads in that same series. DO numbers live in `do_number (n, rev)`;
 //! `series.next_no` is never read or changed. A number string maps to `(n, rev)` only as `<n>` or
 //! `<n>-R<k>` (no leading zero, `n` a positive `int`, `k >= 1` a `smallint`); anything else is
 //! `VALIDATION` with no write. No method deletes a `do_number` row, un-burns one or reuses an
@@ -134,6 +142,6 @@ pub use link::{
     DO_NUMBER_INSERT_SQL, DOC_INSERT_SQL, DOC_VERSION_INSERT_SQL, INVOICE_LOCK_SQL,
     INVOICE_STAMP_SQL, OUTBOX_NOTIFY_LKS, PACK_LOCK_SEQUENCE, RESOLVE_SQL, TRADE_LOCK_SQL,
 };
-pub use series::{SERIES_INSERT_SQL, SERIES_LOCK_SQL};
+pub use series::{SERIES_INSERT_SQL, SERIES_LOCK_BY_ID_SQL, SERIES_LOCK_SQL};
 pub use service::PgDoService;
 pub use store::{PgDoStore, PgPack};

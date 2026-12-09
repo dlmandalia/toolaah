@@ -13,8 +13,8 @@ use super::error::{DO_PACKED, DO_REISSUED, ambiguous, is_live_do_unique, map, un
 use super::facts;
 use super::ledger_tx::LedgerTx;
 use super::link::{
-    self, Alert, DO_NUMBER_INSERT_SQL, DOC_INSERT_SQL, DOC_VERSION_INSERT_SQL, INVOICE_LOCK_SQL,
-    INVOICE_READ_SQL, INVOICE_STAMP_SQL, Link, TRADE_LOCK_SQL,
+    self, Alert, DO_NUMBER_INSERT_SQL, DOC_INSERT_SQL, DOC_VERSION_INSERT_SQL, INVOICE_ISSUER_SQL,
+    INVOICE_LOCK_SQL, INVOICE_READ_SQL, INVOICE_STAMP_SQL, Link, TRADE_LOCK_SQL,
 };
 use super::series;
 use crate::checks::DoFacts;
@@ -32,6 +32,15 @@ const TRADE_TERMS_SQL: &str = "SELECT jsonb_build_object('premium_paise', premiu
 const NUMBER_STATE_SQL: &str =
     "SELECT state FROM do_number WHERE series_id = $1 AND n = $2 AND rev = $3";
 
+/// Series of a DO's current `ISSUED` number: `doc.current_ver` -> `doc_version` -> `do_number`
+/// (CR-103). Plain read, no lock.
+const DO_SERIES_SQL: &str = "SELECT dn.series_id FROM doc d JOIN doc_version dv ON dv.doc_id = d.id AND dv.ver = d.current_ver JOIN do_number dn ON dn.doc_version_id = dv.id AND dn.state = 'ISSUED' WHERE d.id = $1 AND d.kind = 'DO'";
+
+/// Series of the `ISSUED` number on a `doc_version`: the number a reissue burns (CR-103). Plain
+/// read, no lock.
+const VERSION_SERIES_SQL: &str =
+    "SELECT series_id FROM do_number WHERE doc_version_id = $1 AND state = 'ISSUED'";
+
 /// The `do_packed` event payload (CR-094), built in SQL like the conflict alert's (this crate has
 /// no JSON library). Reads no table.
 const PACKED_PAYLOAD_SQL: &str = "SELECT jsonb_build_object('kind', $1::text, 'doc_id', $2::bigint, 'number', $3::text, 'invoice_id', $4::bigint, 'trade_ids', to_jsonb($5::bigint[]))::text";
@@ -47,7 +56,6 @@ const DO_COLLECTOR_INSERT_SQL: &str = "INSERT INTO do_collector (doc_id, collect
 #[derive(Clone)]
 pub struct PgDoStore {
     pool: PgPool,
-    settings: Arc<dyn Settings>,
     clock: Arc<dyn Clock>,
     db: Arc<dyn Db>,
     ledger: Arc<dyn Ledger>,
@@ -67,18 +75,18 @@ impl From<Error> for Stop {
 }
 
 impl PgDoStore {
-    /// A store over `pool`; `settings` gives `default_issuer` and `clock` the FY of the series and
-    /// the alert time; `db` and `ledger` write the CR-082 conflict alert.
+    /// A store over `pool`; `clock` gives the FY of a new DO's series (its IST pack day) and the
+    /// alert time; `db` and `ledger` write the CR-082 conflict alert. `_settings` is no longer read:
+    /// the series issuer is the linked invoice's (CR-103).
     pub fn new(
         pool: PgPool,
-        settings: Arc<dyn Settings>,
+        _settings: Arc<dyn Settings>,
         clock: Arc<dyn Clock>,
         db: Arc<dyn Db>,
         ledger: Arc<dyn Ledger>,
     ) -> PgDoStore {
         PgDoStore {
             pool,
-            settings,
             clock,
             db,
             ledger,
@@ -94,10 +102,9 @@ impl PgDoStore {
         }
     }
 
-    /// `(issuer, fy)` of the DO series.
-    fn series_key(&self) -> Result<(i64, String), Error> {
-        let issuer = series::issuer(self.settings.as_ref())?;
-        Ok((issuer, series::fy_label(self.clock.today_ist())))
+    /// FY label of a new DO's series: the Clock's IST day (CR-103).
+    fn series_fy(&self) -> String {
+        series::fy_label(self.clock.today_ist())
     }
 
     /// BEGIN READ COMMITTED, then `lock_timeout` 1 s for this txn (R2-3).
@@ -149,9 +156,9 @@ impl PgDoStore {
         Ok(tx)
     }
 
-    /// The number, series issuer and FY of `new`; `VALIDATION` for a bad number or an oversized
-    /// snapshot. Writes nothing.
-    fn prepare(&self, new: &NewDo) -> Result<((i32, i16), i64, String), Error> {
+    /// The number and series FY of `new`; `VALIDATION` for a bad number or an oversized snapshot.
+    /// Writes nothing.
+    fn prepare(&self, new: &NewDo) -> Result<((i32, i16), String), Error> {
         let number = series::parse_number(&new.number)?;
         if new.snapshot.len() > MAX_SNAPSHOT_BYTES {
             return Err(Error::new(
@@ -159,20 +166,21 @@ impl PgDoStore {
                 "DO snapshot is over 65536 bytes",
             ));
         }
-        let (issuer, fy) = self.series_key()?;
-        Ok((number, issuer, fy))
+        Ok((number, self.series_fy()))
     }
 
-    /// The pack writes on `tx`, whose trades are locked: the snapshot asset in its own committed
-    /// txn first (before any doc row), then [`Self::pack`]. Returns the txn, still open, with the
-    /// doc and invoice ids. On a link conflict the txn is rolled back and then the alert written.
+    /// The pack writes on `tx`, whose trades are locked: the series issuer from the linked invoice
+    /// (plain reads), the snapshot asset in its own committed txn (before any doc row), then
+    /// [`Self::pack`]. Returns the txn, still open, with the doc and invoice ids. On a link conflict
+    /// the txn is rolled back and then the alert written.
     async fn write(
         &self,
         mut tx: Transaction<'static, Postgres>,
         ids: &[i64],
         new: &NewDo,
     ) -> Result<(Transaction<'static, Postgres>, i64, i64), Error> {
-        let (number, issuer, fy) = self.prepare(new)?;
+        let (number, fy) = self.prepare(new)?;
+        let issuer = invoice_issuer(&mut tx, ids).await?;
         self.put_asset(&new.snapshot).await?;
         match self.pack(&mut tx, issuer, &fy, number, ids, new).await {
             Ok((doc_id, invoice_id)) => Ok((tx, doc_id, invoice_id)),
@@ -212,36 +220,10 @@ impl PgDoStore {
         tx.commit().await
     }
 
-    /// Number state of `number` in the DO series, read on `conn`. Plain reads, no row locks.
-    async fn number_state_on(
-        &self,
-        conn: &mut PgConnection,
-        number: &str,
-    ) -> Result<Option<NumberState>, Error> {
-        let (n, rev) = series::parse_number(number)?;
-        let (issuer, fy) = self.series_key()?;
-        let Some(series_id) = series::find(&mut *conn, issuer, &fy).await? else {
-            return Ok(None);
-        };
-        let state: Option<String> = sqlx::query_scalar(NUMBER_STATE_SQL)
-            .bind(series_id)
-            .bind(n)
-            .bind(rev)
-            .fetch_optional(&mut *conn)
-            .await
-            .map_err(map)?;
-        match state.as_deref() {
-            None => Ok(None),
-            Some("ISSUED") => Ok(Some(NumberState::Issued)),
-            Some("BURNED") => Ok(Some(NumberState::Burned)),
-            Some(_) => Err(internal("unknown do_number state")),
-        }
-    }
-
-    /// The pack txn body after the trade lock (module doc, F8): doc, doc_version, resolve and lock
-    /// the invoice and re-resolve under the lock, series, do_number, the `do_id` stamp, then the
-    /// `do_collector` row when `new.collector` is set. Returns the doc and invoice ids; the caller
-    /// commits.
+    /// The pack txn body after the trade lock (module doc, F8): doc (on `issuer`, the invoice's),
+    /// doc_version, resolve and lock the invoice and re-resolve under the lock, series, do_number,
+    /// the `do_id` stamp, then the `do_collector` row when `new.collector` is set. Returns the doc
+    /// and invoice ids; the caller commits.
     async fn pack(
         &self,
         tx: &mut Transaction<'static, Postgres>,
@@ -350,6 +332,10 @@ fn stale() -> Error {
     Error::new(ErrorCode::VersionStale, "DO version is stale")
 }
 
+fn not_issued() -> Error {
+    Error::new(ErrorCode::SeriesConflict, "DO number to burn is not issued")
+}
+
 /// A trade's terms on `ex`; `None` for an unknown or void trade.
 async fn terms<'e>(
     ex: impl PgExecutor<'e>,
@@ -365,6 +351,42 @@ async fn terms<'e>(
         formula,
         tax_config,
     }))
+}
+
+/// State of `(n, rev)` in series `series_id`, read on `conn`. Plain read, no row lock.
+async fn number_state_in(
+    conn: &mut PgConnection,
+    series_id: i64,
+    (n, rev): (i32, i16),
+) -> Result<Option<NumberState>, Error> {
+    let state: Option<String> = sqlx::query_scalar(NUMBER_STATE_SQL)
+        .bind(series_id)
+        .bind(n)
+        .bind(rev)
+        .fetch_optional(&mut *conn)
+        .await
+        .map_err(map)?;
+    match state.as_deref() {
+        None => Ok(None),
+        Some("ISSUED") => Ok(Some(NumberState::Issued)),
+        Some("BURNED") => Ok(Some(NumberState::Burned)),
+        Some(_) => Err(internal("unknown do_number state")),
+    }
+}
+
+/// The issuer of the one current invoice of `ids` on `conn`, the DO series issuer (CR-103).
+/// `BLOCKED_DO` when unlinked or ambiguous. Plain reads, no row locks.
+async fn invoice_issuer(conn: &mut PgConnection, ids: &[i64]) -> Result<i64, Error> {
+    let id = match link::resolve(&mut *conn, ids).await? {
+        Link::Unlinked => return Err(unlinked()),
+        Link::Ambiguous => return Err(ambiguous()),
+        Link::Linked(id) => id,
+    };
+    sqlx::query_scalar(INVOICE_ISSUER_SQL)
+        .bind(id)
+        .fetch_one(&mut *conn)
+        .await
+        .map_err(map)
 }
 
 /// The one current invoice of `ids` on `conn`: id, number and linked DO. `BLOCKED_DO` when
@@ -426,12 +448,19 @@ impl PackTxn for PgPack {
         terms(self.conn()?, trade_id).await
     }
 
+    /// In the series of the locked trades' invoice issuer and today's FY (CR-103).
     async fn number_state(&mut self, number: &str) -> Result<Option<NumberState>, Error> {
+        let number = series::parse_number(number)?;
+        let fy = self.store.series_fy();
         let conn = self
             .tx
             .as_deref_mut()
             .ok_or_else(|| internal("pack txn is closed"))?;
-        self.store.number_state_on(conn, number).await
+        let issuer = invoice_issuer(&mut *conn, &self.ids).await?;
+        let Some(series_id) = series::find(&mut *conn, issuer, &fy).await? else {
+            return Ok(None);
+        };
+        number_state_in(conn, series_id, number).await
     }
 
     async fn insert(self, ctx: &WriteCtx, new: NewDo) -> Result<DocRef, Error> {
@@ -485,9 +514,19 @@ impl DoStore for PgDoStore {
         Ok(Some(invoice_no))
     }
 
-    async fn number_state(&self, number: &str) -> Result<Option<NumberState>, Error> {
+    /// In the series of `doc`'s current `ISSUED` number (CR-103).
+    async fn number_state(&self, doc: DocId, number: &str) -> Result<Option<NumberState>, Error> {
+        let number = series::parse_number(number)?;
         let mut conn = self.pool.acquire().await.map_err(map)?;
-        self.number_state_on(&mut conn, number).await
+        let series_id: Option<i64> = sqlx::query_scalar(DO_SERIES_SQL)
+            .bind(doc.get())
+            .fetch_optional(&mut *conn)
+            .await
+            .map_err(map)?;
+        let Some(series_id) = series_id else {
+            return Ok(None);
+        };
+        number_state_in(&mut conn, series_id, number).await
     }
 
     async fn current_do(&self, id: DocId) -> Result<Option<IssuedDo>, Error> {
@@ -543,7 +582,6 @@ impl DoStore for PgDoStore {
     async fn reissue_do(&self, ctx: &WriteCtx, re: Reissue) -> Result<DocRef, Error> {
         let (burned_n, burned_rev) = series::parse_number(&re.burned)?;
         let (n, rev) = series::parse_number(&re.number)?;
-        let (issuer, fy) = self.series_key()?;
         let next = re
             .doc
             .version
@@ -583,6 +621,15 @@ impl DoStore for PgDoStore {
         if state != "ISSUED" {
             return Err(stale());
         }
+        // The series of the number being burned (CR-103), not Settings or today's FY.
+        let burned_series: Option<i64> = sqlx::query_scalar(VERSION_SERIES_SQL)
+            .bind(cur_id)
+            .fetch_optional(&mut *tx)
+            .await
+            .map_err(map)?;
+        let Some(burned_series) = burned_series else {
+            return Err(not_issued());
+        };
         sqlx::query(
             "UPDATE doc_version SET state = 'SUPERSEDED', version = version + 1, updated_at = now() \
              WHERE id = $1",
@@ -603,7 +650,7 @@ impl DoStore for PgDoStore {
         .fetch_one(&mut *tx)
         .await
         .map_err(map)?;
-        let series_id = series::lock(&mut tx, issuer, &fy).await?;
+        let series_id = series::lock_by_id(&mut tx, burned_series).await?;
         let burned = sqlx::query(
             "UPDATE do_number SET state = 'BURNED' \
              WHERE series_id = $1 AND n = $2 AND rev = $3 AND state = 'ISSUED'",
@@ -615,10 +662,7 @@ impl DoStore for PgDoStore {
         .await
         .map_err(map)?;
         if burned.rows_affected() == 0 {
-            return Err(Error::new(
-                ErrorCode::SeriesConflict,
-                "DO number to burn is not issued",
-            ));
+            return Err(not_issued());
         }
         sqlx::query(
             "INSERT INTO do_number (series_id, n, rev, state, doc_version_id) \
