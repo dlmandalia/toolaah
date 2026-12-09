@@ -37,13 +37,13 @@
 //!      every trade's terms and the number state. A failing rule returns its `BLOCKED_DO` and the
 //!      txn is dropped: no row of any kind is written. A warning does not block.
 //!   3. `PackTxn::insert`: the series issuer is read from the linked invoice (plain reads, CR-103;
-//!      unlinked or ambiguous returns its `BLOCKED_DO` with nothing written). Then the snapshot, built from those in-txn reads, is written as a one-chunk
-//!      COMPLETE `asset` in its own committed txn on a second pool connection, after the checks
-//!      and before any doc row (04-lld/00-contracts-db-domain.md §4: assets in their own txn,
-//!      no `ledger_head`, doc rows reference only a COMPLETE sha; `asset` is not in
-//!      `lock_order.txt`). So a blocked pack writes no asset. If a later step fails (invoice
-//!      conflict, series conflict, lock timeout) the committed asset stays unreferenced, as before,
-//!      for the nightly GC of 04-lld §4. Holding two connections means pool exhaustion is `BUSY`.
+//!      unlinked or ambiguous returns its `BLOCKED_DO` with nothing written). Then the snapshot,
+//!      built from those in-txn reads, is written as a one-chunk COMPLETE `asset` in its own
+//!      committed txn on a second pool connection, after the checks and before any doc row
+//!      (04-lld/00-contracts-db-domain.md §4: assets in their own txn, no `ledger_head`, doc rows
+//!      reference only a COMPLETE sha; `asset` is not in `lock_order.txt`). So a blocked pack
+//!      writes no asset. If a later step fails (invoice conflict, series conflict, lock timeout)
+//!      the committed asset stays unreferenced, as before, for the nightly GC of 04-lld §4. Holding two connections means pool exhaustion is `BUSY`.
 //!   4. The doc writes, in [`PACK_LOCK_SEQUENCE`] order after the trade lock: insert `doc`, insert
 //!      `doc_version` v1 `ISSUED`, the invoice step (resolve the trades to one current invoice,
 //!      lock it `FOR UPDATE`, re-resolve under the lock and require the same id, the snapshot's
@@ -61,9 +61,9 @@
 //! - `reissue_do`: lock `doc` `FOR UPDATE`, lock the current `doc_version` `FOR UPDATE`, read (plain)
 //!   the series of its `ISSUED` `do_number` (none is `SERIES_CONFLICT`), mark it `SUPERSEDED`, insert
 //!   vN+1 `ISSUED`, lock that `series` row by id (`SERIES_LOCK_BY_ID_SQL`), burn the old
-//!   `do_number`, insert the new one in the same series, then update the already-locked `doc` row (number, current_ver, version), then one
-//!   `do_reissued` event (`DO_REISSUED`) through `Ledger::append` on the same txn, then commit. It
-//!   does not re-run the checks.
+//!   `do_number`, insert the new one in the same series, then update the already-locked `doc` row
+//!   (number, current_ver, version), then one `do_reissued` event (`DO_REISSUED`) through
+//!   `Ledger::append` on the same txn, then commit. It does not re-run the checks.
 //! - **Ledger events** (CR-094). Both events are `object_type` `doc`, `object_id` the doc id,
 //!   `version` the new doc version (1 for pack), with `actor`, `source` and `msg_id` from the
 //!   `WriteCtx`. `after` is a JSON object built in static SQL like the conflict alert's:
