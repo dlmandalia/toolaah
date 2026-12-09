@@ -77,6 +77,7 @@ async fn pg_slots_set_with_no_io() {
         "Units: the snapshot goes only to AllocService and DeliveryService"
     );
     assert!(p.asks.is_none(), "Asks: U2.07 owns the slot");
+    assert_eq!(pg.writes().size(), 0, "no writes connection at wire time");
     assert_eq!(pg.reads().size(), 0, "no reads connection at wire time");
     assert_eq!(pg.outbox().size(), 0, "no outbox connection at wire time");
 }
