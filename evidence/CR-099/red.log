@@ -1,0 +1,39 @@
+# CR-099 red run 2026-12-08T04:40:32Z on Linux 6.6.87.2-microsoft-standard-WSL2, before the reader and the /status field exist
+$ cargo test --locked -p toolaah-metrics --test metrics
+error[E0432]: unresolved imports `toolaah_metrics::metrics::parse_vm_rss`, `toolaah_metrics::metrics::process_rss_bytes`
+  --> crates/toolaah-metrics/tests/metrics/main.rs:12:75
+   |
+12 |         RssSample, attempt_outcome_text, classify_rss, cost_summary, p95, parse_vm_rss,
+   |                                                                           ^^^^^^^^^^^^ no `parse_vm_rss` in `metrics`
+13 |         process_rss_bytes, reallot_latency, reply_latency, save_latency,
+   |         ^^^^^^^^^^^^^^^^^ no `process_rss_bytes` in `metrics`
+
+For more information about this error, try `rustc --explain E0432`.
+error: could not compile `toolaah-metrics` (test "metrics") due to 1 previous error
+$ cargo test --locked -p toolaah-core-bin --test status_rss
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 9m 25s
+     Running tests/status_rss.rs (/home/dipen/.cargo-target/691/debug/build/toolaah-core-bin/acdd7d6f64baa42c/out/status_rss-acdd7d6f64baa42c)
+
+running 2 tests
+test status_port_error_has_no_rss_bytes ... ok
+test status_serves_rss_bytes ... FAILED
+
+failures:
+
+---- status_serves_rss_bytes stdout ----
+toolaah-core-bin: outbox: no PgDb handle (MockDb connector); no Postgres outbox store to claim from
+toolaah-core-bin: reallot: no PgDb handle (MockDb connector); no Postgres outbox store to claim from
+toolaah-core-bin: holding: no PgDb handle (MockDb connector); no Postgres HoldingStore to run
+toolaah-core-bin: ingest: M28 serve_stdio() framing is not on this base; no warm child (A29)
+
+thread 'status_serves_rss_bytes' (663333) panicked at crates/toolaah-core-bin/tests/status_rss.rs:67:9:
+{"items":[{"trade_id":1}],"next_cursor":null}
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    status_serves_rss_bytes
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `-p toolaah-core-bin --test status_rss`
