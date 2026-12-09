@@ -1,0 +1,139 @@
+run: linux
+date: 2026-12-09T04:45:22Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+rust: rustc 1.100.0 (0ef1bc386 2026-11-09)
+checkout: f1cf334b (factory/344-cr-100-rest-idempotency), base origin/main 1b79480c
+TOOLAAH_TEST_PG_URL=postgres://postgres@127.0.0.1:55433/postgres (local trust-auth postgres test container, no password)
+
+$ cargo test --locked -p toolaah-idem --features pg-tests
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.18s
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/692/debug/build/toolaah-idem/31db1201cec3ae32/out/toolaah_idem-31db1201cec3ae32)
+
+running 1 test
+test idem::pg::tests::pool_timeout_is_busy_other_errors_are_internal ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/idem/main.rs (/home/dipen/.cargo-target/692/debug/build/toolaah-idem/089708a39beb60d6/out/idem-089708a39beb60d6)
+
+running 38 tests
+test cr100::claim_rest_bad_key_is_validation ... ok
+test cr100::claim_rest_fresh_claim_by_another_caller_is_never_run ... ok
+test cr100::claim_rest_done_same_hash_replays ... ok
+test cr100::claim_rest_in_lease_is_in_progress_row_unchanged ... ok
+test cr100::claim_rest_new_key_is_run ... ok
+test cr100::claim_rest_on_a_store_that_cannot_tell_is_internal ... ok
+test cr100::claim_rest_other_hash_is_validation_no_write_no_take_over ... ok
+test cr100::claim_rest_stale_claim_is_taken_over ... ok
+test cr100::claim_rest_take_over_matching_nothing_is_in_progress ... ok
+test cr100::rest_request_hash_changes_with_every_field ... ok
+test cr100::rest_request_hash_golden_vector ... ok
+test cr108::claim_request_other_hash_is_validation_row_unchanged ... ok
+test cr108::claim_request_same_hash_in_progress_then_replays_done ... ok
+test cr108::claim_request_stores_the_hash ... ok
+test cr108::finish_passes_the_callers_tx_to_the_store ... ok
+test cr108::port_claim_skips_the_hash_check ... ok
+test idem_m03::at_fr_11_a ... ok
+test idem_m03::at_nfr_17_a ... ok
+test idem_m03::at_nfr_25_a ... ok
+test idem_m03::idem_claim_never_takes_over ... ok
+test idem_m03::idem_errors_typed_zero_writes ... ok
+test idem_m03::idem_constants ... ok
+test idem_m03::idem_key_rules ... ok
+test idem_m03::idem_release_own_empty_no_store_call ... ok
+test idem_m03::idem_lease_overflow_is_validation ... ok
+test idem_m03::idem_release_own_fences_old_attempt ... ok
+test idem_m03::idem_release_own_frees_own_claims ... ok
+test idem_m03::idem_release_own_idempotent ... ok
+test idem_m03::idem_release_own_invalid_key_is_validation ... ok
+test idem_m03::idem_release_own_mixed_batch ... ok
+test idem_m03::idem_release_own_mock_port ... ok
+test idem_m03::idem_release_own_one_store_call ... ok
+test idem_m03::idem_release_own_skips_finished_rows ... ok
+test idem_m03::idem_release_own_skips_taken_over ... ok
+test idem_m03::idem_release_own_store_errors_zero_writes ... ok
+test idem_m03::idem_service_is_port_object ... ok
+test idem_m03::idem_replays_asked_and_failed_without_writes ... ok
+test idem_m03::idem_implements_port_against_mock ... ok
+
+test result: ok. 38 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/pg/main.rs (/home/dipen/.cargo-target/692/debug/build/toolaah-idem/410099de2c107b08/out/pg-410099de2c107b08)
+
+running 18 tests
+test app_role_has_select_insert_update_only ... ok
+test claim_inserts_one_claimed_row ... ok
+test claim_rest_after_finish_and_commit_replays ... ok
+test claim_rest_after_rollback_and_backdate_runs_on_the_same_row ... ok
+test claim_rest_concurrent_new_key_runs_once ... ok
+test claim_rest_first_call_runs_one_claimed_row ... ok
+test claim_rest_in_lease_is_in_progress_row_unchanged ... ok
+test claim_rest_other_hash_is_validation_row_unchanged ... ok
+test claim_rest_same_key_and_body_other_path_is_validation ... ok
+test done_row_replays_status_and_body ... ok
+test finish_then_commit_writes_done ... ok
+test fresh_claimed_row_is_in_progress_and_unchanged ... ok
+test finish_then_rollback_leaves_no_done_row ... ok
+test other_request_hash_is_validation_row_unchanged ... ok
+test route_is_an_independent_claim ... ok
+test release_own_makes_a_claimed_row_stale ... ok
+test second_finish_after_done_is_lease_lost ... ok
+test take_over_only_on_a_stale_row ... ok
+
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.32s
+
+   Doc-tests toolaah_idem
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+exit: 0
+
+$ cd crates/toolaah-idem && cargo test --locked --test idem
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.32s
+     Running tests/idem/main.rs (/home/dipen/.cargo-target/692/debug/build/toolaah-idem/0b2133b5670fbe4a/out/idem-0b2133b5670fbe4a)
+
+running 38 tests
+test cr100::claim_rest_bad_key_is_validation ... ok
+test cr100::claim_rest_done_same_hash_replays ... ok
+test cr100::claim_rest_in_lease_is_in_progress_row_unchanged ... ok
+test cr100::claim_rest_fresh_claim_by_another_caller_is_never_run ... ok
+test cr100::claim_rest_new_key_is_run ... ok
+test cr100::claim_rest_on_a_store_that_cannot_tell_is_internal ... ok
+test cr100::claim_rest_other_hash_is_validation_no_write_no_take_over ... ok
+test cr100::claim_rest_stale_claim_is_taken_over ... ok
+test cr100::rest_request_hash_changes_with_every_field ... ok
+test cr100::rest_request_hash_golden_vector ... ok
+test cr100::claim_rest_take_over_matching_nothing_is_in_progress ... ok
+test cr108::claim_request_other_hash_is_validation_row_unchanged ... ok
+test cr108::claim_request_same_hash_in_progress_then_replays_done ... ok
+test cr108::claim_request_stores_the_hash ... ok
+test cr108::finish_passes_the_callers_tx_to_the_store ... ok
+test cr108::port_claim_skips_the_hash_check ... ok
+test idem_m03::at_fr_11_a ... ok
+test idem_m03::at_nfr_17_a ... ok
+test idem_m03::at_nfr_25_a ... ok
+test idem_m03::idem_constants ... ok
+test idem_m03::idem_claim_never_takes_over ... ok
+test idem_m03::idem_errors_typed_zero_writes ... ok
+test idem_m03::idem_key_rules ... ok
+test idem_m03::idem_lease_overflow_is_validation ... ok
+test idem_m03::idem_release_own_empty_no_store_call ... ok
+test idem_m03::idem_release_own_frees_own_claims ... ok
+test idem_m03::idem_release_own_fences_old_attempt ... ok
+test idem_m03::idem_release_own_idempotent ... ok
+test idem_m03::idem_release_own_invalid_key_is_validation ... ok
+test idem_m03::idem_release_own_mixed_batch ... ok
+test idem_m03::idem_release_own_mock_port ... ok
+test idem_m03::idem_release_own_one_store_call ... ok
+test idem_m03::idem_release_own_skips_finished_rows ... ok
+test idem_m03::idem_release_own_skips_taken_over ... ok
+test idem_m03::idem_release_own_store_errors_zero_writes ... ok
+test idem_m03::idem_service_is_port_object ... ok
+test idem_m03::idem_replays_asked_and_failed_without_writes ... ok
+test idem_m03::idem_implements_port_against_mock ... ok
+
+test result: ok. 38 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+exit: 0
