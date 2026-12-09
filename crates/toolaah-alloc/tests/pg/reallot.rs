@@ -1,13 +1,18 @@
 //! `PgReallotStore`: `snapshot` (with the derived `reallot_state`) and the all-or-nothing `apply`.
 
+use std::sync::Arc;
+
+use toolaah_alloc::bar_cap::{CapHit, NARROW_BY_LOT};
 use toolaah_alloc::pg::PgReallotStore;
-use toolaah_alloc::reallot::{ApplyOutcome, ReadSet, ReallotStore, RowRef};
+use toolaah_alloc::reallot::{ApplyOutcome, ReadSet, Reallot, ReallotStore, RowRef};
 use toolaah_ports::{
-    ErrorCode, IstDate, Plan, PlanLine, PriceState, ReallotState, Side, SolveBar, SolveTrade,
+    Error, ErrorCode, IstDate, Plan, PlanLine, PriceState, ReallotState, Side, SolveBar, SolveTrade,
 };
 use toolaah_types::{AllocationId, BarId, LegalEntityId, TradeId, Version};
 
-use crate::support::{TODAY_TEXT, TestDb, World, clock, qty, sell, test_db};
+use crate::support::{
+    Covering, FixedClock, RecordingCapLog, TODAY_TEXT, TestDb, World, clock, qty, sell, test_db,
+};
 
 fn store(db: &TestDb) -> PgReallotStore {
     PgReallotStore::new(db.pool.clone(), clock())
@@ -438,6 +443,12 @@ async fn reallot_cap_case(name: &str, free: i32, kept: i32, want_free: usize) {
         "every live allocation stays in the read set"
     );
     assert_eq!(snap.input.pins, pins);
+    let free = usize::try_from(free).unwrap();
+    let want_hit = (free > want_free).then_some(CapHit { free_bars: free });
+    assert_eq!(
+        snap.bar_cap, want_hit,
+        "bar_cap reports the dropped free bars"
+    );
     db.drop_schema().await;
 }
 
@@ -474,4 +485,69 @@ async fn pg_reallot_cap_300_free_with_kept() {
 #[tokio::test]
 async fn pg_reallot_cap_kept_over_limit_offers_no_free() {
     reallot_cap_case("ra_cap_kept", 5, 129, 0).await;
+}
+
+/// CR-106: re-allot of a pending trade (qty 60 kg) over `light` free bars of 0.1 kg then `heavy`
+/// of 30 kg, solved by `Covering` with a recording `CapLog`; returns the result, the hits and the
+/// trade's live allocation count.
+async fn reallot_cap_hit_case(
+    name: &str,
+    light: i32,
+    heavy: i32,
+) -> Option<(Result<(), Error>, Vec<CapHit>, usize)> {
+    let db = test_db(name).await?;
+    let w = World::seed(&db).await;
+    let t1 = db.trade(sell(w.usha, w.silver, 1, 600_000)).await;
+    for seq in 1..=light + heavy {
+        let weight = if seq <= light { 1_000 } else { 300_000 };
+        db.bar(w.silver, w.silver_receipt, seq, &format!("S{seq}"), weight)
+            .await;
+    }
+    db.outbox_reallot(t1, 1, "NEW").await;
+    let log = RecordingCapLog::default();
+    let got = Reallot::new(store(&db), Covering, FixedClock)
+        .with_cap_log(Arc::new(log.clone()))
+        .reallot(TradeId::new(t1), Version::INITIAL)
+        .await;
+    let live = db
+        .allocation_rows()
+        .await
+        .iter()
+        .filter(|r| r.trade_id == t1 && r.state != "REVERSED")
+        .count();
+    db.drop_schema().await;
+    Some((got, log.hits(), live))
+}
+
+#[tokio::test]
+async fn pg_reallot_cap_hit_128_free_coverable_is_a_plan_and_no_log() {
+    let Some((got, hits, live)) = reallot_cap_hit_case("ra_hit_128", 0, 128).await else {
+        return;
+    };
+    assert_eq!(got, Ok(()));
+    assert_eq!(live, 2);
+    assert_eq!(hits, Vec::new());
+}
+
+#[tokio::test]
+async fn pg_reallot_cap_hit_129_free_beyond_window_is_narrow_by_lot() {
+    // The lowest 128 bars are light; only bar 129 could cover the trade.
+    let Some((got, hits, live)) = reallot_cap_hit_case("ra_hit_129x", 128, 1).await else {
+        return;
+    };
+    let e = got.unwrap_err();
+    assert_eq!(e.code, ErrorCode::Validation);
+    assert_eq!(e.detail, NARROW_BY_LOT);
+    assert_eq!(live, 0);
+    assert_eq!(hits, vec![CapHit { free_bars: 129 }]);
+}
+
+#[tokio::test]
+async fn pg_reallot_cap_hit_129_free_coverable_is_a_plan_and_logs() {
+    let Some((got, hits, live)) = reallot_cap_hit_case("ra_hit_129", 0, 129).await else {
+        return;
+    };
+    assert_eq!(got, Ok(()));
+    assert_eq!(live, 2);
+    assert_eq!(hits, vec![CapHit { free_bars: 129 }]);
 }

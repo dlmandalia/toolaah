@@ -1,14 +1,24 @@
 //! `PgCommitStore`: `snapshot` reads, `save` through the `Tx` port.
 
-use toolaah_alloc::commit::{BarMeta, CommitStore, NewAllocation, RunSnapshot, TradeVersion};
+use std::sync::Arc;
+
+use toolaah_alloc::bar_cap::{CapHit, NARROW_BY_LOT};
+use toolaah_alloc::commit::{
+    BarMeta, CommitStore, Committer, NewAllocation, RunSnapshot, TradeVersion,
+};
 use toolaah_alloc::pg::PgCommitStore;
 use toolaah_ports::{
-    AllotRun, Error, ErrorCode, IstDate, MockTx, PlanLine, PriceState, Side, SolveBar, SolveTrade,
-    Tx,
+    AllotRun, Error, ErrorCode, IstDate, MockExcessLedger, MockLedger, MockTx, Plan, PlanLine,
+    PriceState, Side, SolveBar, SolveTrade, Source, Tx, WriteCtx,
 };
-use toolaah_types::{BarId, CommodityId, LegalEntityId, PartyId, TradeId, Version};
+use toolaah_types::{
+    BarId, CommodityId, EventSeq, ExcessEntryId, LegalEntityId, PartyId, TradeId, Version,
+};
 
-use crate::support::{TODAY, TODAY_TEXT, TestDb, World, begin, qty, sell, test_db};
+use crate::support::{
+    Covering, PoolDb, RecordingCapLog, TODAY, TODAY_TEXT, TestDb, World, begin, clock, qty, sell,
+    test_db,
+};
 
 const PETI: i64 = 300_000;
 
@@ -378,6 +388,12 @@ async fn commit_cap_case(name: &str, free: i32, pinned: i32, want_free: usize) {
         .map(|&b| PlanLine::new(BarId::new(b), TradeId::new(t1), true))
         .collect();
     assert_eq!(snap.input.pins, pins);
+    let free = usize::try_from(free).unwrap();
+    let want_hit = (free > want_free).then_some(CapHit { free_bars: free });
+    assert_eq!(
+        snap.bar_cap, want_hit,
+        "bar_cap reports the dropped free bars"
+    );
     db.drop_schema().await;
 }
 
@@ -414,4 +430,73 @@ async fn pg_commit_cap_300_free_with_pins() {
 #[tokio::test]
 async fn pg_commit_cap_kept_over_limit_offers_no_free() {
     commit_cap_case("commit_cap_kept", 5, 129, 0).await;
+}
+
+/// CR-106: Usha's run (peti 2) over `light` free bars of 0.1 kg then `heavy` of 30 kg, solved by
+/// `Covering` with a recording `CapLog`.
+async fn commit_cap_hit_case(
+    name: &str,
+    light: i32,
+    heavy: i32,
+) -> Option<(Result<Plan, Error>, Vec<CapHit>)> {
+    let db = test_db(name).await?;
+    let w = World::seed(&db).await;
+    db.trade(sell(w.usha, w.silver, 1, 600_000)).await;
+    for seq in 1..=light + heavy {
+        let weight = if seq <= light { 1_000 } else { 300_000 };
+        db.bar(w.silver, w.silver_receipt, seq, &format!("S{seq}"), weight)
+            .await;
+    }
+    let mut excess = MockExcessLedger::new();
+    excess
+        .expect_post()
+        .returning(|_, _| Ok(ExcessEntryId::new(1)));
+    let mut ledger = MockLedger::new();
+    ledger
+        .expect_append()
+        .returning(|_, _| Ok(EventSeq::new(1)));
+    let log = RecordingCapLog::default();
+    let got = Committer::new(
+        PgCommitStore::new(db.pool.clone()),
+        Arc::new(PoolDb(db.pool.clone())),
+        Arc::new(Covering),
+        Arc::new(excess),
+        Arc::new(ledger),
+        clock(),
+    )
+    .with_cap_log(Arc::new(log.clone()))
+    .commit(&WriteCtx::new(Source::Ui, "ui"), run(w.usha))
+    .await;
+    db.drop_schema().await;
+    Some((got, log.hits()))
+}
+
+#[tokio::test]
+async fn pg_commit_cap_hit_128_free_coverable_is_a_plan_and_no_log() {
+    let Some((got, hits)) = commit_cap_hit_case("commit_hit_128", 0, 128).await else {
+        return;
+    };
+    assert_eq!(got.unwrap().lines.len(), 2);
+    assert_eq!(hits, Vec::new());
+}
+
+#[tokio::test]
+async fn pg_commit_cap_hit_129_free_beyond_window_is_narrow_by_lot() {
+    // The lowest 128 bars are light; only bar 129 could cover the run.
+    let Some((got, hits)) = commit_cap_hit_case("commit_hit_129x", 128, 1).await else {
+        return;
+    };
+    let e = got.unwrap_err();
+    assert_eq!(e.code, ErrorCode::Validation);
+    assert_eq!(e.detail, NARROW_BY_LOT);
+    assert_eq!(hits, vec![CapHit { free_bars: 129 }]);
+}
+
+#[tokio::test]
+async fn pg_commit_cap_hit_129_free_coverable_is_a_plan_and_logs() {
+    let Some((got, hits)) = commit_cap_hit_case("commit_hit_129", 0, 129).await else {
+        return;
+    };
+    assert_eq!(got.unwrap().lines.len(), 2);
+    assert_eq!(hits, vec![CapHit { free_bars: 129 }]);
 }

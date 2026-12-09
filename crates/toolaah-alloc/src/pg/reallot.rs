@@ -154,7 +154,7 @@ impl PgReallotStore {
             allocations.push((*alloc, *alloc_version));
             current.push(line);
         }
-        let bars = cap_bars(kept, free, SOLVER_MAX_BARS, |b| b.0);
+        let (bars, bar_cap) = cap_bars(kept, free, SOLVER_MAX_BARS, |b| b.0);
         allocations.sort_unstable_by_key(|a| a.0);
 
         let mut rows = Vec::with_capacity(1 + bars.len() + allocations.len());
@@ -181,6 +181,7 @@ impl PgReallotStore {
                     ReallotState::Done
                 },
                 read_set: ReadSet { rows },
+                bar_cap,
             },
             live: current,
             base_unit: t.9,

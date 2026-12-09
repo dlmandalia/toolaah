@@ -6,6 +6,8 @@ use std::pin::Pin;
 use toolaah_ports::{AllotRun, Error, IstDate, SolveInput, Tx};
 use toolaah_types::{AllocationId, BarId, CommodityId, Qty, TradeId, Version};
 
+use crate::bar_cap::CapHit;
+
 /// Boxed `Send` future, the exact shape `#[async_trait]` generates, so implementors may write
 /// `#[async_trait] impl CommitStore for ...` with plain `async fn`s.
 type StoreFuture<'a, T> = Pin<Box<dyn Future<Output = Result<T, Error>> + Send + 'a>>;
@@ -20,6 +22,9 @@ pub struct RunSnapshot {
     pub bars: Vec<BarMeta>,
     /// Current `trade.version` of each candidate trade, re-checked under lock by `save`.
     pub trades: Vec<TradeVersion>,
+    /// `Some` when the M11 bar cap left free bars out of `input.bars` (CR-106, ADR-031 §4): the
+    /// commit logs the hit and an infeasible solve is the "narrow by lot" error.
+    pub bar_cap: Option<CapHit>,
 }
 
 /// Per-bar data the solver does not carry (sql/0003 `bar`, `commodity`).

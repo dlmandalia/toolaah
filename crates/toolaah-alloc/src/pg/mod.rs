@@ -24,8 +24,10 @@
 //! Both snapshots cap `SolveInput::bars` at the M11 bar limit (`cap::SOLVER_MAX_BARS`, CR-044):
 //! the kept bars first (commit: every live allocation of the candidate trades; re-allot: the
 //! trade's pinned, locked and `COMMITTED` bars), then free bars in ascending bar id up to the
-//! limit. The cap is silent: left-out free bars are not offered, not in the re-allot read set, and
-//! nothing flags the plan. Kept bars alone over the limit are all offered and M11 rejects them.
+//! limit. Left-out free bars are not offered and not in the re-allot read set; each capped snapshot
+//! that is solved logs `allotment_bar_cap_hit=1` with the free-bar count, and an infeasible capped
+//! solve returns the "narrow by lot" error (CR-106, ADR-031 §4). Kept bars alone over the limit
+//! are all offered and M11 rejects them.
 //!
 //! # Lock order
 //! `contracts/sql/lock_order.txt`: `trade -> receipt -> bar -> allocation -> ... -> ledger_head`,
