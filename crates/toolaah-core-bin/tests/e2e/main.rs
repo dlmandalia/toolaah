@@ -27,24 +27,17 @@ mod kinds;
 
 use std::net::SocketAddr;
 use std::sync::Arc;
-use std::sync::atomic::{AtomicI64, Ordering};
 
-use async_trait::async_trait;
 use common::*;
 use sqlx::PgConnection;
-use sqlx::postgres::PgPoolOptions;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::TcpStream;
-use toolaah_clock::FakeClock;
 use toolaah_core_bin::app::{PgConnector, Startup};
-use toolaah_core_bin::state::{DepPorts, Mode, StateBuilder};
-use toolaah_core_bin::workers::outbox::SeqJitter;
+use toolaah_core_bin::state::{Mode, StateBuilder};
 use toolaah_delivery::pg::EXTRA_BILLING_CLOSED;
 use toolaah_do::issue::DO_NUMBER_DEFAULT_FORMAT_KEY;
-use toolaah_outbox::pg::PgOutboxStore;
-use toolaah_outbox::queue::Queue;
 use toolaah_ports::*;
-use toolaah_types::{EventSeq, Qty, TradeId};
+use toolaah_types::{Qty, TradeId};
 
 /// `/v1` paths that still answer 503 `3004`, each with the slot it lacks
 /// (crates/toolaah-api/src/router.rs; evidence/U2.00q/remaining.md).
@@ -101,76 +94,6 @@ const NO_BRIDGE_AUTH: &[&str] = &[
 
 /// The run day: `common::START` (2027-01-15 03:00 UTC) is 2027-01-15 in IST.
 const DAY: &str = "2027-01-15";
-
-/// Every `contracts/sql/NNNN_*.sql`, in name order.
-pub fn all_sql() -> Vec<String> {
-    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../contracts/sql");
-    let mut files: Vec<String> = std::fs::read_dir(dir)
-        .unwrap()
-        .map(|e| e.unwrap().file_name().into_string().unwrap())
-        .filter(|n| {
-            n.len() > 5 && n.as_bytes()[..4].iter().all(u8::is_ascii_digit) && n.ends_with(".sql")
-        })
-        .collect();
-    files.sort();
-    files
-}
-
-/// A fresh schema with every migration, or `None` (and `SKIP db`) without a test database.
-pub async fn full_db(name: &str) -> Option<TestDb> {
-    let files = all_sql();
-    let files: Vec<&str> = files.iter().map(String::as_str).collect();
-    let db = test_db(name, &files).await;
-    if db.is_none() {
-        println!("SKIP db: TOOLAAH_TEST_DB_URL unset");
-    }
-    db
-}
-
-/// `TOOLAAH_TEST_DB_URL` with the search path on `schema`, for `PgConnector` / `PgDb`.
-pub fn scoped_url(schema: &str) -> String {
-    let url = std::env::var("TOOLAAH_TEST_DB_URL").unwrap();
-    let sep = if url.contains('?') { '&' } else { '?' };
-    format!("{url}{sep}options=-c%20search_path%3D{schema}")
-}
-
-/// M02 ledger double (mock): numbers each append; writes no row. No Postgres `Ledger` exists.
-#[derive(Default)]
-pub struct SeqLedger(AtomicI64);
-
-#[async_trait]
-impl Ledger for SeqLedger {
-    async fn append(&self, _tx: &mut Box<dyn Tx>, _event: NewEvent) -> Result<EventSeq, Error> {
-        Ok(EventSeq::new(self.0.fetch_add(1, Ordering::Relaxed) + 1))
-    }
-
-    async fn reverse(
-        &self,
-        tx: &mut Box<dyn Tx>,
-        _reverses: EventSeq,
-        event: NewEvent,
-    ) -> Result<EventSeq, Error> {
-        self.append(tx, event).await
-    }
-
-    async fn verify_chain(&self) -> Result<EventSeq, Error> {
-        Ok(EventSeq::new(self.0.load(Ordering::Relaxed)))
-    }
-}
-
-/// `Deps` ports: map settings and the ledger double, and the real M21 queue on the schema.
-pub fn dep_ports(db: &TestDb, clock: Arc<FakeClock>, settings: MapSettings) -> DepPorts {
-    let pool = PgPoolOptions::new().connect_lazy_with(db.opts.clone());
-    DepPorts {
-        settings: Arc::new(settings),
-        outbox: Arc::new(Queue::new(
-            Arc::new(PgOutboxStore::new(pool)),
-            clock,
-            Arc::new(SeqJitter::new(0)),
-        )),
-        ledger: Arc::new(SeqLedger::default()),
-    }
-}
 
 /// One HTTP/1.1 request with the write headers; status and body.
 async fn send(addr: SocketAddr, method: &str, path: &str, key: &str, body: &str) -> (u16, String) {
