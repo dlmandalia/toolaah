@@ -130,4 +130,134 @@ mod payable {
             }
         }
     }
+
+    /// CR-105 reconcile tests (ADR-031 §3): payable is the printed invoice
+    /// grand total; WARN only when the round-once gross differs by > 100 paise.
+    mod reconcile {
+        use super::{SERIAL_111_GROSS_PAISE, SERIAL_111_PAISE, gross};
+        use proptest::prelude::*;
+        use toolaah_tax::payable::{
+            PayableError, PayableWarn, PrintedPayable, payable, reconcile_printed,
+        };
+
+        /// Bill 580 INR: gross 597 INR (data §2 golden).
+        const BILL: i64 = 58_000;
+
+        /// Round-once gross of `BILL`.
+        const GROSS: i64 = 59_700;
+
+        fn ok(printed: i64, warn: Option<i64>) -> Result<PrintedPayable, PayableError> {
+            Ok(PrintedPayable {
+                payable_paise: printed,
+                gross_paise: GROSS,
+                warn: warn.map(|diff_paise| PayableWarn { diff_paise }),
+            })
+        }
+
+        #[test]
+        fn cr_105_diff_0_no_warn() {
+            assert_eq!(reconcile_printed(BILL, Some(59_700)), ok(59_700, None));
+        }
+
+        #[test]
+        fn cr_105_diff_100_no_warn() {
+            assert_eq!(reconcile_printed(BILL, Some(59_800)), ok(59_800, None));
+            assert_eq!(reconcile_printed(BILL, Some(59_600)), ok(59_600, None));
+        }
+
+        #[test]
+        fn cr_105_diff_101_warns_printed_wins() {
+            assert_eq!(
+                reconcile_printed(BILL, Some(59_801)),
+                ok(59_801, Some(-101))
+            );
+            assert_eq!(reconcile_printed(BILL, Some(59_599)), ok(59_599, Some(101)));
+        }
+
+        #[test]
+        fn cr_105_large_diff_warns_not_error() {
+            assert_eq!(reconcile_printed(BILL, Some(0)), ok(0, Some(GROSS)));
+        }
+
+        #[test]
+        fn cr_105_missing_printed_total() {
+            assert_eq!(
+                reconcile_printed(BILL, None),
+                Err(PayableError::MissingPrintedTotal)
+            );
+            // Missing is checked before negative inputs.
+            assert_eq!(
+                reconcile_printed(-1, None),
+                Err(PayableError::MissingPrintedTotal)
+            );
+        }
+
+        #[test]
+        fn cr_105_bad_input() {
+            assert_eq!(
+                reconcile_printed(-1, Some(0)),
+                Err(PayableError::InvalidInput)
+            );
+            assert_eq!(
+                reconcile_printed(0, Some(-1)),
+                Err(PayableError::InvalidInput)
+            );
+            assert_eq!(
+                reconcile_printed(i64::MAX, Some(0)),
+                Err(PayableError::Overflow)
+            );
+            // Negative inputs are checked before overflow.
+            assert_eq!(
+                reconcile_printed(i64::MAX, Some(-1)),
+                Err(PayableError::InvalidInput)
+            );
+        }
+
+        #[test]
+        fn cr_105_round_once_unchanged_whole_rupee() {
+            for (bill, want) in [(BILL, GROSS), (SERIAL_111_PAISE, SERIAL_111_GROSS_PAISE)] {
+                let got = reconcile_printed(bill, Some(want)).map(|r| r.gross_paise);
+                assert_eq!(got, Ok(want), "bill {bill}");
+                assert_eq!(payable(bill, 0), Ok(want), "bill {bill}");
+            }
+        }
+
+        proptest! {
+            #[test]
+            fn cr_105_no_panic_printed_wins(
+                b in any::<i64>(),
+                printed in proptest::option::of(any::<i64>()),
+            ) {
+                if let Ok(r) = reconcile_printed(b, printed) {
+                    prop_assert_eq!(Some(r.payable_paise), printed);
+                    prop_assert_eq!(i128::from(r.gross_paise), gross(b));
+                    let diff = i128::from(r.gross_paise) - i128::from(r.payable_paise);
+                    prop_assert_eq!(r.warn.is_some(), diff.abs() > 100);
+                    if let Some(w) = r.warn {
+                        prop_assert_eq!(i128::from(w.diff_paise), diff);
+                    }
+                }
+            }
+
+            #[test]
+            fn cr_105_near_gross_printed(
+                b in 0..=1_000_000_000_000i64,
+                delta in -300..=300i64,
+            ) {
+                let g = gross(b) as i64;
+                let printed = g + delta;
+                let out = reconcile_printed(b, Some(printed));
+                if printed < 0 {
+                    prop_assert_eq!(out, Err(PayableError::InvalidInput));
+                } else {
+                    let want = PrintedPayable {
+                        payable_paise: printed,
+                        gross_paise: g,
+                        warn: (delta.abs() > 100).then_some(PayableWarn { diff_paise: -delta }),
+                    };
+                    prop_assert_eq!(out, Ok(want));
+                }
+            }
+        }
+    }
 }
