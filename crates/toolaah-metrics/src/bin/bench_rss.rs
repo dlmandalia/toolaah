@@ -445,9 +445,9 @@ fn one_upload(load: &Load, after: Duration) {
 }
 
 // SEAM (U2.18): every core RSS and t0..t7 hop read goes through this trait.
-// No contract exposes either over HTTP today, so RSS comes from an assumed
-// `rss_bytes` key in GET /v1/status plus an optional cgroup file, and hops
-// have no source. See evidence/U2.18/defects.md.
+// RSS comes from the top-level `rss_bytes` core serves in GET /v1/status
+// (CR-099, `VmRSS`) plus an optional cgroup file; hops still have no source.
+// See evidence/U2.18/defects.md and evidence/CR-099/defects.md.
 trait CoreSource: Sync {
     /// Core RSS bytes: the larger value the sources give, or None.
     fn rss_bytes(&self) -> Option<u64>;
@@ -1184,6 +1184,13 @@ mod tests {
         assert_eq!(
             parse_rss_bytes("{\"items\":[{\"name\":\"core\",\"rss_bytes\" : 734003200,\"x\":1}]}"),
             Some(734_003_200)
+        );
+        // CR-099: the shape core serves on GET /v1/status.
+        assert_eq!(
+            parse_rss_bytes(
+                "{\"items\":[{\"trade_id\":1}],\"next_cursor\":null,\"rss_bytes\":73400320}"
+            ),
+            Some(73_400_320)
         );
         assert_eq!(parse_rss_bytes("{\"items\":[]}"), None);
         let cgroup = temp_file("memory.current", "629145600\n");

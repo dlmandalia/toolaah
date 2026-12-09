@@ -5,20 +5,35 @@
 
 use std::net::SocketAddr;
 use std::str::FromStr;
+use std::sync::atomic::{AtomicI64, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
+use async_trait::async_trait;
 use sqlx::postgres::PgConnectOptions;
+#[cfg(feature = "postgres")]
+use sqlx::postgres::PgPoolOptions;
 use sqlx::{AssertSqlSafe, Connection, PgConnection};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::TcpStream;
 use tokio::task::JoinHandle;
 use toolaah_clock::{Clock, FakeClock, UtcTime};
+#[cfg(feature = "postgres")]
+use toolaah_core_bin::app::PgConnector;
 use toolaah_core_bin::app::{self, App, Connected, Connector, StartConfig, Startup};
 use toolaah_core_bin::state::{
     AckGate, AppState, BoxFut, DepPorts, Deps, FenceProbe, Mode, Mon, Standby, StateBuilder,
 };
+#[cfg(feature = "postgres")]
+use toolaah_core_bin::workers::outbox::SeqJitter;
+#[cfg(feature = "postgres")]
+use toolaah_do::issue::DO_NUMBER_DEFAULT_FORMAT_KEY;
+#[cfg(feature = "postgres")]
+use toolaah_outbox::pg::PgOutboxStore;
+#[cfg(feature = "postgres")]
+use toolaah_outbox::queue::Queue;
 use toolaah_ports::*;
+use toolaah_types::EventSeq;
 
 /// 2027-01-15 03:00 UTC, an arbitrary fixed start.
 pub const START: i64 = 1_800_000_000_000_000;
@@ -72,6 +87,7 @@ impl Mon for FakeMon {
 
 /// Connector that hands out a `MockDb` and the given mon, or always fails.
 pub struct FakeConnector {
+    pub db: Arc<MockDb>,
     pub mon: Arc<FakeMon>,
     pub fail: bool,
 }
@@ -79,6 +95,7 @@ pub struct FakeConnector {
 impl FakeConnector {
     pub fn ok(mon: FakeMon) -> Arc<FakeConnector> {
         Arc::new(FakeConnector {
+            db: Arc::new(MockDb::new()),
             mon: Arc::new(mon),
             fail: false,
         })
@@ -86,6 +103,7 @@ impl FakeConnector {
 
     pub fn down() -> Arc<FakeConnector> {
         Arc::new(FakeConnector {
+            db: Arc::new(MockDb::new()),
             mon: Arc::new(FakeMon::healthy()),
             fail: true,
         })
@@ -99,7 +117,7 @@ impl Connector for FakeConnector {
                 return Err(Error::new(ErrorCode::Internal, "connection refused"));
             }
             Ok(Connected {
-                db: Arc::new(MockDb::new()),
+                db: self.db.clone(),
                 pg: None,
                 mon: self.mon.clone(),
             })
@@ -224,11 +242,7 @@ pub async fn get(addr: SocketAddr, path: &str) -> (u16, String) {
     let mut buf = Vec::new();
     s.read_to_end(&mut buf).await.unwrap();
     let text = String::from_utf8_lossy(&buf).into_owned();
-    let status = text
-        .split(' ')
-        .nth(1)
-        .and_then(|c| c.parse().ok())
-        .unwrap_or(0);
+    let status = text.split(' ').nth(1).map_or(0, |c| c.parse().unwrap_or(0));
     let body = text.split("\r\n\r\n").nth(1).unwrap_or("").to_owned();
     (status, body)
 }
@@ -278,9 +292,10 @@ impl TestDb {
 /// `TOOLAAH_TEST_DB_URL` (test code only), a new schema, then `files` from `contracts/sql`;
 /// `None` when the variable is unset.
 pub async fn test_db(name: &str, files: &[&str]) -> Option<TestDb> {
-    let url = std::env::var("TOOLAAH_TEST_DB_URL")
-        .ok()
-        .filter(|u| !u.is_empty())?;
+    let url = std::env::var("TOOLAAH_TEST_DB_URL").unwrap_or_default();
+    if url.is_empty() {
+        return None;
+    }
     let schema = format!("u2_01_{name}_{}", std::process::id());
     let base = PgConnectOptions::from_str(&url).unwrap();
     let mut c = PgConnection::connect_with(&base).await.unwrap();
@@ -301,6 +316,109 @@ pub async fn test_db(name: &str, files: &[&str]) -> Option<TestDb> {
             .unwrap();
     }
     Some(TestDb { opts, schema })
+}
+
+/// Every `contracts/sql/NNNN_*.sql`, in name order.
+pub fn all_sql() -> Vec<String> {
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../contracts/sql");
+    let mut files: Vec<String> = std::fs::read_dir(dir)
+        .unwrap()
+        .map(|e| e.unwrap().file_name().into_string().unwrap())
+        .filter(|n| {
+            n.len() > 5 && n.as_bytes()[..4].iter().all(u8::is_ascii_digit) && n.ends_with(".sql")
+        })
+        .collect();
+    files.sort();
+    files
+}
+
+/// A fresh schema with every migration, or `None` (and `SKIP db`) without a test database.
+pub async fn full_db(name: &str) -> Option<TestDb> {
+    let files = all_sql();
+    let files: Vec<&str> = files.iter().map(String::as_str).collect();
+    let db = test_db(name, &files).await;
+    if db.is_none() {
+        println!("SKIP db: TOOLAAH_TEST_DB_URL unset");
+    }
+    db
+}
+
+/// `TOOLAAH_TEST_DB_URL` with the search path on `schema`, for `PgConnector` / `PgDb`.
+pub fn scoped_url(schema: &str) -> String {
+    let url = std::env::var("TOOLAAH_TEST_DB_URL").unwrap();
+    let sep = if url.contains('?') { '&' } else { '?' };
+    format!("{url}{sep}options=-c%20search_path%3D{schema}")
+}
+
+/// M02 ledger double (mock): numbers each append; writes no row. No Postgres `Ledger` exists.
+#[derive(Default)]
+pub struct SeqLedger(AtomicI64);
+
+#[async_trait]
+impl Ledger for SeqLedger {
+    async fn append(&self, _tx: &mut Box<dyn Tx>, _event: NewEvent) -> Result<EventSeq, Error> {
+        Ok(EventSeq::new(self.0.fetch_add(1, Ordering::Relaxed) + 1))
+    }
+
+    async fn reverse(
+        &self,
+        tx: &mut Box<dyn Tx>,
+        _reverses: EventSeq,
+        event: NewEvent,
+    ) -> Result<EventSeq, Error> {
+        self.append(tx, event).await
+    }
+
+    async fn verify_chain(&self) -> Result<EventSeq, Error> {
+        Ok(EventSeq::new(self.0.load(Ordering::Relaxed)))
+    }
+}
+
+/// `Deps` ports: map settings and the ledger double, and the real M21 queue on the schema.
+#[cfg(feature = "postgres")]
+pub fn dep_ports(db: &TestDb, clock: Arc<FakeClock>, settings: MapSettings) -> DepPorts {
+    let pool = PgPoolOptions::new().connect_lazy_with(db.opts.clone());
+    DepPorts {
+        settings: Arc::new(settings),
+        outbox: Arc::new(Queue::new(
+            Arc::new(PgOutboxStore::new(pool)),
+            clock,
+            Arc::new(SeqJitter::new(0)),
+        )),
+        ledger: Arc::new(SeqLedger::default()),
+    }
+}
+
+/// The app on `db` (a `full_db` schema) booted as `e2e_boot_flow` boots it: `Mode::Test`, the real
+/// `PgConnector` on the schema with no standby, `dep_ports` with the seeded `issuer` and the DO
+/// number default format, and only the `Read` port set as a marked mock.
+#[cfg(feature = "postgres")]
+pub async fn pg_app(db: &TestDb, issuer: i64) -> TestApp {
+    let clock = clock();
+    let issuer_text: &'static str = Box::leak(issuer.to_string().into_boxed_str());
+    let mut settings = MapSettings::issuer(issuer_text);
+    settings
+        .0
+        .insert(DO_NUMBER_DEFAULT_FORMAT_KEY, "\"{inv_no}\"");
+    let db_url = scoped_url(&db.schema);
+    let config = StartConfig {
+        mon_url: db_url.clone(),
+        db_url,
+        standbys_needed: 0,
+        ..config()
+    };
+    spawn_app(Startup {
+        mode: Mode::Test,
+        clock: clock.clone(),
+        config,
+        connector: Arc::new(PgConnector::new(clock.clone())),
+        deps: Some(dep_ports(db, clock.clone(), settings)),
+        wire_extra: Some(Box::new(|b: &mut StateBuilder, _: &_| {
+            b.set_read(Arc::new(MockRead::new()));
+            b.mark_mock("Read");
+        })),
+    })
+    .await
 }
 
 /// Waits (wall time, bounded) until `f` holds, yielding between checks.
