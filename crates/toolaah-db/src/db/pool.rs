@@ -104,6 +104,11 @@ impl PgDb {
         })
     }
 
+    /// Writes class, for adapters that run their own write txns (CR-117).
+    pub fn writes(&self) -> &PgPool {
+        &self.writes
+    }
+
     /// Reads class, for later modules' snapshot queries.
     pub fn reads(&self) -> &PgPool {
         &self.reads
