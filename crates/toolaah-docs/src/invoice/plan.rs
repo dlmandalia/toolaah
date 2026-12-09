@@ -2,7 +2,8 @@
 //! arms and a suffix of [`super::sql`] statements, in the order the txn runs them. One path is
 //! prefix + one arm + suffix; sibling arms are never joined. An error return ends a path early, so
 //! every shorter path is a prefix of a listed one. A step that runs only when a booking is linked
-//! (`TRADE_SHARE`) is listed; leaving it out never breaks F8 order.
+//! (`TRADE_SHARE`) or the old invoice has a DO (`DO_CURRENT_REV`, CR-104) is listed; leaving it out
+//! never breaks F8 order.
 
 use super::sql;
 
@@ -99,6 +100,7 @@ macro_rules! confirm_steps {
             sql::TRADE_SHARE,
             sql::INVOICE_LOCK_PAIR,
             sql::BIND_PROMPT_SHARE,
+            sql::DO_CURRENT_REV,
             sql::INVOICE_SUPERSEDE_OLD_CAS,
             sql::INVOICE_CURRENT_NEW_CAS,
             sql::SETTLEMENT_SHARE,

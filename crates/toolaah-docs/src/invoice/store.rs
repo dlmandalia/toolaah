@@ -38,6 +38,8 @@ pub struct InvoiceHead {
 }
 
 /// One locked invoice row. `net_paise` and `sheet_posted` are parsed from `payload` by the adapter.
+/// Every statement that returns it ends its column list with `do_id`, which confirm reads from the
+/// locked old row for the CR-104 DO block.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct InvoiceRow {
     pub id: i64,
@@ -51,6 +53,8 @@ pub struct InvoiceRow {
     pub net_paise: i64,
     /// The sheet row of this invoice was already posted (txn.md §3 sheet mirror).
     pub sheet_posted: bool,
+    /// The linked DO (`doc.id`, CR-082); kept across a `-Rk` reissue.
+    pub do_id: Option<i64>,
 }
 
 /// Ingest request (api.md §1 `POST /v1/invoices`).
@@ -192,6 +196,14 @@ pub trait InvoiceStore: Sync {
         tx: &mut Box<dyn Tx>,
         token: &str,
     ) -> impl Future<Output = Result<Option<(i64, i64)>, StoreError>> + Send;
+
+    /// Runs [`super::sql::DO_CURRENT_REV`]: the current ISSUED revision of DO `do_id`; `None` when
+    /// no row matches (CR-104).
+    fn do_current_rev(
+        &self,
+        tx: &mut Box<dyn Tx>,
+        do_id: i64,
+    ) -> impl Future<Output = Result<Option<i16>, StoreError>> + Send;
 
     /// Runs [`super::sql::INVOICE_SUPERSEDE_OLD_CAS`]; returns the rows updated.
     fn cas_supersede_old(

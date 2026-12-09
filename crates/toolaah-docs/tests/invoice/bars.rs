@@ -149,8 +149,12 @@ fn invoice_cr082_current_new_cas_inherits_do_id() {
 
 #[test]
 fn invoice_cr082_confirm_new_row_carries_old_do_id() {
+    // CR-104: the DO is reissued (rev 1) and the new invoice names the same DO.
     let store = seeded();
     store.update_inv(82, |r| r.do_id = Some(501));
+    store.update_inv(83, |r| r.do_id = Some(501));
+    store.seed_do(501);
+    store.reissue_do(501);
     confirm(&store, &ui(82, 83, Some(TOKEN))).unwrap();
     let new = store.inv(83);
     assert_eq!(new.status, InvoiceStatus::Current);

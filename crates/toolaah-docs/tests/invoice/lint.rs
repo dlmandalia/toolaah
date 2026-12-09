@@ -533,6 +533,30 @@ fn invoice_lock_lint_confirm_cas_needs_the_pair_lock() {
     assert!(err.contains("invoice_bind_prompt"), "{err}");
 }
 
+// CR-104: the DO revision read is unlocked (no slot), between the token check and CAS 1.
+#[test]
+fn invoice_lock_lint_confirm_do_rev_read_unlocked() {
+    assert_eq!(classify(sql::DO_CURRENT_REV), Ok(None));
+    let order = lock_order();
+    for plan in [CONFIRM_UI_PLAN, CONFIRM_WA_PLAN] {
+        for (arm, path) in plan.paths() {
+            let at = |s: &str| path.iter().position(|p| *p == s);
+            let rev = at(sql::DO_CURRENT_REV).unwrap_or_else(|| panic!("{} {arm}", plan.name));
+            assert!(
+                at(sql::BIND_PROMPT_SHARE).unwrap() < rev,
+                "{} {arm}",
+                plan.name
+            );
+            assert!(
+                rev < at(sql::INVOICE_SUPERSEDE_OLD_CAS).unwrap(),
+                "{} {arm}",
+                plan.name
+            );
+        }
+        lint_plan(&order, &plan).unwrap();
+    }
+}
+
 // CR-064 net line (LLD txn2 B2): the CURRENT row of the chain FOR UPDATE, then the line INSERT at
 // the `invoice` slot (R-6 iii).
 #[test]
