@@ -20,9 +20,9 @@
 //!   RECEIVED, an FR-156 prompt notice is enqueued and the result is 2019. No auto-bind.
 //! - [`confirm`]: txn.md §3, UI and WA. Both rows `FOR UPDATE ORDER BY id`, the bind token check,
 //!   the replay check, then, when the old row has a DO (CR-104), an unlocked read of the DO's
-//!   current revision: still rev 0 (or none) is 2019, and after a `-Rk` reissue the new row must
-//!   carry the same `do_id` or it is 1001. Then both CAS (old first; CAS 2 also gives the new row
-//!   the old row's `do_id`, CR-082), then
+//!   current revision: still rev 0 (or none) is 2019, and after a `-Rk` reissue a new row on
+//!   another `do_id` is 1001 (no `do_id` inherits the old one). Then both CAS (old first; CAS 2
+//!   also gives the new row the old row's `do_id`, CR-082), then
 //!   `settlement FOR SHARE`, the DN adjust step through [`InvoiceAdjust`], the LKS notice, the
 //!   sheet-mirror row when the sheet was already posted, and `ledger_head`.
 //! - [`bind_prompt`]: txn.md §6. The new row `FOR SHARE` only (no CAS), the `invoice_bind_prompt`

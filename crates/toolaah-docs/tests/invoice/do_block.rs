@@ -1,6 +1,7 @@
 //! CR-104 (ADR-031 §2 option A): confirm refuses to supersede an invoice whose DO is still at
-//! revision 0 (2019), and after a `-Rk` reissue the new invoice must carry the same `do_id` (1001).
-//! Both checks run after the replay check and before any write.
+//! revision 0 (2019), and after a `-Rk` reissue a new invoice on another `do_id` is 1001 (one with
+//! no `do_id` inherits the old one, CR-082). Both checks run after the replay check and before any
+//! write.
 
 use toolaah_docs::invoice::{Confirmed, InvoiceError, InvoiceStatus, sql};
 
@@ -137,15 +138,18 @@ fn invoice_cr104_reissued_do_other_do_id_is_1001() {
 }
 
 #[test]
-fn invoice_cr104_reissued_do_missing_do_id_is_1001() {
+fn invoice_cr104_reissued_do_missing_do_id_inherits_old_do_id() {
+    // A new row with no `do_id` passes and inherits the old row's DO (CR-082).
     let store = on_do(None);
     store.seed_do(DO_ID);
     store.reissue_do(DO_ID);
     store.add_claim("wamid.1");
-    let before = [store.inv(82), store.inv(83)];
-    let err = run(&store, &wa(82, 83, Some(TOKEN), "wamid.1")).unwrap_err();
-    assert_eq!((err.code(), err.name()), (1001, "VALIDATION"));
-    refused(&store, &err, &before, 1001);
+    run(&store, &wa(82, 83, Some(TOKEN), "wamid.1")).unwrap();
+    let new = store.inv(83);
+    assert_eq!(
+        (new.status, new.do_id, new.supersedes_id),
+        (InvoiceStatus::Current, Some(DO_ID), Some(82))
+    );
 }
 
 #[test]

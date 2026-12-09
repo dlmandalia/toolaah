@@ -208,3 +208,29 @@ test raw_sql_invoice::owner::r23_insert_migration_owned_catalog ... ok
 test raw_sql_invoice::owner::raw_sql_invoice_tgenabled_guards_origin_mode ... ok
 test raw_sql_invoice::sheet_mirror::r30_second_sheet_mirror_same_idem_key ... ok
 test result: ok. 40 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 338.78s
+
+# Round 2 (Lakshmana ruling 10-12 option B: a missing do_id after the reissue inherits the old one), 2026-12-09T23:37Z, on 9fa8c9e7 plus the round-2 change
+
+## cargo test -p toolaah-docs --test invoice -- invoice_cr104 invoice_cr082
+test bars::invoice_cr082_bar_cap_is_2020_and_no_events ... ok
+test bars::invoice_cr082_bar_insert_sql_is_one_multi_row_cast ... ok
+test bars::invoice_cr082_confirm_new_row_carries_old_do_id ... ok
+test bars::invoice_cr082_current_new_cas_inherits_do_id ... ok
+test bars::invoice_cr082_duplicate_bar_no_is_2020_and_no_events ... ok
+test bars::invoice_cr082_ingest_bars_between_insert_and_ledger_head ... ok
+test bars::invoice_cr082_live_do_key_ignores_party ... ok
+test bars::invoice_cr082_no_bars_inserts_nothing ... ok
+test bars::invoice_cr082_store_mapping_cap_2020_issued_2024 ... ok
+test do_block::invoice_cr104_later_revisions_also_release ... ok
+test do_block::invoice_cr104_missing_do_revision_is_2019 ... ok
+test do_block::invoice_cr104_no_do_confirms_without_the_revision_read ... ok
+test do_block::invoice_cr104_reissued_do_missing_do_id_inherits_old_do_id ... ok
+test do_block::invoice_cr104_reissued_do_other_do_id_is_1001 ... ok
+test do_block::invoice_cr104_reissued_do_with_same_do_id_confirms ... ok
+test do_block::invoice_cr104_replay_with_rev0_do_returns_first_result ... ok
+test do_block::invoice_cr104_rev0_do_blocks_a_new_row_without_do_id ... ok
+test do_block::invoice_cr104_rev0_do_blocks_ui_and_wa_with_2019 ... ok
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 97 filtered out; finished in 0.00s
+
+## cargo test -p toolaah-docs --test invoice
+test result: ok. 115 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s

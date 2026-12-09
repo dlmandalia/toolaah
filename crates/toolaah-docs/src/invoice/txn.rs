@@ -191,9 +191,9 @@ pub async fn first_current<S: InvoiceStore>(
 /// CR-104 (ADR-031 §2 option A), after that replay check and only when the locked old row has a
 /// `do_id`: an unlocked read of the DO's current revision ([`super::sql::DO_CURRENT_REV`]); still
 /// rev 0, or no row, is 2019 (block until the DO is reissued), and once it is `-R1` or later a new
-/// row whose `do_id` is missing or another DO is 1001 `VALIDATION`. Both return before any write;
-/// an old row with no DO skips them. Then old CURRENT -> SUPERSEDED, then new RECEIVED -> CURRENT;
-/// a 0-row CAS is 2019 before any settlement, adjust or outbox step.
+/// row on another DO is 1001 `VALIDATION` (no `do_id` inherits the old one, CR-082). Both return
+/// before any write; an old row with no DO skips them. Then old CURRENT -> SUPERSEDED, then new
+/// RECEIVED -> CURRENT; a 0-row CAS is 2019 before any settlement, adjust or outbox step.
 pub async fn confirm<S: InvoiceStore, A: InvoiceAdjust>(
     store: &S,
     adjust: &A,
@@ -252,10 +252,10 @@ pub async fn confirm<S: InvoiceStore, A: InvoiceAdjust>(
                 "the old invoice's DO is not reissued (-R1) yet",
             ));
         }
-        if new.do_id != Some(do_id) {
+        if new.do_id.is_some_and(|id| id != do_id) {
             return Err(InvoiceError::Port(Error::new(
                 ErrorCode::Validation,
-                format!("the new invoice must carry the old invoice's do_id {do_id}"),
+                format!("the new invoice is on another DO than the old invoice's do_id {do_id}"),
             )));
         }
     }
