@@ -21,6 +21,27 @@
 //! compares the request hash; the port's `claim` stores none. `msg_claim` (`/wa/*`) is unchanged and
 //! has no Postgres store yet.
 //!
+//! [`IdemService::claim_rest`] (CR-100) is the claim step a REST route calls with
+//! [`rest_request_hash`]. It returns a [`RestClaim`]: `Run { attempt_id }` when this call inserted
+//! the row (the store reports it through `ClaimStore::insert_or_read_owned`, never a `Mono`
+//! comparison) or took over a stale `CLAIMED` row through the `cas_takeover` path; `Replay` with the
+//! stored status and body when the row is DONE with the same hash; `InProgress` when another caller
+//! holds it in lease or the take-over matched nothing. A stored hash that differs (NULL included),
+//! or a key that is empty or over 128 bytes, is 1001 `VALIDATION` with no write and no take-over.
+//! The caller still writes DONE with `finish` through its business `Tx`; no route calls this yet.
+//!
+//! # REST request hash layout (CR-100)
+//! [`rest_request_hash`] = SHA-256 over four fields in this order, each as its byte length (u32,
+//! big-endian, 4 bytes) followed by its bytes:
+//! 1. HTTP method, as sent (for example `POST`);
+//! 2. request path without the query string, the concrete path (for example `/v1/dos/5/approve`);
+//! 3. the `X-Actor` header value;
+//! 4. the raw request body bytes.
+//!
+//! The length prefixes keep field boundaries apart, so moving bytes between fields changes the hash.
+//! Golden vector: `POST`, `/v1/dos`, `ops`, `{"qty":1}` hashes to
+//! `9e5bbddbc12555f36107f5225f494ab811baccf97f42b9cd5b64ab8a3c83f58e`.
+//!
 //! # Constants (04-lld/00-claim-state §1, §2; sql/0011)
 //! | name | value | meaning |
 //! |---|---|---|
@@ -49,11 +70,13 @@ use std::time::Duration;
 
 #[cfg(feature = "postgres")]
 mod pg;
+mod rest;
 mod service;
 mod store;
 
 #[cfg(feature = "postgres")]
 pub use pg::{PgClaimStore, REST_ROUTE};
+pub use rest::{RestClaim, rest_request_hash};
 pub use service::IdemService;
 pub use store::{ClaimRow, ClaimState, ClaimStore, Key, MemStore, StoreError};
 

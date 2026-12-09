@@ -1,7 +1,9 @@
 //! U1.4 (M03): `Idem` claim, finish, CAS take-over, sweep, `dup_key` and `release_own` (A27) against
 //! the in-memory store (04-lld/00-claim-state.md §1-§3; 04-lld/02-w2-core-bin §1 A27; 03-hld-modules §2 M03).
 //! `cr108`: `claim_request` and `finish` passing the caller's `Tx` (CR-108; ADR-028).
+//! `cr100`: `claim_rest` outcomes and `rest_request_hash` (CR-100).
 
+mod cr100;
 mod cr108;
 mod support;
 

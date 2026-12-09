@@ -10,6 +10,7 @@ use sha2::{Digest, Sha256};
 use toolaah_ports::{Claim, Clock, Error, ErrorCode, Idem, IstDate, Mono, StoredResult, Tx};
 use toolaah_types::{CommodityId, Money, PartyId, Qty};
 
+use super::rest::RestClaim;
 use super::store::{ClaimState, ClaimStore, Key};
 use super::{LEASE, MAX_ATTEMPTS};
 
@@ -57,6 +58,48 @@ impl IdemService {
         t0: Mono,
     ) -> Result<Claim, Error> {
         self.claim_now(key, Some(request_hash), t0).await
+    }
+
+    /// REST claim (CR-100): `Run` when this call inserted the row or took over a stale `CLAIMED`
+    /// row, `Replay` when the row is finished with the same hash, `InProgress` when another caller
+    /// holds it in lease or the take-over matched nothing. A stored hash that differs (`None`
+    /// included) is `VALIDATION` with no write and no take-over. "Inserted" comes from the store,
+    /// never from comparing `Mono` values.
+    pub async fn claim_rest(
+        &self,
+        key: &str,
+        request_hash: &[u8; 32],
+        t0: Mono,
+    ) -> Result<RestClaim, Error> {
+        let key = parse_key(key)?;
+        let lease = lease_from(t0)?;
+        let (row, inserted) = self
+            .store
+            .insert_or_read_owned(&key, lease, Some(request_hash))
+            .await?;
+        if row.request_hash.as_ref() != Some(request_hash) {
+            return Err(Error::new(
+                ErrorCode::Validation,
+                "idempotency key was used with a different request",
+            ));
+        }
+        if inserted {
+            return Ok(RestClaim::Run {
+                attempt_id: row.attempt_id,
+            });
+        }
+        Ok(match row.state {
+            ClaimState::InProgress if row.lease_until <= self.clock.monotonic() => {
+                match self.takeover_now(key.as_str()).await? {
+                    Some(attempt_id) => RestClaim::Run { attempt_id },
+                    None => RestClaim::InProgress,
+                }
+            }
+            ClaimState::InProgress => RestClaim::InProgress,
+            ClaimState::Done | ClaimState::Asked | ClaimState::Failed => {
+                RestClaim::Replay(row.result.unwrap_or_default())
+            }
+        })
     }
 
     /// `claim`: insert IN_PROGRESS at lease t0 + 62.85 s, or replay the row; never takes over

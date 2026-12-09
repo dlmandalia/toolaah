@@ -85,6 +85,20 @@ pub trait ClaimStore: Send + Sync {
         lease_until: Mono,
         request_hash: Option<&[u8; 32]>,
     ) -> Result<ClaimRow, StoreError>;
+    /// `insert_or_read`, plus `true` only when this call inserted the row (CR-100 `claim_rest`).
+    /// A store that cannot tell returns `INTERNAL` and writes nothing, so `claim_rest` on it never
+    /// answers `Run` for a row it found.
+    async fn insert_or_read_owned(
+        &self,
+        _key: &Key,
+        _lease_until: Mono,
+        _request_hash: Option<&[u8; 32]>,
+    ) -> Result<(ClaimRow, bool), StoreError> {
+        Err(StoreError::Other(Box::new(Error::new(
+            ErrorCode::Internal,
+            "claim store does not report who inserted the row",
+        ))))
+    }
     /// Take-over CAS: only where state is IN_PROGRESS and `lease_until < now`, adds 1 to
     /// `attempt_id` (and to `attempts` when `count_attempt`), sets `lease_until`, and returns the new
     /// `attempt_id`; `None` when no row matched (04-lld/00-claim-state §3 take-over SQL).
@@ -188,8 +202,20 @@ impl ClaimStore for MemStore {
         lease_until: Mono,
         request_hash: Option<&[u8; 32]>,
     ) -> Result<ClaimRow, StoreError> {
+        self.insert_or_read_owned(key, lease_until, request_hash)
+            .await
+            .map(|(row, _)| row)
+    }
+
+    async fn insert_or_read_owned(
+        &self,
+        key: &Key,
+        lease_until: Mono,
+        request_hash: Option<&[u8; 32]>,
+    ) -> Result<(ClaimRow, bool), StoreError> {
         let mut s = self.lock();
         s.check()?;
+        let inserted = !s.rows.contains_key(key);
         let row = s.rows.entry(*key).or_insert_with(|| ClaimRow {
             key: *key,
             state: ClaimState::InProgress,
@@ -199,7 +225,7 @@ impl ClaimStore for MemStore {
             request_hash: request_hash.copied(),
             result: None,
         });
-        Ok(row.clone())
+        Ok((row.clone(), inserted))
     }
 
     async fn take_over(
