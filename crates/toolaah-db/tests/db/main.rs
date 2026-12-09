@@ -1,6 +1,10 @@
 //! U1.1 M01 integration tests: `PgDb` against the port, mocks and the `compose.test.yml` db stack
-//! (04-lld/00-contracts-db-ledger.md §3). DB tests skip when `TOOLAAH_TEST_DB_URL` is unset.
+//! (04-lld/00-contracts-db-ledger.md §3). DB tests skip when `TOOLAAH_TEST_DB_URL` is unset
+//! (fails under `TOOLAAH_REQUIRE_PG=1`).
 #![allow(clippy::result_large_err)]
+
+#[path = "../support/require_pg.rs"]
+mod require_pg;
 
 mod db {
     use std::future::Future;
@@ -68,7 +72,7 @@ mod db {
                     .unwrap_or_else(|| "vps".to_owned()),
             }),
             _ => {
-                println!("SKIP db: TOOLAAH_TEST_DB_URL unset");
+                crate::require_pg::skip("SKIP db: TOOLAAH_TEST_DB_URL unset");
                 None
             }
         }
@@ -349,4 +353,13 @@ mod db {
         .unwrap();
         scratch.drop_table().await;
     }
+}
+
+/// CR-092: only `TOOLAAH_REQUIRE_PG=1` turns require mode on.
+#[test]
+fn require_pg_required_only_for_exactly_one() {
+    assert!(require_pg::required(Some("1")));
+    assert!(!require_pg::required(None));
+    assert!(!require_pg::required(Some("")));
+    assert!(!require_pg::required(Some("0")));
 }
