@@ -231,7 +231,7 @@ mod pg {
         let files = sql();
         let files: Vec<&str> = files.iter().map(String::as_str).collect();
         let Some(db) = test_db(name, &files).await else {
-            println!("SKIP db: no test database");
+            require_pg::skip("SKIP db: no test database");
             return None;
         };
         let parties = seed(&db).await;

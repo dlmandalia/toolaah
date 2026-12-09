@@ -17,6 +17,9 @@ mod lookup;
 mod port;
 mod store;
 
+#[path = "../../../toolaah-db/tests/support/require_pg.rs"]
+mod require_pg;
+
 use std::str::FromStr;
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Duration;
@@ -64,7 +67,7 @@ pub async fn test_db(name: &str) -> Option<TestDb> {
         .ok()
         .filter(|u| !u.is_empty())
     else {
-        println!("SKIP pg: TOOLAAH_TEST_DB_URL unset");
+        require_pg::skip("SKIP pg: TOOLAAH_TEST_DB_URL unset");
         return None;
     };
     let schema = format!("u2_00h_{name}_{}", std::process::id());

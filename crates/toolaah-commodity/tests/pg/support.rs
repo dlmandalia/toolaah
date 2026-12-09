@@ -2,6 +2,9 @@
 //! to what the loader tests need: a fresh schema per test with every migration applied (or none),
 //! and a pool on it.
 
+#[path = "../../../toolaah-db/tests/support/require_pg.rs"]
+mod require_pg;
+
 use std::str::FromStr;
 
 use sqlx::postgres::{PgConnectOptions, PgPoolOptions};
@@ -84,7 +87,7 @@ pub async fn empty_schema(name: &str) -> Option<TestSchema> {
         .ok()
         .filter(|u| !u.is_empty())
     else {
-        println!("SKIP pg::{name}: TOOLAAH_TEST_DB_URL unset");
+        require_pg::skip(&format!("SKIP pg::{name}: TOOLAAH_TEST_DB_URL unset"));
         return None;
     };
     let schema = format!("cr085_{name}_{}", std::process::id());

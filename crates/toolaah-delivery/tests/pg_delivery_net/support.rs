@@ -5,6 +5,9 @@
 //! `Tx`, fixed `Settings` and `Clock`, and an owner-role seed that commits on a second connection
 //! just before the step 6 net INSERT.
 
+#[path = "../../../toolaah-db/tests/support/require_pg.rs"]
+mod require_pg;
+
 use std::collections::HashMap;
 use std::future::Future;
 use std::pin::Pin;
@@ -142,7 +145,7 @@ pub async fn test_db(name: &str) -> Option<TestDb> {
         .ok()
         .filter(|u| !u.is_empty())
     else {
-        println!("SKIP db: TOOLAAH_TEST_DB_URL unset");
+        require_pg::skip("SKIP db: TOOLAAH_TEST_DB_URL unset");
         return None;
     };
     let schema = format!("cr076_{name}_{}", std::process::id());

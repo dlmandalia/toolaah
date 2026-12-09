@@ -3,6 +3,9 @@
 // Closures here yield `Result<_, Error>`; the Error shape is fixed (04-lld/00-error-codes §1).
 #![allow(clippy::result_large_err)]
 
+#[path = "../../../toolaah-db/tests/support/require_pg.rs"]
+mod require_pg;
+
 use std::future::Future;
 use std::pin::Pin;
 use std::str::FromStr;
@@ -47,7 +50,7 @@ pub async fn empty_schema(name: &str) -> Option<PgConnectOptions> {
         .ok()
         .filter(|u| !u.is_empty())
     else {
-        println!("SKIP pg::{name}: TOOLAAH_TEST_DB_URL unset");
+        require_pg::skip(&format!("SKIP pg::{name}: TOOLAAH_TEST_DB_URL unset"));
         return None;
     };
     let schema = format!("u2_00c_{name}_{}", std::process::id());

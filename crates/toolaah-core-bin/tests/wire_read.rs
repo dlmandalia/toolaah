@@ -375,7 +375,7 @@ async fn seed_trade(db: &TestDb, t: T<'_>) -> i64 {
 #[ignore = "D: Read impl missing (toolaah-read not a core-bin dependency) and /v1/trades/{id}/events not mounted, see evidence/U2.09/defects.md"]
 async fn wire_read() {
     let Some((app, db)) = db_app("wire_read").await else {
-        eprintln!("SKIP db: TOOLAAH_TEST_DB_URL unset");
+        require_pg::skip("SKIP db: TOOLAAH_TEST_DB_URL unset");
         return;
     };
     let party = seed_party(&db, "W1").await;
@@ -480,7 +480,7 @@ fn reallot_data(trade_id: i64, version: i32) -> String {
 #[ignore = "D: /v1/trades/{id}/events not mounted and the AppState SseHub has no event id or replay, see evidence/U2.09/defects.md"]
 async fn wire_read_sse_smoke() {
     let Some((app, db)) = db_app("wire_read_sse").await else {
-        eprintln!("SKIP db: TOOLAAH_TEST_DB_URL unset");
+        require_pg::skip("SKIP db: TOOLAAH_TEST_DB_URL unset");
         return;
     };
     let party = seed_party(&db, "S1").await;
@@ -544,7 +544,7 @@ async fn wire_read_sse_smoke() {
 #[ignore = "D: Read impl missing (toolaah-read not a core-bin dependency, no Db-backed ReadStore), see evidence/U2.09/defects.md"]
 async fn at_fr_33_a() {
     let Some((app, db)) = db_app("at_fr_33").await else {
-        eprintln!("SKIP db: TOOLAAH_TEST_DB_URL unset");
+        require_pg::skip("SKIP db: TOOLAAH_TEST_DB_URL unset");
         return;
     };
     let a = seed_party(&db, "A").await;
@@ -605,7 +605,7 @@ async fn at_fr_33_a() {
 #[ignore = "D: Read impl missing (toolaah-read not a core-bin dependency, no Db-backed StatusStore), see evidence/U2.09/defects.md"]
 async fn at_fr_62_a() {
     let Some((app, db)) = db_app("at_fr_62").await else {
-        eprintln!("SKIP db: TOOLAAH_TEST_DB_URL unset");
+        require_pg::skip("SKIP db: TOOLAAH_TEST_DB_URL unset");
         return;
     };
     let party = seed_party(&db, "P62").await;
@@ -645,7 +645,7 @@ async fn at_fr_62_a() {
 #[ignore = "D: Read impl missing (toolaah-read not a core-bin dependency, no Db-backed ReadStore), see evidence/U2.09/defects.md"]
 async fn at_nfr_2_a() {
     let Some((app, db)) = db_app("at_nfr_2").await else {
-        eprintln!("SKIP db: TOOLAAH_TEST_DB_URL unset");
+        require_pg::skip("SKIP db: TOOLAAH_TEST_DB_URL unset");
         return;
     };
     let mut parties = Vec::new();
