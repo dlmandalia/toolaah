@@ -175,6 +175,7 @@ components:
             - ASK_CAS_FAILED
             - GATE_STILL_CLOSED
             - APPROVAL_REQUIRED
+            - INVOICE_STATE
             - QUORUM_LOST
             - AI_EXHAUSTED
             - DEADLINE
@@ -611,6 +612,13 @@ components:
     APPROVAL_REQUIRED:
       description: '400 / 2012 APPROVAL_REQUIRED: FR-133 open without confirm + approval_text.'
       x-error-codes: [2012]
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    INVOICE_STATE:
+      description: '409 / 2019 INVOICE_STATE: invoice unique-violation, 0-row CAS, or concurrent first-CURRENT loser (loser stays RECEIVED + FR-156); or the DO invoice is already linked to another DO.'
+      x-error-codes: [2019]
       content:
         application/problem+json:
           schema:

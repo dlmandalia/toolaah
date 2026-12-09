@@ -1,5 +1,6 @@
 //! Invoice errors: codes 2019, 2020, 2023, 2024, 2025 from 04-lld/00-error-codes-2.md, and the
-//! mapping from what the database did (09-delta-v048-api.md §1-§2).
+//! mapping from what the database did (09-delta-v048-api.md §1-§2). 2019 is the shared
+//! `ErrorCode::InvoiceState` (CR-095); the others are not in `ErrorCode` yet.
 
 use std::fmt;
 
@@ -56,7 +57,7 @@ impl InvoiceError {
     /// and `LineTarget` are 9001).
     pub fn code(&self) -> u16 {
         match self {
-            InvoiceError::State(_) => 2019,
+            InvoiceError::State(_) => ErrorCode::InvoiceState.num(),
             InvoiceError::Check(_) => 2020,
             InvoiceError::BindTokenStale => 2023,
             InvoiceError::GuardTripped { .. } => 2024,
@@ -72,7 +73,7 @@ impl InvoiceError {
     /// `LineTarget` are `INTERNAL`).
     pub fn name(&self) -> &'static str {
         match self {
-            InvoiceError::State(_) => "INVOICE_STATE",
+            InvoiceError::State(_) => ErrorCode::InvoiceState.as_str(),
             InvoiceError::Check(_) => "INVOICE_CHECK",
             InvoiceError::BindTokenStale => "BIND_TOKEN_STALE",
             InvoiceError::GuardTripped { .. } => "INVOICE_QUERY_GUARD_TRIPPED",

@@ -30,7 +30,7 @@ use crate::calc::{Direction, SettleCalc, SideRate, settle};
 use crate::note::{IssueRequest, Issued, NoteStore, Notes, SeriesRow, fy_label, resolve_issuer};
 
 /// Canonical lock order, ADR-017 F8 / ADR-020 §6 (txn §1). Same-table rows go in ascending id.
-pub const LOCK_ORDER: [&str; 23] = [
+pub const LOCK_ORDER: [&str; 26] = [
     "msg_claim",
     "booking_post",
     "trade",
@@ -42,8 +42,11 @@ pub const LOCK_ORDER: [&str; 23] = [
     "doc",
     "doc_version",
     "invoice",
+    "invoice_bar",
+    "invoice_line",
     "invoice_bind_prompt",
     "series",
+    "do_number",
     "settlement",
     "note",
     "note_number",

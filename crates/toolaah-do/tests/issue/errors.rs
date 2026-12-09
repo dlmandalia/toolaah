@@ -130,6 +130,7 @@ fn issue_errors_typed_zero_writes() {
     for op in [
         "open_pack",
         "facts",
+        "replay",
         "invoice_no",
         "trade_terms",
         "number_state",

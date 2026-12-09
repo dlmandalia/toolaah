@@ -69,6 +69,9 @@ error_codes! {
     GateStillClosed = 2011, "GATE_STILL_CLOSED";
     /// 400: FR-133 open without confirm + approval_text (errors.toml 2012).
     ApprovalRequired = 2012, "APPROVAL_REQUIRED";
+    /// 409: invoice unique-violation, 0-row CAS or first-CURRENT loser; or the DO's invoice is
+    /// already linked to another DO (errors.toml 2019).
+    InvoiceState = 2019, "INVOICE_STATE";
     /// 503: no sync standby ack within deadline; no degrade to async (errors.toml 3001).
     QuorumLost = 3001, "QUORUM_LOST";
     /// No HTTP: ai-adapter chain ended; core opens an ask (errors.toml 3002).

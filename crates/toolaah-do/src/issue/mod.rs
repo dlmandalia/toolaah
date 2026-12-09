@@ -23,15 +23,24 @@
 //! consuming [`PackTxn::insert`]. So no fact the checks or the snapshot use is read outside the
 //! trade lock.
 //!
+//! **Replay** (CR-095, ADR-030). After the checks pass and before the invoice number is read,
+//! `pack` asks [`PackTxn::replay`] for the issued DO already covering exactly these trades through
+//! the linked invoice's `do_id`. When there is one, `pack` returns its `DocRef` and drops the txn:
+//! no new number, no write, no event and no conflict alert. A different DO on the invoice still
+//! takes the conflict path of `invoice_no`.
+//!
 //! **Numbers.** By default the DO number comes from the linked invoice number. The format is read at
 //! each `pack` through `Settings::get`: the custom key [`DO_NUMBER_FORMAT_KEY`] first, then the
 //! default key [`DO_NUMBER_DEFAULT_FORMAT_KEY`] (seeded with [`DEFAULT_DO_NUMBER_FORMAT`]); there is
-//! no hard-coded fallback. The value is one JSON string. In it, `{inv_no}` is the trailing run of
-//! ASCII digits of the invoice number (`GST/26-27/77` -> `77`), `{inv}` is the whole invoice
-//! number, and all other text is literal. An edit burns the current number and gives the base plus
-//! the next suffix (`77` -> `77-R1` -> `77-R2`). The suffix only goes up; burned numbers and the
-//! base are never handed out again. A number already issued or burned is `SeriesConflict`; another
-//! number is never picked instead.
+//! no hard-coded fallback. The value is one JSON string. In it, `{inv_no}` is the value of the
+//! trailing run of ASCII digits of the invoice number, leading zeros stripped (CR-095:
+//! `GST/26-27/77` -> `77`, `INV/0045` -> `45`), `{inv}` is the whole invoice number, and all other
+//! text is literal. Under `{inv_no}`, an invoice number with no trailing digit, an all-zero run or a
+//! value above `i32::MAX` is `VALIDATION` on field `invoice.no` (rule `invoice_no_digits`) and
+//! nothing is written. The snapshot keeps the raw invoice number. An edit burns the current number
+//! and gives the base plus the next suffix (`77` -> `77-R1` -> `77-R2`). The suffix only goes up;
+//! burned numbers and the base are never handed out again. A number already issued or burned is
+//! `SeriesConflict`; another number is never picked instead.
 //!
 //! **Snapshot.** At issue the rates, formula and tax config of every trade are copied by value into
 //! compact JSON text with a fixed key order, trades sorted by id. Later config changes do not touch
@@ -58,7 +67,7 @@
 use std::future::Future;
 
 use toolaah_ports::{
-    AadhaarLast4, AuthorityLetter, DoCreate, DocRef, Error, ErrorCode, Settings, WriteCtx,
+    AadhaarLast4, AuthorityLetter, DoCreate, DocRef, Error, ErrorCode, FieldErr, Settings, WriteCtx,
 };
 use toolaah_types::{DocId, TradeId, VaultId, Version};
 
@@ -167,6 +176,12 @@ pub trait PackTxn: Send {
         trade_ids: &[TradeId],
         vault_id: VaultId,
     ) -> impl Future<Output = Result<DoFacts, Error>> + Send;
+    /// The issued DO that the linked invoice's `do_id` names when it covers exactly `trade_ids`
+    /// (CR-095 replay); `None` otherwise. Reads only, no row locks.
+    fn replay(
+        &mut self,
+        trade_ids: &[TradeId],
+    ) -> impl Future<Output = Result<Option<DocRef>, Error>> + Send;
     /// The linked invoice number for the DO's trades.
     fn invoice_no(
         &mut self,
@@ -261,8 +276,9 @@ impl<S: DoStore, C: Settings> DoIssuer<S, C> {
         DoIssuer { store, settings }
     }
 
-    /// Issues a DO: re-runs the DO checks on the pack txn after the trade lock (CR-094), then
-    /// numbers it from the invoice number and freezes its terms in the snapshot (FR-94, FR-100).
+    /// Issues a DO: re-runs the DO checks on the pack txn after the trade lock (CR-094), returns
+    /// the issued DO a repeat of the same trades already made (CR-095), else numbers it from the
+    /// invoice number and freezes its terms in the snapshot (FR-94, FR-100).
     pub async fn pack(&self, ctx: &WriteCtx, body: DoCreate) -> Result<DocRef, Error> {
         let mut trade_ids = body.trade_ids.clone();
         if trade_ids.is_empty() {
@@ -279,6 +295,9 @@ impl<S: DoStore, C: Settings> DoIssuer<S, C> {
         let mut facts = txn.facts(&body.trade_ids, body.vault_id).await?;
         set_request_collectors(&mut facts, &body);
         evaluate(&body, &facts)?;
+        if let Some(doc) = txn.replay(&trade_ids).await? {
+            return Ok(doc);
+        }
         let invoice = txn
             .invoice_no(&trade_ids)
             .await?
@@ -402,7 +421,40 @@ fn used(number: &str) -> Error {
     )
 }
 
-/// Applies a format to an invoice number: `{inv_no}` trailing digits, `{inv}` whole, rest literal.
+/// Field path and rule of an invoice number that gives no DO number under `{inv_no}` (CR-095).
+const INVOICE_NO_PATH: &str = "invoice.no";
+const INVOICE_NO_DIGITS: &str = "invoice_no_digits";
+
+/// `VALIDATION` on field `invoice.no`, rule `invoice_no_digits`.
+fn invoice_no_error(detail: &'static str) -> Error {
+    let mut e = validation(detail);
+    e.fields
+        .push(FieldErr::new(INVOICE_NO_PATH, INVOICE_NO_DIGITS));
+    e
+}
+
+/// `{inv_no}`: the trailing ASCII digits of the invoice number as a value, leading zeros
+/// stripped; it must be 1..=`i32::MAX`.
+fn inv_no(invoice: &str) -> Result<i32, Error> {
+    let digits = invoice
+        .get(invoice.trim_end_matches(|c: char| c.is_ascii_digit()).len()..)
+        .unwrap_or_default();
+    if digits.is_empty() {
+        return Err(invoice_no_error("invoice number does not end in a digit"));
+    }
+    let value = digits.trim_start_matches('0');
+    if value.is_empty() {
+        return Err(invoice_no_error(
+            "invoice number's trailing digits are zero",
+        ));
+    }
+    value
+        .parse::<i32>()
+        .map_err(|_| invoice_no_error("invoice number's trailing digits do not fit a DO number"))
+}
+
+/// Applies a format to an invoice number: `{inv_no}` trailing digits as a value, `{inv}` whole,
+/// rest literal.
 fn apply_format(format: &str, invoice: &str) -> Result<String, Error> {
     let bad = || validation("DO number format is invalid");
     let mut out = String::new();
@@ -415,13 +467,7 @@ fn apply_format(format: &str, invoice: &str) -> Result<String, Error> {
         out.push_str(lit);
         let (token, after) = tail.split_once('}').ok_or_else(bad)?;
         match token {
-            "inv_no" => {
-                let digits = invoice
-                    .get(invoice.trim_end_matches(|c: char| c.is_ascii_digit()).len()..)
-                    .filter(|d| !d.is_empty())
-                    .ok_or_else(|| validation("invoice number does not end in a digit"))?;
-                out.push_str(digits);
-            }
+            "inv_no" => out.push_str(&inv_no(invoice)?.to_string()),
             "inv" => out.push_str(invoice),
             _ => return Err(bad()),
         }

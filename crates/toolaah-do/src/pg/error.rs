@@ -43,12 +43,12 @@ pub(super) fn ambiguous() -> Error {
     )
 }
 
-/// The invoice is already linked to another DO. ADR-024 (amended) asks for 2019 `INVOICE_STATE`,
-/// which `ErrorCode` lacks (evidence/CR-082/defects.md (a)); until an M00 CR adds it this returns
-/// `SERIES_CONFLICT` 2007, the same HTTP 409. Swapping in `ErrorCode::InvoiceState` is this one line.
+/// The invoice is already linked to another DO: 2019 `INVOICE_STATE` (409; ADR-024 amended,
+/// CR-095). The one error of the `invoice_no` conflict, the pack invoice step, a 0-row stamp and
+/// `23505` on `uq_inv_live_do`.
 pub(super) fn invoice_state_conflict() -> Error {
     link_error(
-        ErrorCode::SeriesConflict,
+        ErrorCode::InvoiceState,
         "INVOICE_STATE: DO invoice is already linked to another DO",
         DO_INVOICE_CONFLICT,
     )
@@ -129,7 +129,9 @@ mod tests {
     #[test]
     fn cr082_live_do_unique_is_invoice_state_conflict() {
         let e = classify(Some("23505"), Some(LIVE_DO_UNIQUE));
-        assert_eq!(e.code, ErrorCode::SeriesConflict);
+        assert_eq!(e.code, ErrorCode::InvoiceState);
+        assert_eq!(e.code.num(), 2019);
+        assert_eq!(invoice_state_conflict().code, ErrorCode::InvoiceState);
         assert!(e.detail.starts_with("INVOICE_STATE"), "{}", e.detail);
         let f: Vec<(&str, &str)> = e
             .fields

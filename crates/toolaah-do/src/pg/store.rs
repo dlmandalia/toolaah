@@ -41,6 +41,10 @@ const DO_SERIES_SQL: &str = "SELECT dn.series_id FROM doc d JOIN doc_version dv 
 const VERSION_SERIES_SQL: &str =
     "SELECT series_id FROM do_number WHERE doc_version_id = $1 AND state = 'ISSUED'";
 
+/// The pack replay (CR-095): the current version of DO `$1` when it is ISSUED or SENT and its
+/// snapshot's trade ids are exactly `$2` (ascending, distinct). Plain read, no lock.
+const REPLAY_SQL: &str = "SELECT d.version FROM doc d JOIN doc_version dv ON dv.doc_id = d.id AND dv.ver = d.current_ver WHERE d.id = $1 AND d.kind = 'DO' AND dv.state IN ('ISSUED', 'SENT') AND ARRAY(SELECT DISTINCT (t ->> 'trade_id')::bigint FROM jsonb_array_elements(dv.snapshot -> 'trades') t ORDER BY 1) = $2::bigint[]";
+
 /// The `do_packed` event payload (CR-094), built in SQL like the conflict alert's (this crate has
 /// no JSON library). Reads no table.
 const PACKED_PAYLOAD_SQL: &str = "SELECT jsonb_build_object('kind', $1::text, 'doc_id', $2::bigint, 'number', $3::text, 'invoice_id', $4::bigint, 'trade_ids', to_jsonb($5::bigint[]))::text";
@@ -221,9 +225,9 @@ impl PgDoStore {
     }
 
     /// The pack txn body after the trade lock (module doc, F8): doc (on `issuer`, the invoice's),
-    /// doc_version, resolve and lock the invoice and re-resolve under the lock, series, do_number,
-    /// the `do_id` stamp, then the `do_collector` row when `new.collector` is set. Returns the doc
-    /// and invoice ids; the caller commits.
+    /// doc_version, resolve and lock the invoice and re-resolve under the lock (any DO already on
+    /// it is the conflict), series, do_number, the `do_id` stamp, then the `do_collector` row when
+    /// `new.collector` is set. Returns the doc and invoice ids; the caller commits.
     async fn pack(
         &self,
         tx: &mut Transaction<'static, Postgres>,
@@ -265,7 +269,7 @@ impl PgDoStore {
             Link::Linked(id) if id != invoice_id => return Err(Stop::Conflict(invoice_id)),
             Link::Linked(_) => {}
         }
-        if snap_no.as_deref() != Some(invoice_no.as_str()) || linked.is_some_and(|d| d != doc_id) {
+        if snap_no.as_deref() != Some(invoice_no.as_str()) || linked.is_some() {
             return Err(Stop::Conflict(invoice_id));
         }
         let series_id = series::lock(tx, issuer, fy).await?;
@@ -431,7 +435,33 @@ impl PackTxn for PgPack {
         facts::read(self.conn()?, trade_ids).await
     }
 
-    /// An invoice already linked to another DO rolls the pack txn back, then writes the alert.
+    /// Resolves the trades, reads the linked invoice's `do_id`, then that DO's current version
+    /// when it covers exactly these trades. Plain reads on the pack txn, no row locks.
+    async fn replay(&mut self, trade_ids: &[TradeId]) -> Result<Option<DocRef>, Error> {
+        let ids = link::distinct_ids(trade_ids);
+        let conn = self.conn()?;
+        let Link::Linked(id) = link::resolve(&mut *conn, &ids).await? else {
+            return Ok(None);
+        };
+        let (_, do_id): (String, Option<i64>) = sqlx::query_as(INVOICE_READ_SQL)
+            .bind(id)
+            .fetch_one(&mut *conn)
+            .await
+            .map_err(map)?;
+        let Some(do_id) = do_id else {
+            return Ok(None);
+        };
+        let version: Option<i32> = sqlx::query_scalar(REPLAY_SQL)
+            .bind(do_id)
+            .bind(&ids)
+            .fetch_optional(&mut *conn)
+            .await
+            .map_err(map)?;
+        Ok(version.map(|v| DocRef::new(DocId::new(do_id), Version::new(v))))
+    }
+
+    /// An invoice already linked to a DO that is not a replay rolls the pack txn back, then
+    /// writes the alert.
     async fn invoice_no(&mut self, trade_ids: &[TradeId]) -> Result<Option<String>, Error> {
         let ids = link::distinct_ids(trade_ids);
         let (id, invoice_no, do_id) = linked_invoice(self.conn()?, &ids).await?;

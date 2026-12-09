@@ -59,6 +59,7 @@ fn cr094_pack_runs_checks_first_and_in_order() {
         [
             "open_pack",
             "facts",
+            "replay",
             "invoice_no",
             "trade_terms",
             "number_state",

@@ -9,8 +9,11 @@ excess_entry
 doc
 doc_version
 invoice
+invoice_bar
+invoice_line
 invoice_bind_prompt
 series
+do_number
 settlement
 note
 note_number

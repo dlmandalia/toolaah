@@ -1,7 +1,7 @@
 //! CR-082 DO-to-invoice link (ADR-024 amended 07-12 06:45): pack links one current invoice and
 //! stamps `invoice.do_id`; unlinked and ambiguous block with the reason in the body; a second DO on
-//! a linked invoice is the conflict, with one alert event and one LKS outbox row; the pack lock
-//! sequence follows `contracts/sql/lock_order.txt`.
+//! a linked invoice is the 2019 conflict (CR-095), with one alert event and one LKS outbox row; the
+//! pack lock sequence follows `contracts/sql/lock_order.txt`.
 
 use std::path::PathBuf;
 use std::sync::Arc;
@@ -11,8 +11,8 @@ use toolaah_do::checks::{
 };
 use toolaah_do::issue::{DoStore, Reissue};
 use toolaah_do::pg::{
-    DO_INVOICE_CONFLICT, INVOICE_AMBIGUOUS, INVOICE_STAMP_SQL, OUTBOX_NOTIFY_LKS,
-    PACK_LOCK_SEQUENCE, PgDoFactsLookup, PgDoService,
+    DO_INVOICE_CONFLICT, INVOICE_AMBIGUOUS, OUTBOX_NOTIFY_LKS, PACK_LOCK_SEQUENCE, PgDoFactsLookup,
+    PgDoService,
 };
 use toolaah_ports::{
     AadhaarLast4, AuthorityLetter, Collector, DoCreate, DoService, DoWarning, DocRef, Error,
@@ -36,11 +36,11 @@ fn docs_sql(name: &str) -> String {
     rest[open..close].to_owned()
 }
 
-fn ctx() -> WriteCtx {
+pub fn ctx() -> WriteCtx {
     WriteCtx::new(Source::Ui, "ui")
 }
 
-fn body(trades: &[i64]) -> DoCreate {
+pub fn body(trades: &[i64]) -> DoCreate {
     DoCreate::new(
         trades.iter().map(|t| TradeId::new(*t)).collect(),
         VaultId::new(1),
@@ -48,7 +48,7 @@ fn body(trades: &[i64]) -> DoCreate {
 }
 
 /// [`body`] with a matching collector and authority letter, so rule 9 passes in pack (CR-094).
-fn pack_body(trades: &[i64]) -> DoCreate {
+pub fn pack_body(trades: &[i64]) -> DoCreate {
     body(trades).with_collector(
         Some(Collector::new(
             " ramesh kumar ".to_owned(),
@@ -62,7 +62,7 @@ fn pack_body(trades: &[i64]) -> DoCreate {
     )
 }
 
-fn service(db: &TestDb, issuer: i64) -> Arc<dyn DoService> {
+pub fn service(db: &TestDb, issuer: i64) -> Arc<dyn DoService> {
     Arc::new(PgDoService::new(
         db.pool.clone(),
         Arc::new(PgTestDb(db.pool.clone())),
@@ -80,13 +80,13 @@ async fn checks(db: &TestDb, trades: &[i64]) -> Error {
         .unwrap_err()
 }
 
-fn rule(e: &Error) -> &str {
+pub fn rule(e: &Error) -> &str {
     assert_eq!(e.fields.len(), 1, "{e:?}");
     e.fields[0].rule.as_ref()
 }
 
 /// Issuer, party and a priced trade with one allotted bar `B1` of weight 300000.
-async fn base(name: &str) -> Option<(TestDb, i64, i64, i64)> {
+pub async fn base(name: &str) -> Option<(TestDb, i64, i64, i64)> {
     let db = test_db(name).await?;
     let issuer = db.seed_issuer().await;
     let party = db.seed_party().await;
@@ -97,7 +97,7 @@ async fn base(name: &str) -> Option<(TestDb, i64, i64, i64)> {
 }
 
 /// [`base`] plus invoice [`INVOICE_NO`] on the trade's booking with bar `B1`/300000, `net_paise` 0.
-async fn linked(name: &str) -> Option<(TestDb, i64, i64, i64)> {
+pub async fn linked(name: &str) -> Option<(TestDb, i64, i64, i64)> {
     let (db, issuer, party, t) = base(name).await?;
     let inv = db
         .seed_invoice_bars(
@@ -249,33 +249,59 @@ async fn cr082_two_invoices_are_ambiguous() {
     db.drop_schema().await;
 }
 
-fn assert_conflict(err: &Error) {
-    assert_eq!(err.code, ErrorCode::SeriesConflict);
+/// The CR-082 link conflict: 2019 `INVOICE_STATE` (CR-095), detail `INVOICE_STATE: …`, rule
+/// `do_invoice_conflict`.
+pub fn assert_conflict(err: &Error) {
+    assert_eq!(err.code, ErrorCode::InvoiceState);
+    assert_eq!(err.code.num(), 2019);
     assert!(err.detail.starts_with("INVOICE_STATE"), "{}", err.detail);
     assert_eq!(rule(err), DO_INVOICE_CONFLICT);
 }
 
+/// CR-095: the invoice covers `t1` (booking) and `t2` (`invoice_line`); a DO of `[t1, t2]` is on
+/// it, so a pack of `[t1]` alone is a genuinely different DO, not a replay: 2019 with one alert.
 #[tokio::test]
 async fn cr082_second_do_on_linked_invoice_is_conflict_with_one_alert() {
-    let Some((db, issuer, t, inv)) = linked("cr082_conflict").await else {
+    let Some((db, issuer, party, t1)) = base("cr082_conflict").await else {
         return;
     };
+    let t2 = db.seed_trade(party, "OPEN_PRICED", "{}").await;
+    let inv = db
+        .seed_invoice_bars(
+            INVOICE_NO,
+            party,
+            Some(t1),
+            r#"{"net_paise":0}"#,
+            &[("B1", 300_000)],
+        )
+        .await;
+    db.seed_invoice_line(inv, t2).await;
     let first = service(&db, issuer)
-        .pack(&ctx(), pack_body(&[t]))
+        .pack(&ctx(), pack_body(&[t1, t2]))
         .await
         .unwrap();
     let linked_row = db.invoice_link(inv).await;
+    assert_eq!(linked_row.0, Some(first.id.get()));
     let before = db.snapshot().await;
+    let assets = db.pack_counts().await;
+    assert_eq!(db.alerts().await, (0, 1, 0));
 
-    // Through the service: invoice_no sees the link, before any write.
+    // Through the service: the replay read finds a DO of other trades, so invoice_no sees the
+    // link, before any write.
     let err = service(&db, issuer)
-        .pack(&ctx(), pack_body(&[t]))
+        .pack(&ctx(), pack_body(&[t1]))
         .await
         .unwrap_err();
     assert_conflict(&err);
     assert_eq!(db.snapshot().await, before);
     assert_eq!(db.invoice_link(inv).await, linked_row);
-    // CR-094: the first pack's `do_packed` event is the other event row.
+    let after_counts = db.pack_counts().await;
+    assert_eq!(
+        (after_counts.3, after_counts.4),
+        (assets.3, assets.4),
+        "no asset"
+    );
+    // Exactly one conflict event and one LKS outbox row; the other event is the first pack's.
     assert_eq!(db.alerts().await, (1, 2, 1));
     let (after, object): (String, String) = sqlx::query_as(
         "SELECT after::text, object_type || ':' || object_id FROM event \
@@ -286,7 +312,7 @@ async fn cr082_second_do_on_linked_invoice_is_conflict_with_one_alert() {
     .unwrap();
     assert_eq!(object, format!("invoice:{inv}"));
     let want = format!(
-        r#"{{"kind": "do_invoice_conflict", "invoice_id": {inv}, "invoice_no": "{INVOICE_NO}", "linked_do_id": {}, "trade_ids": [{t}]}}"#,
+        r#"{{"kind": "do_invoice_conflict", "invoice_id": {inv}, "invoice_no": "{INVOICE_NO}", "linked_do_id": {}, "trade_ids": [{t1}]}}"#,
         first.id.get()
     );
     let same: (bool, bool) =
@@ -298,10 +324,10 @@ async fn cr082_second_do_on_linked_invoice_is_conflict_with_one_alert() {
             .unwrap();
     assert_eq!(same, (true, true), "{after}");
 
-    // Through the pack txn: the invoice step sees another DO; the doc rows roll back.
+    // Through the pack txn: the invoice step sees a DO already on it; the doc rows roll back.
     let s = store(&db, FakeSettings::new(Some(issuer)));
     let err = s
-        .insert_do(&ctx(), new_do_for(t, "78", INVOICE_NO))
+        .insert_do(&ctx(), new_do_for(t1, "78", INVOICE_NO))
         .await
         .unwrap_err();
     assert_conflict(&err);
@@ -361,37 +387,6 @@ async fn cr082_second_current_same_do_id_is_23505() {
         (pg.code().as_deref(), pg.constraint()),
         (Some("23505"), Some("uq_inv_live_do"))
     );
-    db.drop_schema().await;
-}
-
-#[tokio::test]
-async fn cr082_idempotent_stamp_same_do() {
-    let Some((db, issuer, t, inv)) = linked("cr082_idem").await else {
-        return;
-    };
-    let r = service(&db, issuer)
-        .pack(&ctx(), pack_body(&[t]))
-        .await
-        .unwrap();
-    let n = sqlx::query(INVOICE_STAMP_SQL)
-        .bind(inv)
-        .bind(r.id.get())
-        .execute(&db.pool)
-        .await
-        .unwrap()
-        .rows_affected();
-    assert_eq!(n, 1);
-    // Both triggers accept it; do_id is unchanged and T1 bumps version.
-    assert_eq!(db.invoice_link(inv).await, (Some(r.id.get()), 4));
-    // Another DO id hits 0 rows.
-    let n = sqlx::query(INVOICE_STAMP_SQL)
-        .bind(inv)
-        .bind(r.id.get() + 1)
-        .execute(&db.pool)
-        .await
-        .unwrap()
-        .rows_affected();
-    assert_eq!(n, 0);
     db.drop_schema().await;
 }
 
@@ -659,16 +654,15 @@ fn table_of(stmt: &str) -> (String, bool, bool) {
 }
 
 /// No DB: every pack statement's first table never goes to a lower F8 slot, except the final
-/// `invoice` UPDATE, a re-touch of the row locked earlier. `do_number` is locked after `series`
-/// (as `note_number` after `note`), so it takes the `series` slot.
+/// `invoice` UPDATE, a re-touch of the row locked earlier. `do_number` is the `lock_order.txt`
+/// entry right after `series` (CR-095).
 #[test]
 fn cr082_pack_lock_sequence_follows_lock_order() {
     let order = lock_order();
     let slot = |t: &str| {
-        let name = if t == "do_number" { "series" } else { t };
         order
             .iter()
-            .position(|o| o == name)
+            .position(|o| o == t)
             .unwrap_or_else(|| panic!("{t} not in lock_order.txt"))
     };
     let mut high = 0;

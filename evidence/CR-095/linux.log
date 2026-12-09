@@ -1,0 +1,331 @@
+# CR-095 Linux evidence (WSL2 Ubuntu, 6.6.87.2-microsoft-standard-WSL2), 2026-12-08T05:12Z, branch factory/332-cr-095-adr-024 at fd667a2e
+# origin/main 4ed1bf29; git merge-base --is-ancestor origin/main HEAD: yes
+# Fresh postgres:16 test cluster (new container, empty database); TOOLAAH_TEST_DB_URL set (value not logged). WSL2 is also the Windows host run.
+
+## Criteria 1-3, 9, 10: TOOLAAH_TEST_DB_URL=... cargo test -p toolaah-do --features postgres --locked (exit 0)
+test do_number::tests::edit_at_max_revision_is_series_conflict_and_writes_nothing ... ok
+test do_number::tests::next_suffix_skips_past_the_highest_listed_revision ... ok
+test pg::error::tests::cr082_link_errors_carry_the_rule ... ok
+test pg::error::tests::cr082_live_do_unique_is_invoice_state_conflict ... ok
+test pg::error::tests::do_number_unique_is_series_conflict ... ok
+test pg::error::tests::doc_vault_fkey_is_not_found ... ok
+test pg::error::tests::lock_timeout_is_busy ... ok
+test pg::error::tests::pool_timeout_is_busy ... ok
+test pg::error::tests::serialization_and_deadlock_are_retry_exhausted ... ok
+test pg::facts::tests::cr082_bars_match_exactly_once ... ok
+test pg::error::tests::unknown_sqlstate_is_internal ... ok
+test pg::facts::tests::cr087_allotted_amount_per_trade_half_up ... ok
+test pg::series::tests::fy_starts_in_april ... ok
+test pg::series::tests::numbers_map_to_n_and_rev ... ok
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test any_member::approve_any_member_two_numbers ... ok
+test ask_errors::approve_ask_errors_typed_zero_writes ... ok
+test at_fr_5_a::approve_at_fr_5_a_ask_then_any_member_approves_sender_audited ... ok
+test errors::approve_errors_typed_zero_writes ... ok
+test port::approve_implements_port_against_mock ... ok
+test twice::approve_twice_returns_stored_ref_no_second_write ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test checks::at_fr_89_a ... ok
+test checks::at_fr_90_a ... ok
+test checks::at_fr_91_a ... ok
+test checks::checks_errors_typed_zero_writes ... ok
+test checks::checks_implements_port_against_mock ... ok
+test checks::checks_order_is_fixed ... ok
+test checks::cr086_ac2_no_letter_blocks ... ok
+test checks::cr086_ac3_id_alone_is_not_authority ... ok
+test checks::cr086_ac5_lookup_collectors_are_overwritten ... ok
+test checks::cr086_last4_masked ... ok
+test checks::cr086_ac4_mismatches_block ... ok
+test checks::cr087_missing_rate_gives_no_warning ... ok
+test checks::cr087_amount_never_blocks ... ok
+test checks::cr087_weight_mismatch_blocks_at_rule_8 ... ok
+test checks::cr087_warns_only_over_100_paise ... ok
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test at_fr_99_a ... ok
+test do_edit_78_to_78_R1_to_78_R2_base_not_reused ... ok
+test edit_unlisted_is_not_issued_and_writes_nothing ... ok
+test errors_display_the_number ... ok
+test issue_refuses_any_listed_base ... ok
+test two_bases_get_independent_suffixes ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test at_fr_124_a_future_no_packing_list ... ok
+test at_fr_124_a_hold_no_packing_list ... ok
+test at_fr_124_c_future_zero_pack ... ok
+test due_emits_packing_list ... ok
+test due_missing_packing_list_reported ... ok
+test not_due_omission_not_missing ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test at_fr_25::issue_at_fr_25_a_delivery_needs_do ... ok
+test at_fr_100::issue_at_fr_100_a_number_from_invoice_and_format ... ok
+test at_fr_94::issue_at_fr_94_a_config_change_doc_same ... ok
+test at_fr_99::issue_at_fr_99_a_edit_burns_suffix ... ok
+test cr094::cr094_collector_mismatch_blocks_in_pack ... ok
+test cr094::cr094_failing_rule_blocks_with_the_preview_error_and_no_insert ... ok
+test cr094::cr094_pack_runs_checks_first_and_in_order ... ok
+test cr094::cr094_warning_does_not_block_pack ... ok
+test cr095::cr095_inv_no_at_i32_max_fits ... ok
+test cr095::cr095_inv_no_strips_leading_zeros_and_keeps_raw_snapshot ... ok
+test cr095::cr095_no_replay_packs_as_before ... ok
+test cr095::cr095_inv_no_without_a_do_number_is_validation_on_invoice_no ... ok
+test cr095::cr095_replay_returns_the_issued_do_before_the_invoice_read ... ok
+test port::issue_implements_port_against_mock ... ok
+test snapshot::issue_snapshot_escapes_strings ... ok
+test errors::issue_errors_typed_zero_writes ... ok
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test approve::lock_and_read_none_for_unknown_id ... ok
+test approve::mark_issued_bumps_version_and_issues_current ... ok
+test approve::lock_and_read_maps_kind_and_state ... ok
+test approve::mark_issued_version_stale_writes_nothing ... ok
+test cr082::cr082_bars_match_and_mismatch ... ok
+test cr082::cr082_concurrent_pack_race_one_winner ... ok
+test cr082::cr082_outbox_statement_is_the_docs_copy ... ok
+test cr082::cr082_pack_lock_sequence_follows_lock_order ... ok
+test cr082::cr082_invoice_line_covers_the_other_trade ... ok
+test cr082::cr082_link_happy_path ... ok
+test cr082::cr082_no_invoice_blocks_and_writes_nothing ... ok
+test cr082::cr082_partial_link_blocks_like_no_invoice ... ok
+test cr082::cr082_rk_reissue_never_relinks ... ok
+test cr082::cr082_second_current_same_do_id_is_23505 ... ok
+test cr082::cr082_snapshot_number_mismatch_is_conflict ... ok
+test cr082::cr082_second_do_on_linked_invoice_is_conflict_with_one_alert ... ok
+test cr082::cr082_supersede_inherits_do_id ... ok
+test cr082::cr082_totals_from_bars_and_net_paise ... ok
+test cr082::cr082_two_invoices_are_ambiguous ... ok
+test cr086::cr086_ac1_match_packs_and_stores ... ok
+test cr086::cr086_ac2_no_letter_blocks_and_writes_nothing ... ok
+test cr086::cr086_ac5_never_picked_from_history ... ok
+test cr086::cr086_ac6_last4_check_constraint ... ok
+test cr086::cr086_ac8_app_grants_select_insert_only ... ok
+test cr086::cr086_failed_pack_writes_no_collector ... ok
+test cr087::cr087_allotted_amount_rounds_per_trade ... ok
+test cr087::cr087_facts_carry_allotted_amount_and_invoice_net ... ok
+test cr087::cr087_missing_rate_no_warning_no_block ... ok
+test cr087::cr087_non_zero_net_passes_rule_8 ... ok
+test cr087::cr087_pack_succeeds_with_warning_net ... ok
+test cr087::cr087_warning_only_over_100_paise ... ok
+test cr087::cr087_weight_mismatch_still_blocks ... ok
+test cr094::cr094_blocked_pack_appends_no_event ... ok
+test cr094::cr094_pack_appends_one_do_packed_event ... ok
+test cr094::cr094_pack_with_warning_net_succeeds ... ok
+test cr094::cr094_race_allotment_changed_blocks_pack ... ok
+test cr087::cr087_stored_nets_101_100_minus_99 ... ok
+test cr094::cr094_race_collector_changed_blocks_pack ... ok
+test cr094::cr094_race_invoice_superseded_blocks_pack ... ok
+test cr094::cr094_reissue_appends_one_do_reissued_event ... ok
+test cr095::cr095_do_number_from_invoice_no_without_leading_zeros ... ok
+test cr095::cr095_repeat_pack_replays_the_issued_do_with_no_write ... ok
+test cr095::cr095_stamp_on_a_linked_invoice_hits_zero_rows ... ok
+test facts::facts_empty_for_unknown_or_void_trades ... ok
+test facts::facts_reads_trades_and_live_allotment ... ok
+test facts::facts_unpriced_trade_without_live_allocation ... ok
+test service::approve_draft_once_then_repeat_returns_same_ref ... ok
+test service::checks_priced_allotted_trade_blocks_at_invoice_unlinked ... ok
+test service::checks_unknown_trade_is_not_found ... ok
+test service::pack_is_blocked_and_writes_no_doc ... ok
+test store::cr082_invoice_no_reads_the_linked_number ... ok
+test store::current_do_none_for_draft_or_other_kind ... ok
+test store::insert_do_series_conflict_writes_nothing ... ok
+test store::insert_do_unknown_vault_is_not_found ... ok
+test store::insert_do_validation_without_issuer_or_bad_number ... ok
+test store::insert_do_writes_doc_version_number_and_asset ... ok
+test store::reads_are_empty_then_follow_insert_and_reissue ... ok
+test store::reissue_do_series_conflict_when_burned_number_is_not_issued ... ok
+test store::reissue_do_series_conflict_when_next_number_exists ... ok
+test store::reissue_do_supersedes_burns_and_copies_snapshot ... ok
+test store::reissue_do_unknown_doc_is_not_found ... ok
+test store::reissue_do_version_stale_writes_nothing ... ok
+test store::sql_injection_text_round_trips_as_data ... ok
+test store::trade_terms_none_for_unknown_or_void ... ok
+test store::trade_terms_reads_rates_formula_and_tax ... ok
+test result: ok. 65 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 26.56s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+## Criteria 4, 10: TOOLAAH_TEST_DB_URL=... cargo test -p toolaah-docs --features postgres --locked (exit 0)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.25s
+test result: ok. 105 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 33 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.12s
+test result: ok. 0 passed; 0 failed; 36 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+## Criterion 10: TOOLAAH_TEST_DB_URL=... cargo test -p toolaah-outbox --features pg-tests --locked (exit 0)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 65 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+test result: ok. 24 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 18.27s
+test result: ok. 62 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.18s
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 27 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.26s
+test result: ok. 0 passed; 0 failed; 7 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+## Criteria 4-9: single commands
+## cargo test -p toolaah-ports --locked error_codes_match_errors_toml
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+test ports::error_codes_match_errors_toml ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.00s
+exit=0
+## cargo test -p toolaah-api --locked regen_is_clean
+test r#gen::codegen_fixtures::regen_is_clean ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.15s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 21 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 14 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 15 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+exit=0
+## cargo test -p toolaah-db --locked lock_order_matches_contract_file
+test db::lock_order::tests::lock_order_matches_contract_file ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+exit=0
+## cargo test -p toolaah-notes --locked --test lock_order
+test same_table_rows_ascend_and_relock_is_noop ... ok
+test canonical_list_keeps_w0_order ... ok
+test lock_order_confirm_edit_cancel ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit=0
+## cargo test -p toolaah-outbox --locked --test handoff f8_matches_lock_order_txt
+test lock_order::f8_matches_lock_order_txt ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 23 filtered out; finished in 0.00s
+exit=0
+## cargo test -p toolaah-outbox --locked --test booking_post lock_order
+test booking_post_lint_lock_order::booking_post_lock_order_do_fixture_reissue_number_first_fails ... ok
+test booking_post_lint_lock_order::booking_post_lock_order_do_fixture_stamp_without_update_lock_fails ... ok
+test booking_post_lint_lock_order::booking_post_lock_order_do_fixture_pack_series_first_fails ... ok
+test booking_post_lint_lock_order::booking_post_lock_order_lint_does_not_join_sibling_arms ... ok
+test booking_post_lint_lock_order::booking_post_lock_order_lint_fails_on_wrong_order_fixture ... ok
+test booking_post_lint_lock_order::booking_post_lock_order_lint_fails_when_one_arm_is_wrong ... ok
+test booking_post_lint_lock_order::booking_post_lock_order_do_target_passes_on_store ... ok
+test booking_post_lint_lock_order::booking_post_lock_order_invoice_method_map_covers_both_traits ... ok
+test booking_post_lint_lock_order::booking_post_lock_order_invoice_target_passes_on_txn ... ok
+test booking_post_lint_lock_order::booking_post_lock_order_lint_rollback_to_savepoint_and_helpers ... ok
+test booking_post_lint_lock_order::booking_post_lock_order_lint_side_table_and_unknown_table ... ok
+test booking_post_lint_lock_order::booking_post_lock_order_txt_is_read_from_contracts ... ok
+test booking_post_lint_lock_order::booking_post_lock_order_retouch_is_opt_in ... ok
+test booking_post_lint_lock_order::booking_post_lock_order_unresolved_const_is_an_error ... ok
+test booking_post_lint_lock_order::booking_post_lock_order_lint_finds_sequences_a_b_d ... ok
+test booking_post_lint_lock_order::booking_post_lock_order_lint_passes_on_real_txn_files ... ok
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 49 filtered out; finished in 0.04s
+exit=0
+## cargo test -p toolaah-do --locked
+test do_number::tests::edit_at_max_revision_is_series_conflict_and_writes_nothing ... ok
+test do_number::tests::next_suffix_skips_past_the_highest_listed_revision ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test any_member::approve_any_member_two_numbers ... ok
+test ask_errors::approve_ask_errors_typed_zero_writes ... ok
+test at_fr_5_a::approve_at_fr_5_a_ask_then_any_member_approves_sender_audited ... ok
+test errors::approve_errors_typed_zero_writes ... ok
+test port::approve_implements_port_against_mock ... ok
+test twice::approve_twice_returns_stored_ref_no_second_write ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test checks::at_fr_89_a ... ok
+test checks::at_fr_91_a ... ok
+test checks::at_fr_90_a ... ok
+test checks::checks_errors_typed_zero_writes ... ok
+test checks::checks_implements_port_against_mock ... ok
+test checks::cr086_ac2_no_letter_blocks ... ok
+test checks::checks_order_is_fixed ... ok
+test checks::cr086_ac3_id_alone_is_not_authority ... ok
+test checks::cr086_ac5_lookup_collectors_are_overwritten ... ok
+test checks::cr086_ac4_mismatches_block ... ok
+test checks::cr086_last4_masked ... ok
+test checks::cr087_missing_rate_gives_no_warning ... ok
+test checks::cr087_warns_only_over_100_paise ... ok
+test checks::cr087_amount_never_blocks ... ok
+test checks::cr087_weight_mismatch_blocks_at_rule_8 ... ok
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test at_fr_99_a ... ok
+test errors_display_the_number ... ok
+test issue_refuses_any_listed_base ... ok
+test edit_unlisted_is_not_issued_and_writes_nothing ... ok
+test two_bases_get_independent_suffixes ... ok
+test do_edit_78_to_78_R1_to_78_R2_base_not_reused ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test at_fr_124_a_future_no_packing_list ... ok
+test at_fr_124_a_hold_no_packing_list ... ok
+test at_fr_124_c_future_zero_pack ... ok
+test due_emits_packing_list ... ok
+test due_missing_packing_list_reported ... ok
+test not_due_omission_not_missing ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test at_fr_25::issue_at_fr_25_a_delivery_needs_do ... ok
+test at_fr_100::issue_at_fr_100_a_number_from_invoice_and_format ... ok
+test at_fr_94::issue_at_fr_94_a_config_change_doc_same ... ok
+test at_fr_99::issue_at_fr_99_a_edit_burns_suffix ... ok
+test cr094::cr094_collector_mismatch_blocks_in_pack ... ok
+test cr094::cr094_pack_runs_checks_first_and_in_order ... ok
+test cr094::cr094_warning_does_not_block_pack ... ok
+test cr095::cr095_inv_no_at_i32_max_fits ... ok
+test cr094::cr094_failing_rule_blocks_with_the_preview_error_and_no_insert ... ok
+test cr095::cr095_inv_no_strips_leading_zeros_and_keeps_raw_snapshot ... ok
+test cr095::cr095_inv_no_without_a_do_number_is_validation_on_invoice_no ... ok
+test cr095::cr095_replay_returns_the_issued_do_before_the_invoice_read ... ok
+test cr095::cr095_no_replay_packs_as_before ... ok
+test port::issue_implements_port_against_mock ... ok
+test snapshot::issue_snapshot_escapes_strings ... ok
+test errors::issue_errors_typed_zero_writes ... ok
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit=0
+## cargo test -p toolaah-notify --locked --test confirm
+test at_fr_73::confirm_all_seven_price_lines_in_order ... ok
+test at_fr_73::at_fr_73_a_confirm_every_saved_number_buy_and_sell ... ok
+test at_fr_73::confirm_number_formats_at_i64_extremes ... ok
+test at_fr_73::confirm_no_numbers_gives_no_messages ... ok
+test at_fr_73::confirm_trims_ref_unit_and_numbers ... ok
+test at_fr_88::at_fr_88_a_confirm_accountant_note_invoiced_swap_and_edit ... ok
+test errors::confirm_errors_typed_zero_writes ... ok
+test group_note::confirm_group_note_never_shows_a_code ... FAILED
+test port::confirm_implements_port_against_mock ... ok
+test group_note::confirm_group_note_exact_text_per_code ... ok
+thread 'group_note::confirm_group_note_never_shows_a_code' (655640) panicked at crates/toolaah-notify/tests/confirm/group_note.rs:119:5:
+  left: 26
+ right: 25
+test result: FAILED. 9 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+error: test failed, to rerun pass `-p toolaah-notify --test confirm`
+exit=101
+
+## Criterion 3: grep -n "SeriesConflict" crates/toolaah-do/src/pg/error.rs (number reuse and its test only; none in invoice_state_conflict)
+80:            Error::new(ErrorCode::SeriesConflict, "DO number is already used")
+112:        assert_eq!(e.code, ErrorCode::SeriesConflict);
+
+## Criterion 4: generated code and docs literals
+47:    INVOICE_STATE = 2019,
+148:            ErrorCode::INVOICE_STATE => Some(409),
+128:    #[serde(rename = "INVOICE_STATE")]
+# grep -n '2019\|"INVOICE_STATE"' crates/toolaah-docs/src/invoice/error.rs (doc comments only; none in code()/name())
+1://! Invoice errors: codes 2019, 2020, 2023, 2024, 2025 from 04-lld/00-error-codes-2.md, and the
+2://! mapping from what the database did (09-delta-v048-api.md §1-§2). 2019 is the shared
+34:    /// 2019 `INVOICE_STATE`: unique violation, 0-row CAS, or first-CURRENT loser.
+104:    /// Maps a store outcome: 23505 is 2019, 23514, the T1 rule and the `invoice_bar` cap are 2020,
+
+## Criterion 5: contracts/sql/lock_order.txt (26 lines)
+msg_claim,booking_post,trade,receipt,bar,allocation,delivery_net,excess_entry,doc,doc_version,invoice,invoice_bar,invoice_line,invoice_bind_prompt,series,do_number,settlement,note,note_number,invoice_adjust,ask,banner,outbox,party,setting,ledger_head
+
+## factory/checks.sh (exit 101): cargo check and cargo clippy -D warnings pass, UI npm test/build pass;
+## cargo test --workspace --locked --no-fail-fast has exactly one failure:
+---- group_note::confirm_group_note_never_shows_a_code stdout ----
+
+thread 'group_note::confirm_group_note_never_shows_a_code' (288014) panicked at crates/toolaah-notify/tests/confirm/group_note.rs:119:5:
+assertion `left == right` failed
+  left: 26
+ right: 25
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    group_note::confirm_group_note_never_shows_a_code
+
+test result: FAILED. 9 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p toolaah-notify --test confirm`

@@ -262,7 +262,7 @@ mod ports {
     fn error_codes_match_errors_toml() {
         let toml = fs::read_to_string(root().join("contracts/errors.toml")).unwrap();
         let expected = parse_errors_toml(&toml);
-        assert_eq!(expected.len(), 25);
+        assert_eq!(expected.len(), 26);
 
         let actual: Vec<(u16, String)> = ErrorCode::ALL
             .iter()
@@ -317,6 +317,25 @@ mod ports {
                 ErrorCode::AskCasFailed,
                 ErrorCode::GateStillClosed,
                 ErrorCode::ApprovalRequired
+            ]
+        );
+    }
+
+    #[test]
+    fn cr_095_invoice_state() {
+        assert_eq!(ErrorCode::InvoiceState.num(), 2019);
+        assert_eq!(ErrorCode::InvoiceState.as_str(), "INVOICE_STATE");
+
+        let at = ErrorCode::ALL
+            .iter()
+            .position(|c| *c == ErrorCode::ApprovalRequired)
+            .expect("ApprovalRequired in ALL");
+        assert_eq!(
+            &ErrorCode::ALL[at..at + 3],
+            &[
+                ErrorCode::ApprovalRequired,
+                ErrorCode::InvoiceState,
+                ErrorCode::QuorumLost
             ]
         );
     }
