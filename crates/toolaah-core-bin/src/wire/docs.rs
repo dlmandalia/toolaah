@@ -9,9 +9,9 @@
 //! on the ASK series of the Settings `default_issuer`, read from the snapshot at wire time (no I/O;
 //! without a valid key `DoService` stays unset); `DeliveryService` is the U2.00i `PgDelivery` over
 //! the CR-069 `PgExtraShortStore` and `PgCarrySettleAskHook` (the hook reads `fr60_delivery_jid` and
-//! `default_issuer` from `Settings` on each call). The pools are the `PgDb` reads pool (`PgDb`
-//! exposes no writes pool, evidence/U2.00z/defects.md D1). `PgExtraShortStore` takes the same
-//! loaded M06 `Units` snapshot as `AllocService` (`Deps.units`, CR-085).
+//! `default_issuer` from `Settings` on each call). `DocStore`'s `PgStorage` is on the `PgDb` writes
+//! pool (CR-117); `PgAskStore` and `PgDoService` are on the reads pool. `PgExtraShortStore` takes
+//! the same loaded M06 `Units` snapshot as `AllocService` (`Deps.units`, CR-085).
 //! Still unset (mock in test, exit 4 in prod; evidence/U2.00q/remaining.md): `VaultDelivery`, whose
 //! CR-071 email sender needs a real `MailTransport` that main does not have (evidence/CR-071/
 //! defects.md D1, owner CR-071 follow-up #616).
@@ -49,7 +49,7 @@ pub fn wire(b: &mut StateBuilder, deps: &Deps) {
     b.set_template_store(Arc::new(TemplateRepo::new()));
     #[cfg(feature = "postgres")]
     if let Some(pg) = &deps.pg {
-        let storage = Arc::new(PgStorage::new(pg.reads().clone()));
+        let storage = Arc::new(PgStorage::new(pg.writes().clone()));
         b.set_doc_store(Arc::new(DocStoreImpl::new(storage, deps.clock.clone())));
         b.set_series(Arc::new(PgSeries::new()));
         match default_issuer(deps.settings.as_ref()) {
