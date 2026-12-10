@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# CR-101 tests for deploy/pg/bind-check.sh: the real compose file, postgresql.conf and
+# CR-101 and CR-111 tests for deploy/pg/bind-check.sh: the real compose file, postgresql.conf and
 # pg_hba.conf pass; each bad fixture fails with its reason; CRLF copies pass; usage errors exit 2.
 #
 # Usage: bash deploy/pg/test.sh
@@ -70,12 +70,24 @@ expect compose_long_no_host_ip 1 "compose-long-no-host-ip.yaml:16: long-syntax p
   "$FX/compose-long-no-host-ip.yaml" "$CONF" "$HBA"
 expect compose_no_subnet 1 "compose-no-subnet.yaml:-: no pinned subnet" \
   "$FX/compose-no-subnet.yaml" "$CONF" "$HBA"
+expect compose_command_flow 1 "compose-command-flow.yaml:7: command overrides listen_addresses in service toolaah-postgres" \
+  "$FX/compose-command-flow.yaml" "$CONF" "$HBA"
+expect compose_command_block 1 "compose-command-block.yaml:17: command overrides listen_addresses in service toolaah-backup" \
+  "$FX/compose-command-block.yaml" "$CONF" "$HBA"
+expect compose_command_string 1 "compose-command-string.yaml:7: command overrides listen_addresses in service toolaah-postgres" \
+  "$FX/compose-command-string.yaml" "$CONF" "$HBA"
 
 # Each bad postgresql.conf fixture with the real compose file and pg_hba.conf.
 expect listen_star 1 "postgresql-listen-star.conf:2: listen_addresses has *" \
   "$COMPOSE" "$FX/postgresql-listen-star.conf" "$HBA"
 expect listen_any 1 "postgresql-listen-any.conf:2: listen_addresses has 0.0.0.0" \
   "$COMPOSE" "$FX/postgresql-listen-any.conf" "$HBA"
+expect conf_include 1 "postgresql-include.conf:5: include directive is not allowed" \
+  "$COMPOSE" "$FX/postgresql-include.conf" "$HBA"
+expect conf_include_if_exists 1 "postgresql-include-if-exists.conf:4: include_if_exists directive is not allowed" \
+  "$COMPOSE" "$FX/postgresql-include-if-exists.conf" "$HBA"
+expect conf_include_dir 1 "postgresql-include-dir.conf:4: include_dir directive is not allowed" \
+  "$COMPOSE" "$FX/postgresql-include-dir.conf" "$HBA"
 
 # Each bad pg_hba.conf fixture with the real compose file and postgresql.conf.
 expect hba_trust 1 "pg_hba-trust.conf:6: trust is not allowed" \

@@ -2,7 +2,9 @@
 # Checks the Postgres and Compose bind rules (CR-101, Agastya S-01): every published port is on
 # 127.0.0.1, the compose default network is a pinned private /24 with toolaah-postgres on a fixed
 # address in it, listen_addresses names only loopback and that address, and pg_hba.conf is
-# scram-only with no trust and no source wider than the pinned subnet or 127.0.0.1/32.
+# scram-only with no trust and no source wider than the pinned subnet or 127.0.0.1/32. CR-111:
+# postgresql.conf has no include, include_if_exists or include_dir directive, and no service
+# command: sets listen_addresses (or listen-addresses).
 # Plain bash, awk and sed; needs no Docker daemon, reads no environment variable, writes no file.
 # Usage: bash bind-check.sh <compose-file> <postgresql.conf> <pg_hba.conf>
 # Exit 0 clean; 1 with "<file>:<line>: <reason>" lines on stderr; 2 on usage or unreadable input.
@@ -44,8 +46,9 @@ function viol(where, reason) {
 }
 '
 
-# Compose: ports, the pinned subnet and the toolaah-postgres address. The last stdout line is
-# "NET <subnet> <address>", empty fields when the pin is missing or bad.
+# Compose: ports, the pinned subnet, the toolaah-postgres address and listen_addresses on any
+# service command:. The last stdout line is "NET <subnet> <address>", empty fields when the pin
+# is missing or bad.
 compose_out=$(sed 's/\r$//' "$1" | awk -v file="$1" "$lib"'
 # Drops a "#" comment that sits outside quotes and starts the line or follows a blank.
 function strip_comment(s,   i, c, q) {
@@ -83,6 +86,37 @@ function push(i, k) {
   fi[n] = i
   fk[n] = k
 }
+# Net count of "[" minus "]" outside quotes.
+function brackets(s,   i, c, q, d) {
+  q = ""
+  d = 0
+  for (i = 1; i <= length(s); i++) {
+    c = substr(s, i, 1)
+    if (q != "") {
+      if (q == "\"" && c == "\\") i++
+      else if (c == q) q = ""
+    } else if (c == "\"" || c == "\047") {
+      q = c
+    } else if (c == "[") {
+      d++
+    } else if (c == "]") {
+      d--
+    }
+  }
+  return d
+}
+function cmd_check(t) {
+  if (tolower(t) ~ /listen[-_]addresses/) viol(NR, "command overrides listen_addresses in service " cmd_svc)
+}
+# Starts a command: value (or block-list item) at indent ind: deeper lines, and the rest of a
+# flow list that t opens, belong to it.
+function cmd_open(t) {
+  cmd_svc = fk[2]
+  cmd_ind = ind
+  cmd_on = 1
+  flow = (t ~ /^\[/) ? brackets(t) : 0
+  cmd_check(t)
+}
 function close_long() {
   if (long_line && long_ip != "127.0.0.1") viol(long_line, "long-syntax port without host_ip: 127.0.0.1")
   long_line = 0
@@ -95,6 +129,14 @@ function close_long() {
   ind = RLENGTH
   s = substr(line, ind + 1)
   sub(/[ \t]+$/, "", s)
+  if (cmd_on) {
+    if (ind > cmd_ind || flow > 0) {
+      cmd_check(s)
+      if (flow > 0) flow += brackets(s)
+      next
+    }
+    cmd_on = 0
+  }
   if (s ~ /^-([ \t]|$)/) {
     while (n > 0 && (fi[n] > ind || (fi[n] == ind && fk[n] == "-"))) n--
     push(ind, "-")
@@ -103,6 +145,10 @@ function close_long() {
     s = substr(rest, RLENGTH + 1)
     kind = ind + 1 + RLENGTH
     p = path()
+    if (p ~ /^services\/[^\/]+\/command\/-$/) {
+      cmd_open(s)
+      next
+    }
     if (p ~ /^services\/[^\/]+\/ports\/-$/) {
       close_long()
       if (!splitkv(s)) {
@@ -122,6 +168,7 @@ function close_long() {
   if (p !~ /^services\/[^\/]+\/ports\//) close_long()
   if (p ~ /^services\/[^\/]+\/ports$/ && V != "") viol(NR, "ports must be a block list of 127.0.0.1 entries")
   else if (p ~ /^services\/[^\/]+\/ports\/-\/host_ip$/) long_ip = unq(V)
+  else if (p ~ /^services\/[^\/]+\/command$/) cmd_open(V)
   else if (p == "networks/default/ipam/config/-/subnet") {
     if (subnet != "") viol(NR, "more than one pinned subnet")
     subnet = unq(V)
@@ -161,11 +208,16 @@ rest=${net_line#NET }
 subnet=${rest%% *}
 pgaddr=${rest#* }
 
-# postgresql.conf: the last active listen_addresses wins, as in PostgreSQL.
+# postgresql.conf: no include directive; the last active listen_addresses wins, as in PostgreSQL.
 out+=$(sed 's/\r$//' "$2" | awk -v file="$2" -v pg="$pgaddr" "$lib"'
 {
   line = $0
   sub(/#.*/, "", line)
+  if (tolower(line) ~ /^[ \t]*include(_if_exists|_dir)?([ \t]|=)/) {
+    match(tolower(line), /include[a-z_]*/)
+    viol(NR, substr(tolower(line), RSTART, RLENGTH) " directive is not allowed")
+    next
+  }
   if (tolower(line) !~ /^[ \t]*listen_addresses([ \t]*=|[ \t])/) next
   sub(/^[ \t]*[A-Za-z_]+[ \t]*=?[ \t]*/, "", line)
   value = unq(line)

@@ -1,0 +1,18 @@
+# bind-check fixture: a string command: overrides listen_addresses on toolaah-postgres.
+name: toolaah
+
+services:
+  toolaah-postgres:
+    image: toolaah-postgres@sha256:0000000000000000000000000000000000000000000000000000000000000000
+    command: postgres --listen-addresses=*
+    ports:
+      - "127.0.0.1:5432:5432"
+    networks:
+      default:
+        ipv4_address: 172.31.101.10
+
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: 172.31.101.0/24
