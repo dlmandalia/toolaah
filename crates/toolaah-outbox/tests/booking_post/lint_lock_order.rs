@@ -102,6 +102,7 @@ impl Target {
                 ("lock_msg_claim", vec!["MSG_CLAIM_LOCK"]),
                 ("lock_pair", vec!["INVOICE_LOCK_PAIR"]),
                 ("share_bind_prompt", vec!["BIND_PROMPT_SHARE"]),
+                ("do_current_rev", vec!["DO_CURRENT_REV"]),
                 ("cas_supersede_old", vec!["INVOICE_SUPERSEDE_OLD_CAS"]),
                 ("cas_current_new", vec!["INVOICE_CURRENT_NEW_CAS"]),
                 ("share_settlements", vec!["SETTLEMENT_SHARE"]),
