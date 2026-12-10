@@ -18,8 +18,18 @@
 //! `attempt_id` is always 1, and the fence is the `state = 'CLAIMED'` predicate on the DONE update.
 //! `expired` is empty and `fail` writes nothing, so the sweep never touches REST claims; a stale row
 //! is taken over by `cas_takeover` on the client's retry. [`IdemService::claim_request`] stores and
-//! compares the request hash; the port's `claim` stores none. `msg_claim` (`/wa/*`) is unchanged and
-//! has no Postgres store yet.
+//! compares the request hash; the port's `claim` stores none.
+//!
+//! # WA claims on Postgres (CR-114; contracts/sql/0011)
+//! `PgMsgClaimStore` (feature `postgres`) is the [`ClaimStore`] on `msg_claim` for `/wa/*`, with
+//! [`MemStore`]'s lease, `attempt_id` and FAILED rules in DB time. The claim inserts IN_PROGRESS at
+//! `lease_until = now() + (62.85 s - elapsed)` with `ON CONFLICT DO NOTHING` in its own short txn;
+//! take-over and FAILED match only IN_PROGRESS rows with `lease_until < now()`; `finish` writes DONE
+//! through the caller's `Tx` only for the current `attempt_id` and never commits it; `release_own`
+//! is owner-checked per `(key, attempt_id)`. Its own txns run with `lock_timeout` 1 s, and the
+//! claim path gives up after [`CLAIM_ACQUIRE_TIMEOUT`] with `BUSY`. `result` is `jsonb`, so replay is
+//! JSON-equal; a request hash is `INTERNAL` (no column). core-bin `wire/wa.rs` sets the `Idem` slot
+//! to an [`IdemService`] over it when a `PgDb` is present.
 //!
 //! [`IdemService::claim_rest`] (CR-100) is the claim step a REST route calls with
 //! [`rest_request_hash`]. It returns a [`RestClaim`]: `Run { attempt_id }` when this call inserted
@@ -69,11 +79,15 @@
 use std::time::Duration;
 
 #[cfg(feature = "postgres")]
+mod msg_claim;
+#[cfg(feature = "postgres")]
 mod pg;
 mod rest;
 mod service;
 mod store;
 
+#[cfg(feature = "postgres")]
+pub use msg_claim::PgMsgClaimStore;
 #[cfg(feature = "postgres")]
 pub use pg::{PgClaimStore, REST_ROUTE};
 pub use rest::{RestClaim, rest_request_hash};

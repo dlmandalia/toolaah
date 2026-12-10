@@ -1,7 +1,8 @@
 //! Claim store seam: the claim row operations of 04-lld/00-claim-state §3 and an in-memory store.
-//! [`MemStore`] keeps the `msg_claim` rules (sql/0011); the Postgres store on `idempotency_key`
-//! (contracts/sql/0223; ADR-028) is `super::PgClaimStore` behind the `postgres` feature. The trait is
-//! async because that store runs sqlx (CR-108).
+//! [`MemStore`] keeps the `msg_claim` rules (sql/0011). Behind the `postgres` feature, the Postgres
+//! store on `msg_claim` with the same rules is `super::PgMsgClaimStore` (CR-114), and the one on
+//! `idempotency_key` (contracts/sql/0223; ADR-028) is `super::PgClaimStore`. The trait is async
+//! because those stores run sqlx (CR-108).
 // The `Error` shape is fixed by 04-lld/00-error-codes §1 (>= 256 bytes), so result_large_err fires
 // on every store method that can pass a store error through.
 #![allow(clippy::result_large_err)]
