@@ -15,7 +15,8 @@
 //!
 //! Preconditions inserted by SQL, each because no wired route creates it: the legal entity,
 //! parties, buy and sell trades (live since CR-115, but kept as fixed SQL rows), the issuer, the
-//! vault and the sell trade's invoice with its `invoice_bar` row (no `InvoiceApi` impl or mount).
+//! vault. The sell trade's invoice goes over HTTP before step 3 (CR-116): ingest A, first-CURRENT,
+//! ingest B, B's bind prompt and the UI confirm A -> B; the DO stamps B.
 //! Test doubles (mocks), each only where main has no impl: `Read` (marked mock; no Db-backed
 //! `ReadStore`), and in `Deps` the M04 settings (no Postgres `SettingRows`; `default_issuer`,
 //! `fr60_delivery_jid` and the seeded DO number default format) and the M02 ledger (no Postgres
@@ -289,36 +290,83 @@ async fn e2e_boot_flow() {
         format!("step 2 POST /v1/allotments/run: {status} {res}"),
     );
 
-    // Invoice of the sell trade (CR-082 link by `booking_id`): no wired route writes an invoice
-    // (`InvoiceApi` has no impl and is not mounted, evidence/U2.53/defects.md D3). Seeded as the
-    // CR-082 tests do: RECEIVED, its `invoice_bar` row for the received bar while unissued, then the
-    // first-CURRENT update. `net_paise` 0 is the CR-082 fixture value; the DO facts have no allotment
-    // amount yet (evidence/CR-082/defects.md (b), money ruling open), so no real net is guessed here.
-    let invoice = id(
-        &mut c,
-        &format!(
-            "INSERT INTO invoice (issuer_id, invoice_no, fy, status, is_current, party_id, \
-             booking_id, payload) VALUES ({issuer}, 'E2E/26-27/1', '2026-27', 'RECEIVED', false, \
-             {client}, {sell}, '{{\"net_paise\":0}}'::jsonb) RETURNING id"
-        ),
+    // Invoice of the sell trade (CR-082 link by `booking_id`), over HTTP (CR-116): ingest A with its
+    // bar, first-CURRENT, ingest B with the same bar, B's bind prompt for A, then the UI confirm
+    // A -> B. The DO stamps B. `net_paise` 0 is the CR-082 fixture value; the DO facts have no
+    // allotment amount yet (evidence/CR-082/defects.md (b), money ruling open).
+    let weight = id(&mut c, "SELECT weight FROM bar WHERE bar_no = 'E2E-1'").await;
+    let actor = r#"{"user":"e2e","device_id":"e2e-device"}"#;
+    let ingest = |no: &str| {
+        format!(
+            r#"{{"issuer_id":{issuer},"invoice_no":"{no}","fy":"2026-27","party_id":{client},"booking_id":{sell},"payload":{{"net_paise":0,"bars":[{{"bar_no":"E2E-1","weight":{weight}}}]}},"actor":{actor}}}"#
+        )
+    };
+    let (status, res) = send(
+        addr,
+        "POST",
+        "/v1/invoices",
+        "e2e-inv-a",
+        &ingest("E2E/26-27/1"),
     )
     .await;
-    sqlx::query(
-        "INSERT INTO invoice_bar (invoice_id, bar_no, weight_e4) \
-         SELECT $1, bar_no, weight FROM bar WHERE bar_no = 'E2E-1'",
+    f.check(
+        status == 201,
+        format!("POST /v1/invoices (A): {status} {res}"),
+    );
+    let inv_a = json_i64(&res, "id").unwrap_or(0);
+    let body = format!(r#"{{"expected_version":1,"actor":{actor}}}"#);
+    let path = format!("/v1/invoices/{inv_a}/current");
+    let (status, res) = send(addr, "POST", &path, "e2e-inv-a-current", &body).await;
+    f.check(status == 200, format!("POST {path}: {status} {res}"));
+    let (status, res) = send(
+        addr,
+        "POST",
+        "/v1/invoices",
+        "e2e-inv-b",
+        &ingest("E2E/26-27/2"),
     )
+    .await;
+    f.check(
+        status == 201,
+        format!("POST /v1/invoices (B): {status} {res}"),
+    );
+    let invoice = json_i64(&res, "id").unwrap_or(0);
+    let body = format!(r#"{{"old_invoice_id":{inv_a},"actor":{actor}}}"#);
+    let path = format!("/v1/invoices/{invoice}/bind-prompt");
+    let (status, res) = send(addr, "POST", &path, "e2e-inv-b-prompt", &body).await;
+    f.check(status == 201, format!("POST {path}: {status} {res}"));
+    let token = res
+        .split_once(r#""token":""#)
+        .and_then(|(_, rest)| rest.split_once('"'))
+        .map_or("", |(token, _)| token);
+    let body = format!(
+        r#"{{"old_invoice_id":{inv_a},"new_invoice_id":{invoice},"bind_token":"{token}","expected_versions":{{"old":2,"new":1}},"actor":{actor}}}"#
+    );
+    let (status, res) = send(
+        addr,
+        "POST",
+        "/v1/invoices/confirm",
+        "e2e-inv-confirm",
+        &body,
+    )
+    .await;
+    f.check(
+        status == 200,
+        format!("POST /v1/invoices/confirm: {status} {res}"),
+    );
+    let n: i64 = sqlx::query_scalar(
+        "SELECT count(*) FROM invoice WHERE (id = $1 AND status = 'SUPERSEDED') \
+         OR (id = $2 AND status = 'CURRENT' AND is_current)",
+    )
+    .bind(inv_a)
     .bind(invoice)
-    .execute(&mut c)
+    .fetch_one(&mut c)
     .await
     .unwrap();
-    sqlx::query(
-        "UPDATE invoice SET status = 'CURRENT', is_current = true, chain_root_id = id, \
-         issued_at = clock_timestamp(), version = version + 1 WHERE id = $1",
-    )
-    .bind(invoice)
-    .execute(&mut c)
-    .await
-    .unwrap();
+    f.check(
+        n == 2,
+        format!("invoice {inv_a} SUPERSEDED and {invoice} CURRENT: {n}"),
+    );
 
     // 3. DO for the sell trade. ADR-026 / CR-086: the request presents the party's authority letter
     // for this DO and the collector at the counter, whose name and last 4 match it (rule 9). Both

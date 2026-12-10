@@ -47,6 +47,7 @@ use toolaah_ports::{
     Sheet, StockService, Tax, TemplateStore, TradeService, Units, VaultDelivery, WaFlow, WaParse,
 };
 
+use crate::wire::invoice::InvoiceApi;
 use crate::wire::pending_delivery::Reports;
 
 /// Boxed `Send` future returned by the object-safe traits here (`async-trait` is a dev-dep only).
@@ -408,6 +409,7 @@ pub struct StateBuilder {
     pending_delivery: Option<Arc<Reports>>,
     trade_reader: Option<Arc<dyn TradeReader>>,
     trade_events: Option<Arc<dyn TradeEvents>>,
+    invoice: Option<Arc<dyn InvoiceApi>>,
     mon: Arc<dyn Mon>,
     shutdown_tx: Arc<watch::Sender<bool>>,
     shutdown: Shutdown,
@@ -426,6 +428,7 @@ impl StateBuilder {
             pending_delivery: None,
             trade_reader: None,
             trade_events: None,
+            invoice: None,
             mon,
             shutdown_tx,
             shutdown,
@@ -453,6 +456,13 @@ impl StateBuilder {
     /// Sets the api `trade_events` seam (not a `PORTS` slot; prod does not check it).
     pub fn set_trade_events(&mut self, events: Arc<dyn TradeEvents>) -> &mut StateBuilder {
         self.trade_events = Some(events);
+        self
+    }
+
+    /// Sets the one invoice API the `/v1/invoices` routes use (CR-116; not a `PORTS` slot; prod
+    /// does not check it).
+    pub fn set_invoice(&mut self, api: Arc<dyn InvoiceApi>) -> &mut StateBuilder {
+        self.invoice = Some(api);
         self
     }
 
@@ -495,6 +505,7 @@ impl StateBuilder {
             pending_delivery: self.pending_delivery,
             trade_reader: self.trade_reader,
             trade_events: self.trade_events,
+            invoice: self.invoice,
             mon: self.mon,
             cpu: Arc::new(Cpu::default()),
             ready: Arc::new(Readiness::default()),
@@ -530,6 +541,10 @@ pub struct AppState {
     pub trade_reader: Option<Arc<dyn TradeReader>>,
     /// The api `trade_events` seam; `None` unwired.
     pub trade_events: Option<Arc<dyn TradeEvents>>,
+    /// The invoice API behind the `/v1/invoices` and `/v1/wa/invoices/confirm` routes that
+    /// `app.rs` step 10 mounts (CR-116, `PgInvoiceApi` with a `PgDb`); `None` unwired, and those
+    /// paths answer 503 `3004`.
+    pub invoice: Option<Arc<dyn InvoiceApi>>,
     /// Dedicated `toolaah_mon` connection.
     pub mon: Arc<dyn Mon>,
     /// CPU permits.

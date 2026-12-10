@@ -1,0 +1,226 @@
+date: 2026-12-10T17:39:32Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+rust: rustc 1.100.0 (0ef1bc386 2026-11-09)
+checkout: 8070e802 (factory/352-cr-116-invoiceapi-impl), /home/dipen/toolaah-wt/352-cr-116-invoiceapi-impl
+db: toolaah-test-toolaah-postgres-standby-1 Up 11 hours (healthy) 5432/tcp;toolaah-test-toolaah-postgres-1 Up 11 hours (healthy) 127.0.0.1:55432->5432/tcp;
+# TOOLAAH_TEST_DB_URL is set (value not shown)
+
+$ git diff origin/main --stat -- crates/toolaah-docs crates/toolaah-notes contracts factory tests Cargo.toml crates/toolaah-core-bin/Cargo.toml
+ contracts/sql/0226_note_invoice_ref.sql              | 9 +++++++++
+ crates/toolaah-notes/src/invoice_adjust/mod.rs       | 8 ++++----
+ crates/toolaah-notes/tests/invoice_adjust/main.rs    | 8 ++++----
+ crates/toolaah-notes/tests/invoice_adjust/support.rs | 4 ++--
+ 4 files changed, 19 insertions(+), 10 deletions(-)
+exit: 0
+
+$ grep -n impl InvoiceApi for crates/toolaah-core-bin/src/wire/invoice.rs
+693:impl InvoiceApi for PgInvoiceApi {
+exit: 0
+
+$ grep -n impl InvoiceStore for\|impl AdjustStore for\|impl InvoiceAdjust for\|impl TokenSource for crates/toolaah-core-bin/src/wire/invoice.rs
+1179:impl InvoiceStore for PgInvoiceStore {
+1461:impl TokenSource for FreshToken {
+1472:impl AdjustStore for PgAdjust {
+1530:impl InvoiceAdjust for PgAdjust {
+exit: 0
+
+$ grep -n "SELECT\|"INSERT\|"UPDATE crates/toolaah-core-bin/src/wire/invoice.rs
+654:const TOKEN_READ: &str = "SELECT gen_random_uuid()::text";
+exit: 0
+
+$ grep -n INSERT INTO invoice crates/toolaah-core-bin/tests/e2e/main.rs
+exit: 1
+
+$ grep -n /v1/invoices crates/toolaah-core-bin/tests/e2e/main.rs
+307:        "/v1/invoices",
+314:        format!("POST /v1/invoices (A): {status} {res}"),
+318:    let path = format!("/v1/invoices/{inv_a}/current");
+324:        "/v1/invoices",
+331:        format!("POST /v1/invoices (B): {status} {res}"),
+335:    let path = format!("/v1/invoices/{invoice}/bind-prompt");
+348:        "/v1/invoices/confirm",
+355:        format!("POST /v1/invoices/confirm: {status} {res}"),
+exit: 0
+
+$ cargo build -p toolaah-core-bin --no-default-features
+warning: unused dependency `toolaah-alloc`
+  --> crates/toolaah-core-bin/Cargo.toml:30:1
+   |
+30 | toolaah-alloc = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `toolaah-alloc`
+warning: unused dependency `toolaah-asks`
+  --> crates/toolaah-core-bin/Cargo.toml:46:1
+   |
+46 | toolaah-asks = { path = "../toolaah-asks" }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-asks`
+warning: unused dependency `toolaah-delivery`
+  --> crates/toolaah-core-bin/Cargo.toml:36:1
+   |
+36 | toolaah-delivery = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-delivery`
+warning: unused dependency `toolaah-do`
+  --> crates/toolaah-core-bin/Cargo.toml:32:1
+   |
+32 | toolaah-do = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-do`
+warning: unused dependency `toolaah-excess`
+  --> crates/toolaah-core-bin/Cargo.toml:31:1
+   |
+31 | toolaah-excess = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-excess`
+warning: unused dependency `toolaah-stock`
+  --> crates/toolaah-core-bin/Cargo.toml:28:1
+   |
+28 | toolaah-stock = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-stock`
+warning: unused dependency `toolaah-trade`
+  --> crates/toolaah-core-bin/Cargo.toml:24:1
+   |
+24 | toolaah-trade = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-trade`
+warning: `toolaah-core-bin` (manifest) generated 7 warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 13.21s
+exit: 0
+
+$ cargo test -p toolaah-notes --test invoice_adjust
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.92s
+
+running 9 tests
+test invoice_adjust_delta_golden ... ok
+test invoice_adjust_delta_overflow_zero_writes ... ok
+test invoice_adjust_delta_replay_returns_first_row ... ok
+test invoice_adjust_dn_pointer_kept_on_later_supersede ... ok
+test invoice_adjust_dn_pointer_only_stored_ref ... ok
+test invoice_adjust_error_mapping ... ok
+test invoice_adjust_lock_order ... ok
+test invoice_adjust_posted_untouched ... ok
+test invoice_adjust_sql_matches_confirm_plan_copy ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+exit: 0
+
+$ cargo test -p toolaah-core-bin --test wire_invoice -- wire_invoice_pg_ --nocapture
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 8.31s
+
+running 14 tests
+test wire_invoice::pg::wire_invoice_pg_bearer_refusals_are_401 ... ok
+test wire_invoice::pg::wire_invoice_pg_bind_prompt_201_then_200_same_token ... ok
+test wire_invoice::pg::wire_invoice_pg_claim_keyed_by_decimal_msg_claim_id_is_2025 ... ok
+test wire_invoice::pg::wire_invoice_pg_confirm_with_no_dn_on_the_old_invoice ... ok
+test wire_invoice::pg::wire_invoice_pg_dn_without_a_stored_ref_is_not_touched ... ok
+test wire_invoice::pg::wire_invoice_pg_first_current_is_200 ... ok
+test wire_invoice::pg::wire_invoice_pg_first_current_loser_commits_its_notice ... ok
+test wire_invoice::pg::wire_invoice_pg_in_lock_token_recheck_is_2023_with_no_write ... ok
+test wire_invoice::pg::wire_invoice_pg_ingest_is_201_received_with_bars ... ok
+test wire_invoice::pg::wire_invoice_pg_replayed_confirm_returns_the_first_body ... ok
+test wire_invoice::pg::wire_invoice_pg_stale_or_other_pair_token_is_2023_with_no_write ... ok
+test wire_invoice::pg::wire_invoice_pg_ui_confirm_adjusts_the_dn_in_the_new_invoice ... ok
+test wire_invoice::pg::wire_invoice_pg_wa_confirm_on_the_idempotency_key_claim_is_200 ... ok
+test wire_invoice::pg::wire_invoice_pg_wa_refusals_have_no_write ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 14 filtered out; finished in 37.85s
+
+exit: 0
+
+$ cargo test -p toolaah-core-bin --test wire_invoice
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.27s
+
+running 28 tests
+test wire_invoice::pg::wire_invoice_pg_bind_prompt_201_then_200_same_token ... ok
+test wire_invoice::pg::wire_invoice_pg_bearer_refusals_are_401 ... ok
+test wire_invoice::pg::wire_invoice_pg_confirm_with_no_dn_on_the_old_invoice ... ok
+test wire_invoice::pg::wire_invoice_pg_claim_keyed_by_decimal_msg_claim_id_is_2025 ... ok
+test wire_invoice::pg::wire_invoice_pg_dn_without_a_stored_ref_is_not_touched ... ok
+test wire_invoice::pg::wire_invoice_pg_first_current_is_200 ... ok
+test wire_invoice::pg::wire_invoice_pg_first_current_loser_commits_its_notice ... ok
+test wire_invoice::pg::wire_invoice_pg_in_lock_token_recheck_is_2023_with_no_write ... ok
+test wire_invoice::pg::wire_invoice_pg_ingest_is_201_received_with_bars ... ok
+test wire_invoice::pg::wire_invoice_pg_replayed_confirm_returns_the_first_body ... ok
+test wire_invoice::pg::wire_invoice_pg_stale_or_other_pair_token_is_2023_with_no_write ... ok
+test wire_invoice::wire_invoice_amount_overflow_and_line_target_are_500_internal_without_leak ... ok
+test wire_invoice::wire_invoice_bad_actors_get_4xx_and_no_port_call ... ok
+test wire_invoice::wire_invoice_bind_prompt_returns_token_and_prompt_without_binding ... ok
+test wire_invoice::wire_invoice_cas_miss_and_unique_violation_are_2019 ... ok
+test wire_invoice::wire_invoice_confirm_without_token_is_rejected_before_any_call ... ok
+test wire_invoice::wire_invoice_ingest_and_first_current_never_confirm ... ok
+test wire_invoice::wire_invoice_mounted_id_routes_reach_the_port ... ok
+test wire_invoice::wire_invoice_replay_of_the_same_pair_returns_the_first_body ... ok
+test wire_invoice::wire_invoice_stale_token_is_2023_with_no_write ... ok
+test wire_invoice::wire_invoice_token_for_another_pair_is_2023_with_no_write ... ok
+test wire_invoice::wire_invoice_ui_and_wa_actors_reach_the_port_unchanged ... ok
+test wire_invoice::wire_invoice_unset_slot_is_503_3004 ... ok
+test wire_invoice::wire_invoice_wa_confirm_without_claim_is_2025 ... ok
+test wire_invoice::wire_invoice_wa_identity_needs_the_bridge_bearer ... ok
+test wire_invoice::pg::wire_invoice_pg_ui_confirm_adjusts_the_dn_in_the_new_invoice ... ok
+test wire_invoice::pg::wire_invoice_pg_wa_confirm_on_the_idempotency_key_claim_is_200 ... ok
+test wire_invoice::pg::wire_invoice_pg_wa_refusals_have_no_write ... ok
+
+test result: ok. 28 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 11.09s
+
+exit: 0
+
+$ cargo test -p toolaah-core-bin --test e2e e2e_boot_flow -- --nocapture
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.65s
+
+running 1 test
+toolaah-core-bin: ingest: M28 serve_stdio() framing is not on this base; no warm child (A29)
+toolaah-api: DO 1 warning rate_missing invoice_net_paise=0
+test e2e_boot_flow ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 8.59s
+
+exit: 0
+
+$ cargo test -p toolaah-core-bin --test startup --test pg_boot --test pg_slots
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.94s
+
+running 2 tests
+test pg_boot_without_handle_leaves_slots_unset ... ok
+test pg_boot ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.72s
+
+
+running 4 tests
+test alloc_and_delivery_unset_without_units ... ok
+test do_service_unset_without_default_issuer ... ok
+test pg_slots_set_with_no_io ... ok
+test no_handle_leaves_u2_00q_slots_unset ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+running 11 tests
+test at_nfr_19_a ... ok
+toolaah-core-bin: cannot load /nonexistent/toolaah/site.toml: the site.toml loader is not present (config::load, U2.03)
+test core_bin_main_di_lib_thin_main_smoke ... ok
+test exit_code_config_missing ... ok
+test exit_code_db_down_after_30s ... ok
+toolaah-core-bin: --ingest: M28 serve_stdio() is not present on this base (toolaah-ingest)
+test at_nfr_8_a ... ok
+test port_slots_cover_module_ports ... ok
+test prod_rejects_unset_or_mock_ports ... ok
+test exit_code_ingest_seam ... ok
+test fence_blocks_ready ... ok
+test startup_ack_l0_recorded ... ok
+test pg_mon_reads_fence_and_l0 ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.55s
+
+exit: 0

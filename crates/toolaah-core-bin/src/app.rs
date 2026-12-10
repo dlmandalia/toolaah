@@ -22,11 +22,15 @@
 //! 9. `spawn_all` over the generated worker registry.
 //! 10. bind: `toolaah-api`'s router with its own edge stack (LoadShed -> ConcurrencyLimit(64) ->
 //!     deadline). Its `Db` is a wrapper whose `quorum_probe` applies the readiness rule, so
-//!     `/v1/readyz` is 200 only when `AppState::is_ready`, else 503 problem 3001. Plus one route,
+//!     `/v1/readyz` is 200 only when `AppState::is_ready`, else 503 problem 3001. Plus the route
 //!     `GET /v1/reports/pending-delivery` (CR-073): `wire::pending_delivery::routes` over the
 //!     report slot inside its own `edge::wrap` (same layers and body cap, a separate 64 limiter),
-//!     mounted at that path only; an unset slot answers 503 `3004`. CR-093: both `edge::wrap`
-//!     instances end with the source-trust layer, so `X-Source: wa` needs the bridge bearer. When
+//!     mounted at that path only; an unset slot answers 503 `3004`. And the five invoice routes
+//!     (CR-116, `wire::invoice::PATHS`): `wire::invoice::routes` over the invoice slot, nested
+//!     under `/v1` inside a third `edge::wrap`, with the api's `bridge_auth` or, without one, a
+//!     `BridgeAuth` that refuses every bearer (so `/v1/wa/invoices/confirm` is 401); an unset
+//!     slot answers 503 `3004` on those paths. CR-093: every `edge::wrap` instance ends with the
+//!     source-trust layer, so `X-Source: wa` needs the bridge bearer. When
 //!     the api state has `bridge_auth`, the final router goes through `edge::with_source_auth`
 //!     with a `SourceAuth` that delegates to it; without one (always, on this base) nothing is
 //!     injected and every `X-Source: wa` request is 401 (evidence/CR-093/defects.md).
@@ -331,11 +335,18 @@ pub async fn start(st: Startup) -> Result<App, StartError> {
         state.clock.clone(),
     );
     let bridge = api.bridge_auth.clone();
+    let invoices = toolaah_api::edge::wrap(
+        crate::wire::invoice::routes(state.invoice.clone(), bridge.clone()),
+        state.clock.clone(),
+    );
     // `route_service` refuses a `Router`, so the wrapped one goes in as a plain service.
     let mut router = toolaah_api::router::router(api).route_service(
         crate::wire::pending_delivery::PATH,
         reports.into_service::<axum::body::Body>(),
     );
+    for path in crate::wire::invoice::PATHS {
+        router = router.route_service(path, invoices.clone().into_service::<axum::body::Body>());
+    }
     if let Some(auth) = bridge {
         router = toolaah_api::edge::with_source_auth(router, Arc::new(BridgeSource(auth)));
     }
