@@ -7,9 +7,9 @@
 //! `PartyService`, `TradeService` and the api seams `trade_reader` / `trade_events` (CR-115) are set
 //! only with a `PgDb`, so the route tests run on the test database and print `SKIP db` without one:
 //! the parties-only test on `db_app`, the trades tests on `trades_app` (`common::pg_app` on a fresh
-//! `full_db` schema with the `SeqLedger`). The two tests still marked `#[ignore = "..."]` send bodies
-//! the contract refuses; each is listed in evidence/CR-115/defects.md and
-//! evidence/U2.00q/remaining.md.
+//! `full_db` schema with the `SeqLedger`). The two tests that stay ignored (`at_fr_7_a`,
+//! `at_fr_105_a`) send bodies the contract refuses; each is listed in evidence/CR-115/defects.md
+//! and evidence/U2.00q/remaining.md.
 
 mod common;
 
