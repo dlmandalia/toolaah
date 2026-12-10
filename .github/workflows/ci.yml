@@ -60,3 +60,79 @@ jobs:
       - run: cargo clippy -p toolaah-outbox --all-targets --locked --features pg-tests -- -D warnings
       - run: cargo test -p toolaah-outbox --locked --features pg-tests
       - run: cargo test -p toolaah-outbox --locked --features pg-tests --test raw_sql_query_escalate -- --include-ignored
+
+  # CR-098: every workspace crate with a `postgres` feature (from cargo metadata, no hard-coded list),
+  # in require mode (TOOLAAH_REQUIRE_PG=1, the CR-092 helper: a pg test that would skip panics), with
+  # `-- --include-ignored`. idem and outbox run with `pg-tests` (their pg targets need it). The
+  # tests that cannot be green yet are excluded by exact name in the `case` below, each with its
+  # owner, and listed in evidence/CR-098/defects.md. tools/skip-lint (skip_means_fail) runs first.
+  rust-pg-all:
+    name: rust-pg-all (ubuntu-latest, postgres:16)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      TOOLAAH_TEST_PG_URL: postgres://postgres@127.0.0.1:5432/postgres
+      TOOLAAH_TEST_DB_URL: postgres://postgres@127.0.0.1:5432/postgres
+      TOOLAAH_REQUIRE_PG: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install the toolchain pinned in rust-toolchain.toml
+        run: rustup toolchain install
+      - name: Preflight (URL set, PostgreSQL reachable)
+        run: |
+          if [ -z "$TOOLAAH_TEST_PG_URL" ]; then
+            echo "TOOLAAH_TEST_PG_URL is unset or empty" >&2
+            exit 1
+          fi
+          pg_isready -h 127.0.0.1 -p 5432 -U postgres
+      - name: skip_means_fail lint self-test
+        run: python3 tools/skip-lint/test_skip_lint.py -v
+      - name: skip_means_fail lint
+        run: python3 tools/skip-lint/skip_lint.py
+      - name: Tests of every postgres-feature crate (require mode, --include-ignored)
+        run: |
+          crates="$(cargo metadata --format-version 1 --no-deps --locked | python3 -c '
+          import json, sys
+          for p in json.load(sys.stdin)["packages"]:
+              if "postgres" in p["features"]:
+                  print(p["name"], "pg-tests" if "pg-tests" in p["features"] else "postgres")
+          ')"
+          if [ -z "$crates" ]; then
+            echo "no workspace crate has a postgres feature" >&2
+            exit 1
+          fi
+          failed=()
+          while read -r crate feature; do
+            skip=()
+            case "$crate" in
+              toolaah-core-bin)
+                skip=(
+                  # PR #672 / U2.00q: QUORUM_LOST, needs the sync standby `vps` (CR-092 list).
+                  --skip e2e_boot_flow
+                  --skip AT_FR_79_a
+                  --skip at_fr_15_a
+                  --skip wire_stock_alloc_smoke
+                  --exact
+                ) ;;
+            esac
+            echo "=== $crate (--features $feature)"
+            if ! cargo test --locked -p "$crate" --features "$feature" -- --include-ignored "${skip[@]}" < /dev/null; then
+              failed+=("$crate")
+            fi
+          done <<< "$crates"
+          if [ "${#failed[@]}" -gt 0 ]; then
+            echo "failed crates: ${failed[*]}" >&2
+            exit 1
+          fi
