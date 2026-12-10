@@ -1,0 +1,4 @@
+# bind-check fixture: override that sets listen_addresses on the toolaah-postgres command:.
+services:
+  toolaah-postgres:
+    command: ["-c", "listen_addresses=*"]

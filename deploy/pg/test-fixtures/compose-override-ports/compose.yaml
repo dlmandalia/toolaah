@@ -1,0 +1,17 @@
+# bind-check fixture: valid on its own; the override file beside it is not.
+name: toolaah
+
+services:
+  toolaah-postgres:
+    image: toolaah-postgres@sha256:0000000000000000000000000000000000000000000000000000000000000000
+    ports:
+      - "127.0.0.1:5432:5432"
+    networks:
+      default:
+        ipv4_address: 172.31.101.10
+
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: 172.31.101.0/24
