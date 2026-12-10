@@ -35,6 +35,7 @@ toolaah publishes the UI/API (port 8080) and Postgres (port 5432) on `127.0.0.1`
 PC, open `http://localhost:8080` (or `127.0.0.1`). From any other machine, use the tailnet
 operator path: a host-side forward from the tailnet to `127.0.0.1` (for example Tailscale
 serve). Never bind these ports to the LAN.
+The forward script and its steps are in `ops/standby/README.md` (Tailnet forward on the PC).
 
 ## If something goes wrong
 
