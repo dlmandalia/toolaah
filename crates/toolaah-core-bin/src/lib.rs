@@ -223,7 +223,8 @@ mod scaffold {
     }
 
     /// AT-NFR-4-a: one job runs the same steps on a Linux and a Windows runner.
-    /// The Linux-only `rust-pg` job (CR-078, ruling-0108) is the one allowed extra job.
+    /// The Linux-only `rust-pg` (CR-078, ruling-0108) and `rust-pg-all` (CR-098) jobs are the only
+    /// allowed extra jobs.
     #[test]
     fn at_nfr_4_a() {
         let ci = read(&repo().join(".github/workflows/ci.yml"));
@@ -244,7 +245,11 @@ mod scaffold {
             &lines[starts[at] + 1..end]
         };
         let job_names: Vec<&str> = starts.iter().map(|&i| lines[i].trim()).collect();
-        assert_eq!(job_names, ["rust:", "rust-pg:"], "unexpected jobs");
+        assert_eq!(
+            job_names,
+            ["rust:", "rust-pg:", "rust-pg-all:"],
+            "unexpected jobs"
+        );
         let rust = job("rust");
         assert!(
             rust.iter()
@@ -264,6 +269,12 @@ mod scaffold {
         assert!(
             !pg.iter().any(|l| l.contains("matrix")),
             "rust-pg is Linux only"
+        );
+        let pg_all = job("rust-pg-all");
+        assert!(pg_all.iter().any(|l| l.trim() == "runs-on: ubuntu-latest"));
+        assert!(
+            !pg_all.iter().any(|l| l.contains("matrix")),
+            "rust-pg-all is Linux only"
         );
     }
 
