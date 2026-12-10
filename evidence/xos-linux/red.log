@@ -1,0 +1,15 @@
+date: 2026-12-10T21:45:16Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS (WSL2)
+bash: GNU bash, version 5.2.21(1)-release (x86_64-pc-linux-gnu)
+git: git version 2.43.0
+checkout: 427c4c87 (factory/179-u3-08-cross-os), before summary.json, linux.log and windows.log existed
+
+# check_summary.py written first, run before summary.json and the run logs existed.
+$ ls evidence/xos-linux
+check_summary.py
+
+$ python3 evidence/xos-linux/check_summary.py
+FAIL U3_08_evidence_summary_json_complete: linux.log missing
+FAIL U3_08_evidence_summary_json_complete: windows.log missing
+FAIL U3_08_evidence_summary_json_complete: summary.json missing
+exit=1
