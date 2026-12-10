@@ -731,6 +731,42 @@ async fn pg_service_edit_side_fix_stale_and_not_found() {
     db.drop().await;
 }
 
+// ---- PgTrade::get, the read behind the api `trade_reader` (CR-115) -------------------------
+
+#[tokio::test]
+async fn pg_get_returns_current_version_and_not_found() {
+    let Some(db) = test_db("get").await else {
+        return;
+    };
+    let h = handle(&db, Arc::new(TestLedger::default()));
+    let svc = PgTradeService::new(h.clone());
+    let c = ctx(Source::Ui);
+    let created = svc.create(&c, body(2)).await.unwrap();
+    let edited = svc
+        .fix(
+            &c,
+            created.id,
+            created.version,
+            Money::from_paise(9_100_000),
+        )
+        .await
+        .unwrap();
+    let seq = db.last_seq().await;
+
+    let got = h.get(created.id).await.unwrap();
+    assert_eq!(got.version, Version::new(2));
+    assert_eq!(got.reallot_state, ReallotState::Done);
+    assert_eq!(got.r#ref, edited.r#ref);
+    assert_eq!(got.mcx_paise, Some(Money::from_paise(9_100_000)));
+    assert_row(&db, &got).await;
+
+    let err = h.get(TradeId::new(999_999)).await.unwrap_err();
+    assert_eq!(err.code, ErrorCode::NotFound);
+    assert_eq!(err.code.num(), 1003);
+    assert_eq!(db.last_seq().await, seq, "a read writes no event");
+    db.drop().await;
+}
+
 // ---- SQL safety (criterion 12) -------------------------------------------------------------
 
 #[tokio::test]

@@ -31,7 +31,7 @@ ignored, pinned or seeded around (spec requirement 9).
 | `WaFlow` (M24), `WaParse` (M23), `Notify` (M22), `AiAdapter` | unset | owner: evidence/U2.08/defects.md D1-D6 (#508 D2) |
 | `Ingest` (M28) slot | unset (`PassIngest` is passed to `AllocService` only) | owner: evidence/U2.02/defects.md 6 (#508 D2) |
 | `NoteService`, `SettleService` (M38) | unset | owner: evidence/U2.28/defects.md (b)-(d) (#508 D2) |
-| api seams `trade_reader`, `trade_events` | none (`TradeService` is set since CR-108) | owner: CR-108 follow-up (not filed; left out of #709 at intake, evidence/CR-108/defects.md); evidence/U2.09/defects.md 3 |
+| api seams `trade_reader`, `trade_events` | done: set with a `PgDb` in `wire/trades.rs` (non-`PORTS` slots); the events stream is open-only (no replay source, no not-found check, evidence/CR-115/defects.md D2) | done: CR-115 (#739) |
 | `InvoiceApi` impl and `/v1/invoices` mount (the e2e seeds its invoice by SQL meanwhile) | none | owner: U2.53 follow-up (not filed; evidence/U2.53/defects.md D3, escalated on #617), defects.md 14 |
 | api seams `wa_outbox`, `bridge_auth` | none | owner: evidence/U2.08/defects.md D7; #515 |
 | Pool class of the U2.00z/U2.00q slots | reads pool (`PgDb` has no `writes()`) | owner: M01 toolaah-db CR (not filed; evidence/U2.00z/defects.md D1, #508) |
@@ -55,7 +55,8 @@ ignored, pinned or seeded around (spec requirement 9).
 | `tests/e2e/main.rs` `e2e_boot_flow` (full DB boot e2e) | done (green on Linux and Windows) | done |
 | `tests/e2e/kinds.rs` AC6 | done (green) | done |
 | `tests/pg_slots.rs` AC4 | done (green) | done |
-| `wire_trades.rs` `wire_trades`, `at_fr_7_a`, `at_fr_10_a`, `at_fr_105_a`, `wire_trades_parties_smoke` (ignored) | no `PgDb` handle in the test (`TradeService` is set with one since CR-108), the `trade_reader`/`trade_events` seams | owner: CR-108 follow-up (not filed; evidence/CR-108/defects.md D6) |
+| `wire_trades.rs` `wire_trades`, `at_fr_10_a`, `wire_trades_parties_smoke` | done: on the `PgConnector` full DB boot (green) | done: CR-115 (#739) |
+| `wire_trades.rs` `at_fr_7_a`, `at_fr_105_a` (ignored) | the bodies the contract refuses: no `counterparty_id` (and `/v1/pending` on the `Read` mock); `legal_entity_id` on `TradeCreate` | owner: contract CR (not filed; evidence/CR-115/defects.md D4) |
 | `wire_stock_alloc.rs` `at_fr_15_a`, `wire_stock_alloc_smoke` | done: on the `PgConnector` full DB boot with the CR-067 receipt body (green) | done: CR-110 (#711) |
 | `wire_stock_alloc.rs` `at_fr_22_a` (ignored) | ported to the `PgConnector` boot (CR-110, #711); `PATCH /bars/{id}` refuses an allotted bar (409/2003), FR-22 | owner: evidence/CR-110/defects.md 1 |
 | `wire_stock_alloc.rs` `at_nfr_24_a` (ignored) | ported to the `PgConnector` boot (CR-110, #711); a second run of an allotted bar is 422/1001, not 409/2003 | owner: evidence/CR-110/defects.md 2 |
@@ -71,11 +72,12 @@ ignored, pinned or seeded around (spec requirement 9).
 
 ## Paths still answering 503 `3004`
 
-Pinned in `tests/e2e/main.rs` and `tests/pg_boot.rs` `STILL_3004`; both fail if the set drifts.
+Pinned in `tests/e2e/main.rs` and `tests/pg_boot.rs` `STILL_3004`; both fail if the set drifts. The
+list is empty since CR-115.
 
 | Paths (`/v1`) | Missing slot | Owner |
 |---|---|---|
-| `/trades`, `/trades/{id}`, `/trades/{id}/events`, `/trades/{id}/fix`, `/trades/{id}/cancel`, `/trades/{id}/side-fix`, `/trades/{id}/premium` | `trade_reader`, `trade_events` (`TradeService` set since CR-108; the pins keep their text until the paths answer) | owner: CR-108 follow-up: the trades seams, the `/trades` claim/replay step and its replay test (not filed; evidence/CR-108/defects.md) |
+| `/trades`, `/trades/{id}`, `/trades/{id}/events`, `/trades/{id}/fix`, `/trades/{id}/cancel`, `/trades/{id}/side-fix`, `/trades/{id}/premium` | done: live since CR-115 (`trade_reader`, `trade_events` set with a `PgDb`); `/trades/{id}/events` is checked apart from the sweep (`200`, `text/event-stream`, `retry: 2000`) | done: CR-115 (#739). The `/trades` claim/replay step and its replay test stay a CR-108 follow-up (not filed; evidence/CR-108/defects.md D6) |
 
 `/receipts`, `/bars/*`, `/allotments/*`, `/deliveries`, `/dos*`, `/parties*`, `/docs/{id}/v/{n}/file`
 and `/settings/{key}` are live: done. `/wa/inbound`, `/wa/outbox`, `/wa/outbox/{id}/ack` and

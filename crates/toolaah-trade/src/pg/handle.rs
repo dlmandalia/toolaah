@@ -3,8 +3,10 @@
 use std::sync::Arc;
 
 use sqlx::PgPool;
-use toolaah_ports::{Clock, Idem, Ledger, WriteCtx};
+use toolaah_ports::{Clock, Error, ErrorCode, Idem, Ledger, ReallotState, Trade, WriteCtx};
+use toolaah_types::TradeId;
 
+use super::rows::{READ_SQL, fetch, trade_row};
 use super::stores::{PgCreateStore, PgFixCancelStore, PgTotalMoreStore};
 use super::write::Writer;
 
@@ -52,6 +54,16 @@ impl PgTrade {
     pub fn fix_cancel_store(&self, ctx: &WriteCtx) -> PgFixCancelStore {
         PgFixCancelStore {
             w: self.writer(ctx),
+        }
+    }
+
+    /// One trade by id on the pool, no lock and no transaction: its current `version` and
+    /// `reallot_state` `Done`, as `Writer::read` (the `trade` table has no re-allot column).
+    /// `NOT_FOUND` when no row has this id.
+    pub async fn get(&self, id: TradeId) -> Result<Trade, Error> {
+        match fetch(&self.pool, READ_SQL, id).await? {
+            Some(row) => Ok(trade_row(&row, ReallotState::Done)?.trade),
+            None => Err(Error::new(ErrorCode::NotFound, "trade not found")),
         }
     }
 
