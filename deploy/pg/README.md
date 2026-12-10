@@ -1,4 +1,4 @@
-# deploy/pg (U2.14, M33, CR-101)
+# deploy/pg (U2.14, M33, CR-101, CR-111)
 
 PostgreSQL config for the `toolaah-postgres` service in `deploy/compose.yaml`, and
 `bind-check.sh`, which checks that Postgres and the published ports stay off the LAN
@@ -42,6 +42,9 @@ Plain bash, awk and sed. No Docker daemon, no environment variables, no file wri
   `ipv4_address` is missing or outside it;
 - `listen_addresses` is missing or holds anything but `127.0.0.1` and that address (`*`,
   `0.0.0.0`, `::` and `localhost` included);
+- `postgresql.conf` has an `include`, `include_if_exists` or `include_dir` directive;
+- any service `command:` in the compose file sets `listen_addresses` (or `listen-addresses`), in
+  any form: a string, a flow or block list, or a block scalar;
 - any `pg_hba.conf` rule uses `trust`;
 - a `host`, `hostssl`, `hostnossl` or `hostgssenc` rule uses a method other than
   `scram-sha-256`, or an address other than the pinned subnet or `127.0.0.1/32`;
