@@ -1,0 +1,72 @@
+date: 2026-12-10T21:49:32Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS (WSL2)
+shell: GNU bash 5.2.21(1)-release
+checkout: cb524727226e043bae550d174e4c59898f249b19 (factory/181-u3-10-promote-drill)
+# Red run: check_summary.py exists, summary.json, linux.log and windows.log do not yet.
+
+$ ls evidence/drill-promote
+check_summary.py
+red.log
+exit=0
+
+$ python3 evidence/drill-promote/check_summary.py evidence/drill-promote
+FAIL summary_json_present: no summary.json in evidence/drill-promote
+FAIL U3_10_evidence_summary_json_complete
+exit=1
+expected: red run, no summary.json yet
+
+$ python3 evidence/drill-promote/check_summary.py --self-test
+PASS template accepted
+PASS rejects extra top-level key
+PASS rejects missing unit
+PASS rejects missing commit
+PASS rejects missing image_digests
+PASS rejects missing pass
+PASS rejects missing numbers
+PASS rejects empty unit
+PASS rejects empty commit
+PASS rejects empty image_digests
+PASS rejects empty numbers
+PASS rejects empty pass
+PASS rejects unit U3.11
+PASS rejects short commit
+PASS rejects upper-case commit
+PASS rejects digest not sha256
+PASS rejects digest 63 hex
+PASS rejects pass is a string
+PASS rejects missing numbers.rto_total_s
+PASS rejects null numbers.rto_total_s
+PASS rejects missing numbers.rto_fence_s
+PASS rejects null numbers.rto_fence_s
+PASS rejects missing numbers.rto_promote_s
+PASS rejects null numbers.rto_promote_s
+PASS rejects missing numbers.rto_switch_s
+PASS rejects null numbers.rto_switch_s
+PASS rejects missing numbers.acked_txns_written
+PASS rejects null numbers.acked_txns_written
+PASS rejects missing numbers.acked_txns_lost
+PASS rejects null numbers.acked_txns_lost
+PASS rejects missing numbers.restart_primary_wal_end_lsn
+PASS rejects null numbers.restart_primary_wal_end_lsn
+PASS rejects missing numbers.restart_standby_flush_lsn
+PASS rejects null numbers.restart_standby_flush_lsn
+PASS rejects missing numbers.restart_writes_refused_before_lsn_ok
+PASS rejects null numbers.restart_writes_refused_before_lsn_ok
+PASS rejects string numbers.rto_total_s
+PASS rejects string numbers.rto_fence_s
+PASS rejects string numbers.rto_promote_s
+PASS rejects string numbers.rto_switch_s
+PASS rejects string numbers.acked_txns_written
+PASS rejects string numbers.acked_txns_lost
+PASS rejects LSN not X/Y
+PASS rejects pass true, rto_total_s 1801
+PASS rejects pass true, acked_txns_lost 1
+PASS rejects pass true, acked_txns_written 0
+PASS rejects pass true, acked_txns_written 19
+PASS rejects pass true, writes not refused
+PASS rejects pass true, linux.log unmarked exit=22
+PASS rejects linux.log missing
+PASS rejects pass true, windows.log unmarked exit=22
+PASS rejects windows.log missing
+PASS U3_10_evidence_summary_json_complete --self-test
+exit=0
