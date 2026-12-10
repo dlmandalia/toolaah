@@ -1,0 +1,10 @@
+date: 2026-01-01T00:00:00Z
+os: Microsoft Windows (fixture)
+shell: powershell.exe (fixture)
+commit: fedcba9876543210fedcba9876543210fedcba98
+checkout: C:\fixture
+note: hand-made test data, not evidence
+
+PS> cargo nextest run --workspace
+     Summary [   1.500s] 3 tests run: 3 passed, 0 skipped
+exit=0

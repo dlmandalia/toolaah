@@ -1,0 +1,15 @@
+{
+  "unit": "U3.08",
+  "commit": "0123456789abcdef0123456789abcdef01234567",
+  "image_digests": [
+    "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+  ],
+  "pass": true,
+  "numbers": {
+    "linux": {
+      "tests_run": 3,
+      "tests_passed": 3
+    }
+  }
+}
