@@ -1,0 +1,97 @@
+diff --git a/factory/checks.sh b/factory/checks.sh
+index 185ee927..dc04efe9 100644
+--- a/factory/checks.sh
++++ b/factory/checks.sh
+@@ -27,12 +27,25 @@ _nfr_or_shared() {
+ #
+ # W0 exit (03-hld-waves.md): cargo check + npm run build green on stubs.
+ # Access is tailnet-only; this phase has no login/auth checks.
++#
++# Rust steps (CR-092), in order, after the per-job TMPDIR:
++#   1. pg preflight, once: URL reachable, exported with TOOLAAH_REQUIRE_PG=1;
++#   2. cargo check --workspace;
++#   3. cargo test --workspace;
++#   4. cargo test -p toolaah-outbox --features pg-tests;
++#   5. cargo test -p <crate> --features postgres for every workspace member
++#      whose manifest has a `postgres` feature (from cargo metadata).
++# Steps 3 and 5 exclude by exact name the tests that need a sync standby (listed
++# at _core_bin_skip / _db_skip below), and nothing else.
++# TOOLAAH_REQUIRE_PG=1 makes a pg test that would print `SKIP db` / `SKIP pg`
++# (no test database) panic instead, so no pg test passes by skipping.
+ set -euo pipefail
+ 
+-# CR-079: toolaah-outbox pg-tests in require mode, run after the workspace tests.
++# CR-079 / CR-092: pg preflight, run once before the first cargo step.
+ # URL: $HOME/.config/toolaah/test-pg-url if readable, else TOOLAAH_TEST_PG_URL,
+ # else TOOLAAH_TEST_DB_URL. Fail when it is unset/empty or its host:port does not
+-# accept a connection; never echo the URL. Both variables get the same value.
++# accept a connection; never echo the URL. Both variables get the same value, and
++# TOOLAAH_REQUIRE_PG=1 is exported for every later step.
+ _pg_tests_preflight() {
+   local url="${TOOLAAH_TEST_PG_URL:-}"
+   if [ -r "$HOME/.config/toolaah/test-pg-url" ]; then
+@@ -52,7 +65,33 @@ _pg_tests_preflight() {
+     return 1
+   fi
+   echo "pg-tests: PostgreSQL reachable"
+-  export TOOLAAH_TEST_PG_URL="$url" TOOLAAH_TEST_DB_URL="$url"
++  export TOOLAAH_TEST_PG_URL="$url" TOOLAAH_TEST_DB_URL="$url" TOOLAAH_REQUIRE_PG=1
++}
++
++# CR-092: workspace members whose manifest has a `postgres` feature, one per line.
++_pg_feature_crates() {
++  _nfr_or_shared cargo metadata --format-version 1 --no-deps "$@" | python3 -c '
++import json, sys
++for p in json.load(sys.stdin)["packages"]:
++    if "postgres" in p["features"]:
++        print(p["name"])
++'
++}
++
++# CR-092 exclusions, by exact name, on the steps that run them. Each one fails with QUORUM_LOST
++# because it needs the synchronous standby `vps` and the gate's single PG16 has none:
++#   toolaah-core-bin e2e_boot_flow, AT_FR_79_a, at_fr_15_a, wire_stock_alloc_smoke
++#     (owner: PR #672 / U2.00q, the real-PG boot of the e2e and wire tests);
++#   toolaah-db db::at_nfr_8_a, db::at_nfr_18_a, db::db_errors_typed_zero_writes
++#     (owner: U1.1, the M01 quorum probe tests).
++_core_bin_skip=(--skip e2e_boot_flow --skip AT_FR_79_a --skip at_fr_15_a --skip wire_stock_alloc_smoke)
++_db_skip=(--skip db::at_nfr_8_a --skip db::at_nfr_18_a --skip db::db_errors_typed_zero_writes)
++_pg_skip_args() {
++  if [ "$1" = toolaah-core-bin ]; then
++    _skip=(-- "${_core_bin_skip[@]}" --exact)
++  else
++    _skip=()
++  fi
+ }
+ 
+ echo "toolaah checks in $PWD"
+@@ -68,16 +107,25 @@ fi
+ 
+ 
+ if [[ -f Cargo.toml ]]; then
++  _pg_tests_preflight
+   if [[ -f Cargo.lock ]]; then
+     _nfr_or_shared cargo check --workspace --locked
+-    _nfr_or_shared cargo test --workspace --locked
+-    _pg_tests_preflight
++    _nfr_or_shared cargo test --workspace --locked -- "${_core_bin_skip[@]}" "${_db_skip[@]}" --exact
+     _nfr_or_shared cargo test -p toolaah-outbox --locked --features pg-tests
++    _pg_crates="$(_pg_feature_crates --locked)"
++    for _crate in $_pg_crates; do
++      _pg_skip_args "$_crate"
++      _nfr_or_shared cargo test --locked -p "$_crate" --features postgres "${_skip[@]}"
++    done
+   else
+     _nfr_or_shared cargo check --workspace
+-    _nfr_or_shared cargo test --workspace
+-    _pg_tests_preflight
++    _nfr_or_shared cargo test --workspace -- "${_core_bin_skip[@]}" "${_db_skip[@]}" --exact
+     _nfr_or_shared cargo test -p toolaah-outbox --features pg-tests
++    _pg_crates="$(_pg_feature_crates)"
++    for _crate in $_pg_crates; do
++      _pg_skip_args "$_crate"
++      _nfr_or_shared cargo test -p "$_crate" --features postgres "${_skip[@]}"
++    done
+   fi
+ fi
+ 
