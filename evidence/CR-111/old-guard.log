@@ -1,4 +1,4 @@
-# CR-111 regression proof (2026-12-10T13:34Z, Linux 6.6.87.2-microsoft-standard-WSL2): this branch's deploy/pg/test.sh and fixtures run against the old raw-text bind-check.sh (git show 37ed0af5:deploy/pg/bind-check.sh) in a temp copy of deploy/.
+# CR-111 regression proof (2026-12-10T13:39Z, Linux 6.6.87.2-microsoft-standard-WSL2): this branch's deploy/pg/test.sh and fixtures (at 7d3d9044) run against the old raw-text bind-check.sh (git show 37ed0af5:deploy/pg/bind-check.sh) in a temp copy of deploy/.
 # The effective-config cases (interpolation, .env, override files, alias, no docker compose, unrenderable) FAIL there; the same cases PASS on the new guard (linux.log).
 
 $ bash deploy/pg/test.sh   # old bind-check.sh
@@ -33,13 +33,5 @@ PASS usage_four_args
 PASS unreadable_file
 PASS directory_argument
 FAIL no_docker_compose: exit 0, want 2 (); stderr does not name 'docker compose is required': ;
-FAIL compose_unrenderable: exit 1, want 2 (/home/dipen/.toolaah-factory/tmp/735/tmp.UDH2bfWl0D/compose.yaml:-: no pinned subnet (networks: default: ipam: config: - subnet:)
-/home/dipen/.toolaah-factory/tmp/735/tmp.UDH2bfWl0D/compose.yaml:-: toolaah-postgres has no ipv4_address on the default network
-/home/dipen/.toolaah-factory/tmp/735/tmp.L76Q3MBYYG/deploy/pg/postgresql.conf:11: listen_addresses has 172.31.101.10, not 127.0.0.1 or the toolaah-postgres ipv4_address
-/home/dipen/.toolaah-factory/tmp/735/tmp.L76Q3MBYYG/deploy/pg/pg_hba.conf:14: address 172.31.101.0/24 is not the pinned subnet or 127.0.0.1/32
-/home/dipen/.toolaah-factory/tmp/735/tmp.L76Q3MBYYG/deploy/pg/pg_hba.conf:17: address 172.31.101.0/24 is not the pinned subnet or 127.0.0.1/32); stderr does not name 'docker compose config failed on /home/dipen/.toolaah-factory/tmp/735/tmp.UDH2bfWl0D/compose.yaml': /home/dipen/.toolaah-factory/tmp/735/tmp.UDH2bfWl0D/compose.yaml:-: no pinned subnet (networks: default: ipam: config: - subnet:)
-/home/dipen/.toolaah-factory/tmp/735/tmp.UDH2bfWl0D/compose.yaml:-: toolaah-postgres has no ipv4_address on the default network
-/home/dipen/.toolaah-factory/tmp/735/tmp.L76Q3MBYYG/deploy/pg/postgresql.conf:11: listen_addresses has 172.31.101.10, not 127.0.0.1 or the toolaah-postgres ipv4_address
-/home/dipen/.toolaah-factory/tmp/735/tmp.L76Q3MBYYG/deploy/pg/pg_hba.conf:14: address 172.31.101.0/24 is not the pinned subnet or 127.0.0.1/32
-/home/dipen/.toolaah-factory/tmp/735/tmp.L76Q3MBYYG/deploy/pg/pg_hba.conf:17: address 172.31.101.0/24 is not the pinned subnet or 127.0.0.1/32;
+FAIL compose_unrenderable: exit 0, want 1 (); stderr does not name '/home/dipen/.toolaah-factory/tmp/735/tmp.cLbGRxXDz8/compose.yaml:-: docker compose config cannot render it:': ;
 exit 1
