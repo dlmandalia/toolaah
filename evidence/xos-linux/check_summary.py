@@ -2,13 +2,15 @@
 """U3.08 evidence: check summary.json against linux.log and windows.log.
 
 Usage: python3 evidence/xos-linux/check_summary.py [evidence_dir]
-evidence_dir defaults to this script's directory. Stdlib only. This is the test
+evidence_dir defaults to this script's directory. Stdlib only, plus `git` to
+resolve each log's checkout sha in the repo holding this script. This is the test
 U3_08_evidence_summary_json_complete: it prints one PASS line, or one FAIL line
 per problem, and exits non-zero on any failure (04-lld/03-w3.md §1 rule 3).
 """
 import json
 import os
 import re
+import subprocess
 import sys
 
 TEST = "U3_08_evidence_summary_json_complete"
@@ -21,7 +23,8 @@ EXIT = re.compile(r"^exit=(-?\d+)\s*$")
 CHECKOUT = re.compile(r"^checkout:\s*(\S+)")
 AT_NFR_4_A = re.compile(r"(\bPASS\b.*\bat_nfr_4_a\b)|(\bat_nfr_4_a\b.*\.\.\. ok\b)")
 
-DIR = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.dirname(__file__))
+HERE = os.path.dirname(os.path.abspath(__file__))
+DIR = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else HERE)
 PROBLEMS = []
 
 
@@ -31,6 +34,18 @@ def fail(reason):
 
 def is_number(v):
     return isinstance(v, (int, float)) and not isinstance(v, bool)
+
+
+def resolve(short):
+    """Full sha of `short` in the repo holding this script, or None."""
+    try:
+        out = subprocess.run(
+            ["git", "-C", HERE, "rev-parse", "--verify", "--quiet", short + "^{commit}"],
+            capture_output=True, text=True, check=False,
+        )
+    except OSError:
+        return None
+    return out.stdout.strip() if out.returncode == 0 else None
 
 
 def read_log(name):
@@ -81,6 +96,8 @@ def check_commit(s, logs):
             fail(f"{name} has no checkout: header line")
         elif not (len(shas[0]) >= 7 and commit.startswith(shas[0])):
             fail(f"{name} checkout {shas[0]} is not a prefix of commit {commit}")
+        elif resolve(shas[0]) != commit:
+            fail(f"{name} checkout {shas[0]} does not resolve to commit {commit} in this repo")
 
 
 def check_digests(s):

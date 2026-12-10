@@ -1,0 +1,26 @@
+date: 2026-12-10T21:47:07Z
+os: Microsoft Windows 11 Home Single Language 10.0.26300 (host) -> WSL2 Ubuntu 24.04.4 LTS
+shell: Windows PowerShell 5.1.26100.10068 (powershell.exe), calling wsl.exe -d Ubuntu
+bash: GNU bash, version 5.2.21(1)-release (x86_64-pc-linux-gnu)
+checkout: ff67a23a (factory/179-u3-08-cross-os), \\wsl.localhost\Ubuntu\home\dipen\toolaah-wt\179-u3-08-cross-os
+pwsh: not found on the Windows host PATH
+
+# pwsh is not installed on this host. The command runs in a child powershell.exe so the failed invocation has an exit code (a not-found command leaves $LASTEXITCODE unset).
+PS \\wsl.localhost\Ubuntu\home\dipen\toolaah-wt\179-u3-08-cross-os> powershell -NoProfile -Command "pwsh -File tools\test-all.ps1"; "exit=$LASTEXITCODE"
+pwsh : The term 'pwsh' is not recognized as the name of a cmdlet, function, script file, or operable program. Check 
+the spelling of the name, or if a path was included, verify that the path is correct and try again.
+At line:1 char:1
++ pwsh -File tools\test-all.ps1
++ ~~~~
+    + CategoryInfo          : ObjectNotFound: (pwsh:String) [], CommandNotFoundException
+    + FullyQualifiedErrorId : CommandNotFoundException
+ 
+exit=1
+
+PS \\wsl.localhost\Ubuntu\home\dipen\toolaah-wt\179-u3-08-cross-os> wsl -d Ubuntu -- bash -lc "cd /home/dipen/toolaah-wt/179-u3-08-cross-os; bash deploy/images/test.sh"; "exit=$LASTEXITCODE"
+PASS AT-NFR-20-a
+PASS AT-NFR-5-a
+PASS images_implements_port_against_mock
+PASS images_no_env_no_secrets
+PASS images_errors_typed_zero_writes
+exit=0
