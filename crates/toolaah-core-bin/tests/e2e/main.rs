@@ -11,15 +11,16 @@
 //! Then SQL row checks, the EXTRA_BILLED leg through the `DeliveryService` slot (CR-069's fixed
 //! fail-closed reason, no row written) and the 3004 sweep. Every step is checked and every failure
 //! is reported; the test fails if any one did not reach its 2xx/`Ok`. No step is replaced by SQL.
+//! The 3004 sweep pins no path since CR-115; `/trades/1/events` is checked apart from it.
 //!
 //! Preconditions inserted by SQL, each because no wired route creates it: the legal entity,
-//! parties, buy and sell trades (`TradeService` is unset), the issuer, the vault and the sell
-//! trade's invoice with its `invoice_bar` row (no `InvoiceApi` impl or mount). Test doubles
-//! (mocks), each only where main has no impl: `Read` (marked mock; no Db-backed `ReadStore`), and
-//! in `Deps` the M04 settings (no Postgres `SettingRows`; `default_issuer`, `fr60_delivery_jid` and
-//! the seeded DO number default format) and the M02 ledger (no Postgres `Ledger` impl; U2.07
-//! defect 6, #460). Step 3 presents the authority letter and a matching collector in the request
-//! (ADR-026, CR-086). Without `TOOLAAH_TEST_DB_URL` the test prints `SKIP db`.
+//! parties, buy and sell trades (live since CR-115, but kept as fixed SQL rows), the issuer, the
+//! vault and the sell trade's invoice with its `invoice_bar` row (no `InvoiceApi` impl or mount).
+//! Test doubles (mocks), each only where main has no impl: `Read` (marked mock; no Db-backed
+//! `ReadStore`), and in `Deps` the M04 settings (no Postgres `SettingRows`; `default_issuer`,
+//! `fr60_delivery_jid` and the seeded DO number default format) and the M02 ledger (no Postgres
+//! `Ledger` impl; U2.07 defect 6, #460). Step 3 presents the authority letter and a matching
+//! collector in the request (ADR-026, CR-086). Without `TOOLAAH_TEST_DB_URL` the test prints `SKIP db`.
 
 #[path = "../common/mod.rs"]
 mod common;
@@ -27,6 +28,7 @@ mod kinds;
 
 use std::net::SocketAddr;
 use std::sync::Arc;
+use std::time::Duration;
 
 use common::*;
 use sqlx::PgConnection;
@@ -41,27 +43,8 @@ use toolaah_types::{Qty, TradeId};
 
 /// `/v1` paths that still answer 503 `3004`, each with the slot it lacks
 /// (crates/toolaah-api/src/router.rs; evidence/U2.00q/remaining.md).
-const STILL_3004: &[(&str, &str)] = &[
-    ("/trades", "TradeService, trade_reader, trade_events"),
-    ("/trades/1", "TradeService, trade_reader, trade_events"),
-    (
-        "/trades/1/events",
-        "TradeService, trade_reader, trade_events",
-    ),
-    ("/trades/1/fix", "TradeService, trade_reader, trade_events"),
-    (
-        "/trades/1/cancel",
-        "TradeService, trade_reader, trade_events",
-    ),
-    (
-        "/trades/1/side-fix",
-        "TradeService, trade_reader, trade_events",
-    ),
-    (
-        "/trades/1/premium",
-        "TradeService, trade_reader, trade_events",
-    ),
-];
+/// Empty since CR-115 (`trade_reader` and `trade_events` set with a `PgDb`).
+const STILL_3004: &[(&str, &str)] = &[];
 
 /// `/v1` paths whose router has every slot set: none may answer 3004. The `Read` routes
 /// (`/dashboard`, `/events`, `/pending`, `/status`) are always mounted on the `Read` mock.
@@ -82,6 +65,12 @@ const LIVE: &[&str] = &[
     "/parties/1/gst-cos",
     "/docs/1/v/1/file",
     "/settings/x",
+    "/trades",
+    "/trades/1",
+    "/trades/1/fix",
+    "/trades/1/cancel",
+    "/trades/1/side-fix",
+    "/trades/1/premium",
 ];
 
 /// Bridge paths: 401 before any 503 while `bridge_auth` is unset (U2.08 D7).
@@ -115,6 +104,36 @@ async fn send(addr: SocketAddr, method: &str, path: &str, key: &str, body: &str)
         .unwrap_or(0);
     let body = text.split("\r\n\r\n").nth(1).unwrap_or("").to_owned();
     (status, body)
+}
+
+/// The SSE path, checked apart from the sweep: `get` reads to EOF and the stream does not end.
+const EVENTS: &str = "/v1/trades/1/events";
+
+/// `GET path` on a connection that is dropped after the body's first frame (wall time, bounded):
+/// the response head and that frame's data. An SSE stream does not end, so this never reads to EOF.
+async fn first_frame(addr: SocketAddr, path: &str) -> (String, String) {
+    let mut s = TcpStream::connect(addr).await.unwrap();
+    let req = format!("GET {path} HTTP/1.1\r\nHost: test\r\n\r\n");
+    s.write_all(req.as_bytes()).await.unwrap();
+    let mut text = String::new();
+    let mut buf = [0u8; 1024];
+    tokio::time::timeout(Duration::from_secs(10), async {
+        loop {
+            // Chunked body: `<size>\r\n<data>\r\n`; the first chunk is the first frame.
+            if let Some((head, body)) = text.split_once("\r\n\r\n")
+                && let Some((size, rest)) = body.split_once("\r\n")
+                && let Ok(n) = usize::from_str_radix(size.trim(), 16)
+                && let Some(frame) = rest.get(..n)
+            {
+                return (head.to_owned(), frame.to_owned());
+            }
+            let n = s.read(&mut buf).await.unwrap();
+            assert!(n > 0, "{path} closed before its first frame: {text}");
+            text.push_str(&String::from_utf8_lossy(&buf[..n]));
+        }
+    })
+    .await
+    .unwrap_or_else(|_| panic!("{path}: no first frame within 10 s: {text}"))
 }
 
 fn code_num(body: &str) -> Option<u16> {
@@ -187,8 +206,8 @@ async fn e2e_boot_flow() {
     )
     .await;
     let silver = id(&mut c, "SELECT id FROM commodity WHERE code = 'silver'").await;
-    // Trades: `/trades*` still answer 3004 (no api trade_reader / trade_events seams; `TradeService`
-    // is set since CR-108), so they cannot come over HTTP.
+    // Trades by SQL: `/trades*` are live since CR-115, but this flow keeps its fixed SQL rows (serial,
+    // ref, price state) rather than going through the create rules.
     let trade = |side: &str, party: i64, serial: i32, qty: i64| {
         format!(
             "INSERT INTO trade (side, trade_type, pricing_type, counterparty_id, commodity_id, qty, \
@@ -457,6 +476,15 @@ async fn e2e_boot_flow() {
     }
     let want: Vec<&str> = STILL_3004.iter().map(|(p, _)| *p).collect();
     f.check(got == want, format!("paths answering 503 3004: {got:?}"));
+    let (head, frame) = first_frame(addr, EVENTS).await;
+    f.check(
+        head.split(' ').nth(1) == Some("200")
+            && head
+                .to_ascii_lowercase()
+                .contains("content-type: text/event-stream")
+            && frame == "retry: 2000\n\n",
+        format!("{EVENTS}: {head} / first frame {frame:?}"),
+    );
 
     app.stop();
     assert_eq!(app.done.await.unwrap(), 0);

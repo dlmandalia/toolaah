@@ -4,12 +4,16 @@
 //! It checks the slots wired from the `PgDb` handle (U2.00z: `PartyService`, `ExcessLedger`,
 //! `Series`, `DocStore`; U2.00q: `StockService`, `AllocService`, `DoService`, `DeliveryService`), a
 //! party create through `PartyService`, the live holding worker, and pins the paths that still
-//! answer 503 `3004` for a missing slot. The full flow (receipt -> allotment run -> DO -> handover)
-//! and AC6 (each worker claims only its kinds) are in `tests/e2e/`; what is still open is in
-//! evidence/U2.00q/remaining.md. Without `TOOLAAH_TEST_DB_URL` the test prints `SKIP db` and returns.
+//! answer 503 `3004` for a missing slot: none since CR-115, which sets the api `trade_reader` and
+//! `trade_events` seams, so `/trades*` are live; `/trades/1/events` (an SSE stream that does not
+//! end) is checked apart from the sweep for `200`, `text/event-stream` and `retry: 2000`. The full
+//! flow (receipt -> allotment run -> DO -> handover) and AC6 (each worker claims only its kinds)
+//! are in `tests/e2e/`; what is still open is in evidence/U2.00q/remaining.md. Without
+//! `TOOLAAH_TEST_DB_URL` the test prints `SKIP db` and returns.
 
 mod common;
 
+use std::net::SocketAddr;
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -23,27 +27,8 @@ use toolaah_core_bin::state::Mode;
 
 /// W0 paths under `/v1` that answer 503 `3004` on this base, each with the slot it lacks
 /// (crates/toolaah-api/src/router.rs; evidence/U2.00q/remaining.md).
-const STILL_3004: &[(&str, &str)] = &[
-    ("/trades", "TradeService, trade_reader, trade_events"),
-    ("/trades/1", "TradeService, trade_reader, trade_events"),
-    (
-        "/trades/1/events",
-        "TradeService, trade_reader, trade_events",
-    ),
-    ("/trades/1/fix", "TradeService, trade_reader, trade_events"),
-    (
-        "/trades/1/cancel",
-        "TradeService, trade_reader, trade_events",
-    ),
-    (
-        "/trades/1/side-fix",
-        "TradeService, trade_reader, trade_events",
-    ),
-    (
-        "/trades/1/premium",
-        "TradeService, trade_reader, trade_events",
-    ),
-];
+/// Empty since CR-115 (`trade_reader` and `trade_events` set with a `PgDb`).
+const STILL_3004: &[(&str, &str)] = &[];
 
 /// W0 paths whose router is now live: none of them may answer 3004.
 const LIVE: &[&str] = &[
@@ -62,6 +47,12 @@ const LIVE: &[&str] = &[
     "/parties/1/numbers",
     "/parties/1/gst-cos",
     "/docs/1/v/1/file",
+    "/trades",
+    "/trades/1",
+    "/trades/1/fix",
+    "/trades/1/cancel",
+    "/trades/1/side-fix",
+    "/trades/1/premium",
 ];
 
 /// W0 bridge paths: 401 before any 503 while `bridge_auth` is unset (U2.08 D7, U2.00q).
@@ -117,7 +108,7 @@ async fn boot(name: &str) -> Option<(TestApp, TestDb, Arc<FakeClock>)> {
 }
 
 /// `POST path` with the write headers; status and body.
-async fn post(addr: std::net::SocketAddr, path: &str, key: &str, body: &str) -> (u16, String) {
+async fn post(addr: SocketAddr, path: &str, key: &str, body: &str) -> (u16, String) {
     let mut s = TcpStream::connect(addr).await.unwrap();
     let req = format!(
         "POST {path} HTTP/1.1\r\nHost: test\r\nConnection: close\r\nIdempotency-Key: {key}\r\n\
@@ -136,6 +127,36 @@ async fn post(addr: std::net::SocketAddr, path: &str, key: &str, body: &str) -> 
         .unwrap_or(0);
     let body = text.split("\r\n\r\n").nth(1).unwrap_or("").to_owned();
     (status, body)
+}
+
+/// The SSE path, checked apart from the sweep: `get` reads to EOF and the stream does not end.
+const EVENTS: &str = "/v1/trades/1/events";
+
+/// `GET path` on a connection that is dropped after the body's first frame (wall time, bounded):
+/// the response head and that frame's data. An SSE stream does not end, so this never reads to EOF.
+async fn first_frame(addr: SocketAddr, path: &str) -> (String, String) {
+    let mut s = TcpStream::connect(addr).await.unwrap();
+    let req = format!("GET {path} HTTP/1.1\r\nHost: test\r\n\r\n");
+    s.write_all(req.as_bytes()).await.unwrap();
+    let mut text = String::new();
+    let mut buf = [0u8; 1024];
+    tokio::time::timeout(Duration::from_secs(10), async {
+        loop {
+            // Chunked body: `<size>\r\n<data>\r\n`; the first chunk is the first frame.
+            if let Some((head, body)) = text.split_once("\r\n\r\n")
+                && let Some((size, rest)) = body.split_once("\r\n")
+                && let Ok(n) = usize::from_str_radix(size.trim(), 16)
+                && let Some(frame) = rest.get(..n)
+            {
+                return (head.to_owned(), frame.to_owned());
+            }
+            let n = s.read(&mut buf).await.unwrap();
+            assert!(n > 0, "{path} closed before its first frame: {text}");
+            text.push_str(&String::from_utf8_lossy(&buf[..n]));
+        }
+    })
+    .await
+    .unwrap_or_else(|_| panic!("{path}: no first frame within 10 s: {text}"))
 }
 
 fn code_num(body: &str) -> Option<u16> {
@@ -267,6 +288,14 @@ async fn pg_boot() {
     }
     let want: Vec<&str> = STILL_3004.iter().map(|(p, _)| *p).collect();
     assert_eq!(got, want, "paths answering 503 3004");
+    let (head, frame) = first_frame(app.addr, EVENTS).await;
+    assert_eq!(head.split(' ').nth(1), Some("200"), "{EVENTS}: {head}");
+    assert!(
+        head.to_ascii_lowercase()
+            .contains("content-type: text/event-stream"),
+        "{EVENTS}: {head}"
+    );
+    assert_eq!(frame, "retry: 2000\n\n", "{EVENTS}: first frame");
 
     app.stop();
     assert_eq!(app.done.await.unwrap(), 0);
