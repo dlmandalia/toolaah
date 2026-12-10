@@ -5,9 +5,15 @@
 # scram-only with no trust and no source wider than the pinned subnet or 127.0.0.1/32. CR-111:
 # postgresql.conf has no include, include_if_exists or include_dir directive, and no service
 # command: sets listen_addresses (or listen-addresses).
-# Plain bash, awk and sed; needs no Docker daemon, reads no environment variable, writes no file.
+# The compose rules run on the effective config, the output of "docker compose config" with every
+# profile and any compose.override.yaml/.yml or docker-compose.override.yaml/.yml beside the compose
+# file, so ${...} interpolation (environment and .env), override files and YAML anchors/aliases are
+# all resolved. They also run on the compose file's text, for line numbers: its violations are the
+# ones printed, and the effective config's (as "<file>:effective: <reason>") only when it has none.
+# Needs bash, awk, sed and the docker compose CLI (no daemon); writes no file.
 # Usage: bash bind-check.sh <compose-file> <postgresql.conf> <pg_hba.conf>
-# Exit 0 clean; 1 with "<file>:<line>: <reason>" lines on stderr; 2 on usage or unreadable input.
+# Exit 0 clean; 1 with "<file>:<line>: <reason>" lines on stderr; 2 on usage, unreadable input, no
+# docker compose, or a compose file that docker compose cannot render.
 set -euo pipefail
 
 me=${0##*/}
@@ -41,15 +47,32 @@ function ipv4(s,   i, cnt) {
   for (i = 1; i <= cnt; i++) if (O[i] + 0 > 255) return 0
   return 1
 }
+# tag, when set, replaces the line number (the effective config has no source lines).
 function viol(where, reason) {
-  print file ":" where ": " reason
+  print file ":" (tag != "" ? tag : where) ": " reason
 }
 '
+
+# Effective config: the compose file plus the override files docker compose would merge beside it.
+if ! docker compose version >/dev/null 2>&1; then
+  echo "$me: docker compose is required to render the effective config of $1" >&2
+  exit 2
+fi
+dir=$(dirname "$1")
+files=(-f "$1")
+for o in compose.override.yaml compose.override.yml docker-compose.override.yaml docker-compose.override.yml; do
+  if [ -f "$dir/$o" ] && [ "$dir/$o" != "$1" ]; then files+=(-f "$dir/$o"); fi
+done
+if ! effective=$(docker compose "${files[@]}" --profile '*' config 2>/dev/null </dev/null); then
+  echo "$me: docker compose config failed on $1:" >&2
+  docker compose "${files[@]}" --profile '*' config 2>&1 >/dev/null </dev/null | sed 's/^/  /' >&2 || true
+  exit 2
+fi
 
 # Compose: ports, the pinned subnet, the toolaah-postgres address and listen_addresses on any
 # service command:. The last stdout line is "NET <subnet> <address>", empty fields when the pin
 # is missing or bad.
-compose_out=$(sed 's/\r$//' "$1" | awk -v file="$1" "$lib"'
+compose_awk='
 # Drops a "#" comment that sits outside quotes and starts the line or follows a blank.
 function strip_comment(s,   i, c, q) {
   q = ""
@@ -201,9 +224,13 @@ END {
   }
   print "NET " net " " pg
 }
-')
-net_line=${compose_out##*$'\n'}
-out=${compose_out%"$net_line"}
+'
+raw_out=$(sed 's/\r$//' "$1" | awk -v file="$1" "$lib$compose_awk")
+eff_out=$(printf '%s\n' "$effective" | awk -v file="$1" -v tag=effective "$lib$compose_awk")
+out=${raw_out%"${raw_out##*$'\n'}"}
+if [ -z "${out//$'\n'/}" ]; then out=${eff_out%"${eff_out##*$'\n'}"}; fi
+# The pinned pair comes from the effective config.
+net_line=${eff_out##*$'\n'}
 rest=${net_line#NET }
 subnet=${rest%% *}
 pgaddr=${rest#* }
