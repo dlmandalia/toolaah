@@ -19,8 +19,8 @@
 //!   error before any write. No floats.
 //! - The ISSUED DNs whose **stored** invoice ref is the old invoice are locked `FOR UPDATE ORDER BY
 //!   id` (never "all DNs on the booking") and move ISSUED -> ADJUSTED with
-//!   `adjusted_in_invoice_id = old_invoice_id`. A DN already ADJUSTED is never selected, so its
-//!   pointer is never rewritten.
+//!   `adjusted_in_invoice_id = new_invoice_id`, the invoice they are adjusted in (T5b, ADR-038
+//!   A1). A DN already ADJUSTED is never selected, so its pointer is never rewritten.
 //! - One `invoice_adjust` row is inserted with `ON CONFLICT (old_invoice_id, new_invoice_id)`; a
 //!   conflict returns the first row.
 //!
@@ -186,7 +186,7 @@ pub trait AdjustStore: Sync {
         &self,
         tx: &mut Box<dyn Tx>,
         note_ids: &[i64],
-        old_invoice_id: i64,
+        adjusted_in_invoice_id: i64,
     ) -> impl Future<Output = Result<u64, AdjustStoreError>> + Send;
 
     /// Runs [`ADJUST_INSERT`]; `None` when the pair already has a row.
@@ -248,7 +248,7 @@ pub async fn adjust<S: AdjustStore>(
     let note_ids = store.lock_issued_dns(tx, req.old_invoice_id).await?;
     if !note_ids.is_empty() {
         let n = store
-            .mark_adjusted(tx, &note_ids, req.old_invoice_id)
+            .mark_adjusted(tx, &note_ids, req.new_invoice_id)
             .await?;
         if usize::try_from(n).ok() != Some(note_ids.len()) {
             return Err(AdjustError::State("locked DN is no longer ISSUED"));

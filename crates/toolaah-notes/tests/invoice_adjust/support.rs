@@ -171,7 +171,7 @@ impl AdjustStore for FakeStore {
         &self,
         _tx: &mut Box<dyn Tx>,
         note_ids: &[i64],
-        old_invoice_id: i64,
+        adjusted_in_invoice_id: i64,
     ) -> Result<u64, AdjustStoreError> {
         assert!(NOTE_ADJUST.starts_with("UPDATE note"));
         let mut st = self.state();
@@ -183,7 +183,7 @@ impl AdjustStore for FakeStore {
                 && note.adjusted_in_invoice_id.is_none()
             {
                 note.status = "ADJUSTED";
-                note.adjusted_in_invoice_id = Some(old_invoice_id);
+                note.adjusted_in_invoice_id = Some(adjusted_in_invoice_id);
                 note.version += 1;
                 n += 1;
             }

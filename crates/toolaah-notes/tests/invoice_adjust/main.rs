@@ -62,7 +62,7 @@ fn invoice_adjust_dn_pointer_only_stored_ref() {
     assert_eq!(out.adjusted_note_ids, [1, 2]);
     for id in [1, 2] {
         let n = store.note(id);
-        assert_eq!((n.status, n.adjusted_in_invoice_id), ("ADJUSTED", Some(82)));
+        assert_eq!((n.status, n.adjusted_in_invoice_id), ("ADJUSTED", Some(83)));
     }
     // Same booking, other ref; CN; CANCELLED: untouched.
     for id in [3, 4, 5] {
@@ -79,11 +79,11 @@ fn invoice_adjust_dn_pointer_kept_on_later_supersede() {
     store.state().notes.push(dn(6, 41, 83));
     let out = run(&store, &req(83, 84, 90, 80)).unwrap();
     assert_eq!(out.adjusted_note_ids, [6]);
-    assert_eq!(store.note(6).adjusted_in_invoice_id, Some(83));
-    // DNs adjusted in 83 keep their pointer to 82.
+    assert_eq!(store.note(6).adjusted_in_invoice_id, Some(84));
+    // DNs adjusted in 83 keep their pointer to 83.
     for id in [1, 2] {
         let n = store.note(id);
-        assert_eq!((n.status, n.adjusted_in_invoice_id), ("ADJUSTED", Some(82)));
+        assert_eq!((n.status, n.adjusted_in_invoice_id), ("ADJUSTED", Some(83)));
         assert_eq!(n.version, 2, "DN {id} written once");
     }
 }
