@@ -272,8 +272,9 @@ mod scaffold {
         );
         let pg_all = job("rust-pg-all");
         assert!(pg_all.iter().any(|l| l.trim() == "runs-on: ubuntu-latest"));
+        // `matrix:` (the key), since the job skips a test named `env_guard_feature_matrix`.
         assert!(
-            !pg_all.iter().any(|l| l.contains("matrix")),
+            !pg_all.iter().any(|l| l.contains("matrix:")),
             "rust-pg-all is Linux only"
         );
     }
