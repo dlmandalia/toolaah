@@ -4,8 +4,8 @@
 //! Unit row (04-lld/02-w2-wiring §2): `TradeService` (M09), `PartyService` + `AliasMatcher` (M05),
 //! `Pricing` (M07), `Tax` (M08). `AliasMatcher` is the M05 `ExactAliasMatcher` over an empty
 //! snapshot (no I/O at wire time), `Pricing` is the M07 `PriceCalc` (CR-109) and `Tax` is the M08
-//! `TaxCalc`. `PartyService` is the U2.00a `PgPartyService` on the `PgDb` reads pool (`PgDb`
-//! exposes no writes pool, evidence/U2.00z/defects.md D1), set only when `Deps.pg` is present.
+//! `TaxCalc`. `PartyService` is the U2.00a `PgPartyService` on the `PgDb` writes pool (CR-117), set
+//! only when `Deps.pg` is present.
 //! With `Deps.pg` this unit also sets the M03 `Idem` slot (CR-108): one `IdemService` over
 //! `PgClaimStore` on `idempotency_key`, route `REST_ROUTE`, on the reads pool; and `TradeService`,
 //! the `PgTradeService` over `PgTrade` with that `Idem`. Without `Deps.pg` both stay unset (mock in
@@ -34,7 +34,7 @@ pub fn wire(b: &mut StateBuilder, deps: &Deps) {
     b.set_tax(Arc::new(TaxCalc));
     #[cfg(feature = "postgres")]
     if let Some(pg) = &deps.pg {
-        b.set_party_service(Arc::new(PgPartyService::new(pg.reads().clone())));
+        b.set_party_service(Arc::new(PgPartyService::new(pg.writes().clone())));
         let store = PgClaimStore::new(pg.reads().clone(), deps.clock.clone(), REST_ROUTE);
         let idem = Arc::new(IdemService::new(deps.clock.clone(), Arc::new(store)));
         b.set_idem(idem.clone());
