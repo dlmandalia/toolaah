@@ -1,0 +1,66 @@
+date: 2026-12-10T21:55:09Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 GNU/Linux / Ubuntu 24.04.4 LTS (WSL2)
+commit: e52f1763b31b5082af032313d27fc36da3b390a1
+checkout: /home/dipen/toolaah-wt/180-u3-09-cross-os (factory/180-u3-09-cross-os)
+note: check_summary.py and fixtures committed; no real summary.json, windows.log or linux.log yet
+
+$ ls evidence/xos-win
+check_summary.py
+fixtures
+red.log
+exit=0
+
+$ python3 evidence/xos-win/check_summary.py
+FAIL U3_09_evidence_summary_json_complete: summary.json missing
+FAIL AT-NFR-4-a: summary.json missing
+FAIL AT-NFR-20-a: summary.json missing
+exit=1
+
+$ python3 evidence/xos-win/check_summary.py evidence/xos-win/fixtures/good evidence/xos-win/fixtures/good
+PASS U3_09_evidence_summary_json_complete: keys, commit, digests, numbers, logs and pass agree
+PASS AT-NFR-4-a: same tests_run on Windows and WSL2, all passed, e2e green
+PASS AT-NFR-20-a: pin-check exit=0; digests equal evidence/xos-linux/summary.json
+exit=0
+
+$ python3 evidence/xos-win/check_summary.py evidence/xos-win/fixtures/missing-key evidence/xos-win/fixtures/missing-key
+FAIL U3_09_evidence_summary_json_complete: missing key image_digests
+PASS AT-NFR-4-a: same tests_run on Windows and WSL2, all passed, e2e green
+FAIL AT-NFR-20-a: image_digests is empty; evidence/xos-linux/summary.json absent; digests not compared
+exit=1
+
+$ python3 evidence/xos-win/check_summary.py evidence/xos-win/fixtures/extra-key evidence/xos-win/fixtures/extra-key
+FAIL U3_09_evidence_summary_json_complete: extra key notes
+PASS AT-NFR-4-a: same tests_run on Windows and WSL2, all passed, e2e green
+PENDING AT-NFR-20-a: evidence/xos-linux/summary.json absent; digests not compared
+exit=1
+
+$ python3 evidence/xos-win/check_summary.py evidence/xos-win/fixtures/short-commit evidence/xos-win/fixtures/short-commit
+FAIL U3_09_evidence_summary_json_complete: commit '0123456' is not 40 lowercase hex
+PASS AT-NFR-4-a: same tests_run on Windows and WSL2, all passed, e2e green
+PENDING AT-NFR-20-a: evidence/xos-linux/summary.json absent; digests not compared
+exit=1
+
+$ python3 evidence/xos-win/check_summary.py evidence/xos-win/fixtures/bad-digest evidence/xos-win/fixtures/bad-digest
+FAIL U3_09_evidence_summary_json_complete: digest 'md5:cccccccccccccccccccccccccccccccc' does not match ^sha256:[0-9a-f]{64}$
+PASS AT-NFR-4-a: same tests_run on Windows and WSL2, all passed, e2e green
+PENDING AT-NFR-20-a: evidence/xos-linux/summary.json absent; digests not compared
+exit=1
+
+$ python3 evidence/xos-win/check_summary.py evidence/xos-win/fixtures/pass-nonzero-exit evidence/xos-win/fixtures/pass-nonzero-exit
+FAIL U3_09_evidence_summary_json_complete: pass is true but linux.log has non-zero exit= (101)
+PASS AT-NFR-4-a: same tests_run on Windows and WSL2, all passed, e2e green
+PENDING AT-NFR-20-a: evidence/xos-linux/summary.json absent; digests not compared
+exit=1
+
+$ python3 evidence/xos-win/check_summary.py evidence/xos-win/fixtures/log-commit-mismatch evidence/xos-win/fixtures/log-commit-mismatch
+FAIL U3_09_evidence_summary_json_complete: windows.log commit: fedcba9876543210fedcba9876543210fedcba98 != summary.commit 0123456789abcdef0123456789abcdef01234567
+PASS AT-NFR-4-a: same tests_run on Windows and WSL2, all passed, e2e green
+PENDING AT-NFR-20-a: evidence/xos-linux/summary.json absent; digests not compared
+exit=1
+
+$ python3 evidence/xos-win/check_summary.py evidence/xos-win/fixtures/xos-linux-mismatch evidence/xos-win/fixtures/xos-linux-mismatch
+PASS U3_09_evidence_summary_json_complete: keys, commit, digests, numbers, logs and pass agree
+PASS AT-NFR-4-a: same tests_run on Windows and WSL2, all passed, e2e green
+FAIL AT-NFR-20-a: digests differ from evidence/xos-linux/summary.json: only xos-win ['sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb']; only xos-linux ['sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd']
+exit=1
+
