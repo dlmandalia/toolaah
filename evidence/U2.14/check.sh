@@ -132,7 +132,7 @@ def each(fn):
     return errs
 
 def published(s):
-    return [(p.get("target"), str(p.get("published"))) for p in s.get("ports") or []]
+    return [(p.get("host_ip"), p.get("target"), str(p.get("published"))) for p in s.get("ports") or []]
 
 # AT-NFR-11-a: one Compose file, six services, profiles, config from site.toml, no env.
 errs = [] if cfg.get("name") == "toolaah" else ["name is %r" % cfg.get("name")]
@@ -185,9 +185,16 @@ if sorted(top) != used:
     errs.append("top-level secrets %s" % sorted(top))
 out("AT-NFR-11-a", "compose secrets from deploy/site/pc/secrets, only those used", errs)
 http_port = (site.get("http") or {}).get("port")
-want_ports = {"toolaah-postgres": [(5432, "5432")], "toolaah-core": [(http_port, str(http_port))]}
-out("AT-NFR-11-a", "published ports: postgres 5432, core http.port, nothing else",
+want_ports = {"toolaah-postgres": [("127.0.0.1", 5432, "5432")],
+              "toolaah-core": [("127.0.0.1", http_port, str(http_port))]}
+out("AT-NFR-11-a", "published ports on 127.0.0.1: postgres 5432, core http.port, nothing else",
     each(lambda n, s: None if published(s) == want_ports.get(n, []) else "ports %s" % published(s)))
+ipam = (((cfg.get("networks") or {}).get("default") or {}).get("ipam") or {}).get("config") or []
+errs = [] if [x.get("subnet") for x in ipam] == ["172.31.101.0/24"] else ["default network ipam config %s" % ipam]
+pg_net = ((services.get("toolaah-postgres") or {}).get("networks") or {}).get("default") or {}
+if pg_net.get("ipv4_address") != "172.31.101.10":
+    errs.append("toolaah-postgres ipv4_address %s" % pg_net.get("ipv4_address"))
+out("AT-NFR-11-a", "default network subnet 172.31.101.0/24, toolaah-postgres at 172.31.101.10", errs)
 
 # AT-NFR-15-a: data on named volumes only; binds are read-only config files.
 errs = [] if sorted(cfg.get("volumes") or {}) == sorted(VOLUMES) else ["volumes %s" % sorted(cfg.get("volumes") or {})]
@@ -345,7 +352,7 @@ else:
             errs.append("%s set twice" % m.group(1))
         settings[m.group(1)] = m.group(2).strip().strip("\x27")
     want = {"synchronous_commit": "on", "deadlock_timeout": "100ms", "wal_sync_method": "fdatasync",
-            "max_slot_wal_keep_size": "20GB", "listen_addresses": "*"}
+            "max_slot_wal_keep_size": "20GB", "listen_addresses": "127.0.0.1,172.31.101.10"}
     errs += ["%s = %r" % (k, settings.get(k)) for k, v in want.items() if settings.get(k) != v]
     for k in ("synchronous_standby_names", "default_transaction_read_only"):
         if k in settings:
@@ -355,11 +362,11 @@ else:
             errs.append("%s = %s" % (k, settings[k]))
 out("postgresql.conf durability settings", errs)
 
-# pg_hba.conf: scram-sha-256 or local peer only, toolaah roles, RFC1918 + tailnet ranges.
+# pg_hba.conf: scram-sha-256 or local peer only, toolaah roles, host lines from 172.31.101.0/24 or 127.0.0.1/32.
 errs = []
 hba = read(hba_path)
 ROLES = {"toolaah_app", "toolaah_mon", "toolaah_ro", "toolaah_ops", "postgres"}
-NETS = [ipaddress.ip_network(n) for n in ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "100.64.0.0/10")]
+NETS = [ipaddress.ip_network(n) for n in ("172.31.101.0/24", "127.0.0.1/32")]
 if hba is None:
     errs.append("missing %s" % hba_path)
 else:
@@ -377,7 +384,7 @@ else:
                 errs.append("host method %s" % f[4:])
             try:
                 net = ipaddress.ip_network(f[3], strict=True)
-                if not any(net.version == n.version and net.subnet_of(n) for n in NETS):
+                if net not in NETS:
                     errs.append("range %s" % f[3])
             except (ValueError, IndexError):
                 errs.append("address %s" % f[3:4])
@@ -393,7 +400,7 @@ else:
             errs.append("replicator on a database entry")
         if re.search(r"\b(trust|password|md5|ident|reject)\b", " ".join(f[3:])):
             errs.append("method in %s" % f)
-out("pg_hba.conf scram-sha-256, toolaah roles, RFC1918 and tailnet only", errs)
+out("pg_hba.conf scram-sha-256, toolaah roles, 172.31.101.0/24 and 127.0.0.1/32 only", errs)
 ' "$SITE" "$SCHEMA" "$PG_CONF" "$PG_HBA"
 
 no_topology() {
