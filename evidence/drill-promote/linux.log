@@ -1,0 +1,139 @@
+date: 2026-12-10T21:55:48Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS (WSL2)
+shell: GNU bash 5.2.21(1)-release
+checkout: b6091998eee6b4f135c5372a63858a5d01b9d88e (factory/181-u3-10-promote-drill)
+docker: Docker version 29.1.3, build 29.1.3-0ubuntu3~24.04.2; Docker Compose version 2.40.3+ds1-0ubuntu1~24.04.1
+python3: Python 3.12.3
+host: the PC (primary site), WSL2. The drill runs ops/promote.sh on the VPS standby; this log records what could be run from here.
+
+# 1. Prerequisites (spec Requirement 10): files on main, then the hosts and the stack.
+$ ls deploy/compose.yaml ops/restart-check.sh ops/restart-check.ps1 tools/test-all.sh tools/test-all.ps1 deploy/site/vps/site.toml
+deploy/compose.yaml
+deploy/site/vps/site.toml
+ops/restart-check.ps1
+ops/restart-check.sh
+tools/test-all.ps1
+tools/test-all.sh
+exit=0
+
+$ getent hosts vps
+exit=2
+
+$ getent hosts toolaah-vps
+exit=2
+
+$ getent hosts toolaah-pc
+exit=2
+
+$ "/mnt/c/Program Files/Tailscale/tailscale.exe" status | tr -d "\r"
+# Health check:
+#     - Tailscale is starting. Please wait.
+
+unexpected state: NoState
+exit=0
+
+$ command -v tailscale ssh psql pg_isready curl
+/usr/bin/ssh
+/usr/bin/curl
+exit=0
+
+$ ls evidence/U2.15/gvps.json
+ls: cannot access 'evidence/U2.15/gvps.json': No such file or directory
+exit=2
+
+$ docker compose ls
+NAME                STATUS              CONFIG FILES
+toolaah-test        running(2)          /mnt/c/toolaah/compose.test.yml
+exit=0
+
+$ docker compose -p toolaah -f deploy/compose.yaml ps
+NAME      IMAGE     COMMAND   SERVICE   CREATED   STATUS    PORTS
+exit=0
+
+$ docker compose -p toolaah -f deploy/compose.yaml --profile primary --profile local-ai --profile standby --profile wa config --images
+toolaah-core@sha256:0000000000000000000000000000000000000000000000000000000000000000
+toolaah-ai-adapter@sha256:0000000000000000000000000000000000000000000000000000000000000000
+toolaah-qwen@sha256:0000000000000000000000000000000000000000000000000000000000000000
+toolaah-postgres@sha256:0000000000000000000000000000000000000000000000000000000000000000
+toolaah-wa-bridge@sha256:0000000000000000000000000000000000000000000000000000000000000000
+toolaah-postgres@sha256:0000000000000000000000000000000000000000000000000000000000000000
+exit=0
+
+$ docker image ls --digests --format "{{.Repository}}:{{.Tag}} {{.Digest}}" | grep -E "^toolaah-(postgres|core|ai-adapter|qwen|wa-bridge):"
+exit=1
+
+# 2. ops/promote.sh entry point and a declined run with the drill config (no change).
+$ bash ops/promote.sh --help | head -3
+Usage: ops/promote.sh --config <promote.conf> --site-config <site.toml>
+       ops/promote.sh --help
+
+exit=0
+
+$ sha256sum deploy/site/vps/site.toml
+41572cf2894f0f31b096c9bef638ff24365b5dd8ad6807ea60dc8c3ecd2074d3  deploy/site/vps/site.toml
+exit=0
+
+$ printf 'no\n' | bash ops/promote.sh --config /home/dipen/toolaah-wt/181-u3-10-promote-drill/evidence/drill-promote/promote.conf --site-config /home/dipen/toolaah-wt/181-u3-10-promote-drill/deploy/site/vps/site.toml
+promote: start 2026-12-10T21:57:09Z
+promote: plan
+  old primary host:          toolaah-pc (pg port 5432)
+  standby compose project:   toolaah (/mnt/c/toolaah/deploy/compose.yaml)
+  site.toml:                 /home/dipen/toolaah-wt/181-u3-10-promote-drill/deploy/site/vps/site.toml (role now "standby")
+  step 1 fence:    ssh toolaah-pc 'docker compose -p toolaah stop toolaah-postgres', then pg_isready must report not accepting
+  step 2 promote:  pg_ctl promote in toolaah-postgres, wait until out of recovery
+  step 3 switch:   set role = "primary" in site.toml, up toolaah-core, wait for http://127.0.0.1:8080/readyz
+Type PROMOTE to go ahead; anything else stops with no change.
+promote: operator did not type PROMOTE
+promote: FAILED step=confirm code=4 reason=OPERATOR_DECLINED
+next: nothing was changed; re-run and type PROMOTE to go ahead
+exit=4
+expected: operator declined (typed no), exit 4 OPERATOR_DECLINED, nothing changed
+
+$ sha256sum deploy/site/vps/site.toml; git status --porcelain deploy/
+41572cf2894f0f31b096c9bef638ff24365b5dd8ad6807ea60dc8c3ecd2074d3  deploy/site/vps/site.toml
+exit=0
+
+# 3. Promote drill (AT-NFR-10-a): NOT run. The VPS standby is not reachable from the tailnet
+#    (names vps/toolaah-vps do not resolve, Tailscale reports NoState, no gvps.json) -> defects/D-520.md.
+#    Running ops/promote.sh with PROMOTE on the PC instead of the VPS is not the drill and was not done.
+# 4. RPO probe (AT-NFR-8-a): NOT run. No PC primary stack is up (no compose project toolaah) and
+#    the compose images are placeholder digests -> defects/D-521.md. No acked writes, nothing to query.
+# 5. Unclean primary restart: NOT run. There is no primary container to docker kill (D-521).
+#    ops/restart-check.sh as shipped, with the drill conninfo:
+$ bash ops/restart-check.sh
+usage: ops/restart-check.sh --primary <conninfo> --standby <name>=<conninfo> [--standby <name>=<conninfo>...]
+exit=2
+expected: usage line (no arguments)
+
+$ bash ops/restart-check.sh --primary host=127.0.0.1\ port=5432\ dbname=toolaah\ user=postgres --standby vps=host=vps\ port=5432\ dbname=toolaah\ user=postgres
+ops/restart-check.sh: line 62: psql: command not found
+restart-check: cannot read the primary
+exit=2
+
+# 6. U1.104 fake-based suite (not the drill).
+$ bash ops/promote/test.sh
+PASS AT-NFR-10-a
+PASS promote_implements_port_against_mock
+PASS promote_errors_typed_zero_writes
+PASS promote_rerun_skips_done_steps
+PASS promote_reads_no_env_and_never_sources_config
+exit=0
+
+final state:
+  pc (old primary):  no toolaah compose project running (docker compose ls above); not fenced, not killed, not changed by U3.10
+  vps (standby):     not reachable from this host; state unknown; not promoted by U3.10
+  deploy/site/vps/site.toml: unchanged (role "standby"; sha256 before = after above)
+
+# 7. Evidence check (summary.json written with pass false and null numbers; checkout b6091998eee6b4f135c5372a63858a5d01b9d88e + uncommitted evidence files).
+$ python3 evidence/drill-promote/check_summary.py evidence/drill-promote
+FAIL summary_keys_exact: empty key image_digests
+PASS unit_is_U3.10
+PASS commit_is_full_sha
+FAIL image_digests_sha256: image_digests is empty or not a list
+PASS pass_is_bool
+FAIL numbers_required: rto_total_s is None; rto_fence_s is None; rto_promote_s is None; rto_switch_s is None; acked_txns_written is None; acked_txns_lost is None; restart_primary_wal_end_lsn is None (want X/Y); restart_standby_flush_lsn is None (want X/Y); restart_writes_refused_before_lsn_ok is None
+PASS logs_present
+PASS pass_true_meets_gates
+FAIL U3_10_evidence_summary_json_complete
+exit=1
+expected: blocked route, pass false; the check must FAIL on the null numbers and empty image_digests (defects/D-520.md, D-521.md)
