@@ -35,8 +35,8 @@ tests are in `defects.md`.
 | `lint-green.log` | `python3 tools/skip-lint/skip_lint.py` from the repo root, then from `/tmp` with the repo root as argument | both exit 0, 565 files |
 | `lint-red.log` | `skip_lint.py <scratch>` on `git archive HEAD crates` with `println!("SKIP pg: x"); return;` planted at `crates/toolaah-alloc/tests/pg/commit.rs:26` | exit 1, prints `crates/toolaah-alloc/tests/pg/commit.rs:26: skip_means_fail: ...` |
 | `at-nfr-4-a.log` | `cargo test --locked -p toolaah-core-bin --lib scaffold::at_nfr_4_a` | 1 passed, exit 0 |
-| `checks.log` | `bash /mnt/c/toolaah/factory/checks.sh` in the job worktree | see the table row filled below |
-| `timing.md` | wall times of the job's steps | |
+| `checks.log` | `bash /mnt/c/toolaah/factory/checks.sh` in the job worktree at 9a2428b9 (`Compiling`/`Checking` lines dropped) | exit 0, ends `toolaah checks passed`; 273 `test result: ok`, 0 `FAILED`, `scaffold::at_nfr_4_a ... ok` |
+| `timing.md` | wall times of the job's steps | warm 895 s for the test step |
 | `defects.md` | every excluded test with its failure and owner | 35 tests, all in toolaah-core-bin |
 
 No log contains a postgres URL: `grep -rE 'postgres://[^ ]*@' evidence/CR-098/` finds nothing.
