@@ -1,9 +1,13 @@
 #!/usr/bin/env bash
 # CR-101 and CR-111 tests for deploy/pg/bind-check.sh: the real compose file, postgresql.conf and
 # pg_hba.conf pass; each bad fixture fails with its reason; CRLF copies pass; usage errors exit 2.
+# CR-111 effective-config cases: a listen_addresses or bind set through ${...} interpolation (the
+# environment or a .env file), an override file or a YAML alias fails; the compose file's text
+# alone hides each of them.
 #
 # Usage: bash deploy/pg/test.sh
-# Static only: no Docker daemon, no network. Reads no environment variables.
+# Needs the docker compose CLI; no Docker daemon, no network. Sets PG_ARGS only for the
+# interpolation cases.
 # Writes only to its own mktemp -d folders, which it removes on exit.
 # Prints one PASS/FAIL line per test; exits non-zero if any test fails.
 set -uo pipefail
@@ -77,6 +81,22 @@ expect compose_command_block 1 "compose-command-block.yaml:17: command overrides
 expect compose_command_string 1 "compose-command-string.yaml:7: command overrides listen_addresses in service toolaah-postgres" \
   "$FX/compose-command-string.yaml" "$CONF" "$HBA"
 
+# Effective config: each route hides the setting from the compose file's text.
+export PG_ARGS='listen_addresses=*'
+expect compose_env_interpolation 1 "compose-env-interpolation.yaml:effective: command overrides listen_addresses in service toolaah-postgres" \
+  "$FX/compose-env-interpolation.yaml" "$CONF" "$HBA"
+export PG_ARGS='--config'
+expect compose_env_interpolation_harmless 0 "" "$FX/compose-env-interpolation.yaml" "$CONF" "$HBA"
+unset PG_ARGS
+expect compose_env_file 1 "compose-env-file/compose.yaml:effective: command overrides listen_addresses in service toolaah-postgres" \
+  "$FX/compose-env-file/compose.yaml" "$CONF" "$HBA"
+expect compose_override_command 1 "compose-override/compose.yaml:effective: command overrides listen_addresses in service toolaah-postgres" \
+  "$FX/compose-override/compose.yaml" "$CONF" "$HBA"
+expect compose_override_ports 1 "compose-override-ports/compose.yaml:effective: long-syntax port without host_ip: 127.0.0.1" \
+  "$FX/compose-override-ports/compose.yaml" "$CONF" "$HBA"
+expect compose_anchor_alias 1 "compose-anchor.yaml:effective: command overrides listen_addresses in service toolaah-postgres" \
+  "$FX/compose-anchor.yaml" "$CONF" "$HBA"
+
 # Each bad postgresql.conf fixture with the real compose file and pg_hba.conf.
 expect listen_star 1 "postgresql-listen-star.conf:2: listen_addresses has *" \
   "$COMPOSE" "$FX/postgresql-listen-star.conf" "$HBA"
@@ -108,5 +128,12 @@ expect usage_two_args 2 usage "$COMPOSE" "$CONF"
 expect usage_four_args 2 usage "$COMPOSE" "$CONF" "$HBA" "$HBA"
 expect unreadable_file 2 "cannot read $missing" "$COMPOSE" "$CONF" "$missing"
 expect directory_argument 2 "cannot read $NEWTMP" "$COMPOSE" "$NEWTMP" "$HBA"
+
+# Without docker compose the check stops; it never falls back to the compose file's text.
+newtmp; nodocker=$NEWTMP
+for t in bash sed awk dirname ls mktemp; do ln -s "$(command -v "$t")" "$nodocker/$t"; done
+PATH=$nodocker expect no_docker_compose 2 "docker compose is required" "$COMPOSE" "$CONF" "$HBA"
+newtmp; printf 'services:\n  toolaah-postgres: [\n' >"$NEWTMP/compose.yaml"
+expect compose_unrenderable 2 "docker compose config failed on $NEWTMP/compose.yaml" "$NEWTMP/compose.yaml" "$CONF" "$HBA"
 
 exit "$failed"
