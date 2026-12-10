@@ -462,8 +462,9 @@ pub fn spawn_all(s: &AppState) -> Vec<JoinHandle<()>> {
 }
 
 /// Step 10 input: the api state with the readiness `Db` wrapper and every port slot that is set.
-/// `WaFlow` and the api-local seams (`trade_reader`, `trade_events`, `wa_outbox`, `bridge_auth`) stay
-/// unset; each is listed with its owner in evidence/U2.00z/remaining.md.
+/// The api-local seams `trade_reader` and `trade_events` (CR-115) pass from their non-`PORTS`
+/// slots when set. `WaFlow`, `wa_outbox` and `bridge_auth` stay unset; each is listed with its owner
+/// in evidence/U2.00z/remaining.md.
 fn api_state(s: &AppState) -> Result<toolaah_api::edge::AppState, StartError> {
     let (Some(read), Some(settings)) = (s.ports.read.clone(), s.ports.settings.clone()) else {
         return Err(StartError::new(
@@ -504,6 +505,12 @@ fn api_state(s: &AppState) -> Result<toolaah_api::edge::AppState, StartError> {
         recon, with_recon;
         asks, with_asks;
         sheet, with_sheet;
+    }
+    if let Some(reader) = s.trade_reader.clone() {
+        api = api.with_trade_reader(reader);
+    }
+    if let Some(events) = s.trade_events.clone() {
+        api = api.with_trade_events(events);
     }
     Ok(api)
 }

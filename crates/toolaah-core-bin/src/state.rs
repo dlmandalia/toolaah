@@ -36,6 +36,7 @@ use std::time::Duration;
 
 use tokio::sync::{Semaphore, SemaphorePermit, watch};
 use tokio::task::JoinSet;
+use toolaah_api::routes::trades::{TradeEvents, TradeReader};
 use toolaah_clock::Clock;
 use toolaah_commodity::units::CommodityUnits;
 use toolaah_db::db::PgDb;
@@ -405,12 +406,17 @@ pub struct StateBuilder {
     db: Arc<dyn Db>,
     pg: Option<Arc<PgDb>>,
     pending_delivery: Option<Arc<Reports>>,
+    trade_reader: Option<Arc<dyn TradeReader>>,
+    trade_events: Option<Arc<dyn TradeEvents>>,
     mon: Arc<dyn Mon>,
+    shutdown_tx: Arc<watch::Sender<bool>>,
+    shutdown: Shutdown,
 }
 
 impl StateBuilder {
     /// A builder with every slot unset.
     pub fn new(clock: Arc<dyn Clock>, db: Arc<dyn Db>, mon: Arc<dyn Mon>) -> StateBuilder {
+        let (shutdown_tx, shutdown) = Shutdown::channel();
         StateBuilder {
             ports: Ports::default(),
             mocks: Vec::new(),
@@ -418,7 +424,11 @@ impl StateBuilder {
             db,
             pg: None,
             pending_delivery: None,
+            trade_reader: None,
+            trade_events: None,
             mon,
+            shutdown_tx,
+            shutdown,
         }
     }
 
@@ -432,6 +442,23 @@ impl StateBuilder {
     pub fn set_pending_delivery(&mut self, reports: Arc<Reports>) -> &mut StateBuilder {
         self.pending_delivery = Some(reports);
         self
+    }
+
+    /// Sets the api `trade_reader` seam (not a `PORTS` slot; prod does not check it).
+    pub fn set_trade_reader(&mut self, reader: Arc<dyn TradeReader>) -> &mut StateBuilder {
+        self.trade_reader = Some(reader);
+        self
+    }
+
+    /// Sets the api `trade_events` seam (not a `PORTS` slot; prod does not check it).
+    pub fn set_trade_events(&mut self, events: Arc<dyn TradeEvents>) -> &mut StateBuilder {
+        self.trade_events = Some(events);
+        self
+    }
+
+    /// The app's shutdown signal, for a wire file whose impl must stop with the app.
+    pub fn shutdown(&self) -> Shutdown {
+        self.shutdown.clone()
     }
 
     /// Marks slot `port` (a [`PORTS`] name) as a mock; prod refuses it.
@@ -459,7 +486,6 @@ impl StateBuilder {
                 ));
             }
         }
-        let (shutdown_tx, shutdown) = Shutdown::channel();
         let (cancel_tx, cancel) = Shutdown::channel();
         Ok(AppState {
             ports: Arc::new(self.ports),
@@ -467,14 +493,16 @@ impl StateBuilder {
             db: self.db,
             pg: self.pg,
             pending_delivery: self.pending_delivery,
+            trade_reader: self.trade_reader,
+            trade_events: self.trade_events,
             mon: self.mon,
             cpu: Arc::new(Cpu::default()),
             ready: Arc::new(Readiness::default()),
             ack: Arc::new(OnceLock::new()),
             sse: Arc::new(OnceLock::new()),
             startup_l0: Arc::new(AtomicU64::new(0)),
-            shutdown_tx,
-            shutdown,
+            shutdown_tx: self.shutdown_tx,
+            shutdown: self.shutdown,
             tasks: Arc::new(Tasks {
                 cancel_tx,
                 cancel,
@@ -498,6 +526,10 @@ pub struct AppState {
     pub pg: Option<Arc<PgDb>>,
     /// The pending-delivery report service the HTTP route and the WA handler share; `None` unwired.
     pub pending_delivery: Option<Arc<Reports>>,
+    /// The api `trade_reader` seam; `None` unwired.
+    pub trade_reader: Option<Arc<dyn TradeReader>>,
+    /// The api `trade_events` seam; `None` unwired.
+    pub trade_events: Option<Arc<dyn TradeEvents>>,
     /// Dedicated `toolaah_mon` connection.
     pub mon: Arc<dyn Mon>,
     /// CPU permits.
