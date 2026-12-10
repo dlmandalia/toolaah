@@ -89,14 +89,9 @@ impl PgClaimStore {
         PgClaimStore { pool, clock, route }
     }
 
-    /// BEGIN on the pool, then `SET LOCAL lock_timeout = '1s'`. Dropping the txn rolls back.
+    /// [`begin`] on this store's pool.
     async fn begin(&self) -> Result<Transaction<'static, Postgres>, StoreError> {
-        let mut tx = self.pool.begin().await.map_err(store_err)?;
-        sqlx::query(LOCK_TIMEOUT)
-            .execute(&mut *tx)
-            .await
-            .map_err(store_err)?;
-        Ok(tx)
+        begin(&self.pool).await
     }
 
     /// The stored row as a [`ClaimRow`]; `lease_until` is now plus the DB lease left.
@@ -252,21 +247,32 @@ impl ClaimStore for PgClaimStore {
     }
 }
 
+/// BEGIN on `pool`, then `SET LOCAL lock_timeout = '1s'`. Dropping the txn rolls back. Shared with
+/// `super::msg_claim`.
+pub(super) async fn begin(pool: &PgPool) -> Result<Transaction<'static, Postgres>, StoreError> {
+    let mut tx = pool.begin().await.map_err(store_err)?;
+    sqlx::query(LOCK_TIMEOUT)
+        .execute(&mut *tx)
+        .await
+        .map_err(store_err)?;
+    Ok(tx)
+}
+
 /// [`LEASE`] as `bigint` microseconds.
-fn lease_micros() -> Result<i64, StoreError> {
+pub(super) fn lease_micros() -> Result<i64, StoreError> {
     i64::try_from(LEASE.as_micros()).map_err(|_| other(internal("lease overflows bigint")))
 }
 
-fn internal(detail: &'static str) -> Error {
+pub(super) fn internal(detail: &'static str) -> Error {
     Error::new(ErrorCode::Internal, detail)
 }
 
-fn other(e: Error) -> StoreError {
+pub(super) fn other(e: Error) -> StoreError {
     StoreError::Other(Box::new(e))
 }
 
 /// A pool acquire timeout is `Busy`; anything else is `Other` with [`map`].
-fn store_err(e: sqlx::Error) -> StoreError {
+pub(super) fn store_err(e: sqlx::Error) -> StoreError {
     match e {
         sqlx::Error::PoolTimedOut => StoreError::Busy,
         e => other(map(e)),
@@ -275,7 +281,7 @@ fn store_err(e: sqlx::Error) -> StoreError {
 
 /// Maps a sqlx error to a port error as `toolaah-outbox/src/pg/error.rs` does: pool timeout and
 /// `55P03` are `BUSY`, `40001`/`40P01` are `RETRY_EXHAUSTED`, anything else is `INTERNAL`.
-fn map(e: sqlx::Error) -> Error {
+pub(super) fn map(e: sqlx::Error) -> Error {
     let code = match &e {
         sqlx::Error::PoolTimedOut => ErrorCode::Busy,
         sqlx::Error::Database(db) => match db.code().as_deref() {

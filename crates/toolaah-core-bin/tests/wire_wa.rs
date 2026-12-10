@@ -73,10 +73,36 @@ fn wire_wa_sets_outbox_from_deps_no_io() {
     assert!(p.notify.is_none(), "Notify: no port impl (D3)");
     assert!(
         p.idem.is_none(),
-        "Idem: set by wire/trades.rs only with a PgDb handle (CR-108)"
+        "Idem: with pg: None neither wire file sets it (CR-114 sets it from wire/wa.rs with a PgDb)"
     );
     assert!(p.ai_adapter.is_none(), "AiAdapter: no AiClient (D5, D6)");
     assert!(p.settings.is_none() && p.read.is_none() && p.trade_service.is_none());
+}
+
+/// CR-114: `wire/wa.rs` alone with a lazy `PgDb` (unreachable URL, as in `pg_slots.rs`) sets `Idem`
+/// to the `msg_claim` store and opens no connection.
+#[cfg(feature = "postgres")]
+#[tokio::test]
+async fn wire_wa_sets_idem_with_pg_no_io() {
+    use toolaah_db::db::{DbConfig, PgDb};
+    let clock = clock();
+    let pg = Arc::new(
+        PgDb::new(
+            DbConfig::new("postgres://toolaah_app@127.0.0.1:1/none"),
+            clock.clone(),
+        )
+        .unwrap(),
+    );
+    let mut deps = deps_with(Arc::new(MockOutbox::new()));
+    deps.pg = Some(pg.clone());
+    let mut b = builder();
+    wire::wa::wire(&mut b, &deps);
+    let state = b.build(Mode::Test).unwrap();
+    assert!(
+        state.ports.idem.is_some(),
+        "Idem: IdemService over PgMsgClaimStore (CR-114)"
+    );
+    assert_eq!(pg.reads().size(), 0, "no reads connection at wire time");
 }
 
 /// `wire_all` at startup runs `wire/wa.rs`: the started app's Outbox slot is `Deps.outbox`.

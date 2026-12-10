@@ -6,9 +6,12 @@
 //! (M21), `Notify` (M22) and `AiClient`: the `AiAdapter` port as an HTTP client to the adapter's
 //! `POST {ai_adapter.url}/v1/extract`, with one keep-alive pool, a per-call timeout of
 //! `cloud_window_ms` or `local_deadline_ms` + 200 ms (3003), `exhausted` mapped to 3002 (ask) and
-//! busy to 3004 with no retry. `Outbox` is the M21 impl `Deps` already holds. `Idem` is set by
-//! `wire/trades.rs` with a `PgDb` (CR-108: the REST store on `idempotency_key`; no `msg_claim`
-//! store for `/wa/*` yet) and stays unset here. `WaFlow`, `WaParse` and `Notify` stay unset (mock in
+//! busy to 3004 with no retry. `Outbox` is the M21 impl `Deps` already holds. With a `PgDb` this
+//! unit sets `Idem` (CR-114): one `IdemService` over `PgMsgClaimStore` on `msg_claim` (sql/0011),
+//! on the reads pool. It runs after `wire/trades.rs` (ORDER 50 > 10), so it replaces the REST
+//! `Idem` that unit set: the slot read by the sweeper and the shutdown `release_own` is the WA
+//! store, while `TradeService` keeps the REST `Idem` it was built with. Without a `PgDb` the slot is
+//! left as it is. `WaFlow`, `WaParse` and `Notify` stay unset (mock in
 //! test, exit 4 in prod): no impl buildable from `Deps` is a core-bin dependency. `AiClient` is not built: core-bin has no HTTP client dependency and
 //! `Deps` carries no `ai_adapter.url` (evidence/U2.08/defects.md).
 //!
@@ -25,6 +28,8 @@
 use std::future::Future;
 use std::sync::Arc;
 
+#[cfg(feature = "postgres")]
+use toolaah_idem::idem::{IdemService, PgMsgClaimStore};
 use toolaah_notify::pending_delivery::{
     CommodityPending, DateRow, GrandTotals, PartyPending, PendingDeliverySnapshot,
     pending_delivery_body, pending_delivery_help,
@@ -48,11 +53,21 @@ pub const RETRY_TEXT: &str = "The pending-delivery report is busy right now. Ple
 pub const FAILED_TEXT: &str =
     "The pending-delivery report could not be made right now. Please try again later.";
 
-/// Sets this unit's port slots from `deps`; no I/O.
+/// Sets this unit's port slots from `deps`; no I/O (the pools are lazy).
 pub fn wire(b: &mut StateBuilder, deps: &Deps) {
-    // Unset here (evidence/U2.08/defects.md): WaFlow, WaParse, Notify, AiAdapter; Idem is set by
-    // wire/trades.rs with a PgDb (CR-108).
+    // Unset here (evidence/U2.08/defects.md): WaFlow, WaParse, Notify, AiAdapter.
     b.set_outbox(deps.outbox.clone());
+    // CR-114: Idem is the msg_claim store with a PgDb. ORDER 50 > 10, so this replaces the REST
+    // Idem wire/trades.rs set: the sweeper and the shutdown release_own read the WA store, and
+    // TradeService keeps the REST Idem it was built with.
+    #[cfg(feature = "postgres")]
+    if let Some(pg) = &deps.pg {
+        let store = PgMsgClaimStore::new(pg.reads().clone(), deps.clock.clone());
+        b.set_idem(Arc::new(IdemService::new(
+            deps.clock.clone(),
+            Arc::new(store),
+        )));
+    }
 }
 
 /// `ActorResolver` over `resolve_actor`: the 2027 is audited once there through `audit`; a

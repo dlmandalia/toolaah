@@ -1,6 +1,8 @@
 #![cfg(feature = "pg-tests")]
-//! CR-108 `PgClaimStore` on `idempotency_key` (contracts/sql/0223; ADR-028) through `IdemService`,
-//! against a test database. Each test builds a fresh schema with 0223 and drops it at the end. The
+//! CR-108 `PgClaimStore` on `idempotency_key` (contracts/sql/0223; ADR-028) and, in `msg_claim.rs`,
+//! CR-114 `PgMsgClaimStore` on `msg_claim` (sql/0011) through `IdemService`, against a test
+//! database. Each test builds a fresh schema with 0223, 0011 and 0015's `msg_claim_lease_ix` and
+//! drops it at the end. The
 //! target builds only with `--features pg-tests`; then each test reads `TOOLAAH_TEST_PG_URL` (else
 //! `TOOLAAH_TEST_DB_URL`) and fails when both are unset or the server cannot be reached (no skip).
 //! The schema is created by the URL's role, so the privilege test needs a role other than
@@ -11,6 +13,8 @@
 // `toolaah_ports::Error` is >= 256 bytes by design (04-lld/00-error-codes §1), so result_large_err
 // fires on helpers returning it; allowed here as in contracts/ports/src/service.rs.
 #![allow(clippy::result_large_err)]
+
+mod msg_claim;
 
 use std::future::Future;
 use std::pin::Pin;
@@ -135,10 +139,19 @@ async fn test_db(name: &str) -> TestDb {
     sqlx::raw_sql(ROLE_UNLOCK).execute(&mut c).await.unwrap();
     let opts = base.clone().options([("search_path", schema.as_str())]);
     let mut c = PgConnection::connect_with(&opts).await.unwrap();
-    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../contracts/sql/0223_idempotency_key.sql");
-    let sql = std::fs::read_to_string(path).unwrap();
-    sqlx::raw_sql(AssertSqlSafe(sql))
+    for file in ["0223_idempotency_key.sql", "0011_msg_claim.sql"] {
+        sqlx::raw_sql(AssertSqlSafe(sql_file(file)))
+            .execute(&mut c)
+            .await
+            .unwrap();
+    }
+    // 0015 alone indexes tables a fresh schema lacks; only its `msg_claim_lease_ix` line runs.
+    let index = sql_file("0015_ledger_indexes.sql")
+        .lines()
+        .find(|l| l.contains("msg_claim_lease_ix"))
+        .unwrap()
+        .to_owned();
+    sqlx::raw_sql(AssertSqlSafe(index))
         .execute(&mut c)
         .await
         .unwrap();
@@ -156,6 +169,14 @@ async fn test_db(name: &str) -> TestDb {
         base,
         schema,
     }
+}
+
+/// The text of `contracts/sql/{file}`.
+fn sql_file(file: &str) -> String {
+    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../contracts/sql")
+        .join(file);
+    std::fs::read_to_string(path).unwrap()
 }
 
 fn map(e: sqlx::Error) -> Error {
