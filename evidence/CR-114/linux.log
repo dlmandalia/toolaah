@@ -1,8 +1,8 @@
 run: linux
-date: 2026-12-10T02:27:43Z
+date: 2026-12-10T06:48:05Z
 os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
 rust: rustc 1.100.0 (0ef1bc386 2026-11-09)
-checkout: ef9e4071 (factory/349-cr-114-wa-idem), /home/dipen/toolaah-wt/349-cr-114-wa-idem
+checkout: f3d5393a (factory/349-cr-114-wa-idem), /home/dipen/toolaah-wt/349-cr-114-wa-idem
 TOOLAAH_TEST_PG_URL set: yes
 
 $ cargo test --locked -p toolaah-idem --features pg-tests
@@ -12,12 +12,12 @@ test idem::pg::tests::pool_timeout_is_busy_other_errors_are_internal ... ok
 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
      Running tests/idem/main.rs (/home/dipen/.cargo-target/738/debug/build/toolaah-idem/089708a39beb60d6/out/idem-089708a39beb60d6)
 running 38 tests
-test cr100::claim_rest_bad_key_is_validation ... ok
 test cr100::claim_rest_fresh_claim_by_another_caller_is_never_run ... ok
-test cr100::claim_rest_done_same_hash_replays ... ok
 test cr100::claim_rest_in_lease_is_in_progress_row_unchanged ... ok
-test cr100::claim_rest_new_key_is_run ... ok
+test cr100::claim_rest_done_same_hash_replays ... ok
 test cr100::claim_rest_on_a_store_that_cannot_tell_is_internal ... ok
+test cr100::claim_rest_new_key_is_run ... ok
+test cr100::claim_rest_bad_key_is_validation ... ok
 test cr100::claim_rest_other_hash_is_validation_no_write_no_take_over ... ok
 test cr100::claim_rest_stale_claim_is_taken_over ... ok
 test cr100::claim_rest_take_over_matching_nothing_is_in_progress ... ok
@@ -33,8 +33,8 @@ test idem_m03::at_nfr_17_a ... ok
 test idem_m03::at_nfr_25_a ... ok
 test idem_m03::idem_claim_never_takes_over ... ok
 test idem_m03::idem_constants ... ok
-test idem_m03::idem_errors_typed_zero_writes ... ok
 test idem_m03::idem_key_rules ... ok
+test idem_m03::idem_errors_typed_zero_writes ... ok
 test idem_m03::idem_lease_overflow_is_validation ... ok
 test idem_m03::idem_release_own_empty_no_store_call ... ok
 test idem_m03::idem_release_own_fences_old_attempt ... ok
@@ -47,41 +47,41 @@ test idem_m03::idem_release_own_one_store_call ... ok
 test idem_m03::idem_release_own_skips_finished_rows ... ok
 test idem_m03::idem_release_own_skips_taken_over ... ok
 test idem_m03::idem_release_own_store_errors_zero_writes ... ok
-test idem_m03::idem_service_is_port_object ... ok
 test idem_m03::idem_replays_asked_and_failed_without_writes ... ok
+test idem_m03::idem_service_is_port_object ... ok
 test idem_m03::idem_implements_port_against_mock ... ok
-test result: ok. 38 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 38 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
      Running tests/pg/main.rs (/home/dipen/.cargo-target/738/debug/build/toolaah-idem/410099de2c107b08/out/pg-410099de2c107b08)
 running 28 tests
 test app_role_has_select_insert_update_only ... ok
-test claim_rest_after_rollback_and_backdate_runs_on_the_same_row ... ok
 test claim_inserts_one_claimed_row ... ok
-test claim_rest_in_lease_is_in_progress_row_unchanged ... ok
+test claim_rest_after_finish_and_commit_replays ... ok
+test claim_rest_after_rollback_and_backdate_runs_on_the_same_row ... ok
 test claim_rest_concurrent_new_key_runs_once ... ok
 test claim_rest_first_call_runs_one_claimed_row ... ok
-test claim_rest_after_finish_and_commit_replays ... ok
-test claim_rest_same_key_and_body_other_path_is_validation ... ok
+test claim_rest_in_lease_is_in_progress_row_unchanged ... ok
 test claim_rest_other_hash_is_validation_row_unchanged ... ok
+test claim_rest_same_key_and_body_other_path_is_validation ... ok
 test done_row_replays_status_and_body ... ok
 test finish_then_commit_writes_done ... ok
-test msg_claim::done_replays_and_runs_no_second_effect ... ok
-test fresh_claimed_row_is_in_progress_and_unchanged ... ok
 test finish_then_rollback_leaves_no_done_row ... ok
+test fresh_claimed_row_is_in_progress_and_unchanged ... ok
 test msg_claim::double_claim_one_effect ... ok
+test msg_claim::finish_then_rollback_leaves_in_progress ... ok
+test msg_claim::done_replays_and_runs_no_second_effect ... ok
+test msg_claim::new_claim_lease_is_db_time_minus_elapsed ... ok
 test msg_claim::live_row_is_in_progress_and_unchanged ... ok
 test msg_claim::keys_and_results_are_bound_parameters ... ok
 test msg_claim::release_own_is_owner_checked ... ok
-test msg_claim::new_claim_lease_is_db_time_minus_elapsed ... ok
-test msg_claim::finish_then_rollback_leaves_in_progress ... ok
-test other_request_hash_is_validation_row_unchanged ... ok
 test msg_claim::stale_takeover_fences_the_old_attempt ... ok
-test msg_claim::claim_is_busy_within_250ms ... ok
 test msg_claim::sweep_takes_over_or_fails ... ok
+test other_request_hash_is_validation_row_unchanged ... ok
 test release_own_makes_a_claimed_row_stale ... ok
+test route_is_an_independent_claim ... ok
 test second_finish_after_done_is_lease_lost ... ok
 test take_over_only_on_a_stale_row ... ok
-test route_is_an_independent_claim ... ok
-test result: ok. 28 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.73s
+test msg_claim::claim_is_busy_within_250ms ... ok
+test result: ok. 28 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.87s
 running 0 tests
 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 exit: 0
@@ -102,7 +102,7 @@ test wire_wa_sets_outbox_from_deps_no_io ... ok
 test wire_wa_sets_idem_with_pg_no_io ... ok
 test wire_wa_stand_in_counts_connections_and_hits ... ok
 test wire_wa_in_wire_all ... ok
-test result: ok. 4 passed; 0 failed; 9 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 4 passed; 0 failed; 9 ignored; 0 measured; 0 filtered out; finished in 0.09s
 exit: 0
 
 $ cargo test --locked -p toolaah-core-bin --test pg_slots
@@ -112,7 +112,7 @@ test do_service_unset_without_default_issuer ... ok
 test pg_slots_set_with_no_io ... ok
 test alloc_and_delivery_unset_without_units ... ok
 test no_handle_leaves_u2_00q_slots_unset ... ok
-test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
 exit: 0
 
 $ grep -n "set_idem" crates/toolaah-core-bin/src/wire/wa.rs
