@@ -40,9 +40,9 @@ file or a YAML anchor/alias is checked as Compose would run it. The rules also r
 file's text, for line numbers. Without `docker compose` the check exits 2; it never checks the text
 alone. A trailing `\r` and `#` comments are ignored. Exit 0 clean; 1 with `<file>:<line>: <reason>`
 lines on stderr (`-` for the line when something is missing, `effective` when only the effective
-config shows it); 2 on usage, unreadable input, no `docker compose`, or a compose file it cannot
-render. It fails when:
+config shows it); 2 on usage, unreadable input or no `docker compose`. It fails when:
 
+- `docker compose config` cannot render the compose file;
 - a short-syntax port does not start with `127.0.0.1:`, or a long-syntax port entry has no
   `host_ip: 127.0.0.1`;
 - no subnet is pinned, the subnet is not a private `/24`, or the `toolaah-postgres`

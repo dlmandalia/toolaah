@@ -133,7 +133,8 @@ expect directory_argument 2 "cannot read $NEWTMP" "$COMPOSE" "$NEWTMP" "$HBA"
 newtmp; nodocker=$NEWTMP
 for t in bash sed awk dirname ls mktemp; do ln -s "$(command -v "$t")" "$nodocker/$t"; done
 PATH=$nodocker expect no_docker_compose 2 "docker compose is required" "$COMPOSE" "$CONF" "$HBA"
-newtmp; printf 'services:\n  toolaah-postgres: [\n' >"$NEWTMP/compose.yaml"
-expect compose_unrenderable 2 "docker compose config failed on $NEWTMP/compose.yaml" "$NEWTMP/compose.yaml" "$CONF" "$HBA"
+# A compose file docker compose rejects fails, even when its text passes.
+newtmp; { cat "$COMPOSE"; echo 'not-a-compose-key: 1'; } >"$NEWTMP/compose.yaml"
+expect compose_unrenderable 1 "$NEWTMP/compose.yaml:-: docker compose config cannot render it:" "$NEWTMP/compose.yaml" "$CONF" "$HBA"
 
 exit "$failed"

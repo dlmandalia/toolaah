@@ -10,10 +10,11 @@
 # file, so ${...} interpolation (environment and .env), override files and YAML anchors/aliases are
 # all resolved. They also run on the compose file's text, for line numbers: its violations are the
 # ones printed, and the effective config's (as "<file>:effective: <reason>") only when it has none.
+# A compose file docker compose cannot render is a violation.
 # Needs bash, awk, sed and the docker compose CLI (no daemon); writes no file.
 # Usage: bash bind-check.sh <compose-file> <postgresql.conf> <pg_hba.conf>
-# Exit 0 clean; 1 with "<file>:<line>: <reason>" lines on stderr; 2 on usage, unreadable input, no
-# docker compose, or a compose file that docker compose cannot render.
+# Exit 0 clean; 1 with "<file>:<line>: <reason>" lines on stderr; 2 on usage, unreadable input or
+# no docker compose.
 set -euo pipefail
 
 me=${0##*/}
@@ -63,11 +64,6 @@ files=(-f "$1")
 for o in compose.override.yaml compose.override.yml docker-compose.override.yaml docker-compose.override.yml; do
   if [ -f "$dir/$o" ] && [ "$dir/$o" != "$1" ]; then files+=(-f "$dir/$o"); fi
 done
-if ! effective=$(docker compose "${files[@]}" --profile '*' config 2>/dev/null </dev/null); then
-  echo "$me: docker compose config failed on $1:" >&2
-  docker compose "${files[@]}" --profile '*' config 2>&1 >/dev/null </dev/null | sed 's/^/  /' >&2 || true
-  exit 2
-fi
 
 # Compose: ports, the pinned subnet, the toolaah-postgres address and listen_addresses on any
 # service command:. The last stdout line is "NET <subnet> <address>", empty fields when the pin
@@ -226,10 +222,16 @@ END {
 }
 '
 raw_out=$(sed 's/\r$//' "$1" | awk -v file="$1" "$lib$compose_awk")
-eff_out=$(printf '%s\n' "$effective" | awk -v file="$1" -v tag=effective "$lib$compose_awk")
+if effective=$(docker compose "${files[@]}" --profile '*' config 2>/dev/null </dev/null); then
+  eff_out=$(printf '%s\n' "$effective" | awk -v file="$1" -v tag=effective "$lib$compose_awk")
+else
+  # Compose would not run it either; a violation, never a pass on the text alone.
+  err=$(docker compose "${files[@]}" --profile '*' config 2>&1 >/dev/null </dev/null | tr '\n' ' ' || true)
+  eff_out="$1:-: docker compose config cannot render it: ${err% }"$'\n'"${raw_out##*$'\n'}"
+fi
 out=${raw_out%"${raw_out##*$'\n'}"}
 if [ -z "${out//$'\n'/}" ]; then out=${eff_out%"${eff_out##*$'\n'}"}; fi
-# The pinned pair comes from the effective config.
+# The pinned pair comes from the effective config (the text's when it cannot be rendered).
 net_line=${eff_out##*$'\n'}
 rest=${net_line#NET }
 subnet=${rest%% *}
