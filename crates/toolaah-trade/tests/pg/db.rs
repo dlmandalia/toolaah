@@ -2,6 +2,9 @@
 //! Copies the `test_db` pattern of `crates/toolaah-core-bin/tests/common/mod.rs`.
 #![allow(dead_code)]
 
+#[path = "../../../toolaah-db/tests/support/require_pg.rs"]
+mod require_pg;
+
 use std::str::FromStr;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
@@ -54,7 +57,7 @@ pub async fn test_db(name: &str) -> Option<TestDb> {
         .ok()
         .filter(|u| !u.is_empty())
     else {
-        println!("SKIP {name}: TOOLAAH_TEST_DB_URL is not set");
+        require_pg::skip(&format!("SKIP {name}: TOOLAAH_TEST_DB_URL is not set"));
         return None;
     };
     let schema = format!("u2_00b_{name}_{}", std::process::id());

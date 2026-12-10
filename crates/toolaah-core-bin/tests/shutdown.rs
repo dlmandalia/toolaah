@@ -261,7 +261,7 @@ async fn released(c: &mut sqlx::PgConnection, key: &str) -> bool {
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn release_own_sql_fence() {
     let Some(db) = test_db("fence", &["0011_msg_claim.sql"]).await else {
-        println!("SKIP db: no test database");
+        require_pg::skip("SKIP db: no test database");
         return;
     };
     let mut c = db.connect().await;

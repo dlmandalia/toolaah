@@ -85,7 +85,7 @@ const SQL: &[&str] = &[
 /// added. `None` without a test database.
 async fn boot(name: &str) -> Option<(TestApp, TestDb, Arc<FakeClock>)> {
     let Some(db) = test_db(name, SQL).await else {
-        println!("SKIP db: no test database");
+        require_pg::skip("SKIP db: no test database");
         return None;
     };
     let url = std::env::var("TOOLAAH_TEST_DB_URL").ok()?;

@@ -303,7 +303,7 @@ async fn startup_ack_l0_recorded() {
 #[tokio::test]
 async fn pg_mon_reads_fence_and_l0() {
     let Some(db) = test_db("mon", &[]).await else {
-        println!("SKIP db: no test database");
+        require_pg::skip("SKIP db: no test database");
         return;
     };
     let mon = PgMon::new(db.connect().await);

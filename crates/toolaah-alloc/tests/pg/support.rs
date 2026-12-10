@@ -1,6 +1,9 @@
 //! Test DB, seed rows, a sqlx-backed `Db`/`Tx`, a fixed clock and a greedy solver for the `pg`
 //! tests. Each test gets its own schema loaded from `contracts/sql` and drops it at the end.
 
+#[path = "../../../toolaah-db/tests/support/require_pg.rs"]
+mod require_pg;
+
 use std::future::Future;
 use std::pin::Pin;
 use std::str::FromStr;
@@ -50,7 +53,7 @@ pub async fn test_db(name: &str) -> Option<TestDb> {
     let url = match std::env::var("TOOLAAH_TEST_DB_URL") {
         Ok(u) if !u.is_empty() => u,
         _ => {
-            println!("SKIP pg: TOOLAAH_TEST_DB_URL unset");
+            require_pg::skip("SKIP pg: TOOLAAH_TEST_DB_URL unset");
             return None;
         }
     };

@@ -1,6 +1,9 @@
 //! Test-only harness: a fresh schema per test, a `Tx`/`Db` over sqlx, a recording `Ledger`, a fixed
 //! `Clock` and row seeding. The `test_db` shape follows `crates/toolaah-core-bin/tests/common`.
 
+#[path = "../../../toolaah-db/tests/support/require_pg.rs"]
+mod require_pg;
+
 use std::future::Future;
 use std::pin::Pin;
 use std::str::FromStr;
@@ -115,7 +118,7 @@ async fn fresh(prefix: &str, files: &[&str], extra: Option<&str>) -> Option<Test
         .ok()
         .filter(|u| !u.is_empty())
     else {
-        println!("SKIP db: TOOLAAH_TEST_DB_URL unset");
+        require_pg::skip("SKIP db: TOOLAAH_TEST_DB_URL unset");
         return None;
     };
     let schema = format!("{prefix}_{}", std::process::id());

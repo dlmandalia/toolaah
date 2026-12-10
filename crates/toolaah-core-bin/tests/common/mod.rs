@@ -3,6 +3,9 @@
 //! the test database. Later `tests/wire_<res>.rs` and `tests/workers.rs` reuse it.
 #![allow(dead_code)]
 
+#[path = "../../../toolaah-db/tests/support/require_pg.rs"]
+pub mod require_pg;
+
 use std::net::SocketAddr;
 use std::str::FromStr;
 use std::sync::atomic::{AtomicI64, Ordering};
@@ -338,7 +341,7 @@ pub async fn full_db(name: &str) -> Option<TestDb> {
     let files: Vec<&str> = files.iter().map(String::as_str).collect();
     let db = test_db(name, &files).await;
     if db.is_none() {
-        println!("SKIP db: TOOLAAH_TEST_DB_URL unset");
+        require_pg::skip("SKIP db: TOOLAAH_TEST_DB_URL unset");
     }
     db
 }

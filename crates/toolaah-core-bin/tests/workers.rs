@@ -650,7 +650,7 @@ async fn holding_lock_order_n1() {
     )
     .await
     else {
-        println!("SKIP db: no test database");
+        require_pg::skip("SKIP db: no test database");
         return;
     };
     let mut c = db.connect().await;

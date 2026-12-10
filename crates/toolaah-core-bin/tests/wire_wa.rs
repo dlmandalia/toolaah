@@ -603,7 +603,7 @@ async fn claim_state(db: &TestDb, msg_id: &str) -> Option<String> {
 async fn wire_wa_routes_contract_status() {
     let stand_in = StandIn::start(Reply::Slow(60_000)).await;
     let Some((app, _db)) = wa_app("wa_routes", &stand_in.url).await else {
-        eprintln!("SKIP db: TOOLAAH_TEST_DB_URL unset");
+        require_pg::skip("SKIP db: TOOLAAH_TEST_DB_URL unset");
         return;
     };
     let addr = app.addr;
@@ -708,7 +708,7 @@ async fn wire_wa_if_match_not_applicable() {
 async fn at_nfr_17_a_wire_wa_replay_same_key_returns_first_result() {
     let stand_in = StandIn::start(Reply::Ok).await;
     let Some((app, db)) = wa_app("wa_nfr17", &stand_in.url).await else {
-        eprintln!("SKIP db: TOOLAAH_TEST_DB_URL unset");
+        require_pg::skip("SKIP db: TOOLAAH_TEST_DB_URL unset");
         return;
     };
     let res = inbound(app.addr, "m-17", "b 10 kg 7500", 100).await;
@@ -770,7 +770,7 @@ async fn holding_row(db: &TestDb, msg_id: &str) -> Option<(i64, f64, String)> {
 async fn at_fr_11_a_wire_wa_holding_enqueued_45s() {
     let slow = StandIn::start(Reply::Slow(60_000)).await;
     let Some((app, db)) = wa_app("wa_fr11_progress", &slow.url).await else {
-        eprintln!("SKIP db: TOOLAAH_TEST_DB_URL unset");
+        require_pg::skip("SKIP db: TOOLAAH_TEST_DB_URL unset");
         return;
     };
     let res = inbound(app.addr, "m-11", "b 10 kg 7500", 1200).await;
@@ -835,7 +835,7 @@ async fn at_fr_11_a_wire_wa_holding_enqueued_45s() {
 async fn wire_wa_inbound_outbox_extract_client_smoke() {
     let stand_in = StandIn::start(Reply::Ok).await;
     let Some((app, _db)) = wa_app("wa_smoke", &stand_in.url).await else {
-        eprintln!("SKIP db: TOOLAAH_TEST_DB_URL unset");
+        require_pg::skip("SKIP db: TOOLAAH_TEST_DB_URL unset");
         return;
     };
     let res = inbound(app.addr, "m-smoke", "b 10 kg 7500", 100).await;

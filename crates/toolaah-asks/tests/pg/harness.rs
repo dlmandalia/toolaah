@@ -1,5 +1,8 @@
 //! Test database harness (copied from `toolaah-do/tests/pg/harness.rs`) and plain bound reads.
 
+#[path = "../../../toolaah-db/tests/support/require_pg.rs"]
+mod require_pg;
+
 use std::str::FromStr;
 
 use sqlx::postgres::{PgConnectOptions, PgPoolOptions};
@@ -179,7 +182,7 @@ pub async fn test_db(name: &str) -> Option<TestDb> {
         .ok()
         .filter(|u| !u.is_empty())
     else {
-        println!("SKIP pg: TOOLAAH_TEST_DB_URL unset");
+        require_pg::skip("SKIP pg: TOOLAAH_TEST_DB_URL unset");
         return None;
     };
     let schema = format!("cr068_{name}_{}", std::process::id());

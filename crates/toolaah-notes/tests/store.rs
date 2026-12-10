@@ -8,6 +8,9 @@
 // fires on helpers returning it; allowed here as in contracts/ports/src/service.rs.
 #![allow(clippy::result_large_err)]
 
+#[path = "../../toolaah-db/tests/support/require_pg.rs"]
+mod require_pg;
+
 use std::collections::HashMap;
 use std::future::Future;
 use std::pin::Pin;
@@ -103,7 +106,7 @@ async fn test_db(name: &str) -> Option<TestDb> {
         .ok()
         .filter(|u| !u.is_empty())
     else {
-        println!("SKIP pg: TOOLAAH_TEST_DB_URL unset");
+        require_pg::skip("SKIP pg: TOOLAAH_TEST_DB_URL unset");
         return None;
     };
     let schema = format!("cr051_{name}_{}", std::process::id());

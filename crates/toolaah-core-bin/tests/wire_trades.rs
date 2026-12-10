@@ -544,7 +544,7 @@ async fn db_app(name: &str) -> Option<(TestApp, TestDb)> {
 #[tokio::test]
 async fn at_fr_74_a() {
     let Some((app, db)) = db_app("at_fr_74_a").await else {
-        println!("SKIP db: no test database");
+        require_pg::skip("SKIP db: no test database");
         return;
     };
     let (party, mut v) = create_party(app.addr, "FR74").await;

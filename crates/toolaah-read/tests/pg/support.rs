@@ -1,6 +1,9 @@
 //! Test database and seeds for the CR-056 and CR-062 suites. The `test_db` shape follows
 //! `crates/toolaah-delivery/tests/delivery_net/pg/support.rs`.
 
+#[path = "../../../toolaah-db/tests/support/require_pg.rs"]
+mod require_pg;
+
 use std::str::FromStr;
 use std::sync::{Arc, Mutex};
 
@@ -59,7 +62,7 @@ pub async fn test_db(name: &str) -> Option<TestDb> {
         .ok()
         .filter(|u| !u.is_empty())
     else {
-        println!("SKIP pg: TOOLAAH_TEST_DB_URL unset");
+        require_pg::skip("SKIP pg: TOOLAAH_TEST_DB_URL unset");
         return None;
     };
     let schema = format!("cr_056_{name}_{}", std::process::id());

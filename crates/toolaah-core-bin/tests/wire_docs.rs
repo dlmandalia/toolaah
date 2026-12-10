@@ -650,7 +650,7 @@ async fn AT_FR_99_a() {
 #[ignore = "needs M04 DO-number Settings key"]
 async fn AT_FR_100_a() {
     let Some((app, db, base)) = db_app("at_fr_100_a").await else {
-        println!("SKIP db: no test database");
+        require_pg::skip("SKIP db: no test database");
         return;
     };
     seed_series(&db, 77).await;

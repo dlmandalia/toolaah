@@ -30,7 +30,7 @@ const SQL: &[&str] = &[
 /// A schema, a pool on it, the store and a queue over `PgOutboxStore`.
 async fn setup(name: &str) -> Option<(TestDb, PgPool, PgHoldingStore, Queue)> {
     let Some(db) = test_db(name, SQL).await else {
-        println!("SKIP db: no test database");
+        require_pg::skip("SKIP db: no test database");
         return None;
     };
     let pool = PgPoolOptions::new()

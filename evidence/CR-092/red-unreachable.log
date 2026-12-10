@@ -1,0 +1,12 @@
+command: bash factory/checks.sh  (scratch worktree, evidence/CR-092/checks.sh.patch applied, not committed)
+base: c2dc5a64 (origin/main 90b132b6 + the two CR-092 commits)
+patched: yes
+os: Linux 6.6.87.2-microsoft-standard-WSL2 (Ubuntu 24.04.4 LTS)
+timestamp: 2026-12-10T12:15:39Z
+---
+note: HOME/.config/toolaah/test-pg-url points at 127.0.0.1:55481, a closed port
+toolaah checks in /home/dipen/toolaah-wt/348-cr092-scratch
+pg-tests: PostgreSQL at TOOLAAH_TEST_PG_URL is unreachable
+---
+exit_code: 1
+wall_seconds: 0

@@ -3,6 +3,9 @@
 //! errors like `toolaah-db`'s `PgTx`, a recording `Ledger`, and an `Idem` with a chosen attempt that
 //! finishes through the caller's `Tx`.
 
+#[path = "../../../../toolaah-db/tests/support/require_pg.rs"]
+mod require_pg;
+
 use std::str::FromStr;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
@@ -72,7 +75,7 @@ pub async fn test_db(name: &str) -> Option<TestDb> {
         .ok()
         .filter(|u| !u.is_empty())
     else {
-        println!("SKIP db: TOOLAAH_TEST_DB_URL unset");
+        require_pg::skip("SKIP db: TOOLAAH_TEST_DB_URL unset");
         return None;
     };
     let schema = format!("u256_{name}_{}", std::process::id());
