@@ -4,14 +4,18 @@
 //! 1002 -> 422, 1003 -> 404, 1006 -> 428, 2001 -> 409, 2002 -> 409, 2005 -> 409, 3001 -> 503,
 //! 3006 -> 503.
 //!
-//! Tests marked `#[ignore = "..."]` need a port impl that is not on this base; each is listed with
-//! its owner in evidence/U2.00q/remaining.md. `PartyService` is the U2.00z Postgres slot, so the
-//! parties-only tests run on the test database (`db_app`) and print `SKIP db` without one.
+//! `PartyService`, `TradeService` and the api seams `trade_reader` / `trade_events` (CR-115) are set
+//! only with a `PgDb`, so the route tests run on the test database and print `SKIP db` without one:
+//! the parties-only test on `db_app`, the trades tests on `trades_app` (`common::pg_app` on a fresh
+//! `full_db` schema with the `SeqLedger`). The two tests still marked `#[ignore = "..."]` send bodies
+//! the contract refuses; each is listed in evidence/CR-115/defects.md and
+//! evidence/U2.00q/remaining.md.
 
 mod common;
 
 use std::net::SocketAddr;
 use std::sync::Arc;
+use std::time::Duration;
 
 use axum::body::to_bytes;
 use axum::response::IntoResponse;
@@ -153,11 +157,20 @@ async fn create_party(addr: SocketAddr, code: &str) -> (i64, i64) {
     (res.id(), res.version())
 }
 
-/// A complete `TradeCreate` for `party` (contracts/fixtures/endpoints/createTrade).
+/// A complete `TradeCreate` for `party` (contracts/fixtures/endpoints/createTrade); `trade_type`
+/// `NORMAL`, as the create rules accept (CR-115: was `standard`).
 fn trade_body(party: i64) -> String {
     format!(
-        r#"{{"side":"buy","pricing_type":"FIXED_MCX","trade_type":"standard","counterparty_id":{party},"commodity_id":1,"qty":{{"value":"300000","unit_code":"kg"}},"premium_paise":"50000","mcx_paise":"15016900","promised_date":"2027-02-01"}}"#
+        r#"{{"side":"buy","pricing_type":"FIXED_MCX","trade_type":"NORMAL","counterparty_id":{party},"commodity_id":1,"qty":{{"value":"300000","unit_code":"kg"}},"premium_paise":"50000","mcx_paise":"15016900","promised_date":"2027-02-01"}}"#
     )
+}
+
+/// `trade_body` as `UNFIXED_MCX_LATER` without `mcx_paise`, the one pricing type `POST /fix` takes
+/// (FR-101; any other is 422 `not_unfixed_mcx_later`).
+fn unfixed_body(party: i64) -> String {
+    trade_body(party)
+        .replace("\"FIXED_MCX\"", "\"UNFIXED_MCX_LATER\"")
+        .replace(r#","mcx_paise":"15016900""#, "")
 }
 
 /// `POST /v1/trades`; the new trade's id and version.
@@ -216,6 +229,10 @@ fn wire_trades_sets_merged_impls() {
     );
     assert!(p.party_service.is_none(), "PartyService: no PgDb handle");
     assert!(p.stock_service.is_none(), "StockService is U2.05's");
+    assert!(
+        state.trade_reader.is_none() && state.trade_events.is_none(),
+        "trade_reader / trade_events: no PgDb handle (set with one, CR-115)"
+    );
 }
 
 /// `wire_all` runs this unit's wiring: the started app holds the real AliasMatcher, Pricing and
@@ -304,10 +321,11 @@ async fn check_if_match(
     }
 }
 
-#[tokio::test]
-#[ignore = "needs a PgDb handle for TradeService (set with one since CR-108) and the api trade_reader and trade_events seams (CR-108 follow-up), see evidence/U2.00q/remaining.md"]
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn wire_trades() {
-    let app = spawn_app(trades_startup()).await;
+    let Some((app, db)) = trades_app("wire_trades").await else {
+        return;
+    };
     let addr = app.addr;
 
     let (party, v) = create_party(addr, "WT1").await;
@@ -347,7 +365,7 @@ async fn wire_trades() {
     }
     check_if_match(addr, &pp, r#"{"display_name":"WT1 Other"}"#, v, None).await;
 
-    let (trade, tv) = create_trade(addr, "t-1", &trade_body(party)).await;
+    let (trade, tv) = create_trade(addr, "t-1", &unfixed_body(party)).await;
     let tp = format!("/v1/trades/{trade}");
     let res = send(addr, "GET", &tp, &[], "").await;
     assert_eq!(res.status, 200, "GET trade: {}", res.body);
@@ -417,12 +435,12 @@ async fn wire_trades() {
     )
     .await;
     assert_eq!(res.status, 200, "POST cancel: {}", res.body);
-    app.stop();
+    stop(app, db).await;
 }
 
 /// AT-FR-7-a: a trade submitted without counterparty or price is saved as INCOMPLETE and shows in pending.
 #[tokio::test]
-#[ignore = "needs a PgDb handle for TradeService (set with one since CR-108) and the api trade_reader and trade_events seams (CR-108 follow-up), see evidence/U2.00q/remaining.md"]
+#[ignore = "TradeCreate requires counterparty_id (core-v1.yaml) and /v1/pending is served by the Read mock; needs a contract CR and the real Read, see evidence/CR-115/defects.md"]
 async fn at_fr_7_a() {
     let app = spawn_app(trades_startup()).await;
     let body = r#"{"side":"buy","pricing_type":"FIXED_MCX","trade_type":"standard","commodity_id":1,"qty":{"value":"300000","unit_code":"kg"}}"#;
@@ -441,10 +459,11 @@ async fn at_fr_7_a() {
 }
 
 /// AT-FR-10-a: a second save with the old version returns 409 and changes nothing.
-#[tokio::test]
-#[ignore = "needs a PgDb handle for TradeService (set with one since CR-108) and the api trade_reader and trade_events seams (CR-108 follow-up), see evidence/U2.00q/remaining.md"]
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn at_fr_10_a() {
-    let app = spawn_app(trades_startup()).await;
+    let Some((app, db)) = trades_app("at_fr_10_a").await else {
+        return;
+    };
     let (party, _) = create_party(app.addr, "FR10").await;
     let (trade, v) = create_trade(app.addr, "fr10-c", &trade_body(party)).await;
     let path = format!("/v1/trades/{trade}");
@@ -482,7 +501,7 @@ async fn at_fr_10_a() {
         "{}",
         res.body
     );
-    app.stop();
+    stop(app, db).await;
 }
 
 /// The `contracts/sql` files the parties routes read and write, plus 0001, which `app::start` reads
@@ -559,7 +578,7 @@ async fn at_fr_74_a() {
 
 /// AT-FR-105-a: a trade save for a party with 2 GST companies and none picked is rejected (1001); with one picked it succeeds.
 #[tokio::test]
-#[ignore = "needs a PgDb handle for TradeService (set with one since CR-108) and the api trade_reader and trade_events seams (CR-108 follow-up), see evidence/U2.00q/remaining.md"]
+#[ignore = "legal_entity_id is not a TradeCreate field (core-v1.yaml), so the route refuses it as an unknown key; needs a contract CR, see evidence/CR-115/defects.md"]
 async fn at_fr_105_a() {
     let app = spawn_app(trades_startup()).await;
     let (party, v) = create_party(app.addr, "FR105").await;
@@ -597,10 +616,11 @@ async fn at_fr_105_a() {
     app.stop();
 }
 
-#[tokio::test]
-#[ignore = "needs a PgDb handle for TradeService (set with one since CR-108) and the api trade_reader and trade_events seams (CR-108 follow-up), see evidence/U2.00q/remaining.md"]
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn wire_trades_parties_smoke() {
-    let app = spawn_app(trades_startup()).await;
+    let Some((app, db)) = trades_app("smoke").await else {
+        return;
+    };
     let p = &app.state.ports;
     assert!(
         p.trade_service.is_some()
@@ -608,6 +628,8 @@ async fn wire_trades_parties_smoke() {
             && p.alias_matcher.is_some()
             && p.pricing.is_some()
             && p.tax.is_some()
+            && app.state.trade_reader.is_some()
+            && app.state.trade_events.is_some()
     );
     let (party, _) = create_party(app.addr, "SMOKE").await;
     let (trade, _) = create_trade(app.addr, "smoke-t", &trade_body(party)).await;
@@ -625,5 +647,107 @@ async fn wire_trades_parties_smoke() {
     )
     .await;
     assert_eq!(res.status, 200, "PATCH with the ETag: {}", res.body);
-    app.stop();
+    stop(app, db).await;
 }
+
+/// Requirement 9c (CR-115): `GET /v1/trades/{id}/events` opens (`retry: 2000`) for a stored and an
+/// unknown trade; with both streams still open, shutdown ends them and `app.done` resolves in 10 s.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn wire_trades_events_end_on_shutdown() {
+    let Some((app, db)) = trades_app("events").await else {
+        return;
+    };
+    let (party, _) = create_party(app.addr, "EVT").await;
+    let (trade, _) = create_trade(app.addr, "evt-t", &trade_body(party)).await;
+    let (mut known, head) = open_stream(app.addr, &format!("/v1/trades/{trade}/events")).await;
+    assert_eq!(head.split(' ').nth(1), Some("200"), "{head}");
+    assert!(
+        head.to_ascii_lowercase()
+            .contains("content-type: text/event-stream"),
+        "{head}"
+    );
+    // No event store: an unknown id gets the open stream too (evidence/CR-115/defects.md).
+    let (mut unknown, head) = open_stream(app.addr, "/v1/trades/999999/events").await;
+    assert_eq!(head.split(' ').nth(1), Some("200"), "{head}");
+
+    app.stop();
+    let code = tokio::time::timeout(Duration::from_secs(10), app.done)
+        .await
+        .expect("app.done within 10 s with event streams open")
+        .unwrap();
+    assert_eq!(code, 0);
+    for s in [&mut known, &mut unknown] {
+        let mut rest = Vec::new();
+        tokio::time::timeout(Duration::from_secs(10), s.read_to_end(&mut rest))
+            .await
+            .expect("the stream ends after shutdown")
+            .unwrap();
+    }
+    db.drop_schema().await;
+}
+
+/// The app booted by `common::pg_app` on a fresh `full_db` schema (every `contracts/sql` file;
+/// `SeqLedger` in `Deps`), with legal entities 1 and 2 seeded for the party and `gst-cos` writes;
+/// `None` (and `SKIP db`) without a test database.
+async fn trades_app(name: &str) -> Option<(TestApp, TestDb)> {
+    let db = {
+        let _one = SETUP.lock().await;
+        full_db(name).await?
+    };
+    let mut c = db.connect().await;
+    let ids: Vec<i64> = sqlx::query_scalar(
+        "INSERT INTO legal_entity (name, gstin) VALUES ('Own', '24AAAAA0000A1Z5'), \
+         ('Other', '27AAAAA0000A1Z5') RETURNING id",
+    )
+    .fetch_all(&mut c)
+    .await
+    .unwrap();
+    assert_eq!(ids, [1, 2]);
+    Some((pg_app(&db, 1).await, db))
+}
+
+/// One `full_db` set-up at a time in this binary: the `contracts/sql` grants of two schemas racing
+/// on the shared catalog fail with "tuple concurrently updated".
+static SETUP: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
+
+/// Stops the app, checks the exit code and drops the schema.
+async fn stop(app: TestApp, db: TestDb) {
+    app.stop();
+    assert_eq!(app.done.await.unwrap(), 0);
+    db.drop_schema().await;
+}
+
+/// `GET path` on a connection left open: the connection and the response head, once the body's
+/// first frame (`retry: 2000`) is in (wall time, bounded). An SSE stream does not end, so this never
+/// reads to EOF.
+async fn open_stream(addr: SocketAddr, path: &str) -> (TcpStream, String) {
+    let mut s = TcpStream::connect(addr).await.unwrap();
+    let req = format!("GET {path} HTTP/1.1\r\nHost: test\r\n\r\n");
+    s.write_all(req.as_bytes()).await.unwrap();
+    let mut text = String::new();
+    let mut buf = [0u8; 1024];
+    let first = tokio::time::timeout(Duration::from_secs(10), async {
+        loop {
+            if let Some((_, body)) = text.split_once("\r\n\r\n")
+                && let Some((_, frame)) = body.split_once("\r\n")
+                && frame.len() >= RETRY.len()
+            {
+                return frame.starts_with(RETRY);
+            }
+            let n = s.read(&mut buf).await.unwrap();
+            assert!(n > 0, "{path} closed before its first frame: {text}");
+            text.push_str(&String::from_utf8_lossy(&buf[..n]));
+        }
+    })
+    .await
+    .unwrap_or_else(|_| panic!("{path}: no first frame within 10 s: {text}"));
+    assert!(first, "{path}: first frame is not {RETRY:?}: {text}");
+    let head = text
+        .split_once("\r\n\r\n")
+        .map_or("", |(h, _)| h)
+        .to_owned();
+    (s, head)
+}
+
+/// The first SSE frame (04-lld/00-contracts-api §1).
+const RETRY: &str = "retry: 2000\n\n";

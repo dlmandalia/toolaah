@@ -3,8 +3,9 @@
 //! `DoService` and `DeliveryService` (the last two given the `Deps.units` snapshot `app::start`
 //! loads), and wiring opens no connection. The handle is a lazy `PgDb` on an unreachable URL, so
 //! any connect at wire time would show as an open pool connection.
-//! CR-108: `Idem` (`PgClaimStore`) and `TradeService` are set too. `VaultDelivery` stays unset
-//! (evidence/U2.00q/remaining.md). No test database is needed.
+//! CR-108: `Idem` (`PgClaimStore`) and `TradeService` are set too; CR-115: the api seams
+//! `trade_reader` and `trade_events`. `VaultDelivery` stays unset (evidence/U2.00q/remaining.md).
+//! No test database is needed.
 
 mod common;
 
@@ -71,6 +72,10 @@ async fn pg_slots_set_with_no_io() {
     assert!(
         p.idem.is_some(),
         "Idem: IdemService over PgClaimStore (CR-108)"
+    );
+    assert!(
+        state.trade_reader.is_some() && state.trade_events.is_some(),
+        "trade_reader / trade_events: the api seams over PgTrade (CR-115)"
     );
     assert!(
         p.units.is_none(),
