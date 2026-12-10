@@ -735,6 +735,9 @@ mod wire_invoice {
         use super::*;
         use crate::common::{SeqLedger, TestDb, clock, full_db, scoped_url};
 
+        /// One refusal case: label, request headers, status, `code_num`, field or code text.
+        type Refusal<'a> = (&'a str, Vec<(&'a str, &'a str)>, StatusCode, u16, &'a str);
+
         /// The bridge bearer check: only [`TOKEN`].
         struct TestAuth;
 
@@ -1229,7 +1232,7 @@ mod wire_invoice {
                 ("x-source", "wa"),
                 ("idempotency-key", "3EB0FFFFFFFF"),
             ];
-            let cases: [(&str, Vec<(&str, &str)>, StatusCode, u16, &str); 3] = [
+            let cases: [Refusal; 3] = [
                 (
                     "no Idempotency-Key",
                     BRIDGE.to_vec(),
