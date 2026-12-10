@@ -1,0 +1,1124 @@
+date: 2026-12-10T23:47:10Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 GNU/Linux / Ubuntu 24.04.4 LTS (WSL2)
+commit: f55d12d5948263cc97e9fb114d201094e0a7ab39
+checkout: /home/dipen/toolaah-wt/180-u3-09-cross-os (factory/180-u3-09-cross-os)
+toolchain: cargo 1.100.0 (3acc79c0c 2026-11-05); cargo-nextest 0.9.152 (26ebeda79 2026-11-13)
+docker: client 29.1.3 / server 29.1.3 (linux)
+note: tools/test-all.sh exists at this commit but is not run: it has no compose step (tools/README.md 'Deviations') and runs the holdout step, which U3.09 excludes. The spec's fallback commands are run instead.
+note: compose runs use project -p toolaah-test-u309, not the default toolaah-test: that project is the live DB stack other factory jobs use, and 'down -v' on it would delete their data.
+
+$ git status --porcelain --untracked-files=no; git rev-parse HEAD
+f55d12d5948263cc97e9fb114d201094e0a7ab39
+exit=0
+
+$ cargo nextest run --workspace --no-fail-fast --status-level fail --final-status-level fail
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+warning: unused dependency `sqlx`
+  --> crates/toolaah-delivery/Cargo.toml:13:1
+   |
+13 | sqlx = { workspace = true, optional = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `sqlx`
+help: to still use for development builds, move to `dev-dependencies`
+warning: `toolaah-delivery` (manifest) generated 1 warning
+warning: unused dependency `arrayvec`
+  --> crates/toolaah-excess/Cargo.toml:12:1
+   |
+12 | arrayvec = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `arrayvec`
+warning: unused dependency `sqlx`
+ --> crates/toolaah-excess/Cargo.toml:8:1
+  |
+8 | sqlx = { workspace = true, optional = true }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+help: consider removing the dependency on `sqlx`
+help: to still use for development builds, move to `dev-dependencies`
+warning: `toolaah-excess` (manifest) generated 2 warnings
+warning: unused dependency `arrayvec`
+  --> crates/toolaah-pricing/Cargo.toml:10:1
+   |
+10 | arrayvec = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `arrayvec`
+warning: `toolaah-pricing` (manifest) generated 1 warning
+warning: unused dependency `bumpalo`
+  --> crates/toolaah-trade/Cargo.toml:12:1
+   |
+12 | bumpalo = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `bumpalo`
+warning: `toolaah-trade` (manifest) generated 1 warning
+warning: unused dependency `arrayvec`
+  --> crates/toolaah-wa-parse/Cargo.toml:10:1
+   |
+10 | arrayvec = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `arrayvec`
+warning: unused dependency `bumpalo`
+  --> crates/toolaah-wa-parse/Cargo.toml:11:1
+   |
+11 | bumpalo = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `bumpalo`
+warning: `toolaah-wa-parse` (manifest) generated 2 warnings
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.05s
+────────────
+ Nextest run ID acdffcbe-54b3-41ec-975e-641b82ecaf9f with nextest profile: default
+    Starting 2493 tests across 237 binaries (213 tests skipped)
+────────────
+     Summary [  57.327s] 2493 tests run: 2493 passed, 213 skipped
+exit=0
+
+$ docker image inspect --format '{{.RepoTags}} {{.Id}}' toolaah-core:test toolaah-ai-adapter:test toolaah-wa-bridge:test toolaah-gowa-stub:test
+
+Error response from daemon: No such image: toolaah-core:test
+Error response from daemon: No such image: toolaah-ai-adapter:test
+Error response from daemon: No such image: toolaah-wa-bridge:test
+Error response from daemon: No such image: toolaah-gowa-stub:test
+exit=1
+
+$ docker compose -p toolaah-test-u309 -f compose.test.yml --profile db --profile full up -d --wait
+ toolaah-ai-adapter Pulling 
+ toolaah-gowa-stub Pulling 
+ toolaah-core Pulling 
+ toolaah-wa-bridge Pulling 
+ toolaah-core Error pull access denied for toolaah-core, repository does not exist or may require 'docker login'
+ toolaah-gowa-stub  Interrupted
+ toolaah-ai-adapter  Interrupted
+ toolaah-wa-bridge  Interrupted
+Error response from daemon: pull access denied for toolaah-core, repository does not exist or may require 'docker login'
+exit=1
+
+$ cargo nextest run -p toolaah-e2e --no-fail-fast --run-ignored only --status-level fail --final-status-level fail -E 'binary_id(toolaah-e2e) & (test(/^booking_post::/) | test(/^invoice_query::/) | test(/^outbound::/) | test(/^stack::/) | test(/^replay::/))'
+   Compiling unicode-ident v1.0.27
+   Compiling stable_deref_trait v1.2.1
+   Compiling smallvec v1.16.6
+   Compiling writeable v0.6.4
+   Compiling litemap v0.8.3
+   Compiling proc-macro2 v1.0.107
+   Compiling digest v0.11.3
+   Compiling parking_lot_core v0.9.12
+   Compiling crossbeam-utils v0.8.23
+   Compiling quote v1.0.47
+   Compiling parking_lot v0.12.5
+   Compiling num-traits v0.2.19
+   Compiling futures-sink v0.3.34
+   Compiling syn v3.0.10
+   Compiling syn v2.0.119
+   Compiling getrandom v0.4.3
+   Compiling thiserror v2.0.21
+   Compiling form_urlencoded v1.2.3
+   Compiling hashbrown v0.17.2
+   Compiling slab v0.4.12
+   Compiling log v0.4.35
+   Compiling futures-util v0.3.34
+   Compiling indexmap v2.14.2
+   Compiling crossbeam-queue v0.3.14
+   Compiling futures-intrusive v0.5.0
+   Compiling hmac v0.13.0
+   Compiling synstructure v0.14.0
+   Compiling sha2 v0.11.2
+   Compiling either v1.19.0
+   Compiling base64 v0.22.1
+   Compiling serde_core v1.0.229
+   Compiling tracing-attributes v0.1.31
+   Compiling hkdf v0.13.0
+   Compiling rand v0.10.4
+   Compiling atoi v2.0.0
+   Compiling futures-channel v0.3.34
+   Compiling zerofrom-derive v0.1.8
+   Compiling yoke-derive v0.8.4
+   Compiling zerovec-derive v0.11.7
+   Compiling displaydoc v0.2.7
+   Compiling tokio-macros v2.7.2
+   Compiling zerofrom v0.1.8
+   Compiling yoke v0.8.4
+   Compiling thiserror-impl v2.0.21
+   Compiling zerovec v0.11.9
+   Compiling zerotrie v0.2.5
+   Compiling tracing v0.1.44
+   Compiling tokio v1.54.1
+   Compiling md-5 v0.11.0
+   Compiling tinystr v0.8.5
+   Compiling potential_utf v0.1.6
+   Compiling icu_locale_core v2.4.0
+   Compiling icu_collections v2.4.0
+   Compiling byteorder v1.5.0
+   Compiling serde_json v1.0.154
+   Compiling bitflags v2.13.2
+   Compiling async-trait v0.1.92
+   Compiling icu_provider v2.4.0
+   Compiling icu_normalizer v2.4.0
+   Compiling icu_properties v2.4.0
+   Compiling toolaah-ports v0.1.0 (/home/dipen/toolaah-wt/180-u3-09-cross-os/contracts/ports)
+   Compiling regex-automata v0.4.19
+   Compiling idna_adapter v1.2.2
+   Compiling idna v1.1.0
+   Compiling url v2.5.9
+   Compiling toolaah-delivery v0.1.0 (/home/dipen/toolaah-wt/180-u3-09-cross-os/crates/toolaah-delivery)
+   Compiling tokio-stream v0.1.19
+   Compiling regex v1.13.2
+   Compiling sqlx-core v0.9.1
+   Compiling sqlx-postgres v0.9.1
+   Compiling sqlx v0.9.1
+   Compiling toolaah-outbox v0.1.0 (/home/dipen/toolaah-wt/180-u3-09-cross-os/crates/toolaah-outbox)
+   Compiling toolaah-e2e v0.1.0 (/home/dipen/toolaah-wt/180-u3-09-cross-os/tests/e2e)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 38.32s
+────────────
+ Nextest run ID 04772b0b-96a9-4320-bd37-96d31c79f3e1 with nextest profile: default
+    Starting 51 tests across 1 binary (120 tests skipped)
+        FAIL [   4.510s] ( 1/51) toolaah-e2e booking_post::tests::confirm_to_held_p99
+  stdout ───
+
+    running 1 test
+    test booking_post::tests::confirm_to_held_p99 ... FAILED
+
+    failures:
+
+    failures:
+        booking_post::tests::confirm_to_held_p99
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 170 filtered out; finished in 4.50s
+
+  stderr ───
+    Error: toolaah-core not healthy: not healthy after 10 attempts: connection failed: connection refused
+
+        FAIL [   9.113s] ( 2/51) toolaah-e2e booking_post::tests::clerk_not_seen_resend_only
+  stdout ───
+
+    running 1 test
+    test booking_post::tests::clerk_not_seen_resend_only ... FAILED
+
+    failures:
+
+    failures:
+        booking_post::tests::clerk_not_seen_resend_only
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 170 filtered out; finished in 9.11s
+
+  stderr ───
+    Error: toolaah-core not healthy: not healthy after 10 attempts: connection failed: connection refused
+
+        FAIL [   4.510s] ( 3/51) toolaah-e2e booking_post::tests::thumbs_up_after_post
+  stdout ───
+
+    running 1 test
+    test booking_post::tests::thumbs_up_after_post ... FAILED
+
+    failures:
+
+    failures:
+        booking_post::tests::thumbs_up_after_post
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 170 filtered out; finished in 4.50s
+
+  stderr ───
+    Error: toolaah-core not healthy: not healthy after 10 attempts: connection failed: connection refused
+
+        FAIL [   4.515s] ( 4/51) toolaah-e2e invoice_query::tests::empty_dest_banner_unknown_no_send
+  stdout ───
+
+    running 1 test
+    test invoice_query::tests::empty_dest_banner_unknown_no_send ... FAILED
+
+    failures:
+
+    failures:
+        invoice_query::tests::empty_dest_banner_unknown_no_send
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 170 filtered out; finished in 4.50s
+
+  stderr ───
+    Error: toolaah-core not healthy: not healthy after 10 attempts: connection failed: connection refused
+
+        FAIL [   4.509s] ( 5/51) toolaah-e2e invoice_query::tests::fault_3001_confirm_at_begin
+  stdout ───
+
+    running 1 test
+    test invoice_query::tests::fault_3001_confirm_at_begin ... FAILED
+
+    failures:
+
+    failures:
+        invoice_query::tests::fault_3001_confirm_at_begin
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 170 filtered out; finished in 4.50s
+
+  stderr ───
+    Error: toolaah-core not healthy: not healthy after 10 attempts: connection failed: connection refused
+
+        FAIL [   4.509s] ( 6/51) toolaah-e2e invoice_query::tests::fault_3001_escalate_at_begin
+  stdout ───
+
+    running 1 test
+    test invoice_query::tests::fault_3001_escalate_at_begin ... FAILED
+
+    failures:
+
+    failures:
+        invoice_query::tests::fault_3001_escalate_at_begin
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 170 filtered out; finished in 4.50s
+
+  stderr ───
+    Error: toolaah-core not healthy: not healthy after 10 attempts: connection failed: connection refused
+
+        FAIL [   4.510s] ( 7/51) toolaah-e2e invoice_query::tests::fault_3006_confirm_on_commit
+  stdout ───
+
+    running 1 test
+    test invoice_query::tests::fault_3006_confirm_on_commit ... FAILED
+
+    failures:
+
+    failures:
+        invoice_query::tests::fault_3006_confirm_on_commit
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 170 filtered out; finished in 4.50s
+
+  stderr ───
+    Error: toolaah-core not healthy: not healthy after 10 attempts: connection failed: connection refused
+
+        FAIL [   4.508s] ( 8/51) toolaah-e2e invoice_query::tests::fault_3006_escalate_on_commit
+  stdout ───
+
+    running 1 test
+    test invoice_query::tests::fault_3006_escalate_on_commit ... FAILED
+
+    failures:
+
+    failures:
+        invoice_query::tests::fault_3006_escalate_on_commit
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 170 filtered out; finished in 4.50s
+
+  stderr ───
+    Error: toolaah-core not healthy: not healthy after 10 attempts: connection failed: connection refused
+
+        FAIL [   4.508s] ( 9/51) toolaah-e2e invoice_query::tests::fr156_prompt_without_confirm_no_supersede
+  stdout ───
+
+    running 1 test
+    test invoice_query::tests::fr156_prompt_without_confirm_no_supersede ... FAILED
+
+    failures:
+
+    failures:
+        invoice_query::tests::fr156_prompt_without_confirm_no_supersede
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 170 filtered out; finished in 4.50s
+
+  stderr ───
+    Error: toolaah-core not healthy: not healthy after 10 attempts: connection failed: connection refused
+
+        FAIL [   4.508s] (10/51) toolaah-e2e invoice_query::tests::lease_expiry_then_late_ack_done_no_send
+  stdout ───
+
+    running 1 test
+    test invoice_query::tests::lease_expiry_then_late_ack_done_no_send ... FAILED
+
+    failures:
+
+    failures:
+        invoice_query::tests::lease_expiry_then_late_ack_done_no_send
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 170 filtered out; finished in 4.50s
+
+  stderr ───
+    Error: toolaah-core not healthy: not healthy after 10 attempts: connection failed: connection refused
+
+        FAIL [   4.509s] (11/51) toolaah-e2e invoice_query::tests::no_clerk_resend_from_held
+  stdout ───
+
+    running 1 test
+    test invoice_query::tests::no_clerk_resend_from_held ... FAILED
+
+    failures:
+
+    failures:
+        invoice_query::tests::no_clerk_resend_from_held
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 170 filtered out; finished in 4.50s
+
+  stderr ───
+    Error: toolaah-core not healthy: not healthy after 10 attempts: connection failed: connection refused
+
+        FAIL [   4.510s] (12/51) toolaah-e2e invoice_query::tests::no_clerk_resend_from_unknown
+  stdout ───
+
+    running 1 test
+    test invoice_query::tests::no_clerk_resend_from_unknown ... FAILED
+
+    failures:
+
+    failures:
+        invoice_query::tests::no_clerk_resend_from_unknown
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 170 filtered out; finished in 4.51s
+
+  stderr ───
+    Error: toolaah-core not healthy: not healthy after 10 attempts: connection failed: connection refused
+
+        FAIL [   4.509s] (13/51) toolaah-e2e invoice_query::tests::s111_82_83_supersede
+  stdout ───
+
+    running 1 test
+    test invoice_query::tests::s111_82_83_supersede ... FAILED
+
+    failures:
+
+    failures:
+        invoice_query::tests::s111_82_83_supersede
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 170 filtered out; finished in 4.50s
+
+  stderr ───
+    Error: toolaah-core not healthy: not healthy after 10 attempts: connection failed: connection refused
+
+        FAIL [   4.510s] (14/51) toolaah-e2e invoice_query::tests::two_taps_one_banner
+  stdout ───
+
+    running 1 test
+    test invoice_query::tests::two_taps_one_banner ... FAILED
+
+    failures:
+
+    failures:
+        invoice_query::tests::two_taps_one_banner
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 170 filtered out; finished in 4.50s
+
+  stderr ───
+    Error: toolaah-core not healthy: not healthy after 10 attempts: connection failed: connection refused
+
+        FAIL [   4.509s] (15/51) toolaah-e2e invoice_query::tests::wa_down_banner_no_auto_send_after_unknown
+  stdout ───
+
+    running 1 test
+    test invoice_query::tests::wa_down_banner_no_auto_send_after_unknown ... FAILED
+
+    failures:
+
+    failures:
+        invoice_query::tests::wa_down_banner_no_auto_send_after_unknown
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 170 filtered out; finished in 4.50s
+
+  stderr ───
+    Error: toolaah-core not healthy: not healthy after 10 attempts: connection failed: connection refused
+
+        FAIL [   4.509s] (16/51) toolaah-e2e invoice_query::tests::zero_private_dipen_msgs
+  stdout ───
+
+    running 1 test
+    test invoice_query::tests::zero_private_dipen_msgs ... FAILED
+
+    failures:
+
+    failures:
+        invoice_query::tests::zero_private_dipen_msgs
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 170 filtered out; finished in 4.50s
+
+  stderr ───
+    Error: toolaah-core not healthy: not healthy after 10 attempts: connection failed: connection refused
+
+        FAIL [   4.510s] (17/51) toolaah-e2e outbound::tests::at_fr_132_a
+  stdout ───
+
+    running 1 test
+    test outbound::tests::at_fr_132_a ... FAILED
+
+    failures:
+
+    failures:
+        outbound::tests::at_fr_132_a
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 170 filtered out; finished in 4.51s
+
+  stderr ───
+    Error: toolaah-core not healthy: not healthy after 10 attempts: connection failed: connection refused
+
+        FAIL [   4.509s] (18/51) toolaah-e2e outbound::tests::at_fr_133_a
+  stdout ───
+
+    running 1 test
+    test outbound::tests::at_fr_133_a ... FAILED
+
+    failures:
+
+    failures:
+        outbound::tests::at_fr_133_a
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 170 filtered out; finished in 4.50s
+
+  stderr ───
+    Error: toolaah-core not healthy: not healthy after 10 attempts: connection failed: connection refused
+
+        FAIL [   4.508s] (19/51) toolaah-e2e outbound::tests::at_fr_135_a_client
+  stdout ───
+
+    running 1 test
+    test outbound::tests::at_fr_135_a_client ... FAILED
+
+    failures:
+
+    failures:
+        outbound::tests::at_fr_135_a_client
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 170 filtered out; finished in 4.50s
+
+  stderr ───
+    Error: toolaah-core not healthy: not healthy after 10 attempts: connection failed: connection refused
+
+        FAIL [   4.508s] (20/51) toolaah-e2e outbound::tests::at_fr_135_a_supplier
+  stdout ───
+
+    running 1 test
+    test outbound::tests::at_fr_135_a_supplier ... FAILED
+
+    failures:
+
+    failures:
+        outbound::tests::at_fr_135_a_supplier
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 170 filtered out; finished in 4.50s
+
+  stderr ───
+    Error: toolaah-core not healthy: not healthy after 10 attempts: connection failed: connection refused
+
+        FAIL [   4.507s] (21/51) toolaah-e2e outbound::tests::at_fr_135_b_client
+  stdout ───
+
+    running 1 test
+    test outbound::tests::at_fr_135_b_client ... FAILED
+
+    failures:
+
+    failures:
+        outbound::tests::at_fr_135_b_client
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 170 filtered out; finished in 4.50s
+
+  stderr ───
+    Error: toolaah-core not healthy: not healthy after 10 attempts: connection failed: connection refused
+
+        FAIL [   4.507s] (22/51) toolaah-e2e outbound::tests::at_fr_135_b_supplier
+  stdout ───
+
+    running 1 test
+    test outbound::tests::at_fr_135_b_supplier ... FAILED
+
+    failures:
+
+    failures:
+        outbound::tests::at_fr_135_b_supplier
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 170 filtered out; finished in 4.50s
+
+  stderr ───
+    Error: toolaah-core not healthy: not healthy after 10 attempts: connection failed: connection refused
+
+        FAIL [   4.508s] (23/51) toolaah-e2e outbound::tests::at_fr_73_a
+  stdout ───
+
+    running 1 test
+    test outbound::tests::at_fr_73_a ... FAILED
+
+    failures:
+
+    failures:
+        outbound::tests::at_fr_73_a
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 170 filtered out; finished in 4.50s
+
+  stderr ───
+    Error: toolaah-core not healthy: not healthy after 10 attempts: connection failed: connection refused
+
+        FAIL [   4.507s] (24/51) toolaah-e2e outbound::tests::at_fr_75_b_client
+  stdout ───
+
+    running 1 test
+    test outbound::tests::at_fr_75_b_client ... FAILED
+
+    failures:
+
+    failures:
+        outbound::tests::at_fr_75_b_client
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 170 filtered out; finished in 4.50s
+
+  stderr ───
+    Error: toolaah-core not healthy: not healthy after 10 attempts: connection failed: connection refused
+
+        FAIL [   4.508s] (25/51) toolaah-e2e outbound::tests::at_fr_75_b_supplier
+  stdout ───
+
+    running 1 test
+    test outbound::tests::at_fr_75_b_supplier ... FAILED
+
+    failures:
+
+    failures:
+        outbound::tests::at_fr_75_b_supplier
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 170 filtered out; finished in 4.50s
+
+  stderr ───
+    Error: toolaah-core not healthy: not healthy after 10 attempts: connection failed: connection refused
+
+        FAIL [ 112.654s] (26/51) toolaah-e2e booking_post::tests::three_fails_hold_then_resend
+  stdout ───
+
+    running 1 test
+    test booking_post::tests::three_fails_hold_then_resend has been running for over 60 seconds
+    test booking_post::tests::three_fails_hold_then_resend ... FAILED
+
+    failures:
+
+    failures:
+        booking_post::tests::three_fails_hold_then_resend
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 170 filtered out; finished in 112.65s
+
+  stderr ───
+    Error: toolaah-core not healthy: not healthy after 10 attempts: connection failed: connection refused
+
+        FAIL [   5.528s] (27/51) toolaah-e2e replay::tests::at_nfr_1_a
+  stdout ───
+
+    running 1 test
+    test replay::tests::at_nfr_1_a ... FAILED
+
+    failures:
+
+    failures:
+        replay::tests::at_nfr_1_a
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 170 filtered out; finished in 5.52s
+
+  stderr ───
+
+    thread 'replay::tests::at_nfr_1_a' (785676) panicked at /home/dipen/toolaah-wt/180-u3-09-cross-os/tests/e2e/replay/tests.rs:39:19:
+    replay stack unavailable on linux: toolaah-core not healthy (not healthy after 3 attempts: connection failed: connection refused); start the stack: docker compose -f compose.test.yml up -d --wait
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   1.007s] (28/51) toolaah-e2e replay::tests::clock_advance_and_set_on_core_and_bridge
+  stdout ───
+
+    running 1 test
+    test replay::tests::clock_advance_and_set_on_core_and_bridge ... FAILED
+
+    failures:
+
+    failures:
+        replay::tests::clock_advance_and_set_on_core_and_bridge
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 170 filtered out; finished in 1.00s
+
+  stderr ───
+
+    thread 'replay::tests::clock_advance_and_set_on_core_and_bridge' (786008) panicked at /home/dipen/toolaah-wt/180-u3-09-cross-os/tests/e2e/replay/tests.rs:39:19:
+    replay stack unavailable on linux: toolaah-core not healthy (not healthy after 3 attempts: connection failed: connection refused); start the stack: docker compose -f compose.test.yml up -d --wait
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [ 123.874s] (29/51) toolaah-e2e booking_post::tests::lease_expiry_then_ack_one_entry
+  stdout ───
+
+    running 1 test
+    test booking_post::tests::lease_expiry_then_ack_one_entry has been running for over 60 seconds
+    test booking_post::tests::lease_expiry_then_ack_one_entry ... FAILED
+
+    failures:
+
+    failures:
+        booking_post::tests::lease_expiry_then_ack_one_entry
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 170 filtered out; finished in 123.87s
+
+  stderr ───
+    Error: toolaah-core not healthy: not healthy after 10 attempts: connection failed: connection refused
+
+        FAIL [   5.521s] (30/51) toolaah-e2e replay::tests::full_golden_set_replays_within_5_min_on_fake_clock
+  stdout ───
+
+    running 1 test
+    test replay::tests::full_golden_set_replays_within_5_min_on_fake_clock ... FAILED
+
+    failures:
+
+    failures:
+        replay::tests::full_golden_set_replays_within_5_min_on_fake_clock
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 170 filtered out; finished in 5.52s
+
+  stderr ───
+
+    thread 'replay::tests::full_golden_set_replays_within_5_min_on_fake_clock' (786059) panicked at /home/dipen/toolaah-wt/180-u3-09-cross-os/tests/e2e/replay/tests.rs:39:19:
+    replay stack unavailable on linux: toolaah-core not healthy (not healthy after 3 attempts: connection failed: connection refused); start the stack: docker compose -f compose.test.yml up -d --wait
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   2.015s] (31/51) toolaah-e2e replay::tests::golden_wa_set_wired_replay_harness_p_smoke
+  stdout ───
+
+    running 1 test
+    test replay::tests::golden_wa_set_wired_replay_harness_p_smoke ... FAILED
+
+    failures:
+
+    failures:
+        replay::tests::golden_wa_set_wired_replay_harness_p_smoke
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 170 filtered out; finished in 2.01s
+
+  stderr ───
+
+    thread 'replay::tests::golden_wa_set_wired_replay_harness_p_smoke' (786949) panicked at /home/dipen/toolaah-wt/180-u3-09-cross-os/tests/e2e/replay/tests.rs:39:19:
+    replay stack unavailable on linux: toolaah-core not healthy (not healthy after 3 attempts: connection failed: connection refused); start the stack: docker compose -f compose.test.yml up -d --wait
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   9.548s] (32/51) toolaah-e2e replay::tests::at_nfr_4_a
+  stdout ───
+
+    running 1 test
+    test replay::tests::at_nfr_4_a ... FAILED
+
+    failures:
+
+    failures:
+        replay::tests::at_nfr_4_a
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 170 filtered out; finished in 9.54s
+
+  stderr ───
+
+    thread 'replay::tests::at_nfr_4_a' (785987) panicked at /home/dipen/toolaah-wt/180-u3-09-cross-os/tests/e2e/replay/tests.rs:39:19:
+    replay stack unavailable on linux: toolaah-core not healthy (not healthy after 3 attempts: connection failed: connection refused); start the stack: docker compose -f compose.test.yml up -d --wait
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   3.019s] (33/51) toolaah-e2e replay::tests::replay_duplicate_webhook_is_idempotent
+  stdout ───
+
+    running 1 test
+    test replay::tests::replay_duplicate_webhook_is_idempotent ... FAILED
+
+    failures:
+
+    failures:
+        replay::tests::replay_duplicate_webhook_is_idempotent
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 170 filtered out; finished in 3.01s
+
+  stderr ───
+
+    thread 'replay::tests::replay_duplicate_webhook_is_idempotent' (787020) panicked at /home/dipen/toolaah-wt/180-u3-09-cross-os/tests/e2e/replay/tests.rs:39:19:
+    replay stack unavailable on linux: toolaah-core not healthy (not healthy after 3 attempts: connection failed: connection refused); start the stack: docker compose -f compose.test.yml up -d --wait
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   3.016s] (34/51) toolaah-e2e replay::tests::replay_harness_overhead_within_5_20_50_ms
+  stdout ───
+
+    running 1 test
+    test replay::tests::replay_harness_overhead_within_5_20_50_ms ... FAILED
+
+    failures:
+
+    failures:
+        replay::tests::replay_harness_overhead_within_5_20_50_ms
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 170 filtered out; finished in 3.01s
+
+  stderr ───
+
+    thread 'replay::tests::replay_harness_overhead_within_5_20_50_ms' (787090) panicked at /home/dipen/toolaah-wt/180-u3-09-cross-os/tests/e2e/replay/tests.rs:39:19:
+    replay stack unavailable on linux: toolaah-core not healthy (not healthy after 3 attempts: connection failed: connection refused); start the stack: docker compose -f compose.test.yml up -d --wait
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   3.017s] (35/51) toolaah-e2e replay::tests::replay_missing_ai_fixture_key_fails_closed
+  stdout ───
+
+    running 1 test
+    test replay::tests::replay_missing_ai_fixture_key_fails_closed ... FAILED
+
+    failures:
+
+    failures:
+        replay::tests::replay_missing_ai_fixture_key_fails_closed
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 170 filtered out; finished in 3.01s
+
+  stderr ───
+
+    thread 'replay::tests::replay_missing_ai_fixture_key_fails_closed' (787184) panicked at /home/dipen/toolaah-wt/180-u3-09-cross-os/tests/e2e/replay/tests.rs:39:19:
+    replay stack unavailable on linux: toolaah-core not healthy (not healthy after 3 attempts: connection failed: connection refused); start the stack: docker compose -f compose.test.yml up -d --wait
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.593s] (36/51) toolaah-e2e stack::tests::stack_live_health
+  stdout ───
+
+    running 1 test
+    test stack::tests::stack_live_health ... FAILED
+
+    failures:
+
+    failures:
+        stack::tests::stack_live_health
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 170 filtered out; finished in 0.59s
+
+  stderr ───
+
+    thread 'stack::tests::stack_live_health' (787583) panicked at /home/dipen/toolaah-wt/180-u3-09-cross-os/tests/e2e/stack/tests.rs:243:39:
+    called `Result::unwrap()` on an `Err` value: Exhausted { attempts: 30, last: Connect(ConnectionRefused) }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   3.016s] (37/51) toolaah-e2e replay::tests::replay_records_t0_to_t7_per_message
+  stdout ───
+
+    running 1 test
+    test replay::tests::replay_records_t0_to_t7_per_message ... FAILED
+
+    failures:
+
+    failures:
+        replay::tests::replay_records_t0_to_t7_per_message
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 170 filtered out; finished in 3.01s
+
+  stderr ───
+
+    thread 'replay::tests::replay_records_t0_to_t7_per_message' (787240) panicked at /home/dipen/toolaah-wt/180-u3-09-cross-os/tests/e2e/replay/tests.rs:39:19:
+    replay stack unavailable on linux: toolaah-core not healthy (not healthy after 3 attempts: connection failed: connection refused); start the stack: docker compose -f compose.test.yml up -d --wait
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   3.019s] (38/51) toolaah-e2e replay::tests::replay_zero_write_cases_write_nothing
+  stdout ───
+
+    running 1 test
+    test replay::tests::replay_zero_write_cases_write_nothing ... FAILED
+
+    failures:
+
+    failures:
+        replay::tests::replay_zero_write_cases_write_nothing
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 170 filtered out; finished in 3.01s
+
+  stderr ───
+
+    thread 'replay::tests::replay_zero_write_cases_write_nothing' (787377) panicked at /home/dipen/toolaah-wt/180-u3-09-cross-os/tests/e2e/replay/tests.rs:39:19:
+    replay stack unavailable on linux: toolaah-core not healthy (not healthy after 3 attempts: connection failed: connection refused); start the stack: docker compose -f compose.test.yml up -d --wait
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [ 136.486s] (39/51) toolaah-e2e booking_post::tests::fault_3006_on_intent_commit
+  stdout ───
+
+    running 1 test
+    test booking_post::tests::fault_3006_on_intent_commit has been running for over 60 seconds
+    test booking_post::tests::fault_3006_on_intent_commit ... FAILED
+
+    failures:
+
+    failures:
+        booking_post::tests::fault_3006_on_intent_commit
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 170 filtered out; finished in 136.48s
+
+  stderr ───
+    Error: toolaah-core not healthy: not healthy after 10 attempts: connection failed: connection refused
+
+        FAIL [ 141.091s] (40/51) toolaah-e2e booking_post::tests::fault_3006_on_resend_commit
+  stdout ───
+
+    running 1 test
+    test booking_post::tests::fault_3006_on_resend_commit has been running for over 60 seconds
+    test booking_post::tests::fault_3006_on_resend_commit ... FAILED
+
+    failures:
+
+    failures:
+        booking_post::tests::fault_3006_on_resend_commit
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 170 filtered out; finished in 141.08s
+
+  stderr ───
+    Error: toolaah-core not healthy: not healthy after 10 attempts: connection failed: connection refused
+
+        FAIL [ 145.694s] (41/51) toolaah-e2e booking_post::tests::repeat_is_one
+  stdout ───
+
+    running 1 test
+    test booking_post::tests::repeat_is_one has been running for over 60 seconds
+    test booking_post::tests::repeat_is_one ... FAILED
+
+    failures:
+
+    failures:
+        booking_post::tests::repeat_is_one
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 170 filtered out; finished in 145.69s
+
+  stderr ───
+    Error: toolaah-core not healthy: not healthy after 10 attempts: connection failed: connection refused
+
+        FAIL [ 150.298s] (42/51) toolaah-e2e booking_post::tests::clerk_seen_marks_sent
+  stdout ───
+
+    running 1 test
+    test booking_post::tests::clerk_seen_marks_sent has been running for over 60 seconds
+    test booking_post::tests::clerk_seen_marks_sent ... FAILED
+
+    failures:
+
+    failures:
+        booking_post::tests::clerk_seen_marks_sent
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 170 filtered out; finished in 150.29s
+
+  stderr ───
+    Error: toolaah-core not healthy: not healthy after 10 attempts: connection failed: connection refused
+
+        FAIL [ 154.902s] (43/51) toolaah-e2e booking_post::tests::core_crash_mid_ack_post
+  stdout ───
+
+    running 1 test
+    test booking_post::tests::core_crash_mid_ack_post has been running for over 60 seconds
+    test booking_post::tests::core_crash_mid_ack_post ... FAILED
+
+    failures:
+
+    failures:
+        booking_post::tests::core_crash_mid_ack_post
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 170 filtered out; finished in 154.89s
+
+  stderr ───
+    Error: toolaah-core not healthy: not healthy after 10 attempts: connection failed: connection refused
+
+        FAIL [ 159.506s] (44/51) toolaah-e2e booking_post::tests::bridge_crash_send_unknown_no_auto
+  stdout ───
+
+    running 1 test
+    test booking_post::tests::bridge_crash_send_unknown_no_auto has been running for over 60 seconds
+    test booking_post::tests::bridge_crash_send_unknown_no_auto ... FAILED
+
+    failures:
+
+    failures:
+        booking_post::tests::bridge_crash_send_unknown_no_auto
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 170 filtered out; finished in 159.50s
+
+  stderr ───
+    Error: toolaah-core not healthy: not healthy after 10 attempts: connection failed: connection refused
+
+        FAIL [ 164.136s] (45/51) toolaah-e2e booking_post::tests::s111_ack_before_post
+  stdout ───
+
+    running 1 test
+    test booking_post::tests::s111_ack_before_post has been running for over 60 seconds
+    test booking_post::tests::s111_ack_before_post ... FAILED
+
+    failures:
+
+    failures:
+        booking_post::tests::s111_ack_before_post
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 170 filtered out; finished in 164.10s
+
+  stderr ───
+    Error: toolaah-core not healthy: not healthy after 10 attempts: connection failed: connection refused
+
+        FAIL [ 168.740s] (46/51) toolaah-e2e booking_post::tests::fail_fail_ack_posts_once
+  stdout ───
+
+    running 1 test
+    test booking_post::tests::fail_fail_ack_posts_once has been running for over 60 seconds
+    test booking_post::tests::fail_fail_ack_posts_once ... FAILED
+
+    failures:
+
+    failures:
+        booking_post::tests::fail_fail_ack_posts_once
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 170 filtered out; finished in 168.70s
+
+  stderr ───
+    Error: toolaah-core not healthy: not healthy after 10 attempts: connection failed: connection refused
+
+        FAIL [ 173.344s] (47/51) toolaah-e2e booking_post::tests::no_entry_without_ack
+  stdout ───
+
+    running 1 test
+    test booking_post::tests::no_entry_without_ack has been running for over 60 seconds
+    test booking_post::tests::no_entry_without_ack ... FAILED
+
+    failures:
+
+    failures:
+        booking_post::tests::no_entry_without_ack
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 170 filtered out; finished in 173.31s
+
+  stderr ───
+    Error: toolaah-core not healthy: not healthy after 10 attempts: connection failed: connection refused
+
+        FAIL [ 177.947s] (48/51) toolaah-e2e booking_post::tests::fault_3001_at_begin
+  stdout ───
+
+    running 1 test
+    test booking_post::tests::fault_3001_at_begin has been running for over 60 seconds
+    test booking_post::tests::fault_3001_at_begin ... FAILED
+
+    failures:
+
+    failures:
+        booking_post::tests::fault_3001_at_begin
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 170 filtered out; finished in 177.91s
+
+  stderr ───
+    Error: toolaah-core not healthy: not healthy after 10 attempts: connection failed: connection refused
+
+        FAIL [ 182.551s] (49/51) toolaah-e2e booking_post::tests::core_crash_after_ack_post
+  stdout ───
+
+    running 1 test
+    test booking_post::tests::core_crash_after_ack_post has been running for over 60 seconds
+    test booking_post::tests::core_crash_after_ack_post ... FAILED
+
+    failures:
+
+    failures:
+        booking_post::tests::core_crash_after_ack_post
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 170 filtered out; finished in 182.51s
+
+  stderr ───
+    Error: toolaah-core not healthy: not healthy after 10 attempts: connection failed: connection refused
+
+        FAIL [ 187.156s] (50/51) toolaah-e2e booking_post::tests::fault_3006_on_ack_post_commit
+  stdout ───
+
+    running 1 test
+    test booking_post::tests::fault_3006_on_ack_post_commit has been running for over 60 seconds
+    test booking_post::tests::fault_3006_on_ack_post_commit ... FAILED
+
+    failures:
+
+    failures:
+        booking_post::tests::fault_3006_on_ack_post_commit
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 170 filtered out; finished in 187.12s
+
+  stderr ───
+    Error: toolaah-core not healthy: not healthy after 10 attempts: connection failed: connection refused
+
+        FAIL [ 191.759s] (51/51) toolaah-e2e booking_post::tests::fail_3004_then_retry
+  stdout ───
+
+    running 1 test
+    test booking_post::tests::fail_3004_then_retry has been running for over 60 seconds
+    test booking_post::tests::fail_3004_then_retry ... FAILED
+
+    failures:
+
+    failures:
+        booking_post::tests::fail_3004_then_retry
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 170 filtered out; finished in 191.72s
+
+  stderr ───
+    Error: toolaah-core not healthy: not healthy after 10 attempts: connection failed: connection refused
+
+────────────
+     Summary [ 191.760s] 51 tests run: 0 passed, 51 failed, 120 skipped
+        FAIL [   4.510s] ( 1/51) toolaah-e2e booking_post::tests::confirm_to_held_p99
+        FAIL [   9.113s] ( 2/51) toolaah-e2e booking_post::tests::clerk_not_seen_resend_only
+        FAIL [   4.510s] ( 3/51) toolaah-e2e booking_post::tests::thumbs_up_after_post
+        FAIL [   4.515s] ( 4/51) toolaah-e2e invoice_query::tests::empty_dest_banner_unknown_no_send
+        FAIL [   4.509s] ( 5/51) toolaah-e2e invoice_query::tests::fault_3001_confirm_at_begin
+        FAIL [   4.509s] ( 6/51) toolaah-e2e invoice_query::tests::fault_3001_escalate_at_begin
+        FAIL [   4.510s] ( 7/51) toolaah-e2e invoice_query::tests::fault_3006_confirm_on_commit
+        FAIL [   4.508s] ( 8/51) toolaah-e2e invoice_query::tests::fault_3006_escalate_on_commit
+        FAIL [   4.508s] ( 9/51) toolaah-e2e invoice_query::tests::fr156_prompt_without_confirm_no_supersede
+        FAIL [   4.508s] (10/51) toolaah-e2e invoice_query::tests::lease_expiry_then_late_ack_done_no_send
+        FAIL [   4.509s] (11/51) toolaah-e2e invoice_query::tests::no_clerk_resend_from_held
+        FAIL [   4.510s] (12/51) toolaah-e2e invoice_query::tests::no_clerk_resend_from_unknown
+        FAIL [   4.509s] (13/51) toolaah-e2e invoice_query::tests::s111_82_83_supersede
+        FAIL [   4.510s] (14/51) toolaah-e2e invoice_query::tests::two_taps_one_banner
+        FAIL [   4.509s] (15/51) toolaah-e2e invoice_query::tests::wa_down_banner_no_auto_send_after_unknown
+        FAIL [   4.509s] (16/51) toolaah-e2e invoice_query::tests::zero_private_dipen_msgs
+        FAIL [   4.510s] (17/51) toolaah-e2e outbound::tests::at_fr_132_a
+        FAIL [   4.509s] (18/51) toolaah-e2e outbound::tests::at_fr_133_a
+        FAIL [   4.508s] (19/51) toolaah-e2e outbound::tests::at_fr_135_a_client
+        FAIL [   4.508s] (20/51) toolaah-e2e outbound::tests::at_fr_135_a_supplier
+        FAIL [   4.507s] (21/51) toolaah-e2e outbound::tests::at_fr_135_b_client
+        FAIL [   4.507s] (22/51) toolaah-e2e outbound::tests::at_fr_135_b_supplier
+        FAIL [   4.508s] (23/51) toolaah-e2e outbound::tests::at_fr_73_a
+        FAIL [   4.507s] (24/51) toolaah-e2e outbound::tests::at_fr_75_b_client
+        FAIL [   4.508s] (25/51) toolaah-e2e outbound::tests::at_fr_75_b_supplier
+        FAIL [ 112.654s] (26/51) toolaah-e2e booking_post::tests::three_fails_hold_then_resend
+        FAIL [   5.528s] (27/51) toolaah-e2e replay::tests::at_nfr_1_a
+        FAIL [   1.007s] (28/51) toolaah-e2e replay::tests::clock_advance_and_set_on_core_and_bridge
+        FAIL [ 123.874s] (29/51) toolaah-e2e booking_post::tests::lease_expiry_then_ack_one_entry
+        FAIL [   5.521s] (30/51) toolaah-e2e replay::tests::full_golden_set_replays_within_5_min_on_fake_clock
+        FAIL [   2.015s] (31/51) toolaah-e2e replay::tests::golden_wa_set_wired_replay_harness_p_smoke
+        FAIL [   9.548s] (32/51) toolaah-e2e replay::tests::at_nfr_4_a
+        FAIL [   3.019s] (33/51) toolaah-e2e replay::tests::replay_duplicate_webhook_is_idempotent
+        FAIL [   3.016s] (34/51) toolaah-e2e replay::tests::replay_harness_overhead_within_5_20_50_ms
+        FAIL [   3.017s] (35/51) toolaah-e2e replay::tests::replay_missing_ai_fixture_key_fails_closed
+        FAIL [   0.593s] (36/51) toolaah-e2e stack::tests::stack_live_health
+        FAIL [   3.016s] (37/51) toolaah-e2e replay::tests::replay_records_t0_to_t7_per_message
+        FAIL [   3.019s] (38/51) toolaah-e2e replay::tests::replay_zero_write_cases_write_nothing
+        FAIL [ 136.486s] (39/51) toolaah-e2e booking_post::tests::fault_3006_on_intent_commit
+        FAIL [ 141.091s] (40/51) toolaah-e2e booking_post::tests::fault_3006_on_resend_commit
+        FAIL [ 145.694s] (41/51) toolaah-e2e booking_post::tests::repeat_is_one
+        FAIL [ 150.298s] (42/51) toolaah-e2e booking_post::tests::clerk_seen_marks_sent
+        FAIL [ 154.902s] (43/51) toolaah-e2e booking_post::tests::core_crash_mid_ack_post
+        FAIL [ 159.506s] (44/51) toolaah-e2e booking_post::tests::bridge_crash_send_unknown_no_auto
+        FAIL [ 164.136s] (45/51) toolaah-e2e booking_post::tests::s111_ack_before_post
+        FAIL [ 168.740s] (46/51) toolaah-e2e booking_post::tests::fail_fail_ack_posts_once
+        FAIL [ 173.344s] (47/51) toolaah-e2e booking_post::tests::no_entry_without_ack
+        FAIL [ 177.947s] (48/51) toolaah-e2e booking_post::tests::fault_3001_at_begin
+        FAIL [ 182.551s] (49/51) toolaah-e2e booking_post::tests::core_crash_after_ack_post
+        FAIL [ 187.156s] (50/51) toolaah-e2e booking_post::tests::fault_3006_on_ack_post_commit
+        FAIL [ 191.759s] (51/51) toolaah-e2e booking_post::tests::fail_3004_then_retry
+error: test run failed
+exit=100
+
+$ docker compose -p toolaah-test-u309 -f compose.test.yml --profile db --profile full ps -q | xargs -r docker inspect --format '{{.Image}}'
+exit=0
+
+$ docker compose -p toolaah-test-u309 -f compose.test.yml --profile db --profile full down -v
+exit=0
+
+$ bash deploy/images/pin-check.sh compose.test.yml deploy/images/*/Dockerfile
+compose.test.yml:102: tag-only reference, no @sha256 digest: postgres:16
+compose.test.yml:158: tag-only reference, no @sha256 digest: postgres:16
+compose.test.yml:189: tag-only reference, no @sha256 digest: toolaah-core:test
+compose.test.yml:214: tag-only reference, no @sha256 digest: toolaah-ai-adapter:test
+compose.test.yml:227: tag-only reference, no @sha256 digest: toolaah-wa-bridge:test
+compose.test.yml:241: tag-only reference, no @sha256 digest: toolaah-gowa-stub:test
+exit=1
+
+$ python3 evidence/xos-win/check_summary.py
+PASS U3_09_evidence_summary_json_complete: keys, commit, digests, numbers, logs and pass agree
+FAIL AT-NFR-4-a: pass is not true; tests_run windows 0 != linux 2493; linux e2e_passed 0 / e2e_run 51 (want equal and > 0)
+FAIL AT-NFR-20-a: linux.log has no pin-check.sh block with exit=0; image_digests is empty; evidence/xos-linux/summary.json absent; digests not compared
+exit=1
+
