@@ -3,7 +3,7 @@
 Raw-SQL attacks on the invoice guards (`04-lld/09-delta-v048-data.md` §1-§4;
 `contracts/sql/0206_invoice.sql`, `0207_dest_jid_banner.sql`, `0208_invoice_query_guards.sql`,
 `0221_invoice_do_link.sql`, `0224_number_settlement_grants.sql`): R1-R13, R21-R25, R28, R30, the
-CR-082 cases, the CR-091 grant cases and the `pg_trigger.tgenabled = 'O'` check for the eleven 0208 guard triggers. Every attack runs on a connection logged in as `toolaah_app` (asserted:
+CR-082 cases, the CR-091 grant cases, the CR-104 DO revision and pair-lock cases and the `pg_trigger.tgenabled = 'O'` check for the eleven 0208 guard triggers. Every attack runs on a connection logged in as `toolaah_app` (asserted:
 `current_user = session_user = 'toolaah_app'`, not a superuser). Each rejection is asserted by
 SQLSTATE plus the trigger rule token (`toolaah:<rule>`) or the constraint name.
 
@@ -98,6 +98,10 @@ variable.
 | cr091 settlement | `SETTLEMENT_INSERT` twice (`ON CONFLICT ... DO NOTHING RETURNING id`), read by id and by `ask_id`, `SETTLEMENT_SHARE` in a txn | id then none, the row, the row, the id |
 | cr091 denied | DELETE and TRUNCATE on `do_number`, `note_number`, `settlement`; UPDATE of `n` / `doc_version_id`, `n` / `note_id`, `amount_rupee` / `trade_id` | `42501` each |
 | cr091 red/green | files before 0224: `do_number` INSERT, `note_number` INSERT, `SETTLEMENT_SHARE`; then apply 0224 twice | `42501` each; then 1 row, 1 row, the id |
+| cr104 rev0 | `DO_CURRENT_REV` for a DO with its rev-0 ISSUED number | `0` |
+| cr104 rev1 | the `reissue_do` statements (old version SUPERSEDED, new ISSUED version, burn rev 0, rev 1 on the new version, `doc.current_ver` moved), then `DO_CURRENT_REV` | `1` |
+| cr104 no row | `DO_CURRENT_REV` for a DO with no number, a DO whose number is BURNED, a PROFORMA doc with a number, an unknown id | no row each |
+| cr104 lock pair | `INVOICE_LOCK_PAIR` in a txn | 2 rows, last column `do_id` (77 / NULL) |
 
 R11 and R12 fail on the merged migrations: `toolaah_app` has no privilege on `note`, so the UPDATE
 is `42501` before T5/T5b can run. See `evidence/U3.30/defects.md`.

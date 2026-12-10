@@ -160,6 +160,7 @@ impl Inv {
             supersedes_id: self.supersedes_id,
             net_paise: self.net_paise,
             sheet_posted: self.sheet_posted,
+            do_id: self.do_id,
         }
     }
 }
@@ -191,6 +192,9 @@ pub struct State {
     pub bars: Vec<(i64, String, String)>,
     /// The fake `clock_timestamp()`: each issue CAS takes the next tick.
     pub clock: i64,
+    /// The current ISSUED `do_number.rev` of each DO (`doc.id`), as `DO_CURRENT_REV` reads it
+    /// (CR-104); a DO not in the map has no row.
+    pub do_revs: BTreeMap<i64, i16>,
     /// Every statement run, in order.
     pub sql: Vec<&'static str>,
 }
@@ -238,6 +242,16 @@ impl FakeStore {
 
     pub fn add_prompt(&self, token: &str, old: i64, new: i64) {
         self.state().prompts.push((token.to_owned(), old, new));
+    }
+
+    /// DO `do_id` issued at revision 0 (CR-104).
+    pub fn seed_do(&self, do_id: i64) {
+        self.state().do_revs.insert(do_id, 0);
+    }
+
+    /// A `-Rk` reissue of DO `do_id`: its current revision goes up by one (CR-104).
+    pub fn reissue_do(&self, do_id: i64) {
+        *self.state().do_revs.get_mut(&do_id).unwrap() += 1;
     }
 
     /// The `(table, mode)` log.
@@ -525,6 +539,15 @@ impl InvoiceStore for FakeStore {
             .iter()
             .filter_map(|id| st.invoices.get(id).map(Inv::row))
             .collect())
+    }
+
+    async fn do_current_rev(
+        &self,
+        _tx: &mut Box<dyn Tx>,
+        do_id: i64,
+    ) -> Result<Option<i16>, StoreError> {
+        self.run(sql::DO_CURRENT_REV);
+        Ok(self.state().do_revs.get(&do_id).copied())
     }
 
     async fn share_bind_prompt(

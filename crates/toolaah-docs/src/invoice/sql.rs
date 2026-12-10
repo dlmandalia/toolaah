@@ -26,7 +26,7 @@ pub const INVOICE_BAR_INSERT: &str = "INSERT INTO invoice_bar (invoice_id, bar_n
 pub const LEDGER_HEAD: &str = "SELECT last_seq FROM ledger_head WHERE id = 1 FOR UPDATE";
 
 /// First-CURRENT (txn.md §2): the one RECEIVED row, exclusive.
-pub const INVOICE_LOCK_RECEIVED: &str = "SELECT id, status, version, invoice_no, booking_id, chain_root_id, supersedes_id, payload FROM invoice WHERE id = $1 AND status = 'RECEIVED' FOR UPDATE";
+pub const INVOICE_LOCK_RECEIVED: &str = "SELECT id, status, version, invoice_no, booking_id, chain_root_id, supersedes_id, payload, do_id FROM invoice WHERE id = $1 AND status = 'RECEIVED' FOR UPDATE";
 
 /// First-CURRENT savepoint (txn.md §2).
 pub const SAVEPOINT_FIRST_CURRENT: &str = "SAVEPOINT first_current";
@@ -47,11 +47,18 @@ pub const OUTBOX_NOTIFY_LKS: &str =
 pub const MSG_CLAIM_LOCK: &str = "SELECT attempt_id FROM msg_claim WHERE key = $1 AND state = 'IN_PROGRESS' AND lease_until > clock_timestamp() FOR UPDATE";
 
 /// Confirm (txn.md §3): both invoice rows in one statement, `ORDER BY id`.
-pub const INVOICE_LOCK_PAIR: &str = "SELECT id, status, version, invoice_no, booking_id, chain_root_id, supersedes_id, payload FROM invoice WHERE id IN ($1, $2) ORDER BY id FOR UPDATE";
+pub const INVOICE_LOCK_PAIR: &str = "SELECT id, status, version, invoice_no, booking_id, chain_root_id, supersedes_id, payload, do_id FROM invoice WHERE id IN ($1, $2) ORDER BY id FOR UPDATE";
 
 /// Confirm (txn.md §3, R2-3): the FR-156 token row, shared.
 pub const BIND_PROMPT_SHARE: &str =
     "SELECT old_invoice_id, new_invoice_id FROM invoice_bind_prompt WHERE token = $1 FOR SHARE";
+
+/// Confirm (CR-104, ADR-031 §2 option A): the `rev` of the ISSUED `do_number` on the current
+/// version of DO `$1` (same join as toolaah-do `current_do`); no row when there is none. Unlocked:
+/// `doc` and `doc_version` come before `invoice` in F8, so it cannot lock after the pair lock, and a
+/// revision only ever goes up, so a stale read can only give a 2019 that clears on retry. It can
+/// never let through a replacement that should be blocked.
+pub const DO_CURRENT_REV: &str = "SELECT dn.rev FROM doc d JOIN doc_version dv ON dv.doc_id = d.id AND dv.ver = d.current_ver JOIN do_number dn ON dn.doc_version_id = dv.id AND dn.state = 'ISSUED' WHERE d.id = $1 AND d.kind = 'DO'";
 
 /// Confirm CAS 1 (txn.md §3): old CURRENT -> SUPERSEDED. `$1` old, `$2` new, `$3` expected version.
 pub const INVOICE_SUPERSEDE_OLD_CAS: &str = "UPDATE invoice SET status = 'SUPERSEDED', is_current = false, superseded_by_id = $2, version = version + 1 WHERE id = $1 AND status = 'CURRENT' AND version = $3";
@@ -86,7 +93,7 @@ pub const ADJUST_INSERT: &str = "INSERT INTO invoice_adjust (old_invoice_id, new
 pub const OUTBOX_SHEET_MIRROR: &str = "INSERT INTO outbox (kind, idem_key, payload) VALUES ('invoice_sheet_mirror', $1, $2::jsonb) ON CONFLICT (idem_key) WHERE kind = 'invoice_sheet_mirror' DO NOTHING";
 
 /// FR-156 prompt (txn.md §6): the new RECEIVED row, shared; no CAS.
-pub const INVOICE_SHARE_RECEIVED: &str = "SELECT id, status, version, invoice_no, booking_id, chain_root_id, supersedes_id, payload FROM invoice WHERE id = $1 AND status = 'RECEIVED' FOR SHARE";
+pub const INVOICE_SHARE_RECEIVED: &str = "SELECT id, status, version, invoice_no, booking_id, chain_root_id, supersedes_id, payload, do_id FROM invoice WHERE id = $1 AND status = 'RECEIVED' FOR SHARE";
 
 /// FR-156 prompt (txn.md §6): the token row; a conflict returns no row.
 pub const BIND_PROMPT_INSERT: &str = "INSERT INTO invoice_bind_prompt (token, old_invoice_id, new_invoice_id, at) VALUES ($1, $2, $3, now()) ON CONFLICT (old_invoice_id, new_invoice_id) DO NOTHING RETURNING token";

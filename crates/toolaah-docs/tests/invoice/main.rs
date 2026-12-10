@@ -7,6 +7,7 @@
 mod bars;
 mod bind_prompt;
 mod confirm;
+mod do_block;
 mod errors;
 mod extra_billed_event_hook;
 mod first_current;
