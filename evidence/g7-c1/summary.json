@@ -1,0 +1,33 @@
+{
+  "unit": "U3.11",
+  "commit": "f8b4d96d3ea3dca131f010a123fead190c8d9735",
+  "image_digests": ["toolaah-core@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "toolaah-postgres@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"],
+  "source": "fakes",
+  "pass": false,
+  "numbers": {
+    "config1": {
+      "save_p50_ms": 20,
+      "save_p95_ms": 20,
+      "save_p99_ms": 20,
+      "n": 20,
+      "indicative": true,
+      "upload_ok": true,
+      "chunk_kb": 64,
+      "commit_wait_p99_ms": 5,
+      "commit_wait_flag": false,
+      "fallback": null
+    },
+    "config2": {
+      "block_3001": true,
+      "readyz_503_during_outage": true,
+      "no_degrade": true,
+      "stay_down": true,
+      "flap": true,
+      "inflight_3006": true,
+      "deadline_3006": true,
+      "late_commit_not_done": true,
+      "recovery_gated": true,
+      "recovery_ms": 1037
+    }
+  }
+}

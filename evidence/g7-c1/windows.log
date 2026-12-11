@@ -1,0 +1,64 @@
+date: 2026-12-11T02:47:06Z
+os: Microsoft Windows [Version 10.0.26300.10075]
+shell: Windows PowerShell 5.1.26100.10068 (powershell.exe; pwsh 7 is not installed on this host, so the issue's pwsh commands run in Windows PowerShell)
+wsl: distro Ubuntu (Ubuntu 24.04.4 LTS)
+checkout: f8b4d96d (factory/182-u3-11-g7-c1), worktree \\wsl.localhost\Ubuntu\home\dipen\toolaah-wt\182-u3-11-g7-c1
+# No live stack with a VPS standby was reachable at build time.
+# Fakes only (ops/bench/c1/fakes): no Postgres, VPS, docker or network used.
+
+PS> Set-Location \\wsl.localhost\Ubuntu\home\dipen\toolaah-wt\182-u3-11-g7-c1
+PS> wsl -d Ubuntu -- bash -lc "cd /home/dipen/toolaah-wt/182-u3-11-g7-c1; bash ops/bench/c1/test.sh"
+PASS AT-NFR-2-a
+PASS AT-NFR-18-a
+PASS AT-NFR-8-a
+PASS U3_11_commit_wait_flag
+PASS U3_11_restore_runs_once
+PASS U3_11_no_config_exit_2
+PASS U3_11_evidence_summary_json_complete
+PASS U3_11_help_lists_every_key
+PASS U3_11_bench_is_read_only
+exit=0
+
+PS> wsl -d Ubuntu -- bash -lc "cd /home/dipen/toolaah-wt/182-u3-11-g7-c1; d=\`$(mktemp -d); env -u TOOLAAH_C1_CONF bash ops/bench/c1/run.sh --out \`$d; echo exit=\`$?; echo files in out dir: \`$(ls -A \`$d | wc -l)"
+c1: no config file: --config not given, TOOLAAH_C1_CONF unset and /home/dipen/toolaah-wt/182-u3-11-g7-c1/ops/bench/c1/bench.conf not found
+exit=2
+files in out dir: 0
+
+PS> wsl -d Ubuntu -- bash -lc "cd /home/dipen/toolaah-wt/182-u3-11-g7-c1; bash ops/bench/c1/run.sh --help"
+Usage: bash ops/bench/c1/run.sh [--config <file>] [--config-only 1|2] [--out <dir>]
+       bash ops/bench/c1/run.sh --help
+
+G7 C1 upload bench against a live stack. Config 1: field saves during a 10 MB
+upload, save p99 <= 300 ms, commit-wait p99 (flag > 50 ms). Config 2: VPS
+outage via outage_cmd: 3001 block, /readyz 503, no degrade, in-flight and
+deadline 3006, late COMMIT never DONE, gated recovery via restore_cmd, flap.
+
+  --config <file>     default $TOOLAAH_C1_CONF, then ops/bench/c1/bench.conf
+  --config-only 1|2   run one config only (pass is then false)
+  --out <dir>         default evidence/g7-c1; summary.json is written there
+
+Config keys (key=value; # comments; parsed, never sourced):
+  base_url            required  core base URL, e.g. http://127.0.0.1:8080/v1
+  readyz_url          required  e.g. http://127.0.0.1:8080/v1/readyz
+  save_method         default PATCH
+  save_path           required  field save path under base_url, e.g. /trades/1
+  save_body_file      required  JSON body of each save
+  upload_path         default /allotments/manual
+  upload_file         default none: a 10 MB file is generated in a temp dir
+  saves_min           default 1000
+  chunk_kb            default 64 (recorded only; the server paces chunks)
+  psql_bin            default psql
+  pg_dsn              required  primary DSN; read-only queries only
+  standby_app_name    default vps
+  outage_cmd          required for config 2; cuts the VPS standby off
+  restore_cmd         required for config 2; undoes outage_cmd
+  recovery_timeout_s  default 300
+  curl_bin            default curl
+  docker_bin          default docker
+  images              required  image names, space separated, for image_digests
+
+Commands run as words split on spaces, without a shell.
+summary.json: source is "fakes" when any tool or command is a test fake,
+else "live"; pass is true only for a live run where every check holds.
+Exit codes: 0 pass, 1 a check failed or the run used fakes, 2 usage or config error.
+exit=0
