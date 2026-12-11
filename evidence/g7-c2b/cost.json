@@ -1,0 +1,63 @@
+{
+  "unit": "U3.12b",
+  "generated_at": "2026-12-11T14:30:22Z",
+  "calls": 1000,
+  "models": [
+    {
+      "step": "s1",
+      "provider": "codex_cli",
+      "model": "gpt-6-luna",
+      "limit_calls_per_window": null,
+      "limit_tokens_per_window": null,
+      "window_hours": null,
+      "source": null,
+      "read_on": null
+    },
+    {
+      "step": "s2",
+      "provider": "claude_cli",
+      "model": "Claude Haiku",
+      "limit_calls_per_window": null,
+      "limit_tokens_per_window": null,
+      "window_hours": null,
+      "source": null,
+      "read_on": null
+    }
+  ],
+  "tokens": {
+    "input_per_call": 5977,
+    "input_method": "ceil(margin x B / 3), B = bytes of prompts/job_a/v1/{system.txt, schema.json, examples.jsonl, user.tmpl} + docs/ai-prompts.md \u00a73 header + 2048 ctx allowance + longest message",
+    "margin": 1.5,
+    "output_cap": 80,
+    "bytes": {
+      "prompt_files": 9033,
+      "header": 818,
+      "ctx_allowance": 2048,
+      "longest_message": 54,
+      "total": 11953
+    }
+  },
+  "fall_through": "every call pays s1 and s2 (upper bound)",
+  "usage": [
+    {
+      "step": "s1",
+      "est_calls": 1000,
+      "est_tokens": 6057000,
+      "actual_calls": null,
+      "actual_tokens": null,
+      "tokens_unknown": null
+    },
+    {
+      "step": "s2",
+      "est_calls": 1000,
+      "est_tokens": 6057000,
+      "actual_calls": null,
+      "actual_tokens": null,
+      "tokens_unknown": null
+    }
+  ],
+  "total_usd": null,
+  "limit_usd": null,
+  "status": "stop",
+  "reason": "missing"
+}

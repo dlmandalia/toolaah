@@ -1,0 +1,47 @@
+{
+  "unit": "U3.12b",
+  "commit": "b1e60b431cfeefba716902f835b10e3a2ee35fc4",
+  "image_digests": [],
+  "pass": false,
+  "mode": "dry",
+  "flag": "flag Lakshmana (A25): missing",
+  "numbers": {
+    "n": null,
+    "p50_ms": null,
+    "p95_ms": null,
+    "p99_ms": null,
+    "p99_indicative": null,
+    "wall_s": 0.0,
+    "runner_max_rss_mb": 13.1,
+    "est_cost_usd": null,
+    "actual_cost_usd": null,
+    "actual_tokens": null,
+    "sent": null,
+    "send_failed": null,
+    "usage": [
+      {
+        "step": "s1",
+        "est_calls": 1000,
+        "est_tokens": 6057000,
+        "actual_calls": null,
+        "actual_tokens": null,
+        "tokens_unknown": null
+      },
+      {
+        "step": "s2",
+        "est_calls": 1000,
+        "est_tokens": 6057000,
+        "actual_calls": null,
+        "actual_tokens": null,
+        "tokens_unknown": null
+      }
+    ],
+    "providers": [],
+    "checks": {
+      "reply_le_60s": null,
+      "one_committed_attempt": null,
+      "no_local_step": null
+    },
+    "failures": []
+  }
+}
