@@ -1,0 +1,17 @@
+{
+  "unit": "U3.10",
+  "commit": "b6091998eee6b4f135c5372a63858a5d01b9d88e",
+  "image_digests": [],
+  "pass": false,
+  "numbers": {
+    "rto_total_s": null,
+    "rto_fence_s": null,
+    "rto_promote_s": null,
+    "rto_switch_s": null,
+    "acked_txns_written": null,
+    "acked_txns_lost": null,
+    "restart_primary_wal_end_lsn": null,
+    "restart_standby_flush_lsn": null,
+    "restart_writes_refused_before_lsn_ok": null
+  }
+}
