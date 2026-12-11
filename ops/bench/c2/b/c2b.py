@@ -38,6 +38,7 @@ MARGIN = 1.5
 SETTLE_S = 75
 POLL_S = 5
 SEND_MAX_TIME_S = 10
+TOOL_BACKSTOP_S = 60  # only for a hung child; curl enforces --max-time itself
 COMPOSE_PROJECT = "toolaah"
 STEPS = ("s1", "s2")
 STEP_KEYS = ("step", "provider", "model", "limit_calls_per_window", "limit_tokens_per_window",
@@ -340,7 +341,7 @@ def child_env(pg):
     return env
 
 
-def tool(argv, pg=False, timeout=60):
+def tool(argv, pg=False, timeout=TOOL_BACKSTOP_S):
     """(exit code, stdout); stderr is never echoed. 127 when the tool is absent."""
     try:
         p = subprocess.run(argv, env=child_env(pg), stdin=subprocess.DEVNULL, capture_output=True,
@@ -458,7 +459,7 @@ def run_live(a, cost, models, messages, prefix, start, failures):
                            "message": {"id": f"{prefix}{i + 1:06d}", "text": text}})
         rc, out = tool(["curl", "-s", "-o", "/dev/null", "-w", "%{http_code}", "--max-time", str(SEND_MAX_TIME_S),
                         "-H", "Content-Type: application/json", "-X", "POST", "--data-binary", body,
-                        a["webhook_url"]], timeout=SEND_MAX_TIME_S + 5)
+                        a["webhook_url"]], timeout=TOOL_BACKSTOP_S)
         sent += 1
         if rc != 0 or not re.fullmatch(r"2[0-9][0-9]", out.strip()):
             send_failed += 1

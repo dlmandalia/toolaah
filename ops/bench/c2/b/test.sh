@@ -166,6 +166,7 @@ finish() {
     echo "FAIL $1"
     printf '  - %s\n' "${errs[@]}"
     if [[ -n ${C:-} && -s $C/err ]]; then sed 's/^/  stderr: /' "$C/err" | head -n 5; fi
+    if [[ -n ${C:-} && -s $C/log ]]; then grep '^c2b: FAIL ' "$C/log" | sed 's/^/  log: /' | head -n 5; fi
     failed=1
   fi
   errs=()
