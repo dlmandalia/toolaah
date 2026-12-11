@@ -1,0 +1,153 @@
+date: 2026-12-11T02:55:37Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 GNU/Linux / Ubuntu 24.04.4 LTS (WSL2)
+shell: GNU bash 5.2.21(1)-release
+checkout: 427c4c87 (factory/193-u3-14-g7-c4), before ops/bench/c4/run.sh existed
+
+# Tests, fakes and fixtures written first; run before ops/bench/c4/run.sh existed.
+$ ls ops/bench/c4/run.sh
+ls: cannot access 'ops/bench/c4/run.sh': No such file or directory
+
+$ bash ops/bench/c4/test.sh
+missing /home/dipen/toolaah-wt/193-u3-14-g7-c4/ops/bench/c4/run.sh
+FAIL AT-NFR-1-a
+  - pass: exit 0 (got 127)
+  - pass: reply_60s gate true
+  - pass: 5 messages
+  - pass: B1 one final reply
+  - pass: B2 one final reply
+  - pass: B3 one final reply
+  - pass: B4 one final reply
+  - pass: S1 one final reply
+  - pass: B1 reply_ms 3100
+  - pass: summary source live
+  - pass: summary pass true
+  - reply at 60000 ms: exit 1 (got 127)
+  - reply at 60000 ms: reply_60s gate false
+  - reply at 60000 ms: pass false
+  - missing reply: reply_60s gate false
+  - missing reply: final_replies 0
+  - duplicate final reply: reply_60s gate false
+  - duplicate final reply: final_replies 2
+  - bridge 503: reply_60s gate false
+  - bridge 503: one webhook call per message
+  stderr: bash: /home/dipen/toolaah-wt/193-u3-14-g7-c4/ops/bench/c4/run.sh: No such file or directory
+grep: /home/dipen/.toolaah-factory/tmp/184/tmp.YDG2kuNjJ0/case.bTtWMn/defects/D-560.md: No such file or directory
+grep: /home/dipen/.toolaah-factory/tmp/184/tmp.YDG2kuNjJ0/case.DyojRF/defects/D-560.md: No such file or directory
+FAIL AT-FR-120-a
+  - pass: permits gate true
+  - pass: fail_fast gate true
+  - pass: peak_cloud 2
+  - pass: peak_local 0 (Qwen off)
+  - pass: permits verifiable
+  - pass: busy_count 1
+  - pass: busy exercised
+  - pass: B3 steps busy then haiku
+  - pass: B3 provider claude-haiku
+  - pass: B4 queue_ms_total 2530
+  - third cloud: permits gate false
+  - third cloud: peak_cloud 3
+  - third cloud: exit 1 (got 127)
+  - third cloud: defect D-560 written
+  - second local: permits gate false
+  - second local: peak_local 2
+  - busy without fall-through: fail_fast gate false
+  - busy then ask-group reply: fail_fast gate true
+  - cloud queue_ms 5450: fail_fast gate false
+  - local queue_ms 12000: fail_fast gate false
+  - no start_ms: permits_verifiable false
+  - no start_ms: permits gate false
+  - no start_ms: fail_fast still checked (true)
+  - no start_ms: ai_attempt read by psql
+  - no start_ms: observability defect written
+  stderr: bash: /home/dipen/toolaah-wt/193-u3-14-g7-c4/ops/bench/c4/run.sh: No such file or directory
+FAIL AT-FR-11-a
+  - pass: holding_45s gate true
+  - pass: holding exercised
+  - pass: S1 holding_ms 45100
+  - pass: S1 holding_sent 1
+  - pass: S1 reply_ms 50000
+  - pass: B1 holding_sent 0
+  - no holding past 45 s: holding_45s gate false
+  - holding at 40 s: holding_45s gate false
+  - holding without Q-nnn: holding_45s gate false
+  - holding for a message done at 30 s: holding_45s gate false
+  - nothing crosses 45 s: holding_exercised false
+  - nothing crosses 45 s: holding_45s gate false
+  - slow_on_cmd unset: holding_exercised false
+  - slow_on_cmd unset: holding_45s gate false
+  - slow_on_cmd unset: reason logged
+  - slow_on_cmd unset: 4 webhook calls
+  stderr: bash: /home/dipen/toolaah-wt/193-u3-14-g7-c4/ops/bench/c4/run.sh: No such file or directory
+FAIL claim_lease
+  - pass: claim_lease gate true
+  - pass: S1 claim ASKED
+  - pass: B1 attempt_id 1
+  - attempt_id 2: claim_lease gate false
+  - final IN_PROGRESS: claim_lease gate false
+  - final FAILED: claim_lease gate false
+  - attempt past t0+57850: claim_lease gate false
+  stderr: bash: /home/dipen/toolaah-wt/193-u3-14-g7-c4/ops/bench/c4/run.sh: No such file or directory
+FAIL rss
+  - pass: rss gate true
+  - pass: rss_peak_mb 455
+  - pass: rss_flag false
+  - pass: rss_cmd sampled
+  - 700 MB: flag line
+  - 700 MB: rss_flag true
+  - 700 MB: rss gate true
+  - 700 MB: exit 0 (got 127)
+  - 850 MB: rss gate false
+  - no samples: rss gate false
+  - no samples: rss_peak_mb null
+  - metric_rss: read by psql
+  - metric_rss: rss_peak_mb 610
+  - metric_rss: rss gate true
+  stderr: bash: /home/dipen/toolaah-wt/193-u3-14-g7-c4/ops/bench/c4/run.sh: No such file or directory
+FAIL slow_off_runs_once
+  - pass: slow_on once
+  - pass: slow_off once
+  - fail after slow_on: slow_on once
+  - fail after slow_on: slow_off once
+  stderr: bash: /home/dipen/toolaah-wt/193-u3-14-g7-c4/ops/bench/c4/run.sh: No such file or directory
+FAIL no_live_config
+  - --live: exit 2 (got 127)
+  - TOOLAAH_C4_LIVE=1, missing conf: exit 2 (got 127)
+  stderr: bash: /home/dipen/.toolaah-factory/tmp/184/tmp.YDG2kuNjJ0/case.1Ix3Mi/c4/run.sh: No such file or directory
+FAIL default_mode_fakes_only
+  - exit 0 (got 127)
+  - source fakes
+  - pass false
+  - image_digests empty
+  - all-pass scenario: gate permits true
+  - all-pass scenario: gate fail_fast true
+  - all-pass scenario: gate reply_60s true
+  - all-pass scenario: gate holding_45s true
+  - all-pass scenario: gate claim_lease true
+  - all-pass scenario: gate rss true
+  - log says fakes
+  stderr: bash: /home/dipen/toolaah-wt/193-u3-14-g7-c4/ops/bench/c4/run.sh: No such file or directory
+invalid /home/dipen/.toolaah-factory/tmp/184/tmp.YDG2kuNjJ0/case.TENCjo/out/summary.json: [Errno 2] No such file or directory: '/home/dipen/.toolaah-factory/tmp/184/tmp.YDG2kuNjJ0/case.TENCjo/out/summary.json'
+invalid /home/dipen/.toolaah-factory/tmp/184/tmp.YDG2kuNjJ0/case.TENCjo/default/summary.json: [Errno 2] No such file or directory: '/home/dipen/.toolaah-factory/tmp/184/tmp.YDG2kuNjJ0/case.TENCjo/default/summary.json'
+invalid /home/dipen/toolaah-wt/193-u3-14-g7-c4/ops/bench/c4/../../../evidence/g7-c4/summary.json: [Errno 2] No such file or directory: '/home/dipen/toolaah-wt/193-u3-14-g7-c4/ops/bench/c4/../../../evidence/g7-c4/summary.json'
+Traceback (most recent call last):
+  File "<string>", line 3, in <module>
+FileNotFoundError: [Errno 2] No such file or directory: '/home/dipen/.toolaah-factory/tmp/184/tmp.YDG2kuNjJ0/case.TENCjo/default/summary.json'
+FAIL U3_14_evidence_summary_json_complete
+  - live fakes run: valid
+  - live fakes run: 2 image digests
+  - commit is HEAD
+  - unit U3.14
+  - default run: valid
+  - committed evidence/g7-c4/summary.json: valid
+  stderr: bash: /home/dipen/toolaah-wt/193-u3-14-g7-c4/ops/bench/c4/run.sh: No such file or directory
+grep: /home/dipen/toolaah-wt/193-u3-14-g7-c4/ops/bench/c4/bench.conf.example: No such file or directory
+FAIL help_lists_every_key
+  - exit 0 (got 127)
+  stderr: bash: /home/dipen/toolaah-wt/193-u3-14-g7-c4/ops/bench/c4/run.sh: No such file or directory
+grep: /home/dipen/toolaah-wt/193-u3-14-g7-c4/ops/bench/c4/run.sh: No such file or directory
+grep: /home/dipen/toolaah-wt/193-u3-14-g7-c4/ops/bench/c4/c4.py: No such file or directory
+grep: /home/dipen/toolaah-wt/193-u3-14-g7-c4/ops/bench/c4/run.sh: No such file or directory
+grep: /home/dipen/toolaah-wt/193-u3-14-g7-c4/ops/bench/c4/run.sh: No such file or directory
+FAIL c4_reads_no_keys_and_writes_no_sql
+  - psql session is read-only
+exit=1

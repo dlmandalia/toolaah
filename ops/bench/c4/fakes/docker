@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# Fake docker: image inspect prints a made-up sha256 id.
+exec python3 -I "$(dirname "$0")/fake.py" docker "$@"

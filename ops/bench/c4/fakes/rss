@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# Fake rss_cmd: prints the next scenario core RSS sample in bytes.
+exec python3 -I "$(dirname "$0")/fake.py" rss "$@"
