@@ -1,0 +1,224 @@
+date: 2026-12-11T14:42:54Z
+os: Microsoft Windows NT 10.0.26300.0
+shell: Windows PowerShell 5.1.26100.10068 (powershell.exe; pwsh 7 is not installed on this host, so the spec's pwsh commands run in Windows PowerShell)
+wsl: distro Ubuntu (Ubuntu 24.04.4 LTS)
+checkout: 742b311ec7e81161d8571fa4af7e3cf3aaac75d1 (factory/191-u3-21-restore-drill), worktree \\wsl.localhost\Ubuntu\home\dipen\toolaah-wt\191-u3-21-restore-drill
+# Windows host entry points. The restore itself was not run (blocked: D-580, D-581, D-582; see linux.log).
+
+PS> wsl -d Ubuntu -- bash -lc "cd /home/dipen/toolaah-wt/191-u3-21-restore-drill; bash deploy/restore-drill/test.sh"
+PASS AT-NFR-10-a (both drills pass within RTO)
+PASS AT-NFR-10-a (clock jump 1801 s fails RTO)
+PASS AT-NFR-8-a (replay 0/3000060 vs flush 0/3000060: pass)
+PASS AT-NFR-8-a (replay 0/3000061 vs flush 0/3000060: pass)
+PASS AT-NFR-8-a (replay 0/A0000000 vs flush 0/9FFFFFFF: pass)
+PASS AT-NFR-8-a (replay 0/a0000000 vs flush 0/9FFFFFFF: pass)
+PASS AT-NFR-8-a (replay 1/0 vs flush 0/FFFFFFFF: pass)
+PASS AT-NFR-8-a (replay 0/10000000 vs flush 0/9FFFFFF: pass)
+PASS AT-NFR-8-a (replay 10/0 vs flush 9/FFFFFFFF: pass)
+PASS AT-NFR-8-a (replay 0/305FFFF vs flush 0/3000060: pass)
+PASS AT-NFR-8-a (replay 0/9FFFFFFF vs flush 0/A0000000: fail)
+PASS AT-NFR-8-a (replay 0/9FFFFFF vs flush 0/10000000: fail)
+PASS AT-NFR-8-a (replay 0/FFFFFFFF vs flush 1/0: fail)
+PASS AT-NFR-8-a (replay 0/300005F vs flush 0/3000060: fail)
+PASS AT-NFR-18-a (ledger and rows match)
+PASS AT-NFR-18-a (hash differs)
+PASS AT-NFR-18-a (seq differs)
+PASS AT-NFR-18-a (table count off by one)
+PASS AT-NFR-18-a (referenced table missing)
+PASS restore_drill_implements_port_against_mock (latest call order)
+PASS restore_drill_implements_port_against_mock (pgbackrest info and restore arguments)
+PASS restore_drill_implements_port_against_mock (pg_ctl start isolation options and stop)
+PASS restore_drill_implements_port_against_mock (psql queries over the private socket)
+PASS restore_drill_implements_port_against_mock (no PG*/PGBACKREST_* env reaches tools)
+PASS restore_drill_implements_port_against_mock (pitr restore arguments)
+PASS restore_drill_implements_port_against_mock (--keep stops the instance and keeps the marked target)
+PASS restore_drill_implements_port_against_mock (re-run over a kept marked target)
+PASS restore_drill_errors_typed_zero_writes (bad argument)
+PASS restore_drill_errors_typed_zero_writes (missing --ref-latest)
+PASS restore_drill_errors_typed_zero_writes (missing config)
+PASS restore_drill_errors_typed_zero_writes (unknown key)
+PASS restore_drill_errors_typed_zero_writes (duplicate key)
+PASS restore_drill_errors_typed_zero_writes (stanza with a space)
+PASS restore_drill_errors_typed_zero_writes (relative path)
+PASS restore_drill_errors_typed_zero_writes (reference with a bad hash)
+PASS restore_drill_errors_typed_zero_writes (pitr reference without target_name)
+PASS restore_drill_errors_typed_zero_writes (config $(...) payload rejected)
+PASS restore_drill_errors_typed_zero_writes (config backtick payload rejected)
+PASS restore_drill_errors_typed_zero_writes (reference $(...) payload rejected)
+PASS restore_drill_errors_typed_zero_writes (reference backtick table rejected)
+PASS restore_drill_errors_typed_zero_writes (missing secret_dir)
+PASS restore_drill_errors_typed_zero_writes (secret file mode 644)
+PASS restore_drill_errors_typed_zero_writes (empty secret file)
+PASS restore_drill_errors_typed_zero_writes (secret dir group-accessible)
+PASS restore_drill_errors_typed_zero_writes (target equal to a protected dir)
+PASS restore_drill_errors_typed_zero_writes (target inside a protected dir via a symlink)
+PASS restore_drill_errors_typed_zero_writes (target containing protected dirs via ..)
+PASS restore_drill_errors_typed_zero_writes (target port protected)
+PASS restore_drill_errors_typed_zero_writes (non-empty unmarked target dir)
+PASS restore_drill_errors_typed_zero_writes (unmarked target with postmaster.pid)
+PASS restore_drill_errors_typed_zero_writes (server already on the port)
+PASS restore_drill_errors_typed_zero_writes (server rejecting on the port)
+PASS restore_drill_errors_typed_zero_writes (missing pgbackrest_bin)
+PASS restore_drill_errors_typed_zero_writes (psql not executable)
+PASS restore_drill_errors_typed_zero_writes (info with no backup)
+PASS restore_drill_errors_typed_zero_writes (info fails)
+PASS restore_drill_errors_typed_zero_writes (restore exits 1)
+PASS restore_drill_errors_typed_zero_writes (pitr instance dies in recovery)
+PASS restore_drill_errors_typed_zero_writes (pitr instance fails to start)
+PASS restore_drill_errors_typed_zero_writes (latest instance fails to start)
+PASS restore_drill_errors_typed_zero_writes (latest instance dies in recovery)
+PASS restore_drill_errors_typed_zero_writes (still in recovery at budget end)
+PASS restore_drill_errors_typed_zero_writes (both: latest fails, pitr never runs)
+PASS restore_drill_errors_typed_zero_writes (recovery polled until it ends)
+PASS restore_drill_errors_typed_zero_writes (payload in a path is a literal)
+PASS restore_drill_errors_typed_zero_writes (comments and blank lines are allowed)
+exit=0
+
+PS> python --version
+Python 3.15.2
+exit=0
+
+PS> python evidence\restore-drill\check_summary.py --self-test
+PASS template accepted
+PASS rejects extra top-level key
+PASS rejects missing unit
+PASS rejects missing commit
+PASS rejects missing image_digests
+PASS rejects missing pass
+PASS rejects missing numbers
+PASS rejects empty unit
+PASS rejects empty commit
+PASS rejects empty image_digests
+PASS rejects empty numbers
+PASS rejects empty pass
+PASS rejects unit U3.10
+PASS rejects short commit
+PASS rejects upper-case commit
+PASS rejects digest not sha256
+PASS rejects digest 63 hex
+PASS rejects pass is a string
+PASS rejects rto_budget_s 3600
+PASS rejects missing numbers.rto_budget_s
+PASS rejects missing numbers.latest
+PASS rejects null numbers.latest
+PASS rejects missing numbers.latest.total_s
+PASS rejects null numbers.latest.total_s
+PASS rejects missing numbers.latest.restored_last_seq
+PASS rejects null numbers.latest.restored_last_seq
+PASS rejects missing numbers.latest.standby_last_seq
+PASS rejects null numbers.latest.standby_last_seq
+PASS rejects missing numbers.latest.acked_txns_missing
+PASS rejects null numbers.latest.acked_txns_missing
+PASS rejects missing numbers.latest.drill_exit
+PASS rejects null numbers.latest.drill_exit
+PASS rejects missing numbers.latest.backup_label
+PASS rejects null numbers.latest.backup_label
+PASS rejects missing numbers.latest.recovery_target
+PASS rejects null numbers.latest.recovery_target
+PASS rejects missing numbers.latest.restored_last_hash
+PASS rejects null numbers.latest.restored_last_hash
+PASS rejects missing numbers.latest.standby_last_hash
+PASS rejects null numbers.latest.standby_last_hash
+PASS rejects missing numbers.latest.standby_flush_lsn
+PASS rejects null numbers.latest.standby_flush_lsn
+PASS rejects missing numbers.latest.restored_replay_lsn
+PASS rejects null numbers.latest.restored_replay_lsn
+PASS rejects missing numbers.latest.step_seconds
+PASS rejects null numbers.latest.step_seconds
+PASS rejects missing numbers.latest.rows
+PASS rejects null numbers.latest.rows
+PASS rejects string numbers.latest.total_s
+PASS rejects string numbers.latest.restored_last_seq
+PASS rejects string numbers.latest.standby_last_seq
+PASS rejects string numbers.latest.acked_txns_missing
+PASS rejects string numbers.latest.drill_exit
+PASS rejects missing numbers.latest.step_seconds.info
+PASS rejects missing numbers.latest.step_seconds.restore
+PASS rejects missing numbers.latest.step_seconds.start
+PASS rejects missing numbers.latest.step_seconds.recovery
+PASS rejects missing numbers.latest.step_seconds.checks
+PASS rejects latest rows entry not a number
+PASS rejects latest hash not 64 hex
+PASS rejects latest LSN not X/Y
+PASS rejects pass true, latest total_s 1801
+PASS rejects pass true, latest hash differs
+PASS rejects pass true, latest seq differs
+PASS rejects pass true, latest rows differ
+PASS rejects pass true, latest rows empty
+PASS rejects pass true, latest acked_txns_missing 1
+PASS rejects pass true, latest drill_exit 30
+PASS rejects missing numbers.pitr
+PASS rejects null numbers.pitr
+PASS rejects missing numbers.pitr.total_s
+PASS rejects null numbers.pitr.total_s
+PASS rejects missing numbers.pitr.restored_last_seq
+PASS rejects null numbers.pitr.restored_last_seq
+PASS rejects missing numbers.pitr.standby_last_seq
+PASS rejects null numbers.pitr.standby_last_seq
+PASS rejects missing numbers.pitr.acked_txns_missing
+PASS rejects null numbers.pitr.acked_txns_missing
+PASS rejects missing numbers.pitr.drill_exit
+PASS rejects null numbers.pitr.drill_exit
+PASS rejects missing numbers.pitr.backup_label
+PASS rejects null numbers.pitr.backup_label
+PASS rejects missing numbers.pitr.recovery_target
+PASS rejects null numbers.pitr.recovery_target
+PASS rejects missing numbers.pitr.restored_last_hash
+PASS rejects null numbers.pitr.restored_last_hash
+PASS rejects missing numbers.pitr.standby_last_hash
+PASS rejects null numbers.pitr.standby_last_hash
+PASS rejects missing numbers.pitr.standby_flush_lsn
+PASS rejects null numbers.pitr.standby_flush_lsn
+PASS rejects missing numbers.pitr.restored_replay_lsn
+PASS rejects null numbers.pitr.restored_replay_lsn
+PASS rejects missing numbers.pitr.step_seconds
+PASS rejects null numbers.pitr.step_seconds
+PASS rejects missing numbers.pitr.rows
+PASS rejects null numbers.pitr.rows
+PASS rejects string numbers.pitr.total_s
+PASS rejects string numbers.pitr.restored_last_seq
+PASS rejects string numbers.pitr.standby_last_seq
+PASS rejects string numbers.pitr.acked_txns_missing
+PASS rejects string numbers.pitr.drill_exit
+PASS rejects missing numbers.pitr.step_seconds.info
+PASS rejects missing numbers.pitr.step_seconds.restore
+PASS rejects missing numbers.pitr.step_seconds.start
+PASS rejects missing numbers.pitr.step_seconds.recovery
+PASS rejects missing numbers.pitr.step_seconds.checks
+PASS rejects pitr rows entry not a number
+PASS rejects pitr hash not 64 hex
+PASS rejects pitr LSN not X/Y
+PASS rejects pass true, pitr total_s 1801
+PASS rejects pass true, pitr hash differs
+PASS rejects pass true, pitr seq differs
+PASS rejects pass true, pitr rows differ
+PASS rejects pass true, pitr rows empty
+PASS rejects pass true, pitr acked_txns_missing 1
+PASS rejects pass true, pitr drill_exit 30
+PASS rejects pass true, linux.log unmarked exit=21
+PASS rejects linux.log missing
+PASS rejects pass true, windows.log unmarked exit=21
+PASS rejects windows.log missing
+PASS U3_21_evidence_summary_json_complete --self-test
+exit=0
+
+# tools\test-all.ps1 was not run here: its ui step runs npm ci in toolaah-ui\, which would replace the
+# worktree's Linux node_modules with Windows binaries, and this host has no Windows cargo
+# (Get-Command cargo below). The Linux twin tools/test-all.sh ran in linux.log section 7.
+PS> Get-Command cargo -ErrorAction SilentlyContinue | Measure-Object | Select-Object -ExpandProperty Count
+0
+exit=0
+
+PS> python evidence\restore-drill\check_summary.py evidence\restore-drill
+FAIL summary_keys_exact: empty key image_digests
+PASS unit_is_U3.21
+PASS commit_is_full_sha
+FAIL image_digests_sha256: image_digests is empty or not a list
+PASS pass_is_bool
+FAIL numbers_required: numbers.latest.total_s is None; numbers.latest.restored_last_seq is None; numbers.latest.standby_last_seq is None; numbers.latest.acked_txns_missing is None; numbers.latest.backup_label is None; numbers.latest.recovery_target is None; numbers.latest.restored_last_hash is None (want 64 hex); numbers.latest.standby_last_hash is None (want 64 hex); numbers.latest.standby_flush_lsn is None (want X/Y); numbers.latest.restored_replay_lsn is None (want X/Y); numbers.latest.step_seconds.info is None; numbers.latest.step_seconds.restore is None; numbers.latest.step_seconds.start is None; numbers.latest.step_seconds.recovery is None; numbers.latest.step_seconds.checks is None; numbers.latest.rows is None; numbers.pitr.total_s is None; numbers.pitr.restored_last_seq is None; numbers.pitr.standby_last_seq is None; numbers.pitr.acked_txns_missing is None; numbers.pitr.backup_label is None; numbers.pitr.recovery_target is None; numbers.pitr.restored_last_hash is None (want 64 hex); numbers.pitr.standby_last_hash is None (want 64 hex); numbers.pitr.standby_flush_lsn is None (want X/Y); numbers.pitr.restored_replay_lsn is None (want X/Y); numbers.pitr.step_seconds.info is None; numbers.pitr.step_seconds.restore is None; numbers.pitr.step_seconds.start is None; numbers.pitr.step_seconds.recovery is None; numbers.pitr.step_seconds.checks is None; numbers.pitr.rows is None
+PASS logs_present
+PASS pass_true_meets_gates
+FAIL U3_21_evidence_summary_json_complete
+exit=1
+expected: blocked route: summary.json has pass false and null numbers (D-580, D-581, D-582)
+
