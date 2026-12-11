@@ -1,0 +1,5 @@
+# U3.07 windows.log
+date: 2026-12-11T08:39:05Z
+checkout: d2d1cfbc (factory/178-u3-07-fr-hidden); commit under test 427c4c877489f4cfeace7c94d446fcbecb2eedc6
+
+Windows hidden-gate not run in this unit; covered by U3.08/U3.09 cross-os (#174/#175)

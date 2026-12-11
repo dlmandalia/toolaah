@@ -1,0 +1,31 @@
+# U3.07 linux.log
+date: 2026-12-11T08:38:28Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 GNU/Linux / Ubuntu 24.04.4 LTS (WSL2)
+python: Python 3.12.3
+checkout: d2d1cfbc (factory/178-u3-07-fr-hidden)
+
+## Input (feedback-1 items 1-8, ADR-043)
+summary file: /home/dipen/hidden-gate-out/main-427c4c87.txt
+summary sha256: 11145ab8ed9d69e3151dc31b902e94ab3ce56681c980d3725a32bddb2692d7f2
+commit under test: 427c4c877489f4cfeace7c94d446fcbecb2eedc6 (origin/main, merge of PR #752); job branch base = 427c4c87
+source: local factory/bin/hidden-gate run by the operator; no GitHub Actions run (ADR-023/037). invalid-* files ignored.
+operator run: exit=1
+summary lines: 2678 test lines; PASS 44; FAIL 2634
+summary total line: hidden-gate: FAIL (2634 failed of 2678)
+tools/test-all.sh: not run (it reads the holdout; feedback-1 item 8).
+
+# red: gate_check.py written first, run before defects/sweep-91-123-nfr.md and defects/D-4*.md existed
+date: 2026-12-11T08:36:46Z
+checkout: 427c4c87 (factory/178-u3-07-fr-hidden)
+$ ls defects
+ls: cannot access 'defects': No such file or directory
+
+$ python3 evidence/U3.07/gate_check.py
+FAIL: defects/sweep-91-123-nfr.md missing
+FAIL ids: FR-91 FR-92 FR-93 FR-94 FR-95 FR-96 FR-97 FR-98 FR-99 FR-100 FR-101 FR-102 FR-103 FR-104 FR-105 FR-106 FR-107 FR-108 FR-109 FR-110 FR-111 FR-112 FR-113 FR-114 FR-115 FR-116 FR-117 FR-118 FR-119 FR-120 FR-121 FR-122 FR-123 NFR-1 NFR-2 NFR-4 NFR-5 NFR-6 NFR-7 NFR-8 NFR-10 NFR-11 NFR-13 NFR-15 NFR-16 NFR-17 NFR-18 NFR-19 NFR-20 NFR-21 NFR-22 NFR-23 NFR-24 NFR-25
+exit=1
+
+# green: after defects/sweep-91-123-nfr.md and defects/D-400..D-450.md were written
+$ python3 evidence/U3.07/gate_check.py
+OK: 54 requirements, 969 rows, 51 defects
+exit=0
