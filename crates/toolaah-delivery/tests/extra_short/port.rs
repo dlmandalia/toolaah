@@ -4,13 +4,18 @@ use std::sync::{Arc, Mutex};
 
 use async_trait::async_trait;
 use mockall::Sequence;
+use toolaah_delivery::extra_short::carry_settle_ask_hook::AskOpen;
+use toolaah_delivery::extra_short::net_member::NET_MEMBER_EXISTS_SQL;
 use toolaah_delivery::extra_short::{ExtraShort, RateSource, Settlement};
 use toolaah_ports::{
-    DeliveryService, Error, ErrorCode, IstDate, Side, Tx, UnitQty, UtcTime, WriteCtx,
+    DeliveryService, Error, ErrorCode, IstDate, Param, Side, Tx, UnitQty, UtcTime, WriteCtx,
 };
 use toolaah_types::{AllocationId, Qty, TradeId, Version};
 
-use crate::{MockDb, MockStore, MockTx, R1, R2, T1, block_on, ctx, kg, rates, trade};
+use crate::{
+    MockAskHook, MockDb, MockStore, MockTx, R2, T1, block_on, ctx, expect_non_member, kg, rates,
+    trade,
+};
 
 /// The integrator's joint impl, reduced to this unit: `extra_short` delegates in one line.
 struct Svc(ExtraShort<MockStore>);
@@ -40,8 +45,8 @@ impl DeliveryService for Svc {
 /// Locked trade at version 5, so `expected_version` is visibly the locked one.
 const LOCKED: Version = Version::new(5);
 
-fn svc(store: MockStore, db: MockDb) -> Arc<dyn DeliveryService> {
-    Arc::new(Svc(ExtraShort::new(store, Arc::new(db))))
+fn svc(store: MockStore, db: MockDb, hook: MockAskHook) -> Arc<dyn DeliveryService> {
+    Arc::new(Svc(ExtraShort::new(store, Arc::new(db), Arc::new(hook))))
 }
 
 #[test]
@@ -86,19 +91,23 @@ fn extra_short_implements_port_against_mock() {
             .in_sequence(&mut seq)
             .returning(|_, _, _| Ok(()));
         let mut tx = MockTx::new();
+        tx.expect_execute().never();
         tx.expect_commit()
             .times(1)
             .in_sequence(&mut seq)
             .returning(|| Ok(()));
         *slot.lock().unwrap() = Some(tx);
-        let port = svc(store, db);
+        let mut hook = MockAskHook::new();
+        hook.expect_open_ask().never();
+        let port = svc(store, db, hook);
         assert_eq!(
             block_on(port.extra_short(&ctx(), T1, kg(72_000), false)),
             Ok(())
         );
     }
 
-    // Short-final path: tx -> lock_trade -> save -> commit; no rate lookup.
+    // Short-final path: tx -> lock_trade -> membership read -> open_ask -> commit; no rates, no stamp,
+    // no save (CR-035; CR-060 non-member).
     {
         let mut seq = Sequence::new();
         let mut db = MockDb::new();
@@ -118,37 +127,66 @@ fn extra_short_implements_port_against_mock() {
             .in_sequence(&mut seq)
             .return_once(move |_, _| Ok(Some(row)));
         store.expect_extra_rates().never();
-        let want = ctx();
-        store
-            .expect_save()
-            .withf(move |_, c, s| {
-                *c == want
-                    && matches!(s, Settlement::Short(x)
-                        if x.expected_version == LOCKED
-                            && x.short_qty == Qty::from_e4(2_000)
-                            && x.rate == R1)
-            })
+        store.expect_save().never();
+        let mut tx = MockTx::new();
+        tx.expect_fetch_i64()
+            .withf(|sql, params| sql == NET_MEMBER_EXISTS_SQL && params == [Param::I64(T1.get())])
             .times(1)
             .in_sequence(&mut seq)
-            .returning(|_, _, _| Ok(()));
-        let mut tx = MockTx::new();
+            .returning(|_, _| Ok(None));
+        let mut hook = MockAskHook::new();
+        let want = ctx();
+        hook.expect_open_ask()
+            .withf(move |_, c, id, q| *c == want && *id == T1 && *q == Qty::from_e4(2_000))
+            .times(1)
+            .in_sequence(&mut seq)
+            .returning(|_, _, _, _| Ok(AskOpen::Opened));
+        tx.expect_execute().never();
         tx.expect_commit()
             .times(1)
             .in_sequence(&mut seq)
             .returning(|| Ok(()));
         *slot.lock().unwrap() = Some(tx);
-        let port = svc(store, db);
+        let port = svc(store, db, hook);
         assert_eq!(
             block_on(port.extra_short(&ctx(), T1, kg(68_000), true)),
             Ok(())
         );
     }
 
-    // Exact delivery, and short but not final: nothing saved, nothing committed.
+    // An ask already OPEN is success too: the delivery still commits.
+    {
+        let mut db = MockDb::new();
+        let mut store = MockStore::new();
+        let mut tx = MockTx::new();
+        tx.expect_execute().never();
+        expect_non_member(&mut tx);
+        tx.expect_commit().times(1).returning(|| Ok(()));
+        db.expect_tx()
+            .times(1)
+            .return_once(move || Ok(Box::new(tx) as Box<dyn Tx>));
+        store
+            .expect_lock_trade()
+            .return_once(|_, _| Ok(Some(trade(Side::Buy))));
+        store.expect_extra_rates().never();
+        store.expect_save().never();
+        let mut hook = MockAskHook::new();
+        hook.expect_open_ask()
+            .times(1)
+            .returning(|_, _, _, _| Ok(AskOpen::AlreadyOpen));
+        let port = svc(store, db, hook);
+        assert_eq!(
+            block_on(port.extra_short(&ctx(), T1, kg(68_000), true)),
+            Ok(())
+        );
+    }
+
+    // Exact delivery, and short but not final: nothing saved, no ask, nothing committed.
     for (delivered, is_final) in [(70_000, true), (70_000, false), (68_000, false)] {
         let mut db = MockDb::new();
         let mut store = MockStore::new();
         let mut tx = MockTx::new();
+        tx.expect_execute().never();
         tx.expect_commit().never();
         db.expect_tx()
             .times(1)
@@ -159,7 +197,9 @@ fn extra_short_implements_port_against_mock() {
             .return_once(|_, _| Ok(Some(trade(Side::Buy))));
         store.expect_extra_rates().never();
         store.expect_save().never();
-        let port = svc(store, db);
+        let mut hook = MockAskHook::new();
+        hook.expect_open_ask().never();
+        let port = svc(store, db, hook);
         assert_eq!(
             block_on(port.extra_short(&ctx(), T1, kg(delivered), is_final)),
             Ok(()),
@@ -168,7 +208,7 @@ fn extra_short_implements_port_against_mock() {
     }
 
     // `handover` is not this unit.
-    let port = svc(MockStore::new(), MockDb::new());
+    let port = svc(MockStore::new(), MockDb::new(), MockAskHook::new());
     let date = IstDate::from_utc(UtcTime::from_unix_micros(0));
     let res = block_on(port.handover(&ctx(), vec![AllocationId::new(1)], date));
     assert_eq!(res.unwrap_err().code, ErrorCode::Internal);

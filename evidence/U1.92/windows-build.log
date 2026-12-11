@@ -1,0 +1,18 @@
+command: npm --prefix toolaah-ui run build
+exit_code: 0
+timestamp: 2026-11-28T21:25:13.9853735+05:30
+os: Microsoft Windows NT 10.0.26300.0 (Microsoft Windows 11 Home Single Language), PowerShell 5.1.26100.10068, node v24.15.0
+---
+
+> toolaah-ui@0.1.0 build
+> vite build
+
+[36mvite v7.3.8 [32mbuilding client environment for production...[36m[39m
+transforming...
+[32mG£ô[39m 28 modules transformed.
+rendering chunks...
+computing gzip size...
+[2mdist/[22m[32mindex.html                [39m[1m[2m  0.32 kB[22m[1m[22m[2m Göé gzip:  0.23 kB[22m
+[2mdist/[22m[36massets/index-D8gIruiX.js  [39m[1m[2m222.60 kB[22m[1m[22m[2m Göé gzip: 69.33 kB[22m
+[32mG£ô built in 3.51s[39m
+

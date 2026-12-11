@@ -1,0 +1,36 @@
+date: 2026-11-28T01:46:11Z
+os: Microsoft Windows NT 10.0.26300.0 / Microsoft Windows 11 Home Single Language
+shell: Windows PowerShell 5.1.26100.10068
+
+PS> where.exe cargo
+INFO: Could not find files for the given pattern(s).
+exit=1
+
+WINDOWS-GAP: no Rust toolchain on Windows host
+(native cargo cannot run; the same commands run in WSL from PowerShell below, as in evidence/U1.16/windows.log)
+
+# GREEN
+PS> wsl -d Ubuntu -- bash -lc 'bash /tmp/u157/run.sh test'
+(run.sh: cd /mnt/c/toolaah-wt/069-u1-57-m24-toolaah && cargo nextest run -p toolaah-wa-flow -E 'test(/inbound_flow/)', progress lines filtered, exit = cargo's)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 7.04s
+────────────
+ Nextest run ID 51dd606e-9094-4961-b1ae-8fd81c8204f3 with nextest profile: default
+    Starting 10 tests across 2 binaries
+        PASS [   0.017s] ( 1/10) toolaah-wa-flow::inbound_flow inbound_flow_implements_port_against_mock
+        PASS [   0.020s] ( 2/10) toolaah-wa-flow::inbound_flow inbound_flow_apply_error_becomes_group_note
+        PASS [   0.019s] ( 3/10) toolaah-wa-flow::inbound_flow inbound_flow_chat_lease_lost_rolls_back
+        PASS [   0.021s] ( 4/10) toolaah-wa-flow::inbound_flow inbound_flow_one_task_per_message
+        PASS [   0.023s] ( 5/10) toolaah-wa-flow::inbound_flow inbound_flow_chat_closes_claim
+        PASS [   0.024s] ( 6/10) toolaah-wa-flow::inbound_flow inbound_flow_errors_typed_zero_writes
+        PASS [   0.024s] ( 7/10) toolaah-wa-flow::inbound_flow at_nfr_1_a_inbound_flow_acks_before_task_and_cancels_at_deadline
+        PASS [   0.026s] ( 8/10) toolaah-wa-flow::inbound_flow at_fr_110_a_inbound_flow_thumbs_up_only_inside_apply
+        PASS [   0.027s] ( 9/10) toolaah-wa-flow::inbound_flow inbound_flow_apply_error_status_follows_code
+        PASS [   0.034s] (10/10) toolaah-wa-flow::inbound_flow at_fr_61_a_inbound_flow_eyes_only_for_deals
+────────────
+     Summary [   0.036s] 10 tests run: 10 passed, 0 skipped
+exit=0
+
+PS> wsl -d Ubuntu -- bash -lc 'bash /tmp/u157/run.sh clippy'
+(run.sh: cd /mnt/c/toolaah-wt/069-u1-57-m24-toolaah && cargo clippy -p toolaah-wa-flow --all-targets -- -D warnings, progress lines filtered, exit = cargo's)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 5.89s
+exit=0

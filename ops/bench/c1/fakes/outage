@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# toolaah-bench-fake
+# Fake outage_cmd: the standby link goes down.
+. "$(dirname "$0")/lib.sh"
+fake_log "$@"
+fake_set_link down

@@ -1,0 +1,93 @@
+command: cargo test -p toolaah-notify --locked -- pending_delivery ; (cd toolaah-ui && npm test -- pending_delivery)
+timestamp: 2026-12-06T02:06:25Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 (Ubuntu WSL2, ext4 worktree)
+commit: 5f80bbb
+--- cargo test -p toolaah-notify --locked -- pending_delivery
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.17s
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/574/debug/build/toolaah-notify/354033da8637ec1f/out/toolaah_notify-354033da8637ec1f)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/alloc_weight/main.rs (/home/dipen/.cargo-target/574/debug/build/toolaah-notify/a34d5611e1fcb71c/out/alloc_weight-a34d5611e1fcb71c)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.00s
+
+     Running tests/carry_settle_ask/main.rs (/home/dipen/.cargo-target/574/debug/build/toolaah-notify/50ca5c91b0dfa16c/out/carry_settle_ask-50ca5c91b0dfa16c)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.00s
+
+     Running tests/client_confirm/main.rs (/home/dipen/.cargo-target/574/debug/build/toolaah-notify/7ab6d4f43f1aafe6/out/client_confirm-7ab6d4f43f1aafe6)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.00s
+
+     Running tests/confirm/main.rs (/home/dipen/.cargo-target/574/debug/build/toolaah-notify/196d6f62d6a9b718/out/confirm-196d6f62d6a9b718)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.00s
+
+     Running tests/file_send/main.rs (/home/dipen/.cargo-target/574/debug/build/toolaah-notify/f4ff47add2f7e9f5/out/file_send-f4ff47add2f7e9f5)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.00s
+
+     Running tests/held_alert/main.rs (/home/dipen/.cargo-target/574/debug/build/toolaah-notify/ac62f2933a16d1cc/out/held_alert-ac62f2933a16d1cc)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+     Running tests/pending_delivery/main.rs (/home/dipen/.cargo-target/574/debug/build/toolaah-notify/c3ca2fc572d9f50b/out/pending_delivery-c3ca2fc572d9f50b)
+
+running 17 tests
+test pending_delivery_command_grammar ... ok
+test pending_delivery_empty_snapshot_one_message ... ok
+test pending_delivery_filtered_snapshot_only_party_a ... ok
+test pending_delivery_grand_totals_per_commodity ... ok
+test pending_delivery_help_lists_tokens ... ok
+test pending_delivery_incomplete_flag_and_zero_no_date ... ok
+test pending_delivery_netted_g61_7_four_terms ... ok
+test pending_delivery_netted_identity_is_validation ... ok
+test pending_delivery_malformed_is_validation ... ok
+test pending_delivery_netted_negative_is_validation ... ok
+test pending_delivery_netted_zero_hidden ... ok
+test pending_delivery_prd_fixture_body ... ok
+test pending_delivery_netted_mixed_other_lines_unchanged ... ok
+test pending_delivery_qty_text_integer_only ... ok
+test pending_delivery_staff_snapshot_all_parties ... ok
+test pending_delivery_split_inside_one_party_section ... ok
+test pending_delivery_split_over_max_text ... ok
+
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests toolaah_notify
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+exit: 0
+--- npm test -- pending_delivery (toolaah-ui)
+
+> toolaah-ui@0.1.0 test
+> vitest run pending_delivery
+
+
+ RUN  v5.1.2 /home/dipen/toolaah-wt/294-cr-066-m32-m22/toolaah-ui
+
+
+ Test Files  1 passed (1)
+      Tests  22 passed (22)
+   Start at  02:06:26
+   Duration  1.06s (environment 45%, tests 32%, import 18%, transform 4%, worker 1%)
+
+exit: 0

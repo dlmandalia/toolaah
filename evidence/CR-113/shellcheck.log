@@ -1,0 +1,11 @@
+# CR-113 shellcheck evidence (2026-12-10T11:58Z, Linux 6.6.87.2-microsoft-standard-WSL2)
+# shellcheck from the shellcheck-py 0.11.0.1 wheel (pip3 download, binary extracted to /tmp; not installed in the repo)
+
+$ shellcheck --version
+ShellCheck - shell script analysis tool
+version: 0.11.0
+license: GNU General Public License, version 3
+website: https://www.shellcheck.net
+
+$ shellcheck ops/standby/tailnet-forward.sh ops/standby/tests/forward.sh
+exit 0

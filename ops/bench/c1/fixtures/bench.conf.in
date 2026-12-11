@@ -1,0 +1,14 @@
+# C1 bench config for test.sh: every tool and command is a fake in @BIN@.
+base_url=http://fake.invalid/v1
+readyz_url=http://fake.invalid/v1/readyz
+save_path=/trades/1
+save_body_file=@FIX@/save-body.json
+saves_min=20
+psql_bin=@BIN@/psql
+pg_dsn=postgresql://bench@fake.invalid:5432/toolaah
+outage_cmd=@BIN@/outage --link vps
+restore_cmd=@BIN@/restore --link vps
+recovery_timeout_s=10
+curl_bin=@BIN@/curl
+docker_bin=@BIN@/docker
+images=toolaah-core toolaah-postgres

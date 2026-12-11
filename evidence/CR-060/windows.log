@@ -1,0 +1,70 @@
+command: cargo test -p toolaah-delivery --test extra_short --locked; cargo test -p toolaah-e2e --locked cr_034
+timestamp: 2026-12-05T22:29:19+00:00
+os: Microsoft Windows NT 10.0.26300.0 (Windows PowerShell 5.1.26100.10068); no Windows-native cargo on this host, so cargo runs in WSL2 launched from the Windows host (cmd.exe -> wsl.exe -d Ubuntu; OS version read via powershell.exe)
+commit: 5857913 (on origin/main 641d404)
+note: CR-060 round 1 green run from the Windows host; the full workspace gate is in linux.log
+--- cargo test -p toolaah-delivery --test extra_short --locked
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.16s
+     Running tests/extra_short/main.rs (/home/dipen/.cargo-target/584/debug/build/toolaah-delivery/13de63b6841e9095/out/extra_short-13de63b6841e9095)
+
+running 32 tests
+test at_fr_55::extra_short_at_fr_55_a ... ok
+test at_fr_56::extra_short_at_fr_56_a ... ok
+test carry_settle_ask_hook::carry_settle_ask_double_tap_keeps_one ... ok
+test carry_settle_ask_hook::carry_settle_ask_fault_commits_nothing ... ok
+test carry_settle_ask_hook::carry_settle_ask_never_stamps ... ok
+test carry_settle_ask_hook::carry_settle_ask_opened_on_final_short ... ok
+test carry_settle_ask_hook::carry_settle_ask_not_called_off_final_short ... ok
+test carry_settle_ask_hook::carry_settle_ask_opened_on_unpriced_trade ... ok
+test closed_short_stamp::closed_short_stamp_not_set_on_short_final ... ok
+test closed_short_stamp::closed_short_stamp_never_run_by_extra_short ... ok
+test closed_short_stamp::closed_short_stamp_not_written_by_handover ... ok
+test closed_short_stamp::settle_stamp_error_returned_unchanged ... ok
+test closed_short_stamp::settle_stamp_exact_sql_and_params ... ok
+test closed_short_stamp::settle_stamp_first_call_commits_stamp_qty_version ... ok
+test closed_short_stamp::settle_stamp_pending_not_positive_is_internal ... ok
+test closed_short_stamp::settle_stamp_rollback_leaves_nothing ... ok
+test closed_short_stamp::settle_stamp_rewrite_rejected ... ok
+test closed_short_stamp::settle_stamp_second_settle_returns_false ... ok
+test net_members::a_member_final_short_opens_no_ask_and_commits ... ok
+test net_members::a_member_of_any_net_never_gets_an_ask ... ok
+test net_members::b_non_member_final_short_opens_the_v053_ask ... ok
+test net_members::c_failures_make_no_membership_read ... ok
+test net_members::d_membership_read_error_returned_unchanged ... ok
+test errors::extra_short_errors_typed_zero_writes ... ok
+test net_members::f_net_stamp_one_execute_returns_row_count ... ok
+test net_members::g_net_stamp_error_returned_unchanged ... ok
+test net_members::e_exact_sql ... ok
+test net_members::h_net_stamp_semantics ... ok
+test net_members::c_other_paths_make_no_membership_read ... ok
+test port::extra_short_implements_port_against_mock ... ok
+test net_members::i_fr56_final_short_predicate ... ok
+test net_members::e_is_net_member_reads_once ... ok
+
+test result: ok. 32 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+exit: 0
+--- cargo test -p toolaah-e2e --locked cr_034
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.19s
+     Running unittests lib.rs (/home/dipen/.cargo-target/584/debug/build/toolaah-e2e/70264f607c6e8487/out/toolaah_e2e-70264f607c6e8487)
+
+running 15 tests
+test cr_034_settle_stamp::tests::cr034_h01_sql_matches_golden ... ok
+test cr_034_settle_stamp::tests::cr034_h03_binds_exact_sql_and_params ... ok
+test cr_034_settle_stamp::tests::cr034_h02_sql_binds_only_id_and_pending ... ok
+test cr_034_settle_stamp::tests::cr034_h04_one_row_is_true ... ok
+test cr_034_settle_stamp::tests::cr034_h05_zero_rows_is_false_not_error ... ok
+test cr_034_settle_stamp::tests::cr034_h06_pending_zero_is_internal ... ok
+test cr_034_settle_stamp::tests::cr034_h07_pending_negative_is_internal ... ok
+test cr_034_settle_stamp::tests::cr034_h08_deadline_error_unchanged ... ok
+test cr_034_settle_stamp::tests::cr034_h09_other_errors_unchanged ... ok
+test cr_034_settle_stamp::tests::cr034_h10_one_statement_no_fetch ... ok
+test cr_034_settle_stamp::tests::cr034_h11_second_settle_is_noop ... ok
+test cr_034_settle_stamp::tests::cr034_h12_extreme_values_bound_verbatim ... ok
+test cr_034_settle_stamp::tests::cr034_h14_docs_say_settle_only ... ok
+test cr_034_settle_stamp::tests::cr034_h15_handover_never_writes_columns ... ok
+test cr_034_settle_stamp::tests::cr034_h13_hook_called_from_nowhere_yet ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 59 filtered out; finished in 0.05s
+
+exit: 0

@@ -26,12 +26,15 @@
 
 use std::cmp::Ordering;
 use std::future::Future;
+use std::sync::Arc;
 use std::time::Duration;
 
 use toolaah_ports::{
     AllocEngine, Clock, Error, ErrorCode, Mono, Plan, ReallotState, SolveErr, SolveInput,
 };
 use toolaah_types::{AllocationId, BarId, TradeId, Version};
+
+use crate::bar_cap::{CapHit, CapLog, NARROW_BY_LOT, StderrCapLog};
 
 /// A re-solve is allowed only while elapsed is below this (04-lld/00-contracts-db-ledger.md §3).
 const RESOLVE_CAP: Duration = Duration::from_millis(1500);
@@ -67,6 +70,9 @@ pub struct Snapshot {
     pub state: ReallotState,
     /// Versions of the trade and the allocations/bars read.
     pub read_set: ReadSet,
+    /// `Some` when the M11 bar cap left free bars out of `input.bars` (CR-106, ADR-031 §4): a
+    /// solve of this snapshot logs the hit and an infeasible one is the "narrow by lot" error.
+    pub bar_cap: Option<CapHit>,
 }
 
 /// Result of [`ReallotStore::apply`] when its transaction did not fail.
@@ -102,6 +108,8 @@ pub struct Reallot<S, E, C> {
     store: S,
     engine: E,
     clock: C,
+    /// Where a capped snapshot's hit is logged (CR-106).
+    cap_log: Arc<dyn CapLog>,
 }
 
 impl<S, E, C> Reallot<S, E, C>
@@ -116,6 +124,15 @@ where
             store,
             engine,
             clock,
+            cap_log: Arc::new(StderrCapLog),
+        }
+    }
+
+    /// Logs bar cap hits to `log` instead of stderr (CR-106).
+    pub fn with_cap_log(self, log: Arc<dyn CapLog>) -> Self {
+        Reallot {
+            cap_log: log,
+            ..self
         }
     }
 
@@ -137,7 +154,13 @@ where
                     ));
                 }
             }
-            let solved = self.engine.solve(&snap.input).map_err(solve_error)?;
+            if let Some(hit) = snap.bar_cap {
+                self.cap_log.cap_hit(hit);
+            }
+            let solved = self
+                .engine
+                .solve(&snap.input)
+                .map_err(|e| solve_error(e, snap.bar_cap))?;
             if self.elapsed(start) >= HARD_CAP {
                 return Err(Error::new(
                     ErrorCode::Deadline,
@@ -177,10 +200,13 @@ where
     }
 }
 
-/// Maps an M11 solver failure to a typed port error.
-fn solve_error(e: SolveErr) -> Error {
+/// Maps an M11 solver failure to a typed port error; an infeasible solve after a bar cap hit is
+/// "narrow by lot" (CR-106, ADR-031 §4).
+fn solve_error(e: SolveErr, bar_cap: Option<CapHit>) -> Error {
     match e {
-        SolveErr::Deadline => Error::new(ErrorCode::Deadline, "re-allot solver hit its 1 s cap"),
+        SolveErr::Infeasible if bar_cap.is_some() => {
+            Error::new(ErrorCode::Validation, NARROW_BY_LOT)
+        }
         SolveErr::Infeasible => Error::new(
             ErrorCode::Validation,
             "re-allot infeasible: no plan satisfies the pins and quantities",

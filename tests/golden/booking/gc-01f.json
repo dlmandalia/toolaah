@@ -1,0 +1,38 @@
+{
+  "id": "GC-01f",
+  "fr": [
+    "FR-7"
+  ],
+  "at_ids": [],
+  "source": "07-test-plan.md §3 GC-01f",
+  "path": "code",
+  "chat_line": "L84-85 4 peti stop buy limit 171100",
+  "wa_msg_json": {
+    "event": "message",
+    "device_id": "628000000000@s.whatsapp.net",
+    "payload": {
+      "id": "GC01F-M1",
+      "chat_id": "120363000000000000@g.us",
+      "from": "919800000106@s.whatsapp.net",
+      "from_name": "LKS member",
+      "timestamp": "2026-11-24T05:05:00Z",
+      "is_from_me": false,
+      "body": "4 peti stop buy limit 171100"
+    }
+  },
+  "expect": {
+    "writes": 0,
+    "asks": 0,
+    "reply_re": null,
+    "eyes": false
+  },
+  "given": {
+    "isolated": true,
+    "clock_from_msg_ts": true
+  },
+  "want": {
+    "trades": [],
+    "pending_note": true
+  },
+  "note": "Limit orders are out of scope (PRD §1; 03-hld-channels §1: no write). Plan says 'pending note'; it must not be a trade or ledger write."
+}

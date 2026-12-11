@@ -1,6 +1,7 @@
 # Read and health paths (M00, U0.3). Referenced from ../core-v1.yaml `paths`; top-level keys are path keys only.
 # Source: 04-lld/00-contracts-api.md §4 (filters, cursor, page <= 200; healthz/readyz 200 / 503 3001).
 # Page items are left open: the LLD names no DTO for these views yet.
+# CR-099: `/status` 200 adds the optional `rss_bytes` (core VmRSS at request time).
 /dashboard:
   get:
     operationId: getDashboard
@@ -75,6 +76,13 @@
                 next_cursor:
                   type: string
                   nullable: true
+                rss_bytes:
+                  type: integer
+                  format: int64
+                  minimum: 0
+                  description: >-
+                    Core process resident memory in bytes at request time (`VmRSS` from
+                    /proc/self/status). Absent where the platform has no source.
       '500':
         $ref: '../core-v1.yaml#/components/responses/INTERNAL'
       '503':

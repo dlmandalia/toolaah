@@ -1,0 +1,14 @@
+# CR-062 red: the new and updated tests in crates/toolaah-read/tests/ before any src/ change
+date: 2026-12-06T12:59:23Z
+checkout: e8a898d (factory/290-cr-062-m26-consume) + uncommitted tests
+
+$ cargo test --locked -p toolaah-read --test pending_delivery
+error[E0609]: no field `netted` on type `&Section`
+error[E0609]: no field `netted` on type `&CommodityLine`
+error[E0609]: no field `netted` on type `&Grand`
+error[E0609]: no field `netted` on type `&Section`
+error[E0609]: no field `netted` on type `&CommodityLine`
+error[E0609]: no field `netted` on type `&Grand`
+error[E0560]: struct `GroupRow` has no field named `netted`
+error[E0560]: struct `GroupRow` has no field named `netted`
+error: could not compile `toolaah-read` (test "pending_delivery") due to 8 previous errors

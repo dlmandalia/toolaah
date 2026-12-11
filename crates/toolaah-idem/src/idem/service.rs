@@ -1,21 +1,18 @@
 //! `IdemService`: the M03 `Idem` port over a `ClaimStore` (03-hld-modules §2 M03; 04-lld/00-claim-state §3).
 // The `Error` shape is fixed by 04-lld/00-error-codes §1 (>= 256 bytes), so result_large_err fires
-// on the sync helpers behind the port methods.
+// on the helpers behind the port methods.
 #![allow(clippy::result_large_err)]
 
-use std::future::{Future, ready};
-use std::pin::Pin;
 use std::sync::Arc;
 
+use async_trait::async_trait;
 use sha2::{Digest, Sha256};
 use toolaah_ports::{Claim, Clock, Error, ErrorCode, Idem, IstDate, Mono, StoredResult, Tx};
 use toolaah_types::{CommodityId, Money, PartyId, Qty};
 
+use super::rest::RestClaim;
 use super::store::{ClaimState, ClaimStore, Key};
 use super::{LEASE, MAX_ATTEMPTS};
-
-/// Boxed future with the shape `#[async_trait]` gives the `Idem` methods.
-type PortFuture<'a, T> = Pin<Box<dyn Future<Output = Result<T, Error>> + Send + 'a>>;
 
 /// Failure note the sweeper stores on FAILED and `claim` replays with 200 (04-lld/00-claim-state §3).
 const FAILED_NOTE: &str = r#"{"status":"FAILED","note":"no reply after 3 attempts"}"#;
@@ -51,12 +48,80 @@ impl IdemService {
         IdemService { clock, store }
     }
 
-    /// `claim`: insert IN_PROGRESS at lease t0 + 62.85 s, or replay the row; never takes over
-    /// (04-lld/00-claim-state §1, §3).
-    fn claim_now(&self, key: &str, t0: Mono) -> Result<Claim, Error> {
+    /// `claim` with the request body's SHA-256: as the port's `claim`, and the hash is stored on a
+    /// new row. When an existing row's stored hash differs (a stored `None` included), it returns
+    /// `VALIDATION` with no write and no take-over (CR-108; ADR-028).
+    pub async fn claim_request(
+        &self,
+        key: &str,
+        request_hash: &[u8; 32],
+        t0: Mono,
+    ) -> Result<Claim, Error> {
+        self.claim_now(key, Some(request_hash), t0).await
+    }
+
+    /// REST claim (CR-100): `Run` when this call inserted the row or took over a stale `CLAIMED`
+    /// row, `Replay` when the row is finished with the same hash, `InProgress` when another caller
+    /// holds it in lease or the take-over matched nothing. A stored hash that differs (`None`
+    /// included) is `VALIDATION` with no write and no take-over. "Inserted" comes from the store,
+    /// never from comparing `Mono` values.
+    pub async fn claim_rest(
+        &self,
+        key: &str,
+        request_hash: &[u8; 32],
+        t0: Mono,
+    ) -> Result<RestClaim, Error> {
         let key = parse_key(key)?;
         let lease = lease_from(t0)?;
-        let row = self.store.insert_or_read(&key, lease)?;
+        let (row, inserted) = self
+            .store
+            .insert_or_read_owned(&key, lease, Some(request_hash))
+            .await?;
+        if row.request_hash.as_ref() != Some(request_hash) {
+            return Err(Error::new(
+                ErrorCode::Validation,
+                "idempotency key was used with a different request",
+            ));
+        }
+        if inserted {
+            return Ok(RestClaim::Run {
+                attempt_id: row.attempt_id,
+            });
+        }
+        Ok(match row.state {
+            ClaimState::InProgress if row.lease_until <= self.clock.monotonic() => {
+                match self.takeover_now(key.as_str()).await? {
+                    Some(attempt_id) => RestClaim::Run { attempt_id },
+                    None => RestClaim::InProgress,
+                }
+            }
+            ClaimState::InProgress => RestClaim::InProgress,
+            ClaimState::Done | ClaimState::Asked | ClaimState::Failed => {
+                RestClaim::Replay(row.result.unwrap_or_default())
+            }
+        })
+    }
+
+    /// `claim`: insert IN_PROGRESS at lease t0 + 62.85 s, or replay the row; never takes over
+    /// (04-lld/00-claim-state §1, §3). With `request_hash`, a row holding another hash is
+    /// `VALIDATION`; without one, no hash is stored or compared (CR-108).
+    async fn claim_now(
+        &self,
+        key: &str,
+        request_hash: Option<&[u8; 32]>,
+        t0: Mono,
+    ) -> Result<Claim, Error> {
+        let key = parse_key(key)?;
+        let lease = lease_from(t0)?;
+        let row = self.store.insert_or_read(&key, lease, request_hash).await?;
+        if let Some(hash) = request_hash
+            && row.request_hash.as_ref() != Some(hash)
+        {
+            return Err(Error::new(
+                ErrorCode::Validation,
+                "idempotency key was used with a different request",
+            ));
+        }
         Ok(match row.state {
             ClaimState::InProgress => Claim::InProgress {
                 lease: row.lease_until,
@@ -68,10 +133,17 @@ impl IdemService {
         })
     }
 
-    /// `finish`: DONE only for the current attempt, else `CLAIM_LEASE_LOST` (04-lld/00-claim-state §3).
-    fn finish_now(&self, key: &str, attempt_id: i32, result: StoredResult) -> Result<(), Error> {
+    /// `finish`: DONE only for the current attempt, written through the caller's `tx`, else
+    /// `CLAIM_LEASE_LOST`; never commits `tx` (04-lld/00-claim-state §3; ADR-028).
+    async fn finish_now(
+        &self,
+        tx: &mut Box<dyn Tx>,
+        key: &str,
+        attempt_id: i32,
+        result: StoredResult,
+    ) -> Result<(), Error> {
         let key = parse_key(key)?;
-        if self.store.finish(&key, attempt_id, result)? {
+        if self.store.finish(tx, &key, attempt_id, result).await? {
             Ok(())
         } else {
             Err(Error::new(
@@ -82,32 +154,51 @@ impl IdemService {
     }
 
     /// `cas_takeover`: the take-over CAS at now + 62.85 s; `attempts` unchanged (04-lld/00-claim-state §3).
-    fn takeover_now(&self, key: &str) -> Result<Option<i32>, Error> {
+    async fn takeover_now(&self, key: &str) -> Result<Option<i32>, Error> {
         let key = parse_key(key)?;
         let now = self.clock.monotonic();
         let lease = lease_from(now)?;
-        Ok(self.store.take_over(&key, now, lease, false)?)
+        Ok(self.store.take_over(&key, now, lease, false).await?)
     }
 
     /// `sweep`: one tick over expired IN_PROGRESS claims; take over below [`MAX_ATTEMPTS`], else
     /// FAILED with the note. Each row is its own CAS, so on `Err` the rows already handled stay
     /// handled and the failing row is unchanged (04-lld/00-claim-state §3 sweeper).
-    fn sweep_now(&self) -> Result<u32, Error> {
+    async fn sweep_now(&self) -> Result<u32, Error> {
         let now = self.clock.monotonic();
         let lease = lease_from(now)?;
         let mut count = 0u32;
-        for row in self.store.expired(now)? {
+        for row in self.store.expired(now).await? {
             let hit = if row.attempts < MAX_ATTEMPTS {
-                self.store.take_over(&row.key, now, lease, true)?.is_some()
+                self.store
+                    .take_over(&row.key, now, lease, true)
+                    .await?
+                    .is_some()
             } else {
                 let mut note = StoredResult::default();
                 note.http_status = Some(200);
                 note.result = Some(FAILED_NOTE.to_owned());
-                self.store.fail(&row.key, now, note)?
+                self.store.fail(&row.key, now, note).await?
             };
             count = count.saturating_add(u32::from(hit));
         }
         Ok(count)
+    }
+
+    /// `release_own`: empty is a no-op; else every key is checked, then one batched owner-checked
+    /// store call sets `lease_until = now` (04-lld/02-w2-core-bin §1 A27).
+    async fn release_now(&self, pairs: &[(String, i32)]) -> Result<(), Error> {
+        if pairs.is_empty() {
+            return Ok(());
+        }
+        let keys = pairs
+            .iter()
+            .map(|(key, attempt_id)| Ok((parse_key(key)?, *attempt_id)))
+            .collect::<Result<Vec<_>, Error>>()?;
+        self.store
+            .release_own(&keys, self.clock.monotonic())
+            .await?;
+        Ok(())
     }
 }
 
@@ -136,57 +227,30 @@ fn dup_key_of(
     h.finalize().into()
 }
 
-// Written out as `#[async_trait]` expands the `Idem` declaration: `async-trait` is only a
-// dev-dependency of this crate (evidence/U1.4/defects.md D2). The store calls are synchronous.
+#[async_trait]
 impl Idem for IdemService {
-    fn claim<'life0, 'life1, 'async_trait>(
-        &'life0 self,
-        key: &'life1 str,
-        t0: Mono,
-    ) -> PortFuture<'async_trait, Claim>
-    where
-        'life0: 'async_trait,
-        'life1: 'async_trait,
-        Self: 'async_trait,
-    {
-        Box::pin(ready(self.claim_now(key, t0)))
+    async fn claim(&self, key: &str, t0: Mono) -> Result<Claim, Error> {
+        self.claim_now(key, None, t0).await
     }
 
-    /// Never calls `tx.commit()`: the caller owns the write transaction (04-lld/00-claim-state §3).
-    fn finish<'life0, 'life1, 'life2, 'async_trait>(
-        &'life0 self,
-        _tx: &'life1 mut Box<dyn Tx>,
-        key: &'life2 str,
+    /// Passes `tx` to the store and never calls `tx.commit()`: the caller owns the write
+    /// transaction (04-lld/00-claim-state §3; ADR-028).
+    async fn finish(
+        &self,
+        tx: &mut Box<dyn Tx>,
+        key: &str,
         attempt_id: i32,
         result: StoredResult,
-    ) -> PortFuture<'async_trait, ()>
-    where
-        'life0: 'async_trait,
-        'life1: 'async_trait,
-        'life2: 'async_trait,
-        Self: 'async_trait,
-    {
-        Box::pin(ready(self.finish_now(key, attempt_id, result)))
+    ) -> Result<(), Error> {
+        self.finish_now(tx, key, attempt_id, result).await
     }
 
-    fn cas_takeover<'life0, 'life1, 'async_trait>(
-        &'life0 self,
-        key: &'life1 str,
-    ) -> PortFuture<'async_trait, Option<i32>>
-    where
-        'life0: 'async_trait,
-        'life1: 'async_trait,
-        Self: 'async_trait,
-    {
-        Box::pin(ready(self.takeover_now(key)))
+    async fn cas_takeover(&self, key: &str) -> Result<Option<i32>, Error> {
+        self.takeover_now(key).await
     }
 
-    fn sweep<'life0, 'async_trait>(&'life0 self) -> PortFuture<'async_trait, u32>
-    where
-        'life0: 'async_trait,
-        Self: 'async_trait,
-    {
-        Box::pin(ready(self.sweep_now()))
+    async fn sweep(&self) -> Result<u32, Error> {
+        self.sweep_now().await
     }
 
     fn dup_key(
@@ -198,5 +262,9 @@ impl Idem for IdemService {
         trade_day: IstDate,
     ) -> [u8; 32] {
         dup_key_of(party_id, commodity_id, qty, premium_paise, trade_day)
+    }
+
+    async fn release_own(&self, pairs: &[(String, i32)]) -> Result<(), Error> {
+        self.release_now(pairs).await
     }
 }

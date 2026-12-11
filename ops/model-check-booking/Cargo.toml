@@ -1,0 +1,16 @@
+# U3.28 (M09+M21) booking_post model. Own workspace: the root workspace ignores a nested manifest
+# that declares `[workspace]`, so the root Cargo.toml and Cargo.lock stay untouched.
+[workspace]
+
+[package]
+name = "model-check-booking"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+stateright = "=0.31.0"
+
+# The model is CPU-bound; tests run it optimised so the plain `cargo test` stays inside the budget.
+[profile.dev]
+opt-level = 3

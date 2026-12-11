@@ -1,0 +1,852 @@
+U2.61 SQL evidence: 2026-12-06T09:26:02Z, commit c6c5d5d
+container: toolaah-test-toolaah-postgres-1 (PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit)
+NOTICE:  database "toolaah_u261_check" does not exist, skipping
+apply 0001_unit_commodity.sql
+apply 0002_party.sql
+apply 0003_trade_stock_alloc.sql
+apply 0004_docs_vaults_templates.sql
+apply 0005_ask.sql
+apply 0006_domain_indexes.sql
+apply 0007_bar_brand.sql
+apply 0010_event_ledger.sql
+apply 0011_msg_claim.sql
+apply 0012_outbox.sql
+apply 0013_setting_metric.sql
+apply 0014_grants_roles.sql
+apply 0015_ledger_indexes.sql
+apply 0020_outbox_holding_lock.sql
+apply 0100_read_views.sql
+apply 0105_v_trade_position.sql
+psql:/tmp/u261-evidence/sql/0110_role_mon.sql:14: NOTICE:  role "toolaah_mon" has already been granted membership in role "pg_monitor" by role "postgres"
+apply 0110_role_mon.sql
+apply 0200_note.sql
+apply 0201_do_number.sql
+apply 0202_party_contact.sql
+apply 0203_outbox_gate.sql
+apply 0204_booking_post.sql
+apply 0205_booking_post_guards.sql
+apply 0206_invoice.sql
+psql:/tmp/u261-evidence/sql/0207_dest_jid_banner.sql:32: NOTICE:  column "dest_class" of relation "outbox" already exists, skipping
+psql:/tmp/u261-evidence/sql/0207_dest_jid_banner.sql:32: NOTICE:  column "created_at" of relation "outbox" already exists, skipping
+apply 0207_dest_jid_banner.sql
+apply 0208_invoice_query_guards.sql
+apply 0209_trade_delivery_closed_short.sql
+apply 0210_carry_settle_ask.sql
+apply 0211_allocation_package_qty.sql
+apply 0212_extra_short_settlement_event.sql
+apply 0213_revert_auto_closed_short.sql
+apply 0214_delivery_net.sql (79 ms server time, owned)
+apply 0214_note_settlement_nullable.sql
+=== checks/00_seed.sql
+ invoice_no |   status   | version |       created_at       
+------------+------------+---------+------------------------
+ INV-1      | RECEIVED   |       1 | 2026-11-01 04:30:00+00
+ INV-2      | CURRENT    |       2 | 2026-11-02 04:30:00+00
+ INV-3      | SUPERSEDED |       3 | 2026-11-03 04:30:00+00
+ INV-4      | CURRENT    |       2 | 2026-11-04 04:30:00+00
+(4 rows)
+
+seed: INV-1 RECEIVED, INV-2 CURRENT, INV-3 SUPERSEDED by INV-4 CURRENT; carry_settle ask Q-001 on SEED-1
+apply 0215_net_ask_event_note.sql (25 ms server time, owned)
+apply 0216_trade_delivery_v_net.sql (6 ms server time, owned)
+apply 0217_delivery_net_alloc_v.sql (7 ms server time, owned)
+apply 0219_toolaah_app_grants.sql
+=== a: migrate time
+PASS a: migrate time 0214_delivery_net + 0215 + 0216 + 0217 = 117 ms (< 2000 ms)
+=== checks/10_fixtures.sql
+fixtures: helpers, member trades with RELEASED peti allocations on DOs 601-606, 701-702, 711, 801-805, 901
+=== checks/b_backfill.sql
+ invoice_no |   status   | version_before | version_after |       created_at       |       issued_at        
+------------+------------+----------------+---------------+------------------------+------------------------
+ INV-1      | RECEIVED   |              1 |             1 | 2026-11-01 04:30:00+00 | 
+ INV-2      | CURRENT    |              2 |             2 | 2026-11-02 04:30:00+00 | 2026-11-02 04:30:00+00
+ INV-3      | SUPERSEDED |              3 |             3 | 2026-11-03 04:30:00+00 | 2026-11-03 04:30:00+00
+ INV-4      | CURRENT    |              2 |             2 | 2026-11-04 04:30:00+00 | 2026-11-04 04:30:00+00
+(4 rows)
+
+ u261_assert 
+-------------
+ 
+(1 row)
+
+psql:/tmp/u261-evidence/checks/b_backfill.sql:11: NOTICE:  PASS b: CURRENT and SUPERSEDED rows have issued_at = created_at (INV-2 CURRENT issued_at=2026-11-02 04:30:00+00, INV-3 SUPERSEDED issued_at=2026-11-03 04:30:00+00, INV-4 CURRENT issued_at=2026-11-04 04:30:00+00)
+ u261_assert 
+-------------
+ 
+(1 row)
+
+psql:/tmp/u261-evidence/checks/b_backfill.sql:16: NOTICE:  PASS b: version unchanged on every backfilled row (INV-1 v1->v1, INV-2 v2->v2, INV-3 v3->v3, INV-4 v2->v2)
+psql:/tmp/u261-evidence/checks/b_backfill.sql:20: NOTICE:  PASS b: RECEIVED row has issued_at NULL (INV-1 RECEIVED)
+ u261_assert 
+-------------
+ 
+(1 row)
+
+psql:/tmp/u261-evidence/checks/b_backfill.sql:24: NOTICE:  PASS b: trg_inv_transition enabled again (pg_trigger.tgenabled = O)
+ u261_assert 
+-------------
+ 
+(1 row)
+
+ u261_assert 
+-------------
+ 
+(1 row)
+
+psql:/tmp/u261-evidence/checks/b_backfill.sql:28: NOTICE:  PASS b: trg_inv_issued_immut exists and is enabled (created after the backfill)
+=== checks/d_allowed.sql
+d: running as toolaah_app
+psql:/tmp/u261-evidence/checks/d_allowed.sql:20: NOTICE:  PASS d: INSERT net DO 601 (AWAIT_FIX, net_e4 1000) -> accepted (as toolaah_app)
+psql:/tmp/u261-evidence/checks/d_allowed.sql:20: NOTICE:  PASS d: INSERT net DO 602 (AWAIT_PICK, net_e4 -2000) -> accepted (as toolaah_app)
+psql:/tmp/u261-evidence/checks/d_allowed.sql:20: NOTICE:  PASS d: INSERT net DO 603 (AWAIT_PICK, net_e4 -2000) -> accepted (as toolaah_app)
+psql:/tmp/u261-evidence/checks/d_allowed.sql:20: NOTICE:  PASS d: INSERT net DO 604 (AWAIT_PICK, net_e4 -2000) -> accepted (as toolaah_app)
+psql:/tmp/u261-evidence/checks/d_allowed.sql:20: NOTICE:  PASS d: INSERT net DO 605 (NET_ZERO, net_e4 0) -> accepted (as toolaah_app)
+ u261_case 
+-----------
+ 
+ 
+ 
+ 
+ 
+ 
+(6 rows)
+
+psql:/tmp/u261-evidence/checks/d_allowed.sql:20: NOTICE:  PASS d: INSERT net DO 606 (AWAIT_PICK, net_e4 -2000) -> accepted (as toolaah_app)
+psql:/tmp/u261-evidence/checks/d_allowed.sql:27: NOTICE:  PASS d: INSERT member M-601-1 (stamped allocation.do_id = net DO) -> accepted (as toolaah_app)
+psql:/tmp/u261-evidence/checks/d_allowed.sql:27: NOTICE:  PASS d: INSERT member M-601-2 (stamped allocation.do_id = net DO) -> accepted (as toolaah_app)
+psql:/tmp/u261-evidence/checks/d_allowed.sql:27: NOTICE:  PASS d: INSERT member M-602-1 (stamped allocation.do_id = net DO) -> accepted (as toolaah_app)
+psql:/tmp/u261-evidence/checks/d_allowed.sql:27: NOTICE:  PASS d: INSERT member M-602-2 (stamped allocation.do_id = net DO) -> accepted (as toolaah_app)
+psql:/tmp/u261-evidence/checks/d_allowed.sql:27: NOTICE:  PASS d: INSERT member M-603-1 (stamped allocation.do_id = net DO) -> accepted (as toolaah_app)
+psql:/tmp/u261-evidence/checks/d_allowed.sql:27: NOTICE:  PASS d: INSERT member M-603-2 (stamped allocation.do_id = net DO) -> accepted (as toolaah_app)
+psql:/tmp/u261-evidence/checks/d_allowed.sql:27: NOTICE:  PASS d: INSERT member M-604-1 (stamped allocation.do_id = net DO) -> accepted (as toolaah_app)
+psql:/tmp/u261-evidence/checks/d_allowed.sql:27: NOTICE:  PASS d: INSERT member M-604-2 (stamped allocation.do_id = net DO) -> accepted (as toolaah_app)
+psql:/tmp/u261-evidence/checks/d_allowed.sql:27: NOTICE:  PASS d: INSERT member M-605-1 (stamped allocation.do_id = net DO) -> accepted (as toolaah_app)
+psql:/tmp/u261-evidence/checks/d_allowed.sql:27: NOTICE:  PASS d: INSERT member M-605-2 (stamped allocation.do_id = net DO) -> accepted (as toolaah_app)
+psql:/tmp/u261-evidence/checks/d_allowed.sql:27: NOTICE:  PASS d: INSERT member M-606-1 (stamped allocation.do_id = net DO) -> accepted (as toolaah_app)
+ u261_case 
+-----------
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+(12 rows)
+
+psql:/tmp/u261-evidence/checks/d_allowed.sql:27: NOTICE:  PASS d: INSERT member M-606-2 (stamped allocation.do_id = net DO) -> accepted (as toolaah_app)
+psql:/tmp/u261-evidence/checks/d_allowed.sql:55: NOTICE:  PASS d: EF>EB with fix_* stamped (DO 601) -> accepted (as toolaah_app)
+psql:/tmp/u261-evidence/checks/d_allowed.sql:55: NOTICE:  PASS d: credit 500 on SP within cap (DO 602) -> accepted (as toolaah_app)
+psql:/tmp/u261-evidence/checks/d_allowed.sql:55: NOTICE:  PASS d: SP>CF (DO 602) -> accepted (as toolaah_app)
+psql:/tmp/u261-evidence/checks/d_allowed.sql:55: NOTICE:  PASS d: credit 1500 on CF up to the cap exactly (DO 602) -> accepted (as toolaah_app)
+psql:/tmp/u261-evidence/checks/d_allowed.sql:55: NOTICE:  PASS d: CF>FU (DO 602) -> accepted (as toolaah_app)
+psql:/tmp/u261-evidence/checks/d_allowed.sql:55: NOTICE:  PASS d: SP>PD (DO 603) -> accepted (as toolaah_app)
+psql:/tmp/u261-evidence/checks/d_allowed.sql:55: NOTICE:  PASS d: PD>ST with fix_* stamped (DO 603) -> accepted (as toolaah_app)
+psql:/tmp/u261-evidence/checks/d_allowed.sql:55: NOTICE:  PASS d: SP>FU (DO 604) -> accepted (as toolaah_app)
+psql:/tmp/u261-evidence/checks/d_allowed.sql:55: NOTICE:  PASS d: status unchanged (DO 606 stays AWAIT_PICK) -> accepted (as toolaah_app)
+psql:/tmp/u261-evidence/checks/d_allowed.sql:55: NOTICE:  PASS d: member trade: non-key column update -> accepted (as toolaah_app)
+psql:/tmp/u261-evidence/checks/d_allowed.sql:55: NOTICE:  PASS d: member trade: key columns set to the same values -> accepted (as toolaah_app)
+psql:/tmp/u261-evidence/checks/d_allowed.sql:55: NOTICE:  PASS d: non-member trade: side update -> accepted (as toolaah_app)
+ u261_case 
+-----------
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+(12 rows)
+
+psql:/tmp/u261-evidence/checks/d_allowed.sql:82: NOTICE:  PASS d: v053 per-trade line INSERT on issued INV-2 (R-2) -> accepted (as toolaah_app)
+psql:/tmp/u261-evidence/checks/d_allowed.sql:82: NOTICE:  PASS d: v053 per-trade line INSERT on unissued INV-1 -> accepted (as toolaah_app)
+psql:/tmp/u261-evidence/checks/d_allowed.sql:82: NOTICE:  PASS d: INSERT invoice INV-5 RECEIVED -> accepted (as toolaah_app)
+psql:/tmp/u261-evidence/checks/d_allowed.sql:82: NOTICE:  PASS d: net line INSERT on unissued INV-5 (DO 601) -> accepted (as toolaah_app)
+psql:/tmp/u261-evidence/checks/d_allowed.sql:82: NOTICE:  PASS d: issue INV-5: one UPDATE sets CURRENT, chain_root_id and issued_at (R-6) -> accepted (as toolaah_app)
+psql:/tmp/u261-evidence/checks/d_allowed.sql:82: NOTICE:  PASS d: link DO 601 net to the INV-5 chain -> accepted (as toolaah_app)
+psql:/tmp/u261-evidence/checks/d_allowed.sql:82: NOTICE:  PASS d: link DO 603 net to the same chain (M7: many nets per chain) -> accepted (as toolaah_app)
+psql:/tmp/u261-evidence/checks/d_allowed.sql:82: NOTICE:  PASS d: second link of DO 601 is a no-op (ON CONFLICT (net_id) DO NOTHING) -> accepted (as toolaah_app)
+psql:/tmp/u261-evidence/checks/d_allowed.sql:82: NOTICE:  PASS d: INSERT INV-6 RECEIVED superseding INV-5 -> accepted (as toolaah_app)
+psql:/tmp/u261-evidence/checks/d_allowed.sql:82: NOTICE:  PASS d: supersede issued INV-5: CURRENT>SUPERSEDED (status, is_current, superseded_by_id, version not frozen) -> accepted (as toolaah_app)
+ u261_case 
+-----------
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+(11 rows)
+
+psql:/tmp/u261-evidence/checks/d_allowed.sql:82: NOTICE:  PASS d: issue INV-6 as the chain's CURRENT -> accepted (as toolaah_app)
+psql:/tmp/u261-evidence/checks/d_allowed.sql:99: NOTICE:  PASS d: INSERT OPEN net_fix ask keyed by net_id (DO 606) -> accepted (as toolaah_app)
+psql:/tmp/u261-evidence/checks/d_allowed.sql:99: NOTICE:  PASS d: one answer while OPEN -> accepted (as toolaah_app)
+psql:/tmp/u261-evidence/checks/d_allowed.sql:99: NOTICE:  PASS d: INSERT OPEN carry_settle ask keyed by net_id (DO 606, the net_fix ask is ANSWERED) -> accepted (as toolaah_app)
+psql:/tmp/u261-evidence/checks/d_allowed.sql:99: NOTICE:  PASS d: INSERT new trade-keyed carry_settle ask (v053) -> accepted (as toolaah_app)
+psql:/tmp/u261-evidence/checks/d_allowed.sql:99: NOTICE:  PASS d: answer the pre-existing trade-keyed carry_settle ask Q-001 (row re-checked) -> accepted (as toolaah_app)
+ u261_case 
+-----------
+ 
+ 
+ 
+ 
+ 
+ 
+(6 rows)
+
+psql:/tmp/u261-evidence/checks/d_allowed.sql:99: NOTICE:  PASS d: one FR-162 event per (net, trade, kind) -> accepted (as toolaah_app)
+ u261_assert 
+-------------
+ 
+(1 row)
+
+psql:/tmp/u261-evidence/checks/d_allowed.sql:105: NOTICE:  PASS d: pre-existing trade-keyed carry_settle ask satisfies the new ask CHECK (ask_net_or_trade_key_check validated; Q-001 payload {"trade_id": 1, "short_qty_e4": 2000})
+ u261_case 
+-----------
+ 
+(1 row)
+
+psql:/tmp/u261-evidence/checks/d_allowed.sql:111: NOTICE:  PASS d: one ISSUED NET_SHORT note for DO 606 (owner) -> accepted (as postgres)
+ u261_case 
+-----------
+ 
+(1 row)
+
+psql:/tmp/u261-evidence/checks/d_allowed.sql:114: NOTICE:  PASS d: legacy CN note with no net columns (A21, owner) -> accepted (as postgres)
+ u261_assert 
+-------------
+ 
+(1 row)
+
+psql:/tmp/u261-evidence/checks/d_allowed.sql:123: NOTICE:  PASS d: handover nets + members committed: trg_dn_sums and v048 T2 passed at COMMIT (601 EXTRA_BILLED, 602 FULFILLED, 603 SETTLED, 604 FULFILLED, 605 NET_ZERO, 606 AWAIT_PICK)
+=== checks/c_attacks.sql
+c: running as toolaah_app
+psql:/tmp/u261-evidence/checks/c_attacks.sql:28: NOTICE:  PASS c: setup: net DO 711 silver AWAIT_PICK -> accepted (as toolaah_app)
+psql:/tmp/u261-evidence/checks/c_attacks.sql:28: NOTICE:  PASS c: setup: net DO 710 gold AWAIT_PICK -> accepted (as toolaah_app)
+psql:/tmp/u261-evidence/checks/c_attacks.sql:28: NOTICE:  PASS c: setup: net DO 712 AWAIT_FIX -> accepted (as toolaah_app)
+psql:/tmp/u261-evidence/checks/c_attacks.sql:28: NOTICE:  PASS c: setup: net DO 713 AWAIT_PICK -> accepted (as toolaah_app)
+psql:/tmp/u261-evidence/checks/c_attacks.sql:28: NOTICE:  PASS c: setup: DO 713 SP>PD -> accepted (as toolaah_app)
+ u261_case 
+-----------
+ 
+ 
+ 
+ 
+ 
+(5 rows)
+
+psql:/tmp/u261-evidence/checks/c_attacks.sql:34: NOTICE:  PASS c: UPDATE delivery_net_trade -> SQLSTATE 42501 "permission denied for table delivery_net_trade" (as toolaah_app)
+psql:/tmp/u261-evidence/checks/c_attacks.sql:34: NOTICE:  PASS c: UPDATE delivery_net_credit -> SQLSTATE 42501 "permission denied for table delivery_net_credit" (as toolaah_app)
+psql:/tmp/u261-evidence/checks/c_attacks.sql:34: NOTICE:  PASS c: UPDATE delivery_net_invoice -> SQLSTATE 42501 "permission denied for table delivery_net_invoice" (as toolaah_app)
+psql:/tmp/u261-evidence/checks/c_attacks.sql:34: NOTICE:  PASS c: DELETE delivery_net_trade -> SQLSTATE 42501 "permission denied for table delivery_net_trade" (as toolaah_app)
+psql:/tmp/u261-evidence/checks/c_attacks.sql:34: NOTICE:  PASS c: DELETE delivery_net_credit -> SQLSTATE 42501 "permission denied for table delivery_net_credit" (as toolaah_app)
+psql:/tmp/u261-evidence/checks/c_attacks.sql:34: NOTICE:  PASS c: DELETE delivery_net_invoice -> SQLSTATE 42501 "permission denied for table delivery_net_invoice" (as toolaah_app)
+psql:/tmp/u261-evidence/checks/c_attacks.sql:34: NOTICE:  PASS c: TRUNCATE delivery_net_trade -> SQLSTATE 42501 "permission denied for table delivery_net_trade" (as toolaah_app)
+psql:/tmp/u261-evidence/checks/c_attacks.sql:34: NOTICE:  PASS c: TRUNCATE delivery_net_credit -> SQLSTATE 42501 "permission denied for table delivery_net_credit" (as toolaah_app)
+psql:/tmp/u261-evidence/checks/c_attacks.sql:34: NOTICE:  PASS c: TRUNCATE delivery_net_invoice -> SQLSTATE 42501 "permission denied for table delivery_net_invoice" (as toolaah_app)
+ u261_case 
+-----------
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+(9 rows)
+
+ u261_case 
+-----------
+ 
+(1 row)
+
+psql:/tmp/u261-evidence/checks/c_attacks.sql:35: NOTICE:  PASS c: DELETE delivery_net -> SQLSTATE 42501 "permission denied for table delivery_net" (as toolaah_app)
+psql:/tmp/u261-evidence/checks/c_attacks.sql:36: NOTICE:  PASS c: TRUNCATE delivery_net -> SQLSTATE 42501 "permission denied for table delivery_net" (as toolaah_app)
+ u261_case 
+-----------
+ 
+(1 row)
+
+psql:/tmp/u261-evidence/checks/c_attacks.sql:45: NOTICE:  PASS c: INSERT net as FULFILLED -> SQLSTATE P0001 "toolaah:net_immut" (as toolaah_app)
+psql:/tmp/u261-evidence/checks/c_attacks.sql:45: NOTICE:  PASS c: INSERT net as SETTLED -> SQLSTATE P0001 "toolaah:net_immut" (as toolaah_app)
+psql:/tmp/u261-evidence/checks/c_attacks.sql:45: NOTICE:  PASS c: INSERT net as EXTRA_BILLED with fix_* -> SQLSTATE P0001 "toolaah:net_immut" (as toolaah_app)
+psql:/tmp/u261-evidence/checks/c_attacks.sql:45: NOTICE:  PASS c: INSERT AWAIT_FIX net with fix_rate_p -> SQLSTATE P0001 "toolaah:net_immut" (as toolaah_app)
+psql:/tmp/u261-evidence/checks/c_attacks.sql:45: NOTICE:  PASS c: INSERT short net as AWAIT_FIX (status not by sign) -> SQLSTATE P0001 "toolaah:net_immut" (as toolaah_app)
+ u261_case 
+-----------
+ 
+ 
+ 
+ 
+ 
+(5 rows)
+
+psql:/tmp/u261-evidence/checks/c_attacks.sql:51: NOTICE:  PASS c: control: stamped sell silver member M-711-1 into DO 711 (A20) -> accepted (as toolaah_app)
+ u261_case 
+-----------
+ 
+(1 row)
+
+psql:/tmp/u261-evidence/checks/c_attacks.sql:63: NOTICE:  PASS c: member INSERT in a later xid (DO 606 committed by check d) -> SQLSTATE P0001 "toolaah:net_immut" (as toolaah_app)
+psql:/tmp/u261-evidence/checks/c_attacks.sql:63: NOTICE:  PASS c: member INSERT of a buy trade -> SQLSTATE P0001 "toolaah:net_immut" (as toolaah_app)
+psql:/tmp/u261-evidence/checks/c_attacks.sql:63: NOTICE:  PASS c: member INSERT of a gold trade (allocation.package_qty IS NULL) -> SQLSTATE P0001 "toolaah:net_immut" (as toolaah_app)
+psql:/tmp/u261-evidence/checks/c_attacks.sql:63: NOTICE:  PASS c: member INSERT of another party's trade -> SQLSTATE P0001 "toolaah:net_immut" (as toolaah_app)
+psql:/tmp/u261-evidence/checks/c_attacks.sql:63: NOTICE:  PASS c: member INSERT of another commodity's trade -> SQLSTATE P0001 "toolaah:net_immut" (as toolaah_app)
+psql:/tmp/u261-evidence/checks/c_attacks.sql:63: NOTICE:  PASS c: member INSERT of a trade released under another DO -> SQLSTATE P0001 "toolaah:net_immut" (as toolaah_app)
+psql:/tmp/u261-evidence/checks/c_attacks.sql:63: NOTICE:  PASS c: member INSERT of a void trade -> SQLSTATE P0001 "toolaah:net_immut" (as toolaah_app)
+psql:/tmp/u261-evidence/checks/c_attacks.sql:63: NOTICE:  PASS c: member INSERT with no allocation.do_id stamp (A20 negative) -> SQLSTATE P0001 "toolaah:net_immut" (as toolaah_app)
+ u261_case 
+-----------
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+(8 rows)
+
+psql:/tmp/u261-evidence/checks/c_attacks.sql:70: NOTICE:  PASS c: UPDATE member trade side -> SQLSTATE P0001 "toolaah:net_immut" (as toolaah_app)
+psql:/tmp/u261-evidence/checks/c_attacks.sql:70: NOTICE:  PASS c: UPDATE member trade counterparty_id -> SQLSTATE P0001 "toolaah:net_immut" (as toolaah_app)
+ u261_case 
+-----------
+ 
+ 
+ 
+(3 rows)
+
+psql:/tmp/u261-evidence/checks/c_attacks.sql:70: NOTICE:  PASS c: UPDATE member trade commodity_id -> SQLSTATE P0001 "toolaah:net_immut" (as toolaah_app)
+ u261_case 
+-----------
+ 
+(1 row)
+
+psql:/tmp/u261-evidence/checks/c_attacks.sql:75: NOTICE:  PASS c: INSERT net with side buy -> SQLSTATE 23514 "new row for relation "delivery_net" violates check constraint "delivery_net_side_check"" (as toolaah_app)
+psql:/tmp/u261-evidence/checks/c_attacks.sql:76: NOTICE:  PASS c: UPDATE net side to buy -> SQLSTATE 42501 "permission denied for table delivery_net" (as toolaah_app)
+ u261_case 
+-----------
+ 
+(1 row)
+
+ u261_case 
+-----------
+ 
+(1 row)
+
+psql:/tmp/u261-evidence/checks/c_attacks.sql:81: NOTICE:  PASS c: second net on the key of DO 606 -> SQLSTATE 23505 "duplicate key value violates unique constraint "delivery_net_do_party_side_commodity_key"" (as toolaah_app)
+psql:/tmp/u261-evidence/checks/c_attacks.sql:93: NOTICE:  PASS c: backward EB>EF (DO 601) -> SQLSTATE P0001 "toolaah:net_immut" (as toolaah_app)
+psql:/tmp/u261-evidence/checks/c_attacks.sql:93: NOTICE:  PASS c: backward FU>SP (DO 604) -> SQLSTATE P0001 "toolaah:net_immut" (as toolaah_app)
+psql:/tmp/u261-evidence/checks/c_attacks.sql:93: NOTICE:  PASS c: backward ST>PD (DO 603) -> SQLSTATE P0001 "toolaah:net_immut" (as toolaah_app)
+psql:/tmp/u261-evidence/checks/c_attacks.sql:93: NOTICE:  PASS c: skipped SP>ST (DO 606) -> SQLSTATE P0001 "toolaah:net_immut" (as toolaah_app)
+psql:/tmp/u261-evidence/checks/c_attacks.sql:93: NOTICE:  PASS c: skipped EF>FU (DO 712) -> SQLSTATE P0001 "toolaah:net_immut" (as toolaah_app)
+psql:/tmp/u261-evidence/checks/c_attacks.sql:93: NOTICE:  PASS c: sign change SP>EB (DO 606) -> SQLSTATE P0001 "toolaah:net_immut" (as toolaah_app)
+psql:/tmp/u261-evidence/checks/c_attacks.sql:93: NOTICE:  PASS c: PD>FU (DO 713) -> SQLSTATE P0001 "toolaah:net_immut" (as toolaah_app)
+ u261_case 
+-----------
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+(8 rows)
+
+psql:/tmp/u261-evidence/checks/c_attacks.sql:93: NOTICE:  PASS c: NET_ZERO>FU (DO 605) -> SQLSTATE P0001 "toolaah:net_immut" (as toolaah_app)
+psql:/tmp/u261-evidence/checks/c_attacks.sql:97: NOTICE:  PASS c: app UPDATE net do_id -> SQLSTATE 42501 "permission denied for table delivery_net" (as toolaah_app)
+psql:/tmp/u261-evidence/checks/c_attacks.sql:97: NOTICE:  PASS c: app UPDATE net party_id -> SQLSTATE 42501 "permission denied for table delivery_net" (as toolaah_app)
+psql:/tmp/u261-evidence/checks/c_attacks.sql:97: NOTICE:  PASS c: app UPDATE net commodity_id -> SQLSTATE 42501 "permission denied for table delivery_net" (as toolaah_app)
+psql:/tmp/u261-evidence/checks/c_attacks.sql:97: NOTICE:  PASS c: app UPDATE net net_e4 -> SQLSTATE 42501 "permission denied for table delivery_net" (as toolaah_app)
+psql:/tmp/u261-evidence/checks/c_attacks.sql:97: NOTICE:  PASS c: app UPDATE net petis -> SQLSTATE 42501 "permission denied for table delivery_net" (as toolaah_app)
+psql:/tmp/u261-evidence/checks/c_attacks.sql:97: NOTICE:  PASS c: app UPDATE net w_e4 -> SQLSTATE 42501 "permission denied for table delivery_net" (as toolaah_app)
+psql:/tmp/u261-evidence/checks/c_attacks.sql:97: NOTICE:  PASS c: app UPDATE net created_xid -> SQLSTATE 42501 "permission denied for table delivery_net" (as toolaah_app)
+ u261_case 
+-----------
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+(7 rows)
+
+psql:/tmp/u261-evidence/checks/c_attacks.sql:106: NOTICE:  PASS c: rewrite fix_rate_p on EXTRA_BILLED (DO 601) -> SQLSTATE P0001 "toolaah:net_immut" (as toolaah_app)
+psql:/tmp/u261-evidence/checks/c_attacks.sql:106: NOTICE:  PASS c: clear fix_mcx_p on SETTLED (DO 603) -> SQLSTATE P0001 "toolaah:net_immut" (as toolaah_app)
+psql:/tmp/u261-evidence/checks/c_attacks.sql:106: NOTICE:  PASS c: fix_* on SP>CF (DO 606) -> SQLSTATE P0001 "toolaah:net_immut" (as toolaah_app)
+psql:/tmp/u261-evidence/checks/c_attacks.sql:106: NOTICE:  PASS c: fix_* with status unchanged (DO 606) -> SQLSTATE P0001 "toolaah:net_immut" (as toolaah_app)
+psql:/tmp/u261-evidence/checks/c_attacks.sql:106: NOTICE:  PASS c: fix_* on EF with status unchanged (DO 712) -> SQLSTATE P0001 "toolaah:net_immut" (as toolaah_app)
+ u261_case 
+-----------
+ 
+ 
+ 
+ 
+ 
+(5 rows)
+
+ u261_case 
+-----------
+ 
+(1 row)
+
+psql:/tmp/u261-evidence/checks/c_attacks.sql:109: NOTICE:  PASS c: un-stamp closed_short_at (X-stamped) -> SQLSTATE P0001 "trg_trade_closed_short_immut: closed_short_at and short_closed_qty are set once (trade 154)" (as toolaah_app)
+ u261_case 
+-----------
+ 
+(1 row)
+
+psql:/tmp/u261-evidence/checks/c_attacks.sql:114: NOTICE:  PASS c: INSERT net with net_e4 = 1e9 + 1 -> SQLSTATE 23514 "new row for relation "delivery_net" violates check constraint "delivery_net_net_e4_check"" (as toolaah_app)
+psql:/tmp/u261-evidence/checks/c_attacks.sql:118: NOTICE:  PASS c: EF>EB with fix_rate_p = 0 -> SQLSTATE 23514 "new row for relation "delivery_net" violates check constraint "delivery_net_fix_rate_p_check"" (as toolaah_app)
+psql:/tmp/u261-evidence/checks/c_attacks.sql:118: NOTICE:  PASS c: EF>EB with fix_rate_p = -1 -> SQLSTATE 23514 "new row for relation "delivery_net" violates check constraint "delivery_net_fix_rate_p_check"" (as toolaah_app)
+ u261_case 
+-----------
+ 
+ 
+ 
+(3 rows)
+
+psql:/tmp/u261-evidence/checks/c_attacks.sql:118: NOTICE:  PASS c: EF>EB with fix_rate_p = 1000000001 -> SQLSTATE 23514 "new row for relation "delivery_net" violates check constraint "delivery_net_fix_rate_p_check"" (as toolaah_app)
+ u261_case 
+-----------
+ 
+(1 row)
+
+psql:/tmp/u261-evidence/checks/c_attacks.sql:124: NOTICE:  PASS c: second ISSUED note for DO 606 (owner) -> SQLSTATE 23505 "duplicate key value violates unique constraint "ux_note_net_issued"" (as postgres)
+psql:/tmp/u261-evidence/checks/c_attacks.sql:127: NOTICE:  PASS c: note with net_id and no net_kind (owner) -> SQLSTATE 23514 "new row for relation "note" violates check constraint "note_net_kind_pair_check"" (as postgres)
+ u261_case 
+-----------
+ 
+(1 row)
+
+ u261_case 
+-----------
+ 
+(1 row)
+
+psql:/tmp/u261-evidence/checks/c_attacks.sql:130: NOTICE:  PASS c: note with an unknown net_kind (owner) -> SQLSTATE 23514 "new row for relation "note" violates check constraint "note_net_kind_check"" (as postgres)
+ u261_case 
+-----------
+ 
+(1 row)
+
+psql:/tmp/u261-evidence/checks/c_attacks.sql:136: NOTICE:  PASS c: second net line for DO 601 (on unissued INV-1) -> SQLSTATE 23505 "duplicate key value violates unique constraint "ux_inv_line_net"" (as toolaah_app)
+ u261_case 
+-----------
+ 
+(1 row)
+
+psql:/tmp/u261-evidence/checks/c_attacks.sql:141: NOTICE:  PASS c: net line INSERT on issued INV-2 -> SQLSTATE P0001 "toolaah:invoice_issued" (as toolaah_app)
+ u261_case 
+-----------
+ 
+(1 row)
+
+psql:/tmp/u261-evidence/checks/c_attacks.sql:144: NOTICE:  PASS c: net line INSERT on SUPERSEDED (issued) INV-3 -> SQLSTATE P0001 "toolaah:invoice_issued" (as toolaah_app)
+psql:/tmp/u261-evidence/checks/c_attacks.sql:150: NOTICE:  PASS c: app UPDATE line on issued INV-2 -> SQLSTATE 42501 "permission denied for table invoice_line" (as toolaah_app)
+psql:/tmp/u261-evidence/checks/c_attacks.sql:150: NOTICE:  PASS c: app DELETE line on issued INV-2 -> SQLSTATE 42501 "permission denied for table invoice_line" (as toolaah_app)
+ u261_case 
+-----------
+ 
+ 
+ 
+ 
+(4 rows)
+
+psql:/tmp/u261-evidence/checks/c_attacks.sql:150: NOTICE:  PASS c: app UPDATE line on unissued INV-1 -> SQLSTATE 42501 "permission denied for table invoice_line" (as toolaah_app)
+psql:/tmp/u261-evidence/checks/c_attacks.sql:150: NOTICE:  PASS c: app TRUNCATE invoice_line -> SQLSTATE 42501 "permission denied for table invoice_line" (as toolaah_app)
+psql:/tmp/u261-evidence/checks/c_attacks.sql:157: NOTICE:  PASS c: owner UPDATE line on issued INV-2 (OLD issued) -> SQLSTATE P0001 "toolaah:invoice_issued" (as postgres)
+psql:/tmp/u261-evidence/checks/c_attacks.sql:157: NOTICE:  PASS c: owner DELETE line on issued INV-2 -> SQLSTATE P0001 "toolaah:invoice_issued" (as postgres)
+psql:/tmp/u261-evidence/checks/c_attacks.sql:157: NOTICE:  PASS c: owner moves a line from unissued INV-1 into issued INV-2 (NEW issued) -> SQLSTATE P0001 "toolaah:invoice_issued" (as postgres)
+psql:/tmp/u261-evidence/checks/c_attacks.sql:157: NOTICE:  PASS c: owner moves the net line out of issued INV-5 -> SQLSTATE P0001 "toolaah:invoice_issued" (as postgres)
+ u261_case 
+-----------
+ 
+ 
+ 
+ 
+(4 rows)
+
+ u261_case 
+-----------
+ 
+(1 row)
+
+psql:/tmp/u261-evidence/checks/c_attacks.sql:160: NOTICE:  PASS c: control: owner UPDATE line on unissued INV-1 passes trg_inv_line_guard_ud -> accepted (as postgres)
+psql:/tmp/u261-evidence/checks/c_attacks.sql:163: NOTICE:  PASS c: owner edits payload of issued INV-2 (trg_inv_issued_immut) -> SQLSTATE P0001 "toolaah:invoice_issued" (as postgres)
+ u261_case 
+-----------
+ 
+(1 row)
+
+psql:/tmp/u261-evidence/checks/c_attacks.sql:173: NOTICE:  PASS c: edit issued INV-2 issued_at -> SQLSTATE P0001 "toolaah:invoice_issued" (as toolaah_app)
+psql:/tmp/u261-evidence/checks/c_attacks.sql:173: NOTICE:  PASS c: edit issued INV-2 issued_at (clear) -> SQLSTATE P0001 "toolaah:invoice_issued" (as toolaah_app)
+psql:/tmp/u261-evidence/checks/c_attacks.sql:173: NOTICE:  PASS c: edit issued INV-2 invoice_no -> SQLSTATE P0001 "toolaah:invoice_issued" (as toolaah_app)
+psql:/tmp/u261-evidence/checks/c_attacks.sql:173: NOTICE:  PASS c: edit issued INV-2 fy -> SQLSTATE P0001 "toolaah:invoice_issued" (as toolaah_app)
+psql:/tmp/u261-evidence/checks/c_attacks.sql:173: NOTICE:  PASS c: edit issued INV-2 issuer_id -> SQLSTATE P0001 "toolaah:invoice_issued" (as toolaah_app)
+psql:/tmp/u261-evidence/checks/c_attacks.sql:173: NOTICE:  PASS c: edit issued INV-2 document_date -> SQLSTATE P0001 "toolaah:invoice_issued" (as toolaah_app)
+psql:/tmp/u261-evidence/checks/c_attacks.sql:173: NOTICE:  PASS c: edit issued INV-2 party_id -> SQLSTATE P0001 "toolaah:invoice_issued" (as toolaah_app)
+psql:/tmp/u261-evidence/checks/c_attacks.sql:173: NOTICE:  PASS c: edit issued INV-2 do_id -> SQLSTATE P0001 "toolaah:invoice_issued" (as toolaah_app)
+psql:/tmp/u261-evidence/checks/c_attacks.sql:173: NOTICE:  PASS c: edit issued INV-2 booking_id -> SQLSTATE P0001 "toolaah:invoice_issued" (as toolaah_app)
+psql:/tmp/u261-evidence/checks/c_attacks.sql:173: NOTICE:  PASS c: edit issued INV-2 payload -> SQLSTATE P0001 "toolaah:invoice_issued" (as toolaah_app)
+ u261_case 
+-----------
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+(11 rows)
+
+psql:/tmp/u261-evidence/checks/c_attacks.sql:173: NOTICE:  PASS c: edit issued INV-2 chain_root_id -> SQLSTATE P0001 "toolaah:invoice_issued" (as toolaah_app)
+psql:/tmp/u261-evidence/checks/c_attacks.sql:175: NOTICE:  PASS c: edit payload of SUPERSEDED (issued) INV-3 -> SQLSTATE P0001 "toolaah:invoice_issued" (as toolaah_app)
+ u261_case 
+-----------
+ 
+(1 row)
+
+psql:/tmp/u261-evidence/checks/c_attacks.sql:180: NOTICE:  PASS c: second FR-162 event for (DO 602, M-602-1, SHORT_CARRY_FWD) -> SQLSTATE 23505 "duplicate key value violates unique constraint "ux_event_net"" (as toolaah_app)
+ u261_case 
+-----------
+ 
+(1 row)
+
+ u261_case 
+-----------
+ 
+(1 row)
+
+psql:/tmp/u261-evidence/checks/c_attacks.sql:183: NOTICE:  PASS c: second OPEN net ask for DO 606 (carry_settle Q-N2 is OPEN) -> SQLSTATE 23505 "duplicate key value violates unique constraint "ux_ask_open_net"" (as toolaah_app)
+psql:/tmp/u261-evidence/checks/c_attacks.sql:188: NOTICE:  PASS c: net ask keyed by both net_id and trade_id -> SQLSTATE 23514 "new row for relation "ask" violates check constraint "ask_net_or_trade_key_check"" (as toolaah_app)
+psql:/tmp/u261-evidence/checks/c_attacks.sql:188: NOTICE:  PASS c: net ask keyed by neither -> SQLSTATE 23514 "new row for relation "ask" violates check constraint "ask_net_or_trade_key_check"" (as toolaah_app)
+psql:/tmp/u261-evidence/checks/c_attacks.sql:188: NOTICE:  PASS c: carry_settle ask keyed by both -> SQLSTATE 23514 "new row for relation "ask" violates check constraint "ask_net_or_trade_key_check"" (as toolaah_app)
+ u261_case 
+-----------
+ 
+ 
+ 
+(3 rows)
+
+ u261_case 
+-----------
+ 
+(1 row)
+
+psql:/tmp/u261-evidence/checks/c_attacks.sql:191: NOTICE:  PASS c: ask kind outside the 0210 list + net_fix -> SQLSTATE 23514 "new row for relation "ask" violates check constraint "ask_kind_check"" (as toolaah_app)
+ u261_case 
+-----------
+ 
+(1 row)
+
+psql:/tmp/u261-evidence/checks/c_attacks.sql:196: NOTICE:  PASS c: over-credit: 2001 on DO 606 (cap 2000) -> SQLSTATE P0001 "toolaah:net_immut" (as toolaah_app)
+psql:/tmp/u261-evidence/checks/c_attacks.sql:201: NOTICE:  PASS c: credit on PRICE_DIFF_AWAIT_FIX (DO 713) -> SQLSTATE P0001 "toolaah:net_immut" (as toolaah_app)
+psql:/tmp/u261-evidence/checks/c_attacks.sql:201: NOTICE:  PASS c: credit on SETTLED (DO 603) -> SQLSTATE P0001 "toolaah:net_immut" (as toolaah_app)
+psql:/tmp/u261-evidence/checks/c_attacks.sql:201: NOTICE:  PASS c: credit on FULFILLED (DO 604) -> SQLSTATE P0001 "toolaah:net_immut" (as toolaah_app)
+psql:/tmp/u261-evidence/checks/c_attacks.sql:201: NOTICE:  PASS c: credit on FULFILLED after CARRIED (DO 602) -> SQLSTATE P0001 "toolaah:net_immut" (as toolaah_app)
+psql:/tmp/u261-evidence/checks/c_attacks.sql:201: NOTICE:  PASS c: credit on AWAIT_FIX (DO 712) -> SQLSTATE P0001 "toolaah:net_immut" (as toolaah_app)
+psql:/tmp/u261-evidence/checks/c_attacks.sql:201: NOTICE:  PASS c: credit on NET_ZERO (DO 605) -> SQLSTATE P0001 "toolaah:net_immut" (as toolaah_app)
+ u261_case 
+-----------
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+(7 rows)
+
+psql:/tmp/u261-evidence/checks/c_attacks.sql:201: NOTICE:  PASS c: credit on EXTRA_BILLED (DO 601) -> SQLSTATE P0001 "toolaah:net_immut" (as toolaah_app)
+psql:/tmp/u261-evidence/checks/c_attacks.sql:204: NOTICE:  PASS c: non-member credit on DO 606 -> SQLSTATE 23503 "insert or update on table "delivery_net_credit" violates foreign key constraint "delivery_net_credit_net_id_trade_id_fkey"" (as toolaah_app)
+ u261_case 
+-----------
+ 
+(1 row)
+
+psql:/tmp/u261-evidence/checks/c_attacks.sql:208: NOTICE:  PASS c: setup: an EXPIRED ask with no answer -> accepted (as toolaah_app)
+ u261_case 
+-----------
+ 
+(1 row)
+
+psql:/tmp/u261-evidence/checks/c_attacks.sql:213: NOTICE:  PASS c: overwrite the answer of ANSWERED Q-N1 -> SQLSTATE P0001 "toolaah:ask_answer_once" (as toolaah_app)
+psql:/tmp/u261-evidence/checks/c_attacks.sql:213: NOTICE:  PASS c: clear the answer of ANSWERED Q-N1 -> SQLSTATE P0001 "toolaah:ask_answer_once" (as toolaah_app)
+psql:/tmp/u261-evidence/checks/c_attacks.sql:213: NOTICE:  PASS c: answer an EXPIRED ask -> SQLSTATE P0001 "toolaah:ask_answer_once" (as toolaah_app)
+ u261_case 
+-----------
+ 
+ 
+ 
+(3 rows)
+
+psql:/tmp/u261-evidence/checks/c_attacks.sql:222: NOTICE:  PASS c: ALTER TABLE delivery_net DISABLE TRIGGER trg_dn_transition -> SQLSTATE 42501 "must be owner of table delivery_net" (as toolaah_app)
+psql:/tmp/u261-evidence/checks/c_attacks.sql:222: NOTICE:  PASS c: ALTER TABLE delivery_net DROP CONSTRAINT delivery_net_side_check -> SQLSTATE 42501 "must be owner of table delivery_net" (as toolaah_app)
+psql:/tmp/u261-evidence/checks/c_attacks.sql:222: NOTICE:  PASS c: ALTER TABLE invoice_line DISABLE TRIGGER trg_inv_line_net_ins -> SQLSTATE 42501 "must be owner of table invoice_line" (as toolaah_app)
+psql:/tmp/u261-evidence/checks/c_attacks.sql:222: NOTICE:  PASS c: ALTER TABLE invoice DISABLE TRIGGER trg_inv_issued_immut -> SQLSTATE 42501 "must be owner of table invoice" (as toolaah_app)
+ u261_case 
+-----------
+ 
+ 
+ 
+ 
+ 
+(5 rows)
+
+psql:/tmp/u261-evidence/checks/c_attacks.sql:222: NOTICE:  PASS c: SET session_replication_role = replica -> SQLSTATE 42501 "permission denied to set parameter "session_replication_role"" (as toolaah_app)
+psql:/tmp/u261-evidence/checks/c_attacks.sql:228: NOTICE:  PASS c: owner UPDATE delivery_net_trade (trg_net_immut) -> SQLSTATE P0001 "toolaah:net_immut" (as postgres)
+psql:/tmp/u261-evidence/checks/c_attacks.sql:228: NOTICE:  PASS c: owner DELETE delivery_net_trade (trg_net_immut) -> SQLSTATE P0001 "toolaah:net_immut" (as postgres)
+psql:/tmp/u261-evidence/checks/c_attacks.sql:228: NOTICE:  PASS c: owner UPDATE delivery_net_credit (trg_net_immut) -> SQLSTATE P0001 "toolaah:net_immut" (as postgres)
+psql:/tmp/u261-evidence/checks/c_attacks.sql:228: NOTICE:  PASS c: owner DELETE delivery_net_credit (trg_net_immut) -> SQLSTATE P0001 "toolaah:net_immut" (as postgres)
+psql:/tmp/u261-evidence/checks/c_attacks.sql:228: NOTICE:  PASS c: owner UPDATE delivery_net_invoice (trg_net_immut) -> SQLSTATE P0001 "toolaah:net_immut" (as postgres)
+psql:/tmp/u261-evidence/checks/c_attacks.sql:228: NOTICE:  PASS c: owner DELETE delivery_net_invoice (trg_net_immut) -> SQLSTATE P0001 "toolaah:net_immut" (as postgres)
+ u261_case 
+-----------
+ 
+ 
+ 
+ 
+ 
+ 
+(6 rows)
+
+ u261_case 
+-----------
+ 
+(1 row)
+
+psql:/tmp/u261-evidence/checks/c_attacks.sql:229: NOTICE:  PASS c: owner DELETE delivery_net (trg_net_immut) -> SQLSTATE P0001 "toolaah:net_immut" (as postgres)
+psql:/tmp/u261-evidence/checks/c_attacks.sql:234: NOTICE:  PASS c: owner UPDATE net do_id (trg_dn_transition) -> SQLSTATE P0001 "toolaah:net_immut" (as postgres)
+psql:/tmp/u261-evidence/checks/c_attacks.sql:234: NOTICE:  PASS c: owner UPDATE net party_id (trg_dn_transition) -> SQLSTATE P0001 "toolaah:net_immut" (as postgres)
+psql:/tmp/u261-evidence/checks/c_attacks.sql:234: NOTICE:  PASS c: owner UPDATE net side (trg_dn_transition) -> SQLSTATE P0001 "toolaah:net_immut" (as postgres)
+psql:/tmp/u261-evidence/checks/c_attacks.sql:234: NOTICE:  PASS c: owner UPDATE net commodity_id (trg_dn_transition) -> SQLSTATE P0001 "toolaah:net_immut" (as postgres)
+psql:/tmp/u261-evidence/checks/c_attacks.sql:234: NOTICE:  PASS c: owner UPDATE net net_e4 (trg_dn_transition) -> SQLSTATE P0001 "toolaah:net_immut" (as postgres)
+psql:/tmp/u261-evidence/checks/c_attacks.sql:234: NOTICE:  PASS c: owner UPDATE net petis (trg_dn_transition) -> SQLSTATE P0001 "toolaah:net_immut" (as postgres)
+psql:/tmp/u261-evidence/checks/c_attacks.sql:234: NOTICE:  PASS c: owner UPDATE net w_e4 (trg_dn_transition) -> SQLSTATE P0001 "toolaah:net_immut" (as postgres)
+psql:/tmp/u261-evidence/checks/c_attacks.sql:234: NOTICE:  PASS c: owner UPDATE net created_xid (trg_dn_transition) -> SQLSTATE P0001 "toolaah:net_immut" (as postgres)
+ u261_case 
+-----------
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+(8 rows)
+
+c: rolled back, nothing kept
+=== checks/c_commit.sql
+psql:/tmp/u261-evidence/checks/c_commit.sql:19: ERROR:  toolaah:net_sums
+psql:/tmp/u261-evidence/checks/c_commit.sql:21: NOTICE:  PASS c: net with 0 members -> SQLSTATE P0001 "toolaah:net_sums" at COMMIT
+ u261_expect 
+-------------
+ 
+(1 row)
+
+psql:/tmp/u261-evidence/checks/c_commit.sql:34: ERROR:  toolaah:net_sums
+ u261_expect 
+-------------
+ 
+(1 row)
+
+psql:/tmp/u261-evidence/checks/c_commit.sql:36: NOTICE:  PASS c: net with K = 129 members -> SQLSTATE P0001 "toolaah:net_sums" at COMMIT
+psql:/tmp/u261-evidence/checks/c_commit.sql:49: ERROR:  toolaah:net_sums
+ u261_expect 
+-------------
+ 
+(1 row)
+
+psql:/tmp/u261-evidence/checks/c_commit.sql:51: NOTICE:  PASS c: wrong w (member sum 500000, net 600000) -> SQLSTATE P0001 "toolaah:net_sums" at COMMIT
+psql:/tmp/u261-evidence/checks/c_commit.sql:64: ERROR:  toolaah:net_sums
+ u261_expect 
+-------------
+ 
+(1 row)
+
+psql:/tmp/u261-evidence/checks/c_commit.sql:66: NOTICE:  PASS c: wrong petis (member sum 2, net 3) -> SQLSTATE P0001 "toolaah:net_sums" at COMMIT
+psql:/tmp/u261-evidence/checks/c_commit.sql:79: ERROR:  toolaah:net_sums
+psql:/tmp/u261-evidence/checks/c_commit.sql:81: NOTICE:  PASS c: wrong d (member sum -1500, net_e4 -2000) -> SQLSTATE P0001 "toolaah:net_sums" at COMMIT
+ u261_expect 
+-------------
+ 
+(1 row)
+
+ u261_assert 
+-------------
+ 
+(1 row)
+
+psql:/tmp/u261-evidence/checks/c_commit.sql:84: NOTICE:  PASS c: no net left behind by the failed COMMITs (DO 701 and 702 have no net)
+psql:/tmp/u261-evidence/checks/c_commit.sql:97: NOTICE:  PASS c: control: K = 128 members commits (128 members on DO 701)
+ u261_assert 
+-------------
+ 
+(1 row)
+
+=== c: two concurrent credits
+NOTICE:  PASS c: concurrent credit 1000 while 1500 is in flight on DO 606 (cap 2000) -> SQLSTATE P0001 "toolaah:net_immut" (as toolaah_app)
+NOTICE:  PASS c: concurrent credits: B waited for A's net row lock, total credit stays within the cap (B waited 2285 ms; DO 606 credit total 1500)
+=== checks/ef_a11_role.sql
+ lines_total | lines_unkeyed 
+-------------+---------------
+           3 |             0
+(1 row)
+
+ u261_assert 
+-------------
+ 
+(1 row)
+
+psql:/tmp/u261-evidence/checks/ef_a11_role.sql:14: NOTICE:  PASS e: A11: invoice_line rows with trade_id and net_id both NULL = 0 (0 of 3 rows, read as toolaah_app)
+   rolname   | rolsuper | rolbypassrls | refuse_start 
+-------------+----------+--------------+--------------
+ toolaah_app | f        | f            | f
+(1 row)
+
+ u261_assert 
+-------------
+ 
+(1 row)
+
+psql:/tmp/u261-evidence/checks/ef_a11_role.sql:20: NOTICE:  PASS f: startup role: rolsuper OR rolbypassrls is false for toolaah_app (read as toolaah_app)
+=== checks/g_alloc.sql
+ do_id |   ref   | alloc_e4 
+-------+---------+----------
+   801 | M-801-1 |     1000
+   801 | M-801-2 |     1000
+   802 | M-802-1 |      167
+   802 | M-802-2 |      334
+   802 | M-802-3 |      500
+   803 | M-803-1 |        1
+   803 | M-803-2 |        1
+   804 | M-804-1 |      700
+   804 | M-804-2 |      700
+   805 | M-805-1 |     2000
+(10 rows)
+
+psql:/tmp/u261-evidence/checks/g_alloc.sql:52: NOTICE:  PASS g: view columns are (net_id, trade_id, alloc_e4), all bigint (read as toolaah_app)
+ u261_assert 
+-------------
+ 
+(1 row)
+
+ u261_assert 
+-------------
+ 
+(1 row)
+
+psql:/tmp/u261-evidence/checks/g_alloc.sql:55: NOTICE:  PASS g: api §7 golden: two equal-w members, net -0.2 kg -> 1000 and 1000 (DO 801)
+ u261_assert 
+-------------
+ 
+(1 row)
+
+psql:/tmp/u261-evidence/checks/g_alloc.sql:59: NOTICE:  PASS g: unequal w: SUM(alloc_e4) = P = 1001, every row > 0 (M-802-1=167, M-802-2=334, M-802-3=500)
+ u261_assert 
+-------------
+ 
+(1 row)
+
+psql:/tmp/u261-evidence/checks/g_alloc.sql:62: NOTICE:  PASS g: unequal w: remainder +1 by r DESC -> 167, 334, 500 (r = 1500000, 1200000, 900000)
+psql:/tmp/u261-evidence/checks/g_alloc.sql:66: NOTICE:  PASS g: tie on r: +1 by trade_id ASC; the 0 row is not output (M-803-1=1, M-803-2=1)
+ u261_assert 
+-------------
+ 
+(1 row)
+
+psql:/tmp/u261-evidence/checks/g_alloc.sql:69: NOTICE:  PASS g: partial credit 600 reduces P to 1400 -> 700 and 700 (DO 804)
+ u261_assert 
+-------------
+ 
+(1 row)
+
+psql:/tmp/u261-evidence/checks/g_alloc.sql:72: NOTICE:  PASS g: void member excluded; W is the non-void sum, SUM = P (DO 805)
+ u261_assert 
+-------------
+ 
+(1 row)
+
+ u261_assert 
+-------------
+ 
+(1 row)
+
+psql:/tmp/u261-evidence/checks/g_alloc.sql:76: NOTICE:  PASS g: all rows equal the expected set exactly (10 rows on DOs 801-805)
+ u261_assert 
+-------------
+ 
+(1 row)
+
+psql:/tmp/u261-evidence/checks/g_alloc.sql:81: NOTICE:  PASS g: only live nets (AWAIT_PICK, CARRIED, PRICE_DIFF_AWAIT_FIX) appear (FULFILLED 602/604 and SETTLED 603 have no rows)
+g: rolled back, nothing kept
+=== checks/h_view.sql
+psql:/tmp/u261-evidence/checks/h_view.sql:13: NOTICE:  PASS h: columns, order and types equal 0209 (information_schema.columns) (trade_id, allocated_peti, delivered_peti, delivered_qty, pending, unallocated, status, closed_short, short_closed_qty, short_awaiting_decision)
+ u261_assert 
+-------------
+ 
+(1 row)
+
+   ref   | pending_before | pending_after 
+---------+----------------+---------------
+ M-901-1 |          10000 |          6000
+ M-901-2 |          10000 |             0
+(2 rows)
+
+ u261_assert 
+-------------
+ 
+(1 row)
+
+psql:/tmp/u261-evidence/checks/h_view.sql:31: NOTICE:  PASS h: member with resid_e4 4000: pending 10000 -> 6000 (M-901-1)
+ u261_assert 
+-------------
+ 
+(1 row)
+
+psql:/tmp/u261-evidence/checks/h_view.sql:35: NOTICE:  PASS h: member with resid_e4 50000: pending 10000 -> 0 (clamped) (M-901-2)
+psql:/tmp/u261-evidence/checks/h_view.sql:42: NOTICE:  PASS h: members: every other column unchanged (M-901-1, M-901-2)
+ u261_assert 
+-------------
+ 
+(1 row)
+
+psql:/tmp/u261-evidence/checks/h_view.sql:48: NOTICE:  PASS h: non-member rows unchanged (166 rows)
+ u261_assert 
+-------------
+ 
+(1 row)
+
+psql:/tmp/u261-evidence/checks/h_view.sql:53: NOTICE:  PASS h: a trade in no net reads the 0209 formula (26 non-member trades)
+ u261_assert 
+-------------
+ 
+(1 row)
+
+h: rolled back, nothing kept
+U2.61 SQL evidence: all checks passed

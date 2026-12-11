@@ -1,0 +1,41 @@
+date: 2026-12-11T02:45:41Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 GNU/Linux / Ubuntu 24.04.4 LTS (WSL2)
+bash: GNU bash, version 5.2.21(1)-release (x86_64-pc-linux-gnu)
+git: git version 2.43.0
+python: Python 3.12.3
+tools: no live stack (127.0.0.1:8080 refused), no VPS standby; test.sh uses fakes only
+checkout: ffc50b8f (factory/196-u3-13-g7-c3)
+
+$ bash ops/bench/c3/test.sh
+PASS AT-NFR-2-a
+PASS overload
+PASS claim
+PASS AT-NFR-16-a
+PASS AT-NFR-19-a
+PASS commit_wait
+PASS config2
+PASS restore_safety
+PASS no_config
+PASS help_lists_keys
+PASS U3_13_evidence_summary_json_complete
+exit=0
+
+$ env -u TOOLAAH_C3_CONF bash ops/bench/c3/run.sh --out "$(mktemp -d)"   # live attempt, no bench.conf
+run.sh: no config file at /home/dipen/toolaah-wt/196-u3-13-g7-c3/ops/bench/c3/bench.conf (pass --config or set TOOLAAH_C3_CONF)
+exit=2
+summary.json written: no
+
+$ curl -sS -m 3 http://127.0.0.1:8080/v1/readyz   # live stack probe
+curl: (7) Failed to connect to 127.0.0.1 port 8080 after 0 ms: Couldn't connect to server
+000
+exit=7
+
+$ bash ops/bench/c3/run.sh --help | head -n 3
+Usage: bash ops/bench/c3/run.sh [--config <file>] [--config-only 1|2] [--out <dir>]
+
+  --config <file>     key=value config (default: $TOOLAAH_C3_CONF, then ops/bench/c3/bench.conf)
+exit=0
+
+$ python3 -I ops/bench/c3/summary_check.py validate evidence/g7-c3/summary.json
+summary_check: complete
+exit=0

@@ -1,4 +1,5 @@
-//! U1.35 M16 `issue` tests: `DoIssuer` against hand-written fakes (AT-FR-25-a, AT-FR-94-a, AT-FR-99-a, AT-FR-100-a).
+//! U1.35 M16 `issue` tests: `DoIssuer` against hand-written fakes (AT-FR-25-a, AT-FR-94-a, AT-FR-99-a, AT-FR-100-a;
+//! CR-094 pack re-checks; CR-095 replay and DO number digits).
 // `toolaah_ports::Error` is >= 256 bytes by design (04-lld/00-error-codes §1); the fake signatures trip
 // result_large_err, as in contracts/ports/src/service.rs.
 #![allow(clippy::result_large_err)]
@@ -7,6 +8,8 @@ mod at_fr_100;
 mod at_fr_25;
 mod at_fr_94;
 mod at_fr_99;
+mod cr094;
+mod cr095;
 mod errors;
 mod port;
 mod snapshot;
@@ -18,12 +21,16 @@ use std::sync::{Arc, Mutex, MutexGuard};
 use std::task::{Context, Poll, Waker};
 
 use async_trait::async_trait;
+use toolaah_do::checks::{Allotment, DoFacts, LinkedInvoice, LogisticsFirmId, Totals, TradeFacts};
 use toolaah_do::issue::{
-    DO_NUMBER_DEFAULT_FORMAT_KEY, DoIssuer, DoStore, IssuedDo, NewDo, NumberState, Reissue,
-    TradeTerms,
+    DO_NUMBER_DEFAULT_FORMAT_KEY, DoIssuer, DoStore, IssuedDo, NewDo, NumberState, PackTxn,
+    Reissue, TradeTerms,
 };
-use toolaah_ports::{DocRef, DocState, Error, ErrorCode, Setting, Settings, Source, WriteCtx};
-use toolaah_types::{DocId, TradeId, VaultId, Version};
+use toolaah_ports::{
+    AadhaarLast4, AuthorityLetter, Collector, DoCreate, DocRef, DocState, Error, ErrorCode,
+    Setting, Settings, Source, WriteCtx,
+};
+use toolaah_types::{BarId, DocId, IssuerId, Money, PartyId, Qty, TradeId, VaultId, Version};
 
 /// Runs a future that never waits; the fakes are ready on the first poll.
 pub fn block_on<F: Future>(fut: F) -> F::Output {
@@ -44,6 +51,21 @@ pub fn ctx() -> WriteCtx {
 
 pub fn t(id: i64) -> TradeId {
     TradeId::new(id)
+}
+
+/// A pack request for `ids` with a matching collector and authority letter, so rule 9 passes.
+pub fn body(ids: Vec<TradeId>) -> DoCreate {
+    DoCreate::new(ids, VAULT).with_collector(
+        Some(Collector::new(
+            "Ramesh Kumar".to_owned(),
+            AadhaarLast4::parse("0912").unwrap(),
+        )),
+        Some(AuthorityLetter::new(
+            "Ramesh Kumar".to_owned(),
+            AadhaarLast4::parse("0912").unwrap(),
+            "AL-1".to_owned(),
+        )),
+    )
 }
 
 /// One stored `doc_version` row.
@@ -72,6 +94,10 @@ pub struct State {
     pub invoices: HashMap<TradeId, String>,
     pub numbers: HashMap<String, NumberState>,
     pub docs: Vec<Doc>,
+    /// What `PackTxn::facts` returns; `None` gives facts that pass every check (see `facts`).
+    pub facts: Option<DoFacts>,
+    /// What `PackTxn::replay` returns (CR-095).
+    pub replay: Option<DocRef>,
     pub calls: Vec<&'static str>,
     pub writes: usize,
     /// The next call to this operation fails with this error.
@@ -142,11 +168,117 @@ impl FakeStore {
     }
 }
 
+/// Facts that pass every check: one fact per requested trade that has terms, one allotted bar,
+/// and a linked invoice with that bar when the first trade has an invoice number.
+fn passing_facts(s: &State, trade_ids: &[TradeId]) -> DoFacts {
+    let trades = trade_ids
+        .iter()
+        .filter(|id| s.terms.contains_key(id))
+        .map(|id| {
+            TradeFacts::new(
+                *id,
+                true,
+                IssuerId::new(1),
+                PartyId::new(1),
+                LogisticsFirmId::new(1),
+            )
+        })
+        .collect();
+    let bars = vec![BarId::new(1)];
+    let qty = Qty::from_e4(1);
+    let invoice = trade_ids
+        .first()
+        .filter(|id| s.invoices.contains_key(id))
+        .map(|_| {
+            LinkedInvoice::new(
+                "linked".to_owned(),
+                bars.clone(),
+                Totals::new(qty, Money::from_paise(0)),
+            )
+        });
+    DoFacts::new(
+        trades,
+        Some(Allotment::new(bars, qty, None)),
+        invoice,
+        None,
+        None,
+    )
+}
+
+/// The fake pack txn: records its calls in the store's log; `insert` is the one write.
+pub struct FakePack {
+    store: FakeStore,
+}
+
+impl PackTxn for FakePack {
+    async fn facts(&mut self, trade_ids: &[TradeId], _vault_id: VaultId) -> Result<DoFacts, Error> {
+        let s = self.store.enter("facts")?;
+        Ok(s.facts
+            .clone()
+            .unwrap_or_else(|| passing_facts(&s, trade_ids)))
+    }
+
+    async fn replay(&mut self, _trade_ids: &[TradeId]) -> Result<Option<DocRef>, Error> {
+        let s = self.store.enter("replay")?;
+        Ok(s.replay)
+    }
+
+    async fn invoice_no(&mut self, trade_ids: &[TradeId]) -> Result<Option<String>, Error> {
+        let s = self.store.enter("invoice_no")?;
+        Ok(trade_ids.first().and_then(|id| s.invoices.get(id).cloned()))
+    }
+
+    async fn trade_terms(&mut self, trade_id: TradeId) -> Result<Option<TradeTerms>, Error> {
+        let s = self.store.enter("trade_terms")?;
+        Ok(s.terms.get(&trade_id).cloned())
+    }
+
+    async fn number_state(&mut self, number: &str) -> Result<Option<NumberState>, Error> {
+        let s = self.store.enter("number_state")?;
+        Ok(s.numbers.get(number).copied())
+    }
+
+    async fn insert(self, _ctx: &WriteCtx, new: NewDo) -> Result<DocRef, Error> {
+        let mut s = self.store.enter("insert")?;
+        Ok(record_insert(&mut s, new))
+    }
+}
+
+/// Stores `new` as a DO at version 1 with its number ISSUED.
+fn record_insert(s: &mut State, new: NewDo) -> DocRef {
+    assert_eq!(new.vault_id, VAULT);
+    s.writes += 1;
+    let id = DocId::new(i64::try_from(s.docs.len()).unwrap() + 1);
+    s.numbers.insert(new.number.clone(), NumberState::Issued);
+    s.docs.push(Doc {
+        id,
+        trades: new.trade_ids,
+        base: new.base_number,
+        revision: 0,
+        number: new.number,
+        versions: vec![Ver {
+            snapshot: new.snapshot,
+            state: DocState::Issued,
+            supersedes: None,
+        }],
+    });
+    DocRef::new(id, Version::INITIAL)
+}
+
 fn current_ver(d: &Doc) -> Version {
     Version::new(i32::try_from(d.versions.len()).unwrap())
 }
 
 impl DoStore for FakeStore {
+    type Pack = FakePack;
+
+    async fn open_pack(&self, _trade_ids: &[TradeId]) -> Result<FakePack, Error> {
+        drop(self.enter("open_pack")?);
+        Ok(FakePack {
+            store: self.clone(),
+        })
+    }
+
     async fn trade_terms(&self, trade_id: TradeId) -> Result<Option<TradeTerms>, Error> {
         let s = self.enter("trade_terms")?;
         Ok(s.terms.get(&trade_id).cloned())
@@ -157,7 +289,7 @@ impl DoStore for FakeStore {
         Ok(trade_ids.first().and_then(|id| s.invoices.get(id).cloned()))
     }
 
-    async fn number_state(&self, number: &str) -> Result<Option<NumberState>, Error> {
+    async fn number_state(&self, _doc: DocId, number: &str) -> Result<Option<NumberState>, Error> {
         let s = self.enter("number_state")?;
         Ok(s.numbers.get(number).copied())
     }
@@ -182,23 +314,7 @@ impl DoStore for FakeStore {
 
     async fn insert_do(&self, _ctx: &WriteCtx, new: NewDo) -> Result<DocRef, Error> {
         let mut s = self.enter("insert_do")?;
-        assert_eq!(new.vault_id, VAULT);
-        s.writes += 1;
-        let id = DocId::new(i64::try_from(s.docs.len()).unwrap() + 1);
-        s.numbers.insert(new.number.clone(), NumberState::Issued);
-        s.docs.push(Doc {
-            id,
-            trades: new.trade_ids,
-            base: new.base_number,
-            revision: 0,
-            number: new.number,
-            versions: vec![Ver {
-                snapshot: new.snapshot,
-                state: DocState::Issued,
-                supersedes: None,
-            }],
-        });
-        Ok(DocRef::new(id, Version::INITIAL))
+        Ok(record_insert(&mut s, new))
     }
 
     async fn reissue_do(&self, _ctx: &WriteCtx, re: Reissue) -> Result<DocRef, Error> {

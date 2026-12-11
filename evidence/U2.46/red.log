@@ -1,0 +1,42 @@
+date: 2026-12-05T01:38:39Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 GNU/Linux / Ubuntu 24.04.4 LTS (WSL2)
+psql --version: psql (PostgreSQL) 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1) (postgresql-client-16 deb extracted with dpkg -x, no root)
+server: PostgreSQL 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit
+  (postgresql-16 deb extracted with dpkg -x, no root; fresh throwaway cluster in /dev/shm on localhost:7120, trust auth, fsync=off)
+python: Python 3.12.3, PyYAML 6.0.1
+checkout: 3719e71 (factory/202-u2-46-w2-integrator): before 0204/0205, the booking_post paths and events files and the lock_order.txt edit
+
+$ bash evidence/U2.46/check_sql.sh postgresql://postgres@localhost:7120/postgres
+  missing 0204_booking_post.sql
+FAIL migrate_up_all_sql_numeric_order_0204_0205_under_2s
+  0204_booking_post.sql failed to apply: /home/dipen/toolaah-wt/202-u2-46-w2-integrator/contracts/sql/0204_booking_post.sql: No such file or directory
+FAIL sql_0204_0205_apply_without_0203
+  [ERROR:  42P01: relation "outbox" does not exist
+LINE 3:       from pg_constraint where conrelid = 'outbox'::regclass...
+                                                  ^
+LOCATION:  regclassin, regproc.c:911]
+FAIL outbox_state_and_kind_checks_widened
+  [ERROR:  42725: operator is not unique: text || "char"
+LINE 1: select c.relname || ':' || t.tgname || ':' || t.tgenabled fr...
+                                                   ^
+HINT:  Could not choose a best candidate operator. You might need to add explicit type casts.
+LOCATION:  op_error, parse_oper.c:639]
+FAIL triggers_t1_to_t7_present_enabled_plpgsql_invoker
+  [select class, evidence_ref from gowa_presend_class] failed: [ERROR:  42P01: relation "gowa_presend_class" does not exist
+LINE 1: select class, evidence_ref from gowa_presend_class
+                                        ^
+LOCATION:  parserOpenTable, parse_relation.c:1449]
+FAIL gowa_presend_class_seed_is_local_log_only
+  expected 42501  got [ERROR:  42P01: relation "gowa_presend_class" does not exist
+LINE 1: insert into gowa_presend_class values ('gowa_4xx', 'x')
+                    ^
+LOCATION:  parserOpenTable, parse_relation.c:1449] for [set role toolaah_app insert into gowa_presend_class values ('gowa_4xx', 'x')]
+FAIL toolaah_app_revokes_and_guards
+  lock_order.txt: [msg_claim trade receipt bar allocation excess_entry doc doc_version series ask outbox setting ledger_head ]
+FAIL lock_order_txt_is_the_18_line_list
+exit=1
+
+$ python3 evidence/U2.46/check_openapi.py .
+FAIL load contracts/openapi/paths/booking_post.yaml: [Errno 2] No such file or directory: '/home/dipen/toolaah-wt/202-u2-46-w2-integrator/contracts/openapi/paths/booking_post.yaml'
+FAIL load contracts/events/booking_post.yaml: [Errno 2] No such file or directory: '/home/dipen/toolaah-wt/202-u2-46-w2-integrator/contracts/events/booking_post.yaml'
+exit=1

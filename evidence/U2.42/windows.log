@@ -1,0 +1,32 @@
+date: 2026-12-04T08:07:57Z
+os: Microsoft Windows NT 10.0.26300.0 / Microsoft Windows 11 Home Single Language
+shell: Windows PowerShell 5.1.26100.10068
+
+PS> where.exe cargo
+INFO: Could not find files for the given pattern(s).
+exit=1
+
+WINDOWS-GAP: no Rust toolchain on Windows host
+(native cargo cannot run; the AC commands run in WSL2 launched from PowerShell, as in evidence/U1.13/windows.log)
+commit: 4dbbcc5 (branch factory/166-u2-42-m08-payable on origin/main cb745dd)
+
+PS> wsl.exe -e bash -lc "cd /home/dipen/toolaah-wt/166-u2-42-m08-payable && cargo check --workspace --locked"
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1m 21s
+exit=0
+
+PS> wsl.exe -e bash -lc "cd /home/dipen/toolaah-wt/166-u2-42-m08-payable && cargo test -p toolaah-tax --locked --test payable"
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 40.79s
+     Running tests/payable/main.rs (target/debug/build/toolaah-tax/fc25aa4426403d2d/out/payable-fc25aa4426403d2d)
+running 9 tests
+test payable::at_fr_130_a ... ok
+test payable::at_fr_130_b ... ok
+test payable::payable_overflow_bound ... ok
+test payable::g18_invalid_input_if_tds_ppm_gt_1_000_000 ... ok
+test payable::g18_invalid_input_if_bill_paise_lt_0 ... ok
+test payable::at_fr_130_c ... ok
+test payable::payable_four_goldens_paise ... ok
+test payable::payable_valid_input_ok ... ok
+test payable::g18_no_panic_on_bad_input ... ok
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+exit=0
+

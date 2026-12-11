@@ -1,0 +1,40 @@
+# CR-111 Linux evidence (2026-12-10T13:38Z, Linux 6.6.87.2-microsoft-standard-WSL2, GNU bash, version 5.2.21(1)-release (x86_64-pc-linux-gnu), GNU Awk 5.2.1, API 3.2, PMA Avon 8-g1, (GNU MPFR 4.2.1, GNU MP 6.3.0), Docker Compose version 2.40.3+ds1-0ubuntu1~24.04.1)
+# branch factory/353-cr-111-bind-check at 7d3d9044, worktree /home/dipen/toolaah-wt/353-cr-111-bind-check
+
+$ bash deploy/pg/test.sh
+PASS real_files_pass
+PASS crlf_copy_passes
+PASS compose_unbound_port
+PASS compose_any_port
+PASS compose_long_no_host_ip
+PASS compose_no_subnet
+PASS compose_command_flow
+PASS compose_command_block
+PASS compose_command_string
+PASS compose_env_interpolation
+PASS compose_env_interpolation_harmless
+PASS compose_env_file
+PASS compose_override_command
+PASS compose_override_ports
+PASS compose_anchor_alias
+PASS listen_star
+PASS listen_any
+PASS conf_include
+PASS conf_include_if_exists
+PASS conf_include_dir
+PASS hba_trust
+PASS hba_rfc1918
+PASS hba_tailnet
+PASS hba_samenet
+PASS hba_md5
+PASS usage_no_args
+PASS usage_two_args
+PASS usage_four_args
+PASS unreadable_file
+PASS directory_argument
+PASS no_docker_compose
+PASS compose_unrenderable
+exit 0
+
+$ bash deploy/pg/bind-check.sh deploy/compose.yaml deploy/pg/postgresql.conf deploy/pg/pg_hba.conf
+exit 0

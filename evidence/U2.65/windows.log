@@ -1,0 +1,107 @@
+command: cargo test -p toolaah-read --locked -- pending_net ; cargo test -p toolaah-delivery --locked --test delivery_net_lint
+timestamp: 2026-12-06T16:17:56Z
+os: Microsoft Windows NT 10.0.26300.0 (Windows PowerShell 5.1.26100.10068); no Windows-native cargo on this host, so cargo runs in WSL2 launched from the Windows host (powershell.exe -> wsl.exe -e bash -lc)
+commit: 3505ee4
+--- cargo test -p toolaah-read --locked -- pending_net
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 41.97s
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/299/debug/build/toolaah-read/26f146ee743bba86/out/toolaah_read-26f146ee743bba86)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.00s
+
+     Running tests/pending_delivery/main.rs (/home/dipen/.cargo-target/299/debug/build/toolaah-read/2fcc487e0fde2c7e/out/pending_delivery-2fcc487e0fde2c7e)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 30 filtered out; finished in 0.00s
+
+     Running tests/pending_delivery_g7/main.rs (/home/dipen/.cargo-target/299/debug/build/toolaah-read/992ca752aac15b5e/out/pending_delivery_g7-992ca752aac15b5e)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 17 filtered out; finished in 0.00s
+
+     Running tests/pending_net/main.rs (/home/dipen/.cargo-target/299/debug/build/toolaah-read/06e561f6f8e27cd1/out/pending_net-06e561f6f8e27cd1)
+
+running 15 tests
+test line::pending_net_combined_with_non_members ... ok
+test line::pending_net_golden_g61_7_working_line ... ok
+test line::pending_net_netted_hidden_when_zero ... ok
+test line::pending_net_identity_is_checked_not_wrapped ... ok
+test report::pending_net_alloc_on_promised_date_then_no_date ... ok
+test line::pending_net_overflow_is_an_error ... ok
+test line::pending_net_no_members_reads_as_today ... ok
+test report::pending_net_alloc_rows_dated_ascending_and_zero_dropped ... ok
+test report::pending_net_no_rows_is_empty ... ok
+test report::pending_net_sections_by_party_then_side_and_lines_by_commodity ... ok
+test sql::pending_net_sql_live_members_and_alloc_join ... ok
+test sql::pending_net_sql_one_plain_select ... ok
+test sql::pending_net_sql_term_columns ... ok
+test sql::pending_net_sql_same_sets_flags_and_order_as_report ... ok
+test sql::pending_net_sql_names_match_u261_migrations ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/pg/main.rs (/home/dipen/.cargo-target/299/debug/build/toolaah-read/304af8442da7c346/out/pg-304af8442da7c346)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/status_sse/main.rs (/home/dipen/.cargo-target/299/debug/build/toolaah-read/b5bf202ff51ab9f1/out/status_sse-b5bf202ff51ab9f1)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.00s
+
+     Running tests/views/main.rs (/home/dipen/.cargo-target/299/debug/build/toolaah-read/04dfcb3dccf3b6ed/out/views-04dfcb3dccf3b6ed)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.00s
+
+   Doc-tests toolaah_read
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+exit: 0
+--- cargo test -p toolaah-delivery --locked --test delivery_net_lint
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.13s
+     Running tests/delivery_net_lint/main.rs (/home/dipen/.cargo-target/299/debug/build/toolaah-delivery/1ee26fb2d74726e6/out/delivery_net_lint-1ee26fb2d74726e6)
+
+running 24 tests
+test fail::delivery_net_lint_fail_m11a_credit_after_excess_entry ... ok
+test fail::delivery_net_lint_fail_m11b_trade_update_without_trade_lock ... ok
+test fail::delivery_net_lint_fail_m11a_retouch_after_invoice_line ... ok
+test fail::delivery_net_lint_fail_non_sql_step ... ok
+test fail::delivery_net_lint_fail_m4_per_row_trade_loop ... ok
+test fail::delivery_net_lint_fail_net_lock_without_order_by_id ... ok
+test fail::delivery_net_lint_fail_order_net_lock_after_doc ... ok
+test fail::delivery_net_lint_fail_r3_net_update_without_trade_lock ... ok
+test m11c::delivery_net_lint_m11c_pinned_list_only_shrinks ... ok
+test fail::delivery_net_lint_fail_unknown_table ... ok
+test m11c::delivery_net_lint_m11c_checker ... ok
+test pass::delivery_net_lint_m4_opposite_trade_order ... ok
+test pass::delivery_net_lint_fix_no_link ... ok
+test pass::delivery_net_lint_r3_pass ... ok
+test pass::delivery_net_lint_link_wake ... ok
+test pass::delivery_net_lint_slot_from_lock_order ... ok
+test pass::delivery_net_lint_fix_with_link_unissued_and_issued ... ok
+test pass::delivery_net_lint_mixed_credit_and_new_net ... ok
+test pass::delivery_net_lint_multi_trade_credit ... ok
+test pass::delivery_net_lint_pick_carry_and_price_diff ... ok
+test pass::delivery_net_lint_settle_with_n1_stamp ... ok
+test pass::delivery_net_lint_handover ... ok
+test pass::delivery_net_lint_every_passing_plan_is_sql_only ... ok
+test m11c::delivery_net_lint_m11c_source_scan ... ok
+
+test result: ok. 24 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.32s
+
+exit: 0

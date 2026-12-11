@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Fake restore_cmd: the VPS standby comes back and catches up for
+# catchup_samples [3] pg_stat_replication samples before it streams.
+. "$(dirname "$0")/lib.sh"
+fake_log "$@"
+echo 0 >"$st/outage"
+rm -f "$st/streamed"
+fake_get catchup_samples 3 >"$st/catchup"
+exit 0

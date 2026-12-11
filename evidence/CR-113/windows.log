@@ -1,0 +1,30 @@
+# CR-113 Windows evidence: PowerShell 5.1.26100.10068 on Microsoft Windows NT 10.0.26300.0, 2026-12-10 17:39:42 local (IST)
+# Windows cwd: \\wsl.localhost\Ubuntu\home\dipen\toolaah-wt\355-cr-113-runbook-script
+
+PS> wsl bash ops/standby/tests/forward.sh
+PASS a_dry_run_apply_text
+PASS b_dry_run_remove_text
+PASS c_dry_run_calls_nothing
+PASS d_rejected_inputs_exit_2
+PASS e_apply_calls_match_dry_run
+PASS f_failed_deletes_ignored
+PASS g_failed_add_stops
+PASS h_no_netsh_exit_2
+exit 0
+
+PS> wsl bash ops/standby/tailnet-forward.sh --pc-ip 100.101.102.103 --standby-ip 100.90.1.2 --dry-run
+netsh.exe interface portproxy delete v4tov4 listenaddress=100.101.102.103 listenport=8080
+netsh.exe interface portproxy delete v4tov4 listenaddress=100.101.102.103 listenport=5432
+netsh.exe advfirewall firewall delete rule name=toolaah-standby-forward
+netsh.exe interface portproxy add v4tov4 listenaddress=100.101.102.103 listenport=8080 connectaddress=127.0.0.1 connectport=8080
+netsh.exe interface portproxy add v4tov4 listenaddress=100.101.102.103 listenport=5432 connectaddress=127.0.0.1 connectport=5432
+netsh.exe advfirewall firewall add rule name=toolaah-standby-forward dir=in action=allow protocol=TCP localip=100.101.102.103 localport=8080,5432 remoteip=100.90.1.2
+exit 0
+
+PS> wsl bash ops/standby/tests/run.sh
+PASS AT-NFR-22-a
+PASS AT-NFR-8-a
+PASS AT-NFR-18-a
+PASS vps_standby_linux_pg16_only_nested_virt__smoke (gvps.json fields: generated_at, hostname, host_kind, sync_mode, peer, rtt_ms, direct, fsync_ms, commit_wait_ms, disk_write_cache, checks; same_city/under_load/nested_virt_confirmed/separate_host_approved_by_dipen/disk_plp = null; measured_pass true; gate_complete false; 18 checks)
+PASS secret_never_printed
+exit 0

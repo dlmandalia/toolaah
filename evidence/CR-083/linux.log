@@ -1,0 +1,346 @@
+date: 2026-12-07T02:39:02Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+rust: rustc 1.100.0 (0ef1bc386 2026-11-09)
+checkout: 60a602b3 (factory/323-cr-083-qwen-local)
+base: origin/main 25741301
+note: WSL2 counts as the Windows host (CLAUDE.md); this run is in the WSL2 distro.
+
+$ cargo test -p toolaah-ai-adapter --locked
+     Running unittests src/lib.rs (~/.cargo-target/668/debug/build/toolaah-ai-adapter/8d1c3730f9032264/out/toolaah_ai_adapter-8d1c3730f9032264)
+
+running 22 tests
+test local::addr::tests::error_never_echoes_the_value ... ok
+test local::addr::tests::no_override_and_compose_present_gives_compose_name ... ok
+test local::addr::tests::no_override_and_no_compose_gives_native_loopback ... ok
+test local::addr::tests::override_accepts_compose_name_and_loopback_without_resolver ... ok
+test local::addr::tests::override_refuses_bad_values ... ok
+test local::addr::tests::override_refuses_non_utf8 ... ok
+test local::addr::tests::resolver_is_called_once_without_override ... ok
+test local::config::tests::error_names_the_key ... ok
+test local::config::tests::localhost_is_refused ... ok
+test local::config::tests::https_is_refused ... ok
+test local::config::tests::missing_local_table_is_refused ... ok
+test local::config::tests::missing_url_is_refused ... ok
+test local::config::tests::missing_or_empty_model_is_refused ... ok
+test local::config::tests::not_toml_is_refused ... ok
+test local::config::tests::non_loopback_hosts_are_refused ... ok
+test local::config::tests::path_other_than_root_is_refused ... ok
+test local::config::tests::real_ops_qwen_toml_parses_to_loopback ... ok
+test local::config::tests::userinfo_is_refused ... ok
+test local::live::live_qwen_completion_within_cap ... ignored, needs the native Qwen server from ops/qwen (run via qwen.sh/qwen.ps1 check)
+test local::config::tests::port_must_be_explicit_and_in_range ... ok
+test local::config::tests::valid_file_gives_loopback_addr_and_model ... ok
+test local::addr::tests::unresolvable_name_is_not_present ... ok
+
+test result: ok. 21 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running unittests src/main.rs (~/.cargo-target/668/debug/build/toolaah-ai-adapter/f60710b1ed55231a/out/toolaah_ai_adapter-f60710b1ed55231a)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/chain/main.rs (~/.cargo-target/668/debug/build/toolaah-ai-adapter/c15289a97ce186ae/out/chain-c15289a97ce186ae)
+
+running 8 tests
+test chain::at_nfr_1_a ... ok
+test chain::at_fr_120_a ... ok
+test chain::chain_errors_typed_zero_writes ... ok
+test chain::chain_exhausted ... ok
+test chain::chain_implements_port_against_mock ... ok
+test chain::chain_local_zero_deadline_skipped ... ok
+test chain::chain_skip_rule ... ok
+test chain::chain_window_carries_unused_time ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/claude/main.rs (~/.cargo-target/668/debug/build/toolaah-ai-adapter/99e857e73947ccd1/out/claude-99e857e73947ccd1)
+
+running 19 tests
+test claude::at_fr_13_a ... ok
+test claude::claude_chain_step_writes_filled_prompt_as_one_message ... ok
+test claude::at_nfr_6_a ... ok
+test claude::claude_busy_when_cloud_pool_is_full ... ok
+test claude::claude_dropped_warm_call_kills_its_tree ... ok
+test claude::claude_dropping_provider_kills_idle_spares ... ok
+test claude::claude_helper_args_tools_off_stream_json ... ok
+test claude::claude_cold_start_misses_window_warm_helper_fits ... ok
+test claude::claude_fenced_lower_attempt_id_takes_no_spare ... ok
+test claude::claude_implements_port_against_mock ... ok
+test claude::claude_helper_serves_one_request_and_is_replaced ... ok
+test claude::claude_tool_use_kills_tree_and_is_error ... ok
+test claude::claude_unexpected_line_kills_tree ... ok
+test claude::claude_warm_spawn_failure_is_error ... ok
+test claude::claude_warm_timeout_kills_tree ... ok
+test live::live_claude_cold_and_warm ... ignored, runs the real claude CLI from PATH
+test claude::claude_warm_result_is_judged_like_cold ... ok
+test claude::claude_errors_typed_zero_writes ... ok
+test claude::claude_kill_tree_reaps_grandchild ... ok
+
+test result: ok. 18 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/codex/main.rs (~/.cargo-target/668/debug/build/toolaah-ai-adapter/b9cb05561c7466d7/out/codex-b9cb05561c7466d7)
+
+running 26 tests
+test codex::codex_chain_step_sends_filled_prompt ... ok
+test codex::codex_deadline_passed_starts_nothing ... ok
+test codex::codex_dropped_call_kills_tree ... ok
+test codex::codex_dropping_provider_kills_idle_helpers ... ok
+test codex::codex_failed_turn_is_error ... ok
+test codex::codex_fenced_lower_attempt_id_starts_no_helper ... ok
+test codex::codex_fenced_mid_call_kills_tree ... ok
+test codex::codex_limit_is_limit ... ok
+test codex::codex_any_tool_item_is_error ... ok
+test codex::codex_oversize_output_kills_helper ... ok
+test codex::codex_not_signed_in_fails_closed ... ok
+test codex::codex_protocol_line_not_json_kills_helper ... ok
+test codex::codex_reply_not_json_or_short_is_invalid ... ok
+test codex::codex_reply_ok_and_helper_reused ... ok
+test codex::codex_spawn_failure_is_error ... ok
+test codex::codex_step_is_cloud ... ok
+test codex::codex_server_request_is_error ... ok
+test codex::codex_text_items_are_allowed ... ok
+test codex::codex_thread_turns_every_tool_off ... ok
+test codex::codex_tool_item_kills_tree ... ok
+test codex::codex_turn_without_message_is_invalid ... ok
+test codex::codex_unauthorized_mid_turn_fails_closed ... ok
+test live::live_codex_cold_and_warm ... ignored, runs the real codex CLI from PATH
+test codex::codex_timeout_kills_tree ... ok
+test codex::codex_busy_when_cloud_pool_is_full ... ok
+test codex::codex_cold_start_misses_cap_warm_helper_fits ... ok
+
+test result: ok. 25 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 7.03s
+
+     Running tests/healthz.rs (~/.cargo-target/668/debug/build/toolaah-ai-adapter/b6ce45e54f822442/out/healthz-b6ce45e54f822442)
+
+running 10 tests
+test config_missing_file_names_path ... ok
+test config_bad_toml_is_one_line ... ok
+test config_no_port_names_key ... ok
+test config_port_from_pc_site ... ok
+test config_url_port_wins_over_http_port ... ok
+test registry_is_empty_until_cr_054 ... ok
+test config_url_without_port_uses_http_port ... ok
+test extract_empty_registry_is_validation ... ok
+test healthz_ok_without_port_call ... ok
+test serve_answers_healthz_then_shuts_down ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/http/main.rs (~/.cargo-target/668/debug/build/toolaah-ai-adapter/b57ad6f53d691ea4/out/http-b57ad6f53d691ea4)
+
+running 3 tests
+test http_extract::at_fr_13_a ... ok
+test http_extract::http_implements_port_against_mock ... ok
+test http_extract::http_errors_typed_zero_writes ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+
+     Running tests/job_a/main.rs (~/.cargo-target/668/debug/build/toolaah-ai-adapter/cd39b0af6b1cfb60/out/job_a-cd39b0af6b1cfb60)
+
+running 3 tests
+test prompts_job_a::at_fr_13_a_one_provider_neutral_prompt_set ... ok
+test prompts_job_a::job_a_errors_typed_zero_writes ... ok
+test prompts_job_a::job_a_implements_port_against_mock ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/job_b/main.rs (~/.cargo-target/668/debug/build/toolaah-ai-adapter/7b10c119bce818fa/out/job_b-7b10c119bce818fa)
+
+running 10 tests
+test prompts_job_b::golden_edge_cases_present ... ok
+test prompts_job_b::at_fr_13_a ... ok
+test prompts_job_b::goldens_pass_schema_and_rules ... ok
+test prompts_job_b::job_b_implements_port_against_mock ... ok
+test prompts_job_b::schema_has_no_action_field ... ok
+test prompts_job_b::schema_matches_doc ... ok
+test prompts_job_b::system_text_matches_doc ... ok
+test prompts_job_b::template_fills_every_golden ... ok
+test prompts_job_b::template_is_exact ... ok
+test prompts_job_b::job_b_errors_typed_zero_writes ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+     Running tests/job_c/main.rs (~/.cargo-target/668/debug/build/toolaah-ai-adapter/ac5a967e47824073/out/job_c-ac5a967e47824073)
+
+running 4 tests
+test prompts_job_c::at_fr_13_a ... ok
+test prompts_job_c::job_c_implements_port_against_mock ... ok
+test prompts_job_c::at_fr_63_a ... ok
+test prompts_job_c::job_c_errors_typed_zero_writes ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+
+     Running tests/local/main.rs (~/.cargo-target/668/debug/build/toolaah-ai-adapter/bb6f9a228853a345/out/local-bb6f9a228853a345)
+
+running 8 tests
+test lazy::chain_without_local_is_exhausted_and_never_resolves ... ok
+test lazy::override_is_used_without_the_resolver ... ok
+test lazy::local_chain_resolves_once_and_reuses_the_address ... ok
+test local::missing_listener_fails_closed_without_other_dial ... ok
+test local::local_errors_typed_zero_writes ... ok
+test local::local_implements_port_against_mock ... ok
+test local::selected_loopback_addr_reaches_fake_llama ... ok
+test local::at_fr_120_a ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/mock/main.rs (~/.cargo-target/668/debug/build/toolaah-ai-adapter/56f6415a88a91405/out/mock-56f6415a88a91405)
+
+running 9 tests
+test mock::mock_fail_closed ... ok
+test mock::mock_fake_clock_delay ... ok
+test mock::at_fr_13_a ... ok
+test mock::mock_errors_typed_zero_writes ... ok
+test mock::mock_golden_key ... ok
+test mock::mock_role_gate ... ok
+test mock::mock_implements_port_against_mock ... ok
+test mock::mock_forced_names ... ok
+test mock::mock_path_safety ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/openai/main.rs (~/.cargo-target/668/debug/build/toolaah-ai-adapter/32154dac84eb5b77/out/openai-32154dac84eb5b77)
+
+running 4 tests
+test openai::at_fr_13_a ... ok
+test openai::at_nfr_6_a ... ok
+test openai::openai_implements_port_against_mock ... ok
+test openai::openai_errors_typed_zero_writes ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/permits/main.rs (~/.cargo-target/668/debug/build/toolaah-ai-adapter/46347fa438fb3545/out/permits-46347fa438fb3545)
+
+running 3 tests
+test permits::permits_at_fr_120_a ... ok
+test permits::permits_errors_typed_zero_writes ... ok
+test permits::permits_implements_port_against_mock ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/providers_chain.rs (~/.cargo-target/668/debug/build/toolaah-ai-adapter/7ff3616d70dd7faa/out/providers_chain-7ff3616d70dd7faa)
+
+running 11 tests
+test claude_step_ok_through_chain ... ok
+test file_prompts_fill_job_c ... ok
+test fenced_lower_attempt_id_starts_no_provider ... ok
+test fenced_when_superseded_mid_call ... ok
+test file_prompts_none_when_unknown ... ok
+test openai_transport_refuses_tls_and_remote_plain_http ... ok
+test busy_when_cloud_pool_is_full ... ok
+test openai_step_ok_through_chain ... ok
+test local_step_ok_through_chain ... ok
+test step_kinds ... ok
+test queue_ms_sums_permit_waits ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/qwen_absent.rs (~/.cargo-target/668/debug/build/toolaah-ai-adapter/96a4cbf8222a9fe3/out/qwen_absent-96a4cbf8222a9fe3)
+
+running 1 test
+test starts_and_serves_with_qwen_absent ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/qwen_addr.rs (~/.cargo-target/668/debug/build/toolaah-ai-adapter/94019a0e7d9b62a9/out/qwen_addr-94019a0e7d9b62a9)
+
+running 1 test
+test refused_override_exits_2_with_one_line ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/smoke_chain.rs (~/.cargo-target/668/debug/build/toolaah-ai-adapter/834c05406fedd288/out/smoke_chain-834c05406fedd288)
+
+running 4 tests
+test at_fr_13_a_default_chain_order ... ok
+test ai_chain_smoke_on_pc_gpt_6_luna_claude_h_smoke ... ok
+test at_fr_120_a_luna_fail_falls_to_haiku ... ok
+test at_nfr_1_a_cloud_window_and_local_deadline ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests toolaah_ai_adapter
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+exit: 0
+
+$ cargo test -p toolaah-settings --locked
+     Running unittests src/lib.rs (~/.cargo-target/668/debug/build/toolaah-settings/d96d4c2754b595c0/out/toolaah_settings-d96d4c2754b595c0)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/dest_jid/main.rs (~/.cargo-target/668/debug/build/toolaah-settings/5885ba6d62ac0dc9/out/dest_jid-5885ba6d62ac0dc9)
+
+running 5 tests
+test dest_jid_insert_version_1 ... ok
+test dest_jid_fr60_pin_2022 ... ok
+test dest_jid_bump_on_write_fr2 ... ok
+test dest_jid_stale_version ... ok
+test dest_jid_lock_order ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/outbound_gate/main.rs (~/.cargo-target/668/debug/build/toolaah-settings/fcaef2b95afee0a2/out/outbound_gate-fcaef2b95afee0a2)
+
+running 11 tests
+test allowlist::allowlist_write_bumps_allowlist_version ... ok
+test gate::at_fr_133_a_gate_reads_closed_with_no_row_or_garbage ... ok
+test gate::outbound_gate_0203_seed_reads_closed ... ok
+test gate::outbound_gate_default_closed_open_close_bumps_gate_version ... ok
+test gate::outbound_gate_read_error_is_err_never_open ... ok
+test products::at_fr_134_a_default_list_has_silver_and_gold ... ok
+test products::product_list_malformed_value_is_validation ... ok
+test products::product_list_set_replaces_and_refuses_bad_lists ... ok
+test trading_day_end::at_fr_135_a_default_00_00_and_edit_read_fresh ... ok
+test wording::payable_wording_default_set_and_read ... ok
+test trading_day_end::trading_day_end_seed_00_00_hhmm_check ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/settings_store/main.rs (~/.cargo-target/668/debug/build/toolaah-settings/d732a975afdebc9e/out/settings_store-d732a975afdebc9e)
+
+running 9 tests
+test at_fr_96::settings_store_at_fr_96_a ... ok
+test cr_083::default_chains_have_no_local_step_and_validate ... ok
+test cr_083::settings_change_adding_local_still_validates ... ok
+test port::settings_store_implements_port_against_mock ... ok
+test snapshot::settings_store_snapshot_unchanged_on_append_or_commit_failure ... ok
+test errors::settings_store_errors_typed_zero_writes ... ok
+test snapshot::settings_store_snapshot_updates_after_commit ... ok
+test snapshot::settings_store_snapshot_keeps_sets_of_different_keys ... ok
+test snapshot::settings_store_snapshot_concurrent_readers_see_whole_pairs ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/site_config/main.rs (~/.cargo-target/668/debug/build/toolaah-settings/b3d0890a3188a2dc/out/site_config-b3d0890a3188a2dc)
+
+running 8 tests
+test at_nfr_23::site_config_at_nfr_23_a_env_probe ... ok
+test at_nfr_13::site_config_at_nfr_13_a ... ok
+test port::site_config_implements_port_against_mock ... ok
+test at_nfr_23::site_config_at_nfr_23_a ... ok
+test valid::site_config_accepts_each_role_and_sync_mode ... ok
+test valid::site_config_loads_minimal_and_full ... ok
+test at_nfr_6::site_config_at_nfr_6_a ... ok
+test errors::site_config_errors_typed_zero_writes ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.29s
+
+   Doc-tests toolaah_settings
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+exit: 0
+
+$ python3 (jq equivalent; jq is not installed): the three ai.chain.* defaults
+[{"provider":"openai:gpt-6-luna","cap_ms":3000},{"provider":"claude:haiku","cap_ms":null}]
+[{"provider":"openai:gpt-6-luna","cap_ms":3000},{"provider":"claude:haiku","cap_ms":null}]
+[{"provider":"openai:gpt-6-luna","cap_ms":3000},{"provider":"claude:haiku","cap_ms":null}]

@@ -1,0 +1,120 @@
+U2.56 SQL evidence: 2026-12-04T16:00:12Z, commit 5dabe63
+container: toolaah-test-toolaah-postgres-1 (PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit)
+apply 0001_unit_commodity.sql
+apply 0002_party.sql
+apply 0003_trade_stock_alloc.sql
+apply 0004_docs_vaults_templates.sql
+apply 0005_ask.sql
+apply 0006_domain_indexes.sql
+apply 0007_bar_brand.sql
+apply 0010_event_ledger.sql
+apply 0011_msg_claim.sql
+apply 0012_outbox.sql
+apply 0013_setting_metric.sql
+apply 0014_grants_roles.sql
+apply 0015_ledger_indexes.sql
+apply 0020_outbox_holding_lock.sql
+apply 0100_read_views.sql
+apply 0105_v_trade_position.sql
+apply 0110_role_mon.sql
+psql:/tmp/u256-evidence/sql/0110_role_mon.sql:14: NOTICE:  role "toolaah_mon" has already been granted membership in role "pg_monitor" by role "postgres"
+apply 0200_note.sql
+apply 0201_do_number.sql
+apply 0202_party_contact.sql
+apply 0203_outbox_gate.sql
+apply 0209_trade_delivery_closed_short.sql
+=== checks/00_prelude.sql
+psql:/tmp/u256-evidence/checks/00_prelude.sql:42: NOTICE:  present on main: 0209 trade columns, CHECK m4 and trg_trade_closed_short_immut (no stand-in)
+psql:/tmp/u256-evidence/checks/00_prelude.sql:42: NOTICE:  stand-in: minimal invoice_line(id, trade_id, rate_paise, invoice_id) (U2.52 not on main)
+prelude: issuer 1, party 1, settings fr60_delivery_jid and default_issuer seeded
+apply 0210_carry_settle_ask.sql
+apply 0211_allocation_package_qty.sql
+apply 0212_extra_short_settlement_event.sql
+apply 0213_revert_auto_closed_short.sql
+apply 0214_note_settlement_nullable.sql
+=== checks/a_guards.sql
+a: running as toolaah_app
+psql:/tmp/u256-evidence/checks/a_guards.sql:123: NOTICE:  PASS a: first OPEN carry_settle ask for G-1 -> accepted
+psql:/tmp/u256-evidence/checks/a_guards.sql:123: NOTICE:  PASS a: second OPEN carry_settle ask for G-1 -> SQLSTATE 23505 (duplicate key value violates unique constraint "ask_carry_settle_open_uq")
+psql:/tmp/u256-evidence/checks/a_guards.sql:123: NOTICE:  PASS a: first ask ANSWERED -> accepted
+psql:/tmp/u256-evidence/checks/a_guards.sql:123: NOTICE:  PASS a: ANSWERED ask plus a new OPEN ask for G-1 -> accepted
+psql:/tmp/u256-evidence/checks/a_guards.sql:123: NOTICE:  PASS a: bogus ask kind -> SQLSTATE 23514 (new row for relation "ask" violates check constraint "ask_kind_check")
+psql:/tmp/u256-evidence/checks/a_guards.sql:123: NOTICE:  PASS a: event: unknown kind -> SQLSTATE P0001 (toolaah:fr162_kind: unknown extra_short_settlement kind SHORT_SOMETHING)
+psql:/tmp/u256-evidence/checks/a_guards.sql:123: NOTICE:  PASS a: event: missing kind -> SQLSTATE P0001 (toolaah:fr162_kind: unknown extra_short_settlement kind <NULL>)
+psql:/tmp/u256-evidence/checks/a_guards.sql:123: NOTICE:  PASS a: event: null after -> SQLSTATE P0001 (toolaah:fr162_kind: unknown extra_short_settlement kind <NULL>)
+psql:/tmp/u256-evidence/checks/a_guards.sql:123: NOTICE:  PASS a: event: object_type not trade -> SQLSTATE P0001 (toolaah:fr162_object: an extra_short_settlement event is on a trade id (got note 1))
+psql:/tmp/u256-evidence/checks/a_guards.sql:123: NOTICE:  PASS a: event: SHORT_PRICE_DIFF without a rate -> SQLSTATE P0001 (toolaah:fr162_short_price_diff_fields: SHORT_PRICE_DIFF needs rate_paise > 0 and no invoice keys)
+psql:/tmp/u256-evidence/checks/a_guards.sql:123: NOTICE:  PASS a: event: SHORT_PRICE_DIFF with rate 0 -> SQLSTATE P0001 (toolaah:fr162_short_price_diff_fields: SHORT_PRICE_DIFF needs rate_paise > 0 and no invoice keys)
+psql:/tmp/u256-evidence/checks/a_guards.sql:123: NOTICE:  PASS a: event: SHORT_PRICE_DIFF with a fractional rate -> SQLSTATE P0001 (toolaah:fr162_short_price_diff_fields: SHORT_PRICE_DIFF needs rate_paise > 0 and no invoice keys)
+psql:/tmp/u256-evidence/checks/a_guards.sql:123: NOTICE:  PASS a: event: SHORT_PRICE_DIFF with an invoice key -> SQLSTATE P0001 (toolaah:fr162_short_price_diff_fields: SHORT_PRICE_DIFF needs rate_paise > 0 and no invoice keys)
+psql:/tmp/u256-evidence/checks/a_guards.sql:123: NOTICE:  PASS a: event: SHORT_CARRY_FWD with a rate -> SQLSTATE P0001 (toolaah:fr162_short_carry_fwd_fields: SHORT_CARRY_FWD has no rate_paise or invoice keys)
+psql:/tmp/u256-evidence/checks/a_guards.sql:123: NOTICE:  PASS a: event: SHORT_CARRY_FWD with an invoice key -> SQLSTATE P0001 (toolaah:fr162_short_carry_fwd_fields: SHORT_CARRY_FWD has no rate_paise or invoice keys)
+psql:/tmp/u256-evidence/checks/a_guards.sql:123: NOTICE:  PASS a: event: EXTRA_BILLED with a mismatched rate -> SQLSTATE P0001 (toolaah:fr162_extra_billed_line: no invoice line 1 of trade 1 at rate 9000000)
+psql:/tmp/u256-evidence/checks/a_guards.sql:123: NOTICE:  PASS a: event: EXTRA_BILLED with a mismatched line -> SQLSTATE P0001 (toolaah:fr162_extra_billed_line: no invoice line 2 of trade 1 at rate 9100000)
+psql:/tmp/u256-evidence/checks/a_guards.sql:123: NOTICE:  PASS a: event: EXTRA_BILLED with a mismatched trade -> SQLSTATE P0001 (toolaah:fr162_extra_billed_line: no invoice line 1 of trade 2 at rate 9100000)
+psql:/tmp/u256-evidence/checks/a_guards.sql:123: NOTICE:  PASS a: event: EXTRA_BILLED without invoice_id -> SQLSTATE P0001 (toolaah:fr162_extra_billed_fields: EXTRA_BILLED needs rate_paise > 0, invoice_id and invoice_line_id)
+psql:/tmp/u256-evidence/checks/a_guards.sql:123: NOTICE:  PASS a: event: valid EXTRA_BILLED accepted -> accepted
+psql:/tmp/u256-evidence/checks/a_guards.sql:123: NOTICE:  PASS a: event: valid SHORT_PRICE_DIFF accepted -> accepted
+psql:/tmp/u256-evidence/checks/a_guards.sql:123: NOTICE:  PASS a: event: valid SHORT_CARRY_FWD accepted -> accepted
+psql:/tmp/u256-evidence/checks/a_guards.sql:123: NOTICE:  PASS a: event: non-FR-162 action unaffected (after.kind is not checked) -> accepted
+psql:/tmp/u256-evidence/checks/a_guards.sql:123: NOTICE:  PASS a: ALTER TABLE trade DISABLE TRIGGER trg_trade_closed_short_immut -> SQLSTATE 42501 (must be owner of table trade)
+psql:/tmp/u256-evidence/checks/a_guards.sql:123: NOTICE:  PASS a: UPDATE event -> SQLSTATE 42501 (permission denied for table event)
+psql:/tmp/u256-evidence/checks/a_guards.sql:123: NOTICE:  PASS a: DELETE event -> SQLSTATE 42501 (permission denied for table event)
+a: rolled back, nothing kept
+=== checks/b_expiry.sql
+psql:/tmp/u256-evidence/checks/b_expiry.sql:33: NOTICE:  PASS b: age expiry carrying AND kind <> 'carry_settle' left the old carry_settle ask OPEN (alias ask EXPIRED)
+psql:/tmp/u256-evidence/checks/b_expiry.sql:48: NOTICE:  PASS b: EXPIRE_CARRY_SETTLE_ASK_ON_FILL_SQL set the carry_settle ask EXPIRED, version 2
+b: rolled back, nothing kept
+=== checks/cde_0213.sql
+psql:/tmp/u256-evidence/checks/cde_0213.sql:61: NOTICE:  PASS c: 0213 n=0 unchanged counts: trade 1 ask 1 event 1 outbox 1 ledger_head.last_seq 1 (stamped trades 1, one of them settled)
+psql:/tmp/u256-evidence/checks/cde_0213.sql:146: NOTICE:  PASS d: exactly A-1 and A-2 unstamped (closed_short_at NULL, short_closed_qty 0) with version +1; S-1 keeps its stamp
+psql:/tmp/u256-evidence/checks/cde_0213.sql:146: NOTICE:  PASS d: 2 OPEN carry_settle asks and 2 wa_reply outbox rows
+psql:/tmp/u256-evidence/checks/cde_0213.sql:146: NOTICE:  PASS d: consecutive q_no Q-001, Q-002 from the locked ASK series (next_no now 3)
+psql:/tmp/u256-evidence/checks/cde_0213.sql:146: NOTICE:  PASS d: event seq 2 auto_closed_short_reverted object_id A-1 version 3 before {"closed_short_at": "2026-12-04T16:12:37.241005+00:00", "short_closed_qty": 2000} after {"closed_short_at": null, "short_closed_qty": 0}
+psql:/tmp/u256-evidence/checks/cde_0213.sql:146: NOTICE:  PASS d: event seq 3 auto_closed_short_reverted object_id A-2 version 3 before {"closed_short_at": "2026-12-04T16:12:37.241398+00:00", "short_closed_qty": 12500} after {"closed_short_at": null, "short_closed_qty": 0}
+psql:/tmp/u256-evidence/checks/cde_0213.sql:146: NOTICE:  PASS d: 2 auto_closed_short_reverted events with consecutive seq 2 and 3
+psql:/tmp/u256-evidence/checks/cde_0213.sql:146: NOTICE:  PASS d: ledger_head equals the last event (seq 3)
+psql:/tmp/u256-evidence/checks/cde_0213.sql:146: NOTICE:  PASS d: pg_trigger.tgenabled = 'O' for trg_trade_closed_short_immut after the run
+psql:/tmp/u256-evidence/checks/cde_0213.sql:164: NOTICE:  PASS d: rerun asserts n=0 with no writes (trade 3 ask 3 event 3 outbox 3)
+psql:/tmp/u256-evidence/checks/cde_0213.sql:195: NOTICE:  PASS e: 0213 hash helper reproduces DIGEST_MINIMAL_GENESIS 2eb2cd93049a8be61d4152e9f1fbf70042d17154618aef37508626925ad612ce
+psql:/tmp/u256-evidence/checks/cde_0213.sql:195: NOTICE:  PASS e: unbroken chain, 3 events: every prev_hash is the previous hash, every hash recomputes, last = ledger_head
+psql:/tmp/u256-evidence/sql/0213_revert_auto_closed_short.sql:229: ERROR:  toolaah:0213_config: settings fr60_delivery_jid and default_issuer are required to revert 1 trade(s)
+PASS config: missing fr60_delivery_jid raised (toolaah:0213_config: settings fr60_delivery_jid and default_issuer are required to revert 1 trade(s)), zero writes, trigger still enabled
+=== checks/f_text.sql
+PASS f: ASK_OUTBOX_SQL text equals the notify golden: Q-012 Short on S-0042: 0.2 kg. Reply "Q-012 carry" or "Q-012 settle".
+f: payload {"text": "Q-012 Short on S-0042: 0.2 kg. Reply \"Q-012 carry\" or \"Q-012 settle\".", "chat_jid": "120363000000000001@g.us", "reply_to": null}
+PASS f: qty trimmed as the renderer (1.25, 7): Q-001 Short on S-0042: 1.25 kg. Reply "Q-001 carry" or "Q-001 settle". | Q-001 Short on S-0042: 7 kg. Reply "Q-001 carry" or "Q-001 settle".
+ next_no 
+---------
+       3
+(1 row)
+
+ id 
+----
+(0 rows)
+
+PASS f: hook SQL ran as toolaah_app; one OPEN ask Q-501, the conflicting insert did nothing; ASK series fy 26-27 next_no 4
+ attempt_id 
+------------
+          1
+(1 row)
+
+ version 
+---------
+       1
+(1 row)
+
+ id 
+----
+ 10
+(1 row)
+
+ pending 
+---------
+  100000
+(1 row)
+
+PASS f: pick SQL ran as toolaah_app; ask ANSWERED, trade stamped 2000 (closed_short), not awaiting
+f: rolled back, nothing kept
+U2.56 SQL evidence: all checks passed
+exit 0

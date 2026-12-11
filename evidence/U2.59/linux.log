@@ -1,0 +1,46 @@
+command: cargo test -p toolaah-notify -- alloc_weight
+exit_code: 0
+timestamp: 2026-12-04T03:16:49+00:00
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 (Ubuntu WSL2, ext4 worktree)
+commit: d1cfeb7 + src/alloc_weight and tests/alloc_weight (this branch)
+---
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.58s
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/418/debug/build/toolaah-notify/354033da8637ec1f/out/toolaah_notify-354033da8637ec1f)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/alloc_weight/main.rs (/home/dipen/.cargo-target/418/debug/build/toolaah-notify/a34d5611e1fcb71c/out/alloc_weight-a34d5611e1fcb71c)
+
+running 10 tests
+test alloc_weight_equal_gives_no_token ... ok
+test alloc_weight_gold_extra_and_short ... ok
+test alloc_weight_not_hardcoded_thirty ... ok
+test alloc_weight_per_bar_signed_diffs_ascii_minus ... ok
+test alloc_weight_two_dp_rounding_in_integers ... ok
+test alloc_weight_peti_party_lines_prd_example ... ok
+test alloc_weight_no_negative_mix ... ok
+test alloc_weight_validation_errors ... ok
+test alloc_weight_validation_overflow ... ok
+test alloc_weight_validation_text_over_cap_not_truncated ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/confirm/main.rs (/home/dipen/.cargo-target/418/debug/build/toolaah-notify/196d6f62d6a9b718/out/confirm-196d6f62d6a9b718)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.00s
+
+     Running tests/file_send/main.rs (/home/dipen/.cargo-target/418/debug/build/toolaah-notify/f4ff47add2f7e9f5/out/file_send-f4ff47add2f7e9f5)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.00s
+
+   Doc-tests toolaah_notify
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

@@ -1,0 +1,25 @@
+{
+  "outcome": "ok",
+  "json": {
+    "kind": "booking",
+    "side": "sell",
+    "party_raw": "Parekh brothers Rajkot",
+    "party_match": "PAREKH BROTHERS RAJKOT",
+    "commodity": "silver",
+    "qty": null,
+    "unit": null,
+    "peti": 2,
+    "premium": null,
+    "mcx": null,
+    "gst_incl_price": "18030000",
+    "price_type": "OUTRIGHT",
+    "fix_lines": [],
+    "total_mode": null,
+    "delivery_hint": null,
+    "is_limit_order": false,
+    "reply_to_msg_id": null,
+    "confidence": 1.0,
+    "unsure_fields": []
+  },
+  "delay_ms": 800
+}

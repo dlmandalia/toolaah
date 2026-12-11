@@ -1,0 +1,157 @@
+# U2.54 Windows host: Windows PowerShell running the same script in WSL2 (no native Windows Rust toolchain on this PC).
+os: Microsoft Windows NT 10.0.26300.0 / Windows PowerShell 5.1.26100.10068 calling wsl.exe -d Ubuntu (WSL2 counts as the Windows host; no native Windows Rust toolchain)
+timestamp: 2026-12-04T15:26:17.5556681+05:30
+native cargo: False
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 GNU/Linux
+head: 830644b on factory/234-u2-54-m26-m25
+date: 2026-12-04T09:56:18+00:00
+
+# RED: crates/toolaah-read/src/pending_delivery moved aside (tests only)
+
+$ cargo test -p toolaah-read --locked -- pending_delivery
+error[E0432]: unresolved import `toolaah_read::pending_delivery`
+error[E0432]: unresolved import `toolaah_read::pending_delivery`
+error[E0432]: unresolved import `toolaah_read::pending_delivery`
+error[E0432]: unresolved import `toolaah_read::pending_delivery`
+error[E0432]: unresolved import `toolaah_read::pending_delivery`
+error[E0432]: unresolved import `toolaah_read::pending_delivery`
+For more information about this error, try `rustc --explain E0432`.
+error: could not compile `toolaah-read` (test "pending_delivery") due to 6 previous errors
+warning: build failed, waiting for other jobs to finish...
+exit_code: 101
+
+# RED: crates/toolaah-party/src/jid_lookup moved aside (tests only)
+
+$ cargo test -p toolaah-party --locked -- jid_lookup
+error[E0432]: unresolved import `toolaah_party::jid_lookup`
+For more information about this error, try `rustc --explain E0432`.
+error: could not compile `toolaah-party` (test "jid_lookup") due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+exit_code: 101
+
+# RED: crates/toolaah-core-bin/src/wire/pending_delivery.rs moved aside (tests only)
+
+$ cargo test -p toolaah-core-bin --locked --test wire_pending_delivery
+error[E0432]: unresolved import `toolaah_core_bin::wire::pending_delivery`
+For more information about this error, try `rustc --explain E0432`.
+error: could not compile `toolaah-core-bin` (test "wire_pending_delivery") due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+exit_code: 101
+
+# GREEN
+
+$ cargo test -p toolaah-read --locked -- pending_delivery
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 6.16s
+     Running unittests src/lib.rs (target/debug/build/toolaah-read/73d7b5d38eea8370/out/toolaah_read-73d7b5d38eea8370)
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.00s
+     Running tests/pending_delivery/main.rs (target/debug/build/toolaah-read/ceba682e5095d247/out/pending_delivery-ceba682e5095d247)
+running 30 tests
+test http::pending_delivery_http_2026_on_header_name ... ok
+test report::pending_delivery_n1_no_date_row_omitted_when_zero ... ok
+test report::pending_delivery_json_body_shape ... ok
+test http::pending_delivery_http_2026_on_body_key ... ok
+test report::pending_delivery_awaiting_flag_on_open_ask_rows_carry_unflagged ... ok
+test report::pending_delivery_m1_incomplete_flag_from_incomplete_qty ... ok
+test report::pending_delivery_empty_report_json ... ok
+test http::pending_delivery_http_2026_on_query_key_without_query ... ok
+test report::pending_delivery_n1_no_date_row_is_last_and_not_a_rollup ... ok
+test report::pending_delivery_sections_by_party_then_buy_before_sell ... ok
+test http::pending_delivery_http_unrelated_params_run_all_party_report ... ok
+test sql::pending_delivery_0209_columns_check_and_view_order ... ok
+test sql::pending_delivery_0209_greatest_pending_and_awaiting_ask ... ok
+test sql::pending_delivery_report_sql_m1_least_and_no_date_filter ... ok
+test wa::pending_delivery_party_param_comes_only_from_resolver ... ok
+test wa::pending_delivery_wa_actor_denied_2027_no_query_no_commit ... ok
+test report::pending_delivery_working_line_and_grand_equal_section_sums ... ok
+test sql::pending_delivery_report_sql_grouping_sets_and_predicate ... ok
+test timeout::pending_delivery_resolver_timeout_is_3007_with_one_audit ... ok
+test wa::pending_delivery_wa_resolver_shares_the_query_transaction_m2 ... ok
+test http::pending_delivery_http_2026_on_percent_encoded_query_key ... ok
+test timeout::pending_delivery_statement_timeout_is_3007_no_partial ... ok
+test wa::pending_delivery_wa_grammar_rejects_extra_words ... ok
+test sql::pending_delivery_read_txn_contract_text ... ok
+test wa::pending_delivery_wa_help_runs_no_query_and_no_error ... ok
+test sql::pending_delivery_0209_immutability_and_2028_triggers ... ok
+test timeout::pending_delivery_defaults_two_permits_two_seconds ... ok
+test wa::pending_delivery_wa_grammar_accepts_four_tokens_and_variants ... ok
+test sql::pending_delivery_lint_no_row_lock_clause_on_this_path ... ok
+test timeout::pending_delivery_third_caller_past_acquire_wait_is_3007 ... ok
+test result: ok. 30 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+     Running tests/status_sse/main.rs (target/debug/build/toolaah-read/344a129c041ff9d2/out/status_sse-344a129c041ff9d2)
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.00s
+     Running tests/views/main.rs (target/debug/build/toolaah-read/f8996278e334d82d/out/views-f8996278e334d82d)
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.00s
+   Doc-tests toolaah_read
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit_code: 0
+
+$ cargo test -p toolaah-party --locked -- jid_lookup
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.70s
+     Running unittests src/lib.rs (target/debug/build/toolaah-party/95ea0bc405b067e2/out/toolaah_party-95ea0bc405b067e2)
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/contacts/main.rs (target/debug/build/toolaah-party/70e6c8929dcd8dc4/out/contacts-70e6c8929dcd8dc4)
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.00s
+     Running tests/jid_lookup/main.rs (target/debug/build/toolaah-party/fcfb28fbacc0d4fb/out/jid_lookup-fcfb28fbacc0d4fb)
+running 10 tests
+test jid_lookup_one_hit_in_lks_group_is_own_party_r11b ... ok
+test jid_lookup_reads_only_through_the_supplied_reader ... ok
+test jid_lookup_zero_hits_in_lks_group_is_all_parties ... ok
+test jid_lookup_two_or_more_hits_is_2027_even_in_lks_group ... ok
+test jid_lookup_one_hit_is_that_party ... ok
+test jid_lookup_reader_error_passes_through_without_audit ... ok
+test jid_lookup_unparsable_sender_counts_as_zero_hits ... ok
+test jid_lookup_normalize_strips_server_and_device ... ok
+test jid_lookup_sql_has_no_row_lock_clause ... ok
+test jid_lookup_zero_hits_elsewhere_is_2027_with_one_audit ... ok
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/numbers_alias/main.rs (target/debug/build/toolaah-party/1f23a76a3b1f6ee7/out/numbers_alias-1f23a76a3b1f6ee7)
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.00s
+     Running tests/party_service/main.rs (target/debug/build/toolaah-party/f5a90998eb8c4b19/out/party_service-f5a90998eb8c4b19)
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s
+     Running tests/send_switch/main.rs (target/debug/build/toolaah-party/bf33d08adf25e5a5/out/send_switch-bf33d08adf25e5a5)
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.00s
+   Doc-tests toolaah_party
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit_code: 0
+
+$ cargo test -p toolaah-core-bin --locked --test wire_pending_delivery
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 6.59s
+     Running tests/wire_pending_delivery.rs (target/debug/build/toolaah-core-bin/e1a858653a3ce129/out/wire_pending_delivery-e1a858653a3ce129)
+running 5 tests
+test wire_pending_delivery_path_constant ... ok
+test wire_pending_delivery_passes_query_headers_body_through ... ok
+test wire_pending_delivery_no_query_is_none ... ok
+test wire_pending_delivery_only_get_is_routed ... ok
+test wire_pending_delivery_maps_errors_to_problem_json ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit_code: 0
+
+$ docker exec u254-pg bash /src/evidence/U2.54/check_sql.sh postgresql://postgres@localhost:5432/postgres
+PASS sql_all_migrations_apply_view_columns_additive
+PASS fixture_prd_v056_loads_and_settle_stamps_one_row
+PASS view_greatest_pending_settled_carry_awaiting_extra
+PASS view_non_short_non_extra_rows_unchanged
+PASS report_all_parties_grouping_rows
+PASS report_party_a_only
+PASS report_party_a_has_no_party_b_rows
+PASS r4_v_pending_and_v_trade_position
+PASS fr17_and_all_row_greatest_identity
+PASS predicate_invariant_and_grand_equals_sections
+PASS immutability_trigger_p0001_and_allowed_updates
+PASS m4_check_stamp_and_qty_pair
+PASS guard_2028_on_stamped_trade_only
+exit_code: 0
+
+$ bash -c grep -rniE 'for\s+(no\s+key\s+)?(share|update|key\s+share)' crates/toolaah-read/src/pending_delivery crates/toolaah-party/src/jid_lookup; test $? -eq 1
+exit_code: 0
+wsl_exit_code: 0

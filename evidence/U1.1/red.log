@@ -1,0 +1,272 @@
+date: 2026-11-27T19:51:49Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS (WSL2)
+rustc: rustc 1.100.0 (0ef1bc386 2026-11-09)
+state: tests written, implementation absent (U1.1 round 2, base 65e7098)
+
+$ cargo test -p toolaah-db --locked
+error[E0432]: unresolved imports `toolaah_db::db::DbConfig`, `toolaah_db::db::Param`, `toolaah_db::db::PgDb`, `toolaah_db::db::TxOpts`
+  --> crates/toolaah-db/tests/db/main.rs:12:26
+   |
+12 |     use toolaah_db::db::{DbConfig, Param, PgDb, TxOpts};
+   |                          ^^^^^^^^  ^^^^^  ^^^^  ^^^^^^ no `TxOpts` in `db`
+   |                          |         |      |
+   |                          |         |      no `PgDb` in `db`
+   |                          |         no `Param` in `db`
+   |                          no `DbConfig` in `db`
+
+For more information about this error, try `rustc --explain E0432`.
+error: could not compile `toolaah-db` (test "db") due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+error[E0425]: cannot find value `LOCK_ORDER` in this scope
+  --> /mnt/c/toolaah-wt/012-u1-1-m01-toolaah/crates/toolaah-db/src/db/lock_order.rs:15:20
+   |
+15 |         assert_eq!(LOCK_ORDER.as_slice(), file.as_slice());
+   |                    ^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find type `QuorumCache` in this scope
+  --> /mnt/c/toolaah-wt/012-u1-1-m01-toolaah/crates/toolaah-db/src/db/quorum.rs:18:38
+   |
+18 |         let mut check = |cache: &mut QuorumCache, now: Mono| {
+   |                                      ^^^^^^^^^^^ not found in this scope
+
+warning: unused import: `super::*`
+ --> /mnt/c/toolaah-wt/012-u1-1-m01-toolaah/crates/toolaah-db/src/db/error.rs:5:9
+  |
+5 |     use super::*;
+  |         ^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `super::*`
+ --> /mnt/c/toolaah-wt/012-u1-1-m01-toolaah/crates/toolaah-db/src/db/lock_order.rs:5:9
+  |
+5 |     use super::*;
+  |         ^^^^^^^^
+
+warning: unused import: `super::*`
+ --> /mnt/c/toolaah-wt/012-u1-1-m01-toolaah/crates/toolaah-db/src/db/quorum.rs:6:9
+  |
+6 |     use super::*;
+  |         ^^^^^^^^
+
+error[E0425]: cannot find function `code_for_sqlstate` in this scope
+  --> /mnt/c/toolaah-wt/012-u1-1-m01-toolaah/crates/toolaah-db/src/db/error.rs:10:20
+   |
+10 |         assert_eq!(code_for_sqlstate(Some("40P01")), ErrorCode::RetryExhausted);
+   |                    ^^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find function `code_for_sqlstate` in this scope
+  --> /mnt/c/toolaah-wt/012-u1-1-m01-toolaah/crates/toolaah-db/src/db/error.rs:11:20
+   |
+11 |         assert_eq!(code_for_sqlstate(Some("40001")), ErrorCode::RetryExhausted);
+   |                    ^^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find function `code_for_sqlstate` in this scope
+  --> /mnt/c/toolaah-wt/012-u1-1-m01-toolaah/crates/toolaah-db/src/db/error.rs:12:20
+   |
+12 |         assert_eq!(code_for_sqlstate(Some("55P03")), ErrorCode::Busy);
+   |                    ^^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find function `code_for_sqlstate` in this scope
+  --> /mnt/c/toolaah-wt/012-u1-1-m01-toolaah/crates/toolaah-db/src/db/error.rs:13:20
+   |
+13 |         assert_eq!(code_for_sqlstate(Some("23505")), ErrorCode::Internal);
+   |                    ^^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find function `code_for_sqlstate` in this scope
+  --> /mnt/c/toolaah-wt/012-u1-1-m01-toolaah/crates/toolaah-db/src/db/error.rs:14:20
+   |
+14 |         assert_eq!(code_for_sqlstate(None), ErrorCode::Internal);
+   |                    ^^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find function `map` in this scope
+  --> /mnt/c/toolaah-wt/012-u1-1-m01-toolaah/crates/toolaah-db/src/db/error.rs:19:20
+   |
+19 |         assert_eq!(map(sqlx::Error::PoolTimedOut).code, ErrorCode::Busy);
+   |                    ^^^ not found in this scope
+
+error[E0425]: cannot find function `map` in this scope
+  --> /mnt/c/toolaah-wt/012-u1-1-m01-toolaah/crates/toolaah-db/src/db/error.rs:20:20
+   |
+20 |         assert_eq!(map(sqlx::Error::RowNotFound).code, ErrorCode::Internal);
+   |                    ^^^ not found in this scope
+
+error[E0425]: cannot find function `check_lock_order` in this scope
+  --> /mnt/c/toolaah-wt/012-u1-1-m01-toolaah/crates/toolaah-db/src/db/lock_order.rs:20:17
+   |
+20 |         assert!(check_lock_order(&[]).is_ok());
+   |                 ^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find function `check_lock_order` in this scope
+  --> /mnt/c/toolaah-wt/012-u1-1-m01-toolaah/crates/toolaah-db/src/db/lock_order.rs:22:13
+   |
+22 |             check_lock_order(&[
+   |             ^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find function `check_lock_order` in this scope
+  --> /mnt/c/toolaah-wt/012-u1-1-m01-toolaah/crates/toolaah-db/src/db/lock_order.rs:35:19
+   |
+35 |         let err = check_lock_order(&[("bar", 1), ("trade", 2)]).err();
+   |                   ^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find function `check_lock_order` in this scope
+  --> /mnt/c/toolaah-wt/012-u1-1-m01-toolaah/crates/toolaah-db/src/db/lock_order.rs:38:17
+   |
+38 |         assert!(check_lock_order(&[("trade", 2), ("trade", 2)]).is_err());
+   |                 ^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find function `check_lock_order` in this scope
+  --> /mnt/c/toolaah-wt/012-u1-1-m01-toolaah/crates/toolaah-db/src/db/lock_order.rs:39:17
+   |
+39 |         assert!(check_lock_order(&[("trade", 3), ("trade", 2)]).is_err());
+   |                 ^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find function `check_lock_order` in this scope
+  --> /mnt/c/toolaah-wt/012-u1-1-m01-toolaah/crates/toolaah-db/src/db/lock_order.rs:41:13
+   |
+41 |             check_lock_order(&[("nope", 1)]).err().map(|e| e.code),
+   |             ^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0433]: cannot find type `QuorumCache` in this scope
+  --> /mnt/c/toolaah-wt/012-u1-1-m01-toolaah/crates/toolaah-db/src/db/quorum.rs:16:25
+   |
+16 |         let mut cache = QuorumCache::default();
+   |                         ^^^^^^^^^^^ use of undeclared type `QuorumCache`
+
+error[E0433]: cannot find type `QuorumCache` in this scope
+  --> /mnt/c/toolaah-wt/012-u1-1-m01-toolaah/crates/toolaah-db/src/db/quorum.rs:35:25
+   |
+35 |         let mut cache = QuorumCache::default();
+   |                         ^^^^^^^^^^^ use of undeclared type `QuorumCache`
+
+error[E0425]: cannot find function `row_ok` in this scope
+  --> /mnt/c/toolaah-wt/012-u1-1-m01-toolaah/crates/toolaah-db/src/db/quorum.rs:45:17
+   |
+45 |         assert!(row_ok("streaming", "sync", None));
+   |                 ^^^^^^ not found in this scope
+
+error[E0425]: cannot find function `row_ok` in this scope
+  --> /mnt/c/toolaah-wt/012-u1-1-m01-toolaah/crates/toolaah-db/src/db/quorum.rs:46:17
+   |
+46 |         assert!(row_ok("streaming", "sync", lag(50)));
+   |                 ^^^^^^ not found in this scope
+
+error[E0425]: cannot find function `row_ok` in this scope
+  --> /mnt/c/toolaah-wt/012-u1-1-m01-toolaah/crates/toolaah-db/src/db/quorum.rs:47:18
+   |
+47 |         assert!(!row_ok("streaming", "sync", lag(51)));
+   |                  ^^^^^^ not found in this scope
+
+error[E0425]: cannot find function `row_ok` in this scope
+  --> /mnt/c/toolaah-wt/012-u1-1-m01-toolaah/crates/toolaah-db/src/db/quorum.rs:48:18
+   |
+48 |         assert!(!row_ok("catchup", "sync", None));
+   |                  ^^^^^^ not found in this scope
+
+error[E0425]: cannot find function `row_ok` in this scope
+  --> /mnt/c/toolaah-wt/012-u1-1-m01-toolaah/crates/toolaah-db/src/db/quorum.rs:49:18
+   |
+49 |         assert!(!row_ok("streaming", "async", None));
+   |                  ^^^^^^ not found in this scope
+
+error[E0425]: cannot find function `row_ok` in this scope
+  --> /mnt/c/toolaah-wt/012-u1-1-m01-toolaah/crates/toolaah-db/src/db/quorum.rs:50:18
+   |
+50 |         assert!(!row_ok("streaming", "potential", lag(1)));
+   |                  ^^^^^^ not found in this scope
+
+Some errors have detailed explanations: E0425, E0433.
+For more information about an error, try `rustc --explain E0425`.
+warning: `toolaah-db` (lib test) generated 3 warnings
+error: could not compile `toolaah-db` (lib test) due to 23 previous errors; 3 warnings emitted
+warning: unused dependency `sqlx`
+  --> crates/toolaah-db/Cargo.toml:10:1
+   |
+10 | sqlx = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `sqlx`
+help: to still use for development builds, move to `dev-dependencies`
+warning: `toolaah-db` (manifest) generated 1 warning
+exit: 101
+
+# Round 3 RED (after rebase onto 1192a19, CR-008 port Param): at_nfr_8_a now runs statements through Box<dyn Tx> from PgDb::tx();
+# PgTx still had inherent execute/fetch_i64 on its own Param and no Tx::execute/fetch_i64 override.
+$ cargo nextest run -p toolaah-db -E 'test(/db/)'
+error[E0308]: mismatched types
+   --> crates/toolaah-db/tests/db/main.rs:239:34
+    |
+239 |             tx.execute(insert, &[Param::I64(id), text("x")])
+    |                                  ^^^^^^^^^^^^^^ expected `Param<'_>`, found `Param`
+    |
+    = note: `toolaah_ports::Param` and `toolaah_db::db::Param<'_>` have similar names, but are actually distinct types
+note: `toolaah_ports::Param` is defined in crate `toolaah_ports`
+   --> contracts/ports/src/service.rs:28:1
+    |
+ 28 | pub enum Param {
+    | ^^^^^^^^^^^^^^
+note: `toolaah_db::db::Param<'_>` is defined in crate `toolaah_db`
+   --> /home/dipen/toolaah-wt/012-u1-1-m01-toolaah/crates/toolaah-db/src/db/tx.rs:28:1
+    |
+ 28 | pub enum Param<'a> {
+    | ^^^^^^^^^^^^^^^^^^
+
+error[E0308]: mismatched types
+   --> crates/toolaah-db/tests/db/main.rs:248:30
+    |
+248 |         tx.execute(insert, &[Param::I64(1), text("x")])
+    |                              ^^^^^^^^^^^^^ expected `Param<'_>`, found `Param`
+    |
+    = note: `toolaah_ports::Param` and `toolaah_db::db::Param<'_>` have similar names, but are actually distinct types
+note: `toolaah_ports::Param` is defined in crate `toolaah_ports`
+   --> contracts/ports/src/service.rs:28:1
+    |
+ 28 | pub enum Param {
+    | ^^^^^^^^^^^^^^
+note: `toolaah_db::db::Param<'_>` is defined in crate `toolaah_db`
+   --> /home/dipen/toolaah-wt/012-u1-1-m01-toolaah/crates/toolaah-db/src/db/tx.rs:28:1
+    |
+ 28 | pub enum Param<'a> {
+    | ^^^^^^^^^^^^^^^^^^
+
+error[E0308]: mismatched types
+   --> crates/toolaah-db/tests/db/main.rs:251:40
+    |
+251 |         let dup = tx.execute(insert, &[Param::I64(1), text("y")]).await;
+    |                                        ^^^^^^^^^^^^^ expected `Param<'_>`, found `Param`
+    |
+    = note: `toolaah_ports::Param` and `toolaah_db::db::Param<'_>` have similar names, but are actually distinct types
+note: `toolaah_ports::Param` is defined in crate `toolaah_ports`
+   --> contracts/ports/src/service.rs:28:1
+    |
+ 28 | pub enum Param {
+    | ^^^^^^^^^^^^^^
+note: `toolaah_db::db::Param<'_>` is defined in crate `toolaah_db`
+   --> /home/dipen/toolaah-wt/012-u1-1-m01-toolaah/crates/toolaah-db/src/db/tx.rs:28:1
+    |
+ 28 | pub enum Param<'a> {
+    | ^^^^^^^^^^^^^^^^^^
+
+error[E0308]: mismatched types
+   --> crates/toolaah-db/tests/db/main.rs:328:30
+    |
+328 |         tx.execute(insert, &[Param::I64(7), text("h")])
+    |                              ^^^^^^^^^^^^^ expected `Param<'_>`, found `Param`
+    |
+    = note: `toolaah_ports::Param` and `toolaah_db::db::Param<'_>` have similar names, but are actually distinct types
+note: `toolaah_ports::Param` is defined in crate `toolaah_ports`
+   --> contracts/ports/src/service.rs:28:1
+    |
+ 28 | pub enum Param {
+    | ^^^^^^^^^^^^^^
+note: `toolaah_db::db::Param<'_>` is defined in crate `toolaah_db`
+   --> /home/dipen/toolaah-wt/012-u1-1-m01-toolaah/crates/toolaah-db/src/db/tx.rs:28:1
+    |
+ 28 | pub enum Param<'a> {
+    | ^^^^^^^^^^^^^^^^^^
+
+For more information about this error, try `rustc --explain E0308`.
+error: could not compile `toolaah-db` (test "db") due to 4 previous errors
+error: command `/home/dipen/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo '--color=auto' test --no-run '--message-format=json-render-diagnostics' '--package=toolaah-db'` exited with code 101
+exit=101

@@ -1,0 +1,70 @@
+# Part 1: native Windows run (Git Bash bash.exe, Windows psql.exe, python.exe, git.exe) on a fresh Windows git clone.
+date: 2026-12-05T15:26:18Z
+os: Microsoft Windows [Version 10.0.26300.10075] / MINGW64_NT-10.0-26300 3.6.7-fb42d713.x86_64 2026-03-29 11:44
+shell: Git Bash 5.3.9(1)-release (C:\Program Files\Git\usr\bin\bash.exe), started from WSL2 through Windows interop
+psql --version: psql (PostgreSQL) 16.9 (C:\Users\dipen\AppData\Local\Temp\pg16-win\pgsql\bin\psql.exe)
+server: PostgreSQL 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit (localhost:7360, the WSL2 throwaway cluster reached from Windows)
+python: Python 3.15.2 (C:\Users\dipen\AppData\Local\Microsoft\WindowsApps\python.exe), PyYAML 6.0.4
+git: git version 2.54.0.windows.1, checkout dac1ce1, origin/main 43fc105, core.autocrlf=true (fresh Windows git clone of factory/226-u2-50-w2-integrator from C:\toolaah, same commit as origin, in C:\Users\dipen\AppData\Local\Temp\u250-win-205422/toolaah)
+cargo: no Windows-native Rust toolchain on this host
+
+$ file contracts/sql/lock_order.txt
+contracts/sql/lock_order.txt: ASCII text, with CRLF line terminators
+
+$ bash evidence/U2.50/check_sql.sh postgresql://postgres@localhost:7360/postgres
+  apply_ms 0206+0207+0208: 76 (budget < 2000)
+PASS migrate_up_all_and_0206_0208_under_2s
+PASS triggers_compile_and_enabled
+PASS invoice_constraints
+PASS invoice_adjust_append_only
+PASS dest_jid_seed_and_fr60_pin
+PASS query_escalate_banner_at_commit
+PASS app_revoke_truncate_trigger
+PASS lock_order_22_and_tables_exist
+PASS merged_migrations_unchanged
+exit=0
+
+$ psql -At -c "select count(*) from pg_database where datname like 'toolaah_u250%'"
+0
+
+$ python evidence/U2.50/check_openapi.py .
+PASS paths_files_parse
+PASS refs_resolve
+PASS operation_ids_unique
+PASS error_codes_2019_2025
+PASS write_ops_security
+PASS no_resend_route
+PASS events_files
+exit=0
+
+$ tr -d "\r" < contracts/sql/lock_order.txt | grep -c ""
+22
+
+# The wrapper script set refs/remotes/origin/main in the clone to C:\toolaah's origin/main (43fc105) so merged_migrations_unchanged
+# can diff against it; the clone itself came from C:\toolaah because an https clone from Git Bash stalled on credentials.
+
+# Part 2: cargo. WINDOWS-GAP: no Windows-native Rust toolchain on this host (no C:\Users\dipen\.cargo, no cargo on the Git Bash PATH),
+# as in evidence/U2.46/windows.log. cargo runs in WSL2 directly (WSL2 counts as the Windows host, per the factory notes), on the same commit.
+date: 2026-12-05T15:38:19Z; checkout: dac1ce1; rust: rustc 1.100.0 (0ef1bc386 2026-11-09)
+
+$ cargo check --workspace --locked
+warning: `toolaah-alloc` (manifest) generated 1 warning
+warning: `toolaah-core-bin` (manifest) generated 9 warnings
+warning: `toolaah-excess` (manifest) generated 1 warning
+warning: `toolaah-idem` (manifest) generated 1 warning
+warning: `toolaah-pricing` (manifest) generated 1 warning
+warning: `toolaah-trade` (manifest) generated 1 warning
+warning: `toolaah-wa-parse` (manifest) generated 2 warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2m 54s
+exit=0
+
+$ cargo check -p toolaah-core-bin --locked --features gowa-prod
+warning: `toolaah-core-bin` (manifest) generated 9 warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 36.94s
+exit=0
+
+$ cargo check -p toolaah-core-bin --locked --features fake-transport
+warning: `toolaah-core-bin` (manifest) generated 9 warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3m 31s
+exit=0
+

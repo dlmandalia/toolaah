@@ -1,0 +1,69 @@
+# CR-081 red run (raw_sql_invoice before 0220_note_grants.sql)
+# timestamp: 2026-12-07T02:39:50Z
+# os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 (WSL2 Linux)
+# commit: bc2d3d0f (contracts/sql unchanged: no 0220)
+# server: PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit (throwaway postgres:16 container, trust auth, 127.0.0.1:17320)
+# note: expected FAIL for r11/r12 (42501 permission denied for table note)
+
+--- ls contracts/sql/0220*
+ls: cannot access 'contracts/sql/0220*': No such file or directory
+
+--- TOOLAAH_TEST_PG_URL=postgres://postgres@127.0.0.1:17320/postgres cargo test -p toolaah-docs --features postgres --test raw_sql_invoice -- --include-ignored
+    Blocking waiting for file lock on package cache
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3m 16s
+     Running tests/raw_sql_invoice/main.rs (/home/dipen/.cargo-target/645/debug/build/toolaah-docs/4fb4be68f61a68ef/out/raw_sql_invoice-4fb4be68f61a68ef)
+
+running 22 tests
+test raw_sql_invoice::adjust::r09_second_adjust_same_pair has been running for over 60 seconds
+test raw_sql_invoice::adjust::r10_update_or_delete_adjust has been running for over 60 seconds
+test raw_sql_invoice::adjust::r11_adjusted_without_stored_ref has been running for over 60 seconds
+test raw_sql_invoice::adjust::r12_rewrite_dn_pointer has been running for over 60 seconds
+test raw_sql_invoice::adjust::r11_adjusted_without_stored_ref ... FAILED
+test raw_sql_invoice::adjust::r10_update_or_delete_adjust ... ok
+test raw_sql_invoice::adjust::r09_second_adjust_same_pair ... ok
+test raw_sql_invoice::adjust::r12_rewrite_dn_pointer ... FAILED
+test raw_sql_invoice::invoice::r01_current_without_booking_or_do ... ok
+test raw_sql_invoice::invoice::r03_two_current_same_party_booking ... ok
+test raw_sql_invoice::invoice::r02_current_with_null_party ... ok
+test raw_sql_invoice::invoice::r04_two_current_same_party_do ... ok
+test raw_sql_invoice::invoice::r05_two_current_same_chain_root ... ok
+test raw_sql_invoice::invoice::r08_supersedes_id_clash ... ok
+test raw_sql_invoice::invoice::r06_is_current_status_drift ... ok
+test raw_sql_invoice::invoice::r07_issuer_no_fy_clash ... ok
+test raw_sql_invoice::invoice::r08_supersedes_id_cycle ... ok
+test raw_sql_invoice::invoice::r25_first_current_without_supersedes_id ... ok
+test raw_sql_invoice::invoice::r28_supersedes_self ... ok
+test raw_sql_invoice::invoice::r24_party_booking_5_and_party_do_5_both_current ... ok
+test raw_sql_invoice::owner::r13_delete_current_invoice ... ok
+test raw_sql_invoice::owner::r23_insert_migration_owned_catalog ... ok
+test raw_sql_invoice::owner::r21_truncate_five_tables ... ok
+test raw_sql_invoice::owner::r22_disable_trigger_on_invoice ... ok
+test raw_sql_invoice::owner::raw_sql_invoice_tgenabled_guards_origin_mode ... ok
+test raw_sql_invoice::sheet_mirror::r30_second_sheet_mirror_same_idem_key ... ok
+
+failures:
+
+---- raw_sql_invoice::adjust::r11_adjusted_without_stored_ref stdout ----
+
+thread 'raw_sql_invoice::adjust::r11_adjusted_without_stored_ref' (1476581) panicked at crates/toolaah-docs/tests/raw_sql_invoice/adjust.rs:85:9:
+assertion `left == right` failed: SQLSTATE: permission denied for table note
+  left: "42501"
+ right: "P0001"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- raw_sql_invoice::adjust::r12_rewrite_dn_pointer stdout ----
+
+thread 'raw_sql_invoice::adjust::r12_rewrite_dn_pointer' (1476582) panicked at crates/toolaah-docs/tests/raw_sql_invoice/adjust.rs:127:9:
+assertion `left == right` failed: SQLSTATE: permission denied for table note
+  left: "42501"
+ right: "P0001"
+
+
+failures:
+    raw_sql_invoice::adjust::r11_adjusted_without_stored_ref
+    raw_sql_invoice::adjust::r12_rewrite_dn_pointer
+
+test result: FAILED. 20 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 132.88s
+
+error: test failed, to rerun pass `-p toolaah-docs --test raw_sql_invoice`
+exit=101

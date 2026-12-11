@@ -1,0 +1,134 @@
+date: 2026-12-05T02:58:12Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 GNU/Linux / Ubuntu 24.04.4 LTS (WSL2)
+psql --version: psql (PostgreSQL) 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1) (postgresql-client-16 deb extracted with dpkg -x, no root)
+server: PostgreSQL 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit
+  (postgresql-16 deb extracted with dpkg -x, no root; fresh throwaway cluster in /dev/shm on localhost:7120, trust auth, fsync=off)
+python: Python 3.12.3, PyYAML 6.0.1
+checkout: 321af3d (factory/202-u2-46-w2-integrator) in /home/dipen/toolaah-wt/202-u2-46-w2-integrator
+rust: rustc 1.100.0 (0ef1bc386 2026-11-09); node v22.22.2, npm 10.9.7
+
+$ bash factory/checks.sh   (the main checkout factory/checks.sh, run from the worktree at 1f63b47; 321af3d after it changes only evidence/U2.46/check_sql.sh)
+toolaah checks in /home/dipen/toolaah-wt/202-u2-46-w2-integrator
+    ... (cargo check/test/clippy and toolaah-ui lines elided; 213 "test result: ok" lines, 0 FAILED)
+    test db::lock_order::tests::lock_order_matches_contract_file ... ok
+    test canonical_list_keeps_w0_order ... ok
+    test lock_order::f8_matches_lock_order_txt ... ok
+toolaah checks passed
+exit=0
+
+# Red run before 0204/0205, the paths/events files and the lock_order.txt edit: see red.log.
+$ bash evidence/U2.46/check_sql.sh postgresql://postgres@localhost:7120/postgres
+  apply_ms 0204+0205: 23 (budget < 2000)
+PASS migrate_up_all_sql_numeric_order_0204_0205_under_2s
+PASS sql_0204_0205_apply_without_0203
+PASS outbox_state_and_kind_checks_widened
+PASS triggers_t1_to_t7_present_enabled_plpgsql_invoker
+PASS gowa_presend_class_seed_is_local_log_only
+PASS toolaah_app_revokes_and_guards
+PASS lock_order_txt_is_the_18_line_list
+exit=0
+
+$ psql -At -c "select count(*) from pg_database where datname like 'toolaah_u246%'"
+0
+
+$ python3 evidence/U2.46/check_openapi.py .
+PASS paths_are_the_nine_routes
+PASS every_operation_has_operation_id_and_responses
+PASS operation_ids_unique
+PASS all_refs_resolve_into_core_v1
+PASS codes_2014_2016_2017_2018_in_x_error_codes
+PASS new_code_responses_inline_problem_json
+PASS objects_additional_properties_false
+PASS bridge_routes_bridge_bearer_and_idempotency_key
+PASS events_sse_four_names
+PASS events_sse_data_id_state_version_at
+PASS events_audit_actions_start_booking_post
+PASS events_audit_action_set
+PASS events_audit_object_type_and_source
+exit=0
+
+$ grep -c "" contracts/sql/lock_order.txt; sed -n 2p contracts/sql/lock_order.txt; tr "\n" " " < contracts/sql/lock_order.txt
+18
+booking_post
+msg_claim booking_post trade receipt bar allocation excess_entry doc doc_version series settlement note note_number ask outbox party setting ledger_head 
+
+$ grep -n "C-R3-T2 (b): deferred, order-independent; prior-txn POSTED/ACKED cleanup allowed; parent still SENDING rejected at COMMIT." contracts/sql/0205_booking_post_guards.sql; grep -ci "security definer" contracts/sql/0205_booking_post_guards.sql
+62:-- C-R3-T2 (b): deferred, order-independent; prior-txn POSTED/ACKED cleanup allowed; parent still SENDING rejected at COMMIT.
+0
+
+$ grep -n "NEW" contracts/sql/0204_booking_post.sql
+7:-- NEW is not a state (R3-3c, O3): the intent inserts SENDING and its outbox row in one COMMIT.
+67:create unique index uq_outbox_live_idem on outbox (idem_key) where state in ('NEW', 'CLAIMED');
+89:    check (state in ('NEW', 'CLAIMED', 'DONE', 'DEAD', 'HELD_GATED', 'HELD_EXPIRED', 'UNKNOWN', 'FAILED_PRESEND', 'RETIRED'));
+
+$ cargo check --workspace --locked
+warning: `toolaah-wa-parse` (manifest) generated 2 warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1m 42s
+exit=0
+
+$ cargo check -p toolaah-core-bin --locked --features gowa-prod
+warning: `toolaah-core-bin` (manifest) generated 8 warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.40s
+exit=0
+
+$ cargo check -p toolaah-core-bin --locked --features fake-transport
+warning: `toolaah-core-bin` (manifest) generated 8 warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.50s
+exit=0
+
+$ cd toolaah-wa-bridge && mkdir -p dist/fake && touch dist/fake/stale.js && npm run build:prod
+
+> toolaah-wa-bridge@0.1.0 build:prod
+> tsc -p tsconfig.json && node -e "require('fs').rmSync('dist/fake', { recursive: true, force: true })"
+
+exit=0
+dist/fake: absent
+
+$ git diff --name-only origin/main...HEAD
+contracts/events/booking_post.yaml
+contracts/openapi/paths/booking_post.yaml
+contracts/sql/0204_booking_post.sql
+contracts/sql/0205_booking_post_guards.sql
+contracts/sql/lock_order.txt
+crates/toolaah-core-bin/Cargo.toml
+crates/toolaah-db/src/db/lock_order.rs
+crates/toolaah-notes/src/settle.rs
+crates/toolaah-notes/tests/lock_order.rs
+crates/toolaah-outbox/tests/handoff/lint.rs
+evidence/U2.46/check_openapi.py
+evidence/U2.46/check_sql.sh
+evidence/U2.46/defects.md
+evidence/U2.46/red.log
+toolaah-wa-bridge/package.json
+
+$ git diff origin/main...HEAD -- contracts/sql/0012_outbox.sql contracts/sql/0020_outbox_holding_lock.sql contracts/openapi/core-v1.yaml contracts/errors.toml contracts/openapi/paths/wa.yaml | wc -c
+0
+
+$ git diff origin/main...HEAD -- crates/toolaah-core-bin/Cargo.toml toolaah-wa-bridge/package.json
+diff --git a/crates/toolaah-core-bin/Cargo.toml b/crates/toolaah-core-bin/Cargo.toml
+index 737ba02..4bfc614 100644
+--- a/crates/toolaah-core-bin/Cargo.toml
++++ b/crates/toolaah-core-bin/Cargo.toml
+@@ -41,3 +41,8 @@ toolaah-settings = { workspace = true }
+ toolaah-ports = { workspace = true, features = ["mock"] }
+ async-trait = { workspace = true }
+ mockall = { workspace = true }
++
++[features]
++default = []
++gowa-prod = []
++fake-transport = []
+diff --git a/toolaah-wa-bridge/package.json b/toolaah-wa-bridge/package.json
+index fa884a1..0d36f10 100644
+--- a/toolaah-wa-bridge/package.json
++++ b/toolaah-wa-bridge/package.json
+@@ -6,7 +6,8 @@
+   "scripts": {
+     "test": "tsc --noEmit && node --test",
+     "lint": "tsc --noEmit",
+-    "build": "tsc -p tsconfig.json"
++    "build": "tsc -p tsconfig.json",
++    "build:prod": "tsc -p tsconfig.json && node -e \"require('fs').rmSync('dist/fake', { recursive: true, force: true })\""
+   },
+   "devDependencies": {
+     "typescript": "^5.9.3",

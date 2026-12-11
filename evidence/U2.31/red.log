@@ -1,0 +1,42 @@
+# U2.31 red run 2026-12-04T05:42:21Z on 8b698c5 (tests only, no src/peti)
+$ cargo test -p toolaah-stock --test peti
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling mockall_derive v0.15.0
+   Compiling predicates-core v1.0.10
+   Compiling futures-core v0.3.34
+   Compiling termtree v0.5.1
+   Compiling anstyle v1.0.14
+   Compiling mockall v0.15.0
+   Compiling cfg-if v1.0.5
+   Compiling predicates-tree v1.0.13
+   Compiling predicates v3.1.4
+   Compiling fragile v2.1.0
+   Compiling downcast v0.11.0
+   Compiling smallvec v1.16.6
+   Compiling toolaah-types v0.1.0 (/home/dipen/toolaah-wt/154-u2-31-m10-peti/contracts/types)
+   Compiling toolaah-clock v0.1.0 (/home/dipen/toolaah-wt/154-u2-31-m10-peti/contracts/clock)
+   Compiling toolaah-stock v0.1.0 (/home/dipen/toolaah-wt/154-u2-31-m10-peti/crates/toolaah-stock)
+   Compiling syn v2.0.119
+   Compiling syn v3.0.10
+   Compiling async-trait v0.1.92
+   Compiling toolaah-ports v0.1.0 (/home/dipen/toolaah-wt/154-u2-31-m10-peti/contracts/ports)
+error[E0432]: unresolved import `toolaah_stock::peti`
+ --> crates/toolaah-stock/tests/peti/main.rs:8:24
+  |
+8 |     use toolaah_stock::peti::peti_count;
+  |                        ^^^^ could not find `peti` in `toolaah_stock`
+
+For more information about this error, try `rustc --explain E0432`.
+error: could not compile `toolaah-stock` (test "peti") due to 1 previous error
+exit=101

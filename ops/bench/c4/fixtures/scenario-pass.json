@@ -1,0 +1,51 @@
+{
+  "t0_base": "2026-12-01T10:00:00.000Z",
+  "messages": {
+    "B1": {
+      "t0_ms": 0,
+      "claim": {"state": "DONE", "attempt_id": 1, "attempts": 1},
+      "attempts": [
+        {"provider": "gpt-6-luna", "outcome": "ok", "start_ms": 10, "ms": 2400, "queue_ms": 0}
+      ],
+      "sends": [{"ms": 3100, "text": "C4 fake reply 1"}]
+    },
+    "B2": {
+      "t0_ms": 3,
+      "claim": {"state": "DONE", "attempt_id": 1, "attempts": 1},
+      "attempts": [
+        {"provider": "gpt-6-luna", "outcome": "ok", "start_ms": 20, "ms": 2500, "queue_ms": 0}
+      ],
+      "sends": [{"ms": 3300, "text": "C4 fake reply 2"}]
+    },
+    "B3": {
+      "t0_ms": 6,
+      "claim": {"state": "DONE", "attempt_id": 1, "attempts": 1},
+      "attempts": [
+        {"provider": "gpt-6-luna", "outcome": "busy", "start_ms": 30, "ms": 0, "queue_ms": 0},
+        {"provider": "claude-haiku", "outcome": "ok", "start_ms": 2450, "ms": 2100, "queue_ms": 2420}
+      ],
+      "sends": [{"ms": 4700, "text": "C4 fake reply 3"}]
+    },
+    "B4": {
+      "t0_ms": 9,
+      "claim": {"state": "DONE", "attempt_id": 1, "attempts": 1},
+      "attempts": [
+        {"provider": "gpt-6-luna", "outcome": "ok", "start_ms": 2550, "ms": 2300, "queue_ms": 2530}
+      ],
+      "sends": [{"ms": 5000, "text": "C4 fake reply 4"}]
+    },
+    "S1": {
+      "t0_ms": 80000,
+      "claim": {"state": "ASKED", "attempt_id": 1, "attempts": 1},
+      "attempts": [
+        {"provider": "gpt-6-luna", "outcome": "timeout", "start_ms": 80010, "ms": 3000, "queue_ms": 0},
+        {"provider": "claude-haiku", "outcome": "timeout", "start_ms": 83020, "ms": 2400, "queue_ms": 0}
+      ],
+      "sends": [
+        {"ms": 45100, "text": "Still working on it, ref Q-101", "holding": true},
+        {"ms": 50000, "text": "Asked the group to confirm, ref Q-101"}
+      ]
+    }
+  },
+  "rss_mb": [412, 455]
+}

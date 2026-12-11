@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# Fake outage_cmd: the VPS standby goes away.
+. "$(dirname "$0")/lib.sh"
+fake_log "$@"
+echo 1 >"$st/outage"
+exit 0

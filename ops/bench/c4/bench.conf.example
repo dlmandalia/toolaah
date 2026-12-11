@@ -1,0 +1,49 @@
+# C4 AI burst bench config (U3.14). Copy to ops/bench/c4/bench.conf (or point
+# TOOLAAH_C4_CONF / --config at it) and run: bash ops/bench/c4/run.sh --live
+# key=value lines, # comments; parsed, never sourced. An empty value takes the
+# default; required keys have none. Relative paths are from the repo root.
+# *_cmd values are split on spaces and run as given, without a shell.
+
+# gowa-stub base URL (U1.109): /test/webhook, /test/sends, /test/reset.
+stub_url=http://127.0.0.1:18083
+
+# 4 AI-path message texts (free text the code parser cannot handle), one per line.
+burst_file=ops/bench/c4/burst.txt
+chat_jid=120363000000000000@g.us
+sender=919800000001@s.whatsapp.net
+
+# Read-only queries only (msg_claim, outbox, ai_attempt, metric_rss).
+psql_bin=psql
+pg_dsn=postgresql://toolaah_ro@127.0.0.1:5432/toolaah
+
+# ai_attempt.provider values in each permit pool.
+cloud_providers=gpt-6-luna,claude-haiku
+local_providers=qwen
+
+# Optional read-only command; gets <earliest burst t0 ISO> <claim key>... and prints
+# one JSON object per line: {claim_key, attempt_id, provider, outcome, start_ms, ms,
+# queue_ms}, start_ms relative to that t0. Without it ai_attempt is read and the
+# permit gate is not verifiable (ai_attempt has no start time).
+attempts_cmd=
+
+# Slow case for the 45 s holding reply: host-specific operator commands, e.g. a
+# stall of the write path on a test stack. Without slow_on_cmd the slow case is
+# skipped and holding_exercised is false.
+slow_on_cmd=
+slow_off_cmd=
+slow_msgs=1
+
+# Core RSS: rss_cmd prints core RSS bytes and is sampled every 1 s; without it
+# the metric_rss rows for rss_process in the run window are read.
+rss_process=core
+rss_cmd=
+
+curl_bin=curl
+docker_bin=docker
+# Comma list of images whose digests go into summary.json.
+images=toolaah-core,toolaah-ai-adapter,toolaah-wa-bridge,toolaah-gowa-stub
+
+# Seconds to follow replies after each send (70 covers the 60 s max reply).
+follow_s=70
+# Where a live run files D-560..D-569.
+defects_dir=defects

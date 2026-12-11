@@ -1,0 +1,20 @@
+# CR-069 red run (new tests before the code)
+# command: TOOLAAH_TEST_DB_URL=postgres://toolaah_app@127.0.0.1:55432/toolaah_test cargo test -p toolaah-delivery --features postgres --test pg --locked
+# timestamp: 2026-12-06T05:13:27Z
+# os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 (WSL2 Linux)
+# commit: f9e99a2 (tests added, src unchanged)
+# note: expected FAIL; extra_short.rs does not compile without PgExtraShortStore, PgCarrySettleAskHook, their constants and src/pg/extra_short_store.rs
+
+   Compiling toolaah-delivery v0.1.0 (/home/dipen/toolaah-wt/303-cr-069-m18-postgres/crates/toolaah-delivery)
+error: couldn't read `crates/toolaah-delivery/tests/pg/../../src/pg/extra_short_store.rs`: No such file or directory (os error 2)
+   --> crates/toolaah-delivery/tests/pg/extra_short.rs:510:15
+510 |     let src = include_str!("../../src/pg/extra_short_store.rs");
+
+error[E0432]: unresolved imports `toolaah_delivery::pg::ASK_SERIES_LOCK_BIGINT_SQL`, `toolaah_delivery::pg::DEFAULT_ISSUER_KEY`, `toolaah_delivery::pg::EXTRA_BILLING_CLOSED`, `toolaah_delivery::pg::EXTRA_BILLING_FIELD`, `toolaah_delivery::pg::EXTRA_BILLING_RULE`, `toolaah_delivery::pg::FR60_DELIVERY_JID_KEY`, `toolaah_delivery::pg::PgCarrySettleAskHook`, `toolaah_delivery::pg::PgExtraShortStore`
+  --> crates/toolaah-delivery/tests/pg/extra_short.rs:12:5
+12 |     ASK_SERIES_LOCK_BIGINT_SQL, DEFAULT_ISSUER_KEY, EXTRA_BILLING_CLOSED, EXTRA_BILLING_FIELD,
+13 |     EXTRA_BILLING_RULE, FR60_DELIVERY_JID_KEY, PgCarrySettleAskHook, PgDelivery, PgExtraShortStore,
+
+For more information about this error, try `rustc --explain E0432`.
+error: could not compile `toolaah-delivery` (test "pg") due to 2 previous errors
+exit: 101

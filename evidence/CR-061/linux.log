@@ -1,0 +1,60 @@
+timestamp: 2026-12-05T22:31:25Z
+branch: factory/289-cr-061-f8-delivery (working tree; lock_order.txt + 5 pins changed)
+base: origin/main 80697a2
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+rust: rustc 1.100.0 (0ef1bc386 2026-11-09)
+
+# lock_order.txt around the new slot
+$ grep -n -A1 -B1 delivery_net contracts/sql/lock_order.txt; wc -l contracts/sql/lock_order.txt
+6-allocation
+7:delivery_net
+8-excess_entry
+23 contracts/sql/lock_order.txt
+
+# RED: cargo test --workspace --locked --no-fail-fast with only lock_order.txt changed
+test db::lock_order::tests::lock_order_matches_contract_file ... FAILED
+test result: FAILED. 8 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+error: test failed, to rerun pass `-p toolaah-db --lib`
+test canonical_list_keeps_w0_order ... FAILED
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+error: test failed, to rerun pass `-p toolaah-notes --test lock_order`
+test booking_post_lint_lock_order::booking_post_lock_order_txt_is_read_from_contracts ... FAILED
+test result: FAILED. 56 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+error: test failed, to rerun pass `-p toolaah-outbox --test booking_post`
+test lock_order::f8_matches_lock_order_txt ... FAILED
+test result: FAILED. 23 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 79.89s
+error: test failed, to rerun pass `-p toolaah-outbox --test handoff`
+error: 4 targets failed:
+exit=101
+
+# GREEN: the four red targets after the minimal pin updates
+$ cargo test --locked -p toolaah-db --lib lock_order && cargo test --locked -p toolaah-notes --test lock_order canonical_list && cargo test --locked -p toolaah-outbox --test booking_post lock_order && cargo test --locked -p toolaah-outbox --test handoff lock_order
+test db::lock_order::tests::check_lock_order_accepts_in_order ... ok
+test db::lock_order::tests::check_lock_order_rejects_out_of_order ... ok
+test db::lock_order::tests::lock_order_matches_contract_file ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.00s
+test canonical_list_keeps_w0_order ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.00s
+test booking_post_lint_lock_order::booking_post_lock_order_txt_is_read_from_contracts ... ok
+test booking_post_lint_lock_order::booking_post_lock_order_lint_side_table_and_unknown_table ... ok
+test booking_post_lint_lock_order::booking_post_lock_order_lint_rollback_to_savepoint_and_helpers ... ok
+test booking_post_lint_lock_order::booking_post_lock_order_lint_finds_sequences_a_b_d ... ok
+test booking_post_lint_lock_order::booking_post_lock_order_lint_passes_on_real_txn_files ... ok
+test booking_post_lint_lock_order::booking_post_lock_order_lint_fails_on_wrong_order_fixture ... ok
+test booking_post_lint_lock_order::booking_post_lock_order_lint_fails_when_one_arm_is_wrong ... ok
+test booking_post_lint_lock_order::booking_post_lock_order_lint_does_not_join_sibling_arms ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 49 filtered out; finished in 4.32s
+test lock_order::checker_rules ... ok
+test lock_order::f8_matches_lock_order_txt ... ok
+test lock_order::n1_msg_claim_before_outbox ... ok
+test lock_order::n1_outbox_then_claim_lint_fails ... ok
+test lock_order::n2_party_before_trade_lint_fails ... ok
+test lock_order::lock_order_lint_real_tree_passes has been running for over 60 seconds
+test lock_order::lock_order_lint_real_tree_passes ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 18 filtered out; finished in 178.28s
+exit=0
+
+# Gate: bash /mnt/c/toolaah/factory/checks.sh (cargo check, cargo test --workspace, clippy -D warnings, UI npm test + build)
+test result lines: 240 ok, 0 FAILED
+toolaah checks passed
+exit=0

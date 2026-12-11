@@ -1,0 +1,110 @@
+run: linux
+date: 2026-12-06T13:04:18Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+rust: rustc 1.100.0 (0ef1bc386 2026-11-09)
+checkout: 22601b3 (factory/290-cr-062-m26-consume), /home/dipen/toolaah-wt/290-cr-062-m26-consume
+
+$ cargo test --locked -p toolaah-read   (TOOLAAH_TEST_DB_URL=postgres://postgres@127.0.0.1:55432/toolaah_test, PGPASSWORD=<pg_super_password>)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.17s
+running 2 tests
+test views::cursor::tests::views_cursor_round_trip_and_rejects ... ok
+test views::json::tests::views_json_object_escapes_rfc_8259 ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 35 tests
+test http::pending_delivery_http_2026_on_percent_encoded_query_key ... ok
+test http::pending_delivery_http_2026_on_header_name ... ok
+test http::pending_delivery_http_2026_on_body_key ... ok
+test http::pending_delivery_http_2026_on_query_key_without_query ... ok
+test report::pending_delivery_awaiting_flag_on_open_ask_rows_carry_unflagged ... ok
+test report::pending_delivery_cr062_dated_zero_leaf_row_dropped ... ok
+test report::pending_delivery_cr062_json_negative_netted_is_written ... ok
+test http::pending_delivery_http_unrelated_params_run_all_party_report ... ok
+test report::pending_delivery_cr062_json_netted_after_delivered ... ok
+test report::pending_delivery_cr062_netted_from_its_grouping_row ... ok
+test report::pending_delivery_empty_report_json ... ok
+test report::pending_delivery_json_body_shape ... ok
+test report::pending_delivery_m1_incomplete_flag_from_incomplete_qty ... ok
+test report::pending_delivery_n1_no_date_row_is_last_and_not_a_rollup ... ok
+test report::pending_delivery_n1_no_date_row_omitted_when_zero ... ok
+test report::pending_delivery_sections_by_party_then_buy_before_sell ... ok
+test report::pending_delivery_working_line_and_grand_equal_section_sums ... ok
+test sql::pending_delivery_0209_columns_check_and_view_order ... ok
+test sql::pending_delivery_0209_greatest_pending_and_awaiting_ask ... ok
+test sql::pending_delivery_read_txn_contract_text ... ok
+test sql::pending_delivery_cr062_net_terms ... ok
+test sql::pending_delivery_0209_immutability_and_2028_triggers ... ok
+test timeout::pending_delivery_defaults_two_permits_two_seconds ... ok
+test sql::pending_delivery_report_sql_grouping_sets_and_predicate ... ok
+test sql::pending_delivery_report_sql_m1_least_and_no_date_filter ... ok
+test timeout::pending_delivery_resolver_timeout_is_3007_with_one_audit ... ok
+test timeout::pending_delivery_statement_timeout_is_3007_no_partial ... ok
+test wa::pending_delivery_wa_grammar_accepts_four_tokens_and_variants ... ok
+test wa::pending_delivery_party_param_comes_only_from_resolver ... ok
+test wa::pending_delivery_wa_grammar_rejects_extra_words ... ok
+test wa::pending_delivery_wa_actor_denied_2027_no_query_no_commit ... ok
+test wa::pending_delivery_wa_help_runs_no_query_and_no_error ... ok
+test wa::pending_delivery_wa_resolver_shares_the_query_transaction_m2 ... ok
+test sql::pending_delivery_lint_no_row_lock_clause_on_this_path ... ok
+test timeout::pending_delivery_third_caller_past_acquire_wait_is_3007 ... ok
+test result: ok. 35 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+running 17 tests
+test pending_delivery_g7_r12a_statement_timeout_3007 ... ignored, needs PostgreSQL: set TOOLAAH_TEST_PG_URL and run with --include-ignored
+test pending_delivery_g7_r12b_acquire_miss_3007 ... ignored, needs PostgreSQL: set TOOLAAH_TEST_PG_URL and run with --include-ignored
+test pending_delivery_g7_r13_explain_both_plans ... ignored, needs PostgreSQL: set TOOLAAH_TEST_PG_URL and run with --include-ignored
+test pending_delivery_g7_r14_second_stamp_is_noop ... ignored, needs PostgreSQL: set TOOLAAH_TEST_PG_URL and run with --include-ignored
+test pending_delivery_g7_r14_stamp_same_txn_rollback ... ignored, needs PostgreSQL: set TOOLAAH_TEST_PG_URL and run with --include-ignored
+test pending_delivery_g7_r14_trigger_rejects_rewrite_and_clear ... ignored, needs PostgreSQL: set TOOLAAH_TEST_PG_URL and run with --include-ignored
+test pending_delivery_g7_r1_short_closed_absent ... ignored, needs PostgreSQL: set TOOLAAH_TEST_PG_URL and run with --include-ignored
+test pending_delivery_g7_r2_grand_equals_section_sums ... ignored, needs PostgreSQL: set TOOLAAH_TEST_PG_URL and run with --include-ignored
+test pending_delivery_g7_r2_predicate_and_fr17_identities ... ignored, needs PostgreSQL: set TOOLAAH_TEST_PG_URL and run with --include-ignored
+test pending_delivery_g7_r2_rr_snapshot_under_concurrent_deliveries ... ignored, needs PostgreSQL: set TOOLAAH_TEST_PG_URL and run with --include-ignored
+test pending_delivery_g7_r3_no_date_row_not_merged ... ignored, needs PostgreSQL: set TOOLAAH_TEST_PG_URL and run with --include-ignored
+test pending_delivery_g7_r4_non_short_rows_unchanged ... ignored, needs PostgreSQL: set TOOLAAH_TEST_PG_URL and run with --include-ignored
+test pending_delivery_g7_r4_readers_exclude_short_closed ... ignored, needs PostgreSQL: set TOOLAAH_TEST_PG_URL and run with --include-ignored
+test pending_delivery_g7_r4_short_closed_view_row ... ignored, needs PostgreSQL: set TOOLAAH_TEST_PG_URL and run with --include-ignored
+test pending_delivery_g7_r6_pg_locks_access_share_only ... ignored, needs PostgreSQL: set TOOLAAH_TEST_PG_URL and run with --include-ignored
+test pending_delivery_g7_cr072_grants_select_only ... ok
+test pending_delivery_g7_r5_no_row_lock_clause ... ok
+test result: ok. 2 passed; 0 failed; 15 ignored; 0 measured; 0 filtered out; finished in 0.01s
+running 11 tests
+test at_fr_62::status_sse_at_fr_62_a ... ok
+test at_fr_62::status_sse_at_fr_62_a_ref_escaped ... ok
+test at_nfr_2::status_sse_at_nfr_2_a_fan_out_and_frame_bytes ... ok
+test at_nfr_2::status_sse_at_nfr_2_a_full_queue_drops_for_that_stream_only ... ok
+test at_nfr_2::status_sse_at_nfr_2_a_heartbeat_every_15s ... ok
+test at_nfr_2::status_sse_at_nfr_2_a_last_event_id_replay ... ok
+test at_nfr_2::status_sse_at_nfr_2_a_stream_cap ... ok
+test errors::status_sse_errors_typed_zero_writes ... ok
+test port::status_sse_implements_port_against_mock_fixture_shape ... ok
+test port::status_sse_implements_port_against_mock_exact_last_page ... ok
+test port::status_sse_implements_port_against_mock ... ok
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 6 tests
+test at_fr_33::views_dashboard_overflow_is_internal ... ok
+test at_fr_33::views_at_fr_33_a ... ok
+test errors::views_errors_typed_zero_writes ... ok
+test at_fr_33::views_dashboard_void_only_group_and_rounding ... ok
+test json::views_pending_ref_json_escaped ... ok
+test port::views_implements_port_against_mock ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+$ cargo test --locked -p toolaah-read --features postgres --test pg   (TOOLAAH_TEST_DB_URL=postgres://postgres@127.0.0.1:55432/toolaah_test, PGPASSWORD=<pg_super_password>)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.87s
+running 10 tests
+test actor::pg_party_ids_for_number_and_dest_class ... ok
+test snapshot::pg_report_tx_reads_one_snapshot ... ok
+test rows::pg_report_rows_match_report_sql_and_filter_by_party ... ok
+test net::pg_net_golden_working_line_and_alloc_rows ... ok
+test net::pg_net_party_filter ... ok
+test net::pg_net_plan_has_no_per_trade_subplan ... ok
+test net::pg_net_no_longer_live_members_are_non_members ... ok
+test net::pg_net_non_members_unchanged ... ok
+test rollback::pg_dropped_report_tx_rolls_back_and_frees_the_connection ... ok
+test timeout::pg_statement_timeout_is_57014_and_3007 ... ok
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.76s
+
+$ cargo clippy --locked -p toolaah-read --features postgres --all-targets -- -D warnings   (TOOLAAH_TEST_DB_URL=postgres://postgres@127.0.0.1:55432/toolaah_test, PGPASSWORD=<pg_super_password>)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.16s
+
+$ grep -c ';' crates/toolaah-read/src/pending_delivery/report.sql
+0

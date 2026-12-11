@@ -1,0 +1,45 @@
+date: 2026-11-28T14:22:16Z
+os: Microsoft Windows 11 Home Single Language Microsoft Windows NT 10.0.26300.0 (native Windows)
+shell: Windows PowerShell 5.1.26100.10068
+node --version: v24.15.0 (C:\Program Files\nodejs\node.exe)
+npm --version: 11.12.1
+cwd: C:\Users\dipen\AppData\Local\Temp\toolaah-111 (git archive of commit 48f1057, toolaah-ui/ only, so Windows gets its own native node_modules; the WSL worktree keeps the Linux ones)
+
+PS> npm --prefix toolaah-ui ci --prefer-offline --no-audit --no-fund
+
+added 132 packages in 20m
+exit=0
+
+PS> npm --prefix toolaah-ui test -- dashboard
+
+> toolaah-ui@0.1.0 test
+> vitest run dashboard
+
+
+ RUN  v5.1.2 C:/Users/dipen/AppData/Local/Temp/toolaah-111/toolaah-ui
+
+ ✓ tests/dashboard/at_fr_33_a.test.tsx (5 tests) 254ms
+ ✓ tests/dashboard/dashboard_implements_port_against_mock.test.tsx (9 tests) 298ms
+ ✓ tests/dashboard/dashboard_errors_typed_zero_writes.test.tsx (21 tests) 715ms
+
+ Test Files  3 passed (3)
+      Tests  35 passed (35)
+   Start at  20:12:26
+   Duration  7.40s (environment 49%, transform 29%, import 15%, tests 6%)
+
+exit=0
+
+PS> npm --prefix toolaah-ui run build
+
+> toolaah-ui@0.1.0 build
+> vite build
+
+vite v7.3.8 building client environment for production...
+transforming...
+✓ 28 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                  0.32 kB │ gzip:  0.23 kB
+dist/assets/index-D8gIruiX.js  222.60 kB │ gzip: 69.33 kB
+✓ built in 2.41s
+exit=0

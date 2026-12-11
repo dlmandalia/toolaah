@@ -1,0 +1,18 @@
+# U2.51 red run (tests written first, before any src/query_escalate or src/dest_jid code), Linux (WSL2), 2026-12-05T17:37Z
+# Each command filtered to error and result lines.
+$ cargo test -p toolaah-outbox -- query_escalate
+error[E0433]: cannot find `query_escalate` in `toolaah_outbox`
+error[E0432]: unresolved import `toolaah_outbox::query_escalate`
+error[E0433]: cannot find `query_escalate` in `toolaah_outbox`
+error[E0432]: unresolved import `toolaah_outbox::query_escalate`
+error[E0432]: unresolved import `toolaah_outbox::query_escalate`
+error[E0433]: cannot find `query_escalate` in `toolaah_outbox`
+error: could not compile `toolaah-outbox` (test "query_escalate") due to 6 previous errors
+$ cargo test -p toolaah-asks -- query_escalate
+error[E0432]: unresolved import `toolaah_asks::query_escalate`
+error[E0432]: unresolved import `toolaah_asks::query_escalate`
+error[E0433]: cannot find `query_escalate` in `toolaah_asks`
+error: could not compile `toolaah-asks` (test "query_escalate") due to 3 previous errors
+$ cargo test -p toolaah-settings -- dest_jid
+error[E0432]: unresolved import `toolaah_settings::dest_jid`
+error: could not compile `toolaah-settings` (test "dest_jid") due to 1 previous error

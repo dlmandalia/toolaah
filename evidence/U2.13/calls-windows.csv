@@ -1,0 +1,13 @@
+case,job,claim_key,attempt_id,status,provider,model,latency_ms,queue_ms,attempts
+a,wa_intent,smoke:u2.13:ps:a-wa_intent:639320778351645893,1,exhausted,,,5572,0,openai:gpt-6-luna:error:17|claude:haiku:timeout:5438|local:error:116
+a,doc_extract,smoke:u2.13:ps:a-doc_extract:639320778411949375,1,exhausted,,,5490,0,openai:gpt-6-luna:error:13|claude:haiku:timeout:5442|local:error:34
+a,allot_extract,smoke:u2.13:ps:a-allot_extract:639320778467510154,1,exhausted,,,5546,0,openai:gpt-6-luna:error:20|claude:haiku:timeout:5436|local:error:89
+b,wa_intent,smoke:u2.13:ps:b:639320778524669128,1,exhausted,,,5491,0,openai:gpt-6-luna:timeout:19|claude:haiku:timeout:5433|local:error:37
+c,wa_intent,smoke:u2.13:ps:c:639320778597444115,1,exhausted,,,37,0,openai:gpt-6-luna:skipped:0|claude:haiku:skipped:0|local:error:37
+d,wa_intent,smoke:u2.13:ps:d1:639320778613464805,1,exhausted,,,5514,0,openai:gpt-6-luna:error:12|claude:haiku:timeout:5443|local:error:59
+d,wa_intent,smoke:u2.13:ps:d2:639320778613474661,1,exhausted,,,5556,41,openai:gpt-6-luna:error:8|claude:haiku:timeout:5447|local:error:100
+d,wa_intent,smoke:u2.13:ps:d3:639320778613482580,1,exhausted,,,541,500,openai:gpt-6-luna:busy:500|claude:haiku:skipped:0|local:error:41
+e,wa_intent,smoke:u2.13:ps:e1:639320778670085376,1,exhausted,,,85,0,local:error:85
+e,wa_intent,smoke:u2.13:ps:e2:639320778670099820,1,exhausted,,,44,0,local:error:44
+f,wa_intent,smoke:u2.13:ps:f:639320778678127910,2,exhausted,,,5500,0,openai:gpt-6-luna:error:11|claude:haiku:timeout:5445|local:error:43
+f,wa_intent,smoke:u2.13:ps:f:639320778678127910,1,exhausted,,,0,0,openai:gpt-6-luna:fenced:0

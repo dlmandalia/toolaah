@@ -1,0 +1,46 @@
+{
+  "id": "GC-01e",
+  "fr": [
+    "FR-108",
+    "FR-5",
+    "FR-13"
+  ],
+  "at_ids": [
+    "AT-FR-108-a",
+    "AT-FR-13-a"
+  ],
+  "source": "07-test-plan.md §3 GC-01e",
+  "path": "cloud",
+  "chat_line": [
+    "L115 PURCHASE",
+    "L117 JJPL 1 PETI 150169"
+  ],
+  "wa_msg_json": {
+    "event": "message",
+    "device_id": "628000000000@s.whatsapp.net",
+    "payload": {
+      "id": "GC01E-M1",
+      "chat_id": "120363000000000000@g.us",
+      "from": "919800000105@s.whatsapp.net",
+      "from_name": "LKS member",
+      "timestamp": "2026-11-24T05:04:00Z",
+      "is_from_me": false,
+      "body": "PURCHASE\nJJPL 1 PETI 150169"
+    }
+  },
+  "expect": {
+    "writes": 0,
+    "asks": 1,
+    "reply_re": "(?i)(mcx.*net|net.*mcx)",
+    "eyes": true
+  },
+  "given": {
+    "isolated": true,
+    "clock_from_msg_ts": true
+  },
+  "want": {
+    "trades": [],
+    "ask": "MCX or final net?"
+  },
+  "note": "Plan elides L116 with '...'; per ADR-024 only the snippet is used, as one two-line message."
+}

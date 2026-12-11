@@ -1,0 +1,62 @@
+run: linux
+date: 2026-12-07T00:52:43Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+rust: rustc 1.100.0 (0ef1bc386 2026-11-09)
+checkout: 5e076050 (factory/316-cr-079-factory-checks), /home/dipen/toolaah-wt/316-cr-079-factory-checks
+HOME for the runs: empty temp dir (0 entries); URL file readable there: no
+
+== (b) unset: TOOLAAH_TEST_PG_URL and TOOLAAH_TEST_DB_URL unset, no URL file
+$ HOME=<empty tmp> bash factory/checks.sh
+workspace cargo test: 263 ok, 0 FAILED
+pg-tests: TOOLAAH_TEST_PG_URL (and TOOLAAH_TEST_DB_URL) is unset or empty
+cargo test -p toolaah-outbox --features pg-tests output:
+toolaah-outbox pg/raw_sql_* targets run: 0
+exit: 1
+(b) failed closed (expected)
+
+== (c) unreachable: URL on 127.0.0.1:61261 (no listener)
+TOOLAAH_TEST_PG_URL=<redacted>
+$ HOME=<empty tmp> bash factory/checks.sh
+workspace cargo test: 263 ok, 0 FAILED
+pg-tests: PostgreSQL at TOOLAAH_TEST_PG_URL is unreachable
+cargo test -p toolaah-outbox --features pg-tests output:
+toolaah-outbox pg/raw_sql_* targets run: 0
+exit: 1
+(c) failed closed (expected)
+
+== (a) green: trust-auth postgres:16 on 127.0.0.1:61260, URL from the environment
+server: postgres (PostgreSQL) 16.16 (Debian 16.16-1.pgdg13+1)
+TOOLAAH_TEST_PG_URL=<redacted> (trust, no password); TOOLAAH_TEST_DB_URL unset
+$ HOME=<empty tmp> bash factory/checks.sh
+workspace cargo test: 263 ok, 0 FAILED
+pg-tests: PostgreSQL reachable
+cargo test -p toolaah-outbox --features pg-tests output:
+     Running unittests src/lib.rs
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/booking_post/main.rs
+test result: ok. 57 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+     Running tests/digest/main.rs
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/gate_races/main.rs
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+     Running tests/handoff/main.rs
+test result: ok. 24 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.55s
+     Running tests/pg/main.rs
+test result: ok. 62 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.65s
+     Running tests/query_escalate/main.rs
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/queue/main.rs
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/raw_sql_constraints/main.rs
+test result: ok. 27 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.74s
+     Running tests/raw_sql_query_escalate/main.rs
+test result: ok. 0 passed; 0 failed; 7 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/scheduler/main.rs
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+toolaah-outbox pg/raw_sql_* targets run: 3
+toolaah checks passed
+exit: 0
+(a) passed (expected)
+
+result: ok

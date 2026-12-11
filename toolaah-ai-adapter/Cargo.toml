@@ -6,6 +6,7 @@ publish = false
 build = "../.config/registry.rs"
 
 [dependencies]
+toolaah-clock = { workspace = true }
 toolaah-ports = { workspace = true }
 toolaah-types = { workspace = true }
 axum = { workspace = true }
@@ -14,8 +15,10 @@ serde = { workspace = true }
 serde_json = { workspace = true }
 sha2 = { workspace = true }
 tokio = { workspace = true }
+toml = { workspace = true }
 
 [dev-dependencies]
+toolaah-clock = { workspace = true }
 toolaah-ports = { workspace = true, features = ["mock"] }
 async-trait = { workspace = true }
 mockall = { workspace = true }

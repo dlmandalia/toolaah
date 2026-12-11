@@ -1,0 +1,73 @@
+date: 2026-12-04T05:57:42Z
+os: Microsoft Windows [Version 10.0.26300.10075]
+git: git version 2.54.0.windows.1, checkout 5103597, core.autocrlf=true (fresh Windows git clone of the branch into C:\Users\dipen\AppData\Local\Temp\u226-win)
+cargo host: no Windows-native cargo on this host, so cargo runs in WSL2 launched from the Windows host
+  (powershell.exe -> wsl.exe -d Ubuntu) against the fresh Windows clone with CRLF files.
+
+$ file crates/toolaah-notes/src/note.rs crates/toolaah-notes/tests/note.rs
+crates/toolaah-notes/src/note.rs:   Unicode text, UTF-8 text, with CRLF line terminators
+crates/toolaah-notes/tests/note.rs: C source, Unicode text, UTF-8 text, with CRLF line terminators
+
+$ cargo test -p toolaah-notes --test note
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling predicates-core v1.0.10
+   Compiling mockall_derive v0.15.0
+   Compiling termtree v0.5.1
+   Compiling anstyle v1.0.14
+   Compiling mockall v0.15.0
+   Compiling futures-core v0.3.34
+   Compiling cfg-if v1.0.5
+   Compiling downcast v0.11.0
+   Compiling toolaah-notes v0.1.0 (/mnt/c/Users/dipen/AppData/Local/Temp/u226-win/crates/toolaah-notes)
+   Compiling toolaah-types v0.1.0 (/mnt/c/Users/dipen/AppData/Local/Temp/u226-win/contracts/types)
+   Compiling smallvec v1.16.6
+   Compiling toolaah-clock v0.1.0 (/mnt/c/Users/dipen/AppData/Local/Temp/u226-win/contracts/clock)
+   Compiling predicates-tree v1.0.13
+   Compiling fragile v2.1.0
+   Compiling predicates v3.1.4
+   Compiling syn v2.0.119
+   Compiling syn v3.0.10
+   Compiling async-trait v0.1.92
+   Compiling toolaah-ports v0.1.0 (/mnt/c/Users/dipen/AppData/Local/Temp/u226-win/contracts/ports)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 54.73s
+     Running tests/note.rs (/home/dipen/.toolaah-factory/target-u226-win/debug/build/toolaah-notes/f2fc005235662dae/out/note-f2fc005235662dae)
+
+running 33 tests
+test at_fr_127_a_dn_all_14_fields_next_number ... ok
+test at_fr_127_b_cn_numbered_from_cn_series ... ok
+test at_fr_127_c_cn_and_dn_total_equals_amount ... ok
+test at_fr_127_d_ii_bad_seed_is_validation ... ok
+test at_fr_127_d_ii_seed_77_gives_78 ... ok
+test at_fr_127_d_iii_fy_rollover_31_mar_1_apr ... ok
+test at_fr_127_d_iii_fy_label_table ... ok
+test at_fr_127_d_iv_two_issuers_independent ... ok
+test at_fr_127_d_v_cancel_burns_never_reused ... ok
+test at_fr_127_e_half_up_to_rupee_with_round_off ... ok
+test at_fr_127_d_table_series_invariants ... ok
+test at_fr_127_d_vii_only_cn_dn_series_touched ... ok
+test at_fr_127_d_vi_custom_number_format ... ok
+test at_fr_127_d_vi_format_without_n_is_validation ... ok
+test at_fr_127_d_i_cn_dn_independent_series ... ok
+test at_fr_127_f_minus_1000_50_is_minus_1001_cn ... ok
+test at_fr_129_a_no_gst_no_tds_line ... ok
+test cancel_stale_version_is_2001 ... ok
+test cancel_then_edit_is_2001_with_no_new_rows ... ok
+test edit_stale_version_is_2001_and_changes_nothing ... ok
+test rollback_after_advance_keeps_next_no ... ok
+test edit_supersedes_first_then_issues_rn ... ok
+test port_get_list_edit_cancel ... ok
+test cancel_twice_is_2001_with_no_new_rows ... ok
+test issuer_invoice_issuer_x_series ... ok
+test issuer_missing_default_is_1001_no_write ... ok
+test cancel_supersedes_then_reversal_then_burn ... ok
+test edit_unknown_note_is_not_found ... ok
+test issuer_unparsable_default_is_1001 ... ok
+test issue_system_source_is_validation ... ok
+test zero_amount_is_no_note_and_writes_nothing ... ok
+test issuer_no_invoice_uses_default_issuer ... ok
+test rollback_on_tx_drop_leaves_no_gap ... ok
+
+test result: ok. 33 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+

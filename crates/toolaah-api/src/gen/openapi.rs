@@ -117,6 +117,16 @@ pub enum ProblemCode {
     SeriesConflict,
     #[serde(rename = "CLAIM_LEASE_LOST")]
     ClaimLeaseLost,
+    #[serde(rename = "SETTLE_DUP_HELD")]
+    SettleDupHeld,
+    #[serde(rename = "ASK_CAS_FAILED")]
+    AskCasFailed,
+    #[serde(rename = "GATE_STILL_CLOSED")]
+    GateStillClosed,
+    #[serde(rename = "APPROVAL_REQUIRED")]
+    ApprovalRequired,
+    #[serde(rename = "INVOICE_STATE")]
+    InvoiceState,
     #[serde(rename = "QUORUM_LOST")]
     QuorumLost,
     #[serde(rename = "AI_EXHAUSTED")]

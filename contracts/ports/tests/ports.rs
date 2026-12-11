@@ -4,11 +4,20 @@
 mod ports {
     use std::collections::BTreeSet;
     use std::fs;
-    use std::path::{Path, PathBuf};
+    use std::path::PathBuf;
     use toolaah_ports::*;
 
+    fn manifest_dir() -> PathBuf {
+        // Runtime path: shared CARGO_TARGET_DIR reuses test binaries compiled
+        // in another worktree, so env!("CARGO_MANIFEST_DIR") can point at a
+        // directory that no longer exists (ADR-024 R9).
+        std::env::var_os("CARGO_MANIFEST_DIR")
+            .map(PathBuf::from)
+            .unwrap_or_else(|| PathBuf::from(env!("CARGO_MANIFEST_DIR")))
+    }
+
     fn root() -> PathBuf {
-        Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
+        manifest_dir().join("../..")
     }
 
     /// Std-only block-on for the ready futures the mocks return; tokio is not a dependency.
@@ -126,7 +135,7 @@ mod ports {
     }
 
     fn src_text() -> String {
-        let src = Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
+        let src = manifest_dir().join("src");
         let mut text = String::new();
         for entry in fs::read_dir(&src).unwrap() {
             let path = entry.unwrap().path();
@@ -203,6 +212,20 @@ mod ports {
         assert_eq!(i, i2);
     }
 
+    /// CR-048 (ADR-012-m11 items 6 and 7): `Plan.needs_review` defaults to false and
+    /// `SolveErr` has no `Deadline`.
+    #[test]
+    fn plan_needs_review_defaults_false() {
+        let plan = Plan::default();
+        assert!(!plan.needs_review);
+        assert!(plan.lines.is_empty());
+        for e in [SolveErr::Infeasible, SolveErr::TooMany(129)] {
+            match e {
+                SolveErr::Infeasible | SolveErr::TooMany(_) => {}
+            }
+        }
+    }
+
     /// `(num, code)` of every `[[error]]` table in `contracts/errors.toml`, parsed by hand.
     fn parse_errors_toml(toml: &str) -> Vec<(u16, String)> {
         let mut out = Vec::new();
@@ -239,7 +262,7 @@ mod ports {
     fn error_codes_match_errors_toml() {
         let toml = fs::read_to_string(root().join("contracts/errors.toml")).unwrap();
         let expected = parse_errors_toml(&toml);
-        assert_eq!(expected.len(), 21);
+        assert_eq!(expected.len(), 26);
 
         let actual: Vec<(u16, String)> = ErrorCode::ALL
             .iter()
@@ -254,5 +277,66 @@ mod ports {
         assert_eq!(e.code.as_str(), "VERSION_STALE");
         assert!(e.fields.is_empty());
         assert_eq!(e.ask_id, None);
+    }
+
+    #[test]
+    fn cr_043_settle_dup_held_and_ask_cas_failed() {
+        assert_eq!(ErrorCode::SettleDupHeld.num(), 2009);
+        assert_eq!(ErrorCode::SettleDupHeld.as_str(), "SETTLE_DUP_HELD");
+        assert_eq!(ErrorCode::AskCasFailed.num(), 2010);
+        assert_eq!(ErrorCode::AskCasFailed.as_str(), "ASK_CAS_FAILED");
+
+        let at = ErrorCode::ALL
+            .iter()
+            .position(|c| *c == ErrorCode::ClaimLeaseLost)
+            .expect("ClaimLeaseLost in ALL");
+        assert_eq!(
+            &ErrorCode::ALL[at..at + 3],
+            &[
+                ErrorCode::ClaimLeaseLost,
+                ErrorCode::SettleDupHeld,
+                ErrorCode::AskCasFailed
+            ]
+        );
+    }
+
+    #[test]
+    fn cr_047_gate_still_closed_and_approval_required() {
+        assert_eq!(ErrorCode::GateStillClosed.num(), 2011);
+        assert_eq!(ErrorCode::GateStillClosed.as_str(), "GATE_STILL_CLOSED");
+        assert_eq!(ErrorCode::ApprovalRequired.num(), 2012);
+        assert_eq!(ErrorCode::ApprovalRequired.as_str(), "APPROVAL_REQUIRED");
+
+        let at = ErrorCode::ALL
+            .iter()
+            .position(|c| *c == ErrorCode::AskCasFailed)
+            .expect("AskCasFailed in ALL");
+        assert_eq!(
+            &ErrorCode::ALL[at..at + 3],
+            &[
+                ErrorCode::AskCasFailed,
+                ErrorCode::GateStillClosed,
+                ErrorCode::ApprovalRequired
+            ]
+        );
+    }
+
+    #[test]
+    fn cr_095_invoice_state() {
+        assert_eq!(ErrorCode::InvoiceState.num(), 2019);
+        assert_eq!(ErrorCode::InvoiceState.as_str(), "INVOICE_STATE");
+
+        let at = ErrorCode::ALL
+            .iter()
+            .position(|c| *c == ErrorCode::ApprovalRequired)
+            .expect("ApprovalRequired in ALL");
+        assert_eq!(
+            &ErrorCode::ALL[at..at + 3],
+            &[
+                ErrorCode::ApprovalRequired,
+                ErrorCode::InvoiceState,
+                ErrorCode::QuorumLost
+            ]
+        );
     }
 }

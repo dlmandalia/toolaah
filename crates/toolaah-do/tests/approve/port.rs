@@ -2,7 +2,7 @@
 
 use async_trait::async_trait;
 use toolaah_do::approve::DoApprove;
-use toolaah_ports::{DoCreate, DoService, DocRef, Error, ErrorCode, Source, WriteCtx};
+use toolaah_ports::{DoCreate, DoService, DoWarning, DocRef, Error, ErrorCode, Source, WriteCtx};
 use toolaah_types::{DocId, Version};
 
 use crate::{FakeStore, World, block_on, draft, svc};
@@ -11,7 +11,7 @@ struct Adapter(DoApprove<FakeStore>);
 
 #[async_trait]
 impl DoService for Adapter {
-    async fn checks(&self, _body: &DoCreate) -> Result<(), Error> {
+    async fn checks(&self, _body: &DoCreate) -> Result<Option<DoWarning>, Error> {
         Err(Error::new(ErrorCode::Internal, "checks is U1.34"))
     }
 

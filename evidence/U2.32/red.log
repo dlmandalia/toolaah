@@ -1,0 +1,65 @@
+date: 2026-12-04T06:19:09Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 (Ubuntu 24.04.4 LTS)
+checkout: 64bdcb8 (factory/155-u2-32-m12-future, tests only; src/future_gate not yet written)
+toolchain: rustc 1.100.0 (0ef1bc386 2026-11-09)
+
+$ cargo test -p toolaah-alloc --test future_gate
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling libc v0.2.191
+   Compiling cfg-if v1.0.5
+   Compiling predicates-core v1.0.10
+   Compiling mockall_derive v0.15.0
+   Compiling parking_lot_core v0.9.12
+   Compiling smallvec v1.16.6
+   Compiling mockall v0.15.0
+   Compiling anstyle v1.0.14
+   Compiling futures-core v0.3.34
+   Compiling scopeguard v1.2.0
+   Compiling termtree v0.5.1
+   Compiling lock_api v0.4.14
+   Compiling syn v3.0.10
+   Compiling syn v2.0.119
+   Compiling predicates-tree v1.0.13
+   Compiling fragile v2.1.0
+   Compiling errno v0.3.15
+   Compiling predicates v3.1.4
+   Compiling downcast v0.11.0
+   Compiling parking_lot v0.12.5
+   Compiling signal-hook-registry v1.4.8
+   Compiling socket2 v0.6.5
+   Compiling mio v1.2.5
+   Compiling toolaah-alloc v0.1.0 (/home/dipen/toolaah-wt/155-u2-32-m12-future/crates/toolaah-alloc)
+   Compiling pin-project-lite v0.2.18
+   Compiling toolaah-clock v0.1.0 (/home/dipen/toolaah-wt/155-u2-32-m12-future/contracts/clock)
+   Compiling toolaah-types v0.1.0 (/home/dipen/toolaah-wt/155-u2-32-m12-future/contracts/types)
+   Compiling bytes v1.12.2
+   Compiling tokio-macros v2.7.2
+   Compiling async-trait v0.1.92
+   Compiling tokio v1.54.1
+   Compiling toolaah-ports v0.1.0 (/home/dipen/toolaah-wt/155-u2-32-m12-future/contracts/ports)
+error[E0432]: unresolved import `toolaah_alloc::future_gate`
+ --> crates/toolaah-alloc/tests/future_gate/fakes.rs:9:20
+  |
+9 | use toolaah_alloc::future_gate::{FutureGateStore, GateTrade};
+  |                    ^^^^^^^^^^^ could not find `future_gate` in `toolaah_alloc`
+
+error[E0432]: unresolved import `toolaah_alloc::future_gate`
+ --> crates/toolaah-alloc/tests/future_gate/future_gate.rs:6:20
+  |
+6 | use toolaah_alloc::future_gate::{
+  |                    ^^^^^^^^^^^ could not find `future_gate` in `toolaah_alloc`
+
+For more information about this error, try `rustc --explain E0432`.
+error: could not compile `toolaah-alloc` (test "future_gate") due to 2 previous errors
+exit: 101

@@ -3,12 +3,14 @@
 #![deny(clippy::float_arithmetic)]
 //! M00 ports: one trait per module M01-M36, their DTOs and `mockall` mocks behind feature `mock` (03-hld-modules §1, §2).
 
+mod bar_impact;
 mod dto;
 mod error;
 mod pure;
 mod service;
 mod m38_notes;
 
+pub use bar_impact::*;
 pub use dto::*;
 pub use error::{Error, ErrorCode, FieldErr};
 pub use pure::*;

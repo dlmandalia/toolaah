@@ -1,0 +1,538 @@
+date: 2026-12-04T15:27:26Z
+os: Microsoft Windows NT 10.0.26300.0 / Microsoft Windows 11 Home Single Language
+shell: Windows PowerShell 5.1.26100.10068
+
+PS> where.exe cargo
+where.exe : INFO: Could not find files for the given pattern(s).
+At C:\Users\dipen\AppData\Local\Temp\u323\win.ps1:6 char:1
++ where.exe cargo 2>&1 | Out-String
++ ~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (INFO: Could not...ven pattern(s).:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+exit=1
+
+WINDOWS-GAP: no Rust toolchain on the Windows host
+(native cargo cannot run; the Requirement 17 commands run in WSL2 launched from this PowerShell, as in evidence/U3.26/windows.log)
+
+PS> wsl.exe -e bash -lc "CARGO_TARGET_DIR=/home/dipen/.cargo-target/210 /tmp/u323/evidence.sh /home/dipen/toolaah-wt/188-u3-23-f9-race 'WSL2 from Windows PowerShell'"
+checkout: 7a5d133 (factory/188-u3-23-f9-race)
+rustc: rustc 1.100.0 (0ef1bc386 2026-11-09)
+
+command: cargo check --workspace
+exit_code: 0
+timestamp: 2026-12-04T15:27:29+00:00
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS (WSL2 from Windows PowerShell)
+---
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+warning: unused dependency `tokio`
+  --> crates/toolaah-alloc/Cargo.toml:12:1
+   |
+12 | tokio = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `tokio`
+warning: `toolaah-alloc` (manifest) generated 1 warning
+warning: unused dependency `toolaah-alloc`
+  --> crates/toolaah-core-bin/Cargo.toml:30:1
+   |
+30 | toolaah-alloc = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `toolaah-alloc`
+warning: unused dependency `toolaah-delivery`
+  --> crates/toolaah-core-bin/Cargo.toml:36:1
+   |
+36 | toolaah-delivery = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-delivery`
+warning: unused dependency `toolaah-do`
+  --> crates/toolaah-core-bin/Cargo.toml:32:1
+   |
+32 | toolaah-do = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-do`
+warning: unused dependency `toolaah-docs`
+  --> crates/toolaah-core-bin/Cargo.toml:33:1
+   |
+33 | toolaah-docs = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-docs`
+warning: unused dependency `toolaah-excess`
+  --> crates/toolaah-core-bin/Cargo.toml:31:1
+   |
+31 | toolaah-excess = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-excess`
+warning: unused dependency `toolaah-pricing`
+  --> crates/toolaah-core-bin/Cargo.toml:26:1
+   |
+26 | toolaah-pricing = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-pricing`
+warning: unused dependency `toolaah-settings`
+  --> crates/toolaah-core-bin/Cargo.toml:38:1
+   |
+38 | toolaah-settings = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-settings`
+warning: unused dependency `toolaah-stock`
+  --> crates/toolaah-core-bin/Cargo.toml:28:1
+   |
+28 | toolaah-stock = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-stock`
+warning: unused dependency `toolaah-trade`
+  --> crates/toolaah-core-bin/Cargo.toml:24:1
+   |
+24 | toolaah-trade = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-trade`
+warning: `toolaah-core-bin` (manifest) generated 9 warnings
+warning: unused dependency `arrayvec`
+  --> crates/toolaah-excess/Cargo.toml:11:1
+   |
+11 | arrayvec = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `arrayvec`
+warning: `toolaah-excess` (manifest) generated 1 warning
+warning: unused dependency `tokio`
+  --> crates/toolaah-idem/Cargo.toml:12:1
+   |
+12 | tokio = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `tokio`
+warning: `toolaah-idem` (manifest) generated 1 warning
+warning: unused dependency `arrayvec`
+  --> crates/toolaah-pricing/Cargo.toml:10:1
+   |
+10 | arrayvec = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `arrayvec`
+warning: `toolaah-pricing` (manifest) generated 1 warning
+warning: unused dependency `bumpalo`
+  --> crates/toolaah-trade/Cargo.toml:11:1
+   |
+11 | bumpalo = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `bumpalo`
+warning: `toolaah-trade` (manifest) generated 1 warning
+warning: unused dependency `arrayvec`
+  --> crates/toolaah-wa-parse/Cargo.toml:10:1
+   |
+10 | arrayvec = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `arrayvec`
+warning: unused dependency `bumpalo`
+  --> crates/toolaah-wa-parse/Cargo.toml:11:1
+   |
+11 | bumpalo = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `bumpalo`
+warning: `toolaah-wa-parse` (manifest) generated 2 warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.60s
+
+command: cargo test -p toolaah-notes --test race
+exit_code: 0
+timestamp: 2026-12-04T15:27:29+00:00
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS (WSL2 from Windows PowerShell)
+---
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.20s
+     Running tests/race/main.rs (/home/dipen/.cargo-target/210/debug/build/toolaah-notes/a6cba98867fb4d1d/out/race-a6cba98867fb4d1d)
+
+running 5 tests
+test g11r_single_edit_no_23505 ... ok
+test g11_two_edits_one_winner ... ok
+test g1_c2_order ... ok
+test at_fr_126_c ... ok
+test g2_handover_vs_cut ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+command: cargo test -p toolaah-notes --test race
+exit_code: 0
+timestamp: 2026-12-04T15:27:30+00:00
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS (WSL2 from Windows PowerShell)
+---
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.23s
+     Running tests/race/main.rs (/home/dipen/.cargo-target/210/debug/build/toolaah-notes/a6cba98867fb4d1d/out/race-a6cba98867fb4d1d)
+
+running 5 tests
+test g11r_single_edit_no_23505 ... ok
+test at_fr_126_c ... ok
+test g11_two_edits_one_winner ... ok
+test g1_c2_order ... ok
+test g2_handover_vs_cut ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+command: cargo test -p toolaah-notes --test race
+exit_code: 0
+timestamp: 2026-12-04T15:27:30+00:00
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS (WSL2 from Windows PowerShell)
+---
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.22s
+     Running tests/race/main.rs (/home/dipen/.cargo-target/210/debug/build/toolaah-notes/a6cba98867fb4d1d/out/race-a6cba98867fb4d1d)
+
+running 5 tests
+test g11r_single_edit_no_23505 ... ok
+test at_fr_126_c ... ok
+test g1_c2_order ... ok
+test g11_two_edits_one_winner ... ok
+test g2_handover_vs_cut ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+command: cargo test -p toolaah-notes --test race
+exit_code: 0
+timestamp: 2026-12-04T15:27:30+00:00
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS (WSL2 from Windows PowerShell)
+---
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.23s
+     Running tests/race/main.rs (/home/dipen/.cargo-target/210/debug/build/toolaah-notes/a6cba98867fb4d1d/out/race-a6cba98867fb4d1d)
+
+running 5 tests
+test g11r_single_edit_no_23505 ... ok
+test g11_two_edits_one_winner ... ok
+test g1_c2_order ... ok
+test at_fr_126_c ... ok
+test g2_handover_vs_cut ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+command: cargo test -p toolaah-notes --test race
+exit_code: 0
+timestamp: 2026-12-04T15:27:31+00:00
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS (WSL2 from Windows PowerShell)
+---
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.22s
+     Running tests/race/main.rs (/home/dipen/.cargo-target/210/debug/build/toolaah-notes/a6cba98867fb4d1d/out/race-a6cba98867fb4d1d)
+
+running 5 tests
+test g11r_single_edit_no_23505 ... ok
+test g11_two_edits_one_winner ... ok
+test g1_c2_order ... ok
+test at_fr_126_c ... ok
+test g2_handover_vs_cut ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+command: cargo test --manifest-path ops/model-check-notes/Cargo.toml --locked
+exit_code: 0
+timestamp: 2026-12-04T15:27:31+00:00
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS (WSL2 from Windows PowerShell)
+---
+    Finished `test` profile [optimized + debuginfo] target(s) in 0.07s
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/210/debug/build/model-check-notes/5ce698928b203e62/out/model_check_notes-5ce698928b203e62)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (/home/dipen/.cargo-target/210/debug/build/model-check-notes/11ad7b5b54a29087/out/model_check_notes-11ad7b5b54a29087)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/models.rs (/home/dipen/.cargo-target/210/debug/build/model-check-notes/35d7880e4bca7e45/out/models-35d7880e4bca7e45)
+
+running 4 tests
+test g2_handover_vs_cut ... ok
+test g11_two_edits_one_winner ... ok
+test g1_c2_order ... ok
+test g11r_single_edit_no_23505 ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+   Doc-tests model_check_notes
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+command: cargo run --release --manifest-path ops/model-check-notes/Cargo.toml --locked
+exit_code: 0
+timestamp: 2026-12-04T15:27:31+00:00
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS (WSL2 from Windows PowerShell)
+---
+    Finished `release` profile [optimized] target(s) in 0.06s
+     Running `/home/dipen/.cargo-target/210/release/model-check-notes`
+== c2/two-workers+series-then-ask-txn variant correct : PASS (explored unique states 68)
+  [old ask never OPEN once a new ask exists] holds
+  [at most one new ask per old ask] holds
+  [series locked before ask] holds
+  [no lock-wait deadlock] holds
+== handover/one-settle+one-handover variant correct : PASS (explored unique states 23)
+  [committed delivered never above the trade qty] holds
+  [handover never writes trade] holds
+== edit/one-editor variant correct : PASS (explored unique states 8)
+  [never two ISSUED revisions for one settlement] holds
+  [exactly one edit commits, every other ends 2001] holds
+  [no edit hits 23505] holds
+== edit/two-editors variant correct : PASS (explored unique states 38)
+  [never two ISSUED revisions for one settlement] holds
+  [exactly one edit commits, every other ends 2001] holds
+  [no edit hits 23505] holds
+ALL PROPERTIES HOLD (4 runs, 137 unique states)
+
+command: cargo run --release --manifest-path ops/model-check-notes/Cargo.toml --locked -- c2 --broken old-open
+exit_code: 1
+timestamp: 2026-12-04T15:27:31+00:00
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS (WSL2 from Windows PowerShell)
+---
+    Finished `release` profile [optimized] target(s) in 0.06s
+     Running `/home/dipen/.cargo-target/210/release/model-check-notes c2 --broken old-open`
+== c2/two-workers+series-then-ask-txn variant old-open : FAIL (explored unique states 60)
+  [old ask never OPEN once a new ask exists] VIOLATED, counterexample:
+     1. Action { actor: 0, step: Fence }
+     2. Action { actor: 0, step: LockSeries }
+     3. Action { actor: 0, step: Insert }
+     4. Action { actor: 0, step: Commit }
+     5. Action { actor: 1, step: Fence }
+     6. Action { actor: 1, step: LockSeries }
+     7. Action { actor: 1, step: Insert }
+     8. Action { actor: 1, step: Commit }
+     9. Action { actor: 2, step: LockSeries }
+    10. Action { actor: 2, step: LockAsk }
+    11. Action { actor: 2, step: Commit }
+    state: State { pc: [4, 4, 3], end: [Some(Committed), Some(Committed), Some(Committed)], series: None, ask: None, old: Open, new_asks: 2, pending: [Pending { expire: false, insert: false }, Pending { expire: false, insert: false }, Pending { expire: false, insert: false }], order_violation: false }
+  [at most one new ask per old ask] VIOLATED, counterexample:
+     1. Action { actor: 0, step: Fence }
+     2. Action { actor: 0, step: LockSeries }
+     3. Action { actor: 0, step: Insert }
+     4. Action { actor: 0, step: Commit }
+     5. Action { actor: 1, step: Fence }
+     6. Action { actor: 1, step: LockSeries }
+     7. Action { actor: 1, step: Insert }
+     8. Action { actor: 1, step: Commit }
+     9. Action { actor: 2, step: LockSeries }
+    10. Action { actor: 2, step: LockAsk }
+    11. Action { actor: 2, step: Commit }
+    state: State { pc: [4, 4, 3], end: [Some(Committed), Some(Committed), Some(Committed)], series: None, ask: None, old: Open, new_asks: 2, pending: [Pending { expire: false, insert: false }, Pending { expire: false, insert: false }, Pending { expire: false, insert: false }], order_violation: false }
+  [series locked before ask] holds
+  [no lock-wait deadlock] holds
+PROPERTY VIOLATED (counterexample above)
+
+command: cargo run --release --manifest-path ops/model-check-notes/Cargo.toml --locked -- c2 --broken ask-before-series
+exit_code: 1
+timestamp: 2026-12-04T15:27:32+00:00
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS (WSL2 from Windows PowerShell)
+---
+    Finished `release` profile [optimized] target(s) in 0.07s
+     Running `/home/dipen/.cargo-target/210/release/model-check-notes c2 --broken ask-before-series`
+== c2/two-workers+series-then-ask-txn variant ask-before-series : FAIL (explored unique states 68)
+  [old ask never OPEN once a new ask exists] holds
+  [at most one new ask per old ask] holds
+  [series locked before ask] VIOLATED, counterexample:
+     1. Action { actor: 0, step: Fence }
+     2. Action { actor: 1, step: Fence }
+     3. Action { actor: 1, step: Cas }
+     4. Action { actor: 1, step: LockSeries }
+     5. Action { actor: 1, step: Insert }
+     6. Action { actor: 1, step: Commit }
+     7. Action { actor: 0, step: Cas }
+     8. Action { actor: 2, step: LockSeries }
+     9. Action { actor: 2, step: LockAsk }
+    10. Action { actor: 2, step: Commit }
+    state: State { pc: [2, 5, 3], end: [Some(AskCasFailed), Some(Committed), Some(Committed)], series: None, ask: None, old: Expired, new_asks: 1, pending: [Pending { expire: false, insert: false }, Pending { expire: false, insert: false }, Pending { expire: false, insert: false }], order_violation: true }
+  [no lock-wait deadlock] VIOLATED, counterexample:
+     1. Action { actor: 0, step: Fence }
+     2. Action { actor: 1, step: Fence }
+     3. Action { actor: 1, step: Cas }
+     4. Action { actor: 2, step: LockSeries }
+    state: State { pc: [1, 2, 1], end: [None, None, None], series: Some(2), ask: Some(1), old: Open, new_asks: 0, pending: [Pending { expire: false, insert: false }, Pending { expire: true, insert: false }, Pending { expire: false, insert: false }], order_violation: false }
+PROPERTY VIOLATED (counterexample above)
+
+command: cargo run --release --manifest-path ops/model-check-notes/Cargo.toml --locked -- handover --broken no-recheck
+exit_code: 1
+timestamp: 2026-12-04T15:27:32+00:00
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS (WSL2 from Windows PowerShell)
+---
+    Finished `release` profile [optimized] target(s) in 0.07s
+     Running `/home/dipen/.cargo-target/210/release/model-check-notes handover --broken no-recheck`
+== handover/one-settle+one-handover variant no-recheck : FAIL (explored unique states 25)
+  [committed delivered never above the trade qty] VIOLATED, counterexample:
+     1. Action(SettleLockTrade)
+     2. Action(SettleLockAlloc)
+     3. Action(SettleCut)
+     4. Action(HandRead)
+     5. Action(SettleCommit)
+     6. Action(HandLockTrade)
+     7. Action(HandLockAllocRecheck)
+     8. Action(HandDeliver)
+     9. Action(HandCommit)
+    state: State { qty: 1, version: 2, delivered: 2, pc: [4, 5], end: [Some(Committed), Some(Committed)], trade_excl: false, trade_share: false, alloc: None, settle_pending: None, hand_pending: None, hand_read: Some((1, 0, 2)), hand_wrote_trade: false }
+  [handover never writes trade] holds
+PROPERTY VIOLATED (counterexample above)
+
+command: cargo run --release --manifest-path ops/model-check-notes/Cargo.toml --locked -- edit --broken no-recheck-no-unique
+exit_code: 1
+timestamp: 2026-12-04T15:27:32+00:00
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS (WSL2 from Windows PowerShell)
+---
+    Finished `release` profile [optimized] target(s) in 0.07s
+     Running `/home/dipen/.cargo-target/210/release/model-check-notes edit --broken no-recheck-no-unique`
+== edit/one-editor variant no-recheck-no-unique : PASS (explored unique states 8)
+  [never two ISSUED revisions for one settlement] holds
+  [exactly one edit commits, every other ends 2001] holds
+  [no edit hits 23505] holds
+== edit/two-editors variant no-recheck-no-unique : FAIL (explored unique states 46)
+  [never two ISSUED revisions for one settlement] VIOLATED, counterexample:
+     1. Action { editor: 1, step: Read }
+     2. Action { editor: 1, step: Lock }
+     3. Action { editor: 1, step: Check }
+     4. Action { editor: 1, step: Supersede }
+     5. Action { editor: 1, step: Insert }
+     6. Action { editor: 1, step: Number }
+     7. Action { editor: 1, step: Commit }
+     8. Action { editor: 0, step: Read }
+     9. Action { editor: 0, step: Lock }
+    10. Action { editor: 0, step: Check }
+    11. Action { editor: 0, step: Supersede }
+    12. Action { editor: 0, step: Insert }
+    13. Action { editor: 0, step: Number }
+    14. Action { editor: 0, step: Commit }
+    state: State { pc: [7, 7], end: [Some(Committed), Some(Committed)], vn: (Superseded, 3), issued_revs: 2, numbers: 2, lock: None, expected: [Some(2), Some(1)], pending: [Pending { vn: None, rev: false, number: false }, Pending { vn: None, rev: false, number: false }] }
+  [exactly one edit commits, every other ends 2001] VIOLATED, counterexample:
+     1. Action { editor: 1, step: Read }
+     2. Action { editor: 1, step: Lock }
+     3. Action { editor: 1, step: Check }
+     4. Action { editor: 1, step: Supersede }
+     5. Action { editor: 1, step: Insert }
+     6. Action { editor: 1, step: Number }
+     7. Action { editor: 1, step: Commit }
+     8. Action { editor: 0, step: Read }
+     9. Action { editor: 0, step: Lock }
+    10. Action { editor: 0, step: Check }
+    11. Action { editor: 0, step: Supersede }
+    12. Action { editor: 0, step: Insert }
+    13. Action { editor: 0, step: Number }
+    14. Action { editor: 0, step: Commit }
+    state: State { pc: [7, 7], end: [Some(Committed), Some(Committed)], vn: (Superseded, 3), issued_revs: 2, numbers: 2, lock: None, expected: [Some(2), Some(1)], pending: [Pending { vn: None, rev: false, number: false }, Pending { vn: None, rev: false, number: false }] }
+  [no edit hits 23505] holds
+PROPERTY VIOLATED (counterexample above)
+
+command: cargo run --release --manifest-path ops/model-check-notes/Cargo.toml --locked -- edit --broken insert-first
+exit_code: 1
+timestamp: 2026-12-04T15:27:32+00:00
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS (WSL2 from Windows PowerShell)
+---
+    Blocking waiting for file lock on package cache
+    Finished `release` profile [optimized] target(s) in 0.21s
+     Running `/home/dipen/.cargo-target/210/release/model-check-notes edit --broken insert-first`
+== edit/one-editor variant insert-first : FAIL (explored unique states 5)
+  [never two ISSUED revisions for one settlement] holds
+  [exactly one edit commits, every other ends 2001] VIOLATED, counterexample:
+     1. Action { editor: 0, step: Read }
+     2. Action { editor: 0, step: Lock }
+     3. Action { editor: 0, step: Check }
+     4. Action { editor: 0, step: Insert }
+    state: State { pc: [4, 0], end: [Some(Unique23505), Some(NotRun)], vn: (Issued, 1), issued_revs: 0, numbers: 0, lock: None, expected: [Some(1), None], pending: [Pending { vn: None, rev: false, number: false }, Pending { vn: None, rev: false, number: false }] }
+  [no edit hits 23505] VIOLATED, counterexample:
+     1. Action { editor: 0, step: Read }
+     2. Action { editor: 0, step: Lock }
+     3. Action { editor: 0, step: Check }
+     4. Action { editor: 0, step: Insert }
+    state: State { pc: [4, 0], end: [Some(Unique23505), Some(NotRun)], vn: (Issued, 1), issued_revs: 0, numbers: 0, lock: None, expected: [Some(1), None], pending: [Pending { vn: None, rev: false, number: false }, Pending { vn: None, rev: false, number: false }] }
+== edit/two-editors variant insert-first : FAIL (explored unique states 21)
+  [never two ISSUED revisions for one settlement] holds
+  [exactly one edit commits, every other ends 2001] VIOLATED, counterexample:
+     1. Action { editor: 0, step: Read }
+     2. Action { editor: 0, step: Lock }
+     3. Action { editor: 0, step: Check }
+     4. Action { editor: 0, step: Insert }
+     5. Action { editor: 1, step: Read }
+     6. Action { editor: 1, step: Lock }
+     7. Action { editor: 1, step: Check }
+     8. Action { editor: 1, step: Insert }
+    state: State { pc: [4, 4], end: [Some(Unique23505), Some(Unique23505)], vn: (Issued, 1), issued_revs: 0, numbers: 0, lock: None, expected: [Some(1), Some(1)], pending: [Pending { vn: None, rev: false, number: false }, Pending { vn: None, rev: false, number: false }] }
+  [no edit hits 23505] VIOLATED, counterexample:
+     1. Action { editor: 0, step: Read }
+     2. Action { editor: 0, step: Lock }
+     3. Action { editor: 0, step: Check }
+     4. Action { editor: 0, step: Insert }
+     5. Action { editor: 1, step: Read }
+     6. Action { editor: 1, step: Lock }
+     7. Action { editor: 1, step: Check }
+     8. Action { editor: 1, step: Insert }
+    state: State { pc: [4, 4], end: [Some(Unique23505), Some(Unique23505)], vn: (Issued, 1), issued_revs: 0, numbers: 0, lock: None, expected: [Some(1), Some(1)], pending: [Pending { vn: None, rev: false, number: false }, Pending { vn: None, rev: false, number: false }] }
+PROPERTY VIOLATED (counterexample above)
+
+
+exit=0

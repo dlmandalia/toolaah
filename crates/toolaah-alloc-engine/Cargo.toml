@@ -15,3 +15,13 @@ toolaah-ports = { workspace = true, features = ["mock"] }
 criterion = { workspace = true }
 dhat = { workspace = true }
 proptest = { workspace = true }
+
+# G7 bench (CR-048; ADR-012-m11): `cargo bench -p toolaah-alloc-engine --bench least_excess_g7`.
+[[bench]]
+name = "least_excess_g7"
+path = "benches/least_excess_g7.rs"
+harness = false
+
+[[bench]]
+name = "solve_100"
+harness = false

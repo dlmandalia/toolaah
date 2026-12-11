@@ -1,0 +1,5 @@
+﻿date: 2026-12-04T14:01:22Z
+os: Microsoft Windows NT 10.0.26300.0 / PowerShell 5.1.26100.10068
+core: http://127.0.0.1:18080  gowa-stub: http://127.0.0.1:18083  budget_ms: 6000
+GET http://127.0.0.1:18080/readyz -> no connection
+wa_bridge_core_live_smoke: FAIL stack not up: http://127.0.0.1:18080/readyz answered no connection

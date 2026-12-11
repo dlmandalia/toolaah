@@ -1,0 +1,115 @@
+# U1.56 Windows evidence: 300 s fuzz run started from Windows PowerShell through wsl -d Ubuntu
+# 2026-11-28T13:36Z, branch HEAD 7264f17
+# PS> $PSVersionTable.PSVersion.ToString()
+# PS> Set-Location C:\toolaah-wt\068-u1-56-m23-toolaah; Get-Location
+# PS> wsl -d Ubuntu -- bash -lc "cd /mnt/c/toolaah-wt/068-u1-56-m23-toolaah/crates/toolaah-wa-parse/fuzz; cargo +nightly fuzz run parse -- -max_total_time=300"
+# PS> "exit=$LASTEXITCODE"
+# (corpus = 12 seed-* files plus the git-ignored entries the Linux run generated)
+
+5.1.26100.10068
+C:\toolaah-wt\068-u1-56-m23-toolaah
+   Compiling toolaah-wa-parse v0.1.0 (/mnt/c/toolaah-wt/068-u1-56-m23-toolaah/crates/toolaah-wa-parse)
+   Compiling toolaah-ports v0.1.0 (/mnt/c/toolaah-wt/068-u1-56-m23-toolaah/contracts/ports)
+   Compiling toolaah-wa-parse-fuzz v0.0.0 (/mnt/c/toolaah-wt/068-u1-56-m23-toolaah/crates/toolaah-wa-parse/fuzz)
+    Finished `release` profile [optimized + debuginfo] target(s) in 29.17s
+    Finished `release` profile [optimized + debuginfo] target(s) in 6.80s
+     Running `target/x86_64-unknown-linux-gnu/release/parse -artifact_prefix=/mnt/c/toolaah-wt/068-u1-56-m23-toolaah/crates/toolaah-wa-parse/fuzz/artifacts/parse/ -max_total_time=300 /mnt/c/toolaah-wt/068-u1-56-m23-toolaah/crates/toolaah-wa-parse/fuzz/corpus/parse`
+INFO: Running with entropic power schedule (0xFF, 100).
+INFO: Seed: 2387150936
+INFO: Loaded 1 modules   (82778 inline 8-bit counters): 82778 [0x5ef2540c2370, 0x5ef2540d66ca), 
+INFO: Loaded 1 PC tables (82778 PCs): 82778 [0x5ef2540d66d0,0x5ef254219c70), 
+INFO:      453 files found in /mnt/c/toolaah-wt/068-u1-56-m23-toolaah/crates/toolaah-wa-parse/fuzz/corpus/parse
+INFO: -max_len is not provided; libFuzzer will not generate inputs larger than 7951 bytes
+INFO: seed corpus: files: 453 min: 25b max: 7951b total: 416402b rss: 47Mb
+#460	INITED cov: 1595 ft: 3650 corp: 346/318Kb exec/s: 92 rss: 72Mb
+#57666	DONE   cov: 1674 ft: 4003 corp: 531/480Kb lim: 7951 exec/s: 184 rss: 436Mb
+###### Recommended dictionary. ######
+"ddited=1" # Uses: 188
+"\001\000\000\016" # Uses: 150
+"cxx" # Uses: 170
+"\377l" # Uses: 122
+"\012\000\000\000\000\000\000\000" # Uses: 127
+"\377\377\377\377\377\377\377\377" # Uses: 118
+"\001\000\000\000\000\000\000\000" # Uses: 125
+"\000\000\000\016" # Uses: 106
+"with" # Uses: 114
+"\377\377\377\007" # Uses: 120
+"\000\000\000\000\000\000\000\027" # Uses: 106
+"f\000\000\000" # Uses: 113
+"\377\377\377b" # Uses: 111
+"\377\007" # Uses: 93
+"\001\000\000\000" # Uses: 101
+"limit" # Uses: 105
+"\001\000\000J" # Uses: 83
+"\001\021\000\000" # Uses: 91
+"order" # Uses: 107
+"6\000\000\000\000\000\000\000" # Uses: 113
+"mcx" # Uses: 74
+"bullion" # Uses: 81
+"\377\377\377o" # Uses: 83
+"stop" # Uses: 94
+"\377\377\011\307" # Uses: 85
+"\000\000\000\000\000\000\000\011" # Uses: 69
+"buy" # Uses: 87
+" \000\000\000" # Uses: 76
+"\377\377\377\377\377\377\377\250" # Uses: 66
+"wednesday" # Uses: 73
+"\246\001\000\000\000\000\000\000" # Uses: 52
+"\000\000\000\000\000\000\000\000" # Uses: 57
+"peti" # Uses: 73
+"edited=1" # Uses: 63
+"\015\000\000\000\000\000\000\000" # Uses: 72
+"dder=1" # Uses: 59
+"\204\000" # Uses: 49
+"dder`" # Uses: 54
+"send" # Uses: 56
+"purchase" # Uses: 43
+"\011\000\000\000\000\000\000\000" # Uses: 54
+"\003\000\000\000\000\000\000\000" # Uses: 55
+"\001\001" # Uses: 53
+"\001\000" # Uses: 56
+"cancel" # Uses: 45
+"-.-u2" # Uses: 44
+"\377\377\377\377\377\377\377\003" # Uses: 33
+"sunday" # Uses: 41
+"\377\377\377\377" # Uses: 40
+"\004\000\000\000\000\000\000\000" # Uses: 27
+"\030\000\000\000\000\000\000\000" # Uses: 41
+"thursday" # Uses: 29
+"\016\000" # Uses: 38
+"tuesday" # Uses: 34
+"\001\000\000\000\000\000\001:" # Uses: 33
+"I\000\000\000\000\000\000\000" # Uses: 24
+"\001\000\000\000\000\000\000\256" # Uses: 24
+"\377\377\377\000" # Uses: 38
+"7\000" # Uses: 22
+"\001e" # Uses: 20
+"-400g" # Uses: 15
+"Achat" # Uses: 29
+"echat" # Uses: 29
+"z\000" # Uses: 16
+"\001\000\000\000\000\000\000\001" # Uses: 27
+"\002\000\000\000\000\000\000\000" # Uses: 33
+"\000\000\000\000\000\000\000\003" # Uses: 19
+"to0" # Uses: 25
+"from" # Uses: 9
+"\206\000\000\000" # Uses: 9
+"\000\000" # Uses: 13
+"\005\000\000\000\000\000\000\000" # Uses: 8
+"\000\000\000o" # Uses: 10
+"\013\000\000\000\000\000\000\000" # Uses: 10
+"reply" # Uses: 9
+"\017\000\000\000" # Uses: 9
+"\023\000\000\000\000\000\000\000" # Uses: 6
+"\000\000\000\000\000\000\000\024" # Uses: 6
+"d\000\000\000" # Uses: 7
+"---hdt" # Uses: 6
+"saturday" # Uses: 3
+"prica" # Uses: 1
+"kind" # Uses: 3
+"\377\377\377\377\377\001\011\305" # Uses: 2
+"---\357\277\275" # Uses: 0
+"\000\000\000\000\000\000\000\002" # Uses: 1
+###### End of recommended dictionary. ######
+Done 57666 runs in 313 second(s)
+exit=0

@@ -26,6 +26,8 @@ Nila, G4 pre-start. Sources: `03-hld-modules.md` §1 (`contracts/errors.toml`), 
 |2006|BLOCKED_DO|422|DO check or pack part missing|errors.toml; FR-89..91, FR-118|
 |2007|SERIES_CONFLICT|409|number reuse attempt|LLD add; FR-47, FR-99|
 |2008|CLAIM_LEASE_LOST|409|write txn finds other `attempt_id` on `msg_claim`; no write|LLD add; G4 F1|
+|2011|GATE_STILL_CLOSED|409|UI release while FR-133 CLOSED or (for a party row) switch OFF|CR-047; 06-delta-v032-data §5|
+|2012|APPROVAL_REQUIRED|400|FR-133 open without confirm + `approval_text`|CR-047; 06-delta-v032-data §5|
 |3001|QUORUM_LOST|503|VPS or link out, or no sync standby ack within deadline; HTTP 503; no degrade to async; `retry_after_ms`|errors.toml; ADR-006; Lakshmana 07:51|
 |3002|AI_EXHAUSTED|n/a|ai-adapter chain ended; core opens ask (never HTTP to users)|LLD add; FR-120|
 |3003|DEADLINE|504|deadline passed before BEGIN; 0 writes (never after BEGIN)|LLD add; R1 blocker 1; G4 F2, F7|

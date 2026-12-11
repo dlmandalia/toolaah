@@ -1,9 +1,15 @@
 {
+  "trade_id": 42,
   "bars": [
     {
       "bar_no": "S-000123",
       "weight": {
         "value": "300012",
+        "unit_code": "kg"
+      },
+      "brand": "MMTC-PAMP",
+      "declared_weight": {
+        "value": "300000",
         "unit_code": "kg"
       }
     }

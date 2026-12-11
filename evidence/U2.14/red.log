@@ -1,0 +1,177 @@
+date: 2026-12-04 (UTC), same host and tools as linux.log / windows.log
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS (WSL2); Windows 11, Windows PowerShell 5.1
+server: PostgreSQL 16.16 throwaway container on 127.0.0.1:5191 (trust auth)
+
+# 1. Tests first: check.sh and check_restart.ps1 run before any implementation file existed.
+#    Linux: on 'git archive origin/main' (0c38184) plus only evidence/U2.14/check.sh and check_restart.ps1.
+$ bash evidence/U2.14/check.sh 'postgresql://postgres@127.0.0.1:5191/postgres?connect_timeout=5'
+FAIL AT-NFR-11-a config -q (no profile)
+  missing deploy/compose.yaml
+FAIL AT-NFR-11-a config -q --profile primary
+  missing deploy/compose.yaml
+FAIL AT-NFR-11-a config -q --profile local-ai
+  missing deploy/compose.yaml
+FAIL AT-NFR-11-a config -q --profile standby
+  missing deploy/compose.yaml
+FAIL AT-NFR-11-a config -q --profile wa
+  missing deploy/compose.yaml
+FAIL AT-NFR-11-a compose config --format json
+  open <archive of origin/main>/deploy/compose.yaml: no such file or directory
+FAIL AT-NFR-15-a compose model: compose config failed
+FAIL AT-NFR-20-a compose model: compose config failed
+FAIL AT-NFR-21-a compose model: compose config failed
+FAIL AT-NFR-20-a deploy/images/pin-check.sh: missing deploy/compose.yaml
+FAIL AT-NFR-8-a site.toml valid against site.schema.json: site.toml: [Errno 2] No such file or directory: 'deploy/site/pc/site.toml'
+FAIL AT-NFR-8-a site.toml primary pc, sync_mode vps, secrets and urls: site.toml unreadable
+FAIL AT-NFR-8-a postgresql.conf durability settings: missing deploy/pg/postgresql.conf
+FAIL AT-NFR-8-a pg_hba.conf scram-sha-256, toolaah roles, RFC1918 and tailnet only: missing deploy/pg/pg_hba.conf
+FAIL AT-NFR-8-a no standby name or synchronous_standby_names in compose.yaml or deploy/pg
+  missing deploy/compose.yaml
+FAIL restart_check_primary_ahead
+  exit 127, want 0; last []; stderr [missing ops/restart-check.sh]
+FAIL restart_check_primary_equal
+  exit 127, want 0; last []; stderr [missing ops/restart-check.sh]
+FAIL restart_check_primary_behind
+  exit 127, want 3; last []; stderr [missing ops/restart-check.sh]
+FAIL restart_check_primary_behind_fence_off
+  exit 127, want 3; last []; stderr [missing ops/restart-check.sh]
+FAIL restart_check_one_unreachable_one_behind
+  exit 127, want 0; last []; stderr [missing ops/restart-check.sh]
+FAIL restart_check_promote_highest
+  exit 127, want 3; last []; stderr [missing ops/restart-check.sh]
+FAIL restart_check_no_standby_reachable
+  exit 127, want 4; last []; stderr [missing ops/restart-check.sh]
+FAIL restart_check_fence_stuck
+  exit 127, want 5; last []; stderr [missing ops/restart-check.sh]
+FAIL restart_check_already_writable
+  exit 127, want 0; last []; stderr [missing ops/restart-check.sh]
+FAIL restart_check_missing_primary
+  exit 127, want 2; last []; stderr [missing ops/restart-check.sh]
+FAIL restart_check_primary_unreachable
+  exit 127, want 2; last []; stderr [missing ops/restart-check.sh]
+FAIL restart_check_lsn_a0_vs_9f
+  exit 127, want 0; last []; stderr [missing ops/restart-check.sh]
+FAIL restart_check_lsn_1_0_vs_0_ffffffff
+  exit 127, want 0; last []; stderr [missing ops/restart-check.sh]
+FAIL restart_check_lsn_digit_count
+  exit 127, want 0; last []; stderr [missing ops/restart-check.sh]
+PASS AT-NFR-8-a role: contracts/sql 0001-0020 apply
+FAIL AT-NFR-8-a role: 0110 first apply
+  missing contracts/sql/0110_role_mon.sql
+FAIL AT-NFR-8-a role: 0110 second apply exits 0
+  contracts/sql/0110_role_mon.sql: psql: error: contracts/sql/0110_role_mon.sql: No such file or directory
+FAIL AT-NFR-8-a role: toolaah_mon login, pg_monitor, no password, no table grants, statement_timeout=0
+  ERROR:  role "toolaah_mon" does not exist
+exit=1
+
+#    Windows (worktree at 0c38184 with only the two test files added; ops/restart-check.ps1 absent).
+PS> powershell -NoProfile -ExecutionPolicy Bypass -File evidence\U2.14\check_restart.ps1
+FAIL restart_check_primary_ahead
+  exit 127, want 0; output [missing C:\toolaah-wt\139-u2-14-m33-compose\ops\restart-check.ps1]
+FAIL restart_check_primary_equal
+  exit 127, want 0; output [missing C:\toolaah-wt\139-u2-14-m33-compose\ops\restart-check.ps1]
+FAIL restart_check_primary_behind
+  exit 127, want 3; output [missing C:\toolaah-wt\139-u2-14-m33-compose\ops\restart-check.ps1]
+FAIL restart_check_primary_behind_fence_off
+  exit 127, want 3; output [missing C:\toolaah-wt\139-u2-14-m33-compose\ops\restart-check.ps1]
+FAIL restart_check_one_unreachable_one_behind
+  exit 127, want 0; output [missing C:\toolaah-wt\139-u2-14-m33-compose\ops\restart-check.ps1]
+FAIL restart_check_promote_highest
+  exit 127, want 3; output [missing C:\toolaah-wt\139-u2-14-m33-compose\ops\restart-check.ps1]
+FAIL restart_check_no_standby_reachable
+  exit 127, want 4; output [missing C:\toolaah-wt\139-u2-14-m33-compose\ops\restart-check.ps1]
+FAIL restart_check_fence_stuck
+  exit 127, want 5; output [missing C:\toolaah-wt\139-u2-14-m33-compose\ops\restart-check.ps1]
+FAIL restart_check_already_writable
+  exit 127, want 0; output [missing C:\toolaah-wt\139-u2-14-m33-compose\ops\restart-check.ps1]
+FAIL restart_check_missing_primary
+  exit 127, want 2; output [missing C:\toolaah-wt\139-u2-14-m33-compose\ops\restart-check.ps1]
+FAIL restart_check_primary_unreachable
+  exit 127, want 2; output [missing C:\toolaah-wt\139-u2-14-m33-compose\ops\restart-check.ps1]
+FAIL restart_check_lsn_a0_vs_9f
+  exit 127, want 0; output [missing C:\toolaah-wt\139-u2-14-m33-compose\ops\restart-check.ps1]
+FAIL restart_check_lsn_1_0_vs_0_ffffffff
+  exit 127, want 0; output [missing C:\toolaah-wt\139-u2-14-m33-compose\ops\restart-check.ps1]
+FAIL restart_check_lsn_digit_count
+  exit 127, want 0; output [missing C:\toolaah-wt\139-u2-14-m33-compose\ops\restart-check.ps1]
+exit=1
+
+# 2. Mutations on the finished files (each applied to the working tree, check.sh run, file restored).
+#    Static runs have no DB URL; the 0110 mutation runs with it.
+
+## mutation: tag-only image ref (toolaah-core)
+$ diff <original> deploy/compose.yaml   (changed lines)
+<     image: toolaah-core@sha256:0000000000000000000000000000000000000000000000000000000000000000
+>     image: toolaah-core:1.0
+$ bash evidence/U2.14/check.sh | grep -E '^(FAIL|  )'
+FAIL AT-NFR-20-a images toolaah-*@sha256:<64 hex>: toolaah-core: image toolaah-core:1.0
+FAIL AT-NFR-20-a deploy/images/pin-check.sh
+  deploy/compose.yaml:46: tag-only reference, no @sha256 digest: toolaah-core:1.0
+exit=1
+
+## mutation: environment: key on toolaah-core
+$ diff <original> deploy/compose.yaml   (changed lines)
+>     environment:
+>       RUST_LOG: info
+$ bash evidence/U2.14/check.sh | grep -E '^(FAIL|  )'
+FAIL AT-NFR-11-a no environment, env_file or ${...} interpolation: toolaah-core; line 51: environment:
+exit=1
+
+## mutation: writable bind mount on toolaah-qwen
+$ diff <original> deploy/compose.yaml   (changed lines)
+>       - ./site/pc:/data
+$ bash evidence/U2.14/check.sh | grep -E '^(FAIL|  )'
+FAIL AT-NFR-15-a named volumes only, read-only config binds: toolaah-qwen: bind /mnt/c/toolaah-wt/139-u2-14-m33-compose/deploy/site/pc:/data
+exit=1
+
+## mutation: healthcheck removed from toolaah-wa-bridge
+$ diff <original> deploy/compose.yaml   (changed lines)
+<     healthcheck:
+<       test: ["CMD", "/usr/local/bin/check-toolaah-wa-bridge.sh", "--queue-dir", "/var/lib/toolaah/waqueue"]
+<       interval: 10s
+<       timeout: 2s
+<       retries: 3
+<       start_period: 60s
+$ bash evidence/U2.14/check.sh | grep -E '^(FAIL|  )'
+FAIL AT-NFR-21-a healthcheck per service: toolaah-wa-bridge: no healthcheck
+exit=1
+
+## mutation: synchronous_standby_names in postgresql.conf
+$ diff <original> deploy/pg/postgresql.conf   (changed lines)
+> synchronous_standby_names = 'FIRST 1 (vps)'
+$ bash evidence/U2.14/check.sh | grep -E '^(FAIL|  )'
+FAIL AT-NFR-8-a postgresql.conf durability settings: synchronous_standby_names must not be set here
+FAIL AT-NFR-8-a no standby name or synchronous_standby_names in compose.yaml or deploy/pg
+  deploy/pg/postgresql.conf:14:synchronous_standby_names = 'FIRST 1 (vps)'
+exit=1
+
+## mutation: trust method in pg_hba.conf
+$ diff <original> deploy/pg/pg_hba.conf   (changed lines)
+< host    all          toolaah_app,toolaah_mon,toolaah_ro,toolaah_ops 10.0.0.0/8      scram-sha-256
+> host    all          toolaah_app,toolaah_mon,toolaah_ro,toolaah_ops 10.0.0.0/8      trust
+$ bash evidence/U2.14/check.sh | grep -E '^(FAIL|  )'
+FAIL AT-NFR-8-a pg_hba.conf scram-sha-256, toolaah roles, RFC1918 and tailnet only: host method ['trust']; method in ['host', 'all', 'toolaah_app,toolaah_mon,toolaah_ro,toolaah_ops', '10.0.0.0/8', 'trust']
+exit=1
+
+## mutation: unknown key in site.toml
+$ diff <original> deploy/site/pc/site.toml   (changed lines)
+> host = "0.0.0.0"
+$ bash evidence/U2.14/check.sh | grep -E '^(FAIL|  )'
+FAIL AT-NFR-8-a site.toml valid against site.schema.json: site.http: unknown key host
+exit=1
+
+## mutation: restart-check compares LSNs as strings
+$ diff <original> ops/restart-check.sh   (changed lines)
+<   ((ah > bh || (ah == bh && al >= bl)))
+>   [[ ! $1 < $2 ]]
+$ bash evidence/U2.14/check.sh | grep -E '^(FAIL|  )'
+FAIL restart_check_lsn_digit_count
+  exit 3, want 0; last [RESTART-CHECK: PROMOTE vps primary=0/10000000 max_standby=vps:0/F000000]; stderr []
+exit=1
+
+## mutation: grant pg_monitor removed from 0110_role_mon.sql
+< grant pg_monitor to toolaah_mon;
+$ bash evidence/U2.14/check.sh postgresql://postgres@127.0.0.1:5191/postgres?connect_timeout=5 | grep -E '^(FAIL|  )'
+FAIL AT-NFR-8-a role: toolaah_mon login, pg_monitor, no password, no table grants, statement_timeout=0
+  [select pg_has_role('toolaah_mon', 'pg_monitor', 'member')] = [f], want [t]
+exit=1

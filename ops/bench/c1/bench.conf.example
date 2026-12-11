@@ -1,0 +1,39 @@
+# G7 C1 bench config (U3.11). Copy to ops/bench/c1/bench.conf, or pass
+# --config <file>, or set TOOLAAH_C1_CONF. key=value lines, # comments.
+# Parsed, never sourced. Commands run as words split on spaces, without a
+# shell; wrap anything more in a script. Keys: ops/bench/c1/README.md.
+
+# Endpoints (core; tailnet or loopback).
+base_url=http://127.0.0.1:8080/v1
+readyz_url=http://127.0.0.1:8080/v1/readyz
+
+# Field save: PATCH <base_url><save_path> with this JSON body (patchTrade).
+# save_method=PATCH
+save_path=/trades/1
+save_body_file=/home/operator/c1/save-body.json
+
+# 10 MB upload (uploadManualAllotment). Without upload_file a 10 MB file of
+# random bytes is generated in a temp dir; use a real sheet for a live run.
+# upload_path=/allotments/manual
+# upload_file=/home/operator/c1/allotment-10mb.xlsx
+
+# Load.
+# saves_min=1000
+# chunk_kb=64
+
+# Primary DB, read-only queries (pg_stat_replication, SHOW, outbox, msg_claim).
+# psql_bin=psql
+pg_dsn=postgresql://toolaah_ro@127.0.0.1:5432/toolaah
+# standby_app_name=vps
+
+# Outage injection on the target stack only (config 2): cut the primary off
+# from the VPS standby (firewall rule, tailscale down on the VPS, docker pause of
+# the standby Postgres), and undo it.
+outage_cmd=/home/operator/c1/vps-link-down.sh
+restore_cmd=/home/operator/c1/vps-link-up.sh
+# recovery_timeout_s=300
+
+# Tools and image digests.
+# curl_bin=curl
+# docker_bin=docker
+images=toolaah-core toolaah-postgres

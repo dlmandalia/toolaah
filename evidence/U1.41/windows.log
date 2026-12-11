@@ -1,33 +1,47 @@
-date: 2026-11-27T23:38:58Z
+date: 2026-12-03T19:55:24Z
 os: Microsoft Windows NT 10.0.26300.0 / Microsoft Windows 11 Home Single Language
 shell: Windows PowerShell 5.1.26100.10068
-commit: c1ca3d9
+commit: 3ab638e (CR-035, issue #411; branch factory/239-cr-035-u1-41)
 
 PS> where.exe cargo
 INFO: Could not find files for the given pattern(s).
 exit=1
 
 WINDOWS-GAP: no Rust toolchain on Windows host
-(native cargo cannot run; the commands run in WSL from PowerShell below, as in evidence/U1.7/windows.log.
+(native cargo cannot run; the commands run in WSL from PowerShell below, as in the earlier U1.41 windows.log.
  The native Windows run is the windows-latest leg of .github/workflows/ci.yml on the PR.
- The script /tmp/s053/win.sh holds the two commands below. cargo 'Compiling'/'Checking' lines are omitted.)
+ The script /tmp/s239/run.sh holds the two commands below. cargo 'Compiling'/'Checking' lines are omitted.)
 
-PS> Set-Location C:\toolaah-wt\053-u1-41-m18-toolaah
+PS> wsl -d Ubuntu --cd /home/dipen/toolaah-wt/239-cr-035-u1-41 -- bash -l /tmp/s239/run.sh
+$ cargo test -p toolaah-delivery --locked --test extra_short
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.12s
+     Running tests/extra_short/main.rs (target/debug/build/toolaah-delivery/222dd49895afac53/out/extra_short-222dd49895afac53)
 
-PS> wsl -d Ubuntu --cd /mnt/c/toolaah-wt/053-u1-41-m18-toolaah -- bash -l /tmp/s053/win.sh
-$ cargo nextest run -p toolaah-delivery --locked -E 'test(/extra_short/)'
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 05s
-────────────
- Nextest run ID 967097e7-091a-4841-811d-59a79e2acd65 with nextest profile: default
-    Starting 4 tests across 2 binaries
-        PASS [   0.365s] (1/4) toolaah-delivery::extra_short errors::extra_short_errors_typed_zero_writes
-        PASS [   0.365s] (2/4) toolaah-delivery::extra_short at_fr_55::extra_short_at_fr_55_a
-        PASS [   0.366s] (3/4) toolaah-delivery::extra_short at_fr_56::extra_short_at_fr_56_a
-        PASS [   0.399s] (4/4) toolaah-delivery::extra_short port::extra_short_implements_port_against_mock
-────────────
-     Summary [   0.399s] 4 tests run: 4 passed, 0 skipped
+running 17 tests
+test at_fr_55::extra_short_at_fr_55_a ... ok
+test carry_settle_ask_hook::carry_settle_ask_double_tap_keeps_one ... ok
+test at_fr_56::extra_short_at_fr_56_a ... ok
+test carry_settle_ask_hook::carry_settle_ask_never_stamps ... ok
+test carry_settle_ask_hook::carry_settle_ask_fault_commits_nothing ... ok
+test carry_settle_ask_hook::carry_settle_ask_opened_on_final_short ... ok
+test carry_settle_ask_hook::carry_settle_ask_opened_on_unpriced_trade ... ok
+test carry_settle_ask_hook::carry_settle_ask_not_called_off_final_short ... ok
+test closed_short_stamp::closed_short_stamp_already_set_is_noop ... ok
+test closed_short_stamp::closed_short_stamp_error_returned_unchanged ... ok
+test closed_short_stamp::closed_short_stamp_commits_on_direct_call ... ok
+test closed_short_stamp::closed_short_stamp_never_run_by_extra_short ... ok
+test closed_short_stamp::closed_short_stamp_not_written_by_handover ... ok
+test closed_short_stamp::closed_short_stamp_second_call_hits_zero_rows ... ok
+test closed_short_stamp::closed_short_stamp_rewrite_rejected ... ok
+test port::extra_short_implements_port_against_mock ... ok
+test errors::extra_short_errors_typed_zero_writes ... ok
+
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
 exit=0
 
 $ cargo clippy -p toolaah-delivery --locked --all-targets -- -D warnings
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1m 02s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.12s
 exit=0
+
+ps-exit=0

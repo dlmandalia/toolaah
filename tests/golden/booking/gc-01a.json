@@ -1,0 +1,55 @@
+{
+  "id": "GC-01a",
+  "fr": [
+    "FR-7",
+    "FR-57",
+    "FR-61"
+  ],
+  "at_ids": [
+    "golden_wa_set_wired_corpus_p_smoke"
+  ],
+  "source": "07-test-plan.md §3 GC-01a",
+  "path": "cloud",
+  "chat_line": "L30 2 peti -1100 Chintamani next week",
+  "wa_msg_json": {
+    "event": "message",
+    "device_id": "628000000000@s.whatsapp.net",
+    "payload": {
+      "id": "GC01A-M1",
+      "chat_id": "120363000000000000@g.us",
+      "from": "919800000101@s.whatsapp.net",
+      "from_name": "LKS member",
+      "timestamp": "2026-11-24T05:00:00Z",
+      "is_from_me": false,
+      "body": "2 peti -1100 Chintamani next week"
+    }
+  },
+  "expect": {
+    "writes": 1,
+    "asks": 0,
+    "reply_re": null,
+    "eyes": true
+  },
+  "given": {
+    "isolated": true,
+    "clock_from_msg_ts": true
+  },
+  "want": {
+    "trades": [
+      {
+        "side": "sell",
+        "party": "CHINTAMANI",
+        "commodity": "silver",
+        "peti": 2,
+        "qty_kg": "60",
+        "premium_inr_per_kg": "-1100",
+        "mcx_inr_per_kg": null,
+        "net_inr_per_kg": null,
+        "delivery": "next week",
+        "priced": false,
+        "bars": 0,
+        "date": "24-11-2026"
+      }
+    ]
+  }
+}

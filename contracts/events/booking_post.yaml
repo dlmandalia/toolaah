@@ -1,0 +1,112 @@
+# U2.46 CR-030 booking_post events (04-lld/08-delta-v042-api.md §2; 08-delta-v042-table.md §2; FR-142..FR-149).
+# `sse`: the per-row stream the UI reads (U2.48). `audit`: one FR-2 contracts/schemas/event.schema.json record
+# per transition; `action` is the event name, `object_type` is below, `object_id` is the booking_post id,
+# `before`/`after` carry the row state. `from: null` is the insert. Every table §2 edge maps to exactly one
+# action, keyed by the cause noted on each entry (one cell may hold two causes). `booking_post.ack_replay`
+# is audit only and changes no state (L2, NFR-17).
+sse:
+  stream: GET /v1/booking-posts/{id}/events
+  events:
+    - name: PENDING_POST
+      state: SENDING
+      data:
+        required: [id, state, version, at]
+        properties:
+          id: integer
+          state: string
+          version: integer
+          at: date-time
+    - name: POSTED
+      state: POSTED
+      data:
+        required: [id, state, version, at]
+        properties:
+          id: integer
+          state: string
+          version: integer
+          at: date-time
+    - name: HELD_UNPOSTED
+      state: HELD_UNPOSTED
+      data:
+        required: [id, state, version, at]
+        properties:
+          id: integer
+          state: string
+          version: integer
+          at: date-time
+    - name: SEND_UNKNOWN
+      state: SEND_UNKNOWN
+      data:
+        required: [id, state, version, at]
+        properties:
+          id: integer
+          state: string
+          version: integer
+          at: date-time
+audit:
+  - action: booking_post.intent  # (insert) -> SENDING, with its outbox row in one COMMIT
+    object_type: booking_post
+    source: [wa, ui]
+    from: null
+    to: SENDING
+    fr: FR-142
+  - action: booking_post.retry  # auto retry, auto_attempts + 1 (<= 3)
+    object_type: booking_post
+    source: [system]
+    from: [SENDING]
+    to: SENDING
+    fr: FR-145
+  - action: booking_post.ack_conflict  # device ack (late too) + F6 conflict
+    object_type: booking_post
+    source: [wa]
+    from: [SENDING, SEND_UNKNOWN, HELD_UNPOSTED]
+    to: ACKED
+    fr: FR-143
+  - action: booking_post.new_ask  # ask expired, F6 changed or "distinct" (dup_seq + 1)
+    object_type: booking_post
+    source: [wa, ui, system]
+    from: [ACKED]
+    to: ACKED
+    fr: FR-143
+  - action: booking_post.posted  # device ack CAS (late too), or ask answered from ACKED
+    object_type: booking_post
+    source: [wa, ui]
+    from: [SENDING, ACKED, SEND_UNKNOWN, HELD_UNPOSTED]
+    to: POSTED
+    fr: FR-146
+  - action: booking_post.send_unknown  # lease expiry or /unknown
+    object_type: booking_post
+    source: [wa, system]
+    from: [SENDING]
+    to: SEND_UNKNOWN
+    fr: FR-147
+  - action: booking_post.held  # 3rd fail or classify-fail (L4)
+    object_type: booking_post
+    source: [wa, system]
+    from: [SENDING]
+    to: HELD_UNPOSTED
+    fr: FR-144
+  - action: booking_post.resend  # clerk resend: auto_attempts = 0, manual_resends + 1
+    object_type: booking_post
+    source: [ui]
+    from: [SEND_UNKNOWN, HELD_UNPOSTED]
+    to: SENDING
+    fr: FR-149
+  - action: booking_post.mark_sent  # human-ack (FR-148): POSTED, or ACKED on F6 conflict; records actor and time
+    object_type: booking_post
+    source: [ui]
+    from: [SEND_UNKNOWN, HELD_UNPOSTED, ACKED]
+    to: [POSTED, ACKED]
+    fr: FR-148
+  - action: booking_post.drop  # clerk drop (from ACKED: 409 2014)
+    object_type: booking_post
+    source: [ui]
+    from: [SEND_UNKNOWN, HELD_UNPOSTED]
+    to: DROPPED
+    fr: FR-148
+  - action: booking_post.ack_replay  # re-ack after POSTED/DROPPED, or an unlinked ack; no state change
+    object_type: booking_post
+    source: [wa]
+    from: [POSTED, DROPPED]
+    to: null
+    fr: FR-146

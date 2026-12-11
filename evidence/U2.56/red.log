@@ -1,0 +1,107 @@
+note: red run, tests written before src/carry_settle_ask, src/extra_short_settlement, notify src/carry_settle_ask and migrations 0210/0212/0213 exist
+timestamp: 2026-12-04T15:19:55+00:00
+commit: 3a70072 (+ uncommitted tests)
+--- command: cargo test -p toolaah-delivery -- carry_settle_ask
+
+error[E0432]: unresolved import `toolaah_delivery::carry_settle_ask`
+ --> crates/toolaah-delivery/tests/carry_settle_ask/expiry.rs:4:23
+  |
+4 | use toolaah_delivery::carry_settle_ask::{
+  |                       ^^^^^^^^^^^^^^^^ could not find `carry_settle_ask` in `toolaah_delivery`
+
+error[E0432]: unresolved import `toolaah_delivery::carry_settle_ask`
+ --> crates/toolaah-delivery/tests/carry_settle_ask/hook.rs:4:23
+  |
+4 | use toolaah_delivery::carry_settle_ask::{
+  |                       ^^^^^^^^^^^^^^^^ could not find `carry_settle_ask` in `toolaah_delivery`
+
+error[E0432]: unresolved import `toolaah_delivery::carry_settle_ask`
+ --> crates/toolaah-delivery/tests/carry_settle_ask/paths.rs:4:23
+  |
+4 | use toolaah_delivery::carry_settle_ask::{
+  |                       ^^^^^^^^^^^^^^^^ could not find `carry_settle_ask` in `toolaah_delivery`
+
+error[E0432]: unresolved import `toolaah_delivery::carry_settle_ask`
+ --> crates/toolaah-delivery/tests/carry_settle_ask/picks.rs:4:23
+  |
+4 | use toolaah_delivery::carry_settle_ask::{
+  |                       ^^^^^^^^^^^^^^^^ could not find `carry_settle_ask` in `toolaah_delivery`
+
+error[E0432]: unresolved import `toolaah_delivery::carry_settle_ask`
+ --> crates/toolaah-delivery/tests/carry_settle_ask/refusals.rs:4:23
+  |
+4 | use toolaah_delivery::carry_settle_ask::{
+  |                       ^^^^^^^^^^^^^^^^ could not find `carry_settle_ask` in `toolaah_delivery`
+
+error[E0432]: unresolved import `toolaah_delivery::carry_settle_ask`
+  --> crates/toolaah-delivery/tests/carry_settle_ask/main.rs:25:23
+   |
+25 | use toolaah_delivery::carry_settle_ask::{
+   |                       ^^^^^^^^^^^^^^^^ could not find `carry_settle_ask` in `toolaah_delivery`
+
+For more information about this error, try `rustc --explain E0432`.
+error: could not compile `toolaah-delivery` (test "carry_settle_ask") due to 9 previous errors
+warning: build failed, waiting for other jobs to finish...
+exit: 101
+--- command: cargo test -p toolaah-delivery -- extra_short_settlement
+error[E0432]: unresolved import `toolaah_delivery::carry_settle_ask`
+ --> crates/toolaah-delivery/tests/carry_settle_ask/expiry.rs:4:23
+  |
+4 | use toolaah_delivery::carry_settle_ask::{
+  |                       ^^^^^^^^^^^^^^^^ could not find `carry_settle_ask` in `toolaah_delivery`
+
+error[E0432]: unresolved import `toolaah_delivery::carry_settle_ask`
+ --> crates/toolaah-delivery/tests/carry_settle_ask/hook.rs:4:23
+  |
+4 | use toolaah_delivery::carry_settle_ask::{
+  |                       ^^^^^^^^^^^^^^^^ could not find `carry_settle_ask` in `toolaah_delivery`
+
+error[E0432]: unresolved import `toolaah_delivery::carry_settle_ask`
+ --> crates/toolaah-delivery/tests/carry_settle_ask/paths.rs:4:23
+  |
+4 | use toolaah_delivery::carry_settle_ask::{
+  |                       ^^^^^^^^^^^^^^^^ could not find `carry_settle_ask` in `toolaah_delivery`
+
+error[E0432]: unresolved import `toolaah_delivery::carry_settle_ask`
+ --> crates/toolaah-delivery/tests/carry_settle_ask/picks.rs:4:23
+  |
+4 | use toolaah_delivery::carry_settle_ask::{
+  |                       ^^^^^^^^^^^^^^^^ could not find `carry_settle_ask` in `toolaah_delivery`
+
+error[E0432]: unresolved import `toolaah_delivery::carry_settle_ask`
+ --> crates/toolaah-delivery/tests/carry_settle_ask/refusals.rs:4:23
+  |
+4 | use toolaah_delivery::carry_settle_ask::{
+  |                       ^^^^^^^^^^^^^^^^ could not find `carry_settle_ask` in `toolaah_delivery`
+
+error[E0432]: unresolved import `toolaah_delivery::carry_settle_ask`
+  --> crates/toolaah-delivery/tests/carry_settle_ask/main.rs:25:23
+   |
+25 | use toolaah_delivery::carry_settle_ask::{
+   |                       ^^^^^^^^^^^^^^^^ could not find `carry_settle_ask` in `toolaah_delivery`
+
+For more information about this error, try `rustc --explain E0432`.
+error: could not compile `toolaah-delivery` (test "extra_short_settlement") due to 2 previous errors
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `toolaah-delivery` (test "carry_settle_ask") due to 9 previous errors
+exit: 101
+--- command: cargo test -p toolaah-notify -- carry_settle_ask
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+error[E0432]: unresolved import `toolaah_notify::carry_settle_ask`
+ --> crates/toolaah-notify/tests/carry_settle_ask/main.rs:7:21
+  |
+7 | use toolaah_notify::carry_settle_ask::carry_settle_ask_text;
+  |                     ^^^^^^^^^^^^^^^^ could not find `carry_settle_ask` in `toolaah_notify`
+
+For more information about this error, try `rustc --explain E0432`.
+error: could not compile `toolaah-notify` (test "carry_settle_ask") due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+exit: 101

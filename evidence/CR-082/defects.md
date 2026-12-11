@@ -1,0 +1,15 @@
+# CR-082 defects for the merger
+
+Gaps found while building the DO-to-invoice link (issue #667, ADR-024 amended 07-12 06:45). None is
+fixed here: each needs a file outside CR-082's owned paths or a decision outside it. Items (a) to (c)
+are escalations by the builder.
+
+| item | why outside scope | owner |
+|---|---|---|
+| **(a)** 2019 `INVOICE_STATE` is missing from `ErrorCode` in `contracts/ports/src/error.rs` and from `contracts/errors.toml`. The Amendment item 4 asks for 2019 on the 0-row stamp and on 23505 `uq_inv_live_do`. Same gap as `evidence/U2.50/defects.md` (a), `evidence/U2.52/defects.md` D5 and `evidence/U2.53/defects.md` D1. Until an M00 CR adds it, `toolaah-do` returns `SERIES_CONFLICT` 2007 (also HTTP 409) with detail `INVOICE_STATE: DO invoice is already linked to another DO` and rule `do_invoice_conflict`, from the one function `invoice_state_conflict()` in `crates/toolaah-do/src/pg/error.rs`. Follow-up: a one-line swap to `ErrorCode::InvoiceState` once it exists. **Escalation.** | `contracts/ports/**` and `contracts/errors.toml` are not owned paths; the spec forbids a new code here | M00 CR (factory, Lakshmana) |
+| **(b)** `payload.net_paise` versus the allotment amount: `PgDoFactsLookup` still has the placeholder allotment amount 0 (`evidence/U2.00f/defects.md` (c)), so rule 8 blocks every real DO whose invoice has a non-zero `net_paise`. No formula was invented to make them comparable. **Escalation.** | Needs an allotment amount source (U2.00f defect c) and a ruling on comparability | Dipen via Lakshmana (money) |
+| **(c)** The Amendment item 5 budget lines are in files outside the owned paths: the bars INSERT belongs in the M14 ingest line (p99 60 ms including COMMIT, `04-lld/09-delta-v048-budgets.md:7`), and the invoice lock and `do_id` stamp in the M16 pack line (`04-lld/05-delta-v027-budgets.md`). `04-lld/12-delta-v061-data.md` notes both. **Escalation.** | Budget LLD files are not owned paths | Nila (LLD) |
+| **(d)** `do_invoice_conflict` (event action, `object_type` `invoice`, `after` = the alert payload) is not declared in `contracts/events/*.yaml`. | `contracts/events/**` is not an owned path | M00 CR |
+| **(e)** `LinkedInvoice.bars` is `Vec<BarId>`, so an invoice bar with no single exact allotted match (by `bar_no` and weight) is mapped to `BarId::new(0)`, never an allotted id, so rule 7 blocks. A typed "unmatched" would need a `checks::LinkedInvoice` change. | `crates/toolaah-do/src/checks/**` is not an owned path | M16 follow-up |
+| **(f)** `NewDo` has no invoice id, so "require the same invoice id" in `insert_do` is checked by re-resolving under the lock to the same id and comparing the locked row's `invoice_no` with the snapshot's `invoice_no` (which `pack` took from `invoice_no`). | `crates/toolaah-do/src/issue/**` is not an owned path | M16 follow-up |
+| **(g)** ADR-024 (`docs/decisions/ADR-024-do-invoice-link-one-to-one.md`) is not in this checkout (nor in `decisions/`); the issue text and its Amendment were the ruling. | The ADR file lives in the kitchen repo | Lakshmana (docs) |

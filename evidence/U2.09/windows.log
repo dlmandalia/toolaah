@@ -1,0 +1,92 @@
+date: 2026-12-04T11:46:56Z
+os: Microsoft Windows NT 10.0.26300.0 / Microsoft Windows 11 Home Single Language
+shell: Windows PowerShell 5.1.26100.10068
+
+PS> Set-Location C:\toolaah-wt\133-u2-09-m25-wire
+PS> where.exe cargo
+where.exe : INFO: Could not find files for the given pattern(s).
+At line:1 char:385
++ ... 3-u2-09-m25-wire; "PS> where.exe cargo"; where.exe cargo 2>&1 | Out-S ...
++                                              ~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (INFO: Could not...ven pattern(s).:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+exit=1
+
+WINDOWS-GAP: no Rust toolchain on the Windows host; the issue commands run in WSL2 from PowerShell (WSL2 counts as the Windows host; as in evidence/U2.01/windows.log and evidence/U2.07/windows.log). The rust (windows-latest) CI leg runs on the PR.
+
+PS> wsl -- bash -l /mnt/c/toolaah-wt/u209-win.sh   # cargo check --workspace; cargo nextest run -p toolaah-core-bin -E all()
+checkout: 570c627 (factory/133-u2-09-m25-wire)
+$ cargo check --workspace
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.84s
+exit_code: 0
+
+$ cargo nextest run -p toolaah-core-bin -E 'all()'   # TOOLAAH_TEST_DB_URL unset
+    Starting 63 tests across 12 binaries (29 tests skipped)
+        PASS [   0.027s] ( 1/63) toolaah-core-bin::config core_bin_config_secrets_smoke
+        PASS [   0.029s] ( 2/63) toolaah-core-bin::config at_nfr_6_a
+        PASS [   0.031s] ( 3/63) toolaah-core-bin::shutdown release_own_sql_fence
+        PASS [   0.032s] ( 4/63) toolaah-core-bin scaffold::build_rs_discovers_unit_dirs
+        PASS [   0.038s] ( 5/63) toolaah-core-bin::config env_child_probe
+        PASS [   0.042s] ( 6/63) toolaah-core-bin::config at_nfr_13_a
+        PASS [   0.044s] ( 7/63) toolaah-core-bin scaffold::criterion_dhat_in_lock
+        PASS [   0.047s] ( 8/63) toolaah-core-bin::shutdown shutdown_order
+        PASS [   0.053s] ( 9/63) toolaah-core-bin::config at_nfr_23_a
+        PASS [   0.029s] (10/63) toolaah-core-bin::startup at_nfr_19_a
+        PASS [   0.058s] (11/63) toolaah-core-bin scaffold::at_nfr_4_a
+        PASS [   0.061s] (12/63) toolaah-core-bin::config config_rejects_schema_violations
+        PASS [   0.041s] (13/63) toolaah-core-bin::startup core_bin_main_di_lib_thin_main_smoke
+        PASS [   0.044s] (14/63) toolaah-core-bin::startup exit_code_config_missing
+        PASS [   0.031s] (15/63) toolaah-core-bin::startup port_slots_cover_module_ports
+        PASS [   0.040s] (16/63) toolaah-core-bin::startup fence_blocks_ready
+        PASS [   0.037s] (17/63) toolaah-core-bin::startup pg_mon_reads_fence_and_l0
+        PASS [   0.030s] (18/63) toolaah-core-bin::wire_admin wire_admin_sets_settings_from_deps
+        PASS [   0.062s] (19/63) toolaah-core-bin::startup at_nfr_8_a
+        PASS [   0.053s] (20/63) toolaah-core-bin::startup exit_code_ingest_seam
+        PASS [   0.038s] (21/63) toolaah-core-bin::startup prod_rejects_unset_or_mock_ports
+        PASS [   0.056s] (22/63) toolaah-core-bin::startup exit_code_db_down_after_30s
+        PASS [   0.013s] (23/63) toolaah-core-bin::wire_pending_delivery wire_pending_delivery_maps_errors_to_problem_json
+        PASS [   0.016s] (24/63) toolaah-core-bin::wire_pending_delivery wire_pending_delivery_no_query_is_none
+        PASS [   0.015s] (25/63) toolaah-core-bin::wire_pending_delivery wire_pending_delivery_passes_query_headers_body_through
+        PASS [   0.052s] (26/63) toolaah-core-bin::startup startup_ack_l0_recorded
+        PASS [   0.024s] (27/63) toolaah-core-bin::wire_pending_delivery wire_pending_delivery_only_get_is_routed
+        PASS [   0.022s] (28/63) toolaah-core-bin::wire_pending_delivery wire_pending_delivery_path_constant
+        PASS [   0.042s] (29/63) toolaah-core-bin::wire_docs wire_docs_in_wire_all
+        PASS [   0.033s] (30/63) toolaah-core-bin::wire_read wire_read_leaves_unmerged_ports_unset
+        PASS [   0.131s] (31/63) toolaah-core-bin::shutdown shutdown_caps
+        PASS [   0.046s] (32/63) toolaah-core-bin::wire_read wire_read_in_wire_all
+        PASS [   0.026s] (33/63) toolaah-core-bin::wire_trades wire_trades_error_map
+        PASS [   0.049s] (34/63) toolaah-core-bin::wire_read wire_read_busy_3004
+        PASS [   0.068s] (35/63) toolaah-core-bin::wire_admin wire_admin_settings
+        PASS [   0.017s] (36/63) toolaah-core-bin::workers ack_gate_fills_slot_and_readiness
+        PASS [   0.033s] (37/63) toolaah-core-bin::wire_stock_alloc wire_stock_alloc_sets_alloc_engine
+        PASS [   0.050s] (38/63) toolaah-core-bin::wire_read wire_read_readyz
+        PASS [   0.048s] (39/63) toolaah-core-bin::wire_stock_alloc wire_all_sets_alloc_engine
+        PASS [   0.017s] (40/63) toolaah-core-bin::workers at_fr_11_a
+        PASS [   0.028s] (41/63) toolaah-core-bin::wire_trades wire_trades_sets_merged_impls
+        PASS [   0.017s] (42/63) toolaah-core-bin::workers at_fr_22_a
+        PASS [   0.076s] (43/63) toolaah-core-bin::wire_docs wire_docs_sets_merged_impls
+        PASS [   0.057s] (44/63) toolaah-core-bin::wire_read wire_read_routes_over_mock_read
+        PASS [   0.047s] (45/63) toolaah-core-bin::wire_trades wire_trades_in_wire_all
+        PASS [   0.016s] (46/63) toolaah-core-bin::workers ingest_stub_child
+        PASS [   0.019s] (47/63) toolaah-core-bin::workers core_bin_workers_incl_ingest_child_super_smoke
+        PASS [   0.019s] (48/63) toolaah-core-bin::workers holding_lock_order_n1
+        PASS [   0.014s] (49/63) toolaah-core-bin::workers outbox_routes_sheet_mirror_to_port
+        PASS [   0.019s] (50/63) toolaah-core-bin::workers outbox_backoff_and_dead
+        PASS [   0.017s] (51/63) toolaah-core-bin::workers scheduler_slots_once_no_burst
+        PASS [   0.011s] (52/63) toolaah-core-bin::workers sweeper_error_is_a_failed_tick
+        PASS [   0.016s] (53/63) toolaah-core-bin::workers sse_hub_cap_and_drop
+        PASS [   0.035s] (54/63) toolaah-core-bin::workers at_nfr_8_a
+        PASS [   0.022s] (55/63) toolaah-core-bin::workers reallot_busy_solver_leaves_rows
+        PASS [   0.019s] (56/63) toolaah-core-bin::workers worker_panic_restart_backoff
+        PASS [   0.028s] (57/63) toolaah-core-bin::workers outbox_wakes_on_notify_and_due_at
+        PASS [   0.025s] (58/63) toolaah-core-bin::workers sweeper_ticks_every_10s_skip
+        PASS [   0.051s] (59/63) toolaah-core-bin::workers at_fr_63_a
+        PASS [   0.241s] (60/63) toolaah-core-bin scaffold::a17_slot_stubs_exist
+        PASS [   1.181s] (61/63) toolaah-core-bin scaffold::every_w1_unit_dir_has_mod_rs_stub
+        PASS [   1.904s] (62/63) toolaah-core-bin scaffold::workspace_cargo_check_green_on_stubs
+        PASS [   3.051s] (63/63) toolaah-core-bin scaffold::at_nfr_5_a
+     Summary [   3.052s] 63 tests run: 63 passed, 29 skipped
+exit_code: 0
+PS exit=0

@@ -8,10 +8,12 @@ publish = false
 async-trait = { workspace = true }
 toolaah-ports = { workspace = true }
 toolaah-types = { workspace = true }
+toolaah-metrics = { path = "../toolaah-metrics" }
 axum = { workspace = true }
 hyper = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
+sha2 = { workspace = true }
 tokio = { workspace = true }
 tower = { workspace = true }
 

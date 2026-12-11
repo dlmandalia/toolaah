@@ -1,7 +1,6 @@
 use toolaah_do::issue::TradeTerms;
-use toolaah_ports::DoCreate;
 
-use crate::{VAULT, block_on, ctx, t, world};
+use crate::{block_on, body, ctx, t, world};
 
 #[test]
 fn issue_snapshot_escapes_strings() {
@@ -16,7 +15,7 @@ fn issue_snapshot_escapes_strings() {
         },
     );
 
-    let r = block_on(issuer.pack(&ctx(), DoCreate::new(vec![t(7)], VAULT))).unwrap();
+    let r = block_on(issuer.pack(&ctx(), body(vec![t(7)]))).unwrap();
     let expected = concat!(
         r#"{"kind":"DO","vault_id":5,"invoice_no":"GST/\"26\"/77","trades":[{"trade_id":7,"#,
         r#""rates":"a\"b\\c","formula":"x\ny\rz\tw","tax_config":"g\u0001s\u001ft  é"}]}"#

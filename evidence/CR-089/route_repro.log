@@ -1,0 +1,28 @@
+route test const SQL (942db5ec:crates/toolaah-core-bin/tests/pending_delivery_route.rs): 14 files
+  0001_unit_commodity.sql
+  0002_party.sql
+  0003_trade_stock_alloc.sql
+  0004_docs_vaults_templates.sql
+  0005_ask.sql
+  0010_event_ledger.sql
+  0011_msg_claim.sql
+  0012_outbox.sql
+  0013_setting_metric.sql
+  0020_outbox_holding_lock.sql
+  0202_party_contact.sql
+  0203_outbox_gate.sql
+  0209_trade_delivery_closed_short.sql
+  0210_carry_settle_ask.sql
+server: PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+role: toolaah_app
+applied 14 files
+seeded: 2 trades, 1 allocation
+
+REPORT_SQL (crates/toolaah-read/src/pending_delivery/report.sql), $1 null, as toolaah_app:
+SQLSTATE 42P01
+MESSAGE relation "delivery_net_trade" does not exist
+ERROR:  42P01: relation "delivery_net_trade" does not exist
+LINE 34:     from delivery_net_trade m
+                  ^
+LOCATION:  parserOpenTable, parse_relation.c:1449
+dropped toolaah_cr089_route_232477

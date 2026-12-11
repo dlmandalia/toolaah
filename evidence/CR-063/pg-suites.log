@@ -1,0 +1,72 @@
+run: linux, Requirement 12 suites that apply contracts/sql (invoice and note goldens and guards)
+date: 2026-12-06T14:16:23Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+checkout: 95ccca1 (factory/291-cr-063-0212-q2); main: f308060 (origin/main, detached checkout at /home/dipen/.toolaah-factory/tmp/291-cr-063-0212-q2/clean)
+TOOLAAH_TEST_DB_URL=postgres://postgres@127.0.0.1:55432/toolaah_test (compose.test.yml --profile db; PGPASSWORD from tests/.secrets, not shown)
+TOOLAAH_TEST_PG_URL=postgres://postgres@127.0.0.1:5100/postgres (throwaway postgres:16, trust auth, port 5100)
+
+$ cargo test --locked -p toolaah-docs --features postgres -- --include-ignored
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/587/debug/build/toolaah-docs/7faf59e2a01c3b25/out/toolaah_docs-7faf59e2a01c3b25)
+running 7 tests
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/docstore/main.rs (/home/dipen/.cargo-target/587/debug/build/toolaah-docs/8551b618da90e753/out/docstore-8551b618da90e753)
+running 12 tests
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.12s
+     Running tests/invoice/main.rs (/home/dipen/.cargo-target/587/debug/build/toolaah-docs/9a32569f4ce2f082/out/invoice-9a32569f4ce2f082)
+running 92 tests
+test result: ok. 92 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/pg/main.rs (/home/dipen/.cargo-target/587/debug/build/toolaah-docs/f86d3e905a71f5c2/out/pg-f86d3e905a71f5c2)
+running 33 tests
+test result: ok. 33 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.61s
+     Running tests/raw_sql_invoice/main.rs (/home/dipen/.cargo-target/587/debug/build/toolaah-docs/4fb4be68f61a68ef/out/raw_sql_invoice-4fb4be68f61a68ef)
+running 22 tests
+test raw_sql_invoice::adjust::r12_rewrite_dn_pointer ... FAILED
+test raw_sql_invoice::adjust::r11_adjusted_without_stored_ref ... FAILED
+thread 'raw_sql_invoice::adjust::r12_rewrite_dn_pointer' (809433) panicked at crates/toolaah-docs/tests/raw_sql_invoice/adjust.rs:127:9:
+assertion `left == right` failed: SQLSTATE: permission denied for table note
+thread 'raw_sql_invoice::adjust::r11_adjusted_without_stored_ref' (809432) panicked at crates/toolaah-docs/tests/raw_sql_invoice/adjust.rs:85:9:
+assertion `left == right` failed: SQLSTATE: permission denied for table note
+test result: FAILED. 20 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.31s
+
+$ cargo test --locked -p toolaah-notes --features postgres -- --include-ignored
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/587/debug/build/toolaah-notes/134f4bd3faa1e309/out/toolaah_notes-134f4bd3faa1e309)
+running 5 tests
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/calc.rs (/home/dipen/.cargo-target/587/debug/build/toolaah-notes/30eb2c8e6260ce60/out/calc-30eb2c8e6260ce60)
+running 11 tests
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/invoice_adjust/main.rs (/home/dipen/.cargo-target/587/debug/build/toolaah-notes/467a9f524724e5ad/out/invoice_adjust-467a9f524724e5ad)
+running 9 tests
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/lock_order.rs (/home/dipen/.cargo-target/587/debug/build/toolaah-notes/60f4615c3bf14b06/out/lock_order-60f4615c3bf14b06)
+running 3 tests
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/note.rs (/home/dipen/.cargo-target/587/debug/build/toolaah-notes/7d488882c90138ff/out/note-7d488882c90138ff)
+running 37 tests
+test result: ok. 37 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/note_settlement_nullable.rs (/home/dipen/.cargo-target/587/debug/build/toolaah-notes/7f628b9b28cb4d7c/out/note_settlement_nullable-7f628b9b28cb4d7c)
+running 2 tests
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/race/main.rs (/home/dipen/.cargo-target/587/debug/build/toolaah-notes/70ff960e0d213707/out/race-70ff960e0d213707)
+running 5 tests
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/settle.rs (/home/dipen/.cargo-target/587/debug/build/toolaah-notes/403a71532b66790e/out/settle-403a71532b66790e)
+running 18 tests
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/short_settle_note/main.rs (/home/dipen/.cargo-target/587/debug/build/toolaah-notes/5f77a4baf63e5ee5/out/short_settle_note-5f77a4baf63e5ee5)
+running 11 tests
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/store.rs (/home/dipen/.cargo-target/587/debug/build/toolaah-notes/8d31639a78b571f0/out/store-8d31639a78b571f0)
+running 27 tests
+test result: ok. 27 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.92s
+
+main, same command for the raw-SQL invoice target:
+$ (cd /home/dipen/.toolaah-factory/tmp/291-cr-063-0212-q2/clean && cargo test --locked -p toolaah-docs --features postgres --test raw_sql_invoice -- --include-ignored)
+running 22 tests
+test raw_sql_invoice::adjust::r12_rewrite_dn_pointer ... FAILED
+test raw_sql_invoice::adjust::r11_adjusted_without_stored_ref ... FAILED
+thread 'raw_sql_invoice::adjust::r12_rewrite_dn_pointer' (810511) panicked at crates/toolaah-docs/tests/raw_sql_invoice/adjust.rs:127:9:
+assertion `left == right` failed: SQLSTATE: permission denied for table note
+thread 'raw_sql_invoice::adjust::r11_adjusted_without_stored_ref' (810510) panicked at crates/toolaah-docs/tests/raw_sql_invoice/adjust.rs:85:9:
+assertion `left == right` failed: SQLSTATE: permission denied for table note
+test result: FAILED. 20 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.28s

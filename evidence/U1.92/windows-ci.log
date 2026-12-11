@@ -1,0 +1,8 @@
+command: npm --prefix toolaah-ui ci --prefer-offline --no-audit --no-fund
+exit_code: 0
+timestamp: 2026-11-28T21:24:17.0613750+05:30
+os: Microsoft Windows NT 10.0.26300.0 (Microsoft Windows 11 Home Single Language), PowerShell 5.1.26100.10068, node v24.15.0
+---
+
+added 132 packages in 1m
+

@@ -1,0 +1,101 @@
+date: 2026-12-04T11:50:39Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS (WSL2)
+docker: Docker version 29.1.3, build 29.1.3-0ubuntu3~24.04.2; Docker Compose version 2.40.3+ds1-0ubuntu1~24.04.1
+python3: Python 3.12.3
+psql --version: psql (PostgreSQL) 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)
+server: PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+  throwaway PG16 container: docker run -d --name u214pg -p 127.0.0.1:5191:5432 -e POSTGRES_HOST_AUTH_METHOD=trust postgres:16 (test-only container, trust auth)
+checkout: e2aab6c (factory/139-u2-14-m33-compose), worktree /mnt/c/toolaah-wt/139-u2-14-m33-compose
+
+$ docker compose -p toolaah -f deploy/compose.yaml  config -q
+output: []
+exit=0
+
+$ docker compose -p toolaah -f deploy/compose.yaml --profile primary --profile local-ai config -q
+output: []
+exit=0
+
+$ docker compose -p toolaah -f deploy/compose.yaml --profile standby config -q
+output: []
+exit=0
+
+$ docker compose -p toolaah -f deploy/compose.yaml --profile wa config -q
+output: []
+exit=0
+
+$ grep -nE '^\s*(environment|env_file):|\$\{' deploy/compose.yaml
+exit=1 (1 = no match)
+$ grep -rn synchronous_standby_names deploy/compose.yaml deploy/pg/
+exit=1 (1 = no match)
+$ grep -rnE 'vps|FIRST 1' deploy/compose.yaml deploy/pg/
+exit=1 (1 = no match)
+$ grep -nE 'trust|\bpassword\b' deploy/pg/pg_hba.conf
+exit=1 (1 = no match)
+$ grep -nE 'sync_mode = "vps"|^role = "primary"' deploy/site/pc/site.toml
+13:role = "primary"
+23:sync_mode = "vps"
+exit=0
+$ grep -nE '^(synchronous_commit = on|deadlock_timeout = 100ms|wal_sync_method = fdatasync|max_slot_wal_keep_size = 20GB)$' deploy/pg/postgresql.conf
+13:synchronous_commit = on
+14:wal_sync_method = fdatasync
+17:deadlock_timeout = 100ms
+20:max_slot_wal_keep_size = 20GB
+exit=0
+$ python3 -I -B deploy/site/common/check_site.py deploy/site/pc/site.toml   (U1.102 checker)
+OK deploy/site/pc/site.toml
+exit=0
+
+$ bash evidence/U2.14/check.sh 'postgresql://postgres@127.0.0.1:5191/postgres?connect_timeout=5'
+PASS AT-NFR-11-a config -q (no profile)
+PASS AT-NFR-11-a config -q --profile primary
+PASS AT-NFR-11-a config -q --profile local-ai
+PASS AT-NFR-11-a config -q --profile standby
+PASS AT-NFR-11-a config -q --profile wa
+PASS AT-NFR-11-a project toolaah with the six services
+PASS AT-NFR-11-a profiles per service
+PASS AT-NFR-11-a command --config /etc/toolaah/site.toml
+PASS AT-NFR-11-a site.toml bind-mounted read-only
+PASS AT-NFR-11-a no environment, env_file or ${...} interpolation
+PASS AT-NFR-11-a restart unless-stopped
+PASS AT-NFR-11-a memory limits
+PASS AT-NFR-11-a core stop_grace_period 40s and depends_on postgres healthy
+PASS AT-NFR-11-a compose secrets from deploy/site/pc/secrets, only those used
+PASS AT-NFR-11-a published ports: postgres 5432, core http.port, nothing else
+PASS AT-NFR-15-a named volumes only, read-only config binds
+PASS AT-NFR-20-a images toolaah-*@sha256:<64 hex>
+PASS AT-NFR-21-a healthcheck per service
+PASS AT-NFR-20-a deploy/images/pin-check.sh
+PASS AT-NFR-8-a site.toml valid against site.schema.json
+PASS AT-NFR-8-a site.toml primary pc, sync_mode vps, secrets and urls
+PASS AT-NFR-8-a postgresql.conf durability settings
+PASS AT-NFR-8-a pg_hba.conf scram-sha-256, toolaah roles, RFC1918 and tailnet only
+PASS AT-NFR-8-a no standby name or synchronous_standby_names in compose.yaml or deploy/pg
+PASS restart_check_primary_ahead
+PASS restart_check_primary_equal
+PASS restart_check_primary_behind
+PASS restart_check_primary_behind_fence_off
+PASS restart_check_one_unreachable_one_behind
+PASS restart_check_promote_highest
+PASS restart_check_no_standby_reachable
+PASS restart_check_fence_stuck
+PASS restart_check_already_writable
+PASS restart_check_missing_primary
+PASS restart_check_primary_unreachable
+PASS restart_check_lsn_a0_vs_9f
+PASS restart_check_lsn_1_0_vs_0_ffffffff
+PASS restart_check_lsn_digit_count
+PASS AT-NFR-8-a role: contracts/sql 0001-0020 apply
+PASS AT-NFR-8-a role: 0110 first apply
+PASS AT-NFR-8-a role: 0110 second apply exits 0
+PASS AT-NFR-8-a role: toolaah_mon login, pg_monitor, no password, no table grants, statement_timeout=0
+exit=0
+
+# Real psql against the PG16 above (a primary, so pg_last_wal_receive_lsn() is null: no standby is streaming).
+$ bash ops/restart-check.sh --primary 'postgresql://postgres@127.0.0.1:5191/postgres?connect_timeout=5' --standby 'vps=postgresql://postgres@127.0.0.1:5191/postgres?connect_timeout=5' --standby 's2=host=127.0.0.1 port=1 connect_timeout=2'
+primary: wal_flush_lsn=0/349D028 default_transaction_read_only=off
+standby vps: unreachable or not receiving WAL
+standby s2: unreachable or not receiving WAL
+RESTART-CHECK: NO_STANDBY primary=0/349D028 max_standby=none unreachable=vps,s2
+exit=4
+$ psql -X -At -d 'postgresql://postgres@127.0.0.1:5191/postgres?connect_timeout=5' -c 'show default_transaction_read_only'   (unchanged by NO_STANDBY)
+off

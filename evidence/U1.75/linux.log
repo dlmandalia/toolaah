@@ -1,0 +1,43 @@
+date: 2026-11-27T23:24:19Z
+uname -a: Linux prediator 6.6.87.2-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Thu Jun  5 18:30:46 UTC 2025 x86_64 x86_64 x86_64 GNU/Linux
+cargo --version: cargo 1.100.0 (3acc79c0c 2026-11-05)
+cargo nextest --version: cargo-nextest 0.9.152 (26ebeda79 2026-11-13)
+
+(cargo 'Compiling'/'Checking'/'Blocking' progress lines and the pre-existing toolaah-ai-adapter 'unused dependency' manifest warnings for axum/sha2 are omitted in this log)
+# RED: tests/permits/main.rs written first; src/permits/mod.rs still the U0.9 stub
+$ cargo nextest run -p toolaah-ai-adapter -E 'test(/permits/)'
+error[E0432]: unresolved imports `toolaah_ai_adapter::permits::Grant`, `toolaah_ai_adapter::permits::PermitClass`, `toolaah_ai_adapter::permits::Permits`, `toolaah_ai_adapter::permits::Refusal`
+  --> toolaah-ai-adapter/tests/permits/main.rs:10:39
+   |
+10 |     use toolaah_ai_adapter::permits::{Grant, PermitClass, Permits, Refusal};
+   |                                       ^^^^^  ^^^^^^^^^^^  ^^^^^^^  ^^^^^^^ no `Refusal` in `permits`
+   |                                       |      |            |
+   |                                       |      |            no `Permits` in `permits`
+   |                                       |      no `PermitClass` in `permits`
+   |                                       no `Grant` in `permits`
+
+For more information about this error, try `rustc --explain E0432`.
+error: could not compile `toolaah-ai-adapter` (test "permits") due to 1 previous error
+error: command `/home/dipen/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo '--color=auto' test --no-run '--message-format=json-render-diagnostics' '--package=toolaah-ai-adapter'` exited with code 101
+exit=101
+
+# GREEN: src/permits/mod.rs implemented
+$ cargo nextest run -p toolaah-ai-adapter -E 'test(/permits/)'
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 31s
+────────────
+ Nextest run ID 60df04c1-827a-47b3-a813-af643fa91e1c with nextest profile: default
+    Starting 3 tests across 6 binaries (17 tests skipped)
+        PASS [   0.067s] (1/3) toolaah-ai-adapter::permits permits::permits_implements_port_against_mock
+        PASS [   0.081s] (2/3) toolaah-ai-adapter::permits permits::permits_errors_typed_zero_writes
+        PASS [   0.100s] (3/3) toolaah-ai-adapter::permits permits::permits_at_fr_120_a
+────────────
+     Summary [   0.111s] 3 tests run: 3 passed, 17 skipped
+exit=0
+
+$ cargo test -p toolaah-ai-adapter --locked permits   (filtered to the permits binary)
+     Running tests/permits/main.rs (/home/dipen/.cargo-target/88/debug/build/toolaah-ai-adapter/d8acf62a092af95a/out/permits-d8acf62a092af95a)
+test permits::permits_at_fr_120_a ... ok
+test permits::permits_errors_typed_zero_writes ... ok
+test permits::permits_implements_port_against_mock ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit=0

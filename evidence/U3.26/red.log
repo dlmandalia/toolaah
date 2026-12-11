@@ -1,0 +1,213 @@
+# U3.26 red runs: the seven issue-named tests seen failing before they pass
+
+## 1. gate_races before the code under test (compile red)
+
+date: 2026-12-04T10:16:35Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 (WSL2 Linux)
+red run: tests/gate_races written first, run on the tree before U2.44's src/handoff (e688810, first parent of the U2.44 merge e06bd1a)
+
+$ cargo test -p toolaah-outbox --test gate_races at_fr_135_a
+    |                                     ^^^^^^^ could not find `handoff` in `toolaah_outbox`
+   |                     ^^^^^^^ could not find `handoff` in `toolaah_outbox`
+  --> Cargo.toml:60:1
+  --> crates/toolaah-outbox/tests/gate_races/g16.rs:11:21
+  --> crates/toolaah-outbox/tests/gate_races/g17.rs:10:21
+  --> crates/toolaah-outbox/tests/gate_races/main.rs:20:21
+  |                     ^^^^^^^ could not find `handoff` in `toolaah_outbox`
+ --> crates/toolaah-outbox/tests/gate_races/at_fr_135.rs:5:21
+ --> crates/toolaah-outbox/tests/gate_races/c_v14.rs:4:21
+ --> crates/toolaah-outbox/tests/gate_races/matrix.rs:7:21
+ --> crates/toolaah-outbox/tests/gate_races/no_bulk.rs:4:21
+error: could not compile `toolaah-outbox` (test "gate_races") due to 8 previous errors
+error[E0432]: unresolved import `toolaah_outbox::handoff`
+error[E0433]: cannot find `handoff` in `toolaah_outbox`
+exit: 101
+
+$ cargo test -p toolaah-outbox --test gate_races at_fr_135_b
+    |                                     ^^^^^^^ could not find `handoff` in `toolaah_outbox`
+   |                     ^^^^^^^ could not find `handoff` in `toolaah_outbox`
+  --> Cargo.toml:60:1
+  --> crates/toolaah-outbox/tests/gate_races/g16.rs:11:21
+  --> crates/toolaah-outbox/tests/gate_races/g17.rs:10:21
+  --> crates/toolaah-outbox/tests/gate_races/main.rs:20:21
+  |                     ^^^^^^^ could not find `handoff` in `toolaah_outbox`
+ --> crates/toolaah-outbox/tests/gate_races/at_fr_135.rs:5:21
+ --> crates/toolaah-outbox/tests/gate_races/c_v14.rs:4:21
+ --> crates/toolaah-outbox/tests/gate_races/matrix.rs:7:21
+ --> crates/toolaah-outbox/tests/gate_races/no_bulk.rs:4:21
+error: could not compile `toolaah-outbox` (test "gate_races") due to 8 previous errors
+error[E0432]: unresolved import `toolaah_outbox::handoff`
+error[E0433]: cannot find `handoff` in `toolaah_outbox`
+exit: 101
+
+$ cargo test -p toolaah-outbox --test gate_races c_v14_shared_number_one_party_off_held
+    |                                     ^^^^^^^ could not find `handoff` in `toolaah_outbox`
+   |                     ^^^^^^^ could not find `handoff` in `toolaah_outbox`
+  --> Cargo.toml:60:1
+  --> crates/toolaah-outbox/tests/gate_races/g16.rs:11:21
+  --> crates/toolaah-outbox/tests/gate_races/g17.rs:10:21
+  --> crates/toolaah-outbox/tests/gate_races/main.rs:20:21
+  |                     ^^^^^^^ could not find `handoff` in `toolaah_outbox`
+ --> crates/toolaah-outbox/tests/gate_races/at_fr_135.rs:5:21
+ --> crates/toolaah-outbox/tests/gate_races/c_v14.rs:4:21
+ --> crates/toolaah-outbox/tests/gate_races/matrix.rs:7:21
+ --> crates/toolaah-outbox/tests/gate_races/no_bulk.rs:4:21
+error: could not compile `toolaah-outbox` (test "gate_races") due to 8 previous errors
+error[E0432]: unresolved import `toolaah_outbox::handoff`
+error[E0433]: cannot find `handoff` in `toolaah_outbox`
+exit: 101
+
+$ cargo test -p toolaah-outbox --test gate_races g16_skew_slow_poll_no_send_past_lease
+    |                                     ^^^^^^^ could not find `handoff` in `toolaah_outbox`
+   |                     ^^^^^^^ could not find `handoff` in `toolaah_outbox`
+  --> Cargo.toml:60:1
+  --> crates/toolaah-outbox/tests/gate_races/g16.rs:11:21
+  --> crates/toolaah-outbox/tests/gate_races/g17.rs:10:21
+  --> crates/toolaah-outbox/tests/gate_races/main.rs:20:21
+  |                     ^^^^^^^ could not find `handoff` in `toolaah_outbox`
+ --> crates/toolaah-outbox/tests/gate_races/at_fr_135.rs:5:21
+ --> crates/toolaah-outbox/tests/gate_races/c_v14.rs:4:21
+ --> crates/toolaah-outbox/tests/gate_races/matrix.rs:7:21
+ --> crates/toolaah-outbox/tests/gate_races/no_bulk.rs:4:21
+error: could not compile `toolaah-outbox` (test "gate_races") due to 8 previous errors
+error[E0432]: unresolved import `toolaah_outbox::handoff`
+error[E0433]: cannot find `handoff` in `toolaah_outbox`
+exit: 101
+
+$ cargo test -p toolaah-outbox --test gate_races g17_cas_one_winner_at_trading_day_end
+    |                                     ^^^^^^^ could not find `handoff` in `toolaah_outbox`
+   |                     ^^^^^^^ could not find `handoff` in `toolaah_outbox`
+  --> Cargo.toml:60:1
+  --> crates/toolaah-outbox/tests/gate_races/g16.rs:11:21
+  --> crates/toolaah-outbox/tests/gate_races/g17.rs:10:21
+  --> crates/toolaah-outbox/tests/gate_races/main.rs:20:21
+  |                     ^^^^^^^ could not find `handoff` in `toolaah_outbox`
+ --> crates/toolaah-outbox/tests/gate_races/at_fr_135.rs:5:21
+ --> crates/toolaah-outbox/tests/gate_races/c_v14.rs:4:21
+ --> crates/toolaah-outbox/tests/gate_races/matrix.rs:7:21
+ --> crates/toolaah-outbox/tests/gate_races/no_bulk.rs:4:21
+error: could not compile `toolaah-outbox` (test "gate_races") due to 8 previous errors
+error[E0432]: unresolved import `toolaah_outbox::handoff`
+error[E0433]: cannot find `handoff` in `toolaah_outbox`
+exit: 101
+
+## 2. gate_races against broken rules (behaviour red; throw-away copies, not committed)
+
+date: 2026-12-04T10:17:16Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 (WSL2 Linux)
+mutation red: the same tests run against a throw-away copy of HEAD with one rule broken each (not committed)
+
+$ cargo test -p toolaah-outbox --test gate_races at_fr_135_a   # mutation: expire_held fires 1 s before trading_day_end
+test at_fr_135::at_fr_135_a ... FAILED
+thread 'at_fr_135::at_fr_135_a' (2991574) panicked at crates/toolaah-outbox/tests/gate_races/at_fr_135.rs:32:9:
+assertion `left == right` failed: client
+  left: 1
+ right: 0
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 14 filtered out; finished in 0.00s
+
+$ cargo test -p toolaah-outbox --test gate_races at_fr_135_b   # mutation: expire_held needs now > day end (misses Tue 00:00:00)
+test at_fr_135::at_fr_135_b ... FAILED
+thread 'at_fr_135::at_fr_135_b' (2992476) panicked at crates/toolaah-outbox/tests/gate_races/at_fr_135.rs:45:9:
+assertion `left == right` failed: client
+  left: 0
+ right: 1
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 14 filtered out; finished in 0.00s
+
+1
+$ cargo test -p toolaah-outbox --test gate_races c_v14_shared_number_one_party_off_held   # mutation: C-V14 any mapped party ON instead of all
+test c_v14::c_v14_shared_number_one_party_off_held ... FAILED
+thread 'c_v14::c_v14_shared_number_one_party_off_held' (2993708) panicked at crates/toolaah-outbox/tests/gate_races/c_v14.rs:19:5:
+assertion `left == right` failed
+  left: Handed
+ right: Held
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 14 filtered out; finished in 0.00s
+
+$ cargo test -p toolaah-outbox --test gate_races g16_skew_slow_poll_no_send_past_lease   # mutation: consumer ignores the G2 deadline (sends after a slow poll)
+test g16::g16_skew_slow_poll_no_send_past_lease ... FAILED
+thread 'g16::g16_skew_slow_poll_no_send_past_lease' (2994728) panicked at crates/toolaah-outbox/tests/gate_races/g16.rs:136:9:
+assertion `left == right` failed: slow-1.5s-left
+  left: 1
+ right: 0
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 14 filtered out; finished in 0.00s
+
+$ cargo test -p toolaah-outbox --test gate_races g17_cas_one_winner_at_trading_day_end   # mutation: release is a blind read-then-write, no row lock (no CAS)
+test g17::g17_cas_one_winner_at_trading_day_end ... FAILED
+thread 'g17::g17_cas_one_winner_at_trading_day_end' (3135269) panicked at crates/toolaah-outbox/tests/gate_races/g17.rs:72:9:
+assertion `left == right` failed: iteration 0: winners
+  left: 2
+ right: 1
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 14 filtered out; finished in 0.00s
+
+## 3. model check before the two variants were wired (commit 8ddb93c)
+
+date: 2026-12-04T10:28:58Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 (WSL2 Linux)
+red run: variants.rs written first; Variant::OutboxThenClaim and Variant::AutoReleaseOnOpen declared but not yet wired into the model (lock order / GateOpen)
+
+$ cargo test --manifest-path ops/model-check-outbound/Cargo.toml
+    Finished `test` profile [optimized + debuginfo] target(s) in 0.60s
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/225/debug/build/model-check-outbound/41bca5fd4d3587ac/out/model_check_outbound-41bca5fd4d3587ac)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (/home/dipen/.cargo-target/225/debug/build/model-check-outbound/e27d45d5e32dccfb/out/model_check_outbound-e27d45d5e32dccfb)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/variants.rs (/home/dipen/.cargo-target/225/debug/build/model-check-outbound/3f1d210bc04948fd/out/variants-3f1d210bc04948fd)
+
+running 9 tests
+test broken_mislabeled_dest_class_fails ... ok
+test broken_kind_class_fails ... ok
+test broken_unknown_class_allowed_fails ... ok
+test broken_local_replay_fails ... ok
+test broken_cached_gate_read_fails ... ok
+test broken_send_past_lease_fails ... ok
+test correct_model_passes ... ok
+test broken_auto_release_on_open_fails ... FAILED
+test broken_outbox_then_claim_fails ... FAILED
+
+failures:
+
+---- broken_auto_release_on_open_fails stdout ----
+== auto-release-on-open : PASS (unique states 5339560)
+  P1 no send handed after a close or switch-OFF commit: holds
+  P2 no send of a held row without a UI release: holds
+  P3 no send at or after claim_until: holds
+  P4 unknown class never handed: holds
+  P5 gated send read gate OPEN and all switches ON in its handoff txn: holds
+  P6 no lock-order deadlock between worker and save txn (N1): holds
+  P7 one exit from HELD_GATED per hold (G17 CAS): holds
+  P8 one send per handoff (no local replay): holds
+
+thread 'broken_auto_release_on_open_fails' (3073903) panicked at tests/variants.rs:9:5:
+auto-release-on-open: no property violated
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- broken_outbox_then_claim_fails stdout ----
+== outbox-then-claim : PASS (unique states 5339560)
+  P1 no send handed after a close or switch-OFF commit: holds
+  P2 no send of a held row without a UI release: holds
+  P3 no send at or after claim_until: holds
+  P4 unknown class never handed: holds
+  P5 gated send read gate OPEN and all switches ON in its handoff txn: holds
+  P6 no lock-order deadlock between worker and save txn (N1): holds
+  P7 one exit from HELD_GATED per hold (G17 CAS): holds
+  P8 one send per handoff (no local replay): holds
+
+thread 'broken_outbox_then_claim_fails' (3073912) panicked at tests/variants.rs:9:5:
+outbox-then-claim: no property violated
+
+
+failures:
+    broken_auto_release_on_open_fails
+    broken_outbox_then_claim_fails
+
+test result: FAILED. 7 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 30.75s
+
+error: test failed, to rerun pass `--test variants`
+exit: 101

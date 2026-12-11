@@ -18,19 +18,30 @@
         application/json:
           schema:
             type: object
-            required: [bars]
+            required: [trade_id, bars]
             properties:
+              trade_id:
+                type: integer
+                format: int64
+                minimum: 1
+                description: The buy trade the bars arrive against.
               bars:
                 type: array
                 minItems: 1
                 items:
                   type: object
                   description: A received bar. The full bar DTO is defined in toolaah-ports.
-                  required: [bar_no, weight]
+                  required: [bar_no, weight, brand, declared_weight]
                   properties:
                     bar_no:
                       type: string
                     weight:
+                      $ref: '../core-v1.yaml#/components/schemas/Qty'
+                    brand:
+                      type: string
+                      minLength: 1
+                      description: Refiner or mint stamped on the bar, stored as sent.
+                    declared_weight:
                       $ref: '../core-v1.yaml#/components/schemas/Qty'
     responses:
       '200':
@@ -49,6 +60,8 @@
         $ref: '../core-v1.yaml#/components/responses/InProgress'
       '401':
         $ref: '../core-v1.yaml#/components/responses/UNAUTHORIZED'
+      '404':
+        $ref: '../core-v1.yaml#/components/responses/NOT_FOUND'
       '409':
         $ref: '../core-v1.yaml#/components/responses/BAR_ALLOCATED'
       '422':

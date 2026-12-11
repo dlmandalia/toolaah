@@ -1,24 +1,38 @@
-date: 2026-11-27T23:32:03Z
+date: 2026-12-03T19:55:14Z
 os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS (WSL2)
 rustc --version: rustc 1.100.0 (0ef1bc386 2026-11-09)
 cargo --version: cargo 1.100.0 (3acc79c0c 2026-11-05)
-cargo nextest: cargo-nextest 0.9.152 (26ebeda79 2026-11-13)
-commit: c1ca3d9
+commit: 3ab638e (CR-035, issue #411; branch factory/239-cr-035-u1-41)
 (cargo 'Compiling'/'Checking' progress lines are omitted in this log)
 
-$ cargo nextest run -p toolaah-delivery --locked -E 'test(/extra_short/)'
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 49.19s
-────────────
- Nextest run ID 5d15e4f3-28bc-4c95-bd34-e9f8c3fb766f with nextest profile: default
-    Starting 4 tests across 2 binaries
-        PASS [   0.055s] (1/4) toolaah-delivery::extra_short port::extra_short_implements_port_against_mock
-        PASS [   0.105s] (2/4) toolaah-delivery::extra_short at_fr_55::extra_short_at_fr_55_a
-        PASS [   0.175s] (3/4) toolaah-delivery::extra_short at_fr_56::extra_short_at_fr_56_a
-        PASS [   0.230s] (4/4) toolaah-delivery::extra_short errors::extra_short_errors_typed_zero_writes
-────────────
-     Summary [   0.266s] 4 tests run: 4 passed, 0 skipped
+$ cargo test -p toolaah-delivery --locked --test extra_short
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.91s
+     Running tests/extra_short/main.rs (target/debug/build/toolaah-delivery/222dd49895afac53/out/extra_short-222dd49895afac53)
+
+running 17 tests
+test at_fr_56::extra_short_at_fr_56_a ... ok
+test carry_settle_ask_hook::carry_settle_ask_double_tap_keeps_one ... ok
+test carry_settle_ask_hook::carry_settle_ask_fault_commits_nothing ... ok
+test at_fr_55::extra_short_at_fr_55_a ... ok
+test carry_settle_ask_hook::carry_settle_ask_never_stamps ... ok
+test carry_settle_ask_hook::carry_settle_ask_not_called_off_final_short ... ok
+test carry_settle_ask_hook::carry_settle_ask_opened_on_final_short ... ok
+test closed_short_stamp::closed_short_stamp_already_set_is_noop ... ok
+test closed_short_stamp::closed_short_stamp_commits_on_direct_call ... ok
+test carry_settle_ask_hook::carry_settle_ask_opened_on_unpriced_trade ... ok
+test closed_short_stamp::closed_short_stamp_error_returned_unchanged ... ok
+test closed_short_stamp::closed_short_stamp_not_written_by_handover ... ok
+test closed_short_stamp::closed_short_stamp_never_run_by_extra_short ... ok
+test closed_short_stamp::closed_short_stamp_second_call_hits_zero_rows ... ok
+test closed_short_stamp::closed_short_stamp_rewrite_rejected ... ok
+test port::extra_short_implements_port_against_mock ... ok
+test errors::extra_short_errors_typed_zero_writes ... ok
+
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
 exit=0
 
 $ cargo clippy -p toolaah-delivery --locked --all-targets -- -D warnings
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 45.61s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.47s
 exit=0
+

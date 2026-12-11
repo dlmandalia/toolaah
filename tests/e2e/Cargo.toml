@@ -7,3 +7,20 @@ build = "../../.config/registry.rs"
 
 [lib]
 path = "lib.rs"
+
+# U2.22 replay harness (tests/e2e/replay/**). All already locked in the
+# root workspace; no new crate enters Cargo.lock.
+[dependencies]
+toolaah-clock = { workspace = true }
+regex = { workspace = true }
+serde_json = { workspace = true }
+sqlx = { workspace = true }
+tokio = { workspace = true }
+
+[dev-dependencies]
+async-trait = { workspace = true }
+toolaah-delivery = { path = "../../crates/toolaah-delivery" }
+toolaah-ports = { workspace = true }
+toolaah-types = { workspace = true }
+# CR-070 holdout (tests/e2e/cr_070_kind_claim): kind-scoped PgOutboxStore.
+toolaah-outbox = { workspace = true, features = ["postgres"] }

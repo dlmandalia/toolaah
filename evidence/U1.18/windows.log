@@ -1,0 +1,47 @@
+date: 2026-11-27T21:51:12Z
+os: Microsoft Windows NT 10.0.26300.0 / Microsoft Windows 11 Home Single Language
+shell: Windows PowerShell 5.1.26100.10068
+
+PS> where.exe cargo
+INFO: Could not find files for the given pattern(s).
+exit=1
+
+WINDOWS-GAP: no Rust toolchain on Windows host
+(native cargo cannot run; the same commands run in WSL from PowerShell below, as in evidence/U0.10/windows.log)
+
+PS> wsl -d Ubuntu -- bash -l /tmp/029-win.sh
+date: 2026-11-27T21:51:13Z
+uname -a: Linux prediator 6.6.87.2-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Thu Jun  5 18:30:46 UTC 2025 x86_64 x86_64 x86_64 GNU/Linux
+cargo --version: cargo 1.100.0 (3acc79c0c 2026-11-05)
+HEAD: 3483f8a (origin/main merged: ca6171d)
+
+# GREEN
+$ cargo nextest run -p toolaah-stock -E 'test(/receipt/)'
+   Compiling toolaah-stock v0.1.0 (/mnt/c/toolaah-wt/029-u1-18-m10-toolaah/crates/toolaah-stock)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 29.16s
+────────────
+ Nextest run ID f286a861-3529-4b57-ba88-5bad58b11a66 with nextest profile: default
+    Starting 5 tests across 2 binaries
+        PASS [   0.119s] (1/5) toolaah-stock::receipt receipt::at_fr_51_a
+        PASS [   0.120s] (2/5) toolaah-stock::receipt receipt::receipt_implements_port_against_mock
+        PASS [   0.118s] (3/5) toolaah-stock::receipt receipt::at_fr_15_a
+        PASS [   0.120s] (4/5) toolaah-stock::receipt receipt::receipt_errors_typed_zero_writes
+        PASS [   0.138s] (5/5) toolaah-stock::receipt receipt::at_fr_103_a
+────────────
+     Summary [   0.140s] 5 tests run: 5 passed, 0 skipped
+exit=0
+
+$ cargo clippy -p toolaah-stock --locked --all-targets -- -D warnings
+    Checking toolaah-types v0.1.0 (/mnt/c/toolaah-wt/029-u1-18-m10-toolaah/contracts/types)
+   Compiling toolaah-stock v0.1.0 (/mnt/c/toolaah-wt/029-u1-18-m10-toolaah/crates/toolaah-stock)
+    Checking toolaah-clock v0.1.0 (/mnt/c/toolaah-wt/029-u1-18-m10-toolaah/contracts/clock)
+    Checking toolaah-ports v0.1.0 (/mnt/c/toolaah-wt/029-u1-18-m10-toolaah/contracts/ports)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 55.75s
+exit=0
+
+# unwrap/expect/panic deny is #![deny(...)] in src/receipt/mod.rs
+$ grep -rnE 'unwrap\(|expect\(|panic!|todo!|unimplemented!|unsafe' crates/toolaah-stock/src/receipt
+exit=1 (1 = no match)
+$ grep -rnE '\b(10|10000)\b' crates/toolaah-stock/src/receipt
+exit=1 (1 = no match)
+exit=0

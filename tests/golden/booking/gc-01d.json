@@ -1,0 +1,51 @@
+{
+  "id": "GC-01d",
+  "fr": [
+    "FR-7",
+    "FR-57"
+  ],
+  "at_ids": [],
+  "source": "07-test-plan.md §3 GC-01d",
+  "path": "code",
+  "chat_line": "L34 2 peti with GST price 180300 Parekh brothers Rajkot",
+  "wa_msg_json": {
+    "event": "message",
+    "device_id": "628000000000@s.whatsapp.net",
+    "payload": {
+      "id": "GC01D-M1",
+      "chat_id": "120363000000000000@g.us",
+      "from": "919800000104@s.whatsapp.net",
+      "from_name": "LKS member",
+      "timestamp": "2026-11-24T05:03:00Z",
+      "is_from_me": false,
+      "body": "2 peti with GST price 180300 Parekh brothers Rajkot"
+    }
+  },
+  "expect": {
+    "writes": 1,
+    "asks": 0,
+    "reply_re": null,
+    "eyes": true
+  },
+  "given": {
+    "isolated": true,
+    "clock_from_msg_ts": true
+  },
+  "want": {
+    "trades": [
+      {
+        "side": "sell",
+        "party": "PAREKH BROTHERS RAJKOT",
+        "peti": 2,
+        "qty_kg": "60",
+        "price_type": "OUTRIGHT",
+        "gst_incl_inr_per_kg": "180300",
+        "premium_inr_per_kg": null,
+        "mcx_inr_per_kg": null,
+        "net_inr_per_kg": "180300/1.03",
+        "bill_gst_incl_inr": "10818000"
+      }
+    ]
+  },
+  "note": "net kept at full mid-step precision (180300/1.03); paise only on the final line (FR-45)."
+}

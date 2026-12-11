@@ -1,0 +1,44 @@
+date: 2026-11-28T01:45:31Z
+uname -a: Linux prediator 6.6.87.2-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Thu Jun  5 18:30:46 UTC 2025 x86_64 x86_64 x86_64 GNU/Linux
+cargo --version: cargo 1.100.0 (3acc79c0c 2026-11-05)
+cargo nextest: cargo-nextest 0.9.152 (26ebeda79 2026-11-13)
+
+(cargo 'Compiling'/'Checking' progress lines are omitted in this log)
+# RED: tests/inbound_flow/main.rs written first; src/inbound_flow/mod.rs was the U0.9 stub
+$ cargo test -p toolaah-wa-flow --locked --test inbound_flow
+error[E0432]: unresolved imports `toolaah_wa_flow::inbound_flow::ApplyDeal`, `toolaah_wa_flow::inbound_flow::ApplyFuture`, `toolaah_wa_flow::inbound_flow::InboundFlow`, `toolaah_wa_flow::inbound_flow::Reaction`
+  --> crates/toolaah-wa-flow/tests/inbound_flow/main.rs:17:37
+   |
+17 | use toolaah_wa_flow::inbound_flow::{ApplyDeal, ApplyFuture, InboundFlow, Reaction};
+   |                                     ^^^^^^^^^  ^^^^^^^^^^^  ^^^^^^^^^^^  ^^^^^^^^ no `Reaction` in `inbound_flow`
+   |                                     |          |            |
+   |                                     |          |            no `InboundFlow` in `inbound_flow`
+   |                                     |          no `ApplyFuture` in `inbound_flow`
+   |                                     no `ApplyDeal` in `inbound_flow`
+
+error: could not compile `toolaah-wa-flow` (test "inbound_flow") due to 1 previous error
+exit=101
+
+# GREEN
+$ cargo nextest run -p toolaah-wa-flow -E 'test(/inbound_flow/)'
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 13.13s
+────────────
+ Nextest run ID 77d7210c-a006-44eb-bc65-c474ec68b1f8 with nextest profile: default
+    Starting 10 tests across 2 binaries
+        PASS [   0.025s] ( 1/10) toolaah-wa-flow::inbound_flow at_nfr_1_a_inbound_flow_acks_before_task_and_cancels_at_deadline
+        PASS [   0.025s] ( 2/10) toolaah-wa-flow::inbound_flow inbound_flow_errors_typed_zero_writes
+        PASS [   0.025s] ( 3/10) toolaah-wa-flow::inbound_flow inbound_flow_apply_error_status_follows_code
+        PASS [   0.025s] ( 4/10) toolaah-wa-flow::inbound_flow inbound_flow_one_task_per_message
+        PASS [   0.026s] ( 5/10) toolaah-wa-flow::inbound_flow at_fr_61_a_inbound_flow_eyes_only_for_deals
+        PASS [   0.026s] ( 6/10) toolaah-wa-flow::inbound_flow inbound_flow_chat_lease_lost_rolls_back
+        PASS [   0.029s] ( 7/10) toolaah-wa-flow::inbound_flow inbound_flow_chat_closes_claim
+        PASS [   0.029s] ( 8/10) toolaah-wa-flow::inbound_flow inbound_flow_implements_port_against_mock
+        PASS [   0.033s] ( 9/10) toolaah-wa-flow::inbound_flow inbound_flow_apply_error_becomes_group_note
+        PASS [   0.039s] (10/10) toolaah-wa-flow::inbound_flow at_fr_110_a_inbound_flow_thumbs_up_only_inside_apply
+────────────
+     Summary [   0.040s] 10 tests run: 10 passed, 0 skipped
+exit=0
+
+$ cargo clippy -p toolaah-wa-flow --all-targets -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 10.57s
+exit=0

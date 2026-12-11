@@ -43,6 +43,8 @@ fn row(bar: i64, trade: i64) -> NewAllocation {
         pinned: false,
         delivery_date: RUN_DATE,
         trade_version: Version::new(3),
+        // The hook stamps the fixture's silver package from the snapshot.
+        package_qty: Some(SILVER_PACKAGE),
     }
 }
 

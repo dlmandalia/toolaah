@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# Fake psql: answers the bench read-only queries as JSON from the scenario.
+exec python3 -I "$(dirname "$0")/fake.py" psql "$@"

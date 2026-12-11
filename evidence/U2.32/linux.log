@@ -1,0 +1,38 @@
+date: 2026-12-04T06:32:40Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 (Ubuntu 24.04.4 LTS)
+checkout: df9bd61 (factory/155-u2-32-m12-future)
+toolchain: rustc 1.100.0 (0ef1bc386 2026-11-09)
+
+$ cargo test -p toolaah-alloc --test future_gate
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+    Blocking waiting for file lock on package cache
+   Compiling toolaah-alloc v0.1.0 (/home/dipen/toolaah-wt/155-u2-32-m12-future/crates/toolaah-alloc)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 20s
+     Running tests/future_gate/main.rs (/home/dipen/.cargo-target/202/debug/build/toolaah-alloc/31f0fd9ddd351361/out/future_gate-31f0fd9ddd351361)
+
+running 13 tests
+test future_gate::at_fr_124_b ... ok
+test future_gate::errors_pass_through ... ok
+test future_gate::is_allottable_cases ... ok
+test future_gate::ist_boundary ... ok
+test future_gate::is_due_cases ... ok
+test future_gate::g13_status_filter_enforced_by_gate ... ok
+test future_gate::hold_never_eligible ... ok
+test future_gate::at_fr_124_a ... ok
+test future_gate::at_fr_124_c ... ok
+test future_gate::not_open_wins_over_hold_and_future ... ok
+test future_gate::today_read_once_per_run ... ok
+test future_gate::not_found_skips ... ok
+test future_gate::past_due_still_allottable ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+exit: 0

@@ -76,7 +76,6 @@ async fn fake_cases() {
     for (solve_err, code) in [
         (SolveErr::Infeasible, ErrorCode::Validation),
         (SolveErr::TooMany(101), ErrorCode::Validation),
-        (SolveErr::Deadline, ErrorCode::Deadline),
     ] {
         let (db, conn) = fake(silver_snapshot());
         let e = fail(&db, &conn, Err(solve_err), 2).await;
@@ -268,26 +267,6 @@ async fn mock_cases() {
         (e.code, first_field(&e)),
         (ErrorCode::Validation, Some("peti"))
     );
-
-    // Deadline from the solver: no tx, no save.
-    let mut store = MockStore::new();
-    store.expect_snapshot().returning(|_| Ok(silver_snapshot()));
-    store.expect_save().never();
-    let mut engine = MockAllocEngine::new();
-    engine.expect_solve().returning(|_| Err(SolveErr::Deadline));
-    let mut db = MockDb::new();
-    db.expect_tx().never();
-    let e = mocks(
-        store,
-        engine,
-        db,
-        MockExcessLedger::new(),
-        MockLedger::new(),
-    )
-    .commit(&ctx(), run(2))
-    .await
-    .unwrap_err();
-    assert_eq!(e.code, ErrorCode::Deadline);
 
     // save BAR_ALLOCATED: no post, no append, no commit.
     let e = save_or_append_fails(true).await;

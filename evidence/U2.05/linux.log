@@ -1,0 +1,50 @@
+date: 2026-12-04T08:46:50Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS (WSL2)
+rust: rustc 1.100.0 (0ef1bc386 2026-11-09)
+checkout: d7985e2 (factory/129-u2-05-m25-wire), /mnt/c/toolaah-wt/129-u2-05-m25-wire
+
+$ cargo check --workspace
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 44.66s
+exit=0
+
+$ cargo nextest run -p toolaah-core-bin -E 'all()'
+   Compiling toolaah-core-bin v0.1.0 (/mnt/c/toolaah-wt/129-u2-05-m25-wire/crates/toolaah-core-bin)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 25.21s
+────────────
+ Nextest run ID b71c9941-fd7b-4041-87fc-8fc475aed0f3 with nextest profile: default
+    Starting 25 tests across 6 binaries (11 tests skipped)
+        PASS [   0.017s] ( 1/25) toolaah-core-bin scaffold::build_rs_discovers_unit_dirs
+        PASS [   0.019s] ( 2/25) toolaah-core-bin scaffold::criterion_dhat_in_lock
+        PASS [   0.031s] ( 3/25) toolaah-core-bin::startup exit_code_db_down_after_30s
+        PASS [   0.015s] ( 4/25) toolaah-core-bin::startup fence_blocks_ready
+        PASS [   0.037s] ( 5/25) toolaah-core-bin::shutdown shutdown_order
+        PASS [   0.017s] ( 6/25) toolaah-core-bin::startup pg_mon_reads_fence_and_l0
+        PASS [   0.016s] ( 7/25) toolaah-core-bin::startup at_nfr_19_a
+        PASS [   0.017s] ( 8/25) toolaah-core-bin::startup core_bin_main_di_lib_thin_main_smoke
+        PASS [   0.046s] ( 9/25) toolaah-core-bin::shutdown release_own_sql_fence
+        PASS [   0.017s] (10/25) toolaah-core-bin::startup port_slots_cover_module_ports
+        PASS [   0.050s] (11/25) toolaah-core-bin::startup exit_code_ingest_seam
+        PASS [   0.016s] (12/25) toolaah-core-bin::startup prod_rejects_unset_or_mock_ports
+        PASS [   0.012s] (13/25) toolaah-core-bin::wire_admin wire_admin_sets_settings_from_deps
+        PASS [   0.051s] (14/25) toolaah-core-bin::startup exit_code_config_missing
+        PASS [   0.015s] (15/25) toolaah-core-bin::startup startup_ack_l0_recorded
+        PASS [   0.016s] (16/25) toolaah-core-bin::wire_stock_alloc wire_all_sets_alloc_engine
+        PASS [   0.057s] (17/25) toolaah-core-bin scaffold::at_nfr_4_a
+        PASS [   0.036s] (18/25) toolaah-core-bin::startup at_nfr_8_a
+        PASS [   0.012s] (19/25) toolaah-core-bin::wire_stock_alloc wire_stock_alloc_sets_alloc_engine
+        PASS [   0.026s] (20/25) toolaah-core-bin::wire_admin wire_admin_settings
+        PASS [   0.115s] (21/25) toolaah-core-bin::shutdown shutdown_caps
+        PASS [   0.198s] (22/25) toolaah-core-bin scaffold::a17_slot_stubs_exist
+        PASS [   1.503s] (23/25) toolaah-core-bin scaffold::every_w1_unit_dir_has_mod_rs_stub
+        PASS [   2.578s] (24/25) toolaah-core-bin scaffold::workspace_cargo_check_green_on_stubs
+        PASS [   4.110s] (25/25) toolaah-core-bin scaffold::at_nfr_5_a
+────────────
+     Summary [   4.114s] 25 tests run: 25 passed, 11 skipped
+exit=0
+
+$ cargo nextest list -p toolaah-core-bin --test wire_stock_alloc --run-ignored ignored-only   # the D: ignored tests (evidence/U2.05/defects.md)
+toolaah-core-bin::wire_stock_alloc at_fr_15_a
+toolaah-core-bin::wire_stock_alloc at_fr_22_a
+toolaah-core-bin::wire_stock_alloc at_nfr_24_a
+toolaah-core-bin::wire_stock_alloc wire_stock_alloc
+toolaah-core-bin::wire_stock_alloc wire_stock_alloc_smoke

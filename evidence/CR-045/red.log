@@ -1,0 +1,155 @@
+# CR-045 red run (new router tests against origin/main src: no slots, only read/settings mounted)
+# command: cargo test -p toolaah-api --locked --test router
+# timestamp: 2026-12-04T13:20:18Z
+# os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 (WSL2 Linux)
+# commit: 312ff6e (tests added, src unchanged)
+# note: expected FAIL; the with_* setters do not exist yet, so the test target does not compile
+
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling libc v0.2.191
+   Compiling cfg-if v1.0.5
+   Compiling futures-core v0.3.34
+   Compiling bytes v1.12.2
+   Compiling pin-project-lite v0.2.18
+   Compiling itoa v1.0.19
+   Compiling smallvec v1.16.6
+   Compiling parking_lot_core v0.9.12
+   Compiling syn v3.0.10
+   Compiling scopeguard v1.2.0
+   Compiling lock_api v0.4.14
+   Compiling once_cell v1.21.4
+   Compiling tracing-core v0.1.36
+   Compiling http v1.5.0
+   Compiling errno v0.3.15
+   Compiling parking_lot v0.12.5
+   Compiling signal-hook-registry v1.4.8
+   Compiling mio v1.2.5
+   Compiling socket2 v0.6.5
+   Compiling log v0.4.35
+   Compiling serde_core v1.0.229
+   Compiling tracing v0.1.44
+   Compiling slab v0.4.12
+   Compiling futures-sink v0.3.34
+   Compiling http-body v1.1.0
+   Compiling httparse v1.10.1
+   Compiling equivalent v1.0.3
+   Compiling typenum v1.20.1
+   Compiling hashbrown v0.17.2
+   Compiling indexmap v2.14.2
+   Compiling hybrid-array v0.4.15
+   Compiling zmij v1.0.23
+   Compiling fnv v1.0.7
+   Compiling predicates-core v1.0.10
+   Compiling atomic-waker v1.1.2
+   Compiling mockall_derive v0.15.0
+   Compiling serde v1.0.229
+   Compiling tower-service v0.3.3
+   Compiling try-lock v0.2.5
+   Compiling tokio-macros v2.7.2
+   Compiling want v0.3.2
+   Compiling serde_derive v1.0.229
+   Compiling syn v2.0.119
+   Compiling futures-channel v0.3.34
+   Compiling tower-layer v0.3.3
+   Compiling futures-task v0.3.34
+   Compiling tokio v1.54.1
+   Compiling sync_wrapper v1.0.2
+   Compiling anstyle v1.0.14
+   Compiling percent-encoding v2.3.2
+   Compiling termtree v0.5.1
+   Compiling mockall v0.15.0
+   Compiling serde_json v1.0.154
+   Compiling httpdate v1.0.3
+   Compiling predicates-tree v1.0.13
+   Compiling form_urlencoded v1.2.3
+   Compiling predicates v3.1.4
+   Compiling futures-util v0.3.34
+   Compiling crypto-common v0.2.2
+   Compiling block-buffer v0.12.1
+   Compiling http-body-util v0.1.5
+   Compiling fragile v2.1.0
+   Compiling memchr v2.8.3
+   Compiling const-oid v0.10.3
+   Compiling downcast v0.11.0
+   Compiling mime v0.3.18
+   Compiling ryu v1.0.23
+   Compiling serde_urlencoded v0.7.1
+   Compiling tokio-util v0.7.20
+   Compiling h2 v0.4.21
+   Compiling tower v0.5.3
+   Compiling axum-core v0.5.6
+   Compiling digest v0.11.3
+   Compiling serde_path_to_error v0.1.20
+   Compiling async-trait v0.1.92
+   Compiling cpufeatures v0.3.1
+   Compiling matchit v0.8.4
+   Compiling toolaah-api v0.1.0 (/home/dipen/toolaah-wt/255-cr-045-m25-router/crates/toolaah-api)
+   Compiling toolaah-clock v0.1.0 (/home/dipen/toolaah-wt/255-cr-045-m25-router/contracts/clock)
+   Compiling toolaah-types v0.1.0 (/home/dipen/toolaah-wt/255-cr-045-m25-router/contracts/types)
+   Compiling toolaah-ports v0.1.0 (/home/dipen/toolaah-wt/255-cr-045-m25-router/contracts/ports)
+   Compiling sha2 v0.11.2
+   Compiling hyper v1.13.0
+   Compiling hyper-util v0.1.21
+   Compiling axum v0.8.9
+error[E0599]: no method named `with_wa_flow` found for struct `AppState` in the current scope
+  --> crates/toolaah-api/tests/router/auth.rs:18:10
+   |
+17 |     let state = bare()
+18 |         .with_wa_flow(Arc::new(MockWaFlow::new()))
+   |          ^^^^^^^^^^^^ method not found in `AppState`
+
+error[E0599]: no method named `with_bridge_auth` found for struct `AppState` in the current scope
+  --> crates/toolaah-api/tests/router/auth.rs:47:10
+   |
+46 |     let state = bare()
+47 |         .with_bridge_auth(Arc::new(FakeAuth))
+   |          ^^^^^^^^^^^^^^^^ method not found in `AppState`
+
+error[E0599]: no method named `with_trade_service` found for struct `AppState` in the current scope
+   --> crates/toolaah-api/tests/router/fakes.rs:156:10
+    |
+155 |     let state = bare()
+156 |         .with_trade_service(Arc::new(trade_service()))
+    |          ^^^^^^^^^^^^^^^^^^ method not found in `AppState`
+
+error[E0599]: no method named `with_trade_service` found for struct `AppState` in the current scope
+  --> crates/toolaah-api/tests/router/unset.rs:25:10
+   |
+24 |     let state = bare()
+25 |         .with_trade_service(Arc::new(MockTradeService::new()))
+   |          ^^^^^^^^^^^^^^^^^^ method not found in `AppState`
+
+error[E0599]: no method named `with_bridge_auth` found for struct `AppState` in the current scope
+  --> crates/toolaah-api/tests/router/unset.rs:38:10
+   |
+37 |     let flow_only = bare()
+38 |         .with_bridge_auth(Arc::new(FakeAuth))
+   |          ^^^^^^^^^^^^^^^^ method not found in `AppState`
+
+error[E0599]: no method named `with_bridge_auth` found for struct `AppState` in the current scope
+  --> crates/toolaah-api/tests/router/unset.rs:41:10
+   |
+40 |     let outbox_only = bare()
+41 |         .with_bridge_auth(Arc::new(FakeAuth))
+   |          ^^^^^^^^^^^^^^^^ method not found in `AppState`
+
+error[E0599]: no method named `with_bridge_auth` found for struct `AppState` in the current scope
+  --> crates/toolaah-api/tests/router/unset.rs:54:29
+   |
+54 |     let app = router(bare().with_bridge_auth(Arc::new(FakeAuth)));
+   |                             ^^^^^^^^^^^^^^^^ method not found in `AppState`
+
+For more information about this error, try `rustc --explain E0599`.
+error: could not compile `toolaah-api` (test "router") due to 7 previous errors
+exit: 101

@@ -1,0 +1,140 @@
+date: 2026-12-06T18:39:36Z
+os: Microsoft Windows 11 Home Single Language / Microsoft Windows NT 10.0.26300.0
+shell: Windows PowerShell 5.1.26100.10068
+
+PS> where.exe cargo
+where.exe : INFO: Could not find files for the given pattern(s).
+At line:1 char:343
++ ...  ''; Write-Output 'PS> where.exe cargo'; where.exe cargo 2>&1 | Out-S ...
++                                              ~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (INFO: Could not...ven pattern(s).:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+exit=1
+
+WINDOWS-GAP: no Rust toolchain on the Windows host; the run goes through WSL2 from PowerShell (WSL2 counts as the Windows host).
+
+PS> wsl -- bash -l /home/dipen/toolaah-wt/310-cr-u2-56-carry/evidence/issue-635/run.sh windows /home/dipen/toolaah-wt/310-cr-u2-56-carry
+run: windows
+date: 2026-12-06T18:39:37Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+rust: rustc 1.100.0 (0ef1bc386 2026-11-09)
+checkout: 4ca5fac (factory/310-cr-u2-56-carry), /home/dipen/toolaah-wt/310-cr-u2-56-carry
+TOOLAAH_TEST_DB_URL=postgres://postgres@127.0.0.1:55432/toolaah_test (compose.test.yml --profile db; PGPASSWORD from tests/.secrets, not shown)
+
+$ cargo test -p toolaah-delivery -- carry_settle_ask   # the T056 verify command, no database
+     Running unittests src/lib.rs (target/debug/build/toolaah-delivery/e67e94b6929f0b58/out/toolaah_delivery-e67e94b6929f0b58)
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/carry_settle_ask/main.rs (target/debug/build/toolaah-delivery/c458e20e7a9671c0/out/carry_settle_ask-c458e20e7a9671c0)
+running 34 tests
+test expiry::carry_settle_ask_expire_on_fill_sql_exact ... ok
+test expiry::carry_settle_ask_expire_on_fill_binds_trade_text_and_never_commits ... ok
+test expiry::carry_settle_ask_expiry_exclusion_const_exact ... ok
+test hook::carry_settle_ask_hook_already_open_writes_no_outbox_and_no_bump ... ok
+test hook::carry_settle_ask_hook_consecutive_q_no_across_trades ... ok
+test hook::carry_settle_ask_hook_never_stamps_never_commits ... ok
+test hook::carry_settle_ask_hook_insert_conflict_is_already_open_with_no_outbox ... ok
+test hook::carry_settle_ask_hook_non_positive_qty_runs_nothing ... ok
+test hook::carry_settle_ask_hook_opened_series_ask_outbox_order ... ok
+test hook::carry_settle_ask_hook_opened_writes_one_outbox_row ... ok
+test hook::carry_settle_ask_q_no_format ... ok
+test migrations::carry_settle_ask_migration_0210_kind_and_unique_open_index ... ok
+test migrations::carry_settle_ask_migration_0212_index_and_guarded_trigger ... ok
+test paths::carry_settle_ask_no_ask_row_lock_on_any_path ... ok
+test migrations::carry_settle_ask_migration_0213_no_bypass_no_fr162_event ... ok
+test migrations::carry_settle_ask_migration_0213_r1_order ... ok
+test paths::carry_settle_ask_settle_path_matches_adr020_order ... ok
+test picks::carry_settle_ask_carry_ui_sequence ... ok
+test picks::carry_settle_ask_carry_then_later_short_opens_second_ask_and_event ... ok
+test paths::carry_settle_ask_paths_ascending_against_lock_order ... ok
+test picks::carry_settle_ask_claim_done_replays_stored_200_without_tx ... ok
+test picks::carry_settle_ask_carry_wa_sequence_no_stamp_no_note ... ok
+test picks::carry_settle_ask_settle_ui_exact_sequence ... ok
+test picks::carry_settle_ask_double_settle_one_note_one_event ... ok
+test refusals::carry_settle_ask_not_stamped_outcome_is_internal ... ok
+test picks::carry_settle_ask_settle_wa_exact_sequence ... ok
+test refusals::carry_settle_ask_refused_fill_then_settle_pending_zero ... ok
+test refusals::carry_settle_ask_refused_other_key_on_answered_ask ... ok
+test refusals::carry_settle_ask_refused_stamp_false ... ok
+test refusals::carry_settle_ask_refused_ask_not_open ... ok
+test refusals::carry_settle_ask_wa_fence_mismatch_is_claim_lease_lost ... ok
+test refusals::carry_settle_ask_refused_cas_zero_rows_rolls_back_stamp_and_note ... ok
+test picks::carry_settle_ask_zero_diff_still_stamps_cas_and_appends ... ok
+test refusals::carry_settle_ask_error_constants ... ok
+test result: ok. 34 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/cut_fence/main.rs (target/debug/build/toolaah-delivery/122b7c434cf8ac55/out/cut_fence-122b7c434cf8ac55)
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.00s
+     Running tests/delivery_net/main.rs (target/debug/build/toolaah-delivery/10e2f8215465d0c9/out/delivery_net-10e2f8215465d0c9)
+running 1 test
+test credit::delivery_net_fu_at_prem_zero_expires_carry_settle_ask ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 43 filtered out; finished in 0.00s
+     Running tests/extra_short/main.rs (target/debug/build/toolaah-delivery/13de63b6841e9095/out/extra_short-13de63b6841e9095)
+running 6 tests
+test carry_settle_ask_hook::carry_settle_ask_double_tap_keeps_one ... ok
+test carry_settle_ask_hook::carry_settle_ask_never_stamps ... ok
+test carry_settle_ask_hook::carry_settle_ask_fault_commits_nothing ... ok
+test carry_settle_ask_hook::carry_settle_ask_not_called_off_final_short ... ok
+test carry_settle_ask_hook::carry_settle_ask_opened_on_final_short ... ok
+test carry_settle_ask_hook::carry_settle_ask_opened_on_unpriced_trade ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 26 filtered out; finished in 0.00s
+     Running tests/extra_short_settlement/main.rs (target/debug/build/toolaah-delivery/f1817265ffd8a07a/out/extra_short_settlement-f1817265ffd8a07a)
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.00s
+     Running tests/handover/main.rs (target/debug/build/toolaah-delivery/3897ec4256a7b3d0/out/handover-3897ec4256a7b3d0)
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s
+     Running tests/net_ask/main.rs (target/debug/build/toolaah-delivery/29089d4841f44322/out/net_ask-29089d4841f44322)
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 23 filtered out; finished in 0.00s
+     Running tests/pg/main.rs (target/debug/build/toolaah-delivery/bce76ede37a4dc12/out/pg-bce76ede37a4dc12)
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+$ cargo test -p toolaah-delivery --features postgres --test carry_settle_ask
+     Running tests/carry_settle_ask/main.rs (target/debug/build/toolaah-delivery/fea4f5aa61dc16b3/out/carry_settle_ask-fea4f5aa61dc16b3)
+running 36 tests
+test expiry::carry_settle_ask_expire_on_fill_sql_exact ... ok
+test expiry::carry_settle_ask_expiry_exclusion_const_exact ... ok
+test expiry::carry_settle_ask_expire_on_fill_binds_trade_text_and_never_commits ... ok
+test hook::carry_settle_ask_hook_consecutive_q_no_across_trades ... ok
+test hook::carry_settle_ask_hook_already_open_writes_no_outbox_and_no_bump ... ok
+test hook::carry_settle_ask_hook_insert_conflict_is_already_open_with_no_outbox ... ok
+test hook::carry_settle_ask_hook_non_positive_qty_runs_nothing ... ok
+test hook::carry_settle_ask_hook_never_stamps_never_commits ... ok
+test hook::carry_settle_ask_hook_opened_series_ask_outbox_order ... ok
+test hook::carry_settle_ask_hook_opened_writes_one_outbox_row ... ok
+test hook::carry_settle_ask_q_no_format ... ok
+test migrations::carry_settle_ask_migration_0210_kind_and_unique_open_index ... ok
+test migrations::carry_settle_ask_migration_0212_index_and_guarded_trigger ... ok
+test paths::carry_settle_ask_no_ask_row_lock_on_any_path ... ok
+test migrations::carry_settle_ask_migration_0213_r1_order ... ok
+test migrations::carry_settle_ask_migration_0213_no_bypass_no_fr162_event ... ok
+test paths::carry_settle_ask_settle_path_matches_adr020_order ... ok
+test paths::carry_settle_ask_paths_ascending_against_lock_order ... ok
+test picks::carry_settle_ask_carry_then_later_short_opens_second_ask_and_event ... ok
+test picks::carry_settle_ask_carry_ui_sequence ... ok
+test picks::carry_settle_ask_claim_done_replays_stored_200_without_tx ... ok
+test picks::carry_settle_ask_carry_wa_sequence_no_stamp_no_note ... ok
+test picks::carry_settle_ask_double_settle_one_note_one_event ... ok
+test picks::carry_settle_ask_settle_ui_exact_sequence ... ok
+test refusals::carry_settle_ask_error_constants ... ok
+test picks::carry_settle_ask_settle_wa_exact_sequence ... ok
+test picks::carry_settle_ask_zero_diff_still_stamps_cas_and_appends ... ok
+test refusals::carry_settle_ask_not_stamped_outcome_is_internal ... ok
+test refusals::carry_settle_ask_refused_ask_not_open ... ok
+test refusals::carry_settle_ask_refused_fill_then_settle_pending_zero ... ok
+test refusals::carry_settle_ask_refused_cas_zero_rows_rolls_back_stamp_and_note ... ok
+test refusals::carry_settle_ask_wa_fence_mismatch_is_claim_lease_lost ... ok
+test refusals::carry_settle_ask_refused_stamp_false ... ok
+test refusals::carry_settle_ask_refused_other_key_on_answered_ask ... ok
+test pg::fence::carry_settle_ask_pg_wa_carry_current_attempt_passes_fence ... ok
+test pg::fence::carry_settle_ask_pg_wa_carry_stale_attempt_is_lease_lost ... ok
+test result: ok. 36 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.49s
+SKIP lines: 0
+
+exit=0

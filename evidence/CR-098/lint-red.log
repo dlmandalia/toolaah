@@ -1,0 +1,7 @@
+# scratch: git archive HEAD crates | tar -x -C <scratch>; then in <scratch>/crates/toolaah-alloc/tests/pg/commit.rs line 26 (inside fn run) planted:
+    println!("SKIP pg: x"); return;
+
+$ python3 tools/skip-lint/skip_lint.py <scratch>
+skip_lint: 1 hit(s) in 565 files under crates/*/tests
+crates/toolaah-alloc/tests/pg/commit.rs:26: skip_means_fail: println! of a SKIP line; use require_pg::skip(...)
+exit 1

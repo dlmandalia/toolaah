@@ -1,0 +1,12 @@
+# CR-107 defects for the merger
+
+DO screen shows both rule-8 warnings, and a missing rate returns the non-blocking `rate_missing`
+warning (issue #708, ADR-027 amendment, Dipen ruling 2026-12-07 17:37 IST, t542u).
+
+| item | status | owner |
+|---|---|---|
+| **CR-087 (b)** Missing rate gave no warning (`evidence/CR-087/defects.md` (b)). | **Closed by CR-107.** When any allotted trade has a NULL `premium_paise` or `mcx_paise`, `DoService::checks` returns `Ok(Some(rate_missing))` with the invoice net and no allotted amount; no rate is invented and no partial sum is used. `PgDoService::pack` (which re-runs the checks under the trade lock, CR-094) still packs. `POST /dos` 201 carries `warning: {name: "rate_missing", invoice_net_paise}` with no `allotted_paise`. Tests: `cr107_missing_rate_warns` (pure), `cr107_missing_rate_warns_no_block` (pg), `docs_do_cr107_rate_missing_in_201_body` and `docs_do_cr107_rate_missing_log_line` (API). | closed |
+| **CR-087 (c)** The DO screen did not show the warning (`evidence/CR-087/defects.md` (c)). | **Closed by CR-107.** `toolaah-ui/src/screens/do/DoScreen.tsx` renders `Invoice amount differs by ₹X` or `Amount not checked: rate missing` in the existing `.notice` panel, from the create answer and from the handed-in DO view's `warning`, so a reload still shows it. Neither warning blocks Create/Approve or changes the Ready badge. Tests: `toolaah-ui/tests/do/do.test.tsx` `describe("CR-107")`. | closed |
+| **(a)** No DO read route exists yet (`contracts/openapi/paths/do.yaml` defines only `POST /dos` and `POST /dos/{id}/approve`), and nothing mounts `DoScreen`. The screen reads `warning` from the DO view it is given. Whoever builds the DO view endpoint must fill the view's `warning` from `DoService::checks` for the DO's trades at read time (compute-on-read, ADR-027), as `{name, invoice_net_paise, allotted_paise?}`. | Out of scope for CR-107 (no new route) | DO view endpoint builder |
+| **(b)** No migration 0223 and no stored warning flag were added: the warning is computed on read (0222 is CR-086, 0224 is CR-090). | - | - |
+| **(c)** There is no DO screen in `design/prototype/screens/index.html`. The two strings and their place (the shared `.notice` panel in the first panel, after the trade lines) follow Dipen's ruling on issue #708; the PR carries a `UI-DEVIATION:` line citing it. | Prototype edit out of scope | Dipen to confirm for `/ui-fidelity` |

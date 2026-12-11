@@ -1,0 +1,28 @@
+date: 2026-12-04T06:47:01Z
+os: Microsoft Windows 11 Home Single Language, NT 10.0.26300.0
+shell: Windows PowerShell (powershell.exe); git: git version 2.54.0.windows.1
+cargo host: no Windows-native cargo on this host, so cargo runs in WSL2 launched from the Windows host
+  (powershell.exe -> wsl.exe -d Ubuntu) against a fresh Windows git clone of the branch with CRLF files.
+
+cargo: cargo 1.100.0 (3acc79c0c 2026-11-05) / rustc: rustc 1.100.0 (0ef1bc386 2026-11-09); CARGO_TARGET_DIR=$HOME/.toolaah-factory/tmp/157-win-target
+checkout: c6956d3 in C:\Users\dipen\AppData\Local\Temp\u234-win\toolaah (Windows git clone, core.autocrlf=true, CRLF files)
+$ file crates/toolaah-wa-parse/src/qty_cut/mod.rs
+crates/toolaah-wa-parse/src/qty_cut/mod.rs: Unicode text, UTF-8 text, with CRLF line terminators
+
+$ cargo test -p toolaah-wa-parse --test qty_cut --locked
+running 9 tests
+test at_fr_126_a ... ok
+test at_fr_126_d ... ok
+test qty_cut_free_text_intent_units_and_decimals ... ok
+test qty_cut_free_text_intent_not_a_cut ... ok
+test robust::qty_cut_overflow_is_unsure ... ok
+test robust::qty_cut_odd_text_no_panic ... ok
+test qty_cut_free_text_intent_unsure ... ok
+test qty_cut_free_text_intent_wordings ... ok
+test robust::qty_cut_proptest_no_panic ... ok
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.59s
+exit=0
+
+$ cargo check --workspace --locked
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1m 59s
+exit=0

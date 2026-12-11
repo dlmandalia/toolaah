@@ -1,0 +1,50 @@
+{
+  "id": "GC-01b",
+  "fr": [
+    "FR-7",
+    "FR-69",
+    "FR-13"
+  ],
+  "at_ids": [
+    "AT-FR-13-a"
+  ],
+  "source": "07-test-plan.md §3 GC-01b",
+  "path": "cloud",
+  "chat_line": "L68 1 peti 167769 -400 Shyam bullion c g road",
+  "wa_msg_json": {
+    "event": "message",
+    "device_id": "628000000000@s.whatsapp.net",
+    "payload": {
+      "id": "GC01B-M1",
+      "chat_id": "120363000000000000@g.us",
+      "from": "919800000102@s.whatsapp.net",
+      "from_name": "LKS member",
+      "timestamp": "2026-11-24T05:01:00Z",
+      "is_from_me": false,
+      "body": "1 peti 167769 -400 Shyam bullion c g road"
+    }
+  },
+  "expect": {
+    "writes": 1,
+    "asks": 0,
+    "reply_re": null,
+    "eyes": true
+  },
+  "given": {
+    "isolated": true,
+    "clock_from_msg_ts": true
+  },
+  "want": {
+    "trades": [
+      {
+        "side": "sell",
+        "party": "SHYAM BULLION",
+        "peti": 1,
+        "qty_kg": "30",
+        "mcx_inr_per_kg": "167769",
+        "premium_inr_per_kg": "-400",
+        "net_inr_per_kg": "167369"
+      }
+    ]
+  }
+}

@@ -1,0 +1,51 @@
+date: 2026-11-28T06:07:46Z
+os: Microsoft Windows NT 10.0.26300.0 / Microsoft Windows 11 Home Single Language
+shell: Windows PowerShell 5.1.26100.10068
+commit: 2e700fb
+
+PS> where.exe cargo
+INFO: Could not find files for the given pattern(s).
+exit=1
+
+WINDOWS-GAP: no Rust toolchain on Windows host
+(native cargo cannot run; the commands run in WSL from PowerShell below, as in evidence/U1.60/windows.log.
+ The native Windows run is the windows-latest leg of .github/workflows/ci.yml on the PR, which runs
+ cargo clippy --workspace --all-targets and cargo test --workspace, including the stock_alloc target.
+ /tmp/u161win/run.sh cds to the worktree, echoes and runs the named cargo command and drops cargo 'Compiling'/'Checking' lines.)
+
+PS> Set-Location C:\toolaah-wt\072-u1-61-m25-toolaah
+
+PS> wsl -d Ubuntu -- cat /tmp/u161win/run.sh
+#!/usr/bin/env bash
+# Runs one U1.61 evidence command (`nextest` or `clippy`); drops progress lines, keeps the exit code.
+# setsid + </dev/null: detach from the wsl pty so nextest's input handler cannot stop the job.
+. "$HOME/.cargo/env"
+cd /mnt/c/toolaah-wt/072-u1-61-m25-toolaah || exit 2
+case "$1" in
+  nextest) cmd=(cargo nextest run -p toolaah-api -E 'test(/stock_alloc/)') ;;
+  clippy) cmd=(cargo clippy -p toolaah-api --all-targets -- -D warnings) ;;
+  *) exit 2 ;;
+esac
+echo "\$ ${cmd[*]}"
+setsid -w "${cmd[@]}" </dev/null 2>&1 | grep -v -E '^\s*(Compiling|Checking|Blocking)\b'
+exit "${PIPESTATUS[0]}"
+
+PS> wsl -d Ubuntu -- bash /tmp/u161win/run.sh nextest
+$ cargo nextest run -p toolaah-api -E test(/stock_alloc/)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3m 56s
+────────────
+ Nextest run ID 9b72582b-1d16-415a-9981-f1c0802ee530 with nextest profile: default
+    Starting 5 tests across 4 binaries (16 tests skipped)
+        PASS [   0.360s] (1/5) toolaah-api::stock_alloc stock_alloc_plan_lines_serialize
+        PASS [   0.386s] (2/5) toolaah-api::stock_alloc stock_alloc_at_fr_112_a
+        PASS [   0.414s] (3/5) toolaah-api::stock_alloc stock_alloc_errors_typed_service_pass_through
+        PASS [   0.416s] (4/5) toolaah-api::stock_alloc stock_alloc_errors_typed_zero_writes
+        PASS [   0.570s] (5/5) toolaah-api::stock_alloc stock_alloc_implements_port_against_mock
+────────────
+     Summary [   0.571s] 5 tests run: 5 passed, 16 skipped
+exit=0
+
+PS> wsl -d Ubuntu -- bash /tmp/u161win/run.sh clippy
+$ cargo clippy -p toolaah-api --all-targets -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2m 39s
+exit=0

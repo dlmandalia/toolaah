@@ -1,0 +1,30 @@
+date: 2026-12-04T10:36:30Z
+commit: 28a5db5
+
+$ cargo test -p toolaah-notify -- pending_delivery
+   Compiling toolaah-clock v0.1.0 (/home/dipen/toolaah-wt/235-u2-55-m32-m22/contracts/clock)
+   Compiling toolaah-notify v0.1.0 (/home/dipen/toolaah-wt/235-u2-55-m32-m22/crates/toolaah-notify)
+   Compiling anstyle v1.0.14
+   Compiling mockall v0.15.0
+   Compiling toolaah-types v0.1.0 (/home/dipen/toolaah-wt/235-u2-55-m32-m22/contracts/types)
+   Compiling futures-core v0.3.34
+   Compiling termtree v0.5.1
+   Compiling cfg-if v1.0.5
+   Compiling predicates-tree v1.0.13
+   Compiling fragile v2.1.0
+   Compiling syn v3.0.10
+   Compiling syn v2.0.119
+   Compiling predicates v3.1.4
+   Compiling downcast v0.11.0
+   Compiling async-trait v0.1.92
+   Compiling toolaah-ports v0.1.0 (/home/dipen/toolaah-wt/235-u2-55-m32-m22/contracts/ports)
+error[E0432]: unresolved import `toolaah_notify::pending_delivery`
+ --> crates/toolaah-notify/tests/pending_delivery/main.rs:7:21
+  |
+7 | use toolaah_notify::pending_delivery::{
+  |                     ^^^^^^^^^^^^^^^^ could not find `pending_delivery` in `toolaah_notify`
+
+For more information about this error, try `rustc --explain E0432`.
+error: could not compile `toolaah-notify` (test "pending_delivery") due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+exit=101

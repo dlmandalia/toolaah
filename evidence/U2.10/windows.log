@@ -1,0 +1,51 @@
+date: 2026-12-04T10:02:47Z
+os: Microsoft Windows NT 10.0.26300.0 / Microsoft Windows 11 Home Single Language
+shell: Windows PowerShell 5.1.26100.10068 (powershell.exe; pwsh 7 is not installed on this PC), native Windows node/npm
+node --version: v24.15.0
+npm --version: 11.12.1
+checkout: b0bf0c3 (factory/136-u2-10-m32-ui) + client.ts / conflict.ts implementation, copied with contracts/ to C:\Users\dipen\AppData\Local\Temp\toolaah-136 (npm ci there, so Linux node_modules in the worktree are not touched)
+
+PS> npm --prefix toolaah-ui test -- api --reporter=verbose
+
+> toolaah-ui@0.1.0 test
+> vitest run api --reporter=verbose
+
+
+ RUN  v5.1.2 C:/Users/dipen/AppData/Local/Temp/toolaah-136/toolaah-ui
+
+ ✓ src/api/gen.test.ts > generated OpenAPI types > exposes Problem and TradeCreate 5ms
+ ✓ src/api/client.test.ts > AT-FR-1-a > sends a POST and a PATCH through the wrapped client to the server, with no Authorization 20ms
+ ✓ src/api/client.test.ts > AT-FR-10-a > does not retry a stale PATCH, then refetches, diffs and resends with the new ETag and a new key 10ms
+ ✓ src/api/client.test.ts > AT-FR-95-a > marks every write (POST, PATCH, versioned action) with X-Source: ui 2ms
+ ✓ src/api/client.test.ts > ui_api_client_409_smoke > resolves a 2001 end to end, keeping theirs where the user picks it 3ms
+ ✓ src/api/client.test.ts > ui_api_client_409_smoke > maps 2002 to its title and action with exactly one request 2ms
+ ✓ src/api/client.test.ts > ui_api_client_409_smoke > maps 2003 to its title and action with exactly one request 1ms
+ ✓ src/api/client.test.ts > ui_api_client_409_smoke > maps 2005 to its title and action with exactly one request 3ms
+ ✓ src/api/client.test.ts > ui_api_client_409_smoke > retries a 503 BUSY after retry_after_ms and stops after 2 retries 9ms
+ ✓ src/api/client.test.ts > ui_api_client_409_smoke > returns a BUSY that recovers on retry as a success 6ms
+ ✓ src/api/client.test.ts > ui_api_client_409_smoke > retries a network error on a POST with the same Idempotency-Key 2ms
+ ✓ src/api/client.test.ts > ui_api_client_409_smoke > returns a typed network error after 2 retries, and never retries a GET 2ms
+ ✓ src/api/client.test.ts > ui_api_client_409_smoke > does not retry a 428 or a 3001 QUORUM_LOST 1ms
+ ✓ src/api/client.test.ts > ui_api_client_409_smoke > returns a 202 IN_PROGRESS and a replayed 200 as typed results 2ms
+
+ Test Files  2 passed (2)
+      Tests  14 passed (14)
+   Start at  15:32:56
+   Duration  4.77s (environment 92%, transform 5%, import 2%, worker 1%, tests 1%)
+
+exit=0
+
+PS> npm --prefix toolaah-ui run build
+
+> toolaah-ui@0.1.0 build
+> vite build
+
+vite v7.3.8 building client environment for production...
+transforming...
+✓ 28 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                  0.32 kB │ gzip:  0.23 kB
+dist/assets/index-D8gIruiX.js  222.60 kB │ gzip: 69.33 kB
+✓ built in 4.22s
+exit=0

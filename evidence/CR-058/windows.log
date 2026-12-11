@@ -1,0 +1,57 @@
+timestamp: 2026-12-06T00:54:55Z
+commit: b3c92bbf9dffc989478584374d19c1006c63894c (factory/285-cr-058-m29-ai, evidence commit follows)
+base: origin/main 3349ee6
+os: Microsoft Windows NT 10.0.26300.0 / PowerShell 5.1.26100.10068
+
+PS> where.exe cargo
+INFO: Could not find files for the given pattern(s).
+
+WINDOWS-GAP: the Windows host has no Rust toolchain, so the cargo runs below are in the WSL2 distro (6.6.87.2-microsoft-standard-WSL2).
+WSL2 counts as the Windows host. The claude.exe timings in section 3 are real Windows PowerShell runs on the Windows host.
+
+# 1. WSL2: the Req 15 targets plus codex
+$ cargo test -p toolaah-ai-adapter --locked --test claude --test providers_chain --test chain --test permits --test smoke_chain --test codex
+     Running tests/chain/main.rs (/home/dipen/.cargo-target/574/debug/build/toolaah-ai-adapter/c15289a97ce186ae/out/chain-c15289a97ce186ae)
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/claude/main.rs (/home/dipen/.cargo-target/574/debug/build/toolaah-ai-adapter/99e857e73947ccd1/out/claude-99e857e73947ccd1)
+test result: ok. 18 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/codex/main.rs (/home/dipen/.cargo-target/574/debug/build/toolaah-ai-adapter/b9cb05561c7466d7/out/codex-b9cb05561c7466d7)
+test result: ok. 25 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 7.07s
+     Running tests/permits/main.rs (/home/dipen/.cargo-target/574/debug/build/toolaah-ai-adapter/46347fa438fb3545/out/permits-46347fa438fb3545)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/providers_chain.rs (/home/dipen/.cargo-target/574/debug/build/toolaah-ai-adapter/7ff3616d70dd7faa/out/providers_chain-7ff3616d70dd7faa)
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/smoke_chain.rs (/home/dipen/.cargo-target/574/debug/build/toolaah-ai-adapter/834c05406fedd288/out/smoke_chain-834c05406fedd288)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+# 2. WSL2: live test, signed in, then signed out (HOME = empty scratch dir)
+$ cargo test -p toolaah-ai-adapter --test claude -- --ignored live_claude --nocapture
+live_claude cold_call: Err(Failure { outcome: Timeout, ms: 2478, reason: "deadline reached" })
+live_claude warm_up: result=Ok(()) idle=2
+live_claude warm_call_1: elapsed_ms=1301 within_remainder=true Ok(Reply { json: "{\"ok\":true}", model: "haiku", ms: 1301 })
+live_claude warm_call_2: elapsed_ms=1523 within_remainder=true Ok(Reply { json: "{\"ok\":true}", model: "haiku", ms: 1523 })
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 18 filtered out; finished in 15.31s
+$ HOME=<scratch> cargo test -p toolaah-ai-adapter --test claude -- --ignored live_claude --nocapture
+live_claude cold_call: Err(Failure { outcome: Timeout, ms: 2463, reason: "deadline reached" })
+live_claude warm_up: result=Ok(()) idle=2
+live_claude warm_call_1: Err(Failure { outcome: Error, ms: 262, reason: "cli not signed in" })
+live_claude BLOCKED: not signed in
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 18 filtered out; finished in 12.73s
+
+# 3. Native claude.exe on Windows (the Windows user's own login), helper args, prompt written after a wait;
+#    ms from the stdin write to the result line. %TEMP%\cr058\warm.ps1, cwd %TEMP%.
+PS> (Get-Command claude).Source; claude --version
+C:\Users\dipen\.local\bin\claude.exe
+2.1.326 (Claude Code)
+#    run A, host load average about 9 (the workspace checks.sh was running):
+wait_before_write_ms=0 write_to_result_ms=33520 is_error=False result={"ok": true}
+wait_before_write_ms=0 write_to_result_ms=9170 is_error=False result={"ok": true}
+wait_before_write_ms=10000 write_to_result_ms=5098 is_error=False result={"ok": true}
+wait_before_write_ms=10000 write_to_result_ms=5037 is_error=False result={"ok": true}
+#    run B, host load average 13.0 (other factory jobs running):
+wait_before_write_ms=0 write_to_result_ms=8764 is_error=False result={"ok": true}
+wait_before_write_ms=0 write_to_result_ms=7777 is_error=False result={"ok": true}
+wait_before_write_ms=10000 write_to_result_ms=5296 is_error=False result={"ok": true}
+wait_before_write_ms=10000 write_to_result_ms=4782 is_error=False result={"ok": true}
+wait_before_write_ms=10000 write_to_result_ms=4548 is_error=False result={"ok": true}
+#    Warm saves 3-4 s on native Windows but still misses 2.45 s under this load. See defects.md (e).

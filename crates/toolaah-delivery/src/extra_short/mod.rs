@@ -2,8 +2,8 @@
 #![deny(clippy::indexing_slicing, clippy::float_arithmetic)]
 // `toolaah_ports::Error` is >= 256 bytes by design (04-lld/00-error-codes §1).
 #![allow(clippy::result_large_err)]
-//! U1.41 M18 extra/short: bill extra delivered weight, close a short final delivery with a credit
-//! (03-hld-modules §2 M18 `DeliveryService::extra_short`; FR-55, FR-56).
+//! U1.41 M18 extra/short: bill extra delivered weight, open the carry/settle ask on a short final
+//! delivery (03-hld-modules §2 M18 `DeliveryService::extra_short`; FR-55, FR-56; CR-035).
 //!
 //! Flow of [`ExtraShort::extra_short`], all in one transaction:
 //! 1. `delivered <= 0` is `VALIDATION`; no port is called.
@@ -13,28 +13,43 @@
 //!    basis <= 0 is `INTERNAL`.
 //! 4. Delivered above the trade qty (FR-55, final or not): the extra is billed at the invoice
 //!    extra-weight rate, or the delivery-day rate when there is none. Delivered below the trade qty on
-//!    the final delivery (FR-56): the trade is closed and the short credited at the trade rate. Exact,
-//!    or short and not final (FR-17), writes nothing and drops the transaction.
-//! 5. [`ExtraShortStore::save`] then `Tx::commit`. Any error drops the transaction uncommitted, so it
-//!    writes nothing (04-lld/00-error-codes §3).
+//!    the final delivery (FR-56, decided by [`is_fr56_final_short`], the rule U2.62 also selects net
+//!    members by): [`net_member::is_net_member`] reads the trade's delivery-net membership in the same
+//!    transaction. A member (CR-060) opens no per-trade ask and commits with nothing written; it is
+//!    settled per net (04-lld/12-delta-v061-data.md §0 "a trade is never both"; -txn.md §3 step 9 "No
+//!    per-trade FR-56 ask for members"). A non-member gets [`CarrySettleAskHook::open_ask`], the
+//!    carry/settle ask for the short, then `Tx::commit`; the trade stays open, with no credit and no
+//!    save (CR-035; 04-lld/10-delta-v053-txn.md §1, §3). A read error drops the transaction. Exact, or
+//!    short and not final (FR-17), writes nothing and drops the transaction.
+//! 5. No `closed_short_at` stamp here: the CR-034 stamp belongs to the FR-159 settle, and a net
+//!    member's stamp to the U2.64 net settle ([`net_settle_stamp`]; CR-060).
+//! 6. FR-55 only: [`ExtraShortStore::save`] then `Tx::commit`. Any error drops the transaction
+//!    uncommitted, so it writes nothing (04-lld/00-error-codes §3).
 //!
 //! Amounts are the exact [`ExactMoney`] from [`value_at_rate`] (FR-77), never rounded here: FR-45
-//! rounds once, on the final document. No delivery status is written; "closed" is only the saved
-//! [`Settlement::Short`]. Buy and sell follow the same path.
+//! rounds once, on the final document. No delivery status is written; a short final delivery leaves
+//! the trade open and awaiting a decision, which is the OPEN ask (04-lld/10-delta-v053-data.md). Buy
+//! and sell follow the same path.
 //!
 //! Storage is the [`ExtraShortStore`] seam. U2.06 implements it in SQL and appends the M02 ledger
 //! event from the `WriteCtx`, last, in the same transaction (ADR-017). The frozen schema
-//! (`contracts/sql/0003_trade_stock_alloc.sql`) has no place yet for an extra bill, a short close, a
-//! credit or an invoice extra-weight rate, and `trade_delivery_v` would show a short-closed trade as
-//! part delivered; that gap needs an M00 change request before U2.06.
+//! (`contracts/sql/0003_trade_stock_alloc.sql`) has no place yet for an extra bill, a credit or an
+//! invoice extra-weight rate. `trade_delivery_v.closed_short` comes from the `closed_short_at` stamp
+//! (CR-034; 0209, U2.54).
 //!
 //! `handover` (U1.40) and the joint `impl DeliveryService` live elsewhere; this module only provides
 //! the inherent method the joint impl delegates to.
+
+pub mod carry_settle_ask_hook;
+pub mod closed_short_stamp;
+pub mod net_member;
+pub mod net_settle_stamp;
 
 use std::cmp::Ordering;
 use std::sync::Arc;
 
 use async_trait::async_trait;
+use carry_settle_ask_hook::CarrySettleAskHook;
 use toolaah_ports::{Db, Error, ErrorCode, FieldErr, Side, Tx, UnitQty, WriteCtx};
 use toolaah_types::{ExactMoney, Money, Qty, TradeId, TypesError, Version, value_at_rate};
 
@@ -135,10 +150,17 @@ pub trait ExtraShortStore: Send + Sync {
     -> Result<(), Error>;
 }
 
+/// The FR-56 final short: the final delivery and `delivered` below `trade_qty`. `extra_short` and the
+/// U2.62 net-member selection share this one rule (CR-060).
+pub fn is_fr56_final_short(trade_qty: Qty, delivered: Qty, is_final: bool) -> bool {
+    is_final && delivered < trade_qty
+}
+
 /// The extra/short step behind `DeliveryService::extra_short`.
 pub struct ExtraShort<S: ExtraShortStore> {
     store: S,
     db: Arc<dyn Db>,
+    ask_hook: Arc<dyn CarrySettleAskHook>,
 }
 
 fn field_err(
@@ -165,13 +187,18 @@ fn types_err(e: TypesError) -> Error {
 }
 
 impl<S: ExtraShortStore> ExtraShort<S> {
-    /// Builds the step over a store and the database.
-    pub fn new(store: S, db: Arc<dyn Db>) -> ExtraShort<S> {
-        ExtraShort { store, db }
+    /// Builds the step over a store, the database and the carry/settle ask hook.
+    pub fn new(store: S, db: Arc<dyn Db>, ask_hook: Arc<dyn CarrySettleAskHook>) -> ExtraShort<S> {
+        ExtraShort {
+            store,
+            db,
+            ask_hook,
+        }
     }
 
-    /// Bills an extra or closes a short final delivery for `trade_id` (FR-55, FR-56); same signature as
-    /// `DeliveryService::extra_short`. `delivered` is the total delivered weight in the trade's unit.
+    /// Bills an extra, or opens the carry/settle ask for a short final delivery, for `trade_id` (FR-55,
+    /// FR-56, CR-035); same signature as `DeliveryService::extra_short`. `delivered` is the total
+    /// delivered weight in the trade's unit.
     pub async fn extra_short(
         &self,
         ctx: &WriteCtx,
@@ -221,6 +248,23 @@ impl<S: ExtraShortStore> ExtraShort<S> {
             return Err(Error::new(ErrorCode::Internal, "trade rate basis <= 0"));
         }
 
+        if is_fr56_final_short(row.qty.value, delivered.value, is_final) {
+            let short_qty = row
+                .qty
+                .value
+                .checked_sub(delivered.value)
+                .map_err(types_err)?;
+            // CR-060: a net member is settled per net, never by a per-trade ask.
+            if net_member::is_net_member(&mut tx, trade_id).await? {
+                return tx.commit().await;
+            }
+            // CR-035: open the ask in this transaction; `Opened` and `AlreadyOpen` both commit.
+            self.ask_hook
+                .open_ask(&mut tx, ctx, trade_id, short_qty)
+                .await?;
+            return tx.commit().await;
+        }
+
         let settlement = match delivered.value.cmp(&row.qty.value) {
             Ordering::Greater => {
                 let extra_qty = delivered
@@ -246,29 +290,6 @@ impl<S: ExtraShortStore> ExtraShort<S> {
                     extra_qty,
                     rate,
                     rate_source,
-                    amount,
-                    expected_version: row.version,
-                })
-            }
-            Ordering::Less if is_final => {
-                let short_qty = row
-                    .qty
-                    .value
-                    .checked_sub(delivered.value)
-                    .map_err(types_err)?;
-                let rate = row.rate.ok_or_else(|| {
-                    field_err(
-                        ErrorCode::Validation,
-                        "trade is not priced; short cannot be credited",
-                        "rate",
-                        "required",
-                    )
-                })?;
-                let amount = value_at_rate(short_qty, rate, row.rate_basis).map_err(types_err)?;
-                Settlement::Short(ShortClose {
-                    trade_id,
-                    short_qty,
-                    rate,
                     amount,
                     expected_version: row.version,
                 })

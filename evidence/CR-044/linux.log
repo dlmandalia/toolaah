@@ -1,0 +1,323 @@
+command: cargo test -p toolaah-alloc-engine --locked; cargo clippy -p toolaah-alloc-engine --all-targets --locked -- -D warnings; cargo llvm-cov -p toolaah-alloc-engine --test least_excess --test pins --summary-only --show-missing-lines (branch and origin/main)
+timestamp: 2026-12-04T10:54:20+00:00
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 (Ubuntu WSL2, ext4 worktree)
+commit: bfcfbc9 (rebased on origin/main ba98cc0)
+llvm-cov: cargo-llvm-cov 0.9.2
+note: CR-044 round 2 green run; MAX_ITEMS = MAX_BARS = 128. bench: no crates/toolaah-alloc-engine/benches/ exists on origin/main, so the cargo bench run of the 120x24 shape is not applicable; the 1 s cap on 120x24 is covered by solve_nfr_timed_120x24_within_cap (deadline seam, no timing assertion).
+--- cargo test -p toolaah-alloc-engine --locked
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+   Compiling toolaah-alloc-engine v0.1.0 (/home/dipen/toolaah-wt/254-cr-044-m11-alloc/crates/toolaah-alloc-engine)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 46.45s
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/469/debug/build/toolaah-alloc-engine/de710eda26d88901/out/toolaah_alloc_engine-de710eda26d88901)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/fifo/main.rs (/home/dipen/.cargo-target/469/debug/build/toolaah-alloc-engine/e1a81aefbbd4a230/out/fifo-e1a81aefbbd4a230)
+
+running 6 tests
+test fifo_at_fr_18_a ... ok
+test fifo_at_fr_82_a ... ok
+test fifo_hot_path_100pct_lines ... ok
+test fifo_errors_typed_zero_writes ... ok
+test fifo_implements_port_against_mock ... ok
+test fifo_proptest_no_panic ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.99s
+
+     Running tests/least_excess/main.rs (/home/dipen/.cargo-target/469/debug/build/toolaah-alloc-engine/e07363c077e8a24d/out/least_excess-e07363c077e8a24d)
+
+running 5 tests
+test least_excess_hot_path_100pct_lines ... ok
+test least_excess_at_fr_83_a ... ok
+test least_excess_implements_port_against_mock ... ok
+test least_excess_errors_typed_zero_writes ... ok
+test least_excess_proptest_no_panic ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.41s
+
+     Running tests/pins/main.rs (/home/dipen/.cargo-target/469/debug/build/toolaah-alloc-engine/37d3bce6c2b08e03/out/pins-37d3bce6c2b08e03)
+
+running 6 tests
+test pins_at_fr_84_a ... ok
+test pins_hot_path_100pct_lines ... ok
+test pins_errors_typed_zero_writes ... ok
+test pins_invalid_dropped ... ok
+test pins_implements_port_against_mock ... ok
+test pins_proptest_no_panic ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.35s
+
+     Running tests/solve/main.rs (/home/dipen/.cargo-target/469/debug/build/toolaah-alloc-engine/7d58ba451705f9fd/out/solve-7d58ba451705f9fd)
+
+running 8 tests
+test solve_errors_typed ... ok
+test solve_full_128_bars ... ok
+test solve_plan_order_pins_then_fifo ... ok
+test solve_solver_via_dyn_alloc_engine ... ok
+test solve_matches_chained_on_fixtures ... ok
+test solve_solver_arc_two_threads ... ok
+test solve_deadline_mid_search ... ok
+test solve_nfr_timed_120x24_within_cap ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.92s
+
+     Running tests/solve_alloc/main.rs (/home/dipen/.cargo-target/469/debug/build/toolaah-alloc-engine/b9b54519f392b086/out/solve_alloc-b9b54519f392b086)
+
+running 1 test
+test solve_alloc_le_1_block_per_warm_solve ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Doc-tests toolaah_alloc_engine
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+exit: 0
+--- cargo clippy -p toolaah-alloc-engine --all-targets --locked -- -D warnings
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+   Compiling toolaah-alloc-engine v0.1.0 (/home/dipen/toolaah-wt/254-cr-044-m11-alloc/crates/toolaah-alloc-engine)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 14.73s
+exit: 0
+--- cargo llvm-cov -p toolaah-alloc-engine --test least_excess --test pins --summary-only --show-missing-lines
+info: cargo-llvm-cov currently setting cfg(coverage); you can opt-out it by passing --no-cfg-coverage
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+   Compiling toolaah-alloc-engine v0.1.0 (/home/dipen/toolaah-wt/254-cr-044-m11-alloc/crates/toolaah-alloc-engine)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 29s
+     Running tests/least_excess/main.rs (/home/dipen/.cargo-target/469/llvm-cov-target/debug/build/toolaah-alloc-engine/e07363c077e8a24d/out/least_excess-e07363c077e8a24d)
+
+running 5 tests
+test least_excess_hot_path_100pct_lines ... ok
+test least_excess_at_fr_83_a ... ok
+test least_excess_implements_port_against_mock ... ok
+test least_excess_errors_typed_zero_writes ... ok
+test least_excess_proptest_no_panic ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.44s
+
+     Running tests/pins/main.rs (/home/dipen/.cargo-target/469/llvm-cov-target/debug/build/toolaah-alloc-engine/37d3bce6c2b08e03/out/pins-37d3bce6c2b08e03)
+
+running 6 tests
+test pins_hot_path_100pct_lines ... ok
+test pins_at_fr_84_a ... ok
+test pins_implements_port_against_mock ... ok
+test pins_invalid_dropped ... ok
+test pins_errors_typed_zero_writes ... ok
+test pins_proptest_no_panic ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.58s
+
+Filename                                                                                           Regions    Missed Regions     Cover   Functions  Missed Functions  Executed       Lines      Missed Lines     Cover    Branches   Missed Branches     Cover
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+home/dipen/toolaah-wt/254-cr-044-m11-alloc/crates/toolaah-alloc-engine/src/fifo/mod.rs                   8                 8     0.00%           3                 3     0.00%           7                 7     0.00%           0                 0         -
+home/dipen/toolaah-wt/254-cr-044-m11-alloc/crates/toolaah-alloc-engine/src/least_excess/mod.rs         113                 2    98.23%           9                 0   100.00%          98                 0   100.00%           0                 0         -
+home/dipen/toolaah-wt/254-cr-044-m11-alloc/crates/toolaah-alloc-engine/src/pins/mod.rs                  85                 1    98.82%          10                 0   100.00%          75                 1    98.67%           0                 0         -
+home/dipen/toolaah-wt/254-cr-044-m11-alloc/crates/toolaah-alloc-engine/src/solve/mod.rs                  9                 9     0.00%           3                 3     0.00%           5                 5     0.00%           0                 0         -
+tmp/cr044-main/contracts/clock/src/lib.rs                                                              200               168    16.00%          34                31     8.82%         189               166    12.17%           0                 0         -
+tmp/cr044-main/contracts/ports/src/dto.rs                                                              243               228     6.17%          40                37     7.50%         409               380     7.09%           0                 0         -
+tmp/cr044-main/contracts/ports/src/error.rs                                                             24                24     0.00%           6                 6     0.00%          32                32     0.00%           0                 0         -
+tmp/cr044-main/contracts/ports/src/m38_notes.rs                                                         12                12     0.00%           4                 4     0.00%          12                12     0.00%           0                 0         -
+tmp/cr044-main/contracts/ports/src/service.rs                                                            4                 4     0.00%           2                 2     0.00%           4                 4     0.00%           0                 0         -
+tmp/cr044-main/contracts/types/src/lib.rs                                                              145               127    12.41%          25                19    24.00%         140               116    17.14%           0                 0         -
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+TOTAL                                                                                                  843               583    30.84%         136               105    22.79%         971               723    25.54%           0                 0         -
+Uncovered Lines:
+/home/dipen/toolaah-wt/254-cr-044-m11-alloc/crates/toolaah-alloc-engine/src/fifo/mod.rs: 15-20, 29
+/home/dipen/toolaah-wt/254-cr-044-m11-alloc/crates/toolaah-alloc-engine/src/pins/mod.rs: 77
+/home/dipen/toolaah-wt/254-cr-044-m11-alloc/crates/toolaah-alloc-engine/src/solve/mod.rs: 35-37, 44-45
+/tmp/cr044-main/contracts/clock/src/lib.rs: 27-29, 32-35, 82-84, 87-89, 92-94, 122-126, 131-133, 136-138, 142-145, 147, 149-151, 153-155, 157-164, 183-185, 187-196, 199-204, 209-224, 226, 228-230, 235-242, 260-262, 272-281, 284, 286-294, 296-297, 299, 302-304, 308-310, 312-314, 316-318, 320, 322-325, 327-332, 344-357, 359-360, 364-366
+/tmp/cr044-main/contracts/ports/src/dto.rs: 62-68, 83-88, 145-155, 192-216, 272-277, 294-300, 333-345, 386-396, 433-456, 491-505, 520-522, 535-537, 554-556, 597-621, 702-729, 746-751, 873-875, 894-906, 959-973, 1000-1011, 1026-1031, 1046-1048, 1075-1077, 1090-1092, 1125-1130, 1173-1180, 1195-1200, 1323-1340, 1394-1405, 1436-1450, 1467-1472, 1499-1504, 1535-1541, 1568-1573, 1648-1654, 1679-1689, 1758-1778
+/tmp/cr044-main/contracts/ports/src/error.rs: 26-30, 82-84, 88-90, 105-110, 130-137, 141-143, 145-147, 149
+/tmp/cr044-main/contracts/ports/src/m38_notes.rs: 22-24, 27-29, 38-40, 43-45
+/tmp/cr044-main/contracts/ports/src/service.rs: 45, 51, 59, 65
+/tmp/cr044-main/contracts/types/src/lib.rs: 20-24, 26, 32-34, 37-44, 61-63, 66-68, 71-76, 79-84, 87-93, 95, 97-100, 109-114, 117-119, 154-160, 171-174, 177-178, 182-184, 187-189, 192-202, 204, 206-208, 212-222, 224-225, 227, 295-297, 300-302, 305-310
+exit: 0
+--- baseline: origin/main ba98cc0 without CR-044 (temporary detached worktree)
+--- cargo llvm-cov -p toolaah-alloc-engine --test least_excess --test pins --summary-only --show-missing-lines
+info: cargo-llvm-cov currently setting cfg(coverage); you can opt-out it by passing --no-cfg-coverage
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling cfg-if v1.0.5
+   Compiling libc v0.2.191
+   Compiling serde_core v1.0.229
+   Compiling rand_core v0.10.1
+   Compiling anstyle v1.0.14
+   Compiling crossbeam-utils v0.8.23
+   Compiling syn v2.0.119
+   Compiling syn v3.0.10
+   Compiling getrandom v0.4.3
+   Compiling autocfg v1.5.1
+   Compiling memchr v2.8.3
+   Compiling serde v1.0.229
+   Compiling crossbeam-epoch v0.9.21
+   Compiling zerocopy v0.8.66
+   Compiling zmij v1.0.23
+   Compiling num-traits v0.2.19
+   Compiling shlex v2.0.1
+   Compiling smallvec v1.16.6
+   Compiling predicates-core v1.0.10
+   Compiling serde_json v1.0.154
+   Compiling find-msvc-tools v0.1.16
+   Compiling crossbeam-deque v0.8.8
+   Compiling rustix v1.1.6
+   Compiling serde_derive v1.0.229
+   Compiling mockall_derive v0.15.0
+   Compiling zerocopy-derive v0.8.66
+   Compiling cc v1.12.0
+   Compiling rayon-core v1.13.0
+   Compiling mockall v0.15.0
+   Compiling futures-core v0.3.34
+   Compiling itoa v1.0.19
+   Compiling bitflags v2.13.2
+   Compiling regex-syntax v0.8.12
+   Compiling linux-raw-sys v0.12.1
+   Compiling termtree v0.5.1
+   Compiling parking_lot_core v0.9.12
+   Compiling either v1.19.0
+   Compiling predicates-tree v1.0.13
+   Compiling fragile v2.1.0
+   Compiling alloca v0.4.0
+   Compiling half v2.7.1
+   Compiling predicates v3.1.4
+   Compiling downcast v0.11.0
+   Compiling once_cell v1.21.4
+   Compiling scopeguard v1.2.0
+   Compiling gimli v0.34.0
+   Compiling fastrand v2.5.0
+   Compiling ciborium-io v0.2.2
+   Compiling clap_lex v1.1.2
+   Compiling plotters-backend v0.3.7
+   Compiling adler2 v2.0.1
+   Compiling plotters-svg v0.3.7
+   Compiling miniz_oxide v0.9.1
+   Compiling clap_builder v4.6.10
+   Compiling ciborium-ll v0.2.2
+   Compiling tempfile v3.27.0
+   Compiling lock_api v0.4.14
+   Compiling addr2line v0.27.1
+   Compiling itertools v0.13.0
+   Compiling regex-automata v0.4.19
+   Compiling async-trait v0.1.92
+   Compiling object v0.40.0
+   Compiling wait-timeout v0.2.1
+   Compiling toolaah-alloc-engine v0.1.0 (/tmp/cr044-base/crates/toolaah-alloc-engine)
+   Compiling cpufeatures v0.3.1
+   Compiling fnv v1.0.7
+   Compiling cast v0.3.0
+   Compiling bit-vec v0.10.2
+   Compiling quick-error v1.2.3
+   Compiling same-file v1.0.6
+   Compiling toolaah-clock v0.1.0 (/tmp/cr044-base/contracts/clock)
+   Compiling toolaah-types v0.1.0 (/tmp/cr044-base/contracts/types)
+   Compiling rustc-demangle v0.1.28
+   Compiling toolaah-ports v0.1.0 (/tmp/cr044-base/contracts/ports)
+   Compiling bit-set v0.11.1
+   Compiling walkdir v2.5.1
+   Compiling rusty-fork v0.3.1
+   Compiling backtrace v0.3.77
+   Compiling criterion-plot v0.8.2
+   Compiling chacha20 v0.10.2
+   Compiling regex v1.13.2
+   Compiling rayon v1.12.0
+   Compiling parking_lot v0.12.5
+   Compiling clap v4.6.10
+   Compiling ciborium v0.2.2
+   Compiling plotters v0.3.7
+   Compiling tinytemplate v1.2.1
+   Compiling rand v0.10.4
+   Compiling page_size v0.6.0
+   Compiling rand_xorshift v0.5.0
+   Compiling oorandom v11.1.5
+   Compiling unarray v0.1.4
+   Compiling bumpalo v3.20.4
+   Compiling core_detect v1.0.0
+   Compiling rustc-hash v1.1.0
+   Compiling lazy_static v1.5.1
+   Compiling thousands v0.2.0
+   Compiling anes v0.1.6
+   Compiling arrayvec v0.7.8
+   Compiling mintex v0.1.4
+   Compiling criterion v0.8.2
+   Compiling dhat v0.3.3
+   Compiling proptest v1.12.0
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2m 59s
+     Running tests/least_excess/main.rs (/home/dipen/.cargo-target/469-base/llvm-cov-target/debug/build/toolaah-alloc-engine/e07363c077e8a24d/out/least_excess-e07363c077e8a24d)
+
+running 5 tests
+test least_excess_at_fr_83_a ... ok
+test least_excess_hot_path_100pct_lines ... ok
+test least_excess_implements_port_against_mock ... ok
+test least_excess_errors_typed_zero_writes ... ok
+test least_excess_proptest_no_panic ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.80s
+
+     Running tests/pins/main.rs (/home/dipen/.cargo-target/469-base/llvm-cov-target/debug/build/toolaah-alloc-engine/37d3bce6c2b08e03/out/pins-37d3bce6c2b08e03)
+
+running 6 tests
+test pins_at_fr_84_a ... ok
+test pins_implements_port_against_mock ... ok
+test pins_invalid_dropped ... ok
+test pins_hot_path_100pct_lines ... ok
+test pins_errors_typed_zero_writes ... ok
+test pins_proptest_no_panic ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.80s
+
+Filename                      Regions    Missed Regions     Cover   Functions  Missed Functions  Executed       Lines      Missed Lines     Cover    Branches   Missed Branches     Cover
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+fifo/mod.rs                         8                 8     0.00%           3                 3     0.00%           7                 7     0.00%           0                 0         -
+least_excess/mod.rs               113                 2    98.23%           9                 0   100.00%          98                 0   100.00%           0                 0         -
+pins/mod.rs                        85                 1    98.82%          10                 0   100.00%          75                 1    98.67%           0                 0         -
+solve/mod.rs                        9                 9     0.00%           3                 3     0.00%           5                 5     0.00%           0                 0         -
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+TOTAL                             215                20    90.70%          25                 6    76.00%         185                13    92.97%           0                 0         -
+Uncovered Lines:
+/tmp/cr044-base/crates/toolaah-alloc-engine/src/fifo/mod.rs: 15-20, 29
+/tmp/cr044-base/crates/toolaah-alloc-engine/src/pins/mod.rs: 77
+/tmp/cr044-base/crates/toolaah-alloc-engine/src/solve/mod.rs: 35-37, 44-45
+exit: 0
+coverage: src/least_excess/mod.rs lines 100.00% (98/98), functions 100.00% (cargo-llvm-cov 0.9.2).
+coverage: src/pins/mod.rs lines 98.67% (74/75), functions 100.00%; missed line pins/mod.rs:77 only.
+coverage baseline: origin/main ba98cc0 without CR-044 gives src/pins/mod.rs 98.67% (74/75), same missed line 77,
+  so CR-044 leaves src/pins/ no worse than origin/main. Line 77 closes `if let Some(slot) = open_trades.get_mut(open_len)`;
+  its None path is unreachable (open_trades is a copy of input.trades, open_len grows at most once per trade). It came in with CR-041.
+ruling: AC 11 amended per feedback-1 (Lakshmana, decider for Dipen, 04-12 16:00 IST): src/least_excess/ 100% lines;
+  src/pins/ no worse than origin/main (74/75, same line 77). Requirement 3 wins; src/pins/ logic is not changed in CR-044.

@@ -29,6 +29,33 @@
               vault_id:
                 type: integer
                 format: int64
+              collector:
+                type: object
+                nullable: true
+                description: >-
+                  Collector presented for this DO (CR-086). Rule 9 blocks the DO unless it matches the
+                  authority letter. Any error here is VALIDATION at path `collector`, with no digits.
+                required: [name, aadhaar_last4]
+                properties:
+                  name:
+                    type: string
+                  aadhaar_last4:
+                    type: string
+                    pattern: '^[0-9]{4}$'
+              authority_letter:
+                type: object
+                nullable: true
+                description: >-
+                  The party's authority letter facts for this DO (CR-086). Never taken from history.
+                required: [collector_name, aadhaar_last4, letter_ref]
+                properties:
+                  collector_name:
+                    type: string
+                  aadhaar_last4:
+                    type: string
+                    pattern: '^[0-9]{4}$'
+                  letter_ref:
+                    type: string
     responses:
       '201':
         description: DO created (first create).
@@ -48,6 +75,21 @@
                 version:
                   type: integer
                   format: int64
+                warning:
+                  type: object
+                  description: Non-blocking DO check warning (CR-087); absent when there is none.
+                  required: [name, invoice_net_paise]
+                  properties:
+                    name:
+                      type: string
+                      description: invoice_amount_mismatch (CR-087) or rate_missing (CR-107).
+                    invoice_net_paise:
+                      type: integer
+                      format: int64
+                    allotted_paise:
+                      type: integer
+                      format: int64
+                      description: Absent for rate_missing (CR-107).
       '200':
         description: Replay of the same Idempotency-Key after DONE; the stored first body.
         headers:
@@ -68,6 +110,21 @@
                 version:
                   type: integer
                   format: int64
+                warning:
+                  type: object
+                  description: Non-blocking DO check warning (CR-087); absent when there is none.
+                  required: [name, invoice_net_paise]
+                  properties:
+                    name:
+                      type: string
+                      description: invoice_amount_mismatch (CR-087) or rate_missing (CR-107).
+                    invoice_net_paise:
+                      type: integer
+                      format: int64
+                    allotted_paise:
+                      type: integer
+                      format: int64
+                      description: Absent for rate_missing (CR-107).
       '202':
         $ref: '../core-v1.yaml#/components/responses/InProgress'
       '401':

@@ -1,0 +1,46 @@
+{
+  "unit": "U3.13",
+  "commit": "ffc50b8fb58fa9410a8dbc582dbc42debbe18908",
+  "image_digests": ["toolaah-core:test@sha256:0000000000000000000000000000000000000000000000000000000000000000"],
+  "source": "fakes",
+  "pass": false,
+  "numbers": {
+    "config1": {
+      "save_p50_ms": 40,
+      "save_p95_ms": 40,
+      "save_p99_ms": 40,
+      "save_n": 40,
+      "indicative": true,
+      "reallot_visible_p50_ms": 300,
+      "reallot_visible_p95_ms": 300,
+      "reallot_n": 200,
+      "reallot_latest_wins": true,
+      "busy_count": 1,
+      "first_busy_inflight": 65,
+      "busy_below_limit": false,
+      "claim_acquire_max_ms": 30,
+      "claim_acquire_p95_ms": 30,
+      "one_winner_bar": true,
+      "one_winner_doc_no": true,
+      "claim_lease_checks": {"attempt_id_1": true, "lease_within_1s": true, "dup_in_progress_no_rerun": true},
+      "not_applicable": ["task_deadline_57_85s", "take_over", "sweeper", "holding_reply_45s"],
+      "rss_peak_mb": 400,
+      "rss_steady_mb": 400,
+      "rss_flag": false,
+      "commit_wait_p99_ms": 5,
+      "commit_wait_flag": false
+    },
+    "config2": {
+      "block_3001": true,
+      "readyz_503_during_outage": true,
+      "no_degrade": true,
+      "stay_down": true,
+      "flap": true,
+      "inflight_3006": true,
+      "deadline_3006": true,
+      "late_commit_not_done": true,
+      "recovery_gated": true,
+      "recovery_ms": 1042
+    }
+  }
+}

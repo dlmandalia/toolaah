@@ -11,22 +11,59 @@ use toolaah_types::{
     LegalEntityId, Money, OutboxId, PartyId, Qty, ReceiptId, TradeId, VaultId, Version,
 };
 
+use crate::bar_impact::{Bar, BarPatch, ImpactPreview};
 use crate::dto::{
-    AiAttemptRow, AllotRun, AskOpen, AskRef, BarIn, Claim, Commodity, DoCreate, DocKind, DocRef,
-    DocVersion, ExcessEntryIn, ExtractRequest, ExtractResponse, InboundAck, LatencyRow, NewEvent,
-    OutboxKind, Page, PageReq, Party, PartyCreate, PartyPatch, Plan, ReconFlag, Setting, Side,
-    Site, StoredResult, Template, Trade, TradeCreate, TradePatch, UnitQty, VaultPack, VaultReceipt,
-    WaAck, WaInbound, WaOutboxPage, WriteCtx,
+    AiAttemptRow, AllotRun, AskOpen, AskRef, BarIn, Claim, Commodity, DoCreate, DoWarning, DocKind,
+    DocRef, DocVersion, ExcessEntryIn, ExtractRequest, ExtractResponse, InboundAck, LatencyRow,
+    NewEvent, OutboxKind, Page, PageReq, Party, PartyCreate, PartyPatch, Plan, ReconFlag, Setting,
+    Side, Site, StoredResult, Template, Trade, TradeCreate, TradePatch, UnitQty, VaultPack,
+    VaultReceipt, WaAck, WaInbound, WaOutboxPage, WriteCtx,
 };
 use crate::error::{Error, ErrorCode};
 
 /// Opaque, object-safe transaction handle from `Db::tx`; no `sqlx` type crosses the port. Dropping it
 /// without `commit` rolls back (03-hld-modules §2 M01; 04-lld/00-error-codes §3 single-txn rollback).
+/// One bound statement parameter on [`Tx`]. No `sqlx` type crosses the port.
+/// (`I64` / `Text` / `Bool` cover the statements U1.1 issues through the adapter.)
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Param {
+    /// `bigint`.
+    I64(i64),
+    /// `text` (static or owned; no sqlx type).
+    Text(std::borrow::Cow<'static, str>),
+    /// `boolean`.
+    Bool(bool),
+}
+
 #[cfg_attr(feature = "mock", mockall::automock)]
 #[async_trait]
 pub trait Tx: Send {
     /// Commits; returns at COMMIT return, which is the ack point (04-lld/02-w2-core-bin §1 ack rule).
     async fn commit(self: Box<Self>) -> Result<(), Error>;
+
+    /// Runs one statement with bound parameters; returns the affected row count.
+    /// Default is `INTERNAL`: only the database adapter implements this.
+    async fn execute(&mut self, sql: &'static str, params: &[Param]) -> Result<u64, Error> {
+        let _ = (sql, params);
+        Err(Error::new(
+            ErrorCode::Internal,
+            "Tx::execute is implemented only by the database adapter",
+        ))
+    }
+
+    /// Runs one query; returns column 0 of the first row as `bigint`, or `None`.
+    /// Default is `INTERNAL`: only the database adapter implements this.
+    async fn fetch_i64(
+        &mut self,
+        sql: &'static str,
+        params: &[Param],
+    ) -> Result<Option<i64>, Error> {
+        let _ = (sql, params);
+        Err(Error::new(
+            ErrorCode::Internal,
+            "Tx::fetch_i64 is implemented only by the database adapter",
+        ))
+    }
 }
 
 /// M01 port: `Db::tx()`, quorum probe (03-hld-modules §2 M01).
@@ -56,7 +93,7 @@ pub trait Ledger: Send + Sync {
     async fn verify_chain(&self) -> Result<EventSeq, Error>;
 }
 
-/// M03 port: claim, finish, CAS take-over, sweep, dup key (03-hld-modules §2 M03; 04-lld/00-claim-state).
+/// M03 port: claim, finish, CAS take-over, sweep, dup key, release own (03-hld-modules §2 M03; 04-lld/00-claim-state).
 #[cfg_attr(feature = "mock", mockall::automock)]
 #[async_trait]
 pub trait Idem: Send + Sync {
@@ -83,6 +120,8 @@ pub trait Idem: Send + Sync {
         premium_paise: Option<Money>,
         trade_day: IstDate,
     ) -> [u8; 32];
+    /// `release_own(pairs)` on shutdown only: for each (key, attempt_id) this process owns, sets `lease_until = now` where the row is IN_PROGRESS and the attempt is still current (owner-checked) (03-hld-modules §2 M03; 04-lld/02-w2-core-bin §1 A27).
+    async fn release_own(&self, pairs: &[(String, i32)]) -> Result<(), Error>;
 }
 
 /// M04 port: `SiteConfig::load` (03-hld-modules §2 M04; 04-lld/02-w2-core-bin §3).
@@ -212,12 +251,36 @@ pub trait TradeService: Send + Sync {
 #[cfg_attr(feature = "mock", mockall::automock)]
 #[async_trait]
 pub trait StockService: Send + Sync {
-    /// `POST /receipts` `{bars[]}` (03-hld-modules §2 M10; paths/stock.yaml).
-    async fn receipt(&self, ctx: &WriteCtx, bars: Vec<BarIn>) -> Result<ReceiptId, Error>;
+    /// `POST /receipts` `{trade_id, bars[]}`: bars received against buy trade `trade_id`; every
+    /// bar carries `brand` and `declared_weight` (03-hld-modules §2 M10; paths/stock.yaml; CR-067).
+    /// `NOT_FOUND` 1003 for an unknown trade, `VALIDATION` 1001 on `trade_id` for a sell or void one.
+    async fn receipt(
+        &self,
+        ctx: &WriteCtx,
+        trade_id: TradeId,
+        bars: Vec<BarIn>,
+    ) -> Result<ReceiptId, Error>;
     /// `WEIGHT_TOLERANCE` if a bar weight is outside the commodity tolerance (03-hld-modules §2 M10; FR-15).
     fn tolerance(&self, commodity_id: CommodityId, weight: &UnitQty) -> Result<(), Error>;
     /// `POST /bars/{id}/same-distinct`: resolve a duplicate bar number (03-hld-modules §2 M10; paths/stock.yaml).
     async fn dup_bar(&self, ctx: &WriteCtx, id: BarId, bars: Vec<BarIn>) -> Result<(), Error>;
+    /// `PATCH /bars/{id}`: partial edit of one bar (04-lld/00-contracts-api §4; paths/stock.yaml).
+    /// `VERSION_STALE` 2001 on a stale `expected` (0 writes), `BAR_ALLOCATED` 2003,
+    /// `WEIGHT_TOLERANCE` 2004, `NOT_FOUND` 1003.
+    /// Default is `INTERNAL`: the M10 service implements this (U2.00c).
+    async fn patch_bar(
+        &self,
+        ctx: &WriteCtx,
+        id: BarId,
+        expected: Version,
+        patch: BarPatch,
+    ) -> Result<Bar, Error> {
+        let _ = (ctx, id, expected, patch);
+        Err(Error::new(
+            ErrorCode::Internal,
+            "StockService::patch_bar is not implemented",
+        ))
+    }
 }
 
 /// M12 port: `AllocService` commit, re-allot, Path B (03-hld-modules §2 M12; paths/alloc.yaml).
@@ -230,6 +293,16 @@ pub trait AllocService: Send + Sync {
     async fn reallot(&self, trade_id: TradeId, version: Version) -> Result<(), Error>;
     /// `POST /allotments/manual`: Path B xlsx upload (03-hld-modules §2 M12; paths/alloc.yaml).
     async fn path_b(&self, ctx: &WriteCtx, xlsx: Vec<u8>) -> Result<Plan, Error>;
+    /// `GET /allotments/impact`: read-only preview of a trade patch; writes nothing
+    /// (04-lld/00-contracts-api §4; paths/alloc.yaml). `NOT_FOUND` 1003.
+    /// Default is `INTERNAL`: the M12 service implements this (U2.00d).
+    async fn impact(&self, trade_id: TradeId, patch: TradePatch) -> Result<ImpactPreview, Error> {
+        let _ = (trade_id, patch);
+        Err(Error::new(
+            ErrorCode::Internal,
+            "AllocService::impact is not implemented",
+        ))
+    }
 }
 
 /// M13 port: `ExcessLedger` per legal co, 4 dp (03-hld-modules §2 M13; 04-lld/01-budgets-core M13).
@@ -285,7 +358,8 @@ pub trait Series: Send + Sync {
 #[async_trait]
 pub trait DoService: Send + Sync {
     /// DO code checks; `BLOCKED_DO` on the first failure (03-hld-modules §2 M16; FR-89..91).
-    async fn checks(&self, body: &DoCreate) -> Result<(), Error>;
+    /// `Ok(Some(_))` carries a warning when every check passed; a warning never blocks (CR-087).
+    async fn checks(&self, body: &DoCreate) -> Result<Option<DoWarning>, Error>;
     /// `POST /dos`: assemble the pack (03-hld-modules §2 M16; paths/do.yaml; FR-118).
     async fn pack(&self, ctx: &WriteCtx, body: DoCreate) -> Result<DocRef, Error>;
     /// `POST /dos/{id}/approve` (03-hld-modules §2 M16; paths/do.yaml).

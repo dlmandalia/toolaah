@@ -10,6 +10,7 @@ use toolaah_ports::{
 use toolaah_types::{BarId, CommodityId, LegalEntityId, Qty, Version};
 
 use super::store::{CommitStore, NewAllocation, RunSnapshot, SavedAllocation};
+use crate::bar_cap::{CapHit, CapLog, NARROW_BY_LOT, StderrCapLog};
 
 /// Commits one allotment run. Its `commit` has the `AllocService::commit` signature.
 pub struct Committer<S: CommitStore> {
@@ -19,6 +20,8 @@ pub struct Committer<S: CommitStore> {
     excess: Arc<dyn ExcessLedger>,
     ledger: Arc<dyn Ledger>,
     clock: Arc<dyn Clock>,
+    /// Where a capped snapshot's hit is logged (CR-106).
+    cap_log: Arc<dyn CapLog>,
 }
 
 /// What the excess entry of one new row needs, gathered before BEGIN.
@@ -47,6 +50,15 @@ impl<S: CommitStore> Committer<S> {
             excess,
             ledger,
             clock,
+            cap_log: Arc::new(StderrCapLog),
+        }
+    }
+
+    /// Logs bar cap hits to `log` instead of stderr (CR-106).
+    pub fn with_cap_log(self, log: Arc<dyn CapLog>) -> Self {
+        Committer {
+            cap_log: log,
+            ..self
         }
     }
 
@@ -56,8 +68,15 @@ impl<S: CommitStore> Committer<S> {
             return Err(peti_error("peti must be at least 1", "min_1"));
         }
         let snapshot = self.store.snapshot(&run).await?;
-        let plan = self.engine.solve(&snapshot.input).map_err(solve_error)?;
-        let (rows, row_excess) = plan_rows(&snapshot, &plan, &run)?;
+        if let Some(hit) = snapshot.bar_cap {
+            self.cap_log.cap_hit(hit);
+        }
+        let plan = self
+            .engine
+            .solve(&snapshot.input)
+            .map_err(|e| solve_error(e, snapshot.bar_cap))?;
+        let (mut rows, row_excess) = plan_rows(&snapshot, &plan, &run)?;
+        super::package_qty_stamp_hook::stamp(&mut rows, &snapshot.bars)?;
 
         // BEGIN only now; any `?` below drops `tx` without COMMIT, which rolls back.
         let mut tx = self.db.tx().await?;
@@ -122,6 +141,7 @@ fn plan_rows(
             pinned: line.pinned,
             delivery_date: run.date,
             trade_version: version.version,
+            package_qty: None,
         });
         row_excess.push(RowExcess {
             bar_id: line.bar_id,
@@ -211,14 +231,12 @@ fn ymd(d: IstDate) -> String {
     format!("{:04}-{:02}-{:02}", d.year, d.month, d.day)
 }
 
-fn solve_error(e: SolveErr) -> Error {
+/// An infeasible solve after a bar cap hit is "narrow by lot" (CR-106, ADR-031 §4).
+fn solve_error(e: SolveErr, bar_cap: Option<CapHit>) -> Error {
     match e {
+        SolveErr::Infeasible if bar_cap.is_some() => peti_error(NARROW_BY_LOT, "infeasible"),
         SolveErr::Infeasible => peti_error("no plan fills the run", "infeasible"),
         SolveErr::TooMany(_) => peti_error("more bars than the solver takes", "too_many_bars"),
-        SolveErr::Deadline => Error::new(
-            ErrorCode::Deadline,
-            "solver deadline passed before BEGIN; 0 writes",
-        ),
     }
 }
 

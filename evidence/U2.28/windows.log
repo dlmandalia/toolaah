@@ -1,0 +1,33 @@
+# U2.28 Windows evidence: 2026-12-05T08:07:56Z
+# PowerShell header (Windows host). The host has no Rust toolchain (Get-Command cargo finds nothing),
+# so the build and tests run in the WSL2 distro on the same host (WSL2 counts as the Windows host).
+> $PSVersionTable.PSVersion; [Environment]::OSVersion.VersionString; Get-Command cargo
+5.1.26100.10068
+Microsoft Windows NT 10.0.26300.0
+cargo: not found on the Windows host
+
+os (WSL2 run): Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 GNU/Linux (Ubuntu 24.04.4 LTS); worktree C:\toolaah-wt\151-u2-28-m25-notes; head: 7099190
+
+$ cargo check --workspace
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 16.21s
+exit: 0
+
+$ cargo nextest run -p toolaah-core-bin -E 'binary(wire_notes)'
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.10s
+────────────
+ Nextest run ID 75e22013-7554-41b4-924a-eb26fb0454e2 with nextest profile: default
+    Starting 1 test across 1 binary (15 binaries skipped)
+        PASS [   0.021s] (1/1) toolaah-core-bin::wire_notes notes_routes_against_mock
+────────────
+     Summary [   0.022s] 1 test run: 1 passed, 0 skipped
+exit: 0
+
+# Round 4 Windows run: 2026-12-05T13:24:12Z; head: cf10f0d
+> [Environment]::OSVersion.VersionString
+Microsoft Windows NT 10.0.26300.0
+os (WSL2 run on the Windows host): Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 GNU/Linux; worktree C:\toolaah-wt\151-u2-28-m25-notes
+$ cargo nextest run -p toolaah-core-bin -E 'binary(wire_notes)'
+        PASS [   0.012s] (1/2) toolaah-core-bin::wire_notes notes_writes_need_bridge_bearer_for_wa
+        PASS [   0.015s] (2/2) toolaah-core-bin::wire_notes notes_routes_against_mock
+     Summary [   0.016s] 2 tests run: 2 passed, 0 skipped
+exit: 0

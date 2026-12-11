@@ -1,0 +1,261 @@
+$ cargo test -p toolaah-notes --test note   (WSL2 Linux, before the implementation: note.rs is a skeleton whose bodies return INTERNAL "not built")
+   Compiling toolaah-notes v0.1.0 (/mnt/c/toolaah-wt/149-u2-26-m38-noteservice/crates/toolaah-notes)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.39s
+     Running tests/note.rs (/home/dipen/.cargo-target/196/debug/build/toolaah-notes/f2fc005235662dae/out/note-f2fc005235662dae)
+
+running 33 tests
+test at_fr_127_d_i_cn_dn_independent_series ... FAILED
+test at_fr_127_d_iii_fy_rollover_31_mar_1_apr ... FAILED
+test at_fr_127_d_table_series_invariants ... FAILED
+test at_fr_127_d_vi_custom_number_format ... FAILED
+test at_fr_127_d_ii_seed_77_gives_78 ... FAILED
+test at_fr_127_d_v_cancel_burns_never_reused ... FAILED
+test at_fr_127_d_iii_fy_label_table ... FAILED
+test at_fr_127_d_ii_bad_seed_is_validation ... FAILED
+test at_fr_127_d_iv_two_issuers_independent ... FAILED
+test at_fr_127_b_cn_numbered_from_cn_series ... FAILED
+test at_fr_127_d_vi_format_without_n_is_validation ... FAILED
+test at_fr_127_c_cn_and_dn_total_equals_amount ... FAILED
+test at_fr_127_d_vii_only_cn_dn_series_touched ... FAILED
+test at_fr_127_a_dn_all_14_fields_next_number ... FAILED
+test at_fr_129_a_no_gst_no_tds_line ... FAILED
+test at_fr_127_e_half_up_to_rupee_with_round_off ... FAILED
+test edit_supersedes_first_then_issues_rn ... FAILED
+test at_fr_127_f_minus_1000_50_is_minus_1001_cn ... FAILED
+test cancel_then_edit_is_2001_with_no_new_rows ... FAILED
+test issue_system_source_is_validation ... FAILED
+test cancel_stale_version_is_2001 ... FAILED
+test cancel_supersedes_then_reversal_then_burn ... FAILED
+test issuer_no_invoice_uses_default_issuer ... FAILED
+test port_get_list_edit_cancel ... FAILED
+test rollback_after_advance_keeps_next_no ... FAILED
+test rollback_on_tx_drop_leaves_no_gap ... FAILED
+test cancel_twice_is_2001_with_no_new_rows ... FAILED
+test zero_amount_is_no_note_and_writes_nothing ... FAILED
+test edit_stale_version_is_2001_and_changes_nothing ... FAILED
+test issuer_unparsable_default_is_1001 ... FAILED
+test edit_unknown_note_is_not_found ... FAILED
+test issuer_invoice_issuer_x_series ... FAILED
+test issuer_missing_default_is_1001_no_write ... FAILED
+
+failures:
+
+---- at_fr_127_d_i_cn_dn_independent_series stdout ----
+
+thread 'at_fr_127_d_i_cn_dn_independent_series' (680392) panicked at crates/toolaah-notes/tests/note.rs:596:51:
+called `Result::unwrap()` on an `Err` value: Error { code: Internal, detail: "not built", fields: [], ask_id: None }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- at_fr_127_d_iii_fy_rollover_31_mar_1_apr stdout ----
+
+thread 'at_fr_127_d_iii_fy_rollover_31_mar_1_apr' (680396) panicked at crates/toolaah-notes/tests/note.rs:596:51:
+called `Result::unwrap()` on an `Err` value: Error { code: Internal, detail: "not built", fields: [], ask_id: None }
+
+---- at_fr_127_d_table_series_invariants stdout ----
+
+thread 'at_fr_127_d_table_series_invariants' (680398) panicked at crates/toolaah-notes/tests/note.rs:596:51:
+called `Result::unwrap()` on an `Err` value: Error { code: Internal, detail: "not built", fields: [], ask_id: None }
+
+---- at_fr_127_d_vi_custom_number_format stdout ----
+
+thread 'at_fr_127_d_vi_custom_number_format' (680400) panicked at crates/toolaah-notes/tests/note.rs:596:51:
+called `Result::unwrap()` on an `Err` value: Error { code: Internal, detail: "not built", fields: [], ask_id: None }
+
+---- at_fr_127_d_ii_seed_77_gives_78 stdout ----
+
+thread 'at_fr_127_d_ii_seed_77_gives_78' (680394) panicked at crates/toolaah-notes/tests/note.rs:596:51:
+called `Result::unwrap()` on an `Err` value: Error { code: Internal, detail: "not built", fields: [], ask_id: None }
+
+---- at_fr_127_d_v_cancel_burns_never_reused stdout ----
+
+thread 'at_fr_127_d_v_cancel_burns_never_reused' (680399) panicked at crates/toolaah-notes/tests/note.rs:596:51:
+called `Result::unwrap()` on an `Err` value: Error { code: Internal, detail: "not built", fields: [], ask_id: None }
+
+---- at_fr_127_d_iii_fy_label_table stdout ----
+
+thread 'at_fr_127_d_iii_fy_label_table' (680395) panicked at crates/toolaah-notes/tests/note.rs:856:9:
+assertion `left == right` failed: IstDate { year: 2026, month: 4, day: 1 }
+  left: ""
+ right: "26-27"
+
+---- at_fr_127_d_ii_bad_seed_is_validation stdout ----
+
+thread 'at_fr_127_d_ii_bad_seed_is_validation' (680393) panicked at crates/toolaah-notes/tests/note.rs:805:5:
+assertion `left == right` failed
+  left: Internal
+ right: Validation
+
+---- at_fr_127_d_iv_two_issuers_independent stdout ----
+
+thread 'at_fr_127_d_iv_two_issuers_independent' (680397) panicked at crates/toolaah-notes/tests/note.rs:596:51:
+called `Result::unwrap()` on an `Err` value: Error { code: Internal, detail: "not built", fields: [], ask_id: None }
+
+---- at_fr_127_b_cn_numbered_from_cn_series stdout ----
+
+thread 'at_fr_127_b_cn_numbered_from_cn_series' (680390) panicked at crates/toolaah-notes/tests/note.rs:596:51:
+called `Result::unwrap()` on an `Err` value: Error { code: Internal, detail: "not built", fields: [], ask_id: None }
+
+---- at_fr_127_d_vi_format_without_n_is_validation stdout ----
+
+thread 'at_fr_127_d_vi_format_without_n_is_validation' (680401) panicked at crates/toolaah-notes/tests/note.rs:940:5:
+assertion `left == right` failed
+  left: Internal
+ right: Validation
+
+---- at_fr_127_c_cn_and_dn_total_equals_amount stdout ----
+
+thread 'at_fr_127_c_cn_and_dn_total_equals_amount' (680391) panicked at crates/toolaah-notes/tests/note.rs:596:51:
+called `Result::unwrap()` on an `Err` value: Error { code: Internal, detail: "not built", fields: [], ask_id: None }
+
+---- at_fr_127_d_vii_only_cn_dn_series_touched stdout ----
+
+thread 'at_fr_127_d_vii_only_cn_dn_series_touched' (680403) panicked at crates/toolaah-notes/tests/note.rs:596:51:
+called `Result::unwrap()` on an `Err` value: Error { code: Internal, detail: "not built", fields: [], ask_id: None }
+
+---- at_fr_127_a_dn_all_14_fields_next_number stdout ----
+
+thread 'at_fr_127_a_dn_all_14_fields_next_number' (680389) panicked at crates/toolaah-notes/tests/note.rs:596:51:
+called `Result::unwrap()` on an `Err` value: Error { code: Internal, detail: "not built", fields: [], ask_id: None }
+
+---- at_fr_129_a_no_gst_no_tds_line stdout ----
+
+thread 'at_fr_129_a_no_gst_no_tds_line' (680406) panicked at crates/toolaah-notes/tests/note.rs:596:51:
+called `Result::unwrap()` on an `Err` value: Error { code: Internal, detail: "not built", fields: [], ask_id: None }
+
+---- at_fr_127_e_half_up_to_rupee_with_round_off stdout ----
+
+thread 'at_fr_127_e_half_up_to_rupee_with_round_off' (680404) panicked at crates/toolaah-notes/tests/note.rs:596:51:
+called `Result::unwrap()` on an `Err` value: Error { code: Internal, detail: "not built", fields: [], ask_id: None }
+
+---- edit_supersedes_first_then_issues_rn stdout ----
+
+thread 'edit_supersedes_first_then_issues_rn' (680412) panicked at crates/toolaah-notes/tests/note.rs:596:51:
+called `Result::unwrap()` on an `Err` value: Error { code: Internal, detail: "not built", fields: [], ask_id: None }
+
+---- at_fr_127_f_minus_1000_50_is_minus_1001_cn stdout ----
+
+thread 'at_fr_127_f_minus_1000_50_is_minus_1001_cn' (680405) panicked at crates/toolaah-notes/tests/note.rs:596:51:
+called `Result::unwrap()` on an `Err` value: Error { code: Internal, detail: "not built", fields: [], ask_id: None }
+
+---- cancel_then_edit_is_2001_with_no_new_rows stdout ----
+
+thread 'cancel_then_edit_is_2001_with_no_new_rows' (680409) panicked at crates/toolaah-notes/tests/note.rs:596:51:
+called `Result::unwrap()` on an `Err` value: Error { code: Internal, detail: "not built", fields: [], ask_id: None }
+
+---- issue_system_source_is_validation stdout ----
+
+thread 'issue_system_source_is_validation' (680414) panicked at crates/toolaah-notes/tests/note.rs:1422:5:
+assertion `left == right` failed
+  left: Internal
+ right: Validation
+
+---- cancel_stale_version_is_2001 stdout ----
+
+thread 'cancel_stale_version_is_2001' (680407) panicked at crates/toolaah-notes/tests/note.rs:596:51:
+called `Result::unwrap()` on an `Err` value: Error { code: Internal, detail: "not built", fields: [], ask_id: None }
+
+---- cancel_supersedes_then_reversal_then_burn stdout ----
+
+thread 'cancel_supersedes_then_reversal_then_burn' (680408) panicked at crates/toolaah-notes/tests/note.rs:596:51:
+called `Result::unwrap()` on an `Err` value: Error { code: Internal, detail: "not built", fields: [], ask_id: None }
+
+---- issuer_no_invoice_uses_default_issuer stdout ----
+
+thread 'issuer_no_invoice_uses_default_issuer' (680417) panicked at crates/toolaah-notes/tests/note.rs:596:51:
+called `Result::unwrap()` on an `Err` value: Error { code: Internal, detail: "not built", fields: [], ask_id: None }
+
+---- port_get_list_edit_cancel stdout ----
+
+thread 'port_get_list_edit_cancel' (680419) panicked at crates/toolaah-notes/tests/note.rs:596:51:
+called `Result::unwrap()` on an `Err` value: Error { code: Internal, detail: "not built", fields: [], ask_id: None }
+
+---- rollback_after_advance_keeps_next_no stdout ----
+
+thread 'rollback_after_advance_keeps_next_no' (680420) panicked at crates/toolaah-notes/tests/note.rs:596:51:
+called `Result::unwrap()` on an `Err` value: Error { code: Internal, detail: "not built", fields: [], ask_id: None }
+
+---- rollback_on_tx_drop_leaves_no_gap stdout ----
+
+thread 'rollback_on_tx_drop_leaves_no_gap' (680421) panicked at crates/toolaah-notes/tests/note.rs:1273:51:
+called `Result::unwrap()` on an `Err` value: Error { code: Internal, detail: "not built", fields: [], ask_id: None }
+
+---- cancel_twice_is_2001_with_no_new_rows stdout ----
+
+thread 'cancel_twice_is_2001_with_no_new_rows' (680410) panicked at crates/toolaah-notes/tests/note.rs:596:51:
+called `Result::unwrap()` on an `Err` value: Error { code: Internal, detail: "not built", fields: [], ask_id: None }
+
+---- zero_amount_is_no_note_and_writes_nothing stdout ----
+
+thread 'zero_amount_is_no_note_and_writes_nothing' (680422) panicked at crates/toolaah-notes/tests/note.rs:1254:38:
+called `Result::unwrap()` on an `Err` value: Error { code: Internal, detail: "not built", fields: [], ask_id: None }
+
+---- edit_stale_version_is_2001_and_changes_nothing stdout ----
+
+thread 'edit_stale_version_is_2001_and_changes_nothing' (680411) panicked at crates/toolaah-notes/tests/note.rs:596:51:
+called `Result::unwrap()` on an `Err` value: Error { code: Internal, detail: "not built", fields: [], ask_id: None }
+
+---- issuer_unparsable_default_is_1001 stdout ----
+
+thread 'issuer_unparsable_default_is_1001' (680418) panicked at crates/toolaah-notes/tests/note.rs:1372:9:
+assertion `left == right` failed: abc
+  left: Internal
+ right: Validation
+
+---- edit_unknown_note_is_not_found stdout ----
+
+thread 'edit_unknown_note_is_not_found' (680413) panicked at crates/toolaah-notes/tests/note.rs:1168:5:
+assertion `left == right` failed
+  left: Internal
+ right: NotFound
+
+---- issuer_invoice_issuer_x_series stdout ----
+
+thread 'issuer_invoice_issuer_x_series' (680415) panicked at crates/toolaah-notes/tests/note.rs:596:51:
+called `Result::unwrap()` on an `Err` value: Error { code: Internal, detail: "not built", fields: [], ask_id: None }
+
+---- issuer_missing_default_is_1001_no_write stdout ----
+
+thread 'issuer_missing_default_is_1001_no_write' (680416) panicked at crates/toolaah-notes/tests/note.rs:1356:5:
+assertion `left == right` failed
+  left: Internal
+ right: Validation
+
+
+failures:
+    at_fr_127_a_dn_all_14_fields_next_number
+    at_fr_127_b_cn_numbered_from_cn_series
+    at_fr_127_c_cn_and_dn_total_equals_amount
+    at_fr_127_d_i_cn_dn_independent_series
+    at_fr_127_d_ii_bad_seed_is_validation
+    at_fr_127_d_ii_seed_77_gives_78
+    at_fr_127_d_iii_fy_label_table
+    at_fr_127_d_iii_fy_rollover_31_mar_1_apr
+    at_fr_127_d_iv_two_issuers_independent
+    at_fr_127_d_table_series_invariants
+    at_fr_127_d_v_cancel_burns_never_reused
+    at_fr_127_d_vi_custom_number_format
+    at_fr_127_d_vi_format_without_n_is_validation
+    at_fr_127_d_vii_only_cn_dn_series_touched
+    at_fr_127_e_half_up_to_rupee_with_round_off
+    at_fr_127_f_minus_1000_50_is_minus_1001_cn
+    at_fr_129_a_no_gst_no_tds_line
+    cancel_stale_version_is_2001
+    cancel_supersedes_then_reversal_then_burn
+    cancel_then_edit_is_2001_with_no_new_rows
+    cancel_twice_is_2001_with_no_new_rows
+    edit_stale_version_is_2001_and_changes_nothing
+    edit_supersedes_first_then_issues_rn
+    edit_unknown_note_is_not_found
+    issue_system_source_is_validation
+    issuer_invoice_issuer_x_series
+    issuer_missing_default_is_1001_no_write
+    issuer_no_invoice_uses_default_issuer
+    issuer_unparsable_default_is_1001
+    port_get_list_edit_cancel
+    rollback_after_advance_keeps_next_no
+    rollback_on_tx_drop_leaves_no_gap
+    zero_amount_is_no_note_and_writes_nothing
+
+test result: FAILED. 0 passed; 33 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `-p toolaah-notes --test note`

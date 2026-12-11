@@ -1,0 +1,45 @@
+# U2.55 Linux host (WSL2 Ubuntu, ext4 worktree)
+date: 2026-12-04T11:08:35Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+cargo: cargo 1.100.0 (3acc79c0c 2026-11-05)
+node: v22.22.2
+commit: 955d07d on factory/235-u2-55-m32-m22
+
+$ cargo test -p toolaah-notify --locked -- pending_delivery
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.00s
+running 12 tests
+test pending_delivery_command_grammar ... ok
+test pending_delivery_empty_snapshot_one_message ... ok
+test pending_delivery_filtered_snapshot_only_party_a ... ok
+test pending_delivery_grand_totals_per_commodity ... ok
+test pending_delivery_incomplete_flag_and_zero_no_date ... ok
+test pending_delivery_prd_fixture_body ... ok
+test pending_delivery_staff_snapshot_all_parties ... ok
+test pending_delivery_split_inside_one_party_section ... ok
+test pending_delivery_help_lists_tokens ... ok
+test pending_delivery_qty_text_integer_only ... ok
+test pending_delivery_malformed_is_validation ... ok
+test pending_delivery_split_over_max_text ... ok
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit=0
+
+$ cd toolaah-ui && npm test -- pending_delivery
+
+> toolaah-ui@0.1.0 test
+> vitest run pending_delivery
+
+
+ RUN  v5.1.2 /home/dipen/toolaah-wt/235-u2-55-m32-m22/toolaah-ui
+
+
+ Test Files  1 passed (1)
+      Tests  16 passed (16)
+   Start at  16:38:47
+   Duration  1.05s (environment 38%, tests 27%, transform 18%, import 16%, worker 1%)
+
+exit=0

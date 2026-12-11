@@ -1,0 +1,20 @@
+# bind-check fixture: command: is an alias of an x- anchor that sets listen_addresses.
+name: toolaah
+
+x-pg-command: &pg-command ["-c", "listen_addresses=*"]
+
+services:
+  toolaah-postgres:
+    image: toolaah-postgres@sha256:0000000000000000000000000000000000000000000000000000000000000000
+    command: *pg-command
+    ports:
+      - "127.0.0.1:5432:5432"
+    networks:
+      default:
+        ipv4_address: 172.31.101.10
+
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: 172.31.101.0/24

@@ -1,0 +1,196 @@
+# Windows (native, node v24.15.0), run 2026-11-28T20:25:27 in a copy of toolaah-ui + design/prototype under %TEMP%; see defects.md section 4.
+
+> toolaah-ui@0.1.0 test
+> vitest run shell
+
+
+ RUN  v5.1.2 C:/Users/dipen/AppData/Local/Temp/u187-win2/toolaah-ui
+
+ ❯ tests/shell/toast_host.test.tsx (0 test)
+ ❯ tests/shell/dialog_host.test.tsx (0 test)
+ ❯ tests/shell/shell_implements_port_against_mock.test.tsx (0 test)
+ ❯ tests/shell/AT-FR-4-a.test.tsx (0 test)
+ ❯ tests/shell/shell_errors_typed_zero_writes.test.tsx (0 test)
+ ❯ tests/shell/AT-FR-1-a.test.tsx (0 test)
+ ❯ tests/shell/shell_frame.test.tsx (0 test)
+node.exe : 
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+⎯⎯⎯⎯⎯⎯ Failed Suites 7 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/shell/AT-FR-1-a.test.tsx [ tests/shell/AT-FR-1-a.test.tsx ]
+Error: Failed to resolve import "../../src/shell" from "tests/shell/AT-FR-1-a.test.tsx". Does the file 
+exist?
+  Plugin: vite:import-analysis
+  File: C:/Users/dipen/AppData/Local/Temp/u187-win2/toolaah-ui/tests/shell/AT-FR-1-a.test.tsx:3:22
+  2  |  import { cleanup, fireEvent, render } from "@testing-library/react";
+  3  |  import { afterEach, beforeEach, describe, expect, it } from "vitest";
+  4  |  import { Shell } from "../../src/shell";
+     |                         ^
+  5  |  import { NAV_LABELS, networkSpy, sources } from "./helpers";
+  6  |  let net;
+ ❯ TransformPluginContext._formatLog 
+node_modules/vite/dist/node/chunks/config.js:29250:43
+ ❯ TransformPluginContext.error node_modules/vite/dist/node/chunks/config.js:29247:14
+ ❯ normalizeUrl node_modules/vite/dist/node/chunks/config.js:27370:18
+ ❯ node_modules/vite/dist/node/chunks/config.js:27428:32
+ ❯ TransformPluginContext.transform node_modules/vite/dist/node/chunks/config.js:27396:4
+ ❯ EnvironmentPluginContainer.transform 
+node_modules/vite/dist/node/chunks/config.js:29048:14
+ ❯ loadAndTransform node_modules/vite/dist/node/chunks/config.js:22914:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/7]⎯
+
+ FAIL  tests/shell/AT-FR-4-a.test.tsx [ tests/shell/AT-FR-4-a.test.tsx ]
+Error: Failed to resolve import "../../src/shell" from "tests/shell/AT-FR-4-a.test.tsx". Does the file 
+exist?
+  Plugin: vite:import-analysis
+  File: C:/Users/dipen/AppData/Local/Temp/u187-win2/toolaah-ui/tests/shell/AT-FR-4-a.test.tsx:3:22
+  2  |  import { cleanup, render } from "@testing-library/react";
+  3  |  import { afterEach, describe, expect, it } from "vitest";
+  4  |  import { Shell } from "../../src/shell";
+     |                         ^
+  5  |  import { NAV_LABELS, sources } from "./helpers";
+  6  |  afterEach(cleanup);
+ ❯ TransformPluginContext._formatLog 
+node_modules/vite/dist/node/chunks/config.js:29250:43
+ ❯ TransformPluginContext.error node_modules/vite/dist/node/chunks/config.js:29247:14
+ ❯ normalizeUrl node_modules/vite/dist/node/chunks/config.js:27370:18
+ ❯ node_modules/vite/dist/node/chunks/config.js:27428:32
+ ❯ TransformPluginContext.transform node_modules/vite/dist/node/chunks/config.js:27396:4
+ ❯ EnvironmentPluginContainer.transform 
+node_modules/vite/dist/node/chunks/config.js:29048:14
+ ❯ loadAndTransform node_modules/vite/dist/node/chunks/config.js:22914:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/7]⎯
+
+ FAIL  tests/shell/dialog_host.test.tsx [ tests/shell/dialog_host.test.tsx ]
+Error: Failed to resolve import "../../src/components" from "tests/shell/dialog_host.test.tsx". Does the 
+file exist?
+  Plugin: vite:import-analysis
+  File: C:/Users/dipen/AppData/Local/Temp/u187-win2/toolaah-ui/tests/shell/dialog_host.test.tsx:3:42
+  2  |  import { cleanup, fireEvent, render } from "@testing-library/react";
+  3  |  import { afterEach, describe, expect, it } from "vitest";
+  4  |  import { DialogProvider, useDialog } from "../../src/components";
+     |                                             ^
+  5  |  afterEach(cleanup);
+  6  |  function Trigger() {
+ ❯ TransformPluginContext._formatLog 
+node_modules/vite/dist/node/chunks/config.js:29250:43
+ ❯ TransformPluginContext.error node_modules/vite/dist/node/chunks/config.js:29247:14
+ ❯ normalizeUrl node_modules/vite/dist/node/chunks/config.js:27370:18
+ ❯ node_modules/vite/dist/node/chunks/config.js:27428:32
+ ❯ TransformPluginContext.transform node_modules/vite/dist/node/chunks/config.js:27396:4
+ ❯ EnvironmentPluginContainer.transform 
+node_modules/vite/dist/node/chunks/config.js:29048:14
+ ❯ loadAndTransform node_modules/vite/dist/node/chunks/config.js:22914:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/7]⎯
+
+ FAIL  tests/shell/shell_errors_typed_zero_writes.test.tsx [ 
+tests/shell/shell_errors_typed_zero_writes.test.tsx ]
+Error: Failed to resolve import "../../src/shell" from 
+"tests/shell/shell_errors_typed_zero_writes.test.tsx". Does the file exist?
+  Plugin: vite:import-analysis
+  File: C:/Users/dipen/AppData/Local/Temp/u187-win2/toolaah-ui/tests/shell/shell_errors_typed_zero_writes.test.tsx
+:3:58
+  2  |  import { cleanup, fireEvent, render } from "@testing-library/react";
+  3  |  import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+  4  |  import { Shell, shellErrorMessage } from "../../src/shell";
+     |                                            ^
+  5  |  import { networkSpy } from "./helpers";
+  6  |  let net;
+ ❯ TransformPluginContext._formatLog 
+node_modules/vite/dist/node/chunks/config.js:29250:43
+ ❯ TransformPluginContext.error node_modules/vite/dist/node/chunks/config.js:29247:14
+ ❯ normalizeUrl node_modules/vite/dist/node/chunks/config.js:27370:18
+ ❯ node_modules/vite/dist/node/chunks/config.js:27428:32
+ ❯ TransformPluginContext.transform node_modules/vite/dist/node/chunks/config.js:27396:4
+ ❯ EnvironmentPluginContainer.transform 
+node_modules/vite/dist/node/chunks/config.js:29048:14
+ ❯ loadAndTransform node_modules/vite/dist/node/chunks/config.js:22914:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/7]⎯
+
+ FAIL  tests/shell/shell_frame.test.tsx [ tests/shell/shell_frame.test.tsx ]
+Error: Failed to resolve import "../../src/components" from "tests/shell/shell_frame.test.tsx". Does the 
+file exist?
+  Plugin: vite:import-analysis
+  File: C:/Users/dipen/AppData/Local/Temp/u187-win2/toolaah-ui/tests/shell/shell_frame.test.tsx:5:45
+  4  |  import { cleanup, render } from "@testing-library/react";
+  5  |  import { afterEach, describe, expect, it } from "vitest";
+  6  |  import { Badge, Button, Notice, Panel } from "../../src/components";
+     |                                                ^
+  7  |  import { formatDateLine, Shell } from "../../src/shell";
+  8  |  afterEach(cleanup);
+ ❯ TransformPluginContext._formatLog 
+node_modules/vite/dist/node/chunks/config.js:29250:43
+ ❯ TransformPluginContext.error node_modules/vite/dist/node/chunks/config.js:29247:14
+ ❯ normalizeUrl node_modules/vite/dist/node/chunks/config.js:27370:18
+ ❯ node_modules/vite/dist/node/chunks/config.js:27428:32
+ ❯ TransformPluginContext.transform node_modules/vite/dist/node/chunks/config.js:27396:4
+ ❯ EnvironmentPluginContainer.transform 
+node_modules/vite/dist/node/chunks/config.js:29048:14
+ ❯ loadAndTransform node_modules/vite/dist/node/chunks/config.js:22914:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/7]⎯
+
+ FAIL  tests/shell/shell_implements_port_against_mock.test.tsx [ 
+tests/shell/shell_implements_port_against_mock.test.tsx ]
+Error: Failed to resolve import "../../src/shell" from 
+"tests/shell/shell_implements_port_against_mock.test.tsx". Does the file exist?
+  Plugin: vite:import-analysis
+  File: C:/Users/dipen/AppData/Local/Temp/u187-win2/toolaah-ui/tests/shell/shell_implements_port_against_mock.test
+.tsx:3:52
+  2  |  import { cleanup, fireEvent, render } from "@testing-library/react";
+  3  |  import { afterEach, describe, expect, it } from "vitest";
+  4  |  import { DESTINATIONS, Shell } from "../../src/shell";
+     |                                       ^
+  5  |  import { HEADINGS, NAV_LABELS } from "./helpers";
+  6  |  afterEach(cleanup);
+ ❯ TransformPluginContext._formatLog 
+node_modules/vite/dist/node/chunks/config.js:29250:43
+ ❯ TransformPluginContext.error node_modules/vite/dist/node/chunks/config.js:29247:14
+ ❯ normalizeUrl node_modules/vite/dist/node/chunks/config.js:27370:18
+ ❯ node_modules/vite/dist/node/chunks/config.js:27428:32
+ ❯ TransformPluginContext.transform node_modules/vite/dist/node/chunks/config.js:27396:4
+ ❯ EnvironmentPluginContainer.transform 
+node_modules/vite/dist/node/chunks/config.js:29048:14
+ ❯ loadAndTransform node_modules/vite/dist/node/chunks/config.js:22914:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/7]⎯
+
+ FAIL  tests/shell/toast_host.test.tsx [ tests/shell/toast_host.test.tsx ]
+Error: Failed to resolve import "../../src/components" from "tests/shell/toast_host.test.tsx". Does the 
+file exist?
+  Plugin: vite:import-analysis
+  File: C:/Users/dipen/AppData/Local/Temp/u187-win2/toolaah-ui/tests/shell/toast_host.test.tsx:3:40
+  2  |  import { act, cleanup, fireEvent, render } from "@testing-library/react";
+  3  |  import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+  4  |  import { ToastProvider, useToast } from "../../src/components";
+
+ Test Files  7 failed (7)
+      Tests  no tests
+   Start at  20:25:30
+   Duration  6.52s (environment 99%, worker 1%)
+
+     |                                           ^
+  5  |  beforeEach(() => {
+  6  |    vi.useFakeTimers();
+ ❯ TransformPluginContext._formatLog 
+node_modules/vite/dist/node/chunks/config.js:29250:43
+ ❯ TransformPluginContext.error node_modules/vite/dist/node/chunks/config.js:29247:14
+ ❯ normalizeUrl node_modules/vite/dist/node/chunks/config.js:27370:18
+ ❯ node_modules/vite/dist/node/chunks/config.js:27428:32
+ ❯ TransformPluginContext.transform node_modules/vite/dist/node/chunks/config.js:27396:4
+ ❯ EnvironmentPluginContainer.transform 
+node_modules/vite/dist/node/chunks/config.js:29048:14
+ ❯ loadAndTransform node_modules/vite/dist/node/chunks/config.js:22914:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/7]⎯
+
+exit=1

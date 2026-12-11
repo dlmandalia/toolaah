@@ -1,0 +1,31 @@
+[package]
+name = "toolaah-notes"
+version.workspace = true
+edition.workspace = true
+publish = false
+
+[dependencies]
+toolaah-ports = { workspace = true }
+toolaah-types = { workspace = true }
+sqlx = { workspace = true, optional = true }
+serde_json = { workspace = true, optional = true }
+toolaah-trade = { workspace = true, optional = true }
+
+[dev-dependencies]
+toolaah-ports = { workspace = true, features = ["mock"] }
+async-trait = { workspace = true }
+mockall = { workspace = true }
+tokio = { workspace = true }
+
+# M38 bench body lands with U3.24 (`cargo bench -p toolaah-notes --features bench`); the feature
+# keeps `--all-targets` from building the missing file until then.
+[features]
+default = []
+bench = []
+postgres = ["dep:sqlx", "dep:serde_json", "dep:toolaah-trade"]
+
+[[bench]]
+name = "settle"
+path = "benches/settle.rs"
+harness = false
+required-features = ["bench"]

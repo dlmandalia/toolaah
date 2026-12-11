@@ -1,0 +1,40 @@
+date: 2026-12-04T08:07:42Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 GNU/Linux / Ubuntu 24.04.4 LTS (WSL2)
+commit: 4dbbcc5 (branch factory/166-u2-42-m08-payable on origin/main cb745dd; src/payable/mod.rs implemented)
+rustc: rustc 1.100.0 (0ef1bc386 2026-11-09)
+
+# AC 6: workspace check
+$ cargo check --workspace --locked
+help: consider removing the dependency on `bumpalo`
+warning: `toolaah-wa-parse` (manifest) generated 2 warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.64s
+exit=0
+
+# AC 2: payable tests
+$ cargo test -p toolaah-tax --locked --test payable
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.08s
+     Running tests/payable/main.rs (/home/dipen/.cargo-target/220/debug/build/toolaah-tax/fc25aa4426403d2d/out/payable-fc25aa4426403d2d)
+
+running 9 tests
+test payable::at_fr_130_a ... ok
+test payable::at_fr_130_c ... ok
+test payable::at_fr_130_b ... ok
+test payable::g18_invalid_input_if_bill_paise_lt_0 ... ok
+test payable::g18_invalid_input_if_tds_ppm_gt_1_000_000 ... ok
+test payable::payable_four_goldens_paise ... ok
+test payable::payable_overflow_bound ... ok
+test payable::g18_no_panic_on_bad_input ... ok
+test payable::payable_valid_input_ok ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+exit=0
+
+# AC 4: clippy
+$ cargo clippy -p toolaah-tax --locked --all-targets -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.39s
+exit=0
+
+# AC 4: no floats or panicking constructs
+$ grep -nE "f32|f64|unwrap|expect\(|panic!|assert|unreachable!|as i64" crates/toolaah-tax/src/payable/mod.rs
+exit=1 (1 = no match)

@@ -1,0 +1,76 @@
+# CR-112 Linux evidence (2026-12-10T12:31Z, Linux 6.6.87.2-microsoft-standard-WSL2, GNU bash, version 5.2.21(1)-release (x86_64-pc-linux-gnu))
+# branch factory/354-cr-112-update-or, worktree /home/dipen/toolaah-wt/354-cr-112-update-or, HEAD 1ce99e2b
+
+$ bash evidence/U2.14/check.sh; echo "exit $?"
+PASS AT-NFR-11-a config -q (no profile)
+PASS AT-NFR-11-a config -q --profile primary
+PASS AT-NFR-11-a config -q --profile local-ai
+PASS AT-NFR-11-a config -q --profile standby
+PASS AT-NFR-11-a config -q --profile wa
+PASS AT-NFR-11-a project toolaah with the six services
+PASS AT-NFR-11-a profiles per service
+PASS AT-NFR-11-a command --config /etc/toolaah/site.toml
+PASS AT-NFR-11-a site.toml bind-mounted read-only
+PASS AT-NFR-11-a no environment, env_file or ${...} interpolation
+PASS AT-NFR-11-a restart unless-stopped
+PASS AT-NFR-11-a memory limits
+PASS AT-NFR-11-a core stop_grace_period 40s and depends_on postgres healthy
+PASS AT-NFR-11-a compose secrets from deploy/site/pc/secrets, only those used
+PASS AT-NFR-11-a published ports on 127.0.0.1: postgres 5432, core http.port, nothing else
+PASS AT-NFR-11-a default network subnet 172.31.101.0/24, toolaah-postgres at 172.31.101.10
+PASS AT-NFR-15-a named volumes only, read-only config binds
+PASS AT-NFR-20-a images toolaah-*@sha256:<64 hex>
+PASS AT-NFR-21-a healthcheck per service
+PASS AT-NFR-20-a deploy/images/pin-check.sh
+PASS AT-NFR-8-a site.toml valid against site.schema.json
+PASS AT-NFR-8-a site.toml primary pc, sync_mode vps, secrets and urls
+PASS AT-NFR-8-a postgresql.conf durability settings
+PASS AT-NFR-8-a pg_hba.conf scram-sha-256, toolaah roles, 172.31.101.0/24 and 127.0.0.1/32 only
+PASS AT-NFR-8-a no standby name or synchronous_standby_names in compose.yaml or deploy/pg
+PASS restart_check_primary_ahead
+PASS restart_check_primary_equal
+PASS restart_check_primary_behind
+PASS restart_check_primary_behind_fence_off
+PASS restart_check_one_unreachable_one_behind
+PASS restart_check_promote_highest
+PASS restart_check_no_standby_reachable
+PASS restart_check_fence_stuck
+PASS restart_check_already_writable
+PASS restart_check_missing_primary
+PASS restart_check_primary_unreachable
+PASS restart_check_lsn_a0_vs_9f
+PASS restart_check_lsn_1_0_vs_0_ffffffff
+PASS restart_check_lsn_digit_count
+SKIP AT-NFR-8-a role: no superuser URL given
+exit 0
+
+# (b) throwaway git-archive copy: sed -i 's/"127.0.0.1:5432:5432"/"0.0.0.0:5432:5432"/' "$T/deploy/compose.yaml"
+$ T=$(mktemp -d); git archive HEAD | tar -x -C "$T"; cp evidence/U2.14/check.sh "$T/evidence/U2.14/"; sed -i 's/"127.0.0.1:5432:5432"/"0.0.0.0:5432:5432"/' "$T/deploy/compose.yaml"; bash "$T/evidence/U2.14/check.sh" | grep -E '^FAIL|^  '; echo "exit ${PIPESTATUS[0]}"; rm -rf "$T"
+FAIL AT-NFR-11-a published ports on 127.0.0.1: postgres 5432, core http.port, nothing else: toolaah-postgres: ports [('0.0.0.0', 5432, '5432')]
+exit 1
+
+# (b2) throwaway git-archive copy: sed -i 's/"127.0.0.1:8080:8080"/"8080:8080"/' "$T/deploy/compose.yaml"
+$ T=$(mktemp -d); git archive HEAD | tar -x -C "$T"; cp evidence/U2.14/check.sh "$T/evidence/U2.14/"; sed -i 's/"127.0.0.1:8080:8080"/"8080:8080"/' "$T/deploy/compose.yaml"; bash "$T/evidence/U2.14/check.sh" | grep -E '^FAIL|^  '; echo "exit ${PIPESTATUS[0]}"; rm -rf "$T"
+FAIL AT-NFR-11-a published ports on 127.0.0.1: postgres 5432, core http.port, nothing else: toolaah-core: ports [(None, 8080, '8080')]
+exit 1
+
+# (c) throwaway git-archive copy: sed -i "s/^listen_addresses = .*/listen_addresses = '*'/" "$T/deploy/pg/postgresql.conf"
+$ T=$(mktemp -d); git archive HEAD | tar -x -C "$T"; cp evidence/U2.14/check.sh "$T/evidence/U2.14/"; sed -i "s/^listen_addresses = .*/listen_addresses = '*'/" "$T/deploy/pg/postgresql.conf"; bash "$T/evidence/U2.14/check.sh" | grep -E '^FAIL|^  '; echo "exit ${PIPESTATUS[0]}"; rm -rf "$T"
+FAIL AT-NFR-8-a postgresql.conf durability settings: listen_addresses = '*'
+exit 1
+
+# (d) throwaway git-archive copy: echo 'host all toolaah_app 10.0.0.0/8 scram-sha-256' >> "$T/deploy/pg/pg_hba.conf"
+$ T=$(mktemp -d); git archive HEAD | tar -x -C "$T"; cp evidence/U2.14/check.sh "$T/evidence/U2.14/"; echo 'host all toolaah_app 10.0.0.0/8 scram-sha-256' >> "$T/deploy/pg/pg_hba.conf"; bash "$T/evidence/U2.14/check.sh" | grep -E '^FAIL|^  '; echo "exit ${PIPESTATUS[0]}"; rm -rf "$T"
+FAIL AT-NFR-8-a pg_hba.conf scram-sha-256, toolaah roles, 172.31.101.0/24 and 127.0.0.1/32 only: range 10.0.0.0/8
+exit 1
+
+# (d2) throwaway git-archive copy: sed -i 's#172.31.101.0/24#172.31.101.0/25#' "$T/deploy/pg/pg_hba.conf"
+$ T=$(mktemp -d); git archive HEAD | tar -x -C "$T"; cp evidence/U2.14/check.sh "$T/evidence/U2.14/"; sed -i 's#172.31.101.0/24#172.31.101.0/25#' "$T/deploy/pg/pg_hba.conf"; bash "$T/evidence/U2.14/check.sh" | grep -E '^FAIL|^  '; echo "exit ${PIPESTATUS[0]}"; rm -rf "$T"
+FAIL AT-NFR-8-a pg_hba.conf scram-sha-256, toolaah roles, 172.31.101.0/24 and 127.0.0.1/32 only: range 172.31.101.0/25; range 172.31.101.0/25
+exit 1
+
+# (e) throwaway git-archive copy: sed -i '/ipv4_address: 172.31.101.10/d' "$T/deploy/compose.yaml"
+$ T=$(mktemp -d); git archive HEAD | tar -x -C "$T"; cp evidence/U2.14/check.sh "$T/evidence/U2.14/"; sed -i '/ipv4_address: 172.31.101.10/d' "$T/deploy/compose.yaml"; bash "$T/evidence/U2.14/check.sh" | grep -E '^FAIL|^  '; echo "exit ${PIPESTATUS[0]}"; rm -rf "$T"
+FAIL AT-NFR-11-a default network subnet 172.31.101.0/24, toolaah-postgres at 172.31.101.10: toolaah-postgres ipv4_address None
+exit 1
+

@@ -1,0 +1,107 @@
+timestamp: 2026-12-05T17:40:56Z
+commit: a2c498f656f168c1625dd8c8ba6788010c4ef2e0 (factory/286-cr-059-host-reachable)
+base: origin/main 945529c
+os: Microsoft Windows NT 10.0.26300.0 / PowerShell 5.1.26100.10068
+
+PS> where.exe cargo
+INFO: Could not find files for the given pattern(s).
+
+WINDOWS-GAP: the Windows host has no Rust toolchain (where.exe cargo finds nothing). WSL2 counts as the Windows host, so the cargo runs below are in the WSL2 distro (6.6.87.2-microsoft-standard-WSL2); the qwen.ps1 runs are real Windows PowerShell runs on the Windows host.
+
+# Port 18091 before the runs (nothing listening expected)
+$ ss -ltn 'sport = :18091'
+State Recv-Q Send-Q Local Address:Port Peer Address:PortProcess
+
+# AC2 unit tests
+$ cargo test -p toolaah-ai-adapter --lib --locked local::config
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.32s
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/575/debug/build/toolaah-ai-adapter/8d1c3730f9032264/out/toolaah_ai_adapter-8d1c3730f9032264)
+
+running 13 tests
+test local::config::tests::error_names_the_key ... ok
+test local::config::tests::localhost_is_refused ... ok
+test local::config::tests::https_is_refused ... ok
+test local::config::tests::missing_or_empty_model_is_refused ... ok
+test local::config::tests::port_must_be_explicit_and_in_range ... ok
+test local::config::tests::userinfo_is_refused ... ok
+test local::config::tests::missing_url_is_refused ... ok
+test local::config::tests::missing_local_table_is_refused ... ok
+test local::config::tests::real_ops_qwen_toml_parses_to_loopback ... ok
+test local::config::tests::not_toml_is_refused ... ok
+test local::config::tests::path_other_than_root_is_refused ... ok
+test local::config::tests::valid_file_gives_loopback_addr_and_model ... ok
+test local::config::tests::non_loopback_hosts_are_refused ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.02s
+
+exit_code: 0
+
+# AC3 live test is ignored by default
+$ cargo test -p toolaah-ai-adapter --lib --locked local::live
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.39s
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/575/debug/build/toolaah-ai-adapter/8d1c3730f9032264/out/toolaah_ai_adapter-8d1c3730f9032264)
+
+running 1 test
+test local::live::live_qwen_completion_within_cap ... ignored, needs the native Qwen server from ops/qwen (run via qwen.sh/qwen.ps1 check)
+
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 13 filtered out; finished in 0.00s
+
+exit_code: 0
+
+# AC3 live test with --ignored and no server on 127.0.0.1:18091 (must fail)
+$ cargo test -p toolaah-ai-adapter --lib --locked local::live -- --ignored
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.52s
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/575/debug/build/toolaah-ai-adapter/8d1c3730f9032264/out/toolaah_ai_adapter-8d1c3730f9032264)
+
+running 1 test
+test local::live::live_qwen_completion_within_cap ... FAILED
+
+failures:
+
+---- local::live::live_qwen_completion_within_cap stdout ----
+
+thread 'local::live::live_qwen_completion_within_cap' (3826694) panicked at /home/dipen/toolaah-wt/286-cr-059-host-reachable/toolaah-ai-adapter/src/local/live.rs:42:9:
+local step failed: Failed(Error) after 0 ms
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    local::live::live_qwen_completion_within_cap
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 13 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `-p toolaah-ai-adapter --lib`
+exit_code: 101
+
+# AC5 missing files -> BLOCKED, exit 3, no process
+PS> powershell -ExecutionPolicy Bypass -File ops\qwen\qwen.ps1 check -bin C:\nonexistent\llama-server.exe -model C:\nonexistent\q.gguf -log $env:TEMP\q.log
+qwen_native_check: BLOCKED llama-server binary C:\nonexistent\llama-server.exe and model file C:\nonexistent\q.gguf not found
+exit_code: 3
+PS> tasklist /FI "IMAGENAME eq llama-server.exe"
+INFO: No tasks are running which match the specified criteria.
+
+# AC8 stop with no pid file
+PS> powershell -ExecutionPolicy Bypass -File ops\qwen\qwen.ps1 stop
+qwen_stop: PASS not running (no pid file)
+exit_code: 0
+
+# health with no server
+PS> powershell -ExecutionPolicy Bypass -File ops\qwen\qwen.ps1 health
+qwen_health: FAIL http://127.0.0.1:18091/health no connection
+exit_code: 1
+
+# Full check with the default user paths (the real result on this host)
+PS> Test-Path $env:LOCALAPPDATA\toolaah\qwen
+False
+
+PS> powershell -ExecutionPolicy Bypass -File ops\qwen\qwen.ps1 check -log $env:TEMP\cr059-check.log
+qwen_native_check: BLOCKED llama-server binary C:\Users\dipen\AppData\Local\toolaah\qwen\bin\llama-server.exe and model file C:\Users\dipen\AppData\Local\toolaah\qwen\models\qwen3.5-4b-q4_k_m.gguf not found
+exit_code: 3
+
+# check log ($env:TEMP\cr059-check.log)
+date: 2026-12-05T17:41:13Z
+os: Microsoft Windows NT 10.0.26300.0 / PowerShell 5.1.26100.10068
+commit: unknown
+url: http://127.0.0.1:18091  bin: C:\Users\dipen\AppData\Local\toolaah\qwen\bin\llama-server.exe  model: C:\Users\dipen\AppData\Local\toolaah\qwen\models\qwen3.5-4b-q4_k_m.gguf  load_timeout_s: 180
+GET http://127.0.0.1:18091/health -> no connection
+qwen_native_check: BLOCKED llama-server binary C:\Users\dipen\AppData\Local\toolaah\qwen\bin\llama-server.exe and model file C:\Users\dipen\AppData\Local\toolaah\qwen\models\qwen3.5-4b-q4_k_m.gguf not found

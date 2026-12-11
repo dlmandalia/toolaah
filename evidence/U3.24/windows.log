@@ -1,0 +1,200 @@
+# U3.24 Windows evidence. Fresh Windows git clone (core.autocrlf=true, CRLF files) of the branch at 83e8385 in
+# %LOCALAPPDATA%\Temp\u324-win\toolaah, driven by a PowerShell 5.1 script (win-ev.ps1) that prints each command and its exit code.
+# Earlier attempts on this host, not counted: (1) the first cargo.cmd shim used 'wsl.exe --', which dropped the
+# backslashes of the C:\ --out path (fixed: 'wsl.exe -e'); (2) run.ps1 at 537313a stopped under PS 5.1 when cargo's
+# stderr was redirected with ErrorActionPreference=Stop (fixed in 83e8385: native calls run with Continue).
+
+date: 2026-12-04T16:38:55Z
+os: Microsoft Windows NT 10.0.26300.0
+shell: Windows PowerShell 5.1.26100.10068 (pwsh is not installed on this host)
+git: git version 2.54.0.windows.1, checkout 83e8385, core.autocrlf=true
+python: Python 3.15.2 (native Windows, C:\Users\dipen\AppData\Local\Microsoft\WindowsApps\python.exe)
+
+PS> where.exe cargo (before the shim)
+INFO: Could not find files for the given pattern(s).
+exit=1
+
+WINDOWS-GAP: no Rust toolchain on the Windows host (as in evidence/U1.10 windows.log). For the cargo steps a
+cargo.cmd shim on PATH (C:\Users\dipen\AppData\Local\Temp\u324-shim) forwards to cargo in WSL Ubuntu against this CRLF Windows checkout, with
+C:\ path arguments translated by wslpath. run.ps1, latency_gate.py and the unit tests run natively on Windows.
+
+PS> git ls-files --eol ops/bench/settle crates/toolaah-notes/benches
+i/lf    w/crlf  attr/                 	crates/toolaah-notes/benches/settle.rs
+i/lf    w/crlf  attr/                 	ops/bench/settle/README.md
+i/lf    w/crlf  attr/                 	ops/bench/settle/latency_gate.py
+i/lf    w/crlf  attr/                 	ops/bench/settle/run.ps1
+i/lf    w/crlf  attr/                 	ops/bench/settle/run.sh
+i/lf    w/crlf  attr/                 	ops/bench/settle/test_latency_gate.py
+exit=0
+
+PS> python -m unittest -v ops\bench\settle\test_latency_gate.py
+test_all_pass_writes_gate_txt (ops.bench.settle.test_latency_gate.GateTest.test_all_pass_writes_gate_txt) ... ok
+test_fail_outage_line_fails (ops.bench.settle.test_latency_gate.GateTest.test_fail_outage_line_fails) ... ok
+test_head_hold_boundary (ops.bench.settle.test_latency_gate.GateTest.test_head_hold_boundary) ... ok
+test_indicative_below_1000 (ops.bench.settle.test_latency_gate.GateTest.test_indicative_below_1000) ... ok
+test_missing_file_exits_2 (ops.bench.settle.test_latency_gate.GateTest.test_missing_file_exits_2) ... ok
+test_missing_rev32_fails (ops.bench.settle.test_latency_gate.GateTest.test_missing_rev32_fails) ... ok
+test_nearest_rank (ops.bench.settle.test_latency_gate.GateTest.test_nearest_rank) ... ok
+test_nine_reps_fails (ops.bench.settle.test_latency_gate.GateTest.test_nine_reps_fails) ... ok
+test_series_hold_boundary (ops.bench.settle.test_latency_gate.GateTest.test_series_hold_boundary) ... ok
+test_three_rts_fails (ops.bench.settle.test_latency_gate.GateTest.test_three_rts_fails) ... ok
+test_txn_boundary (ops.bench.settle.test_latency_gate.GateTest.test_txn_boundary) ... ok
+test_ui_save_boundary (ops.bench.settle.test_latency_gate.GateTest.test_ui_save_boundary) ... ok
+test_under_head_boundary (ops.bench.settle.test_latency_gate.GateTest.test_under_head_boundary) ... ok
+test_usage_exits_2 (ops.bench.settle.test_latency_gate.GateTest.test_usage_exits_2) ... ok
+System.Management.Automation.RemoteException
+----------------------------------------------------------------------
+Ran 14 tests in 1.595s
+System.Management.Automation.RemoteException
+OK
+exit=0
+
+PS> cargo test -p toolaah-notes --features bench --bench settle --locked
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 9.62s
+     Running benches/settle.rs (/home/dipen/.cargo-target/211/debug/build/toolaah-notes/c4a34ea6877743bf/out/settle-c4a34ea6877743bf)
+test AT-FR-126-a ... ok
+test settle_bench_gate_scripts_exist ... ok
+test settle_bench_records_fields ... ok
+
+self-test: 3 passed; 0 failed
+exit=0
+
+PS> cargo check --workspace --locked
+warning: unused dependency `tokio`
+  --> crates/toolaah-alloc/Cargo.toml:12:1
+12 | tokio = { workspace = true }
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `tokio`
+warning: unused dependency `toolaah-alloc`
+  --> crates/toolaah-core-bin/Cargo.toml:30:1
+30 | toolaah-alloc = { workspace = true }
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `toolaah-alloc`
+warning: unused dependency `toolaah-delivery`
+  --> crates/toolaah-core-bin/Cargo.toml:36:1
+36 | toolaah-delivery = { workspace = true }
+help: consider removing the dependency on `toolaah-delivery`
+warning: unused dependency `toolaah-do`
+  --> crates/toolaah-core-bin/Cargo.toml:32:1
+32 | toolaah-do = { workspace = true }
+help: consider removing the dependency on `toolaah-do`
+warning: unused dependency `toolaah-docs`
+  --> crates/toolaah-core-bin/Cargo.toml:33:1
+33 | toolaah-docs = { workspace = true }
+help: consider removing the dependency on `toolaah-docs`
+warning: unused dependency `toolaah-excess`
+  --> crates/toolaah-core-bin/Cargo.toml:31:1
+31 | toolaah-excess = { workspace = true }
+help: consider removing the dependency on `toolaah-excess`
+warning: unused dependency `toolaah-pricing`
+  --> crates/toolaah-core-bin/Cargo.toml:26:1
+26 | toolaah-pricing = { workspace = true }
+help: consider removing the dependency on `toolaah-pricing`
+warning: unused dependency `toolaah-settings`
+  --> crates/toolaah-core-bin/Cargo.toml:38:1
+38 | toolaah-settings = { workspace = true }
+help: consider removing the dependency on `toolaah-settings`
+warning: unused dependency `toolaah-stock`
+  --> crates/toolaah-core-bin/Cargo.toml:28:1
+28 | toolaah-stock = { workspace = true }
+help: consider removing the dependency on `toolaah-stock`
+warning: unused dependency `toolaah-trade`
+  --> crates/toolaah-core-bin/Cargo.toml:24:1
+24 | toolaah-trade = { workspace = true }
+help: consider removing the dependency on `toolaah-trade`
+warning: `toolaah-core-bin` (manifest) generated 9 warnings
+warning: unused dependency `arrayvec`
+  --> crates/toolaah-excess/Cargo.toml:11:1
+11 | arrayvec = { workspace = true }
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `arrayvec`
+warning: unused dependency `tokio`
+  --> crates/toolaah-idem/Cargo.toml:12:1
+12 | tokio = { workspace = true }
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `tokio`
+warning: unused dependency `arrayvec`
+  --> crates/toolaah-pricing/Cargo.toml:10:1
+10 | arrayvec = { workspace = true }
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `arrayvec`
+warning: unused dependency `bumpalo`
+  --> crates/toolaah-trade/Cargo.toml:11:1
+11 | bumpalo = { workspace = true }
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `bumpalo`
+warning: unused dependency `arrayvec`
+  --> crates/toolaah-wa-parse/Cargo.toml:10:1
+10 | arrayvec = { workspace = true }
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `arrayvec`
+warning: unused dependency `bumpalo`
+  --> crates/toolaah-wa-parse/Cargo.toml:11:1
+11 | bumpalo = { workspace = true }
+help: consider removing the dependency on `bumpalo`
+warning: `toolaah-wa-parse` (manifest) generated 2 warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 14.92s
+exit=0
+
+PS> Get-Content cargo.cmd (the shim)
+@echo off
+wsl.exe -d Ubuntu -e bash /mnt/c/Users/dipen/AppData/Local/Temp/u324-shim/cargo-wsl.sh %*
+exit /b %ERRORLEVEL%
+exit=0
+
+PS> .\ops\bench\settle\run.ps1 --reps 10 --txns-per-rep 20
+    Finished `bench` profile [optimized] target(s) in 9.95s
+     Running benches/settle.rs (/home/dipen/.cargo-target/211/release/build/toolaah-notes/5d4b53882db5b25d/out/settle-5d4b53882db5b25d)
+settle bench: wrote /mnt/c/Users/dipen/AppData/Local/Temp/u324-win/toolaah/evidence/U3.24/run-windows
+U3.24 settle latency gate: C:\Users\dipen\AppData\Local\Temp\u324-win\toolaah\evidence\U3.24\run-windows
+
+stats (ms, nearest-rank):
+under_head_ms:
+  rev32: n=200 p50=0.395 p95=0.437 p99=0.591 (indicative)
+  single: n=200 p50=0.395 p95=0.442 p99=0.477 (indicative)
+  all: n=400 p50=0.395 p95=0.441 p99=0.535 (indicative)
+head_hold_ms:
+  rev32: n=200 p50=9.767 p95=27.077 p99=41.643 (indicative)
+  single: n=200 p50=9.392 p95=30.883 p99=36.509 (indicative)
+  all: n=400 p50=9.454 p95=29.188 p99=40.403 (indicative)
+txn_ms:
+  rev32: n=200 p50=13.444 p95=30.803 p99=45.341 (indicative)
+  single: n=200 p50=12.797 p95=34.114 p99=39.897 (indicative)
+  all: n=400 p50=13.233 p95=32.517 p99=44.209 (indicative)
+series_hold_ms:
+  rev32: n=200 p50=11.477 p95=28.854 p99=43.383 (indicative)
+  single: n=200 p50=11.179 p95=32.627 p99=38.314 (indicative)
+  all: n=400 p50=11.246 p95=30.924 p99=42.238 (indicative)
+ui_save (F17 burst):
+  burst: n=200 p50=108.917 p95=214.423 p99=228.419 (indicative)
+  reallot: n=10 p50=224.850 p95=253.296 p99=253.296 (indicative)
+  settle: n=20 p50=248.857 p95=280.207 p99=285.752 (indicative)
+
+gates:
+PASS under_head_ms rev32 p99 indicative 0.591 <= 5 (n=200)
+PASS under_head_ms single p99 indicative 0.477 <= 5 (n=200)
+PASS under_head_ms all p99 indicative 0.535 <= 5 (n=400)
+PASS head_hold_ms rev32 p99 indicative 41.643 <= 60 (n=200)
+PASS head_hold_ms single p99 indicative 36.509 <= 60 (n=200)
+PASS head_hold_ms all p99 indicative 40.403 <= 60 (n=400)
+PASS txn_ms rev32 p99 indicative 45.341 <= 150 (n=200)
+PASS txn_ms single p99 indicative 39.897 <= 150 (n=200)
+PASS txn_ms all p99 indicative 44.209 <= 150 (n=400)
+PASS series_hold_ms rev32 p99 indicative 43.383 <= 75 (n=200)
+PASS series_hold_ms single p99 indicative 38.314 <= 75 (n=200)
+PASS series_hold_ms all p99 indicative 42.238 <= 75 (n=400)
+PASS under_head_rts == 2 on every row (0 of 400 differ)
+PASS rev32 (32-reversal worst case) present n=200
+PASS ui_save burst p99 indicative 228.419 <= 500 (n=200)
+PASS reps 10 >= 10
+PASS outage: PASS begin_3001_zero_writes
+PASS outage: PASS commit_3006_persisted_retry
+PASS outage: PASS commit_3006_not_persisted_retry
+
+RESULT: PASS
+exit=0
+
+PS> python ops\bench\settle\latency_gate.py C:\nonexistent
+latency_gate: C:\nonexistent\settle.csv: No such file or directory
+exit=2
+

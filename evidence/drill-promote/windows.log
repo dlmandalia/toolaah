@@ -1,0 +1,93 @@
+date: 2026-12-10T21:57:38Z
+os: Microsoft Windows NT 10.0.26300.0
+shell: Windows PowerShell 5.1.26100.10068 (powershell.exe; pwsh 7 is not installed on this host, so the spec's pwsh -File commands run in Windows PowerShell)
+wsl: distro Ubuntu (Ubuntu 24.04.4 LTS)
+checkout: b6091998eee6b4f135c5372a63858a5d01b9d88e (factory/181-u3-10-promote-drill), worktree \\wsl.localhost\Ubuntu\home\dipen\toolaah-wt\181-u3-10-promote-drill
+# Windows host entry points. The promote drill itself runs on the VPS standby (see linux.log); it was not run (D-520, D-521).
+
+PS> powershell -File ops\promote.ps1 --help
+Usage: ops/promote.sh --config <promote.conf> --site-config <site.toml>
+       ops/promote.sh --help
+
+Manual failover, run on the standby host: fence the old primary, promote the
+standby, set role = "primary" in site.toml and bring core up. Asks for PROMOTE
+on stdin before changing anything.
+
+promote.conf keys (key=value; # comments; parsed, never sourced):
+  old_primary_host     required  old primary's tailnet host name
+  old_primary_pg_port  default 5432
+  fence_cmd            default "docker compose -p toolaah stop toolaah-postgres"
+  ssh_bin              default ssh
+  docker_bin           default docker
+  pg_isready_bin       default pg_isready
+  curl_bin             default curl
+  compose_file         required  compose file on this host
+  compose_project      default toolaah
+  pg_service           default toolaah-postgres
+  pg_data_dir          default /var/lib/postgresql/data
+  core_service         default toolaah-core
+  core_profile         default primary
+  readyz_url           required  e.g. http://127.0.0.1:8080/readyz
+  recovery_timeout_s   default 120
+  ready_timeout_s      default 300
+  poll_interval_s      default 5
+
+Exit codes: 0 OK, 2 USAGE, 3 CONFIG_INVALID, 4 OPERATOR_DECLINED,
+10 FENCE_NOT_CONFIRMED, 20 PROMOTE_FAILED, 21 STILL_IN_RECOVERY,
+30 SITE_CONFIG_WRITE_FAILED, 31 CORE_UP_FAILED, 32 CORE_NOT_READY
+exit=0
+
+PS> 'no' | powershell -File ops\promote.ps1 --config /home/dipen/toolaah-wt/181-u3-10-promote-drill/evidence/drill-promote/promote.conf --site-config /home/dipen/toolaah-wt/181-u3-10-promote-drill/deploy/site/vps/site.toml
+promote: start 2026-12-10T21:57:40Z
+promote: plan
+  old primary host:          toolaah-pc (pg port 5432)
+  standby compose project:   toolaah (/mnt/c/toolaah/deploy/compose.yaml)
+  site.toml:                 /home/dipen/toolaah-wt/181-u3-10-promote-drill/deploy/site/vps/site.toml (role now "standby")
+  step 1 fence:    ssh toolaah-pc 'docker compose -p toolaah stop toolaah-postgres', then pg_isready must report not accepting
+  step 2 promote:  pg_ctl promote in toolaah-postgres, wait until out of recovery
+  step 3 switch:   set role = "primary" in site.toml, up toolaah-core, wait for http://127.0.0.1:8080/readyz
+Type PROMOTE to go ahead; anything else stops with no change.
+promote: no confirmation (end of input)
+promote: FAILED step=confirm code=4 reason=OPERATOR_DECLINED
+next: nothing was changed; re-run and type PROMOTE to go ahead
+exit=4
+expected: declined run, exit 4 OPERATOR_DECLINED, nothing changed (the piped line goes to the nested powershell, not to WSL, so the script sees end of input)
+
+PS> powershell -File ops\restart-check.ps1
+usage: restart-check.ps1 -Primary <conninfo> -Standby <name>=<conninfo>[,<name>=<conninfo>...]
+exit=2
+expected: usage line (no arguments)
+
+PS> powershell -File ops\restart-check.ps1 -Primary "host=127.0.0.1 port=5432 dbname=toolaah user=postgres" -Standby "vps=host=vps port=5432 dbname=toolaah user=postgres"
+& : The term 'psql' is not recognized as the name of a cmdlet, function, script file, or operable program. Check the 
+spelling of the name, or if a path was included, verify that the path is correct and try again.
+At \\wsl.localhost\Ubuntu\home\dipen\toolaah-wt\181-u3-10-promote-drill\ops\restart-check.ps1:56 char:62
++ ...    if ($Quiet) { $out = & psql @a 2>$null } else { $out = & psql @a }
++                                                                 ~~~~
+    + CategoryInfo          : ObjectNotFound: (psql:String) [], CommandNotFoundException
+    + FullyQualifiedErrorId : CommandNotFoundException
+ 
+restart-check: primary returned no WAL LSN: []
+exit=2
+
+PS> wsl -d Ubuntu -- bash -lc "cd /home/dipen/toolaah-wt/181-u3-10-promote-drill; bash ops/promote/test.sh"
+PASS AT-NFR-10-a
+PASS promote_implements_port_against_mock
+PASS promote_errors_typed_zero_writes
+PASS promote_rerun_skips_done_steps
+PASS promote_reads_no_env_and_never_sources_config
+exit=0
+
+# Evidence check, run in WSL from the Windows host.
+PS> wsl -d Ubuntu -- bash -lc "cd /home/dipen/toolaah-wt/181-u3-10-promote-drill; python3 evidence/drill-promote/check_summary.py evidence/drill-promote"
+FAIL summary_keys_exact: empty key image_digests
+PASS unit_is_U3.10
+PASS commit_is_full_sha
+FAIL image_digests_sha256: image_digests is empty or not a list
+PASS pass_is_bool
+FAIL numbers_required: rto_total_s is None; rto_fence_s is None; rto_promote_s is None; rto_switch_s is None; acked_txns_written is None; acked_txns_lost is None; restart_primary_wal_end_lsn is None (want X/Y); restart_standby_flush_lsn is None (want X/Y); restart_writes_refused_before_lsn_ok is None
+PASS logs_present
+PASS pass_true_meets_gates
+FAIL U3_10_evidence_summary_json_complete
+exit=1
+expected: blocked route, pass false; the check must FAIL on the null numbers and empty image_digests (defects/D-520.md, D-521.md)

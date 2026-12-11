@@ -1,0 +1,64 @@
+command: cargo test -p toolaah-docs --test invoice -- invoice_extra_billed
+timestamp: 2026-12-03T20:44:59+00:00
+os: Microsoft Windows NT 10.0.26300.0 (Windows PowerShell 5.1.26100.10068); no Windows-native cargo on this host, so cargo runs in WSL2 launched from the Windows host (powershell.exe -> wsl.exe)
+commit: e2e18e2
+note: same uncommitted U2.52 scaffold as linux.log (see defects.md).
+--- run 1: lock_order.txt as on main
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.14s
+     Running tests/invoice/main.rs (/home/dipen/.cargo-target/413/debug/build/toolaah-docs/7e0f7d935e67add9/out/invoice-7e0f7d935e67add9)
+
+running 14 tests
+test extra_billed_event_hook::invoice_extra_billed_m3_path_ui_arm ... ok
+test extra_billed_event_hook::invoice_extra_billed_lock_order ... FAILED
+test extra_billed_event_hook::invoice_extra_billed_render_fixture ... ok
+test extra_billed_event_hook::invoice_extra_billed_m3_path_wa_arm ... ok
+test extra_billed_event_hook::invoice_extra_billed_render_format_rate_inr ... ok
+test extra_billed_event_hook::invoice_extra_billed_render_malformed_is_err ... ok
+test extra_billed_event_hook::invoice_extra_billed_render_max_seq_wins ... ok
+test extra_billed_event_hook::invoice_extra_billed_render_other_kind_or_empty_is_none ... ok
+test extra_billed_event_hook::invoice_extra_billed_rollback_after_success ... ok
+test extra_billed_event_hook::invoice_extra_billed_rollback_on_store_error ... ok
+test extra_billed_event_hook::invoice_extra_billed_same_txn ... ok
+test extra_billed_event_hook::invoice_extra_billed_share_lock_checked_before_trade_mismatch ... ok
+test extra_billed_event_hook::invoice_extra_billed_share_lock_refused ... ok
+test extra_billed_event_hook::invoice_extra_billed_trade_mismatch_refused ... ok
+
+failures:
+
+---- extra_billed_event_hook::invoice_extra_billed_lock_order stdout ----
+
+thread 'extra_billed_event_hook::invoice_extra_billed_lock_order' (2371936) panicked at crates/toolaah-docs/tests/invoice/extra_billed_event_hook.rs:446:17:
+lock_order.txt has no slot `invoice` (M3 WA arm); see evidence/CR-037/defects.md
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    extra_billed_event_hook::invoice_extra_billed_lock_order
+
+test result: FAILED. 13 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p toolaah-docs --test invoice`
+exit_code: 101
+--- run 2: lock_order.txt with 'invoice' inserted after doc_version locally (U2.50 22-slot order), reverted after the run
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.11s
+     Running tests/invoice/main.rs (/home/dipen/.cargo-target/413/debug/build/toolaah-docs/7e0f7d935e67add9/out/invoice-7e0f7d935e67add9)
+
+running 14 tests
+test extra_billed_event_hook::invoice_extra_billed_render_fixture ... ok
+test extra_billed_event_hook::invoice_extra_billed_m3_path_ui_arm ... ok
+test extra_billed_event_hook::invoice_extra_billed_m3_path_wa_arm ... ok
+test extra_billed_event_hook::invoice_extra_billed_render_format_rate_inr ... ok
+test extra_billed_event_hook::invoice_extra_billed_lock_order ... ok
+test extra_billed_event_hook::invoice_extra_billed_render_malformed_is_err ... ok
+test extra_billed_event_hook::invoice_extra_billed_render_max_seq_wins ... ok
+test extra_billed_event_hook::invoice_extra_billed_render_other_kind_or_empty_is_none ... ok
+test extra_billed_event_hook::invoice_extra_billed_rollback_after_success ... ok
+test extra_billed_event_hook::invoice_extra_billed_rollback_on_store_error ... ok
+test extra_billed_event_hook::invoice_extra_billed_same_txn ... ok
+test extra_billed_event_hook::invoice_extra_billed_share_lock_checked_before_trade_mismatch ... ok
+test extra_billed_event_hook::invoice_extra_billed_share_lock_refused ... ok
+test extra_billed_event_hook::invoice_extra_billed_trade_mismatch_refused ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+exit_code: 0

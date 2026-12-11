@@ -1,0 +1,182 @@
+command: cargo test -p toolaah-docs --test invoice
+note: red run, CR-064 tests written before src/invoice changes (net_line.rs, sql/plan/error/hook additions)
+timestamp: 2026-12-06T00:15:22+00:00
+commit: a8ba6dd
+---
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling libc v0.2.191
+   Compiling cfg-if v1.0.5
+   Compiling typenum v1.20.1
+   Compiling predicates-core v1.0.10
+   Compiling smallvec v1.16.6
+   Compiling mockall_derive v0.15.0
+   Compiling hybrid-array v0.4.15
+   Compiling parking_lot_core v0.9.12
+   Compiling syn v3.0.10
+   Compiling syn v2.0.119
+   Compiling futures-core v0.3.34
+   Compiling termtree v0.5.1
+   Compiling anstyle v1.0.14
+   Compiling mockall v0.15.0
+   Compiling predicates v3.1.4
+   Compiling predicates-tree v1.0.13
+   Compiling fragile v2.1.0
+   Compiling block-buffer v0.12.1
+   Compiling crypto-common v0.2.2
+   Compiling const-oid v0.10.3
+   Compiling scopeguard v1.2.0
+   Compiling downcast v0.11.0
+   Compiling lock_api v0.4.14
+   Compiling errno v0.3.15
+   Compiling digest v0.11.3
+   Compiling toolaah-clock v0.1.0 (/home/dipen/toolaah-wt/292-cr-064-m14-rework/contracts/clock)
+   Compiling toolaah-docs v0.1.0 (/home/dipen/toolaah-wt/292-cr-064-m14-rework/crates/toolaah-docs)
+   Compiling toolaah-types v0.1.0 (/home/dipen/toolaah-wt/292-cr-064-m14-rework/contracts/types)
+   Compiling cpufeatures v0.3.1
+   Compiling sha2 v0.11.2
+   Compiling signal-hook-registry v1.4.8
+   Compiling parking_lot v0.12.5
+   Compiling socket2 v0.6.5
+   Compiling mio v1.2.5
+   Compiling bytes v1.12.2
+   Compiling async-trait v0.1.92
+   Compiling tokio-macros v2.7.2
+   Compiling pin-project-lite v0.2.18
+   Compiling tokio v1.54.1
+   Compiling toolaah-ports v0.1.0 (/home/dipen/toolaah-wt/292-cr-064-m14-rework/contracts/ports)
+error[E0432]: unresolved imports `toolaah_docs::invoice::LineAmount`, `toolaah_docs::invoice::M3_MEMBER_UI_PATH`, `toolaah_docs::invoice::M3_MEMBER_WA_PATH`, `toolaah_docs::invoice::NetMembership`, `toolaah_docs::invoice::NewInvoiceLine`, `toolaah_docs::invoice::append_extra_billed_unless_new_member`, `toolaah_docs::invoice::fr55_extra_qty_e4`, `toolaah_docs::invoice::write_invoice_line`
+  --> crates/toolaah-docs/tests/invoice/extra_billed_event_hook.rs:17:25
+   |
+17 |     InvoiceLineWritten, LineAmount, M3_MEMBER_UI_PATH, M3_MEMBER_WA_PATH, M3_UI_PATH, M3_WA_PATH,
+   |                         ^^^^^^^^^^  ^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^ no `M3_MEMBER_WA_PATH` in `invoice`
+   |                         |           |
+   |                         |           no `M3_MEMBER_UI_PATH` in `invoice`
+   |                         no `LineAmount` in `invoice`
+18 |     NetMembership, NewInvoiceLine, SettlementEventView, SettlementKind, StepMode, TradeLock,
+   |     ^^^^^^^^^^^^^  ^^^^^^^^^^^^^^ no `NewInvoiceLine` in `invoice`
+   |     |
+   |     no `NetMembership` in `invoice`
+19 |     append_extra_billed, append_extra_billed_unless_new_member, format_rate_inr,
+   |                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ no `append_extra_billed_unless_new_member` in `invoice`
+20 |     fr55_extra_qty_e4, render_latest_extra_billed, write_invoice_line,
+   |     ^^^^^^^^^^^^^^^^^                              ^^^^^^^^^^^^^^^^^^ no `write_invoice_line` in `invoice`
+   |     |
+   |     no `fr55_extra_qty_e4` in `invoice`
+
+error[E0432]: unresolved import `toolaah_docs::invoice::NET_LINE_PLAN`
+  --> crates/toolaah-docs/tests/invoice/lint.rs:25:5
+   |
+25 |     NET_LINE_PLAN, PLANS, TxnPlan, sql,
+   |     ^^^^^^^^^^^^^ no `NET_LINE_PLAN` in `invoice`
+
+error[E0432]: unresolved imports `toolaah_docs::invoice::InvoiceLineInsert`, `toolaah_docs::invoice::LineAmount`, `toolaah_docs::invoice::NewInvoiceLine`, `toolaah_docs::invoice::net_extra_amount_paise`, `toolaah_docs::invoice::write_invoice_line`
+ --> crates/toolaah-docs/tests/invoice/net_line.rs:5:19
+  |
+5 |     InvoiceError, InvoiceLineInsert, LineAmount, NewInvoiceLine, net_extra_amount_paise,
+  |                   ^^^^^^^^^^^^^^^^^  ^^^^^^^^^^  ^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^ no `net_extra_amount_paise` in `invoice`
+  |                   |                  |           |
+  |                   |                  |           no `NewInvoiceLine` in `invoice`
+  |                   |                  no `LineAmount` in `invoice`
+  |                   no `InvoiceLineInsert` in `invoice`
+6 |     write_invoice_line,
+  |     ^^^^^^^^^^^^^^^^^^ no `write_invoice_line` in `invoice`
+
+error[E0432]: unresolved imports `toolaah_docs::invoice::InvoiceLineInsert`, `toolaah_docs::invoice::InvoiceLineStore`
+  --> crates/toolaah-docs/tests/invoice/support.rs:16:5
+   |
+16 |     InvoiceLineInsert, InvoiceLineStore, InvoiceRow, InvoiceStatus, InvoiceStore, LksNotice,
+   |     ^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^ no `InvoiceLineStore` in `invoice`
+   |     |
+   |     no `InvoiceLineInsert` in `invoice`
+   |
+help: a similar name exists in the module
+   |
+16 -     InvoiceLineInsert, InvoiceLineStore, InvoiceRow, InvoiceStatus, InvoiceStore, LksNotice,
+16 +     InvoiceLineInsert, InvoiceStore, InvoiceRow, InvoiceStatus, InvoiceStore, LksNotice,
+   |
+
+error[E0425]: cannot find value `INVOICE_LOCK_CURRENT_BY_ROOT` in module `sql`
+   --> crates/toolaah-docs/tests/invoice/lint.rs:489:20
+    |
+489 |         &vec![sql::INVOICE_LOCK_CURRENT_BY_ROOT, sql::INVOICE_LINE_INSERT]
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ not found in `sql`
+
+error[E0425]: cannot find value `INVOICE_LINE_INSERT` in module `sql`
+   --> crates/toolaah-docs/tests/invoice/lint.rs:489:55
+    |
+489 |         &vec![sql::INVOICE_LOCK_CURRENT_BY_ROOT, sql::INVOICE_LINE_INSERT]
+    |                                                       ^^^^^^^^^^^^^^^^^^^ not found in `sql`
+    |
+note: similarly named constant `INVOICE_INSERT` defined here
+   --> /home/dipen/toolaah-wt/292-cr-064-m14-rework/crates/toolaah-docs/src/invoice/sql.rs:17:1
+    |
+ 17 | pub const INVOICE_INSERT: &str = "INSERT INTO invoice (issuer_id, invoice_no, fy, status, is_current, party_id, booking_id, do_id, ...
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: a constant with a similar name exists
+    |
+489 -         &vec![sql::INVOICE_LOCK_CURRENT_BY_ROOT, sql::INVOICE_LINE_INSERT]
+489 +         &vec![sql::INVOICE_LOCK_CURRENT_BY_ROOT, sql::INVOICE_INSERT]
+    |
+
+error[E0425]: cannot find value `INVOICE_LOCK_CURRENT_BY_ROOT` in module `sql`
+   --> crates/toolaah-docs/tests/invoice/lint.rs:508:14
+    |
+508 |         sql::INVOICE_LOCK_CURRENT_BY_ROOT,
+    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ not found in `sql`
+
+error[E0425]: cannot find value `INVOICE_LINE_INSERT` in module `sql`
+   --> crates/toolaah-docs/tests/invoice/lint.rs:510:14
+    |
+510 |         sql::INVOICE_LINE_INSERT,
+    |              ^^^^^^^^^^^^^^^^^^^ not found in `sql`
+    |
+note: similarly named constant `INVOICE_INSERT` defined here
+   --> /home/dipen/toolaah-wt/292-cr-064-m14-rework/crates/toolaah-docs/src/invoice/sql.rs:17:1
+    |
+ 17 | pub const INVOICE_INSERT: &str = "INSERT INTO invoice (issuer_id, invoice_no, fy, status, is_current, party_id, booking_id, do_id, ...
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: a constant with a similar name exists
+    |
+510 -         sql::INVOICE_LINE_INSERT,
+510 +         sql::INVOICE_INSERT,
+    |
+
+error[E0425]: cannot find value `INVOICE_LINE_INSERT` in module `toolaah_docs::invoice::sql`
+   --> crates/toolaah-docs/tests/invoice/net_line.rs:137:42
+    |
+137 |         vec![toolaah_docs::invoice::sql::INVOICE_LINE_INSERT]
+    |                                          ^^^^^^^^^^^^^^^^^^^ not found in `toolaah_docs::invoice::sql`
+    |
+note: similarly named constant `INVOICE_INSERT` defined here
+   --> /home/dipen/toolaah-wt/292-cr-064-m14-rework/crates/toolaah-docs/src/invoice/sql.rs:17:1
+    |
+ 17 | pub const INVOICE_INSERT: &str = "INSERT INTO invoice (issuer_id, invoice_no, fy, status, is_current, party_id, booking_id, do_id, ...
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: a constant with a similar name exists
+    |
+137 -         vec![toolaah_docs::invoice::sql::INVOICE_LINE_INSERT]
+137 +         vec![toolaah_docs::invoice::sql::INVOICE_INSERT]
+    |
+
+error[E0425]: cannot find value `INVOICE_LINE_INSERT` in module `sql`
+   --> crates/toolaah-docs/tests/invoice/support.rs:632:23
+    |
+632 |         self.run(sql::INVOICE_LINE_INSERT);
+    |                       ^^^^^^^^^^^^^^^^^^^ not found in `sql`
+    |
+note: similarly named constant `INVOICE_INSERT` defined here
+   --> /home/dipen/toolaah-wt/292-cr-064-m14-rework/crates/toolaah-docs/src/invoice/sql.rs:17:1
+    |
+ 17 | pub const INVOICE_INSERT: &str = "INSERT INTO invoice (issuer_id, invoice_no, fy, status, is_current, party_id, booking_id, do_id, ...
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: a constant with a similar name exists
+    |
+632 -         self.run(sql::INVOICE_LINE_INSERT);
+632 +         self.run(sql::INVOICE_INSERT);
+    |
+
+Some errors have detailed explanations: E0425, E0432.
+For more information about an error, try `rustc --explain E0425`.
+error: could not compile `toolaah-docs` (test "invoice") due to 10 previous errors

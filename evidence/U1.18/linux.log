@@ -1,0 +1,29 @@
+date: 2026-11-27T21:50:15Z
+uname -a: Linux prediator 6.6.87.2-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Thu Jun  5 18:30:46 UTC 2025 x86_64 x86_64 x86_64 GNU/Linux
+cargo --version: cargo 1.100.0 (3acc79c0c 2026-11-05)
+HEAD: 3483f8a (origin/main merged: ca6171d)
+
+# GREEN
+$ cargo nextest run -p toolaah-stock -E 'test(/receipt/)'
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 14.04s
+────────────
+ Nextest run ID 270712c2-fc3d-42a9-b113-e3e5759241b5 with nextest profile: default
+    Starting 5 tests across 2 binaries
+        PASS [   0.028s] (1/5) toolaah-stock::receipt receipt::at_fr_51_a
+        PASS [   0.030s] (2/5) toolaah-stock::receipt receipt::receipt_errors_typed_zero_writes
+        PASS [   0.037s] (3/5) toolaah-stock::receipt receipt::at_fr_15_a
+        PASS [   0.047s] (4/5) toolaah-stock::receipt receipt::receipt_implements_port_against_mock
+        PASS [   0.070s] (5/5) toolaah-stock::receipt receipt::at_fr_103_a
+────────────
+     Summary [   0.074s] 5 tests run: 5 passed, 0 skipped
+exit=0
+
+$ cargo clippy -p toolaah-stock --locked --all-targets -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 11.19s
+exit=0
+
+# unwrap/expect/panic deny is #![deny(...)] in src/receipt/mod.rs
+$ grep -rnE 'unwrap\(|expect\(|panic!|todo!|unimplemented!|unsafe' crates/toolaah-stock/src/receipt
+exit=1 (1 = no match)
+$ grep -rnE '\b(10|10000)\b' crates/toolaah-stock/src/receipt
+exit=1 (1 = no match)

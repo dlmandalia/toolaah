@@ -1,0 +1,73 @@
+date: 2026-12-06T19:10:49Z
+os: Microsoft Windows [Version 10.0.26300.10075]
+shell: Windows PowerShell 5.1.26100.10068 (powershell.exe; pwsh 7 is not installed on this host)
+wsl: distro Ubuntu (Ubuntu 24.04.4 LTS)
+checkout: 591b09c (factory/314-cr-077-u4-01a), worktree \\wsl.localhost\Ubuntu\home\dipen\toolaah-wt\314-cr-077-u4-01a
+# Throwaway compose projects toolaah-pkgtest-* on postgres:16 (sleep infinity) only; the toolaah project is not touched.
+
+PS> wsl -d Ubuntu -e bash -lc "cd /home/dipen/toolaah-wt/314-cr-077-u4-01a; bash ops/package/tests/test.sh"
+PASS install_ps1_dry_run_no_admin
+PASS install_sh_dry_run
+PASS preflight_port_conflict
+PASS backup_rollback_roundtrip
+PASS uninstall_keeps_data_volume
+PASS readme_steps_5_to_8
+PASS site_template_passes_check
+PASS secrets_owner_only_never_printed
+PASS refuses_unsafe_install_dir
+PASS leftover_check
+exit=0
+
+PS> wsl -d Ubuntu -e bash -c "ls /tmp | grep toolaah-pkgtest; docker volume ls | grep pkgtest; docker network ls | grep pkgtest"  (exit 1 = nothing left)
+exit=1
+
+PS> powershell -NoProfile -ExecutionPolicy Bypass -File \\wsl.localhost\Ubuntu\home\dipen\toolaah-wt\314-cr-077-u4-01a\packaging\scripts\install.ps1 --dry-run --install-dir /tmp/toolaah-xwin7128 --compose-file /tmp/u401a-r2-ev/compose.yaml --project toolaah-x
+install.sh: preflight passed (python3, docker, compose, project toolaah-x, /tmp/toolaah-xwin7128, ports 8080 and 5432)
+DRY-RUN: mkdir /tmp/toolaah-xwin7128 (mode 700)
+DRY-RUN: copy /tmp/u401a-r2-ev/compose.yaml -> /tmp/toolaah-xwin7128/compose.yaml
+DRY-RUN: copy /home/dipen/toolaah-wt/314-cr-077-u4-01a/packaging/scripts/templates/site.toml -> /tmp/toolaah-xwin7128/site.toml
+DRY-RUN: check_site.py /tmp/toolaah-xwin7128/site.toml
+DRY-RUN: mkdir /tmp/toolaah-xwin7128/secrets (mode 700)
+DRY-RUN: write secrets/pg_app_password (mode 600)
+DRY-RUN: write secrets/pg_mon_password (mode 600)
+DRY-RUN: write secrets/pg_repl_password (mode 600)
+DRY-RUN: write secrets/pg_superuser_password (mode 600)
+DRY-RUN: write secrets/core_bridge_token (mode 600)
+install.sh: place these external secret files under /tmp/toolaah-xwin7128/secrets/ (mode 600) before start:
+  openai_key
+  codex_auth.json
+  claude_credentials.json
+  sheets_sa.json
+  smtp_password
+next: install.sh start --install-dir /tmp/toolaah-xwin7128 --project toolaah-x
+exit=0
+
+PS> wsl -d Ubuntu -e test -e /tmp/toolaah-xwin7128  (exit 1 = absent)
+exit=1
+
+PS> powershell -NoProfile -ExecutionPolicy Bypass -File \\wsl.localhost\Ubuntu\home\dipen\toolaah-wt\314-cr-077-u4-01a\packaging\scripts\uninstall.ps1 --purge --install-dir /tmp/toolaah-x
+usage: install.sh <command> [options]
+commands: install | start | stop | status | backup | rollback | uninstall
+options:
+  --install-dir DIR    install dir (default $HOME/toolaah); basename must start with toolaah
+  --compose-file FILE  compose file to install (install only; required)
+  --project NAME       compose project (default toolaah); must match ^toolaah[a-z0-9_-]*$
+  --site-config FILE   site.toml to install (install only; default templates/site.toml)
+  --dry-run            print each action as "DRY-RUN: ..." and change nothing
+  --purge-data         uninstall only: also remove the data volume(s), secrets and backups
+exit=2
+
+PS> powershell -NoProfile -ExecutionPolicy Bypass -File \\wsl.localhost\Ubuntu\home\dipen\toolaah-wt\314-cr-077-u4-01a\packaging\scripts\status.ps1 --install-dir /tmp/notours
+install.sh: FAIL refused: install dir basename must start with toolaah (/tmp/notours)
+fix: use a dir such as /home/dipen/toolaah
+exit=2
+
+# D3: arguments with $, ; and spaces reach install.sh literally through the wrapper
+PS> powershell -NoProfile -ExecutionPolicy Bypass -File \\wsl.localhost\Ubuntu\home\dipen\toolaah-wt\314-cr-077-u4-01a\packaging\scripts\status.ps1 --install-dir '/tmp/toolaah x;echo INJECTED' --project 'toolaah$HOME;echo INJECTED'
+install.sh: FAIL refused: --project must match ^toolaah[a-z0-9_-]*$ (toolaah$HOME;echo INJECTED)
+fix: use --project toolaah or another toolaah* name
+exit=2
+
+PS> wsl -d Ubuntu -e test -e '/tmp/toolaah x;echo INJECTED'  (exit 1 = not created)
+exit=1
+

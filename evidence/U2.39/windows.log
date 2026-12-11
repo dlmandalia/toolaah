@@ -1,0 +1,144 @@
+# Part 1: native Windows run (Git Bash bash.exe, Windows psql.exe, Windows git.exe, Windows python.exe) on a Windows git clone.
+# The clone in %LOCALAPPDATA%\Temp\u239-win\toolaah was made by the first run of this script at 07:21Z (same commit f2cd2a8);
+# this re-run could not delete it (rm: Device or resource busy) and used it as is.
+date: 2026-12-04T07:30:27Z
+os: Microsoft Windows 11 Home Single Language 10.0.26300.0 / MINGW64_NT-10.0-26300 3.6.7-fb42d713.x86_64 x86_64
+shell: Git Bash 5.3.9(1)-release (C:\Program Files\Git\bin\bash.exe), launched from Windows PowerShell 5.1
+psql --version: psql (PostgreSQL) 16.9 (C:\Users\dipen\AppData\Local\Temp\pg16-win\pgsql\bin\psql.exe)
+server: PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit (localhost:5161, reached from Windows)
+python: Python 3.15.2 (C:\Users\dipen\AppData\Local\Microsoft\WindowsApps\python.exe), PyYAML 6.0.4
+git: git version 2.54.0.windows.1, checkout f2cd2a8, core.autocrlf=true (Windows git clone of the branch, see the note above, in %LOCALAPPDATA%\Temp\u239-win\toolaah)
+
+$ file contracts/sql/0203_outbox_gate.sql
+contracts/sql/0203_outbox_gate.sql: Unicode text, UTF-8 text, with CRLF line terminators
+
+$ bash evidence/U2.39/check_sql.sh postgresql://postgres@localhost:5161/postgres
+PASS sql_0202_party_contact_and_send_switch_apply
+PASS sql_0203_outbox_gate_additive_0012_unchanged
+PASS trading_day_end_seed_00_00_and_hhmm_check
+PASS gated_row_rs_not_in_contracts
+exit=0
+
+$ psql -At -c "select count(*) from pg_database where datname like 'toolaah_u239%'"
+0
+
+$ python evidence/U2.39/check_contracts.py .
+PASS parse_paths_contacts_yaml
+PASS parse_paths_outbound_yaml
+PASS parse_events_outbound_yaml
+PASS header_contacts
+PASS header_outbound
+PASS paths_and_methods_contacts
+PASS paths_and_methods_outbound
+PASS no_v1_prefix
+PASS no_bulk_path_or_operation
+PASS held_actions_take_one_id
+PASS held_list_says_no_bulk
+PASS operation_ids_camel_case_with_summary
+PASS operation_ids_unique
+PASS all_refs_resolve
+PASS contacts_post_body
+PASS contacts_patch_delete_contact_id
+PASS contacts_text_unique_shared_no_switch
+PASS send_switch_body_on_bool
+PASS send_switch_response
+PASS send_switch_text_version_never_auto_on
+PASS trading_day_end_pattern
+PASS trading_day_end_ist_default
+PASS outbound_gate_get_shape
+PASS gate_close_bumps_gate_version
+PASS gate_open_body
+PASS gate_open_400_2012
+PASS release_409_2011
+PASS allowlist_write_bumps_version
+PASS held_list_states
+PASS codes_2011_2012_present
+PASS code_2013_absent
+PASS events_exact_eight_actions
+PASS events_entries_complete
+PASS events_actor_authenticated
+PASS events_sources
+PASS events_after_fields
+PASS events_header
+exit=0
+
+# Part 2: cargo check --workspace from Windows PowerShell.
+date: 2026-12-04T07:33:00Z
+os: Microsoft Windows 11 Home Single Language 10.0.26300.0 (host)
+shell: Windows PowerShell 5.1.26100.10068 (powershell.exe), calling wsl.exe -d Ubuntu (WSL2 counts as the Windows host; no native Windows Rust toolchain: Get-Command cargo finds nothing)
+
+PS> wsl.exe -d Ubuntu --cd /home/dipen/toolaah-wt/162-u2-39-w2-integrator -- bash -lc "git rev-parse --short HEAD; cargo check --workspace"
+    ... (Compiling/Checking lines elided)
+f2cd2a8
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+warning: unused dependency `tokio`
+  --> crates/toolaah-alloc/Cargo.toml:12:1
+   |
+12 | tokio = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `tokio`
+warning: `toolaah-alloc` (manifest) generated 1 warning
+warning: unused dependency `arrayvec`
+  --> crates/toolaah-excess/Cargo.toml:11:1
+   |
+11 | arrayvec = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `arrayvec`
+warning: `toolaah-excess` (manifest) generated 1 warning
+warning: unused dependency `tokio`
+  --> crates/toolaah-idem/Cargo.toml:12:1
+   |
+12 | tokio = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `tokio`
+warning: `toolaah-idem` (manifest) generated 1 warning
+warning: unused dependency `arrayvec`
+  --> crates/toolaah-pricing/Cargo.toml:10:1
+   |
+10 | arrayvec = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `arrayvec`
+warning: `toolaah-pricing` (manifest) generated 1 warning
+warning: unused dependency `bumpalo`
+  --> crates/toolaah-trade/Cargo.toml:11:1
+   |
+11 | bumpalo = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `bumpalo`
+warning: `toolaah-trade` (manifest) generated 1 warning
+warning: unused dependency `arrayvec`
+  --> crates/toolaah-wa-parse/Cargo.toml:10:1
+   |
+10 | arrayvec = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `arrayvec`
+warning: unused dependency `bumpalo`
+  --> crates/toolaah-wa-parse/Cargo.toml:11:1
+   |
+11 | bumpalo = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `bumpalo`
+warning: `toolaah-wa-parse` (manifest) generated 2 warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1m 02s
+exit=0

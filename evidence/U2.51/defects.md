@@ -1,0 +1,15 @@
+# U2.51 defects: follow-ups outside this unit's paths
+
+Spec: `factory/jobs/227-u2-51-m20-m21/spec.md` (issue #396). U2.51 owns only the `query_escalate` dirs of
+`toolaah-asks` and `toolaah-outbox`, `toolaah-outbox/{src,tests}/handoff/query_escalate/**`,
+`toolaah-settings/{src,tests}/dest_jid/**` and `evidence/U2.51/**`. Each entry is for the merger or the
+named owner.
+
+| # | Gap | What this unit did | Owner |
+|---|---|---|---|
+| a | U2.44's `crates/toolaah-outbox/src/handoff/mod.rs` and `tests/handoff/main.rs` do not declare `mod query_escalate;`, and the `build.rs` registry does not reach `src/handoff/<sub>/`. | Spec Requirement 4 fallback: `src/query_escalate/mod.rs` has `#[path = "../handoff/query_escalate/mod.rs"] pub mod handoff;` (public path `toolaah_outbox::query_escalate::handoff`), and `tests/query_escalate/main.rs` has `#[path = "../handoff/query_escalate/mod.rs"] mod handoff;`. The handoff code uses only `crate::query_escalate::…` paths, so it compiles unchanged if the merger moves it to `handoff::query_escalate` (add `pub mod query_escalate;` to `src/handoff/mod.rs` and `mod query_escalate;` to `tests/handoff/main.rs`, then drop both `#[path]` lines). | Merger / U2.44 |
+| b | `toolaah_ports::ErrorCode` has no 2014, 2018, 2021, 2022 or 2024 (`contracts/errors.toml`, U2.50 defect a). | Typed outcomes with the code and annex name in the doc comment: `KindOutcome::Stale` (2014), `KindOutcome::NotPresend` (2018), `EscalateOutcome::NotOpen` (2021), `DestJidOutcome::Pinned` (2022), `DestClassRejected` (2024). A store guard trip (T6, T7, T9, the CLAIMED CHECK, `uq_outbox_qe_live`) is `INTERNAL` with detail `INVOICE_QUERY_GUARD_TRIPPED` and a `guard` field naming the rule. Once CR-032 lands the codes, the wire layer (U2.53) maps these outcomes. | Merger / M00 CR batch, U2.53 |
+| c | api §1 allows `PUT /v1/dest-jid/{jid}` with an empty class to delete the row, but data §4 gives `toolaah_app` no DELETE on `dest_jid` (U2.50 defect f). | `remove_dest_jid` is a seam operation (`DestJidStore::remove_dest_jid`); the SQL is left to the integrator. | LLD follow-up (Nila), wave integrator |
+| d | `contracts/events/query_escalate.yaml` has one `dest_jid.write` action and no removal action; it also lists `banner.created` while the spec asks for one FR-2 event in the escalate txn. | A removal is a `dest_jid.write` event with `class` and `allowlist_version` null in `after`. The escalate txn appends only `ask.escalated`, with the banner time and outbox id in `after`. | LLD / events follow-up |
+| e | `outbox_qe_claimed_check` needs `allowlist_version` on every CLAIMED row, but txn §5 does not say what to stamp when `dest_jid` has no single `dipen_admin` row. | The empty / mismatch CLAIM stamps `dest_jid` NULL and `allowlist_version` 0, then moves CLAIMED -> UNKNOWN in the same txn. | LLD follow-up (Nila) |
+| f | The handoff and kind rule are not dispatched by U2.44's generic handoff, `GET /v1/wa/outbox`, a sweeper timer or startup; `check_triggers_enabled` is not called at startup. | Out of scope (spec); all are callable. | core-bin wiring, U2.53 |

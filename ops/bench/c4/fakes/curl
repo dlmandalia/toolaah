@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# Fake curl: answers the gowa-stub /test/* routes from the scenario.
+exec python3 -I "$(dirname "$0")/fake.py" curl "$@"

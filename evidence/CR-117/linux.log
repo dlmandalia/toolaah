@@ -1,0 +1,201 @@
+run: linux
+date: 2026-12-09T23:26:58Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+rust: rustc 1.100.0 (0ef1bc386 2026-11-09)
+checkout: f4dff799 (factory/351-cr-117-pgdb-writes) + working tree with the CR-117 change, base origin/main f4dff799
+TOOLAAH_TEST_DB_URL=postgres://postgres@127.0.0.1:55433/postgres (local trust-auth postgres:16 test container, no password)
+
+$ cargo test --locked -p toolaah-core-bin --test pg_writes_class --test pg_slots --test pg_boot -- --nocapture
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 13.52s
+     Running tests/pg_boot.rs (/home/dipen/.cargo-target/741/debug/build/toolaah-core-bin/39e6cebd1fbcd88b/out/pg_boot-39e6cebd1fbcd88b)
+
+running 2 tests
+toolaah-core-bin: outbox: no PgDb handle (MockDb connector); no Postgres outbox store to claim from
+toolaah-core-bin: reallot: no PgDb handle (MockDb connector); no Postgres outbox store to claim from
+toolaah-core-bin: holding: no PgDb handle (MockDb connector); no Postgres HoldingStore to run
+toolaah-core-bin: ingest: M28 serve_stdio() framing is not on this base; no warm child (A29)
+test pg_boot_without_handle_leaves_slots_unset ... ok
+toolaah-core-bin: ingest: M28 serve_stdio() framing is not on this base; no warm child (A29)
+test pg_boot ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.37s
+
+     Running tests/pg_slots.rs (/home/dipen/.cargo-target/741/debug/build/toolaah-core-bin/d9962fa59512a3ab/out/pg_slots-d9962fa59512a3ab)
+
+running 4 tests
+toolaah-core-bin: AllocService unset: no units snapshot
+toolaah-core-bin: DoService unset: no valid default_issuer setting
+toolaah-core-bin: DeliveryService unset: no units snapshot
+test pg_slots_set_with_no_io ... ok
+test alloc_and_delivery_unset_without_units ... ok
+test do_service_unset_without_default_issuer ... ok
+toolaah-core-bin: outbox: no PgDb handle (MockDb connector); no Postgres outbox store to claim from
+toolaah-core-bin: reallot: no PgDb handle (MockDb connector); no Postgres outbox store to claim from
+toolaah-core-bin: holding: no PgDb handle (MockDb connector); no Postgres HoldingStore to run
+toolaah-core-bin: ingest: M28 serve_stdio() framing is not on this base; no warm child (A29)
+test no_handle_leaves_u2_00q_slots_unset ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/pg_writes_class.rs (/home/dipen/.cargo-target/741/debug/build/toolaah-core-bin/956065967ecd44d2/out/pg_writes_class-956065967ecd44d2)
+
+running 1 test
+toolaah-core-bin: AllocService unset: no units snapshot
+toolaah-core-bin: DeliveryService unset: no units snapshot
+test party_and_doc_store_use_the_writes_class ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.51s
+
+exit: 0
+
+$ cargo test --locked -p toolaah-db
+    Blocking waiting for file lock on package cache
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 08s
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/741/debug/build/toolaah-db/2938ba8bdae42494/out/toolaah_db-2938ba8bdae42494)
+
+running 9 tests
+test db::error::tests::pool_timeout_is_busy ... ok
+test db::lock_order::tests::check_lock_order_accepts_in_order ... ok
+test db::error::tests::sqlstate_mapping ... ok
+test db::lock_order::tests::check_lock_order_rejects_out_of_order ... ok
+test db::lock_order::tests::lock_order_matches_contract_file ... ok
+test db::quorum::tests::quorum_cache_keeps_failures_too ... ok
+test db::quorum::tests::quorum_cache_serves_under_1s_and_reprobes_at_1s ... ok
+test db::quorum::tests::quorum_row_rules ... ok
+test statements::tests::bind_accepts_the_three_param_kinds ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/db/main.rs (/home/dipen/.cargo-target/741/debug/build/toolaah-db/b22323c8a09c7fd5/out/db-b22323c8a09c7fd5)
+
+running 5 tests
+test db::db_implements_port_against_mock ... ok
+test db::db_implements_port_compiles ... ok
+test db::at_nfr_18_a ... FAILED
+test db::at_nfr_8_a ... FAILED
+test db::db_errors_typed_zero_writes ... FAILED
+
+failures:
+
+---- db::at_nfr_18_a stdout ----
+
+thread 'db::at_nfr_18_a' (1213576) panicked at crates/toolaah-db/tests/db/main.rs:245:61:
+called `Result::unwrap()` on an `Err` value: Error { code: QuorumLost, detail: "standby vps not streaming in sync with flush lag <= 50 ms", fields: [], ask_id: None }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- db::at_nfr_8_a stdout ----
+
+thread 'db::at_nfr_8_a' (1213577) panicked at crates/toolaah-db/tests/db/main.rs:197:36:
+called `Result::unwrap()` on an `Err` value: Error { code: QuorumLost, detail: "standby vps not streaming in sync with flush lag <= 50 ms", fields: [], ask_id: None }
+
+---- db::db_errors_typed_zero_writes stdout ----
+
+thread 'db::db_errors_typed_zero_writes' (1213578) panicked at crates/toolaah-db/tests/db/main.rs:296:61:
+called `Result::unwrap()` on an `Err` value: Error { code: QuorumLost, detail: "standby vps not streaming in sync with flush lag <= 50 ms", fields: [], ask_id: None }
+
+
+failures:
+    db::at_nfr_18_a
+    db::at_nfr_8_a
+    db::db_errors_typed_zero_writes
+
+test result: FAILED. 2 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.07s
+
+error: test failed, to rerun pass `-p toolaah-db --test db`
+exit: 101
+
+# note: the three db::* failures above are QuorumLost from the quorum pre-check: the local postgres:16
+# container has no sync standby 'vps' (the compose.test.yml pair is not running). They fail the same way
+# on the base pool.rs (PgDb::writes() stashed), shown below; none of these tests calls writes().
+
+$ git stash push -- crates/toolaah-db/src/db/pool.rs   # base pool.rs, no writes() accessor
+$ cargo test --locked -p toolaah-db   (same TOOLAAH_TEST_DB_URL)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.21s
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/741/debug/build/toolaah-db/2938ba8bdae42494/out/toolaah_db-2938ba8bdae42494)
+
+running 9 tests
+test db::error::tests::pool_timeout_is_busy ... ok
+test db::error::tests::sqlstate_mapping ... ok
+test db::lock_order::tests::check_lock_order_accepts_in_order ... ok
+test db::lock_order::tests::check_lock_order_rejects_out_of_order ... ok
+test db::lock_order::tests::lock_order_matches_contract_file ... ok
+test db::quorum::tests::quorum_cache_keeps_failures_too ... ok
+test db::quorum::tests::quorum_cache_serves_under_1s_and_reprobes_at_1s ... ok
+test db::quorum::tests::quorum_row_rules ... ok
+test statements::tests::bind_accepts_the_three_param_kinds ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/db/main.rs (/home/dipen/.cargo-target/741/debug/build/toolaah-db/b22323c8a09c7fd5/out/db-b22323c8a09c7fd5)
+
+running 5 tests
+test db::db_implements_port_against_mock ... ok
+test db::db_implements_port_compiles ... ok
+test db::at_nfr_18_a ... FAILED
+test db::at_nfr_8_a ... FAILED
+test db::db_errors_typed_zero_writes ... FAILED
+
+failures:
+
+---- db::at_nfr_18_a stdout ----
+
+thread 'db::at_nfr_18_a' (1216841) panicked at crates/toolaah-db/tests/db/main.rs:245:61:
+called `Result::unwrap()` on an `Err` value: Error { code: QuorumLost, detail: "standby vps not streaming in sync with flush lag <= 50 ms", fields: [], ask_id: None }
+
+---- db::at_nfr_8_a stdout ----
+
+thread 'db::at_nfr_8_a' (1216842) panicked at crates/toolaah-db/tests/db/main.rs:197:36:
+called `Result::unwrap()` on an `Err` value: Error { code: QuorumLost, detail: "standby vps not streaming in sync with flush lag <= 50 ms", fields: [], ask_id: None }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- db::db_errors_typed_zero_writes stdout ----
+
+thread 'db::db_errors_typed_zero_writes' (1216843) panicked at crates/toolaah-db/tests/db/main.rs:296:61:
+called `Result::unwrap()` on an `Err` value: Error { code: QuorumLost, detail: "standby vps not streaming in sync with flush lag <= 50 ms", fields: [], ask_id: None }
+
+
+failures:
+    db::at_nfr_18_a
+    db::at_nfr_8_a
+    db::db_errors_typed_zero_writes
+
+test result: FAILED. 2 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+error: test failed, to rerun pass `-p toolaah-db --test db`
+$ git stash pop
+
+$ env -u TOOLAAH_TEST_DB_URL cargo test --locked -p toolaah-db   # as factory/checks.sh runs it
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 7.43s
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/741/debug/build/toolaah-db/2938ba8bdae42494/out/toolaah_db-2938ba8bdae42494)
+
+running 9 tests
+test db::error::tests::pool_timeout_is_busy ... ok
+test db::error::tests::sqlstate_mapping ... ok
+test db::lock_order::tests::check_lock_order_accepts_in_order ... ok
+test db::lock_order::tests::check_lock_order_rejects_out_of_order ... ok
+test db::lock_order::tests::lock_order_matches_contract_file ... ok
+test db::quorum::tests::quorum_cache_keeps_failures_too ... ok
+test db::quorum::tests::quorum_cache_serves_under_1s_and_reprobes_at_1s ... ok
+test db::quorum::tests::quorum_row_rules ... ok
+test statements::tests::bind_accepts_the_three_param_kinds ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/db/main.rs (/home/dipen/.cargo-target/741/debug/build/toolaah-db/b22323c8a09c7fd5/out/db-b22323c8a09c7fd5)
+
+running 5 tests
+test db::at_nfr_8_a ... ok
+test db::db_errors_typed_zero_writes ... ok
+test db::at_nfr_18_a ... ok
+test db::db_implements_port_against_mock ... ok
+test db::db_implements_port_compiles ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests toolaah_db
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+exit: 0

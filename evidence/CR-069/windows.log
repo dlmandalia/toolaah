@@ -1,0 +1,297 @@
+# CR-069 Windows host: Windows PowerShell running the evidence script in WSL2 (no native Windows Rust toolchain on this PC; WSL2 counts as the Windows host).
+os: Microsoft Windows NT 10.0.26300.0 / Windows PowerShell 5.1.26100.10068 calling wsl.exe -d Ubuntu
+timestamp: 2026-12-06T11:26:28.1744098+05:30
+native cargo: False
+
+PS> wsl.exe -d Ubuntu -- bash -l /home/dipen/.toolaah-factory/tmp/614/cr069/run.sh
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 GNU/Linux
+rust: rustc 1.100.0 (0ef1bc386 2026-11-09)
+commit: aec22bb on factory/303-cr-069-m18-postgres
+date: 2026-12-06T05:56:28Z
+db: compose.test.yml profile db; TOOLAAH_TEST_DB_URL=postgres://toolaah_app@127.0.0.1:55432/toolaah_test; PGPASSWORD=<from tests/.secrets/pg_app_password, not printed>
+
+$ cargo test -p toolaah-delivery --features postgres --test pg --locked
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling libc v0.2.191
+   Compiling cfg-if v1.0.5
+   Compiling stable_deref_trait v1.2.1
+   Compiling smallvec v1.16.6
+   Compiling typenum v1.20.1
+   Compiling futures-core v0.3.34
+   Compiling utf_types v1.0.0
+   Compiling litemap v0.8.3
+   Compiling writeable v0.6.4
+   Compiling parking_lot_core v0.9.12
+   Compiling icu_normalizer_data v2.4.0
+   Compiling cmov v0.5.4
+   Compiling icu_properties_data v2.4.0
+   Compiling scopeguard v1.2.0
+   Compiling pin-project-lite v0.2.18
+   Compiling lock_api v0.4.14
+   Compiling equivalent v1.0.3
+   Compiling cpufeatures v0.3.1
+   Compiling crossbeam-utils v0.8.23
+   Compiling autocfg v1.5.1
+   Compiling futures-sink v0.3.34
+   Compiling rand_core v0.10.1
+   Compiling utf8_iter v1.1.0
+   Compiling ctutils v0.4.8
+   Compiling percent-encoding v2.3.2
+   Compiling foldhash v0.2.0
+   Compiling allocator-api2 v0.2.22
+   Compiling bytes v1.12.2
+   Compiling getrandom v0.4.3
+   Compiling once_cell v1.21.4
+   Compiling thiserror v2.0.21
+   Compiling form_urlencoded v1.2.3
+   Compiling crc-catalog v2.5.0
+   Compiling futures-io v0.3.34
+   Compiling slab v0.4.12
+   Compiling predicates-core v1.0.10
+   Compiling tracing-core v0.1.36
+   Compiling mockall_derive v0.15.0
+   Compiling num-traits v0.2.19
+   Compiling futures-task v0.3.34
+   Compiling log v0.4.35
+   Compiling tinyvec v1.13.3
+   Compiling memchr v2.8.3
+   Compiling hashbrown v0.17.2
+   Compiling hashbrown v0.16.1
+   Compiling parking v2.2.1
+   Compiling crc v3.4.0
+   Compiling event-listener v5.4.2
+   Compiling chacha20 v0.10.2
+   Compiling termtree v0.5.1
+   Compiling hybrid-array v0.4.15
+   Compiling unicode-properties v0.1.5
+   Compiling unicode-bidi v0.3.18
+   Compiling either v1.19.0
+   Compiling crossbeam-queue v0.3.14
+   Compiling futures-util v0.3.34
+   Compiling unicode-normalization v0.1.26
+   Compiling mockall v0.15.0
+   Compiling base64 v0.22.1
+   Compiling anstyle v1.0.14
+   Compiling predicates-tree v1.0.13
+   Compiling syn v3.0.10
+   Compiling syn v2.0.119
+   Compiling indexmap v2.14.2
+   Compiling futures-channel v0.3.34
+   Compiling hashlink v0.11.1
+   Compiling predicates v3.1.4
+   Compiling fragile v2.1.0
+   Compiling bitflags v2.13.2
+   Compiling itoa v1.0.19
+   Compiling downcast v0.11.0
+   Compiling block-buffer v0.12.1
+   Compiling crypto-common v0.2.2
+   Compiling stringprep v0.1.5
+   Compiling atoi v2.0.0
+   Compiling dotenvy v0.15.7
+   Compiling hex v0.4.3
+   Compiling byteorder v1.5.0
+   Compiling toolaah-delivery v0.1.0 (/home/dipen/toolaah-wt/303-cr-069-m18-postgres/crates/toolaah-delivery)
+   Compiling toolaah-clock v0.1.0 (/home/dipen/toolaah-wt/303-cr-069-m18-postgres/contracts/clock)
+   Compiling toolaah-types v0.1.0 (/home/dipen/toolaah-wt/303-cr-069-m18-postgres/contracts/types)
+   Compiling errno v0.3.15
+   Compiling mio v1.2.5
+   Compiling socket2 v0.6.5
+   Compiling signal-hook-registry v1.4.8
+   Compiling whoami v2.1.3
+   Compiling parking_lot v0.12.5
+   Compiling rand v0.10.4
+   Compiling futures-intrusive v0.5.0
+   Compiling digest v0.11.3
+   Compiling hmac v0.13.0
+   Compiling sha2 v0.11.2
+   Compiling md-5 v0.11.0
+   Compiling hkdf v0.13.0
+   Compiling synstructure v0.14.0
+   Compiling tracing-attributes v0.1.31
+   Compiling zerofrom-derive v0.1.8
+   Compiling yoke-derive v0.8.4
+   Compiling zerovec-derive v0.11.7
+   Compiling displaydoc v0.2.7
+   Compiling tokio-macros v2.7.2
+   Compiling thiserror-impl v2.0.21
+   Compiling async-trait v0.1.92
+   Compiling tracing v0.1.44
+   Compiling tokio v1.54.1
+   Compiling zerofrom v0.1.8
+   Compiling yoke v0.8.4
+   Compiling zerovec v0.11.9
+   Compiling zerotrie v0.2.5
+   Compiling tinystr v0.8.5
+   Compiling potential_utf v0.1.6
+   Compiling icu_collections v2.4.0
+   Compiling icu_locale_core v2.4.0
+   Compiling toolaah-ports v0.1.0 (/home/dipen/toolaah-wt/303-cr-069-m18-postgres/contracts/ports)
+   Compiling icu_provider v2.4.0
+   Compiling icu_properties v2.4.0
+   Compiling icu_normalizer v2.4.0
+   Compiling idna_adapter v1.2.2
+   Compiling idna v1.1.0
+   Compiling url v2.5.9
+   Compiling tokio-stream v0.1.19
+   Compiling sqlx-core v0.9.1
+   Compiling sqlx-postgres v0.9.1
+   Compiling sqlx v0.9.1
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 38.00s
+     Running tests/pg/main.rs (target/debug/build/toolaah-delivery/cd95f748e64a006b/out/pg-cd95f748e64a006b)
+
+running 22 tests
+test extra_short::cr069_series_lock_is_the_bigint_copy ... ok
+test port::adapter_extra_short_delegates ... ok
+test extra_short::cr069_final_short_net_member_opens_no_ask ... ok
+test lock::lock_leaves_out_missing_ids ... ok
+test lock::lock_takes_trade_share_first ... ok
+test extra_short::cr069_short_not_final_writes_nothing ... ok
+test lock::lock_returns_rows_ascending ... ok
+test extra_short::cr069_unknown_void_and_stamped_trades ... ok
+test extra_short::cr069_extra_leg_fails_closed ... ok
+test extra_short::cr069_unit_mismatch ... ok
+test extra_short::cr069_missing_or_bad_settings_fail_closed ... ok
+test extra_short::cr069_lock_trade_unknown_and_units_error ... ok
+test extra_short::cr069_lock_trade_holds_the_trade_lock ... ok
+test lock::lock_blocks_on_held_allocation ... ok
+test extra_short::cr069_main_only_schema_final_short_is_internal ... ok
+test extra_short::cr069_exact_weight_writes_nothing ... ok
+test extra_short::cr069_final_short_opens_one_ask ... ok
+test port::adapter_handover_against_schema ... ok
+test release::release_empty_writes_nothing ... ok
+test release::release_on_closed_short_trade_is_internal ... ok
+test release::release_stale_version_writes_nothing ... ok
+test release::release_updates_rows_and_appends_once ... ok
+
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.02s
+
+exit: 0
+
+$ cargo clippy -p toolaah-delivery --features postgres --all-targets --locked -- -D warnings
+    Checking stable_deref_trait v1.2.1
+    Checking cfg-if v1.0.5
+    Checking smallvec v1.16.6
+    Checking typenum v1.20.1
+    Checking futures-core v0.3.34
+    Checking utf_types v1.0.0
+    Checking litemap v0.8.3
+    Checking writeable v0.6.4
+    Checking cmov v0.5.4
+    Checking scopeguard v1.2.0
+    Checking libc v0.2.191
+    Checking pin-project-lite v0.2.18
+    Checking icu_normalizer_data v2.4.0
+    Checking icu_properties_data v2.4.0
+    Checking equivalent v1.0.3
+    Checking zerofrom v0.1.8
+    Checking cpufeatures v0.3.1
+    Checking foldhash v0.2.0
+    Checking allocator-api2 v0.2.22
+    Checking percent-encoding v2.3.2
+    Checking lock_api v0.4.14
+    Checking rand_core v0.10.1
+    Checking futures-sink v0.3.34
+    Checking bytes v1.12.2
+    Checking yoke v0.8.4
+    Checking once_cell v1.21.4
+    Checking crossbeam-utils v0.8.23
+    Checking futures-io v0.3.34
+    Checking crc-catalog v2.5.0
+    Checking hashbrown v0.17.2
+    Checking memchr v2.8.3
+    Checking form_urlencoded v1.2.3
+    Checking ctutils v0.4.8
+    Checking parking v2.2.1
+    Checking tinyvec v1.13.3
+    Checking predicates-core v1.0.10
+    Checking zerovec v0.11.9
+    Checking zerotrie v0.2.5
+    Checking log v0.4.35
+    Checking utf8_iter v1.1.0
+    Checking tracing-core v0.1.36
+    Checking slab v0.4.12
+    Checking futures-task v0.3.34
+    Checking event-listener v5.4.2
+    Checking crc v3.4.0
+    Checking hashbrown v0.16.1
+    Checking chacha20 v0.10.2
+    Checking thiserror v2.0.21
+    Checking num-traits v0.2.19
+    Checking either v1.19.0
+    Checking unicode-properties v0.1.5
+    Checking unicode-bidi v0.3.18
+    Checking crossbeam-queue v0.3.14
+    Checking futures-util v0.3.34
+    Checking anstyle v1.0.14
+    Checking tracing v0.1.44
+    Checking base64 v0.22.1
+    Checking unicode-normalization v0.1.26
+    Checking indexmap v2.14.2
+    Checking termtree v0.5.1
+   Compiling mockall_derive v0.15.0
+    Checking futures-channel v0.3.34
+    Checking fragile v2.1.0
+    Checking predicates-tree v1.0.13
+    Checking predicates v3.1.4
+    Checking dotenvy v0.15.7
+    Checking hex v0.4.3
+    Checking bitflags v2.13.2
+    Checking byteorder v1.5.0
+    Checking downcast v0.11.0
+    Checking itoa v1.0.19
+    Checking tinystr v0.8.5
+    Checking potential_utf v0.1.6
+    Checking toolaah-types v0.1.0 (/home/dipen/toolaah-wt/303-cr-069-m18-postgres/contracts/types)
+   Compiling toolaah-delivery v0.1.0 (/home/dipen/toolaah-wt/303-cr-069-m18-postgres/crates/toolaah-delivery)
+    Checking toolaah-clock v0.1.0 (/home/dipen/toolaah-wt/303-cr-069-m18-postgres/contracts/clock)
+    Checking hashlink v0.11.1
+    Checking icu_collections v2.4.0
+    Checking hybrid-array v0.4.15
+    Checking icu_locale_core v2.4.0
+    Checking stringprep v0.1.5
+    Checking atoi v2.0.0
+    Checking parking_lot_core v0.9.12
+    Checking errno v0.3.15
+    Checking socket2 v0.6.5
+    Checking mio v1.2.5
+    Checking getrandom v0.4.3
+    Checking whoami v2.1.3
+    Checking signal-hook-registry v1.4.8
+    Checking rand v0.10.4
+    Checking parking_lot v0.12.5
+    Checking crypto-common v0.2.2
+    Checking block-buffer v0.12.1
+    Checking futures-intrusive v0.5.0
+    Checking tokio v1.54.1
+    Checking icu_provider v2.4.0
+    Checking icu_properties v2.4.0
+    Checking icu_normalizer v2.4.0
+    Checking digest v0.11.3
+    Checking sha2 v0.11.2
+    Checking hmac v0.13.0
+    Checking md-5 v0.11.0
+    Checking hkdf v0.13.0
+    Checking mockall v0.15.0
+    Checking toolaah-ports v0.1.0 (/home/dipen/toolaah-wt/303-cr-069-m18-postgres/contracts/ports)
+    Checking idna_adapter v1.2.2
+    Checking idna v1.1.0
+    Checking url v2.5.9
+    Checking tokio-stream v0.1.19
+    Checking sqlx-core v0.9.1
+    Checking sqlx-postgres v0.9.1
+    Checking sqlx v0.9.1
+warning: unused dependency `sqlx`
+  --> crates/toolaah-delivery/Cargo.toml:13:1
+   |
+13 | sqlx = { workspace = true, optional = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `sqlx`
+help: to still use for development builds, move to `dev-dependencies`
+warning: `toolaah-delivery` (manifest) generated 1 warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 24.58s
+exit: 0
+PS exit: 0

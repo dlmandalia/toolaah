@@ -1,0 +1,14 @@
+# CR-052 red run (test before evidence/U2.15/gpc.json exists)
+# command: bash ops/standby/tests/gpc_json.sh
+# timestamp: 2026-12-05T00:21:01Z
+# os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 (WSL2 Linux)
+# commit: a8dc033 (test added, gpc.json absent; on origin/main 3719e71)
+# result: exit 1 (expected FAIL)
+
+FAIL evidence/U2.15/gpc.json exists and parses as JSON: missing or not JSON
+FAIL schema == "gpc/1": no gpc.json
+FAIL gate == "G-PC": no gpc.json
+FAIL production_install_done == false: no gpc.json
+FAIL real_data_loaded == false: no gpc.json
+FAIL torn_down_clean == true: no gpc.json
+PASS no gvps.json tracked

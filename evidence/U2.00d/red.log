@@ -1,0 +1,734 @@
+date: 2026-12-04T21:12:14Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS (WSL2)
+checkout: d92d023 (factory/259-u2-00d-m12-postgres) + uncommitted tests/pg and a stub src/pg (every store and service method returns INTERNAL "not implemented")
+
+$ TOOLAAH_TEST_DB_URL=postgres://toolaah_app@127.0.0.1:55432/toolaah_test cargo nextest run -p toolaah-alloc --features postgres --test pg --no-fail-fast --test-threads 4   # password via PGPASSWORD from tests/.secrets, not shown
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+   Compiling toolaah-alloc v0.1.0 (/home/dipen/toolaah-wt/259-u2-00d-m12-postgres/crates/toolaah-alloc)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4m 50s
+────────────
+ Nextest run ID b3b9c8ad-8e0b-4322-a789-2e35ee5c84f3 with nextest profile: default
+    Starting 33 tests across 1 binary
+        SLOW [> 60.000s] (─────) toolaah-alloc::pg commit::pg_commit_save_race_one_winner
+        SLOW [> 60.000s] (─────) toolaah-alloc::pg commit::pg_commit_save_empty
+        SLOW [> 60.000s] (─────) toolaah-alloc::pg commit::pg_commit_save_live_bar
+        SLOW [> 60.000s] (─────) toolaah-alloc::pg commit::pg_commit_save_happy
+        SLOW [>120.000s] (─────) toolaah-alloc::pg commit::pg_commit_save_happy
+        SLOW [>120.000s] (─────) toolaah-alloc::pg commit::pg_commit_save_empty
+        SLOW [>120.000s] (─────) toolaah-alloc::pg commit::pg_commit_save_race_one_winner
+        SLOW [>120.000s] (─────) toolaah-alloc::pg commit::pg_commit_save_live_bar
+        SLOW [>180.000s] (─────) toolaah-alloc::pg commit::pg_commit_save_live_bar
+        SLOW [>180.000s] (─────) toolaah-alloc::pg commit::pg_commit_save_race_one_winner
+        SLOW [>180.000s] (─────) toolaah-alloc::pg commit::pg_commit_save_empty
+        SLOW [>180.000s] (─────) toolaah-alloc::pg commit::pg_commit_save_happy
+        SLOW [>240.000s] (─────) toolaah-alloc::pg commit::pg_commit_save_happy
+        SLOW [>240.000s] (─────) toolaah-alloc::pg commit::pg_commit_save_race_one_winner
+        SLOW [>240.000s] (─────) toolaah-alloc::pg commit::pg_commit_save_live_bar
+        SLOW [>240.000s] (─────) toolaah-alloc::pg commit::pg_commit_save_empty
+        SLOW [>300.000s] (─────) toolaah-alloc::pg commit::pg_commit_save_empty
+        SLOW [>300.000s] (─────) toolaah-alloc::pg commit::pg_commit_save_race_one_winner
+        SLOW [>300.000s] (─────) toolaah-alloc::pg commit::pg_commit_save_happy
+        SLOW [>300.000s] (─────) toolaah-alloc::pg commit::pg_commit_save_live_bar
+        SLOW [>360.000s] (─────) toolaah-alloc::pg commit::pg_commit_save_live_bar
+        SLOW [>360.000s] (─────) toolaah-alloc::pg commit::pg_commit_save_race_one_winner
+        SLOW [>360.000s] (─────) toolaah-alloc::pg commit::pg_commit_save_empty
+        SLOW [>360.000s] (─────) toolaah-alloc::pg commit::pg_commit_save_happy
+        SLOW [>420.000s] (─────) toolaah-alloc::pg commit::pg_commit_save_happy
+        SLOW [>420.000s] (─────) toolaah-alloc::pg commit::pg_commit_save_race_one_winner
+        SLOW [>420.000s] (─────) toolaah-alloc::pg commit::pg_commit_save_live_bar
+        SLOW [>420.000s] (─────) toolaah-alloc::pg commit::pg_commit_save_empty
+        SLOW [>480.000s] (─────) toolaah-alloc::pg commit::pg_commit_save_empty
+        SLOW [>480.000s] (─────) toolaah-alloc::pg commit::pg_commit_save_live_bar
+        SLOW [>480.000s] (─────) toolaah-alloc::pg commit::pg_commit_save_race_one_winner
+        SLOW [>480.000s] (─────) toolaah-alloc::pg commit::pg_commit_save_happy
+        FAIL [ 522.791s] ( 1/33) toolaah-alloc::pg commit::pg_commit_save_race_one_winner
+  stdout ───
+
+    running 1 test
+    test commit::pg_commit_save_race_one_winner has been running for over 60 seconds
+    test commit::pg_commit_save_race_one_winner ... FAILED
+
+    failures:
+
+    failures:
+        commit::pg_commit_save_race_one_winner
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 32 filtered out; finished in 522.79s
+
+  stderr ───
+
+    thread 'commit::pg_commit_save_race_one_winner' (3455540) panicked at crates/toolaah-alloc/tests/pg/commit.rs:309:5:
+    assertion `left == right` failed: exactly one winner: [Some(Internal), Some(Internal)]
+      left: 0
+     right: 1
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [ 523.101s] ( 2/33) toolaah-alloc::pg commit::pg_commit_save_empty
+  stdout ───
+
+    running 1 test
+    test commit::pg_commit_save_empty has been running for over 60 seconds
+    test commit::pg_commit_save_empty ... FAILED
+
+    failures:
+
+    failures:
+        commit::pg_commit_save_empty
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 32 filtered out; finished in 523.10s
+
+  stderr ───
+
+    thread 'commit::pg_commit_save_empty' (3455541) panicked at crates/toolaah-alloc/tests/pg/commit.rs:330:10:
+    called `Result::unwrap()` on an `Err` value: Error { code: Internal, detail: "not implemented", fields: [], ask_id: None }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [ 523.632s] ( 3/33) toolaah-alloc::pg commit::pg_commit_save_happy
+  stdout ───
+
+    running 1 test
+    test commit::pg_commit_save_happy has been running for over 60 seconds
+    test commit::pg_commit_save_happy ... FAILED
+
+    failures:
+
+    failures:
+        commit::pg_commit_save_happy
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 32 filtered out; finished in 523.63s
+
+  stderr ───
+
+    thread 'commit::pg_commit_save_happy' (3455542) panicked at crates/toolaah-alloc/tests/pg/commit.rs:223:10:
+    called `Result::unwrap()` on an `Err` value: Error { code: Internal, detail: "not implemented", fields: [], ask_id: None }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        SLOW [>540.000s] (─────) toolaah-alloc::pg commit::pg_commit_save_live_bar
+        FAIL [  23.183s] ( 4/33) toolaah-alloc::pg commit::pg_commit_save_stale_version
+  stdout ───
+
+    running 1 test
+    test commit::pg_commit_save_stale_version ... FAILED
+
+    failures:
+
+    failures:
+        commit::pg_commit_save_stale_version
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 32 filtered out; finished in 23.18s
+
+  stderr ───
+
+    thread 'commit::pg_commit_save_stale_version' (3529902) panicked at crates/toolaah-alloc/tests/pg/commit.rs:261:5:
+    assertion `left == right` failed
+      left: Internal
+     right: VersionStale
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [ 575.937s] ( 5/33) toolaah-alloc::pg commit::pg_commit_save_live_bar
+  stdout ───
+
+    running 1 test
+    test commit::pg_commit_save_live_bar has been running for over 60 seconds
+    test commit::pg_commit_save_live_bar ... FAILED
+
+    failures:
+
+    failures:
+        commit::pg_commit_save_live_bar
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 32 filtered out; finished in 575.93s
+
+  stderr ───
+
+    thread 'commit::pg_commit_save_live_bar' (3455543) panicked at crates/toolaah-alloc/tests/pg/commit.rs:286:5:
+    assertion `left == right` failed
+      left: Internal
+     right: BarAllocated
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [  53.619s] ( 6/33) toolaah-alloc::pg commit::pg_commit_snapshot_empty
+  stdout ───
+
+    running 1 test
+    test commit::pg_commit_snapshot_empty ... FAILED
+
+    failures:
+
+    failures:
+        commit::pg_commit_snapshot_empty
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 32 filtered out; finished in 53.61s
+
+  stderr ───
+
+    thread 'commit::pg_commit_snapshot_empty' (3529916) panicked at crates/toolaah-alloc/tests/pg/commit.rs:181:10:
+    called `Result::unwrap()` on an `Err` value: Error { code: Internal, detail: "not implemented", fields: [], ask_id: None }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [  53.206s] ( 7/33) toolaah-alloc::pg commit::pg_commit_snapshot_gold_has_no_package
+  stdout ───
+
+    running 1 test
+    test commit::pg_commit_snapshot_gold_has_no_package ... FAILED
+
+    failures:
+
+    failures:
+        commit::pg_commit_snapshot_gold_has_no_package
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 32 filtered out; finished in 53.20s
+
+  stderr ───
+
+    thread 'commit::pg_commit_snapshot_gold_has_no_package' (3529971) panicked at crates/toolaah-alloc/tests/pg/commit.rs:163:10:
+    called `Result::unwrap()` on an `Err` value: Error { code: Internal, detail: "not implemented", fields: [], ask_id: None }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [  31.072s] ( 8/33) toolaah-alloc::pg commit::pg_commit_snapshot_happy
+  stdout ───
+
+    running 1 test
+    test commit::pg_commit_snapshot_happy ... FAILED
+
+    failures:
+
+    failures:
+        commit::pg_commit_snapshot_happy
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 32 filtered out; finished in 31.06s
+
+  stderr ───
+
+    thread 'commit::pg_commit_snapshot_happy' (3531415) panicked at crates/toolaah-alloc/tests/pg/commit.rs:103:10:
+    called `Result::unwrap()` on an `Err` value: Error { code: Internal, detail: "not implemented", fields: [], ask_id: None }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   4.404s] ( 9/33) toolaah-alloc::pg commit::pg_commit_snapshot_mixed_commodity_is_validation
+  stdout ───
+
+    running 1 test
+    test commit::pg_commit_snapshot_mixed_commodity_is_validation ... FAILED
+
+    failures:
+
+    failures:
+        commit::pg_commit_snapshot_mixed_commodity_is_validation
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 32 filtered out; finished in 4.40s
+
+  stderr ───
+
+    thread 'commit::pg_commit_snapshot_mixed_commodity_is_validation' (3533530) panicked at crates/toolaah-alloc/tests/pg/commit.rs:200:5:
+    assertion `left == right` failed
+      left: Internal
+     right: Validation
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   4.387s] (10/33) toolaah-alloc::pg future_gate::pg_future_gate_due_sell_trades_empty
+  stdout ───
+
+    running 1 test
+    test future_gate::pg_future_gate_due_sell_trades_empty ... FAILED
+
+    failures:
+
+    failures:
+        future_gate::pg_future_gate_due_sell_trades_empty
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 32 filtered out; finished in 4.37s
+
+  stderr ───
+
+    thread 'future_gate::pg_future_gate_due_sell_trades_empty' (3533649) panicked at crates/toolaah-alloc/tests/pg/future_gate.rs:88:10:
+    called `Result::unwrap()` on an `Err` value: Error { code: Internal, detail: "not implemented", fields: [], ask_id: None }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   4.068s] (11/33) toolaah-alloc::pg future_gate::pg_future_gate_sell_trade_found
+  stdout ───
+
+    running 1 test
+    test future_gate::pg_future_gate_sell_trade_found ... FAILED
+
+    failures:
+
+    failures:
+        future_gate::pg_future_gate_sell_trade_found
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 32 filtered out; finished in 4.06s
+
+  stderr ───
+
+    thread 'future_gate::pg_future_gate_sell_trade_found' (3533718) panicked at crates/toolaah-alloc/tests/pg/future_gate.rs:110:52:
+    called `Result::unwrap()` on an `Err` value: Error { code: Internal, detail: "not implemented", fields: [], ask_id: None }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   4.318s] (12/33) toolaah-alloc::pg future_gate::pg_future_gate_due_sell_trades_happy
+  stdout ───
+
+    running 1 test
+    test future_gate::pg_future_gate_due_sell_trades_happy ... FAILED
+
+    failures:
+
+    failures:
+        future_gate::pg_future_gate_due_sell_trades_happy
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 32 filtered out; finished in 4.31s
+
+  stderr ───
+
+    thread 'future_gate::pg_future_gate_due_sell_trades_happy' (3533680) panicked at crates/toolaah-alloc/tests/pg/future_gate.rs:62:10:
+    called `Result::unwrap()` on an `Err` value: Error { code: Internal, detail: "not implemented", fields: [], ask_id: None }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.967s] (13/33) toolaah-alloc::pg future_gate::pg_future_gate_sell_trade_none
+  stdout ───
+
+    running 1 test
+    test future_gate::pg_future_gate_sell_trade_none ... FAILED
+
+    failures:
+
+    failures:
+        future_gate::pg_future_gate_sell_trade_none
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 32 filtered out; finished in 0.96s
+
+  stderr ───
+
+    thread 'future_gate::pg_future_gate_sell_trade_none' (3534199) panicked at crates/toolaah-alloc/tests/pg/future_gate.rs:131:58:
+    called `Result::unwrap()` on an `Err` value: Error { code: Internal, detail: "not implemented", fields: [], ask_id: None }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   1.101s] (14/33) toolaah-alloc::pg path_b::pg_path_b_bars_by_no_empty
+  stdout ───
+
+    running 1 test
+    test path_b::pg_path_b_bars_by_no_empty ... FAILED
+
+    failures:
+
+    failures:
+        path_b::pg_path_b_bars_by_no_empty
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 32 filtered out; finished in 1.09s
+
+  stderr ───
+
+    thread 'path_b::pg_path_b_bars_by_no_empty' (3534262) panicked at crates/toolaah-alloc/tests/pg/path_b.rs:65:47:
+    called `Result::unwrap()` on an `Err` value: Error { code: Internal, detail: "not implemented", fields: [], ask_id: None }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   1.134s] (15/33) toolaah-alloc::pg path_b::pg_path_b_open_sell_trades_empty
+  stdout ───
+
+    running 1 test
+    test path_b::pg_path_b_open_sell_trades_empty ... FAILED
+
+    failures:
+
+    failures:
+        path_b::pg_path_b_open_sell_trades_empty
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 32 filtered out; finished in 1.12s
+
+  stderr ───
+
+    thread 'path_b::pg_path_b_open_sell_trades_empty' (3534268) panicked at crates/toolaah-alloc/tests/pg/path_b.rs:136:10:
+    called `Result::unwrap()` on an `Err` value: Error { code: Internal, detail: "not implemented", fields: [], ask_id: None }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   1.182s] (16/33) toolaah-alloc::pg path_b::pg_path_b_bars_by_no_happy
+  stdout ───
+
+    running 1 test
+    test path_b::pg_path_b_bars_by_no_happy ... FAILED
+
+    failures:
+
+    failures:
+        path_b::pg_path_b_bars_by_no_happy
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 32 filtered out; finished in 1.17s
+
+  stderr ───
+
+    thread 'path_b::pg_path_b_bars_by_no_happy' (3534264) panicked at crates/toolaah-alloc/tests/pg/path_b.rs:30:10:
+    called `Result::unwrap()` on an `Err` value: Error { code: Internal, detail: "not implemented", fields: [], ask_id: None }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   1.165s] (17/33) toolaah-alloc::pg path_b::pg_path_b_open_sell_trades_happy
+  stdout ───
+
+    running 1 test
+    test path_b::pg_path_b_open_sell_trades_happy ... FAILED
+
+    failures:
+
+    failures:
+        path_b::pg_path_b_open_sell_trades_happy
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 32 filtered out; finished in 1.12s
+
+  stderr ───
+
+    thread 'path_b::pg_path_b_open_sell_trades_happy' (3534318) panicked at crates/toolaah-alloc/tests/pg/path_b.rs:96:10:
+    called `Result::unwrap()` on an `Err` value: Error { code: Internal, detail: "not implemented", fields: [], ask_id: None }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.840s] (18/33) toolaah-alloc::pg path_b::pg_path_b_save_pinned_empty
+  stdout ───
+
+    running 1 test
+    test path_b::pg_path_b_save_pinned_empty ... FAILED
+
+    failures:
+
+    failures:
+        path_b::pg_path_b_save_pinned_empty
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 32 filtered out; finished in 0.83s
+
+  stderr ───
+
+    thread 'path_b::pg_path_b_save_pinned_empty' (3534438) panicked at crates/toolaah-alloc/tests/pg/path_b.rs:215:10:
+    called `Result::unwrap()` on an `Err` value: Error { code: Internal, detail: "not implemented", fields: [], ask_id: None }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   1.128s] (19/33) toolaah-alloc::pg path_b::pg_path_b_save_pinned_happy
+  stdout ───
+
+    running 1 test
+    test path_b::pg_path_b_save_pinned_happy ... FAILED
+
+    failures:
+
+    failures:
+        path_b::pg_path_b_save_pinned_happy
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 32 filtered out; finished in 1.12s
+
+  stderr ───
+
+    thread 'path_b::pg_path_b_save_pinned_happy' (3534440) panicked at crates/toolaah-alloc/tests/pg/path_b.rs:159:10:
+    called `Result::unwrap()` on an `Err` value: Error { code: Internal, detail: "not implemented", fields: [], ask_id: None }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   1.338s] (20/33) toolaah-alloc::pg path_b::pg_path_b_save_pinned_bar_allocated
+  stdout ───
+
+    running 1 test
+    test path_b::pg_path_b_save_pinned_bar_allocated ... FAILED
+
+    failures:
+
+    failures:
+        path_b::pg_path_b_save_pinned_bar_allocated
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 32 filtered out; finished in 1.32s
+
+  stderr ───
+
+    thread 'path_b::pg_path_b_save_pinned_bar_allocated' (3534428) panicked at crates/toolaah-alloc/tests/pg/path_b.rs:200:5:
+    assertion `left == right` failed
+      left: Internal
+     right: BarAllocated
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   1.562s] (21/33) toolaah-alloc::pg reallot::pg_reallot_apply_applied
+  stdout ───
+
+    running 1 test
+    test reallot::pg_reallot_apply_applied ... FAILED
+
+    failures:
+
+    failures:
+        reallot::pg_reallot_apply_applied
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 32 filtered out; finished in 1.55s
+
+  stderr ───
+
+    thread 'reallot::pg_reallot_apply_applied' (3534454) panicked at crates/toolaah-alloc/tests/pg/reallot.rs:151:53:
+    called `Result::unwrap()` on an `Err` value: Error { code: Internal, detail: "not implemented", fields: [], ask_id: None }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   1.289s] (22/33) toolaah-alloc::pg reallot::pg_reallot_apply_bar_allocated_writes_nothing
+  stdout ───
+
+    running 1 test
+    test reallot::pg_reallot_apply_bar_allocated_writes_nothing ... FAILED
+
+    failures:
+
+    failures:
+        reallot::pg_reallot_apply_bar_allocated_writes_nothing
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 32 filtered out; finished in 1.28s
+
+  stderr ───
+
+    thread 'reallot::pg_reallot_apply_bar_allocated_writes_nothing' (3534500) panicked at crates/toolaah-alloc/tests/pg/reallot.rs:241:53:
+    called `Result::unwrap()` on an `Err` value: Error { code: Internal, detail: "not implemented", fields: [], ask_id: None }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   1.932s] (23/33) toolaah-alloc::pg reallot::pg_reallot_apply_empty_plan
+  stdout ───
+
+    running 1 test
+    test reallot::pg_reallot_apply_empty_plan ... FAILED
+
+    failures:
+
+    failures:
+        reallot::pg_reallot_apply_empty_plan
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 32 filtered out; finished in 1.92s
+
+  stderr ───
+
+    thread 'reallot::pg_reallot_apply_empty_plan' (3534608) panicked at crates/toolaah-alloc/tests/pg/reallot.rs:292:51:
+    called `Result::unwrap()` on an `Err` value: Error { code: Internal, detail: "not implemented", fields: [], ask_id: None }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   1.824s] (24/33) toolaah-alloc::pg reallot::pg_reallot_apply_released_locked_writes_nothing
+  stdout ───
+
+    running 1 test
+    test reallot::pg_reallot_apply_released_locked_writes_nothing ... FAILED
+
+    failures:
+
+    failures:
+        reallot::pg_reallot_apply_released_locked_writes_nothing
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 32 filtered out; finished in 1.81s
+
+  stderr ───
+
+    thread 'reallot::pg_reallot_apply_released_locked_writes_nothing' (3534667) panicked at crates/toolaah-alloc/tests/pg/reallot.rs:265:53:
+    called `Result::unwrap()` on an `Err` value: Error { code: Internal, detail: "not implemented", fields: [], ask_id: None }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   2.019s] (25/33) toolaah-alloc::pg reallot::pg_reallot_apply_stale_writes_nothing
+  stdout ───
+
+    running 1 test
+    test reallot::pg_reallot_apply_stale_writes_nothing ... FAILED
+
+    failures:
+
+    failures:
+        reallot::pg_reallot_apply_stale_writes_nothing
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 32 filtered out; finished in 2.01s
+
+  stderr ───
+
+    thread 'reallot::pg_reallot_apply_stale_writes_nothing' (3534741) panicked at crates/toolaah-alloc/tests/pg/reallot.rs:201:53:
+    called `Result::unwrap()` on an `Err` value: Error { code: Internal, detail: "not implemented", fields: [], ask_id: None }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   1.736s] (26/33) toolaah-alloc::pg reallot::pg_reallot_snapshot_happy
+  stdout ───
+
+    running 1 test
+    test reallot::pg_reallot_snapshot_happy ... FAILED
+
+    failures:
+
+    failures:
+        reallot::pg_reallot_snapshot_happy
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 32 filtered out; finished in 1.73s
+
+  stderr ───
+
+    thread 'reallot::pg_reallot_snapshot_happy' (3534754) panicked at crates/toolaah-alloc/tests/pg/reallot.rs:64:62:
+    called `Result::unwrap()` on an `Err` value: Error { code: Internal, detail: "not implemented", fields: [], ask_id: None }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.881s] (27/33) toolaah-alloc::pg reallot::pg_reallot_snapshot_not_found
+  stdout ───
+
+    running 1 test
+    test reallot::pg_reallot_snapshot_not_found ... FAILED
+
+    failures:
+
+    failures:
+        reallot::pg_reallot_snapshot_not_found
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 32 filtered out; finished in 0.87s
+
+  stderr ───
+
+    thread 'reallot::pg_reallot_snapshot_not_found' (3534838) panicked at crates/toolaah-alloc/tests/pg/reallot.rs:118:5:
+    assertion `left == right` failed
+      left: Internal
+     right: NotFound
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   1.138s] (28/33) toolaah-alloc::pg reallot::pg_reallot_snapshot_pending_vs_done
+  stdout ───
+
+    running 1 test
+    test reallot::pg_reallot_snapshot_pending_vs_done ... FAILED
+
+    failures:
+
+    failures:
+        reallot::pg_reallot_snapshot_pending_vs_done
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 32 filtered out; finished in 1.13s
+
+  stderr ───
+
+    thread 'reallot::pg_reallot_snapshot_pending_vs_done' (3534841) panicked at crates/toolaah-alloc/tests/pg/reallot.rs:129:65:
+    called `Result::unwrap()` on an `Err` value: Error { code: Internal, detail: "not implemented", fields: [], ask_id: None }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.897s] (29/33) toolaah-alloc::pg service::pg_service_commit
+  stdout ───
+
+    running 1 test
+    test service::pg_service_commit ... FAILED
+
+    failures:
+
+    failures:
+        service::pg_service_commit
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 32 filtered out; finished in 0.89s
+
+  stderr ───
+
+    thread 'service::pg_service_commit' (3534910) panicked at crates/toolaah-alloc/tests/pg/service.rs:64:10:
+    called `Result::unwrap()` on an `Err` value: Error { code: Internal, detail: "not implemented", fields: [], ask_id: None }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.914s] (30/33) toolaah-alloc::pg service::pg_service_impact
+  stdout ───
+
+    running 1 test
+    test service::pg_service_impact ... FAILED
+
+    failures:
+
+    failures:
+        service::pg_service_impact
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 32 filtered out; finished in 0.91s
+
+  stderr ───
+
+    thread 'service::pg_service_impact' (3534916) panicked at crates/toolaah-alloc/tests/pg/service.rs:174:57:
+    called `Result::unwrap()` on an `Err` value: Error { code: Internal, detail: "AllocService::impact is not implemented", fields: [], ask_id: None }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   1.083s] (31/33) toolaah-alloc::pg service::pg_service_impact_not_found
+  stdout ───
+
+    running 1 test
+    test service::pg_service_impact_not_found ... FAILED
+
+    failures:
+
+    failures:
+        service::pg_service_impact_not_found
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 32 filtered out; finished in 1.07s
+
+  stderr ───
+
+    thread 'service::pg_service_impact_not_found' (3534926) panicked at crates/toolaah-alloc/tests/pg/service.rs:203:5:
+    assertion `left == right` failed
+      left: Internal
+     right: NotFound
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   1.058s] (32/33) toolaah-alloc::pg service::pg_service_path_b
+  stdout ───
+
+    running 1 test
+    test service::pg_service_path_b ... FAILED
+
+    failures:
+
+    failures:
+        service::pg_service_path_b
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 32 filtered out; finished in 1.05s
+
+  stderr ───
+
+    thread 'service::pg_service_path_b' (3534952) panicked at crates/toolaah-alloc/tests/pg/service.rs:138:56:
+    called `Result::unwrap()` on an `Err` value: Error { code: Internal, detail: "not implemented", fields: [], ask_id: None }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.997s] (33/33) toolaah-alloc::pg service::pg_service_reallot
+  stdout ───
+
+    running 1 test
+    test service::pg_service_reallot ... FAILED
+
+    failures:
+
+    failures:
+        service::pg_service_reallot
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 32 filtered out; finished in 0.99s
+
+  stderr ───
+
+    thread 'service::pg_service_reallot' (3534976) panicked at crates/toolaah-alloc/tests/pg/service.rs:92:10:
+    called `Result::unwrap()` on an `Err` value: Error { code: Internal, detail: "not implemented", fields: [], ask_id: None }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+────────────
+     Summary [ 587.952s] 33 tests run: 0 passed, 33 failed, 0 skipped
+        FAIL [ 522.791s] ( 1/33) toolaah-alloc::pg commit::pg_commit_save_race_one_winner
+        FAIL [ 523.101s] ( 2/33) toolaah-alloc::pg commit::pg_commit_save_empty
+        FAIL [ 523.632s] ( 3/33) toolaah-alloc::pg commit::pg_commit_save_happy
+        FAIL [  23.183s] ( 4/33) toolaah-alloc::pg commit::pg_commit_save_stale_version
+        FAIL [ 575.937s] ( 5/33) toolaah-alloc::pg commit::pg_commit_save_live_bar
+        FAIL [  53.619s] ( 6/33) toolaah-alloc::pg commit::pg_commit_snapshot_empty
+        FAIL [  53.206s] ( 7/33) toolaah-alloc::pg commit::pg_commit_snapshot_gold_has_no_package
+        FAIL [  31.072s] ( 8/33) toolaah-alloc::pg commit::pg_commit_snapshot_happy
+        FAIL [   4.404s] ( 9/33) toolaah-alloc::pg commit::pg_commit_snapshot_mixed_commodity_is_validation
+        FAIL [   4.387s] (10/33) toolaah-alloc::pg future_gate::pg_future_gate_due_sell_trades_empty
+        FAIL [   4.068s] (11/33) toolaah-alloc::pg future_gate::pg_future_gate_sell_trade_found
+        FAIL [   4.318s] (12/33) toolaah-alloc::pg future_gate::pg_future_gate_due_sell_trades_happy
+        FAIL [   0.967s] (13/33) toolaah-alloc::pg future_gate::pg_future_gate_sell_trade_none
+        FAIL [   1.101s] (14/33) toolaah-alloc::pg path_b::pg_path_b_bars_by_no_empty
+        FAIL [   1.134s] (15/33) toolaah-alloc::pg path_b::pg_path_b_open_sell_trades_empty
+        FAIL [   1.182s] (16/33) toolaah-alloc::pg path_b::pg_path_b_bars_by_no_happy
+        FAIL [   1.165s] (17/33) toolaah-alloc::pg path_b::pg_path_b_open_sell_trades_happy
+        FAIL [   0.840s] (18/33) toolaah-alloc::pg path_b::pg_path_b_save_pinned_empty
+        FAIL [   1.128s] (19/33) toolaah-alloc::pg path_b::pg_path_b_save_pinned_happy
+        FAIL [   1.338s] (20/33) toolaah-alloc::pg path_b::pg_path_b_save_pinned_bar_allocated
+        FAIL [   1.562s] (21/33) toolaah-alloc::pg reallot::pg_reallot_apply_applied
+        FAIL [   1.289s] (22/33) toolaah-alloc::pg reallot::pg_reallot_apply_bar_allocated_writes_nothing
+        FAIL [   1.932s] (23/33) toolaah-alloc::pg reallot::pg_reallot_apply_empty_plan
+        FAIL [   1.824s] (24/33) toolaah-alloc::pg reallot::pg_reallot_apply_released_locked_writes_nothing
+        FAIL [   2.019s] (25/33) toolaah-alloc::pg reallot::pg_reallot_apply_stale_writes_nothing
+        FAIL [   1.736s] (26/33) toolaah-alloc::pg reallot::pg_reallot_snapshot_happy
+        FAIL [   0.881s] (27/33) toolaah-alloc::pg reallot::pg_reallot_snapshot_not_found
+        FAIL [   1.138s] (28/33) toolaah-alloc::pg reallot::pg_reallot_snapshot_pending_vs_done
+        FAIL [   0.897s] (29/33) toolaah-alloc::pg service::pg_service_commit
+        FAIL [   0.914s] (30/33) toolaah-alloc::pg service::pg_service_impact
+        FAIL [   1.083s] (31/33) toolaah-alloc::pg service::pg_service_impact_not_found
+        FAIL [   1.058s] (32/33) toolaah-alloc::pg service::pg_service_path_b
+        FAIL [   0.997s] (33/33) toolaah-alloc::pg service::pg_service_reallot
+error: test run failed
+exit: 100

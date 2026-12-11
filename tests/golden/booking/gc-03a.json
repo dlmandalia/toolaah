@@ -1,0 +1,55 @@
+{
+  "id": "GC-03a",
+  "fr": [
+    "FR-7",
+    "FR-68"
+  ],
+  "at_ids": [
+    "AT-FR-7-a"
+  ],
+  "source": "07-test-plan.md §3 GC-03a",
+  "path": "cloud",
+  "chat_line": "L44 7 peti price 169536 Chintamani",
+  "wa_msg_json": {
+    "event": "message",
+    "device_id": "628000000000@s.whatsapp.net",
+    "payload": {
+      "id": "GC03A-M1",
+      "chat_id": "120363000000000000@g.us",
+      "from": "919800000131@s.whatsapp.net",
+      "from_name": "LKS member",
+      "timestamp": "2026-11-24T05:41:00Z",
+      "is_from_me": false,
+      "body": "7 peti price 169536 Chintamani"
+    }
+  },
+  "expect": {
+    "writes": 1,
+    "asks": 1,
+    "reply_re": null,
+    "eyes": true
+  },
+  "given": {
+    "isolated": true,
+    "clock_from_msg_ts": true,
+    "no_prior_trade_for": "CHINTAMANI"
+  },
+  "want": {
+    "trades": [
+      {
+        "party": "CHINTAMANI",
+        "peti": 7,
+        "qty_kg": "210",
+        "mcx_inr_per_kg": "169536",
+        "premium_inr_per_kg": null,
+        "net_inr_per_kg": null,
+        "status": "INCOMPLETE",
+        "awaiting": "premium",
+        "in_pending": true,
+        "alloc_rows": 0,
+        "dos": 0
+      }
+    ]
+  },
+  "note": "FR-72 30-min reminder must not fire inside the case window."
+}

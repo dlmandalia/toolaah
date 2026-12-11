@@ -1,0 +1,45 @@
+date: 2026-12-03T14:19:08Z
+os: Microsoft Windows NT 10.0.26300.0 (Windows PowerShell 5.1.26100.10068; C:\toolaah-wt\225-cr-031-m31-w1 holds a git archive of toolaah-wa-bridge + contracts at the job branch HEAD; npm ci --prefer-offline)
+node --version: v24.15.0
+npm --version: 11.12.1
+commit: 75ee410 (same tree as the Linux run)
+
+PS> Set-Location C:\toolaah-wt\225-cr-031-m31-w1; npm --prefix toolaah-wa-bridge test -- --test-name-pattern booking_send_hook
+
+> toolaah-wa-bridge@0.1.0 test
+> tsc --noEmit && node --test --test-name-pattern booking_send_hook
+
+✔ test\core_client\core_client.test.ts (357.369ms)
+▶ booking_send_hook
+  ✔ booking_send_attempting_fsync_before_gowa (10.6179ms)
+  ✔ booking_send_fsync_fail_does_not_call_gowa_reports_local_log (3.4161ms)
+  ✔ booking_send_accepted_then_ack_then_confirmed (1.3516ms)
+  ✔ booking_send_past_local_deadline_no_gowa_reports_unknown (0.7242ms)
+  ✔ replay_attempting_posts_unknown_never_resends (1.0636ms)
+  ✔ replay_accepted_reposts_ack (1.3566ms)
+  ✔ generic_kind_send_unchanged (4.833ms)
+  ✔ loadSendLog_undefined_booking_row_does_not_call_gowa (4.7499ms)
+  ✔ booking_post row validation: valid row passes, missing idem_key and booking keys on reply fail the page (1.5553ms)
+  ✔ booking row goes to the port with the run signal, never to sendText/sendReact/sendFile (1.941ms)
+  ✔ mixed page with no booking port still sends and acks the reply (0.6076ms)
+  ✔ run replays booking sends once before the first poll and reports their errors (1.3168ms)
+  ✔ a /fail answered with 2018 falls back to /unknown (0.3202ms)
+  ✔ a GOWA error reports /unknown, never /fail, and never resends (0.6291ms)
+  ✔ ack retry stops on abort without confirmed (1.0099ms)
+  ✔ a duplicate idem_key:att makes no second GOWA call (0.642ms)
+  ✔ replay: one failure does not stop the rest, replayOpen throwing is one error, query_escalate keys are skipped (0.5141ms)
+✔ booking_send_hook (41.8941ms)
+✔ test\outbox_send\outbox_send.test.ts (354.2448ms)
+✔ test\outbox_send\query_escalate_send_hook.test.ts (354.2626ms)
+✔ test\timer_clock\timer_clock.test.ts (328.1143ms)
+✔ test\webhook_queue\webhook_queue.test.ts (324.8226ms)
+✔ tests\smoke.test.ts (277.2101ms)
+ℹ tests 23
+ℹ suites 1
+ℹ pass 23
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 467.01
+exit: 0

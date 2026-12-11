@@ -1,0 +1,32 @@
+date: 2026-12-06T20:37:07Z
+os: Microsoft Windows 11 Home Single Language / Microsoft Windows NT 10.0.26300.0
+shell: Windows PowerShell 5.1.26100.10068
+
+WINDOWS-GAP: no Rust toolchain on the Windows host; the run goes through WSL2 from PowerShell (WSL2 counts as the Windows host).
+
+PS> wsl -- bash -l /home/dipen/toolaah-wt/315-cr-078-make-postgresql/evidence/CR-078/run.sh windows /home/dipen/toolaah-wt/315-cr-078-make-postgresql
+run: windows
+date: 2026-12-06T20:37:08Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+rust: rustc 1.100.0 (0ef1bc386 2026-11-09)
+checkout: 10aae67 (factory/315-cr-078-make-postgresql), /home/dipen/toolaah-wt/315-cr-078-make-postgresql
+
+== (a) default workspace run, TOOLAAH_TEST_PG_URL and TOOLAAH_TEST_DB_URL unset
+$ cargo test --workspace --locked
+test result lines: 260 ok, 0 FAILED, 0 panics
+exit: 0
+toolaah-outbox targets run:
+     Running unittests src/lib.rs (target/debug/build/toolaah-outbox/5a352b4fcdf2ff78/out/toolaah_outbox-5a352b4fcdf2ff78)
+     Running tests/booking_post/main.rs (target/debug/build/toolaah-outbox/496946018647c6a8/out/booking_post-496946018647c6a8)
+     Running tests/digest/main.rs (target/debug/build/toolaah-outbox/20eecfac13c98df1/out/digest-20eecfac13c98df1)
+     Running tests/gate_races/main.rs (target/debug/build/toolaah-outbox/7e74dc74cdbedd13/out/gate_races-7e74dc74cdbedd13)
+     Running tests/handoff/main.rs (target/debug/build/toolaah-outbox/2264fcfb7eca13ea/out/handoff-2264fcfb7eca13ea)
+     Running tests/query_escalate/main.rs (target/debug/build/toolaah-outbox/04a05932ba8f4386/out/query_escalate-04a05932ba8f4386)
+     Running tests/queue/main.rs (target/debug/build/toolaah-outbox/cb5e5690d32adf1a/out/queue-cb5e5690d32adf1a)
+     Running tests/scheduler/main.rs (target/debug/build/toolaah-outbox/f6c3393835b77aca/out/scheduler-f6c3393835b77aca)
+toolaah-outbox gated targets (tests/pg, raw_sql_*) in output: 0
+raw_sql_constraints mentions in output: 0
+scaffold::at_nfr_4_a: test scaffold::at_nfr_4_a ... ok
+
+result: ok
+exit=0

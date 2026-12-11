@@ -1,0 +1,38 @@
+red: CR-063 before the fix (tests written, hook.rs still "AND kind <> 'carry_settle'", no 0218: only 0212's guard)
+date: 2026-12-06T13:12:57Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+checkout: e8a898d + uncommitted tests (factory/291-cr-063-0212-q2)
+TOOLAAH_TEST_DB_URL=postgres://postgres@127.0.0.1:55432/toolaah_test (compose.test.yml --profile db; PGPASSWORD from tests/.secrets, not shown)
+
+$ ls contracts/sql | grep q2_net
+(none)
+
+$ cargo test --locked -p toolaah-delivery --test carry_settle_ask carry_settle_ask_expiry_exclusion_const_exact
+running 1 test
+test expiry::carry_settle_ask_expiry_exclusion_const_exact ... FAILED
+thread 'expiry::carry_settle_ask_expiry_exclusion_const_exact' (422639) panicked at crates/toolaah-delivery/tests/carry_settle_ask/expiry.rs:22:5:
+  left: "AND kind <> 'carry_settle'"
+ right: "AND kind NOT IN ('carry_settle','net_fix')"
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 33 filtered out; finished in 0.00s
+
+$ cargo test --locked -p toolaah-delivery --features postgres --test delivery_net -- cr063_net_extra_billed_without_proof_rejected cr063_net_extra_billed_with_issued_net_extra_note_accepted
+running 2 tests
+test pg::cr063::cr063_net_extra_billed_without_proof_rejected ... FAILED
+test pg::cr063::cr063_net_extra_billed_with_issued_net_extra_note_accepted ... FAILED
+thread 'pg::cr063::cr063_net_extra_billed_without_proof_rejected' (422678) panicked at crates/toolaah-delivery/tests/delivery_net/pg/cr063.rs:173:5:
+{"kind":"EXTRA_BILLED","net_id":1,"inv_no":"-","petis_combined":1,"net_e4":2000,"rate_paise":9050000,"fix_p":9050000}: toolaah:fr162_extra_billed_fields: EXTRA_BILLED needs rate_paise > 0, invoice_id and invoice_line_id
+thread 'pg::cr063::cr063_net_extra_billed_with_issued_net_extra_note_accepted' (422677) panicked at crates/toolaah-delivery/tests/delivery_net/pg/cr063.rs:163:9:
+{"kind":"EXTRA_BILLED","net_id":1,"inv_no":"-","petis_combined":1,"net_e4":2000,"rate_paise":9050000,"fix_p":9050000} rejected: ("P0001", "toolaah:fr162_extra_billed_fields: EXTRA_BILLED needs rate_paise > 0, invoice_id and invoice_line_id")
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 55 filtered out; finished in 1.25s
+
+red 2: 0218 net branch added as a plain SECURITY INVOKER function (as 0212). As toolaah_app, which has no grant on note (0200 ran after 0014; out of scope to grant), the note read is a privilege error, so 0218 must read as its owner.
+date: 2026-12-06T13:14:00Z
+
+$ cargo test --locked -p toolaah-delivery --features postgres --test delivery_net -- cr063_note_proof_as_toolaah_app
+running 1 test
+test pg::cr063::cr063_note_proof_as_toolaah_app ... FAILED
+thread 'pg::cr063::cr063_note_proof_as_toolaah_app' (426819) panicked at crates/toolaah-delivery/tests/delivery_net/pg/cr063.rs:476:5:
+assertion `left == right` failed: permission denied for table note
+  left: "42501"
+ right: "P0001"
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 56 filtered out; finished in 1.21s

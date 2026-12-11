@@ -1,0 +1,46 @@
+U3.24 settle latency gate: C:\Users\dipen\AppData\Local\Temp\u324-win\toolaah\evidence\U3.24\run-windows
+
+stats (ms, nearest-rank):
+under_head_ms:
+  rev32: n=200 p50=0.395 p95=0.437 p99=0.591 (indicative)
+  single: n=200 p50=0.395 p95=0.442 p99=0.477 (indicative)
+  all: n=400 p50=0.395 p95=0.441 p99=0.535 (indicative)
+head_hold_ms:
+  rev32: n=200 p50=9.767 p95=27.077 p99=41.643 (indicative)
+  single: n=200 p50=9.392 p95=30.883 p99=36.509 (indicative)
+  all: n=400 p50=9.454 p95=29.188 p99=40.403 (indicative)
+txn_ms:
+  rev32: n=200 p50=13.444 p95=30.803 p99=45.341 (indicative)
+  single: n=200 p50=12.797 p95=34.114 p99=39.897 (indicative)
+  all: n=400 p50=13.233 p95=32.517 p99=44.209 (indicative)
+series_hold_ms:
+  rev32: n=200 p50=11.477 p95=28.854 p99=43.383 (indicative)
+  single: n=200 p50=11.179 p95=32.627 p99=38.314 (indicative)
+  all: n=400 p50=11.246 p95=30.924 p99=42.238 (indicative)
+ui_save (F17 burst):
+  burst: n=200 p50=108.917 p95=214.423 p99=228.419 (indicative)
+  reallot: n=10 p50=224.850 p95=253.296 p99=253.296 (indicative)
+  settle: n=20 p50=248.857 p95=280.207 p99=285.752 (indicative)
+
+gates:
+PASS under_head_ms rev32 p99 indicative 0.591 <= 5 (n=200)
+PASS under_head_ms single p99 indicative 0.477 <= 5 (n=200)
+PASS under_head_ms all p99 indicative 0.535 <= 5 (n=400)
+PASS head_hold_ms rev32 p99 indicative 41.643 <= 60 (n=200)
+PASS head_hold_ms single p99 indicative 36.509 <= 60 (n=200)
+PASS head_hold_ms all p99 indicative 40.403 <= 60 (n=400)
+PASS txn_ms rev32 p99 indicative 45.341 <= 150 (n=200)
+PASS txn_ms single p99 indicative 39.897 <= 150 (n=200)
+PASS txn_ms all p99 indicative 44.209 <= 150 (n=400)
+PASS series_hold_ms rev32 p99 indicative 43.383 <= 75 (n=200)
+PASS series_hold_ms single p99 indicative 38.314 <= 75 (n=200)
+PASS series_hold_ms all p99 indicative 42.238 <= 75 (n=400)
+PASS under_head_rts == 2 on every row (0 of 400 differ)
+PASS rev32 (32-reversal worst case) present n=200
+PASS ui_save burst p99 indicative 228.419 <= 500 (n=200)
+PASS reps 10 >= 10
+PASS outage: PASS begin_3001_zero_writes
+PASS outage: PASS commit_3006_persisted_retry
+PASS outage: PASS commit_3006_not_persisted_retry
+
+RESULT: PASS

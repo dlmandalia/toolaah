@@ -794,7 +794,7 @@ export interface components {
             title: string;
             status: number;
             /** @enum {string} */
-            code: "VALIDATION" | "AMBIGUOUS" | "NOT_FOUND" | "PAYLOAD_TOO_LARGE" | "UNAUTHORIZED" | "PRECONDITION_REQUIRED" | "VERSION_STALE" | "DUPLICATE_HELD" | "BAR_ALLOCATED" | "WEIGHT_TOLERANCE" | "RELEASED_LOCKED" | "BLOCKED_DO" | "SERIES_CONFLICT" | "CLAIM_LEASE_LOST" | "QUORUM_LOST" | "AI_EXHAUSTED" | "DEADLINE" | "BUSY" | "RETRY_EXHAUSTED" | "HELD" | "INTERNAL";
+            code: "VALIDATION" | "AMBIGUOUS" | "NOT_FOUND" | "PAYLOAD_TOO_LARGE" | "UNAUTHORIZED" | "PRECONDITION_REQUIRED" | "VERSION_STALE" | "DUPLICATE_HELD" | "BAR_ALLOCATED" | "WEIGHT_TOLERANCE" | "RELEASED_LOCKED" | "BLOCKED_DO" | "SERIES_CONFLICT" | "CLAIM_LEASE_LOST" | "SETTLE_DUP_HELD" | "ASK_CAS_FAILED" | "GATE_STILL_CLOSED" | "APPROVAL_REQUIRED" | "QUORUM_LOST" | "AI_EXHAUSTED" | "DEADLINE" | "BUSY" | "RETRY_EXHAUSTED" | "HELD" | "INTERNAL";
             code_num: number;
             detail?: string;
             fields?: {
@@ -1046,6 +1046,42 @@ export interface components {
         };
         /** @description 409 / 2008 CLAIM_LEASE_LOST: write txn finds other attempt_id on msg_claim; no write. */
         CLAIM_LEASE_LOST: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"];
+            };
+        };
+        /** @description 409 / 2009 SETTLE_DUP_HELD: settle_dup_key conflict while a settle is held. */
+        SETTLE_DUP_HELD: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"];
+            };
+        };
+        /** @description 409 / 2010 ASK_CAS_FAILED: ask CAS updated 0 rows; no new ask. */
+        ASK_CAS_FAILED: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"];
+            };
+        };
+        /** @description 409 / 2011 GATE_STILL_CLOSED: UI release while FR-133 CLOSED or (for a party row) switch OFF. */
+        GATE_STILL_CLOSED: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"];
+            };
+        };
+        /** @description 400 / 2012 APPROVAL_REQUIRED: FR-133 open without confirm + approval_text. */
+        APPROVAL_REQUIRED: {
             headers: {
                 [name: string]: unknown;
             };
@@ -1847,9 +1883,17 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
+                    /**
+                     * Format: int64
+                     * @description The buy trade the bars arrive against.
+                     */
+                    trade_id: number;
                     bars: {
                         bar_no: string;
                         weight: components["schemas"]["Qty"];
+                        /** @description Refiner or mint stamped on the bar, stored as sent. */
+                        brand: string;
+                        declared_weight: components["schemas"]["Qty"];
                     }[];
                 };
             };
@@ -1868,6 +1912,7 @@ export interface operations {
             };
             202: components["responses"]["InProgress"];
             401: components["responses"]["UNAUTHORIZED"];
+            404: components["responses"]["NOT_FOUND"];
             409: components["responses"]["BAR_ALLOCATED"];
             422: components["responses"]["WEIGHT_TOLERANCE"];
             500: components["responses"]["INTERNAL"];
@@ -2209,6 +2254,17 @@ export interface operations {
                     trade_ids: number[];
                     /** Format: int64 */
                     vault_id: number;
+                    /** @description Collector presented for this DO (CR-086). Rule 9 blocks the DO unless it matches the authority letter. Any error here is VALIDATION at path `collector`, with no digits. */
+                    collector?: {
+                        name: string;
+                        aadhaar_last4: string;
+                    } | null;
+                    /** @description The party's authority letter facts for this DO (CR-086). Never taken from history. */
+                    authority_letter?: {
+                        collector_name: string;
+                        aadhaar_last4: string;
+                        letter_ref: string;
+                    } | null;
                 };
             };
         };
@@ -2226,6 +2282,18 @@ export interface operations {
                         id: number;
                         /** Format: int64 */
                         version: number;
+                        /** @description Non-blocking DO check warning (CR-087); absent when there is none. */
+                        warning?: {
+                            /** @description invoice_amount_mismatch (CR-087) or rate_missing (CR-107). */
+                            name: string;
+                            /** Format: int64 */
+                            invoice_net_paise: number;
+                            /**
+                             * Format: int64
+                             * @description Absent for rate_missing (CR-107).
+                             */
+                            allotted_paise?: number;
+                        };
                     };
                 };
             };
@@ -2241,6 +2309,18 @@ export interface operations {
                         id: number;
                         /** Format: int64 */
                         version: number;
+                        /** @description Non-blocking DO check warning (CR-087); absent when there is none. */
+                        warning?: {
+                            /** @description invoice_amount_mismatch (CR-087) or rate_missing (CR-107). */
+                            name: string;
+                            /** Format: int64 */
+                            invoice_net_paise: number;
+                            /**
+                             * Format: int64
+                             * @description Absent for rate_missing (CR-107).
+                             */
+                            allotted_paise?: number;
+                        };
                     };
                 };
             };
@@ -2941,6 +3021,11 @@ export interface operations {
                     "application/json": {
                         items: Record<string, never>[];
                         next_cursor: string | null;
+                        /**
+                         * Format: int64
+                         * @description Core process resident memory in bytes at request time (`VmRSS` from /proc/self/status). Absent where the platform has no source.
+                         */
+                        rss_bytes?: number;
                     };
                 };
             };

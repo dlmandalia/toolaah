@@ -1,0 +1,26 @@
+# toolaah site.toml: VPS standby (U2.15, M33; 04-lld/02-w2-standby.md §2-3, 03-hld-deploy.md §2,
+# ADR-014).
+#
+# Template for /etc/toolaah/site.toml on the VPS (ops/standby/README.md). Copied from
+# deploy/site/common/site.toml; site lines: role, site, tailnet.host and the host in db.url.
+# db.url points at the PC primary over the tailnet, with no password: pg-init takes the upstream
+# host and port from it for pg_basebackup, and ops/standby/check.sh connects there as toolaah_mon
+# (pg_stat_replication and pg_replication_slots exist only on the primary). Change the host if the
+# PC's tailnet name is not toolaah-pc.
+#
+# No env vars are read. Secrets are never written here: each *_file key names a file mounted at
+# /run/secrets/<name> (deploy/site/common/secret-files.toml).
+# Check with: python3 -I -B deploy/site/common/check_site.py deploy/site/vps/site.toml
+
+role = "standby"
+site = "vps"
+
+[db]
+url = "postgresql://toolaah_mon@toolaah-pc:5432/toolaah"
+password_file = "/run/secrets/pg_repl_password"
+mon_password_file = "/run/secrets/pg_mon_password"
+sync_mode = "vps"
+sync_standbys = ["vps"]
+
+[tailnet]
+host = "vps"

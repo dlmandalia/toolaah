@@ -1,0 +1,5 @@
+error[E0599]: no associated function or constant named `default` found for struct `GatedRow` in the current scope
+ --> tests/handoff/ui/default.rs:5:26
+  |
+5 |     let _row = GatedRow::default();
+  |                          ^^^^^^^ associated function or constant not found in `GatedRow`
