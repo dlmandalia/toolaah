@@ -8,8 +8,9 @@ build = "../../.config/registry.rs"
 [lib]
 path = "lib.rs"
 
-# U2.22 replay harness (tests/e2e/replay/**). All already locked in the
-# root workspace; no new crate enters Cargo.lock.
+# U2.22 replay harness (tests/e2e/replay/**) and U3.02a latency harness
+# (tests/e2e/latency/**). All already locked in the root workspace; no new
+# crate enters Cargo.lock.
 [dependencies]
 toolaah-clock = { workspace = true }
 regex = { workspace = true }
