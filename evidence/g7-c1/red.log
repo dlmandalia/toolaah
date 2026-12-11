@@ -1,0 +1,114 @@
+date: 2026-12-11T02:36:57Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 GNU/Linux / Ubuntu 24.04.4 LTS (WSL2)
+shell: GNU bash 5.2.21(1)-release
+checkout: 427c4c87 (factory/182-u3-11-g7-c1), before ops/bench/c1/run.sh existed
+
+# Tests, fakes and validator written first; run before ops/bench/c1/run.sh existed.
+$ ls ops/bench/c1/run.sh
+ls: cannot access 'ops/bench/c1/run.sh': No such file or directory
+
+$ bash ops/bench/c1/test.sh
+missing /home/dipen/toolaah-wt/182-u3-11-g7-c1/ops/bench/c1/run.sh
+FAIL AT-NFR-2-a
+  - 300 ms: summary written
+  - 300 ms: p50/p95/p99 = 300
+  - 300 ms: n = 20
+  - 300 ms: indicative true (n < 1000)
+  - 300 ms: no fallback
+  - 300 ms: gate line PASS
+  - 300 ms: indicative in log
+  - 300 ms: config 1 PASS
+  - 300 ms: chunk_kb recorded
+  - n 1000: n = 1000
+  - n 1000: indicative false
+  - n 1000: p50 = 10
+  - n 1000: p99 = 500 (rank 990 of 11 x 500)
+  - n 1000: fallback named
+  - 301 ms: exit 1 (got 127)
+  - 301 ms: p99 = 301
+  - 301 ms: pass false
+  - 301 ms: gate line FAIL
+  - 301 ms: fallback in log
+  - 301 ms: fallback in summary
+  - 301 ms: config 1 FAIL
+  stderr: bash: /home/dipen/toolaah-wt/182-u3-11-g7-c1/ops/bench/c1/run.sh: No such file or directory
+FAIL AT-NFR-18-a
+  - ok: upload_ok true
+  - ok: upload sent to /allotments/manual
+  - ok: config 1 PASS
+  - partial: upload_ok false
+  - partial: check line FAIL
+  - partial: config 1 FAIL
+  - second upload fails: upload_ok false
+  - second upload fails: config 1 FAIL
+  stderr: bash: /home/dipen/toolaah-wt/182-u3-11-g7-c1/ops/bench/c1/run.sh: No such file or directory
+FAIL AT-NFR-8-a
+  - pass: every config 2 check true
+  - pass: recovery_ms recorded
+  - pass: config 2 PASS
+  - pass: outage twice (outage + flap)
+  - pass: restore twice
+  - pass: at least 5 stay-down probes
+  - pass: deadline save carries X-Budget-Ms
+  - pass: synchronous_standby_names read
+  - pass: DONE rows queried
+  - pass: flap row in log
+  - 2xx write in outage: block_3001 false
+  - 2xx write in outage: stay_down false
+  - 2xx write in outage: flap false
+  - 2xx write in outage: config 2 FAIL
+  - degrade: no_degrade false
+  - degrade: config 2 FAIL
+  - 200 while catching up: recovery_gated false
+  - 200 while catching up: config 2 FAIL
+  - 2xx write while catching up: recovery_gated false
+  - in-flight 200: inflight_3006 false
+  - in-flight 200: deadline_3006 false
+  - in-flight 200: config 2 FAIL
+  - late DONE: late_commit_not_done false
+  - late DONE: config 2 FAIL
+  - no recovery in time: recovery_gated false
+  - no recovery in time: recovery_ms null
+  stderr: bash: /home/dipen/toolaah-wt/182-u3-11-g7-c1/ops/bench/c1/run.sh: No such file or directory
+FAIL U3_11_commit_wait_flag
+  - 60 ms: FLAG line
+  - 60 ms: commit_wait_flag true
+  - 60 ms: commit_wait_p99_ms = 60
+  - 60 ms: flag alone keeps config 1 PASS
+  - 20 ms: commit_wait_flag false
+  - 20 ms: commit_wait_p99_ms = 20
+  stderr: bash: /home/dipen/toolaah-wt/182-u3-11-g7-c1/ops/bench/c1/run.sh: No such file or directory
+FAIL U3_11_restore_runs_once
+  - outage started before the stop
+  - restore ran exactly once
+  - log says the trap restored
+  stderr: bash: /home/dipen/toolaah-wt/182-u3-11-g7-c1/ops/bench/c1/run.sh: No such file or directory
+FAIL U3_11_no_config_exit_2
+  - default: exit 2 (got 127)
+  - TOOLAAH_C1_CONF missing file: exit 2 (got 127)
+  - --config missing file: exit 2 (got 127)
+  - TOOLAAH_C1_CONF set: summary.json written
+  - unknown key: exit 2 (got 127)
+  - config 2 without outage_cmd: exit 2 (got 127)
+  stderr: bash: /home/dipen/toolaah-wt/182-u3-11-g7-c1/ops/bench/c1/run.sh: No such file or directory
+FAIL U3_11_evidence_summary_json_complete
+  - fakes run: summary valid
+  - fakes run: source fakes
+  - fakes run: every check holds
+  - fakes run: pass false
+  - fakes run: exit 1 (got 127)
+  - fakes run: unit U3.11
+  - fakes run: two image digests
+  - committed evidence/g7-c1/summary.json valid
+  stderr: bash: /home/dipen/toolaah-wt/182-u3-11-g7-c1/ops/bench/c1/run.sh: No such file or directory
+FAIL U3_11_help_lists_every_key
+  - --help exit 0 (got 127)
+  - bench.conf.example has keys
+  stderr: bash: /home/dipen/toolaah-wt/182-u3-11-g7-c1/ops/bench/c1/run.sh: No such file or directory
+grep: /home/dipen/toolaah-wt/182-u3-11-g7-c1/ops/bench/c1/run.sh: No such file or directory
+grep: /home/dipen/toolaah-wt/182-u3-11-g7-c1/ops/bench/c1/run.sh: No such file or directory
+grep: /home/dipen/toolaah-wt/182-u3-11-g7-c1/ops/bench/c1/run.sh: No such file or directory
+FAIL U3_11_bench_is_read_only
+  - writes only summary.json in --out
+  stderr: bash: /home/dipen/toolaah-wt/182-u3-11-g7-c1/ops/bench/c1/run.sh: No such file or directory
+exit=1
