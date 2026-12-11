@@ -385,7 +385,7 @@ def ts_combine(hosts):
     elif all(h["result"] == "PASS" for h in hosts.values()):
         block["result"], block["reason"] = "PASS", "linux and windows PASS"
     else:
-        state = ", ".join(f"{k} {h['result']}" for k, h in hosts.items())
+        state = "; ".join(f"{k} {h['result']}" + (f": {h['reason']}" if h["result"] != "PASS" else "") for k, h in hosts.items())
         block["reason"] = f"needs PASS on linux and windows ({state})"
     return block
 

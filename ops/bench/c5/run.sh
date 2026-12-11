@@ -65,6 +65,7 @@ declare -A DEFAULTS=(
 NUMERIC=(cli_n qwen_n ts_ping_n fsync_workers fsync_rounds_min wsl_memory_min_gb)
 
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+repo=$(cd "$here/../../.." && pwd)
 
 usage() {
   cat <<'EOF'
@@ -149,7 +150,7 @@ refuse() {
 
 # ---- arguments --------------------------------------------------------------
 config=''
-out="$here/../../../evidence/g7-c5"
+out="$repo/evidence/g7-c5"
 sub=''
 allow_paid=false
 hooks=()
@@ -611,6 +612,6 @@ selected=$(
   IFS=,
   echo "${hooks[*]}"
 )
-py summary "$out/summary.json" "$tmp/hooks" "$selected" "$commit" "$tmp/digests" "$here/../../../defects" "$host"
+py summary "$out/summary.json" "$tmp/hooks" "$selected" "$commit" "$tmp/digests" "$repo/defects" "$host"
 log "c5: summary $out/summary.json"
 exit 0
