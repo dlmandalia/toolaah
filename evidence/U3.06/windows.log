@@ -1,0 +1,16 @@
+date: 2026-12-11T08:35:10Z
+os: Microsoft Windows NT 10.0.26300.0 (Windows PC, native python.exe via WSL interop)
+python: Python 3.15.2
+checkout: 1bf2fdea (factory/177-u3-06-fr-hidden, base origin/main 427c4c87), read as \\wsl.localhost\Ubuntu\home\dipen\toolaah-wt\177-u3-06-fr-hidden
+
+PS> pwsh -File tools\test-all.ps1
+Windows hidden-gate not run in this unit; covered by U3.08/U3.09 cross-os (#174/#175)
+exit=not-run
+
+> python.exe \\wsl.localhost\Ubuntu\home\dipen\toolaah-wt\177-u3-06-fr-hidden\evidence\U3.06\check_sweep.py \\wsl.localhost\Ubuntu\home\dipen\toolaah-wt\177-u3-06-fr-hidden
+PASS a_sweep_exists_commit_and_columns
+PASS b_every_fr_61_90_has_a_row
+PASS c_every_fr_has_pass_or_open_defect
+PASS d_defects_in_block_with_all_fields
+PASS e_no_unreferenced_d3xx_files
+exit=0

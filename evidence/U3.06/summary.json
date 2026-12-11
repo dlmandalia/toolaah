@@ -1,0 +1,18 @@
+{
+  "unit": "U3.06",
+  "commit": "427c4c877489f4cfeace7c94d446fcbecb2eedc6",
+  "image_digests": [],
+  "pass": true,
+  "numbers": {
+    "frs_total": 30,
+    "frs_pass": 0,
+    "frs_defect": 30,
+    "defects_opened": 30,
+    "tests_seen": 347,
+    "range_rows": 378,
+    "range_pass_rows": 0,
+    "hidden_gate_pass": 44,
+    "hidden_gate_fail": 2634,
+    "ci_run": "local hidden-gate main-427c4c87.txt"
+  }
+}
