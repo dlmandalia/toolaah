@@ -1,0 +1,90 @@
+#!/usr/bin/env bash
+# toolaah-bench-fake
+# Fake curl for ops/bench/c1/run.sh. Reads the arguments run.sh passes
+# (-o body, -D headers, -X method, -H, URL), writes a body and headers and
+# prints "<http code> <time_total>" for -w. Answers by link state:
+#   streaming  /readyz 200, saves 200, uploads per scenario
+#   down       /readyz 503 and saves 503 3001, unless the scenario says otherwise
+#   catching   same as down, unless the scenario says otherwise
+# Saves whose Idempotency-Key has -inflight- or -deadline- wait until the link
+# leaves streaming, then answer the inflight code.
+# Scenario keys:
+#   save_ms        save time_total in ms while streaming (default 20)
+#   upload         ok, partial (body cut, exit 18) or fail (HTTP 500) (default ok)
+#   outage_write   HTTP code of a save while down (default 503, code 3001)
+#   catchup_write  HTTP code of a save while catching up (default 503, code 3001)
+#   catchup_ready  HTTP code of /readyz while catching up (default 503)
+#   inflight       3006 (HTTP 503 HELD) or 200 for in-flight saves (default 3006)
+. "$(dirname "$0")/lib.sh"
+fake_log "$@"
+
+out=/dev/null
+hdr=/dev/null
+method=GET
+url=''
+key=''
+while (($# > 0)); do
+  case $1 in
+    -o) out=$2 && shift 2 ;;
+    -D) hdr=$2 && shift 2 ;;
+    -X) method=$2 && shift 2 ;;
+    -H)
+      [[ $2 == Idempotency-Key:* ]] && key=${2#*: }
+      shift 2
+      ;;
+    -w | --max-time | --data-binary) shift 2 ;;
+    -*) shift ;;
+    *) url=$1 && shift ;;
+  esac
+done
+
+# reply <http code> <body> [time_total ms] [exit code]
+reply() {
+  printf '%s' "$2" >"$out"
+  printf 'HTTP/1.1 %s Fake\r\nETag: "1"\r\n\r\n' "$1" >"$hdr"
+  awk -v c="$1" -v m="${3:-5}" 'BEGIN { printf "%s %.6f", c, m / 1000 }'
+  exit "${4:-0}"
+}
+
+# problem <code_num> <code> [http]: problem+json answer.
+problem() {
+  reply "${3:-503}" "{\"type\":\"urn:toolaah:err:$2\",\"title\":\"$2\",\"status\":${3:-503},\"code\":\"$2\",\"code_num\":$1,\"trace_id\":\"fake\"}"
+}
+
+link=$(fake_link)
+if [[ $url == */readyz ]]; then
+  code=503
+  [[ $link == streaming ]] && code=200
+  [[ $link == catching ]] && code=$(fake_next catchup_ready 503)
+  [[ $code == 200 ]] && reply 200 '{"status":"ready"}'
+  problem 3001 QUORUM_LOST
+fi
+
+case $method in
+  GET) reply 200 '{"id":1,"version":1}' ;;
+  POST)
+    sleep 0.3
+    case $(fake_next upload ok) in
+      ok) reply 200 '{"plan":[],"complete":true}' 300 ;;
+      partial) reply 200 '{"pla' 300 18 ;;
+      *) problem 9001 INTERNAL 500 ;;
+    esac
+    ;;
+esac
+
+# Field save.
+if [[ $key == *-inflight-* || $key == *-deadline-* ]]; then
+  for _ in $(seq 100); do
+    [[ $(fake_link) != streaming ]] && break
+    sleep 0.05
+  done
+  [[ $(fake_next inflight 3006) == 200 ]] && reply 200 '{"id":1,"version":2}'
+  problem 3006 HELD
+fi
+case $link in
+  streaming) reply 200 '{"id":1,"version":2}' "$(fake_next save_ms 20)" ;;
+  down) code=$(fake_next outage_write 503) ;;
+  *) code=$(fake_next catchup_write 503) ;;
+esac
+[[ $code == 2?? ]] && reply "$code" '{"id":1,"version":2}'
+problem 3001 QUORUM_LOST

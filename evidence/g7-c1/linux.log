@@ -1,0 +1,119 @@
+date: 2026-12-11T02:44:58Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 GNU/Linux / Ubuntu 24.04.4 LTS (WSL2)
+shell: GNU bash 5.2.21(1)-release
+checkout: f8b4d96d (factory/182-u3-11-g7-c1)
+# No live stack with a VPS standby was reachable at build time (no toolaah core on 127.0.0.1:8080).
+# Fakes only (ops/bench/c1/fakes): no Postgres, VPS, docker or network used.
+
+$ bash ops/bench/c1/run.sh --help
+Usage: bash ops/bench/c1/run.sh [--config <file>] [--config-only 1|2] [--out <dir>]
+       bash ops/bench/c1/run.sh --help
+
+G7 C1 upload bench against a live stack. Config 1: field saves during a 10 MB
+upload, save p99 <= 300 ms, commit-wait p99 (flag > 50 ms). Config 2: VPS
+outage via outage_cmd: 3001 block, /readyz 503, no degrade, in-flight and
+deadline 3006, late COMMIT never DONE, gated recovery via restore_cmd, flap.
+
+  --config <file>     default $TOOLAAH_C1_CONF, then ops/bench/c1/bench.conf
+  --config-only 1|2   run one config only (pass is then false)
+  --out <dir>         default evidence/g7-c1; summary.json is written there
+
+Config keys (key=value; # comments; parsed, never sourced):
+  base_url            required  core base URL, e.g. http://127.0.0.1:8080/v1
+  readyz_url          required  e.g. http://127.0.0.1:8080/v1/readyz
+  save_method         default PATCH
+  save_path           required  field save path under base_url, e.g. /trades/1
+  save_body_file      required  JSON body of each save
+  upload_path         default /allotments/manual
+  upload_file         default none: a 10 MB file is generated in a temp dir
+  saves_min           default 1000
+  chunk_kb            default 64 (recorded only; the server paces chunks)
+  psql_bin            default psql
+  pg_dsn              required  primary DSN; read-only queries only
+  standby_app_name    default vps
+  outage_cmd          required for config 2; cuts the VPS standby off
+  restore_cmd         required for config 2; undoes outage_cmd
+  recovery_timeout_s  default 300
+  curl_bin            default curl
+  docker_bin          default docker
+  images              required  image names, space separated, for image_digests
+
+Commands run as words split on spaces, without a shell.
+summary.json: source is "fakes" when any tool or command is a test fake,
+else "live"; pass is true only for a live run where every check holds.
+Exit codes: 0 pass, 1 a check failed or the run used fakes, 2 usage or config error.
+exit=0
+
+$ env -u TOOLAAH_C1_CONF bash ops/bench/c1/run.sh --out "$(mktemp -d)"   # no ops/bench/c1/bench.conf in the checkout
+c1: no config file: --config not given, TOOLAAH_C1_CONF unset and /home/dipen/toolaah-wt/182-u3-11-g7-c1/ops/bench/c1/bench.conf not found
+exit=2
+$ ls -A <that dir>
+(empty: no summary.json)
+
+# Fakes run: bench.conf = ops/bench/c1/fixtures/bench.conf.in with the fakes copied to <case>/bin (as test.sh does).
+$ bash ops/bench/c1/run.sh --config <case>/bench.conf --out evidence/g7-c1
+c1: start 2026-12-11T02:44:59Z
+c1: config <case>/bench.conf; commit f8b4d96d3ea3dca131f010a123fead190c8d9735; tools are fakes
+c1: saves PATCH http://fake.invalid/v1/trades/1; upload POST http://fake.invalid/v1/allotments/manual; /readyz http://fake.invalid/v1/readyz
+image toolaah-core@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+image toolaah-postgres@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+
+== config 1: normal (standby vps streaming), field saves during a 10 MB upload
+pre-check: /readyz 200, standby vps streaming, flush lag 5 ms
+upload_file not set: generated 10485760 bytes in a temp dir
+upload 1: HTTP 200, curl exit 0
+upload 2: HTTP 200, curl exit 0
+saves: 20 sent, n = 20 2xx, 0 not 2xx, during 2 upload(s) of 10485760 bytes
+save p50 20 ms, p95 20 ms, p99 20 ms (nearest-rank), p99 indicative: n = 20 < 1000
+chunk_kb 64 (recorded only; the server paces chunks)
+check save_p99: PASS (p99 20 ms, limit 300 ms)
+check saves_2xx: PASS (0 of 20 saves not 2xx)
+check upload_complete: PASS (2 upload(s))
+commit-wait (flush_lag of vps, VPS RTT + fsync): p99 5 ms over 2 samples
+check commit_wait_sampled: PASS
+config 1: PASS
+
+== config 2: VPS outage (standby vps)
+pre-check: /readyz 200, standby vps streaming; synchronous_standby_names 'FIRST 1 (vps)'
+run: <case>/bin/outage --link vps
+check inflight_3006: PASS (in-flight save: HTTP 503 code 3006)
+check deadline_3006: PASS (save with X-Budget-Ms 1000: HTTP 503 code 3006)
+probe block: save HTTP 503 code 3001, /readyz 503
+probe stay_down: save HTTP 503 code 3001, /readyz 503
+probe stay_down: save HTTP 503 code 3001, /readyz 503
+probe stay_down: save HTTP 503 code 3001, /readyz 503
+probe stay_down: save HTTP 503 code 3001, /readyz 503
+probe stay_down: save HTTP 503 code 3001, /readyz 503
+check block_3001: PASS (0 writes 2xx during the outage)
+check readyz_503_during_outage: PASS
+check stay_down: PASS (6 probes)
+run: <case>/bin/restore --link vps
+recovery: state streaming, flush lag 5 ms; ready after 1037 ms
+check recovery_gated: PASS (restore to ready 1037 ms)
+check late_commit_not_done: PASS (DONE rows: 0)
+check no_degrade: PASS (synchronous_standby_names during 'FIRST 1 (vps)', after 'FIRST 1 (vps)')
+run: <case>/bin/outage --link vps
+probe flap: save HTTP 503 code 3001, /readyz 503
+run: <case>/bin/restore --link vps
+flap_recovery: state streaming, flush lag 5 ms; ready after 1236 ms
+check flap: PASS
+config 2: PASS
+
+c1: summary evidence/g7-c1/summary.json
+c1: pass: false (tools are test fakes; only a live run can pass)
+exit=1
+
+$ python3 -I ops/bench/c1/validate_summary.py evidence/g7-c1/summary.json
+exit=0
+
+$ bash ops/bench/c1/test.sh
+PASS AT-NFR-2-a
+PASS AT-NFR-18-a
+PASS AT-NFR-8-a
+PASS U3_11_commit_wait_flag
+PASS U3_11_restore_runs_once
+PASS U3_11_no_config_exit_2
+PASS U3_11_evidence_summary_json_complete
+PASS U3_11_help_lists_every_key
+PASS U3_11_bench_is_read_only
+exit=0

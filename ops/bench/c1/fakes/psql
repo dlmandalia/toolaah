@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+# toolaah-bench-fake
+# Fake psql for ops/bench/c1/run.sh: answers the bench's read-only queries
+# (the last argument) from the link state and the scenario.
+#   pg_stat_replication        streaming: "streaming|<lag_ms>"; down: no row;
+#                              catching: "catchup|200" for catchup_samples calls,
+#                              then the link is streaming again
+#   synchronous_standby_names  sync_names (default "FIRST 1 (vps)"; EMPTY = "")
+#   outbox marker (max(id))    "<n>|2026-12-11 10:00:0<n>+00", n counts calls
+#   DONE rows                  late_done (default 0)
+# Scenario keys: lag_ms (default 5), catchup_samples (default 3), sync_names,
+# late_done.
+. "$(dirname "$0")/lib.sh"
+fake_log "$@"
+sql=${!#}
+
+case $sql in
+  *pg_stat_replication*)
+    case $(fake_link) in
+      streaming) echo "streaming|$(fake_next lag_ms 5)" ;;
+      catching)
+        n=$(cat "$fake_root/state/catchup" 2>/dev/null || echo 0)
+        n=$((n + 1))
+        echo "$n" >"$fake_root/state/catchup"
+        if ((n > $(fake_next catchup_samples 3))); then
+          fake_set_link streaming
+          echo "streaming|$(fake_next lag_ms 5)"
+        else
+          echo 'catchup|200'
+        fi
+        ;;
+    esac
+    ;;
+  *synchronous_standby_names*)
+    v=$(fake_next sync_names 'FIRST 1 (vps)')
+    [[ $v == EMPTY ]] && v=''
+    echo "$v"
+    ;;
+  *'max(id)'*)
+    m=$(cat "$fake_root/state/marker" 2>/dev/null || echo 0)
+    m=$((m + 1))
+    echo "$m" >"$fake_root/state/marker"
+    echo "$m|2026-12-11 10:00:0$m+00"
+    ;;
+  *DONE*) fake_next late_done 0 ;;
+  *) exit 1 ;;
+esac
