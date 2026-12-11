@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Fake docker for ops/bench/c2/b/run.sh. Logs its argv to ../calls.log, and
+# "ENV-LEAK docker <name>" for any *_API_KEY, *_TOKEN or PG* variable.
+#   ps ...                       prints compose image names
+#   image inspect --format ... X prints a fixed sha256 id
+root=$(cd "$(dirname "$0")/.." && pwd)
+printf 'docker%s\n' "$(printf ' %s' "$@")" >>"$root/calls.log"
+for name in $(compgen -e); do
+  [[ $name == *_API_KEY || $name == *_TOKEN || $name == PG* ]] && echo "ENV-LEAK docker $name" >>"$root/calls.log"
+done
+case $1 in
+  ps) printf '%s\n' toolaah-core:dev toolaah-ai-adapter:dev toolaah-core:dev ;;
+  image) echo "sha256:$(printf '%064d' 0 | tr 0 b)" ;;
+  *) exit 1 ;;
+esac
