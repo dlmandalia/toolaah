@@ -1,0 +1,18 @@
+{
+  "unit": "U3.07",
+  "commit": "427c4c877489f4cfeace7c94d446fcbecb2eedc6",
+  "image_digests": [],
+  "pass": true,
+  "numbers": {
+    "requirements": 54,
+    "pass": 3,
+    "fail": 51,
+    "no_test": 0,
+    "defects": 51,
+    "rows": 969,
+    "summary_tests": 2678,
+    "summary_tests_fail": 2634,
+    "summary_tests_pass": 44,
+    "ci_run": "local hidden-gate main-427c4c87.txt"
+  }
+}
