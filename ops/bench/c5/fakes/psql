@@ -39,7 +39,8 @@ case $lower in
   *'insert into c5_fsync_ack'*)
     [[ $lower =~ values\ \(([0-9]+),\ *([0-9]+), ]] || exit 3
     round=${BASH_REMATCH[1]}
-    sleep "$(awk -v m="$(fake_next pg_insert_ms 10)" 'BEGIN { printf "%.3f", m / 1000 }')"
+    ms=$(fake_next pg_insert_ms 10)
+    sleep "$((ms / 1000)).$(printf '%03d' $((ms % 1000)))"
     exec 9>>"$fake_root/state/db.lock"
     flock 9
     id=$(($(cat "$fake_root/state/seq" 2>/dev/null || echo 0) + 1))

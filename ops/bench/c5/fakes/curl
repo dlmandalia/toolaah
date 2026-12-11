@@ -35,15 +35,17 @@ case $url in
       printf '000 0.000000'
       exit 7
     fi
-    fake_log body "$(tr -d '\n' <"$data")"
-    provider=$(grep -oE '"provider": *"[^"]*"' "$data" | head -n 1 | sed -E 's/.*"([^"]*)"$/\1/')
+    body=$(<"$data")
+    fake_log body "${body//$'\n'/}"
+    provider=''
+    [[ $body =~ \"provider\":\ *\"([^\"]*)\" ]] && provider=${BASH_REMATCH[1]}
     ms=$(fake_next cli_ms 800)
     status=$(fake_next cli_status ok)
     outcome=ok
     [[ $status == ok ]] || outcome=timeout
     printf '{"status":"%s","json":{},"provider":"%s","model":"fake","latency_ms":%s,"queue_ms":0,"attempts":[{"provider":"%s","outcome":"%s","ms":%s}]}' \
       "$status" "$provider" "$ms" "$provider" "$outcome" "$ms" >"$out"
-    awk -v m="$ms" 'BEGIN { printf "200 %.6f", m / 1000 }'
+    printf '200 %d.%03d000' $((ms / 1000)) $((ms % 1000))
     ;;
   */completion)
     code=$(fake_next qwen_http 200)
