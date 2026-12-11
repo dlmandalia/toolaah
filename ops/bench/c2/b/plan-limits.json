@@ -1,0 +1,26 @@
+{
+  "unit": "U3.12b",
+  "note": "Plan usage limits of the two subscriptions (ADR-015; RULING-0720). The operator fills every null from the provider's official plan page on the day of the run, with its URL in source and the date read in read_on (YYYY-MM-DD). Never guess a value. See README.md.",
+  "steps": [
+    {
+      "step": "s1",
+      "provider": "codex_cli",
+      "model": "gpt-6-luna",
+      "limit_calls_per_window": null,
+      "limit_tokens_per_window": null,
+      "window_hours": null,
+      "source": null,
+      "read_on": null
+    },
+    {
+      "step": "s2",
+      "provider": "claude_cli",
+      "model": "Claude Haiku",
+      "limit_calls_per_window": null,
+      "limit_tokens_per_window": null,
+      "window_hours": null,
+      "source": null,
+      "read_on": null
+    }
+  ]
+}

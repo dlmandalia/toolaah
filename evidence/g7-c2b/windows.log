@@ -1,0 +1,34 @@
+date: 2026-12-11T14:11:33Z
+os: Microsoft Windows [Version 10.0.26300.10075]
+shell: Windows PowerShell 5.1.26100.10068 (powershell.exe; pwsh 7 is not installed on this host, so the issue's pwsh commands run in Windows PowerShell)
+wsl: distro Ubuntu (Ubuntu 24.04.4 LTS)
+checkout: b1e60b43 (factory/184-u3-12b-g7-c2), worktree /home/dipen/toolaah-wt/184-u3-12b-g7-c2 inside the Ubuntu distro (this job's worktree is not under C:\toolaah-wt, so the commands cd to it in WSL)
+# Fakes only, no paid call: test.sh uses ops/bench/c2/b/fakes (no stack, network, keys or plan usage).
+# run.sh below is the default dry run: the shipped plan-limits.json is all null, so it stops with reason missing and makes no call.
+# run.sh below wrote evidence/g7-c2b/{cost,summary}.json; the Linux run (linux.log) ran after it on the same commit and wrote the committed copies.
+
+PS> wsl -d Ubuntu -- bash -lc "cd /home/dipen/toolaah-wt/184-u3-12b-g7-c2; bash ops/bench/c2/b/test.sh"
+PASS U3_12b_cost_estimate_arithmetic
+PASS U3_12b_gate_proceed_at_limit
+PASS U3_12b_gate_stop_over_limit
+PASS U3_12b_gate_stop_missing_plan_limit
+PASS U3_12b_gate_stop_missing_cost_json
+PASS U3_12b_gate_stop_price_no_source
+PASS U3_12b_gate_stop_price_no_date
+PASS U3_12b_no_paid_call_without_live
+PASS U3_12b_no_call_on_any_stop
+PASS U3_12b_live_stops_at_planned_count
+PASS U3_12b_wall_cap
+PASS U3_12b_keys_never_printed
+PASS AT-NFR-1-a
+PASS AT-NFR-7-a
+PASS AT-FR-13-a
+PASS U3_12b_evidence_summary_json_complete
+PASS U3_12b_help
+exit=0
+
+PS> wsl -d Ubuntu -- bash -lc "cd /home/dipen/toolaah-wt/184-u3-12b-g7-c2; bash ops/bench/c2/b/run.sh"
+c2b: cost.json /home/dipen/toolaah-wt/184-u3-12b-g7-c2/evidence/g7-c2b/cost.json: calls 1000, input_per_call 5977, est tokens per step 6057000; status stop, reason missing
+c2b: STOP missing: no call made; flag Lakshmana (A25): missing
+c2b: summary /home/dipen/toolaah-wt/184-u3-12b-g7-c2/evidence/g7-c2b/summary.json: mode dry, pass false; wall 0.0 s, runner peak RSS 13.0 MB
+exit=1

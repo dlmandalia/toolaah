@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+# Fake psql for ops/bench/c2/b/run.sh: answers the -c SQL with one JSON array
+# line. Logs its argv to ../calls.log, and "ENV-LEAK psql <name>" for any
+# *_API_KEY or *_TOKEN variable (PG* is allowed: libpq needs it).
+#   metric_latency  first call ../metric_before.json, later calls
+#                   ../metric_after.json (default []), rows kept only when
+#                   their "path" equals the SQL's path = '<x>'
+#   ai_attempt      ../attempts.json (default []), with "{prefix}" in each
+#                   claim_key replaced by the SQL's like '<prefix>%'
+root=$(cd "$(dirname "$0")/.." && pwd)
+printf 'psql%s\n' "$(printf ' %s' "$@")" >>"$root/calls.log"
+for name in $(compgen -e); do
+  [[ $name == *_API_KEY || $name == *_TOKEN ]] && echo "ENV-LEAK psql $name" >>"$root/calls.log"
+done
+sql=''
+while (($# > 0)); do
+  case $1 in
+    -c) sql=$2 && shift 2 ;;
+    *) shift ;;
+  esac
+done
+case $sql in
+  *metric_latency*)
+    n=$(($(cat "$root/psql.metric.count" 2>/dev/null || echo 0) + 1))
+    echo "$n" >"$root/psql.metric.count"
+    if ((n == 1)); then file=$root/metric_before.json; else file=$root/metric_after.json; fi
+    [[ $sql =~ path\ =\ \'([a-z_]+)\' ]] || exit 3
+    python3 -I -c '
+import json, os, sys
+f, path = sys.argv[1], sys.argv[2]
+rows = json.load(open(f)) if os.path.exists(f) else []
+print(json.dumps([{k: v for k, v in r.items() if k != "path"} for r in rows if r.get("path") == path]))' "$file" "${BASH_REMATCH[1]}"
+    ;;
+  *ai_attempt*)
+    [[ $sql =~ like\ \'([a-z0-9-]+)%\' ]] || exit 3
+    python3 -I -c '
+import json, os, sys
+f, prefix = sys.argv[1], sys.argv[2]
+rows = json.load(open(f)) if os.path.exists(f) else []
+for r in rows:
+    r["claim_key"] = r["claim_key"].replace("{prefix}", prefix)
+print(json.dumps(rows))' "$root/attempts.json" "${BASH_REMATCH[1]}"
+    ;;
+  *)
+    echo "fake psql: unexpected SQL" >&2
+    exit 3
+    ;;
+esac

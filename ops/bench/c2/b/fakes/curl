@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# Fake curl for ops/bench/c2/b/run.sh: the webhook POSTs only. Logs its argv to
+# ../calls.log, and "ENV-LEAK curl <name>" for any *_API_KEY, *_TOKEN or PG*
+# variable it was given. Prints the HTTP code for -w. Bash builtins only (one
+# fork), as the self-test runs it thousands of times.
+#   ../curl.fail    send numbers (1-based, one per line) answered 500
+#   ../curl.sleep   seconds to sleep per call
+root=${BASH_SOURCE[0]%/*}/..
+{
+  printf 'curl'
+  printf ' %s' "$@"
+  printf '\n'
+  while read -r name; do
+    [[ $name == *_API_KEY || $name == *_TOKEN || $name == PG* ]] && echo "ENV-LEAK curl $name"
+  done < <(compgen -e)
+} >>"$root/calls.log"
+if [[ -f $root/curl.sleep ]]; then
+  read -r s <"$root/curl.sleep"
+  sleep "$s"
+fi
+n=0
+[[ -f $root/curl.count ]] && read -r n <"$root/curl.count"
+n=$((n + 1))
+echo "$n" >"$root/curl.count"
+code=202
+if [[ -f $root/curl.fail ]]; then
+  while read -r k; do
+    [[ $k == "$n" ]] && code=500
+  done <"$root/curl.fail"
+fi
+echo "$code"
