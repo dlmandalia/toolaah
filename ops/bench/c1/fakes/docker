@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# toolaah-bench-fake
+# Fake docker: "image inspect --format ... <image>" prints a fixed sha256 id.
+# Scenario key: docker (exit code, default 0).
+. "$(dirname "$0")/lib.sh"
+fake_log "$@"
+rc=$(fake_next docker 0)
+((rc == 0)) || exit "$rc"
+echo "sha256:$(printf '%064d' 0 | tr 0 a)"

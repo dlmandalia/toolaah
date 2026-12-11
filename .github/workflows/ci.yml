@@ -60,3 +60,119 @@ jobs:
       - run: cargo clippy -p toolaah-outbox --all-targets --locked --features pg-tests -- -D warnings
       - run: cargo test -p toolaah-outbox --locked --features pg-tests
       - run: cargo test -p toolaah-outbox --locked --features pg-tests --test raw_sql_query_escalate -- --include-ignored
+
+  # CR-098: every workspace crate with a `postgres` feature (from cargo metadata, no hard-coded list),
+  # in require mode (TOOLAAH_REQUIRE_PG=1, the CR-092 helper: a pg test that would skip panics), with
+  # `-- --include-ignored`. idem and outbox run with `pg-tests` (their pg targets need it). The
+  # tests that cannot be green yet are excluded by exact name in the `case` below, each with its
+  # owner, and listed in evidence/CR-098/defects.md. tools/skip-lint (skip_means_fail) runs first.
+  rust-pg-all:
+    name: rust-pg-all (ubuntu-latest, postgres:16)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      TOOLAAH_TEST_PG_URL: postgres://postgres@127.0.0.1:5432/postgres
+      TOOLAAH_TEST_DB_URL: postgres://postgres@127.0.0.1:5432/postgres
+      TOOLAAH_REQUIRE_PG: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install the toolchain pinned in rust-toolchain.toml
+        run: rustup toolchain install
+      - name: Preflight (URL set, PostgreSQL reachable)
+        run: |
+          if [ -z "$TOOLAAH_TEST_PG_URL" ]; then
+            echo "TOOLAAH_TEST_PG_URL is unset or empty" >&2
+            exit 1
+          fi
+          pg_isready -h 127.0.0.1 -p 5432 -U postgres
+      - name: skip_means_fail lint self-test
+        run: python3 tools/skip-lint/test_skip_lint.py -v
+      - name: skip_means_fail lint
+        run: python3 tools/skip-lint/skip_lint.py
+      - name: Tests of every postgres-feature crate (require mode, --include-ignored)
+        run: |
+          crates="$(cargo metadata --format-version 1 --no-deps --locked | python3 -c '
+          import json, sys
+          for p in json.load(sys.stdin)["packages"]:
+              if "postgres" in p["features"]:
+                  print(p["name"], "pg-tests" if "pg-tests" in p["features"] else "postgres")
+          ')"
+          if [ -z "$crates" ]; then
+            echo "no workspace crate has a postgres feature" >&2
+            exit 1
+          fi
+          failed=()
+          while read -r crate feature; do
+            skip=()
+            case "$crate" in
+              toolaah-core-bin)
+                skip=(
+                  # PR #672 / U2.00q: QUORUM_LOST, needs the sync standby `vps` (CR-092 list).
+                  --skip e2e_boot_flow
+                  --skip AT_FR_79_a
+                  --skip at_fr_15_a
+                  --skip wire_stock_alloc_smoke
+                  # U2.00q defect 7 (U2.02 follow-up): shutdown orphans a claimed row; render row stays CLAIMED.
+                  --skip kinds::ac6_each_worker_claims_only_its_kind
+                  # PR #672 / U2.00q: QUORUM_LOST on a single PG16 (wire_docs; also CR-110 defects 3 and #616).
+                  --skip wire_docs
+                  --skip wire_docs_do_delivery_smoke
+                  --skip AT_FR_26_a
+                  --skip AT_FR_99_a
+                  --skip AT_FR_100_a
+                  # PR #672 / U2.00q: QUORUM_LOST on a single PG16 (wire_stock_alloc; also CR-110 defects 1, 2, 4).
+                  # --exact also skips workers::at_fr_22_a, which has the same name (see defects.md).
+                  --skip wire_stock_alloc
+                  --skip at_fr_22_a
+                  --skip at_nfr_24_a
+                  # U2.07 defect: Recon, Asks, vaults impls and routes missing (evidence/U2.07/defects.md).
+                  --skip wire_admin
+                  --skip at_fr_28_a
+                  --skip at_fr_5_a
+                  --skip at_fr_96_a
+                  --skip at_fr_122_a
+                  --skip wire_recon_asks_settings_vaults_smoke
+                  # U2.09 defect: Read impl missing, /v1/trades/{id}/events not mounted (evidence/U2.09/defects.md).
+                  --skip wire_read
+                  --skip wire_read_sse_smoke
+                  --skip at_fr_33_a
+                  --skip at_fr_62_a
+                  --skip at_nfr_2_a
+                  # U2.08 defect: no AiClient (D5, D6), /v1/wa/* not mounted (D7, D8) (evidence/U2.08/defects.md).
+                  --skip at_fr_13_a_wire_wa_ai_client_extract_deadline
+                  --skip wire_wa_ai_client_reuses_connection
+                  --skip wire_wa_no_io_at_wire_time_closed_ai_url
+                  --skip wire_wa_routes_contract_status
+                  --skip at_nfr_17_a_wire_wa_replay_same_key_returns_first_result
+                  --skip at_fr_11_a_wire_wa_holding_enqueued_45s
+                  --skip wire_wa_inbound_outbox_extract_client_smoke
+                  --skip wire_wa_route_timeout_classes
+                  # CR-115: TradeCreate contract gaps, route answers 503 BUSY (evidence/CR-115/defects.md).
+                  --skip at_fr_7_a
+                  --skip at_fr_105_a
+                  # U2.49: env_guard's nested cargo builds; gowa-prod,fake-transport built when it must not.
+                  --skip env_guard_feature_matrix
+                  --exact
+                ) ;;
+            esac
+            echo "=== $crate (--features $feature)"
+            if ! cargo test --locked -p "$crate" --features "$feature" -- --include-ignored "${skip[@]}" < /dev/null; then
+              failed+=("$crate")
+            fi
+          done <<< "$crates"
+          if [ "${#failed[@]}" -gt 0 ]; then
+            echo "failed crates: ${failed[*]}" >&2
+            exit 1
+          fi

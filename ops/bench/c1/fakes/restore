@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# toolaah-bench-fake
+# Fake restore_cmd: the standby reconnects and catches up (see fake psql).
+. "$(dirname "$0")/lib.sh"
+fake_log "$@"
+echo 0 >"$fake_root/state/catchup"
+fake_set_link catching

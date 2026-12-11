@@ -1,0 +1,14 @@
+$ python3 tools/skip-lint/test_skip_lint.py -v
+test_bad_usage_exits_2 (__main__.SkipLint.test_bad_usage_exits_2) ... ok
+test_raw_eprintln_skip_fails (__main__.SkipLint.test_raw_eprintln_skip_fails) ... ok
+test_raw_println_skip_then_return_fails (__main__.SkipLint.test_raw_println_skip_then_return_fails) ... ok
+test_require_pg_skip_passes (__main__.SkipLint.test_require_pg_skip_passes) ... ok
+test_skip_in_comment_only_passes (__main__.SkipLint.test_skip_in_comment_only_passes) ... ok
+test_sql_skip_locked_outside_print_passes (__main__.SkipLint.test_sql_skip_locked_outside_print_passes) ... ok
+test_write_macros_with_a_writer_fail (__main__.SkipLint.test_write_macros_with_a_writer_fail) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.256s
+
+OK
+exit 0
