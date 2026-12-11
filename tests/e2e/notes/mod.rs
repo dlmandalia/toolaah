@@ -27,8 +27,16 @@
     clippy::unimplemented
 )]
 
+pub mod api;
+pub mod fixture;
 pub mod http;
 pub mod json;
 
+#[cfg(test)]
+mod sc15;
+#[cfg(test)]
+mod sc16;
+#[cfg(test)]
+mod sc17;
 #[cfg(test)]
 mod tests;

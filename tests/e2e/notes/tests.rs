@@ -84,7 +84,10 @@ fn ok_json_reply_is_read_and_extracted() {
     let rows = v.items().unwrap();
     assert_eq!(rows.len(), 1);
     assert_eq!(rows[0].get("id").and_then(Value::as_i64), Some(7));
-    assert_eq!(rows[0].get("amount_rupee").and_then(Value::as_i64), Some(35455));
+    assert_eq!(
+        rows[0].get("amount_rupee").and_then(Value::as_i64),
+        Some(35455)
+    );
     assert_eq!(rows[0].get("ok"), Some(&Value::Bool(true)));
     assert_eq!(v.get("n"), Some(&Value::Null));
 
@@ -154,7 +157,10 @@ fn malformed_reply_is_an_error() {
 
 #[test]
 fn refused_connection_is_connect_error() {
-    let addr = TcpListener::bind("127.0.0.1:0").unwrap().local_addr().unwrap();
+    let addr = TcpListener::bind("127.0.0.1:0")
+        .unwrap()
+        .local_addr()
+        .unwrap();
     let err = http::request(addr, "GET", "/", &[], None, SHORT).unwrap_err();
     assert!(matches!(err, HttpError::Connect(_)), "{err:?}");
 }
@@ -175,14 +181,29 @@ fn extractor_reads_nested_values_and_rejects_bad_json() {
     assert_eq!(v.items().unwrap().len(), 0);
     assert_eq!(v.get("missing"), None);
 
-    for bad in ["", "{", "[1,]", "{\"a\" 1}", "tru", "\"x", "1 2", "{\"a\":01}"] {
+    for bad in [
+        "",
+        "{",
+        "[1,]",
+        "{\"a\" 1}",
+        "tru",
+        "\"x",
+        "1 2",
+        "{\"a\":01}",
+    ] {
         assert!(json::parse(bad).is_err(), "{bad:?} should not parse");
     }
 }
 
 #[test]
 fn quote_round_trips() {
-    for s in ["plain", "q\"uote", "back\\slash", "line\nbreak\t", "@919800000101 ₹"] {
+    for s in [
+        "plain",
+        "q\"uote",
+        "back\\slash",
+        "line\nbreak\t",
+        "@919800000101 ₹",
+    ] {
         let q = json::quote(s);
         assert_eq!(json::parse(&q).unwrap().as_str(), Some(s), "{q}");
     }
