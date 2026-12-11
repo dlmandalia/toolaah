@@ -1,0 +1,237 @@
+# U3.05 FR hidden-gate sweep FR-31 to FR-60
+
+commit: 427c4c877489f4cfeace7c94d446fcbecb2eedc6 (origin/main 427c4c87) · hidden-gate run: local hidden-gate main-427c4c87.txt (`/home/dipen/hidden-gate-out/main-427c4c87.txt`, saved by the operator from `factory/bin/hidden-gate`; ADR-043)
+
+Source: summary lines only (test id / FR / PASS|FAIL). The run reports 2634 FAIL of 2678 tests overall. Retired ids follow `trace.csv` and get no defect.
+
+| FR | test id | PASS/FAIL | D-nnn |
+|---|---|---|---|
+| FR-31 | - | RETIRED (now FR-95) | - |
+| FR-32 | - | RETIRED (now FR-33) | - |
+| FR-33 | `test_extract_text_window_permits_fence_and_no_issue_s3_rule` | FAIL | D-200 |
+| FR-33 | `test_settings_ai_chain_default_locked_and_settings_patch_versioned` | FAIL | D-200 |
+| FR-33 | `test_at_fr_33_a_dashboard_totals_fixture` | FAIL | D-200 |
+| FR-33 | `test_dashboard_rounding_grouping_order` | FAIL | D-200 |
+| FR-33 | `test_dashboard_overflow_typed_internal` | FAIL | D-200 |
+| FR-33 | `test_builder_views_tests_green_and_clippy_clean` | FAIL | D-200 |
+| FR-33 | `test_sql_v_dashboard_fr33_fixture_and_rounding` | FAIL | D-200 |
+| FR-33 | `test_no_storage_network_float_or_html` | FAIL | D-200 |
+| FR-33 | `test_typed_fixture_module` | FAIL | D-200 |
+| FR-33 | `test_builder_named_tests_green_build_lint` | FAIL | D-200 |
+| FR-33 | `test_exports_heading_table_markup_no_controls` | FAIL | D-200 |
+| FR-33 | `test_at_fr_33_a_two_pages_fy_totals_exact` | FAIL | D-200 |
+| FR-33 | `test_order_party_first_seen_fy_ascending_grouped_by_party_id` | FAIL | D-200 |
+| FR-33 | `test_format_indian_grouping_minus_bigint_precision` | FAIL | D-200 |
+| FR-33 | `test_fy_of_april_to_march_labels` | FAIL | D-200 |
+| FR-33 | `test_paging_serial_limit_200_loading_and_empty` | FAIL | D-200 |
+| FR-33 | `test_errors_typed_zero_writes_retry_from_first_page` | FAIL | D-200 |
+| FR-33 | `test_parser_never_throws_result_shape_i64_bounds` | FAIL | D-200 |
+| FR-33 | `test_wire_read_metrics_real_impls_or_defect` | FAIL | D-200 |
+| FR-33 | `test_wire_read_routes_limit_healthz_and_codes` | FAIL | D-200 |
+| FR-33 | `test_at_bodies_assert_their_behaviour` | FAIL | D-200 |
+| FR-33 | `test_read_setter_deletion_caught` | FAIL | D-200 |
+| FR-34 | `test_money_qty_columns_are_bigint_no_float` | FAIL | D-201 |
+| FR-34 | `test_AT_FR_34_a_commodity_units_gold_g_silver_kg_and_tolerances` | FAIL | D-201 |
+| FR-34 | `test_fr34_no_unit_commodity_or_factor_literals_in_source` | FAIL | D-201 |
+| FR-34 | `test_fr34_commodity_rows_and_factors_come_from_data` | FAIL | D-201 |
+| FR-34 | `test_new_rejects_each_invalid_snapshot` | FAIL | D-201 |
+| FR-34 | `test_builder_units_tests_clippy_named_and_bite` | FAIL | D-201 |
+| FR-34 | `test_at_fr_34_a_qty_display_from_descriptor` | FAIL | D-201 |
+| FR-34 | `test_descriptor_validation_typed_in_every_helper` | FAIL | D-201 |
+| FR-34 | `test_static_source_rules` | FAIL | D-201 |
+| FR-35 | - | RETIRED (now FR-96) | - |
+| FR-36 | - | RETIRED (now FR-96) | - |
+| FR-37 | - | RETIRED (now FR-97) | - |
+| FR-38 | `test_trade_delivery_v_pending_is_not_a_stored_column` | FAIL | D-202 |
+| FR-38 | `test_fr38_unit_change_keeps_past_quantities` | FAIL | D-202 |
+| FR-38 | `test_builder_units_tests_clippy_named_and_bite` | FAIL | D-202 |
+| FR-39 | `test_trade_delivery_v_pending_is_not_a_stored_column` | FAIL | D-203 |
+| FR-39 | `test_lib_headers_no_float_no_panics_no_unit_constants` | FAIL | D-203 |
+| FR-39 | `test_at_fr_39_convert_exact_inexact_overflow_i128` | FAIL | D-203 |
+| FR-39 | `test_fr39_exact_convert_examples_and_identity` | FAIL | D-203 |
+| FR-39 | `test_fr39_roundtrip_and_overflow_property` | FAIL | D-203 |
+| FR-39 | `test_convert_unknown_units_validation_with_field_paths` | FAIL | D-203 |
+| FR-39 | `test_builder_units_tests_clippy_named_and_bite` | FAIL | D-203 |
+| FR-39 | `test_input_and_trade_checks_typed_zero_writes` | FAIL | D-203 |
+| FR-40 | - | RETIRED (now FR-85) | - |
+| FR-41 | `test_at_fr_41_a_exact_values_ctx_and_parsing` | FAIL | D-204 |
+| FR-41 | `test_at_fr_41_a_batching_all_rows_in_order_and_empty` | FAIL | D-204 |
+| FR-41 | `test_validation_cases_zero_store_calls` | FAIL | D-204 |
+| FR-41 | `test_duplicates_validation` | FAIL | D-204 |
+| FR-41 | `test_validate_all_before_first_write` | FAIL | D-204 |
+| FR-41 | `test_source_error_internal_zero_calls` | FAIL | D-204 |
+| FR-41 | `test_store_failures_rollback_never_commit` | FAIL | D-204 |
+| FR-41 | `test_stateless_rerun_after_failure` | FAIL | D-204 |
+| FR-41 | `test_port_delegation_dyn_sheet` | FAIL | D-204 |
+| FR-41 | `test_builder_import_tests_green_and_clippy_clean` | FAIL | D-204 |
+| FR-41 | `test_at_fr_41_a_gc10_match_zero` | FAIL | D-204 |
+| FR-41 | `test_at_fr_41_a_gc10_rate_unexplained` | FAIL | D-204 |
+| FR-41 | `test_at_fr_41_a_gc10_rate_ruling_explained` | FAIL | D-204 |
+| FR-41 | `test_record_only_one_side_dash` | FAIL | D-204 |
+| FR-41 | `test_field_order_sort_and_count` | FAIL | D-204 |
+| FR-41 | `test_typed_exact_compare_no_rounding` | FAIL | D-204 |
+| FR-41 | `test_validation_rows_typed_fielderr_no_diffs` | FAIL | D-204 |
+| FR-41 | `test_port_via_dyn_sheet` | FAIL | D-204 |
+| FR-41 | `test_runs_are_stateless` | FAIL | D-204 |
+| FR-41 | `test_builder_tests_named_green_and_clippy` | FAIL | D-204 |
+| FR-41 | `test_no_write_sql_no_commit_and_rollback_seam` | FAIL | D-204 |
+| FR-41 | `test_report_reason_note_and_batch_constants` | FAIL | D-204 |
+| FR-41 | `test_valid_run_blocked_exit_3_or_real_report` | FAIL | D-204 |
+| FR-41 | `test_report_rows_or_blocked_handback` | FAIL | D-204 |
+| FR-42 | - | RETIRED (now FR-98) | - |
+| FR-43 | - | RETIRED (now FR-106) | - |
+| FR-44 | - | RETIRED (now FR-107) | - |
+| FR-45 | `test_at_fr_45_round_rupee_half_away_from_zero` | FAIL | D-205 |
+| FR-45 | `test_09_prd_fr45_rounding_fixture` | FAIL | D-205 |
+| FR-45 | `test_12_builder_tests_exactly_five_pass_write_nothing_tracked` | FAIL | D-205 |
+| FR-45 | `test_value_exact_unrounded_per_base_unit` | FAIL | D-205 |
+| FR-45 | `test_public_api_two_fns_signatures_and_docs` | FAIL | D-205 |
+| FR-45 | `test_source_pure_and_delegates_to_round_rupee` | FAIL | D-205 |
+| FR-45 | `test_fr45_fixture_round_inr_and_negatives` | FAIL | D-205 |
+| FR-45 | `test_fr45_round_off_line_fixture_identity` | FAIL | D-205 |
+| FR-45 | `test_no_mid_step_rounding_subpaise` | FAIL | D-205 |
+| FR-45 | `test_i64_edges_exact_no_wrap_inputs_unchanged` | FAIL | D-205 |
+| FR-45 | `test_consistency_money_vs_exact_sweep` | FAIL | D-205 |
+| FR-45 | `test_randomized_oracle_invariants_no_panic` | FAIL | D-205 |
+| FR-45 | `test_builder_tests_bite_on_mutants` | FAIL | D-205 |
+| FR-45 | `test_fr58_vector_exact_value_net_and_final_inr` | FAIL | D-205 |
+| FR-45 | `test_net_rounded_once_half_away_from_zero` | FAIL | D-205 |
+| FR-45 | `test_round_once_whole_rupee_half_away` | FAIL | D-205 |
+| FR-45 | `test_negative_and_zero_taxable` | FAIL | D-205 |
+| FR-45 | `test_proptest_matches_model_never_panics` | FAIL | D-205 |
+| FR-45 | `test_extra_fields_and_money_pass_through_untouched` | FAIL | D-205 |
+| FR-45 | `test_amount_exact_unrounded` | FAIL | D-205 |
+| FR-45 | `test_at_fr_45_a_round_rupee_fixture_negatives_bounds_roundoff` | FAIL | D-205 |
+| FR-45 | `test_at_fr_77_a_value_at_rate_exact_and_single_rounding` | FAIL | D-205 |
+| FR-45 | `test_format_money_indian_grouping_bigint` | FAIL | D-205 |
+| FR-45 | `test_builder_tests_read_contracts_at_run_time` | FAIL | D-205 |
+| FR-45 | `test_fr45_half_away_from_zero_positive` | FAIL | D-205 |
+| FR-45 | `test_fr45_half_away_from_zero_negative` | FAIL | D-205 |
+| FR-45 | `test_single_rounding_sub_paise_kept` | FAIL | D-205 |
+| FR-45 | `test_reference_sweep_exact_round_off_direction` | FAIL | D-205 |
+| FR-45 | `test_pure_no_io_no_float_no_panic_one_rounding` | FAIL | D-205 |
+| FR-45 | `test_mutant_round_half_down_killed_by_at_fr_127_e` | FAIL | D-205 |
+| FR-45 | `test_mutant_round_sign_naive_killed_by_at_fr_127_f` | FAIL | D-205 |
+| FR-45 | `test_source_bans_float_tax_clock_draft_other_kinds` | FAIL | D-205 |
+| FR-45 | `test_source_no_float_panic_io_or_narrowing_cast` | FAIL | D-205 |
+| FR-45 | `test_four_goldens_paise` | FAIL | D-205 |
+| FR-45 | `test_half_up_each_step_two_roundings` | FAIL | D-205 |
+| FR-45 | `test_extremes_and_proptest_match_model_no_panic` | FAIL | D-205 |
+| FR-46 | - | RETIRED (now FR-77) | - |
+| FR-47 | `test_series_conflict_is_409_code_2007` | FAIL | D-206 |
+| FR-47 | `test_series_and_template_are_append_only_shaped` | FAIL | D-206 |
+| FR-47 | `test_store_trait_three_ops_nothing_lowers_counter` | FAIL | D-206 |
+| FR-47 | `test_next_call_order_once_no_retry` | FAIL | D-206 |
+| FR-47 | `test_probe_numbering_seed_new_fy_issuers_kinds` | FAIL | D-206 |
+| FR-47 | `test_probe_port_adapter_and_parallel_threads` | FAIL | D-206 |
+| FR-47 | `test_mutants_literals_step_and_overflow` | FAIL | D-206 |
+| FR-47 | `test_mutant_settings_keys_killed` | FAIL | D-206 |
+| FR-48 | `test_cancel_open_qty_only_unwind_newest_first_fr48` | FAIL | D-207 |
+| FR-48 | `test_cancel_rejections_typed_zero_writes` | FAIL | D-207 |
+| FR-48 | `test_store_errors_and_stale_passthrough` | FAIL | D-207 |
+| FR-48 | `test_overflow_typed_and_ctx_not_authorisation` | FAIL | D-207 |
+| FR-48 | `test_non_cut_none_and_4096_byte_limit` | FAIL | D-207 |
+| FR-49 | - | RETIRED (now FR-88) | - |
+| FR-50 | `test_fix_lines_part_fix_one_row_fr50` | FAIL | D-208 |
+| FR-50 | `test_fix_whole_and_port_shape` | FAIL | D-208 |
+| FR-50 | `test_fix_input_validation_paths_zero_writes` | FAIL | D-208 |
+| FR-50 | `test_fix_rejections_typed_in_order` | FAIL | D-208 |
+| FR-50 | `test_store_errors_and_stale_passthrough` | FAIL | D-208 |
+| FR-50 | `test_overflow_typed_and_ctx_not_authorisation` | FAIL | D-208 |
+| FR-50 | `test_not_mine_dispatch` | FAIL | D-208 |
+| FR-51 | `test_asset_chunk_bytes_le_65536_and_asset_size_le_10mb` | FAIL | D-209 |
+| FR-51 | `test_fr51_bar_no_exact_seq_lot_trade_saved_once` | FAIL | D-209 |
+| FR-51 | `test_fr51_blank_bar_no_validation_zero_writes` | FAIL | D-209 |
+| FR-51 | `test_errors_typed_zero_writes` | FAIL | D-209 |
+| FR-51 | `test_save_error_unchanged_and_seq_overflow` | FAIL | D-209 |
+| FR-51 | `test_bar_brand_columns_types_not_null_no_default` | FAIL | D-209 |
+| FR-51 | `test_dup_key_allows_other_brand_other_supplier_other_bar_no` | FAIL | D-209 |
+| FR-51 | `test_distinct_marked_bar_and_null_bar_no_are_not_duplicates` | FAIL | D-209 |
+| FR-51 | `test_at_fr_51_a_save_one_call_exact_body_and_blank_bar_refused` | FAIL | D-209 |
+| FR-51 | `test_rows_add_remove_order_last_row_kept_box_help` | FAIL | D-209 |
+| FR-51 | `test_bar_no_text_only_trim_outer_never_numeric` | FAIL | D-209 |
+| FR-51 | `test_to_qty_value_exact_string_arithmetic_and_rejects` | FAIL | D-209 |
+| FR-51 | `test_save_idempotency_key_double_click_retry_reuse_new_after_edit` | FAIL | D-209 |
+| FR-51 | `test_202_in_progress_no_poll_rows_kept` | FAIL | D-209 |
+| FR-51 | `test_errors_typed_wrapper_kinds_codes` | FAIL | D-209 |
+| FR-51 | `test_errors_ui_retry_rows_kept_zero_writes_no_further_call` | FAIL | D-209 |
+| FR-51 | `test_builder_named_tests_green_and_build` | FAIL | D-209 |
+| FR-52 | - | RETIRED (now FR-103) | - |
+| FR-53 | - | RETIRED (now FR-91) | - |
+| FR-54 | - | RETIRED (now FR-94) | - |
+| FR-55 | `test_at_fr_55_a_extra_billed_invoice_then_delivery_day` | FAIL | D-210 |
+| FR-55 | `test_amount_exact_unrounded` | FAIL | D-210 |
+| FR-55 | `test_order_and_port_signature` | FAIL | D-210 |
+| FR-55 | `test_input_and_trade_checks_typed_zero_writes` | FAIL | D-210 |
+| FR-55 | `test_missing_rate_and_overflow_validation` | FAIL | D-210 |
+| FR-55 | `test_port_errors_returned_unchanged_zero_writes` | FAIL | D-210 |
+| FR-55 | `test_already_settled_no_double_bill` | FAIL | D-210 |
+| FR-55 | `test_builder_extra_short_tests_green_and_clippy_clean` | FAIL | D-210 |
+| FR-56 | `test_at_fr_56_a_short_final_closed_credit_at_trade_rate` | FAIL | D-211 |
+| FR-56 | `test_short_not_final_and_exact_write_nothing` | FAIL | D-211 |
+| FR-56 | `test_amount_exact_unrounded` | FAIL | D-211 |
+| FR-56 | `test_order_and_port_signature` | FAIL | D-211 |
+| FR-56 | `test_input_and_trade_checks_typed_zero_writes` | FAIL | D-211 |
+| FR-56 | `test_missing_rate_and_overflow_validation` | FAIL | D-211 |
+| FR-56 | `test_port_errors_returned_unchanged_zero_writes` | FAIL | D-211 |
+| FR-56 | `test_already_settled_no_double_bill` | FAIL | D-211 |
+| FR-56 | `test_builder_extra_short_tests_green_and_clippy_clean` | FAIL | D-211 |
+| FR-57 | `test_money_qty_columns_are_bigint_no_float` | FAIL | D-212 |
+| FR-57 | `test_AT_FR_57_a_trade_side_buy_or_sell_and_version` | FAIL | D-212 |
+| FR-57 | `test_no_panics_no_side_branch_no_port_impl_no_amounts` | FAIL | D-212 |
+| FR-57 | `test_buy_and_sell_share_one_path` | FAIL | D-212 |
+| FR-58 | `test_08_prd_fr58_spot_fixture` | FAIL | D-213 |
+| FR-58 | `test_12_builder_tests_exactly_five_pass_write_nothing_tracked` | FAIL | D-213 |
+| FR-58 | `test_fr58_vector_exact_value_net_and_final_inr` | FAIL | D-213 |
+| FR-58 | `test_scale_independence_of_constants` | FAIL | D-213 |
+| FR-58 | `test_value_exact_for_fractional_zero_negative_qty` | FAIL | D-213 |
+| FR-58 | `test_bad_pricing_type_checked_first` | FAIL | D-213 |
+| FR-58 | `test_missing_field_order_and_exact_names` | FAIL | D-213 |
+| FR-58 | `test_const_b_nonpositive_is_overflow_after_missing` | FAIL | D-213 |
+| FR-58 | `test_net_rounded_once_half_away_from_zero` | FAIL | D-213 |
+| FR-58 | `test_overflow_paths_typed_and_extremes_exact` | FAIL | D-213 |
+| FR-58 | `test_pure_idempotent_threadsafe_behind_port` | FAIL | D-213 |
+| FR-58 | `test_sweeps_match_reference_and_never_panic` | FAIL | D-213 |
+| FR-58 | `test_source_hygiene_signature_and_doc` | FAIL | D-213 |
+| FR-58 | `test_at_fr_58_a_prd_vector_exact_from_fixture` | FAIL | D-213 |
+| FR-58 | `test_at_fr_58_a_section_only_for_spot_usd_both_sides` | FAIL | D-213 |
+| FR-58 | `test_conversion_scaling_signs_canonical_no_float_drift` | FAIL | D-213 |
+| FR-58 | `test_validation_kinds_typed_distinct_consistent` | FAIL | D-213 |
+| FR-58 | `test_range_i64_boundaries` | FAIL | D-213 |
+| FR-58 | `test_multiple_errors_listed_and_never_throws` | FAIL | D-213 |
+| FR-58 | `test_booking_spot_implements_port_against_mock_send_once` | FAIL | D-213 |
+| FR-58 | `test_booking_spot_errors_typed_zero_writes` | FAIL | D-213 |
+| FR-58 | `test_save_non_spot_pricing_adds_no_spot_keys` | FAIL | D-213 |
+| FR-58 | `test_display_exact_inverse_round_trip` | FAIL | D-213 |
+| FR-58 | `test_spot_section_error_next_to_field_aria` | FAIL | D-213 |
+| FR-58 | `test_changed_paths_owned_evidence_and_no_float_grep` | FAIL | D-213 |
+| FR-58 | `test_builder_named_tests_green_and_build` | FAIL | D-213 |
+| FR-59 | `test_source_shape_purity_and_docs` | FAIL | D-214 |
+| FR-59 | `test_fr59_reference_and_gc11` | FAIL | D-214 |
+| FR-59 | `test_round_once_whole_rupee_half_away` | FAIL | D-214 |
+| FR-59 | `test_tds_on_pre_gst_base` | FAIL | D-214 |
+| FR-59 | `test_negative_and_zero_taxable` | FAIL | D-214 |
+| FR-59 | `test_rate_range_unknown_profile_zero_writes` | FAIL | D-214 |
+| FR-59 | `test_extremes_no_overflow` | FAIL | D-214 |
+| FR-59 | `test_port_dyn_mock_send_sync_unit_struct` | FAIL | D-214 |
+| FR-59 | `test_proptest_matches_model_never_panics` | FAIL | D-214 |
+| FR-59 | `test_builder_tests_present_and_pass` | FAIL | D-214 |
+| FR-59 | `test_at_fr_59_a_sell_gst_tds_buy_tds_only_no_tcs` | FAIL | D-214 |
+| FR-59 | `test_tax_lines_inr_format_rate_and_empty_state` | FAIL | D-214 |
+| FR-59 | `test_changed_paths_owned_evidence_and_no_float_grep` | FAIL | D-214 |
+| FR-59 | `test_builder_named_tests_green_and_build` | FAIL | D-214 |
+| FR-59 | `test_four_goldens_paise` | FAIL | D-214 |
+| FR-59 | `test_at_fr_130_a_b_c` | FAIL | D-214 |
+| FR-59 | `test_ppm_bounds_zero_and_tiny_bills` | FAIL | D-214 |
+| FR-60 | `test_api_discovery_and_module_docs` | FAIL | D-215 |
+| FR-60 | `test_source_pure_no_panic_no_io_no_port_impl` | FAIL | D-215 |
+| FR-60 | `test_table_single_source_provisional` | FAIL | D-215 |
+| FR-60 | `test_port_types_fn_coercion` | FAIL | D-215 |
+| FR-60 | `test_at_fr_60_a_and_all_kind_homes` | FAIL | D-215 |
+| FR-60 | `test_fr60_chat_to_group_exact_case_empty` | FAIL | D-215 |
+| FR-60 | `test_unknown_chat_first_or_unknown_kind` | FAIL | D-215 |
+| FR-60 | `test_kind_name_lookup_exact` | FAIL | D-215 |
+| FR-60 | `test_fuzz_no_panic_typed` | FAIL | D-215 |
+| FR-60 | `test_reader_table_lists_merged_readers` | FAIL | D-215 |
+| FR-60 | `test_seed_corpus_cases` | FAIL | D-215 |
+| FR-60 | `test_bytes_entry_replays_seeds_typed_zero_writes` | FAIL | D-215 |
