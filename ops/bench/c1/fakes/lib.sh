@@ -8,8 +8,11 @@
 fake_root=$(cd "$(dirname "$0")/.." && pwd)
 mkdir -p "$fake_root/state"
 
+# One write per line: background fakes log at the same time.
 fake_log() {
-  { printf '%s' "$(basename "$0")"; printf ' %s' "$@"; printf '\n'; } >>"$fake_root/calls.log"
+  local line
+  line=$(basename "$0")$(printf ' %s' "$@")
+  printf '%s\n' "$line" >>"$fake_root/calls.log"
 }
 
 # fake_next <key> <default>: print this call's scenario value for <key>.
