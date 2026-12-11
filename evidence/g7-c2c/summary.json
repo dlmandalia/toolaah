@@ -1,0 +1,40 @@
+{
+  "unit": "U3.12c",
+  "commit": "d787ba0f167ee0d6d15dec3121625a2c5b300ec5",
+  "image_digests": [],
+  "pass": false,
+  "numbers": {
+    "status": "not-run",
+    "reason": "driver not found: /home/dipen/toolaah-wt/185-u3-12c-g7-c2/tests/e2e/latency/ai/run-local.sh (U3.02b local path driver)",
+    "n": 0,
+    "p50_ms": null,
+    "p95_ms": null,
+    "max_ms": null,
+    "wrong_path": 0,
+    "bad_lines": 0,
+    "clamped": 0,
+    "wall_s": 0.0,
+    "peak_rss_mb": null,
+    "histogram": "local-500.hdr",
+    "hdr": {
+      "lowest": 1,
+      "highest": 120000,
+      "digits": 3,
+      "unit": "ms"
+    },
+    "offset": 0,
+    "count": 500,
+    "claim_checks": {
+      "task_deadline_t0_57_85s": "not exposed by driver",
+      "lease_until_t0_62_85s": "not exposed by driver",
+      "cas_takeover_increments_attempt_id": "not exposed by driver",
+      "stale_attempt_write_2008_rollback": "not exposed by driver",
+      "sweeper_every_10s": "not exposed by driver",
+      "holding_reply_45s_if_in_progress": "not exposed by driver",
+      "max_reply_60s": "asserted",
+      "commit_never_cancelled_unknown_held_3006": "not exposed by driver",
+      "ack_at_commit_return": "not exposed by driver",
+      "gate_only_unknown_startup": "not exposed by driver"
+    }
+  }
+}
