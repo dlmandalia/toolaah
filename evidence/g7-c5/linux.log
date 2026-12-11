@@ -1,0 +1,128 @@
+date: 2026-12-11T09:30:27Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 GNU/Linux / Ubuntu 24.04.4 LTS (WSL2)
+shell: GNU bash 5.2.21(1)-release
+checkout: 3a53ee81 (factory/190-u3-15-g7-c5)
+# Build PC: WSL2 Ubuntu is the Linux host (no native Linux box at build time); under WSL run.sh records the H-TS host as windows.
+# Live: H-WSL only. H-CLI needs --allow-paid, Qwen is off (ADR-025), no VPS/load/upload/scratch DB: see notes.md.
+
+$ bash ops/bench/c5/run.sh --help
+Usage: bash ops/bench/c5/run.sh [--config <file>] [--out <dir>] [--hook <name>]... [--allow-paid]
+       bash ops/bench/c5/run.sh [--config <file>] [--out <dir>] fsync-arm
+       bash ops/bench/c5/run.sh [--config <file>] [--out <dir>] fsync-verify
+       bash ops/bench/c5/run.sh --help
+
+G7 C5 hooks. Each hook gets PASS, FAIL or NOT-RUN with a reason:
+  cli    H-CLI   n >= 100 /extract calls per provider (one-step chain), p95 reported
+  qwen   H-QWEN  n >= 100 llama-server completions, p95 <= 10 s; --threads =
+                 physical cores - 2, --mlock, warm-up on
+  ts     H-TS    under ts_load_cmd and ts_upload_cmd: tailscale ping direct (DERP =
+                 FAIL + ALERT), RTT p99 <= 40 ms, UDP 41641, VPS WAL fsync p99 <= 10 ms;
+                 one result per host (linux, windows); PASS needs both
+  fsync  H-FSYNC >= 10 verified power-pull rounds, 0 acked txns missing
+  wsl    H-WSL   .wslconfig [wsl2] memory >= 20 GB, sleep off (AC index 0)
+
+  --config <file>   default $TOOLAAH_C5_CONF, then ops/bench/c5/bench.conf
+  --out <dir>       default evidence/g7-c5; summary.json is written there
+  --hook <name>     run only these hooks (repeatable); the others keep their
+                    last result in <out>/summary.json, else NOT-RUN "not selected"
+  --allow-paid      allow paid provider calls (H-CLI); without it H-CLI is NOT-RUN
+
+Subcommands (H-FSYNC power-pull drill, primary PC only; a person pulls the power):
+  fsync-arm         record fsync settings, start the insert workload, print the
+                    PULL THE POWER NOW prompt; runs until the power goes
+  fsync-verify      after the restart: count acked ids missing from the DB for
+                    the armed round and append it to rounds.jsonl
+
+Config keys (key=value; # comments; parsed, never sourced):
+  curl_bin            default curl
+  docker_bin          default docker
+  psql_bin            default psql
+  tailscale_bin       default tailscale (Windows host: tailscale.exe via WSL interop)
+  powercfg_bin        default powercfg.exe
+  images              default none; image names, space separated, for image_digests
+  adapter_url         H-CLI, required  ai-adapter base, e.g. http://127.0.0.1:8090/v1
+  cli_providers       default openai:gpt-6-luna,claude:haiku
+  cli_request_file    H-CLI, required  /extract body without chain, claim_key, attempt_id
+  cli_n               default 100
+  qwen_url            H-QWEN, required  llama-server base, e.g. http://127.0.0.1:18091
+  qwen_request_file   H-QWEN, required  /completion body (n_predict 128)
+  qwen_n              default 100
+  qwen_container      default toolaah-qwen
+  physical_cores      default from lscpu: cores per socket x sockets
+  ts_peers            default vps,wa-vm
+  ts_ping_n           default 1000
+  ts_load_cmd         H-TS, required  load command, run in the background
+  ts_upload_cmd       H-TS, required  command that uploads 10 MB, run in the background
+  pg_dsn              H-TS, required  primary DSN; read-only queries only
+  standby_app_name    default vps
+  fsync_dsn           H-FSYNC, required  scratch database on the primary
+  fsync_state_dir     default <out>/fsync
+  fsync_workers       default 4
+  fsync_rounds_min    default 10; values below 10 are refused
+  wslconfig_path      default %USERPROFILE%\.wslconfig via cmd.exe and wslpath
+  wsl_memory_min_gb   default 20
+  proc_version_file   default /proc/version (WSL detection; a test seam)
+
+A hook whose required keys are missing is NOT-RUN "missing config: <key>".
+Commands run as words split on spaces, without a shell.
+summary.json: per hook result (PASS|FAIL|NOT-RUN), reason and source (live, or
+fakes when a tool is a test fake). pass is true only when every hook is PASS
+from a live run, or FAIL with an open defects/D-57x.md that names it.
+Exit codes: 0 the selected hooks ran, 1 fsync-arm/fsync-verify refused or
+failed, 2 usage or config error (no summary.json).
+exit=0
+
+$ d=$(mktemp -d); env -u TOOLAAH_C5_CONF bash ops/bench/c5/run.sh --out $d; echo exit=$?; ls -A $d | wc -l
+c5: no config file: --config not given, TOOLAAH_C5_CONF unset and /home/dipen/toolaah-wt/190-u3-15-g7-c5/ops/bench/c5/bench.conf not found
+exit=2
+files in out dir: 0
+
+$ bash ops/bench/c5/run.sh --config evidence/g7-c5/bench.live.conf
+c5: start 2026-12-11T09:30:29Z
+c5: config evidence/g7-c5/bench.live.conf; commit 3a53ee81221bc8b7252f7f957ec9be2d5db540d9; hooks cli qwen ts fsync wsl; allow-paid false
+image toolaah-core: docker image inspect failed
+image toolaah-ai-adapter: docker image inspect failed
+image toolaah-postgres: docker image inspect failed
+image toolaah-qwen: docker image inspect failed
+image toolaah-wa-bridge: docker image inspect failed
+
+== H-CLI: cloud providers via ai-adapter POST /extract (one-step chain)
+cli: NOT-RUN paid provider calls not enabled (--allow-paid)
+
+== H-QWEN: local model (llama-server) latency and flags
+qwen: NOT-RUN missing config: qwen_url
+
+== H-TS: tailnet path and VPS WAL fsync under load and a 10 MB upload (host windows)
+ts: NOT-RUN missing config: pg_dsn
+
+== H-FSYNC: power-pull rounds in /home/dipen/toolaah-wt/190-u3-15-g7-c5/evidence/g7-c5/fsync
+fsync: NOT-RUN missing config: fsync_dsn
+
+== H-WSL: .wslconfig memory and sleep off
+H-WSL: /mnt/c/Users/dipen/.wslconfig [wsl2] memory 32 GB (min 20); sleep AC index 0x00000000
+
+H-CLI NOT-RUN paid provider calls not enabled (--allow-paid)
+H-QWEN NOT-RUN missing config: qwen_url
+H-TS NOT-RUN needs PASS on linux and windows (linux NOT-RUN: not run on this host yet; windows NOT-RUN: missing config: pg_dsn)
+H-FSYNC NOT-RUN missing config: fsync_dsn
+H-WSL PASS memory 32 GB >= 20 GB, sleep off
+c5: pass: false
+c5: summary /home/dipen/toolaah-wt/190-u3-15-g7-c5/evidence/g7-c5/summary.json
+exit=0
+
+$ python3 -I ops/bench/c5/validate_summary.py evidence/g7-c5/summary.json
+exit=0
+
+$ bash ops/bench/c5/test.sh
+PASS AT-NFR-1-a
+PASS AT-NFR-22-a
+PASS AT-NFR-8-a
+PASS U3_15_no_config_exit_2
+PASS U3_15_hook_select_keeps_last
+PASS U3_15_evidence_summary_json_complete
+PASS U3_15_help_lists_every_key
+PASS U3_15_bench_is_read_only
+exit=0
+
+$ grep -nE 'shutdown|poweroff|reboot|powercfg[^ ]* +/(change|set)|ALTER SYSTEM|>> *.*\.wslconfig' ops/bench/c5/*.sh
+exit=1 (1 = no match)

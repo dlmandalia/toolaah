@@ -1,0 +1,87 @@
+{
+  "unit": "U3.15",
+  "commit": "3a53ee81221bc8b7252f7f957ec9be2d5db540d9",
+  "image_digests": [],
+  "pass": false,
+  "defects": [],
+  "numbers": {
+    "cli": {
+      "result": "NOT-RUN",
+      "reason": "paid provider calls not enabled (--allow-paid)",
+      "source": "live",
+      "defect": null,
+      "allow_paid": false,
+      "n_min": 100,
+      "providers": {}
+    },
+    "qwen": {
+      "result": "NOT-RUN",
+      "reason": "missing config: qwen_url",
+      "source": "live",
+      "defect": null,
+      "n": null,
+      "errors": null,
+      "p50_s": null,
+      "p95_s": null,
+      "p95_max_s": 10,
+      "threads": null,
+      "physical_cores": null,
+      "threads_ok": null,
+      "mlock_ok": null,
+      "warmup_ok": null,
+      "fallback": null
+    },
+    "ts": {
+      "result": "NOT-RUN",
+      "reason": "needs PASS on linux and windows (linux NOT-RUN: not run on this host yet; windows NOT-RUN: missing config: pg_dsn)",
+      "source": "live",
+      "defect": null,
+      "hosts": {
+        "linux": {
+          "result": "NOT-RUN",
+          "reason": "not run on this host yet",
+          "source": "live",
+          "defect": null,
+          "host": "linux",
+          "rtt_p99_max_ms": 40,
+          "wal_fsync_p99_max_ms": 10,
+          "phases": {}
+        },
+        "windows": {
+          "result": "NOT-RUN",
+          "reason": "missing config: pg_dsn",
+          "source": "live",
+          "defect": null,
+          "host": "windows",
+          "rtt_p99_max_ms": 40,
+          "wal_fsync_p99_max_ms": 10,
+          "phases": {}
+        }
+      }
+    },
+    "fsync": {
+      "result": "NOT-RUN",
+      "reason": "missing config: fsync_dsn",
+      "source": "live",
+      "defect": null,
+      "rounds": 0,
+      "rounds_min": 10,
+      "acked_total": 0,
+      "missing_total": 0,
+      "torn_tail_total": 0,
+      "armed": null
+    },
+    "wsl": {
+      "result": "PASS",
+      "reason": "memory 32 GB >= 20 GB, sleep off",
+      "source": "live",
+      "defect": null,
+      "wsl": true,
+      "memory_gb": 32,
+      "memory_min_gb": 20,
+      "memory_ok": true,
+      "sleep_ac_index": "0x00000000",
+      "sleep_ok": true
+    }
+  }
+}
