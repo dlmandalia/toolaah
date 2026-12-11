@@ -1,0 +1,29 @@
+command: bash -c python3 build-start/check_owned_paths.py; c=$?; echo; echo "$ git diff --name-status origin/main...HEAD"; git diff --name-status origin/main...HEAD; echo; echo "$ git diff --exit-code origin/main -- tests/e2e/Cargo.toml tests/e2e/lib.rs tests/e2e/stack .config Cargo.toml Cargo.lock"; git diff --exit-code origin/main -- tests/e2e/Cargo.toml tests/e2e/lib.rs tests/e2e/stack .config Cargo.toml Cargo.lock; d=$?; echo "exit=$d"; exit $((c|d))
+exit_code: 0
+timestamp: 2026-12-11T14:45:14+00:00
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 GNU/Linux / Ubuntu 24.04.4 LTS (WSL2)
+checkout: 7c99fe60 (factory/201-u3-22-e2e-sc); the diff listing does not include ownership.log itself, which is added in the next commit
+---
+issues=176 per_wave={0: 12, 1: 111, 2: 24, 3: 29} globs=598 crates=30 seeds=22 declared_handovers=5
+PASS
+
+$ git diff --name-status origin/main...HEAD
+A	evidence/U3.22/defects.md
+A	evidence/U3.22/linux-check.log
+A	evidence/U3.22/linux.log
+A	evidence/U3.22/red.log
+A	evidence/U3.22/summary.json
+A	evidence/U3.22/windows-check.log
+A	evidence/U3.22/windows.log
+A	tests/e2e/notes/api.rs
+A	tests/e2e/notes/fixture.rs
+A	tests/e2e/notes/http.rs
+A	tests/e2e/notes/json.rs
+A	tests/e2e/notes/mod.rs
+A	tests/e2e/notes/sc15.rs
+A	tests/e2e/notes/sc16.rs
+A	tests/e2e/notes/sc17.rs
+A	tests/e2e/notes/tests.rs
+
+$ git diff --exit-code origin/main -- tests/e2e/Cargo.toml tests/e2e/lib.rs tests/e2e/stack .config Cargo.toml Cargo.lock
+exit=0
