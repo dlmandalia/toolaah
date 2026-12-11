@@ -151,8 +151,9 @@ def rss(_args):
     os.makedirs(STATE, exist_ok=True)
     p = os.path.join(STATE, "rss")
     n = int(open(p).read()) if os.path.exists(p) else 0
-    with open(p, "w") as f:
+    with open(p + ".tmp", "w") as f:
         f.write(str(n + 1))
+    os.replace(p + ".tmp", p)  # the sampler may be killed mid-call
     print(vals[min(n, len(vals) - 1)] * MIB)
     return 0
 

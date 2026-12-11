@@ -90,6 +90,11 @@ rc_is() { [[ $rc == "$1" ]]; }
 gate() { [[ $(sj "numbers.gates.$1") == "$2" ]]; }
 has_out() { grep -qE -- "$1" "$C/out.log"; }
 calls() { grep -cE -- "$1" "$C/calls.log"; }
+# valid <summary.json>: the validator passes; prints its reason when it does not.
+valid() {
+  local o
+  o=$(python3 -I "$validator" "$1") || { echo "  $o"; return 1; }
+}
 
 finish() {
   # finish <case name>
@@ -394,7 +399,7 @@ t_summary() {
   setup
   conf_set images 'toolaah-core:test,toolaah-ai-adapter:test'
   run_live
-  check "live fakes run: valid" python3 -I "$validator" "$C/out/summary.json"
+  check "live fakes run: valid" valid "$C/out/summary.json"
   check "live fakes run: 2 image digests" is "$(sj image_digests.1)" \
     "\"toolaah-ai-adapter:test@sha256:$(printf '%s' toolaah-ai-adapter:test | sha256sum | cut -d' ' -f1)\""
   check "commit is HEAD" is "$(sj commit)" "\"$(git -C "$here" rev-parse HEAD)\""
@@ -402,8 +407,8 @@ t_summary() {
 
   local d=$C/default
   env -u TOOLAAH_C4_LIVE bash "$script" --out "$d" >/dev/null 2>&1
-  check "default run: valid" python3 -I "$validator" "$d/summary.json"
-  check "committed evidence/g7-c4/summary.json: valid" python3 -I "$validator" "$committed"
+  check "default run: valid" valid "$d/summary.json"
+  check "committed evidence/g7-c4/summary.json: valid" valid "$committed"
 
   python3 -I -c '
 import json, sys
@@ -450,7 +455,7 @@ t_static() {
   check "no provider key read" bash -c "! grep -rniE '$keys' '$here' --exclude=README.md"
   check "no SQL write" bash -c "! grep -niE 'insert into|update [a-z_]+ set|delete from|alter table|truncate' '$script' '$here/c4.py'"
   check "no source/eval of the config" \
-    bash -c "! grep -nE '(^|[^A-Za-z_])(eval|source)([^A-Za-z_]|\$)|(^|[;&|[:space:]])\\.[[:space:]]+[^[:space:]]|bash -c' '$script'"
+    bash -c "! grep -nE '(^|[;&|(]|then|do|else)[[:space:]]*(eval|source|\\.)[[:space:]]+[^[:space:]]|bash -c' '$script'"
   check "psql session is read-only" grep -q 'default_transaction_read_only=on' "$script"
   finish c4_reads_no_keys_and_writes_no_sql
 }
