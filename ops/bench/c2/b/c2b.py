@@ -406,13 +406,10 @@ def us_to_ms(a, b):
 
 
 def hop_stats(values, cross_host):
-    hist = []
-    for le in HIST_LE_MS:
-        lo = hist[-1]["_le"] if hist else None
-        c = sum(1 for v in values if (lo is None or v > lo) and (le is None or v <= le))
-        hist.append({"le_ms": le, "count": c, "_le": le})
-    for h in hist:
-        del h["_le"]
+    hist, lo = [], None
+    for le in HIST_LE_MS:  # bucket (lo, le]; le null = no upper bound
+        hist.append({"le_ms": le, "count": sum(1 for v in values if (lo is None or v > lo) and (le is None or v <= le))})
+        lo = le
     return {"n": len(values), "p50_ms": pct(values, 50), "p95_ms": pct(values, 95),
             "p99_ms": pct(values, 99), "max_ms": num(max(values)) if values else None,
             "cross_host": cross_host, "histogram": hist}
@@ -433,6 +430,12 @@ def image_digests(failures):
         else:
             failures.append(f"image digest unreadable: {img}")
     return digests
+
+
+def tokens_of(attempt):
+    """An attempt's tokens, or None when null or not a count."""
+    t = attempt.get("tokens")
+    return t if is_count(t) else None
 
 
 def sender_jid(sender):
@@ -500,12 +503,11 @@ def run_live(a, cost, models, messages, prefix, start, failures):
     local = sum(1 for t in attempts if t.get("provider") == "local_qwen")
     pm = collections.Counter((t.get("provider"), t.get("model")) for t in attempts)
     providers = [{"provider": p, "model": m, "attempts": c} for (p, m), c in sorted(pm.items(), key=str)]
-    tok = lambda t: t.get("tokens") if is_count(t.get("tokens")) else None  # noqa: E731
     for u, m in zip(cost["usage"], models):
         mine = [t for t in attempts if t.get("provider") == m["provider"] and t.get("model") == m["model"]]
         u["actual_calls"] = len(mine)
-        u["actual_tokens"] = sum(tok(t) or 0 for t in mine)
-        u["tokens_unknown"] = sum(1 for t in mine if tok(t) is None)
+        u["actual_tokens"] = sum(tokens_of(t) or 0 for t in mine)
+        u["tokens_unknown"] = sum(1 for t in mine if tokens_of(t) is None)
     checks = {"reply_le_60s": over == 0 and no_reply == 0, "one_committed_attempt": dups == 0,
               "no_local_step": local == 0}
     if over:
@@ -519,7 +521,7 @@ def run_live(a, cost, models, messages, prefix, start, failures):
     if n < N_MIN:
         failures.append(f"n below {N_MIN}: {n} cloud rows with t0 and t7")
     numbers.update(n=n, p50_ms=pct(e2e, 50), p95_ms=pct(e2e, 95), p99_ms=pct(e2e, 99),
-                   p99_indicative=n < N_MIN, actual_tokens=sum(tok(t) or 0 for t in attempts),
+                   p99_indicative=n < N_MIN, actual_tokens=sum(tokens_of(t) or 0 for t in attempts),
                    providers=providers, checks=checks)
     log(f"cloud rows n {n}: p50 {numbers['p50_ms']} ms, p95 {numbers['p95_ms']} ms, p99 {numbers['p99_ms']} ms "
         f"({'indicative' if n < N_MIN else 'non-indicative'}, nearest-rank)")
