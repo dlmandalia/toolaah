@@ -1,0 +1,26 @@
+# Test config for ops/bench/c3/test.sh; @CASE@ is the case dir.
+source=fakes
+base_url=http://core.test:8080/v1
+readyz_url=http://core.test:8080/v1/readyz
+save_trade_ids=101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120
+save_body_file=@FIX@/save.json
+reallot_trade_id=200
+edit_body_files=@FIX@/edit1.json,@FIX@/edit2.json,@FIX@/edit3.json,@FIX@/edit4.json,@FIX@/edit5.json
+burst_rounds=2
+edit_rounds=2
+bridge_token_file=@FIX@/bridge.token
+claim_body_file=@FIX@/claim.json
+claim_n=5
+race_bar_path=/allotments/manual
+race_bar_body_file=@FIX@/race_bar.json
+race_do_path=/dos
+race_do_body_file=@FIX@/race_do.json
+race_n=5
+psql_bin=@CASE@/bin/psql
+pg_dsn=postgresql://bench@db.test/toolaah
+docker_bin=@CASE@/bin/docker
+curl_bin=@CASE@/bin/curl
+outage_cmd=@CASE@/bin/outage vps
+restore_cmd=@CASE@/bin/restore vps
+recovery_timeout_s=5
+images=toolaah-core:test
