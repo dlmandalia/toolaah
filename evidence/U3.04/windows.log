@@ -1,0 +1,8 @@
+date: 2026-12-11
+os: Windows PC (WSL2 host)
+checkout: 427c4c87 (factory/175-u3-04-fr-hidden); commit under test 427c4c877489f4cfeace7c94d446fcbecb2eedc6
+
+PS> Set-Location C:\toolaah-wt\U3.04
+PS> pwsh -File tools\test-all.ps1
+Windows hidden-gate not run in this unit; covered by U3.08/U3.09 cross-os (#174/#175)
+exit=not-run
