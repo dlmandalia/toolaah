@@ -1,0 +1,19 @@
+{
+  "unit": "U3.12a",
+  "commit": "0b68db8f68b202b2785dd0fa9a4558b1c71288d6",
+  "image_digests": [],
+  "pass": false,
+  "numbers": {
+    "paths": {
+      "code": {"n": null, "p50_ms": null, "p95_ms": null, "p99_ms": null, "p99_label": null, "p95_target_ms": 6000},
+      "file": {"n": null, "p50_ms": null, "p95_ms": null, "p99_ms": null, "p99_label": null, "p95_target_ms": 15000},
+      "ui_save": {"n": null, "p50_ms": null, "p95_ms": null, "p99_ms": null, "p99_label": null, "p95_target_ms": 300},
+      "reallot": {"n": null, "p50_ms": null, "p95_ms": null, "p99_ms": null, "p99_label": null, "p95_target_ms": 1500},
+      "dashboard": {"n": null, "p50_ms": null, "p95_ms": null, "p99_ms": null, "p99_label": null, "p95_target_ms": 1000}
+    },
+    "wall_s": 0.0,
+    "runner_max_rss_mb": 3.4,
+    "asserts": {},
+    "failures": ["stack not up: GET http://127.0.0.1:8080/v1/readyz gave 000, not 200", "driver missing: code (owner U3.02a): driver.code is empty", "driver missing: file (owner U3.02a): driver.file is empty", "driver missing: ui_save (owner U3.02c): driver.ui_save is empty", "driver missing: reallot (owner U3.02c): driver.reallot is empty", "driver missing: dashboard (owner U3.02c): driver.dashboard is empty"]
+  }
+}

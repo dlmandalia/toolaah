@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# Fake path driver for ops/bench/c2/a/run.sh (driver contract in ../README.md).
+# Logs its argv to ../calls.log, then prints samples and ASSERT lines.
+#   --n <N>             samples to print (run.sh appends this)
+#   --count <c>         print c samples instead of N
+#   --ms <a,b,...>      sample values in ms, cycled (default 10,20,30)
+#   --assert <name=R>   print "ASSERT <name> <R>" (repeatable)
+#   --junk              print one line that is neither a sample nor an ASSERT
+#   --sleep <s>         sleep before printing
+#   --exit <rc>         exit with rc after printing (default 0)
+# Reads no env.
+set -euo pipefail
+root=$(cd "$(dirname "$0")/.." && pwd)
+printf 'driver%s\n' "$(printf ' %s' "$@")" >>"$root/calls.log"
+n=0 count='' ms=10,20,30 rc=0 sleep_s=0 junk=0
+asserts=()
+while (($# > 0)); do
+  case $1 in
+    --n) n=$2 && shift 2 ;;
+    --count) count=$2 && shift 2 ;;
+    --ms) ms=$2 && shift 2 ;;
+    --assert) asserts+=("$2") && shift 2 ;;
+    --junk) junk=1 && shift ;;
+    --sleep) sleep_s=$2 && shift 2 ;;
+    --exit) rc=$2 && shift 2 ;;
+    *) echo "fake driver: unknown argument $1" >&2 && exit 64 ;;
+  esac
+done
+sleep "$sleep_s"
+IFS=, read -r -a vals <<<"$ms"
+awk -v c="${count:-$n}" -v list="${vals[*]}" \
+  'BEGIN { k = split(list, v, " "); for (i = 0; i < c; i++) print v[i % k + 1] }'
+for a in "${asserts[@]}"; do
+  echo "ASSERT ${a%%=*} ${a#*=}"
+done
+((junk == 0)) || echo "warming up"
+exit "$rc"

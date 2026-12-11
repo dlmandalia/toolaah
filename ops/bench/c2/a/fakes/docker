@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Fake docker for ops/bench/c2/a/run.sh. Logs its argv to ../calls.log.
+#   ps ...                       prints two compose image names
+#   image inspect --format ... X prints a fixed sha256 id
+root=$(cd "$(dirname "$0")/.." && pwd)
+printf 'docker%s\n' "$(printf ' %s' "$@")" >>"$root/calls.log"
+case $1 in
+  ps) printf '%s\n' toolaah-core:dev toolaah-postgres:dev toolaah-core:dev ;;
+  image) echo "sha256:$(printf '%064d' 0 | tr 0 a)" ;;
+  *) exit 1 ;;
+esac

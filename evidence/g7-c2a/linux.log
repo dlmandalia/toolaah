@@ -1,0 +1,89 @@
+date: 2026-12-11T11:02:02Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 GNU/Linux / Ubuntu 24.04.4 LTS (WSL2)
+shell: GNU bash 5.2.21(1)-release
+checkout: 0b68db8f (factory/183-u3-12a-g7-c2)
+# No toolaah stack was up at build time (GET http://127.0.0.1:8080/v1/readyz: no answer) and no driver has a command-line entry point on main
+# (U3.02a: Rust PathDriver trait only; U3.02c: not on main). The n >= 1,000 bench has NOT been run yet: run.sh below fails closed with pass: false.
+# test.sh uses the fakes only (ops/bench/c2/a/fakes): no stack, harness, docker or network.
+
+$ bash ops/bench/c2/a/test.sh
+PASS U3_12a_evidence_summary_json_complete
+PASS AT-NFR-1-a
+PASS AT-NFR-2-a
+PASS U3_12a_stack_not_up
+PASS U3_12a_driver_missing
+PASS U3_12a_999_samples
+PASS U3_12a_n_below_1000_never_passes
+PASS U3_12a_assert_fail
+PASS U3_12a_driver_exit_nonzero
+PASS U3_12a_wall_cap
+PASS U3_12a_help
+PASS U3_12a_config_never_executed
+exit=0
+
+$ bash ops/bench/c2/a/run.sh --help
+Usage: bash ops/bench/c2/a/run.sh [--config <file>] [--out <dir>] [--n <int>]
+       bash ops/bench/c2/a/run.sh --help
+
+G7 C2 bench, non-AI paths (U3.12a): code, file, UI save, re-allot, dashboard,
+n samples each, run one after another. Pass needs n >= 1000 on every path,
+every driver exit 0, no ASSERT ... FAIL, wall <= 2 h, peak RSS <= 512 MB and
+p95 within NFR-1 / NFR-2: code 6000, file 15000, ui_save 300, reallot 1500,
+dashboard 1000 ms. p99 is recorded, labelled, never gated.
+
+  --config <file>   default ops/bench/c2/a/c2a.conf
+  --out <dir>       default evidence/g7-c2a; summary.json is written there
+  --n <int>         samples per path, default 1000 (below 1000 never passes)
+
+Config keys (key=value; # comments; parsed, never sourced):
+  core_url           required  core base URL; preflight GETs <core_url>/readyz
+  compose_project    default toolaah; image_digests come from its containers
+  driver.code        driver command line (owner U3.02a)
+  driver.file        driver command line (owner U3.02a)
+  driver.ui_save     driver command line (owner U3.02c)
+  driver.reallot     driver command line (owner U3.02c)
+  driver.dashboard   driver command line (owner U3.02c)
+  curl_bin           default curl
+  docker_bin         default docker
+  wall_cap_s         default 7200; watchdog, 1..7200
+
+Driver contract: run as "<command> --n <N>" from the repo root, words split
+on spaces without a shell. Each stdout line is a latency in ms (a non-negative
+number) or "ASSERT <name> PASS|FAIL". A non-zero exit fails the run.
+Exit codes: 0 pass, 1 a pass rule failed, 2 usage error.
+exit=0
+
+$ bash ops/bench/c2/a/run.sh
+c2a: config /home/dipen/toolaah-wt/183-u3-12a-g7-c2/ops/bench/c2/a/c2a.conf; n 1000; out /home/dipen/toolaah-wt/183-u3-12a-g7-c2/evidence/g7-c2a
+c2a: FAIL stack not up: GET http://127.0.0.1:8080/v1/readyz gave 000, not 200
+c2a: FAIL driver missing: code (owner U3.02a): driver.code is empty
+c2a: FAIL driver missing: file (owner U3.02a): driver.file is empty
+c2a: FAIL driver missing: ui_save (owner U3.02c): driver.ui_save is empty
+c2a: FAIL driver missing: reallot (owner U3.02c): driver.reallot is empty
+c2a: FAIL driver missing: dashboard (owner U3.02c): driver.dashboard is empty
+c2a: wall 0.0 s; runner peak RSS 3.4 MB
+c2a: summary /home/dipen/toolaah-wt/183-u3-12a-g7-c2/evidence/g7-c2a/summary.json; pass false
+exit=1
+
+$ cat evidence/g7-c2a/summary.json
+{
+  "unit": "U3.12a",
+  "commit": "0b68db8f68b202b2785dd0fa9a4558b1c71288d6",
+  "image_digests": [],
+  "pass": false,
+  "numbers": {
+    "paths": {
+      "code": {"n": null, "p50_ms": null, "p95_ms": null, "p99_ms": null, "p99_label": null, "p95_target_ms": 6000},
+      "file": {"n": null, "p50_ms": null, "p95_ms": null, "p99_ms": null, "p99_label": null, "p95_target_ms": 15000},
+      "ui_save": {"n": null, "p50_ms": null, "p95_ms": null, "p99_ms": null, "p99_label": null, "p95_target_ms": 300},
+      "reallot": {"n": null, "p50_ms": null, "p95_ms": null, "p99_ms": null, "p99_label": null, "p95_target_ms": 1500},
+      "dashboard": {"n": null, "p50_ms": null, "p95_ms": null, "p99_ms": null, "p99_label": null, "p95_target_ms": 1000}
+    },
+    "wall_s": 0.0,
+    "runner_max_rss_mb": 3.4,
+    "asserts": {},
+    "failures": ["stack not up: GET http://127.0.0.1:8080/v1/readyz gave 000, not 200", "driver missing: code (owner U3.02a): driver.code is empty", "driver missing: file (owner U3.02a): driver.file is empty", "driver missing: ui_save (owner U3.02c): driver.ui_save is empty", "driver missing: reallot (owner U3.02c): driver.reallot is empty", "driver missing: dashboard (owner U3.02c): driver.dashboard is empty"]
+  }
+}
+exit=0
+

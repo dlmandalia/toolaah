@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Fake curl for ops/bench/c2/a/run.sh: the /readyz check only. Logs its argv
+# to ../calls.log and prints the HTTP code from ../readyz.code (default 200)
+# for -w. Reads no env.
+root=$(cd "$(dirname "$0")/.." && pwd)
+printf 'curl%s\n' "$(printf ' %s' "$@")" >>"$root/calls.log"
+cat "$root/readyz.code" 2>/dev/null || echo 200
