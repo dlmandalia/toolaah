@@ -1,0 +1,140 @@
+{
+  "unit": "U3.14",
+  "commit": "63bdee8a73467e3d6929a84fbc3337b22db8209d",
+  "image_digests": [],
+  "source": "fakes",
+  "pass": false,
+  "numbers": {
+    "t0_spread_ms": 9,
+    "messages": [
+      {
+        "msg_id": "C4-20261211T030618-1323551-B1",
+        "case": "burst",
+        "provider": "gpt-6-luna",
+        "steps": [
+          {
+            "provider": "gpt-6-luna",
+            "outcome": "ok",
+            "ms": 2400,
+            "queue_ms": 0
+          }
+        ],
+        "queue_ms_total": 0,
+        "reply_ms": 3100,
+        "final_replies": 1,
+        "holding_sent": 0,
+        "holding_ms": null,
+        "claim_state": "DONE",
+        "attempt_id": 1
+      },
+      {
+        "msg_id": "C4-20261211T030618-1323551-B2",
+        "case": "burst",
+        "provider": "gpt-6-luna",
+        "steps": [
+          {
+            "provider": "gpt-6-luna",
+            "outcome": "ok",
+            "ms": 2500,
+            "queue_ms": 0
+          }
+        ],
+        "queue_ms_total": 0,
+        "reply_ms": 3300,
+        "final_replies": 1,
+        "holding_sent": 0,
+        "holding_ms": null,
+        "claim_state": "DONE",
+        "attempt_id": 1
+      },
+      {
+        "msg_id": "C4-20261211T030618-1323551-B3",
+        "case": "burst",
+        "provider": "claude-haiku",
+        "steps": [
+          {
+            "provider": "gpt-6-luna",
+            "outcome": "busy",
+            "ms": 0,
+            "queue_ms": 0
+          },
+          {
+            "provider": "claude-haiku",
+            "outcome": "ok",
+            "ms": 2100,
+            "queue_ms": 2420
+          }
+        ],
+        "queue_ms_total": 2420,
+        "reply_ms": 4700,
+        "final_replies": 1,
+        "holding_sent": 0,
+        "holding_ms": null,
+        "claim_state": "DONE",
+        "attempt_id": 1
+      },
+      {
+        "msg_id": "C4-20261211T030618-1323551-B4",
+        "case": "burst",
+        "provider": "gpt-6-luna",
+        "steps": [
+          {
+            "provider": "gpt-6-luna",
+            "outcome": "ok",
+            "ms": 2300,
+            "queue_ms": 2530
+          }
+        ],
+        "queue_ms_total": 2530,
+        "reply_ms": 5000,
+        "final_replies": 1,
+        "holding_sent": 0,
+        "holding_ms": null,
+        "claim_state": "DONE",
+        "attempt_id": 1
+      },
+      {
+        "msg_id": "C4-20261211T030618-1323551-S1",
+        "case": "slow",
+        "provider": "ask",
+        "steps": [
+          {
+            "provider": "gpt-6-luna",
+            "outcome": "timeout",
+            "ms": 3000,
+            "queue_ms": 0
+          },
+          {
+            "provider": "claude-haiku",
+            "outcome": "timeout",
+            "ms": 2400,
+            "queue_ms": 0
+          }
+        ],
+        "queue_ms_total": 0,
+        "reply_ms": 50000,
+        "final_replies": 1,
+        "holding_sent": 1,
+        "holding_ms": 45100,
+        "claim_state": "ASKED",
+        "attempt_id": 1
+      }
+    ],
+    "peak_cloud": 2,
+    "peak_local": 0,
+    "permits_verifiable": true,
+    "busy_count": 1,
+    "busy_exercised": true,
+    "holding_exercised": true,
+    "rss_peak_mb": 455.0,
+    "rss_flag": false,
+    "gates": {
+      "permits": true,
+      "fail_fast": true,
+      "reply_60s": true,
+      "holding_45s": true,
+      "claim_lease": true,
+      "rss": true
+    }
+  }
+}

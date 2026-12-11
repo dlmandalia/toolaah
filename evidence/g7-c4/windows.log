@@ -1,0 +1,47 @@
+date: 2026-12-11T03:09:46Z
+os: Microsoft Windows [Version 10.0.26300.10075]
+shell: Windows PowerShell 5.1.26100.10068 (powershell.exe; pwsh 7 is not installed on this host, so the issue's pwsh commands run in Windows PowerShell)
+wsl: distro Ubuntu (Ubuntu 24.04.4 LTS)
+checkout: 63bdee8a (factory/193-u3-14-g7-c4), worktree \\wsl.localhost\Ubuntu\home\dipen\toolaah-wt\193-u3-14-g7-c4
+# Fakes only (ops/bench/c4/fakes): no network, keys, model, docker or Postgres.
+
+PS> Set-Location \\wsl.localhost\Ubuntu\home\dipen\toolaah-wt\193-u3-14-g7-c4
+PS> wsl -d Ubuntu -- bash -lc "cd /home/dipen/toolaah-wt/193-u3-14-g7-c4; bash ops/bench/c4/test.sh"
+PASS AT-NFR-1-a
+PASS AT-FR-120-a
+PASS AT-FR-11-a
+PASS claim_lease
+PASS rss
+PASS slow_off_runs_once
+PASS no_live_config
+PASS default_mode_fakes_only
+PASS U3_14_evidence_summary_json_complete
+PASS help_lists_every_key
+PASS c4_reads_no_keys_and_writes_no_sql
+exit=0
+
+PS> wsl -d Ubuntu -- bash -lc "cd /home/dipen/toolaah-wt/193-u3-14-g7-c4; bash ops/bench/c4/run.sh --out $(mktemp -d)"
+c4: start 2026-12-11T03:11:10.386Z source=fakes config=/tmp/tmp.aNobH2aJvZ/fakes.conf
+c4: sent 4 burst message(s): C4-20261211T031110-1396749-B1 C4-20261211T031110-1396749-B2 C4-20261211T031110-1396749-B3 C4-20261211T031110-1396749-B4
+c4: following replies for 0 s
+c4: slow case on: /tmp/tmp.aNobH2aJvZ/fake/bin/slow_on
+c4: sent 1 slow message(s): C4-20261211T031110-1396749-S1
+c4: following replies for 0 s
+c4: slow case off: /tmp/tmp.aNobH2aJvZ/fake/bin/slow_off
+c4: burst t0 spread 9 ms
+c4: msg C4-20261211T031110-1396749-B1 burst provider=gpt-6-luna reply_ms=3100 final=1 holding=0 holding_ms=None claim=DONE/1 queue_ms=0
+c4: msg C4-20261211T031110-1396749-B2 burst provider=gpt-6-luna reply_ms=3300 final=1 holding=0 holding_ms=None claim=DONE/1 queue_ms=0
+c4: msg C4-20261211T031110-1396749-B3 burst provider=claude-haiku reply_ms=4700 final=1 holding=0 holding_ms=None claim=DONE/1 queue_ms=2420
+c4: msg C4-20261211T031110-1396749-B4 burst provider=gpt-6-luna reply_ms=5000 final=1 holding=0 holding_ms=None claim=DONE/1 queue_ms=2530
+c4: msg C4-20261211T031110-1396749-S1 slow provider=ask reply_ms=50000 final=1 holding=1 holding_ms=45100 claim=ASKED/1 queue_ms=0
+c4: peak cloud 2 (limit 2), peak local 0 (limit 1), permits verifiable: yes
+c4: busy 1 (exercised: yes)
+c4: core RSS peak 455.0 MB (3 samples, rss_cmd every 1 s)
+c4: gate permits PASS
+c4: gate fail_fast PASS
+c4: gate reply_60s PASS
+c4: gate holding_45s PASS
+c4: gate claim_lease PASS
+c4: gate rss PASS
+c4: summary /tmp/tmp.3SHC3Skv6N/summary.json source=fakes pass=false
+exit=0
