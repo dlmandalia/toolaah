@@ -1,0 +1,15 @@
+command: cargo test -p toolaah-notify -- alloc_weight
+exit_code: 101
+timestamp: 2026-12-04T03:08:42+00:00
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 (Ubuntu WSL2, ext4 worktree)
+commit: d1cfeb7 + uncommitted tests/alloc_weight (no src/alloc_weight yet)
+---
+error[E0432]: unresolved import `toolaah_notify::alloc_weight`
+ --> crates/toolaah-notify/tests/alloc_weight/main.rs:7:21
+  |
+7 | use toolaah_notify::alloc_weight::{
+  |                     ^^^^^^^^^^^^ could not find `alloc_weight` in `toolaah_notify`
+
+For more information about this error, try `rustc --explain E0432`.
+error: could not compile `toolaah-notify` (test "alloc_weight") due to 1 previous error
+warning: build failed, waiting for other jobs to finish...

@@ -1,0 +1,33 @@
+date: 2026-11-28T01:17:28Z
+os: Microsoft Windows NT 10.0.26300.0 / Microsoft Windows 11 Home Single Language
+shell: Windows PowerShell 5.1.26100.10068
+commit: 3e54181
+
+PS> where.exe cargo
+exit=1INFO: Could not find files for the given pattern(s).
+
+
+WINDOWS-GAP: no Rust toolchain on Windows host
+(native cargo cannot run; the commands run in WSL from PowerShell below, as in evidence/U1.7/windows.log.
+ setsid -w ... < /dev/null keeps cargo off the wsl.exe console tty, which otherwise stops it (SIGTTOU).
+ The native Windows run is the windows-latest leg of .github/workflows/ci.yml on the PR.
+ cargo 'Compiling'/'Checking' lines are omitted.)
+
+PS> Set-Location C:\toolaah-wt\051-u1-40-m18-toolaah
+
+PS> wsl -d Ubuntu --cd /mnt/c/toolaah-wt/051-u1-40-m18-toolaah -- bash -lc "setsid -w cargo nextest run -p toolaah-delivery --locked -E 'test(/handover/)' < /dev/null 2>&1"; "exit=$LASTEXITCODE"
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 9.25s
+────────────
+ Nextest run ID 5f0b4022-d6d5-4698-8fce-5cef1b4db0c3 with nextest profile: default
+    Starting 4 tests across 2 binaries
+        PASS [   0.086s] (1/4) toolaah-delivery::handover at_fr_80::handover_at_fr_80_a
+        PASS [   0.086s] (2/4) toolaah-delivery::handover at_fr_79::handover_at_fr_79_a
+        PASS [   0.087s] (3/4) toolaah-delivery::handover port::handover_implements_port_against_mock
+        PASS [   0.092s] (4/4) toolaah-delivery::handover errors::handover_errors_typed_zero_writes
+────────────
+     Summary [   0.093s] 4 tests run: 4 passed, 0 skipped
+exit=0
+
+PS> wsl -d Ubuntu --cd /mnt/c/toolaah-wt/051-u1-40-m18-toolaah -- bash -lc "setsid -w cargo clippy -p toolaah-delivery --locked --all-targets -- -D warnings < /dev/null 2>&1"; "exit=$LASTEXITCODE"
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 27.42s
+exit=0

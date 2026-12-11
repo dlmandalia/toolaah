@@ -1,0 +1,34 @@
+# Linux (WSL2 Ubuntu, node v22.23.5), run 2026-11-28 in an identical copy of toolaah-ui + design/prototype on ext4 (<linux-mirror> = ~/.toolaah-factory/tmp/100/mirror); see defects.md section 4.
+
+> toolaah-ui@0.1.0 test
+> vitest run shell --reporter=verbose
+
+
+ RUN  v5.1.2 <linux-mirror>/toolaah-ui
+
+ ✓ tests/shell/dialog_host.test.tsx > dialog_host > dialog_host: opens content inside dialog#modal > #modalBody and closes it 78ms
+ ✓ tests/shell/toast_host.test.tsx > toast_host > toast_host: #toast is hidden, shows the text, then hides after 4500 ms 86ms
+ ✓ tests/shell/shell_frame.test.tsx > shell_frame > shell_frame: renders the prototype frame elements, ids, classes, text and ARIA 90ms
+ ✓ tests/shell/shell_frame.test.tsx > shell_frame > shell_frame: date line uses the prototype format in Asia/Kolkata 1ms
+ ✓ tests/shell/shell_frame.test.tsx > shell_frame > shell_frame: stylesheet is the prototype's two <style> blocks verbatim, in order 5ms
+ ✓ tests/shell/shell_frame.test.tsx > shell_frame > shell_frame: shared components use the prototype classes 10ms
+ ✓ tests/shell/AT-FR-4-a.test.tsx > AT-FR-4-a > AT-FR-4-a: with no user or role, every nav item and + New booking is present and enabled 89ms
+ ✓ tests/shell/AT-FR-4-a.test.tsx > AT-FR-4-a > AT-FR-4-a: no role, permission or isAdmin checks in src/shell or src/components 3ms
+ ✓ tests/shell/shell_errors_typed_zero_writes.test.tsx > shell_errors_typed_zero_writes > shell_errors_typed_zero_writes: typed error union and messages 10ms
+ ✓ tests/shell/shell_errors_typed_zero_writes.test.tsx > shell_errors_typed_zero_writes > shell_errors_typed_zero_writes: unknown route shows not_found in #content; nav still works 145ms
+ ✓ tests/shell/shell_errors_typed_zero_writes.test.tsx > shell_errors_typed_zero_writes > shell_errors_typed_zero_writes: throwing screen shows screen_failed in #content; nav still works 70ms
+ ✓ tests/shell/AT-FR-1-a.test.tsx > AT-FR-1-a > AT-FR-1-a: clicking through all eleven destinations makes zero network calls 244ms
+ ✓ tests/shell/AT-FR-1-a.test.tsx > AT-FR-1-a > AT-FR-1-a: no login, password or browser storage in src/shell or src/components 5ms
+ ✓ tests/shell/shell_implements_port_against_mock.test.tsx > shell_implements_port_against_mock > shell_implements_port_against_mock: opens on Overview 86ms
+ ✓ tests/shell/shell_implements_port_against_mock.test.tsx > shell_implements_port_against_mock > shell_implements_port_against_mock: each nav click shows its mock and updates the header 221ms
+ ✓ tests/shell/shell_implements_port_against_mock.test.tsx > shell_implements_port_against_mock > shell_implements_port_against_mock: an empty screen map shows the placeholder everywhere 130ms
+ ✓ tests/shell/shell_implements_port_against_mock.test.tsx > shell_implements_port_against_mock > shell_implements_port_against_mock: a requested route opens that destination 11ms
+ ✓ tests/shell/shell_implements_port_against_mock.test.tsx > shell_implements_port_against_mock > shell_implements_port_against_mock: + New booking calls the handler, and is inert without one 42ms
+ ✓ tests/shell/shell_implements_port_against_mock.test.tsx > shell_implements_port_against_mock > shell_implements_port_against_mock: nav items are native buttons reachable by keyboard 26ms
+
+ Test Files  7 passed (7)
+      Tests  19 passed (19)
+   Start at  14:53:09
+   Duration  3.72s (environment 48%, import 39%, tests 7%, transform 6%)
+
+exit=0

@@ -1,0 +1,86 @@
+{
+  "id": "GC-04a",
+  "fr": [
+    "FR-18",
+    "FR-83"
+  ],
+  "at_ids": [],
+  "source": "07-test-plan.md §3 GC-04a",
+  "path": "cloud",
+  "chat_line": [
+    "L90 1 peti -200 @164479 Usha",
+    "L93 1 peti -200 @163700 Usha"
+  ],
+  "wa_msg_json": [
+    {
+      "event": "message",
+      "device_id": "628000000000@s.whatsapp.net",
+      "payload": {
+        "id": "GC04A-M1",
+        "chat_id": "120363000000000000@g.us",
+        "from": "919800000133@s.whatsapp.net",
+        "from_name": "LKS member",
+        "timestamp": "2026-11-24T05:44:00Z",
+        "is_from_me": false,
+        "body": "1 peti 164479 -200 Usha"
+      }
+    },
+    {
+      "event": "message",
+      "device_id": "628000000000@s.whatsapp.net",
+      "payload": {
+        "id": "GC04A-M2",
+        "chat_id": "120363000000000000@g.us",
+        "from": "919800000133@s.whatsapp.net",
+        "from_name": "LKS member",
+        "timestamp": "2026-11-25T05:45:00Z",
+        "is_from_me": false,
+        "body": "1 peti 163700 -200 Usha"
+      }
+    }
+  ],
+  "expect": {
+    "writes": 2,
+    "asks": 0,
+    "reply_re": null,
+    "eyes": true
+  },
+  "given": {
+    "isolated": true,
+    "clock_from_msg_ts": true,
+    "seed_bars": [
+      {
+        "bar_no": "004647",
+        "net_kg": "30.0351"
+      },
+      {
+        "bar_no": "004645",
+        "net_kg": "30.0422"
+      }
+    ],
+    "alloc_run_after": true
+  },
+  "want": {
+    "trades": [
+      {
+        "party": "USHA JEWELLERS",
+        "peti": 1,
+        "mcx_inr_per_kg": "164479",
+        "net_inr_per_kg": "164279",
+        "date": "24-11-2026",
+        "bar": "004647",
+        "excess_kg": "0.0351"
+      },
+      {
+        "party": "USHA JEWELLERS",
+        "peti": 1,
+        "mcx_inr_per_kg": "163700",
+        "net_inr_per_kg": "163500",
+        "date": "25-11-2026",
+        "bar": "004645",
+        "excess_kg": "0.0422"
+      }
+    ]
+  },
+  "note": "Bookings on two days (FIFO by date; avoids an NFR-25 hold). Allocation needs the two bars received first and an allotment run; `want` is checked after that, not by `expect`."
+}

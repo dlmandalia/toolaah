@@ -1,4 +1,5 @@
 //! M06 toolaah-commodity: `Units::convert` and commodity rows (03-hld-modules §2).
+//! A Postgres loader, `pg::PgUnits`, is built behind the `postgres` feature (CR-085).
 //!
 //! Modules are registered by `build.rs`: add `src/<unit>/mod.rs` or
 //! `src/<name>.rs` and edit nothing here.

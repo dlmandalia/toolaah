@@ -1,0 +1,16 @@
+# U2.19 (M34) protocol models. Own workspace: excluded from the root
+# workspace (A16) and adds nothing to the root Cargo.lock (02-shared-files row 1).
+[workspace]
+
+[package]
+name = "toolaah-model-check"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+stateright = "=0.31.0"
+
+# The models are CPU-bound; tests run them optimised so nextest stays within budget.
+[profile.dev]
+opt-level = 3

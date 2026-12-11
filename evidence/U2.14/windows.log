@@ -1,0 +1,46 @@
+date: 2026-12-04T11:52:04Z
+os: Microsoft Windows 11 Home Single Language 10.0.26300.0
+shell: Windows PowerShell 5.1.26100.10068 (powershell.exe; pwsh 7 is not installed on this PC). Docker Engine runs in WSL2 (no docker.exe on Windows), so docker is called as wsl -d Ubuntu --cd <worktree> -- docker ...
+checkout: e2aab6c (factory/139-u2-14-m33-compose), worktree C:\toolaah-wt\139-u2-14-m33-compose (git read through WSL: Windows git cannot open a WSL-created worktree)
+
+PS> wsl -d Ubuntu --cd C:\toolaah-wt\139-u2-14-m33-compose -- docker compose -p toolaah -f deploy/compose.yaml  config -q
+output: []
+exit=0
+
+PS> wsl -d Ubuntu --cd C:\toolaah-wt\139-u2-14-m33-compose -- docker compose -p toolaah -f deploy/compose.yaml --profile primary --profile local-ai config -q
+output: []
+exit=0
+
+PS> wsl -d Ubuntu --cd C:\toolaah-wt\139-u2-14-m33-compose -- docker compose -p toolaah -f deploy/compose.yaml --profile standby config -q
+output: []
+exit=0
+
+PS> wsl -d Ubuntu --cd C:\toolaah-wt\139-u2-14-m33-compose -- docker compose -p toolaah -f deploy/compose.yaml --profile wa config -q
+output: []
+exit=0
+
+PS> powershell -NoProfile -ExecutionPolicy Bypass -File evidence\U2.14\check_restart.ps1
+PASS restart_check_primary_ahead
+PASS restart_check_primary_equal
+PASS restart_check_primary_behind
+PASS restart_check_primary_behind_fence_off
+psql: error: connection to server failed
+PASS restart_check_one_unreachable_one_behind
+PASS restart_check_promote_highest
+psql: error: connection to server failed
+PASS restart_check_no_standby_reachable
+PASS restart_check_fence_stuck
+PASS restart_check_already_writable
+usage: restart-check.ps1 -Primary <conninfo> -Standby <name>=<conninfo>[,<name>=<conninfo>...]
+PASS restart_check_missing_primary
+psql: error: connection to server failed
+restart-check: cannot read the primary
+PASS restart_check_primary_unreachable
+PASS restart_check_lsn_a0_vs_9f
+PASS restart_check_lsn_1_0_vs_0_ffffffff
+PASS restart_check_lsn_digit_count
+exit=0
+
+PS> powershell -NoProfile -ExecutionPolicy Bypass -File ops\restart-check.ps1 -Standby vps=host=x   (missing -Primary)
+usage: restart-check.ps1 -Primary <conninfo> -Standby <name>=<conninfo>[,<name>=<conninfo>...]
+exit=2

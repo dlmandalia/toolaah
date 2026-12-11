@@ -1,0 +1,22 @@
+# U2.34 red run 2026-12-04T06:25:56Z on 64bdcb8 (tests only, no src/qty_cut)
+$ cargo test -p toolaah-wa-parse --test qty_cut
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+error[E0432]: unresolved import `toolaah_wa_parse::qty_cut`
+ --> crates/toolaah-wa-parse/tests/qty_cut/main.rs:8:23
+  |
+8 | use toolaah_wa_parse::qty_cut::parse_qty_cut;
+  |                       ^^^^^^^ could not find `qty_cut` in `toolaah_wa_parse`
+
+For more information about this error, try `rustc --explain E0432`.
+error: could not compile `toolaah-wa-parse` (test "qty_cut") due to 1 previous error
+exit=101

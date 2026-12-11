@@ -1,0 +1,517 @@
+# U2.00i Windows host: Windows PowerShell running the evidence script in WSL2 (no native Windows Rust toolchain on this PC).
+os: Microsoft Windows NT 10.0.26300.0 / Windows PowerShell 5.1.26100.10068 calling wsl.exe -d Ubuntu (WSL2 counts as the Windows host)
+timestamp: 2026-12-05T04:45:12.9308485+05:30
+native cargo: False
+
+PS> wsl.exe -d Ubuntu -- bash -l run.sh
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 GNU/Linux
+rust: rustc 1.100.0 (0ef1bc386 2026-11-09)
+checkout: 6ed0aea on factory/269-u2-00i-m18-postgres (/home/dipen/toolaah-wt/269-u2-00i-m18-postgres)
+date: 2026-12-04T23:15:13+00:00
+
+$ cargo nextest run -p toolaah-delivery
+   | ^^^^^^^^^^^^^
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 31.79s
+────────────
+ Nextest run ID 9b6aaaa6-8d35-4aa1-a8de-56dd208c9147 with nextest profile: default
+    Starting 31 tests across 5 binaries
+        PASS [   0.014s] ( 1/31) toolaah-delivery::extra_short at_fr_56::extra_short_at_fr_56_a
+        PASS [   0.015s] ( 2/31) toolaah-delivery::extra_short at_fr_55::extra_short_at_fr_55_a
+        PASS [   0.016s] ( 3/31) toolaah-delivery::cut_fence cut_fence_order_share_then_allocations_returns_snapshot
+        PASS [   0.015s] ( 4/31) toolaah-delivery::extra_short carry_settle_ask_hook::carry_settle_ask_fault_commits_nothing
+        PASS [   0.015s] ( 5/31) toolaah-delivery::extra_short carry_settle_ask_hook::carry_settle_ask_opened_on_unpriced_trade
+        PASS [   0.017s] ( 6/31) toolaah-delivery::cut_fence cut_fence_recheck_changed_delivered_peti_is_released_locked
+        PASS [   0.017s] ( 7/31) toolaah-delivery::cut_fence cut_fence_recheck_stale_version_is_released_locked
+        PASS [   0.016s] ( 8/31) toolaah-delivery::extra_short carry_settle_ask_hook::carry_settle_ask_never_stamps
+        PASS [   0.019s] ( 9/31) toolaah-delivery::cut_fence cut_fence_recheck_row_reversed_or_released_is_released_locked
+        PASS [   0.017s] (10/31) toolaah-delivery::extra_short carry_settle_ask_hook::carry_settle_ask_opened_on_final_short
+        PASS [   0.018s] (11/31) toolaah-delivery::extra_short closed_short_stamp::closed_short_stamp_never_run_by_extra_short
+        PASS [   0.020s] (12/31) toolaah-delivery::cut_fence cut_fence_recheck_missing_row_is_released_locked
+        PASS [   0.026s] (13/31) toolaah-delivery::cut_fence cut_fence_sql_constants_carry_the_lock_clauses
+        PASS [   0.017s] (14/31) toolaah-delivery::extra_short closed_short_stamp::closed_short_stamp_not_set_on_short_final
+        PASS [   0.031s] (15/31) toolaah-delivery::extra_short carry_settle_ask_hook::carry_settle_ask_double_tap_keeps_one
+        PASS [   0.030s] (16/31) toolaah-delivery::extra_short carry_settle_ask_hook::carry_settle_ask_not_called_off_final_short
+        PASS [   0.017s] (17/31) toolaah-delivery::extra_short closed_short_stamp::closed_short_stamp_not_written_by_handover
+        PASS [   0.031s] (18/31) toolaah-delivery::cut_fence cut_fence_order_share_lock_error_stops_before_allocations
+        PASS [   0.020s] (19/31) toolaah-delivery::extra_short closed_short_stamp::settle_stamp_exact_sql_and_params
+        PASS [   0.017s] (20/31) toolaah-delivery::extra_short closed_short_stamp::settle_stamp_second_settle_returns_false
+        PASS [   0.019s] (21/31) toolaah-delivery::extra_short closed_short_stamp::settle_stamp_error_returned_unchanged
+        PASS [   0.018s] (22/31) toolaah-delivery::extra_short closed_short_stamp::settle_stamp_rollback_leaves_nothing
+        PASS [   0.022s] (23/31) toolaah-delivery::extra_short closed_short_stamp::settle_stamp_first_call_commits_stamp_qty_version
+        PASS [   0.017s] (24/31) toolaah-delivery::extra_short port::extra_short_implements_port_against_mock
+        PASS [   0.018s] (25/31) toolaah-delivery::extra_short errors::extra_short_errors_typed_zero_writes
+        PASS [   0.020s] (26/31) toolaah-delivery::extra_short closed_short_stamp::settle_stamp_pending_not_positive_is_internal
+        PASS [   0.018s] (27/31) toolaah-delivery::handover at_fr_79::handover_at_fr_79_a
+        PASS [   0.012s] (28/31) toolaah-delivery::handover at_fr_80::handover_at_fr_80_a
+        PASS [   0.021s] (29/31) toolaah-delivery::extra_short closed_short_stamp::settle_stamp_rewrite_rejected
+        PASS [   0.010s] (30/31) toolaah-delivery::handover errors::handover_errors_typed_zero_writes
+        PASS [   0.009s] (31/31) toolaah-delivery::handover port::handover_implements_port_against_mock
+────────────
+     Summary [   0.045s] 31 tests run: 31 passed, 0 skipped
+exit: 0
+
+# no feature: the pg binary is compiled empty (#![cfg(feature = "postgres")])
+$ cargo test -p toolaah-delivery --test pg
+   | ^^^^^^^^^^^^^
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.17s
+     Running tests/pg/main.rs (target/debug/build/toolaah-delivery/bce76ede37a4dc12/out/pg-bce76ede37a4dc12)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+exit: 0
+
+# db profile of compose.test.yml (started from C:\toolaah, where the git-ignored tests/.secrets live)
+$ docker compose -f compose.test.yml --profile db ps --format '{{.Service}} {{.Status}}'
+toolaah-postgres Up 30 hours (healthy)
+toolaah-postgres-standby Up 30 hours (healthy)
+
+  TOOLAAH_TEST_DB_URL=postgres://toolaah_app@127.0.0.1:55432/toolaah_test
+  PGPASSWORD=<from tests/.secrets/pg_app_password, not printed>
+$ cargo nextest run -p toolaah-delivery --features postgres
+   | ^^^^^^^^^^^^^
+warning: unused dependency `sqlx`
+  --> crates/toolaah-delivery/Cargo.toml:13:1
+13 | sqlx = { workspace = true, optional = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: to still use for development builds, move to `dev-dependencies`
+warning: `toolaah-delivery` (manifest) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 41.55s
+────────────
+ Nextest run ID 4e332bf5-a688-4421-b675-60210e293ea9 with nextest profile: default
+    Starting 41 tests across 5 binaries
+        PASS [   0.009s] ( 1/41) toolaah-delivery::extra_short carry_settle_ask_hook::carry_settle_ask_never_stamps
+        PASS [   0.010s] ( 2/41) toolaah-delivery::cut_fence cut_fence_order_share_lock_error_stops_before_allocations
+        PASS [   0.010s] ( 3/41) toolaah-delivery::cut_fence cut_fence_recheck_changed_delivered_peti_is_released_locked
+        PASS [   0.010s] ( 4/41) toolaah-delivery::extra_short carry_settle_ask_hook::carry_settle_ask_fault_commits_nothing
+        PASS [   0.011s] ( 5/41) toolaah-delivery::extra_short carry_settle_ask_hook::carry_settle_ask_opened_on_unpriced_trade
+        PASS [   0.012s] ( 6/41) toolaah-delivery::cut_fence cut_fence_order_share_then_allocations_returns_snapshot
+        PASS [   0.013s] ( 7/41) toolaah-delivery::cut_fence cut_fence_recheck_row_reversed_or_released_is_released_locked
+        PASS [   0.014s] ( 8/41) toolaah-delivery::extra_short at_fr_56::extra_short_at_fr_56_a
+        PASS [   0.015s] ( 9/41) toolaah-delivery::cut_fence cut_fence_recheck_missing_row_is_released_locked
+        PASS [   0.015s] (10/41) toolaah-delivery::extra_short carry_settle_ask_hook::carry_settle_ask_double_tap_keeps_one
+        PASS [   0.016s] (11/41) toolaah-delivery::cut_fence cut_fence_sql_constants_carry_the_lock_clauses
+        PASS [   0.015s] (12/41) toolaah-delivery::extra_short closed_short_stamp::closed_short_stamp_not_written_by_handover
+        PASS [   0.013s] (13/41) toolaah-delivery::extra_short closed_short_stamp::settle_stamp_pending_not_positive_is_internal
+        PASS [   0.012s] (14/41) toolaah-delivery::extra_short closed_short_stamp::settle_stamp_rollback_leaves_nothing
+        PASS [   0.025s] (15/41) toolaah-delivery::extra_short closed_short_stamp::closed_short_stamp_never_run_by_extra_short
+        PASS [   0.025s] (16/41) toolaah-delivery::extra_short carry_settle_ask_hook::carry_settle_ask_not_called_off_final_short
+        PASS [   0.025s] (17/41) toolaah-delivery::extra_short at_fr_55::extra_short_at_fr_55_a
+        PASS [   0.014s] (18/41) toolaah-delivery::extra_short closed_short_stamp::settle_stamp_first_call_commits_stamp_qty_version
+        PASS [   0.025s] (19/41) toolaah-delivery::extra_short carry_settle_ask_hook::carry_settle_ask_opened_on_final_short
+        PASS [   0.015s] (20/41) toolaah-delivery::extra_short closed_short_stamp::settle_stamp_error_returned_unchanged
+        PASS [   0.009s] (21/41) toolaah-delivery::extra_short port::extra_short_implements_port_against_mock
+        PASS [   0.010s] (22/41) toolaah-delivery::extra_short closed_short_stamp::settle_stamp_second_settle_returns_false
+        PASS [   0.010s] (23/41) toolaah-delivery::extra_short errors::extra_short_errors_typed_zero_writes
+        PASS [   0.015s] (24/41) toolaah-delivery::extra_short closed_short_stamp::settle_stamp_exact_sql_and_params
+        PASS [   0.026s] (25/41) toolaah-delivery::cut_fence cut_fence_recheck_stale_version_is_released_locked
+        PASS [   0.014s] (26/41) toolaah-delivery::extra_short closed_short_stamp::settle_stamp_rewrite_rejected
+        PASS [   0.019s] (27/41) toolaah-delivery::extra_short closed_short_stamp::closed_short_stamp_not_set_on_short_final
+        PASS [   0.009s] (28/41) toolaah-delivery::handover at_fr_79::handover_at_fr_79_a
+        PASS [   0.009s] (29/41) toolaah-delivery::handover errors::handover_errors_typed_zero_writes
+        PASS [   0.016s] (30/41) toolaah-delivery::handover at_fr_80::handover_at_fr_80_a
+        PASS [   0.016s] (31/41) toolaah-delivery::handover port::handover_implements_port_against_mock
+        PASS [   3.714s] (32/41) toolaah-delivery::pg port::adapter_extra_short_delegates
+        PASS [   3.760s] (33/41) toolaah-delivery::pg release::release_empty_writes_nothing
+        PASS [   3.797s] (34/41) toolaah-delivery::pg release::release_updates_rows_and_appends_once
+        PASS [   3.810s] (35/41) toolaah-delivery::pg release::release_on_closed_short_trade_is_internal
+        PASS [   3.810s] (36/41) toolaah-delivery::pg lock::lock_leaves_out_missing_ids
+        PASS [   3.843s] (37/41) toolaah-delivery::pg release::release_stale_version_writes_nothing
+        PASS [   3.852s] (38/41) toolaah-delivery::pg lock::lock_returns_rows_ascending
+        PASS [   4.009s] (39/41) toolaah-delivery::pg lock::lock_blocks_on_held_allocation
+        PASS [   4.029s] (40/41) toolaah-delivery::pg lock::lock_takes_trade_share_first
+        PASS [   4.043s] (41/41) toolaah-delivery::pg port::adapter_handover_against_schema
+────────────
+     Summary [   4.071s] 41 tests run: 41 passed, 0 skipped
+exit: 0
+
+$ cargo clippy -p toolaah-delivery -- -D warnings
+   | ^^^^^^^^^^^^^
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 5.88s
+exit: 0
+
+$ cargo clippy -p toolaah-delivery --tests -- -D warnings
+   | ^^^^^^^^^^^^^
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 13.53s
+exit: 0
+
+$ cargo clippy -p toolaah-delivery --features postgres -- -D warnings
+   | ^^^^^^^^^^^^^
+warning: unused dependency `sqlx`
+  --> crates/toolaah-delivery/Cargo.toml:13:1
+13 | sqlx = { workspace = true, optional = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+warning: `toolaah-delivery` (manifest) generated 1 warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 16.95s
+exit: 0
+
+$ cargo clippy -p toolaah-delivery --features postgres --tests -- -D warnings
+   | ^^^^^^^^^^^^^
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 14.60s
+exit: 0
+
+$ bash factory/checks.sh   (main checkout's factory/checks.sh, cwd = worktree; cargo test output trimmed to non-ok lines)
+toolaah checks in /home/dipen/toolaah-wt/269-u2-00i-m18-postgres
+   | ^^^^^^^^^^^^^
+warning: unused dependency `tokio`
+  --> crates/toolaah-alloc/Cargo.toml:13:1
+13 | tokio = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+warning: `toolaah-alloc` (manifest) generated 1 warning
+warning: unused dependency `toolaah-alloc`
+  --> crates/toolaah-core-bin/Cargo.toml:30:1
+30 | toolaah-alloc = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+warning: unused dependency `toolaah-delivery`
+  --> crates/toolaah-core-bin/Cargo.toml:36:1
+36 | toolaah-delivery = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+warning: unused dependency `toolaah-do`
+  --> crates/toolaah-core-bin/Cargo.toml:32:1
+32 | toolaah-do = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+warning: unused dependency `toolaah-docs`
+  --> crates/toolaah-core-bin/Cargo.toml:33:1
+33 | toolaah-docs = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+warning: unused dependency `toolaah-excess`
+  --> crates/toolaah-core-bin/Cargo.toml:31:1
+31 | toolaah-excess = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+warning: unused dependency `toolaah-pricing`
+  --> crates/toolaah-core-bin/Cargo.toml:26:1
+26 | toolaah-pricing = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+warning: unused dependency `toolaah-stock`
+  --> crates/toolaah-core-bin/Cargo.toml:28:1
+28 | toolaah-stock = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+warning: unused dependency `toolaah-trade`
+  --> crates/toolaah-core-bin/Cargo.toml:24:1
+24 | toolaah-trade = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+warning: `toolaah-core-bin` (manifest) generated 8 warnings
+warning: unused dependency `arrayvec`
+  --> crates/toolaah-excess/Cargo.toml:12:1
+12 | arrayvec = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+warning: `toolaah-excess` (manifest) generated 1 warning
+warning: unused dependency `tokio`
+  --> crates/toolaah-idem/Cargo.toml:12:1
+12 | tokio = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+warning: `toolaah-idem` (manifest) generated 1 warning
+warning: unused dependency `arrayvec`
+  --> crates/toolaah-pricing/Cargo.toml:10:1
+10 | arrayvec = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+warning: `toolaah-pricing` (manifest) generated 1 warning
+warning: unused dependency `bumpalo`
+  --> crates/toolaah-trade/Cargo.toml:12:1
+12 | bumpalo = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+warning: `toolaah-trade` (manifest) generated 1 warning
+warning: unused dependency `arrayvec`
+  --> crates/toolaah-wa-parse/Cargo.toml:10:1
+10 | arrayvec = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+warning: unused dependency `bumpalo`
+  --> crates/toolaah-wa-parse/Cargo.toml:11:1
+11 | bumpalo = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+warning: `toolaah-wa-parse` (manifest) generated 2 warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3m 19s
+   | ^^^^^^^^^^^^^
+warning: unused dependency `tokio`
+  --> crates/toolaah-alloc/Cargo.toml:13:1
+13 | tokio = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: to still use for development builds, move to `dev-dependencies`
+warning: `toolaah-alloc` (manifest) generated 1 warning
+warning: unused dependency `toolaah-alloc`
+  --> crates/toolaah-core-bin/Cargo.toml:30:1
+30 | toolaah-alloc = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+warning: unused dependency `toolaah-delivery`
+  --> crates/toolaah-core-bin/Cargo.toml:36:1
+36 | toolaah-delivery = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+warning: unused dependency `toolaah-do`
+  --> crates/toolaah-core-bin/Cargo.toml:32:1
+32 | toolaah-do = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+warning: unused dependency `toolaah-docs`
+  --> crates/toolaah-core-bin/Cargo.toml:33:1
+33 | toolaah-docs = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+warning: unused dependency `toolaah-excess`
+  --> crates/toolaah-core-bin/Cargo.toml:31:1
+31 | toolaah-excess = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+warning: unused dependency `toolaah-pricing`
+  --> crates/toolaah-core-bin/Cargo.toml:26:1
+26 | toolaah-pricing = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+warning: unused dependency `toolaah-stock`
+  --> crates/toolaah-core-bin/Cargo.toml:28:1
+28 | toolaah-stock = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+warning: unused dependency `toolaah-trade`
+  --> crates/toolaah-core-bin/Cargo.toml:24:1
+24 | toolaah-trade = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+warning: `toolaah-core-bin` (manifest) generated 8 warnings
+warning: unused dependency `arrayvec`
+  --> crates/toolaah-excess/Cargo.toml:12:1
+12 | arrayvec = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+warning: `toolaah-excess` (manifest) generated 1 warning
+warning: unused dependency `tokio`
+  --> crates/toolaah-idem/Cargo.toml:12:1
+12 | tokio = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: to still use for development builds, move to `dev-dependencies`
+warning: `toolaah-idem` (manifest) generated 1 warning
+warning: unused dependency `arrayvec`
+  --> crates/toolaah-pricing/Cargo.toml:10:1
+10 | arrayvec = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+warning: `toolaah-pricing` (manifest) generated 1 warning
+warning: unused dependency `bumpalo`
+  --> crates/toolaah-trade/Cargo.toml:12:1
+12 | bumpalo = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+warning: `toolaah-trade` (manifest) generated 1 warning
+warning: unused dependency `arrayvec`
+  --> crates/toolaah-wa-parse/Cargo.toml:10:1
+10 | arrayvec = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+warning: unused dependency `bumpalo`
+  --> crates/toolaah-wa-parse/Cargo.toml:11:1
+11 | bumpalo = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+warning: `toolaah-wa-parse` (manifest) generated 2 warnings
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 13m 38s
+test at_nfr_23_a has been running for over 60 seconds
+test at_nfr_6_a has been running for over 60 seconds
+test config_rejects_schema_violations has been running for over 60 seconds
+toolaah-core-bin: toolaah-core-bin: cannot load /nonexistent/toolaah/site.toml: the site.toml loader is not present (config::load, U2.03)
+--ingest: M28 serve_stdio() is not present on this base (toolaah-ingest)
+test at_fr_122_a ... ignored, D: vaults impl and /v1/vaults route missing, see evidence/U2.07/defects.md
+test at_fr_28_a ... ignored, D: Recon impl missing, see evidence/U2.07/defects.md
+test at_fr_5_a ... ignored, D: Asks impl missing, see evidence/U2.07/defects.md
+test at_fr_96_a ... ignored, D: Asks impl missing, see evidence/U2.07/defects.md
+test wire_admin ... ignored, D: Recon, Asks impl missing and vaults/issuers/templates/recon/asks routes not mounted, see evidence/U2.07/defects.md
+test wire_recon_asks_settings_vaults_smoke ... ignored, D: Recon, Asks, Sheet impl missing, see evidence/U2.07/defects.md
+test AT_FR_100_a ... ignored, needs M04 DO-number Settings key
+test AT_FR_25_a ... ignored, needs route mount (CR-045 #470); needs impl DoService (U2.00)
+test AT_FR_26_a ... ignored, needs route mount (CR-045 #470); needs impl DoService, Series and the Db-backed DocStore Storage (U2.00)
+test AT_FR_79_a ... ignored, needs route mount (CR-045 #470); needs impl DoService, DeliveryService (U2.00)
+test AT_FR_99_a ... ignored, needs route mount (CR-045 #470); needs impl DoService, Series and the Db-backed DocStore Storage (U2.00)
+test wire_docs ... ignored, needs route mount (CR-045 #470); needs impl DoService, Series, VaultDelivery, DeliveryService and the Db-backed DocStore Storage (U2.00)
+test wire_docs_do_delivery_smoke ... ignored, needs route mount (CR-045 #470); needs impl DoService, Series, VaultDelivery, DeliveryService and the Db-backed DocStore Storage (U2.00)
+test at_fr_33_a ... ignored, D: Read impl missing (toolaah-read not a core-bin dependency, no Db-backed ReadStore), see evidence/U2.09/defects.md
+test at_fr_62_a ... ignored, D: Read impl missing (toolaah-read not a core-bin dependency, no Db-backed StatusStore), see evidence/U2.09/defects.md
+test at_nfr_2_a ... ignored, D: Read impl missing (toolaah-read not a core-bin dependency, no Db-backed ReadStore), see evidence/U2.09/defects.md
+test wire_read ... ignored, D: Read impl missing (toolaah-read not a core-bin dependency) and /v1/trades/{id}/events not mounted, see evidence/U2.09/defects.md
+test wire_read_sse_smoke ... ignored, D: /v1/trades/{id}/events not mounted and the AppState SseHub has no event id or replay, see evidence/U2.09/defects.md
+test at_fr_15_a ... ignored, D: needs impl StockService (U2.00) and route mount for /v1/receipts (CR-045 #470), see evidence/U2.05/defects.md
+test at_fr_22_a ... ignored, D: needs impl StockService, AllocService (U2.00) and route mount for PATCH /v1/bars/{id}, GET /v1/allotments/impact (CR-045 #470), see evidence/U2.05/defects.md
+test at_nfr_24_a ... ignored, D: needs impl StockService, AllocService (U2.00) and route mount for /v1/receipts, /v1/allotments/run (CR-045 #470), see evidence/U2.05/defects.md
+test wire_stock_alloc ... ignored, D: needs impl StockService, AllocService (U2.00) and route mount for /v1/receipts, /v1/bars*, /v1/allotments/* (CR-045 #470), see evidence/U2.05/defects.md
+test wire_stock_alloc_smoke ... ignored, D: needs impl StockService, AllocService (U2.00) and route mount for /v1/receipts, /v1/allotments/* (CR-045 #470), see evidence/U2.05/defects.md
+test at_fr_105_a ... ignored, needs impl TradeService, PartyService, Pricing (U2.00) and route mount (CR-045 #470), see evidence/U2.04/defects.md
+test at_fr_10_a ... ignored, needs impl TradeService, PartyService, Pricing (U2.00) and route mount (CR-045 #470), see evidence/U2.04/defects.md
+test at_fr_74_a ... ignored, needs impl PartyService (U2.00) and route mount (CR-045 #470), see evidence/U2.04/defects.md
+test at_fr_7_a ... ignored, needs impl TradeService, Pricing (U2.00) and route mount (CR-045 #470), see evidence/U2.04/defects.md
+test wire_trades ... ignored, needs impl TradeService, PartyService, Pricing (U2.00) and route mount (CR-045 #470), see evidence/U2.04/defects.md
+test wire_trades_parties_smoke ... ignored, needs impl TradeService, PartyService, Pricing (U2.00) and route mount (CR-045 #470), see evidence/U2.04/defects.md
+test at_fr_11_a_wire_wa_holding_enqueued_45s ... ignored, blocked: WaFlow/Idem/WaParse/Notify impls (D1-D4), AiClient (D5, D6) and /v1/wa/* routes not mounted (D7), see evidence/U2.08/defects.md
+test at_fr_13_a_wire_wa_ai_client_extract_deadline ... ignored, blocked: no AiClient: core-bin has no HTTP client dependency (D5) and Deps has no ai_adapter.url (D6), see evidence/U2.08/defects.md
+test at_nfr_17_a_wire_wa_replay_same_key_returns_first_result ... ignored, blocked: WaFlow/Idem/WaParse/Notify impls (D1-D4), AiClient (D5, D6) and /v1/wa/* routes not mounted (D7), see evidence/U2.08/defects.md
+test wire_wa_ai_client_reuses_connection ... ignored, blocked: no AiClient: core-bin has no HTTP client dependency (D5) and Deps has no ai_adapter.url (D6), see evidence/U2.08/defects.md
+test wire_wa_if_match_not_applicable ... ignored, blocked: /v1/wa/* routes not mounted (D7), see evidence/U2.08/defects.md
+test wire_wa_inbound_outbox_extract_client_smoke ... ignored, blocked: WaFlow/Idem/WaParse/Notify impls (D1-D4), AiClient (D5, D6) and /v1/wa/* routes not mounted (D7), see evidence/U2.08/defects.md
+test wire_wa_no_io_at_wire_time_closed_ai_url ... ignored, blocked: no AiClient (D5) and no ai_adapter.url in Deps (D6), see evidence/U2.08/defects.md
+test wire_wa_route_timeout_classes ... ignored, blocked: /v1/wa/* routes not mounted (D7) and no wa_in / poll timeout class (D8), see evidence/U2.08/defects.md
+test wire_wa_routes_contract_status ... ignored, blocked: WaFlow/Idem/WaParse/Notify impls (D1-D4), AiClient (D5, D6) and /v1/wa/* routes not mounted (D7), see evidence/U2.08/defects.md
+test outbound::tests::at_fr_132_a ... ignored, needs `docker compose -f compose.test.yml up -d --wait` first
+test outbound::tests::at_fr_133_a ... ignored, needs `docker compose -f compose.test.yml up -d --wait` first
+test outbound::tests::at_fr_135_a_client ... ignored, needs `docker compose -f compose.test.yml up -d --wait` first
+test outbound::tests::at_fr_135_a_supplier ... ignored, needs `docker compose -f compose.test.yml up -d --wait` first
+test outbound::tests::at_fr_135_b_client ... ignored, needs `docker compose -f compose.test.yml up -d --wait` first
+test outbound::tests::at_fr_135_b_supplier ... ignored, needs `docker compose -f compose.test.yml up -d --wait` first
+test outbound::tests::at_fr_73_a ... ignored, needs `docker compose -f compose.test.yml up -d --wait` first
+test outbound::tests::at_fr_75_b_client ... ignored, needs `docker compose -f compose.test.yml up -d --wait` first
+test outbound::tests::at_fr_75_b_supplier ... ignored, needs `docker compose -f compose.test.yml up -d --wait` first
+test replay::tests::at_nfr_1_a ... ignored, needs compose.test.yml stack (U2.00 PC run)
+test replay::tests::at_nfr_4_a ... ignored, needs compose.test.yml stack (U2.00 PC run)
+test replay::tests::clock_advance_and_set_on_core_and_bridge ... ignored, needs compose.test.yml stack (U2.00 PC run)
+test replay::tests::full_golden_set_replays_within_5_min_on_fake_clock ... ignored, needs compose.test.yml stack (U2.00 PC run)
+test replay::tests::golden_wa_set_wired_replay_harness_p_smoke ... ignored, needs compose.test.yml stack (U2.00 PC run)
+test replay::tests::replay_duplicate_webhook_is_idempotent ... ignored, needs compose.test.yml stack (U2.00 PC run)
+test replay::tests::replay_harness_overhead_within_5_20_50_ms ... ignored, needs compose.test.yml stack (U2.00 PC run)
+test replay::tests::replay_missing_ai_fixture_key_fails_closed ... ignored, needs compose.test.yml stack (U2.00 PC run)
+test replay::tests::replay_records_t0_to_t7_per_message ... ignored, needs compose.test.yml stack (U2.00 PC run)
+test replay::tests::replay_zero_write_cases_write_nothing ... ignored, needs compose.test.yml stack (U2.00 PC run)
+test stack::tests::stack_live_health ... ignored, needs `docker compose -f compose.test.yml up -d --wait` first
+test gated_row::gated_row_trybuild_no_mint_outside_m21 has been running for over 60 seconds
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1m 59s
+test [0m[1mtests/handoff/ui/pass.rs[0m [should pass] ... [0m[32mok
+[0mtest [0m[1mtests/handoff/ui/mint.rs[0m [should fail to compile] ... [0m[32mok
+[0mtest [0m[1mtests/handoff/ui/clone.rs[0m [should fail to compile] ... [0m[32mok
+[0mtest [0m[1mtests/handoff/ui/deserialize.rs[0m [should fail to compile] ... [0m[32mok
+[0mtest [0m[1mtests/handoff/ui/default.rs[0m [should fail to compile] ... [0m[32mok
+[0m
+   | ^^^^^^^^^^^^^
+warning: unused dependency `tokio`
+  --> crates/toolaah-alloc/Cargo.toml:13:1
+13 | tokio = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: to still use for development builds, move to `dev-dependencies`
+warning: `toolaah-alloc` (manifest) generated 1 warning
+warning: unused dependency `toolaah-alloc`
+  --> crates/toolaah-core-bin/Cargo.toml:30:1
+30 | toolaah-alloc = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+warning: unused dependency `toolaah-delivery`
+  --> crates/toolaah-core-bin/Cargo.toml:36:1
+36 | toolaah-delivery = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+warning: unused dependency `toolaah-do`
+  --> crates/toolaah-core-bin/Cargo.toml:32:1
+32 | toolaah-do = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+warning: unused dependency `toolaah-docs`
+  --> crates/toolaah-core-bin/Cargo.toml:33:1
+33 | toolaah-docs = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+warning: unused dependency `toolaah-excess`
+  --> crates/toolaah-core-bin/Cargo.toml:31:1
+31 | toolaah-excess = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+warning: unused dependency `toolaah-pricing`
+  --> crates/toolaah-core-bin/Cargo.toml:26:1
+26 | toolaah-pricing = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+warning: unused dependency `toolaah-stock`
+  --> crates/toolaah-core-bin/Cargo.toml:28:1
+28 | toolaah-stock = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+warning: unused dependency `toolaah-trade`
+  --> crates/toolaah-core-bin/Cargo.toml:24:1
+24 | toolaah-trade = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+warning: `toolaah-core-bin` (manifest) generated 8 warnings
+warning: unused dependency `arrayvec`
+  --> crates/toolaah-excess/Cargo.toml:12:1
+12 | arrayvec = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+warning: `toolaah-excess` (manifest) generated 1 warning
+warning: unused dependency `tokio`
+  --> crates/toolaah-idem/Cargo.toml:12:1
+12 | tokio = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: to still use for development builds, move to `dev-dependencies`
+warning: `toolaah-idem` (manifest) generated 1 warning
+warning: unused dependency `arrayvec`
+  --> crates/toolaah-pricing/Cargo.toml:10:1
+10 | arrayvec = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+warning: `toolaah-pricing` (manifest) generated 1 warning
+warning: unused dependency `bumpalo`
+  --> crates/toolaah-trade/Cargo.toml:12:1
+12 | bumpalo = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+warning: `toolaah-trade` (manifest) generated 1 warning
+warning: unused dependency `arrayvec`
+  --> crates/toolaah-wa-parse/Cargo.toml:10:1
+10 | arrayvec = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+warning: unused dependency `bumpalo`
+  --> crates/toolaah-wa-parse/Cargo.toml:11:1
+11 | bumpalo = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+warning: `toolaah-wa-parse` (manifest) generated 2 warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 7m 47s
+added 132 packages, and audited 133 packages in 16s
+21 packages are looking for funding
+  run `npm fund` for details
+found 0 vulnerabilities
+> toolaah-ui@0.1.0 test
+> vitest run
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/home/dipen/toolaah-wt/269-u2-00i-m18-postgres/toolaah-ui[39m
+ [32m✓[39m src/api/sse.test.ts [2m([22m[2m19 tests[22m[2m)[22m[32m 114[2mms[22m[39m
+ [32m✓[39m src/api/client.test.ts [2m([22m[2m13 tests[22m[2m)[22m[32m 80[2mms[22m[39m
+ [32m✓[39m tests/reallot_impact/reallot_impact.test.tsx [2m([22m[2m14 tests[22m[2m)[22m[33m 428[2mms[22m[39m
+ [32m✓[39m tests/booking_spot/booking_spot.test.tsx [2m([22m[2m28 tests[22m[2m)[22m[33m 493[2mms[22m[39m
+ [32m✓[39m tests/dashboard/dashboard_implements_port_against_mock.test.tsx [2m([22m[2m9 tests[22m[2m)[22m[33m 389[2mms[22m[39m
+ [32m✓[39m tests/contacts/contacts.test.tsx [2m([22m[2m9 tests[22m[2m)[22m[33m 987[2mms[22m[39m
+   [32m✓[39m contacts screen [2m(9)[22m
+     [33m[2m✓[22m[39m contacts_errors_typed_zero_writes: each problem code maps to its message and nothing changes[33m 341[2mms[22m[39m
+ [32m✓[39m tests/dashboard/dashboard_errors_typed_zero_writes.test.tsx [2m([22m[2m21 tests[22m[2m)[22m[33m 980[2mms[22m[39m
+ [32m✓[39m tests/receipts/receipts.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[33m 1085[2mms[22m[39m
+   [32m✓[39m receipts screen [2m(5)[22m
+     [33m[2m✓[22m[39m AT-FR-51-a: a bar or box is saved with its bar no.; no bar no. is refused[33m 380[2mms[22m[39m
+     [33m[2m✓[22m[39m receipts_errors_typed_zero_writes: every failure is typed, shown with Retry, and writes nothing[33m 385[2mms[22m[39m
+ [32m✓[39m tests/dashboard/at_fr_33_a.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[33m 445[2mms[22m[39m
+ [32m✓[39m tests/pending_delivery/pending_delivery.test.tsx [2m([22m[2m16 tests[22m[2m)[22m[33m 1115[2mms[22m[39m
+ [32m✓[39m tests/allotment/allotment.test.tsx [2m([22m[2m30 tests[22m[2m)[22m[33m 1943[2mms[22m[39m
+ [32m✓[39m tests/today_eod/today_eod.test.tsx [2m([22m[2m40 tests[22m[2m)[22m[33m 1935[2mms[22m[39m
+ [32m✓[39m tests/bookings_list/bookings_list.test.tsx [2m([22m[2m17 tests[22m[2m)[22m[33m 1300[2mms[22m[39m
+ [32m✓[39m tests/lib/lib_errors_typed_zero_writes.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 18[2mms[22m[39m
+ [32m✓[39m tests/shell/shell_frame.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[32m 127[2mms[22m[39m
+ [32m✓[39m tests/settings/errors.test.tsx [2m([22m[2m9 tests[22m[2m)[22m[33m 1285[2mms[22m[39m
+   [32m✓[39m settings_errors_typed_zero_writes [2m(9)[22m
+     [33m[2m✓[22m[39m VERSION_STALE: typed message, no raw JSON, only the one failing write[33m 316[2mms[22m[39m
+ [32m✓[39m tests/settings/ai-order.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[33m 499[2mms[22m[39m
+   [32m✓[39m AT-FR-13-a [2m(3)[22m
+     [33m[2m✓[22m[39m shows the chain in order, saves a reorder once with caps fixed by position, then shows the new version[33m 431[2mms[22m[39m
+ [32m✓[39m tests/do/do.test.tsx [2m([22m[2m47 tests[22m[2m)[22m[33m 3169[2mms[22m[39m
+ [32m✓[39m tests/lib/AT-FR-77-a.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 65[2mms[22m[39m
+ [32m✓[39m tests/shell/shell_implements_port_against_mock.test.tsx [2m([22m[2m6 tests[22m[2m)[22m[33m 801[2mms[22m[39m
+ [32m✓[39m tests/settings/templates.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[33m 420[2mms[22m[39m
+   [32m✓[39m AT-FR-119-a [2m(2)[22m
+     [33m[2m✓[22m[39m shows vault and issuer names, adds a new DO version with one create and no other write[33m 333[2mms[22m[39m
+ [32m✓[39m tests/lib/AT-FR-34-a.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 51[2mms[22m[39m
+ [32m✓[39m tests/bookings_list/format.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 273[2mms[22m[39m
+ [32m✓[39m tests/lib/AT-FR-45-a.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 18[2mms[22m[39m
+ [32m✓[39m tests/shell/shell_errors_typed_zero_writes.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[33m 337[2mms[22m[39m
+ [32m✓[39m tests/lib/lib_implements_port_against_mock.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 22[2mms[22m[39m
+ [32m✓[39m tests/settings/vaults.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[33m 344[2mms[22m[39m
+ [32m✓[39m tests/booking_editor/booking_editor.test.tsx [2m([22m[2m31 tests[22m[2m)[22m[33m 4177[2mms[22m[39m
+   [32m✓[39m AT-FR-30-a [2m(2)[22m
+     [33m[2m✓[22m[39m every field is editable whatever the pricing type or re-allot state[33m 551[2mms[22m[39m
+   [32m✓[39m booking_editor_implements_port_against_mock [2m(7)[22m
+     [33m[2m✓[22m[39m maps the pricing method for all three cases[33m 316[2mms[22m[39m
+ [32m✓[39m tests/shell/dialog_host.test.tsx [2m([22m[2m1 test[22m[2m)[22m[32m 150[2mms[22m[39m
+ [32m✓[39m tests/settings/unit-changes.test.tsx [2m([22m[2m1 test[22m[2m)[22m[32m 187[2mms[22m[39m
+ [32m✓[39m tests/settings/port.test.tsx [2m([22m[2m1 test[22m[2m)[22m[33m 366[2mms[22m[39m
+   [32m✓[39m settings_implements_port_against_mock [2m(1)[22m
+     [33m[2m✓[22m[39m renders all four panels in order from the mock port without touching fetch[33m 362[2mms[22m[39m
+ [32m✓[39m src/api/gen.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 14[2mms[22m[39m
+ [32m✓[39m tests/lib/lib_ui_fidelity_vs_design_prototype.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+ [32m✓[39m tests/shell/toast_host.test.tsx [2m([22m[2m1 test[22m[2m)[22m[32m 82[2mms[22m[39m
+ [32m✓[39m tests/shell/AT-FR-4-a.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[32m 70[2mms[22m[39m
+ [32m✓[39m src/App.test.tsx [2m([22m[2m1 test[22m[2m)[22m[32m 36[2mms[22m[39m
+ [32m✓[39m tests/shell/AT-FR-1-a.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[32m 183[2mms[22m[39m
+[2m Test Files [22m [1m[32m37 passed[39m[22m[90m (37)[39m
+[2m      Tests [22m [1m[32m366 passed[39m[22m[90m (366)[39m
+[2m   Start at [22m 23:55:28
+[2m   Duration [22m 9.27s[2m (environment 44%, tests 22%, transform 20%, import 13%, worker 1%)[22m
+[2mEnvironment [22m [33mhappy-dom was created 37 times[39m[2m · 48.07s total, 44% of tracked time[22m
+[2m            [22m [2mcreate it once per worker with [22m[33mpool: 'vmThreads'[39m[2m (keeps per-file isolation) or [22m[33misolate: false[39m[2m (shares it across files)[22m
+[2m            [22m [2mlearn more: https://vitest.dev/guide/improving-performance#test-environments[22m
+> toolaah-ui@0.1.0 build
+> vite build
+vite v7.3.8 building client environment for production...
+transforming...
+✓ 28 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                  0.32 kB │ gzip:  0.23 kB
+dist/assets/index-D8gIruiX.js  222.60 kB │ gzip: 69.33 kB
+✓ built in 1.69s
+toolaah checks passed
+exit: 0

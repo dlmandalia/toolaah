@@ -1,0 +1,95 @@
+command: cargo test -p toolaah-alloc-engine; cargo clippy -p toolaah-alloc-engine --all-targets -- -D warnings
+timestamp: 2026-12-04T05:55:34+00:00
+os: Microsoft Windows NT 10.0.26300.0 (Windows PowerShell 5.1.26100.10068); no Windows-native cargo on this host, so cargo runs in WSL2 launched from the Windows host (powershell.exe -> wsl.exe -d Ubuntu)
+commit: 671a047
+note: CR-041 green run from the Windows host; includes the solve and solve_alloc test binaries.
+--- cargo test -p toolaah-alloc-engine
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.41s
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/437/debug/build/toolaah-alloc-engine/de710eda26d88901/out/toolaah_alloc_engine-de710eda26d88901)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/fifo/main.rs (/home/dipen/.cargo-target/437/debug/build/toolaah-alloc-engine/e1a81aefbbd4a230/out/fifo-e1a81aefbbd4a230)
+
+running 6 tests
+test fifo_at_fr_82_a ... ok
+test fifo_at_fr_18_a ... ok
+test fifo_implements_port_against_mock ... ok
+test fifo_hot_path_100pct_lines ... ok
+test fifo_errors_typed_zero_writes ... ok
+test fifo_proptest_no_panic ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.30s
+
+     Running tests/least_excess/main.rs (/home/dipen/.cargo-target/437/debug/build/toolaah-alloc-engine/e07363c077e8a24d/out/least_excess-e07363c077e8a24d)
+
+running 5 tests
+test least_excess_implements_port_against_mock ... ok
+test least_excess_at_fr_83_a ... ok
+test least_excess_hot_path_100pct_lines ... ok
+test least_excess_errors_typed_zero_writes ... ok
+test least_excess_proptest_no_panic ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.54s
+
+     Running tests/pins/main.rs (/home/dipen/.cargo-target/437/debug/build/toolaah-alloc-engine/37d3bce6c2b08e03/out/pins-37d3bce6c2b08e03)
+
+running 6 tests
+test pins_hot_path_100pct_lines ... ok
+test pins_invalid_dropped ... ok
+test pins_implements_port_against_mock ... ok
+test pins_at_fr_84_a ... ok
+test pins_errors_typed_zero_writes ... ok
+test pins_proptest_no_panic ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.32s
+
+     Running tests/solve/main.rs (/home/dipen/.cargo-target/437/debug/build/toolaah-alloc-engine/7d58ba451705f9fd/out/solve-7d58ba451705f9fd)
+
+running 6 tests
+test solve_errors_typed ... ok
+test solve_matches_chained_on_fixtures ... ok
+test solve_plan_order_pins_then_fifo ... ok
+test solve_solver_arc_two_threads ... ok
+test solve_solver_via_dyn_alloc_engine ... ok
+test solve_deadline_mid_search ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/solve_alloc/main.rs (/home/dipen/.cargo-target/437/debug/build/toolaah-alloc-engine/b9b54519f392b086/out/solve_alloc-b9b54519f392b086)
+
+running 1 test
+test solve_alloc_le_1_block_per_warm_solve ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+   Doc-tests toolaah_alloc_engine
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+exit: 0
+--- cargo clippy -p toolaah-alloc-engine --all-targets -- -D warnings
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.42s
+exit: 0

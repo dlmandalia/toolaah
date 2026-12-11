@@ -1,0 +1,108 @@
+command: bash /tmp/cr070-scripts/ev.sh /home/dipen/toolaah-wt/304-cr-070-m21-kind linux
+timestamp: 2026-12-06T21:48:09Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+rust: rustc 1.100.0 (0ef1bc386 2026-11-09)
+commit: 1081ecc (factory/304-cr-070-m21-kind), base origin/main 2dd3019
+db: TOOLAAH_TEST_PG_URL from the gate's untracked URL file (value not shown); TOOLAAH_TEST_DB_URL unset
+gating: after CR-078 the pg target has required-features = ["pg-tests"]; --features postgres alone does not build it
+
+$ cargo nextest run -p toolaah-outbox --features pg-tests -E binary(pg)
+    Blocking waiting for file lock on build directory
+   Compiling toolaah-outbox v0.1.0 (/home/dipen/toolaah-wt/304-cr-070-m21-kind/crates/toolaah-outbox)
+   Compiling toolaah-ports v0.1.0 (/home/dipen/toolaah-wt/304-cr-070-m21-kind/contracts/ports)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 29.58s
+────────────
+ Nextest run ID c6457dce-96c4-483e-88b5-0f90163989a7 with nextest profile: default
+    Starting 62 tests across 1 binary (10 binaries skipped)
+        PASS [   0.288s] ( 1/62) toolaah-outbox::pg handoff::pg_lock_new_not_new_is_false
+        PASS [   0.305s] ( 2/62) toolaah-outbox::pg handoff::pg_held_rows_empty
+        PASS [   0.328s] ( 3/62) toolaah-outbox::pg handoff::pg_load_allowlist_unsupported_is_internal
+        PASS [   0.333s] ( 4/62) toolaah-outbox::pg handoff::pg_allowlist_version_missing_is_zero
+        PASS [   0.335s] ( 5/62) toolaah-outbox::pg handoff::pg_lock_new_locked_elsewhere_is_false
+        PASS [   0.316s] ( 6/62) toolaah-outbox::pg handoff::pg_allowlist_version_is_highest_ver
+        PASS [   0.343s] ( 7/62) toolaah-outbox::pg handoff::pg_expire_held_row_becomes_expired
+        PASS [   0.350s] ( 8/62) toolaah-outbox::pg handoff::pg_lock_new_true_on_new_row
+        PASS [   0.353s] ( 9/62) toolaah-outbox::pg e2e::pg_expire_held_on_pg_expires_past_day_end_only
+        PASS [   0.353s] (10/62) toolaah-outbox::pg handoff::pg_number_parties_empty_for_unknown_and_group
+        PASS [   0.354s] (11/62) toolaah-outbox::pg handoff::pg_held_rows_only_held_ascending_exact
+        PASS [   0.357s] (12/62) toolaah-outbox::pg handoff::pg_expire_not_held_is_false
+        PASS [   0.011s] (13/62) toolaah-outbox::pg kinds::pg_for_kinds_refuses_empty_and_unknown_sets
+        PASS [   0.368s] (14/62) toolaah-outbox::pg handoff::pg_read_gate_state_version_and_switches
+        PASS [   0.375s] (15/62) toolaah-outbox::pg handoff::pg_number_parties_number_and_shared_contacts
+        PASS [   0.406s] (16/62) toolaah-outbox::pg e2e::pg_queue_on_pg_enqueue_claim_complete_and_dead
+        PASS [   0.249s] (17/62) toolaah-outbox::pg handoff::pg_read_row_unsupported_is_internal
+        PASS [   0.277s] (18/62) toolaah-outbox::pg handoff::pg_set_held_writes_state_and_held_at_only
+        PASS [   0.284s] (19/62) toolaah-outbox::pg handoff::pg_setters_unknown_is_not_found
+        PASS [   0.322s] (20/62) toolaah-outbox::pg handoff::pg_set_claimed_writes_state_lease_and_version
+        PASS [   0.306s] (21/62) toolaah-outbox::pg handoff::pg_set_dest_class_writes_only_dest_class
+        PASS [   0.302s] (22/62) toolaah-outbox::pg handoff::pg_share_claim_existing_and_missing_are_ok
+        PASS [   0.301s] (23/62) toolaah-outbox::pg handoff::pg_trading_day_end_missing_is_midnight
+        PASS [   0.306s] (24/62) toolaah-outbox::pg handoff::pg_trading_day_end_seeded_then_newer_ver
+        PASS [   0.316s] (25/62) toolaah-outbox::pg kinds::pg_scoped_complete_and_fail_are_not_kind_filtered
+        PASS [   0.307s] (26/62) toolaah-outbox::pg kinds::pg_scoped_gated_null_version_row_is_skipped_batch_goes_on
+        PASS [   0.310s] (27/62) toolaah-outbox::pg kinds::pg_scoped_lease_overflow_is_internal_and_claims_nothing
+        PASS [   0.324s] (28/62) toolaah-outbox::pg kinds::pg_scoped_expired_lease_reclaimed_only_by_owner
+        PASS [   0.325s] (29/62) toolaah-outbox::pg kinds::pg_scoped_limit_counts_only_own_kinds
+        PASS [   0.399s] (30/62) toolaah-outbox::pg kinds::pg_scoped_concurrent_claims_never_cross
+        PASS [   0.314s] (31/62) toolaah-outbox::pg kinds::pg_scoped_next_due_ignores_other_kinds
+        PASS [   0.269s] (32/62) toolaah-outbox::pg queue::pg_claim_empty_leaves_out_unchanged
+        PASS [   0.249s] (33/62) toolaah-outbox::pg queue::pg_claim_lease_overflow_is_internal_and_claims_nothing
+        PASS [   0.298s] (34/62) toolaah-outbox::pg queue::pg_claim_expired_lease_is_reclaimed_live_is_not
+        PASS [   0.316s] (35/62) toolaah-outbox::pg queue::pg_claim_concurrent_sets_are_disjoint_and_complete
+        PASS [   0.294s] (36/62) toolaah-outbox::pg queue::pg_claim_maps_every_kind
+        PASS [   0.317s] (37/62) toolaah-outbox::pg queue::pg_claim_gated_null_version_row_is_skipped_batch_goes_on
+        PASS [   0.305s] (38/62) toolaah-outbox::pg queue::pg_claim_skip_locked_row
+        PASS [   0.372s] (39/62) toolaah-outbox::pg kinds::pg_scoped_stores_claim_only_their_kinds_holding_unaffected
+        PASS [   0.238s] (40/62) toolaah-outbox::pg queue::pg_complete_unknown_is_not_found
+        PASS [   0.328s] (41/62) toolaah-outbox::pg queue::pg_claim_order_limit_and_lease
+        PASS [   0.304s] (42/62) toolaah-outbox::pg queue::pg_complete_new_and_claimed_become_done
+        PASS [   0.346s] (43/62) toolaah-outbox::pg queue::pg_complete_final_rows_unchanged
+        PASS [   0.364s] (44/62) toolaah-outbox::pg queue::pg_claim_skips_states_and_future_rows
+        PASS [   0.265s] (45/62) toolaah-outbox::pg queue::pg_fail_dead_when_retry_is_none
+        PASS [   0.294s] (46/62) toolaah-outbox::pg queue::pg_fail_final_row_unchanged_retry_not_called
+        PASS [   0.287s] (47/62) toolaah-outbox::pg queue::pg_fail_unknown_is_not_found
+        PASS [   0.283s] (48/62) toolaah-outbox::pg queue::pg_insert_bad_payload_is_err_and_writes_nothing
+        PASS [   0.314s] (49/62) toolaah-outbox::pg queue::pg_fail_retry_overflow_is_internal_and_row_unchanged
+        PASS [   0.320s] (50/62) toolaah-outbox::pg queue::pg_fail_retry_bumps_attempts_and_reschedules
+        PASS [   0.293s] (51/62) toolaah-outbox::pg queue::pg_insert_delay_overflow_is_internal
+        PASS [   0.299s] (52/62) toolaah-outbox::pg queue::pg_insert_uncommitted_is_not_claimed
+        PASS [   0.318s] (53/62) toolaah-outbox::pg queue::pg_insert_commit_is_new_row_due_now_plus_delay
+        PASS [   0.317s] (54/62) toolaah-outbox::pg queue::pg_insert_rollback_leaves_no_row
+        PASS [   0.281s] (55/62) toolaah-outbox::pg queue::pg_mark_done_unknown_is_not_found
+        PASS [   0.297s] (56/62) toolaah-outbox::pg queue::pg_mark_done_commit_sets_done
+        PASS [   0.298s] (57/62) toolaah-outbox::pg queue::pg_mark_done_rollback_leaves_row
+        PASS [   0.253s] (58/62) toolaah-outbox::pg queue::pg_next_due_empty_is_none
+        PASS [   0.202s] (59/62) toolaah-outbox::pg queue::pg_next_due_is_earliest_future_new
+        PASS [   1.266s] (60/62) toolaah-outbox::pg handoff::pg_share_claim_blocked_is_busy
+        PASS [   1.279s] (61/62) toolaah-outbox::pg queue::pg_fail_lock_timeout_is_busy_and_row_unchanged
+        PASS [   2.288s] (62/62) toolaah-outbox::pg handoff::pg_read_gate_blocked_by_gate_or_switch_lock_is_err
+────────────
+     Summary [   2.309s] 62 tests run: 62 passed, 0 skipped
+exit: 0
+
+$ (no URL) env -u TOOLAAH_TEST_PG_URL cargo nextest run -p toolaah-outbox --features pg-tests -E "test(pg_for_kinds)"
+    Blocking waiting for file lock on build directory
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2m 19s
+────────────
+ Nextest run ID 052138da-020c-48a5-8fcf-25ce4dc25452 with nextest profile: default
+    Starting 1 test across 11 binaries (224 tests skipped)
+        PASS [   0.010s] (1/1) toolaah-outbox::pg kinds::pg_for_kinds_refuses_empty_and_unknown_sets
+────────────
+     Summary [   0.014s] 1 test run: 1 passed, 224 skipped
+exit: 0
+
+$ (no URL) env -u TOOLAAH_TEST_PG_URL cargo nextest run -p toolaah-outbox --features postgres --no-tests=pass -E "binary(pg) | binary(raw_sql_constraints)"
+   Compiling toolaah-outbox v0.1.0 (/home/dipen/toolaah-wt/304-cr-070-m21-kind/crates/toolaah-outbox)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 6.71s
+────────────
+ Nextest run ID 44a98a29-e2a9-4bd3-9723-5ca34876d492 with nextest profile: default
+    Starting 0 tests across 0 binaries (8 binaries skipped)
+────────────
+     Summary [   0.000s] 0 tests run: 0 passed, 0 skipped
+exit: 0
+
+$ cargo clippy -p toolaah-outbox --features pg-tests --all-targets --locked -- -D warnings
+   Compiling toolaah-outbox v0.1.0 (/home/dipen/toolaah-wt/304-cr-070-m21-kind/crates/toolaah-outbox)
+    Checking toolaah-ports v0.1.0 (/home/dipen/toolaah-wt/304-cr-070-m21-kind/contracts/ports)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 12.71s
+exit: 0

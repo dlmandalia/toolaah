@@ -1,0 +1,33 @@
+date: 2026-12-04T07:56:59Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+commit: 318cf6e
+
+$ cargo test -p toolaah-settings --test outbound_gate
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.16s
+     Running tests/outbound_gate/main.rs (/home/dipen/.cargo-target/219/debug/build/toolaah-settings/fcaef2b95afee0a2/out/outbound_gate-fcaef2b95afee0a2)
+
+running 11 tests
+test allowlist::allowlist_write_bumps_allowlist_version ... ok
+test gate::at_fr_133_a_gate_reads_closed_with_no_row_or_garbage ... ok
+test gate::outbound_gate_0203_seed_reads_closed ... ok
+test gate::outbound_gate_default_closed_open_close_bumps_gate_version ... ok
+test products::at_fr_134_a_default_list_has_silver_and_gold ... ok
+test gate::outbound_gate_read_error_is_err_never_open ... ok
+test products::product_list_malformed_value_is_validation ... ok
+test trading_day_end::at_fr_135_a_default_00_00_and_edit_read_fresh ... ok
+test products::product_list_set_replaces_and_refuses_bad_lists ... ok
+test wording::payable_wording_default_set_and_read ... ok
+test trading_day_end::trading_day_end_seed_00_00_hhmm_check ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+exit=0

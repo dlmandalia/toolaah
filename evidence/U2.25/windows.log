@@ -1,0 +1,172 @@
+date: 2026-12-04T06:07:52Z
+os: Microsoft Windows [Version 10.0.26300.10075]
+launch: powershell.exe -NoProfile -Command "wsl.exe -d Ubuntu -- bash win.sh" (from the Windows host)
+git: git version 2.54.0.windows.1, core.autocrlf=true (fresh Windows git.exe clone of the branch at C:\Users\dipen\AppData\Local\Temp\u225-win)
+cargo host: no Windows-native cargo on this host, so the cargo steps run in WSL2 launched from the Windows host,
+  against the fresh Windows clone with CRLF files. cargo: cargo 1.100.0 (3acc79c0c 2026-11-05)
+(cargo 'Compiling'/'Checking' progress lines are omitted in this log)
+
+$ file crates/toolaah-notes/src/calc.rs crates/toolaah-notes/tests/calc.rs
+crates/toolaah-notes/src/calc.rs:   Unicode text, UTF-8 text, with CRLF line terminators
+crates/toolaah-notes/tests/calc.rs: C source, Unicode text, UTF-8 text, with CRLF line terminators
+
+# RED: git.exe checkout c2a7671 (tests only, no src/calc.rs)
+$ git.exe checkout --detach c2a7671 && cargo test -p toolaah-notes --test calc
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+error: couldn't read `crates/toolaah-notes/tests/../src/calc.rs`: No such file or directory (os error 2)
+   --> crates/toolaah-notes/tests/calc.rs:193:15
+    |
+193 | ... = inclu....rs");
+    |       ^^^^^...^^^^^
+    |
+help: there is a file with the same name in a different directory
+    |
+193 -     let src = include_str!("../src/calc.rs");
+193 +     let src = include_str!("calc.rs");
+    |
+
+error[E0432]: unresolved import `toolaah_notes::calc`
+ --> crates/toolaah-notes/tests/calc.rs:4:20
+  |
+4 | ...s::calc::{...
+  |       ^^^^ could not find `calc` in `toolaah_notes`
+
+For more information about this error, try `rustc --explain E0432`.
+error: could not compile `toolaah-notes` (test "calc") due to 2 previous errors
+exit: 101
+
+# GREEN: git.exe checkout factory/148-u2-25-m38-toolaah (0b98840)
+$ cargo test -p toolaah-notes --test calc
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.19s
+     Running tests/calc.rs (/home/dipen/.cargo-target/195/debug/build/toolaah-notes/6371156311f25ee1/out/calc-6371156311f25ee1)
+
+running 11 tests
+test at_fr_126_a ... ok
+test at_fr_127_e ... ok
+test at_fr_127_f ... ok
+test at_fr_129_a ... ok
+test calc_port_delegates_to_settle ... ok
+test cn_half_rupee_rounds_away_from_zero ... ok
+test diff_zero_no_note ... ok
+test gc16_calc_35455_receivable ... ok
+test overflow_is_an_error ... ok
+test rounds_to_zero_no_note ... ok
+test at_fr_126_f ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+exit: 0
+
+$ cargo check --workspace --locked
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+warning: unused dependency `tokio`
+  --> crates/toolaah-alloc/Cargo.toml:12:1
+   |
+12 | tokio = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `tokio`
+warning: `toolaah-alloc` (manifest) generated 1 warning
+warning: unused dependency `toolaah-api`
+  --> crates/toolaah-core-bin/Cargo.toml:12:1
+   |
+12 | toolaah-api = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `toolaah-api`
+warning: unused dependency `toolaah-db`
+  --> crates/toolaah-core-bin/Cargo.toml:13:1
+   |
+13 | toolaah-db = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-db`
+warning: unused dependency `toolaah-idem`
+  --> crates/toolaah-core-bin/Cargo.toml:14:1
+   |
+14 | toolaah-idem = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-idem`
+warning: `toolaah-core-bin` (manifest) generated 3 warnings
+warning: unused dependency `arrayvec`
+  --> crates/toolaah-excess/Cargo.toml:11:1
+   |
+11 | arrayvec = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `arrayvec`
+warning: `toolaah-excess` (manifest) generated 1 warning
+warning: unused dependency `tokio`
+  --> crates/toolaah-idem/Cargo.toml:12:1
+   |
+12 | tokio = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `tokio`
+warning: `toolaah-idem` (manifest) generated 1 warning
+warning: unused dependency `arrayvec`
+  --> crates/toolaah-pricing/Cargo.toml:10:1
+   |
+10 | arrayvec = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `arrayvec`
+warning: `toolaah-pricing` (manifest) generated 1 warning
+warning: unused dependency `bumpalo`
+  --> crates/toolaah-trade/Cargo.toml:11:1
+   |
+11 | bumpalo = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `bumpalo`
+warning: `toolaah-trade` (manifest) generated 1 warning
+warning: unused dependency `arrayvec`
+  --> crates/toolaah-wa-parse/Cargo.toml:10:1
+   |
+10 | arrayvec = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `arrayvec`
+warning: unused dependency `bumpalo`
+  --> crates/toolaah-wa-parse/Cargo.toml:11:1
+   |
+11 | bumpalo = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `bumpalo`
+warning: `toolaah-wa-parse` (manifest) generated 2 warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 15.83s
+exit: 0

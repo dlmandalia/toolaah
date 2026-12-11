@@ -35,6 +35,16 @@ pub enum ErrorCode {
     SERIES_CONFLICT = 2007,
     /// 2008 `CLAIM_LEASE_LOST`, HTTP 409.
     CLAIM_LEASE_LOST = 2008,
+    /// 2009 `SETTLE_DUP_HELD`, HTTP 409.
+    SETTLE_DUP_HELD = 2009,
+    /// 2010 `ASK_CAS_FAILED`, HTTP 409.
+    ASK_CAS_FAILED = 2010,
+    /// 2011 `GATE_STILL_CLOSED`, HTTP 409.
+    GATE_STILL_CLOSED = 2011,
+    /// 2012 `APPROVAL_REQUIRED`, HTTP 400.
+    APPROVAL_REQUIRED = 2012,
+    /// 2019 `INVOICE_STATE`, HTTP 409.
+    INVOICE_STATE = 2019,
     /// 3001 `QUORUM_LOST`, HTTP 503.
     QUORUM_LOST = 3001,
     /// 3002 `AI_EXHAUSTED`, no HTTP status.
@@ -68,6 +78,11 @@ impl ErrorCode {
         ErrorCode::BLOCKED_DO,
         ErrorCode::SERIES_CONFLICT,
         ErrorCode::CLAIM_LEASE_LOST,
+        ErrorCode::SETTLE_DUP_HELD,
+        ErrorCode::ASK_CAS_FAILED,
+        ErrorCode::GATE_STILL_CLOSED,
+        ErrorCode::APPROVAL_REQUIRED,
+        ErrorCode::INVOICE_STATE,
         ErrorCode::QUORUM_LOST,
         ErrorCode::AI_EXHAUSTED,
         ErrorCode::DEADLINE,
@@ -94,6 +109,11 @@ impl ErrorCode {
             ErrorCode::BLOCKED_DO => "BLOCKED_DO",
             ErrorCode::SERIES_CONFLICT => "SERIES_CONFLICT",
             ErrorCode::CLAIM_LEASE_LOST => "CLAIM_LEASE_LOST",
+            ErrorCode::SETTLE_DUP_HELD => "SETTLE_DUP_HELD",
+            ErrorCode::ASK_CAS_FAILED => "ASK_CAS_FAILED",
+            ErrorCode::GATE_STILL_CLOSED => "GATE_STILL_CLOSED",
+            ErrorCode::APPROVAL_REQUIRED => "APPROVAL_REQUIRED",
+            ErrorCode::INVOICE_STATE => "INVOICE_STATE",
             ErrorCode::QUORUM_LOST => "QUORUM_LOST",
             ErrorCode::AI_EXHAUSTED => "AI_EXHAUSTED",
             ErrorCode::DEADLINE => "DEADLINE",
@@ -121,6 +141,11 @@ impl ErrorCode {
             ErrorCode::BLOCKED_DO => Some(422),
             ErrorCode::SERIES_CONFLICT => Some(409),
             ErrorCode::CLAIM_LEASE_LOST => Some(409),
+            ErrorCode::SETTLE_DUP_HELD => Some(409),
+            ErrorCode::ASK_CAS_FAILED => Some(409),
+            ErrorCode::GATE_STILL_CLOSED => Some(409),
+            ErrorCode::APPROVAL_REQUIRED => Some(400),
+            ErrorCode::INVOICE_STATE => Some(409),
             ErrorCode::QUORUM_LOST => Some(503),
             ErrorCode::AI_EXHAUSTED => None,
             ErrorCode::DEADLINE => Some(504),

@@ -1,0 +1,36 @@
+date: 2026-11-28T14:11:10Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS (WSL2)
+node: v22.23.5  npm: 10.9.9
+cwd: /home/dipen/.toolaah-factory/tmp/111/ui-mirror
+checkout: 48f1057 (factory/111-u1-98-m32-ui), tracked toolaah-ui/ tree of this commit (git archive) on ext4, because vitest workers time out on /mnt/c at load avg 70+
+
+$ npm --prefix toolaah-ui test -- dashboard
+
+> toolaah-ui@0.1.0 test
+> vitest run dashboard
+
+
+ RUN  v5.1.2 /home/dipen/.toolaah-factory/tmp/111/ui-mirror/toolaah-ui
+
+
+ Test Files  3 passed (3)
+      Tests  35 passed (35)
+   Start at  14:11:11
+   Duration  2.47s (environment 53%, import 25%, tests 19%, transform 2%, worker 1%)
+
+exit=0
+
+$ npm --prefix toolaah-ui run build
+
+> toolaah-ui@0.1.0 build
+> vite build
+
+vite v7.3.8 building client environment for production...
+transforming...
+✓ 28 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                  0.32 kB │ gzip:  0.23 kB
+dist/assets/index-D8gIruiX.js  222.60 kB │ gzip: 69.33 kB
+✓ built in 5.69s
+exit=0

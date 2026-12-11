@@ -1,0 +1,43 @@
+command: npm --prefix toolaah-ui test -- booking_editor
+exit_code: 1
+timestamp: 2026-11-28T15:06:52+00:00
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS (WSL2)
+checkout: f8cc4bb (tests written; src/screens/booking_editor/ not present yet)
+note: run in a copy of the worktree toolaah-ui/ on the WSL ext4 filesystem (/tmp/u189-run); vitest workers time out on /mnt/c under the current host load
+---
+
+> toolaah-ui@0.1.0 test
+> vitest run booking_editor
+
+
+ RUN  v5.1.2 /tmp/u189-run/toolaah-ui
+
+ ❯ tests/booking_editor/booking_editor.test.tsx (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/booking_editor/booking_editor.test.tsx [ tests/booking_editor/booking_editor.test.tsx ]
+Error: Failed to resolve import "../../src/screens/booking_editor" from "tests/booking_editor/booking_editor.test.tsx". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /tmp/u189-run/toolaah-ui/tests/booking_editor/booking_editor.test.tsx:14:7
+  7  |  import {
+  8  |    BookingEditor
+  9  |  } from "../../src/screens/booking_editor";
+     |          ^
+  10 |  afterEach(cleanup);
+  11 |  const TRADE_CREATE_KEYS = [
+ ❯ TransformPluginContext._formatLog node_modules/vite/dist/node/chunks/config.js:29250:43
+ ❯ TransformPluginContext.error node_modules/vite/dist/node/chunks/config.js:29247:14
+ ❯ normalizeUrl node_modules/vite/dist/node/chunks/config.js:27370:18
+ ❯ node_modules/vite/dist/node/chunks/config.js:27428:32
+ ❯ TransformPluginContext.transform node_modules/vite/dist/node/chunks/config.js:27396:4
+ ❯ EnvironmentPluginContainer.transform node_modules/vite/dist/node/chunks/config.js:29048:14
+ ❯ loadAndTransform node_modules/vite/dist/node/chunks/config.js:22914:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  15:06:51
+   Duration  1.40s (environment 99%, worker 1%)

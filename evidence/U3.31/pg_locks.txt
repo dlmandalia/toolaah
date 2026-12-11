@@ -1,0 +1,29 @@
+# R6 pg_locks of the report backend (U3.31; 04-lld/10-delta-v053-data.md §5)
+# Session: toolaah_app, READ ONLY REPEATABLE READ (BEGIN_SQL, STATEMENT_TIMEOUT_SQL),
+# after report_rows(None) through toolaah_read::pg::PgReportTx, before COMMIT.
+# Query (admin session): SELECT locktype, relation::regclass, mode, granted
+# FROM pg_locks WHERE pid = <report backend>.
+locktype	relation	mode	granted
+relation	allocation	AccessShareLock	true
+relation	allocation_bar_live_uq	AccessShareLock	true
+relation	allocation_delivery_date_ix	AccessShareLock	true
+relation	allocation_pkey	AccessShareLock	true
+relation	allocation_trade_state_ix	AccessShareLock	true
+relation	ask	AccessShareLock	true
+relation	ask_carry_settle_open_uq	AccessShareLock	true
+relation	ask_pkey	AccessShareLock	true
+relation	ask_q_no_key	AccessShareLock	true
+relation	bar	AccessShareLock	true
+relation	bar_dup_key_uq	AccessShareLock	true
+relation	bar_lot_seq_key	AccessShareLock	true
+relation	bar_pkey	AccessShareLock	true
+relation	trade	AccessShareLock	true
+relation	trade_booking_post_id_key	AccessShareLock	true
+relation	trade_commodity_id_side_serial_key	AccessShareLock	true
+relation	trade_commodity_side_price_ix	AccessShareLock	true
+relation	trade_counterparty_day_ix	AccessShareLock	true
+relation	trade_delivery_v	AccessShareLock	true
+relation	trade_dup_key_uq	AccessShareLock	true
+relation	trade_pkey	AccessShareLock	true
+relation	trade_ref_key	AccessShareLock	true
+virtualxid		ExclusiveLock	true

@@ -1,0 +1,43 @@
+Native Windows run (not WSL). The worktree's node_modules hold Linux binaries (esbuild/rollup), so the toolaah-ui tree at
+86bf196 (plus contracts/fixtures/prd/fr-58-spot.json) was copied to %TEMP%\toolaah-104-win and installed there with
+Windows npm ci from the same package-lock.json.
+
+date: 2026-11-28T15:14:46Z
+os: Microsoft Windows NT 10.0.26300.0 / Microsoft Windows 11 Home Single Language
+shell: Windows PowerShell 5.1.26100.10068
+node: v24.15.0 npm: 11.12.1
+
+PS> npm --prefix toolaah-ui test -- booking_spot
+
+> toolaah-ui@0.1.0 test
+> vitest run booking_spot
+
+
+ RUN  v5.1.2 C:/Users/dipen/AppData/Local/Temp/toolaah-104-win/toolaah-ui
+
+ ✓ tests/booking_spot/booking_spot.test.tsx (28 tests) 215ms
+
+ Test Files  1 passed (1)
+      Tests  28 passed (28)
+   Start at  20:44:49
+   Duration  9.55s (environment 73%, transform 13%, import 10%, tests 2%, worker 1%)
+
+exit=0
+
+PS> npm --prefix toolaah-ui run build
+
+> toolaah-ui@0.1.0 build
+> vite build
+
+vite v7.3.8 building client environment for production...
+transforming...
+✓ 28 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                  0.32 kB │ gzip:  0.23 kB
+dist/assets/index-D8gIruiX.js  222.60 kB │ gzip: 69.33 kB
+✓ built in 1.78s
+exit=0
+
+PS> Set-Location toolaah-ui; npx tsc --noEmit -p tests/booking_spot
+exit=0

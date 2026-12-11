@@ -1,0 +1,50 @@
+date: 2026-12-04T08:32:04Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 (Ubuntu 24.04.4 LTS)
+head: b3ba9b8 (tests/workers.rs written, worker files still U0.9 seeds)
+
+$ cargo nextest run -p toolaah-core-bin -E 'all()' --test workers
+      7 error[E0433]: cannot find `SyncMode` in `ack_gate`
+      6 error[E0405]: cannot find trait `HoldingTx` in module `holding`
+      4 error[E0425]: cannot find function `pass` in module `outbox`
+      3 error[E0425]: cannot find value `KINDS` in module `outbox`
+      3 error[E0425]: cannot find function `pass` in module `reallot`
+      3 error[E0425]: cannot find function `pass` in module `holding`
+      2 error[E0433]: cannot find `SeqJitter` in `outbox`
+      2 error[E0425]: cannot find value `MAX_CLIENTS` in module `sse_hub`
+      2 error[E0425]: cannot find value `CLIENT_QUEUE` in module `sse_hub`
+      2 error[E0425]: cannot find type `HoldingRow` in module `holding`
+      2 error[E0425]: cannot find type `Health` in module `outbox`
+      2 error[E0425]: cannot find type `Due` in module `holding`
+      2 error[E0425]: cannot find function `spawn` in module `sweeper`
+      2 error[E0422]: cannot find struct, variant or union type `HoldingRow` in module `holding`
+      2 error[E0405]: cannot find trait `HoldingStore` in module `holding`
+      1 warning: unused workspace dependency `toolaah-notes`
+      1 error[E0433]: cannot find `Step` in `holding`
+      1 error[E0433]: cannot find `PortDelivery` in `outbox`
+      1 error[E0433]: cannot find `Jobs` in `scheduler`
+      1 error[E0433]: cannot find `Hub` in `sse_hub`
+      1 error[E0433]: cannot find `Gate` in `ack_gate`
+      1 error[E0433]: cannot find `Due` in `holding`
+      1 error[E0432]: unresolved import `toolaah_core_bin::workers::ingest`
+      1 error[E0432]: unresolved import `outbox::Deliver`
+      1 error[E0425]: cannot find value `SOLVER_WAIT` in module `reallot`
+      1 error[E0425]: cannot find value `RETRY_MS` in module `sse_hub`
+      1 error[E0425]: cannot find value `READ_SQL` in module `holding`
+      1 error[E0425]: cannot find value `LOCK_TIMEOUT_SQL` in module `holding`
+      1 error[E0425]: cannot find value `LOCK_SQL` in module `holding`
+      1 error[E0425]: cannot find value `HEARTBEAT` in module `sse_hub`
+      1 error[E0425]: cannot find value `CLAIM_SQL` in module `holding`
+      1 error[E0425]: cannot find type `SyncMode` in module `ack_gate`
+      1 error[E0425]: cannot find type `Gate` in module `ack_gate`
+      1 error[E0425]: cannot find function `supervise` in module `outbox`
+      1 error[E0425]: cannot find function `step` in module `holding`
+      1 error[E0425]: cannot find function `spawn` in module `ack_gate`
+      1 error[E0425]: cannot find function `spawn_with` in module `scheduler`
+      1 error[E0425]: cannot find function `spawn_with` in module `outbox`
+      1 error[E0425]: cannot find function `restart_delay` in module `outbox`
+      1 error[E0422]: cannot find struct, variant or union type `Due` in module `holding`
+      1 error[E0405]: cannot find trait `Deliver` in module `outbox`
+      1 error[E0405]: cannot find trait `AssetGc` in module `scheduler`
+      1 error: could not compile `toolaah-core-bin` (test "workers") due to 70 previous errors
+      1 error: command `/home/dipen/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo '--color=auto' test --no-run '--message-format=json-render-diagnostics' '--package=toolaah-core-bin' '--test=workers'` exited with code 101
+exit: 101

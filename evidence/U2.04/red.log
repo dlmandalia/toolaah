@@ -1,0 +1,60 @@
+date: 2026-12-04T08:25:57Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS (WSL2)
+checkout: b3ba9b8 (factory/128-u2-04-m25-wire) + uncommitted tests/wire_trades.rs, before wire/trades.rs had a wire fn
+
+## 1. Tests written, wire/trades.rs still the U0.9 seed (no wire fn): compile red
+$ cargo nextest run -p toolaah-core-bin --test wire_trades --run-ignored all
+  --> Cargo.toml:60:1
+error[E0425]: cannot find function `wire` in module `wire::trades`
+   --> crates/toolaah-core-bin/tests/wire_trades.rs:176:19
+For more information about this error, try `rustc --explain E0425`.
+error: could not compile `toolaah-core-bin` (test "wire_trades") due to 1 previous error
+error: command `/home/dipen/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo '--color=auto' test --no-run '--message-format=json-render-diagnostics' '--package=toolaah-core-bin' '--test=wire_trades'` exited with code 101
+exit=101
+
+## 2. Placeholder wire fn that sets no slot: every new test fails at run time
+$ cargo nextest run -p toolaah-core-bin --test wire_trades --run-ignored all --no-fail-fast
+        PASS [   0.018s] (1/9) toolaah-core-bin::wire_trades wire_trades_error_map
+        FAIL [   0.019s] (2/9) toolaah-core-bin::wire_trades at_fr_7_a
+    test at_fr_7_a ... FAILED
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.01s
+    thread 'at_fr_7_a' (2059014) panicked at crates/toolaah-core-bin/tests/wire_trades.rs:410:5:
+        FAIL [   0.020s] (3/9) toolaah-core-bin::wire_trades at_fr_74_a
+    test at_fr_74_a ... FAILED
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s
+    thread 'at_fr_74_a' (2059015) panicked at crates/toolaah-core-bin/tests/wire_trades.rs:149:5:
+        FAIL [   0.020s] (4/9) toolaah-core-bin::wire_trades wire_trades_in_wire_all
+    test wire_trades_in_wire_all ... FAILED
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s
+    thread 'wire_trades_in_wire_all' (2059016) panicked at crates/toolaah-core-bin/tests/wire_trades.rs:208:43:
+        FAIL [   0.022s] (5/9) toolaah-core-bin::wire_trades at_fr_10_a
+    test at_fr_10_a ... FAILED
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.01s
+    thread 'at_fr_10_a' (2059017) panicked at crates/toolaah-core-bin/tests/wire_trades.rs:149:5:
+        FAIL [   0.023s] (6/9) toolaah-core-bin::wire_trades wire_trades_sets_merged_impls
+    test wire_trades_sets_merged_impls ... FAILED
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s
+    thread 'wire_trades_sets_merged_impls' (2059023) panicked at crates/toolaah-core-bin/tests/wire_trades.rs:181:43:
+        FAIL [   0.025s] (7/9) toolaah-core-bin::wire_trades wire_trades
+    test wire_trades ... FAILED
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s
+    thread 'wire_trades' (2059018) panicked at crates/toolaah-core-bin/tests/wire_trades.rs:149:5:
+        FAIL [   0.026s] (8/9) toolaah-core-bin::wire_trades wire_trades_parties_smoke
+    test wire_trades_parties_smoke ... FAILED
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s
+    thread 'wire_trades_parties_smoke' (2059022) panicked at crates/toolaah-core-bin/tests/wire_trades.rs:545:5:
+        FAIL [   0.031s] (9/9) toolaah-core-bin::wire_trades at_fr_105_a
+    test at_fr_105_a ... FAILED
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s
+    thread 'at_fr_105_a' (2059024) panicked at crates/toolaah-core-bin/tests/wire_trades.rs:149:5:
+     Summary [   0.033s] 9 tests run: 1 passed, 8 failed, 0 skipped
+        FAIL [   0.019s] (2/9) toolaah-core-bin::wire_trades at_fr_7_a
+        FAIL [   0.020s] (3/9) toolaah-core-bin::wire_trades at_fr_74_a
+        FAIL [   0.020s] (4/9) toolaah-core-bin::wire_trades wire_trades_in_wire_all
+        FAIL [   0.022s] (5/9) toolaah-core-bin::wire_trades at_fr_10_a
+        FAIL [   0.023s] (6/9) toolaah-core-bin::wire_trades wire_trades_sets_merged_impls
+        FAIL [   0.025s] (7/9) toolaah-core-bin::wire_trades wire_trades
+        FAIL [   0.026s] (8/9) toolaah-core-bin::wire_trades wire_trades_parties_smoke
+        FAIL [   0.031s] (9/9) toolaah-core-bin::wire_trades at_fr_105_a
+error: test run failed
+exit=100

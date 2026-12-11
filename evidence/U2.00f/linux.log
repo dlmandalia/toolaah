@@ -1,0 +1,295 @@
+date: 2026-12-04T21:28:55Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS (WSL2)
+rust: rustc 1.100.0 (0ef1bc386 2026-11-09)
+checkout: 51100f1 (factory/266-u2-00f-m16-postgres), /home/dipen/toolaah-wt/266-u2-00f-m16-postgres
+db: compose.test.yml --profile db (toolaah-test-toolaah-postgres-1), TOOLAAH_TEST_DB_URL=postgres://toolaah_app@127.0.0.1:55432/toolaah_test, PGPASSWORD from tests/.secrets/pg_app_password (not shown)
+
+$ cargo nextest run -p toolaah-do --features postgres
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+    Blocking waiting for file lock on build directory
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 00s
+────────────
+ Nextest run ID 2554f05c-4112-4152-a2e6-95ef5cb89e55 with nextest profile: default
+    Starting 67 tests across 7 binaries
+        PASS [   0.016s] ( 1/67) toolaah-do do_number::tests::next_suffix_skips_past_the_highest_listed_revision
+        PASS [   0.017s] ( 2/67) toolaah-do pg::error::tests::do_number_unique_is_series_conflict
+        PASS [   0.021s] ( 3/67) toolaah-do pg::error::tests::unknown_sqlstate_is_internal
+        PASS [   0.022s] ( 4/67) toolaah-do pg::error::tests::pool_timeout_is_busy
+        PASS [   0.022s] ( 5/67) toolaah-do pg::error::tests::serialization_and_deadlock_are_retry_exhausted
+        PASS [   0.022s] ( 6/67) toolaah-do::approve twice::approve_twice_returns_stored_ref_no_second_write
+        PASS [   0.023s] ( 7/67) toolaah-do::approve ask_errors::approve_ask_errors_typed_zero_writes
+        PASS [   0.022s] ( 8/67) toolaah-do do_number::tests::edit_at_max_revision_is_series_conflict_and_writes_nothing
+        PASS [   0.022s] ( 9/67) toolaah-do pg::series::tests::fy_starts_in_april
+        PASS [   0.022s] (10/67) toolaah-do pg::error::tests::lock_timeout_is_busy
+        PASS [   0.023s] (11/67) toolaah-do pg::series::tests::numbers_map_to_n_and_rev
+        PASS [   0.023s] (12/67) toolaah-do::approve any_member::approve_any_member_two_numbers
+        PASS [   0.030s] (13/67) toolaah-do::approve at_fr_5_a::approve_at_fr_5_a_ask_then_any_member_approves_sender_audited
+        PASS [   0.034s] (14/67) toolaah-do pg::error::tests::doc_vault_fkey_is_not_found
+        PASS [   0.013s] (15/67) toolaah-do::do_number errors_display_the_number
+        PASS [   0.013s] (16/67) toolaah-do::checks checks::checks_implements_port_against_mock
+        PASS [   0.013s] (17/67) toolaah-do::do_number issue_refuses_any_listed_base
+        PASS [   0.013s] (18/67) toolaah-do::do_number two_bases_get_independent_suffixes
+        PASS [   0.021s] (19/67) toolaah-do::checks checks::at_fr_90_a
+        PASS [   0.025s] (20/67) toolaah-do::checks checks::at_fr_89_a
+        PASS [   0.022s] (21/67) toolaah-do::checks checks::at_fr_91_a
+        PASS [   0.020s] (22/67) toolaah-do::do_number edit_unlisted_is_not_issued_and_writes_nothing
+        PASS [   0.049s] (23/67) toolaah-do::approve errors::approve_errors_typed_zero_writes
+        PASS [   0.028s] (24/67) toolaah-do::checks checks::checks_order_is_fixed
+        PASS [   0.015s] (25/67) toolaah-do::future_pack due_emits_packing_list
+        PASS [   0.050s] (26/67) toolaah-do::approve port::approve_implements_port_against_mock
+        PASS [   0.021s] (27/67) toolaah-do::future_pack at_fr_124_a_future_no_packing_list
+        PASS [   0.015s] (28/67) toolaah-do::future_pack not_due_omission_not_missing
+        PASS [   0.030s] (29/67) toolaah-do::do_number at_fr_99_a
+        PASS [   0.017s] (30/67) toolaah-do::issue at_fr_100::issue_at_fr_100_a_number_from_invoice_and_format
+        PASS [   0.033s] (31/67) toolaah-do::do_number do_edit_78_to_78_R1_to_78_R2_base_not_reused
+        PASS [   0.016s] (32/67) toolaah-do::issue at_fr_25::issue_at_fr_25_a_delivery_needs_do
+        PASS [   0.029s] (33/67) toolaah-do::future_pack at_fr_124_c_future_zero_pack
+        PASS [   0.021s] (34/67) toolaah-do::issue at_fr_99::issue_at_fr_99_a_edit_burns_suffix
+        PASS [   0.046s] (35/67) toolaah-do::checks checks::checks_errors_typed_zero_writes
+        PASS [   0.020s] (36/67) toolaah-do::issue errors::issue_errors_typed_zero_writes
+        PASS [   0.037s] (37/67) toolaah-do::future_pack at_fr_124_a_hold_no_packing_list
+        PASS [   0.021s] (38/67) toolaah-do::issue port::issue_implements_port_against_mock
+        PASS [   0.033s] (39/67) toolaah-do::issue at_fr_94::issue_at_fr_94_a_config_change_doc_same
+        PASS [   0.043s] (40/67) toolaah-do::future_pack due_missing_packing_list_reported
+        PASS [   0.029s] (41/67) toolaah-do::issue snapshot::issue_snapshot_escapes_strings
+        PASS [   4.069s] (42/67) toolaah-do::pg approve::lock_and_read_none_for_unknown_id
+        PASS [   4.174s] (43/67) toolaah-do::pg service::approve_draft_once_then_repeat_returns_same_ref
+        PASS [   4.622s] (44/67) toolaah-do::pg service::checks_unknown_trade_is_not_found
+        PASS [   5.112s] (45/67) toolaah-do::pg store::insert_do_validation_without_issuer_or_bad_number
+        PASS [   5.149s] (46/67) toolaah-do::pg approve::mark_issued_version_stale_writes_nothing
+        PASS [   5.161s] (47/67) toolaah-do::pg facts::facts_empty_for_unknown_or_void_trades
+        PASS [   5.265s] (48/67) toolaah-do::pg facts::facts_reads_trades_and_live_allotment
+        PASS [   5.387s] (49/67) toolaah-do::pg facts::facts_unpriced_trade_without_live_allocation
+        PASS [   5.534s] (50/67) toolaah-do::pg approve::lock_and_read_maps_kind_and_state
+        PASS [   5.635s] (51/67) toolaah-do::pg service::checks_priced_allotted_trade_blocks_at_invoice_unlinked
+        PASS [   5.680s] (52/67) toolaah-do::pg approve::mark_issued_bumps_version_and_issues_current
+        PASS [   5.743s] (53/67) toolaah-do::pg service::pack_is_blocked_and_writes_no_doc
+        PASS [   5.742s] (54/67) toolaah-do::pg store::current_do_none_for_draft_or_other_kind
+        PASS [   6.076s] (55/67) toolaah-do::pg store::insert_do_writes_doc_version_number_and_asset
+        PASS [   6.429s] (56/67) toolaah-do::pg store::insert_do_series_conflict_writes_nothing
+        PASS [   6.428s] (57/67) toolaah-do::pg store::insert_do_unknown_vault_is_not_found
+        PASS [   4.543s] (58/67) toolaah-do::pg store::invoice_no_is_none_on_main
+        PASS [   4.285s] (59/67) toolaah-do::pg store::reissue_do_series_conflict_when_burned_number_is_not_issued
+        PASS [   3.415s] (60/67) toolaah-do::pg store::trade_terms_reads_rates_formula_and_tax
+        PASS [   5.041s] (61/67) toolaah-do::pg store::reads_are_empty_then_follow_insert_and_reissue
+        PASS [   4.089s] (62/67) toolaah-do::pg store::reissue_do_supersedes_burns_and_copies_snapshot
+        PASS [   3.702s] (63/67) toolaah-do::pg store::trade_terms_none_for_unknown_or_void
+        PASS [   3.868s] (64/67) toolaah-do::pg store::sql_injection_text_round_trips_as_data
+        PASS [   4.166s] (65/67) toolaah-do::pg store::reissue_do_unknown_doc_is_not_found
+        PASS [   4.131s] (66/67) toolaah-do::pg store::reissue_do_version_stale_writes_nothing
+        PASS [   4.420s] (67/67) toolaah-do::pg store::reissue_do_series_conflict_when_next_number_exists
+────────────
+     Summary [   9.613s] 67 tests run: 67 passed, 0 skipped
+exit_code: 0
+
+$ cargo clippy -p toolaah-do --features postgres -- -D warnings
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 29.32s
+exit_code: 0
+
+$ cargo clippy -p toolaah-do --features postgres --all-targets -- -D warnings
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.36s
+exit_code: 0
+
+$ cargo nextest list -p toolaah-do --features postgres -E binary(pg)
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.31s
+toolaah-do::pg approve::lock_and_read_maps_kind_and_state
+toolaah-do::pg approve::lock_and_read_none_for_unknown_id
+toolaah-do::pg approve::mark_issued_bumps_version_and_issues_current
+toolaah-do::pg approve::mark_issued_version_stale_writes_nothing
+toolaah-do::pg facts::facts_empty_for_unknown_or_void_trades
+toolaah-do::pg facts::facts_reads_trades_and_live_allotment
+toolaah-do::pg facts::facts_unpriced_trade_without_live_allocation
+toolaah-do::pg service::approve_draft_once_then_repeat_returns_same_ref
+toolaah-do::pg service::checks_priced_allotted_trade_blocks_at_invoice_unlinked
+toolaah-do::pg service::checks_unknown_trade_is_not_found
+toolaah-do::pg service::pack_is_blocked_and_writes_no_doc
+toolaah-do::pg store::current_do_none_for_draft_or_other_kind
+toolaah-do::pg store::insert_do_series_conflict_writes_nothing
+toolaah-do::pg store::insert_do_unknown_vault_is_not_found
+toolaah-do::pg store::insert_do_validation_without_issuer_or_bad_number
+toolaah-do::pg store::insert_do_writes_doc_version_number_and_asset
+toolaah-do::pg store::invoice_no_is_none_on_main
+toolaah-do::pg store::reads_are_empty_then_follow_insert_and_reissue
+toolaah-do::pg store::reissue_do_series_conflict_when_burned_number_is_not_issued
+toolaah-do::pg store::reissue_do_series_conflict_when_next_number_exists
+toolaah-do::pg store::reissue_do_supersedes_burns_and_copies_snapshot
+toolaah-do::pg store::reissue_do_unknown_doc_is_not_found
+toolaah-do::pg store::reissue_do_version_stale_writes_nothing
+toolaah-do::pg store::sql_injection_text_round_trips_as_data
+toolaah-do::pg store::trade_terms_none_for_unknown_or_void
+toolaah-do::pg store::trade_terms_reads_rates_formula_and_tax
+exit_code: 0
+
+$ cargo nextest run -p toolaah-do --features postgres --lib
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+    Blocking waiting for file lock on package cache
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.73s
+────────────
+ Nextest run ID 1b891ada-3c18-44e4-861d-8d5fbfcaef22 with nextest profile: default
+    Starting 10 tests across 1 binary
+        PASS [   0.022s] ( 1/10) toolaah-do do_number::tests::edit_at_max_revision_is_series_conflict_and_writes_nothing
+        PASS [   0.024s] ( 2/10) toolaah-do pg::error::tests::lock_timeout_is_busy
+        PASS [   0.031s] ( 3/10) toolaah-do pg::error::tests::pool_timeout_is_busy
+        PASS [   0.032s] ( 4/10) toolaah-do pg::series::tests::numbers_map_to_n_and_rev
+        PASS [   0.034s] ( 5/10) toolaah-do pg::series::tests::fy_starts_in_april
+        PASS [   0.033s] ( 6/10) toolaah-do pg::error::tests::serialization_and_deadlock_are_retry_exhausted
+        PASS [   0.035s] ( 7/10) toolaah-do pg::error::tests::do_number_unique_is_series_conflict
+        PASS [   0.043s] ( 8/10) toolaah-do pg::error::tests::doc_vault_fkey_is_not_found
+        PASS [   0.045s] ( 9/10) toolaah-do do_number::tests::next_suffix_skips_past_the_highest_listed_revision
+        PASS [   0.050s] (10/10) toolaah-do pg::error::tests::unknown_sqlstate_is_internal
+────────────
+     Summary [   0.051s] 10 tests run: 10 passed, 0 skipped
+exit_code: 0
+
+$ cargo build -p toolaah-do
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.21s
+exit_code: 0
+
+$ cargo clippy -p toolaah-do -- -D warnings
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.38s
+exit_code: 0
+
+$ cargo nextest run -p toolaah-do
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.34s
+────────────
+ Nextest run ID 0d2ec8f5-d5b5-422b-9b78-386c39c3d08d with nextest profile: default
+    Starting 33 tests across 7 binaries
+        PASS [   0.020s] ( 1/33) toolaah-do::approve port::approve_implements_port_against_mock
+        PASS [   0.023s] ( 2/33) toolaah-do do_number::tests::next_suffix_skips_past_the_highest_listed_revision
+        PASS [   0.025s] ( 3/33) toolaah-do do_number::tests::edit_at_max_revision_is_series_conflict_and_writes_nothing
+        PASS [   0.025s] ( 4/33) toolaah-do::checks checks::at_fr_89_a
+        PASS [   0.025s] ( 5/33) toolaah-do::approve any_member::approve_any_member_two_numbers
+        PASS [   0.026s] ( 6/33) toolaah-do::approve ask_errors::approve_ask_errors_typed_zero_writes
+        PASS [   0.030s] ( 7/33) toolaah-do::do_number at_fr_99_a
+        PASS [   0.030s] ( 8/33) toolaah-do::checks checks::at_fr_90_a
+        PASS [   0.034s] ( 9/33) toolaah-do::approve twice::approve_twice_returns_stored_ref_no_second_write
+        PASS [   0.037s] (10/33) toolaah-do::approve errors::approve_errors_typed_zero_writes
+        PASS [   0.024s] (11/33) toolaah-do::do_number two_bases_get_independent_suffixes
+        PASS [   0.018s] (12/33) toolaah-do::approve at_fr_5_a::approve_at_fr_5_a_ask_then_any_member_approves_sender_audited
+        PASS [   0.028s] (13/33) toolaah-do::future_pack at_fr_124_a_future_no_packing_list
+        PASS [   0.053s] (14/33) toolaah-do::do_number do_edit_78_to_78_R1_to_78_R2_base_not_reused
+        PASS [   0.056s] (15/33) toolaah-do::checks checks::checks_errors_typed_zero_writes
+        PASS [   0.038s] (16/33) toolaah-do::future_pack at_fr_124_a_hold_no_packing_list
+        PASS [   0.032s] (17/33) toolaah-do::checks checks::checks_implements_port_against_mock
+        PASS [   0.043s] (18/33) toolaah-do::do_number errors_display_the_number
+        PASS [   0.066s] (19/33) toolaah-do::checks checks::checks_order_is_fixed
+        PASS [   0.044s] (20/33) toolaah-do::do_number issue_refuses_any_listed_base
+        PASS [   0.035s] (21/33) toolaah-do::future_pack due_missing_packing_list_reported
+        PASS [   0.049s] (22/33) toolaah-do::do_number edit_unlisted_is_not_issued_and_writes_nothing
+        PASS [   0.044s] (23/33) toolaah-do::future_pack due_emits_packing_list
+        PASS [   0.044s] (24/33) toolaah-do::future_pack at_fr_124_c_future_zero_pack
+        PASS [   0.025s] (25/33) toolaah-do::issue at_fr_25::issue_at_fr_25_a_delivery_needs_do
+        PASS [   0.031s] (26/33) toolaah-do::checks checks::at_fr_91_a
+        PASS [   0.042s] (27/33) toolaah-do::future_pack not_due_omission_not_missing
+        PASS [   0.017s] (28/33) toolaah-do::issue port::issue_implements_port_against_mock
+        PASS [   0.019s] (29/33) toolaah-do::issue snapshot::issue_snapshot_escapes_strings
+        PASS [   0.027s] (30/33) toolaah-do::issue errors::issue_errors_typed_zero_writes
+        PASS [   0.040s] (31/33) toolaah-do::issue at_fr_100::issue_at_fr_100_a_number_from_invoice_and_format
+        PASS [   0.043s] (32/33) toolaah-do::issue at_fr_94::issue_at_fr_94_a_config_change_doc_same
+        PASS [   0.051s] (33/33) toolaah-do::issue at_fr_99::issue_at_fr_99_a_edit_burns_suffix
+────────────
+     Summary [   0.107s] 33 tests run: 33 passed, 0 skipped
+exit_code: 0
+
+$ grep -rniE "format!\(|raw_sql|AssertSqlSafe" crates/toolaah-do/src/pg/
+crates/toolaah-do/src/pg/series.rs:44:    format!(
+
+$ grep -rn "FOR UPDATE" crates/toolaah-do/src/pg/
+crates/toolaah-do/src/pg/approve.rs:59:                 FROM doc WHERE id = $1 FOR UPDATE",
+crates/toolaah-do/src/pg/approve.rs:79:                 FROM doc_version WHERE doc_id = $1 AND ver = $2 FOR UPDATE",
+crates/toolaah-do/src/pg/series.rs:90:        "SELECT id FROM series WHERE issuer_id = $1 AND kind = 'DO' AND fy = $2 FOR UPDATE",
+crates/toolaah-do/src/pg/mod.rs:33://! - `reissue_do`: lock `doc` `FOR UPDATE`, lock the current `doc_version` `FOR UPDATE`, mark it
+crates/toolaah-do/src/pg/mod.rs:36://! - `PgApproveStore` runs in the caller's `Tx` only: `doc` `FOR UPDATE`, then the current
+crates/toolaah-do/src/pg/mod.rs:37://!   `doc_version` `FOR UPDATE`, then the two updates. It never begins, commits or rolls back.
+crates/toolaah-do/src/pg/mod.rs:46://! lock it with `SELECT … FOR UPDATE`; reads only select it. DO numbers live in `do_number (n, rev)`;
+crates/toolaah-do/src/pg/store.rs:236:            "SELECT version, current_ver FROM doc WHERE id = $1 AND kind = 'DO' FOR UPDATE",
+crates/toolaah-do/src/pg/store.rs:252:            "SELECT id, state FROM doc_version WHERE doc_id = $1 AND ver = $2 FOR UPDATE",
+crates/toolaah-do/src/pg/store.rs:313:        // `doc` is already locked FOR UPDATE above; this takes no new lock.
+
+$ git diff --name-only origin/main...HEAD
+crates/toolaah-do/src/pg/approve.rs
+crates/toolaah-do/src/pg/error.rs
+crates/toolaah-do/src/pg/facts.rs
+crates/toolaah-do/src/pg/mod.rs
+crates/toolaah-do/src/pg/series.rs
+crates/toolaah-do/src/pg/service.rs
+crates/toolaah-do/src/pg/store.rs
+crates/toolaah-do/tests/pg/adapters.rs
+crates/toolaah-do/tests/pg/approve.rs
+crates/toolaah-do/tests/pg/facts.rs
+crates/toolaah-do/tests/pg/harness.rs
+crates/toolaah-do/tests/pg/main.rs
+crates/toolaah-do/tests/pg/service.rs
+crates/toolaah-do/tests/pg/store.rs
+evidence/U2.00f/defects.md
+evidence/U2.00f/red.log

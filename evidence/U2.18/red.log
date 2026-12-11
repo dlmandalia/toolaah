@@ -1,0 +1,42 @@
+date: 2026-12-04T14:39:10Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 (WSL2)
+red run: tests written first; non-test fn bodies (run, report, nearest_rank, rss_gates, nfr1_gate, ui_save_gate, path_line, parse_rss_bytes, read_cgroup_bytes, parse_vm_hwm, tool_peak_gate, run_load) stubbed with todo!()
+
+$ cargo test -p toolaah-metrics --bin bench_rss  (warnings elided)
+     Running unittests src/bin/bench_rss.rs (/home/dipen/.cargo-target/157/debug/build/toolaah-metrics/2f3fbf211f64b593/out/bench_rss-2f3fbf211f64b593)
+running 6 tests
+test tests::at_nfr_1_a ... FAILED
+test tests::at_nfr_19_a ... FAILED
+test tests::at_nfr_2_a ... FAILED
+test tests::cli_help_and_bad_flags ... FAILED
+test tests::rss_latency_bench_common_tooling_smoke ... FAILED
+test tests::rss_latency_bench_common_tooling_smoke_unreachable ... FAILED
+failures:
+---- tests::at_nfr_1_a stdout ----
+thread 'tests::at_nfr_1_a' (539896) panicked at crates/toolaah-metrics/src/bin/bench_rss.rs:597:5:
+not yet implemented: U2.18 red
+---- tests::at_nfr_19_a stdout ----
+thread 'tests::at_nfr_19_a' (539895) panicked at crates/toolaah-metrics/src/bin/bench_rss.rs:593:5:
+not yet implemented: U2.18 red
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+---- tests::at_nfr_2_a stdout ----
+thread 'tests::at_nfr_2_a' (539897) panicked at crates/toolaah-metrics/src/bin/bench_rss.rs:533:5:
+not yet implemented: U2.18 red
+---- tests::cli_help_and_bad_flags stdout ----
+thread 'tests::cli_help_and_bad_flags' (539898) panicked at crates/toolaah-metrics/src/bin/bench_rss.rs:620:5:
+not yet implemented: U2.18 red
+---- tests::rss_latency_bench_common_tooling_smoke stdout ----
+thread 'tests::rss_latency_bench_common_tooling_smoke' (539899) panicked at crates/toolaah-metrics/src/bin/bench_rss.rs:620:5:
+not yet implemented: U2.18 red
+---- tests::rss_latency_bench_common_tooling_smoke_unreachable stdout ----
+thread 'tests::rss_latency_bench_common_tooling_smoke_unreachable' (539901) panicked at crates/toolaah-metrics/src/bin/bench_rss.rs:620:5:
+not yet implemented: U2.18 red
+failures:
+    tests::at_nfr_19_a
+    tests::at_nfr_1_a
+    tests::at_nfr_2_a
+    tests::cli_help_and_bad_flags
+    tests::rss_latency_bench_common_tooling_smoke
+    tests::rss_latency_bench_common_tooling_smoke_unreachable
+test result: FAILED. 0 passed; 6 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+error: test failed, to rerun pass `-p toolaah-metrics --bin bench_rss`

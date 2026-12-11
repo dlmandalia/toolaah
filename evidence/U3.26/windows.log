@@ -1,0 +1,407 @@
+date: 2026-12-04T10:40:00Z
+os: Microsoft Windows NT 10.0.26300.0 / Microsoft Windows 11 Home Single Language
+shell: Windows PowerShell 5.1.26100.10068
+
+PS> where.exe cargo
+INFO: Could not find files for the given pattern(s).
+exit=1
+
+WINDOWS-GAP: no Rust toolchain on Windows host
+(native cargo cannot run; the Requirement 18 commands run in WSL2 launched from PowerShell, as in evidence/U2.44/windows.log)
+
+PS> wsl.exe -e bash -lc "CARGO_TARGET_DIR=/home/dipen/.cargo-target/225 /tmp/192-evidence.sh /home/dipen/toolaah-wt/192-u3-26-m21-gate 'WSL2 from Windows PowerShell'"
+date: 2026-12-04T10:40:06Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 (WSL2 from Windows PowerShell)
+commit: ea51024 (branch factory/192-u3-26-m21-gate)
+
+$ cargo check --workspace --locked
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+warning: unused dependency `tokio`
+  --> crates/toolaah-alloc/Cargo.toml:12:1
+   |
+12 | tokio = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `tokio`
+warning: `toolaah-alloc` (manifest) generated 1 warning
+warning: unused dependency `toolaah-alloc`
+  --> crates/toolaah-core-bin/Cargo.toml:30:1
+   |
+30 | toolaah-alloc = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `toolaah-alloc`
+warning: unused dependency `toolaah-delivery`
+  --> crates/toolaah-core-bin/Cargo.toml:36:1
+   |
+36 | toolaah-delivery = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-delivery`
+warning: unused dependency `toolaah-do`
+  --> crates/toolaah-core-bin/Cargo.toml:32:1
+   |
+32 | toolaah-do = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-do`
+warning: unused dependency `toolaah-docs`
+  --> crates/toolaah-core-bin/Cargo.toml:33:1
+   |
+33 | toolaah-docs = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-docs`
+warning: unused dependency `toolaah-excess`
+  --> crates/toolaah-core-bin/Cargo.toml:31:1
+   |
+31 | toolaah-excess = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-excess`
+warning: unused dependency `toolaah-outbox`
+  --> crates/toolaah-core-bin/Cargo.toml:23:1
+   |
+23 | toolaah-outbox = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-outbox`
+warning: unused dependency `toolaah-pricing`
+  --> crates/toolaah-core-bin/Cargo.toml:26:1
+   |
+26 | toolaah-pricing = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-pricing`
+warning: unused dependency `toolaah-render`
+  --> crates/toolaah-core-bin/Cargo.toml:34:1
+   |
+34 | toolaah-render = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-render`
+warning: unused dependency `toolaah-stock`
+  --> crates/toolaah-core-bin/Cargo.toml:28:1
+   |
+28 | toolaah-stock = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-stock`
+warning: unused dependency `toolaah-trade`
+  --> crates/toolaah-core-bin/Cargo.toml:24:1
+   |
+24 | toolaah-trade = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-trade`
+warning: unused dependency `toolaah-vault`
+  --> crates/toolaah-core-bin/Cargo.toml:35:1
+   |
+35 | toolaah-vault = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-vault`
+warning: `toolaah-core-bin` (manifest) generated 11 warnings
+warning: unused dependency `arrayvec`
+  --> crates/toolaah-excess/Cargo.toml:11:1
+   |
+11 | arrayvec = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `arrayvec`
+warning: `toolaah-excess` (manifest) generated 1 warning
+warning: unused dependency `tokio`
+  --> crates/toolaah-idem/Cargo.toml:12:1
+   |
+12 | tokio = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `tokio`
+warning: `toolaah-idem` (manifest) generated 1 warning
+warning: unused dependency `arrayvec`
+  --> crates/toolaah-pricing/Cargo.toml:10:1
+   |
+10 | arrayvec = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `arrayvec`
+warning: `toolaah-pricing` (manifest) generated 1 warning
+warning: unused dependency `bumpalo`
+  --> crates/toolaah-trade/Cargo.toml:11:1
+   |
+11 | bumpalo = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `bumpalo`
+warning: `toolaah-trade` (manifest) generated 1 warning
+warning: unused dependency `arrayvec`
+  --> crates/toolaah-wa-parse/Cargo.toml:10:1
+   |
+10 | arrayvec = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `arrayvec`
+warning: unused dependency `bumpalo`
+  --> crates/toolaah-wa-parse/Cargo.toml:11:1
+   |
+11 | bumpalo = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `bumpalo`
+warning: `toolaah-wa-parse` (manifest) generated 2 warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.51s
+exit=0
+
+$ cargo test -p toolaah-outbox --test gate_races --locked
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.18s
+     Running tests/gate_races/main.rs (/home/dipen/.cargo-target/225/debug/build/toolaah-outbox/263507c5cf3ca1e3/out/gate_races-263507c5cf3ca1e3)
+
+running 15 tests
+test g16::g16_skew_slow_poll_no_send_past_lease ... ok
+test at_fr_135::at_fr_135_a ... ok
+test matrix::close_vs_handoff ... ok
+test at_fr_135::at_fr_135_b ... ok
+test matrix::gate_read_error_stays_new ... ok
+test matrix::held_on_commit_nothing_handed ... ok
+test matrix::lease_expiry_rechecks_new_gate_version ... ok
+test matrix::smtp_do_pack_gate_closed_held ... ok
+test matrix::switch_off_mid_fan_out ... ok
+test c_v14::c_v14_shared_number_one_party_off_held ... ok
+test no_bulk::gate_open_no_bulk_release ... ok
+test matrix::quorum_lost_at_begin_nothing_handed ... ok
+test matrix::party_dm_reply_gated ... ok
+test matrix::restart_after_close_no_local_replay ... ok
+test g17::g17_cas_one_winner_at_trading_day_end ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+exit=0
+
+$ cargo test --manifest-path ops/model-check-outbound/Cargo.toml --locked
+    Finished `test` profile [optimized + debuginfo] target(s) in 0.07s
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/225/debug/build/model-check-outbound/41bca5fd4d3587ac/out/model_check_outbound-41bca5fd4d3587ac)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (/home/dipen/.cargo-target/225/debug/build/model-check-outbound/e27d45d5e32dccfb/out/model_check_outbound-e27d45d5e32dccfb)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/variants.rs (/home/dipen/.cargo-target/225/debug/build/model-check-outbound/3f1d210bc04948fd/out/variants-3f1d210bc04948fd)
+
+running 9 tests
+test broken_mislabeled_dest_class_fails ... ok
+test broken_kind_class_fails ... ok
+test broken_outbox_then_claim_fails ... ok
+test broken_unknown_class_allowed_fails ... ok
+test broken_local_replay_fails ... ok
+test broken_cached_gate_read_fails ... ok
+test broken_send_past_lease_fails ... ok
+test broken_auto_release_on_open_fails ... ok
+test correct_model_passes ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 27.91s
+
+   Doc-tests model_check_outbound
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+exit=0
+
+$ cargo run -q --manifest-path ops/model-check-outbound/Cargo.toml --locked -- correct
+== correct : PASS (unique states 5339560)
+  P1 no send handed after a close or switch-OFF commit: holds
+  P2 no send of a held row without a UI release: holds
+  P3 no send at or after claim_until: holds
+  P4 unknown class never handed: holds
+  P5 gated send read gate OPEN and all switches ON in its handoff txn: holds
+  P6 no lock-order deadlock between worker and save txn (N1): holds
+  P7 one exit from HELD_GATED per hold (G17 CAS): holds
+  P8 one send per handoff (no local replay): holds
+exit=0
+
+$ cargo run -q --manifest-path ops/model-check-outbound/Cargo.toml --locked -- cached-gate-read
+== cached-gate-read : FAIL (unique states 9775)
+  P1 no send handed after a close or switch-OFF commit: VIOLATED, counterexample:
+     1. Begin(0)
+     2. GateClose
+     3. LockClaim
+     4. LockOutbox
+     5. Decide
+     6. Send(0)
+  P2 no send of a held row without a UI release: no counterexample found
+  P3 no send at or after claim_until: no counterexample found
+  P4 unknown class never handed: no counterexample found
+  P5 gated send read gate OPEN and all switches ON in its handoff txn: VIOLATED, counterexample:
+     1. Begin(0)
+     2. GateClose
+     3. LockClaim
+     4. LockOutbox
+     5. Decide
+     6. Send(0)
+  P6 no lock-order deadlock between worker and save txn (N1): no counterexample found
+  P7 one exit from HELD_GATED per hold (G17 CAS): no counterexample found
+  P8 one send per handoff (no local replay): no counterexample found
+exit=1
+
+$ cargo run -q --manifest-path ops/model-check-outbound/Cargo.toml --locked -- kind-class
+== kind-class : FAIL (unique states 3432)
+  P1 no send handed after a close or switch-OFF commit: no counterexample found
+  P2 no send of a held row without a UI release: no counterexample found
+  P3 no send at or after claim_until: no counterexample found
+  P4 unknown class never handed: no counterexample found
+  P5 gated send read gate OPEN and all switches ON in its handoff txn: VIOLATED, counterexample:
+     1. Begin(0)
+     2. LockClaim
+     3. LockOutbox
+     4. Decide
+     5. Send(0)
+  P6 no lock-order deadlock between worker and save txn (N1): no counterexample found
+  P7 one exit from HELD_GATED per hold (G17 CAS): no counterexample found
+  P8 one send per handoff (no local replay): no counterexample found
+exit=1
+
+$ cargo run -q --manifest-path ops/model-check-outbound/Cargo.toml --locked -- local-replay
+== local-replay : FAIL (unique states 9733)
+  P1 no send handed after a close or switch-OFF commit: no counterexample found
+  P2 no send of a held row without a UI release: no counterexample found
+  P3 no send at or after claim_until: no counterexample found
+  P4 unknown class never handed: no counterexample found
+  P5 gated send read gate OPEN and all switches ON in its handoff txn: no counterexample found
+  P6 no lock-order deadlock between worker and save txn (N1): no counterexample found
+  P7 one exit from HELD_GATED per hold (G17 CAS): no counterexample found
+  P8 one send per handoff (no local replay): VIOLATED, counterexample:
+     1. Begin(2)
+     2. LockOutbox
+     3. Decide
+     4. Send(0)
+     5. BridgeRestart
+     6. Send(0)
+exit=1
+
+$ cargo run -q --manifest-path ops/model-check-outbound/Cargo.toml --locked -- unknown-class-allowed
+== unknown-class-allowed : FAIL (unique states 3655)
+  P1 no send handed after a close or switch-OFF commit: no counterexample found
+  P2 no send of a held row without a UI release: no counterexample found
+  P3 no send at or after claim_until: no counterexample found
+  P4 unknown class never handed: VIOLATED, counterexample:
+     1. SwitchOff(1)
+     2. Begin(1)
+     3. LockOutbox
+     4. Commit3006
+     5. SaveLockClaim
+  P5 gated send read gate OPEN and all switches ON in its handoff txn: no counterexample found
+  P6 no lock-order deadlock between worker and save txn (N1): no counterexample found
+  P7 one exit from HELD_GATED per hold (G17 CAS): no counterexample found
+  P8 one send per handoff (no local replay): no counterexample found
+exit=1
+
+$ cargo run -q --manifest-path ops/model-check-outbound/Cargo.toml --locked -- send-past-lease
+== send-past-lease : FAIL (unique states 15780)
+  P1 no send handed after a close or switch-OFF commit: no counterexample found
+  P2 no send of a held row without a UI release: no counterexample found
+  P3 no send at or after claim_until: VIOLATED, counterexample:
+     1. Begin(2)
+     2. LockOutbox
+     3. Decide
+     4. Tick
+     5. Tick
+     6. Tick
+     7. Send(0)
+  P4 unknown class never handed: no counterexample found
+  P5 gated send read gate OPEN and all switches ON in its handoff txn: no counterexample found
+  P6 no lock-order deadlock between worker and save txn (N1): no counterexample found
+  P7 one exit from HELD_GATED per hold (G17 CAS): no counterexample found
+  P8 one send per handoff (no local replay): no counterexample found
+exit=1
+
+$ cargo run -q --manifest-path ops/model-check-outbound/Cargo.toml --locked -- outbox-then-claim
+== outbox-then-claim : FAIL (unique states 3453)
+  P1 no send handed after a close or switch-OFF commit: no counterexample found
+  P2 no send of a held row without a UI release: no counterexample found
+  P3 no send at or after claim_until: no counterexample found
+  P4 unknown class never handed: no counterexample found
+  P5 gated send read gate OPEN and all switches ON in its handoff txn: no counterexample found
+  P6 no lock-order deadlock between worker and save txn (N1): VIOLATED, counterexample:
+     1. Begin(0)
+     2. CoreCrash
+     3. Begin(0)
+     4. LockOutbox
+     5. SaveLockClaim
+  P7 one exit from HELD_GATED per hold (G17 CAS): no counterexample found
+  P8 one send per handoff (no local replay): no counterexample found
+exit=1
+
+$ cargo run -q --manifest-path ops/model-check-outbound/Cargo.toml --locked -- auto-release-on-open
+== auto-release-on-open : FAIL (unique states 97996)
+  P1 no send handed after a close or switch-OFF commit: no counterexample found
+  P2 no send of a held row without a UI release: VIOLATED, counterexample:
+     1. GateClose
+     2. AllowlistRemove
+     3. Begin(2)
+     4. LockOutbox
+     5. Decide
+     6. GateOpen
+     7. Begin(2)
+     8. LockOutbox
+     9. Decide
+    10. Send(0)
+  P3 no send at or after claim_until: no counterexample found
+  P4 unknown class never handed: no counterexample found
+  P5 gated send read gate OPEN and all switches ON in its handoff txn: no counterexample found
+  P6 no lock-order deadlock between worker and save txn (N1): no counterexample found
+  P7 one exit from HELD_GATED per hold (G17 CAS): no counterexample found
+  P8 one send per handoff (no local replay): no counterexample found
+exit=1
+
+$ cargo run -q --manifest-path ops/model-check-outbound/Cargo.toml --locked -- mislabeled-dest-class
+== mislabeled-dest-class : FAIL (unique states 3432)
+  P1 no send handed after a close or switch-OFF commit: no counterexample found
+  P2 no send of a held row without a UI release: no counterexample found
+  P3 no send at or after claim_until: no counterexample found
+  P4 unknown class never handed: no counterexample found
+  P5 gated send read gate OPEN and all switches ON in its handoff txn: VIOLATED, counterexample:
+     1. Begin(0)
+     2. LockClaim
+     3. LockOutbox
+     4. Decide
+     5. Send(0)
+  P6 no lock-order deadlock between worker and save txn (N1): no counterexample found
+  P7 one exit from HELD_GATED per hold (G17 CAS): no counterexample found
+  P8 one send per handoff (no local replay): no counterexample found
+exit=1
+
+$ cargo metadata --format-version 1 --no-deps | grep -c model-check-outbound
+0
+
+exit=0

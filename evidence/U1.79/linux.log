@@ -1,0 +1,58 @@
+date: 2026-11-28T11:38:06Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 (Ubuntu 24.04.4 LTS)
+shell: bash 5.2.21(1)-release
+tools: cargo 1.100.0 (3acc79c0c 2026-11-05), cargo-nextest 0.9.152 (26ebeda79 2026-11-13)
+
+# Golden key (acceptance 5), computed outside Rust
+$ printf 'wa_intent\nv1\n{"a":"x","b":[2,{"c":0,"d":1}]}' | sha256sum
+678e408958d2989f670c76ac794d315db7cb04b1342421acb70dcba81b4d5d8e  -
+
+# Fixture keys under toolaah-ai-adapter/tests/mock/fixtures/wa_intent/
+$ printf 'wa_intent\nv1\n{"case":"ok"}' | sha256sum
+e78dedc9f5a57970c66e8518363db6400ea4f27996d90d0f37acac604398289f  -
+$ printf 'wa_intent\nv1\n{"case":"timeout"}' | sha256sum
+d2e97b1f10c6194ec094019d2f531a9d279b1bb5c9acea1a49c159c6c7314ac0  -
+$ printf 'wa_intent\nv1\n{"case":"limit"}' | sha256sum
+13c10dca92480f847760cf5303767fd798f6a7510fddb2ca5c360a065be2d5e4  -
+$ printf 'wa_intent\nv1\n{"case":"error"}' | sha256sum
+2c4276364f7a9fe2670d6e35eb26926b163eb147843c06a5ffb1522594039d18  -
+$ printf 'wa_intent\nv1\n{"case":"invalid"}' | sha256sum
+6663af8d30f3ac8862f5609f018f2e3f6f58cb5b54a41835616328e9a6a53c58  -
+$ printf 'wa_intent\nv1\n{"case":"not_json"}' | sha256sum
+8d37e98a05fcfac851316ba2f2cf176a451afe561f372169d844afd725836c7e  -
+$ printf 'wa_intent\nv1\n{"case":"unknown_field"}' | sha256sum
+7e6574515d5c6e09b11b5f953911215e0ca11e9c384e90af91782bf457eb1341  -
+$ printf 'wa_intent\nv1\n{"case":"ok_no_json"}' | sha256sum
+89764b6fa9927821b3072e3decfa74eb55b920517646e1cf1065e8e85a00b988  -
+$ printf 'wa_intent\nv1\n{"case":"delay"}' | sha256sum
+9d265f3e238b26756c627335a22781dbe41ad1c12fb020d7981d3556c82f13c6  -
+
+# RED: tests/mock only (src/mock/mod.rs = U0.9 stub), before the code
+$ cd /mnt/c/toolaah-wt/091-u1-79-m29-adapter
+$ cargo nextest run -p toolaah-ai-adapter --locked -E 'test(/mock/)'
+error[E0432]: unresolved imports `toolaah_ai_adapter::mock::MODEL`, `toolaah_ai_adapter::mock::MockError`, `toolaah_ai_adapter::mock::MockProvider`, `toolaah_ai_adapter::mock::PROVIDER_NAME`, `toolaah_ai_adapter::mock::StepFailure`, `toolaah_ai_adapter::mock::StepProvider`, `toolaah_ai_adapter::mock::StepReply`, `toolaah_ai_adapter::mock::StepResult`, `toolaah_ai_adapter::mock::check_chain_role`, `toolaah_ai_adapter::mock::fixture_key`
+error: could not compile `toolaah-ai-adapter` (test "mock") due to 1 previous error
+error: command `/home/dipen/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo '--color=auto' test --no-run '--message-format=json-render-diagnostics' '--package=toolaah-ai-adapter' --locked` exited with code 101
+exit=101
+
+# GREEN: round 2, after merging origin/main 7b4b74c (CR-002 wiring) and the provider
+date: 2026-11-28T12:18:23Z  HEAD 43cf72f
+$ cd /mnt/c/toolaah-wt/091-u1-79-m29-adapter
+$ cargo nextest run -p toolaah-ai-adapter --locked -E 'test(/mock/)'
+    Starting 13 tests across 7 binaries (17 tests skipped)
+        PASS [   0.021s] ( 1/13) toolaah-ai-adapter::mock mock::at_fr_13_a
+        PASS [   0.020s] ( 2/13) toolaah-ai-adapter::mock mock::mock_forced_names
+        PASS [   0.023s] ( 3/13) toolaah-ai-adapter::mock mock::mock_role_gate
+        PASS [   0.024s] ( 4/13) toolaah-ai-adapter::mock mock::mock_path_safety
+        PASS [   0.036s] ( 5/13) toolaah-ai-adapter::mock mock::mock_golden_key
+        PASS [   0.059s] ( 6/13) toolaah-ai-adapter::openai openai::openai_implements_port_against_mock
+        PASS [   0.074s] ( 7/13) toolaah-ai-adapter::mock mock::mock_fake_clock_delay
+        PASS [   0.115s] ( 8/13) toolaah-ai-adapter::mock mock::mock_fail_closed
+        PASS [   0.251s] ( 9/13) toolaah-ai-adapter::job_b prompts_job_b::job_b_implements_port_against_mock
+        PASS [   0.259s] (10/13) toolaah-ai-adapter::job_c prompts_job_c::job_c_implements_port_against_mock
+        PASS [   0.265s] (11/13) toolaah-ai-adapter::mock mock::mock_implements_port_against_mock
+        PASS [   0.332s] (12/13) toolaah-ai-adapter::job_a prompts_job_a::job_a_implements_port_against_mock
+        PASS [   0.363s] (13/13) toolaah-ai-adapter::mock mock::mock_errors_typed_zero_writes
+     Summary [   0.368s] 13 tests run: 13 passed, 17 skipped
+exit=0
+(the filter also matches the sibling *_implements_port_against_mock tests; all 8 tests in the `mock` target pass)

@@ -1,0 +1,20 @@
+# U2.00z red run: new and changed tests against the unchanged src (src changes stashed)
+date: 2026-12-06T02:31:23Z
+checkout: 3349ee6 + tests only
+$ cargo test -p toolaah-core-bin --features postgres --test holding_pg --test pg_boot --test wire_trades --no-run
+error[E0432]: unresolved import `toolaah_core_bin::workers::holding::PgHoldingStore`
+  --> crates/toolaah-core-bin/tests/holding_pg.rs:17:48
+error[E0560]: struct `Connected` has no field named `pg`
+   --> crates/toolaah-core-bin/tests/common/mod.rs:103:17
+error[E0609]: no field `pg` on type `AppState`
+   --> crates/toolaah-core-bin/tests/pg_boot.rs:162:23
+error[E0609]: no field `pg` on type `AppState`
+   --> crates/toolaah-core-bin/tests/pg_boot.rs:178:23
+error[E0560]: struct `toolaah_core_bin::app::Connected` has no field named `pg`
+   --> crates/toolaah-core-bin/tests/common/mod.rs:103:17
+error[E0560]: struct `Deps` has no field named `pg`
+  --> crates/toolaah-core-bin/tests/wire_trades.rs:36:9
+error: could not compile `toolaah-core-bin` (test "pg_boot") due to 3 previous errors
+error: could not compile `toolaah-core-bin` (test "holding_pg") due to 2 previous errors
+error: could not compile `toolaah-core-bin` (test "wire_trades") due to 2 previous errors
+exit: 101

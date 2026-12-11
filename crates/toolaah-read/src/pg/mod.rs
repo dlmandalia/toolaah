@@ -1,0 +1,25 @@
+#![cfg(feature = "postgres")]
+#![deny(
+    clippy::unwrap_used,
+    clippy::expect_used,
+    clippy::panic,
+    clippy::float_arithmetic
+)]
+//! CR-056 M26 Postgres adapter for the pending-delivery report seam (`pending_delivery::store`;
+//! 04-lld/10-delta-v053-data.md v0.5 §5; contracts/sql/0003, 0202, 0216, 0217). CR-062 adds the
+//! `netted` column (04-lld/12-delta-v061-api.md §7).
+//!
+//! `PgReportStore` owns a `PgPool`; `begin` opens one transaction from `pool.begin()`, then runs
+//! `BEGIN_SQL` (READ ONLY, REPEATABLE READ) and `STATEMENT_TIMEOUT_SQL` (2 s) on it. `PgReportTx`
+//! runs the report statement and the two actor reads on that transaction and has no write method.
+//! Dropping it without `commit` rolls back (sqlx `Transaction` drop). SQLSTATE 57014 is
+//! `StoreError::StatementTimeout`; any other failure is `INTERNAL` "database error" with no DB
+//! message, SQL text or bound value. Every statement is a static string with bound values.
+// `toolaah_ports::Error` is >= 256 bytes by design (04-lld/00-error-codes §1), so result_large_err
+// fires on every fn returning it; allowed here as in src/pending_delivery/mod.rs.
+#![allow(clippy::result_large_err)]
+
+mod error;
+mod report;
+
+pub use report::{PgReportStore, PgReportTx};

@@ -1,0 +1,58 @@
+RED: tests written first; src/premium/mod.rs is still the U0.9 one-line stub
+date: 2026-11-27T20:08:51Z
+uname -a: Linux prediator 6.6.87.2-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Thu Jun  5 18:30:46 UTC 2025 x86_64 x86_64 x86_64 GNU/Linux
+cargo --version: cargo 1.100.0 (3acc79c0c 2026-11-05)
+cargo nextest --version: cargo-nextest 0.9.152 (26ebeda79 2026-11-13)
+
+(cargo 'Compiling'/'Checking' progress lines are omitted in this log)
+# RED
+$ cargo nextest run -p toolaah-trade -E 'test(/premium/)'
+error[E0432]: unresolved imports `toolaah_trade::premium::PremiumState`, `toolaah_trade::premium::check_version`, `toolaah_trade::premium::complete_premium`, `toolaah_trade::premium::edit_checked`, `toolaah_trade::premium::premium_state`
+  --> crates/toolaah-trade/tests/premium/main.rs:13:5
+   |
+13 |     PremiumState, check_version, complete_premium, edit_checked, premium_state,
+   |     ^^^^^^^^^^^^  ^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^  ^^^^^^^^^^^^^ no `premium_state` in `premium`
+   |     |             |              |                 |
+   |     |             |              |                 no `edit_checked` in `premium`
+   |     |             |              no `complete_premium` in `premium`
+   |     |             no `check_version` in `premium`
+   |     no `PremiumState` in `premium`
+
+For more information about this error, try `rustc --explain E0432`.
+error: could not compile `toolaah-trade` (test "premium") due to 1 previous error
+warning: unused dependency `bumpalo`
+  --> crates/toolaah-trade/Cargo.toml:10:1
+   |
+10 | bumpalo = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `bumpalo`
+warning: `toolaah-trade` (manifest) generated 1 warning
+error: command `/home/dipen/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo '--color=auto' test --no-run '--message-format=json-render-diagnostics' '--package=toolaah-trade'` exited with code 101
+exit=101
+
+$ cargo clippy -p toolaah-trade --all-targets -- -D warnings
+error[E0432]: unresolved imports `toolaah_trade::premium::PremiumState`, `toolaah_trade::premium::check_version`, `toolaah_trade::premium::complete_premium`, `toolaah_trade::premium::edit_checked`, `toolaah_trade::premium::premium_state`
+  --> crates/toolaah-trade/tests/premium/main.rs:13:5
+   |
+13 |     PremiumState, check_version, complete_premium, edit_checked, premium_state,
+   |     ^^^^^^^^^^^^  ^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^  ^^^^^^^^^^^^^ no `premium_state` in `premium`
+   |     |             |              |                 |
+   |     |             |              |                 no `edit_checked` in `premium`
+   |     |             |              no `complete_premium` in `premium`
+   |     |             no `check_version` in `premium`
+   |     no `PremiumState` in `premium`
+
+For more information about this error, try `rustc --explain E0432`.
+error: could not compile `toolaah-trade` (test "premium") due to 1 previous error
+warning: unused dependency `bumpalo`
+  --> crates/toolaah-trade/Cargo.toml:10:1
+   |
+10 | bumpalo = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `bumpalo`
+warning: `toolaah-trade` (manifest) generated 1 warning
+exit=101

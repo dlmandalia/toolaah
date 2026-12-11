@@ -1,0 +1,22 @@
+date: 2026-11-28T00:43:27Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+commit: ee76a20
+
+$ docker compose -f compose.test.yml --profile db up -d --wait
+SKIPPED: compose.test.yml is absent on this branch; U1.46 needs no database (in-memory store).
+
+$ cargo nextest run -p toolaah-outbox -E 'test(/queue/)'
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 32.60s
+────────────
+ Nextest run ID a4e6df8a-23b8-4d9b-a4ff-bdf56492f4aa with nextest profile: default
+    Starting 3 tests across 2 binaries
+        PASS [   0.023s] (1/3) toolaah-outbox::queue at_fr_11::queue_at_fr_11_a_holding_due
+        PASS [   0.026s] (2/3) toolaah-outbox::queue port::queue_implements_port_against_mock
+        PASS [   0.029s] (3/3) toolaah-outbox::queue errors::queue_errors_typed_zero_writes
+────────────
+     Summary [   0.030s] 3 tests run: 3 passed, 0 skipped
+exit=0
+
+$ cargo clippy -p toolaah-outbox --all-targets -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 15.97s
+exit=0

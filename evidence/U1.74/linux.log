@@ -1,0 +1,61 @@
+date: 2026-11-28T13:13:19Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 (Ubuntu 24.04.4 LTS, WSL2)
+cargo --version: cargo 1.100.0 (3acc79c0c 2026-11-05)
+cargo nextest --version: cargo-nextest 0.9.152 (26ebeda79 2026-11-13)
+(cargo 'Compiling'/'Checking'/'Blocking' progress lines are omitted in this log)
+
+# RED: tests/chain/{main,support}.rs written first (7eb4b79); src/chain/mod.rs was still the U0.9 one-line stub.
+# Run in a copy of this branch with the stub restored (/tmp/u174/red). nextest cannot list a target that
+# does not compile, so the RED run uses cargo test on the same target.
+$ cargo test -p toolaah-ai-adapter --locked --test chain
+error[E0432]: unresolved imports `toolaah_ai_adapter::chain::CallFailure`, `toolaah_ai_adapter::chain::CallFuture`, `toolaah_ai_adapter::chain::CallOk`, `toolaah_ai_adapter::chain::ChainProvider`, `toolaah_ai_adapter::chain::ProviderKind`
+  --> toolaah-ai-adapter/tests/chain/support.rs:17:33
+   |
+17 | use toolaah_ai_adapter::chain::{CallFailure, CallFuture, CallOk, ChainProvider, ProviderKind};
+   |                                 ^^^^^^^^^^^  ^^^^^^^^^^  ^^^^^^  ^^^^^^^^^^^^^  ^^^^^^^^^^^^ no `ProviderKind` in `chain`
+   |                                 |            |           |       |
+   |                                 |            |           |       no `ChainProvider` in `chain`
+   |                                 |            |           no `CallOk` in `chain`
+   |                                 |            no `CallFuture` in `chain`
+   |                                 no `CallFailure` in `chain`
+
+error[E0432]: unresolved imports `toolaah_ai_adapter::chain::CallFailure`, `toolaah_ai_adapter::chain::ChainAdapter`, `toolaah_ai_adapter::chain::ChainProvider`, `toolaah_ai_adapter::chain::ProviderKind`
+  --> toolaah-ai-adapter/tests/chain/main.rs:13:37
+   |
+13 |     use toolaah_ai_adapter::chain::{CallFailure, ChainAdapter, ChainProvider, ProviderKind};
+   |                                     ^^^^^^^^^^^  ^^^^^^^^^^^^  ^^^^^^^^^^^^^  ^^^^^^^^^^^^ no `ProviderKind` in `chain`
+   |                                     |            |             |
+   |                                     |            |             no `ChainProvider` in `chain`
+   |                                     |            no `ChainAdapter` in `chain`
+   |                                     no `CallFailure` in `chain`
+
+For more information about this error, try `rustc --explain E0432`.
+error: could not compile `toolaah-ai-adapter` (test "chain") due to 2 previous errors
+exit=101
+
+# GREEN: src/chain/mod.rs implemented (9bc4903), branch merged with origin/main 7b4b74c
+$ cargo nextest run -p toolaah-ai-adapter --locked -E 'test(/chain/)'
+ Nextest run ID f18a3add-323f-4271-bf9e-2a3e35bd5996 with nextest profile: default
+    Starting 8 tests across 7 binaries (21 tests skipped)
+        PASS [   0.008s] (1/8) toolaah-ai-adapter::chain chain::at_fr_120_a
+        PASS [   0.008s] (2/8) toolaah-ai-adapter::chain chain::chain_local_zero_deadline_skipped
+        PASS [   0.008s] (3/8) toolaah-ai-adapter::chain chain::chain_errors_typed_zero_writes
+        PASS [   0.008s] (4/8) toolaah-ai-adapter::chain chain::chain_exhausted
+        PASS [   0.008s] (5/8) toolaah-ai-adapter::chain chain::at_nfr_1_a
+        PASS [   0.008s] (6/8) toolaah-ai-adapter::chain chain::chain_window_carries_unused_time
+        PASS [   0.008s] (7/8) toolaah-ai-adapter::chain chain::chain_implements_port_against_mock
+        PASS [   0.008s] (8/8) toolaah-ai-adapter::chain chain::chain_skip_rule
+────────────
+     Summary [   0.009s] 8 tests run: 8 passed, 21 skipped
+exit=0
+
+$ cargo clippy -p toolaah-ai-adapter --all-targets --locked -- -D warnings
+(only the pre-existing 'unused dependency' manifest warnings print; Cargo.toml is outside owned_paths)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4m 59s
+exit=0
+
+$ grep -rnE 'unwrap\(|expect\(|panic!|todo!|unreachable!|Instant::now|SystemTime::now' toolaah-ai-adapter/src/chain/
+(no output) exit=1
+
+$ bash factory/checks.sh
+toolaah checks passed (exit=0, 146 'test result: ok' lines)

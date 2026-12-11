@@ -1,0 +1,28 @@
+date: 2026-12-04T05:52:01Z
+os: Microsoft Windows 11 Home Single Language, NT 10.0.26300.0
+shell: Windows PowerShell (powershell.exe); git: git version 2.54.0.windows.1
+cargo host: no Windows-native cargo on this host, so cargo runs in WSL2 launched from the Windows host
+  (powershell.exe -> wsl.exe -d Ubuntu) against a fresh Windows git clone of the branch with CRLF files.
+
+cargo: cargo 1.100.0 (3acc79c0c 2026-11-05) / rustc: rustc 1.100.0 (0ef1bc386 2026-11-09); CARGO_TARGET_DIR=$HOME/.toolaah-factory/tmp/154-win-target
+checkout: a387e3f in C:\Users\dipen\AppData\Local\Temp\u231-win\toolaah (Windows git clone, core.autocrlf=true, CRLF files)
+$ file crates/toolaah-stock/src/peti/mod.rs
+crates/toolaah-stock/src/peti/mod.rs: a [deny(clippy::unwrap_used, clippy::expect_used, clippy::panic)] script, Unicode text, UTF-8 text executable, with CRLF line terminators
+
+$ cargo test -p toolaah-stock --test peti --locked
+running 9 tests
+test peti::at_fr_125_e ... ok
+test peti::at_fr_125_b ... ok
+test peti::at_fr_125_c ... ok
+test peti::gc17_peti_955_960_961 ... ok
+test peti::package_qty_zero_is_validation ... ok
+test peti::recompute_after_cut_uses_new_qty ... ok
+test peti::entered_zero_is_validation ... ok
+test peti::at_fr_125_a ... ok
+test peti::at_fr_125_d ... ok
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.50s
+exit=0
+
+$ cargo check --workspace --locked
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1m 46s
+exit=0

@@ -1,0 +1,178 @@
+date: 2026-12-04T09:58:37Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 GNU/Linux / Ubuntu 24.04.4 LTS (WSL2)
+node --version: v22.23.5
+npm --version: 10.9.9
+checkout: e688810 (factory/136-u2-10-m32-ui) + uncommitted toolaah-ui/src/api/client.test.ts; client.ts and conflict.ts are still the U0.9 slot stubs (export {})
+note: run from an ext4 copy of toolaah-ui + contracts (/home/dipen/u210-mirror), as factory/checks.sh does, because vitest workers time out on /mnt/c
+
+# RED run: tests written, client.ts / conflict.ts not implemented
+$ npm --prefix toolaah-ui test -- api
+
+> toolaah-ui@0.1.0 test
+> vitest run api
+
+
+ RUN  v5.1.2 /home/dipen/u210-mirror/toolaah-ui
+
+ ❯ src/api/client.test.ts (13 tests | 13 failed) 50ms
+   ❯ AT-FR-1-a (1)
+     × sends a POST and a PATCH through the wrapped client to the server, with no Authorization 14ms
+   ❯ AT-FR-10-a (1)
+     × does not retry a stale PATCH, then refetches, diffs and resends with the new ETag and a new key 3ms
+   ❯ AT-FR-95-a (1)
+     × marks every write (POST, PATCH, versioned action) with X-Source: ui 3ms
+   ❯ ui_api_client_409_smoke (10)
+     × resolves a 2001 end to end, keeping theirs where the user picks it 3ms
+     × maps 2002 to its title and action with exactly one request 3ms
+     × maps 2003 to its title and action with exactly one request 1ms
+     × maps 2005 to its title and action with exactly one request 2ms
+     × retries a 503 BUSY after retry_after_ms and stops after 2 retries 6ms
+     × returns a BUSY that recovers on retry as a success 4ms
+     × retries a network error on a POST with the same Idempotency-Key 2ms
+     × returns a typed network error after 2 retries, and never retries a GET 2ms
+     × does not retry a 428 or a 3001 QUORUM_LOST 2ms
+     × returns a 202 IN_PROGRESS and a replayed 200 as typed results 2ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 13 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/api/client.test.ts > AT-FR-1-a > sends a POST and a PATCH through the wrapped client to the server, with no Authorization
+TypeError: createApiClient is not a function
+ ❯ src/api/client.test.ts:85:17
+     83|       json(200, trade(2, { premium_paise: "1600" }), { ETag: "2" }),
+     84|     );
+     85|     const api = createApiClient(server.fetch);
+       |                 ^
+     86|
+     87|     const created = await api.createTrade(create);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/11]⎯
+
+ FAIL  src/api/client.test.ts > AT-FR-10-a > does not retry a stale PATCH, then refetches, diffs and resends with the new ETag and a new key
+TypeError: createApiClient is not a function
+ ❯ src/api/client.test.ts:109:17
+    107|       json(200, trade(5, { premium_paise: "1600", mcx_paise: "7100000"…
+    108|     );
+    109|     const api = createApiClient(server.fetch);
+       |                 ^
+    110|     await api.getTrade(7);
+    111|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/11]⎯
+
+ FAIL  src/api/client.test.ts > AT-FR-95-a > marks every write (POST, PATCH, versioned action) with X-Source: ui
+TypeError: createApiClient is not a function
+ ❯ src/api/client.test.ts:149:17
+    147|       json(200, trade(3), { ETag: "3" }),
+    148|     );
+    149|     const api = createApiClient(server.fetch);
+       |                 ^
+    150|
+    151|     await api.createTrade(create);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/11]⎯
+
+ FAIL  src/api/client.test.ts > ui_api_client_409_smoke > resolves a 2001 end to end, keeping theirs where the user picks it
+TypeError: createApiClient is not a function
+ ❯ src/api/client.test.ts:175:17
+    173|       json(200, trade(6, { premium_paise: "1800", mcx_paise: "7100000"…
+    174|     );
+    175|     const api = createApiClient(server.fetch);
+       |                 ^
+    176|     await api.getTrade(7);
+    177|     const patch: TradePatch = { premium_paise: "1600", mcx_paise: "710…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/11]⎯
+
+ FAIL  src/api/client.test.ts > ui_api_client_409_smoke > maps 2002 to its title and action with exactly one request
+ FAIL  src/api/client.test.ts > ui_api_client_409_smoke > maps 2003 to its title and action with exactly one request
+ FAIL  src/api/client.test.ts > ui_api_client_409_smoke > maps 2005 to its title and action with exactly one request
+TypeError: createApiClient is not a function
+ ❯ src/api/client.test.ts:207:17
+    205|   ] as const)("maps %i to its title and action with exactly one reques…
+    206|     const server = mockServer(json(409, problem(409, code, code_num, e…
+    207|     const api = createApiClient(server.fetch);
+       |                 ^
+    208|
+    209|     const result = expectProblem(await api.createTrade(create), code_n…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/11]⎯
+
+ FAIL  src/api/client.test.ts > ui_api_client_409_smoke > retries a 503 BUSY after retry_after_ms and stops after 2 retries
+TypeError: createApiClient is not a function
+ ❯ src/api/client.test.ts:221:17
+    219|     const busy = json(503, problem(503, "BUSY", 3004, { retry_after_ms…
+    220|     const server = mockServer(busy, busy, busy, json(201, trade(1)));
+    221|     const api = createApiClient(server.fetch);
+       |                 ^
+    222|
+    223|     const pending = api.createTrade(create);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/11]⎯
+
+ FAIL  src/api/client.test.ts > ui_api_client_409_smoke > returns a BUSY that recovers on retry as a success
+TypeError: createApiClient is not a function
+ ❯ src/api/client.test.ts:243:17
+    241|     vi.useFakeTimers();
+    242|     const server = mockServer(json(503, problem(503, "BUSY", 3004, { r…
+    243|     const api = createApiClient(server.fetch);
+       |                 ^
+    244|
+    245|     const pending = api.getTrade(7);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/11]⎯
+
+ FAIL  src/api/client.test.ts > ui_api_client_409_smoke > retries a network error on a POST with the same Idempotency-Key
+TypeError: createApiClient is not a function
+ ❯ src/api/client.test.ts:253:17
+    251|   it("retries a network error on a POST with the same Idempotency-Key"…
+    252|     const server = mockServer(new TypeError("Failed to fetch"), json(2…
+    253|     const api = createApiClient(server.fetch);
+       |                 ^
+    254|
+    255|     const result = await api.createTrade(create);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/11]⎯
+
+ FAIL  src/api/client.test.ts > ui_api_client_409_smoke > returns a typed network error after 2 retries, and never retries a GET
+TypeError: createApiClient is not a function
+ ❯ src/api/client.test.ts:267:30
+    265|     const down = new TypeError("Failed to fetch");
+    266|     const post = mockServer(down, down, down);
+    267|     const postResult = await createApiClient(post.fetch).createTrade(c…
+       |                              ^
+    268|     expect(postResult.kind).toBe("network");
+    269|     expect(post.calls).toHaveLength(3);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/11]⎯
+
+ FAIL  src/api/client.test.ts > ui_api_client_409_smoke > does not retry a 428 or a 3001 QUORUM_LOST
+TypeError: createApiClient is not a function
+ ❯ src/api/client.test.ts:283:17
+    281|       json(503, problem(503, "QUORUM_LOST", 3001, { retry_after_ms: 10…
+    282|     );
+    283|     const api = createApiClient(server.fetch);
+       |                 ^
+    284|
+    285|     const missing = expectProblem(await api.patchTrade(7, { premium_pa…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/11]⎯
+
+ FAIL  src/api/client.test.ts > ui_api_client_409_smoke > returns a 202 IN_PROGRESS and a replayed 200 as typed results
+TypeError: createApiClient is not a function
+ ❯ src/api/client.test.ts:304:17
+    302|       json(201, trade(1), { ETag: "1" }),
+    303|     );
+    304|     const api = createApiClient(server.fetch);
+       |                 ^
+    305|
+    306|     const inProgress = await api.createTrade(create);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/11]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  13 failed | 1 passed (14)
+   Start at  09:58:39
+   Duration  1.13s (environment 89%, tests 4%, import 4%, transform 2%, worker 1%)
+
+exit=1

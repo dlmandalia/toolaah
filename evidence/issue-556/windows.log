@@ -1,0 +1,22 @@
+date: 2026-12-05T05:43:37Z
+host: Microsoft Windows NT 10.0.26300.0 Microsoft Windows 11 Home Single Language
+runner: WSL2 on that Windows host (6.6.87.2-microsoft-standard-WSL2); no native Windows cargo is installed (same as evidence/U2.00d/windows.log), and per the factory notes WSL2 counts as the Windows host
+checkout: /home/dipen/toolaah-wt/281-m12-pg-error-rs
+
+$ cargo test -p toolaah-alloc --features postgres --lib pg::error
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 16m 36s
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/556/debug/build/toolaah-alloc/b10369c10b520d7e/out/toolaah_alloc-b10369c10b520d7e)
+
+running 4 tests
+test pg::error::tests::pool_timeout_is_busy ... ok
+test pg::error::tests::protocol_text_never_reaches_detail ... ok
+test pg::error::tests::row_not_found_has_fixed_detail ... ok
+test pg::error::tests::sqlstate_mapping ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+exit: 0

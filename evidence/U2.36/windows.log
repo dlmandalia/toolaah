@@ -1,0 +1,49 @@
+# U2.36 Windows host: native Windows PowerShell 5.1 + Windows node on a copy of toolaah-ui (and contracts/) at the head below, under %TEMP%\u236. pwsh 7 is not installed on this PC.
+date: 2026-12-05T17:25:45Z
+os: Microsoft Windows 11 Home Single Language 10.0.26300 / Windows PowerShell 5.1.26100.10068 (native Windows node, not WSL)
+node --version: v24.15.0
+npm --version: 11.12.1
+head: 5aa87ad on factory/159-u2-36-m32-notes
+
+PS> npm ci --prefer-offline
+
+found 0 vulnerabilities
+PS> npx vitest run tests/notes --reporter=verbose
+
+ RUN  v5.1.2 C:/Users/dipen/AppData/Local/Temp/u236/toolaah-ui
+
+ Γ£ô tests/notes/AT-FR-127-b.test.tsx > AT-FR-127-b > AT-FR-127-b: we pay (diff < 0) is a CN with all 14 fields and the API's note no. 54ms
+ Γ£ô tests/notes/AT-FR-127-a.test.tsx > AT-FR-127-a > AT-FR-127-a: a 35,455 receivable is a DN with all 14 fields and the API's note no. 48ms
+ Γ£ô tests/notes/AT-FR-127-a.test.tsx > AT-FR-127-a > AT-FR-127-a: the list shows the DN row and choosing it opens that note 21ms
+ Γ£ô tests/notes/AT-FR-129-a.test.tsx > AT-FR-129-a > AT-FR-129-a: a CN of Rs 35,455 has no tax line and its total is the amount 67ms
+ Γ£ô tests/notes/AT-FR-129-a.test.tsx > AT-FR-129-a > AT-FR-129-a: a DN of Rs 35,455 has no tax line and its total is the amount 25ms
+ Γ£ô tests/notes/notes_list_view_states.test.tsx > notes_list_view_states > notes_list_view_states: filter changes pass type, issuer and fy, leaving empty ones out 123ms
+ Γ£ô tests/notes/notes_list_view_states.test.tsx > notes_list_view_states > notes_list_view_states: SUPERSEDED and CANCELLED rows are listed with amber badges 25ms
+ Γ£ô tests/notes/notes_list_view_states.test.tsx > notes_list_view_states > notes_list_view_states: the list columns are in order 26ms
+ Γ£ô tests/notes/notes_list_view_states.test.tsx > notes_list_view_states > notes_list_view_states: loading, then empty 4ms
+ Γ£ô tests/notes/notes_list_view_states.test.tsx > notes_list_view_states > notes_list_view_states: the list shows the error title, or Network error, once with no retry 23ms
+ Γ£ô tests/notes/notes_list_view_states.test.tsx > notes_list_view_states > notes_list_view_states: the view shows loading, then a 404 as the error state 2ms
+ Γ£ô tests/notes/notes_list_view_states.test.tsx > notes_list_view_states > notes_list_view_states: the default loaders read /v1/notes through the UI API client 2ms
+ Γ£ô tests/notes/notes_list_view_states.test.tsx > notes_list_view_states > notes_list_view_states: the view is read-only 8ms
+
+ Test Files  4 passed (4)
+      Tests  13 passed (13)
+   Start at  23:01:19
+   Duration  48.74s (environment 66%, import 26%, transform 8%)
+
+vitest exit: 0
+PS> npm test   (whole UI suite)
+
+ Test Files  43 passed (43)
+      Tests  404 passed (404)
+npm test exit: 0
+PS> npm run build
+Γ£ô 28 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                  0.32 kB Γöé gzip:  0.23 kB
+dist/assets/index-D8gIruiX.js  222.60 kB Γöé gzip: 69.33 kB
+Γ£ô built in 1.58s
+build exit: 0
+
+

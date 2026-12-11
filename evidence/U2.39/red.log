@@ -1,0 +1,30 @@
+date: 2026-12-04T07:13:28Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS (WSL2)
+checkout: d51ebc3 (factory/162-u2-39-w2-integrator), tests written first
+
+# Red run 1: before 0202, 0203 and the contract files exist.
+$ bash evidence/U2.39/check_sql.sh postgresql://postgres@localhost:5161/postgres
+  contact insert failed
+FAIL sql_0202_party_contact_and_send_switch_apply
+  outbox gate columns: []
+FAIL sql_0203_outbox_gate_additive_0012_unchanged
+  expected ["00:00"] got [] for [select value from setting where key = 'outbox.trading_day_end' and ver = 1]
+FAIL trading_day_end_seed_00_00_and_hhmm_check
+PASS gated_row_rs_not_in_contracts
+exit=1
+
+$ python3 evidence/U2.39/check_contracts.py .
+FAIL parse_paths_contacts_yaml: [Errno 2] No such file or directory: '<worktree>/contracts/openapi/paths/contacts.yaml'
+FAIL parse_paths_outbound_yaml: [Errno 2] No such file or directory: '<worktree>/contracts/openapi/paths/outbound.yaml'
+FAIL parse_events_outbound_yaml: [Errno 2] No such file or directory: '<worktree>/contracts/events/outbound.yaml'
+exit=1
+
+# Red run 2: 0202 written, contracts/sql/0203_outbox_gate.sql temporarily removed (acceptance 4).
+$ bash evidence/U2.39/check_sql.sh postgresql://postgres@localhost:5161/postgres
+PASS sql_0202_party_contact_and_send_switch_apply
+  outbox gate columns: []
+FAIL sql_0203_outbox_gate_additive_0012_unchanged
+  expected ["00:00"] got [] for [select value from setting where key = 'outbox.trading_day_end' and ver = 1]
+FAIL trading_day_end_seed_00_00_and_hhmm_check
+PASS gated_row_rs_not_in_contracts
+exit=1

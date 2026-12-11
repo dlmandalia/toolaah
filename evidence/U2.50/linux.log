@@ -1,0 +1,78 @@
+date: 2026-12-05T15:38:02Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 GNU/Linux / Ubuntu 24.04.4 LTS (WSL2)
+psql --version: psql (PostgreSQL) 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1) (postgresql-client-16 deb extracted with dpkg -x, no root)
+server: PostgreSQL 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit
+  (postgresql-16 deb extracted with dpkg -x, no root; fresh throwaway cluster in /dev/shm on localhost:7360, trust auth, fsync=off)
+python: Python 3.12.3, PyYAML 6.0.1
+checkout: dac1ce1 (factory/226-u2-50-w2-integrator, rebased onto origin/main 43fc105) in /home/dipen/toolaah-wt/226-u2-50-w2-integrator
+rust: rustc 1.100.0 (0ef1bc386 2026-11-09); node v22.23.5, npm 10.9.9
+
+# Red run before 0206-0208, the events/paths files and the lock_order.txt edit: see red.log.
+
+$ bash factory/checks.sh   (the main checkout factory/checks.sh, run from the worktree at dac1ce1)
+toolaah checks in /home/dipen/toolaah-wt/226-u2-50-w2-integrator
+    ... (cargo check/test/clippy and toolaah-ui lines elided; 232 "test result: ok" lines, 0 FAILED)
+    test db::lock_order::tests::lock_order_matches_contract_file ... ok
+    test canonical_list_keeps_w0_order ... ok
+    test booking_post_lint_lock_order::booking_post_lock_order_txt_is_read_from_contracts ... ok
+    test lock_order::f8_matches_lock_order_txt ... ok
+toolaah checks passed
+exit=0
+
+$ cargo check --workspace --locked
+warning: `toolaah-alloc` (manifest) generated 1 warning
+warning: `toolaah-core-bin` (manifest) generated 9 warnings
+warning: `toolaah-excess` (manifest) generated 1 warning
+warning: `toolaah-idem` (manifest) generated 1 warning
+warning: `toolaah-pricing` (manifest) generated 1 warning
+warning: `toolaah-trade` (manifest) generated 1 warning
+warning: `toolaah-wa-parse` (manifest) generated 2 warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2m 54s
+exit=0
+
+$ cargo check -p toolaah-core-bin --locked --features gowa-prod
+warning: `toolaah-core-bin` (manifest) generated 9 warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 36.94s
+exit=0
+
+$ cargo check -p toolaah-core-bin --locked --features fake-transport
+warning: `toolaah-core-bin` (manifest) generated 9 warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3m 31s
+exit=0
+
+$ bash evidence/U2.50/check_sql.sh postgresql://postgres@localhost:7360/postgres
+  apply_ms 0206+0207+0208: 36 (budget < 2000)
+PASS migrate_up_all_and_0206_0208_under_2s
+PASS triggers_compile_and_enabled
+PASS invoice_constraints
+PASS invoice_adjust_append_only
+PASS dest_jid_seed_and_fr60_pin
+PASS query_escalate_banner_at_commit
+PASS app_revoke_truncate_trigger
+PASS lock_order_22_and_tables_exist
+PASS merged_migrations_unchanged
+exit=0
+
+$ psql -At -c "select count(*) from pg_database where datname like 'toolaah_u250%'"
+0
+
+$ python3 evidence/U2.50/check_openapi.py .
+PASS paths_files_parse
+PASS refs_resolve
+PASS operation_ids_unique
+PASS error_codes_2019_2025
+PASS write_ops_security
+PASS no_resend_route
+PASS events_files
+exit=0
+
+$ grep -c "" contracts/sql/lock_order.txt; tr "\n" " " < contracts/sql/lock_order.txt
+22
+msg_claim booking_post trade receipt bar allocation excess_entry doc doc_version invoice invoice_bind_prompt series settlement note note_number invoice_adjust ask banner outbox party setting ledger_head 
+
+$ git diff --name-only origin/main...HEAD -- crates/   (ruling 05-12 19:50 exception, option A)
+crates/toolaah-db/src/db/lock_order.rs
+crates/toolaah-notes/src/settle.rs
+crates/toolaah-notes/tests/lock_order.rs
+crates/toolaah-outbox/tests/booking_post/lint_lock_order.rs
+crates/toolaah-outbox/tests/handoff/lint.rs

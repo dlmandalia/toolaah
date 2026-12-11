@@ -1,0 +1,37 @@
+date: 2026-11-28T18:50:05Z
+os: Microsoft Windows NT 10.0.26300.0 / Microsoft Windows 11 Home Single Language
+shell: Windows PowerShell 5.1.26100.10068
+commit: a23fe1a
+
+PS> Get-Command cargo
+cargo not found
+exit=1
+
+WINDOWS-GAP: no Rust toolchain on the Windows host. The same commands run in WSL2 from PowerShell (WSL2 counts as the Windows host; as in evidence/U1.67/windows.log).
+
+PS> wsl -d Ubuntu --cd /home/dipen/toolaah-wt/198-u3-25-m36-e2e -- bash -lc cargo test -p toolaah-e2e --lib --locked
+running 18 tests
+test outbound::tests::at_fr_132_a ... ignored, needs `docker compose -f compose.test.yml up -d --wait` first
+test outbound::tests::at_fr_133_a ... ignored, needs `docker compose -f compose.test.yml up -d --wait` first
+test outbound::tests::at_fr_135_a_client ... ignored, needs `docker compose -f compose.test.yml up -d --wait` first
+test outbound::tests::at_fr_135_a_supplier ... ignored, needs `docker compose -f compose.test.yml up -d --wait` first
+test outbound::tests::at_fr_135_b_client ... ignored, needs `docker compose -f compose.test.yml up -d --wait` first
+test outbound::tests::at_fr_135_b_supplier ... ignored, needs `docker compose -f compose.test.yml up -d --wait` first
+test outbound::tests::at_fr_73_a ... ignored, needs `docker compose -f compose.test.yml up -d --wait` first
+test outbound::tests::at_fr_75_b_client ... ignored, needs `docker compose -f compose.test.yml up -d --wait` first
+test outbound::tests::at_fr_75_b_supplier ... ignored, needs `docker compose -f compose.test.yml up -d --wait` first
+test outbound::tests::outbound_harness_digits_and_ist ... ok
+test outbound::tests::outbound_harness_fr130_body_check ... ok
+test outbound::tests::outbound_harness_json ... ok
+test stack::tests::stack_live_health ... ignored, needs `docker compose -f compose.test.yml up -d --wait` first
+test outbound::tests::outbound_harness_parses_lists ... ok
+test stack::tests::stack_live_up_wait ... ok
+test stack::tests::at_nfr_4_a ... ok
+test stack::tests::stack_implements_port_against_mock ... ok
+test stack::tests::stack_errors_typed_zero_writes ... ok
+test result: ok. 8 passed; 0 failed; 10 ignored; 0 measured; 0 filtered out; finished in 0.85s
+exit=0
+
+PS> wsl -d Ubuntu --cd /home/dipen/toolaah-wt/198-u3-25-m36-e2e -- bash -lc cargo clippy -p toolaah-e2e --all-targets --locked -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.61s
+exit=0

@@ -4,6 +4,8 @@ Nila. Sources (re-read this turn): `02-prd-confirm.md` v0.39, `inputs/ams-order-
 ## 1 Trigger (FR-141, FR-73)
 Enqueue only when a **client** trade is complete **and both** premium and MCX reference rate are booked. If either is missing: 0 rows, no send, **no** omit-line + FR-2 warn. INCOMPLETE or supplier/purchase: 0 rows (B1; 06-delta). After both are booked: send once. All N numbers in one handoff txn (V12, 06-delta).
 
+**Demo-only / committed template (ADR-024, Hanuman 28-11 11:40 IST).** Real sends stay off until Dipen approves in his own words. The committed body template is `inputs/client-booking-confirmation.md` (LKE-20 issue #221 format). Field rules below still apply.
+
 **Guard vs txn/lock/budget:** field check on the already-read trade at U2.43 enqueue. **No new lock, no F8 change, no NFR-2/handoff budget change.**
 
 Tests (U2.43 / U3.25): no confirm if MCX missing; no confirm if premium missing; after the missing field is booked, send once; bodies match §2.

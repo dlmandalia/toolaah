@@ -1,0 +1,122 @@
+date: 2026-12-04T03:09:59Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 GNU/Linux / Ubuntu 24.04.4 LTS (WSL2)
+rustc --version: rustc 1.100.0 (0ef1bc386 2026-11-09)
+cargo --version: cargo 1.100.0 (3acc79c0c 2026-11-05)
+checkout: d1cfeb7 (branch factory/141-u2-17-m11-alloc, bench file uncommitted)
+
+$ cargo test -p toolaah-alloc-engine --bench solve_100
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling cfg-if v1.0.5
+   Compiling libc v0.2.191
+   Compiling serde_core v1.0.229
+   Compiling rand_core v0.10.1
+   Compiling anstyle v1.0.14
+   Compiling crossbeam-utils v0.8.23
+   Compiling zmij v1.0.23
+   Compiling autocfg v1.5.1
+   Compiling syn v2.0.119
+   Compiling syn v3.0.10
+   Compiling zerocopy v0.8.66
+   Compiling crossbeam-epoch v0.9.21
+   Compiling serde v1.0.229
+   Compiling memchr v2.8.3
+   Compiling getrandom v0.4.3
+   Compiling num-traits v0.2.19
+   Compiling predicates-core v1.0.10
+   Compiling find-msvc-tools v0.1.16
+   Compiling rustix v1.1.6
+   Compiling serde_json v1.0.154
+   Compiling mockall_derive v0.15.0
+   Compiling crossbeam-deque v0.8.8
+   Compiling smallvec v1.16.6
+   Compiling shlex v2.0.1
+   Compiling cc v1.12.0
+   Compiling rayon-core v1.13.0
+   Compiling serde_derive v1.0.229
+   Compiling bitflags v2.13.2
+   Compiling linux-raw-sys v0.12.1
+   Compiling zerocopy-derive v0.8.66
+   Compiling termtree v0.5.1
+   Compiling parking_lot_core v0.9.12
+   Compiling itoa v1.0.19
+   Compiling regex-syntax v0.8.12
+   Compiling either v1.19.0
+   Compiling mockall v0.15.0
+   Compiling futures-core v0.3.34
+   Compiling fragile v2.1.0
+   Compiling alloca v0.4.0
+   Compiling predicates-tree v1.0.13
+   Compiling predicates v3.1.4
+   Compiling gimli v0.34.0
+   Compiling ciborium-io v0.2.2
+   Compiling fastrand v2.5.0
+   Compiling adler2 v2.0.1
+   Compiling clap_lex v1.1.2
+   Compiling plotters-backend v0.3.7
+   Compiling downcast v0.11.0
+   Compiling once_cell v1.21.4
+   Compiling scopeguard v1.2.0
+   Compiling lock_api v0.4.14
+   Compiling tempfile v3.27.0
+   Compiling half v2.7.1
+   Compiling plotters-svg v0.3.7
+   Compiling ciborium-ll v0.2.2
+   Compiling clap_builder v4.6.10
+   Compiling miniz_oxide v0.9.1
+   Compiling regex-automata v0.4.19
+   Compiling addr2line v0.27.1
+   Compiling itertools v0.13.0
+   Compiling async-trait v0.1.92
+   Compiling object v0.40.0
+   Compiling wait-timeout v0.2.1
+   Compiling bit-vec v0.10.2
+   Compiling quick-error v1.2.3
+   Compiling toolaah-clock v0.1.0 (/mnt/c/toolaah-wt/141-u2-17-m11-alloc/contracts/clock)
+   Compiling toolaah-types v0.1.0 (/mnt/c/toolaah-wt/141-u2-17-m11-alloc/contracts/types)
+   Compiling same-file v1.0.6
+   Compiling rustc-demangle v0.1.28
+   Compiling toolaah-alloc-engine v0.1.0 (/mnt/c/toolaah-wt/141-u2-17-m11-alloc/crates/toolaah-alloc-engine)
+   Compiling cpufeatures v0.3.1
+   Compiling cast v0.3.0
+   Compiling fnv v1.0.7
+   Compiling rusty-fork v0.3.1
+   Compiling criterion-plot v0.8.2
+   Compiling chacha20 v0.10.2
+   Compiling walkdir v2.5.1
+   Compiling toolaah-ports v0.1.0 (/mnt/c/toolaah-wt/141-u2-17-m11-alloc/contracts/ports)
+   Compiling bit-set v0.11.1
+   Compiling regex v1.13.2
+   Compiling clap v4.6.10
+   Compiling parking_lot v0.12.5
+   Compiling rayon v1.12.0
+   Compiling ciborium v0.2.2
+   Compiling plotters v0.3.7
+   Compiling tinytemplate v1.2.1
+   Compiling rand v0.10.4
+   Compiling page_size v0.6.0
+   Compiling rand_xorshift v0.5.0
+   Compiling rustc-hash v1.1.0
+   Compiling backtrace v0.3.77
+   Compiling anes v0.1.6
+   Compiling lazy_static v1.5.1
+   Compiling thousands v0.2.0
+   Compiling bumpalo v3.20.4
+   Compiling mintex v0.1.4
+   Compiling arrayvec v0.7.8
+   Compiling unarray v0.1.4
+   Compiling oorandom v11.1.5
+   Compiling core_detect v1.0.0
+   Compiling criterion v0.8.2
+   Compiling proptest v1.12.0
+   Compiling dhat v0.3.3
+error[E0425]: cannot find function `solve` in crate `toolaah_alloc_engine`
+ --> crates/toolaah-alloc-engine/benches/solve_100.rs:7:38
+  |
+7 |     let plan = toolaah_alloc_engine::solve(&input)?;
+  |                                      ^^^^^ not found in `toolaah_alloc_engine`
+
+For more information about this error, try `rustc --explain E0425`.
+error: could not compile `toolaah-alloc-engine` (bench "solve_100") due to 1 previous error
+exit: 101

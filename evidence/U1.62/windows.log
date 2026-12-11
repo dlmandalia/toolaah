@@ -1,0 +1,35 @@
+date: 2026-11-28T09:51:12Z
+os: Microsoft Windows NT 10.0.26300.0 / Microsoft Windows 11 Home Single Language
+shell: Windows PowerShell 5.1.26100.10068
+commit: 700e7b9
+
+PS> where.exe cargo
+INFO: Could not find files for the given pattern(s).
+exit=1
+
+WINDOWS-GAP: no Rust toolchain on the Windows host. The issue's commands run in WSL2 from PowerShell (WSL2 counts as the Windows host, as in evidence/U1.34/windows.log). The native Windows run is the windows-latest leg of CI on the PR. cargo 'Compiling'/'Checking'/'Blocking' lines are omitted.
+
+PS> wsl -d Ubuntu -- bash -lc "cd /mnt/c/toolaah-wt/074-u1-62-m25-toolaah && cargo nextest run -p toolaah-api -E 'test(/docs_do/)'"
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5m 34s
+────────────
+ Nextest run ID 95aef00a-de95-468e-938d-adf994e287eb with nextest profile: default
+    Starting 12 tests across 4 binaries (16 tests skipped)
+        PASS [   0.044s] ( 1/12) toolaah-api::docs_do docs_do_errors_typed_zero_writes_non_utf8_header
+        PASS [   0.044s] ( 2/12) toolaah-api::docs_do docs_do_errors_typed_zero_writes_approve_errors
+        PASS [   0.044s] ( 3/12) toolaah-api::docs_do docs_do_errors_typed_zero_writes_file_not_found
+        PASS [   0.044s] ( 4/12) toolaah-api::docs_do docs_do_implements_port_against_mock_get_doc_file_binary
+        PASS [   0.045s] ( 5/12) toolaah-api::docs_do docs_do_implements_port_against_mock_ui_actor_defaults
+        PASS [   0.045s] ( 6/12) toolaah-api::docs_do docs_do_implements_port_against_mock_create_do
+        PASS [   0.046s] ( 7/12) toolaah-api::docs_do docs_do_at_fr_25_a_blocked_do_never_packs
+        PASS [   0.047s] ( 8/12) toolaah-api::docs_do docs_do_implements_port_against_mock_approve_do
+        PASS [   0.049s] ( 9/12) toolaah-api::docs_do docs_do_at_fr_25_a_checks_pass_packs
+        PASS [   0.050s] (10/12) toolaah-api::docs_do docs_do_errors_typed_zero_writes_request_checks
+        PASS [   0.052s] (11/12) toolaah-api::docs_do docs_do_implements_port_against_mock_get_doc_file
+        PASS [   0.062s] (12/12) toolaah-api::docs_do docs_do_errors_typed_zero_writes_pack_errors
+────────────
+     Summary [   0.063s] 12 tests run: 12 passed, 16 skipped
+exit=0
+
+PS> wsl -d Ubuntu -- bash -lc "cd /mnt/c/toolaah-wt/074-u1-62-m25-toolaah && cargo clippy -p toolaah-api --all-targets -- -D warnings"
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 5m 00s
+exit=0

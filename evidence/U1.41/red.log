@@ -1,0 +1,90 @@
+date: 2026-11-27T21:45:50Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS (WSL2)
+commit: ca6171d (tests written first; src/extra_short/mod.rs is still the U0.9 stub)
+(cargo 'Compiling' progress lines are omitted in this log)
+# RED
+$ cargo nextest run -p toolaah-delivery --locked -E 'test(/extra_short/)'
+error[E0432]: unresolved imports `toolaah_delivery::extra_short::RateSource`, `toolaah_delivery::extra_short::Settlement`
+ --> crates/toolaah-delivery/tests/extra_short/at_fr_55.rs:3:37
+  |
+3 | use toolaah_delivery::extra_short::{RateSource, Settlement};
+  |                                     ^^^^^^^^^^  ^^^^^^^^^^ no `Settlement` in `extra_short`
+  |                                     |
+  |                                     no `RateSource` in `extra_short`
+
+error[E0432]: unresolved import `toolaah_delivery::extra_short::Settlement`
+ --> crates/toolaah-delivery/tests/extra_short/at_fr_56.rs:3:5
+  |
+3 | use toolaah_delivery::extra_short::Settlement;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^----------
+  |                                    |
+  |                                    no `Settlement` in `extra_short`
+
+error[E0432]: unresolved imports `toolaah_delivery::extra_short::ExtraRates`, `toolaah_delivery::extra_short::ExtraShort`, `toolaah_delivery::extra_short::TradeRow`
+ --> crates/toolaah-delivery/tests/extra_short/errors.rs:5:37
+  |
+5 | use toolaah_delivery::extra_short::{ExtraRates, ExtraShort, TradeRow};
+  |                                     ^^^^^^^^^^  ^^^^^^^^^^  ^^^^^^^^ no `TradeRow` in `extra_short`
+  |                                     |           |
+  |                                     |           no `ExtraShort` in `extra_short`
+  |                                     no `ExtraRates` in `extra_short`
+
+error[E0432]: unresolved imports `toolaah_delivery::extra_short::ExtraShort`, `toolaah_delivery::extra_short::RateSource`, `toolaah_delivery::extra_short::Settlement`
+ --> crates/toolaah-delivery/tests/extra_short/port.rs:7:37
+  |
+7 | use toolaah_delivery::extra_short::{ExtraShort, RateSource, Settlement};
+  |                                     ^^^^^^^^^^  ^^^^^^^^^^  ^^^^^^^^^^ no `Settlement` in `extra_short`
+  |                                     |           |
+  |                                     |           no `RateSource` in `extra_short`
+  |                                     no `ExtraShort` in `extra_short`
+
+error[E0432]: unresolved imports `toolaah_delivery::extra_short::ExtraRates`, `toolaah_delivery::extra_short::ExtraShort`, `toolaah_delivery::extra_short::ExtraShortStore`, `toolaah_delivery::extra_short::Settlement`, `toolaah_delivery::extra_short::TradeRow`
+  --> crates/toolaah-delivery/tests/extra_short/main.rs:20:5
+   |
+20 |     ExtraRates, ExtraShort, ExtraShortStore, Settlement, TradeRow,
+   |     ^^^^^^^^^^  ^^^^^^^^^^  ^^^^^^^^^^^^^^^  ^^^^^^^^^^  ^^^^^^^^ no `TradeRow` in `extra_short`
+   |     |           |           |                |
+   |     |           |           |                no `Settlement` in `extra_short`
+   |     |           |           no `ExtraShortStore` in `extra_short`
+   |     |           no `ExtraShort` in `extra_short`
+   |     no `ExtraRates` in `extra_short`
+
+For more information about this error, try `rustc --explain E0432`.
+error: could not compile `toolaah-delivery` (test "extra_short") due to 5 previous errors
+warning: build failed, waiting for other jobs to finish...
+error: command `/home/dipen/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo '--color=auto' test --no-run '--message-format=json-render-diagnostics' '--package=toolaah-delivery' --locked` exited with code 101
+exit=101
+
+# CR-035 RED (issue #411)
+date: 2026-12-03 (before the src change)
+commit: f0d5d82 tests on 2b31ce6 src (extra_short/carry_settle_ask_hook.rs does not exist yet)
+$ cargo nextest run -p toolaah-delivery --locked -E 'test(/extra_short/)'
+error[E0432]: unresolved import `toolaah_delivery::extra_short::carry_settle_ask_hook`
+ --> crates/toolaah-delivery/tests/extra_short/closed_short_stamp.rs:8:36
+  |
+8 | use toolaah_delivery::extra_short::carry_settle_ask_hook::AskOpen;
+  |                                    ^^^^^^^^^^^^^^^^^^^^^ could not find `carry_settle_ask_hook` in `extra_short`
+
+error[E0432]: unresolved import `toolaah_delivery::extra_short::carry_settle_ask_hook`
+ --> crates/toolaah-delivery/tests/extra_short/errors.rs:5:36
+  |
+5 | use toolaah_delivery::extra_short::carry_settle_ask_hook::AskOpen;
+  |                                    ^^^^^^^^^^^^^^^^^^^^^ could not find `carry_settle_ask_hook` in `extra_short`
+
+error[E0432]: unresolved import `toolaah_delivery::extra_short::carry_settle_ask_hook`
+ --> crates/toolaah-delivery/tests/extra_short/port.rs:7:36
+  |
+7 | use toolaah_delivery::extra_short::carry_settle_ask_hook::AskOpen;
+  |                                    ^^^^^^^^^^^^^^^^^^^^^ could not find `carry_settle_ask_hook` in `extra_short`
+
+error[E0432]: unresolved import `toolaah_delivery::extra_short::carry_settle_ask_hook`
+  --> crates/toolaah-delivery/tests/extra_short/main.rs:22:36
+   |
+22 | use toolaah_delivery::extra_short::carry_settle_ask_hook::{AskOpen, CarrySettleAskHook};
+   |                                    ^^^^^^^^^^^^^^^^^^^^^ could not find `carry_settle_ask_hook` in `extra_short`
+
+For more information about this error, try `rustc --explain E0432`.
+error: could not compile `toolaah-delivery` (test "extra_short") due to 4 previous errors
+warning: build failed, waiting for other jobs to finish...
+error: command `/home/dipen/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo '--color=auto' test --no-run '--message-format=json-render-diagnostics' '--package=toolaah-delivery' --locked` exited with code 101
+exit=101

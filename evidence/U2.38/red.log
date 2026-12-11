@@ -1,0 +1,46 @@
+date: 2026-12-04T06:42:51Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 GNU/Linux / Ubuntu 24.04.4 LTS (WSL2)
+shell: GNU bash 5.2.21(1)-release
+checkout: 6b1cd7f (factory/161-u2-38-m16-do), tests written, src/do_number/mod.rs not yet created
+
+$ cargo test -p toolaah-do --test do_number
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling mockall_derive v0.15.0
+   Compiling predicates-core v1.0.10
+   Compiling mockall v0.15.0
+   Compiling smallvec v1.16.6
+   Compiling toolaah-types v0.1.0 (/home/dipen/toolaah-wt/161-u2-38-m16-do/contracts/types)
+   Compiling toolaah-clock v0.1.0 (/home/dipen/toolaah-wt/161-u2-38-m16-do/contracts/clock)
+   Compiling futures-core v0.3.34
+   Compiling anstyle v1.0.14
+   Compiling termtree v0.5.1
+   Compiling toolaah-do v0.1.0 (/home/dipen/toolaah-wt/161-u2-38-m16-do/crates/toolaah-do)
+   Compiling cfg-if v1.0.5
+   Compiling predicates v3.1.4
+   Compiling predicates-tree v1.0.13
+   Compiling syn v3.0.10
+   Compiling syn v2.0.119
+   Compiling fragile v2.1.0
+   Compiling downcast v0.11.0
+   Compiling async-trait v0.1.92
+   Compiling toolaah-ports v0.1.0 (/home/dipen/toolaah-wt/161-u2-38-m16-do/contracts/ports)
+error[E0432]: unresolved import `toolaah_do::do_number`
+ --> crates/toolaah-do/tests/do_number/main.rs:4:17
+  |
+4 | use toolaah_do::do_number::{DoNumber, DoNumberBook, DoNumberError, NumberState};
+  |                 ^^^^^^^^^ could not find `do_number` in `toolaah_do`
+
+For more information about this error, try `rustc --explain E0432`.
+error: could not compile `toolaah-do` (test "do_number") due to 1 previous error
+exit=101

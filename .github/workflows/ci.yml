@@ -24,3 +24,39 @@ jobs:
       - run: cargo check --workspace --all-targets --locked
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
       - run: cargo test --workspace --locked
+
+  # PostgreSQL integration tests behind toolaah-outbox's test-only `pg-tests` feature (CR-078,
+  # ruling-2218). Require mode: no URL or no server fails the job; nothing skips.
+  rust-pg:
+    name: rust-pg (ubuntu-latest, postgres:16)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      TOOLAAH_TEST_PG_URL: postgres://postgres@127.0.0.1:5432/postgres
+      TOOLAAH_TEST_DB_URL: postgres://postgres@127.0.0.1:5432/postgres
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install the toolchain pinned in rust-toolchain.toml
+        run: rustup toolchain install
+      - name: Preflight (URL set, PostgreSQL reachable)
+        run: |
+          if [ -z "$TOOLAAH_TEST_PG_URL" ]; then
+            echo "TOOLAAH_TEST_PG_URL is unset or empty" >&2
+            exit 1
+          fi
+          pg_isready -h 127.0.0.1 -p 5432 -U postgres
+      - run: cargo clippy -p toolaah-outbox --all-targets --locked --features pg-tests -- -D warnings
+      - run: cargo test -p toolaah-outbox --locked --features pg-tests
+      - run: cargo test -p toolaah-outbox --locked --features pg-tests --test raw_sql_query_escalate -- --include-ignored

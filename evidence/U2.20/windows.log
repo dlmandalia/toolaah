@@ -1,0 +1,50 @@
+date: 2026-12-04T03:34:19Z
+os: Microsoft Windows [Version 10.0.26300.10075] / MINGW64_NT-10.0-26300 3.6.7-fb42d713.x86_64 x86_64
+shell: Git Bash 5.3.9(1)-release (C:\Program Files\Git\usr\bin\bash.exe); grep (GNU grep) 3.0; sed (GNU sed) 4.9; GNU Awk 5.4.0, API 4.1, PMA Avon 8-g1, (GNU MPFR 4.2.2, GNU MP 6.3.0)
+pwsh: 7.7.0 (PowerShell-7.7.0-win-x64.zip portable, sha256 7c74e03b20a75b59715847439d046a6214b1863ee79b187872980f139bb4a05f, %LOCALAPPDATA%\Temp\u220-pwsh7)
+git: git version 2.54.0.windows.1, checkout 6d990a7, core.autocrlf=true (fresh Windows git clone of the branch into %LOCALAPPDATA%\Temp\u220-win\toolaah)
+smoke.sh uses no runner, network or Docker; no WSL involved in the run (Git Bash bash.exe and Windows pwsh.exe only)
+
+$ file .github/workflows/ci-win-selfhosted.yml ops/ci-runner/register.ps1 ops/ci-runner/compose.test.limits.yml
+.github/workflows/ci-win-selfhosted.yml: Unicode text, UTF-8 text, with CRLF line terminators
+ops/ci-runner/register.ps1:              Unicode text, UTF-8 text, with CRLF line terminators
+ops/ci-runner/compose.test.limits.yml:   Unicode text, UTF-8 text, with CRLF line terminators
+
+$ bash ops/ci-runner/smoke.sh
+PASS runs_on_self_hosted_win_pc
+PASS concurrency_cancel_in_progress_false
+PASS triggers_only_schedule_and_workflow_dispatch
+PASS permissions_contents_read_only
+PASS timeout_minutes_30
+PASS guards_first_before_checkout
+PASS nextest_build_jobs_4_and_j_4
+PASS below_normal_before_cargo_npm_docker
+PASS compose_project_toolaah_test_with_limits
+PASS compose_down_if_always_with_volumes
+PASS limits_mem_limit_on_all_six_services
+PASS checkout_persist_credentials_false
+PASS register_ps1_runner_service_and_secret_handling
+PASS no_secrets_or_token_literals
+windows_self_hosted_ci_smoke: PASS
+exit=0
+
+$ pwsh -NoProfile -File parse.ps1 ops/ci-runner/register.ps1   # [System.Management.Automation.Language.Parser]::ParseFile
+pwsh 7.7.0 (Core) ParseFile ops/ci-runner/register.ps1: 0 errors
+exit=0
+
+# Time guard (acceptance criterion 10): the workflow's guard body with [DateTime]::UtcNow replaced by a fixed UTC time.
+$ pwsh -NoProfile -File test-guard.ps1 pwsh.exe
+UTC 04:30 -> exit 1 : ::error::IST time 10:00 is inside the 10:00-19:00 window; CI does not run on the PC now.
+UTC 13:29 -> exit 1 : ::error::IST time 18:59 is inside the 10:00-19:00 window; CI does not run on the PC now.
+UTC 13:30 -> exit 0 : IST time 19:00 is outside 10:00-19:00.
+UTC 20:30 -> exit 0 : IST time 02:00 is outside 10:00-19:00.
+UTC 04:29 -> exit 0 : IST time 09:59 is outside 10:00-19:00.
+UTC 00:00 -> exit 0 : IST time 05:30 is outside 10:00-19:00.
+
+# Readyz guard: the workflow's guard body with C:\toolaah-ci\readyz-url.txt replaced by a temp file (missing, refused, local 200 and 503 listener).
+$ pwsh -NoProfile -File test-readyz.ps1 pwsh.exe
+missing -> exit 1 : ::error::%TEMP%\u220-guard\readyz-url.txt is missing; run ops/ci-runner/register.ps1.
+http://127.0.0.1:1/readyz -> exit 1 : ::error::prod readyz http://127.0.0.1:1/readyz failed: No connection could be made because the target machine actively refused it. (127.0.0.1:1)
+$ pwsh -NoProfile -File test-readyz2.ps1 pwsh.exe
+HTTP 200 -> exit 0 : prod readyz http://localhost:51407/readyz returned HTTP 200.
+HTTP 503 -> exit 1 : ::error::prod readyz http://localhost:51407/readyz returned HTTP 503.

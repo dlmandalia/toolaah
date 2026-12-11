@@ -1,0 +1,210 @@
+# CR-049 red run (new tests before the code)
+# commands: cargo test -p toolaah-ports --features mock --locked --lib (with origin/main service.rs); cargo test -p toolaah-api --locked --test router|stock_alloc|delivery (with origin/main api src)
+# timestamp: 2026-12-04T17:20:50Z
+# os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 (WSL2 Linux)
+# commit: 26a4a8b (tests added, src unchanged)
+# note: expected FAIL; the default-body tests do not compile without patch_bar/impact, the router and stock_alloc cases get 404/405, and the delivery target does not compile (no routes::delivery)
+
+=== cargo test -p toolaah-ports --features mock --locked --lib
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+error[E0599]: no method named `patch_bar` found for struct `Legacy` in the current scope
+   --> contracts/ports/src/bar_impact.rs:129:35
+    |
+ 85 |     struct Legacy;
+    |     ------------- method `patch_bar` not found for this struct
+...
+129 |         let got = block_on(Legacy.patch_bar(
+    |                                   ^^^^^^^^^
+    |
+help: there is a method `path_b` with a similar name, but with different arguments
+   --> contracts/ports/src/service.rs:270:5
+    |
+270 |     async fn path_b(&self, ctx: &WriteCtx, xlsx: Vec<u8>) -> Result<Plan, Error>;
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error[E0599]: no method named `impact` found for struct `Legacy` in the current scope
+   --> contracts/ports/src/bar_impact.rs:140:35
+    |
+ 85 |     struct Legacy;
+    |     ------------- method `impact` not found for this struct
+...
+140 |         let got = block_on(Legacy.impact(TradeId::new(101), TradePatch::default()));
+    |                                   ^^^^^^ method not found in `Legacy`
+
+For more information about this error, try `rustc --explain E0599`.
+error: could not compile `toolaah-ports` (lib test) due to 2 previous errors
+exit=101
+
+=== cargo test -p toolaah-api --locked --test router
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 59.34s
+     Running tests/router/main.rs (/home/dipen/.cargo-target/497/debug/build/toolaah-api/08aa9ae795fc0077/out/router-08aa9ae795fc0077)
+
+running 10 tests
+test unset::router_asks_unset_answers_busy_with_or_without_bearer ... ok
+test reach::router_unknown_paths_stay_404_with_every_slot_set ... ok
+test unset::router_wa_with_a_missing_slot_answers_busy_after_the_bearer ... ok
+test auth::router_unset_bridge_auth_is_401_before_busy ... ok
+test auth::router_wa_bearer_checked_before_busy ... ok
+test sse::router_sse_cap_shared_33rd_stream_is_busy ... ok
+test auth::router_unset_bridge_auth_is_401_on_wa_and_asks ... ok
+test unset::router_trades_with_a_missing_seam_answers_busy ... ok
+test reach::router_every_mounted_route_reaches_its_handler ... FAILED
+test unset::router_no_slots_set_answers_busy_on_every_route ... FAILED
+
+failures:
+
+---- reach::router_every_mounted_route_reaches_its_handler stdout ----
+
+thread 'reach::router_every_mounted_route_reaches_its_handler' (1780883) panicked at crates/toolaah-api/tests/router/reach.rs:16:9:
+assertion `left == right` failed: PATCH /v1/bars/9001
+  left: 404
+ right: 200
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- unset::router_no_slots_set_answers_busy_on_every_route stdout ----
+
+thread 'unset::router_no_slots_set_answers_busy_on_every_route' (1780887) panicked at crates/toolaah-api/tests/router/fakes.rs:524:5:
+assertion `left == right` failed: PATCH /v1/bars/9001: status
+  left: 404
+ right: 503
+
+
+failures:
+    reach::router_every_mounted_route_reaches_its_handler
+    unset::router_no_slots_set_answers_busy_on_every_route
+
+test result: FAILED. 8 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+error: test failed, to rerun pass `-p toolaah-api --test router`
+exit=101
+=== cargo test -p toolaah-api --locked --test stock_alloc
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.97s
+     Running tests/stock_alloc/main.rs (/home/dipen/.cargo-target/497/debug/build/toolaah-api/4677c2c7d7893783/out/stock_alloc-4677c2c7d7893783)
+
+running 12 tests
+test stock_alloc_patch_bar_ok_echoes_bar_and_etag ... FAILED
+test stock_alloc_plan_lines_serialize ... ok
+test stock_alloc_patch_bar_port_errors ... FAILED
+test stock_alloc_errors_typed_service_pass_through ... ok
+test stock_alloc_patch_bar_request_errors_zero_calls ... FAILED
+test stock_alloc_impact_not_found ... FAILED
+test stock_alloc_implements_port_against_mock ... ok
+test stock_alloc_impact_request_errors_zero_calls ... FAILED
+test stock_alloc_patch_bar_passes_bar_no_and_empty_patch ... FAILED
+test stock_alloc_impact_ok_decodes_patch ... FAILED
+test stock_alloc_errors_typed_zero_writes ... ok
+test stock_alloc_at_fr_112_a ... ok
+
+failures:
+
+---- stock_alloc_patch_bar_ok_echoes_bar_and_etag stdout ----
+
+thread 'stock_alloc_patch_bar_ok_echoes_bar_and_etag' (1781544) panicked at crates/toolaah-api/tests/stock_alloc/main.rs:566:5:
+assertion `left == right` failed: Null
+  left: 404
+ right: 200
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- stock_alloc_patch_bar_port_errors stdout ----
+
+thread 'stock_alloc_patch_bar_port_errors' (1781546) panicked at crates/toolaah-api/tests/stock_alloc/main.rs:172:5:
+assertion `left == right` failed
+  left: None
+ right: Some("application/problem+json")
+
+---- stock_alloc_patch_bar_request_errors_zero_calls stdout ----
+
+thread 'stock_alloc_patch_bar_request_errors_zero_calls' (1781547) panicked at crates/toolaah-api/tests/stock_alloc/main.rs:171:5:
+assertion `left == right` failed: status of Null
+  left: 404
+ right: 428
+
+---- stock_alloc_impact_not_found stdout ----
+
+thread 'stock_alloc_impact_not_found' (1781540) panicked at crates/toolaah-api/tests/stock_alloc/main.rs:172:5:
+assertion `left == right` failed
+  left: None
+ right: Some("application/problem+json")
+
+---- stock_alloc_impact_request_errors_zero_calls stdout ----
+
+thread 'stock_alloc_impact_request_errors_zero_calls' (1781542) panicked at crates/toolaah-api/tests/stock_alloc/main.rs:171:5:
+assertion `left == right` failed: status of Null
+  left: 404
+ right: 422
+
+---- stock_alloc_patch_bar_passes_bar_no_and_empty_patch stdout ----
+
+thread 'stock_alloc_patch_bar_passes_bar_no_and_empty_patch' (1781545) panicked at crates/toolaah-api/tests/stock_alloc/main.rs:600:5:
+assertion `left == right` failed: Null
+  left: 404
+ right: 200
+
+---- stock_alloc_impact_ok_decodes_patch stdout ----
+
+thread 'stock_alloc_impact_ok_decodes_patch' (1781541) panicked at crates/toolaah-api/tests/stock_alloc/main.rs:695:5:
+assertion `left == right` failed: Null
+  left: 404
+ right: 200
+
+
+failures:
+    stock_alloc_impact_not_found
+    stock_alloc_impact_ok_decodes_patch
+    stock_alloc_impact_request_errors_zero_calls
+    stock_alloc_patch_bar_ok_echoes_bar_and_etag
+    stock_alloc_patch_bar_passes_bar_no_and_empty_patch
+    stock_alloc_patch_bar_port_errors
+    stock_alloc_patch_bar_request_errors_zero_calls
+
+test result: FAILED. 5 passed; 7 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+error: test failed, to rerun pass `-p toolaah-api --test stock_alloc`
+exit=101
+=== cargo test -p toolaah-api --locked --test delivery
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+error[E0432]: unresolved import `toolaah_api::routes::delivery`
+  --> crates/toolaah-api/tests/delivery/main.rs:14:5
+   |
+14 | use toolaah_api::routes::delivery;
+   |     ^^^^^^^^^^^^^^^^^^^^^--------
+   |                          |
+   |                          no `delivery` in `routes`
+
+For more information about this error, try `rustc --explain E0432`.
+error: could not compile `toolaah-api` (test "delivery") due to 1 previous error
+exit=101

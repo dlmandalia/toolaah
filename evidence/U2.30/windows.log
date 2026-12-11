@@ -1,0 +1,161 @@
+date: 2026-12-04T06:07:14Z
+os: Microsoft Windows 11 Home Single Language 10.0.26300 (host)
+shell: Windows PowerShell 5.1.26100.10068 (powershell.exe), calling wsl.exe -d Ubuntu (WSL2 counts as the Windows host; no native Windows Rust toolchain)
+PS> Set-Location C:\toolaah-wt\153-u2-30-m09-cut
+checkout: 82485cb
+PS> wsl.exe -d Ubuntu -- bash -lc "cargo test -p toolaah-trade --test cut_qty"
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 48.62s
+     Running tests/cut_qty/main.rs (target/debug/build/toolaah-trade/afac1e0353533a5f/out/cut_qty-afac1e0353533a5f)
+
+running 14 tests
+test at_fr_124_a_before_delivery_day_is_future ... ok
+test at_fr_124_c_future_not_due_and_empty_date_is_hold_and_ask ... ok
+test at_fr_124_b_on_or_after_delivery_day_is_due ... ok
+test at_fr_126_e_cut_below_delivered_is_released_locked_with_zero_writes ... ok
+test at_fr_126_d_partial_cut_reverses_newest_row_only ... ok
+test at_fr_126_d_partial_cut_uses_unallocated_first_and_keeps_remainder ... ok
+test at_fr_126_d_skips_delivered_and_reversed_rows ... ok
+test at_fr_126_e_cut_above_booked_qty_is_validation_with_zero_writes ... ok
+test cut_qty_call_order_and_store_errors ... ok
+test cut_qty_row_cap_exactly_32_is_one_set_based_call ... ok
+test cut_qty_row_cap_over_32_is_validation_with_zero_writes ... ok
+test cut_qty_down_to_exactly_delivered_is_allowed ... ok
+test at_fr_126_e_zero_or_negative_cut_is_validation_with_no_call ... ok
+test cut_qty_sql_constants_carry_the_lock_clauses ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+exit: 0
+
+PS> wsl.exe -d Ubuntu -- bash -lc "cargo test -p toolaah-delivery --test cut_fence"
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 31.92s
+     Running tests/cut_fence/main.rs (target/debug/build/toolaah-delivery/6a6aa0a81ceefb48/out/cut_fence-6a6aa0a81ceefb48)
+
+running 7 tests
+test cut_fence_order_share_lock_error_stops_before_allocations ... ok
+test cut_fence_order_share_then_allocations_returns_snapshot ... ok
+test cut_fence_sql_constants_carry_the_lock_clauses ... ok
+test cut_fence_recheck_changed_delivered_peti_is_released_locked ... ok
+test cut_fence_recheck_stale_version_is_released_locked ... ok
+test cut_fence_recheck_row_reversed_or_released_is_released_locked ... ok
+test cut_fence_recheck_missing_row_is_released_locked ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+exit: 0
+
+PS> wsl.exe -d Ubuntu -- bash -lc "cargo check --workspace"
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+warning: unused dependency `tokio`
+  --> crates/toolaah-alloc/Cargo.toml:12:1
+   |
+12 | tokio = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `tokio`
+warning: `toolaah-alloc` (manifest) generated 1 warning
+warning: unused dependency `toolaah-api`
+  --> crates/toolaah-core-bin/Cargo.toml:12:1
+   |
+12 | toolaah-api = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `toolaah-api`
+warning: unused dependency `toolaah-db`
+  --> crates/toolaah-core-bin/Cargo.toml:13:1
+   |
+13 | toolaah-db = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-db`
+warning: unused dependency `toolaah-idem`
+  --> crates/toolaah-core-bin/Cargo.toml:14:1
+   |
+14 | toolaah-idem = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-idem`
+warning: `toolaah-core-bin` (manifest) generated 3 warnings
+warning: unused dependency `arrayvec`
+  --> crates/toolaah-excess/Cargo.toml:11:1
+   |
+11 | arrayvec = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `arrayvec`
+warning: `toolaah-excess` (manifest) generated 1 warning
+warning: unused dependency `tokio`
+  --> crates/toolaah-idem/Cargo.toml:12:1
+   |
+12 | tokio = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `tokio`
+warning: `toolaah-idem` (manifest) generated 1 warning
+warning: unused dependency `arrayvec`
+  --> crates/toolaah-pricing/Cargo.toml:10:1
+   |
+10 | arrayvec = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `arrayvec`
+warning: `toolaah-pricing` (manifest) generated 1 warning
+warning: unused dependency `bumpalo`
+  --> crates/toolaah-trade/Cargo.toml:11:1
+   |
+11 | bumpalo = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `bumpalo`
+warning: `toolaah-trade` (manifest) generated 1 warning
+warning: unused dependency `arrayvec`
+  --> crates/toolaah-wa-parse/Cargo.toml:10:1
+   |
+10 | arrayvec = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `arrayvec`
+warning: unused dependency `bumpalo`
+  --> crates/toolaah-wa-parse/Cargo.toml:11:1
+   |
+11 | bumpalo = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `bumpalo`
+warning: `toolaah-wa-parse` (manifest) generated 2 warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4m 59s
+exit: 0
+

@@ -1,0 +1,56 @@
+date: 2026-12-04T05:44:25Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 (Ubuntu 24.04.4 LTS)
+checkout: 8b698c5 (factory/153-u2-30-m09-cut), tests written, src/cut_qty and src/cut_fence not yet present
+
+$ cargo test -p toolaah-trade --test cut_qty
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+error[E0432]: unresolved import `toolaah_trade::cut_qty`
+  --> crates/toolaah-trade/tests/cut_qty/fake.rs:11:20
+   |
+11 | use toolaah_trade::cut_qty::{AllocRow, AllocState, CutSnapshot, CutStore};
+   |                    ^^^^^^^ could not find `cut_qty` in `toolaah_trade`
+
+error[E0432]: unresolved import `toolaah_trade::cut_qty`
+ --> crates/toolaah-trade/tests/cut_qty/main.rs:9:20
+  |
+9 | use toolaah_trade::cut_qty::{
+  |                    ^^^^^^^ could not find `cut_qty` in `toolaah_trade`
+
+For more information about this error, try `rustc --explain E0432`.
+error: could not compile `toolaah-trade` (test "cut_qty") due to 2 previous errors
+exit: 101
+
+$ cargo test -p toolaah-delivery --test cut_fence
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+error[E0432]: unresolved import `toolaah_delivery::cut_fence`
+  --> crates/toolaah-delivery/tests/cut_fence/fake.rs:10:23
+   |
+10 | use toolaah_delivery::cut_fence::{AllocState, FenceRow, FenceSnapshot, FenceStore};
+   |                       ^^^^^^^^^ could not find `cut_fence` in `toolaah_delivery`
+
+error[E0432]: unresolved import `toolaah_delivery::cut_fence`
+ --> crates/toolaah-delivery/tests/cut_fence/main.rs:8:23
+  |
+8 | use toolaah_delivery::cut_fence::{
+  |                       ^^^^^^^^^ could not find `cut_fence` in `toolaah_delivery`
+
+For more information about this error, try `rustc --explain E0432`.
+error: could not compile `toolaah-delivery` (test "cut_fence") due to 2 previous errors
+exit: 101
+

@@ -1,0 +1,166 @@
+date: 2026-12-06T06:37:56Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS (WSL2)
+rust: rustc 1.100.0 (0ef1bc386 2026-11-09)
+checkout: 0875767 (factory/309-cr-064-follow-up) + uncommitted new test in crates/toolaah-core-bin/tests/wire_invoice.rs; refused() temporarily moves AmountOverflow and LineTarget onto the 409 arm (reverted after this run)
+
+$ cargo test -p toolaah-core-bin -- wire_invoice
+warning: unused dependency `toolaah-alloc`
+  --> crates/toolaah-core-bin/Cargo.toml:30:1
+   |
+30 | toolaah-alloc = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `toolaah-alloc`
+warning: unused dependency `toolaah-delivery`
+  --> crates/toolaah-core-bin/Cargo.toml:36:1
+   |
+36 | toolaah-delivery = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-delivery`
+warning: unused dependency `toolaah-do`
+  --> crates/toolaah-core-bin/Cargo.toml:32:1
+   |
+32 | toolaah-do = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-do`
+warning: unused dependency `toolaah-excess`
+  --> crates/toolaah-core-bin/Cargo.toml:31:1
+   |
+31 | toolaah-excess = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-excess`
+warning: unused dependency `toolaah-notes`
+  --> crates/toolaah-core-bin/Cargo.toml:40:1
+   |
+40 | toolaah-notes = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-notes`
+warning: unused dependency `toolaah-pricing`
+  --> crates/toolaah-core-bin/Cargo.toml:26:1
+   |
+26 | toolaah-pricing = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-pricing`
+warning: unused dependency `toolaah-stock`
+  --> crates/toolaah-core-bin/Cargo.toml:28:1
+   |
+28 | toolaah-stock = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-stock`
+warning: unused dependency `toolaah-trade`
+  --> crates/toolaah-core-bin/Cargo.toml:24:1
+   |
+24 | toolaah-trade = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-trade`
+warning: `toolaah-core-bin` (manifest) generated 8 warnings
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5m 51s
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/622/debug/build/toolaah-core-bin/cac5bb73a15f0bdf/out/toolaah_core_bin-cac5bb73a15f0bdf)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (/home/dipen/.cargo-target/622/debug/build/toolaah-core-bin/3362e380cebc2c11/out/toolaah_core_bin-3362e380cebc2c11)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/config.rs (/home/dipen/.cargo-target/622/debug/build/toolaah-core-bin/e987c42894388f21/out/config-e987c42894388f21)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.00s
+
+     Running tests/env_guard.rs (/home/dipen/.cargo-target/622/debug/build/toolaah-core-bin/b4db6a98a78c5fab/out/env_guard-b4db6a98a78c5fab)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/shutdown.rs (/home/dipen/.cargo-target/622/debug/build/toolaah-core-bin/2d33f926987549f8/out/shutdown-2d33f926987549f8)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+     Running tests/startup.rs (/home/dipen/.cargo-target/622/debug/build/toolaah-core-bin/58555b1576ba89a4/out/startup-58555b1576ba89a4)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.00s
+
+     Running tests/wire_admin.rs (/home/dipen/.cargo-target/622/debug/build/toolaah-core-bin/f1db866032d0df1b/out/wire_admin-f1db866032d0df1b)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s
+
+     Running tests/wire_booking_post.rs (/home/dipen/.cargo-target/622/debug/build/toolaah-core-bin/b3987a3c2921a4b0/out/wire_booking_post-b3987a3c2921a4b0)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 14 filtered out; finished in 0.00s
+
+     Running tests/wire_contacts.rs (/home/dipen/.cargo-target/622/debug/build/toolaah-core-bin/388de6bc263fa6fa/out/wire_contacts-388de6bc263fa6fa)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.00s
+
+     Running tests/wire_docs.rs (/home/dipen/.cargo-target/622/debug/build/toolaah-core-bin/162ca3aebf760b5d/out/wire_docs-162ca3aebf760b5d)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.00s
+
+     Running tests/wire_extra_short_settlement.rs (/home/dipen/.cargo-target/622/debug/build/toolaah-core-bin/04735f26c7229db0/out/wire_extra_short_settlement-04735f26c7229db0)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s
+
+     Running tests/wire_invoice.rs (/home/dipen/.cargo-target/622/debug/build/toolaah-core-bin/6104fb9a84a838e3/out/wire_invoice-6104fb9a84a838e3)
+
+running 12 tests
+test wire_invoice::wire_invoice_amount_overflow_and_line_target_are_500_internal_without_leak ... FAILED
+test wire_invoice::wire_invoice_bind_prompt_returns_token_and_prompt_without_binding ... ok
+test wire_invoice::wire_invoice_confirm_without_token_is_rejected_before_any_call ... ok
+test wire_invoice::wire_invoice_cas_miss_and_unique_violation_are_2019 ... ok
+test wire_invoice::wire_invoice_ingest_and_first_current_never_confirm ... ok
+test wire_invoice::wire_invoice_stale_token_is_2023_with_no_write ... ok
+test wire_invoice::wire_invoice_replay_of_the_same_pair_returns_the_first_body ... ok
+test wire_invoice::wire_invoice_wa_confirm_without_claim_is_2025 ... ok
+test wire_invoice::wire_invoice_ui_and_wa_actors_reach_the_port_unchanged ... ok
+test wire_invoice::wire_invoice_token_for_another_pair_is_2023_with_no_write ... ok
+test wire_invoice::wire_invoice_wa_identity_needs_the_bridge_bearer ... ok
+test wire_invoice::wire_invoice_bad_actors_get_4xx_and_no_port_call ... ok
+
+failures:
+
+---- wire_invoice::wire_invoice_amount_overflow_and_line_target_are_500_internal_without_leak stdout ----
+
+thread 'wire_invoice::wire_invoice_amount_overflow_and_line_target_are_500_internal_without_leak' (3988780) panicked at crates/toolaah-core-bin/tests/wire_invoice.rs:284:17:
+assertion `left == right` failed: AmountOverflow on /v1/invoices
+  left: 409
+ right: 500
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    wire_invoice::wire_invoice_amount_overflow_and_line_target_are_500_internal_without_leak
+
+test result: FAILED. 11 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `-p toolaah-core-bin --test wire_invoice`
+
+exit: 101

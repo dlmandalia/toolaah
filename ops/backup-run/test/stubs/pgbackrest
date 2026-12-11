@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# Stub pgbackrest for ops/backup-run/test.sh. Records its argv and environment
+# in $STUB_STATE, copies the --config-include-path dir with each file's mode,
+# echoes the secret values it finds there (run.sh must redact them), and fails
+# or hangs when $STUB_STATE/fail_<step> or hang_<step> exists.
+set -euo pipefail
+S=${STUB_STATE:?}
+printf 'pgbackrest %s\n' "$*" >> "$S/calls.log"
+{ printf -- '--- pgbackrest %s\n' "$*"; env; } >> "$S/env.log"
+inc= cmd= type=
+for a in "$@"; do
+  case $a in
+    --config-include-path=*) inc=${a#*=} ;;
+    --type=*) type=${a#*=} ;;
+    --*) ;;
+    *) cmd=$a ;;
+  esac
+done
+n=$(grep -c '^pgbackrest ' "$S/calls.log")
+if [[ -n $inc ]]; then
+  mkdir -p "$S/conf/$n"
+  for f in "$inc"/*; do
+    b=${f##*/}
+    cp -L -- "$f" "$S/conf/$n/$b"
+    printf 'mode %s %s %s\n' "$n" "$b" "$(stat -L -c %a -- "$f")" >> "$S/modes.log"
+  done
+fi
+if [[ $cmd == version ]]; then
+  echo 'pgBackRest 2.54.0 (stub)'
+  exit 0
+fi
+step=$cmd
+if [[ $cmd == backup ]]; then step=$type; fi
+if [[ -n $inc ]]; then
+  while IFS='=' read -r k v; do
+    echo "stub: $k is $v"
+    echo "stub stderr: $v" >&2
+  done < <(cat -- "$inc"/*.conf | grep -E '^(repo1-s3-key|repo1-s3-key-secret|repo1-cipher-pass)=')
+fi
+if [[ -e $S/hang_$step ]]; then /bin/sleep 30; fi
+if [[ -e $S/fail_$step ]]; then
+  echo "stub: $step failed" >&2
+  exit 37
+fi
+echo "stub: $step ok"

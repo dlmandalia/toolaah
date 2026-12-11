@@ -1,0 +1,80 @@
+run: linux
+date: 2026-12-10T02:24:39Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+rust: rustc 1.100.0 (0ef1bc386 2026-11-09)
+checkout: 052bfcb7 (factory/350-cr-115-api-seams), base origin/main 99394073
+
+$ cargo nextest run --locked -p toolaah-trade --features postgres --test pg --no-fail-fast --success-output immediate -E test(pg_get_returns_current_version_and_not_found)   (TOOLAAH_TEST_DB_URL=postgres://postgres@127.0.0.1:55432/toolaah_test, PGPASSWORD=<pg_super_password>)
+exit: 0
+        PASS [ 269.455s] (1/1) toolaah-trade::pg pg_get_returns_current_version_and_not_found
+     Summary [ 269.458s] 1 test run: 1 passed (1 slow), 16 skipped
+
+$ cargo nextest run --locked -p toolaah-core-bin --features postgres --test wire_trades --no-fail-fast --success-output immediate    (TOOLAAH_TEST_DB_URL=postgres://postgres@127.0.0.1:55432/toolaah_test, PGPASSWORD=<pg_super_password>)
+exit: 0
+        PASS [   0.020s] (1/8) toolaah-core-bin::wire_trades wire_trades_error_map
+        PASS [   0.020s] (2/8) toolaah-core-bin::wire_trades wire_trades_sets_merged_impls
+        PASS [   0.031s] (3/8) toolaah-core-bin::wire_trades wire_trades_in_wire_all
+        PASS [   3.826s] (4/8) toolaah-core-bin::wire_trades at_fr_74_a
+        PASS [ 692.558s] (5/8) toolaah-core-bin::wire_trades wire_trades
+        PASS [ 705.003s] (6/8) toolaah-core-bin::wire_trades wire_trades_events_end_on_shutdown
+        PASS [ 709.898s] (7/8) toolaah-core-bin::wire_trades wire_trades_parties_smoke
+        PASS [ 817.067s] (8/8) toolaah-core-bin::wire_trades at_fr_10_a
+     Summary [ 817.070s] 8 tests run: 8 passed (4 slow), 2 skipped
+
+$ cargo nextest run --locked -p toolaah-core-bin --features postgres --test pg_boot --no-fail-fast --success-output immediate    (TOOLAAH_TEST_DB_URL=postgres://postgres@127.0.0.1:55432/toolaah_test, PGPASSWORD=<pg_super_password>)
+exit: 0
+        PASS [   0.021s] (1/2) toolaah-core-bin::pg_boot pg_boot_without_handle_leaves_slots_unset
+        PASS [   1.121s] (2/2) toolaah-core-bin::pg_boot pg_boot
+     Summary [   1.122s] 2 tests run: 2 passed, 0 skipped
+
+$ cargo nextest run --locked -p toolaah-core-bin --features postgres --test e2e --no-fail-fast --success-output immediate    (TOOLAAH_TEST_DB_URL=postgres://postgres@127.0.0.1:55432/toolaah_test, PGPASSWORD=<pg_super_password>)
+exit: 0
+        PASS [ 149.402s] (1/3) toolaah-core-bin::e2e e2e_boot_flow
+        PASS [ 153.421s] (2/3) toolaah-core-bin::e2e kinds::idle_workers_claim_rows_inserted_later
+        PASS [ 181.657s] (3/3) toolaah-core-bin::e2e kinds::ac6_each_worker_claims_only_its_kind
+     Summary [ 181.658s] 3 tests run: 3 passed (3 slow), 0 skipped
+
+$ cargo nextest run --locked -p toolaah-core-bin --features postgres --test pg_slots --no-fail-fast --success-output immediate    (TOOLAAH_TEST_DB_URL=postgres://postgres@127.0.0.1:55432/toolaah_test, PGPASSWORD=<pg_super_password>)
+exit: 0
+        PASS [   0.015s] (1/4) toolaah-core-bin::pg_slots do_service_unset_without_default_issuer
+        PASS [   0.015s] (2/4) toolaah-core-bin::pg_slots alloc_and_delivery_unset_without_units
+        PASS [   0.015s] (3/4) toolaah-core-bin::pg_slots pg_slots_set_with_no_io
+        PASS [   0.016s] (4/4) toolaah-core-bin::pg_slots no_handle_leaves_u2_00q_slots_unset
+     Summary [   0.016s] 4 tests run: 4 passed, 0 skipped
+
+$ cargo test --locked -p toolaah-core-bin --test startup
+exit: 0
+test at_nfr_19_a ... ok
+test core_bin_main_di_lib_thin_main_smoke ... ok
+test exit_code_db_down_after_30s ... ok
+test at_nfr_8_a ... ok
+test pg_mon_reads_fence_and_l0 ... ok
+test port_slots_cover_module_ports ... ok
+test prod_rejects_unset_or_mock_ports ... ok
+test fence_blocks_ready ... ok
+test startup_ack_l0_recorded ... ok
+test exit_code_ingest_seam ... ok
+test exit_code_config_missing ... ok
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 12.29s
+
+$ cargo nextest run --locked -p toolaah-core-bin --features postgres --test wire_trades --success-output immediate   (TOOLAAH_TEST_DB_URL unset: SKIP db expected)
+exit: 0
+        PASS [   8.104s] (1/8) toolaah-core-bin::wire_trades at_fr_74_a
+    SKIP db: no test database
+        PASS [  11.067s] (2/8) toolaah-core-bin::wire_trades wire_trades_sets_merged_impls
+        PASS [  16.946s] (3/8) toolaah-core-bin::wire_trades wire_trades_error_map
+        PASS [  19.813s] (4/8) toolaah-core-bin::wire_trades wire_trades
+    SKIP db: TOOLAAH_TEST_DB_URL unset
+        PASS [  19.814s] (5/8) toolaah-core-bin::wire_trades at_fr_10_a
+    SKIP db: TOOLAAH_TEST_DB_URL unset
+        PASS [  19.814s] (6/8) toolaah-core-bin::wire_trades wire_trades_events_end_on_shutdown
+    SKIP db: TOOLAAH_TEST_DB_URL unset
+        PASS [  19.814s] (7/8) toolaah-core-bin::wire_trades wire_trades_parties_smoke
+    SKIP db: TOOLAAH_TEST_DB_URL unset
+        PASS [  22.743s] (8/8) toolaah-core-bin::wire_trades wire_trades_in_wire_all
+     Summary [  22.744s] 8 tests run: 8 passed, 2 skipped
+
+$ cargo tree -p toolaah-trade --features postgres | grep -c toolaah-api
+0
+
+result: PASS

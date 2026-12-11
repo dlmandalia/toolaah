@@ -1,0 +1,44 @@
+# U2.28 Linux evidence: 2026-12-05T08:04:22Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 GNU/Linux (Ubuntu 24.04.4 LTS, WSL2)
+base: origin/main 7b595ae; head: 7099190
+
+$ cargo check --workspace
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 20.59s
+exit: 0
+
+# run 1: TOOLAAH_TEST_DB_URL unset
+$ env -u TOOLAAH_TEST_DB_URL cargo nextest run -p toolaah-core-bin -E 'binary(wire_notes)'
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 39s
+────────────
+ Nextest run ID ecdcb580-db05-4baf-bec8-3a651223134c with nextest profile: default
+    Starting 1 test across 1 binary (15 binaries skipped)
+        PASS [   0.159s] (1/1) toolaah-core-bin::wire_notes notes_routes_against_mock
+────────────
+     Summary [   0.159s] 1 test run: 1 passed, 0 skipped
+exit: 0
+
+# run 2 (TOOLAAH_TEST_DB_URL set) not made: binary(wire_notes) has no DB test, because AT-FR-126-a / AT-FR-127-a
+# are not written (evidence/U2.28/defects.md b, c, e). Run 1 is the whole binary.
+
+$ cargo clippy -p toolaah-core-bin --all-targets -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 8.95s
+exit: 0
+
+$ bash factory/checks.sh (gate script from the main checkout, run in this worktree)
+toolaah checks in /mnt/c/toolaah-wt/151-u2-28-m25-notes
+test r#gen::codegen_fixtures::fixtures_match_openapi has been running for over 60 seconds
+test r#gen::codegen_fixtures::fixtures_match_openapi ... ok
+test notes_routes_against_mock ... ok
+toolaah checks passed
+exit: 0
+
+# Round 4 Linux run: 2026-12-05T13:24:01Z; head: cf10f0d
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 GNU/Linux (Ubuntu 24.04.4 LTS, WSL2)
+$ cargo nextest run -p toolaah-core-bin -E 'binary(wire_notes)'
+        PASS [   0.009s] (1/2) toolaah-core-bin::wire_notes notes_writes_need_bridge_bearer_for_wa
+        PASS [   0.014s] (2/2) toolaah-core-bin::wire_notes notes_routes_against_mock
+     Summary [   0.014s] 2 tests run: 2 passed, 0 skipped
+exit: 0
+$ cargo clippy -p toolaah-core-bin --all-targets -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 6.56s
+exit: 0

@@ -1,0 +1,27 @@
+{
+  "outcome": "ok",
+  "json": {
+    "kind": "booking",
+    "side": "buy",
+    "party_raw": "JJPL",
+    "party_match": "JJPL",
+    "commodity": "silver",
+    "qty": null,
+    "unit": null,
+    "peti": 1,
+    "premium": null,
+    "mcx": null,
+    "gst_incl_price": null,
+    "price_type": null,
+    "fix_lines": [],
+    "total_mode": null,
+    "delivery_hint": null,
+    "is_limit_order": false,
+    "reply_to_msg_id": null,
+    "confidence": 0.0,
+    "unsure_fields": [
+      "mcx"
+    ]
+  },
+  "delay_ms": 800
+}

@@ -1,0 +1,50 @@
+date: 2026-12-06T16:42:38Z
+os: Microsoft Windows 11 Home Single Language / Microsoft Windows NT 10.0.26300.0
+shell: Windows PowerShell 5.1.26100.10068
+node: v24.15.0, npm 11.12.1
+checkout: 1916a2c (factory/312-cr-075-m10-ui), copied to C:\Users\dipen\AppData\Local\Temp\cr075-ui2 (node_modules and dist excluded)
+
+PS> npm ci --prefer-offline
+
+added 132 packages, and audited 133 packages in 40s
+
+21 packages are looking for funding
+  run `npm fund` for details
+
+found 0 vulnerabilities
+
+exit=0
+
+PS> npm test -- receipts
+
+> toolaah-ui@0.1.0 test
+> vitest run receipts
+
+
+ RUN  v5.1.2 C:/Users/dipen/AppData/Local/Temp/cr075-ui2
+
+ ✓ tests/receipts/receipts.test.tsx (9 tests) 719ms
+
+ Test Files  1 passed (1)
+      Tests  9 passed (9)
+   Start at  22:13:20
+   Duration  2.74s (environment 45%, tests 29%, import 17%, transform 8%)
+
+
+exit=0
+
+PS> npm run build
+
+> toolaah-ui@0.1.0 build
+> vite build
+
+vite v7.3.8 building client environment for production...
+transforming...
+✓ 28 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                  0.32 kB │ gzip:  0.23 kB
+dist/assets/index-D8gIruiX.js  222.60 kB │ gzip: 69.33 kB
+✓ built in 1.03s
+
+exit=0

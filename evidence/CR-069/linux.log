@@ -1,0 +1,52 @@
+# CR-069 Linux (WSL2 Ubuntu): pg test target with TOOLAAH_TEST_DB_URL set, and clippy with --features postgres.
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 GNU/Linux
+rust: rustc 1.100.0 (0ef1bc386 2026-11-09)
+commit: aec22bb on factory/303-cr-069-m18-postgres
+date: 2026-12-06T05:56:14Z
+db: compose.test.yml profile db; TOOLAAH_TEST_DB_URL=postgres://toolaah_app@127.0.0.1:55432/toolaah_test; PGPASSWORD=<from tests/.secrets/pg_app_password, not printed>
+
+$ cargo test -p toolaah-delivery --features postgres --test pg --locked
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.37s
+     Running tests/pg/main.rs (/home/dipen/.cargo-target/614/debug/build/toolaah-delivery/cd95f748e64a006b/out/pg-cd95f748e64a006b)
+
+running 22 tests
+test extra_short::cr069_series_lock_is_the_bigint_copy ... ok
+test port::adapter_extra_short_delegates ... ok
+test extra_short::cr069_lock_trade_unknown_and_units_error ... ok
+test lock::lock_leaves_out_missing_ids ... ok
+test extra_short::cr069_short_not_final_writes_nothing ... ok
+test extra_short::cr069_main_only_schema_final_short_is_internal ... ok
+test extra_short::cr069_unknown_void_and_stamped_trades ... ok
+test lock::lock_returns_rows_ascending ... ok
+test extra_short::cr069_lock_trade_holds_the_trade_lock ... ok
+test extra_short::cr069_final_short_net_member_opens_no_ask ... ok
+test extra_short::cr069_unit_mismatch ... ok
+test extra_short::cr069_extra_leg_fails_closed ... ok
+test lock::lock_takes_trade_share_first ... ok
+test lock::lock_blocks_on_held_allocation ... ok
+test extra_short::cr069_exact_weight_writes_nothing ... ok
+test extra_short::cr069_final_short_opens_one_ask ... ok
+test extra_short::cr069_missing_or_bad_settings_fail_closed ... ok
+test release::release_empty_writes_nothing ... ok
+test release::release_on_closed_short_trade_is_internal ... ok
+test port::adapter_handover_against_schema ... ok
+test release::release_updates_rows_and_appends_once ... ok
+test release::release_stale_version_writes_nothing ... ok
+
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.00s
+
+exit: 0
+
+$ cargo clippy -p toolaah-delivery --features postgres --all-targets --locked -- -D warnings
+warning: unused dependency `sqlx`
+  --> crates/toolaah-delivery/Cargo.toml:13:1
+   |
+13 | sqlx = { workspace = true, optional = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `sqlx`
+help: to still use for development builds, move to `dev-dependencies`
+warning: `toolaah-delivery` (manifest) generated 1 warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.36s
+exit: 0

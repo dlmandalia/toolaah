@@ -1,0 +1,34 @@
+date: 2026-12-04T06:47:02Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 (WSL2 Ubuntu 24.04.4 LTS)
+cargo: cargo 1.100.0 (3acc79c0c 2026-11-05) / rustc 1.100.0 (0ef1bc386 2026-11-09)
+checkout: c6956d3
+
+$ cargo test -p toolaah-wa-parse --test qty_cut --locked
+running 9 tests
+test at_fr_126_d ... ok
+test at_fr_126_a ... ok
+test qty_cut_free_text_intent_units_and_decimals ... ok
+test qty_cut_free_text_intent_unsure ... ok
+test robust::qty_cut_overflow_is_unsure ... ok
+test qty_cut_free_text_intent_not_a_cut ... ok
+test robust::qty_cut_odd_text_no_panic ... ok
+test qty_cut_free_text_intent_wordings ... ok
+test robust::qty_cut_proptest_no_panic ... ok
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.48s
+exit=0
+
+$ cargo check --workspace --locked
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.25s
+exit=0
+
+$ cargo clippy -p toolaah-wa-parse --all-targets --locked -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.15s
+exit=0
+
+$ grep -rn "allow(clippy" crates/toolaah-wa-parse/src/qty_cut
+exit=1 (1 = no match)
+
+$ bash factory/checks.sh
+    ... (165 "test result: ok" lines, 0 FAILED)
+toolaah checks passed
+exit=0

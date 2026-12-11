@@ -1,0 +1,24 @@
+command: cargo test -p toolaah-alloc --test commit
+exit_code: 0
+timestamp: 2026-12-04T01:16:00+05:30
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 (Ubuntu WSL2, ext4 worktree)
+commit: 578c423
+---
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 31.15s
+     Running tests/commit/main.rs (/home/dipen/.cargo-target/cr036-evidence/debug/build/toolaah-alloc/af2748087b733dcf/out/commit-af2748087b733dcf)
+
+running 12 tests
+test package_qty_stamp_hook::commit_stamps_non_default_package ... ok
+test package_qty_stamp_hook::commit_stamps_silver_package ... ok
+test package_qty_stamp_hook::commit_stamp_survives_package_change ... ok
+test package_qty_stamp_hook::commit_stamps_only_new_lines_beside_kept_pin ... ok
+test package_qty_stamp_hook::commit_without_bar_meta_writes_nothing ... ok
+test errors::commit_errors_typed_zero_writes ... ok
+test package_qty_stamp_hook::commit_stamps_null_package ... ok
+test port_mock::commit_implements_port_against_mock ... ok
+test fr85::commit_at_fr_85_a ... ok
+test reject::commit_at_nfr_24_a ... ok
+test reject::commit_pins_only_saves_empty_and_appends_event ... ok
+test race::commit_at_nfr_16_a ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s

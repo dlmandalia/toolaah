@@ -1,0 +1,49 @@
+date: 2026-12-04T05:54:20Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 GNU/Linux (WSL2 Ubuntu)
+toolchain: cargo 1.100.0 (3acc79c0c 2026-11-05) / rustc 1.100.0 (0ef1bc386 2026-11-09)
+checkout: a3514ca (worktree /mnt/c/toolaah-wt/149-u2-26-m38-noteservice)
+
+$ cargo test -p toolaah-notes --test note
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 12.79s
+     Running tests/note.rs (/home/dipen/.cargo-target/196/debug/build/toolaah-notes/f2fc005235662dae/out/note-f2fc005235662dae)
+
+running 33 tests
+test at_fr_127_a_dn_all_14_fields_next_number ... ok
+test at_fr_127_b_cn_numbered_from_cn_series ... ok
+test at_fr_127_d_i_cn_dn_independent_series ... ok
+test at_fr_127_c_cn_and_dn_total_equals_amount ... ok
+test at_fr_127_d_ii_seed_77_gives_78 ... ok
+test at_fr_127_d_iii_fy_rollover_31_mar_1_apr ... ok
+test at_fr_127_d_v_cancel_burns_never_reused ... ok
+test at_fr_127_d_iv_two_issuers_independent ... ok
+test at_fr_127_d_table_series_invariants ... ok
+test at_fr_127_d_vi_custom_number_format ... ok
+test at_fr_127_d_ii_bad_seed_is_validation ... ok
+test at_fr_127_d_vi_format_without_n_is_validation ... ok
+test at_fr_127_d_vii_only_cn_dn_series_touched ... ok
+test at_fr_127_f_minus_1000_50_is_minus_1001_cn ... ok
+test cancel_stale_version_is_2001 ... ok
+test cancel_then_edit_is_2001_with_no_new_rows ... ok
+test issuer_invoice_issuer_x_series ... ok
+test at_fr_127_e_half_up_to_rupee_with_round_off ... ok
+test issuer_unparsable_default_is_1001 ... ok
+test cancel_twice_is_2001_with_no_new_rows ... ok
+test port_get_list_edit_cancel ... ok
+test issuer_no_invoice_uses_default_issuer ... ok
+test zero_amount_is_no_note_and_writes_nothing ... ok
+test rollback_after_advance_keeps_next_no ... ok
+test edit_supersedes_first_then_issues_rn ... ok
+test at_fr_129_a_no_gst_no_tds_line ... ok
+test at_fr_127_d_iii_fy_label_table ... ok
+test cancel_supersedes_then_reversal_then_burn ... ok
+test rollback_on_tx_drop_leaves_no_gap ... ok
+test edit_unknown_note_is_not_found ... ok
+test issuer_missing_default_is_1001_no_write ... ok
+test issue_system_source_is_validation ... ok
+test edit_stale_version_is_2001_and_changes_nothing ... ok
+
+test result: ok. 33 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+
+$ grep -nE "toolaah_tax|toolaah-tax|f32|f64" crates/toolaah-notes/src/note.rs
+(exit 1: no match)

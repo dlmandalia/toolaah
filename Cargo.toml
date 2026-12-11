@@ -18,6 +18,7 @@ members = [
     "crates/toolaah-ingest",
     "crates/toolaah-ledger",
     "crates/toolaah-metrics",
+    "crates/toolaah-notes",
     "crates/toolaah-notify",
     "crates/toolaah-outbox",
     "crates/toolaah-party",
@@ -52,11 +53,34 @@ edition = "2024"
 toolaah-ports = { path = "contracts/ports" }
 toolaah-types = { path = "contracts/types" }
 toolaah-clock = { path = "contracts/clock" }
+# Internal crates core-bin wires (CR-039, U2.01 D3/D4/D6) and the M38 crate (CR-039, U2.37)
+toolaah-api = { path = "crates/toolaah-api" }
+toolaah-db = { path = "crates/toolaah-db" }
+toolaah-idem = { path = "crates/toolaah-idem" }
+toolaah-notes = { path = "crates/toolaah-notes" }
+# CR-042 (U2.02-U2.06 wiring)
+toolaah-outbox = { path = "crates/toolaah-outbox" }
+toolaah-trade = { path = "crates/toolaah-trade" }
+toolaah-party = { path = "crates/toolaah-party" }
+toolaah-pricing = { path = "crates/toolaah-pricing" }
+toolaah-tax = { path = "crates/toolaah-tax" }
+toolaah-stock = { path = "crates/toolaah-stock" }
+toolaah-alloc-engine = { path = "crates/toolaah-alloc-engine" }
+toolaah-alloc = { path = "crates/toolaah-alloc" }
+toolaah-excess = { path = "crates/toolaah-excess" }
+toolaah-do = { path = "crates/toolaah-do" }
+toolaah-docs = { path = "crates/toolaah-docs" }
+toolaah-render = { path = "crates/toolaah-render" }
+toolaah-vault = { path = "crates/toolaah-vault" }
+toolaah-delivery = { path = "crates/toolaah-delivery" }
+toolaah-settings = { path = "crates/toolaah-settings" }
 # Runtime
+arc-swap = "1"
 arrayvec = "0.7.8"
 axum = "0.8.9"
 bumpalo = "3.20.4"
 calamine = "0.38.0"
+flate2 = "1.1.11"
 hyper = { version = "1.13.0", features = ["client", "http1", "http2", "server"] }
 pdf-extract = "0.12.1"
 regex = "1.13.2"
@@ -67,10 +91,12 @@ toml = "0.8.23"
 sha2 = "0.11.2"
 smallvec = "1.16.6"
 sqlx = { version = "0.9.1", default-features = false, features = ["postgres", "runtime-tokio"] }
+trybuild = "=1.0.125"
 tokio = { version = "1.54.1", features = ["full"] }
 tower = { version = "0.5.3", features = ["limit", "load-shed", "timeout", "util"] }
 typst = "0.15.1"
 typst-pdf = "0.15.1"
+zip = { version = "9.8.2", default-features = false, features = ["deflate"] }
 # Dev
 async-trait = "0.1.92"
 criterion = "0.8.2"

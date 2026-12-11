@@ -1,0 +1,459 @@
+date: 2026-12-06T21:17:47Z
+uname: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64
+host: WSL2 Ubuntu (Linux)
+postgresql: docker postgres:16 (trust auth, fsync=off) on 127.0.0.1:55433
+$ TOOLAAH_TEST_PG_URL=postgres://postgres@127.0.0.1:55433/postgres PSQL='docker exec -i toolaah-rsc-pg psql -U postgres' bash evidence/U3.32/run.sh /home/dipen/toolaah-wt/300-u3-32-fr-163
+checkout: 39dce08 (factory/300-u3-32-fr-163), /home/dipen/toolaah-wt/300-u3-32-fr-163
+rustc: rustc 1.100.0 (0ef1bc386 2026-11-09)
+server: PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+
+# AC1: without the postgres feature: 1 ignored test; run, it fails naming the feature and the variable
+
+$ cargo test -p toolaah-read --test delivery_net_g7
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.10s
+     Running tests/delivery_net_g7/main.rs (/home/dipen/.cargo-target/300/debug/build/toolaah-read/fe85826c9204ed6e/out/delivery_net_g7-fe85826c9204ed6e)
+
+running 1 test
+test delivery_net_g7_needs_postgres_feature ... ignored, needs PostgreSQL: set TOOLAAH_TEST_PG_URL and run with --include-ignored
+
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+exit=0
+
+$ cargo test -p toolaah-read --test delivery_net_g7 -- --include-ignored
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running tests/delivery_net_g7/main.rs (/home/dipen/.cargo-target/300/debug/build/toolaah-read/fe85826c9204ed6e/out/delivery_net_g7-fe85826c9204ed6e)
+
+running 1 test
+test delivery_net_g7_needs_postgres_feature ... FAILED
+
+failures:
+
+---- delivery_net_g7_needs_postgres_feature stdout ----
+
+thread 'delivery_net_g7_needs_postgres_feature' (39533) panicked at crates/toolaah-read/tests/delivery_net_g7/main.rs:26:5:
+delivery_net_g7 needs `--features postgres` (the sqlx client) and TOOLAAH_TEST_PG_URL (see crates/toolaah-read/tests/delivery_net_g7/README.md)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    delivery_net_g7_needs_postgres_feature
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p toolaah-read --test delivery_net_g7`
+exit=101
+
+# AC2: the gate filter lists only delivery_net_g7 tests
+
+$ cargo test -p toolaah-read --features postgres -- delivery_net_g7 --include-ignored --list
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.81s
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/300/debug/build/toolaah-read/096392771b917fcf/out/toolaah_read-096392771b917fcf)
+0 tests, 0 benchmarks
+     Running tests/delivery_net_g7/main.rs (/home/dipen/.cargo-target/300/debug/build/toolaah-read/519e63994d827883/out/delivery_net_g7-519e63994d827883)
+delivery_net_g7::credit::a8_concurrent_credits_never_exceed_cap: test
+delivery_net_g7::credit::a8_credit_on_closed_status: test
+delivery_net_g7::credit::a8_insert_net_in_later_status: test
+delivery_net_g7::credit::g61_10_alloc_view_executes_with_case: test
+delivery_net_g7::credit::g61_10_over_credit_and_non_member_credit: test
+delivery_net_g7::credit::g61_12_over_stamp_breaks_identity: test
+delivery_net_g7::immut::g61_4_allowed_move_sp_to_cf: test
+delivery_net_g7::immut::g61_4_backward_and_skipped_status: test
+delivery_net_g7::immut::g61_4_child_update_delete_denied: test
+delivery_net_g7::immut::g61_4_member_insert_from_other_xid: test
+delivery_net_g7::immut::g61_4_second_event_per_net_trade_kind: test
+delivery_net_g7::immut::g61_4_second_issued_note_per_net: test
+delivery_net_g7::immut::g61_4_second_net_same_key: test
+delivery_net_g7::immut::g61_4_second_open_ask_per_net: test
+delivery_net_g7::link::a7_a15_invoice_line_on_issued_invoice: test
+delivery_net_g7::link::g61_14_two_commodity_nets_one_invoice: test
+delivery_net_g7::member::a20_member_without_do_stamp: test
+delivery_net_g7::member::a5_app_role_not_superuser_or_bypassrls: test
+delivery_net_g7::member::a5_member_insert_wrong_trade: test
+delivery_net_g7::member::a5_member_trade_key_update: test
+delivery_net_g7::member::scope_gold_buy_non_do_unchanged: test
+delivery_net_g7::read::a16_shared_trade_shows_once: test
+delivery_net_g7::read::g61_5_members_pending_zero_and_fulfilled_gone: test
+delivery_net_g7::read::g61_7_working_line_identity: test
+delivery_net_g7::remainder::g61_2_remainder_full_1e6: test
+delivery_net_g7::remainder::g61_2_remainder_property: test
+delivery_net_g7::remainder::g61_2_zero_w_and_negative_p_rejected: test
+delivery_net_g7::sums::a19_fix_rate_p_range: test
+delivery_net_g7::sums::a19_net_e4_cap: test
+delivery_net_g7::sums::g61_13_a4_net_sums_at_commit: test
+
+30 tests, 0 benchmarks
+     Running tests/pending_delivery/main.rs (/home/dipen/.cargo-target/300/debug/build/toolaah-read/afce751732b2204c/out/pending_delivery-afce751732b2204c)
+0 tests, 0 benchmarks
+     Running tests/pending_delivery_g7/main.rs (/home/dipen/.cargo-target/300/debug/build/toolaah-read/45fe7fe46c53668b/out/pending_delivery_g7-45fe7fe46c53668b)
+0 tests, 0 benchmarks
+     Running tests/pending_net/main.rs (/home/dipen/.cargo-target/300/debug/build/toolaah-read/a2b8197a9ff1dee7/out/pending_net-a2b8197a9ff1dee7)
+0 tests, 0 benchmarks
+     Running tests/pg/main.rs (/home/dipen/.cargo-target/300/debug/build/toolaah-read/c5bba9bda968597c/out/pg-c5bba9bda968597c)
+0 tests, 0 benchmarks
+     Running tests/status_sse/main.rs (/home/dipen/.cargo-target/300/debug/build/toolaah-read/e12f74db787b35ea/out/status_sse-e12f74db787b35ea)
+0 tests, 0 benchmarks
+     Running tests/views/main.rs (/home/dipen/.cargo-target/300/debug/build/toolaah-read/1b5334a7f97ef199/out/views-1b5334a7f97ef199)
+0 tests, 0 benchmarks
+   Doc-tests toolaah_read
+0 tests, 0 benchmarks
+exit=0
+
+# AC3: the standard run
+
+$ cargo test -p toolaah-read --features postgres --test delivery_net_g7 -- delivery_net_g7 --include-ignored --skip g61_2_remainder_full
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.12s
+     Running tests/delivery_net_g7/main.rs (/home/dipen/.cargo-target/300/debug/build/toolaah-read/519e63994d827883/out/delivery_net_g7-519e63994d827883)
+
+running 29 tests
+test delivery_net_g7::credit::a8_insert_net_in_later_status ... ok
+test delivery_net_g7::link::g61_14_two_commodity_nets_one_invoice ... ok
+test delivery_net_g7::immut::g61_4_allowed_move_sp_to_cf ... ok
+test delivery_net_g7::immut::g61_4_second_open_ask_per_net ... ok
+test delivery_net_g7::immut::g61_4_second_net_same_key ... ok
+test delivery_net_g7::immut::g61_4_member_insert_from_other_xid ... ok
+test delivery_net_g7::immut::g61_4_second_issued_note_per_net ... FAILED
+test delivery_net_g7::immut::g61_4_second_event_per_net_trade_kind ... ok
+test delivery_net_g7::immut::g61_4_backward_and_skipped_status ... ok
+test delivery_net_g7::credit::g61_10_over_credit_and_non_member_credit ... ok
+test delivery_net_g7::credit::g61_10_alloc_view_executes_with_case ... ok
+test delivery_net_g7::immut::g61_4_child_update_delete_denied ... ok
+test delivery_net_g7::credit::a8_credit_on_closed_status ... ok
+test delivery_net_g7::credit::g61_12_over_stamp_breaks_identity ... FAILED
+test delivery_net_g7::link::a7_a15_invoice_line_on_issued_invoice ... ok
+test delivery_net_g7::member::a20_member_without_do_stamp ... ok
+test delivery_net_g7::member::a5_app_role_not_superuser_or_bypassrls ... ok
+test delivery_net_g7::remainder::g61_2_zero_w_and_negative_p_rejected ... ok
+test delivery_net_g7::credit::a8_concurrent_credits_never_exceed_cap ... ok
+test delivery_net_g7::member::a5_member_insert_wrong_trade ... ok
+test delivery_net_g7::sums::a19_fix_rate_p_range ... ok
+test delivery_net_g7::sums::a19_net_e4_cap ... ok
+test delivery_net_g7::member::a5_member_trade_key_update ... ok
+test delivery_net_g7::read::g61_7_working_line_identity ... ok
+test delivery_net_g7::read::a16_shared_trade_shows_once ... ok
+test delivery_net_g7::member::scope_gold_buy_non_do_unchanged ... ok
+test delivery_net_g7::read::g61_5_members_pending_zero_and_fulfilled_gone ... ok
+test delivery_net_g7::sums::g61_13_a4_net_sums_at_commit ... ok
+test delivery_net_g7::remainder::g61_2_remainder_property ... ok
+
+failures:
+
+---- delivery_net_g7::immut::g61_4_second_issued_note_per_net stdout ----
+
+thread 'delivery_net_g7::immut::g61_4_second_issued_note_per_net' (40052) panicked at crates/toolaah-read/tests/delivery_net_g7/immut.rs:208:9:
+assertion `left == right` failed: SQLSTATE: permission denied for table note
+  left: "42501"
+ right: "23505"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- delivery_net_g7::credit::g61_12_over_stamp_breaks_identity stdout ----
+
+thread 'delivery_net_g7::credit::g61_12_over_stamp_breaks_identity' (40041) panicked at crates/toolaah-read/tests/delivery_net_g7/credit.rs:340:9:
+assertion `left == right` failed: over-stamp 0.3 on a 0.2 short must be rejected; the statement returned Ok(())
+  left: (1, 1)
+ right: (0, 0)
+
+
+failures:
+    delivery_net_g7::credit::g61_12_over_stamp_breaks_identity
+    delivery_net_g7::immut::g61_4_second_issued_note_per_net
+
+test result: FAILED. 27 passed; 2 failed; 0 ignored; 0 measured; 1 filtered out; finished in 9.85s
+
+error: test failed, to rerun pass `-p toolaah-read --test delivery_net_g7`
+exit=101
+
+# AC4: the full G-61-2 run (10^6 cases, fixed seed)
+
+$ cargo test -p toolaah-read --features postgres --test delivery_net_g7 -- delivery_net_g7::remainder::g61_2_remainder_full_1e6 --include-ignored --exact --nocapture
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.14s
+     Running tests/delivery_net_g7/main.rs (/home/dipen/.cargo-target/300/debug/build/toolaah-read/519e63994d827883/out/delivery_net_g7-519e63994d827883)
+
+running 1 test
+test delivery_net_g7::remainder::g61_2_remainder_full_1e6 has been running for over 60 seconds
+g61_2_remainder_full_1e6: 1000000 cases, seed 0x606100025eed0001
+test delivery_net_g7::remainder::g61_2_remainder_full_1e6 ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 29 filtered out; finished in 780.07s
+
+exit=0
+
+# AC5: TOOLAAH_TEST_PG_URL unset (every test must fail, naming the variable)
+
+$ env -u TOOLAAH_TEST_PG_URL cargo test -p toolaah-read --features postgres --test delivery_net_g7 -- delivery_net_g7 --include-ignored --skip g61_2_remainder_full
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.16s
+     Running tests/delivery_net_g7/main.rs (/home/dipen/.cargo-target/300/debug/build/toolaah-read/519e63994d827883/out/delivery_net_g7-519e63994d827883)
+
+running 29 tests
+test delivery_net_g7::credit::a8_insert_net_in_later_status ... FAILED
+test delivery_net_g7::credit::g61_10_alloc_view_executes_with_case ... FAILED
+test delivery_net_g7::credit::a8_credit_on_closed_status ... FAILED
+test delivery_net_g7::credit::g61_10_over_credit_and_non_member_credit ... FAILED
+test delivery_net_g7::credit::g61_12_over_stamp_breaks_identity ... FAILED
+test delivery_net_g7::immut::g61_4_allowed_move_sp_to_cf ... FAILED
+test delivery_net_g7::immut::g61_4_backward_and_skipped_status ... FAILED
+test delivery_net_g7::immut::g61_4_child_update_delete_denied ... FAILED
+test delivery_net_g7::immut::g61_4_member_insert_from_other_xid ... FAILED
+test delivery_net_g7::immut::g61_4_second_event_per_net_trade_kind ... FAILED
+test delivery_net_g7::credit::a8_concurrent_credits_never_exceed_cap ... FAILED
+test delivery_net_g7::immut::g61_4_second_issued_note_per_net ... FAILED
+test delivery_net_g7::immut::g61_4_second_net_same_key ... FAILED
+test delivery_net_g7::immut::g61_4_second_open_ask_per_net ... FAILED
+test delivery_net_g7::link::g61_14_two_commodity_nets_one_invoice ... FAILED
+test delivery_net_g7::link::a7_a15_invoice_line_on_issued_invoice ... FAILED
+test delivery_net_g7::member::a20_member_without_do_stamp ... FAILED
+test delivery_net_g7::member::a5_member_insert_wrong_trade ... FAILED
+test delivery_net_g7::member::a5_app_role_not_superuser_or_bypassrls ... FAILED
+test delivery_net_g7::member::a5_member_trade_key_update ... FAILED
+test delivery_net_g7::member::scope_gold_buy_non_do_unchanged ... FAILED
+test delivery_net_g7::read::a16_shared_trade_shows_once ... FAILED
+test delivery_net_g7::read::g61_7_working_line_identity ... FAILED
+test delivery_net_g7::read::g61_5_members_pending_zero_and_fulfilled_gone ... FAILED
+test delivery_net_g7::remainder::g61_2_remainder_property ... FAILED
+test delivery_net_g7::remainder::g61_2_zero_w_and_negative_p_rejected ... FAILED
+test delivery_net_g7::sums::a19_fix_rate_p_range ... FAILED
+test delivery_net_g7::sums::a19_net_e4_cap ... FAILED
+test delivery_net_g7::sums::g61_13_a4_net_sums_at_commit ... FAILED
+
+failures:
+
+---- delivery_net_g7::credit::a8_insert_net_in_later_status stdout ----
+
+thread 'delivery_net_g7::credit::a8_insert_net_in_later_status' (80919) panicked at crates/toolaah-read/tests/delivery_net_g7/harness.rs:28:9:
+TOOLAAH_TEST_PG_URL is unset or empty: set it to a postgres:// URL of a role that may CREATE DATABASE, on PostgreSQL 16 (see crates/toolaah-read/tests/delivery_net_g7/README.md)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- delivery_net_g7::credit::g61_10_alloc_view_executes_with_case stdout ----
+
+thread 'delivery_net_g7::credit::g61_10_alloc_view_executes_with_case' (80920) panicked at crates/toolaah-read/tests/delivery_net_g7/harness.rs:28:9:
+TOOLAAH_TEST_PG_URL is unset or empty: set it to a postgres:// URL of a role that may CREATE DATABASE, on PostgreSQL 16 (see crates/toolaah-read/tests/delivery_net_g7/README.md)
+
+---- delivery_net_g7::credit::a8_credit_on_closed_status stdout ----
+
+thread 'delivery_net_g7::credit::a8_credit_on_closed_status' (80918) panicked at crates/toolaah-read/tests/delivery_net_g7/harness.rs:28:9:
+TOOLAAH_TEST_PG_URL is unset or empty: set it to a postgres:// URL of a role that may CREATE DATABASE, on PostgreSQL 16 (see crates/toolaah-read/tests/delivery_net_g7/README.md)
+
+---- delivery_net_g7::credit::g61_10_over_credit_and_non_member_credit stdout ----
+
+thread 'delivery_net_g7::credit::g61_10_over_credit_and_non_member_credit' (80921) panicked at crates/toolaah-read/tests/delivery_net_g7/harness.rs:28:9:
+TOOLAAH_TEST_PG_URL is unset or empty: set it to a postgres:// URL of a role that may CREATE DATABASE, on PostgreSQL 16 (see crates/toolaah-read/tests/delivery_net_g7/README.md)
+
+---- delivery_net_g7::credit::g61_12_over_stamp_breaks_identity stdout ----
+
+thread 'delivery_net_g7::credit::g61_12_over_stamp_breaks_identity' (80923) panicked at crates/toolaah-read/tests/delivery_net_g7/harness.rs:28:9:
+TOOLAAH_TEST_PG_URL is unset or empty: set it to a postgres:// URL of a role that may CREATE DATABASE, on PostgreSQL 16 (see crates/toolaah-read/tests/delivery_net_g7/README.md)
+
+---- delivery_net_g7::immut::g61_4_allowed_move_sp_to_cf stdout ----
+
+thread 'delivery_net_g7::immut::g61_4_allowed_move_sp_to_cf' (80925) panicked at crates/toolaah-read/tests/delivery_net_g7/harness.rs:28:9:
+TOOLAAH_TEST_PG_URL is unset or empty: set it to a postgres:// URL of a role that may CREATE DATABASE, on PostgreSQL 16 (see crates/toolaah-read/tests/delivery_net_g7/README.md)
+
+---- delivery_net_g7::immut::g61_4_backward_and_skipped_status stdout ----
+
+thread 'delivery_net_g7::immut::g61_4_backward_and_skipped_status' (80926) panicked at crates/toolaah-read/tests/delivery_net_g7/harness.rs:28:9:
+TOOLAAH_TEST_PG_URL is unset or empty: set it to a postgres:// URL of a role that may CREATE DATABASE, on PostgreSQL 16 (see crates/toolaah-read/tests/delivery_net_g7/README.md)
+
+---- delivery_net_g7::immut::g61_4_child_update_delete_denied stdout ----
+
+thread 'delivery_net_g7::immut::g61_4_child_update_delete_denied' (80928) panicked at crates/toolaah-read/tests/delivery_net_g7/harness.rs:28:9:
+TOOLAAH_TEST_PG_URL is unset or empty: set it to a postgres:// URL of a role that may CREATE DATABASE, on PostgreSQL 16 (see crates/toolaah-read/tests/delivery_net_g7/README.md)
+
+---- delivery_net_g7::immut::g61_4_member_insert_from_other_xid stdout ----
+
+thread 'delivery_net_g7::immut::g61_4_member_insert_from_other_xid' (80930) panicked at crates/toolaah-read/tests/delivery_net_g7/harness.rs:28:9:
+TOOLAAH_TEST_PG_URL is unset or empty: set it to a postgres:// URL of a role that may CREATE DATABASE, on PostgreSQL 16 (see crates/toolaah-read/tests/delivery_net_g7/README.md)
+
+---- delivery_net_g7::immut::g61_4_second_event_per_net_trade_kind stdout ----
+
+thread 'delivery_net_g7::immut::g61_4_second_event_per_net_trade_kind' (80931) panicked at crates/toolaah-read/tests/delivery_net_g7/harness.rs:28:9:
+TOOLAAH_TEST_PG_URL is unset or empty: set it to a postgres:// URL of a role that may CREATE DATABASE, on PostgreSQL 16 (see crates/toolaah-read/tests/delivery_net_g7/README.md)
+
+---- delivery_net_g7::credit::a8_concurrent_credits_never_exceed_cap stdout ----
+
+thread 'delivery_net_g7::credit::a8_concurrent_credits_never_exceed_cap' (80917) panicked at crates/toolaah-read/tests/delivery_net_g7/harness.rs:28:9:
+TOOLAAH_TEST_PG_URL is unset or empty: set it to a postgres:// URL of a role that may CREATE DATABASE, on PostgreSQL 16 (see crates/toolaah-read/tests/delivery_net_g7/README.md)
+
+---- delivery_net_g7::immut::g61_4_second_issued_note_per_net stdout ----
+
+thread 'delivery_net_g7::immut::g61_4_second_issued_note_per_net' (80932) panicked at crates/toolaah-read/tests/delivery_net_g7/harness.rs:28:9:
+TOOLAAH_TEST_PG_URL is unset or empty: set it to a postgres:// URL of a role that may CREATE DATABASE, on PostgreSQL 16 (see crates/toolaah-read/tests/delivery_net_g7/README.md)
+
+---- delivery_net_g7::immut::g61_4_second_net_same_key stdout ----
+
+thread 'delivery_net_g7::immut::g61_4_second_net_same_key' (80933) panicked at crates/toolaah-read/tests/delivery_net_g7/harness.rs:28:9:
+TOOLAAH_TEST_PG_URL is unset or empty: set it to a postgres:// URL of a role that may CREATE DATABASE, on PostgreSQL 16 (see crates/toolaah-read/tests/delivery_net_g7/README.md)
+
+---- delivery_net_g7::immut::g61_4_second_open_ask_per_net stdout ----
+
+thread 'delivery_net_g7::immut::g61_4_second_open_ask_per_net' (80934) panicked at crates/toolaah-read/tests/delivery_net_g7/harness.rs:28:9:
+TOOLAAH_TEST_PG_URL is unset or empty: set it to a postgres:// URL of a role that may CREATE DATABASE, on PostgreSQL 16 (see crates/toolaah-read/tests/delivery_net_g7/README.md)
+
+---- delivery_net_g7::link::g61_14_two_commodity_nets_one_invoice stdout ----
+
+thread 'delivery_net_g7::link::g61_14_two_commodity_nets_one_invoice' (80936) panicked at crates/toolaah-read/tests/delivery_net_g7/harness.rs:28:9:
+TOOLAAH_TEST_PG_URL is unset or empty: set it to a postgres:// URL of a role that may CREATE DATABASE, on PostgreSQL 16 (see crates/toolaah-read/tests/delivery_net_g7/README.md)
+
+---- delivery_net_g7::link::a7_a15_invoice_line_on_issued_invoice stdout ----
+
+thread 'delivery_net_g7::link::a7_a15_invoice_line_on_issued_invoice' (80935) panicked at crates/toolaah-read/tests/delivery_net_g7/harness.rs:28:9:
+TOOLAAH_TEST_PG_URL is unset or empty: set it to a postgres:// URL of a role that may CREATE DATABASE, on PostgreSQL 16 (see crates/toolaah-read/tests/delivery_net_g7/README.md)
+
+---- delivery_net_g7::member::a20_member_without_do_stamp stdout ----
+
+thread 'delivery_net_g7::member::a20_member_without_do_stamp' (80937) panicked at crates/toolaah-read/tests/delivery_net_g7/harness.rs:28:9:
+TOOLAAH_TEST_PG_URL is unset or empty: set it to a postgres:// URL of a role that may CREATE DATABASE, on PostgreSQL 16 (see crates/toolaah-read/tests/delivery_net_g7/README.md)
+
+---- delivery_net_g7::member::a5_member_insert_wrong_trade stdout ----
+
+thread 'delivery_net_g7::member::a5_member_insert_wrong_trade' (80939) panicked at crates/toolaah-read/tests/delivery_net_g7/harness.rs:28:9:
+TOOLAAH_TEST_PG_URL is unset or empty: set it to a postgres:// URL of a role that may CREATE DATABASE, on PostgreSQL 16 (see crates/toolaah-read/tests/delivery_net_g7/README.md)
+
+---- delivery_net_g7::member::a5_app_role_not_superuser_or_bypassrls stdout ----
+
+thread 'delivery_net_g7::member::a5_app_role_not_superuser_or_bypassrls' (80938) panicked at crates/toolaah-read/tests/delivery_net_g7/harness.rs:28:9:
+TOOLAAH_TEST_PG_URL is unset or empty: set it to a postgres:// URL of a role that may CREATE DATABASE, on PostgreSQL 16 (see crates/toolaah-read/tests/delivery_net_g7/README.md)
+
+---- delivery_net_g7::member::a5_member_trade_key_update stdout ----
+
+thread 'delivery_net_g7::member::a5_member_trade_key_update' (80940) panicked at crates/toolaah-read/tests/delivery_net_g7/harness.rs:28:9:
+TOOLAAH_TEST_PG_URL is unset or empty: set it to a postgres:// URL of a role that may CREATE DATABASE, on PostgreSQL 16 (see crates/toolaah-read/tests/delivery_net_g7/README.md)
+
+---- delivery_net_g7::member::scope_gold_buy_non_do_unchanged stdout ----
+
+thread 'delivery_net_g7::member::scope_gold_buy_non_do_unchanged' (80941) panicked at crates/toolaah-read/tests/delivery_net_g7/harness.rs:28:9:
+TOOLAAH_TEST_PG_URL is unset or empty: set it to a postgres:// URL of a role that may CREATE DATABASE, on PostgreSQL 16 (see crates/toolaah-read/tests/delivery_net_g7/README.md)
+
+---- delivery_net_g7::read::a16_shared_trade_shows_once stdout ----
+
+thread 'delivery_net_g7::read::a16_shared_trade_shows_once' (80942) panicked at crates/toolaah-read/tests/delivery_net_g7/harness.rs:28:9:
+TOOLAAH_TEST_PG_URL is unset or empty: set it to a postgres:// URL of a role that may CREATE DATABASE, on PostgreSQL 16 (see crates/toolaah-read/tests/delivery_net_g7/README.md)
+
+---- delivery_net_g7::read::g61_7_working_line_identity stdout ----
+
+thread 'delivery_net_g7::read::g61_7_working_line_identity' (80944) panicked at crates/toolaah-read/tests/delivery_net_g7/harness.rs:28:9:
+TOOLAAH_TEST_PG_URL is unset or empty: set it to a postgres:// URL of a role that may CREATE DATABASE, on PostgreSQL 16 (see crates/toolaah-read/tests/delivery_net_g7/README.md)
+
+---- delivery_net_g7::read::g61_5_members_pending_zero_and_fulfilled_gone stdout ----
+
+thread 'delivery_net_g7::read::g61_5_members_pending_zero_and_fulfilled_gone' (80943) panicked at crates/toolaah-read/tests/delivery_net_g7/harness.rs:28:9:
+TOOLAAH_TEST_PG_URL is unset or empty: set it to a postgres:// URL of a role that may CREATE DATABASE, on PostgreSQL 16 (see crates/toolaah-read/tests/delivery_net_g7/README.md)
+
+---- delivery_net_g7::remainder::g61_2_remainder_property stdout ----
+
+thread 'delivery_net_g7::remainder::g61_2_remainder_property' (80945) panicked at crates/toolaah-read/tests/delivery_net_g7/harness.rs:28:9:
+TOOLAAH_TEST_PG_URL is unset or empty: set it to a postgres:// URL of a role that may CREATE DATABASE, on PostgreSQL 16 (see crates/toolaah-read/tests/delivery_net_g7/README.md)
+
+---- delivery_net_g7::remainder::g61_2_zero_w_and_negative_p_rejected stdout ----
+
+thread 'delivery_net_g7::remainder::g61_2_zero_w_and_negative_p_rejected' (80946) panicked at crates/toolaah-read/tests/delivery_net_g7/harness.rs:28:9:
+TOOLAAH_TEST_PG_URL is unset or empty: set it to a postgres:// URL of a role that may CREATE DATABASE, on PostgreSQL 16 (see crates/toolaah-read/tests/delivery_net_g7/README.md)
+
+---- delivery_net_g7::sums::a19_fix_rate_p_range stdout ----
+
+thread 'delivery_net_g7::sums::a19_fix_rate_p_range' (80947) panicked at crates/toolaah-read/tests/delivery_net_g7/harness.rs:28:9:
+TOOLAAH_TEST_PG_URL is unset or empty: set it to a postgres:// URL of a role that may CREATE DATABASE, on PostgreSQL 16 (see crates/toolaah-read/tests/delivery_net_g7/README.md)
+
+---- delivery_net_g7::sums::a19_net_e4_cap stdout ----
+
+thread 'delivery_net_g7::sums::a19_net_e4_cap' (80948) panicked at crates/toolaah-read/tests/delivery_net_g7/harness.rs:28:9:
+TOOLAAH_TEST_PG_URL is unset or empty: set it to a postgres:// URL of a role that may CREATE DATABASE, on PostgreSQL 16 (see crates/toolaah-read/tests/delivery_net_g7/README.md)
+
+---- delivery_net_g7::sums::g61_13_a4_net_sums_at_commit stdout ----
+
+thread 'delivery_net_g7::sums::g61_13_a4_net_sums_at_commit' (80949) panicked at crates/toolaah-read/tests/delivery_net_g7/harness.rs:28:9:
+TOOLAAH_TEST_PG_URL is unset or empty: set it to a postgres:// URL of a role that may CREATE DATABASE, on PostgreSQL 16 (see crates/toolaah-read/tests/delivery_net_g7/README.md)
+
+
+failures:
+    delivery_net_g7::credit::a8_concurrent_credits_never_exceed_cap
+    delivery_net_g7::credit::a8_credit_on_closed_status
+    delivery_net_g7::credit::a8_insert_net_in_later_status
+    delivery_net_g7::credit::g61_10_alloc_view_executes_with_case
+    delivery_net_g7::credit::g61_10_over_credit_and_non_member_credit
+    delivery_net_g7::credit::g61_12_over_stamp_breaks_identity
+    delivery_net_g7::immut::g61_4_allowed_move_sp_to_cf
+    delivery_net_g7::immut::g61_4_backward_and_skipped_status
+    delivery_net_g7::immut::g61_4_child_update_delete_denied
+    delivery_net_g7::immut::g61_4_member_insert_from_other_xid
+    delivery_net_g7::immut::g61_4_second_event_per_net_trade_kind
+    delivery_net_g7::immut::g61_4_second_issued_note_per_net
+    delivery_net_g7::immut::g61_4_second_net_same_key
+    delivery_net_g7::immut::g61_4_second_open_ask_per_net
+    delivery_net_g7::link::a7_a15_invoice_line_on_issued_invoice
+    delivery_net_g7::link::g61_14_two_commodity_nets_one_invoice
+    delivery_net_g7::member::a20_member_without_do_stamp
+    delivery_net_g7::member::a5_app_role_not_superuser_or_bypassrls
+    delivery_net_g7::member::a5_member_insert_wrong_trade
+    delivery_net_g7::member::a5_member_trade_key_update
+    delivery_net_g7::member::scope_gold_buy_non_do_unchanged
+    delivery_net_g7::read::a16_shared_trade_shows_once
+    delivery_net_g7::read::g61_5_members_pending_zero_and_fulfilled_gone
+    delivery_net_g7::read::g61_7_working_line_identity
+    delivery_net_g7::remainder::g61_2_remainder_property
+    delivery_net_g7::remainder::g61_2_zero_w_and_negative_p_rejected
+    delivery_net_g7::sums::a19_fix_rate_p_range
+    delivery_net_g7::sums::a19_net_e4_cap
+    delivery_net_g7::sums::g61_13_a4_net_sums_at_commit
+
+test result: FAILED. 0 passed; 29 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `-p toolaah-read --test delivery_net_g7`
+exit=101
+
+# AC6: no database left behind
+
+$ docker exec -i toolaah-rsc-pg psql -U postgres -Atc select count(*) from pg_database where datname like 'toolaah_u332_%'
+0
+exit=0
+
+# AC7: owner connections (su) only seed fixtures or read; attacks use app()
+
+$ grep -n db.su() crates/toolaah-read/tests/delivery_net_g7/credit.rs crates/toolaah-read/tests/delivery_net_g7/delivery_net_g7.rs crates/toolaah-read/tests/delivery_net_g7/fixture.rs crates/toolaah-read/tests/delivery_net_g7/harness.rs crates/toolaah-read/tests/delivery_net_g7/immut.rs crates/toolaah-read/tests/delivery_net_g7/link.rs crates/toolaah-read/tests/delivery_net_g7/main.rs crates/toolaah-read/tests/delivery_net_g7/member.rs crates/toolaah-read/tests/delivery_net_g7/read.rs crates/toolaah-read/tests/delivery_net_g7/remainder.rs crates/toolaah-read/tests/delivery_net_g7/sums.rs
+crates/toolaah-read/tests/delivery_net_g7/credit.rs:31:        let mut su = db.su().await;
+crates/toolaah-read/tests/delivery_net_g7/credit.rs:59:        let mut su = db.su().await;
+crates/toolaah-read/tests/delivery_net_g7/credit.rs:91:        let mut su = db.su().await;
+crates/toolaah-read/tests/delivery_net_g7/credit.rs:148:        let mut su = db.su().await;
+crates/toolaah-read/tests/delivery_net_g7/credit.rs:198:        let mut su = db.su().await;
+crates/toolaah-read/tests/delivery_net_g7/credit.rs:316:        let mut su = db.su().await;
+crates/toolaah-read/tests/delivery_net_g7/immut.rs:36:        let mut su = db.su().await;
+crates/toolaah-read/tests/delivery_net_g7/immut.rs:71:        let mut su = db.su().await;
+crates/toolaah-read/tests/delivery_net_g7/immut.rs:104:        let mut su = db.su().await;
+crates/toolaah-read/tests/delivery_net_g7/immut.rs:129:        let mut su = db.su().await;
+crates/toolaah-read/tests/delivery_net_g7/immut.rs:148:        let mut su = db.su().await;
+crates/toolaah-read/tests/delivery_net_g7/immut.rs:190:        let mut su = db.su().await;
+crates/toolaah-read/tests/delivery_net_g7/immut.rs:220:        let mut su = db.su().await;
+crates/toolaah-read/tests/delivery_net_g7/immut.rs:246:        let mut su = db.su().await;
+crates/toolaah-read/tests/delivery_net_g7/link.rs:50:        let mut su = db.su().await;
+crates/toolaah-read/tests/delivery_net_g7/link.rs:109:        let mut su = db.su().await;
+crates/toolaah-read/tests/delivery_net_g7/member.rs:40:        let mut su = db.su().await;
+crates/toolaah-read/tests/delivery_net_g7/member.rs:120:        let mut su = db.su().await;
+crates/toolaah-read/tests/delivery_net_g7/member.rs:176:        let mut su = db.su().await;
+crates/toolaah-read/tests/delivery_net_g7/member.rs:217:        let mut su = db.su().await;
+crates/toolaah-read/tests/delivery_net_g7/read.rs:67:        let mut su = db.su().await;
+crates/toolaah-read/tests/delivery_net_g7/read.rs:156:        let mut su = db.su().await;
+crates/toolaah-read/tests/delivery_net_g7/read.rs:189:        let mut su = db.su().await;
+crates/toolaah-read/tests/delivery_net_g7/remainder.rs:308:    let mut su = db.su().await;
+crates/toolaah-read/tests/delivery_net_g7/remainder.rs:392:        let mut su = db.su().await;
+crates/toolaah-read/tests/delivery_net_g7/sums.rs:15:        let mut su = db.su().await;
+crates/toolaah-read/tests/delivery_net_g7/sums.rs:103:        let mut su = db.su().await;
+crates/toolaah-read/tests/delivery_net_g7/sums.rs:150:        let mut su = db.su().await;
+exit=0
+
+# AC8: no bare is_err; every expect_err names a SQLSTATE and a token
+
+$ grep -n is_err() crates/toolaah-read/tests/delivery_net_g7/credit.rs crates/toolaah-read/tests/delivery_net_g7/delivery_net_g7.rs crates/toolaah-read/tests/delivery_net_g7/fixture.rs crates/toolaah-read/tests/delivery_net_g7/harness.rs crates/toolaah-read/tests/delivery_net_g7/immut.rs crates/toolaah-read/tests/delivery_net_g7/link.rs crates/toolaah-read/tests/delivery_net_g7/main.rs crates/toolaah-read/tests/delivery_net_g7/member.rs crates/toolaah-read/tests/delivery_net_g7/read.rs crates/toolaah-read/tests/delivery_net_g7/remainder.rs crates/toolaah-read/tests/delivery_net_g7/sums.rs
+exit=1
+
+$ grep -c expect_err( crates/toolaah-read/tests/delivery_net_g7/credit.rs crates/toolaah-read/tests/delivery_net_g7/delivery_net_g7.rs crates/toolaah-read/tests/delivery_net_g7/fixture.rs crates/toolaah-read/tests/delivery_net_g7/harness.rs crates/toolaah-read/tests/delivery_net_g7/immut.rs crates/toolaah-read/tests/delivery_net_g7/link.rs crates/toolaah-read/tests/delivery_net_g7/main.rs crates/toolaah-read/tests/delivery_net_g7/member.rs crates/toolaah-read/tests/delivery_net_g7/read.rs crates/toolaah-read/tests/delivery_net_g7/remainder.rs crates/toolaah-read/tests/delivery_net_g7/sums.rs
+crates/toolaah-read/tests/delivery_net_g7/credit.rs:6
+crates/toolaah-read/tests/delivery_net_g7/delivery_net_g7.rs:0
+crates/toolaah-read/tests/delivery_net_g7/fixture.rs:0
+crates/toolaah-read/tests/delivery_net_g7/harness.rs:1
+crates/toolaah-read/tests/delivery_net_g7/immut.rs:7
+crates/toolaah-read/tests/delivery_net_g7/link.rs:1
+crates/toolaah-read/tests/delivery_net_g7/main.rs:0
+crates/toolaah-read/tests/delivery_net_g7/member.rs:4
+crates/toolaah-read/tests/delivery_net_g7/read.rs:0
+crates/toolaah-read/tests/delivery_net_g7/remainder.rs:4
+crates/toolaah-read/tests/delivery_net_g7/sums.rs:3
+exit=0

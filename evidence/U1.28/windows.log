@@ -1,0 +1,78 @@
+date: 2026-11-27T21:25:29Z
+os: Microsoft Windows NT 10.0.26300.0 / Microsoft Windows 11 Home Single Language
+shell: Windows PowerShell 5.1.26100.10068
+
+PS> cmd /c "where cargo 2>&1"
+INFO: Could not find files for the given pattern(s).
+exit=1
+
+WINDOWS-GAP: no Rust toolchain on Windows host
+(native cargo cannot run; the commands run in WSL from PowerShell below, as in evidence/U0.7/windows.log and
+ evidence/U1.82/windows.log. The native Windows run is the windows-latest leg of .github/workflows/ci.yml on the PR.
+ cargo nextest is not installed; 'cargo test -p toolaah-docs series' selects the same six tests.
+ cargo 'Compiling'/'Checking'/'Blocking' lines are omitted; 'bash -lc ... 2>&1' keeps cargo's stderr in this log.
+ The 'unused dependency sha2' manifest warning predates this unit; Cargo.toml is outside owned_paths.)
+
+PS> wsl -d Ubuntu -- bash -lc 'cargo --version 2>&1'
+cargo 1.100.0 (3acc79c0c 2026-11-05)
+exit=0
+
+# RED: copy of this branch with tests/series/ and the U0.9 one-line src/series/mod.rs stub (/tmp/u128/red), as before the code
+PS> wsl -d Ubuntu --cd /tmp/u128/red -- bash -lc 'cargo test -p toolaah-docs --locked series 2>&1'
+error[E0432]: unresolved import `toolaah_docs::series::SeriesStore`
+  --> crates/toolaah-docs/tests/series/support.rs:11:5
+   |
+11 | use toola...Store;
+   |     ^^^^^...-----
+   |                           |
+   |                           no `SeriesStore` in `series`
+
+error[E0432]: unresolved import `toolaah_docs::series::SeriesNumbers`
+  --> crates/toolaah-docs/tests/series/main.rs:12:5
+   |
+12 | use toola...mbers;
+   |     ^^^^^...-----
+   |                           |
+   |                           no `SeriesNumbers` in `series`
+
+For more information about this error, try `rustc --explain E0432`.
+error: could not compile `toolaah-docs` (test "series") due to 2 previous errors
+exit=101
+
+# GREEN
+PS> Set-Location C:\toolaah-wt\039-u1-28-m14-toolaah
+PS> wsl -d Ubuntu --cd /mnt/c/toolaah-wt/039-u1-28-m14-toolaah -- bash -lc 'cargo test -p toolaah-docs --locked series 2>&1'
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 40s
+     Running unittests src/lib.rs (target/debug/build/toolaah-docs/6a3de21fd0b7f110/out/toolaah_docs-6a3de21fd0b7f110)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/series/main.rs (target/debug/build/toolaah-docs/e45b5b87b90357f4/out/series-e45b5b87b90357f4)
+
+running 6 tests
+test series_at_fr_99_a_edited_base_never_reused ... ok
+test series_errors_typed_zero_writes ... ok
+test series_implements_port_against_mock ... ok
+test series_kinds_independent ... ok
+test series_at_fr_47_a_seed_issuers_new_fy_cancelled ... ok
+test series_race_parallel_calls_distinct_consecutive ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+exit=0
+
+PS> wsl -d Ubuntu --cd /mnt/c/toolaah-wt/039-u1-28-m14-toolaah -- bash -lc 'cargo clippy -p toolaah-docs --all-targets --locked -- -D warnings 2>&1'
+warning: unused dependency `sha2`
+  --> crates/toolaah-docs/Cargo.toml:10:1
+   |
+10 | sha2 = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `sha2`
+warning: `toolaah-docs` (manifest) generated 1 warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 17.27s
+exit=0
+

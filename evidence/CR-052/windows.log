@@ -1,0 +1,49 @@
+# CR-052 Windows-host green run
+# command: cmd.exe /c "wsl.exe -d Ubuntu -- bash /tmp/cr052-scripts/win.sh" (runs bash ops/standby/tests/gpc_json.sh from the repo root and from /tmp, sha256sum + cmp of both copied files against the kitchen inputs, git ls-files checks)
+# timestamp: 2026-12-05T00:50:36Z
+# os: Microsoft Windows [Version 10.0.26300.10075] (launched from the Windows host: cmd.exe -> wsl.exe -d Ubuntu; WSL2 counts as the Windows host)
+# commit: fd8f2b7 (branch base 3719e71)
+# result: gpc_json.sh exit 0 from both directories; both sha256 values match the kitchen hashes
+
+=== /tmp/cr052-scripts/win.sh
+WT=/home/dipen/toolaah-wt/273-cr-052-u2-15
+cd "$WT"
+echo "--- bash ops/standby/tests/gpc_json.sh   (from the repo root)"
+bash ops/standby/tests/gpc_json.sh; echo "exit=$?"
+echo "--- cd /tmp && bash $WT/ops/standby/tests/gpc_json.sh"
+(cd /tmp && bash "$WT/ops/standby/tests/gpc_json.sh"); echo "exit=$?"
+echo "--- sha256sum evidence/U2.15/gpc.json ops/standby/gpc-probe.py"
+sha256sum evidence/U2.15/gpc.json ops/standby/gpc-probe.py
+echo "--- cmp against /mnt/c/toolaah-kitchen/cr/CR-052/"
+cmp evidence/U2.15/gpc.json /mnt/c/toolaah-kitchen/cr/CR-052/gpc.json && cmp ops/standby/gpc-probe.py /mnt/c/toolaah-kitchen/cr/CR-052/gpc-probe.py && echo "both identical (cmp exit 0)"
+echo "--- git ls-files -s ops/standby/gpc-probe.py ops/standby/tests/gpc_json.sh; git ls-files | grep -i gvps.json"
+git ls-files -s ops/standby/gpc-probe.py ops/standby/tests/gpc_json.sh
+git ls-files | grep -i gvps.json; echo "grep exit=$? (1 = no gvps.json tracked)"
+=== output
+--- bash ops/standby/tests/gpc_json.sh   (from the repo root)
+PASS evidence/U2.15/gpc.json exists and parses as JSON
+PASS schema == "gpc/1"
+PASS gate == "G-PC"
+PASS production_install_done == false
+PASS real_data_loaded == false
+PASS torn_down_clean == true
+PASS no gvps.json tracked
+exit=0
+--- cd /tmp && bash /home/dipen/toolaah-wt/273-cr-052-u2-15/ops/standby/tests/gpc_json.sh
+PASS evidence/U2.15/gpc.json exists and parses as JSON
+PASS schema == "gpc/1"
+PASS gate == "G-PC"
+PASS production_install_done == false
+PASS real_data_loaded == false
+PASS torn_down_clean == true
+PASS no gvps.json tracked
+exit=0
+--- sha256sum evidence/U2.15/gpc.json ops/standby/gpc-probe.py
+b216ecec42754898598d652b74ecf77c1ced97a77b823cd2910198fb7ddff8ef  evidence/U2.15/gpc.json
+cd4ac1c2eb75166b4d4a52b1344e32a7127b03205417833a435379f1df772416  ops/standby/gpc-probe.py
+--- cmp against /mnt/c/toolaah-kitchen/cr/CR-052/
+both identical (cmp exit 0)
+--- git ls-files -s ops/standby/gpc-probe.py ops/standby/tests/gpc_json.sh; git ls-files | grep -i gvps.json
+100755 0978f24e5fb26f8d39039c354714922cd9caa878 0	ops/standby/gpc-probe.py
+100755 5d404a26db20f142f0c99698589db959d4d8d4b4 0	ops/standby/tests/gpc_json.sh
+grep exit=1 (1 = no gvps.json tracked)

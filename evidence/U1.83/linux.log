@@ -1,0 +1,76 @@
+date: 2026-11-28T12:09:29Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS (WSL2)
+node: v22.23.5  npm: 10.9.9
+checkout: ca54c56 (factory/096-u1-83-m31-node), origin/main 7b4b74c (includes CR-006 #353 runner)
+
+$ npm --prefix toolaah-wa-bridge ci
+
+added 3 packages, and audited 4 packages in 7s
+
+found 0 vulnerabilities
+exit=0
+
+$ npm --prefix toolaah-wa-bridge test -- --test-name-pattern webhook_queue
+
+> toolaah-wa-bridge@0.1.0 test
+> tsc --noEmit && node --test --test-name-pattern webhook_queue
+
+TAP version 13
+# Subtest: webhook_queue
+    # Subtest: AT-NFR-17-a
+    ok 1 - AT-NFR-17-a
+      ---
+      duration_ms: 27441.123822
+      type: 'test'
+      ...
+    # Subtest: AT-FR-76-a
+    ok 2 - AT-FR-76-a
+      ---
+      duration_ms: 21044.509595
+      type: 'test'
+      ...
+    # Subtest: webhook_queue_implements_port_against_mock
+    ok 3 - webhook_queue_implements_port_against_mock
+      ---
+      duration_ms: 101.748425
+      type: 'test'
+      ...
+    # Subtest: webhook_queue_errors_typed_zero_writes
+    ok 4 - webhook_queue_errors_typed_zero_writes
+      ---
+      duration_ms: 226.478777
+      type: 'test'
+      ...
+    1..4
+ok 1 - webhook_queue
+  ---
+  duration_ms: 48816.603819
+  type: 'suite'
+  ...
+1..0
+# Subtest: tests/smoke.test.ts
+ok 2 - tests/smoke.test.ts
+  ---
+  duration_ms: 157.121914
+  type: 'test'
+  ...
+1..2
+# tests 5
+# suites 1
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 49073.23202
+exit=0
+
+$ npm --prefix toolaah-wa-bridge run lint
+
+> toolaah-wa-bridge@0.1.0 lint
+> tsc --noEmit
+
+exit=0
+
+$ grep -rnE "Date\.now|new Date\(" toolaah-wa-bridge/src/webhook_queue
+exit=1 (1 = no matches)

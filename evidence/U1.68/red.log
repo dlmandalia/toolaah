@@ -1,0 +1,101 @@
+date: 2026-11-27T23:33:09Z
+uname -a: Linux prediator 6.6.87.2-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Thu Jun  5 18:30:46 UTC 2025 x86_64 x86_64 x86_64 GNU/Linux
+# RED: tests written first; src/import has the public types and seams, HistoryImport::import returns INTERNAL "not built yet"
+(cargo 'Compiling' progress lines omitted)
+$ cargo nextest run -p toolaah-sheet --locked -E 'test(/import/)'
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3m 23s
+────────────
+ Nextest run ID 35a16fef-3ef5-42b8-9d75-b6ccfbc64a01 with nextest profile: default
+    Starting 4 tests across 2 binaries
+        FAIL [   0.175s] (1/4) toolaah-sheet::import import::import_implements_port_against_mock
+  stdout ───
+
+    running 1 test
+    test import::import_implements_port_against_mock ... FAILED
+
+    failures:
+
+    failures:
+        import::import_implements_port_against_mock
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.04s
+
+  stderr ───
+
+    thread 'import::import_implements_port_against_mock' (1933521) panicked at crates/toolaah-sheet/tests/import/main.rs:363:9:
+    assertion `left == right` failed
+      left: Err(Error { code: Internal, detail: "sheet import: not built yet", fields: [], ask_id: None })
+     right: Ok(())
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.176s] (2/4) toolaah-sheet::import import::at_fr_87_a
+  stdout ───
+
+    running 1 test
+    test import::at_fr_87_a ... FAILED
+
+    failures:
+
+    failures:
+        import::at_fr_87_a
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.04s
+
+  stderr ───
+
+    thread 'import::at_fr_87_a' (1933522) panicked at crates/toolaah-sheet/tests/import/main.rs:275:9:
+    assertion `left == right` failed
+      left: Err(Error { code: Internal, detail: "sheet import: not built yet", fields: [], ask_id: None })
+     right: Ok(())
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.186s] (3/4) toolaah-sheet::import import::at_fr_41_a
+  stdout ───
+
+    running 1 test
+    test import::at_fr_41_a ... FAILED
+
+    failures:
+
+    failures:
+        import::at_fr_41_a
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.03s
+
+  stderr ───
+
+    thread 'import::at_fr_41_a' (1933527) panicked at crates/toolaah-sheet/tests/import/main.rs:231:9:
+    assertion `left == right` failed
+      left: Err(Error { code: Internal, detail: "sheet import: not built yet", fields: [], ask_id: None })
+     right: Ok(())
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.298s] (4/4) toolaah-sheet::import import::import_errors_typed_zero_writes
+  stdout ───
+
+    running 1 test
+    test import::import_errors_typed_zero_writes ... FAILED
+
+    failures:
+
+    failures:
+        import::import_errors_typed_zero_writes
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.04s
+
+  stderr ───
+
+    thread 'import::import_errors_typed_zero_writes' (1933545) panicked at crates/toolaah-sheet/tests/import/main.rs:388:9:
+    assertion `left == right` failed: rows[1].qty: Error { code: Internal, detail: "sheet import: not built yet", fields: [], ask_id: None }
+      left: Internal
+     right: Validation
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+────────────
+     Summary [   0.367s] 4 tests run: 0 passed, 4 failed, 0 skipped
+        FAIL [   0.175s] (1/4) toolaah-sheet::import import::import_implements_port_against_mock
+        FAIL [   0.176s] (2/4) toolaah-sheet::import import::at_fr_87_a
+        FAIL [   0.186s] (3/4) toolaah-sheet::import import::at_fr_41_a
+        FAIL [   0.298s] (4/4) toolaah-sheet::import import::import_errors_typed_zero_writes
+error: test run failed
+exit=100

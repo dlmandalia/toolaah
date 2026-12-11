@@ -1,0 +1,413 @@
+date: 2026-12-05T22:33:15Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 GNU/Linux / Ubuntu 24.04.4 LTS (WSL2)
+server: PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+postgresql source: docker image postgres:16 (127.0.0.1:7460, trust, fsync off), as linux.log
+checkout: d226217 (factory/236-u3-31-m26-m36)
+
+# 1. No database URL: every database test fails and names TOOLAAH_TEST_PG_URL (AC 3).
+$ env -u TOOLAAH_TEST_PG_URL cargo test -p toolaah-read --features postgres -- pending_delivery_g7 --include-ignored
+   Compiling toolaah-read v0.1.0 (/home/dipen/toolaah-wt/236-u3-31-m26-m36/crates/toolaah-read)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 8.78s
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/405/debug/build/toolaah-read/096392771b917fcf/out/toolaah_read-096392771b917fcf)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.00s
+
+     Running tests/pending_delivery/main.rs (/home/dipen/.cargo-target/405/debug/build/toolaah-read/afce751732b2204c/out/pending_delivery-afce751732b2204c)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 30 filtered out; finished in 0.00s
+
+     Running tests/pending_delivery_g7/main.rs (/home/dipen/.cargo-target/405/debug/build/toolaah-read/45fe7fe46c53668b/out/pending_delivery_g7-45fe7fe46c53668b)
+
+running 16 tests
+test pending_delivery_g7_r12b_acquire_miss_3007 ... FAILED
+test pending_delivery_g7_r12a_statement_timeout_3007 ... FAILED
+test pending_delivery_g7_r13_explain_both_plans ... FAILED
+test pending_delivery_g7_r2_grand_equals_section_sums ... FAILED
+test pending_delivery_g7_r3_no_date_row_not_merged ... FAILED
+test pending_delivery_g7_r14_trigger_rejects_rewrite_and_clear ... FAILED
+test pending_delivery_g7_r14_stamp_same_txn_rollback ... FAILED
+test pending_delivery_g7_r1_short_closed_absent ... FAILED
+test pending_delivery_g7_r4_non_short_rows_unchanged ... FAILED
+test pending_delivery_g7_r2_predicate_and_fr17_identities ... FAILED
+test pending_delivery_g7_r2_rr_snapshot_under_concurrent_deliveries ... FAILED
+test pending_delivery_g7_r4_readers_exclude_short_closed ... FAILED
+test pending_delivery_g7_r6_pg_locks_access_share_only ... FAILED
+test pending_delivery_g7_r14_second_stamp_is_noop ... FAILED
+test pending_delivery_g7_r4_short_closed_view_row ... FAILED
+test pending_delivery_g7_r5_no_row_lock_clause ... ok
+
+failures:
+
+---- pending_delivery_g7_r12b_acquire_miss_3007 stdout ----
+
+thread 'pending_delivery_g7_r12b_acquire_miss_3007' (1003368) panicked at crates/toolaah-read/tests/pending_delivery_g7/harness.rs:42:19:
+TOOLAAH_TEST_PG_URL is unset: set it to an admin URL on PostgreSQL 16
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- pending_delivery_g7_r12a_statement_timeout_3007 stdout ----
+
+thread 'pending_delivery_g7_r12a_statement_timeout_3007' (1003367) panicked at crates/toolaah-read/tests/pending_delivery_g7/harness.rs:42:19:
+TOOLAAH_TEST_PG_URL is unset: set it to an admin URL on PostgreSQL 16
+
+---- pending_delivery_g7_r13_explain_both_plans stdout ----
+
+thread 'pending_delivery_g7_r13_explain_both_plans' (1003369) panicked at crates/toolaah-read/tests/pending_delivery_g7/harness.rs:42:19:
+TOOLAAH_TEST_PG_URL is unset: set it to an admin URL on PostgreSQL 16
+
+---- pending_delivery_g7_r2_grand_equals_section_sums stdout ----
+
+thread 'pending_delivery_g7_r2_grand_equals_section_sums' (1003385) panicked at crates/toolaah-read/tests/pending_delivery_g7/harness.rs:42:19:
+TOOLAAH_TEST_PG_URL is unset: set it to an admin URL on PostgreSQL 16
+
+---- pending_delivery_g7_r3_no_date_row_not_merged stdout ----
+
+thread 'pending_delivery_g7_r3_no_date_row_not_merged' (1003403) panicked at crates/toolaah-read/tests/pending_delivery_g7/harness.rs:42:19:
+TOOLAAH_TEST_PG_URL is unset: set it to an admin URL on PostgreSQL 16
+
+---- pending_delivery_g7_r14_trigger_rejects_rewrite_and_clear stdout ----
+
+thread 'pending_delivery_g7_r14_trigger_rejects_rewrite_and_clear' (1003373) panicked at crates/toolaah-read/tests/pending_delivery_g7/harness.rs:42:19:
+TOOLAAH_TEST_PG_URL is unset: set it to an admin URL on PostgreSQL 16
+
+---- pending_delivery_g7_r14_stamp_same_txn_rollback stdout ----
+
+thread 'pending_delivery_g7_r14_stamp_same_txn_rollback' (1003371) panicked at crates/toolaah-read/tests/pending_delivery_g7/harness.rs:42:19:
+TOOLAAH_TEST_PG_URL is unset: set it to an admin URL on PostgreSQL 16
+
+---- pending_delivery_g7_r1_short_closed_absent stdout ----
+
+thread 'pending_delivery_g7_r1_short_closed_absent' (1003379) panicked at crates/toolaah-read/tests/pending_delivery_g7/harness.rs:42:19:
+TOOLAAH_TEST_PG_URL is unset: set it to an admin URL on PostgreSQL 16
+
+---- pending_delivery_g7_r4_non_short_rows_unchanged stdout ----
+
+thread 'pending_delivery_g7_r4_non_short_rows_unchanged' (1003406) panicked at crates/toolaah-read/tests/pending_delivery_g7/harness.rs:42:19:
+TOOLAAH_TEST_PG_URL is unset: set it to an admin URL on PostgreSQL 16
+
+---- pending_delivery_g7_r2_predicate_and_fr17_identities stdout ----
+
+thread 'pending_delivery_g7_r2_predicate_and_fr17_identities' (1003389) panicked at crates/toolaah-read/tests/pending_delivery_g7/harness.rs:42:19:
+TOOLAAH_TEST_PG_URL is unset: set it to an admin URL on PostgreSQL 16
+
+---- pending_delivery_g7_r2_rr_snapshot_under_concurrent_deliveries stdout ----
+
+thread 'pending_delivery_g7_r2_rr_snapshot_under_concurrent_deliveries' (1003397) panicked at crates/toolaah-read/tests/pending_delivery_g7/harness.rs:42:19:
+TOOLAAH_TEST_PG_URL is unset: set it to an admin URL on PostgreSQL 16
+
+---- pending_delivery_g7_r4_readers_exclude_short_closed stdout ----
+
+thread 'pending_delivery_g7_r4_readers_exclude_short_closed' (1003409) panicked at crates/toolaah-read/tests/pending_delivery_g7/harness.rs:42:19:
+TOOLAAH_TEST_PG_URL is unset: set it to an admin URL on PostgreSQL 16
+
+---- pending_delivery_g7_r6_pg_locks_access_share_only stdout ----
+
+thread 'pending_delivery_g7_r6_pg_locks_access_share_only' (1003425) panicked at crates/toolaah-read/tests/pending_delivery_g7/harness.rs:42:19:
+TOOLAAH_TEST_PG_URL is unset: set it to an admin URL on PostgreSQL 16
+
+---- pending_delivery_g7_r14_second_stamp_is_noop stdout ----
+
+thread 'pending_delivery_g7_r14_second_stamp_is_noop' (1003370) panicked at crates/toolaah-read/tests/pending_delivery_g7/harness.rs:42:19:
+TOOLAAH_TEST_PG_URL is unset: set it to an admin URL on PostgreSQL 16
+
+---- pending_delivery_g7_r4_short_closed_view_row stdout ----
+
+thread 'pending_delivery_g7_r4_short_closed_view_row' (1003414) panicked at crates/toolaah-read/tests/pending_delivery_g7/harness.rs:42:19:
+TOOLAAH_TEST_PG_URL is unset: set it to an admin URL on PostgreSQL 16
+
+
+failures:
+    pending_delivery_g7_r12a_statement_timeout_3007
+    pending_delivery_g7_r12b_acquire_miss_3007
+    pending_delivery_g7_r13_explain_both_plans
+    pending_delivery_g7_r14_second_stamp_is_noop
+    pending_delivery_g7_r14_stamp_same_txn_rollback
+    pending_delivery_g7_r14_trigger_rejects_rewrite_and_clear
+    pending_delivery_g7_r1_short_closed_absent
+    pending_delivery_g7_r2_grand_equals_section_sums
+    pending_delivery_g7_r2_predicate_and_fr17_identities
+    pending_delivery_g7_r2_rr_snapshot_under_concurrent_deliveries
+    pending_delivery_g7_r3_no_date_row_not_merged
+    pending_delivery_g7_r4_non_short_rows_unchanged
+    pending_delivery_g7_r4_readers_exclude_short_closed
+    pending_delivery_g7_r4_short_closed_view_row
+    pending_delivery_g7_r6_pg_locks_access_share_only
+
+test result: FAILED. 1 passed; 15 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `-p toolaah-read --test pending_delivery_g7`
+exit: 101
+
+# 2. No postgres feature: every database test fails and names the feature.
+$ cargo test -p toolaah-read -- pending_delivery_g7 --include-ignored
+   Compiling toolaah-ports v0.1.0 (/home/dipen/toolaah-wt/236-u3-31-m26-m36/contracts/ports)
+   Compiling toolaah-read v0.1.0 (/home/dipen/toolaah-wt/236-u3-31-m26-m36/crates/toolaah-read)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.25s
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/405/debug/build/toolaah-read/26f146ee743bba86/out/toolaah_read-26f146ee743bba86)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.00s
+
+     Running tests/pending_delivery/main.rs (/home/dipen/.cargo-target/405/debug/build/toolaah-read/2fcc487e0fde2c7e/out/pending_delivery-2fcc487e0fde2c7e)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 30 filtered out; finished in 0.00s
+
+     Running tests/pending_delivery_g7/main.rs (/home/dipen/.cargo-target/405/debug/build/toolaah-read/992ca752aac15b5e/out/pending_delivery_g7-992ca752aac15b5e)
+
+running 16 tests
+test pending_delivery_g7_r13_explain_both_plans ... FAILED
+test pending_delivery_g7_r12a_statement_timeout_3007 ... FAILED
+test pending_delivery_g7_r2_grand_equals_section_sums ... FAILED
+test pending_delivery_g7_r14_second_stamp_is_noop ... FAILED
+test pending_delivery_g7_r14_stamp_same_txn_rollback ... FAILED
+test pending_delivery_g7_r12b_acquire_miss_3007 ... FAILED
+test pending_delivery_g7_r4_non_short_rows_unchanged ... FAILED
+test pending_delivery_g7_r5_no_row_lock_clause ... ok
+test pending_delivery_g7_r4_readers_exclude_short_closed ... FAILED
+test pending_delivery_g7_r4_short_closed_view_row ... FAILED
+test pending_delivery_g7_r2_predicate_and_fr17_identities ... FAILED
+test pending_delivery_g7_r6_pg_locks_access_share_only ... FAILED
+test pending_delivery_g7_r3_no_date_row_not_merged ... FAILED
+test pending_delivery_g7_r1_short_closed_absent ... FAILED
+test pending_delivery_g7_r2_rr_snapshot_under_concurrent_deliveries ... FAILED
+test pending_delivery_g7_r14_trigger_rejects_rewrite_and_clear ... FAILED
+
+failures:
+
+---- pending_delivery_g7_r13_explain_both_plans stdout ----
+
+thread 'pending_delivery_g7_r13_explain_both_plans' (1004818) panicked at crates/toolaah-read/tests/pending_delivery_g7/main.rs:69:1:
+pending_delivery_g7_r13_explain_both_plans needs the postgres feature: cargo test -p toolaah-read --features postgres -- pending_delivery_g7 --include-ignored
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- pending_delivery_g7_r12a_statement_timeout_3007 stdout ----
+
+thread 'pending_delivery_g7_r12a_statement_timeout_3007' (1004816) panicked at crates/toolaah-read/tests/pending_delivery_g7/main.rs:67:1:
+pending_delivery_g7_r12a_statement_timeout_3007 needs the postgres feature: cargo test -p toolaah-read --features postgres -- pending_delivery_g7 --include-ignored
+
+---- pending_delivery_g7_r2_grand_equals_section_sums stdout ----
+
+thread 'pending_delivery_g7_r2_grand_equals_section_sums' (1004828) panicked at crates/toolaah-read/tests/pending_delivery_g7/main.rs:59:1:
+pending_delivery_g7_r2_grand_equals_section_sums needs the postgres feature: cargo test -p toolaah-read --features postgres -- pending_delivery_g7 --include-ignored
+
+---- pending_delivery_g7_r14_second_stamp_is_noop stdout ----
+
+thread 'pending_delivery_g7_r14_second_stamp_is_noop' (1004819) panicked at crates/toolaah-read/tests/pending_delivery_g7/main.rs:71:1:
+pending_delivery_g7_r14_second_stamp_is_noop needs the postgres feature: cargo test -p toolaah-read --features postgres -- pending_delivery_g7 --include-ignored
+
+---- pending_delivery_g7_r14_stamp_same_txn_rollback stdout ----
+
+thread 'pending_delivery_g7_r14_stamp_same_txn_rollback' (1004820) panicked at crates/toolaah-read/tests/pending_delivery_g7/main.rs:70:1:
+pending_delivery_g7_r14_stamp_same_txn_rollback needs the postgres feature: cargo test -p toolaah-read --features postgres -- pending_delivery_g7 --include-ignored
+
+---- pending_delivery_g7_r12b_acquire_miss_3007 stdout ----
+
+thread 'pending_delivery_g7_r12b_acquire_miss_3007' (1004817) panicked at crates/toolaah-read/tests/pending_delivery_g7/main.rs:68:1:
+pending_delivery_g7_r12b_acquire_miss_3007 needs the postgres feature: cargo test -p toolaah-read --features postgres -- pending_delivery_g7 --include-ignored
+
+---- pending_delivery_g7_r4_non_short_rows_unchanged stdout ----
+
+thread 'pending_delivery_g7_r4_non_short_rows_unchanged' (1004859) panicked at crates/toolaah-read/tests/pending_delivery_g7/main.rs:65:1:
+pending_delivery_g7_r4_non_short_rows_unchanged needs the postgres feature: cargo test -p toolaah-read --features postgres -- pending_delivery_g7 --include-ignored
+
+---- pending_delivery_g7_r4_readers_exclude_short_closed stdout ----
+
+thread 'pending_delivery_g7_r4_readers_exclude_short_closed' (1004860) panicked at crates/toolaah-read/tests/pending_delivery_g7/main.rs:64:1:
+pending_delivery_g7_r4_readers_exclude_short_closed needs the postgres feature: cargo test -p toolaah-read --features postgres -- pending_delivery_g7 --include-ignored
+
+---- pending_delivery_g7_r4_short_closed_view_row stdout ----
+
+thread 'pending_delivery_g7_r4_short_closed_view_row' (1004861) panicked at crates/toolaah-read/tests/pending_delivery_g7/main.rs:63:1:
+pending_delivery_g7_r4_short_closed_view_row needs the postgres feature: cargo test -p toolaah-read --features postgres -- pending_delivery_g7 --include-ignored
+
+---- pending_delivery_g7_r2_predicate_and_fr17_identities stdout ----
+
+thread 'pending_delivery_g7_r2_predicate_and_fr17_identities' (1004834) panicked at crates/toolaah-read/tests/pending_delivery_g7/main.rs:60:1:
+pending_delivery_g7_r2_predicate_and_fr17_identities needs the postgres feature: cargo test -p toolaah-read --features postgres -- pending_delivery_g7 --include-ignored
+
+---- pending_delivery_g7_r6_pg_locks_access_share_only stdout ----
+
+thread 'pending_delivery_g7_r6_pg_locks_access_share_only' (1004863) panicked at crates/toolaah-read/tests/pending_delivery_g7/main.rs:66:1:
+pending_delivery_g7_r6_pg_locks_access_share_only needs the postgres feature: cargo test -p toolaah-read --features postgres -- pending_delivery_g7 --include-ignored
+
+---- pending_delivery_g7_r3_no_date_row_not_merged stdout ----
+
+thread 'pending_delivery_g7_r3_no_date_row_not_merged' (1004857) panicked at crates/toolaah-read/tests/pending_delivery_g7/main.rs:62:1:
+pending_delivery_g7_r3_no_date_row_not_merged needs the postgres feature: cargo test -p toolaah-read --features postgres -- pending_delivery_g7 --include-ignored
+
+---- pending_delivery_g7_r1_short_closed_absent stdout ----
+
+thread 'pending_delivery_g7_r1_short_closed_absent' (1004823) panicked at crates/toolaah-read/tests/pending_delivery_g7/main.rs:58:1:
+pending_delivery_g7_r1_short_closed_absent needs the postgres feature: cargo test -p toolaah-read --features postgres -- pending_delivery_g7 --include-ignored
+
+---- pending_delivery_g7_r2_rr_snapshot_under_concurrent_deliveries stdout ----
+
+thread 'pending_delivery_g7_r2_rr_snapshot_under_concurrent_deliveries' (1004842) panicked at crates/toolaah-read/tests/pending_delivery_g7/main.rs:61:1:
+pending_delivery_g7_r2_rr_snapshot_under_concurrent_deliveries needs the postgres feature: cargo test -p toolaah-read --features postgres -- pending_delivery_g7 --include-ignored
+
+---- pending_delivery_g7_r14_trigger_rejects_rewrite_and_clear stdout ----
+
+thread 'pending_delivery_g7_r14_trigger_rejects_rewrite_and_clear' (1004821) panicked at crates/toolaah-read/tests/pending_delivery_g7/main.rs:72:1:
+pending_delivery_g7_r14_trigger_rejects_rewrite_and_clear needs the postgres feature: cargo test -p toolaah-read --features postgres -- pending_delivery_g7 --include-ignored
+
+
+failures:
+    pending_delivery_g7_r12a_statement_timeout_3007
+    pending_delivery_g7_r12b_acquire_miss_3007
+    pending_delivery_g7_r13_explain_both_plans
+    pending_delivery_g7_r14_second_stamp_is_noop
+    pending_delivery_g7_r14_stamp_same_txn_rollback
+    pending_delivery_g7_r14_trigger_rejects_rewrite_and_clear
+    pending_delivery_g7_r1_short_closed_absent
+    pending_delivery_g7_r2_grand_equals_section_sums
+    pending_delivery_g7_r2_predicate_and_fr17_identities
+    pending_delivery_g7_r2_rr_snapshot_under_concurrent_deliveries
+    pending_delivery_g7_r3_no_date_row_not_merged
+    pending_delivery_g7_r4_non_short_rows_unchanged
+    pending_delivery_g7_r4_readers_exclude_short_closed
+    pending_delivery_g7_r4_short_closed_view_row
+    pending_delivery_g7_r6_pg_locks_access_share_only
+
+test result: FAILED. 1 passed; 15 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `-p toolaah-read --test pending_delivery_g7`
+exit: 101
+
+# 3. Before U2.54 / CR-034: the same tests on a scratch export of this commit with
+#    contracts/sql/0209..0214 removed (no closed_short columns, trigger or 0209 view).
+$ ls contracts/sql | tail -3    (scratch)
+0207_dest_jid_banner.sql
+0208_invoice_query_guards.sql
+lock_order.txt
+$ TOOLAAH_TEST_PG_URL=postgres://postgres@127.0.0.1:7460/postgres cargo test -p toolaah-read --features postgres --test pending_delivery_g7 -- pending_delivery_g7 --include-ignored    (scratch; --test: the U2.54 target include_str!s 0209)
+   Compiling toolaah-read v0.1.0 (/home/dipen/.toolaah-factory/tmp/405/u331/pre0209/crates/toolaah-read)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.59s
+     Running tests/pending_delivery_g7/main.rs (/home/dipen/.cargo-target/405/debug/build/toolaah-read/45fe7fe46c53668b/out/pending_delivery_g7-45fe7fe46c53668b)
+
+running 16 tests
+test pending_delivery_g7_r5_no_row_lock_clause ... ok
+test pending_delivery_g7_r13_explain_both_plans ... FAILED
+test pending_delivery_g7_r1_short_closed_absent ... FAILED
+test pending_delivery_g7_r12a_statement_timeout_3007 ... FAILED
+test pending_delivery_g7_r12b_acquire_miss_3007 ... FAILED
+test pending_delivery_g7_r14_stamp_same_txn_rollback ... FAILED
+test pending_delivery_g7_r2_grand_equals_section_sums ... FAILED
+test pending_delivery_g7_r14_second_stamp_is_noop ... FAILED
+test pending_delivery_g7_r14_trigger_rejects_rewrite_and_clear ... FAILED
+test pending_delivery_g7_r2_predicate_and_fr17_identities ... FAILED
+test pending_delivery_g7_r2_rr_snapshot_under_concurrent_deliveries ... FAILED
+test pending_delivery_g7_r3_no_date_row_not_merged ... FAILED
+test pending_delivery_g7_r4_non_short_rows_unchanged ... FAILED
+test pending_delivery_g7_r4_short_closed_view_row ... FAILED
+test pending_delivery_g7_r4_readers_exclude_short_closed ... FAILED
+test pending_delivery_g7_r6_pg_locks_access_share_only ... FAILED
+
+failures:
+
+---- pending_delivery_g7_r13_explain_both_plans stdout ----
+
+thread 'pending_delivery_g7_r13_explain_both_plans' (1024460) panicked at crates/toolaah-read/tests/pending_delivery_g7/fixture.rs:160:10:
+called `Result::unwrap()` on an `Err` value: Database(PgDatabaseError { severity: Error, code: "42703", message: "column \"closed_short_at\" does not exist", detail: None, hint: None, position: Some(Original(118)), where: None, schema: None, table: None, column: None, data_type: None, constraint: None, file: Some("parse_relation.c"), line: Some(3722), routine: Some("errorMissingColumn") })
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- pending_delivery_g7_r1_short_closed_absent stdout ----
+
+thread 'pending_delivery_g7_r1_short_closed_absent' (1024464) panicked at crates/toolaah-read/tests/pending_delivery_g7/fixture.rs:160:10:
+called `Result::unwrap()` on an `Err` value: Database(PgDatabaseError { severity: Error, code: "42703", message: "column \"closed_short_at\" does not exist", detail: None, hint: None, position: Some(Original(118)), where: None, schema: None, table: None, column: None, data_type: None, constraint: None, file: Some("parse_relation.c"), line: Some(3722), routine: Some("errorMissingColumn") })
+
+---- pending_delivery_g7_r12a_statement_timeout_3007 stdout ----
+
+thread 'pending_delivery_g7_r12a_statement_timeout_3007' (1024458) panicked at crates/toolaah-read/tests/pending_delivery_g7/fixture.rs:160:10:
+called `Result::unwrap()` on an `Err` value: Database(PgDatabaseError { severity: Error, code: "42703", message: "column \"closed_short_at\" does not exist", detail: None, hint: None, position: Some(Original(118)), where: None, schema: None, table: None, column: None, data_type: None, constraint: None, file: Some("parse_relation.c"), line: Some(3722), routine: Some("errorMissingColumn") })
+
+---- pending_delivery_g7_r12b_acquire_miss_3007 stdout ----
+
+thread 'pending_delivery_g7_r12b_acquire_miss_3007' (1024459) panicked at crates/toolaah-read/tests/pending_delivery_g7/fixture.rs:160:10:
+called `Result::unwrap()` on an `Err` value: Database(PgDatabaseError { severity: Error, code: "42703", message: "column \"closed_short_at\" does not exist", detail: None, hint: None, position: Some(Original(118)), where: None, schema: None, table: None, column: None, data_type: None, constraint: None, file: Some("parse_relation.c"), line: Some(3722), routine: Some("errorMissingColumn") })
+
+---- pending_delivery_g7_r14_stamp_same_txn_rollback stdout ----
+
+thread 'pending_delivery_g7_r14_stamp_same_txn_rollback' (1024462) panicked at crates/toolaah-read/tests/pending_delivery_g7/fixture.rs:160:10:
+called `Result::unwrap()` on an `Err` value: Database(PgDatabaseError { severity: Error, code: "42703", message: "column \"closed_short_at\" does not exist", detail: None, hint: None, position: Some(Original(118)), where: None, schema: None, table: None, column: None, data_type: None, constraint: None, file: Some("parse_relation.c"), line: Some(3722), routine: Some("errorMissingColumn") })
+
+---- pending_delivery_g7_r2_grand_equals_section_sums stdout ----
+
+thread 'pending_delivery_g7_r2_grand_equals_section_sums' (1024473) panicked at crates/toolaah-read/tests/pending_delivery_g7/fixture.rs:160:10:
+called `Result::unwrap()` on an `Err` value: Database(PgDatabaseError { severity: Error, code: "42703", message: "column \"closed_short_at\" does not exist", detail: None, hint: None, position: Some(Original(118)), where: None, schema: None, table: None, column: None, data_type: None, constraint: None, file: Some("parse_relation.c"), line: Some(3722), routine: Some("errorMissingColumn") })
+
+---- pending_delivery_g7_r14_second_stamp_is_noop stdout ----
+
+thread 'pending_delivery_g7_r14_second_stamp_is_noop' (1024461) panicked at crates/toolaah-read/tests/pending_delivery_g7/fixture.rs:160:10:
+called `Result::unwrap()` on an `Err` value: Database(PgDatabaseError { severity: Error, code: "42703", message: "column \"closed_short_at\" does not exist", detail: None, hint: None, position: Some(Original(118)), where: None, schema: None, table: None, column: None, data_type: None, constraint: None, file: Some("parse_relation.c"), line: Some(3722), routine: Some("errorMissingColumn") })
+
+---- pending_delivery_g7_r14_trigger_rejects_rewrite_and_clear stdout ----
+
+thread 'pending_delivery_g7_r14_trigger_rejects_rewrite_and_clear' (1024463) panicked at crates/toolaah-read/tests/pending_delivery_g7/fixture.rs:160:10:
+called `Result::unwrap()` on an `Err` value: Database(PgDatabaseError { severity: Error, code: "42703", message: "column \"closed_short_at\" does not exist", detail: None, hint: None, position: Some(Original(118)), where: None, schema: None, table: None, column: None, data_type: None, constraint: None, file: Some("parse_relation.c"), line: Some(3722), routine: Some("errorMissingColumn") })
+
+---- pending_delivery_g7_r2_predicate_and_fr17_identities stdout ----
+
+thread 'pending_delivery_g7_r2_predicate_and_fr17_identities' (1024482) panicked at crates/toolaah-read/tests/pending_delivery_g7/fixture.rs:160:10:
+called `Result::unwrap()` on an `Err` value: Database(PgDatabaseError { severity: Error, code: "42703", message: "column \"closed_short_at\" does not exist", detail: None, hint: None, position: Some(Original(118)), where: None, schema: None, table: None, column: None, data_type: None, constraint: None, file: Some("parse_relation.c"), line: Some(3722), routine: Some("errorMissingColumn") })
+
+---- pending_delivery_g7_r2_rr_snapshot_under_concurrent_deliveries stdout ----
+
+thread 'pending_delivery_g7_r2_rr_snapshot_under_concurrent_deliveries' (1024495) panicked at crates/toolaah-read/tests/pending_delivery_g7/fixture.rs:160:10:
+called `Result::unwrap()` on an `Err` value: Database(PgDatabaseError { severity: Error, code: "42703", message: "column \"closed_short_at\" does not exist", detail: None, hint: None, position: Some(Original(118)), where: None, schema: None, table: None, column: None, data_type: None, constraint: None, file: Some("parse_relation.c"), line: Some(3722), routine: Some("errorMissingColumn") })
+
+---- pending_delivery_g7_r3_no_date_row_not_merged stdout ----
+
+thread 'pending_delivery_g7_r3_no_date_row_not_merged' (1024502) panicked at crates/toolaah-read/tests/pending_delivery_g7/fixture.rs:160:10:
+called `Result::unwrap()` on an `Err` value: Database(PgDatabaseError { severity: Error, code: "42703", message: "column \"closed_short_at\" does not exist", detail: None, hint: None, position: Some(Original(118)), where: None, schema: None, table: None, column: None, data_type: None, constraint: None, file: Some("parse_relation.c"), line: Some(3722), routine: Some("errorMissingColumn") })
+
+---- pending_delivery_g7_r4_non_short_rows_unchanged stdout ----
+
+thread 'pending_delivery_g7_r4_non_short_rows_unchanged' (1024511) panicked at crates/toolaah-read/tests/pending_delivery_g7/fixture.rs:160:10:
+called `Result::unwrap()` on an `Err` value: Database(PgDatabaseError { severity: Error, code: "42703", message: "column \"closed_short_at\" does not exist", detail: None, hint: None, position: Some(Original(118)), where: None, schema: None, table: None, column: None, data_type: None, constraint: None, file: Some("parse_relation.c"), line: Some(3722), routine: Some("errorMissingColumn") })
+
+---- pending_delivery_g7_r4_short_closed_view_row stdout ----
+
+thread 'pending_delivery_g7_r4_short_closed_view_row' (1024518) panicked at crates/toolaah-read/tests/pending_delivery_g7/fixture.rs:160:10:
+called `Result::unwrap()` on an `Err` value: Database(PgDatabaseError { severity: Error, code: "42703", message: "column \"closed_short_at\" does not exist", detail: None, hint: None, position: Some(Original(118)), where: None, schema: None, table: None, column: None, data_type: None, constraint: None, file: Some("parse_relation.c"), line: Some(3722), routine: Some("errorMissingColumn") })
+
+---- pending_delivery_g7_r4_readers_exclude_short_closed stdout ----
+
+thread 'pending_delivery_g7_r4_readers_exclude_short_closed' (1024513) panicked at crates/toolaah-read/tests/pending_delivery_g7/fixture.rs:160:10:
+called `Result::unwrap()` on an `Err` value: Database(PgDatabaseError { severity: Error, code: "42703", message: "column \"closed_short_at\" does not exist", detail: None, hint: None, position: Some(Original(118)), where: None, schema: None, table: None, column: None, data_type: None, constraint: None, file: Some("parse_relation.c"), line: Some(3722), routine: Some("errorMissingColumn") })
+
+---- pending_delivery_g7_r6_pg_locks_access_share_only stdout ----
+
+thread 'pending_delivery_g7_r6_pg_locks_access_share_only' (1024522) panicked at crates/toolaah-read/tests/pending_delivery_g7/fixture.rs:160:10:
+called `Result::unwrap()` on an `Err` value: Database(PgDatabaseError { severity: Error, code: "42703", message: "column \"closed_short_at\" does not exist", detail: None, hint: None, position: Some(Original(118)), where: None, schema: None, table: None, column: None, data_type: None, constraint: None, file: Some("parse_relation.c"), line: Some(3722), routine: Some("errorMissingColumn") })
+
+
+failures:
+    pending_delivery_g7_r12a_statement_timeout_3007
+    pending_delivery_g7_r12b_acquire_miss_3007
+    pending_delivery_g7_r13_explain_both_plans
+    pending_delivery_g7_r14_second_stamp_is_noop
+    pending_delivery_g7_r14_stamp_same_txn_rollback
+    pending_delivery_g7_r14_trigger_rejects_rewrite_and_clear
+    pending_delivery_g7_r1_short_closed_absent
+    pending_delivery_g7_r2_grand_equals_section_sums
+    pending_delivery_g7_r2_predicate_and_fr17_identities
+    pending_delivery_g7_r2_rr_snapshot_under_concurrent_deliveries
+    pending_delivery_g7_r3_no_date_row_not_merged
+    pending_delivery_g7_r4_non_short_rows_unchanged
+    pending_delivery_g7_r4_readers_exclude_short_closed
+    pending_delivery_g7_r4_short_closed_view_row
+    pending_delivery_g7_r6_pg_locks_access_share_only
+
+test result: FAILED. 1 passed; 15 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.84s
+
+error: test failed, to rerun pass `-p toolaah-read --test pending_delivery_g7`
+exit: 101
+
+$ psql leftover count (in the container)
+0

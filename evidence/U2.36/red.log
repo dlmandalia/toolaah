@@ -1,0 +1,31 @@
+date: 2026-12-05T16:45:51Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS (WSL2)
+node --version: v22.23.5
+npm --version: 10.9.9
+
+$ npx vitest run tests/notes   (in toolaah-ui; screens/notes exports only types and null stubs)
+     × AT-FR-127-b: we pay (diff < 0) is a CN with all 14 fields and the API's note no. 1025ms
+     × AT-FR-129-a: a CN of Rs 35,455 has no tax line and its total is the amount 1027ms
+     × AT-FR-129-a: a DN of Rs 35,455 has no tax line and its total is the amount 1004ms
+     × AT-FR-127-a: a 35,455 receivable is a DN with all 14 fields and the API's note no. 1027ms
+     × AT-FR-127-a: the list shows the DN row and choosing it opens that note 1004ms
+     × notes_list_view_states: filter changes pass type, issuer and fy, leaving empty ones out 1029ms
+     × notes_list_view_states: SUPERSEDED and CANCELLED rows are listed with amber badges 1003ms
+     × notes_list_view_states: the list columns are in order 1004ms
+     × notes_list_view_states: loading, then empty 3ms
+     × notes_list_view_states: the list shows the error title, or Network error, once with no retry 1005ms
+     × notes_list_view_states: the view shows loading, then a 404 as the error state 4ms
+     × notes_list_view_states: the view is read-only 1004ms
+⎯⎯⎯⎯⎯⎯ Failed Tests 12 ⎯⎯⎯⎯⎯⎯⎯
+TestingLibraryElementError: Unable to find an element with the text: Total. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+TestingLibraryElementError: Unable to find an element with the text: 12. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+TestingLibraryElementError: Unable to find an element with the text: Total. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+TestingLibraryElementError: Unable to find an element with the text: Total. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+TestingLibraryElementError: Unable to find an element with the text: 12. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+TestingLibraryElementError: Unable to find an element with the text: 7-R1. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+TestingLibraryElementError: Unable to find an element with the text: 12. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+TestingLibraryElementError: Unable to find an element with the text: Busy. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+TestingLibraryElementError: Unable to find an element with the text: Total. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+ Test Files  4 failed (4)
+      Tests  12 failed (12)
+exit=1

@@ -1,0 +1,61 @@
+# M38 ledger events for qty-cut settle and CN/DN notes (ADR-020 §5; 03-hld-delta-v027.md SC-17).
+# Each event is one contracts/schemas/event.schema.json record: `action` is the event name,
+# `object_type` is below, `object_id` is the row id, and `after` carries the `payload` columns.
+# Payloads hold only row ids and columns of `settlement` / `note` in contracts/sql/0200_note.sql.
+events:
+  - action: settlement.settled
+    object_type: settlement
+    payload:
+      - id
+      - trade_id
+      - ask_id
+      - cut_msg_id
+      - qty
+      - sell_net_paise
+      - buyback_net_paise
+      - diff_paise_per_kg
+      - sqoff_mcx_paise
+      - amount_rupee
+      - trade_version
+      - dup_ord
+      - today_ist
+  - action: note.issued
+    object_type: note
+    payload:
+      - id
+      - settlement_id
+      - issuer_id
+      - fy
+      - note_date
+      - kind
+      - party_id
+      - booking_serial
+      - reason
+      - qty
+      - booked_mcx_paise
+      - sqoff_mcx_paise
+      - diff_paise_per_kg
+      - amount_rupee
+      - direction
+      - source
+      - note_number
+      - status
+      - version
+      - supersedes_note_id
+  - action: note.superseded
+    object_type: note
+    payload:
+      - id
+      - settlement_id
+      - note_number
+      - status
+      - version
+  - action: note.void
+    object_type: note
+    payload:
+      - id
+      - settlement_id
+      - supersedes_note_id
+      - reverses_note_id
+      - status
+      - version

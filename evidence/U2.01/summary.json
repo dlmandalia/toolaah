@@ -1,0 +1,23 @@
+{
+  "unit": "U2.01",
+  "issue": 140,
+  "commit": "1f3b809",
+  "base": "origin/main 6b1cd7f",
+  "command": "cargo nextest run -p toolaah-core-bin -E 'all()'",
+  "linux": {
+    "host": "WSL2 Ubuntu, 6.6.87.2-microsoft-standard-WSL2",
+    "cargo_check_workspace": "pass",
+    "without_test_db": {"tests": 21, "passed": 21, "failed": 0, "db_tests_skipped_in_body": ["release_own_sql_fence", "pg_mon_reads_fence_and_l0"]},
+    "with_test_db": {"tests": 21, "passed": 21, "failed": 0, "db_tests_skipped_in_body": []},
+    "clippy_core_bin_all_targets": "pass",
+    "check_owned_paths": "PASS",
+    "factory_checks_sh": "pass"
+  },
+  "windows": {
+    "host": "Windows 11 (10.0.26300), PowerShell 5.1; no native cargo, commands run in WSL2 from PowerShell",
+    "cargo_check_workspace": "pass",
+    "without_test_db": {"tests": 21, "passed": 21, "failed": 0},
+    "ci_rust_windows_latest": "runs on the PR"
+  },
+  "at_ids": {"AT-NFR-5-a": "pass (scaffold::at_nfr_5_a)", "AT-NFR-19-a": "pass (at_nfr_19_a)", "AT-NFR-8-a": "pass (at_nfr_8_a)"}
+}

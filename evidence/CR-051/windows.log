@@ -1,0 +1,339 @@
+date: 2026-12-05T03:03:49Z
+os: Microsoft Windows NT 10.0.26300.0
+shell: Windows PowerShell 5.1.26100.10068
+
+PS> where.exe cargo
+INFO: Could not find files for the given pattern(s).
+
+PS> wsl -- bash -l /tmp/cr051-ev.sh /home/dipen/toolaah-wt/272-cr-051-m00-m38 nodb
+Catastrophic failure 
+Error code: Wsl/Service/E_UNEXPECTED
+
+WINDOWS-GAP: the Windows host has no Rust toolchain (where.exe cargo finds nothing), and launching WSL from PowerShell fails with Wsl/Service/E_UNEXPECTED (above; host load average > 30 with other factory jobs). WSL2 counts as the Windows host, so the same evidence script runs in the WSL2 distro directly below: build, clippy and the no-feature run. The DB suite ran on this same WSL2 host and DB (compose.test.yml db profile, 127.0.0.1:55432) in linux.log; it is not repeated here because the shared test DB crashed into recovery twice under load during this build (evidence/CR-051/defects.md, Notes).
+
+$ bash /tmp/cr051-ev.sh /home/dipen/toolaah-wt/272-cr-051-m00-m38 nodb
+date: 2026-12-05T03:04:24Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+rust: rustc 1.100.0 (0ef1bc386 2026-11-09)
+checkout: 0085653 (factory/272-cr-051-m00-m38), /home/dipen/toolaah-wt/272-cr-051-m00-m38
+base: origin/main merge-base 8d98c93
+
+# AC1 owned paths only
+
+$ git diff --name-only origin/main...HEAD
+Cargo.lock
+crates/toolaah-core-bin/Cargo.toml
+crates/toolaah-notes/Cargo.toml
+crates/toolaah-notes/src/lib.rs
+crates/toolaah-notes/src/store.rs
+crates/toolaah-notes/tests/store.rs
+evidence/CR-051/defects.md
+evidence/CR-051/linux.log
+evidence/CR-051/red.log
+exit: 0
+
+# AC2 D1: one dependency line plus its comment
+
+$ git diff origin/main...HEAD -- crates/toolaah-core-bin/Cargo.toml
+diff --git a/crates/toolaah-core-bin/Cargo.toml b/crates/toolaah-core-bin/Cargo.toml
+index 737ba02..8f86dea 100644
+--- a/crates/toolaah-core-bin/Cargo.toml
++++ b/crates/toolaah-core-bin/Cargo.toml
+@@ -36,6 +36,8 @@ toolaah-vault = { workspace = true }
+ toolaah-delivery = { workspace = true }
+ # CR-047 (U2.45 outbound gate)
+ toolaah-settings = { workspace = true }
++# CR-051 (U2.28 D1)
++toolaah-notes = { workspace = true }
+ 
+ [dev-dependencies]
+ toolaah-ports = { workspace = true, features = ["mock"] }
+exit: 0
+
+# AC3 no external version change
+
+$ cargo check --workspace --locked
+warning: unused dependency `tokio`
+  --> crates/toolaah-alloc/Cargo.toml:13:1
+   |
+13 | tokio = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `tokio`
+warning: `toolaah-alloc` (manifest) generated 1 warning
+warning: unused dependency `toolaah-alloc`
+  --> crates/toolaah-core-bin/Cargo.toml:30:1
+   |
+30 | toolaah-alloc = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `toolaah-alloc`
+warning: unused dependency `toolaah-delivery`
+  --> crates/toolaah-core-bin/Cargo.toml:36:1
+   |
+36 | toolaah-delivery = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-delivery`
+warning: unused dependency `toolaah-do`
+  --> crates/toolaah-core-bin/Cargo.toml:32:1
+   |
+32 | toolaah-do = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-do`
+warning: unused dependency `toolaah-docs`
+  --> crates/toolaah-core-bin/Cargo.toml:33:1
+   |
+33 | toolaah-docs = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-docs`
+warning: unused dependency `toolaah-excess`
+  --> crates/toolaah-core-bin/Cargo.toml:31:1
+   |
+31 | toolaah-excess = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-excess`
+warning: unused dependency `toolaah-notes`
+  --> crates/toolaah-core-bin/Cargo.toml:40:1
+   |
+40 | toolaah-notes = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-notes`
+warning: unused dependency `toolaah-pricing`
+  --> crates/toolaah-core-bin/Cargo.toml:26:1
+   |
+26 | toolaah-pricing = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-pricing`
+warning: unused dependency `toolaah-stock`
+  --> crates/toolaah-core-bin/Cargo.toml:28:1
+   |
+28 | toolaah-stock = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-stock`
+warning: unused dependency `toolaah-trade`
+  --> crates/toolaah-core-bin/Cargo.toml:24:1
+   |
+24 | toolaah-trade = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-trade`
+warning: `toolaah-core-bin` (manifest) generated 9 warnings
+warning: unused dependency `arrayvec`
+  --> crates/toolaah-excess/Cargo.toml:12:1
+   |
+12 | arrayvec = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `arrayvec`
+warning: `toolaah-excess` (manifest) generated 1 warning
+warning: unused dependency `tokio`
+  --> crates/toolaah-idem/Cargo.toml:12:1
+   |
+12 | tokio = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `tokio`
+warning: `toolaah-idem` (manifest) generated 1 warning
+warning: unused dependency `arrayvec`
+  --> crates/toolaah-pricing/Cargo.toml:10:1
+   |
+10 | arrayvec = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `arrayvec`
+warning: `toolaah-pricing` (manifest) generated 1 warning
+warning: unused dependency `bumpalo`
+  --> crates/toolaah-trade/Cargo.toml:12:1
+   |
+12 | bumpalo = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `bumpalo`
+warning: `toolaah-trade` (manifest) generated 1 warning
+warning: unused dependency `arrayvec`
+  --> crates/toolaah-wa-parse/Cargo.toml:10:1
+   |
+10 | arrayvec = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `arrayvec`
+warning: unused dependency `bumpalo`
+  --> crates/toolaah-wa-parse/Cargo.toml:11:1
+   |
+11 | bumpalo = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `bumpalo`
+warning: `toolaah-wa-parse` (manifest) generated 2 warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.95s
+exit: 0
+
+$ git diff origin/main...HEAD -- Cargo.lock | grep -E '^[+-]' | grep -vE '^(\+\+\+|---)'
++ "toolaah-notes",
++ "serde_json",
++ "sqlx",
++ "tokio",
++ "toolaah-trade",
+exit: 0
+
+$ git diff origin/main...HEAD -- Cargo.lock | grep -cE '^[+-](\[\[package\]\]|version = )' || true
+0
+exit: 0
+
+# AC4 default build: no feature, same 88 tests as origin/main
+
+$ env -u TOOLAAH_TEST_DB_URL cargo nextest run -p toolaah-notes 2>&1 | grep -E 'Starting|notes_crate_and_0200_0201_apply|Summary'
+    Starting 88 tests across 9 binaries
+        PASS [   0.018s] (12/88) toolaah-notes tests::notes_crate_and_0200_0201_apply
+     Summary [   0.090s] 88 tests run: 88 passed, 0 skipped
+exit: 0
+
+# AC5 clippy
+
+$ cargo clippy -p toolaah-notes --features postgres --all-targets -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.34s
+exit: 0
+
+$ cargo clippy -p toolaah-core-bin --all-targets -- -D warnings
+warning: unused dependency `toolaah-alloc`
+  --> crates/toolaah-core-bin/Cargo.toml:30:1
+   |
+30 | toolaah-alloc = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `toolaah-alloc`
+warning: unused dependency `toolaah-delivery`
+  --> crates/toolaah-core-bin/Cargo.toml:36:1
+   |
+36 | toolaah-delivery = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-delivery`
+warning: unused dependency `toolaah-do`
+  --> crates/toolaah-core-bin/Cargo.toml:32:1
+   |
+32 | toolaah-do = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-do`
+warning: unused dependency `toolaah-docs`
+  --> crates/toolaah-core-bin/Cargo.toml:33:1
+   |
+33 | toolaah-docs = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-docs`
+warning: unused dependency `toolaah-excess`
+  --> crates/toolaah-core-bin/Cargo.toml:31:1
+   |
+31 | toolaah-excess = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-excess`
+warning: unused dependency `toolaah-notes`
+  --> crates/toolaah-core-bin/Cargo.toml:40:1
+   |
+40 | toolaah-notes = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-notes`
+warning: unused dependency `toolaah-pricing`
+  --> crates/toolaah-core-bin/Cargo.toml:26:1
+   |
+26 | toolaah-pricing = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-pricing`
+warning: unused dependency `toolaah-stock`
+  --> crates/toolaah-core-bin/Cargo.toml:28:1
+   |
+28 | toolaah-stock = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-stock`
+warning: unused dependency `toolaah-trade`
+  --> crates/toolaah-core-bin/Cargo.toml:24:1
+   |
+24 | toolaah-trade = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-trade`
+warning: `toolaah-core-bin` (manifest) generated 9 warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.46s
+exit: 0
+
+# AC6 DB suite: see linux.log (same WSL2 host and DB); this run is build, clippy and no-feature only
+
+# AC7 gated and exported
+
+$ head -1 crates/toolaah-notes/src/store.rs
+#![cfg(feature = "postgres")]
+exit: 0
+
+$ grep -n 'pub struct PgNoteStore\|pub struct PgSettleStore\|pub struct TradeCutter' crates/toolaah-notes/src/store.rs
+223:pub struct PgNoteStore {
+422:pub struct PgSettleStore {
+717:pub struct TradeCutter<C> {
+exit: 0
+
+$ grep -n 'mod store' crates/toolaah-notes/src/lib.rs || echo '(no match)'
+(no match)
+exit: 0
+
+# AC8 SQL safety
+
+$ grep -nE 'format!|raw_sql|AssertSqlSafe|concat!' crates/toolaah-notes/src/store.rs || echo '(no match)'
+(no match)
+exit: 0
+
+# AC9 pool use
+
+$ grep -n 'self.pool' crates/toolaah-notes/src/store.rs
+359:            .fetch_optional(&self.pool)
+396:            .fetch_optional(&self.pool)
+408:            .fetch_all(&self.pool)
+437:            .fetch_optional(&self.pool)
+451:            .fetch_optional(&self.pool)
+469:            .fetch_optional(&self.pool)
+478:            .fetch_all(&self.pool)
+537:            .fetch_optional(&self.pool)
+546:            .fetch_optional(&self.pool)
+exit: 0
+
+# AC10 no sqlx error text in an Error
+
+$ grep -nE 'Error::new\(.*(to_string|\{e\})' crates/toolaah-notes/src/store.rs || echo '(no match)'
+(no match)
+exit: 0
+
+# AC11 old files untouched
+
+$ git diff origin/main...HEAD -- crates/toolaah-notes/src/note.rs crates/toolaah-notes/src/settle.rs crates/toolaah-notes/src/calc.rs crates/toolaah-notes/tests/note.rs crates/toolaah-notes/tests/settle.rs crates/toolaah-notes/tests/lock_order.rs crates/toolaah-notes/tests/race | wc -l
+0
+exit: 0
+
+# AC12 evidence
+
+$ ls evidence/CR-051/
+defects.md
+linux.log
+red.log
+exit: 0
+
+$ grep -riE '<AC12 pattern>' evidence/CR-051/
+(no match)

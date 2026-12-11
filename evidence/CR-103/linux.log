@@ -1,0 +1,220 @@
+# CR-103 Linux evidence (WSL2 Ubuntu, 6.6.87.2-microsoft-standard-WSL2), 2026-12-09T04:42Z, branch factory/338-cr-103-do-series at d95c9022
+# origin/main 1b79480c; git merge-base --is-ancestor origin/main HEAD: yes
+# PostgreSQL test cluster; TOOLAAH_TEST_DB_URL set (value not logged). WSL2 is also the Windows host run.
+# CR-095 (#686, PR #716) is not merged on this base; its lock-order lint is not present (defects.md (a)).
+
+## Criteria 2-8: cargo test -p toolaah-do --features postgres --locked
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/338/debug/build/toolaah-do/ef06c9e629f5f163/out/toolaah_do-ef06c9e629f5f163)
+
+running 14 tests
+test do_number::tests::edit_at_max_revision_is_series_conflict_and_writes_nothing ... ok
+test do_number::tests::next_suffix_skips_past_the_highest_listed_revision ... ok
+test pg::error::tests::cr082_link_errors_carry_the_rule ... ok
+test pg::error::tests::cr082_live_do_unique_is_invoice_state_conflict ... ok
+test pg::error::tests::do_number_unique_is_series_conflict ... ok
+test pg::error::tests::doc_vault_fkey_is_not_found ... ok
+test pg::error::tests::lock_timeout_is_busy ... ok
+test pg::error::tests::pool_timeout_is_busy ... ok
+test pg::error::tests::serialization_and_deadlock_are_retry_exhausted ... ok
+test pg::error::tests::unknown_sqlstate_is_internal ... ok
+test pg::facts::tests::cr082_bars_match_exactly_once ... ok
+test pg::facts::tests::cr087_allotted_amount_per_trade_half_up ... ok
+test pg::series::tests::fy_starts_in_april ... ok
+test pg::series::tests::numbers_map_to_n_and_rev ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/approve/main.rs (/home/dipen/.cargo-target/338/debug/build/toolaah-do/8fe12406229abf77/out/approve-8fe12406229abf77)
+
+running 6 tests
+test any_member::approve_any_member_two_numbers ... ok
+test ask_errors::approve_ask_errors_typed_zero_writes ... ok
+test port::approve_implements_port_against_mock ... ok
+test errors::approve_errors_typed_zero_writes ... ok
+test at_fr_5_a::approve_at_fr_5_a_ask_then_any_member_approves_sender_audited ... ok
+test twice::approve_twice_returns_stored_ref_no_second_write ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/checks/main.rs (/home/dipen/.cargo-target/338/debug/build/toolaah-do/0e27a3cdc885a3eb/out/checks-0e27a3cdc885a3eb)
+
+running 15 tests
+test checks::at_fr_89_a ... ok
+test checks::at_fr_91_a ... ok
+test checks::at_fr_90_a ... ok
+test checks::checks_errors_typed_zero_writes ... ok
+test checks::checks_implements_port_against_mock ... ok
+test checks::checks_order_is_fixed ... ok
+test checks::cr086_ac2_no_letter_blocks ... ok
+test checks::cr086_ac3_id_alone_is_not_authority ... ok
+test checks::cr086_ac5_lookup_collectors_are_overwritten ... ok
+test checks::cr086_ac4_mismatches_block ... ok
+test checks::cr086_last4_masked ... ok
+test checks::cr087_amount_never_blocks ... ok
+test checks::cr087_warns_only_over_100_paise ... ok
+test checks::cr087_weight_mismatch_blocks_at_rule_8 ... ok
+test checks::cr107_missing_rate_warns ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/do_number/main.rs (/home/dipen/.cargo-target/338/debug/build/toolaah-do/04c5b4a72d5a5209/out/do_number-04c5b4a72d5a5209)
+
+running 6 tests
+test at_fr_99_a ... ok
+test do_edit_78_to_78_R1_to_78_R2_base_not_reused ... ok
+test edit_unlisted_is_not_issued_and_writes_nothing ... ok
+test errors_display_the_number ... ok
+test issue_refuses_any_listed_base ... ok
+test two_bases_get_independent_suffixes ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/future_pack/main.rs (/home/dipen/.cargo-target/338/debug/build/toolaah-do/161941d22ef86fb8/out/future_pack-161941d22ef86fb8)
+
+running 6 tests
+test at_fr_124_a_future_no_packing_list ... ok
+test at_fr_124_a_hold_no_packing_list ... ok
+test at_fr_124_c_future_zero_pack ... ok
+test due_emits_packing_list ... ok
+test due_missing_packing_list_reported ... ok
+test not_due_omission_not_missing ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/issue/main.rs (/home/dipen/.cargo-target/338/debug/build/toolaah-do/9af2a1993a4250dc/out/issue-9af2a1993a4250dc)
+
+running 11 tests
+test at_fr_25::issue_at_fr_25_a_delivery_needs_do ... ok
+test at_fr_100::issue_at_fr_100_a_number_from_invoice_and_format ... ok
+test at_fr_94::issue_at_fr_94_a_config_change_doc_same ... ok
+test cr094::cr094_collector_mismatch_blocks_in_pack ... ok
+test cr094::cr094_failing_rule_blocks_with_the_preview_error_and_no_insert ... ok
+test at_fr_99::issue_at_fr_99_a_edit_burns_suffix ... ok
+test cr094::cr094_pack_runs_checks_first_and_in_order ... ok
+test cr094::cr094_warning_does_not_block_pack ... ok
+test port::issue_implements_port_against_mock ... ok
+test snapshot::issue_snapshot_escapes_strings ... ok
+test errors::issue_errors_typed_zero_writes ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/pg/main.rs (/home/dipen/.cargo-target/338/debug/build/toolaah-do/524d74b405aeccee/out/pg-524d74b405aeccee)
+
+running 70 tests
+test approve::lock_and_read_none_for_unknown_id ... ok
+test approve::lock_and_read_maps_kind_and_state ... ok
+test approve::mark_issued_bumps_version_and_issues_current ... ok
+test approve::mark_issued_version_stale_writes_nothing ... ok
+test cr082::cr082_concurrent_pack_race_one_winner ... ok
+test cr082::cr082_bars_match_and_mismatch ... ok
+test cr082::cr082_invoice_line_covers_the_other_trade ... ok
+test cr082::cr082_outbox_statement_is_the_docs_copy ... ok
+test cr082::cr082_pack_lock_sequence_follows_lock_order ... ok
+test cr082::cr082_no_invoice_blocks_and_writes_nothing ... ok
+test cr082::cr082_idempotent_stamp_same_do ... ok
+test cr082::cr082_link_happy_path ... ok
+test cr082::cr082_partial_link_blocks_like_no_invoice ... ok
+test cr082::cr082_rk_reissue_never_relinks ... ok
+test cr082::cr082_second_current_same_do_id_is_23505 ... ok
+test cr082::cr082_second_do_on_linked_invoice_is_conflict_with_one_alert ... ok
+test cr082::cr082_snapshot_number_mismatch_is_conflict ... ok
+test cr082::cr082_supersede_inherits_do_id ... ok
+test cr082::cr082_totals_from_bars_and_net_paise ... ok
+test cr082::cr082_two_invoices_are_ambiguous ... ok
+test cr086::cr086_ac1_match_packs_and_stores ... ok
+test cr086::cr086_ac2_no_letter_blocks_and_writes_nothing ... ok
+test cr086::cr086_ac5_never_picked_from_history ... ok
+test cr086::cr086_ac6_last4_check_constraint ... ok
+test cr086::cr086_ac8_app_grants_select_insert_only ... ok
+test cr086::cr086_failed_pack_writes_no_collector ... ok
+test cr087::cr087_allotted_amount_rounds_per_trade ... ok
+test cr087::cr087_facts_carry_allotted_amount_and_invoice_net ... ok
+test cr087::cr087_non_zero_net_passes_rule_8 ... ok
+test cr087::cr087_pack_succeeds_with_warning_net ... ok
+test cr087::cr087_warning_only_over_100_paise ... ok
+test cr087::cr087_weight_mismatch_still_blocks ... ok
+test cr094::cr094_blocked_pack_appends_no_event ... ok
+test cr094::cr094_pack_appends_one_do_packed_event ... ok
+test cr087::cr087_stored_nets_101_100_minus_99 ... ok
+test cr094::cr094_pack_with_warning_net_succeeds ... ok
+test cr094::cr094_race_allotment_changed_blocks_pack ... ok
+test cr087::cr107_missing_rate_warns_no_block ... ok
+test cr094::cr094_race_collector_changed_blocks_pack ... ok
+test cr094::cr094_race_invoice_superseded_blocks_pack ... ok
+test cr094::cr094_reissue_appends_one_do_reissued_event ... ok
+test cr103::cr103_a_two_issuers_same_day_two_series ... ok
+test cr103::cr103_b_same_issuer_same_fy_one_series ... ok
+test cr103::cr103_c_fy_rolls_on_1_april ... ok
+test cr103::cr103_d_default_issuer_is_ignored ... ok
+test cr103::cr103_e_reissue_after_fy_roll_stays_in_series ... ok
+test cr103::cr103_f_reissue_after_settings_change_stays_in_series ... ok
+test cr103::cr103_g_number_state_is_per_issuer_series ... ok
+test facts::facts_empty_for_unknown_or_void_trades ... ok
+test facts::facts_reads_trades_and_live_allotment ... ok
+test facts::facts_unpriced_trade_without_live_allocation ... ok
+test service::approve_draft_once_then_repeat_returns_same_ref ... ok
+test service::checks_priced_allotted_trade_blocks_at_invoice_unlinked ... ok
+test service::checks_unknown_trade_is_not_found ... ok
+test service::pack_is_blocked_and_writes_no_doc ... ok
+test store::cr082_invoice_no_reads_the_linked_number ... ok
+test store::current_do_none_for_draft_or_other_kind ... ok
+test store::insert_do_series_conflict_writes_nothing ... ok
+test store::insert_do_unknown_vault_is_not_found ... ok
+test store::insert_do_validation_without_issuer_or_bad_number ... ok
+test store::insert_do_writes_doc_version_number_and_asset ... ok
+test store::reads_are_empty_then_follow_insert_and_reissue ... ok
+test store::reissue_do_series_conflict_when_burned_number_is_not_issued ... ok
+test store::reissue_do_series_conflict_when_next_number_exists ... ok
+test store::reissue_do_supersedes_burns_and_copies_snapshot ... ok
+test store::reissue_do_unknown_doc_is_not_found ... ok
+test store::reissue_do_version_stale_writes_nothing ... ok
+test store::sql_injection_text_round_trips_as_data ... ok
+test store::trade_terms_none_for_unknown_or_void ... ok
+test store::trade_terms_reads_rates_formula_and_tax ... ok
+
+test result: ok. 70 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 521.08s
+
+   Doc-tests toolaah_do
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+## Criterion 1: cd crates/toolaah-do && grep -n "default_issuer" src/pg/*.rs
+src/pg/mod.rs:103://! `fy` and date are not read, and Settings `default_issuer` is not read at all. The series row is
+
+## Criterion 9: git diff --name-only origin/main...HEAD (plus evidence/CR-103 in this commit)
+crates/toolaah-do/src/issue/mod.rs
+crates/toolaah-do/src/pg/link.rs
+crates/toolaah-do/src/pg/mod.rs
+crates/toolaah-do/src/pg/series.rs
+crates/toolaah-do/src/pg/store.rs
+crates/toolaah-do/tests/issue/main.rs
+crates/toolaah-do/tests/pg/adapters.rs
+crates/toolaah-do/tests/pg/cr103.rs
+crates/toolaah-do/tests/pg/harness.rs
+crates/toolaah-do/tests/pg/main.rs
+crates/toolaah-do/tests/pg/store.rs
+
+## Criterion 10: Series rule paragraph (crates/toolaah-do/src/pg/mod.rs)
+97://! **Series rule** (CR-103, ADR-031 §1; 05-delta-v027-budgets.md M16 `-Rn`). The issuer is the
+98-//! `issuer_id` of the one current invoice the DO's trades resolve to, read with plain reads on the
+99-//! pack txn after the trade lock and before the `doc` insert (`invoice.issuer_id` is immutable and
+100-//! the locked invoice must have the same id, so it is the locked row's issuer); `doc.issuer_id` is
+101-//! that issuer. The FY is the pack day's: `YYYY-YY` (`2026-27`) of the Clock's `today_ist`, the FY
+102-//! starting 1 April (a crate-local copy of `toolaah_docs::invoice::txn::fy_label`). The invoice's own
+103-//! `fy` and date are not read, and Settings `default_issuer` is not read at all. The series row is
+104-//! `(issuer, 'DO', fy)`: pack creates it with `INSERT … ON CONFLICT DO NOTHING` then locks it with
+105-//! `SELECT … FOR UPDATE`; the pack's number-state read only selects it. A `-Rk` reissue stays in
+106-//! the series of the number it burns (the current version's `ISSUED` `do_number`), locked by id,
+107-//! so an FY roll or a Settings change never moves a DO to another series; `DoStore::number_state`
+108-//! reads in that same series. DO numbers live in `do_number (n, rev)`;
+109-//! `series.next_no` is never read or changed. A number string maps to `(n, rev)` only as `<n>` or
+110-//! `<n>-R<k>` (no leading zero, `n` a positive `int`, `k >= 1` a `smallint`); anything else is
+111-//! `VALIDATION` with no write. No method deletes a `do_number` row, un-burns one or reuses an
+112-//! `(n, rev)`.
+
+## factory/checks.sh (from the worktree)
+toolaah checks passed
+exit=0

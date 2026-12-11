@@ -1,0 +1,380 @@
+date: 2026-11-27T23:42:23Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 GNU/Linux / Ubuntu 24.04.4 LTS (WSL2)
+node --version: v22.23.5
+npm --version: 10.9.9
+commits: red at df93972 (tests only), green at 9c5d17f
+
+Note (round 2): the scaffold's 'test' script was 'tsc --noEmit' (CR-002 skeleton), so the issue's
+'npm --prefix toolaah-wa-bridge test -- --test-name-pattern outbox_send' cannot run tests yet.
+The round 2 runs below call the same Node test runner directly; the scaffold block shows that failure.
+Round 3 (after CR-006 #353: "test": "tsc --noEmit && node --test", @types/node) runs the literal command at the end.
+
+# RED: tests written first, before src/outbox_send existed (df93972)
+$ node --test --test-name-pattern outbox_send "test/outbox_send/*.test.ts"
+TAP version 13
+# node:internal/modules/esm/resolve:275
+#     throw new ERR_MODULE_NOT_FOUND(
+#           ^
+# Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/mnt/c/toolaah-wt/098-u1-85-m31-node/toolaah-wa-bridge/src/outbox_send/index.ts' imported from /mnt/c/toolaah-wt/098-u1-85-m31-node/toolaah-wa-bridge/test/outbox_send/outbox_send.test.ts
+#     at finalizeResolution (node:internal/modules/esm/resolve:275:11)
+#     at moduleResolve (node:internal/modules/esm/resolve:865:10)
+#     at defaultResolve (node:internal/modules/esm/resolve:989:11)
+#     at \#cachedDefaultResolve (node:internal/modules/esm/loader:747:20)
+#     at ModuleLoader.resolve (node:internal/modules/esm/loader:724:38)
+#     at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:320:38)
+#     at ModuleJob._link (node:internal/modules/esm/module_job:182:49) {
+#   code: 'ERR_MODULE_NOT_FOUND',
+#   url: 'file:///mnt/c/toolaah-wt/098-u1-85-m31-node/toolaah-wa-bridge/src/outbox_send/index.ts'
+# }
+# Node.js v22.23.5
+# Subtest: test/outbox_send/outbox_send.test.ts
+not ok 1 - test/outbox_send/outbox_send.test.ts
+  ---
+  duration_ms: 1497.873856
+  type: 'test'
+  location: '/mnt/c/toolaah-wt/098-u1-85-m31-node/toolaah-wa-bridge/test/outbox_send/outbox_send.test.ts:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1817.048696
+exit: 1
+
+# GREEN (9c5d17f)
+$ node --test --test-reporter=spec --test-name-pattern outbox_send "test/outbox_send/*.test.ts"
+▶ outbox_send_implements_port_against_mock
+  ✔ sends the getWaOutbox fixture as a quoted reply, then acks it (119.612154ms)
+  ✔ looks up stamps by claim_key, else by reply_to (71.583887ms)
+  ✔ long-polls with wait_ms 25000, follows next_cursor, keeps the last cursor on null (0.968409ms)
+  ✔ run polls again straight after an empty page, with no timer in between (56.925244ms)
+  ✔ run returns at once when the signal is already aborted (1.338413ms)
+  ✔ run hands per-item errors to onErrors and keeps polling (81.381079ms)
+  ✔ keeps per-chat order for reply_to items, and does not hold back others (205.303064ms)
+  ✔ never has more than 16 sends in flight (162.311853ms)
+  ✔ starts the next poll only after every item on the page has settled (117.244121ms)
+✔ outbox_send_implements_port_against_mock (826.239617ms)
+▶ AT-FR-11-a outbox_send
+  ✔ sends the holding text exactly as given, then acks once (46.862348ms)
+✔ AT-FR-11-a outbox_send (47.516155ms)
+▶ AT-FR-110-a outbox_send
+  ✔ reply and holding items never react (1.206112ms)
+  ✔ a react item sends its own emoji on reply_to, then acks (92.018481ms)
+✔ AT-FR-110-a outbox_send (93.662496ms)
+▶ outbox_send_errors_typed_zero_writes
+  ✔ core outbox 401 UNAUTHORIZED: no send, no ack, cursor kept, run resolves with it (58.52536ms)
+  ✔ core outbox 422 VALIDATION: no send, no ack, cursor kept, run resolves with it (0.702107ms)
+  ✔ core outbox 500 INTERNAL: no send, no ack, cursor kept, run resolves with it (1.208412ms)
+  ✔ core outbox 503 BUSY: no send, no ack, cursor kept, run resolves with it (0.442704ms)
+  ✔ malformed page (unknown kind): VALIDATION 1001, nothing sent or acked, cursor kept (0.539006ms)
+  ✔ malformed page (react without reply_to): VALIDATION 1001, nothing sent or acked, cursor kept (0.756208ms)
+  ✔ malformed page (file without doc_ref): VALIDATION 1001, nothing sent or acked, cursor kept (96.16442ms)
+  ✔ malformed page (reply without text): VALIDATION 1001, nothing sent or acked, cursor kept (0.548905ms)
+  ✔ malformed page (react without emoji): VALIDATION 1001, nothing sent or acked, cursor kept (0.298803ms)
+  ✔ malformed page (id 0): VALIDATION 1001, nothing sent or acked, cursor kept (0.245502ms)
+  ✔ malformed page (id not an integer): VALIDATION 1001, nothing sent or acked, cursor kept (0.250402ms)
+  ✔ malformed page (missing reply_to): VALIDATION 1001, nothing sent or acked, cursor kept (0.264402ms)
+  ✔ malformed page (empty chat_jid): VALIDATION 1001, nothing sent or acked, cursor kept (0.251802ms)
+  ✔ malformed page (unknown key): VALIDATION 1001, nothing sent or acked, cursor kept (0.342903ms)
+  ✔ malformed page shape (no next_cursor): VALIDATION 1001 (0.482304ms)
+  ✔ a GOWA send fails: INTERNAL 9001, no ack for it, the rest still sent and acked (0.829108ms)
+  ✔ stamps are missing: INTERNAL 9001 from stamps, no ack (69.46416ms)
+  ✔ an item with no claim_key and no reply_to has no stamps key: no ack (0.539805ms)
+  ✔ an ack fails with 503: retried next poll with the same body and key; a re-served item is acked without a resend (1.821517ms)
+  ✔ a retried ack that returns 404 drops the pending entry (1.189811ms)
+  ✔ a throwing dependency becomes a typed INTERNAL error and pollOnce does not reject (63.636703ms)
+✔ outbox_send_errors_typed_zero_writes (351.391947ms)
+ℹ tests 33
+ℹ suites 4
+ℹ pass 33
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5260.78477
+exit: 0
+$ npm run lint
+
+> toolaah-wa-bridge@0.1.0 lint
+> tsc --noEmit
+
+exit: 0
+$ npm test -- --test-name-pattern outbox_send   (scaffold test script is tsc --noEmit; see build.md Blocked)
+
+> toolaah-wa-bridge@0.1.0 test
+> tsc --noEmit --test-name-pattern outbox_send
+
+error TS5023: Unknown compiler option '--test-name-pattern'.
+exit: 1
+
+# ROUND 3: literal issue command after merging origin/main (CR-006 #353)
+date: 2026-11-28T12:17:27Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 (Ubuntu 24.04.4 LTS, WSL2)
+node --version: v22.23.5
+npm --version: 10.9.9
+
+$ npm --prefix toolaah-wa-bridge test -- --test-name-pattern outbox_send
+
+> toolaah-wa-bridge@0.1.0 test
+> tsc --noEmit && node --test --test-name-pattern outbox_send
+
+TAP version 13
+# Subtest: outbox_send_implements_port_against_mock
+    # Subtest: sends the getWaOutbox fixture as a quoted reply, then acks it
+    ok 1 - sends the getWaOutbox fixture as a quoted reply, then acks it
+      ---
+      duration_ms: 4.751612
+      type: 'test'
+      ...
+    # Subtest: looks up stamps by claim_key, else by reply_to
+    ok 2 - looks up stamps by claim_key, else by reply_to
+      ---
+      duration_ms: 1.147903
+      type: 'test'
+      ...
+    # Subtest: long-polls with wait_ms 25000, follows next_cursor, keeps the last cursor on null
+    ok 3 - long-polls with wait_ms 25000, follows next_cursor, keeps the last cursor on null
+      ---
+      duration_ms: 0.705202
+      type: 'test'
+      ...
+    # Subtest: run polls again straight after an empty page, with no timer in between
+    ok 4 - run polls again straight after an empty page, with no timer in between
+      ---
+      duration_ms: 0.828302
+      type: 'test'
+      ...
+    # Subtest: run returns at once when the signal is already aborted
+    ok 5 - run returns at once when the signal is already aborted
+      ---
+      duration_ms: 0.306101
+      type: 'test'
+      ...
+    # Subtest: run hands per-item errors to onErrors and keeps polling
+    ok 6 - run hands per-item errors to onErrors and keeps polling
+      ---
+      duration_ms: 0.821702
+      type: 'test'
+      ...
+    # Subtest: keeps per-chat order for reply_to items, and does not hold back others
+    ok 7 - keeps per-chat order for reply_to items, and does not hold back others
+      ---
+      duration_ms: 8.705321
+      type: 'test'
+      ...
+    # Subtest: never has more than 16 sends in flight
+    ok 8 - never has more than 16 sends in flight
+      ---
+      duration_ms: 3.435508
+      type: 'test'
+      ...
+    # Subtest: starts the next poll only after every item on the page has settled
+    ok 9 - starts the next poll only after every item on the page has settled
+      ---
+      duration_ms: 1.826005
+      type: 'test'
+      ...
+    1..9
+ok 1 - outbox_send_implements_port_against_mock
+  ---
+  duration_ms: 26.485464
+  type: 'suite'
+  ...
+# Subtest: AT-FR-11-a outbox_send
+    # Subtest: sends the holding text exactly as given, then acks once
+    ok 1 - sends the holding text exactly as given, then acks once
+      ---
+      duration_ms: 0.611401
+      type: 'test'
+      ...
+    1..1
+ok 2 - AT-FR-11-a outbox_send
+  ---
+  duration_ms: 0.878202
+  type: 'suite'
+  ...
+# Subtest: AT-FR-110-a outbox_send
+    # Subtest: reply and holding items never react
+    ok 1 - reply and holding items never react
+      ---
+      duration_ms: 0.524501
+      type: 'test'
+      ...
+    # Subtest: a react item sends its own emoji on reply_to, then acks
+    ok 2 - a react item sends its own emoji on reply_to, then acks
+      ---
+      duration_ms: 0.333201
+      type: 'test'
+      ...
+    1..2
+ok 3 - AT-FR-110-a outbox_send
+  ---
+  duration_ms: 1.042602
+  type: 'suite'
+  ...
+# Subtest: outbox_send_errors_typed_zero_writes
+    # Subtest: core outbox 401 UNAUTHORIZED: no send, no ack, cursor kept, run resolves with it
+    ok 1 - core outbox 401 UNAUTHORIZED: no send, no ack, cursor kept, run resolves with it
+      ---
+      duration_ms: 0.928003
+      type: 'test'
+      ...
+    # Subtest: core outbox 422 VALIDATION: no send, no ack, cursor kept, run resolves with it
+    ok 2 - core outbox 422 VALIDATION: no send, no ack, cursor kept, run resolves with it
+      ---
+      duration_ms: 0.1592
+      type: 'test'
+      ...
+    # Subtest: core outbox 500 INTERNAL: no send, no ack, cursor kept, run resolves with it
+    ok 3 - core outbox 500 INTERNAL: no send, no ack, cursor kept, run resolves with it
+      ---
+      duration_ms: 0.127
+      type: 'test'
+      ...
+    # Subtest: core outbox 503 BUSY: no send, no ack, cursor kept, run resolves with it
+    ok 4 - core outbox 503 BUSY: no send, no ack, cursor kept, run resolves with it
+      ---
+      duration_ms: 0.120801
+      type: 'test'
+      ...
+    # Subtest: malformed page (unknown kind): VALIDATION 1001, nothing sent or acked, cursor kept
+    ok 5 - malformed page (unknown kind): VALIDATION 1001, nothing sent or acked, cursor kept
+      ---
+      duration_ms: 0.1738
+      type: 'test'
+      ...
+    # Subtest: malformed page (react without reply_to): VALIDATION 1001, nothing sent or acked, cursor kept
+    ok 6 - malformed page (react without reply_to): VALIDATION 1001, nothing sent or acked, cursor kept
+      ---
+      duration_ms: 0.099701
+      type: 'test'
+      ...
+    # Subtest: malformed page (file without doc_ref): VALIDATION 1001, nothing sent or acked, cursor kept
+    ok 7 - malformed page (file without doc_ref): VALIDATION 1001, nothing sent or acked, cursor kept
+      ---
+      duration_ms: 0.1016
+      type: 'test'
+      ...
+    # Subtest: malformed page (reply without text): VALIDATION 1001, nothing sent or acked, cursor kept
+    ok 8 - malformed page (reply without text): VALIDATION 1001, nothing sent or acked, cursor kept
+      ---
+      duration_ms: 0.0908
+      type: 'test'
+      ...
+    # Subtest: malformed page (react without emoji): VALIDATION 1001, nothing sent or acked, cursor kept
+    ok 9 - malformed page (react without emoji): VALIDATION 1001, nothing sent or acked, cursor kept
+      ---
+      duration_ms: 0.1022
+      type: 'test'
+      ...
+    # Subtest: malformed page (id 0): VALIDATION 1001, nothing sent or acked, cursor kept
+    ok 10 - malformed page (id 0): VALIDATION 1001, nothing sent or acked, cursor kept
+      ---
+      duration_ms: 0.080501
+      type: 'test'
+      ...
+    # Subtest: malformed page (id not an integer): VALIDATION 1001, nothing sent or acked, cursor kept
+    ok 11 - malformed page (id not an integer): VALIDATION 1001, nothing sent or acked, cursor kept
+      ---
+      duration_ms: 0.0794
+      type: 'test'
+      ...
+    # Subtest: malformed page (missing reply_to): VALIDATION 1001, nothing sent or acked, cursor kept
+    ok 12 - malformed page (missing reply_to): VALIDATION 1001, nothing sent or acked, cursor kept
+      ---
+      duration_ms: 0.1147
+      type: 'test'
+      ...
+    # Subtest: malformed page (empty chat_jid): VALIDATION 1001, nothing sent or acked, cursor kept
+    ok 13 - malformed page (empty chat_jid): VALIDATION 1001, nothing sent or acked, cursor kept
+      ---
+      duration_ms: 0.127401
+      type: 'test'
+      ...
+    # Subtest: malformed page (unknown key): VALIDATION 1001, nothing sent or acked, cursor kept
+    ok 14 - malformed page (unknown key): VALIDATION 1001, nothing sent or acked, cursor kept
+      ---
+      duration_ms: 0.1118
+      type: 'test'
+      ...
+    # Subtest: malformed page shape (no next_cursor): VALIDATION 1001
+    ok 15 - malformed page shape (no next_cursor): VALIDATION 1001
+      ---
+      duration_ms: 0.1424
+      type: 'test'
+      ...
+    # Subtest: a GOWA send fails: INTERNAL 9001, no ack for it, the rest still sent and acked
+    ok 16 - a GOWA send fails: INTERNAL 9001, no ack for it, the rest still sent and acked
+      ---
+      duration_ms: 0.283201
+      type: 'test'
+      ...
+    # Subtest: stamps are missing: INTERNAL 9001 from stamps, no ack
+    ok 17 - stamps are missing: INTERNAL 9001 from stamps, no ack
+      ---
+      duration_ms: 0.228801
+      type: 'test'
+      ...
+    # Subtest: an item with no claim_key and no reply_to has no stamps key: no ack
+    ok 18 - an item with no claim_key and no reply_to has no stamps key: no ack
+      ---
+      duration_ms: 0.172
+      type: 'test'
+      ...
+    # Subtest: an ack fails with 503: retried next poll with the same body and key; a re-served item is acked without a resend
+    ok 19 - an ack fails with 503: retried next poll with the same body and key; a re-served item is acked without a resend
+      ---
+      duration_ms: 0.735502
+      type: 'test'
+      ...
+    # Subtest: a retried ack that returns 404 drops the pending entry
+    ok 20 - a retried ack that returns 404 drops the pending entry
+      ---
+      duration_ms: 0.289201
+      type: 'test'
+      ...
+    # Subtest: a throwing dependency becomes a typed INTERNAL error and pollOnce does not reject
+    ok 21 - a throwing dependency becomes a typed INTERNAL error and pollOnce does not reject
+      ---
+      duration_ms: 1.952405
+      type: 'test'
+      ...
+    1..21
+ok 4 - outbox_send_errors_typed_zero_writes
+  ---
+  duration_ms: 6.902017
+  type: 'suite'
+  ...
+1..0
+# Subtest: tests/smoke.test.ts
+ok 2 - tests/smoke.test.ts
+  ---
+  duration_ms: 123.898099
+  type: 'test'
+  ...
+1..5
+# tests 34
+# suites 4
+# pass 34
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 293.198006
+exit: 0
+
+$ npm --prefix toolaah-wa-bridge run lint
+
+> toolaah-wa-bridge@0.1.0 lint
+> tsc --noEmit
+
+exit: 0

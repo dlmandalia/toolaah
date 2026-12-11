@@ -1,3 +1,10 @@
 # nextest configuration (07-test-plan.md). Run: cargo nextest run --workspace
 [profile.default]
 fail-fast = false
+
+# CI profile (07-test-plan.md section 4, CR-097): JUnit at target/nextest/ci/junit.xml.
+[profile.ci]
+fail-fast = false
+
+[profile.ci.junit]
+path = "junit.xml"

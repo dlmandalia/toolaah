@@ -1,0 +1,773 @@
+# RED run: new tests present, src/send_log and src/transport_guard removed from the copy
+# U2.49 Windows evidence: native Windows (PowerShell, Microsoft Windows NT 10.0.26300.0), node v24.15.0, NTFS copy of the branch's toolaah-wa-bridge at C:\toolaah-wt\213-u2-49-win
+# process.platform = win32
+
+PS> npm --prefix toolaah-wa-bridge test -- --test-name-pattern send_log
+
+> toolaah-wa-bridge@0.1.0 test
+> tsc --noEmit && node --test --test-name-pattern send_log
+
+✔ src\live\live.test.ts (321.0676ms)
+✔ test\core_client\core_client.test.ts (312.7279ms)
+✔ test\outbox_send\booking_send_hook.test.ts (330.7694ms)
+✔ test\outbox_send\outbox_send.test.ts (293.6213ms)
+▶ query_escalate_send_hook
+  ✔ send_log_missing_fails_closed (4.1341ms)
+  ✔ load_send_log_missing_module_returns_undefined (3.6327ms)
+✔ query_escalate_send_hook (9.2937ms)
+node:internal/modules/esm/resolve:271
+    throw new ERR_MODULE_NOT_FOUND(
+          ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find module 'C:\toolaah-wt\213-u2-49-win\toolaah-wa-bridge\src\send_log\index.ts' imported from C:\toolaah-wt\213-u2-49-win\toolaah-wa-bridge\test\send_log\send_log.test.ts
+    at finalizeResolution (node:internal/modules/esm/resolve:271:11)
+    at moduleResolve (node:internal/modules/esm/resolve:861:10)
+    at defaultResolve (node:internal/modules/esm/resolve:988:11)
+    at #cachedDefaultResolve (node:internal/modules/esm/loader:697:20)
+    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:714:38)
+    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:746:52)
+    at #resolve (node:internal/modules/esm/loader:679:17)
+    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:599:35)
+    at ModuleJob.syncLink (node:internal/modules/esm/module_job:162:33)
+    at ModuleJob.link (node:internal/modules/esm/module_job:252:17) {
+  code: 'ERR_MODULE_NOT_FOUND',
+  url: 'file:///C:/toolaah-wt/213-u2-49-win/toolaah-wa-bridge/src/send_log/index.ts'
+}
+
+Node.js v24.15.0
+✖ test\send_log\send_log.test.ts (232.4048ms)
+✔ test\timer_clock\timer_clock.test.ts (272.5018ms)
+node:internal/modules/esm/resolve:271
+    throw new ERR_MODULE_NOT_FOUND(
+          ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find module 'C:\toolaah-wt\213-u2-49-win\toolaah-wa-bridge\src\transport_guard\index.ts' imported from C:\toolaah-wt\213-u2-49-win\toolaah-wa-bridge\test\transport_guard\transport_guard.test.ts
+    at finalizeResolution (node:internal/modules/esm/resolve:271:11)
+    at moduleResolve (node:internal/modules/esm/resolve:861:10)
+    at defaultResolve (node:internal/modules/esm/resolve:988:11)
+    at #cachedDefaultResolve (node:internal/modules/esm/loader:697:20)
+    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:714:38)
+    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:746:52)
+    at #resolve (node:internal/modules/esm/loader:679:17)
+    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:599:35)
+    at ModuleJob.syncLink (node:internal/modules/esm/module_job:162:33)
+    at ModuleJob.link (node:internal/modules/esm/module_job:252:17) {
+  code: 'ERR_MODULE_NOT_FOUND',
+  url: 'file:///C:/toolaah-wt/213-u2-49-win/toolaah-wa-bridge/src/transport_guard/index.ts'
+}
+
+Node.js v24.15.0
+✖ test\transport_guard\transport_guard.test.ts (205.1198ms)
+✔ test\webhook_queue\webhook_queue.test.ts (256.8677ms)
+ℹ tests 10
+ℹ suites 1
+ℹ pass 8
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 414.6273
+
+✖ failing tests:
+
+test at test\send_log\send_log.test.ts:1:1
+✖ test\send_log\send_log.test.ts (232.4048ms)
+  'test failed'
+
+test at test\transport_guard\transport_guard.test.ts:1:1
+✖ test\transport_guard\transport_guard.test.ts (205.1198ms)
+  'test failed'
+[exit 1]
+
+PS> npm --prefix toolaah-wa-bridge test -- --test-name-pattern transport_guard
+
+> toolaah-wa-bridge@0.1.0 test
+> tsc --noEmit && node --test --test-name-pattern transport_guard
+
+✔ src\live\live.test.ts (277.0917ms)
+✔ test\core_client\core_client.test.ts (230.642ms)
+✔ test\outbox_send\booking_send_hook.test.ts (283.9827ms)
+✔ test\outbox_send\outbox_send.test.ts (253.2448ms)
+✔ test\outbox_send\query_escalate_send_hook.test.ts (251.9459ms)
+node:internal/modules/esm/resolve:271
+    throw new ERR_MODULE_NOT_FOUND(
+          ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find module 'C:\toolaah-wt\213-u2-49-win\toolaah-wa-bridge\src\send_log\index.ts' imported from C:\toolaah-wt\213-u2-49-win\toolaah-wa-bridge\test\send_log\send_log.test.ts
+    at finalizeResolution (node:internal/modules/esm/resolve:271:11)
+    at moduleResolve (node:internal/modules/esm/resolve:861:10)
+    at defaultResolve (node:internal/modules/esm/resolve:988:11)
+    at #cachedDefaultResolve (node:internal/modules/esm/loader:697:20)
+    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:714:38)
+    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:746:52)
+    at #resolve (node:internal/modules/esm/loader:679:17)
+    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:599:35)
+    at ModuleJob.syncLink (node:internal/modules/esm/module_job:162:33)
+    at ModuleJob.link (node:internal/modules/esm/module_job:252:17) {
+  code: 'ERR_MODULE_NOT_FOUND',
+  url: 'file:///C:/toolaah-wt/213-u2-49-win/toolaah-wa-bridge/src/send_log/index.ts'
+}
+
+Node.js v24.15.0
+✖ test\send_log\send_log.test.ts (225.028ms)
+✔ test\timer_clock\timer_clock.test.ts (227.828ms)
+node:internal/modules/esm/resolve:271
+    throw new ERR_MODULE_NOT_FOUND(
+          ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find module 'C:\toolaah-wt\213-u2-49-win\toolaah-wa-bridge\src\transport_guard\index.ts' imported from C:\toolaah-wt\213-u2-49-win\toolaah-wa-bridge\test\transport_guard\transport_guard.test.ts
+    at finalizeResolution (node:internal/modules/esm/resolve:271:11)
+    at moduleResolve (node:internal/modules/esm/resolve:861:10)
+    at defaultResolve (node:internal/modules/esm/resolve:988:11)
+    at #cachedDefaultResolve (node:internal/modules/esm/loader:697:20)
+    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:714:38)
+    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:746:52)
+    at #resolve (node:internal/modules/esm/loader:679:17)
+    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:599:35)
+    at ModuleJob.syncLink (node:internal/modules/esm/module_job:162:33)
+    at ModuleJob.link (node:internal/modules/esm/module_job:252:17) {
+  code: 'ERR_MODULE_NOT_FOUND',
+  url: 'file:///C:/toolaah-wt/213-u2-49-win/toolaah-wa-bridge/src/transport_guard/index.ts'
+}
+
+Node.js v24.15.0
+✖ test\transport_guard\transport_guard.test.ts (182.7415ms)
+✔ test\webhook_queue\webhook_queue.test.ts (232.2682ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 7
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 340.8809
+
+✖ failing tests:
+
+test at test\send_log\send_log.test.ts:1:1
+✖ test\send_log\send_log.test.ts (225.028ms)
+  'test failed'
+
+test at test\transport_guard\transport_guard.test.ts:1:1
+✖ test\transport_guard\transport_guard.test.ts (182.7415ms)
+  'test failed'
+[exit 1]
+
+PS> npm --prefix toolaah-wa-bridge run lint
+
+> toolaah-wa-bridge@0.1.0 lint
+> tsc --noEmit
+
+[exit 0]
+
+# GREEN run: src/send_log and src/transport_guard copied back from the branch
+# U2.49 Windows evidence: native Windows (PowerShell, Microsoft Windows NT 10.0.26300.0), node v24.15.0, NTFS copy of the branch's toolaah-wa-bridge at C:\toolaah-wt\213-u2-49-win
+# process.platform = win32
+
+PS> npm --prefix toolaah-wa-bridge test -- --test-name-pattern send_log
+
+> toolaah-wa-bridge@0.1.0 test
+> tsc --noEmit && node --test --test-name-pattern send_log
+
+✔ src\live\live.test.ts (307.0453ms)
+✔ test\core_client\core_client.test.ts (248.8376ms)
+✔ test\outbox_send\booking_send_hook.test.ts (292.9344ms)
+✔ test\outbox_send\outbox_send.test.ts (268.5164ms)
+▶ query_escalate_send_hook
+  ✔ send_log_missing_fails_closed (7.978ms)
+  ✔ load_send_log_missing_module_returns_undefined (9.7963ms)
+✔ query_escalate_send_hook (22.062ms)
+▶ send_log
+  ✔ send_log writes ATTEMPTING, ACCEPTED and CONFIRMED lines with the exact shape (1083.1754ms)
+  ✔ send_log records the clock time and no payload (858.6225ms)
+  ✔ send_log kill after ATTEMPTING: replay gives ATTEMPTING, 0 GOWA calls and 1 /unknown (225.2421ms)
+  ✔ send_log kill after ACCEPTED: replay gives ACCEPTED with wa_msg_id, 1 /ack and 0 GOWA calls (3123.8309ms)
+  ✔ send_log kill after CONFIRMED: replay is empty (728.0099ms)
+  ✔ send_log torn ATTEMPTING last line: key absent, file truncated to the last newline (839.5563ms)
+  ✔ send_log torn ACCEPTED last line: key reported as ATTEMPTING (6.9412ms)
+  ✔ send_log mid-file garbage or a wrong-shape line gives Corrupt (48.9138ms)
+  ✔ send_log rotation at ROTATE_BYTES keeps open keys, drops CONFIRMED keys and removes the tmp (9917.069ms)
+  ✔ send_log win32 rotation runs only at open, with the reopen check (5970.9651ms)
+  ✔ send_log deletes a leftover tmp before reading (7.0741ms)
+  ✔ send_log index cap evicts CONFIRMED oldest-first and gives Full when every key is open (3639.0132ms)
+  ✔ send_log fsync failure on ATTEMPTING gives FsyncFailed, keeps the file length and makes no GOWA call (526.037ms)
+  ✔ send_log open never throws: an unreadable log gives FsyncFailed (2.955ms)
+  ✔ send_log order violations give Corrupt and write nothing (1537.6862ms)
+  ✔ send_log refetchDecision skips a logged booking item in every phase and sends a higher att (3709.9374ms)
+  ✔ send_log a re-fetched logged booking item makes 0 GOWA calls (3807.2695ms)
+  ✔ send_log ATTEMPTING is written and datasynced before the GOWA call on every booking send (1795.0118ms)
+✔ send_log (37831.1645ms)
+✔ test\timer_clock\timer_clock.test.ts (255.2203ms)
+✔ test\transport_guard\transport_guard.test.ts (247.3609ms)
+✔ test\webhook_queue\webhook_queue.test.ts (256.5891ms)
+ℹ tests 27
+ℹ suites 2
+ℹ pass 27
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 38173.8416
+[exit 0]
+
+PS> npm --prefix toolaah-wa-bridge test -- --test-name-pattern transport_guard
+
+> toolaah-wa-bridge@0.1.0 test
+> tsc --noEmit && node --test --test-name-pattern transport_guard
+
+✔ src\live\live.test.ts (298.3906ms)
+✔ test\core_client\core_client.test.ts (242.7553ms)
+✔ test\outbox_send\booking_send_hook.test.ts (301.6929ms)
+✔ test\outbox_send\outbox_send.test.ts (276.03ms)
+✔ test\outbox_send\query_escalate_send_hook.test.ts (265.1794ms)
+✔ test\send_log\send_log.test.ts (265.8516ms)
+✔ test\timer_clock\timer_clock.test.ts (244.4824ms)
+▶ transport_guard
+  ✔ transport_guard refuses production with the fake transport (2.581ms)
+  ✔ transport_guard allows production with gowa (0.3209ms)
+  ✔ transport_guard allows non-production with the fake transport (0.2349ms)
+  ✔ transport_guard refuses non-production with GOWA credentials (0.3599ms)
+  ✔ transport_guard allows non-production with empty credential values (0.2822ms)
+  ✔ transport_guard refusal text contains none of the supplied credential values (0.3678ms)
+✔ transport_guard (6.1227ms)
+✔ test\webhook_queue\webhook_queue.test.ts (242.3983ms)
+ℹ tests 14
+ℹ suites 1
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 350.9933
+[exit 0]
+
+PS> npm --prefix toolaah-wa-bridge run lint
+
+> toolaah-wa-bridge@0.1.0 lint
+> tsc --noEmit
+
+[exit 0]
+
+# Rust commands: no cargo.exe on native Windows; run under WSL2 on this Windows PC (the factory counts WSL2 as the Windows host).
+# RED (same run as linux.log RED section, copied): before crates/toolaah-sheet/src/env_guard existed
+$ cargo test -p toolaah-sheet --test env_guard
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling toolaah-types v0.1.0 (/home/dipen/toolaah-wt/213-u2-49-m31-m33/contracts/types)
+   Compiling toolaah-sheet v0.1.0 (/home/dipen/toolaah-wt/213-u2-49-m31-m33/crates/toolaah-sheet)
+   Compiling smallvec v1.16.6
+   Compiling toolaah-clock v0.1.0 (/home/dipen/toolaah-wt/213-u2-49-m31-m33/contracts/clock)
+   Compiling mockall_derive v0.15.0
+   Compiling predicates-core v1.0.10
+   Compiling cfg-if v1.0.5
+   Compiling termtree v0.5.1
+   Compiling futures-core v0.3.34
+   Compiling anstyle v1.0.14
+   Compiling mockall v0.15.0
+   Compiling syn v3.0.10
+   Compiling syn v2.0.119
+   Compiling predicates v3.1.4
+   Compiling predicates-tree v1.0.13
+   Compiling fragile v2.1.0
+   Compiling downcast v0.11.0
+   Compiling async-trait v0.1.92
+   Compiling toolaah-ports v0.1.0 (/home/dipen/toolaah-wt/213-u2-49-m31-m33/contracts/ports)
+error[E0432]: unresolved import `toolaah_sheet::env_guard`
+ --> crates/toolaah-sheet/tests/env_guard/main.rs:3:20
+  |
+3 | use toolaah_sheet::env_guard::{check_sheet_mirror, EnvGuardError};
+  |                    ^^^^^^^^^ could not find `env_guard` in `toolaah_sheet`
+
+For more information about this error, try `rustc --explain E0432`.
+error: could not compile `toolaah-sheet` (test "env_guard") due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+[exit 101]
+
+$ cargo test -p toolaah-core-bin --test env_guard
+   Compiling unicode-ident v1.0.27
+   Compiling serde_core v1.0.229
+   Compiling smallvec v1.16.6
+   Compiling serde v1.0.229
+   Compiling proc-macro2 v1.0.107
+   Compiling libc v0.2.191
+   Compiling quote v1.0.47
+   Compiling syn v3.0.10
+   Compiling syn v2.0.119
+   Compiling memchr v2.8.3
+   Compiling crossbeam-utils v0.8.23
+   Compiling stable_deref_trait v1.2.1
+   Compiling autocfg v1.5.1
+   Compiling num-traits v0.2.19
+   Compiling crossbeam-epoch v0.9.21
+   Compiling synstructure v0.14.0
+   Compiling foldhash v0.2.0
+   Compiling crossbeam-deque v0.8.8
+   Compiling itoa v1.0.19
+   Compiling rayon-core v1.13.0
+   Compiling hashbrown v0.17.2
+   Compiling log v0.4.35
+   Compiling serde_derive v1.0.229
+   Compiling zerofrom-derive v0.1.8
+   Compiling yoke-derive v0.8.4
+   Compiling displaydoc v0.2.7
+   Compiling zerofrom v0.1.8
+   Compiling equivalent v1.0.3
+   Compiling either v1.19.0
+   Compiling zerovec-derive v0.11.7
+   Compiling yoke v0.8.4
+   Compiling rayon v1.12.0
+   Compiling thiserror v2.0.21
+   Compiling parking_lot_core v0.9.12
+   Compiling thiserror-impl v2.0.21
+   Compiling scopeguard v1.2.0
+   Compiling lock_api v0.4.14
+   Compiling simd-adler32 v0.3.10
+   Compiling parking_lot v0.12.5
+   Compiling bytemuck_derive v1.12.1
+   Compiling zerovec v0.11.9
+   Compiling indexmap v2.14.2
+   Compiling crc32fast v1.5.6
+   Compiling bitflags v2.13.2
+   Compiling arrayvec v0.7.8
+   Compiling adler2 v2.0.1
+   Compiling miniz_oxide v0.9.1
+   Compiling writeable v0.6.4
+   Compiling bytemuck v1.25.2
+   Compiling tinystr v0.8.5
+   Compiling zlib-rs v0.6.9
+   Compiling litemap v0.8.3
+   Compiling libm v0.2.16
+   Compiling cobs v0.3.0
+   Compiling once_cell v1.21.4
+   Compiling postcard v1.2.0
+   Compiling zerotrie v0.2.5
+   Compiling icu_locale_core v2.4.0
+   Compiling siphasher v1.0.4
+   Compiling utf_types v1.0.0
+   Compiling potential_utf v0.1.6
+   Compiling icu_provider v2.4.0
+   Compiling utf8_iter v1.1.0
+   Compiling polycool v0.4.0
+   Compiling slab v0.4.12
+   Compiling kurbo v0.13.1
+   Compiling icu_collections v2.4.0
+   Compiling mockall_derive v0.15.0
+   Compiling flate2 v1.1.11
+   Compiling icu_properties_data v2.4.0
+   Compiling pin-project-lite v0.2.18
+   Compiling icu_normalizer_data v2.4.0
+   Compiling async-trait v0.1.92
+   Compiling rustc-hash v2.1.3
+   Compiling zmij v1.0.23
+   Compiling bytes v1.12.2
+   Compiling tinyvec v1.13.3
+   Compiling utf16_iter v1.1.0
+   Compiling miniz_oxide v0.8.9
+   Compiling fdeflate v0.3.7
+   Compiling fearless_simd v0.4.1
+   Compiling ryu v1.0.23
+   Compiling zune-core v0.5.3
+   Compiling write16 v1.0.0
+   Compiling serde_json v1.0.154
+   Compiling percent-encoding v2.3.2
+   Compiling form_urlencoded v1.2.3
+   Compiling mockall v0.15.0
+   Compiling icu_normalizer v2.4.0
+   Compiling zune-jpeg v0.5.15
+   Compiling toolaah-ports v0.1.0 (/home/dipen/toolaah-wt/213-u2-49-m31-m33/contracts/ports)
+   Compiling png v0.18.1
+   Compiling icu_properties v2.4.0
+   Compiling zerocopy v0.8.66
+   Compiling base64 v0.22.1
+   Compiling unicode-properties v0.1.5
+   Compiling core_maths v0.1.1
+   Compiling zerocopy-derive v0.8.66
+   Compiling errno v0.3.15
+   Compiling fearless_simd v1.3.0
+   Compiling hayro-ccitt v0.4.0
+   Compiling signal-hook-registry v1.4.8
+   Compiling hayro-jpeg2000 v0.3.5
+   Compiling idna_adapter v1.2.2
+   Compiling tokio-macros v2.7.2
+   Compiling float-cmp v0.9.0
+   Compiling mio v1.2.5
+   Compiling socket2 v0.6.5
+   Compiling bumpalo v3.20.4
+   Compiling hayro-ccitt v0.3.0
+   Compiling unicode-bidi v0.3.18
+   Compiling weezl v0.1.12
+   Compiling version_check v0.9.5
+   Compiling quick-error v2.0.1
+   Compiling fnv v1.0.7
+   Compiling hayro-jbig2 v0.3.1
+   Compiling byteorder-lite v0.1.0
+   Compiling color_quant v1.1.0
+   Compiling proc-macro-hack v0.5.20+deprecated
+   Compiling icu_locale_fallback_data v2.4.0
+   Compiling image-webp v0.2.4
+   Compiling gif v0.14.2
+   Compiling slotmap v1.1.1
+   Compiling hayro-syntax v0.7.2
+   Compiling tokio v1.54.1
+   Compiling strict-num v0.1.1
+   Compiling idna v1.1.0
+   Compiling ttf-parser v0.25.1
+   Compiling unicode-normalization v0.1.26
+   Compiling phf_shared v0.13.1
+   Compiling font-types v0.11.3
+   Compiling fastrand v2.5.0
+   Compiling typenum v1.20.1
+   Compiling pxfm v0.1.30
+   Compiling arrayref v0.3.9
+   Compiling unicode-script v0.5.9
+   Compiling tiny-skia-path v0.12.0
+   Compiling hybrid-array v0.4.15
+   Compiling phf_generator v0.13.1
+   Compiling unic-langid-impl v0.9.6
+   Compiling read-fonts v0.39.2
+   Compiling url v2.5.9
+   Compiling aho-corasick v1.1.5
+   Compiling heck v0.5.0
+   Compiling num-conv v0.2.2
+   Compiling unicode-bidi-mirroring v0.4.0
+   Compiling unicode-ccc v0.4.0
+   Compiling time-core v0.1.9
+   Compiling regex-syntax v0.8.12
+   Compiling roxmltree v0.20.0
+   Compiling regex-automata v0.4.19
+   Compiling fontconfig-parser v0.5.8
+   Compiling time-macros v0.2.32
+   Compiling rustybuzz v0.20.1
+   Compiling icu_locale_fallback v2.4.0
+   Compiling moxcms v0.8.1
+   Compiling phf_macros v0.13.1
+   Compiling serde_spanned v0.6.9
+   Compiling toml_datetime v0.6.11
+   Compiling serde_path_to_error v0.1.20
+   Compiling memmap2 v0.9.12
+   Compiling icu_collator_data v2.4.0
+   Compiling unic-langid-macros-impl v0.9.6
+   Compiling powerfmt v0.2.1
+   Compiling bit-vec v0.8.0
+   Compiling winnow v0.7.15
+   Compiling portable-atomic v1.15.0
+   Compiling deranged v0.5.9
+   Compiling toml_write v0.1.2
+   Compiling cmov v0.5.4
+   Compiling xmlwriter v0.1.0
+   Compiling futures-sink v0.3.34
+   Compiling imagesize v0.14.0
+   Compiling icu_locale_data v2.4.0
+   Compiling paste v1.0.15
+   Compiling ctutils v0.4.8
+   Compiling time v0.3.55
+   Compiling unic-langid-macros v0.9.6
+   Compiling bit-set v0.8.0
+   Compiling phf v0.13.1
+   Compiling fontdb v0.23.0
+   Compiling strum_macros v0.27.2
+   Compiling toml_edit v0.22.27
+   Compiling skrifa v0.42.1
+   Compiling crypto-common v0.2.2
+   Compiling block-buffer v0.12.1
+   Compiling half v2.7.1
+   Compiling svgtypes v0.16.2
+   Compiling tracing-core v0.1.36
+   Compiling tracing-attributes v0.1.31
+   Compiling comemo-macros v0.5.1
+   Compiling enum-ordinalize-derive v4.4.2
+   Compiling simplecss v0.2.2
+   Compiling num-integer v0.1.47
+   Compiling roxmltree v0.21.2
+   Compiling quick-xml v0.42.0
+   Compiling unscanny v0.1.0
+   Compiling wasmparser v0.239.0
+   Compiling typst-utils v0.15.1
+   Compiling same-file v1.0.6
+   Compiling pico-args v0.5.0
+   Compiling unicode-vo v0.1.0
+   Compiling ciborium-io v0.2.2
+   Compiling rand_core v0.6.4
+   Compiling base64 v0.23.1
+   Compiling data-url v0.3.2
+   Compiling const-oid v0.10.3
+   Compiling linked-hash-map v0.5.6
+   Compiling yaml-rust v0.4.5
+   Compiling digest v0.11.3
+   Compiling ciborium-ll v0.2.2
+   Compiling walkdir v2.5.1
+   Compiling num-bigint v0.4.8
+   Compiling plist v1.10.4
+   Compiling usvg v0.47.0
+   Compiling enum-ordinalize v4.4.2
+   Compiling comemo v0.5.1
+   Compiling tracing v0.1.44
+   Compiling toml v0.8.23
+   Compiling strum v0.27.2
+   Compiling fancy-regex v0.16.2
+   Compiling unic-langid v0.9.6
+   Compiling image v0.25.10
+   Compiling ppv-lite86 v0.2.21
+   Compiling wasmi_core v1.1.0
+   Compiling quick-xml v0.38.4
+   Compiling bincode v1.3.3
+   Compiling codex v0.3.0
+   Compiling unicode-segmentation v1.13.3
+   Compiling by_address v1.2.1
+   Compiling unicode-math-class v0.1.0
+   Compiling unsafe-libyaml v0.2.11
+   Compiling chinese-variant v1.1.6
+   Compiling roman-numerals-rs v3.1.0
+   Compiling thin-vec v0.2.21
+   Compiling rust_decimal v1.43.0
+   Compiling semver v1.0.28
+   Compiling serde_yaml v0.9.34+deprecated
+   Compiling biblatex v0.12.0
+   Compiling chinese-number v0.7.8
+   Compiling palette_derive v0.7.7
+   Compiling citationberg v0.7.0
+   Compiling syntect v5.3.0
+   Compiling wasmi_ir v1.1.0
+   Compiling rand_chacha v0.3.1
+   Compiling icu_locale v2.4.0
+   Compiling icu_collator v2.4.0
+   Compiling ciborium v0.2.2
+   Compiling rand v0.8.8
+   Compiling typst-timing v0.15.1
+   Compiling palette_math v0.7.7
+   Compiling ecow v0.2.6
+   Compiling approx v0.5.1
+   Compiling csv-core v0.1.13
+   Compiling rustversion v1.0.23
+   Compiling icu_segmenter_data v2.4.0
+   Compiling cpufeatures v0.3.1
+   Compiling shlex v2.0.1
+   Compiling mutate_once v0.1.2
+   Compiling spin v0.9.9
+   Compiling wasmi_collections v1.1.0
+   Compiling find-msvc-tools v0.1.16
+   Compiling object v0.39.1
+   Compiling cc v1.12.0
+   Compiling wasmi v1.1.0
+   Compiling kamadak-exif v0.6.2
+   Compiling csv v1.4.0
+   Compiling palette v0.7.7
+   Compiling typst-syntax v0.15.1
+   Compiling lipsum v0.9.1
+   Compiling hayagriva v0.10.1
+   Compiling two-face v0.4.5
+   Compiling regex v1.13.2
+   Compiling typst-macros v0.15.1
+   Compiling color v0.3.3
+   Compiling typst-assets v0.15.1
+   Compiling euclid v0.22.14
+   Compiling linebender_resource_handle v0.1.1
+   Compiling rand_core v0.10.1
+   Compiling getrandom v0.4.3
+   Compiling typed-arena v2.0.2
+   Compiling glidesort v0.1.2
+   Compiling hayro-postscript v0.2.0
+   Compiling az v1.3.0
+   Compiling hayro-cmap v0.1.1
+   Compiling peniko v0.6.1
+   Compiling typst-library v0.15.1
+   Compiling guillotiere v0.7.0
+   Compiling http v1.5.0
+   Compiling futures-task v0.3.34
+   Compiling futures-io v0.3.34
+   Compiling futures-util v0.3.34
+   Compiling ar_archive_writer v0.5.5
+   Compiling icu_segmenter v2.4.0
+   Compiling vello_common v0.0.8
+   Compiling hayro-interpret v0.7.0
+   Compiling sha2 v0.11.2
+   Compiling futures-channel v0.3.34
+   Compiling icu_provider_blob v2.4.0
+   Compiling hypher v0.1.8
+   Compiling vello_cpu v0.0.8
+   Compiling psm v0.1.32
+   Compiling http-body v1.1.0
+   Compiling tokio-util v0.7.20
+   Compiling pic-scale v0.7.14
+   Compiling allocator-api2 v0.2.22
+   Compiling httparse v1.10.1
+   Compiling hashbrown v0.16.1
+   Compiling hayro-svg v0.7.0
+   Compiling hayro v0.7.1
+   Compiling constant_time_eq v0.6.2
+   Compiling stacker v0.1.25
+   Compiling write-fonts v0.48.1
+   Compiling pdf-writer v0.15.0
+   Compiling try-lock v0.2.5
+   Compiling parking v2.2.1
+   Compiling crc-catalog v2.5.0
+   Compiling tower-service v0.3.3
+   Compiling atomic-waker v1.1.2
+   Compiling h2 v0.4.21
+   Compiling typst-layout v0.15.1
+   Compiling typst-svg v0.15.1
+   Compiling subsetter v0.2.6
+   Compiling crc v3.4.0
+   Compiling event-listener v5.4.2
+   Compiling want v0.3.2
+   Compiling hayro-write v0.7.0
+   Compiling hashlink v0.11.1
+   Compiling chacha20 v0.10.2
+   Compiling hmac v0.13.0
+   Compiling tokio-stream v0.1.19
+   Compiling tiny-skia v0.12.0
+   Compiling rgb v0.8.53
+   Compiling futures-intrusive v0.5.0
+   Compiling zeroize_derive v1.5.0
+   Compiling crossbeam-queue v0.3.14
+   Compiling httpdate v1.0.3
+   Compiling xmp-writer v0.3.3
+   Compiling sync_wrapper v1.0.2
+   Compiling tower-layer v0.3.3
+   Compiling hyper v1.13.0
+   Compiling krilla v0.8.2
+   Compiling sqlx-core v0.9.1
+   Compiling zeroize v1.9.2
+   Compiling resvg v0.47.0
+   Compiling hkdf v0.13.0
+   Compiling rand v0.10.4
+   Compiling typst-html v0.15.1
+   Compiling http-body-util v0.1.5
+   Compiling md-5 v0.11.0
+   Compiling stringprep v0.1.5
+   Compiling zopfli v0.8.4
+   Compiling atoi v2.0.0
+   Compiling whoami v2.1.3
+   Compiling hex v0.4.3
+   Compiling dotenvy v0.15.7
+   Compiling mime v0.3.18
+   Compiling byteorder v1.5.0
+   Compiling typed-path v0.13.0
+   Compiling sqlx-postgres v0.9.1
+   Compiling zip v9.8.2
+   Compiling axum-core v0.5.6
+   Compiling krilla-svg v0.8.1
+   Compiling typst-realize v0.15.1
+   Compiling typst-eval v0.15.1
+   Compiling hyper-util v0.1.21
+   Compiling tower v0.5.3
+   Compiling serde_urlencoded v0.7.1
+   Compiling toolaah-excess v0.1.0 (/home/dipen/toolaah-wt/213-u2-49-m31-m33/crates/toolaah-excess)
+   Compiling toolaah-idem v0.1.0 (/home/dipen/toolaah-wt/213-u2-49-m31-m33/crates/toolaah-idem)
+   Compiling toolaah-db v0.1.0 (/home/dipen/toolaah-wt/213-u2-49-m31-m33/crates/toolaah-db)
+   Compiling toolaah-trade v0.1.0 (/home/dipen/toolaah-wt/213-u2-49-m31-m33/crates/toolaah-trade)
+   Compiling toolaah-alloc-engine v0.1.0 (/home/dipen/toolaah-wt/213-u2-49-m31-m33/crates/toolaah-alloc-engine)
+   Compiling toolaah-pricing v0.1.0 (/home/dipen/toolaah-wt/213-u2-49-m31-m33/crates/toolaah-pricing)
+   Compiling toolaah-tax v0.1.0 (/home/dipen/toolaah-wt/213-u2-49-m31-m33/crates/toolaah-tax)
+   Compiling toolaah-stock v0.1.0 (/home/dipen/toolaah-wt/213-u2-49-m31-m33/crates/toolaah-stock)
+   Compiling toolaah-alloc v0.1.0 (/home/dipen/toolaah-wt/213-u2-49-m31-m33/crates/toolaah-alloc)
+   Compiling toolaah-party v0.1.0 (/home/dipen/toolaah-wt/213-u2-49-m31-m33/crates/toolaah-party)
+   Compiling toolaah-outbox v0.1.0 (/home/dipen/toolaah-wt/213-u2-49-m31-m33/crates/toolaah-outbox)
+   Compiling toolaah-do v0.1.0 (/home/dipen/toolaah-wt/213-u2-49-m31-m33/crates/toolaah-do)
+   Compiling infer v0.19.0
+   Compiling matchit v0.8.4
+   Compiling toolaah-delivery v0.1.0 (/home/dipen/toolaah-wt/213-u2-49-m31-m33/crates/toolaah-delivery)
+   Compiling toolaah-settings v0.1.0 (/home/dipen/toolaah-wt/213-u2-49-m31-m33/crates/toolaah-settings)
+   Compiling toolaah-docs v0.1.0 (/home/dipen/toolaah-wt/213-u2-49-m31-m33/crates/toolaah-docs)
+   Compiling toolaah-render v0.1.0 (/home/dipen/toolaah-wt/213-u2-49-m31-m33/crates/toolaah-render)
+   Compiling toolaah-notes v0.1.0 (/home/dipen/toolaah-wt/213-u2-49-m31-m33/crates/toolaah-notes)
+   Compiling toolaah-api v0.1.0 (/home/dipen/toolaah-wt/213-u2-49-m31-m33/crates/toolaah-api)
+   Compiling toolaah-vault v0.1.0 (/home/dipen/toolaah-wt/213-u2-49-m31-m33/crates/toolaah-vault)
+   Compiling axum v0.8.9
+   Compiling typst-pdf v0.15.1
+   Compiling typst v0.15.1
+   Compiling sqlx v0.9.1
+   Compiling rust_xlsxwriter v0.104.0
+   Compiling arc-swap v1.9.5
+   Compiling toolaah-core-bin v0.1.0 (/home/dipen/toolaah-wt/213-u2-49-m31-m33/crates/toolaah-core-bin)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 6m 01s
+     Running tests/env_guard.rs (/home/dipen/.cargo-target/372/debug/build/toolaah-core-bin/b4db6a98a78c5fab/out/env_guard-b4db6a98a78c5fab)
+
+running 1 test
+test env_guard_feature_matrix ... ignored, nested cargo builds; run with --ignored for U2.49 evidence
+
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+[exit 0]
+
+$ cargo test -p toolaah-core-bin --test env_guard -- --ignored
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.73s
+     Running tests/env_guard.rs (/home/dipen/.cargo-target/372/debug/build/toolaah-core-bin/b4db6a98a78c5fab/out/env_guard-b4db6a98a78c5fab)
+
+running 1 test
+test env_guard_feature_matrix has been running for over 60 seconds
+test env_guard_feature_matrix ... FAILED
+
+failures:
+
+---- env_guard_feature_matrix stdout ----
+
+thread 'env_guard_feature_matrix' (104901) panicked at crates/toolaah-core-bin/tests/env_guard.rs:34:5:
+--features gowa-prod,fake-transport must not build
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    env_guard_feature_matrix
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 538.10s
+
+error: test failed, to rerun pass `-p toolaah-core-bin --test env_guard`
+[exit 101]
+
+# GREEN (run now, WSL2, 2026-12-05T06:02:53Z)
+
+$ cargo test -p toolaah-sheet --test env_guard
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.20s
+     Running tests/env_guard/main.rs (/home/dipen/.cargo-target/372/debug/build/toolaah-sheet/b42c5017903f201d/out/env_guard-b42c5017903f201d)
+
+running 5 tests
+test error_display_has_no_id ... ok
+test non_prod_different_ids_ok ... ok
+test non_prod_same_id_refused ... ok
+test non_prod_same_id_with_whitespace_refused ... ok
+test prod_same_id_ok ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+[exit 0]
+
+$ cargo test -p toolaah-core-bin --test env_guard
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 12.31s
+     Running tests/env_guard.rs (/home/dipen/.cargo-target/372/debug/build/toolaah-core-bin/b4db6a98a78c5fab/out/env_guard-b4db6a98a78c5fab)
+
+running 1 test
+test env_guard_feature_matrix ... ignored, nested cargo builds; run with --ignored for U2.49 evidence
+
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+[exit 0]
+
+$ cargo test -p toolaah-core-bin --test env_guard -- --ignored
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 11s
+     Running tests/env_guard.rs (/home/dipen/.cargo-target/372/debug/build/toolaah-core-bin/b4db6a98a78c5fab/out/env_guard-b4db6a98a78c5fab)
+
+running 1 test
+test env_guard_feature_matrix ... FAILED
+
+failures:
+
+---- env_guard_feature_matrix stdout ----
+
+thread 'env_guard_feature_matrix' (220578) panicked at crates/toolaah-core-bin/tests/env_guard.rs:34:5:
+--features gowa-prod,fake-transport must not build
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    env_guard_feature_matrix
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.43s
+
+error: test failed, to rerun pass `-p toolaah-core-bin --test env_guard`
+[exit 101]

@@ -1,0 +1,43 @@
+date: 2026-11-28T09:02:37Z
+os: Microsoft Windows NT 10.0.26300.0 / Microsoft Windows 11 Home Single Language
+shell: Windows PowerShell 5.1.26100.10068
+commit: 1151e4b
+
+PS> where.exe cargo
+INFO: Could not find files for the given pattern(s).
+exit=1
+
+WINDOWS-GAP: no Rust toolchain on Windows host
+(native cargo cannot run. The factory counts WSL2 as the Windows host, so the issue's commands run below
+ in WSL2 from PowerShell on this Windows 11 host, as in evidence/U1.49/windows.log. The native Windows run
+ is the windows-latest leg of .github/workflows/ci.yml on the PR. cargo 'Compiling'/'Checking'/'Blocking'
+ lines are omitted.)
+
+PS> Set-Location C:\toolaah-wt\055-u1-43-m19-toolaah
+
+PS> wsl -d Ubuntu --cd /mnt/c/toolaah-wt/055-u1-43-m19-toolaah -- bash -lc "cargo nextest run -p toolaah-recon --locked -E 'test(/nightly/)'"
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 33s
+────────────
+ Nextest run ID 57a8a174-0813-4984-a3a3-0ad6319801fe with nextest profile: default
+    Starting 14 tests across 3 binaries (3 tests skipped)
+        PASS [   0.025s] ( 1/14) toolaah-recon::nightly errors::nightly_errors_typed_zero_writes
+        PASS [   0.025s] ( 2/14) toolaah-recon::nightly errors::nightly_errors_typed_zero_writes_excess_out_of_order
+        PASS [   0.025s] ( 3/14) toolaah-recon::nightly errors::nightly_errors_typed_zero_writes_lots_out_of_order
+        PASS [   0.025s] ( 4/14) toolaah-recon::nightly errors::nightly_errors_typed_zero_writes_excess_fails
+        PASS [   0.025s] ( 5/14) toolaah-recon::nightly port::nightly_implements_port_against_mock
+        PASS [   0.026s] ( 6/14) toolaah-recon::nightly errors::nightly_errors_typed_zero_writes_second_page_fails_after_mismatch
+        PASS [   0.026s] ( 7/14) toolaah-recon::nightly errors::nightly_errors_typed_zero_writes_shadow_diff_fails_after_mismatches
+        PASS [   0.026s] ( 8/14) toolaah-recon::nightly port::nightly_implements_port_against_mock_paging_exact_pages
+        PASS [   0.026s] ( 9/14) toolaah-recon::nightly errors::nightly_errors_typed_zero_writes_page_not_after_cursor
+        PASS [   0.027s] (10/14) toolaah-recon::nightly port::nightly_implements_port_against_mock_fake_store_pages
+        PASS [   0.028s] (11/14) toolaah-recon::nightly at_fr_81::nightly_at_fr_81_a
+        PASS [   0.028s] (12/14) toolaah-recon::nightly port::nightly_implements_port_against_mock_mismatch_does_not_stop_later_checks
+        PASS [   0.056s] (13/14) toolaah-recon::nightly port::nightly_implements_port_against_mock_r7_branches
+        PASS [   0.058s] (14/14) toolaah-recon::nightly port::nightly_implements_port_against_mock_paging_page_plus_one
+────────────
+     Summary [   0.059s] 14 tests run: 14 passed, 3 skipped
+exit=0
+
+PS> wsl -d Ubuntu --cd /mnt/c/toolaah-wt/055-u1-43-m19-toolaah -- bash -lc "cargo clippy -p toolaah-recon --locked --all-targets -- -D warnings"
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 5m 47s
+exit=0

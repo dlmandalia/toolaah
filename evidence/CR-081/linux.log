@@ -1,0 +1,114 @@
+# CR-081 linux run (after 0220_note_grants.sql)
+# timestamp: 2026-12-07T02:49:52Z
+# os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 (WSL2 Linux)
+# commit: e3b67d79
+# server: PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit (fresh throwaway postgres:16 container, trust auth, 127.0.0.1:17320)
+# TOOLAAH_TEST_PG_URL=postgres://postgres@127.0.0.1:17320/postgres
+# PSQL=docker exec -i cr081-pg16 psql -U postgres
+$ bash evidence/CR-081/run.sh /home/dipen/toolaah-wt/320-cr-081-grant-toolaah
+checkout: e3b67d79 (factory/320-cr-081-grant-toolaah), /home/dipen/toolaah-wt/320-cr-081-grant-toolaah
+rustc: rustc 1.100.0 (0ef1bc386 2026-11-09)
+server: PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+
+# Fresh database cr081_priv; contracts/sql 0000..0219 applied in name order as the owner
+applied: 38 files before 0220 (last: contracts/sql/0219_toolaah_app_grants.sql)
+toolaah_app on note before 0220:
+(none)
+acl rows: 539, toolaah_app effective rows: 127
+
+# AC3: apply 0220 as the owner, dump again, diff (- before, + after)
+$ psql -f contracts/sql/0220_note_grants.sql
+exit=0
+acl rows: 542, toolaah_app effective rows: 130
+--- diff of every direct grant (grantee|relation|privilege)
++ toolaah_app|note|INSERT
++ toolaah_app|note|SELECT
++ toolaah_app|note|UPDATE
+--- diff of toolaah_app effective privileges (relation|privilege)
++ note|INSERT
++ note|SELECT
++ note|UPDATE
+
+# AC4: apply 0220 a second time; the dumps must not change
+$ psql -f contracts/sql/0220_note_grants.sql
+exit=0
+acl rows: 542, toolaah_app effective rows: 130
+acl dump identical to the first post-0220 dump
+toolaah_app dump identical to the first post-0220 dump
+
+# AC5: toolaah_app probes on note (rolled back; only 42501 is a privilege refusal)
+toolaah_app on note after 0220:
+note|INSERT
+note|SELECT
+note|UPDATE
+probe SELECT: select count(*) from note
+SQLSTATE=00000
+probe SELECT FOR UPDATE: select id from note for update
+SQLSTATE=00000
+probe INSERT: insert into note (issuer_id, fy, status) values (0, '2026-27', 'ISSUED')
+SQLSTATE=23503
+ERROR:  23503: insert or update on table "note" violates foreign key constraint "note_issuer_id_fkey"
+probe UPDATE: update note set updated_at = now()
+SQLSTATE=00000
+probe DELETE: delete from note
+ERROR:  42501: permission denied for table note
+SQLSTATE=42501
+probe TRUNCATE: truncate note
+ERROR:  42501: permission denied for table note
+SQLSTATE=42501
+
+# Requirement 10: toolaah_app on the other 0200 relations (note_number, settlement; no note_series table)
+note_number
+settlement
+(no toolaah_app privilege)
+probe SELECT note_number: select count(*) from note_number
+ERROR:  42501: permission denied for table note_number
+SQLSTATE=42501
+probe INSERT note_number: insert into note_number (series_id, n, state) values (0, 1, 'ISSUED')
+SQLSTATE=42501
+ERROR:  42501: permission denied for table note_number
+probe UPDATE note_number: update note_number set state = 'BURNED'
+ERROR:  42501: permission denied for table note_number
+SQLSTATE=42501
+probe SELECT settlement: select count(*) from settlement
+ERROR:  42501: permission denied for table settlement
+SQLSTATE=42501
+probe INSERT settlement: insert into settlement (trade_id, ask_id, amount_rupee, settle_dup_key, today_ist) values (0, 0, 0, '\x00', current_date)
+ERROR:  42501: permission denied for table settlement
+SQLSTATE=42501
+probe SELECT settlement FOR SHARE: select id from settlement for share
+SQLSTATE=42501
+ERROR:  42501: permission denied for table settlement
+
+# AC6: the raw_sql_invoice target
+$ cargo test -p toolaah-docs --features postgres --test raw_sql_invoice -- --include-ignored
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.22s
+     Running tests/raw_sql_invoice/main.rs (/home/dipen/.cargo-target/645/debug/build/toolaah-docs/4fb4be68f61a68ef/out/raw_sql_invoice-4fb4be68f61a68ef)
+
+running 22 tests
+test raw_sql_invoice::adjust::r12_rewrite_dn_pointer ... ok
+test raw_sql_invoice::adjust::r10_update_or_delete_adjust ... ok
+test raw_sql_invoice::adjust::r11_adjusted_without_stored_ref ... ok
+test raw_sql_invoice::adjust::r09_second_adjust_same_pair ... ok
+test raw_sql_invoice::invoice::r01_current_without_booking_or_do ... ok
+test raw_sql_invoice::invoice::r02_current_with_null_party ... ok
+test raw_sql_invoice::invoice::r03_two_current_same_party_booking ... ok
+test raw_sql_invoice::invoice::r04_two_current_same_party_do ... ok
+test raw_sql_invoice::invoice::r05_two_current_same_chain_root ... ok
+test raw_sql_invoice::invoice::r07_issuer_no_fy_clash ... ok
+test raw_sql_invoice::invoice::r06_is_current_status_drift ... ok
+test raw_sql_invoice::invoice::r08_supersedes_id_clash ... ok
+test raw_sql_invoice::invoice::r08_supersedes_id_cycle ... ok
+test raw_sql_invoice::invoice::r28_supersedes_self ... ok
+test raw_sql_invoice::invoice::r25_first_current_without_supersedes_id ... ok
+test raw_sql_invoice::invoice::r24_party_booking_5_and_party_do_5_both_current ... ok
+test raw_sql_invoice::owner::r13_delete_current_invoice ... ok
+test raw_sql_invoice::owner::r21_truncate_five_tables ... ok
+test raw_sql_invoice::owner::r22_disable_trigger_on_invoice ... ok
+test raw_sql_invoice::owner::r23_insert_migration_owned_catalog ... ok
+test raw_sql_invoice::owner::raw_sql_invoice_tgenabled_guards_origin_mode ... ok
+test raw_sql_invoice::sheet_mirror::r30_second_sheet_mirror_same_idem_key ... ok
+
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.97s
+
+exit=0

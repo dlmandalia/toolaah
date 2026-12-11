@@ -1,0 +1,109 @@
+date: 2026-11-28T15:53:42Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 GNU/Linux / Ubuntu 24.04.4 LTS (WSL2)
+node: v22.23.5 npm: 10.9.9
+checkout: 86bf196 (factory/104-u1-90-m32-ui), worktree /mnt/c/toolaah-wt/104-u1-90-m32-ui
+All runs below are on the booking_spot code committed as 86bf196 (the 14:58 run used the identical, then-uncommitted tree).
+Host load was 30-65 on 16 CPUs throughout. Several attempts of the same command in this worktree failed before any
+test ran, with vitest's 60s "Failed to start forks worker" timeout (main's own src/App.test.tsx fails the same way
+when run alone at this load). The green runs are:
+
+== 14:58 UTC, worktree
+$ npm --prefix toolaah-ui test -- booking_spot
+
+> toolaah-ui@0.1.0 test
+> vitest run booking_spot
+
+
+ RUN  v5.1.2 /mnt/c/toolaah-wt/104-u1-90-m32-ui/toolaah-ui
+
+
+ Test Files  1 passed (1)
+      Tests  28 passed (28)
+   Start at  14:58:06
+   Duration  212.06s (import 70%, transform 17%, environment 13%)
+
+exit=0
+
+== 15:52 UTC, worktree (full suite)
+$ (cd toolaah-ui && npm test)
+
+> toolaah-ui@0.1.0 test
+> vitest run
+
+
+ RUN  v5.1.2 /mnt/c/toolaah-wt/104-u1-90-m32-ui/toolaah-ui
+
+
+ Test Files  3 passed (3)
+      Tests  30 passed (30)
+   Start at  15:52:51
+   Duration  25.46s (environment 87%, import 12%, transform 1%)
+
+exit=0
+
+== 15:53 UTC, worktree
+$ npm --prefix toolaah-ui run build
+
+> toolaah-ui@0.1.0 build
+> vite build
+
+vite v7.3.8 building client environment for production...
+transforming...
+✓ 28 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                  0.32 kB │ gzip:  0.23 kB
+dist/assets/index-D8gIruiX.js  222.60 kB │ gzip: 69.33 kB
+✓ built in 1.81s
+exit=0
+
+$ (cd toolaah-ui && npx tsc --noEmit -p tests/booking_spot)   # tests + booking_spot + src/api/gen type-check
+exit=0
+
+$ grep -nE "parseFloat|Number\(|toFixed|\* *(1e4|10000|100)\b" -r toolaah-ui/src/screens/booking_spot/
+exit=1 (1 = no match)
+
+== 17:19 UTC, same toolaah-ui tree on a Linux-fs mirror (~/.toolaah-factory/tmp/103/mirror; diff -r of booking_spot src+tests vs worktree: identical), verbose test names
+$ npm --prefix toolaah-ui test -- booking_spot --reporter=verbose
+
+> toolaah-ui@0.1.0 test
+> vitest run booking_spot --reporter=verbose
+
+
+ RUN  v5.1.2 <mirror>/toolaah-ui
+
+ ✓ tests/booking_spot/booking_spot.test.tsx > AT-FR-58-a > converts the PRD inputs to the fixture spot strings 6ms
+ ✓ tests/booking_spot/booking_spot.test.tsx > AT-FR-58-a > trims surrounding whitespace 1ms
+ ✓ tests/booking_spot/booking_spot.test.tsx > AT-FR-58-a > renders the four inputs for SPOT_USD on buy 96ms
+ ✓ tests/booking_spot/booking_spot.test.tsx > AT-FR-58-a > renders no inputs for FIXED_MCX on buy 6ms
+ ✓ tests/booking_spot/booking_spot.test.tsx > AT-FR-58-a > renders no inputs for UNFIXED_MCX_LATER on buy 5ms
+ ✓ tests/booking_spot/booking_spot.test.tsx > AT-FR-58-a > renders no inputs for OUTRIGHT on buy 3ms
+ ✓ tests/booking_spot/booking_spot.test.tsx > AT-FR-58-a > renders the four inputs for SPOT_USD on sell 17ms
+ ✓ tests/booking_spot/booking_spot.test.tsx > AT-FR-58-a > renders no inputs for FIXED_MCX on sell 2ms
+ ✓ tests/booking_spot/booking_spot.test.tsx > AT-FR-58-a > renders no inputs for UNFIXED_MCX_LATER on sell 3ms
+ ✓ tests/booking_spot/booking_spot.test.tsx > AT-FR-58-a > renders no inputs for OUTRIGHT on sell 2ms
+ ✓ tests/booking_spot/booking_spot.test.tsx > AT-FR-59-a > sell shows GST 3% and TDS 0.10%, no TCS 12ms
+ ✓ tests/booking_spot/booking_spot.test.tsx > AT-FR-59-a > buy shows TDS 0.05% only, no GST or TCS 4ms
+ ✓ tests/booking_spot/booking_spot.test.tsx > AT-FR-59-a > formats paise with Indian grouping 4ms
+ ✓ tests/booking_spot/booking_spot.test.tsx > AT-FR-59-a > shows an empty state without amounts, never ₹0.00 9ms
+ ✓ tests/booking_spot/booking_spot.test.tsx > booking_spot_implements_port_against_mock > sends the base request plus the four spot keys exactly once 3ms
+ ✓ tests/booking_spot/booking_spot.test.tsx > booking_spot_implements_port_against_mock > adds no spot keys when pricing type is not SPOT_USD 1ms
+ ✓ tests/booking_spot/booking_spot.test.tsx > booking_spot_implements_port_against_mock > accepts negative and zero premium and zero duty 1ms
+ ✓ tests/booking_spot/booking_spot.test.tsx > booking_spot_implements_port_against_mock > displays a saved trade and round-trips 1ms
+ ✓ tests/booking_spot/booking_spot.test.tsx > booking_spot_errors_typed_zero_writes > empty spot: typed error, zero sends, message by the field 17ms
+ ✓ tests/booking_spot/booking_spot.test.tsx > booking_spot_errors_typed_zero_writes > abc FX: typed error, zero sends, message by the field 15ms
+ ✓ tests/booking_spot/booking_spot.test.tsx > booking_spot_errors_typed_zero_writes > 1,000 duty: typed error, zero sends, message by the field 17ms
+ ✓ tests/booking_spot/booking_spot.test.tsx > booking_spot_errors_typed_zero_writes > 5 dp spot: typed error, zero sends, message by the field 12ms
+ ✓ tests/booking_spot/booking_spot.test.tsx > booking_spot_errors_typed_zero_writes > 3 dp duty: typed error, zero sends, message by the field 17ms
+ ✓ tests/booking_spot/booking_spot.test.tsx > booking_spot_errors_typed_zero_writes > -1 spot: typed error, zero sends, message by the field 13ms
+ ✓ tests/booking_spot/booking_spot.test.tsx > booking_spot_errors_typed_zero_writes > 0 FX: typed error, zero sends, message by the field 14ms
+ ✓ tests/booking_spot/booking_spot.test.tsx > booking_spot_errors_typed_zero_writes > -1 duty: typed error, zero sends, message by the field 18ms
+ ✓ tests/booking_spot/booking_spot.test.tsx > booking_spot_errors_typed_zero_writes > 20-digit spot: typed error, zero sends, message by the field 13ms
+ ✓ tests/booking_spot/booking_spot.test.tsx > booking_spot_errors_typed_zero_writes > never throws and produces no fragment on failure 3ms
+
+ Test Files  1 passed (1)
+      Tests  28 passed (28)
+   Start at  17:19:40
+   Duration  11.46s (environment 76%, import 17%, tests 3%, transform 3%)
+
+exit=0

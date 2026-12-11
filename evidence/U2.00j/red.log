@@ -1,0 +1,192 @@
+date: 2026-12-04T21:58:27Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS (WSL2)
+rust: rustc 1.100.0 (0ef1bc386 2026-11-09)
+checkout: f97975c (factory/270-u2-00j-m21-postgres), tests/pg written, src/pg/ not yet
+
+$ TOOLAAH_TEST_DB_URL=postgres://toolaah_app@127.0.0.1:55432/toolaah_test cargo nextest run -p toolaah-outbox --features postgres   # credential from git-ignored tests/.secrets via the environment, not shown
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling libc v0.2.191
+   Compiling stable_deref_trait v1.2.1
+   Compiling cfg-if v1.0.5
+   Compiling smallvec v1.16.6
+   Compiling typenum v1.20.1
+   Compiling futures-core v0.3.34
+   Compiling hybrid-array v0.4.15
+   Compiling litemap v0.8.3
+   Compiling writeable v0.6.4
+   Compiling utf_types v1.0.0
+   Compiling syn v3.0.10
+   Compiling icu_properties_data v2.4.0
+   Compiling utf8_iter v1.1.0
+   Compiling parking_lot_core v0.9.12
+   Compiling icu_normalizer_data v2.4.0
+   Compiling cmov v0.5.4
+   Compiling syn v2.0.119
+   Compiling crypto-common v0.2.2
+   Compiling ctutils v0.4.8
+   Compiling synstructure v0.14.0
+   Compiling block-buffer v0.12.1
+   Compiling serde_core v1.0.229
+   Compiling scopeguard v1.2.0
+   Compiling pin-project-lite v0.2.18
+   Compiling lock_api v0.4.14
+   Compiling digest v0.11.3
+   Compiling parking_lot v0.12.5
+   Compiling errno v0.3.15
+   Compiling zerofrom-derive v0.1.8
+   Compiling yoke-derive v0.8.4
+   Compiling zerovec-derive v0.11.7
+   Compiling displaydoc v0.2.7
+   Compiling cpufeatures v0.3.1
+   Compiling autocfg v1.5.1
+   Compiling zerofrom v0.1.8
+   Compiling yoke v0.8.4
+   Compiling zerovec v0.11.9
+   Compiling memchr v2.8.3
+   Compiling zerotrie v0.2.5
+   Compiling equivalent v1.0.3
+   Compiling tinystr v0.8.5
+   Compiling icu_locale_core v2.4.0
+   Compiling potential_utf v0.1.6
+   Compiling icu_collections v2.4.0
+   Compiling crossbeam-utils v0.8.23
+   Compiling num-traits v0.2.19
+   Compiling icu_provider v2.4.0
+   Compiling tokio-macros v2.7.2
+   Compiling signal-hook-registry v1.4.8
+   Compiling socket2 v0.6.5
+   Compiling mio v1.2.5
+   Compiling icu_normalizer v2.4.0
+   Compiling icu_properties v2.4.0
+   Compiling rand_core v0.10.1
+   Compiling futures-sink v0.3.34
+   Compiling bytes v1.12.2
+   Compiling once_cell v1.21.4
+   Compiling thiserror v2.0.21
+   Compiling getrandom v0.4.3
+   Compiling foldhash v0.2.0
+   Compiling idna_adapter v1.2.2
+   Compiling allocator-api2 v0.2.22
+   Compiling percent-encoding v2.3.2
+   Compiling hashbrown v0.16.1
+   Compiling tokio v1.54.1
+   Compiling idna v1.1.0
+   Compiling form_urlencoded v1.2.3
+   Compiling tracing-core v0.1.36
+   Compiling tracing-attributes v0.1.31
+   Compiling thiserror-impl v2.0.21
+   Compiling futures-task v0.3.34
+   Compiling crc-catalog v2.5.0
+   Compiling itoa v1.0.19
+   Compiling log v0.4.35
+   Compiling zmij v1.0.23
+   Compiling predicates-core v1.0.10
+   Compiling mockall_derive v0.15.0
+   Compiling hashbrown v0.17.2
+   Compiling parking v2.2.1
+   Compiling tinyvec v1.13.3
+   Compiling slab v0.4.12
+   Compiling futures-io v0.3.34
+   Compiling futures-util v0.3.34
+   Compiling indexmap v2.14.2
+   Compiling unicode-normalization v0.1.26
+   Compiling event-listener v5.4.2
+   Compiling tracing v0.1.44
+   Compiling crc v3.4.0
+   Compiling tokio-stream v0.1.19
+   Compiling crossbeam-queue v0.3.14
+   Compiling url v2.5.9
+   Compiling hashlink v0.11.1
+   Compiling chacha20 v0.10.2
+   Compiling sha2 v0.11.2
+   Compiling futures-intrusive v0.5.0
+   Compiling hmac v0.13.0
+   Compiling serde_json v1.0.154
+   Compiling either v1.19.0
+   Compiling unicode-properties v0.1.5
+   Compiling unicode-bidi v0.3.18
+   Compiling base64 v0.22.1
+   Compiling termtree v0.5.1
+   Compiling mockall v0.15.0
+   Compiling anstyle v1.0.14
+   Compiling predicates v3.1.4
+   Compiling predicates-tree v1.0.13
+   Compiling stringprep v0.1.5
+   Compiling sqlx-core v0.9.1
+   Compiling hkdf v0.13.0
+   Compiling rand v0.10.4
+   Compiling atoi v2.0.0
+   Compiling futures-channel v0.3.34
+   Compiling md-5 v0.11.0
+   Compiling whoami v2.1.3
+   Compiling fragile v2.1.0
+   Compiling serde v1.0.229
+   Compiling winnow v1.0.5
+   Compiling dotenvy v0.15.7
+   Compiling bitflags v2.13.2
+   Compiling downcast v0.11.0
+   Compiling hex v0.4.3
+   Compiling target-tuple v1.0.2
+   Compiling byteorder v1.5.0
+   Compiling sqlx-postgres v0.9.1
+   Compiling toml_parser v1.1.7+spec-1.1.0
+   Compiling toml_datetime v1.1.3+spec-1.1.0
+   Compiling serde_spanned v1.1.3
+   Compiling async-trait v0.1.92
+   Compiling toml_writer v1.2.0+spec-1.1.0
+   Compiling toolaah-clock v0.1.0 (/home/dipen/toolaah-wt/270-u2-00j-m21-postgres/contracts/clock)
+   Compiling toolaah-types v0.1.0 (/home/dipen/toolaah-wt/270-u2-00j-m21-postgres/contracts/types)
+   Compiling toolaah-outbox v0.1.0 (/home/dipen/toolaah-wt/270-u2-00j-m21-postgres/crates/toolaah-outbox)
+   Compiling toolaah-ports v0.1.0 (/home/dipen/toolaah-wt/270-u2-00j-m21-postgres/contracts/ports)
+   Compiling sqlx v0.9.1
+   Compiling toml v1.2.3+spec-1.1.0
+   Compiling serde_derive v1.0.229
+   Compiling glob v0.3.4
+   Compiling termcolor v1.4.1
+   Compiling trybuild v1.0.125
+error[E0432]: unresolved import `toolaah_outbox::pg`
+ --> crates/toolaah-outbox/tests/pg/e2e.rs:8:21
+  |
+8 | use toolaah_outbox::pg::{PgHandoffStore, PgOutboxStore};
+  |                     ^^ could not find `pg` in `toolaah_outbox`
+
+error[E0432]: unresolved import `toolaah_outbox::pg`
+ --> crates/toolaah-outbox/tests/pg/handoff.rs:7:21
+  |
+7 | use toolaah_outbox::pg::PgHandoffStore;
+  |                     ^^ could not find `pg` in `toolaah_outbox`
+
+error[E0432]: unresolved import `toolaah_outbox::pg`
+  --> crates/toolaah-outbox/tests/pg/main.rs:22:21
+   |
+22 | use toolaah_outbox::pg::PgOutboxStore;
+   |                     ^^ could not find `pg` in `toolaah_outbox`
+
+For more information about this error, try `rustc --explain E0432`.
+error: could not compile `toolaah-outbox` (test "pg") due to 3 previous errors
+warning: build failed, waiting for other jobs to finish...
+warning: unused dependency `sqlx`
+ --> crates/toolaah-outbox/Cargo.toml:8:1
+  |
+8 | sqlx = { workspace = true, optional = true }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `sqlx`
+help: to still use for development builds, move to `dev-dependencies`
+warning: `toolaah-outbox` (manifest) generated 1 warning
+error: command `/home/dipen/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo '--color=auto' test --no-run '--message-format=json-render-diagnostics' '--package=toolaah-outbox' '--features=postgres'` exited with code 101
+exit: 101

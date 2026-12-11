@@ -1,0 +1,216 @@
+date: 2026-12-04T15:44:03Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 (Ubuntu 24.04.4 LTS, WSL2)
+shell: bash 5.2.21(1)-release; cargo 1.100.0 (3acc79c0c 2026-11-05)
+checkout: 0bf0be6 (factory/142-u2-18-m35-rss)
+
+$ cargo test -p toolaah-metrics --bin bench_rss
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 22.78s
+     Running unittests src/bin/bench_rss.rs (/home/dipen/.cargo-target/157/debug/build/toolaah-metrics/2f3fbf211f64b593/out/bench_rss-2f3fbf211f64b593)
+running 6 tests
+test tests::cli_help_and_bad_flags ... ok
+test tests::at_nfr_1_a ... ok
+test tests::rss_latency_bench_common_tooling_smoke_unreachable ... ok
+test tests::at_nfr_2_a ... ok
+test tests::at_nfr_19_a ... ok
+test tests::rss_latency_bench_common_tooling_smoke ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.08s
+exit=0
+
+$ cargo clippy -p toolaah-metrics --all-targets --locked -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 13.84s
+exit=0
+
+$ cargo run -p toolaah-metrics --bin bench_rss -- --target 127.0.0.1:1 --duration-s 1
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 20.91s
+     Running `/home/dipen/.cargo-target/157/debug/bench_rss --target '127.0.0.1:1' --duration-s 1`
+bench_rss: stack not reachable at 127.0.0.1:1: Connection refused (os error 111)
+exit=2
+
+$ bash ops/bench/common/run.sh --help   (from repo root)
+    Finished `release` profile [optimized] target(s) in 1m 02s
+     Running `/home/dipen/.cargo-target/157/release/bench_rss --help`
+usage: bench_rss [--target <host:port>] [--duration-s <n>] [--interval-s <n>]
+                 [--cgroup-file <path>] [--bearer-file <path>] [--help]
+  --target <host:port>   core address (default 127.0.0.1:8080)
+  --duration-s <n>       run length in seconds (default 1800)
+  --interval-s <n>       core RSS sample interval in seconds (default 10)
+  --cgroup-file <path>   cgroup v2 memory.current file to read core RSS bytes from
+  --bearer-file <path>   file holding the bridge bearer for /v1/wa/inbound;
+                         without it the AI burst is skipped
+  --help                 print this help and exit
+exit: 0 gate pass, 1 gate fail, 2 usage error or stack not reachable
+exit=0
+
+$ cd /tmp && bash /mnt/c/toolaah-wt/142-u2-18-m35-rss/ops/bench/common/run.sh --help
+    Finished `release` profile [optimized] target(s) in 6.55s
+     Running `/home/dipen/.cargo-target/157/release/bench_rss --help`
+usage: bench_rss [--target <host:port>] [--duration-s <n>] [--interval-s <n>]
+                 [--cgroup-file <path>] [--bearer-file <path>] [--help]
+  --target <host:port>   core address (default 127.0.0.1:8080)
+  --duration-s <n>       run length in seconds (default 1800)
+  --interval-s <n>       core RSS sample interval in seconds (default 10)
+  --cgroup-file <path>   cgroup v2 memory.current file to read core RSS bytes from
+  --bearer-file <path>   file holding the bridge bearer for /v1/wa/inbound;
+                         without it the AI burst is skipped
+  --help                 print this help and exit
+exit: 0 gate pass, 1 gate fail, 2 usage error or stack not reachable
+exit=0
+
+$ cd /tmp && bash /mnt/c/toolaah-wt/142-u2-18-m35-rss/ops/bench/common/run.sh --target 127.0.0.1:1 --duration-s 1
+    Blocking waiting for file lock on package cache
+    Finished `release` profile [optimized] target(s) in 36.53s
+     Running `/home/dipen/.cargo-target/157/release/bench_rss --target '127.0.0.1:1' --duration-s 1`
+bench_rss: stack not reachable at 127.0.0.1:1: Connection refused (os error 111)
+exit=2
+
+$ cd /tmp && bash /mnt/c/toolaah-wt/142-u2-18-m35-rss/ops/bench/common/run.sh --bogus
+    Finished `release` profile [optimized] target(s) in 10.22s
+     Running `/home/dipen/.cargo-target/157/release/bench_rss --bogus`
+bench_rss: unknown flag "--bogus"
+usage: bench_rss [--target <host:port>] [--duration-s <n>] [--interval-s <n>]
+                 [--cgroup-file <path>] [--bearer-file <path>] [--help]
+  --target <host:port>   core address (default 127.0.0.1:8080)
+  --duration-s <n>       run length in seconds (default 1800)
+  --interval-s <n>       core RSS sample interval in seconds (default 10)
+  --cgroup-file <path>   cgroup v2 memory.current file to read core RSS bytes from
+  --bearer-file <path>   file holding the bridge bearer for /v1/wa/inbound;
+                         without it the AI burst is skipped
+  --help                 print this help and exit
+exit: 0 gate pass, 1 gate fail, 2 usage error or stack not reachable
+exit=2
+
+# Local fake core: a throwaway Python http.server on 127.0.0.1:5240 (not committed) answering 200 to
+# every request, /v1/status with {"items":[{"rss_bytes": 524288000}]}; bearer file holds a dummy token.
+
+$ cd /tmp && bash /mnt/c/toolaah-wt/142-u2-18-m35-rss/ops/bench/common/run.sh --target 127.0.0.1:5240 --duration-s 8 --interval-s 1 --bearer-file /tmp/u218/bearer
+    Finished `release` profile [optimized] target(s) in 10.38s
+     Running `/home/dipen/.cargo-target/157/release/bench_rss --target '127.0.0.1:5240' --duration-s 8 --interval-s 1 --bearer-file /tmp/u218/bearer`
+bench_rss: G7 mix against 127.0.0.1:5240 for 8s, RSS every 1s
+path ui_save: n=3132 errors=0 p50=1.0 ms p95=3.5 ms p99=11.8 ms
+path ui_save_during_upload: n=3327 errors=0 p50=0.9 ms p95=2.7 ms p99=4.9 ms
+path allot_run: n=2 errors=0 insufficient samples (n=2, need 200)
+path upload: n=1 errors=0 insufficient samples (n=1, need 200)
+path ai_inbound: n=8 errors=0 insufficient samples (n=8, need 200)
+rss: samples=9 missing=0 max=500.0 MiB
+hops t0..t7: not available (see evidence/U2.18/defects.md)
+gate RSS max: PASS (500.0 MiB, limit < 1024.0 MiB (NFR-19))
+gate RSS steady: PASS (500.0 MiB median after the first 10%, limit <= 665.0 MiB (NFR-19))
+gate RSS alarm: PASS (max 500.0 MiB < 850.0 MiB alarm)
+gate ui_save p99: PASS (11.8 ms (n=3132), limit <= 300.0 ms (NFR-2))
+gate ui_save_during_upload p99: PASS (4.9 ms (n=3327), limit <= 300.0 ms (NFR-2))
+gate NFR-1: not measured (no ai_inbound hop data (see evidence/U2.18/defects.md))
+gate tool peak RSS: PASS (VmHWM 2.2 MiB, limit <= 256.0 MiB)
+verdict: PASS
+exit=0
+
+$ cargo check --workspace
+warning: unused dependency `tokio`
+warning: `toolaah-alloc` (manifest) generated 1 warning
+warning: unused dependency `toolaah-alloc`
+warning: unused dependency `toolaah-delivery`
+warning: unused dependency `toolaah-do`
+warning: unused dependency `toolaah-docs`
+warning: unused dependency `toolaah-excess`
+warning: unused dependency `toolaah-pricing`
+warning: unused dependency `toolaah-settings`
+warning: unused dependency `toolaah-stock`
+warning: unused dependency `toolaah-trade`
+warning: `toolaah-core-bin` (manifest) generated 9 warnings
+warning: unused dependency `arrayvec`
+warning: `toolaah-excess` (manifest) generated 1 warning
+warning: unused dependency `tokio`
+warning: `toolaah-idem` (manifest) generated 1 warning
+warning: unused dependency `arrayvec`
+warning: `toolaah-pricing` (manifest) generated 1 warning
+warning: unused dependency `bumpalo`
+warning: `toolaah-trade` (manifest) generated 1 warning
+warning: unused dependency `arrayvec`
+warning: unused dependency `bumpalo`
+warning: `toolaah-wa-parse` (manifest) generated 2 warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 50.01s
+exit=0
+
+$ cargo nextest run -p toolaah-core-bin
+warning: unused dependency `toolaah-alloc`
+warning: unused dependency `toolaah-delivery`
+warning: unused dependency `toolaah-do`
+warning: unused dependency `toolaah-docs`
+warning: unused dependency `toolaah-excess`
+warning: unused dependency `toolaah-pricing`
+warning: unused dependency `toolaah-settings`
+warning: unused dependency `toolaah-stock`
+warning: unused dependency `toolaah-trade`
+warning: `toolaah-core-bin` (manifest) generated 9 warnings
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 10m 31s
+────────────
+ Nextest run ID 631c618a-7500-4b67-b54e-1d0a2319fdc4 with nextest profile: default
+    Starting 66 tests across 13 binaries (38 tests skipped)
+        PASS [   0.043s] ( 1/66) toolaah-core-bin::config env_child_probe
+        PASS [   0.074s] ( 2/66) toolaah-core-bin::shutdown release_own_sql_fence
+        PASS [   0.085s] ( 3/66) toolaah-core-bin scaffold::build_rs_discovers_unit_dirs
+        PASS [   0.106s] ( 4/66) toolaah-core-bin::shutdown shutdown_order
+        PASS [   0.126s] ( 5/66) toolaah-core-bin scaffold::criterion_dhat_in_lock
+        PASS [   0.205s] ( 6/66) toolaah-core-bin scaffold::at_nfr_4_a
+        PASS [   0.316s] ( 7/66) toolaah-core-bin::shutdown shutdown_caps
+        PASS [   0.467s] ( 8/66) toolaah-core-bin scaffold::a17_slot_stubs_exist
+        PASS [   0.026s] ( 9/66) toolaah-core-bin::startup pg_mon_reads_fence_and_l0
+        PASS [   0.026s] (10/66) toolaah-core-bin::startup at_nfr_19_a
+        PASS [   0.023s] (11/66) toolaah-core-bin::startup port_slots_cover_module_ports
+        PASS [   0.025s] (12/66) toolaah-core-bin::startup prod_rejects_unset_or_mock_ports
+        PASS [   0.051s] (13/66) toolaah-core-bin::startup fence_blocks_ready
+        PASS [   0.053s] (14/66) toolaah-core-bin::startup core_bin_main_di_lib_thin_main_smoke
+        PASS [   0.055s] (15/66) toolaah-core-bin::startup exit_code_config_missing
+        PASS [   0.056s] (16/66) toolaah-core-bin::startup exit_code_db_down_after_30s
+        PASS [   0.016s] (17/66) toolaah-core-bin::wire_pending_delivery wire_pending_delivery_maps_errors_to_problem_json
+        PASS [   0.023s] (18/66) toolaah-core-bin::wire_admin wire_admin_sets_settings_from_deps
+        PASS [   0.076s] (19/66) toolaah-core-bin::startup at_nfr_8_a
+        PASS [   0.010s] (20/66) toolaah-core-bin::wire_pending_delivery wire_pending_delivery_no_query_is_none
+        PASS [   0.034s] (21/66) toolaah-core-bin::startup startup_ack_l0_recorded
+        PASS [   0.009s] (22/66) toolaah-core-bin::wire_pending_delivery wire_pending_delivery_only_get_is_routed
+        PASS [   0.009s] (23/66) toolaah-core-bin::wire_pending_delivery wire_pending_delivery_passes_query_headers_body_through
+        PASS [   0.033s] (24/66) toolaah-core-bin::wire_docs wire_docs_in_wire_all
+        PASS [   0.007s] (25/66) toolaah-core-bin::wire_pending_delivery wire_pending_delivery_path_constant
+        PASS [   0.044s] (26/66) toolaah-core-bin::wire_admin wire_admin_settings
+        PASS [   0.017s] (27/66) toolaah-core-bin::wire_read wire_read_leaves_unmerged_ports_unset
+        PASS [   0.041s] (28/66) toolaah-core-bin::wire_read wire_read_in_wire_all
+        PASS [   0.075s] (29/66) toolaah-core-bin::wire_docs wire_docs_sets_merged_impls
+        PASS [   0.047s] (30/66) toolaah-core-bin::wire_read wire_read_readyz
+        PASS [   0.032s] (31/66) toolaah-core-bin::wire_stock_alloc wire_stock_alloc_sets_alloc_engine
+        PASS [   0.045s] (32/66) toolaah-core-bin::wire_read wire_read_routes_over_mock_read
+        PASS [   0.056s] (33/66) toolaah-core-bin::wire_read wire_read_busy_3004
+        PASS [   0.052s] (34/66) toolaah-core-bin::wire_stock_alloc wire_all_sets_alloc_engine
+        PASS [   0.025s] (35/66) toolaah-core-bin::wire_trades wire_trades_error_map
+        PASS [   0.025s] (36/66) toolaah-core-bin::wire_wa wire_wa_sets_outbox_from_deps_no_io
+        PASS [   0.027s] (37/66) toolaah-core-bin::wire_trades wire_trades_sets_merged_impls
+        PASS [   0.024s] (38/66) toolaah-core-bin::wire_wa wire_wa_stand_in_counts_connections_and_hits
+        PASS [   0.017s] (39/66) toolaah-core-bin::workers ack_gate_fills_slot_and_readiness
+        PASS [   0.032s] (40/66) toolaah-core-bin::wire_wa wire_wa_in_wire_all
+        PASS [   0.015s] (41/66) toolaah-core-bin::workers at_fr_11_a
+        PASS [   0.038s] (42/66) toolaah-core-bin::wire_trades wire_trades_in_wire_all
+        PASS [   0.012s] (43/66) toolaah-core-bin::workers at_fr_22_a
+        PASS [   0.009s] (44/66) toolaah-core-bin::workers ingest_stub_child
+        PASS [   0.011s] (45/66) toolaah-core-bin::workers holding_lock_order_n1
+        PASS [   0.016s] (46/66) toolaah-core-bin::workers core_bin_workers_incl_ingest_child_super_smoke
+        PASS [   0.012s] (47/66) toolaah-core-bin::workers outbox_backoff_and_dead
+        PASS [   0.013s] (48/66) toolaah-core-bin::workers outbox_routes_sheet_mirror_to_port
+        PASS [   0.009s] (49/66) toolaah-core-bin::workers sse_hub_cap_and_drop
+        PASS [   0.030s] (50/66) toolaah-core-bin::workers at_nfr_8_a
+        PASS [   0.017s] (51/66) toolaah-core-bin::workers outbox_wakes_on_notify_and_due_at
+        PASS [   0.013s] (52/66) toolaah-core-bin::workers reallot_busy_solver_leaves_rows
+        PASS [   0.016s] (53/66) toolaah-core-bin::workers scheduler_slots_once_no_burst
+        PASS [   0.014s] (54/66) toolaah-core-bin::workers sweeper_error_is_a_failed_tick
+        PASS [   0.040s] (55/66) toolaah-core-bin::workers at_fr_63_a
+        PASS [   0.010s] (56/66) toolaah-core-bin::workers sweeper_ticks_every_10s_skip
+        PASS [   0.010s] (57/66) toolaah-core-bin::workers worker_panic_restart_backoff
+        PASS [   1.903s] (58/66) toolaah-core-bin scaffold::workspace_cargo_check_green_on_stubs
+        PASS [   1.714s] (59/66) toolaah-core-bin::startup exit_code_ingest_seam
+        PASS [   2.426s] (60/66) toolaah-core-bin::config core_bin_config_secrets_smoke
+        PASS [   2.427s] (61/66) toolaah-core-bin::config at_nfr_13_a
+        PASS [   2.650s] (62/66) toolaah-core-bin::config at_nfr_6_a
+        PASS [   2.785s] (63/66) toolaah-core-bin scaffold::every_w1_unit_dir_has_mod_rs_stub
+        PASS [   4.809s] (64/66) toolaah-core-bin::config at_nfr_23_a
+        PASS [   4.918s] (65/66) toolaah-core-bin scaffold::at_nfr_5_a
+        PASS [  25.384s] (66/66) toolaah-core-bin::config config_rejects_schema_violations
+────────────
+     Summary [  26.419s] 66 tests run: 66 passed, 38 skipped
+exit=0

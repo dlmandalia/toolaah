@@ -1,0 +1,115 @@
+date: 2026-12-06T14:22:04Z
+os: Microsoft Windows 11 Home Single Language / Microsoft Windows NT 10.0.26300.0
+shell: Windows PowerShell 5.1.26100.10068
+
+PS> where.exe cargo
+where.exe : INFO: Could not find files for the given pattern(s).
+At line:1 char:365
++ ...  ''; Write-Output 'PS> where.exe cargo'; where.exe cargo 2>&1 | Out-S ...
++                                              ~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (INFO: Could not...ven pattern(s).:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+exit=1
+
+WINDOWS-GAP: no Rust toolchain on the Windows host; the run goes through WSL2 from PowerShell (WSL2 counts as the Windows host).
+
+PS> wsl -- bash -l /home/dipen/toolaah-wt/291-cr-063-0212-q2/evidence/CR-063/run.sh windows /home/dipen/toolaah-wt/291-cr-063-0212-q2
+run: windows
+date: 2026-12-06T14:22:05Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+rust: rustc 1.100.0 (0ef1bc386 2026-11-09)
+checkout: 0ab0f4c (factory/291-cr-063-0212-q2), /home/dipen/toolaah-wt/291-cr-063-0212-q2
+TOOLAAH_TEST_DB_URL=postgres://postgres@127.0.0.1:55432/toolaah_test (compose.test.yml --profile db; PGPASSWORD from tests/.secrets, not shown)
+
+$ ls contracts/sql/ | grep -E '^021[2-9]'
+0212_extra_short_settlement_event.sql
+0213_revert_auto_closed_short.sql
+0214_delivery_net.sql
+0214_note_settlement_nullable.sql
+0215_net_ask_event_note.sql
+0216_trade_delivery_v_net.sql
+0217_delivery_net_alloc_v.sql
+0218_extra_short_settlement_q2_net.sql
+0219_toolaah_app_grants.sql
+
+$ git diff origin/main --stat -- contracts/sql/
+ .../sql/0218_extra_short_settlement_q2_net.sql     | 102 +++++++++++++++++++++
+ 1 file changed, 102 insertions(+)
+
+$ grep -c "CREATE OR REPLACE FUNCTION event_extra_short_settlement_guard()" contracts/sql/0218_extra_short_settlement_q2_net.sql
+1
+$ grep -E "CREATE TRIGGER|DROP TRIGGER|CREATE INDEX" contracts/sql/0218_extra_short_settlement_q2_net.sql
+(no output)
+$ grep -n "net_kind = 'NET_EXTRA'" contracts/sql/0218_extra_short_settlement_q2_net.sql; grep -n "status = 'ISSUED'" contracts/sql/0218_extra_short_settlement_q2_net.sql
+65:                WHERE net_id = (NEW.after->>'net_id')::bigint AND net_kind = 'NET_EXTRA' AND status = 'ISSUED'
+65:                WHERE net_id = (NEW.after->>'net_id')::bigint AND net_kind = 'NET_EXTRA' AND status = 'ISSUED'
+
+$ grep -n "ASK_EXPIRY_EXCLUDE_CARRY_SETTLE: &str" crates/toolaah-delivery/src/carry_settle_ask/hook.rs
+41:pub const ASK_EXPIRY_EXCLUDE_CARRY_SETTLE: &str = "AND kind NOT IN ('carry_settle','net_fix')";
+
+$ cargo test --locked -p toolaah-delivery --test carry_settle_ask carry_settle_ask_expiry_exclusion_const_exact
+running 1 test
+test expiry::carry_settle_ask_expiry_exclusion_const_exact ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 33 filtered out; finished in 0.00s
+
+$ cargo test --locked -p toolaah-delivery -- extra_short_settlement
+running 9 tests
+test extra_short_settlement_0218_leaves_trigger_and_index ... ok
+test extra_short_settlement_0218_keeps_0212_messages ... ok
+test extra_short_settlement_carry_fwd_exact_after ... ok
+test extra_short_settlement_constants ... ok
+test extra_short_settlement_carry_fwd_rejects_non_positive_qty ... ok
+test extra_short_settlement_kinds_match_0212_trigger_literals ... ok
+test extra_short_settlement_0218_replaces_guard_with_net_q2 ... ok
+test extra_short_settlement_price_diff_exact_after ... ok
+test extra_short_settlement_price_diff_rejects_bad_inputs ... ok
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+$ cargo test --locked -p toolaah-delivery --features postgres -- cr063_ --nocapture
+running 9 tests
+test pg::cr063::cr063_net_extra_billed_without_proof_rejected ... ok
+test pg::cr063::cr063_net_extra_billed_with_issued_net_extra_note_accepted ... ok
+test pg::cr063::cr063_net_extra_billed_with_net_line_accepted ... ok
+test pg::cr063::cr063_net_short_carry_fwd_and_other_kinds_keep_0212_rules ... ok
+test pg::cr063::cr063_net_short_or_unissued_note_is_not_proof ... ok
+test pg::cr063::cr063_note_proof_as_toolaah_app ... ok
+test pg::cr063::cr063_age_sweep_leaves_net_fix_and_carry_settle_open ... ok
+test pg::cr063::cr063_per_trade_extra_billed_keeps_0212_rule ... ok
+test pg::cr063::cr063_net_extra_billed_bad_fields_rejected ... ok
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 48 filtered out; finished in 2.70s
+SKIP lines: 0
+exit=0
+
+$ cargo test --locked -p toolaah-delivery --features postgres
+     Running unittests src/lib.rs (target/debug/build/toolaah-delivery/27691a6d4bcbfaa1/out/toolaah_delivery-27691a6d4bcbfaa1)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/carry_settle_ask/main.rs (target/debug/build/toolaah-delivery/fea4f5aa61dc16b3/out/carry_settle_ask-fea4f5aa61dc16b3)
+running 34 tests
+test result: ok. 34 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/cut_fence/main.rs (target/debug/build/toolaah-delivery/32a24610aeaf9a56/out/cut_fence-32a24610aeaf9a56)
+running 7 tests
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/delivery_net/main.rs (target/debug/build/toolaah-delivery/504e9fdc3a198532/out/delivery_net-504e9fdc3a198532)
+running 57 tests
+test result: ok. 57 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.75s
+     Running tests/extra_short/main.rs (target/debug/build/toolaah-delivery/3574734bf30d1c38/out/extra_short-3574734bf30d1c38)
+running 32 tests
+test result: ok. 32 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/extra_short_settlement/main.rs (target/debug/build/toolaah-delivery/11f6453ef2381ee6/out/extra_short_settlement-11f6453ef2381ee6)
+running 9 tests
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/handover/main.rs (target/debug/build/toolaah-delivery/f40ba40fc266a65d/out/handover-f40ba40fc266a65d)
+running 4 tests
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/net_ask/main.rs (target/debug/build/toolaah-delivery/0e361703978e98d6/out/net_ask-0e361703978e98d6)
+running 23 tests
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/pg/main.rs (target/debug/build/toolaah-delivery/cd95f748e64a006b/out/pg-cd95f748e64a006b)
+running 22 tests
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.27s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+SKIP lines: 0
+exit=0
+exit=0

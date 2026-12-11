@@ -4,11 +4,13 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "test": "tsc --noEmit",
+    "test": "tsc --noEmit && node --test",
     "lint": "tsc --noEmit",
-    "build": "tsc -p tsconfig.json"
+    "build": "tsc -p tsconfig.json",
+    "build:prod": "tsc -p tsconfig.json && node -e \"require('fs').rmSync('dist/fake', { recursive: true, force: true })\""
   },
   "devDependencies": {
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "@types/node": "^22"
   }
 }

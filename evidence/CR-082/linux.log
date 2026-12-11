@@ -1,0 +1,133 @@
+# CR-082 Linux evidence (WSL2 Ubuntu, Linux 6.6.87.2-microsoft-standard-WSL2), 2026-12-07T03:23Z, branch factory/322-cr-082-do-to on 1acf6b4c (origin/main)
+# PostgreSQL 16 test cluster; TOOLAAH_TEST_PG_URL / TOOLAAH_TEST_DB_URL set (values not logged).
+
+## AC2: cargo test -p toolaah-docs --features postgres --test raw_sql_invoice -- --include-ignored
+test raw_sql_invoice::adjust::r09_second_adjust_same_pair ... ok
+test raw_sql_invoice::adjust::r10_update_or_delete_adjust ... ok
+test raw_sql_invoice::adjust::r12_rewrite_dn_pointer ... ok
+test raw_sql_invoice::adjust::r11_adjusted_without_stored_ref ... ok
+test raw_sql_invoice::cr082::cr082_bar_duplicate_bar_no ... ok
+test raw_sql_invoice::cr082::cr082_bar_cap_129_fails_128_commits ... ok
+test raw_sql_invoice::cr082::cr082_bar_insert_bad_bar_fails_whole_statement ... ok
+test raw_sql_invoice::cr082::cr082_bar_insert_on_issued_invoice ... ok
+test raw_sql_invoice::cr082::cr082_bar_insert_select_ok_update_delete_truncate_denied ... ok
+test raw_sql_invoice::cr082::cr082_precheck_aborts_migration ... ok
+test raw_sql_invoice::cr082::cr082_issued_do_id_set_once ... ok
+test raw_sql_invoice::cr082::cr082_received_do_id_set_once ... ok
+test raw_sql_invoice::cr082::cr082_two_current_same_do_different_parties ... ok
+test raw_sql_invoice::invoice::r03_two_current_same_party_booking ... ok
+test raw_sql_invoice::invoice::r01_current_without_booking_or_do ... ok
+test raw_sql_invoice::invoice::r02_current_with_null_party ... ok
+test raw_sql_invoice::invoice::r06_is_current_status_drift ... ok
+test raw_sql_invoice::invoice::r05_two_current_same_chain_root ... ok
+test raw_sql_invoice::invoice::r07_issuer_no_fy_clash ... ok
+test raw_sql_invoice::invoice::r04_two_current_same_party_do ... ok
+test raw_sql_invoice::invoice::r08_supersedes_id_clash ... ok
+test raw_sql_invoice::invoice::r08_supersedes_id_cycle ... ok
+test raw_sql_invoice::invoice::r24_party_booking_5_and_party_do_5_both_current ... ok
+test raw_sql_invoice::invoice::r25_first_current_without_supersedes_id ... ok
+test raw_sql_invoice::invoice::r28_supersedes_self ... ok
+test raw_sql_invoice::owner::r21_truncate_five_tables ... ok
+test raw_sql_invoice::owner::r22_disable_trigger_on_invoice ... ok
+test raw_sql_invoice::owner::r13_delete_current_invoice ... ok
+test raw_sql_invoice::owner::r23_insert_migration_owned_catalog ... ok
+test raw_sql_invoice::sheet_mirror::r30_second_sheet_mirror_same_idem_key ... ok
+test raw_sql_invoice::owner::raw_sql_invoice_tgenabled_guards_origin_mode ... ok
+test result: ok. 31 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.42s
+
+## AC3: cargo test -p toolaah-do --features postgres --test pg cr082 -- --nocapture
+test cr082::cr082_invoice_line_covers_the_other_trade ... ok
+test cr082::cr082_idempotent_stamp_same_do ... ok
+test cr082::cr082_concurrent_pack_race_one_winner ... ok
+test cr082::cr082_outbox_statement_is_the_docs_copy ... ok
+test cr082::cr082_pack_lock_sequence_follows_lock_order ... ok
+test cr082::cr082_bars_match_and_mismatch ... ok
+test cr082::cr082_link_happy_path ... ok
+test cr082::cr082_no_invoice_blocks_and_writes_nothing ... ok
+test cr082::cr082_partial_link_blocks_like_no_invoice ... ok
+test cr082::cr082_rk_reissue_never_relinks ... ok
+test cr082::cr082_second_current_same_do_id_is_23505 ... ok
+test cr082::cr082_second_do_on_linked_invoice_is_conflict_with_one_alert ... ok
+test cr082::cr082_snapshot_number_mismatch_is_conflict ... ok
+test cr082::cr082_supersede_inherits_do_id ... ok
+test cr082::cr082_totals_from_bars_and_net_paise ... ok
+test cr082::cr082_two_invoices_are_ambiguous ... ok
+test store::cr082_invoice_no_reads_the_linked_number ... ok
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 25 filtered out; finished in 1.55s
+
+## AC4: cargo test -p toolaah-docs --test invoice
+test bars::invoice_cr082_bar_insert_sql_is_one_multi_row_cast ... ok
+test bars::invoice_cr082_confirm_new_row_carries_old_do_id ... ok
+test bars::invoice_cr082_current_new_cas_inherits_do_id ... ok
+test bars::invoice_cr082_duplicate_bar_no_is_2020_and_no_events ... ok
+test bars::invoice_cr082_ingest_bars_between_insert_and_ledger_head ... ok
+test bars::invoice_cr082_live_do_key_ignores_party ... ok
+test bars::invoice_cr082_no_bars_inserts_nothing ... ok
+test bars::invoice_cr082_store_mapping_cap_2020_issued_2024 ... ok
+test bars::invoice_cr082_bar_cap_is_2020_and_no_events ... ok
+test errors::invoice_error_codes_match_annex ... ok
+test errors::invoice_error_store_mapping ... ok
+test extra_billed_event_hook::invoice_extra_billed_rollback_on_store_error ... ok
+test ingest::invoice_ingest_fy_boundaries ... ok
+test ingest::invoice_ingest_fy_from_document_date_else_clock ... ok
+test ingest::invoice_ingest_received_with_booking ... ok
+test ingest::invoice_ingest_received_without_booking ... ok
+test lint::invoice_lock_lint_allowlist_removal_declared ... ok
+test ingest::invoice_ingest_unique_clash_is_2019 ... ok
+test lint::invoice_lock_lint_escalate_declared ... ok
+test lint::invoice_lock_lint_confirm_cas_needs_the_pair_lock ... ok
+test lint::invoice_lock_lint_confirm_lock_orders_by_id ... ok
+test lint::invoice_lock_lint_handoff_declared ... ok
+test lint::invoice_lock_lint_first_current_both_arms ... ok
+test lint::invoice_lock_lint_fr156_prompt ... ok
+test lint::invoice_lock_lint_negative_adjust_before_note ... ok
+test lint::invoice_lock_lint_ingest ... ok
+test lint::invoice_lock_lint_negative_joined_arms ... ok
+test lint::invoice_lock_lint_negative_net_line_after_series ... ok
+test lint::invoice_lock_lint_pack_f8_declared ... ok
+test lint::invoice_lock_lint_pack_f8_negative_delivery_net_after_invoice ... ok
+test lint::invoice_lock_lint_pack_f8_negative_invoice_before_doc_version ... ok
+test lint::invoice_lock_lint_pack_f8_negative_stamp_without_lock ... ok
+test lint::invoice_lock_lint_retry_worker_declared ... ok
+test lint::invoice_lock_lint_slot_positions ... ok
+test lint::invoice_lock_lint_net_line ... ok
+test lint::invoice_lock_lint_token_check_between_locks_and_cas ... ok
+test lint::invoice_lock_lint_unknown_table_fails ... ok
+test lint::invoice_lock_lint_ui_confirm_starts_after_msg_claim ... ok
+test lint::invoice_lock_lint_plans_are_sql_only ... ok
+test net_line::invoice_net_line_new_errors_are_internal_500 ... ok
+test lint::invoice_lock_lint_wa_confirm_starts_at_msg_claim ... ok
+test result: ok. 105 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+## AC5: cargo test -p toolaah-do --features postgres --lib
+test do_number::tests::edit_at_max_revision_is_series_conflict_and_writes_nothing ... ok
+test do_number::tests::next_suffix_skips_past_the_highest_listed_revision ... ok
+test pg::error::tests::cr082_link_errors_carry_the_rule ... ok
+test pg::error::tests::cr082_live_do_unique_is_invoice_state_conflict ... ok
+test pg::error::tests::do_number_unique_is_series_conflict ... ok
+test pg::error::tests::doc_vault_fkey_is_not_found ... ok
+test pg::error::tests::lock_timeout_is_busy ... ok
+test pg::error::tests::pool_timeout_is_busy ... ok
+test pg::error::tests::serialization_and_deadlock_are_retry_exhausted ... ok
+test pg::error::tests::unknown_sqlstate_is_internal ... ok
+test pg::facts::tests::cr082_bars_match_exactly_once ... ok
+test pg::series::tests::fy_starts_in_april ... ok
+test pg::series::tests::numbers_map_to_n_and_rev ... ok
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+## AC6: cargo test -p toolaah-do --features postgres
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/667/debug/build/toolaah-do/ef06c9e629f5f163/out/toolaah_do-ef06c9e629f5f163)
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/approve/main.rs (/home/dipen/.cargo-target/667/debug/build/toolaah-do/8fe12406229abf77/out/approve-8fe12406229abf77)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/checks/main.rs (/home/dipen/.cargo-target/667/debug/build/toolaah-do/0e27a3cdc885a3eb/out/checks-0e27a3cdc885a3eb)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/do_number/main.rs (/home/dipen/.cargo-target/667/debug/build/toolaah-do/04c5b4a72d5a5209/out/do_number-04c5b4a72d5a5209)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/future_pack/main.rs (/home/dipen/.cargo-target/667/debug/build/toolaah-do/161941d22ef86fb8/out/future_pack-161941d22ef86fb8)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/issue/main.rs (/home/dipen/.cargo-target/667/debug/build/toolaah-do/9af2a1993a4250dc/out/issue-9af2a1993a4250dc)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/pg/main.rs (/home/dipen/.cargo-target/667/debug/build/toolaah-do/524d74b405aeccee/out/pg-524d74b405aeccee)
+test result: ok. 42 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.64s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

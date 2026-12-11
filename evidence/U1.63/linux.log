@@ -1,0 +1,33 @@
+date: 2026-11-28T01:16:45Z
+uname -a: Linux prediator 6.6.87.2-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Thu Jun  5 18:30:46 UTC 2025 x86_64 x86_64 x86_64 GNU/Linux
+cargo --version: cargo 1.100.0 (3acc79c0c 2026-11-05)
+cargo nextest --version: cargo-nextest 0.9.152 (26ebeda79 2026-11-13)
+commit base: 052152f (origin/main)
+
+(cargo 'Compiling'/'Checking'/'Blocking' progress lines are omitted in this log)
+# RED: tests written first, before routes/wa.rs and routes/asks.rs existed
+$ cargo test -p toolaah-api --locked --test wa_asks --no-run   (tests only, before routes/wa.rs and routes/asks.rs)
+error[E0432]: unresolved import `toolaah_api::routes::asks`
+error[E0432]: unresolved import `toolaah_api::routes::wa`
+error: could not compile `toolaah-api` (test "wa_asks") due to 2 previous errors
+
+# GREEN
+$ cargo nextest run -p toolaah-api -E 'test(/wa_asks/)'
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 23.89s
+────────────
+ Nextest run ID 88fa2990-bfaa-48e0-875e-149791516870 with nextest profile: default
+    Starting 7 tests across 2 binaries (5 tests skipped)
+        PASS [   0.035s] (1/7) toolaah-api routes::wa::tests::wa_asks_rfc3339_accepts_z_offset_and_fraction
+        PASS [   0.043s] (2/7) toolaah-api::wa_asks wa_asks_at_nfr_17_a
+        PASS [   0.043s] (3/7) toolaah-api::wa_asks wa_asks_at_fr_5_a
+        PASS [   0.044s] (4/7) toolaah-api routes::wa::tests::wa_asks_rfc3339_rejects_bad_input
+        PASS [   0.050s] (5/7) toolaah-api::wa_asks wa_asks_implements_port_against_mock
+        PASS [   0.053s] (6/7) toolaah-api::wa_asks wa_asks_trace_ids_unique_and_text_not_inspected
+        PASS [   0.124s] (7/7) toolaah-api::wa_asks wa_asks_errors_typed_zero_writes
+────────────
+     Summary [   0.125s] 7 tests run: 7 passed, 5 skipped
+exit=0
+
+$ cargo clippy -p toolaah-api --all-targets -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 11.79s
+exit=0

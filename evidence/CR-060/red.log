@@ -1,0 +1,81 @@
+# CR-060 red run (new tests before the code)
+# command: cargo test -p toolaah-delivery --test extra_short --locked
+# timestamp: 2026-12-05T20:34:01Z
+# os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 (WSL2 Linux)
+# commit: tests added on 80697a2, src unchanged
+# note: expected FAIL; net_member, net_settle_stamp and is_fr56_final_short do not exist yet
+
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling libc v0.2.191
+   Compiling cfg-if v1.0.5
+   Compiling predicates-core v1.0.10
+   Compiling smallvec v1.16.6
+   Compiling mockall_derive v0.15.0
+   Compiling termtree v0.5.1
+   Compiling parking_lot_core v0.9.12
+   Compiling mockall v0.15.0
+   Compiling anstyle v1.0.14
+   Compiling futures-core v0.3.34
+   Compiling syn v3.0.10
+   Compiling syn v2.0.119
+   Compiling fragile v2.1.0
+   Compiling predicates v3.1.4
+   Compiling predicates-tree v1.0.13
+   Compiling downcast v0.11.0
+   Compiling scopeguard v1.2.0
+   Compiling lock_api v0.4.14
+   Compiling errno v0.3.15
+   Compiling toolaah-delivery v0.1.0 (/home/dipen/toolaah-wt/288-cr-060-m18-rework/crates/toolaah-delivery)
+   Compiling toolaah-types v0.1.0 (/home/dipen/toolaah-wt/288-cr-060-m18-rework/contracts/types)
+   Compiling toolaah-clock v0.1.0 (/home/dipen/toolaah-wt/288-cr-060-m18-rework/contracts/clock)
+   Compiling signal-hook-registry v1.4.8
+   Compiling parking_lot v0.12.5
+   Compiling mio v1.2.5
+   Compiling socket2 v0.6.5
+   Compiling bytes v1.12.2
+   Compiling pin-project-lite v0.2.18
+   Compiling async-trait v0.1.92
+   Compiling tokio-macros v2.7.2
+   Compiling tokio v1.54.1
+   Compiling toolaah-ports v0.1.0 (/home/dipen/toolaah-wt/288-cr-060-m18-rework/contracts/ports)
+error[E0432]: unresolved import `toolaah_delivery::extra_short::net_member`
+ --> crates/toolaah-delivery/tests/extra_short/net_members.rs:9:36
+  |
+9 | use toolaah_delivery::extra_short::net_member::{NET_MEMBER_EXISTS_SQL, is_net_member};
+  |                                    ^^^^^^^^^^ could not find `net_member` in `extra_short`
+
+error[E0432]: unresolved import `toolaah_delivery::extra_short::net_settle_stamp`
+  --> crates/toolaah-delivery/tests/extra_short/net_members.rs:10:36
+   |
+10 | use toolaah_delivery::extra_short::net_settle_stamp::{
+   |                                    ^^^^^^^^^^^^^^^^ could not find `net_settle_stamp` in `extra_short`
+
+error[E0432]: unresolved import `toolaah_delivery::extra_short::is_fr56_final_short`
+  --> crates/toolaah-delivery/tests/extra_short/net_members.rs:13:71
+   |
+13 | use toolaah_delivery::extra_short::{ExtraShort, Settlement, TradeRow, is_fr56_final_short};
+   |                                                                       ^^^^^^^^^^^^^^^^^^^ no `is_fr56_final_short` in `extra_short`
+
+error[E0432]: unresolved import `toolaah_delivery::extra_short::net_member`
+ --> crates/toolaah-delivery/tests/extra_short/port.rs:9:36
+  |
+9 | use toolaah_delivery::extra_short::net_member::NET_MEMBER_EXISTS_SQL;
+  |                                    ^^^^^^^^^^ could not find `net_member` in `extra_short`
+
+error[E0432]: unresolved import `toolaah_delivery::extra_short::net_member`
+  --> crates/toolaah-delivery/tests/extra_short/main.rs:25:36
+   |
+25 | use toolaah_delivery::extra_short::net_member::NET_MEMBER_EXISTS_SQL;
+   |                                    ^^^^^^^^^^ could not find `net_member` in `extra_short`
+
+error[E0432]: unresolved import `toolaah_delivery::extra_short::net_settle_stamp`
+  --> crates/toolaah-delivery/tests/extra_short/main.rs:26:36
+   |
+26 | use toolaah_delivery::extra_short::net_settle_stamp::NET_MEMBERS_STAMP_SQL;
+   |                                    ^^^^^^^^^^^^^^^^ could not find `net_settle_stamp` in `extra_short`
+
+For more information about this error, try `rustc --explain E0432`.
+error: could not compile `toolaah-delivery` (test "extra_short") due to 6 previous errors
+exit: 101

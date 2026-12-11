@@ -1,0 +1,31 @@
+date: 2026-11-28T01:17:50Z
+os: Microsoft Windows NT 10.0.26300.0 / Microsoft Windows 11 Home Single Language
+shell: Windows PowerShell 5.1.26100.10068
+
+PS> where.exe cargo
+INFO: Could not find files for the given pattern(s).
+exit=1
+
+WINDOWS-GAP: no Rust toolchain on the Windows host; the issue commands run in WSL2 from PowerShell
+(WSL2 counts as the Windows host; same pattern as evidence/U0.10/windows.log). Progress lines omitted.
+
+PS> Set-Location C:\toolaah-wt\075-u1-63-m25-toolaah
+PS> wsl -d Ubuntu -- bash -lc "cd /mnt/c/toolaah-wt/075-u1-63-m25-toolaah && cargo nextest run -p toolaah-api -E 'test(/wa_asks/)'"
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.79s
+────────────
+ Nextest run ID dc419591-6fb5-4f08-87a8-10aadebc65ff with nextest profile: default
+    Starting 7 tests across 2 binaries (5 tests skipped)
+        PASS [   0.031s] (1/7) toolaah-api::wa_asks wa_asks_implements_port_against_mock
+        PASS [   0.032s] (2/7) toolaah-api routes::wa::tests::wa_asks_rfc3339_rejects_bad_input
+        PASS [   0.032s] (3/7) toolaah-api routes::wa::tests::wa_asks_rfc3339_accepts_z_offset_and_fraction
+        PASS [   0.036s] (4/7) toolaah-api::wa_asks wa_asks_at_fr_5_a
+        PASS [   0.037s] (5/7) toolaah-api::wa_asks wa_asks_at_nfr_17_a
+        PASS [   0.044s] (6/7) toolaah-api::wa_asks wa_asks_trace_ids_unique_and_text_not_inspected
+        PASS [   0.085s] (7/7) toolaah-api::wa_asks wa_asks_errors_typed_zero_writes
+────────────
+     Summary [   0.087s] 7 tests run: 7 passed, 5 skipped
+exit=0
+
+PS> wsl -d Ubuntu -- bash -lc "cd /mnt/c/toolaah-wt/075-u1-63-m25-toolaah && cargo clippy -p toolaah-api --all-targets -- -D warnings"
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 6.10s
+exit=0

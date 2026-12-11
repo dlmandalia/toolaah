@@ -1,0 +1,80 @@
+date: 2026-11-28T13:26:21Z
+os: Microsoft Windows NT 10.0.26300.0 / Microsoft Windows 11 Home Single Language
+shell: Windows PowerShell 5.1.26100.10068
+
+PS> cmd /c "where cargo 2>&1"
+INFO: Could not find files for the given pattern(s).
+exit=1
+
+WINDOWS-GAP: no Rust toolchain on Windows host
+(native cargo cannot run; the commands run in WSL from PowerShell below, as in evidence/U1.28/windows.log.
+ The native Windows run is the windows-latest leg of .github/workflows/ci.yml on the PR.
+ CARGO_TARGET_DIR is exported because 'wsl -- bash -lc' does not inherit it from the factory shell.
+ cargo 'Compiling'/'Checking'/'Blocking' lines are omitted; 'bash -lc ... 2>&1' keeps cargo's stderr in this log.
+ The 'unused dependency' manifest warnings predate this unit; Cargo.toml is outside owned_paths.)
+
+PS> wsl -d Ubuntu -- bash -lc 'cargo --version 2>&1'
+cargo 1.100.0 (3acc79c0c 2026-11-05)
+exit=0
+
+# RED: copy of this branch with tests/chain/ and the U0.9 one-line src/chain/mod.rs stub (/tmp/u174/red), as before the code
+PS> wsl -d Ubuntu --cd /tmp/u174/red -- bash -lc 'export CARGO_TARGET_DIR=/home/dipen/.cargo-target/87; cargo test -p toolaah-ai-adapter --locked --test chain 2>&1'
+error[E0432]: unresolved imports `toolaah_ai_adapter::chain::CallFailure`, `toolaah_ai_adapter::chain::CallFuture`, `toolaah_ai_adapter::chain::CallOk`, `toolaah_ai_adapter::chain::ChainProvider`, `toolaah_ai_adapter::chain::ProviderKind`
+  --> toolaah-ai-adapter/tests/chain/support.rs:17:33
+   |
+17 | ...::{CallFailure, CallFuture, CallOk, ChainProvider, ProviderKind};
+   |       ^^^^^^^^^^^  ^^^^^^^^^^  ^^^^^^  ^^^^^^^^^^^^^  ^^^^^^^^^^^^ no `ProviderKind` in `chain`
+   |       |            |           |       |
+   |       |            |           |       no `ChainProvider` in `chain`
+   |       |            |           no `CallOk` in `chain`
+   |       |            no `CallFuture` in `chain`
+   |       no `CallFailure` in `chain`
+
+error[E0432]: unresolved imports `toolaah_ai_adapter::chain::CallFailure`, `toolaah_ai_adapter::chain::ChainAdapter`, `toolaah_ai_adapter::chain::ChainProvider`, `toolaah_ai_adapter::chain::ProviderKind`
+  --> toolaah-ai-adapter/tests/chain/main.rs:13:37
+   |
+13 | ...::{CallFailure, ChainAdapter, ChainProvider, ProviderKind};
+   |       ^^^^^^^^^^^  ^^^^^^^^^^^^  ^^^^^^^^^^^^^  ^^^^^^^^^^^^ no `ProviderKind` in `chain`
+   |       |            |             |
+   |       |            |             no `ChainProvider` in `chain`
+   |       |            no `ChainAdapter` in `chain`
+   |       no `CallFailure` in `chain`
+
+For more information about this error, try `rustc --explain E0432`.
+error: could not compile `toolaah-ai-adapter` (test "chain") due to 2 previous errors
+warning: build failed, waiting for other jobs to finish...
+exit=101
+
+# GREEN: this branch, src/chain/mod.rs implemented
+PS> wsl -d Ubuntu --cd /mnt/c/toolaah-wt/086-u1-74-m29-adapter -- bash -lc "export CARGO_TARGET_DIR=/home/dipen/.cargo-target/87; cargo nextest run -p toolaah-ai-adapter --locked -E 'test(/chain/)' 2>&1"
+warning: unused dependency `axum`
+  --> toolaah-ai-adapter/Cargo.toml:11:1
+   |
+11 | axum = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `axum`
+warning: unused dependency `sha2`
+  --> toolaah-ai-adapter/Cargo.toml:15:1
+   |
+15 | sha2 = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `sha2`
+warning: `toolaah-ai-adapter` (manifest) generated 2 warnings
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 12.39s
+────────────
+ Nextest run ID 39b1422e-6656-4135-b329-9719cbf1791e with nextest profile: default
+    Starting 8 tests across 7 binaries (21 tests skipped)
+        PASS [   0.010s] (1/8) toolaah-ai-adapter::chain chain::chain_exhausted
+        PASS [   0.012s] (2/8) toolaah-ai-adapter::chain chain::chain_implements_port_against_mock
+        PASS [   0.013s] (3/8) toolaah-ai-adapter::chain chain::chain_skip_rule
+        PASS [   0.013s] (4/8) toolaah-ai-adapter::chain chain::chain_window_carries_unused_time
+        PASS [   0.012s] (5/8) toolaah-ai-adapter::chain chain::chain_errors_typed_zero_writes
+        PASS [   0.015s] (6/8) toolaah-ai-adapter::chain chain::at_fr_120_a
+        PASS [   0.015s] (7/8) toolaah-ai-adapter::chain chain::chain_local_zero_deadline_skipped
+        PASS [   0.020s] (8/8) toolaah-ai-adapter::chain chain::at_nfr_1_a
+────────────
+     Summary [   0.020s] 8 tests run: 8 passed, 21 skipped
+exit=0

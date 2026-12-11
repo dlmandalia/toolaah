@@ -1,0 +1,111 @@
+# Windows self-hosted CI on the PC runner (U2.20, M33; 04-lld/02-w2-ops.md §5). ci.yml stays untouched.
+# Nightly + manual only: no PR/push triggers, so no unreviewed code reaches the prod PC.
+# The job fails first inside 10:00-19:00 IST or when prod /readyz is not 200; build work runs at
+# below-normal priority with -j 4, and the test stack (project toolaah-test) runs with memory limits.
+name: ci-win-selfhosted
+
+on:
+  schedule:
+    - cron: '30 20 * * *' # 20:30 UTC = 02:00 IST
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-win-selfhosted
+  cancel-in-progress: false
+
+jobs:
+  win-pc:
+    runs-on: [self-hosted, win-pc]
+    timeout-minutes: 30
+    steps:
+      - name: 'guard: outside 10:00-19:00 IST'
+        shell: pwsh
+        run: |
+          # IST is UTC+05:30 with no DST; computed from UTC so the runner time zone does not matter.
+          $ist = [DateTime]::UtcNow.AddHours(5).AddMinutes(30)
+          $minute = $ist.Hour * 60 + $ist.Minute
+          if ($minute -ge 600 -and $minute -lt 1140) {
+            Write-Output "::error::IST time $($ist.ToString('HH:mm')) is inside the 10:00-19:00 window; CI does not run on the PC now."
+            exit 1
+          }
+          Write-Output "IST time $($ist.ToString('HH:mm')) is outside 10:00-19:00."
+
+      - name: 'guard: prod readyz healthy'
+        shell: pwsh
+        run: |
+          $file = 'C:\toolaah-ci\readyz-url.txt'
+          if (-not (Test-Path -LiteralPath $file -PathType Leaf)) {
+            Write-Output "::error::$file is missing; run ops/ci-runner/register.ps1."
+            exit 1
+          }
+          $url = (Get-Content -LiteralPath $file -TotalCount 1) -as [string]
+          if ([string]::IsNullOrWhiteSpace($url)) {
+            Write-Output "::error::$file is empty."
+            exit 1
+          }
+          $url = $url.Trim()
+          try {
+            $response = Invoke-WebRequest -Uri $url -Method Get -TimeoutSec 10 -UseBasicParsing -SkipHttpErrorCheck
+          } catch {
+            Write-Output "::error::prod readyz $url failed: $($_.Exception.Message)"
+            exit 1
+          }
+          if ($response.StatusCode -ne 200) {
+            Write-Output "::error::prod readyz $url returned HTTP $($response.StatusCode)."
+            exit 1
+          }
+          Write-Output "prod readyz $url returned HTTP 200."
+
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: cargo nextest (workspace)
+        shell: pwsh
+        run: |
+          [System.Diagnostics.Process]::GetCurrentProcess().PriorityClass = 'BelowNormal'
+          cargo nextest run --workspace --locked --build-jobs 4 -j 4
+
+      - name: npm ci (toolaah-ui)
+        shell: pwsh
+        working-directory: toolaah-ui
+        run: |
+          [System.Diagnostics.Process]::GetCurrentProcess().PriorityClass = 'BelowNormal'
+          npm ci
+
+      - name: npm test (toolaah-ui)
+        shell: pwsh
+        working-directory: toolaah-ui
+        run: |
+          [System.Diagnostics.Process]::GetCurrentProcess().PriorityClass = 'BelowNormal'
+          npm test
+
+      - name: npm ci (toolaah-wa-bridge)
+        shell: pwsh
+        working-directory: toolaah-wa-bridge
+        run: |
+          [System.Diagnostics.Process]::GetCurrentProcess().PriorityClass = 'BelowNormal'
+          npm ci
+
+      - name: npm test (toolaah-wa-bridge)
+        shell: pwsh
+        working-directory: toolaah-wa-bridge
+        run: |
+          [System.Diagnostics.Process]::GetCurrentProcess().PriorityClass = 'BelowNormal'
+          npm test
+
+      - name: test compose up
+        shell: pwsh
+        run: |
+          [System.Diagnostics.Process]::GetCurrentProcess().PriorityClass = 'BelowNormal'
+          docker compose -p toolaah-test -f compose.test.yml -f ops/ci-runner/compose.test.limits.yml up -d --wait
+
+      - name: test compose down
+        if: always()
+        shell: pwsh
+        run: |
+          [System.Diagnostics.Process]::GetCurrentProcess().PriorityClass = 'BelowNormal'
+          docker compose -p toolaah-test -f compose.test.yml -f ops/ci-runner/compose.test.limits.yml down -v

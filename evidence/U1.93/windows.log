@@ -1,0 +1,60 @@
+commits: red at 2fc749f (tests only, src/screens/settings moved aside), green at a45e350
+run in a copy of toolaah-ui at a45e350 (C:\Users\dipen\AppData\Local\Temp\u193) with Windows-native node_modules; the shared worktree's node_modules holds Linux binaries.
+date: 2026-11-28T15:40:13Z
+os: Microsoft Windows 11 Home Single Language 10.0.26300 (Windows PowerShell 5.1.26100.10068)
+node --version: v24.15.0
+npm --version: 11.12.1
+
+$ npm ci --prefer-offline
+  run `npm fund` for details
+
+found 0 vulnerabilities
+
+$ npm --prefix toolaah-ui test -- settings --reporter=verbose
+
+> toolaah-ui@0.1.0 test
+> vitest run settings --reporter=verbose
+
+
+ RUN  v5.1.2 C:/Users/dipen/AppData/Local/Temp/u193/toolaah-ui
+
+ ✓ tests/settings/unit-changes.test.tsx > AT-FR-96-a > renders old/new unit, who and when newest first, marks incomplete events, and has no controls 96ms
+ ✓ tests/settings/vaults.test.tsx > AT-FR-122-a > adds a vault with one createVault call and lists both vaults with their DO template version 148ms
+ ✓ tests/settings/vaults.test.tsx > AT-FR-122-a > refuses a blank or whitespace name on screen with zero calls 34ms
+ ✓ tests/settings/templates.test.tsx > AT-FR-119-a > shows vault and issuer names, adds a new DO version with one create and no other write 155ms
+ ✓ tests/settings/templates.test.tsx > AT-FR-119-a > shows 'any' for a template without vault or issuer 30ms
+ ✓ tests/settings/ai-order.test.tsx > AT-FR-13-a > shows the chain in order, saves a reorder once with caps fixed by position, then shows the new version 166ms
+ ✓ tests/settings/ai-order.test.tsx > AT-FR-13-a > shows the contract default chain marked 'default, not saved' on 404 31ms
+ ✓ tests/settings/ai-order.test.tsx > AT-FR-13-a > has no vendor or model name in screen source outside the default-chain constant 6ms
+ ✓ tests/settings/port.test.tsx > settings_implements_port_against_mock > renders all four panels in order from the mock port without touching fetch 245ms
+ ✓ tests/settings/errors.test.tsx > settings_errors_typed_zero_writes > VERSION_STALE: typed message, no raw JSON, only the one failing write 195ms
+ ✓ tests/settings/errors.test.tsx > settings_errors_typed_zero_writes > VALIDATION: typed message, no raw JSON, only the one failing write 71ms
+ ✓ tests/settings/errors.test.tsx > settings_errors_typed_zero_writes > BUSY: typed message, no raw JSON, only the one failing write 62ms
+ ✓ tests/settings/errors.test.tsx > settings_errors_typed_zero_writes > DEADLINE: typed message, no raw JSON, only the one failing write 49ms
+ ✓ tests/settings/errors.test.tsx > settings_errors_typed_zero_writes > INTERNAL: typed message, no raw JSON, only the one failing write 61ms
+ ✓ tests/settings/errors.test.tsx > settings_errors_typed_zero_writes > IN_PROGRESS: typed message, no raw JSON, only the one failing write 47ms
+ ✓ tests/settings/errors.test.tsx > settings_errors_typed_zero_writes > VALIDATION on a form keeps the input beside the message 57ms
+ ✓ tests/settings/errors.test.tsx > settings_errors_typed_zero_writes > a retry after BUSY reuses the first Idempotency-Key 53ms
+ ✓ tests/settings/errors.test.tsx > settings_errors_typed_zero_writes > a pending save disables the button and a second click records no second write 57ms
+
+ Test Files  6 passed (6)
+      Tests  18 passed (18)
+   Start at  21:10:40
+   Duration  4.63s (environment 58%, import 24%, transform 11%, tests 7%, worker 1%)
+
+exit: 0
+
+$ npm --prefix toolaah-ui run build
+
+> toolaah-ui@0.1.0 build
+> vite build
+
+vite v7.3.8 building client environment for production...
+transforming...
+✓ 28 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                  0.32 kB │ gzip:  0.23 kB
+dist/assets/index-D8gIruiX.js  222.60 kB │ gzip: 69.33 kB
+✓ built in 1.65s
+exit: 0

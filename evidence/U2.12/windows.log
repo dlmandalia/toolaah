@@ -1,0 +1,61 @@
+note: Windows host of this PC (WSL2's host). Run from a copy of toolaah-wa-bridge/ + contracts/ at fd5719c in C:\toolaah-wt\u212-win. Windows PowerShell 5.1; pwsh 7 is not installed. Round 2: the Windows npm ci hung on the registry under load, so the lockfile packages (pure JS) were copied from the Linux install and the npm test/lint script commands were run directly.
+date: 2026-12-04T16:24:23Z
+os: Microsoft Windows NT 10.0.26300.0 / PowerShell 5.1.26100.10068
+node: v24.15.0
+(node_modules: typescript + @types/node copied from the lockfile install, no .bin shims; the npm "test" and "lint" scripts run directly)
+> node node_modules/typescript/bin/tsc --noEmit; node --test --test-name-pattern live --test-reporter tap   (= npm test -- --test-name-pattern live)
+tsc exit=0
+# Subtest: live AT-FR-11-a: holding reply at t1 + 45 s when core is unreachable
+ok 1 - live AT-FR-11-a: holding reply at t1 + 45 s when core is unreachable
+# Subtest: live AT-FR-11-a: no holding reply after an early 202
+ok 2 - live AT-FR-11-a: no holding reply after an early 202
+# Subtest: live AT-FR-76-a: 503 -> HELD -> same-key retry; restart mid-retry resends once, keeps t1, FAILED at 10 min
+ok 3 - live AT-FR-76-a: 503 -> HELD -> same-key retry; restart mid-retry resends once, keeps t1, FAILED at 10 min
+# Subtest: live AT-NFR-17-a: same msg_id twice, then resent after restart -> one key, one reply
+ok 4 - live AT-NFR-17-a: same msg_id twice, then resent after restart -> one key, one reply
+# Subtest: live inbound headers: X-Elapsed-Ms and X-Budget-Ms are relative integers, no timestamps
+ok 5 - live inbound headers: X-Elapsed-Ms and X-Budget-Ms are relative integers, no timestamps
+# Subtest: live config: missing or empty token file or missing URL -> typed error, nothing posted, no token text
+ok 6 - live config: missing or empty token file or missing URL -> typed error, nothing posted, no token text
+# Subtest: live inbound 4xx: FAILED with no retry; the log has status and code but no token
+ok 7 - live inbound 4xx: FAILED with no retry; the log has status and code but no token
+# Subtest: live eyes: one ≡ƒæÇ on 202 eyes true, none on a 200 replay
+ok 8 - live eyes: one ≡ƒæÇ on 202 eyes true, none on a 200 replay
+# Subtest: live restart: an overdue unclaimed entry gets its holding at once; a sent one never again
+ok 9 - live restart: an overdue unclaimed entry gets its holding at once; a sent one never again
+# Subtest: live in-flight cap: 20 queued entries, at most 16 inbound posts open
+ok 10 - live in-flight cap: 20 queued entries, at most 16 inbound posts open
+# Subtest: live in-flight cap: waiting for a slot is not a try, so the 17th is never HELD before it posts
+ok 11 - live in-flight cap: waiting for a slot is not a try, so the 17th is never HELD before it posts
+# Subtest: live outbox: failed GOWA send is not acked; a sent item is acked once after the send
+ok 12 - live outbox: failed GOWA send is not acked; a sent item is acked once after the send
+# Subtest: live outbox: the poll loop backs off on 401, 5xx and network errors and keeps going
+ok 13 - live outbox: the poll loop backs off on 401, 5xx and network errors and keeps going
+# Subtest: core_client_implements_port_against_mock: deliver keeps no state across calls
+ok 14 - core_client_implements_port_against_mock: deliver keeps no state across calls
+# Subtest: core_client_errors_typed_zero_writes: a throwing onState does not make deliver reject
+ok 15 - core_client_errors_typed_zero_writes: a throwing onState does not make deliver reject
+# Subtest: test\\outbox_send\\booking_send_hook.test.ts
+ok 3 - test\\outbox_send\\booking_send_hook.test.ts
+# Subtest: test\\outbox_send\\outbox_send.test.ts
+ok 4 - test\\outbox_send\\outbox_send.test.ts
+# Subtest: test\\outbox_send\\query_escalate_send_hook.test.ts
+ok 5 - test\\outbox_send\\query_escalate_send_hook.test.ts
+# Subtest: test\\timer_clock\\timer_clock.test.ts
+ok 6 - test\\timer_clock\\timer_clock.test.ts
+# Subtest: test\\webhook_queue\\webhook_queue.test.ts
+ok 7 - test\\webhook_queue\\webhook_queue.test.ts
+# Subtest: tests\\smoke.test.ts
+ok 8 - tests\\smoke.test.ts
+# tests 21
+# suites 0
+# pass 21
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 70787.2138
+exit=0
+> node node_modules/typescript/bin/tsc --noEmit   (= npm run lint)
+exit=0
+DONE

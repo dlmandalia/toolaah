@@ -1,0 +1,494 @@
+date: 2026-12-04T21:28:58Z
+os: Microsoft Windows 11 Home Single Language / Microsoft Windows NT 10.0.26300.0
+shell: Windows PowerShell 5.1.26100.10068
+
+WINDOWS-GAP: no Rust toolchain on the Windows host; the commands run in WSL2 launched from PowerShell (WSL2 counts as the Windows host, as in evidence/U2.05/windows.log).
+
+PS> wsl.exe -d Ubuntu -- bash -l /home/dipen/.toolaah-factory/tmp/u200e-ev.sh /home/dipen/toolaah-wt/265-u2-00e-m13-postgres
+date: 2026-12-04T21:28:59Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS (WSL2)
+rust: rustc 1.100.0 (0ef1bc386 2026-11-09)
+checkout: ce864c5 (factory/265-u2-00e-m13-postgres), /home/dipen/toolaah-wt/265-u2-00e-m13-postgres
+note: TOOLAAH_TEST_DB_URL points at the compose.test.yml db profile; password via PGPASSWORD from tests/.secrets (not shown)
+
+$ docker compose -f compose.test.yml --profile db up -d --wait
+ Container toolaah-test-toolaah-postgres-1  Running
+ Container toolaah-test-toolaah-postgres-standby-1  Running
+ Container toolaah-test-toolaah-postgres-1  Waiting
+ Container toolaah-test-toolaah-postgres-1  Healthy
+ Container toolaah-test-toolaah-postgres-standby-1  Waiting
+ Container toolaah-test-toolaah-postgres-1  Waiting
+ Container toolaah-test-toolaah-postgres-standby-1  Healthy
+ Container toolaah-test-toolaah-postgres-1  Healthy
+exit=0
+
+$ cargo nextest run -p toolaah-excess
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+warning: unused dependency `arrayvec`
+  --> crates/toolaah-excess/Cargo.toml:12:1
+   |
+12 | arrayvec = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `arrayvec`
+warning: `toolaah-excess` (manifest) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 32.40s
+────────────
+ Nextest run ID 50c16447-d1a7-4835-9166-1bb8b42727d0 with nextest profile: default
+    Starting 4 tests across 3 binaries
+        PASS [   0.006s] (1/4) toolaah-excess::excess excess::at_fr_87_a
+        PASS [   0.006s] (2/4) toolaah-excess::excess excess::excess_errors_typed_zero_writes
+        PASS [   0.006s] (3/4) toolaah-excess::excess excess::excess_implements_port_against_mock
+        PASS [   0.007s] (4/4) toolaah-excess::excess excess::at_fr_86_a
+────────────
+     Summary [   0.008s] 4 tests run: 4 passed, 0 skipped
+exit=0
+
+$ cargo clippy -p toolaah-excess --all-targets -- -D warnings
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+warning: unused dependency `arrayvec`
+  --> crates/toolaah-excess/Cargo.toml:12:1
+   |
+12 | arrayvec = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `arrayvec`
+warning: `toolaah-excess` (manifest) generated 1 warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 19.02s
+exit=0
+
+$ cargo clippy -p toolaah-excess --all-targets --features postgres -- -D warnings
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+warning: unused dependency `arrayvec`
+  --> crates/toolaah-excess/Cargo.toml:12:1
+   |
+12 | arrayvec = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `arrayvec`
+warning: unused dependency `sqlx`
+ --> crates/toolaah-excess/Cargo.toml:8:1
+  |
+8 | sqlx = { workspace = true, optional = true }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+help: consider removing the dependency on `sqlx`
+help: to still use for development builds, move to `dev-dependencies`
+warning: `toolaah-excess` (manifest) generated 2 warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 44.66s
+exit=0
+
+$ TOOLAAH_TEST_DB_URL=postgres://toolaah_app@127.0.0.1:55432/toolaah_test cargo nextest run -p toolaah-excess --features postgres --no-capture
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+warning: unused dependency `arrayvec`
+  --> crates/toolaah-excess/Cargo.toml:12:1
+   |
+12 | arrayvec = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `arrayvec`
+warning: unused dependency `sqlx`
+ --> crates/toolaah-excess/Cargo.toml:8:1
+  |
+8 | sqlx = { workspace = true, optional = true }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+help: consider removing the dependency on `sqlx`
+help: to still use for development builds, move to `dev-dependencies`
+warning: `toolaah-excess` (manifest) generated 2 warnings
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 00s
+────────────
+ Nextest run ID 4c3a3d9c-5092-4dad-96d3-1b4604f38a0c with nextest profile: default
+    Starting 18 tests across 3 binaries
+       START [         ] ( 1/18) toolaah-excess::excess excess::at_fr_86_a
+
+running 1 test
+test excess::at_fr_86_a ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+        PASS [   0.009s] ( 1/18) toolaah-excess::excess excess::at_fr_86_a
+       START [         ] ( 2/18) toolaah-excess::excess excess::at_fr_87_a
+
+running 1 test
+test excess::at_fr_87_a ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+        PASS [   0.015s] ( 2/18) toolaah-excess::excess excess::at_fr_87_a
+       START [         ] ( 3/18) toolaah-excess::excess excess::excess_errors_typed_zero_writes
+
+running 1 test
+test excess::excess_errors_typed_zero_writes ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+        PASS [   0.011s] ( 3/18) toolaah-excess::excess excess::excess_errors_typed_zero_writes
+       START [         ] ( 4/18) toolaah-excess::excess excess::excess_implements_port_against_mock
+
+running 1 test
+test excess::excess_implements_port_against_mock ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+        PASS [   0.010s] ( 4/18) toolaah-excess::excess excess::excess_implements_port_against_mock
+       START [         ] ( 5/18) toolaah-excess::pg pg::concurrent_double_reversal_one_wins
+
+running 1 test
+concurrent reverse: ok=1 validation=1 reversal_rows=1
+test pg::concurrent_double_reversal_one_wins ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 13 filtered out; finished in 3.70s
+
+        PASS [   3.720s] ( 5/18) toolaah-excess::pg pg::concurrent_double_reversal_one_wins
+       START [         ] ( 6/18) toolaah-excess::pg pg::get_lock_conflict_is_busy
+
+running 1 test
+test pg::get_lock_conflict_is_busy ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 13 filtered out; finished in 1.88s
+
+        PASS [   1.897s] ( 6/18) toolaah-excess::pg pg::get_lock_conflict_is_busy
+       START [         ] ( 7/18) toolaah-excess::pg pg::get_plain_entry
+
+running 1 test
+test pg::get_plain_entry ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 13 filtered out; finished in 1.39s
+
+        PASS [   1.397s] ( 7/18) toolaah-excess::pg pg::get_plain_entry
+       START [         ] ( 8/18) toolaah-excess::pg pg::get_reversal_entry
+
+running 1 test
+test pg::get_reversal_entry ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 13 filtered out; finished in 20.98s
+
+        PASS [  20.998s] ( 8/18) toolaah-excess::pg pg::get_reversal_entry
+       START [         ] ( 9/18) toolaah-excess::pg pg::get_unknown_is_none
+
+running 1 test
+test pg::get_unknown_is_none ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 13 filtered out; finished in 9.70s
+
+        PASS [   9.710s] ( 9/18) toolaah-excess::pg pg::get_unknown_is_none
+       START [         ] (10/18) toolaah-excess::pg pg::insert_plain_writes_row
+
+running 1 test
+test pg::insert_plain_writes_row ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 13 filtered out; finished in 1.75s
+
+        PASS [   1.762s] (10/18) toolaah-excess::pg pg::insert_plain_writes_row
+       START [         ] (11/18) toolaah-excess::pg pg::insert_reversal_sets_reverses_id
+
+running 1 test
+test pg::insert_reversal_sets_reverses_id ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 13 filtered out; finished in 5.06s
+
+        PASS [   5.088s] (11/18) toolaah-excess::pg pg::insert_reversal_sets_reverses_id
+       START [         ] (12/18) toolaah-excess::pg pg::insert_unknown_alloc_is_internal_and_rolls_back
+
+running 1 test
+        SLOW [> 60.000s] (─────) toolaah-excess::pg pg::insert_unknown_alloc_is_internal_and_rolls_back
+test pg::insert_unknown_alloc_is_internal_and_rolls_back has been running for over 60 seconds
+test pg::insert_unknown_alloc_is_internal_and_rolls_back ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 13 filtered out; finished in 67.74s
+
+        PASS [  67.755s] (12/18) toolaah-excess::pg pg::insert_unknown_alloc_is_internal_and_rolls_back
+       START [         ] (13/18) toolaah-excess::pg pg::is_reversed_false_without_reversal
+
+running 1 test
+test pg::is_reversed_false_without_reversal ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 13 filtered out; finished in 21.32s
+
+        PASS [  21.326s] (13/18) toolaah-excess::pg pg::is_reversed_false_without_reversal
+       START [         ] (14/18) toolaah-excess::pg pg::is_reversed_true_after_reversal
+
+running 1 test
+        SLOW [> 60.000s] (─────) toolaah-excess::pg pg::is_reversed_true_after_reversal
+test pg::is_reversed_true_after_reversal has been running for over 60 seconds
+        SLOW [>120.000s] (─────) toolaah-excess::pg pg::is_reversed_true_after_reversal
+        SLOW [>180.000s] (─────) toolaah-excess::pg pg::is_reversed_true_after_reversal
+        SLOW [>240.000s] (─────) toolaah-excess::pg pg::is_reversed_true_after_reversal
+        SLOW [>300.000s] (─────) toolaah-excess::pg pg::is_reversed_true_after_reversal
+        SLOW [>360.000s] (─────) toolaah-excess::pg pg::is_reversed_true_after_reversal
+        SLOW [>420.000s] (─────) toolaah-excess::pg pg::is_reversed_true_after_reversal
+test pg::is_reversed_true_after_reversal ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 13 filtered out; finished in 450.73s
+
+        PASS [ 450.740s] (14/18) toolaah-excess::pg pg::is_reversed_true_after_reversal
+       START [         ] (15/18) toolaah-excess::pg pg::is_reversed_unknown_is_false
+
+running 1 test
+test pg::is_reversed_unknown_is_false ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 13 filtered out; finished in 1.31s
+
+        PASS [   1.321s] (15/18) toolaah-excess::pg pg::is_reversed_unknown_is_false
+       START [         ] (16/18) toolaah-excess::pg pg::service_post_reverse_commit
+
+running 1 test
+test pg::service_post_reverse_commit ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 13 filtered out; finished in 0.79s
+
+        PASS [   0.802s] (16/18) toolaah-excess::pg pg::service_post_reverse_commit
+       START [         ] (17/18) toolaah-excess::pg pg::service_reverse_unknown_is_not_found
+
+running 1 test
+reverse unknown: 1003 NOT_FOUND
+test pg::service_reverse_unknown_is_not_found ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 13 filtered out; finished in 0.83s
+
+        PASS [   0.836s] (17/18) toolaah-excess::pg pg::service_reverse_unknown_is_not_found
+       START [         ] (18/18) toolaah-excess::pg pg::service_second_reverse_and_reverse_of_reversal_are_validation
+
+running 1 test
+second reverse: 1001 VALIDATION
+reverse of reversal: 1001 VALIDATION
+test pg::service_second_reverse_and_reverse_of_reversal_are_validation ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 13 filtered out; finished in 1.04s
+
+        PASS [   1.051s] (18/18) toolaah-excess::pg pg::service_second_reverse_and_reverse_of_reversal_are_validation
+────────────
+     Summary [ 588.456s] 18 tests run: 18 passed (2 slow), 0 skipped
+exit=0
+
+$ env -u TOOLAAH_TEST_DB_URL cargo nextest run -p toolaah-excess --features postgres --no-capture
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+warning: unused dependency `arrayvec`
+  --> crates/toolaah-excess/Cargo.toml:12:1
+   |
+12 | arrayvec = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `arrayvec`
+warning: unused dependency `sqlx`
+ --> crates/toolaah-excess/Cargo.toml:8:1
+  |
+8 | sqlx = { workspace = true, optional = true }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+help: consider removing the dependency on `sqlx`
+help: to still use for development builds, move to `dev-dependencies`
+warning: `toolaah-excess` (manifest) generated 2 warnings
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.27s
+────────────
+ Nextest run ID 11f6ac8a-5381-4216-a347-35ebbe8fbafb with nextest profile: default
+    Starting 18 tests across 3 binaries
+       START [         ] ( 1/18) toolaah-excess::excess excess::at_fr_86_a
+
+running 1 test
+test excess::at_fr_86_a ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+        PASS [   0.008s] ( 1/18) toolaah-excess::excess excess::at_fr_86_a
+       START [         ] ( 2/18) toolaah-excess::excess excess::at_fr_87_a
+
+running 1 test
+test excess::at_fr_87_a ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+        PASS [   0.009s] ( 2/18) toolaah-excess::excess excess::at_fr_87_a
+       START [         ] ( 3/18) toolaah-excess::excess excess::excess_errors_typed_zero_writes
+
+running 1 test
+test excess::excess_errors_typed_zero_writes ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+        PASS [   0.009s] ( 3/18) toolaah-excess::excess excess::excess_errors_typed_zero_writes
+       START [         ] ( 4/18) toolaah-excess::excess excess::excess_implements_port_against_mock
+
+running 1 test
+test excess::excess_implements_port_against_mock ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+        PASS [   0.008s] ( 4/18) toolaah-excess::excess excess::excess_implements_port_against_mock
+       START [         ] ( 5/18) toolaah-excess::pg pg::concurrent_double_reversal_one_wins
+
+running 1 test
+SKIP pg: TOOLAAH_TEST_DB_URL unset
+test pg::concurrent_double_reversal_one_wins ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 13 filtered out; finished in 0.00s
+
+        PASS [   0.011s] ( 5/18) toolaah-excess::pg pg::concurrent_double_reversal_one_wins
+       START [         ] ( 6/18) toolaah-excess::pg pg::get_lock_conflict_is_busy
+
+running 1 test
+SKIP pg: TOOLAAH_TEST_DB_URL unset
+test pg::get_lock_conflict_is_busy ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 13 filtered out; finished in 0.00s
+
+        PASS [   0.011s] ( 6/18) toolaah-excess::pg pg::get_lock_conflict_is_busy
+       START [         ] ( 7/18) toolaah-excess::pg pg::get_plain_entry
+
+running 1 test
+SKIP pg: TOOLAAH_TEST_DB_URL unset
+test pg::get_plain_entry ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 13 filtered out; finished in 0.00s
+
+        PASS [   0.010s] ( 7/18) toolaah-excess::pg pg::get_plain_entry
+       START [         ] ( 8/18) toolaah-excess::pg pg::get_reversal_entry
+
+running 1 test
+SKIP pg: TOOLAAH_TEST_DB_URL unset
+test pg::get_reversal_entry ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 13 filtered out; finished in 0.00s
+
+        PASS [   0.010s] ( 8/18) toolaah-excess::pg pg::get_reversal_entry
+       START [         ] ( 9/18) toolaah-excess::pg pg::get_unknown_is_none
+
+running 1 test
+SKIP pg: TOOLAAH_TEST_DB_URL unset
+test pg::get_unknown_is_none ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 13 filtered out; finished in 0.00s
+
+        PASS [   0.011s] ( 9/18) toolaah-excess::pg pg::get_unknown_is_none
+       START [         ] (10/18) toolaah-excess::pg pg::insert_plain_writes_row
+
+running 1 test
+SKIP pg: TOOLAAH_TEST_DB_URL unset
+test pg::insert_plain_writes_row ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 13 filtered out; finished in 0.00s
+
+        PASS [   0.012s] (10/18) toolaah-excess::pg pg::insert_plain_writes_row
+       START [         ] (11/18) toolaah-excess::pg pg::insert_reversal_sets_reverses_id
+
+running 1 test
+SKIP pg: TOOLAAH_TEST_DB_URL unset
+test pg::insert_reversal_sets_reverses_id ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 13 filtered out; finished in 0.00s
+
+        PASS [   0.013s] (11/18) toolaah-excess::pg pg::insert_reversal_sets_reverses_id
+       START [         ] (12/18) toolaah-excess::pg pg::insert_unknown_alloc_is_internal_and_rolls_back
+
+running 1 test
+SKIP pg: TOOLAAH_TEST_DB_URL unset
+test pg::insert_unknown_alloc_is_internal_and_rolls_back ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 13 filtered out; finished in 0.00s
+
+        PASS [   0.009s] (12/18) toolaah-excess::pg pg::insert_unknown_alloc_is_internal_and_rolls_back
+       START [         ] (13/18) toolaah-excess::pg pg::is_reversed_false_without_reversal
+
+running 1 test
+SKIP pg: TOOLAAH_TEST_DB_URL unset
+test pg::is_reversed_false_without_reversal ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 13 filtered out; finished in 0.00s
+
+        PASS [   0.010s] (13/18) toolaah-excess::pg pg::is_reversed_false_without_reversal
+       START [         ] (14/18) toolaah-excess::pg pg::is_reversed_true_after_reversal
+
+running 1 test
+SKIP pg: TOOLAAH_TEST_DB_URL unset
+test pg::is_reversed_true_after_reversal ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 13 filtered out; finished in 0.00s
+
+        PASS [   0.011s] (14/18) toolaah-excess::pg pg::is_reversed_true_after_reversal
+       START [         ] (15/18) toolaah-excess::pg pg::is_reversed_unknown_is_false
+
+running 1 test
+SKIP pg: TOOLAAH_TEST_DB_URL unset
+test pg::is_reversed_unknown_is_false ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 13 filtered out; finished in 0.00s
+
+        PASS [   0.015s] (15/18) toolaah-excess::pg pg::is_reversed_unknown_is_false
+       START [         ] (16/18) toolaah-excess::pg pg::service_post_reverse_commit
+
+running 1 test
+SKIP pg: TOOLAAH_TEST_DB_URL unset
+test pg::service_post_reverse_commit ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 13 filtered out; finished in 0.00s
+
+        PASS [   0.010s] (16/18) toolaah-excess::pg pg::service_post_reverse_commit
+       START [         ] (17/18) toolaah-excess::pg pg::service_reverse_unknown_is_not_found
+
+running 1 test
+SKIP pg: TOOLAAH_TEST_DB_URL unset
+test pg::service_reverse_unknown_is_not_found ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 13 filtered out; finished in 0.00s
+
+        PASS [   0.010s] (17/18) toolaah-excess::pg pg::service_reverse_unknown_is_not_found
+       START [         ] (18/18) toolaah-excess::pg pg::service_second_reverse_and_reverse_of_reversal_are_validation
+
+running 1 test
+SKIP pg: TOOLAAH_TEST_DB_URL unset
+test pg::service_second_reverse_and_reverse_of_reversal_are_validation ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 13 filtered out; finished in 0.00s
+
+        PASS [   0.010s] (18/18) toolaah-excess::pg pg::service_second_reverse_and_reverse_of_reversal_are_validation
+────────────
+     Summary [   0.190s] 18 tests run: 18 passed, 0 skipped
+exit=0
+
+PS exit=0

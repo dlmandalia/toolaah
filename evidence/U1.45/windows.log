@@ -1,0 +1,39 @@
+date: 2026-11-28T03:42:41Z
+os: Microsoft Windows NT 10.0.26300.0 / Microsoft Windows 11 Home Single Language
+shell: Windows PowerShell 5.1.26100.10068
+commit: a6e5262
+
+PS> where.exe cargo
+INFO: Could not find files for the given pattern(s).
+exit=1
+
+
+WINDOWS-GAP: no Rust toolchain on Windows host
+(native cargo cannot run. The factory counts WSL2 as the Windows host, so the issue's commands run below in WSL2
+ on this Windows 11 host, as in evidence/U0.10/windows.log and evidence/U1.7/windows.log. Launching them through
+ 'wsl -d Ubuntu -- ...' from PowerShell left cargo and cargo-nextest stopped (state T, no progress) on this loaded host,
+ so they were started from the WSL2 shell directly. The native Windows run is the windows-latest leg of
+ .github/workflows/ci.yml on the PR (cargo clippy --workspace --all-targets, cargo test --workspace, incl. contact_ask).
+ cargo 'Compiling'/'Checking'/'Blocking' lines are omitted.)
+
+wsl2 date: 2026-11-28T04:13:14Z
+wsl2 kernel: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64
+rustc --version: rustc 1.100.0 (0ef1bc386 2026-11-09)
+cargo nextest --version: cargo-nextest 0.9.152 (26ebeda79 2026-11-13)
+commit: a6e5262
+
+$ cargo nextest run -p toolaah-asks --locked -E 'test(/contact_ask/)'
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 7.18s
+────────────
+ Nextest run ID ab784c08-c626-4b43-a6c4-d67419d28f41 with nextest profile: default
+    Starting 3 tests across 2 binaries
+        PASS [   0.010s] (1/3) toolaah-asks::contact_ask at_fr_75::contact_ask_at_fr_75_a
+        PASS [   0.011s] (2/3) toolaah-asks::contact_ask errors::contact_ask_errors_typed_zero_writes
+        PASS [   0.012s] (3/3) toolaah-asks::contact_ask port::contact_ask_implements_port_against_mock
+────────────
+     Summary [   0.013s] 3 tests run: 3 passed, 0 skipped
+exit=0
+
+$ cargo clippy -p toolaah-asks --all-targets --locked -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 6.46s
+exit=0

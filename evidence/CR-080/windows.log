@@ -1,0 +1,19 @@
+date: 2026-12-07T01:40:00Z
+os: Microsoft Windows [Version 10.0.26300.10075]
+shell: Windows PowerShell 5.1.26100.10068 (powershell.exe)
+wsl: distro Ubuntu (Ubuntu 24.04.4 LTS)
+checkout: 36835016 (factory/317-cr-080-follow-up), worktree \\wsl.localhost\Ubuntu\home\dipen\toolaah-wt\317-cr-080-follow-up
+# Throwaway compose projects toolaah-pkgtest-* on postgres:16 only; the toolaah project is not touched.
+
+PS> wsl -d Ubuntu -e bash -lc "cd /home/dipen/toolaah-wt/317-cr-080-follow-up; bash ops/package/tests/test.sh; echo exit=$?"
+PASS install_ps1_dry_run_no_admin
+PASS install_sh_dry_run
+PASS preflight_port_conflict
+PASS backup_rollback_roundtrip
+PASS uninstall_keeps_data_volume
+PASS readme_steps_5_to_8
+PASS site_template_passes_check
+PASS secrets_owner_only_never_printed
+PASS refuses_unsafe_install_dir
+PASS leftover_check
+exit=0

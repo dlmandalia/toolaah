@@ -1,0 +1,351 @@
+date: 2026-12-05T02:55:09Z
+os: Microsoft Windows NT 10.0.26300.0 / Microsoft Windows 11 Home Single Language
+shell: Windows PowerShell 5.1.26100.10068
+
+PS> where.exe cargo
+INFO: Could not find files for the given pattern(s).
+
+WINDOWS-GAP: no Rust toolchain on the Windows host; the same commands run in WSL2 from PowerShell (WSL2 counts as the Windows host; as in evidence/U2.00a/windows.log). The DB is the same compose.test.yml db profile at 127.0.0.1:55432.
+
+PS> wsl -- bash -l /tmp/u200j/run.sh /home/dipen/toolaah-wt/270-u2-00j-m21-postgres windows
+Catastrophic failure 
+Error code: Wsl/Service/E_UNEXPECTED
+
+PS> wsl.exe -d Ubuntu -e bash -c "echo hi-from-wsl; uname -r"   # retried at about 2026-12-05T03:00Z
+Catastrophic failure
+Error code: Wsl/Service/E_UNEXPECTED
+
+WINDOWS-GAP: on this run the WSL service on the Windows host refused to start a new WSL process from
+PowerShell (Wsl/Service/E_UNEXPECTED, twice; `wsl.exe -l -v` still lists Ubuntu Running, WSL2). The
+same script therefore runs directly in the WSL2 Ubuntu instance of this Windows host (WSL2 counts as
+the Windows host), against the same compose.test.yml db profile, as a second independent run:
+
+$ bash /tmp/u200j/run.sh /home/dipen/toolaah-wt/270-u2-00j-m21-postgres windows
+date: 2026-12-05T03:08:46Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+rust: rustc 1.100.0 (0ef1bc386 2026-11-09)
+checkout: 3eb81ad (factory/270-u2-00j-m21-postgres), /home/dipen/toolaah-wt/270-u2-00j-m21-postgres
+db: compose.test.yml profile db, toolaah-test-toolaah-postgres-1 Up 33 hours (healthy) 127.0.0.1:55432->5432/tcp
+
+# DB runs: TOOLAAH_TEST_DB_URL=postgres://toolaah_app@127.0.0.1:55432/toolaah_test (credential from git-ignored tests/.secrets via the environment, not shown)
+$ cargo nextest run -p toolaah-outbox --features postgres --test-threads 8
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 57.90s
+────────────
+ Nextest run ID 6522f93b-752f-41a0-9fc8-3d65b432fbf2 with nextest profile: default
+    Starting 108 tests across 7 binaries
+        PASS [   0.007s] (  1/108) toolaah-outbox pg::error::tests::other_errors_are_internal
+        PASS [   0.007s] (  2/108) toolaah-outbox pg::error::tests::serialization_and_deadlock_are_retry_exhausted
+        PASS [   0.007s] (  3/108) toolaah-outbox pg::error::tests::durations_past_i64_micros_are_internal
+        PASS [   0.007s] (  4/108) toolaah-outbox pg::handoff::tests::jid_user_part_digits_only
+        PASS [   0.008s] (  5/108) toolaah-outbox pg::handoff::tests::minutes_format_as_hhmm
+        PASS [   0.008s] (  6/108) toolaah-outbox pg::error::tests::pool_timeout_and_lock_timeout_are_busy
+        PASS [   0.009s] (  7/108) toolaah-outbox::digest errors::digest_errors_typed_zero_writes
+        PASS [   0.010s] (  8/108) toolaah-outbox::digest at_fr_65::digest_at_fr_65_a
+        PASS [   0.011s] (  9/108) toolaah-outbox::digest port::digest_implements_port_against_mock
+        PASS [   0.048s] ( 10/108) toolaah-outbox::gate_races matrix::close_vs_handoff
+        PASS [   0.039s] ( 11/108) toolaah-outbox::gate_races matrix::held_on_commit_nothing_handed
+        PASS [   0.048s] ( 12/108) toolaah-outbox::gate_races matrix::gate_read_error_stays_new
+        PASS [   0.050s] ( 13/108) toolaah-outbox::gate_races g16::g16_skew_slow_poll_no_send_past_lease
+        PASS [   0.050s] ( 14/108) toolaah-outbox::gate_races c_v14::c_v14_shared_number_one_party_off_held
+        PASS [   0.050s] ( 15/108) toolaah-outbox::gate_races at_fr_135::at_fr_135_b
+        PASS [   0.051s] ( 16/108) toolaah-outbox::gate_races at_fr_135::at_fr_135_a
+        PASS [   0.010s] ( 17/108) toolaah-outbox::gate_races matrix::party_dm_reply_gated
+        PASS [   0.010s] ( 18/108) toolaah-outbox::gate_races matrix::restart_after_close_no_local_replay
+        PASS [   0.010s] ( 19/108) toolaah-outbox::gate_races matrix::lease_expiry_rechecks_new_gate_version
+        PASS [   0.010s] ( 20/108) toolaah-outbox::gate_races matrix::quorum_lost_at_begin_nothing_handed
+        PASS [   0.010s] ( 21/108) toolaah-outbox::gate_races matrix::switch_off_mid_fan_out
+        PASS [   0.010s] ( 22/108) toolaah-outbox::gate_races no_bulk::gate_open_no_bulk_release
+        PASS [   0.011s] ( 23/108) toolaah-outbox::gate_races matrix::smtp_do_pack_gate_closed_held
+        PASS [   0.128s] ( 24/108) toolaah-outbox::gate_races g17::g17_cas_one_winner_at_trading_day_end
+        PASS [   0.006s] ( 25/108) toolaah-outbox::handoff decide::lease_ms_left_relative_at_most_30s
+        PASS [   0.076s] ( 26/108) toolaah-outbox::handoff decide::held_gated_no_auto_send_on_open
+        PASS [   0.077s] ( 27/108) toolaah-outbox::handoff decide::dest_class_written_by_handoff
+        PASS [   0.076s] ( 28/108) toolaah-outbox::handoff decide::do_pack_needs_only_global_gate
+        PASS [   0.077s] ( 29/108) toolaah-outbox::handoff decide::allowlist_version_mismatch_reloads
+        PASS [   0.077s] ( 30/108) toolaah-outbox::handoff at_fr_133_d::at_fr_133_d
+        PASS [   0.077s] ( 31/108) toolaah-outbox::handoff decide::gate_closed_wins_over_switch_off
+        PASS [   0.077s] ( 32/108) toolaah-outbox::handoff decide::cv14_shared_number_all_parties_on
+        PASS [   0.009s] ( 33/108) toolaah-outbox::handoff decide::lks_and_internal_no_gate_read
+        PASS [   0.008s] ( 34/108) toolaah-outbox::handoff expiry::malformed_trading_day_end_expires_nothing
+        PASS [   0.008s] ( 35/108) toolaah-outbox::handoff errors::quorum_lost_at_begin_hands_nothing
+        PASS [   0.008s] ( 36/108) toolaah-outbox::handoff decide::unknown_class_no_handoff
+        PASS [   0.008s] ( 37/108) toolaah-outbox::handoff errors::gate_read_error_leaves_row_new
+        PASS [   0.008s] ( 38/108) toolaah-outbox::handoff expiry::expire_held_at_trading_day_end
+        PASS [   0.008s] ( 39/108) toolaah-outbox::handoff expiry::expire_reads_trading_day_end_each_run
+        PASS [   0.009s] ( 40/108) toolaah-outbox::handoff errors::held_on_commit_hands_nothing
+        PASS [   0.013s] ( 41/108) toolaah-outbox::handoff gated_row::scanner_normalises_crlf
+        PASS [   0.028s] ( 42/108) toolaah-outbox::handoff lock_order::n2_party_before_trade_lint_fails
+        PASS [   0.029s] ( 43/108) toolaah-outbox::handoff lock_order::checker_rules
+        PASS [   0.029s] ( 44/108) toolaah-outbox::handoff lock_order::n1_msg_claim_before_outbox
+        PASS [   0.029s] ( 45/108) toolaah-outbox::handoff lock_order::n1_outbox_then_claim_lint_fails
+        PASS [   0.029s] ( 46/108) toolaah-outbox::handoff lock_order::f8_matches_lock_order_txt
+        PASS [   0.271s] ( 47/108) toolaah-outbox::handoff lock_order::lock_order_lint_real_tree_passes
+        PASS [   2.743s] ( 48/108) toolaah-outbox::handoff gated_row::gated_row_trybuild_no_mint_outside_m21
+        PASS [  18.673s] ( 49/108) toolaah-outbox::pg handoff::pg_allowlist_version_missing_is_zero
+        PASS [  18.735s] ( 50/108) toolaah-outbox::pg e2e::pg_expire_held_on_pg_expires_past_day_end_only
+        PASS [  18.553s] ( 51/108) toolaah-outbox::pg handoff::pg_held_rows_empty
+        PASS [  16.370s] ( 52/108) toolaah-outbox::pg handoff::pg_held_rows_only_held_ascending_exact
+        PASS [  19.280s] ( 53/108) toolaah-outbox::pg handoff::pg_allowlist_version_is_highest_ver
+        PASS [  19.406s] ( 54/108) toolaah-outbox::pg handoff::pg_expire_held_row_becomes_expired
+        PASS [  19.407s] ( 55/108) toolaah-outbox::pg handoff::pg_expire_not_held_is_false
+        PASS [  19.865s] ( 56/108) toolaah-outbox::pg e2e::pg_queue_on_pg_enqueue_claim_complete_and_dead
+        PASS [   1.642s] ( 57/108) toolaah-outbox::pg handoff::pg_load_allowlist_unsupported_is_internal
+        PASS [   2.008s] ( 58/108) toolaah-outbox::pg handoff::pg_lock_new_not_new_is_false
+        PASS [   2.086s] ( 59/108) toolaah-outbox::pg handoff::pg_lock_new_locked_elsewhere_is_false
+        PASS [   1.853s] ( 60/108) toolaah-outbox::pg handoff::pg_lock_new_true_on_new_row
+        PASS [   1.848s] ( 61/108) toolaah-outbox::pg handoff::pg_number_parties_empty_for_unknown_and_group
+        PASS [   1.813s] ( 62/108) toolaah-outbox::pg handoff::pg_number_parties_number_and_shared_contacts
+        PASS [   1.181s] ( 63/108) toolaah-outbox::pg handoff::pg_read_row_unsupported_is_internal
+        PASS [   1.690s] ( 64/108) toolaah-outbox::pg handoff::pg_read_gate_state_version_and_switches
+        PASS [   1.603s] ( 65/108) toolaah-outbox::pg handoff::pg_set_dest_class_writes_only_dest_class
+        PASS [   1.700s] ( 66/108) toolaah-outbox::pg handoff::pg_set_claimed_writes_state_lease_and_version
+        PASS [   1.612s] ( 67/108) toolaah-outbox::pg handoff::pg_set_held_writes_state_and_held_at_only
+        PASS [   1.424s] ( 68/108) toolaah-outbox::pg handoff::pg_setters_unknown_is_not_found
+        PASS [   1.371s] ( 69/108) toolaah-outbox::pg handoff::pg_trading_day_end_missing_is_midnight
+        PASS [   1.461s] ( 70/108) toolaah-outbox::pg handoff::pg_share_claim_existing_and_missing_are_ok
+        PASS [   3.855s] ( 71/108) toolaah-outbox::pg handoff::pg_read_gate_blocked_by_gate_or_switch_lock_is_err
+        PASS [   1.241s] ( 72/108) toolaah-outbox::pg handoff::pg_trading_day_end_seeded_then_newer_ver
+        PASS [   2.576s] ( 73/108) toolaah-outbox::pg handoff::pg_share_claim_blocked_is_busy
+        PASS [   1.620s] ( 74/108) toolaah-outbox::pg queue::pg_claim_empty_leaves_out_unchanged
+        PASS [   1.712s] ( 75/108) toolaah-outbox::pg queue::pg_claim_expired_lease_is_reclaimed_live_is_not
+        PASS [   1.417s] ( 76/108) toolaah-outbox::pg queue::pg_claim_lease_overflow_is_internal_and_claims_nothing
+        PASS [   1.903s] ( 77/108) toolaah-outbox::pg queue::pg_claim_concurrent_sets_are_disjoint_and_complete
+        PASS [   1.253s] ( 78/108) toolaah-outbox::pg queue::pg_claim_maps_every_kind
+        PASS [   1.670s] ( 79/108) toolaah-outbox::pg queue::pg_claim_gated_null_version_row_is_skipped_batch_goes_on
+        PASS [   1.498s] ( 80/108) toolaah-outbox::pg queue::pg_claim_order_limit_and_lease
+        PASS [   1.524s] ( 81/108) toolaah-outbox::pg queue::pg_claim_skip_locked_row
+        PASS [   1.665s] ( 82/108) toolaah-outbox::pg queue::pg_complete_final_rows_unchanged
+        PASS [   1.664s] ( 83/108) toolaah-outbox::pg queue::pg_complete_new_and_claimed_become_done
+        PASS [   1.633s] ( 84/108) toolaah-outbox::pg queue::pg_complete_unknown_is_not_found
+        PASS [   1.872s] ( 85/108) toolaah-outbox::pg queue::pg_claim_skips_states_and_future_rows
+        PASS [   1.765s] ( 86/108) toolaah-outbox::pg queue::pg_fail_dead_when_retry_is_none
+        PASS [   1.690s] ( 87/108) toolaah-outbox::pg queue::pg_fail_final_row_unchanged_retry_not_called
+        PASS [   1.771s] ( 88/108) toolaah-outbox::pg queue::pg_fail_retry_bumps_attempts_and_reschedules
+        PASS [   1.249s] ( 89/108) toolaah-outbox::pg queue::pg_fail_retry_overflow_is_internal_and_row_unchanged
+        PASS [   1.714s] ( 90/108) toolaah-outbox::pg queue::pg_fail_unknown_is_not_found
+        PASS [   1.923s] ( 91/108) toolaah-outbox::pg queue::pg_insert_bad_payload_is_err_and_writes_nothing
+        PASS [   2.839s] ( 92/108) toolaah-outbox::pg queue::pg_fail_lock_timeout_is_busy_and_row_unchanged
+        PASS [   1.954s] ( 93/108) toolaah-outbox::pg queue::pg_insert_commit_is_new_row_due_now_plus_delay
+        PASS [   1.795s] ( 94/108) toolaah-outbox::pg queue::pg_insert_rollback_leaves_no_row
+        PASS [   0.008s] ( 95/108) toolaah-outbox::queue at_fr_11::queue_at_fr_11_a_holding_due
+        PASS [   0.009s] ( 96/108) toolaah-outbox::queue errors::queue_errors_typed_zero_writes
+        PASS [   0.011s] ( 97/108) toolaah-outbox::queue port::queue_implements_port_against_mock
+        PASS [   0.007s] ( 98/108) toolaah-outbox::scheduler scheduler::at_fr_72::at_fr_72_a
+        PASS [   0.009s] ( 99/108) toolaah-outbox::scheduler scheduler::errors::scheduler_errors_typed_zero_writes
+        PASS [   0.009s] (100/108) toolaah-outbox::scheduler scheduler::port::scheduler_due_edges
+        PASS [   0.008s] (101/108) toolaah-outbox::scheduler scheduler::port::scheduler_implements_port_against_mock
+        PASS [   1.913s] (102/108) toolaah-outbox::pg queue::pg_insert_delay_overflow_is_internal
+        PASS [   1.317s] (103/108) toolaah-outbox::pg queue::pg_insert_uncommitted_is_not_claimed
+        PASS [   1.262s] (104/108) toolaah-outbox::pg queue::pg_mark_done_commit_sets_done
+        PASS [   1.221s] (105/108) toolaah-outbox::pg queue::pg_mark_done_rollback_leaves_row
+        PASS [   1.395s] (106/108) toolaah-outbox::pg queue::pg_mark_done_unknown_is_not_found
+        PASS [   1.406s] (107/108) toolaah-outbox::pg queue::pg_next_due_empty_is_none
+        PASS [   1.529s] (108/108) toolaah-outbox::pg queue::pg_next_due_is_earliest_future_new
+────────────
+     Summary [  29.713s] 108 tests run: 108 passed, 0 skipped
+exit: 0
+
+$ cargo nextest list -p toolaah-outbox --features postgres -E binary(pg)
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.22s
+toolaah-outbox::pg e2e::pg_expire_held_on_pg_expires_past_day_end_only
+toolaah-outbox::pg e2e::pg_queue_on_pg_enqueue_claim_complete_and_dead
+toolaah-outbox::pg handoff::pg_allowlist_version_is_highest_ver
+toolaah-outbox::pg handoff::pg_allowlist_version_missing_is_zero
+toolaah-outbox::pg handoff::pg_expire_held_row_becomes_expired
+toolaah-outbox::pg handoff::pg_expire_not_held_is_false
+toolaah-outbox::pg handoff::pg_held_rows_empty
+toolaah-outbox::pg handoff::pg_held_rows_only_held_ascending_exact
+toolaah-outbox::pg handoff::pg_load_allowlist_unsupported_is_internal
+toolaah-outbox::pg handoff::pg_lock_new_locked_elsewhere_is_false
+toolaah-outbox::pg handoff::pg_lock_new_not_new_is_false
+toolaah-outbox::pg handoff::pg_lock_new_true_on_new_row
+toolaah-outbox::pg handoff::pg_number_parties_empty_for_unknown_and_group
+toolaah-outbox::pg handoff::pg_number_parties_number_and_shared_contacts
+toolaah-outbox::pg handoff::pg_read_gate_blocked_by_gate_or_switch_lock_is_err
+toolaah-outbox::pg handoff::pg_read_gate_state_version_and_switches
+toolaah-outbox::pg handoff::pg_read_row_unsupported_is_internal
+toolaah-outbox::pg handoff::pg_set_claimed_writes_state_lease_and_version
+toolaah-outbox::pg handoff::pg_set_dest_class_writes_only_dest_class
+toolaah-outbox::pg handoff::pg_set_held_writes_state_and_held_at_only
+toolaah-outbox::pg handoff::pg_setters_unknown_is_not_found
+toolaah-outbox::pg handoff::pg_share_claim_blocked_is_busy
+toolaah-outbox::pg handoff::pg_share_claim_existing_and_missing_are_ok
+toolaah-outbox::pg handoff::pg_trading_day_end_missing_is_midnight
+toolaah-outbox::pg handoff::pg_trading_day_end_seeded_then_newer_ver
+toolaah-outbox::pg queue::pg_claim_concurrent_sets_are_disjoint_and_complete
+toolaah-outbox::pg queue::pg_claim_empty_leaves_out_unchanged
+toolaah-outbox::pg queue::pg_claim_expired_lease_is_reclaimed_live_is_not
+toolaah-outbox::pg queue::pg_claim_gated_null_version_row_is_skipped_batch_goes_on
+toolaah-outbox::pg queue::pg_claim_lease_overflow_is_internal_and_claims_nothing
+toolaah-outbox::pg queue::pg_claim_maps_every_kind
+toolaah-outbox::pg queue::pg_claim_order_limit_and_lease
+toolaah-outbox::pg queue::pg_claim_skip_locked_row
+toolaah-outbox::pg queue::pg_claim_skips_states_and_future_rows
+toolaah-outbox::pg queue::pg_complete_final_rows_unchanged
+toolaah-outbox::pg queue::pg_complete_new_and_claimed_become_done
+toolaah-outbox::pg queue::pg_complete_unknown_is_not_found
+toolaah-outbox::pg queue::pg_fail_dead_when_retry_is_none
+toolaah-outbox::pg queue::pg_fail_final_row_unchanged_retry_not_called
+toolaah-outbox::pg queue::pg_fail_lock_timeout_is_busy_and_row_unchanged
+toolaah-outbox::pg queue::pg_fail_retry_bumps_attempts_and_reschedules
+toolaah-outbox::pg queue::pg_fail_retry_overflow_is_internal_and_row_unchanged
+toolaah-outbox::pg queue::pg_fail_unknown_is_not_found
+toolaah-outbox::pg queue::pg_insert_bad_payload_is_err_and_writes_nothing
+toolaah-outbox::pg queue::pg_insert_commit_is_new_row_due_now_plus_delay
+toolaah-outbox::pg queue::pg_insert_delay_overflow_is_internal
+toolaah-outbox::pg queue::pg_insert_rollback_leaves_no_row
+toolaah-outbox::pg queue::pg_insert_uncommitted_is_not_claimed
+toolaah-outbox::pg queue::pg_mark_done_commit_sets_done
+toolaah-outbox::pg queue::pg_mark_done_rollback_leaves_row
+toolaah-outbox::pg queue::pg_mark_done_unknown_is_not_found
+toolaah-outbox::pg queue::pg_next_due_empty_is_none
+toolaah-outbox::pg queue::pg_next_due_is_earliest_future_new
+exit: 0
+
+# no-feature run: the pg binary compiles to nothing
+$ env -u TOOLAAH_TEST_DB_URL cargo nextest run -p toolaah-outbox
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.16s
+────────────
+ Nextest run ID 1d92629f-8b28-4559-9390-0767d755dad6 with nextest profile: default
+    Starting 49 tests across 7 binaries
+        PASS [   0.011s] ( 1/49) toolaah-outbox::gate_races matrix::smtp_do_pack_gate_closed_held
+        PASS [   0.011s] ( 2/49) toolaah-outbox::gate_races matrix::gate_read_error_stays_new
+        PASS [   0.011s] ( 3/49) toolaah-outbox::gate_races matrix::quorum_lost_at_begin_nothing_handed
+        PASS [   0.012s] ( 4/49) toolaah-outbox::gate_races matrix::close_vs_handoff
+        PASS [   0.012s] ( 5/49) toolaah-outbox::gate_races at_fr_135::at_fr_135_a
+        PASS [   0.013s] ( 6/49) toolaah-outbox::gate_races matrix::held_on_commit_nothing_handed
+        PASS [   0.016s] ( 7/49) toolaah-outbox::digest at_fr_65::digest_at_fr_65_a
+        PASS [   0.011s] ( 8/49) toolaah-outbox::gate_races matrix::switch_off_mid_fan_out
+        PASS [   0.011s] ( 9/49) toolaah-outbox::gate_races no_bulk::gate_open_no_bulk_release
+        PASS [   0.011s] (10/49) toolaah-outbox::handoff at_fr_133_d::at_fr_133_d
+        PASS [   0.011s] (11/49) toolaah-outbox::handoff decide::cv14_shared_number_all_parties_on
+        PASS [   0.011s] (12/49) toolaah-outbox::handoff decide::allowlist_version_mismatch_reloads
+        PASS [   0.012s] (13/49) toolaah-outbox::handoff decide::dest_class_written_by_handoff
+        PASS [   0.014s] (14/49) toolaah-outbox::handoff decide::do_pack_needs_only_global_gate
+        PASS [   0.015s] (15/49) toolaah-outbox::handoff decide::lease_ms_left_relative_at_most_30s
+        PASS [   0.015s] (16/49) toolaah-outbox::handoff decide::unknown_class_no_handoff
+        PASS [   0.015s] (17/49) toolaah-outbox::handoff decide::gate_closed_wins_over_switch_off
+        PASS [   0.016s] (18/49) toolaah-outbox::handoff decide::held_gated_no_auto_send_on_open
+        PASS [   0.039s] (19/49) toolaah-outbox::gate_races matrix::party_dm_reply_gated
+        PASS [   0.010s] (20/49) toolaah-outbox::handoff errors::held_on_commit_hands_nothing
+        PASS [   0.015s] (21/49) toolaah-outbox::handoff errors::gate_read_error_leaves_row_new
+        PASS [   0.041s] (22/49) toolaah-outbox::gate_races g16::g16_skew_slow_poll_no_send_past_lease
+        PASS [   0.043s] (23/49) toolaah-outbox::digest port::digest_implements_port_against_mock
+        PASS [   0.045s] (24/49) toolaah-outbox::gate_races at_fr_135::at_fr_135_b
+        PASS [   0.045s] (25/49) toolaah-outbox::gate_races matrix::restart_after_close_no_local_replay
+        PASS [   0.046s] (26/49) toolaah-outbox::digest errors::digest_errors_typed_zero_writes
+        PASS [   0.048s] (27/49) toolaah-outbox::gate_races c_v14::c_v14_shared_number_one_party_off_held
+        PASS [   0.049s] (28/49) toolaah-outbox::gate_races matrix::lease_expiry_rechecks_new_gate_version
+        PASS [   0.016s] (29/49) toolaah-outbox::handoff decide::lks_and_internal_no_gate_read
+        PASS [   0.012s] (30/49) toolaah-outbox::handoff lock_order::checker_rules
+        PASS [   0.014s] (31/49) toolaah-outbox::handoff expiry::expire_held_at_trading_day_end
+        PASS [   0.020s] (32/49) toolaah-outbox::handoff expiry::expire_reads_trading_day_end_each_run
+        PASS [   0.013s] (33/49) toolaah-outbox::handoff lock_order::n1_outbox_then_claim_lint_fails
+        PASS [   0.019s] (34/49) toolaah-outbox::handoff expiry::malformed_trading_day_end_expires_nothing
+        PASS [   0.014s] (35/49) toolaah-outbox::handoff lock_order::n1_msg_claim_before_outbox
+        PASS [   0.022s] (36/49) toolaah-outbox::handoff gated_row::scanner_normalises_crlf
+        PASS [   0.013s] (37/49) toolaah-outbox::queue errors::queue_errors_typed_zero_writes
+        PASS [   0.021s] (38/49) toolaah-outbox::handoff lock_order::f8_matches_lock_order_txt
+        PASS [   0.016s] (39/49) toolaah-outbox::queue at_fr_11::queue_at_fr_11_a_holding_due
+        PASS [   0.012s] (40/49) toolaah-outbox::scheduler scheduler::errors::scheduler_errors_typed_zero_writes
+        PASS [   0.013s] (41/49) toolaah-outbox::scheduler scheduler::at_fr_72::at_fr_72_a
+        PASS [   0.028s] (42/49) toolaah-outbox::handoff errors::quorum_lost_at_begin_hands_nothing
+        PASS [   0.016s] (43/49) toolaah-outbox::queue port::queue_implements_port_against_mock
+        PASS [   0.007s] (44/49) toolaah-outbox::scheduler scheduler::port::scheduler_implements_port_against_mock
+        PASS [   0.020s] (45/49) toolaah-outbox::handoff lock_order::n2_party_before_trade_lint_fails
+        PASS [   0.008s] (46/49) toolaah-outbox::scheduler scheduler::port::scheduler_due_edges
+        PASS [   0.155s] (47/49) toolaah-outbox::gate_races g17::g17_cas_one_winner_at_trading_day_end
+        PASS [   0.247s] (48/49) toolaah-outbox::handoff lock_order::lock_order_lint_real_tree_passes
+        PASS [   1.700s] (49/49) toolaah-outbox::handoff gated_row::gated_row_trybuild_no_mint_outside_m21
+────────────
+     Summary [   1.740s] 49 tests run: 49 passed, 0 skipped
+exit: 0
+
+$ cargo clippy -p toolaah-outbox -- -D warnings
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.18s
+exit: 0
+
+$ cargo clippy -p toolaah-outbox --features postgres -- -D warnings
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.18s
+exit: 0
+
+$ cargo clippy -p toolaah-outbox --features postgres --all-targets -- -D warnings
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.19s
+exit: 0
+
+$ grep -rn 'format!' crates/toolaah-outbox/src/pg/
+exit: 1 (1 = no match)
+
+$ git diff --name-only origin/main...HEAD
+crates/toolaah-outbox/src/pg/error.rs
+crates/toolaah-outbox/src/pg/handoff.rs
+crates/toolaah-outbox/src/pg/mod.rs
+crates/toolaah-outbox/src/pg/queue.rs
+crates/toolaah-outbox/tests/pg/e2e.rs
+crates/toolaah-outbox/tests/pg/handoff.rs
+crates/toolaah-outbox/tests/pg/main.rs
+crates/toolaah-outbox/tests/pg/queue.rs
+evidence/U2.00j/defects.md
+evidence/U2.00j/linux.log
+evidence/U2.00j/red.log
+exit: 0
+
+$ python3 build-start/check_owned_paths.py
+issues=176 per_wave={0: 12, 1: 111, 2: 24, 3: 29} globs=598 crates=30 seeds=22 declared_handovers=5
+PASS
+exit: 0
+

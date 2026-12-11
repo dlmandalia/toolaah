@@ -1,0 +1,137 @@
+date: 2026-12-04T07:14:28Z
+os: Microsoft Windows NT 10.0.26300.0 / Microsoft Windows 11 Home Single Language
+shell: Windows PowerShell 5.1.26100.10068
+
+PS> Set-Location C:\toolaah-wt\131-u2-07-m25-wire
+PS> git rev-parse --short HEAD
+fatal: not a git repository: (NULL)
+checkout: 586ac2f (factory/131-u2-07-m25-wire; read from WSL git: the worktree's .git file points at a WSL path Windows git cannot open)
+PS> where.exe cargo
+where.exe : INFO: Could not find files for the given pattern(s).
+At line:1 char:439
++ ... rse --short HEAD; "PS> where.exe cargo"; where.exe cargo 2>&1 | Out-S ...
++                                              ~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (INFO: Could not...ven pattern(s).:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+exit=1
+
+WINDOWS-GAP: no Rust toolchain on the Windows host; the issue commands run in WSL2 from PowerShell (WSL2 counts as the Windows host; as in evidence/U2.01/windows.log). The rust (windows-latest) CI leg runs on the PR.
+
+PS> wsl -- bash -l /mnt/c/toolaah-wt/u207-win.sh   # cargo check --workspace; cargo nextest run -p toolaah-core-bin -E all()
+$ cargo check --workspace
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+warning: unused dependency `tokio`
+  --> crates/toolaah-alloc/Cargo.toml:12:1
+   |
+12 | tokio = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `tokio`
+warning: `toolaah-alloc` (manifest) generated 1 warning
+warning: unused dependency `arrayvec`
+  --> crates/toolaah-excess/Cargo.toml:11:1
+   |
+11 | arrayvec = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `arrayvec`
+warning: `toolaah-excess` (manifest) generated 1 warning
+warning: unused dependency `tokio`
+  --> crates/toolaah-idem/Cargo.toml:12:1
+   |
+12 | tokio = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `tokio`
+warning: `toolaah-idem` (manifest) generated 1 warning
+warning: unused dependency `arrayvec`
+  --> crates/toolaah-pricing/Cargo.toml:10:1
+   |
+10 | arrayvec = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `arrayvec`
+warning: `toolaah-pricing` (manifest) generated 1 warning
+warning: unused dependency `bumpalo`
+  --> crates/toolaah-trade/Cargo.toml:11:1
+   |
+11 | bumpalo = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `bumpalo`
+warning: `toolaah-trade` (manifest) generated 1 warning
+warning: unused dependency `arrayvec`
+  --> crates/toolaah-wa-parse/Cargo.toml:10:1
+   |
+10 | arrayvec = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `arrayvec`
+warning: unused dependency `bumpalo`
+  --> crates/toolaah-wa-parse/Cargo.toml:11:1
+   |
+11 | bumpalo = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `bumpalo`
+warning: `toolaah-wa-parse` (manifest) generated 2 warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2m 24s
+exit=0
+
+$ cargo nextest run -p toolaah-core-bin -E 'all()'
+warning: unused workspace dependency `toolaah-notes`
+  --> Cargo.toml:60:1
+   |
+60 | toolaah-notes = { path = "crates/toolaah-notes" }
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `toolaah-notes`
+warning: workspace (manifest) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 26s
+────────────
+ Nextest run ID 6eef8100-dbe3-4550-baca-8ce3c7af80fa with nextest profile: default
+    Starting 23 tests across 5 binaries (6 tests skipped)
+        PASS [   0.082s] ( 1/23) toolaah-core-bin scaffold::build_rs_discovers_unit_dirs
+        PASS [   0.090s] ( 2/23) toolaah-core-bin scaffold::criterion_dhat_in_lock
+        PASS [   0.095s] ( 3/23) toolaah-core-bin scaffold::at_nfr_4_a
+        PASS [   0.120s] ( 4/23) toolaah-core-bin::shutdown release_own_sql_fence
+        PASS [   0.060s] ( 5/23) toolaah-core-bin::startup pg_mon_reads_fence_and_l0
+        PASS [   0.065s] ( 6/23) toolaah-core-bin::startup port_slots_cover_module_ports
+        PASS [   0.164s] ( 7/23) toolaah-core-bin::startup at_nfr_19_a
+        PASS [   0.176s] ( 8/23) toolaah-core-bin::startup exit_code_db_down_after_30s
+        PASS [   0.188s] ( 9/23) toolaah-core-bin::startup core_bin_main_di_lib_thin_main_smoke
+        PASS [   0.112s] (10/23) toolaah-core-bin::startup fence_blocks_ready
+        PASS [   0.198s] (11/23) toolaah-core-bin::startup exit_code_ingest_seam
+        PASS [   0.200s] (12/23) toolaah-core-bin::startup exit_code_config_missing
+        PASS [   0.200s] (13/23) toolaah-core-bin::shutdown shutdown_order
+        PASS [   0.082s] (14/23) toolaah-core-bin::startup prod_rejects_unset_or_mock_ports
+        PASS [   0.206s] (15/23) toolaah-core-bin::startup at_nfr_8_a
+        PASS [   0.063s] (16/23) toolaah-core-bin::startup startup_ack_l0_recorded
+        PASS [   0.089s] (17/23) toolaah-core-bin::wire_admin wire_admin_sets_settings_from_deps
+        PASS [   0.257s] (18/23) toolaah-core-bin::shutdown shutdown_caps
+        PASS [   0.264s] (19/23) toolaah-core-bin scaffold::a17_slot_stubs_exist
+        PASS [   0.113s] (20/23) toolaah-core-bin::wire_admin wire_admin_settings
+        PASS [   1.028s] (21/23) toolaah-core-bin scaffold::every_w1_unit_dir_has_mod_rs_stub
+        PASS [   1.639s] (22/23) toolaah-core-bin scaffold::workspace_cargo_check_green_on_stubs
+        PASS [   2.602s] (23/23) toolaah-core-bin scaffold::at_nfr_5_a
+────────────
+     Summary [   2.603s] 23 tests run: 23 passed, 6 skipped
+exit=0
+exit=0

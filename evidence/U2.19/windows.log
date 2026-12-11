@@ -1,0 +1,395 @@
+date: 2026-12-04T03:36:37Z
+os: Microsoft Windows NT 10.0.26300.0 / Microsoft Windows 11 Home Single Language (Windows PowerShell 5.1.26100.10068); no Windows-native cargo on this host, so cargo runs in WSL2 launched from the Windows host (powershell.exe -> wsl.exe -d Ubuntu, 6.6.87.2-microsoft-standard-WSL2)
+checkout: 1b4a68d (factory/143-u2-19-m34-model)
+cargo: cargo 1.100.0 (3acc79c0c 2026-11-05); cargo-nextest: cargo-nextest 0.9.152 (26ebeda79 2026-11-13)
+cpus: 16; CARGO_TARGET_DIR=$HOME/.toolaah-factory/tmp/143-target (ext4, off the 9p checkout)
+
+$ cargo nextest run --manifest-path ops/model-check/Cargo.toml
+    Finished `test` profile [optimized + debuginfo] target(s) in 0.22s
+────────────
+ Nextest run ID f734cbbe-7c35-4ef3-a29c-5870bd6800e7 with nextest profile: default
+    Starting 10 tests across 6 binaries
+        PASS [   0.013s] ( 1/10) toolaah-model-check::at_nfr_25_a at_nfr_25_a
+        PASS [   0.018s] ( 2/10) toolaah-model-check::at_nfr_25_a at_nfr_25_a_broken_counterexample
+        PASS [   0.025s] ( 3/10) toolaah-model-check::at_nfr_16_a at_nfr_16_a_broken_counterexample
+        PASS [   0.027s] ( 4/10) toolaah-model-check::at_nfr_8_a at_nfr_8_a_broken_vps_counterexample
+        PASS [   0.263s] ( 5/10) toolaah-model-check::smoke model_check_stateright_parameterised_by__smoke
+        PASS [   0.595s] ( 6/10) toolaah-model-check::at_nfr_16_a at_nfr_16_a
+        PASS [   0.693s] ( 7/10) toolaah-model-check::at_nfr_8_a at_nfr_8_a_async_rpo_visible
+        PASS [   2.148s] ( 8/10) toolaah-model-check::at_nfr_8_a at_nfr_8_a_vps_holds
+        PASS [  19.749s] ( 9/10) toolaah-model-check::at_nfr_8_a at_nfr_8_a_any2_holds
+        PASS [  34.202s] (10/10) toolaah-model-check::at_nfr_8_a at_nfr_8_a_any1_holds
+────────────
+     Summary [  34.202s] 10 tests run: 10 passed, 0 skipped
+exit=0
+
+$ cargo test --manifest-path ops/model-check/Cargo.toml --locked
+    Finished `test` profile [optimized + debuginfo] target(s) in 0.13s
+     Running unittests src/lib.rs (/home/dipen/.toolaah-factory/tmp/143-target/debug/build/toolaah-model-check/8eb4989d8f5de097/out/toolaah_model_check-8eb4989d8f5de097)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (/home/dipen/.toolaah-factory/tmp/143-target/debug/build/toolaah-model-check/b3ff98c8212ad2f7/out/toolaah_model_check-b3ff98c8212ad2f7)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/at_nfr_16_a.rs (/home/dipen/.toolaah-factory/tmp/143-target/debug/build/toolaah-model-check/631ed1bf335ee2df/out/at_nfr_16_a-631ed1bf335ee2df)
+
+running 2 tests
+test at_nfr_16_a_broken_counterexample ... ok
+test at_nfr_16_a ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+
+     Running tests/at_nfr_25_a.rs (/home/dipen/.toolaah-factory/tmp/143-target/debug/build/toolaah-model-check/b9d7533c8a2866c8/out/at_nfr_25_a-b9d7533c8a2866c8)
+
+running 2 tests
+test at_nfr_25_a ... ok
+test at_nfr_25_a_broken_counterexample ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/at_nfr_8_a.rs (/home/dipen/.toolaah-factory/tmp/143-target/debug/build/toolaah-model-check/00aad4261e8beb56/out/at_nfr_8_a-00aad4261e8beb56)
+
+running 5 tests
+test at_nfr_8_a_broken_vps_counterexample ... ok
+test at_nfr_8_a_async_rpo_visible ... ok
+test at_nfr_8_a_vps_holds ... ok
+test at_nfr_8_a_any2_holds ... ok
+test at_nfr_8_a_any1_holds ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 33.42s
+
+     Running tests/smoke.rs (/home/dipen/.toolaah-factory/tmp/143-target/debug/build/toolaah-model-check/94ba5d029d1015ef/out/smoke-94ba5d029d1015ef)
+
+running 1 test
+test model_check_stateright_parameterised_by__smoke ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+   Doc-tests toolaah_model_check
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+exit=0
+
+$ cargo build --release --manifest-path ops/model-check/Cargo.toml --locked
+    Finished `release` profile [optimized] target(s) in 0.15s
+exit=0
+
+# Full correct run (all models, all sync modes); /usr/bin/time -v gives wall time and peak RSS.
+$ /usr/bin/time -v cargo run -q --release --manifest-path ops/model-check/Cargo.toml --locked -- all
+== replication sync_mode=vps (standbys=1, required=1) txns=3 crashes=1 : PASS (unique states 665300, max depth 28)
+  always    rpo_zero: no acked txn missing from the node taking writes: holds
+  always    never_degrade: every ack has the required standby flushes: holds
+  always    late_commit: a COMMIT after 3006 HELD never marks DONE or acks the outbox: holds
+  always    gates: BEGIN and /readyz 200 only in streaming or recovered: holds
+  sometimes witness: BEGIN refused with 3001 QUORUM_LOST: reachable
+  sometimes witness: in-flight COMMIT held with 3006 HELD: reachable
+  sometimes witness: late COMMIT return after HELD: reachable
+  sometimes witness: write accepted after outage recovery: reachable
+  sometimes witness: fence+promote after an acked txn: reachable
+  sometimes witness: unclean restart resumes writes: reachable
+  sometimes witness: unclean restart promotes the standby: reachable
+  sometimes acked_txn_lost: promoted node misses an acked txn (RPO > 0): not reachable
+  RPO=0 holds under vps: no acked txn lost
+== replication sync_mode=any1 (standbys=2, required=1) txns=3 crashes=1 : PASS (unique states 12529256, max depth 40)
+  always    rpo_zero: no acked txn missing from the node taking writes: holds
+  always    never_degrade: every ack has the required standby flushes: holds
+  always    late_commit: a COMMIT after 3006 HELD never marks DONE or acks the outbox: holds
+  always    gates: BEGIN and /readyz 200 only in streaming or recovered: holds
+  sometimes witness: BEGIN refused with 3001 QUORUM_LOST: reachable
+  sometimes witness: in-flight COMMIT held with 3006 HELD: reachable
+  sometimes witness: late COMMIT return after HELD: reachable
+  sometimes witness: write accepted after outage recovery: reachable
+  sometimes witness: fence+promote after an acked txn: reachable
+  sometimes witness: unclean restart resumes writes: reachable
+  sometimes witness: unclean restart promotes the standby: reachable
+  sometimes acked_txn_lost: promoted node misses an acked txn (RPO > 0): not reachable
+  RPO=0 holds under any1: no acked txn lost
+== replication sync_mode=any2 (standbys=2, required=2) txns=3 crashes=1 : PASS (unique states 6096568, max depth 36)
+  always    rpo_zero: no acked txn missing from the node taking writes: holds
+  always    never_degrade: every ack has the required standby flushes: holds
+  always    late_commit: a COMMIT after 3006 HELD never marks DONE or acks the outbox: holds
+  always    gates: BEGIN and /readyz 200 only in streaming or recovered: holds
+  sometimes witness: BEGIN refused with 3001 QUORUM_LOST: reachable
+  sometimes witness: in-flight COMMIT held with 3006 HELD: reachable
+  sometimes witness: late COMMIT return after HELD: reachable
+  sometimes witness: write accepted after outage recovery: reachable
+  sometimes witness: fence+promote after an acked txn: reachable
+  sometimes witness: unclean restart resumes writes: reachable
+  sometimes witness: unclean restart promotes the standby: reachable
+  sometimes acked_txn_lost: promoted node misses an acked txn (RPO > 0): not reachable
+  RPO=0 holds under any2: no acked txn lost
+== replication sync_mode=async (standbys=1, required=0) txns=3 crashes=1 : PASS (unique states 199460, max depth 24)
+  always    late_commit: a COMMIT after 3006 HELD never marks DONE or acks the outbox: holds
+  always    gates: BEGIN and /readyz 200 only in streaming or recovered: holds
+  sometimes acked_txn_lost: promoted node misses an acked txn (RPO > 0): reachable, example:
+     1. CaughtUp(0)
+     2. ProbeReadyz
+     3. ConfirmStreaming
+     4. Begin(1)
+     5. Begin(0)
+     6. ClientDeadline(0)
+     7. LateCommitReturn(0)
+     8. ClientDeadline(1)
+     9. LateCommitReturn(1)
+    10. Begin(2)
+    11. Ack(2)
+    12. Ship(0)
+    13. Ship(0)
+    14. LosePrimarySite
+    15. FencePromote(0)
+    final state: State { primary: Lost, wal: [1, 0, 2], standbys: [Standby { link: Streaming, wal: [1, 0] }], outage: Streaming, txns: [Txn { phase: LateReturned, began_in: Some(Streaming), done: false, outbox_acked: false }, Txn { phase: LateReturned, began_in: Some(Streaming), done: false, outbox_acked: false }, Txn { phase: Acked, began_in: Some(Streaming), done: true, outbox_acked: true }], crashes: 0, promoted: Some((0, false)), readyz: Some((Unknown, 503)), degraded: false }
+  sometimes witness: BEGIN refused with 3001 QUORUM_LOST: reachable
+  sometimes witness: in-flight COMMIT held with 3006 HELD: reachable
+  sometimes witness: late COMMIT return after HELD: reachable
+  sometimes witness: fence+promote after an acked txn: reachable
+  sometimes witness: unclean restart resumes writes: reachable
+  sometimes witness: unclean restart promotes the standby: reachable
+  sometimes witness: write accepted after outage recovery: not reachable
+  RPO > 0 reachable under async: an acked txn is lost on promote
+== race workers=2 ticks=28 (tick=5000ms deadline=12 lease=12 sweep=2 max_attempts=3) : PASS (unique states 69158, max depth 39)
+  always    single_winner: at most one attempt commits per key: holds
+  always    superseded_never_commits: only the current attempt_id ever commits: holds
+  sometimes witness: a take-over attempt commits: reachable
+  sometimes witness: A27 release, then take-over commits: reachable
+  sometimes witness: panic, lease expiry, take-over: reachable
+  sometimes witness: superseded attempt is fenced and rolls back: reachable
+  sometimes witness: sweeper marks the key FAILED after max attempts: reachable
+== dupkey msgs=2 (same dup_key, distinct msg_id) : PASS (unique states 14, max depth 6)
+  always    at_most_one_trade: at most one trade row per dup_key: holds
+  always    held_writes_nothing: a held message wrote no trade: holds
+  sometimes witness: one trade written, the other message held and asked: reachable
+summary: 6 run(s), 0 failed
+	Command being timed: "cargo run -q --release --manifest-path ops/model-check/Cargo.toml --locked -- all"
+	User time (seconds): 254.90
+	System time (seconds): 92.43
+	Percent of CPU this job got: 822%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:42.22
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 1731172
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 713277
+	Voluntary context switches: 3604987
+	Involuntary context switches: 486818
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 16
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
+exit=0
+
+$ cargo run -q --release --manifest-path ops/model-check/Cargo.toml --locked -- replication --sync-mode vps
+== replication sync_mode=vps (standbys=1, required=1) txns=3 crashes=1 : PASS (unique states 665300, max depth 29)
+  always    rpo_zero: no acked txn missing from the node taking writes: holds
+  always    never_degrade: every ack has the required standby flushes: holds
+  always    late_commit: a COMMIT after 3006 HELD never marks DONE or acks the outbox: holds
+  always    gates: BEGIN and /readyz 200 only in streaming or recovered: holds
+  sometimes witness: BEGIN refused with 3001 QUORUM_LOST: reachable
+  sometimes witness: in-flight COMMIT held with 3006 HELD: reachable
+  sometimes witness: late COMMIT return after HELD: reachable
+  sometimes witness: write accepted after outage recovery: reachable
+  sometimes witness: fence+promote after an acked txn: reachable
+  sometimes witness: unclean restart resumes writes: reachable
+  sometimes witness: unclean restart promotes the standby: reachable
+  sometimes acked_txn_lost: promoted node misses an acked txn (RPO > 0): not reachable
+  RPO=0 holds under vps: no acked txn lost
+summary: 1 run(s), 0 failed
+exit=0
+
+$ cargo run -q --release --manifest-path ops/model-check/Cargo.toml --locked -- replication --sync-mode any1
+== replication sync_mode=any1 (standbys=2, required=1) txns=3 crashes=1 : PASS (unique states 12529256, max depth 37)
+  always    rpo_zero: no acked txn missing from the node taking writes: holds
+  always    never_degrade: every ack has the required standby flushes: holds
+  always    late_commit: a COMMIT after 3006 HELD never marks DONE or acks the outbox: holds
+  always    gates: BEGIN and /readyz 200 only in streaming or recovered: holds
+  sometimes witness: BEGIN refused with 3001 QUORUM_LOST: reachable
+  sometimes witness: in-flight COMMIT held with 3006 HELD: reachable
+  sometimes witness: late COMMIT return after HELD: reachable
+  sometimes witness: write accepted after outage recovery: reachable
+  sometimes witness: fence+promote after an acked txn: reachable
+  sometimes witness: unclean restart resumes writes: reachable
+  sometimes witness: unclean restart promotes the standby: reachable
+  sometimes acked_txn_lost: promoted node misses an acked txn (RPO > 0): not reachable
+  RPO=0 holds under any1: no acked txn lost
+summary: 1 run(s), 0 failed
+exit=0
+
+$ cargo run -q --release --manifest-path ops/model-check/Cargo.toml --locked -- replication --sync-mode any2
+== replication sync_mode=any2 (standbys=2, required=2) txns=3 crashes=1 : PASS (unique states 6096568, max depth 37)
+  always    rpo_zero: no acked txn missing from the node taking writes: holds
+  always    never_degrade: every ack has the required standby flushes: holds
+  always    late_commit: a COMMIT after 3006 HELD never marks DONE or acks the outbox: holds
+  always    gates: BEGIN and /readyz 200 only in streaming or recovered: holds
+  sometimes witness: BEGIN refused with 3001 QUORUM_LOST: reachable
+  sometimes witness: in-flight COMMIT held with 3006 HELD: reachable
+  sometimes witness: late COMMIT return after HELD: reachable
+  sometimes witness: write accepted after outage recovery: reachable
+  sometimes witness: fence+promote after an acked txn: reachable
+  sometimes witness: unclean restart resumes writes: reachable
+  sometimes witness: unclean restart promotes the standby: reachable
+  sometimes acked_txn_lost: promoted node misses an acked txn (RPO > 0): not reachable
+  RPO=0 holds under any2: no acked txn lost
+summary: 1 run(s), 0 failed
+exit=0
+
+$ cargo run -q --release --manifest-path ops/model-check/Cargo.toml --locked -- replication --sync-mode async
+== replication sync_mode=async (standbys=1, required=0) txns=3 crashes=1 : PASS (unique states 199460, max depth 23)
+  always    late_commit: a COMMIT after 3006 HELD never marks DONE or acks the outbox: holds
+  always    gates: BEGIN and /readyz 200 only in streaming or recovered: holds
+  sometimes acked_txn_lost: promoted node misses an acked txn (RPO > 0): reachable, example:
+     1. ProbeReadyz
+     2. ConfirmStreaming
+     3. Begin(1)
+     4. Begin(0)
+     5. ClientDeadline(0)
+     6. LateCommitReturn(0)
+     7. ClientDeadline(1)
+     8. LateCommitReturn(1)
+     9. Begin(2)
+    10. Ack(2)
+    11. Ship(0)
+    12. LinkFlap(0)
+    13. LosePrimarySite
+    14. FencePromote(0)
+    final state: State { primary: Lost, wal: [1, 0, 2], standbys: [Standby { link: Flap, wal: [1] }], outage: Streaming, txns: [Txn { phase: LateReturned, began_in: Some(Streaming), done: false, outbox_acked: false }, Txn { phase: LateReturned, began_in: Some(Streaming), done: false, outbox_acked: false }, Txn { phase: Acked, began_in: Some(Streaming), done: true, outbox_acked: true }], crashes: 0, promoted: Some((0, false)), readyz: Some((Unknown, 503)), degraded: false }
+  sometimes witness: BEGIN refused with 3001 QUORUM_LOST: reachable
+  sometimes witness: in-flight COMMIT held with 3006 HELD: reachable
+  sometimes witness: late COMMIT return after HELD: reachable
+  sometimes witness: fence+promote after an acked txn: reachable
+  sometimes witness: unclean restart resumes writes: reachable
+  sometimes witness: unclean restart promotes the standby: reachable
+  sometimes witness: write accepted after outage recovery: not reachable
+  RPO > 0 reachable under async: an acked txn is lost on promote
+summary: 1 run(s), 0 failed
+exit=0
+
+$ cargo run -q --release --manifest-path ops/model-check/Cargo.toml --locked -- race
+== race workers=2 ticks=28 (tick=5000ms deadline=12 lease=12 sweep=2 max_attempts=3) : PASS (unique states 69158, max depth 39)
+  always    single_winner: at most one attempt commits per key: holds
+  always    superseded_never_commits: only the current attempt_id ever commits: holds
+  sometimes witness: a take-over attempt commits: reachable
+  sometimes witness: A27 release, then take-over commits: reachable
+  sometimes witness: panic, lease expiry, take-over: reachable
+  sometimes witness: superseded attempt is fenced and rolls back: reachable
+  sometimes witness: sweeper marks the key FAILED after max attempts: reachable
+summary: 1 run(s), 0 failed
+exit=0
+
+$ cargo run -q --release --manifest-path ops/model-check/Cargo.toml --locked -- dupkey
+== dupkey msgs=2 (same dup_key, distinct msg_id) : PASS (unique states 14, max depth 6)
+  always    at_most_one_trade: at most one trade row per dup_key: holds
+  always    held_writes_nothing: a held message wrote no trade: holds
+  sometimes witness: one trade written, the other message held and asked: reachable
+summary: 1 run(s), 0 failed
+exit=0
+
+# Broken variants: each must exit non-zero and print a counterexample.
+$ cargo run -q --release --manifest-path ops/model-check/Cargo.toml --locked -- replication --sync-mode vps --broken
+== replication sync_mode=vps (standbys=1, required=1) txns=3 crashes=1 BROKEN(degrade-to-async) : FAIL (unique states 4996, max depth 7)
+  rpo_zero: no acked txn missing from the node taking writes: not decided (run stopped at the first counterexample)
+  late_commit: a COMMIT after 3006 HELD never marks DONE or acks the outbox: not decided (run stopped at the first counterexample)
+  acked_txn_lost: promoted node misses an acked txn (RPO > 0): not decided (run stopped at the first counterexample)
+  witness: late COMMIT return after HELD: not decided (run stopped at the first counterexample)
+  witness: write accepted after outage recovery: not decided (run stopped at the first counterexample)
+  witness: fence+promote after an acked txn: not decided (run stopped at the first counterexample)
+  witness: unclean restart promotes the standby: not decided (run stopped at the first counterexample)
+  sometimes witness: BEGIN refused with 3001 QUORUM_LOST: reachable
+  sometimes witness: in-flight COMMIT held with 3006 HELD: reachable
+  sometimes witness: unclean restart resumes writes: reachable
+  always    never_degrade: every ack has the required standby flushes: VIOLATED, counterexample:
+     1. Begin(2)
+     2. CaughtUp(0)
+     3. ConfirmStreaming
+     4. Begin(1)
+     5. StandbyDown(0)
+     6. Ack(1)
+    final state: State { primary: Up, wal: [1], standbys: [Standby { link: Down, wal: [] }], outage: Down, txns: [Txn { phase: Idle, began_in: None, done: false, outbox_acked: false }, Txn { phase: Acked, began_in: Some(Streaming), done: true, outbox_acked: true }, Txn { phase: Refused, began_in: None, done: false, outbox_acked: false }], crashes: 0, promoted: None, readyz: None, degraded: true }
+  always    gates: BEGIN and /readyz 200 only in streaming or recovered: VIOLATED, counterexample:
+     1. Begin(2)
+     2. CaughtUp(0)
+     3. ConfirmStreaming
+     4. Begin(1)
+     5. StandbyDown(0)
+     6. Begin(0)
+    final state: State { primary: Up, wal: [1, 0], standbys: [Standby { link: Down, wal: [] }], outage: Down, txns: [Txn { phase: Committing, began_in: Some(Down), done: false, outbox_acked: false }, Txn { phase: Committing, began_in: Some(Streaming), done: false, outbox_acked: false }, Txn { phase: Refused, began_in: None, done: false, outbox_acked: false }], crashes: 0, promoted: None, readyz: None, degraded: true }
+summary: 1 run(s), 1 failed
+exit=1
+
+$ cargo run -q --release --manifest-path ops/model-check/Cargo.toml --locked -- race --broken
+== race workers=2 ticks=28 (tick=5000ms deadline=12 lease=12 sweep=2 max_attempts=3) BROKEN(no-attempt-id-fence) : FAIL (unique states 5523, max depth 20)
+  witness: superseded attempt is fenced and rolls back: not decided (run stopped at the first counterexample)
+  sometimes witness: a take-over attempt commits: reachable
+  sometimes witness: A27 release, then take-over commits: reachable
+  sometimes witness: panic, lease expiry, take-over: reachable
+  sometimes witness: sweeper marks the key FAILED after max attempts: reachable
+  always    single_winner: at most one attempt commits per key: VIOLATED, counterexample:
+     1. Claim(0)
+     2. Tick
+     3. Tick
+     4. Tick
+     5. Tick
+     6. Tick
+     7. Tick
+     8. Tick
+     9. Tick
+    10. Tick
+    11. Tick
+    12. Tick
+    13. CommitStart(0)
+    14. Tick
+    15. TakeOver(1)
+    16. CommitStart(1)
+    17. CommitEnd(1)
+    18. CommitEnd(0)
+    final state: State { now: 12, claim: Some(Claim { attempt_id: 2, lease_until: 24, state: Done, requeued: false }), workers: [Out, Out], committed: [2, 1], released: false, panicked: false, fenced_out: false }
+  always    superseded_never_commits: only the current attempt_id ever commits: VIOLATED, counterexample:
+     1. Claim(1)
+     2. Tick
+     3. Tick
+     4. Tick
+     5. Tick
+     6. Tick
+     7. Tick
+     8. Tick
+     9. Tick
+    10. Tick
+    11. Tick
+    12. Tick
+    13. CommitStart(1)
+    14. Tick
+    15. TakeOver(0)
+    16. Panic(0)
+    17. Restart(0)
+    18. CommitEnd(1)
+    final state: State { now: 12, claim: Some(Claim { attempt_id: 2, lease_until: 24, state: Done, requeued: false }), workers: [Idle, Out], committed: [1], released: false, panicked: true, fenced_out: false }
+summary: 1 run(s), 1 failed
+exit=1
+
+$ cargo run -q --release --manifest-path ops/model-check/Cargo.toml --locked -- dupkey --broken
+== dupkey msgs=2 (same dup_key, distinct msg_id) BROKEN(no-unique-dup-key-guard) : FAIL (unique states 16, max depth 6)
+  held_writes_nothing: a held message wrote no trade: not decided (run stopped at the first counterexample)
+  sometimes witness: one trade written, the other message held and asked: reachable
+  always    at_most_one_trade: at most one trade row per dup_key: VIOLATED, counterexample:
+     1. Check(0)
+     2. Check(1)
+     3. Insert(1)
+     4. Insert(0)
+    final state: State { msgs: [Msg { msg_id: 100, key: DupKey { party: 7, qty: 10, prem: 3, day: 1 }, phase: Written }, Msg { msg_id: 101, key: DupKey { party: 7, qty: 10, prem: 3, day: 1 }, phase: Written }], trades: [Trade { msg_id: 101, key: DupKey { party: 7, qty: 10, prem: 3, day: 1 } }, Trade { msg_id: 100, key: DupKey { party: 7, qty: 10, prem: 3, day: 1 } }] }
+summary: 1 run(s), 1 failed
+exit=1
+

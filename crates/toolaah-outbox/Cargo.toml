@@ -5,11 +5,36 @@ edition.workspace = true
 publish = false
 
 [dependencies]
+sqlx = { workspace = true, optional = true }
+async-trait = { workspace = true }
+serde_json = { workspace = true }
+toolaah-clock = { workspace = true }
 toolaah-ports = { workspace = true }
 toolaah-types = { workspace = true }
 tokio = { workspace = true }
 
 [dev-dependencies]
+trybuild = { workspace = true }
 toolaah-ports = { workspace = true, features = ["mock"] }
-async-trait = { workspace = true }
 mockall = { workspace = true }
+
+[features]
+default = []
+postgres = ["dep:sqlx"]
+# Test-only opt-in for the PostgreSQL targets below; `postgres` from another crate never builds them.
+pg-tests = ["postgres"]
+
+[[test]]
+name = "raw_sql_constraints"
+path = "tests/raw_sql_constraints/main.rs"
+required-features = ["pg-tests"]
+
+[[test]]
+name = "raw_sql_query_escalate"
+path = "tests/raw_sql_query_escalate/main.rs"
+required-features = ["pg-tests"]
+
+[[test]]
+name = "pg"
+path = "tests/pg/main.rs"
+required-features = ["pg-tests"]

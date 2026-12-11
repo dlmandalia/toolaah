@@ -1,0 +1,19 @@
+# U4.01a test compose fixture for ops/package/tests/test.sh. test.sh fills @PROJECT@
+# (toolaah-pkgtest-<random>-<case>), @HTTP_PORT@ and @DB_PORT@ (free host ports) per run.
+# postgres:16 only (already local, no pull), sleeping instead of running Postgres:
+# no environment, no env_file, one named data volume.
+name: @PROJECT@
+
+services:
+  toolaah-postgres:
+    image: postgres:16
+    entrypoint: ["sleep", "infinity"]
+    profiles: [primary]
+    ports:
+      - "127.0.0.1:@HTTP_PORT@:8080"
+      - "127.0.0.1:@DB_PORT@:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+volumes:
+  pgdata:

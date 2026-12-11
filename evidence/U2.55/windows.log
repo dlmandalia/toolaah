@@ -1,0 +1,56 @@
+# U2.55 Windows host: native Node on Windows for the UI suite; cargo through wsl.exe (no native Windows Rust toolchain; WSL2 counts as the Windows host), both on a CRLF Windows checkout.
+date: 2026-12-04T11:13:53Z
+os: Microsoft Windows NT 10.0.26300.0
+shell: Windows PowerShell 5.1.26100.10068
+node: v24.15.0 (C:\Program Files\nodejs\node.exe)
+commit: 955d07d
+crlf check: True
+
+PS> cargo test -p toolaah-notify -- pending_delivery   (via wsl.exe in this checkout)
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.00s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.00s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.00s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.00s
+running 12 tests
+test pending_delivery_command_grammar ... ok
+test pending_delivery_filtered_snapshot_only_party_a ... ok
+test pending_delivery_grand_totals_per_commodity ... ok
+test pending_delivery_empty_snapshot_one_message ... ok
+test pending_delivery_help_lists_tokens ... ok
+test pending_delivery_incomplete_flag_and_zero_no_date ... ok
+test pending_delivery_prd_fixture_body ... ok
+test pending_delivery_qty_text_integer_only ... ok
+test pending_delivery_malformed_is_validation ... ok
+test pending_delivery_staff_snapshot_all_parties ... ok
+test pending_delivery_split_inside_one_party_section ... ok
+test pending_delivery_split_over_max_text ... ok
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit=0
+
+
+added 132 packages in 33s
+PS> npm test -- pending_delivery   (native Windows node)
+
+> toolaah-ui@0.1.0 test
+> vitest run pending_delivery
+
+
+ RUN  v5.1.2 C:/Users/dipen/AppData/Local/Temp/u255/toolaah-ui
+
+ ✓ tests/pending_delivery/pending_delivery.test.tsx (16 tests) 370ms
+
+ Test Files  1 passed (1)
+      Tests  16 passed (16)
+   Start at  16:48:02
+   Duration  4.01s (environment 49%, import 23%, transform 17%, tests 11%, worker 1%)
+
+
+exit=0

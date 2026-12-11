@@ -1,0 +1,50 @@
+date: 2026-11-28T03:52:47Z
+uname -a: Linux prediator 6.6.87.2-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Thu Jun  5 18:30:46 UTC 2025 x86_64 x86_64 x86_64 GNU/Linux
+cargo --version: cargo 1.100.0 (3acc79c0c 2026-11-05)
+cargo nextest --version: cargo-nextest 0.9.152 (26ebeda79 2026-11-13)
+
+(cargo 'Compiling'/'Checking' progress lines and the pre-existing 'unused dependency axum/sha2' manifest warnings are omitted)
+
+# RED: tests/local written first; src/local/mod.rs still the U0.9 stub
+$ cargo nextest run -p toolaah-ai-adapter --locked -E 'test(/local/)'
+error[E0432]: unresolved imports `toolaah_ai_adapter::local::Failure`, `toolaah_ai_adapter::local::HttpReply`, `toolaah_ai_adapter::local::LocalConfig`, `toolaah_ai_adapter::local::LocalProvider`, `toolaah_ai_adapter::local::LocalRequest`, `toolaah_ai_adapter::local::LocalResult`, `toolaah_ai_adapter::local::LocalStep`, `toolaah_ai_adapter::local::ProviderKind`, `toolaah_ai_adapter::local::Transport`, `toolaah_ai_adapter::local::TransportError`, `toolaah_ai_adapter::local::TransportFuture`, `toolaah_ai_adapter::local::MAX_BODY`, `toolaah_ai_adapter::local::PROVIDER`
+  --> toolaah-ai-adapter/tests/local/main.rs:14:9
+   |
+14 |         Failure, HttpReply, LocalConfig, LocalProvider, LocalRequest, LocalResult, LocalStep,
+   |         ^^^^^^^  ^^^^^^^^^  ^^^^^^^^^^^  ^^^^^^^^^^^^^  ^^^^^^^^^^^^  ^^^^^^^^^^^  ^^^^^^^^^ no `LocalStep` in `local`
+   |         |        |          |            |              |             |
+   |         |        |          |            |              |             no `LocalResult` in `local`
+   |         |        |          |            |              no `LocalRequest` in `local`
+   |         |        |          |            no `LocalProvider` in `local`
+   |         |        |          no `LocalConfig` in `local`
+   |         |        no `HttpReply` in `local`
+   |         no `Failure` in `local`
+15 |         ProviderKind, Transport, TransportError, TransportFuture, MAX_BODY, PROVIDER,
+   |         ^^^^^^^^^^^^  ^^^^^^^^^  ^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^  ^^^^^^^^  ^^^^^^^^
+   |         |             |          |
+   |         |             |          no `TransportError` in `local`
+   |         |             no `Transport` in `local`
+   |         no `ProviderKind` in `local`
+
+For more information about this error, try `rustc --explain E0432`.
+error: could not compile `toolaah-ai-adapter` (test "local") due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+error: command `/home/dipen/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo '--color=auto' test --no-run '--message-format=json-render-diagnostics' '--package=toolaah-ai-adapter' --locked` exited with code 101
+exit=101
+
+# GREEN: after src/local/{mod,llama,transport}.rs
+$ cargo nextest run -p toolaah-ai-adapter --locked -E 'test(/local/)'
+    Starting 3 tests across 6 binaries (17 tests skipped)
+        PASS [   0.079s] (1/3) toolaah-ai-adapter::local local::local_implements_port_against_mock
+        PASS [   0.175s] (2/3) toolaah-ai-adapter::local local::local_errors_typed_zero_writes
+        PASS [   0.362s] (3/3) toolaah-ai-adapter::local local::at_fr_120_a
+     Summary [   0.373s] 3 tests run: 3 passed, 17 skipped
+exit=0
+
+$ bash factory/checks.sh   (test lines for this unit and the result)
+toolaah checks in /mnt/c/toolaah-wt/090-u1-78-m29-adapter
+test local::local_implements_port_against_mock ... ok
+test local::local_errors_typed_zero_writes ... ok
+test local::at_fr_120_a ... ok
+toolaah checks passed
+exit=0

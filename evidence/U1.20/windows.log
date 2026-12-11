@@ -1,0 +1,53 @@
+date: 2026-11-27T20:15:17Z
+os: Microsoft Windows NT 10.0.26300.0 / Microsoft Windows 11 Home Single Language
+shell: Windows PowerShell 5.1.26100.10068 (pwsh 7 is not installed on this host)
+
+PS> where.exe cargo
+INFO: Could not find files for the given pattern(s).
+exit=1
+
+WINDOWS-GAP: no Rust toolchain on Windows host
+(native cargo cannot run; the same commands run in WSL from PowerShell below, as in evidence/U1.81/windows.log.
+ cargo nextest is not installed either; 'cargo test -p toolaah-alloc-engine --test fifo' selects the same fifo tests)
+
+# GREEN
+PS> wsl -d Ubuntu -- bash -lc "cd /mnt/c/toolaah-wt/031-u1-20-m11-toolaah && cargo test -p toolaah-alloc-engine --locked --test fifo 2>&1 | grep -v Compiling"
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5m 10s
+     Running tests/fifo/main.rs (target/debug/build/toolaah-alloc-engine/e1a81aefbbd4a230/out/fifo-e1a81aefbbd4a230)
+
+running 6 tests
+test fifo_at_fr_18_a ... ok
+test fifo_hot_path_100pct_lines ... ok
+test fifo_at_fr_82_a ... ok
+test fifo_errors_typed_zero_writes ... ok
+test fifo_implements_port_against_mock ... ok
+test fifo_proptest_no_panic ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.97s
+
+exit=0
+
+PS> wsl -d Ubuntu -- bash -lc "cd /mnt/c/toolaah-wt/031-u1-20-m11-toolaah && cargo clippy -p toolaah-alloc-engine --all-targets --locked -- -D warnings 2>&1 | grep -v -e Compiling -e Checking; exit ${PIPESTATUS[0]}"
+warning: unused dependency `arrayvec`
+  --> crates/toolaah-alloc-engine/Cargo.toml:10:1
+   |
+10 | arrayvec = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `arrayvec`
+warning: unused dependency `bumpalo`
+  --> crates/toolaah-alloc-engine/Cargo.toml:11:1
+   |
+11 | bumpalo = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `bumpalo`
+warning: `toolaah-alloc-engine` (manifest) generated 2 warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2m 40s
+exit=0
+
+# COVERAGE (tools/cov-hot is not on main; cargo-llvm-cov used instead)
+PS> wsl -d Ubuntu -- bash -lc "cd /mnt/c/toolaah-wt/031-u1-20-m11-toolaah && cargo llvm-cov -p toolaah-alloc-engine --locked --test fifo --summary-only 2>&1 | grep -E fifo/mod.rs"
+crates/toolaah-alloc-engine/src/fifo/mod.rs           9                 0   100.00%           3                 0   100.00%           8                 0   100.00%           0                 0         -
+exit=0

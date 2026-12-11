@@ -1,0 +1,33 @@
+run: linux
+date: 2026-12-09T06:22:48Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+rust: rustc 1.100.0 (0ef1bc386 2026-11-09)
+checkout: 8047828a (factory/347-cr-106-allotment-keeps), /home/dipen/toolaah-wt/347-cr-106-allotment-keeps
+TOOLAAH_TEST_DB_URL set: yes
+
+$ cargo test --locked -p toolaah-alloc
+error[E0560]: struct `Snapshot` has no field named `bar_cap`
+error[E0599]: no method named `with_cap_log` found for struct `toolaah_alloc::reallot::Reallot<S, E, C>` in the current scope
+error[E0560]: struct `toolaah_alloc::commit::RunSnapshot` has no field named `bar_cap`
+error[E0560]: struct `toolaah_alloc::commit::RunSnapshot` has no field named `bar_cap`
+error[E0599]: no method named `with_cap_log` found for struct `Committer<S>` in the current scope
+error[E0560]: struct `toolaah_alloc::commit::RunSnapshot` has no field named `bar_cap`
+error: could not compile `toolaah-alloc` (test "reallot") due to 2 previous errors
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `toolaah-alloc` (test "package_qty_stamp") due to 1 previous error
+error: could not compile `toolaah-alloc` (test "commit") due to 3 previous errors
+warning: unused dependency `tokio`
+exit: 101
+
+$ cargo test --locked -p toolaah-alloc --features postgres
+warning: unused import: `crate::bar_cap::CapHit`
+error[E0560]: struct `Snapshot` has no field named `bar_cap`
+error[E0599]: no method named `with_cap_log` found for struct `toolaah_alloc::reallot::Reallot<S, E, C>` in the current scope
+error: could not compile `toolaah-alloc` (test "reallot") due to 2 previous errors
+warning: build failed, waiting for other jobs to finish...
+error[E0308]: mismatched types
+error: could not compile `toolaah-alloc` (lib test) due to 1 previous error
+exit: 101
+
+$ grep -n "SOLVER_MAX_BARS: usize = 128" crates/toolaah-alloc/src/pg/cap.rs
+9:pub(crate) const SOLVER_MAX_BARS: usize = 128;

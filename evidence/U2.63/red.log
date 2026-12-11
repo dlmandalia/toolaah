@@ -1,0 +1,10 @@
+## mutation 1: drop the kind/net pin from the two net_fix ask UPDATEs
+test fix::net_ask_ask_update_pins_kind_and_net_id ... FAILED
+test result: FAILED. 22 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+## mutation 2: ask CAS before the net CAS on EF with a link
+test fix::net_ask_fix_link_net_then_ask ... FAILED
+test paths::net_ask_recorded_paths_follow_constants ... FAILED
+test result: FAILED. 21 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+## parser first run (before the outer-whitespace trim): cargo test -p toolaah-wa-parse -- net_fix
+test net_fix_outer_whitespace_and_tabs ... FAILED
+test result: FAILED. 9 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out
