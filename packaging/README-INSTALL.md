@@ -1,48 +1,46 @@
-# Installing toolaah
+# Installing toolaah on Windows
 
-> DRAFT for the docs owner (Valmiki) to put into final wording. Written for U4.01a (CR-077).
-> The steps and commands are checked by `ops/package/tests/test.sh`; keep 5 to 8 steps.
+> DRAFT for the docs owner (Valmiki) to put into final wording. Written for U4.01.
+> `ops/package/test.sh` and `ops/package/test.ps1` check it; keep 5 to 8 steps.
 
-This guide installs toolaah on one Windows PC (through WSL2) or one Linux machine. It does not
-need administrator rights, except where a step says so. The installer never installs Docker or
-any other software for you: when something is missing, it stops and prints the exact command
-to run.
+This guide installs toolaah on one Windows PC from the file `toolaah-<version>-win-x64.zip`.
+toolaah runs as a normal Windows service. The installer changes nothing outside its own folder
+(`%LOCALAPPDATA%\toolaah`) apart from adding that one service.
+
+Before you start: the database that toolaah uses must already be running at the address in
+`site.toml` (normally `127.0.0.1:5432`). This package does not install it.
+
+On the production PC, install only on go-live day, after the G8 go, with Dipen present. Follow
+`CHECKLIST.md` that day; it includes these steps.
 
 ## Steps
 
-1. Check that you have what toolaah needs. On Windows: WSL2 with the Ubuntu distro, and Docker
-   Engine installed inside Ubuntu. On Linux: Docker Engine with the compose plugin. Both need
-   Python 3.11 or later with the `jsonschema` module. If anything is missing, the installer
-   stops in step 2 and tells you the one command to run, then you run step 2 again.
-2. Install. Open PowerShell in the `packaging\scripts` folder and run
-   `powershell -ExecutionPolicy Bypass -File install.ps1 --compose-file <compose.yaml>`
-   (on Linux: `bash install.sh install --compose-file <compose.yaml>`). Add `--dry-run` first
-   if you want to see every action without changing anything. This makes the install folder
-   (`~/toolaah` inside Linux/WSL), copies in the settings file and creates the passwords.
-3. Place the outside credentials. The installer lists the files it could not create for you
-   (for example `openai_key` and `smtp_password`). Copy each one into the `secrets` folder of
-   the install folder. Only your user may read them.
-4. Start toolaah with `start.ps1` (on Linux: `bash install.sh start`).
-5. Check that it is healthy with `status.ps1` (on Linux: `bash install.sh status`). It shows
-   the settings check, any missing credential files and every service. All services must say
-   `running`.
-6. Take a backup of the settings with `backup.ps1` (on Linux: `bash install.sh backup`). If a
-   later settings change goes wrong, `rollback.ps1` puts back the newest backup and restarts.
+1. Download `toolaah-<version>-win-x64.zip` and unzip it into a new folder, for example
+   `Downloads\toolaah`.
+2. Open PowerShell in that folder and run a trial first:
+   `powershell -ExecutionPolicy Bypass -File install.ps1 --dry-run`. It lists every action and
+   changes nothing. If it prints a `FAIL` line, fix what it says and run it again.
+3. Install. Open PowerShell with "Run as administrator" (the only time you need this) in the same
+   folder and run `powershell -ExecutionPolicy Bypass -File install.ps1`. If this PC only has the
+   older Windows PowerShell, the installer first puts PowerShell 7 into its own folder by itself.
+4. Start toolaah: in `%LOCALAPPDATA%\toolaah`, run
+   `powershell -ExecutionPolicy Bypass -File start.ps1`. Then run `status.ps1` the same way: it
+   must say `RUNNING` and `200`.
+5. Open `http://localhost:8080` in the browser on this PC.
+6. To stop toolaah, run `stop.ps1`. Your data stays. `start.ps1` starts it again.
+7. To remove toolaah, run `uninstall.ps1`. It keeps your data, backups and passwords. Only
+   `uninstall.ps1 --purge-data`, typed in full, deletes those as well.
+8. For help, read `CHECKLIST.md` (go-live day) and `ROLLBACK.md` (going back to the sheets), or
+   call the person named in `CHECKLIST.md`.
 
 ## Reaching toolaah
 
-toolaah publishes the UI/API (port 8080) and Postgres (port 5432) on `127.0.0.1` only. On the
-PC, open `http://localhost:8080` (or `127.0.0.1`). From any other machine, use the tailnet
-operator path: a host-side forward from the tailnet to `127.0.0.1` (for example Tailscale
-serve). Never bind these ports to the LAN.
-The forward script and its steps are in `ops/standby/README.md` (Tailnet forward on the PC).
+toolaah answers on this PC only: `http://localhost:8080` (the same as `127.0.0.1:8080`), and
+it reaches its database on `127.0.0.1:5432`. Reaching toolaah from other machines over the
+tailnet is a separate decision and is not part of this install. Never open these ports to the
+LAN.
 
-## If something goes wrong
+## Backups
 
-- `stop.ps1` stops toolaah. Your data stays.
-- `uninstall.ps1` removes toolaah but keeps your data, the passwords and the backups. Only
-  `uninstall.ps1 --purge-data`, typed in full, deletes the data as well.
-- Settings backups do not include the database. To restore data, follow the restore drill:
-  `deploy/restore-drill/README.md` (U3.21).
-
-The full command and option reference is `packaging/scripts/README.md`.
+`backup.ps1` saves `site.toml` and the `data` folder into `backups`. `restore.ps1 --backup
+<file>` puts them back while toolaah is stopped. Both work only inside the install folder.
