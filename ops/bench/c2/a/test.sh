@@ -84,6 +84,10 @@ finish() {
 
 # ---- U3_12a_evidence_summary_json_complete -----------------------------------
 setup
+# A relative driver path resolves from the repo root.
+top=$(git -C "$here" rev-parse --show-toplevel)
+rel=$(python3 -I -c 'import os, sys; print(os.path.relpath(sys.argv[1], sys.argv[2]))' "$C/bin/driver" "$top")
+conf_set driver.code "$rel --ms 10,20,30"
 run_bench
 check "exit 0" rc_is 0
 check "exactly the five top-level keys" js 'sorted(d) == sorted(["unit", "commit", "image_digests", "pass", "numbers"])'

@@ -42,7 +42,7 @@ declare -A DEFAULTS=(
 )
 
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
-root=$(cd "$here/../../.." && pwd)
+root=$(cd "$here/../../../.." && pwd)
 
 usage() {
   cat <<'EOF'
