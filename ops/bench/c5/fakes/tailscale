@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+# toolaah-bench-fake
+# Fake tailscale.
+#   ping --until-direct=false --c <n> <peer>   n pong lines
+#   netcheck                                   a netcheck report
+# Scenario keys:
+#   ts_rtt   RTT of each pong in ms (default 10)
+#   ts_port  endpoint port of direct pongs (default 41641)
+#   ts_derp  relay of the last pong, e.g. DERP(fra), or none (default none)
+#   ts_udp   netcheck UDP value (default true)
+. "$(dirname "$0")/lib.sh"
+fake_log "$@"
+
+case $1 in
+  netcheck)
+    printf '\nReport:\n\t* UDP: %s\n\t* IPv4: yes, 198.51.100.7:41641\n\t* Nearest DERP: Frankfurt\n' "$(fake_next ts_udp true)"
+    ;;
+  ping)
+    n=10
+    peer=''
+    shift
+    while (($# > 0)); do
+      case $1 in
+        --c | -c) n=$2 && shift 2 ;;
+        -*) shift ;;
+        *) peer=$1 && shift ;;
+      esac
+    done
+    rtt=$(fake_next ts_rtt 10)
+    port=$(fake_next ts_port 41641)
+    derp=$(fake_next ts_derp none)
+    for ((i = 1; i <= n; i++)); do
+      if ((i == n)) && [[ $derp != none ]]; then
+        echo "pong from $peer (100.64.0.9) via $derp in ${rtt}ms"
+      else
+        echo "pong from $peer (100.64.0.9) via 203.0.113.9:$port in ${rtt}ms"
+      fi
+    done
+    ;;
+  *) exit 1 ;;
+esac

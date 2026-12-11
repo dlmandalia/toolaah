@@ -1,0 +1,53 @@
+# G7 C5 hook config (U3.15). Copy to ops/bench/c5/bench.conf, or pass
+# --config <file>, or set TOOLAAH_C5_CONF. key=value lines, # comments.
+# Parsed, never sourced. Commands run as words split on spaces, without a
+# shell; wrap anything more in a script. Keys: ops/bench/c5/README.md.
+# A hook whose required keys are empty is NOT-RUN "missing config: <key>".
+
+# Tools. On the Windows host (WSL), tailscale is tailscale.exe via interop.
+# curl_bin=curl
+# docker_bin=docker
+# psql_bin=psql
+# tailscale_bin=tailscale
+# powercfg_bin=powercfg.exe
+
+# Image names whose digests go into summary.json image_digests.
+images=toolaah-core toolaah-ai-adapter toolaah-postgres
+
+# H-CLI: ai-adapter POST <adapter_url>/extract, one provider per chain.
+# Paid calls: only with --allow-paid.
+adapter_url=http://127.0.0.1:8090/v1
+# cli_providers=openai:gpt-6-luna,claude:haiku
+# /extract body without chain, claim_key and attempt_id (run.sh adds them).
+cli_request_file=/home/operator/c5/extract-wa-intent.json
+# cli_n=100
+
+# H-QWEN: llama-server latency and flags. Qwen is off for go-live (ADR-025),
+# so qwen_url stays empty and H-QWEN is NOT-RUN "missing config: qwen_url"
+# until the real-PC run (ops/bench/c5/README.md).
+# qwen_url=http://127.0.0.1:18091
+# qwen_request_file=/home/operator/c5/completion-128.json
+# qwen_n=100
+# qwen_container=toolaah-qwen
+# physical_cores=8
+
+# H-TS: tailnet path and VPS WAL fsync, under load and a 10 MB upload.
+# ts_peers=vps,wa-vm
+# ts_ping_n=1000
+ts_load_cmd=/home/operator/c5/load.sh
+ts_upload_cmd=/home/operator/c5/upload-10mb.sh
+# Primary DSN, read-only (pg_stat_replication).
+pg_dsn=postgresql://toolaah_ro@127.0.0.1:5432/toolaah
+# standby_app_name=vps
+
+# H-FSYNC: power-pull drill on the primary PC. A scratch database: run.sh
+# creates the c5_fsync_ack table there and inserts into it, nothing else.
+fsync_dsn=postgresql://toolaah_bench@127.0.0.1:5432/c5_scratch
+# fsync_state_dir=evidence/g7-c5/fsync
+# fsync_workers=4
+# fsync_rounds_min=10
+
+# H-WSL: read-only checks of .wslconfig and the sleep timeout.
+# wslconfig_path=/mnt/c/Users/<user>/.wslconfig
+# wsl_memory_min_gb=20
+# proc_version_file=/proc/version

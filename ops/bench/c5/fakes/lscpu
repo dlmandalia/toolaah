@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# toolaah-bench-fake
+# Fake lscpu: 8 physical cores (scenario key cores_per_socket, default 8) on 1 socket.
+. "$(dirname "$0")/lib.sh"
+fake_log "$@"
+printf 'Architecture:        x86_64\nCore(s) per socket:  %s\nSocket(s):           1\n' "$(fake_next cores_per_socket 8)"

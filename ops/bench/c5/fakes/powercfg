@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# toolaah-bench-fake
+# Fake powercfg.exe: "/query SCHEME_CURRENT SUB_SLEEP STANDBYIDLE", CRLF lines.
+# Scenario key: sleep_ac (AC setting index, default 0x00000000).
+. "$(dirname "$0")/lib.sh"
+fake_log "$@"
+printf '%s\r\n' 'Power Scheme GUID: 00000000-0000-0000-0000-000000000000  (Fake)' \
+  '  Subgroup GUID: 238c9fa8-0aad-41ed-83f4-97be242c8f20  (Sleep)' \
+  '    Power Setting GUID: 29f6c1db-86da-48c5-9fdb-f2b67b1f44da  (Sleep after)' \
+  '      GUID Alias: STANDBYIDLE' \
+  "    Current AC Power Setting Index: $(fake_next sleep_ac 0x00000000)" \
+  '    Current DC Power Setting Index: 0x00000384'
