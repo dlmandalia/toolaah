@@ -1,0 +1,4 @@
+row_key,booking_ref,legal_entity,party,commodity,side,qty,rate,date,old_excess
+T!2,FX-0001,Example Ltd,Example Party A,Gold,buy,10,500.00,2026-04-01,
+T!3,FX-0002,Example Ltd,Example Party B,Gold,sell,5,100.00,2026-04-02,
+T!4,,Example Ltd,Example Party A,Gold,buy,,,2026-04-03,1

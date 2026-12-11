@@ -1,0 +1,15 @@
+# U4.01 Windows service host for the self-install package (M33).
+#
+# Its own workspace: the root Cargo.toml lists its members explicitly and is not owned by U4.01,
+# so this crate is built on its own (cargo build --release --manifest-path
+# packaging/service-host/Cargo.toml --target x86_64-pc-windows-msvc) and never by checks.sh.
+[package]
+name = "toolaah-service"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[workspace]
+
+[target.'cfg(windows)'.dependencies]
+windows-service = "0.8"

@@ -1,0 +1,30 @@
+# U4.01 Windows evidence: ops/package/test.ps1 on the Windows host (WSL2 interop), PowerShell 7 and Windows PowerShell 5.1
+# date (UTC): 2026-12-11T18:36:23Z
+# commit: 59b5fd85 (branch factory/277-u4-01-release-self)
+# Windows: Microsoft Windows NT 10.0.26300.0
+$ pwsh -NoProfile -ExecutionPolicy Bypass -File ops/package/test.ps1
+# PowerShell 7.6.10
+PASS installer_zip_contents
+PASS install_ps1_dry_run_no_admin
+PASS preflight_port_conflict
+PASS preflight_refuses_prod_host_without_g8
+PASS preflight_refuses_existing_service
+PASS service_register_dry_run_no_uac
+PASS uninstall_removes_service_cleanly
+PASS backup_restore_isolated
+PASS readme_steps_5_to_8
+PASS teardown_leaves_no_pkgtest_artifacts
+exit=0
+$ powershell -NoProfile -ExecutionPolicy Bypass -File ops\package\test.ps1
+# Windows PowerShell 5.1.26100.10068
+PASS installer_zip_contents
+PASS install_ps1_dry_run_no_admin
+PASS preflight_port_conflict
+PASS preflight_refuses_prod_host_without_g8
+PASS preflight_refuses_existing_service
+PASS service_register_dry_run_no_uac
+PASS uninstall_removes_service_cleanly
+PASS backup_restore_isolated
+PASS readme_steps_5_to_8
+PASS teardown_leaves_no_pkgtest_artifacts
+exit=0
