@@ -14,7 +14,7 @@ Tick each item on the day and note who did it and when. Stop at the first item t
 | 3 | **Quiet-host G-PC re-run** | if G-PC still failed at G7, re-run it on a quiet PC and note the result | |
 | 4 | **G8 record** placed | in the unzipped package folder, create `G8-GO.txt` whose first line is `G8 GO <YYYY-MM-DD> <who gave the go>`. Without it, `install.ps1` refuses on the production PC | |
 | 5 | **Trial run** clean | `install.ps1 --dry-run` ends with `dry run done, nothing was changed` and no `FAIL` line | |
-| 6 | **Service registration**, the one admin step | with Dipen present, in PowerShell started with "Run as administrator", run `install.ps1`. It ends with `installed in ... as service toolaah (not started)`. No other step needs admin | |
+| 6 | **Service registration**, the one admin step | with Dipen present, in PowerShell started with "Run as administrator" from Dipen's own Windows account (not another admin account), run `install.ps1`. It ends with `installed in ... as service toolaah (not started)`. No other step needs admin | |
 | 7 | **AI sign-in: Codex** (Dipen only) | Dipen signs in once with `codex login`, using his ChatGPT subscription, into the `ai-cli-home` folder on the production PC. The factory and the installer never do this step | |
 | 8 | **AI sign-in: Claude** (Dipen only) | Dipen signs in once to the Claude Code CLI with his subscription, into `ai-cli-home`. The factory and the installer never do this step | |
 | 9 | **AI check** | both CLIs answer a trivial prompt (for example "reply OK"). No key or token is printed, copied into the package, `site.toml` or git. Only then do the AI paths count as ready | |

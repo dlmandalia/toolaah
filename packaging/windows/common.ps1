@@ -315,6 +315,12 @@ function Invoke-ToolaahInstall {
         Invoke-ToolaahStep $dry "sc.exe $($desc -join ' ')" { Invoke-ToolaahSys $Sys 'sc.exe' $desc }
         $sd = @('sdset', $svc, (Get-ToolaahServiceSddl $UserSid))
         Invoke-ToolaahStep $dry "sc.exe $($sd -join ' ')" { Invoke-ToolaahSys $Sys 'sc.exe' $sd }
+        # bin\ stays writable by the installing user, so the service token must hold no more
+        # than that user has: only SeChangeNotifyPrivilege, never SeImpersonatePrivilege.
+        $privs = @('privs', $svc, 'SeChangeNotifyPrivilege')
+        Invoke-ToolaahStep $dry "sc.exe $($privs -join ' ')" { Invoke-ToolaahSys $Sys 'sc.exe' $privs }
+        $sidtype = @('sidtype', $svc, 'unrestricted')
+        Invoke-ToolaahStep $dry "sc.exe $($sidtype -join ' ')" { Invoke-ToolaahSys $Sys 'sc.exe' $sidtype }
         $grants = @(
             @($dir, '/grant', "$($account):(OI)(CI)RX"),
             @((Join-Path $dir 'data'), '/grant', "$($account):(OI)(CI)M"),
@@ -527,6 +533,10 @@ function Invoke-ToolaahRestore {
         Move-Item -LiteralPath (Join-Path $stage 'data') -Destination (Join-Path $dir 'data')
         Move-Item -LiteralPath (Join-Path $stage 'site.toml') -Destination (Join-Path $dir 'site.toml')
         Remove-Item -LiteralPath $stage, $old -Recurse -Force
+        # The new data\ only inherits RX from the install dir: give the service its write back.
+        if ($state -ne 'absent') {
+            Invoke-ToolaahSys $Sys 'icacls.exe' @((Join-Path $dir 'data'), '/grant', "NT SERVICE\$($svc):(OI)(CI)M")
+        }
     } catch {
         if (Test-Path -LiteralPath $stage) { Remove-Item -LiteralPath $stage -Recurse -Force }
         Write-ToolaahLine "restore.ps1: FAIL $($_.Exception.Message)"

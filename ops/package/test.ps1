@@ -310,6 +310,8 @@ function T-Register {
     Check 'native service: sc.exe create with our exe, auto start, its own virtual account' `
     (Has ('^DRY-RUN: sc\.exe create ' + $svc + ' binPath= "' + [regex]::Escape($exe) + '" start= auto obj= NT SERVICE\\' + $svc + ' DisplayName= Toolaah$'))
     Check 'service rights for the installing user' (Has ('^DRY-RUN: sc\.exe sdset ' + $svc + ' D:.*\(A;;CCLCSWRPWPDTLOCRSDRC;;;' + $sid + '\)$'))
+    Check 'service privileges cut to SeChangeNotifyPrivilege (no SeImpersonate)' (Has ('^DRY-RUN: sc\.exe privs ' + $svc + ' SeChangeNotifyPrivilege$'))
+    Check 'service SID type set' (Has ('^DRY-RUN: sc\.exe sidtype ' + $svc + ' unrestricted$'))
     Check 'service account gets read on the install, modify on data' ((Has 'DRY-RUN: icacls\.exe .* /grant NT SERVICE\\.*:\(OI\)\(CI\)RX$') -and (Has 'data /grant NT SERVICE\\.*:\(OI\)\(CI\)M$'))
     Check 'no sc.exe call but query' (@($script:Fake.Calls | Where-Object { $_ -notmatch '^sc\.exe query ' }).Count -eq 0)
     Check 'no service in the fake manager' ($script:Fake.Services.Count -eq 0)
@@ -438,8 +440,10 @@ function T-Backup {
     Check 'restore while running: says stop first' (Has 'run stop\.ps1 first')
     Check 'restore while running: data unchanged' ([IO.File]::ReadAllText((Join-Path $d 'data/marker')) -eq 'after')
     $script:Fake.Services[$svc] = 'STOPPED'
+    $script:Fake.Calls.Clear()
     Run { Invoke-ToolaahRestore (Opts restore @('--install-dir', $d, '--backup', $zip)) $fakeSys }
     Check "restore: exit 0 (got $script:rc): $($script:lines -join ' | ')" ($script:rc -eq 0)
+    Check 'restore gives the service account modify on the new data dir again' (@(CallsMatching ('^icacls\.exe ' + [regex]::Escape((Join-Path $d 'data')) + ' /grant NT SERVICE\\' + $svc + ':\(OI\)\(CI\)M$')).Count -eq 1)
     Check 'data restored' ([IO.File]::ReadAllText((Join-Path $d 'data/marker')) -eq 'before')
     Check 'site.toml restored' ([IO.File]::ReadAllText($site) -eq $orig)
     Check 'secrets untouched' (@(Get-ChildItem -LiteralPath (Join-Path $d 'secrets')).Count -eq 3)
