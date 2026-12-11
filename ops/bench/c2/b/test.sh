@@ -120,6 +120,10 @@ run_bench() {
   PATH="$C/bin:$PATH" bash "$script" --evidence-dir "$OUT" "$@" >"$C/log" 2>"$C/err"
   rc=$?
 }
+# use_base: point C, OUT and rc at the clean 1000-message live run of AT-NFR-1-a.
+use_base() {
+  C=$BASE_C OUT=$BASE_OUT rc=$BASE_RC
+}
 # run_live <args...>: a valid live run (fakes on PATH, no --fake).
 run_live() { run_bench --plan-limits "$PL" --live --webhook-url "$WEBHOOK" --chat-jid "$CHAT" "$@"; }
 
@@ -387,7 +391,6 @@ keys_case() {
 setup
 gen
 limits 1000000 1000000000
-keys_case run_live
 keys_case run_bench --plan-limits "$PL" --fake --live --webhook-url "$WEBHOOK" --chat-jid "$CHAT" --cost-json "$C/none.json"
 cp "$C/log" "$C/log.stop"
 keys_case run_bench --help
@@ -407,6 +410,8 @@ setup
 gen
 limits 1000000 1000000000
 run_live
+# This clean run is reused by AT-NFR-7-a, AT-FR-13-a and the summary case.
+BASE_C=$C BASE_OUT=$OUT BASE_RC=$rc
 check "exit 0" rc_is 0
 check "n 1000 (baseline rows excluded)" sj "n['n'] == 1000"
 check "p50 5000, p95 9500, p99 9900 ms" sj "(n['p50_ms'], n['p95_ms'], n['p99_ms']) == (5000, 9500, 9900)"
@@ -424,10 +429,7 @@ check "n 1200: p50 6000, p95 11400, p99 11880" sj "(n['n'], n['p50_ms'], n['p95_
 finish AT-NFR-1-a
 
 # ---- AT-NFR-7-a: actual usage next to the estimate --------------------------------------
-setup
-gen
-limits 1000000 1000000000
-run_live
+use_base
 check "cost.json usage: actual next to estimate" cj "[(u['step'], u['est_calls'], u['actual_calls'], u['actual_tokens']) for u in d['usage']] == [('s1', 1000, 1000, 700000), ('s2', 1000, 300, 240000)]"
 check "cost.json: estimate kept" cj "d['usage'][0]['est_tokens'] == 1000 * ($ipc + 80) and d['status'] == 'proceed'"
 check "cost.json: s1 attempts with null tokens counted" cj "d['usage'][0]['tokens_unknown'] == 300 and d['usage'][1]['tokens_unknown'] == 0"
@@ -437,10 +439,7 @@ check "no money figure: est/actual cost null" sj "n['est_cost_usd'] is None and 
 finish AT-NFR-7-a
 
 # ---- AT-FR-13-a: cloud rows only, providers reported, §4 violations fail -----------------
-setup
-gen
-limits 1000000 1000000000
-run_live
+use_base
 check "clean live run: exit 0, pass true" sj "d['pass'] is True and d['mode'] == 'live' and n['failures'] == []"
 check "SQL filters path = 'cloud'" grep -q "path = 'cloud'" "$C/calls.log"
 check "code-path rows (70 s) not counted" sj "n['n'] == 1000 and n['checks']['reply_le_60s'] is True"
@@ -490,10 +489,7 @@ run_bench --plan-limits "$PL" --fake --live --webhook-url "$WEBHOOK" --chat-jid 
 shape fake
 check "[fake] exit 0, pass false although every gate holds" sj "d['mode'] == 'fake' and d['pass'] is False and n['failures'] == [] and n['n'] == 1000"
 check "[fake] exit 0" rc_is 0
-setup
-gen
-limits 1000000 1000000000
-run_live
+use_base
 shape live
 check "[live] pass true" sj "d['mode'] == 'live' and d['pass'] is True and d['flag'] is None"
 check "no temp file left in the evidence dir" bash -c '[[ $(ls -A "$1" | tr "\n" " ") == "cost.json hops.json summary.json " ]]' _ "$OUT"
