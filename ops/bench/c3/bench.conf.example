@@ -1,0 +1,59 @@
+# U3.13 C3 burst bench config (ops/bench/c3/README.md). Copy to ops/bench/c3/bench.conf
+# (or point TOOLAAH_C3_CONF / --config at it). key=value, # comments; never sourced.
+# Keys without "#" are required; commented keys show their default.
+
+# live | fakes; summary.json pass can be true only for live.
+# source=live
+
+# Endpoints.
+base_url=http://127.0.0.1:8080/v1
+readyz_url=http://127.0.0.1:8080/v1/readyz
+
+# Write burst: >= 20 trade ids (one per parallel writer) and the PATCH body (@ROUND@ = round).
+save_trade_ids=1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20
+save_body_file=/srv/toolaah-bench/c3/save.json
+
+# Re-allot trigger and the 5-edit burst: 5 bodies whose values differ, so the last one shows.
+reallot_trade_id=21
+edit_body_files=/srv/toolaah-bench/c3/edit1.json,/srv/toolaah-bench/c3/edit2.json,/srv/toolaah-bench/c3/edit3.json,/srv/toolaah-bench/c3/edit4.json,/srv/toolaah-bench/c3/edit5.json
+
+# Rounds: 20 x 50 = 1,000 save samples; 5 x 40 = 200 re-allots.
+# burst_rounds=50
+# edit_rounds=40
+
+# Overload past ConcurrencyLimit(64).
+# hold_path=/wa/outbox?wait_ms=20000
+# probe_path=/healthz
+# concurrency_limit=64
+
+# Claims: the bridge bearer is read from this file only (never env or argv).
+bridge_token_file=/run/secrets/bridge_token
+claim_body_file=/srv/toolaah-bench/c3/claim.json
+# claim_n=20
+
+# Exactly-one-winner races.
+race_bar_path=/allotments/manual
+race_bar_body_file=/srv/toolaah-bench/c3/race_bar.json
+race_do_path=/dos
+race_do_body_file=/srv/toolaah-bench/c3/race_do.json
+# race_n=20
+
+# Primary DB, read-only queries.
+# psql_bin=psql
+pg_dsn=postgresql://toolaah_ro@127.0.0.1:5432/toolaah
+# standby_app_name=vps
+
+# Core RSS.
+# docker_bin=docker
+# core_container=toolaah-core-1
+# rss_steady_mb=665
+# rss_alarm_mb=850
+
+# Config 2: both run as given (split on spaces, no shell). Both are required for config 2.
+# outage_cmd=
+# restore_cmd=
+# recovery_timeout_s=300
+
+# Tools and image digests (comma list).
+# curl_bin=curl
+# images=
