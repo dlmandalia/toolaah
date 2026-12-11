@@ -1,0 +1,27 @@
+date: 2026-12-10T21:55:58Z
+os: Microsoft Windows 11 Home Single Language 10.0.26300 (native Windows host of the WSL2 run)
+shell: Windows PowerShell 5.1.26100.10068 (powershell.exe; pwsh is not installed on this PC)
+commit: f55d12d5948263cc97e9fb114d201094e0a7ab39
+checkout: \\wsl.localhost\Ubuntu\home\dipen\toolaah-wt\180-u3-09-cross-os (factory/180-u3-09-cross-os), the same worktree as linux.log
+capture: powershell.exe stdout, started from WSL interop and piped to tee; every command below runs in powershell.exe on Windows
+note: tools\test-all.ps1 exists at this commit but is not run: it needs pwsh 7 and cargo (both absent here, see the blocks below) and runs the holdout step, which U3.09 excludes. The fallback command from the spec is run instead. See defects/D-510.md.
+
+PS> Set-Location -LiteralPath '\\wsl.localhost\Ubuntu\home\dipen\toolaah-wt\180-u3-09-cross-os'; (Get-Location).Path
+Microsoft.PowerShell.Core\FileSystem::\\wsl.localhost\Ubuntu\home\dipen\toolaah-wt\180-u3-09-cross-os
+exit=0
+
+PS> Test-Path -LiteralPath tools\test-all.ps1
+True
+exit=0
+
+PS> $missing = 0; foreach ($n in 'pwsh', 'rustup', 'cargo', 'cargo-nextest') { $c = Get-Command $n -ErrorAction SilentlyContinue; if ($c) { "${n}: $($c.Source)" } else { "${n}: not found"; $missing++ } }; $global:LASTEXITCODE = $missing
+pwsh: not found
+rustup: not found
+cargo: not found
+cargo-nextest: not found
+exit=4
+
+PS> cargo nextest run --workspace
+The term 'cargo' is not recognized as the name of a cmdlet, function, script file, or operable program. Check the spelling of the name, or if a path was included, verify that the path is correct and try again.
+exit=1
+

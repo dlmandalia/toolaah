@@ -1,0 +1,21 @@
+date: 2026-01-01T00:00:00Z
+os: Linux (WSL2 fixture)
+commit: 0123456
+checkout: /fixture
+note: hand-made test data, not evidence
+
+$ cargo nextest run --workspace
+     Summary [   2.250s] 3 tests run: 3 passed, 0 skipped
+exit=0
+
+$ cargo nextest run -p toolaah-e2e --run-ignored only
+     Summary [   1.000s] 2 tests run: 2 passed, 0 skipped
+exit=0
+
+$ docker compose -f compose.test.yml ps -q | xargs -r docker inspect --format '{{.Image}}'
+sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+exit=0
+
+$ bash deploy/images/pin-check.sh compose.test.yml deploy/images/*/Dockerfile
+exit=0
