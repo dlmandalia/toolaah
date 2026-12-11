@@ -28,15 +28,15 @@ tests are in `defects.md`.
 
 | File | What | Result |
 |---|---|---|
-| `green.log` | `python3 evidence/CR-098/run_job.py` at 9a2428b9 | exit 0; every step exit 0; 16 crates, 151 `test result: ok`, 0 `FAILED`, 1845 tests passed, 0 ignored; the only `SKIP` text is the lint's "no raw SKIP print" line |
+| `green.log` | `python3 evidence/CR-098/run_job.py` at f8cf230a (origin/main 427c4c87 merged, round 3; `Compiling` lines dropped) | exit 0; every step exit 0; 16 crates, 151 `test result: ok`, 0 `FAILED`, 1861 tests passed, 0 ignored, CR-116 `wire_invoice` included; the only `SKIP` text is the lint's "no raw SKIP print" line. Round 2's run at 9a2428b9 was also exit 0 (1845 passed) |
 | `red-failing-test.log` | the same, `--root` a scratch tree (`git archive 9a2428b9`) with `crates/toolaah-alloc/tests/pg/commit.rs:118` changed `600_000` to `600_001` | exit 1: the test step fails at `commit::pg_commit_snapshot_happy` (commit.rs:115, `54 passed; 1 failed`), still runs all 16 crates, ends `failed crates: toolaah-alloc` |
 | `red-no-url.log` | run 1: `run_job.py --omit TOOLAAH_TEST_PG_URL`; run 2: `env -u TOOLAAH_TEST_PG_URL -u TOOLAAH_TEST_DB_URL TOOLAAH_REQUIRE_PG=1 cargo test --locked -p toolaah-alloc --features postgres` | run 1 exit 1 at the preflight ("TOOLAAH_TEST_PG_URL is unset or empty"), before the lint and tests; run 2 exit 101, 55 tests panic with `TOOLAAH_REQUIRE_PG=1: a pg test may not skip: ...` |
-| `lint-selftest.log` | `python3 tools/skip-lint/test_skip_lint.py -v` | 7 tests ok, exit 0 |
-| `lint-green.log` | `python3 tools/skip-lint/skip_lint.py` from the repo root, then from `/tmp` with the repo root as argument | both exit 0, 565 files |
+| `lint-selftest.log` | `python3 tools/skip-lint/test_skip_lint.py -v` (rerun at f8cf230a) | 7 tests ok, exit 0 |
+| `lint-green.log` | `python3 tools/skip-lint/skip_lint.py` (rerun at f8cf230a) from the repo root, then from `/tmp` with the repo root as argument | both exit 0, 565 files |
 | `lint-red.log` | `skip_lint.py <scratch>` on `git archive HEAD crates` with `println!("SKIP pg: x"); return;` planted at `crates/toolaah-alloc/tests/pg/commit.rs:26` | exit 1, prints `crates/toolaah-alloc/tests/pg/commit.rs:26: skip_means_fail: ...` |
-| `at-nfr-4-a.log` | `cargo test --locked -p toolaah-core-bin --lib scaffold::at_nfr_4_a` | 1 passed, exit 0 |
-| `checks.log` | `bash /mnt/c/toolaah/factory/checks.sh` in the job worktree at 9a2428b9 (`Compiling`/`Checking` lines dropped) | exit 0, ends `toolaah checks passed`; 273 `test result: ok`, 0 `FAILED`, `scaffold::at_nfr_4_a ... ok` |
-| `timing.md` | wall times of the job's steps | warm 895 s for the test step |
+| `at-nfr-4-a.log` | `cargo test --locked -p toolaah-core-bin --lib scaffold::at_nfr_4_a` (rerun at f8cf230a) | 1 passed, exit 0 |
+| `checks.log` | `bash /mnt/c/toolaah/factory/checks.sh` in the job worktree at f8cf230a (`Compiling`/`Checking` lines dropped) | exit 0, ends `toolaah checks passed`; 273 `test result: ok`, 0 `FAILED`, `scaffold::at_nfr_4_a ... ok` |
+| `timing.md` | wall times of the job's steps | warm 895 s for the test step (round 2), 1946 s under a 1-min load up to 41 (round 3) |
 | `defects.md` | every excluded test with its failure and owner | 35 tests, all in toolaah-core-bin |
 
 No log contains a postgres URL: `grep -rE 'postgres://[^ ]*@' evidence/CR-098/` finds nothing.

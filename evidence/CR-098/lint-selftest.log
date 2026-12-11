@@ -8,7 +8,7 @@ test_sql_skip_locked_outside_print_passes (__main__.SkipLint.test_sql_skip_locke
 test_write_macros_with_a_writer_fail (__main__.SkipLint.test_write_macros_with_a_writer_fail) ... ok
 
 ----------------------------------------------------------------------
-Ran 7 tests in 0.375s
+Ran 7 tests in 0.256s
 
 OK
 exit 0
