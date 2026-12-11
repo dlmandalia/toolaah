@@ -1,0 +1,68 @@
+#!/usr/bin/env bash
+# Fake psql: answers the bench's tagged queries (/* c3:<name> */) from scenario + state.
+# Scenario keys (defaults in brackets):
+#   flush_ms [5]          flush_lag of the vps standby while streaming
+#   no_standby [0]        1 = pg_stat_replication has no vps row
+#   sync_names [FIRST 1 (vps)]  synchronous_standby_names
+#   sync_in_outage []     value shown while the outage is on (default: unchanged)
+#   psql_fail_in_outage [0]  1 = every query fails while the outage is on
+#   reallot_n [200] reallot_ms [300] reallot_slow_n [0] reallot_slow_ms [2000]
+#   alloc_dup [0] doc_dup [0] late_done [0]
+#   lease_off_ms [0]      added to every msg_claim lease_until
+. "$(dirname "$0")/lib.sh"
+fake_log "$@"
+
+sql=''
+while (($#)); do
+  [[ $1 == -c ]] && { sql=$2; shift; }
+  shift
+done
+if outage_on && [[ $(fake_get psql_fail_in_outage 0) == 1 ]]; then
+  echo 'psql: error: connection lost' >&2
+  exit 2
+fi
+tag=$(grep -oE 'c3:[a-z_]+' <<<"$sql" | head -n 1)
+
+case $tag in
+  c3:repl)
+    [[ $(fake_get no_standby 0) == 1 ]] && exit 0
+    outage_on && exit 0
+    n=$(cat "$st/catchup" 2>/dev/null || echo 0)
+    if ((n > 0)); then
+      echo $((n - 1)) >"$st/catchup"
+      echo 'catchup|900'
+    else
+      touch "$st/streamed"
+      echo "streaming|$(fake_get flush_ms 5)"
+    fi
+    ;;
+  c3:sync_names)
+    v=$(fake_get sync_in_outage '')
+    if outage_on && [[ -n $v ]]; then echo "$v"; else fake_get sync_names 'FIRST 1 (vps)'; fi
+    ;;
+  c3:reallot)
+    n=$(fake_get reallot_n 200) slow=$(fake_get reallot_slow_n 0)
+    for ((i = 0; i < n; i++)); do
+      if ((i < n - slow)); then fake_get reallot_ms 300; else fake_get reallot_slow_ms 2000; fi
+    done
+    ;;
+  c3:alloc_dup) fake_get alloc_dup 0 ;;
+  c3:doc_dup) fake_get doc_dup 0 ;;
+  c3:late_done) fake_get late_done 0 ;;
+  c3:outbox_max) echo 100 ;;
+  c3:claims)
+    off=$(fake_get lease_off_ms 0)
+    for f in "$st/claims"/*; do
+      [[ -f $f ]] || continue
+      k=${f##*/}
+      [[ $sql == *"'$k'"* ]] || continue
+      read -r t e a <"$f"
+      echo "$k|1|$a|$((t + 62850 - e + off))"
+    done
+    ;;
+  *)
+    echo "fake psql: unknown query: $sql" >&2
+    exit 1
+    ;;
+esac
+exit 0

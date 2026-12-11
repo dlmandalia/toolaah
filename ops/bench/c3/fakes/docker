@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Fake docker. Scenario keys:
+#   rss_mb [400]  core RSS per `stats` call, comma list (the last repeats)
+. "$(dirname "$0")/lib.sh"
+fake_log "$@"
+case " $* " in
+  *" stats "*) echo "$(fake_next rss_mb 400)MiB / 1GiB" ;;
+  *" image inspect "*) echo "sha256:$(printf '%064d' 0)" ;;
+  *) exit 1 ;;
+esac
+exit 0

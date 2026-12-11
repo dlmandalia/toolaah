@@ -1,0 +1,200 @@
+#!/usr/bin/env bash
+# Fake curl: a simulated core for the flags run.sh uses (-o -D -w -X -H --data-binary).
+# Scenario keys (defaults in brackets):
+#   save_ms [40]        time_total of a trade PATCH
+#   slow_trades []      trade ids whose PATCH takes save_slow_ms [600]
+#   save_code [200]     status of a trade PATCH while the stack is up
+#   patch_sleep [0]     seconds a PATCH really takes (lets an outage land mid-request)
+#   inflight_code [3006] code_num when an outage starts during a PATCH; 200 = answers 200
+#   outage_write [3001] code_num of a write during the outage; 200 = answers 200
+#   ready_early [0]     1 = /readyz answers 200 while catching up
+#   claim_ms [30] claim_code [202] dup_rerun [0]  POST /wa/inbound
+#   busy_from [64]      probes see BUSY once this many holds are open
+#   busy_retry [1]      0 = BUSY body has no retry_after_ms
+#   bar_wins [1] do_wins [1]  how many race requests win
+#   reallot_stale [0]   1 = SSE sends a lower DONE version after the latest
+. "$(dirname "$0")/lib.sh"
+fake_log "$@"
+
+out=/dev/stdout hdr=/dev/null wfmt='' method=GET data='' url='' hdrs=()
+while (($#)); do
+  case $1 in
+    -o) out=$2; shift ;;
+    -D) hdr=$2; shift ;;
+    -w) wfmt=$2; shift ;;
+    -X) method=$2; shift ;;
+    -H)
+      if [[ $2 == @* ]]; then
+        while IFS= read -r l; do hdrs+=("$l"); done <"${2#@}"
+      else
+        hdrs+=("$2")
+      fi
+      shift
+      ;;
+    --data-binary) data=${2#@}; shift ;;
+    --max-time) shift ;;
+    -*) ;;
+    *) url=$1 ;;
+  esac
+  shift
+done
+
+hval() {
+  local h
+  for h in "${hdrs[@]}"; do
+    [[ ${h,,} == "${1,,}:"* ]] && { h=${h#*:}; printf '%s\n' "${h# }"; return; }
+  done
+}
+
+code=200 ms=5 body='{}' extra=''
+problem() {
+  # problem <http> <code> <code_num> [retry]
+  code=$1
+  body="{\"type\":\"urn:toolaah:err:$2\",\"title\":\"$2\",\"status\":$1,\"code\":\"$2\",\"code_num\":$3,\"trace_id\":\"fake\""
+  [[ ${4:-} == retry ]] && body+=',"retry_after_ms":1000'
+  body+='}'
+}
+reply() {
+  printf '%s' "$body" >"$out"
+  { printf 'HTTP/1.1 %s X\r\n' "$code"; [[ -n $extra ]] && printf '%s\r\n' "$extra"; printf '\r\n'; } >"$hdr"
+  [[ -n $wfmt ]] && printf '%s %d.%06d\n' "$code" $((ms / 1000)) $(((ms % 1000) * 1000))
+  exit 0
+}
+write_blocked() {
+  # A write while the stack is not streaming: 3001 (or what outage_write says).
+  local w
+  w=$(fake_get outage_write 3001)
+  if [[ $w == 200 ]]; then return 1; fi
+  problem 503 QUORUM_LOST "$w" retry
+  return 0
+}
+
+path=/${url#*://*/}
+path=${path%%\?*}
+held=$(ls "$st/holds" 2>/dev/null | wc -l)
+
+case "$method $path" in
+  "GET "*/readyz)
+    if outage_on || { catching_up && [[ $(fake_get ready_early 0) != 1 ]]; }; then
+      problem 503 QUORUM_LOST 3001 retry
+    else
+      code=200 body='{"ready":true}'
+    fi
+    reply
+    ;;
+  "GET "*/healthz)
+    if ((held >= $(fake_get busy_from 64))); then
+      if [[ $(fake_get busy_retry 1) == 1 ]]; then problem 503 BUSY 3004 retry; else problem 503 BUSY 3004; fi
+      echo "$((held + 1))" >>"$st/busy_seen"
+    else
+      code=200 body='{"ok":true}'
+    fi
+    reply
+    ;;
+  "GET "*/wa/outbox)
+    mkdir -p "$st/holds"
+    touch "$st/holds/$$"
+    sleep "$(fake_get hold_s 20)" &
+    sp=$!
+    trap 'rm -f "$st/holds/$$"; kill $sp 2>/dev/null; exit 0' TERM INT
+    wait $sp
+    rm -f "$st/holds/$$"
+    code=200 body='[]'
+    reply
+    ;;
+  "GET "*/trades/*/events)
+    id=${path%/events}
+    id=${id##*/}
+    last=0
+    trap 'exit 0' TERM INT
+    while :; do
+      v=$(cat "$st/ver_$id" 2>/dev/null || echo 1)
+      if ((v > last)); then
+        printf 'event: reallot\nid: %s:%s\ndata: {"trade_id":%s,"reallot_state":"DONE","version":%s}\n\n' "$id" "$v" "$id" "$v" >>"$out"
+        if [[ $(fake_get reallot_stale 0) == 1 ]]; then
+          printf 'event: reallot\ndata: {"trade_id":%s,"reallot_state":"DONE","version":%s}\n\n' "$id" $((v - 1)) >>"$out"
+        fi
+        last=$v
+      fi
+      sleep 0.05
+    done
+    ;;
+  "GET "*/trades/*)
+    id=${path##*/}
+    v=$(cat "$st/ver_$id" 2>/dev/null || echo 1)
+    fields=$(cat "$st/body_$id" 2>/dev/null || echo '{}')
+    fields=${fields#\{}
+    fields=${fields%\}}
+    body="{\"id\":$id,\"version\":$v,\"reallot_state\":\"DONE\"${fields:+,$fields}}"
+    extra="ETag: \"$v\""
+    reply
+    ;;
+  "PATCH "*/trades/*)
+    id=${path##*/}
+    down=0
+    if outage_on || catching_up; then
+      write_blocked && reply
+      down=1
+    fi
+    sleep "$(fake_get patch_sleep 0)"
+    if ((!down)) && outage_on; then
+      ic=$(fake_get inflight_code 3006)
+      if [[ $ic != 200 ]]; then
+        problem 503 HELD "$ic"
+        reply
+      fi
+    fi
+    code=$(fake_get save_code 200)
+    ms=$(fake_get save_ms 40)
+    [[ ,$(fake_get slow_trades ''), == *,$id,* ]] && ms=$(fake_get save_slow_ms 600)
+    if ((code / 100 != 2)); then
+      problem "$code" INTERNAL 1000
+      reply
+    fi
+    v=$(($(cat "$st/ver_$id" 2>/dev/null || echo 1) + 1))
+    echo "$v" >"$st/ver_$id"
+    tr -d '\n' <"$data" >"$st/body_$id"
+    fields=$(cat "$st/body_$id")
+    fields=${fields#\{}
+    fields=${fields%\}}
+    body="{\"id\":$id,\"version\":$v,\"reallot_state\":\"PENDING\"${fields:+,$fields}}"
+    extra="ETag: \"$v\""
+    reply
+    ;;
+  "POST "*/wa/inbound)
+    [[ $(hval Authorization) == "Bearer "?* ]] || { problem 401 UNAUTHORIZED 1001; reply; }
+    if outage_on || catching_up; then
+      write_blocked && reply
+    fi
+    key=$(hval Idempotency-Key)
+    mkdir -p "$st/claims"
+    ms=$(fake_get claim_ms 30)
+    if [[ -f $st/claims/$key ]]; then
+      if [[ $(fake_get dup_rerun 0) == 1 ]]; then
+        read -r t e a <"$st/claims/$key"
+        echo "$t $e $((a + 1))" >"$st/claims/$key"
+      fi
+    else
+      echo "$(now_ms) $(hval X-Elapsed-Ms) 1" >"$st/claims/$key"
+    fi
+    code=$(fake_get claim_code 202)
+    if [[ $code == 503 ]]; then problem 503 BUSY 3004 retry; else body='{"state":"IN_PROGRESS","eyes":true}'; fi
+    reply
+    ;;
+  "POST "*)
+    if outage_on || catching_up; then
+      write_blocked && reply
+    fi
+    kind=do
+    [[ $path == */allotments/* ]] && kind=bar
+    wins=$(fake_get "${kind}_wins" 1)
+    code=409
+    for ((i = 1; i <= wins; i++)); do
+      if mkdir "$st/win_${kind}_$i" 2>/dev/null; then code=201; break; fi
+    done
+    if [[ $code == 409 ]]; then problem 409 CONFLICT 2002; else body='{"id":1}'; fi
+    reply
+    ;;
+esac
+code=404
+reply

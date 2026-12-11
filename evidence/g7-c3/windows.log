@@ -1,0 +1,24 @@
+date: 2026-12-11T02:51:22Z
+os: Microsoft Windows 11 Home Single Language 10.0.26300.0 (host) -> WSL2 Ubuntu 24.04.4 LTS
+shell: Windows PowerShell 5.1.26100.10068 (powershell.exe; pwsh 7 is not installed on this host), calling wsl.exe -d Ubuntu
+bash: GNU bash, version 5.2.21(1)-release (x86_64-pc-linux-gnu)
+checkout: ffc50b8f (factory/196-u3-13-g7-c3), \\wsl.localhost\Ubuntu\home\dipen\toolaah-wt\196-u3-13-g7-c3
+
+PS> wsl -d Ubuntu -- bash -lc "cd /home/dipen/toolaah-wt/196-u3-13-g7-c3; bash ops/bench/c3/test.sh"; "exit=$LASTEXITCODE"
+PASS AT-NFR-2-a
+PASS overload
+PASS claim
+PASS AT-NFR-16-a
+PASS AT-NFR-19-a
+PASS commit_wait
+PASS config2
+PASS restore_safety
+PASS no_config
+PASS help_lists_keys
+PASS U3_13_evidence_summary_json_complete
+exit=0
+
+PS> wsl -d Ubuntu -- bash -lc "cd /home/dipen/toolaah-wt/196-u3-13-g7-c3; env -u TOOLAAH_C3_CONF bash ops/bench/c3/run.sh --out /tmp/c3-win-out"; "exit=$LASTEXITCODE"; wsl -d Ubuntu -- bash -lc "test -e /tmp/c3-win-out/summary.json && echo summary.json written || echo no summary.json"
+run.sh: no config file at /home/dipen/toolaah-wt/196-u3-13-g7-c3/ops/bench/c3/bench.conf (pass --config or set TOOLAAH_C3_CONF)
+exit=2
+no summary.json

@@ -1,0 +1,144 @@
+date: 2026-12-11T02:35:43Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 GNU/Linux / Ubuntu 24.04.4 LTS (WSL2)
+bash: GNU bash, version 5.2.21(1)-release (x86_64-pc-linux-gnu)
+git: git version 2.43.0
+python: Python 3.12.3
+tools: fakes only (no postgres, no VPS, no docker daemon use, no network)
+checkout: 427c4c87 (factory/196-u3-13-g7-c3)
+
+$ ls ops/bench/c3/run.sh
+ls: cannot access 'ops/bench/c3/run.sh': No such file or directory
+$ bash ops/bench/c3/test.sh
+missing /home/dipen/toolaah-wt/196-u3-13-g7-c3/ops/bench/c3/run.sh
+FAIL AT-NFR-2-a
+  - happy: exit 0 (got 127)
+  - happy: PASS save_p99
+  - happy: PASS reallot_p95
+  - happy: PASS reallot_latest_wins
+  - happy: save_n 40
+  - happy: n < 1000 gives indicative true
+  - happy: reallot_n 200
+  - happy: reallot p95 <= 1500
+  - happy: reallot_latest_wins true
+  - n1000: save_n 1000
+  - n1000: indicative false
+  - p99 600: exit 1 (got 127)
+  - p99 600: FAIL save_p99
+  - p99 600: save_p99_ms 600
+  - reallot 2 s: exit 1 (got 127)
+  - reallot 2 s: FAIL reallot_p95
+  - stale last: exit 1 (got 127)
+  - stale last: FAIL reallot_latest_wins
+  - stale last: reallot_latest_wins false
+  stderr: bash: /home/dipen/toolaah-wt/196-u3-13-g7-c3/ops/bench/c3/run.sh: No such file or directory
+FAIL overload
+  - happy: PASS overload
+  - happy: busy_count 1
+  - happy: first_busy_inflight 65
+  - happy: busy_below_limit false
+  - busy at 33: FAIL overload
+  - busy at 33: busy_below_limit true
+  - busy at 33: first_busy_inflight 33
+  - no busy at 65: FAIL overload
+  - no busy at 65: busy_count 0
+  - no retry_after_ms: FAIL overload
+  - no retry_after_ms: reason named
+  stderr: bash: /home/dipen/toolaah-wt/196-u3-13-g7-c3/ops/bench/c3/run.sh: No such file or directory
+FAIL claim
+  - happy: PASS claim_acquire
+  - happy: PASS claim_lease
+  - happy: claim_acquire_max_ms 30
+  - happy: lease checks all true
+  - happy: not_applicable lists the minute-long checks
+  - acquire 300 ms: FAIL claim_acquire
+  - lease off 1.5 s: FAIL claim_lease
+  - lease off 1.5 s: lease_within_1s false
+  - duplicate re-runs: FAIL claim_lease
+  - duplicate re-runs: dup check false
+  stderr: bash: /home/dipen/toolaah-wt/196-u3-13-g7-c3/ops/bench/c3/run.sh: No such file or directory
+FAIL AT-NFR-16-a
+  - happy: PASS one_winner_bar
+  - happy: PASS one_winner_doc_no
+  - two 2xx on one bar: FAIL one_winner_bar
+  - two 2xx on one bar: one_winner_bar false
+  - duplicate live allocation: FAIL one_winner_bar
+  - duplicate doc number: FAIL one_winner_doc_no
+  - duplicate doc number: one_winner_doc_no false
+  stderr: bash: /home/dipen/toolaah-wt/196-u3-13-g7-c3/ops/bench/c3/run.sh: No such file or directory
+FAIL AT-NFR-19-a
+  - happy: PASS rss_peak
+  - happy: rss_flag false
+  - peak 900: exit 1 (got 127)
+  - peak 900: FAIL rss_peak
+  - peak 900: rss_peak_mb 900
+  - steady 700: exit 0 (got 127)
+  - steady 700: PASS rss_peak
+  - steady 700: FLAG line
+  - steady 700: rss_flag true
+  - steady 700: rss_steady_mb 700
+  stderr: bash: /home/dipen/toolaah-wt/196-u3-13-g7-c3/ops/bench/c3/run.sh: No such file or directory
+FAIL commit_wait
+  - 60 ms: exit 0 (got 127)
+  - 60 ms: FLAG Lakshmana line
+  - 60 ms: commit_wait_flag true
+  - 60 ms: commit_wait_p99_ms 60
+  - 20 ms: commit_wait_flag false
+  stderr: bash: /home/dipen/toolaah-wt/196-u3-13-g7-c3/ops/bench/c3/run.sh: No such file or directory
+summary_check: cannot read /home/dipen/.toolaah-factory/tmp/183/tmp.9oYRBRUjS2/case.IMRmlK/out/summary.json: [Errno 2] No such file or directory: '/home/dipen/.toolaah-factory/tmp/183/tmp.9oYRBRUjS2/case.IMRmlK/out/summary.json'
+FAIL config2
+  - happy: PASS block_3001
+  - happy: block_3001 true
+  - happy: PASS readyz_503_during_outage
+  - happy: readyz_503_during_outage true
+  - happy: PASS no_degrade
+  - happy: no_degrade true
+  - happy: PASS stay_down
+  - happy: stay_down true
+  - happy: PASS inflight_3006
+  - happy: inflight_3006 true
+  - happy: PASS deadline_3006
+  - happy: deadline_3006 true
+  - happy: PASS late_commit_not_done
+  - happy: late_commit_not_done true
+  - happy: PASS recovery_gated
+  - happy: recovery_gated true
+  - happy: PASS flap
+  - happy: flap true
+  - happy: recovery_ms measured
+  - happy: flap = outage then restore back to back
+  - 2xx in outage: FAIL block_3001
+  - changed sync names: FAIL no_degrade
+  - readyz 200 catching up: FAIL recovery_gated
+  - in-flight 200: FAIL inflight_3006
+  - late DONE: FAIL late_commit_not_done
+  stderr: bash: /home/dipen/toolaah-wt/196-u3-13-g7-c3/ops/bench/c3/run.sh: No such file or directory
+FAIL restore_safety
+  - one outage started
+  - restore_cmd ran exactly once
+  stderr: bash: /home/dipen/toolaah-wt/196-u3-13-g7-c3/ops/bench/c3/run.sh: No such file or directory
+FAIL no_config
+  - missing --config: exit 2 (got 127)
+  - no config: exit 2 (got 127)
+  stderr: bash: /home/dipen/toolaah-wt/196-u3-13-g7-c3/ops/bench/c3/run.sh: No such file or directory
+grep: /home/dipen/toolaah-wt/196-u3-13-g7-c3/ops/bench/c3/bench.conf.example: No such file or directory
+FAIL help_lists_keys
+  - --help exit 0 (got 127)
+  stderr: bash: /home/dipen/toolaah-wt/196-u3-13-g7-c3/ops/bench/c3/run.sh: No such file or directory
+summary_check: cannot read /home/dipen/.toolaah-factory/tmp/183/tmp.9oYRBRUjS2/case.IMRmlK/out/summary.json: [Errno 2] No such file or directory: '/home/dipen/.toolaah-factory/tmp/183/tmp.9oYRBRUjS2/case.IMRmlK/out/summary.json'
+summary_check: cannot read /home/dipen/toolaah-wt/196-u3-13-g7-c3/ops/bench/c3/../../../evidence/g7-c3/summary.json: [Errno 2] No such file or directory: '/home/dipen/toolaah-wt/196-u3-13-g7-c3/ops/bench/c3/../../../evidence/g7-c3/summary.json'
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+FileNotFoundError: [Errno 2] No such file or directory: '/home/dipen/.toolaah-factory/tmp/183/tmp.9oYRBRUjS2/case.IMRmlK/out/summary.json'
+summary_check: cannot read /home/dipen/.toolaah-factory/tmp/183/tmp.9oYRBRUjS2/bad.json: [Errno 2] No such file or directory: '/home/dipen/.toolaah-factory/tmp/183/tmp.9oYRBRUjS2/bad.json'
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+FileNotFoundError: [Errno 2] No such file or directory: '/home/dipen/.toolaah-factory/tmp/183/tmp.9oYRBRUjS2/case.IMRmlK/out/summary.json'
+summary_check: cannot read /home/dipen/.toolaah-factory/tmp/183/tmp.9oYRBRUjS2/bad.json: [Errno 2] No such file or directory: '/home/dipen/.toolaah-factory/tmp/183/tmp.9oYRBRUjS2/bad.json'
+FAIL U3_13_evidence_summary_json_complete
+  - fakes run: validator passes
+  - fakes run: source fakes
+  - fakes run: pass false
+  - fakes run: unit U3.13
+  - committed evidence: validator passes
+  stderr: bash: /home/dipen/toolaah-wt/196-u3-13-g7-c3/ops/bench/c3/run.sh: No such file or directory
+exit=1
