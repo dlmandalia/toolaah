@@ -1,0 +1,141 @@
+date: 2026-12-11T12:16:35Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS (WSL2)
+shell: GNU bash 5.2.21(1)-release
+checkout: 7c0ea06f79bf1ad7a9b6232b517b20498c52d0b4 (factory/191-u3-21-restore-drill)
+# Red run: check_summary.py exists, summary.json, linux.log and windows.log do not yet.
+
+$ ls evidence/restore-drill
+check_summary.py
+red.log
+exit=0
+
+$ python3 evidence/restore-drill/check_summary.py evidence/restore-drill
+FAIL summary_json_present: no summary.json in evidence/restore-drill
+FAIL U3_21_evidence_summary_json_complete
+exit=1
+expected: red run, no summary.json yet
+
+$ python3 evidence/restore-drill/check_summary.py --self-test
+PASS template accepted
+PASS rejects extra top-level key
+PASS rejects missing unit
+PASS rejects missing commit
+PASS rejects missing image_digests
+PASS rejects missing pass
+PASS rejects missing numbers
+PASS rejects empty unit
+PASS rejects empty commit
+PASS rejects empty image_digests
+PASS rejects empty numbers
+PASS rejects empty pass
+PASS rejects unit U3.10
+PASS rejects short commit
+PASS rejects upper-case commit
+PASS rejects digest not sha256
+PASS rejects digest 63 hex
+PASS rejects pass is a string
+PASS rejects rto_budget_s 3600
+PASS rejects missing numbers.rto_budget_s
+PASS rejects missing numbers.latest
+PASS rejects null numbers.latest
+PASS rejects missing numbers.latest.total_s
+PASS rejects null numbers.latest.total_s
+PASS rejects missing numbers.latest.restored_last_seq
+PASS rejects null numbers.latest.restored_last_seq
+PASS rejects missing numbers.latest.standby_last_seq
+PASS rejects null numbers.latest.standby_last_seq
+PASS rejects missing numbers.latest.acked_txns_missing
+PASS rejects null numbers.latest.acked_txns_missing
+PASS rejects missing numbers.latest.drill_exit
+PASS rejects null numbers.latest.drill_exit
+PASS rejects missing numbers.latest.backup_label
+PASS rejects null numbers.latest.backup_label
+PASS rejects missing numbers.latest.recovery_target
+PASS rejects null numbers.latest.recovery_target
+PASS rejects missing numbers.latest.restored_last_hash
+PASS rejects null numbers.latest.restored_last_hash
+PASS rejects missing numbers.latest.standby_last_hash
+PASS rejects null numbers.latest.standby_last_hash
+PASS rejects missing numbers.latest.standby_flush_lsn
+PASS rejects null numbers.latest.standby_flush_lsn
+PASS rejects missing numbers.latest.restored_replay_lsn
+PASS rejects null numbers.latest.restored_replay_lsn
+PASS rejects missing numbers.latest.step_seconds
+PASS rejects null numbers.latest.step_seconds
+PASS rejects missing numbers.latest.rows
+PASS rejects null numbers.latest.rows
+PASS rejects string numbers.latest.total_s
+PASS rejects string numbers.latest.restored_last_seq
+PASS rejects string numbers.latest.standby_last_seq
+PASS rejects string numbers.latest.acked_txns_missing
+PASS rejects string numbers.latest.drill_exit
+PASS rejects missing numbers.latest.step_seconds.info
+PASS rejects missing numbers.latest.step_seconds.restore
+PASS rejects missing numbers.latest.step_seconds.start
+PASS rejects missing numbers.latest.step_seconds.recovery
+PASS rejects missing numbers.latest.step_seconds.checks
+PASS rejects latest rows entry not a number
+PASS rejects latest hash not 64 hex
+PASS rejects latest LSN not X/Y
+PASS rejects pass true, latest total_s 1801
+PASS rejects pass true, latest hash differs
+PASS rejects pass true, latest seq differs
+PASS rejects pass true, latest rows differ
+PASS rejects pass true, latest rows empty
+PASS rejects pass true, latest acked_txns_missing 1
+PASS rejects pass true, latest drill_exit 30
+PASS rejects missing numbers.pitr
+PASS rejects null numbers.pitr
+PASS rejects missing numbers.pitr.total_s
+PASS rejects null numbers.pitr.total_s
+PASS rejects missing numbers.pitr.restored_last_seq
+PASS rejects null numbers.pitr.restored_last_seq
+PASS rejects missing numbers.pitr.standby_last_seq
+PASS rejects null numbers.pitr.standby_last_seq
+PASS rejects missing numbers.pitr.acked_txns_missing
+PASS rejects null numbers.pitr.acked_txns_missing
+PASS rejects missing numbers.pitr.drill_exit
+PASS rejects null numbers.pitr.drill_exit
+PASS rejects missing numbers.pitr.backup_label
+PASS rejects null numbers.pitr.backup_label
+PASS rejects missing numbers.pitr.recovery_target
+PASS rejects null numbers.pitr.recovery_target
+PASS rejects missing numbers.pitr.restored_last_hash
+PASS rejects null numbers.pitr.restored_last_hash
+PASS rejects missing numbers.pitr.standby_last_hash
+PASS rejects null numbers.pitr.standby_last_hash
+PASS rejects missing numbers.pitr.standby_flush_lsn
+PASS rejects null numbers.pitr.standby_flush_lsn
+PASS rejects missing numbers.pitr.restored_replay_lsn
+PASS rejects null numbers.pitr.restored_replay_lsn
+PASS rejects missing numbers.pitr.step_seconds
+PASS rejects null numbers.pitr.step_seconds
+PASS rejects missing numbers.pitr.rows
+PASS rejects null numbers.pitr.rows
+PASS rejects string numbers.pitr.total_s
+PASS rejects string numbers.pitr.restored_last_seq
+PASS rejects string numbers.pitr.standby_last_seq
+PASS rejects string numbers.pitr.acked_txns_missing
+PASS rejects string numbers.pitr.drill_exit
+PASS rejects missing numbers.pitr.step_seconds.info
+PASS rejects missing numbers.pitr.step_seconds.restore
+PASS rejects missing numbers.pitr.step_seconds.start
+PASS rejects missing numbers.pitr.step_seconds.recovery
+PASS rejects missing numbers.pitr.step_seconds.checks
+PASS rejects pitr rows entry not a number
+PASS rejects pitr hash not 64 hex
+PASS rejects pitr LSN not X/Y
+PASS rejects pass true, pitr total_s 1801
+PASS rejects pass true, pitr hash differs
+PASS rejects pass true, pitr seq differs
+PASS rejects pass true, pitr rows differ
+PASS rejects pass true, pitr rows empty
+PASS rejects pass true, pitr acked_txns_missing 1
+PASS rejects pass true, pitr drill_exit 30
+PASS rejects pass true, linux.log unmarked exit=21
+PASS rejects linux.log missing
+PASS rejects pass true, windows.log unmarked exit=21
+PASS rejects windows.log missing
+PASS U3_21_evidence_summary_json_complete --self-test
+exit=0
+
