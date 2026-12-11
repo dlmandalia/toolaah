@@ -1,0 +1,172 @@
+date: 2026-12-11T09:02:38Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 GNU/Linux / Ubuntu 24.04.4 LTS (WSL2)
+shell: GNU bash 5.2.21(1)-release
+checkout: c32af9bf (factory/190-u3-15-g7-c5), before ops/bench/c5/run.sh existed
+
+# Tests, fakes, fixtures and validator written first; run before ops/bench/c5/run.sh existed.
+$ ls ops/bench/c5/run.sh
+ls: cannot access 'ops/bench/c5/run.sh': No such file or directory
+
+$ bash ops/bench/c5/test.sh
+missing /home/dipen/toolaah-wt/190-u3-15-g7-c5/ops/bench/c5/run.sh
+FAIL AT-NFR-1-a
+  - cli 100: exit 0 (got 127)
+  - cli 100: PASS
+  - cli 100: line H-CLI PASS
+  - cli 100: both default providers
+  - cli 100: n = 100 each
+  - cli 100: p50/p95 = 800 ms
+  - cli 100: outcomes counted
+  - cli 100: 200 calls to /extract
+  - cli 100: 200 unique claim keys
+  - cli 100: one-step chain, cap_ms null
+  - cli 100: source fakes
+  - cli 99: FAIL
+  - cli 99: reason names a provider
+  - cli 99: n = 99
+  - cli 99: line H-CLI FAIL
+  - unreachable: FAIL
+  - unreachable: reason says unreachable
+  - no --allow-paid: exit 0 (got 127)
+  - no --allow-paid: NOT-RUN
+  - no --allow-paid: reason
+  - no --allow-paid: line
+  - qwen 9 s: PASS
+  - qwen 9 s: n = 100
+  - qwen 9 s: p95 = 9
+  - qwen 9 s: checks true
+  - qwen 9 s: threads 6 of 8 cores
+  - qwen 9 s: no fallback
+  - qwen 9 s: 100 completions
+  - qwen 9 s: docker inspect read
+  - qwen 11 s: FAIL
+  - qwen 11 s: fallback in numbers
+  - qwen 11 s: fallback in log
+  - threads 8: FAIL
+  - threads 8: reason
+  - no mlock: FAIL
+  - no mlock: reason
+  - no warmup: FAIL
+  - lscpu: cores detected
+  - lscpu: called
+  - qwen off: NOT-RUN
+  - qwen off: line
+  stderr: bash: /home/dipen/toolaah-wt/190-u3-15-g7-c5/ops/bench/c5/run.sh: No such file or directory
+FAIL AT-NFR-22-a
+  - linux: exit 0 (got 127)
+  - linux: host PASS
+  - linux: windows not run, ts NOT-RUN
+  - linux: both phases
+  - linux: both peers
+  - linux: rtt p99 10
+  - linux: n 20, indicative
+  - linux: udp true
+  - linux: wal fsync p99 2
+  - linux: ping per peer per phase
+  - linux: load started and stopped
+  - linux: upload started and stopped
+  - linux: replication read-only select
+  - windows: host PASS, linux kept
+  - windows: ts PASS
+  - windows: line H-TS PASS
+  - derp: FAIL
+  - derp: ALERT line
+  - derp: relay recorded
+  - rtt 45: FAIL
+  - rtt 45: reason
+  - wal 12: FAIL
+  - wal 12: p99 12
+  - wal 12: reason
+  - udp false: FAIL
+  - port 3478: FAIL
+  - no standby row: FAIL
+  - n 1000: not indicative
+  - no load cmd: NOT-RUN
+  - 24GB sleep 0: PASS
+  - 24GB: powercfg query
+  - 24GB: line
+  - 16GB: FAIL
+  - 24576MB CRLF: PASS
+  - no [wsl2] memory: FAIL
+  - sleep 900 s: FAIL
+  - no WSL: NOT-RUN
+  stderr: bash: /home/dipen/toolaah-wt/190-u3-15-g7-c5/ops/bench/c5/run.sh: No such file or directory
+head: cannot open '/home/dipen/.toolaah-factory/tmp/185/tmp.QTTqnv2ZBr/case.6wVmcJ/out/fsync/round-1.acked' for reading: No such file or directory
+sed: can't read /home/dipen/.toolaah-factory/tmp/185/tmp.QTTqnv2ZBr/case.6wVmcJ/state/db: No such file or directory
+ops/bench/c5/test.sh: line 356: /home/dipen/.toolaah-factory/tmp/185/tmp.QTTqnv2ZBr/case.bXk7VN/out/fsync/round-1.acked: No such file or directory
+FAIL AT-NFR-8-a
+  - arm: prompt
+  - arm: settings recorded
+  - arm: armed marker
+  - arm: table created once
+  - arm: inserts
+  - verify: exit 0 (got 127)
+  - verify: one round, missing 0
+  - verify: fields
+  - verify twice: still one round
+  - 1 round: NOT-RUN 1/10
+  - 1 round: numbers
+  - missing id: missing 1
+  - missing id: FAIL
+  - missing id: line
+  - torn tail: counted, not missing
+  - 9 rounds: NOT-RUN 9/10
+  - 10 rounds: PASS
+  - 10 rounds, last missing 2: FAIL
+  - after 10 rounds: next round is 11
+  - nothing armed: reason
+  - fsync off: reason
+  - rounds_min 9: exit 2 (got 127)
+  stderr: bash: /home/dipen/toolaah-wt/190-u3-15-g7-c5/ops/bench/c5/run.sh: No such file or directory
+FAIL U3_15_no_config_exit_2
+  - default: exit 2 (got 127)
+  - TOOLAAH_C5_CONF missing file: exit 2 (got 127)
+  - TOOLAAH_C5_CONF set: summary.json written
+  - unknown key: exit 2 (got 127)
+  - unknown hook: exit 2 (got 127)
+  stderr: bash: /home/dipen/toolaah-wt/190-u3-15-g7-c5/ops/bench/c5/run.sh: No such file or directory
+FAIL U3_15_hook_select_keeps_last
+  - wsl only: others not selected
+  - wsl only: one line per hook
+  - qwen then: wsl kept
+  - cli then: wsl and qwen kept
+  - cli then: no wsl re-run
+  stderr: bash: /home/dipen/toolaah-wt/190-u3-15-g7-c5/ops/bench/c5/run.sh: No such file or directory
+cp: cannot stat '/home/dipen/.toolaah-factory/tmp/185/tmp.QTTqnv2ZBr/case.xbFcLr/bad.json': No such file or directory
+FAIL U3_15_evidence_summary_json_complete
+  - fakes run: exit 0 (got 127)
+  - fakes run: summary valid
+  - fakes run: unit U3.15
+  - fakes run: five hooks
+  - fakes run: two image digests
+  - fakes run: defects list
+  - fakes run: pass false
+  - fakes run: one line per hook
+  - committed evidence/g7-c5/summary.json valid
+  - live all PASS with pass true accepted
+  - FAIL with an open defect, pass true accepted
+  - defect: wsl FAIL linked to D-570
+  - defect: defects lists open ids only
+  - defect: still pass false (fakes, NOT-RUN)
+  stderr: bash: /home/dipen/.toolaah-factory/tmp/185/tmp.QTTqnv2ZBr/case.JwiBFA/copy/ops/bench/c5/run.sh: No such file or directory
+FAIL U3_15_help_lists_every_key
+  - --help exit 0 (got 127)
+  - --help lists fsync-arm
+  - --help lists fsync-verify
+  - --help lists --allow-paid
+  - --help lists --hook
+  - --help lists --config
+  - --help lists --out
+  - bench.conf.example has keys
+  stderr: bash: /home/dipen/.toolaah-factory/tmp/185/tmp.QTTqnv2ZBr/case.JwiBFA/copy/ops/bench/c5/run.sh: No such file or directory
+99:no_power_calls() { ! grep -qE 'shutdown|poweroff|reboot|halt' "$C/calls.log"; }
+552:  check "no power, reboot or settings write in *.sh" \
+553:    bash -c "! grep -nE 'shutdown|poweroff|reboot|powercfg[^ ]* +/(change|set)|ALTER SYSTEM|>> *.*\\.wslconfig' '$here/'*.sh"
+grep: /home/dipen/toolaah-wt/190-u3-15-g7-c5/ops/bench/c5/run.sh: No such file or directory
+grep: /home/dipen/toolaah-wt/190-u3-15-g7-c5/ops/bench/c5/run.sh: No such file or directory
+grep: /home/dipen/toolaah-wt/190-u3-15-g7-c5/ops/bench/c5/run.sh: No such file or directory
+FAIL U3_15_bench_is_read_only
+  - no power, reboot or settings write in *.sh
+  - writes only summary.json in --out
+  stderr: bash: /home/dipen/toolaah-wt/190-u3-15-g7-c5/ops/bench/c5/run.sh: No such file or directory
+exit=1
