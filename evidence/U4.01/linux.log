@@ -1,6 +1,6 @@
 # U4.01 Linux evidence: bash ops/package/test.sh
-# date (UTC): 2026-12-11T18:00:42Z
-# commit: c8a70b60 (branch factory/277-u4-01-release-self)
+# date (UTC): 2026-12-11T18:36:10Z
+# commit: 59b5fd85 (branch factory/277-u4-01-release-self)
 # uname: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64
 # GNU bash, version 5.2.21(1)-release (x86_64-pc-linux-gnu)
 # Python 3.12.3

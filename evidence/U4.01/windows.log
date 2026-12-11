@@ -1,6 +1,6 @@
 # U4.01 Windows evidence: ops/package/test.ps1 on the Windows host (WSL2 interop), PowerShell 7 and Windows PowerShell 5.1
-# date (UTC): 2026-12-11T18:02:56Z
-# commit: c8a70b60 (branch factory/277-u4-01-release-self)
+# date (UTC): 2026-12-11T18:36:23Z
+# commit: 59b5fd85 (branch factory/277-u4-01-release-self)
 # Windows: Microsoft Windows NT 10.0.26300.0
 $ pwsh -NoProfile -ExecutionPolicy Bypass -File ops/package/test.ps1
 # PowerShell 7.6.10
