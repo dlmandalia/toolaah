@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# toolaah-bench-fake
+# Fake docker.
+#   image inspect --format ... <image>   prints a fixed sha256 id
+#   inspect <container>                  prints a llama-server container whose
+#                                        Args come from the scenario
+# Scenario keys:
+#   docker        exit code (default 0)
+#   qwen_threads  --threads value (default 6)
+#   qwen_mlock    yes or no (default yes)
+#   qwen_warmup   yes, or no (adds --no-warmup) (default yes)
+. "$(dirname "$0")/lib.sh"
+fake_log "$@"
+rc=$(fake_next docker 0)
+((rc == 0)) || exit "$rc"
+if [[ $1 == image ]]; then
+  echo "sha256:$(printf '%064d' 0 | tr 0 a)"
+  exit 0
+fi
+args="\"--model\", \"/models/qwen.gguf\", \"--threads\", \"$(fake_next qwen_threads 6)\", \"--n-predict\", \"128\""
+[[ $(fake_next qwen_mlock yes) == yes ]] && args+=', "--mlock"'
+[[ $(fake_next qwen_warmup yes) == yes ]] || args+=', "--no-warmup"'
+printf '[{"Name": "/%s", "Path": "llama-server", "Args": [%s], "Config": {"Entrypoint": ["llama-server"], "Cmd": [%s]}}]\n' \
+  "${*: -1}" "$args" "$args"

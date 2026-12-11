@@ -1,0 +1,60 @@
+#!/usr/bin/env bash
+# toolaah-bench-fake
+# Fake psql: answers the SQL run.sh sends with -c. The fake DB is
+# <case dir>/state/db, one "<id> <round>" line per committed row.
+#   pg_stat_replication           standby fsync ms (flush_lag - write_lag)
+#   show <setting>                fsync, full_page_writes, synchronous_commit,
+#                                 synchronous_standby_names
+#   create table ... c5_fsync_ack nothing
+#   insert into c5_fsync_ack      appends a row and prints its id
+#   select id from c5_fsync_ack   ids of one round
+# Scenario keys:
+#   wal_ms        standby fsync ms per sample, or missing (no row) (default 2)
+#   pg_fsync      SHOW fsync (default on)
+#   pg_fpw        SHOW full_page_writes (default on)
+#   pg_insert_ms  sleep per insert in ms (default 10)
+. "$(dirname "$0")/lib.sh"
+fake_log "$@"
+
+sql=''
+while (($# > 0)); do
+  case $1 in
+    -c) sql=$2 && shift 2 ;;
+    -d | -v | -F) shift 2 ;;
+    *) shift ;;
+  esac
+done
+lower=${sql,,}
+
+case $lower in
+  *pg_stat_replication*)
+    v=$(fake_next wal_ms 2)
+    [[ $v == missing ]] || echo "$v"
+    ;;
+  'show fsync') fake_next pg_fsync on ;;
+  'show full_page_writes') fake_next pg_fpw on ;;
+  'show synchronous_commit') echo on ;;
+  'show synchronous_standby_names') echo 'FIRST 1 (vps)' ;;
+  *'create table'*c5_fsync_ack*) : ;;
+  *'insert into c5_fsync_ack'*)
+    [[ $lower =~ values\ \(([0-9]+),\ *([0-9]+), ]] || exit 3
+    round=${BASH_REMATCH[1]}
+    sleep "$(awk -v m="$(fake_next pg_insert_ms 10)" 'BEGIN { printf "%.3f", m / 1000 }')"
+    exec 9>>"$fake_root/state/db.lock"
+    flock 9
+    id=$(($(cat "$fake_root/state/seq" 2>/dev/null || echo 0) + 1))
+    echo "$id" >"$fake_root/state/seq"
+    echo "$id $round" >>"$fake_root/state/db"
+    flock -u 9
+    echo "$id"
+    ;;
+  *'select id from c5_fsync_ack where round = '*)
+    round=${lower##*round = }
+    round=${round%%[^0-9]*}
+    awk -v r="$round" '$2 == r { print $1 }' "$fake_root/state/db" 2>/dev/null || true
+    ;;
+  *)
+    echo "fake psql: unexpected SQL: $sql" >&2
+    exit 3
+    ;;
+esac

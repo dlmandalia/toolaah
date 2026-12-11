@@ -1,0 +1,20 @@
+# C5 bench config for test.sh: every tool and command is a fake in @BIN@.
+curl_bin=@BIN@/curl
+docker_bin=@BIN@/docker
+psql_bin=@BIN@/psql
+tailscale_bin=@BIN@/tailscale
+powercfg_bin=@BIN@/powercfg
+images=toolaah-core toolaah-qwen
+adapter_url=http://fake.invalid:8090/v1
+cli_request_file=@FIX@/cli-request.json
+qwen_url=http://fake.invalid:18091
+qwen_request_file=@FIX@/qwen-request.json
+physical_cores=8
+ts_ping_n=20
+ts_load_cmd=@BIN@/load --rate 20
+ts_upload_cmd=@BIN@/upload --mb 10
+pg_dsn=postgresql://bench@fake.invalid:5432/toolaah
+fsync_dsn=postgresql://bench@fake.invalid:5432/c5_scratch
+fsync_workers=2
+wslconfig_path=@FIX@/wslconfig-24gb
+proc_version_file=@FIX@/proc-version-wsl

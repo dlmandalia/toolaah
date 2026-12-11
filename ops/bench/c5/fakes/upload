@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# toolaah-bench-fake
+# Fake ts_upload_cmd / ts_load_cmd (load is a copy): runs until stopped and
+# logs "<name> stopped" when run.sh's trap sends TERM.
+. "$(dirname "$0")/lib.sh"
+fake_log "$@"
+trap 'fake_log stopped; exit 0' TERM
+while :; do
+  sleep 0.1
+done

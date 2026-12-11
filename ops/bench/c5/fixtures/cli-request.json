@@ -1,0 +1,9 @@
+{
+  "job": "wa_intent",
+  "prompt_ver": "bench",
+  "schema_ver": "bench",
+  "input": {"text": "need 2 trucks 25t ex-mill tomorrow"},
+  "ctx": {},
+  "cloud_window_ms": 5450,
+  "local_deadline_ms": 0
+}

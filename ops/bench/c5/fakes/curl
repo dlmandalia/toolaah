@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+# toolaah-bench-fake
+# Fake curl for ops/bench/c5/run.sh. Reads the arguments run.sh passes
+# (-o body, -w, -X, -H, --data-binary @file, URL), writes a body and prints
+# "<http code> <time_total>" for -w.
+#   <url>/extract     ai-adapter postExtract: the provider comes from the chain;
+#                     the request body is logged as "curl body <json>"
+#   <url>/completion  llama-server completion
+# Scenario keys:
+#   adapter     up, or down (curl exit 7, nothing answered) (default up)
+#   cli_ms      latency_ms of an /extract answer (default 800)
+#   cli_status  ok or exhausted (default ok)
+#   qwen_s      time_total of a /completion call in seconds (default 4)
+#   qwen_http   HTTP code of a /completion call (default 200)
+. "$(dirname "$0")/lib.sh"
+fake_log "$@"
+
+out=/dev/null
+data=''
+url=''
+while (($# > 0)); do
+  case $1 in
+    -o) out=$2 && shift 2 ;;
+    --data-binary) data=${2#@} && shift 2 ;;
+    -w | -X | -H | --max-time) shift 2 ;;
+    -*) shift ;;
+    *) url=$1 && shift ;;
+  esac
+done
+
+case $url in
+  */extract)
+    if [[ $(fake_next adapter up) == down ]]; then
+      echo 'curl: (7) Failed to connect' >&2
+      printf '000 0.000000'
+      exit 7
+    fi
+    fake_log body "$(tr -d '\n' <"$data")"
+    provider=$(grep -oE '"provider": *"[^"]*"' "$data" | head -n 1 | sed -E 's/.*"([^"]*)"$/\1/')
+    ms=$(fake_next cli_ms 800)
+    status=$(fake_next cli_status ok)
+    outcome=ok
+    [[ $status == ok ]] || outcome=timeout
+    printf '{"status":"%s","json":{},"provider":"%s","model":"fake","latency_ms":%s,"queue_ms":0,"attempts":[{"provider":"%s","outcome":"%s","ms":%s}]}' \
+      "$status" "$provider" "$ms" "$provider" "$outcome" "$ms" >"$out"
+    awk -v m="$ms" 'BEGIN { printf "200 %.6f", m / 1000 }'
+    ;;
+  */completion)
+    code=$(fake_next qwen_http 200)
+    printf '{"content":"fake","tokens_predicted":128}' >"$out"
+    printf '%s %s.000000' "$code" "$(fake_next qwen_s 4)"
+    ;;
+  *)
+    printf '404 0.001000'
+    ;;
+esac
