@@ -1,0 +1,7 @@
+$ python3 tools/skip-lint/skip_lint.py    # from the repo root
+skip_lint: ok, 565 files under crates/*/tests, no raw SKIP print
+exit 0
+
+$ cd /tmp && python3 <repo>/tools/skip-lint/skip_lint.py <repo>
+skip_lint: ok, 565 files under crates/*/tests, no raw SKIP print
+exit 0
