@@ -1,0 +1,107 @@
+date: 2026-12-11T14:49:06Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 GNU/Linux / Ubuntu 24.04.4 LTS (WSL2)
+checkout: 2acf63d8 (factory/185-u3-12c-g7-c2), before run.sh and hdr.py exist
+
+$ bash ops/bench/c2/c/test.sh
+FAIL AT-NFR-1-a
+  - clean 500-sample run exits 0
+  - n = 500
+  - p50_ms = nearest rank 8488
+  - p95_ms = nearest rank 10735
+  - max_ms = 10987
+  - no p99 number
+  - max reply asserted
+  - a 60,000 ms sample exits 1
+  - pass false
+  - reason names max reply
+  stderr: bash: /home/dipen/toolaah-wt/185-u3-12c-g7-c2/ops/bench/c2/c/run.sh: No such file or directory
+FAIL AT-FR-120-a
+  - driver called once as --path local --offset 0 --count 500
+  - a cloud line exits 1
+  - wrong_path = 1
+  - the cloud sample is not in n
+  - pass false
+  stderr: bash: /home/dipen/toolaah-wt/185-u3-12c-g7-c2/ops/bench/c2/c/run.sh: No such file or directory
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+ModuleNotFoundError: No module named 'hdr'
+FAIL U3_12c_evidence_summary_json_complete
+  - exactly the five keys
+  - unit U3.12c
+  - commit is a sha
+  - image_digests sorted unique
+  - pass true
+  - n 500 with p50 and p95
+  - status ran, no reason
+  - counters zero
+  - wall_s and peak_rss_mb recorded
+  - offset 0, count 500
+  - hdr parameters
+  - histogram decodes to count 500 with the stated parameters
+  - log written for this host
+  stderr: bash: /home/dipen/toolaah-wt/185-u3-12c-g7-c2/ops/bench/c2/c/run.sh: No such file or directory
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+ModuleNotFoundError: No module named 'hdr'
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+ModuleNotFoundError: No module named 'hdr'
+FAIL U3_12c_hdr_roundtrip
+  - encode -> decode round-trips counts and parameters
+  - V2 compressed cookie
+  stderr: bash: /home/dipen/toolaah-wt/185-u3-12c-g7-c2/ops/bench/c2/c/run.sh: No such file or directory
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+ModuleNotFoundError: No module named 'hdr'
+FAIL U3_12c_hdr_percentiles
+  - decoded percentiles match raw nearest rank within 3 digits
+  stderr: bash: /home/dipen/toolaah-wt/185-u3-12c-g7-c2/ops/bench/c2/c/run.sh: No such file or directory
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+ModuleNotFoundError: No module named 'hdr'
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+ModuleNotFoundError: No module named 'hdr'
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+ModuleNotFoundError: No module named 'hdr'
+FAIL U3_12c_hdr_merge
+  - merge of two 500-count histograms is 1000
+  - merge refuses mismatched digits
+  - merge refuses mismatched range
+  stderr: bash: /home/dipen/toolaah-wt/185-u3-12c-g7-c2/ops/bench/c2/c/run.sh: No such file or directory
+FAIL U3_12c_missing_driver
+  - exit 1
+  - names the driver
+  - five keys
+  - pass false, status not-run
+  stderr: bash: /home/dipen/toolaah-wt/185-u3-12c-g7-c2/ops/bench/c2/c/run.sh: No such file or directory
+FAIL U3_12c_stack_not_up
+  - exit 1
+  - stack not up
+  - pass false, status not-run, no digests
+  stderr: bash: /home/dipen/toolaah-wt/185-u3-12c-g7-c2/ops/bench/c2/c/run.sh: No such file or directory
+FAIL U3_12c_short_run
+  - 499 lines exits 1
+  - pass false, reason names n
+  stderr: bash: /home/dipen/toolaah-wt/185-u3-12c-g7-c2/ops/bench/c2/c/run.sh: No such file or directory
+FAIL U3_12c_count_not_500
+  - --count 10 exits 1
+  - driver asked for 10
+  - pass false, reason names count
+  stderr: bash: /home/dipen/toolaah-wt/185-u3-12c-g7-c2/ops/bench/c2/c/run.sh: No such file or directory
+FAIL U3_12c_bad_line_and_driver_exit
+  - exit 1
+  - bad_lines 1, n 500
+  - reason names bad lines and driver exit
+  stderr: bash: /home/dipen/toolaah-wt/185-u3-12c-g7-c2/ops/bench/c2/c/run.sh: No such file or directory
+FAIL U3_12c_usage
+  - --help exits 0
+  - --help names --driver
+  - --help names --out
+  - --help names --count
+  - --help names --offset
+  - unknown flag exits 2
+  - usage on stderr
+  stderr: bash: /home/dipen/toolaah-wt/185-u3-12c-g7-c2/ops/bench/c2/c/run.sh: No such file or directory
+exit 1

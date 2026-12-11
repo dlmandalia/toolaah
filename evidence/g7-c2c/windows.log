@@ -1,0 +1,27 @@
+date: 2026-12-11T14:58:41Z
+os: Microsoft Windows [Version 10.0.26300.10075]
+shell: Windows PowerShell 5.1.26100.10068 (powershell.exe; the issue's pwsh commands run in Windows PowerShell)
+wsl: distro Ubuntu (Ubuntu 24.04.4 LTS)
+checkout: d787ba0f (factory/185-u3-12c-g7-c2), worktree /home/dipen/toolaah-wt/185-u3-12c-g7-c2 inside the Ubuntu distro (this job's worktree is not under C:\toolaah-wt, so the commands cd to it in WSL)
+# Fakes only in test.sh. run.sh below is the real default run (no flags); it wrote the committed evidence/g7-c2c/summary.json.
+
+PS> wsl -d Ubuntu -- bash -lc "cd /home/dipen/toolaah-wt/185-u3-12c-g7-c2; bash ops/bench/c2/c/test.sh"
+PASS AT-NFR-1-a
+PASS AT-FR-120-a
+PASS U3_12c_evidence_summary_json_complete
+PASS U3_12c_hdr_roundtrip
+PASS U3_12c_hdr_percentiles
+PASS U3_12c_hdr_merge
+PASS U3_12c_missing_driver
+PASS U3_12c_stack_not_up
+PASS U3_12c_short_run
+PASS U3_12c_count_not_500
+PASS U3_12c_bad_line_and_driver_exit
+PASS U3_12c_usage
+exit 0
+
+PS> wsl -d Ubuntu -- bash -lc "cd /home/dipen/toolaah-wt/185-u3-12c-g7-c2; bash ops/bench/c2/c/run.sh"
+c2c: U3.12c local path, offset 0, count 500, out /home/dipen/toolaah-wt/185-u3-12c-g7-c2/evidence/g7-c2c, 2026-12-11T14:58:49Z
+c2c: commit d787ba0f167ee0d6d15dec3121625a2c5b300ec5, 0 toolaah containers, images: none
+c2c: NOT RUN: driver not found: /home/dipen/toolaah-wt/185-u3-12c-g7-c2/tests/e2e/latency/ai/run-local.sh (U3.02b local path driver)
+exit 1

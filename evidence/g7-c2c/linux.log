@@ -1,0 +1,27 @@
+date: 2026-12-11T14:58:28Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 GNU/Linux / Ubuntu 24.04.4 LTS (WSL2)
+shell: GNU bash 5.2.21(1)-release
+checkout: d787ba0f (factory/185-u3-12c-g7-c2)
+# Fakes only in test.sh. run.sh below is the real default run on this host (no flags).
+# This PC has only WSL2, whose /proc/version names microsoft, so run.sh's own tee goes to windows.log; this file is the captured WSL shell session.
+
+$ bash ops/bench/c2/c/test.sh
+PASS AT-NFR-1-a
+PASS AT-FR-120-a
+PASS U3_12c_evidence_summary_json_complete
+PASS U3_12c_hdr_roundtrip
+PASS U3_12c_hdr_percentiles
+PASS U3_12c_hdr_merge
+PASS U3_12c_missing_driver
+PASS U3_12c_stack_not_up
+PASS U3_12c_short_run
+PASS U3_12c_count_not_500
+PASS U3_12c_bad_line_and_driver_exit
+PASS U3_12c_usage
+exit 0
+
+$ bash ops/bench/c2/c/run.sh
+c2c: U3.12c local path, offset 0, count 500, out /home/dipen/toolaah-wt/185-u3-12c-g7-c2/evidence/g7-c2c, 2026-12-11T14:58:31Z
+c2c: commit d787ba0f167ee0d6d15dec3121625a2c5b300ec5, 0 toolaah containers, images: none
+c2c: NOT RUN: driver not found: /home/dipen/toolaah-wt/185-u3-12c-g7-c2/tests/e2e/latency/ai/run-local.sh (U3.02b local path driver)
+exit 1

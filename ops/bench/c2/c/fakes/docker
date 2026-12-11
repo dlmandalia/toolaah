@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Fake docker for ops/bench/c2/c/run.sh. Logs its argv to ../calls.log. The
+# case file ../containers holds one "<container id> <image id>" pair per line
+# (absent or empty = stack not up).
+#   ps ...                      prints the container ids
+#   inspect --format ... <ids>  prints the image id of each container
+root=$(cd "$(dirname "$0")/.." && pwd)
+printf 'docker%s\n' "$(printf ' %s' "$@")" >>"$root/calls.log"
+list=$root/containers
+case $1 in
+  ps) [[ -f $list ]] && cut -d' ' -f1 "$list" ;;
+  inspect)
+    shift 3
+    for id in "$@"; do
+      grep "^$id " "$list" | cut -d' ' -f2
+    done
+    ;;
+  *) exit 1 ;;
+esac
