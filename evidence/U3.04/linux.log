@@ -1,0 +1,84 @@
+date: 2026-12-11T07:46:35Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS (WSL2)
+bash: GNU bash, version 5.2.21(1)-release (x86_64-pc-linux-gnu)
+git: git version 2.43.0
+checkout: 427c4c87 (factory/175-u3-04-fr-hidden); commit under test 427c4c877489f4cfeace7c94d446fcbecb2eedc6 (origin/main when the summary was taken)
+summary: /home/dipen/hidden-gate-out/main-427c4c87.txt (local factory/bin/hidden-gate summary lines saved by the operator; feedback-1 items 1-2, 6, ADR-043). No CI run URL: GitHub Actions is not the merge bar (ADR-023/037) and is billing-blocked.
+
+$ bash tools/test-all.sh
+not run: feedback-1 item 8 (Lakshmana 11-12): tools/test-all.* reads the holdout, so the builder does not run it. tools/test-all.sh exists on 427c4c87.
+exit=not-run
+
+$ git merge-base --is-ancestor 427c4c877489f4cfeace7c94d446fcbecb2eedc6 HEAD && echo ancestor
+ancestor
+exit=0
+
+$ ls -l /home/dipen/hidden-gate-out/main-427c4c87.txt && sha256sum /home/dipen/hidden-gate-out/main-427c4c87.txt
+-rw-r--r-- 1 dipen dipen 375902 Dec 11 13:03 /home/dipen/hidden-gate-out/main-427c4c87.txt
+11145ab8ed9d69e3151dc31b902e94ab3ce56681c980d3725a32bddb2692d7f2  /home/dipen/hidden-gate-out/main-427c4c87.txt
+exit=0
+
+$ wc -l < /home/dipen/hidden-gate-out/main-427c4c87.txt
+2682
+exit=0
+
+$ grep -c ' / PASS$' /home/dipen/hidden-gate-out/main-427c4c87.txt
+44
+exit=0
+
+$ grep -c ' / FAIL$' /home/dipen/hidden-gate-out/main-427c4c87.txt
+2634
+exit=0
+
+$ tail -4 /home/dipen/hidden-gate-out/main-427c4c87.txt
+hidden-gate: N/A no holdout tests for main-427c4c87
+hidden-gate: source=local-dir
+hidden-gate: junit=/tmp/hidden-gate-junit-zr2v2ds8
+hidden-gate: FAIL (2634 failed of 2678)
+exit=0
+
+$ grep -E "'(AT-)?FR-([0-9]|[12][0-9]|30)(-[a-z])?'" /home/dipen/hidden-gate-out/main-427c4c87.txt | wc -l
+398
+exit=0
+
+$ grep -E "'(AT-)?FR-([0-9]|[12][0-9]|30)(-[a-z])?'" /home/dipen/hidden-gate-out/main-427c4c87.txt | grep -c ' / PASS$'
+0
+exit=1
+
+$ grep -cE "'(AT-)?FR-(3|6|8|9|12|14|19|20|21|23|24|27|29)(-[a-z])?'" /home/dipen/hidden-gate-out/main-427c4c87.txt
+0
+exit=1
+
+$ grep -oE '^\| *FR-[0-9]+ ' defects/sweep-1-30.md | grep -oE '[0-9]+' | sort -un | tr '\n' ' '
+1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 exit=0
+
+$ # gate check (spec acceptance criterion 4)
+$ for n in 1 2 4 5 7 10 11 13 15 16 17 18 22 25 26 28 30; do
+    rows=$(grep -E "^\| *FR-$n *\|" defects/sweep-1-30.md)
+    echo "$rows" | grep -qE '\| *PASS *\|' && continue
+    d=$(echo "$rows" | grep -oE 'D-1[0-9]{2}' | head -1)
+    [ -n "$d" ] && grep -qE 'status: *open' "defects/$d.md" || echo "GATE FAIL FR-$n"
+  done
+exit=0
+(no output: every live FR in FR-1..30 has a PASS row or an open D-nnn)
+
+$ for f in defects/D-1*.md; do echo "$f $(grep -E '^(fr|owner_module|hot_path|status):' $f | tr '\n' ' ')"; done
+defects/D-100.md fr: FR-1 owner_module: M25 hot_path: no status: open 
+defects/D-101.md fr: FR-2 owner_module: M02 hot_path: yes status: open 
+defects/D-102.md fr: FR-4 owner_module: M32 hot_path: no status: open 
+defects/D-103.md fr: FR-5 owner_module: M20 hot_path: no status: open 
+defects/D-104.md fr: FR-7 owner_module: M09 hot_path: no status: open 
+defects/D-105.md fr: FR-10 owner_module: M25 hot_path: no status: open 
+defects/D-106.md fr: FR-11 owner_module: M21 hot_path: no status: open 
+defects/D-107.md fr: FR-13 owner_module: M29 hot_path: no status: open 
+defects/D-108.md fr: FR-15 owner_module: M10 hot_path: no status: open 
+defects/D-109.md fr: FR-16 owner_module: M09 hot_path: no status: open 
+defects/D-110.md fr: FR-17 owner_module: M09 hot_path: no status: open 
+defects/D-111.md fr: FR-18 owner_module: M11 hot_path: yes status: open 
+defects/D-112.md fr: FR-22 owner_module: M12 hot_path: yes status: open 
+defects/D-113.md fr: FR-25 owner_module: M16 hot_path: yes status: open 
+defects/D-114.md fr: FR-26 owner_module: M14 hot_path: yes status: open 
+defects/D-115.md fr: FR-28 owner_module: M19 hot_path: yes status: open 
+defects/D-116.md fr: FR-30 owner_module: M25 hot_path: no status: open 
+exit=0
+
