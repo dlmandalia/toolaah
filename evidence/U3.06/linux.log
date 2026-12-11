@@ -1,0 +1,38 @@
+date: 2026-12-11T08:34:56Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 GNU/Linux / Ubuntu 24.04.4 LTS (WSL2)
+python: Python 3.12.3
+input: local hidden-gate summary (ADR-043; GitHub Actions is not the merge bar, ADR-023/037)
+checkout: 1bf2fdea (factory/177-u3-06-fr-hidden, base origin/main 427c4c87)
+
+$ bash tools/test-all.sh
+not run in this unit: test-all reads the holdout (ADR-043 ruling item 8); the sweep input is the operator-saved summary below
+exit=not-run
+
+summary file: /home/dipen/hidden-gate-out/main-427c4c87.txt
+commit: 427c4c877489f4cfeace7c94d446fcbecb2eedc6
+operator run exit: exit=1
+
+$ grep -cE ' / PASS$' /home/dipen/hidden-gate-out/main-427c4c87.txt
+44
+exit=0
+$ grep -cE ' / FAIL$' /home/dipen/hidden-gate-out/main-427c4c87.txt
+2634
+exit=0
+$ grep -vE '^hidden-gate: \S+ / \[.*\] / (PASS|FAIL)$' /home/dipen/hidden-gate-out/main-427c4c87.txt
+hidden-gate: N/A no holdout tests for main-427c4c87
+hidden-gate: source=local-dir
+hidden-gate: junit=/tmp/hidden-gate-junit-zr2v2ds8
+hidden-gate: FAIL (2634 failed of 2678)
+exit=0
+
+$ grep -oE '^\| *FR-(6[1-9]|[78][0-9]|90) ' defects/sweep-61-90.md | sort -u | wc -l
+30
+exit=0
+
+$ python3 evidence/U3.06/check_sweep.py .
+PASS a_sweep_exists_commit_and_columns
+PASS b_every_fr_61_90_has_a_row
+PASS c_every_fr_has_pass_or_open_defect
+PASS d_defects_in_block_with_all_fields
+PASS e_no_unreferenced_d3xx_files
+exit=0
