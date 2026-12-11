@@ -1,0 +1,51 @@
+{
+  "unit": "U3.21",
+  "commit": "50af8583d97c01d5c6bec25c46c719036220e363",
+  "image_digests": [],
+  "pass": false,
+  "numbers": {
+    "rto_budget_s": 1800,
+    "latest": {
+      "total_s": null,
+      "step_seconds": {
+        "info": null,
+        "restore": null,
+        "start": null,
+        "recovery": null,
+        "checks": null
+      },
+      "backup_label": null,
+      "recovery_target": null,
+      "restored_last_seq": null,
+      "standby_last_seq": null,
+      "restored_last_hash": null,
+      "standby_last_hash": null,
+      "rows": null,
+      "standby_flush_lsn": null,
+      "restored_replay_lsn": null,
+      "acked_txns_missing": null,
+      "drill_exit": 10
+    },
+    "pitr": {
+      "total_s": null,
+      "step_seconds": {
+        "info": null,
+        "restore": null,
+        "start": null,
+        "recovery": null,
+        "checks": null
+      },
+      "backup_label": null,
+      "recovery_target": null,
+      "restored_last_seq": null,
+      "standby_last_seq": null,
+      "restored_last_hash": null,
+      "standby_last_hash": null,
+      "rows": null,
+      "standby_flush_lsn": null,
+      "restored_replay_lsn": null,
+      "acked_txns_missing": null,
+      "drill_exit": 10
+    }
+  }
+}
