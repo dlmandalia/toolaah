@@ -1,0 +1,21 @@
+# U4.01 Windows zip contents, read by ops/package/build-package.ps1 and build-package.sh.
+# One file per line: <path in the zip>  <source>. A source is a repo path, or bin:<name> for a
+# file from the --bin-dir the builder is given. The builders add VERSION and SHA256SUMS; nothing
+# else goes into the zip.
+bin/toolaah-core-bin.exe  bin:toolaah-core-bin.exe
+bin/toolaah-service.exe  bin:toolaah-service.exe
+common.ps1  packaging/windows/common.ps1
+install.ps1  packaging/windows/install.ps1
+start.ps1  packaging/windows/start.ps1
+stop.ps1  packaging/windows/stop.ps1
+status.ps1  packaging/windows/status.ps1
+uninstall.ps1  packaging/windows/uninstall.ps1
+backup.ps1  packaging/windows/backup.ps1
+restore.ps1  packaging/windows/restore.ps1
+new-secrets.ps1  packaging/windows/new-secrets.ps1
+site.toml  packaging/windows/site.toml
+README-INSTALL.md  packaging/README-INSTALL.md
+CHECKLIST.md  packaging/CHECKLIST.md
+ROLLBACK.md  packaging/ROLLBACK.md
+IMPORT.md  packaging/IMPORT.md
+import/fixture-export.csv  packaging/import/fixture-export.csv
