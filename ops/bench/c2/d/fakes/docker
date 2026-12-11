@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Fake docker for ops/bench/c2/d/run.sh. Logs its argv to ../calls.log. Case
+# files: ../services holds the running compose services, one per line;
+# ../containers holds one "<container id> <image id>" pair per line (absent or
+# empty = nothing running).
+#   compose -p toolaah ps --services ...  prints the running services
+#   compose -p toolaah ps -q              prints the container ids
+#   inspect --format ... <ids>            prints the image id of each container
+root=$(cd "$(dirname "$0")/.." && pwd)
+printf 'docker%s\n' "$(printf ' %s' "$@")" >>"$root/calls.log"
+case "$1 $2 $3 $4 $5" in
+  "compose -p toolaah ps --services"*) [[ -f $root/services ]] && cat "$root/services" ;;
+  "compose -p toolaah ps -q") [[ -f $root/containers ]] && cut -d' ' -f1 "$root/containers" ;;
+  inspect*)
+    shift 3
+    for id in "$@"; do
+      grep "^$id " "$root/containers" | cut -d' ' -f2
+    done
+    ;;
+  *) exit 1 ;;
+esac
+exit 0
