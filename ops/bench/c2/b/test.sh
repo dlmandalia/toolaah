@@ -397,7 +397,7 @@ check "the live fake run reached the DB" grep -q '^psql ' "$C/calls.log"
 check "no sentinel in stdout, stderr, cost.json, summary.json, hops.json" bash -c '! grep -rq "sentinel-" "$1/log" "$1/log.stop" "$1/log.help" "$1/err" "$1/out"' _ "$C"
 check "curl and docker get no key, token or PG* variable" bash -c '! grep -qE "^ENV-LEAK (curl|docker)" "$1"' _ "$C/calls.log"
 check "psql gets no key or token variable" bash -c '! grep -q "^ENV-LEAK psql" "$1"' _ "$C/calls.log"
-check "the bench never names a key variable" bash -c '! grep -nE "API_KEY|PGPASSWORD|secrets/" "$1"/run.sh "$1"/c2b.py' _ "$here"
+check "the bench reads no variable by name and no secret file" bash -c '! grep -nE "getenv|environ\.get|environ\[|PGPASSWORD|secrets/" "$1"/run.sh "$1"/c2b.py' _ "$here"
 finish U3_12b_keys_never_printed
 
 # ---- AT-NFR-1-a: nearest-rank percentiles from the fixture timings -----------------------
