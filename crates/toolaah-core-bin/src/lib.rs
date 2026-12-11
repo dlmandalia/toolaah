@@ -286,10 +286,16 @@ mod scaffold {
             .iter()
             .map(|d| repo().join(d))
             .collect();
+        // tests/e2e/ui is the Playwright test package, not a runtime process
+        // (Lakshmana ruling 11-12).
+        let ui = repo().join("tests/e2e/ui");
         let mut seen = 0;
         while let Some(dir) = stack.pop() {
             for entry in fs::read_dir(&dir).unwrap() {
                 let path = entry.unwrap().path();
+                if path.starts_with(&ui) {
+                    continue;
+                }
                 if path.is_dir() {
                     stack.push(path);
                     continue;

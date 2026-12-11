@@ -1,0 +1,13 @@
+{
+  "name": "toolaah-e2e-ui",
+  "private": true,
+  "type": "module",
+  "description": "U3.03 browser e2e (M36): UI save, 409 stale version, re-allot over SSE with 250 ms poll fallback. Holdout-writer only.",
+  "scripts": {
+    "test": "playwright test --project=flows",
+    "names": "playwright test --project=prototype-names"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1"
+  }
+}
