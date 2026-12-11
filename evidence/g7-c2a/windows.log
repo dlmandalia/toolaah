@@ -1,0 +1,69 @@
+date: 2026-12-11T11:01:36Z
+os: Microsoft Windows [Version 10.0.26300.10075]
+shell: Windows PowerShell 5.1.26100.10068 (powershell.exe; pwsh 7 is not installed on this host, so the issue's pwsh commands run in Windows PowerShell)
+wsl: distro Ubuntu (Ubuntu 24.04.4 LTS)
+checkout: 0b68db8f (factory/183-u3-12a-g7-c2), worktree /home/dipen/toolaah-wt/183-u3-12a-g7-c2 inside the Ubuntu distro (this job's worktree is not under C:\toolaah-wt, so the commands cd to it in WSL)
+# No toolaah stack was up at build time (GET http://127.0.0.1:8080/v1/readyz: no answer) and no driver has a command-line entry point on main
+# (U3.02a: Rust PathDriver trait only; U3.02c: not on main). The n >= 1,000 bench has NOT been run yet: run.sh below fails closed with pass: false.
+# test.sh uses the fakes only (ops/bench/c2/a/fakes): no stack, harness, docker or network.
+# run.sh below wrote evidence/g7-c2a/summary.json; the Linux run (linux.log) ran after it on the same commit and wrote the committed copy.
+
+PS> wsl -d Ubuntu -- bash -lc "cd /home/dipen/toolaah-wt/183-u3-12a-g7-c2; bash ops/bench/c2/a/test.sh"
+PASS U3_12a_evidence_summary_json_complete
+PASS AT-NFR-1-a
+PASS AT-NFR-2-a
+PASS U3_12a_stack_not_up
+PASS U3_12a_driver_missing
+PASS U3_12a_999_samples
+PASS U3_12a_n_below_1000_never_passes
+PASS U3_12a_assert_fail
+PASS U3_12a_driver_exit_nonzero
+PASS U3_12a_wall_cap
+PASS U3_12a_help
+PASS U3_12a_config_never_executed
+exit=0
+
+PS> wsl -d Ubuntu -- bash -lc "cd /home/dipen/toolaah-wt/183-u3-12a-g7-c2; bash ops/bench/c2/a/run.sh --help"
+Usage: bash ops/bench/c2/a/run.sh [--config <file>] [--out <dir>] [--n <int>]
+       bash ops/bench/c2/a/run.sh --help
+
+G7 C2 bench, non-AI paths (U3.12a): code, file, UI save, re-allot, dashboard,
+n samples each, run one after another. Pass needs n >= 1000 on every path,
+every driver exit 0, no ASSERT ... FAIL, wall <= 2 h, peak RSS <= 512 MB and
+p95 within NFR-1 / NFR-2: code 6000, file 15000, ui_save 300, reallot 1500,
+dashboard 1000 ms. p99 is recorded, labelled, never gated.
+
+  --config <file>   default ops/bench/c2/a/c2a.conf
+  --out <dir>       default evidence/g7-c2a; summary.json is written there
+  --n <int>         samples per path, default 1000 (below 1000 never passes)
+
+Config keys (key=value; # comments; parsed, never sourced):
+  core_url           required  core base URL; preflight GETs <core_url>/readyz
+  compose_project    default toolaah; image_digests come from its containers
+  driver.code        driver command line (owner U3.02a)
+  driver.file        driver command line (owner U3.02a)
+  driver.ui_save     driver command line (owner U3.02c)
+  driver.reallot     driver command line (owner U3.02c)
+  driver.dashboard   driver command line (owner U3.02c)
+  curl_bin           default curl
+  docker_bin         default docker
+  wall_cap_s         default 7200; watchdog, 1..7200
+
+Driver contract: run as "<command> --n <N>" from the repo root, words split
+on spaces without a shell. Each stdout line is a latency in ms (a non-negative
+number) or "ASSERT <name> PASS|FAIL". A non-zero exit fails the run.
+Exit codes: 0 pass, 1 a pass rule failed, 2 usage error.
+exit=0
+
+PS> wsl -d Ubuntu -- bash -lc "cd /home/dipen/toolaah-wt/183-u3-12a-g7-c2; bash ops/bench/c2/a/run.sh"
+c2a: config /home/dipen/toolaah-wt/183-u3-12a-g7-c2/ops/bench/c2/a/c2a.conf; n 1000; out /home/dipen/toolaah-wt/183-u3-12a-g7-c2/evidence/g7-c2a
+c2a: FAIL stack not up: GET http://127.0.0.1:8080/v1/readyz gave 000, not 200
+c2a: FAIL driver missing: code (owner U3.02a): driver.code is empty
+c2a: FAIL driver missing: file (owner U3.02a): driver.file is empty
+c2a: FAIL driver missing: ui_save (owner U3.02c): driver.ui_save is empty
+c2a: FAIL driver missing: reallot (owner U3.02c): driver.reallot is empty
+c2a: FAIL driver missing: dashboard (owner U3.02c): driver.dashboard is empty
+c2a: wall 0.0 s; runner peak RSS 3.2 MB
+c2a: summary /home/dipen/toolaah-wt/183-u3-12a-g7-c2/evidence/g7-c2a/summary.json; pass false
+exit=1
+
