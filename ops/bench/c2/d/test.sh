@@ -144,9 +144,9 @@ check "log written for this host" host_log
 CS=$root/evidence/g7-c2d/summary.json
 check "committed summary.json exists" [ -f "$CS" ]
 check "committed summary.json five keys, unit U3.12d" sj "sorted(d) == ['commit', 'image_digests', 'numbers', 'pass', 'unit'] and d['unit'] == 'U3.12d'" "$CS"
-check "committed summary.json pass with full numbers, or not-run with a reason" sj "
+check "committed summary.json pass with full numbers, or not-run with a reason" sj "(
 (d['pass'] is True and all(k in n for k in $NUMBER_KEYS) and n['merged_n'] == 1000)
-or (d['pass'] is False and n['status'] == 'not-run' and bool(n.get('reason')))" "$CS"
+or (d['pass'] is False and n['status'] == 'not-run' and bool(n.get('reason'))))" "$CS"
 finish U3_12d_evidence_summary_json_complete
 
 # ---- AT-NFR-1-a -----------------------------------------------------------------
