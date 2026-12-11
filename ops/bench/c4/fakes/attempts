@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# Fake attempts_cmd: prints the scenario attempt records (with start_ms) as JSON lines.
+exec python3 -I "$(dirname "$0")/fake.py" attempts "$@"

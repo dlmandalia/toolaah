@@ -1,0 +1,111 @@
+date: 2026-12-11T03:06:17Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 GNU/Linux / Ubuntu 24.04.4 LTS (WSL2)
+shell: GNU bash 5.2.21(1)-release
+checkout: 63bdee8a (factory/193-u3-14-g7-c4)
+# No live stack (U2.00 PC stack with gowa-stub, real ai-adapter, cloud keys) was reachable; fakes only (ops/bench/c4/fakes): no network, keys, model, docker or Postgres.
+
+$ bash ops/bench/c4/run.sh
+c4: start 2026-12-11T03:06:18.233Z source=fakes config=/home/dipen/.toolaah-factory/tmp/184/tmp.BXmHbRAChF/fakes.conf
+c4: sent 4 burst message(s): C4-20261211T030618-1323551-B1 C4-20261211T030618-1323551-B2 C4-20261211T030618-1323551-B3 C4-20261211T030618-1323551-B4
+c4: following replies for 0 s
+c4: slow case on: /home/dipen/.toolaah-factory/tmp/184/tmp.BXmHbRAChF/fake/bin/slow_on
+c4: sent 1 slow message(s): C4-20261211T030618-1323551-S1
+c4: following replies for 0 s
+c4: slow case off: /home/dipen/.toolaah-factory/tmp/184/tmp.BXmHbRAChF/fake/bin/slow_off
+c4: burst t0 spread 9 ms
+c4: msg C4-20261211T030618-1323551-B1 burst provider=gpt-6-luna reply_ms=3100 final=1 holding=0 holding_ms=None claim=DONE/1 queue_ms=0
+c4: msg C4-20261211T030618-1323551-B2 burst provider=gpt-6-luna reply_ms=3300 final=1 holding=0 holding_ms=None claim=DONE/1 queue_ms=0
+c4: msg C4-20261211T030618-1323551-B3 burst provider=claude-haiku reply_ms=4700 final=1 holding=0 holding_ms=None claim=DONE/1 queue_ms=2420
+c4: msg C4-20261211T030618-1323551-B4 burst provider=gpt-6-luna reply_ms=5000 final=1 holding=0 holding_ms=None claim=DONE/1 queue_ms=2530
+c4: msg C4-20261211T030618-1323551-S1 slow provider=ask reply_ms=50000 final=1 holding=1 holding_ms=45100 claim=ASKED/1 queue_ms=0
+c4: peak cloud 2 (limit 2), peak local 0 (limit 1), permits verifiable: yes
+c4: busy 1 (exercised: yes)
+c4: core RSS peak 455.0 MB (4 samples, rss_cmd every 1 s)
+c4: gate permits PASS
+c4: gate fail_fast PASS
+c4: gate reply_60s PASS
+c4: gate holding_45s PASS
+c4: gate claim_lease PASS
+c4: gate rss PASS
+c4: summary /home/dipen/toolaah-wt/193-u3-14-g7-c4/evidence/g7-c4/summary.json source=fakes pass=false
+exit=0
+
+$ python3 -I ops/bench/c4/validate_summary.py evidence/g7-c4/summary.json
+ok evidence/g7-c4/summary.json
+exit=0
+
+$ bash ops/bench/c4/test.sh
+PASS AT-NFR-1-a
+PASS AT-FR-120-a
+PASS AT-FR-11-a
+PASS claim_lease
+PASS rss
+PASS slow_off_runs_once
+PASS no_live_config
+PASS default_mode_fakes_only
+PASS U3_14_evidence_summary_json_complete
+PASS help_lists_every_key
+PASS c4_reads_no_keys_and_writes_no_sql
+exit=0
+
+$ d=$(mktemp -d); unshare -rn bash ops/bench/c4/run.sh --out "$d" | tail -n 8   # networking unavailable
+c4: core RSS peak 455.0 MB (3 samples, rss_cmd every 1 s)
+c4: gate permits PASS
+c4: gate fail_fast PASS
+c4: gate reply_60s PASS
+c4: gate holding_45s PASS
+c4: gate claim_lease PASS
+c4: gate rss PASS
+c4: summary /home/dipen/.toolaah-factory/tmp/184/tmp.1VR0ZEYPzY/summary.json source=fakes pass=false
+exit=0
+$ grep -E '"(source|pass)"' "$d/summary.json"
+  "source": "fakes",
+  "pass": false,
+
+$ ls ops/bench/c4/bench.conf; d=$(mktemp -d); env -u TOOLAAH_C4_CONF bash ops/bench/c4/run.sh --live --out "$d"; ls -A "$d" | wc -l
+ls: cannot access 'ops/bench/c4/bench.conf': No such file or directory
+c4: no live config: pass --config, set TOOLAAH_C4_CONF or create ops/bench/c4/bench.conf
+exit=2
+files in out dir: 0
+
+$ bash ops/bench/c4/run.sh --help
+Usage: bash ops/bench/c4/run.sh [--live] [--config <file>] [--out <dir>]
+       bash ops/bench/c4/run.sh --help
+
+C4 AI burst bench (U3.14): 4 AI-path WhatsApp messages at once through
+toolaah-gowa-stub, then the slow case; gates permits, fail_fast, reply_60s,
+holding_45s, claim_lease and rss; writes <out>/summary.json.
+
+  (default)        fakes mode: ops/bench/c4/fixtures/fakes.conf on
+                   ops/bench/c4/fakes, no network; summary source "fakes",
+                   pass false
+  --live           live mode (same as TOOLAAH_C4_LIVE=1)
+  --config <file>  live config; default $TOOLAAH_C4_CONF, then
+                   ops/bench/c4/bench.conf; none found: exit 2
+  --out <dir>      default evidence/g7-c4
+
+Config keys (key=value; # comments; parsed, never sourced; relative paths are
+from the repo root; *_cmd values are split on spaces and run without a shell):
+  stub_url         required  gowa-stub base URL, e.g. http://127.0.0.1:18083
+  burst_file       required  4 AI-path message texts, one per line
+  chat_jid         required  chat the messages come from
+  sender           required  sender JID
+  psql_bin         default psql
+  pg_dsn           required  Postgres DSN for read-only queries
+  cloud_providers  default gpt-6-luna,claude-haiku
+  local_providers  default qwen
+  attempts_cmd     default none; prints attempt records as JSON lines
+  slow_on_cmd      default none; slows the stack so a reply crosses 45 s
+  slow_off_cmd     default none; required with slow_on_cmd
+  slow_msgs        default 1
+  rss_process      default core
+  rss_cmd          default none; prints core RSS bytes (else metric_rss)
+  curl_bin         default curl
+  docker_bin       default docker
+  images           default none; comma list of images whose digests are recorded
+  follow_s         default 70; seconds to follow replies after each send
+  defects_dir      default defects; where a live run writes D-560..D-569
+
+Exit codes: 0 every gate holds, 1 a gate or a stub/stack call failed,
+2 usage or config error (no summary.json written)
+exit=0
