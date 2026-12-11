@@ -1,0 +1,29 @@
+date: 2026-12-11T21:12:35Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 GNU/Linux / Ubuntu 24.04.4 LTS (WSL2)
+shell: GNU bash 5.2.21(1)-release
+checkout: 07f4e010 (factory/199-u3-12d-g7-c2)
+# Fakes only in test.sh. run.sh below is the real default run on this host (no overrides).
+# This PC has only WSL2, whose /proc/sys/kernel/osrelease names microsoft, so run.sh's own tee goes to windows.log; this file is the captured WSL shell session.
+
+$ bash ops/bench/c2/d/test.sh
+PASS U3_12d_evidence_summary_json_complete
+PASS AT-NFR-1-a
+PASS AT-FR-120-a
+PASS U3_12d_merge_counts
+PASS U3_12d_c2c_missing
+PASS U3_12d_c2c_incompatible
+PASS U3_12d_c2c_unparseable
+PASS U3_12d_short_run
+PASS U3_12d_missing_driver
+PASS U3_12d_qwen_not_running
+PASS U3_12d_bad_line_and_driver_exit
+PASS U3_12d_cap_exceeded
+PASS U3_12d_c2c_read_only
+PASS U3_12d_usage
+exit 0
+
+$ bash ops/bench/c2/d/run.sh
+c2d: U3.12d local path, offset 500, count 500, out /home/dipen/toolaah-wt/199-u3-12d-g7-c2/evidence/g7-c2d, host windows, 2026-12-11T21:12:43Z
+c2d: commit 07f4e010689cfc8be7672a6bea485462233754b0, running services: none, images: none
+c2d: NOT RUN: driver not found: /home/dipen/toolaah-wt/199-u3-12d-g7-c2/tests/e2e/latency/ai/run-local.sh (U3.02b local path driver)
+exit 1
