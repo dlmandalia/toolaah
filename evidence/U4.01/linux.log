@@ -1,0 +1,13 @@
+# U4.01 Linux evidence: bash ops/package/test.sh
+# date (UTC): 2026-12-11T18:00:42Z
+# commit: c8a70b60 (branch factory/277-u4-01-release-self)
+# uname: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64
+# GNU bash, version 5.2.21(1)-release (x86_64-pc-linux-gnu)
+# Python 3.12.3
+# cargo 1.100.0 (3acc79c0c 2026-11-05)
+$ bash ops/package/test.sh
+PASS installer_zip_contents
+PASS readme_steps_5_to_8
+PASS service_host_windows_service
+PASS teardown_leaves_no_pkgtest_artifacts
+exit=0
