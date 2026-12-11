@@ -1,0 +1,16 @@
+date: 2026-12-11T08:33:56Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 GNU/Linux / Ubuntu 24.04.4 LTS (WSL2)
+python: Python 3.12.3
+checkout: 427c4c87 (factory/177-u3-06-fr-hidden, base origin/main 427c4c87) + uncommitted evidence/U3.06/check_sweep.py only; defects/ not yet created
+
+$ ls defects
+ls: cannot access 'defects': No such file or directory
+exit=2
+
+$ python3 evidence/U3.06/check_sweep.py .
+FAIL a_sweep_exists_commit_and_columns: missing defects/sweep-61-90.md
+FAIL b_every_fr_61_90_has_a_row: FileNotFoundError: [Errno 2] No such file or directory: '/home/dipen/toolaah-wt/177-u3-06-fr-hidden/defects/sweep-61-90.md'
+FAIL c_every_fr_has_pass_or_open_defect: FileNotFoundError: [Errno 2] No such file or directory: '/home/dipen/toolaah-wt/177-u3-06-fr-hidden/defects/sweep-61-90.md'
+FAIL d_defects_in_block_with_all_fields: FileNotFoundError: [Errno 2] No such file or directory: '/home/dipen/toolaah-wt/177-u3-06-fr-hidden/defects/sweep-61-90.md'
+FAIL e_no_unreferenced_d3xx_files: FileNotFoundError: [Errno 2] No such file or directory: '/home/dipen/toolaah-wt/177-u3-06-fr-hidden/defects/sweep-61-90.md'
+exit=1
