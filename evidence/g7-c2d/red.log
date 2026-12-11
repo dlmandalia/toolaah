@@ -1,0 +1,134 @@
+date: 2026-12-11T21:10:14Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 GNU/Linux / Ubuntu 24.04.4 LTS (WSL2)
+checkout: dba26028 (factory/199-u3-12d-g7-c2), before run.sh and c2d.py exist
+
+$ bash ops/bench/c2/d/test.sh
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+ModuleNotFoundError: No module named 'c2d'
+FAIL U3_12d_evidence_summary_json_complete
+  - clean run exits 0
+  - exactly the five keys
+  - unit U3.12d
+  - commit is a sha
+  - image_digests sorted unique
+  - pass true
+  - every numbers key
+  - status run, no reason
+  - d_n 500, merged_n 1000
+  - host linux or windows
+  - wall_time_s and peak_rss_mb recorded
+  - counters zero
+  - claim_lease_asserts is a map with max reply pass
+  - histograms names d, c2c and merged
+  - every histogram path exists and decodes
+  - own files are local-500.hdr and local-merged.hdr
+  - log written for this host
+  - committed summary.json exists
+  - committed summary.json five keys, unit U3.12d
+  - committed summary.json pass with full numbers, or not-run with a reason
+  stderr: bash: /home/dipen/toolaah-wt/199-u3-12d-g7-c2/ops/bench/c2/d/run.sh: No such file or directory
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+ModuleNotFoundError: No module named 'c2d'
+FAIL AT-NFR-1-a
+  - fixture is 1000..1499 once each
+  - merged p50 1499
+  - merged p95 1949
+  - merged p99 1989
+  - merged p99 labelled non-indicative
+  - d-only p50 1749, p95 1974
+  - no d-only p99
+  - samples over 12 s counted (12001 and 130000, not 12000)
+  - sample above 120000 clamped and counted
+  - a 130000 ms sample fails max reply
+  - exit 1
+  stderr: bash: /home/dipen/toolaah-wt/199-u3-12d-g7-c2/ops/bench/c2/d/run.sh: No such file or directory
+FAIL AT-FR-120-a
+  - driver called once as --path local --offset 500 --count 500, no --permits
+  - a cloud line exits 1
+  - the cloud sample is not in d_n
+  - reason names wrong path
+  stderr: bash: /home/dipen/toolaah-wt/199-u3-12d-g7-c2/ops/bench/c2/d/run.sh: No such file or directory
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+ModuleNotFoundError: No module named 'c2d'
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+ModuleNotFoundError: No module named 'c2d'
+FAIL U3_12d_merge_counts
+  - two known histograms merge to the expected counts and total
+  - merged file is the c2c fixture plus the d-only file
+  stderr: bash: /home/dipen/toolaah-wt/199-u3-12d-g7-c2/ops/bench/c2/d/run.sh: No such file or directory
+FAIL U3_12d_c2c_missing
+  - exit 1
+  - names evidence/g7-c2c/local-500.hdr
+  - five keys
+  - pass false, not-run, reason names the file
+  stderr: bash: /home/dipen/toolaah-wt/199-u3-12d-g7-c2/ops/bench/c2/d/run.sh: No such file or directory
+FAIL U3_12d_c2c_incompatible
+  - lowest: exit 1
+  - lowest: line names the field
+  - lowest: pass false, not-run
+  - highest: exit 1
+  - highest: line names the field
+  - highest: pass false, not-run
+  - digits: exit 1
+  - digits: line names the field
+  - digits: pass false, not-run
+  - count: exit 1
+  - count: line names the field
+  - count: pass false, not-run
+  stderr: bash: /home/dipen/toolaah-wt/199-u3-12d-g7-c2/ops/bench/c2/d/run.sh: No such file or directory
+FAIL U3_12d_c2c_unparseable
+  - exit 1
+  - says it does not decode
+  - pass false, not-run
+  stderr: bash: /home/dipen/toolaah-wt/199-u3-12d-g7-c2/ops/bench/c2/d/run.sh: No such file or directory
+FAIL U3_12d_short_run
+  - 499 samples exits 1
+  - pass false, reason names d_n
+  - merged_n 999 fails too
+  stderr: bash: /home/dipen/toolaah-wt/199-u3-12d-g7-c2/ops/bench/c2/d/run.sh: No such file or directory
+FAIL U3_12d_missing_driver
+  - exit 1
+  - names U3.02b and the path
+  - five keys
+  - pass false, not-run
+  stderr: bash: /home/dipen/toolaah-wt/199-u3-12d-g7-c2/ops/bench/c2/d/run.sh: No such file or directory
+FAIL U3_12d_qwen_not_running
+  - exit 1
+  - names qwen
+  - pass false, not-run
+  stderr: bash: /home/dipen/toolaah-wt/199-u3-12d-g7-c2/ops/bench/c2/d/run.sh: No such file or directory
+FAIL U3_12d_bad_line_and_driver_exit
+  - exit 1
+  - bad_lines 1, d_n 500
+  - reason names bad lines and driver exit
+  stderr: bash: /home/dipen/toolaah-wt/199-u3-12d-g7-c2/ops/bench/c2/d/run.sh: No such file or directory
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+ModuleNotFoundError: No module named 'c2d'
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+ModuleNotFoundError: No module named 'c2d'
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+ModuleNotFoundError: No module named 'c2d'
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+ModuleNotFoundError: No module named 'c2d'
+FAIL U3_12d_cap_exceeded
+  - wall time over 2 h fails
+  - peak RSS over 512 MB fails
+  - at the caps passes
+  - unsaved histograms fail
+  stderr: bash: /home/dipen/toolaah-wt/199-u3-12d-g7-c2/ops/bench/c2/d/run.sh: No such file or directory
+FAIL U3_12d_c2c_read_only
+  - run exits 0
+  stderr: bash: /home/dipen/toolaah-wt/199-u3-12d-g7-c2/ops/bench/c2/d/run.sh: No such file or directory
+FAIL U3_12d_usage
+  - any argument exits 2
+  - usage on stderr
+  stderr: bash: /home/dipen/toolaah-wt/199-u3-12d-g7-c2/ops/bench/c2/d/run.sh: No such file or directory
+exit 1
