@@ -1,0 +1,23 @@
+{
+  "unit": "U3.22",
+  "commit": "c66600530fe4e45489dceb86a7f489b25b7e1a1b",
+  "image_digests": [],
+  "pass": false,
+  "defects": ["D-600", "D-601", "D-602", "D-603", "D-604"],
+  "numbers": {
+    "live_ats": 10,
+    "live_ats_run": 0,
+    "live_ats_passed": 0,
+    "linux": {
+      "command": "cargo test -p toolaah-e2e notes --locked",
+      "tests_passed": 8,
+      "tests_failed": 0,
+      "tests_ignored": 10
+    },
+    "windows": {
+      "command": "cargo test -p toolaah-e2e notes --locked",
+      "tests_run": 0,
+      "gap": "no Rust toolchain on the Windows host (windows.log)"
+    }
+  }
+}

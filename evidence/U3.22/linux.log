@@ -1,0 +1,31 @@
+command: cargo test -p toolaah-e2e notes --locked
+exit_code: 0
+timestamp: 2026-12-11T14:42:40+00:00
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 GNU/Linux / Ubuntu 24.04.4 LTS (WSL2)
+checkout: c6660053 (factory/201-u3-22-e2e-sc); default run, no stack running (D-600: the compose.test.yml stack cannot start), so the ten live ATs are ignored and not run
+---
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.19s
+     Running unittests lib.rs (/home/dipen/.cargo-target/209/debug/build/toolaah-e2e/08a990939afe7a8e/out/toolaah_e2e-08a990939afe7a8e)
+
+running 18 tests
+test notes::sc15::at_fr_124_a ... ignored, needs a running compose.test.yml stack; see notes/mod.rs
+test notes::sc15::at_fr_124_b ... ignored, needs a running compose.test.yml stack; see notes/mod.rs
+test notes::sc15::at_fr_124_c ... ignored, needs a running compose.test.yml stack; see notes/mod.rs
+test notes::sc15::at_fr_125_a ... ignored, needs a running compose.test.yml stack; see notes/mod.rs
+test notes::sc16::at_fr_126_a ... ignored, needs a running compose.test.yml stack; see notes/mod.rs
+test notes::sc16::at_fr_126_b ... ignored, needs a running compose.test.yml stack; see notes/mod.rs
+test notes::sc16::at_fr_126_c ... ignored, needs a running compose.test.yml stack; see notes/mod.rs
+test notes::sc16::at_fr_126_d ... ignored, needs a running compose.test.yml stack; see notes/mod.rs
+test notes::sc17::at_fr_128_a ... ignored, needs a running compose.test.yml stack; see notes/mod.rs
+test notes::sc17::at_fr_128_b ... ignored, needs a running compose.test.yml stack; see notes/mod.rs
+test notes::tests::extractor_reads_nested_values_and_rejects_bad_json ... ok
+test notes::tests::ok_json_reply_is_read_and_extracted ... ok
+test notes::tests::chunked_body_is_joined ... ok
+test notes::tests::refused_connection_is_connect_error ... ok
+test notes::tests::quote_round_trips ... ok
+test notes::tests::problem_json_4xx_is_a_reply_not_an_error ... ok
+test notes::tests::malformed_reply_is_an_error ... ok
+test notes::tests::silent_server_times_out ... ok
+
+test result: ok. 8 passed; 0 failed; 10 ignored; 0 measured; 231 filtered out; finished in 0.31s
+

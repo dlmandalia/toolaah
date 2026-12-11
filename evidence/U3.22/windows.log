@@ -1,0 +1,20 @@
+command: cargo test -p toolaah-e2e notes --locked
+exit_code: 1
+timestamp: 2026-12-11T20:14:29.8789068+05:30
+os: Microsoft Windows NT 10.0.26300.0 / Windows PowerShell 5.1.26100.10068
+checkout: \\wsl.localhost\Ubuntu\home\dipen\toolaah-wt\201-u3-22-e2e-sc
+WINDOWS-GAP: no Rust toolchain on the Windows host (where.exe cargo -> where.exe : INFO: Could not find files for the given pattern(s).
+At \\wsl.localhost\Ubuntu\home\dipen\.toolaah-factory\u322\win.ps1:3 char:11
++ $where = (& where.exe cargo 2>&1 | Out-String).Trim()
++           ~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (INFO: Could not...ven pattern(s).:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError)
+---
+Invoke-Expression : The term 'cargo' is not recognized as the name of a cmdlet, function, script file, or operable 
+program. Check the spelling of the name, or if a path was included, verify that the path is correct and try again.
+At \\wsl.localhost\Ubuntu\home\dipen\.toolaah-factory\u322\win.ps1:4 char:12
++ $o = try { Invoke-Expression "$Cmd 2>&1" | Out-String } catch { $_ |  ...
++            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : ObjectNotFound: (cargo:String) [Invoke-Expression], CommandNotFoundException
+    + FullyQualifiedErrorId : CommandNotFoundException,Microsoft.PowerShell.Commands.InvokeExpressionCommand
+ 
