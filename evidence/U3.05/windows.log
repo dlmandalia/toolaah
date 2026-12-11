@@ -1,0 +1,7 @@
+date: 2026-12-11T07:55:11Z
+os: Windows PC (not run from this unit)
+checkout: 427c4c87 (base origin/main 427c4c87)
+
+PS> pwsh -File tools\test-all.ps1
+Windows hidden-gate not run in this unit; covered by U3.08/U3.09 cross-os (#174/#175)
+exit=not-run
