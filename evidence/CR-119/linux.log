@@ -1,0 +1,136 @@
+date: 2026-12-12T03:07:22Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+rust: rustc 1.100.0 (0ef1bc386 2026-11-09)
+checkout: ba8cd7dd (factory/358-cr-119-d-602), /home/dipen/toolaah-wt/358-cr-119-d-602
+# TOOLAAH_TEST_DB_URL is NOT set
+
+$ git diff --name-only origin/main...HEAD
+crates/toolaah-core-bin/src/app.rs
+crates/toolaah-core-bin/src/wire/notes.rs
+crates/toolaah-core-bin/tests/wire_notes_mount.rs
+evidence/CR-119/defects.md
+evidence/CR-119/run.sh
+exit: 0
+
+$ git diff origin/main --stat -- crates/toolaah-core-bin/tests/wire_notes.rs
+exit: 0
+
+$ grep -n fn start\|router(&state)\|toolaah_api::router::router(api) crates/toolaah-core-bin/src/app.rs
+280:pub async fn start(st: Startup) -> Result<App, StartError> {
+329:    let router = router(&state)?;
+370:    let mut router = toolaah_api::router::router(api).route_service(
+exit: 0
+
+$ grep -n notes::router\|notes::PATHS\|struct NoBridge crates/toolaah-core-bin/src/app.rs
+33://!     `wire::notes::PATHS`: qty-cut, settlements list/get, notes list/get/edit/cancel):
+34://!     `wire::notes::router` over the core state inside a fourth `edge::wrap`, with the api's
+381:        crate::wire::notes::router(notes_auth).with_state(state.clone()),
+384:    for path in crate::wire::notes::PATHS {
+563:struct NoBridge;
+exit: 0
+
+$ grep -n not mounted\|CR-122 crates/toolaah-core-bin/src/wire/notes.rs
+19://! (evidence/CR-051/defects.md c). The real slots are CR-122 (#779); until then the mounted routes
+58:/// Sets the M38 slots from `d`; no I/O. Both stay unset until CR-122 (#779) makes their impls
+exit: 0
+
+$ cargo test --locked -p toolaah-core-bin --test wire_notes_mount
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.32s
+
+running 7 tests
+test wire_notes_mount_existing_routes_unchanged ... ok
+test wire_notes_mount_any_bearer_is_401_deny_all ... ok
+test wire_notes_mount_note_list_is_200_array ... ok
+test wire_notes_mount_id_routes_reach_the_port ... ok
+test wire_notes_mount_qty_cut_ui_write_is_202 ... ok
+test wire_notes_mount_settlement_list_is_200_array ... ok
+test wire_notes_mount_unset_slots_are_503_3004 ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+exit: 0
+
+$ cargo test --locked -p toolaah-core-bin --test wire_notes
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.34s
+
+running 2 tests
+test notes_writes_need_bridge_bearer_for_wa ... ok
+test notes_routes_against_mock ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+exit: 0
+
+$ cargo test --locked -p toolaah-core-bin --test pending_delivery_route --test wire_invoice --test startup
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.34s
+
+running 4 tests
+test pg::pending_delivery_route_real_pg_2026 ... ok
+test pg::pending_delivery_route_real_pg_report ... ok
+test pending_delivery_route_body_cap_is_413 ... ok
+test pending_delivery_route_unset_slot_is_3004 ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+running 11 tests
+test at_nfr_19_a ... ok
+toolaah-core-bin: cannot load /nonexistent/toolaah/site.toml: the site.toml loader is not present (config::load, U2.03)
+test core_bin_main_di_lib_thin_main_smoke ... ok
+test exit_code_config_missing ... ok
+test exit_code_db_down_after_30s ... ok
+test pg_mon_reads_fence_and_l0 ... ok
+test port_slots_cover_module_ports ... ok
+test prod_rejects_unset_or_mock_ports ... ok
+test fence_blocks_ready ... toolaah-core-bin: ok
+--ingest: M28 serve_stdio() is not present on this base (toolaah-ingest)
+test at_nfr_8_a ... ok
+test exit_code_ingest_seam ... ok
+test startup_ack_l0_recorded ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+
+running 28 tests
+test wire_invoice::pg::wire_invoice_pg_bearer_refusals_are_401 ... ok
+test wire_invoice::pg::wire_invoice_pg_confirm_with_no_dn_on_the_old_invoice ... ok
+test wire_invoice::pg::wire_invoice_pg_claim_keyed_by_decimal_msg_claim_id_is_2025 ... ok
+test wire_invoice::pg::wire_invoice_pg_bind_prompt_201_then_200_same_token ... ok
+test wire_invoice::pg::wire_invoice_pg_dn_without_a_stored_ref_is_not_touched ... ok
+test wire_invoice::pg::wire_invoice_pg_first_current_is_200 ... ok
+test wire_invoice::pg::wire_invoice_pg_first_current_loser_commits_its_notice ... ok
+test wire_invoice::pg::wire_invoice_pg_in_lock_token_recheck_is_2023_with_no_write ... ok
+test wire_invoice::pg::wire_invoice_pg_ingest_is_201_received_with_bars ... ok
+test wire_invoice::pg::wire_invoice_pg_replayed_confirm_returns_the_first_body ... ok
+test wire_invoice::pg::wire_invoice_pg_stale_or_other_pair_token_is_2023_with_no_write ... ok
+test wire_invoice::pg::wire_invoice_pg_ui_confirm_adjusts_the_dn_in_the_new_invoice ... ok
+test wire_invoice::pg::wire_invoice_pg_wa_confirm_on_the_idempotency_key_claim_is_200 ... ok
+test wire_invoice::pg::wire_invoice_pg_wa_refusals_have_no_write ... ok
+test wire_invoice::wire_invoice_bind_prompt_returns_token_and_prompt_without_binding ... ok
+test wire_invoice::wire_invoice_cas_miss_and_unique_violation_are_2019 ... ok
+test wire_invoice::wire_invoice_confirm_without_token_is_rejected_before_any_call ... ok
+test wire_invoice::wire_invoice_amount_overflow_and_line_target_are_500_internal_without_leak ... ok
+test wire_invoice::wire_invoice_ingest_and_first_current_never_confirm ... ok
+test wire_invoice::wire_invoice_replay_of_the_same_pair_returns_the_first_body ... ok
+test wire_invoice::wire_invoice_stale_token_is_2023_with_no_write ... ok
+test wire_invoice::wire_invoice_token_for_another_pair_is_2023_with_no_write ... ok
+test wire_invoice::wire_invoice_ui_and_wa_actors_reach_the_port_unchanged ... ok
+test wire_invoice::wire_invoice_wa_confirm_without_claim_is_2025 ... ok
+test wire_invoice::wire_invoice_wa_identity_needs_the_bridge_bearer ... ok
+test wire_invoice::wire_invoice_bad_actors_get_4xx_and_no_port_call ... ok
+test wire_invoice::wire_invoice_mounted_id_routes_reach_the_port ... ok
+test wire_invoice::wire_invoice_unset_slot_is_503_3004 ... ok
+
+test result: ok. 28 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+exit: 0
+
+$ cargo test --locked -p toolaah-core-bin --lib source_trust_bridge_source_checks_the_bridge_token
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.29s
+
+running 1 test
+test app::tests::source_trust_bridge_source_checks_the_bridge_token ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.00s
+
+exit: 0
