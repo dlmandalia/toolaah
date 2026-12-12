@@ -104,8 +104,9 @@ pub fn wire(b: &mut StateBuilder, d: &Deps) {
             ),
         }
     }
+    // Without the `postgres` feature there is no M38 store: both slots stay unset.
     #[cfg(not(feature = "postgres"))]
-    let _ = (b, d);
+    let _ = (d, b);
 }
 
 /// The Settings key of the LKS Bullion group, where `settle_prem` asks are asked (FR-60, FR-126).
