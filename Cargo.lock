@@ -3893,6 +3893,7 @@ dependencies = [
  "tokio",
  "toolaah-metrics",
  "toolaah-ports",
+ "toolaah-read",
  "toolaah-types",
  "tower",
 ]
@@ -4181,6 +4182,7 @@ dependencies = [
  "sqlx",
  "tokio",
  "toolaah-ports",
+ "toolaah-stock",
  "toolaah-types",
 ]
 
