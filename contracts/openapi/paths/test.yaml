@@ -1,0 +1,68 @@
+# Test-only fake-clock control (M37, CR-120, D-603); compiled only with the cargo feature `test-clock` of
+# toolaah-core-bin and served only when the loaded site.toml has `site = "test"`, never in a prod build; not
+# referenced from ../core-v1.yaml `paths` (test-only); top-level keys are path keys only.
+# Source: 03-hld-test.md §4; ADR-019; CR-120 (issue #777 ruling: gate on `site = "test"`, no new role).
+/test/clock:
+  post:
+    operationId: postTestClock
+    summary: Set or advance the core FakeClock (test builds only).
+    description: >-
+      Moves the one FakeClock every part of core reads. `set` replaces wall time only (FakeClock::set);
+      `advance_ms` moves wall and monotonic time forward and wakes due sleepers (FakeClock::advance). With the
+      FakeClock, every in-binary wait (DB-down limit, request deadlines, shutdown drain and COMMIT waits,
+      worker sleeps) passes only when the clock is advanced. No X-Source, Idempotency-Key or edge limit
+      applies. When the route is not served (default build, or `site` other than `test`) the path is 404.
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            oneOf:
+              - type: object
+                required: [set]
+                additionalProperties: false
+                properties:
+                  set:
+                    type: string
+                    format: date-time
+                    description: >-
+                      RFC 3339 instant in UTC: offset `Z`, `z` or `+00:00` only; any other offset, `-00:00`
+                      included, is 400. Fractions past microseconds are truncated.
+              - type: object
+                required: [advance_ms]
+                additionalProperties: false
+                properties:
+                  advance_ms:
+                    type: integer
+                    format: int64
+                    minimum: 0
+                    description: Milliseconds to move forward; a JSON integer that fits in u64.
+    responses:
+      '200':
+        description: The clock after the move.
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [now_utc_micros, monotonic_ms]
+              properties:
+                now_utc_micros:
+                  type: integer
+                  format: int64
+                  description: Wall time in microseconds since the Unix epoch (UTC).
+                monotonic_ms:
+                  type: integer
+                  format: int64
+                  minimum: 0
+                  description: Monotonic reading in milliseconds since the clock's origin.
+      '400':
+        description: >-
+          1001 VALIDATION (sent as 400 on this route): not a JSON object, not exactly one of `set` / `advance_ms`,
+          a non-UTC or invalid timestamp, or an `advance_ms` that is not a non-negative u64 integer. The clock is
+          unchanged.
+        content:
+          application/problem+json:
+            schema:
+              $ref: '../core-v1.yaml#/components/schemas/Problem'
+      '404':
+        description: The route is not served (default build, or `site` other than `test`).
