@@ -1,0 +1,90 @@
+run: linux
+date: 2026-12-12T19:28:25Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+node: v22.22.2, npm 10.9.7
+checkout: 2b5d4015 (factory/363-cr-123-d-603b), base origin/main 9e6736fe
+
+$ rm -rf dist
+
+$ npm ci --prefer-offline
+exit: 0
+added 3 packages, and audited 4 packages in 2s
+found 0 vulnerabilities
+
+$ npm test -- --test-reporter=tap
+exit: 0
+ok 10 - live in-flight cap: 20 queued entries, at most 16 inbound posts open
+ok 11 - live in-flight cap: waiting for a slot is not a try, so the 17th is never HELD before it posts
+ok 22 - core_client_implements_port_against_mock: backoff 1,2,4,8,16 s then capped at 30 s
+ok 23 - core_client_implements_port_against_mock: retry_after_ms honoured and clamped, step advances
+ok 35 - core_client_errors_typed_zero_writes: src/core_client imports no write-capable module
+ok 36 - build:prod output has no dist/fake, no /v1/test/clock, no startTestListener and no fake/ import
+ok 37 - set then advance 45000 ms is seen by send_log at and the TimerClock holding timer
+ok 38 - one advance_ms 45000 after set makes the armed holding timer due, and the send_log at moves with it
+ok 39 - set accepts fractional seconds and may move wall time backwards; advance_ms 0 is a no-op
+ok 48 - POST /v1/test/clock with advance_ms as a string is 400 and leaves the clock unchanged
+ok 49 - POST /v1/test/clock with advance_ms null is 400 and leaves the clock unchanged
+ok 50 - POST /v1/test/clock with a negative advance_ms is 400 and leaves the clock unchanged
+ok 51 - POST /v1/test/clock with a fractional advance_ms is 400 and leaves the clock unchanged
+ok 52 - POST /v1/test/clock with an unsafe-integer advance_ms is 400 and leaves the clock unchanged
+ok 54 - POST /v1/test/clock with set as a number is 400 and leaves the clock unchanged
+ok 55 - POST /v1/test/clock with set with +05:30 is 400 and leaves the clock unchanged
+ok 56 - POST /v1/test/clock with set with +00:00 is 400 and leaves the clock unchanged
+ok 57 - POST /v1/test/clock with set with no offset is 400 and leaves the clock unchanged
+ok 58 - POST /v1/test/clock with set as a date only is 400 and leaves the clock unchanged
+ok 59 - POST /v1/test/clock with set with a lowercase z is 400 and leaves the clock unchanged
+ok 60 - POST /v1/test/clock with set with a space separator is 400 and leaves the clock unchanged
+ok 61 - POST /v1/test/clock with set with 10 fraction digits is 400 and leaves the clock unchanged
+ok 62 - POST /v1/test/clock with set with an impossible date 02-30 is 400 and leaves the clock unchanged
+ok 63 - POST /v1/test/clock with set with an impossible hour 24 is 400 and leaves the clock unchanged
+ok 64 - POST /v1/test/clock with set with a leap second is 400 and leaves the clock unchanged
+ok 65 - POST /v1/test/clock with set as free text is 400 and leaves the clock unchanged
+ok 69 - POST /v1/test/clock with a body over the 4096-byte cap is 400 and leaves the clock unchanged
+ok 70 - a body just under the cap is accepted, so the cap is what rejects the oversized one
+ok 71 - concurrent advances run one at a time and both land
+ok 72 - GET /healthz is 200 when the queue probe is true, sync or async
+ok 73 - GET /healthz is 503 when the queue probe is false, throws or rejects
+ok 74 - an unknown path is 404 and leaves the clock unchanged
+ok 75 - a wrong method on a known path is 405 and leaves the clock unchanged
+ok 77 - role "primary" rejects with TestListenerRoleError, opens no socket and never touches the clock
+ok 78 - role "" rejects with TestListenerRoleError, opens no socket and never touches the clock
+ok 79 - role "Test" rejects with TestListenerRoleError, opens no socket and never touches the clock
+ok 80 - role "standby" rejects with TestListenerRoleError, opens no socket and never touches the clock
+ok 81 - role "wa" rejects with TestListenerRoleError, opens no socket and never touches the clock
+ok 82 - role test binds the asked host and reports the real port
+# tests 187
+# suites 9
+# pass 187
+# fail 0
+# cancelled 0
+# skipped 0
+
+$ npm run build
+exit: 0
+
+$ test -f dist/fake/test_listener.js   (the test build keeps the listener)
+present
+
+$ npm run build:prod
+exit: 0
+
+$ test ! -e dist/fake
+absent
+
+$ grep -rl -e '/v1/test/clock' -e 'startTestListener' dist   (expect nothing)
+(no match)
+
+$ git grep -n 'fake/' -- toolaah-wa-bridge/src ':!toolaah-wa-bridge/src/fake'   (expect nothing)
+(no match)
+
+$ git diff origin/main...HEAD -- toolaah-wa-bridge/package.json toolaah-wa-bridge/package-lock.json   (expect nothing)
+(no diff)
+
+$ git diff --name-only origin/main...HEAD   (expect only toolaah-wa-bridge/src/fake, toolaah-wa-bridge/test, evidence/CR-123)
+evidence/CR-123/run.sh
+toolaah-wa-bridge/src/fake/README.md
+toolaah-wa-bridge/src/fake/test_listener.ts
+toolaah-wa-bridge/test/fake/prod_build.test.ts
+toolaah-wa-bridge/test/fake/test_listener.test.ts
+
+result: PASS
