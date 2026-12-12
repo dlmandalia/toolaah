@@ -11,10 +11,13 @@
 //! The three writes check the bridge bearer first (core-v1.yaml `Access`): `X-Source: wa` without a
 //! valid bearer, or any wrong bearer, is 401 / 1005 before the port.
 //!
-//! `wire` sets neither slot yet: core-bin names `toolaah-notes` without its `postgres` feature, so
-//! `PgNoteStore` / `PgSettleStore` / `TradeCutter` are not in scope, and no Postgres M09 `CutStore`
-//! exists for the `Cutter` (evidence/CR-051/defects.md c). The router is not mounted in the app
-//! yet. Both are listed in evidence/U2.28/defects.md.
+//! `app::router` mounts [`router`] in the served core router at [`PATHS`] (CR-119), inside its own
+//! `edge::wrap`, with the api's `bridge_auth` or, without one, a deny-all `BridgeAuth`, so every
+//! bearer is 401 there (evidence/CR-119/defects.md D-602c). `wire` sets neither slot yet: core-bin
+//! names `toolaah-notes` without its `postgres` feature, so `PgNoteStore` / `PgSettleStore` /
+//! `TradeCutter` are not in scope, and no Postgres M09 `CutStore` exists for the `Cutter`
+//! (evidence/CR-051/defects.md c). The real slots are CR-122 (#779); until then the mounted routes
+//! answer 503 / 3004.
 
 use std::sync::Arc;
 
@@ -49,9 +52,11 @@ pub const NOTES: &str = "/v1/notes";
 pub const NOTE: &str = "/v1/notes/{id}";
 /// Note cancel path.
 pub const NOTE_CANCEL: &str = "/v1/notes/{id}/cancel";
+/// The paths `app.rs` mounts [`router`] at, one `route_service` each.
+pub const PATHS: [&str; 6] = [QTY_CUT, SETTLEMENTS, SETTLEMENT, NOTES, NOTE, NOTE_CANCEL];
 
-/// Sets the M38 slots from `d`; no I/O. Both stay unset until their impls can be named here
-/// (module doc).
+/// Sets the M38 slots from `d`; no I/O. Both stay unset until CR-122 (#779) makes their impls
+/// nameable here, so the routes `app.rs` mounts answer 503 / 3004 (module doc).
 pub fn wire(b: &mut StateBuilder, d: &Deps) {
     let _ = (b, d);
 }
@@ -74,7 +79,7 @@ pub fn router(auth: Arc<dyn BridgeAuth>) -> Router<AppState> {
 async fn qty_cut(
     State(s): State<AppState>,
     Extension(auth): Extension<Arc<dyn BridgeAuth>>,
-    Path(id): Path<String>,
+    Path(params): Path<Vec<(String, String)>>,
     headers: HeaderMap,
     body: Bytes,
 ) -> Result<Response, Problem> {
@@ -86,7 +91,7 @@ async fn qty_cut(
     } else {
         None
     };
-    let trade = TradeId::new(id_of(&id)?);
+    let trade = TradeId::new(id_of(id_param(&params))?);
     let obj = object(&body)?;
     let mut fields = Vec::new();
     let qty = int_field(&obj, "qty", &mut fields);
@@ -118,9 +123,9 @@ async fn settlement_list(State(s): State<AppState>) -> Result<Response, Problem>
 
 async fn settlement_get(
     State(s): State<AppState>,
-    Path(id): Path<String>,
+    Path(params): Path<Vec<(String, String)>>,
 ) -> Result<Response, Problem> {
-    let id = SettlementId::new(id_of(&id)?);
+    let id = SettlementId::new(id_of(id_param(&params))?);
     let row = settle(&s)?.settlement_get(id).await?;
     Ok(Json(settlement_json(&row)).into_response())
 }
@@ -162,8 +167,11 @@ async fn note_list(
 }
 
 /// 200 with the note and `ETag: <version>`.
-async fn note_get(State(s): State<AppState>, Path(id): Path<String>) -> Result<Response, Problem> {
-    let id = NoteId::new(id_of(&id)?);
+async fn note_get(
+    State(s): State<AppState>,
+    Path(params): Path<Vec<(String, String)>>,
+) -> Result<Response, Problem> {
+    let id = NoteId::new(id_of(id_param(&params))?);
     let n = notes(&s)?.get(id).await?;
     Ok(with_etag(Json(note_json(&n)?).into_response(), n.version))
 }
@@ -172,14 +180,14 @@ async fn note_get(State(s): State<AppState>, Path(id): Path<String>) -> Result<R
 async fn note_edit(
     State(s): State<AppState>,
     Extension(auth): Extension<Arc<dyn BridgeAuth>>,
-    Path(id): Path<String>,
+    Path(params): Path<Vec<(String, String)>>,
     headers: HeaderMap,
     body: Bytes,
 ) -> Result<Response, Problem> {
     authorize(&headers, &*auth)?;
     let expected = if_match(&headers)?;
     let ctx = write_ctx(&headers, true)?;
-    let id = NoteId::new(id_of(&id)?);
+    let id = NoteId::new(id_of(id_param(&params))?);
     let reason = reason(&body)?;
     let n = notes(&s)?.edit(&ctx, id, expected, reason).await?;
     Ok(with_etag(Json(note_json(&n)?).into_response(), n.version))
@@ -190,14 +198,14 @@ async fn note_edit(
 async fn note_cancel(
     State(s): State<AppState>,
     Extension(auth): Extension<Arc<dyn BridgeAuth>>,
-    Path(id): Path<String>,
+    Path(params): Path<Vec<(String, String)>>,
     headers: HeaderMap,
     body: Bytes,
 ) -> Result<Response, Problem> {
     authorize(&headers, &*auth)?;
     let expected = if_match(&headers)?;
     let ctx = write_ctx(&headers, true)?;
-    let id = NoteId::new(id_of(&id)?);
+    let id = NoteId::new(id_of(id_param(&params))?);
     reason(&body)?;
     let n = notes(&s)?.cancel(&ctx, id, expected).await?;
     Ok(Json(note_json(&n)?).into_response())
@@ -215,6 +223,16 @@ fn settle(s: &AppState) -> Result<Arc<dyn SettleService>, Problem> {
         .settle_service
         .clone()
         .ok_or_else(|| Error::new(ErrorCode::Busy, "SettleService not wired").into())
+}
+
+/// The route's `{id}`. Mounted by `app.rs` (`route_service` at the full path), the outer route's
+/// `{id}` comes first and this router's own last, so the last one is taken.
+fn id_param(params: &[(String, String)]) -> &str {
+    params
+        .iter()
+        .rev()
+        .find(|(k, _)| k == "id")
+        .map_or("", |(_, v)| v.as_str())
 }
 
 fn id_of(raw: &str) -> Result<i64, Problem> {

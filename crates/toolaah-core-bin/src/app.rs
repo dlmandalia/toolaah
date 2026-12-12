@@ -36,7 +36,12 @@
 //!     (CR-116, `wire::invoice::PATHS`): `wire::invoice::routes` over the invoice slot, nested
 //!     under `/v1` inside a third `edge::wrap`, with the api's `bridge_auth` or, without one, a
 //!     `BridgeAuth` that refuses every bearer (so `/v1/wa/invoices/confirm` is 401); an unset
-//!     slot answers 503 `3004` on those paths. CR-093: every `edge::wrap` instance ends with the
+//!     slot answers 503 `3004` on those paths. And the seven notes routes (CR-119,
+//!     `wire::notes::PATHS`: qty-cut, settlements list/get, notes list/get/edit/cancel):
+//!     `wire::notes::router` over the core state inside a fourth `edge::wrap`, with the api's
+//!     `bridge_auth` or, without one, a `BridgeAuth` that refuses every bearer (D-602c); an unset
+//!     M38 slot answers 503 `3004` (until CR-122). [`router`] builds all of this and [`start`]
+//!     serves it. CR-093: every `edge::wrap` instance ends with the
 //!     source-trust layer, so `X-Source: wa` needs the bridge bearer. When
 //!     the api state has `bridge_auth`, the final router goes through `edge::with_source_auth`
 //!     with a `SourceAuth` that delegates to it; without one (always, on this base) nothing is
@@ -432,7 +437,7 @@ pub async fn start(st: Startup) -> Result<App, StartError> {
         .await
         .map_err(|e| StartError::new(5, format!("startup ack L0: {e}")))?;
     state.set_startup_l0(l0);
-    let api = api_state(&state)?;
+    let router = router(&state)?;
     spawn_all(&state);
 
     let listener = TcpListener::bind(config.listen)
@@ -441,6 +446,28 @@ pub async fn start(st: Startup) -> Result<App, StartError> {
     let addr = listener
         .local_addr()
         .map_err(|e| StartError::new(1, format!("bind {}: {e}", config.listen)))?;
+    let stop = state.shutdown();
+    let done = tokio::spawn(async move {
+        let serve = axum::serve(listener, router).with_graceful_shutdown(async move {
+            stop.wait().await;
+        });
+        if let Err(e) = serve.await {
+            eprintln!("toolaah-core-bin: http: {e}");
+        }
+    });
+    Ok(App {
+        state,
+        addr,
+        http: Http::new(done),
+    })
+}
+
+/// Step 10's router, the one [`start`] serves: the api router over [`api_state`], the
+/// pending-delivery report, the invoice paths and the notes paths, each mount in its own
+/// `edge::wrap`, then the source-auth injection when the api has a `bridge_auth`. Exit 4 when the
+/// api state cannot be built.
+pub fn router(state: &AppState) -> Result<axum::Router, StartError> {
+    let api = api_state(state)?;
     let reports = toolaah_api::edge::wrap(
         crate::wire::pending_delivery::routes(state.pending_delivery.clone()),
         state.clock.clone(),
@@ -458,23 +485,20 @@ pub async fn start(st: Startup) -> Result<App, StartError> {
     for path in crate::wire::invoice::PATHS {
         router = router.route_service(path, invoices.clone().into_service::<axum::body::Body>());
     }
+    let notes_auth = bridge
+        .clone()
+        .unwrap_or_else(|| Arc::new(NoBridge) as Arc<dyn BridgeAuth>);
+    let notes = toolaah_api::edge::wrap(
+        crate::wire::notes::router(notes_auth).with_state(state.clone()),
+        state.clock.clone(),
+    );
+    for path in crate::wire::notes::PATHS {
+        router = router.route_service(path, notes.clone().into_service::<axum::body::Body>());
+    }
     if let Some(auth) = bridge {
         router = toolaah_api::edge::with_source_auth(router, Arc::new(BridgeSource(auth)));
     }
-    let stop = state.shutdown();
-    let done = tokio::spawn(async move {
-        let serve = axum::serve(listener, router).with_graceful_shutdown(async move {
-            stop.wait().await;
-        });
-        if let Err(e) = serve.await {
-            eprintln!("toolaah-core-bin: http: {e}");
-        }
-    });
-    Ok(App {
-        state,
-        addr,
-        http: Http::new(done),
-    })
+    Ok(router)
 }
 
 /// The M06 `Units` snapshot for `Deps.units`: one `PgUnits::load` on the reads pool of `pg`
@@ -643,6 +667,15 @@ struct BridgeSource(Arc<dyn BridgeAuth>);
 impl SourceAuth for BridgeSource {
     fn verify(&self, token: &str) -> bool {
         self.0.verify(token)
+    }
+}
+
+/// The notes mount's `BridgeAuth` while the api has none: every bearer is wrong (D-602c).
+struct NoBridge;
+
+impl BridgeAuth for NoBridge {
+    fn verify(&self, _token: &str) -> bool {
+        false
     }
 }
 
