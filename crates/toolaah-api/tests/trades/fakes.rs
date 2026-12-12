@@ -7,11 +7,14 @@ use std::sync::{Arc, Mutex, PoisonError};
 
 use async_trait::async_trait;
 use tokio::sync::mpsc;
-use toolaah_api::routes::trades::{TradeEvent, TradeEvents, TradeReader, TradesState};
-use toolaah_ports::{
-    Error, IstDate, PricingType, ReallotState, Side, Trade, TradeCreate, TradePatch, TradeService,
-    UnitQty, WriteCtx,
+use toolaah_api::routes::trades::{
+    AllottedBar, TradeEvent, TradeEvents, TradeReader, TradeStock, TradeView, TradesState,
 };
+use toolaah_ports::{
+    Commodity, Error, IstDate, PricingType, ReallotState, Side, Trade, TradeCreate, TradePatch,
+    TradeService, UnitQty, WriteCtx,
+};
+use toolaah_read::trade_view;
 use toolaah_types::{CommodityId, Money, PartyId, Qty, TradeId, Version};
 
 /// One recorded `TradeService` call.
@@ -145,6 +148,118 @@ impl TradeReader for FakeReader {
         let result = self.result.clone();
         Box::pin(async move { result })
     }
+}
+
+/// CR-121 `TradeReader` fake that overrides `get_view`: the trade plus a `TradeStock` built by
+/// `toolaah_read::trade_view::build` (the real `toolaah_stock::peti::peti_count`) from
+/// `commodity`, the trade's qty and the bars allotted so far. Records each id read, by either
+/// method.
+#[derive(Clone)]
+pub struct StockReader {
+    calls: Arc<Mutex<Vec<TradeId>>>,
+    trade: Trade,
+    commodity: Commodity,
+    bars: Arc<Mutex<Vec<trade_view::AllottedBar>>>,
+}
+
+impl StockReader {
+    pub fn new(trade: Trade, commodity: Commodity) -> StockReader {
+        StockReader {
+            calls: Arc::default(),
+            trade,
+            commodity,
+            bars: Arc::default(),
+        }
+    }
+
+    /// Allots `bar` to the trade: later reads list it.
+    pub fn allot(&self, bar: trade_view::AllottedBar) {
+        self.bars
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .push(bar);
+    }
+
+    pub fn calls(&self) -> Vec<TradeId> {
+        self.calls
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .clone()
+    }
+
+    fn record(&self, id: TradeId) {
+        self.calls
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .push(id);
+    }
+}
+
+impl TradeReader for StockReader {
+    fn get(&self, id: TradeId) -> Pin<Box<dyn Future<Output = Result<Trade, Error>> + Send + '_>> {
+        self.record(id);
+        let trade = self.trade.clone();
+        Box::pin(async move { Ok(trade) })
+    }
+
+    fn get_view(
+        &self,
+        id: TradeId,
+    ) -> Pin<Box<dyn Future<Output = Result<TradeView, Error>> + Send + '_>> {
+        self.record(id);
+        let bars = self
+            .bars
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .clone();
+        let view =
+            trade_view::build(&self.commodity, self.trade.qty.value, bars).map(|v| TradeView {
+                trade: self.trade.clone(),
+                stock: Some(TradeStock {
+                    peti_count: v.peti_count,
+                    allotted_bars: v
+                        .allotted_bars
+                        .into_iter()
+                        .map(|b| AllottedBar {
+                            bar_id: b.bar_id,
+                            bar_no: b.bar_no,
+                            weight: b.weight,
+                        })
+                        .collect(),
+                }),
+            });
+        Box::pin(async move { view })
+    }
+}
+
+/// The 0001 silver row: base unit kg, one peti is 30 kg (`package_qty` 300000).
+pub fn silver() -> Commodity {
+    let mut c = Commodity::new(
+        CommodityId::new(1),
+        "silver",
+        "Silver",
+        "kg",
+        Qty::from_e4(10),
+        true,
+        Version::new(1),
+    );
+    c.display_dp = Some(4);
+    c.package_name = Some("peti".to_owned());
+    c.package_qty = Some(Qty::from_e4(300_000));
+    c
+}
+
+/// The 0001 gold row: base unit g, no package.
+pub fn gold() -> Commodity {
+    Commodity::new(
+        CommodityId::new(2),
+        "gold",
+        "Gold",
+        "g",
+        Qty::from_e4(10_000),
+        true,
+        Version::new(1),
+    )
 }
 
 /// Recorded `subscribe(id, after_seq)` arguments.

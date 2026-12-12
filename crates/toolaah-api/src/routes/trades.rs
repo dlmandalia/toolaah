@@ -3,6 +3,11 @@
 //!
 //! The six writes call `TradeService`; the read and the stream use the `TradeReader` and
 //! `TradeEvents` seams below. A route makes at most one port call and none after an error.
+//!
+//! CR-121 (D-604; FR-125): `getTrade` calls `TradeReader::get_view` once. A reader that returns
+//! `stock: Some` adds `peti_count` (only when `Some`) and `allotted_bars` (`[]` when empty) to the
+//! body; the default `get_view` wraps `get` with `stock: None`, so neither field is sent. The six
+//! writes never send either field.
 #![deny(
     clippy::unwrap_used,
     clippy::expect_used,
@@ -35,7 +40,7 @@ use toolaah_ports::{
     Error, ErrorCode, FieldErr, IstDate, PricingType, ReallotState, Side, Source, Trade,
     TradeCreate, TradePatch, TradeService, UnitQty, WriteCtx,
 };
-use toolaah_types::{CommodityId, Money, PartyId, Qty, TradeId, Version};
+use toolaah_types::{BarId, CommodityId, Money, PartyId, Qty, TradeId, Version};
 
 use crate::r#gen::error_code::ErrorCode as WireCode;
 use crate::r#gen::openapi as wire;
@@ -62,6 +67,45 @@ static TRACE_SEQ: AtomicU64 = AtomicU64::new(1);
 pub trait TradeReader: Send + Sync {
     /// The trade with its current `version` and `reallot_state`, or `NOT_FOUND`.
     fn get(&self, id: TradeId) -> Pin<Box<dyn Future<Output = Result<Trade, Error>> + Send + '_>>;
+
+    /// The trade and, when this reader has them, its peti count and allotted bars (CR-121). The
+    /// default is [`TradeReader::get`] with `stock: None`.
+    fn get_view(
+        &self,
+        id: TradeId,
+    ) -> Pin<Box<dyn Future<Output = Result<TradeView, Error>> + Send + '_>> {
+        let trade = self.get(id);
+        Box::pin(async move { trade.await.map(|trade| TradeView { trade, stock: None }) })
+    }
+}
+
+/// A trade with its stock fields, as `getTrade` sends it (core-v1.yaml `Trade`).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct TradeView {
+    /// The trade.
+    pub trade: Trade,
+    /// `peti_count` and `allotted_bars`; `None` sends neither field.
+    pub stock: Option<TradeStock>,
+}
+
+/// FR-125 peti count and live allotted bars of a trade (core-v1.yaml `Trade`).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct TradeStock {
+    /// `peti_count`; `None` (gold) sends no key.
+    pub peti_count: Option<u32>,
+    /// `allotted_bars`: bars with a live (not REVERSED) allocation to the trade.
+    pub allotted_bars: Vec<AllottedBar>,
+}
+
+/// One `allotted_bars` item (core-v1.yaml `Trade.allotted_bars`).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct AllottedBar {
+    /// `bar_id`.
+    pub bar_id: BarId,
+    /// `bar_no`; `None` sends no key.
+    pub bar_no: Option<String>,
+    /// `weight` in the commodity's base unit.
+    pub weight: UnitQty,
 }
 
 /// One re-allot event for a trade (paths/trades.yaml streamTradeEvents; core-v1.yaml `ReallotEvent`).
@@ -182,7 +226,8 @@ async fn get_trade(
     path: Result<Path<String>, PathRejection>,
 ) -> Response {
     let id = attempt!(trade_id(path));
-    trade_response(StatusCode::OK, st.reader.get(id).await)
+    let view = attempt!(st.reader.get_view(id).await);
+    body_response(StatusCode::OK, &view.trade, view.stock.as_ref())
 }
 
 /// `PATCH /trades/{id}` (patchTrade): every field passes through (FR-30).
@@ -822,6 +867,7 @@ fn trade_body(t: &Trade) -> Result<wire::Trade, Error> {
     let paise = |m: Option<Money>| m.map(|m| m.paise().to_string());
     let e4 = |n: Option<i64>| n.map(|n| n.to_string());
     Ok(wire::Trade {
+        allotted_bars: None,
         commodity_id: t.commodity_id.get(),
         counterparty_id: t.counterparty_id.get(),
         duty_inr_per_unit_paise: paise(t.duty_inr_per_unit_paise),
@@ -830,6 +876,7 @@ fn trade_body(t: &Trade) -> Result<wire::Trade, Error> {
         id: t.id.get(),
         mcx_paise: paise(t.mcx_paise),
         premium_paise: paise(t.premium_paise),
+        peti_count: None,
         pricing_type,
         promised_date: t
             .promised_date
@@ -848,10 +895,37 @@ fn trade_body(t: &Trade) -> Result<wire::Trade, Error> {
     })
 }
 
+/// `stock` as the wire `peti_count` and `allotted_bars` (CR-121).
+fn stock_body(b: &mut wire::Trade, stock: &TradeStock) {
+    b.peti_count = stock.peti_count.map(i64::from);
+    b.allotted_bars = Some(
+        stock
+            .allotted_bars
+            .iter()
+            .map(|bar| wire::TradeAllottedBarsItem {
+                bar_id: bar.bar_id.get(),
+                bar_no: bar.bar_no.clone(),
+                weight: wire::Qty {
+                    unit_code: bar.weight.unit_code.clone(),
+                    value: bar.weight.value.e4().to_string(),
+                },
+            })
+            .collect(),
+    );
+}
+
 /// A port result as `Trade` JSON with `ETag: <version>`, or a problem.
 fn trade_response(status: StatusCode, result: Result<Trade, Error>) -> Response {
     let trade = attempt!(result);
-    let body = attempt!(trade_body(&trade).and_then(|b| {
+    body_response(status, &trade, None)
+}
+
+/// `trade` (plus `stock`, when given) as `Trade` JSON with `ETag: <version>`, or a problem.
+fn body_response(status: StatusCode, trade: &Trade, stock: Option<&TradeStock>) -> Response {
+    let body = attempt!(trade_body(trade).and_then(|mut b| {
+        if let Some(s) = stock {
+            stock_body(&mut b, s);
+        }
         serde_json::to_vec(&b)
             .map_err(|_| Error::new(ErrorCode::Internal, "trade body did not serialise"))
     }));
