@@ -1,7 +1,7 @@
 // CR-123: `npm run build:prod` leaves the test listener and its route out of dist/.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -16,7 +16,10 @@ function files(dir: string): string[] {
   );
 }
 
-test('build:prod output has no dist/fake, no /v1/test/clock, no startTestListener and no fake/ import', () => {
+test('build:prod output has no dist/fake, no /v1/test/clock, no startTestListener and no fake/ import', (t) => {
+  // `node --test` also collects dist/**/*.test.js (src/live/live.test.ts compiles there and
+  // cannot run from dist), so a dist/ this test creates is removed again.
+  if (!existsSync(DIST)) t.after(() => rmSync(DIST, { recursive: true, force: true }));
   const r = spawnSync('npm', ['run', 'build:prod'], {
     cwd: PKG,
     encoding: 'utf8',

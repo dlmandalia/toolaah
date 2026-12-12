@@ -31,6 +31,10 @@ run() {
 }
 
 cd toolaah-wa-bridge
+# `node --test` also collects dist/**/*.test.js, which cannot run from dist; start from no dist/.
+echo
+echo "\$ rm -rf dist"
+rm -rf dist
 run 'added|found' npm ci --prefer-offline
 run '^not ok|^# (tests|suites|pass|fail|cancelled|skipped)|^ok [0-9]+ - .*(set|advance|healthz|404|405|role|cap|build:prod)' npm test
 
@@ -47,6 +51,7 @@ if test -e dist/fake; then echo "dist/fake EXISTS"; failed=1; else echo "absent"
 echo
 echo "\$ grep -rl -e '/v1/test/clock' -e 'startTestListener' dist   (expect nothing)"
 if grep -rl -e '/v1/test/clock' -e 'startTestListener' dist; then failed=1; else echo "(no match)"; fi
+rm -rf dist
 cd ..
 
 echo
