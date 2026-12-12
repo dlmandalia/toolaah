@@ -15,13 +15,15 @@ use std::collections::HashMap;
 use std::future::Future;
 use std::pin::Pin;
 use std::str::FromStr;
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use async_trait::async_trait;
+use bumpalo::Bump;
 use sqlx::postgres::{PgArguments, PgConnectOptions, PgPoolOptions};
 use sqlx::query::Query;
 use sqlx::{AssertSqlSafe, Connection, PgConnection, PgPool, Postgres, Row, Transaction};
+use toolaah_ledger::append::event_hash_v1;
 use toolaah_notes::note::{
     IssueRequest, Issued, NoteRecord, NoteStore, Notes, NumberRef, SeriesRow,
 };
@@ -29,7 +31,7 @@ use toolaah_notes::settle::{
     AskState, ChainedEvent, ClaimRow, ClaimState, Confirmed, CutAsk, Cutter, DeliveryPost, Hash32,
     Head, Settle, SettleConfig, SettlePorts, SettleStore, TradeRow,
 };
-use toolaah_notes::store::{PgNoteStore, PgSettleStore, TradeCutter};
+use toolaah_notes::store::{PgNoteStore, PgSettleStore, TradeCutter, ledger_event_hash};
 use toolaah_ports::{
     Clock, Db, Error, ErrorCode, IstDate, Mono, NewEvent, Note, NoteDirection, NoteFilter, NoteId,
     NoteKind, NoteStatus, Param, ParseMethod, ParseStamp, Setting, Settings, Settlement,
@@ -291,7 +293,7 @@ impl Clock for TestClock {
 }
 
 /// Deterministic stand-in for the ledger hash rule.
-fn test_hash(prev: &Hash32, seq: EventSeq, event: &NewEvent) -> Hash32 {
+fn test_hash(prev: &Hash32, seq: EventSeq, event: &NewEvent) -> Result<Hash32, Error> {
     let mut h = *prev;
     for (i, b) in seq
         .get()
@@ -302,7 +304,7 @@ fn test_hash(prev: &Hash32, seq: EventSeq, event: &NewEvent) -> Hash32 {
     {
         h[i % 32] = h[i % 32].rotate_left(3) ^ b;
     }
-    h
+    Ok(h)
 }
 
 /// Returns a fixed qty left and writes nothing (the M09 SQL is not in M38).
@@ -1589,7 +1591,7 @@ async fn settle_confirm_in_on_pg_stores() {
         bullion_jid: "bullion@g.us".to_owned(),
         delivery_jid: "delivery@g.us".to_owned(),
     };
-    let hash: fn(&Hash32, EventSeq, &NewEvent) -> Hash32 = test_hash;
+    let hash: fn(&Hash32, EventSeq, &NewEvent) -> Result<Hash32, Error> = test_hash;
     let svc = Settle::new(
         ports,
         notes.clone(),
@@ -1658,6 +1660,95 @@ async fn settle_confirm_in_on_pg_stores() {
         other => panic!("expected Stored, got {other:?}"),
     }
     assert_eq!(db.count("SELECT count(*) FROM event").await, 2);
+    db.drop_schema().await;
+}
+
+/// CR-122: the chain a settle writes is the M02 rule. The hash closure records each
+/// `(prev, seq, event)` and delegates to `ledger_event_hash`; every stored `event.hash` must equal
+/// `event_hash_v1(prev, seq, None, event)` for the recorded event, each `prev_hash` must be the
+/// row before's hash (genesis for the first), and `ledger_head` must hold the last seq and hash.
+#[tokio::test]
+async fn settle_chain_matches_ledger_event_hash_v1() {
+    let Some(db) = test_db("settle_hash").await else {
+        return;
+    };
+    let b = seed_base(&db).await;
+    let trade = seed_trade(&db, &b, 42, kg(35), Some(15_300_000), Some(75_200)).await;
+    let store = PgSettleStore::new(db.pool.clone());
+    let notes = PgNoteStore::new(db.pool.clone());
+    let mut tx = db.tx().await;
+    let q = store.ask_series_lock(&mut tx).await.unwrap();
+    let ask = store
+        .ask_insert(&mut tx, "Q-001", &cut_ask(trade, b.party))
+        .await
+        .unwrap();
+    notes
+        .series_advance(&mut tx, q.id, q.next_no)
+        .await
+        .unwrap();
+    tx.commit().await.unwrap();
+    seed_claim(&db, "answer-hash-1", "IN_PROGRESS", 1).await;
+
+    let mut values = HashMap::new();
+    values.insert("default_issuer".to_owned(), b.issuer.get().to_string());
+    let ports = SettlePorts {
+        db: Arc::new(PgTestDb {
+            pool: db.pool.clone(),
+        }),
+        settings: Arc::new(TestSettings { values }),
+        clock: Arc::new(TestClock {
+            now: UtcTime::from_unix_micros(NOV_10),
+        }),
+    };
+    let config = SettleConfig {
+        bullion_jid: "bullion@g.us".to_owned(),
+        delivery_jid: "delivery@g.us".to_owned(),
+    };
+    let seen: Arc<Mutex<Vec<(Hash32, EventSeq, NewEvent)>>> = Arc::default();
+    let rec = seen.clone();
+    let hash = move |prev: &Hash32, seq: EventSeq, event: &NewEvent| {
+        rec.lock().unwrap().push((*prev, seq, event.clone()));
+        ledger_event_hash(prev, seq, event)
+    };
+    let svc = Settle::new(
+        ports,
+        notes,
+        store,
+        LeftCutter(Qty::from_e4(0)),
+        hash,
+        config,
+    );
+    let mut ctx = WriteCtx::new(Source::Wa, "919800000002@s.whatsapp.net");
+    ctx.msg_id = Some("answer-hash-1".to_owned());
+    match svc.confirm_in(&ctx, ask, "73900".to_owned()).await.unwrap() {
+        Confirmed::Settled(_, Some(_)) => {}
+        other => panic!("expected Settled with a note, got {other:?}"),
+    }
+
+    let seen = seen.lock().unwrap().clone();
+    let rows: Vec<(i64, Vec<u8>, Vec<u8>)> =
+        sqlx::query_as("SELECT seq, prev_hash, hash FROM event ORDER BY seq")
+            .fetch_all(&db.pool)
+            .await
+            .unwrap();
+    assert_eq!(rows.len(), 2, "settled + issued events");
+    assert_eq!(seen.len(), rows.len(), "one hash call per stored event");
+    let mut prev: Hash32 = [0; 32];
+    for ((seq, prev_hash, hash), (r_prev, r_seq, r_event)) in rows.iter().zip(&seen) {
+        let want = event_hash_v1(r_prev, *r_seq, None, r_event, &Bump::new()).unwrap();
+        assert_eq!(*seq, r_seq.get());
+        assert_eq!(hash.as_slice(), want.as_slice(), "event {seq} hash");
+        assert_eq!(prev_hash.as_slice(), r_prev.as_slice(), "event {seq} prev");
+        assert_eq!(prev_hash.as_slice(), prev.as_slice(), "event {seq} chains");
+        prev = want;
+    }
+    let (last_seq, last_hash): (i64, Vec<u8>) =
+        sqlx::query_as("SELECT last_seq, last_hash FROM ledger_head WHERE id = 1")
+            .fetch_one(&db.pool)
+            .await
+            .unwrap();
+    assert_eq!(last_seq, rows.last().unwrap().0);
+    assert_eq!(last_hash.as_slice(), prev.as_slice());
     db.drop_schema().await;
 }
 

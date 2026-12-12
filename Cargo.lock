@@ -4104,10 +4104,12 @@ name = "toolaah-notes"
 version = "0.1.0"
 dependencies = [
  "async-trait",
+ "bumpalo",
  "mockall",
  "serde_json",
  "sqlx",
  "tokio",
+ "toolaah-ledger",
  "toolaah-ports",
  "toolaah-trade",
  "toolaah-types",
@@ -4272,6 +4274,7 @@ dependencies = [
  "mockall",
  "sqlx",
  "tokio",
+ "toolaah-db",
  "toolaah-ports",
  "toolaah-types",
 ]

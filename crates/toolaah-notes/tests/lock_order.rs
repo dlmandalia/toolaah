@@ -447,8 +447,8 @@ impl Clock for TestClock {
     }
 }
 
-fn zero_hash(_prev: &Hash32, _seq: EventSeq, _event: &NewEvent) -> Hash32 {
-    [0; 32]
+fn zero_hash(_prev: &Hash32, _seq: EventSeq, _event: &NewEvent) -> Result<Hash32, Error> {
+    Ok([0; 32])
 }
 
 fn ports(rec: &Recorder) -> SettlePorts {
@@ -467,7 +467,7 @@ fn record_confirm(trade_version: i32) -> (Confirmed, Vec<Vec<LockStep>>) {
         rec.clone(),
         rec.clone(),
         rec.clone(),
-        zero_hash as fn(&Hash32, EventSeq, &NewEvent) -> Hash32,
+        zero_hash as fn(&Hash32, EventSeq, &NewEvent) -> Result<Hash32, Error>,
         SettleConfig {
             bullion_jid: "bullion@g.us".to_owned(),
             delivery_jid: "delivery@g.us".to_owned(),

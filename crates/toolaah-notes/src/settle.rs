@@ -11,7 +11,9 @@
 //!   the txn only store/port calls are awaited; the LKS post is an outbox row sent after COMMIT.
 //!
 //! Storage goes through [`SettleStore`] and U2.26's [`NoteStore`], always in the caller's txn,
-//! one method per statement; the Postgres impls and the M09 [`Cutter`] impl are wiring work.
+//! one method per statement. The Postgres impls are `store::PgSettleStore` / `PgNoteStore`, the
+//! [`Cutter`] is `store::TradeCutter` over M09 `PgCutStore`, and the hash rule is
+//! `store::ledger_event_hash` (M02 `event_hash_v1`); core-bin wires them.
 //! M38 does not call M08 (B6, FR-129).
 // The `Error` shape is fixed by 04-lld/00-error-codes §1 (>= 256 bytes); same allowance as toolaah-ports.
 #![allow(clippy::result_large_err)]
@@ -396,7 +398,7 @@ where
     S: SettleStore,
     N: NoteStore,
     C: Cutter,
-    H: Fn(&Hash32, EventSeq, &NewEvent) -> Hash32 + Send + Sync,
+    H: Fn(&Hash32, EventSeq, &NewEvent) -> Result<Hash32, Error> + Send + Sync,
 {
     db: Arc<dyn Db>,
     settings: Arc<dyn Settings>,
@@ -414,9 +416,10 @@ where
     S: SettleStore,
     N: NoteStore + Clone,
     C: Cutter,
-    H: Fn(&Hash32, EventSeq, &NewEvent) -> Hash32 + Send + Sync,
+    H: Fn(&Hash32, EventSeq, &NewEvent) -> Result<Hash32, Error> + Send + Sync,
 {
     /// Builds the settle; `hash` is the ledger's event hash rule over (`prev_hash`, `seq`, event).
+    /// It is fallible: an error aborts the confirm before RT2, never a made-up hash.
     pub fn new(
         ports: SettlePorts,
         note_store: N,
@@ -707,7 +710,7 @@ where
                 .checked_add(1)
                 .map(EventSeq::new)
                 .ok_or_else(|| Error::new(ErrorCode::Internal, "event seq overflow"))?;
-            let hash = (self.hash)(&prev.hash, seq, &event);
+            let hash = (self.hash)(&prev.hash, seq, &event)?;
             out.push(ChainedEvent {
                 seq,
                 prev_hash: prev.hash,
@@ -855,7 +858,7 @@ where
     S: SettleStore,
     N: NoteStore + Clone,
     C: Cutter,
-    H: Fn(&Hash32, EventSeq, &NewEvent) -> Hash32 + Send + Sync,
+    H: Fn(&Hash32, EventSeq, &NewEvent) -> Result<Hash32, Error> + Send + Sync,
 {
     fn qty_cut<'life0, 'life1, 'async_trait>(
         &'life0 self,
