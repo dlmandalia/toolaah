@@ -4,6 +4,7 @@
 // `Error` is >= 256 bytes by contract (04-lld/00-error-codes §1).
 #![allow(clippy::result_large_err)]
 
+mod cut;
 mod db;
 
 use std::sync::Arc;

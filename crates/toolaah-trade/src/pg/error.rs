@@ -11,7 +11,17 @@ const DUP_KEY_INDEX: &str = "trade_dup_key_uq";
 /// Deadlock and serialization failure are `RETRY_EXHAUSTED`, `lock_timeout` and a pool acquire
 /// timeout are `BUSY`, 23505 on [`DUP_KEY_INDEX`] is `DUPLICATE_HELD`, the rest is `INTERNAL`.
 pub(super) fn map(e: sqlx::Error) -> Error {
-    let code = match &e {
+    Error::new(code(&e), String::from("db: ") + &e.to_string())
+}
+
+/// [`map`]'s code with the fixed detail `database error`: no SQL text, DB message or bound value
+/// (the `PgCutStore` pool reads).
+pub(super) fn map_fixed(e: sqlx::Error) -> Error {
+    Error::new(code(&e), "database error")
+}
+
+fn code(e: &sqlx::Error) -> ErrorCode {
+    match e {
         sqlx::Error::PoolTimedOut => ErrorCode::Busy,
         sqlx::Error::Database(db) => match db.code().as_deref() {
             Some("40P01" | "40001") => ErrorCode::RetryExhausted,
@@ -20,8 +30,7 @@ pub(super) fn map(e: sqlx::Error) -> Error {
             _ => ErrorCode::Internal,
         },
         _ => ErrorCode::Internal,
-    };
-    Error::new(code, String::from("db: ") + &e.to_string())
+    }
 }
 
 /// COMMIT returned an error: the outcome is unknown, never success.

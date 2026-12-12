@@ -1,0 +1,171 @@
+run: linux
+date: 2026-12-12T06:38:10Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+rust: rustc 1.100.0 (0ef1bc386 2026-11-09)
+checkout: f1cb0bfe (factory/362-cr-122-d-602b), base origin/main a6320aa1
+
+$ cargo test --locked -p toolaah-trade --features postgres --test pg -- cut::   (TOOLAAH_TEST_DB_URL=postgres://postgres@127.0.0.1:55432/toolaah_test, PGPASSWORD=<pg_super_password>)
+exit: 0
+test cut::pg_cut_store_missing_trade_is_not_found ... ok
+test cut::pg_cut_store_no_allocations_lowers_qty ... ok
+test cut::pg_cut_store_below_delivered_is_released_locked ... ok
+test cut::pg_cut_store_partial_reversal_newest_first ... ok
+test cut::pg_cut_store_stale_version_is_version_stale ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 17 filtered out; finished in 1.57s
+
+$ cargo test --locked -p toolaah-notes --features postgres --test store   (TOOLAAH_TEST_DB_URL=postgres://postgres@127.0.0.1:55432/toolaah_test, PGPASSWORD=<pg_super_password>)
+exit: 0
+test an_unpriced_trade_is_validation_not_zero ... ok
+test ask_series_lock_creates_then_reuses_the_q_row ... ok
+test a_duplicate_settle_dup_key_is_2009 ... ok
+test ask_insert_then_ask_get_round_trips ... ok
+test head_lock_on_genesis_is_seq_0_and_zero_hash ... ok
+test claim_lock_reads_attempt_and_state ... ok
+test ask_state_answer_and_expire ... ok
+test claim_done_stores_the_settlement_and_counts_rows ... ok
+test invoice_issuer_is_none_without_an_invoice_table ... ok
+test head_write_inserts_events_moves_head_and_queues_the_post ... ok
+test injection_text_round_trips_verbatim ... ok
+test max_rev_and_burn_count_rows ... ok
+test note_insert_binds_null_for_none_and_note_get_reads_it_back ... ok
+test note_list_filters_by_kind_issuer_and_fy ... ok
+test note_supersede_returns_1_then_0 ... ok
+test note_lock_holds_the_row_and_reads_its_number ... ok
+test notes_issue_edit_cancel_on_pg_note_store ... ok
+test number_insert_duplicate_is_2007_and_the_txn_still_commits ... ok
+test round_off_read_equals_the_issue_round_off ... ok
+test series_advance_moves_next_no_and_conflict_is_2007 ... ok
+test series_lock_seeds_on_create_and_never_reseeds ... ok
+test settle_chain_matches_ledger_event_hash_v1 ... ok
+test trade_cutter_passes_store_and_cut_errors_through ... ok
+test trade_cutter_returns_the_qty_left ... ok
+test settlement_insert_get_list_round_trip ... ok
+test settle_confirm_in_on_pg_stores ... ok
+test stored_returns_the_settlement_and_its_issued_note ... ok
+test trade_get_and_trade_lock_read_the_trade ... ok
+test result: ok. 28 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.86s
+
+$ cargo test --locked -p toolaah-core-bin --test notes_pg -- --nocapture --test-threads 1   (TOOLAAH_TEST_DB_URL=postgres://postgres@127.0.0.1:55432/toolaah_test, PGPASSWORD=<pg_super_password>)
+exit: 0
+test notes_pg_both_jids_set_both_slots_with_no_io ... toolaah-core-bin: AllocService unset: no units snapshot
+test notes_pg_empty_delivery_jid_leaves_settle_unset ... toolaah-core-bin: AllocService unset: no units snapshot
+test notes_pg_missing_bullion_jid_leaves_settle_unset ... toolaah-core-bin: AllocService unset: no units snapshot
+test notes_pg_no_handle_leaves_both_unset ... ok
+test notes_pg_qty_cut_confirm_settlement_and_note_through_the_router ... toolaah-core-bin: AllocService unset: no units snapshot
+qty-cut: 202 Accepted {"ask":{"id":"1","q_no":"Q-001"}}
+confirm: settlement 1 amount_rupee 30390; note 1 Dn Issued Some("DN/26-27/1")
+GET /v1/settlements: 200 OK [{"amount_rupee":"30390","ask_id":"1","at_unix_micros":"1800000000000000","buyback_net_paise":"15273900","cut_msg_id":null,"diff_paise_per_kg":"101300","dup_ord":0,"id":1,"qty":"300000","sell_net_paise":"15375200","sqoff_mcx_paise":"15200000","today_ist":"2027-01-15","trade_id":1,"trade_version":3}]
+GET /v1/notes: 200 OK [{"amount_rupee":"30390","booked_mcx_paise":"15375200","booking_serial":42,"diff_paise_per_kg":"101300","direction":"RECEIVABLE","fy":"26-27","id":1,"issuer_id":1,"note_date":"2027-01-15","note_number":"DN/26-27/1","party_id":1,"qty":"300000","reason":null,"reverses_note_id":null,"settlement_id":1,"source":"ui","sqoff_mcx_paise":"15273900","status":"ISSUED","supersedes_note_id":null,"type":"DN","version":1}]
+sql: settlement row: 1
+sql: ISSUED note with its number: 1
+sql: trade.qty lowered, version + 1: 1
+sql: newest allocation REVERSED, version + 1: 1
+sql: oldest allocation untouched: 1
+sql: events settled + issued: 2
+sql: wa_reply outbox row to LKS Delivery: 1
+sql: ask ANSWERED: 1
+sql: answer claim DONE: 1
+sql: events chained to ledger_head: last_seq 2
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.61s
+
+$ cargo test --locked -p toolaah-core-bin --test notes_pg   (TOOLAAH_TEST_DB_URL unset)
+exit: 0
+test notes_pg_both_jids_set_both_slots_with_no_io ... ok
+test notes_pg_missing_bullion_jid_leaves_settle_unset ... ok
+test notes_pg_no_handle_leaves_both_unset ... ok
+test notes_pg_qty_cut_confirm_settlement_and_note_through_the_router ... ok
+test notes_pg_empty_delivery_jid_leaves_settle_unset ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+$ cargo test --locked -p toolaah-notes --lib   (TOOLAAH_TEST_DB_URL unset)
+exit: 0
+test tests::notes_crate_and_0200_0201_apply ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+$ cargo test --locked -p toolaah-core-bin --test wire_notes --test wire_notes_mount --test pg_slots   (TOOLAAH_TEST_DB_URL unset)
+exit: 0
+test do_service_unset_without_default_issuer ... ok
+test pg_slots_set_with_no_io ... ok
+test alloc_and_delivery_unset_without_units ... ok
+test no_handle_leaves_u2_00q_slots_unset ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test notes_writes_need_bridge_bearer_for_wa ... ok
+test notes_routes_against_mock ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test wire_notes_mount_existing_routes_unchanged ... ok
+test wire_notes_mount_note_list_is_200_array ... ok
+test wire_notes_mount_id_routes_reach_the_port ... ok
+test wire_notes_mount_any_bearer_is_401_deny_all ... ok
+test wire_notes_mount_settlement_list_is_200_array ... ok
+test wire_notes_mount_qty_cut_ui_write_is_202 ... ok
+test wire_notes_mount_unset_slots_are_503_3004 ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+$ cargo test --locked -p toolaah-trade   (TOOLAAH_TEST_DB_URL unset)
+exit: 0
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test booking_post_hook_error_propagates_through_dyn ... ok
+test booking_post_hook_returns_id_and_state_through_boxed_dyn ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test at_fr_73_c ... ok
+test confirm_once_after_missing_field_booked ... ok
+test no_confirm_if_mcx_missing ... ok
+test no_confirm_if_premium_missing ... ok
+test supplier_or_incomplete_enqueues_zero ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test at_fr_104::create_at_fr_104_a ... ok
+test at_fr_16::create_at_fr_16_a ... ok
+test at_fr_17::create_at_fr_17_a ... ok
+test at_fr_17::create_delivery_overflow_is_internal ... ok
+test at_fr_1::create_at_fr_1_a ... ok
+test at_fr_57::create_at_fr_57_a ... ok
+test at_fr_7::create_at_fr_7_a ... ok
+test at_fr_7::create_resolve_required_fields_per_pricing_type ... ok
+test errors::create_errors_typed_zero_writes ... ok
+test port::create_implements_port_against_mock ... ok
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test at_fr_124_b_on_or_after_delivery_day_is_due ... ok
+test at_fr_124_a_before_delivery_day_is_future ... ok
+test at_fr_126_d_partial_cut_reverses_newest_row_only ... ok
+test at_fr_124_c_future_not_due_and_empty_date_is_hold_and_ask ... ok
+test at_fr_126_d_partial_cut_uses_unallocated_first_and_keeps_remainder ... ok
+test at_fr_126_d_skips_delivered_and_reversed_rows ... ok
+test at_fr_126_e_cut_above_booked_qty_is_validation_with_zero_writes ... ok
+test at_fr_126_e_cut_below_delivered_is_released_locked_with_zero_writes ... ok
+test at_fr_126_e_zero_or_negative_cut_is_validation_with_no_call ... ok
+test cut_qty_call_order_and_store_errors ... ok
+test cut_qty_down_to_exactly_delivered_is_allowed ... ok
+test cut_qty_row_cap_exactly_32_is_one_set_based_call ... ok
+test cut_qty_row_cap_over_32_is_validation_with_zero_writes ... ok
+test cut_qty_sql_constants_carry_the_lock_clauses ... ok
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test fix_cancel::at_fr_101_a ... ok
+test fix_cancel::at_fr_48_a ... ok
+test fix_cancel::at_fr_50_a ... ok
+test fix_cancel::cancel_after_part_cancel_is_not_void ... ok
+test fix_cancel::cancel_unwind_ties_break_on_id_desc ... ok
+test fix_cancel::fix_cancel_implements_port_against_mock ... ok
+test fix_cancel::fix_cancel_errors_typed_zero_writes ... ok
+test fix_cancel::route_all_none_premiums_count_as_equal ... ok
+test fix_cancel::fix_whole_without_packages_writes_one_unsized_line ... ok
+test fix_cancel::fix_lines_without_packages_is_validation ... ok
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test premium_at_fr_10_a ... ok
+test premium_at_fr_69_a ... ok
+test premium_at_fr_68_a ... ok
+test premium_implements_port_against_mock ... ok
+test premium_errors_typed_zero_writes ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test total_more_at_fr_70_a ... ok
+test total_more_at_fr_71_a ... ok
+test total_more_implements_port_against_mock ... ok
+test total_more_errors_typed_zero_writes ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+$ cargo tree -p toolaah-core-bin -e features -i toolaah-notes | grep 'toolaah-notes feature'
+├── toolaah-notes feature "default"
+└── toolaah-notes feature "postgres"
+
+result: PASS

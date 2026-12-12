@@ -69,6 +69,7 @@ postgres = [
     "toolaah-asks/postgres",
     "toolaah-commodity/postgres",
     "toolaah-idem/postgres",
+    "toolaah-notes/postgres",
 ]
 gowa-prod = []
 fake-transport = []

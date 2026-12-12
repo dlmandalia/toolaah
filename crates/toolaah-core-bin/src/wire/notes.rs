@@ -13,11 +13,17 @@
 //!
 //! `app::router` mounts [`router`] in the served core router at [`PATHS`] (CR-119), inside its own
 //! `edge::wrap`, with the api's `bridge_auth` or, without one, a deny-all `BridgeAuth`, so every
-//! bearer is 401 there (evidence/CR-119/defects.md D-602c). `wire` sets neither slot yet: core-bin
-//! names `toolaah-notes` without its `postgres` feature, so `PgNoteStore` / `PgSettleStore` /
-//! `TradeCutter` are not in scope, and no Postgres M09 `CutStore` exists for the `Cutter`
-//! (evidence/CR-051/defects.md c). The real slots are CR-122 (#779); until then the mounted routes
-//! answer 503 / 3004.
+//! bearer is 401 there (evidence/CR-119/defects.md D-602c).
+//!
+//! With `Deps.pg` present `wire` sets both M38 slots (D-602b; evidence/U2.28/defects.md (b)-(d)):
+//! `NoteService` is `Notes<PgNoteStore>` and `SettleService` is `Settle` over `PgNoteStore`,
+//! `PgSettleStore`, `TradeCutter<PgCutStore>` and the M02 hash rule `ledger_event_hash`, every store
+//! on the `PgDb` reads pool; writes go through the caller's `Tx` from `Deps.db`. `PgCutStore` and
+//! the two M38 stores take their locks in that `Tx` and read rows through the pool after the locks,
+//! before the txn writes them. `SettleConfig` takes the Settings `fr60_bullion_jid` and
+//! `fr60_delivery_jid`, read once at wire time (a change needs a restart); when either is missing,
+//! empty or not a JSON string `SettleService` stays unset (503 / 3004, exit 4 in prod), never a
+//! placeholder jid. Without a `PgDb` both slots stay unset.
 
 use std::sync::Arc;
 
@@ -31,10 +37,20 @@ use axum::{Extension, Json, Router};
 use serde_json::{Map, Value, json};
 use toolaah_api::edge::Problem;
 use toolaah_api::routes::wa::BridgeAuth;
+#[cfg(feature = "postgres")]
+use toolaah_notes::note::Notes;
+#[cfg(feature = "postgres")]
+use toolaah_notes::settle::{Settle, SettleConfig, SettlePorts};
+#[cfg(feature = "postgres")]
+use toolaah_notes::store::{PgNoteStore, PgSettleStore, TradeCutter, ledger_event_hash};
+#[cfg(feature = "postgres")]
+use toolaah_ports::Settings;
 use toolaah_ports::{
     Error, ErrorCode, FieldErr, IstDate, Note, NoteDirection, NoteFilter, NoteId, NoteKind,
     NoteService, NoteStatus, QtyCut, SettleService, Settlement, SettlementId, Source,
 };
+#[cfg(feature = "postgres")]
+use toolaah_trade::pg::PgCutStore;
 use toolaah_types::{IssuerId, Money, Qty, TradeId};
 
 use super::contacts::{authorize, if_match, invalid, object, with_etag, write_ctx};
@@ -55,10 +71,62 @@ pub const NOTE_CANCEL: &str = "/v1/notes/{id}/cancel";
 /// The paths `app.rs` mounts [`router`] at, one `route_service` each.
 pub const PATHS: [&str; 6] = [QTY_CUT, SETTLEMENTS, SETTLEMENT, NOTES, NOTE, NOTE_CANCEL];
 
-/// Sets the M38 slots from `d`; no I/O. Both stay unset until CR-122 (#779) makes their impls
-/// nameable here, so the routes `app.rs` mounts answer 503 / 3004 (module doc).
+/// Sets the M38 slots from `d` (module doc); no I/O, the pools are lazy.
 pub fn wire(b: &mut StateBuilder, d: &Deps) {
-    let _ = (b, d);
+    #[cfg(feature = "postgres")]
+    if let Some(pg) = &d.pg {
+        let note_store = PgNoteStore::new(pg.reads().clone());
+        b.set_note_service(Arc::new(Notes::new(
+            d.db.clone(),
+            d.settings.clone(),
+            d.clock.clone(),
+            note_store.clone(),
+        )));
+        match settle_config(d.settings.as_ref()) {
+            Some(config) => {
+                let ports = SettlePorts {
+                    db: d.db.clone(),
+                    settings: d.settings.clone(),
+                    clock: d.clock.clone(),
+                };
+                b.set_settle_service(Arc::new(Settle::new(
+                    ports,
+                    note_store,
+                    PgSettleStore::new(pg.reads().clone()),
+                    TradeCutter::new(PgCutStore::new(pg.reads().clone())),
+                    ledger_event_hash,
+                    config,
+                )));
+            }
+            None => eprintln!(
+                "toolaah-core-bin: SettleService unset: no valid {BULLION_JID_KEY} / \
+                 {DELIVERY_JID_KEY} setting"
+            ),
+        }
+    }
+    // Without the `postgres` feature there is no M38 store: both slots stay unset.
+    #[cfg(not(feature = "postgres"))]
+    let _ = (d, b);
+}
+
+/// The Settings key of the LKS Bullion group, where `settle_prem` asks are asked (FR-60, FR-126).
+pub const BULLION_JID_KEY: &str = "fr60_bullion_jid";
+/// The Settings key of the LKS Delivery group, where settlements are posted (FR-60, FR-128).
+pub const DELIVERY_JID_KEY: &str = "fr60_delivery_jid";
+
+/// Both settle jids, or `None` when either is missing, not a JSON string or empty after trim.
+#[cfg(feature = "postgres")]
+fn settle_config(settings: &dyn Settings) -> Option<SettleConfig> {
+    let jid = |key: &str| {
+        let value = settings.get(key).ok()?.value;
+        serde_json::from_str::<String>(&value)
+            .ok()
+            .filter(|j| !j.trim().is_empty())
+    };
+    Some(SettleConfig {
+        bullion_jid: jid(BULLION_JID_KEY)?,
+        delivery_jid: jid(DELIVERY_JID_KEY)?,
+    })
 }
 
 /// A router with exactly the 7 M25 notes routes over `AppState`; `auth` checks the bridge bearer on
