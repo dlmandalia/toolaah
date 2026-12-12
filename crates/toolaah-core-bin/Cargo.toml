@@ -73,3 +73,5 @@ postgres = [
 ]
 gowa-prod = []
 fake-transport = []
+# CR-120 (D-603): `POST /v1/test/clock` and the `FakeClock` binary, served only with `site = "test"`.
+test-clock = []
