@@ -4,6 +4,7 @@
 # grep of dist/ for the route and the listener, no prod source importing src/fake, and the
 # changed-path and package.json checks.
 #
+# npm test is given the tap reporter so Node 22 and Node 24 print the same summary lines.
 # Run: bash evidence/CR-123/run.sh <os label> [worktree] 2>&1 | tee evidence/CR-123/<os>.log
 set -uo pipefail
 
@@ -36,7 +37,7 @@ echo
 echo "\$ rm -rf dist"
 rm -rf dist
 run 'added|found' npm ci --prefer-offline
-run '^not ok|^# (tests|suites|pass|fail|cancelled|skipped)|^ok [0-9]+ - .*(set|advance|healthz|404|405|role|cap|build:prod)' npm test
+run '^not ok|^# (tests|suites|pass|fail|cancelled|skipped)|^ok [0-9]+ - .*(set|advance|healthz|404|405|role|cap|build:prod)' npm test -- --test-reporter=tap
 
 run 'error' npm run build
 echo
