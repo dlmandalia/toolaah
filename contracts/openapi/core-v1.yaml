@@ -352,6 +352,24 @@ components:
           type: string
           enum: [PENDING, DONE]
           description: Re-allot state after the last save; ETag bumps on DONE.
+        peti_count:
+          type: integer
+          minimum: 1
+          description: FR-125 peti count, ceil(qty / package_qty) for a commodity with a package (silver); absent for gold and on write responses.
+        allotted_bars:
+          type: array
+          description: Bars with a live (not REVERSED) allocation to this trade; present only on getTrade.
+          items:
+            type: object
+            required: [bar_id, weight]
+            properties:
+              bar_id:
+                type: integer
+                format: int64
+              bar_no:
+                type: string
+              weight:
+                $ref: '#/components/schemas/Qty'
     PartyCreate:
       type: object
       additionalProperties: false
