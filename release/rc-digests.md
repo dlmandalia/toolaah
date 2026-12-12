@@ -1,15 +1,15 @@
 # NOT A RELEASE CANDIDATE
 
 U3.00 W3 integrator, 2026-12-12. Record of the image references at commit
-`8366a31b0de58d53299e0cd70ff3e02cab683887` (`origin/main`, merge of PR #774),
+`ff8a1d705e6f18922b489e8f9715e0714d566bd3` (`origin/main`, merge of PR #780),
 file `deploy/compose.yaml`. Rule: release candidate = first green W3 run on
 Linux + Windows with image digests published (NFR-20; `03-hld-waves.md` line
 44, `04-lld/03-w3.md` §1 item 4). Neither half holds at this commit.
 
 Missing, each with an owner:
 - A green W3 run on Linux for this commit: `waves/W3/close.md` item 2 is
-  `[ ]`. CI jobs on `8366a31b` were not started (GitHub billing / spending
-  limit, runs 48882068983 and 48882068835); `evidence/xos-linux/summary.json`
+  `[ ]`. CI jobs on `ff8a1d70` were not started (GitHub billing / spending
+  limit, runs 48923760697 and 48923760712); `evidence/xos-linux/summary.json`
   (U3.08, commit `ff67a23a`) has `"pass": false` with 31 failed tests. owner:
   operator (GitHub billing), then U3.08 for a green `evidence/xos-linux/` run.
 - A green W3 run on Windows for this commit: no Windows Rust result
@@ -25,7 +25,7 @@ Missing, each with an owner:
   `04-lld/03-w3.md` §3): `evidence/xos-win/summary.json` `image_digests` is
   empty. owner: U3.09.
 
-## Images (`grep -n 'image:' deploy/compose.yaml` at `8366a31b`)
+## Images (`grep -n 'image:' deploy/compose.yaml` at `ff8a1d70`)
 
 | line | service | image reference (copied exactly) | real digest pin? |
 |---|---|---|---|
@@ -60,7 +60,7 @@ The service name is the key on the line above each `image:` line.
 - `evidence/g7-c3/summary.json` (U3.13): `toolaah-core:test@sha256:0000…0000`,
   the same all-zero placeholder with a `:test` tag, from a fakes run. Not a
   digest.
-- Every other W3 `summary.json` at `8366a31b` (`evidence/U3.04`-`U3.07`,
+- Every other W3 `summary.json` at `ff8a1d70` (`evidence/U3.04`-`U3.07`,
   `U3.22`, `drill-promote`, `g7-c2a`-`g7-c2d`, `g7-c4`, `g7-c5`,
   `restore-drill`) has `image_digests: []`.
 - `evidence/xos-win/fixtures/*/linux.log` hold `sha256:aaaa…`/`sha256:bbbb…`
@@ -68,4 +68,6 @@ The service name is the key on the line above each `image:` line.
   evidence.
 
 No digest here was invented, pulled or recomputed; every value above is
-copied from the named file at `8366a31b`.
+copied from the named file at `ff8a1d70`. `git diff --name-only 8366a31b
+ff8a1d70 -- deploy/ evidence/` lists only `evidence/CR-118/defects.md` and
+`evidence/CR-118/linux.log`, so no value above changed with PR #780.

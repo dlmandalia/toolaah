@@ -10,7 +10,7 @@ it carries the `wave:3` label, changed a W3 unit's files, or merged during W3
 whatever its merge date. A CR already in the `waves/W2/cr/INDEX.md` table is
 listed here only when it carries `wave:3` or changed W3 files, and the row says
 "also in W2". Sources, read at `origin/main` =
-`8366a31b0de58d53299e0cd70ff3e02cab683887` (`8366a31b`):
+`ff8a1d705e6f18922b489e8f9715e0714d566bd3` (`ff8a1d70`):
 
 ```
 ls -d factory/jobs/*-cr-* factory/jobs/*follow-up*   # main checkout; job.json fields issue, pr, stage (lead only)
@@ -49,18 +49,18 @@ says so. Merge commit = GitHub's `mergeCommit`; "off first-parent; carried by
 | CR-115 | #739 (`wave:3`) | #746 | `4d84795c` | (label `wave:3`; no W3 unit path) | Postgres `trade_reader` / `trade_events` seams; `/trades*` off the 3004 pin list; also in W2 |
 | CR-116 | #740 (`wave:3`) | #751 | `88bcb7bf` | (label `wave:3`; no W3 unit path) | PostgreSQL InvoiceApi, `/v1/invoices` mount and HTTP invoice seed in the boot e2e; also in W2 |
 | CR-117 | #741 (`wave:3`) | #744 (merge-train `factory/merge-train-20261210-124221`) | `e01c26f7` | (label `wave:3`; no W3 unit path) | `PgDb::writes()` accessor; PartyService and DocStore on the writes pool; also in W2 |
+| CR-118 | #775 (`wave:3`) | #780 | `ff8a1d70` | (label `wave:3`; no W3 unit path: `crates/toolaah-core-bin/src/app.rs`, `crates/toolaah-core-bin/tests/app_config.rs`, `evidence/CR-118/**`) | core-bin `load_config` calls `config::load` and `secrets::load`; D-601 fixed for start-up steps 1-2 only (`evidence/CR-118/defects.md`) |
 
 Rows are in CR-number order. CR-098 is the only PR other than U3/U4 units
-on the first-parent line between `427c4c87` and `8366a31b`.
+on the first-parent line between `427c4c87` and `8366a31b` (the last
+unit merge, U3.12d); CR-118 (PR #780, `ff8a1d70`) is the only merge after it.
 
-Not merged (`wave:3`, open at `8366a31b`):
-- CR-118 (#775, D-601: core-bin `load_config` must call `config::load`), job
-  `357-cr-118-d-601` `stage: build`, `pr: null`.
+Not merged (`wave:3`, open at `ff8a1d70`):
 - CR-119 (#776, D-602: mount the M25 notes router, set the M38 slots), job
-  `358-cr-119-d-602` `stage: spec`, `pr: null`.
+  `358-cr-119-d-602` `stage: build`, `pr: null`.
 - CR-120 (#777, D-603: `POST /v1/test/clock` on core and bridge): no job.
 - CR-121 (#778, D-604: HTTP read surface for silver peti count and allotted
-  bars), job `359-cr-121-d-604` `stage: spec`, `pr: null`.
+  bars), job `359-cr-121-d-604` `stage: build`, `pr: null`.
 - CR-122 (#779, D-602b: real M38 Postgres slots): no job.
 - Follow-up CR-077 (#659, `wave:3`, no CR id), job `318-follow-up-cr-077`
   `stage: rejected` (intake REJECT 2026-12-07: "Every tracked file that
@@ -68,9 +68,10 @@ Not merged (`wave:3`, open at `8366a31b`):
   request to change"); the issue stays open.
 
 D-600 to D-604 are U3.22's findings (`evidence/U3.22/defects.md`); CR-118 to
-CR-122 are their fix CRs.
+CR-122 are their fix CRs. CR-118 merged (row above) and fixes D-601 for
+start-up steps 1-2 only (`evidence/CR-118/defects.md` line 1).
 
 Not W3 (left out): every other CR in `waves/W2/cr/INDEX.md`. Its files match
-no W3 unit's `owned_paths` (checked with `gh pr diff --name-only` for all 101
+no W3 unit's `owned_paths` (checked with `gh pr diff --name-only` for all 102
 merged CR / follow-up PRs), it carries no `wave:3` label, and it merged before
 `427c4c87`.

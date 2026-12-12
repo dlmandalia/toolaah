@@ -17,13 +17,15 @@ git merge-base --is-ancestor <sha> <first-parent commit>   # which first-parent 
 git merge-base --is-ancestor <dependency merge> <unit merge>   # merge-order check below
 ```
 
-run at `origin/main` = `8366a31b0de58d53299e0cd70ff3e02cab683887`
-(`8366a31b`, merge of PR #774, U3.12d, 2026-12-12 03:13 +0530). A unit id is
+run at `origin/main` = `ff8a1d705e6f18922b489e8f9715e0714d566bd3`
+(`ff8a1d70`, merge of PR #780, CR-118, 2026-12-12 08:42 +0530). The last W3
+unit merge is `8366a31b` (U3.12d, row 32); the only merge after it is PR #780
+(CR-118, not a unit; `waves/W3/cr/INDEX.md`). A unit id is
 every distinct `U3.<x>` title prefix among the 62 `wave:3` issues: U3.00-U3.32
 plus U3.02a-c and U3.12a-d (40 ids). Each merged unit maps to its job in
 `factory/jobs/<job>/job.json` (`stage: merged`, `pr`); every one of those PRs
 is `MERGED` in `gh pr view`, and every merge commit is an ancestor of
-`8366a31b`.
+`ff8a1d70`.
 
 Columns:
 - PR: the job's PR, confirmed with `gh pr view <n> --json
@@ -107,7 +109,7 @@ Columns:
   factory comment on #186-#190 (2026-11-28) reads: "Hanuman CEO rulings 28-11
   11:40 IST (ADR-024): if no matching D-<nnn> block exists in 04-lld/03-w3.md
   §2, close this issue. Do not invent defects." No defect was ever assigned
-  to them: `grep -rnE 'U3\.(1[6-9]|20)\b' defects/` at `8366a31b` returns
+  to them: `grep -rnE 'U3\.(1[6-9]|20)\b' defects/` at `ff8a1d70` returns
   nothing; outside the slot issue files and the INDEX files, the only hit is
   `evidence/U3.07/notes.md` line 18 ("U3.16-20 are assigned, and may mark
   defects `wontfix` or regroup them"), which describes the process, not an
