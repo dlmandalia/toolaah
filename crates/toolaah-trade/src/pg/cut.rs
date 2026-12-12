@@ -1,4 +1,4 @@
-//! The Postgres `CutStore` (CR-122; sql/0003 `trade`, `allocation`, `bar`; 0216 `trade_delivery_v`).
+//! The Postgres `CutStore` (sql/0003 `trade`, `allocation`, `bar`; 0216 `trade_delivery_v`).
 //!
 //! Every write and every lock runs in the caller's `Tx`. The `Tx` port returns only a row count or
 //! one `bigint`, so the snapshot is read through the pool after the locks, as `toolaah-notes`'

@@ -1,6 +1,6 @@
 #![cfg(feature = "postgres")]
 //! CR-051 M38 Postgres stores: [`PgNoteStore`] (`NoteStore`), [`PgSettleStore`] (`SettleStore`),
-//! [`TradeCutter`], the `Cutter` over M09 `cut_qty`, and (CR-122) [`ledger_event_hash`], the settle
+//! [`TradeCutter`], the `Cutter` over M09 `cut_qty`, and [`ledger_event_hash`], the settle
 //! hash rule over M02 `event_hash_v1` (04-lld/05-delta-v027-notes.md,
 //! 04-lld/05-delta-v027-txn.md; contracts/sql/0200_note.sql, 0214; evidence/CR-051/defects.md).
 //!
@@ -716,7 +716,7 @@ impl SettleStore for PgSettleStore {
 // ---------------------------------------------------------------- TradeCutter
 
 /// `Cutter` over M09 `toolaah_trade::cut_qty::cut_qty` with the M09 `CutStore` `C`; in prod `C`
-/// is `toolaah_trade::pg::PgCutStore` (CR-122).
+/// is `toolaah_trade::pg::PgCutStore`.
 pub struct TradeCutter<C> {
     store: C,
 }

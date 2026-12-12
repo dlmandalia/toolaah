@@ -15,7 +15,7 @@
 //! `edge::wrap`, with the api's `bridge_auth` or, without one, a deny-all `BridgeAuth`, so every
 //! bearer is 401 there (evidence/CR-119/defects.md D-602c).
 //!
-//! With `Deps.pg` present `wire` sets both M38 slots (CR-122; evidence/U2.28/defects.md (b)-(d)):
+//! With `Deps.pg` present `wire` sets both M38 slots (D-602b; evidence/U2.28/defects.md (b)-(d)):
 //! `NoteService` is `Notes<PgNoteStore>` and `SettleService` is `Settle` over `PgNoteStore`,
 //! `PgSettleStore`, `TradeCutter<PgCutStore>` and the M02 hash rule `ledger_event_hash`, every store
 //! on the `PgDb` reads pool; writes go through the caller's `Tx` from `Deps.db`. `PgCutStore` and

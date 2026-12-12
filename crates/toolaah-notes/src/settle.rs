@@ -13,7 +13,7 @@
 //! Storage goes through [`SettleStore`] and U2.26's [`NoteStore`], always in the caller's txn,
 //! one method per statement. The Postgres impls are `store::PgSettleStore` / `PgNoteStore`, the
 //! [`Cutter`] is `store::TradeCutter` over M09 `PgCutStore`, and the hash rule is
-//! `store::ledger_event_hash` (M02 `event_hash_v1`); core-bin wires them (CR-122).
+//! `store::ledger_event_hash` (M02 `event_hash_v1`); core-bin wires them.
 //! M38 does not call M08 (B6, FR-129).
 // The `Error` shape is fixed by 04-lld/00-error-codes §1 (>= 256 bytes); same allowance as toolaah-ports.
 #![allow(clippy::result_large_err)]
