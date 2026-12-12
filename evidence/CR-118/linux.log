@@ -1,0 +1,49 @@
+run: linux
+date: 2026-12-12T02:19:42Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+rust: rustc 1.100.0 (0ef1bc386 2026-11-09)
+checkout: 8366a31b (factory/357-cr-118-d-601) + working tree with the CR-118 change, base origin/main 8366a31b
+
+$ cargo test --locked -p toolaah-core-bin --test app_config --test startup
+   Compiling toolaah-core-bin v0.1.0 (/home/dipen/toolaah-wt/357-cr-118-d-601/crates/toolaah-core-bin)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 12.64s
+     Running tests/app_config.rs (/home/dipen/.cargo-target/775/debug/build/toolaah-core-bin/c0e3383da8f4273e/out/app_config-c0e3383da8f4273e)
+
+running 14 tests
+test bad_url_error_hides_passwords ... ok
+test async_needs_no_standby ... ok
+test any1_and_any2_are_reserved ... ok
+test bad_config_keeps_loader_text_and_exit_2 ... ok
+test debug_hides_passwords ... ok
+test empty_mon_secret_exits_3 ... ok
+test missing_secret_file_exits_3 ... ok
+test password_is_percent_encoded ... ok
+test query_is_kept_in_both_urls ... ok
+test url_without_scheme_separator_is_format ... ok
+test url_without_user_gets_toolaah_app ... ok
+test valid_config_loads ... ok
+test connect_error_hides_passwords ... ok
+test http_port_is_required ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 51.53s
+
+     Running tests/startup.rs (/home/dipen/.cargo-target/775/debug/build/toolaah-core-bin/620d75f15b71037d/out/startup-620d75f15b71037d)
+
+running 11 tests
+test at_nfr_19_a ... ok
+toolaah-core-bin: site.toml /nonexistent/toolaah/site.toml: config: missing
+test core_bin_main_di_lib_thin_main_smoke ... ok
+test exit_code_config_missing ... ok
+test exit_code_db_down_after_30s ... ok
+test pg_mon_reads_fence_and_l0 ... ok
+test port_slots_cover_module_ports ... ok
+test prod_rejects_unset_or_mock_ports ... ok
+test fence_blocks_ready ... ok
+test at_nfr_8_a ... ok
+toolaah-core-bin: --ingest: M28 serve_stdio() is not present on this base (toolaah-ingest)
+test startup_ack_l0_recorded ... ok
+test exit_code_ingest_seam ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+exit: 0

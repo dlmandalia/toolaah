@@ -8,8 +8,15 @@
 //! Runtime: tokio multi-thread with [`worker_threads`] = min(cores, 8) and the default blocking
 //! pool. Start-up order; each step fails fast with its exit code and nothing is served before
 //! step 10:
-//! 1. config: exit 2. `config::load` is not on this base yet (U2.03), so prod exits 2 here.
-//! 2. secrets: exit 3. Skipped until `secrets::load` lands (U2.03).
+//! 1. config: [`load_config`] calls `config::load`; a failure exits 2 with the loader's key and
+//!    rule. `[http] port` is required (`http.port: required`, no default) and is bound on
+//!    `0.0.0.0`; `db.sync_mode` `async` needs 0 standbys, `vps` 1, and `any1` / `any2` exit 2
+//!    (`db.sync_mode: reserved`). A `db.url` without `://` exits 2 (`db.url: format`).
+//! 2. secrets: `secrets::load` reads both password files; a failure exits 3 with its text. The
+//!    pool URL is `db.url` with `<user>:<password_file>` as userinfo (user `toolaah_app` when the
+//!    URL names none); the mon URL is `db.url` with userinfo `toolaah_mon:<mon_password_file>`.
+//!    Host, port, database and query are kept, passwords are percent-encoded, and neither one is
+//!    printed: `StartConfig`'s `Debug` masks them and `PgConnector` scrubs its errors.
 //! 3. clock: the injected `Clock` goes into `AppState.clock`.
 //! 4. DB: pool classes 8/6/2 through `toolaah-db` plus one non-pool `toolaah_mon` connection;
 //!    retried while down, exit 5 once 30 s have passed on `Clock`. No statement timeout is set.
@@ -44,7 +51,9 @@
 //! `(key, attempt_id)` of the cancelled claim tasks, capped at 64; a `release_own` error is logged
 //! and the exit code stays 0.
 
-use std::net::SocketAddr;
+use std::fmt;
+use std::net::{Ipv4Addr, SocketAddr};
+use std::path::Path;
 use std::process::ExitCode;
 use std::sync::Arc;
 use std::time::Duration;
@@ -66,6 +75,7 @@ use toolaah_ports::{Db, Error, ErrorCode, Tx};
 // so a build without it still uses the crate (CR-039).
 use toolaah_idem as _;
 
+use crate::config::{StartupError, SyncMode};
 use crate::state::{
     AppState, BoxFut, DepPorts, Deps, FenceProbe, Mode, Mon, Standby, StartError, StateBuilder,
     fenced,
@@ -85,8 +95,9 @@ pub fn worker_threads(cores: usize) -> usize {
     cores.clamp(1, 8)
 }
 
-/// Config values start-up needs (from `site.toml` once U2.03 lands).
-#[derive(Clone, Debug)]
+/// Config values start-up needs, from `site.toml` and the secret files ([`load_config`]).
+/// `Debug` prints the URLs with their passwords as `***`.
+#[derive(Clone)]
 pub struct StartConfig {
     /// `toolaah_app` URL for the pool classes.
     pub db_url: String,
@@ -96,6 +107,72 @@ pub struct StartConfig {
     pub listen: SocketAddr,
     /// Standbys `db.sync_mode` needs (0 for `async`, 1 for `vps`).
     pub standbys_needed: u8,
+}
+
+impl fmt::Debug for StartConfig {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("StartConfig")
+            .field("db_url", &masked(&self.db_url))
+            .field("mon_url", &masked(&self.mon_url))
+            .field("listen", &self.listen)
+            .field("standbys_needed", &self.standbys_needed)
+            .finish()
+    }
+}
+
+/// `url` with the password in its userinfo replaced by `***`.
+fn masked(url: &str) -> String {
+    match url_password(url) {
+        Some((at, pw)) => format!("{}***{}", &url[..at], &url[at + pw.len()..]),
+        None => url.to_string(),
+    }
+}
+
+/// The byte offset and text of the (still encoded) password in `url`'s userinfo, if any.
+fn url_password(url: &str) -> Option<(usize, &str)> {
+    let start = url.find("://")? + 3;
+    let rest = &url[start..];
+    let auth = &rest[..rest.find(['/', '?', '#']).unwrap_or(rest.len())];
+    let userinfo = &auth[..auth.rfind('@')?];
+    let colon = userinfo.find(':')?;
+    Some((start + colon + 1, &userinfo[colon + 1..]))
+}
+
+/// RFC 3986 percent-encoding: every byte outside `A-Z a-z 0-9 - . _ ~` becomes `%XX`.
+fn pct_encode(s: &str) -> String {
+    let mut out = String::with_capacity(s.len());
+    for b in s.bytes() {
+        if b.is_ascii_alphanumeric() || matches!(b, b'-' | b'.' | b'_' | b'~') {
+            out.push(char::from(b));
+        } else {
+            out.push_str(&format!("%{b:02X}"));
+        }
+    }
+    out
+}
+
+/// Reverses [`pct_encode`]; a malformed escape is kept as written.
+fn pct_decode(s: &str) -> String {
+    let b = s.as_bytes();
+    let mut out = Vec::with_capacity(b.len());
+    let mut i = 0;
+    while i < b.len() {
+        let hex = b
+            .get(i + 1..i + 3)
+            .and_then(|h| std::str::from_utf8(h).ok())
+            .and_then(|h| u8::from_str_radix(h, 16).ok());
+        match (b[i], hex) {
+            (b'%', Some(v)) => {
+                out.push(v);
+                i += 3;
+            }
+            (c, _) => {
+                out.push(c);
+                i += 1;
+            }
+        }
+    }
+    String::from_utf8_lossy(&out).into_owned()
 }
 
 /// What a successful DB step yields.
@@ -209,8 +286,7 @@ fn run_prod(args: &[String], clock: Arc<dyn Clock>) -> Result<(), StartError> {
             ));
         }
     };
-    let config = load_config(config_path)?;
-    // Step 2 (secrets, exit 3) is skipped until `secrets::load` lands (U2.03).
+    let config = load_config(Path::new(config_path))?;
     let cores = std::thread::available_parallelism().map_or(1, usize::from);
     let rt = tokio::runtime::Builder::new_multi_thread()
         .worker_threads(worker_threads(cores))
@@ -237,12 +313,47 @@ fn run_prod(args: &[String], clock: Arc<dyn Clock>) -> Result<(), StartError> {
     })
 }
 
-/// Step 1. `config::load` is not on this base (U2.03), so every path exits 2.
-fn load_config(path: &str) -> Result<StartConfig, StartError> {
-    Err(StartError::new(
-        2,
-        format!("cannot load {path}: the site.toml loader is not present (config::load, U2.03)"),
-    ))
+/// Steps 1 and 2: `config::load` (exit 2), `secrets::load` (exit 3), then the `StartConfig`
+/// mapping in the module doc. Every error text is the loader's own, without a file value.
+pub fn load_config(path: &Path) -> Result<StartConfig, StartError> {
+    let fail = |e: StartupError| StartError::new(e.exit_code(), e.to_string());
+    let invalid = |key: &str, rule| {
+        fail(StartupError::Config {
+            path: path.to_path_buf(),
+            key: key.into(),
+            rule,
+            at: None,
+        })
+    };
+    let site = crate::config::load(path).map_err(fail)?;
+    let secrets = crate::secrets::load(&site).map_err(fail)?;
+    let Some(port) = site.http.as_ref().and_then(|h| h.port) else {
+        return Err(invalid("http.port", "required"));
+    };
+    let standbys_needed = match site.db.sync_mode {
+        SyncMode::Async => 0,
+        SyncMode::Vps => 1,
+        SyncMode::Any1 | SyncMode::Any2 => return Err(invalid("db.sync_mode", "reserved")),
+    };
+    let url = &site.db.url;
+    let Some(sep) = url.find("://") else {
+        return Err(invalid("db.url", "format"));
+    };
+    let (scheme, rest) = url.split_at(sep + 3);
+    let auth_end = rest.find(['/', '?', '#']).unwrap_or(rest.len());
+    let (user, host) = match rest[..auth_end].rfind('@') {
+        Some(at) => (&rest[..at], &rest[at + 1..]),
+        None => ("toolaah_app", rest),
+    };
+    let user = user.split(':').next().unwrap_or(user);
+    let user = if user.is_empty() { "toolaah_app" } else { user };
+    let with = |user: &str, pw: &str| format!("{scheme}{user}:{}@{host}", pct_encode(pw));
+    Ok(StartConfig {
+        db_url: with(user, secrets.password.expose()),
+        mon_url: with("toolaah_mon", secrets.mon_password.expose()),
+        listen: SocketAddr::from((Ipv4Addr::UNSPECIFIED, port)),
+        standbys_needed,
+    })
 }
 
 /// SIGTERM (unix) or Ctrl-C.
@@ -613,21 +724,40 @@ fn db_err(e: impl std::fmt::Display) -> Error {
     Error::new(ErrorCode::Internal, e.to_string())
 }
 
+/// `e` with every password of `cfg`'s two URLs, as written and decoded, replaced by `***`.
+fn scrub(mut e: Error, cfg: &StartConfig) -> Error {
+    let mut detail = e.detail.into_owned();
+    for url in [&cfg.db_url, &cfg.mon_url] {
+        if let Some((_, pw)) = url_password(url) {
+            for s in [pw.to_string(), pct_decode(pw)] {
+                if !s.is_empty() {
+                    detail = detail.replace(&s, "***");
+                }
+            }
+        }
+    }
+    e.detail = detail.into();
+    e
+}
+
 impl Connector for PgConnector {
     fn connect<'a>(&'a self, cfg: &'a StartConfig) -> BoxFut<'a, Connected> {
         Box::pin(async move {
-            let db = PgDb::new(DbConfig::new(cfg.db_url.clone()), self.clock.clone())?;
-            sqlx::query("SELECT 1")
-                .execute(db.reads())
-                .await
-                .map_err(db_err)?;
-            let mon = PgConnection::connect(&cfg.mon_url).await.map_err(db_err)?;
-            let db = Arc::new(db);
-            Ok(Connected {
-                db: db.clone(),
-                pg: Some(db),
-                mon: Arc::new(PgMon::new(mon)),
-            })
+            let attempt = async {
+                let db = PgDb::new(DbConfig::new(cfg.db_url.clone()), self.clock.clone())?;
+                sqlx::query("SELECT 1")
+                    .execute(db.reads())
+                    .await
+                    .map_err(db_err)?;
+                let mon = PgConnection::connect(&cfg.mon_url).await.map_err(db_err)?;
+                let db = Arc::new(db);
+                Ok(Connected {
+                    db: db.clone(),
+                    pg: Some(db),
+                    mon: Arc::new(PgMon::new(mon)),
+                })
+            };
+            attempt.await.map_err(|e| scrub(e, cfg))
         })
     }
 }
