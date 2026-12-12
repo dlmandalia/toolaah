@@ -82,7 +82,7 @@
       `reallot_state` is PENDING or DONE, and ETag bumps on DONE.
     responses:
       '200':
-        description: The trade, including `reallot_state`.
+        description: The trade, including `reallot_state`, `peti_count` (silver) and `allotted_bars`.
         headers:
           ETag:
             $ref: '../core-v1.yaml#/components/headers/ETag'

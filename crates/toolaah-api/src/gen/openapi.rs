@@ -177,6 +177,8 @@ pub enum ReallotEventReallotState {
 /// From `contracts/openapi/core-v1.yaml#/components/schemas/Trade`.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Trade {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub allotted_bars: Option<Vec<TradeAllottedBarsItem>>,
     pub commodity_id: i64,
     pub counterparty_id: i64,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -188,6 +190,8 @@ pub struct Trade {
     pub id: i64,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub mcx_paise: Option<Money>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub peti_count: Option<i64>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub premium_paise: Option<Money>,
     pub pricing_type: TradePricingType,
@@ -203,6 +207,15 @@ pub struct Trade {
     pub spot_usd_oz_e4: Option<DecimalE4>,
     pub trade_type: String,
     pub version: i64,
+}
+
+/// From `contracts/openapi/core-v1.yaml#/components/schemas/Trade/properties/allotted_bars/items`.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct TradeAllottedBarsItem {
+    pub bar_id: i64,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub bar_no: Option<String>,
+    pub weight: Qty,
 }
 
 /// From `contracts/openapi/core-v1.yaml#/components/schemas/Trade/properties/pricing_type`.

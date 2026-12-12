@@ -1,0 +1,119 @@
+host: Microsoft Windows NT 10.0.26300.0 (Windows PowerShell 5.1.26100.10068); no Windows-native cargo on this host, so run.sh runs in WSL2 launched from the Windows host (cmd.exe -> wsl.exe -d Ubuntu)
+run: windows
+date: 2026-12-12T04:58:49Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+rust: rustc 1.100.0 (0ef1bc386 2026-11-09)
+checkout: 5776b4ad (factory/359-cr-121-d-604), base origin/main 0ef35677
+
+$ cargo test --locked -p toolaah-read trade_view
+exit: 0
+test trade_view::tests::trade_view_bad_package_is_internal ... ok
+test trade_view::tests::trade_view_bars_pass_through_in_order ... ok
+test trade_view::tests::trade_view_gold_has_no_peti ... ok
+test trade_view::tests::trade_view_qty_zero_or_less_has_no_peti ... ok
+test trade_view::tests::trade_view_silver_peti_is_ceil_kg_over_30 ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.00s
+
+$ cargo test --locked -p toolaah-read --features postgres --test pg   (TOOLAAH_TEST_DB_URL=<test-pg-url>)
+exit: 0
+test trade_view::pg_trade_view_unknown_id_is_not_found ... ok
+test actor::pg_party_ids_for_number_and_dest_class ... ok
+test trade_view::pg_trade_view_peti_count_silver_and_gold ... ok
+test snapshot::pg_report_tx_reads_one_snapshot ... ok
+test net::pg_net_plan_has_no_per_trade_subplan ... ok
+test rollback::pg_dropped_report_tx_rolls_back_and_frees_the_connection ... ok
+test rows::pg_report_rows_match_report_sql_and_filter_by_party ... ok
+test trade_view::pg_trade_view_lists_live_bars_only ... ok
+test net::pg_net_party_filter ... ok
+test net::pg_net_no_longer_live_members_are_non_members ... ok
+test net::pg_net_golden_working_line_and_alloc_rows ... ok
+test net::pg_net_non_members_unchanged ... ok
+test timeout::pg_statement_timeout_is_57014_and_3007 ... ok
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.22s
+
+$ cargo test --locked -p toolaah-read --features postgres --test pg trade_view -- --nocapture   (TOOLAAH_TEST_DB_URL unset: SKIP pg expected)
+exit: 0
+SKIP pg: TOOLAAH_TEST_DB_URL unset
+SKIP pg: TOOLAAH_TEST_DB_URL unset
+SKIP pg: TOOLAAH_TEST_DB_URL unset
+test trade_view::pg_trade_view_peti_count_silver_and_gold ... ok
+test trade_view::pg_trade_view_unknown_id_is_not_found ... ok
+test trade_view::pg_trade_view_lists_live_bars_only ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.00s
+
+$ cargo test --locked -p toolaah-api --test trades
+exit: 0
+test stock::cr_121_default_get_view_sends_neither_field ... ok
+test stock::cr_121_get_trade_gold_has_no_peti_count_key ... ok
+test stock::cr_121_get_trade_lists_allotted_bars_after_an_allot ... ok
+test trades::at_fr_10_a_stale_if_match_is_409_after_one_edit ... ok
+test stock::cr_121_get_trade_silver_peti_count_is_ceil_kg_over_30 ... ok
+test trades::at_fr_30_a_patch_fixture_round_trips ... ok
+test trades::at_fr_30_a_patch_reaches_edit_with_all_14_fields ... ok
+test trades::at_nfr_2_a_patch_answers_pending_without_waiting ... ok
+test trades::trades_etag_matches_returned_version ... ok
+test trades::at_fr_10_a_missing_if_match_is_428_with_no_call ... ok
+test trades::trades_sse_frames_and_last_event_id_replay ... ok
+test trades::at_fr_10_a_if_match_forms ... ok
+test trades::trades_sse_subscribe_not_found_is_404 ... ok
+test stock::cr_121_write_responses_send_neither_field ... ok
+test trades::trades_write_ctx_from_headers ... ok
+test trades::trades_sse_last_event_id_ignored_when_bad_or_other_trade ... ok
+test trades::trades_sse_cap_33rd_stream_is_busy ... ok
+test trades::trades_implements_port_against_mock ... ok
+test trades::trades_sse_failed_subscribe_releases_permit ... ok
+test trades::trades_errors_typed_zero_writes ... ok
+test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+$ cargo test --locked -p toolaah-api regen_is_clean
+exit: 0
+test r#gen::codegen_fixtures::regen_is_clean ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.08s
+
+$ cargo test --locked -p toolaah-api fixtures_match_openapi
+exit: 0
+test r#gen::codegen_fixtures::fixtures_match_openapi ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.08s
+
+$ cargo check --locked -p toolaah-core-bin
+exit: 0
+   Compiling thiserror v2.0.21
+    Checking quick-error v2.0.1
+    Checking serde_path_to_error v0.1.20
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 56.60s
+
+$ git diff --stat origin/main...HEAD   (expect only crates/toolaah-api, crates/toolaah-read, contracts/openapi, evidence/CR-121, Cargo.lock)
+ Cargo.lock                                 |   2 +
+ contracts/openapi/core-v1.yaml             |  18 +++
+ contracts/openapi/paths/trades.yaml        |   2 +-
+ crates/toolaah-api/Cargo.toml              |   1 +
+ crates/toolaah-api/src/gen/openapi.rs      |  13 +++
+ crates/toolaah-api/src/routes/trades.rs    |  80 +++++++++++++-
+ crates/toolaah-api/tests/trades/fakes.rs   | 121 +++++++++++++++++++-
+ crates/toolaah-api/tests/trades/main.rs    |   4 +-
+ crates/toolaah-api/tests/trades/stock.rs   | 170 +++++++++++++++++++++++++++++
+ crates/toolaah-read/Cargo.toml             |   1 +
+ crates/toolaah-read/src/trade_view/mod.rs  | 147 +++++++++++++++++++++++++
+ crates/toolaah-read/src/trade_view/pg.rs   | 119 ++++++++++++++++++++
+ crates/toolaah-read/tests/pg/main.rs       |  10 +-
+ crates/toolaah-read/tests/pg/trade_view.rs | 149 +++++++++++++++++++++++++
+ evidence/CR-121/follow-up.md               |  26 +++++
+ evidence/CR-121/run.sh                     |  85 +++++++++++++++
+ 16 files changed, 936 insertions(+), 12 deletions(-)
+
+$ grep -n 'peti' crates/toolaah-api/tests/trades/fakes.rs   (the count is only v.peti_count from trade_view::build)
+99:        peti: u32,
+101:        self.record(Call::Total(ctx.clone(), id, expected, peti))
+104:    async fn more(&self, ctx: &WriteCtx, id: TradeId, peti: u32) -> Result<Trade, Error> {
+105:        self.record(Call::More(ctx.clone(), id, peti))
+154:/// `toolaah_read::trade_view::build` (the real `toolaah_stock::peti::peti_count`) from
+219:                    peti_count: v.peti_count,
+235:/// The 0001 silver row: base unit kg, one peti is 30 kg (`package_qty` 300000).
+247:    c.package_name = Some("peti".to_owned());
+
+$ cargo tree -p toolaah-api -e normal --depth 1 | grep -E 'toolaah-(read|stock)'   (expect nothing)
+
+$ cargo tree -p toolaah-read -e normal --depth 1 | grep toolaah-stock
+├── toolaah-stock v0.1.0 (/home/dipen/toolaah-wt/359-cr-121-d-604/crates/toolaah-stock)
+
+result: PASS
