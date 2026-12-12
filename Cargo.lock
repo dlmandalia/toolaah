@@ -4272,6 +4272,7 @@ dependencies = [
  "mockall",
  "sqlx",
  "tokio",
+ "toolaah-db",
  "toolaah-ports",
  "toolaah-types",
 ]

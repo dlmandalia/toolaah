@@ -25,9 +25,13 @@
 //! allocation rows `ORDER BY id`.
 //!
 //! Storage goes through [`CutStore`], which takes the caller's `Tx` and has
-//! no operation on any other table. Its Postgres impl is integrator work and
-//! must use [`LOCK_ALLOCATIONS_SQL`] and [`REVERSE_ALLOCATIONS_SQL`]. Every
-//! refusal returns before the first write call.
+//! no operation on any other table. Its Postgres impl is `pg::PgCutStore`
+//! (feature `postgres`): it locks with [`LOCK_ALLOCATIONS_SQL`] in the
+//! caller's txn, then reads the snapshot through its pool with
+//! [`SNAPSHOT_ALLOCATIONS_SQL`], after the locks and before this txn writes
+//! `trade` or `allocation`, and reverses with [`REVERSE_ALLOCATIONS_TEXT_SQL`]
+//! (the `Tx` port reads no rows and binds no array). Every refusal returns
+//! before the first write call.
 
 use std::future::Future;
 
@@ -159,6 +163,29 @@ pub const REVERSE_ALLOCATIONS_SQL: &str = "\
 UPDATE allocation
 SET state = 'REVERSED', version = version + 1, updated_at = now()
 WHERE id = ANY($1) AND state IN ('PREVIEW', 'COMMITTED', 'BILLED')";
+
+/// Mirrors [`LOCK_ALLOCATIONS_SQL`] read-only: the same columns, joins, filter
+/// and order, no `FOR UPDATE`. Run on a pool after the locks are held.
+pub const SNAPSHOT_ALLOCATIONS_SQL: &str = "\
+WITH allocs AS (
+    SELECT al.id, al.state, b.weight
+    FROM allocation al
+    JOIN bar b ON b.id = al.bar_id
+    WHERE al.trade_id = $1
+)
+SELECT t.qty, t.version, v.delivered_qty, v.delivered_peti, l.id, l.state, l.weight
+FROM trade t
+JOIN trade_delivery_v v ON v.trade_id = t.id
+LEFT JOIN allocs l ON true
+WHERE t.id = $1
+ORDER BY l.id";
+
+/// Mirrors [`REVERSE_ALLOCATIONS_SQL`] with the ids bound as one text value,
+/// comma-separated, cast to `bigint[]` (the `Tx` port has no array bind).
+pub const REVERSE_ALLOCATIONS_TEXT_SQL: &str = "\
+UPDATE allocation
+SET state = 'REVERSED', version = version + 1, updated_at = now()
+WHERE id = ANY(string_to_array($1, ',')::bigint[]) AND state IN ('PREVIEW', 'COMMITTED', 'BILLED')";
 
 /// Storage for [`cut_qty`], always in the caller's txn. It touches only
 /// `allocation` and `trade.qty` / `trade.version`.

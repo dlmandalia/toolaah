@@ -19,8 +19,11 @@
 //!   part cancel (`RELEASED_LOCKED`) and a cancel with dependents to unwind (`VALIDATION`
 //!   `id`/`has_dependents`): there is no fix-line table or cancelled-qty column, and the
 //!   dependents belong to M12 and the document modules.
-//! - **Left out.** `CutStore`: the `Tx` port cannot return the rows
-//!   `LOCK_ALLOCATIONS_SQL` reads or bind the id array `REVERSE_ALLOCATIONS_SQL` needs.
+//! - **`CutStore`.** [`PgCutStore`] (CR-122) locks the allocation rows with
+//!   `LOCK_ALLOCATIONS_SQL` in the caller's `Tx`, then reads the snapshot through its pool with
+//!   `SNAPSHOT_ALLOCATIONS_SQL` (the `Tx` port reads no rows). Invariant: the snapshot is read after
+//!   the locks and before this txn writes `trade` or `allocation`. The reversed ids are bound as one
+//!   comma-separated text value (`REVERSE_ALLOCATIONS_TEXT_SQL`; the port binds no array).
 //!
 //! These gaps, and the missing quorum / deadline / detached COMMIT, are listed in
 //! `evidence/U2.00b/defects.md`.
@@ -28,6 +31,7 @@
 // fires on every fn returning it; allowed here as in contracts/ports/src/service.rs.
 #![allow(clippy::result_large_err)]
 
+mod cut;
 mod error;
 mod handle;
 mod ledger_tx;
@@ -36,6 +40,7 @@ mod service;
 mod stores;
 mod write;
 
+pub use cut::PgCutStore;
 pub use handle::PgTrade;
 pub use service::PgTradeService;
 pub use stores::{PgCreateStore, PgFixCancelStore, PgTotalMoreStore};

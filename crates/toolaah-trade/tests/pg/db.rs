@@ -109,6 +109,13 @@ impl TestDb {
         .unwrap();
     }
 
+    /// `TOOLAAH_TEST_DB_URL` with the search path on this schema, for a `PgDb` (CR-122).
+    pub fn scoped_url(&self) -> String {
+        let url = std::env::var("TOOLAAH_TEST_DB_URL").unwrap();
+        let sep = if url.contains('?') { '&' } else { '?' };
+        format!("{url}{sep}options=-c%20search_path%3D{}", self.schema)
+    }
+
     pub async fn last_seq(&self) -> i64 {
         sqlx::query_scalar("SELECT last_seq FROM ledger_head WHERE id = 1")
             .fetch_one(&self.pool)

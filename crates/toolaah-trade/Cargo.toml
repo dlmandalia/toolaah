@@ -13,6 +13,8 @@ bumpalo = { workspace = true }
 
 [dev-dependencies]
 toolaah-ports = { workspace = true, features = ["mock"] }
+# CR-122: the `PgCutStore` tests run in a real `PgDb` txn.
+toolaah-db = { workspace = true }
 mockall = { workspace = true }
 tokio = { workspace = true }
 
