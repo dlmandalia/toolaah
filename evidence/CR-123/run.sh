@@ -13,7 +13,7 @@ cd "$ROOT"
 
 echo "run: $LABEL"
 echo "date: $(date -u +%FT%TZ)"
-echo "os: $(uname -srm) / $(. /etc/os-release && echo "$PRETTY_NAME")"
+echo "os: $(uname -srm) / $(if [ -r /etc/os-release ]; then . /etc/os-release && echo "$PRETTY_NAME"; else cmd.exe //c ver | tr -d '\r' | grep .; fi)"
 echo "node: $(node --version), npm $(npm --version)"
 echo "checkout: $(git rev-parse --short HEAD) ($(git branch --show-current)), base origin/main $(git rev-parse --short origin/main)"
 
