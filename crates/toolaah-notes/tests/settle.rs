@@ -325,7 +325,7 @@ impl SettleStore for World {
         for e in events {
             assert_eq!(e.seq.get(), prev.seq.get() + 1, "seq gap");
             assert_eq!(e.prev_hash, prev.hash, "chain break");
-            assert_eq!(e.hash, test_hash(&e.prev_hash, e.seq, &e.event));
+            assert_eq!(e.hash, test_hash(&e.prev_hash, e.seq, &e.event).unwrap());
             prev = Head {
                 seq: e.seq,
                 hash: e.hash,
@@ -637,7 +637,7 @@ impl Clock for TestClock {
 }
 
 /// Deterministic stand-in for the ledger hash rule: mixes `prev`, `seq` and `action`.
-fn test_hash(prev: &Hash32, seq: EventSeq, event: &NewEvent) -> Hash32 {
+fn test_hash(prev: &Hash32, seq: EventSeq, event: &NewEvent) -> Result<Hash32, Error> {
     let mut h = *prev;
     for (i, b) in seq
         .get()
@@ -648,7 +648,7 @@ fn test_hash(prev: &Hash32, seq: EventSeq, event: &NewEvent) -> Hash32 {
     {
         h[i % 32] = h[i % 32].rotate_left(3) ^ b;
     }
-    h
+    Ok(h)
 }
 
 // ---------------------------------------------------------------- rig
@@ -681,7 +681,8 @@ const SELL_NET: Money = rs(153_752);
 const SQOFF_MCX: Money = rs(152_000);
 const PREM_739: &str = "73900";
 
-type Svc = Settle<World, World, FakeCutter, fn(&Hash32, EventSeq, &NewEvent) -> Hash32>;
+type Svc =
+    Settle<World, World, FakeCutter, fn(&Hash32, EventSeq, &NewEvent) -> Result<Hash32, Error>>;
 
 struct Rig {
     world: World,
@@ -738,7 +739,7 @@ fn rig_with(book: Qty, ask: CutAsk) -> Rig {
         bullion_jid: BULLION.to_owned(),
         delivery_jid: DELIVERY.to_owned(),
     };
-    let hash: fn(&Hash32, EventSeq, &NewEvent) -> Hash32 = test_hash;
+    let hash: fn(&Hash32, EventSeq, &NewEvent) -> Result<Hash32, Error> = test_hash;
     let svc = Settle::new(ports, world.clone(), world.clone(), cutter, hash, config);
     Rig { world, svc }
 }
@@ -976,7 +977,7 @@ fn below_delivered_is_2005_with_zero_writes() {
                 world: world.clone(),
                 delivered: kg(30),
             },
-            test_hash as fn(&Hash32, EventSeq, &NewEvent) -> Hash32,
+            test_hash as fn(&Hash32, EventSeq, &NewEvent) -> Result<Hash32, Error>,
             SettleConfig {
                 bullion_jid: BULLION.to_owned(),
                 delivery_jid: DELIVERY.to_owned(),

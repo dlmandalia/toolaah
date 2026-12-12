@@ -10,6 +10,8 @@ toolaah-types = { workspace = true }
 sqlx = { workspace = true, optional = true }
 serde_json = { workspace = true, optional = true }
 toolaah-trade = { workspace = true, optional = true }
+toolaah-ledger = { path = "../toolaah-ledger", optional = true }
+bumpalo = { workspace = true, optional = true }
 
 [dev-dependencies]
 toolaah-ports = { workspace = true, features = ["mock"] }
@@ -22,7 +24,15 @@ tokio = { workspace = true }
 [features]
 default = []
 bench = []
-postgres = ["dep:sqlx", "dep:serde_json", "dep:toolaah-trade"]
+# CR-122: toolaah-ledger (the M02 event hash rule of the settle chain) is a path dep because the
+# root Cargo.toml is not owned.
+postgres = [
+    "dep:sqlx",
+    "dep:serde_json",
+    "dep:toolaah-trade",
+    "dep:toolaah-ledger",
+    "dep:bumpalo",
+]
 
 [[bench]]
 name = "settle"

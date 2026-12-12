@@ -70,7 +70,7 @@ mod tests {
             "M38 must not depend on M08"
         );
 
-        // [dependencies] is the two contract crates plus the CR-051 `postgres` feature deps.
+        // [dependencies] is the two contract crates plus the CR-051 / CR-122 `postgres` feature deps.
         let lines: Vec<&str> = manifest
             .split("\n[")
             .find(|s| s.starts_with("dependencies]"))
@@ -88,15 +88,23 @@ mod tests {
                 "toolaah-types",
                 "sqlx",
                 "serde_json",
-                "toolaah-trade"
+                "toolaah-trade",
+                "toolaah-ledger",
+                "bumpalo"
             ]
         );
-        for dep in ["sqlx", "serde_json", "toolaah-trade"] {
+        for dep in [
+            "sqlx",
+            "serde_json",
+            "toolaah-trade",
+            "toolaah-ledger",
+            "bumpalo",
+        ] {
             assert!(
                 lines
                     .iter()
                     .any(|l| l.starts_with(&format!("{dep} =")) && l.contains("optional = true")),
-                "{dep} must be optional = true (CR-051 `postgres` feature)"
+                "{dep} must be optional = true (CR-051 / CR-122 `postgres` feature)"
             );
         }
         Ok(())

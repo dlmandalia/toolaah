@@ -29,10 +29,10 @@ use toolaah_types::{AskId, EventSeq, PartyId, Qty, Version};
 
 use LockKind::{ForUpdate, Insert, Share, Update};
 
-type Svc = Settle<Store, Store, Store, fn(&Hash32, EventSeq, &NewEvent) -> Hash32>;
+type Svc = Settle<Store, Store, Store, fn(&Hash32, EventSeq, &NewEvent) -> Result<Hash32, Error>>;
 
-fn zero_hash(_prev: &Hash32, _seq: EventSeq, _event: &NewEvent) -> Hash32 {
-    [0; 32]
+fn zero_hash(_prev: &Hash32, _seq: EventSeq, _event: &NewEvent) -> Result<Hash32, Error> {
+    Ok([0; 32])
 }
 
 struct Rig {
@@ -51,7 +51,7 @@ fn rig() -> Rig {
         settings: Arc::new(FakeSettings),
         clock: Arc::new(TestClock),
     };
-    let hash: fn(&Hash32, EventSeq, &NewEvent) -> Hash32 = zero_hash;
+    let hash: fn(&Hash32, EventSeq, &NewEvent) -> Result<Hash32, Error> = zero_hash;
     let config = SettleConfig {
         bullion_jid: "bullion@g.us".to_owned(),
         delivery_jid: "delivery@g.us".to_owned(),

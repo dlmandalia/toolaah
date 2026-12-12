@@ -1,6 +1,7 @@
 #![cfg(feature = "postgres")]
-//! CR-051 M38 Postgres stores: [`PgNoteStore`] (`NoteStore`), [`PgSettleStore`] (`SettleStore`) and
-//! [`TradeCutter`], the `Cutter` over M09 `cut_qty` (04-lld/05-delta-v027-notes.md,
+//! CR-051 M38 Postgres stores: [`PgNoteStore`] (`NoteStore`), [`PgSettleStore`] (`SettleStore`),
+//! [`TradeCutter`], the `Cutter` over M09 `cut_qty`, and (CR-122) [`ledger_event_hash`], the settle
+//! hash rule over M02 `event_hash_v1` (04-lld/05-delta-v027-notes.md,
 //! 04-lld/05-delta-v027-txn.md; contracts/sql/0200_note.sql, 0214; evidence/CR-051/defects.md).
 //!
 //! - A method that takes `tx` runs its statements only through `Tx::execute` / `Tx::fetch_i64`
@@ -30,12 +31,14 @@
 use std::borrow::Cow;
 use std::fmt::Write;
 
+use bumpalo::Bump;
 use serde_json::{Value, json};
 use sqlx::postgres::PgRow;
 use sqlx::{PgPool, Row};
+use toolaah_ledger::append::event_hash_v1;
 use toolaah_ports::{
-    Error, ErrorCode, FieldErr, IstDate, Note, NoteDirection, NoteFilter, NoteId, NoteKind,
-    NoteStatus, Param, ParseMethod, Settlement, SettlementId, Source, Tx, UtcTime,
+    Error, ErrorCode, FieldErr, IstDate, NewEvent, Note, NoteDirection, NoteFilter, NoteId,
+    NoteKind, NoteStatus, Param, ParseMethod, Settlement, SettlementId, Source, Tx, UtcTime,
 };
 use toolaah_trade::cut_qty::{CutStore, cut_qty};
 use toolaah_types::{
@@ -712,8 +715,8 @@ impl SettleStore for PgSettleStore {
 
 // ---------------------------------------------------------------- TradeCutter
 
-/// `Cutter` over M09 `toolaah_trade::cut_qty::cut_qty` with the M09 `CutStore` `C`
-/// (defects.md (c): no Postgres `CutStore` exists yet).
+/// `Cutter` over M09 `toolaah_trade::cut_qty::cut_qty` with the M09 `CutStore` `C`; in prod `C`
+/// is `toolaah_trade::pg::PgCutStore` (CR-122).
 pub struct TradeCutter<C> {
     store: C,
 }
@@ -732,6 +735,15 @@ impl<C: CutStore> Cutter for TradeCutter<C> {
             .await
             .map(|outcome| outcome.qty)
     }
+}
+
+// ---------------------------------------------------------------- hash rule
+
+/// The settle's hash rule `H`: M02 `event_hash_v1(prev, seq, None, event)`, the rule the ledger
+/// itself chains with (a settle event reverses nothing). Its error (an unknown future `Source` or
+/// `ParseMethod`) is returned as it is, never replaced by a hash.
+pub fn ledger_event_hash(prev: &Hash32, seq: EventSeq, event: &NewEvent) -> Result<Hash32, Error> {
+    event_hash_v1(prev, seq, None, event, &Bump::new())
 }
 
 // ---------------------------------------------------------------- rows

@@ -896,7 +896,7 @@ impl Clock for FixedClock {
 }
 
 /// Deterministic stand-in for the ledger hash rule: mixes `prev`, `seq` and `action`.
-fn bench_hash(prev: &Hash32, seq: EventSeq, event: &NewEvent) -> Hash32 {
+fn bench_hash(prev: &Hash32, seq: EventSeq, event: &NewEvent) -> Result<Hash32, Error> {
     let mut h = *prev;
     let bytes = seq.get().to_be_bytes();
     for (i, b) in bytes.iter().chain(event.action.as_bytes()).enumerate() {
@@ -904,7 +904,7 @@ fn bench_hash(prev: &Hash32, seq: EventSeq, event: &NewEvent) -> Hash32 {
             *slot = slot.rotate_left(3) ^ b;
         }
     }
-    h
+    Ok(h)
 }
 
 // ---------------------------------------------------------------- rig
@@ -936,7 +936,7 @@ const PREM_739: &str = "73900";
 /// 35 x (153752 - 152739) = 35,455 receivable.
 const GC16_AMOUNT: i64 = 35_455;
 
-type Svc = Settle<World, World, World, fn(&Hash32, EventSeq, &NewEvent) -> Hash32>;
+type Svc = Settle<World, World, World, fn(&Hash32, EventSeq, &NewEvent) -> Result<Hash32, Error>>;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Fault {
@@ -1020,7 +1020,7 @@ fn rig(lane: &Arc<Lane>, alloc_rows: u64, fault: Fault) -> Rig {
         bullion_jid: "bullion@g.us".to_owned(),
         delivery_jid: "delivery@g.us".to_owned(),
     };
-    let hash: fn(&Hash32, EventSeq, &NewEvent) -> Hash32 = bench_hash;
+    let hash: fn(&Hash32, EventSeq, &NewEvent) -> Result<Hash32, Error> = bench_hash;
     let svc = Settle::new(
         ports,
         world.clone(),
