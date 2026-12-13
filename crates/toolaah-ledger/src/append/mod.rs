@@ -24,6 +24,16 @@
 //! once with no further store call, so the caller's rollback leaves no trace. Store errors pass
 //! through unchanged.
 //!
+//! # Postgres store
+//! `pg::PgLedger` (feature `postgres`) runs `append_event` over an `AppendStore` on the caller's
+//! `Tx`. `lock_head` takes 5 round trips: `SELECT last_seq .. FOR UPDATE`, then `last_hash` in
+//! four 8-byte chunks, because the `Tx` port reads only `bigint`. `insert_event` and
+//! `update_head` are one statement each, in the same `Tx`. Before `append_event` runs, and so
+//! before the head lock, `PgLedger` replaces `before`, `after` and `unit_snapshot` with
+//! Postgres's `jsonb::text` form of each (one query on the `PgDb` reads pool), so the text hashed
+//! below is the text `jsonb` stores and reads back. Its other reads (`verify_chain`) use the
+//! reads pool too.
+//!
 //! # Canonical payload v1
 //! `hash = sha256(prev_hash || payload)`. The payload is these fields in this order, with no
 //! separators:
@@ -62,7 +72,7 @@ use toolaah_ports::{Error, ErrorCode, NewEvent};
 use toolaah_types::EventSeq;
 
 /// Arena bytes reserved per append (payload buffer plus bump overhead).
-const ARENA_CAPACITY: usize = 1024;
+pub(crate) const ARENA_CAPACITY: usize = 1024;
 
 /// Appends `event` through `store` in the caller's transaction and returns its `seq`.
 pub async fn append_event<S: AppendStore + ?Sized>(

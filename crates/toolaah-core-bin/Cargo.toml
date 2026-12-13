@@ -45,6 +45,8 @@ toolaah-notify = { path = "../toolaah-notify" }
 toolaah-commodity = { path = "../toolaah-commodity" }
 toolaah-asks = { path = "../toolaah-asks" }
 toolaah-ingest = { path = "../toolaah-ingest" }
+# CR-128 (M02 PgLedger); not a workspace dep yet (root Cargo.toml is not owned)
+toolaah-ledger = { path = "../toolaah-ledger" }
 
 [dev-dependencies]
 toolaah-ports = { workspace = true, features = ["mock"] }
@@ -70,6 +72,7 @@ postgres = [
     "toolaah-commodity/postgres",
     "toolaah-idem/postgres",
     "toolaah-notes/postgres",
+    "toolaah-ledger/postgres",
 ]
 gowa-prod = []
 fake-transport = []

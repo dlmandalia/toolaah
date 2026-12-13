@@ -8,11 +8,13 @@
 //! - Outbox (M21): `Queue` over the unscoped `PgOutboxStore` on `PgDb::outbox()`, as
 //!   `workers/holding.rs` builds it minus the kind filter (`Deps.outbox` only enqueues). Without
 //!   the `postgres` feature there is no store, so [`prod_deps`] exits 4 naming it.
-//! - Ledger (M02): no Postgres `Ledger` is reachable from core-bin (`toolaah-ledger` is not a
-//!   dependency), so [`prod_ledger`] always exits 4 naming it. Settings is built over the ledger,
-//!   so prod cannot start until a CR adds that dependency and a Postgres `AppendStore` /
-//!   `impl Ledger`. [`prod_deps_with`] takes the ledger as an argument so tests can build the
-//!   settings and outbox halves on a test database now.
+//! - Ledger (M02): [`prod_ledger`] is `toolaah_ledger::pg::PgLedger` over `PgDb::reads()`, the
+//!   single `impl Ledger`. `append` and `reverse` run in the caller's `Tx` (`ledger_head` locked
+//!   last, after `setting`); `verify_chain` and the JSON canonical-form query (`before`, `after`
+//!   and `unit_snapshot` are hashed in Postgres's `jsonb::text` form, so the stored text is the
+//!   hashed text) run on the reads pool. Without the `postgres` feature there is no `PgLedger`,
+//!   so [`prod_ledger`] exits 4 naming it. [`prod_deps_with`] takes the ledger as an argument so
+//!   tests can inject a double.
 // The port `Error` is >= 256 bytes by design (04-lld/00-error-codes §1).
 #![allow(clippy::result_large_err)]
 
@@ -21,6 +23,8 @@ use std::sync::Arc;
 use sqlx::PgPool;
 use toolaah_clock::Clock;
 use toolaah_db::db::PgDb;
+#[cfg(feature = "postgres")]
+use toolaah_ledger::pg::PgLedger;
 use toolaah_ports::{Db, Error, ErrorCode, Ledger, Outbox, Param, Tx, UtcTime};
 use toolaah_settings::settings_store::{SettingRow, SettingRows, SettingsStore};
 use toolaah_types::Version;
@@ -151,13 +155,18 @@ pub fn prod_outbox(_: &PgDb, _: Arc<dyn Clock>) -> Result<Arc<dyn Outbox>, Start
     ))
 }
 
-/// The M02 ledger for prod. Always exit 4 on this base: no Postgres `Ledger` exists that core-bin
-/// can reach, and no fake or partial ledger may stand in for it.
-pub fn prod_ledger(_pg: &PgDb) -> Result<Arc<dyn Ledger>, StartError> {
+/// The M02 ledger for prod: `PgLedger` over `pg`'s reads pool; writes run in the caller's `Tx`.
+#[cfg(feature = "postgres")]
+pub fn prod_ledger(pg: &PgDb) -> Result<Arc<dyn Ledger>, StartError> {
+    Ok(Arc::new(PgLedger::new(pg.reads().clone())))
+}
+
+/// Without the `postgres` feature there is no `PgLedger`: exit 4.
+#[cfg(not(feature = "postgres"))]
+pub fn prod_ledger(_: &PgDb) -> Result<Arc<dyn Ledger>, StartError> {
     Err(StartError::new(
         4,
-        "ledger (M02): no Postgres `Ledger` impl is reachable from core-bin (`toolaah-ledger` is \
-         not a core-bin dependency); settings (M04) is built over the ledger, so prod cannot start",
+        "ledger (M02): PgLedger needs the `postgres` feature, which this build lacks",
     ))
 }
 
@@ -184,8 +193,8 @@ pub async fn prod_deps_with(
     })
 }
 
-/// The prod `DepPorts`: [`prod_ledger`], then [`prod_deps_with`]. Without the `postgres` feature
-/// the missing outbox store exits 4 first.
+/// The prod `DepPorts`: [`prod_ledger`] (`PgLedger`), then [`prod_deps_with`]. Without the
+/// `postgres` feature the missing outbox store exits 4 first.
 pub async fn prod_deps(pg: &Arc<PgDb>, clock: Arc<dyn Clock>) -> Result<DepPorts, StartError> {
     #[cfg(not(feature = "postgres"))]
     prod_outbox(pg, clock.clone())?;

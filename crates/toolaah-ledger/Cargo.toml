@@ -9,8 +9,15 @@ toolaah-ports = { workspace = true }
 toolaah-types = { workspace = true }
 bumpalo = { workspace = true, features = ["collections"] }
 sha2 = { workspace = true }
+# CR-128: the Postgres `impl Ledger` (`pg::PgLedger`), as in toolaah-notes.
+sqlx = { workspace = true, optional = true }
+serde_json = { workspace = true, optional = true }
 
 [dev-dependencies]
 toolaah-ports = { workspace = true, features = ["mock"] }
 async-trait = { workspace = true }
 mockall = { workspace = true }
+
+[features]
+default = []
+postgres = ["dep:sqlx", "dep:serde_json"]

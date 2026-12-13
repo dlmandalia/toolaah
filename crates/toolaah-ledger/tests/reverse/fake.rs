@@ -26,11 +26,19 @@ pub fn block_on<F: Future>(fut: F) -> F::Output {
 
 /// Stand-in for `append`'s hash rule: sha256 over the previous hash and the
 /// `Debug` form of the row, so every column (seq, reverses_seq, ...) counts.
-pub fn test_hash(prev: &Hash32, row: &EventRow) -> Hash32 {
+pub fn test_hash(prev: &Hash32, row: &EventRow) -> Result<Hash32, Error> {
     let mut h = Sha256::new();
     h.update(prev);
     h.update(format!("{row:?}").as_bytes());
-    h.finalize().into()
+    Ok(h.finalize().into())
+}
+
+/// Error code of [`failing_hash`]; not one the fake store or `reverse` produce.
+pub const HASH_FAILED: ErrorCode = ErrorCode::Validation;
+
+/// A hash rule that always fails, as `event_hash_v1` does on an unknown enum variant.
+pub fn failing_hash(_prev: &Hash32, _row: &EventRow) -> Result<Hash32, Error> {
+    Err(Error::new(HASH_FAILED, "hash rule failed"))
 }
 
 /// `Tx` with nothing behind it.
@@ -61,7 +69,7 @@ pub fn new_event(n: i64) -> NewEvent {
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Call {
-    Event { seq: i64, in_tx: bool },
+    Event { seq: i64 },
     Head { in_tx: bool },
     Insert { seq: i64 },
     UpdateHead { seq: i64 },
@@ -113,7 +121,7 @@ impl FakeStore {
                     event: new_event(seq),
                     reverses_seq: None,
                 };
-                let hash = test_hash(&prev, &row);
+                let hash = test_hash(&prev, &row).unwrap();
                 st.events.insert(seq, StoredEvent { row, hash });
                 prev = hash;
             }
@@ -190,18 +198,10 @@ impl FakeStore {
 }
 
 impl ReverseStore for FakeStore {
-    async fn event(
-        &self,
-        tx: Option<&mut Box<dyn Tx>>,
-        seq: EventSeq,
-    ) -> Result<Option<StoredEvent>, Error> {
+    async fn event_exists(&self, _tx: &mut Box<dyn Tx>, seq: EventSeq) -> Result<bool, Error> {
         let mut st = self.state.lock().unwrap();
-        let call = Call::Event {
-            seq: seq.get(),
-            in_tx: tx.is_some(),
-        };
-        self.enter(&mut st, call, Op::Event)?;
-        Ok(st.events.get(&seq.get()).cloned())
+        self.enter(&mut st, Call::Event { seq: seq.get() }, Op::Event)?;
+        Ok(st.events.contains_key(&seq.get()))
     }
 
     async fn head(&self, tx: Option<&mut Box<dyn Tx>>) -> Result<Head, Error> {

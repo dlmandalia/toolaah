@@ -3951,6 +3951,7 @@ dependencies = [
  "toolaah-excess",
  "toolaah-idem",
  "toolaah-ingest",
+ "toolaah-ledger",
  "toolaah-notes",
  "toolaah-notify",
  "toolaah-outbox",
@@ -4084,7 +4085,9 @@ dependencies = [
  "async-trait",
  "bumpalo",
  "mockall",
+ "serde_json",
  "sha2 0.11.2",
+ "sqlx",
  "toolaah-ports",
  "toolaah-types",
 ]

@@ -18,18 +18,30 @@
 //!   `ledger_head`. It returns the last seq checked; any break is `INTERNAL`.
 //!
 //! Both are injected with their storage ([`ReverseStore`]) and the event hash
-//! rule (a `Fn(&Hash32, &EventRow) -> Hash32` over the previous hash and every
-//! column except `hash`). This module defines no payload encoding. The W1
-//! integrator (U1.0) wires the hash to `append`'s rule (U1.2) and the store to
-//! Postgres, and writes the single `impl Ledger`.
+//! rule (a `Fn(&Hash32, &EventRow) -> Result<Hash32, Error>` over the previous
+//! hash and every column except `hash`). The rule is fallible because
+//! `event_hash_v1` is (an unknown `Source` or `ParseMethod` is `INTERNAL`); its
+//! error is returned at once and no later store call is made. This module
+//! defines no payload encoding.
+//!
+//! The production wiring is `pg::PgLedger` (feature `postgres`), the single
+//! `impl Ledger`: its store checks the target with `SELECT seq FROM event WHERE
+//! seq = $1` in the caller's `Tx` (so an event appended earlier in the same txn
+//! is found), takes the head with the 5-round-trip lock (`last_seq FOR UPDATE`,
+//! then `last_hash` in four 8-byte `bigint` chunks, because the `Tx` port reads
+//! only `bigint`), and hashes with `event_hash_v1(prev, seq, Some(reverses),
+//! event)` in an arena allocated before the lock. `verify_chain` reads `event`
+//! and `ledger_head` on the `PgDb` reads pool with no lock. `PgLedger` puts
+//! `before`, `after` and `unit_snapshot` into Postgres's `jsonb::text` form
+//! before calling [`reverse`], so the hashed text is the stored text.
 //!
 //! Head-lock ordering (04-lld/00-contracts-db-ledger §3): `ledger_head` is
-//! locked last in the caller's txn. `reverse` reads the target first, then
+//! locked last in the caller's txn. `reverse` checks the target first, then
 //! reads the head with `Some(tx)` (the store takes `ledger_head FOR UPDATE`
-//! there), then inserts the event and updates the head. Nothing else runs
-//! between the head read and the head update (head-lock rule: no I/O or CPU
-//! over 10 ms under `ledger_head`). On any error no later store call is made;
-//! the caller's txn rolls back a written event.
+//! there), then hashes, inserts the event and updates the head. Nothing else
+//! runs between the head read and the head update (head-lock rule: no I/O or
+//! CPU over 10 ms under `ledger_head`). On any error no later store call is
+//! made; the caller's txn rolls back a written event.
 
 use std::future::Future;
 
@@ -77,16 +89,16 @@ pub struct Head {
 }
 
 /// Storage for [`reverse`] and [`verify_chain`]. Event rows can only be read
-/// and inserted. Reads take `Some(tx)` from `reverse` (in the caller's txn;
-/// [`ReverseStore::head`] then locks `ledger_head FOR UPDATE`) and `None` from
-/// `verify_chain`. Writes always run in the caller's txn.
+/// and inserted. `reverse` reads in the caller's txn ([`ReverseStore::head`]
+/// with `Some(tx)` locks `ledger_head FOR UPDATE`); `verify_chain` reads with
+/// `None`, outside any txn. Writes always run in the caller's txn.
 pub trait ReverseStore: Send + Sync {
-    /// The event at `seq`, or `None` if there is none.
-    fn event(
+    /// Whether an event at `seq` exists, read in the caller's txn.
+    fn event_exists(
         &self,
-        tx: Option<&mut Box<dyn Tx>>,
+        tx: &mut Box<dyn Tx>,
         seq: EventSeq,
-    ) -> impl Future<Output = Result<Option<StoredEvent>, Error>> + Send;
+    ) -> impl Future<Output = Result<bool, Error>> + Send;
 
     /// The `ledger_head` row; locked `FOR UPDATE` when `tx` is `Some`.
     fn head(
@@ -118,7 +130,8 @@ pub trait ReverseStore: Send + Sync {
 
 /// `Ledger::reverse`: appends `event` as the reversal of event `reverses` in
 /// the caller's txn and returns its seq. A missing target (seq 0 included)
-/// is `NOT_FOUND` with no writes; store errors are returned as they are.
+/// is `NOT_FOUND` with no writes; store and hash-rule errors are returned as
+/// they are.
 pub async fn reverse<S, H>(
     store: &S,
     hash: H,
@@ -128,9 +141,9 @@ pub async fn reverse<S, H>(
 ) -> Result<EventSeq, Error>
 where
     S: ReverseStore,
-    H: Fn(&Hash32, &EventRow) -> Hash32,
+    H: Fn(&Hash32, &EventRow) -> Result<Hash32, Error>,
 {
-    if store.event(Some(&mut *tx), reverses).await?.is_none() {
+    if !store.event_exists(tx, reverses).await? {
         return Err(Error::new(
             ErrorCode::NotFound,
             format!("reverse: no event at seq {}", reverses.get()),
@@ -150,7 +163,7 @@ where
         reverses_seq: Some(reverses),
     };
     let new = StoredEvent {
-        hash: hash(&head.hash, &row),
+        hash: hash(&head.hash, &row)?,
         row,
     };
     store.insert_event(tx, &new).await?;
@@ -170,7 +183,7 @@ where
 pub async fn verify_chain<S, H>(store: &S, hash: H) -> Result<EventSeq, Error>
 where
     S: ReverseStore,
-    H: Fn(&Hash32, &EventRow) -> Hash32,
+    H: Fn(&Hash32, &EventRow) -> Result<Hash32, Error>,
 {
     verify_chain_batched(store, hash, VERIFY_BATCH).await
 }
@@ -179,7 +192,7 @@ where
 pub async fn verify_chain_batched<S, H>(store: &S, hash: H, batch: usize) -> Result<EventSeq, Error>
 where
     S: ReverseStore,
-    H: Fn(&Hash32, &EventRow) -> Hash32,
+    H: Fn(&Hash32, &EventRow) -> Result<Hash32, Error>,
 {
     let batch = batch.max(1);
     let mut last = Head {
@@ -200,7 +213,7 @@ where
             if ev.row.prev_hash != last.hash {
                 return Err(chain_break(seq, "prev_hash mismatch"));
             }
-            if ev.hash != hash(&last.hash, &ev.row) {
+            if ev.hash != hash(&last.hash, &ev.row)? {
                 return Err(chain_break(seq, "hash mismatch"));
             }
             last = Head {
