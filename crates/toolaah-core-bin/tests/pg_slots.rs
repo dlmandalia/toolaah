@@ -79,7 +79,7 @@ async fn pg_slots_set_with_no_io() {
         "trade_reader / trade_events: the api seams over PgTrade (CR-115)"
     );
     assert!(p.units.is_some(), "Units: the Deps.units snapshot (CR-139)");
-    assert!(p.asks.is_none(), "Asks: U2.07 owns the slot");
+    assert!(p.asks.is_some(), "Asks: OpenAnswer<PgAskStore> (CR-141)");
     assert_eq!(pg.writes().size(), 0, "no writes connection at wire time");
     assert_eq!(pg.reads().size(), 0, "no reads connection at wire time");
     assert_eq!(pg.outbox().size(), 0, "no outbox connection at wire time");
