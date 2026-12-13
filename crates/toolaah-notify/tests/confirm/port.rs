@@ -2,7 +2,8 @@
 //!
 //! `toolaah-ports` feature `mock` is not enabled for this crate (Cargo.toml has no such
 //! dev-dependency), so `MockNotify` is not available here. Per the U1.49 spec (Requirement 13) the
-//! test binds both fns to the port method types instead; see evidence/U1.49/.
+//! test binds both fns to the port method types; see evidence/U1.49/. The `impl Notify` is
+//! `notifier::Notifier`, tested through `dyn Notify` in tests/notifier.
 
 use toolaah_notify::confirm::{confirmation, group_note};
 use toolaah_ports::{Error, ErrorCode, Side, Trade};

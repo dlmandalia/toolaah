@@ -4,7 +4,7 @@
 //! saved number (FR-73), the fixed group note per error code (04-lld/00-error-codes §3), and the
 //! accountant note for an invoiced bar edit or swap (FR-88). Every text is built into one `String`
 //! of at most 4096 bytes; every failure is a typed `VALIDATION` error with no text (04-lld
-//! 01-budgets-core row M22). `impl Notify` and `file_send` live with the wave integrator and U1.50.
+//! 01-budgets-core row M22). `notifier::Notifier` is the `impl Notify`; `file_send` is U1.50.
 // `toolaah_ports::Error` is >= 256 bytes by design (04-lld/00-error-codes §1), so result_large_err
 // fires on every fn returning it; allowed here as in contracts/ports/src/service.rs.
 #![allow(clippy::result_large_err)]

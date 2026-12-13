@@ -1,0 +1,22 @@
+run: linux
+date: 2026-12-13T16:49:22Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+rust: rustc 1.100.0 (0ef1bc386 2026-11-09)
+checkout: 6ad1d97e (factory/376-cr-135-d-615), /home/dipen/toolaah-wt/376-cr-135-d-615
+
+$ cargo nextest run --locked -p toolaah-notify --run-ignored all
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.10s
+        PASS [   0.005s] (51/73) toolaah-notify::notifier notifier_confirmation_buy_and_sell
+        PASS [   0.006s] (53/73) toolaah-notify::notifier notifier_confirmation_validation_paths
+        PASS [   0.006s] (56/73) toolaah-notify::notifier notifier_is_send_sync_static_and_builds_arc_dyn_notify
+        PASS [   0.007s] (57/73) toolaah-notify::notifier notifier_group_note_every_error_code
+        PASS [   0.008s] (58/73) toolaah-notify::notifier notifier_file_send_caption_and_validation
+     Summary [   0.034s] 73 tests run: 73 passed, 0 skipped
+exit: 0
+
+$ cargo clippy --locked -p toolaah-notify --all-targets -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.10s
+exit: 0
+
+$ grep -c '#\[ignore' crates/toolaah-notify/tests/notifier/main.rs
+0
