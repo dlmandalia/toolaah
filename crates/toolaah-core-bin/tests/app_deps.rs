@@ -1,9 +1,9 @@
 #![cfg(feature = "postgres")]
 //! CR-125 (D-605): the prod `DepPorts` builder in `deps_prod` (04-lld/02-w2-core-bin §1 steps 6
 //! and 7). The settings (M04 over `PgSettingRows`) and outbox (M21 over `PgOutboxStore`) halves are
-//! built on a `full_db` schema with the `SeqLedger` double injected through `prod_deps_with`;
-//! `prod_deps` itself exits 4 naming the missing M02 ledger. A `deps: None` start on a `MockDb`
-//! connector exits 4 naming the missing `PgDb`. Without `TOOLAAH_TEST_DB_URL` the DB tests print
+//! built on a `full_db` schema with the `SeqLedger` double injected through `prod_deps_with`
+//! (`prod_deps` over the real M02 `PgLedger` is in `ledger_pg.rs`). A `deps: None` start on a
+//! `MockDb` connector exits 4 naming the missing `PgDb`. Without `TOOLAAH_TEST_DB_URL` the DB tests print
 //! `SKIP db` and return.
 
 mod common;
@@ -14,7 +14,7 @@ use common::*;
 use serde_json::Value;
 use toolaah_clock::{Clock, UtcTime};
 use toolaah_core_bin::app;
-use toolaah_core_bin::deps_prod::{PgSettingRows, prod_deps, prod_deps_with};
+use toolaah_core_bin::deps_prod::{PgSettingRows, prod_deps_with};
 use toolaah_db::db::{DbConfig, PgDb};
 use toolaah_ports::*;
 use toolaah_settings::settings_store::SettingRows;
@@ -178,25 +178,6 @@ async fn outbox_enqueues_a_row_in_a_pg_tx() {
             .unwrap();
     assert_eq!(kind, "render");
     assert_eq!(json(&payload), json(r#"{"doc": 41}"#));
-    db.drop_schema().await;
-}
-
-#[tokio::test]
-async fn prod_deps_exits_4_naming_the_m02_ledger() {
-    let _db = DB.lock().await;
-    let Some(db) = full_db("cr125_ledger").await else {
-        return;
-    };
-    let clock = clock();
-    let pg = pg(&db, clock.clone());
-    let Err(e) = prod_deps(&pg, clock).await else {
-        panic!("prod_deps built a ledger");
-    };
-    assert_eq!(e.exit_code(), 4);
-    let msg = e.to_string();
-    assert!(msg.contains("ledger (M02)"), "{msg}");
-    assert!(msg.contains("toolaah-ledger"), "{msg}");
-    assert!(msg.contains("settings (M04)"), "{msg}");
     db.drop_schema().await;
 }
 

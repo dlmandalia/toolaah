@@ -28,10 +28,9 @@
 //!    marks the node fenced. With a `PgDb` handle, the M06 `Units` snapshot is then read once on
 //!    its reads pool (CR-085 `PgUnits::load`) for `Deps.units`; a failed read exits 5.
 //! 6. settings snapshot: injected `DepPorts` are used as given. Without them (the binary always),
-//!    `deps_prod::prod_deps` builds them from the `PgDb` handle: the M02 ledger first, which exits
-//!    4 by name on this base (no Postgres `Ledger` is reachable from core-bin), then the M04
-//!    `SettingsStore` snapshot loaded once (a failed load exits 5) and the M21 outbox. No `PgDb`
-//!    handle and no injected `DepPorts` exits 4.
+//!    `deps_prod::prod_deps` builds them from the `PgDb` handle: the M02 ledger first
+//!    (`PgLedger`), then the M04 `SettingsStore` snapshot loaded once (a failed load exits 5) and
+//!    the M21 outbox. No `PgDb` handle and no injected `DepPorts` exits 4.
 //! 7. `Deps`, `wire_all` over the generated registry, then `build(mode)`: in prod any unset or
 //!    mock port slot exits 4.
 //! 8. startup ack L0 = `pg_current_wal_lsn()` on the mon connection, kept in `AppState`.
@@ -226,8 +225,8 @@ pub struct Startup {
     /// DB and mon connector.
     pub connector: Arc<dyn Connector>,
     /// Settings, outbox and ledger impls for `Deps`. `None` builds the prod deps from the `PgDb`
-    /// (`deps_prod::prod_deps`): the settings snapshot is loaded once and a failed load exits 5,
-    /// the missing M02 ledger exits 4 by name, and no `PgDb` handle exits 4.
+    /// (`deps_prod::prod_deps`, over the M02 `PgLedger`): the settings snapshot is loaded once and
+    /// a failed load exits 5, and no `PgDb` handle exits 4.
     pub deps: Option<DepPorts>,
     /// Test wiring run after `wire_all`.
     pub wire_extra: Option<WireExtra>,
