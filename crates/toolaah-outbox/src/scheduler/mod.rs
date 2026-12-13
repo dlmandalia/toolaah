@@ -7,8 +7,9 @@
 //! U1.47 M21 premium reminder pass: one `reminder` outbox row per trade that has waited N minutes
 //! for its premium, N from Settings (02-prd-channels FR-72; 03-hld-modules §2 M21).
 //!
-//! Built against the ports only. `AwaitingPremium` is this unit's read seam; its Postgres impl and
-//! the timer loop that sleeps on `PassOutcome::next_wake` belong to the W2 core-bin `scheduler`
+//! Built against the ports only. `AwaitingPremium` is this unit's read seam; its Postgres impl is
+//! `pg::PgAwaitingPremium` (behind the `postgres` feature, CR-137). The timer loop that sleeps on
+//! `PassOutcome::next_wake`, and the wiring of the impl, belong to the W2 core-bin `scheduler`
 //! worker (04-lld/02-w2-core-bin). Every `Err` drops the `Tx` uncommitted, so it writes nothing.
 // `toolaah_ports::Error` is >= 256 bytes by design (04-lld/00-error-codes §1), so result_large_err
 // fires on every fn returning it; allowed here as in contracts/ports/src/service.rs.
@@ -68,8 +69,9 @@ impl AwaitingTrade {
     }
 }
 
-/// Lists the trades awaiting premium in the caller's txn: not void, premium not arrived. The pass
-/// trusts the list (02-prd-channels FR-72; 03-hld-modules §2 M21).
+/// Lists the trades awaiting premium: not void, premium not arrived. An impl may read in the
+/// caller's txn or outside it (`pg::PgAwaitingPremium` reads on its own pool). The pass trusts the
+/// list (02-prd-channels FR-72; 03-hld-modules §2 M21).
 ///
 /// The method is written out in the form `#[async_trait]` expands to (`async-trait` is a
 /// dev-dependency of this crate only), so an implementor writes `#[async_trait] impl AwaitingPremium`
