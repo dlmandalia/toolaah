@@ -1,0 +1,407 @@
+# CR-137 red: tests/pg/awaiting.rs against a stub PgAwaitingPremium whose list returns Ok(vec![])
+date: 2026-12-13T23:47:44Z
+checkout: 0ed55e97 (factory/378-cr-137-d-617) + uncommitted tests and stub src/pg/awaiting.rs
+
+$ cargo nextest run --locked -p toolaah-outbox --features pg-tests --test pg -E 'test(/awaiting/)'
+    Finished `test` profile [unoptimized] target(s) in 4.87s
+────────────
+ Nextest run ID 7da36a11-ebfc-47a2-8676-b91147970535 with nextest profile: default
+    Starting 18 tests across 1 binary (62 tests skipped)
+        FAIL [   0.321s] ( 1/18) toolaah-outbox::pg awaiting::pg_awaiting_list_writes_nothing
+  stdout ───
+
+    running 1 test
+    test awaiting::pg_awaiting_list_writes_nothing ... FAILED
+
+    failures:
+
+    failures:
+        awaiting::pg_awaiting_list_writes_nothing
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 79 filtered out; finished in 0.31s
+
+  stderr ───
+
+    thread 'awaiting::pg_awaiting_list_writes_nothing' (343086) panicked at crates/toolaah-outbox/tests/pg/awaiting.rs:385:5:
+    assertion `left == right` failed
+      left: []
+     right: [AwaitingTrade { id: TradeId(1), ref: "S-1", waiting_since: UtcTime(1800000000123457), reminded: true }]
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.348s] ( 2/18) toolaah-outbox::pg awaiting::pg_awaiting_excludes_trades_with_premium
+  stdout ───
+
+    running 1 test
+    test awaiting::pg_awaiting_excludes_trades_with_premium ... FAILED
+
+    failures:
+
+    failures:
+        awaiting::pg_awaiting_excludes_trades_with_premium
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 79 filtered out; finished in 0.31s
+
+  stderr ───
+
+    thread 'awaiting::pg_awaiting_excludes_trades_with_premium' (343087) panicked at crates/toolaah-outbox/tests/pg/awaiting.rs:169:5:
+    assertion `left == right` failed
+      left: []
+     right: [AwaitingTrade { id: TradeId(2), ref: "S-2", waiting_since: UtcTime(1800000060123457), reminded: false }]
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.387s] ( 3/18) toolaah-outbox::pg awaiting::pg_awaiting_list_reads_outside_open_tx_and_tx_still_commits
+  stdout ───
+
+    running 1 test
+    test awaiting::pg_awaiting_list_reads_outside_open_tx_and_tx_still_commits ... FAILED
+
+    failures:
+
+    failures:
+        awaiting::pg_awaiting_list_reads_outside_open_tx_and_tx_still_commits
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 79 filtered out; finished in 0.38s
+
+  stderr ───
+
+    thread 'awaiting::pg_awaiting_list_reads_outside_open_tx_and_tx_still_commits' (343085) panicked at crates/toolaah-outbox/tests/pg/awaiting.rs:412:5:
+    assertion `left == right` failed
+      left: []
+     right: [AwaitingTrade { id: TradeId(1), ref: "S-1", waiting_since: UtcTime(1800000000123457), reminded: false }]
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.397s] ( 4/18) toolaah-outbox::pg awaiting::pg_awaiting_reminded_by_done_reminder
+  stdout ───
+
+    running 1 test
+    test awaiting::pg_awaiting_reminded_by_done_reminder ... FAILED
+
+    failures:
+
+    failures:
+        awaiting::pg_awaiting_reminded_by_done_reminder
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 79 filtered out; finished in 0.39s
+
+  stderr ───
+
+    thread 'awaiting::pg_awaiting_reminded_by_done_reminder' (343083) panicked at crates/toolaah-outbox/tests/pg/awaiting.rs:232:5:
+    assertion `left == right` failed: state DONE
+      left: []
+     right: [AwaitingTrade { id: TradeId(1), ref: "S-1", waiting_since: UtcTime(1800000000123457), reminded: true }, AwaitingTrade { id: TradeId(2), ref: "S-2", waiting_since: UtcTime(1800000000123457), reminded: false }]
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.404s] ( 5/18) toolaah-outbox::pg awaiting::pg_awaiting_run_pass_payload_marks_reminded_and_second_pass_queues_none
+  stdout ───
+
+    running 1 test
+    test awaiting::pg_awaiting_run_pass_payload_marks_reminded_and_second_pass_queues_none ... FAILED
+
+    failures:
+
+    failures:
+        awaiting::pg_awaiting_run_pass_payload_marks_reminded_and_second_pass_queues_none
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 79 filtered out; finished in 0.39s
+
+  stderr ───
+
+    thread 'awaiting::pg_awaiting_run_pass_payload_marks_reminded_and_second_pass_queues_none' (343090) panicked at crates/toolaah-outbox/tests/pg/awaiting.rs:359:5:
+    assertion `left == right` failed
+      left: 0
+     right: 1
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.431s] ( 6/18) toolaah-outbox::pg awaiting::pg_awaiting_closed_pool_error_is_generic
+  stdout ───
+
+    running 1 test
+    test awaiting::pg_awaiting_closed_pool_error_is_generic ... FAILED
+
+    failures:
+
+    failures:
+        awaiting::pg_awaiting_closed_pool_error_is_generic
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 79 filtered out; finished in 0.42s
+
+  stderr ───
+
+    thread 'awaiting::pg_awaiting_closed_pool_error_is_generic' (343084) panicked at crates/toolaah-outbox/tests/pg/awaiting.rs:434:39:
+    called `Result::unwrap_err()` on an `Ok` value: []
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.450s] ( 7/18) toolaah-outbox::pg awaiting::pg_awaiting_reminded_by_claimed_reminder
+  stdout ───
+
+    running 1 test
+    test awaiting::pg_awaiting_reminded_by_claimed_reminder ... FAILED
+
+    failures:
+
+    failures:
+        awaiting::pg_awaiting_reminded_by_claimed_reminder
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 79 filtered out; finished in 0.44s
+
+  stderr ───
+
+    thread 'awaiting::pg_awaiting_reminded_by_claimed_reminder' (343093) panicked at crates/toolaah-outbox/tests/pg/awaiting.rs:232:5:
+    assertion `left == right` failed: state CLAIMED
+      left: []
+     right: [AwaitingTrade { id: TradeId(1), ref: "S-1", waiting_since: UtcTime(1800000000123457), reminded: true }, AwaitingTrade { id: TradeId(2), ref: "S-2", waiting_since: UtcTime(1800000000123457), reminded: false }]
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.421s] ( 8/18) toolaah-outbox::pg awaiting::pg_awaiting_reminded_by_new_reminder
+  stdout ───
+
+    running 1 test
+    test awaiting::pg_awaiting_reminded_by_new_reminder ... FAILED
+
+    failures:
+
+    failures:
+        awaiting::pg_awaiting_reminded_by_new_reminder
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 79 filtered out; finished in 0.41s
+
+  stderr ───
+
+    thread 'awaiting::pg_awaiting_reminded_by_new_reminder' (343119) panicked at crates/toolaah-outbox/tests/pg/awaiting.rs:232:5:
+    assertion `left == right` failed: state NEW
+      left: []
+     right: [AwaitingTrade { id: TradeId(1), ref: "S-1", waiting_since: UtcTime(1800000000123457), reminded: true }, AwaitingTrade { id: TradeId(2), ref: "S-2", waiting_since: UtcTime(1800000000123457), reminded: false }]
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.464s] ( 9/18) toolaah-outbox::pg awaiting::pg_awaiting_excludes_trades_without_mcx
+  stdout ───
+
+    running 1 test
+    test awaiting::pg_awaiting_excludes_trades_without_mcx ... FAILED
+
+    failures:
+
+    failures:
+        awaiting::pg_awaiting_excludes_trades_without_mcx
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 79 filtered out; finished in 0.45s
+
+  stderr ───
+
+    thread 'awaiting::pg_awaiting_excludes_trades_without_mcx' (343092) panicked at crates/toolaah-outbox/tests/pg/awaiting.rs:182:5:
+    assertion `left == right` failed
+      left: []
+     right: [AwaitingTrade { id: TradeId(2), ref: "S-2", waiting_since: UtcTime(1800000000123457), reminded: false }]
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.470s] (10/18) toolaah-outbox::pg awaiting::pg_awaiting_reminded_by_held_expired_reminder
+  stdout ───
+
+    running 1 test
+    test awaiting::pg_awaiting_reminded_by_held_expired_reminder ... FAILED
+
+    failures:
+
+    failures:
+        awaiting::pg_awaiting_reminded_by_held_expired_reminder
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 79 filtered out; finished in 0.43s
+
+  stderr ───
+
+    thread 'awaiting::pg_awaiting_reminded_by_held_expired_reminder' (343118) panicked at crates/toolaah-outbox/tests/pg/awaiting.rs:232:5:
+    assertion `left == right` failed: state HELD_EXPIRED
+      left: []
+     right: [AwaitingTrade { id: TradeId(1), ref: "S-1", waiting_since: UtcTime(1800000000123457), reminded: true }, AwaitingTrade { id: TradeId(2), ref: "S-2", waiting_since: UtcTime(1800000000123457), reminded: false }]
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.471s] (11/18) toolaah-outbox::pg awaiting::pg_awaiting_lists_unpriced_trade_with_id_and_ref
+  stdout ───
+
+    running 1 test
+    test awaiting::pg_awaiting_lists_unpriced_trade_with_id_and_ref ... FAILED
+
+    failures:
+
+    failures:
+        awaiting::pg_awaiting_lists_unpriced_trade_with_id_and_ref
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 79 filtered out; finished in 0.46s
+
+  stderr ───
+
+    thread 'awaiting::pg_awaiting_lists_unpriced_trade_with_id_and_ref' (343089) panicked at crates/toolaah-outbox/tests/pg/awaiting.rs:141:5:
+    assertion `left == right` failed
+      left: []
+     right: [AwaitingTrade { id: TradeId(1), ref: "S-1", waiting_since: UtcTime(1800000000123457), reminded: false }]
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.471s] (12/18) toolaah-outbox::pg awaiting::pg_awaiting_reminded_by_dead_reminder
+  stdout ───
+
+    running 1 test
+    test awaiting::pg_awaiting_reminded_by_dead_reminder ... FAILED
+
+    failures:
+
+    failures:
+        awaiting::pg_awaiting_reminded_by_dead_reminder
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 79 filtered out; finished in 0.43s
+
+  stderr ───
+
+    thread 'awaiting::pg_awaiting_reminded_by_dead_reminder' (343122) panicked at crates/toolaah-outbox/tests/pg/awaiting.rs:232:5:
+    assertion `left == right` failed: state DEAD
+      left: []
+     right: [AwaitingTrade { id: TradeId(1), ref: "S-1", waiting_since: UtcTime(1800000000123457), reminded: true }, AwaitingTrade { id: TradeId(2), ref: "S-2", waiting_since: UtcTime(1800000000123457), reminded: false }]
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.475s] (13/18) toolaah-outbox::pg awaiting::pg_awaiting_reminder_for_other_trade_does_not_mark
+  stdout ───
+
+    running 1 test
+    test awaiting::pg_awaiting_reminder_for_other_trade_does_not_mark ... FAILED
+
+    failures:
+
+    failures:
+        awaiting::pg_awaiting_reminder_for_other_trade_does_not_mark
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 79 filtered out; finished in 0.44s
+
+  stderr ───
+
+    thread 'awaiting::pg_awaiting_reminder_for_other_trade_does_not_mark' (343121) panicked at crates/toolaah-outbox/tests/pg/awaiting.rs:283:5:
+    assertion `left == right` failed
+      left: []
+     right: [AwaitingTrade { id: TradeId(1), ref: "S-1", waiting_since: UtcTime(1800000000123457), reminded: false }, AwaitingTrade { id: TradeId(2), ref: "S-2", waiting_since: UtcTime(1800000000123457), reminded: true }]
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.476s] (14/18) toolaah-outbox::pg awaiting::pg_awaiting_excludes_void_trades
+  stdout ───
+
+    running 1 test
+    test awaiting::pg_awaiting_excludes_void_trades ... FAILED
+
+    failures:
+
+    failures:
+        awaiting::pg_awaiting_excludes_void_trades
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 79 filtered out; finished in 0.47s
+
+  stderr ───
+
+    thread 'awaiting::pg_awaiting_excludes_void_trades' (343091) panicked at crates/toolaah-outbox/tests/pg/awaiting.rs:156:5:
+    assertion `left == right` failed
+      left: []
+     right: [AwaitingTrade { id: TradeId(2), ref: "S-2", waiting_since: UtcTime(1800000000123457), reminded: false }]
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.495s] (15/18) toolaah-outbox::pg awaiting::pg_awaiting_other_kinds_and_odd_payloads_do_not_mark_or_fail
+  stdout ───
+
+    running 1 test
+    test awaiting::pg_awaiting_other_kinds_and_odd_payloads_do_not_mark_or_fail ... FAILED
+
+    failures:
+
+    failures:
+        awaiting::pg_awaiting_other_kinds_and_odd_payloads_do_not_mark_or_fail
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 79 filtered out; finished in 0.49s
+
+  stderr ───
+
+    thread 'awaiting::pg_awaiting_other_kinds_and_odd_payloads_do_not_mark_or_fail' (343088) panicked at crates/toolaah-outbox/tests/pg/awaiting.rs:315:5:
+    assertion `left == right` failed
+      left: []
+     right: [AwaitingTrade { id: TradeId(1), ref: "S-1", waiting_since: UtcTime(1800000000123457), reminded: false }, AwaitingTrade { id: TradeId(2), ref: "S-2", waiting_since: UtcTime(1800000000123457), reminded: true }]
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.595s] (16/18) toolaah-outbox::pg awaiting::pg_awaiting_reminded_by_held_gated_reminder
+  stdout ───
+
+    running 1 test
+    test awaiting::pg_awaiting_reminded_by_held_gated_reminder ... FAILED
+
+    failures:
+
+    failures:
+        awaiting::pg_awaiting_reminded_by_held_gated_reminder
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 79 filtered out; finished in 0.56s
+
+  stderr ───
+
+    thread 'awaiting::pg_awaiting_reminded_by_held_gated_reminder' (343120) panicked at crates/toolaah-outbox/tests/pg/awaiting.rs:232:5:
+    assertion `left == right` failed: state HELD_GATED
+      left: []
+     right: [AwaitingTrade { id: TradeId(1), ref: "S-1", waiting_since: UtcTime(1800000000123457), reminded: true }, AwaitingTrade { id: TradeId(2), ref: "S-2", waiting_since: UtcTime(1800000000123457), reminded: false }]
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.258s] (17/18) toolaah-outbox::pg awaiting::pg_awaiting_waiting_since_is_created_at_to_the_microsecond
+  stdout ───
+
+    running 1 test
+    test awaiting::pg_awaiting_waiting_since_is_created_at_to_the_microsecond ... FAILED
+
+    failures:
+
+    failures:
+        awaiting::pg_awaiting_waiting_since_is_created_at_to_the_microsecond
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 79 filtered out; finished in 0.25s
+
+  stderr ───
+
+    thread 'awaiting::pg_awaiting_waiting_since_is_created_at_to_the_microsecond' (343174) panicked at crates/toolaah-outbox/tests/pg/awaiting.rs:197:5:
+    assertion `left == right` failed
+      left: []
+     right: [AwaitingTrade { id: TradeId(1), ref: "S-1", waiting_since: UtcTime(1800000000123457), reminded: false }, AwaitingTrade { id: TradeId(2), ref: "S-2", waiting_since: UtcTime(1800000000123458), reminded: false }]
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.261s] (18/18) toolaah-outbox::pg awaiting::pg_awaiting_unreminded_without_reminder_row
+  stdout ───
+
+    running 1 test
+    test awaiting::pg_awaiting_unreminded_without_reminder_row ... FAILED
+
+    failures:
+
+    failures:
+        awaiting::pg_awaiting_unreminded_without_reminder_row
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 79 filtered out; finished in 0.25s
+
+  stderr ───
+
+    thread 'awaiting::pg_awaiting_unreminded_without_reminder_row' (343172) panicked at crates/toolaah-outbox/tests/pg/awaiting.rs:215:5:
+    assertion `left == right` failed
+      left: []
+     right: [AwaitingTrade { id: TradeId(1), ref: "S-1", waiting_since: UtcTime(1800000000123457), reminded: false }, AwaitingTrade { id: TradeId(2), ref: "S-2", waiting_since: UtcTime(1800000000123457), reminded: false }]
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+────────────
+     Summary [   0.672s] 18 tests run: 0 passed, 18 failed, 62 skipped
+        FAIL [   0.321s] ( 1/18) toolaah-outbox::pg awaiting::pg_awaiting_list_writes_nothing
+        FAIL [   0.348s] ( 2/18) toolaah-outbox::pg awaiting::pg_awaiting_excludes_trades_with_premium
+        FAIL [   0.387s] ( 3/18) toolaah-outbox::pg awaiting::pg_awaiting_list_reads_outside_open_tx_and_tx_still_commits
+        FAIL [   0.397s] ( 4/18) toolaah-outbox::pg awaiting::pg_awaiting_reminded_by_done_reminder
+        FAIL [   0.404s] ( 5/18) toolaah-outbox::pg awaiting::pg_awaiting_run_pass_payload_marks_reminded_and_second_pass_queues_none
+        FAIL [   0.431s] ( 6/18) toolaah-outbox::pg awaiting::pg_awaiting_closed_pool_error_is_generic
+        FAIL [   0.450s] ( 7/18) toolaah-outbox::pg awaiting::pg_awaiting_reminded_by_claimed_reminder
+        FAIL [   0.421s] ( 8/18) toolaah-outbox::pg awaiting::pg_awaiting_reminded_by_new_reminder
+        FAIL [   0.464s] ( 9/18) toolaah-outbox::pg awaiting::pg_awaiting_excludes_trades_without_mcx
+        FAIL [   0.470s] (10/18) toolaah-outbox::pg awaiting::pg_awaiting_reminded_by_held_expired_reminder
+        FAIL [   0.471s] (11/18) toolaah-outbox::pg awaiting::pg_awaiting_lists_unpriced_trade_with_id_and_ref
+        FAIL [   0.471s] (12/18) toolaah-outbox::pg awaiting::pg_awaiting_reminded_by_dead_reminder
+        FAIL [   0.475s] (13/18) toolaah-outbox::pg awaiting::pg_awaiting_reminder_for_other_trade_does_not_mark
+        FAIL [   0.476s] (14/18) toolaah-outbox::pg awaiting::pg_awaiting_excludes_void_trades
+        FAIL [   0.495s] (15/18) toolaah-outbox::pg awaiting::pg_awaiting_other_kinds_and_odd_payloads_do_not_mark_or_fail
+        FAIL [   0.595s] (16/18) toolaah-outbox::pg awaiting::pg_awaiting_reminded_by_held_gated_reminder
+        FAIL [   0.258s] (17/18) toolaah-outbox::pg awaiting::pg_awaiting_waiting_since_is_created_at_to_the_microsecond
+        FAIL [   0.261s] (18/18) toolaah-outbox::pg awaiting::pg_awaiting_unreminded_without_reminder_row
+error: test run failed
+exit: 100
