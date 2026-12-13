@@ -1,0 +1,57 @@
+host: Microsoft Windows NT 10.0.26300.0 / Microsoft Windows 11 Home Single Language (PowerShell 5.1.26100.10248)
+WINDOWS-GAP: no Rust toolchain on the Windows host; the run goes through WSL2 launched from PowerShell (WSL2 counts as the Windows host).
+
+PS> wsl -- bash -l /home/dipen/toolaah-wt/379-cr-140-d-620/evidence/CR-140/run.sh windows /home/dipen/toolaah-wt/379-cr-140-d-620
+run: windows
+date: 2026-12-13T22:55:50Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+rust: rustc 1.100.0 (0ef1bc386 2026-11-09)
+checkout: af423db0 (factory/379-cr-140-d-620), base origin/main 0ed55e97
+
+$ cargo test --locked -p toolaah-core-bin --lib sse_hub
+exit: 0
+test workers::sse_hub::tests::sse_hub_app_state_subscribe_pass_through ... ok
+test workers::sse_hub::tests::sse_hub_replays_only_the_last_replay_depth ... ok
+test workers::sse_hub::tests::sse_hub_seq_rises_per_topic_across_topics ... ok
+test workers::sse_hub::tests::sse_hub_subscribe_after_last_seq_gets_live_only ... ok
+test workers::sse_hub::tests::sse_hub_subscribe_after_replays_held_then_live ... ok
+test workers::sse_hub::tests::sse_hub_subscribe_keeps_the_client_cap ... ok
+test workers::sse_hub::tests::sse_hub_trait_subscribe_replays ... ok
+test workers::sse_hub::tests::sse_hub_history_topics_bound_evicts_the_oldest ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 13 filtered out; finished in 0.00s
+
+$ cargo test --locked -p toolaah-core-bin --test workers sse_hub
+exit: 0
+test sse_hub_cap_and_drop ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.00s
+
+$ cargo test --locked -p toolaah-api --test edge_read
+exit: 0
+test errors::cr_043_settle_dup_held_and_ask_cas_failed_problem ... ok
+test classes::edge_read_deadline_class_sse_stream_outlives_30s ... ok
+test classes::edge_read_deadline_class_poll_is_30s ... ok
+test classes::edge_read_deadline_class_wa_in_is_1s ... ok
+test classes::edge_read_deadline_class_read_is_5s ... ok
+test classes::edge_read_deadline_class_save_is_1500ms ... ok
+test errors::edge_read_errors_typed_zero_writes_problem_map ... ok
+test classes::edge_read_deadline_class_sse_has_none ... ok
+test port::edge_read_implements_port_against_mock ... ok
+test fr_1::edge_read_at_fr_1_a ... ok
+test errors::edge_read_errors_typed_zero_writes ... ok
+test nfr_2::edge_read_at_nfr_2_a ... ok
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+$ cargo test --locked -p toolaah-api --test trades
+exit: 0
+test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+$ git diff --name-only origin/main...HEAD   (expect only the CR-140 owned paths)
+crates/toolaah-api/src/edge/deadline.rs
+crates/toolaah-api/src/edge/mod.rs
+crates/toolaah-api/tests/edge_read/classes.rs
+crates/toolaah-api/tests/edge_read/main.rs
+crates/toolaah-api/tests/edge_read/nfr_2.rs
+crates/toolaah-core-bin/src/state.rs
+crates/toolaah-core-bin/src/workers/sse_hub.rs
+
+result: PASS
