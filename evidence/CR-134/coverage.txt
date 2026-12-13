@@ -1,0 +1,18 @@
+$ cargo llvm-cov -p toolaah-wa-parse --summary-only
+info: cargo-llvm-cov currently setting cfg(coverage); you can opt-out it by passing --no-cfg-coverage
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 31.90s
+Filename                          Regions    Missed Regions     Cover   Functions  Missed Functions  Executed       Lines      Missed Lines     Cover    Branches   Missed Branches     Cover
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+booking/mod.rs                        259                 5    98.07%          32                 0   100.00%         193                 0   100.00%           0                 0         -
+extra_short_settlement/mod.rs         288                 6    97.92%          28                 0   100.00%         218                 0   100.00%           0                 0         -
+groups/mod.rs                          48                 1    97.92%           5                 0   100.00%          42                 0   100.00%           0                 0         -
+groups/table.rs                        29                 0   100.00%          11                 0   100.00%          27                 0   100.00%           0                 0         -
+more/mod.rs                            36                 2    94.44%           5                 0   100.00%          31                 0   100.00%           0                 0         -
+net_fix/mod.rs                        120                10    91.67%          14                 0   100.00%          94                 0   100.00%           0                 0         -
+number_kind/mod.rs                     67                 0   100.00%          11                 0   100.00%          55                 0   100.00%           0                 0         -
+qty_cut/mod.rs                        247                 3    98.79%          32                 0   100.00%         198                 1    99.49%           0                 0         -
+total/mod.rs                           28                 0   100.00%           7                 0   100.00%          26                 0   100.00%           0                 0         -
+wa_parser/mod.rs                       57                 1    98.25%           9                 0   100.00%          42                 0   100.00%           0                 0         -
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+TOTAL                                1179                28    97.63%         154                 0   100.00%         926                 1    99.89%           0                 0         -
+exit: 0

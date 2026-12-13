@@ -1,0 +1,172 @@
+$ cargo test -p toolaah-wa-parse
+    Blocking waiting for file lock on package cache
+   Compiling toolaah-wa-parse v0.1.0 (/home/dipen/toolaah-wt/375-cr-134-d-614/crates/toolaah-wa-parse)
+warning: unused dependency `arrayvec`
+  --> crates/toolaah-wa-parse/Cargo.toml:10:1
+   |
+10 | arrayvec = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `arrayvec`
+warning: unused dependency `bumpalo`
+  --> crates/toolaah-wa-parse/Cargo.toml:11:1
+   |
+11 | bumpalo = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `bumpalo`
+warning: `toolaah-wa-parse` (manifest) generated 2 warnings
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.19s
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/808/debug/build/toolaah-wa-parse/e75a94cb150625d9/out/toolaah_wa_parse-e75a94cb150625d9)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/booking/main.rs (/home/dipen/.cargo-target/808/debug/build/toolaah-wa-parse/333d3efd3b2e3536/out/booking-333d3efd3b2e3536)
+
+running 7 tests
+test at_fr_7_a_booking_missing_party_or_price ... ok
+test at_fr_61_a_booking_deal_kinds_and_chat_unknown ... ok
+test booking_hot_path_100pct_lines ... ok
+test booking_errors_typed_zero_writes ... ok
+test booking_implements_port_against_mock ... ok
+test booking_word_variants ... ok
+test booking_proptest_no_panic ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.98s
+
+     Running tests/extra_short_settlement/main.rs (/home/dipen/.cargo-target/808/debug/build/toolaah-wa-parse/91af382a933be87b/out/extra_short_settlement-91af382a933be87b)
+
+running 23 tests
+test combined::extra_short_settlement_combined_direction ... ok
+test combined::extra_short_settlement_combined_case_and_whitespace_variants ... ok
+test combined::extra_short_settlement_combined_inv_dash_is_none ... ok
+test combined::extra_short_settlement_combined_longest_fits_cap ... ok
+test combined::extra_short_settlement_combined_peti_grammar ... ok
+test combined::extra_short_settlement_combined_kg_grammar ... ok
+test combined::extra_short_settlement_combined_three_forms_accepted ... ok
+test combined::extra_short_settlement_combined_v057_still_v057 ... ok
+test extra_short_settlement_case_and_whitespace_variants ... ok
+test extra_short_settlement_err_is_2029_400 ... ok
+test extra_short_settlement_input_unchanged ... ok
+test extra_short_settlement_kind_as_str ... ok
+test combined::extra_short_settlement_combined_rejects_everything_else ... ok
+test extra_short_settlement_proptest_any_positive_rate ... ok
+test extra_short_settlement_proptest_no_panic ... ok
+test extra_short_settlement_rate_grammar_accepted ... ok
+test extra_short_settlement_rate_grammar_rejected ... ok
+test extra_short_settlement_rejects_everything_else ... ok
+test extra_short_settlement_round_trip_format_rate_inr ... ok
+test extra_short_settlement_templates_accepted ... ok
+test extra_short_settlement_proptest_other_prefix_invalid ... ok
+test combined::extra_short_settlement_combined_proptest_no_panic ... ok
+test extra_short_settlement_latency_p99_under_5ms ... ok
+
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.50s
+
+     Running tests/groups/main.rs (/home/dipen/.cargo-target/808/debug/build/toolaah-wa-parse/7aad528e8633773c/out/groups-7aad528e8633773c)
+
+running 8 tests
+test groups_at_fr_109_a ... ok
+test groups_at_fr_60_a ... ok
+test groups_errors_typed_zero_writes ... ok
+test groups_hot_path_100pct_lines ... ok
+test groups_implements_port_against_mock ... ok
+test groups_table_rows ... ok
+test groups_table_single_source ... ok
+test groups_proptest_no_panic ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+
+     Running tests/more/main.rs (/home/dipen/.cargo-target/808/debug/build/toolaah-wa-parse/24cdd1cef0b90eab/out/more-24cdd1cef0b90eab)
+
+running 6 tests
+test more_implements_port_against_mock ... ok
+test more_hot_path_100pct_lines ... ok
+test more_errors_typed_zero_writes ... ok
+test more_at_fr_71_a ... ok
+test more_proptest_any_u32 ... ok
+test more_proptest_no_panic ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.27s
+
+     Running tests/net_fix/main.rs (/home/dipen/.cargo-target/808/debug/build/toolaah-wa-parse/5994244f488877c3/out/net_fix-5994244f488877c3)
+
+running 10 tests
+test net_fix_constants ... ok
+test net_fix_grouped_negative_premium ... ok
+test net_fix_help_text_never_echoes_input ... ok
+test net_fix_outer_whitespace_and_tabs ... ok
+test net_fix_paise_and_plus_zero ... ok
+test net_fix_plain_digits ... ok
+test net_fix_rate_bounds ... ok
+test net_fix_rejects_are_2032 ... ok
+test net_fix_round_trip_whole_rupees ... ok
+test net_fix_never_panics ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/number_kind/main.rs (/home/dipen/.cargo-target/808/debug/build/toolaah-wa-parse/f79a7aabd9ace88c/out/number_kind-f79a7aabd9ace88c)
+
+running 5 tests
+test number_kind_errors_typed_zero_writes ... ok
+test number_kind_at_fr_108_a ... ok
+test number_kind_hot_path_100pct_lines ... ok
+test number_kind_implements_port_against_mock ... ok
+test number_kind_proptest_no_panic ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.29s
+
+     Running tests/qty_cut/main.rs (/home/dipen/.cargo-target/808/debug/build/toolaah-wa-parse/47c239d383d0a087/out/qty_cut-47c239d383d0a087)
+
+running 9 tests
+test at_fr_126_a ... ok
+test at_fr_126_d ... ok
+test qty_cut_free_text_intent_not_a_cut ... ok
+test qty_cut_free_text_intent_units_and_decimals ... ok
+test qty_cut_free_text_intent_unsure ... ok
+test qty_cut_free_text_intent_wordings ... ok
+test robust::qty_cut_overflow_is_unsure ... ok
+test robust::qty_cut_odd_text_no_panic ... ok
+test robust::qty_cut_proptest_no_panic ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+
+     Running tests/total/main.rs (/home/dipen/.cargo-target/808/debug/build/toolaah-wa-parse/c97b1e2698985297/out/total-c97b1e2698985297)
+
+running 6 tests
+test total_hot_path_100pct_lines ... ok
+test total_at_fr_70_a ... ok
+test total_implements_port_against_mock ... ok
+test total_errors_typed_zero_writes ... ok
+test total_proptest_any_u32 ... ok
+test total_proptest_no_panic ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.27s
+
+     Running tests/wa_parser/main.rs (/home/dipen/.cargo-target/808/debug/build/toolaah-wa-parse/6108f545ed990f1c/out/wa_parser-6108f545ed990f1c)
+
+running 11 tests
+test wa_parser_number_kind_before_booking ... ok
+test wa_parser_over_4096_bytes_is_unknown ... ok
+test wa_parser_no_reader_is_unknown ... ok
+test wa_parser_is_an_arc_dyn_wa_parse ... ok
+test wa_parser_one_message_per_reader_in_bullion ... ok
+test wa_parser_total_more_qty_cut_before_booking ... ok
+test wa_parser_unknown_or_empty_chat_is_unknown ... ok
+test wa_parser_routes_buy_and_outright_trades_in_bullion ... ok
+test wa_parser_unpriced_trade_in_delivery_is_unknown ... ok
+test wa_parser_wrong_group_each_direction ... ok
+test wa_parser_proptest_no_panic ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.33s
+
+   Doc-tests toolaah_wa_parse
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+exit: 0
