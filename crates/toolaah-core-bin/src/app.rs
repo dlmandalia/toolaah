@@ -1,9 +1,12 @@
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 //! M37 start-up, wiring and shutdown (04-lld/02-w2-core-bin §0-1, §4).
 //!
-//! `main` builds `SystemClock` and calls [`run`]. Modes: serve (default) and `--ingest` (M28
-//! stdio child). The binary always runs [`Mode::Prod`]; tests call [`start`] in [`Mode::Test`]
-//! with a `FakeClock` and injected config values, connector and dependency ports.
+//! `main` builds `SystemClock` and calls [`run`]. With the cargo feature `test-clock` it also
+//! builds a `FakeClock` at the system wall time and calls `run_test_clock` instead, which runs
+//! like [`run`] but, when the loaded `site.toml` has `site = "test"`, runs on that `FakeClock` and
+//! serves `POST /v1/test/clock` through `start_test_clock` (CR-120). Modes: serve (default) and
+//! `--ingest` (M28 stdio child). The binary always runs [`Mode::Prod`]; tests call [`start`] in
+//! [`Mode::Test`] with a `FakeClock` and injected config values, connector and dependency ports.
 //!
 //! Runtime: tokio multi-thread with [`worker_threads`] = min(cores, 8) and the default blocking
 //! pool. Start-up order; each step fails fast with its exit code and nothing is served before
@@ -17,7 +20,8 @@
 //!    URL names none); the mon URL is `db.url` with userinfo `toolaah_mon:<mon_password_file>`.
 //!    Host, port, database and query are kept, passwords are percent-encoded, and neither one is
 //!    printed: `StartConfig`'s `Debug` masks them and `PgConnector` scrubs its errors.
-//! 3. clock: the injected `Clock` goes into `AppState.clock`.
+//! 3. clock: the injected `Clock` goes into `AppState.clock`. With `test-clock` and `site = "test"`
+//!    it is the `FakeClock` built in `main`, the same one `/v1/test/clock` moves.
 //! 4. DB: pool classes 8/6/2 through `toolaah-db` plus one non-pool `toolaah_mon` connection;
 //!    retried while down, exit 5 once 30 s have passed on `Clock`. No statement timeout is set.
 //! 5. unclean-restart fence (ADR-018): read-only with WAL end behind the highest standby flush
@@ -46,6 +50,10 @@
 //!     the api state has `bridge_auth`, the final router goes through `edge::with_source_auth`
 //!     with a `SourceAuth` that delegates to it; without one (always, on this base) nothing is
 //!     injected and every `X-Source: wa` request is 401 (evidence/CR-093/defects.md).
+//!     CR-120: only with the cargo feature `test-clock` and `site = "test"`, `start_test_clock`
+//!     also mounts `wire::test_clock::routes` at `POST /v1/test/clock`, after the source-auth
+//!     injection and outside every `edge::wrap` (no `X-Source`, idempotency or edge limit). A
+//!     default build, or any other site, has no such route (404).
 //!
 //! Exit codes: 0 clean stop, 1 runtime or bind failure, 2 config, 3 secrets, 4 wiring (or
 //! `--ingest` while M28's `serve_stdio()` is missing), 5 DB.
@@ -57,6 +65,7 @@
 //! and the exit code stays 0.
 
 use std::fmt;
+use std::future::Future;
 use std::net::{Ipv4Addr, SocketAddr};
 use std::path::Path;
 use std::process::ExitCode;
@@ -70,6 +79,8 @@ use tokio::task::JoinHandle;
 use toolaah_api::edge::SourceAuth;
 use toolaah_api::routes::wa::BridgeAuth;
 use toolaah_clock::{Clock, Mono};
+#[cfg(feature = "test-clock")]
+use toolaah_clock::FakeClock;
 #[cfg(feature = "postgres")]
 use toolaah_commodity::pg::PgUnits;
 use toolaah_commodity::units::CommodityUnits;
@@ -266,7 +277,25 @@ impl App {
 /// Process entry: `args` as from `std::env::args()`, `clock` built by `main`.
 pub fn run(args: impl IntoIterator<Item = String>, clock: impl Clock + 'static) -> ExitCode {
     let args: Vec<String> = args.into_iter().skip(1).collect();
-    match run_prod(&args, Arc::new(clock)) {
+    exit_code(run_prod(&args, Arc::new(clock)))
+}
+
+/// [`run`] for a `test-clock` build (CR-120): `sys` and `fake` both built by `main`. With
+/// `site = "test"` the app runs on `fake` and serves `POST /v1/test/clock` over it
+/// ([`start_test_clock`]); any other site runs on `sys` exactly as [`run`] does.
+#[cfg(feature = "test-clock")]
+pub fn run_test_clock(
+    args: impl IntoIterator<Item = String>,
+    sys: impl Clock + 'static,
+    fake: FakeClock,
+) -> ExitCode {
+    let args: Vec<String> = args.into_iter().skip(1).collect();
+    exit_code(run_test_clock_prod(&args, Arc::new(sys), fake))
+}
+
+/// The process exit code for a run's result; an error is printed first.
+fn exit_code(res: Result<(), StartError>) -> ExitCode {
+    match res {
         Ok(()) => ExitCode::SUCCESS,
         Err(e) => {
             eprintln!("toolaah-core-bin: {e}");
@@ -276,22 +305,51 @@ pub fn run(args: impl IntoIterator<Item = String>, clock: impl Clock + 'static) 
 }
 
 fn run_prod(args: &[String], clock: Arc<dyn Clock>) -> Result<(), StartError> {
-    let config_path = match args {
-        [flag] if flag == "--ingest" => {
-            return Err(StartError::new(
-                4,
-                "--ingest: M28 serve_stdio() is not present on this base (toolaah-ingest)",
-            ));
-        }
-        [flag, path] if flag == "--config" => path,
-        _ => {
-            return Err(StartError::new(
-                2,
-                "usage: toolaah-core-bin --config <site.toml> | --ingest",
-            ));
-        }
-    };
-    let config = load_config(Path::new(config_path))?;
+    let config = load_config(config_path(args)?)?;
+    serve_prod(clock, config, start)
+}
+
+#[cfg(feature = "test-clock")]
+fn run_test_clock_prod(
+    args: &[String],
+    sys: Arc<dyn Clock>,
+    fake: FakeClock,
+) -> Result<(), StartError> {
+    let (config, site) = load_site_config(config_path(args)?)?;
+    if site != "test" {
+        return serve_prod(sys, config, start);
+    }
+    serve_prod(Arc::new(fake.clone()), config, move |st| {
+        start_test_clock(st, "test", fake)
+    })
+}
+
+/// The `--config <path>` of `args`; `--ingest` exits 4 and anything else is the usage (exit 2).
+fn config_path(args: &[String]) -> Result<&Path, StartError> {
+    match args {
+        [flag] if flag == "--ingest" => Err(StartError::new(
+            4,
+            "--ingest: M28 serve_stdio() is not present on this base (toolaah-ingest)",
+        )),
+        [flag, path] if flag == "--config" => Ok(Path::new(path)),
+        _ => Err(StartError::new(
+            2,
+            "usage: toolaah-core-bin --config <site.toml> | --ingest",
+        )),
+    }
+}
+
+/// The prod runtime: `start_app` over a [`Mode::Prod`] `Startup` on `clock` and `config`, served
+/// until SIGTERM or Ctrl-C.
+fn serve_prod<F, Fut>(
+    clock: Arc<dyn Clock>,
+    config: StartConfig,
+    start_app: F,
+) -> Result<(), StartError>
+where
+    F: FnOnce(Startup) -> Fut,
+    Fut: Future<Output = Result<App, StartError>>,
+{
     let cores = std::thread::available_parallelism().map_or(1, usize::from);
     let rt = tokio::runtime::Builder::new_multi_thread()
         .worker_threads(worker_threads(cores))
@@ -299,7 +357,7 @@ fn run_prod(args: &[String], clock: Arc<dyn Clock>) -> Result<(), StartError> {
         .build()
         .map_err(|e| StartError::new(1, format!("tokio runtime: {e}")))?;
     rt.block_on(async move {
-        let app = start(Startup {
+        let app = start_app(Startup {
             mode: Mode::Prod,
             clock: clock.clone(),
             config,
@@ -321,6 +379,11 @@ fn run_prod(args: &[String], clock: Arc<dyn Clock>) -> Result<(), StartError> {
 /// Steps 1 and 2: `config::load` (exit 2), `secrets::load` (exit 3), then the `StartConfig`
 /// mapping in the module doc. Every error text is the loader's own, without a file value.
 pub fn load_config(path: &Path) -> Result<StartConfig, StartError> {
+    load_site_config(path).map(|(config, _)| config)
+}
+
+/// [`load_config`] plus the loaded `site` value, which `run_test_clock` gates on.
+fn load_site_config(path: &Path) -> Result<(StartConfig, String), StartError> {
     let fail = |e: StartupError| StartError::new(e.exit_code(), e.to_string());
     let invalid = |key: &str, rule| {
         fail(StartupError::Config {
@@ -353,12 +416,13 @@ pub fn load_config(path: &Path) -> Result<StartConfig, StartError> {
     let user = user.split(':').next().unwrap_or(user);
     let user = if user.is_empty() { "toolaah_app" } else { user };
     let with = |user: &str, pw: &str| format!("{scheme}{user}:{}@{host}", pct_encode(pw));
-    Ok(StartConfig {
+    let config = StartConfig {
         db_url: with(user, secrets.password.expose()),
         mon_url: with("toolaah_mon", secrets.mon_password.expose()),
         listen: SocketAddr::from((Ipv4Addr::UNSPECIFIED, port)),
         standbys_needed,
-    })
+    };
+    Ok((config, site.site))
 }
 
 /// SIGTERM (unix) or Ctrl-C.
@@ -389,6 +453,32 @@ async fn os_signal() {
 
 /// Steps 3-10: connect, fence, `Deps`, wire, build, L0, workers, bind.
 pub async fn start(st: Startup) -> Result<App, StartError> {
+    start_with(st, None).await
+}
+
+/// [`start`] (CR-120); when `site == "test"` step 10 also mounts `wire::test_clock::routes` over
+/// `clock` at `wire::test_clock::PATH`, outside every `edge::wrap`. Any other site mounts nothing.
+#[cfg(feature = "test-clock")]
+pub async fn start_test_clock(
+    st: Startup,
+    site: &str,
+    clock: FakeClock,
+) -> Result<App, StartError> {
+    let extra = (site == "test").then(|| {
+        (
+            crate::wire::test_clock::PATH,
+            crate::wire::test_clock::routes(clock),
+        )
+    });
+    start_with(st, extra).await
+}
+
+/// Steps 3-10; `extra` is a `(path, router)` mounted on the step-10 router after the source-auth
+/// injection, so no `edge::wrap` or source-auth layer covers it.
+async fn start_with(
+    st: Startup,
+    extra: Option<(&'static str, axum::Router)>,
+) -> Result<App, StartError> {
     let Startup {
         mode,
         clock,
@@ -437,7 +527,10 @@ pub async fn start(st: Startup) -> Result<App, StartError> {
         .await
         .map_err(|e| StartError::new(5, format!("startup ack L0: {e}")))?;
     state.set_startup_l0(l0);
-    let router = router(&state)?;
+    let mut router = router(&state)?;
+    if let Some((path, extra)) = extra {
+        router = router.route_service(path, extra.into_service::<axum::body::Body>());
+    }
     spawn_all(&state);
 
     let listener = TcpListener::bind(config.listen)

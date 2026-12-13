@@ -1,0 +1,89 @@
+host: Microsoft Windows NT 10.0.26300.0 (Windows PowerShell 5.1.26100.10248); run.sh runs in WSL2 launched from the Windows host (cmd.exe -> wsl.exe -d Ubuntu), the factory's Windows evidence path (WSL2 counts as the Windows host)
+run: windows
+date: 2026-12-12T22:01:33Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+rust: rustc 1.100.0 (0ef1bc386 2026-11-09)
+checkout: 36dbb944 (factory/361-cr-120-d-603), base origin/main 9e6736fe
+
+$ cargo test --locked -p toolaah-core-bin --test test_clock
+exit: 0
+test default_build_has_no_test_clock_route ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+$ cargo test --locked -p toolaah-core-bin --test test_clock --features test-clock
+exit: 0
+test feature::other_site_has_no_test_clock_route ... ok
+test feature::test_site_sets_and_advances_the_app_clock ... ok
+test feature::test_site_bad_bodies_are_400_and_leave_the_clock ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+$ cargo test --locked -p toolaah-core-bin --features test-clock
+exit: 0
+test wire::test_clock::route::tests::body_rejects_the_rest ... ok
+test wire::test_clock::route::tests::parses_the_utc_forms ... ok
+test wire::test_clock::route::tests::body_accepts_exactly_one_key ... ok
+test wire::test_clock::route::tests::rejects_bad_dates_and_shapes ... ok
+test wire::test_clock::route::tests::rejects_non_utc_offsets ... ok
+test wire::test_clock::route::tests::truncates_fractions_past_micros ... ok
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test feature::other_site_has_no_test_clock_route ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 2 passed; 0 failed; 6 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 4 passed; 0 failed; 5 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 28 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 5 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 4 passed; 0 failed; 3 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 8 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 4 passed; 0 failed; 9 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+$ cargo clippy --locked -p toolaah-core-bin --all-targets -- -D warnings
+exit: 0
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.24s
+
+$ cargo clippy --locked -p toolaah-core-bin --all-targets --features test-clock -- -D warnings
+exit: 0
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.23s
+
+$ cargo build --locked -p toolaah-core-bin --release
+exit: 0
+    Finished `release` profile [optimized] target(s) in 0.24s
+
+$ grep -c "/v1/test/clock" /home/dipen/.cargo-target/777/release/toolaah-core-bin   (expect 0)
+matches: 0
+
+$ grep -n test-clock crates/toolaah-core-bin/Cargo.toml
+56:default = ["postgres"]
+76:test-clock = []
+
+$ git diff --name-only origin/main...HEAD   (expect only the CR-120 owned paths)
+contracts/openapi/paths/test.yaml
+crates/toolaah-core-bin/Cargo.toml
+crates/toolaah-core-bin/src/app.rs
+crates/toolaah-core-bin/src/main.rs
+crates/toolaah-core-bin/src/wire/test_clock.rs
+crates/toolaah-core-bin/tests/test_clock.rs
+
+result: PASS
