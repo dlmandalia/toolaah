@@ -15,7 +15,7 @@
 //!   "not ready" to ready.
 //! - **`ack` / `sse`.** [`AckGate`] and [`SseHub`] live in set-once slots that U2.02's workers fill
 //!   in `spawn`. While `ack` is empty a wait is 3001 `QUORUM_LOST`; while `sse` is empty a publish
-//!   is dropped.
+//!   is dropped and a subscribe is 3004 `BUSY`.
 //! - **CPU permits.** `cpu.solver` and `cpu.render` are `Semaphore(1)`; [`acquire`] waits at most the
 //!   per-op timeout on `Clock`, then 3004 `BUSY`.
 //! - **Shutdown (A27).** Cancellable AI/parse tasks run on one path and detached COMMITs on another.
@@ -49,6 +49,7 @@ use toolaah_ports::{
 
 use crate::wire::invoice::InvoiceApi;
 use crate::wire::pending_delivery::Reports;
+use crate::workers::sse_hub::Subscription;
 
 /// Boxed `Send` future returned by the object-safe traits here (`async-trait` is a dev-dep only).
 pub type BoxFut<'a, T> = Pin<Box<dyn Future<Output = Result<T, Error>> + Send + 'a>>;
@@ -180,6 +181,13 @@ pub trait AckGate: Send + Sync {
 pub trait SseHub: Send + Sync {
     /// Sends `event` with `data` to subscribers of `topic`; a full client is dropped.
     fn publish(&self, topic: &str, event: &str, data: &str);
+
+    /// Subscribes to `topic`: the held events with `seq > after_seq` first, then live ones; with
+    /// `None` only live ones. Dropping the handle frees the slot. The default is 3004 `BUSY`.
+    fn subscribe(&self, topic: &str, after_seq: Option<i64>) -> Result<Subscription, Error> {
+        let _ = (topic, after_seq);
+        Err(Error::new(ErrorCode::Busy, "subscribe not supported"))
+    }
 }
 
 /// Readiness inputs as atomics; `ack_gate` and the supervisors update them (04-lld/02-w2-standby §6).
@@ -582,6 +590,14 @@ impl AppState {
     pub fn publish(&self, topic: &str, event: &str, data: &str) {
         if let Some(hub) = self.sse.get() {
             hub.publish(topic, event, data);
+        }
+    }
+
+    /// Subscribes on the SSE hub (see [`SseHub::subscribe`]); 3004 `BUSY` while the slot is empty.
+    pub fn subscribe(&self, topic: &str, after_seq: Option<i64>) -> Result<Subscription, Error> {
+        match self.sse.get() {
+            Some(hub) => hub.subscribe(topic, after_seq),
+            None => Err(Error::new(ErrorCode::Busy, "sse hub not running")),
         }
     }
 
