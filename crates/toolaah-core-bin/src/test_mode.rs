@@ -299,8 +299,8 @@ slots! {
 /// Marked M02 ledger test double (mock): numbers each append from an atomic counter and writes no
 /// row, as `tests/common`'s `SeqLedger` does. Test-stack only: [`stack_deps`] uses it in the
 /// `test-clock` + `site = "test"` mode, and only while `deps_prod::prod_ledger` fails (D-608,
-/// CR-128 #800: since it merged, only a build without the `postgres` feature). It must never be reachable from a prod or default build; without the
-/// `test-clock` feature it is not compiled.
+/// CR-128 #800: since it merged, only a build without the `postgres` feature). It must never be
+/// reachable from a prod or default build; without the `test-clock` feature it is not compiled.
 #[derive(Default)]
 pub struct TestStackLedger(AtomicI64);
 

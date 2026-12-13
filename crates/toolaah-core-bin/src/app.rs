@@ -72,9 +72,9 @@
 //!     with a `SourceAuth` that delegates to it; without one (always, on this base) nothing is
 //!     injected and every `X-Source: wa` request is 401 (evidence/CR-093/defects.md).
 //!     CR-120: only with the cargo feature `test-clock` and `site = "test"`, `start_test_clock`
-//!     (and `start_test_stack`) also mounts `wire::test_clock::routes` at `POST /v1/test/clock`, after the source-auth
-//!     injection and outside every `edge::wrap` (no `X-Source`, idempotency or edge limit). A
-//!     default build, or any other site, has no such route (404).
+//!     (and `start_test_stack`) also mounts `wire::test_clock::routes` at `POST /v1/test/clock`,
+//!     after the source-auth injection and outside every `edge::wrap` (no `X-Source`, idempotency
+//!     or edge limit). A default build, or any other site, has no such route (404).
 //!
 //! Exit codes: 0 clean stop, 1 runtime or bind failure, 2 config, 3 secrets, 4 wiring (or
 //! `--ingest` while M28's `serve_stdio()` is missing), 5 DB.
