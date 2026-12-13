@@ -1,0 +1,16 @@
+date: 2026-12-13T10:16:44Z
+$ docker compose -p toolaah-test ps -a
+NAME      IMAGE     COMMAND   SERVICE   CREATED   STATUS    PORTS
+$ docker volume ls --filter label=com.docker.compose.project=toolaah-test
+DRIVER    VOLUME NAME
+$ docker volume ls --format '{{.Name}}' | grep toolaah-test   (expect nothing)
+(no match)
+$ docker ps --format '{{.Names}}'   (other projects on the daemon, left alone)
+bullion-wa-pg
+rakazo-api-1
+rakazo-postgres-1
+rakazo-supervisor-1
+rakazo-updater-1
+rakazo-web-1
+rakazo-worker-1
+toolaah-rsc-pg

@@ -105,11 +105,11 @@ configs:
     content: |
       #!/bin/bash
       set -euo pipefail
-      PGPASSWORD=$$(tr -d '\n\r' < /run/secrets/pg_app_password)
+      PGPASSWORD=$$(tr -d '\n\r' < /run/secrets/pg_super_password)
       export PGPASSWORD
       for f in /seed/sql/[0-9][0-9][0-9][0-9]_*.sql /seed/seed.sql; do
         echo "db-seed: apply $${f#/seed/}"
-        psql -v ON_ERROR_STOP=1 -q -h toolaah-postgres -p 5432 -U toolaah_app -d toolaah_test -f "$$f"
+        psql -v ON_ERROR_STOP=1 -q -h toolaah-postgres -p 5432 -U postgres -d toolaah_test -f "$$f"
       done
       echo "db-seed: done"
   core_entrypoint:
@@ -208,8 +208,10 @@ services:
       retries: 30
       start_period: 45s
 
-  # One-shot: applies the migrations and the seed as toolaah_app (03-hld-test.md §2
-  # "psql / migrate"). The password is read inside the script, never echoed.
+  # One-shot: applies the migrations and the seed as the Postgres superuser
+  # `postgres` (03-hld-test.md §2 "psql / migrate"; D-607 / CR-127: 0014 creates
+  # roles, so toolaah_app cannot apply it). The password is read inside the
+  # script, never echoed.
   toolaah-db-seed:
     image: postgres:16
     profiles: ["full"]
@@ -217,8 +219,8 @@ services:
       - ./contracts/sql:/seed/sql:ro
       - ./tests/site/seed.sql:/seed/seed.sql:ro
     secrets:
-      - source: pg_app_password
-        target: pg_app_password
+      - source: pg_super_password
+        target: pg_super_password
         mode: 0444
     configs:
       - source: db_seed_entrypoint
