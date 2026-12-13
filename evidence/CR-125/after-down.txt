@@ -1,0 +1,12 @@
+## 2026-12-13T08:43:09Z docker compose -p toolaah-test ps -a
+NAME      IMAGE     COMMAND   SERVICE   CREATED   STATUS    PORTS
+## docker volume ls --filter name=toolaah-test
+## docker ps --format '{{.Names}}' (sorted)
+bullion-wa-pg
+rakazo-api-1
+rakazo-postgres-1
+rakazo-supervisor-1
+rakazo-updater-1
+rakazo-web-1
+rakazo-worker-1
+toolaah-rsc-pg
