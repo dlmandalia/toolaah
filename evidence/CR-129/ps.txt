@@ -1,0 +1,5 @@
+NAME                                      IMAGE               COMMAND                  SERVICE                    CREATED          STATUS                             PORTS
+toolaah-test-toolaah-core-1               toolaah-core:test   "/usr/local/bin/core…"   toolaah-core               30 minutes ago   Up 18 seconds (health: starting)   127.0.0.1:18080->8080/tcp
+toolaah-test-toolaah-db-seed-1            postgres:16         "/usr/local/bin/db-s…"   toolaah-db-seed            30 minutes ago   Exited (3) 27 seconds ago          
+toolaah-test-toolaah-postgres-1           postgres:16         "/usr/local/bin/pg-p…"   toolaah-postgres           30 minutes ago   Up 30 minutes (healthy)            127.0.0.1:55432->5432/tcp
+toolaah-test-toolaah-postgres-standby-1   postgres:16         "/usr/local/bin/pg-s…"   toolaah-postgres-standby   30 minutes ago   Up 30 minutes (healthy)            5432/tcp

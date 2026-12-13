@@ -1,0 +1,148 @@
+# CR-129 live run (2026-12-13T15:40:13Z), checkout 4cf64410, image toolaah-core:test efcc1006f163
+
+## A. fresh volumes
+$ docker compose -f compose.test.yml --profile db down -v
+ Container toolaah-test-toolaah-postgres-standby-1  Stopping
+ Container toolaah-test-toolaah-postgres-standby-1  Stopped
+ Container toolaah-test-toolaah-postgres-standby-1  Removing
+ Container toolaah-test-toolaah-postgres-standby-1  Removed
+ Container toolaah-test-toolaah-postgres-1  Stopping
+ Container toolaah-test-toolaah-postgres-1  Stopped
+ Container toolaah-test-toolaah-postgres-1  Removing
+ Container toolaah-test-toolaah-postgres-1  Removed
+ Volume toolaah-test_pgdata_t_standby  Removing
+ Network toolaah-test_default  Removing
+ Volume toolaah-test_pgdata_t_standby  Removed
+ Volume toolaah-test_pgdata_t  Removing
+ Volume toolaah-test_pgdata_t  Removed
+ Network toolaah-test_default  Removed
+exit: 0
+
+## B. start core (and its depends_on: postgres pair, seed); no --wait (defects.md 1)
+$ docker compose -f compose.test.yml --profile full up -d toolaah-core
+ Network toolaah-test_default  Creating
+ Network toolaah-test_default  Created
+ Volume toolaah-test_pgdata_t_standby  Creating
+ Volume toolaah-test_pgdata_t_standby  Created
+ Volume toolaah-test_pgdata_t  Creating
+ Volume toolaah-test_pgdata_t  Created
+ Container toolaah-test-toolaah-postgres-1  Creating
+time="2026-12-13T15:40:38Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+time="2026-12-13T15:40:38Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+time="2026-12-13T15:40:38Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+time="2026-12-13T15:40:38Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+ Container toolaah-test-toolaah-postgres-1  Created
+ Container toolaah-test-toolaah-db-seed-1  Creating
+ Container toolaah-test-toolaah-postgres-standby-1  Creating
+time="2026-12-13T15:40:39Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+time="2026-12-13T15:40:39Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+ Container toolaah-test-toolaah-db-seed-1  Created
+ Container toolaah-test-toolaah-postgres-standby-1  Created
+ Container toolaah-test-toolaah-core-1  Creating
+time="2026-12-13T15:40:42Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+time="2026-12-13T15:40:42Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+ Container toolaah-test-toolaah-core-1  Created
+ Container toolaah-test-toolaah-postgres-1  Starting
+ Container toolaah-test-toolaah-postgres-1  Started
+ Container toolaah-test-toolaah-postgres-1  Waiting
+ Container toolaah-test-toolaah-postgres-1  Waiting
+ Container toolaah-test-toolaah-postgres-1  Healthy
+ Container toolaah-test-toolaah-postgres-1  Healthy
+ Container toolaah-test-toolaah-db-seed-1  Starting
+ Container toolaah-test-toolaah-postgres-standby-1  Starting
+ Container toolaah-test-toolaah-db-seed-1  Started
+ Container toolaah-test-toolaah-postgres-standby-1  Started
+ Container toolaah-test-toolaah-postgres-standby-1  Waiting
+ Container toolaah-test-toolaah-db-seed-1  Waiting
+ Container toolaah-test-toolaah-postgres-1  Waiting
+ Container toolaah-test-toolaah-postgres-1  Healthy
+ Container toolaah-test-toolaah-postgres-standby-1  Error
+
+exit: 124
+
+B ended by timeout 600 (exit 124 above): the host load average was ~50 (other jobs' builds), the standby's base backup took ~6 min and the first health deadline passed. The standby turned healthy at ~15:52Z and the seed exited 0 at ~15:58Z (0001..0226 + seed.sql, 'db-seed: done').
+
+## C. start core again now that its depends_on are satisfied
+$ docker compose -f compose.test.yml --profile full up -d toolaah-core
+ Container toolaah-test-toolaah-postgres-1  Running
+ Container toolaah-test-toolaah-postgres-standby-1  Running
+ Container toolaah-test-toolaah-postgres-1  Waiting
+ Container toolaah-test-toolaah-postgres-1  Waiting
+ Container toolaah-test-toolaah-postgres-1  Healthy
+ Container toolaah-test-toolaah-postgres-1  Healthy
+ Container toolaah-test-toolaah-db-seed-1  Starting
+ Container toolaah-test-toolaah-db-seed-1  Started
+ Container toolaah-test-toolaah-db-seed-1  Waiting
+ Container toolaah-test-toolaah-postgres-1  Waiting
+ Container toolaah-test-toolaah-postgres-standby-1  Waiting
+ Container toolaah-test-toolaah-postgres-1  Healthy
+ Container toolaah-test-toolaah-postgres-standby-1  Healthy
+ Container toolaah-test-toolaah-db-seed-1  service "toolaah-db-seed" didn't complete successfully: exit 3
+service "toolaah-db-seed" didn't complete successfully: exit 3
+exit: 1
+
+C re-ran the one-shot seed on the already-seeded DB: 0001 'relation "unit" already exists', exit 3 (the seed is not re-runnable), so compose did not start core. The DB is as the first seed run left it (0001..0226 + seed.sql).
+
+## D. start core only, deps already up and seeded
+$ docker compose -f compose.test.yml --profile full up -d --no-deps toolaah-core
+Terminated
+exit: 124
+
+D hung under the host load (core stayed 'Created'; timeout 300 ended it). Started the created container instead:
+$ docker compose -f compose.test.yml --profile full start toolaah-core
+ Container toolaah-test-toolaah-postgres-1  Waiting
+ Container toolaah-test-toolaah-postgres-1  Waiting
+ Container toolaah-test-toolaah-postgres-1  Healthy
+ Container toolaah-test-toolaah-postgres-1  Healthy
+ Container toolaah-test-toolaah-db-seed-1  Starting
+ Container toolaah-test-toolaah-db-seed-1  Started
+ Container toolaah-test-toolaah-db-seed-1  Waiting
+ Container toolaah-test-toolaah-postgres-1  Waiting
+ Container toolaah-test-toolaah-postgres-standby-1  Waiting
+ Container toolaah-test-toolaah-postgres-standby-1  Healthy
+ Container toolaah-test-toolaah-postgres-1  Healthy
+ Container toolaah-test-toolaah-db-seed-1  service "toolaah-db-seed" didn't complete successfully: exit 3
+service "toolaah-db-seed" didn't complete successfully: exit 3
+exit: 1
+
+compose start also gates on the seed's exit 3 from C. The core container (project toolaah-test) was started directly:
+$ docker start toolaah-test-toolaah-core-1
+toolaah-test-toolaah-core-1
+exit: 0
+
+## E. checks (2026-12-13T16:11:19Z)
+$ curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:18080/v1/readyz
+200
+curl exit: 0
+$ curl -s -w ' %{http_code}' http://127.0.0.1:18080/v1/dashboard
+{"code":"BUSY","code_num":3004,"detail":"port Read not wired in the test stack","fields":[],"retry_after_ms":100,"status":503,"title":"BUSY","trace_id":"1","type":"urn:toolaah:err:BUSY"} 503
+$ curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:18080/readyz   (the compose healthcheck path, defects.md 1)
+404
+$ curl -s -o /dev/null -w '%{http_code}' -X POST http://127.0.0.1:18080/v1/wa/outbox   (no bearer: bridge_auth unset)
+401
+
+## F. down
+$ docker compose -f compose.test.yml --profile full down -v
+ Container toolaah-test-toolaah-core-1  Stopping
+ Container toolaah-test-toolaah-core-1  Stopped
+ Container toolaah-test-toolaah-core-1  Removing
+ Container toolaah-test-toolaah-core-1  Removed
+ Container toolaah-test-toolaah-db-seed-1  Stopping
+ Container toolaah-test-toolaah-postgres-standby-1  Stopping
+ Container toolaah-test-toolaah-db-seed-1  Stopped
+ Container toolaah-test-toolaah-db-seed-1  Removing
+ Container toolaah-test-toolaah-db-seed-1  Removed
+ Container toolaah-test-toolaah-postgres-standby-1  Stopped
+ Container toolaah-test-toolaah-postgres-standby-1  Removing
+ Container toolaah-test-toolaah-postgres-standby-1  Removed
+ Container toolaah-test-toolaah-postgres-1  Stopping
+ Container toolaah-test-toolaah-postgres-1  Stopped
+ Container toolaah-test-toolaah-postgres-1  Removing
+ Container toolaah-test-toolaah-postgres-1  Removed
+ Volume toolaah-test_pgdata_t_standby  Removing
+ Volume toolaah-test_pgdata_t  Removing
+ Network toolaah-test_default  Removing
+ Volume toolaah-test_pgdata_t_standby  Removed
+ Volume toolaah-test_pgdata_t  Removed
+ Network toolaah-test_default  Removed
+exit: 0
