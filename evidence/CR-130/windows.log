@@ -1,0 +1,157 @@
+date: 2026-12-13T15:03:11Z
+os: Microsoft Windows 11 Home Single Language / Microsoft Windows NT 10.0.26300.0
+shell: Windows PowerShell 5.1.26100.10248
+
+PS> where.exe cargo
+C:\Users\dipen\.cargo\bin\cargo.exe
+
+exit=0
+
+WINDOWS-GAP: no Rust toolchain on the Windows host; the checks run in WSL2 from PowerShell (WSL2 counts as the Windows host; as in evidence/CR-068/windows.log).
+
+PS> wsl -- bash -l /tmp/cr130/run.sh /home/dipen/toolaah-wt/370-cr-130-d-610 windows
+date: 2026-12-13T15:03:55Z
+label: windows
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+rust: rustc 1.100.0 (0ef1bc386 2026-11-09)
+checkout: c948fec0 (factory/370-cr-130-d-610), /home/dipen/toolaah-wt/370-cr-130-d-610
+db: compose.test.yml --profile db (toolaah-test-toolaah-postgres-1), TOOLAAH_TEST_DB_URL=<redacted>, TOOLAAH_REQUIRE_PG=1 (a skip panics)
+
+$ cargo test -p toolaah-recon  --locked
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 13.43s
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/804/debug/build/toolaah-recon/36295c6204ca06b5/out/toolaah_recon-36295c6204ca06b5)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/eod/main.rs (/home/dipen/.cargo-target/804/debug/build/toolaah-recon/5aacdb7da02049cf/out/eod-5aacdb7da02049cf)
+
+running 3 tests
+test at_fr_28::eod_at_fr_28_a ... ok
+test port::eod_implements_port_against_mock ... ok
+test errors::eod_errors_typed_zero_writes ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/nightly/main.rs (/home/dipen/.cargo-target/804/debug/build/toolaah-recon/e45f0e2f8c62bed3/out/nightly-e45f0e2f8c62bed3)
+
+running 14 tests
+test at_fr_81::nightly_at_fr_81_a ... ok
+test errors::nightly_errors_typed_zero_writes ... ok
+test errors::nightly_errors_typed_zero_writes_excess_fails ... ok
+test errors::nightly_errors_typed_zero_writes_excess_out_of_order ... ok
+test errors::nightly_errors_typed_zero_writes_lots_out_of_order ... ok
+test errors::nightly_errors_typed_zero_writes_shadow_diff_fails_after_mismatches ... ok
+test port::nightly_implements_port_against_mock ... ok
+test port::nightly_implements_port_against_mock_mismatch_does_not_stop_later_checks ... ok
+test errors::nightly_errors_typed_zero_writes_second_page_fails_after_mismatch ... ok
+test port::nightly_implements_port_against_mock_r7_branches ... ok
+test errors::nightly_errors_typed_zero_writes_page_not_after_cursor ... ok
+test port::nightly_implements_port_against_mock_paging_page_plus_one ... ok
+test port::nightly_implements_port_against_mock_fake_store_pages ... ok
+test port::nightly_implements_port_against_mock_paging_exact_pages ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/pg/main.rs (/home/dipen/.cargo-target/804/debug/build/toolaah-recon/d48d91d86848d7c8/out/pg-d48d91d86848d7c8)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/service/main.rs (/home/dipen/.cargo-target/804/debug/build/toolaah-recon/689619282c007ff7/out/service-689619282c007ff7)
+
+running 3 tests
+test service_eod_returns_eod_flags_as_port ... ok
+test service_nightly_returns_nightly_flags_as_port ... ok
+test service_passes_errors_through_unchanged ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests toolaah_recon
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+exit=0
+
+$ cargo test -p toolaah-recon --features postgres --locked
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.24s
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/804/debug/build/toolaah-recon/86fd79f85c1ce6f5/out/toolaah_recon-86fd79f85c1ce6f5)
+
+running 8 tests
+test pg::error::tests::lock_timeout_is_busy ... ok
+test pg::error::tests::pool_timeout_is_busy ... ok
+test pg::error::tests::row_not_found_is_internal ... ok
+test pg::error::tests::unknown_sqlstate_is_internal ... ok
+test pg::row::tests::bad_date_is_internal ... ok
+test pg::row::tests::date_text_round_trips ... ok
+test pg::row::tests::count_fits_u32_or_is_internal ... ok
+test pg::row::tests::net_paise_parses_integers_only ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/eod/main.rs (/home/dipen/.cargo-target/804/debug/build/toolaah-recon/dbe2008020f54606/out/eod-dbe2008020f54606)
+
+running 3 tests
+test at_fr_28::eod_at_fr_28_a ... ok
+test port::eod_implements_port_against_mock ... ok
+test errors::eod_errors_typed_zero_writes ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/nightly/main.rs (/home/dipen/.cargo-target/804/debug/build/toolaah-recon/32b5a0ca0435d89a/out/nightly-32b5a0ca0435d89a)
+
+running 14 tests
+test at_fr_81::nightly_at_fr_81_a ... ok
+test errors::nightly_errors_typed_zero_writes_excess_fails ... ok
+test errors::nightly_errors_typed_zero_writes ... ok
+test errors::nightly_errors_typed_zero_writes_lots_out_of_order ... ok
+test errors::nightly_errors_typed_zero_writes_excess_out_of_order ... ok
+test errors::nightly_errors_typed_zero_writes_shadow_diff_fails_after_mismatches ... ok
+test port::nightly_implements_port_against_mock ... ok
+test errors::nightly_errors_typed_zero_writes_second_page_fails_after_mismatch ... ok
+test port::nightly_implements_port_against_mock_mismatch_does_not_stop_later_checks ... ok
+test port::nightly_implements_port_against_mock_r7_branches ... ok
+test errors::nightly_errors_typed_zero_writes_page_not_after_cursor ... ok
+test port::nightly_implements_port_against_mock_paging_page_plus_one ... ok
+test port::nightly_implements_port_against_mock_fake_store_pages ... ok
+test port::nightly_implements_port_against_mock_paging_exact_pages ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/pg/main.rs (/home/dipen/.cargo-target/804/debug/build/toolaah-recon/20c88bb21c9eb6ea/out/pg-20c88bb21c9eb6ea)
+
+running 5 tests
+test day::r5_day_rows_bad_net_paise_is_internal has been running for over 60 seconds
+test day::r5_day_rows_current_invoices_and_live_dos has been running for over 60 seconds
+test nightly::r6_excess_after_ledger_against_live_allocations has been running for over 60 seconds
+test nightly::r6_lots_after_byte_order_cursor_limit has been running for over 60 seconds
+test port::r8d_with_pg_as_port_nightly_and_eod has been running for over 60 seconds
+test nightly::r6_lots_after_byte_order_cursor_limit ... ok
+test day::r5_day_rows_bad_net_paise_is_internal ... ok
+test day::r5_day_rows_current_invoices_and_live_dos ... ok
+test nightly::r6_excess_after_ledger_against_live_allocations ... ok
+test port::r8d_with_pg_as_port_nightly_and_eod ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 116.96s
+
+     Running tests/service/main.rs (/home/dipen/.cargo-target/804/debug/build/toolaah-recon/88f6bb298aa6f837/out/service-88f6bb298aa6f837)
+
+running 3 tests
+test service_eod_returns_eod_flags_as_port ... ok
+test service_nightly_returns_nightly_flags_as_port ... ok
+test service_passes_errors_through_unchanged ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests toolaah_recon
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+exit=0
+exit=0

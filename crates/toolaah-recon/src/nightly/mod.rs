@@ -16,13 +16,15 @@
 //! DB figures come through [`NightlyStore`] in keyset pages of [`PAGE`] rows, so memory holds one
 //! page plus the flags (M19 budget, 04-lld/01-budgets-core: streaming rows, no full load).
 //!
-//! The unit only reads: it calls no write method of any port and stores nothing. The W2 store
-//! implements [`NightlyStore`]. The 21:00 IST trigger (core-bin `scheduler`), flag delivery and
-//! the joint `impl Recon` live elsewhere.
+//! The unit only reads: it calls no write method of any port and stores nothing. `pg::PgNightlyStore`
+//! implements [`NightlyStore`] (CR-130, feature `postgres`) and `service::ReconService` is the
+//! joint `impl Recon`. The 21:00 IST trigger (core-bin `scheduler`) and flag delivery live
+//! elsewhere.
 //!
-//! Open gap: the frozen schema has no column for a receipt's recorded bar count or total weight,
-//! so the W2 store cannot fill [`LotFigures::recorded_count`] / [`LotFigures::recorded_weight`]
-//! from the DB as it stands (needs a packing-list parse or an M00 change request).
+//! Open gaps (evidence/CR-130/defects.md): the frozen schema has no column for a receipt's recorded
+//! bar count or total weight, so `PgNightlyStore` sets [`LotFigures::recorded_count`] /
+//! [`LotFigures::recorded_weight`] to the DB bar figures and only the seq rule can fail. `receipt`
+//! has no `lot` column either, so a lot with a receipt but no bars is not listed.
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 #![deny(clippy::indexing_slicing, clippy::float_arithmetic)]
 // `toolaah_ports::Error` is >= 256 bytes by design (04-lld/00-error-codes §1).
@@ -83,9 +85,13 @@ pub struct ExcessKey {
 /// Each method returns at most `limit` rows with keys strictly greater than `after` (all rows
 /// when `after` is `None`), in ascending key order; a page shorter than `limit` is the last one.
 ///
-/// The W2 implementation reads only (no transaction writes), orders `lot` byte-wise
+/// The implementation reads only (no transaction writes), orders `lot` byte-wise
 /// (`COLLATE "C"`), includes a lot that has a receipt record but no bars, and counts every
 /// allocation state except `REVERSED` and `PREVIEW` as live.
+///
+/// Gap: `pg::PgNightlyStore` cannot list a lot that has a receipt record but no bars, because
+/// `receipt` (contracts/sql/0003) has no `lot` column; its lots come only from `bar`
+/// (evidence/CR-130/defects.md).
 #[async_trait]
 pub trait NightlyStore: Send + Sync {
     /// Lots after `after`, by `lot`.

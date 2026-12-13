@@ -15,9 +15,11 @@
 //! kind (invoice first) then number byte-wise; merge them in one pass. Reader and store errors are
 //! returned unchanged. Nothing is written.
 //!
-//! Seams: `UploadReader` turns the file into rows (implemented by U1.72) and `DayStore` loads the
-//! DB day (implemented by U2.07). `nightly` (FR-81) is in `nightly` (U1.43), and the joint
-//! `impl Recon` that delegates to `Eod::eod` lives with the wave integrator.
+//! Seams: `UploadReader` turns the file into rows and `DayStore` loads the DB day. `DayStore` is
+//! implemented by `pg::PgDayStore` (CR-130, feature `postgres`). `UploadReader` is still
+//! unimplemented: the EOD file layout is not pinned, so the reader is a constructor argument
+//! (evidence/CR-130/defects.md). `nightly` (FR-81) is in `nightly` (U1.43), and the joint
+//! `impl Recon` that delegates to `Eod::eod` is `service::ReconService`.
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 #![deny(clippy::indexing_slicing, clippy::arithmetic_side_effects)]
 // `toolaah_ports::Error` is >= 256 bytes by design (04-lld/00-error-codes §1), so result_large_err

@@ -1,0 +1,331 @@
+date: 2026-12-13T14:07:17Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS (WSL2)
+rust: rustc 1.100.0 (0ef1bc386 2026-11-09)
+checkout: f85a1c2f + uncommitted CR-130 tests over stubs (factory/370-cr-130-d-610)
+stubs: ReconService::eod/nightly return Ok(vec![]); PgDayStore::day_rows, PgNightlyStore::lots_after/excess_after return Ok(vec![]); pg::error::map/classify always INTERNAL; pg::row parse_date always Err, net_paise always Ok(0), count_u32 always Ok(0)
+db: compose.test.yml --profile db (toolaah-test-toolaah-postgres-1), TOOLAAH_TEST_DB_URL=<redacted>
+
+$ cargo test -p toolaah-recon --features postgres --no-fail-fast
+  --> /home/dipen/toolaah-wt/370-cr-130-d-610/crates/toolaah-recon/src/pg/day.rs:52:9
+   |
+51 |         return Ok(vec![]);
+52 |         let day = date_text(day);
+   |
+
+  --> /home/dipen/toolaah-wt/370-cr-130-d-610/crates/toolaah-recon/src/pg/error.rs:10:5
+   |
+ 9 |           return Error::new(ErrorCode::Internal, "db: query failed");
+10 | /     match &e {
+11 | |         sqlx::Error::PoolTimedOut => Error::new(ErrorCode::Busy, "db: pool timed out"),
+12 | |         sqlx::Error::Database(db) => classify(db.code().as_deref()),
+13 | |         _ => Error::new(ErrorCode::Internal, "db: query failed"),
+14 | |     }
+
+  --> /home/dipen/toolaah-wt/370-cr-130-d-610/crates/toolaah-recon/src/pg/error.rs:21:5
+   |
+20 |           return Error::new(ErrorCode::Internal, "db: query failed");
+21 | /     match state {
+22 | |         Some("55P03") => Error::new(ErrorCode::Busy, "db: lock timeout"),
+23 | |         _ => Error::new(ErrorCode::Internal, "db: query failed"),
+24 | |     }
+
+  --> /home/dipen/toolaah-wt/370-cr-130-d-610/crates/toolaah-recon/src/pg/nightly.rs:45:9
+   |
+44 |           return Ok(vec![]);
+45 | /         let rows: Vec<LotRow> = sqlx::query_as(LOTS_PAGE_SQL)
+46 | |             .bind(after)
+47 | |             .bind(i64::from(limit))
+48 | |             .fetch_all(&self.pool)
+49 | |             .await
+50 | |             .map_err(map)?;
+
+  --> /home/dipen/toolaah-wt/370-cr-130-d-610/crates/toolaah-recon/src/pg/nightly.rs:78:9
+   |
+77 |           return Ok(vec![]);
+78 | /         let rows: Vec<ExcessRow> = sqlx::query_as(EXCESS_PAGE_SQL)
+79 | |             .bind(after.map(|k| k.legal_entity_id.get()))
+80 | |             .bind(after.map(|k| k.commodity_id.get()))
+81 | |             .bind(i64::from(limit))
+82 | |             .fetch_all(&self.pool)
+83 | |             .await
+84 | |             .map_err(map)?;
+
+  --> /home/dipen/toolaah-wt/370-cr-130-d-610/crates/toolaah-recon/src/pg/row.rs:19:5
+   |
+18 |         return Err(internal("stub"));
+19 |     let mut parts = s.splitn(3, '-');
+
+  --> /home/dipen/toolaah-wt/370-cr-130-d-610/crates/toolaah-recon/src/pg/row.rs:34:5
+   |
+33 |           return Ok(Money::from_paise(0));
+34 | /     net.and_then(|n| n.parse::<i64>().ok())
+35 | |         .map(Money::from_paise)
+36 | |         .ok_or_else(|| internal("invoice payload net_paise is not an integer"))
+
+  --> /home/dipen/toolaah-wt/370-cr-130-d-610/crates/toolaah-recon/src/pg/row.rs:43:5
+   |
+42 |         return Ok(0);
+43 |     u32::try_from(n).map_err(|_| internal("db: bar count does not fit u32"))
+
+warning: unused variable: `day`
+  --> /home/dipen/toolaah-wt/370-cr-130-d-610/crates/toolaah-recon/src/pg/day.rs:49:30
+   |
+49 |     async fn day_rows(&self, day: IstDate) -> Result<Vec<EodRow>, Error> {
+   |                              ^^^ help: if this is intentional, prefix it with an underscore: `_day`
+   |
+   = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `e`
+ --> /home/dipen/toolaah-wt/370-cr-130-d-610/crates/toolaah-recon/src/pg/error.rs:7:19
+  |
+7 | pub(super) fn map(e: sqlx::Error) -> Error {
+  |                   ^ help: if this is intentional, prefix it with an underscore: `_e`
+
+warning: unused variable: `state`
+  --> /home/dipen/toolaah-wt/370-cr-130-d-610/crates/toolaah-recon/src/pg/error.rs:18:13
+   |
+18 | fn classify(state: Option<&str>) -> Error {
+   |             ^^^^^ help: if this is intentional, prefix it with an underscore: `_state`
+
+warning: unused variable: `after`
+  --> /home/dipen/toolaah-wt/370-cr-130-d-610/crates/toolaah-recon/src/pg/nightly.rs:42:32
+   |
+42 |     async fn lots_after(&self, after: Option<&str>, limit: u32) -> Result<Vec<LotFigures>, Error> {
+   |                                ^^^^^ help: if this is intentional, prefix it with an underscore: `_after`
+
+warning: unused variable: `limit`
+  --> /home/dipen/toolaah-wt/370-cr-130-d-610/crates/toolaah-recon/src/pg/nightly.rs:42:53
+   |
+42 |     async fn lots_after(&self, after: Option<&str>, limit: u32) -> Result<Vec<LotFigures>, Error> {
+   |                                                     ^^^^^ help: if this is intentional, prefix it with an underscore: `_limit`
+
+warning: unused variable: `after`
+  --> /home/dipen/toolaah-wt/370-cr-130-d-610/crates/toolaah-recon/src/pg/nightly.rs:73:9
+   |
+73 |         after: Option<ExcessKey>,
+   |         ^^^^^ help: if this is intentional, prefix it with an underscore: `_after`
+
+warning: unused variable: `limit`
+  --> /home/dipen/toolaah-wt/370-cr-130-d-610/crates/toolaah-recon/src/pg/nightly.rs:74:9
+   |
+74 |         limit: u32,
+   |         ^^^^^ help: if this is intentional, prefix it with an underscore: `_limit`
+
+warning: unused variable: `s`
+  --> /home/dipen/toolaah-wt/370-cr-130-d-610/crates/toolaah-recon/src/pg/row.rs:16:26
+   |
+16 | pub(super) fn parse_date(s: &str) -> Result<IstDate, Error> {
+   |                          ^ help: if this is intentional, prefix it with an underscore: `_s`
+
+warning: unused variable: `net`
+  --> /home/dipen/toolaah-wt/370-cr-130-d-610/crates/toolaah-recon/src/pg/row.rs:31:25
+   |
+31 | pub(super) fn net_paise(net: Option<&str>) -> Result<Money, Error> {
+   |                         ^^^ help: if this is intentional, prefix it with an underscore: `_net`
+
+warning: unused variable: `n`
+  --> /home/dipen/toolaah-wt/370-cr-130-d-610/crates/toolaah-recon/src/pg/row.rs:40:25
+   |
+40 | pub(super) fn count_u32(n: i64) -> Result<u32, Error> {
+   |                         ^ help: if this is intentional, prefix it with an underscore: `_n`
+
+warning: `toolaah-recon` (lib) generated 18 warnings (run `cargo fix --lib -p toolaah-recon` to apply 10 suggestions)
+warning: `toolaah-recon` (lib test) generated 18 warnings (18 duplicates)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.17s
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/804/debug/build/toolaah-recon/86fd79f85c1ce6f5/out/toolaah_recon-86fd79f85c1ce6f5)
+
+running 8 tests
+test pg::error::tests::pool_timeout_is_busy ... FAILED
+test pg::error::tests::lock_timeout_is_busy ... FAILED
+test pg::error::tests::unknown_sqlstate_is_internal ... ok
+test pg::error::tests::row_not_found_is_internal ... ok
+test pg::row::tests::bad_date_is_internal ... ok
+test pg::row::tests::count_fits_u32_or_is_internal ... FAILED
+test pg::row::tests::date_text_round_trips ... FAILED
+test pg::row::tests::net_paise_parses_integers_only ... FAILED
+
+failures:
+
+---- pg::error::tests::pool_timeout_is_busy stdout ----
+
+thread 'pg::error::tests::pool_timeout_is_busy' (2747826) panicked at /home/dipen/toolaah-wt/370-cr-130-d-610/crates/toolaah-recon/src/pg/error.rs:33:9:
+assertion `left == right` failed
+  left: Internal
+ right: Busy
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- pg::error::tests::lock_timeout_is_busy stdout ----
+
+thread 'pg::error::tests::lock_timeout_is_busy' (2747825) panicked at /home/dipen/toolaah-wt/370-cr-130-d-610/crates/toolaah-recon/src/pg/error.rs:38:9:
+assertion `left == right` failed
+  left: Internal
+ right: Busy
+
+---- pg::row::tests::count_fits_u32_or_is_internal stdout ----
+
+thread 'pg::row::tests::count_fits_u32_or_is_internal' (2747830) panicked at /home/dipen/toolaah-wt/370-cr-130-d-610/crates/toolaah-recon/src/pg/row.rs:102:9:
+assertion `left == right` failed
+  left: Ok(0)
+ right: Ok(4294967295)
+
+---- pg::row::tests::date_text_round_trips stdout ----
+
+thread 'pg::row::tests::date_text_round_trips' (2747831) panicked at /home/dipen/toolaah-wt/370-cr-130-d-610/crates/toolaah-recon/src/pg/row.rs:64:13:
+assertion `left == right` failed
+  left: Err(Error { code: Internal, detail: "stub", fields: [], ask_id: None })
+ right: Ok(IstDate { year: 2026, month: 1, day: 9 })
+
+---- pg::row::tests::net_paise_parses_integers_only stdout ----
+
+thread 'pg::row::tests::net_paise_parses_integers_only' (2747832) panicked at /home/dipen/toolaah-wt/370-cr-130-d-610/crates/toolaah-recon/src/pg/row.rs:85:9:
+assertion `left == right` failed
+  left: Ok(Money(0))
+ right: Ok(Money(123456))
+
+
+failures:
+    pg::error::tests::lock_timeout_is_busy
+    pg::error::tests::pool_timeout_is_busy
+    pg::row::tests::count_fits_u32_or_is_internal
+    pg::row::tests::date_text_round_trips
+    pg::row::tests::net_paise_parses_integers_only
+
+test result: FAILED. 3 passed; 5 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p toolaah-recon --lib`
+     Running tests/eod/main.rs (/home/dipen/.cargo-target/804/debug/build/toolaah-recon/dbe2008020f54606/out/eod-dbe2008020f54606)
+
+running 3 tests
+test at_fr_28::eod_at_fr_28_a ... ok
+test port::eod_implements_port_against_mock ... ok
+test errors::eod_errors_typed_zero_writes ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/nightly/main.rs (/home/dipen/.cargo-target/804/debug/build/toolaah-recon/32b5a0ca0435d89a/out/nightly-32b5a0ca0435d89a)
+
+running 14 tests
+test at_fr_81::nightly_at_fr_81_a ... ok
+test errors::nightly_errors_typed_zero_writes_excess_fails ... ok
+test errors::nightly_errors_typed_zero_writes ... ok
+test errors::nightly_errors_typed_zero_writes_excess_out_of_order ... ok
+test errors::nightly_errors_typed_zero_writes_lots_out_of_order ... ok
+test errors::nightly_errors_typed_zero_writes_shadow_diff_fails_after_mismatches ... ok
+test port::nightly_implements_port_against_mock ... ok
+test port::nightly_implements_port_against_mock_mismatch_does_not_stop_later_checks ... ok
+test errors::nightly_errors_typed_zero_writes_second_page_fails_after_mismatch ... ok
+test errors::nightly_errors_typed_zero_writes_page_not_after_cursor ... ok
+test port::nightly_implements_port_against_mock_fake_store_pages ... ok
+test port::nightly_implements_port_against_mock_r7_branches ... ok
+test port::nightly_implements_port_against_mock_paging_page_plus_one ... ok
+test port::nightly_implements_port_against_mock_paging_exact_pages ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/pg/main.rs (/home/dipen/.cargo-target/804/debug/build/toolaah-recon/20c88bb21c9eb6ea/out/pg-20c88bb21c9eb6ea)
+
+running 5 tests
+test day::r5_day_rows_bad_net_paise_is_internal ... FAILED
+test nightly::r6_excess_after_ledger_against_live_allocations ... FAILED
+test nightly::r6_lots_after_byte_order_cursor_limit ... FAILED
+test day::r5_day_rows_current_invoices_and_live_dos ... FAILED
+test port::r8d_with_pg_as_port_nightly_and_eod ... FAILED
+
+failures:
+
+---- day::r5_day_rows_bad_net_paise_is_internal stdout ----
+
+thread 'day::r5_day_rows_bad_net_paise_is_internal' (2747854) panicked at crates/toolaah-recon/tests/pg/day.rs:102:14:
+called `Result::unwrap_err()` on an `Ok` value: []
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- nightly::r6_excess_after_ledger_against_live_allocations stdout ----
+
+thread 'nightly::r6_excess_after_ledger_against_live_allocations' (2747856) panicked at crates/toolaah-recon/tests/pg/nightly.rs:90:5:
+assertion `left == right` failed
+  left: []
+ right: [ExcessFigures { legal_entity_id: LegalEntityId(1), commodity_id: CommodityId(1), ledger_balance: Qty(15000), from_allocations: Qty(15000) }, ExcessFigures { legal_entity_id: LegalEntityId(1), commodity_id: CommodityId(2), ledger_balance: Qty(0), from_allocations: Qty(0) }, ExcessFigures { legal_entity_id: LegalEntityId(2), commodity_id: CommodityId(1), ledger_balance: Qty(0), from_allocations: Qty(0) }, ExcessFigures { legal_entity_id: LegalEntityId(3), commodity_id: CommodityId(1), ledger_balance: Qty(700), from_allocations: Qty(500) }]
+
+---- nightly::r6_lots_after_byte_order_cursor_limit stdout ----
+
+thread 'nightly::r6_lots_after_byte_order_cursor_limit' (2747857) panicked at crates/toolaah-recon/tests/pg/nightly.rs:50:5:
+assertion `left == right` failed
+  left: []
+ right: [LotFigures { lot: "B-LOT", recorded_count: 2, recorded_weight: Qty(615000), bar_count: 2, bar_weight: Qty(615000), min_seq: Some(1), max_seq: Some(2) }, LotFigures { lot: "Z-GAP", recorded_count: 2, recorded_weight: Qty(602000), bar_count: 2, bar_weight: Qty(602000), min_seq: Some(1), max_seq: Some(3) }, LotFigures { lot: "a-lot", recorded_count: 1, recorded_weight: Qty(300500), bar_count: 1, bar_weight: Qty(300500), min_seq: Some(1), max_seq: Some(1) }]
+
+---- day::r5_day_rows_current_invoices_and_live_dos stdout ----
+
+thread 'day::r5_day_rows_current_invoices_and_live_dos' (2747855) panicked at crates/toolaah-recon/tests/pg/day.rs:49:5:
+assertion `left == right` failed
+  left: []
+ right: [EodRow { kind: Invoice, number: "INV-A", party: "Party A", qty: Qty(25000), date: IstDate { year: 2026, month: 12, day: 10 }, lines: [], total: Money(123456) }, EodRow { kind: Invoice, number: "INV-B", party: "Party B", qty: Qty(0), date: IstDate { year: 2026, month: 12, day: 10 }, lines: [], total: Money(-500) }, EodRow { kind: Do, number: "DO-1", party: "Party C", qty: Qty(30000), date: IstDate { year: 2026, month: 12, day: 10 }, lines: [], total: Money(999) }, EodRow { kind: Do, number: "DO-2", party: "", qty: Qty(0), date: IstDate { year: 2026, month: 12, day: 10 }, lines: [], total: Money(0) }]
+
+---- port::r8d_with_pg_as_port_nightly_and_eod stdout ----
+
+thread 'port::r8d_with_pg_as_port_nightly_and_eod' (2748025) panicked at crates/toolaah-recon/tests/pg/port.rs:60:5:
+assertion `left == right` failed
+  left: []
+ right: [ReconFlag { kind: Mismatch, detail: "bars_lots lot=Z-GAP: recorded count=2 weight=602000; db count=2 weight=602000 seq=1..3" }, ReconFlag { kind: Mismatch, detail: "excess legal_entity=3 commodity=1: ledger=700 allocations=500" }]
+
+
+failures:
+    day::r5_day_rows_bad_net_paise_is_internal
+    day::r5_day_rows_current_invoices_and_live_dos
+    nightly::r6_excess_after_ledger_against_live_allocations
+    nightly::r6_lots_after_byte_order_cursor_limit
+    port::r8d_with_pg_as_port_nightly_and_eod
+
+test result: FAILED. 0 passed; 5 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.37s
+
+error: test failed, to rerun pass `-p toolaah-recon --test pg`
+     Running tests/service/main.rs (/home/dipen/.cargo-target/804/debug/build/toolaah-recon/88f6bb298aa6f837/out/service-88f6bb298aa6f837)
+
+running 3 tests
+test service_nightly_returns_nightly_flags_as_port ... FAILED
+test service_eod_returns_eod_flags_as_port ... FAILED
+test service_passes_errors_through_unchanged ... FAILED
+
+failures:
+
+---- service_nightly_returns_nightly_flags_as_port stdout ----
+
+thread 'service_nightly_returns_nightly_flags_as_port' (2748154) panicked at crates/toolaah-recon/tests/service/main.rs:213:5:
+assertion `left == right` failed
+  left: Ok([])
+ right: Ok([ReconFlag { kind: Mismatch, detail: "bars_lots lot=L-GAP: recorded count=2 weight=20000; db count=2 weight=20000 seq=1..3" }, ReconFlag { kind: Mismatch, detail: "excess legal_entity=7 commodity=1: ledger=9 allocations=4" }, ReconFlag { kind: Mismatch, detail: "sheet_mirror: 2 rows differ" }])
+
+---- service_eod_returns_eod_flags_as_port stdout ----
+
+thread 'service_eod_returns_eod_flags_as_port' (2748153) panicked at crates/toolaah-recon/tests/service/main.rs:189:5:
+assertion `left == right` failed
+  left: Ok([])
+ right: Ok([ReconFlag { kind: ValueDiff, detail: "invoice INV-1: value diff total 105.00 -> 100.00" }, ReconFlag { kind: Missing, detail: "invoice INV-2: missing from upload" }, ReconFlag { kind: Extra, detail: "DO DO-9: not in DB" }])
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- service_passes_errors_through_unchanged stdout ----
+
+thread 'service_passes_errors_through_unchanged' (2748155) panicked at crates/toolaah-recon/tests/service/main.rs:228:5:
+assertion `left == right` failed
+  left: Ok([])
+ right: Err(Error { code: Busy, detail: "db: lock timeout", fields: [], ask_id: None })
+
+
+failures:
+    service_eod_returns_eod_flags_as_port
+    service_nightly_returns_nightly_flags_as_port
+    service_passes_errors_through_unchanged
+
+test result: FAILED. 0 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p toolaah-recon --test service`
+   Doc-tests toolaah_recon
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: 3 targets failed:
+    `-p toolaah-recon --lib`
+    `-p toolaah-recon --test pg`
+    `-p toolaah-recon --test service`
+exit=101
