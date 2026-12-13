@@ -6,8 +6,15 @@ publish = false
 
 [dev-dependencies]
 mockall = { workspace = true }
+sqlx = { workspace = true }
+tokio = { workspace = true }
 
 [dependencies]
 async-trait = { workspace = true }
+sqlx = { workspace = true, optional = true }
 toolaah-ports = { workspace = true }
 toolaah-types = { workspace = true }
+
+[features]
+default = []
+postgres = ["dep:sqlx"]

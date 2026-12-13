@@ -1,0 +1,16 @@
+# CR-132 db run, 2026-12-13 14:02 UTC, WSL2 (Linux 6.6.87.2-microsoft-standard-WSL2), branch factory/373-cr-132-d-612 (base origin/main f85a1c2f)
+# TOOLAAH_REQUIRE_PG=1 TOOLAAH_TEST_DB_URL=postgres://postgres:<tests/.secrets/pg_super_password>@127.0.0.1:55432/toolaah_test \
+#   cargo test -p toolaah-metrics --features postgres --test pg -- --nocapture
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.12s
+     Running tests/pg/main.rs (/home/dipen/.cargo-target/806/debug/build/toolaah-metrics/b5b79b1f644198cb/out/pg-b5b79b1f644198cb)
+
+running 5 tests
+test metrics_pg::missing_table_is_internal_with_a_fixed_detail ... ok
+test metrics_pg::ai_attempt_all_set_then_optionals_unset ... ok
+test metrics_pg::invalid_rows_are_validation_and_write_nothing ... ok
+test metrics_pg::latency_mixed_stamps_read_back_column_by_column ... ok
+test metrics_pg::rss_reads_back_with_at_from_now ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.77s
+
