@@ -15,11 +15,21 @@
 //! Dropping it without `commit` rolls back (sqlx `Transaction` drop). SQLSTATE 57014 is
 //! `StoreError::StatementTimeout`; any other failure is `INTERNAL` "database error" with no DB
 //! message, SQL text or bound value. Every statement is a static string with bound values.
+//!
+//! CR-133 adds the M26 `Read` stores over the same pool shape: `PgReadStore` (`views::ReadStore`
+//! over `v_dashboard_party_period` and `v_pending`, contracts/sql/0100) and `PgStatusStore`
+//! (`status_sse::StatusStore` over `v_trade_position`, contracts/sql/0105). Each call runs one
+//! static SELECT, with the keyset cursor and limit bound, in its own `pool.begin()` + `BEGIN_SQL`
+//! transaction and writes nothing; every failure is `INTERNAL` "database error".
 // `toolaah_ports::Error` is >= 256 bytes by design (04-lld/00-error-codes §1), so result_large_err
 // fires on every fn returning it; allowed here as in src/pending_delivery/mod.rs.
 #![allow(clippy::result_large_err)]
 
 mod error;
+mod read_store;
 mod report;
+mod status_store;
 
+pub use read_store::PgReadStore;
 pub use report::{PgReportStore, PgReportTx};
+pub use status_store::PgStatusStore;
