@@ -1,0 +1,4 @@
+$ curl -sS -o /dev/null -w "%{http_code}\n" http://127.0.0.1:18082/healthz
+200
+$ curl -sS -o /dev/null -w '%{http_code}\n' -X POST -H 'content-type: application/json' -d '{"advance_ms":1000}' http://127.0.0.1:18082/v1/test/clock
+204

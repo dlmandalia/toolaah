@@ -1,0 +1,193 @@
+== build toolaah-core:test
+DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+            Install the buildx component to build images with BuildKit:
+            https://docs.docker.com/go/buildx/
+
+Sending build context to Docker daemon  76.77MB
+Step 1/14 : FROM rust:1.100.0-trixie@sha256:e84068000361bf3d4a5ba2b7647f62893528b1eb9f847d7a23b493f5ce8ea254 AS build
+ ---> e84068000361
+Step 2/14 : RUN apt-get update  && apt-get install -y --no-install-recommends musl-tools=1.2.5-3.1~deb13u1  && rm -rf /var/lib/apt/lists/*  && rustup target add x86_64-unknown-linux-musl
+ ---> Using cache
+ ---> 217a420cc459
+Step 3/14 : WORKDIR /src
+ ---> Using cache
+ ---> 7b824bc52e6d
+Step 4/14 : COPY Cargo.toml Cargo.lock rust-toolchain.toml ./
+ ---> Using cache
+ ---> 91f1fe77ce9a
+Step 5/14 : COPY .config .config
+ ---> Using cache
+ ---> 8207dbfca425
+Step 6/14 : COPY contracts contracts
+ ---> Using cache
+ ---> c222ff25c807
+Step 7/14 : COPY crates crates
+ ---> Using cache
+ ---> b176c02d50c2
+Step 8/14 : COPY toolaah-ai-adapter toolaah-ai-adapter
+ ---> Using cache
+ ---> 4848d74480b9
+Step 9/14 : COPY tests/e2e tests/e2e
+ ---> Using cache
+ ---> 73a6c81126e1
+Step 10/14 : RUN cargo build --release --locked -p toolaah-core-bin --features test-clock --target x86_64-unknown-linux-musl
+ ---> Using cache
+ ---> ea3bf3564624
+Step 11/14 : FROM rust:1.100.0-trixie@sha256:e84068000361bf3d4a5ba2b7647f62893528b1eb9f847d7a23b493f5ce8ea254
+ ---> e84068000361
+Step 12/14 : COPY --from=build /src/target/x86_64-unknown-linux-musl/release/toolaah-core-bin /usr/local/bin/toolaah-core-bin
+ ---> Using cache
+ ---> eaebe58a7ace
+Step 13/14 : USER 65532:65532
+ ---> Using cache
+ ---> b1c09bb4a9a7
+Step 14/14 : ENTRYPOINT ["/usr/local/bin/toolaah-core-bin"]
+ ---> Using cache
+ ---> ed32101ebd51
+Successfully built ed32101ebd51
+Successfully tagged toolaah-core:test
+== build toolaah-wa-bridge:test
+DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+            Install the buildx component to build images with BuildKit:
+            https://docs.docker.com/go/buildx/
+
+Sending build context to Docker daemon  76.77MB
+Step 1/15 : FROM node:26.13.1-trixie-slim@sha256:abe7e5a82b61a8ef67b315b85497c9e65173387ccf2f4a029248184b8e020be5 AS build
+ ---> abe7e5a82b61
+Step 2/15 : WORKDIR /src
+ ---> Using cache
+ ---> 6d624f359b8d
+Step 3/15 : COPY toolaah-wa-bridge/package.json toolaah-wa-bridge/package-lock.json ./
+ ---> 642e04a32dba
+Step 4/15 : RUN npm ci
+ ---> Running in 1743211e476f
+
+added 3 packages, and audited 4 packages in 5s
+
+found 0 vulnerabilities
+[91mnpm notice
+npm notice New major version of npm available! 11.20.0 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+[0m ---> Removed intermediate container 1743211e476f
+ ---> 658ce612b5a6
+Step 5/15 : COPY toolaah-wa-bridge/ ./
+ ---> 8dc562c18f48
+Step 6/15 : RUN npm run build && npm prune --omit=dev
+ ---> Running in f2e922a1a318
+
+> toolaah-wa-bridge@0.1.0 build
+> tsc -p tsconfig.json
+
+
+removed 3 packages, and audited 1 package in 1s
+
+found 0 vulnerabilities
+ ---> Removed intermediate container f2e922a1a318
+ ---> 4ee1d38d68b3
+Step 7/15 : FROM node:26.13.1-trixie-slim@sha256:abe7e5a82b61a8ef67b315b85497c9e65173387ccf2f4a029248184b8e020be5
+ ---> abe7e5a82b61
+Step 8/15 : RUN install -d -o node -g node /var/lib/toolaah/waqueue
+ ---> Using cache
+ ---> 881df0c792ce
+Step 9/15 : WORKDIR /app
+ ---> Using cache
+ ---> bab7053d5558
+Step 10/15 : COPY --from=build --chown=node:node /src/package.json ./
+ ---> 3a7bb9f8b1bc
+Step 11/15 : COPY --from=build --chown=node:node /src/node_modules node_modules
+ ---> c241c53d2b84
+Step 12/15 : COPY --from=build --chown=node:node /src/dist dist
+ ---> d2730bc45ee4
+Step 13/15 : USER node
+ ---> Running in 618b0f2f5513
+ ---> Removed intermediate container 618b0f2f5513
+ ---> 8dad59158aed
+Step 14/15 : ENTRYPOINT ["node", "/app/dist/main.js"]
+ ---> Running in a065e5e7be3e
+ ---> Removed intermediate container a065e5e7be3e
+ ---> f98cf78f51d6
+Step 15/15 : CMD ["--role", "test"]
+ ---> Running in cb2f67da9777
+ ---> Removed intermediate container cb2f67da9777
+ ---> e32f0419bba8
+Successfully built e32f0419bba8
+Successfully tagged toolaah-wa-bridge:test
+== build toolaah-ai-adapter:test
+DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+            Install the buildx component to build images with BuildKit:
+            https://docs.docker.com/go/buildx/
+
+Sending build context to Docker daemon  76.77MB
+Step 1/14 : FROM rust:1.100.0-trixie@sha256:e84068000361bf3d4a5ba2b7647f62893528b1eb9f847d7a23b493f5ce8ea254 AS build
+ ---> e84068000361
+Step 2/14 : WORKDIR /src
+ ---> Using cache
+ ---> e38f34d3c67e
+Step 3/14 : COPY Cargo.toml Cargo.lock rust-toolchain.toml ./
+ ---> Using cache
+ ---> 27afcc6e4794
+Step 4/14 : COPY .config .config
+ ---> Using cache
+ ---> cb570a6c20d5
+Step 5/14 : COPY contracts contracts
+ ---> Using cache
+ ---> af98709d0170
+Step 6/14 : COPY crates crates
+ ---> Using cache
+ ---> 3cd5ccc3d501
+Step 7/14 : COPY toolaah-ai-adapter toolaah-ai-adapter
+ ---> Using cache
+ ---> c59efc24f0ff
+Step 8/14 : COPY tests/e2e tests/e2e
+ ---> Using cache
+ ---> 5633dda07381
+Step 9/14 : RUN cargo build --release --locked -p toolaah-ai-adapter
+ ---> Using cache
+ ---> ffa01f346db6
+Step 10/14 : FROM node:26.13.1-trixie-slim@sha256:abe7e5a82b61a8ef67b315b85497c9e65173387ccf2f4a029248184b8e020be5
+ ---> abe7e5a82b61
+Step 11/14 : RUN npm install -g --omit=dev @openai/codex@0.172.0 @anthropic-ai/claude-code@2.1.332  && npm cache clean --force
+ ---> Using cache
+ ---> cf92dae956ca
+Step 12/14 : COPY --from=build /src/target/release/toolaah-ai-adapter /usr/local/bin/toolaah-ai-adapter
+ ---> Using cache
+ ---> 84604a9bcee4
+Step 13/14 : USER node
+ ---> Using cache
+ ---> bc0234932470
+Step 14/14 : ENTRYPOINT ["/usr/local/bin/toolaah-ai-adapter"]
+ ---> Using cache
+ ---> 2e47a1fe72cf
+Successfully built 2e47a1fe72cf
+Successfully tagged toolaah-ai-adapter:test
+== build toolaah-gowa-stub:test
+DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+            Install the buildx component to build images with BuildKit:
+            https://docs.docker.com/go/buildx/
+
+Sending build context to Docker daemon  76.78MB
+Step 1/7 : FROM node:26.13.1-trixie-slim@sha256:abe7e5a82b61a8ef67b315b85497c9e65173387ccf2f4a029248184b8e020be5
+ ---> abe7e5a82b61
+Step 2/7 : WORKDIR /app
+ ---> Using cache
+ ---> b90a702d3088
+Step 3/7 : COPY toolaah-gowa-stub/package.json ./
+ ---> Using cache
+ ---> caad1b97ba67
+Step 4/7 : COPY toolaah-gowa-stub/src ./src
+ ---> Using cache
+ ---> fc87b93ba210
+Step 5/7 : COPY toolaah-gowa-stub/fixtures ./fixtures
+ ---> Using cache
+ ---> 9ed42e22a674
+Step 6/7 : USER node
+ ---> Using cache
+ ---> d1195c1feb09
+Step 7/7 : ENTRYPOINT ["node", "/app/src/cli.js"]
+ ---> Using cache
+ ---> bc18d38783cd
+Successfully built bc18d38783cd
+Successfully tagged toolaah-gowa-stub:test
+build exit=0

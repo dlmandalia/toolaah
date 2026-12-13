@@ -1,0 +1,60 @@
+run: linux
+date: 2026-12-13T08:14:22Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+node: v22.23.5, npm 10.9.9
+checkout: 9b1df87c (factory/366-cr-126-d-606)
+
+$ rm -rf dist
+
+$ npm ci --prefer-offline
+exit: 0
+added 3 packages, and audited 4 packages in 936ms
+found 0 vulnerabilities
+
+$ npm test -- --test-reporter=tap
+exit: 0
+ok 36 - main --role test: listening line, /healthz 200, clock set and advance 204
+ok 37 - main --role test with a missing queue dir: /healthz 503 queue_not_writable
+ok 38 - main --role primary: exits 2 with a toolaah-wa-bridge: stderr line and no listener
+ok 39 - main no --role: exits 2 with a toolaah-wa-bridge: stderr line and no listener
+ok 40 - main exits 0 on SIGTERM after a successful start
+ok 41 - build:prod output has no dist/fake, no /v1/test/clock, no startTestListener and no fake/ import
+# tests 192
+# suites 9
+# pass 192
+# fail 0
+# cancelled 0
+# skipped 0
+
+$ test ! -e dist   (npm test leaves no dist/ behind)
+absent
+
+$ npm run build
+exit: 0
+
+$ test -f dist/main.js
+present
+
+$ node dist/main.js --role test --host 127.0.0.1 --port 0 --queue-dir <tmp>; curl /healthz and POST /v1/test/clock
+toolaah-wa-bridge test listener on 127.0.0.1:46071
+healthz: 200
+clock advance_ms: 204
+
+$ node dist/main.js --role primary; echo $?
+toolaah-wa-bridge: test listener starts only for role "test", not "primary"
+exit: 2; stdout lines: 0
+
+$ node dist/main.js ; echo $?
+toolaah-wa-bridge: --role is required
+exit: 2; stdout lines: 0
+
+$ npm run build:prod
+exit: 0
+
+$ test ! -e dist/main.js && test ! -e dist/fake
+absent
+
+$ grep -nE "outbox_send|core_client|webhook_queue|live/|process.env|ts-expect-error" src/main.ts   (expect nothing)
+(no match)
+
+result: PASS

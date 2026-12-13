@@ -7,7 +7,7 @@
     "test": "tsc --noEmit && node --test",
     "lint": "tsc --noEmit",
     "build": "tsc -p tsconfig.json",
-    "build:prod": "tsc -p tsconfig.json && node -e \"require('fs').rmSync('dist/fake', { recursive: true, force: true })\""
+    "build:prod": "tsc -p tsconfig.json && node -e \"require('fs').rmSync('dist/fake', { recursive: true, force: true }); require('fs').rmSync('dist/main.js', { force: true })\""
   },
   "devDependencies": {
     "typescript": "^5.9.3",

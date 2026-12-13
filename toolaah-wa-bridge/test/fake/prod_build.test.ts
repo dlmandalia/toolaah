@@ -27,6 +27,8 @@ test('build:prod output has no dist/fake, no /v1/test/clock, no startTestListene
   });
   assert.equal(r.status, 0, `npm run build:prod failed:\n${r.stdout}\n${r.stderr}`);
   assert.equal(existsSync(join(DIST, 'fake')), false);
+  // CR-126: the test-image entry point starts the listener, so prod output drops it too.
+  assert.equal(existsSync(join(DIST, 'main.js')), false, 'build:prod left dist/main.js');
   const out = files(DIST);
   assert.ok(out.some((f) => f.endsWith('.js')), 'build:prod emitted JavaScript');
   for (const f of out) {
