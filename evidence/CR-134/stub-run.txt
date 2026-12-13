@@ -1,0 +1,325 @@
+== Stub 1: WaParser::parse body is Err(ParseErr::Unknown) (stub not committed) ==
+$ cargo test -p toolaah-wa-parse --test wa_parser
+    Blocking waiting for file lock on package cache
+   Compiling toolaah-wa-parse v0.1.0 (/home/dipen/toolaah-wt/375-cr-134-d-614/crates/toolaah-wa-parse)
+warning: unused imports: `Group` and `self`
+  --> /home/dipen/toolaah-wt/375-cr-134-d-614/crates/toolaah-wa-parse/src/wa_parser/mod.rs:42:21
+   |
+42 | use crate::groups::{self, Group, GroupConfig};
+   |                     ^^^^  ^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: constant `MAX_TEXT` is never used
+  --> /home/dipen/toolaah-wt/375-cr-134-d-614/crates/toolaah-wa-parse/src/wa_parser/mod.rs:46:7
+   |
+46 | const MAX_TEXT: usize = 4096;
+   |       ^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: constant `TRADE` is never used
+  --> /home/dipen/toolaah-wt/375-cr-134-d-614/crates/toolaah-wa-parse/src/wa_parser/mod.rs:48:7
+   |
+48 | const TRADE: &str = "trade";
+   |       ^^^^^
+
+warning: constant `FIX` is never used
+  --> /home/dipen/toolaah-wt/375-cr-134-d-614/crates/toolaah-wa-parse/src/wa_parser/mod.rs:50:7
+   |
+50 | const FIX: &str = "fix";
+   |       ^^^
+
+warning: constant `CANCEL` is never used
+  --> /home/dipen/toolaah-wt/375-cr-134-d-614/crates/toolaah-wa-parse/src/wa_parser/mod.rs:52:7
+   |
+52 | const CANCEL: &str = "cancel";
+   |       ^^^^^^
+
+warning: type alias `Reader` is never used
+  --> /home/dipen/toolaah-wt/375-cr-134-d-614/crates/toolaah-wa-parse/src/wa_parser/mod.rs:55:6
+   |
+55 | type Reader = fn(&str, &ParseCtx) -> Result<Intent, ParseErr>;
+   |      ^^^^^^
+
+warning: type alias `Route` is never used
+  --> /home/dipen/toolaah-wt/375-cr-134-d-614/crates/toolaah-wa-parse/src/wa_parser/mod.rs:57:6
+   |
+57 | type Route = fn(&Result<Intent, ParseErr>) -> Option<CommandKind>;
+   |      ^^^^^
+
+warning: constant `READERS` is never used
+  --> /home/dipen/toolaah-wt/375-cr-134-d-614/crates/toolaah-wa-parse/src/wa_parser/mod.rs:60:7
+   |
+60 | const READERS: [(Reader, Route); 5] = [
+   |       ^^^^^^^
+
+warning: function `booking_kind` is never used
+  --> /home/dipen/toolaah-wt/375-cr-134-d-614/crates/toolaah-wa-parse/src/wa_parser/mod.rs:93:4
+   |
+93 | fn booking_kind(out: &Result<Intent, ParseErr>) -> Option<CommandKind> {
+   |    ^^^^^^^^^^^^
+
+warning: function `unpriced_trade` is never used
+   --> /home/dipen/toolaah-wt/375-cr-134-d-614/crates/toolaah-wa-parse/src/wa_parser/mod.rs:105:4
+    |
+105 | fn unpriced_trade(out: &Result<Intent, ParseErr>) -> bool {
+    |    ^^^^^^^^^^^^^^
+
+warning: `toolaah-wa-parse` (lib) generated 10 warnings (run `cargo fix --lib -p toolaah-wa-parse` to apply 1 suggestion)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.22s
+     Running tests/wa_parser/main.rs (/home/dipen/.cargo-target/808/debug/build/toolaah-wa-parse/6108f545ed990f1c/out/wa_parser-6108f545ed990f1c)
+
+running 11 tests
+test wa_parser_is_an_arc_dyn_wa_parse ... FAILED
+test wa_parser_no_reader_is_unknown ... ok
+test wa_parser_number_kind_before_booking ... FAILED
+test wa_parser_one_message_per_reader_in_bullion ... FAILED
+test wa_parser_over_4096_bytes_is_unknown ... FAILED
+test wa_parser_total_more_qty_cut_before_booking ... FAILED
+test wa_parser_routes_buy_and_outright_trades_in_bullion ... FAILED
+test wa_parser_unknown_or_empty_chat_is_unknown ... ok
+test wa_parser_unpriced_trade_in_delivery_is_unknown ... FAILED
+test wa_parser_wrong_group_each_direction ... FAILED
+test wa_parser_proptest_no_panic ... ok
+
+failures:
+
+---- wa_parser_is_an_arc_dyn_wa_parse stdout ----
+
+thread 'wa_parser_is_an_arc_dyn_wa_parse' (3614709) panicked at crates/toolaah-wa-parse/tests/wa_parser/main.rs:279:5:
+assertion `left == right` failed
+  left: Err(Unknown)
+ right: Err(Ambiguous("mcx", "net"))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- wa_parser_number_kind_before_booking stdout ----
+
+thread 'wa_parser_number_kind_before_booking' (3614711) panicked at crates/toolaah-wa-parse/tests/wa_parser/main.rs:129:5:
+assertion `left == right` failed
+  left: Err(Unknown)
+ right: Err(Ambiguous("mcx", "net"))
+
+---- wa_parser_one_message_per_reader_in_bullion stdout ----
+
+thread 'wa_parser_one_message_per_reader_in_bullion' (3614712) panicked at crates/toolaah-wa-parse/tests/wa_parser/main.rs:54:9:
+"1 peti -400 Usha Jwels" gave Err(Unknown)
+
+---- wa_parser_over_4096_bytes_is_unknown stdout ----
+
+thread 'wa_parser_over_4096_bytes_is_unknown' (3614713) panicked at crates/toolaah-wa-parse/tests/wa_parser/main.rs:251:5:
+assertion `left == right` failed
+  left: Err(Unknown)
+ right: Ok(Some("top_up"))
+
+---- wa_parser_total_more_qty_cut_before_booking stdout ----
+
+thread 'wa_parser_total_more_qty_cut_before_booking' (3614716) panicked at crates/toolaah-wa-parse/tests/wa_parser/main.rs:151:9:
+assertion `left == right` failed: "Total 10 peti"
+  left: Err(Unknown)
+ right: Ok(Some("top_up"))
+
+---- wa_parser_routes_buy_and_outright_trades_in_bullion stdout ----
+
+thread 'wa_parser_routes_buy_and_outright_trades_in_bullion' (3614715) panicked at crates/toolaah-wa-parse/tests/wa_parser/main.rs:114:9:
+assertion `left == right` failed: "5 peti buy -600 from JJPL WEDNESDAY delivery"
+  left: Err(Unknown)
+ right: Ok(Intent { kind: Some("trade"), side: Some(Buy), party_raw: Some("JJPL"), party_match: None, commodity: None, qty: None, unit: None, peti: Some(5), premium: Some(Money(-60000)), mcx: None, gst_incl_price: None, price_type: None, fix_lines: None, total_mode: None, delivery_hint: Some("WEDNESDAY"), is_limit_order: None, reply_to_msg_id: None, unsure_fields: [] })
+
+---- wa_parser_unpriced_trade_in_delivery_is_unknown stdout ----
+
+thread 'wa_parser_unpriced_trade_in_delivery_is_unknown' (3614718) panicked at crates/toolaah-wa-parse/tests/wa_parser/main.rs:221:5:
+assertion `left == right` failed
+  left: Err(Unknown)
+ right: Ok(Some("trade"))
+
+---- wa_parser_wrong_group_each_direction stdout ----
+
+thread 'wa_parser_wrong_group_each_direction' (3614719) panicked at crates/toolaah-wa-parse/tests/wa_parser/main.rs:178:5:
+assertion `left == right` failed
+  left: Err(Unknown)
+ right: Err(WrongGroup)
+
+
+failures:
+    wa_parser_is_an_arc_dyn_wa_parse
+    wa_parser_number_kind_before_booking
+    wa_parser_one_message_per_reader_in_bullion
+    wa_parser_over_4096_bytes_is_unknown
+    wa_parser_routes_buy_and_outright_trades_in_bullion
+    wa_parser_total_more_qty_cut_before_booking
+    wa_parser_unpriced_trade_in_delivery_is_unknown
+    wa_parser_wrong_group_each_direction
+
+test result: FAILED. 3 passed; 8 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.80s
+
+error: test failed, to rerun pass `-p toolaah-wa-parse --test wa_parser`
+exit: 101
+
+== Stub 2: WaParser::parse body is booking::parse(text, ctx) (stub not committed) ==
+$ cargo test -p toolaah-wa-parse --test wa_parser
+   Compiling toolaah-wa-parse v0.1.0 (/home/dipen/toolaah-wt/375-cr-134-d-614/crates/toolaah-wa-parse)
+warning: unused imports: `Group` and `self`
+  --> /home/dipen/toolaah-wt/375-cr-134-d-614/crates/toolaah-wa-parse/src/wa_parser/mod.rs:42:21
+   |
+42 | use crate::groups::{self, Group, GroupConfig};
+   |                     ^^^^  ^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: constant `MAX_TEXT` is never used
+  --> /home/dipen/toolaah-wt/375-cr-134-d-614/crates/toolaah-wa-parse/src/wa_parser/mod.rs:46:7
+   |
+46 | const MAX_TEXT: usize = 4096;
+   |       ^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: constant `TRADE` is never used
+  --> /home/dipen/toolaah-wt/375-cr-134-d-614/crates/toolaah-wa-parse/src/wa_parser/mod.rs:48:7
+   |
+48 | const TRADE: &str = "trade";
+   |       ^^^^^
+
+warning: constant `FIX` is never used
+  --> /home/dipen/toolaah-wt/375-cr-134-d-614/crates/toolaah-wa-parse/src/wa_parser/mod.rs:50:7
+   |
+50 | const FIX: &str = "fix";
+   |       ^^^
+
+warning: constant `CANCEL` is never used
+  --> /home/dipen/toolaah-wt/375-cr-134-d-614/crates/toolaah-wa-parse/src/wa_parser/mod.rs:52:7
+   |
+52 | const CANCEL: &str = "cancel";
+   |       ^^^^^^
+
+warning: type alias `Reader` is never used
+  --> /home/dipen/toolaah-wt/375-cr-134-d-614/crates/toolaah-wa-parse/src/wa_parser/mod.rs:55:6
+   |
+55 | type Reader = fn(&str, &ParseCtx) -> Result<Intent, ParseErr>;
+   |      ^^^^^^
+
+warning: type alias `Route` is never used
+  --> /home/dipen/toolaah-wt/375-cr-134-d-614/crates/toolaah-wa-parse/src/wa_parser/mod.rs:57:6
+   |
+57 | type Route = fn(&Result<Intent, ParseErr>) -> Option<CommandKind>;
+   |      ^^^^^
+
+warning: constant `READERS` is never used
+  --> /home/dipen/toolaah-wt/375-cr-134-d-614/crates/toolaah-wa-parse/src/wa_parser/mod.rs:60:7
+   |
+60 | const READERS: [(Reader, Route); 5] = [
+   |       ^^^^^^^
+
+warning: function `booking_kind` is never used
+  --> /home/dipen/toolaah-wt/375-cr-134-d-614/crates/toolaah-wa-parse/src/wa_parser/mod.rs:93:4
+   |
+93 | fn booking_kind(out: &Result<Intent, ParseErr>) -> Option<CommandKind> {
+   |    ^^^^^^^^^^^^
+
+warning: function `unpriced_trade` is never used
+   --> /home/dipen/toolaah-wt/375-cr-134-d-614/crates/toolaah-wa-parse/src/wa_parser/mod.rs:105:4
+    |
+105 | fn unpriced_trade(out: &Result<Intent, ParseErr>) -> bool {
+    |    ^^^^^^^^^^^^^^
+
+warning: `toolaah-wa-parse` (lib) generated 10 warnings (run `cargo fix --lib -p toolaah-wa-parse` to apply 1 suggestion)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 21.91s
+     Running tests/wa_parser/main.rs (/home/dipen/.cargo-target/808/debug/build/toolaah-wa-parse/6108f545ed990f1c/out/wa_parser-6108f545ed990f1c)
+
+running 11 tests
+test wa_parser_no_reader_is_unknown ... ok
+test wa_parser_is_an_arc_dyn_wa_parse ... FAILED
+test wa_parser_number_kind_before_booking ... FAILED
+test wa_parser_routes_buy_and_outright_trades_in_bullion ... FAILED
+test wa_parser_over_4096_bytes_is_unknown ... FAILED
+test wa_parser_total_more_qty_cut_before_booking ... FAILED
+test wa_parser_unknown_or_empty_chat_is_unknown ... FAILED
+test wa_parser_unpriced_trade_in_delivery_is_unknown ... FAILED
+test wa_parser_wrong_group_each_direction ... FAILED
+test wa_parser_one_message_per_reader_in_bullion ... FAILED
+test wa_parser_proptest_no_panic ... ok
+
+failures:
+
+---- wa_parser_is_an_arc_dyn_wa_parse stdout ----
+
+thread 'wa_parser_is_an_arc_dyn_wa_parse' (3615626) panicked at crates/toolaah-wa-parse/tests/wa_parser/main.rs:279:5:
+assertion `left == right` failed
+  left: Err(Unknown)
+ right: Err(Ambiguous("mcx", "net"))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- wa_parser_number_kind_before_booking stdout ----
+
+thread 'wa_parser_number_kind_before_booking' (3615628) panicked at crates/toolaah-wa-parse/tests/wa_parser/main.rs:129:5:
+assertion `left == right` failed
+  left: Ok(Intent { kind: Some("trade"), side: Some(Buy), party_raw: Some("JJPL"), party_match: None, commodity: None, qty: None, unit: None, peti: Some(1), premium: Some(Money(15016900)), mcx: None, gst_incl_price: None, price_type: None, fix_lines: None, total_mode: None, delivery_hint: None, is_limit_order: None, reply_to_msg_id: None, unsure_fields: [] })
+ right: Err(Ambiguous("mcx", "net"))
+
+---- wa_parser_routes_buy_and_outright_trades_in_bullion stdout ----
+
+thread 'wa_parser_routes_buy_and_outright_trades_in_bullion' (3615632) panicked at crates/toolaah-wa-parse/tests/wa_parser/main.rs:119:9:
+assertion `left == right` failed: "5 peti buy -600 from JJPL WEDNESDAY delivery"
+  left: Ok(Intent { kind: Some("trade"), side: Some(Buy), party_raw: Some("JJPL"), party_match: None, commodity: None, qty: None, unit: None, peti: Some(5), premium: Some(Money(-60000)), mcx: None, gst_incl_price: None, price_type: None, fix_lines: None, total_mode: None, delivery_hint: Some("WEDNESDAY"), is_limit_order: None, reply_to_msg_id: None, unsure_fields: [] })
+ right: Err(WrongGroup)
+
+---- wa_parser_over_4096_bytes_is_unknown stdout ----
+
+thread 'wa_parser_over_4096_bytes_is_unknown' (3615630) panicked at crates/toolaah-wa-parse/tests/wa_parser/main.rs:251:5:
+assertion `left == right` failed
+  left: Err(Unknown)
+ right: Ok(Some("top_up"))
+
+---- wa_parser_total_more_qty_cut_before_booking stdout ----
+
+thread 'wa_parser_total_more_qty_cut_before_booking' (3615633) panicked at crates/toolaah-wa-parse/tests/wa_parser/main.rs:151:9:
+assertion `left == right` failed: "Total 10 peti"
+  left: Ok(Some("trade"))
+ right: Ok(Some("top_up"))
+
+---- wa_parser_unknown_or_empty_chat_is_unknown stdout ----
+
+thread 'wa_parser_unknown_or_empty_chat_is_unknown' (3615634) panicked at crates/toolaah-wa-parse/tests/wa_parser/main.rs:229:13:
+assertion `left == right` failed: "120363000000000003@g.us" "1 peti -400 Usha Jwels"
+  left: Ok(Intent { kind: Some("trade"), side: Some(Sell), party_raw: Some("Usha Jwels"), party_match: None, commodity: None, qty: None, unit: None, peti: Some(1), premium: Some(Money(-40000)), mcx: None, gst_incl_price: None, price_type: None, fix_lines: None, total_mode: None, delivery_hint: None, is_limit_order: None, reply_to_msg_id: None, unsure_fields: [] })
+ right: Err(Unknown)
+
+---- wa_parser_unpriced_trade_in_delivery_is_unknown stdout ----
+
+thread 'wa_parser_unpriced_trade_in_delivery_is_unknown' (3615635) panicked at crates/toolaah-wa-parse/tests/wa_parser/main.rs:219:5:
+assertion `left == right` failed
+  left: Ok(Intent { kind: Some("trade"), side: Some(Sell), party_raw: Some("Usha Jwels"), party_match: None, commodity: None, qty: None, unit: None, peti: Some(2), premium: None, mcx: None, gst_incl_price: None, price_type: None, fix_lines: None, total_mode: None, delivery_hint: Some("today"), is_limit_order: None, reply_to_msg_id: None, unsure_fields: [] })
+ right: Err(Unknown)
+
+---- wa_parser_wrong_group_each_direction stdout ----
+
+thread 'wa_parser_wrong_group_each_direction' (3615636) panicked at crates/toolaah-wa-parse/tests/wa_parser/main.rs:178:5:
+assertion `left == right` failed
+  left: Ok(Intent { kind: Some("trade"), side: Some(Sell), party_raw: Some("Usha Jwels"), party_match: None, commodity: None, qty: None, unit: None, peti: Some(1), premium: Some(Money(-40000)), mcx: None, gst_incl_price: None, price_type: None, fix_lines: None, total_mode: None, delivery_hint: None, is_limit_order: None, reply_to_msg_id: None, unsure_fields: [] })
+ right: Err(WrongGroup)
+
+---- wa_parser_one_message_per_reader_in_bullion stdout ----
+
+thread 'wa_parser_one_message_per_reader_in_bullion' (3615629) panicked at crates/toolaah-wa-parse/tests/wa_parser/main.rs:71:5:
+assertion `left == right` failed
+  left: Err(Unknown)
+ right: Ok(Intent { kind: Some("top_up"), side: None, party_raw: None, party_match: None, commodity: None, qty: None, unit: None, peti: Some(10), premium: None, mcx: None, gst_incl_price: None, price_type: None, fix_lines: None, total_mode: Some("total"), delivery_hint: None, is_limit_order: None, reply_to_msg_id: None, unsure_fields: [] })
+
+
+failures:
+    wa_parser_is_an_arc_dyn_wa_parse
+    wa_parser_number_kind_before_booking
+    wa_parser_one_message_per_reader_in_bullion
+    wa_parser_over_4096_bytes_is_unknown
+    wa_parser_routes_buy_and_outright_trades_in_bullion
+    wa_parser_total_more_qty_cut_before_booking
+    wa_parser_unknown_or_empty_chat_is_unknown
+    wa_parser_unpriced_trade_in_delivery_is_unknown
+    wa_parser_wrong_group_each_direction
+
+test result: FAILED. 2 passed; 9 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.84s
+
+error: test failed, to rerun pass `-p toolaah-wa-parse --test wa_parser`
+exit: 101
+

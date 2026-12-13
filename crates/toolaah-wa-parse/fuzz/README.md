@@ -23,6 +23,5 @@ Harness tests (no fuzzer engine): `cargo +nightly test` from this folder.
 - Seeds live in `corpus/parse/` and their names start with `seed-`. Other files there are
   fuzzer output and are git-ignored. The input layout is in the `src/lib.rs` module doc.
 - The reader list lives in `src/readers.rs`, the only file that names reader functions.
-- When the integrator adds `impl WaParse`, add one `TEXT_READERS` line in `src/readers.rs`,
-  such as `("wa_parse", |text, ctx| Impl.parse(text, ctx))`. `check_port` already accepts
-  any `P: WaParse + ?Sized`.
+- The `impl WaParse` (`wa_parser::WaParser`, seed corpus jids) has its `TEXT_READERS` entry
+  in `src/readers.rs`.
