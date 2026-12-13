@@ -1,0 +1,28 @@
+2026-12-13T11:41:18Z
+958fb72a
+$ cargo test -p toolaah-core-bin --test ledger_pg -- --nocapture
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 6.79s
+     Running tests/ledger_pg.rs (/home/dipen/.cargo-target/800/debug/build/toolaah-core-bin/c026d5f23a18cae4/out/ledger_pg-c026d5f23a18cae4)
+
+running 7 tests
+test append_then_head ... ok
+test invalid_json_is_validation_with_no_write ... ok
+test prod_deps_builds_and_setting_set_appends ... ok
+test reverse_and_verify ... ok
+test reverse_missing_is_not_found ... ok
+test rollback_leaves_no_trace ... ok
+test verify_detects_tamper ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.84s
+
+$ cargo test -p toolaah-core-bin --test app_deps -- --nocapture
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.32s
+     Running tests/app_deps.rs (/home/dipen/.cargo-target/800/debug/build/toolaah-core-bin/a26144b6ac48f1ab/out/app_deps-a26144b6ac48f1ab)
+
+running 3 tests
+test start_without_deps_or_pgdb_exits_4_naming_pgdb ... ok
+test settings_load_latest_and_set_adds_a_version_row ... ok
+test outbox_enqueues_a_row_in_a_pg_tx ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 16.38s
+
