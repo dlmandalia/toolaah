@@ -1,5 +1,6 @@
 //! AT-NFR-2-a: the 65th concurrent request is shed at once with 503 BUSY, health still answers, and
-//! the route-class deadline fires 504 DEADLINE only when the clock reaches it (3 s read, 1.5 s save).
+//! the route-class deadline fires 504 DEADLINE only when the clock reaches it (5 s read, 1.5 s save;
+//! 04-lld/02-w2-wiring.md §1).
 
 use std::time::Duration;
 
@@ -57,7 +58,7 @@ async fn edge_read_at_nfr_2_a() {
         assert_eq!(status, StatusCode::OK);
     }
 
-    // Part 2: read deadline 3 s on the fake clock.
+    // Part 2: read deadline 5 s on the fake clock.
     let gate = Gate::closed();
     let read = GatedRead {
         gate: gate.clone(),
@@ -66,7 +67,7 @@ async fn edge_read_at_nfr_2_a() {
     let (router, clock) = app(read, MockSettings::new(), MockDb::new());
     let call = tokio::spawn(async move { send(&router, get("/v1/status")).await });
     gate.wait_entered(1).await;
-    expire(&clock, &call, Duration::from_millis(3000)).await;
+    expire(&clock, &call, Duration::from_millis(5000)).await;
     let (status, headers, body) = call.await.expect("task");
     assert_problem(status, &headers, &body, 504, "DEADLINE");
     assert_eq!(body["code_num"], 3003);

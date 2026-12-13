@@ -1,6 +1,8 @@
 //! M25 edge (U1.64): `AppState`, problem+json mapping and the edge stack
 //! `LoadShed -> ConcurrencyLimit(64) -> deadline(route class)` with a 512 KB body cap
-//! (04-lld/00-contracts-api.md §1, 04-lld/01-budgets-edge.md row M25).
+//! (04-lld/00-contracts-api.md §1, 04-lld/01-budgets-edge.md row M25). CR-140: the route classes
+//! are `read` 5 s, `save` 1.5 s, `wa_in` 1 s, `poll` 30 s and `sse` none (04-lld/02-w2-wiring.md
+//! §1), picked by method and full `/v1/...` path (see [`DeadlineLayer`]).
 //!
 //! CR-045: `AppState` keeps `read`, `settings`, `db` and `clock` required and adds one optional
 //! slot per port the resource routers call, named as core-bin's `Ports`, plus the api-local seams
@@ -41,7 +43,7 @@ use tower::ServiceBuilder;
 use tower::limit::ConcurrencyLimitLayer;
 use tower::load_shed::LoadShedLayer;
 
-pub use deadline::{DeadlineLayer, READ_DEADLINE, SAVE_DEADLINE};
+pub use deadline::{DeadlineLayer, POLL_DEADLINE, READ_DEADLINE, SAVE_DEADLINE, WA_IN_DEADLINE};
 pub use problem::Problem;
 pub use source::{SourceAuth, forbidden, with_source_auth};
 
