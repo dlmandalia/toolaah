@@ -1,0 +1,8 @@
+NAME                                      IMAGE                     COMMAND                  SERVICE                    CREATED          STATUS                      PORTS
+toolaah-test-toolaah-ai-adapter-1         toolaah-ai-adapter:test   "/usr/local/bin/tool…"   toolaah-ai-adapter         20 seconds ago   Up 19 seconds (healthy)     127.0.0.1:18081->8080/tcp
+toolaah-test-toolaah-core-1               toolaah-core:test         "/usr/local/bin/core…"   toolaah-core               20 seconds ago   Created                     
+toolaah-test-toolaah-db-seed-1            postgres:16               "/usr/local/bin/db-s…"   toolaah-db-seed            20 seconds ago   Exited (3) 7 seconds ago    
+toolaah-test-toolaah-gowa-stub-1          toolaah-gowa-stub:test    "node /app/src/cli.j…"   toolaah-gowa-stub          20 seconds ago   Up 19 seconds (healthy)     127.0.0.1:18083->8080/tcp
+toolaah-test-toolaah-postgres-1           postgres:16               "/usr/local/bin/pg-p…"   toolaah-postgres           20 seconds ago   Up 19 seconds (healthy)     127.0.0.1:55432->5432/tcp
+toolaah-test-toolaah-postgres-standby-1   postgres:16               "/usr/local/bin/pg-s…"   toolaah-postgres-standby   20 seconds ago   Up 13 seconds (healthy)     5432/tcp
+toolaah-test-toolaah-wa-bridge-1          toolaah-wa-bridge:test    "node /app/dist/main…"   toolaah-wa-bridge          20 seconds ago   Exited (1) 19 seconds ago   

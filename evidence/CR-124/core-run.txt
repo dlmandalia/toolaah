@@ -1,0 +1,9 @@
+## C. 2026-12-13T06:15:40Z docker compose -f compose.test.yml --profile full up -d --no-deps toolaah-core (DB migrated through 0013 only; seed step failed)
+ Container toolaah-test-toolaah-core-1  Starting
+ Container toolaah-test-toolaah-core-1  Started
+state: exited exit=4
+## docker compose logs toolaah-core
+toolaah-core-1  | toolaah-core-bin: Deps needs settings (M04), outbox (M21) and ledger (M02) impls; none is wired on this base
+## health
+curl: (7) Failed to connect to 127.0.0.1 port 18080 after 0 ms: Couldn't connect to server
+ 000

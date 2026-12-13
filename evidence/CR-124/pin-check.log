@@ -1,0 +1,13 @@
+$ bash deploy/images/pin-check.sh deploy/images/test/*.Dockerfile
+deploy/images/test/toolaah-ai-adapter.Dockerfile
+deploy/images/test/toolaah-core.Dockerfile
+deploy/images/test/toolaah-gowa-stub.Dockerfile
+deploy/images/test/toolaah-wa-bridge.Dockerfile
+exit=0
+
+$ bash deploy/images/test/test.sh
+PASS CR-124-a_pin_check
+PASS CR-124-b_no_env_no_secrets_nonroot
+PASS CR-124-c_core_no_node
+PASS CR-124-d_stack_secrets
+exit=0
