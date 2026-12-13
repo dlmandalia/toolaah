@@ -5,6 +5,7 @@
 //! any connect at wire time would show as an open pool connection.
 //! CR-108: `Idem` (`PgClaimStore`) and `TradeService` are set too; CR-115: the api seams
 //! `trade_reader` and `trade_events`. `VaultDelivery` stays unset (evidence/U2.00q/remaining.md).
+//! CR-139: `Units` (the `Deps.units` snapshot) and `Ingest` (`PassIngest`) are set too.
 //! No test database is needed.
 
 mod common;
@@ -77,10 +78,7 @@ async fn pg_slots_set_with_no_io() {
         state.trade_reader.is_some() && state.trade_events.is_some(),
         "trade_reader / trade_events: the api seams over PgTrade (CR-115)"
     );
-    assert!(
-        p.units.is_none(),
-        "Units: the snapshot goes only to AllocService and DeliveryService"
-    );
+    assert!(p.units.is_some(), "Units: the Deps.units snapshot (CR-139)");
     assert!(p.asks.is_none(), "Asks: U2.07 owns the slot");
     assert_eq!(pg.writes().size(), 0, "no writes connection at wire time");
     assert_eq!(pg.reads().size(), 0, "no reads connection at wire time");
