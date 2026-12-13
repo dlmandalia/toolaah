@@ -5,7 +5,10 @@
 mod fake;
 
 use async_trait::async_trait;
-use fake::{Call, FakeStore, INJECTED, Op, block_on, new_event, stub_tx, test_hash};
+use fake::{
+    Call, FakeStore, HASH_FAILED, INJECTED, Op, block_on, failing_hash, new_event, stub_tx,
+    test_hash,
+};
 use toolaah_ledger::reverse::{
     GENESIS_HASH, Head, VERIFY_BATCH, reverse, verify_chain, verify_chain_batched,
 };
@@ -57,7 +60,10 @@ fn reverse_at_fr_67_a_undo_adds_reversing_event_keeps_original() {
     assert_eq!(added.row.reverses_seq, Some(seq(2)));
     assert_eq!(added.row.prev_hash, before_head.hash);
     assert_eq!(added.row.event, new_event(100));
-    assert_eq!(added.hash, test_hash(&before_head.hash, &added.row));
+    assert_eq!(
+        added.hash,
+        test_hash(&before_head.hash, &added.row).unwrap()
+    );
     assert_eq!(
         store.head_now(),
         Head {
@@ -112,10 +118,7 @@ fn reverse_implements_port_against_mock() {
     assert_eq!(
         adapter.store.calls(),
         vec![
-            Call::Event {
-                seq: 1,
-                in_tx: true
-            },
+            Call::Event { seq: 1 },
             Call::Head { in_tx: true },
             Call::Insert { seq: 3 },
             Call::UpdateHead { seq: 3 },
@@ -141,13 +144,7 @@ fn reverse_errors_typed_zero_writes() {
         assert!(err.detail.contains(&format!("seq {target}")), "{err}");
         assert_eq!(store.inserts(), 0, "target {target}");
         assert_eq!(store.head_updates(), 0, "target {target}");
-        assert_eq!(
-            store.calls(),
-            vec![Call::Event {
-                seq: target,
-                in_tx: true
-            }]
-        );
+        assert_eq!(store.calls(), vec![Call::Event { seq: target }]);
         assert_eq!(store.head_now(), head);
     }
 
@@ -183,6 +180,36 @@ fn reverse_errors_typed_zero_writes() {
         Some(&Call::UpdateHead { seq: 3 }),
         "no store call after the failed head update"
     );
+}
+
+#[test]
+fn reverse_hash_rule_error_returned_no_writes() {
+    let store = FakeStore::with_chain(2);
+    let head = store.head_now();
+    let mut tx = stub_tx();
+    let err = block_on(reverse(
+        &store,
+        failing_hash,
+        &mut tx,
+        seq(1),
+        new_event(100),
+    ))
+    .unwrap_err();
+    assert_eq!(err.code, HASH_FAILED, "{err}");
+    assert_eq!(store.inserts(), 0);
+    assert_eq!(store.head_updates(), 0);
+    assert_eq!(
+        store.calls(),
+        vec![Call::Event { seq: 1 }, Call::Head { in_tx: true }],
+        "no store call after the failed hash"
+    );
+    assert_eq!(store.head_now(), head);
+
+    // verify_chain returns the rule's error too, and writes nothing.
+    let store = FakeStore::with_chain(2);
+    let err = block_on(verify_chain(&store, failing_hash)).unwrap_err();
+    assert_eq!(err.code, HASH_FAILED, "{err}");
+    assert_eq!(store.writes(), 0);
 }
 
 #[test]
