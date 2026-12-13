@@ -1,8 +1,13 @@
 # Test stack (03-hld-test.md §2, ADR-019/014/008).
 # Project: toolaah-test. Profile `db` starts only the Postgres pair.
-# App services use profile `full` (images land with later units) and are
-# not started by `--profile db`. No Compose environment or env_file keys (ADR-014).
-# Dummy secrets live in git-ignored tests/.secrets/ (never commit, never print).
+# Profile `full` starts the pair too, then the toolaah-db-seed step (every
+# contracts/sql/NNNN_*.sql, then tests/site/seed.sql), then the app services.
+# App images are built by deploy/images/test/build.sh; the app services mount
+# tests/site/stack.toml as site.toml. No Compose environment or env_file keys (ADR-014).
+# Dummy secrets live in git-ignored tests/.secrets/, made by tests/stack-secrets.sh
+# (never commit, never print).
+# Full stack: bash tests/stack-secrets.sh; bash deploy/images/test/build.sh;
+#   docker compose -f compose.test.yml --profile full up -d --wait; ... down -v
 #
 # Host-side DB tests (U1.1 etc.):
 #   TOOLAAH_TEST_DB_URL=postgres://toolaah_app@127.0.0.1:55432/toolaah_test
@@ -96,11 +101,31 @@ configs:
         chown -R postgres:postgres "$$DATA"
       fi
       exec gosu postgres postgres -c hot_standby=on -c listen_addresses=*
+  db_seed_entrypoint:
+    content: |
+      #!/bin/bash
+      set -euo pipefail
+      PGPASSWORD=$$(tr -d '\n\r' < /run/secrets/pg_app_password)
+      export PGPASSWORD
+      for f in /seed/sql/[0-9][0-9][0-9][0-9]_*.sql /seed/seed.sql; do
+        echo "db-seed: apply $${f#/seed/}"
+        psql -v ON_ERROR_STOP=1 -q -h toolaah-postgres -p 5432 -U toolaah_app -d toolaah_test -f "$$f"
+      done
+      echo "db-seed: done"
+  core_entrypoint:
+    content: |
+      #!/bin/bash
+      set -euo pipefail
+      install -d -m 0700 -o 65532 -g 65532 /run/secrets
+      for n in pg_app_password pg_mon_password; do
+        install -m 0400 -o 65532 -g 65532 "/run/host-secrets/$$n" "/run/secrets/$$n"
+      done
+      exec setpriv --reuid=65532 --regid=65532 --clear-groups /usr/local/bin/toolaah-core-bin "$$@"
 
 services:
   toolaah-postgres:
     image: postgres:16
-    profiles: ["db"]
+    profiles: ["db", "full"]
     hostname: toolaah-postgres
     ports:
       - "127.0.0.1:55432:5432"
@@ -156,7 +181,7 @@ services:
 
   toolaah-postgres-standby:
     image: postgres:16
-    profiles: ["db"]
+    profiles: ["db", "full"]
     hostname: toolaah-postgres-standby
     volumes:
       - pgdata_t_standby:/var/lib/postgresql/data
@@ -183,27 +208,59 @@ services:
       retries: 30
       start_period: 45s
 
-  # Full-stack stubs (03-hld-test.md §2). Images are produced by later units.
-  # Started only with `--profile full`. Site toml is bind-mounted then.
-  toolaah-core:
-    image: toolaah-core:test
+  # One-shot: applies the migrations and the seed as toolaah_app (03-hld-test.md §2
+  # "psql / migrate"). The password is read inside the script, never echoed.
+  toolaah-db-seed:
+    image: postgres:16
     profiles: ["full"]
-    ports:
-      - "127.0.0.1:18080:8080"
     volumes:
-      - ./tests/site/primary.toml:/etc/toolaah/site.toml:ro
+      - ./contracts/sql:/seed/sql:ro
+      - ./tests/site/seed.sql:/seed/seed.sql:ro
     secrets:
       - source: pg_app_password
         target: pg_app_password
         mode: 0444
-      - source: pg_mon_password
-        target: pg_mon_password
+    configs:
+      - source: db_seed_entrypoint
+        target: /usr/local/bin/db-seed-entrypoint.sh
+        mode: 0755
+    entrypoint: ["/usr/local/bin/db-seed-entrypoint.sh"]
+    depends_on:
+      toolaah-postgres:
+        condition: service_healthy
+
+  # Full-stack services (03-hld-test.md §2), images from deploy/images/test/build.sh.
+  # Started only with `--profile full`; tests/site/stack.toml is bind-mounted as site.toml.
+  # Core starts as root only to copy its two secrets (host files are 0600) into
+  # /run/secrets owned by 65532, then drops to 65532:65532 with setpriv.
+  toolaah-core:
+    image: toolaah-core:test
+    profiles: ["full"]
+    user: "0:0"
+    ports:
+      - "127.0.0.1:18080:8080"
+    volumes:
+      - ./tests/site/stack.toml:/etc/toolaah/site.toml:ro
+    secrets:
+      - source: pg_app_password
+        target: /run/host-secrets/pg_app_password
         mode: 0444
+      - source: pg_mon_password
+        target: /run/host-secrets/pg_mon_password
+        mode: 0444
+    configs:
+      - source: core_entrypoint
+        target: /usr/local/bin/core-entrypoint.sh
+        mode: 0755
+    entrypoint: ["/usr/local/bin/core-entrypoint.sh"]
+    command: ["--config", "/etc/toolaah/site.toml"]
     depends_on:
       toolaah-postgres:
         condition: service_healthy
       toolaah-postgres-standby:
         condition: service_healthy
+      toolaah-db-seed:
+        condition: service_completed_successfully
     healthcheck:
       test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8080/readyz >/dev/null"]
       interval: 5s
@@ -216,9 +273,17 @@ services:
     ports:
       - "127.0.0.1:18081:8080"
     volumes:
-      - ./tests/site/primary.toml:/etc/toolaah/site.toml:ro
+      - ./tests/site/stack.toml:/etc/toolaah/site.toml:ro
+      - ./prompts:/etc/toolaah/prompts:ro
+    command: ["--config", "/etc/toolaah/site.toml", "--prompts", "/etc/toolaah/prompts"]
     healthcheck:
-      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8080/healthz >/dev/null"]
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:8080/healthz').then(r=>process.exit(r.status===200?0:1),()=>process.exit(1))",
+        ]
       interval: 5s
       timeout: 5s
       retries: 12
@@ -229,10 +294,16 @@ services:
     ports:
       - "127.0.0.1:18082:8080"
     volumes:
-      - ./tests/site/primary.toml:/etc/toolaah/site.toml:ro
+      - ./tests/site/stack.toml:/etc/toolaah/site.toml:ro
       - waqueue_t:/var/lib/toolaah/waqueue
     healthcheck:
-      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8080/healthz >/dev/null"]
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:8080/healthz').then(r=>process.exit(r.status===200?0:1),()=>process.exit(1))",
+        ]
       interval: 5s
       timeout: 5s
       retries: 12
@@ -242,8 +313,15 @@ services:
     profiles: ["full"]
     ports:
       - "127.0.0.1:18083:8080"
+    command: ["--port", "8080", "--bridge-url", "http://toolaah-wa-bridge:8080/webhook"]
     healthcheck:
-      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8080/healthz >/dev/null"]
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:8080/healthz').then(r=>process.exit(r.status===200?0:1),()=>process.exit(1))",
+        ]
       interval: 5s
       timeout: 5s
       retries: 12
