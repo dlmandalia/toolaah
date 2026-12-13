@@ -1,0 +1,140 @@
+run: linux (WSL2, the Windows host)
+date: 2026-12-13T13:24:32Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+rust: rustc 1.100.0 (0ef1bc386 2026-11-09)
+checkout: 4cf64410 (factory/369-cr-129-d-609), base origin/main f85a1c2f
+
+$ cargo test --locked -p toolaah-core-bin --test test_mode
+exit: 0
+test prod_start_with_unset_slots_exits_4_naming_each ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+$ cargo test --locked -p toolaah-core-bin --test test_mode --features test-clock
+exit: 0
+test feature::slot_list_is_ports_and_placeholders_are_a_subset_in_order ... ok
+test feature::each_placeholder_answers_busy_with_its_reason ... ok
+test feature::fill_placeholders_fills_exactly_the_unset_slots ... ok
+test feature::test_stack_boots_on_postgres_and_is_ready ... ignored, needs TOOLAAH_TEST_DB_URL (a test Postgres)
+test feature::unset_slot_without_placeholder_exits_4_and_fills_nothing ... ok
+test feature::other_site_exits_4_as_prod ... ok
+test prod_start_with_unset_slots_exits_4_naming_each ... ok
+test feature::test_site_boots_with_placeholders_behind_the_routes ... ok
+test result: ok. 7 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+$ cargo test --locked -p toolaah-core-bin --features test-clock
+exit: 0
+test wire::test_clock::route::tests::body_accepts_exactly_one_key ... ok
+test wire::test_clock::route::tests::body_rejects_the_rest ... ok
+test wire::test_clock::route::tests::parses_the_utc_forms ... ok
+test wire::test_clock::route::tests::rejects_bad_dates_and_shapes ... ok
+test wire::test_clock::route::tests::rejects_non_utc_offsets ... ok
+test wire::test_clock::route::tests::truncates_fractions_past_micros ... ok
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.11s
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 22.34s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.06s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.60s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.60s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.95s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.07s
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.85s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.88s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.49s
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.29s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test feature::other_site_has_no_test_clock_route ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+test result: ok. 7 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 2 passed; 0 failed; 6 ignored; 0 measured; 0 filtered out; finished in 0.11s
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 4 passed; 0 failed; 5 ignored; 0 measured; 0 filtered out; finished in 1.27s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 28 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.98s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 5 passed; 0 failed; 5 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 4 passed; 0 failed; 3 ignored; 0 measured; 0 filtered out; finished in 1.31s
+test result: ok. 8 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 2.87s
+test result: ok. 4 passed; 0 failed; 9 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.45s
+
+$ cargo clippy --locked -p toolaah-core-bin --all-targets -- -D warnings
+exit: 0
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 10.36s
+
+$ cargo clippy --locked -p toolaah-core-bin --all-targets --features test-clock -- -D warnings
+exit: 0
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 9.19s
+
+$ cargo test --locked -p toolaah-core-bin --test test_mode --features test-clock -- --include-ignored --nocapture
+exit: 0
+test feature::slot_list_is_ports_and_placeholders_are_a_subset_in_order ... ok
+test feature::each_placeholder_answers_busy_with_its_reason ... ok
+test feature::fill_placeholders_fills_exactly_the_unset_slots ... ok
+test feature::unset_slot_without_placeholder_exits_4_and_fills_nothing ... ok
+test prod_start_with_unset_slots_exits_4_naming_each ... ok
+test feature::other_site_exits_4_as_prod ... ok
+toolaah-core-bin: WARN port Ledger not wired in the test stack; placeholder answers 503
+toolaah-core-bin: WARN port Units not wired in the test stack; placeholder answers 503
+toolaah-core-bin: WARN port DoService not wired in the test stack; placeholder answers 503
+toolaah-core-bin: WARN port VaultDelivery not wired in the test stack; placeholder answers 503
+toolaah-core-bin: WARN port Recon not wired in the test stack; placeholder answers 503
+toolaah-core-bin: WARN port Asks not wired in the test stack; placeholder answers 503
+toolaah-core-bin: WARN port Notify not wired in the test stack; placeholder answers 503
+toolaah-core-bin: WARN port WaParse not wired in the test stack; placeholder answers 503
+toolaah-core-bin: WARN port WaFlow not wired in the test stack; placeholder answers 503
+toolaah-core-bin: WARN port Read not wired in the test stack; placeholder answers 503
+toolaah-core-bin: WARN port Sheet not wired in the test stack; placeholder answers 503
+toolaah-core-bin: WARN port Ingest not wired in the test stack; placeholder answers 503
+toolaah-core-bin: WARN port AiAdapter not wired in the test stack; placeholder answers 503
+toolaah-core-bin: WARN port Metrics not wired in the test stack; placeholder answers 503
+toolaah-core-bin: WARN port SettleService not wired in the test stack; placeholder answers 503
+toolaah-core-bin: WARN port wa_outbox not wired in the test stack; placeholder answers 503
+toolaah-core-bin: WARN port bridge_auth not wired in the test stack; left unset, /wa/* and /asks/* answer 401
+test feature::test_site_boots_with_placeholders_behind_the_routes ... ok
+unset after wire_all: ["Ledger", "Units", "DoService", "VaultDelivery", "Recon", "Asks", "Notify", "WaParse", "WaFlow", "Read", "Sheet", "Ingest", "AiAdapter", "Metrics", "SettleService"]
+toolaah-core-bin: WARN port Ledger not wired in the test stack; placeholder answers 503
+toolaah-core-bin: WARN port Units not wired in the test stack; placeholder answers 503
+toolaah-core-bin: WARN port DoService not wired in the test stack; placeholder answers 503
+toolaah-core-bin: WARN port VaultDelivery not wired in the test stack; placeholder answers 503
+toolaah-core-bin: WARN port Recon not wired in the test stack; placeholder answers 503
+toolaah-core-bin: WARN port Asks not wired in the test stack; placeholder answers 503
+toolaah-core-bin: WARN port Notify not wired in the test stack; placeholder answers 503
+toolaah-core-bin: WARN port WaParse not wired in the test stack; placeholder answers 503
+toolaah-core-bin: WARN port WaFlow not wired in the test stack; placeholder answers 503
+toolaah-core-bin: WARN port Read not wired in the test stack; placeholder answers 503
+toolaah-core-bin: WARN port Sheet not wired in the test stack; placeholder answers 503
+toolaah-core-bin: WARN port Ingest not wired in the test stack; placeholder answers 503
+toolaah-core-bin: WARN port AiAdapter not wired in the test stack; placeholder answers 503
+toolaah-core-bin: WARN port Metrics not wired in the test stack; placeholder answers 503
+toolaah-core-bin: WARN port SettleService not wired in the test stack; placeholder answers 503
+toolaah-core-bin: WARN port wa_outbox not wired in the test stack; placeholder answers 503
+toolaah-core-bin: WARN port bridge_auth not wired in the test stack; left unset, /wa/* and /asks/* answer 401
+placeholders: ["Ledger", "Units", "DoService", "VaultDelivery", "Recon", "Asks", "Notify", "WaParse", "WaFlow", "Read", "Sheet", "Ingest", "AiAdapter", "Metrics", "SettleService"]
+/v1/readyz: 200
+test feature::test_stack_boots_on_postgres_and_is_ready ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.14s
+
+$ cargo build --locked -p toolaah-core-bin --release
+exit: 0
+    Finished `release` profile [optimized] target(s) in 7m 00s
+
+$ grep -c "not wired in the test stack" $CARGO_TARGET_DIR/release/toolaah-core-bin   (expect 0)
+matches: 0
+
+$ git diff --stat origin/main   (expect only the CR-129 owned paths)
+ crates/toolaah-core-bin/src/app.rs         | 176 ++++++--
+ crates/toolaah-core-bin/src/test_mode.rs   | 358 ++++++++++++++++
+ crates/toolaah-core-bin/tests/test_mode.rs | 638 +++++++++++++++++++++++++++++
+ 3 files changed, 1148 insertions(+), 24 deletions(-)
+
+result: PASS

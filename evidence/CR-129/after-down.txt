@@ -1,0 +1,27 @@
+# After down (2026-12-13T16:11:39Z)
+
+$ docker compose -p toolaah-test ps -a
+NAME      IMAGE     COMMAND   SERVICE   CREATED   STATUS    PORTS
+
+$ docker volume ls --format {{.Name}} | grep -c toolaah-test
+0
+
+$ docker ps --format {{.Names}} | sort   (running containers of other projects)
+bullion-wa-pg
+rakazo-api-1
+rakazo-postgres-1
+rakazo-supervisor-1
+rakazo-updater-1
+rakazo-web-1
+rakazo-worker-1
+toolaah-rsc-pg
+
+Before the run (13:2xZ), the same command listed:
+bullion-wa-pg
+rakazo-api-1
+rakazo-postgres-1
+rakazo-supervisor-1
+rakazo-updater-1
+rakazo-web-1
+rakazo-worker-1
+toolaah-rsc-pg
