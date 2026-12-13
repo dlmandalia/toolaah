@@ -1,0 +1,30 @@
+date: 2026-12-13T16:58:58Z
+os: Microsoft Windows NT 10.0.26300.0 / Microsoft Windows 11 Home Single Language
+shell: Windows PowerShell 5.1.26100.10248
+
+WINDOWS-GAP: no Rust toolchain on the Windows host; the run goes through WSL2 from PowerShell (WSL2 counts as the Windows host, as in evidence/CR-062/windows.log).
+
+PS> wsl -- bash -l /home/dipen/toolaah-wt/376-cr-135-d-615/evidence/CR-135/run.sh windows /home/dipen/toolaah-wt/376-cr-135-d-615
+run: windows
+date: 2026-12-13T16:59:01Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+rust: rustc 1.100.0 (0ef1bc386 2026-11-09)
+checkout: 6ad1d97e (factory/376-cr-135-d-615), /home/dipen/toolaah-wt/376-cr-135-d-615
+
+$ cargo nextest run --locked -p toolaah-notify --run-ignored all
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.08s
+        PASS [   0.005s] (50/73) toolaah-notify::notifier notifier_confirmation_validation_paths
+        PASS [   0.006s] (53/73) toolaah-notify::notifier notifier_group_note_every_error_code
+        PASS [   0.006s] (54/73) toolaah-notify::notifier notifier_is_send_sync_static_and_builds_arc_dyn_notify
+        PASS [   0.009s] (60/73) toolaah-notify::notifier notifier_file_send_caption_and_validation
+        PASS [   0.010s] (61/73) toolaah-notify::notifier notifier_confirmation_buy_and_sell
+     Summary [   0.034s] 73 tests run: 73 passed, 0 skipped
+exit: 0
+
+$ cargo clippy --locked -p toolaah-notify --all-targets -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.46s
+exit: 0
+
+$ grep -c '#\[ignore' crates/toolaah-notify/tests/notifier/main.rs
+0
+PS exit: 0

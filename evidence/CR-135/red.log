@@ -1,0 +1,121 @@
+# CR-135 red: tests/notifier against a stub Notifier whose methods return Ok(String::new())
+date: 2026-12-13T16:34:12Z
+checkout: f85a1c2f (factory/376-cr-135-d-615) + uncommitted tests and stub src/notifier.rs
+
+$ cargo nextest run --locked -p toolaah-notify -E 'test(/notifier/)'
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3m 20s
+────────────
+ Nextest run ID 7939fe39-d212-4051-84d8-5b32a4f23b61 with nextest profile: default
+    Starting 5 tests across 10 binaries (68 tests skipped)
+        FAIL [   0.006s] (1/5) toolaah-notify::notifier notifier_is_send_sync_static_and_builds_arc_dyn_notify
+  stdout ───
+
+    running 1 test
+    test notifier_is_send_sync_static_and_builds_arc_dyn_notify ... FAILED
+
+    failures:
+
+    failures:
+        notifier_is_send_sync_static_and_builds_arc_dyn_notify
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'notifier_is_send_sync_static_and_builds_arc_dyn_notify' (3704168) panicked at crates/toolaah-notify/tests/notifier/main.rs:62:5:
+    assertion `left == right` failed
+      left: Ok("")
+     right: Ok("Some details are missing or wrong. Please check and send again.")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.047s] (2/5) toolaah-notify::notifier notifier_group_note_every_error_code
+  stdout ───
+
+    running 1 test
+    test notifier_group_note_every_error_code ... FAILED
+
+    failures:
+
+    failures:
+        notifier_group_note_every_error_code
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'notifier_group_note_every_error_code' (3704167) panicked at crates/toolaah-notify/tests/notifier/main.rs:96:5:
+    assertion `left == right` failed
+      left: Ok("")
+     right: Ok("Some details are missing or wrong. Please check and send again.")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.046s] (3/5) toolaah-notify::notifier notifier_file_send_caption_and_validation
+  stdout ───
+
+    running 1 test
+    test notifier_file_send_caption_and_validation ... FAILED
+
+    failures:
+
+    failures:
+        notifier_file_send_caption_and_validation
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'notifier_file_send_caption_and_validation' (3704171) panicked at crates/toolaah-notify/tests/notifier/main.rs:122:9:
+    assertion `left == right` failed
+      left: Ok("")
+     right: Ok("File v3")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.047s] (4/5) toolaah-notify::notifier notifier_confirmation_validation_paths
+  stdout ───
+
+    running 1 test
+    test notifier_confirmation_validation_paths ... FAILED
+
+    failures:
+
+    failures:
+        notifier_confirmation_validation_paths
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'notifier_confirmation_validation_paths' (3704169) panicked at crates/toolaah-notify/tests/notifier/main.rs:43:18:
+    expected VALIDATION, got Ok("")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.047s] (5/5) toolaah-notify::notifier notifier_confirmation_buy_and_sell
+  stdout ───
+
+    running 1 test
+    test notifier_confirmation_buy_and_sell ... FAILED
+
+    failures:
+
+    failures:
+        notifier_confirmation_buy_and_sell
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'notifier_confirmation_buy_and_sell' (3704170) panicked at crates/toolaah-notify/tests/notifier/main.rs:88:9:
+    assertion `left == right` failed
+      left: Ok("")
+     right: Ok("Trade confirmed: we buy 1 kg from you.\nRef: T-0001\nPremium: Rs 1234.56")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+────────────
+     Summary [   0.250s] 5 tests run: 0 passed, 5 failed, 68 skipped
+        FAIL [   0.006s] (1/5) toolaah-notify::notifier notifier_is_send_sync_static_and_builds_arc_dyn_notify
+        FAIL [   0.047s] (2/5) toolaah-notify::notifier notifier_group_note_every_error_code
+        FAIL [   0.046s] (3/5) toolaah-notify::notifier notifier_file_send_caption_and_validation
+        FAIL [   0.047s] (4/5) toolaah-notify::notifier notifier_confirmation_validation_paths
+        FAIL [   0.047s] (5/5) toolaah-notify::notifier notifier_confirmation_buy_and_sell
+error: test run failed
+exit: 100
