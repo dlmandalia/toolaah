@@ -1,0 +1,10 @@
+== run 1
+$ docker compose -f compose.test.yml --profile full exec -T toolaah-postgres bash -c 'PGPASSWORD from /run/pg-secrets/pg_app_password; psql -h 127.0.0.1 -U toolaah_app -d toolaah_test -At' <<< "select current_user, value from setting where key='fr60_bullion_jid';"
+toolaah_app|"120363000000000101@g.us"
+exit: 0
+
+== run 2
+$ docker compose -f compose.test.yml --profile full exec -T toolaah-postgres bash -c 'PGPASSWORD from /run/pg-secrets/pg_app_password; psql -h 127.0.0.1 -U toolaah_app -d toolaah_test -At' <<< "select current_user, value from setting where key='fr60_bullion_jid';"
+toolaah_app|"120363000000000101@g.us"
+exit: 0
+

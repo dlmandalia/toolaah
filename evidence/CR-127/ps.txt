@@ -1,0 +1,38 @@
+== run 1
+$ docker compose -f compose.test.yml --profile full ps -a
+NAME                                      IMAGE                     COMMAND                  SERVICE                    CREATED          STATUS                     PORTS
+toolaah-test-toolaah-ai-adapter-1         toolaah-ai-adapter:test   "/usr/local/bin/tool…"   toolaah-ai-adapter         19 seconds ago   Up 18 seconds (healthy)    127.0.0.1:18081->8080/tcp
+toolaah-test-toolaah-core-1               toolaah-core:test         "/usr/local/bin/core…"   toolaah-core               19 seconds ago   Exited (4) 1 second ago    
+toolaah-test-toolaah-db-seed-1            postgres:16               "/usr/local/bin/db-s…"   toolaah-db-seed            19 seconds ago   Exited (0) 4 seconds ago   
+toolaah-test-toolaah-gowa-stub-1          toolaah-gowa-stub:test    "node /app/src/cli.j…"   toolaah-gowa-stub          19 seconds ago   Up 18 seconds (healthy)    127.0.0.1:18083->8080/tcp
+toolaah-test-toolaah-postgres-1           postgres:16               "/usr/local/bin/pg-p…"   toolaah-postgres           19 seconds ago   Up 18 seconds (healthy)    127.0.0.1:55432->5432/tcp
+toolaah-test-toolaah-postgres-standby-1   postgres:16               "/usr/local/bin/pg-s…"   toolaah-postgres-standby   19 seconds ago   Up 12 seconds (healthy)    5432/tcp
+toolaah-test-toolaah-wa-bridge-1          toolaah-wa-bridge:test    "node /app/dist/main…"   toolaah-wa-bridge          19 seconds ago   Up 18 seconds (healthy)    127.0.0.1:18082->8080/tcp
+$ docker inspect -f '{{.Name}} {{.State.Status}} {{.State.ExitCode}}' (every toolaah-test container)
+/toolaah-test-toolaah-core-1 exited 4
+/toolaah-test-toolaah-db-seed-1 exited 0
+/toolaah-test-toolaah-postgres-standby-1 running 0
+/toolaah-test-toolaah-postgres-1 running 0
+/toolaah-test-toolaah-gowa-stub-1 running 0
+/toolaah-test-toolaah-wa-bridge-1 running 0
+/toolaah-test-toolaah-ai-adapter-1 running 0
+
+== run 2
+$ docker compose -f compose.test.yml --profile full ps -a
+NAME                                      IMAGE                     COMMAND                  SERVICE                    CREATED          STATUS                     PORTS
+toolaah-test-toolaah-ai-adapter-1         toolaah-ai-adapter:test   "/usr/local/bin/tool…"   toolaah-ai-adapter         19 seconds ago   Up 18 seconds (healthy)    127.0.0.1:18081->8080/tcp
+toolaah-test-toolaah-core-1               toolaah-core:test         "/usr/local/bin/core…"   toolaah-core               18 seconds ago   Exited (4) 1 second ago    
+toolaah-test-toolaah-db-seed-1            postgres:16               "/usr/local/bin/db-s…"   toolaah-db-seed            19 seconds ago   Exited (0) 4 seconds ago   
+toolaah-test-toolaah-gowa-stub-1          toolaah-gowa-stub:test    "node /app/src/cli.j…"   toolaah-gowa-stub          19 seconds ago   Up 18 seconds (healthy)    127.0.0.1:18083->8080/tcp
+toolaah-test-toolaah-postgres-1           postgres:16               "/usr/local/bin/pg-p…"   toolaah-postgres           19 seconds ago   Up 18 seconds (healthy)    127.0.0.1:55432->5432/tcp
+toolaah-test-toolaah-postgres-standby-1   postgres:16               "/usr/local/bin/pg-s…"   toolaah-postgres-standby   19 seconds ago   Up 12 seconds (healthy)    5432/tcp
+toolaah-test-toolaah-wa-bridge-1          toolaah-wa-bridge:test    "node /app/dist/main…"   toolaah-wa-bridge          19 seconds ago   Up 18 seconds (healthy)    127.0.0.1:18082->8080/tcp
+$ docker inspect -f '{{.Name}} {{.State.Status}} {{.State.ExitCode}}' (every toolaah-test container)
+/toolaah-test-toolaah-core-1 exited 4
+/toolaah-test-toolaah-postgres-standby-1 running 0
+/toolaah-test-toolaah-db-seed-1 exited 0
+/toolaah-test-toolaah-postgres-1 running 0
+/toolaah-test-toolaah-wa-bridge-1 running 0
+/toolaah-test-toolaah-gowa-stub-1 running 0
+/toolaah-test-toolaah-ai-adapter-1 running 0
+

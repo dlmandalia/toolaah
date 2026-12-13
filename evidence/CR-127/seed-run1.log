@@ -1,0 +1,56 @@
+db-seed: apply sql/0001_unit_commodity.sql
+db-seed: apply sql/0002_party.sql
+db-seed: apply sql/0003_trade_stock_alloc.sql
+db-seed: apply sql/0004_docs_vaults_templates.sql
+db-seed: apply sql/0005_ask.sql
+db-seed: apply sql/0006_domain_indexes.sql
+db-seed: apply sql/0007_bar_brand.sql
+db-seed: apply sql/0010_event_ledger.sql
+db-seed: apply sql/0011_msg_claim.sql
+db-seed: apply sql/0012_outbox.sql
+db-seed: apply sql/0013_setting_metric.sql
+db-seed: apply sql/0014_grants_roles.sql
+db-seed: apply sql/0015_ledger_indexes.sql
+db-seed: apply sql/0020_outbox_holding_lock.sql
+db-seed: apply sql/0100_read_views.sql
+db-seed: apply sql/0105_v_trade_position.sql
+db-seed: apply sql/0110_role_mon.sql
+psql:/seed/sql/0110_role_mon.sql:14: NOTICE:  role "toolaah_mon" has already been granted membership in role "pg_monitor" by role "postgres"
+db-seed: apply sql/0200_note.sql
+db-seed: apply sql/0201_do_number.sql
+db-seed: apply sql/0202_party_contact.sql
+db-seed: apply sql/0203_outbox_gate.sql
+db-seed: apply sql/0204_booking_post.sql
+db-seed: apply sql/0205_booking_post_guards.sql
+db-seed: apply sql/0206_invoice.sql
+db-seed: apply sql/0207_dest_jid_banner.sql
+psql:/seed/sql/0207_dest_jid_banner.sql:32: NOTICE:  column "dest_class" of relation "outbox" already exists, skipping
+psql:/seed/sql/0207_dest_jid_banner.sql:32: NOTICE:  column "created_at" of relation "outbox" already exists, skipping
+db-seed: apply sql/0208_invoice_query_guards.sql
+db-seed: apply sql/0209_trade_delivery_closed_short.sql
+db-seed: apply sql/0210_carry_settle_ask.sql
+db-seed: apply sql/0211_allocation_package_qty.sql
+db-seed: apply sql/0212_extra_short_settlement_event.sql
+db-seed: apply sql/0213_revert_auto_closed_short.sql
+db-seed: apply sql/0214_delivery_net.sql
+db-seed: apply sql/0214_note_settlement_nullable.sql
+db-seed: apply sql/0215_net_ask_event_note.sql
+db-seed: apply sql/0216_trade_delivery_v_net.sql
+db-seed: apply sql/0217_delivery_net_alloc_v.sql
+db-seed: apply sql/0218_extra_short_settlement_q2_net.sql
+   set_config    
+-----------------
+ public, pg_temp
+(1 row)
+
+db-seed: apply sql/0219_toolaah_app_grants.sql
+db-seed: apply sql/0220_note_grants.sql
+db-seed: apply sql/0221_invoice_do_link.sql
+db-seed: apply sql/0222_do_collector.sql
+db-seed: apply sql/0223_idempotency_key.sql
+db-seed: apply sql/0224_number_settlement_grants.sql
+db-seed: apply sql/0225_trade_short_over_stamp_guard.sql
+db-seed: apply sql/0226_note_invoice_ref.sql
+db-seed: apply seed.sql
+db-seed: done
+toolaah-db-seed State.ExitCode: 0

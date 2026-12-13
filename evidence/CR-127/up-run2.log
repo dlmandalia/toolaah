@@ -1,0 +1,69 @@
+ Network toolaah-test_default  Creating
+ Network toolaah-test_default  Created
+ Volume toolaah-test_waqueue_t  Creating
+ Volume toolaah-test_waqueue_t  Created
+ Volume toolaah-test_pgdata_t  Creating
+ Volume toolaah-test_pgdata_t  Created
+ Volume toolaah-test_pgdata_t_standby  Creating
+ Volume toolaah-test_pgdata_t_standby  Created
+ Container toolaah-test-toolaah-postgres-1  Creating
+ Container toolaah-test-toolaah-ai-adapter-1  Creating
+ Container toolaah-test-toolaah-wa-bridge-1  Creating
+ Container toolaah-test-toolaah-gowa-stub-1  Creating
+time="2026-12-13T10:16:22Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+time="2026-12-13T10:16:22Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+time="2026-12-13T10:16:22Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+time="2026-12-13T10:16:22Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+ Container toolaah-test-toolaah-ai-adapter-1  Created
+ Container toolaah-test-toolaah-gowa-stub-1  Created
+ Container toolaah-test-toolaah-wa-bridge-1  Created
+ Container toolaah-test-toolaah-postgres-1  Created
+ Container toolaah-test-toolaah-db-seed-1  Creating
+time="2026-12-13T10:16:22Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+ Container toolaah-test-toolaah-postgres-standby-1  Creating
+time="2026-12-13T10:16:22Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+ Container toolaah-test-toolaah-postgres-standby-1  Created
+ Container toolaah-test-toolaah-db-seed-1  Created
+ Container toolaah-test-toolaah-core-1  Creating
+time="2026-12-13T10:16:23Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+time="2026-12-13T10:16:23Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+ Container toolaah-test-toolaah-core-1  Created
+ Container toolaah-test-toolaah-ai-adapter-1  Starting
+ Container toolaah-test-toolaah-wa-bridge-1  Starting
+ Container toolaah-test-toolaah-gowa-stub-1  Starting
+ Container toolaah-test-toolaah-postgres-1  Starting
+ Container toolaah-test-toolaah-wa-bridge-1  Started
+ Container toolaah-test-toolaah-postgres-1  Started
+ Container toolaah-test-toolaah-postgres-1  Waiting
+ Container toolaah-test-toolaah-postgres-1  Waiting
+ Container toolaah-test-toolaah-gowa-stub-1  Started
+ Container toolaah-test-toolaah-ai-adapter-1  Started
+ Container toolaah-test-toolaah-postgres-1  Healthy
+ Container toolaah-test-toolaah-postgres-1  Healthy
+ Container toolaah-test-toolaah-db-seed-1  Starting
+ Container toolaah-test-toolaah-postgres-standby-1  Starting
+ Container toolaah-test-toolaah-db-seed-1  Started
+ Container toolaah-test-toolaah-postgres-standby-1  Started
+ Container toolaah-test-toolaah-postgres-1  Waiting
+ Container toolaah-test-toolaah-postgres-standby-1  Waiting
+ Container toolaah-test-toolaah-db-seed-1  Waiting
+ Container toolaah-test-toolaah-postgres-1  Healthy
+ Container toolaah-test-toolaah-db-seed-1  Exited
+ Container toolaah-test-toolaah-postgres-standby-1  Healthy
+ Container toolaah-test-toolaah-core-1  Starting
+ Container toolaah-test-toolaah-core-1  Started
+ Container toolaah-test-toolaah-ai-adapter-1  Waiting
+ Container toolaah-test-toolaah-wa-bridge-1  Waiting
+ Container toolaah-test-toolaah-gowa-stub-1  Waiting
+ Container toolaah-test-toolaah-postgres-1  Waiting
+ Container toolaah-test-toolaah-postgres-standby-1  Waiting
+ Container toolaah-test-toolaah-db-seed-1  Waiting
+ Container toolaah-test-toolaah-core-1  Waiting
+ Container toolaah-test-toolaah-wa-bridge-1  Healthy
+ Container toolaah-test-toolaah-db-seed-1  Exited
+ Container toolaah-test-toolaah-gowa-stub-1  Healthy
+ Container toolaah-test-toolaah-ai-adapter-1  Healthy
+ Container toolaah-test-toolaah-postgres-1  Healthy
+ Container toolaah-test-toolaah-postgres-standby-1  Healthy
+container toolaah-test-toolaah-core-1 exited (4)
+exit: 1
