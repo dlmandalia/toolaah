@@ -1,0 +1,83 @@
+run: linux
+date: 2026-12-13T15:12:44Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+rust: rustc 1.100.0 (0ef1bc386 2026-11-09)
+checkout: d8ef218b (factory/374-cr-133-d-613), base origin/main af5077af
+
+$ cargo test --locked -p toolaah-read --features postgres --test pg   (TOOLAAH_TEST_DB_URL=<test-pg-url>, TOOLAAH_REQUIRE_PG=1)
+exit: 0
+test actor::pg_party_ids_for_number_and_dest_class ... ok
+test net::pg_net_golden_working_line_and_alloc_rows ... ok
+test net::pg_net_non_members_unchanged ... ok
+test net::pg_net_no_longer_live_members_are_non_members ... ok
+test net::pg_net_party_filter ... ok
+test read::pg_read_at_fr_62_a_status_row ... ok
+test read::pg_read_at_fr_33_a_dashboard_totals ... ok
+test net::pg_net_plan_has_no_per_trade_subplan ... ok
+test read::pg_read_dashboard_paging ... ok
+test read::pg_read_empty_db ... ok
+test read::pg_read_pending_paging ... ok
+test read::pg_read_pending_rows ... ok
+test read::pg_read_status_paging ... ok
+test snapshot::pg_report_tx_reads_one_snapshot ... ok
+test rollback::pg_dropped_report_tx_rolls_back_and_frees_the_connection ... ok
+test rows::pg_report_rows_match_report_sql_and_filter_by_party ... ok
+test trade_view::pg_trade_view_unknown_id_is_not_found ... ok
+test trade_view::pg_trade_view_peti_count_silver_and_gold ... ok
+test trade_view::pg_trade_view_lists_live_bars_only ... ok
+test timeout::pg_statement_timeout_is_57014_and_3007 ... ok
+test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.69s
+
+$ cargo test --locked -p toolaah-read --features postgres --lib pg
+exit: 0
+test pg::error::tests::pg_db_error_is_internal_without_sql_text ... ok
+test pg::error::tests::pg_limit_past_i64_is_internal ... ok
+test pg::error::tests::pg_map_57014_is_statement_timeout ... ok
+test pg::error::tests::pg_map_never_leaks_the_db_message ... ok
+test pg::error::tests::pg_map_other_sqlstate_is_internal ... ok
+test pg::error::tests::pg_map_row_not_found_and_pool_timeout_are_internal ... ok
+test trade_view::pg::tests::trade_view_pg_db_error_is_internal_without_detail ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.00s
+
+$ cargo test --locked -p toolaah-read --test status_sse
+exit: 0
+test provider::status_provider_dashboard_and_pending_are_internal ... ok
+test provider::status_provider_events_is_internal ... ok
+test provider::status_provider_limit_0_and_201_are_validation ... ok
+test provider::status_provider_serves_store_rows_through_read_views ... ok
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+$ cargo test --locked -p toolaah-read --features postgres   (TOOLAAH_TEST_DB_URL unset: SKIP pg expected)
+exit: 0
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 35 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+test result: ok. 2 passed; 0 failed; 15 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test read::pg_read_at_fr_33_a_dashboard_totals ... ok
+test read::pg_read_at_fr_62_a_status_row ... ok
+test read::pg_read_dashboard_paging ... ok
+test read::pg_read_empty_db ... ok
+test read::pg_read_pending_paging ... ok
+test read::pg_read_pending_rows ... ok
+test read::pg_read_status_paging ... ok
+test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+SKIP pg lines: 20
+
+$ git diff --name-only origin/main...HEAD   (expect only crates/toolaah-read/ and evidence/CR-133/)
+crates/toolaah-read/src/pg/error.rs
+crates/toolaah-read/src/pg/mod.rs
+crates/toolaah-read/src/pg/read_store.rs
+crates/toolaah-read/src/pg/status_store.rs
+crates/toolaah-read/src/status_sse/mod.rs
+crates/toolaah-read/src/status_sse/provider.rs
+crates/toolaah-read/src/views/mod.rs
+crates/toolaah-read/tests/pg/main.rs
+crates/toolaah-read/tests/pg/read.rs
+crates/toolaah-read/tests/status_sse/main.rs
+crates/toolaah-read/tests/status_sse/provider.rs
+evidence/CR-133/defects.md
+evidence/CR-133/run.sh
+
+result: PASS
