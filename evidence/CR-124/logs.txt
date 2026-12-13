@@ -1,0 +1,139 @@
+toolaah-ai-adapter-1        | 2026-12-13T06:14:45.968067740Z toolaah-ai-adapter: openai:gpt-6-luna warm-up: Error after 251 ms: cli not signed in
+toolaah-wa-bridge-1         | 2026-12-13T06:14:45.868335651Z node:internal/modules/cjs/loader:1607
+toolaah-wa-bridge-1         | 2026-12-13T06:14:45.868388851Z   throw err;
+toolaah-wa-bridge-1         | 2026-12-13T06:14:45.868391951Z   ^
+toolaah-wa-bridge-1         | 2026-12-13T06:14:45.868393351Z 
+toolaah-wa-bridge-1         | 2026-12-13T06:14:45.868394651Z Error: Cannot find module '/app/dist/main.js'
+toolaah-wa-bridge-1         | 2026-12-13T06:14:45.868411851Z     at Module._resolveFilename (node:internal/modules/cjs/loader:1603:15)
+toolaah-wa-bridge-1         | 2026-12-13T06:14:45.868413151Z     at wrapResolveFilename (node:internal/modules/cjs/loader:1145:27)
+toolaah-wa-bridge-1         | 2026-12-13T06:14:45.868414451Z     at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1169:10)
+toolaah-wa-bridge-1         | 2026-12-13T06:14:45.868415751Z     at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1196:12)
+toolaah-wa-bridge-1         | 2026-12-13T06:14:45.868416951Z     at Module._load (node:internal/modules/cjs/loader:1370:5)
+toolaah-wa-bridge-1         | 2026-12-13T06:14:45.868418151Z     at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+toolaah-wa-bridge-1         | 2026-12-13T06:14:45.868419351Z     at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
+toolaah-wa-bridge-1         | 2026-12-13T06:14:45.868420551Z     at node:internal/main/run_main_module:33:47 {
+toolaah-wa-bridge-1         | 2026-12-13T06:14:45.868421751Z   code: 'MODULE_NOT_FOUND',
+toolaah-postgres-standby-1  | 2026-12-13T06:14:51.634767963Z waiting for checkpoint
+toolaah-wa-bridge-1         | 2026-12-13T06:14:45.868423051Z   requireStack: []
+toolaah-wa-bridge-1         | 2026-12-13T06:14:45.868424251Z }
+toolaah-postgres-standby-1  | 2026-12-13T06:14:56.829573480Z    66/31045 kB (0%), 0/1 tablespace
+toolaah-postgres-standby-1  | 2026-12-13T06:14:56.896671699Z 31162/31162 kB (100%), 0/1 tablespace
+toolaah-wa-bridge-1         | 2026-12-13T06:14:45.868425451Z 
+toolaah-wa-bridge-1         | 2026-12-13T06:14:45.868426651Z Node.js v26.13.1
+toolaah-postgres-standby-1  | 2026-12-13T06:14:56.914980287Z 31162/31162 kB (100%), 1/1 tablespace
+toolaah-postgres-standby-1  | 2026-12-13T06:14:57.151978121Z 2026-12-13 06:14:57.151 UTC [1] LOG:  starting PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+toolaah-postgres-standby-1  | 2026-12-13T06:14:57.152120521Z 2026-12-13 06:14:57.151 UTC [1] LOG:  listening on IPv4 address "0.0.0.0", port 5432
+toolaah-postgres-standby-1  | 2026-12-13T06:14:57.152129721Z 2026-12-13 06:14:57.151 UTC [1] LOG:  listening on IPv6 address "::", port 5432
+toolaah-postgres-standby-1  | 2026-12-13T06:14:57.155681638Z 2026-12-13 06:14:57.155 UTC [1] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
+toolaah-postgres-standby-1  | 2026-12-13T06:14:57.159301556Z 2026-12-13 06:14:57.159 UTC [35] LOG:  database system was interrupted; last known up at 2026-12-13 06:14:56 UTC
+toolaah-postgres-standby-1  | 2026-12-13T06:14:57.288363076Z 2026-12-13 06:14:57.288 UTC [35] LOG:  entering standby mode
+toolaah-postgres-standby-1  | 2026-12-13T06:14:57.288384176Z 2026-12-13 06:14:57.288 UTC [35] LOG:  starting backup recovery with redo LSN 0/2000028, checkpoint LSN 0/20000B0, on timeline ID 1
+toolaah-postgres-standby-1  | 2026-12-13T06:14:57.290895988Z 2026-12-13 06:14:57.290 UTC [35] LOG:  redo starts at 0/2000028
+toolaah-postgres-standby-1  | 2026-12-13T06:14:57.293122299Z 2026-12-13 06:14:57.292 UTC [35] LOG:  completed backup recovery with redo LSN 0/2000028 and end LSN 0/202F6C0
+toolaah-postgres-standby-1  | 2026-12-13T06:14:57.293130699Z 2026-12-13 06:14:57.292 UTC [35] LOG:  consistent recovery state reached at 0/202F6C0
+toolaah-postgres-standby-1  | 2026-12-13T06:14:57.293254299Z 2026-12-13 06:14:57.293 UTC [1] LOG:  database system is ready to accept read-only connections
+toolaah-postgres-standby-1  | 2026-12-13T06:14:57.305082756Z 2026-12-13 06:14:57.304 UTC [36] LOG:  started streaming WAL from primary at 0/3000000 on timeline 1
+toolaah-postgres-1          | 2026-12-13T06:14:45.882242791Z The files belonging to this database system will be owned by user "postgres".
+toolaah-postgres-1          | 2026-12-13T06:14:45.882272891Z This user must also own the server process.
+toolaah-postgres-1          | 2026-12-13T06:14:45.882277091Z 
+toolaah-postgres-1          | 2026-12-13T06:14:45.884118996Z The database cluster will be initialized with locale "en_US.utf8".
+toolaah-postgres-1          | 2026-12-13T06:14:45.884133296Z The default database encoding has accordingly been set to "UTF8".
+toolaah-postgres-1          | 2026-12-13T06:14:45.884135597Z The default text search configuration will be set to "english".
+toolaah-postgres-1          | 2026-12-13T06:14:45.884136997Z 
+toolaah-postgres-1          | 2026-12-13T06:14:45.884138697Z Data page checksums are disabled.
+toolaah-postgres-1          | 2026-12-13T06:14:45.884139997Z 
+toolaah-postgres-1          | 2026-12-13T06:14:45.884141297Z fixing permissions on existing directory /var/lib/postgresql/data ... ok
+toolaah-postgres-1          | 2026-12-13T06:14:45.891871819Z creating subdirectories ... ok
+toolaah-postgres-1          | 2026-12-13T06:14:45.892030319Z selecting dynamic shared memory implementation ... posix
+toolaah-postgres-1          | 2026-12-13T06:14:45.909761371Z selecting default max_connections ... 100
+toolaah-gowa-stub-1         | 2026-12-13T06:14:45.857731020Z toolaah-gowa-stub listening on 0.0.0.0:8080 bridge=http://toolaah-wa-bridge:8080/webhook
+toolaah-db-seed-1           | 2026-12-13T06:14:51.562728379Z db-seed: apply sql/0001_unit_commodity.sql
+toolaah-db-seed-1           | 2026-12-13T06:14:57.342357635Z db-seed: apply sql/0002_party.sql
+toolaah-db-seed-1           | 2026-12-13T06:14:57.411432267Z db-seed: apply sql/0003_trade_stock_alloc.sql
+toolaah-db-seed-1           | 2026-12-13T06:14:57.485212621Z db-seed: apply sql/0004_docs_vaults_templates.sql
+toolaah-db-seed-1           | 2026-12-13T06:14:57.573962547Z db-seed: apply sql/0005_ask.sql
+toolaah-db-seed-1           | 2026-12-13T06:14:57.615853649Z db-seed: apply sql/0006_domain_indexes.sql
+toolaah-db-seed-1           | 2026-12-13T06:14:57.664970685Z db-seed: apply sql/0007_bar_brand.sql
+toolaah-db-seed-1           | 2026-12-13T06:14:57.711170907Z db-seed: apply sql/0010_event_ledger.sql
+toolaah-db-seed-1           | 2026-12-13T06:14:57.770512592Z db-seed: apply sql/0011_msg_claim.sql
+toolaah-db-seed-1           | 2026-12-13T06:14:57.818860424Z db-seed: apply sql/0012_outbox.sql
+toolaah-db-seed-1           | 2026-12-13T06:14:57.866914555Z db-seed: apply sql/0013_setting_metric.sql
+toolaah-db-seed-1           | 2026-12-13T06:14:57.919366907Z db-seed: apply sql/0014_grants_roles.sql
+toolaah-db-seed-1           | 2026-12-13T06:14:57.955763981Z psql:/seed/sql/0014_grants_roles.sql:20: ERROR:  permission denied to create role
+toolaah-db-seed-1           | 2026-12-13T06:14:57.955779381Z DETAIL:  Only roles with the CREATEROLE attribute may create roles.
+toolaah-db-seed-1           | 2026-12-13T06:14:57.955782081Z CONTEXT:  SQL statement "create role toolaah_ro login"
+toolaah-db-seed-1           | 2026-12-13T06:14:57.955783581Z PL/pgSQL function inline_code_block line 7 at SQL statement
+toolaah-postgres-1          | 2026-12-13T06:14:45.927035521Z selecting default shared_buffers ... 128MB
+toolaah-postgres-1          | 2026-12-13T06:14:45.942160865Z selecting default time zone ... Etc/UTC
+toolaah-postgres-1          | 2026-12-13T06:14:45.944301071Z creating configuration files ... ok
+toolaah-postgres-1          | 2026-12-13T06:14:46.056340999Z running bootstrap script ... ok
+toolaah-postgres-1          | 2026-12-13T06:14:46.436008519Z performing post-bootstrap initialization ... ok
+toolaah-postgres-1          | 2026-12-13T06:14:46.568980811Z initdb: warning: enabling "trust" authentication for local connections
+toolaah-postgres-1          | 2026-12-13T06:14:46.569028211Z initdb: hint: You can change this by editing pg_hba.conf or using the option -A, or --auth-local and --auth-host, the next time you run initdb.
+toolaah-postgres-1          | 2026-12-13T06:14:46.568979111Z syncing data to disk ... ok
+toolaah-postgres-1          | 2026-12-13T06:14:46.569040811Z 
+toolaah-postgres-1          | 2026-12-13T06:14:46.569043111Z 
+toolaah-postgres-1          | 2026-12-13T06:14:46.569045111Z Success. You can now start the database server using:
+toolaah-postgres-1          | 2026-12-13T06:14:46.569047111Z 
+toolaah-postgres-1          | 2026-12-13T06:14:46.569049011Z     pg_ctl -D /var/lib/postgresql/data -l logfile start
+toolaah-postgres-1          | 2026-12-13T06:14:46.569051111Z 
+toolaah-postgres-1          | 2026-12-13T06:14:46.603918314Z waiting for server to start....2026-12-13 06:14:46.603 UTC [61] LOG:  starting PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+toolaah-postgres-1          | 2026-12-13T06:14:46.605596919Z 2026-12-13 06:14:46.605 UTC [61] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
+toolaah-postgres-1          | 2026-12-13T06:14:46.610334733Z 2026-12-13 06:14:46.610 UTC [64] LOG:  database system was shut down at 2026-12-13 06:14:46 UTC
+toolaah-postgres-1          | 2026-12-13T06:14:46.614315845Z 2026-12-13 06:14:46.614 UTC [61] LOG:  database system is ready to accept connections
+toolaah-postgres-1          | 2026-12-13T06:14:46.687561961Z  done
+toolaah-postgres-1          | 2026-12-13T06:14:46.687583961Z server started
+toolaah-postgres-1          | 2026-12-13T06:14:46.716662847Z 
+toolaah-postgres-1          | 2026-12-13T06:14:46.716682547Z /usr/local/bin/docker-entrypoint.sh: running /docker-entrypoint-initdb.d/01-init.sh
+toolaah-postgres-1          | 2026-12-13T06:14:46.750832848Z SET
+toolaah-postgres-1          | 2026-12-13T06:14:46.756221163Z CREATE ROLE
+toolaah-postgres-1          | 2026-12-13T06:14:46.761312578Z CREATE ROLE
+toolaah-postgres-1          | 2026-12-13T06:14:46.766561794Z CREATE ROLE
+toolaah-postgres-1          | 2026-12-13T06:14:46.804609106Z CREATE DATABASE
+toolaah-postgres-1          | 2026-12-13T06:14:46.805038907Z GRANT ROLE
+toolaah-postgres-1          | 2026-12-13T06:14:46.805389808Z GRANT ROLE
+toolaah-postgres-1          | 2026-12-13T06:14:46.807156014Z 
+toolaah-postgres-1          | 2026-12-13T06:14:46.808071816Z waiting for server to shut down...2026-12-13 06:14:46.807 UTC [61] LOG:  received fast shutdown request
+toolaah-postgres-1          | 2026-12-13T06:14:46.809834322Z .2026-12-13 06:14:46.809 UTC [61] LOG:  aborting any active transactions
+toolaah-postgres-1          | 2026-12-13T06:14:46.815637439Z 2026-12-13 06:14:46.815 UTC [61] LOG:  background worker "logical replication launcher" (PID 67) exited with exit code 1
+toolaah-postgres-1          | 2026-12-13T06:14:46.815768439Z 2026-12-13 06:14:46.815 UTC [62] LOG:  shutting down
+toolaah-postgres-1          | 2026-12-13T06:14:46.817381144Z 2026-12-13 06:14:46.817 UTC [62] LOG:  checkpoint starting: shutdown immediate
+toolaah-postgres-1          | 2026-12-13T06:14:46.884598142Z 2026-12-13 06:14:46.884 UTC [62] LOG:  checkpoint complete: wrote 950 buffers (5.8%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.016 s, sync=0.047 s, total=0.069 s; sync files=314, longest=0.016 s, average=0.001 s; distance=4352 kB, estimate=4352 kB; lsn=0/1944980, redo lsn=0/1944980
+toolaah-postgres-1          | 2026-12-13T06:14:46.891020661Z 2026-12-13 06:14:46.890 UTC [61] LOG:  database system is shut down
+toolaah-postgres-1          | 2026-12-13T06:14:46.908321212Z  done
+toolaah-postgres-1          | 2026-12-13T06:14:46.908343712Z server stopped
+toolaah-postgres-1          | 2026-12-13T06:14:46.909505516Z 
+toolaah-postgres-1          | 2026-12-13T06:14:46.909521516Z PostgreSQL init process complete; ready for start up.
+toolaah-postgres-1          | 2026-12-13T06:14:46.909524016Z 
+toolaah-postgres-1          | 2026-12-13T06:14:46.927202968Z 2026-12-13 06:14:46.926 UTC [1] LOG:  starting PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+toolaah-postgres-1          | 2026-12-13T06:14:46.927289268Z 2026-12-13 06:14:46.927 UTC [1] LOG:  listening on IPv4 address "0.0.0.0", port 5432
+toolaah-postgres-1          | 2026-12-13T06:14:46.927314768Z 2026-12-13 06:14:46.927 UTC [1] LOG:  listening on IPv6 address "::", port 5432
+toolaah-postgres-1          | 2026-12-13T06:14:46.929869076Z 2026-12-13 06:14:46.929 UTC [1] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
+toolaah-postgres-1          | 2026-12-13T06:14:46.934653090Z 2026-12-13 06:14:46.934 UTC [85] LOG:  database system was shut down at 2026-12-13 06:14:46 UTC
+toolaah-postgres-1          | 2026-12-13T06:14:46.939423504Z 2026-12-13 06:14:46.939 UTC [1] LOG:  database system is ready to accept connections
+toolaah-postgres-1          | 2026-12-13T06:14:51.646823777Z 2026-12-13 06:14:51.646 UTC [83] LOG:  checkpoint starting: force wait
+toolaah-postgres-1          | 2026-12-13T06:14:56.807907977Z 2026-12-13 06:14:56.807 UTC [83] LOG:  checkpoint complete: wrote 54 buffers (0.3%); 0 WAL file(s) added, 0 removed, 1 recycled; write=5.122 s, sync=0.006 s, total=5.162 s; sync files=45, longest=0.001 s, average=0.001 s; distance=6893 kB, estimate=6893 kB; lsn=0/20000B0, redo lsn=0/2000028
+toolaah-postgres-1          | 2026-12-13T06:14:56.827882872Z 2026-12-13 06:14:56.827 UTC [126] LOG:  standby "vps" is now a synchronous standby with priority 1
+toolaah-postgres-1          | 2026-12-13T06:14:56.827928572Z 2026-12-13 06:14:56.827 UTC [126] STATEMENT:  START_REPLICATION SLOT "vps" 0/2000000 TIMELINE 1
+toolaah-postgres-1          | 2026-12-13T06:14:57.305229757Z 2026-12-13 06:14:57.305 UTC [138] LOG:  standby "vps" is now a synchronous standby with priority 1
+toolaah-postgres-1          | 2026-12-13T06:14:57.305352157Z 2026-12-13 06:14:57.305 UTC [138] STATEMENT:  START_REPLICATION SLOT "vps" 0/3000000 TIMELINE 1
+toolaah-postgres-1          | 2026-12-13T06:14:57.955568580Z 2026-12-13 06:14:57.955 UTC [149] ERROR:  permission denied to create role
+toolaah-postgres-1          | 2026-12-13T06:14:57.955597781Z 2026-12-13 06:14:57.955 UTC [149] DETAIL:  Only roles with the CREATEROLE attribute may create roles.
+toolaah-postgres-1          | 2026-12-13T06:14:57.955600281Z 2026-12-13 06:14:57.955 UTC [149] CONTEXT:  SQL statement "create role toolaah_ro login"
+toolaah-postgres-1          | 2026-12-13T06:14:57.955601981Z 	PL/pgSQL function inline_code_block line 7 at SQL statement
+toolaah-postgres-1          | 2026-12-13T06:14:57.955603581Z 2026-12-13 06:14:57.955 UTC [149] STATEMENT:  do $$
+toolaah-postgres-1          | 2026-12-13T06:14:57.955605281Z 	begin
+toolaah-postgres-1          | 2026-12-13T06:14:57.955606681Z 	    if not exists (select from pg_roles where rolname = 'toolaah_app') then
+toolaah-postgres-1          | 2026-12-13T06:14:57.955608081Z 	        create role toolaah_app login;
+toolaah-postgres-1          | 2026-12-13T06:14:57.955609281Z 	    end if;
+toolaah-postgres-1          | 2026-12-13T06:14:57.955610681Z 	    if not exists (select from pg_roles where rolname = 'toolaah_ro') then
+toolaah-postgres-1          | 2026-12-13T06:14:57.955611881Z 	        create role toolaah_ro login;
+toolaah-postgres-1          | 2026-12-13T06:14:57.955613181Z 	    end if;
+toolaah-postgres-1          | 2026-12-13T06:14:57.955614381Z 	    if not exists (select from pg_roles where rolname = 'toolaah_ops') then
+toolaah-postgres-1          | 2026-12-13T06:14:57.955615881Z 	        create role toolaah_ops login;
+toolaah-postgres-1          | 2026-12-13T06:14:57.955617281Z 	    end if;
+toolaah-postgres-1          | 2026-12-13T06:14:57.955618481Z 	    if not exists (select from pg_roles where rolname = 'replicator') then
+toolaah-postgres-1          | 2026-12-13T06:14:57.955620381Z 	        create role replicator login replication;
+toolaah-postgres-1          | 2026-12-13T06:14:57.955622181Z 	    end if;
+toolaah-postgres-1          | 2026-12-13T06:14:57.955623481Z 	end
+toolaah-postgres-1          | 2026-12-13T06:14:57.955624881Z 	$$;

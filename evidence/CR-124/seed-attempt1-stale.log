@@ -1,0 +1,2 @@
+toolaah-db-seed-1  | db-seed: apply sql/0001_unit_commodity.sql
+toolaah-db-seed-1  | psql: error: connection to server at "toolaah-postgres" (172.18.0.5), port 5432 failed: FATAL:  password authentication failed for user "toolaah_app"

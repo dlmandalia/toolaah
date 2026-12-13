@@ -1,0 +1,5 @@
+# 2026-12-13T06:15:17Z host curl -sS -w ' %{http_code}' (URL, body or curl error, HTTP status; 000 = no connection)
+http://127.0.0.1:18080/readyz curl: (7) Failed to connect to 127.0.0.1 port 18080 after 0 ms: Couldn't connect to server  000
+http://127.0.0.1:18081/healthz {"status":"ok"} 200
+http://127.0.0.1:18082/healthz curl: (7) Failed to connect to 127.0.0.1 port 18082 after 0 ms: Couldn't connect to server  000
+http://127.0.0.1:18083/healthz {"status":"ok"} 200

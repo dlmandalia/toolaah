@@ -1,0 +1,43 @@
+ Volume toolaah-test_waqueue_t  Creating
+ Volume toolaah-test_waqueue_t  Created
+ Container toolaah-test-toolaah-wa-bridge-1  Creating
+ Container toolaah-test-toolaah-ai-adapter-1  Creating
+ Container toolaah-test-toolaah-gowa-stub-1  Creating
+ Container toolaah-test-toolaah-db-seed-1  Creating
+time="2026-12-13T06:13:49Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+ Container toolaah-test-toolaah-ai-adapter-1  Created
+ Container toolaah-test-toolaah-wa-bridge-1  Created
+ Container toolaah-test-toolaah-gowa-stub-1  Created
+ Container toolaah-test-toolaah-db-seed-1  Created
+ Container toolaah-test-toolaah-core-1  Creating
+time="2026-12-13T06:13:49Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+time="2026-12-13T06:13:49Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+ Container toolaah-test-toolaah-core-1  Created
+ Container toolaah-test-toolaah-wa-bridge-1  Starting
+ Container toolaah-test-toolaah-ai-adapter-1  Starting
+ Container toolaah-test-toolaah-gowa-stub-1  Starting
+ Container toolaah-test-toolaah-postgres-1  Starting
+ Container toolaah-test-toolaah-ai-adapter-1  Started
+ Container toolaah-test-toolaah-gowa-stub-1  Started
+ Container toolaah-test-toolaah-wa-bridge-1  Started
+ Container toolaah-test-toolaah-postgres-1  Started
+ Container toolaah-test-toolaah-postgres-1  Waiting
+ Container toolaah-test-toolaah-postgres-1  Waiting
+ Container toolaah-test-toolaah-postgres-1  Healthy
+ Container toolaah-test-toolaah-postgres-1  Healthy
+ Container toolaah-test-toolaah-db-seed-1  Starting
+ Container toolaah-test-toolaah-postgres-standby-1  Starting
+ Container toolaah-test-toolaah-db-seed-1  Started
+ Container toolaah-test-toolaah-postgres-standby-1  Started
+ Container toolaah-test-toolaah-postgres-1  Waiting
+ Container toolaah-test-toolaah-postgres-standby-1  Waiting
+ Container toolaah-test-toolaah-db-seed-1  Waiting
+ Container toolaah-test-toolaah-db-seed-1  service "toolaah-db-seed" didn't complete successfully: exit 2
+ Container toolaah-test-toolaah-postgres-1  Healthy
+ Container toolaah-test-toolaah-postgres-standby-1  Healthy
+service "toolaah-db-seed" didn't complete successfully: exit 2
+
+real	0m32.255s
+user	0m0.137s
+sys	0m0.138s
+exit=1

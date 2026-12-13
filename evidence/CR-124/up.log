@@ -1,0 +1,58 @@
+ Network toolaah-test_default  Creating
+ Network toolaah-test_default  Created
+ Volume toolaah-test_pgdata_t_standby  Creating
+ Volume toolaah-test_pgdata_t_standby  Created
+ Volume toolaah-test_waqueue_t  Creating
+ Volume toolaah-test_waqueue_t  Created
+ Volume toolaah-test_pgdata_t  Creating
+ Volume toolaah-test_pgdata_t  Created
+ Container toolaah-test-toolaah-postgres-1  Creating
+ Container toolaah-test-toolaah-ai-adapter-1  Creating
+ Container toolaah-test-toolaah-wa-bridge-1  Creating
+ Container toolaah-test-toolaah-gowa-stub-1  Creating
+time="2026-12-13T06:14:45Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+time="2026-12-13T06:14:45Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+time="2026-12-13T06:14:45Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+time="2026-12-13T06:14:45Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+ Container toolaah-test-toolaah-wa-bridge-1  Created
+ Container toolaah-test-toolaah-ai-adapter-1  Created
+ Container toolaah-test-toolaah-gowa-stub-1  Created
+ Container toolaah-test-toolaah-postgres-1  Created
+ Container toolaah-test-toolaah-db-seed-1  Creating
+time="2026-12-13T06:14:45Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+ Container toolaah-test-toolaah-postgres-standby-1  Creating
+time="2026-12-13T06:14:45Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+ Container toolaah-test-toolaah-postgres-standby-1  Created
+ Container toolaah-test-toolaah-db-seed-1  Created
+ Container toolaah-test-toolaah-core-1  Creating
+time="2026-12-13T06:14:45Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+time="2026-12-13T06:14:45Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+ Container toolaah-test-toolaah-core-1  Created
+ Container toolaah-test-toolaah-ai-adapter-1  Starting
+ Container toolaah-test-toolaah-wa-bridge-1  Starting
+ Container toolaah-test-toolaah-gowa-stub-1  Starting
+ Container toolaah-test-toolaah-postgres-1  Starting
+ Container toolaah-test-toolaah-ai-adapter-1  Started
+ Container toolaah-test-toolaah-gowa-stub-1  Started
+ Container toolaah-test-toolaah-postgres-1  Started
+ Container toolaah-test-toolaah-postgres-1  Waiting
+ Container toolaah-test-toolaah-postgres-1  Waiting
+ Container toolaah-test-toolaah-wa-bridge-1  Started
+ Container toolaah-test-toolaah-postgres-1  Healthy
+ Container toolaah-test-toolaah-postgres-1  Healthy
+ Container toolaah-test-toolaah-postgres-standby-1  Starting
+ Container toolaah-test-toolaah-db-seed-1  Starting
+ Container toolaah-test-toolaah-postgres-standby-1  Started
+ Container toolaah-test-toolaah-db-seed-1  Started
+ Container toolaah-test-toolaah-postgres-1  Waiting
+ Container toolaah-test-toolaah-postgres-standby-1  Waiting
+ Container toolaah-test-toolaah-db-seed-1  Waiting
+ Container toolaah-test-toolaah-postgres-1  Healthy
+ Container toolaah-test-toolaah-db-seed-1  service "toolaah-db-seed" didn't complete successfully: exit 3
+ Container toolaah-test-toolaah-postgres-standby-1  Healthy
+service "toolaah-db-seed" didn't complete successfully: exit 3
+
+real	0m17.432s
+user	0m0.130s
+sys	0m0.115s
+exit=1

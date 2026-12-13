@@ -1,0 +1,26 @@
+# Full test stack site file (CR-124, 03-hld-test.md §2, ADR-014). No secrets in this file.
+# compose.test.yml mounts it read-only at /etc/toolaah/site.toml for core, ai-adapter
+# and wa-bridge under `--profile full`. The [db] keys and values are those of primary.toml.
+# In-container password files are /run/secrets/pg_app_password and pg_mon_password.
+
+role = "primary"
+site = "test"
+
+[http]
+port = 8080
+
+[ai_adapter]
+url = "http://toolaah-ai-adapter:8080"
+
+[db]
+url = "postgres://toolaah_app@toolaah-postgres:5432/toolaah_test"
+password_file = "/run/secrets/pg_app_password"
+mon_password_file = "/run/secrets/pg_mon_password"
+sync_mode = "vps"
+sync_standbys = ["vps"]
+lock_timeout_ms = 1000
+
+[db.pool]
+writes = 8
+reads = 6
+outbox = 2

@@ -1,0 +1,102 @@
+# tail of bash deploy/images/test/build.sh (attempt 2; attempt 1 was stopped by the agent's 1 h background limit during cargo's crate download, network ~30-70 KB/s)
+9:Step 2/14 : RUN apt-get update  && apt-get install -y --no-install-recommends musl-tools=1.2.5-3.1~deb13u1  && rm -rf /var/lib/apt/lists/*  && rustup target add x86_64-unknown-linux-musl
+12:Step 3/14 : WORKDIR /src
+15:Step 4/14 : COPY Cargo.toml Cargo.lock rust-toolchain.toml ./
+18:Step 5/14 : COPY .config .config
+21:Step 6/14 : COPY contracts contracts
+24:Step 7/14 : COPY crates crates
+27:Step 8/14 : COPY toolaah-ai-adapter toolaah-ai-adapter
+30:Step 9/14 : COPY tests/e2e tests/e2e
+33:Step 10/14 : RUN cargo build --release --locked -p toolaah-core-bin --features test-clock --target x86_64-unknown-linux-musl
+900:Step 11/14 : FROM rust:1.100.0-trixie@sha256:e84068000361bf3d4a5ba2b7647f62893528b1eb9f847d7a23b493f5ce8ea254
+902:Step 12/14 : COPY --from=build /src/target/x86_64-unknown-linux-musl/release/toolaah-core-bin /usr/local/bin/toolaah-core-bin
+904:Step 13/14 : USER 65532:65532
+908:Step 14/14 : ENTRYPOINT ["/usr/local/bin/toolaah-core-bin"]
+912:Successfully built ed32101ebd51
+913:Successfully tagged toolaah-core:test
+914:== build toolaah-wa-bridge:test
+920:Step 1/14 : FROM node:26.13.1-trixie-slim@sha256:abe7e5a82b61a8ef67b315b85497c9e65173387ccf2f4a029248184b8e020be5 AS build
+936:Step 2/14 : WORKDIR /src
+940:Step 3/14 : COPY toolaah-wa-bridge/package.json toolaah-wa-bridge/package-lock.json ./
+942:Step 4/14 : RUN npm ci
+955:Step 5/14 : COPY toolaah-wa-bridge/ ./
+957:Step 6/14 : RUN npm run build && npm prune --omit=dev
+969:Step 7/14 : FROM node:26.13.1-trixie-slim@sha256:abe7e5a82b61a8ef67b315b85497c9e65173387ccf2f4a029248184b8e020be5
+971:Step 8/14 : RUN install -d -o node -g node /var/lib/toolaah/waqueue
+975:Step 9/14 : WORKDIR /app
+979:Step 10/14 : COPY --from=build --chown=node:node /src/package.json ./
+981:Step 11/14 : COPY --from=build --chown=node:node /src/node_modules node_modules
+983:Step 12/14 : COPY --from=build --chown=node:node /src/dist dist
+985:Step 13/14 : USER node
+989:Step 14/14 : ENTRYPOINT ["node", "/app/dist/main.js"]
+993:Successfully built 42a9618de8bd
+994:Successfully tagged toolaah-wa-bridge:test
+995:== build toolaah-ai-adapter:test
+1001:Step 1/14 : FROM rust:1.100.0-trixie@sha256:e84068000361bf3d4a5ba2b7647f62893528b1eb9f847d7a23b493f5ce8ea254 AS build
+1003:Step 2/14 : WORKDIR /src
+1007:Step 3/14 : COPY Cargo.toml Cargo.lock rust-toolchain.toml ./
+1009:Step 4/14 : COPY .config .config
+1011:Step 5/14 : COPY contracts contracts
+1013:Step 6/14 : COPY crates crates
+1015:Step 7/14 : COPY toolaah-ai-adapter toolaah-ai-adapter
+1017:Step 8/14 : COPY tests/e2e tests/e2e
+1019:Step 9/14 : RUN cargo build --release --locked -p toolaah-ai-adapter
+1203:Step 10/14 : FROM node:26.13.1-trixie-slim@sha256:abe7e5a82b61a8ef67b315b85497c9e65173387ccf2f4a029248184b8e020be5
+1205:Step 11/14 : RUN npm install -g --omit=dev @openai/codex@0.172.0 @anthropic-ai/claude-code@2.1.332  && npm cache clean --force
+1221:Step 12/14 : COPY --from=build /src/target/release/toolaah-ai-adapter /usr/local/bin/toolaah-ai-adapter
+1223:Step 13/14 : USER node
+1227:Step 14/14 : ENTRYPOINT ["/usr/local/bin/toolaah-ai-adapter"]
+1231:Successfully built 2e47a1fe72cf
+1232:Successfully tagged toolaah-ai-adapter:test
+1233:== build toolaah-gowa-stub:test
+1239:Step 1/7 : FROM node:26.13.1-trixie-slim@sha256:abe7e5a82b61a8ef67b315b85497c9e65173387ccf2f4a029248184b8e020be5
+1241:Step 2/7 : WORKDIR /app
+1245:Step 3/7 : COPY toolaah-gowa-stub/package.json ./
+1247:Step 4/7 : COPY toolaah-gowa-stub/src ./src
+1249:Step 5/7 : COPY toolaah-gowa-stub/fixtures ./fixtures
+1251:Step 6/7 : USER node
+1255:Step 7/7 : ENTRYPOINT ["node", "/app/src/cli.js"]
+1259:Successfully built bc18d38783cd
+1260:Successfully tagged toolaah-gowa-stub:test
+1261:build exit=0
+# --- last 40 lines ---
+ ---> 84604a9bcee4
+Step 13/14 : USER node
+ ---> Running in 1bf59c92b9b3
+ ---> Removed intermediate container 1bf59c92b9b3
+ ---> bc0234932470
+Step 14/14 : ENTRYPOINT ["/usr/local/bin/toolaah-ai-adapter"]
+ ---> Running in 60f384fcbda7
+ ---> Removed intermediate container 60f384fcbda7
+ ---> 2e47a1fe72cf
+Successfully built 2e47a1fe72cf
+Successfully tagged toolaah-ai-adapter:test
+== build toolaah-gowa-stub:test
+DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+            Install the buildx component to build images with BuildKit:
+            https://docs.docker.com/go/buildx/
+
+Sending build context to Docker daemon    374MB
+Step 1/7 : FROM node:26.13.1-trixie-slim@sha256:abe7e5a82b61a8ef67b315b85497c9e65173387ccf2f4a029248184b8e020be5
+ ---> abe7e5a82b61
+Step 2/7 : WORKDIR /app
+ ---> Running in de1ee81b6f5b
+ ---> Removed intermediate container de1ee81b6f5b
+ ---> b90a702d3088
+Step 3/7 : COPY toolaah-gowa-stub/package.json ./
+ ---> caad1b97ba67
+Step 4/7 : COPY toolaah-gowa-stub/src ./src
+ ---> fc87b93ba210
+Step 5/7 : COPY toolaah-gowa-stub/fixtures ./fixtures
+ ---> 9ed42e22a674
+Step 6/7 : USER node
+ ---> Running in 110542bbc7a6
+ ---> Removed intermediate container 110542bbc7a6
+ ---> d1195c1feb09
+Step 7/7 : ENTRYPOINT ["node", "/app/src/cli.js"]
+ ---> Running in 2e4cccd87a31
+ ---> Removed intermediate container 2e4cccd87a31
+ ---> bc18d38783cd
+Successfully built bc18d38783cd
+Successfully tagged toolaah-gowa-stub:test
+build exit=0
