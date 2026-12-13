@@ -8,9 +8,30 @@ the `FakeClock` in `src/clock.ts`, so the e2e harness can set and advance bridge
 - `startTestListener({ role, clock, queueWritable, host, port })` starts only when `role` is
   exactly `test`. Any other role rejects with `TestListenerRoleError` (`code: 'ROLE_NOT_TEST'`)
   before a server is created, so no socket is opened and the clock is not touched.
-- Nothing outside `src/fake/` imports this folder. `npm run build` keeps `dist/fake/`;
-  `npm run build:prod` deletes `dist/fake`, so the prod output has neither the listener nor the
-  route. `test/fake/prod_build.test.ts` checks that.
+- Outside `src/fake/`, only `src/main.ts` imports this folder. `npm run build` keeps
+  `dist/fake/` and `dist/main.js`; `npm run build:prod` deletes both `dist/fake` and
+  `dist/main.js`, so the prod output has neither the listener, the route nor an entry point that
+  starts them. `test/fake/prod_build.test.ts` checks that.
+
+## Entry point
+
+`src/main.ts` (CR-126) compiles to `dist/main.js`, the `ENTRYPOINT` of the test image
+`deploy/images/test/toolaah-wa-bridge.Dockerfile`, which passes `--role test` as `CMD`. It runs
+only in the test image. Config is by flags only; it reads no environment variables.
+
+| Flag | Default |
+|---|---|
+| `--role <value>` | required; the listener starts only for `test` |
+| `--host <addr>` | `0.0.0.0` |
+| `--port <0-65535>` | `8080` |
+| `--queue-dir <path>` | `/var/lib/toolaah/waqueue`; `/healthz` is 200 while it is writable |
+
+- On start it prints `toolaah-wa-bridge test listener on <host>:<port>` (the bound port).
+- An unknown flag, a missing value, a bad port, no `--role` or a role other than `test` prints
+  `toolaah-wa-bridge: <message>` on stderr and exits 2 without opening a socket.
+- SIGTERM or SIGINT closes the listener and exits 0.
+- It imports with `.js` specifiers because `dist/` is what runs. `test/fake/main.test.ts` runs
+  the compiled output.
 
 ## Routes
 
@@ -35,7 +56,5 @@ Clock body rules:
 
 ## Follow-up (not done here)
 
-- An entry point (e.g. `src/main.ts`) that starts this listener on `:8080` in the test image,
-  with the real queue-writable probe.
 - `deploy/images/toolaah-wa-bridge/Dockerfile` choosing `build:prod` for the prod image and
   `build` for the test image.
