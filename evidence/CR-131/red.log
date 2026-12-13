@@ -1,0 +1,140 @@
+date: 2026-12-13T13:33:40Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS (WSL2)
+rust: rustc 1.100.0 (0ef1bc386 2026-11-09)
+checkout: 4564ab06 (factory/371-cr-131-d-611), /home/dipen/toolaah-wt/371-cr-131-d-611
+
+## 1. Every SheetService method a non-delegating stub (mirror Ok(()), import Err(INTERNAL "stub"), shadow_diff Ok(0), rollback Ok(()))
+$ cargo test -p toolaah-sheet --test service
+running 5 tests
+test service_b_import_delegates_to_history_import ... FAILED
+test service_a_mirror_delegates_to_mirror ... FAILED
+test service_c_shadow_diff_delegates_to_shadow_diff ... FAILED
+test service_d_rollback_delegates_to_rollback ... FAILED
+test service_e_port_errors_equal_operation_errors ... FAILED
+
+failures:
+
+---- service_b_import_delegates_to_history_import stdout ----
+
+thread 'service_b_import_delegates_to_history_import' (2295700) panicked at crates/toolaah-sheet/tests/service/main.rs:314:5:
+assertion `left == right` failed
+  left: Err(Error { code: Internal, detail: "stub", fields: [], ask_id: None })
+ right: Ok(())
+
+---- service_a_mirror_delegates_to_mirror stdout ----
+
+thread 'service_a_mirror_delegates_to_mirror' (2295699) panicked at crates/toolaah-sheet/tests/service/main.rs:296:5:
+assertion `left == right` failed
+  left: []
+ right: [Row { id: "S-1", cells: ["bar", "999.9"] }, Row { id: "S-2", cells: ["coin", "1"] }]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- service_c_shadow_diff_delegates_to_shadow_diff stdout ----
+
+thread 'service_c_shadow_diff_delegates_to_shadow_diff' (2295701) panicked at crates/toolaah-sheet/tests/service/main.rs:339:5:
+assertion `left == right` failed
+  left: Ok(0)
+ right: Ok(2)
+
+---- service_d_rollback_delegates_to_rollback stdout ----
+
+thread 'service_d_rollback_delegates_to_rollback' (2295702) panicked at crates/toolaah-sheet/tests/service/main.rs:372:9:
+assertion `left == right` failed: seq 2 lost
+  left: None
+ right: Some(["T-2", "Ramesh"])
+
+---- service_e_port_errors_equal_operation_errors stdout ----
+
+thread 'service_e_port_errors_equal_operation_errors' (2295703) panicked at crates/toolaah-sheet/tests/service/main.rs:452:13:
+assertion `left == right` failed
+  left: Some((Internal, "sheet call failed; outbox retry", []))
+ right: None
+
+
+failures:
+    service_a_mirror_delegates_to_mirror
+    service_b_import_delegates_to_history_import
+    service_c_shadow_diff_delegates_to_shadow_diff
+    service_d_rollback_delegates_to_rollback
+    service_e_port_errors_equal_operation_errors
+
+test result: FAILED. 0 passed; 5 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p toolaah-sheet --test service`
+exit_code: 101
+
+## 2. One method at a time replaced (AC 2), file restored after each run (script: replace the call with the stub, cargo test -p toolaah-sheet --test service, git checkout the file)
+
+### SheetService::mirror body -> Ok(Default::default())
+test service_a_mirror_delegates_to_mirror ... FAILED
+test service_b_import_delegates_to_history_import ... ok
+test service_c_shadow_diff_delegates_to_shadow_diff ... ok
+test service_d_rollback_delegates_to_rollback ... ok
+test service_e_port_errors_equal_operation_errors ... FAILED
+test result: FAILED. 3 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit_code: 101
+
+### SheetService::mirror body -> Err(toolaah_ports::Error::new(toolaah_ports::ErrorCode::Internal, "stub"))
+test service_a_mirror_delegates_to_mirror ... FAILED
+test service_b_import_delegates_to_history_import ... ok
+test service_d_rollback_delegates_to_rollback ... ok
+test service_c_shadow_diff_delegates_to_shadow_diff ... ok
+test service_e_port_errors_equal_operation_errors ... FAILED
+test result: FAILED. 3 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit_code: 101
+
+### SheetService::import body -> Ok(Default::default())
+test service_a_mirror_delegates_to_mirror ... ok
+test service_b_import_delegates_to_history_import ... FAILED
+test service_c_shadow_diff_delegates_to_shadow_diff ... ok
+test service_d_rollback_delegates_to_rollback ... ok
+test service_e_port_errors_equal_operation_errors ... FAILED
+test result: FAILED. 3 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit_code: 101
+
+### SheetService::import body -> Err(toolaah_ports::Error::new(toolaah_ports::ErrorCode::Internal, "stub"))
+test service_b_import_delegates_to_history_import ... FAILED
+test service_a_mirror_delegates_to_mirror ... ok
+test service_c_shadow_diff_delegates_to_shadow_diff ... ok
+test service_d_rollback_delegates_to_rollback ... ok
+test service_e_port_errors_equal_operation_errors ... FAILED
+test result: FAILED. 3 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit_code: 101
+
+### SheetService::shadow_diff body -> Ok(Default::default())
+test service_a_mirror_delegates_to_mirror ... ok
+test service_b_import_delegates_to_history_import ... ok
+test service_c_shadow_diff_delegates_to_shadow_diff ... FAILED
+test service_d_rollback_delegates_to_rollback ... ok
+test service_e_port_errors_equal_operation_errors ... FAILED
+test result: FAILED. 3 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit_code: 101
+
+### SheetService::shadow_diff body -> Err(toolaah_ports::Error::new(toolaah_ports::ErrorCode::Internal, "stub"))
+test service_a_mirror_delegates_to_mirror ... ok
+test service_b_import_delegates_to_history_import ... ok
+test service_c_shadow_diff_delegates_to_shadow_diff ... FAILED
+test service_d_rollback_delegates_to_rollback ... ok
+test service_e_port_errors_equal_operation_errors ... FAILED
+test result: FAILED. 3 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit_code: 101
+
+### SheetService::rollback body -> Ok(Default::default())
+test service_a_mirror_delegates_to_mirror ... ok
+test service_b_import_delegates_to_history_import ... ok
+test service_c_shadow_diff_delegates_to_shadow_diff ... ok
+test service_d_rollback_delegates_to_rollback ... FAILED
+test service_e_port_errors_equal_operation_errors ... FAILED
+test result: FAILED. 3 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit_code: 101
+
+### SheetService::rollback body -> Err(toolaah_ports::Error::new(toolaah_ports::ErrorCode::Internal, "stub"))
+test service_b_import_delegates_to_history_import ... ok
+test service_a_mirror_delegates_to_mirror ... ok
+test service_c_shadow_diff_delegates_to_shadow_diff ... ok
+test service_d_rollback_delegates_to_rollback ... FAILED
+test service_e_port_errors_equal_operation_errors ... FAILED
+test result: FAILED. 3 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit_code: 101
+
+every stub made --test service fail: yes
