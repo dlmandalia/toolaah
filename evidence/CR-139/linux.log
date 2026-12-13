@@ -1,0 +1,27 @@
+run: linux
+date: 2026-12-13T23:19:25Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+rust: rustc 1.100.0 (0ef1bc386 2026-11-09)
+checkout: d0409f24 (factory/380-cr-139-d-619), /home/dipen/toolaah-wt/380-cr-139-d-619
+db: TOOLAAH_TEST_DB_URL set (not shown)
+
+$ cargo test --locked -p toolaah-core-bin --test wire_units_ingest -- --nocapture
+    Finished `test` profile [unoptimized] target(s) in 0.27s
+running 5 tests
+test units_slot_is_the_deps_snapshot ... ok
+test units_unset_without_snapshot_ingest_set ... ok
+test ingest_slot_extracts ... ok
+test prod_list_has_no_units_or_ingest ... ok
+test units_slot_on_real_postgres ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.35s
+exit: 0
+
+$ cargo test --locked -p toolaah-core-bin --test pg_slots -- --nocapture
+    Finished `test` profile [unoptimized] target(s) in 2.46s
+running 4 tests
+test alloc_and_delivery_unset_without_units ... ok
+test pg_slots_set_with_no_io ... ok
+test do_service_unset_without_default_issuer ... ok
+test no_handle_leaves_u2_00q_slots_unset ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+exit: 0

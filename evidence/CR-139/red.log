@@ -1,0 +1,85 @@
+# CR-139 red runs (requirement 6). Branch factory/380-cr-139-d-619 at d0409f24, base origin/main 77a7c593; 2026-12-13T23:17:45Z; host Linux 6.6.87.2-microsoft-standard-WSL2 x86_64
+# Env: TOOLAAH_REQUIRE_PG=1 TOOLAAH_TEST_DB_URL=postgres://postgres@127.0.0.1:55433/postgres (local test Postgres; the URL has no password)
+
+## Run 1: units_ingest::wire body is `let _ = (b, deps);` (the committed tests, wire emptied)
+$ cargo test -p toolaah-core-bin --test wire_units_ingest -- --nocapture
+    Finished `test` profile [unoptimized] target(s) in 1m 01s
+     Running tests/wire_units_ingest.rs (/home/dipen/.cargo-target/813/debug/build/toolaah-core-bin/9ae9f8efc32f7582/out/wire_units_ingest-9ae9f8efc32f7582)
+
+running 5 tests
+
+thread 'ingest_slot_extracts' (177536) panicked at crates/toolaah-core-bin/tests/wire_units_ingest.rs:193:46:
+Ingest slot set
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread 'units_slot_is_the_deps_snapshot' (177538) panicked at crates/toolaah-core-bin/tests/wire_units_ingest.rs:148:44:
+Units slot set
+test ingest_slot_extracts ... FAILED
+test units_slot_is_the_deps_snapshot ... FAILED
+
+thread 'units_unset_without_snapshot_ingest_set' (177540) panicked at crates/toolaah-core-bin/tests/wire_units_ingest.rs:183:5:
+Ingest is pure and always set
+test units_unset_without_snapshot_ingest_set ... FAILED
+toolaah-core-bin: SettleService unset: no valid fr60_bullion_jid / fr60_delivery_jid setting
+
+thread 'prod_list_has_no_units_or_ingest' (177537) panicked at crates/toolaah-core-bin/tests/wire_units_ingest.rs:253:44:
+Units slot set
+test prod_list_has_no_units_or_ingest ... FAILED
+toolaah-core-bin: SettleService unset: no valid fr60_bullion_jid / fr60_delivery_jid setting
+
+thread 'units_slot_on_real_postgres' (177539) panicked at crates/toolaah-core-bin/tests/wire_units_ingest.rs:307:44:
+Units slot set
+test units_slot_on_real_postgres ... FAILED
+
+failures:
+
+failures:
+    ingest_slot_extracts
+    prod_list_has_no_units_or_ingest
+    units_slot_is_the_deps_snapshot
+    units_slot_on_real_postgres
+    units_unset_without_snapshot_ingest_set
+
+test result: FAILED. 0 passed; 5 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.49s
+
+error: test failed, to rerun pass `-p toolaah-core-bin --test wire_units_ingest`
+exit: 101
+
+## Run 2 (earlier, while the tests were being written; line numbers are from that draft): wire sets Units and Ingest to an unmarked Stub that always returns one fixed error (Units: Internal "stub"; Ingest: IngestErr::Layout)
+$ cargo test -p toolaah-core-bin --test wire_units_ingest -- --nocapture
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.53s
+     Running tests/wire_units_ingest.rs (/home/dipen/.cargo-target/813/debug/build/toolaah-core-bin/2f6cb3766411966d/out/wire_units_ingest-2f6cb3766411966d)
+running 5 tests
+thread 'units_slot_is_the_deps_snapshot' (597454) panicked at crates/toolaah-core-bin/tests/wire_units_ingest.rs:149:5:
+assertion `left == right` failed: the slot holds the Deps.units Arc, not a copy
+  left: 0x79b65c001410
+ right: 0x79b65c000f90
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+thread 'ingest_slot_extracts' (597452) panicked at crates/toolaah-core-bin/tests/wire_units_ingest.rs:186:60:
+called `Result::unwrap()` on an `Err` value: Layout
+test units_slot_is_the_deps_snapshot ... FAILED
+test ingest_slot_extracts ... FAILED
+thread 'units_unset_without_snapshot_ingest_set' (597456) panicked at crates/toolaah-core-bin/tests/wire_units_ingest.rs:176:5:
+no snapshot, no Units
+test units_unset_without_snapshot_ingest_set ... FAILED
+toolaah-core-bin: SettleService unset: no valid fr60_bullion_jid / fr60_delivery_jid setting
+thread 'prod_list_has_no_units_or_ingest' (597453) panicked at crates/toolaah-core-bin/tests/wire_units_ingest.rs:245:5:
+assertion `left == right` failed
+  left: 0x79b658012e30
+ right: 0x79b658012610
+test prod_list_has_no_units_or_ingest ... FAILED
+toolaah-core-bin: SettleService unset: no valid fr60_bullion_jid / fr60_delivery_jid setting
+thread 'units_slot_on_real_postgres' (597455) panicked at crates/toolaah-core-bin/tests/wire_units_ingest.rs:299:5:
+assertion `left == right` failed
+  left: 0x79b65000a2f0
+ right: 0x79b650010e50
+test units_slot_on_real_postgres ... FAILED
+failures:
+failures:
+    ingest_slot_extracts
+    prod_list_has_no_units_or_ingest
+    units_slot_is_the_deps_snapshot
+    units_slot_on_real_postgres
+    units_unset_without_snapshot_ingest_set
+test result: FAILED. 0 passed; 5 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s
+error: test failed, to rerun pass `-p toolaah-core-bin --test wire_units_ingest`
