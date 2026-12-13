@@ -36,7 +36,11 @@
 //!
 //! # Deferred
 //! Not built here: HDR histograms per path x hop and the 10 s flush (04-lld/01-budgets-edge.md
-//! row M35), the RSS sampler, alerts, the monthly cost report, and the Postgres `MetricsStore`.
+//! row M35), the RSS sampler, alerts and the monthly cost report.
+//!
+//! # Postgres
+//! The Postgres store is `pg::PgMetricsStore` behind the `postgres` feature, with `pg::PgMetrics`
+//! as the port type; it is not yet wired into core-bin.
 #![deny(
     clippy::unwrap_used,
     clippy::expect_used,
