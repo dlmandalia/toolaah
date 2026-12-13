@@ -2,8 +2,9 @@
 //!
 //! `ReadViews` answers `Read::dashboard` and `Read::pending` from a `ReadStore` with keyset pages
 //! of 1 to 200 rows, and forwards `status` and `events` to a provider. `MemStore` applies the rules
-//! of `v_dashboard_party_period` and `v_pending` (contracts/sql/0100_read_views.sql) in memory; the
-//! Postgres store belongs to U2.09.
+//! of `v_dashboard_party_period` and `v_pending` (contracts/sql/0100_read_views.sql) in memory;
+//! `pg::PgReadStore` reads them from Postgres. Over Postgres the provider is
+//! `status_sse::StatusProvider` with `pg::PgStatusStore` (CR-133).
 // `toolaah_ports::Error` is >= 256 bytes by design (04-lld/00-error-codes §1), so result_large_err
 // fires on every fn returning it; allowed here as in contracts/ports/src/service.rs.
 #![allow(clippy::result_large_err)]

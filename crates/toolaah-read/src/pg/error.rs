@@ -1,5 +1,5 @@
-//! sqlx errors to `StoreError` (04-lld/00-error-codes.md §1-§3). No detail carries a DB message,
-//! SQL text or bound value.
+//! sqlx errors to `StoreError` and to `INTERNAL` (04-lld/00-error-codes.md §1-§3). No detail
+//! carries a DB message, SQL text or bound value.
 
 use toolaah_ports::{Error, ErrorCode};
 
@@ -12,8 +12,20 @@ pub(super) fn map(e: sqlx::Error) -> StoreError {
         sqlx::Error::Database(db) if db.code().as_deref() == Some("57014") => {
             StoreError::StatementTimeout
         }
-        _ => StoreError::Other(Error::new(ErrorCode::Internal, "database error")),
+        _ => StoreError::Other(db(e)),
     }
+}
+
+/// Any sqlx failure, with nothing of it kept: `INTERNAL` "database error" (`PgReadStore`,
+/// `PgStatusStore`).
+pub(super) fn db(_: sqlx::Error) -> Error {
+    Error::new(ErrorCode::Internal, "database error")
+}
+
+/// `n` as a bound `LIMIT`; a count past `i64::MAX` is `INTERNAL` "database error" too.
+pub(super) fn limit<N: TryInto<i64>>(n: N) -> Result<i64, Error> {
+    n.try_into()
+        .map_err(|_| Error::new(ErrorCode::Internal, "database error"))
 }
 
 #[cfg(test)]
@@ -107,6 +119,39 @@ mod tests {
     fn pg_map_row_not_found_and_pool_timeout_are_internal() {
         assert_internal(sqlx::Error::RowNotFound);
         assert_internal(sqlx::Error::PoolTimedOut);
+    }
+
+    #[test]
+    fn pg_db_error_is_internal_without_sql_text() {
+        for e in [
+            db("XX000"),
+            sqlx::Error::Protocol("SELECT secret FROM v_pending WHERE trade_id > 7".to_owned()),
+            sqlx::Error::ColumnDecode {
+                index: "SELECT period".to_owned(),
+                source: Box::new(FakeDb { code: "22P02" }),
+            },
+        ] {
+            let err = super::db(e);
+            assert_eq!(err.code, ErrorCode::Internal, "{err:?}");
+            assert_eq!(err.detail, "database error");
+            assert!(err.fields.is_empty(), "{err:?}");
+            let shown = format!("{err:?}");
+            assert!(!shown.contains("SELECT"), "{shown}");
+            assert!(!shown.contains("DROP"), "{shown}");
+            assert!(!shown.contains("v_pending"), "{shown}");
+        }
+    }
+
+    #[test]
+    fn pg_limit_past_i64_is_internal() {
+        assert_eq!(super::limit(201_usize).ok(), Some(201));
+        match super::limit(u64::MAX) {
+            Err(err) => {
+                assert_eq!(err.code, ErrorCode::Internal);
+                assert_eq!(err.detail, "database error");
+            }
+            Ok(n) => unreachable!("u64::MAX is past i64, got {n}"),
+        }
     }
 
     #[test]

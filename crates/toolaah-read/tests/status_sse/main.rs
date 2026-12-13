@@ -1,5 +1,5 @@
 //! U1.66 M26 `status_sse` tests: `StatusReader` over an in-memory `StatusStore` and the in-process
-//! `SseHub` on a test clock (AT-FR-62-a, AT-NFR-2-a).
+//! `SseHub` on a test clock (AT-FR-62-a, AT-NFR-2-a); CR-133 `StatusProvider` (`provider.rs`).
 // `toolaah_ports::Error` is >= 256 bytes by design (04-lld/00-error-codes §1); the store double's
 // signatures trip result_large_err, as in contracts/ports/src/service.rs.
 #![allow(clippy::result_large_err)]
@@ -8,6 +8,7 @@ mod at_fr_62;
 mod at_nfr_2;
 mod errors;
 mod port;
+mod provider;
 
 use std::future::Future;
 use std::pin::{Pin, pin};
