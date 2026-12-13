@@ -1,0 +1,207 @@
+# CR-125 core run on project toolaah-test (all commands from the worktree root)
+
+## A. bash deploy/images/test/build.sh (full output: build.txt)
+## 2026-12-13T07:31:24Z bash deploy/images/test/build.sh (commit base a427b7bb + working tree)
+== build toolaah-core:test
+Successfully tagged toolaah-core:test
+== build toolaah-wa-bridge:test
+Successfully tagged toolaah-wa-bridge:test
+== build toolaah-ai-adapter:test
+Successfully tagged toolaah-ai-adapter:test
+== build toolaah-gowa-stub:test
+Successfully tagged toolaah-gowa-stub:test
+exit=0
+
+## B1. up attempt 1 (stopped: host port 127.0.0.1:55432 held by a TIME_WAIT socket)
+## 2026-12-13T08:38:23Z docker compose -f compose.test.yml --profile full up -d --wait
+ Network toolaah-test_default  Creating
+ Network toolaah-test_default  Created
+ Volume toolaah-test_pgdata_t_standby  Creating
+ Volume toolaah-test_pgdata_t_standby  Created
+ Volume toolaah-test_waqueue_t  Creating
+ Volume toolaah-test_waqueue_t  Created
+ Volume toolaah-test_pgdata_t  Creating
+ Volume toolaah-test_pgdata_t  Created
+ Container toolaah-test-toolaah-ai-adapter-1  Creating
+ Container toolaah-test-toolaah-wa-bridge-1  Creating
+ Container toolaah-test-toolaah-postgres-1  Creating
+ Container toolaah-test-toolaah-gowa-stub-1  Creating
+ Container toolaah-test-toolaah-gowa-stub-1  Created
+ Container toolaah-test-toolaah-ai-adapter-1  Created
+ Container toolaah-test-toolaah-wa-bridge-1  Created
+ Container toolaah-test-toolaah-postgres-1  Created
+ Container toolaah-test-toolaah-postgres-standby-1  Creating
+ Container toolaah-test-toolaah-db-seed-1  Creating
+ Container toolaah-test-toolaah-postgres-standby-1  Created
+ Container toolaah-test-toolaah-db-seed-1  Created
+ Container toolaah-test-toolaah-core-1  Creating
+ Container toolaah-test-toolaah-core-1  Created
+ Container toolaah-test-toolaah-gowa-stub-1  Starting
+ Container toolaah-test-toolaah-ai-adapter-1  Starting
+ Container toolaah-test-toolaah-wa-bridge-1  Starting
+ Container toolaah-test-toolaah-postgres-1  Starting
+ Container toolaah-test-toolaah-ai-adapter-1  Started
+ Container toolaah-test-toolaah-gowa-stub-1  Started
+ Container toolaah-test-toolaah-wa-bridge-1  Started
+Error response from daemon: failed to set up container networking: driver failed programming external connectivity on endpoint toolaah-test-toolaah-postgres-1 (cdc04f515e340957fad7daf9f8dda4ac4ccbc3299198751610e931f614f84f12): failed to bind host port 127.0.0.1:55432/tcp: address already in use
+exit=1
+
+## B2. up attempt 2 (same containers as attempt 1; seed could not resolve toolaah-postgres)
+ Container toolaah-test-toolaah-postgres-standby-1  Starting
+ Container toolaah-test-toolaah-db-seed-1  Starting
+ Container toolaah-test-toolaah-db-seed-1  Started
+ Container toolaah-test-toolaah-postgres-standby-1  Started
+ Container toolaah-test-toolaah-postgres-standby-1  Waiting
+ Container toolaah-test-toolaah-db-seed-1  Waiting
+ Container toolaah-test-toolaah-postgres-1  Waiting
+ Container toolaah-test-toolaah-postgres-1  Healthy
+ Container toolaah-test-toolaah-db-seed-1  service "toolaah-db-seed" didn't complete successfully: exit 2
+ Container toolaah-test-toolaah-postgres-standby-1  Error
+service "toolaah-db-seed" didn't complete successfully: exit 2
+exit=1
+toolaah-db-seed-1     | db-seed: apply sql/0001_unit_commodity.sql
+toolaah-db-seed-1     | psql: error: could not translate host name "toolaah-postgres" to address: Name or service not known
+
+## 2026-12-13T08:41:21Z docker compose -f compose.test.yml --profile full down -v (after attempts 1-2)
+ Container toolaah-test-toolaah-ai-adapter-1  Stopping
+ Container toolaah-test-toolaah-wa-bridge-1  Stopping
+ Container toolaah-test-toolaah-core-1  Stopping
+ Container toolaah-test-toolaah-gowa-stub-1  Stopping
+ Container toolaah-test-toolaah-core-1  Stopped
+ Container toolaah-test-toolaah-core-1  Removing
+ Container toolaah-test-toolaah-wa-bridge-1  Stopped
+ Container toolaah-test-toolaah-wa-bridge-1  Removing
+ Container toolaah-test-toolaah-wa-bridge-1  Removed
+ Container toolaah-test-toolaah-core-1  Removed
+ Container toolaah-test-toolaah-postgres-standby-1  Stopping
+ Container toolaah-test-toolaah-db-seed-1  Stopping
+ Container toolaah-test-toolaah-db-seed-1  Stopped
+ Container toolaah-test-toolaah-db-seed-1  Removing
+ Container toolaah-test-toolaah-db-seed-1  Removed
+ Container toolaah-test-toolaah-gowa-stub-1  Stopped
+ Container toolaah-test-toolaah-gowa-stub-1  Removing
+ Container toolaah-test-toolaah-gowa-stub-1  Removed
+ Container toolaah-test-toolaah-ai-adapter-1  Stopped
+ Container toolaah-test-toolaah-ai-adapter-1  Removing
+ Container toolaah-test-toolaah-ai-adapter-1  Removed
+ Container toolaah-test-toolaah-postgres-standby-1  Stopped
+ Container toolaah-test-toolaah-postgres-standby-1  Removing
+ Container toolaah-test-toolaah-postgres-standby-1  Removed
+ Container toolaah-test-toolaah-postgres-1  Stopping
+ Container toolaah-test-toolaah-postgres-1  Stopped
+ Container toolaah-test-toolaah-postgres-1  Removing
+ Container toolaah-test-toolaah-postgres-1  Removed
+ Volume toolaah-test_waqueue_t  Removing
+ Volume toolaah-test_pgdata_t  Removing
+ Volume toolaah-test_pgdata_t_standby  Removing
+ Network toolaah-test_default  Removing
+ Volume toolaah-test_pgdata_t  Removed
+ Volume toolaah-test_waqueue_t  Removed
+ Volume toolaah-test_pgdata_t_standby  Removed
+ Network toolaah-test_default  Removed
+exit=0
+
+## B3. up attempt 3 (fresh volumes): seed step exits 3 at 0014 (D-607)
+## 2026-12-13T08:41:35Z docker compose -f compose.test.yml --profile full up -d --wait (attempt 3, fresh volumes)
+ Network toolaah-test_default  Creating
+ Network toolaah-test_default  Created
+ Volume toolaah-test_pgdata_t  Creating
+ Volume toolaah-test_pgdata_t  Created
+ Volume toolaah-test_pgdata_t_standby  Creating
+ Volume toolaah-test_pgdata_t_standby  Created
+ Volume toolaah-test_waqueue_t  Creating
+ Volume toolaah-test_waqueue_t  Created
+ Container toolaah-test-toolaah-wa-bridge-1  Creating
+ Container toolaah-test-toolaah-gowa-stub-1  Creating
+ Container toolaah-test-toolaah-postgres-1  Creating
+ Container toolaah-test-toolaah-ai-adapter-1  Creating
+ Container toolaah-test-toolaah-ai-adapter-1  Created
+ Container toolaah-test-toolaah-gowa-stub-1  Created
+ Container toolaah-test-toolaah-wa-bridge-1  Created
+ Container toolaah-test-toolaah-postgres-1  Created
+ Container toolaah-test-toolaah-db-seed-1  Creating
+ Container toolaah-test-toolaah-postgres-standby-1  Creating
+ Container toolaah-test-toolaah-db-seed-1  Created
+ Container toolaah-test-toolaah-postgres-standby-1  Created
+ Container toolaah-test-toolaah-core-1  Creating
+ Container toolaah-test-toolaah-core-1  Created
+ Container toolaah-test-toolaah-gowa-stub-1  Starting
+ Container toolaah-test-toolaah-ai-adapter-1  Starting
+ Container toolaah-test-toolaah-wa-bridge-1  Starting
+ Container toolaah-test-toolaah-postgres-1  Starting
+ Container toolaah-test-toolaah-wa-bridge-1  Started
+ Container toolaah-test-toolaah-postgres-1  Started
+ Container toolaah-test-toolaah-postgres-1  Waiting
+ Container toolaah-test-toolaah-postgres-1  Waiting
+ Container toolaah-test-toolaah-gowa-stub-1  Started
+ Container toolaah-test-toolaah-ai-adapter-1  Started
+ Container toolaah-test-toolaah-postgres-1  Healthy
+ Container toolaah-test-toolaah-postgres-1  Healthy
+ Container toolaah-test-toolaah-postgres-standby-1  Starting
+ Container toolaah-test-toolaah-db-seed-1  Starting
+ Container toolaah-test-toolaah-db-seed-1  Started
+ Container toolaah-test-toolaah-postgres-standby-1  Started
+ Container toolaah-test-toolaah-db-seed-1  Waiting
+ Container toolaah-test-toolaah-postgres-1  Waiting
+ Container toolaah-test-toolaah-postgres-standby-1  Waiting
+ Container toolaah-test-toolaah-postgres-1  Healthy
+ Container toolaah-test-toolaah-db-seed-1  service "toolaah-db-seed" didn't complete successfully: exit 3
+ Container toolaah-test-toolaah-postgres-standby-1  Healthy
+service "toolaah-db-seed" didn't complete successfully: exit 3
+exit=1
+toolaah-db-seed-1           | db-seed: apply sql/0014_grants_roles.sql
+toolaah-db-seed-1           | psql:/seed/sql/0014_grants_roles.sql:20: ERROR:  permission denied to create role
+toolaah-db-seed-1           | DETAIL:  Only roles with the CREATEROLE attribute may create roles.
+toolaah-db-seed-1           | CONTEXT:  SQL statement "create role toolaah_ro login"
+toolaah-db-seed-1           | PL/pgSQL function inline_code_block line 7 at SQL statement
+
+## C. core alone against the DB as the seed step left it
+## 2026-12-13T08:42:00Z docker compose -f compose.test.yml --profile full up -d --no-deps toolaah-core (DB migrated through 0013 only; seed step failed, D-607)
+ Container toolaah-test-toolaah-core-1  Starting
+ Container toolaah-test-toolaah-core-1  Started
+up exit=0
+state: exited exit=4
+## docker compose -f compose.test.yml --profile full logs toolaah-core
+toolaah-core-1  | toolaah-core-bin: ledger (M02): no Postgres `Ledger` impl is reachable from core-bin (`toolaah-ledger` is not a core-bin dependency); settings (M04) is built over the ledger, so prod cannot start
+## curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:18080/readyz
+000 (curl exit=7)
+
+## D. teardown
+## 2026-12-13T08:42:49Z docker compose -f compose.test.yml --profile full down -v
+ Container toolaah-test-toolaah-ai-adapter-1  Stopping
+ Container toolaah-test-toolaah-wa-bridge-1  Stopping
+ Container toolaah-test-toolaah-gowa-stub-1  Stopping
+ Container toolaah-test-toolaah-core-1  Stopping
+ Container toolaah-test-toolaah-wa-bridge-1  Stopped
+ Container toolaah-test-toolaah-wa-bridge-1  Removing
+ Container toolaah-test-toolaah-core-1  Stopped
+ Container toolaah-test-toolaah-core-1  Removing
+ Container toolaah-test-toolaah-core-1  Removed
+ Container toolaah-test-toolaah-postgres-standby-1  Stopping
+ Container toolaah-test-toolaah-db-seed-1  Stopping
+ Container toolaah-test-toolaah-db-seed-1  Stopped
+ Container toolaah-test-toolaah-db-seed-1  Removing
+ Container toolaah-test-toolaah-wa-bridge-1  Removed
+ Container toolaah-test-toolaah-db-seed-1  Removed
+ Container toolaah-test-toolaah-ai-adapter-1  Stopped
+ Container toolaah-test-toolaah-gowa-stub-1  Stopped
+ Container toolaah-test-toolaah-gowa-stub-1  Removing
+ Container toolaah-test-toolaah-postgres-standby-1  Stopped
+ Container toolaah-test-toolaah-postgres-standby-1  Removing
+ Container toolaah-test-toolaah-ai-adapter-1  Removing
+ Container toolaah-test-toolaah-postgres-standby-1  Removed
+ Container toolaah-test-toolaah-postgres-1  Stopping
+ Container toolaah-test-toolaah-gowa-stub-1  Removed
+ Container toolaah-test-toolaah-ai-adapter-1  Removed
+ Container toolaah-test-toolaah-postgres-1  Stopped
+ Container toolaah-test-toolaah-postgres-1  Removing
+ Container toolaah-test-toolaah-postgres-1  Removed
+ Volume toolaah-test_pgdata_t  Removing
+ Volume toolaah-test_waqueue_t  Removing
+ Volume toolaah-test_pgdata_t_standby  Removing
+ Network toolaah-test_default  Removing
+ Volume toolaah-test_pgdata_t  Removed
+ Volume toolaah-test_pgdata_t_standby  Removed
+ Volume toolaah-test_waqueue_t  Removed
+ Network toolaah-test_default  Removed
+exit=0

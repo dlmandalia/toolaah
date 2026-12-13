@@ -1,0 +1,16 @@
+## 2026-12-13T08:42:07Z cargo test -p toolaah-core-bin --test app_deps -- --nocapture
+## TOOLAAH_TEST_DB_URL=postgres://postgres:<tests/.secrets/pg_super_password>@127.0.0.1:55432/toolaah_test (project toolaah-test primary; standby vps in sync)
+## commit 0ae9849a
+   Compiling toolaah-core-bin v0.1.0 (/home/dipen/toolaah-wt/365-cr-125-d-605/crates/toolaah-core-bin)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 11.85s
+     Running tests/app_deps.rs (/home/dipen/.cargo-target/793/debug/build/toolaah-core-bin/389e27960ab04b6f/out/app_deps-389e27960ab04b6f)
+
+running 4 tests
+test start_without_deps_or_pgdb_exits_4_naming_pgdb ... ok
+test prod_deps_exits_4_naming_the_m02_ledger ... ok
+test outbox_enqueues_a_row_in_a_pg_tx ... ok
+test settings_load_latest_and_set_adds_a_version_row ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.43s
+
+exit=0
