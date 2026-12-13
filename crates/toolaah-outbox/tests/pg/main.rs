@@ -1,6 +1,7 @@
 #![cfg(feature = "pg-tests")]
-//! U2.00j M21 Postgres `PgOutboxStore` and `PgHandoffStore` against the `compose.test.yml` `db`
-//! profile (contracts/sql/0011, 0012, 0013, 0020, 0202, 0203; queue/store.rs, handoff/store.rs).
+//! U2.00j M21 Postgres `PgOutboxStore`, `PgHandoffStore` and (CR-137) `PgAwaitingPremium` against
+//! the `compose.test.yml` `db` profile (contracts/sql/0003, 0011, 0012, 0013, 0020, 0202, 0203;
+//! queue/store.rs, handoff/store.rs, scheduler/mod.rs).
 //! Each test builds a fresh schema and drops it at the end. The target builds only with
 //! `--features pg-tests`; then each test reads `TOOLAAH_TEST_PG_URL` (else `TOOLAAH_TEST_DB_URL`)
 //! and fails when both are unset or the server cannot be reached (no skip). `TestTx` is a
@@ -10,6 +11,7 @@
 // fires on helpers returning it; allowed here as in contracts/ports/src/service.rs.
 #![allow(clippy::result_large_err)]
 
+mod awaiting;
 mod e2e;
 mod handoff;
 mod kinds;
@@ -29,6 +31,7 @@ use toolaah_types::OutboxId;
 const SQL_FILES: &[&str] = &[
     "0001_unit_commodity.sql",
     "0002_party.sql",
+    "0003_trade_stock_alloc.sql",
     "0011_msg_claim.sql",
     "0012_outbox.sql",
     "0013_setting_metric.sql",
