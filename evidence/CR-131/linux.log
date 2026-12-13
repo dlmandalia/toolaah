@@ -1,0 +1,197 @@
+command: TOOLAAH_REQUIRE_PG=1 cargo test -p toolaah-sheet --features postgres --test pg (then the commands below, each with its own exit_code)
+timestamp: 2026-12-13T13:34:45Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS (WSL2)
+rust: rustc 1.100.0 (0ef1bc386 2026-11-09)
+checkout: 4564ab06 (factory/371-cr-131-d-611), /home/dipen/toolaah-wt/371-cr-131-d-611
+db: compose.test.yml --profile db (container toolaah-test-toolaah-postgres-1, postgres:16, 127.0.0.1:55432), user toolaah_app, db toolaah_test
+    TOOLAAH_TEST_DB_URL=postgres://*** (redacted); the libpq secret variable is read from the stack's app secret file (never shown)
+---
+## pg tests, TOOLAAH_REQUIRE_PG=1 (a skip would panic)
+$ env TOOLAAH_REQUIRE_PG=1 cargo test -p toolaah-sheet --features postgres --test pg
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.25s
+     Running tests/pg/main.rs (/home/dipen/.cargo-target/805/debug/build/toolaah-sheet/649549aee4521e8b/out/pg-649549aee4521e8b)
+
+running 5 tests
+test t9a_empty_event_table_is_empty_list ... ok
+test t9d_closed_pool_is_fixed_seam_error ... ok
+test t9c_events_writes_nothing ... ok
+test t9b_rows_in_seq_order_with_exact_cells_in_utc ... ok
+test t9e_service_rollback_over_pg_core_events ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.03s
+
+exit_code: 0
+
+## error-map unit tests
+$ cargo test -p toolaah-sheet --features postgres --lib
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.17s
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/805/debug/build/toolaah-sheet/2950350134e9647a/out/toolaah_sheet-2950350134e9647a)
+
+running 2 tests
+test pg::error::tests::other_errors_are_query_failed ... ok
+test pg::error::tests::pool_timeout_is_fixed_text ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+exit_code: 0
+
+## pg tests without TOOLAAH_TEST_DB_URL (skip mode)
+$ cargo test -p toolaah-sheet --features postgres --test pg -- --nocapture --test-threads=1
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.17s
+     Running tests/pg/main.rs (/home/dipen/.cargo-target/805/debug/build/toolaah-sheet/649549aee4521e8b/out/pg-649549aee4521e8b)
+
+running 5 tests
+test t9a_empty_event_table_is_empty_list ... SKIP pg: TOOLAAH_TEST_DB_URL unset
+ok
+test t9b_rows_in_seq_order_with_exact_cells_in_utc ... SKIP pg: TOOLAAH_TEST_DB_URL unset
+ok
+test t9c_events_writes_nothing ... SKIP pg: TOOLAAH_TEST_DB_URL unset
+ok
+test t9d_closed_pool_is_fixed_seam_error ... SKIP pg: TOOLAAH_TEST_DB_URL unset
+ok
+test t9e_service_rollback_over_pg_core_events ... SKIP pg: TOOLAAH_TEST_DB_URL unset
+ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+exit_code: 0
+
+## default features
+$ cargo test -p toolaah-sheet
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.12s
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/805/debug/build/toolaah-sheet/0967ca3231a93a3d/out/toolaah_sheet-0967ca3231a93a3d)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/sheet_dry_run.rs (/home/dipen/.cargo-target/805/debug/build/toolaah-sheet/6f3f3204cd0b785e/out/sheet_dry_run-6f3f3204cd0b785e)
+
+running 10 tests
+test tests::at_fr_41_a ... ok
+test tests::at_fr_87_a ... ok
+test tests::oversize_header_exits_2_with_no_report ... ok
+test tests::oversize_first_data_record_names_record_2 ... ok
+test tests::oversize_multibyte_record_is_not_a_utf8_error ... ok
+test tests::oversize_single_line_record_exits_2 ... ok
+test tests::record_of_exactly_the_limit_is_accepted ... ok
+test tests::oversize_unbalanced_quote_spanning_lines_exits_2 ... ok
+test tests::oversize_read_consumes_at_most_limit_plus_one ... ok
+test tests::sheet_import_dry_run_smoke ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/env_guard/main.rs (/home/dipen/.cargo-target/805/debug/build/toolaah-sheet/50e230b9be42e695/out/env_guard-50e230b9be42e695)
+
+running 5 tests
+test error_display_has_no_id ... ok
+test non_prod_same_id_refused ... ok
+test non_prod_different_ids_ok ... ok
+test non_prod_same_id_with_whitespace_refused ... ok
+test prod_same_id_ok ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/import/main.rs (/home/dipen/.cargo-target/805/debug/build/toolaah-sheet/2327dd48f4b23f83/out/import-2327dd48f4b23f83)
+
+running 4 tests
+test import::at_fr_87_a ... ok
+test import::import_implements_port_against_mock ... ok
+test import::at_fr_41_a ... ok
+test import::import_errors_typed_zero_writes ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/mirror/main.rs (/home/dipen/.cargo-target/805/debug/build/toolaah-sheet/3095a49a6af55617/out/mirror-3095a49a6af55617)
+
+running 8 tests
+test mirror_access::mirror_at_fr_106_a_user_edit_denied ... ok
+test mirror_access::mirror_at_fr_66_a_bot_sheet_write_refused ... ok
+test mirror_payload::mirror_payload_rejects_non_strict_json ... ok
+test mirror_payload::mirror_payload_strict_json_decodes_escapes ... ok
+test mirror_port::mirror_implements_port_against_mock ... ok
+test mirror_push::mirror_push_is_idempotent ... ok
+test mirror_errors::mirror_errors_typed_zero_writes ... ok
+test mirror_push::mirror_batches_at_most_500_rows ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/net_col_t/main.rs (/home/dipen/.cargo-target/805/debug/build/toolaah-sheet/441a7784f71d15c3/out/net_col_t-441a7784f71d15c3)
+
+running 8 tests
+test net_col_t_cr065_goldens ... ok
+test net_col_t_inv_no_charset ... ok
+test net_col_t_rate_paise_and_grouping ... ok
+test net_col_t_never_a_formula ... ok
+test net_col_t_kg_decimals ... ok
+test net_col_t_refusals ... ok
+test net_col_t_short_prints_net_short_e4 ... ok
+test net_col_t_unlinked_is_inv_dash ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/pg/main.rs (/home/dipen/.cargo-target/805/debug/build/toolaah-sheet/f774bb4435dc3b5f/out/pg-f774bb4435dc3b5f)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/rollback/main.rs (/home/dipen/.cargo-target/805/debug/build/toolaah-sheet/2133f5f5e017746b/out/rollback-2133f5f5e017746b)
+
+running 4 tests
+test rollback_at_fr_107_a_zero_lost_events ... ok
+test rollback_implements_port_against_mock ... ok
+test rollback_errors_typed_zero_writes ... ok
+test rollback_batches_at_most_500_rows ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/service/main.rs (/home/dipen/.cargo-target/805/debug/build/toolaah-sheet/3b5e716836145450/out/service-3b5e716836145450)
+
+running 5 tests
+test service_a_mirror_delegates_to_mirror ... ok
+test service_b_import_delegates_to_history_import ... ok
+test service_c_shadow_diff_delegates_to_shadow_diff ... ok
+test service_d_rollback_delegates_to_rollback ... ok
+test service_e_port_errors_equal_operation_errors ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/shadow_diff/main.rs (/home/dipen/.cargo-target/805/debug/build/toolaah-sheet/01cd1c4ea8e54447/out/shadow_diff-01cd1c4ea8e54447)
+
+running 5 tests
+test shadow_diff_at_fr_41_a_gc10_cases ... ok
+test shadow_diff_at_fr_98_a_reply_time_error_rate ... ok
+test shadow_diff_implements_port_against_mock ... ok
+test shadow_diff_errors_typed_zero_writes ... ok
+test shadow_diff_runs_are_stateless ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests toolaah_sheet
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+exit_code: 0
+
+## feature wiring
+$ cargo tree -p toolaah-sheet -e normal | grep -c sqlx
+0
+
+$ cargo tree -p toolaah-sheet -e normal --features postgres --depth 1
+toolaah-sheet v0.1.0 (/home/dipen/toolaah-wt/371-cr-131-d-611/crates/toolaah-sheet)
+├── async-trait v0.1.92 (proc-macro)
+├── sqlx v0.9.1
+├── toolaah-ports v0.1.0 (/home/dipen/toolaah-wt/371-cr-131-d-611/contracts/ports)
+└── toolaah-types v0.1.0 (/home/dipen/toolaah-wt/371-cr-131-d-611/contracts/types)
+
+$ cargo clippy -p toolaah-sheet --all-targets --features postgres -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.21s
+exit_code: 0
+
+$ cargo clippy -p toolaah-sheet --all-targets -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.11s
+exit_code: 0
+
