@@ -1,0 +1,2 @@
+$ docker compose -f compose.test.yml logs toolaah-wa-bridge
+toolaah-wa-bridge-1  | toolaah-wa-bridge test listener on 0.0.0.0:8080
