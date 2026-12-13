@@ -4,9 +4,12 @@
 //! `main` builds `SystemClock` and calls [`run`]. With the cargo feature `test-clock` it also
 //! builds a `FakeClock` at the system wall time and calls `run_test_clock` instead, which runs
 //! like [`run`] but, when the loaded `site.toml` has `site = "test"`, runs on that `FakeClock` and
-//! serves `POST /v1/test/clock` through `start_test_clock` (CR-120). Modes: serve (default) and
-//! `--ingest` (M28 stdio child). The binary always runs [`Mode::Prod`]; tests call [`start`] in
-//! [`Mode::Test`] with a `FakeClock` and injected config values, connector and dependency ports.
+//! serves `POST /v1/test/clock` through `start_test_stack` (CR-120, CR-129). Modes: serve (default)
+//! and `--ingest` (M28 stdio child). The binary runs [`Mode::Prod`], with one exception: a
+//! `test-clock` build whose `site.toml` has `site = "test"` boots the test stack in [`Mode::Test`]
+//! through `start_test_stack` (CR-129, D-609; step 7a). Every other build and site is
+//! [`Mode::Prod`] and exits 4 on an unset slot. Tests call [`start`] in [`Mode::Test`] with a
+//! `FakeClock` and injected config values, connector and dependency ports.
 //!
 //! Runtime: tokio multi-thread with [`worker_threads`] = min(cores, 8) and the default blocking
 //! pool. Start-up order; each step fails fast with its exit code and nothing is served before
@@ -28,11 +31,25 @@
 //!    marks the node fenced. With a `PgDb` handle, the M06 `Units` snapshot is then read once on
 //!    its reads pool (CR-085 `PgUnits::load`) for `Deps.units`; a failed read exits 5.
 //! 6. settings snapshot: injected `DepPorts` are used as given. Without them (the binary always),
-//!    `deps_prod::prod_deps` builds them from the `PgDb` handle: the M02 ledger first
-//!    (`PgLedger`), then the M04 `SettingsStore` snapshot loaded once (a failed load exits 5) and
-//!    the M21 outbox. No `PgDb` handle and no injected `DepPorts` exits 4.
+//!    `deps_prod::prod_deps` builds them from the `PgDb` handle (the test stack: step 7a's ledger
+//!    rule): the M02 ledger first (`PgLedger`), then the M04 `SettingsStore` snapshot loaded once
+//!    (a failed load exits 5) and the M21 outbox. No `PgDb` handle and no injected `DepPorts`
+//!    exits 4.
 //! 7. `Deps`, `wire_all` over the generated registry, then `build(mode)`: in prod any unset or
 //!    mock port slot exits 4.
+//!
+//!    7a. Test stack only (`test-clock` and `site = "test"`, CR-129): step 6 without injected
+//!    `DepPorts` uses `deps_prod::prod_ledger` when it returns a ledger, else the marked M02 double
+//!    `test_mode::TestStackLedger` (D-608 / CR-128: a build without `postgres`) with the line
+//!    `toolaah-core-bin: WARN ledger (M02): test-stack test double in use (<why>)`, then
+//!    `deps_prod::prod_deps_with`. After `build(Mode::Test)`, `test_mode::fill_placeholders` gives
+//!    each still-unset slot of `test_mode::PLACEHOLDER_PORTS` a placeholder that answers 503
+//!    `3004` `port <name> not wired in the test stack`; a set slot is never replaced and any other
+//!    unset slot exits 4. One line per filled name, in `PORTS` order, then one for the api
+//!    `wa_outbox` seam (also given a placeholder): `toolaah-core-bin: WARN port <name> not wired
+//!    in the test stack; placeholder answers 503`. Last, `toolaah-core-bin: WARN port bridge_auth
+//!    not wired in the test stack; left unset, /wa/* and /asks/* answer 401`: `bridge_auth` gets
+//!    no placeholder.
 //! 8. startup ack L0 = `pg_current_wal_lsn()` on the mon connection, kept in `AppState`.
 //! 9. `spawn_all` over the generated worker registry.
 //! 10. bind: `toolaah-api`'s router with its own edge stack (LoadShed -> ConcurrencyLimit(64) ->
@@ -55,7 +72,7 @@
 //!     with a `SourceAuth` that delegates to it; without one (always, on this base) nothing is
 //!     injected and every `X-Source: wa` request is 401 (evidence/CR-093/defects.md).
 //!     CR-120: only with the cargo feature `test-clock` and `site = "test"`, `start_test_clock`
-//!     also mounts `wire::test_clock::routes` at `POST /v1/test/clock`, after the source-auth
+//!     (and `start_test_stack`) also mounts `wire::test_clock::routes` at `POST /v1/test/clock`, after the source-auth
 //!     injection and outside every `edge::wrap` (no `X-Source`, idempotency or edge limit). A
 //!     default build, or any other site, has no such route (404).
 //!
@@ -81,7 +98,7 @@ use tokio::net::TcpListener;
 use tokio::sync::Mutex;
 use tokio::task::JoinHandle;
 use toolaah_api::edge::SourceAuth;
-use toolaah_api::routes::wa::BridgeAuth;
+use toolaah_api::routes::wa::{BridgeAuth, WaOutboxSource};
 use toolaah_clock::{Clock, Mono};
 #[cfg(feature = "test-clock")]
 use toolaah_clock::FakeClock;
@@ -312,7 +329,7 @@ fn exit_code(res: Result<(), StartError>) -> ExitCode {
 
 fn run_prod(args: &[String], clock: Arc<dyn Clock>) -> Result<(), StartError> {
     let config = load_config(config_path(args)?)?;
-    serve_prod(clock, config, start)
+    serve_prod(clock, config, Mode::Prod, start)
 }
 
 #[cfg(feature = "test-clock")]
@@ -323,10 +340,10 @@ fn run_test_clock_prod(
 ) -> Result<(), StartError> {
     let (config, site) = load_site_config(config_path(args)?)?;
     if site != "test" {
-        return serve_prod(sys, config, start);
+        return serve_prod(sys, config, Mode::Prod, start);
     }
-    serve_prod(Arc::new(fake.clone()), config, move |st| {
-        start_test_clock(st, "test", fake)
+    serve_prod(Arc::new(fake.clone()), config, Mode::Test, move |st| {
+        start_test_stack(st, "test", fake)
     })
 }
 
@@ -345,11 +362,12 @@ fn config_path(args: &[String]) -> Result<&Path, StartError> {
     }
 }
 
-/// The prod runtime: `start_app` over a [`Mode::Prod`] `Startup` on `clock` and `config`, served
-/// until SIGTERM or Ctrl-C.
+/// The prod runtime: `start_app` over a `Startup` in `mode` ([`Mode::Prod`], or [`Mode::Test`] for
+/// the test stack only) on `clock` and `config`, served until SIGTERM or Ctrl-C.
 fn serve_prod<F, Fut>(
     clock: Arc<dyn Clock>,
     config: StartConfig,
+    mode: Mode,
     start_app: F,
 ) -> Result<(), StartError>
 where
@@ -364,7 +382,7 @@ where
         .map_err(|e| StartError::new(1, format!("tokio runtime: {e}")))?;
     rt.block_on(async move {
         let app = start_app(Startup {
-            mode: Mode::Prod,
+            mode,
             clock: clock.clone(),
             config,
             connector: Arc::new(PgConnector::new(clock)),
@@ -459,7 +477,7 @@ async fn os_signal() {
 
 /// Steps 3-10: connect, fence, `Deps`, wire, build, L0, workers, bind.
 pub async fn start(st: Startup) -> Result<App, StartError> {
-    start_with(st, None).await
+    start_with(st, None, false).await
 }
 
 /// [`start`] (CR-120); when `site == "test"` step 10 also mounts `wire::test_clock::routes` over
@@ -476,14 +494,46 @@ pub async fn start_test_clock(
             crate::wire::test_clock::routes(clock),
         )
     });
-    start_with(st, extra).await
+    start_with(st, extra, false).await
+}
+
+/// The test-stack boot (CR-129, D-609). With any `site` other than `"test"` this is
+/// [`start_test_clock`] in `st.mode`, so a `Mode::Prod` startup exits 4 on an unset slot. With
+/// `site == "test"` it runs in [`Mode::Test`] and mounts `POST /v1/test/clock` as
+/// [`start_test_clock`] does. Without `st.deps` it builds them with `test_mode::stack_deps` (the
+/// real ledger, or the marked `TestStackLedger` while `deps_prod::prod_ledger` fails). After
+/// `build` it fills every still-unset slot of `test_mode::PLACEHOLDER_PORTS` with a placeholder
+/// that answers 503 `3004` `port <name> not wired in the test stack` (an unset slot outside that
+/// list exits 4), gives the api the `wa_outbox` placeholder, and prints one WARN line per filled
+/// name, then for `wa_outbox` and for `bridge_auth`, which stays unset (`/wa/*` and `/asks/*`
+/// answer 401).
+#[cfg(feature = "test-clock")]
+pub async fn start_test_stack(
+    st: Startup,
+    site: &str,
+    clock: FakeClock,
+) -> Result<App, StartError> {
+    if site != "test" {
+        return start_test_clock(st, site, clock).await;
+    }
+    let st = Startup {
+        mode: Mode::Test,
+        ..st
+    };
+    let extra = (
+        crate::wire::test_clock::PATH,
+        crate::wire::test_clock::routes(clock),
+    );
+    start_with(st, Some(extra), true).await
 }
 
 /// Steps 3-10; `extra` is a `(path, router)` mounted on the step-10 router after the source-auth
-/// injection, so no `edge::wrap` or source-auth layer covers it.
+/// injection, so no `edge::wrap` or source-auth layer covers it. `stack` is the test-stack boot of
+/// [`start_test_stack`]; every other caller passes `false`.
 async fn start_with(
     st: Startup,
     extra: Option<(&'static str, axum::Router)>,
+    stack: bool,
 ) -> Result<App, StartError> {
     let Startup {
         mode,
@@ -502,7 +552,7 @@ async fn start_with(
     let units = load_units(conn.pg.as_ref()).await?;
     let dp = match (deps, &conn.pg) {
         (Some(dp), _) => dp,
-        (None, Some(pg)) => crate::deps_prod::prod_deps(pg, clock.clone()).await?,
+        (None, Some(pg)) => built_deps(pg, clock.clone(), stack).await?,
         (None, None) => {
             return Err(StartError::new(
                 4,
@@ -527,7 +577,8 @@ async fn start_with(
     if let Some(extra) = wire_extra {
         extra(&mut b, &deps);
     }
-    let state = b.build(mode)?;
+    let mut state = b.build(mode)?;
+    let wa_outbox = stack_placeholders(&mut state, stack)?;
     state.ready.set_db_ok(true);
     state.ready.set_standbys_needed(config.standbys_needed);
     state.ready.set_fenced(fenced(&probe));
@@ -537,7 +588,7 @@ async fn start_with(
         .await
         .map_err(|e| StartError::new(5, format!("startup ack L0: {e}")))?;
     state.set_startup_l0(l0);
-    let mut router = router(&state)?;
+    let mut router = router_with(&state, wa_outbox)?;
     if let Some((path, extra)) = extra {
         router = router.route_service(path, extra.into_service::<axum::body::Body>());
     }
@@ -570,7 +621,15 @@ async fn start_with(
 /// `edge::wrap`, then the source-auth injection when the api has a `bridge_auth`. Exit 4 when the
 /// api state cannot be built.
 pub fn router(state: &AppState) -> Result<axum::Router, StartError> {
-    let api = api_state(state)?;
+    router_with(state, None)
+}
+
+/// [`router`], with `wa_outbox` given to the api state when it has none (the test stack only).
+fn router_with(
+    state: &AppState,
+    wa_outbox: Option<Arc<dyn WaOutboxSource>>,
+) -> Result<axum::Router, StartError> {
+    let api = api_state(state, wa_outbox)?;
     let reports = toolaah_api::edge::wrap(
         crate::wire::pending_delivery::routes(state.pending_delivery.clone()),
         state.clock.clone(),
@@ -602,6 +661,67 @@ pub fn router(state: &AppState) -> Result<axum::Router, StartError> {
         router = toolaah_api::edge::with_source_auth(router, Arc::new(BridgeSource(auth)));
     }
     Ok(router)
+}
+
+/// Step 6 without injected `DepPorts`: `test_mode::stack_deps` for the test stack, else
+/// `deps_prod::prod_deps`.
+#[cfg(feature = "test-clock")]
+async fn built_deps(
+    pg: &Arc<PgDb>,
+    clock: Arc<dyn Clock>,
+    stack: bool,
+) -> Result<DepPorts, StartError> {
+    if stack {
+        crate::test_mode::stack_deps(pg, clock).await
+    } else {
+        crate::deps_prod::prod_deps(pg, clock).await
+    }
+}
+
+/// Without `test-clock` there is no test stack: always `deps_prod::prod_deps`.
+#[cfg(not(feature = "test-clock"))]
+async fn built_deps(
+    pg: &Arc<PgDb>,
+    clock: Arc<dyn Clock>,
+    _stack: bool,
+) -> Result<DepPorts, StartError> {
+    crate::deps_prod::prod_deps(pg, clock).await
+}
+
+/// The test-stack step after `build` (CR-129): `test_mode::fill_placeholders` on a clone of the
+/// slots, stored back before the router and workers see them, with one WARN line per filled name
+/// in `PORTS` order, then for `wa_outbox` and `bridge_auth` (neither is set by `api_state`). The
+/// `wa_outbox` placeholder for the api; `None` when not `stack`.
+#[cfg(feature = "test-clock")]
+fn stack_placeholders(
+    state: &mut AppState,
+    stack: bool,
+) -> Result<Option<Arc<dyn WaOutboxSource>>, StartError> {
+    if !stack {
+        return Ok(None);
+    }
+    let mut ports = (*state.ports).clone();
+    let filled = crate::test_mode::fill_placeholders(&mut ports)?;
+    state.ports = Arc::new(ports);
+    for name in filled.into_iter().chain(["wa_outbox"]) {
+        eprintln!(
+            "toolaah-core-bin: WARN port {name} not wired in the test stack; placeholder answers 503"
+        );
+    }
+    eprintln!(
+        "toolaah-core-bin: WARN port bridge_auth not wired in the test stack; left unset, /wa/* \
+         and /asks/* answer 401"
+    );
+    Ok(Some(Arc::new(crate::test_mode::Unwired)))
+}
+
+/// Without `test-clock` there is no test stack and nothing to fill.
+#[cfg(not(feature = "test-clock"))]
+fn stack_placeholders(
+    _state: &mut AppState,
+    _stack: bool,
+) -> Result<Option<Arc<dyn WaOutboxSource>>, StartError> {
+    Ok(None)
 }
 
 /// The M06 `Units` snapshot for `Deps.units`: one `PgUnits::load` on the reads pool of `pg`
@@ -713,8 +833,11 @@ pub fn spawn_all(s: &AppState) -> Vec<JoinHandle<()>> {
 /// Step 10 input: the api state with the readiness `Db` wrapper and every port slot that is set.
 /// The api-local seams `trade_reader` and `trade_events` (CR-115) pass from their non-`PORTS`
 /// slots when set. `WaFlow`, `wa_outbox` and `bridge_auth` stay unset; each is listed with its owner
-/// in evidence/U2.00z/remaining.md.
-fn api_state(s: &AppState) -> Result<toolaah_api::edge::AppState, StartError> {
+/// in evidence/U2.00z/remaining.md; the test stack passes its `wa_outbox` placeholder (CR-129).
+fn api_state(
+    s: &AppState,
+    wa_outbox: Option<Arc<dyn WaOutboxSource>>,
+) -> Result<toolaah_api::edge::AppState, StartError> {
     let (Some(read), Some(settings)) = (s.ports.read.clone(), s.ports.settings.clone()) else {
         return Err(StartError::new(
             4,
@@ -760,6 +883,11 @@ fn api_state(s: &AppState) -> Result<toolaah_api::edge::AppState, StartError> {
     }
     if let Some(events) = s.trade_events.clone() {
         api = api.with_trade_events(events);
+    }
+    if let Some(outbox) = wa_outbox
+        && api.wa_outbox.is_none()
+    {
+        api = api.with_wa_outbox(outbox);
     }
     Ok(api)
 }
