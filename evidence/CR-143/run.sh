@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # CR-143 evidence run: the new wire_wa_mount (live DB on, every case run, none may skip), the
-# unchanged wire_wa (3 pass, 9 ignored, as on origin/main), clippy, and the acceptance greps.
+# unchanged wire_wa (4 pass, 9 ignored, as on origin/main), clippy, and the acceptance greps.
 #
 # Run: bash evidence/CR-143/run.sh <linux|windows> [worktree] 2>&1 | tee evidence/CR-143/<run>.log
 # Windows: from PowerShell, wsl -- bash -l <worktree>/evidence/CR-143/run.sh windows <worktree>
@@ -69,7 +69,7 @@ else
 fi
 
 echo
-echo "## wire_wa unchanged (AC5: 3 pass, 9 ignored)"
+echo "## wire_wa unchanged (AC5: 4 pass, 9 ignored, as on origin/main)"
 tests wire_wa default
 
 echo
