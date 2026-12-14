@@ -4,22 +4,29 @@
 //! `/test/reset`) and the fake clock (`POST /v1/test/clock` on core and
 //! bridge, 03-hld-test.md §4).
 //!
-//! Where the contract has no field for what an AT reads (the trade's peti
-//! count and allotted bars, D-604), the field the HLD names is read from
-//! `GET /v1/trades/{id}` and a missing field is an error.
+//! The trade's peti count and allotted bars are read from
+//! `GET /v1/trades/{id}` as the published Trade schema names them
+//! (`peti_count`, `allotted_bars`; CR-121). A missing field is an error,
+//! never a zero.
+//!
+//! Before the first core call, [`Ctx::start`] applies `notes/seed.sql`
+//! (one legal entity, one issuer) to the stack's primary once per process
+//! and reads the legal entity's id back (CR-151, D-631).
 
 use std::collections::hash_map::RandomState;
 use std::fmt;
 use std::hash::{BuildHasher, Hasher};
 use std::net::SocketAddr;
 use std::num::NonZeroU32;
+use std::sync::OnceLock;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::thread;
 use std::time::Duration;
 
-use super::fixture::{self, KG, LEGAL_ENTITY_ID, SILVER_ID};
+use super::fixture::{self, KG, LEGAL_ENTITY_NAME, SILVER_ID};
 use super::http::{self, Response};
 use super::json::{self, Value, quote};
+use crate::booking_post::{db, ops};
 use crate::stack::{self, RetryPolicy, SERVICES};
 
 /// Every failure of the suite: a message with enough context to act on.
@@ -134,6 +141,9 @@ const TIMEOUT: Duration = Duration::from_secs(5);
 #[derive(Debug, Clone, Copy)]
 pub struct Core {
     pub addr: SocketAddr,
+    /// `legal_entity.id` of the seeded [`LEGAL_ENTITY_NAME`] row, used for
+    /// every party the suite creates.
+    pub legal_entity_id: i64,
 }
 
 /// What `GET /v1/trades/{id}` shows that the ATs read.
@@ -148,23 +158,19 @@ pub struct TradeView {
 }
 
 impl TradeView {
-    /// Silver peti count (`peti_count`, HLD v0.27 §2). Not in the
-    /// published Trade schema (D-604).
+    /// Silver peti count (`peti_count`, FR-125; Trade schema).
     pub fn peti_count(&self) -> R<i64> {
-        int(
-            &self.raw,
-            "peti_count",
-            "trade (D-604: no peti read surface)",
-        )
+        int(&self.raw, "peti_count", "trade")
     }
 
-    /// Bars allotted to the trade (`bars`, a list). Not in the published
-    /// Trade schema (D-604).
+    /// Bars with a live allocation to the trade: the length of
+    /// `allotted_bars` (`{bar_id, bar_no, weight}` items; Trade schema,
+    /// getTrade only). A missing or non-array field is an error.
     pub fn bar_count(&self) -> R<usize> {
-        match self.raw.get("bars") {
+        match self.raw.get("allotted_bars") {
             Some(Value::Array(a)) => Ok(a.len()),
             _ => fail(format!(
-                "trade without a `bars` list (D-604: no allotted-bar read surface): {}",
+                "trade without an `allotted_bars` array: {}",
                 short(&self.raw)
             )),
         }
@@ -180,6 +186,77 @@ pub struct Booking<'a> {
     pub mcx_paise: i64,
     pub premium_paise: i64,
     pub promised_date: &'a str,
+}
+
+/// The `POST /v1/parties` body (`PartyCreate`).
+pub fn party_body(code: &str, name: &str, role: &str, legal_entity_id: i64) -> String {
+    format!(
+        r#"{{"code":{},"display_name":{},"legal_entity_id":{legal_entity_id},"tds_rate_bp":10,"roles":[{}]}}"#,
+        quote(code),
+        quote(name),
+        quote(role),
+    )
+}
+
+/// The `POST /v1/trades` body: a `NORMAL` silver trade with MCX and
+/// premium booked (core trade types are `NORMAL` and `INCOMPLETE`).
+pub fn trade_body(b: &Booking<'_>) -> String {
+    format!(
+        r#"{{"side":{},"pricing_type":"FIXED_MCX","trade_type":"NORMAL","counterparty_id":{},"commodity_id":{SILVER_ID},"qty":{{"value":"{}","unit_code":"{KG}"}},"mcx_paise":"{}","premium_paise":"{}","promised_date":{}}}"#,
+        quote(b.side),
+        b.party,
+        b.qty_e4,
+        b.mcx_paise,
+        b.premium_paise,
+        quote(b.promised_date),
+    )
+}
+
+/// `notes/seed.sql`: the guarded legal entity and issuer inserts.
+pub const SEED_SQL: &str = include_str!("seed.sql");
+
+/// `docker compose -f compose.test.yml exec -T toolaah-postgres psql ...
+/// -c <SEED_SQL>` with `ON_ERROR_STOP=1`. Building it spawns nothing.
+pub fn seed_cmd() -> ops::Cmd {
+    db::psql_cmd(SEED_SQL)
+}
+
+/// Reads the seeded legal entity's id back by its name.
+pub fn seeded_id_cmd() -> ops::Cmd {
+    db::psql_cmd(&format!(
+        "select id from legal_entity where name = '{LEGAL_ENTITY_NAME}' order by id"
+    ))
+}
+
+/// The one positive id in `psql -A -t` output, else an error.
+pub fn seeded_id(out: &str) -> R<i64> {
+    let rows: Vec<&str> = out.lines().map(str::trim).filter(|l| !l.is_empty()).collect();
+    match rows.as_slice() {
+        [one] => match one.parse::<i64>() {
+            Ok(id) if id > 0 => Ok(id),
+            _ => fail(format!(
+                "legal_entity {LEGAL_ENTITY_NAME:?}: id {one:?} is not a positive integer"
+            )),
+        },
+        _ => fail(format!(
+            "legal_entity {LEGAL_ENTITY_NAME:?}: want exactly one row after the seed, got {}: {out:?}",
+            rows.len()
+        )),
+    }
+}
+
+fn run_seed() -> R<i64> {
+    let err = |e: crate::outbound::api::E2eError| E2eError(format!("notes seed (CR-151): {}", e.0));
+    ops::run(&seed_cmd()).map_err(err)?;
+    seeded_id(&ops::run(&seeded_id_cmd()).map_err(err)?)
+}
+
+/// Applies `notes/seed.sql` to the stack's primary once per process and
+/// returns the seeded legal entity id. A failure is an `Err` for every AT
+/// that asks; nothing skips.
+pub fn seed() -> R<i64> {
+    static SEEDED: OnceLock<R<i64>> = OnceLock::new();
+    SEEDED.get_or_init(run_seed).clone()
 }
 
 impl Core {
@@ -228,11 +305,11 @@ impl Core {
 
     pub fn create_party(&self, role: &str) -> R<i64> {
         let t = tag();
-        let body = format!(
-            r#"{{"code":{},"display_name":{},"legal_entity_id":{LEGAL_ENTITY_ID},"tds_rate_bp":10,"roles":[{}]}}"#,
-            quote(&format!("U322{t}")),
-            quote(&format!("U322 NOTES {t}")),
-            quote(role),
+        let body = party_body(
+            &format!("U322{t}"),
+            &format!("U322 NOTES {t}"),
+            role,
+            self.legal_entity_id,
         );
         let v = self.ok("POST", "/v1/parties", Some(&body))?;
         int(&v, "id", "createParty reply")
@@ -240,15 +317,7 @@ impl Core {
 
     /// `POST /v1/trades`: a silver trade with MCX and premium booked.
     pub fn book(&self, b: &Booking<'_>) -> R<i64> {
-        let body = format!(
-            r#"{{"side":{},"pricing_type":"FIXED_MCX","trade_type":"standard","counterparty_id":{},"commodity_id":{SILVER_ID},"qty":{{"value":"{}","unit_code":"{KG}"}},"mcx_paise":"{}","premium_paise":"{}","promised_date":{}}}"#,
-            quote(b.side),
-            b.party,
-            b.qty_e4,
-            b.mcx_paise,
-            b.premium_paise,
-            quote(b.promised_date),
-        );
+        let body = trade_body(b);
         let v = self.ok("POST", "/v1/trades", Some(&body))?;
         int(&v, "id", "createTrade reply")
     }
@@ -636,8 +705,9 @@ pub struct Ctx {
 }
 
 impl Ctx {
-    /// Waits for core, bridge and stub, resets the stub and sets the fake
-    /// clock on core and bridge to `rfc3339`.
+    /// Waits for core, bridge and stub, applies `notes/seed.sql` (once per
+    /// process, [`seed`]), resets the stub and sets the fake clock on core
+    /// and bridge to `rfc3339`.
     pub fn start(rfc3339: &str) -> R<Self> {
         let policy = RetryPolicy {
             attempts: NonZeroU32::MIN.saturating_add(29),
@@ -651,8 +721,10 @@ impl Ctx {
                     .map_err(|e| E2eError(format!("{name} not healthy: {e} (D-600, D-601)")))?;
             }
         }
+        let legal_entity_id = seed()?;
         let core = Core {
             addr: service(fixture::CORE)?,
+            legal_entity_id,
         };
         let stub = Stub {
             addr: service(fixture::STUB)?,

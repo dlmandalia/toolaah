@@ -1,8 +1,9 @@
 //! Stack facts and golden values the notes ATs use, defined once.
 //!
-//! The test stack has no member list or group seed of its own yet
-//! (`tests/site/` holds only `primary.toml`, D-600), so group JIDs are read
-//! from core Settings at run time and the two member phones are fixed here.
+//! The stack seed (`tests/site/seed.sql`) holds FR-60 settings only. The
+//! suite adds its own master rows from `notes/seed.sql` (one legal entity,
+//! one issuer for the Q series; CR-151). Group JIDs are read from core
+//! Settings at run time and the two member phones are fixed here.
 
 /// Compose service names, looked up in `crate::stack::SERVICES`.
 pub const CORE: &str = "toolaah-core";
@@ -21,8 +22,11 @@ pub const X_PHONE: &str = "919800000101";
 /// Y: the LKS member who confirms the buyback premium. Never X.
 pub const Y_PHONE: &str = "919800000102";
 
-/// Seeded legal entity for new parties (`PartyCreate.legal_entity_id`).
-pub const LEGAL_ENTITY_ID: i64 = 1;
+/// Name of the legal entity every notes party is created under
+/// (`PartyCreate.legal_entity_id`). `notes/seed.sql` inserts it when it is
+/// missing and the suite reads its id back by this name, so no id is
+/// hard-coded (CR-151).
+pub const LEGAL_ENTITY_NAME: &str = "U322 LKS";
 /// `commodity.id` of silver (first row of `0001_unit_commodity.sql`).
 pub const SILVER_ID: i64 = 1;
 /// Unit of every silver qty here; `Qty.value` is i64 at 1e-4 kg.
