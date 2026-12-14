@@ -1,0 +1,76 @@
+run: red
+date: 2026-12-14T07:30:49Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+rust: rustc 1.100.0 (0ef1bc386 2026-11-09)
+checkout: b703b2cc (factory/381-cr-144-d-624), base origin/main 298735d4
+test db url: set (not shown), TOOLAAH_REQUIRE_PG=1
+
+## red: the tests on the stub (verify always false, outbox always empty, ack always Ok)
+$ sed 's/STUB_VERIFY: bool = false/STUB_VERIFY: bool = false/' evidence/CR-144/stub_bridge.rs > crates/toolaah-core-bin/src/bridge.rs
+
+$ cargo test --locked -p toolaah-core-bin --test bridge_seams
+exit: 101
+  --> /home/dipen/toolaah-wt/381-cr-144-d-624/crates/toolaah-core-bin/src/bridge.rs:36:24
+     Running tests/bridge_seams.rs (/home/dipen/.cargo-target/818/debug/build/toolaah-core-bin/47bbf026e2e6bf25/out/bridge_seams-47bbf026e2e6bf25)
+test bridge_seams_ack_sets_done_repeat_ok_unknown_not_found ... FAILED
+test bridge_seams_outbox_leased_row_not_handed_twice ... FAILED
+test bridge_seams_outbox_maps_react_and_file ... FAILED
+test bridge_seams_outbox_bad_payload_failed ... FAILED
+test bridge_seams_outbox_returns_due_reply ... FAILED
+test bridge_seams_outbox_row_during_wait_returned_next_step ... FAILED
+test bridge_seams_outbox_waits_on_clock_then_empty ... FAILED
+test bridge_seams_token_missing_or_empty_is_none ... ok
+test bridge_seams_token_right_is_true ... FAILED
+test bridge_seams_token_value_never_printed ... ok
+test bridge_seams_token_wrong_is_false ... ok
+test bridge_seams_router_no_token_file_is_401 ... ok
+test bridge_seams_router_token_file_bearer_then_3004 ... FAILED
+test bridge_seams_pg_kinds_and_ack ... FAILED
+thread 'bridge_seams_ack_sets_done_repeat_ok_unknown_not_found' (447325) panicked at crates/toolaah-core-bin/tests/bridge_seams.rs:240:5:
+thread 'bridge_seams_outbox_leased_row_not_handed_twice' (447327) panicked at crates/toolaah-core-bin/tests/bridge_seams.rs:173:5:
+thread 'bridge_seams_outbox_maps_react_and_file' (447328) panicked at crates/toolaah-core-bin/tests/bridge_seams.rs:158:5:
+thread 'bridge_seams_outbox_bad_payload_failed' (447326) panicked at crates/toolaah-core-bin/tests/bridge_seams.rs:230:9:
+thread 'bridge_seams_outbox_returns_due_reply' (447329) panicked at crates/toolaah-core-bin/tests/bridge_seams.rs:130:5:
+thread 'bridge_seams_outbox_row_during_wait_returned_next_step' (447330) panicked at crates/toolaah-core-bin/tests/bridge_seams.rs:206:5:
+thread 'bridge_seams_outbox_waits_on_clock_then_empty' (447331) panicked at crates/toolaah-core-bin/tests/bridge_seams.rs:189:5:
+thread 'bridge_seams_token_right_is_true' (447337) panicked at crates/toolaah-core-bin/tests/bridge_seams.rs:58:5:
+thread 'bridge_seams_router_token_file_bearer_then_3004' (447334) panicked at crates/toolaah-core-bin/tests/bridge_seams.rs:381:5:
+thread 'bridge_seams_pg_kinds_and_ack' (447332) panicked at crates/toolaah-core-bin/tests/bridge_seams.rs:317:5:
+test result: FAILED. 4 passed; 10 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+error: test failed, to rerun pass `-p toolaah-core-bin --test bridge_seams`
+
+## red: the tests on the stub (verify always true, outbox always empty, ack always Ok)
+$ sed 's/STUB_VERIFY: bool = false/STUB_VERIFY: bool = true/' evidence/CR-144/stub_bridge.rs > crates/toolaah-core-bin/src/bridge.rs
+
+$ cargo test --locked -p toolaah-core-bin --test bridge_seams
+exit: 101
+  --> /home/dipen/toolaah-wt/381-cr-144-d-624/crates/toolaah-core-bin/src/bridge.rs:36:24
+     Running tests/bridge_seams.rs (/home/dipen/.cargo-target/818/debug/build/toolaah-core-bin/47bbf026e2e6bf25/out/bridge_seams-47bbf026e2e6bf25)
+test bridge_seams_ack_sets_done_repeat_ok_unknown_not_found ... FAILED
+test bridge_seams_outbox_leased_row_not_handed_twice ... FAILED
+test bridge_seams_outbox_bad_payload_failed ... FAILED
+test bridge_seams_outbox_maps_react_and_file ... FAILED
+test bridge_seams_outbox_returns_due_reply ... FAILED
+test bridge_seams_outbox_row_during_wait_returned_next_step ... FAILED
+test bridge_seams_outbox_waits_on_clock_then_empty ... FAILED
+test bridge_seams_token_missing_or_empty_is_none ... ok
+test bridge_seams_token_right_is_true ... ok
+test bridge_seams_token_value_never_printed ... ok
+test bridge_seams_token_wrong_is_false ... FAILED
+test bridge_seams_router_no_token_file_is_401 ... ok
+test bridge_seams_router_token_file_bearer_then_3004 ... FAILED
+test bridge_seams_pg_kinds_and_ack ... FAILED
+thread 'bridge_seams_ack_sets_done_repeat_ok_unknown_not_found' (447561) panicked at crates/toolaah-core-bin/tests/bridge_seams.rs:240:5:
+thread 'bridge_seams_outbox_leased_row_not_handed_twice' (447563) panicked at crates/toolaah-core-bin/tests/bridge_seams.rs:173:5:
+thread 'bridge_seams_outbox_bad_payload_failed' (447562) panicked at crates/toolaah-core-bin/tests/bridge_seams.rs:230:9:
+thread 'bridge_seams_outbox_maps_react_and_file' (447564) panicked at crates/toolaah-core-bin/tests/bridge_seams.rs:158:5:
+thread 'bridge_seams_outbox_returns_due_reply' (447565) panicked at crates/toolaah-core-bin/tests/bridge_seams.rs:130:5:
+thread 'bridge_seams_outbox_row_during_wait_returned_next_step' (447566) panicked at crates/toolaah-core-bin/tests/bridge_seams.rs:206:5:
+thread 'bridge_seams_outbox_waits_on_clock_then_empty' (447567) panicked at crates/toolaah-core-bin/tests/bridge_seams.rs:189:5:
+thread 'bridge_seams_token_wrong_is_false' (447575) panicked at crates/toolaah-core-bin/tests/bridge_seams.rs:65:9:
+thread 'bridge_seams_router_token_file_bearer_then_3004' (447570) panicked at crates/toolaah-core-bin/tests/bridge_seams.rs:386:5:
+thread 'bridge_seams_pg_kinds_and_ack' (447568) panicked at crates/toolaah-core-bin/tests/bridge_seams.rs:317:5:
+test result: FAILED. 4 passed; 10 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+error: test failed, to rerun pass `-p toolaah-core-bin --test bridge_seams`
+
+result: RED (expected)

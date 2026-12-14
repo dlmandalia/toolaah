@@ -1,0 +1,98 @@
+run: linux
+date: 2026-12-14T07:31:38Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+rust: rustc 1.100.0 (0ef1bc386 2026-11-09)
+checkout: 7a595fac (factory/381-cr-144-d-624), base origin/main 298735d4
+test db url: set (not shown), TOOLAAH_REQUIRE_PG=1
+
+## bridge_seams on the live DB (token, MemStore outbox and router cases; the pg case on the test DB)
+
+$ cargo test --locked -p toolaah-core-bin --test bridge_seams -- --nocapture
+exit: 0
+     Running tests/bridge_seams.rs (/home/dipen/.cargo-target/818/debug/build/toolaah-core-bin/47bbf026e2e6bf25/out/bridge_seams-47bbf026e2e6bf25)
+toolaah-core-bin: wa outbox row 1: bad payload
+toolaah-core-bin: wa outbox row 2: bad payload
+toolaah-core-bin: wa outbox row 3: bad payload
+toolaah-core-bin: wa outbox row 4: bad payload
+test bridge_seams_outbox_leased_row_not_handed_twice ... ok
+test bridge_seams_ack_sets_done_repeat_ok_unknown_not_found ... ok
+test bridge_seams_outbox_maps_react_and_file ... ok
+test bridge_seams_outbox_bad_payload_failed ... ok
+test bridge_seams_outbox_returns_due_reply ... ok
+toolaah-core-bin: bridge token file /home/dipen/.toolaah-factory/tmp/818/cr144-router-missing-449053: missing; /wa/* and /asks/* answer 401
+test bridge_seams_outbox_row_during_wait_returned_next_step ... ok
+test bridge_seams_outbox_waits_on_clock_then_empty ... ok
+toolaah-core-bin: bridge token file /home/dipen/.toolaah-factory/tmp/818/cr144-missing-449053: missing; /wa/* and /asks/* answer 401
+toolaah-core-bin: bridge token file /home/dipen/.toolaah-factory/tmp/818/cr144-empty-449053: empty; /wa/* and /asks/* answer 401
+toolaah-core-bin: bridge token file /home/dipen/.toolaah-factory/tmp/818/cr144-blank-449053: empty; /wa/* and /asks/* answer 401
+test bridge_seams_token_missing_or_empty_is_none ... ok
+test bridge_seams_token_right_is_true ... ok
+test bridge_seams_token_value_never_printed ... ok
+test bridge_seams_token_wrong_is_false ... ok
+test bridge_seams_router_no_token_file_is_401 ... ok
+test bridge_seams_router_token_file_bearer_then_3004 ... ok
+test bridge_seams_pg_kinds_and_ack ... ok
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+## the existing targets, unchanged: pg_boot (401 on the bridge paths) and wire_notes_mount
+
+$ cargo test --locked -p toolaah-core-bin --test pg_boot
+exit: 0
+     Running tests/pg_boot.rs (/home/dipen/.cargo-target/818/debug/build/toolaah-core-bin/ee16f9d9ff45c03a/out/pg_boot-ee16f9d9ff45c03a)
+test pg_boot_without_handle_leaves_slots_unset ... ok
+test pg_boot ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+
+$ cargo test --locked -p toolaah-core-bin --test wire_notes_mount
+exit: 0
+     Running tests/wire_notes_mount.rs (/home/dipen/.cargo-target/818/debug/build/toolaah-core-bin/38477481da8480a4/out/wire_notes_mount-38477481da8480a4)
+test wire_notes_mount_existing_routes_unchanged ... ok
+test wire_notes_mount_note_list_is_200_array ... ok
+test wire_notes_mount_id_routes_reach_the_port ... ok
+test wire_notes_mount_any_bearer_is_401_deny_all ... ok
+test wire_notes_mount_settlement_list_is_200_array ... ok
+test wire_notes_mount_qty_cut_ui_write_is_202 ... ok
+test wire_notes_mount_unset_slots_are_503_3004 ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+## clippy
+
+$ cargo clippy --locked -p toolaah-core-bin --all-targets -- -D warnings
+exit: 0
+warning: unused dependency `toolaah-recon`
+warning: unused dependency `toolaah-sheet`
+warning: `toolaah-core-bin` (manifest) generated 2 warnings
+    Finished `dev` profile [unoptimized] target(s) in 0.28s
+
+## acceptance greps
+$ grep -n 'eprintln' crates/toolaah-core-bin/src/bridge.rs
+59:            eprintln!(
+128:                        eprintln!(
+$ grep -n -A4 'eprintln' crates/toolaah-core-bin/src/bridge.rs
+59:            eprintln!(
+60-                "toolaah-core-bin: bridge token file {}: {reason}; /wa/* and /asks/* answer 401",
+61-                path.display()
+62-            );
+63-            None
+--
+128:                        eprintln!(
+129-                            "toolaah-core-bin: wa outbox row {}: bad payload",
+130-                            row.id.get()
+131-                        );
+132-                        self.queue.fail(row.id).await?;
+$ grep -n 'core_bridge_token' crates/toolaah-core-bin/src/app.rs
+71://!     `/run/secrets/core_bridge_token`, read once; a missing or empty file leaves it unset, so
+631:/// `/run/secrets/core_bridge_token` (`bridge::BRIDGE_TOKEN_PATH`; unset, so 401, when that file is
+853:/// `/run/secrets/core_bridge_token`, and stays unset (`/wa/*` and `/asks/*` answer 401) when that
+$ grep -n 'stay unset; each is listed' crates/toolaah-core-bin/src/app.rs (expect none)
+$ grep -n 'always, on this base' crates/toolaah-core-bin/src/app.rs (expect none)
+$ grep -n 'tokio::time\|std::time::Instant\|SystemTime' crates/toolaah-core-bin/src/bridge.rs (expect none)
+$ grep -rn (unmasked postgres URL: scheme, then any char but '*') evidence/CR-144/ (expect none)
+$ git diff --name-only origin/main...HEAD
+crates/toolaah-core-bin/src/app.rs
+crates/toolaah-core-bin/src/bridge.rs
+crates/toolaah-core-bin/tests/bridge_seams.rs
+evidence/CR-144/run.sh
+evidence/CR-144/stub_bridge.rs
+
+result: PASS
