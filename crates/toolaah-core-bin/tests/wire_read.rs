@@ -371,8 +371,9 @@ async fn seed_trade(db: &TestDb, t: T<'_>) -> i64 {
 
 /// `wire_read` with the real impls: the four views are 200 `{items, next_cursor}`, `limit` over 200
 /// is 422/1001, `/healthz` 200, and an unknown trade on `/trades/{id}/events` is 404 problem 1003.
+/// Each view prints a line once it passes, so a run shows how far the loop got.
 #[tokio::test]
-#[ignore = "D: Read impl missing (toolaah-read not a core-bin dependency) and /v1/trades/{id}/events not mounted, see evidence/U2.09/defects.md"]
+#[ignore = "D: /v1/trades/{id}/events opens a stream for an unknown trade instead of 404 / 1003 (evidence/CR-142/defects.md row 2), see evidence/CR-153/defects.md"]
 async fn wire_read() {
     let Some((app, db)) = db_app("wire_read").await else {
         require_pg::skip("SKIP db: TOOLAAH_TEST_DB_URL unset");
@@ -398,9 +399,14 @@ async fn wire_read() {
         let res = get_res(app.addr, &format!("{path}?limit=201")).await;
         assert_eq!(res.status, 422, "{path} limit 201: {}", res.body);
         assert_eq!(res.code_num(), Some(1001), "{path} limit 201");
+        eprintln!("{path}: 200 page, limit 201 422/1001");
     }
     assert_eq!(get_res(app.addr, "/v1/healthz").await.status, 200);
-    let res = get_res(app.addr, &format!("/v1/trades/{}/events", id + 1000)).await;
+    // Bounded: an unknown trade that gets a 200 SSE stream instead of the 404 would never end.
+    let path = format!("/v1/trades/{}/events", id + 1000);
+    let res = tokio::time::timeout(Duration::from_secs(5), get_res(app.addr, &path))
+        .await
+        .unwrap_or_else(|_| panic!("{path}: no complete response within 5 s, not a 404"));
     assert_eq!(res.status, 404, "{}", res.body);
     assert!(
         res.header("content-type")
@@ -409,6 +415,115 @@ async fn wire_read() {
         res.head
     );
     assert_eq!(res.code_num(), Some(1003));
+    app.stop();
+    assert_eq!(app.done.await.unwrap(), 0);
+    db.drop_schema().await;
+}
+
+/// One `event` ledger row on `object_type` / `object_id` (zero hashes; the chain is not read).
+async fn seed_event(db: &TestDb, seq: i64, object_type: &str, object_id: &str, action: &str) {
+    let mut c = db.connect().await;
+    sqlx::query(
+        "INSERT INTO event (seq, prev_hash, hash, at, actor, source, action, object_type, \
+         object_id, before, after, version) VALUES ($1, decode(repeat('00', 32), 'hex'), \
+         decode(repeat('00', 32), 'hex'), timestamptz '2026-12-14 10:00:00+00' + $1 * interval \
+         '1 second', 'u1', 'ui', $2, $3, $4, NULL, jsonb_build_object('seq', $1), 1)",
+    )
+    .bind(seq)
+    .bind(action)
+    .bind(object_type)
+    .bind(object_id)
+    .execute(&mut c)
+    .await
+    .unwrap();
+}
+
+/// CR-153: `/v1/events` from the `event` ledger. One trade's events come back in ascending `seq`
+/// with the ten item keys; the other trade's and the outbox row are filtered out. `limit` 0 / 201
+/// and a cursor this view did not issue are 422 / 1001.
+#[tokio::test]
+async fn wire_read_events() {
+    let Some((app, db)) = db_app("wire_read_events").await else {
+        require_pg::skip("SKIP db: TOOLAAH_TEST_DB_URL unset");
+        return;
+    };
+    let party = seed_party(&db, "E1").await;
+    let mut ids = Vec::new();
+    for serial in [1, 2] {
+        let id = seed_trade(
+            &db,
+            T {
+                party,
+                serial,
+                side: "buy",
+                qty: 10_000,
+                price: Some(700_000),
+                day: "2026-11-02",
+                void: false,
+            },
+        )
+        .await;
+        ids.push(id.to_string());
+    }
+    let (n, m) = (&ids[0], &ids[1]);
+    for (seq, object_type, object_id, action) in [
+        (5, "trade", n.as_str(), "trade.priced"),
+        (1, "trade", n.as_str(), "trade.created"),
+        (2, "trade", m.as_str(), "trade.created"),
+        (4, "outbox", n.as_str(), "outbox.sent"),
+        (3, "trade", n.as_str(), "trade.edited"),
+    ] {
+        seed_event(&db, seq, object_type, object_id, action).await;
+    }
+    let path = format!("/v1/events?object_type=trade&object_id={n}&limit=200");
+    let res = get_res(app.addr, &path).await;
+    let items = page_items(&res, &path);
+    assert_eq!(res.json()["next_cursor"], Value::Null, "{}", res.body);
+    let got: Vec<_> = items
+        .iter()
+        .map(|i| (i["seq"].as_i64(), i["action"].as_str()))
+        .collect();
+    assert_eq!(
+        got,
+        vec![
+            (Some(1), Some("trade.created")),
+            (Some(3), Some("trade.edited")),
+            (Some(5), Some("trade.priced")),
+        ],
+        "{}",
+        res.body
+    );
+    let mut want_keys = [
+        "seq",
+        "at",
+        "actor",
+        "source",
+        "action",
+        "object_type",
+        "object_id",
+        "before",
+        "after",
+        "version",
+    ];
+    want_keys.sort_unstable();
+    for item in &items {
+        let mut keys: Vec<_> = item
+            .as_object()
+            .unwrap_or_else(|| panic!("item is not an object: {item}"))
+            .keys()
+            .map(String::as_str)
+            .collect();
+        keys.sort_unstable();
+        assert_eq!(keys, want_keys, "{item}");
+        assert_eq!(item["object_type"], "trade", "{item}");
+        assert_eq!(item["object_id"].as_str(), Some(n.as_str()), "{item}");
+    }
+    for bad in ["limit=0", "limit=201", "cursor=zzz"] {
+        let path = format!("/v1/events?object_type=trade&object_id={n}&{bad}");
+        let res = get_res(app.addr, &path).await;
+        assert_eq!(res.status, 422, "{path}: {}", res.body);
+        assert_eq!(res.code_num(), Some(1001), "{path}: {}", res.body);
+    }
     app.stop();
     assert_eq!(app.done.await.unwrap(), 0);
     db.drop_schema().await;

@@ -1,0 +1,121 @@
+run: linux
+date: 2026-12-14T21:31:53Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+rust: rustc 1.100.0 (0ef1bc386 2026-11-09)
+checkout: 37b2d6e3 (factory/393-cr-153-d-633), base origin/main ae9da656
+
+## live DB (TOOLAAH_TEST_DB_URL=postgres://*** from /home/dipen/.config/toolaah/test-pg-url, TOOLAAH_REQUIRE_PG=1)
+
+$ cargo test --locked -p toolaah-read --features postgres --test status_sse
+exit: 0
+test at_fr_62::status_sse_at_fr_62_a ... ok
+test at_fr_62::status_sse_at_fr_62_a_ref_escaped ... ok
+test at_nfr_2::status_sse_at_nfr_2_a_full_queue_drops_for_that_stream_only ... ok
+test at_nfr_2::status_sse_at_nfr_2_a_heartbeat_every_15s ... ok
+test at_nfr_2::status_sse_at_nfr_2_a_last_event_id_replay ... ok
+test at_nfr_2::status_sse_at_nfr_2_a_stream_cap ... ok
+test at_nfr_2::status_sse_at_nfr_2_a_fan_out_and_frame_bytes ... ok
+test errors::status_sse_errors_typed_zero_writes ... ok
+test events::status_sse_events_bad_cursor_is_validation_without_a_read ... ok
+test events::status_sse_events_filters_reach_the_store ... ok
+test events::status_sse_events_items_are_exact_json_in_seq_order ... ok
+test events::status_sse_events_limit_0_and_201_are_validation_without_a_read ... ok
+test events::status_sse_events_pages_2_2_1_without_gap_or_repeat ... ok
+test port::status_sse_implements_port_against_mock_fixture_shape ... ok
+test provider::status_provider_events_reads_the_event_store_through_read_views ... ok
+test provider::status_provider_dashboard_and_pending_are_internal ... ok
+test provider::status_provider_serves_store_rows_through_read_views ... ok
+test provider::status_provider_limit_0_and_201_are_validation ... ok
+test port::status_sse_implements_port_against_mock_exact_last_page ... ok
+test port::status_sse_implements_port_against_mock ... ok
+test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+$ cargo test --locked -p toolaah-read --features postgres --test pg
+exit: 0
+test actor::pg_party_ids_for_number_and_dest_class ... ok
+test events::pg_events_one_trade_in_seq_order_with_exact_json ... ok
+test events::pg_events_paging_covers_every_row_once ... ok
+test events::pg_events_no_filter_returns_every_row ... ok
+test net::pg_net_golden_working_line_and_alloc_rows ... ok
+test net::pg_net_party_filter ... ok
+test net::pg_net_no_longer_live_members_are_non_members ... ok
+test net::pg_net_non_members_unchanged ... ok
+test net::pg_net_plan_has_no_per_trade_subplan ... ok
+test read::pg_read_at_fr_62_a_status_row ... ok
+test read::pg_read_at_fr_33_a_dashboard_totals ... ok
+test read::pg_read_dashboard_paging ... ok
+test read::pg_read_empty_db ... ok
+test read::pg_read_status_paging ... ok
+test read::pg_read_pending_rows ... ok
+test read::pg_read_pending_paging ... ok
+test snapshot::pg_report_tx_reads_one_snapshot ... ok
+test rollback::pg_dropped_report_tx_rolls_back_and_frees_the_connection ... ok
+test rows::pg_report_rows_match_report_sql_and_filter_by_party ... ok
+test trade_view::pg_trade_view_unknown_id_is_not_found ... ok
+test trade_view::pg_trade_view_peti_count_silver_and_gold ... ok
+test trade_view::pg_trade_view_lists_live_bars_only ... ok
+test timeout::pg_statement_timeout_is_57014_and_3007 ... ok
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 12.85s
+
+$ cargo test --locked -p toolaah-core-bin --test wire_read wire_read_events -- --include-ignored
+exit: 0
+test wire_read_events ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.60s
+
+# wire_read: expected to fail only at /v1/trades/{id}/events (defects.md row 1), after the
+# /v1/events line of its loop, so exit 101 is the expected result.
+
+$ cargo test --locked -p toolaah-core-bin --test wire_read wire_read -- --exact --include-ignored --nocapture
+exit: 101
+thread 'wire_read' (2393152) panicked at contracts/ports/src/service.rs:135:30:
+toolaah-core-bin: scheduler: worker panicked; restarting
+/v1/dashboard: 200 page, limit 201 422/1001
+/v1/status: 200 page, limit 201 422/1001
+/v1/pending: 200 page, limit 201 422/1001
+/v1/events: 200 page, limit 201 422/1001
+thread 'wire_read' (2393152) panicked at crates/toolaah-core-bin/tests/wire_read.rs:409:29:
+/v1/trades/1001/events: no complete response within 5 s, not a 404
+test wire_read ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 5.44s
+error: test failed, to rerun pass `-p toolaah-core-bin --test wire_read`
+
+## acceptance greps
+$ rg -n "events not served" crates/ (no output = none found)
+$ rg -n PgEventStore crates/toolaah-core-bin/src/wire/read_metrics.rs
+4://! - **Read.** CR-133 `ReadViews<PgReadStore, StatusProvider<PgStatusStore, PgEventStore>>`, every
+7://!   ledger by `PgEventStore` (CR-153).
+20:use toolaah_read::pg::{PgEventStore, PgReadStore, PgStatusStore};
+36:                PgEventStore::new(pg.reads().clone()),
+$ rg -n "format!" crates/toolaah-read/src/pg/event_store.rs (no output = none found)
+$ rg -n "const EVENTS_SQL|BEGIN_SQL|\.bind|map_err\(db\)" crates/toolaah-read/src/pg/event_store.rs
+9:use crate::pending_delivery::BEGIN_SQL;
+15:const EVENTS_SQL: &str = "SELECT seq, \
+42:        let mut tx = self.pool.begin().await.map_err(db)?;
+43:        sqlx::query(BEGIN_SQL).execute(&mut *tx).await.map_err(db)?;
+45:            .bind(object_type)
+46:            .bind(object_id)
+47:            .bind(after_seq)
+48:            .bind(limit)
+51:            .map_err(db)?
+55:            .map_err(db)?;
+56:        tx.commit().await.map_err(db)?;
+$ git diff --name-only origin/main...HEAD
+crates/toolaah-core-bin/src/wire/read_metrics.rs
+crates/toolaah-core-bin/tests/wire_read.rs
+crates/toolaah-read/src/pg/error.rs
+crates/toolaah-read/src/pg/event_store.rs
+crates/toolaah-read/src/pg/mod.rs
+crates/toolaah-read/src/status_sse/events.rs
+crates/toolaah-read/src/status_sse/mod.rs
+crates/toolaah-read/src/status_sse/provider.rs
+crates/toolaah-read/src/status_sse/reader.rs
+crates/toolaah-read/tests/pg/events.rs
+crates/toolaah-read/tests/pg/main.rs
+crates/toolaah-read/tests/pg/read.rs
+crates/toolaah-read/tests/status_sse/events.rs
+crates/toolaah-read/tests/status_sse/main.rs
+crates/toolaah-read/tests/status_sse/provider.rs
+evidence/CR-153/red.log
+evidence/CR-153/run.sh
+
+result: PASS

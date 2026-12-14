@@ -1,10 +1,10 @@
 //! ORDER: 62
 //! Wires the `Read` (M26) and `Metrics` (M35) port slots over Postgres (CR-142, D-622).
 //!
-//! - **Read.** CR-133 `ReadViews<PgReadStore, StatusProvider<PgStatusStore>>`, both stores on the
-//!   `PgDb` read pool. The api router merges `read::routes()` over this slot, so it mounts
-//!   `/v1/dashboard`, `/v1/status` and `/v1/pending`. `/v1/events` answers the provider's "events
-//!   not served" port error (evidence/CR-142/defects.md).
+//! - **Read.** CR-133 `ReadViews<PgReadStore, StatusProvider<PgStatusStore, PgEventStore>>`, every
+//!   store on the `PgDb` read pool. The api router merges `read::routes()` over this slot, so it
+//!   mounts `/v1/dashboard`, `/v1/status` and `/v1/pending`. `/v1/events` is served from the `event`
+//!   ledger by `PgEventStore` (CR-153).
 //! - **Metrics.** CR-132 `pg_metrics` (`MetricsRecorder<PgMetricsStore>`) on the `PgDb` write
 //!   pool: it only inserts sql/0013 rows.
 //!
@@ -17,7 +17,7 @@ use std::sync::Arc;
 #[cfg(feature = "postgres")]
 use toolaah_metrics::pg::pg_metrics;
 #[cfg(feature = "postgres")]
-use toolaah_read::pg::{PgReadStore, PgStatusStore};
+use toolaah_read::pg::{PgEventStore, PgReadStore, PgStatusStore};
 #[cfg(feature = "postgres")]
 use toolaah_read::status_sse::StatusProvider;
 #[cfg(feature = "postgres")]
@@ -31,7 +31,10 @@ pub fn wire(b: &mut StateBuilder, deps: &Deps) {
     if let Some(pg) = &deps.pg {
         b.set_read(Arc::new(ReadViews::new(
             PgReadStore::new(pg.reads().clone()),
-            StatusProvider::new(PgStatusStore::new(pg.reads().clone())),
+            StatusProvider::new(
+                PgStatusStore::new(pg.reads().clone()),
+                PgEventStore::new(pg.reads().clone()),
+            ),
         )));
         b.set_metrics(Arc::new(pg_metrics(pg.writes().clone())));
     }

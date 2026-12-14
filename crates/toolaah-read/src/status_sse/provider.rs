@@ -1,28 +1,31 @@
 //! `StatusProvider`: the `Read` provider `views::ReadViews` forwards `status` and `events` to.
-//! `status` is `StatusReader::status`; no store serves `events` yet (evidence/CR-133/defects.md),
-//! so it and the two views `ReadViews` serves itself are explicit `INTERNAL` errors.
+//! `status` is `StatusReader::status` and `events` is `EventsReader::events` (CR-153); the two
+//! views `ReadViews` serves itself are explicit `INTERNAL` errors.
 
 use std::future::Future;
 use std::pin::Pin;
 
 use toolaah_ports::{Error, ErrorCode, Page, PageReq, Read};
 
+use super::events::{EventStore, EventsReader};
 use super::reader::{StatusReader, StatusStore};
 
 /// The future `#[async_trait]` gives each `Read` method.
 type ReadFuture<'a> = Pin<Box<dyn Future<Output = Result<Page, Error>> + Send + 'a>>;
 
-/// `Read` serving `status` from a `StatusStore`.
+/// `Read` serving `status` from a `StatusStore` and `events` from an `EventStore`.
 #[derive(Debug)]
-pub struct StatusProvider<S> {
+pub struct StatusProvider<S, E> {
     reader: StatusReader<S>,
+    events: EventsReader<E>,
 }
 
-impl<S: StatusStore> StatusProvider<S> {
-    /// Provider over `store`.
-    pub fn new(store: S) -> StatusProvider<S> {
+impl<S: StatusStore, E: EventStore> StatusProvider<S, E> {
+    /// Provider over `status_store` and `event_store`.
+    pub fn new(status_store: S, event_store: E) -> StatusProvider<S, E> {
         StatusProvider {
-            reader: StatusReader::new(store),
+            reader: StatusReader::new(status_store),
+            events: EventsReader::new(event_store),
         }
     }
 }
@@ -35,7 +38,7 @@ fn not_served<'a>(detail: &'static str) -> ReadFuture<'a> {
     ))))
 }
 
-impl<S: StatusStore> Read for StatusProvider<S> {
+impl<S: StatusStore, E: EventStore> Read for StatusProvider<S, E> {
     fn dashboard<'life0, 'async_trait>(&'life0 self, _page: PageReq) -> ReadFuture<'async_trait>
     where
         'life0: 'async_trait,
@@ -62,14 +65,14 @@ impl<S: StatusStore> Read for StatusProvider<S> {
 
     fn events<'life0, 'async_trait>(
         &'life0 self,
-        _object_type: Option<String>,
-        _object_id: Option<i64>,
-        _page: PageReq,
+        object_type: Option<String>,
+        object_id: Option<i64>,
+        page: PageReq,
     ) -> ReadFuture<'async_trait>
     where
         'life0: 'async_trait,
         Self: 'async_trait,
     {
-        not_served("events not served")
+        Box::pin(self.events.events(object_type, object_id, page))
     }
 }

@@ -117,7 +117,7 @@ fn item_json(row: &PositionRow) -> String {
 }
 
 /// Appends `v` as a quoted JSON string (RFC 8259 §7).
-fn push_json_str(s: &mut String, v: &str) {
+pub(super) fn push_json_str(s: &mut String, v: &str) {
     s.push('"');
     for c in v.chars() {
         match c {
