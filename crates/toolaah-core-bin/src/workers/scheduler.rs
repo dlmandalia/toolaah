@@ -11,11 +11,13 @@
 //!   After a late wake each job runs once and its next slot is counted from now, so missed slots are
 //!   never replayed in a burst.
 //!
-//! On this base the digest and reminder read seams (`DigestSource`, `AwaitingPremium`) have no
-//! Postgres impl and asset GC has no owner (evidence/U2.02/defects.md), so the registered [`spawn`]
-//! runs only the recon and logs "asset gc: no owner yet" each 24 h. Each `None` job is listed in
-//! evidence/U2.00q/remaining.md with its owner; the full [`Jobs`] go to [`spawn_with`] once those
-//! impls exist.
+//! The registered [`spawn`] runs the premium reminders on CR-137's `PgAwaitingPremium` (the
+//! `PgDb::reads()` pool) when the state has a `PgDb` and the `Settings` and `Outbox` slots (CR-145),
+//! and the recon when the `Recon` slot is set. `PgAwaitingPremium` reads outside the pass's txn and
+//! trusts its `reminded` flag; that is safe because the scheduler is a single worker that runs its
+//! jobs one after another, so two reminders passes never overlap. Still `None`: the digest, as no
+//! Postgres `DigestSource` exists (each loop start logs "digest: no source yet"), and asset GC, which
+//! has no owner (A10; each 24 h logs "asset gc: no owner yet"). See evidence/CR-145/defects.md.
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 // The port `Error` is >= 256 bytes by design (04-lld/00-error-codes §1).
 #![allow(clippy::result_large_err)]
@@ -72,15 +74,37 @@ pub struct Jobs {
 }
 
 impl Jobs {
-    /// What `AppState` provides on this base: the `Recon` slot only.
+    /// What `AppState` provides: `reminders` on `PgAwaitingPremium` over `PgDb::reads()` when the
+    /// state has a `PgDb` and the `Settings` and `Outbox` slots (it reads outside the pass's txn,
+    /// safe as this single worker never overlaps two passes), and the `Recon` slot. `digest` (no
+    /// Postgres `DigestSource`) and `asset_gc` (no owner, A10) stay `None`
+    /// (evidence/CR-145/defects.md).
     pub fn from_state(s: &AppState) -> Jobs {
         Jobs {
             digest: None,
-            reminders: None,
+            reminders: reminders(s),
             recon: s.ports.recon.clone(),
             asset_gc: None,
         }
     }
+}
+
+/// The premium reminder pass on the state's `PgDb`, `Settings` and `Outbox`; `None` without any.
+fn reminders(s: &AppState) -> Option<Arc<PremiumReminder>> {
+    #[cfg(feature = "postgres")]
+    if let (Some(pg), Some(settings), Some(outbox)) = (&s.pg, &s.ports.settings, &s.ports.outbox) {
+        let source = toolaah_outbox::pg::PgAwaitingPremium::new(pg.reads().clone());
+        return Some(Arc::new(PremiumReminder::new(
+            s.db.clone(),
+            settings.clone(),
+            outbox.clone(),
+            s.clock.clone(),
+            Arc::new(source),
+        )));
+    }
+    #[cfg(not(feature = "postgres"))]
+    let _ = s;
+    None
 }
 
 /// `at` plus `d`, saturating at `at`.
@@ -114,6 +138,9 @@ pub fn spawn_with(s: &AppState, sd: Shutdown, jobs: Jobs) -> JoinHandle<()> {
     supervise(s, sd, "scheduler", move |health| {
         let (s, jobs, sd) = (state.clone(), jobs.clone(), stop.clone());
         async move {
+            if jobs.digest.is_none() {
+                eprintln!("toolaah-core-bin: scheduler: digest: no source yet");
+            }
             let clock = &*s.clock;
             let start = clock.monotonic();
             let mut digest_at = jobs.digest.as_ref().map(|_| start);

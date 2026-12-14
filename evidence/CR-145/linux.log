@@ -1,0 +1,233 @@
+run: linux
+date: 2026-12-14T02:35:58Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+rust: rustc 1.100.0 (0ef1bc386 2026-11-09)
+checkout: 42a3fc4c (factory/384-cr-145-d-625), base origin/main 571602bf
+test db url: set (not shown), TOOLAAH_REQUIRE_PG=1
+
+## scheduler_hooks on the live DB (7a-7f)
+
+$ cargo test --locked -p toolaah-core-bin --test scheduler_hooks -- --nocapture
+exit: 0
+     Running tests/scheduler_hooks.rs (/home/dipen/.cargo-target/819/debug/build/toolaah-core-bin/bd51a81895ae231a/out/scheduler_hooks-bd51a81895ae231a)
+toolaah-core-bin: scheduler: digest: no source yet
+test digest_and_asset_gc_none_without_pg_db ... ok
+toolaah-core-bin: scheduler: digest: no source yet
+test digest_and_asset_gc_none_with_pg_db ... ok
+test reminders_none_without_pg_db ... ok
+test recon_slot_runs_at_2330_ist ... ok
+toolaah-core-bin: scheduler: asset gc: no owner yet
+toolaah-core-bin: scheduler: reminders failed: INTERNAL (9001): source down
+test reminders_none_without_settings_or_outbox ... ok
+test reminders_set_with_pg_db ... ok
+test reminders_loop_every_30_min_no_burst ... ok
+live db: first pass queued 1, reminder rows 1
+live db: second pass queued 0, reminder rows 1
+test live_reminders_one_row_per_trade ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.50s
+
+## the whole core-bin suite with the test DB set (pg_app boots now build the reminders job)
+## informational: the same targets fail on origin/main's scheduler.rs (defects.md row 7)
+$ cargo test --locked --no-fail-fast -p toolaah-core-bin
+exit: 101
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/819/debug/build/toolaah-core-bin/4fbedf4f801237d7/out/toolaah_core_bin-4fbedf4f801237d7)
+test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+     Running unittests src/main.rs (/home/dipen/.cargo-target/819/debug/build/toolaah-core-bin/14908f6ac57f1052/out/toolaah_core_bin-14908f6ac57f1052)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/app_config.rs (/home/dipen/.cargo-target/819/debug/build/toolaah-core-bin/d741b87be8980133/out/app_config-d741b87be8980133)
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.02s
+     Running tests/app_deps.rs (/home/dipen/.cargo-target/819/debug/build/toolaah-core-bin/ff24ed4631362ac9/out/app_deps-ff24ed4631362ac9)
+test outbox_enqueues_a_row_in_a_pg_tx ... FAILED
+test settings_load_latest_and_set_adds_a_version_row ... FAILED
+thread 'outbox_enqueues_a_row_in_a_pg_tx' (1258145) panicked at crates/toolaah-core-bin/tests/app_deps.rs:164:32:
+called `Result::unwrap()` on an `Err` value: Error { code: QuorumLost, detail: "standby vps not streaming in sync with flush lag <= 50 ms", fields: [], ask_id: None }
+thread 'settings_load_latest_and_set_adds_a_version_row' (1258146) panicked at crates/toolaah-core-bin/tests/app_deps.rs:113:10:
+called `Result::unwrap()` on an `Err` value: Error { code: QuorumLost, detail: "standby vps not streaming in sync with flush lag <= 50 ms", fields: [], ask_id: None }
+test result: FAILED. 1 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.73s
+error: test failed, to rerun pass `-p toolaah-core-bin --test app_deps`
+     Running tests/config.rs (/home/dipen/.cargo-target/819/debug/build/toolaah-core-bin/87e6eb69dde723b3/out/config-87e6eb69dde723b3)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.88s
+     Running tests/e2e/main.rs (/home/dipen/.cargo-target/819/debug/build/toolaah-core-bin/2caac14393fb6d0c/out/e2e-2caac14393fb6d0c)
+test e2e_boot_flow ... FAILED
+thread 'e2e_boot_flow' (1258856) panicked at crates/toolaah-core-bin/tests/e2e/../common/mod.rs:319:14:
+called `Result::unwrap()` on an `Err` value: Database(PgDatabaseError { severity: Error, code: "XX000", message: "tuple concurrently updated", detail: None, hint: None, position: None, where: None, schema: None, table: None, column: None, d
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 10.02s
+error: test failed, to rerun pass `-p toolaah-core-bin --test e2e`
+     Running tests/env_guard.rs (/home/dipen/.cargo-target/819/debug/build/toolaah-core-bin/32d3eb06d769920f/out/env_guard-32d3eb06d769920f)
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/holding_pg.rs (/home/dipen/.cargo-target/819/debug/build/toolaah-core-bin/9815025cd2150b72/out/holding_pg-9815025cd2150b72)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+     Running tests/ledger_pg.rs (/home/dipen/.cargo-target/819/debug/build/toolaah-core-bin/e3c9b3b7c9c97ad0/out/ledger_pg-e3c9b3b7c9c97ad0)
+test prod_deps_builds_and_setting_set_appends ... FAILED
+test append_then_head ... FAILED
+test invalid_json_is_validation_with_no_write ... FAILED
+test reverse_and_verify ... FAILED
+test reverse_missing_is_not_found ... FAILED
+test rollback_leaves_no_trace ... FAILED
+test verify_detects_tamper ... FAILED
+thread 'prod_deps_builds_and_setting_set_appends' (1260129) panicked at crates/toolaah-core-bin/tests/ledger_pg.rs:316:10:
+called `Result::unwrap()` on an `Err` value: Error { code: QuorumLost, detail: "standby vps not streaming in sync with flush lag <= 50 ms", fields: [], ask_id: None }
+thread 'append_then_head' (1260127) panicked at crates/toolaah-core-bin/tests/ledger_pg.rs:69:32:
+called `Result::unwrap()` on an `Err` value: Error { code: QuorumLost, detail: "standby vps not streaming in sync with flush lag <= 50 ms", fields: [], ask_id: None }
+thread 'invalid_json_is_validation_with_no_write' (1260128) panicked at crates/toolaah-core-bin/tests/ledger_pg.rs:69:32:
+called `Result::unwrap()` on an `Err` value: Error { code: QuorumLost, detail: "standby vps not streaming in sync with flush lag <= 50 ms", fields: [], ask_id: None }
+thread 'reverse_and_verify' (1260130) panicked at crates/toolaah-core-bin/tests/ledger_pg.rs:69:32:
+called `Result::unwrap()` on an `Err` value: Error { code: QuorumLost, detail: "standby vps not streaming in sync with flush lag <= 50 ms", fields: [], ask_id: None }
+thread 'reverse_missing_is_not_found' (1260291) panicked at crates/toolaah-core-bin/tests/ledger_pg.rs:69:32:
+called `Result::unwrap()` on an `Err` value: Error { code: QuorumLost, detail: "standby vps not streaming in sync with flush lag <= 50 ms", fields: [], ask_id: None }
+thread 'rollback_leaves_no_trace' (1260454) panicked at crates/toolaah-core-bin/tests/ledger_pg.rs:69:32:
+called `Result::unwrap()` on an `Err` value: Error { code: QuorumLost, detail: "standby vps not streaming in sync with flush lag <= 50 ms", fields: [], ask_id: None }
+thread 'verify_detects_tamper' (1260551) panicked at crates/toolaah-core-bin/tests/ledger_pg.rs:69:32:
+called `Result::unwrap()` on an `Err` value: Error { code: QuorumLost, detail: "standby vps not streaming in sync with flush lag <= 50 ms", fields: [], ask_id: None }
+test result: FAILED. 0 passed; 7 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.18s
+error: test failed, to rerun pass `-p toolaah-core-bin --test ledger_pg`
+     Running tests/notes_pg.rs (/home/dipen/.cargo-target/819/debug/build/toolaah-core-bin/89746612f5e17b7a/out/notes_pg-89746612f5e17b7a)
+test notes_pg_qty_cut_confirm_settlement_and_note_through_the_router ... FAILED
+qty-cut: 503 Service Unavailable {"code":"QUORUM_LOST","code_num":3001,"detail":"standby vps not streaming in sync with flush lag <= 50 ms","fields":[],"retry_after_ms":100,"status":503,"title":"QUORUM_LOST","trace_id":"1","type":"urn:toola
+thread 'notes_pg_qty_cut_confirm_settlement_and_note_through_the_router' (1260819) panicked at crates/toolaah-core-bin/tests/notes_pg.rs:297:5:
+assertion `left == right` failed: {"code":"QUORUM_LOST","code_num":3001,"detail":"standby vps not streaming in sync with flush lag <= 50 ms","fields":[],"retry_after_ms":100,"status":503,"title":"QUORUM_LOST","trace_id":"1","type":"urn:tool
+test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.29s
+error: test failed, to rerun pass `-p toolaah-core-bin --test notes_pg`
+     Running tests/pending_delivery_audit.rs (/home/dipen/.cargo-target/819/debug/build/toolaah-core-bin/f707516b9fccf70a/out/pending_delivery_audit-f707516b9fccf70a)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/pending_delivery_route.rs (/home/dipen/.cargo-target/819/debug/build/toolaah-core-bin/8e0f0e5fedcfd1e5/out/pending_delivery_route-8e0f0e5fedcfd1e5)
+test pg::pending_delivery_route_real_pg_report ... FAILED
+thread 'pg::pending_delivery_route_real_pg_report' (1260967) panicked at crates/toolaah-core-bin/tests/common/mod.rs:319:14:
+called `Result::unwrap()` on an `Err` value: Database(PgDatabaseError { severity: Error, code: "XX000", message: "tuple concurrently updated", detail: None, hint: None, position: None, where: None, schema: None, table: None, column: None, d
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.56s
+error: test failed, to rerun pass `-p toolaah-core-bin --test pending_delivery_route`
+     Running tests/pending_delivery_wa.rs (/home/dipen/.cargo-target/819/debug/build/toolaah-core-bin/8f1fb34f1ebc0e01/out/pending_delivery_wa-8f1fb34f1ebc0e01)
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/pg_boot.rs (/home/dipen/.cargo-target/819/debug/build/toolaah-core-bin/e07f3107be34fe14/out/pg_boot-e07f3107be34fe14)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.59s
+     Running tests/pg_slots.rs (/home/dipen/.cargo-target/819/debug/build/toolaah-core-bin/98e3e4380d347d24/out/pg_slots-98e3e4380d347d24)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/pg_writes_class.rs (/home/dipen/.cargo-target/819/debug/build/toolaah-core-bin/7af244ad91f7c678/out/pg_writes_class-7af244ad91f7c678)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.80s
+     Running tests/scheduler_hooks.rs (/home/dipen/.cargo-target/819/debug/build/toolaah-core-bin/bd51a81895ae231a/out/scheduler_hooks-bd51a81895ae231a)
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.97s
+     Running tests/shutdown.rs (/home/dipen/.cargo-target/819/debug/build/toolaah-core-bin/644cdb0263c14b59/out/shutdown-644cdb0263c14b59)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.21s
+     Running tests/startup.rs (/home/dipen/.cargo-target/819/debug/build/toolaah-core-bin/55baaf831dc67f63/out/startup-55baaf831dc67f63)
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+     Running tests/status_rss.rs (/home/dipen/.cargo-target/819/debug/build/toolaah-core-bin/4130bd214092eac5/out/status_rss-4130bd214092eac5)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/test_clock.rs (/home/dipen/.cargo-target/819/debug/build/toolaah-core-bin/e3298156298fc841/out/test_clock-e3298156298fc841)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/test_mode.rs (/home/dipen/.cargo-target/819/debug/build/toolaah-core-bin/d8be4d2fd9431de2/out/test_mode-d8be4d2fd9431de2)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/wire_admin.rs (/home/dipen/.cargo-target/819/debug/build/toolaah-core-bin/518c1231f2d52ac2/out/wire_admin-518c1231f2d52ac2)
+test result: ok. 2 passed; 0 failed; 6 ignored; 0 measured; 0 filtered out; finished in 0.03s
+     Running tests/wire_admin_mount.rs (/home/dipen/.cargo-target/819/debug/build/toolaah-core-bin/63bd629143800405/out/wire_admin_mount-63bd629143800405)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.24s
+     Running tests/wire_booking_post.rs (/home/dipen/.cargo-target/819/debug/build/toolaah-core-bin/f5c32309011e1061/out/wire_booking_post-f5c32309011e1061)
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/wire_contacts.rs (/home/dipen/.cargo-target/819/debug/build/toolaah-core-bin/0444b8c89eeffa07/out/wire_contacts-0444b8c89eeffa07)
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/wire_docs.rs (/home/dipen/.cargo-target/819/debug/build/toolaah-core-bin/737b555fdbdafb1e/out/wire_docs-737b555fdbdafb1e)
+test AT_FR_25_a ... FAILED
+test AT_FR_79_a ... FAILED
+thread 'AT_FR_25_a' (1261962) panicked at crates/toolaah-core-bin/tests/common/mod.rs:319:14:
+called `Result::unwrap()` on an `Err` value: Database(PgDatabaseError { severity: Error, code: "XX000", message: "tuple concurrently updated", detail: None, hint: None, position: None, where: None, schema: None, table: None, column: None, d
+toolaah-core-bin: scheduler: reminders failed: QUORUM_LOST (3001): standby vps not streaming in sync with flush lag <= 50 ms
+thread 'AT_FR_79_a' (1261963) panicked at crates/toolaah-core-bin/tests/wire_docs.rs:284:5:
+assertion `left == right` failed: precondition receipt: {"code":"QUORUM_LOST","code_num":3001,"detail":"standby vps quorum lost (cached)","status":503,"title":"QUORUM_LOST","trace_id":"rc-1","type":"urn:toolaah:err:QUORUM_LOST"}
+test result: FAILED. 2 passed; 2 failed; 5 ignored; 0 measured; 0 filtered out; finished in 1.00s
+error: test failed, to rerun pass `-p toolaah-core-bin --test wire_docs`
+     Running tests/wire_extra_short_settlement.rs (/home/dipen/.cargo-target/819/debug/build/toolaah-core-bin/54ce4b42dd09e2d6/out/wire_extra_short_settlement-54ce4b42dd09e2d6)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/wire_invoice.rs (/home/dipen/.cargo-target/819/debug/build/toolaah-core-bin/1e5631159e22ca86/out/wire_invoice-1e5631159e22ca86)
+test result: ok. 28 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 12.52s
+     Running tests/wire_net_fix.rs (/home/dipen/.cargo-target/819/debug/build/toolaah-core-bin/ca0055e18598162e/out/wire_net_fix-ca0055e18598162e)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/wire_notes.rs (/home/dipen/.cargo-target/819/debug/build/toolaah-core-bin/9c9cadcc28c942f9/out/wire_notes-9c9cadcc28c942f9)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/wire_notes_mount.rs (/home/dipen/.cargo-target/819/debug/build/toolaah-core-bin/5d3ad237c7888f15/out/wire_notes_mount-5d3ad237c7888f15)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+     Running tests/wire_outbound.rs (/home/dipen/.cargo-target/819/debug/build/toolaah-core-bin/f673506cd7306d81/out/wire_outbound-f673506cd7306d81)
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+     Running tests/wire_pending_delivery.rs (/home/dipen/.cargo-target/819/debug/build/toolaah-core-bin/455c9c45fd88bbb9/out/wire_pending_delivery-455c9c45fd88bbb9)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/wire_query_escalate.rs (/home/dipen/.cargo-target/819/debug/build/toolaah-core-bin/f4ab9a384e0ff4dc/out/wire_query_escalate-f4ab9a384e0ff4dc)
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/wire_read.rs (/home/dipen/.cargo-target/819/debug/build/toolaah-core-bin/977b377465dce05f/out/wire_read-977b377465dce05f)
+test result: ok. 5 passed; 0 failed; 5 ignored; 0 measured; 0 filtered out; finished in 0.05s
+     Running tests/wire_stock_alloc.rs (/home/dipen/.cargo-target/819/debug/build/toolaah-core-bin/3e00ee817b155427/out/wire_stock_alloc-3e00ee817b155427)
+test at_fr_15_a ... FAILED
+test wire_stock_alloc_smoke ... FAILED
+thread 'at_fr_15_a' (1263883) panicked at crates/toolaah-core-bin/tests/common/mod.rs:319:14:
+called `Result::unwrap()` on an `Err` value: Database(PgDatabaseError { severity: Error, code: "XX000", message: "tuple concurrently updated", detail: None, hint: None, position: None, where: None, schema: None, table: None, column: None, d
+toolaah-core-bin: scheduler: reminders failed: QUORUM_LOST (3001): standby vps not streaming in sync with flush lag <= 50 ms
+thread 'wire_stock_alloc_smoke' (1263886) panicked at crates/toolaah-core-bin/tests/wire_stock_alloc.rs:691:5:
+assertion `left == right` failed: receipt: {"code":"QUORUM_LOST","code_num":3001,"detail":"standby vps quorum lost (cached)","status":503,"title":"QUORUM_LOST","trace_id":"r-1","type":"urn:toolaah:err:QUORUM_LOST"}
+test result: FAILED. 2 passed; 2 failed; 3 ignored; 0 measured; 0 filtered out; finished in 0.84s
+error: test failed, to rerun pass `-p toolaah-core-bin --test wire_stock_alloc`
+     Running tests/wire_trades.rs (/home/dipen/.cargo-target/819/debug/build/toolaah-core-bin/a7bac73facc47f51/out/wire_trades-a7bac73facc47f51)
+test result: ok. 8 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 3.42s
+     Running tests/wire_units_ingest.rs (/home/dipen/.cargo-target/819/debug/build/toolaah-core-bin/76d3c575a0cb0616/out/wire_units_ingest-76d3c575a0cb0616)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.89s
+     Running tests/wire_wa.rs (/home/dipen/.cargo-target/819/debug/build/toolaah-core-bin/23911abb301d7dfd/out/wire_wa-23911abb301d7dfd)
+test result: ok. 4 passed; 0 failed; 9 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/workers.rs (/home/dipen/.cargo-target/819/debug/build/toolaah-core-bin/669587837fd15958/out/workers-669587837fd15958)
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+error: 7 targets failed:
+
+## the existing scheduler test, unchanged
+
+$ cargo test --locked -p toolaah-core-bin --test workers scheduler_slots_once_no_burst
+exit: 0
+     Running tests/workers.rs (/home/dipen/.cargo-target/819/debug/build/toolaah-core-bin/669587837fd15958/out/workers-669587837fd15958)
+test scheduler_slots_once_no_burst ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.00s
+
+## without the postgres feature
+
+$ cargo build --locked -p toolaah-core-bin --no-default-features --lib
+exit: 0
+
+$ cargo test --locked -p toolaah-core-bin --no-default-features --test scheduler_hooks
+exit: 0
+     Running tests/scheduler_hooks.rs (/home/dipen/.cargo-target/819/debug/build/toolaah-core-bin/98b1d0125625c86e/out/scheduler_hooks-98b1d0125625c86e)
+test digest_and_asset_gc_none_without_pg_db ... ok
+test reminders_none_without_pg_db ... ok
+test recon_slot_runs_at_2330_ist ... ok
+test reminders_loop_every_30_min_no_burst ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+## clippy
+
+$ cargo clippy --locked -p toolaah-core-bin --all-targets -- -D warnings
+exit: 0
+warning: unused dependency `toolaah-recon`
+warning: unused dependency `toolaah-sheet`
+warning: `toolaah-core-bin` (manifest) generated 2 warnings
+    Finished `dev` profile [unoptimized] target(s) in 44.70s
+
+## acceptance greps
+$ grep -n 'PgAwaitingPremium::new' crates/toolaah-core-bin/src/workers/scheduler.rs
+96:        let source = toolaah_outbox::pg::PgAwaitingPremium::new(pg.reads().clone());
+$ grep -n 'digest: no source yet\|asset gc: no owner yet' crates/toolaah-core-bin/src/workers/scheduler.rs
+19://! Postgres `DigestSource` exists (each loop start logs "digest: no source yet"), and asset GC, which
+20://! has no owner (A10; each 24 h logs "asset gc: no owner yet"). See evidence/CR-145/defects.md.
+72:    /// 24 h asset GC hook; `None` logs "asset gc: no owner yet" and skips.
+142:                eprintln!("toolaah-core-bin: scheduler: digest: no source yet");
+202:                        None => eprintln!("toolaah-core-bin: scheduler: asset gc: no owner yet"),
+$ grep -n 'REMINDER_EVERY: Duration = ...|RECON_AT_IST: (u32, u32) = (23, 30)' crates/toolaah-core-bin/src/workers/scheduler.rs
+38:pub const REMINDER_EVERY: Duration = Duration::from_secs(30 * 60);
+42:pub const RECON_AT_IST: (u32, u32) = (23, 30);
+$ grep -n 'no Postgres impl' crates/toolaah-core-bin/src/workers/scheduler.rs (expect none)
+$ grep -rniE 'sweep|gc|asset' crates/toolaah-vault/src crates/toolaah-ingest/src
+crates/toolaah-vault/src/templates/mod.rs:34:    /// `asset_shas`: opaque image hashes (logo, letterhead, stamp, signature), order kept.
+crates/toolaah-vault/src/templates/mod.rs:35:    pub asset_shas: Vec<[u8; 32]>,
+crates/toolaah-vault/src/templates/mod.rs:39:    /// Draft with no body, layout or assets.
+crates/toolaah-vault/src/templates/mod.rs:51:            asset_shas: Vec::new(),
+crates/toolaah-vault/src/templates/mod.rs:123:        template.asset_shas = draft.asset_shas;
+$ git diff --name-only origin/main...HEAD
+crates/toolaah-core-bin/src/workers/scheduler.rs
+crates/toolaah-core-bin/tests/scheduler_hooks.rs
+evidence/CR-145/defects.md
+evidence/CR-145/red.log
+evidence/CR-145/run.sh
+
+result: PASS
