@@ -1,0 +1,141 @@
+run: linux
+date: 2026-12-14T01:57:06Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+rust: rustc 1.100.0 (0ef1bc386 2026-11-09)
+checkout: def75294 (factory/385-cr-142-d-622), base origin/main 571602bf
+
+## no database (AC3, AC4, AC5)
+
+$ cargo nextest run --locked -p toolaah-core-bin --test wire_read_mount
+exit: 0
+    Starting 2 tests across 1 binary (2 tests skipped)
+        PASS [   0.013s] (1/2) toolaah-core-bin::wire_read_mount no_pg_leaves_read_and_metrics_unset
+        PASS [   0.019s] (2/2) toolaah-core-bin::wire_read_mount pg_sets_read_and_metrics_with_no_io
+     Summary [   0.019s] 2 tests run: 2 passed, 2 skipped
+
+$ cargo nextest run --locked -p toolaah-core-bin --test wire_read
+exit: 0
+    Starting 5 tests across 1 binary (5 tests skipped)
+        PASS [   0.016s] (1/5) toolaah-core-bin::wire_read wire_read_leaves_unmerged_ports_unset
+        PASS [   0.022s] (2/5) toolaah-core-bin::wire_read wire_read_in_wire_all
+        PASS [   0.024s] (3/5) toolaah-core-bin::wire_read wire_read_busy_3004
+        PASS [   0.029s] (4/5) toolaah-core-bin::wire_read wire_read_readyz
+        PASS [   0.033s] (5/5) toolaah-core-bin::wire_read wire_read_routes_over_mock_read
+     Summary [   0.034s] 5 tests run: 5 passed, 5 skipped
+
+$ cargo nextest run --locked -p toolaah-core-bin --test pg_slots --test e2e --test notes_pg --test status_rss --test workers --test wire_admin --test wire_notes_mount --test test_mode
+exit: 0
+    Starting 41 tests across 8 binaries (6 tests skipped)
+        PASS [   0.018s] ( 1/41) toolaah-core-bin::wire_admin wire_admin_sets_settings_from_deps
+        PASS [   0.023s] ( 2/41) toolaah-core-bin::pg_slots pg_slots_set_with_no_io
+        PASS [   0.023s] ( 3/41) toolaah-core-bin::pg_slots do_service_unset_without_default_issuer
+        PASS [   0.024s] ( 4/41) toolaah-core-bin::pg_slots alloc_and_delivery_unset_without_units
+        PASS [   0.024s] ( 5/41) toolaah-core-bin::notes_pg notes_pg_both_jids_set_both_slots_with_no_io
+        PASS [   0.025s] ( 6/41) toolaah-core-bin::test_mode prod_start_with_unset_slots_exits_4_naming_each
+        PASS [   0.027s] ( 7/41) toolaah-core-bin::notes_pg notes_pg_missing_bullion_jid_leaves_settle_unset
+        PASS [   0.028s] ( 8/41) toolaah-core-bin::pg_slots no_handle_leaves_u2_00q_slots_unset
+        PASS [   0.012s] ( 9/41) toolaah-core-bin::wire_notes_mount wire_notes_mount_id_routes_reach_the_port
+        PASS [   0.012s] (10/41) toolaah-core-bin::wire_notes_mount wire_notes_mount_existing_routes_unchanged
+        PASS [   0.012s] (11/41) toolaah-core-bin::wire_notes_mount wire_notes_mount_note_list_is_200_array
+        PASS [   0.013s] (12/41) toolaah-core-bin::wire_notes_mount wire_notes_mount_any_bearer_is_401_deny_all
+        PASS [   0.012s] (13/41) toolaah-core-bin::wire_notes_mount wire_notes_mount_qty_cut_ui_write_is_202
+        PASS [   0.040s] (14/41) toolaah-core-bin::e2e kinds::idle_workers_claim_rows_inserted_later
+        PASS [   0.012s] (15/41) toolaah-core-bin::wire_notes_mount wire_notes_mount_settlement_list_is_200_array
+        PASS [   0.013s] (16/41) toolaah-core-bin::wire_notes_mount wire_notes_mount_unset_slots_are_503_3004
+        PASS [   0.011s] (17/41) toolaah-core-bin::workers at_fr_11_a
+        PASS [   0.010s] (18/41) toolaah-core-bin::workers at_fr_22_a
+        PASS [   0.011s] (19/41) toolaah-core-bin::workers ack_gate_fills_slot_and_readiness
+        PASS [   0.008s] (20/41) toolaah-core-bin::workers ingest_stub_child
+        PASS [   0.015s] (21/41) toolaah-core-bin::workers holding_lock_order_n1
+        PASS [   0.019s] (22/41) toolaah-core-bin::workers core_bin_workers_incl_ingest_child_super_smoke
+        PASS [   0.014s] (23/41) toolaah-core-bin::workers outbox_wakes_on_notify_and_due_at
+        PASS [   0.063s] (24/41) toolaah-core-bin::notes_pg notes_pg_qty_cut_confirm_settlement_and_note_through_the_router
+        PASS [   0.046s] (25/41) toolaah-core-bin::wire_admin wire_admin_settings
+        PASS [   0.025s] (26/41) toolaah-core-bin::e2e e2e_boot_flow
+        PASS [   0.068s] (27/41) toolaah-core-bin::e2e kinds::ac6_each_worker_claims_only_its_kind
+        PASS [   0.020s] (28/41) toolaah-core-bin::workers reallot_busy_solver_leaves_rows
+        PASS [   0.022s] (29/41) toolaah-core-bin::workers outbox_routes_sheet_mirror_to_port
+        PASS [   0.022s] (30/41) toolaah-core-bin::workers outbox_backoff_and_dead
+        PASS [   0.031s] (31/41) toolaah-core-bin::workers at_nfr_8_a
+        PASS [   0.016s] (32/41) toolaah-core-bin::workers scheduler_slots_once_no_burst
+        PASS [   0.014s] (33/41) toolaah-core-bin::workers sse_hub_cap_and_drop
+        PASS [   0.012s] (34/41) toolaah-core-bin::workers sweeper_ticks_every_10s_skip
+        PASS [   0.015s] (35/41) toolaah-core-bin::workers sweeper_error_is_a_failed_tick
+        PASS [   0.040s] (36/41) toolaah-core-bin::workers at_fr_63_a
+        PASS [   0.079s] (37/41) toolaah-core-bin::status_rss status_serves_rss_bytes
+        PASS [   0.042s] (38/41) toolaah-core-bin::notes_pg notes_pg_no_handle_leaves_both_unset
+        PASS [   0.017s] (39/41) toolaah-core-bin::workers worker_panic_restart_backoff
+        PASS [   0.082s] (40/41) toolaah-core-bin::status_rss status_port_error_has_no_rss_bytes
+        PASS [   0.091s] (41/41) toolaah-core-bin::notes_pg notes_pg_empty_delivery_jid_leaves_settle_unset
+     Summary [   0.092s] 41 tests run: 41 passed, 6 skipped
+
+## live DB (TOOLAAH_TEST_DB_URL=postgres://*** from /home/dipen/.config/toolaah/test-pg-url, TOOLAAH_REQUIRE_PG=1)
+
+$ cargo nextest run --locked -p toolaah-core-bin --test wire_read_mount --run-ignored all
+exit: 0
+    Starting 4 tests across 1 binary
+        PASS [   0.015s] (1/4) toolaah-core-bin::wire_read_mount no_pg_leaves_read_and_metrics_unset
+        PASS [   0.020s] (2/4) toolaah-core-bin::wire_read_mount pg_sets_read_and_metrics_with_no_io
+        PASS [   0.219s] (3/4) toolaah-core-bin::wire_read_mount metrics_rss_writes_a_row
+        PASS [   0.236s] (4/4) toolaah-core-bin::wire_read_mount read_routes_answer_from_db
+     Summary [   0.237s] 4 tests run: 4 passed, 0 skipped
+
+# wire_read: at_fr_33_a, at_fr_62_a, at_nfr_2_a expected to pass; wire_read and
+# wire_read_sse_smoke expected to fail (defects.md), so exit 100 is the expected result.
+
+$ cargo nextest run --locked -p toolaah-core-bin --test wire_read --run-ignored all --no-fail-fast
+exit: 100
+    Starting 10 tests across 1 binary
+        PASS [   0.018s] ( 1/10) toolaah-core-bin::wire_read wire_read_leaves_unmerged_ports_unset
+        PASS [   0.030s] ( 2/10) toolaah-core-bin::wire_read wire_read_in_wire_all
+        PASS [   0.031s] ( 3/10) toolaah-core-bin::wire_read wire_read_busy_3004
+        PASS [   0.033s] ( 4/10) toolaah-core-bin::wire_read wire_read_readyz
+        PASS [   0.040s] ( 5/10) toolaah-core-bin::wire_read wire_read_routes_over_mock_read
+        FAIL [   0.269s] ( 6/10) toolaah-core-bin::wire_read wire_read
+    thread 'wire_read' (916052) panicked at crates/toolaah-core-bin/tests/wire_read.rs:101:5:
+    assertion `left == right` failed: /v1/events: {"code":"INTERNAL","code_num":9001,"detail":"events not served","fields":[],"status":500,"title":"INTERNAL","trace_id":"4","type":"urn:toolaah:err:INTERNAL"}
+      left: 500
+     right: 200
+        PASS [   0.320s] ( 7/10) toolaah-core-bin::wire_read at_fr_62_a
+        PASS [   0.376s] ( 8/10) toolaah-core-bin::wire_read at_fr_33_a
+        PASS [   2.800s] ( 9/10) toolaah-core-bin::wire_read at_nfr_2_a
+        FAIL [   5.247s] (10/10) toolaah-core-bin::wire_read wire_read_sse_smoke
+    thread 'wire_read_sse_smoke' (916059) panicked at crates/toolaah-core-bin/tests/wire_read.rs:455:29:
+    no "id: 1:3" within 5 s: D
+    retry: 2000
+     Summary [   5.248s] 10 tests run: 8 passed, 2 failed, 0 skipped
+        FAIL [   0.269s] ( 6/10) toolaah-core-bin::wire_read wire_read
+        FAIL [   5.247s] (10/10) toolaah-core-bin::wire_read wire_read_sse_smoke
+error: test run failed
+
+## acceptance greps
+$ grep -n toolaah-metrics crates/toolaah-core-bin/Cargo.toml
+54:toolaah-metrics = { path = "../toolaah-metrics" }
+83:    "toolaah-metrics/postgres",
+$ head -1 crates/toolaah-core-bin/src/wire/read_metrics.rs
+//! ORDER: 62
+$ git diff origin/main...HEAD -- Cargo.toml
+$ git diff origin/main...HEAD -- Cargo.lock
+diff --git a/Cargo.lock b/Cargo.lock
+index ee158000..6d9c05fd 100644
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -3952,6 +3952,7 @@ dependencies = [
+  "toolaah-idem",
+  "toolaah-ingest",
+  "toolaah-ledger",
++ "toolaah-metrics",
+  "toolaah-notes",
+  "toolaah-notify",
+  "toolaah-outbox",
+$ grep -rniE <AC9 secret pattern> evidence/CR-142/ (no output = none found)
+grep: evidence/CR-142/linux.log: input file is also the output
+$ git diff --name-only origin/main...HEAD
+Cargo.lock
+crates/toolaah-core-bin/Cargo.toml
+crates/toolaah-core-bin/src/wire/read_metrics.rs
+crates/toolaah-core-bin/tests/wire_read_mount.rs
+evidence/CR-142/red.log
+evidence/CR-142/run.sh
+
+result: PASS
