@@ -58,6 +58,10 @@ echo "## scheduler_hooks on the live DB (7a-7f)"
 TOOLAAH_REQUIRE_PG=1 run cargo test --locked -p toolaah-core-bin --test scheduler_hooks -- --nocapture
 
 echo
+echo "## the whole core-bin suite with the test DB set (pg_app boots now build the reminders job)"
+LINES='^\s+Running |^test result|FAILED|panicked|^error' run cargo test --locked -p toolaah-core-bin
+
+echo
 echo "## the existing scheduler test, unchanged"
 run cargo test --locked -p toolaah-core-bin --test workers scheduler_slots_once_no_burst
 

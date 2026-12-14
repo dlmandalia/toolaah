@@ -1,0 +1,30 @@
+run: red
+date: 2026-12-14T02:20:22Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+rust: rustc 1.100.0 (0ef1bc386 2026-11-09)
+checkout: 49d3a76c (factory/384-cr-145-d-625), base origin/main 571602bf
+test db url: set (not shown), TOOLAAH_REQUIRE_PG=1
+
+## red: the new tests on the unchanged Jobs::from_state (reminders: None)
+$ grep -n 'reminders: None' crates/toolaah-core-bin/src/workers/scheduler.rs
+79:            reminders: None,
+
+$ cargo test --locked -p toolaah-core-bin --test scheduler_hooks
+exit: 101
+     Running tests/scheduler_hooks.rs (/home/dipen/.cargo-target/819/debug/build/toolaah-core-bin/bd51a81895ae231a/out/scheduler_hooks-bd51a81895ae231a)
+test digest_and_asset_gc_none_without_pg_db ... ok
+test digest_and_asset_gc_none_with_pg_db ... ok
+test reminders_none_without_pg_db ... ok
+test recon_slot_runs_at_2330_ist ... ok
+test reminders_set_with_pg_db ... FAILED
+test reminders_none_without_settings_or_outbox ... ok
+test reminders_loop_every_30_min_no_burst ... ok
+test live_reminders_one_row_per_trade ... FAILED
+thread 'reminders_set_with_pg_db' (1099841) panicked at crates/toolaah-core-bin/tests/scheduler_hooks.rs:68:5:
+reminders: PremiumReminder on PgAwaitingPremium (CR-145)
+thread 'live_reminders_one_row_per_trade' (1099836) panicked at crates/toolaah-core-bin/tests/scheduler_hooks.rs:364:10:
+reminders wired on a PgDb state
+test result: FAILED. 6 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.47s
+error: test failed, to rerun pass `-p toolaah-core-bin --test scheduler_hooks`
+
+result: RED (expected)
