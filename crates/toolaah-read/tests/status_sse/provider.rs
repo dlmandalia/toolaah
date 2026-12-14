@@ -1,19 +1,22 @@
 //! CR-133 `StatusProvider`: the `Read` provider `ReadViews` forwards `status` and `events` to.
-//! `status` is the store's rows through `StatusReader`; `events`, `dashboard` and `pending` are
-//! `INTERNAL` without a store read.
+//! `status` is the store's rows through `StatusReader`, `events` the event store's rows (CR-153);
+//! `dashboard` and `pending` are `INTERNAL` without a store read.
 
 use toolaah_ports::{Error, ErrorCode, Page, PageReq, Read};
 use toolaah_read::status_sse::StatusProvider;
 use toolaah_read::views::{self, ReadViews};
 
-use super::{MemStore, block_on, field, parse_flat_object, row};
+use super::{MemEvents, MemStore, block_on, event, field, parse_flat_object, row};
 
 fn code(r: Result<Page, Error>) -> ErrorCode {
     r.expect_err("an error").code
 }
 
-fn views_over(store: MemStore) -> ReadViews<views::MemStore, StatusProvider<MemStore>> {
-    ReadViews::new(views::MemStore::new(vec![]), StatusProvider::new(store))
+fn views_over(store: MemStore) -> ReadViews<views::MemStore, StatusProvider<MemStore, MemEvents>> {
+    ReadViews::new(
+        views::MemStore::new(vec![]),
+        StatusProvider::new(store, MemEvents::default()),
+    )
 }
 
 #[test]
@@ -42,27 +45,28 @@ fn status_provider_serves_store_rows_through_read_views() {
 }
 
 #[test]
-fn status_provider_events_is_internal() {
+fn status_provider_events_reads_the_event_store_through_read_views() {
     let store = MemStore::new(vec![row(1, "R", 1, 0)]);
-    let provider = StatusProvider::new(store.clone());
-    let err = block_on(provider.events(None, None, PageReq::new(10))).expect_err("an error");
-    assert_eq!(err.code, ErrorCode::Internal);
-    assert_eq!(err.detail, "events not served");
-    assert_eq!(
-        code(block_on(views_over(store.clone()).events(
-            Some("trade".to_owned()),
-            Some(1),
-            PageReq::new(10)
-        ))),
-        ErrorCode::Internal
+    let events = MemEvents::new(vec![event(4, "trade", "1", "trade.created")]);
+    let read = ReadViews::new(
+        views::MemStore::new(vec![]),
+        StatusProvider::new(store.clone(), events.clone()),
     );
+    let page = block_on(read.events(Some("trade".to_owned()), Some(1), PageReq::new(10))).unwrap();
+    assert_eq!(page.items.len(), 1, "{:?}", page.items);
+    assert!(
+        page.items[0].starts_with(r#"{"seq":4,"#),
+        "{}",
+        page.items[0]
+    );
+    assert_eq!(events.calls().len(), 1);
     assert_eq!(store.reads(), 0, "events never reads the status store");
 }
 
 #[test]
 fn status_provider_dashboard_and_pending_are_internal() {
     let store = MemStore::new(vec![row(1, "R", 1, 0)]);
-    let provider = StatusProvider::new(store.clone());
+    let provider = StatusProvider::new(store.clone(), MemEvents::default());
     assert_eq!(
         code(block_on(provider.dashboard(PageReq::new(10)))),
         ErrorCode::Internal

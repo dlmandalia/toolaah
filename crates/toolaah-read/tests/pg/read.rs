@@ -1,22 +1,25 @@
-//! CR-133 M26 `Read` over Postgres: `ReadViews<PgReadStore, StatusProvider<PgStatusStore>>` on
+//! CR-133 M26 `Read` over Postgres: `ReadViews<PgReadStore, StatusProvider<PgStatusStore, _>>` on
 //! `v_dashboard_party_period`, `v_pending` (sql/0100) and `v_trade_position` (sql/0105). The cases
 //! follow `crates/toolaah-core-bin/tests/wire_read.rs` (`at_fr_33_a`, `at_fr_62_a`, `wire_read`);
 //! each expected item is the exact JSON text `ReadViews` / `StatusReader` writes.
 
 use sqlx::PgPool;
 use toolaah_ports::{Page, PageReq, Read};
-use toolaah_read::pg::{PgReadStore, PgStatusStore};
+use toolaah_read::pg::{PgEventStore, PgReadStore, PgStatusStore};
 use toolaah_read::status_sse::StatusProvider;
 use toolaah_read::views::ReadViews;
 
 use crate::support::{commodity, seed_delivery, seed_party, test_db};
 
-type PgRead = ReadViews<PgReadStore, StatusProvider<PgStatusStore>>;
+type PgRead = ReadViews<PgReadStore, StatusProvider<PgStatusStore, PgEventStore>>;
 
 fn read(pool: &PgPool) -> PgRead {
     ReadViews::new(
         PgReadStore::new(pool.clone()),
-        StatusProvider::new(PgStatusStore::new(pool.clone())),
+        StatusProvider::new(
+            PgStatusStore::new(pool.clone()),
+            PgEventStore::new(pool.clone()),
+        ),
     )
 }
 

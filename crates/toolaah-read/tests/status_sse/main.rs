@@ -1,5 +1,6 @@
 //! U1.66 M26 `status_sse` tests: `StatusReader` over an in-memory `StatusStore` and the in-process
-//! `SseHub` on a test clock (AT-FR-62-a, AT-NFR-2-a); CR-133 `StatusProvider` (`provider.rs`).
+//! `SseHub` on a test clock (AT-FR-62-a, AT-NFR-2-a); CR-133 `StatusProvider` (`provider.rs`);
+//! CR-153 `events` over an in-memory `EventStore` (`events.rs`).
 // `toolaah_ports::Error` is >= 256 bytes by design (04-lld/00-error-codes §1); the store double's
 // signatures trip result_large_err, as in contracts/ports/src/service.rs.
 #![allow(clippy::result_large_err)]
@@ -7,6 +8,7 @@
 mod at_fr_62;
 mod at_nfr_2;
 mod errors;
+mod events;
 mod port;
 mod provider;
 
@@ -18,7 +20,7 @@ use std::time::Duration;
 
 use async_trait::async_trait;
 use toolaah_ports::{Clock, Error, IstDate, Mono, UtcTime};
-use toolaah_read::status_sse::{PositionRow, StatusStore};
+use toolaah_read::status_sse::{EventRow, EventStore, PositionRow, StatusStore};
 use toolaah_types::{TradeId, Version};
 
 /// One `trade` row as the store double holds it; `void` rows are hidden like `v_trade_position` does.
@@ -85,6 +87,71 @@ impl StatusStore for MemStore {
             .take(usize::from(limit))
             .map(|r| r.row.clone())
             .collect())
+    }
+}
+
+/// One `EventStore::events` call: `(object_type, object_id, after_seq, limit)`.
+pub type EventCall = (Option<String>, Option<String>, Option<i64>, u16);
+
+/// In-memory `event` ledger: rows ascending by `seq`. Every call is recorded with its arguments.
+#[derive(Clone, Default)]
+pub struct MemEvents {
+    rows: Arc<Vec<EventRow>>,
+    calls: Arc<Mutex<Vec<EventCall>>>,
+}
+
+impl MemEvents {
+    pub fn new(mut rows: Vec<EventRow>) -> MemEvents {
+        rows.sort_by_key(|r| r.seq);
+        MemEvents {
+            rows: Arc::new(rows),
+            calls: Arc::default(),
+        }
+    }
+
+    pub fn calls(&self) -> Vec<EventCall> {
+        self.calls.lock().unwrap().clone()
+    }
+}
+
+#[async_trait]
+impl EventStore for MemEvents {
+    async fn events(
+        &self,
+        object_type: Option<String>,
+        object_id: Option<String>,
+        after_seq: Option<i64>,
+        limit: u16,
+    ) -> Result<Vec<EventRow>, Error> {
+        self.calls
+            .lock()
+            .unwrap()
+            .push((object_type.clone(), object_id.clone(), after_seq, limit));
+        Ok(self
+            .rows
+            .iter()
+            .filter(|r| object_type.as_ref().is_none_or(|t| &r.object_type == t))
+            .filter(|r| object_id.as_ref().is_none_or(|i| &r.object_id == i))
+            .filter(|r| after_seq.is_none_or(|a| r.seq > a))
+            .take(usize::from(limit))
+            .cloned()
+            .collect())
+    }
+}
+
+/// A `ui` event by `u1` at version 1 with no `before` or `after`.
+pub fn event(seq: i64, object_type: &str, object_id: &str, action: &str) -> EventRow {
+    EventRow {
+        seq,
+        at: format!("2026-12-14T10:00:{seq:02}.000000Z"),
+        actor: "u1".to_owned(),
+        source: "ui".to_owned(),
+        action: action.to_owned(),
+        object_type: object_type.to_owned(),
+        object_id: object_id.to_owned(),
+        before: None,
+        after: None,
+        version: 1,
     }
 }
 
