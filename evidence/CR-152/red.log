@@ -1,0 +1,19 @@
+red: the CR-152 tests on PgTradeReader without the get_view override (trades.rs as on origin/main)
+date: 2026-12-14T19:53:56Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+checkout: d7dc8984 (factory/391-cr-121-follow-up) + the new tests in crates/toolaah-core-bin/tests/wire_trades.rs, src/wire/trades.rs unchanged
+git diff -- crates/toolaah-core-bin/src: empty
+
+$ cargo test --locked -p toolaah-core-bin --test wire_trades cr_152   (TOOLAAH_TEST_DB_URL=<test-pg-url>, TOOLAAH_REQUIRE_PG=1)
+exit: 101
+test cr_152_get_trade_peti_count_silver_and_gold ... FAILED
+test cr_152_get_trade_lists_live_bars ... FAILED
+thread 'cr_152_get_trade_peti_count_silver_and_gold' (1706820) panicked at crates/toolaah-core-bin/tests/wire_trades.rs:771:9:
+assertion `left == right` failed: qty 300000
+  left: Null
+ right: Number(1)
+thread 'cr_152_get_trade_lists_live_bars' (1706819) panicked at crates/toolaah-core-bin/tests/wire_trades.rs:821:5:
+assertion `left == right` failed
+  left: Null
+ right: Array []
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.54s
