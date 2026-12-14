@@ -12,13 +12,21 @@
 //! Live run, from the repo root on Linux and Windows alike:
 //!
 //! ```text
-//! docker compose -f compose.test.yml up -d --wait
+//! bash deploy/images/test/build.sh
+//! docker compose -f compose.test.yml --profile full up -d --wait
 //! cargo test -p toolaah-e2e notes -- --ignored --test-threads=1 --nocapture
+//! docker compose -f compose.test.yml --profile full down -v
 //! ```
 //!
-//! In a live run nothing skips: an unreachable stack, a missing route or a
-//! missing field is an `Err` and the test fails. Known gaps in the stack
-//! and the code under test are listed in `evidence/U3.22/defects.md`.
+//! The suite seeds its own master rows: before the first core call,
+//! `Ctx::start` applies `notes/seed.sql` (one legal entity, one issuer for
+//! the Q series) to the primary through `docker compose exec -T
+//! toolaah-postgres psql`, once per process. A seed failure fails the AT.
+//!
+//! In a live run nothing skips: an unreachable stack, a failed seed, a
+//! missing route or a missing field is an `Err` and the test fails. Known
+//! gaps in the stack and the code under test are listed in
+//! `evidence/U3.22/defects.md` and `evidence/CR-151/defects.md`.
 #![deny(
     clippy::unwrap_used,
     clippy::expect_used,
@@ -32,6 +40,8 @@ pub mod fixture;
 pub mod http;
 pub mod json;
 
+#[cfg(test)]
+mod fixture_tests;
 #[cfg(test)]
 mod sc15;
 #[cfg(test)]
