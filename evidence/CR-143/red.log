@@ -1,0 +1,92 @@
+# CR-143 red, stub A: tests/wire_wa_mount.rs against stubbed impls in src/wire/wa_flow.rs (not committed):
+#   wire sets no Notify and never sets Idem; SettingsWaParser::parse returns Err(Unknown);
+#   AiClient::call returns Err(9001) before any I/O. Live DB on (TOOLAAH_TEST_DB_URL=postgres://***, TOOLAAH_REQUIRE_PG unset).
+date: 2026-12-14T05:24:31Z
+checkout: 4e5ca092 (factory/386-cr-143-d-623) + the stub diff below
+
+$ git diff --stat
+ crates/toolaah-core-bin/src/wire/wa_flow.rs | 5 +++--
+ 1 file changed, 3 insertions(+), 2 deletions(-)
+
+$ cargo nextest run --locked -p toolaah-core-bin --test wire_wa_mount --run-ignored all --no-fail-fast
+    Starting 12 tests across 1 binary
+        PASS [   0.006s] ( 1/12) toolaah-core-bin::wire_wa_mount wa_flow_ai_url_no_io_at_wire_time
+        FAIL [   0.006s] ( 2/12) toolaah-core-bin::wire_wa_mount wa_flow_notify_is_notifier
+    thread 'wa_flow_notify_is_notifier' (354053) panicked at crates/toolaah-core-bin/tests/wire_wa_mount.rs:95:45:
+        FAIL [   0.006s] ( 3/12) toolaah-core-bin::wire_wa_mount at_fr_13_a_wa_flow_ai_client_ok_passes_fields
+    thread 'at_fr_13_a_wa_flow_ai_client_ok_passes_fields' (354047) panicked at crates/toolaah-core-bin/tests/wire_wa_mount.rs:414:10:
+        FAIL [   0.006s] ( 4/12) toolaah-core-bin::wire_wa_mount wa_flow_wire_sets_notify_and_wa_parse_only
+    thread 'wa_flow_wire_sets_notify_and_wa_parse_only' (354045) panicked at crates/toolaah-core-bin/tests/wire_wa_mount.rs:82:5:
+        FAIL [   0.006s] ( 5/12) toolaah-core-bin::wire_wa_mount wa_flow_wa_parse_uses_settings_group_jids
+    thread 'wa_flow_wa_parse_uses_settings_group_jids' (354046) panicked at crates/toolaah-core-bin/tests/wire_wa_mount.rs:119:5:
+        FAIL [   0.007s] ( 6/12) toolaah-core-bin::wire_wa_mount wa_flow_ai_client_reuses_connection
+    thread 'wa_flow_ai_client_reuses_connection' (354051) panicked at crates/toolaah-core-bin/tests/wire_wa_mount.rs:544:48:
+        FAIL [   0.007s] ( 7/12) toolaah-core-bin::wire_wa_mount wa_flow_ai_client_connect_error_not_retried
+    thread 'wa_flow_ai_client_connect_error_not_retried' (354049) panicked at crates/toolaah-core-bin/tests/wire_wa_mount.rs:589:5:
+    assertion `left == right` failed: not retried
+      left: (0, 0)
+     right: (1, 1)
+        FAIL [   0.007s] ( 8/12) toolaah-core-bin::wire_wa_mount at_fr_13_a_wa_flow_ai_client_exhausted_and_busy
+    thread 'at_fr_13_a_wa_flow_ai_client_exhausted_and_busy' (354054) panicked at crates/toolaah-core-bin/tests/wire_wa_mount.rs:483:5:
+    assertion `left == right` failed: exhausted opens an ask
+      left: 9001
+     right: 3002
+        FAIL [   0.010s] ( 9/12) toolaah-core-bin::wire_wa_mount wa_flow_sets_idem_with_pg_no_io
+    thread 'wa_flow_sets_idem_with_pg_no_io' (354055) panicked at crates/toolaah-core-bin/tests/wire_wa_mount.rs:175:5:
+        FAIL [   0.024s] (10/12) toolaah-core-bin::wire_wa_mount wa_flow_idem_claims_on_msg_claim_live
+    thread 'wa_flow_idem_claims_on_msg_claim_live' (354056) panicked at crates/toolaah-core-bin/tests/wire_wa_mount.rs:197:41:
+        FAIL [   5.008s] (11/12) toolaah-core-bin::wire_wa_mount at_fr_13_a_wa_flow_ai_client_deadline
+    thread 'at_fr_13_a_wa_flow_ai_client_deadline' (354050) panicked at crates/toolaah-core-bin/tests/common/mod.rs:435:6:
+        FAIL [   5.007s] (12/12) toolaah-core-bin::wire_wa_mount wa_flow_ai_client_parallel_calls_own_connections
+    thread 'wa_flow_ai_client_parallel_calls_own_connections' (354052) panicked at crates/toolaah-core-bin/tests/common/mod.rs:435:6:
+     Summary [   5.009s] 12 tests run: 1 passed, 11 failed, 0 skipped
+        FAIL [   0.006s] ( 2/12) toolaah-core-bin::wire_wa_mount wa_flow_notify_is_notifier
+        FAIL [   0.006s] ( 3/12) toolaah-core-bin::wire_wa_mount at_fr_13_a_wa_flow_ai_client_ok_passes_fields
+        FAIL [   0.006s] ( 4/12) toolaah-core-bin::wire_wa_mount wa_flow_wire_sets_notify_and_wa_parse_only
+        FAIL [   0.006s] ( 5/12) toolaah-core-bin::wire_wa_mount wa_flow_wa_parse_uses_settings_group_jids
+        FAIL [   0.007s] ( 6/12) toolaah-core-bin::wire_wa_mount wa_flow_ai_client_reuses_connection
+        FAIL [   0.007s] ( 7/12) toolaah-core-bin::wire_wa_mount wa_flow_ai_client_connect_error_not_retried
+        FAIL [   0.007s] ( 8/12) toolaah-core-bin::wire_wa_mount at_fr_13_a_wa_flow_ai_client_exhausted_and_busy
+        FAIL [   0.010s] ( 9/12) toolaah-core-bin::wire_wa_mount wa_flow_sets_idem_with_pg_no_io
+        FAIL [   0.024s] (10/12) toolaah-core-bin::wire_wa_mount wa_flow_idem_claims_on_msg_claim_live
+        FAIL [   5.008s] (11/12) toolaah-core-bin::wire_wa_mount at_fr_13_a_wa_flow_ai_client_deadline
+        FAIL [   5.007s] (12/12) toolaah-core-bin::wire_wa_mount wa_flow_ai_client_parallel_calls_own_connections
+error: test run failed
+exit: 100
+
+# Stub B (the URL hand-over): wire ignores set_ai_adapter_url and AiClient::new accepts any scheme.
+$ git diff --stat
+ crates/toolaah-core-bin/src/wire/wa_flow.rs | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+$ cargo nextest run --locked -p toolaah-core-bin --test wire_wa_mount --run-ignored all --no-fail-fast
+    Starting 12 tests across 1 binary
+        FAIL [   0.006s] ( 1/12) toolaah-core-bin::wire_wa_mount at_fr_13_a_wa_flow_ai_client_deadline
+    thread 'at_fr_13_a_wa_flow_ai_client_deadline' (354562) panicked at crates/toolaah-core-bin/tests/wire_wa_mount.rs:73:36:
+        FAIL [   0.006s] ( 2/12) toolaah-core-bin::wire_wa_mount wa_flow_ai_url_no_io_at_wire_time
+    thread 'wa_flow_ai_url_no_io_at_wire_time' (354559) panicked at crates/toolaah-core-bin/tests/wire_wa_mount.rs:222:5:
+        PASS [   0.007s] ( 3/12) toolaah-core-bin::wire_wa_mount wa_flow_sets_idem_with_pg_no_io
+        FAIL [   0.007s] ( 4/12) toolaah-core-bin::wire_wa_mount at_fr_13_a_wa_flow_ai_client_ok_passes_fields
+    thread 'at_fr_13_a_wa_flow_ai_client_ok_passes_fields' (354561) panicked at crates/toolaah-core-bin/tests/wire_wa_mount.rs:73:36:
+        FAIL [   0.007s] ( 5/12) toolaah-core-bin::wire_wa_mount at_fr_13_a_wa_flow_ai_client_exhausted_and_busy
+    thread 'at_fr_13_a_wa_flow_ai_client_exhausted_and_busy' (354564) panicked at crates/toolaah-core-bin/tests/wire_wa_mount.rs:73:36:
+        FAIL [   0.007s] ( 6/12) toolaah-core-bin::wire_wa_mount wa_flow_ai_client_parallel_calls_own_connections
+    thread 'wa_flow_ai_client_parallel_calls_own_connections' (354563) panicked at crates/toolaah-core-bin/tests/wire_wa_mount.rs:73:36:
+        FAIL [   0.007s] ( 7/12) toolaah-core-bin::wire_wa_mount wa_flow_ai_client_connect_error_not_retried
+    thread 'wa_flow_ai_client_connect_error_not_retried' (354565) panicked at crates/toolaah-core-bin/tests/wire_wa_mount.rs:73:36:
+        FAIL [   0.007s] ( 8/12) toolaah-core-bin::wire_wa_mount wa_flow_ai_client_reuses_connection
+    thread 'wa_flow_ai_client_reuses_connection' (354567) panicked at crates/toolaah-core-bin/tests/wire_wa_mount.rs:73:36:
+        PASS [   0.010s] ( 9/12) toolaah-core-bin::wire_wa_mount wa_flow_wa_parse_uses_settings_group_jids
+        PASS [   0.037s] (10/12) toolaah-core-bin::wire_wa_mount wa_flow_wire_sets_notify_and_wa_parse_only
+        PASS [   0.037s] (11/12) toolaah-core-bin::wire_wa_mount wa_flow_notify_is_notifier
+        PASS [   0.045s] (12/12) toolaah-core-bin::wire_wa_mount wa_flow_idem_claims_on_msg_claim_live
+     Summary [   0.045s] 12 tests run: 5 passed, 7 failed, 0 skipped
+        FAIL [   0.006s] ( 1/12) toolaah-core-bin::wire_wa_mount at_fr_13_a_wa_flow_ai_client_deadline
+        FAIL [   0.006s] ( 2/12) toolaah-core-bin::wire_wa_mount wa_flow_ai_url_no_io_at_wire_time
+        FAIL [   0.007s] ( 4/12) toolaah-core-bin::wire_wa_mount at_fr_13_a_wa_flow_ai_client_ok_passes_fields
+        FAIL [   0.007s] ( 5/12) toolaah-core-bin::wire_wa_mount at_fr_13_a_wa_flow_ai_client_exhausted_and_busy
+        FAIL [   0.007s] ( 6/12) toolaah-core-bin::wire_wa_mount wa_flow_ai_client_parallel_calls_own_connections
+        FAIL [   0.007s] ( 7/12) toolaah-core-bin::wire_wa_mount wa_flow_ai_client_connect_error_not_retried
+        FAIL [   0.007s] ( 8/12) toolaah-core-bin::wire_wa_mount wa_flow_ai_client_reuses_connection
+error: test run failed
+exit: 100

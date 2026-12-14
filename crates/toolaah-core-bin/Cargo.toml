@@ -52,6 +52,10 @@ toolaah-recon = { path = "../toolaah-recon" }
 toolaah-sheet = { path = "../toolaah-sheet" }
 # CR-142 (M35 PgMetrics); not a workspace dep yet (root Cargo.toml is not owned)
 toolaah-metrics = { path = "../toolaah-metrics" }
+# CR-143 (M23 WaParser, M24 WaFlow, M29 AiClient over hyper); not workspace deps yet (root Cargo.toml is not owned)
+toolaah-wa-flow = { path = "../toolaah-wa-flow" }
+toolaah-wa-parse = { path = "../toolaah-wa-parse" }
+hyper = { workspace = true }
 
 [dev-dependencies]
 toolaah-ports = { workspace = true, features = ["mock"] }

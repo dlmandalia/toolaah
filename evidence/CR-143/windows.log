@@ -1,0 +1,136 @@
+date: 2026-12-14T05:27:24Z
+host: Microsoft Windows NT 10.0.26300.0 / Microsoft Windows 11 Home Single Language (PowerShell 5.1.26100.10248)
+WINDOWS-GAP: as in evidence/CR-142/windows.log, the Windows host has no MSVC linker, so the run goes through WSL2 launched from PowerShell (WSL2 counts as the Windows host).
+
+PS> wsl -- bash -l /home/dipen/toolaah-wt/386-cr-143-d-623/evidence/CR-143/run.sh windows /home/dipen/toolaah-wt/386-cr-143-d-623
+run: windows
+date: 2026-12-14T05:27:25Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+rust: rustc 1.100.0 (0ef1bc386 2026-11-09)
+checkout: 5cb57290 (factory/386-cr-143-d-623), base origin/main b5aa900b
+
+## wire_wa_mount, live DB (TOOLAAH_TEST_DB_URL=postgres://*** from /home/dipen/.config/toolaah/test-pg-url, TOOLAAH_REQUIRE_PG=1)
+
+$ cargo nextest run --locked -p toolaah-core-bin --test wire_wa_mount --run-ignored all
+exit: 0
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 30s
+    Starting 12 tests across 1 binary
+        PASS [   0.007s] ( 1/12) toolaah-core-bin::wire_wa_mount wa_flow_notify_is_notifier
+        PASS [   0.007s] ( 2/12) toolaah-core-bin::wire_wa_mount wa_flow_wire_sets_notify_and_wa_parse_only
+        PASS [   0.008s] ( 3/12) toolaah-core-bin::wire_wa_mount wa_flow_ai_url_no_io_at_wire_time
+        PASS [   0.009s] ( 4/12) toolaah-core-bin::wire_wa_mount at_fr_13_a_wa_flow_ai_client_ok_passes_fields
+        PASS [   0.009s] ( 5/12) toolaah-core-bin::wire_wa_mount wa_flow_sets_idem_with_pg_no_io
+        PASS [   0.010s] ( 6/12) toolaah-core-bin::wire_wa_mount wa_flow_ai_client_reuses_connection
+        PASS [   0.010s] ( 7/12) toolaah-core-bin::wire_wa_mount wa_flow_ai_client_parallel_calls_own_connections
+        PASS [   0.010s] ( 8/12) toolaah-core-bin::wire_wa_mount at_fr_13_a_wa_flow_ai_client_exhausted_and_busy
+        PASS [   0.011s] ( 9/12) toolaah-core-bin::wire_wa_mount wa_flow_wa_parse_uses_settings_group_jids
+        PASS [   0.013s] (10/12) toolaah-core-bin::wire_wa_mount at_fr_13_a_wa_flow_ai_client_deadline
+        PASS [   0.041s] (11/12) toolaah-core-bin::wire_wa_mount wa_flow_idem_claims_on_msg_claim_live
+        PASS [   0.043s] (12/12) toolaah-core-bin::wire_wa_mount wa_flow_ai_client_connect_error_not_retried
+     Summary [   0.044s] 12 tests run: 12 passed, 0 skipped
+
+## wire_wa unchanged (AC5: 4 pass, 9 ignored, as on origin/main)
+
+$ cargo nextest run --locked -p toolaah-core-bin --test wire_wa
+exit: 0
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.00s
+    Starting 4 tests across 1 binary (9 tests skipped)
+        PASS [   0.011s] (1/4) toolaah-core-bin::wire_wa wire_wa_sets_outbox_from_deps_no_io
+        PASS [   0.012s] (2/4) toolaah-core-bin::wire_wa wire_wa_sets_idem_with_pg_no_io
+        PASS [   0.013s] (3/4) toolaah-core-bin::wire_wa wire_wa_stand_in_counts_connections_and_hits
+        PASS [   0.018s] (4/4) toolaah-core-bin::wire_wa wire_wa_in_wire_all
+     Summary [   0.019s] 4 tests run: 4 passed, 9 skipped
+
+## clippy
+
+$ cargo clippy --locked -p toolaah-core-bin --all-targets -- -D warnings
+exit: 0
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 58.66s
+
+## acceptance greps
+$ grep -nE '^toolaah-wa-flow|^toolaah-wa-parse|^hyper' crates/toolaah-core-bin/Cargo.toml
+56:toolaah-wa-flow = { path = "../toolaah-wa-flow" }
+57:toolaah-wa-parse = { path = "../toolaah-wa-parse" }
+58:hyper = { workspace = true }
+$ git diff origin/main...HEAD -- crates/toolaah-core-bin/Cargo.toml Cargo.lock
+diff --git a/Cargo.lock b/Cargo.lock
+index 6d9c05fd..6ff92a12 100644
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -3932,6 +3932,7 @@ version = "0.1.0"
+ dependencies = [
+  "async-trait",
+  "axum",
++ "hyper",
+  "mockall",
+  "serde",
+  "serde_json",
+@@ -3969,6 +3970,8 @@ dependencies = [
+  "toolaah-trade",
+  "toolaah-types",
+  "toolaah-vault",
++ "toolaah-wa-flow",
++ "toolaah-wa-parse",
+  "tower",
+ ]
+ 
+diff --git a/crates/toolaah-core-bin/Cargo.toml b/crates/toolaah-core-bin/Cargo.toml
+index 87ce3b39..a878b13f 100644
+--- a/crates/toolaah-core-bin/Cargo.toml
++++ b/crates/toolaah-core-bin/Cargo.toml
+@@ -52,6 +52,10 @@ toolaah-recon = { path = "../toolaah-recon" }
+ toolaah-sheet = { path = "../toolaah-sheet" }
+ # CR-142 (M35 PgMetrics); not a workspace dep yet (root Cargo.toml is not owned)
+ toolaah-metrics = { path = "../toolaah-metrics" }
++# CR-143 (M23 WaParser, M24 WaFlow, M29 AiClient over hyper); not workspace deps yet (root Cargo.toml is not owned)
++toolaah-wa-flow = { path = "../toolaah-wa-flow" }
++toolaah-wa-parse = { path = "../toolaah-wa-parse" }
++hyper = { workspace = true }
+ 
+ [dev-dependencies]
+ toolaah-ports = { workspace = true, features = ["mock"] }
+$ head -1 crates/toolaah-core-bin/src/wire/wa_flow.rs
+//! ORDER: 52
+$ grep -nE 'set_wa_flow|MemStore|tokio::time::(sleep|timeout)|Instant::now|unsafe' crates/toolaah-core-bin/src/wire/wa_flow.rs (no output = none)
+$ grep -n sleep_until crates/toolaah-core-bin/src/wire/wa_flow.rs
+184:            () = self.clock.sleep_until(until) => Err(Error::new(
+$ grep -nE 'fn set_ai_adapter_url|fn ai_adapter_url' crates/toolaah-core-bin/src/state.rs
+481:    pub fn set_ai_adapter_url(&mut self, url: impl Into<String>) -> &mut StateBuilder {
+487:    pub fn ai_adapter_url(&self) -> Option<&str> {
+$ grep -nE '^(async )?fn' crates/toolaah-core-bin/tests/wire_wa_mount.rs
+35:fn deps(clock: Arc<FakeClock>, settings: Arc<dyn Settings>) -> Deps {
+48:fn builder(clock: Arc<FakeClock>) -> StateBuilder {
+53:fn group_settings() -> Arc<dyn Settings> {
+61:fn wired(deps: &Deps, url: Option<&str>) -> AppState {
+71:fn ai_client(url: &str, clock: Arc<FakeClock>) -> Arc<dyn AiAdapter> {
+79:fn wa_flow_wire_sets_notify_and_wa_parse_only() {
+93:fn wa_flow_notify_is_notifier() {
+103:fn ctx(chat_jid: &str) -> ParseCtx {
+113:fn wa_flow_wa_parse_uses_settings_group_jids() {
+162:async fn wa_flow_sets_idem_with_pg_no_io() {
+186:async fn wa_flow_idem_claims_on_msg_claim_live() {
+217:async fn wa_flow_ai_url_no_io_at_wire_time() {
+313:fn find(buf: &[u8], pat: &[u8]) -> Option<usize> {
+317:fn header(head: &str, name: &str) -> Option<String> {
+327:async fn serve(
+388:fn extract_req(cloud_window_ms: u32, local_deadline_ms: u32) -> ExtractRequest {
+409:async fn at_fr_13_a_wa_flow_ai_client_ok_passes_fields() {
+477:async fn at_fr_13_a_wa_flow_ai_client_exhausted_and_busy() {
+497:async fn deadline_case(cloud_window_ms: u32, local_deadline_ms: u32, deadline_ms: u64) {
+533:async fn at_fr_13_a_wa_flow_ai_client_deadline() {
+541:async fn wa_flow_ai_client_reuses_connection() {
+556:async fn wa_flow_ai_client_parallel_calls_own_connections() {
+572:async fn wa_flow_ai_client_connect_error_not_retried() {
+$ grep -rniE <AC11 secret pattern> evidence/CR-143/ (no output = none found)
+$ git diff --name-only origin/main...HEAD
+Cargo.lock
+crates/toolaah-core-bin/Cargo.toml
+crates/toolaah-core-bin/src/state.rs
+crates/toolaah-core-bin/src/wire/wa_flow.rs
+crates/toolaah-core-bin/tests/wire_wa_mount.rs
+evidence/CR-143/defects.md
+evidence/CR-143/red.log
+evidence/CR-143/run.sh
+
+result: PASS
+PS exit: 0

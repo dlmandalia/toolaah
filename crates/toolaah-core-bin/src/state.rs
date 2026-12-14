@@ -418,6 +418,7 @@ pub struct StateBuilder {
     trade_reader: Option<Arc<dyn TradeReader>>,
     trade_events: Option<Arc<dyn TradeEvents>>,
     invoice: Option<Arc<dyn InvoiceApi>>,
+    ai_adapter_url: Option<String>,
     mon: Arc<dyn Mon>,
     shutdown_tx: Arc<watch::Sender<bool>>,
     shutdown: Shutdown,
@@ -437,6 +438,7 @@ impl StateBuilder {
             trade_reader: None,
             trade_events: None,
             invoice: None,
+            ai_adapter_url: None,
             mon,
             shutdown_tx,
             shutdown,
@@ -472,6 +474,18 @@ impl StateBuilder {
     pub fn set_invoice(&mut self, api: Arc<dyn InvoiceApi>) -> &mut StateBuilder {
         self.invoice = Some(api);
         self
+    }
+
+    /// Sets the ai-adapter base URL (`ai_adapter.url`) `wire/wa_flow.rs` builds the `AiClient` from
+    /// (CR-143; not a `PORTS` slot and not a `Deps` field).
+    pub fn set_ai_adapter_url(&mut self, url: impl Into<String>) -> &mut StateBuilder {
+        self.ai_adapter_url = Some(url.into());
+        self
+    }
+
+    /// The ai-adapter base URL, if one was set (CR-143).
+    pub fn ai_adapter_url(&self) -> Option<&str> {
+        self.ai_adapter_url.as_deref()
     }
 
     /// The app's shutdown signal, for a wire file whose impl must stop with the app.
