@@ -80,6 +80,12 @@ pub trait OutboxStore: Send + Sync {
     /// Sets row `id` `DONE`; a `DONE`/`DEAD` row is left as is. `NOT_FOUND` if `id` is unknown.
     async fn complete(&self, id: OutboxId) -> Result<(), Error>;
 
+    /// `complete` scoped to `kinds`: sets row `id` `DONE` (`claim_until` NULL) only when its kind
+    /// is in `kinds` and it is `NEW`/`CLAIMED`; a `DONE`/`DEAD` row of such a kind is left as is.
+    /// `NOT_FOUND` ("outbox row not found", as for an unknown id) if `id` is unknown or its kind is
+    /// not in `kinds`; that row's `state`, `attempts`, `due_at` and `claim_until` are unchanged.
+    async fn complete_kinds(&self, id: OutboxId, kinds: &[&'static str]) -> Result<(), Error>;
+
     /// Adds 1 to `attempts`, then asks `retry(attempts)`: `None` sets `DEAD`, `Some(d)` sets `NEW`
     /// with `due_at = now + d`. A `DONE`/`DEAD` row is left as is. `NOT_FOUND` if `id` is unknown.
     async fn fail(

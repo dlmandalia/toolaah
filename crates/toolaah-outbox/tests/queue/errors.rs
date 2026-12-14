@@ -43,6 +43,10 @@ impl OutboxStore for Broken {
         Err(broken())
     }
 
+    async fn complete_kinds(&self, _id: OutboxId, _kinds: &[&'static str]) -> Result<(), Error> {
+        Err(broken())
+    }
+
     async fn fail(
         &self,
         _id: OutboxId,

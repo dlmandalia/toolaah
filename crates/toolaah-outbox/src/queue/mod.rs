@@ -182,6 +182,12 @@ impl Queue {
         self.store.complete(id).await
     }
 
+    /// `complete` for a row whose kind is in `kinds` only. Any other kind is `NOT_FOUND`, the same
+    /// as an unknown id, and the row is left unchanged. A `DONE`/`DEAD` row is left as is.
+    pub async fn complete_kinds(&self, id: OutboxId, kinds: &[&'static str]) -> Result<(), Error> {
+        self.store.complete_kinds(id, kinds).await
+    }
+
     /// Records a failed delivery: `DEAD` at `MAX_ATTEMPTS`, else `NEW` after `backoff`.
     /// A `DONE`/`DEAD` row is left as is.
     pub async fn fail(&self, id: OutboxId) -> Result<(), Error> {

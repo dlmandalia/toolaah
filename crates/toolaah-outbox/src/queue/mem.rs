@@ -211,6 +211,17 @@ impl OutboxStore for MemStore {
         Ok(())
     }
 
+    async fn complete_kinds(&self, id: OutboxId, kinds: &[&'static str]) -> Result<(), Error> {
+        let mut state = self.lock()?;
+        let row = state
+            .rows
+            .iter_mut()
+            .find(|r| r.id == id && kinds.contains(&r.kind))
+            .ok_or_else(not_found)?;
+        finish(row, RowState::Done);
+        Ok(())
+    }
+
     async fn fail(
         &self,
         id: OutboxId,

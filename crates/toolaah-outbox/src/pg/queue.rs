@@ -40,6 +40,14 @@ const DONE: &str = "UPDATE outbox SET state = 'DONE', claim_until = NULL \
 
 const EXISTS: &str = "SELECT id FROM outbox WHERE id = $1";
 
+/// `DONE` for a row whose kind is in `$2` (a bound `text[]`); a row of any other kind is never
+/// changed.
+const DONE_KINDS: &str = "UPDATE outbox SET state = 'DONE', claim_until = NULL \
+     WHERE id = $1 AND state IN ('NEW', 'CLAIMED') AND kind = ANY($2::text[])";
+
+/// `EXISTS` filtered by kind as in `DONE_KINDS`, so a row of another kind is `NOT_FOUND`.
+const EXISTS_KINDS: &str = "SELECT id FROM outbox WHERE id = $1 AND kind = ANY($2::text[])";
+
 const LOCK_ROW: &str = "SELECT state, attempts FROM outbox WHERE id = $1 FOR UPDATE";
 
 const DEAD: &str =
@@ -80,7 +88,8 @@ fn attempts(stored: i32) -> Result<u32, Error> {
 ///
 /// An unscoped store (`new`) claims and wakes for every kind. A scoped store (`for_kinds`) claims
 /// and wakes only for its kinds: `claim` and `next_due` bind the set as one `text[]` and filter in
-/// SQL. `insert`, `complete`, `fail` and `mark_done` are never kind-filtered.
+/// SQL. `insert`, `complete`, `fail` and `mark_done` ignore the store's kinds. `complete_kinds` is
+/// the kind-filtered complete: it binds the caller's kind set the same way, in its own txn.
 #[derive(Clone, Debug)]
 pub struct PgOutboxStore {
     pool: PgPool,
@@ -192,6 +201,26 @@ impl OutboxStore for PgOutboxStore {
         if done.rows_affected() == 0 {
             let found: Option<i64> = sqlx::query_scalar(EXISTS)
                 .bind(id.get())
+                .fetch_optional(&mut *tx)
+                .await
+                .map_err(map)?;
+            found.ok_or_else(not_found)?;
+        }
+        tx.commit().await.map_err(map)
+    }
+
+    async fn complete_kinds(&self, id: OutboxId, kinds: &[&'static str]) -> Result<(), Error> {
+        let mut tx = self.begin().await?;
+        let done = sqlx::query(DONE_KINDS)
+            .bind(id.get())
+            .bind(kinds)
+            .execute(&mut *tx)
+            .await
+            .map_err(map)?;
+        if done.rows_affected() == 0 {
+            let found: Option<i64> = sqlx::query_scalar(EXISTS_KINDS)
+                .bind(id.get())
+                .bind(kinds)
                 .fetch_optional(&mut *tx)
                 .await
                 .map_err(map)?;
