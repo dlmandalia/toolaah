@@ -1,0 +1,49 @@
+run: red (tests only, before the app.rs change)
+date: 2026-12-14T23:08:05Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+rust: rustc 1.100.0 (0ef1bc386 2026-11-09)
+checkout: d27f917f (factory/396-cr-156-d-636) + uncommitted test edits, base origin/main d27f917f
+
+$ cargo test --locked -p toolaah-core-bin --test app_config
+exit: 101
+error[E0560]: struct `StartConfig` has no field named `ai_adapter_url`
+   --> crates/toolaah-core-bin/tests/common/mod.rs:155:9
+error[E0609]: no field `ai_adapter_url` on type `StartConfig`
+   --> crates/toolaah-core-bin/tests/app_config.rs:240:20
+error[E0609]: no field `ai_adapter_url` on type `StartConfig`
+   --> crates/toolaah-core-bin/tests/app_config.rs:250:20
+error[E0609]: no field `ai_adapter_url` on type `StartConfig`
+   --> crates/toolaah-core-bin/tests/app_config.rs:262:19
+error[E0560]: struct `StartConfig` has no field named `ai_adapter_url`
+   --> crates/toolaah-core-bin/tests/app_config.rs:277:9
+error[E0560]: struct `StartConfig` has no field named `ai_adapter_url`
+   --> crates/toolaah-core-bin/tests/app_config.rs:296:9
+error: could not compile `toolaah-core-bin` (test "app_config") due to 6 previous errors
+
+## red part 2: app.rs field, loader mapping, Debug and module doc in, but no set_ai_adapter_url call in start_with
+date: 2026-12-14T23:10:15Z
+$ cargo test --locked -p toolaah-core-bin --test app_config
+exit: 101
+test ai_adapter_url_is_mapped ... ok
+test bad_config_keeps_loader_text_and_exit_2 ... ok
+test async_needs_no_standby ... ok
+test any1_and_any2_are_reserved ... ok
+test bad_url_error_hides_passwords ... ok
+test debug_hides_passwords ... ok
+test empty_mon_secret_exits_3 ... ok
+test http_port_is_required ... ok
+test missing_secret_file_exits_3 ... ok
+test no_ai_adapter_table_is_none ... ok
+test password_is_percent_encoded ... ok
+test query_is_kept_in_both_urls ... ok
+test url_without_scheme_separator_is_format ... ok
+test url_without_user_gets_toolaah_app ... ok
+test valid_config_loads ... ok
+test start_sets_ai_adapter_from_config ... FAILED
+test connect_error_hides_passwords ... ok
+thread 'start_sets_ai_adapter_from_config' (2923723) panicked at crates/toolaah-core-bin/tests/app_config.rs:264:9:
+assertion `left == right` failed: Some("http://127.0.0.1:1")
+  left: false
+ right: true
+test result: FAILED. 16 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.01s
+error: test failed, to rerun pass `-p toolaah-core-bin --test app_config`

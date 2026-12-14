@@ -1,0 +1,47 @@
+run: linux
+date: 2026-12-14T23:17:12Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+rust: rustc 1.100.0 (0ef1bc386 2026-11-09)
+checkout: 46fa9243 (factory/396-cr-156-d-636), base origin/main d27f917f
+
+$ cargo test --locked -p toolaah-core-bin --test app_config
+exit: 0
+test async_needs_no_standby ... ok
+test ai_adapter_url_is_mapped ... ok
+test bad_config_keeps_loader_text_and_exit_2 ... ok
+test bad_url_error_hides_passwords ... ok
+test any1_and_any2_are_reserved ... ok
+test debug_hides_passwords ... ok
+test empty_mon_secret_exits_3 ... ok
+test http_port_is_required ... ok
+test missing_secret_file_exits_3 ... ok
+test no_ai_adapter_table_is_none ... ok
+test password_is_percent_encoded ... ok
+test query_is_kept_in_both_urls ... ok
+test url_without_scheme_separator_is_format ... ok
+test url_without_user_gets_toolaah_app ... ok
+test valid_config_loads ... ok
+test start_sets_ai_adapter_from_config ... ok
+test connect_error_hides_passwords ... ok
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.00s
+
+## acceptance greps
+$ grep -n "pub ai_adapter_url: Option<String>" crates/toolaah-core-bin/src/app.rs
+155:    pub ai_adapter_url: Option<String>,
+$ grep -n "set_ai_adapter_url\|wire_all(&mut b, &deps)" crates/toolaah-core-bin/src/app.rs
+41://!    the builder with `set_ai_adapter_url`, so `wire/wa_flow.rs` can set `AiAdapter` (CR-156).
+588:        b.set_ai_adapter_url(url.clone());
+590:    wire_all(&mut b, &deps);
+set_ai_adapter_url call at line 588, wire_all at line 590
+$ grep -n "^//!.*ai_adapter" crates/toolaah-core-bin/src/app.rs
+21://!    `[ai_adapter] url`, when present, is kept unchanged as `StartConfig.ai_adapter_url`.
+40://!    mock port slot exits 4. Before `wire_all`, a set `StartConfig.ai_adapter_url` is handed to
+41://!    the builder with `set_ai_adapter_url`, so `wire/wa_flow.rs` can set `AiAdapter` (CR-156).
+$ git diff --name-only origin/main...HEAD
+crates/toolaah-core-bin/src/app.rs
+crates/toolaah-core-bin/tests/app_config.rs
+crates/toolaah-core-bin/tests/common/mod.rs
+$ git diff --numstat origin/main...HEAD -- crates/toolaah-core-bin/tests/common/mod.rs
+1	0	crates/toolaah-core-bin/tests/common/mod.rs
+
+result: PASS
