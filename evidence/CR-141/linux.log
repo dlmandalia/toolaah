@@ -1,0 +1,241 @@
+run: linux
+date: 2026-12-14T01:13:19Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+rust: rustc 1.100.0 (0ef1bc386 2026-11-09)
+checkout: 9ea2ad26 (factory/383-cr-141-d-621), base origin/main 0dea0453
+
+$ cargo test --locked -p toolaah-core-bin
+exit: 0
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/815/debug/build/toolaah-core-bin/4fbedf4f801237d7/out/toolaah_core_bin-4fbedf4f801237d7)
+test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+     Running unittests src/main.rs (/home/dipen/.cargo-target/815/debug/build/toolaah-core-bin/14908f6ac57f1052/out/toolaah_core_bin-14908f6ac57f1052)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/app_config.rs (/home/dipen/.cargo-target/815/debug/build/toolaah-core-bin/d741b87be8980133/out/app_config-d741b87be8980133)
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.03s
+     Running tests/app_deps.rs (/home/dipen/.cargo-target/815/debug/build/toolaah-core-bin/ff24ed4631362ac9/out/app_deps-ff24ed4631362ac9)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+     Running tests/config.rs (/home/dipen/.cargo-target/815/debug/build/toolaah-core-bin/87e6eb69dde723b3/out/config-87e6eb69dde723b3)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+     Running tests/e2e/main.rs (/home/dipen/.cargo-target/815/debug/build/toolaah-core-bin/2caac14393fb6d0c/out/e2e-2caac14393fb6d0c)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+     Running tests/env_guard.rs (/home/dipen/.cargo-target/815/debug/build/toolaah-core-bin/32d3eb06d769920f/out/env_guard-32d3eb06d769920f)
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/holding_pg.rs (/home/dipen/.cargo-target/815/debug/build/toolaah-core-bin/9815025cd2150b72/out/holding_pg-9815025cd2150b72)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/ledger_pg.rs (/home/dipen/.cargo-target/815/debug/build/toolaah-core-bin/e3c9b3b7c9c97ad0/out/ledger_pg-e3c9b3b7c9c97ad0)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/notes_pg.rs (/home/dipen/.cargo-target/815/debug/build/toolaah-core-bin/89746612f5e17b7a/out/notes_pg-89746612f5e17b7a)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.30s
+     Running tests/pending_delivery_audit.rs (/home/dipen/.cargo-target/815/debug/build/toolaah-core-bin/f707516b9fccf70a/out/pending_delivery_audit-f707516b9fccf70a)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/pending_delivery_route.rs (/home/dipen/.cargo-target/815/debug/build/toolaah-core-bin/8e0f0e5fedcfd1e5/out/pending_delivery_route-8e0f0e5fedcfd1e5)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.86s
+     Running tests/pending_delivery_wa.rs (/home/dipen/.cargo-target/815/debug/build/toolaah-core-bin/8f1fb34f1ebc0e01/out/pending_delivery_wa-8f1fb34f1ebc0e01)
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/pg_boot.rs (/home/dipen/.cargo-target/815/debug/build/toolaah-core-bin/e07f3107be34fe14/out/pg_boot-e07f3107be34fe14)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.52s
+     Running tests/pg_slots.rs (/home/dipen/.cargo-target/815/debug/build/toolaah-core-bin/98e3e4380d347d24/out/pg_slots-98e3e4380d347d24)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.36s
+     Running tests/pg_writes_class.rs (/home/dipen/.cargo-target/815/debug/build/toolaah-core-bin/7af244ad91f7c678/out/pg_writes_class-7af244ad91f7c678)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+     Running tests/shutdown.rs (/home/dipen/.cargo-target/815/debug/build/toolaah-core-bin/644cdb0263c14b59/out/shutdown-644cdb0263c14b59)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.32s
+     Running tests/startup.rs (/home/dipen/.cargo-target/815/debug/build/toolaah-core-bin/55baaf831dc67f63/out/startup-55baaf831dc67f63)
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.39s
+     Running tests/status_rss.rs (/home/dipen/.cargo-target/815/debug/build/toolaah-core-bin/4130bd214092eac5/out/status_rss-4130bd214092eac5)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.35s
+     Running tests/test_clock.rs (/home/dipen/.cargo-target/815/debug/build/toolaah-core-bin/e3298156298fc841/out/test_clock-e3298156298fc841)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
+     Running tests/test_mode.rs (/home/dipen/.cargo-target/815/debug/build/toolaah-core-bin/d8be4d2fd9431de2/out/test_mode-d8be4d2fd9431de2)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.42s
+     Running tests/wire_admin.rs (/home/dipen/.cargo-target/815/debug/build/toolaah-core-bin/518c1231f2d52ac2/out/wire_admin-518c1231f2d52ac2)
+test result: ok. 2 passed; 0 failed; 6 ignored; 0 measured; 0 filtered out; finished in 0.33s
+     Running tests/wire_admin_mount.rs (/home/dipen/.cargo-target/815/debug/build/toolaah-core-bin/63bd629143800405/out/wire_admin_mount-63bd629143800405)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.35s
+     Running tests/wire_booking_post.rs (/home/dipen/.cargo-target/815/debug/build/toolaah-core-bin/f5c32309011e1061/out/wire_booking_post-f5c32309011e1061)
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/wire_contacts.rs (/home/dipen/.cargo-target/815/debug/build/toolaah-core-bin/0444b8c89eeffa07/out/wire_contacts-0444b8c89eeffa07)
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+     Running tests/wire_docs.rs (/home/dipen/.cargo-target/815/debug/build/toolaah-core-bin/737b555fdbdafb1e/out/wire_docs-737b555fdbdafb1e)
+test result: ok. 4 passed; 0 failed; 5 ignored; 0 measured; 0 filtered out; finished in 0.30s
+     Running tests/wire_extra_short_settlement.rs (/home/dipen/.cargo-target/815/debug/build/toolaah-core-bin/54ce4b42dd09e2d6/out/wire_extra_short_settlement-54ce4b42dd09e2d6)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/wire_invoice.rs (/home/dipen/.cargo-target/815/debug/build/toolaah-core-bin/1e5631159e22ca86/out/wire_invoice-1e5631159e22ca86)
+test result: ok. 28 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+     Running tests/wire_net_fix.rs (/home/dipen/.cargo-target/815/debug/build/toolaah-core-bin/ca0055e18598162e/out/wire_net_fix-ca0055e18598162e)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/wire_notes.rs (/home/dipen/.cargo-target/815/debug/build/toolaah-core-bin/9c9cadcc28c942f9/out/wire_notes-9c9cadcc28c942f9)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/wire_notes_mount.rs (/home/dipen/.cargo-target/815/debug/build/toolaah-core-bin/5d3ad237c7888f15/out/wire_notes_mount-5d3ad237c7888f15)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+     Running tests/wire_outbound.rs (/home/dipen/.cargo-target/815/debug/build/toolaah-core-bin/f673506cd7306d81/out/wire_outbound-f673506cd7306d81)
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+     Running tests/wire_pending_delivery.rs (/home/dipen/.cargo-target/815/debug/build/toolaah-core-bin/455c9c45fd88bbb9/out/wire_pending_delivery-455c9c45fd88bbb9)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/wire_query_escalate.rs (/home/dipen/.cargo-target/815/debug/build/toolaah-core-bin/f4ab9a384e0ff4dc/out/wire_query_escalate-f4ab9a384e0ff4dc)
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/wire_read.rs (/home/dipen/.cargo-target/815/debug/build/toolaah-core-bin/977b377465dce05f/out/wire_read-977b377465dce05f)
+test result: ok. 5 passed; 0 failed; 5 ignored; 0 measured; 0 filtered out; finished in 0.16s
+     Running tests/wire_stock_alloc.rs (/home/dipen/.cargo-target/815/debug/build/toolaah-core-bin/3e00ee817b155427/out/wire_stock_alloc-3e00ee817b155427)
+test result: ok. 4 passed; 0 failed; 3 ignored; 0 measured; 0 filtered out; finished in 0.15s
+     Running tests/wire_trades.rs (/home/dipen/.cargo-target/815/debug/build/toolaah-core-bin/a7bac73facc47f51/out/wire_trades-a7bac73facc47f51)
+test result: ok. 8 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.17s
+     Running tests/wire_units_ingest.rs (/home/dipen/.cargo-target/815/debug/build/toolaah-core-bin/76d3c575a0cb0616/out/wire_units_ingest-76d3c575a0cb0616)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+     Running tests/wire_wa.rs (/home/dipen/.cargo-target/815/debug/build/toolaah-core-bin/23911abb301d7dfd/out/wire_wa-23911abb301d7dfd)
+test result: ok. 4 passed; 0 failed; 9 ignored; 0 measured; 0 filtered out; finished in 0.15s
+     Running tests/workers.rs (/home/dipen/.cargo-target/815/debug/build/toolaah-core-bin/669587837fd15958/out/workers-669587837fd15958)
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+## live DB (TOOLAAH_TEST_DB_URL=postgres://*** from /home/dipen/.config/toolaah/test-pg-url, TOOLAAH_REQUIRE_PG=1)
+
+$ cargo test --locked -p toolaah-core-bin --test wire_admin_mount --test pg_slots -- --nocapture
+exit: 0
+     Running tests/pg_slots.rs (/home/dipen/.cargo-target/815/debug/build/toolaah-core-bin/98e3e4380d347d24/out/pg_slots-98e3e4380d347d24)
+test alloc_and_delivery_unset_without_units ... ok
+test pg_slots_set_with_no_io ... ok
+test do_service_unset_without_default_issuer ... ok
+test no_handle_leaves_u2_00q_slots_unset ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/wire_admin_mount.rs (/home/dipen/.cargo-target/815/debug/build/toolaah-core-bin/63bd629143800405/out/wire_admin_mount-63bd629143800405)
+test asks_unset_without_pg ... ok
+test asks_set_with_pg_and_issuer_no_io ... ok
+test asks_set_with_string_issuer ... ok
+test recon_and_sheet_unset ... ok
+test asks_unset_without_valid_issuer ... ok
+live db: ask 1 Q-001 answered
+test asks_open_and_answer_live_db ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.67s
+
+## without the postgres feature (wire_docs / wire_trades do not compile there on origin/main; defects.md row 9)
+
+$ cargo test --locked -p toolaah-core-bin --no-default-features --lib --test wire_admin_mount --test pg_slots
+exit: 0
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/815/debug/build/toolaah-core-bin/e5eebe7f17cf707d/out/toolaah_core_bin-e5eebe7f17cf707d)
+test app::tests::source_trust_bridge_source_checks_the_bridge_token ... ok
+test scaffold::at_nfr_4_a ... ok
+test scaffold::a17_slot_stubs_exist ... ok
+test scaffold::criterion_dhat_in_lock ... ok
+test scaffold::every_w1_unit_dir_has_mod_rs_stub ... ok
+test scaffold::build_rs_discovers_unit_dirs ... ok
+test wire::outbound::tests::gate_key_debug_never_shows_the_value ... ok
+test wire::outbound::tests::gate_key_group_jid_rule ... ok
+test wire::outbound::tests::gate_key_load_trims_the_file ... ok
+test wire::outbound::tests::gate_key_load_missing_empty_or_non_utf8_is_unset ... ok
+test wire::outbound::tests::gate_key_matches_equal_different_and_length ... ok
+test workers::sse_hub::tests::sse_hub_app_state_subscribe_pass_through ... ok
+test workers::sse_hub::tests::sse_hub_replays_only_the_last_replay_depth ... ok
+test workers::sse_hub::tests::sse_hub_seq_rises_per_topic_across_topics ... ok
+test workers::sse_hub::tests::sse_hub_subscribe_after_last_seq_gets_live_only ... ok
+test workers::sse_hub::tests::sse_hub_subscribe_after_replays_held_then_live ... ok
+test workers::sse_hub::tests::sse_hub_subscribe_keeps_the_client_cap ... ok
+test workers::sse_hub::tests::sse_hub_trait_subscribe_replays ... ok
+test workers::sse_hub::tests::sse_hub_history_topics_bound_evicts_the_oldest ... ok
+test scaffold::at_nfr_5_a ... ok
+test scaffold::workspace_cargo_check_green_on_stubs ... ok
+test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+     Running tests/pg_slots.rs (/home/dipen/.cargo-target/815/debug/build/toolaah-core-bin/de6df972cd42e0b0/out/pg_slots-de6df972cd42e0b0)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/wire_admin_mount.rs (/home/dipen/.cargo-target/815/debug/build/toolaah-core-bin/c8a8fd623f9980cf/out/wire_admin_mount-c8a8fd623f9980cf)
+test asks_unset_without_pg ... ok
+test recon_and_sheet_unset ... ok
+test asks_unset_without_postgres_feature ... ok
+test asks_unset_without_valid_issuer ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+## Req 6: the ignored wire_admin cases (expected to fail; none is un-ignored)
+$ cargo test --locked -p toolaah-core-bin --test wire_admin -- --ignored
+test at_fr_96_a ... FAILED
+test at_fr_28_a ... FAILED
+test at_fr_122_a ... FAILED
+test at_fr_5_a ... FAILED
+test wire_recon_asks_settings_vaults_smoke ... FAILED
+test wire_admin ... FAILED
+thread 'at_fr_96_a' (559089) panicked at crates/toolaah-core-bin/tests/wire_admin.rs:456:45:
+Asks is wired
+thread 'at_fr_28_a' (559087) panicked at crates/toolaah-core-bin/tests/wire_admin.rs:373:5:
+  left: 404
+ right: 200
+thread 'at_fr_122_a' (559085) panicked at crates/toolaah-core-bin/tests/wire_admin.rs:508:5:
+  left: 404
+ right: 201
+thread 'at_fr_5_a' (559088) panicked at crates/toolaah-core-bin/tests/wire_admin.rs:401:45:
+Asks is wired
+thread 'wire_recon_asks_settings_vaults_smoke' (559091) panicked at crates/toolaah-core-bin/tests/wire_admin.rs:536:5:
+assertion failed: p.recon.is_some() && p.asks.is_some() && p.settings.is_some() &&
+    p.sheet.is_some()
+thread 'wire_admin' (559090) panicked at crates/toolaah-core-bin/tests/wire_admin.rs:295:5:
+recon eod: 
+test result: FAILED. 0 passed; 6 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.04s
+
+## acceptance greps
+$ grep -nE 'toolaah-(recon|sheet)' crates/toolaah-core-bin/Cargo.toml
+51:toolaah-recon = { path = "../toolaah-recon" }
+52:toolaah-sheet = { path = "../toolaah-sheet" }
+79:    "toolaah-recon/postgres",
+80:    "toolaah-sheet/postgres",
+$ head -1 crates/toolaah-core-bin/src/wire/asks.rs; grep -c set_asks|OpenAnswer::new|PgAskStore::new
+//! ORDER: 35
+33:                b.set_asks(Arc::new(OpenAnswer::new(PgAskStore::new(
+$ ls crates/toolaah-core-bin/src/wire/
+admin.rs
+asks.rs
+booking_post.rs
+contacts.rs
+docs.rs
+extra_short_settlement.rs
+invoice.rs
+mod.rs
+net_fix.rs
+notes.rs
+outbound.rs
+pending_delivery.rs
+query_escalate.rs
+read.rs
+stock_alloc.rs
+test_clock.rs
+trades.rs
+units_ingest.rs
+wa.rs
+$ grep -rn 'set_recon\|set_sheet' crates/toolaah-core-bin/src
+crates/toolaah-core-bin/src/state.rs:395:    recon, set_recon: Recon;
+crates/toolaah-core-bin/src/state.rs:402:    sheet, set_sheet: Sheet;
+$ git diff origin/main...HEAD -- Cargo.lock
+diff --git a/Cargo.lock b/Cargo.lock
+index a534f2e7..ee158000 100644
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -3959,8 +3959,10 @@ dependencies = [
+  "toolaah-ports",
+  "toolaah-pricing",
+  "toolaah-read",
++ "toolaah-recon",
+  "toolaah-render",
+  "toolaah-settings",
++ "toolaah-sheet",
+  "toolaah-stock",
+  "toolaah-tax",
+  "toolaah-trade",
+$ git diff origin/main...HEAD -- crates/toolaah-core-bin/tests/pg_slots.rs crates/toolaah-core-bin/tests/wire_admin.rs
+diff --git a/crates/toolaah-core-bin/tests/pg_slots.rs b/crates/toolaah-core-bin/tests/pg_slots.rs
+index 3e5919b3..1fdf7ebe 100644
+--- a/crates/toolaah-core-bin/tests/pg_slots.rs
++++ b/crates/toolaah-core-bin/tests/pg_slots.rs
+@@ -79,7 +79,7 @@ async fn pg_slots_set_with_no_io() {
+         "trade_reader / trade_events: the api seams over PgTrade (CR-115)"
+     );
+     assert!(p.units.is_some(), "Units: the Deps.units snapshot (CR-139)");
+-    assert!(p.asks.is_none(), "Asks: U2.07 owns the slot");
++    assert!(p.asks.is_some(), "Asks: OpenAnswer<PgAskStore> (CR-141)");
+     assert_eq!(pg.writes().size(), 0, "no writes connection at wire time");
+     assert_eq!(pg.reads().size(), 0, "no reads connection at wire time");
+     assert_eq!(pg.outbox().size(), 0, "no outbox connection at wire time");
+$ git diff --name-only origin/main...HEAD
+Cargo.lock
+crates/toolaah-core-bin/Cargo.toml
+crates/toolaah-core-bin/src/wire/asks.rs
+crates/toolaah-core-bin/tests/pg_slots.rs
+crates/toolaah-core-bin/tests/wire_admin_mount.rs
+
+result: PASS

@@ -1,0 +1,75 @@
+date: 2026-12-13T23:56:53Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+rust: rustc 1.100.0 (0ef1bc386 2026-11-09)
+checkout: factory/383-cr-141-d-621 on base origin/main 54eaf69a; no TOOLAAH_TEST_DB_URL (the live case prints SKIP db and passes)
+
+## 1. Before wire/asks.rs exists (Cargo deps and the new tests only)
+$ cargo test -p toolaah-core-bin --test wire_admin_mount
+exit: 101
+     Running tests/wire_admin_mount.rs (/home/dipen/.cargo-target/815/debug/build/toolaah-core-bin/63bd629143800405/out/wire_admin_mount-63bd629143800405)
+test asks_open_and_answer_live_db ... ok
+test asks_set_with_string_issuer ... FAILED
+test asks_set_with_pg_and_issuer_no_io ... FAILED
+test asks_unset_without_pg ... ok
+test recon_and_sheet_unset ... ok
+test asks_unset_without_valid_issuer ... ok
+thread 'asks_set_with_string_issuer' (342977) panicked at crates/toolaah-core-bin/tests/wire_admin_mount.rs:87:5:
+thread 'asks_set_with_pg_and_issuer_no_io' (342976) panicked at crates/toolaah-core-bin/tests/wire_admin_mount.rs:56:5:
+test result: FAILED. 4 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+error: test failed, to rerun pass `-p toolaah-core-bin --test wire_admin_mount`
+
+## 2. wire/asks.rs replaced by a stub with an empty wire body (never calls set_asks)
+//! ORDER: 35 ... pub fn wire(_b: &mut StateBuilder, _d: &Deps) {}
+$ cargo test -p toolaah-core-bin --test wire_admin_mount
+exit: 101
+     Running tests/wire_admin_mount.rs (/home/dipen/.cargo-target/815/debug/build/toolaah-core-bin/63bd629143800405/out/wire_admin_mount-63bd629143800405)
+test asks_open_and_answer_live_db ... ok
+test asks_set_with_pg_and_issuer_no_io ... FAILED
+test asks_unset_without_pg ... ok
+test asks_set_with_string_issuer ... FAILED
+test recon_and_sheet_unset ... ok
+test asks_unset_without_valid_issuer ... ok
+thread 'asks_set_with_pg_and_issuer_no_io' (345879) panicked at crates/toolaah-core-bin/tests/wire_admin_mount.rs:56:5:
+thread 'asks_set_with_string_issuer' (345880) panicked at crates/toolaah-core-bin/tests/wire_admin_mount.rs:87:5:
+test result: FAILED. 4 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+error: test failed, to rerun pass `-p toolaah-core-bin --test wire_admin_mount`
+
+## 3. wire/asks.rs replaced by a stub that always calls set_asks (issuer 1 on a lazy pool, whatever Deps holds)
+$ cargo test -p toolaah-core-bin --test wire_admin_mount
+exit: 101
+     Running tests/wire_admin_mount.rs (/home/dipen/.cargo-target/815/debug/build/toolaah-core-bin/63bd629143800405/out/wire_admin_mount-63bd629143800405)
+test asks_open_and_answer_live_db ... ok
+test asks_set_with_pg_and_issuer_no_io ... ok
+test asks_unset_without_valid_issuer ... FAILED
+test asks_unset_without_pg ... FAILED
+test asks_set_with_string_issuer ... ok
+test recon_and_sheet_unset ... ok
+thread 'asks_unset_without_valid_issuer' (346523) panicked at crates/toolaah-core-bin/tests/wire_admin_mount.rs:75:5:
+thread 'asks_unset_without_pg' (346522) panicked at crates/toolaah-core-bin/tests/wire_admin_mount.rs:68:5:
+test result: FAILED. 4 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+error: test failed, to rerun pass `-p toolaah-core-bin --test wire_admin_mount`
+
+## 4. The ignored wire_admin cases on the unchanged base, before any CR-141 change (Req 6)
+$ cargo test --locked -p toolaah-core-bin --test wire_admin -- --ignored
+test at_fr_96_a ... FAILED
+test at_fr_5_a ... FAILED
+test at_fr_28_a ... FAILED
+test at_fr_122_a ... FAILED
+test wire_recon_asks_settings_vaults_smoke ... FAILED
+test wire_admin ... FAILED
+thread 'at_fr_96_a' (339265) panicked at crates/toolaah-core-bin/tests/wire_admin.rs:456:45:
+Asks is wired
+thread 'at_fr_5_a' (339264) panicked at crates/toolaah-core-bin/tests/wire_admin.rs:401:45:
+Asks is wired
+thread 'at_fr_28_a' (339263) panicked at crates/toolaah-core-bin/tests/wire_admin.rs:373:5:
+  left: 404
+ right: 200
+thread 'at_fr_122_a' (339262) panicked at crates/toolaah-core-bin/tests/wire_admin.rs:508:5:
+  left: 404
+ right: 201
+thread 'wire_recon_asks_settings_vaults_smoke' (339267) panicked at crates/toolaah-core-bin/tests/wire_admin.rs:536:5:
+assertion failed: p.recon.is_some() && p.asks.is_some() && p.settings.is_some() &&
+    p.sheet.is_some()
+thread 'wire_admin' (339266) panicked at crates/toolaah-core-bin/tests/wire_admin.rs:295:5:
+recon eod: 
+test result: FAILED. 0 passed; 6 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.02s
