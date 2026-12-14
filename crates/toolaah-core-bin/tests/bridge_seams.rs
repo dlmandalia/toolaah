@@ -247,6 +247,35 @@ async fn bridge_seams_ack_sets_done_repeat_ok_unknown_not_found() {
     assert_eq!(err.code, ErrorCode::NotFound);
 }
 
+/// CR-150: the ack completes only `KINDS` rows. A `holding` or `render` row id is `NOT_FOUND`
+/// like an unknown id, and the row stays `NEW`, then `CLAIMED` after an unscoped claim.
+#[tokio::test]
+async fn bridge_seams_ack_other_kind_not_found_row_unchanged() {
+    let clock = clock();
+    let (store, src) = source(&clock);
+    let holding = insert(&store, "holding", r#"{"claim_key":"k1","text":"hold"}"#).await;
+    let render = insert(&store, "render", "{}").await;
+
+    for want in [RowState::New, RowState::Claimed] {
+        if want == RowState::Claimed {
+            let mut out = Vec::new();
+            store
+                .claim(10, Duration::from_secs(60), &mut out)
+                .await
+                .unwrap();
+            assert_eq!(out.len(), 2, "{out:?}");
+        }
+        for id in [holding, render] {
+            let before = store.snapshot().unwrap();
+            let err = src.ack(id, ack()).await.unwrap_err();
+            assert_eq!(err.code, ErrorCode::NotFound, "{err:?}");
+            assert_eq!(store.snapshot().unwrap(), before, "row {id:?} changed");
+            let row = before.into_iter().find(|r| r.id == id).unwrap();
+            assert_eq!(row.state, want, "{row:?}");
+        }
+    }
+}
+
 // ---------------------------------------------------------------- Postgres
 
 #[cfg(feature = "postgres")]
@@ -259,7 +288,7 @@ const SQL: &[&str] = &[
 ];
 
 /// `bridge::outbox_from` on real rows: only the three `wa_*` kinds are handed out, and the ack
-/// finishes them.
+/// finishes them; an ack of a `holding` or `render` id is `NOT_FOUND` and the row stays `NEW`.
 #[cfg(feature = "postgres")]
 #[tokio::test]
 async fn bridge_seams_pg_kinds_and_ack() {
@@ -332,6 +361,12 @@ async fn bridge_seams_pg_kinds_and_ack() {
         .expect("a repeat ack is Ok");
     let err = src.ack(OutboxId::new(999_999), ack()).await.unwrap_err();
     assert_eq!(err.code, ErrorCode::NotFound);
+    // CR-150: a non-`wa_*` row id is `NOT_FOUND` like an unknown id, and the row stays `NEW`.
+    for id in [holding, render] {
+        let err = src.ack(OutboxId::new(id), ack()).await.unwrap_err();
+        assert_eq!(err.code, ErrorCode::NotFound, "{err:?}");
+        assert_eq!(state_of(&mut c, id).await, "NEW");
+    }
 
     pg.outbox().close().await;
     drop(c);

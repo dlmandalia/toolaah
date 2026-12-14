@@ -1,0 +1,113 @@
+host: Microsoft Windows [Version 10.0.26300.10253]
+WINDOWS-GAP: no MSVC linker on the Windows host (as evidence/CR-147/windows.log); the run goes through WSL2 launched from cmd.exe on the Windows host (WSL2 counts as the Windows host).
+
+C:\> wsl -- env CARGO_TARGET_DIR=/home/dipen/.cargo-target/844 bash -l /home/dipen/toolaah-wt/389-cr-144-follow-up/evidence/CR-150/run.sh windows /home/dipen/toolaah-wt/389-cr-144-follow-up
+
+run: windows
+date: 2026-12-14T19:30:01Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+rust: rustc 1.100.0 (0ef1bc386 2026-11-09)
+checkout: cdc82fb6 (factory/389-cr-144-follow-up), base origin/main d7dc8984
+test db url: set (not shown), TOOLAAH_REQUIRE_PG=1
+
+## MemStore: the queue target (complete_kinds module)
+
+$ cargo test --locked -p toolaah-outbox --test queue
+exit: 0
+     Running tests/queue/main.rs (/home/dipen/.cargo-target/844/debug/build/toolaah-outbox/b1110985c383f46a/out/queue-b1110985c383f46a)
+test complete_kinds::queue_complete_kinds_unknown_is_not_found ... ok
+test complete_kinds::queue_complete_kinds_other_kind_new_is_not_found_unchanged ... ok
+test at_fr_11::queue_at_fr_11_a_holding_due ... ok
+test complete_kinds::queue_complete_kinds_other_kind_claimed_is_not_found_unchanged ... ok
+test complete_kinds::queue_complete_kinds_wa_new_and_claimed_done_repeat_ok ... ok
+test errors::queue_errors_typed_zero_writes ... ok
+test port::queue_implements_port_against_mock ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+## live Postgres: the pg target with pg-tests (complete and complete_kinds cases)
+
+$ cargo test --locked -p toolaah-outbox --features pg-tests --test pg -- complete
+exit: 0
+     Running tests/pg/main.rs (/home/dipen/.cargo-target/844/debug/build/toolaah-outbox/757c22790367fd82/out/pg-757c22790367fd82)
+test queue::pg_complete_unknown_is_not_found ... ok
+test queue::pg_complete_kinds_unknown_is_not_found ... ok
+test queue::pg_complete_kinds_unscoped_claimed_other_kind_is_not_found ... ok
+test kinds::pg_scoped_complete_and_fail_are_not_kind_filtered ... ok
+test queue::pg_complete_new_and_claimed_become_done ... ok
+test queue::pg_complete_kinds_other_kind_is_not_found_and_row_unchanged ... ok
+test queue::pg_complete_final_rows_unchanged ... ok
+test queue::pg_claim_concurrent_sets_are_disjoint_and_complete ... ok
+test queue::pg_complete_kinds_wa_rows_become_done_repeat_ok ... ok
+test e2e::pg_queue_on_pg_enqueue_claim_complete_and_dead ... ok
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 74 filtered out; finished in 0.41s
+
+## bridge_seams on the live DB (MemStore ack cases; the pg case on the test DB)
+
+$ cargo test --locked -p toolaah-core-bin --test bridge_seams
+exit: 0
+     Running tests/bridge_seams.rs (/home/dipen/.cargo-target/844/debug/build/toolaah-core-bin/4ed63a7c1d54fe1f/out/bridge_seams-4ed63a7c1d54fe1f)
+test bridge_seams_ack_sets_done_repeat_ok_unknown_not_found ... ok
+test bridge_seams_outbox_bad_payload_failed ... ok
+test bridge_seams_ack_other_kind_not_found_row_unchanged ... ok
+test bridge_seams_outbox_returns_due_reply ... ok
+test bridge_seams_outbox_leased_row_not_handed_twice ... ok
+test bridge_seams_outbox_maps_react_and_file ... ok
+test bridge_seams_outbox_row_during_wait_returned_next_step ... ok
+test bridge_seams_token_right_is_true ... ok
+test bridge_seams_token_value_never_printed ... ok
+test bridge_seams_token_missing_or_empty_is_none ... ok
+test bridge_seams_token_wrong_is_false ... ok
+test bridge_seams_outbox_waits_on_clock_then_empty ... ok
+test bridge_seams_router_no_token_file_is_401 ... ok
+test bridge_seams_router_token_file_bearer_then_3004 ... ok
+test bridge_seams_pg_kinds_and_ack ... ok
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+## clippy
+
+$ cargo clippy --locked -p toolaah-outbox -p toolaah-core-bin --all-targets -- -D warnings
+exit: 0
+warning: unused dependency `toolaah-recon`
+warning: unused dependency `toolaah-sheet`
+warning: `toolaah-core-bin` (manifest) generated 2 warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.32s
+
+$ cargo clippy --locked -p toolaah-outbox --features pg-tests --all-targets -- -D warnings
+exit: 0
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.12s
+
+## acceptance greps
+$ grep -n complete_kinds (store, Queue, MemStore, PgOutboxStore)
+crates/toolaah-outbox/src/queue/store.rs:87:    async fn complete_kinds(&self, id: OutboxId, kinds: &[&'static str]) -> Result<(), Error>;
+crates/toolaah-outbox/src/queue/mod.rs:187:    pub async fn complete_kinds(&self, id: OutboxId, kinds: &[&'static str]) -> Result<(), Error> {
+crates/toolaah-outbox/src/queue/mod.rs:188:        self.store.complete_kinds(id, kinds).await
+crates/toolaah-outbox/src/queue/mem.rs:214:    async fn complete_kinds(&self, id: OutboxId, kinds: &[&'static str]) -> Result<(), Error> {
+crates/toolaah-outbox/src/pg/queue.rs:91:/// SQL. `insert`, `complete`, `fail` and `mark_done` ignore the store's kinds. `complete_kinds` is
+crates/toolaah-outbox/src/pg/queue.rs:212:    async fn complete_kinds(&self, id: OutboxId, kinds: &[&'static str]) -> Result<(), Error> {
+$ grep -n -A1 'const DONE_KINDS\|const EXISTS_KINDS' crates/toolaah-outbox/src/pg/queue.rs
+45:const DONE_KINDS: &str = "UPDATE outbox SET state = 'DONE', claim_until = NULL \
+46-     WHERE id = $1 AND state IN ('NEW', 'CLAIMED') AND kind = ANY($2::text[])";
+--
+49:const EXISTS_KINDS: &str = "SELECT id FROM outbox WHERE id = $1 AND kind = ANY($2::text[])";
+50-
+$ grep -n 'complete_kinds(id, &KINDS)' crates/toolaah-core-bin/src/bridge.rs
+165:        Box::pin(self.queue.complete_kinds(id, &KINDS))
+$ grep -n 'queue.complete(' crates/toolaah-core-bin/src/bridge.rs (expect none)
+$ git diff -U0 origin/main...HEAD -- crates/toolaah-outbox/src | grep -E '^[-+]' | grep -v '^[-+][-+]' (complete's body and DONE untouched: only added lines)
+added lines: 53, removed lines: 1
+-/// SQL. `insert`, `complete`, `fail` and `mark_done` are never kind-filtered.
+$ grep -rn (unmasked postgres URL: scheme, then any char but '*') evidence/CR-150/ (expect none)
+$ git diff --name-only origin/main...HEAD
+crates/toolaah-core-bin/src/bridge.rs
+crates/toolaah-core-bin/tests/bridge_seams.rs
+crates/toolaah-outbox/src/pg/queue.rs
+crates/toolaah-outbox/src/queue/mem.rs
+crates/toolaah-outbox/src/queue/mod.rs
+crates/toolaah-outbox/src/queue/store.rs
+crates/toolaah-outbox/tests/pg/queue.rs
+crates/toolaah-outbox/tests/queue/complete_kinds.rs
+crates/toolaah-outbox/tests/queue/errors.rs
+crates/toolaah-outbox/tests/queue/main.rs
+crates/toolaah-outbox/tests/queue/port.rs
+
+result: PASS

@@ -4,6 +4,7 @@
 #![allow(clippy::result_large_err)]
 
 mod at_fr_11;
+mod complete_kinds;
 mod errors;
 mod port;
 

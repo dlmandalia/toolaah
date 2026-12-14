@@ -337,6 +337,10 @@ impl OutboxStore for WakeDuringClaim {
         self.inner.complete(id).await
     }
 
+    async fn complete_kinds(&self, id: OutboxId, kinds: &[&'static str]) -> Result<(), Error> {
+        self.inner.complete_kinds(id, kinds).await
+    }
+
     async fn fail(
         &self,
         id: OutboxId,

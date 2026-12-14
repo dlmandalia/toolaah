@@ -8,7 +8,7 @@ use toolaah_outbox::queue::{ClaimedRow, OutboxStore};
 use toolaah_ports::ErrorCode;
 use toolaah_types::OutboxId;
 
-use crate::{assert_code, count, db_now, hold_outbox, must, seed, stored, test_db};
+use crate::{assert_code, count, db_now, hold_outbox, must, seed, seed_kind, stored, test_db};
 
 const SEC: i64 = 1_000_000;
 
@@ -463,6 +463,84 @@ async fn pg_complete_unknown_is_not_found() {
     };
     let err = assert_code(
         db.store().complete(OutboxId::new(404)).await,
+        ErrorCode::NotFound,
+    );
+    assert_eq!(err.detail, "outbox row not found");
+    db.drop_schema().await;
+}
+
+// ---- complete_kinds ----
+
+/// The kinds the bridge outbox source serves (core-bin `bridge::KINDS`).
+const WA: [&str; 3] = ["wa_reply", "wa_react", "wa_file"];
+
+#[tokio::test]
+async fn pg_complete_kinds_other_kind_is_not_found_and_row_unchanged() {
+    let Some(db) = test_db("complete_kinds_other").await else {
+        return;
+    };
+    let store = db.store();
+    for kind in ["holding", "render"] {
+        let new = seed_kind(&db.pool, kind, "NEW", -SEC, None).await;
+        let claimed = seed_kind(&db.pool, kind, "CLAIMED", -SEC, Some(30 * SEC)).await;
+        for id in [new, claimed] {
+            let before = must(&db.pool, id).await;
+            let err = assert_code(store.complete_kinds(id, &WA).await, ErrorCode::NotFound);
+            assert_eq!(err.detail, "outbox row not found");
+            assert_eq!(must(&db.pool, id).await, before, "{kind} row changed");
+        }
+    }
+    db.drop_schema().await;
+}
+
+#[tokio::test]
+async fn pg_complete_kinds_unscoped_claimed_other_kind_is_not_found() {
+    let Some(db) = test_db("complete_kinds_claimed").await else {
+        return;
+    };
+    let store = db.store();
+    let id = seed_kind(&db.pool, "holding", "NEW", -SEC, None).await;
+    let mut out = Vec::new();
+    store
+        .claim(10, Duration::from_secs(60), &mut out)
+        .await
+        .unwrap();
+    assert_eq!(ids(&out), vec![id]);
+    let before = must(&db.pool, id).await;
+    assert_eq!(before.state, "CLAIMED");
+    assert_code(store.complete_kinds(id, &WA).await, ErrorCode::NotFound);
+    assert_eq!(must(&db.pool, id).await, before);
+    db.drop_schema().await;
+}
+
+#[tokio::test]
+async fn pg_complete_kinds_wa_rows_become_done_repeat_ok() {
+    let Some(db) = test_db("complete_kinds_wa").await else {
+        return;
+    };
+    let store = db.store();
+    for kind in WA {
+        let new = seed_kind(&db.pool, kind, "NEW", -SEC, None).await;
+        let claimed = seed_kind(&db.pool, kind, "CLAIMED", -SEC, Some(30 * SEC)).await;
+        for id in [new, claimed] {
+            store.complete_kinds(id, &WA).await.unwrap();
+            let row = must(&db.pool, id).await;
+            assert_eq!(row.state, "DONE");
+            assert_eq!(row.claim_until, None);
+            store.complete_kinds(id, &WA).await.unwrap();
+            assert_eq!(must(&db.pool, id).await, row);
+        }
+    }
+    db.drop_schema().await;
+}
+
+#[tokio::test]
+async fn pg_complete_kinds_unknown_is_not_found() {
+    let Some(db) = test_db("complete_kinds_unknown").await else {
+        return;
+    };
+    let err = assert_code(
+        db.store().complete_kinds(OutboxId::new(404), &WA).await,
         ErrorCode::NotFound,
     );
     assert_eq!(err.detail, "outbox row not found");
