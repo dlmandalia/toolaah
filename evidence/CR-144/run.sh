@@ -8,7 +8,7 @@
 #
 # Run: bash evidence/CR-144/run.sh <red|linux|windows> [worktree] 2>&1 | tee evidence/CR-144/<run>.log
 # The DB URL is read from the untracked ~/.config/toolaah/test-pg-url (the same file
-# factory/checks.sh reads) and never printed; every output line is masked for postgres:// URLs.
+# factory/checks.sh reads) and never printed; every output line is masked for postgres URLs.
 # The token tests write their own temp files; no token value is printed.
 set -uo pipefail
 
