@@ -1,0 +1,398 @@
+//! CR-144 (D-624; evidence/U2.08/defects.md D7): the bridge seams in `src/bridge.rs`.
+//! `BridgeToken` loads the bridge token file and checks bearers; `WaOutbox` is the
+//! `GET /v1/wa/outbox` long-poll and the ack over the M21 queue. The token and outbox cases run on
+//! temp files, M21 `MemStore` and `FakeClock`; the kind-scoping case runs on the test database
+//! (prints `SKIP db` without one); the router cases call `app::router_with_bridge_token` on a
+//! Test-mode state with the api's `Read` / `Settings` mocks.
+// The port `Error` is >= 256 bytes by design (04-lld/00-error-codes §1); allowed here as in state.rs.
+#![allow(clippy::result_large_err)]
+
+mod common;
+
+use std::path::PathBuf;
+use std::sync::Arc;
+use std::time::Duration;
+
+use axum::Router;
+use axum::body::{Body, to_bytes};
+use axum::http::Request;
+use common::*;
+use serde_json::Value;
+use toolaah_api::routes::wa::{BridgeAuth, WaOutboxSource};
+use toolaah_clock::{FakeClock, UtcTime};
+use toolaah_core_bin::app;
+use toolaah_core_bin::bridge::{BridgeToken, POLL_STEP, WaOutbox};
+use toolaah_core_bin::state::{Mode, StateBuilder};
+use toolaah_core_bin::workers::outbox::SeqJitter;
+use toolaah_outbox::queue::{MemStore, OutboxStore, Queue, RowState};
+use toolaah_ports::*;
+use toolaah_types::OutboxId;
+use tower::ServiceExt;
+
+const TOKEN: &str = "s3cret";
+
+// ---------------------------------------------------------------- token
+
+/// A fresh temp file path for `name` (not created).
+fn temp_path(name: &str) -> PathBuf {
+    std::env::temp_dir().join(format!("cr144-{name}-{}", std::process::id()))
+}
+
+/// `contents` written to a fresh temp file for `name`; its path.
+fn token_file(name: &str, contents: &str) -> PathBuf {
+    let path = temp_path(name);
+    std::fs::write(&path, contents).unwrap();
+    path
+}
+
+fn load(name: &str, contents: &str) -> Option<BridgeToken> {
+    let path = token_file(name, contents);
+    let token = BridgeToken::load(&path);
+    std::fs::remove_file(&path).unwrap();
+    token
+}
+
+#[test]
+fn bridge_seams_token_right_is_true() {
+    let token = load("right", "s3cret\n").expect("a token file loads");
+    assert!(token.verify(TOKEN));
+}
+
+#[test]
+fn bridge_seams_token_wrong_is_false() {
+    let token = load("wrong", "s3cret\n").expect("a token file loads");
+    for wrong in ["s3creT", "s3cre", "s3cret1", ""] {
+        assert!(!token.verify(wrong), "{wrong:?} must not verify");
+    }
+}
+
+#[test]
+fn bridge_seams_token_missing_or_empty_is_none() {
+    assert!(
+        BridgeToken::load(&temp_path("missing")).is_none(),
+        "missing"
+    );
+    assert!(load("empty", "").is_none(), "empty");
+    assert!(load("blank", " \n\t \r\n").is_none(), "whitespace only");
+}
+
+#[test]
+fn bridge_seams_token_value_never_printed() {
+    let token = load("debug", "s3cret\n").expect("a token file loads");
+    let debug = format!("{token:?}");
+    assert!(!debug.contains(TOKEN), "{debug}");
+    assert_eq!(debug, "BridgeToken(***)");
+}
+
+// ---------------------------------------------------------------- outbox
+
+/// A `MemStore` queue on `clock`, and the source over it.
+fn source(clock: &Arc<FakeClock>) -> (Arc<MemStore>, Arc<WaOutbox>) {
+    let store = Arc::new(MemStore::new(clock.clone()));
+    let queue = Queue::new(store.clone(), clock.clone(), Arc::new(SeqJitter::new(0)));
+    (
+        store,
+        Arc::new(WaOutbox::new(Arc::new(queue), clock.clone())),
+    )
+}
+
+/// A committed, due row of `kind` with `payload`; its id.
+async fn insert(store: &MemStore, kind: &'static str, payload: &str) -> OutboxId {
+    let mut inner = MockTx::new();
+    inner.expect_commit().returning(|| Ok(()));
+    let mut tx = store.begin(Box::new(inner));
+    let id = store
+        .insert(&mut tx, kind, payload.to_string(), Duration::ZERO)
+        .await
+        .unwrap();
+    tx.commit().await.unwrap();
+    id
+}
+
+fn ack() -> WaAck {
+    let t = UtcTime::from_unix_micros(START);
+    WaAck::new("gowa-1", t, t, t, t)
+}
+
+#[tokio::test]
+async fn bridge_seams_outbox_returns_due_reply() {
+    let clock = clock();
+    let (store, src) = source(&clock);
+    let id = insert(
+        &store,
+        "wa_reply",
+        r#"{"chat_jid":"g1","reply_to":"m1","text":"hi"}"#,
+    )
+    .await;
+
+    let page = src.outbox(Some("c-1".into()), 0).await.unwrap();
+    assert_eq!(page.next_cursor, None);
+    assert_eq!(page.items.len(), 1, "{page:?}");
+    let item = &page.items[0];
+    assert_eq!(item.id, id);
+    assert_eq!(item.kind, WaOutKind::Reply);
+    assert_eq!(item.chat_jid, "g1");
+    assert_eq!(item.reply_to.as_deref(), Some("m1"));
+    assert_eq!(item.text.as_deref(), Some("hi"));
+    assert_eq!(item.emoji, None);
+}
+
+#[tokio::test]
+async fn bridge_seams_outbox_maps_react_and_file() {
+    let clock = clock();
+    let (store, src) = source(&clock);
+    insert(
+        &store,
+        "wa_react",
+        r#"{"chat_jid":"g1","reply_to":"m1","emoji":"ok"}"#,
+    )
+    .await;
+    insert(
+        &store,
+        "wa_file",
+        r#"{"chat_jid":"g2","reply_to":null,"method":"wa","vault_id":3,"doc_version_ids":[1]}"#,
+    )
+    .await;
+
+    let page = src.outbox(None, 0).await.unwrap();
+    assert_eq!(page.items.len(), 2, "{page:?}");
+    assert_eq!(page.items[0].kind, WaOutKind::React);
+    assert_eq!(page.items[0].emoji.as_deref(), Some("ok"));
+    assert_eq!(page.items[1].kind, WaOutKind::File);
+    assert_eq!(page.items[1].chat_jid, "g2");
+    assert_eq!(page.items[1].reply_to, None);
+    assert_eq!(page.items[1].doc_ref, None);
+}
+
+#[tokio::test]
+async fn bridge_seams_outbox_leased_row_not_handed_twice() {
+    let clock = clock();
+    let (store, src) = source(&clock);
+    insert(&store, "wa_reply", r#"{"chat_jid":"g1","text":"hi"}"#).await;
+
+    assert_eq!(src.outbox(None, 0).await.unwrap().items.len(), 1);
+    clock.advance(Duration::from_secs(30));
+    let again = src.outbox(None, 0).await.unwrap();
+    assert!(again.items.is_empty(), "inside the lease: {again:?}");
+}
+
+#[tokio::test]
+async fn bridge_seams_outbox_waits_on_clock_then_empty() {
+    let clock = clock();
+    let (_store, src) = source(&clock);
+    let poll = tokio::spawn({
+        let src = src.clone();
+        async move { src.outbox(None, 2000).await }
+    });
+    settle().await;
+    advance(&clock, Duration::from_millis(1500), POLL_STEP).await;
+    assert!(!poll.is_finished(), "still waiting after 1.5 s");
+    advance(&clock, Duration::from_millis(500), POLL_STEP).await;
+    assert!(poll.is_finished(), "done once 2 s have passed");
+    let page = poll.await.unwrap().unwrap();
+    assert!(page.items.is_empty());
+    assert_eq!(page.next_cursor, None);
+}
+
+#[tokio::test]
+async fn bridge_seams_outbox_row_during_wait_returned_next_step() {
+    let clock = clock();
+    let (store, src) = source(&clock);
+    let poll = tokio::spawn({
+        let src = src.clone();
+        async move { src.outbox(None, 2000).await }
+    });
+    settle().await;
+    assert!(!poll.is_finished());
+    let id = insert(&store, "wa_reply", r#"{"chat_jid":"g1","text":"late"}"#).await;
+    advance(&clock, POLL_STEP, POLL_STEP).await;
+    assert!(poll.is_finished(), "returned on the next poll step");
+    let page = poll.await.unwrap().unwrap();
+    assert_eq!(page.items.len(), 1);
+    assert_eq!(page.items[0].id, id);
+    assert_eq!(page.items[0].text.as_deref(), Some("late"));
+}
+
+#[tokio::test]
+async fn bridge_seams_outbox_bad_payload_failed() {
+    let clock = clock();
+    let (store, src) = source(&clock);
+    let no_jid = insert(&store, "wa_reply", r#"{"reply_to":"m1","text":"hi"}"#).await;
+    let empty_jid = insert(&store, "wa_reply", r#"{"chat_jid":"","text":"hi"}"#).await;
+    let not_object = insert(&store, "wa_reply", r#"["g1"]"#).await;
+    let other_kind = insert(&store, "holding", r#"{"chat_jid":"g1","claim_key":"k"}"#).await;
+
+    let page = src.outbox(None, 0).await.unwrap();
+    assert!(page.items.is_empty(), "{page:?}");
+    let rows = store.snapshot().unwrap();
+    for id in [no_jid, empty_jid, not_object, other_kind] {
+        let row = rows.iter().find(|r| r.id == id).unwrap();
+        assert_eq!(row.attempts, 1, "{row:?}");
+        assert_eq!(row.state, RowState::New, "{row:?}");
+    }
+}
+
+#[tokio::test]
+async fn bridge_seams_ack_sets_done_repeat_ok_unknown_not_found() {
+    let clock = clock();
+    let (store, src) = source(&clock);
+    let id = insert(&store, "wa_reply", r#"{"chat_jid":"g1","text":"hi"}"#).await;
+    assert_eq!(src.outbox(None, 0).await.unwrap().items.len(), 1);
+
+    src.ack(id, ack()).await.unwrap();
+    let row = store.snapshot().unwrap().into_iter().find(|r| r.id == id);
+    assert_eq!(row.unwrap().state, RowState::Done);
+    src.ack(id, ack()).await.expect("a repeat ack is Ok");
+    let err = src.ack(OutboxId::new(999_999), ack()).await.unwrap_err();
+    assert_eq!(err.code, ErrorCode::NotFound);
+}
+
+// ---------------------------------------------------------------- Postgres
+
+#[cfg(feature = "postgres")]
+const SQL: &[&str] = &[
+    "0011_msg_claim.sql",
+    "0012_outbox.sql",
+    "0013_setting_metric.sql",
+    "0020_outbox_holding_lock.sql",
+    "0203_outbox_gate.sql",
+];
+
+/// `bridge::outbox_from` on real rows: only the three `wa_*` kinds are handed out, and the ack
+/// finishes them.
+#[cfg(feature = "postgres")]
+#[tokio::test]
+async fn bridge_seams_pg_kinds_and_ack() {
+    use sqlx::PgConnection;
+    use toolaah_core_bin::bridge;
+    use toolaah_db::db::{DbConfig, PgDb};
+
+    async fn row(c: &mut PgConnection, kind: &str, payload: &str) -> i64 {
+        sqlx::query_scalar(
+            "INSERT INTO outbox (kind, payload, due_at) \
+             VALUES ($1, $2::jsonb, now() - interval '1 s') RETURNING id",
+        )
+        .bind(kind)
+        .bind(payload)
+        .fetch_one(c)
+        .await
+        .unwrap()
+    }
+
+    async fn state_of(c: &mut PgConnection, id: i64) -> String {
+        sqlx::query_scalar("SELECT state FROM outbox WHERE id = $1")
+            .bind(id)
+            .fetch_one(c)
+            .await
+            .unwrap()
+    }
+
+    let Some(db) = test_db("cr144_kinds", SQL).await else {
+        require_pg::skip("SKIP db: no test database");
+        return;
+    };
+    let mut c = db.connect().await;
+    let reply = row(
+        &mut c,
+        "wa_reply",
+        r#"{"chat_jid":"g1","reply_to":"m1","text":"hi"}"#,
+    )
+    .await;
+    let react = row(&mut c, "wa_react", r#"{"chat_jid":"g1","emoji":"ok"}"#).await;
+    let file = row(
+        &mut c,
+        "wa_file",
+        r#"{"chat_jid":"g2","reply_to":null,"method":"wa","vault_id":3,"doc_version_ids":[1]}"#,
+    )
+    .await;
+    let holding = row(&mut c, "holding", r#"{"claim_key":"k1","text":"hold"}"#).await;
+    let render = row(&mut c, "render", "{}").await;
+
+    let clock = clock();
+    let pg = Arc::new(PgDb::new(DbConfig::new(scoped_url(&db.schema)), clock.clone()).unwrap());
+    let src = bridge::outbox_from(&pg, clock).unwrap();
+    let page = src.outbox(None, 0).await.unwrap();
+    let mut got: Vec<(i64, WaOutKind)> = page.items.iter().map(|i| (i.id.get(), i.kind)).collect();
+    got.sort_by_key(|(id, _)| *id);
+    assert_eq!(
+        got,
+        [
+            (reply, WaOutKind::Reply),
+            (react, WaOutKind::React),
+            (file, WaOutKind::File)
+        ]
+    );
+    assert_eq!(state_of(&mut c, holding).await, "NEW");
+    assert_eq!(state_of(&mut c, render).await, "NEW");
+
+    src.ack(OutboxId::new(reply), ack()).await.unwrap();
+    assert_eq!(state_of(&mut c, reply).await, "DONE");
+    src.ack(OutboxId::new(reply), ack())
+        .await
+        .expect("a repeat ack is Ok");
+    let err = src.ack(OutboxId::new(999_999), ack()).await.unwrap_err();
+    assert_eq!(err.code, ErrorCode::NotFound);
+
+    pg.outbox().close().await;
+    drop(c);
+    db.drop_schema().await;
+}
+
+// ---------------------------------------------------------------- router
+
+/// The served router over a Test-mode state with the api mocks and the token file `path`.
+fn served(path: &std::path::Path) -> Router {
+    let mut b = StateBuilder::new(
+        clock(),
+        Arc::new(MockDb::new()),
+        Arc::new(FakeMon::healthy()),
+    );
+    b.set_read(Arc::new(MockRead::new()));
+    b.set_settings(Arc::new(MockSettings::new()));
+    b.mark_mock("Read");
+    b.mark_mock("Settings");
+    let state = b.build(Mode::Test).unwrap();
+    match app::router_with_bridge_token(&state, path) {
+        Ok(r) => r,
+        Err(e) => panic!("router failed: exit {}: {e}", e.exit_code()),
+    }
+}
+
+/// `GET /v1/wa/outbox` with `bearer`; the status and the problem `code_num`.
+async fn outbox_get(app: Router, bearer: &str) -> (u16, Option<u64>) {
+    let req = Request::builder()
+        .method("GET")
+        .uri("/v1/wa/outbox?wait_ms=0")
+        .header("Authorization", format!("Bearer {bearer}"))
+        .body(Body::empty())
+        .unwrap();
+    let res = app.oneshot(req).await.unwrap();
+    let status = res.status().as_u16();
+    let bytes = to_bytes(res.into_body(), 1 << 20).await.unwrap();
+    let body: Value = serde_json::from_slice(&bytes).unwrap_or(Value::Null);
+    (status, body["code_num"].as_u64())
+}
+
+#[tokio::test]
+async fn bridge_seams_router_token_file_bearer_then_3004() {
+    let path = token_file("router", "s3cret\n");
+    let router = served(&path);
+    std::fs::remove_file(&path).unwrap();
+    assert_eq!(
+        outbox_get(router.clone(), TOKEN).await,
+        (503, Some(3004)),
+        "right bearer: WaFlow unset"
+    );
+    assert_eq!(
+        outbox_get(router, "s3creT").await,
+        (401, Some(1005)),
+        "wrong bearer"
+    );
+}
+
+#[tokio::test]
+async fn bridge_seams_router_no_token_file_is_401() {
+    let router = served(&temp_path("router-missing"));
+    assert_eq!(outbox_get(router.clone(), TOKEN).await.0, 401);
+    assert_eq!(outbox_get(router, "anything").await.0, 401);
+}
