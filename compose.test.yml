@@ -5,7 +5,10 @@
 # App images are built by deploy/images/test/build.sh; the app services mount
 # tests/site/stack.toml as site.toml. No Compose environment or env_file keys (ADR-014).
 # Dummy secrets live in git-ignored tests/.secrets/, made by tests/stack-secrets.sh
-# (never commit, never print).
+# (never commit, never print). The bridge bearer `core_bridge_token` is the exception
+# (CR-154): the one-shot toolaah-bridge-token writes 48 random hex chars into the
+# named volume bridge_token_t, which core and the bridge mount read-only at
+# /run/bridge-token. It is never printed; `down -v` removes it.
 # Full stack: bash tests/stack-secrets.sh; bash deploy/images/test/build.sh;
 #   docker compose -f compose.test.yml --profile full up -d --wait; ... down -v
 #
@@ -120,9 +123,40 @@ configs:
       for n in pg_app_password pg_mon_password; do
         install -m 0400 -o 65532 -g 65532 "/run/host-secrets/$$n" "/run/secrets/$$n"
       done
+      install -m 0400 -o 65532 -g 65532 /run/bridge-token/core_bridge_token /run/secrets/core_bridge_token
       exec setpriv --reuid=65532 --regid=65532 --clear-groups /usr/local/bin/toolaah-core-bin "$$@"
 
+  bridge_token_entrypoint:
+    content: |
+      #!/bin/bash
+      set -euo pipefail
+      f=/bridge-token/core_bridge_token
+      if [ -e "$$f" ]; then
+        state=kept
+      else
+        (umask 077; od -An -N24 -tx1 /dev/urandom | tr -d ' \n' > "$$f")
+        state=created
+      fi
+      chown 1000:1000 "$$f"
+      chmod 0400 "$$f"
+      echo "bridge-token: $$state"
+
 services:
+  # One-shot (CR-154): makes the dummy bridge bearer in bridge_token_t when it is
+  # missing, owned by the bridge's node user (1000) with mode 0400. Prints only
+  # `bridge-token: created` or `bridge-token: kept`, never the value.
+  toolaah-bridge-token:
+    image: postgres:16
+    profiles: ["full"]
+    network_mode: none
+    volumes:
+      - bridge_token_t:/bridge-token
+    configs:
+      - source: bridge_token_entrypoint
+        target: /usr/local/bin/bridge-token-entrypoint.sh
+        mode: 0755
+    entrypoint: ["/usr/local/bin/bridge-token-entrypoint.sh"]
+
   toolaah-postgres:
     image: postgres:16
     profiles: ["db", "full"]
@@ -233,8 +267,9 @@ services:
 
   # Full-stack services (03-hld-test.md §2), images from deploy/images/test/build.sh.
   # Started only with `--profile full`; tests/site/stack.toml is bind-mounted as site.toml.
-  # Core starts as root only to copy its two secrets (host files are 0600) into
-  # /run/secrets owned by 65532, then drops to 65532:65532 with setpriv.
+  # Core starts as root only to copy its two secrets (host files are 0600) and the
+  # bridge token from bridge_token_t into /run/secrets owned by 65532, then drops
+  # to 65532:65532 with setpriv.
   toolaah-core:
     image: toolaah-core:test
     profiles: ["full"]
@@ -243,6 +278,7 @@ services:
       - "127.0.0.1:18080:8080"
     volumes:
       - ./tests/site/stack.toml:/etc/toolaah/site.toml:ro
+      - bridge_token_t:/run/bridge-token:ro
     secrets:
       - source: pg_app_password
         target: /run/host-secrets/pg_app_password
@@ -262,6 +298,8 @@ services:
       toolaah-postgres-standby:
         condition: service_healthy
       toolaah-db-seed:
+        condition: service_completed_successfully
+      toolaah-bridge-token:
         condition: service_completed_successfully
     healthcheck:
       test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8080/readyz >/dev/null"]
@@ -290,6 +328,9 @@ services:
       timeout: 5s
       retries: 12
 
+  # The bridge runtime (CR-154): POST /webhook, the live loop against core with the
+  # bridge token, and GOWA sends to the stub. It starts after core is healthy, so
+  # its first outbox poll reaches core.
   toolaah-wa-bridge:
     image: toolaah-wa-bridge:test
     profiles: ["full"]
@@ -298,6 +339,25 @@ services:
     volumes:
       - ./tests/site/stack.toml:/etc/toolaah/site.toml:ro
       - waqueue_t:/var/lib/toolaah/waqueue
+      - bridge_token_t:/run/bridge-token:ro
+    command:
+      [
+        "--role",
+        "test",
+        "--queue-dir",
+        "/var/lib/toolaah/waqueue",
+        "--core-url",
+        "http://toolaah-core:8080",
+        "--token-file",
+        "/run/bridge-token/core_bridge_token",
+        "--gowa-url",
+        "http://toolaah-gowa-stub:8080",
+      ]
+    depends_on:
+      toolaah-bridge-token:
+        condition: service_completed_successfully
+      toolaah-core:
+        condition: service_healthy
     healthcheck:
       test:
         [
@@ -332,3 +392,4 @@ volumes:
   pgdata_t:
   pgdata_t_standby:
   waqueue_t:
+  bridge_token_t:
