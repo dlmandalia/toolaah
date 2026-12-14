@@ -1,0 +1,58 @@
+run: linux
+date: 2026-12-14T21:50:07Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+rust: rustc 1.100.0 (0ef1bc386 2026-11-09)
+checkout: 496bf449 (factory/394-cr-144-follow-up), base origin/main ae9da656
+test db url: set (not shown), TOOLAAH_REQUIRE_PG=1
+
+## bridge_seams on the live DB (MemStore and fault-on-fail cases; the pg case on the test DB)
+
+$ cargo test --locked -p toolaah-core-bin --test bridge_seams
+exit: 0
+     Running tests/bridge_seams.rs (/home/dipen/.cargo-target/846/debug/build/toolaah-core-bin/4ed63a7c1d54fe1f/out/bridge_seams-4ed63a7c1d54fe1f)
+test bridge_seams_ack_other_kind_not_found_row_unchanged ... ok
+test bridge_seams_outbox_fail_error_mid_batch_returns_collected ... ok
+test bridge_seams_ack_sets_done_repeat_ok_unknown_not_found ... ok
+test bridge_seams_outbox_bad_payload_failed ... ok
+test bridge_seams_outbox_fail_error_only_bad_row_is_err ... ok
+test bridge_seams_outbox_leased_row_not_handed_twice ... ok
+test bridge_seams_outbox_returns_due_reply ... ok
+test bridge_seams_outbox_maps_react_and_file ... ok
+test bridge_seams_outbox_row_during_wait_returned_next_step ... ok
+test bridge_seams_outbox_waits_on_clock_then_empty ... ok
+test bridge_seams_token_missing_or_empty_is_none ... ok
+test bridge_seams_router_no_token_file_is_401 ... ok
+test bridge_seams_router_token_file_bearer_then_3004 ... ok
+test bridge_seams_token_value_never_printed ... ok
+test bridge_seams_token_right_is_true ... ok
+test bridge_seams_token_wrong_is_false ... ok
+test bridge_seams_pg_kinds_and_ack ... ok
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+## clippy
+
+$ cargo clippy --locked -p toolaah-core-bin --all-targets -- -D warnings
+exit: 0
+warning: unused dependency `toolaah-recon`
+warning: unused dependency `toolaah-sheet`
+warning: `toolaah-core-bin` (manifest) generated 2 warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1m 17s
+
+## acceptance greps
+$ grep -n 'queue.fail(row.id).await?' crates/toolaah-core-bin/src/bridge.rs (expect none)
+$ grep -n -A6 'if let Err(e) = self.queue.fail(row.id)' crates/toolaah-core-bin/src/bridge.rs (the log formats the row id and e.code only)
+138:                        if let Err(e) = self.queue.fail(row.id).await {
+139-                            eprintln!(
+140-                                "toolaah-core-bin: wa outbox row {}: fail error {:?}",
+141-                                row.id.get(),
+142-                                e.code
+143-                            );
+144-                            fail_err.get_or_insert(e);
+$ grep -rn (unmasked postgres URL: scheme, then any char but '*') evidence/CR-149/ (expect none)
+$ git diff --name-only origin/main...HEAD
+crates/toolaah-core-bin/src/bridge.rs
+crates/toolaah-core-bin/tests/bridge_seams.rs
+evidence/CR-149/red.log
+evidence/CR-149/run.sh
+
+result: PASS
