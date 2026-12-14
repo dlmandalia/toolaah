@@ -429,7 +429,7 @@ impl Body for OneFrame {
     }
 }
 
-/// `hyper::rt` I/O over a tokio `TcpStream`, through a bounded copy (no `unsafe`).
+/// `hyper::rt` I/O over a tokio `TcpStream`, through a bounded copy (safe code only).
 struct Io(TcpStream);
 
 impl Read for Io {
