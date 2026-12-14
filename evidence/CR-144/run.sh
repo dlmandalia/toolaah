@@ -90,7 +90,7 @@ grep -n 'always, on this base' crates/toolaah-core-bin/src/app.rs && failed=1
 echo "\$ grep -n 'tokio::time\|std::time::Instant\|SystemTime' $F (expect none)"
 grep -n 'tokio::time\|std::time::Instant\|SystemTime' "$F" && failed=1
 PAT='postgres:/''/[^*]'
-echo "\$ grep -rn '$PAT' evidence/CR-144/ (expect none)"
+echo "\$ grep -rn (unmasked postgres URL: scheme, then any char but '*') evidence/CR-144/ (expect none)"
 grep -rn "$PAT" evidence/CR-144/ && failed=1
 echo "\$ git diff --name-only origin/main...HEAD"
 git diff --name-only origin/main...HEAD
