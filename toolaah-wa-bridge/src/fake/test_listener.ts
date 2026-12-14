@@ -109,8 +109,13 @@ function readBody(req: IncomingMessage): Promise<Uint8Array | null> {
   });
 }
 
-/** Starts the listener. Rejects with `TestListenerRoleError`, before any socket, unless role is `test`. */
-export async function startTestListener(opts: TestListenerOptions): Promise<TestListener> {
+export type TestRoutesOptions = Pick<TestListenerOptions, 'role' | 'clock' | 'queueWritable'>;
+
+/**
+ * The listener's routes as one request handler, so the CR-154 runtime can put `POST /webhook` in
+ * front of them. Throws `TestListenerRoleError` unless role is `test`.
+ */
+export function createTestRoutes(opts: TestRoutesOptions): (req: IncomingMessage, res: ServerResponse) => Promise<void> {
   if (opts.role !== 'test') throw new TestListenerRoleError(opts.role);
   const { clock, queueWritable } = opts;
   // Clock requests run one at a time, in arrival order, so advances never interleave.
@@ -165,6 +170,12 @@ export async function startTestListener(opts: TestListenerOptions): Promise<Test
     }
   }
 
+  return route;
+}
+
+/** Starts the listener. Rejects with `TestListenerRoleError`, before any socket, unless role is `test`. */
+export async function startTestListener(opts: TestListenerOptions): Promise<TestListener> {
+  const route = createTestRoutes(opts);
   const server: Server = createServer((req, res) => {
     route(req, res).catch(() => send(res, 500, 'internal'));
   });
