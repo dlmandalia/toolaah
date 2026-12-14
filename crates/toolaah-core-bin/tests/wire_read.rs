@@ -371,8 +371,9 @@ async fn seed_trade(db: &TestDb, t: T<'_>) -> i64 {
 
 /// `wire_read` with the real impls: the four views are 200 `{items, next_cursor}`, `limit` over 200
 /// is 422/1001, `/healthz` 200, and an unknown trade on `/trades/{id}/events` is 404 problem 1003.
+/// Each view prints a line once it passes, so a run shows how far the loop got.
 #[tokio::test]
-#[ignore = "D: Read impl missing (toolaah-read not a core-bin dependency) and /v1/trades/{id}/events not mounted, see evidence/U2.09/defects.md"]
+#[ignore = "D: /v1/trades/{id}/events opens a stream for an unknown trade instead of 404 / 1003 (evidence/CR-142/defects.md row 2), see evidence/CR-153/defects.md"]
 async fn wire_read() {
     let Some((app, db)) = db_app("wire_read").await else {
         require_pg::skip("SKIP db: TOOLAAH_TEST_DB_URL unset");
@@ -398,9 +399,14 @@ async fn wire_read() {
         let res = get_res(app.addr, &format!("{path}?limit=201")).await;
         assert_eq!(res.status, 422, "{path} limit 201: {}", res.body);
         assert_eq!(res.code_num(), Some(1001), "{path} limit 201");
+        eprintln!("{path}: 200 page, limit 201 422/1001");
     }
     assert_eq!(get_res(app.addr, "/v1/healthz").await.status, 200);
-    let res = get_res(app.addr, &format!("/v1/trades/{}/events", id + 1000)).await;
+    // Bounded: an unknown trade that gets a 200 SSE stream instead of the 404 would never end.
+    let path = format!("/v1/trades/{}/events", id + 1000);
+    let res = tokio::time::timeout(Duration::from_secs(5), get_res(app.addr, &path))
+        .await
+        .unwrap_or_else(|_| panic!("{path}: no complete response within 5 s, not a 404"));
     assert_eq!(res.status, 404, "{}", res.body);
     assert!(
         res.header("content-type")
