@@ -235,8 +235,79 @@ async fn reminders_loop_every_30_min_no_burst() {
 
 // ------------------------------------------------------------------ 7f
 
-/// 7f: on a live schema, the `reminders` job `from_state` builds queues one `reminder` row for a
-/// trade waiting 31 min, and a second pass adds none.
+/// `Db` port over the `PgDb` writes pool with no quorum pre-check: the test database has no `vps`
+/// standby, so `PgDb::tx` answers `QUORUM_LOST` there (evidence/CR-145/defects.md row 6).
+#[cfg(feature = "postgres")]
+struct PoolDb(sqlx::PgPool);
+
+/// `Tx` port over one sqlx txn; dropping it without `commit` rolls back.
+#[cfg(feature = "postgres")]
+struct PoolTx(sqlx::Transaction<'static, sqlx::Postgres>);
+
+#[cfg(feature = "postgres")]
+fn db_err(e: sqlx::Error) -> Error {
+    Error::new(ErrorCode::Internal, format!("test db: {e}"))
+}
+
+#[cfg(feature = "postgres")]
+fn bind<'q>(
+    mut q: sqlx::query::Query<'q, sqlx::Postgres, sqlx::postgres::PgArguments>,
+    params: &[Param],
+) -> sqlx::query::Query<'q, sqlx::Postgres, sqlx::postgres::PgArguments> {
+    for p in params {
+        q = match p {
+            Param::I64(v) => q.bind(*v),
+            Param::Text(v) => q.bind(v.to_string()),
+            Param::Bool(v) => q.bind(*v),
+        };
+    }
+    q
+}
+
+#[cfg(feature = "postgres")]
+#[async_trait]
+impl Db for PoolDb {
+    async fn tx(&self) -> Result<Box<dyn Tx>, Error> {
+        Ok(Box::new(PoolTx(self.0.begin().await.map_err(db_err)?)))
+    }
+
+    async fn quorum_probe(&self) -> Result<(), Error> {
+        Ok(())
+    }
+}
+
+#[cfg(feature = "postgres")]
+#[async_trait]
+impl Tx for PoolTx {
+    async fn commit(self: Box<Self>) -> Result<(), Error> {
+        self.0.commit().await.map_err(db_err)
+    }
+
+    async fn execute(&mut self, sql: &'static str, params: &[Param]) -> Result<u64, Error> {
+        let done = bind(sqlx::query(sql), params)
+            .execute(&mut *self.0)
+            .await
+            .map_err(db_err)?;
+        Ok(done.rows_affected())
+    }
+
+    async fn fetch_i64(
+        &mut self,
+        sql: &'static str,
+        params: &[Param],
+    ) -> Result<Option<i64>, Error> {
+        use sqlx::Row;
+        let row = bind(sqlx::query(sql), params)
+            .fetch_optional(&mut *self.0)
+            .await
+            .map_err(db_err)?;
+        row.map(|r| r.try_get::<i64, _>(0).map_err(db_err))
+            .transpose()
+    }
+}
+
+/// 7f: on a live schema, the `reminders` job `from_state` builds (state with a real `PgDb`)
+/// queues one `reminder` row for a trade waiting 31 min, and a second pass adds none.
 #[cfg(feature = "postgres")]
 #[tokio::test]
 async fn live_reminders_one_row_per_trade() {
@@ -282,7 +353,8 @@ async fn live_reminders_one_row_per_trade() {
 
     let pg = Arc::new(PgDb::new(DbConfig::new(scoped_url(&db.schema)), clock.clone()).unwrap());
     let ports = dep_ports(&db, clock.clone(), MapSettings::issuer("1"));
-    let mut b = StateBuilder::new(clock, pg.clone(), Arc::new(FakeMon::healthy()));
+    let db_port = Arc::new(PoolDb(pg.writes().clone()));
+    let mut b = StateBuilder::new(clock, db_port, Arc::new(FakeMon::healthy()));
     b.set_pg(pg);
     b.set_settings(ports.settings);
     b.set_outbox(ports.outbox);
