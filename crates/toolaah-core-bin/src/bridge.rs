@@ -14,8 +14,10 @@
 //!   txn, so no connection is held while sleeping. `cursor` is ignored and `next_cursor` is always
 //!   `None`. A row whose payload is not a JSON object with a non-empty `chat_jid`, or whose kind
 //!   is not in [`KINDS`], is not handed out: it gets `Queue::fail` (backoff, `DEAD` after 10) and
-//!   one stderr line with its id only. The ack is `Queue::complete`: a repeat ack is `Ok`, an
-//!   unknown id is `NOT_FOUND` (404); `gowa_msg_id`, `sent_at`, `t0`, `t1` and `t7` are not stored.
+//!   one stderr line with its id only. The ack is `Queue::complete_kinds` with [`KINDS`]: it
+//!   completes only a row of a kind in [`KINDS`], and a repeat ack of such a row is `Ok`. An
+//!   unknown id, or the id of a row of any other kind, is `NOT_FOUND` (404) and that row stays in
+//!   its state (CR-150). `gowa_msg_id`, `sent_at`, `t0`, `t1` and `t7` are not stored.
 //! - **Kinds.** [`outbox_from`] scopes the Postgres store to [`KINDS`] (`wa_reply`, `wa_react`,
 //!   `wa_file`). `holding` rows stay with `workers/holding.rs`, which sends the holding reply only
 //!   for an `IN_PROGRESS` claim (F19) as a `wa_reply` row this source then delivers
@@ -160,7 +162,7 @@ impl WaOutboxSource for WaOutbox {
         id: OutboxId,
         _ack: WaAck,
     ) -> Pin<Box<dyn Future<Output = Result<(), Error>> + Send + '_>> {
-        Box::pin(self.queue.complete(id))
+        Box::pin(self.queue.complete_kinds(id, &KINDS))
     }
 }
 
