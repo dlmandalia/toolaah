@@ -1,6 +1,10 @@
 //! CR-118 (D-601): `app::load_config` runs start-up steps 1 and 2 (`config::load`, then
 //! `secrets::load`) and maps `SiteConfig` to `StartConfig`; no password reaches `Debug` or a
 //! connect error. No Postgres is needed.
+//! CR-156 (D-636): `[ai_adapter] url` maps to `StartConfig.ai_adapter_url`, and `app::start` hands
+//! it to the builder before `wire_all`, so `ports.ai_adapter` is set on boot.
+
+mod common;
 
 use std::fs;
 use std::net::SocketAddr;
@@ -226,6 +230,46 @@ fn debug_hides_passwords() {
     assert!(text.contains("0.0.0.0:8080"), "{text}");
 }
 
+#[test]
+fn ai_adapter_url_is_mapped() {
+    let fx = Fixture::new("ai");
+    let pw = fx.write("pw", "app-pw");
+    let mon = fx.write("mon", "mon-pw");
+    let top = "[http]\nport = 8080\n[ai_adapter]\nurl = \"http://ai.example:8080\"\n";
+    let cfg = app::load_config(&fx.site(top, URL, "vps", &pw, &mon)).unwrap();
+    assert_eq!(cfg.ai_adapter_url, Some("http://ai.example:8080".into()));
+    let text = format!("{cfg:?}");
+    assert!(text.contains("ai_adapter_url"), "{text}");
+    assert!(text.contains("http://ai.example:8080"), "{text}");
+}
+
+#[test]
+fn no_ai_adapter_table_is_none() {
+    let fx = Fixture::new("noai");
+    let cfg = app::load_config(&fx.valid(URL, "vps")).unwrap();
+    assert_eq!(cfg.ai_adapter_url, None);
+    assert!(
+        format!("{cfg:?}").contains("ai_adapter_url: None"),
+        "{cfg:?}"
+    );
+}
+
+#[tokio::test]
+async fn start_sets_ai_adapter_from_config() {
+    for (url, set) in [(Some("http://127.0.0.1:1"), true), (None, false)] {
+        let mut st = common::startup(
+            common::clock(),
+            common::FakeConnector::ok(common::FakeMon::healthy()),
+            |_, _| {},
+        );
+        st.config.ai_adapter_url = url.map(String::from);
+        let app = common::spawn_app(st).await;
+        assert_eq!(app.state.ports.ai_adapter.is_some(), set, "{url:?}");
+        app.stop();
+        assert_eq!(app.done.await.unwrap(), 0);
+    }
+}
+
 #[tokio::test]
 async fn connect_error_hides_passwords() {
     let cfg = StartConfig {
@@ -233,6 +277,7 @@ async fn connect_error_hides_passwords() {
         mon_url: "postgresql://toolaah_mon:leak-mon-pw@127.0.0.1:1/toolaah".into(),
         listen: "127.0.0.1:0".parse().unwrap(),
         standbys_needed: 0,
+        ai_adapter_url: None,
     };
     let connector = PgConnector::new(Arc::new(SystemClock::new()));
     let Err(e) = connector.connect(&cfg).await else {
@@ -251,6 +296,7 @@ async fn bad_url_error_hides_passwords() {
         mon_url: "postgresql://toolaah_mon:leak-mon-pw@127.0.0.1:1/toolaah".into(),
         listen: "127.0.0.1:0".parse().unwrap(),
         standbys_needed: 0,
+        ai_adapter_url: None,
     };
     let connector = PgConnector::new(Arc::new(SystemClock::new()));
     let Err(e) = connector.connect(&cfg).await else {

@@ -17,7 +17,8 @@
 //! 1. config: [`load_config`] calls `config::load`; a failure exits 2 with the loader's key and
 //!    rule. `[http] port` is required (`http.port: required`, no default) and is bound on
 //!    `0.0.0.0`; `db.sync_mode` `async` needs 0 standbys, `vps` 1, and `any1` / `any2` exit 2
-//!    (`db.sync_mode: reserved`). A `db.url` without `://` exits 2 (`db.url: format`).
+//!    (`db.sync_mode: reserved`). A `db.url` without `://` exits 2 (`db.url: format`). The
+//!    `[ai_adapter] url`, when present, is kept unchanged as `StartConfig.ai_adapter_url`.
 //! 2. secrets: `secrets::load` reads both password files; a failure exits 3 with its text. The
 //!    pool URL is `db.url` with `<user>:<password_file>` as userinfo (user `toolaah_app` when the
 //!    URL names none); the mon URL is `db.url` with userinfo `toolaah_mon:<mon_password_file>`.
@@ -36,7 +37,8 @@
 //!    (a failed load exits 5) and the M21 outbox. No `PgDb` handle and no injected `DepPorts`
 //!    exits 4.
 //! 7. `Deps`, `wire_all` over the generated registry, then `build(mode)`: in prod any unset or
-//!    mock port slot exits 4.
+//!    mock port slot exits 4. Before `wire_all`, a set `StartConfig.ai_adapter_url` is handed to
+//!    the builder with `set_ai_adapter_url`, so `wire/wa_flow.rs` can set `AiAdapter` (CR-156).
 //!
 //!    7a. Test stack only (`test-clock` and `site = "test"`, CR-129): step 6 without injected
 //!    `DepPorts` uses `deps_prod::prod_ledger` when it returns a ledger, else the marked M02 double
@@ -149,6 +151,8 @@ pub struct StartConfig {
     pub listen: SocketAddr,
     /// Standbys `db.sync_mode` needs (0 for `async`, 1 for `vps`).
     pub standbys_needed: u8,
+    /// The `[ai_adapter] url` from `site.toml`, or `None` when that table is absent.
+    pub ai_adapter_url: Option<String>,
 }
 
 impl fmt::Debug for StartConfig {
@@ -158,6 +162,7 @@ impl fmt::Debug for StartConfig {
             .field("mon_url", &masked(&self.mon_url))
             .field("listen", &self.listen)
             .field("standbys_needed", &self.standbys_needed)
+            .field("ai_adapter_url", &self.ai_adapter_url.as_deref().map(masked))
             .finish()
     }
 }
@@ -450,6 +455,7 @@ fn load_site_config(path: &Path) -> Result<(StartConfig, String), StartError> {
         mon_url: with("toolaah_mon", secrets.mon_password.expose()),
         listen: SocketAddr::from((Ipv4Addr::UNSPECIFIED, port)),
         standbys_needed,
+        ai_adapter_url: site.ai_adapter.map(|a| a.url),
     };
     Ok((config, site.site))
 }
@@ -577,6 +583,9 @@ async fn start_with(
     let mut b = StateBuilder::new(clock, conn.db, conn.mon);
     if let Some(pg) = conn.pg {
         b.set_pg(pg);
+    }
+    if let Some(url) = &config.ai_adapter_url {
+        b.set_ai_adapter_url(url.clone());
     }
     wire_all(&mut b, &deps);
     if let Some(extra) = wire_extra {

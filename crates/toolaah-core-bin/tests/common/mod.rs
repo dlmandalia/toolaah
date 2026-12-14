@@ -152,6 +152,7 @@ pub fn config() -> StartConfig {
         mon_url: "postgres://toolaah_mon@127.0.0.1:1/none".into(),
         listen: SocketAddr::from(([127, 0, 0, 1], 0)),
         standbys_needed: 1,
+        ai_adapter_url: None,
     }
 }
 
