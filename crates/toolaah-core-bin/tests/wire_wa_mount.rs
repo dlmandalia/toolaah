@@ -179,6 +179,38 @@ async fn wa_flow_sets_idem_with_pg_no_io() {
     assert_eq!(pg.reads().size(), 0, "no reads connection at wire time");
 }
 
+/// 10.4 live (ADR-041): the wired `Idem` claims on the `msg_claim` table of a real database.
+#[cfg(feature = "postgres")]
+#[tokio::test]
+#[ignore = "ADR-041: needs TOOLAAH_TEST_DB_URL"]
+async fn wa_flow_idem_claims_on_msg_claim_live() {
+    use toolaah_db::db::{DbConfig, PgDb};
+    let Some(db) = test_db("cr143_idem", &["0011_msg_claim.sql"]).await else {
+        require_pg::skip("SKIP db: TOOLAAH_TEST_DB_URL unset");
+        return;
+    };
+    let clock = clock();
+    let pg = Arc::new(PgDb::new(DbConfig::new(scoped_url(&db.schema)), clock.clone()).unwrap());
+    let mut deps = deps(clock.clone(), group_settings());
+    deps.pg = Some(pg);
+    let state = wired(&deps, None);
+    let idem = state.ports.idem.clone().expect("Idem is wired");
+    let claim = idem.claim("wa:m-cr143", clock.monotonic()).await.unwrap();
+    assert!(
+        matches!(claim, Claim::InProgress { attempt_id: 1, .. }),
+        "{claim:?}"
+    );
+    let mut c = db.connect().await;
+    let (state, attempt_id): (String, i32) =
+        sqlx::query_as("SELECT state, attempt_id FROM msg_claim WHERE key = 'wa:m-cr143'")
+            .fetch_one(&mut c)
+            .await
+            .unwrap();
+    assert_eq!((state.as_str(), attempt_id), ("IN_PROGRESS", 1));
+    drop(c);
+    db.drop_schema().await;
+}
+
 /// 10.5: an adapter URL makes `AiAdapter` an `AiClient` with no connection at wire time; a URL
 /// `AiClient::new` refuses leaves the slot unset.
 #[tokio::test]
