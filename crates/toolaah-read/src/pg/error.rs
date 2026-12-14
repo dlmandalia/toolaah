@@ -17,7 +17,7 @@ pub(super) fn map(e: sqlx::Error) -> StoreError {
 }
 
 /// Any sqlx failure, with nothing of it kept: `INTERNAL` "database error" (`PgReadStore`,
-/// `PgStatusStore`).
+/// `PgStatusStore`, `PgEventStore`).
 pub(super) fn db(_: sqlx::Error) -> Error {
     Error::new(ErrorCode::Internal, "database error")
 }
