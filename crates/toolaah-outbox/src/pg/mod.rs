@@ -7,6 +7,9 @@
 //! implements `handoff::HandoffStore` in the caller's `Tx` only, through `Tx::execute` and
 //! `Tx::fetch_i64`, the only statements the port carries. `read_row` and `load_allowlist` need a
 //! text or row read the port lacks and return `INTERNAL` (evidence/U2.00j/defects.md (b)).
+//! `PgAwaitingPremium` (CR-137; contracts/sql/0003_trade_stock_alloc.sql) implements
+//! `scheduler::AwaitingPremium` with one read-only `SELECT` on its pool (`PgDb::reads()`), outside
+//! the caller's txn, whose `Tx` it never uses.
 //!
 //! Kind scoping (CR-070): `PgOutboxStore::new` is unscoped and claims every kind;
 //! `PgOutboxStore::for_kinds` serves a fixed set of 0012 kinds, so workers sharing `outbox` never
@@ -39,9 +42,11 @@
     clippy::indexing_slicing
 )]
 
+mod awaiting;
 mod error;
 mod handoff;
 mod queue;
 
+pub use awaiting::PgAwaitingPremium;
 pub use handoff::PgHandoffStore;
 pub use queue::PgOutboxStore;

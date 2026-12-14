@@ -1,0 +1,36 @@
+test db url: set (not shown)
+run: linux
+date: 2026-12-13T23:51:52Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+rust: rustc 1.100.0 (0ef1bc386 2026-11-09)
+checkout: 54fa8fa5 (factory/378-cr-137-d-617), /home/dipen/toolaah-wt/378-cr-137-d-617
+
+$ cargo nextest run --locked -p toolaah-outbox --features pg-tests --test pg --run-ignored all
+    Finished `test` profile [unoptimized] target(s) in 9.76s
+        PASS [   0.858s] ( 1/80) toolaah-outbox::pg awaiting::pg_awaiting_reminded_by_held_expired_reminder
+        PASS [   0.859s] ( 2/80) toolaah-outbox::pg awaiting::pg_awaiting_excludes_trades_without_mcx
+        PASS [   0.864s] ( 3/80) toolaah-outbox::pg awaiting::pg_awaiting_run_pass_payload_marks_reminded_and_second_pass_queues_none
+        PASS [   0.894s] ( 4/80) toolaah-outbox::pg awaiting::pg_awaiting_lists_unpriced_trade_with_id_and_ref
+        PASS [   0.895s] ( 5/80) toolaah-outbox::pg awaiting::pg_awaiting_reminded_by_done_reminder
+        PASS [   0.911s] ( 6/80) toolaah-outbox::pg awaiting::pg_awaiting_excludes_void_trades
+        PASS [   0.954s] ( 7/80) toolaah-outbox::pg awaiting::pg_awaiting_reminded_by_held_gated_reminder
+        PASS [   0.976s] ( 8/80) toolaah-outbox::pg awaiting::pg_awaiting_closed_pool_error_is_generic
+        PASS [   0.986s] ( 9/80) toolaah-outbox::pg awaiting::pg_awaiting_reminded_by_claimed_reminder
+        PASS [   1.028s] (10/80) toolaah-outbox::pg awaiting::pg_awaiting_reminded_by_new_reminder
+        PASS [   1.062s] (11/80) toolaah-outbox::pg awaiting::pg_awaiting_reminder_for_other_trade_does_not_mark
+        PASS [   1.128s] (12/80) toolaah-outbox::pg awaiting::pg_awaiting_excludes_trades_with_premium
+        PASS [   1.128s] (13/80) toolaah-outbox::pg awaiting::pg_awaiting_other_kinds_and_odd_payloads_do_not_mark_or_fail
+        PASS [   1.134s] (14/80) toolaah-outbox::pg awaiting::pg_awaiting_reminded_by_dead_reminder
+        PASS [   1.109s] (15/80) toolaah-outbox::pg awaiting::pg_awaiting_list_writes_nothing
+        PASS [   1.112s] (16/80) toolaah-outbox::pg awaiting::pg_awaiting_list_reads_outside_open_tx_and_tx_still_commits
+        PASS [   0.696s] (18/80) toolaah-outbox::pg awaiting::pg_awaiting_waiting_since_is_created_at_to_the_microsecond
+        PASS [   0.828s] (21/80) toolaah-outbox::pg awaiting::pg_awaiting_unreminded_without_reminder_row
+     Summary [   5.554s] 80 tests run: 80 passed, 0 skipped
+exit: 0
+
+$ cargo clippy --locked -p toolaah-outbox --features pg-tests --all-targets -- -D warnings
+    Finished `dev` profile [unoptimized] target(s) in 0.35s
+exit: 0
+
+$ grep -c '#\[ignore' crates/toolaah-outbox/tests/pg/awaiting.rs
+0
