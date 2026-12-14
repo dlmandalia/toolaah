@@ -1,0 +1,473 @@
+//! ORDER: 52
+//! Wires the WA flow ports (CR-143, D-623; 04-lld/02-w2-wiring §2 unit row `wa`): `Notify`,
+//! `WaParse`, the WA `Idem` and `AiAdapter`. It runs after `wire/wa.rs` (50) and before
+//! `wire/read.rs` (60).
+//!
+//! - `Notify` is always the CR-135 [`Notifier`].
+//! - `WaParse` is always [`SettingsWaParser`]: on each call it reads the FR-60 group jids
+//!   (`fr60_bullion_jid`, `fr60_delivery_jid`) from the `Settings` snapshot and runs the CR-134
+//!   [`WaParser`]. A missing or blank jid is `ParseErr::Unknown`.
+//! - `Idem` with a `PgDb` is one `IdemService` over `PgMsgClaimStore` on `msg_claim` (CR-114), on
+//!   the reads pool, the same store `wire/wa.rs` sets (the CR-136 WA constructor is not on this
+//!   base). Without a `PgDb` the slot is left as it is.
+//! - `AiAdapter` is an [`AiClient`] on the URL set with `StateBuilder::set_ai_adapter_url`. With no
+//!   URL, or one [`AiClient::new`] refuses, the slot stays unset (exit 4 in prod). `app.rs` does
+//!   not set the URL yet.
+//!
+//! `WaFlow` stays unset: `InboundFlow::new` needs an `ApplyDeal` and no impl of it exists. The open
+//! gaps are listed in evidence/CR-143/defects.md. `wire` does no I/O: no DB call, connect or DNS.
+// The port `Error` is >= 256 bytes by design (04-lld/00-error-codes §1); allowed here as in state.rs.
+#![allow(clippy::result_large_err)]
+
+use std::convert::Infallible;
+use std::future::poll_fn;
+use std::pin::Pin;
+use std::sync::{Arc, Mutex, PoisonError};
+use std::task::{Context, Poll};
+use std::time::Duration;
+
+use hyper::body::{Body, Bytes, Frame, Incoming, SizeHint};
+use hyper::client::conn::http1::{self, SendRequest};
+use hyper::header::{CONTENT_LENGTH, CONTENT_TYPE, HOST};
+use hyper::rt::{Read, ReadBufCursor, Write};
+use hyper::{Method, Request, Uri};
+use serde_json::{Value, json};
+use tokio::io::{AsyncRead, AsyncWrite, ReadBuf};
+use tokio::net::TcpStream;
+use tokio::task::AbortHandle;
+use toolaah_clock::Clock;
+#[cfg(feature = "postgres")]
+use toolaah_idem::idem::{IdemService, PgMsgClaimStore};
+use toolaah_notify::notifier::Notifier;
+use toolaah_ports::{
+    AiAdapter, AttemptOutcome, Error, ErrorCode, ExtractAttempt, ExtractRequest, ExtractResponse,
+    ExtractStatus, Intent, ParseCtx, ParseErr, Settings, WaParse,
+};
+use toolaah_wa_parse::groups::GroupConfig;
+use toolaah_wa_parse::wa_parser::WaParser;
+// Linked for the `WaFlow` follow-up (`InboundFlow` needs an `ApplyDeal`; module doc).
+use toolaah_wa_flow as _;
+
+use crate::state::{BoxFut, Deps, StateBuilder};
+
+/// Settings key of the LKS Bullion group jid (FR-60).
+const BULLION_JID_KEY: &str = "fr60_bullion_jid";
+/// Settings key of the LKS Delivery group jid (FR-60).
+const DELIVERY_JID_KEY: &str = "fr60_delivery_jid";
+/// Added to the larger of the two windows for the whole call (04-lld/02-w2-wiring §2).
+const DEADLINE_SLACK: Duration = Duration::from_millis(200);
+/// The adapter path under the base URL (paths/extract.yaml).
+const EXTRACT_PATH: &str = "/v1/extract";
+
+/// Sets `Notify`, `WaParse`, the WA `Idem` (with a `PgDb`) and `AiAdapter` (with a usable URL);
+/// no I/O.
+pub fn wire(b: &mut StateBuilder, deps: &Deps) {
+    b.set_notify(Arc::new(Notifier));
+    b.set_wa_parse(Arc::new(SettingsWaParser::new(deps.settings.clone())));
+    #[cfg(feature = "postgres")]
+    if let Some(pg) = &deps.pg {
+        let store = PgMsgClaimStore::new(pg.reads().clone(), deps.clock.clone());
+        b.set_idem(Arc::new(IdemService::new(
+            deps.clock.clone(),
+            Arc::new(store),
+        )));
+    }
+    let client = b
+        .ai_adapter_url()
+        .and_then(|url| AiClient::new(url, deps.clock.clone()).ok());
+    if let Some(client) = client {
+        b.set_ai_adapter(Arc::new(client));
+    }
+}
+
+/// `WaParse` over the FR-60 group jids in `Settings`, read on every call.
+pub struct SettingsWaParser {
+    settings: Arc<dyn Settings>,
+}
+
+impl SettingsWaParser {
+    /// A parser reading the group jids from `settings`.
+    pub fn new(settings: Arc<dyn Settings>) -> SettingsWaParser {
+        SettingsWaParser { settings }
+    }
+}
+
+impl WaParse for SettingsWaParser {
+    /// `WaParser::parse` with the current group jids; `Unknown` when either is missing or blank.
+    fn parse(&self, text: &str, ctx: &ParseCtx) -> Result<Intent, ParseErr> {
+        let bullion = group_jid(self.settings.as_ref(), BULLION_JID_KEY);
+        let delivery = group_jid(self.settings.as_ref(), DELIVERY_JID_KEY);
+        let (Some(bullion), Some(delivery)) = (bullion, delivery) else {
+            return Err(ParseErr::Unknown);
+        };
+        WaParser::new(GroupConfig::new(&bullion, &delivery)).parse(text, ctx)
+    }
+}
+
+/// A Settings group jid: a non-blank JSON string, quotes stripped and trimmed (as
+/// `toolaah_delivery::pg::carry_settle_hook::delivery_jid`).
+fn group_jid(settings: &dyn Settings, key: &str) -> Option<String> {
+    let text = settings.get(key).ok()?.value;
+    text.trim()
+        .strip_prefix('"')
+        .and_then(|t| t.strip_suffix('"'))
+        .map(str::trim)
+        .filter(|j| !j.is_empty())
+        .map(str::to_owned)
+}
+
+/// The `AiAdapter` port as an HTTP/1.1 client of the ai-adapter's `POST {url}/v1/extract`
+/// (paths/extract.yaml; 04-lld/02-w2-wiring §2).
+///
+/// One request per call, never retried. The whole call is bounded by the larger of
+/// `cloud_window_ms` and `local_deadline_ms` plus 200 ms on the `Clock` (3003). `exhausted` is
+/// 3002, a problem body with `code_num` 3004 is 3004, anything else that is not `ok` is 9001.
+/// Idle connections are kept for reuse; a failed or timed-out one is dropped.
+pub struct AiClient {
+    host: String,
+    port: u16,
+    /// `Host` header value: host and port, no userinfo.
+    authority: String,
+    /// The extract path, with the URL's own path in front.
+    path: String,
+    clock: Arc<dyn Clock>,
+    idle: Mutex<Vec<Conn>>,
+}
+
+impl AiClient {
+    /// A client for `url` (`http://host[:port][/path]`); no I/O. Any other scheme or an
+    /// unparsable URL is 9001 (the URL is not echoed).
+    pub fn new(url: &str, clock: Arc<dyn Clock>) -> Result<AiClient, Error> {
+        let bad = || {
+            Error::new(
+                ErrorCode::Internal,
+                "ai_adapter.url is not an http://host URL",
+            )
+        };
+        let uri: Uri = url.parse().map_err(|_| bad())?;
+        if uri.scheme_str() != Some("http") || uri.query().is_some() {
+            return Err(bad());
+        }
+        let auth = uri.authority().ok_or_else(bad)?;
+        let host = auth.host();
+        if host.is_empty() {
+            return Err(bad());
+        }
+        let port = auth.port_u16().unwrap_or(80);
+        let authority = match auth.port_u16() {
+            Some(p) => format!("{host}:{p}"),
+            None => host.to_owned(),
+        };
+        let base = uri.path().trim_end_matches('/');
+        Ok(AiClient {
+            host: host
+                .trim_start_matches('[')
+                .trim_end_matches(']')
+                .to_owned(),
+            port,
+            authority,
+            path: format!("{base}{EXTRACT_PATH}"),
+            clock,
+            idle: Mutex::new(Vec::new()),
+        })
+    }
+
+    /// One extract call under the deadline.
+    async fn call(&self, req: ExtractRequest) -> Result<ExtractResponse, Error> {
+        let body = request_body(&req)?;
+        let window = req.cloud_window_ms.max(req.local_deadline_ms);
+        let limit = Duration::from_millis(u64::from(window)) + DEADLINE_SLACK;
+        let now = self.clock.monotonic();
+        let until = now.checked_add(limit).unwrap_or(now);
+        tokio::select! {
+            res = self.send(body) => res,
+            () = self.clock.sleep_until(until) => Err(Error::new(
+                ErrorCode::Deadline,
+                format!("ai-adapter gave no answer within {} ms", limit.as_millis()),
+            )),
+        }
+    }
+
+    /// Sends `body` once on an idle or new connection and maps the answer. The connection goes
+    /// back to the idle set only after the full response is read.
+    async fn send(&self, body: Bytes) -> Result<ExtractResponse, Error> {
+        // An idle connection the adapter has closed is dropped before anything is sent on it.
+        let mut conn = loop {
+            match self.take_idle() {
+                Some(mut conn) => {
+                    if conn.tx.ready().await.is_ok() {
+                        break conn;
+                    }
+                }
+                None => {
+                    let mut conn = self.connect().await?;
+                    conn.tx
+                        .ready()
+                        .await
+                        .map_err(|_| internal("ai-adapter connection closed"))?;
+                    break conn;
+                }
+            }
+        };
+        let len = body.len();
+        let req = Request::builder()
+            .method(Method::POST)
+            .uri(self.path.as_str())
+            .header(HOST, self.authority.as_str())
+            .header(CONTENT_TYPE, "application/json")
+            .header(CONTENT_LENGTH, len)
+            .body(OneFrame(Some(body)))
+            .map_err(|_| internal("ai-adapter request not built"))?;
+        let res = conn
+            .tx
+            .send_request(req)
+            .await
+            .map_err(|_| internal("ai-adapter request failed"))?;
+        let status = res.status().as_u16();
+        let bytes = read_body(res.into_body()).await?;
+        self.put_idle(conn);
+        map_response(status, &bytes)
+    }
+
+    /// An idle connection that is still open, if any.
+    fn take_idle(&self) -> Option<Conn> {
+        let mut idle = self.idle.lock().unwrap_or_else(PoisonError::into_inner);
+        while let Some(conn) = idle.pop() {
+            if !conn.tx.is_closed() {
+                return Some(conn);
+            }
+        }
+        None
+    }
+
+    fn put_idle(&self, conn: Conn) {
+        if !conn.tx.is_closed() {
+            self.idle
+                .lock()
+                .unwrap_or_else(PoisonError::into_inner)
+                .push(conn);
+        }
+    }
+
+    /// A new HTTP/1.1 connection, its driver task on `tokio::spawn`.
+    async fn connect(&self) -> Result<Conn, Error> {
+        let tcp = TcpStream::connect((self.host.as_str(), self.port))
+            .await
+            .map_err(|_| internal("ai-adapter connect failed"))?;
+        let (tx, driver) = http1::handshake(Io(tcp))
+            .await
+            .map_err(|_| internal("ai-adapter handshake failed"))?;
+        let task = tokio::spawn(async move {
+            // A broken connection only ends this task; the caller sees it on its own request.
+            let _ = driver.await;
+        });
+        Ok(Conn {
+            tx,
+            task: task.abort_handle(),
+        })
+    }
+}
+
+impl AiAdapter for AiClient {
+    // Hand-written `async_trait` shape: `async-trait` is a dev-dependency of core-bin only.
+    fn extract<'life0, 'async_trait>(
+        &'life0 self,
+        req: ExtractRequest,
+    ) -> BoxFut<'async_trait, ExtractResponse>
+    where
+        'life0: 'async_trait,
+        Self: 'async_trait,
+    {
+        Box::pin(self.call(req))
+    }
+}
+
+fn internal(detail: &'static str) -> Error {
+    Error::new(ErrorCode::Internal, detail)
+}
+
+/// The paths/extract.yaml request body; `input` and `ctx` must be JSON object text (9001).
+fn request_body(req: &ExtractRequest) -> Result<Bytes, Error> {
+    let object = |text: &str, what: &'static str| match serde_json::from_str::<Value>(text) {
+        Ok(v) if v.is_object() => Ok(v),
+        _ => Err(internal(what)),
+    };
+    let input = object(&req.input, "extract input is not a JSON object")?;
+    let ctx = object(&req.ctx, "extract ctx is not a JSON object")?;
+    let chain: Vec<Value> = req
+        .chain
+        .iter()
+        .map(|s| json!({"provider": s.provider, "cap_ms": s.cap_ms}))
+        .collect();
+    let body = json!({
+        "job": req.job,
+        "prompt_ver": req.prompt_ver,
+        "schema_ver": req.schema_ver,
+        "input": input,
+        "ctx": ctx,
+        "chain": chain,
+        "claim_key": req.claim_key,
+        "attempt_id": req.attempt_id,
+        "cloud_window_ms": req.cloud_window_ms,
+        "local_deadline_ms": req.local_deadline_ms,
+    });
+    serde_json::to_vec(&body)
+        .map(Bytes::from)
+        .map_err(|_| internal("extract body not encoded"))
+}
+
+/// Reads the whole response body.
+async fn read_body(mut body: Incoming) -> Result<Vec<u8>, Error> {
+    let mut out = Vec::new();
+    while let Some(frame) = poll_fn(|cx| Pin::new(&mut body).poll_frame(cx)).await {
+        let frame = frame.map_err(|_| internal("ai-adapter response not read"))?;
+        if let Ok(data) = frame.into_data() {
+            out.extend_from_slice(&data);
+        }
+    }
+    Ok(out)
+}
+
+/// The port result for an adapter answer: `ok` (200), `exhausted` (3002), busy (3004) or 9001.
+fn map_response(status: u16, body: &[u8]) -> Result<ExtractResponse, Error> {
+    let unparsable = || internal("ai-adapter response not understood");
+    let v: Value = serde_json::from_slice(body).map_err(|_| unparsable())?;
+    if v.get("code_num").and_then(Value::as_u64) == Some(u64::from(ErrorCode::Busy.num())) {
+        return Err(Error::new(ErrorCode::Busy, "ai-adapter busy"));
+    }
+    if status != 200 {
+        return Err(internal("ai-adapter answered with an error status"));
+    }
+    match v.get("status").and_then(Value::as_str) {
+        Some("ok") => {}
+        Some("exhausted") => {
+            return Err(Error::new(ErrorCode::AiExhausted, "every AI step failed"));
+        }
+        _ => return Err(unparsable()),
+    }
+    let ms = |key: &str| {
+        v.get(key)
+            .and_then(Value::as_u64)
+            .and_then(|n| u32::try_from(n).ok())
+            .unwrap_or(0)
+    };
+    let text = |key: &str| v.get(key).and_then(Value::as_str).map(str::to_owned);
+    let mut res = ExtractResponse::new(ExtractStatus::Ok, ms("latency_ms"), ms("queue_ms"));
+    res.json = match v.get("json") {
+        None | Some(Value::Null) => None,
+        Some(j @ Value::Object(_)) => Some(j.to_string()),
+        Some(_) => return Err(unparsable()),
+    };
+    res.provider = text("provider");
+    res.model = text("model");
+    if let Some(attempts) = v.get("attempts").and_then(Value::as_array) {
+        for a in attempts {
+            let provider = a.get("provider").and_then(Value::as_str);
+            let outcome = a.get("outcome").and_then(Value::as_str).and_then(outcome);
+            let (Some(provider), Some(outcome)) = (provider, outcome) else {
+                return Err(unparsable());
+            };
+            let ms = a
+                .get("ms")
+                .and_then(Value::as_u64)
+                .and_then(|n| u32::try_from(n).ok())
+                .unwrap_or(0);
+            res.attempts
+                .push(ExtractAttempt::new(provider, outcome, ms));
+        }
+    }
+    Ok(res)
+}
+
+/// `attempts[].outcome` (paths/extract.yaml).
+fn outcome(s: &str) -> Option<AttemptOutcome> {
+    Some(match s {
+        "ok" => AttemptOutcome::Ok,
+        "timeout" => AttemptOutcome::Timeout,
+        "limit" => AttemptOutcome::Limit,
+        "error" => AttemptOutcome::Error,
+        "invalid" => AttemptOutcome::Invalid,
+        "skipped" => AttemptOutcome::Skipped,
+        "busy" => AttemptOutcome::Busy,
+        "fenced" => AttemptOutcome::Fenced,
+        _ => return None,
+    })
+}
+
+/// A pooled connection; dropping it stops its driver task, which closes the socket.
+struct Conn {
+    tx: SendRequest<OneFrame>,
+    task: AbortHandle,
+}
+
+impl Drop for Conn {
+    fn drop(&mut self) {
+        self.task.abort();
+    }
+}
+
+/// A request body sent as one data frame.
+struct OneFrame(Option<Bytes>);
+
+impl Body for OneFrame {
+    type Data = Bytes;
+    type Error = Infallible;
+
+    fn poll_frame(
+        self: Pin<&mut Self>,
+        _cx: &mut Context<'_>,
+    ) -> Poll<Option<Result<Frame<Bytes>, Infallible>>> {
+        Poll::Ready(self.get_mut().0.take().map(|b| Ok(Frame::data(b))))
+    }
+
+    fn is_end_stream(&self) -> bool {
+        self.0.is_none()
+    }
+
+    fn size_hint(&self) -> SizeHint {
+        SizeHint::with_exact(self.0.as_ref().map_or(0, |b| b.len() as u64))
+    }
+}
+
+/// `hyper::rt` I/O over a tokio `TcpStream`, through a bounded copy (no `unsafe`).
+struct Io(TcpStream);
+
+impl Read for Io {
+    fn poll_read(
+        self: Pin<&mut Self>,
+        cx: &mut Context<'_>,
+        mut buf: ReadBufCursor<'_>,
+    ) -> Poll<Result<(), std::io::Error>> {
+        let mut chunk = [0u8; 8192];
+        let n = buf.remaining().min(chunk.len());
+        let mut read = ReadBuf::new(&mut chunk[..n]);
+        match Pin::new(&mut self.get_mut().0).poll_read(cx, &mut read) {
+            Poll::Ready(Ok(())) => {
+                buf.put_slice(read.filled());
+                Poll::Ready(Ok(()))
+            }
+            other => other,
+        }
+    }
+}
+
+impl Write for Io {
+    fn poll_write(
+        self: Pin<&mut Self>,
+        cx: &mut Context<'_>,
+        buf: &[u8],
+    ) -> Poll<Result<usize, std::io::Error>> {
+        Pin::new(&mut self.get_mut().0).poll_write(cx, buf)
+    }
+
+    fn poll_flush(self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<Result<(), std::io::Error>> {
+        Pin::new(&mut self.get_mut().0).poll_flush(cx)
+    }
+
+    fn poll_shutdown(
+        self: Pin<&mut Self>,
+        cx: &mut Context<'_>,
+    ) -> Poll<Result<(), std::io::Error>> {
+        Pin::new(&mut self.get_mut().0).poll_shutdown(cx)
+    }
+}
