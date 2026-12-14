@@ -10,6 +10,12 @@
 //! `full_db` schema with the `SeqLedger`). The two tests that stay ignored (`at_fr_7_a`,
 //! `at_fr_105_a`) send bodies the contract refuses; each is listed in evidence/CR-115/defects.md
 //! and evidence/U2.00q/remaining.md.
+//!
+//! CR-152 (FR-125; D-604): `cr_152_get_trade_peti_count_silver_and_gold` checks `peti_count` 1 / 2
+//! / 32 for silver trades of 30.0 / 30.001 / 955 kg, no `peti_count` for gold, and neither stock
+//! field on the create and PATCH responses; `cr_152_get_trade_lists_live_bars` checks that
+//! `allotted_bars` lists the live bars in `bar.id` order and leaves out a REVERSED one. Both read
+//! `GET /v1/trades/{id}` through `PgTradeReader::get_view` and fail without that override.
 
 mod common;
 
@@ -684,6 +690,185 @@ async fn wire_trades_events_end_on_shutdown() {
             .unwrap();
     }
     db.drop_schema().await;
+}
+
+/// The JSON body of `res`.
+fn json(res: &Res) -> serde_json::Value {
+    serde_json::from_str(&res.body).unwrap_or_else(|e| panic!("{e}: {}", res.body))
+}
+
+/// `trade_body(party)` with `qty` (1e-4 kg) in place of `300000`.
+fn silver_body(party: i64, qty: i64) -> String {
+    trade_body(party).replace(r#""value":"300000""#, &format!(r#""value":"{qty}""#))
+}
+
+/// A bar `lot`/1 of `weight` with `bar_no` on a new receipt for `trade`, as the CR-121 pg tests
+/// seed one (toolaah-read tests/pg/trade_view.rs).
+async fn seed_bar(
+    db: &TestDb,
+    trade: i64,
+    party: i64,
+    lot: &str,
+    bar_no: Option<&str>,
+    weight: i64,
+) -> i64 {
+    let mut c = db.connect().await;
+    let receipt: i64 = sqlx::query_scalar(
+        "INSERT INTO receipt (trade_id, received_at) VALUES ($1, now()) RETURNING id",
+    )
+    .bind(trade)
+    .fetch_one(&mut c)
+    .await
+    .unwrap();
+    sqlx::query_scalar(
+        "INSERT INTO bar (commodity_id, lot, seq, bar_no, weight, receipt_id, brand, \
+         supplier_party_id) VALUES (1, $1, 1, $2, $3, $4, 'B', $5) RETURNING id",
+    )
+    .bind(lot)
+    .bind(bar_no)
+    .bind(weight)
+    .bind(receipt)
+    .bind(party)
+    .fetch_one(&mut c)
+    .await
+    .unwrap()
+}
+
+/// An allocation of `bar` to `trade` in `state`.
+async fn allocate(db: &TestDb, bar: i64, trade: i64, state: &str) {
+    let mut c = db.connect().await;
+    sqlx::query(
+        "INSERT INTO allocation (bar_id, trade_id, state, delivery_date) \
+         VALUES ($1, $2, $3, date '2026-12-12')",
+    )
+    .bind(bar)
+    .bind(trade)
+    .bind(state)
+    .execute(&mut c)
+    .await
+    .unwrap();
+}
+
+/// CR-152 (FR-125; D-604): `GET /v1/trades/{id}` on silver trades of 30.0, 30.001 and 955 kg sends
+/// `peti_count` 1, 2 and 32 with `allotted_bars: []`; a gold trade sends `allotted_bars` and no
+/// `peti_count`; the create and PATCH responses send neither field.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn cr_152_get_trade_peti_count_silver_and_gold() {
+    let Some((app, db)) = trades_app("cr_152_peti").await else {
+        return;
+    };
+    let addr = app.addr;
+    let (party, _) = create_party(addr, "PETI").await;
+    for (qty, want) in [(300_000, 1), (300_010, 2), (9_550_000, 32)] {
+        let key = format!("peti-{qty}");
+        let res = write(
+            addr,
+            "POST",
+            "/v1/trades",
+            &key,
+            None,
+            &silver_body(party, qty),
+        )
+        .await;
+        assert_eq!(res.status, 201, "create trade: {}", res.body);
+        let created = json(&res);
+        let obj = created.as_object().unwrap();
+        assert!(
+            !obj.contains_key("peti_count") && !obj.contains_key("allotted_bars"),
+            "POST /v1/trades: {}",
+            res.body
+        );
+        let path = format!("/v1/trades/{}", res.id());
+        let res = send(addr, "GET", &path, &[], "").await;
+        assert_eq!(res.status, 200, "GET trade: {}", res.body);
+        let body = json(&res);
+        assert_eq!(body["peti_count"], serde_json::json!(want), "qty {qty}");
+        assert_eq!(body["allotted_bars"], serde_json::json!([]), "qty {qty}");
+
+        let etag = res.header("etag").expect("GET trade has an ETag");
+        let res = write(
+            addr,
+            "PATCH",
+            &path,
+            &format!("{key}-p"),
+            Some(&etag),
+            r#"{"premium_paise":"45000"}"#,
+        )
+        .await;
+        assert_eq!(res.status, 200, "PATCH trade: {}", res.body);
+        let patched = json(&res);
+        let obj = patched.as_object().unwrap();
+        assert!(
+            !obj.contains_key("peti_count") && !obj.contains_key("allotted_bars"),
+            "PATCH /v1/trades/{{id}}: {}",
+            res.body
+        );
+    }
+
+    let gold = trade_body(party)
+        .replace(r#""commodity_id":1"#, r#""commodity_id":2"#)
+        .replace(r#""unit_code":"kg""#, r#""unit_code":"g""#);
+    let (trade, _) = create_trade(addr, "peti-gold", &gold).await;
+    let res = send(addr, "GET", &format!("/v1/trades/{trade}"), &[], "").await;
+    assert_eq!(res.status, 200, "GET gold trade: {}", res.body);
+    let body = json(&res);
+    let obj = body.as_object().unwrap();
+    assert!(!obj.contains_key("peti_count"), "gold: {}", res.body);
+    assert_eq!(body["allotted_bars"], serde_json::json!([]), "{}", res.body);
+    stop(app, db).await;
+}
+
+/// CR-152: after an allot (two live allocations and one REVERSED, seeded in SQL),
+/// `GET /v1/trades/{id}` lists exactly the live bars in `bar.id` order with `bar_id`, `bar_no` and
+/// `weight`; the REVERSED bar is not listed. An unknown id is still 404 / 1003.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn cr_152_get_trade_lists_live_bars() {
+    let Some((app, db)) = trades_app("cr_152_bars").await else {
+        return;
+    };
+    let addr = app.addr;
+    let (party, _) = create_party(addr, "BARS").await;
+    let (trade, _) = create_trade(addr, "bars-t", &silver_body(party, 900_000)).await;
+    let path = format!("/v1/trades/{trade}");
+    let res = send(addr, "GET", &path, &[], "").await;
+    assert_eq!(res.status, 200, "GET trade: {}", res.body);
+    assert_eq!(json(&res)["allotted_bars"], serde_json::json!([]));
+
+    let b1 = seed_bar(&db, trade, party, "L1", Some("SB-1"), 301_234).await;
+    let b2 = seed_bar(&db, trade, party, "L2", None, 299_500).await;
+    let b3 = seed_bar(&db, trade, party, "L3", Some("SB-3"), 300_000).await;
+    allocate(&db, b1, trade, "COMMITTED").await;
+    allocate(&db, b2, trade, "COMMITTED").await;
+    allocate(&db, b3, trade, "REVERSED").await;
+
+    let res = send(addr, "GET", &path, &[], "").await;
+    assert_eq!(res.status, 200, "GET trade: {}", res.body);
+    let body = json(&res);
+    assert_eq!(body["peti_count"], serde_json::json!(3), "{}", res.body);
+    assert_eq!(
+        body["allotted_bars"],
+        serde_json::json!([
+            {"bar_id": b1, "bar_no": "SB-1", "weight": {"value": "301234", "unit_code": "kg"}},
+            {"bar_id": b2, "weight": {"value": "299500", "unit_code": "kg"}},
+        ]),
+        "{}",
+        res.body
+    );
+    let bars = body["allotted_bars"].as_array().unwrap();
+    assert!(
+        !bars.iter().any(|b| b["bar_id"] == serde_json::json!(b3)),
+        "REVERSED bar listed: {}",
+        res.body
+    );
+
+    let res = send(addr, "GET", "/v1/trades/999999", &[], "").await;
+    assert_eq!(
+        (res.status, res.code_num()),
+        (404, Some(1003)),
+        "{}",
+        res.body
+    );
+    stop(app, db).await;
 }
 
 /// The app booted by `common::pg_app` on a fresh `full_db` schema (every `contracts/sql` file;

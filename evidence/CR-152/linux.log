@@ -1,0 +1,42 @@
+run: linux
+date: 2026-12-14T20:01:25Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+rust: rustc 1.100.0 (0ef1bc386 2026-11-09)
+checkout: 1377aec3 (factory/391-cr-121-follow-up), base origin/main d7dc8984
+
+$ cargo test --locked -p toolaah-core-bin --test wire_trades -- --nocapture   (TOOLAAH_TEST_DB_URL=<test-pg-url>, TOOLAAH_REQUIRE_PG=1)
+exit: 0
+test at_fr_105_a ... ignored, legal_entity_id is not a TradeCreate field (core-v1.yaml), so the route refuses it as an unknown key; needs a contract CR, see evidence/CR-115/defects.md
+test at_fr_7_a ... ignored, TradeCreate requires counterparty_id (core-v1.yaml) and /v1/pending is served by the Read mock; needs a contract CR and the real Read, see evidence/CR-115/defects.md
+thread 'at_fr_74_a' (1806864) panicked at contracts/ports/src/service.rs:135:30:
+toolaah-core-bin: scheduler: worker panicked; restarting
+test at_fr_74_a ... ok
+test at_fr_10_a ... ok
+test wire_trades_error_map ... ok
+test cr_152_get_trade_lists_live_bars ... ok
+test wire_trades_in_wire_all ... ok
+test cr_152_get_trade_peti_count_silver_and_gold ... ok
+test wire_trades_sets_merged_impls ... ok
+test wire_trades ... ok
+test wire_trades_events_end_on_shutdown ... ok
+test wire_trades_parties_smoke ... ok
+test result: ok. 10 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 1.88s
+
+$ cargo clippy --locked -p toolaah-core-bin --all-targets -- -D warnings
+exit: 0
+warning: unused dependency `toolaah-recon`
+warning: unused dependency `toolaah-sheet`
+warning: `toolaah-core-bin` (manifest) generated 2 warnings
+    Finished `dev` profile [unoptimized] target(s) in 15.87s
+
+$ grep -n 'fn get_view\|PgTradeView::new(pg.reads().clone())' crates/toolaah-core-bin/src/wire/trades.rs
+79:        let view = PgTradeView::new(pg.reads().clone());
+98:    fn get_view(
+
+$ git diff --name-only origin/main...HEAD   (expect only wire/trades.rs, tests/wire_trades.rs, evidence/CR-152)
+crates/toolaah-core-bin/src/wire/trades.rs
+crates/toolaah-core-bin/tests/wire_trades.rs
+evidence/CR-152/red.log
+evidence/CR-152/run.sh
+
+result: PASS

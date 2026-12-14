@@ -16,6 +16,11 @@
 //! unset and `/trades*` answer 503 `3004`.
 //! - `PgTradeReader` reads one trade with `PgTrade::get` on the same `PgTrade` (reads pool): the
 //!   current `version`, `reallot_state` always `Done` (no re-allot column), 1003 for an unknown id.
+//!   CR-152 (D-604; FR-125): its `get_view` adds `peti_count` and `allotted_bars` from the CR-121
+//!   `PgTradeView` on the same reads pool, mapped field for field (no peti arithmetic or bar
+//!   filtering here). It reads the trade first, then the view; an error from either is returned
+//!   unchanged. The two are separate read transactions, not one snapshot: a trade gone between
+//!   them gives `NOT_FOUND` from `PgTradeView`, so the response is still 404 / 1003.
 //! - `OpenTradeEvents` opens the stream and never sends an event: no stored per-trade re-allot
 //!   event with a seq exists to replay or follow. `subscribe` is synchronous, so it makes no DB call
 //!   and an unknown trade id also gets the open stream (no `NOT_FOUND`). The sender is held, with no
@@ -31,7 +36,9 @@ use std::sync::Arc;
 #[cfg(feature = "postgres")]
 use tokio::sync::mpsc;
 #[cfg(feature = "postgres")]
-use toolaah_api::routes::trades::{TradeEvent, TradeEvents, TradeReader};
+use toolaah_api::routes::trades::{
+    AllottedBar, TradeEvent, TradeEvents, TradeReader, TradeStock, TradeView,
+};
 #[cfg(feature = "postgres")]
 use toolaah_idem::idem::{IdemService, PgClaimStore, REST_ROUTE};
 use toolaah_party::numbers_alias::ExactAliasMatcher;
@@ -40,6 +47,8 @@ use toolaah_party::pg::PgPartyService;
 #[cfg(feature = "postgres")]
 use toolaah_ports::{Error, Trade};
 use toolaah_pricing::calc::PriceCalc;
+#[cfg(feature = "postgres")]
+use toolaah_read::trade_view::PgTradeView;
 use toolaah_tax::tax::TaxCalc;
 #[cfg(feature = "postgres")]
 use toolaah_trade::pg::{PgTrade, PgTradeService};
@@ -67,7 +76,8 @@ pub fn wire(b: &mut StateBuilder, deps: &Deps) {
             idem,
             deps.clock.clone(),
         );
-        b.set_trade_reader(Arc::new(PgTradeReader(trade.clone())));
+        let view = PgTradeView::new(pg.reads().clone());
+        b.set_trade_reader(Arc::new(PgTradeReader(trade.clone(), view)));
         b.set_trade_events(Arc::new(OpenTradeEvents(b.shutdown())));
         b.set_trade_service(Arc::new(PgTradeService::new(trade)));
     }
@@ -75,14 +85,40 @@ pub fn wire(b: &mut StateBuilder, deps: &Deps) {
     let _ = deps;
 }
 
-/// The api `TradeReader` over `PgTrade::get`.
+/// The api `TradeReader` over `PgTrade::get`, with the stock fields from `PgTradeView` (CR-152).
 #[cfg(feature = "postgres")]
-struct PgTradeReader(PgTrade);
+struct PgTradeReader(PgTrade, PgTradeView);
 
 #[cfg(feature = "postgres")]
 impl TradeReader for PgTradeReader {
     fn get(&self, id: TradeId) -> Pin<Box<dyn Future<Output = Result<Trade, Error>> + Send + '_>> {
         Box::pin(self.0.get(id))
+    }
+
+    fn get_view(
+        &self,
+        id: TradeId,
+    ) -> Pin<Box<dyn Future<Output = Result<TradeView, Error>> + Send + '_>> {
+        Box::pin(async move {
+            let trade = self.0.get(id).await?;
+            let view = self.1.get(id).await?;
+            let allotted_bars = view
+                .allotted_bars
+                .into_iter()
+                .map(|bar| AllottedBar {
+                    bar_id: bar.bar_id,
+                    bar_no: bar.bar_no,
+                    weight: bar.weight,
+                })
+                .collect();
+            Ok(TradeView {
+                trade,
+                stock: Some(TradeStock {
+                    peti_count: view.peti_count,
+                    allotted_bars,
+                }),
+            })
+        })
     }
 }
 
