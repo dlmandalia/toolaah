@@ -1,0 +1,114 @@
+run: linux
+date: 2026-12-14T08:12:42Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+checkout: a7187810 (factory/388-cr-148-d-628), base origin/main c6cd138a
+rust: rustc 1.100.0 (0ef1bc386 2026-11-09)
+
+## the new root_alias tests
+
+$ cargo test --locked -p toolaah-api --test edge_read root_alias
+exit: 0
+     Running tests/edge_read/main.rs (/home/dipen/.cargo-target/841/debug/build/toolaah-api/16b66b5747063faf/out/edge_read-16b66b5747063faf)
+test root_alias::edge_read_root_alias_ready ... ok
+test root_alias::edge_read_root_alias_quorum_lost ... ok
+test root_alias::edge_read_root_alias_outside_limit ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.01s
+
+## the whole edge_read target (fr_1, errors, nfr_2 unchanged)
+
+$ cargo test --locked -p toolaah-api --test edge_read
+exit: 0
+     Running tests/edge_read/main.rs (/home/dipen/.cargo-target/841/debug/build/toolaah-api/16b66b5747063faf/out/edge_read-16b66b5747063faf)
+test classes::edge_read_deadline_class_poll_is_30s ... ok
+test classes::edge_read_deadline_class_read_is_5s ... ok
+test classes::edge_read_deadline_class_save_is_1500ms ... ok
+test errors::cr_043_settle_dup_held_and_ask_cas_failed_problem ... ok
+test classes::edge_read_deadline_class_sse_has_none ... ok
+test classes::edge_read_deadline_class_sse_stream_outlives_30s ... ok
+test classes::edge_read_deadline_class_wa_in_is_1s ... ok
+test errors::edge_read_errors_typed_zero_writes_problem_map ... ok
+test fr_1::edge_read_at_fr_1_a ... ok
+test port::edge_read_implements_port_against_mock ... ok
+test root_alias::edge_read_root_alias_quorum_lost ... ok
+test root_alias::edge_read_root_alias_ready ... ok
+test errors::edge_read_errors_typed_zero_writes ... ok
+test root_alias::edge_read_root_alias_outside_limit ... ok
+test nfr_2::edge_read_at_nfr_2_a ... ok
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+## toolaah-core-bin (startup.rs /v1/readyz)
+
+$ cargo test --locked -p toolaah-core-bin
+exit: 0
+test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 2 passed; 0 failed; 6 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 5 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 28 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 5 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 2 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 3 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 8 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 4 passed; 0 failed; 9 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 11 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+## clippy
+
+$ cargo clippy --locked -p toolaah-api --all-targets -- -D warnings
+exit: 0
+    Finished `dev` profile [unoptimized] target(s) in 13.91s
+
+## acceptance greps
+$ grep -n '"/healthz"\|"/readyz"\|"/v1/healthz"\|"/v1/readyz"' crates/toolaah-api/src/router.rs
+97:        .route("/v1/healthz", get(read::healthz))
+98:        .route("/v1/readyz", get(read::readyz))
+99:        .route("/healthz", get(read::healthz))
+100:        .route("/readyz", get(read::readyz))
+$ sed -n 1,6p crates/toolaah-api/src/router.rs
+//! M25 router (U1.64, CR-045, CR-049): every resource router under `/v1` inside the edge stack,
+//! and `/v1/healthz`, `/v1/readyz` outside the concurrency limit
+//! (04-lld/00-contracts-api.md §1, §4). Root `/healthz` and `/readyz` are aliases over the same
+//! handlers, also outside the concurrency limit, for container healthchecks and the live e2e
+//! stack (CR-148, D-628).
+//!
+$ git diff --name-only origin/main...HEAD
+crates/toolaah-api/src/router.rs
+crates/toolaah-api/tests/edge_read/main.rs
+crates/toolaah-api/tests/edge_read/root_alias.rs
+
+result: PASS
