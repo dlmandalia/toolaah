@@ -1,0 +1,29 @@
+run: red
+date: 2026-12-14T08:12:34Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+checkout: a7187810 (factory/388-cr-148-d-628), base origin/main c6cd138a
+rust: rustc 1.100.0 (0ef1bc386 2026-11-09)
+
+## red: the new tests on origin/main's router.rs (no root aliases)
+$ git checkout origin/main -- crates/toolaah-api/src/router.rs
+$ grep -n '"/healthz"\|"/readyz"' crates/toolaah-api/src/router.rs (expect none)
+
+$ cargo test --locked -p toolaah-api --test edge_read root_alias
+exit: 101
+     Running tests/edge_read/main.rs (/home/dipen/.cargo-target/841/debug/build/toolaah-api/16b66b5747063faf/out/edge_read-16b66b5747063faf)
+test root_alias::edge_read_root_alias_ready ... FAILED
+test root_alias::edge_read_root_alias_quorum_lost ... FAILED
+test root_alias::edge_read_root_alias_outside_limit ... FAILED
+thread 'root_alias::edge_read_root_alias_ready' (617955) panicked at crates/toolaah-api/tests/edge_read/root_alias.rs:27:9:
+  left: 404
+ right: 200
+thread 'root_alias::edge_read_root_alias_quorum_lost' (617954) panicked at crates/toolaah-api/tests/edge_read/fakes.rs:276:5:
+  left: 404
+ right: 503
+thread 'root_alias::edge_read_root_alias_outside_limit' (617953) panicked at crates/toolaah-api/tests/edge_read/root_alias.rs:82:9:
+  left: 503
+ right: 200
+test result: FAILED. 0 passed; 3 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.01s
+error: test failed, to rerun pass `-p toolaah-api --test edge_read`
+
+result: RED (expected)

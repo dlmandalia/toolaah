@@ -1,6 +1,8 @@
 //! M25 router (U1.64, CR-045, CR-049): every resource router under `/v1` inside the edge stack,
 //! and `/v1/healthz`, `/v1/readyz` outside the concurrency limit
-//! (04-lld/00-contracts-api.md §1, §4).
+//! (04-lld/00-contracts-api.md §1, §4). Root `/healthz` and `/readyz` are aliases over the same
+//! handlers, also outside the concurrency limit, for container healthchecks and the live e2e
+//! stack (CR-148, D-628).
 //!
 //! Mounted in order: `read`, `settings`, `trades`, `parties`, `stock`, `alloc`, `delivery`, `do`,
 //! `docs`, `wa`, `asks`. A router is live when every `AppState` slot its state needs is set:
@@ -94,6 +96,8 @@ pub fn router(state: AppState) -> Router {
     Router::new()
         .route("/v1/healthz", get(read::healthz))
         .route("/v1/readyz", get(read::readyz))
+        .route("/healthz", get(read::healthz))
+        .route("/readyz", get(read::readyz))
         .with_state(state)
         .fallback_service(edged)
 }

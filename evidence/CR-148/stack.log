@@ -1,0 +1,168 @@
+run: stack
+date: 2026-12-14T16:40:56Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+checkout: a7187810 (factory/388-cr-148-d-628), base origin/main c6cd138a
+docker: 29.1.3
+
+## secrets (names only)
+kept tests/.secrets/pg_app_password
+kept tests/.secrets/pg_mon_password
+kept tests/.secrets/pg_repl_password
+kept tests/.secrets/pg_super_password
+
+## build toolaah-core:test from this checkout
+$ docker build -f deploy/images/test/toolaah-core.Dockerfile -t toolaah-core:test .
+DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+            Install the buildx component to build images with BuildKit:
+            https://docs.docker.com/go/buildx/
+
+sha256:9508c32134086830194064e4eff7f3b6dd57968c73d477f1d4e64a42da7c57a8
+build exit: 0
+
+## up
+$ docker compose -p toolaah-cr148 -f compose.test.yml --profile full up -d --wait
+ Network toolaah-cr148_default  Creating
+ Network toolaah-cr148_default  Created
+ Volume toolaah-cr148_waqueue_t  Creating
+ Volume toolaah-cr148_waqueue_t  Created
+ Volume toolaah-cr148_pgdata_t  Creating
+ Volume toolaah-cr148_pgdata_t  Created
+ Volume toolaah-cr148_pgdata_t_standby  Creating
+ Volume toolaah-cr148_pgdata_t_standby  Created
+ Container toolaah-cr148-toolaah-wa-bridge-1  Creating
+ Container toolaah-cr148-toolaah-gowa-stub-1  Creating
+ Container toolaah-cr148-toolaah-postgres-1  Creating
+ Container toolaah-cr148-toolaah-ai-adapter-1  Creating
+time="2026-12-14T22:48:38+05:30" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+time="2026-12-14T22:48:38+05:30" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+time="2026-12-14T22:48:38+05:30" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+time="2026-12-14T22:48:38+05:30" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+ Container toolaah-cr148-toolaah-gowa-stub-1  Created
+ Container toolaah-cr148-toolaah-ai-adapter-1  Created
+ Container toolaah-cr148-toolaah-wa-bridge-1  Created
+ Container toolaah-cr148-toolaah-postgres-1  Created
+ Container toolaah-cr148-toolaah-db-seed-1  Creating
+ Container toolaah-cr148-toolaah-postgres-standby-1  Creating
+time="2026-12-14T22:48:38+05:30" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+time="2026-12-14T22:48:38+05:30" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+ Container toolaah-cr148-toolaah-db-seed-1  Created
+ Container toolaah-cr148-toolaah-postgres-standby-1  Created
+ Container toolaah-cr148-toolaah-core-1  Creating
+time="2026-12-14T22:48:38+05:30" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+time="2026-12-14T22:48:38+05:30" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+ Container toolaah-cr148-toolaah-core-1  Created
+ Container toolaah-cr148-toolaah-ai-adapter-1  Starting
+ Container toolaah-cr148-toolaah-gowa-stub-1  Starting
+ Container toolaah-cr148-toolaah-wa-bridge-1  Starting
+ Container toolaah-cr148-toolaah-postgres-1  Starting
+ Container toolaah-cr148-toolaah-ai-adapter-1  Started
+ Container toolaah-cr148-toolaah-gowa-stub-1  Started
+ Container toolaah-cr148-toolaah-wa-bridge-1  Started
+ Container toolaah-cr148-toolaah-postgres-1  Started
+ Container toolaah-cr148-toolaah-postgres-1  Waiting
+ Container toolaah-cr148-toolaah-postgres-1  Waiting
+ Container toolaah-cr148-toolaah-postgres-1  Healthy
+ Container toolaah-cr148-toolaah-postgres-1  Healthy
+ Container toolaah-cr148-toolaah-postgres-standby-1  Starting
+ Container toolaah-cr148-toolaah-db-seed-1  Starting
+ Container toolaah-cr148-toolaah-db-seed-1  Started
+ Container toolaah-cr148-toolaah-postgres-standby-1  Started
+ Container toolaah-cr148-toolaah-postgres-1  Waiting
+ Container toolaah-cr148-toolaah-postgres-standby-1  Waiting
+ Container toolaah-cr148-toolaah-db-seed-1  Waiting
+ Container toolaah-cr148-toolaah-postgres-1  Healthy
+ Container toolaah-cr148-toolaah-db-seed-1  Exited
+ Container toolaah-cr148-toolaah-postgres-standby-1  Healthy
+ Container toolaah-cr148-toolaah-core-1  Starting
+ Container toolaah-cr148-toolaah-core-1  Started
+ Container toolaah-cr148-toolaah-postgres-1  Waiting
+ Container toolaah-cr148-toolaah-postgres-standby-1  Waiting
+ Container toolaah-cr148-toolaah-db-seed-1  Waiting
+ Container toolaah-cr148-toolaah-core-1  Waiting
+ Container toolaah-cr148-toolaah-ai-adapter-1  Waiting
+ Container toolaah-cr148-toolaah-wa-bridge-1  Waiting
+ Container toolaah-cr148-toolaah-gowa-stub-1  Waiting
+ Container toolaah-cr148-toolaah-postgres-standby-1  Healthy
+ Container toolaah-cr148-toolaah-ai-adapter-1  Healthy
+ Container toolaah-cr148-toolaah-db-seed-1  Exited
+ Container toolaah-cr148-toolaah-gowa-stub-1  Healthy
+ Container toolaah-cr148-toolaah-postgres-1  Healthy
+ Container toolaah-cr148-toolaah-wa-bridge-1  Healthy
+ Container toolaah-cr148-toolaah-core-1  Healthy
+up --wait exit: 0
+
+## ps
+$ docker compose -p toolaah-cr148 -f compose.test.yml --profile full ps
+SERVICE                    STATUS
+toolaah-ai-adapter         Up 22 seconds (healthy)
+toolaah-core               Up 6 seconds (healthy)
+toolaah-gowa-stub          Up 22 seconds (healthy)
+toolaah-postgres           Up 22 seconds (healthy)
+toolaah-postgres-standby   Up 16 seconds (healthy)
+toolaah-wa-bridge          Up 22 seconds (healthy)
+
+## health paths on 127.0.0.1:18080
+GET /readyz -> 200
+GET /healthz -> 200
+GET /v1/readyz -> 200
+GET /v1/healthz -> 200
+
+## core logs
+toolaah-core-1  | toolaah-core-bin: DoService unset: no valid default_issuer setting
+toolaah-core-1  | toolaah-core-bin: Asks unset: no valid default_issuer setting
+toolaah-core-1  | toolaah-core-bin: WARN port Ledger not wired in the test stack; placeholder answers 503
+toolaah-core-1  | toolaah-core-bin: WARN port DoService not wired in the test stack; placeholder answers 503
+toolaah-core-1  | toolaah-core-bin: WARN port VaultDelivery not wired in the test stack; placeholder answers 503
+toolaah-core-1  | toolaah-core-bin: WARN port Recon not wired in the test stack; placeholder answers 503
+toolaah-core-1  | toolaah-core-bin: WARN port Asks not wired in the test stack; placeholder answers 503
+toolaah-core-1  | toolaah-core-bin: WARN port WaFlow not wired in the test stack; placeholder answers 503
+toolaah-core-1  | toolaah-core-bin: WARN port Sheet not wired in the test stack; placeholder answers 503
+toolaah-core-1  | toolaah-core-bin: WARN port AiAdapter not wired in the test stack; placeholder answers 503
+toolaah-core-1  | toolaah-core-bin: bridge token file /run/secrets/core_bridge_token: missing; /wa/* and /asks/* answer 401
+toolaah-core-1  | toolaah-core-bin: WARN port bridge_auth not wired in the test stack; left unset, /wa/* and /asks/* answer 401
+toolaah-core-1  | toolaah-core-bin: scheduler: digest: no source yet
+toolaah-core-1  | toolaah-core-bin: ingest: M28 serve_stdio() framing is not on this base; no warm child (A29)
+
+## down
+$ docker compose -p toolaah-cr148 -f compose.test.yml --profile full down -v
+ Container toolaah-cr148-toolaah-gowa-stub-1  Stopping
+ Container toolaah-cr148-toolaah-core-1  Stopping
+ Container toolaah-cr148-toolaah-ai-adapter-1  Stopping
+ Container toolaah-cr148-toolaah-wa-bridge-1  Stopping
+ Container toolaah-cr148-toolaah-core-1  Stopped
+ Container toolaah-cr148-toolaah-core-1  Removing
+ Container toolaah-cr148-toolaah-core-1  Removed
+ Container toolaah-cr148-toolaah-db-seed-1  Stopping
+ Container toolaah-cr148-toolaah-postgres-standby-1  Stopping
+ Container toolaah-cr148-toolaah-db-seed-1  Stopped
+ Container toolaah-cr148-toolaah-db-seed-1  Removing
+ Container toolaah-cr148-toolaah-db-seed-1  Removed
+ Container toolaah-cr148-toolaah-wa-bridge-1  Stopped
+ Container toolaah-cr148-toolaah-wa-bridge-1  Removing
+ Container toolaah-cr148-toolaah-wa-bridge-1  Removed
+ Container toolaah-cr148-toolaah-gowa-stub-1  Stopped
+ Container toolaah-cr148-toolaah-gowa-stub-1  Removing
+ Container toolaah-cr148-toolaah-gowa-stub-1  Removed
+ Container toolaah-cr148-toolaah-postgres-standby-1  Stopped
+ Container toolaah-cr148-toolaah-postgres-standby-1  Removing
+ Container toolaah-cr148-toolaah-postgres-standby-1  Removed
+ Container toolaah-cr148-toolaah-postgres-1  Stopping
+ Container toolaah-cr148-toolaah-ai-adapter-1  Stopped
+ Container toolaah-cr148-toolaah-ai-adapter-1  Removing
+ Container toolaah-cr148-toolaah-ai-adapter-1  Removed
+ Container toolaah-cr148-toolaah-postgres-1  Stopped
+ Container toolaah-cr148-toolaah-postgres-1  Removing
+ Container toolaah-cr148-toolaah-postgres-1  Removed
+ Network toolaah-cr148_default  Removing
+ Volume toolaah-cr148_pgdata_t  Removing
+ Volume toolaah-cr148_pgdata_t_standby  Removing
+ Volume toolaah-cr148_waqueue_t  Removing
+ Volume toolaah-cr148_pgdata_t  Removed
+ Volume toolaah-cr148_pgdata_t_standby  Removed
+ Volume toolaah-cr148_waqueue_t  Removed
+ Network toolaah-cr148_default  Removed
+down exit: 0
+$ docker compose -p toolaah-cr148 ps -a (expect empty)
+NAME      IMAGE     COMMAND   SERVICE   CREATED   STATUS    PORTS
+
+result: PASS
