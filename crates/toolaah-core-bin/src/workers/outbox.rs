@@ -11,13 +11,13 @@
 //! - **Concurrency.** One loop, one batch at a time.
 //! - **Contract.** Success is `Queue::complete`; failure is `Queue::fail` (backoff 1 s doubling to
 //!   5 min plus jitter, `DEAD` after 10). The SQL and backoff rules are M21's; none is copied here.
+//!   `holding` and `reallot` rows belong to their own workers and `wa_*` rows to the bridge long-poll
+//!   (U2.08): the queue handed to [`spawn_with`] must claim only [`KINDS`]. A row of another kind is
+//!   left to its claim lease.
 //! - **Reminder** (CR-147; 02-prd-channels FR-72). A `reminder` row is delivered as one group
 //!   `wa_reply` row to the LKS Bullion group (Settings `fr60_bullion_jid`), staged through the
 //!   `Outbox` slot in its own `Db` txn; the bridge long-poll sends it. A bad payload or jid, or no
 //!   `Settings`, `Outbox` or `Db`, is an `Err`, so the row backs off.
-//!   `holding` and `reallot` rows belong to their own workers and `wa_*` rows to the bridge long-poll
-//!   (U2.08): the queue handed to [`spawn_with`] must claim only [`KINDS`]. A row of another kind is
-//!   left to its claim lease.
 //!
 //! This file also holds the restart supervisor every worker runs under ([`supervise`]): a panicking
 //! body restarts after 1 s doubling to 30 s on `Clock`, and the worker counts as unhealthy for
