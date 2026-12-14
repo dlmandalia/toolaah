@@ -1,0 +1,176 @@
+# base
+$ git rev-parse --short origin/main
+ae9da656
+exit: 0
+
+# WaFlow unset (CR-143 row a)
+$ rg -n "impl .*ApplyDeal for" crates
+crates/toolaah-wa-flow/tests/inbound_flow/main.rs:137:impl ApplyDeal for FakeApply {
+exit: 0
+
+$ rg -n "pub trait ApplyDeal" crates/toolaah-wa-flow/src/inbound_flow/mod.rs
+77:pub trait ApplyDeal: Send + Sync {
+exit: 0
+
+$ rg -n "WaFlow. stays unset" crates/toolaah-core-bin/src/wire/wa_flow.rs
+17://! `WaFlow` stays unset: `InboundFlow::new` needs an `ApplyDeal` and no impl of it exists. The open
+exit: 0
+
+$ rg -n "wa_flow.is_none" crates/toolaah-core-bin/tests/wire_wa_mount.rs
+84:    assert!(p.wa_flow.is_none(), "WaFlow: no ApplyDeal impl (defect a)");
+exit: 0
+
+$ rg -n "fn bridge_seams_router_token_file_bearer_then_3004|WaFlow unset" crates/toolaah-core-bin/tests/bridge_seams.rs
+412:async fn bridge_seams_router_token_file_bearer_then_3004() {
+419:        "right bearer: WaFlow unset"
+exit: 0
+
+# a. no commodity source for a WA deal
+$ rg -n "never sets" crates/toolaah-wa-parse/src/booking/mod.rs
+11://! It never sets `party_match`, `commodity`, `qty`, `unit`, `price_type`, `total_mode`,
+exit: 0
+
+$ rg -n "commodity|qty" crates/toolaah-wa-parse/src/booking/mod.rs
+11://! It never sets `party_match`, `commodity`, `qty`, `unit`, `price_type`, `total_mode`,
+exit: 0
+
+$ rg -n "pub (counterparty_id|commodity_id|qty|pricing_type|trade_type): " contracts/ports/src/dto.rs
+470:    pub pricing_type: PricingType,
+472:    pub qty: Qty,
+572:    pub pricing_type: PricingType,
+574:    pub trade_type: String,
+576:    pub counterparty_id: PartyId,
+578:    pub commodity_id: CommodityId,
+580:    pub qty: UnitQty,
+635:    pub pricing_type: Option<PricingType>,
+637:    pub trade_type: Option<String>,
+639:    pub counterparty_id: Option<PartyId>,
+641:    pub commodity_id: Option<CommodityId>,
+643:    pub qty: Option<UnitQty>,
+675:    pub pricing_type: PricingType,
+677:    pub trade_type: String,
+679:    pub counterparty_id: PartyId,
+681:    pub commodity_id: CommodityId,
+683:    pub qty: UnitQty,
+783:    pub qty: Qty,
+903:    pub commodity_id: CommodityId,
+1436:    pub qty: Option<Qty>,
+exit: 0
+
+$ rg -n "pub (commodity|qty|peti|party_raw|party_match): " contracts/ports/src/dto.rs
+472:    pub qty: Qty,
+580:    pub qty: UnitQty,
+643:    pub qty: Option<UnitQty>,
+683:    pub qty: UnitQty,
+783:    pub qty: Qty,
+886:    pub peti: u32,
+1416:    pub peti: Option<u32>,
+1430:    pub party_raw: Option<String>,
+1432:    pub party_match: Option<String>,
+1434:    pub commodity: Option<String>,
+1436:    pub qty: Option<Qty>,
+1440:    pub peti: Option<u32>,
+exit: 0
+
+$ rg -n "fn commodity\(" contracts/ports/src/service.rs
+203:    fn commodity(&self, id: CommodityId) -> Result<Commodity, Error>;
+exit: 0
+
+$ rg -n "SYS SHALL use the entered silver peti" 02-prd-channels.md
+49:|FR-125|BG-3|SYS SHALL use the entered silver peti count, else ceil(kg/30) if blank; gold has no peti (SC-15).|955 kg, entered 31: 31; blank: 32; gold: no peti.|
+exit: 0
+
+# b. no party resolution in prod
+$ rg -n "AliasMatcher::default|set_alias_matcher\(" crates --glob "!**/tests/**"
+crates/toolaah-core-bin/src/wire/stock_alloc.rs:68:                    Arc::new(ExactAliasMatcher::default()),
+crates/toolaah-core-bin/src/wire/trades.rs:64:    b.set_alias_matcher(Arc::new(ExactAliasMatcher::default()));
+exit: 0
+
+$ rg -n "derive\(Debug, Default\)|pub struct ExactAliasMatcher|by_alias: HashMap" crates/toolaah-party/src/numbers_alias/matcher.rs
+22:#[derive(Debug, Default)]
+23:pub struct ExactAliasMatcher {
+24:    by_alias: HashMap<String, Vec<PartyId>>,
+36:        let mut by_alias: HashMap<String, Vec<PartyId>> = HashMap::new();
+exit: 0
+
+$ rg -n "counterparty missing" crates/toolaah-trade/src/create/mod.rs
+6://! "counterparty missing") and the delivered / pending rule of `trade_delivery_v` (FR-17).
+24://! ledger events and "counterparty missing" (needs a contract CR) are elsewhere.
+exit: 0
+
+# c. no Intent -> TradeCreate rules
+$ rg -n "TradeCreate::new\(" crates --glob "!**/tests/**"
+crates/toolaah-api/src/routes/trades.rs:774:    let mut t = TradeCreate::new(
+crates/toolaah-trade/src/pg/rows.rs:85:    let mut body = TradeCreate::new(
+crates/toolaah-trade/src/total_more/service.rs:68:        let mut body = TradeCreate::new(
+exit: 0
+
+$ rg -n "\bIntent\b" crates/toolaah-trade/src
+exit: 1
+
+$ rg -n "pricing_type|trade_type|PricingType" crates/toolaah-wa-flow/src crates/toolaah-wa-parse/src
+exit: 1
+
+$ rg -l "delivery_hint|unsure_fields" 04-lld
+exit: 1
+
+$ rg -n "intent.commodity.is_some" crates/toolaah-wa-flow/src/reply_edit/mod.rs
+199:        || intent.commodity.is_some()
+exit: 0
+
+# d. trade event image and txn order through the port Tx
+$ rg -n "pub trait Tx|async fn (commit|execute|fetch_i64)|^    (I64|Text|Bool)\(" contracts/ports/src/service.rs
+31:    I64(i64),
+33:    Text(std::borrow::Cow<'static, str>),
+35:    Bool(bool),
+40:pub trait Tx: Send {
+42:    async fn commit(self: Box<Self>) -> Result<(), Error>;
+46:    async fn execute(&mut self, sql: &'static str, params: &[Param]) -> Result<u64, Error> {
+56:    async fn fetch_i64(
+291:    async fn commit(&self, ctx: &WriteCtx, run: AllotRun) -> Result<Plan, Error>;
+exit: 0
+
+$ rg -n "pub struct PgTx|    tx: Transaction" crates/toolaah-db/src/db/tx.rs
+27:pub struct PgTx {
+28:    tx: Transaction<'static, Postgres>,
+exit: 0
+
+$ rg -n "async fn finish|pub\(super\) async fn insert|self.begin\(\)|written\(|self.finish\(|event.after|tx.commit\(\)" crates/toolaah-trade/src/pg/write.rs
+123:    async fn finish(
+140:        event.after = Some(after.json.clone());
+144:        tx.commit().await
+148:    pub(super) async fn insert(
+171:        let mut tx = self.begin().await?;
+219:        let after = written(&mut tx, id).await?;
+220:        self.finish(tx, action, None, &after).await?;
+235:        let mut tx = self.begin().await?;
+286:        let after = written(&mut tx, id).await?;
+287:        self.finish(tx, action, Some(before.json), &after).await?;
+399:async fn written(tx: &mut PgConnection, id: TradeId) -> Result<TradeRow, Error> {
+exit: 0
+
+$ rg -n "to_jsonb" crates/toolaah-trade/src/pg
+crates/toolaah-trade/src/pg/rows.rs:24:         t.void, t.qty_packages, t.price_state, c.package_qty, to_jsonb(t)::text AS row_json"
+crates/toolaah-trade/src/pg/rows.rs:57:    /// `to_jsonb(trade)::text`, the event before / after image.
+exit: 0
+
+$ rg -n "Param::Bool\(result" crates/toolaah-idem/src/idem/msg_claim.rs
+237:            Param::Bool(result.http_status.is_some()),
+239:            Param::Bool(result.result.is_some()),
+exit: 0
+
+$ grep -n -x -E "msg_claim|trade|outbox|ledger_head" contracts/sql/lock_order.txt
+1:msg_claim
+3:trade
+23:outbox
+26:ledger_head
+exit: 0
+
+$ rg -n "^5\. Write txn" 04-lld/00-walkthrough.md
+8:5. Write txn: claim token -> trade (dup index) -> series -> head -> event -> outbox(reply, 👍) -> claim DONE -> COMMIT `on` (t5). Task cancelled at t0+57.85 s at the latest.
+exit: 0
+
+# scope: nothing outside evidence/CR-155 changed
+$ git diff --name-only origin/main...HEAD -- . ":!evidence/CR-155"
+exit: 0
+
