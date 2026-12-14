@@ -11,6 +11,10 @@
 //! - **Concurrency.** One loop, one batch at a time.
 //! - **Contract.** Success is `Queue::complete`; failure is `Queue::fail` (backoff 1 s doubling to
 //!   5 min plus jitter, `DEAD` after 10). The SQL and backoff rules are M21's; none is copied here.
+//! - **Reminder** (CR-147; 02-prd-channels FR-72). A `reminder` row is delivered as one group
+//!   `wa_reply` row to the LKS Bullion group (Settings `fr60_bullion_jid`), staged through the
+//!   `Outbox` slot in its own `Db` txn; the bridge long-poll sends it. A bad payload or jid, or no
+//!   `Settings`, `Outbox` or `Db`, is an `Err`, so the row backs off.
 //!   `holding` and `reallot` rows belong to their own workers and `wa_*` rows to the bridge long-poll
 //!   (U2.08): the queue handed to [`spawn_with`] must claim only [`KINDS`]. A row of another kind is
 //!   left to its claim lease.
@@ -33,10 +37,11 @@ use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, PoisonError, Weak};
 use std::time::Duration;
 
+use serde::Deserialize;
 use tokio::task::JoinHandle;
 use toolaah_clock::Clock;
 use toolaah_outbox::queue::{BATCH, ClaimedRow, Jitter, Queue};
-use toolaah_ports::{Error, ErrorCode};
+use toolaah_ports::{Db, Error, ErrorCode, OutboxKind};
 
 use crate::state::{AppState, BoxFut, Ports, Readiness, Shutdown};
 
@@ -212,17 +217,105 @@ pub trait Deliver: Send + Sync {
 
 /// [`Deliver`] over the `AppState` port slots.
 ///
-/// `sheet_mirror` goes to `Sheet::mirror`. `render`, `vault_deliver`, `digest` and `reminder` have
-/// no payload contract on this base (evidence/U2.02/defects.md), so they fail and back off.
+/// `sheet_mirror` goes to `Sheet::mirror`. `reminder` becomes one group `wa_reply` row to the LKS
+/// Bullion group, through `Settings` (`fr60_bullion_jid`), `Outbox` and the `Db` given to
+/// [`PortDelivery::with_db`]; it is `Err` when any of them is missing. `render`, `vault_deliver` and
+/// `digest` have no payload contract on this base (evidence/U2.02/defects.md), so they fail and back
+/// off.
 pub struct PortDelivery {
     ports: Arc<Ports>,
+    db: Option<Arc<dyn Db>>,
+}
+
+/// Settings key of the LKS Bullion group jid (as `wire/wa_flow.rs` `BULLION_JID_KEY`).
+const BULLION_JID_KEY: &str = "fr60_bullion_jid";
+
+/// A `reminder` payload (`toolaah_outbox::scheduler` `payload`); other keys are ignored.
+#[derive(Deserialize)]
+struct Reminder {
+    trade_id: u64,
+    trade_ref: String,
+    waited_min: u64,
 }
 
 impl PortDelivery {
-    /// Delivery over `ports`.
+    /// Delivery over `ports` with no `Db`: `reminder` rows fail.
     pub fn new(ports: Arc<Ports>) -> PortDelivery {
-        PortDelivery { ports }
+        PortDelivery { ports, db: None }
     }
+
+    /// Delivery over `ports`, staging `reminder` messages in txns on `db`.
+    pub fn with_db(ports: Arc<Ports>, db: Arc<dyn Db>) -> PortDelivery {
+        PortDelivery {
+            ports,
+            db: Some(db),
+        }
+    }
+
+    /// Parses the payload, reads the group jid, then stages one `wa_reply` row in one txn.
+    async fn reminder(&self, payload: &str) -> Result<(), Error> {
+        let r = parse_reminder(payload)?;
+        let jid = self.bullion_jid()?;
+        let (Some(outbox), Some(db)) = (&self.ports.outbox, &self.db) else {
+            return Err(Error::new(
+                ErrorCode::Internal,
+                "reminder: the Outbox port or the Db is not wired",
+            ));
+        };
+        let text = format!(
+            "Premium pending for {}: waiting {} min.",
+            r.trade_ref.trim(),
+            r.waited_min
+        );
+        let reply = serde_json::json!({"chat_jid": jid, "reply_to": null, "text": text});
+        let mut tx = db.tx().await?;
+        outbox
+            .enqueue(&mut tx, OutboxKind::WaReply, reply.to_string())
+            .await?;
+        tx.commit().await
+    }
+
+    /// The `fr60_bullion_jid` value: a non-blank JSON string, quotes stripped and trimmed.
+    fn bullion_jid(&self) -> Result<String, Error> {
+        let Some(settings) = &self.ports.settings else {
+            return Err(Error::new(
+                ErrorCode::Internal,
+                "reminder: the Settings port is not wired",
+            ));
+        };
+        let text = settings.get(BULLION_JID_KEY)?.value;
+        text.trim()
+            .strip_prefix('"')
+            .and_then(|t| t.strip_suffix('"'))
+            .map(str::trim)
+            .filter(|j| !j.is_empty())
+            .map(str::to_owned)
+            .ok_or_else(|| {
+                Error::new(
+                    ErrorCode::Validation,
+                    "reminder: fr60_bullion_jid is not a non-blank JSON string",
+                )
+            })
+    }
+}
+
+/// A JSON object with `trade_id` >= 1, a non-blank `trade_ref` and `waited_min` >= 0.
+fn parse_reminder(payload: &str) -> Result<Reminder, Error> {
+    let bad = || {
+        Error::new(
+            ErrorCode::Validation,
+            "reminder payload is not {trade_id >= 1, trade_ref, waited_min >= 0}",
+        )
+    };
+    let value: serde_json::Value = serde_json::from_str(payload).map_err(|_| bad())?;
+    if !value.is_object() {
+        return Err(bad());
+    }
+    let r: Reminder = serde_json::from_value(value).map_err(|_| bad())?;
+    if r.trade_id == 0 || r.trade_ref.trim().is_empty() {
+        return Err(bad());
+    }
+    Ok(r)
 }
 
 impl Deliver for PortDelivery {
@@ -234,6 +327,7 @@ impl Deliver for PortDelivery {
                     ErrorCode::Internal,
                     "sheet_mirror: the Sheet port is not wired",
                 )),
+                ("reminder", _) => self.reminder(payload).await,
                 (other, _) => Err(Error::new(
                     ErrorCode::Internal,
                     format!("outbox kind {other}: no payload contract on this base"),
@@ -303,7 +397,7 @@ pub fn spawn(s: &AppState, sd: Shutdown) -> JoinHandle<()> {
             s.clock.clone(),
             Arc::new(SeqJitter::new(0)),
         );
-        let deliver = Arc::new(PortDelivery::new(s.ports.clone()));
+        let deliver = Arc::new(PortDelivery::with_db(s.ports.clone(), s.db.clone()));
         return spawn_with(s, sd, Arc::new(queue), deliver);
     }
     #[cfg(not(feature = "postgres"))]
