@@ -46,10 +46,11 @@
 //!    each still-unset slot of `test_mode::PLACEHOLDER_PORTS` a placeholder that answers 503
 //!    `3004` `port <name> not wired in the test stack`; a set slot is never replaced and any other
 //!    unset slot exits 4. One line per filled name, in `PORTS` order, then one for the api
-//!    `wa_outbox` seam (also given a placeholder): `toolaah-core-bin: WARN port <name> not wired
-//!    in the test stack; placeholder answers 503`. Last, `toolaah-core-bin: WARN port bridge_auth
-//!    not wired in the test stack; left unset, /wa/* and /asks/* answer 401`: `bridge_auth` gets
-//!    no placeholder.
+//!    `wa_outbox` seam only when it gets the placeholder (no `PgDb` handle, CR-144):
+//!    `toolaah-core-bin: WARN port <name> not wired in the test stack; placeholder answers 503`.
+//!    Last, only while no bridge token file loads, `toolaah-core-bin: WARN port bridge_auth not
+//!    wired in the test stack; left unset, /wa/* and /asks/* answer 401`: `bridge_auth` gets no
+//!    placeholder.
 //! 8. startup ack L0 = `pg_current_wal_lsn()` on the mon connection, kept in `AppState`.
 //! 9. `spawn_all` over the generated worker registry.
 //! 10. bind: `toolaah-api`'s router with its own edge stack (LoadShed -> ConcurrencyLimit(64) ->
@@ -66,10 +67,14 @@
 //!     `wire::notes::router` over the core state inside a fourth `edge::wrap`, with the api's
 //!     `bridge_auth` or, without one, a `BridgeAuth` that refuses every bearer (D-602c); an unset
 //!     M38 slot answers 503 `3004` (until CR-122). [`router`] builds all of this and [`start`]
-//!     serves it. CR-093: every `edge::wrap` instance ends with the
+//!     serves it. CR-144: the api's `bridge_auth` is `bridge::BridgeToken` from
+//!     `/run/secrets/core_bridge_token`, read once; a missing or empty file leaves it unset, so
+//!     `/wa/*` and `/asks/*` answer 401. Its `wa_outbox` is `bridge::outbox_from` with a `PgDb`
+//!     handle. `WaFlow` is still unset, so a correct bearer on `/wa/*` gets 503 `3004`.
+//!     CR-093: every `edge::wrap` instance ends with the
 //!     source-trust layer, so `X-Source: wa` needs the bridge bearer. When
 //!     the api state has `bridge_auth`, the final router goes through `edge::with_source_auth`
-//!     with a `SourceAuth` that delegates to it; without one (always, on this base) nothing is
+//!     with a `SourceAuth` that delegates to it; without one (no token file loaded) nothing is
 //!     injected and every `X-Source: wa` request is 401 (evidence/CR-093/defects.md).
 //!     CR-120: only with the cargo feature `test-clock` and `site = "test"`, `start_test_clock`
 //!     (and `start_test_stack`) also mounts `wire::test_clock::routes` at `POST /v1/test/clock`,
@@ -504,9 +509,9 @@ pub async fn start_test_clock(
 /// real ledger, or the marked `TestStackLedger` while `deps_prod::prod_ledger` fails). After
 /// `build` it fills every still-unset slot of `test_mode::PLACEHOLDER_PORTS` with a placeholder
 /// that answers 503 `3004` `port <name> not wired in the test stack` (an unset slot outside that
-/// list exits 4), gives the api the `wa_outbox` placeholder, and prints one WARN line per filled
-/// name, then for `wa_outbox` and for `bridge_auth`, which stays unset (`/wa/*` and `/asks/*`
-/// answer 401).
+/// list exits 4), gives the api the `wa_outbox` placeholder while it has no `PgDb`-backed one, and
+/// prints one WARN line per filled name, then for `wa_outbox` when it gets the placeholder and for
+/// `bridge_auth` when no token file loads (`/wa/*` and `/asks/*` answer 401).
 #[cfg(feature = "test-clock")]
 pub async fn start_test_stack(
     st: Startup,
@@ -588,7 +593,11 @@ async fn start_with(
         .await
         .map_err(|e| StartError::new(5, format!("startup ack L0: {e}")))?;
     state.set_startup_l0(l0);
-    let mut router = router_with(&state, wa_outbox)?;
+    let mut router = router_with(
+        &state,
+        wa_outbox,
+        Path::new(crate::bridge::BRIDGE_TOKEN_PATH),
+    )?;
     if let Some((path, extra)) = extra {
         router = router.route_service(path, extra.into_service::<axum::body::Body>());
     }
@@ -618,18 +627,30 @@ async fn start_with(
 
 /// Step 10's router, the one [`start`] serves: the api router over [`api_state`], the
 /// pending-delivery report, the invoice paths and the notes paths, each mount in its own
-/// `edge::wrap`, then the source-auth injection when the api has a `bridge_auth`. Exit 4 when the
-/// api state cannot be built.
+/// `edge::wrap`, then the source-auth injection when the api has a `bridge_auth`, which comes from
+/// `/run/secrets/core_bridge_token` (`bridge::BRIDGE_TOKEN_PATH`; unset, so 401, when that file is
+/// missing or empty). Exit 4 when the api state cannot be built.
 pub fn router(state: &AppState) -> Result<axum::Router, StartError> {
-    router_with(state, None)
+    router_with_bridge_token(state, Path::new(crate::bridge::BRIDGE_TOKEN_PATH))
 }
 
-/// [`router`], with `wa_outbox` given to the api state when it has none (the test stack only).
+/// [`router`] with the bridge token read from `token_path` instead of the fixed path (CR-144),
+/// so tests can show the wiring without a file at `/run/secrets`.
+pub fn router_with_bridge_token(
+    state: &AppState,
+    token_path: &Path,
+) -> Result<axum::Router, StartError> {
+    router_with(state, None, token_path)
+}
+
+/// [`router`], with `wa_outbox` given to the api state when it has none (the test stack only) and
+/// the bridge token read from `token_path`.
 fn router_with(
     state: &AppState,
     wa_outbox: Option<Arc<dyn WaOutboxSource>>,
+    token_path: &Path,
 ) -> Result<axum::Router, StartError> {
-    let api = api_state(state, wa_outbox)?;
+    let api = api_state(state, wa_outbox, token_path)?;
     let reports = toolaah_api::edge::wrap(
         crate::wire::pending_delivery::routes(state.pending_delivery.clone()),
         state.clock.clone(),
@@ -690,8 +711,8 @@ async fn built_deps(
 
 /// The test-stack step after `build` (CR-129): `test_mode::fill_placeholders` on a clone of the
 /// slots, stored back before the router and workers see them, with one WARN line per filled name
-/// in `PORTS` order, then for `wa_outbox` and `bridge_auth` (neither is set by `api_state`). The
-/// `wa_outbox` placeholder for the api; `None` when not `stack`.
+/// in `PORTS` order. The `wa_outbox` placeholder for the api; `None` when not `stack`. The
+/// `wa_outbox` and `bridge_auth` WARN lines come from `api_state` (CR-144).
 #[cfg(feature = "test-clock")]
 fn stack_placeholders(
     state: &mut AppState,
@@ -703,15 +724,11 @@ fn stack_placeholders(
     let mut ports = (*state.ports).clone();
     let filled = crate::test_mode::fill_placeholders(&mut ports)?;
     state.ports = Arc::new(ports);
-    for name in filled.into_iter().chain(["wa_outbox"]) {
+    for name in filled {
         eprintln!(
             "toolaah-core-bin: WARN port {name} not wired in the test stack; placeholder answers 503"
         );
     }
-    eprintln!(
-        "toolaah-core-bin: WARN port bridge_auth not wired in the test stack; left unset, /wa/* \
-         and /asks/* answer 401"
-    );
     Ok(Some(Arc::new(crate::test_mode::Unwired)))
 }
 
@@ -832,11 +849,17 @@ pub fn spawn_all(s: &AppState) -> Vec<JoinHandle<()>> {
 
 /// Step 10 input: the api state with the readiness `Db` wrapper and every port slot that is set.
 /// The api-local seams `trade_reader` and `trade_events` (CR-115) pass from their non-`PORTS`
-/// slots when set. `WaFlow`, `wa_outbox` and `bridge_auth` stay unset; each is listed with its owner
-/// in evidence/U2.00z/remaining.md; the test stack passes its `wa_outbox` placeholder (CR-129).
+/// slots when set. CR-144: `bridge_auth` is `bridge::BridgeToken::load(token_path)`, in prod
+/// `/run/secrets/core_bridge_token`, and stays unset (`/wa/*` and `/asks/*` answer 401) when that
+/// file is missing or empty. `wa_outbox` is `bridge::outbox_from` when the state has a `PgDb`
+/// handle (a refused kind set exits 4). `WaFlow` stays unset, so a correct bearer on `/wa/*` gets
+/// 503 `3004` (evidence/U2.00z/remaining.md). The test stack passes its `wa_outbox` placeholder
+/// (CR-129), used only while `wa_outbox` is still unset, and gets one WARN line when the
+/// placeholder is given and one when `bridge_auth` stays unset.
 fn api_state(
     s: &AppState,
     wa_outbox: Option<Arc<dyn WaOutboxSource>>,
+    token_path: &Path,
 ) -> Result<toolaah_api::edge::AppState, StartError> {
     let (Some(read), Some(settings)) = (s.ports.read.clone(), s.ports.settings.clone()) else {
         return Err(StartError::new(
@@ -884,10 +907,30 @@ fn api_state(
     if let Some(events) = s.trade_events.clone() {
         api = api.with_trade_events(events);
     }
+    if let Some(token) = crate::bridge::BridgeToken::load(token_path) {
+        api = api.with_bridge_auth(Arc::new(token));
+    }
+    #[cfg(feature = "postgres")]
+    if let Some(pg) = &s.pg {
+        let outbox = crate::bridge::outbox_from(pg, s.clock.clone())
+            .map_err(|e| StartError::new(4, format!("wa_outbox: {e}")))?;
+        api = api.with_wa_outbox(Arc::new(outbox));
+    }
+    let stack = wa_outbox.is_some();
     if let Some(outbox) = wa_outbox
         && api.wa_outbox.is_none()
     {
         api = api.with_wa_outbox(outbox);
+        eprintln!(
+            "toolaah-core-bin: WARN port wa_outbox not wired in the test stack; placeholder \
+             answers 503"
+        );
+    }
+    if stack && api.bridge_auth.is_none() {
+        eprintln!(
+            "toolaah-core-bin: WARN port bridge_auth not wired in the test stack; left unset, /wa/* \
+             and /asks/* answer 401"
+        );
     }
     Ok(api)
 }
