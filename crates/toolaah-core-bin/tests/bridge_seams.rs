@@ -1,7 +1,8 @@
 //! CR-144 (D-624; evidence/U2.08/defects.md D7): the bridge seams in `src/bridge.rs`.
 //! `BridgeToken` loads the bridge token file and checks bearers; `WaOutbox` is the
 //! `GET /v1/wa/outbox` long-poll and the ack over the M21 queue. The token and outbox cases run on
-//! temp files, M21 `MemStore` and `FakeClock`; the kind-scoping case runs on the test database
+//! temp files, M21 `MemStore` and `FakeClock`; the CR-149 cases wrap `MemStore` in a test-local
+//! `OutboxStore` whose `fail` errors for one row; the kind-scoping case runs on the test database
 //! (prints `SKIP db` without one); the router cases call `app::router_with_bridge_token` on a
 //! Test-mode state with the api's `Read` / `Settings` mocks.
 // The port `Error` is >= 256 bytes by design (04-lld/00-error-codes §1); allowed here as in state.rs.
@@ -24,7 +25,7 @@ use toolaah_core_bin::app;
 use toolaah_core_bin::bridge::{BridgeToken, POLL_STEP, WaOutbox};
 use toolaah_core_bin::state::{Mode, StateBuilder};
 use toolaah_core_bin::workers::outbox::SeqJitter;
-use toolaah_outbox::queue::{MemStore, OutboxStore, Queue, RowState};
+use toolaah_outbox::queue::{ClaimedRow, MemStore, OutboxStore, Queue, RowState};
 use toolaah_ports::*;
 use toolaah_types::OutboxId;
 use tower::ServiceExt;
@@ -230,6 +231,106 @@ async fn bridge_seams_outbox_bad_payload_failed() {
         assert_eq!(row.attempts, 1, "{row:?}");
         assert_eq!(row.state, RowState::New, "{row:?}");
     }
+}
+
+/// A `MemStore` whose `fail` errors for one row: every other call goes to the inner store.
+struct FailFault {
+    inner: Arc<MemStore>,
+    id: OutboxId,
+}
+
+#[async_trait::async_trait]
+impl OutboxStore for FailFault {
+    async fn insert(
+        &self,
+        tx: &mut Box<dyn Tx>,
+        kind: &'static str,
+        payload: String,
+        delay: Duration,
+    ) -> Result<OutboxId, Error> {
+        self.inner.insert(tx, kind, payload, delay).await
+    }
+
+    async fn claim(
+        &self,
+        limit: usize,
+        lease: Duration,
+        out: &mut Vec<ClaimedRow>,
+    ) -> Result<(), Error> {
+        self.inner.claim(limit, lease, out).await
+    }
+
+    async fn complete(&self, id: OutboxId) -> Result<(), Error> {
+        self.inner.complete(id).await
+    }
+
+    async fn complete_kinds(&self, id: OutboxId, kinds: &[&'static str]) -> Result<(), Error> {
+        self.inner.complete_kinds(id, kinds).await
+    }
+
+    async fn fail(
+        &self,
+        id: OutboxId,
+        retry: &(dyn Fn(u32) -> Option<Duration> + Sync),
+    ) -> Result<(), Error> {
+        if id == self.id {
+            return Err(Error::new(ErrorCode::Internal, "fail fault"));
+        }
+        self.inner.fail(id, retry).await
+    }
+
+    async fn mark_done(&self, tx: &mut Box<dyn Tx>, id: OutboxId) -> Result<(), Error> {
+        self.inner.mark_done(tx, id).await
+    }
+
+    async fn next_due(&self) -> Result<Option<UtcTime>, Error> {
+        self.inner.next_due().await
+    }
+}
+
+/// The source over `store` on `clock`, with `fail` erroring for row `id`.
+fn fault_source(clock: &Arc<FakeClock>, store: &Arc<MemStore>, id: OutboxId) -> WaOutbox {
+    let faulty = FailFault {
+        inner: store.clone(),
+        id,
+    };
+    let queue = Queue::new(Arc::new(faulty), clock.clone(), Arc::new(SeqJitter::new(0)));
+    WaOutbox::new(Arc::new(queue), clock.clone())
+}
+
+/// CR-149: a `fail` error mid-batch is logged and the poll goes on; the good rows before and after
+/// it are returned in claim order, and the faulting row stays `CLAIMED` with its attempts.
+#[tokio::test]
+async fn bridge_seams_outbox_fail_error_mid_batch_returns_collected() {
+    let clock = clock();
+    let (store, _) = source(&clock);
+    let first = insert(&store, "wa_reply", r#"{"chat_jid":"g1","text":"one"}"#).await;
+    let bad = insert(&store, "wa_reply", r#"{"text":"no jid"}"#).await;
+    let last = insert(&store, "wa_reply", r#"{"chat_jid":"g2","text":"two"}"#).await;
+    let src = fault_source(&clock, &store, bad);
+
+    let page = src
+        .outbox(None, 0)
+        .await
+        .expect("the good rows are returned");
+    let ids: Vec<OutboxId> = page.items.iter().map(|i| i.id).collect();
+    assert_eq!(ids, [first, last], "{page:?}");
+    let rows = store.snapshot().unwrap();
+    let row = rows.iter().find(|r| r.id == bad).unwrap();
+    assert_eq!(row.state, RowState::Claimed, "{row:?}");
+    assert_eq!(row.attempts, 0, "{row:?}");
+}
+
+/// CR-149: a batch with no good row whose `fail` errors is that error, not an empty page.
+#[tokio::test]
+async fn bridge_seams_outbox_fail_error_only_bad_row_is_err() {
+    let clock = clock();
+    let (store, _) = source(&clock);
+    let bad = insert(&store, "wa_reply", r#"["g1"]"#).await;
+    let src = fault_source(&clock, &store, bad);
+
+    let err = src.outbox(None, 0).await.unwrap_err();
+    assert_eq!(err.code, ErrorCode::Internal, "{err:?}");
 }
 
 #[tokio::test]
