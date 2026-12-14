@@ -1,0 +1,30 @@
+run: red
+date: 2026-12-14T06:22:49Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+rust: rustc 1.100.0 (0ef1bc386 2026-11-09)
+checkout: 7c0c98cd (factory/387-cr-147-d-627), base origin/main 81fa4aad
+test db url: set (not shown), TOOLAAH_REQUIRE_PG=1
+
+## red: the new tests on origin/main's outbox.rs (reminder: no payload contract)
+$ git checkout origin/main -- crates/toolaah-core-bin/src/workers/outbox.rs
+$ grep -n 'no payload contract' crates/toolaah-core-bin/src/workers/outbox.rs
+216:/// no payload contract on this base (evidence/U2.02/defects.md), so they fail and back off.
+239:                    format!("outbox kind {other}: no payload contract on this base"),
+
+$ cargo test --locked -p toolaah-core-bin --test outbox_reminder
+exit: 101
+error[E0599]: no associated function or constant named `with_db` found for struct `PortDelivery` in the current scope
+   --> crates/toolaah-core-bin/tests/outbox_reminder.rs:97:23
+   --> /home/dipen/toolaah-wt/387-cr-147-d-627/crates/toolaah-core-bin/src/workers/outbox.rs:223:5
+error[E0599]: no associated function or constant named `with_db` found for struct `PortDelivery` in the current scope
+   --> crates/toolaah-core-bin/tests/outbox_reminder.rs:296:27
+   --> /home/dipen/toolaah-wt/387-cr-147-d-627/crates/toolaah-core-bin/src/workers/outbox.rs:223:5
+error[E0599]: no associated function or constant named `with_db` found for struct `PortDelivery` in the current scope
+   --> crates/toolaah-core-bin/tests/outbox_reminder.rs:302:27
+   --> /home/dipen/toolaah-wt/387-cr-147-d-627/crates/toolaah-core-bin/src/workers/outbox.rs:223:5
+error[E0599]: no associated function or constant named `with_db` found for struct `PortDelivery` in the current scope
+   --> crates/toolaah-core-bin/tests/outbox_reminder.rs:451:27
+   --> /home/dipen/toolaah-wt/387-cr-147-d-627/crates/toolaah-core-bin/src/workers/outbox.rs:223:5
+error: could not compile `toolaah-core-bin` (test "outbox_reminder") due to 4 previous errors
+
+result: RED (expected)
