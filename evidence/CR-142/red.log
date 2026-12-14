@@ -1,0 +1,77 @@
+# CR-142 red: tests/wire_read_mount.rs against the no-op stub wire/read_metrics.rs (sets nothing)
+date: 2026-12-14T01:53:08Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64
+checkout: 571602bf + uncommitted stub and test, base origin/main 571602bf
+live db: TOOLAAH_TEST_DB_URL=postgres://*** (compose.test.yml Postgres)
+
+$ cargo nextest run -p toolaah-core-bin --test wire_read_mount --run-ignored all --no-fail-fast
+    Finished `test` profile [unoptimized] target(s) in 3m 10s
+────────────
+ Nextest run ID 6e141500-026b-49f2-9fc2-0357fa7163e1 with nextest profile: default
+    Starting 4 tests across 1 binary
+        PASS [   0.016s] (1/4) toolaah-core-bin::wire_read_mount no_pg_leaves_read_and_metrics_unset
+        FAIL [   0.017s] (2/4) toolaah-core-bin::wire_read_mount pg_sets_read_and_metrics_with_no_io
+  stdout ───
+
+    running 1 test
+    test pg_sets_read_and_metrics_with_no_io ... FAILED
+
+    failures:
+
+    failures:
+        pg_sets_read_and_metrics_with_no_io
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'pg_sets_read_and_metrics_with_no_io' (890792) panicked at crates/toolaah-core-bin/tests/wire_read_mount.rs:74:5:
+    Read: ReadViews over PgReadStore
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.183s] (3/4) toolaah-core-bin::wire_read_mount metrics_rss_writes_a_row
+  stdout ───
+
+    running 1 test
+    test metrics_rss_writes_a_row ... FAILED
+
+    failures:
+
+    failures:
+        metrics_rss_writes_a_row
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.16s
+
+  stderr ───
+    toolaah-core-bin: SettleService unset: no valid fr60_bullion_jid / fr60_delivery_jid setting
+
+    thread 'metrics_rss_writes_a_row' (890795) panicked at crates/toolaah-core-bin/tests/common/mod.rs:204:19:
+    start failed: exit 4: the api router needs the Read and Settings port slots
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.184s] (4/4) toolaah-core-bin::wire_read_mount read_routes_answer_from_db
+  stdout ───
+
+    running 1 test
+    test read_routes_answer_from_db ... FAILED
+
+    failures:
+
+    failures:
+        read_routes_answer_from_db
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.17s
+
+  stderr ───
+    toolaah-core-bin: SettleService unset: no valid fr60_bullion_jid / fr60_delivery_jid setting
+
+    thread 'read_routes_answer_from_db' (890793) panicked at crates/toolaah-core-bin/tests/common/mod.rs:204:19:
+    start failed: exit 4: the api router needs the Read and Settings port slots
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+────────────
+     Summary [   0.186s] 4 tests run: 1 passed, 3 failed, 0 skipped
+        FAIL [   0.017s] (2/4) toolaah-core-bin::wire_read_mount pg_sets_read_and_metrics_with_no_io
+        FAIL [   0.183s] (3/4) toolaah-core-bin::wire_read_mount metrics_rss_writes_a_row
+        FAIL [   0.184s] (4/4) toolaah-core-bin::wire_read_mount read_routes_answer_from_db
+error: test run failed
