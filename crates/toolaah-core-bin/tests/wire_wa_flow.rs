@@ -472,6 +472,43 @@ async fn wire_wa_flow_booking_writes_trade_react_event_and_done() {
     h.close().await;
 }
 
+/// CR-159: a 1 and a 3 peti booking store their peti count in `trade.qty_packages` and
+/// `peti × 30 kg` in `qty`; the `trade.create` after-image carries the same count.
+#[tokio::test]
+async fn wire_wa_flow_booking_stores_peti_count() {
+    let _g = DB.lock().await;
+    let Some(h) = Harness::new("cr159_pkgs", false).await else {
+        return;
+    };
+    let mut c = h.conn().await;
+    for (msg, text, pkgs, qty) in [
+        ("m-cr159-one", BOOKING, 1, 300_000),
+        ("m-cr159-three", "3 peti -400 Usha Jwels", 3, 900_000),
+    ] {
+        assert_eq!(h.inbound(msg, text).await, 200, "{text}");
+        let rows: Vec<(i64, Option<i64>, i64)> =
+            sqlx::query_as("SELECT id, qty_packages, qty FROM trade WHERE src_msg_id = $1")
+                .bind(msg)
+                .fetch_all(&mut c)
+                .await
+                .unwrap();
+        assert_eq!(rows.len(), 1, "{text}: exactly one trade: {rows:?}");
+        let (id, stored, stored_qty) = rows[0];
+        assert_eq!((stored, stored_qty), (Some(pkgs), qty), "{text}");
+        let after: String = sqlx::query_scalar(
+            "SELECT after->>'qty_packages' FROM event \
+             WHERE action = 'trade.create' AND object_id = $1::bigint::text",
+        )
+        .bind(id)
+        .fetch_one(&mut c)
+        .await
+        .unwrap();
+        assert_eq!(after, pkgs.to_string(), "{text}: after-image");
+    }
+    drop(c);
+    h.close().await;
+}
+
 /// AC5: the ledger `append` fails after the trade INSERT and the outbox row: nothing of the deal
 /// is committed, and `InboundFlow` closes the claim with 500 and one group note.
 #[tokio::test]

@@ -13,6 +13,7 @@
 //! # Mapping (v1)
 //! - commodity: the one `active` row with `package_qty` set (silver);
 //! - `qty`: `peti × package_qty` at 1e-4 of that commodity's `base_unit`;
+//! - `qty_packages`: the peti count (stored in `trade.qty_packages`, CR-159);
 //! - counterparty: the one `party_alias` row whose `alias_norm` is `normalize_alias(party_raw)`;
 //! - `side` from the Intent, `trade_type` `NORMAL` (the creator's `resolve` sets INCOMPLETE);
 //! - `pricing_type`: `OUTRIGHT` with `gst_incl_price`, else `FIXED_MCX` with `mcx`, else
@@ -36,8 +37,7 @@
 //! final claim DONE re-touches the row locked in step 1.
 //!
 //! # v1 limits
-//! Only `peti` bookings with a known alias. The peti count is not stored: `TradeCreate` has no
-//! package-count field and `create_in_tx` writes `qty_packages` NULL (evidence/CR-158/defects.md).
+//! Only `peti` bookings with a known alias; the peti count is stored as `qty_packages` (CR-159).
 //! `fix`, `cancel`, the FR-5 party ask, FR-7 party-less trades, `delivery_hint` and non-peti
 //! quantities are follow-ups.
 // The port `Error` is >= 256 bytes by design (04-lld/00-error-codes §1); allowed here as in state.rs.
@@ -236,6 +236,7 @@ impl Booking {
             commodity,
             qty,
         );
+        body.qty_packages = Some(self.peti);
         body.premium_paise = self.premium;
         body.mcx_paise = self.mcx;
         body.gst_incl_price_paise = self.gst_incl_price;
@@ -527,6 +528,7 @@ mod tests {
             CommodityId::new(7),
             qty,
         );
+        want.qty_packages = Some(1);
         want.premium_paise = Some(Money::from_paise(-40_000));
         want.mcx_paise = Some(Money::from_paise(15_198_200));
         assert_eq!(body, want);
