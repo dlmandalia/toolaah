@@ -25,6 +25,10 @@ pub struct RunSnapshot {
     /// `Some` when the M11 bar cap left free bars out of `input.bars` (CR-106, ADR-031 §4): the
     /// commit logs the hit and an infeasible solve is the "narrow by lot" error.
     pub bar_cap: Option<CapHit>,
+    /// Earliest `promised_date` of the party's open sell trades due after the run date, set only
+    /// when there is no candidate trade: the commit refuses the run as not yet due (CR-161,
+    /// FR-124).
+    pub not_due_until: Option<IstDate>,
 }
 
 /// Per-bar data the solver does not carry (sql/0003 `bar`, `commodity`).

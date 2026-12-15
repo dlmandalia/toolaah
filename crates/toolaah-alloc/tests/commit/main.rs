@@ -5,6 +5,7 @@
 
 mod bar_cap;
 mod errors;
+mod fr124;
 mod fr85;
 mod package_qty_stamp_hook;
 mod port_mock;

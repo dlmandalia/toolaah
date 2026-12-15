@@ -16,7 +16,7 @@ use crate::commit::{
 };
 
 /// Sell trades of `$1` that pass G13 on the run date `$2`; HOLD has no `promised_date` and fails
-/// `<=`.
+/// `<=`. A sale due later is not a candidate; when none is, `NOT_DUE_UNTIL` looks for one.
 const CANDIDATES: &str = "SELECT t.id, t.side, p.legal_entity_id, \
      to_char(t.trade_day, 'YYYY-MM-DD'), t.serial, t.qty, t.price_state, t.version, t.commodity_id \
      FROM trade t \
@@ -25,6 +25,14 @@ const CANDIDATES: &str = "SELECT t.id, t.side, p.legal_entity_id, \
      WHERE t.counterparty_id = $1 AND t.side = 'sell' AND NOT t.void AND v.pending > 0 \
      AND v.status IN ('OPEN', 'PART_DELIVERED') AND t.promised_date <= $2::date \
      ORDER BY t.id";
+
+/// FR-124 (CR-161): earliest `promised_date` of `$1`'s open sell trades due after the run date
+/// `$2`, read only when `CANDIDATES` is empty; HOLD has no `promised_date` and fails `>`.
+const NOT_DUE_UNTIL: &str = "SELECT to_char(min(t.promised_date), 'YYYY-MM-DD') \
+     FROM trade t \
+     JOIN trade_delivery_v v ON v.trade_id = t.id \
+     WHERE t.counterparty_id = $1 AND t.side = 'sell' AND NOT t.void AND v.pending > 0 \
+     AND v.status IN ('OPEN', 'PART_DELIVERED') AND t.promised_date > $2::date";
 
 /// Live allocations of the candidate trades `$1`, with their bar and its commodity's package.
 const PINS: &str = "SELECT a.bar_id, a.trade_id, a.pinned, b.weight, b.commodity_id, c.package_qty \
@@ -82,7 +90,16 @@ impl PgCommitStore {
             .await
             .map_err(map)?;
         let Some(&(.., commodity)) = candidates.first() else {
-            return Ok(RunSnapshot::default());
+            let next: Option<String> = sqlx::query_scalar(NOT_DUE_UNTIL)
+                .bind(run.party.get())
+                .bind(date_text(run.date))
+                .fetch_one(&self.pool)
+                .await
+                .map_err(map)?;
+            return Ok(RunSnapshot {
+                not_due_until: next.as_deref().map(parse_date).transpose()?,
+                ..RunSnapshot::default()
+            });
         };
         if candidates.iter().any(|c| c.8 != commodity) {
             return Err(Error::new(

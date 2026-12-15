@@ -13,6 +13,11 @@
 //! new allocation rows, post one M13 excess entry per row, append one M02 ledger event and commit.
 //! Any error drops the txn without commit, so an `Err` writes nothing.
 //!
+//! FR-124 (CR-161): a run with no due candidate trade whose party has an open sale due after the
+//! run date ([`RunSnapshot::not_due_until`]) is `VALIDATION` on `date`, `sale is not due until
+//! YYYY-MM-DD (FR-124)`, right after the snapshot and before the solve and BEGIN. A party with no open sale at
+//! all still gets an empty plan.
+//!
 //! Before BEGIN, `package_qty_stamp_hook.rs` also stamps each new row's
 //! [`NewAllocation::package_qty`] from [`BarMeta::commodity_package_qty`], the commodity row as
 //! the snapshot read it (CR-036). A later commodity change does not touch a committed stamp.
@@ -31,8 +36,9 @@
 //!
 //! # Excess
 //! Per ADR-004, each new allocation posts `qty_delta = bar weight - package size` on the
-//! legal-entity + commodity ledger, a zero delta included. Units come from the data, so gold and
-//! silver take the same path (ADR-007).
+//! legal-entity + commodity ledger. A zero delta (bar weight equal to the package) is no excess and
+//! is not posted (CR-161); the row is still saved and listed in the event. Units come from the
+//! data, so gold and silver take the same path (ADR-007).
 //!
 //! # Elsewhere
 //! Re-allot (`reallot`, U1.24), Path B (`path_b`, U1.25) and the joint `impl AllocService` that
