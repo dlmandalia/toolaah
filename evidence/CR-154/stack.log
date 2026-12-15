@@ -1,0 +1,208 @@
+run: stack
+date: 2026-12-14T23:21:05Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+checkout: d27f917f (factory/395-cr-154-d-634), base origin/main d27f917f
+docker: 29.1.3
+
+## secrets (names only)
+$ bash tests/stack-secrets.sh
+created tests/.secrets/pg_app_password
+created tests/.secrets/pg_mon_password
+created tests/.secrets/pg_repl_password
+created tests/.secrets/pg_super_password
+
+## build the test images from this checkout
+$ bash deploy/images/test/build.sh
+== build toolaah-core:test
+== build toolaah-wa-bridge:test
+== build toolaah-ai-adapter:test
+== build toolaah-gowa-stub:test
+build exit: 0
+
+## criterion 5: up --wait
+$ docker compose -p toolaah-cr154 -f compose.test.yml --profile full up -d --wait
+ Network toolaah-cr154_default  Creating
+ Network toolaah-cr154_default  Created
+ Volume toolaah-cr154_pgdata_t  Creating
+ Volume toolaah-cr154_pgdata_t  Created
+ Volume toolaah-cr154_bridge_token_t  Creating
+ Volume toolaah-cr154_bridge_token_t  Created
+ Volume toolaah-cr154_waqueue_t  Creating
+ Volume toolaah-cr154_waqueue_t  Created
+ Volume toolaah-cr154_pgdata_t_standby  Creating
+ Volume toolaah-cr154_pgdata_t_standby  Created
+ Container toolaah-cr154-toolaah-bridge-token-1  Creating
+ Container toolaah-cr154-toolaah-gowa-stub-1  Creating
+ Container toolaah-cr154-toolaah-postgres-1  Creating
+ Container toolaah-cr154-toolaah-ai-adapter-1  Creating
+time="2026-12-15T00:07:23Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+time="2026-12-15T00:07:23Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+time="2026-12-15T00:07:23Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+time="2026-12-15T00:07:23Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+ Container toolaah-cr154-toolaah-ai-adapter-1  Created
+ Container toolaah-cr154-toolaah-gowa-stub-1  Created
+ Container toolaah-cr154-toolaah-postgres-1  Created
+ Container toolaah-cr154-toolaah-postgres-standby-1  Creating
+time="2026-12-15T00:07:23Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+ Container toolaah-cr154-toolaah-db-seed-1  Creating
+time="2026-12-15T00:07:23Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+ Container toolaah-cr154-toolaah-bridge-token-1  Created
+ Container toolaah-cr154-toolaah-db-seed-1  Created
+ Container toolaah-cr154-toolaah-postgres-standby-1  Created
+ Container toolaah-cr154-toolaah-core-1  Creating
+time="2026-12-15T00:07:23Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+time="2026-12-15T00:07:23Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+ Container toolaah-cr154-toolaah-core-1  Created
+ Container toolaah-cr154-toolaah-wa-bridge-1  Creating
+ Container toolaah-cr154-toolaah-wa-bridge-1  Created
+ Container toolaah-cr154-toolaah-ai-adapter-1  Starting
+ Container toolaah-cr154-toolaah-gowa-stub-1  Starting
+ Container toolaah-cr154-toolaah-bridge-token-1  Starting
+ Container toolaah-cr154-toolaah-postgres-1  Starting
+ Container toolaah-cr154-toolaah-bridge-token-1  Started
+ Container toolaah-cr154-toolaah-gowa-stub-1  Started
+ Container toolaah-cr154-toolaah-ai-adapter-1  Started
+ Container toolaah-cr154-toolaah-postgres-1  Started
+ Container toolaah-cr154-toolaah-postgres-1  Waiting
+ Container toolaah-cr154-toolaah-postgres-1  Waiting
+ Container toolaah-cr154-toolaah-postgres-1  Healthy
+ Container toolaah-cr154-toolaah-postgres-1  Healthy
+ Container toolaah-cr154-toolaah-db-seed-1  Starting
+ Container toolaah-cr154-toolaah-postgres-standby-1  Starting
+ Container toolaah-cr154-toolaah-db-seed-1  Started
+ Container toolaah-cr154-toolaah-postgres-standby-1  Started
+ Container toolaah-cr154-toolaah-postgres-1  Waiting
+ Container toolaah-cr154-toolaah-postgres-standby-1  Waiting
+ Container toolaah-cr154-toolaah-db-seed-1  Waiting
+ Container toolaah-cr154-toolaah-bridge-token-1  Waiting
+ Container toolaah-cr154-toolaah-bridge-token-1  Exited
+ Container toolaah-cr154-toolaah-postgres-1  Healthy
+ Container toolaah-cr154-toolaah-db-seed-1  Exited
+ Container toolaah-cr154-toolaah-postgres-standby-1  Healthy
+ Container toolaah-cr154-toolaah-core-1  Starting
+ Container toolaah-cr154-toolaah-core-1  Started
+ Container toolaah-cr154-toolaah-core-1  Waiting
+ Container toolaah-cr154-toolaah-bridge-token-1  Waiting
+ Container toolaah-cr154-toolaah-bridge-token-1  Exited
+ Container toolaah-cr154-toolaah-core-1  Healthy
+ Container toolaah-cr154-toolaah-wa-bridge-1  Starting
+ Container toolaah-cr154-toolaah-wa-bridge-1  Started
+ Container toolaah-cr154-toolaah-db-seed-1  Waiting
+ Container toolaah-cr154-toolaah-bridge-token-1  Waiting
+ Container toolaah-cr154-toolaah-wa-bridge-1  Waiting
+ Container toolaah-cr154-toolaah-postgres-standby-1  Waiting
+ Container toolaah-cr154-toolaah-core-1  Waiting
+ Container toolaah-cr154-toolaah-ai-adapter-1  Waiting
+ Container toolaah-cr154-toolaah-postgres-1  Waiting
+ Container toolaah-cr154-toolaah-gowa-stub-1  Waiting
+ Container toolaah-cr154-toolaah-db-seed-1  Exited
+ Container toolaah-cr154-toolaah-postgres-standby-1  Healthy
+ Container toolaah-cr154-toolaah-ai-adapter-1  Healthy
+ Container toolaah-cr154-toolaah-bridge-token-1  Exited
+ Container toolaah-cr154-toolaah-core-1  Healthy
+ Container toolaah-cr154-toolaah-gowa-stub-1  Healthy
+ Container toolaah-cr154-toolaah-postgres-1  Healthy
+ Container toolaah-cr154-toolaah-wa-bridge-1  Healthy
+up --wait exit: 0
+PASS up --wait exits 0
+$ docker compose -p toolaah-cr154 -f compose.test.yml --profile full ps -a
+SERVICE                    STATUS
+toolaah-ai-adapter         Up 28 seconds (healthy)
+toolaah-bridge-token       Exited (0) 28 seconds ago
+toolaah-core               Up 11 seconds (healthy)
+toolaah-db-seed            Exited (0) 14 seconds ago
+toolaah-gowa-stub          Up 28 seconds (healthy)
+toolaah-postgres           Up 28 seconds (healthy)
+toolaah-postgres-standby   Up 22 seconds (healthy)
+toolaah-wa-bridge          Up 6 seconds (healthy)
+$ docker compose -p toolaah-cr154 -f compose.test.yml --profile full logs --no-color --no-log-prefix toolaah-bridge-token
+bridge-token: created
+PASS toolaah-bridge-token logs only created/kept
+
+## criterion 6: stub POST /test/webhook with a mapper-shaped group message
+$ curl -s -X POST http://127.0.0.1:18083/test/webhook -H 'content-type: application/json' -d '{"payload":{"event":"message","chat_id":"120363000000000000@g.us","sender_id":"919800000001@s.whatsapp.net","timestamp":"2026-12-14T10:00:00Z","message":{"id":"CR154A1","text":"hi"}}}'
+{"bridge_status":200,"t0":"2026-12-15T00:07:52.631Z"}
+PASS bridge_status 200
+
+## criterion 7: queue.log marks for CR154A1 and no 401 inbound_failed
+$ docker compose -p toolaah-cr154 -f compose.test.yml --profile full exec -T toolaah-wa-bridge cat /var/lib/toolaah/waqueue/queue.log
+{"k":"Q","msg_id":"CR154A1","t0":1797293266335,"msg":{"msg_id":"CR154A1","chat_jid":"120363000000000000@g.us","sender":"919800000001@s.whatsapp.net","ts":"2026-12-14T10:00:00Z","edited":false,"text":"hi"}}
+{"k":"T1","msg_id":"CR154A1","t1":1797293266335}
+{"k":"S","msg_id":"CR154A1","state":"HELD"}
+PASS CR154A1 QUEUED
+PASS a later CR154A1 mark after the QUEUED line
+$ docker compose -p toolaah-cr154 -f compose.test.yml --profile full logs --no-color toolaah-wa-bridge
+toolaah-wa-bridge test listener on 0.0.0.0:8080
+{"event":"outbox_poll_failed","code":"BUSY","num":3004,"retry_in_ms":1000}
+{"event":"inbound_held","msg_id":"CR154A1"}
+PASS no inbound_failed 401 for CR154A1
+
+## criterion 8: core /v1/wa/outbox from inside the bridge, without and with the bearer
+$ docker compose -p toolaah-cr154 -f compose.test.yml --profile full exec -T toolaah-wa-bridge node -e '<probe: prints the two status codes only>'
+no bearer: 401
+with bearer: 503
+PASS no bearer -> 401
+PASS with bearer -> not 401
+
+## criterion 9: bridge clock and health routes on 127.0.0.1:18082
+$ curl -s -o /dev/null -w '%{http_code}' -X POST http://127.0.0.1:18082/v1/test/clock -d '{"advance_ms":0}'
+204
+PASS clock 204
+$ curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:18082/healthz
+200
+PASS healthz 200
+
+## criterion 10: the token is in no evidence file
+$ grep -rF "$(docker compose -p toolaah-cr154 -f compose.test.yml --profile full exec -T toolaah-wa-bridge cat /run/bridge-token/core_bridge_token)" evidence/CR-154/
+grep exit: 1 (1 = no match)
+PASS token not in evidence
+
+## down
+$ docker compose -p toolaah-cr154 -f compose.test.yml --profile full down -v
+ Container toolaah-cr154-toolaah-gowa-stub-1  Stopping
+ Container toolaah-cr154-toolaah-wa-bridge-1  Stopping
+ Container toolaah-cr154-toolaah-ai-adapter-1  Stopping
+ Container toolaah-cr154-toolaah-wa-bridge-1  Stopped
+ Container toolaah-cr154-toolaah-wa-bridge-1  Removing
+ Container toolaah-cr154-toolaah-wa-bridge-1  Removed
+ Container toolaah-cr154-toolaah-core-1  Stopping
+ Container toolaah-cr154-toolaah-gowa-stub-1  Stopped
+ Container toolaah-cr154-toolaah-gowa-stub-1  Removing
+ Container toolaah-cr154-toolaah-gowa-stub-1  Removed
+ Container toolaah-cr154-toolaah-ai-adapter-1  Stopped
+ Container toolaah-cr154-toolaah-ai-adapter-1  Removing
+ Container toolaah-cr154-toolaah-ai-adapter-1  Removed
+ Container toolaah-cr154-toolaah-core-1  Stopped
+ Container toolaah-cr154-toolaah-core-1  Removing
+ Container toolaah-cr154-toolaah-core-1  Removed
+ Container toolaah-cr154-toolaah-bridge-token-1  Stopping
+ Container toolaah-cr154-toolaah-postgres-standby-1  Stopping
+ Container toolaah-cr154-toolaah-db-seed-1  Stopping
+ Container toolaah-cr154-toolaah-bridge-token-1  Stopped
+ Container toolaah-cr154-toolaah-bridge-token-1  Removing
+ Container toolaah-cr154-toolaah-db-seed-1  Stopped
+ Container toolaah-cr154-toolaah-db-seed-1  Removing
+ Container toolaah-cr154-toolaah-db-seed-1  Removed
+ Container toolaah-cr154-toolaah-bridge-token-1  Removed
+ Container toolaah-cr154-toolaah-postgres-standby-1  Stopped
+ Container toolaah-cr154-toolaah-postgres-standby-1  Removing
+ Container toolaah-cr154-toolaah-postgres-standby-1  Removed
+ Container toolaah-cr154-toolaah-postgres-1  Stopping
+ Container toolaah-cr154-toolaah-postgres-1  Stopped
+ Container toolaah-cr154-toolaah-postgres-1  Removing
+ Container toolaah-cr154-toolaah-postgres-1  Removed
+ Volume toolaah-cr154_pgdata_t_standby  Removing
+ Volume toolaah-cr154_pgdata_t  Removing
+ Volume toolaah-cr154_waqueue_t  Removing
+ Network toolaah-cr154_default  Removing
+ Volume toolaah-cr154_bridge_token_t  Removing
+ Volume toolaah-cr154_pgdata_t_standby  Removed
+ Volume toolaah-cr154_bridge_token_t  Removed
+ Volume toolaah-cr154_waqueue_t  Removed
+ Volume toolaah-cr154_pgdata_t  Removed
+ Network toolaah-cr154_default  Removed
+down exit: 0
+$ docker compose -p toolaah-cr154 ps -a (expect empty)
+NAME      IMAGE     COMMAND   SERVICE   CREATED   STATUS    PORTS
+
+result: PASS
