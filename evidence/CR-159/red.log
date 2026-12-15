@@ -1,0 +1,87 @@
+# CR-159 red (AC8), two cases, each a stub diff on the committed branch (not committed), live DB on
+#   (TOOLAAH_REQUIRE_PG=1, TOOLAAH_TEST_DB_URL=postgres://postgres@127.0.0.1:55432/toolaah_test, PGPASSWORD=<pg_super_password>).
+date: 2026-12-15T15:41:15Z
+checkout: 6faa14cc (factory/399-cr-159-d-639)
+
+## Case 1: the qty_packages bind reverted to the literal NULL (mapping line kept)
+$ git diff -- crates/toolaah-trade/src/create/in_tx.rs
+diff --git a/crates/toolaah-trade/src/create/in_tx.rs b/crates/toolaah-trade/src/create/in_tx.rs
+index c6fb1c72..42417dac 100644
+--- a/crates/toolaah-trade/src/create/in_tx.rs
++++ b/crates/toolaah-trade/src/create/in_tx.rs
+@@ -58,7 +58,7 @@ const INSERT_SQL: &str = "INSERT INTO trade (side, trade_type, pricing_type, cou
+      spot_usd_oz_e4, spot_prem_usd_oz_e4, fx_usd_inr_e4, duty_inr_per_unit_paise, tax_profile, \
+      promised_date, price_state, serial, ref, source, src_msg_id, trade_day, dup_key, dup_ord, \
+      version) \
+-     VALUES ($1, $2, $3, $4, $5, $6, CASE WHEN $7 THEN $8 END, CASE WHEN $9 THEN $10 END, \
++     VALUES ($1, $2, $3, $4, $5, $6, NULL, CASE WHEN $9 THEN $10 END, \
+      CASE WHEN $11 THEN $12 END, CASE WHEN $13 THEN $14 END, CASE WHEN $15 THEN $16 END, \
+      CASE WHEN $17 THEN $18 END, CASE WHEN $19 THEN $20 END, CASE WHEN $21 THEN $22 END, \
+      jsonb_build_object('tds_rate_bp', $23::int), \
+
+$ cargo test --locked -p toolaah-trade --features postgres --test pg in_tx::
+test in_tx::pg_create_in_tx_qty_packages_some_is_stored ... FAILED
+test in_tx::pg_create_in_tx_commit_writes_trade_event_probe ... ok
+test in_tx::pg_create_in_tx_qty_packages_none_is_null ... ok
+test in_tx::pg_create_in_tx_duplicate_is_duplicate_held_and_tx_usable ... ok
+test in_tx::pg_create_in_tx_rollback_by_drop_leaves_nothing ... ok
+test in_tx::pg_create_in_tx_same_row_as_rest ... ok
+thread 'in_tx::pg_create_in_tx_qty_packages_some_is_stored' (1225803) panicked at crates/toolaah-trade/tests/pg/in_tx.rs:284:5:
+  left: None
+ right: Some(2)
+test result: FAILED. 5 passed; 1 failed; 0 ignored; 0 measured; 22 filtered out; finished in 1.61s
+exit: 101
+
+$ cargo test --locked -p toolaah-core-bin --features postgres --test wire_wa_flow
+test wire_wa_flow_booking_writes_trade_react_event_and_done ... ok
+test wire_wa_flow_duplicate_writes_nothing ... ok
+test wire_wa_flow_booking_stores_peti_count ... FAILED
+test wire_wa_flow_forced_failure_commits_nothing ... ok
+test wire_wa_flow_outbox_reminder_and_ack ... ok
+test wire_wa_flow_unknown_party_fix_and_cancel_write_nothing ... ok
+thread 'wire_wa_flow_booking_stores_peti_count' (1226401) panicked at crates/toolaah-core-bin/tests/wire_wa_flow.rs:497:9:
+  left: (None, 300000)
+ right: (Some(1), 300000)
+test result: FAILED. 5 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.98s
+exit: 101
+
+## Case 2: the body.qty_packages = Some(self.peti) mapping line removed (bind kept)
+$ git diff -- crates/toolaah-core-bin/src/wire/apply_deal.rs
+diff --git a/crates/toolaah-core-bin/src/wire/apply_deal.rs b/crates/toolaah-core-bin/src/wire/apply_deal.rs
+index 4fbf5c2c..41f7136f 100644
+--- a/crates/toolaah-core-bin/src/wire/apply_deal.rs
++++ b/crates/toolaah-core-bin/src/wire/apply_deal.rs
+@@ -236,7 +236,6 @@ impl Booking {
+             commodity,
+             qty,
+         );
+-        body.qty_packages = Some(self.peti);
+         body.premium_paise = self.premium;
+         body.mcx_paise = self.mcx;
+         body.gst_incl_price_paise = self.gst_incl_price;
+
+$ cargo test --locked -p toolaah-core-bin --features postgres --test wire_wa_flow
+test wire_wa_flow_booking_stores_peti_count ... FAILED
+test wire_wa_flow_booking_writes_trade_react_event_and_done ... ok
+test wire_wa_flow_forced_failure_commits_nothing ... ok
+test wire_wa_flow_duplicate_writes_nothing ... ok
+test wire_wa_flow_outbox_reminder_and_ack ... ok
+test wire_wa_flow_unknown_party_fix_and_cancel_write_nothing ... ok
+thread 'wire_wa_flow_booking_stores_peti_count' (1227341) panicked at crates/toolaah-core-bin/tests/wire_wa_flow.rs:497:9:
+  left: (None, 300000)
+ right: (Some(1), 300000)
+test result: FAILED. 5 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.96s
+exit: 101
+
+$ cargo test --locked -p toolaah-core-bin --lib apply_deal
+test wire::apply_deal::tests::apply_deal_peti_qty_checked ... ok
+test wire::apply_deal::tests::apply_deal_pricing_type_selection ... ok
+test wire::apply_deal::tests::apply_deal_alias_count_two_is_validation_no_insert ... ok
+test wire::apply_deal::tests::apply_deal_pure_refusals_run_no_statement ... ok
+test wire::apply_deal::tests::apply_deal_statement_order ... ok
+test wire::apply_deal::tests::apply_deal_trade_create_mapping ... FAILED
+thread 'wire::apply_deal::tests::apply_deal_trade_create_mapping' (1228109) panicked at /home/dipen/toolaah-wt/399-cr-159-d-639/crates/toolaah-core-bin/src/wire/apply_deal.rs:533:9:
+  left: TradeCreate { side: Sell, pricing_type: FixedMcx, trade_type: "NORMAL", counterparty_id: PartyId(25), commodity_id: CommodityId(7), qty: UnitQty { value: Qty(300000), unit_code: "kg" }, qty_packages: None, premium_paise: Some(Money(-40000)), mcx_paise: Some(Money(15198200)), gst_incl_price_paise: None, duty_inr_per_unit_paise: None, spot_usd_oz_e4: None, spot_prem_usd_oz_e4: None, fx_usd_inr_e4: None, promised_date: None }
+ right: TradeCreate { side: Sell, pricing_type: FixedMcx, trade_type: "NORMAL", counterparty_id: PartyId(25), commodity_id: CommodityId(7), qty: UnitQty { value: Qty(300000), unit_code: "kg" }, qty_packages: Some(1), premium_paise: Some(Money(-40000)), mcx_paise: Some(Money(15198200)), gst_incl_price_paise: None, duty_inr_per_unit_paise: None, spot_usd_oz_e4: None, spot_prem_usd_oz_e4: None, fx_usd_inr_e4: None, promised_date: None }
+test result: FAILED. 5 passed; 1 failed; 0 ignored; 0 measured; 21 filtered out; finished in 0.00s
+exit: 101

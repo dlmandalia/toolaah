@@ -578,6 +578,8 @@ pub struct TradeCreate {
     pub commodity_id: CommodityId,
     /// `qty` (core-v1.yaml `TradeCreate`).
     pub qty: UnitQty,
+    /// Peti count (sql/0003 `trade.qty_packages`); the WA path sets it, REST stores NULL.
+    pub qty_packages: Option<u32>,
     /// `premium_paise` (core-v1.yaml `TradeCreate`).
     pub premium_paise: Option<Money>,
     /// `mcx_paise` (core-v1.yaml `TradeCreate`).
@@ -613,6 +615,7 @@ impl TradeCreate {
             counterparty_id,
             commodity_id,
             qty,
+            qty_packages: None,
             premium_paise: None,
             mcx_paise: None,
             gst_incl_price_paise: None,
