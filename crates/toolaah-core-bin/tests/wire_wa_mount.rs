@@ -1,7 +1,8 @@
 //! CR-143 (D-623) `wire/wa_flow.rs`: `Notify` (CR-135 `Notifier`), `WaParse` (CR-134 `WaParser`
 //! over the FR-60 group jids in `Settings`), the WA `Idem` on `msg_claim` and `AiAdapter`, the
 //! `AiClient` posting to `{ai_adapter.url}/v1/extract` (04-lld/02-w2-wiring §2; paths/extract.yaml).
-//! `WaFlow` stays unset (evidence/CR-143/defects.md). The AI cases mirror the ignored
+//! CR-158 (D-638): with a `PgDb` `WaFlow` is set too (`InboundFlow` over `wire/apply_deal.rs`), with
+//! no I/O at wire time; without one it stays unset, as `Idem` does. The AI cases mirror the ignored
 //! `tests/wire_wa.rs` ones against an in-test stand-in, with the deadline on a `FakeClock`.
 // The port `Error` is >= 256 bytes by design (04-lld/00-error-codes §1); allowed here as in state.rs.
 #![allow(clippy::result_large_err)]
@@ -74,14 +75,15 @@ fn ai_client(url: &str, clock: Arc<FakeClock>) -> Arc<dyn AiAdapter> {
 }
 
 /// 10.1: no `PgDb`, no adapter URL: `Notify` and `WaParse` are set; `WaFlow`, `AiAdapter`, `Idem`
-/// and `Outbox` are not; no I/O (`MockDb` without expectations).
+/// and `Outbox` are not (`WaFlow` needs the `PgDb`-backed `Idem`); no I/O (`MockDb` without
+/// expectations).
 #[test]
 fn wa_flow_wire_sets_notify_and_wa_parse_only() {
     let state = wired(&deps(clock(), group_settings()), None);
     let p = &state.ports;
     assert!(p.notify.is_some(), "Notify is the Notifier");
     assert!(p.wa_parse.is_some(), "WaParse is the settings parser");
-    assert!(p.wa_flow.is_none(), "WaFlow: no ApplyDeal impl (defect a)");
+    assert!(p.wa_flow.is_none(), "WaFlow: no PgDb, no Idem");
     assert!(p.ai_adapter.is_none(), "AiAdapter: no URL handed over");
     assert!(p.idem.is_none(), "Idem: never over MemStore without a PgDb");
     assert!(p.outbox.is_none(), "Outbox is wire/wa.rs's slot");
@@ -155,8 +157,8 @@ fn wa_flow_wa_parse_uses_settings_group_jids() {
     }
 }
 
-/// 10.4: with a lazy `PgDb` (unreachable URL) `Idem` is the `msg_claim` store and no reads
-/// connection is opened.
+/// 10.4: with a lazy `PgDb` (unreachable URL) `Idem` is the `msg_claim` store, `WaFlow` is the
+/// `InboundFlow` (CR-158) and no reads connection is opened.
 #[cfg(feature = "postgres")]
 #[tokio::test]
 async fn wa_flow_sets_idem_with_pg_no_io() {
@@ -175,6 +177,10 @@ async fn wa_flow_sets_idem_with_pg_no_io() {
     assert!(
         state.ports.idem.is_some(),
         "Idem: IdemService over PgMsgClaimStore"
+    );
+    assert!(
+        state.ports.wa_flow.is_some(),
+        "WaFlow: InboundFlow over the apply_deal.rs ApplyDeal"
     );
     assert_eq!(pg.reads().size(), 0, "no reads connection at wire time");
 }
