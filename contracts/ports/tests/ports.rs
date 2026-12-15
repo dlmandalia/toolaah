@@ -339,4 +339,34 @@ mod ports {
             ]
         );
     }
+
+    /// CR-157: a `Tx` that defines only `commit` gets `INTERNAL` from the `fetch_text` default body.
+    #[test]
+    fn cr_157_fetch_text_default_is_internal() {
+        use std::task::{Context, Poll, Waker};
+
+        struct CommitOnly;
+
+        #[async_trait::async_trait]
+        impl Tx for CommitOnly {
+            async fn commit(self: Box<Self>) -> Result<(), Error> {
+                Ok(())
+            }
+        }
+
+        let mut tx = CommitOnly;
+        let mut fut = std::pin::pin!(tx.fetch_text("SELECT 'abc'::text", &[]));
+        let mut cx = Context::from_waker(Waker::noop());
+        let out = loop {
+            if let Poll::Ready(out) = fut.as_mut().poll(&mut cx) {
+                break out;
+            }
+        };
+        let err = out.expect_err("default fetch_text must fail");
+        assert_eq!(err.code, ErrorCode::Internal);
+        assert_eq!(
+            err.detail,
+            "Tx::fetch_text is implemented only by the database adapter"
+        );
+    }
 }
