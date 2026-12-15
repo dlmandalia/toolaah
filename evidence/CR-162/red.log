@@ -1,0 +1,61 @@
+$ git rev-parse --short HEAD  # base store.rs, new tests only
+d7858448
+$ TOOLAAH_TEST_DB_URL=postgres://*** cargo test -p toolaah-notes --features postgres --test store -- ask_insert injection
+    Finished `test` profile [unoptimized] target(s) in 3.46s
+     Running tests/store.rs (/home/dipen/.cargo-target/869/debug/build/toolaah-notes/06339ffeb76e9ec1/out/store-06339ffeb76e9ec1)
+
+running 6 tests
+test ask_insert_queues_the_question_with_the_sqoff_mcx ... FAILED
+test ask_insert_queues_the_question_without_a_sqoff_mcx ... FAILED
+test ask_insert_for_a_missing_trade_is_internal_and_writes_nothing ... FAILED
+test ask_insert_rolled_back_leaves_no_ask_and_no_question ... FAILED
+test injection_text_round_trips_verbatim ... FAILED
+test ask_insert_then_ask_get_round_trips ... ok
+
+failures:
+
+---- ask_insert_queues_the_question_with_the_sqoff_mcx stdout ----
+
+thread 'ask_insert_queues_the_question_with_the_sqoff_mcx' (1961976) panicked at crates/toolaah-notes/tests/store.rs:1104:5:
+assertion `left == right` failed
+  left: []
+ right: [(true, "Q-001 Cut on REF-42: 35 kg, sq-off MCX 152000. Reply to this message with the buyback premium.")]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- ask_insert_queues_the_question_without_a_sqoff_mcx stdout ----
+
+thread 'ask_insert_queues_the_question_without_a_sqoff_mcx' (1961977) panicked at crates/toolaah-notes/tests/store.rs:1131:5:
+assertion `left == right` failed
+  left: []
+ right: [(true, "Q-002 Cut on REF-42: 1.25 kg. Reply to this message with the buyback premium.")]
+
+---- ask_insert_for_a_missing_trade_is_internal_and_writes_nothing stdout ----
+
+thread 'ask_insert_for_a_missing_trade_is_internal_and_writes_nothing' (1961975) panicked at crates/toolaah-notes/tests/store.rs:1191:10:
+called `Result::unwrap_err()` on an `Ok` value: AskId(1)
+
+---- ask_insert_rolled_back_leaves_no_ask_and_no_question stdout ----
+
+thread 'ask_insert_rolled_back_leaves_no_ask_and_no_question' (1961978) panicked at crates/toolaah-notes/tests/store.rs:1157:5:
+assertion `left == right` failed
+  left: Some(0)
+ right: Some(1)
+
+---- injection_text_round_trips_verbatim stdout ----
+
+thread 'injection_text_round_trips_verbatim' (1962042) panicked at crates/toolaah-notes/tests/store.rs:1660:5:
+assertion `left == right` failed
+  left: 0
+ right: 1
+
+
+failures:
+    ask_insert_for_a_missing_trade_is_internal_and_writes_nothing
+    ask_insert_queues_the_question_with_the_sqoff_mcx
+    ask_insert_queues_the_question_without_a_sqoff_mcx
+    ask_insert_rolled_back_leaves_no_ask_and_no_question
+    injection_text_round_trips_verbatim
+
+test result: FAILED. 1 passed; 5 failed; 0 ignored; 0 measured; 26 filtered out; finished in 0.55s
+
+error: test failed, to rerun pass `-p toolaah-notes --test store`

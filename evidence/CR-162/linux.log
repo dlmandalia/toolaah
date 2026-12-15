@@ -1,0 +1,48 @@
+run: linux
+date: 2026-12-15T19:04:09Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+rust: rustc 1.100.0 (0ef1bc386 2026-11-09)
+checkout: 8751f34a (factory/402-cr-162-d-642), base origin/main d7858448
+
+$ TOOLAAH_REQUIRE_PG=1 TOOLAAH_TEST_DB_URL=postgres://*** cargo test --locked -p toolaah-notes --features postgres --test store -- --nocapture
+    Blocking waiting for file lock on build directory
+    Finished `test` profile [unoptimized] target(s) in 5m 38s
+     Running tests/store.rs (/home/dipen/.cargo-target/869/debug/build/toolaah-notes/06339ffeb76e9ec1/out/store-06339ffeb76e9ec1)
+
+running 32 tests
+test a_duplicate_settle_dup_key_is_2009 ... ok
+test ask_insert_for_a_missing_trade_is_internal_and_writes_nothing ... ok
+test an_unpriced_trade_is_validation_not_zero ... ok
+test ask_insert_queues_the_question_with_the_sqoff_mcx ... ok
+test ask_insert_queues_the_question_without_a_sqoff_mcx ... ok
+test ask_insert_rolled_back_leaves_no_ask_and_no_question ... ok
+test ask_series_lock_creates_then_reuses_the_q_row ... ok
+test ask_insert_then_ask_get_round_trips ... ok
+test claim_done_stores_the_settlement_and_counts_rows ... ok
+test ask_state_answer_and_expire ... ok
+test head_lock_on_genesis_is_seq_0_and_zero_hash ... ok
+test claim_lock_reads_attempt_and_state ... ok
+test invoice_issuer_is_none_without_an_invoice_table ... ok
+test head_write_inserts_events_moves_head_and_queues_the_post ... ok
+test max_rev_and_burn_count_rows ... ok
+test injection_text_round_trips_verbatim ... ok
+test note_insert_binds_null_for_none_and_note_get_reads_it_back ... ok
+test note_list_filters_by_kind_issuer_and_fy ... ok
+test note_supersede_returns_1_then_0 ... ok
+test note_lock_holds_the_row_and_reads_its_number ... ok
+test number_insert_duplicate_is_2007_and_the_txn_still_commits ... ok
+test series_advance_moves_next_no_and_conflict_is_2007 ... ok
+test notes_issue_edit_cancel_on_pg_note_store ... ok
+test round_off_read_equals_the_issue_round_off ... ok
+test series_lock_seeds_on_create_and_never_reseeds ... ok
+test settlement_insert_get_list_round_trip ... ok
+test trade_cutter_passes_store_and_cut_errors_through ... ok
+test trade_cutter_returns_the_qty_left ... ok
+test settle_chain_matches_ledger_event_hash_v1 ... ok
+test settle_confirm_in_on_pg_stores ... ok
+test stored_returns_the_settlement_and_its_issued_note ... ok
+test trade_get_and_trade_lock_read_the_trade ... ok
+
+test result: ok. 32 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.84s
+exit: 0
+SKIP pg lines: 0
