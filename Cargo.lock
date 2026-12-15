@@ -4290,6 +4290,7 @@ dependencies = [
  "sqlx",
  "tokio",
  "toolaah-db",
+ "toolaah-ledger",
  "toolaah-ports",
  "toolaah-types",
 ]

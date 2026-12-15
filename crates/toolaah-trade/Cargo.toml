@@ -15,6 +15,9 @@ bumpalo = { workspace = true }
 toolaah-ports = { workspace = true, features = ["mock"] }
 # CR-122: the `PgCutStore` tests run in a real `PgDb` txn.
 toolaah-db = { workspace = true }
+# CR-157: the in-tx create tests append and verify through the real `PgLedger`; a path dep because
+# the root Cargo.toml is not owned.
+toolaah-ledger = { path = "../toolaah-ledger", features = ["postgres"] }
 mockall = { workspace = true }
 tokio = { workspace = true }
 

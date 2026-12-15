@@ -353,6 +353,39 @@ mod db {
         .unwrap();
         scratch.drop_table().await;
     }
+
+    /// CR-157: `PgTx::fetch_text` reads column 0 as text; NULL or a wrong type is `INTERNAL` and
+    /// marks the txn failed.
+    #[tokio::test]
+    async fn cr_157_fetch_text() {
+        let Some(env) = env() else { return };
+        let db = PgDb::new(config(&env), TestClock::shared()).unwrap();
+
+        let mut tx = db.begin_with(db.default_opts()).await.unwrap();
+        assert_eq!(
+            tx.fetch_text("SELECT 'abc'::text", &[]).await.unwrap(),
+            Some("abc".to_owned())
+        );
+        assert_eq!(
+            tx.fetch_text("SELECT 'abc'::text WHERE false", &[])
+                .await
+                .unwrap(),
+            None
+        );
+        assert_eq!(
+            code(tx.fetch_text("SELECT NULL::text", &[]).await),
+            ErrorCode::Internal
+        );
+        drop(tx);
+
+        let mut tx = db.begin_with(db.default_opts()).await.unwrap();
+        assert_eq!(
+            code(tx.fetch_text("SELECT 1::int", &[]).await),
+            ErrorCode::Internal
+        );
+        assert_eq!(code(tx.execute("SELECT 1", &[]).await), ErrorCode::Internal);
+        assert!(Box::new(tx).commit().await.is_err());
+    }
 }
 
 /// CR-092: only `TOOLAAH_REQUIRE_PG=1` turns require mode on.

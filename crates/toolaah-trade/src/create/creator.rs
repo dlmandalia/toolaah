@@ -46,7 +46,7 @@ impl<S: CreateStore> TradeCreator<S> {
 }
 
 /// First failing rule in order qty, trade_type, pricing_type, source.
-fn check(ctx: &WriteCtx, body: &TradeCreate) -> Result<(), Error> {
+pub(super) fn check(ctx: &WriteCtx, body: &TradeCreate) -> Result<(), Error> {
     if body.qty.value.e4() <= 0 {
         return Err(validation("qty", "gt_zero"));
     }
@@ -66,7 +66,7 @@ fn check(ctx: &WriteCtx, body: &TradeCreate) -> Result<(), Error> {
     }
 }
 
-fn validation(path: &'static str, rule: &'static str) -> Error {
+pub(super) fn validation(path: &'static str, rule: &'static str) -> Error {
     let mut err = Error::new(ErrorCode::Validation, "trade create is invalid");
     err.fields.push(FieldErr::new(path, rule));
     err

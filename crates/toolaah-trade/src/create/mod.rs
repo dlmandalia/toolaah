@@ -7,6 +7,8 @@
 //!
 //! Storage goes through the `CreateStore` seam: one `insert` is one transaction including its
 //! commit, and every validation `Err` comes before it, so a rejected create writes nothing.
+//! `create_in_tx` (CR-157) runs the same create on a `Tx` the caller hands in, never commits, and
+//! returns the event for the caller to append after its `outbox` rows (the WA write txn).
 //!
 //! A trade is INCOMPLETE when the caller sends `trade_type` `INCOMPLETE` or a rate field its
 //! `pricing_type` needs is missing. It is then saved with `trade_type` `INCOMPLETE` and
@@ -28,10 +30,12 @@
 
 mod creator;
 mod delivery;
+mod in_tx;
 mod rules;
 mod store;
 
 pub use creator::TradeCreator;
 pub use delivery::{Delivery, DeliveryStatus, delivery};
+pub use in_tx::{TxCreated, create_in_tx};
 pub use rules::{resolve, trade_types};
 pub use store::{CreateStore, CreatedRow, NewTrade};

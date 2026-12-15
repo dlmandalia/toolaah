@@ -5,7 +5,7 @@ Nila. Seed `/workspace/bullion/walkthrough-booking.md`, `03-hld-wa-path.md`. Sou
 1. t0 GOWA -> M31 (allowlist, dedupe); t1 queue fsync. 2. `POST /v1/wa/inbound` (Idempotency-Key = msg_id, `X-Elapsed-Ms`, `X-Budget-Ms`); t2 core recv.
 3. M03 claim txn (no head lock; lease t0+62.85 s, attempt_id 1) -> **202** + 👀 by t2+300 ms.
 4. M23 parse (t3): peti 1, premium -40000 paise, alias USHA, side sell, silver. Stuck -> M29 with cloud window 8000-2150-(t3-t0) ~5.45 s (t4).
-5. Write txn: claim token -> trade (dup index) -> series -> head -> event -> outbox(reply, 👍) -> claim DONE -> COMMIT `on` (t5). Task cancelled at t0+57.85 s at the latest.
+5. Write txn: claim token -> trade (dup index) -> series -> outbox(reply, 👍) -> head + event (ledger_head) -> claim DONE -> COMMIT `on` (t5); order per `contracts/sql/lock_order.txt` (the authority). Task cancelled at t0+57.85 s at the latest.
 6. Notify -> long-poll (t6) -> M31 sends + 👍, acks with t0,t1,t7 (FR-110).
 Duplicates and failures: `00-claim-state.md`. Same party+qty+prem+day, new msg_id: `DUPLICATE_HELD`, ask, 0 writes (NFR-25).
 

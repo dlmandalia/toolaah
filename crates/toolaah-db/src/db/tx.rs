@@ -80,6 +80,25 @@ impl PgTx {
         }
     }
 
+    /// `Tx::fetch_text`: one query with bound parameters; returns column 0 of the first row as `text`.
+    async fn fetch_str(
+        &mut self,
+        sql: &'static str,
+        params: &[Param],
+    ) -> Result<Option<String>, Error> {
+        self.usable()?;
+        let r = bind(sqlx::query(sql), params)
+            .fetch_optional(&mut *self.tx)
+            .await;
+        match self.track(r)? {
+            Some(row) => row.try_get::<String, _>(0).map(Some).map_err(|e| {
+                self.failed = true;
+                map(e)
+            }),
+            None => Ok(None),
+        }
+    }
+
     fn usable(&self) -> Result<(), Error> {
         if self.failed {
             return Err(aborted());
@@ -183,5 +202,18 @@ impl Tx for PgTx {
         Self: 'async_trait,
     {
         Box::pin(self.fetch(sql, params))
+    }
+
+    fn fetch_text<'life0, 'life1, 'async_trait>(
+        &'life0 mut self,
+        sql: &'static str,
+        params: &'life1 [Param],
+    ) -> Pin<Box<dyn Future<Output = Result<Option<String>, Error>> + Send + 'async_trait>>
+    where
+        'life0: 'async_trait,
+        'life1: 'async_trait,
+        Self: 'async_trait,
+    {
+        Box::pin(self.fetch_str(sql, params))
     }
 }

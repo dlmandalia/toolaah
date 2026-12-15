@@ -64,6 +64,20 @@ pub trait Tx: Send {
             "Tx::fetch_i64 is implemented only by the database adapter",
         ))
     }
+
+    /// Runs one query; returns column 0 of the first row as `text`, or `None`.
+    /// Default is `INTERNAL`: only the database adapter implements this.
+    async fn fetch_text(
+        &mut self,
+        sql: &'static str,
+        params: &[Param],
+    ) -> Result<Option<String>, Error> {
+        let _ = (sql, params);
+        Err(Error::new(
+            ErrorCode::Internal,
+            "Tx::fetch_text is implemented only by the database adapter",
+        ))
+    }
 }
 
 /// M01 port: `Db::tx()`, quorum probe (03-hld-modules §2 M01).
