@@ -62,11 +62,17 @@ function errDetail(e: unknown): string {
 }
 
 /**
- * Maps a parsed GOWA webhook body to `wa_inbound`. The GOWA shape is assumed (no contract
- * in the repo); see evidence/U1.83/gowa-payload.md. Text is copied as data, never read.
+ * Maps a parsed GOWA webhook body to `wa_inbound`; see evidence/U1.83/gowa-payload.md.
+ * A body with a `payload` object is the real GOWA shape (docs/webhook-payload.md):
+ * `{event, payload: {id, chat_id, from, body?, replied_to_id?, timestamp?}, timestamp?}`.
+ * Its `ts` is `payload.timestamp`, else the top-level `timestamp`, else `receivedAtMs`
+ * (the handler's receipt time). Any other body is read as the legacy assumed U1.83 shape
+ * `{chat_id, sender_id, timestamp, message: {id, text?, media_ref?, replied_id?, is_edited?}}`.
+ * Text is copied as data, never read.
  */
-export function mapGowaPayload(body: unknown): Result<WaInbound> {
+export function mapGowaPayload(body: unknown, receivedAtMs: number): Result<WaInbound> {
   if (!isObject(body)) return fail({ kind: "invalid_payload", field: "(body)" });
+  if (isObject(body.payload)) return mapRealPayload(body, body.payload, receivedAtMs);
   const message = body.message;
   if (!isObject(message)) return fail({ kind: "invalid_payload", field: "message" });
 
@@ -104,6 +110,51 @@ export function mapGowaPayload(body: unknown): Result<WaInbound> {
   if (message.is_edited !== undefined) {
     if (typeof message.is_edited !== "boolean") return fail({ kind: "invalid_payload", field: "message.is_edited" });
     out.edited = message.is_edited;
+  }
+  return { ok: true, value: out };
+}
+
+function mapRealPayload(
+  body: Record<string, unknown>,
+  payload: Record<string, unknown>,
+  receivedAtMs: number,
+): Result<WaInbound> {
+  const required: Array<[unknown, string]> = [
+    [payload.id, "payload.id"],
+    [payload.chat_id, "payload.chat_id"],
+    [payload.from, "payload.from"],
+  ];
+  for (const [value, field] of required) {
+    if (typeof value !== "string" || value.length === 0) return fail({ kind: "invalid_payload", field });
+  }
+  let ts = new Date(receivedAtMs).toISOString();
+  const stamped: Array<[unknown, string]> = [
+    [payload.timestamp, "payload.timestamp"],
+    [body.timestamp, "timestamp"],
+  ];
+  for (const [value, field] of stamped) {
+    if (value === undefined) continue;
+    if (typeof value !== "string" || !RFC3339.test(value)) return fail({ kind: "invalid_payload", field });
+    ts = value;
+    break;
+  }
+
+  const out: WaInbound = {
+    msg_id: payload.id as string,
+    chat_jid: payload.chat_id as string,
+    sender: payload.from as string,
+    ts,
+    edited: false,
+  };
+  if (payload.body !== undefined) {
+    if (typeof payload.body !== "string") return fail({ kind: "invalid_payload", field: "payload.body" });
+    out.text = payload.body;
+  }
+  if (payload.replied_to_id !== undefined) {
+    if (typeof payload.replied_to_id !== "string") {
+      return fail({ kind: "invalid_payload", field: "payload.replied_to_id" });
+    }
+    if (payload.replied_to_id.length > 0) out.reply_to_msg_id = payload.replied_to_id;
   }
   return { ok: true, value: out };
 }
@@ -308,7 +359,7 @@ export function createWebhookHandler(opts: {
       } catch {
         return errorResponse({ kind: "invalid_json" });
       }
-      const mapped = mapGowaPayload(parsed);
+      const mapped = mapGowaPayload(parsed, t0);
       if (!mapped.ok) return errorResponse(mapped.error);
       const queued = await queue.enqueue(mapped.value, t0);
       if (!queued.ok) return errorResponse(queued.error);

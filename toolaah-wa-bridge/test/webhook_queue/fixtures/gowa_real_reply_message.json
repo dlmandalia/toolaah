@@ -1,0 +1,18 @@
+{
+  "event": "message",
+  "device_id": "my-device",
+  "device_jid": "628987654321@s.whatsapp.net",
+  "payload": {
+    "id": "3EB0C127D7BACC83D6A2",
+    "chat_id": "628987654321@s.whatsapp.net",
+    "from": "628123456789@s.whatsapp.net",
+    "sender_display_name": "Saved Contact",
+    "from_name": "John Doe",
+    "timestamp": "2023-10-15T10:35:00Z",
+    "is_from_me": false,
+    "body": "I'm doing great, thanks!",
+    "replied_to_id": "3EB0C127D7BACC83D6A1",
+    "quoted_body": "Hello, how are you?",
+    "replied_to_sender": "628987654321@s.whatsapp.net"
+  }
+}
