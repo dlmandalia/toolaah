@@ -1072,6 +1072,134 @@ async fn ask_insert_then_ask_get_round_trips() {
     db.drop_schema().await;
 }
 
+/// The `wa_reply` rows to the bullion group: `(reply_to is NULL, text)`, oldest first.
+async fn bullion_questions(db: &TestDb) -> Vec<(bool, String)> {
+    sqlx::query(
+        "SELECT payload->>'reply_to' IS NULL AS no_reply_to, payload->>'text' AS text \
+         FROM outbox WHERE kind = 'wa_reply' AND payload->>'chat_jid' = 'bullion@g.us' ORDER BY id",
+    )
+    .fetch_all(&db.pool)
+    .await
+    .unwrap()
+    .iter()
+    .map(|r| (r.get("no_reply_to"), r.get("text")))
+    .collect()
+}
+
+/// CR-162: `ask_insert` queues the question to the ask's group in the caller's txn.
+#[tokio::test]
+async fn ask_insert_queues_the_question_with_the_sqoff_mcx() {
+    let Some(db) = test_db("ask_question_mcx").await else {
+        return;
+    };
+    let b = seed_base(&db).await;
+    let trade = seed_trade(&db, &b, 42, kg(35), Some(15_300_000), Some(75_200)).await;
+    let store = PgSettleStore::new(db.pool.clone());
+    let mut tx = db.tx().await;
+    store
+        .ask_insert(&mut tx, "Q-001", &cut_ask(trade, b.party))
+        .await
+        .unwrap();
+    tx.commit().await.unwrap();
+    assert_eq!(
+        bullion_questions(&db).await,
+        vec![(
+            true,
+            "Q-001 Cut on REF-42: 35 kg, sq-off MCX 152000. Reply to this message with the \
+             buyback premium."
+                .to_owned()
+        )]
+    );
+    db.drop_schema().await;
+}
+
+/// CR-162: a re-ask without a sq-off MCX drops the MCX clause.
+#[tokio::test]
+async fn ask_insert_queues_the_question_without_a_sqoff_mcx() {
+    let Some(db) = test_db("ask_question_no_mcx").await else {
+        return;
+    };
+    let b = seed_base(&db).await;
+    let trade = seed_trade(&db, &b, 42, kg(35), Some(15_300_000), Some(75_200)).await;
+    let store = PgSettleStore::new(db.pool.clone());
+    let mut ask = cut_ask(trade, b.party);
+    ask.sqoff_mcx = None;
+    ask.qty = Qty::from_e4(12_500);
+    let mut tx = db.tx().await;
+    store.ask_insert(&mut tx, "Q-002", &ask).await.unwrap();
+    tx.commit().await.unwrap();
+    assert_eq!(
+        bullion_questions(&db).await,
+        vec![(
+            true,
+            "Q-002 Cut on REF-42: 1.25 kg. Reply to this message with the buyback premium."
+                .to_owned()
+        )]
+    );
+    db.drop_schema().await;
+}
+
+/// CR-162: the ask and its question share the caller's txn; no commit leaves neither.
+#[tokio::test]
+async fn ask_insert_rolled_back_leaves_no_ask_and_no_question() {
+    let Some(db) = test_db("ask_question_rollback").await else {
+        return;
+    };
+    let b = seed_base(&db).await;
+    let trade = seed_trade(&db, &b, 42, kg(35), Some(15_300_000), Some(75_200)).await;
+    let store = PgSettleStore::new(db.pool.clone());
+    let mut tx = db.tx().await;
+    store
+        .ask_insert(&mut tx, "Q-001", &cut_ask(trade, b.party))
+        .await
+        .unwrap();
+    // Inside the txn the question is written; dropping the txn without commit undoes it.
+    assert_eq!(
+        tx.fetch_i64(
+            "SELECT count(*) FROM outbox WHERE kind = 'wa_reply' \
+             AND payload->>'chat_jid' = 'bullion@g.us'",
+            &[],
+        )
+        .await
+        .unwrap(),
+        Some(1)
+    );
+    drop(tx);
+    assert_eq!(
+        db.count("SELECT count(*) FROM ask WHERE kind = 'settle_prem'")
+            .await,
+        0
+    );
+    assert_eq!(db.count("SELECT count(*) FROM outbox").await, 0);
+    db.drop_schema().await;
+}
+
+/// CR-162: a question that writes no row (no such trade) is INTERNAL and the txn keeps nothing.
+#[tokio::test]
+async fn ask_insert_for_a_missing_trade_is_internal_and_writes_nothing() {
+    let Some(db) = test_db("ask_question_no_trade").await else {
+        return;
+    };
+    let b = seed_base(&db).await;
+    let trade = seed_trade(&db, &b, 42, kg(35), Some(15_300_000), Some(75_200)).await;
+    let store = PgSettleStore::new(db.pool.clone());
+    let missing = cut_ask(TradeId::new(trade.get() + 999), b.party);
+    let mut tx = db.tx().await;
+    let err = store
+        .ask_insert(&mut tx, "Q-001", &missing)
+        .await
+        .unwrap_err();
+    assert_eq!(err.code, ErrorCode::Internal);
+    drop(tx);
+    assert_eq!(
+        db.count("SELECT count(*) FROM ask WHERE kind = 'settle_prem'")
+            .await,
+        0
+    );
+    assert_eq!(db.count("SELECT count(*) FROM outbox").await, 0);
+    db.drop_schema().await;
+}
+
 #[tokio::test]
 async fn trade_get_and_trade_lock_read_the_trade() {
     let Some(db) = test_db("trade_read").await else {
@@ -1528,6 +1656,13 @@ async fn injection_text_round_trips_verbatim() {
     let id = store.ask_insert(&mut tx, NASTY, &ask).await.unwrap();
     tx.commit().await.unwrap();
     assert_eq!(store.ask_get(id).await.unwrap(), Some(ask));
+    let questions = bullion_questions(&db).await;
+    assert_eq!(questions.len(), 1);
+    assert!(
+        questions[0]
+            .1
+            .starts_with(&format!("{NASTY} Cut on REF-42: "))
+    );
 
     let mut s = settlement(trade, id, NASTY.as_bytes(), Some(NASTY.to_owned()));
     s.id = insert_settlement(&db, &s).await;
