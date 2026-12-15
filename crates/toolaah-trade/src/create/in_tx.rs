@@ -2,8 +2,9 @@
 //!
 //! [`create_in_tx`] runs the same create as the REST path (`TradeCreator::create` over
 //! `PgCreateStore`): the same `check`, the same `rules::resolve`, and statements that store the
-//! same row. It never commits or rolls back the `Tx`, and it touches neither `outbox` nor
-//! `ledger_head`.
+//! same row. The one difference is `qty_packages` (CR-159): bound from `TradeCreate.qty_packages`
+//! here, always NULL on the REST path. It never commits or rolls back the `Tx`, and it touches
+//! neither `outbox` nor `ledger_head`.
 //!
 //! # Caller / callee split
 //! `create_in_tx` writes the trade and returns it with the ready-built `trade.create`
@@ -50,19 +51,20 @@ const BASE_UNIT_SQL: &str = "SELECT base_unit FROM commodity WHERE id = $1";
 const NEXT_SERIAL_SQL: &str = "SELECT (coalesce(max(serial), 0) + 1)::bigint FROM trade \
      WHERE commodity_id = $1 AND side = $2";
 
-/// The REST `INSERT_SQL` row with Bool-plus-value nullable binds; a held dup key inserts nothing.
+/// The REST `INSERT_SQL` row with Bool-plus-value nullable binds, plus `qty_packages` (CR-159;
+/// REST stores NULL); a held dup key inserts nothing.
 const INSERT_SQL: &str = "INSERT INTO trade (side, trade_type, pricing_type, counterparty_id, \
      commodity_id, qty, qty_packages, premium_paise, mcx_paise, gst_incl_price_paise, \
      spot_usd_oz_e4, spot_prem_usd_oz_e4, fx_usd_inr_e4, duty_inr_per_unit_paise, tax_profile, \
      promised_date, price_state, serial, ref, source, src_msg_id, trade_day, dup_key, dup_ord, \
      version) \
-     VALUES ($1, $2, $3, $4, $5, $6, NULL, CASE WHEN $7 THEN $8 END, CASE WHEN $9 THEN $10 END, \
+     VALUES ($1, $2, $3, $4, $5, $6, CASE WHEN $7 THEN $8 END, CASE WHEN $9 THEN $10 END, \
      CASE WHEN $11 THEN $12 END, CASE WHEN $13 THEN $14 END, CASE WHEN $15 THEN $16 END, \
-     CASE WHEN $17 THEN $18 END, CASE WHEN $19 THEN $20 END, \
-     jsonb_build_object('tds_rate_bp', $21::int), \
-     CASE WHEN $22 THEN make_date($23::int, $24::int, $25::int) END, $26, $27::int, \
-     'T-tmp-' || txid_current()::text, $28, CASE WHEN $29 THEN $30 END, \
-     make_date($31::int, $32::int, $33::int), decode($34, 'hex'), 0, 1) \
+     CASE WHEN $17 THEN $18 END, CASE WHEN $19 THEN $20 END, CASE WHEN $21 THEN $22 END, \
+     jsonb_build_object('tds_rate_bp', $23::int), \
+     CASE WHEN $24 THEN make_date($25::int, $26::int, $27::int) END, $28, $29::int, \
+     'T-tmp-' || txid_current()::text, $30, CASE WHEN $31 THEN $32 END, \
+     make_date($33::int, $34::int, $35::int), decode($36, 'hex'), 0, 1) \
      ON CONFLICT (dup_key, dup_ord) WHERE source = 'wa' AND NOT void DO NOTHING \
      RETURNING id";
 
@@ -148,6 +150,7 @@ pub async fn create_in_tx(
         Param::I64(body.qty.value.e4()),
     ];
     for (set, v) in [
+        opt(body.qty_packages.map(i64::from)),
         money(body.premium_paise),
         money(body.mcx_paise),
         money(body.gst_incl_price_paise),

@@ -260,3 +260,56 @@ async fn pg_create_in_tx_same_row_as_rest() {
     drop(pg);
     db.drop().await;
 }
+
+/// CR-159: committed `create_in_tx` with `qty_packages` `pkgs`; the stored column, the event
+/// `after` and `created.event.after` all carry `want` (the JSON value) and the after-image is the
+/// row image.
+async fn qty_packages_case(name: &str, pkgs: Option<u32>, want: &str) {
+    let Some((db, pg, ledger)) = setup(name).await else {
+        return;
+    };
+    let mut b = body(1);
+    b.qty_packages = pkgs;
+    let mut tx = pg.tx().await.unwrap();
+    let created = create(&mut tx, &ctx(Source::Wa), b).await;
+    let seq = ledger.append(&mut tx, created.event.clone()).await.unwrap();
+    tx.commit().await.unwrap();
+
+    let id = created.trade.id.get();
+    let stored: Option<i64> = sqlx::query_scalar("SELECT qty_packages FROM trade WHERE id = $1")
+        .bind(id)
+        .fetch_one(&db.pool)
+        .await
+        .unwrap();
+    assert_eq!(stored, pkgs.map(i64::from));
+    let after: String = sqlx::query_scalar("SELECT after::text FROM event WHERE seq = $1")
+        .bind(seq.get())
+        .fetch_one(&db.pool)
+        .await
+        .unwrap();
+    assert!(
+        after.contains(&format!("\"qty_packages\": {want}")),
+        "{after}"
+    );
+    let image: String = sqlx::query_scalar("SELECT to_jsonb(t)::text FROM trade t WHERE id = $1")
+        .bind(id)
+        .fetch_one(&db.pool)
+        .await
+        .unwrap();
+    assert_eq!(after, image);
+    assert_eq!(created.event.after.as_deref(), Some(image.as_str()));
+    drop(pg);
+    db.drop().await;
+}
+
+/// (e) CR-159: `qty_packages = Some(2)` stores 2, and the event after-image shows 2.
+#[tokio::test]
+async fn pg_create_in_tx_qty_packages_some_is_stored() {
+    qty_packages_case("in_tx_pkgs_some", Some(2), "2").await;
+}
+
+/// (f) CR-159: `qty_packages = None` stores NULL, and the event after-image shows null.
+#[tokio::test]
+async fn pg_create_in_tx_qty_packages_none_is_null() {
+    qty_packages_case("in_tx_pkgs_none", None, "null").await;
+}
