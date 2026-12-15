@@ -8,8 +8,8 @@ use toolaah_alloc::commit::{
 };
 use toolaah_alloc::pg::PgCommitStore;
 use toolaah_ports::{
-    AllotRun, Error, ErrorCode, IstDate, MockExcessLedger, MockLedger, MockTx, Plan, PlanLine,
-    PriceState, Side, SolveBar, SolveTrade, Source, Tx, WriteCtx,
+    AllotRun, Error, ErrorCode, IstDate, MockAllocEngine, MockExcessLedger, MockLedger, MockTx,
+    Plan, PlanLine, PriceState, Side, SolveBar, SolveTrade, Source, Tx, WriteCtx,
 };
 use toolaah_types::{
     BarId, CommodityId, EventSeq, ExcessEntryId, LegalEntityId, PartyId, TradeId, Version,
@@ -155,6 +155,114 @@ async fn pg_commit_snapshot_happy() {
             },
         ]
     );
+    assert_eq!(snap.not_due_until, None, "due candidates: no FR-124 date");
+    db.drop_schema().await;
+}
+
+/// Usha with only future sells (and a HOLD sale): the earlier future date of two.
+async fn seed_future_only(db: &TestDb, w: &World) {
+    let mut later = sell(w.usha, w.silver, 1, 300_000);
+    later.promised = Some("2026-12-20");
+    db.trade(later).await;
+    let mut sooner = sell(w.usha, w.silver, 2, 300_000);
+    sooner.promised = Some("2026-12-10");
+    db.trade(sooner).await;
+    let mut hold = sell(w.usha, w.silver, 3, 300_000);
+    hold.promised = None;
+    db.trade(hold).await;
+    db.bar(w.silver, w.silver_receipt, 1, "S1", 300_000).await;
+}
+
+#[tokio::test]
+async fn pg_commit_snapshot_future_only_sets_not_due_until() {
+    let Some(db) = test_db("commit_not_due").await else {
+        return;
+    };
+    let w = World::seed(&db).await;
+    seed_future_only(&db, &w).await;
+
+    let snap = PgCommitStore::new(db.pool.clone())
+        .snapshot(&run(w.usha))
+        .await
+        .unwrap();
+
+    assert!(snap.input.trades.is_empty());
+    assert_eq!(
+        snap.not_due_until,
+        Some(IstDate {
+            year: 2026,
+            month: 12,
+            day: 10,
+        })
+    );
+    db.drop_schema().await;
+}
+
+#[tokio::test]
+async fn pg_commit_snapshot_hold_only_is_default() {
+    let Some(db) = test_db("commit_hold_only").await else {
+        return;
+    };
+    let w = World::seed(&db).await;
+    let mut hold = sell(w.usha, w.silver, 1, 300_000);
+    hold.promised = None;
+    db.trade(hold).await;
+
+    let snap = PgCommitStore::new(db.pool.clone())
+        .snapshot(&run(w.usha))
+        .await
+        .unwrap();
+
+    assert_eq!(snap, RunSnapshot::default());
+    db.drop_schema().await;
+}
+
+#[tokio::test]
+async fn pg_commit_future_only_is_refused_with_zero_writes() {
+    let Some(db) = test_db("commit_not_due_run").await else {
+        return;
+    };
+    let w = World::seed(&db).await;
+    seed_future_only(&db, &w).await;
+    // `event` is not in the shared schema files; this test counts it, so it loads it here.
+    let sql = std::fs::read_to_string(
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../contracts/sql/0010_event_ledger.sql"),
+    )
+    .unwrap();
+    sqlx::raw_sql(sqlx::AssertSqlSafe(sql))
+        .execute(&db.pool)
+        .await
+        .unwrap();
+    let mut engine = MockAllocEngine::new();
+    engine.expect_solve().never();
+    let mut excess = MockExcessLedger::new();
+    excess.expect_post().never();
+    let mut ledger = MockLedger::new();
+    ledger.expect_append().never();
+
+    let got = Committer::new(
+        PgCommitStore::new(db.pool.clone()),
+        Arc::new(PoolDb(db.pool.clone())),
+        Arc::new(engine),
+        Arc::new(excess),
+        Arc::new(ledger),
+        clock(),
+    )
+    .commit(&WriteCtx::new(Source::Ui, "ui"), run(w.usha))
+    .await;
+
+    let e = got.unwrap_err();
+    assert_eq!(e.code, ErrorCode::Validation);
+    assert_eq!(e.detail, "sale is not due until 2026-12-10 (FR-124)");
+    assert_eq!(
+        e.fields.first().map(|f| f.path.as_ref()),
+        Some("date"),
+        "{e:?}"
+    );
+    assert_eq!(db.count("SELECT count(*) FROM allocation").await, 0);
+    assert_eq!(db.count("SELECT count(*) FROM excess_entry").await, 0);
+    assert_eq!(db.count("SELECT count(*) FROM event").await, 0);
     db.drop_schema().await;
 }
 

@@ -68,6 +68,11 @@ impl<S: CommitStore> Committer<S> {
             return Err(peti_error("peti must be at least 1", "min_1"));
         }
         let snapshot = self.store.snapshot(&run).await?;
+        if snapshot.input.trades.is_empty()
+            && let Some(due) = snapshot.not_due_until
+        {
+            return Err(not_due_error(due));
+        }
         if let Some(hit) = snapshot.bar_cap {
             self.cap_log.cap_hit(hit);
         }
@@ -86,8 +91,9 @@ impl<S: CommitStore> Committer<S> {
         }
         saved.sort_unstable_by_key(|s| s.alloc_id);
         for s in &saved {
-            let entry = excess_entry(&row_excess, s)?;
-            self.excess.post(&mut tx, entry).await?;
+            if let Some(entry) = excess_entry(&row_excess, s)? {
+                self.excess.post(&mut tx, entry).await?;
+            }
         }
         let event = commit_event(ctx, &run, &plan, &saved, self.clock.now_utc());
         self.ledger.append(&mut tx, event).await?;
@@ -164,20 +170,27 @@ fn is_pin(input: &SolveInput, line: &PlanLine) -> bool {
         .any(|p| p.bar_id == line.bar_id && p.trade_id == line.trade_id)
 }
 
-/// Excess per allocation = bar weight - package size (ADR-004).
-fn excess_entry(row_excess: &[RowExcess], saved: &SavedAllocation) -> Result<ExcessEntryIn, Error> {
+/// Excess per allocation = bar weight - package size (ADR-004); `None` for a zero delta, which is
+/// no excess and is not posted (CR-161).
+fn excess_entry(
+    row_excess: &[RowExcess],
+    saved: &SavedAllocation,
+) -> Result<Option<ExcessEntryIn>, Error> {
     let Some(r) = row_excess.iter().find(|r| r.bar_id == saved.bar_id) else {
         return Err(internal("store saved a bar it was not given"));
     };
     let Ok(qty_delta) = r.weight.checked_sub(r.package_qty) else {
         return Err(internal("excess qty overflow"));
     };
-    Ok(ExcessEntryIn::new(
+    if qty_delta.e4() == 0 {
+        return Ok(None);
+    }
+    Ok(Some(ExcessEntryIn::new(
         r.legal_entity_id,
         r.commodity_id,
         qty_delta,
         saved.alloc_id,
-    ))
+    )))
 }
 
 /// The one ledger event of a commit; `after` is hand-built JSON (spec R5.9).
@@ -243,6 +256,16 @@ fn solve_error(e: SolveErr, bar_cap: Option<CapHit>) -> Error {
 fn peti_error(detail: &'static str, rule: &'static str) -> Error {
     let mut e = Error::new(ErrorCode::Validation, detail);
     e.fields.push(FieldErr::new("peti", rule));
+    e
+}
+
+/// No due candidate but an open sale due after the run date (CR-161, FR-124).
+fn not_due_error(due: IstDate) -> Error {
+    let mut e = Error::new(
+        ErrorCode::Validation,
+        format!("sale is not due until {} (FR-124)", ymd(due)),
+    );
+    e.fields.push(FieldErr::new("date", "not_due"));
     e
 }
 

@@ -99,6 +99,7 @@ pub fn snapshot(
             })
             .collect(),
         bar_cap: None,
+        not_due_until: None,
     }
 }
 
