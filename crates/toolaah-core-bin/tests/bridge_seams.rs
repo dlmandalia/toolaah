@@ -4,7 +4,9 @@
 //! temp files, M21 `MemStore` and `FakeClock`; the CR-149 cases wrap `MemStore` in a test-local
 //! `OutboxStore` whose `fail` errors for one row; the kind-scoping case runs on the test database
 //! (prints `SKIP db` without one); the router cases call `app::router_with_bridge_token` on a
-//! Test-mode state with the api's `Read` / `Settings` mocks.
+//! Test-mode state with the api's `Read` / `Settings` mocks. CR-158 (D-638): the right-bearer
+//! router case runs on the test database, with `wire::wa` and `wire::wa_flow` on `Deps` carrying the
+//! `PgDb`, so `/v1/wa/*` is mounted and answers 200 (prints `SKIP db` without one).
 // The port `Error` is >= 256 bytes by design (04-lld/00-error-codes §1); allowed here as in state.rs.
 #![allow(clippy::result_large_err)]
 
@@ -478,11 +480,17 @@ async fn bridge_seams_pg_kinds_and_ack() {
 
 /// The served router over a Test-mode state with the api mocks and the token file `path`.
 fn served(path: &std::path::Path) -> Router {
-    let mut b = StateBuilder::new(
+    let b = StateBuilder::new(
         clock(),
         Arc::new(MockDb::new()),
         Arc::new(FakeMon::healthy()),
     );
+    serve(b, path)
+}
+
+/// `b` with the api's `Read` / `Settings` mocks, built in `Mode::Test` and served with the token
+/// file `path`.
+fn serve(mut b: StateBuilder, path: &std::path::Path) -> Router {
     b.set_read(Arc::new(MockRead::new()));
     b.set_settings(Arc::new(MockSettings::new()));
     b.mark_mock("Read");
@@ -509,21 +517,50 @@ async fn outbox_get(app: Router, bearer: &str) -> (u16, Option<u64>) {
     (status, body["code_num"].as_u64())
 }
 
+/// CR-158: on a `PgDb` the wired `WaFlow` and `wa_outbox` mount `/v1/wa/*`: the right bearer gets
+/// 200 on the outbox, a wrong one 401 / 1005.
+#[cfg(feature = "postgres")]
 #[tokio::test]
-async fn bridge_seams_router_token_file_bearer_then_3004() {
+async fn bridge_seams_router_token_file_bearer_then_200() {
+    use toolaah_core_bin::state::Deps;
+    use toolaah_core_bin::wire;
+    use toolaah_db::db::{DbConfig, PgDb};
+
+    let Some(db) = test_db("cr158_router", SQL).await else {
+        require_pg::skip("SKIP db: no test database");
+        return;
+    };
+    let clock = clock();
+    let pg = Arc::new(PgDb::new(DbConfig::new(scoped_url(&db.schema)), clock.clone()).unwrap());
+    let dp = deps_ports();
+    let deps = Deps {
+        db: pg.clone(),
+        clock: clock.clone(),
+        settings: dp.settings,
+        outbox: dp.outbox,
+        ledger: dp.ledger,
+        pg: Some(pg.clone()),
+        units: None,
+    };
+    let mut b = StateBuilder::new(clock, pg.clone(), Arc::new(FakeMon::healthy()));
+    b.set_pg(pg.clone());
+    wire::wa::wire(&mut b, &deps);
+    wire::wa_flow::wire(&mut b, &deps);
     let path = token_file("router", "s3cret\n");
-    let router = served(&path);
+    let router = serve(b, &path);
     std::fs::remove_file(&path).unwrap();
     assert_eq!(
         outbox_get(router.clone(), TOKEN).await,
-        (503, Some(3004)),
-        "right bearer: WaFlow unset"
+        (200, None),
+        "right bearer: WaFlow mounted"
     );
     assert_eq!(
         outbox_get(router, "s3creT").await,
         (401, Some(1005)),
         "wrong bearer"
     );
+    pg.outbox().close().await;
+    db.drop_schema().await;
 }
 
 #[tokio::test]

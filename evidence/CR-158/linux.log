@@ -1,0 +1,63 @@
+run: linux
+date: 2026-12-15T13:20:25Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+rust: rustc 1.100.0 (0ef1bc386 2026-11-09)
+checkout: 508b938a (factory/398-cr-158-d-638), base origin/main 33a3376d
+
+$ cargo test --locked -p toolaah-core-bin --features postgres --test wire_wa_flow   (TOOLAAH_REQUIRE_PG=1, TOOLAAH_TEST_DB_URL=postgres://postgres@127.0.0.1:55432/toolaah_test, PGPASSWORD=<pg_super_password>)
+exit: 0
+test wire_wa_flow_forced_failure_commits_nothing ... ok
+test wire_wa_flow_booking_writes_trade_react_event_and_done ... ok
+test wire_wa_flow_duplicate_writes_nothing ... ok
+test wire_wa_flow_outbox_reminder_and_ack ... ok
+test wire_wa_flow_unknown_party_fix_and_cancel_write_nothing ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.49s
+
+$ cargo test --locked -p toolaah-core-bin --features postgres --test wire_wa_mount   (TOOLAAH_REQUIRE_PG=1, TOOLAAH_TEST_DB_URL=postgres://postgres@127.0.0.1:55432/toolaah_test, PGPASSWORD=<pg_super_password>)
+exit: 0
+test wa_flow_ai_client_connect_error_not_retried ... ok
+test at_fr_13_a_wa_flow_ai_client_exhausted_and_busy ... ok
+test at_fr_13_a_wa_flow_ai_client_ok_passes_fields ... ok
+test wa_flow_ai_url_no_io_at_wire_time ... ok
+test wa_flow_ai_client_parallel_calls_own_connections ... ok
+test wa_flow_idem_claims_on_msg_claim_live ... ignored, ADR-041: needs TOOLAAH_TEST_DB_URL
+test wa_flow_notify_is_notifier ... ok
+test wa_flow_ai_client_reuses_connection ... ok
+test wa_flow_sets_idem_with_pg_no_io ... ok
+test wa_flow_wire_sets_notify_and_wa_parse_only ... ok
+test at_fr_13_a_wa_flow_ai_client_deadline ... ok
+test wa_flow_wa_parse_uses_settings_group_jids ... ok
+test result: ok. 11 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+$ cargo test --locked -p toolaah-core-bin --features postgres --test bridge_seams   (TOOLAAH_REQUIRE_PG=1, TOOLAAH_TEST_DB_URL=postgres://postgres@127.0.0.1:55432/toolaah_test, PGPASSWORD=<pg_super_password>)
+exit: 0
+test bridge_seams_ack_other_kind_not_found_row_unchanged ... ok
+test bridge_seams_outbox_bad_payload_failed ... ok
+test bridge_seams_outbox_fail_error_mid_batch_returns_collected ... ok
+test bridge_seams_ack_sets_done_repeat_ok_unknown_not_found ... ok
+test bridge_seams_outbox_fail_error_only_bad_row_is_err ... ok
+test bridge_seams_outbox_leased_row_not_handed_twice ... ok
+test bridge_seams_outbox_maps_react_and_file ... ok
+test bridge_seams_outbox_returns_due_reply ... ok
+test bridge_seams_outbox_row_during_wait_returned_next_step ... ok
+test bridge_seams_outbox_waits_on_clock_then_empty ... ok
+test bridge_seams_token_missing_or_empty_is_none ... ok
+test bridge_seams_token_right_is_true ... ok
+test bridge_seams_token_value_never_printed ... ok
+test bridge_seams_token_wrong_is_false ... ok
+test bridge_seams_router_no_token_file_is_401 ... ok
+test bridge_seams_router_token_file_bearer_then_200 ... ok
+test bridge_seams_pg_kinds_and_ack ... ok
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.36s
+
+$ cargo test --locked -p toolaah-core-bin --lib apply_deal   (TOOLAAH_TEST_DB_URL unset)
+exit: 0
+test wire::apply_deal::tests::apply_deal_pricing_type_selection ... ok
+test wire::apply_deal::tests::apply_deal_peti_qty_checked ... ok
+test wire::apply_deal::tests::apply_deal_alias_count_two_is_validation_no_insert ... ok
+test wire::apply_deal::tests::apply_deal_pure_refusals_run_no_statement ... ok
+test wire::apply_deal::tests::apply_deal_trade_create_mapping ... ok
+test wire::apply_deal::tests::apply_deal_statement_order ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 21 filtered out; finished in 0.00s
+
+result: PASS

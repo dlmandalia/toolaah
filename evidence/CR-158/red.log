@@ -1,0 +1,73 @@
+# CR-158 red (AC10): src/wire/wa_flow.rs with the set_wa_flow call commented out (not committed),
+#   so WaFlow stays unset. Live DB on (TOOLAAH_REQUIRE_PG=1, TOOLAAH_TEST_DB_URL=postgres://postgres@127.0.0.1:55432/toolaah_test, PGPASSWORD=<pg_super_password>).
+date: 2026-12-15T13:21:58Z
+checkout: 508b938a (factory/398-cr-158-d-638) + the stub diff below
+
+$ git diff -- crates/toolaah-core-bin/src/wire/wa_flow.rs
+diff --git a/crates/toolaah-core-bin/src/wire/wa_flow.rs b/crates/toolaah-core-bin/src/wire/wa_flow.rs
+index 0972d4e3..dc76c520 100644
+--- a/crates/toolaah-core-bin/src/wire/wa_flow.rs
++++ b/crates/toolaah-core-bin/src/wire/wa_flow.rs
+@@ -83,15 +83,15 @@ pub fn wire(b: &mut StateBuilder, deps: &Deps) {
+             deps.ledger.clone(),
+             deps.clock.clone(),
+         );
+-        b.set_wa_flow(Arc::new(InboundFlow::new(
+-            idem,
+-            Arc::new(SettingsWaParser::new(deps.settings.clone())),
+-            deps.db.clone(),
+-            deps.outbox.clone(),
+-            Arc::new(Notifier),
+-            deps.clock.clone(),
+-            Arc::new(apply),
+-        )));
++//        b.set_wa_flow(Arc::new(InboundFlow::new(
++//            idem,
++//            Arc::new(SettingsWaParser::new(deps.settings.clone())),
++//            deps.db.clone(),
++//            deps.outbox.clone(),
++//            Arc::new(Notifier),
++//            deps.clock.clone(),
++//            Arc::new(apply),
++//        )));
+     }
+     let client = b
+         .ai_adapter_url()
+
+$ cargo test --locked -p toolaah-core-bin --features postgres --test wire_wa_flow --no-fail-fast
+exit: 101
+test wire_wa_flow_booking_writes_trade_react_event_and_done ... FAILED
+test wire_wa_flow_forced_failure_commits_nothing ... FAILED
+test wire_wa_flow_outbox_reminder_and_ack ... FAILED
+test wire_wa_flow_duplicate_writes_nothing ... FAILED
+test wire_wa_flow_unknown_party_fix_and_cancel_write_nothing ... FAILED
+thread 'wire_wa_flow_booking_writes_trade_react_event_and_done' (747275) panicked at crates/toolaah-core-bin/tests/wire_wa_flow.rs:217:9:
+  left: 503
+ right: 202
+thread 'wire_wa_flow_forced_failure_commits_nothing' (747277) panicked at crates/toolaah-core-bin/tests/wire_wa_flow.rs:217:9:
+  left: 503
+ right: 202
+thread 'wire_wa_flow_outbox_reminder_and_ack' (747278) panicked at crates/toolaah-core-bin/tests/wire_wa_flow.rs:329:5:
+  left: (503, Null)
+ right: (200, Array [])
+thread 'wire_wa_flow_duplicate_writes_nothing' (747276) panicked at crates/toolaah-core-bin/tests/wire_wa_flow.rs:217:9:
+  left: 503
+ right: 202
+thread 'wire_wa_flow_unknown_party_fix_and_cancel_write_nothing' (747320) panicked at crates/toolaah-core-bin/tests/wire_wa_flow.rs:217:9:
+  left: 503
+ right: 202
+test result: FAILED. 0 passed; 5 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.89s
+
+$ cargo test --locked -p toolaah-core-bin --features postgres --test bridge_seams --no-fail-fast
+exit: 101
+test bridge_seams_router_token_file_bearer_then_200 ... FAILED
+thread 'bridge_seams_router_token_file_bearer_then_200' (747684) panicked at crates/toolaah-core-bin/tests/bridge_seams.rs:552:5:
+  left: (503, Some(3004))
+ right: (200, None)
+test result: FAILED. 16 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.39s
+
+$ cargo test --locked -p toolaah-core-bin --features postgres --test wire_wa_mount --no-fail-fast
+exit: 101
+test wa_flow_sets_idem_with_pg_no_io ... FAILED
+thread 'wa_flow_sets_idem_with_pg_no_io' (747893) panicked at crates/toolaah-core-bin/tests/wire_wa_mount.rs:181:5:
+test result: FAILED. 10 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.01s
