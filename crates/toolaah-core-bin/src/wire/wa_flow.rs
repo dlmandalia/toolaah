@@ -1,6 +1,6 @@
 //! ORDER: 52
 //! Wires the WA flow ports (CR-143, D-623; 04-lld/02-w2-wiring §2 unit row `wa`): `Notify`,
-//! `WaParse`, the WA `Idem` and `AiAdapter`. It runs after `wire/wa.rs` (50) and before
+//! `WaParse`, the WA `Idem`, `WaFlow` and `AiAdapter`. It runs after `wire/wa.rs` (50) and before
 //! `wire/read.rs` (60).
 //!
 //! - `Notify` is always the CR-135 [`Notifier`].
@@ -10,12 +10,15 @@
 //! - `Idem` with a `PgDb` is one `IdemService` over `PgMsgClaimStore` on `msg_claim` (CR-114), on
 //!   the reads pool, the same store `wire/wa.rs` sets (the CR-136 WA constructor is not on this
 //!   base). Without a `PgDb` the slot is left as it is.
+//! - `WaFlow` with a `PgDb` is the M24 `InboundFlow` (CR-158) on that same `IdemService`
+//!   instance, a [`SettingsWaParser`], `Deps.db`, `Deps.outbox`, the [`Notifier`], `Deps.clock` and
+//!   the `wire/apply_deal.rs` `PetiDeal` (`Deps.ledger`, same `Idem`), so `/v1/wa/*` is mounted.
+//!   Without a `PgDb` it stays unset, as `Idem` does.
 //! - `AiAdapter` is an [`AiClient`] on the URL set with `StateBuilder::set_ai_adapter_url`. With no
 //!   URL, or one [`AiClient::new`] refuses, the slot stays unset (exit 4 in prod). `app.rs` does
 //!   not set the URL yet.
 //!
-//! `WaFlow` stays unset: `InboundFlow::new` needs an `ApplyDeal` and no impl of it exists. The open
-//! gaps are listed in evidence/CR-143/defects.md. `wire` does no I/O: no DB call, connect or DNS.
+//! `wire` does no I/O: no DB call, connect or DNS.
 // The port `Error` is >= 256 bytes by design (04-lld/00-error-codes §1); allowed here as in state.rs.
 #![allow(clippy::result_large_err)]
 
@@ -39,16 +42,20 @@ use toolaah_clock::Clock;
 #[cfg(feature = "postgres")]
 use toolaah_idem::idem::{IdemService, PgMsgClaimStore};
 use toolaah_notify::notifier::Notifier;
+#[cfg(feature = "postgres")]
+use toolaah_ports::Idem;
 use toolaah_ports::{
     AiAdapter, AttemptOutcome, Error, ErrorCode, ExtractAttempt, ExtractRequest, ExtractResponse,
     ExtractStatus, Intent, ParseCtx, ParseErr, Settings, WaParse,
 };
+#[cfg(feature = "postgres")]
+use toolaah_wa_flow::inbound_flow::InboundFlow;
 use toolaah_wa_parse::groups::GroupConfig;
 use toolaah_wa_parse::wa_parser::WaParser;
-// Linked for the `WaFlow` follow-up (`InboundFlow` needs an `ApplyDeal`; module doc).
-use toolaah_wa_flow as _;
 
 use crate::state::{BoxFut, Deps, StateBuilder};
+#[cfg(feature = "postgres")]
+use crate::wire::apply_deal::PetiDeal;
 
 /// Settings key of the LKS Bullion group jid (FR-60).
 const BULLION_JID_KEY: &str = "fr60_bullion_jid";
@@ -59,17 +66,31 @@ const DEADLINE_SLACK: Duration = Duration::from_millis(200);
 /// The adapter path under the base URL (paths/extract.yaml).
 const EXTRACT_PATH: &str = "/v1/extract";
 
-/// Sets `Notify`, `WaParse`, the WA `Idem` (with a `PgDb`) and `AiAdapter` (with a usable URL);
-/// no I/O.
+/// Sets `Notify`, `WaParse`, the WA `Idem` and `WaFlow` (with a `PgDb`) and `AiAdapter` (with a
+/// usable URL); no I/O.
 pub fn wire(b: &mut StateBuilder, deps: &Deps) {
     b.set_notify(Arc::new(Notifier));
     b.set_wa_parse(Arc::new(SettingsWaParser::new(deps.settings.clone())));
     #[cfg(feature = "postgres")]
     if let Some(pg) = &deps.pg {
         let store = PgMsgClaimStore::new(pg.reads().clone(), deps.clock.clone());
-        b.set_idem(Arc::new(IdemService::new(
+        let idem: Arc<dyn Idem> = Arc::new(IdemService::new(deps.clock.clone(), Arc::new(store)));
+        b.set_idem(idem.clone());
+        let apply = PetiDeal::new(
+            deps.db.clone(),
+            idem.clone(),
+            deps.outbox.clone(),
+            deps.ledger.clone(),
             deps.clock.clone(),
-            Arc::new(store),
+        );
+        b.set_wa_flow(Arc::new(InboundFlow::new(
+            idem,
+            Arc::new(SettingsWaParser::new(deps.settings.clone())),
+            deps.db.clone(),
+            deps.outbox.clone(),
+            Arc::new(Notifier),
+            deps.clock.clone(),
+            Arc::new(apply),
         )));
     }
     let client = b
