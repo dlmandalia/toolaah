@@ -1,0 +1,63 @@
+host: Microsoft Windows NT 10.0.26300.0 (Windows PowerShell 5.1.26100.10248); run.sh (bash, the compose test db on WSL2 127.0.0.1:55432) runs in WSL2 launched from the Windows host (cmd.exe -> wsl.exe -d Ubuntu), which counts as the Windows host
+'\\wsl.localhost\Ubuntu\home\dipen\toolaah-wt\399-cr-159-d-639'
+CMD.EXE was started with the above path as the current directory.
+UNC paths are not supported.  Defaulting to Windows directory.
+run: windows
+date: 2026-12-15T15:42:41Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+rust: rustc 1.100.0 (0ef1bc386 2026-11-09)
+checkout: 6faa14cc (factory/399-cr-159-d-639), base origin/main b4609602
+
+$ cargo test --locked -p toolaah-trade --features postgres --test pg   (TOOLAAH_REQUIRE_PG=1, TOOLAAH_TEST_DB_URL=postgres://postgres@127.0.0.1:55432/toolaah_test, PGPASSWORD=<pg_super_password>)
+exit: 0
+test pg_create_concurrent_inserts_get_distinct_serials ... ok
+test cut::pg_cut_store_missing_trade_is_not_found ... ok
+test pg_create_unknown_counterparty_is_validation ... ok
+test pg_create_insert_assigns_serial_ref_tax_day_dup ... ok
+test pg_fix_cancel_read_lists_live_dependents ... ok
+test pg_create_dup_key_is_duplicate_held ... ok
+test cut::pg_cut_store_no_allocations_lowers_qty ... ok
+test cut::pg_cut_store_stale_version_is_version_stale ... ok
+test in_tx::pg_create_in_tx_qty_packages_some_is_stored ... ok
+test cut::pg_cut_store_below_delivered_is_released_locked ... ok
+test in_tx::pg_create_in_tx_rollback_by_drop_leaves_nothing ... ok
+test in_tx::pg_create_in_tx_qty_packages_none_is_null ... ok
+test cut::pg_cut_store_partial_reversal_newest_first ... ok
+test in_tx::pg_create_in_tx_commit_writes_trade_event_probe ... ok
+test in_tx::pg_create_in_tx_duplicate_is_duplicate_held_and_tx_usable ... ok
+test in_tx::pg_create_in_tx_same_row_as_rest ... ok
+test pg_get_returns_current_version_and_not_found ... ok
+test pg_service_edit_writes_one_field ... ok
+test pg_ledger_error_rolls_back_insert_and_set_qty ... ok
+test pg_service_edit_side_fix_stale_and_not_found ... ok
+test pg_injection_text_is_stored_as_plain_text ... ok
+test pg_service_create_fix_cancel_total_more ... ok
+test pg_total_more_insert_leaves_source_untouched ... ok
+test pg_total_more_read ... ok
+test pg_service_side_fix_new_serial_keeps_ref ... ok
+test pg_write_cancel_whole_stale_and_refused ... ok
+test pg_total_more_set_qty_and_stale ... ok
+test pg_write_fix_whole_stale_and_part ... ok
+test result: ok. 28 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.09s
+
+$ cargo test --locked -p toolaah-core-bin --features postgres --test wire_wa_flow   (TOOLAAH_REQUIRE_PG=1, TOOLAAH_TEST_DB_URL=postgres://postgres@127.0.0.1:55432/toolaah_test, PGPASSWORD=<pg_super_password>)
+exit: 0
+test wire_wa_flow_booking_stores_peti_count ... ok
+test wire_wa_flow_forced_failure_commits_nothing ... ok
+test wire_wa_flow_booking_writes_trade_react_event_and_done ... ok
+test wire_wa_flow_duplicate_writes_nothing ... ok
+test wire_wa_flow_outbox_reminder_and_ack ... ok
+test wire_wa_flow_unknown_party_fix_and_cancel_write_nothing ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 9.44s
+
+$ cargo test --locked -p toolaah-core-bin --lib apply_deal   (TOOLAAH_TEST_DB_URL unset)
+exit: 0
+test wire::apply_deal::tests::apply_deal_peti_qty_checked ... ok
+test wire::apply_deal::tests::apply_deal_alias_count_two_is_validation_no_insert ... ok
+test wire::apply_deal::tests::apply_deal_pricing_type_selection ... ok
+test wire::apply_deal::tests::apply_deal_pure_refusals_run_no_statement ... ok
+test wire::apply_deal::tests::apply_deal_statement_order ... ok
+test wire::apply_deal::tests::apply_deal_trade_create_mapping ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 21 filtered out; finished in 0.00s
+
+result: PASS
