@@ -131,6 +131,16 @@ const ASK_GET: &str =
 const ASK_INSERT: &str = "INSERT INTO ask (kind, q_no, chat_jid, payload, state) \
      VALUES ('settle_prem', $1, $2, $3::jsonb, 'OPEN') RETURNING id";
 
+/// The question for a new `settle_prem` ask, as the carry/settle `ASK_OUTBOX_SQL`: `$1` chat_jid,
+/// `$2` q_no, `$3` trade id, `$4` cut qty e4, `$5` has a sq-off MCX, `$6` sq-off MCX paise. Qty
+/// and MCX are trimmed with `numeric`, never a float. 0 rows when the trade is missing.
+const ASK_OUTBOX: &str = "INSERT INTO outbox (kind, payload) SELECT 'wa_reply', \
+     jsonb_build_object('chat_jid', $1::text, 'reply_to', NULL, 'text', $2::text || ' Cut on ' || \
+     btrim(t.ref) || ': ' || trim_scale($4::bigint / 10000.0)::text || ' ' || btrim(c.base_unit) || \
+     CASE WHEN $5 THEN ', sq-off MCX ' || trim_scale($6::bigint / 100.0)::text ELSE '' END || \
+     '. Reply to this message with the buyback premium.') \
+     FROM trade t JOIN commodity c ON c.id = t.commodity_id WHERE t.id = $3";
+
 const ASK_STATE: &str = "SELECT CASE state WHEN 'OPEN' THEN 0 WHEN 'ANSWERED' THEN 1 \
      WHEN 'EXPIRED' THEN 2 ELSE -1 END::bigint FROM ask WHERE id = $1";
 
@@ -421,6 +431,11 @@ impl NoteStore for PgNoteStore {
 
 /// `SettleStore` on Postgres (sql/0200 `settlement`, sql/0003 `trade`, 0005 `ask`, 0010 `event` and
 /// `ledger_head`, 0011 `msg_claim`, 0012 `outbox`).
+///
+/// `ask_insert` also queues the ask's question as one `wa_reply` outbox row to the ask's
+/// `chat_jid` in the caller's txn (CR-162), so a failed insert or a missing commit keeps neither.
+/// The row leaves `ask_id` and `dest_class` NULL: 0203 has producers insert `dest_class` NULL for
+/// the handoff to set, and nothing reads a `wa_reply` row's `ask_id` to match a reply to its ask.
 #[derive(Clone)]
 pub struct PgSettleStore {
     pool: PgPool,
@@ -684,6 +699,9 @@ impl SettleStore for PgSettleStore {
         tx.execute(ASK_EXPIRE, &[Param::I64(ask.get())]).await
     }
 
+    /// `ASK_INSERT`, then `ASK_OUTBOX` queues the question in the same txn (`ask_id` and
+    /// `dest_class` stay NULL; see [`PgSettleStore`]). A question row count other than 1 is
+    /// `INTERNAL`.
     async fn ask_insert(
         &self,
         tx: &mut Box<dyn Tx>,
@@ -706,10 +724,23 @@ impl SettleStore for PgSettleStore {
             text(&ask.chat_jid),
             Param::Text(Cow::Owned(payload.to_string())),
         ];
-        tx.fetch_i64(ASK_INSERT, &params)
+        let id = tx
+            .fetch_i64(ASK_INSERT, &params)
             .await?
             .map(AskId::new)
-            .ok_or_else(|| internal("ask insert returned no id"))
+            .ok_or_else(|| internal("ask insert returned no id"))?;
+        let question = [
+            text(&ask.chat_jid),
+            text(q_no),
+            Param::I64(ask.trade.get()),
+            Param::I64(ask.qty.e4()),
+            Param::Bool(ask.sqoff_mcx.is_some()),
+            Param::I64(ask.sqoff_mcx.map_or(0, Money::paise)),
+        ];
+        match tx.execute(ASK_OUTBOX, &question).await? {
+            1 => Ok(id),
+            _ => Err(internal("ask question was not queued")),
+        }
     }
 }
 
