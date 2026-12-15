@@ -1,0 +1,58 @@
+# CR-163 red run: the new test with the old wait wiring.
+# Red step: outbox_from got its third `wait` parameter but still gave `clock` (the never-advanced
+# FakeClock) to WaOutbox::new, and app.rs passed s.clock.clone() for both, i.e. the poll still
+# waited on core's clock. Source diff of the red step against HEAD:
+$ git diff -- crates/toolaah-core-bin/src
+diff --git a/crates/toolaah-core-bin/src/app.rs b/crates/toolaah-core-bin/src/app.rs
+index 3421f8ed..17acbd5a 100644
+--- a/crates/toolaah-core-bin/src/app.rs
++++ b/crates/toolaah-core-bin/src/app.rs
+@@ -922,7 +922,7 @@ fn api_state(
+     }
+     #[cfg(feature = "postgres")]
+     if let Some(pg) = &s.pg {
+-        let outbox = crate::bridge::outbox_from(pg, s.clock.clone())
++        let outbox = crate::bridge::outbox_from(pg, s.clock.clone(), s.clock.clone())
+             .map_err(|e| StartError::new(4, format!("wa_outbox: {e}")))?;
+         api = api.with_wa_outbox(Arc::new(outbox));
+     }
+diff --git a/crates/toolaah-core-bin/src/bridge.rs b/crates/toolaah-core-bin/src/bridge.rs
+index f9a65b6f..ff9d8074 100644
+--- a/crates/toolaah-core-bin/src/bridge.rs
++++ b/crates/toolaah-core-bin/src/bridge.rs
+@@ -211,7 +211,11 @@ fn field(payload: &Map<String, Value>, key: &str) -> Option<String> {
+ /// The prod source: a queue over `PgOutboxStore::for_kinds(pg.outbox(), KINDS)` with the workers'
+ /// `SeqJitter::new(0)`. A refused kind set is an `Err`, never an unscoped store.
+ #[cfg(feature = "postgres")]
+-pub fn outbox_from(pg: &Arc<PgDb>, clock: Arc<dyn Clock>) -> Result<WaOutbox, Error> {
++pub fn outbox_from(
++    pg: &Arc<PgDb>,
++    clock: Arc<dyn Clock>,
++    _wait: Arc<dyn Clock>,
++) -> Result<WaOutbox, Error> {
+     let store = toolaah_outbox::pg::PgOutboxStore::for_kinds(pg.outbox().clone(), &KINDS)?;
+     let queue = Queue::new(
+         Arc::new(store),
+
+$ git rev-parse --short HEAD
+912c50f5
+$ TOOLAAH_TEST_DB_URL=postgres://*** cargo test --locked -p toolaah-core-bin --test bridge_seams -- bridge_seams_pg --nocapture
+    Finished `test` profile [unoptimized] target(s) in 2m 03s
+     Running tests/bridge_seams.rs (/home/dipen/.cargo-target/873/debug/build/toolaah-core-bin/47bbf026e2e6bf25/out/bridge_seams-47bbf026e2e6bf25)
+
+running 2 tests
+test bridge_seams_pg_kinds_and_ack ... ok
+
+thread 'bridge_seams_pg_outbox_waits_on_real_time' (3036981) panicked at crates/toolaah-core-bin/tests/bridge_seams.rs:505:10:
+an empty poll ends within 5 s of real time: Elapsed(())
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test bridge_seams_pg_outbox_waits_on_real_time ... FAILED
+
+failures:
+
+failures:
+    bridge_seams_pg_outbox_waits_on_real_time
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 16 filtered out; finished in 5.05s
+
+error: test failed, to rerun pass `-p toolaah-core-bin --test bridge_seams`
