@@ -1,0 +1,81 @@
+run: linux
+date: 2026-12-15T02:24:34Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+rust: rustc 1.100.0 (0ef1bc386 2026-11-09)
+checkout: 9c056dc3 (factory/397-cr-157-d-637), base origin/main 5cc8d38d
+
+$ cargo test --locked -p toolaah-trade --features postgres --test pg   (TOOLAAH_TEST_DB_URL=postgres://postgres@127.0.0.1:55432/toolaah_test, PGPASSWORD=<pg_super_password>)
+exit: 0
+test cut::pg_cut_store_missing_trade_is_not_found ... ok
+test cut::pg_cut_store_no_allocations_lowers_qty ... ok
+test cut::pg_cut_store_partial_reversal_newest_first ... ok
+test cut::pg_cut_store_below_delivered_is_released_locked ... ok
+test cut::pg_cut_store_stale_version_is_version_stale ... ok
+test in_tx::pg_create_in_tx_commit_writes_trade_event_probe ... ok
+test in_tx::pg_create_in_tx_duplicate_is_duplicate_held_and_tx_usable ... ok
+test in_tx::pg_create_in_tx_rollback_by_drop_leaves_nothing ... ok
+test pg_create_concurrent_inserts_get_distinct_serials ... ok
+test in_tx::pg_create_in_tx_same_row_as_rest ... ok
+test pg_create_dup_key_is_duplicate_held ... ok
+test pg_create_insert_assigns_serial_ref_tax_day_dup ... ok
+test pg_create_unknown_counterparty_is_validation ... ok
+test pg_fix_cancel_read_lists_live_dependents ... ok
+test pg_get_returns_current_version_and_not_found ... ok
+test pg_injection_text_is_stored_as_plain_text ... ok
+test pg_ledger_error_rolls_back_insert_and_set_qty ... ok
+test pg_service_create_fix_cancel_total_more ... ok
+test pg_service_edit_side_fix_stale_and_not_found ... ok
+test pg_service_edit_writes_one_field ... ok
+test pg_service_side_fix_new_serial_keeps_ref ... ok
+test pg_total_more_insert_leaves_source_untouched ... ok
+test pg_total_more_read ... ok
+test pg_total_more_set_qty_and_stale ... ok
+test pg_write_cancel_whole_stale_and_refused ... ok
+test pg_write_fix_whole_stale_and_part ... ok
+test result: ok. 26 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.85s
+
+$ cargo test --locked -p toolaah-db --test db   (TOOLAAH_TEST_DB_URL=postgres://postgres@127.0.0.1:55432/toolaah_test, PGPASSWORD=<pg_super_password>)
+exit: 0
+test db::cr_157_fetch_text ... ok
+test db::db_implements_port_against_mock ... ok
+test db::db_implements_port_compiles ... ok
+test require_pg_required_only_for_exactly_one ... ok
+test db::at_nfr_18_a ... ok
+test db::at_nfr_8_a ... ok
+test db::db_errors_typed_zero_writes ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.66s
+
+$ cargo test --locked -p toolaah-trade --test create   (TOOLAAH_TEST_DB_URL unset)
+exit: 0
+test at_fr_104::create_at_fr_104_a ... ok
+test at_fr_16::create_at_fr_16_a ... ok
+test at_fr_17::create_at_fr_17_a ... ok
+test at_fr_17::create_delivery_overflow_is_internal ... ok
+test at_fr_1::create_at_fr_1_a ... ok
+test at_fr_57::create_at_fr_57_a ... ok
+test at_fr_7::create_at_fr_7_a ... ok
+test at_fr_7::create_resolve_required_fields_per_pricing_type ... ok
+test errors::create_errors_typed_zero_writes ... ok
+test in_tx_order::create_in_tx_validation_runs_no_statement ... ok
+test in_tx_order::create_in_tx_wa_txn_statement_order ... ok
+test port::create_implements_port_against_mock ... ok
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+$ cargo test --locked -p toolaah-ports   (TOOLAAH_TEST_DB_URL unset)
+exit: 0
+test bar_impact::tests::impact_default_is_internal ... ok
+test bar_impact::tests::patch_bar_default_is_internal ... ok
+test m38_notes::tests::m38_port_amended_in_place ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test ports::cr_043_settle_dup_held_and_ask_cas_failed ... ok
+test ports::cr_047_gate_still_closed_and_approval_required ... ok
+test ports::cr_095_invoice_state ... ok
+test ports::cr_157_fetch_text_default_is_internal ... ok
+test ports::error_codes_match_errors_toml ... ok
+test ports::plan_needs_review_defaults_false ... ok
+test ports::pure_port_errors_are_copy ... ok
+test ports::every_module_has_a_trait ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+result: PASS
