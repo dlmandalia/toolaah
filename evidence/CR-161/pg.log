@@ -1,0 +1,70 @@
+run: pg
+date: 2026-12-15T18:49:39Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+rust: rustc 1.100.0 (0ef1bc386 2026-11-09)
+checkout: 04317c11 (factory/401-cr-161-d-641), base origin/main d7858448
+
+$ cargo test --locked -p toolaah-alloc --test commit fr_124
+exit: 0
+test fr124::commit_fr_124_exact_weight_posts_no_excess ... ok
+test fr124::commit_fr_124_future_only_is_refused_with_zero_writes ... ok
+test fr124::commit_fr_124_exact_and_nonzero_posts_one_entry ... ok
+test fr124::commit_fr_124_mixed_party_allots_the_due_trade ... ok
+test fr124::commit_fr_124_no_open_sale_is_an_empty_plan ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 17 filtered out; finished in 0.00s
+
+$ cargo test --locked -p toolaah-alloc --test commit fr_85
+exit: 0
+test fr85::commit_at_fr_85_a ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 21 filtered out; finished in 0.00s
+
+$ cargo test --locked -p toolaah-alloc --test package_qty_stamp
+exit: 0
+test commit::package_qty_stamp_equals_gold_commodity_at_commit ... ok
+test commit::package_qty_stamp_equals_silver_commodity_at_commit ... ok
+test commit::package_qty_stamp_silver_commodity_change_does_not_flip ... ok
+test migration::package_qty_stamp_0211_content ... ok
+test migration::package_qty_stamp_0211_order ... ok
+test migration::package_qty_stamp_0211_pre_check ... ok
+test rule::package_qty_stamp_backfill_keeps_existing_stamp ... ok
+test rule::package_qty_stamp_gold_both_null ... ok
+test rule::package_qty_stamp_legacy_silver_backfill_is_peti ... ok
+test rule::package_qty_stamp_legacy_gold_backfill_stays_gold ... ok
+test commit::package_qty_stamp_gold_commodity_change_does_not_flip ... ok
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+## live DB (TOOLAAH_TEST_DB_URL=postgres://*** from /home/dipen/.config/toolaah/test-pg-url, TOOLAAH_REQUIRE_PG=1)
+
+$ cargo test --locked -p toolaah-alloc --features postgres --test pg commit
+exit: 0
+test commit::pg_commit_cap_128_free_no_pins ... ok
+test commit::pg_commit_cap_129_free_no_pins ... ok
+test commit::pg_commit_cap_129_free_with_pins ... ok
+test commit::pg_commit_cap_128_free_with_pins ... ok
+test commit::pg_commit_cap_hit_129_free_beyond_window_is_narrow_by_lot ... ok
+test commit::pg_commit_cap_hit_128_free_coverable_is_a_plan_and_no_log ... ok
+test commit::pg_commit_cap_300_free_no_pins ... ok
+test commit::pg_commit_cap_300_free_with_pins ... ok
+test commit::pg_commit_save_empty ... ok
+test commit::pg_commit_cap_hit_129_free_coverable_is_a_plan_and_logs ... ok
+test commit::pg_commit_future_only_is_refused_with_zero_writes ... ok
+test commit::pg_commit_cap_kept_over_limit_offers_no_free ... ok
+test commit::pg_commit_save_happy ... ok
+test commit::pg_commit_save_live_bar ... ok
+test commit::pg_commit_save_race_one_winner ... ok
+test commit::pg_commit_save_stale_version ... ok
+test commit::pg_commit_snapshot_empty ... ok
+test commit::pg_commit_snapshot_future_only_sets_not_due_until ... ok
+test commit::pg_commit_snapshot_gold_has_no_package ... ok
+test commit::pg_commit_snapshot_hold_only_is_default ... ok
+test commit::pg_commit_snapshot_mixed_commodity_is_validation ... ok
+test commit::pg_commit_snapshot_happy ... ok
+test service::pg_service_commit ... ok
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 35 filtered out; finished in 2.29s
+
+## acceptance greps
+$ git diff --stat origin/main -- crates/toolaah-excess tests contracts 04-lld factory compose.test.yml (expect empty)
+$ grep -c "a zero delta included" crates/toolaah-alloc/src/commit/mod.rs (expect 0)
+0
+
+result: PASS
