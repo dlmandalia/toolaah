@@ -909,6 +909,7 @@ fn api_state(
         recon, with_recon;
         asks, with_asks;
         sheet, with_sheet;
+        wa_flow, with_wa_flow;
     }
     if let Some(reader) = s.trade_reader.clone() {
         api = api.with_trade_reader(reader);
