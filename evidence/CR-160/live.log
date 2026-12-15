@@ -1,0 +1,265 @@
+$ flock /home/dipen/.toolaah-factory/live-u322.lock bash evidence/CR-160/run.sh /home/dipen/toolaah-wt/400-cr-160-d-640
+lock: held /home/dipen/.toolaah-factory/live-u322.lock at 2026-12-15T18:47:54Z
+run: live U3.22 notes (CR-160)
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+checkout: 8ade9a4f (factory/400-cr-160-d-640), base origin/main d7858448
+docker: 29.1.3
+
+## secrets (names only)
+$ bash tests/stack-secrets.sh
+kept tests/.secrets/pg_app_password
+kept tests/.secrets/pg_mon_password
+kept tests/.secrets/pg_repl_password
+kept tests/.secrets/pg_super_password
+
+## build the test images from this checkout
+$ bash deploy/images/test/build.sh
+== build toolaah-core:test
+== build toolaah-wa-bridge:test
+== build toolaah-ai-adapter:test
+== build toolaah-gowa-stub:test
+build exit: 0
+
+## temporary compose.test.yml edit (scratch project, no 55432 publish)
+$ git diff -- compose.test.yml
+diff --git a/compose.test.yml b/compose.test.yml
+index cea9c37e..59a137c7 100644
+--- a/compose.test.yml
++++ b/compose.test.yml
+@@ -19,7 +19,7 @@
+ #   TOOLAAH_TEST_DB_STANDBY_NAME=vps
+ # Password is read from tests/.secrets/pg_app_password (not in the URL / this file).
+ 
+-name: toolaah-test
++name: toolaah-cr160
+ 
+ secrets:
+   pg_app_password:
+@@ -161,8 +161,6 @@ services:
+     image: postgres:16
+     profiles: ["db", "full"]
+     hostname: toolaah-postgres
+-    ports:
+-      - "127.0.0.1:55432:5432"
+     volumes:
+       - pgdata_t:/var/lib/postgresql/data
+     secrets:
+
+## up --wait
+$ docker compose -f compose.test.yml --profile full up -d --wait
+ Network toolaah-cr160_default  Creating
+ Network toolaah-cr160_default  Created
+ Volume toolaah-cr160_pgdata_t  Creating
+ Volume toolaah-cr160_pgdata_t  Created
+ Volume toolaah-cr160_waqueue_t  Creating
+ Volume toolaah-cr160_waqueue_t  Created
+ Volume toolaah-cr160_pgdata_t_standby  Creating
+ Volume toolaah-cr160_pgdata_t_standby  Created
+ Volume toolaah-cr160_bridge_token_t  Creating
+ Volume toolaah-cr160_bridge_token_t  Created
+ Container toolaah-cr160-toolaah-postgres-1  Creating
+ Container toolaah-cr160-toolaah-ai-adapter-1  Creating
+ Container toolaah-cr160-toolaah-gowa-stub-1  Creating
+ Container toolaah-cr160-toolaah-bridge-token-1  Creating
+time="2026-12-15T18:48:18Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+time="2026-12-15T18:48:18Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+time="2026-12-15T18:48:18Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+time="2026-12-15T18:48:18Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+ Container toolaah-cr160-toolaah-gowa-stub-1  Created
+ Container toolaah-cr160-toolaah-ai-adapter-1  Created
+ Container toolaah-cr160-toolaah-bridge-token-1  Created
+ Container toolaah-cr160-toolaah-postgres-1  Created
+ Container toolaah-cr160-toolaah-postgres-standby-1  Creating
+ Container toolaah-cr160-toolaah-db-seed-1  Creating
+time="2026-12-15T18:48:18Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+time="2026-12-15T18:48:18Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+ Container toolaah-cr160-toolaah-db-seed-1  Created
+ Container toolaah-cr160-toolaah-postgres-standby-1  Created
+ Container toolaah-cr160-toolaah-core-1  Creating
+time="2026-12-15T18:48:18Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+time="2026-12-15T18:48:18Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+ Container toolaah-cr160-toolaah-core-1  Created
+ Container toolaah-cr160-toolaah-wa-bridge-1  Creating
+ Container toolaah-cr160-toolaah-wa-bridge-1  Created
+ Container toolaah-cr160-toolaah-gowa-stub-1  Starting
+ Container toolaah-cr160-toolaah-ai-adapter-1  Starting
+ Container toolaah-cr160-toolaah-bridge-token-1  Starting
+ Container toolaah-cr160-toolaah-postgres-1  Starting
+ Container toolaah-cr160-toolaah-bridge-token-1  Started
+ Container toolaah-cr160-toolaah-gowa-stub-1  Started
+ Container toolaah-cr160-toolaah-ai-adapter-1  Started
+ Container toolaah-cr160-toolaah-postgres-1  Started
+ Container toolaah-cr160-toolaah-postgres-1  Waiting
+ Container toolaah-cr160-toolaah-postgres-1  Waiting
+ Container toolaah-cr160-toolaah-postgres-1  Healthy
+ Container toolaah-cr160-toolaah-postgres-1  Healthy
+ Container toolaah-cr160-toolaah-postgres-standby-1  Starting
+ Container toolaah-cr160-toolaah-db-seed-1  Starting
+ Container toolaah-cr160-toolaah-postgres-standby-1  Started
+ Container toolaah-cr160-toolaah-db-seed-1  Started
+ Container toolaah-cr160-toolaah-db-seed-1  Waiting
+ Container toolaah-cr160-toolaah-bridge-token-1  Waiting
+ Container toolaah-cr160-toolaah-postgres-1  Waiting
+ Container toolaah-cr160-toolaah-postgres-standby-1  Waiting
+ Container toolaah-cr160-toolaah-bridge-token-1  Exited
+ Container toolaah-cr160-toolaah-postgres-1  Healthy
+ Container toolaah-cr160-toolaah-postgres-standby-1  Healthy
+ Container toolaah-cr160-toolaah-db-seed-1  Exited
+ Container toolaah-cr160-toolaah-core-1  Starting
+ Container toolaah-cr160-toolaah-core-1  Started
+ Container toolaah-cr160-toolaah-core-1  Waiting
+ Container toolaah-cr160-toolaah-bridge-token-1  Waiting
+ Container toolaah-cr160-toolaah-bridge-token-1  Exited
+ Container toolaah-cr160-toolaah-core-1  Healthy
+ Container toolaah-cr160-toolaah-wa-bridge-1  Starting
+ Container toolaah-cr160-toolaah-wa-bridge-1  Started
+ Container toolaah-cr160-toolaah-postgres-standby-1  Waiting
+ Container toolaah-cr160-toolaah-ai-adapter-1  Waiting
+ Container toolaah-cr160-toolaah-db-seed-1  Waiting
+ Container toolaah-cr160-toolaah-gowa-stub-1  Waiting
+ Container toolaah-cr160-toolaah-bridge-token-1  Waiting
+ Container toolaah-cr160-toolaah-postgres-1  Waiting
+ Container toolaah-cr160-toolaah-core-1  Waiting
+ Container toolaah-cr160-toolaah-wa-bridge-1  Waiting
+ Container toolaah-cr160-toolaah-bridge-token-1  Exited
+ Container toolaah-cr160-toolaah-gowa-stub-1  Healthy
+ Container toolaah-cr160-toolaah-ai-adapter-1  Healthy
+ Container toolaah-cr160-toolaah-postgres-standby-1  Healthy
+ Container toolaah-cr160-toolaah-core-1  Healthy
+ Container toolaah-cr160-toolaah-db-seed-1  Exited
+ Container toolaah-cr160-toolaah-postgres-1  Healthy
+ Container toolaah-cr160-toolaah-wa-bridge-1  Healthy
+up --wait exit: 0
+$ docker compose -f compose.test.yml --profile full ps -a
+NAME                                       STATUS
+toolaah-cr160-toolaah-ai-adapter-1         Up 30 seconds (healthy)
+toolaah-cr160-toolaah-bridge-token-1       Exited (0) 30 seconds ago
+toolaah-cr160-toolaah-core-1               Up 12 seconds (healthy)
+toolaah-cr160-toolaah-db-seed-1            Exited (0) 12 seconds ago
+toolaah-cr160-toolaah-gowa-stub-1          Up 30 seconds (healthy)
+toolaah-cr160-toolaah-postgres-1           Up 30 seconds (healthy)
+toolaah-cr160-toolaah-postgres-standby-1   Up 24 seconds (healthy)
+toolaah-cr160-toolaah-wa-bridge-1          Up 6 seconds (healthy)
+
+## notes ATs
+$ cargo test -p toolaah-e2e notes -- --ignored --test-threads=1 --nocapture
+    Finished `test` profile [unoptimized] target(s) in 0.25s
+     Running unittests lib.rs (/home/dipen/.cargo-target/867/debug/build/toolaah-e2e/ddbcb5ff1914448b/out/toolaah_e2e-ddbcb5ff1914448b)
+
+running 10 tests
+test notes::sc15::at_fr_124_a ... ok
+test notes::sc15::at_fr_124_b ... Error: allot on the delivery day -> 422: {"code":"VALIDATION","code_num":1001,"detail":"excess qty_delta is zero","fields":[{"path":"qty_delta","rule":"non_zero"}],"status":422,"title":"VALIDATION","trace_id":"u322-08D20BC7AD","type":"urn:toolaah:err:VALIDATION"}
+FAILED
+test notes::sc15::at_fr_124_c ... Error: explicit allot of a future sale -> 200 (want a refusal): {"lines":[]}
+FAILED
+test notes::sc15::at_fr_125_a ... ok
+test notes::sc16::at_fr_126_a ... Error: settle_prem ask Some("Q-001") posted in 120363000000000101@g.us: not seen after 60 polls 
+FAILED
+test notes::sc16::at_fr_126_b ... Error: settle_prem ask Some("Q-002") posted in 120363000000000101@g.us: not seen after 60 polls 
+FAILED
+test notes::sc16::at_fr_126_c ... Error: settle_prem ask Some("Q-003") posted in 120363000000000101@g.us: not seen after 60 polls 
+FAILED
+test notes::sc16::at_fr_126_d ... Error: settle_prem ask Some("Q-004") posted in 120363000000000101@g.us: not seen after 60 polls 
+FAILED
+test notes::sc17::at_fr_128_a ... Error: settle_prem ask None posted in 120363000000000101@g.us: not seen after 60 polls 
+FAILED
+test notes::sc17::at_fr_128_b ... Error: settle_prem ask None posted in 120363000000000101@g.us: not seen after 60 polls 
+FAILED
+
+failures:
+
+failures:
+    notes::sc15::at_fr_124_b
+    notes::sc15::at_fr_124_c
+    notes::sc16::at_fr_126_a
+    notes::sc16::at_fr_126_b
+    notes::sc16::at_fr_126_c
+    notes::sc16::at_fr_126_d
+    notes::sc17::at_fr_128_a
+    notes::sc17::at_fr_128_b
+
+test result: FAILED. 2 passed; 8 failed; 0 ignored; 0 measured; 253 filtered out; finished in 93.32s
+
+error: test failed, to rerun pass `-p toolaah-e2e --lib`
+cargo test exit: 101
+
+## core, ai-adapter, bridge and stub logs (tail)
+$ docker compose -f compose.test.yml --profile full logs --no-color --tail 80 toolaah-core
+toolaah-core-bin: DoService unset: no valid default_issuer setting
+toolaah-core-bin: Asks unset: no valid default_issuer setting
+toolaah-core-bin: WARN port Ledger not wired in the test stack; placeholder answers 503
+toolaah-core-bin: WARN port DoService not wired in the test stack; placeholder answers 503
+toolaah-core-bin: WARN port VaultDelivery not wired in the test stack; placeholder answers 503
+toolaah-core-bin: WARN port Recon not wired in the test stack; placeholder answers 503
+toolaah-core-bin: WARN port Asks not wired in the test stack; placeholder answers 503
+toolaah-core-bin: WARN port Sheet not wired in the test stack; placeholder answers 503
+toolaah-core-bin: scheduler: digest: no source yet
+toolaah-core-bin: ingest: M28 serve_stdio() framing is not on this base; no warm child (A29)
+$ docker compose -f compose.test.yml --profile full logs --no-color --tail 40 toolaah-ai-adapter
+toolaah-ai-adapter: openai:gpt-6-luna warm-up: Error after 474 ms: cli not signed in
+$ curl -s http://127.0.0.1:18083/test/sends
+[]
+
+$ docker compose -f compose.test.yml --profile full logs --no-color --tail 60 toolaah-wa-bridge
+toolaah-wa-bridge test listener on 0.0.0.0:8080
+$ docker compose -f compose.test.yml --profile full logs --no-color --tail 60 toolaah-gowa-stub
+toolaah-gowa-stub listening on 0.0.0.0:8080 bridge=http://toolaah-wa-bridge:8080/webhook
+$ docker compose -f compose.test.yml --profile full exec -T toolaah-wa-bridge cat /var/lib/toolaah/waqueue/queue.log
+{"k":"Q","msg_id":"U3228EDD82D6C4","t0":1795753800000,"msg":{"msg_id":"U3228EDD82D6C4","chat_jid":"120363000000000101@g.us","sender":"919800000101@s.whatsapp.net","ts":"2026-11-27T04:30:00.000Z","edited":false,"text":"T-0014 cut 35 kg, squared off mcx 152439"}}
+{"k":"T1","msg_id":"U3228EDD82D6C4","t1":1795753800000}
+{"k":"S","msg_id":"U3228EDD82D6C4","state":"CLAIMED"}
+{"k":"Q","msg_id":"U322DA75CA78C6","t0":1795753800000,"msg":{"msg_id":"U322DA75CA78C6","chat_jid":"120363000000000101@g.us","sender":"919800000101@s.whatsapp.net","ts":"2026-11-27T04:30:00.000Z","edited":false,"text":"T-0015 cut 35 kg, squared off mcx 152439"}}
+{"k":"T1","msg_id":"U322DA75CA78C6","t1":1795753800000}
+{"k":"S","msg_id":"U322DA75CA78C6","state":"CLAIMED"}
+
+## down
+$ docker compose -f compose.test.yml --profile full down -v
+ Container toolaah-cr160-toolaah-wa-bridge-1  Stopping
+ Container toolaah-cr160-toolaah-gowa-stub-1  Stopping
+ Container toolaah-cr160-toolaah-ai-adapter-1  Stopping
+ Container toolaah-cr160-toolaah-ai-adapter-1  Stopped
+ Container toolaah-cr160-toolaah-ai-adapter-1  Removing
+ Container toolaah-cr160-toolaah-gowa-stub-1  Stopped
+ Container toolaah-cr160-toolaah-gowa-stub-1  Removing
+ Container toolaah-cr160-toolaah-wa-bridge-1  Stopped
+ Container toolaah-cr160-toolaah-wa-bridge-1  Removing
+ Container toolaah-cr160-toolaah-ai-adapter-1  Removed
+ Container toolaah-cr160-toolaah-gowa-stub-1  Removed
+ Container toolaah-cr160-toolaah-wa-bridge-1  Removed
+ Container toolaah-cr160-toolaah-core-1  Stopping
+ Container toolaah-cr160-toolaah-core-1  Stopped
+ Container toolaah-cr160-toolaah-core-1  Removing
+ Container toolaah-cr160-toolaah-core-1  Removed
+ Container toolaah-cr160-toolaah-bridge-token-1  Stopping
+ Container toolaah-cr160-toolaah-postgres-standby-1  Stopping
+ Container toolaah-cr160-toolaah-db-seed-1  Stopping
+ Container toolaah-cr160-toolaah-bridge-token-1  Stopped
+ Container toolaah-cr160-toolaah-bridge-token-1  Removing
+ Container toolaah-cr160-toolaah-db-seed-1  Stopped
+ Container toolaah-cr160-toolaah-db-seed-1  Removing
+ Container toolaah-cr160-toolaah-db-seed-1  Removed
+ Container toolaah-cr160-toolaah-bridge-token-1  Removed
+ Container toolaah-cr160-toolaah-postgres-standby-1  Stopped
+ Container toolaah-cr160-toolaah-postgres-standby-1  Removing
+ Container toolaah-cr160-toolaah-postgres-standby-1  Removed
+ Container toolaah-cr160-toolaah-postgres-1  Stopping
+ Container toolaah-cr160-toolaah-postgres-1  Stopped
+ Container toolaah-cr160-toolaah-postgres-1  Removing
+ Container toolaah-cr160-toolaah-postgres-1  Removed
+ Volume toolaah-cr160_waqueue_t  Removing
+ Volume toolaah-cr160_pgdata_t  Removing
+ Volume toolaah-cr160_pgdata_t_standby  Removing
+ Volume toolaah-cr160_bridge_token_t  Removing
+ Network toolaah-cr160_default  Removing
+ Volume toolaah-cr160_waqueue_t  Removed
+ Volume toolaah-cr160_bridge_token_t  Removed
+ Volume toolaah-cr160_pgdata_t_standby  Removed
+ Volume toolaah-cr160_pgdata_t  Removed
+ Network toolaah-cr160_default  Removed
+down exit: 0
+$ docker compose -p toolaah-cr160 ps -a (expect empty)
+NAME      IMAGE     COMMAND   SERVICE   CREATED   STATUS    PORTS
+
+result: up=0 cargo_test=101
+$ git checkout -- compose.test.yml
+compose.test.yml restored: yes
