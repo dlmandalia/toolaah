@@ -29,8 +29,12 @@ together` and exits 2.
 | any other path | the caller's `fallback` (the test entry passes the CR-123 test routes: `/healthz`, `/v1/test/clock`, 404) |
 
 Success is 200, not 202: that is what `createWebhookHandler` answers (evidence/CR-154/defects.md).
-The body must be the shape `mapGowaPayload` accepts
-(`{chat_id, sender_id, timestamp, message: {id, text?, replied_id?, is_edited?}}`).
+The body is the real GOWA webhook shape `mapGowaPayload` maps
+(`{event, timestamp?, payload: {id, chat_id, from, body?, replied_to_id?, timestamp?}}`; a missing
+timestamp becomes the receipt time). The legacy assumed U1.83 shape
+(`{chat_id, sender_id, timestamp, message: {id, text?, replied_id?, is_edited?}}`) is still
+accepted; a body with a `payload` object is read as the real shape. See
+evidence/U1.83/gowa-payload.md.
 
 ## Start order
 
