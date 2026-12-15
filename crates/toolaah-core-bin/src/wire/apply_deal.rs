@@ -543,7 +543,8 @@ mod tests {
 
     #[tokio::test]
     async fn apply_deal_pure_refusals_run_no_statement() {
-        let cases: [(&str, fn(&mut Intent)); 9] = [
+        type Edit = fn(&mut Intent);
+        let cases: [(&str, Edit); 9] = [
             ("fix", |i| i.kind = Some("fix".into())),
             ("cancel", |i| i.kind = Some("cancel".into())),
             ("no kind", |i| i.kind = None),

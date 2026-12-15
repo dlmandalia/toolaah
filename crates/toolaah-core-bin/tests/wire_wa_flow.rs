@@ -250,7 +250,7 @@ impl Harness {
                 tokio::time::Instant::now() < deadline,
                 "{msg_id}: claim not DONE: {row:?}"
             );
-            tokio::time::sleep(Duration::from_millis(20)).await;
+            tokio::time::sleep_until(tokio::time::Instant::now() + Duration::from_millis(20)).await;
         }
     }
 
@@ -402,7 +402,7 @@ async fn wire_wa_flow_booking_writes_trade_react_event_and_done() {
     assert_eq!(h.inbound(msg, BOOKING).await, 200);
 
     let mut c = h.conn().await;
-    let rows: Vec<(
+    type Row = (
         i64,
         i64,
         i64,
@@ -412,7 +412,8 @@ async fn wire_wa_flow_booking_writes_trade_react_event_and_done() {
         String,
         String,
         String,
-    )> = sqlx::query_as(
+    );
+    let rows: Vec<Row> = sqlx::query_as(
         "SELECT id, commodity_id, counterparty_id, qty, premium_paise, side, pricing_type, \
              trade_type, source FROM trade WHERE src_msg_id = $1",
     )
