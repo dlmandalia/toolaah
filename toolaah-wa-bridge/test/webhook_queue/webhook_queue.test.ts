@@ -17,6 +17,7 @@ import {
 const here = import.meta.dirname;
 const repoRoot = join(here, "..", "..", "..");
 const fixturePath = join(here, "fixtures", "gowa_text_message.json");
+const RECEIVED_AT_MS = 1_764_238_500_000;
 
 async function fixture(): Promise<Record<string, any>> {
   return JSON.parse(await readFile(fixturePath, "utf8"));
@@ -218,7 +219,7 @@ describe("webhook_queue", () => {
       await readFile(join(repoRoot, "contracts", "fixtures", "endpoints", "postWaInbound", "request.json"), "utf8"),
     );
 
-    const mapped = mapGowaPayload(await fixture());
+    const mapped = mapGowaPayload(await fixture(), RECEIVED_AT_MS);
     assert.equal(mapped.ok, true);
     if (!mapped.ok) return;
     assertMatchesSchema(schema, mapped.value);
@@ -230,7 +231,7 @@ describe("webhook_queue", () => {
     sneaky.message.text = instruction;
     sneaky.message.replied_id = "3EB0PARENT";
     sneaky.message.is_edited = true;
-    const passed = mapGowaPayload(sneaky);
+    const passed = mapGowaPayload(sneaky, RECEIVED_AT_MS);
     assert.equal(passed.ok, true);
     if (!passed.ok) return;
     assertMatchesSchema(schema, passed.value);
@@ -241,7 +242,7 @@ describe("webhook_queue", () => {
     const extra = await fixture();
     extra.unexpected = "dropped";
     extra.message.unexpected = "dropped";
-    const extraMapped = mapGowaPayload(extra);
+    const extraMapped = mapGowaPayload(extra, RECEIVED_AT_MS);
     assert.equal(extraMapped.ok, true);
     if (extraMapped.ok) assertMatchesSchema(schema, extraMapped.value);
   });
@@ -352,9 +353,213 @@ describe("webhook_queue", () => {
   });
 });
 
+// CR-160: the real GOWA shape {event, payload{id, chat_id, from, body, replied_to_id?, timestamp?}}.
+// Fixtures are copied from GOWA docs/webhook-payload.md ("Text Message", "Reply Message").
+async function realFixture(name: "text" | "reply"): Promise<Record<string, any>> {
+  return JSON.parse(await readFile(join(here, "fixtures", `gowa_real_${name}_message.json`), "utf8"));
+}
+
+async function inboundSchema(): Promise<any> {
+  return JSON.parse(await readFile(join(repoRoot, "contracts", "schemas", "wa_inbound.schema.json"), "utf8"));
+}
+
+/** The body `Stub::inbound` (tests/e2e/notes/api.rs) forwards: no timestamp anywhere. */
+function stubInbound(): Record<string, any> {
+  return {
+    event: "message",
+    payload: {
+      id: "X1",
+      chat_id: "120363000000000000@g.us",
+      from: "919800000002@s.whatsapp.net",
+      from_name: "n",
+      is_from_me: false,
+      body: "hi",
+    },
+  };
+}
+
+function mapReal(gowa: unknown, schema: any) {
+  const r = mapGowaPayload(gowa, RECEIVED_AT_MS);
+  assert.equal(r.ok, true, r.ok ? "" : JSON.stringify(r.error));
+  if (!r.ok) throw new Error("map failed");
+  assertMatchesSchema(schema, r.value as unknown as Record<string, unknown>);
+  return r.value;
+}
+
+describe("webhook_queue real GOWA payload (CR-160)", () => {
+  test("(a) real text message maps to wa_inbound", async () => {
+    const schema = await inboundSchema();
+    assert.deepEqual(mapReal(await realFixture("text"), schema), {
+      msg_id: "3EB0C127D7BACC83D6A1",
+      chat_jid: "628987654321@s.whatsapp.net",
+      sender: "628123456789@s.whatsapp.net",
+      ts: "2023-10-15T10:30:00Z",
+      text: "Hello, how are you?",
+      edited: false,
+    });
+  });
+
+  test("(b) real reply message sets reply_to_msg_id", async () => {
+    const schema = await inboundSchema();
+    const reply = mapReal(await realFixture("reply"), schema);
+    assert.deepEqual(reply, {
+      msg_id: "3EB0C127D7BACC83D6A2",
+      chat_jid: "628987654321@s.whatsapp.net",
+      sender: "628123456789@s.whatsapp.net",
+      ts: "2023-10-15T10:35:00Z",
+      text: "I'm doing great, thanks!",
+      reply_to_msg_id: "3EB0C127D7BACC83D6A1",
+      edited: false,
+    });
+
+    const empty = await realFixture("reply");
+    empty.payload.replied_to_id = "";
+    assert.equal("reply_to_msg_id" in mapReal(empty, schema), false);
+    const absent = await realFixture("text");
+    assert.equal("reply_to_msg_id" in mapReal(absent, schema), false);
+  });
+
+  test("(c) group message maps chat_jid to the group and sender to the participant", async () => {
+    const schema = await inboundSchema();
+    const group = await realFixture("text");
+    group.payload.chat_id = "120363000000000000@g.us";
+    group.payload.from = "919800000002@s.whatsapp.net";
+    const mapped = mapReal(group, schema);
+    assert.equal(mapped.chat_jid, "120363000000000000@g.us");
+    assert.equal(mapped.sender, "919800000002@s.whatsapp.net");
+  });
+
+  test("(d) no timestamp anywhere falls back to the receipt time", async (t) => {
+    const schema = await inboundSchema();
+    const noTs = await realFixture("text");
+    delete noTs.payload.timestamp;
+    assert.equal(mapReal(noTs, schema).ts, new Date(RECEIVED_AT_MS).toISOString());
+
+    // Through the handler: ts is the handler's t0, with no extra clock reading.
+    const dir = await tempDir(t);
+    const clock = fakeClock();
+    const queue = await openQueue({ dir, clock });
+    const handler = createWebhookHandler({ queue, clock, handoff: () => {} });
+    const res = await handler.handle(body(noTs));
+    assert.equal(res.status, 200);
+    const [t0, t1] = clock.readings;
+    assert.equal(clock.readings.length, 2);
+    assert.ok(t1 > t0);
+    const [entry] = queue.pending();
+    assert.equal(entry.t0, t0);
+    assert.equal(entry.msg.ts, new Date(t0).toISOString());
+  });
+
+  test("(e) payload.timestamp, top-level timestamp, and payload.timestamp wins", async () => {
+    const schema = await inboundSchema();
+    const payloadOnly = await realFixture("text");
+    payloadOnly.payload.timestamp = "2026-12-15T08:00:00Z";
+    assert.equal(mapReal(payloadOnly, schema).ts, "2026-12-15T08:00:00Z");
+
+    const topOnly = await realFixture("text");
+    delete topOnly.payload.timestamp;
+    topOnly.timestamp = "2026-12-15T09:00:00+05:30";
+    assert.equal(mapReal(topOnly, schema).ts, "2026-12-15T09:00:00+05:30");
+
+    const both = await realFixture("text");
+    both.payload.timestamp = "2026-12-15T08:00:00Z";
+    both.timestamp = "2026-12-15T09:00:00Z";
+    assert.equal(mapReal(both, schema).ts, "2026-12-15T08:00:00Z");
+  });
+
+  test("(f) legacy shape still maps as before", async () => {
+    const example = JSON.parse(
+      await readFile(join(repoRoot, "contracts", "fixtures", "endpoints", "postWaInbound", "request.json"), "utf8"),
+    );
+    assert.deepEqual(mapReal(await fixture(), await inboundSchema()), example);
+
+    // A non-object payload with no message fails as legacy, as today.
+    const r = mapGowaPayload({ event: "message", payload: "x" }, RECEIVED_AT_MS);
+    assert.equal(r.ok, false);
+    if (!r.ok) assert.deepEqual(r.error, { kind: "invalid_payload", field: "message" });
+    const noTs = await fixture();
+    delete noTs.timestamp;
+    const legacyNoTs = mapGowaPayload(noTs, RECEIVED_AT_MS);
+    assert.equal(legacyNoTs.ok, false);
+    if (!legacyNoTs.ok) assert.deepEqual(legacyNoTs.error, { kind: "invalid_payload", field: "timestamp" });
+  });
+
+  test("(g) invalid real payloads answer 400 invalid_payload with the field and write nothing", async (t) => {
+    const dir = await tempDir(t);
+    const clock = fakeClock();
+    const queue = await openQueue({ dir, clock });
+    const handoff = recorder();
+    const handler = createWebhookHandler({ queue, clock, handoff: handoff.fn });
+    assert.equal((await handler.handle(body(await realFixture("reply")))).status, 200);
+    handoff.calls.length = 0;
+
+    const cases: Array<[string, (g: Record<string, any>) => void]> = [
+      ["payload.id", (g) => delete g.payload.id],
+      ["payload.chat_id", (g) => (g.payload.chat_id = "")],
+      ["payload.from", (g) => (g.payload.from = 42)],
+      ["payload.timestamp", (g) => (g.payload.timestamp = "15/10/2023 10:30")],
+      ["payload.body", (g) => (g.payload.body = { text: "hi" })],
+      ["payload.replied_to_id", (g) => (g.payload.replied_to_id = 7)],
+      [
+        "timestamp",
+        (g) => {
+          delete g.payload.timestamp;
+          g.timestamp = 1697365800;
+        },
+      ],
+    ];
+    for (const [field, spoil] of cases) {
+      const bad = await realFixture("text");
+      spoil(bad);
+      const before = await logSize(dir);
+      const res = await handler.handle(body(bad));
+      assert.equal(res.status, 400, field);
+      assert.deepEqual(res.body, { error: "invalid_payload" }, field);
+      assert.deepEqual(res.error, { kind: "invalid_payload", field }, field);
+      assert.equal(await logSize(dir), before, field);
+      assert.equal(handoff.calls.length, 0, field);
+    }
+  });
+
+  test("(h) real payload wins over a legacy message in the same body", async () => {
+    const both = { ...(await fixture()), ...(await realFixture("text")) };
+    assert.ok("message" in both && "payload" in both);
+    const mapped = mapReal(both, await inboundSchema());
+    assert.equal(mapped.msg_id, "3EB0C127D7BACC83D6A1");
+    assert.equal(mapped.chat_jid, "628987654321@s.whatsapp.net");
+    assert.equal(mapped.sender, "628123456789@s.whatsapp.net");
+    assert.equal(mapped.text, "Hello, how are you?");
+    assert.equal(mapped.ts, "2023-10-15T10:30:00Z");
+  });
+
+  test("(i) the Stub::inbound body answers 200 and queues the exact wa_inbound", async (t) => {
+    const dir = await tempDir(t);
+    const clock = fakeClock();
+    const queue = await openQueue({ dir, clock });
+    const handoff = recorder();
+    const handler = createWebhookHandler({ queue, clock, handoff: handoff.fn });
+    const res = await handler.handle(body(stubInbound()));
+    assert.equal(res.status, 200);
+    assert.deepEqual(res.body, { msg_id: "X1", state: "QUEUED" });
+    const [t0] = clock.readings;
+    const expected = {
+      msg_id: "X1",
+      chat_jid: "120363000000000000@g.us",
+      sender: "919800000002@s.whatsapp.net",
+      ts: new Date(t0).toISOString(),
+      text: "hi",
+      edited: false,
+    };
+    assert.deepEqual(queue.pending()[0].msg, expected);
+    assert.equal(handoff.calls.length, 1);
+    assert.deepEqual(handoff.calls[0].msg, expected);
+    assertMatchesSchema(await inboundSchema(), expected);
+  });
+});
+
 function mapOk(gowa: Record<string, any>, msgId: string) {
   gowa.message.id = msgId;
-  const r = mapGowaPayload(gowa);
+  const r = mapGowaPayload(gowa, RECEIVED_AT_MS);
   assert.equal(r.ok, true);
   return r.ok ? r.value : undefined;
 }
