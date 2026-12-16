@@ -20,16 +20,18 @@
 //!   one stderr line with its id only. A `fail` error is one more stderr line with the row id and
 //!   the error code, and the poll goes on through the batch (CR-149): the good rows collected are
 //!   still returned, and the first such error is returned only when no row was collected; that
-//!   row stays `CLAIMED` until its lease runs out. A post-only row (no `claim_key` and no
-//!   `reply_to`, such as an ask question or the LKS Delivery post) is completed by its outbox id
-//!   with `Queue::complete_kinds` as it is handed out, because the bridge cannot ack it (it keys
-//!   its stamps on one of the two), so it is never handed out again (CR-165,
-//!   evidence/CR-165/defects.md row 3). If that complete errors, the row is not handed out and the
-//!   error is handled like a `fail` error, with its own stderr line. The ack is
-//!   `Queue::complete_kinds` with [`KINDS`]: it completes only a row of a kind in [`KINDS`], and a
-//!   repeat ack of such a row is `Ok`. An unknown id, or the id of a row of any other kind, is
-//!   `NOT_FOUND` (404) and that row stays in its state (CR-150). `gowa_msg_id`, `sent_at`, `t0`,
-//!   `t1` and `t7` are not stored.
+//!   row stays `CLAIMED` until its lease runs out. Every row handed out stays `CLAIMED` until its
+//!   ack, post-only rows (no `claim_key` and no `reply_to`, such as an ask question or the LKS
+//!   Delivery post) included: delivery is at-least-once, and a row not acked is handed out again
+//!   once its lease has passed (CR-166, D-646; evidence/CR-165/defects.md row 3).
+//! - **Ack.** [`SentIds::record`] first stores the ack's `gowa_msg_id` for the row, then
+//!   `Queue::complete_kinds` with [`KINDS`] marks it `DONE`. The Postgres [`PgSentIds`] appends the
+//!   id to the JSON array `outbox.payload.gowa_msg_ids` (no new column), once per distinct id, only
+//!   for a row of a kind in [`KINDS`]; `wire/wa_flow.rs` matches a reply's replied-to id against
+//!   it. A record error is the ack's error and the row stays `CLAIMED`, so the bridge retries. A
+//!   repeat ack of a `DONE` row is `Ok`, and a new id it carries (a re-sent copy) is still added.
+//!   An unknown id, or the id of a row of any other kind, is `NOT_FOUND` (404) and that row stays
+//!   as it was (CR-150). `sent_at`, `t0`, `t1` and `t7` are not stored.
 //! - **Kinds.** [`outbox_from`] scopes the Postgres store to [`KINDS`] (`wa_reply`, `wa_react`,
 //!   `wa_file`). `holding` rows stay with `workers/holding.rs`, which sends the holding reply only
 //!   for an `IN_PROGRESS` claim (F19) as a `wa_reply` row this source then delivers
@@ -47,11 +49,15 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use serde_json::{Map, Value};
+#[cfg(feature = "postgres")]
+use sqlx::PgPool;
 use toolaah_api::routes::wa::{BridgeAuth, WaOutboxSource};
 use toolaah_clock::Clock;
 #[cfg(feature = "postgres")]
 use toolaah_db::db::PgDb;
 use toolaah_outbox::queue::{ClaimedRow, Queue};
+#[cfg(feature = "postgres")]
+use toolaah_ports::ErrorCode;
 use toolaah_ports::{Error, WaAck, WaOutKind, WaOutboxItem, WaOutboxPage};
 use toolaah_types::OutboxId;
 
@@ -113,17 +119,27 @@ impl fmt::Debug for BridgeToken {
     }
 }
 
+/// A boxed `Send` future, as the api seams use.
+pub type SentIdsFuture<'a> = Pin<Box<dyn Future<Output = Result<(), Error>> + Send + 'a>>;
+
+/// Where an ack stores the GOWA id its row was sent with, before the row is completed (CR-166).
+pub trait SentIds: Send + Sync {
+    /// Adds `gowa_msg_id` to the sent ids of row `id`; an id already there is a no-op.
+    fn record<'a>(&'a self, id: OutboxId, gowa_msg_id: &'a str) -> SentIdsFuture<'a>;
+}
+
 /// The `GET /v1/wa/outbox` long-poll and its ack over an M21 queue.
 pub struct WaOutbox {
     queue: Arc<Queue>,
+    sent: Arc<dyn SentIds>,
     wait: Arc<dyn Clock>,
 }
 
 impl WaOutbox {
-    /// A source over `queue`, waiting on `wait`, which can be a different clock from the one
-    /// inside `queue`.
-    pub fn new(queue: Arc<Queue>, wait: Arc<dyn Clock>) -> WaOutbox {
-        WaOutbox { queue, wait }
+    /// A source over `queue`, storing acked ids in `sent` and waiting on `wait`, which can be a
+    /// different clock from the one inside `queue`.
+    pub fn new(queue: Arc<Queue>, sent: Arc<dyn SentIds>, wait: Arc<dyn Clock>) -> WaOutbox {
+        WaOutbox { queue, sent, wait }
     }
 
     /// Claims until a claim yields rows to hand out or `wait_ms` has passed on the wait clock,
@@ -140,19 +156,6 @@ impl WaOutbox {
             let mut fail_err = None;
             for row in &batch {
                 match item(row) {
-                    Some(item) if item.claim_key.is_none() && item.reply_to.is_none() => {
-                        match self.queue.complete_kinds(row.id, &KINDS).await {
-                            Ok(()) => page.items.push(item),
-                            Err(e) => {
-                                eprintln!(
-                                    "toolaah-core-bin: wa outbox row {}: complete error {:?}",
-                                    row.id.get(),
-                                    e.code
-                                );
-                                fail_err.get_or_insert(e);
-                            }
-                        }
-                    }
                     Some(item) => page.items.push(item),
                     None => {
                         eprintln!(
@@ -184,6 +187,12 @@ impl WaOutbox {
             self.wait.sleep_until(next).await;
         }
     }
+
+    /// Stores the sent id, then completes the row; a record error leaves it `CLAIMED`.
+    async fn ack_row(&self, id: OutboxId, ack: WaAck) -> Result<(), Error> {
+        self.sent.record(id, &ack.gowa_msg_id).await?;
+        self.queue.complete_kinds(id, &KINDS).await
+    }
 }
 
 impl WaOutboxSource for WaOutbox {
@@ -198,9 +207,9 @@ impl WaOutboxSource for WaOutbox {
     fn ack(
         &self,
         id: OutboxId,
-        _ack: WaAck,
+        ack: WaAck,
     ) -> Pin<Box<dyn Future<Output = Result<(), Error>> + Send + '_>> {
-        Box::pin(self.queue.complete_kinds(id, &KINDS))
+        Box::pin(self.ack_row(id, ack))
     }
 }
 
@@ -232,9 +241,77 @@ fn field(payload: &Map<String, Value>, key: &str) -> Option<String> {
     payload.get(key).and_then(Value::as_str).map(str::to_owned)
 }
 
+/// Appends `$2` to `payload.gowa_msg_ids` (created as `[]` when absent) of row `$1` when its kind
+/// is in `$3` and the array does not hold `$2` yet. Every value is a bound parameter.
+#[cfg(feature = "postgres")]
+const RECORD_SENT_ID: &str = "UPDATE outbox SET payload = jsonb_set(payload, '{gowa_msg_ids}', \
+     COALESCE(payload->'gowa_msg_ids', '[]'::jsonb) || jsonb_build_array($2::text)) \
+     WHERE id = $1 AND kind = ANY($3::text[]) AND jsonb_typeof(payload) = 'object' \
+     AND NOT COALESCE(payload->'gowa_msg_ids', '[]'::jsonb) @> jsonb_build_array($2::text)";
+
+/// As the outbox store: every outbox statement runs under a 1 s lock timeout (0012).
+#[cfg(feature = "postgres")]
+const LOCK_TIMEOUT: &str = "SET LOCAL lock_timeout = '1s'";
+
+/// [`SentIds`] on `outbox.payload.gowa_msg_ids`, one `UPDATE` in its own txn on the outbox pool.
+/// An unknown id or a row of a kind outside [`KINDS`] is left untouched and is still `Ok`: the
+/// ack's `complete_kinds` then answers `NOT_FOUND`.
+#[cfg(feature = "postgres")]
+pub struct PgSentIds {
+    pool: PgPool,
+}
+
+#[cfg(feature = "postgres")]
+impl PgSentIds {
+    /// A recorder over `pool`, the pool `PgDb::outbox()` returns; no I/O.
+    pub fn new(pool: PgPool) -> PgSentIds {
+        PgSentIds { pool }
+    }
+
+    async fn append(&self, id: OutboxId, gowa_msg_id: &str) -> Result<(), Error> {
+        let mut tx = self.pool.begin().await.map_err(db_err)?;
+        sqlx::query(LOCK_TIMEOUT)
+            .execute(&mut *tx)
+            .await
+            .map_err(db_err)?;
+        sqlx::query(RECORD_SENT_ID)
+            .bind(id.get())
+            .bind(gowa_msg_id)
+            .bind(&KINDS[..])
+            .execute(&mut *tx)
+            .await
+            .map_err(db_err)?;
+        tx.commit().await.map_err(db_err)
+    }
+}
+
+#[cfg(feature = "postgres")]
+impl SentIds for PgSentIds {
+    fn record<'a>(&'a self, id: OutboxId, gowa_msg_id: &'a str) -> SentIdsFuture<'a> {
+        Box::pin(self.append(id, gowa_msg_id))
+    }
+}
+
+/// sqlx errors as in `toolaah-db`: pool timeout and `55P03` are `BUSY`, `40001`/`40P01` are
+/// `RETRY_EXHAUSTED`, the rest `INTERNAL`; fixed details only.
+#[cfg(feature = "postgres")]
+fn db_err(e: sqlx::Error) -> Error {
+    let code = match &e {
+        sqlx::Error::PoolTimedOut => ErrorCode::Busy,
+        sqlx::Error::Database(db) => match db.code().as_deref() {
+            Some("55P03") => ErrorCode::Busy,
+            Some("40001" | "40P01") => ErrorCode::RetryExhausted,
+            _ => ErrorCode::Internal,
+        },
+        _ => ErrorCode::Internal,
+    };
+    Error::new(code, "wa outbox ack: database error")
+}
+
 /// The prod source: a queue over `PgOutboxStore::for_kinds(pg.outbox(), KINDS)` with the workers'
-/// `SeqJitter::new(0)` on `clock` (core's `Clock`); the long-poll waits on `wait`, a real
-/// monotonic clock (CR-163). A refused kind set is an `Err`, never an unscoped store.
+/// `SeqJitter::new(0)` on `clock` (core's `Clock`), and [`PgSentIds`] on the same pool; the
+/// long-poll waits on `wait`, a real monotonic clock (CR-163). A refused kind set is an `Err`,
+/// never an unscoped store.
 #[cfg(feature = "postgres")]
 pub fn outbox_from(
     pg: &Arc<PgDb>,
@@ -247,20 +324,46 @@ pub fn outbox_from(
         clock,
         Arc::new(crate::workers::outbox::SeqJitter::new(0)),
     );
-    Ok(WaOutbox::new(Arc::new(queue), wait))
+    let sent = Arc::new(PgSentIds::new(pg.outbox().clone()));
+    Ok(WaOutbox::new(Arc::new(queue), sent, wait))
 }
 
 #[cfg(test)]
 #[allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 mod tests {
     use super::*;
+    use std::sync::Mutex;
     use toolaah_clock::{FakeClock, UtcTime};
     use toolaah_outbox::queue::CLAIM_LEASE;
     use toolaah_outbox::queue::{MemStore, OutboxStore, RowState};
-    use toolaah_ports::MockTx;
+    use toolaah_ports::{ErrorCode, MockTx};
 
-    /// A `MemStore` queue on a `FakeClock`, and the source over it.
-    fn source() -> (Arc<FakeClock>, Arc<MemStore>, WaOutbox) {
+    /// A [`SentIds`] fake: records `(id, gowa_msg_id, row state at that moment)`, or fails every
+    /// call with `BUSY` when `fail` is set.
+    struct Recorder {
+        store: Arc<MemStore>,
+        fail: bool,
+        seen: Mutex<Vec<(OutboxId, String, RowState)>>,
+    }
+
+    impl SentIds for Recorder {
+        fn record<'a>(&'a self, id: OutboxId, gowa_msg_id: &'a str) -> SentIdsFuture<'a> {
+            Box::pin(async move {
+                if self.fail {
+                    return Err(Error::new(ErrorCode::Busy, "recorder down"));
+                }
+                let now = state(&self.store, id);
+                self.seen
+                    .lock()
+                    .unwrap()
+                    .push((id, gowa_msg_id.to_owned(), now));
+                Ok(())
+            })
+        }
+    }
+
+    /// A `MemStore` queue on a `FakeClock`, the recorder and the source over both.
+    fn source(fail: bool) -> (Arc<FakeClock>, Arc<MemStore>, Arc<Recorder>, WaOutbox) {
         let clock = Arc::new(FakeClock::new(UtcTime::from_unix_micros(
             1_800_000_000_000_000,
         )));
@@ -270,8 +373,13 @@ mod tests {
             clock.clone(),
             Arc::new(crate::workers::outbox::SeqJitter::new(0)),
         );
-        let src = WaOutbox::new(Arc::new(queue), clock.clone());
-        (clock, store, src)
+        let sent = Arc::new(Recorder {
+            store: store.clone(),
+            fail,
+            seen: Mutex::new(Vec::new()),
+        });
+        let src = WaOutbox::new(Arc::new(queue), sent.clone(), clock.clone());
+        (clock, store, sent, src)
     }
 
     /// A committed, due `wa_reply` row with `payload`; its id.
@@ -308,12 +416,18 @@ mod tests {
             .collect()
     }
 
-    /// CR-165 (defects row 3): a post-only row (no `claim_key`, no `reply_to`), such as the LKS
-    /// Delivery post, is `DONE` as it is handed out, so it is never handed out again after the
-    /// lease; a row with either key stays `CLAIMED` for the bridge's ack.
+    fn ack(clock: &FakeClock, gowa_msg_id: &str) -> WaAck {
+        let now = clock.now_utc();
+        WaAck::new(gowa_msg_id, now, now, now, now)
+    }
+
+    /// CR-166 (D-646): a post-only row (no `claim_key`, no `reply_to`), such as the LKS Delivery
+    /// post, stays `CLAIMED` when handed out, like a keyed row; unacked, it is handed out again
+    /// after the lease. Its ack records the sent id while it is still `CLAIMED`, then makes it
+    /// `DONE`, and it is not handed out again.
     #[tokio::test]
-    async fn post_only_row_is_done_when_handed_out_and_never_again() {
-        let (clock, store, src) = source();
+    async fn post_only_row_stays_claimed_until_acked_and_records_the_sent_id() {
+        let (clock, store, sent, src) = source(false);
         let post = insert(&store, r#"{"chat_jid":"g2","reply_to":null,"text":"post"}"#).await;
         let reply = insert(&store, r#"{"chat_jid":"g1","reply_to":"m1","text":"hi"}"#).await;
         let keyed = insert(
@@ -323,24 +437,41 @@ mod tests {
         .await;
 
         assert_eq!(poll_ids(&src).await, [post, reply, keyed]);
-        assert_eq!(state(&store, post), RowState::Done);
-        assert_eq!(state(&store, reply), RowState::Claimed);
-        assert_eq!(state(&store, keyed), RowState::Claimed);
+        for id in [post, reply, keyed] {
+            assert_eq!(state(&store, id), RowState::Claimed);
+        }
 
         clock.advance(CLAIM_LEASE + Duration::from_secs(1));
-        assert_eq!(poll_ids(&src).await, [reply, keyed], "after the lease");
-        src.ack(
-            post,
-            WaAck::new(
-                "gowa-1",
-                clock.now_utc(),
-                clock.now_utc(),
-                clock.now_utc(),
-                clock.now_utc(),
-            ),
-        )
-        .await
-        .expect("an ack of the done post is Ok");
+        assert_eq!(
+            poll_ids(&src).await,
+            [post, reply, keyed],
+            "unacked rows after the lease"
+        );
+
+        src.ack(post, ack(&clock, "gowa-1")).await.unwrap();
         assert_eq!(state(&store, post), RowState::Done);
+        assert_eq!(
+            *sent.seen.lock().unwrap(),
+            [(post, "gowa-1".to_owned(), RowState::Claimed)]
+        );
+
+        clock.advance(CLAIM_LEASE + Duration::from_secs(1));
+        assert_eq!(poll_ids(&src).await, [reply, keyed], "after the ack");
+        src.ack(post, ack(&clock, "gowa-2"))
+            .await
+            .expect("a repeat ack of the done post is Ok");
+        assert_eq!(state(&store, post), RowState::Done);
+        assert_eq!(sent.seen.lock().unwrap().len(), 2, "the late id is recorded");
+    }
+
+    /// CR-166: a record error is the ack's error and the row stays `CLAIMED`.
+    #[tokio::test]
+    async fn ack_whose_record_fails_is_err_and_leaves_the_row_claimed() {
+        let (clock, store, _sent, src) = source(true);
+        let post = insert(&store, r#"{"chat_jid":"g2","reply_to":null,"text":"post"}"#).await;
+        assert_eq!(poll_ids(&src).await, [post]);
+        let err = src.ack(post, ack(&clock, "gowa-1")).await.unwrap_err();
+        assert_eq!(err.code, ErrorCode::Busy);
+        assert_eq!(state(&store, post), RowState::Claimed);
     }
 }

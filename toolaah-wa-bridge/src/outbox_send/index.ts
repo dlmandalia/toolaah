@@ -1,6 +1,9 @@
 /**
  * M31 outbox unit (U1.85): long-poll `GET /wa/outbox`, send each item through GOWA,
  * then `POST /wa/outbox/{id}/ack` (contracts/openapi/paths/wa.yaml; WaBridge::outbox/ack).
+ * A keyed row (`claim_key`, else `reply_to`) is acked with its claim's t0/t1 stamps; a
+ * post-only row (neither) is acked with the send time as every stamp, so core learns the
+ * sent GOWA id and marks the row done only then (CR-166). A failed send is never acked.
  * Every dependency is injected. Errors come back as typed values (contracts/errors.toml);
  * nothing is thrown out of `pollOnce` or `run`. `query_escalate` rows go only through
  * `query_escalate_send_hook.ts` (CR-033). `booking_post` rows go only to the injected
@@ -378,7 +381,11 @@ export function createOutboxSender(deps: OutboxSenderDeps): OutboxSender {
     }
 
     const key = item.claim_key ?? item.reply_to;
-    if (key === undefined || key === null) return internal('stamps', item.id, 'no claim_key or reply_to');
+    // A post-only row (the ask question, the Delivery post) has no claim to stamp: the
+    // send time stands for every stamp, and the ack carries its GOWA id to core (CR-166).
+    if (key === undefined || key === null) {
+      return ack(item.id, { gowa_msg_id: gowaMsgId, sent_at: sentAt, t0: sentAt, t1: sentAt, t7: sentAt });
+    }
     let found: Stamps | null;
     try {
       found = await stamps.lookup(key);

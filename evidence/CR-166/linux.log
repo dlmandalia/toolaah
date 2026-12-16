@@ -1,0 +1,154 @@
+run: linux
+date: 2026-12-16T09:03:32Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+rust: rustc 1.100.0 (0ef1bc386 2026-11-09)
+node: v22.23.5
+checkout: 0147202a (factory/406-cr-166-d-646), base origin/main a3a093ff
+
+$ bash -c cd toolaah-wa-bridge && npm test 2>&1 | grep -E "^# (tests|pass|fail)|^not ok"
+# tests 216
+# pass 216
+# fail 0
+exit: 0
+
+$ cargo test --locked -p toolaah-core-bin --lib bridge::tests
+    Finished `test` profile [unoptimized] target(s) in 6.13s
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/879/debug/build/toolaah-core-bin/b35a7c5a8aeee171/out/toolaah_core_bin-b35a7c5a8aeee171)
+
+running 2 tests
+test bridge::tests::ack_whose_record_fails_is_err_and_leaves_the_row_claimed ... ok
+test bridge::tests::post_only_row_stays_claimed_until_acked_and_records_the_sent_id ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 27 filtered out; finished in 0.00s
+exit: 0
+
+## scratch db (primary + vps standby)
+kept tests/.secrets/pg_app_password
+kept tests/.secrets/pg_mon_password
+kept tests/.secrets/pg_repl_password
+kept tests/.secrets/pg_super_password
+diff --git a/compose.test.yml b/compose.test.yml
+index cea9c37e..b72d104e 100644
+--- a/compose.test.yml
++++ b/compose.test.yml
+@@ -19,7 +19,7 @@
+ #   TOOLAAH_TEST_DB_STANDBY_NAME=vps
+ # Password is read from tests/.secrets/pg_app_password (not in the URL / this file).
+ 
+-name: toolaah-test
++name: toolaah-cr166db
+ 
+ secrets:
+   pg_app_password:
+@@ -161,8 +161,6 @@ services:
+     image: postgres:16
+     profiles: ["db", "full"]
+     hostname: toolaah-postgres
+-    ports:
+-      - "127.0.0.1:55432:5432"
+     volumes:
+       - pgdata_t:/var/lib/postgresql/data
+     secrets:
+ Network toolaah-cr166db_default  Creating
+ Network toolaah-cr166db_default  Created
+ Volume toolaah-cr166db_pgdata_t  Creating
+ Volume toolaah-cr166db_pgdata_t  Created
+ Volume toolaah-cr166db_pgdata_t_standby  Creating
+ Volume toolaah-cr166db_pgdata_t_standby  Created
+ Container toolaah-cr166db-toolaah-postgres-1  Creating
+time="2026-12-16T09:03:44Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+time="2026-12-16T09:03:44Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+time="2026-12-16T09:03:44Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+time="2026-12-16T09:03:44Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+ Container toolaah-cr166db-toolaah-postgres-1  Created
+ Container toolaah-cr166db-toolaah-postgres-standby-1  Creating
+time="2026-12-16T09:03:44Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+ Container toolaah-cr166db-toolaah-postgres-standby-1  Created
+ Container toolaah-cr166db-toolaah-postgres-1  Starting
+ Container toolaah-cr166db-toolaah-postgres-1  Started
+ Container toolaah-cr166db-toolaah-postgres-1  Waiting
+ Container toolaah-cr166db-toolaah-postgres-1  Healthy
+ Container toolaah-cr166db-toolaah-postgres-standby-1  Starting
+ Container toolaah-cr166db-toolaah-postgres-standby-1  Started
+ Container toolaah-cr166db-toolaah-postgres-standby-1  Waiting
+ Container toolaah-cr166db-toolaah-postgres-1  Waiting
+ Container toolaah-cr166db-toolaah-postgres-1  Healthy
+ Container toolaah-cr166db-toolaah-postgres-standby-1  Healthy
+up --wait exit: 0
+vps|streaming|sync
+
+(TOOLAAH_REQUIRE_PG=1 TOOLAAH_TEST_DB_URL=postgres://*** for the next commands)
+
+$ cargo test --locked -p toolaah-core-bin --features postgres --test bridge_seams
+    Finished `test` profile [unoptimized] target(s) in 8.33s
+     Running tests/bridge_seams.rs (/home/dipen/.cargo-target/879/debug/build/toolaah-core-bin/47bbf026e2e6bf25/out/bridge_seams-47bbf026e2e6bf25)
+
+running 20 tests
+test bridge_seams_ack_other_kind_not_found_row_unchanged ... ok
+test bridge_seams_outbox_bad_payload_failed ... ok
+test bridge_seams_ack_record_error_is_err_row_stays_claimed ... ok
+test bridge_seams_ack_sets_done_repeat_ok_unknown_not_found ... ok
+test bridge_seams_outbox_fail_error_mid_batch_returns_collected ... ok
+test bridge_seams_outbox_fail_error_only_bad_row_is_err ... ok
+test bridge_seams_outbox_leased_row_not_handed_twice ... ok
+test bridge_seams_outbox_maps_react_and_file ... ok
+test bridge_seams_outbox_returns_due_reply ... ok
+test bridge_seams_outbox_row_during_wait_returned_next_step ... ok
+test bridge_seams_outbox_waits_on_clock_then_empty ... ok
+test bridge_seams_post_only_row_claimed_until_ack_records_sent_id ... ok
+test bridge_seams_router_no_token_file_is_401 ... ok
+test bridge_seams_token_missing_or_empty_is_none ... ok
+test bridge_seams_token_right_is_true ... ok
+test bridge_seams_token_value_never_printed ... ok
+test bridge_seams_token_wrong_is_false ... ok
+test bridge_seams_router_token_file_bearer_then_200 ... ok
+test bridge_seams_pg_kinds_and_ack ... ok
+test bridge_seams_pg_outbox_waits_on_real_time ... ok
+
+test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.85s
+exit: 0
+SKIP db lines: 0
+
+$ cargo test --locked -p toolaah-core-bin --features postgres --test wire_wa_flow -- --nocapture
+    Finished `test` profile [unoptimized] target(s) in 2.38s
+     Running tests/wire_wa_flow.rs (/home/dipen/.cargo-target/879/debug/build/toolaah-core-bin/88a7752f6ccbe38c/out/wire_wa_flow-88a7752f6ccbe38c)
+
+running 10 tests
+cr165 question: Q-001 Cut on T-0001: 35 kg, sq-off MCX 152439. Reply to this message with the buyback premium.
+test cr166_reply_settles_only_the_ask_whose_question_it_quotes ... ok
+cr165 question: Q-001 Cut on T-0001: 35 kg, sq-off MCX 152439. Reply to this message with the buyback premium.
+test cr165_wa_cut_then_chat_reply_writes_nothing ... ok
+cr165 question: Q-001 Cut on T-0001: 35 kg, sq-off MCX 152439. Reply to this message with the buyback premium.
+cr165 delivery posts: [Some("Qty cut settled on T-0001: 35 kg, ₹35455. @919800000101")]
+test cr165_wa_cut_then_answer_settles_and_posts_to_delivery ... ok
+cr165 question: Q-001 Cut on T-0001: 35 kg, sq-off MCX 152439. Reply to this message with the buyback premium.
+test cr166_reply_before_its_question_ack_still_settles ... ok
+test wire_wa_flow_booking_stores_peti_count ... ok
+test wire_wa_flow_booking_writes_trade_react_event_and_done ... ok
+test wire_wa_flow_duplicate_writes_nothing ... ok
+test wire_wa_flow_forced_failure_commits_nothing ... ok
+test wire_wa_flow_outbox_reminder_and_ack ... ok
+test wire_wa_flow_unknown_party_fix_and_cancel_write_nothing ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 17.25s
+exit: 0
+SKIP db lines: 0
+
+## down (trap)
+$ docker compose -p toolaah-cr166db -f compose.test.yml --profile db down -v
+ Container toolaah-cr166db-toolaah-postgres-standby-1  Stopping
+ Container toolaah-cr166db-toolaah-postgres-standby-1  Stopped
+ Container toolaah-cr166db-toolaah-postgres-standby-1  Removing
+ Container toolaah-cr166db-toolaah-postgres-standby-1  Removed
+ Container toolaah-cr166db-toolaah-postgres-1  Stopping
+ Container toolaah-cr166db-toolaah-postgres-1  Stopped
+ Container toolaah-cr166db-toolaah-postgres-1  Removing
+ Container toolaah-cr166db-toolaah-postgres-1  Removed
+ Volume toolaah-cr166db_pgdata_t_standby  Removing
+ Volume toolaah-cr166db_pgdata_t  Removing
+ Network toolaah-cr166db_default  Removing
+ Volume toolaah-cr166db_pgdata_t_standby  Removed
+ Volume toolaah-cr166db_pgdata_t  Removed
+ Network toolaah-cr166db_default  Removed
+$ git checkout -- compose.test.yml
+$ git status --porcelain -- compose.test.yml (expect empty)
