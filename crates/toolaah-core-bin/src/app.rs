@@ -70,7 +70,10 @@
 //!     `wire::notes::PATHS`: qty-cut, settlements list/get, notes list/get/edit/cancel):
 //!     `wire::notes::router` over the core state inside a fourth `edge::wrap`, with the api's
 //!     `bridge_auth` or, without one, a `BridgeAuth` that refuses every bearer (D-602c); an unset
-//!     M38 slot answers 503 `3004` (until CR-122). [`router`] builds all of this and [`start`]
+//!     M38 slot answers 503 `3004` (until CR-122). And `GET /v1/vaults` (CR-164,
+//!     `wire::vaults::PATHS`): `wire::vaults::router` over the core state inside a fifth
+//!     `edge::wrap`, the vaults from `AppState.pg`; without a `PgDb` it answers 503 `3004`.
+//!     [`router`] builds all of this and [`start`]
 //!     serves it. CR-144: the api's `bridge_auth` is `bridge::BridgeToken` from
 //!     `/run/secrets/core_bridge_token`, read once; a missing or empty file leaves it unset, so
 //!     `/wa/*` and `/asks/*` answer 401. Its `wa_outbox` is `bridge::outbox_from` with a `PgDb`
@@ -658,7 +661,8 @@ async fn start_with(
 }
 
 /// Step 10's router, the one [`start`] serves: the api router over [`api_state`], the
-/// pending-delivery report, the invoice paths and the notes paths, each mount in its own
+/// pending-delivery report, the invoice paths, the notes paths and `GET /v1/vaults` (CR-164; 503
+/// `3004` without a `PgDb`), each mount in its own
 /// `edge::wrap`, then the source-auth injection when the api has a `bridge_auth`, which comes from
 /// `/run/secrets/core_bridge_token` (`bridge::BRIDGE_TOKEN_PATH`; unset, so 401, when that file is
 /// missing or empty). Exit 4 when the api state cannot be built.
@@ -711,6 +715,13 @@ fn router_with(
     );
     for path in crate::wire::notes::PATHS {
         router = router.route_service(path, notes.clone().into_service::<axum::body::Body>());
+    }
+    let vaults = toolaah_api::edge::wrap(
+        crate::wire::vaults::router().with_state(state.clone()),
+        state.clock.clone(),
+    );
+    for path in crate::wire::vaults::PATHS {
+        router = router.route_service(path, vaults.clone().into_service::<axum::body::Body>());
     }
     if let Some(auth) = bridge {
         router = toolaah_api::edge::with_source_auth(router, Arc::new(BridgeSource(auth)));

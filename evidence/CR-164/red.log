@@ -1,0 +1,8 @@
+error[E0432]: unresolved import `toolaah_core_bin::wire::vaults`
+  --> crates/toolaah-core-bin/tests/wire_vaults.rs:22:29
+   |
+22 | use toolaah_core_bin::wire::vaults::VAULTS;
+   |                             ^^^^^^ could not find `vaults` in `wire`
+
+For more information about this error, try `rustc --explain E0432`.
+error: could not compile `toolaah-core-bin` (test "wire_vaults") due to 1 previous error

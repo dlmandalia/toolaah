@@ -1,0 +1,37 @@
+run: linux
+date: 2026-12-16T00:29:00Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+rust: rustc 1.100.0 (0ef1bc386 2026-11-09)
+checkout: 01a41430 (factory/405-cr-164-d-644), base origin/main 7a55781e
+
+$ TOOLAAH_REQUIRE_PG=1 TOOLAAH_TEST_DB_URL=postgres://*** cargo test --locked -p toolaah-core-bin --test wire_vaults -- --nocapture
+    Blocking waiting for file lock on build directory
+    Finished `test` profile [unoptimized] target(s) in 32.64s
+     Running tests/wire_vaults.rs (/home/dipen/.cargo-target/874/debug/build/toolaah-core-bin/6622d24cab6220fe/out/wire_vaults-6622d24cab6220fe)
+
+running 2 tests
+toolaah-core-bin: bridge token file /run/secrets/core_bridge_token: missing; /wa/* and /asks/* answer 401
+test wire_vaults_without_pg_is_503_3004 ... ok
+toolaah-core-bin: bridge token file /run/secrets/core_bridge_token: missing; /wa/* and /asks/* answer 401
+test wire_vaults_lists_the_seeded_vaults_in_id_order ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.41s
+exit: 0
+SKIP db lines: 0
+
+$ env -u TOOLAAH_TEST_DB_URL cargo test --locked -p toolaah-core-bin --test wire_vaults -- --nocapture
+    Blocking waiting for file lock on build directory
+    Finished `test` profile [unoptimized] target(s) in 2m 45s
+     Running tests/wire_vaults.rs (/home/dipen/.cargo-target/874/debug/build/toolaah-core-bin/6622d24cab6220fe/out/wire_vaults-6622d24cab6220fe)
+
+running 2 tests
+toolaah-core-bin: bridge token file /run/secrets/core_bridge_token: missing; /wa/* and /asks/* answer 401
+SKIP db: TOOLAAH_TEST_DB_URL unset
+test wire_vaults_lists_the_seeded_vaults_in_id_order ... ok
+test wire_vaults_without_pg_is_503_3004 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+exit: 0
+SKIP db lines: 1
+
+result: PASS
