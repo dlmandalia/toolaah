@@ -787,6 +787,37 @@ async fn cr165_wa_cut_then_answer_settles_and_posts_to_delivery() {
         format!("Qty cut settled on {reference}: 35 kg, ₹35455. @919800000101")
     );
     assert!(!post.contains("@919800000102"), "{post}");
+
+    // Defects row 3: the bridge never acks the post-only Delivery row, so the long-poll completes
+    // it as it is handed out, and it is handed out exactly once.
+    let (status, body) = h.outbox_as(Some(TOKEN)).await;
+    assert_eq!(status, 200, "{body}");
+    let handed: Vec<&Value> = body["items"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|i| i["chat_jid"] == DELIVERY_JID)
+        .collect();
+    assert_eq!(handed.len(), 1, "{body}");
+    assert_eq!(handed[0]["text"], post.as_str());
+    let states: Vec<String> = sqlx::query_scalar(
+        "SELECT state FROM outbox WHERE kind = 'wa_reply' AND payload->>'chat_jid' = $1",
+    )
+    .bind(DELIVERY_JID)
+    .fetch_all(&mut c)
+    .await
+    .unwrap();
+    assert_eq!(states, ["DONE"], "done with no ack");
+    let (status, body) = h.outbox_as(Some(TOKEN)).await;
+    assert_eq!(status, 200, "{body}");
+    assert!(
+        body["items"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .all(|i| i["chat_jid"] != DELIVERY_JID),
+        "not handed out again: {body}"
+    );
     drop(c);
     h.close().await;
 }
