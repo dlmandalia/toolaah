@@ -1,8 +1,10 @@
 //! CR-145 (D-625): the scheduler jobs `Jobs::from_state` builds. `reminders` is a
 //! `PremiumReminder` on CR-137's `PgAwaitingPremium` (reads pool) when the state has a `PgDb` and
 //! the `Settings` and `Outbox` slots, else `None`; `digest` and `asset_gc` stay `None`; `recon` is
-//! the `Recon` slot. The reminders loop runs at start, every 30 min, once after a long jump and on
-//! after a failed pass. The live case (`full_db`, `SKIP db` without a test database) runs the
+//! the `Recon` slot. The reminders loop runs at start, every `REMINDER_EVERY` (60 s, CR-168), once
+//! after a long jump and on after a failed pass. CR-168 (D-648): over a `MemStore` outbox, a trade
+//! that goes INCOMPLETE gets exactly 1 `reminder` row no later than N+1 min later, and a restarted
+//! scheduler adds none. The live case (`full_db`, `SKIP db` without a test database) runs the
 //! wired job twice on one trade awaiting premium: one `reminder` row, then none more.
 // The port `Error` is >= 256 bytes by design (04-lld/00-error-codes §1); mock closures return it.
 #![allow(clippy::result_large_err)]
@@ -18,8 +20,10 @@ use common::*;
 use toolaah_clock::FakeClock;
 use toolaah_core_bin::state::{AppState, Mode, StateBuilder};
 use toolaah_core_bin::workers::scheduler::{self, Jobs};
+use toolaah_outbox::queue::{Jitter, MemStore, Queue, RowState};
 use toolaah_outbox::scheduler::{AwaitingPremium, AwaitingTrade, PremiumReminder};
 use toolaah_ports::*;
+use toolaah_types::TradeId;
 
 /// A state on `MockDb` (no `PgDb`) after `f` sets its slots.
 fn mock_state(clock: Arc<FakeClock>, f: impl FnOnce(&mut StateBuilder)) -> AppState {
@@ -185,10 +189,11 @@ fn committing_db() -> MockDb {
     db
 }
 
-/// 7e: a reminders job runs at start, again after 30 min (not before), once after a multi-day
-/// jump, and the pass after a failed one still runs.
+/// 7e: a reminders job runs at start, again after `REMINDER_EVERY` = 60 s (not before), once after
+/// a multi-day jump, and the pass after a failed one still runs.
 #[tokio::test]
-async fn reminders_loop_every_30_min_no_burst() {
+async fn reminders_loop_every_60_s_no_burst() {
+    assert_eq!(scheduler::REMINDER_EVERY, Duration::from_secs(60));
     let clock = clock();
     let source = Arc::new(CountSource::default());
     let reminder = PremiumReminder::new(
@@ -206,12 +211,12 @@ async fn reminders_loop_every_30_min_no_burst() {
 
     settle().await;
     assert_eq!(calls(), 1, "a pass at start");
-    clock.advance(Duration::from_secs(30 * 60 - 1));
+    clock.advance(Duration::from_secs(59));
     settle().await;
-    assert_eq!(calls(), 1, "not before 30 min");
+    assert_eq!(calls(), 1, "not before 60 s");
     clock.advance(Duration::from_secs(1));
     settle().await;
-    assert_eq!(calls(), 2, "again at 30 min");
+    assert_eq!(calls(), 2, "again at 60 s");
 
     clock.advance(Duration::from_secs(3 * 86_400));
     settle().await;
@@ -231,6 +236,165 @@ async fn reminders_loop_every_30_min_no_burst() {
         .await
         .unwrap()
         .unwrap();
+}
+
+// ------------------------------------------------------------------ CR-168 reminder timing
+
+/// No backoff jitter.
+struct NoJitter;
+
+impl Jitter for NoJitter {
+    fn sample(&self, _max: Duration) -> Duration {
+        Duration::ZERO
+    }
+}
+
+/// `Db` whose txns are `MemStore::begin(MockTx)`, so rows staged in them publish on commit.
+struct MemDb(Arc<MemStore>);
+
+#[async_trait]
+impl Db for MemDb {
+    async fn tx(&self) -> Result<Box<dyn Tx>, Error> {
+        let mut inner = MockTx::new();
+        inner.expect_commit().returning(|| Ok(()));
+        Ok(self.0.begin(Box::new(inner)))
+    }
+
+    async fn quorum_probe(&self) -> Result<(), Error> {
+        Ok(())
+    }
+}
+
+/// One trade that goes INCOMPLETE (awaits premium) at `since`: listed from then on, `reminded`
+/// once the store holds a `reminder` row for it, as `PgAwaitingPremium` reports it.
+struct OneTrade {
+    store: Arc<MemStore>,
+    clock: Arc<FakeClock>,
+    since: UtcTime,
+}
+
+const TRADE: i64 = 7;
+
+#[async_trait]
+impl AwaitingPremium for OneTrade {
+    async fn list(&self, _tx: &mut Box<dyn Tx>) -> Result<Vec<AwaitingTrade>, Error> {
+        if self.clock.now_utc() < self.since {
+            return Ok(Vec::new());
+        }
+        let reminded = reminder_rows(&self.store) > 0;
+        Ok(vec![AwaitingTrade::new(
+            TradeId::new(TRADE),
+            "T-0001",
+            self.since,
+            reminded,
+        )])
+    }
+}
+
+/// `reminder` rows in `store` for [`TRADE`], in any state.
+fn reminder_rows(store: &MemStore) -> usize {
+    let key = format!("\"trade_id\":{TRADE},");
+    store
+        .snapshot()
+        .unwrap()
+        .iter()
+        .filter(|r| r.kind == "reminder" && r.payload.contains(&key))
+        .count()
+}
+
+/// A fresh state on `clock` and a scheduler on it running only the reminders over `store` and
+/// `source` (N = default 30 min).
+fn spawn_reminders(
+    clock: &Arc<FakeClock>,
+    store: &Arc<MemStore>,
+    source: Arc<OneTrade>,
+) -> (AppState, tokio::task::JoinHandle<()>) {
+    let queue = Queue::new(store.clone(), clock.clone(), Arc::new(NoJitter));
+    let reminder = PremiumReminder::new(
+        Arc::new(MemDb(store.clone())),
+        Arc::new(MapSettings::issuer("1")),
+        Arc::new(queue),
+        clock.clone(),
+        source,
+    );
+    let s = test_state(clock.clone());
+    let mut jobs = Jobs::from_state(&s);
+    jobs.reminders = Some(Arc::new(reminder));
+    let handle = scheduler::spawn_with(&s, s.shutdown(), jobs);
+    (s, handle)
+}
+
+async fn stop(s: AppState, handle: tokio::task::JoinHandle<()>) {
+    s.trigger_shutdown();
+    tokio::time::timeout(Duration::from_secs(2), handle)
+        .await
+        .unwrap()
+        .unwrap();
+}
+
+/// CR-168 criteria 1-3: the trade goes INCOMPLETE at `t0` = start + 10 s, just after the start
+/// pass. Advanced in 20 s steps, its one `reminder` row appears no earlier than `t0 + 30 min` and
+/// no later than `t0 + 31 min`; 10 more minutes add none, and neither does a restarted scheduler
+/// over the same store and source in the next 2 min.
+#[tokio::test]
+async fn reminders_within_n_plus_1_min_exactly_once_and_not_after_restart() {
+    let clock = clock();
+    let store = Arc::new(MemStore::new(clock.clone()));
+    let t0 = clock
+        .now_utc()
+        .checked_add(Duration::from_secs(10))
+        .unwrap();
+    let source = Arc::new(OneTrade {
+        store: store.clone(),
+        clock: clock.clone(),
+        since: t0,
+    });
+    let (s, handle) = spawn_reminders(&clock, &store, source.clone());
+    settle().await;
+
+    let n = Duration::from_secs(30 * 60);
+    let limit = t0.checked_add(n + Duration::from_secs(59)).unwrap();
+    let step = Duration::from_secs(20);
+    let mut first: Option<UtcTime> = None;
+    while clock.now_utc() < limit {
+        advance(&clock, step, step).await;
+        let now = clock.now_utc();
+        match reminder_rows(&store) {
+            0 => assert!(first.is_none()),
+            1 => {
+                first.get_or_insert(now);
+            }
+            more => panic!("{more} reminder rows at {now:?}"),
+        }
+    }
+    let first = first.expect("no reminder by t0 + N + 59 s");
+    let after = first.unix_micros() - t0.unix_micros();
+    println!("reminder row seen {} s after t0", after / 1_000_000);
+    assert!(
+        first >= t0.checked_add(n).unwrap(),
+        "reminder {after} us after t0, before N"
+    );
+    assert!(
+        first <= t0.checked_add(n + Duration::from_secs(60)).unwrap(),
+        "reminder {after} us after t0, later than N + 1 min"
+    );
+
+    advance(&clock, Duration::from_secs(600), step).await;
+    assert_eq!(reminder_rows(&store), 1, "exactly 1 reminder per trade");
+    stop(s, handle).await;
+
+    let (s, handle) = spawn_reminders(&clock, &store, source);
+    settle().await;
+    advance(&clock, Duration::from_secs(120), step).await;
+    assert_eq!(
+        reminder_rows(&store),
+        1,
+        "no second reminder after a restart"
+    );
+    let rows = store.snapshot().unwrap();
+    assert_eq!(rows.len(), 1);
+    assert_eq!(rows[0].state, RowState::New);
+    stop(s, handle).await;
 }
 
 // ------------------------------------------------------------------ 7f
