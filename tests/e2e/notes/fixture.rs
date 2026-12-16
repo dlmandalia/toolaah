@@ -2,8 +2,10 @@
 //!
 //! The stack seed (`tests/site/seed.sql`) holds FR-60 settings only. The
 //! suite adds its own master rows from `notes/seed.sql` (one legal entity,
-//! one issuer for the Q series; CR-151). Group JIDs are read from core
-//! Settings at run time and the two member phones are fixed here.
+//! one issuer for the Q series; CR-151) and Settings `default_issuer` (the
+//! lowest issuer id) from `notes/default_issuer.sql`, restarting core when
+//! it adds it (CR-167). Group JIDs are read from core Settings at run time
+//! and the two member phones are fixed here.
 
 /// Compose service names, looked up in `crate::stack::SERVICES`.
 pub const CORE: &str = "toolaah-core";

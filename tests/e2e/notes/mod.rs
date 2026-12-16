@@ -18,15 +18,30 @@
 //! docker compose -f compose.test.yml --profile full down -v
 //! ```
 //!
-//! The suite seeds its own master rows: before the first core call,
-//! `Ctx::start` applies `notes/seed.sql` (one legal entity, one issuer for
-//! the Q series) to the primary through `docker compose exec -T
-//! toolaah-postgres psql`, once per process. A seed failure fails the AT.
+//! The suite seeds its own master rows and settings: before the first core
+//! call, `Ctx::start` runs the seed step once per process, through `docker
+//! compose exec -T toolaah-postgres psql` on the primary (CR-151, CR-167):
+//! `notes/seed.sql` (one legal entity, one issuer for the Q series), then
+//! `notes/default_issuer.sql` (Settings `default_issuer` = the lowest issuer
+//! id, only when no such setting exists). When that adds the setting, the
+//! step restarts `toolaah-core`, `toolaah-wa-bridge` and `toolaah-ai-adapter`
+//! in that order (`restart` then `up -d --wait --no-deps`) and waits for each
+//! to be healthy, because core reads `default_issuer` only when it wires up.
+//! When the setting is already there nothing restarts. No manual setting is
+//! needed. A seed or restart failure fails the AT.
+//!
+//! Each `Ctx::start` drains the stub before it resets it: it polls
+//! `GET /test/sends` until the count and highest `seq` are unchanged for
+//! `QUIET_POLLS` polls in a row, at most `POLL_ATTEMPTS` polls, else it
+//! fails. So a send an earlier AT left in flight cannot land in the next
+//! AT's window (CR-165 defects row 5). AT-FR-126-d also waits for its own
+//! LKS Delivery post before it ends.
 //!
 //! In a live run nothing skips: an unreachable stack, a failed seed, a
 //! missing route or a missing field is an `Err` and the test fails. Known
 //! gaps in the stack and the code under test are listed in
-//! `evidence/U3.22/defects.md` and `evidence/CR-151/defects.md`.
+//! `evidence/U3.22/defects.md`, `evidence/CR-151/defects.md` and
+//! `evidence/CR-167/defects.md`.
 #![deny(
     clippy::unwrap_used,
     clippy::expect_used,
