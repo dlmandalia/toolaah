@@ -2,7 +2,9 @@
 -- Applied by the suite itself (`api::seed` from `Ctx::start`, once per
 -- process) to the primary of `compose.test.yml`, not by `tests/site/seed.sql`
 -- (protected path; see evidence/CR-151/defects.md). Safe to re-run; ids
--- come from the identity columns.
+-- come from the identity columns. Settings `default_issuer` for this issuer
+-- is set right after, from its own statement in `notes/default_issuer.sql`
+-- (CR-167), which also decides whether core is restarted.
 
 -- The legal entity every notes party is created under
 -- (`PartyCreate.legal_entity_id`). The suite reads its id back by name.

@@ -179,5 +179,19 @@ fn at_fr_126_d() -> R<()> {
     check(
         open == 25 * KG_E4,
         format!("remainder {open} e-4 kg, want 25 kg open"),
+    )?;
+    // CR-167 (CR-165 defects row 5): end only once this settle's LKS
+    // Delivery post is in the stub, so it cannot land in the next AT's
+    // window after that AT's reset.
+    let reference = ctx.core.trade(trade)?.reference;
+    eventually(
+        &format!("the LKS Delivery post for trade {reference:?}"),
+        || {
+            let posts = ctx.stub.sends_to(&ctx.delivery)?;
+            Ok(posts
+                .into_iter()
+                .find(|p| !reference.is_empty() && p.message.contains(&reference)))
+        },
     )
+    .map(|_| ())
 }
