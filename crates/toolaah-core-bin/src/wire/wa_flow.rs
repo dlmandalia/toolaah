@@ -14,6 +14,9 @@
 //!   instance, a [`SettingsWaParser`], `Deps.db`, `Deps.outbox`, the [`Notifier`], `Deps.clock` and
 //!   the `wire/apply_deal.rs` `PetiDeal` (`Deps.ledger`, same `Idem`), so `/v1/wa/*` is mounted.
 //!   Without a `PgDb` it stays unset, as `Idem` does.
+//! - CR-165: that `InboundFlow` also gets `with_qty_cut` over [`PgQtyCutLookup`] (the reads pool)
+//!   and `StateBuilder::late_settle_service`, the M38 `SettleService` that `wire/notes.rs` (70)
+//!   fills later; until then, and when it stays unset, the WA cut and answer paths get 3004.
 //! - `AiAdapter` is an [`AiClient`] on the URL set with `StateBuilder::set_ai_adapter_url`. With no
 //!   URL, or one [`AiClient::new`] refuses, the slot stays unset (exit 4 in prod). `app.rs` does
 //!   not set the URL yet.
@@ -35,6 +38,8 @@ use hyper::header::{CONTENT_LENGTH, CONTENT_TYPE, HOST};
 use hyper::rt::{Read, ReadBufCursor, Write};
 use hyper::{Method, Request, Uri};
 use serde_json::{Value, json};
+#[cfg(feature = "postgres")]
+use sqlx::{PgPool, Row};
 use tokio::io::{AsyncRead, AsyncWrite, ReadBuf};
 use tokio::net::TcpStream;
 use tokio::task::AbortHandle;
@@ -49,7 +54,9 @@ use toolaah_ports::{
     ExtractStatus, Intent, ParseCtx, ParseErr, Settings, WaParse,
 };
 #[cfg(feature = "postgres")]
-use toolaah_wa_flow::inbound_flow::InboundFlow;
+use toolaah_types::{AskId, TradeId, Version};
+#[cfg(feature = "postgres")]
+use toolaah_wa_flow::inbound_flow::{CutTrade, InboundFlow, LookupFuture, QtyCutLookup};
 use toolaah_wa_parse::groups::GroupConfig;
 use toolaah_wa_parse::wa_parser::WaParser;
 
@@ -83,7 +90,7 @@ pub fn wire(b: &mut StateBuilder, deps: &Deps) {
             deps.ledger.clone(),
             deps.clock.clone(),
         );
-        b.set_wa_flow(Arc::new(InboundFlow::new(
+        let flow = InboundFlow::new(
             idem,
             Arc::new(SettingsWaParser::new(deps.settings.clone())),
             deps.db.clone(),
@@ -91,7 +98,12 @@ pub fn wire(b: &mut StateBuilder, deps: &Deps) {
             Arc::new(Notifier),
             deps.clock.clone(),
             Arc::new(apply),
-        )));
+        )
+        .with_qty_cut(
+            Arc::new(PgQtyCutLookup::new(pg.reads().clone())),
+            b.late_settle_service(),
+        );
+        b.set_wa_flow(Arc::new(flow));
     }
     let client = b
         .ai_adapter_url()
@@ -99,6 +111,102 @@ pub fn wire(b: &mut StateBuilder, deps: &Deps) {
     if let Some(client) = client {
         b.set_ai_adapter(Arc::new(client));
     }
+}
+
+/// The trade a cut ref names; more than one row is an error.
+#[cfg(feature = "postgres")]
+const TRADE_BY_REF: &str = "SELECT t.id, t.version, c.base_unit FROM trade t \
+     JOIN commodity c ON c.id = t.commodity_id WHERE upper(btrim(t.ref)) = upper($1)";
+
+/// The newest OPEN `settle_prem` ask in chat `$1` with a queued question row, unless `$2` is the
+/// key of a `msg_claim` row (a member's message: the WA `Idem` claims under the raw msg id).
+#[cfg(feature = "postgres")]
+const ASK_FOR_REPLY: &str = "SELECT a.id FROM ask a WHERE a.kind = 'settle_prem' \
+     AND a.state = 'OPEN' AND a.chat_jid = $1 \
+     AND EXISTS (SELECT 1 FROM outbox o WHERE o.ask_id = a.id) \
+     AND NOT EXISTS (SELECT 1 FROM msg_claim m WHERE m.key = $2) \
+     ORDER BY a.id DESC LIMIT 1";
+
+/// The CR-165 `QtyCutLookup` on the `PgDb` reads pool; two reads, no lock, no write.
+///
+/// `settle_ask_for_reply` stands in for an exact match of the replied-to id against the sent
+/// message id of the ask's question, which core does not store: the bridge does not ack a row with
+/// no `claim_key`/`reply_to`, `bridge.rs` drops `gowa_msg_id` and `outbox` has no column for it
+/// (evidence/CR-165/defects.md row 1). Until then a reply in the chat that is not to a member
+/// message answers the newest OPEN `settle_prem` ask there whose question was queued.
+#[cfg(feature = "postgres")]
+pub struct PgQtyCutLookup {
+    pool: PgPool,
+}
+
+#[cfg(feature = "postgres")]
+impl PgQtyCutLookup {
+    /// A lookup over `pool`; no I/O.
+    pub fn new(pool: PgPool) -> PgQtyCutLookup {
+        PgQtyCutLookup { pool }
+    }
+
+    async fn trade(&self, reference: &str) -> Result<Option<CutTrade>, Error> {
+        let rows = sqlx::query(TRADE_BY_REF)
+            .bind(reference)
+            .fetch_all(&self.pool)
+            .await
+            .map_err(db_err)?;
+        let row = match rows.as_slice() {
+            [] => return Ok(None),
+            [row] => row,
+            _ => return Err(internal("more than one trade has this ref")),
+        };
+        let id: i64 = row.try_get("id").map_err(db_err)?;
+        let version: i32 = row.try_get("version").map_err(db_err)?;
+        let base_unit: String = row.try_get("base_unit").map_err(db_err)?;
+        Ok(Some(CutTrade {
+            id: TradeId::new(id),
+            version: Version::new(version),
+            base_unit: base_unit.trim().to_owned(),
+        }))
+    }
+
+    async fn ask(&self, chat_jid: &str, reply_to: &str) -> Result<Option<AskId>, Error> {
+        sqlx::query_scalar::<_, i64>(ASK_FOR_REPLY)
+            .bind(chat_jid)
+            .bind(reply_to)
+            .fetch_optional(&self.pool)
+            .await
+            .map(|id| id.map(AskId::new))
+            .map_err(db_err)
+    }
+}
+
+#[cfg(feature = "postgres")]
+impl QtyCutLookup for PgQtyCutLookup {
+    fn trade_by_ref<'a>(&'a self, reference: &'a str) -> LookupFuture<'a, Option<CutTrade>> {
+        Box::pin(self.trade(reference))
+    }
+
+    fn settle_ask_for_reply<'a>(
+        &'a self,
+        chat_jid: &'a str,
+        reply_to_msg_id: &'a str,
+    ) -> LookupFuture<'a, Option<AskId>> {
+        Box::pin(self.ask(chat_jid, reply_to_msg_id))
+    }
+}
+
+/// sqlx errors as in `toolaah-db`: pool timeout and `55P03` are `BUSY`, `40001`/`40P01` are
+/// `RETRY_EXHAUSTED`, the rest `INTERNAL`; fixed details only.
+#[cfg(feature = "postgres")]
+fn db_err(e: sqlx::Error) -> Error {
+    let code = match &e {
+        sqlx::Error::PoolTimedOut => ErrorCode::Busy,
+        sqlx::Error::Database(db) => match db.code().as_deref() {
+            Some("55P03") => ErrorCode::Busy,
+            Some("40001" | "40P01") => ErrorCode::RetryExhausted,
+            _ => ErrorCode::Internal,
+        },
+        _ => ErrorCode::Internal,
+    };
+    Error::new(code, "qty-cut lookup: database error")
 }
 
 /// `WaParse` over the FR-60 group jids in `Settings`, read on every call.

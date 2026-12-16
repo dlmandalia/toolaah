@@ -24,6 +24,10 @@
 //! `fr60_delivery_jid`, read once at wire time (a change needs a restart); when either is missing,
 //! empty or not a JSON string `SettleService` stays unset (503 / 3004, exit 4 in prod), never a
 //! placeholder jid. Without a `PgDb` both slots stay unset.
+//!
+//! CR-165: the same `Settle` instance also fills the `StateBuilder` late `SettleService` cell
+//! (`fill_late_settle_service`), which the WA flow wired earlier (ORDER 52) reaches M38 through.
+//! When `SettleService` stays unset the cell stays empty, so the WA cut and answer paths get 3004.
 
 use std::sync::Arc;
 
@@ -89,14 +93,16 @@ pub fn wire(b: &mut StateBuilder, d: &Deps) {
                     settings: d.settings.clone(),
                     clock: d.clock.clone(),
                 };
-                b.set_settle_service(Arc::new(Settle::new(
+                let settle: Arc<dyn SettleService> = Arc::new(Settle::new(
                     ports,
                     note_store,
                     PgSettleStore::new(pg.reads().clone()),
                     TradeCutter::new(PgCutStore::new(pg.reads().clone())),
                     ledger_event_hash,
                     config,
-                )));
+                ));
+                b.fill_late_settle_service(settle.clone());
+                b.set_settle_service(settle);
             }
             None => eprintln!(
                 "toolaah-core-bin: SettleService unset: no valid {BULLION_JID_KEY} / \

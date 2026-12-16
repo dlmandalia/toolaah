@@ -16,6 +16,11 @@
 //! - **`ack` / `sse`.** [`AckGate`] and [`SseHub`] live in set-once slots that U2.02's workers fill
 //!   in `spawn`. While `ack` is empty a wait is 3001 `QUORUM_LOST`; while `sse` is empty a publish
 //!   is dropped and a subscribe is 3004 `BUSY`.
+//! - **Late `SettleService` (CR-165).** `wire/wa_flow.rs` (ORDER 52) needs M38, which
+//!   `wire/notes.rs` (ORDER 70) builds. [`StateBuilder::late_settle_service`] hands out a
+//!   `SettleService` that forwards to one shared set-once cell, and
+//!   [`StateBuilder::fill_late_settle_service`] fills it with the slot's `Settle`. While the cell is
+//!   empty every call is 3004 `BUSY`. No wire order changes and nothing does I/O.
 //! - **CPU permits.** `cpu.solver` and `cpu.render` are `Semaphore(1)`; [`acquire`] waits at most the
 //!   per-op timeout on `Clock`, then 3004 `BUSY`.
 //! - **Shutdown (A27).** Cancellable AI/parse tasks run on one path and detached COMMITs on another.
@@ -41,11 +46,13 @@ use toolaah_clock::Clock;
 use toolaah_commodity::units::CommodityUnits;
 use toolaah_db::db::PgDb;
 use toolaah_ports::{
-    AiAdapter, AliasMatcher, AllocEngine, AllocService, Asks, Db, DeliveryService, DoService,
-    DocStore, Error, ErrorCode, ExcessLedger, Idem, Ingest, Ledger, Metrics, Mono, NoteService,
-    Notify, Outbox, PartyService, Pricing, Read, Recon, Render, Series, Settings, SettleService,
-    Sheet, StockService, Tax, TemplateStore, TradeService, Units, VaultDelivery, WaFlow, WaParse,
+    AiAdapter, AliasMatcher, AllocEngine, AllocService, AskRef, Asks, Db, DeliveryService,
+    DoService, DocStore, Error, ErrorCode, ExcessLedger, Idem, Ingest, Ledger, Metrics, Mono, Note,
+    NoteService, Notify, Outbox, PartyService, Pricing, QtyCut, Read, Recon, Render, Series,
+    Settings, SettleService, Settlement, SettlementId, Sheet, StockService, Tax, TemplateStore,
+    TradeService, Units, VaultDelivery, WaFlow, WaParse, WriteCtx,
 };
+use toolaah_types::{AskId, TradeId, Version};
 
 use crate::wire::invoice::InvoiceApi;
 use crate::wire::pending_delivery::Reports;
@@ -419,6 +426,7 @@ pub struct StateBuilder {
     trade_events: Option<Arc<dyn TradeEvents>>,
     invoice: Option<Arc<dyn InvoiceApi>>,
     ai_adapter_url: Option<String>,
+    late_settle: Arc<OnceLock<Arc<dyn SettleService>>>,
     mon: Arc<dyn Mon>,
     shutdown_tx: Arc<watch::Sender<bool>>,
     shutdown: Shutdown,
@@ -439,6 +447,7 @@ impl StateBuilder {
             trade_events: None,
             invoice: None,
             ai_adapter_url: None,
+            late_settle: Arc::new(OnceLock::new()),
             mon,
             shutdown_tx,
             shutdown,
@@ -486,6 +495,17 @@ impl StateBuilder {
     /// The ai-adapter base URL, if one was set (CR-143).
     pub fn ai_adapter_url(&self) -> Option<&str> {
         self.ai_adapter_url.as_deref()
+    }
+
+    /// A `SettleService` forwarding to the late cell (CR-165; module doc); 3004 `BUSY` while
+    /// [`StateBuilder::fill_late_settle_service`] has not run.
+    pub fn late_settle_service(&self) -> Arc<dyn SettleService> {
+        Arc::new(LateSettle(Arc::clone(&self.late_settle)))
+    }
+
+    /// Fills the late `SettleService` cell once; `false` if it was already filled.
+    pub fn fill_late_settle_service(&self, settle: Arc<dyn SettleService>) -> bool {
+        self.late_settle.set(settle).is_ok()
     }
 
     /// The app's shutdown signal, for a wire file whose impl must stop with the app.
@@ -543,6 +563,68 @@ impl StateBuilder {
                 commits: Mutex::new(JoinSet::new()),
             }),
         })
+    }
+}
+
+/// The handle [`StateBuilder::late_settle_service`] returns.
+struct LateSettle(Arc<OnceLock<Arc<dyn SettleService>>>);
+
+impl LateSettle {
+    fn get(&self) -> Result<&Arc<dyn SettleService>, Error> {
+        self.0
+            .get()
+            .ok_or_else(|| Error::new(ErrorCode::Busy, "SettleService not wired"))
+    }
+}
+
+// Hand-written `async_trait` shape: `async-trait` is a dev-dependency of core-bin only.
+impl SettleService for LateSettle {
+    fn qty_cut<'life0, 'life1, 'async_trait>(
+        &'life0 self,
+        ctx: &'life1 WriteCtx,
+        trade: TradeId,
+        expected: Option<Version>,
+        cut: QtyCut,
+    ) -> BoxFut<'async_trait, AskRef>
+    where
+        'life0: 'async_trait,
+        'life1: 'async_trait,
+        Self: 'async_trait,
+    {
+        Box::pin(async move { self.get()?.qty_cut(ctx, trade, expected, cut).await })
+    }
+
+    fn confirm<'life0, 'life1, 'async_trait>(
+        &'life0 self,
+        ctx: &'life1 WriteCtx,
+        ask: AskId,
+        answer: String,
+    ) -> BoxFut<'async_trait, (Settlement, Option<Note>)>
+    where
+        'life0: 'async_trait,
+        'life1: 'async_trait,
+        Self: 'async_trait,
+    {
+        Box::pin(async move { self.get()?.confirm(ctx, ask, answer).await })
+    }
+
+    fn settlement_get<'life0, 'async_trait>(
+        &'life0 self,
+        id: SettlementId,
+    ) -> BoxFut<'async_trait, Settlement>
+    where
+        'life0: 'async_trait,
+        Self: 'async_trait,
+    {
+        Box::pin(async move { self.get()?.settlement_get(id).await })
+    }
+
+    fn settlement_list<'life0, 'async_trait>(&'life0 self) -> BoxFut<'async_trait, Vec<Settlement>>
+    where
+        'life0: 'async_trait,
+        Self: 'async_trait,
+    {
+        Box::pin(async move { self.get()?.settlement_list().await })
     }
 }
 
