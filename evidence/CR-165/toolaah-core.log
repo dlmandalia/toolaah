@@ -1,3 +1,13 @@
+toolaah-core-1  | toolaah-core-bin: DoService unset: no valid default_issuer setting
+toolaah-core-1  | toolaah-core-bin: Asks unset: no valid default_issuer setting
+toolaah-core-1  | toolaah-core-bin: WARN port Ledger not wired in the test stack; placeholder answers 503
+toolaah-core-1  | toolaah-core-bin: WARN port DoService not wired in the test stack; placeholder answers 503
+toolaah-core-1  | toolaah-core-bin: WARN port VaultDelivery not wired in the test stack; placeholder answers 503
+toolaah-core-1  | toolaah-core-bin: WARN port Recon not wired in the test stack; placeholder answers 503
+toolaah-core-1  | toolaah-core-bin: WARN port Asks not wired in the test stack; placeholder answers 503
+toolaah-core-1  | toolaah-core-bin: WARN port Sheet not wired in the test stack; placeholder answers 503
+toolaah-core-1  | toolaah-core-bin: scheduler: digest: no source yet
+toolaah-core-1  | toolaah-core-bin: ingest: M28 serve_stdio() framing is not on this base; no warm child (A29)
 toolaah-core-1  | toolaah-core-bin: WARN port Ledger not wired in the test stack; placeholder answers 503
 toolaah-core-1  | toolaah-core-bin: WARN port VaultDelivery not wired in the test stack; placeholder answers 503
 toolaah-core-1  | toolaah-core-bin: WARN port Recon not wired in the test stack; placeholder answers 503
