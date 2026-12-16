@@ -5,7 +5,8 @@
 # checkout, then TEMPORARILY edits compose.test.yml (top-level `name:` to toolaah-cr165, the two
 # lines that publish 127.0.0.1:55432 removed) so the shared toolaah-test project and its Postgres
 # are untouched; the suite's `docker compose -f compose.test.yml exec` sees the same edit. Brings
-# the stack up with --wait, runs the notes e2e, captures the stub sends, the outbox, ask and
+# the stack up with --wait, sets Settings `default_issuer` in the scratch DB only and restarts
+# toolaah-core (the protected stack seed does not set it), runs the notes e2e, captures the stub sends, the outbox, ask and
 # settlement rows and the core, bridge and stub logs (also saved as evidence/CR-165/<service>.log)
 # before `down -v`, then `git checkout -- compose.test.yml` on every exit path (trap).
 #
@@ -80,6 +81,28 @@ echo "\$ ${DC[*]} up -d --wait"
 up=${PIPESTATUS[0]}
 echo "up --wait exit: $up"
 [ "$up" = 0 ] || failed=1
+"${DC[@]}" ps -a --format 'table {{.Service}}\t{{.Status}}' 2>&1 | mask
+
+# D-631: the settle note needs Settings `default_issuer`, and the stack seed (protected
+# tests/site/seed.sql) does not set it. Issuer id 1 is the one issuer the notes suite's
+# tests/e2e/notes/seed.sql inserts on this fresh stack. Set it in the scratch DB only, then
+# restart toolaah-core so its wire-time Settings snapshot reads it.
+echo
+echo "## scratch-only default_issuer (D-631), then restart toolaah-core"
+sql="insert into setting (key, ver, value, set_by) values ('default_issuer', 1, '\"1\"', 'system') on conflict (key, ver) do nothing"
+echo "\$ ${DC[*]} exec -T toolaah-postgres psql -X -v ON_ERROR_STOP=1 -U postgres -d toolaah_test -c \"$sql\""
+"${DC[@]}" exec -T toolaah-postgres psql -X -v ON_ERROR_STOP=1 -U postgres -d toolaah_test -c "$sql" 2>&1 | mask
+[ "${PIPESTATUS[0]}" = 0 ] || failed=1
+# --no-deps: a plain `up` would re-run the one-shot seed and token jobs. The bridge and the AI
+# adapter are restarted after core so their long-polls reconnect to the new core.
+for svc in toolaah-core toolaah-wa-bridge toolaah-ai-adapter; do
+  echo "\$ ${DC[*]} restart $svc && ${DC[*]} up -d --wait --no-deps $svc"
+  "${DC[@]}" restart "$svc" 2>&1 | mask
+  "${DC[@]}" up -d --wait --no-deps "$svc" 2>&1 | mask
+  up=${PIPESTATUS[0]}
+  echo "$svc restart up --wait exit: $up"
+  [ "$up" = 0 ] || failed=1
+done
 "${DC[@]}" ps -a --format 'table {{.Service}}\t{{.Status}}' 2>&1 | mask
 
 echo
