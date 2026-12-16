@@ -25,6 +25,10 @@
 //! - Pool errors map to `BUSY` (pool timeout, `55P03`), `RETRY_EXHAUSTED` (`40001`, `40P01`) or
 //!   `INTERNAL`; `Tx` errors pass through unchanged. No detail carries a DB message, SQL text or a
 //!   bound value. JSON payloads are built and parsed only with `serde_json`.
+//! - CR-165: `ask_insert` sets `outbox.ask_id` on the question row it queues. `head_write` adds
+//!   `text` to the LKS Delivery row, built inside `HEAD_WRITE` from the settlement row of the same
+//!   txn: `Qty cut settled on <ref>: <qty> <unit>, ₹<amount_rupee>.` and one `@<id>` per mention,
+//!   `<id>` being the mention up to its first `@` (FR-128).
 // The `Error` shape is fixed by 04-lld/00-error-codes §1 (>= 256 bytes); same allowance as toolaah-ports.
 #![allow(clippy::result_large_err)]
 
@@ -132,13 +136,14 @@ const ASK_INSERT: &str = "INSERT INTO ask (kind, q_no, chat_jid, payload, state)
      VALUES ('settle_prem', $1, $2, $3::jsonb, 'OPEN') RETURNING id";
 
 /// The question for a new `settle_prem` ask, as the carry/settle `ASK_OUTBOX_SQL`: `$1` chat_jid,
-/// `$2` q_no, `$3` trade id, `$4` cut qty e4, `$5` has a sq-off MCX, `$6` sq-off MCX paise. Qty
-/// and MCX are trimmed with `numeric`, never a float. 0 rows when the trade is missing.
-const ASK_OUTBOX: &str = "INSERT INTO outbox (kind, payload) SELECT 'wa_reply', \
+/// `$2` q_no, `$3` trade id, `$4` cut qty e4, `$5` has a sq-off MCX, `$6` sq-off MCX paise, `$7`
+/// the ask id (`outbox.ask_id`, CR-165). Qty and MCX are trimmed with `numeric`, never a float. 0
+/// rows when the trade is missing.
+const ASK_OUTBOX: &str = "INSERT INTO outbox (kind, payload, ask_id) SELECT 'wa_reply', \
      jsonb_build_object('chat_jid', $1::text, 'reply_to', NULL, 'text', $2::text || ' Cut on ' || \
      btrim(t.ref) || ': ' || trim_scale($4::bigint / 10000.0)::text || ' ' || btrim(c.base_unit) || \
      CASE WHEN $5 THEN ', sq-off MCX ' || trim_scale($6::bigint / 100.0)::text ELSE '' END || \
-     '. Reply to this message with the buyback premium.') \
+     '. Reply to this message with the buyback premium.'), $7 \
      FROM trade t JOIN commodity c ON c.id = t.commodity_id WHERE t.id = $3";
 
 const ASK_STATE: &str = "SELECT CASE state WHEN 'OPEN' THEN 0 WHEN 'ANSWERED' THEN 1 \
@@ -206,7 +211,11 @@ const HEAD_HASH_CHUNK: &str = "SELECT ('x' || encode(substring(last_hash FROM $1
      'hex'))::bit(64)::bigint FROM ledger_head WHERE id = 1 AND octet_length(last_hash) = 32";
 
 /// C-1 RT2 in one statement: the events, the head, then the `wa_reply` row, which is written
-/// only when the head row was updated and every event was inserted.
+/// only when the head row was updated and every event was inserted. The row's payload is `$4`
+/// plus `text` (FR-128, CR-165): the trade ref, the settled qty in the base unit and
+/// `amount_rupee` of settlement `$6`, read in this statement, then the `@` mentions `$7`. The
+/// settle inserts that settlement earlier in the same txn; when no such row is visible the payload
+/// is `$4` alone.
 const HEAD_WRITE: &str = "WITH ev AS ( \
      INSERT INTO event (seq, prev_hash, hash, at, actor, source, action, object_type, object_id, \
      before, after, version, msg_id, parse, unit_snapshot, asset_sha256) \
@@ -219,7 +228,12 @@ const HEAD_WRITE: &str = "WITH ev AS ( \
      asset_sha256 text) ORDER BY r.seq RETURNING seq), \
      head AS (UPDATE ledger_head SET last_seq = $2, last_hash = decode($3, 'hex') WHERE id = 1 \
      RETURNING id) \
-     INSERT INTO outbox (kind, payload) SELECT 'wa_reply', $4::jsonb FROM head \
+     INSERT INTO outbox (kind, payload) SELECT 'wa_reply', $4::jsonb || coalesce(( \
+     SELECT jsonb_build_object('text', 'Qty cut settled on ' || btrim(t.ref) || ': ' || \
+     trim_scale(s.qty / 10000.0)::text || ' ' || btrim(c.base_unit) || ', ₹' || \
+     s.amount_rupee::text || '.' || $7::text) \
+     FROM settlement s JOIN trade t ON t.id = s.trade_id JOIN commodity c ON c.id = t.commodity_id \
+     WHERE s.id = $6), '{}'::jsonb) FROM head \
      WHERE (SELECT count(*) FROM ev) = $5";
 
 /// The Q series row, made once with the lowest issuer (`series.issuer_id` is NOT NULL).
@@ -434,8 +448,8 @@ impl NoteStore for PgNoteStore {
 ///
 /// `ask_insert` also queues the ask's question as one `wa_reply` outbox row to the ask's
 /// `chat_jid` in the caller's txn (CR-162), so a failed insert or a missing commit keeps neither.
-/// The row leaves `ask_id` and `dest_class` NULL: 0203 has producers insert `dest_class` NULL for
-/// the handoff to set, and nothing reads a `wa_reply` row's `ask_id` to match a reply to its ask.
+/// The row's `ask_id` is the new ask (CR-165: the WA answer lookup finds an ask by its queued
+/// question); `dest_class` stays NULL, as 0203 has producers insert it for the handoff to set.
 #[derive(Clone)]
 pub struct PgSettleStore {
     pool: PgPool,
@@ -672,12 +686,19 @@ impl SettleStore for PgSettleStore {
             "note_id": post.note.map(NoteId::get),
         });
         let count = i64::try_from(events.len()).map_err(|_| internal("too many events"))?;
+        let mut mentions = String::new();
+        for m in &post.mentions {
+            let id = m.split('@').next().unwrap_or_default();
+            let _ = write!(mentions, " @{id}");
+        }
         let params = [
             Param::Text(Cow::Owned(Value::Array(rows).to_string())),
             Param::I64(last.seq.get()),
             Param::Text(Cow::Owned(hex(&last.hash))),
             Param::Text(Cow::Owned(payload.to_string())),
             Param::I64(count),
+            Param::I64(post.settlement.get()),
+            Param::Text(Cow::Owned(mentions)),
         ];
         match tx.execute(HEAD_WRITE, &params).await? {
             1 => Ok(()),
@@ -699,9 +720,8 @@ impl SettleStore for PgSettleStore {
         tx.execute(ASK_EXPIRE, &[Param::I64(ask.get())]).await
     }
 
-    /// `ASK_INSERT`, then `ASK_OUTBOX` queues the question in the same txn (`ask_id` and
-    /// `dest_class` stay NULL; see [`PgSettleStore`]). A question row count other than 1 is
-    /// `INTERNAL`.
+    /// `ASK_INSERT`, then `ASK_OUTBOX` queues the question in the same txn with `ask_id` set
+    /// (see [`PgSettleStore`]). A question row count other than 1 is `INTERNAL`.
     async fn ask_insert(
         &self,
         tx: &mut Box<dyn Tx>,
@@ -736,6 +756,7 @@ impl SettleStore for PgSettleStore {
             Param::I64(ask.qty.e4()),
             Param::Bool(ask.sqoff_mcx.is_some()),
             Param::I64(ask.sqoff_mcx.map_or(0, Money::paise)),
+            Param::I64(id.get()),
         ];
         match tx.execute(ASK_OUTBOX, &question).await? {
             1 => Ok(id),
