@@ -1,0 +1,10 @@
+toolaah-wa-bridge-1  | toolaah-wa-bridge test listener on 0.0.0.0:8080
+toolaah-wa-bridge-1  | {"event":"outbox_errors","errors":[{"code":"INTERNAL","num":9001,"source":"stamps","outbox_id":1,"message":"no claim_key or reply_to"}]}
+toolaah-wa-bridge-1  | {"event":"outbox_errors","errors":[{"code":"INTERNAL","num":9001,"source":"stamps","outbox_id":3,"message":"no claim_key or reply_to"}]}
+toolaah-wa-bridge-1  | {"event":"outbox_errors","errors":[{"code":"INTERNAL","num":9001,"source":"stamps","outbox_id":4,"message":"no claim_key or reply_to"}]}
+toolaah-wa-bridge-1  | {"event":"outbox_errors","errors":[{"code":"INTERNAL","num":9001,"source":"stamps","outbox_id":5,"message":"no claim_key or reply_to"}]}
+toolaah-wa-bridge-1  | {"event":"outbox_errors","errors":[{"code":"INTERNAL","num":9001,"source":"stamps","outbox_id":7,"message":"no claim_key or reply_to"}]}
+toolaah-wa-bridge-1  | {"event":"outbox_errors","errors":[{"code":"INTERNAL","num":9001,"source":"stamps","outbox_id":9,"message":"no claim_key or reply_to"}]}
+toolaah-wa-bridge-1  | {"event":"outbox_errors","errors":[{"code":"INTERNAL","num":9001,"source":"stamps","outbox_id":1,"message":"no claim_key or reply_to"}]}
+toolaah-wa-bridge-1  | {"event":"outbox_errors","errors":[{"code":"INTERNAL","num":9001,"source":"stamps","outbox_id":11,"message":"no claim_key or reply_to"}]}
+toolaah-wa-bridge-1  | {"event":"outbox_errors","errors":[{"code":"INTERNAL","num":9001,"source":"stamps","outbox_id":12,"message":"no claim_key or reply_to"}]}

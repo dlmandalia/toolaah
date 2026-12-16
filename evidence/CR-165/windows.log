@@ -1,0 +1,67 @@
+host: Microsoft Windows NT 10.0.26300.0 (PowerShell 5.1.26100.10248); tests.sh runs in WSL2 launched from the Windows host (cmd.exe -> wsl.exe -d Ubuntu), which counts as the Windows host
+run: windows
+date: 2026-12-16T02:31:45Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+rust: rustc 1.100.0 (0ef1bc386 2026-11-09)
+checkout: bea11a04 (factory/404-cr-165-d-645), base origin/main 7b856d2c
+
+$ cargo test --locked -p toolaah-wa-flow --test inbound_flow --test qty_cut
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.08s
+     Running tests/inbound_flow/main.rs (target/debug/build/toolaah-wa-flow/bbe662a92e606cf0/out/inbound_flow-bbe662a92e606cf0)
+
+running 17 tests
+test inbound_flow_apply_error_status_follows_code ... ok
+test cr165_cut_opens_one_ask ... ok
+test inbound_flow_chat_closes_claim ... ok
+test inbound_flow_chat_lease_lost_rolls_back ... ok
+test cr165_without_qty_cut_nothing_changes ... ok
+test cr165_answer_routes_to_m38 ... ok
+test cr165_answer_errors ... ok
+test cr165_cut_converts_grams_to_the_base_unit ... ok
+test cr165_non_confirming_reply_writes_nothing ... ok
+test inbound_flow_one_task_per_message ... ok
+test at_nfr_1_a_inbound_flow_acks_before_task_and_cancels_at_deadline ... ok
+test inbound_flow_errors_typed_zero_writes ... ok
+test at_fr_61_a_inbound_flow_eyes_only_for_deals ... ok
+test at_fr_110_a_inbound_flow_thumbs_up_only_inside_apply ... ok
+test cr165_unresolvable_cut_writes_only_the_note ... ok
+test inbound_flow_implements_port_against_mock ... ok
+test inbound_flow_apply_error_becomes_group_note ... ok
+
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/qty_cut/main.rs (target/debug/build/toolaah-wa-flow/0759d339b3b9b985/out/qty_cut-0759d339b3b9b985)
+
+running 6 tests
+test at_fr_126_c::qty_cut_at_fr_126_c ... ok
+test at_fr_126_b::qty_cut_at_fr_126_b ... ok
+test at_fr_128_b::qty_cut_at_fr_128_b ... ok
+test premium::premium_paise_refuses_anything_else ... ok
+test at_fr_128_a::qty_cut_at_fr_128_a ... ok
+test premium::premium_paise_reads_rupees_into_paise ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit: 0
+
+(TOOLAAH_REQUIRE_PG=1 TOOLAAH_TEST_DB_URL=postgres://*** for the next command)
+
+$ cargo test --locked -p toolaah-core-bin --test wire_wa_flow -- --nocapture
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.50s
+     Running tests/wire_wa_flow.rs (target/debug/build/toolaah-core-bin/f21b9068c59b85d4/out/wire_wa_flow-f21b9068c59b85d4)
+
+running 8 tests
+cr165 question: Q-001 Cut on T-0001: 35 kg, sq-off MCX 152439. Reply to this message with the buyback premium.
+cr165 delivery posts: [Some("Qty cut settled on T-0001: 35 kg, ₹35455. @919800000101")]
+test cr165_wa_cut_then_answer_settles_and_posts_to_delivery ... ok
+test wire_wa_flow_booking_stores_peti_count ... ok
+test wire_wa_flow_duplicate_writes_nothing ... ok
+cr165 question: Q-001 Cut on T-0001: 35 kg, sq-off MCX 152439. Reply to this message with the buyback premium.
+test cr165_wa_cut_then_chat_reply_writes_nothing ... ok
+test wire_wa_flow_forced_failure_commits_nothing ... ok
+test wire_wa_flow_booking_writes_trade_react_event_and_done ... ok
+test wire_wa_flow_outbox_reminder_and_ack ... ok
+test wire_wa_flow_unknown_party_fix_and_cancel_write_nothing ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.70s
+exit: 0
+SKIP db lines: 0
