@@ -22,8 +22,10 @@
 //!   still returned, and the first such error is returned only when no row was collected; that
 //!   row stays `CLAIMED` until its lease runs out. Every row handed out stays `CLAIMED` until its
 //!   ack, post-only rows (no `claim_key` and no `reply_to`, such as an ask question or the LKS
-//!   Delivery post) included: delivery is at-least-once, and a row not acked is handed out again
-//!   once its lease has passed (CR-166, D-646; evidence/CR-165/defects.md row 3).
+//!   Delivery post) included: delivery is at-least-once (CR-166, D-646; evidence/CR-165/defects.md
+//!   row 3). A row not acked (a failed GOWA send) goes back to `NEW` once its lease has passed,
+//!   with attempts +1 and the `Queue::fail` backoff, and is handed out again once that is due;
+//!   after 10 lapsed leases it is `DEAD`, with the queue's ERROR line and `DEAD` count (CR-168).
 //! - **Ack.** [`SentIds::record`] first stores the ack's `gowa_msg_id` for the row, then
 //!   `Queue::complete_kinds` with [`KINDS`] marks it `DONE`. The Postgres [`PgSentIds`] appends the
 //!   id to the JSON array `outbox.payload.gowa_msg_ids` (no new column), once per distinct id, only
@@ -423,7 +425,7 @@ mod tests {
 
     /// CR-166 (D-646): a post-only row (no `claim_key`, no `reply_to`), such as the LKS Delivery
     /// post, stays `CLAIMED` when handed out, like a keyed row; unacked, it is handed out again
-    /// after the lease. Its ack records the sent id while it is still `CLAIMED`, then makes it
+    /// after the lease and (CR-168) the first backoff. Its ack records the sent id while it is still `CLAIMED`, then makes it
     /// `DONE`, and it is not handed out again.
     #[tokio::test]
     async fn post_only_row_stays_claimed_until_acked_and_records_the_sent_id() {
@@ -442,10 +444,21 @@ mod tests {
         }
 
         clock.advance(CLAIM_LEASE + Duration::from_secs(1));
+        assert!(
+            poll_ids(&src).await.is_empty(),
+            "lapsed: NEW until the backoff"
+        );
+        for id in [post, reply, keyed] {
+            assert_eq!(state(&store, id), RowState::New);
+        }
+        clock.advance(Duration::from_secs(2));
+        // The backoff jitter differs per row, so they come back in due order, not id order.
+        let mut again = poll_ids(&src).await;
+        again.sort_unstable();
         assert_eq!(
-            poll_ids(&src).await,
+            again,
             [post, reply, keyed],
-            "unacked rows after the lease"
+            "unacked rows after the lease and the backoff"
         );
 
         src.ack(post, ack(&clock, "gowa-1")).await.unwrap();
@@ -456,7 +469,14 @@ mod tests {
         );
 
         clock.advance(CLAIM_LEASE + Duration::from_secs(1));
-        assert_eq!(poll_ids(&src).await, [reply, keyed], "after the ack");
+        assert!(
+            poll_ids(&src).await.is_empty(),
+            "second lapse: NEW until the backoff"
+        );
+        clock.advance(Duration::from_secs(3));
+        let mut again = poll_ids(&src).await;
+        again.sort_unstable();
+        assert_eq!(again, [reply, keyed], "after the ack");
         src.ack(post, ack(&clock, "gowa-2"))
             .await
             .expect("a repeat ack of the done post is Ok");

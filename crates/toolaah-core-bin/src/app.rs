@@ -73,6 +73,7 @@
 //!     M38 slot answers 503 `3004` (until CR-122). And `GET /v1/vaults` (CR-164,
 //!     `wire::vaults::PATHS`): `wire::vaults::router` over the core state inside a fifth
 //!     `edge::wrap`, the vaults from `AppState.pg`; without a `PgDb` it answers 503 `3004`.
+//!     And `POST /v1/ops/outbox/requeue` (CR-168, `wire::admin::PATHS`) in a sixth `edge::wrap`.
 //!     [`router`] builds all of this and [`start`]
 //!     serves it. CR-144: the api's `bridge_auth` is `bridge::BridgeToken` from
 //!     `/run/secrets/core_bridge_token`, read once; a missing or empty file leaves it unset, so
@@ -722,6 +723,16 @@ fn router_with(
     );
     for path in crate::wire::vaults::PATHS {
         router = router.route_service(path, vaults.clone().into_service::<axum::body::Body>());
+    }
+    let requeue_auth = bridge
+        .clone()
+        .unwrap_or_else(|| Arc::new(NoBridge) as Arc<dyn BridgeAuth>);
+    let requeue = toolaah_api::edge::wrap(
+        crate::wire::admin::requeue_router(requeue_auth, crate::wire::admin::requeue_store(state)),
+        state.clock.clone(),
+    );
+    for path in crate::wire::admin::PATHS {
+        router = router.route_service(path, requeue.clone().into_service::<axum::body::Body>());
     }
     if let Some(auth) = bridge {
         router = toolaah_api::edge::with_source_auth(router, Arc::new(BridgeSource(auth)));

@@ -34,6 +34,10 @@
 //! (`parse_vm_rss`: kB to bytes, checked). It is Linux only and `None` elsewhere; there is no
 //! cache and no default. `GET /v1/status` serves it as `rss_bytes` (CR-099).
 //!
+//! # Dead outbox rows
+//! `DeadRows` counts the outbox rows that became `DEAD` (`outbox_dead_total`, CR-168) in this
+//! process; `DEAD_ROWS` is the one process-wide instance. It is not stored and never goes down.
+//!
 //! # Deferred
 //! Not built here: HDR histograms per path x hop and the 10 s flush (04-lld/01-budgets-edge.md
 //! row M35), the RSS sampler, alerts and the monthly cost report.
@@ -51,11 +55,13 @@
 #![allow(clippy::result_large_err)]
 
 mod cost;
+mod dead;
 mod latency;
 mod rss;
 mod store;
 
 pub use cost::{CostLine, cost_summary};
+pub use dead::{DEAD_ROWS, DeadRows};
 pub use latency::{p95, reallot_latency, reply_latency, save_latency};
 pub use rss::{
     RSS_ALARM_BYTES, RSS_LIMIT_BYTES, RssLevel, classify_rss, parse_vm_rss, process_rss_bytes,

@@ -7,8 +7,17 @@
 //! the save txn, claims batches of up to 32 due rows (`FOR UPDATE SKIP LOCKED LIMIT 32`), and
 //! finishes rows: `DONE`, back to `NEW` after a backoff, or `DEAD` after 10 failures. Delivery is
 //! at-least-once; consumers dedupe on the row id. Storage goes through the `OutboxStore` seam;
-//! `MemStore` is its in-memory impl and the Postgres impl lives with the wave integrator. Worker
-//! loops and routing by kind are core-bin's (U2.02).
+//! `MemStore` is its in-memory impl and `pg::PgOutboxStore` the Postgres one. Worker loops and
+//! routing by kind are core-bin's (U2.02).
+//!
+//! CR-168 (D-648): a claim whose lease runs out without `complete` or `fail` is a failed attempt.
+//! Before each claim, `claim_batch` (so `next_batch` too) has the store's `expire_leases` apply the
+//! `fail` rule to up to `BATCH` lapsed `CLAIMED` rows: attempts +1, then `NEW` due after `backoff`,
+//! or `DEAD` at `MAX_ATTEMPTS`. One lapse cycle is the lease plus the backoff. Every row made `DEAD`,
+//! by a lapse or by `fail`, writes one stderr line, [`dead_line`] (id, kind and attempts, never the
+//! payload), and adds 1 to the `toolaah-metrics` `DeadRows` counter: the process-wide `DEAD_ROWS`
+//! for `Queue::new`, or the one given to `with_dead_rows`. `requeue_dead` puts `DEAD` rows back to
+//! `NEW` with attempts 0, due now.
 //!
 //! Open values decided here (U1.46 spec, Assumptions):
 //! - Claim lease `CLAIM_LEASE` = 60 s: above the slowest delivery call (vault p99.9 30 s).
@@ -28,11 +37,12 @@ use std::time::Duration;
 use async_trait::async_trait;
 use tokio::sync::Notify;
 use toolaah_clock::{Clock, Mono, UtcTime};
+use toolaah_metrics::metrics::{DEAD_ROWS, DeadRows};
 use toolaah_ports::{Error, ErrorCode, FieldErr, Outbox, OutboxKind, Tx};
 use toolaah_types::OutboxId;
 
 pub use mem::MemStore;
-pub use store::{ClaimedRow, OutboxStore, Row, RowState};
+pub use store::{ClaimedRow, DeadRow, OutboxStore, Row, RowState};
 
 /// Rows per claim, `LIMIT 32` (sql/0012; 04-lld/01-budgets-core M21).
 pub const BATCH: usize = 32;
@@ -88,6 +98,17 @@ pub fn kind_str(kind: OutboxKind) -> Result<&'static str, Error> {
     })
 }
 
+/// The ERROR line for a row made `DEAD`, with `total` the counter after it: row id, kind and
+/// attempts only, never the payload (CR-168).
+pub fn dead_line(row: &DeadRow, total: u64) -> String {
+    format!(
+        "toolaah-core-bin: ERROR outbox row {} kind {} DEAD after {} attempts; outbox_dead_total={total}",
+        row.id.get(),
+        row.kind,
+        row.attempts
+    )
+}
+
 fn validation(path: &'static str, rule: &'static str) -> Error {
     let mut err = Error::new(ErrorCode::Validation, rule);
     err.fields.push(FieldErr::new(path, rule));
@@ -100,10 +121,12 @@ pub struct Queue {
     clock: Arc<dyn Clock>,
     jitter: Arc<dyn Jitter>,
     wake: Arc<Notify>,
+    dead: Arc<DeadRows>,
 }
 
 impl Queue {
-    /// A queue on `store`; `clock` times the waits and `jitter` spreads the retries.
+    /// A queue on `store`; `clock` times the waits and `jitter` spreads the retries. `DEAD` rows
+    /// are counted on the process-wide `DEAD_ROWS`.
     pub fn new(
         store: Arc<dyn OutboxStore>,
         clock: Arc<dyn Clock>,
@@ -114,7 +137,14 @@ impl Queue {
             clock,
             jitter,
             wake: Arc::new(Notify::new()),
+            dead: Arc::clone(&DEAD_ROWS),
         }
+    }
+
+    /// This queue counting `DEAD` rows on `dead` instead of `DEAD_ROWS`; a test seam.
+    pub fn with_dead_rows(mut self, dead: Arc<DeadRows>) -> Queue {
+        self.dead = dead;
+        self
     }
 
     /// The in-process wake `enqueue` signals (04-lld/00-contracts-db-ledger §4).
@@ -146,10 +176,19 @@ impl Queue {
     }
 
     /// Clears `batch` and refills it with up to `BATCH` claimed rows, keeping its capacity; returns
-    /// the earliest `due_at` of the `NEW` rows not yet due, to `sleep_until`.
+    /// the earliest `due_at` of the `NEW` rows not yet due, to `sleep_until`. First up to `BATCH`
+    /// lapsed leases get the `fail` rule (`expire_leases`); each row that makes `DEAD` is reported.
     pub async fn claim_batch(&self, batch: &mut Vec<ClaimedRow>) -> Result<Option<UtcTime>, Error> {
         batch.clear();
         batch.reserve(BATCH);
+        let jitter = &*self.jitter;
+        let retry =
+            move |attempts: u32| (attempts < MAX_ATTEMPTS).then(|| backoff(attempts, jitter));
+        let mut dead = Vec::new();
+        self.store.expire_leases(BATCH, &retry, &mut dead).await?;
+        for row in &dead {
+            self.report(row);
+        }
         self.store.claim(BATCH, CLAIM_LEASE, batch).await?;
         self.store.next_due().await
     }
@@ -188,13 +227,27 @@ impl Queue {
         self.store.complete_kinds(id, kinds).await
     }
 
-    /// Records a failed delivery: `DEAD` at `MAX_ATTEMPTS`, else `NEW` after `backoff`.
+    /// Records a failed delivery: `DEAD` at `MAX_ATTEMPTS` (reported), else `NEW` after `backoff`.
     /// A `DONE`/`DEAD` row is left as is.
     pub async fn fail(&self, id: OutboxId) -> Result<(), Error> {
         let jitter = &*self.jitter;
         let retry =
             move |attempts: u32| (attempts < MAX_ATTEMPTS).then(|| backoff(attempts, jitter));
-        self.store.fail(id, &retry).await
+        if let Some(row) = self.store.fail(id, &retry).await? {
+            self.report(&row);
+        }
+        Ok(())
+    }
+
+    /// Puts the `DEAD` rows among `ids` back to `NEW` with attempts 0, due now; the ids changed,
+    /// ascending. Any other row is left as is, so a repeat changes nothing.
+    pub async fn requeue_dead(&self, ids: &[OutboxId]) -> Result<Vec<OutboxId>, Error> {
+        self.store.requeue_dead(ids).await
+    }
+
+    /// Counts `row` on the `DeadRows` counter and writes its ERROR line.
+    fn report(&self, row: &DeadRow) {
+        eprintln!("{}", dead_line(row, self.dead.record()));
     }
 
     async fn stage(

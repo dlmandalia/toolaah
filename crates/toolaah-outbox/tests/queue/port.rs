@@ -8,8 +8,8 @@ use std::time::Duration;
 use async_trait::async_trait;
 use tokio::sync::Notify;
 use toolaah_outbox::queue::{
-    BACKOFF_CAP, BATCH, CLAIM_LEASE, ClaimedRow, MAX_ATTEMPTS, MemStore, OutboxStore, Queue,
-    RowState, backoff, kind_str,
+    BACKOFF_CAP, BATCH, CLAIM_LEASE, ClaimedRow, DeadRow, MAX_ATTEMPTS, MemStore, OutboxStore,
+    Queue, RowState, backoff, kind_str,
 };
 use toolaah_ports::{Error, Outbox, OutboxKind, Tx};
 use toolaah_types::OutboxId;
@@ -194,9 +194,17 @@ async fn queue_expired_claim_reclaimed() {
     let next = q.claim_batch(&mut batch).await.unwrap();
     assert!(batch.is_empty());
     assert_eq!(next, None, "live claims have no due time");
+    // CR-168: the lapsed lease is attempt 1; the row is handed out again after `backoff(1)`.
     clock.advance(Duration::from_micros(1));
     q.claim_batch(&mut batch).await.unwrap();
+    assert!(
+        batch.is_empty(),
+        "lapsed claim handed out before its backoff"
+    );
+    clock.advance(backoff(1, &FixedJitter { full: false }));
+    q.claim_batch(&mut batch).await.unwrap();
     assert_eq!(batch.iter().map(|r| r.id).collect::<Vec<_>>(), vec![id]);
+    assert_eq!(batch[0].attempts, 1);
 }
 
 async fn queue_not_due_reports_earliest() {
@@ -345,8 +353,21 @@ impl OutboxStore for WakeDuringClaim {
         &self,
         id: OutboxId,
         retry: &(dyn Fn(u32) -> Option<Duration> + Sync),
-    ) -> Result<(), Error> {
+    ) -> Result<Option<DeadRow>, Error> {
         self.inner.fail(id, retry).await
+    }
+
+    async fn expire_leases(
+        &self,
+        limit: usize,
+        retry: &(dyn Fn(u32) -> Option<Duration> + Sync),
+        out: &mut Vec<DeadRow>,
+    ) -> Result<(), Error> {
+        self.inner.expire_leases(limit, retry, out).await
+    }
+
+    async fn requeue_dead(&self, ids: &[OutboxId]) -> Result<Vec<OutboxId>, Error> {
+        self.inner.requeue_dead(ids).await
     }
 
     async fn mark_done(&self, tx: &mut Box<dyn Tx>, id: OutboxId) -> Result<(), Error> {

@@ -4146,6 +4146,7 @@ dependencies = [
  "sqlx",
  "tokio",
  "toolaah-clock",
+ "toolaah-metrics",
  "toolaah-ports",
  "toolaah-types",
  "trybuild",

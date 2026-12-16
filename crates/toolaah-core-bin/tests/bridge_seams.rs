@@ -33,7 +33,9 @@ use toolaah_core_bin::app;
 use toolaah_core_bin::bridge::{BridgeToken, POLL_STEP, SentIds, SentIdsFuture, WaOutbox};
 use toolaah_core_bin::state::{Mode, StateBuilder};
 use toolaah_core_bin::workers::outbox::SeqJitter;
-use toolaah_outbox::queue::{CLAIM_LEASE, ClaimedRow, MemStore, OutboxStore, Queue, RowState};
+use toolaah_outbox::queue::{
+    CLAIM_LEASE, ClaimedRow, DeadRow, MemStore, OutboxStore, Queue, RowState,
+};
 use toolaah_ports::*;
 use toolaah_types::OutboxId;
 use tower::ServiceExt;
@@ -343,11 +345,24 @@ impl OutboxStore for FailFault {
         &self,
         id: OutboxId,
         retry: &(dyn Fn(u32) -> Option<Duration> + Sync),
-    ) -> Result<(), Error> {
+    ) -> Result<Option<DeadRow>, Error> {
         if id == self.id {
             return Err(Error::new(ErrorCode::Internal, "fail fault"));
         }
         self.inner.fail(id, retry).await
+    }
+
+    async fn expire_leases(
+        &self,
+        limit: usize,
+        retry: &(dyn Fn(u32) -> Option<Duration> + Sync),
+        out: &mut Vec<DeadRow>,
+    ) -> Result<(), Error> {
+        self.inner.expire_leases(limit, retry, out).await
+    }
+
+    async fn requeue_dead(&self, ids: &[OutboxId]) -> Result<Vec<OutboxId>, Error> {
+        self.inner.requeue_dead(ids).await
     }
 
     async fn mark_done(&self, tx: &mut Box<dyn Tx>, id: OutboxId) -> Result<(), Error> {
@@ -421,7 +436,7 @@ async fn bridge_seams_ack_sets_done_repeat_ok_unknown_not_found() {
 
 /// CR-166 (D-646): a post-only row (no `claim_key`, no `reply_to`: an ask question, the Delivery
 /// post) is `CLAIMED` after one poll and handed out again after the lease when not acked, like a
-/// keyed row. Its ack records `(id, "gowa-1")` while the row is still `CLAIMED`, then makes it
+/// keyed row (CR-168: once the lapse's first backoff has passed too). Its ack records `(id, "gowa-1")` while the row is still `CLAIMED`, then makes it
 /// `DONE`, and it is not handed out after another lease. Keyed rows behave as before.
 #[tokio::test]
 async fn bridge_seams_post_only_row_claimed_until_ack_records_sent_id() {
@@ -446,7 +461,15 @@ async fn bridge_seams_post_only_row_claimed_until_ack_records_sent_id() {
     assert!(poll_ids(&src).await.is_empty(), "inside the lease");
 
     clock.advance(CLAIM_LEASE + Duration::from_secs(1));
-    assert_eq!(poll_ids(&src).await, [post, keyed], "not acked: again");
+    assert!(
+        poll_ids(&src).await.is_empty(),
+        "lapsed: NEW until the backoff"
+    );
+    clock.advance(Duration::from_secs(2));
+    // The backoff jitter differs per row, so they come back in due order, not id order.
+    let mut again = poll_ids(&src).await;
+    again.sort_unstable();
+    assert_eq!(again, [post, keyed], "not acked: again");
 
     src.ack(post, ack_as("gowa-1")).await.unwrap();
     assert_eq!(state(&store, post), RowState::Done);

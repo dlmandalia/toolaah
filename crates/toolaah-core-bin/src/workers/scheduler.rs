@@ -5,11 +5,17 @@
 //! - **DB class.** writes, inside the jobs it calls.
 //! - **Concurrency.** 1: jobs run one after another.
 //! - **Contract.** Fires the 21:00 IST daily digest (M21 U1.48 `digest::run_pass`, which queues at
-//!   most one per IST day), premium reminders every 30 min (M21 U1.47 `PremiumReminder::run_pass`),
-//!   the nightly recon at [`RECON_AT_IST`] at most once per IST day (`Recon::nightly`) and asset GC
+//!   most one per IST day), the premium reminders pass (M21 U1.47 `PremiumReminder::run_pass`), the
+//!   nightly recon at [`RECON_AT_IST`] at most once per IST day (`Recon::nightly`) and asset GC
 //!   every 24 h (A10) through the optional [`AssetGc`] hook. No job's rules are re-implemented here.
 //!   After a late wake each job runs once and its next slot is counted from now, so missed slots are
 //!   never replayed in a burst.
+//! - **Reminder timing (CR-168, D-648).** The reminders pass runs at loop start, then at the earlier
+//!   of the pass's `PassOutcome::next_wake` (the next trade to fall due) and [`REMINDER_EVERY`]
+//!   (60 s) from now; a failed pass re-arms at [`REMINDER_EVERY`]. So a trade's one reminder
+//!   (FR-72) is queued no later than N+1 min after it started waiting, and a trade that falls due
+//!   between passes is reminded at its due time. The pass's `reminded` check stays the only guard
+//!   against a second row, also across a restart.
 //!
 //! The registered [`spawn`] runs the premium reminders on CR-137's `PgAwaitingPremium` (the
 //! `PgDb::reads()` pool) when the state has a `PgDb` and the `Settings` and `Outbox` slots (CR-145),
@@ -34,8 +40,9 @@ use toolaah_ports::{Outbox, Recon};
 use super::outbox::supervise;
 use crate::state::{AppState, BoxFut, Shutdown};
 
-/// Reminder pass period (04-lld/02-w2-core-bin §2 `scheduler`).
-pub const REMINDER_EVERY: Duration = Duration::from_secs(30 * 60);
+/// Longest gap between reminder passes (CR-168: at most 60 s, so N+1 min; 04-lld/02-w2-core-bin
+/// §2 `scheduler`).
+pub const REMINDER_EVERY: Duration = Duration::from_secs(60);
 /// Asset GC period (A10).
 pub const ASSET_GC_EVERY: Duration = Duration::from_secs(24 * 3600);
 /// Nightly recon time, IST `(hour, minute)`.
@@ -65,7 +72,7 @@ pub struct DigestJob {
 pub struct Jobs {
     /// 21:00 IST digest.
     pub digest: Option<DigestJob>,
-    /// 30 min premium reminders.
+    /// FR-72 premium reminders, at each trade's due time and at least every 60 s.
     pub reminders: Option<Arc<PremiumReminder>>,
     /// Nightly recon.
     pub recon: Option<Arc<dyn Recon>>,
@@ -175,10 +182,14 @@ pub fn spawn_with(s: &AppState, sd: Shutdown, jobs: Jobs) -> JoinHandle<()> {
                 if let (Some(at), Some(job)) = (reminders_at, &jobs.reminders)
                     && at <= now
                 {
-                    if let Err(e) = job.run_pass().await {
-                        eprintln!("toolaah-core-bin: scheduler: reminders failed: {e}");
-                    }
-                    reminders_at = Some(after(now, REMINDER_EVERY));
+                    let every = after(now, REMINDER_EVERY);
+                    reminders_at = Some(match job.run_pass().await {
+                        Ok(pass) => pass.next_wake.map_or(every, |due| due.min(every)),
+                        Err(e) => {
+                            eprintln!("toolaah-core-bin: scheduler: reminders failed: {e}");
+                            every
+                        }
+                    });
                 }
                 if let (Some(at), Some(recon)) = (recon_at, &jobs.recon)
                     && at <= now

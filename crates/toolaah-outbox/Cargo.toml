@@ -9,6 +9,7 @@ sqlx = { workspace = true, optional = true }
 async-trait = { workspace = true }
 serde_json = { workspace = true }
 toolaah-clock = { workspace = true }
+toolaah-metrics = { path = "../toolaah-metrics" }
 toolaah-ports = { workspace = true }
 toolaah-types = { workspace = true }
 tokio = { workspace = true }
