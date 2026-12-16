@@ -1,7 +1,7 @@
 #![cfg(feature = "postgres")]
 //! CR-051 M38 Postgres stores (`PgNoteStore`, `PgSettleStore`) and the `TradeCutter` adapter
-//! against the `compose.test.yml` `db` profile (contracts/sql/0200_note.sql, 0214). Each DB test
-//! builds a fresh schema and drops it at the end; without `TOOLAAH_TEST_DB_URL` it prints
+//! against the `compose.test.yml` `db` profile (contracts/sql/0200_note.sql, 0207, 0214). Each DB
+//! test builds a fresh schema and drops it at the end; without `TOOLAAH_TEST_DB_URL` it prints
 //! `SKIP pg` and returns. Seed rows are plain bound-parameter `INSERT`s. The `TradeCutter` tests
 //! use a test `CutStore` and no database.
 // `toolaah_ports::Error` is >= 256 bytes by design (04-lld/00-error-codes §1), so result_large_err
@@ -87,7 +87,8 @@ impl TestDb {
 
 /// The `contracts/sql` files the M38 tables need, in numeric order. 0014 and 0110 create roles
 /// and grants the test user cannot; no other file adds a table or column these stores use.
-const SQL_FILES: [&str; 10] = [
+/// 0207 adds `outbox.ask_id` (`ask_insert`, CR-165); it needs 0013, 0203 and 0204 before it.
+const SQL_FILES: [&str; 14] = [
     "0001_unit_commodity.sql",
     "0002_party.sql",
     "0003_trade_stock_alloc.sql",
@@ -96,9 +97,25 @@ const SQL_FILES: [&str; 10] = [
     "0010_event_ledger.sql",
     "0011_msg_claim.sql",
     "0012_outbox.sql",
+    "0013_setting_metric.sql",
     "0200_note.sql",
+    "0203_outbox_gate.sql",
+    "0204_booking_post.sql",
+    "0207_dest_jid_banner.sql",
     "0214_note_settlement_nullable.sql",
 ];
+
+/// 0014's role step for the two roles 0204 grants to; a role that exists is left as it is.
+const ROLES: &str = "do $$ begin \
+     if not exists (select from pg_roles where rolname = 'toolaah_app') then \
+     create role toolaah_app login; end if; \
+     if not exists (select from pg_roles where rolname = 'toolaah_ro') then \
+     create role toolaah_ro login; end if; end $$";
+
+/// Serialises [`ROLES`] with the other test harnesses that apply 0014: roles are cluster-wide,
+/// so two first runs on a fresh cluster could both try to create the same role.
+const ROLE_LOCK: &str = "select pg_advisory_lock(hashtext('toolaah_rsc_apply'))";
+const ROLE_UNLOCK: &str = "select pg_advisory_unlock(hashtext('toolaah_rsc_apply'))";
 
 /// `TOOLAAH_TEST_DB_URL` (test code only), a new schema `cr051_{name}_{pid}`, then
 /// [`SQL_FILES`]; `None` (after printing `SKIP pg`) when the variable is unset. Copies the
@@ -120,6 +137,9 @@ async fn test_db(name: &str) -> Option<TestDb> {
     .execute(&mut c)
     .await
     .unwrap();
+    for sql in [ROLE_LOCK, ROLES, ROLE_UNLOCK] {
+        sqlx::raw_sql(sql).execute(&mut c).await.unwrap();
+    }
     let opts = base.clone().options([("search_path", schema.as_str())]);
     let mut c = PgConnection::connect_with(&opts).await.unwrap();
     let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../contracts/sql");
