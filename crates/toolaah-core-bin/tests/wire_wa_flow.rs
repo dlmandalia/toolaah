@@ -9,6 +9,11 @@
 //! Every request goes through that router, so every case fails (503 3004) with `WaFlow` unset. The
 //! background deal task is awaited by polling `msg_claim` (wall time, bounded). Without
 //! `TOOLAAH_TEST_DB_URL` each case prints `SKIP db` (a panic with `TOOLAAH_REQUIRE_PG=1`).
+//!
+//! CR-165: the `cr165_*` cases also run `wire::notes::wire` (the real M38 `Settle` on the schema,
+//! reached by the WA flow through the late `SettleService`), with an issuer row and
+//! `default_issuer` set, and seed one priced sell trade by SQL. A WA qty cut from X opens the
+//! `settle_prem` ask; Y's reply then settles it or, when it is not a premium, writes nothing.
 // The port `Error` is >= 256 bytes by design (04-lld/00-error-codes §1); allowed here as in state.rs.
 #![allow(clippy::result_large_err)]
 
@@ -40,6 +45,10 @@ const TOKEN: &str = "cr158-bridge-token";
 const BULLION_JID: &str = "120363000000000001@g.us";
 const SENDER: &str = "919800000001@s.whatsapp.net";
 const BOOKING: &str = "1 peti -400 Usha Jwels";
+const DELIVERY_JID: &str = "120363000000000002@g.us";
+/// CR-165 cut sender X and premium confirmer Y.
+const X: &str = "919800000101@s.whatsapp.net";
+const Y: &str = "919800000102@s.whatsapp.net";
 
 /// Held by each case: parallel `full_db` migrations on one database race on shared catalog rows.
 static DB: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
@@ -86,13 +95,37 @@ impl Harness {
     /// The app on a fresh `full_db` schema; `fail_ledger` makes every `append` fail. `None` (after
     /// `SKIP db`) without a test database.
     async fn new(name: &str, fail_ledger: bool) -> Option<Harness> {
+        Harness::open(name, fail_ledger, false).await
+    }
+
+    /// `new` plus `wire::notes::wire` and an issuer as `default_issuer` (CR-165).
+    async fn with_settle(name: &str) -> Option<Harness> {
+        Harness::open(name, false, true).await
+    }
+
+    async fn open(name: &str, fail_ledger: bool, settle: bool) -> Option<Harness> {
         let db = full_db(name).await?;
         let clock = clock();
         let pg = Arc::new(PgDb::new(DbConfig::new(scoped_url(&db.schema)), clock.clone()).unwrap());
-        let settings = MapSettings(HashMap::from([
+        let mut settings = HashMap::from([
             ("fr60_bullion_jid", "\"120363000000000001@g.us\""),
             ("fr60_delivery_jid", "\"120363000000000002@g.us\""),
-        ]));
+        ]);
+        if settle {
+            let mut c = db.connect().await;
+            let issuer: i64 = sqlx::query_scalar(
+                "INSERT INTO issuer (legal_co, gstin, fy_series) \
+                 VALUES ('LKS', '24BBBBB0000B1Z5', '26-27') RETURNING id",
+            )
+            .fetch_one(&mut c)
+            .await
+            .unwrap();
+            settings.insert(
+                "default_issuer",
+                Box::leak(issuer.to_string().into_boxed_str()),
+            );
+        }
+        let settings = MapSettings(settings);
         let dp = dep_ports(&db, clock.clone(), settings);
         let ledger = Arc::new(FailLedger {
             inner: Arc::new(PgLedger::new(pg.reads().clone())),
@@ -111,6 +144,9 @@ impl Harness {
         b.set_pg(pg.clone());
         wire::wa::wire(&mut b, &deps);
         wire::wa_flow::wire(&mut b, &deps);
+        if settle {
+            wire::notes::wire(&mut b, &deps);
+        }
         b.set_read(Arc::new(MockRead::new()));
         b.set_settings(Arc::new(MockSettings::new()));
         b.mark_mock("Read");
@@ -189,6 +225,19 @@ impl Harness {
 
     /// `POST /v1/wa/inbound` of `text` in the bullion group as `msg_id`, with `bearer`.
     async fn inbound_as(&self, bearer: Option<&str>, msg_id: &str, text: &str) -> (u16, Value) {
+        self.post_inbound(bearer, msg_id, text, SENDER, None).await
+    }
+
+    /// `POST /v1/wa/inbound` of `text` from `sender` in the bullion group as `msg_id`, replying
+    /// to `reply_to` when set, with `bearer`.
+    async fn post_inbound(
+        &self,
+        bearer: Option<&str>,
+        msg_id: &str,
+        text: &str,
+        sender: &str,
+        reply_to: Option<&str>,
+    ) -> (u16, Value) {
         let auth = bearer.map(|b| format!("Bearer {b}"));
         let mut h = vec![
             ("Idempotency-Key", msg_id),
@@ -198,15 +247,18 @@ impl Harness {
         if let Some(auth) = &auth {
             h.push(("Authorization", auth.as_str()));
         }
-        let body = json!({
+        let mut body = json!({
             "msg_id": msg_id,
             "chat_jid": BULLION_JID,
-            "sender": SENDER,
+            "sender": sender,
             "ts": "2027-01-15T03:00:00Z",
             "text": text,
             "edited": false,
-        })
-        .to_string();
+        });
+        if let Some(reply_to) = reply_to {
+            body["reply_to_msg_id"] = json!(reply_to);
+        }
+        let body = body.to_string();
         self.send("POST", "/v1/wa/inbound", &h, &body).await
     }
 
@@ -232,6 +284,14 @@ impl Harness {
 
     /// The claim's `http_status` once `msg_claim` is DONE (polled for at most 10 s).
     async fn done_status(&self, msg_id: &str) -> i32 {
+        self.done(msg_id)
+            .await
+            .expect("a DONE claim has an http_status")
+    }
+
+    /// The claim's `http_status`, which may be NULL, once `msg_claim` is DONE (polled for at most
+    /// 10 s).
+    async fn done(&self, msg_id: &str) -> Option<i32> {
         let deadline = tokio::time::Instant::now() + Duration::from_secs(10);
         loop {
             let mut c = self.conn().await;
@@ -244,7 +304,7 @@ impl Harness {
             if let Some((state, status)) = &row
                 && state == "DONE"
             {
-                return status.expect("a DONE claim has an http_status");
+                return *status;
             }
             assert!(
                 tokio::time::Instant::now() < deadline,
@@ -566,5 +626,223 @@ async fn wire_wa_flow_duplicate_writes_nothing() {
             .await,
         1
     );
+    h.close().await;
+}
+
+/// One silver peti.
+const PETI: i64 = 300_000;
+/// The sq-off MCX of the CR-165 cut, rupees per kg (GC-16).
+const CUT_TEXT_TAIL: &str = "cut 35 kg, squared off mcx 152439";
+
+impl Harness {
+    /// A priced sell of 2 peti (sell net 153752 rupees/kg: MCX 153000 + premium 752) at version 3,
+    /// with its `T-<id>` ref; the id and the ref.
+    async fn seed_sale(&self) -> (i64, String) {
+        let mut c = self.conn().await;
+        let id: i64 = sqlx::query_scalar(
+            "INSERT INTO trade (side, trade_type, pricing_type, counterparty_id, commodity_id, \
+             qty, qty_packages, premium_paise, mcx_paise, tax_profile, price_state, serial, ref, \
+             source, trade_day, version) VALUES ('sell', 'NORMAL', 'FIXED_MCX', $1, $2, $3, 2, \
+             75200, 15300000, '{}'::jsonb, 'OPEN_PRICED', 42, 'T-?', 'ui', '2027-01-14'::date, 3) \
+             RETURNING id",
+        )
+        .bind(self.party)
+        .bind(self.silver)
+        .bind(2 * PETI)
+        .fetch_one(&mut c)
+        .await
+        .unwrap();
+        let reference: String = sqlx::query_scalar(
+            "UPDATE trade SET ref = 'T-' || lpad(id::text, 4, '0') WHERE id = $1 RETURNING ref",
+        )
+        .bind(id)
+        .fetch_one(&mut c)
+        .await
+        .unwrap();
+        (id, reference)
+    }
+
+    /// `text` from `sender` (replying to `reply_to`) with the right bearer: 202 with no eyes, then
+    /// the claim's `http_status` once it is DONE.
+    async fn wa(
+        &self,
+        msg_id: &str,
+        text: &str,
+        sender: &str,
+        reply_to: Option<&str>,
+    ) -> Option<i32> {
+        let (status, body) = self
+            .post_inbound(Some(TOKEN), msg_id, text, sender, reply_to)
+            .await;
+        assert_eq!(status, 202, "{msg_id}: {body}");
+        assert_eq!(
+            body,
+            json!({"state": "IN_PROGRESS", "eyes": false}),
+            "{msg_id}"
+        );
+        self.done(msg_id).await
+    }
+
+    /// X's WA cut of `reference`: the claim DONE 200 and exactly one OPEN `settle_prem` ask in the
+    /// bullion group, whose question row carries its `ask_id`; the ask id.
+    async fn wa_cut(&self, reference: &str) -> i64 {
+        let msg = "m-cr165-cut";
+        let text = format!("{reference} {CUT_TEXT_TAIL}");
+        assert_eq!(self.wa(msg, &text, X, None).await, Some(200), "{text}");
+        let mut c = self.conn().await;
+        let asks: Vec<(i64, String, String, String)> =
+            sqlx::query_as("SELECT id, q_no, state, chat_jid FROM ask WHERE kind = 'settle_prem'")
+                .fetch_all(&mut c)
+                .await
+                .unwrap();
+        assert_eq!(asks.len(), 1, "one settle_prem ask: {asks:?}");
+        let (ask, q_no, state, chat) = asks[0].clone();
+        assert_eq!((state.as_str(), chat.as_str()), ("OPEN", BULLION_JID));
+        let questions: Vec<String> = sqlx::query_scalar(
+            "SELECT payload->>'text' FROM outbox WHERE kind = 'wa_reply' AND ask_id = $1",
+        )
+        .bind(ask)
+        .fetch_all(&mut c)
+        .await
+        .unwrap();
+        assert_eq!(questions.len(), 1, "{questions:?}");
+        println!("cr165 question: {}", questions[0]);
+        assert!(questions[0].starts_with(&q_no), "{questions:?} {q_no}");
+        assert!(questions[0].contains(reference), "{questions:?}");
+        assert_eq!(self.total("SELECT count(*) FROM settlement").await, 0);
+        ask
+    }
+
+    async fn ask_state(&self, ask: i64) -> String {
+        let mut c = self.conn().await;
+        sqlx::query_scalar("SELECT state FROM ask WHERE id = $1")
+            .bind(ask)
+            .fetch_one(&mut c)
+            .await
+            .unwrap()
+    }
+
+    /// The `text` of every `wa_reply` row to LKS Delivery.
+    async fn delivery_posts(&self) -> Vec<Option<String>> {
+        let mut c = self.conn().await;
+        sqlx::query_scalar(
+            "SELECT payload->>'text' FROM outbox WHERE kind = 'wa_reply' \
+             AND payload->>'chat_jid' = $1 ORDER BY id",
+        )
+        .bind(DELIVERY_JID)
+        .fetch_all(&mut c)
+        .await
+        .unwrap()
+    }
+}
+
+/// CR-165 AC7 and AC8: X's WA cut opens the ask (an unknown ref writes only its note); Y's `300`
+/// reply settles it, and the one LKS Delivery post @mentions X, not Y.
+#[tokio::test]
+async fn cr165_wa_cut_then_answer_settles_and_posts_to_delivery() {
+    let _g = DB.lock().await;
+    let Some(h) = Harness::with_settle("cr165_settle").await else {
+        return;
+    };
+    let (trade, reference) = h.seed_sale().await;
+    let ask = h.wa_cut(&reference).await;
+
+    let unknown = "m-cr165-unknown";
+    let text = format!("T-9999 {CUT_TEXT_TAIL}");
+    assert_eq!(h.wa(unknown, &text, X, None).await, Some(404));
+    assert_eq!(
+        h.total("SELECT count(*) FROM ask WHERE kind = 'settle_prem'")
+            .await,
+        1,
+        "no ask for an unknown ref"
+    );
+    assert_eq!(h.replies(unknown).await, 1, "one wa_reply note");
+
+    // Y answers by replying to the bot's question (a GOWA id, never a claim key).
+    let answer = "m-cr165-answer";
+    h.wa(answer, "300", Y, Some("gowa-ask-question")).await;
+    assert_eq!(
+        h.count(
+            "SELECT count(*) FROM msg_claim WHERE key = $1 AND state = 'DONE'",
+            answer
+        )
+        .await,
+        1
+    );
+    let mut c = h.conn().await;
+    let settled: Vec<(i64, i64)> =
+        sqlx::query_as("SELECT ask_id, amount_rupee FROM settlement WHERE trade_id = $1")
+            .bind(trade)
+            .fetch_all(&mut c)
+            .await
+            .unwrap();
+    assert_eq!(settled, vec![(ask, 35_455)], "35 x (153752 - 152739)");
+    assert_eq!(h.ask_state(ask).await, "ANSWERED");
+    let posts = h.delivery_posts().await;
+    println!("cr165 delivery posts: {posts:?}");
+    assert_eq!(posts.len(), 1, "{posts:?}");
+    let post = posts[0].clone().unwrap_or_default();
+    assert_eq!(
+        post,
+        format!("Qty cut settled on {reference}: 35 kg, ₹35455. @919800000101")
+    );
+    assert!(!post.contains("@919800000102"), "{post}");
+
+    // Defects row 3: the bridge never acks the post-only Delivery row, so the long-poll completes
+    // it as it is handed out, and it is handed out exactly once.
+    let (status, body) = h.outbox_as(Some(TOKEN)).await;
+    assert_eq!(status, 200, "{body}");
+    let handed: Vec<&Value> = body["items"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|i| i["chat_jid"] == DELIVERY_JID)
+        .collect();
+    assert_eq!(handed.len(), 1, "{body}");
+    assert_eq!(handed[0]["text"], post.as_str());
+    let states: Vec<String> = sqlx::query_scalar(
+        "SELECT state FROM outbox WHERE kind = 'wa_reply' AND payload->>'chat_jid' = $1",
+    )
+    .bind(DELIVERY_JID)
+    .fetch_all(&mut c)
+    .await
+    .unwrap();
+    assert_eq!(states, ["DONE"], "done with no ack");
+    let (status, body) = h.outbox_as(Some(TOKEN)).await;
+    assert_eq!(status, 200, "{body}");
+    assert!(
+        body["items"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .all(|i| i["chat_jid"] != DELIVERY_JID),
+        "not handed out again: {body}"
+    );
+    drop(c);
+    h.close().await;
+}
+
+/// CR-165 AC8: a reply that is not a premium settles nothing, leaves the ask OPEN and posts
+/// nothing to LKS Delivery.
+#[tokio::test]
+async fn cr165_wa_cut_then_chat_reply_writes_nothing() {
+    let _g = DB.lock().await;
+    let Some(h) = Harness::with_settle("cr165_chat").await else {
+        return;
+    };
+    let (_, reference) = h.seed_sale().await;
+    let ask = h.wa_cut(&reference).await;
+    let outbox = h.total("SELECT count(*) FROM outbox").await;
+
+    let reply = "m-cr165-chat";
+    let text = "let me check with the party first";
+    assert_eq!(
+        h.wa(reply, text, Y, Some("gowa-ask-question")).await,
+        Some(200)
+    );
+    assert_eq!(h.total("SELECT count(*) FROM settlement").await, 0);
+    assert_eq!(h.ask_state(ask).await, "OPEN");
+    assert!(h.delivery_posts().await.is_empty());
+    assert_eq!(h.total("SELECT count(*) FROM outbox").await, outbox);
     h.close().await;
 }

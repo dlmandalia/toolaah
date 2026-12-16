@@ -1,4 +1,5 @@
 //! U1.57 tests: `InboundFlow` (M24) over `toolaah-ports` mocks, a fake `ApplyDeal` and a fake clock.
+//! CR-165 adds the qty-cut and answer routes over a fake `QtyCutLookup` and `MockSettleService`.
 // `Error` is >= 256 bytes by contract (04-lld/00-error-codes §1); the mock closures return it.
 #![allow(clippy::result_large_err)]
 
@@ -9,12 +10,15 @@ use std::task::{Context, Poll, Waker};
 use std::time::Duration;
 
 use toolaah_ports::{
-    Claim, Clock, Error, ErrorCode, InboundAck, Intent, IstDate, MockDb, MockIdem, MockNotify,
-    MockOutbox, MockTx, MockWaParse, Mono, OutboxKind, ParseErr, Source, StoredResult, Tx, UtcTime,
-    WaFlow, WaInbound, WriteCtx,
+    AskRef, Claim, Clock, Error, ErrorCode, InboundAck, Intent, IstDate, MockDb, MockIdem,
+    MockNotify, MockOutbox, MockSettleService, MockTx, MockWaParse, Mono, OutboxKind, ParseErr,
+    QtyCut, Settlement, SettlementId, Source, StoredResult, Tx, UtcTime, WaFlow, WaInbound,
+    WriteCtx,
 };
-use toolaah_types::OutboxId;
-use toolaah_wa_flow::inbound_flow::{ApplyDeal, ApplyFuture, InboundFlow, Reaction};
+use toolaah_types::{AskId, Money, OutboxId, Qty, TradeId, Version};
+use toolaah_wa_flow::inbound_flow::{
+    ApplyDeal, ApplyFuture, CutTrade, InboundFlow, LookupFuture, QtyCutLookup, Reaction,
+};
 
 const CHAT: &str = "120363000000000001@g.us";
 const SENDER: &str = "919800000001";
@@ -126,6 +130,14 @@ struct Rec {
     commits: usize,
     notes: Vec<ErrorCode>,
     applies: Vec<ApplyCall>,
+    /// `QtyCutLookup::trade_by_ref` arguments.
+    refs: Vec<String>,
+    /// `QtyCutLookup::settle_ask_for_reply` arguments.
+    replies: Vec<(String, String)>,
+    /// `SettleService::qty_cut` calls.
+    cuts: Vec<(WriteCtx, TradeId, Option<Version>, QtyCut)>,
+    /// `SettleService::confirm` calls.
+    confirms: Vec<(WriteCtx, AskId, String)>,
 }
 
 struct FakeApply {
@@ -203,6 +215,12 @@ struct Harness {
 }
 
 fn harness(setup: Setup) -> Harness {
+    build(setup, None, None)
+}
+
+/// `harness`, with `intent` as every parse answer when set, and `with_qty_cut` on the fake lookup
+/// and a mock M38 answering as `cut` says when set.
+fn build(setup: Setup, intent: Option<Intent>, cut: Option<CutSetup>) -> Harness {
     let rec = Arc::new(Mutex::new(Rec::default()));
     let clock = TestClock::at(Duration::from_secs(10));
     let gate = Arc::new(tokio::sync::Notify::new());
@@ -227,6 +245,9 @@ fn harness(setup: Setup) -> Harness {
     let answer = setup.parse;
     parse.expect_parse().returning(move |_, _| {
         lock(&r).parses += 1;
+        if let Some(intent) = &intent {
+            return Ok(intent.clone());
+        }
         answer.map(|kind| {
             let mut intent = Intent::default();
             intent.kind = kind.map(str::to_owned);
@@ -275,6 +296,16 @@ fn harness(setup: Setup) -> Harness {
         Arc::new(clock.clone()),
         Arc::new(apply),
     );
+    let flow = match cut {
+        Some(cut) => flow.with_qty_cut(
+            Arc::new(FakeLookup {
+                rec: Arc::clone(&rec),
+                lookup: cut.lookup,
+            }),
+            Arc::new(mock_m38(&rec, cut.open, cut.confirm)),
+        ),
+        None => flow,
+    };
     Harness {
         flow: Arc::new(flow),
         rec,
@@ -668,4 +699,557 @@ async fn inbound_flow_chat_lease_lost_rolls_back() {
     assert_eq!(rec.finishes.len(), 1);
     assert_eq!(rec.commits, 0);
     assert!(rec.enqueues.is_empty());
+}
+
+// ---------------------------------------------------------------- CR-165 qty cut and answer
+
+/// Sender X: the member who posts the cut.
+const X: &str = "919800000101@s.whatsapp.net";
+/// Member Y: answers the `settle_prem` ask.
+const Y: &str = "919800000102@s.whatsapp.net";
+/// The message id of the bot's ask question in the group.
+const ASKMSG: &str = "ASKMSG";
+const CUT_TEXT: &str = "T-0012 cut 35 kg, squared off mcx 152439";
+
+/// How the fake lookup answers.
+#[derive(Clone, Copy)]
+enum Lookup {
+    /// `T-0012` is trade 12 at version 3 in `kg`; (CHAT, `ASKMSG`) is ask 7; anything else `None`.
+    Known,
+    /// Every call fails with this code.
+    Fail(ErrorCode),
+}
+
+struct FakeLookup {
+    rec: Arc<Mutex<Rec>>,
+    lookup: Lookup,
+}
+
+impl QtyCutLookup for FakeLookup {
+    fn trade_by_ref<'a>(&'a self, reference: &'a str) -> LookupFuture<'a, Option<CutTrade>> {
+        lock(&self.rec).refs.push(reference.to_owned());
+        let lookup = self.lookup;
+        let known = reference.eq_ignore_ascii_case("T-0012");
+        Box::pin(async move {
+            match lookup {
+                Lookup::Fail(code) => Err(Error::new(code, "fake lookup")),
+                Lookup::Known => Ok(known.then(|| CutTrade {
+                    id: TradeId::new(12),
+                    version: Version::new(3),
+                    base_unit: "kg".to_owned(),
+                })),
+            }
+        })
+    }
+
+    fn settle_ask_for_reply<'a>(
+        &'a self,
+        chat_jid: &'a str,
+        reply_to_msg_id: &'a str,
+    ) -> LookupFuture<'a, Option<AskId>> {
+        lock(&self.rec)
+            .replies
+            .push((chat_jid.to_owned(), reply_to_msg_id.to_owned()));
+        let lookup = self.lookup;
+        let known = chat_jid == CHAT && reply_to_msg_id == ASKMSG;
+        Box::pin(async move {
+            match lookup {
+                Lookup::Fail(code) => Err(Error::new(code, "fake lookup")),
+                Lookup::Known => Ok(known.then(|| AskId::new(7))),
+            }
+        })
+    }
+}
+
+/// `with_qty_cut` inputs: the lookup and what the mock M38 answers.
+struct CutSetup {
+    lookup: Lookup,
+    open: Result<(), Error>,
+    confirm: Result<(), Error>,
+}
+
+impl CutSetup {
+    fn ok() -> CutSetup {
+        CutSetup {
+            lookup: Lookup::Known,
+            open: Ok(()),
+            confirm: Ok(()),
+        }
+    }
+}
+
+/// M38 recording every call into `rec`; `open` and `confirm` say how each answers.
+fn mock_m38(
+    rec: &Arc<Mutex<Rec>>,
+    open: Result<(), Error>,
+    confirm: Result<(), Error>,
+) -> MockSettleService {
+    let mut m = MockSettleService::new();
+    let r = Arc::clone(rec);
+    m.expect_qty_cut()
+        .returning(move |ctx, trade, expected, cut| {
+            lock(&r).cuts.push((ctx.clone(), trade, expected, cut));
+            open.clone().map(|()| AskRef::new(AskId::new(7), "Q-007"))
+        });
+    let r = Arc::clone(rec);
+    m.expect_confirm().returning(move |ctx, ask, answer| {
+        lock(&r).confirms.push((ctx.clone(), ask, answer));
+        confirm.clone().map(|()| (settlement(ask), None))
+    });
+    m
+}
+
+fn settlement(ask: AskId) -> Settlement {
+    let at = UtcTime::from_unix_micros(0);
+    Settlement {
+        id: SettlementId::new(1),
+        trade_id: TradeId::new(12),
+        ask_id: ask,
+        cut_msg_id: None,
+        qty: Qty::from_e4(350_000),
+        sell_net: Money::from_paise(0),
+        buyback_net: Money::from_paise(0),
+        diff_per_kg: Money::from_paise(0),
+        sqoff_mcx: Money::from_paise(15_243_900),
+        amount_rupee: 0,
+        trade_version: Version::new(3),
+        settle_dup_key: Vec::new(),
+        dup_ord: 0,
+        today_ist: IstDate::from_utc(at),
+        at,
+    }
+}
+
+/// A parsed `qty_cut`; a missing qty or MCX is named in `unsure_fields`, as the parser does.
+fn cut_intent(qty_e4: Option<i64>, unit: &str, mcx_paise: Option<i64>) -> Intent {
+    let mut intent = Intent::default();
+    intent.kind = Some("qty_cut".to_owned());
+    intent.qty = qty_e4.map(Qty::from_e4);
+    intent.unit = qty_e4.map(|_| unit.to_owned());
+    intent.mcx = mcx_paise.map(Money::from_paise);
+    if qty_e4.is_none() {
+        intent.unsure_fields.push("qty".to_owned());
+    }
+    if mcx_paise.is_none() {
+        intent.unsure_fields.push("mcx".to_owned());
+    }
+    intent
+}
+
+fn cut_35kg() -> Intent {
+    cut_intent(Some(350_000), "kg", Some(15_243_900))
+}
+
+/// `text` from `sender` in CHAT, replying to `reply_to`.
+fn wa(id: &str, text: &str, sender: &str, reply_to: Option<&str>) -> WaInbound {
+    let mut m = WaInbound::new(id, CHAT, sender, UtcTime::from_unix_micros(0), false);
+    m.text = Some(text.to_owned());
+    m.reply_to_msg_id = reply_to.map(str::to_owned);
+    m
+}
+
+fn finished(id: &str, status: u16) -> Vec<(String, i32, StoredResult)> {
+    let mut result = StoredResult::default();
+    result.http_status = Some(status);
+    vec![(id.to_owned(), 1, result)]
+}
+
+/// One message through a fresh flow; the record once its task has run.
+async fn run_one(
+    setup: Setup,
+    intent: Option<Intent>,
+    cut: Option<CutSetup>,
+    m: WaInbound,
+) -> (InboundAck, Arc<Mutex<Rec>>) {
+    let h = build(setup, intent, cut);
+    let ack = h.flow.inbound(m, 20, BUDGET).await;
+    settle().await;
+    (
+        ack.map_err(|e| e.code).unwrap_or_else(|c| panic!("{c}")),
+        h.rec,
+    )
+}
+
+/// The claim closed once with `status`, one `WaReply` note for `code`, nothing else written.
+fn only_note(rec: &Rec, id: &str, code: ErrorCode, status: u16) {
+    assert_eq!(rec.notes, vec![code]);
+    assert_eq!(rec.enqueues.len(), 1, "{:?}", rec.enqueues);
+    let (kind, payload) = &rec.enqueues[0];
+    assert_eq!(*kind, OutboxKind::WaReply);
+    assert!(payload.contains(id), "{payload}");
+    assert_eq!(rec.finishes, finished(id, status));
+    assert_eq!(rec.commits, 1);
+    assert!(rec.confirms.is_empty());
+    assert!(rec.applies.is_empty());
+}
+
+/// Closed once with 200, no reply, no note, no M38 call.
+fn only_chat_close(rec: &Rec, id: &str) {
+    assert_eq!(rec.finishes, finished(id, 200));
+    assert_eq!(rec.commits, 1);
+    assert!(rec.enqueues.is_empty(), "{:?}", rec.enqueues);
+    assert!(rec.notes.is_empty());
+    assert!(rec.cuts.is_empty());
+    assert!(rec.confirms.is_empty());
+    assert!(rec.applies.is_empty());
+}
+
+/// AC1: a WA cut opens one ask through M38 with X as the actor; no 👀, one close 200, no reply.
+#[tokio::test]
+async fn cr165_cut_opens_one_ask() {
+    let (ack, rec) = run_one(
+        Setup::kind(None),
+        Some(cut_35kg()),
+        Some(CutSetup::ok()),
+        wa("m-cut", CUT_TEXT, X, None),
+    )
+    .await;
+    assert_eq!(ack, InboundAck::Accepted { eyes: false });
+    let rec = lock(&rec);
+    assert_eq!(rec.refs, vec!["T-0012".to_owned()]);
+    assert_eq!(rec.cuts.len(), 1);
+    let (ctx, trade, expected, cut) = &rec.cuts[0];
+    assert_eq!(*trade, TradeId::new(12));
+    assert_eq!(*expected, Some(Version::new(3)));
+    assert_eq!(cut.qty, Qty::from_e4(350_000));
+    assert_eq!(cut.sqoff_mcx_paise, Money::from_paise(15_243_900));
+    assert_eq!(ctx.source, Source::Wa);
+    assert_eq!(ctx.actor, X);
+    assert_eq!(ctx.msg_id.as_deref(), Some("m-cut"));
+    assert_eq!(rec.finishes, finished("m-cut", 200));
+    assert_eq!(rec.commits, 1);
+    assert!(rec.enqueues.is_empty());
+    assert!(rec.confirms.is_empty());
+    assert!(rec.applies.is_empty());
+}
+
+/// A cut in grams is passed in the trade's kg; one that is not a whole 1e-4 kg is refused.
+#[tokio::test]
+async fn cr165_cut_converts_grams_to_the_base_unit() {
+    let (_, rec) = run_one(
+        Setup::kind(None),
+        Some(cut_intent(Some(350_000_000), "g", Some(15_243_900))),
+        Some(CutSetup::ok()),
+        wa("m-g", "t-0012 cut 35000 g, mcx 152439", X, None),
+    )
+    .await;
+    {
+        let rec = lock(&rec);
+        assert_eq!(rec.cuts.len(), 1);
+        assert_eq!(rec.cuts[0].3.qty, Qty::from_e4(350_000));
+        assert_eq!(rec.finishes, finished("m-g", 200));
+    }
+
+    for (qty, unit) in [(1, "g"), (350_000, "peti")] {
+        let (_, rec) = run_one(
+            Setup::kind(None),
+            Some(cut_intent(Some(qty), unit, Some(15_243_900))),
+            Some(CutSetup::ok()),
+            wa("m-unit", CUT_TEXT, X, None),
+        )
+        .await;
+        let rec = lock(&rec);
+        assert!(rec.cuts.is_empty(), "{qty} {unit}");
+        only_note(&rec, "m-unit", ErrorCode::Validation, 422);
+    }
+}
+
+/// AC2: an unresolvable cut calls no M38 open (or one that fails) and answers with the note.
+#[tokio::test]
+async fn cr165_unresolvable_cut_writes_only_the_note() {
+    // Unknown ref: NotFound, 404.
+    let (ack, rec) = run_one(
+        Setup::kind(None),
+        Some(cut_35kg()),
+        Some(CutSetup::ok()),
+        wa(
+            "m-unknown",
+            "T-9999 cut 35 kg, squared off mcx 152439",
+            X,
+            None,
+        ),
+    )
+    .await;
+    assert_eq!(ack, InboundAck::Accepted { eyes: false });
+    {
+        let rec = lock(&rec);
+        assert_eq!(rec.refs, vec!["T-9999".to_owned()]);
+        assert!(rec.cuts.is_empty());
+        only_note(&rec, "m-unknown", ErrorCode::NotFound, 404);
+    }
+
+    // Qty unsure, MCX unsure, or two refs: Validation, 422, no lookup.
+    for (text, intent) in [
+        ("T-0012 cut kg", cut_intent(None, "kg", Some(15_243_900))),
+        ("T-0012 cut 35 kg", cut_intent(Some(350_000), "kg", None)),
+        ("T-0012 T-0013 cut 35 kg, mcx 152439", cut_35kg()),
+    ] {
+        let (_, rec) = run_one(
+            Setup::kind(None),
+            Some(intent),
+            Some(CutSetup::ok()),
+            wa("m-unsure", text, X, None),
+        )
+        .await;
+        let rec = lock(&rec);
+        assert!(rec.refs.is_empty(), "{text}");
+        assert!(rec.cuts.is_empty(), "{text}");
+        only_note(&rec, "m-unsure", ErrorCode::Validation, 422);
+    }
+
+    // The same ref twice is one ref.
+    let (_, rec) = run_one(
+        Setup::kind(None),
+        Some(cut_35kg()),
+        Some(CutSetup::ok()),
+        wa("m-twice", "T-0012 cut 35 kg mcx 152439 (t-0012)", X, None),
+    )
+    .await;
+    assert_eq!(lock(&rec).cuts.len(), 1);
+
+    // M38 refuses the open (qty above the open qty): one call, the Validation note, 422.
+    let (_, rec) = run_one(
+        Setup::kind(None),
+        Some(cut_35kg()),
+        Some(CutSetup {
+            open: Err(Error::new(ErrorCode::Validation, "qty above open qty")),
+            ..CutSetup::ok()
+        }),
+        wa("m-over", CUT_TEXT, X, None),
+    )
+    .await;
+    {
+        let rec = lock(&rec);
+        assert_eq!(rec.cuts.len(), 1);
+        only_note(&rec, "m-over", ErrorCode::Validation, 422);
+    }
+
+    // A lookup error: its code's note and status.
+    let (_, rec) = run_one(
+        Setup::kind(None),
+        Some(cut_35kg()),
+        Some(CutSetup {
+            lookup: Lookup::Fail(ErrorCode::Busy),
+            ..CutSetup::ok()
+        }),
+        wa("m-busy", CUT_TEXT, X, None),
+    )
+    .await;
+    {
+        let rec = lock(&rec);
+        assert!(rec.cuts.is_empty());
+        only_note(&rec, "m-busy", ErrorCode::Busy, 503);
+    }
+
+    // A lost lease is dropped: nothing written, no close.
+    let (_, rec) = run_one(
+        Setup::kind(None),
+        Some(cut_35kg()),
+        Some(CutSetup {
+            open: Err(Error::new(ErrorCode::ClaimLeaseLost, "lost")),
+            ..CutSetup::ok()
+        }),
+        wa("m-lost", CUT_TEXT, X, None),
+    )
+    .await;
+    {
+        let rec = lock(&rec);
+        assert_eq!(rec.cuts.len(), 1);
+        assert!(rec.notes.is_empty());
+        assert!(rec.enqueues.is_empty());
+        assert!(rec.finishes.is_empty());
+        assert_eq!(rec.commits, 0);
+    }
+
+    // No ref in the text: chat.
+    let (ack, rec) = run_one(
+        Setup::kind(None),
+        Some(cut_intent(None, "kg", None)),
+        Some(CutSetup::ok()),
+        wa("m-prices", "prices cut today", X, None),
+    )
+    .await;
+    assert_eq!(ack, InboundAck::Accepted { eyes: false });
+    let rec = lock(&rec);
+    assert!(rec.refs.is_empty());
+    only_chat_close(&rec, "m-prices");
+}
+
+/// AC3: Y's `300` in reply to the ask message goes to the M38 confirm as `30000` paise.
+#[tokio::test]
+async fn cr165_answer_routes_to_m38() {
+    for parse in [Ok(None), Err(ParseErr::Unknown)] {
+        let mut setup = Setup::kind(None);
+        setup.parse = parse;
+        let (ack, rec) = run_one(
+            setup,
+            None,
+            Some(CutSetup::ok()),
+            wa("m-ans", "300", Y, Some(ASKMSG)),
+        )
+        .await;
+        assert_eq!(ack, InboundAck::Accepted { eyes: false });
+        let rec = lock(&rec);
+        assert_eq!(rec.replies, vec![(CHAT.to_owned(), ASKMSG.to_owned())]);
+        assert_eq!(rec.confirms.len(), 1);
+        let (ctx, ask, answer) = &rec.confirms[0];
+        assert_eq!(*ask, AskId::new(7));
+        assert_eq!(answer, "30000");
+        assert_eq!(ctx.source, Source::Wa);
+        assert_eq!(ctx.actor, Y);
+        assert_eq!(ctx.msg_id.as_deref(), Some("m-ans"));
+        assert!(rec.enqueues.is_empty(), "{:?}", rec.enqueues);
+        assert!(rec.notes.is_empty());
+        assert!(rec.cuts.is_empty());
+        // The close after M38's own claim DONE (it covers the `Stored` path).
+        assert_eq!(rec.finishes, finished("m-ans", 200));
+    }
+
+    // That close failing (the claim is already DONE) is ignored and rolls back.
+    let (_, rec) = run_one(
+        Setup {
+            finish: Err(ErrorCode::ClaimLeaseLost),
+            ..Setup::kind(None)
+        },
+        None,
+        Some(CutSetup::ok()),
+        wa("m-done", "₹ 300", Y, Some(ASKMSG)),
+    )
+    .await;
+    let rec = lock(&rec);
+    assert_eq!(rec.confirms.len(), 1);
+    assert_eq!(rec.confirms[0].2, "30000");
+    assert_eq!(rec.finishes.len(), 1);
+    assert_eq!(rec.commits, 0);
+    assert!(rec.enqueues.is_empty());
+}
+
+/// M38 confirm errors: a stale version that re-asked closes 200; a lost lease is dropped; any
+/// other code is its note.
+#[tokio::test]
+async fn cr165_answer_errors() {
+    let mut stale = Error::new(ErrorCode::VersionStale, "re-asked");
+    stale.ask_id = Some(AskId::new(8));
+    let (_, rec) = run_one(
+        Setup::kind(None),
+        None,
+        Some(CutSetup {
+            confirm: Err(stale),
+            ..CutSetup::ok()
+        }),
+        wa("m-stale", "300", Y, Some(ASKMSG)),
+    )
+    .await;
+    {
+        let rec = lock(&rec);
+        assert_eq!(rec.confirms.len(), 1);
+        assert_eq!(rec.finishes, finished("m-stale", 200));
+        assert!(rec.enqueues.is_empty());
+        assert!(rec.notes.is_empty());
+    }
+
+    for (code, status) in [(ErrorCode::VersionStale, 409), (ErrorCode::Validation, 422)] {
+        let (_, rec) = run_one(
+            Setup::kind(None),
+            None,
+            Some(CutSetup {
+                confirm: Err(Error::new(code, "confirm failed")),
+                ..CutSetup::ok()
+            }),
+            wa("m-bad", "300", Y, Some(ASKMSG)),
+        )
+        .await;
+        let rec = lock(&rec);
+        assert_eq!(rec.notes, vec![code]);
+        assert_eq!(rec.enqueues.len(), 1);
+        assert_eq!(rec.finishes, finished("m-bad", status));
+    }
+
+    let (_, rec) = run_one(
+        Setup::kind(None),
+        None,
+        Some(CutSetup {
+            confirm: Err(Error::new(ErrorCode::ClaimLeaseLost, "lost")),
+            ..CutSetup::ok()
+        }),
+        wa("m-lost", "300", Y, Some(ASKMSG)),
+    )
+    .await;
+    let rec = lock(&rec);
+    assert!(rec.notes.is_empty());
+    assert!(rec.enqueues.is_empty());
+    assert!(rec.finishes.is_empty());
+}
+
+/// AC4: a reply that is not a premium, or replies to no ask, is chat; a deal reply is a deal.
+#[tokio::test]
+async fn cr165_non_confirming_reply_writes_nothing() {
+    for (text, reply_to) in [
+        ("let me check with the party first", ASKMSG),
+        ("300", "OTHERMSG"),
+    ] {
+        let (ack, rec) = run_one(
+            Setup::kind(None),
+            None,
+            Some(CutSetup::ok()),
+            wa("m-chat", text, Y, Some(reply_to)),
+        )
+        .await;
+        assert_eq!(ack, InboundAck::Accepted { eyes: false });
+        only_chat_close(&lock(&rec), "m-chat");
+    }
+
+    // A lookup error on a reply that is not a number never reaches the lookup.
+    let (_, rec) = run_one(
+        Setup::kind(None),
+        None,
+        Some(CutSetup {
+            lookup: Lookup::Fail(ErrorCode::Busy),
+            ..CutSetup::ok()
+        }),
+        wa("m-words", "ok sure", Y, Some(ASKMSG)),
+    )
+    .await;
+    {
+        let rec = lock(&rec);
+        assert!(rec.replies.is_empty());
+        only_chat_close(&rec, "m-words");
+    }
+
+    let (ack, rec) = run_one(
+        Setup::kind(Some("trade")),
+        None,
+        Some(CutSetup::ok()),
+        wa("m-deal", "s 1 kg ram 150", Y, Some(ASKMSG)),
+    )
+    .await;
+    assert_eq!(ack, InboundAck::Accepted { eyes: true });
+    let rec = lock(&rec);
+    assert_eq!(rec.applies.len(), 1);
+    assert!(rec.replies.is_empty());
+    assert!(rec.confirms.is_empty());
+}
+
+/// AC5: without `with_qty_cut` a cut and a numeric reply are chat, as before CR-165.
+#[tokio::test]
+async fn cr165_without_qty_cut_nothing_changes() {
+    let (ack, rec) = run_one(
+        Setup::kind(None),
+        Some(cut_35kg()),
+        None,
+        wa("m-cut", CUT_TEXT, X, None),
+    )
+    .await;
+    assert_eq!(ack, InboundAck::Accepted { eyes: false });
+    only_chat_close(&lock(&rec), "m-cut");
+
+    let (ack, rec) = run_one(
+        Setup::kind(None),
+        None,
+        None,
+        wa("m-ans", "300", Y, Some(ASKMSG)),
+    )
+    .await;
+    assert_eq!(ack, InboundAck::Accepted { eyes: false });
+    only_chat_close(&lock(&rec), "m-ans");
 }

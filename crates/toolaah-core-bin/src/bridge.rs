@@ -20,10 +20,16 @@
 //!   one stderr line with its id only. A `fail` error is one more stderr line with the row id and
 //!   the error code, and the poll goes on through the batch (CR-149): the good rows collected are
 //!   still returned, and the first such error is returned only when no row was collected; that
-//!   row stays `CLAIMED` until its lease runs out. The ack is `Queue::complete_kinds` with
-//!   [`KINDS`]: it completes only a row of a kind in [`KINDS`], and a repeat ack of such a row is
-//!   `Ok`. An unknown id, or the id of a row of any other kind, is `NOT_FOUND` (404) and that row
-//!   stays in its state (CR-150). `gowa_msg_id`, `sent_at`, `t0`, `t1` and `t7` are not stored.
+//!   row stays `CLAIMED` until its lease runs out. A post-only row (no `claim_key` and no
+//!   `reply_to`, such as an ask question or the LKS Delivery post) is completed by its outbox id
+//!   with `Queue::complete_kinds` as it is handed out, because the bridge cannot ack it (it keys
+//!   its stamps on one of the two), so it is never handed out again (CR-165,
+//!   evidence/CR-165/defects.md row 3). If that complete errors, the row is not handed out and the
+//!   error is handled like a `fail` error, with its own stderr line. The ack is
+//!   `Queue::complete_kinds` with [`KINDS`]: it completes only a row of a kind in [`KINDS`], and a
+//!   repeat ack of such a row is `Ok`. An unknown id, or the id of a row of any other kind, is
+//!   `NOT_FOUND` (404) and that row stays in its state (CR-150). `gowa_msg_id`, `sent_at`, `t0`,
+//!   `t1` and `t7` are not stored.
 //! - **Kinds.** [`outbox_from`] scopes the Postgres store to [`KINDS`] (`wa_reply`, `wa_react`,
 //!   `wa_file`). `holding` rows stay with `workers/holding.rs`, which sends the holding reply only
 //!   for an `IN_PROGRESS` claim (F19) as a `wa_reply` row this source then delivers
@@ -134,6 +140,19 @@ impl WaOutbox {
             let mut fail_err = None;
             for row in &batch {
                 match item(row) {
+                    Some(item) if item.claim_key.is_none() && item.reply_to.is_none() => {
+                        match self.queue.complete_kinds(row.id, &KINDS).await {
+                            Ok(()) => page.items.push(item),
+                            Err(e) => {
+                                eprintln!(
+                                    "toolaah-core-bin: wa outbox row {}: complete error {:?}",
+                                    row.id.get(),
+                                    e.code
+                                );
+                                fail_err.get_or_insert(e);
+                            }
+                        }
+                    }
                     Some(item) => page.items.push(item),
                     None => {
                         eprintln!(
@@ -229,4 +248,99 @@ pub fn outbox_from(
         Arc::new(crate::workers::outbox::SeqJitter::new(0)),
     );
     Ok(WaOutbox::new(Arc::new(queue), wait))
+}
+
+#[cfg(test)]
+#[allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
+mod tests {
+    use super::*;
+    use toolaah_clock::{FakeClock, UtcTime};
+    use toolaah_outbox::queue::CLAIM_LEASE;
+    use toolaah_outbox::queue::{MemStore, OutboxStore, RowState};
+    use toolaah_ports::MockTx;
+
+    /// A `MemStore` queue on a `FakeClock`, and the source over it.
+    fn source() -> (Arc<FakeClock>, Arc<MemStore>, WaOutbox) {
+        let clock = Arc::new(FakeClock::new(UtcTime::from_unix_micros(
+            1_800_000_000_000_000,
+        )));
+        let store = Arc::new(MemStore::new(clock.clone()));
+        let queue = Queue::new(
+            store.clone(),
+            clock.clone(),
+            Arc::new(crate::workers::outbox::SeqJitter::new(0)),
+        );
+        let src = WaOutbox::new(Arc::new(queue), clock.clone());
+        (clock, store, src)
+    }
+
+    /// A committed, due `wa_reply` row with `payload`; its id.
+    async fn insert(store: &MemStore, payload: &str) -> OutboxId {
+        let mut inner = MockTx::new();
+        inner.expect_commit().returning(|| Ok(()));
+        let mut tx = store.begin(Box::new(inner));
+        let id = store
+            .insert(&mut tx, "wa_reply", payload.to_owned(), Duration::ZERO)
+            .await
+            .unwrap();
+        tx.commit().await.unwrap();
+        id
+    }
+
+    fn state(store: &MemStore, id: OutboxId) -> RowState {
+        store
+            .snapshot()
+            .unwrap()
+            .into_iter()
+            .find(|r| r.id == id)
+            .unwrap()
+            .state
+    }
+
+    /// The ids handed out by one `wait_ms = 0` poll.
+    async fn poll_ids(src: &WaOutbox) -> Vec<OutboxId> {
+        src.poll(0)
+            .await
+            .unwrap()
+            .items
+            .iter()
+            .map(|i| i.id)
+            .collect()
+    }
+
+    /// CR-165 (defects row 3): a post-only row (no `claim_key`, no `reply_to`), such as the LKS
+    /// Delivery post, is `DONE` as it is handed out, so it is never handed out again after the
+    /// lease; a row with either key stays `CLAIMED` for the bridge's ack.
+    #[tokio::test]
+    async fn post_only_row_is_done_when_handed_out_and_never_again() {
+        let (clock, store, src) = source();
+        let post = insert(&store, r#"{"chat_jid":"g2","reply_to":null,"text":"post"}"#).await;
+        let reply = insert(&store, r#"{"chat_jid":"g1","reply_to":"m1","text":"hi"}"#).await;
+        let keyed = insert(
+            &store,
+            r#"{"chat_jid":"g1","claim_key":"k1","text":"hold"}"#,
+        )
+        .await;
+
+        assert_eq!(poll_ids(&src).await, [post, reply, keyed]);
+        assert_eq!(state(&store, post), RowState::Done);
+        assert_eq!(state(&store, reply), RowState::Claimed);
+        assert_eq!(state(&store, keyed), RowState::Claimed);
+
+        clock.advance(CLAIM_LEASE + Duration::from_secs(1));
+        assert_eq!(poll_ids(&src).await, [reply, keyed], "after the lease");
+        src.ack(
+            post,
+            WaAck::new(
+                "gowa-1",
+                clock.now_utc(),
+                clock.now_utc(),
+                clock.now_utc(),
+                clock.now_utc(),
+            ),
+        )
+        .await
+        .expect("an ack of the done post is Ok");
+        assert_eq!(state(&store, post), RowState::Done);
+    }
 }

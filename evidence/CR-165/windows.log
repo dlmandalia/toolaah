@@ -1,0 +1,119 @@
+host: Microsoft Windows NT 10.0.26300.0 (PowerShell 5.1.26100.10248); tests.sh runs in WSL2 launched from the Windows host (cmd.exe -> wsl.exe -d Ubuntu), which counts as the Windows host
+run: windows
+date: 2026-12-16T03:58:00Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+rust: rustc 1.100.0 (0ef1bc386 2026-11-09)
+checkout: 20227bcb (factory/404-cr-165-d-645), base origin/main 7b856d2c
+
+$ cargo test --locked -p toolaah-wa-flow --test inbound_flow --test qty_cut
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 17.82s
+     Running tests/inbound_flow/main.rs (/home/dipen/.toolaah-factory/tmp/404-target/debug/build/toolaah-wa-flow/bbe662a92e606cf0/out/inbound_flow-bbe662a92e606cf0)
+
+running 17 tests
+test cr165_cut_opens_one_ask ... ok
+test inbound_flow_chat_closes_claim ... ok
+test inbound_flow_chat_lease_lost_rolls_back ... ok
+test inbound_flow_apply_error_status_follows_code ... ok
+test cr165_without_qty_cut_nothing_changes ... ok
+test cr165_answer_routes_to_m38 ... ok
+test inbound_flow_apply_error_becomes_group_note ... ok
+test cr165_answer_errors ... ok
+test cr165_cut_converts_grams_to_the_base_unit ... ok
+test cr165_non_confirming_reply_writes_nothing ... ok
+test at_nfr_1_a_inbound_flow_acks_before_task_and_cancels_at_deadline ... ok
+test at_fr_110_a_inbound_flow_thumbs_up_only_inside_apply ... ok
+test inbound_flow_errors_typed_zero_writes ... ok
+test cr165_unresolvable_cut_writes_only_the_note ... ok
+test at_fr_61_a_inbound_flow_eyes_only_for_deals ... ok
+test inbound_flow_implements_port_against_mock ... ok
+test inbound_flow_one_task_per_message ... ok
+
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/qty_cut/main.rs (/home/dipen/.toolaah-factory/tmp/404-target/debug/build/toolaah-wa-flow/0759d339b3b9b985/out/qty_cut-0759d339b3b9b985)
+
+running 6 tests
+test at_fr_126_c::qty_cut_at_fr_126_c ... ok
+test at_fr_128_a::qty_cut_at_fr_128_a ... ok
+test at_fr_126_b::qty_cut_at_fr_126_b ... ok
+test at_fr_128_b::qty_cut_at_fr_128_b ... ok
+test premium::premium_paise_refuses_anything_else ... ok
+test premium::premium_paise_reads_rupees_into_paise ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit: 0
+
+$ cargo test --locked -p toolaah-core-bin --lib bridge::tests
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 48s
+     Running unittests src/lib.rs (/home/dipen/.toolaah-factory/tmp/404-target/debug/build/toolaah-core-bin/e63e7de2079fd791/out/toolaah_core_bin-e63e7de2079fd791)
+
+running 1 test
+test bridge::tests::post_only_row_is_done_when_handed_out_and_never_again ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 27 filtered out; finished in 0.00s
+exit: 0
+
+(TOOLAAH_REQUIRE_PG=1 TOOLAAH_TEST_DB_URL=postgres://*** for the next command)
+
+$ cargo test --locked -p toolaah-core-bin --test wire_wa_flow -- --nocapture
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 14.62s
+     Running tests/wire_wa_flow.rs (/home/dipen/.toolaah-factory/tmp/404-target/debug/build/toolaah-core-bin/f21b9068c59b85d4/out/wire_wa_flow-f21b9068c59b85d4)
+
+running 8 tests
+cr165 question: Q-001 Cut on T-0001: 35 kg, sq-off MCX 152439. Reply to this message with the buyback premium.
+cr165 delivery posts: [Some("Qty cut settled on T-0001: 35 kg, ₹35455. @919800000101")]
+test cr165_wa_cut_then_answer_settles_and_posts_to_delivery ... ok
+cr165 question: Q-001 Cut on T-0001: 35 kg, sq-off MCX 152439. Reply to this message with the buyback premium.
+test cr165_wa_cut_then_chat_reply_writes_nothing ... ok
+test wire_wa_flow_booking_stores_peti_count ... ok
+test wire_wa_flow_booking_writes_trade_react_event_and_done ... ok
+test wire_wa_flow_duplicate_writes_nothing ... ok
+test wire_wa_flow_forced_failure_commits_nothing ... ok
+test wire_wa_flow_outbox_reminder_and_ack ... ok
+test wire_wa_flow_unknown_party_fix_and_cancel_write_nothing ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 39.59s
+exit: 0
+SKIP db lines: 0
+
+$ cargo test --locked -p toolaah-notes --features postgres --test store
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 20.78s
+     Running tests/store.rs (/home/dipen/.toolaah-factory/tmp/404-target/debug/build/toolaah-notes/8da8b2c80ea89b84/out/store-8da8b2c80ea89b84)
+
+running 32 tests
+test ask_insert_rolled_back_leaves_no_ask_and_no_question ... ok
+test ask_state_answer_and_expire ... ok
+test ask_insert_for_a_missing_trade_is_internal_and_writes_nothing ... ok
+test an_unpriced_trade_is_validation_not_zero ... ok
+test head_lock_on_genesis_is_seq_0_and_zero_hash ... ok
+test a_duplicate_settle_dup_key_is_2009 ... ok
+test head_write_inserts_events_moves_head_and_queues_the_post ... ok
+test ask_insert_queues_the_question_with_the_sqoff_mcx ... ok
+test ask_insert_then_ask_get_round_trips ... ok
+test ask_insert_queues_the_question_without_a_sqoff_mcx ... ok
+test claim_lock_reads_attempt_and_state ... ok
+test claim_done_stores_the_settlement_and_counts_rows ... ok
+test ask_series_lock_creates_then_reuses_the_q_row ... ok
+test invoice_issuer_is_none_without_an_invoice_table ... ok
+test trade_cutter_passes_store_and_cut_errors_through ... ok
+test trade_cutter_returns_the_qty_left ... ok
+test max_rev_and_burn_count_rows ... ok
+test injection_text_round_trips_verbatim ... ok
+test note_supersede_returns_1_then_0 ... ok
+test number_insert_duplicate_is_2007_and_the_txn_still_commits ... ok
+test series_advance_moves_next_no_and_conflict_is_2007 ... ok
+test round_off_read_equals_the_issue_round_off ... ok
+test series_lock_seeds_on_create_and_never_reseeds ... ok
+test note_insert_binds_null_for_none_and_note_get_reads_it_back ... ok
+test settlement_insert_get_list_round_trip ... ok
+test note_list_filters_by_kind_issuer_and_fy ... ok
+test notes_issue_edit_cancel_on_pg_note_store ... ok
+test settle_chain_matches_ledger_event_hash_v1 ... ok
+test trade_get_and_trade_lock_read_the_trade ... ok
+test note_lock_holds_the_row_and_reads_its_number ... ok
+test stored_returns_the_settlement_and_its_issued_note ... ok
+test settle_confirm_in_on_pg_stores ... ok
+
+test result: ok. 32 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 11.10s
+exit: 0
+SKIP pg lines: 0

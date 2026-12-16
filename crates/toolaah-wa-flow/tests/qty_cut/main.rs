@@ -1,6 +1,6 @@
 //! U2.29 M24 `qty_cut` routing tests (AT-FR-126-b, AT-FR-126-c, AT-FR-128-a, AT-FR-128-b): M20 is
 //! `MockAsks`, M38 is `MockSettleService` with every call recorded; each test checks which port
-//! was called, with what, and which was never called.
+//! was called, with what, and which was never called. `premium` covers the CR-165 premium parse.
 // `toolaah_ports::Error` is >= 256 bytes by design (04-lld/00-error-codes §1); the mock signatures trip
 // result_large_err, as in contracts/ports/src/service.rs.
 #![allow(clippy::result_large_err)]
@@ -9,6 +9,7 @@ mod at_fr_126_b;
 mod at_fr_126_c;
 mod at_fr_128_a;
 mod at_fr_128_b;
+mod premium;
 
 use std::sync::{Arc, Mutex};
 

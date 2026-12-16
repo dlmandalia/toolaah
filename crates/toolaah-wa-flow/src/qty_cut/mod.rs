@@ -12,6 +12,11 @@
 //! `Asks::answer`. M24 never opens an ask through M20, parses nothing, writes nothing and caches
 //! nothing: every write, the ask CAS and the LKS post are M38's (04-lld/05-delta-v027-txn §2-§5).
 //! Every `Err` is returned as received (04-lld/00-error-codes §1).
+//!
+//! [`premium_paise`] (CR-165) reads a group reply as the buyback premium in rupees per kg and gives
+//! integer paise per kg, the only answer the M38 confirm takes: the trimmed text, an optional
+//! leading `₹` or `rs` (any case, one optional space after it), an optional `-`, then ASCII digits
+//! with an optional `.` and 1 or 2 decimals. Anything else, and an `i64` overflow, is `None`.
 // `toolaah_ports::Error` is >= 256 bytes by design (04-lld/00-error-codes §1), so result_large_err
 // fires on every fn returning it; allowed here as in contracts/ports/src/service.rs.
 #![allow(clippy::result_large_err)]
@@ -119,4 +124,43 @@ impl<'a, A: Asks + ?Sized, S: SettleService + ?Sized> QtyCutRouter<'a, A, S> {
             }
         }
     }
+}
+
+/// A reply in rupees per kg as paise per kg (module doc): `300` is `30000`, `₹ 300.5` is `30050`;
+/// `None` for anything that is not such a number.
+pub fn premium_paise(text: &str) -> Option<i64> {
+    let text = text.trim();
+    let rest = text.strip_prefix('₹').or_else(|| {
+        text.get(..2)
+            .filter(|p| p.eq_ignore_ascii_case("rs"))
+            .and_then(|_| text.get(2..))
+    });
+    let text = match rest {
+        Some(r) => r.strip_prefix(' ').unwrap_or(r),
+        None => text,
+    };
+    let (minus, text) = match text.strip_prefix('-') {
+        Some(r) => (true, r),
+        None => (false, text),
+    };
+    let (whole, decimals) = match text.split_once('.') {
+        Some((w, d)) => (w, Some(d)),
+        None => (text, None),
+    };
+    let digits = |s: &str| !s.is_empty() && s.bytes().all(|b| b.is_ascii_digit());
+    if !digits(whole) {
+        return None;
+    }
+    let fraction = match decimals {
+        None => 0,
+        Some(d) if digits(d) && d.len() == 1 => d.parse::<i64>().ok()? * 10,
+        Some(d) if digits(d) && d.len() == 2 => d.parse::<i64>().ok()?,
+        Some(_) => return None,
+    };
+    let paise = whole
+        .parse::<i64>()
+        .ok()?
+        .checked_mul(100)?
+        .checked_add(fraction)?;
+    Some(if minus { -paise } else { paise })
 }
