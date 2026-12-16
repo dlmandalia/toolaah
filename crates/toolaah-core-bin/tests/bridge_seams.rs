@@ -10,14 +10,16 @@
 //! (D-643): `bridge_seams_pg_outbox_waits_on_real_time` runs `bridge::outbox_from` on the test
 //! database with a never-advanced `FakeClock` and a `SystemClock` wait clock: an empty poll ends
 //! after about `wait_ms` of real time and a row inserted during a poll is returned by it (prints
-//! `SKIP db` without one).
+//! `SKIP db` without one). CR-166 (D-646): a post-only row stays `CLAIMED` until its ack and is
+//! handed out again after the lease; the ack records the sent id through the `SentIds` seam (a
+//! recording fake here, `PgSentIds` in `bridge_seams_pg_kinds_and_ack`) before the row is `DONE`.
 // The port `Error` is >= 256 bytes by design (04-lld/00-error-codes §1); allowed here as in state.rs.
 #![allow(clippy::result_large_err)]
 
 mod common;
 
 use std::path::PathBuf;
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use axum::Router;
@@ -28,10 +30,10 @@ use serde_json::Value;
 use toolaah_api::routes::wa::{BridgeAuth, WaOutboxSource};
 use toolaah_clock::{FakeClock, UtcTime};
 use toolaah_core_bin::app;
-use toolaah_core_bin::bridge::{BridgeToken, POLL_STEP, WaOutbox};
+use toolaah_core_bin::bridge::{BridgeToken, POLL_STEP, SentIds, SentIdsFuture, WaOutbox};
 use toolaah_core_bin::state::{Mode, StateBuilder};
 use toolaah_core_bin::workers::outbox::SeqJitter;
-use toolaah_outbox::queue::{ClaimedRow, MemStore, OutboxStore, Queue, RowState};
+use toolaah_outbox::queue::{CLAIM_LEASE, ClaimedRow, MemStore, OutboxStore, Queue, RowState};
 use toolaah_ports::*;
 use toolaah_types::OutboxId;
 use tower::ServiceExt;
@@ -93,14 +95,62 @@ fn bridge_seams_token_value_never_printed() {
 
 // ---------------------------------------------------------------- outbox
 
-/// A `MemStore` queue on `clock`, and the source over it.
+/// A `SentIds` fake over `store`: records each `(id, gowa_msg_id, row state then)`, or fails
+/// every call with `BUSY` when `fail` is set.
+struct Sent {
+    store: Arc<MemStore>,
+    fail: bool,
+    seen: Mutex<Vec<(OutboxId, String, RowState)>>,
+}
+
+impl Sent {
+    fn new(store: &Arc<MemStore>, fail: bool) -> Arc<Sent> {
+        Arc::new(Sent {
+            store: store.clone(),
+            fail,
+            seen: Mutex::new(Vec::new()),
+        })
+    }
+
+    fn seen(&self) -> Vec<(OutboxId, String, RowState)> {
+        self.seen.lock().unwrap().clone()
+    }
+}
+
+impl SentIds for Sent {
+    fn record<'a>(&'a self, id: OutboxId, gowa_msg_id: &'a str) -> SentIdsFuture<'a> {
+        Box::pin(async move {
+            if self.fail {
+                return Err(Error::new(ErrorCode::Busy, "sent ids down"));
+            }
+            let state = self.store.snapshot()?.into_iter().find(|r| r.id == id);
+            if let Some(row) = state {
+                self.seen
+                    .lock()
+                    .unwrap()
+                    .push((id, gowa_msg_id.to_owned(), row.state));
+            }
+            Ok(())
+        })
+    }
+}
+
+/// A `MemStore` queue on `clock`, and the source over it with a recording `SentIds`.
 fn source(clock: &Arc<FakeClock>) -> (Arc<MemStore>, Arc<WaOutbox>) {
+    let (store, _, src) = recorded_source(clock, false);
+    (store, src)
+}
+
+/// As [`source`], also returning the `SentIds` fake (failing every call when `fail`).
+fn recorded_source(
+    clock: &Arc<FakeClock>,
+    fail: bool,
+) -> (Arc<MemStore>, Arc<Sent>, Arc<WaOutbox>) {
     let store = Arc::new(MemStore::new(clock.clone()));
     let queue = Queue::new(store.clone(), clock.clone(), Arc::new(SeqJitter::new(0)));
-    (
-        store,
-        Arc::new(WaOutbox::new(Arc::new(queue), clock.clone())),
-    )
+    let sent = Sent::new(&store, fail);
+    let src = WaOutbox::new(Arc::new(queue), sent.clone(), clock.clone());
+    (store, sent, Arc::new(src))
 }
 
 /// A committed, due row of `kind` with `payload`; its id.
@@ -117,8 +167,23 @@ async fn insert(store: &MemStore, kind: &'static str, payload: &str) -> OutboxId
 }
 
 fn ack() -> WaAck {
+    ack_as("gowa-1")
+}
+
+fn ack_as(gowa_msg_id: &str) -> WaAck {
     let t = UtcTime::from_unix_micros(START);
-    WaAck::new("gowa-1", t, t, t, t)
+    WaAck::new(gowa_msg_id, t, t, t, t)
+}
+
+fn state(store: &MemStore, id: OutboxId) -> RowState {
+    let row = store.snapshot().unwrap().into_iter().find(|r| r.id == id);
+    row.unwrap().state
+}
+
+/// The ids one `wait_ms = 0` poll hands out.
+async fn poll_ids(src: &WaOutbox) -> Vec<OutboxId> {
+    let page = src.outbox(None, 0).await.unwrap();
+    page.items.iter().map(|i| i.id).collect()
 }
 
 #[tokio::test]
@@ -301,7 +366,7 @@ fn fault_source(clock: &Arc<FakeClock>, store: &Arc<MemStore>, id: OutboxId) -> 
         id,
     };
     let queue = Queue::new(Arc::new(faulty), clock.clone(), Arc::new(SeqJitter::new(0)));
-    WaOutbox::new(Arc::new(queue), clock.clone())
+    WaOutbox::new(Arc::new(queue), Sent::new(store, false), clock.clone())
 }
 
 /// CR-149: a `fail` error mid-batch is logged and the poll goes on; the good rows before and after
@@ -354,6 +419,68 @@ async fn bridge_seams_ack_sets_done_repeat_ok_unknown_not_found() {
     assert_eq!(err.code, ErrorCode::NotFound);
 }
 
+/// CR-166 (D-646): a post-only row (no `claim_key`, no `reply_to`: an ask question, the Delivery
+/// post) is `CLAIMED` after one poll and handed out again after the lease when not acked, like a
+/// keyed row. Its ack records `(id, "gowa-1")` while the row is still `CLAIMED`, then makes it
+/// `DONE`, and it is not handed out after another lease. Keyed rows behave as before.
+#[tokio::test]
+async fn bridge_seams_post_only_row_claimed_until_ack_records_sent_id() {
+    let clock = clock();
+    let (store, sent, src) = recorded_source(&clock, false);
+    let post = insert(
+        &store,
+        "wa_reply",
+        r#"{"chat_jid":"g2","reply_to":null,"text":"Q?"}"#,
+    )
+    .await;
+    let keyed = insert(
+        &store,
+        "wa_reply",
+        r#"{"chat_jid":"g1","reply_to":"m1","text":"hi"}"#,
+    )
+    .await;
+
+    assert_eq!(poll_ids(&src).await, [post, keyed]);
+    assert_eq!(state(&store, post), RowState::Claimed);
+    assert_eq!(state(&store, keyed), RowState::Claimed);
+    assert!(poll_ids(&src).await.is_empty(), "inside the lease");
+
+    clock.advance(CLAIM_LEASE + Duration::from_secs(1));
+    assert_eq!(poll_ids(&src).await, [post, keyed], "not acked: again");
+
+    src.ack(post, ack_as("gowa-1")).await.unwrap();
+    assert_eq!(state(&store, post), RowState::Done);
+    assert_eq!(
+        sent.seen(),
+        [(post, "gowa-1".to_owned(), RowState::Claimed)],
+        "recorded before DONE"
+    );
+    src.ack(keyed, ack_as("gowa-k")).await.unwrap();
+    assert_eq!(state(&store, keyed), RowState::Done);
+
+    clock.advance(CLAIM_LEASE + Duration::from_secs(1));
+    assert!(poll_ids(&src).await.is_empty(), "acked rows are done");
+}
+
+/// CR-166: a failing `SentIds` makes the ack `Err`, and the row stays `CLAIMED` for a retry.
+#[tokio::test]
+async fn bridge_seams_ack_record_error_is_err_row_stays_claimed() {
+    let clock = clock();
+    let (store, sent, src) = recorded_source(&clock, true);
+    let post = insert(
+        &store,
+        "wa_reply",
+        r#"{"chat_jid":"g2","reply_to":null,"text":"Q?"}"#,
+    )
+    .await;
+    assert_eq!(poll_ids(&src).await, [post]);
+
+    let err = src.ack(post, ack_as("gowa-1")).await.unwrap_err();
+    assert_eq!(err.code, ErrorCode::Busy, "{err:?}");
+    assert_eq!(state(&store, post), RowState::Claimed);
+    assert!(sent.seen().is_empty());
+}
+
 /// CR-150: the ack completes only `KINDS` rows. A `holding` or `render` row id is `NOT_FOUND`
 /// like an unknown id, and the row stays `NEW`, then `CLAIMED` after an unscoped claim.
 #[tokio::test]
@@ -396,6 +523,8 @@ const SQL: &[&str] = &[
 
 /// `bridge::outbox_from` on real rows: only the three `wa_*` kinds are handed out, and the ack
 /// finishes them; an ack of a `holding` or `render` id is `NOT_FOUND` and the row stays `NEW`.
+/// CR-166: the post-only `wa_file` row is `CLAIMED` after the poll; its ack appends the sent id to
+/// `payload.gowa_msg_ids` once per distinct id and makes it `DONE`; other kinds get no ids.
 #[cfg(feature = "postgres")]
 #[tokio::test]
 async fn bridge_seams_pg_kinds_and_ack() {
@@ -421,6 +550,16 @@ async fn bridge_seams_pg_kinds_and_ack() {
             .fetch_one(c)
             .await
             .unwrap()
+    }
+
+    async fn ids_of(c: &mut PgConnection, id: i64) -> Option<Value> {
+        let text: Option<String> =
+            sqlx::query_scalar("SELECT (payload->'gowa_msg_ids')::text FROM outbox WHERE id = $1")
+                .bind(id)
+                .fetch_one(c)
+                .await
+                .unwrap();
+        text.map(|t| serde_json::from_str(&t).unwrap())
     }
 
     let Some(db) = test_db("cr144_kinds", SQL).await else {
@@ -460,6 +599,31 @@ async fn bridge_seams_pg_kinds_and_ack() {
     );
     assert_eq!(state_of(&mut c, holding).await, "NEW");
     assert_eq!(state_of(&mut c, render).await, "NEW");
+    assert_eq!(state_of(&mut c, file).await, "CLAIMED", "post-only row");
+
+    // CR-166: the post-only row is DONE on its ack, with the sent ids in its payload.
+    src.ack(OutboxId::new(file), ack_as("gowa-A"))
+        .await
+        .unwrap();
+    assert_eq!(state_of(&mut c, file).await, "DONE");
+    assert_eq!(
+        ids_of(&mut c, file).await,
+        Some(serde_json::json!(["gowa-A"]))
+    );
+    src.ack(OutboxId::new(file), ack_as("gowa-A"))
+        .await
+        .expect("a repeat ack is Ok");
+    assert_eq!(
+        ids_of(&mut c, file).await,
+        Some(serde_json::json!(["gowa-A"]))
+    );
+    src.ack(OutboxId::new(file), ack_as("gowa-B"))
+        .await
+        .expect("a late ack of another copy is Ok");
+    assert_eq!(
+        ids_of(&mut c, file).await,
+        Some(serde_json::json!(["gowa-A", "gowa-B"]))
+    );
 
     src.ack(OutboxId::new(reply), ack()).await.unwrap();
     assert_eq!(state_of(&mut c, reply).await, "DONE");
@@ -473,6 +637,7 @@ async fn bridge_seams_pg_kinds_and_ack() {
         let err = src.ack(OutboxId::new(id), ack()).await.unwrap_err();
         assert_eq!(err.code, ErrorCode::NotFound, "{err:?}");
         assert_eq!(state_of(&mut c, id).await, "NEW");
+        assert_eq!(ids_of(&mut c, id).await, None, "no ids on another kind");
     }
 
     pg.outbox().close().await;
