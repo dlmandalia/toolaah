@@ -6,6 +6,7 @@
 mod at_fr_11;
 mod complete_kinds;
 mod errors;
+mod lapse;
 mod port;
 
 use std::sync::Arc;

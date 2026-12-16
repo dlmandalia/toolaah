@@ -5,7 +5,7 @@ use std::time::Duration;
 
 use async_trait::async_trait;
 use toolaah_clock::UtcTime;
-use toolaah_outbox::queue::{BATCH, ClaimedRow, MemStore, OutboxStore};
+use toolaah_outbox::queue::{BATCH, ClaimedRow, DeadRow, MemStore, OutboxStore};
 use toolaah_ports::{Error, ErrorCode, Outbox, OutboxKind, Tx};
 use toolaah_types::OutboxId;
 
@@ -51,7 +51,20 @@ impl OutboxStore for Broken {
         &self,
         _id: OutboxId,
         _retry: &(dyn Fn(u32) -> Option<Duration> + Sync),
+    ) -> Result<Option<DeadRow>, Error> {
+        Err(broken())
+    }
+
+    async fn expire_leases(
+        &self,
+        _limit: usize,
+        _retry: &(dyn Fn(u32) -> Option<Duration> + Sync),
+        _out: &mut Vec<DeadRow>,
     ) -> Result<(), Error> {
+        Err(broken())
+    }
+
+    async fn requeue_dead(&self, _ids: &[OutboxId]) -> Result<Vec<OutboxId>, Error> {
         Err(broken())
     }
 
@@ -171,6 +184,7 @@ async fn queue_errors_typed_zero_writes() {
     assert_eq!(q.claim_batch(&mut batch).await.unwrap_err(), broken());
     assert_eq!(q.complete(ghost).await.unwrap_err(), broken());
     assert_eq!(q.fail(ghost).await.unwrap_err(), broken());
+    assert_eq!(q.requeue_dead(&[ghost]).await.unwrap_err(), broken());
     t.commit().await.unwrap();
     assert_eq!(store.snapshot().unwrap(), before);
 }

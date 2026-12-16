@@ -15,6 +15,7 @@ mod awaiting;
 mod e2e;
 mod handoff;
 mod kinds;
+mod lapse;
 mod queue;
 
 use std::str::FromStr;

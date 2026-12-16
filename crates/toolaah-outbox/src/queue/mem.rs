@@ -11,7 +11,7 @@ use toolaah_clock::{Clock, UtcTime};
 use toolaah_ports::{Error, ErrorCode, Tx};
 use toolaah_types::OutboxId;
 
-use super::store::{ClaimedRow, OutboxStore, Row, RowState};
+use super::store::{ClaimedRow, DeadRow, OutboxStore, Row, RowState};
 
 /// Writes a txn holds until it commits.
 #[derive(Default)]
@@ -65,6 +65,38 @@ fn finish(row: &mut Row, to: RowState) {
         row.state = to;
         row.claim_until = None;
     }
+}
+
+/// The `fail` rule on an open row: attempts +1, then `DEAD` (returned) or `NEW` due `now + wait`.
+fn fail_row(
+    row: &mut Row,
+    now: UtcTime,
+    retry: &(dyn Fn(u32) -> Option<Duration> + Sync),
+) -> Result<Option<DeadRow>, Error> {
+    let attempts = row
+        .attempts
+        .checked_add(1)
+        .ok_or_else(|| internal("outbox attempts overflow"))?;
+    let dead = match retry(attempts) {
+        None => {
+            finish(row, RowState::Dead);
+            Some(DeadRow {
+                id: row.id,
+                kind: row.kind,
+                attempts,
+            })
+        }
+        Some(wait) => {
+            row.due_at = now
+                .checked_add(wait)
+                .ok_or_else(|| internal("outbox due_at overflow"))?;
+            row.state = RowState::New;
+            row.claim_until = None;
+            None
+        }
+    };
+    row.attempts = attempts;
+    Ok(dead)
 }
 
 fn claimable(row: &Row, now: UtcTime) -> bool {
@@ -226,7 +258,7 @@ impl OutboxStore for MemStore {
         &self,
         id: OutboxId,
         retry: &(dyn Fn(u32) -> Option<Duration> + Sync),
-    ) -> Result<(), Error> {
+    ) -> Result<Option<DeadRow>, Error> {
         let now = self.clock.now_utc();
         let mut state = self.lock()?;
         let row = state
@@ -235,24 +267,63 @@ impl OutboxStore for MemStore {
             .find(|r| r.id == id)
             .ok_or_else(not_found)?;
         if !is_open(row.state) {
-            return Ok(());
+            return Ok(None);
         }
-        let attempts = row
-            .attempts
-            .checked_add(1)
-            .ok_or_else(|| internal("outbox attempts overflow"))?;
-        match retry(attempts) {
-            None => finish(row, RowState::Dead),
-            Some(wait) => {
-                row.due_at = now
-                    .checked_add(wait)
-                    .ok_or_else(|| internal("outbox due_at overflow"))?;
+        fail_row(row, now, retry)
+    }
+
+    async fn expire_leases(
+        &self,
+        limit: usize,
+        retry: &(dyn Fn(u32) -> Option<Duration> + Sync),
+        out: &mut Vec<DeadRow>,
+    ) -> Result<(), Error> {
+        let now = self.clock.now_utc();
+        let mut state = self.lock()?;
+        let locked: Vec<OutboxId> = state
+            .open
+            .values()
+            .flat_map(|p| p.done.iter().copied())
+            .collect();
+        let mut lapsed: Vec<(UtcTime, OutboxId)> = state
+            .rows
+            .iter()
+            .filter(|r| {
+                r.state == RowState::Claimed && claimable(r, now) && !locked.contains(&r.id)
+            })
+            .map(|r| (r.due_at, r.id))
+            .collect();
+        lapsed.sort_unstable();
+        lapsed.truncate(limit);
+        // Work on a copy so an `Err` part-way leaves every row as it was.
+        let mut rows = state.rows.clone();
+        let mut dead = Vec::new();
+        for (_, id) in lapsed {
+            let Some(row) = rows.iter_mut().find(|r| r.id == id) else {
+                continue;
+            };
+            dead.extend(fail_row(row, now, retry)?);
+        }
+        state.rows = rows;
+        out.extend(dead);
+        Ok(())
+    }
+
+    async fn requeue_dead(&self, ids: &[OutboxId]) -> Result<Vec<OutboxId>, Error> {
+        let now = self.clock.now_utc();
+        let mut state = self.lock()?;
+        let mut changed = Vec::new();
+        for row in state.rows.iter_mut() {
+            if row.state == RowState::Dead && ids.contains(&row.id) {
                 row.state = RowState::New;
+                row.attempts = 0;
+                row.due_at = now;
                 row.claim_until = None;
+                changed.push(row.id);
             }
         }
-        row.attempts = attempts;
-        Ok(())
+        changed.sort_unstable();
+        Ok(changed)
     }
 
     async fn mark_done(&self, tx: &mut Box<dyn Tx>, id: OutboxId) -> Result<(), Error> {

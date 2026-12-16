@@ -1,5 +1,5 @@
 //! Store seam for `Queue`: the row operations on `outbox` the M21 rules need
-//! (contracts/sql/0012_outbox.sql). The Postgres impl belongs to the wave integrator.
+//! (contracts/sql/0012_outbox.sql). `MemStore` and `pg::PgOutboxStore` implement it.
 
 use std::time::Duration;
 
@@ -53,6 +53,17 @@ pub struct ClaimedRow {
     pub attempts: u32,
 }
 
+/// A row a store call made `DEAD` (CR-168): what `Queue` reports in its ERROR line, no payload.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct DeadRow {
+    /// `id`.
+    pub id: OutboxId,
+    /// `kind`.
+    pub kind: &'static str,
+    /// `attempts`, now final.
+    pub attempts: u32,
+}
+
 /// Storage the M21 rules run on. "now" is the store's clock (DB `now()` once bound to Postgres).
 /// Every `Err` leaves the stored rows unchanged.
 #[async_trait]
@@ -69,7 +80,9 @@ pub trait OutboxStore: Send + Sync {
 
     /// Appends up to `limit` claimable rows to `out`, oldest `due_at` first (ties by id), and marks
     /// them `CLAIMED` until `now + lease`. Claimable: `NEW` and due, or `CLAIMED` with an expired
-    /// lease. Rows locked by another worker or txn are skipped (`FOR UPDATE SKIP LOCKED`).
+    /// lease. Rows locked by another worker or txn are skipped (`FOR UPDATE SKIP LOCKED`). It never
+    /// changes `attempts`: `Queue::claim_batch` runs `expire_leases` first, so a lapsed lease is
+    /// counted there (CR-168), and an expired lease reaches `claim` only in a race with it.
     async fn claim(
         &self,
         limit: usize,
@@ -86,13 +99,31 @@ pub trait OutboxStore: Send + Sync {
     /// not in `kinds`; that row's `state`, `attempts`, `due_at` and `claim_until` are unchanged.
     async fn complete_kinds(&self, id: OutboxId, kinds: &[&'static str]) -> Result<(), Error>;
 
-    /// Adds 1 to `attempts`, then asks `retry(attempts)`: `None` sets `DEAD`, `Some(d)` sets `NEW`
-    /// with `due_at = now + d`. A `DONE`/`DEAD` row is left as is. `NOT_FOUND` if `id` is unknown.
+    /// Adds 1 to `attempts`, then asks `retry(attempts)`: `None` sets `DEAD` and returns that row,
+    /// `Some(d)` sets `NEW` with `due_at = now + d` and returns `None`. A `DONE`/`DEAD` row is left
+    /// as is (`None`). `NOT_FOUND` if `id` is unknown.
     async fn fail(
         &self,
         id: OutboxId,
         retry: &(dyn Fn(u32) -> Option<Duration> + Sync),
+    ) -> Result<Option<DeadRow>, Error>;
+
+    /// The `fail` rule for lapsed leases (CR-168): up to `limit` `CLAIMED` rows with
+    /// `claim_until <= now`, oldest `due_at` first (ties by id), under the same filters and kind
+    /// scope as `claim`, skipping rows locked elsewhere. Each gets `attempts + 1` and
+    /// `claim_until` NULL; `retry(attempts)` `None` sets `DEAD` and appends the row to `out`,
+    /// `Some(d)` sets `NEW` with `due_at = now + d`. One txn; an `Err` changes no row.
+    async fn expire_leases(
+        &self,
+        limit: usize,
+        retry: &(dyn Fn(u32) -> Option<Duration> + Sync),
+        out: &mut Vec<DeadRow>,
     ) -> Result<(), Error>;
+
+    /// Sets every row in `ids` that is `DEAD` to `NEW` with attempts 0, `due_at = now` and
+    /// `claim_until` NULL, in one txn; returns the ids it changed, ascending. Rows in any other
+    /// state and unknown ids are left alone. Not kind-scoped, like `complete` and `fail` (CR-168).
+    async fn requeue_dead(&self, ids: &[OutboxId]) -> Result<Vec<OutboxId>, Error>;
 
     /// Sets row `id` `DONE` when `tx` commits; a `DONE`/`DEAD` row is left as is. `NOT_FOUND` if
     /// `id` is unknown.
