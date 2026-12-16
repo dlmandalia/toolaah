@@ -6,7 +6,11 @@
 //! (prints `SKIP db` without one); the router cases call `app::router_with_bridge_token` on a
 //! Test-mode state with the api's `Read` / `Settings` mocks. CR-158 (D-638): the right-bearer
 //! router case runs on the test database, with `wire::wa` and `wire::wa_flow` on `Deps` carrying the
-//! `PgDb`, so `/v1/wa/*` is mounted and answers 200 (prints `SKIP db` without one).
+//! `PgDb`, so `/v1/wa/*` is mounted and answers 200 (prints `SKIP db` without one). CR-163
+//! (D-643): `bridge_seams_pg_outbox_waits_on_real_time` runs `bridge::outbox_from` on the test
+//! database with a never-advanced `FakeClock` and a `SystemClock` wait clock: an empty poll ends
+//! after about `wait_ms` of real time and a row inserted during a poll is returned by it (prints
+//! `SKIP db` without one).
 // The port `Error` is >= 256 bytes by design (04-lld/00-error-codes §1); allowed here as in state.rs.
 #![allow(clippy::result_large_err)]
 
@@ -442,7 +446,7 @@ async fn bridge_seams_pg_kinds_and_ack() {
 
     let clock = clock();
     let pg = Arc::new(PgDb::new(DbConfig::new(scoped_url(&db.schema)), clock.clone()).unwrap());
-    let src = bridge::outbox_from(&pg, clock).unwrap();
+    let src = bridge::outbox_from(&pg, clock.clone(), clock).unwrap();
     let page = src.outbox(None, 0).await.unwrap();
     let mut got: Vec<(i64, WaOutKind)> = page.items.iter().map(|i| (i.id.get(), i.kind)).collect();
     got.sort_by_key(|(id, _)| *id);
@@ -470,6 +474,79 @@ async fn bridge_seams_pg_kinds_and_ack() {
         assert_eq!(err.code, ErrorCode::NotFound, "{err:?}");
         assert_eq!(state_of(&mut c, id).await, "NEW");
     }
+
+    pg.outbox().close().await;
+    drop(c);
+    db.drop_schema().await;
+}
+
+/// CR-163 (D-643): `bridge::outbox_from` with a `FakeClock` that is never advanced or set and a
+/// real wait clock. A poll on an empty outbox returns an empty page after about `wait_ms` of real
+/// time, and a due `wa_reply` row inserted while a poll waits is returned by that poll. Each poll
+/// is bounded by `tokio::time::timeout`, so a wait on the fake clock fails instead of hanging.
+#[cfg(feature = "postgres")]
+#[tokio::test]
+async fn bridge_seams_pg_outbox_waits_on_real_time() {
+    use toolaah_clock::{Clock, SystemClock};
+    use toolaah_core_bin::bridge;
+    use toolaah_db::db::{DbConfig, PgDb};
+
+    const BOUND: Duration = Duration::from_secs(5);
+
+    let Some(db) = test_db("cr163_wait", SQL).await else {
+        require_pg::skip("SKIP db: no test database");
+        return;
+    };
+    let fake = clock();
+    let sys = Arc::new(SystemClock::new());
+    let pg = Arc::new(PgDb::new(DbConfig::new(scoped_url(&db.schema)), fake.clone()).unwrap());
+    let src = Arc::new(bridge::outbox_from(&pg, fake, sys.clone()).unwrap());
+
+    // (a) empty outbox: an empty page after about `wait_ms` of real time.
+    let start = sys.monotonic().as_duration();
+    let page = tokio::time::timeout(BOUND, src.outbox(None, 600))
+        .await
+        .expect("an empty poll ends within 5 s of real time")
+        .unwrap();
+    let took = sys.monotonic().as_duration() - start;
+    assert!(page.items.is_empty());
+    assert!(
+        took >= Duration::from_millis(600),
+        "returned after {took:?}"
+    );
+    println!("cr163 empty poll wait_ms=600 took {took:?}");
+
+    // (b) a due row inserted while a poll waits is returned by that poll.
+    let start = sys.monotonic().as_duration();
+    let poll = tokio::spawn({
+        let src = src.clone();
+        async move { tokio::time::timeout(BOUND, src.outbox(None, 4000)).await }
+    });
+    let after_first_claim = sys.monotonic().checked_add(POLL_STEP).unwrap();
+    sys.sleep_until(after_first_claim).await;
+    assert!(!poll.is_finished(), "still waiting after one POLL_STEP");
+    let mut c = db.connect().await;
+    let id: i64 = sqlx::query_scalar(
+        "INSERT INTO outbox (kind, payload, due_at) \
+         VALUES ('wa_reply', '{\"chat_jid\":\"g1\",\"text\":\"late\"}'::jsonb, \
+         now() - interval '1 s') RETURNING id",
+    )
+    .fetch_one(&mut c)
+    .await
+    .unwrap();
+    let page = poll
+        .await
+        .unwrap()
+        .expect("the waiting poll returns the row within 5 s of real time")
+        .unwrap();
+    let took = sys.monotonic().as_duration() - start;
+    let ids: Vec<i64> = page.items.iter().map(|i| i.id.get()).collect();
+    assert_eq!(ids, [id]);
+    assert!(
+        took < Duration::from_millis(4000),
+        "returned after {took:?}"
+    );
+    println!("cr163 row-during-wait poll wait_ms=4000 took {took:?}");
 
     pg.outbox().close().await;
     drop(c);

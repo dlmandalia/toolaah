@@ -25,7 +25,9 @@
 //!    Host, port, database and query are kept, passwords are percent-encoded, and neither one is
 //!    printed: `StartConfig`'s `Debug` masks them and `PgConnector` scrubs its errors.
 //! 3. clock: the injected `Clock` goes into `AppState.clock`. With `test-clock` and `site = "test"`
-//!    it is the `FakeClock` built in `main`, the same one `/v1/test/clock` moves.
+//!    it is the `FakeClock` built in `main`, the same one `/v1/test/clock` moves. There the api's
+//!    `wa_outbox` long-poll alone waits on `main`'s `sys` (`SystemClock`) instead, since a long-poll
+//!    wait is I/O wait, not business time (CR-163, D-643); its queue stays on the `FakeClock`.
 //! 4. DB: pool classes 8/6/2 through `toolaah-db` plus one non-pool `toolaah_mon` connection;
 //!    retried while down, exit 5 once 30 s have passed on `Clock`. No statement timeout is set.
 //! 5. unclean-restart fence (ADR-018): read-only with WAL end behind the highest standby flush
@@ -72,7 +74,8 @@
 //!     serves it. CR-144: the api's `bridge_auth` is `bridge::BridgeToken` from
 //!     `/run/secrets/core_bridge_token`, read once; a missing or empty file leaves it unset, so
 //!     `/wa/*` and `/asks/*` answer 401. Its `wa_outbox` is `bridge::outbox_from` with a `PgDb`
-//!     handle. `WaFlow` is still unset, so a correct bearer on `/wa/*` gets 503 `3004`.
+//!     handle, its queue on the state's `Clock` and its long-poll wait on the wait clock: `sys` in
+//!     the test stack (step 3), else the state's `Clock`, which in prod is `SystemClock`. `WaFlow` is still unset, so a correct bearer on `/wa/*` gets 503 `3004`.
 //!     CR-093: every `edge::wrap` instance ends with the
 //!     source-trust layer, so `X-Source: wa` needs the bridge bearer. When
 //!     the api state has `bridge_auth`, the final router goes through `edge::with_source_auth`
@@ -315,7 +318,8 @@ pub fn run(args: impl IntoIterator<Item = String>, clock: impl Clock + 'static) 
 
 /// [`run`] for a `test-clock` build (CR-120): `sys` and `fake` both built by `main`. With
 /// `site = "test"` the app runs on `fake` and serves `POST /v1/test/clock` over it
-/// ([`start_test_clock`]); any other site runs on `sys` exactly as [`run`] does.
+/// ([`start_test_clock`]), and the `wa_outbox` long-poll waits on `sys` (CR-163); any other site
+/// runs on `sys` exactly as [`run`] does.
 #[cfg(feature = "test-clock")]
 pub fn run_test_clock(
     args: impl IntoIterator<Item = String>,
@@ -353,7 +357,7 @@ fn run_test_clock_prod(
         return serve_prod(sys, config, Mode::Prod, start);
     }
     serve_prod(Arc::new(fake.clone()), config, Mode::Test, move |st| {
-        start_test_stack(st, "test", fake)
+        start_test_stack_on(st, "test", fake, sys)
     })
 }
 
@@ -488,7 +492,8 @@ async fn os_signal() {
 
 /// Steps 3-10: connect, fence, `Deps`, wire, build, L0, workers, bind.
 pub async fn start(st: Startup) -> Result<App, StartError> {
-    start_with(st, None, false).await
+    let wait = st.clock.clone();
+    start_with(st, None, false, wait).await
 }
 
 /// [`start`] (CR-120); when `site == "test"` step 10 also mounts `wire::test_clock::routes` over
@@ -505,7 +510,8 @@ pub async fn start_test_clock(
             crate::wire::test_clock::routes(clock),
         )
     });
-    start_with(st, extra, false).await
+    let wait = st.clock.clone();
+    start_with(st, extra, false, wait).await
 }
 
 /// The test-stack boot (CR-129, D-609). With any `site` other than `"test"` this is
@@ -524,6 +530,20 @@ pub async fn start_test_stack(
     site: &str,
     clock: FakeClock,
 ) -> Result<App, StartError> {
+    let wait = st.clock.clone();
+    start_test_stack_on(st, site, clock, wait).await
+}
+
+/// [`start_test_stack`] with the `wa_outbox` long-poll waiting on `wait` when `site == "test"`
+/// (CR-163): the binary passes `main`'s `sys`, so the bridge's long-poll ends on real time while
+/// everything else runs on the `FakeClock`. Any other `site` is [`start_test_clock`].
+#[cfg(feature = "test-clock")]
+async fn start_test_stack_on(
+    st: Startup,
+    site: &str,
+    clock: FakeClock,
+    wait: Arc<dyn Clock>,
+) -> Result<App, StartError> {
     if site != "test" {
         return start_test_clock(st, site, clock).await;
     }
@@ -535,16 +555,18 @@ pub async fn start_test_stack(
         crate::wire::test_clock::PATH,
         crate::wire::test_clock::routes(clock),
     );
-    start_with(st, Some(extra), true).await
+    start_with(st, Some(extra), true, wait).await
 }
 
 /// Steps 3-10; `extra` is a `(path, router)` mounted on the step-10 router after the source-auth
 /// injection, so no `edge::wrap` or source-auth layer covers it. `stack` is the test-stack boot of
-/// [`start_test_stack`]; every other caller passes `false`.
+/// [`start_test_stack`]; every other caller passes `false`. `wait` is the clock the `wa_outbox`
+/// long-poll waits on (CR-163): `sys` for the binary's test stack, else `st.clock`.
 async fn start_with(
     st: Startup,
     extra: Option<(&'static str, axum::Router)>,
     stack: bool,
+    wait: Arc<dyn Clock>,
 ) -> Result<App, StartError> {
     let Startup {
         mode,
@@ -606,6 +628,7 @@ async fn start_with(
         &state,
         wa_outbox,
         Path::new(crate::bridge::BRIDGE_TOKEN_PATH),
+        wait,
     )?;
     if let Some((path, extra)) = extra {
         router = router.route_service(path, extra.into_service::<axum::body::Body>());
@@ -644,22 +667,24 @@ pub fn router(state: &AppState) -> Result<axum::Router, StartError> {
 }
 
 /// [`router`] with the bridge token read from `token_path` instead of the fixed path (CR-144),
-/// so tests can show the wiring without a file at `/run/secrets`.
+/// so tests can show the wiring without a file at `/run/secrets`. The `wa_outbox` long-poll waits
+/// on `state.clock`.
 pub fn router_with_bridge_token(
     state: &AppState,
     token_path: &Path,
 ) -> Result<axum::Router, StartError> {
-    router_with(state, None, token_path)
+    router_with(state, None, token_path, state.clock.clone())
 }
 
-/// [`router`], with `wa_outbox` given to the api state when it has none (the test stack only) and
-/// the bridge token read from `token_path`.
+/// [`router`], with `wa_outbox` given to the api state when it has none (the test stack only), the
+/// bridge token read from `token_path` and the `wa_outbox` long-poll waiting on `wait`.
 fn router_with(
     state: &AppState,
     wa_outbox: Option<Arc<dyn WaOutboxSource>>,
     token_path: &Path,
+    wait: Arc<dyn Clock>,
 ) -> Result<axum::Router, StartError> {
-    let api = api_state(state, wa_outbox, token_path)?;
+    let api = api_state(state, wa_outbox, token_path, wait)?;
     let reports = toolaah_api::edge::wrap(
         crate::wire::pending_delivery::routes(state.pending_delivery.clone()),
         state.clock.clone(),
@@ -861,7 +886,8 @@ pub fn spawn_all(s: &AppState) -> Vec<JoinHandle<()>> {
 /// slots when set. CR-144: `bridge_auth` is `bridge::BridgeToken::load(token_path)`, in prod
 /// `/run/secrets/core_bridge_token`, and stays unset (`/wa/*` and `/asks/*` answer 401) when that
 /// file is missing or empty. `wa_outbox` is `bridge::outbox_from` when the state has a `PgDb`
-/// handle (a refused kind set exits 4). `WaFlow` stays unset, so a correct bearer on `/wa/*` gets
+/// handle (a refused kind set exits 4), its queue on `s.clock` and its long-poll wait on `wait`
+/// (CR-163). `WaFlow` stays unset, so a correct bearer on `/wa/*` gets
 /// 503 `3004` (evidence/U2.00z/remaining.md). The test stack passes its `wa_outbox` placeholder
 /// (CR-129), used only while `wa_outbox` is still unset, and gets one WARN line when the
 /// placeholder is given and one when `bridge_auth` stays unset.
@@ -869,6 +895,7 @@ fn api_state(
     s: &AppState,
     wa_outbox: Option<Arc<dyn WaOutboxSource>>,
     token_path: &Path,
+    wait: Arc<dyn Clock>,
 ) -> Result<toolaah_api::edge::AppState, StartError> {
     let (Some(read), Some(settings)) = (s.ports.read.clone(), s.ports.settings.clone()) else {
         return Err(StartError::new(
@@ -920,9 +947,12 @@ fn api_state(
     if let Some(token) = crate::bridge::BridgeToken::load(token_path) {
         api = api.with_bridge_auth(Arc::new(token));
     }
+    // Without the `postgres` feature there is no outbox source to wait.
+    #[cfg(not(feature = "postgres"))]
+    let _ = wait;
     #[cfg(feature = "postgres")]
     if let Some(pg) = &s.pg {
-        let outbox = crate::bridge::outbox_from(pg, s.clock.clone())
+        let outbox = crate::bridge::outbox_from(pg, s.clock.clone(), wait)
             .map_err(|e| StartError::new(4, format!("wa_outbox: {e}")))?;
         api = api.with_wa_outbox(Arc::new(outbox));
     }

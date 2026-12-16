@@ -9,9 +9,12 @@
 //!   lengths with an XOR fold over every byte, no early exit. `Debug` prints `BridgeToken(***)`
 //!   and nothing returns the value.
 //! - **Outbox.** [`WaOutbox`] is the `GET /v1/wa/outbox` long-poll over the M21 `Queue`: it claims
-//!   due rows (lease `CLAIM_LEASE`) and returns them at once, else re-claims every [`POLL_STEP`] on
-//!   `Clock` until `wait_ms` has passed, then returns an empty page. Each claim is the store's own
-//!   txn, so no connection is held while sleeping. `cursor` is ignored and `next_cursor` is always
+//!   due rows (lease `CLAIM_LEASE`) and returns them at once, else re-claims every [`POLL_STEP`]
+//!   until `wait_ms` has passed, then returns an empty page. The `wait_ms` deadline and the
+//!   [`POLL_STEP`] pauses are on a real monotonic wait clock given separately (CR-163, D-643: in
+//!   the test stack core's `Clock` is a `FakeClock` whose monotonic time moves only on `advance`);
+//!   the `Queue` stays on core's `Clock`. Each claim is the store's own txn, so no connection is
+//!   held while sleeping. `cursor` is ignored and `next_cursor` is always
 //!   `None`. A row whose payload is not a JSON object with a non-empty `chat_jid`, or whose kind
 //!   is not in [`KINDS`], is not handed out: it gets `Queue::fail` (backoff, `DEAD` after 10) and
 //!   one stderr line with its id only. A `fail` error is one more stderr line with the row id and
@@ -107,18 +110,20 @@ impl fmt::Debug for BridgeToken {
 /// The `GET /v1/wa/outbox` long-poll and its ack over an M21 queue.
 pub struct WaOutbox {
     queue: Arc<Queue>,
-    clock: Arc<dyn Clock>,
+    wait: Arc<dyn Clock>,
 }
 
 impl WaOutbox {
-    /// A source over `queue`, waiting on `clock`.
-    pub fn new(queue: Arc<Queue>, clock: Arc<dyn Clock>) -> WaOutbox {
-        WaOutbox { queue, clock }
+    /// A source over `queue`, waiting on `wait`, which can be a different clock from the one
+    /// inside `queue`.
+    pub fn new(queue: Arc<Queue>, wait: Arc<dyn Clock>) -> WaOutbox {
+        WaOutbox { queue, wait }
     }
 
-    /// Claims until a claim yields rows to hand out or `wait_ms` has passed on `Clock`.
+    /// Claims until a claim yields rows to hand out or `wait_ms` has passed on the wait clock,
+    /// pausing [`POLL_STEP`] on it between claims.
     async fn poll(&self, wait_ms: u32) -> Result<WaOutboxPage, Error> {
-        let start = self.clock.monotonic();
+        let start = self.wait.monotonic();
         let deadline = start
             .checked_add(Duration::from_millis(wait_ms.into()))
             .unwrap_or(start);
@@ -152,12 +157,12 @@ impl WaOutbox {
             if let Some(e) = fail_err {
                 return Err(e);
             }
-            let now = self.clock.monotonic();
+            let now = self.wait.monotonic();
             if now >= deadline {
                 return Ok(page);
             }
             let next = now.checked_add(POLL_STEP).unwrap_or(deadline).min(deadline);
-            self.clock.sleep_until(next).await;
+            self.wait.sleep_until(next).await;
         }
     }
 }
@@ -209,14 +214,19 @@ fn field(payload: &Map<String, Value>, key: &str) -> Option<String> {
 }
 
 /// The prod source: a queue over `PgOutboxStore::for_kinds(pg.outbox(), KINDS)` with the workers'
-/// `SeqJitter::new(0)`. A refused kind set is an `Err`, never an unscoped store.
+/// `SeqJitter::new(0)` on `clock` (core's `Clock`); the long-poll waits on `wait`, a real
+/// monotonic clock (CR-163). A refused kind set is an `Err`, never an unscoped store.
 #[cfg(feature = "postgres")]
-pub fn outbox_from(pg: &Arc<PgDb>, clock: Arc<dyn Clock>) -> Result<WaOutbox, Error> {
+pub fn outbox_from(
+    pg: &Arc<PgDb>,
+    clock: Arc<dyn Clock>,
+    wait: Arc<dyn Clock>,
+) -> Result<WaOutbox, Error> {
     let store = toolaah_outbox::pg::PgOutboxStore::for_kinds(pg.outbox().clone(), &KINDS)?;
     let queue = Queue::new(
         Arc::new(store),
-        clock.clone(),
+        clock,
         Arc::new(crate::workers::outbox::SeqJitter::new(0)),
     );
-    Ok(WaOutbox::new(Arc::new(queue), clock))
+    Ok(WaOutbox::new(Arc::new(queue), wait))
 }
