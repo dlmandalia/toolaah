@@ -9,9 +9,23 @@
 //! (`peti_count`, `allotted_bars`; CR-121). A missing field is an error,
 //! never a zero.
 //!
-//! Before the first core call, [`Ctx::start`] applies `notes/seed.sql`
-//! (one legal entity, one issuer) to the stack's primary once per process
-//! and reads the legal entity's id back (CR-151, D-631).
+//! Before the first core call, [`Ctx::start`] runs the suite's seed step
+//! ([`seed`], once per process; CR-151 and CR-167, D-631):
+//!
+//! 1. `notes/seed.sql` (one legal entity, one issuer) on the stack's primary;
+//! 2. `notes/default_issuer.sql`: Settings `default_issuer` set to the lowest
+//!    issuer id, only when no such setting exists;
+//! 3. when step 2 added the setting, a restart of `toolaah-core`, then
+//!    `toolaah-wa-bridge`, then `toolaah-ai-adapter` (core reads the setting
+//!    only when it wires up; the long-polls reconnect to the new core), each
+//!    waited on until healthy. When the setting was already there, nothing
+//!    restarts;
+//! 4. the legal entity's id read back by name.
+//!
+//! Then, right before it resets the stub, [`Ctx::start`] drains: it waits
+//! (bounded) until the stub's send list stops changing, so a post an earlier
+//! AT left in flight cannot land after the reset (CR-167, CR-165 defects
+//! row 5).
 
 use std::collections::hash_map::RandomState;
 use std::fmt;
@@ -132,8 +146,11 @@ pub fn steadily(what: &str, mut f: impl FnMut() -> R<()>) -> R<()> {
     Ok(())
 }
 
-const POLL_ATTEMPTS: u32 = 60;
-const QUIET_POLLS: u32 = 8;
+/// Upper limit of polls for [`eventually`] and [`drain_until_quiet`].
+pub const POLL_ATTEMPTS: u32 = 60;
+/// Polls in a row that make a settle window ([`steadily`]) or a quiet window
+/// ([`drain_until_quiet`]).
+pub const QUIET_POLLS: u32 = 8;
 const POLL_PAUSE: Duration = Duration::from_millis(250);
 const TIMEOUT: Duration = Duration::from_secs(5);
 
@@ -245,15 +262,85 @@ pub fn seeded_id(out: &str) -> R<i64> {
     }
 }
 
-fn run_seed() -> R<i64> {
-    let err = |e: crate::outbound::api::E2eError| E2eError(format!("notes seed (CR-151): {}", e.0));
-    ops::run(&seed_cmd()).map_err(err)?;
-    seeded_id(&ops::run(&seeded_id_cmd()).map_err(err)?)
+/// `notes/default_issuer.sql`: the guarded Settings `default_issuer` insert
+/// (lowest issuer id, a JSON string of digits; CR-167).
+pub const DEFAULT_ISSUER_SQL: &str = include_str!("default_issuer.sql");
+
+/// `docker compose -f compose.test.yml exec -T toolaah-postgres psql ...
+/// -c <DEFAULT_ISSUER_SQL>` with `ON_ERROR_STOP=1`. Building it spawns
+/// nothing.
+pub fn default_issuer_cmd() -> ops::Cmd {
+    db::psql_cmd(DEFAULT_ISSUER_SQL)
 }
 
-/// Applies `notes/seed.sql` to the stack's primary once per process and
-/// returns the seeded legal entity id. A failure is an `Err` for every AT
-/// that asks; nothing skips.
+/// Whether [`DEFAULT_ISSUER_SQL`] added the setting, from its `returning`
+/// output (`psql -A -t`): no row is "already there", one positive integer
+/// row is "added", anything else is an error.
+pub fn issuer_added(out: &str) -> R<bool> {
+    let rows: Vec<&str> = out.lines().map(str::trim).filter(|l| !l.is_empty()).collect();
+    match rows.as_slice() {
+        [] => Ok(false),
+        [one] => match one.parse::<i64>() {
+            Ok(id) if id > 0 => Ok(true),
+            _ => fail(format!(
+                "default_issuer: returned issuer id {one:?} is not a positive integer"
+            )),
+        },
+        _ => fail(format!(
+            "default_issuer: want at most one row added, got {}: {out:?}",
+            rows.len()
+        )),
+    }
+}
+
+/// Restarted, in this order, after the seed adds `default_issuer`: core
+/// reads it when it wires up, and the bridge and AI adapter long-polls
+/// reconnect to the new core (the order CR-165 `run.sh` proved).
+pub const RESTART_SERVICES: [&str; 3] = [fixture::CORE, fixture::BRIDGE, "toolaah-ai-adapter"];
+
+/// `restart <service>` then `up -d --wait --no-deps <service>` (`--no-deps`:
+/// the one-shot seed and token jobs do not run again). Spawns nothing.
+pub fn restart_cmds(service: &str) -> [ops::Cmd; 2] {
+    [
+        ops::compose_cmd(&["restart", service]),
+        ops::compose_cmd(&["up", "-d", "--wait", "--no-deps", service]),
+    ]
+}
+
+/// The seed step with its commands run by `run` and health waited on by
+/// `wait` (injected, so the order is testable without a stack):
+/// `seed.sql`, `default_issuer.sql`, the restarts only when the setting was
+/// added, then the legal entity id read-back. Every failure is an `Err`
+/// prefixed `notes seed (CR-151/CR-167):`.
+pub fn seed_steps(
+    mut run: impl FnMut(&ops::Cmd) -> R<String>,
+    mut wait: impl FnMut(&str) -> R<()>,
+) -> R<i64> {
+    let mut steps = || -> R<i64> {
+        run(&seed_cmd())?;
+        if issuer_added(&run(&default_issuer_cmd())?)? {
+            for svc in RESTART_SERVICES {
+                for cmd in restart_cmds(svc) {
+                    run(&cmd)?;
+                }
+                wait(svc)?;
+            }
+        }
+        seeded_id(&run(&seeded_id_cmd())?)
+    };
+    steps().map_err(|e| E2eError(format!("notes seed (CR-151/CR-167): {}", e.0)))
+}
+
+fn run_seed() -> R<i64> {
+    seed_steps(
+        |cmd| ops::run(cmd).map_err(|e| E2eError(e.0)),
+        |svc| ops::wait_service(svc).map_err(|e| E2eError(e.0)),
+    )
+}
+
+/// Runs the suite's seed step ([`seed_steps`]) once per process and returns
+/// the seeded legal entity id. A failure is an `Err` for every AT that asks;
+/// nothing skips.
 pub fn seed() -> R<i64> {
     static SEEDED: OnceLock<R<i64>> = OnceLock::new();
     SEEDED.get_or_init(run_seed).clone()
@@ -537,6 +624,48 @@ pub fn no_writes(what: &str, before: &Snapshot, after: &Snapshot) -> R<()> {
     )
 }
 
+/// What the drain compares between polls: the number of sends and the
+/// highest `seq` (the stub's `seq` only goes up, even across a reset).
+fn fingerprint(sends: &[Send]) -> (usize, Option<i64>) {
+    (sends.len(), sends.iter().map(|s| s.seq).max())
+}
+
+/// Polls `next` until its fingerprint (count, highest `seq`) is unchanged
+/// for [`QUIET_POLLS`] polls in a row, calling `pause` between polls. At
+/// most [`POLL_ATTEMPTS`] polls: if the sends still change then, an `Err`
+/// naming the drain. An error from `next` is passed through.
+pub fn drain_until_quiet(
+    mut next: impl FnMut() -> R<Vec<Send>>,
+    mut pause: impl FnMut(),
+) -> R<()> {
+    let mut last = fingerprint(&next()?);
+    let mut quiet = 0;
+    let mut seen = vec![last];
+    for _ in 1..POLL_ATTEMPTS {
+        pause();
+        let now = fingerprint(&next()?);
+        if now == last {
+            quiet += 1;
+            if quiet >= QUIET_POLLS {
+                return Ok(());
+            }
+        } else {
+            quiet = 0;
+            last = now;
+            seen.push(now);
+        }
+    }
+    let counts: Vec<String> = seen
+        .iter()
+        .map(|(n, seq)| format!("{n}@{}", seq.map_or("-".to_string(), |s| s.to_string())))
+        .collect();
+    fail(format!(
+        "stub drain before reset: sends still changing after {POLL_ATTEMPTS} polls \
+         (no {QUIET_POLLS} quiet polls in a row); count@highest seq seen: {}",
+        counts.join(", ")
+    ))
+}
+
 /// One record of the stub's `GET /test/sends`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Send {
@@ -576,6 +705,13 @@ impl Stub {
             ));
         }
         json::parse(&resp.body).map_err(|e| E2eError(format!("stub POST {path}: {e}")))
+    }
+
+    /// Waits until the send records stop changing ([`drain_until_quiet`],
+    /// one poll every [`POLL_PAUSE`]), so no send in flight lands after a
+    /// reset.
+    pub fn drain(&self) -> R<()> {
+        drain_until_quiet(|| self.sends(), || thread::sleep(POLL_PAUSE))
     }
 
     /// `POST /test/reset`: clears the send records.
@@ -705,9 +841,12 @@ pub struct Ctx {
 }
 
 impl Ctx {
-    /// Waits for core, bridge and stub, applies `notes/seed.sql` (once per
-    /// process, [`seed`]), resets the stub and sets the fake clock on core
-    /// and bridge to `rfc3339`.
+    /// Waits for core, bridge and stub, runs the seed step (once per
+    /// process, [`seed`]: `notes/seed.sql`, then `notes/default_issuer.sql`
+    /// with a core, bridge and AI adapter restart only when it added the
+    /// setting), drains the stub (bounded, [`Stub::drain`]) so no earlier
+    /// AT's send lands after the reset, resets the stub and sets the fake
+    /// clock on core and bridge to `rfc3339`.
     pub fn start(rfc3339: &str) -> R<Self> {
         let policy = RetryPolicy {
             attempts: NonZeroU32::MIN.saturating_add(29),
@@ -733,6 +872,7 @@ impl Ctx {
             core: core.addr,
             bridge: service(fixture::BRIDGE)?,
         };
+        stub.drain()?;
         stub.reset()?;
         clock.set(rfc3339)?;
         Ok(Self {
