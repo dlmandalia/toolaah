@@ -989,7 +989,7 @@ async fn cr166_reply_before_its_question_ack_still_settles() {
     assert_eq!(h.outbox_state(question).await, "CLAIMED");
 
     let late_ack = async {
-        tokio::time::sleep(Duration::from_secs(1)).await;
+        tokio::time::sleep_until(tokio::time::Instant::now() + Duration::from_secs(1)).await;
         h.ack(question, "gowa-q-late").await;
     };
     // The settle closes the claim in M38's txn (no `http_status`), as in the cr165 case.

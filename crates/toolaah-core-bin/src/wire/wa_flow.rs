@@ -49,6 +49,8 @@ use tokio::net::TcpStream;
 use tokio::task::AbortHandle;
 use toolaah_clock::Clock;
 #[cfg(feature = "postgres")]
+use toolaah_clock::SystemClock;
+#[cfg(feature = "postgres")]
 use toolaah_idem::idem::{IdemService, PgMsgClaimStore};
 use toolaah_notify::notifier::Notifier;
 #[cfg(feature = "postgres")]
@@ -156,18 +158,23 @@ const RECHECK_WINDOW: Duration = Duration::from_secs(5);
 /// is a member's message, answers no ask (`Ok(None)`); there is no fallback to another OPEN ask.
 /// A reply can reach core before the ack of its question: when nothing matches and the chat has a
 /// `settle_prem` question still `NEW` or `CLAIMED`, the match is re-run every [`RECHECK_STEP`] for
-/// at most [`RECHECK_WINDOW`] on real time (`tokio::time`, never core's `Clock`, which is a
-/// `FakeClock` in the test stack: CR-163), then `Ok(None)`. With no unacked question, no wait.
+/// at most [`RECHECK_WINDOW`] on real time, a `SystemClock` of its own (never core's `Clock`,
+/// which is a `FakeClock` in the test stack: CR-163), then `Ok(None)`. With no unacked question,
+/// no wait.
 #[cfg(feature = "postgres")]
 pub struct PgQtyCutLookup {
     pool: PgPool,
+    wait: Arc<dyn Clock>,
 }
 
 #[cfg(feature = "postgres")]
 impl PgQtyCutLookup {
-    /// A lookup over `pool`; no I/O.
+    /// A lookup over `pool`, re-checking on a real `SystemClock`; no I/O.
     pub fn new(pool: PgPool) -> PgQtyCutLookup {
-        PgQtyCutLookup { pool }
+        PgQtyCutLookup {
+            pool,
+            wait: Arc::new(SystemClock::new()),
+        }
     }
 
     async fn trade(&self, reference: &str) -> Result<Option<CutTrade>, Error> {
@@ -193,17 +200,21 @@ impl PgQtyCutLookup {
 
     /// The exact match, re-checked on real time while the chat has an unacked question.
     async fn ask(&self, chat_jid: &str, reply_to: &str) -> Result<Option<AskId>, Error> {
-        let deadline = tokio::time::Instant::now() + RECHECK_WINDOW;
+        let start = self.wait.monotonic();
+        let deadline = start.checked_add(RECHECK_WINDOW).unwrap_or(start);
         loop {
             if let Some(id) = self.matched(chat_jid, reply_to).await? {
                 return Ok(Some(id));
             }
-            if tokio::time::Instant::now() + RECHECK_STEP > deadline
-                || !self.unacked(chat_jid, reply_to).await?
-            {
+            let next = self
+                .wait
+                .monotonic()
+                .checked_add(RECHECK_STEP)
+                .unwrap_or(deadline);
+            if next > deadline || !self.unacked(chat_jid, reply_to).await? {
                 return Ok(None);
             }
-            tokio::time::sleep(RECHECK_STEP).await;
+            self.wait.sleep_until(next).await;
         }
     }
 
