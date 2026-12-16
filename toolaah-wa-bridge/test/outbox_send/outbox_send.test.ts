@@ -423,17 +423,73 @@ describe('outbox_send_errors_typed_zero_writes', () => {
     assert.deepEqual(ops(calls), ['outbox', 'text']);
   });
 
-  it('an item with no claim_key and no reply_to has no stamps key: no ack', async () => {
+  const postOnly = { id: 3, chat_jid: 'a@g.us', kind: 'reply' as const, reply_to: null, text: 'x' };
+  const postOnlyAck: WaAck = { gowa_msg_id: 'G9', sent_at: NOW, t0: NOW, t1: NOW, t7: NOW };
+  const throws = () => {
+    throw new Error('boom');
+  };
+
+  it('a post-only item (no claim_key, no reply_to) is acked with its sent id and the send time, no stamps lookup', async () => {
+    let lookups = 0;
     const { sender, calls } = harness({
-      pages: [ok({ items: [{ id: 3, chat_jid: 'a@g.us', kind: 'reply', reply_to: null, text: 'x' }], next_cursor: null })],
+      pages: [ok({ items: [postOnly], next_cursor: null })],
+      send: () => ({ ok: true, gowa_msg_id: 'G9' }),
       stamps: () => {
-        throw new Error('not called');
+        lookups += 1;
+        return null;
       },
     });
     const r = await sender.pollOnce(null);
-    assert.ok(r.ok);
-    assert.deepEqual(r.errors.map(brief), [['INTERNAL', 9001, 'stamps', 3]]);
-    assert.deepEqual(ops(calls), ['outbox', 'text']);
+    assert.deepEqual(r, { ok: true, cursor: null, errors: [] });
+    assert.deepEqual(ops(calls), ['outbox', 'text', 'ack:3']);
+    const ack = calls[2] as Extract<Call, { op: 'ack' }>;
+    assert.deepEqual([ack.body, ack.key], [postOnlyAck, '3']);
+    assert.equal(lookups, 0);
+  });
+
+  it('a post-only item whose send fails or throws: one gowa error, no ack', async () => {
+    for (const send of [(): GowaResult => ({ ok: false, message: 'gowa 500' }), throws]) {
+      const { sender, calls } = harness({ pages: [ok({ items: [postOnly], next_cursor: null })], send, stamps: throws });
+      const r = await sender.pollOnce(null);
+      assert.deepEqual(r.ok && r.errors.map(brief), [['INTERNAL', 9001, 'gowa', 3]]);
+      assert.deepEqual(ops(calls), ['outbox', 'text']);
+    }
+  });
+
+  it('a post-only ack that fails (503 or throw) is re-acked next poll with the same body and key; a re-served item is not re-sent', async () => {
+    const failures: AckReply[] = [() => coreErr('BUSY', 3004) as CoreResult<null>, throws];
+    for (const fail of failures) {
+      // Not re-served: the next poll's retry succeeds.
+      let acks = 0;
+      const once = harness({
+        pages: [ok({ items: [postOnly], next_cursor: null }), EMPTY],
+        send: () => ({ ok: true, gowa_msg_id: 'G9' }),
+        stamps: throws,
+        ack: (id) => (++acks === 1 ? fail(id) : ok(null)),
+      });
+      let r = await once.sender.pollOnce(null);
+      assert.deepEqual(r.ok && r.errors.map(brief).map((e) => [e[2], e[3]]), [['core', 3]]);
+      r = await once.sender.pollOnce(null);
+      assert.deepEqual(r, { ok: true, cursor: null, errors: [] });
+      assert.deepEqual(ops(once.calls), ['outbox', 'text', 'ack:3', 'ack:3', 'outbox']);
+      for (const a of once.calls.filter((c) => c.op === 'ack')) assert.deepEqual([a.body, a.key], [postOnlyAck, '3']);
+
+      // Re-served while still pending: acked again, never sent again.
+      let acks2 = 0;
+      const again = harness({
+        pages: [ok({ items: [postOnly], next_cursor: null }), ok({ items: [postOnly], next_cursor: null })],
+        send: () => ({ ok: true, gowa_msg_id: 'G9' }),
+        stamps: throws,
+        ack: (id) => (++acks2 <= 2 ? fail(id) : ok(null)),
+      });
+      r = await again.sender.pollOnce(null);
+      assert.ok(r.ok);
+      r = await again.sender.pollOnce(null);
+      assert.deepEqual(r.ok && r.errors.map(brief).map((e) => [e[2], e[3]]), [['core', 3]]);
+      assert.deepEqual(ops(again.calls), ['outbox', 'text', 'ack:3', 'ack:3', 'outbox', 'ack:3']);
+      for (const a of again.calls.filter((c) => c.op === 'ack')) assert.deepEqual([a.body, a.key], [postOnlyAck, '3']);
+      assert.equal(again.calls.filter((c) => c.op === 'text').length, 1);
+    }
   });
 
   it('an ack fails with 503: retried next poll with the same body and key; a re-served item is acked without a resend', async () => {
