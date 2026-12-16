@@ -91,6 +91,17 @@ e2e=${PIPESTATUS[0]}
 echo "notes e2e exit: $e2e"
 [ "$e2e" = 0 ] || failed=1
 
+# The same stack, SC-17 alone: no earlier AT's LKS Delivery post can still be in flight when
+# at_fr_128_a's Ctx::start resets the stub (defects.md row 5).
+echo
+echo "## notes::sc17 e2e alone"
+echo "\$ cargo test -p toolaah-e2e notes::sc17 -- --ignored --test-threads=1 --nocapture"
+cargo test -p toolaah-e2e notes::sc17 -- --ignored --test-threads=1 --nocapture 2>&1 \
+  | grep -v '^\s*Compiling' | mask
+sc17=${PIPESTATUS[0]}
+echo "notes::sc17 e2e exit: $sc17"
+[ "$sc17" = 0 ] || failed=1
+
 echo
 echo "## stub sends"
 echo "\$ curl -s http://127.0.0.1:18083/test/sends"
