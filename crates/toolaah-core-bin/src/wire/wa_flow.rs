@@ -17,6 +17,10 @@
 //! - CR-165: that `InboundFlow` also gets `with_qty_cut` over [`PgQtyCutLookup`] (the reads pool)
 //!   and `StateBuilder::late_settle_service`, the M38 `SettleService` that `wire/notes.rs` (70)
 //!   fills later; until then, and when it stays unset, the WA cut and answer paths get 3004.
+//!   CR-166 (D-646): a premium reply answers only the OPEN `settle_prem` ask whose question row
+//!   was sent with the replied-to id (`outbox.payload.gowa_msg_ids`, stored by the bridge ack in
+//!   `bridge.rs`); there is no fallback to another ask. While the chat has a question not yet
+//!   acked, a miss is re-checked every 250 ms for at most 5 s of real time.
 //! - `AiAdapter` is an [`AiClient`] on the URL set with `StateBuilder::set_ai_adapter_url`. With no
 //!   URL, or one [`AiClient::new`] refuses, the slot stays unset (exit 4 in prod). `app.rs` does
 //!   not set the URL yet.
@@ -118,22 +122,42 @@ pub fn wire(b: &mut StateBuilder, deps: &Deps) {
 const TRADE_BY_REF: &str = "SELECT t.id, t.version, c.base_unit FROM trade t \
      JOIN commodity c ON c.id = t.commodity_id WHERE upper(btrim(t.ref)) = upper($1)";
 
-/// The newest OPEN `settle_prem` ask in chat `$1` with a queued question row, unless `$2` is the
-/// key of a `msg_claim` row (a member's message: the WA `Idem` claims under the raw msg id).
+/// The OPEN `settle_prem` ask in chat `$1` whose question row (`outbox.ask_id`) was sent with
+/// GOWA id `$2` (`payload.gowa_msg_ids`, CR-166), unless `$2` is the key of a `msg_claim` row (a
+/// member's message: the WA `Idem` claims under the raw msg id).
 #[cfg(feature = "postgres")]
 const ASK_FOR_REPLY: &str = "SELECT a.id FROM ask a WHERE a.kind = 'settle_prem' \
      AND a.state = 'OPEN' AND a.chat_jid = $1 \
-     AND EXISTS (SELECT 1 FROM outbox o WHERE o.ask_id = a.id) \
+     AND EXISTS (SELECT 1 FROM outbox o WHERE o.ask_id = a.id \
+     AND o.payload->'gowa_msg_ids' @> jsonb_build_array($2::text)) \
      AND NOT EXISTS (SELECT 1 FROM msg_claim m WHERE m.key = $2) \
-     ORDER BY a.id DESC LIMIT 1";
+     LIMIT 1";
 
-/// The CR-165 `QtyCutLookup` on the `PgDb` reads pool; two reads, no lock, no write.
+/// True when chat `$1` has an OPEN `settle_prem` ask whose question row is `NEW` or `CLAIMED`
+/// (queued or handed out, not yet acked), and `$2` is not the key of a `msg_claim` row.
+#[cfg(feature = "postgres")]
+const UNACKED_QUESTION: &str = "SELECT EXISTS (SELECT 1 FROM ask a JOIN outbox o ON o.ask_id = a.id \
+     WHERE a.kind = 'settle_prem' AND a.state = 'OPEN' AND a.chat_jid = $1 \
+     AND o.state IN ('NEW', 'CLAIMED')) \
+     AND NOT EXISTS (SELECT 1 FROM msg_claim m WHERE m.key = $2)";
+
+/// Pause between re-checks of a reply that matched no sent question yet (CR-166).
+#[cfg(feature = "postgres")]
+const RECHECK_STEP: Duration = Duration::from_millis(250);
+/// The longest a reply waits for its question's ack (CR-166).
+#[cfg(feature = "postgres")]
+const RECHECK_WINDOW: Duration = Duration::from_secs(5);
+
+/// The CR-165 `QtyCutLookup` on the `PgDb` reads pool; reads only, no lock, no write.
 ///
-/// `settle_ask_for_reply` stands in for an exact match of the replied-to id against the sent
-/// message id of the ask's question, which core does not store: the bridge does not ack a row with
-/// no `claim_key`/`reply_to`, `bridge.rs` drops `gowa_msg_id` and `outbox` has no column for it
-/// (evidence/CR-165/defects.md row 1). Until then a reply in the chat that is not to a member
-/// message answers the newest OPEN `settle_prem` ask there whose question was queued.
+/// `settle_ask_for_reply` is an exact match (CR-166, D-646): the replied-to id must be one of the
+/// GOWA ids the ask's question row was sent with, which the bridge ack stores in
+/// `outbox.payload.gowa_msg_ids` (`bridge.rs`). A replied-to id that matches no sent question, or
+/// is a member's message, answers no ask (`Ok(None)`); there is no fallback to another OPEN ask.
+/// A reply can reach core before the ack of its question: when nothing matches and the chat has a
+/// `settle_prem` question still `NEW` or `CLAIMED`, the match is re-run every [`RECHECK_STEP`] for
+/// at most [`RECHECK_WINDOW`] on real time (`tokio::time`, never core's `Clock`, which is a
+/// `FakeClock` in the test stack: CR-163), then `Ok(None)`. With no unacked question, no wait.
 #[cfg(feature = "postgres")]
 pub struct PgQtyCutLookup {
     pool: PgPool,
@@ -167,13 +191,38 @@ impl PgQtyCutLookup {
         }))
     }
 
+    /// The exact match, re-checked on real time while the chat has an unacked question.
     async fn ask(&self, chat_jid: &str, reply_to: &str) -> Result<Option<AskId>, Error> {
+        let deadline = tokio::time::Instant::now() + RECHECK_WINDOW;
+        loop {
+            if let Some(id) = self.matched(chat_jid, reply_to).await? {
+                return Ok(Some(id));
+            }
+            if tokio::time::Instant::now() + RECHECK_STEP > deadline
+                || !self.unacked(chat_jid, reply_to).await?
+            {
+                return Ok(None);
+            }
+            tokio::time::sleep(RECHECK_STEP).await;
+        }
+    }
+
+    async fn matched(&self, chat_jid: &str, reply_to: &str) -> Result<Option<AskId>, Error> {
         sqlx::query_scalar::<_, i64>(ASK_FOR_REPLY)
             .bind(chat_jid)
             .bind(reply_to)
             .fetch_optional(&self.pool)
             .await
             .map(|id| id.map(AskId::new))
+            .map_err(db_err)
+    }
+
+    async fn unacked(&self, chat_jid: &str, reply_to: &str) -> Result<bool, Error> {
+        sqlx::query_scalar::<_, bool>(UNACKED_QUESTION)
+            .bind(chat_jid)
+            .bind(reply_to)
+            .fetch_one(&self.pool)
+            .await
             .map_err(db_err)
     }
 }

@@ -14,6 +14,12 @@
 //! reached by the WA flow through the late `SettleService`), with an issuer row and
 //! `default_issuer` set, and seed one priced sell trade by SQL. A WA qty cut from X opens the
 //! `settle_prem` ask; Y's reply then settles it or, when it is not a premium, writes nothing.
+//!
+//! CR-166 (D-646): the bridge's part is played through the router: `GET /v1/wa/outbox` hands the
+//! question row out (`CLAIMED`) and `POST /v1/wa/outbox/{id}/ack` acks it with a known GOWA id,
+//! which Y's reply then quotes. The `cr166_*` cases check that a reply settles only the ask whose
+//! question was sent with the replied-to id, and that a reply posted before that ack still settles
+//! it once the ack lands.
 // The port `Error` is >= 256 bytes by design (04-lld/00-error-codes §1); allowed here as in state.rs.
 #![allow(clippy::result_large_err)]
 
@@ -722,6 +728,63 @@ impl Harness {
             .unwrap()
     }
 
+    /// The outbox id of `ask`'s one question row.
+    async fn question(&self, ask: i64) -> i64 {
+        let mut c = self.conn().await;
+        sqlx::query_scalar("SELECT id FROM outbox WHERE kind = 'wa_reply' AND ask_id = $1")
+            .bind(ask)
+            .fetch_one(&mut c)
+            .await
+            .unwrap()
+    }
+
+    /// The ids `GET /v1/wa/outbox?wait_ms=0` hands out.
+    async fn hand_out(&self) -> Vec<i64> {
+        let (status, body) = self.outbox_as(Some(TOKEN)).await;
+        assert_eq!(status, 200, "{body}");
+        let items = body["items"].as_array().unwrap();
+        items.iter().map(|i| i["id"].as_i64().unwrap()).collect()
+    }
+
+    /// `POST /v1/wa/outbox/{id}/ack` as the bridge, sent as `gowa_msg_id`: 200 expected.
+    async fn ack(&self, id: i64, gowa_msg_id: &str) {
+        let ack = json!({
+            "gowa_msg_id": gowa_msg_id,
+            "sent_at": "2027-01-15T03:00:02Z",
+            "t0": "2027-01-15T03:00:02Z",
+            "t1": "2027-01-15T03:00:02Z",
+            "t7": "2027-01-15T03:00:02Z",
+        })
+        .to_string();
+        let auth = format!("Bearer {TOKEN}");
+        let path = format!("/v1/wa/outbox/{id}/ack");
+        let key = id.to_string();
+        let hdrs = [
+            ("Authorization", auth.as_str()),
+            ("Idempotency-Key", key.as_str()),
+        ];
+        let (status, body) = self.send("POST", &path, &hdrs, &ack).await;
+        assert_eq!(status, 200, "ack {id}: {body}");
+    }
+
+    async fn outbox_state(&self, id: i64) -> String {
+        let mut c = self.conn().await;
+        sqlx::query_scalar("SELECT state FROM outbox WHERE id = $1")
+            .bind(id)
+            .fetch_one(&mut c)
+            .await
+            .unwrap()
+    }
+
+    /// The `(ask_id, amount_rupee)` of every settlement, by id.
+    async fn settlements(&self) -> Vec<(i64, i64)> {
+        let mut c = self.conn().await;
+        sqlx::query_as("SELECT ask_id, amount_rupee FROM settlement ORDER BY id")
+            .fetch_all(&mut c)
+            .await
+            .unwrap()
+    }
+
     /// The `text` of every `wa_reply` row to LKS Delivery.
     async fn delivery_posts(&self) -> Vec<Option<String>> {
         let mut c = self.conn().await;
@@ -758,9 +821,15 @@ async fn cr165_wa_cut_then_answer_settles_and_posts_to_delivery() {
     );
     assert_eq!(h.replies(unknown).await, 1, "one wa_reply note");
 
-    // Y answers by replying to the bot's question (a GOWA id, never a claim key).
+    // CR-166: the bridge hands the question out and acks it with its sent GOWA id; Y answers by
+    // replying to that id (never a claim key).
+    let question = h.question(ask).await;
+    assert!(h.hand_out().await.contains(&question));
+    assert_eq!(h.outbox_state(question).await, "CLAIMED");
+    h.ack(question, "gowa-q-165").await;
+    assert_eq!(h.outbox_state(question).await, "DONE");
     let answer = "m-cr165-answer";
-    h.wa(answer, "300", Y, Some("gowa-ask-question")).await;
+    h.wa(answer, "300", Y, Some("gowa-q-165")).await;
     assert_eq!(
         h.count(
             "SELECT count(*) FROM msg_claim WHERE key = $1 AND state = 'DONE'",
@@ -788,8 +857,8 @@ async fn cr165_wa_cut_then_answer_settles_and_posts_to_delivery() {
     );
     assert!(!post.contains("@919800000102"), "{post}");
 
-    // Defects row 3: the bridge never acks the post-only Delivery row, so the long-poll completes
-    // it as it is handed out, and it is handed out exactly once.
+    // CR-166 (defects row 3 of CR-165): the post-only Delivery row stays CLAIMED when handed out
+    // and is DONE on the bridge's ack.
     let (status, body) = h.outbox_as(Some(TOKEN)).await;
     assert_eq!(status, 200, "{body}");
     let handed: Vec<&Value> = body["items"]
@@ -800,14 +869,10 @@ async fn cr165_wa_cut_then_answer_settles_and_posts_to_delivery() {
         .collect();
     assert_eq!(handed.len(), 1, "{body}");
     assert_eq!(handed[0]["text"], post.as_str());
-    let states: Vec<String> = sqlx::query_scalar(
-        "SELECT state FROM outbox WHERE kind = 'wa_reply' AND payload->>'chat_jid' = $1",
-    )
-    .bind(DELIVERY_JID)
-    .fetch_all(&mut c)
-    .await
-    .unwrap();
-    assert_eq!(states, ["DONE"], "done with no ack");
+    let delivery = handed[0]["id"].as_i64().unwrap();
+    assert_eq!(h.outbox_state(delivery).await, "CLAIMED", "until its ack");
+    h.ack(delivery, "gowa-delivery-165").await;
+    assert_eq!(h.outbox_state(delivery).await, "DONE", "on its ack");
     let (status, body) = h.outbox_as(Some(TOKEN)).await;
     assert_eq!(status, 200, "{body}");
     assert!(
@@ -844,5 +909,96 @@ async fn cr165_wa_cut_then_chat_reply_writes_nothing() {
     assert_eq!(h.ask_state(ask).await, "OPEN");
     assert!(h.delivery_posts().await.is_empty());
     assert_eq!(h.total("SELECT count(*) FROM outbox").await, outbox);
+    h.close().await;
+}
+
+/// CR-166 AC7: two WA cuts open two OPEN `settle_prem` asks in the bullion group; both questions
+/// are handed out and acked with their own GOWA ids. Y's `300` to an unrelated bot message id
+/// settles nothing (claim 200, both asks OPEN); Y's `300` to the older question's id settles the
+/// older ask only.
+#[tokio::test]
+async fn cr166_reply_settles_only_the_ask_whose_question_it_quotes() {
+    let _g = DB.lock().await;
+    let Some(h) = Harness::with_settle("cr166_exact").await else {
+        return;
+    };
+    let (trade, reference) = h.seed_sale().await;
+    let older = h.wa_cut(&reference).await;
+    let text = format!("{reference} cut 10 kg, squared off mcx 152439");
+    assert_eq!(h.wa("m-cr166-cut-2", &text, X, None).await, Some(200));
+    let mut c = h.conn().await;
+    let asks: Vec<(i64, String)> = sqlx::query_as(
+        "SELECT id, state FROM ask WHERE kind = 'settle_prem' AND chat_jid = $1 ORDER BY id",
+    )
+    .bind(BULLION_JID)
+    .fetch_all(&mut c)
+    .await
+    .unwrap();
+    assert_eq!(asks.len(), 2, "{asks:?}");
+    let newer = asks[1].0;
+    assert!(newer > older);
+    assert!(asks.iter().all(|(_, s)| s == "OPEN"), "{asks:?}");
+
+    let (q_old, q_new) = (h.question(older).await, h.question(newer).await);
+    let handed = h.hand_out().await;
+    assert!(
+        handed.contains(&q_old) && handed.contains(&q_new),
+        "{handed:?}"
+    );
+    h.ack(q_old, "gowa-q-old").await;
+    h.ack(q_new, "gowa-q-new").await;
+
+    let unrelated = "m-cr166-unrelated";
+    assert_eq!(
+        h.wa(unrelated, "300", Y, Some("gowa-q-unrelated")).await,
+        Some(200),
+        "a reply to no sent question closes as chat"
+    );
+    assert!(h.settlements().await.is_empty());
+    assert_eq!(h.ask_state(older).await, "OPEN");
+    assert_eq!(h.ask_state(newer).await, "OPEN");
+
+    let answer = "m-cr166-answer-old";
+    h.wa(answer, "300", Y, Some("gowa-q-old")).await;
+    assert_eq!(h.settlements().await, [(older, 35_455)], "the older ask");
+    assert_eq!(h.ask_state(older).await, "ANSWERED");
+    assert_eq!(h.ask_state(newer).await, "OPEN");
+    let on_trade: i64 = sqlx::query_scalar("SELECT count(*) FROM settlement WHERE trade_id = $1")
+        .bind(trade)
+        .fetch_one(&mut c)
+        .await
+        .unwrap();
+    assert_eq!(on_trade, 1);
+    drop(c);
+    h.close().await;
+}
+
+/// CR-166 AC8: Y's `300` reaches core before the bridge has acked the question (handed out,
+/// `CLAIMED`); the ack with the quoted id lands about 1 s later, inside the re-check window, and
+/// the ask is settled once.
+#[tokio::test]
+async fn cr166_reply_before_its_question_ack_still_settles() {
+    let _g = DB.lock().await;
+    let Some(h) = Harness::with_settle("cr166_late").await else {
+        return;
+    };
+    let (_, reference) = h.seed_sale().await;
+    let ask = h.wa_cut(&reference).await;
+    let question = h.question(ask).await;
+    assert!(h.hand_out().await.contains(&question));
+    assert_eq!(h.outbox_state(question).await, "CLAIMED");
+
+    let late_ack = async {
+        tokio::time::sleep(Duration::from_secs(1)).await;
+        h.ack(question, "gowa-q-late").await;
+    };
+    // The settle closes the claim in M38's txn (no `http_status`), as in the cr165 case.
+    tokio::join!(
+        h.wa("m-cr166-late", "300", Y, Some("gowa-q-late")),
+        late_ack
+    );
+    assert_eq!(h.outbox_state(question).await, "DONE");
+    assert_eq!(h.settlements().await, [(ask, 35_455)]);
+    assert_eq!(h.ask_state(ask).await, "ANSWERED");
     h.close().await;
 }
