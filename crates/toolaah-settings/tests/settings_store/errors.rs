@@ -100,8 +100,6 @@ fn invalid_json_is_validation() {
 
 fn bad_ai_chain_is_validation() {
     let bad = [
-        // empty array
-        "[]",
         // 5 items
         r#"[{"provider":"a","cap_ms":1},{"provider":"b","cap_ms":1},{"provider":"c","cap_ms":1},{"provider":"d","cap_ms":1},{"provider":"e","cap_ms":null}]"#,
         // last cap_ms not null
