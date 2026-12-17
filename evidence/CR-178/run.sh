@@ -2,7 +2,8 @@
 # CR-178 evidence run (D-658): the live U3.01 replay (tests/e2e/replay, the CR-170 harness) with the
 # M23 trailing `next week` hint and bare `price <n>` clause and the unit-form booking in PetiDeal, on
 # a scratch stack with the CR-171 mock ai-adapter. Copied from evidence/CR-176/run.sh with the
-# project, output folder and lock variables renamed (the AI chain
+# project, output folder and lock variables renamed, plus a table of the trade fields the three
+# target cases (GC-01a, GC-01i, GC-03a) wrote, which the replay does not check (the AI chain
 # setting is kept, so the CR-175 cloud cases run as they did there). Holds the shared live-U3.22 lock (fixed host ports 18080 to 18083), makes
 # the stack secrets, builds the test images from this checkout, then TEMPORARILY edits
 # compose.test.yml (top-level `name:` to toolaah-cr178, the two lines that publish 127.0.0.1:55432
@@ -214,6 +215,24 @@ select m.case_id, m.msg, m.path, count(c.msg_id) runs,
   from m left join c on c.k = m.k and c.nonce in (select nonce from runs)
  group by m.k, m.case_id, m.msg, m.path order by m.k"
 echo "\$ psql -c \"<per-message claim, trade, 👍, reply and ask counts; query in run.sh>\""
+"${PSQL[@]}" -c "$sql" 2>&1 | mask
+
+echo
+echo "## CR-178 target cases: the trades GC-01a, GC-01i and GC-03a wrote, over every full-corpus replay"
+sql="with m(k, case_id, msg, path) as (values $map),
+c as (select substring(key from '(RPL[0-9A-F]+N[0-9]+)') msg_id,
+             substring(key from 'RPL([0-9A-F]+)N[0-9]+') nonce,
+             substring(key from 'RPL[0-9A-F]+N([0-9]+)')::int k
+        from msg_claim where key ~ 'RPL[0-9A-F]+N[0-9]+'),
+runs as (select nonce from c group by nonce having max(k) >= (select max(k) from m))
+select m.case_id, t.side, cm.code commodity, t.qty, cm.base_unit, t.qty_packages, t.pricing_type,
+       t.trade_type, t.price_state, t.premium_paise, t.mcx_paise, t.gst_incl_price_paise,
+       t.promised_date, left(t.tax_profile::text, 120) tax_profile, count(*) n
+  from m join c on c.k = m.k and c.nonce in (select nonce from runs)
+  join trade t on t.src_msg_id = c.msg_id join commodity cm on cm.id = t.commodity_id
+ where m.case_id in ('GC-01a', 'GC-01i', 'GC-03a')
+ group by 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14 order by 1"
+echo "\$ psql -c \"<trade fields of the CR-178 target cases; query in run.sh>\""
 "${PSQL[@]}" -c "$sql" 2>&1 | mask
 
 echo
