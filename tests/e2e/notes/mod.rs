@@ -1,14 +1,24 @@
 //! M36 notes e2e (U3.22): SC-15 future sale and peti (FR-124, FR-125),
-//! SC-16 qty-cut settlement (FR-126) and SC-17 LKS Delivery post (FR-128),
-//! driven over HTTP against the `compose.test.yml` stack.
+//! SC-16 qty-cut settlement (FR-126), SC-17 LKS Delivery post (FR-128) and
+//! the FR-72 premium reminder (`fr72.rs`, CR-169), driven over HTTP against
+//! the `compose.test.yml` stack.
 //!
 //! Sources: `07a-test-plan-annex.md` §1 (AT pass text) and §2 (GC-16,
 //! GC-17); `04-lld/05-delta-v027-notes.md` §2 (routes) and §3 (money);
 //! `03-hld-delta-v027.md` §2; `03-hld-test.md` §2 (stack) and §4 (fake
-//! clock). Sends are counted on the fake WA bridge (`toolaah-gowa-stub`,
-//! `GET /test/sends`); time comes only from `POST /v1/test/clock`.
+//! clock); `02-prd-channels` FR-72, the `07-test-plan.md` FR-72 row and
+//! CR-168 (reminder by N + 1 min, failed sends retried). Sends are counted
+//! on the fake WA bridge (`toolaah-gowa-stub`, `GET /test/sends`); time
+//! comes only from `POST /v1/test/clock`.
 //!
-//! The ten ATs are `#[ignore]`d so `cargo test --workspace` needs no stack.
+//! The FR-72 ATs set `trade.created_at` of their own trades to the core
+//! fake now by psql (it is DB real time, and the reminder waits from it),
+//! advance core and bridge together in 20 s steps (`Clock::advance`), and
+//! read N from Settings `reminder.premium_min`. AT (b) stops and restarts
+//! `toolaah-gowa-stub` (test stack only) through the `booking_post::ops::
+//! Restore` guard, so the stub is started again even when the AT fails.
+//!
+//! The twelve ATs are `#[ignore]`d so `cargo test --workspace` needs no stack.
 //! Live run, from the repo root on Linux and Windows alike:
 //!
 //! ```text
@@ -40,8 +50,8 @@
 //! In a live run nothing skips: an unreachable stack, a failed seed, a
 //! missing route or a missing field is an `Err` and the test fails. Known
 //! gaps in the stack and the code under test are listed in
-//! `evidence/U3.22/defects.md`, `evidence/CR-151/defects.md` and
-//! `evidence/CR-167/defects.md`.
+//! `evidence/U3.22/defects.md`, `evidence/CR-151/defects.md`,
+//! `evidence/CR-167/defects.md` and `evidence/CR-169/defects.md`.
 #![deny(
     clippy::unwrap_used,
     clippy::expect_used,
@@ -57,6 +67,8 @@ pub mod json;
 
 #[cfg(test)]
 mod fixture_tests;
+#[cfg(test)]
+mod fr72;
 #[cfg(test)]
 mod sc15;
 #[cfg(test)]

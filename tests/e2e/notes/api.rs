@@ -826,6 +826,300 @@ impl Clock {
         }
         Ok(())
     }
+
+    /// Moves both fake clocks forward by `ms` (`{"advance_ms": ms}`, core
+    /// first, then the bridge; CR-169) and returns core's new now in unix
+    /// microseconds (`now_utc_micros` of core's 200 reply; the bridge
+    /// answers 204). `advance(0)` reads core's now without moving it. A
+    /// non-2xx reply from either service is an `Err` naming it.
+    pub fn advance(&self, ms: u64) -> R<i64> {
+        let body = advance_body(ms);
+        let mut core_now = None;
+        for (name, addr) in [(fixture::CORE, self.core), (fixture::BRIDGE, self.bridge)] {
+            let resp = http::request(addr, "POST", CLOCK_PATH, &[], Some(&body), TIMEOUT)
+                .map_err(|e| E2eError(format!("{name} {CLOCK_PATH}: {e}")))?;
+            if !resp.is_success() {
+                return fail(format!(
+                    "{name} POST {CLOCK_PATH} {body} -> {}: {}",
+                    resp.status,
+                    text(&resp)
+                ));
+            }
+            if name == fixture::CORE {
+                core_now = Some(
+                    now_utc_micros(&resp.body)
+                        .map_err(|e| E2eError(format!("{name} POST {CLOCK_PATH}: {e}")))?,
+                );
+            }
+        }
+        core_now.ok_or_else(|| E2eError(format!("{} gave no clock reply", fixture::CORE)))
+    }
+}
+
+/// The fake-clock body that moves a clock forward by `ms` (CR-169).
+pub fn advance_body(ms: u64) -> String {
+    format!(r#"{{"advance_ms":{ms}}}"#)
+}
+
+/// Core's fake now from its `POST /v1/test/clock` reply
+/// (`{"now_utc_micros":..,"monotonic_ms":..}`, `wire/test_clock.rs`): a
+/// JSON integer. Missing, a string or any other type is an `Err`.
+pub fn now_utc_micros(body: &str) -> R<i64> {
+    let bad = || E2eError(format!("clock reply without integer `now_utc_micros`: {body:.200}"));
+    let v = json::parse(body).map_err(|_| bad())?;
+    match v.get("now_utc_micros") {
+        Some(Value::Number(n)) => n.parse().map_err(|_| bad()),
+        _ => Err(bad()),
+    }
+}
+
+// ---------------------------------------------------------------------------
+// FR-72 premium reminder (CR-169, D-649).
+
+/// Settings key of N, the minutes a trade may await its premium before the
+/// FR-72 reminder (`crates/toolaah-outbox/src/scheduler/mod.rs`).
+pub const REMINDER_MIN_KEY: &str = "reminder.premium_min";
+/// N when [`REMINDER_MIN_KEY`] is not set (404): core's own
+/// `DEFAULT_REMINDER_MIN` in `crates/toolaah-outbox/src/scheduler/mod.rs`,
+/// used when the setting is NOT_FOUND. Mirrored here, never assumed in an AT.
+pub const DEFAULT_REMINDER_MIN: i64 = 30;
+/// One fake-clock step of the FR-72 ATs, as CR-168's live run took (core
+/// and bridge always together).
+pub const STEP_MS: u64 = 20_000;
+/// Longest real wait for the first counted failed attempt of a `wa_reply`
+/// while the stub is down (one 60 s real lease plus backoff; CR-168).
+pub const FIRST_FAILURE_MAX: Duration = Duration::from_secs(3 * 60);
+/// Longest real wait for that `wa_reply` to be `DONE` after the stub is
+/// back (normal retry, never the admin requeue; CR-168).
+pub const RECOVERY_MAX: Duration = Duration::from_secs(5 * 60);
+
+/// N from a `GET /v1/settings/reminder.premium_min` reply: 404 is
+/// [`DEFAULT_REMINDER_MIN`]; a 2xx whose `value` is a JSON integer of 1 or
+/// more is that value; anything else (0, negative, a string, missing, any
+/// other status) is an `Err` naming the key.
+pub fn reminder_min_from(status: u16, body: &str) -> R<i64> {
+    if status == 404 {
+        return Ok(DEFAULT_REMINDER_MIN);
+    }
+    let bad = |why: &str| {
+        fail(format!(
+            "setting {REMINDER_MIN_KEY}: {why} (status {status}): {body:.200}"
+        ))
+    };
+    if !(200..300).contains(&status) {
+        return bad("want 2xx or 404");
+    }
+    let Ok(v) = json::parse(body) else {
+        return bad("reply is not JSON");
+    };
+    match v.get("value") {
+        Some(Value::Number(n)) => match n.parse::<i64>() {
+            Ok(min) if min >= 1 => Ok(min),
+            _ => bad("`value` is not an integer of 1 or more"),
+        },
+        _ => bad("`value` is not a JSON integer"),
+    }
+}
+
+/// The `POST /v1/trades` body of a silver `FIXED_MCX` trade that awaits its
+/// premium: `mcx_paise` set, no `premium_paise` key, `"trade_type":
+/// "INCOMPLETE"` (stored `INCOMPLETE` / `OPEN_UNPRICED`; FR-72).
+pub fn incomplete_body(
+    side: &str,
+    party: i64,
+    qty_e4: i64,
+    mcx_paise: i64,
+    promised_date: &str,
+) -> String {
+    format!(
+        r#"{{"side":{},"pricing_type":"FIXED_MCX","trade_type":"INCOMPLETE","counterparty_id":{party},"commodity_id":{SILVER_ID},"qty":{{"value":"{qty_e4}","unit_code":"{KG}"}},"mcx_paise":"{mcx_paise}","promised_date":{}}}"#,
+        quote(side),
+        quote(promised_date),
+    )
+}
+
+impl Core {
+    /// N, the FR-72 reminder delay in minutes, from Settings
+    /// ([`REMINDER_MIN_KEY`], decided by [`reminder_min_from`]).
+    pub fn reminder_min(&self) -> R<i64> {
+        let path = format!("/v1/settings/{REMINDER_MIN_KEY}");
+        let resp = self.call("GET", &path, Some(fixture::X_PHONE), None)?;
+        reminder_min_from(resp.status, &resp.body)
+    }
+
+    /// `POST /v1/trades` with [`incomplete_body`]: a silver trade with MCX
+    /// and no premium, so it awaits its premium (FR-72). Returns its id.
+    pub fn book_incomplete(
+        &self,
+        side: &str,
+        party: i64,
+        qty_e4: i64,
+        mcx_paise: i64,
+        promised_date: &str,
+    ) -> R<i64> {
+        let body = incomplete_body(side, party, qty_e4, mcx_paise, promised_date);
+        let v = self.ok("POST", "/v1/trades", Some(&body))?;
+        int(&v, "id", "createTrade reply")
+    }
+}
+
+/// The SQL that sets `trade.created_at` of `ids` to `at_us` (unix
+/// microseconds), so "went INCOMPLETE" lines up with the core fake clock
+/// (`created_at` is DB real time; `waiting_since` reads it). Returns the
+/// updated ids. No id, or an id below 1, is an `Err`.
+pub fn align_created_at_sql(ids: &[i64], at_us: i64) -> R<String> {
+    if ids.is_empty() || ids.iter().any(|&id| id < 1) {
+        return fail(format!("align created_at: want trade ids of 1 or more, got {ids:?}"));
+    }
+    let list: Vec<String> = ids.iter().map(i64::to_string).collect();
+    Ok(format!(
+        "update trade set created_at = to_timestamp(0) + {at_us} * interval '1 microsecond' \
+         where id in ({}) returning id",
+        list.join(", ")
+    ))
+}
+
+/// The SQL that reads the FR-72 `reminder` outbox rows of trade `trade` as
+/// `id|state|attempts`, by id.
+pub fn reminder_rows_sql(trade: i64) -> String {
+    format!(
+        "select id, state, attempts from outbox \
+         where kind = 'reminder' and payload -> 'trade_id' = to_jsonb({trade}::bigint) \
+         order by id"
+    )
+}
+
+/// The SQL that reads the `wa_reply` outbox rows whose text starts with
+/// [`reminder_prefix`] of `reference` (colon included, so `T-0042` never
+/// matches `T-00421`) as `id|state|attempts`, by id. A ref other than
+/// ASCII letters, digits and `-` is an `Err` (it is put in the SQL).
+pub fn reminder_replies_sql(reference: &str) -> R<String> {
+    if reference.is_empty()
+        || !reference
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || c == '-')
+    {
+        return fail(format!("refusing trade ref {reference:?} in SQL"));
+    }
+    Ok(format!(
+        "select id, state, attempts from outbox \
+         where kind = 'wa_reply' and payload->>'text' like '{}%' \
+         order by id",
+        reminder_prefix(reference)
+    ))
+}
+
+/// One outbox row as the FR-72 ATs read it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct OutboxState {
+    pub id: i64,
+    /// `NEW`, `CLAIMED`, `DONE` or `DEAD` (`contracts/sql/0012_outbox.sql`).
+    pub state: String,
+    pub attempts: i64,
+}
+
+/// `id|state|attempts` rows to [`OutboxState`]s. A missing column, a NULL
+/// or a non-integer id or attempts is an `Err`.
+pub fn parse_outbox_states(rows: &[db::Row]) -> R<Vec<OutboxState>> {
+    rows.iter()
+        .map(|row| {
+            let col = |i: usize, what: &str| -> R<String> {
+                row.get(i)
+                    .cloned()
+                    .flatten()
+                    .ok_or_else(|| E2eError(format!("outbox row without {what}: {row:?}")))
+            };
+            let num = |i: usize, what: &str| -> R<i64> {
+                let s = col(i, what)?;
+                s.parse()
+                    .map_err(|_| E2eError(format!("outbox {what} {s:?} is not an integer: {row:?}")))
+            };
+            Ok(OutboxState {
+                id: num(0, "id")?,
+                state: col(1, "state")?,
+                attempts: num(2, "attempts")?,
+            })
+        })
+        .collect()
+}
+
+fn outbox_states(sql: &str) -> R<Vec<OutboxState>> {
+    parse_outbox_states(&db::query(sql).map_err(|e| E2eError(e.0))?)
+}
+
+/// Sets `trade.created_at` of `ids` to `at_us` by psql
+/// ([`align_created_at_sql`]); an `Err` unless every id was updated.
+pub fn align_created_at(ids: &[i64], at_us: i64) -> R<()> {
+    let rows = db::query(&align_created_at_sql(ids, at_us)?).map_err(|e| E2eError(e.0))?;
+    check(
+        rows.len() == ids.len(),
+        format!("align created_at of {ids:?}: updated {} rows: {rows:?}", rows.len()),
+    )
+}
+
+/// The `reminder` outbox rows of `trade` ([`reminder_rows_sql`]).
+pub fn reminder_rows(trade: i64) -> R<Vec<OutboxState>> {
+    outbox_states(&reminder_rows_sql(trade))
+}
+
+/// The `wa_reply` rows of `reference`'s reminder ([`reminder_replies_sql`]).
+pub fn reminder_replies(reference: &str) -> R<Vec<OutboxState>> {
+    outbox_states(&reminder_replies_sql(reference)?)
+}
+
+/// How every FR-72 reminder text starts (`workers/outbox.rs`: `Premium
+/// pending for <ref>: waiting <m> min.`).
+pub fn reminder_prefix(reference: &str) -> String {
+    format!("Premium pending for {reference}:")
+}
+
+/// Whether `send` is the FR-72 reminder of `reference`: its text starts
+/// with [`reminder_prefix`] (colon included).
+pub fn is_reminder_for(send: &Send, reference: &str) -> bool {
+    send.message.starts_with(&reminder_prefix(reference))
+}
+
+/// The next fake-clock step from `now_us` that does not pass `limit_us`:
+/// [`STEP_MS`], or less for the last one, or 0 at or past the limit.
+pub fn next_step_ms(now_us: i64, limit_us: i64) -> u64 {
+    let left_ms = limit_us.saturating_sub(now_us) / 1000;
+    u64::try_from(left_ms).unwrap_or(0).min(STEP_MS)
+}
+
+/// What one probe of [`step_until`] saw.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Seen<T> {
+    /// The wait is over.
+    Done(T),
+    /// Not yet; the state seen, for the error at the bound.
+    Not(String),
+}
+
+/// A long wait: each round calls `step` (one fake-clock step of both
+/// clocks plus a short pause; it returns core's now) and then `probe` with
+/// that now, until `probe` gives [`Seen::Done`]. When `elapsed` (real time)
+/// reaches `max` first, an `Err` naming `what` and the last state seen. An
+/// error from `step` or `probe` is passed through.
+pub fn step_until<T>(
+    what: &str,
+    max: Duration,
+    mut elapsed: impl FnMut() -> Duration,
+    mut step: impl FnMut() -> R<i64>,
+    mut probe: impl FnMut(i64) -> R<Seen<T>>,
+) -> R<T> {
+    loop {
+        let now = step()?;
+        let last = match probe(now)? {
+            Seen::Done(v) => return Ok(v),
+            Seen::Not(s) => s,
+        };
+        if elapsed() >= max {
+            return fail(format!(
+                "{what}: not seen within {}s real; last seen: {last}",
+                max.as_secs()
+            ));
+        }
+    }
 }
 
 /// One live AT's handles: stack ready, stub reset, clock set.
