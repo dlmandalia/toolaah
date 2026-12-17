@@ -1,5 +1,5 @@
 //! `set` input checks: the key is non-empty, the value is JSON, and `ai.chain.*` values match
-//! `$defs/ai_chain` in contracts/schemas/settings.schema.json.
+//! `$defs/ai_chain` (0 to 4 steps) in contracts/schemas/settings.schema.json.
 
 use serde_json::Value;
 use toolaah_ports::{Error, ErrorCode, FieldErr};
@@ -18,7 +18,7 @@ pub(super) fn check(key: &str, value: &str) -> Result<Value, Error> {
         return Err(invalid(
             "value",
             "ai_chain",
-            "ai.chain value must be 1 to 4 {provider, cap_ms} steps with a null last cap_ms",
+            "ai.chain value must be 0 to 4 {provider, cap_ms} steps with a null last cap_ms",
         ));
     }
     Ok(parsed)
@@ -30,14 +30,14 @@ fn invalid(path: &'static str, rule: &'static str, detail: &'static str) -> Erro
     e
 }
 
-/// 1 to 4 steps, each exactly `{provider: non-empty string, cap_ms: integer >= 1 | null}`, the last
-/// `cap_ms` null.
+/// 0 to 4 steps, each exactly `{provider: non-empty string, cap_ms: integer >= 1 | null}`, the last
+/// `cap_ms` null. An empty chain means the job's AI is off.
 fn is_ai_chain(v: &Value) -> bool {
     let Some(steps) = v.as_array() else {
         return false;
     };
     let Some((last, rest)) = steps.split_last() else {
-        return false;
+        return true;
     };
     steps.len() <= AI_CHAIN_MAX_STEPS
         && rest.iter().all(is_step)

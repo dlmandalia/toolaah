@@ -1,0 +1,76 @@
+   Compiling toolaah-settings v0.1.0 (/home/dipen/toolaah-wt/422-cr-182-d-662/crates/toolaah-settings)
+    Finished `test` profile [unoptimized] target(s) in 1.38s
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/907/debug/build/toolaah-settings/57f92b69714763ad/out/toolaah_settings-57f92b69714763ad)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/dest_jid/main.rs (/home/dipen/.cargo-target/907/debug/build/toolaah-settings/cce315cb5541f212/out/dest_jid-cce315cb5541f212)
+
+running 5 tests
+test dest_jid_insert_version_1 ... ok
+test dest_jid_bump_on_write_fr2 ... ok
+test dest_jid_fr60_pin_2022 ... ok
+test dest_jid_lock_order ... ok
+test dest_jid_stale_version ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/outbound_gate/main.rs (/home/dipen/.cargo-target/907/debug/build/toolaah-settings/9ca58e92c2f8f016/out/outbound_gate-9ca58e92c2f8f016)
+
+running 11 tests
+test allowlist::allowlist_write_bumps_allowlist_version ... ok
+test gate::at_fr_133_a_gate_reads_closed_with_no_row_or_garbage ... ok
+test gate::outbound_gate_0203_seed_reads_closed ... ok
+test gate::outbound_gate_default_closed_open_close_bumps_gate_version ... ok
+test gate::outbound_gate_read_error_is_err_never_open ... ok
+test products::at_fr_134_a_default_list_has_silver_and_gold ... ok
+test products::product_list_malformed_value_is_validation ... ok
+test products::product_list_set_replaces_and_refuses_bad_lists ... ok
+test trading_day_end::at_fr_135_a_default_00_00_and_edit_read_fresh ... ok
+test wording::payable_wording_default_set_and_read ... ok
+test trading_day_end::trading_day_end_seed_00_00_hhmm_check ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/settings_store/main.rs (/home/dipen/.cargo-target/907/debug/build/toolaah-settings/301fdce1bdced263/out/settings_store-301fdce1bdced263)
+
+running 14 tests
+test at_fr_96::settings_store_at_fr_96_a ... ok
+test cr_083::explicit_cloud_chain_validates ... ok
+test cr_083::default_chains_have_no_local_step_and_validate ... ok
+test cr_182::fresh_store_has_no_fallback_chain ... ok
+test cr_182::empty_chain_sets ... ok
+test cr_083::settings_change_adding_local_still_validates ... ok
+test cr_182::schema_default_is_the_empty_chain ... ok
+test cr_182::cloud_and_local_chains_still_set ... ok
+test port::settings_store_implements_port_against_mock ... ok
+test snapshot::settings_store_snapshot_unchanged_on_append_or_commit_failure ... ok
+test errors::settings_store_errors_typed_zero_writes ... ok
+test snapshot::settings_store_snapshot_updates_after_commit ... ok
+test snapshot::settings_store_snapshot_keeps_sets_of_different_keys ... ok
+test snapshot::settings_store_snapshot_concurrent_readers_see_whole_pairs ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/site_config/main.rs (/home/dipen/.cargo-target/907/debug/build/toolaah-settings/d3b9e1101670511e/out/site_config-d3b9e1101670511e)
+
+running 8 tests
+test at_nfr_23::site_config_at_nfr_23_a_env_probe ... ok
+test at_nfr_6::site_config_at_nfr_6_a ... ok
+test port::site_config_implements_port_against_mock ... ok
+test at_nfr_13::site_config_at_nfr_13_a ... ok
+test valid::site_config_accepts_each_role_and_sync_mode ... ok
+test at_nfr_23::site_config_at_nfr_23_a ... ok
+test valid::site_config_loads_minimal_and_full ... ok
+test errors::site_config_errors_typed_zero_writes ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+   Doc-tests toolaah_settings
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

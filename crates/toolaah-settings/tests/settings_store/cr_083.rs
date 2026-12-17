@@ -13,7 +13,7 @@ const KEYS: [&str; 3] = [
     "ai.chain.doc_extract",
     "ai.chain.allot_extract",
 ];
-/// The go-live default: the two cloud steps, no `local`.
+/// An explicit cloud chain: the two cloud steps, no `local`.
 const CHAIN2: &str =
     r#"[{"provider":"openai:gpt-6-luna","cap_ms":3000},{"provider":"claude:haiku","cap_ms":null}]"#;
 const ONE: &str = r#"[{"provider":"local","cap_ms":null}]"#;
@@ -43,9 +43,15 @@ fn default_chains_have_no_local_step_and_validate() {
             steps.iter().all(|s| s["provider"] != "local"),
             "{key} default has a local step: {default}"
         );
-        assert_eq!(default, &json(CHAIN2), "{key}");
         let got = set(key, &default.to_string(), Plan::ok(Some(v(1))));
-        assert_setting(got, key, 2, CHAIN2);
+        assert_setting(got, key, 2, &default.to_string());
+    }
+}
+
+#[test]
+fn explicit_cloud_chain_validates() {
+    for key in KEYS {
+        assert_setting(set(key, CHAIN2, Plan::ok(Some(v(1)))), key, 2, CHAIN2);
     }
 }
 
