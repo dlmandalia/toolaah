@@ -1,0 +1,25 @@
+{
+  "outcome": "ok",
+  "json": {
+    "kind": "booking",
+    "side": "sell",
+    "party_raw": "Usha",
+    "party_match": "USHA JEWELLERS",
+    "commodity": "silver",
+    "qty": null,
+    "unit": null,
+    "peti": 1,
+    "premium": "-20000",
+    "mcx": "16370000",
+    "gst_incl_price": null,
+    "price_type": "FIXED_MCX",
+    "fix_lines": [],
+    "total_mode": null,
+    "delivery_hint": null,
+    "is_limit_order": false,
+    "reply_to_msg_id": null,
+    "confidence": 1.0,
+    "unsure_fields": []
+  },
+  "delay_ms": 30000
+}

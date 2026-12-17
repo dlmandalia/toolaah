@@ -53,6 +53,15 @@
 //!   it is empty.
 //! - `summary_json` refuses a commit that is not 40 lowercase hex, an empty
 //!   digest list, or a digest that is not `sha256:` + 64 lowercase hex.
+//!
+//! `w2w3` (CR-174, D-654) is the W2/W3 mock evidence under Indrajit's G7
+//! deferral of 17-12, not the real-clock U3.02b run: W2 measures our own
+//! `/v1/extract` overhead against the U3.01 `mock` provider (n >= 200,
+//! p50/p99, provider time excluded), and W3 drives a 30 s and a hanging mock
+//! provider (timeout in budget, probes stay responsive, no leak over 200
+//! runs). It writes `w2w3-summary.json`, never `summary.json`, so the
+//! real-clock gate `U3_02b_evidence_summary_json_complete` stays red until
+//! the W4 run.
 #![allow(dead_code)]
 
 /// Unit id written into `summary.json`.
@@ -487,3 +496,6 @@ impl Report {
 
 #[cfg(test)]
 mod tests;
+
+#[cfg(test)]
+mod w2w3;
