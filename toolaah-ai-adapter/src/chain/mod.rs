@@ -25,6 +25,10 @@
 //! Prompts (M30 fill, in the adapter): a `PromptSource` turns a request into
 //! its system prompt, filled user prompt and schema; `FilePrompts` reads them
 //! from `prompts/<job dir>/<prompt_ver>/`.
+//!
+//! Role gate (CR-171, 03-hld-test §3): a chain with a `mock` entry is refused
+//! with `mock::check_chain_role`'s text before any provider is resolved, unless
+//! the runner was built `with_test_role(true)`.
 
 use std::collections::HashMap;
 use std::future::Future;
@@ -39,6 +43,7 @@ use toolaah_ports::{
     ExtractResponse, ExtractStatus, Mono,
 };
 
+use crate::mock;
 use crate::permits::{PermitClass, Permits};
 
 /// Most steps a chain may have (paths/extract.yaml `chain` maxItems).
@@ -228,6 +233,7 @@ pub struct ChainAdapter {
     clock: Arc<dyn Clock>,
     providers: HashMap<String, Arc<dyn ChainProvider>>,
     permits: Permits,
+    test_role: bool,
 }
 
 impl ChainAdapter {
@@ -241,7 +247,14 @@ impl ChainAdapter {
             clock,
             providers,
             permits,
+            test_role: false,
         }
+    }
+
+    /// Allows `mock` chain entries when `is_test_role` (03-hld-test §3).
+    pub fn with_test_role(mut self, is_test_role: bool) -> ChainAdapter {
+        self.test_role = is_test_role;
+        self
     }
 
     /// Checks the chain and resolves each step's provider; calls none of them.
@@ -249,6 +262,8 @@ impl ChainAdapter {
         if chain.is_empty() || chain.len() > MAX_STEPS {
             return Err(invalid("chain must have 1 to 4 steps"));
         }
+        let names = chain.iter().map(|step| step.provider.as_str());
+        mock::check_chain_role(names, self.test_role).map_err(|e| invalid(e.to_string()))?;
         let mut steps = Vec::with_capacity(chain.len());
         let mut seen_local = false;
         for step in chain {

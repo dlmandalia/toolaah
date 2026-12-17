@@ -12,11 +12,15 @@ mod mock {
     use std::task::Poll;
     use std::time::Duration;
 
+    use toolaah_ai_adapter::chain::{CallFailure, CallOk, ChainAdapter, ProviderKind};
     use toolaah_ai_adapter::mock::{
         MODEL, MockError, MockProvider, PROVIDER_NAME, StepFailure, StepProvider, StepReply,
-        StepResult, check_chain_role, fixture_key,
+        StepResult, chain_steps, check_chain_role, fixture_key,
     };
-    use toolaah_ports::{AttemptOutcome, Clock, ExtractRequest, Mono, UtcTime};
+    use toolaah_ports::{
+        AiAdapter, AttemptOutcome, ChainStep, Clock, ErrorCode, ExtractRequest, ExtractStatus,
+        Mono, UtcTime,
+    };
 
     use crate::support::{FakeClock, Scratch, fixture_root, poll_once, snapshot};
 
@@ -333,5 +337,86 @@ mod mock {
         );
 
         assert_eq!(snapshot(&root), before);
+    }
+
+    #[tokio::test]
+    async fn mock_chain_bridge() {
+        let clock = clock();
+        let steps = chain_steps(Arc::new(clock.clone()) as Arc<dyn Clock>, fixture_root());
+        let mut names: Vec<&str> = steps.keys().map(String::as_str).collect();
+        names.sort_unstable();
+        assert_eq!(
+            names,
+            [
+                "mock",
+                "mock:error",
+                "mock:invalid",
+                "mock:limit",
+                "mock:ok",
+                "mock:timeout"
+            ]
+        );
+        assert!(steps.values().all(|s| s.kind() == ProviderKind::Cloud));
+
+        let ok = |json: &str| {
+            Ok::<_, CallFailure>(CallOk {
+                json: json.to_owned(),
+                model: MODEL.to_owned(),
+            })
+        };
+        let deadline = at(5_000);
+        let fixtures = [
+            ("ok", ok(r#"{"intent":"buy","qty":5}"#)),
+            ("timeout", Err(CallFailure::Timeout)),
+            ("limit", Err(CallFailure::Limit)),
+            ("error", Err(CallFailure::Error)),
+            ("invalid", Err(CallFailure::Invalid)),
+            ("missing", Err(CallFailure::Invalid)),
+        ];
+        for (case, want) in fixtures {
+            let got = steps["mock"]
+                .call(&request("wa_intent", case), deadline)
+                .await;
+            assert_eq!(got, want, "case {case}");
+        }
+        let forced = [
+            ("mock:ok", ok("{}")),
+            ("mock:timeout", Err(CallFailure::Timeout)),
+            ("mock:limit", Err(CallFailure::Limit)),
+            ("mock:error", Err(CallFailure::Error)),
+            ("mock:invalid", Err(CallFailure::Invalid)),
+        ];
+        for (name, want) in forced {
+            let got = steps[name]
+                .call(&request("wa_intent", "ok"), deadline)
+                .await;
+            assert_eq!(got, want, "name {name}");
+        }
+    }
+
+    #[tokio::test]
+    async fn mock_chain_role_in_adapter() {
+        let clock = clock();
+        let shared: Arc<dyn Clock> = Arc::new(clock.clone());
+        let mut req = request("wa_intent", "ok");
+        req.chain = vec![ChainStep::new("mock", None)];
+        req.cloud_window_ms = 5_000;
+
+        let refused =
+            ChainAdapter::new(shared.clone(), chain_steps(shared.clone(), fixture_root()));
+        let err = refused.extract(req.clone()).await.unwrap_err();
+        assert_eq!(err.code, ErrorCode::Validation);
+        assert_eq!(
+            err.detail,
+            "provider \"mock\" is allowed only in the test role"
+        );
+
+        let test_role = ChainAdapter::new(shared.clone(), chain_steps(shared, fixture_root()))
+            .with_test_role(true);
+        let resp = test_role.extract(req).await.unwrap();
+        assert_eq!(resp.status, ExtractStatus::Ok);
+        assert_eq!(resp.provider.as_deref(), Some("mock"));
+        assert_eq!(resp.model.as_deref(), Some("mock"));
+        assert_eq!(resp.json.as_deref(), Some(r#"{"intent":"buy","qty":5}"#));
     }
 }
