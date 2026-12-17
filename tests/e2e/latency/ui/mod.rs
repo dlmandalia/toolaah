@@ -8,8 +8,46 @@
 //! clock points, dashboard durations, plus the commit and image digests);
 //! per-flow nearest-rank percentiles, the re-allot hop breakdown, a verdict
 //! with reasons and `summary.json {unit, commit, image_digests[], pass,
-//! numbers{}}` (03-w3 §1.3) come out. No clock is read here: the samples are
-//! measured elsewhere (M35 clock points on the PC stack, after U2.00).
+//! numbers{}}` (03-w3 §1.3) come out. `evaluate` reads no clock; the
+//! samples come from one of two sources:
+//!
+//! - `samples.rs`: sample sets defined by this unit, for the unit tests.
+//! - [`real_clock::RealClockDriver`] (CR-173): the PC stack on the real
+//!   clock, through the [`real_clock::CorePort`] seam. Save is one
+//!   `PATCH /v1/trades/{id}` on a throwaway trade with the UI's headers
+//!   and dashboard one `GET /v1/dashboard`, both timed client-side,
+//!   request sent to response read: the stack records no M35 save
+//!   t2 -> t6 points, so this is the fallback. Re-allot is
+//!   `Unsupported(Reallot)` until the stack records the G7 points
+//!   (`evidence/CR-173/defects.md`). Its self-tests
+//!   (`real_clock_tests.rs`) use a fake core and timer and need no stack.
+//!   It never touches `/v1/test/clock`.
+//!
+//! The live test `live::u3_02c_real_clock` is `#[ignore]`d. It takes the
+//! stack lock, waits for core health, makes `SAMPLE_N` attempts per flow
+//! (save, dashboard, then re-allot; no retry, no top-up), prints attempts,
+//! valid n, incompletes with reasons, p50/p95/p99/max, the re-allot hop
+//! p95s and the report reasons, and writes `summary_json()` to the file
+//! named by `U302C_SUMMARY_OUT`, also when the run fails. The commit comes
+//! from `U302C_COMMIT`, the comma-separated image digests from
+//! `U302C_IMAGE_DIGESTS`, and the counterparty's legal entity from
+//! `U302C_LEGAL_ENTITY_ID` (the stack seeds none). It fails on
+//! `Unsupported` or a failed gate and never writes into `evidence/U3.02c/`.
+//! Live run, from the repo root:
+//!
+//! ```text
+//! bash tests/stack-secrets.sh
+//! bash deploy/images/test/build.sh
+//! docker compose -f compose.test.yml --profile full up -d --wait
+//! U302C_COMMIT=<sha> U302C_IMAGE_DIGESTS=<a,b,..> U302C_SUMMARY_OUT=<file> \
+//!   U302C_LEGAL_ENTITY_ID=<id> \
+//!   cargo test -p toolaah-e2e latency_ui::ui::live -- --ignored --nocapture
+//! docker compose -f compose.test.yml --profile full down -v
+//! ```
+//!
+//! `evidence/CR-173/run.sh` does this on a scratch compose project. The
+//! U3.02c evidence (`evidence/U3.02c/{linux.log,windows.log,summary.json}`)
+//! comes only from a passing real run on both OSes.
 //!
 //! Rules (the tests in `tests.rs` pin each one):
 //! - Percentiles use nearest rank: rank = ceil(permille * n / 1000), min 1,
@@ -524,6 +562,11 @@ impl Report {
 
 #[cfg(test)]
 mod json;
+#[cfg(test)]
+mod live;
+pub mod real_clock;
+#[cfg(test)]
+mod real_clock_tests;
 #[cfg(test)]
 mod samples;
 #[cfg(test)]
