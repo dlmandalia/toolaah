@@ -3,8 +3,9 @@
 //!
 //! `main` builds `SystemClock` and calls [`run`]. With the cargo feature `test-clock` it also
 //! builds a `FakeClock` at the system wall time and calls `run_test_clock` instead, which runs
-//! like [`run`] but, when the loaded `site.toml` has `site = "test"`, runs on that `FakeClock` and
-//! serves `POST /v1/test/clock` through `start_test_stack` (CR-120, CR-129). Modes: serve (default)
+//! like [`run`] but, when the loaded `site.toml` has `site = "test"`, runs on that `FakeClock` (or,
+//! with `TOOLAAH_TEST_REAL_CLOCK=1`, on `SystemClock`: step 3) and serves `POST /v1/test/clock`
+//! through `start_test_stack` (CR-120, CR-129, CR-183). Modes: serve (default)
 //! and `--ingest` (M28 stdio child). The binary runs [`Mode::Prod`], with one exception: a
 //! `test-clock` build whose `site.toml` has `site = "test"` boots the test stack in [`Mode::Test`]
 //! through `start_test_stack` (CR-129, D-609; step 7a). Every other build and site is
@@ -28,6 +29,13 @@
 //!    it is the `FakeClock` built in `main`, the same one `/v1/test/clock` moves. There the api's
 //!    `wa_outbox` long-poll alone waits on `main`'s `sys` (`SystemClock`) instead, since a long-poll
 //!    wait is I/O wait, not business time (CR-163, D-643); its queue stays on the `FakeClock`.
+//!    Opt-in (CR-183, D-663): with the core env `TOOLAAH_TEST_REAL_CLOCK` exactly `1`
+//!    (`REAL_CLOCK_ENV`, read only in a `test-clock` build with `site = "test"`), the state clock
+//!    is `sys` instead (`test_stack_clock`), so `AppState.clock`, `Deps.clock`, the `PgConnector`
+//!    and every worker run on real time; the boot keeps [`Mode::Test`] and its wiring and prints
+//!    `toolaah-core-bin: WARN clock: TOOLAAH_TEST_REAL_CLOCK=1, the test stack runs on the real
+//!    SystemClock; POST /v1/test/clock has no effect on it`. Unset or any other value: the
+//!    `FakeClock` as above.
 //! 4. DB: pool classes 8/6/2 through `toolaah-db` plus one non-pool `toolaah_mon` connection;
 //!    retried while down, exit 5 once 30 s have passed on `Clock`. No statement timeout is set.
 //! 5. unclean-restart fence (ADR-018): read-only with WAL end behind the highest standby flush
@@ -92,7 +100,10 @@
 //!     CR-120: only with the cargo feature `test-clock` and `site = "test"`, `start_test_clock`
 //!     (and `start_test_stack`) also mounts `wire::test_clock::routes` at `POST /v1/test/clock`,
 //!     after the source-auth injection and outside every `edge::wrap` (no `X-Source`, idempotency
-//!     or edge limit). A default build, or any other site, has no such route (404).
+//!     or edge limit). A default build, or any other site, has no such route (404). With
+//!     `TOOLAAH_TEST_REAL_CLOCK=1` (step 3, CR-183) the route stays mounted over the `FakeClock`
+//!     and answers 200, but that clock is no longer the state clock, so it moves nothing the app
+//!     reads.
 //!
 //! CR-179 (D-659) latency rows (`metric_latency`, µs). [`api_state`] wraps three api seams, each
 //! stamping `Clock::monotonic` µs on the state's clock into the process-wide
@@ -358,8 +369,10 @@ pub fn run(args: impl IntoIterator<Item = String>, clock: impl Clock + 'static) 
 
 /// [`run`] for a `test-clock` build (CR-120): `sys` and `fake` both built by `main`. With
 /// `site = "test"` the app runs on `fake` and serves `POST /v1/test/clock` over it
-/// ([`start_test_clock`]), and the `wa_outbox` long-poll waits on `sys` (CR-163); any other site
-/// runs on `sys` exactly as [`run`] does.
+/// ([`start_test_clock`]), and the `wa_outbox` long-poll waits on `sys` (CR-163). With
+/// [`REAL_CLOCK_ENV`] set to exactly `1` the app runs on `sys` instead and the route still moves
+/// only `fake` ([`test_stack_clock`], CR-183, D-663). Any other site ignores the env and runs on
+/// `sys` exactly as [`run`] does.
 #[cfg(feature = "test-clock")]
 pub fn run_test_clock(
     args: impl IntoIterator<Item = String>,
@@ -368,6 +381,26 @@ pub fn run_test_clock(
 ) -> ExitCode {
     let args: Vec<String> = args.into_iter().skip(1).collect();
     exit_code(run_test_clock_prod(&args, Arc::new(sys), fake))
+}
+
+/// CR-183 (D-663): the core env that opts a `site = "test"` boot into the real clock.
+#[cfg(feature = "test-clock")]
+pub const REAL_CLOCK_ENV: &str = "TOOLAAH_TEST_REAL_CLOCK";
+
+/// The state clock of a `site = "test"` boot, `env` being the [`REAL_CLOCK_ENV`] value (CR-183,
+/// D-663): `sys` (`main`'s `SystemClock`) only when it is exactly `1`, else `fake`, the
+/// `FakeClock` that `/v1/test/clock` moves. It reads no process env itself.
+#[cfg(feature = "test-clock")]
+pub fn test_stack_clock(
+    env: Option<&str>,
+    sys: Arc<dyn Clock>,
+    fake: &FakeClock,
+) -> Arc<dyn Clock> {
+    if env == Some("1") {
+        sys
+    } else {
+        Arc::new(fake.clone())
+    }
 }
 
 /// The process exit code for a run's result; an error is printed first.
@@ -396,7 +429,15 @@ fn run_test_clock_prod(
     if site != "test" {
         return serve_prod(sys, config, Mode::Prod, start);
     }
-    serve_prod(Arc::new(fake.clone()), config, Mode::Test, move |st| {
+    let env = std::env::var(REAL_CLOCK_ENV).ok();
+    let clock = test_stack_clock(env.as_deref(), sys.clone(), &fake);
+    if env.as_deref() == Some("1") {
+        eprintln!(
+            "toolaah-core-bin: WARN clock: {REAL_CLOCK_ENV}=1, the test stack runs on the real \
+             SystemClock; POST /v1/test/clock has no effect on it"
+        );
+    }
+    serve_prod(clock, config, Mode::Test, move |st| {
         start_test_stack_on(st, "test", fake, sys)
     })
 }
@@ -576,7 +617,8 @@ pub async fn start_test_stack(
 
 /// [`start_test_stack`] with the `wa_outbox` long-poll waiting on `wait` when `site == "test"`
 /// (CR-163): the binary passes `main`'s `sys`, so the bridge's long-poll ends on real time while
-/// everything else runs on the `FakeClock`. Any other `site` is [`start_test_clock`].
+/// everything else runs on `st.clock`: the `FakeClock`, or `sys` with [`REAL_CLOCK_ENV`] `=1`
+/// (CR-183), while `clock` stays the route's. Any other `site` is [`start_test_clock`].
 #[cfg(feature = "test-clock")]
 async fn start_test_stack_on(
     st: Startup,
