@@ -4030,9 +4030,11 @@ version = "0.1.0"
 dependencies = [
  "async-trait",
  "regex",
+ "serde",
  "serde_json",
  "sqlx",
  "tokio",
+ "toml 0.8.23",
  "toolaah-clock",
  "toolaah-delivery",
  "toolaah-outbox",

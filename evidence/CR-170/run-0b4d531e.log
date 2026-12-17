@@ -1,0 +1,398 @@
+$ flock /home/dipen/.toolaah-factory/live-u322.lock bash /mnt/c/toolaah/factory/jobs/410-cr-170-d-650/evidence-CR-170/run.sh /home/dipen/toolaah-wt/410-cr-170-d-650
+run: live U3.01 replay with golden given (CR-170)
+date: 2026-12-17T04:24:56Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+checkout: 0b4d531e (factory/410-cr-170-d-650), base origin/main 0cb68c04
+docker: 29.1.3
+
+## secrets (names only)
+$ bash tests/stack-secrets.sh
+kept tests/.secrets/pg_app_password
+kept tests/.secrets/pg_mon_password
+kept tests/.secrets/pg_repl_password
+kept tests/.secrets/pg_super_password
+
+## build the test images from this checkout
+$ bash deploy/images/test/build.sh
+== build toolaah-core:test
+== build toolaah-wa-bridge:test
+== build toolaah-ai-adapter:test
+== build toolaah-gowa-stub:test
+build exit: 0
+
+## temporary compose.test.yml edit (reverted by the trap)
+$ sed: name: toolaah-test -> toolaah-cr170; drop the toolaah-postgres ports: and 127.0.0.1:55432 lines
+diff --git a/compose.test.yml b/compose.test.yml
+index cea9c37e..a53d55ef 100644
+--- a/compose.test.yml
++++ b/compose.test.yml
+@@ -19,7 +19,7 @@
+ #   TOOLAAH_TEST_DB_STANDBY_NAME=vps
+ # Password is read from tests/.secrets/pg_app_password (not in the URL / this file).
+ 
+-name: toolaah-test
++name: toolaah-cr170
+ 
+ secrets:
+   pg_app_password:
+@@ -161,8 +161,6 @@ services:
+     image: postgres:16
+     profiles: ["db", "full"]
+     hostname: toolaah-postgres
+-    ports:
+-      - "127.0.0.1:55432:5432"
+     volumes:
+       - pgdata_t:/var/lib/postgresql/data
+     secrets:
+
+## up --wait
+$ docker compose -p toolaah-cr170 -f compose.test.yml --profile full up -d --wait
+ Network toolaah-cr170_default  Creating
+ Network toolaah-cr170_default  Created
+ Volume toolaah-cr170_bridge_token_t  Creating
+ Volume toolaah-cr170_bridge_token_t  Created
+ Volume toolaah-cr170_pgdata_t  Creating
+ Volume toolaah-cr170_pgdata_t  Created
+ Volume toolaah-cr170_pgdata_t_standby  Creating
+ Volume toolaah-cr170_pgdata_t_standby  Created
+ Volume toolaah-cr170_waqueue_t  Creating
+ Volume toolaah-cr170_waqueue_t  Created
+ Container toolaah-cr170-toolaah-gowa-stub-1  Creating
+ Container toolaah-cr170-toolaah-bridge-token-1  Creating
+ Container toolaah-cr170-toolaah-ai-adapter-1  Creating
+ Container toolaah-cr170-toolaah-postgres-1  Creating
+time="2026-12-17T04:25:04Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+time="2026-12-17T04:25:04Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+time="2026-12-17T04:25:04Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+time="2026-12-17T04:25:04Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+ Container toolaah-cr170-toolaah-ai-adapter-1  Created
+ Container toolaah-cr170-toolaah-gowa-stub-1  Created
+ Container toolaah-cr170-toolaah-postgres-1  Created
+ Container toolaah-cr170-toolaah-bridge-token-1  Created
+ Container toolaah-cr170-toolaah-postgres-standby-1  Creating
+ Container toolaah-cr170-toolaah-db-seed-1  Creating
+time="2026-12-17T04:25:04Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+time="2026-12-17T04:25:04Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+ Container toolaah-cr170-toolaah-db-seed-1  Created
+ Container toolaah-cr170-toolaah-postgres-standby-1  Created
+ Container toolaah-cr170-toolaah-core-1  Creating
+time="2026-12-17T04:25:04Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+time="2026-12-17T04:25:04Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+ Container toolaah-cr170-toolaah-core-1  Created
+ Container toolaah-cr170-toolaah-wa-bridge-1  Creating
+ Container toolaah-cr170-toolaah-wa-bridge-1  Created
+ Container toolaah-cr170-toolaah-gowa-stub-1  Starting
+ Container toolaah-cr170-toolaah-ai-adapter-1  Starting
+ Container toolaah-cr170-toolaah-bridge-token-1  Starting
+ Container toolaah-cr170-toolaah-postgres-1  Starting
+ Container toolaah-cr170-toolaah-bridge-token-1  Started
+ Container toolaah-cr170-toolaah-gowa-stub-1  Started
+ Container toolaah-cr170-toolaah-ai-adapter-1  Started
+ Container toolaah-cr170-toolaah-postgres-1  Started
+ Container toolaah-cr170-toolaah-postgres-1  Waiting
+ Container toolaah-cr170-toolaah-postgres-1  Waiting
+ Container toolaah-cr170-toolaah-postgres-1  Healthy
+ Container toolaah-cr170-toolaah-postgres-1  Healthy
+ Container toolaah-cr170-toolaah-db-seed-1  Starting
+ Container toolaah-cr170-toolaah-postgres-standby-1  Starting
+ Container toolaah-cr170-toolaah-postgres-standby-1  Started
+ Container toolaah-cr170-toolaah-db-seed-1  Started
+ Container toolaah-cr170-toolaah-db-seed-1  Waiting
+ Container toolaah-cr170-toolaah-bridge-token-1  Waiting
+ Container toolaah-cr170-toolaah-postgres-1  Waiting
+ Container toolaah-cr170-toolaah-postgres-standby-1  Waiting
+ Container toolaah-cr170-toolaah-bridge-token-1  Exited
+ Container toolaah-cr170-toolaah-postgres-1  Healthy
+ Container toolaah-cr170-toolaah-db-seed-1  Exited
+ Container toolaah-cr170-toolaah-postgres-standby-1  Healthy
+ Container toolaah-cr170-toolaah-core-1  Starting
+ Container toolaah-cr170-toolaah-core-1  Started
+ Container toolaah-cr170-toolaah-bridge-token-1  Waiting
+ Container toolaah-cr170-toolaah-core-1  Waiting
+ Container toolaah-cr170-toolaah-bridge-token-1  Exited
+ Container toolaah-cr170-toolaah-core-1  Healthy
+ Container toolaah-cr170-toolaah-wa-bridge-1  Starting
+ Container toolaah-cr170-toolaah-wa-bridge-1  Started
+ Container toolaah-cr170-toolaah-gowa-stub-1  Waiting
+ Container toolaah-cr170-toolaah-wa-bridge-1  Waiting
+ Container toolaah-cr170-toolaah-db-seed-1  Waiting
+ Container toolaah-cr170-toolaah-core-1  Waiting
+ Container toolaah-cr170-toolaah-postgres-standby-1  Waiting
+ Container toolaah-cr170-toolaah-bridge-token-1  Waiting
+ Container toolaah-cr170-toolaah-ai-adapter-1  Waiting
+ Container toolaah-cr170-toolaah-postgres-1  Waiting
+ Container toolaah-cr170-toolaah-core-1  Healthy
+ Container toolaah-cr170-toolaah-bridge-token-1  Exited
+ Container toolaah-cr170-toolaah-ai-adapter-1  Healthy
+ Container toolaah-cr170-toolaah-postgres-1  Healthy
+ Container toolaah-cr170-toolaah-db-seed-1  Exited
+ Container toolaah-cr170-toolaah-gowa-stub-1  Healthy
+ Container toolaah-cr170-toolaah-postgres-standby-1  Healthy
+ Container toolaah-cr170-toolaah-wa-bridge-1  Healthy
+up --wait exit: 0
+SERVICE                    STATUS                      PORTS
+toolaah-ai-adapter         Up 28 seconds (healthy)     127.0.0.1:18081->8080/tcp
+toolaah-bridge-token       Exited (0) 28 seconds ago   
+toolaah-core               Up 11 seconds (healthy)     127.0.0.1:18080->8080/tcp
+toolaah-db-seed            Exited (0) 14 seconds ago   
+toolaah-gowa-stub          Up 28 seconds (healthy)     127.0.0.1:18083->8080/tcp
+toolaah-postgres           Up 28 seconds (healthy)     5432/tcp
+toolaah-postgres-standby   Up 22 seconds (healthy)     5432/tcp
+toolaah-wa-bridge          Up 6 seconds (healthy)      127.0.0.1:18082->8080/tcp
+$ ss -ltn | grep -c ':55432 ' (expect 0: 55432 is not published)
+0
+TOOLAAH_REPLAY_DB_ADDR=172.26.0.3:5432 (scratch toolaah-postgres container)
+
+## Settings before the run (fr60_bullion_jid, default_issuer)
+$ psql -c "select key, ver, value from setting where key in ('fr60_bullion_jid', 'default_issuer') order by key, ver"
+       key        | ver |           value           
+------------------+-----+---------------------------
+ fr60_bullion_jid |   1 | "120363000000000101@g.us"
+(1 row)
+
+
+## replay e2e, every test including the ignored stack tests
+$ cargo test -p toolaah-e2e replay -- --include-ignored --test-threads=1
+    Finished `test` profile [unoptimized] target(s) in 0.12s
+     Running unittests lib.rs (/home/dipen/.cargo-target/887/debug/build/toolaah-e2e/a30c0921479627ad/out/toolaah_e2e-a30c0921479627ad)
+
+running 28 tests
+test replay::tests::at_nfr_1_a ... ok
+test replay::tests::at_nfr_4_a ... FAILED
+test replay::tests::clock_advance_and_set_on_core_and_bridge ... ok
+test replay::tests::full_golden_set_replays_within_5_min_on_fake_clock ... ok
+test replay::tests::golden_corpus_has_every_booking_case ... ok
+test replay::tests::golden_wa_set_wired_replay_harness_p_smoke ... FAILED
+test replay::tests::harness_corpus_loader_fails_closed ... ok
+test replay::tests::harness_db_addr_from_override ... ok
+test replay::tests::harness_given_absent_or_null_is_default ... ok
+test replay::tests::harness_given_dates ... ok
+test replay::tests::harness_given_fails_closed ... ok
+test replay::tests::harness_given_kg_and_tds_units ... ok
+test replay::tests::harness_given_loads_each_key ... ok
+test replay::tests::harness_given_real_corpus ... ok
+test replay::tests::harness_rewrite_and_check ... ok
+test replay::tests::harness_seed_bullion_jid_sql ... ok
+test replay::tests::harness_seed_isolate_sql_scope ... ok
+test replay::tests::harness_seed_party_upsert_sql ... ok
+test replay::tests::harness_seed_steps_order_restarts_only_when_added ... ok
+test replay::tests::harness_seed_toml_parse ... ok
+test replay::tests::harness_timing_record_and_percentiles ... ok
+test replay::tests::harness_unreachable_stack_is_an_error ... ok
+test replay::tests::replay_corpus_twice_same_result ... ok
+test replay::tests::replay_duplicate_webhook_is_idempotent ... FAILED
+test replay::tests::replay_harness_overhead_within_5_20_50_ms ... ok
+test replay::tests::replay_missing_ai_fixture_key_fails_closed ... ok
+test replay::tests::replay_records_t0_to_t7_per_message ... FAILED
+test replay::tests::replay_zero_write_cases_write_nothing ... ok
+
+failures:
+
+---- replay::tests::at_nfr_4_a stdout ----
+
+thread 'replay::tests::at_nfr_4_a' (917388) panicked at /home/dipen/toolaah-wt/410-cr-170-d-650/tests/e2e/replay/tests.rs:229:5:
+linux: 13 case(s) failed:
+GC-01a: writes: expected 1, got 0; expected no reply, got 1 text send(s)
+GC-01b: writes: expected 1, got 0; eyes: expected true, got false
+GC-01e: asks: expected 1, got 0; eyes: expected true, got false; no reply matched /(?i)(mcx.*net|net.*mcx)/ (0 text send(s))
+GC-01h: asks: expected 1, got 0; eyes: expected true, got false; no reply matched /(?i)(mcx.*net|net.*mcx)/ (0 text send(s))
+GC-01i: writes: expected 1, got 0; eyes: expected true, got false
+GC-02b: writes: expected 2, got 1
+GC-02c: no reply matched /(?i)already\s*6/ (0 text send(s))
+GC-02d: no reply matched /(?i)already\s*6/ (0 text send(s))
+GC-02e: asks: expected 1, got 0; eyes: expected true, got false
+GC-03a: writes: expected 1, got 0; asks: expected 1, got 0
+GC-03b: expected no reply, got 1 text send(s)
+GC-04a: writes: expected 2, got 0; eyes: expected true, got false
+GC-04b: asks: expected 1, got 0
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- replay::tests::golden_wa_set_wired_replay_harness_p_smoke stdout ----
+
+thread 'replay::tests::golden_wa_set_wired_replay_harness_p_smoke' (924190) panicked at /home/dipen/toolaah-wt/410-cr-170-d-650/tests/e2e/replay/tests.rs:133:5:
+GC-01a: writes: expected 1, got 0; expected no reply, got 1 text send(s)
+
+---- replay::tests::replay_duplicate_webhook_is_idempotent stdout ----
+
+thread 'replay::tests::replay_duplicate_webhook_is_idempotent' (931201) panicked at /home/dipen/toolaah-wt/410-cr-170-d-650/tests/e2e/replay/tests.rs:470:5:
+assertion `left == right` failed: GC-01a: first delivery writes
+  left: 0
+ right: 1
+
+---- replay::tests::replay_records_t0_to_t7_per_message stdout ----
+
+thread 'replay::tests::replay_records_t0_to_t7_per_message' (934963) panicked at /home/dipen/toolaah-wt/410-cr-170-d-650/tests/e2e/replay/tests.rs:380:13:
+GC-01e: reply expected but no t7
+
+
+failures:
+    replay::tests::at_nfr_4_a
+    replay::tests::golden_wa_set_wired_replay_harness_p_smoke
+    replay::tests::replay_duplicate_webhook_is_idempotent
+    replay::tests::replay_records_t0_to_t7_per_message
+
+test result: FAILED. 24 passed; 4 failed; 0 ignored; 0 measured; 292 filtered out; finished in 275.96s
+
+error: test failed, to rerun pass `-p toolaah-e2e --lib`
+replay e2e exit: 101
+
+## Settings and seed parties after the run
+$ psql -c "select key, ver, value from setting where key in ('fr60_bullion_jid', 'default_issuer') order by key, ver"
+       key        | ver |           value           
+------------------+-----+---------------------------
+ default_issuer   |   1 | "1"
+ fr60_bullion_jid |   1 | "120363000000000101@g.us"
+ fr60_bullion_jid |   2 | "120363000000000000@g.us"
+(3 rows)
+
+$ psql -c "select p.code, p.display_name, p.tds_rate_bp, (select string_agg(role, ',' order by role) from party_role r where r.party_id = p.id) roles, (select string_agg(alias_norm, ',' order by alias_norm) from party_alias a where a.party_id = p.id) aliases from party p where p.code like 'GC-%' order by p.id"
+           code            |      display_name      | tds_rate_bp |      roles      |                  aliases                   
+---------------------------+------------------------+-------------+-----------------+--------------------------------------------
+ GC-CHINTAMANI             | CHINTAMANI             |          10 | client          | chintamani
+ GC-SHYAM-BULLION          | SHYAM BULLION          |          10 | client          | shyam,shyam bullion,shyam bullion c g road
+ GC-MOON-STAR              | MOON STAR              |          10 | client          | moon star
+ GC-PAREKH-BROTHERS-RAJKOT | PAREKH BROTHERS RAJKOT |          10 | client          | parekh brothers,parekh brothers rajkot
+ GC-JJPL                   | JJPL                   |          10 | client,supplier | jjpl
+ GC-AMS                    | AMS                    |           5 | supplier        | ams
+ GC-JAIN-JEWELLERS         | JAIN JEWELLERS         |          10 | client          | jain jewellers,jain jwels
+ GC-USHA-JEWELLERS         | USHA JEWELLERS         |          10 | client          | usha,usha jwells,usha jwels
+(8 rows)
+
+
+## outbox replies containing "repeat of an earlier trade" (expect 0)
+$ psql -c "select count(*) as repeat_replies from outbox where payload::text ilike '%repeat of an earlier trade%'"
+ repeat_replies 
+----------------
+              0
+(1 row)
+
+$ psql -c "select kind, state, count(*) from outbox group by kind, state order by kind, state"
+   kind   | state | count 
+----------+-------+-------
+ wa_react | DONE  |    63
+ wa_reply | DONE  |    30
+(2 rows)
+
+$ psql -c "select source, void, count(*) from trade group by source, void order by source, void"
+ source | void | count 
+--------+------+-------
+ ui     | f    |     7
+ wa     | t    |    63
+(2 rows)
+
+
+## diagnostics: replies, claims and asks (replay ids folded to RPL*)
+$ psql -c "select count(*) n, left(regexp_replace(payload::text, 'RPL[0-9A-F]+N[0-9]+', 'RPL*', 'g'), 260) payload from outbox where kind = 'wa_reply' group by 2 order by 1 desc, 2 limit 40"
+ n |                                                                                       payload                                                                                        
+---+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ 1 | {"text": "Some details are missing or wrong. Please check and send again.", "chat_jid": "120363000000000000@g.us", "reply_to": "RPL*", "gowa_msg_ids": ["3EB000FC18E490DA0855B9D4"]}
+ 1 | {"text": "Some details are missing or wrong. Please check and send again.", "chat_jid": "120363000000000000@g.us", "reply_to": "RPL*", "gowa_msg_ids": ["3EB007D1F8B21269FDF9C748"]}
+ 1 | {"text": "Some details are missing or wrong. Please check and send again.", "chat_jid": "120363000000000000@g.us", "reply_to": "RPL*", "gowa_msg_ids": ["3EB01F01A9B4964270ECE373"]}
+ 1 | {"text": "Some details are missing or wrong. Please check and send again.", "chat_jid": "120363000000000000@g.us", "reply_to": "RPL*", "gowa_msg_ids": ["3EB02E6B1445B768860F4D24"]}
+ 1 | {"text": "Some details are missing or wrong. Please check and send again.", "chat_jid": "120363000000000000@g.us", "reply_to": "RPL*", "gowa_msg_ids": ["3EB032F14BF39DA02F01FAA5"]}
+ 1 | {"text": "Some details are missing or wrong. Please check and send again.", "chat_jid": "120363000000000000@g.us", "reply_to": "RPL*", "gowa_msg_ids": ["3EB0343DAD9D705E233A53FB"]}
+ 1 | {"text": "Some details are missing or wrong. Please check and send again.", "chat_jid": "120363000000000000@g.us", "reply_to": "RPL*", "gowa_msg_ids": ["3EB036A8182B28BAB12709C3"]}
+ 1 | {"text": "Some details are missing or wrong. Please check and send again.", "chat_jid": "120363000000000000@g.us", "reply_to": "RPL*", "gowa_msg_ids": ["3EB03CDA7C996A30BAC5EB40"]}
+ 1 | {"text": "Some details are missing or wrong. Please check and send again.", "chat_jid": "120363000000000000@g.us", "reply_to": "RPL*", "gowa_msg_ids": ["3EB04697F6C31CBADAACEE41"]}
+ 1 | {"text": "Some details are missing or wrong. Please check and send again.", "chat_jid": "120363000000000000@g.us", "reply_to": "RPL*", "gowa_msg_ids": ["3EB04747E7682925BF9F4BA5"]}
+ 1 | {"text": "Some details are missing or wrong. Please check and send again.", "chat_jid": "120363000000000000@g.us", "reply_to": "RPL*", "gowa_msg_ids": ["3EB0495AF9C7CE6F1D0E0AE5"]}
+ 1 | {"text": "Some details are missing or wrong. Please check and send again.", "chat_jid": "120363000000000000@g.us", "reply_to": "RPL*", "gowa_msg_ids": ["3EB064FCF30D56E542EDBFAA"]}
+ 1 | {"text": "Some details are missing or wrong. Please check and send again.", "chat_jid": "120363000000000000@g.us", "reply_to": "RPL*", "gowa_msg_ids": ["3EB0797FC38B7946740CDC48"]}
+ 1 | {"text": "Some details are missing or wrong. Please check and send again.", "chat_jid": "120363000000000000@g.us", "reply_to": "RPL*", "gowa_msg_ids": ["3EB085ADCD9EDA4F5906819E"]}
+ 1 | {"text": "Some details are missing or wrong. Please check and send again.", "chat_jid": "120363000000000000@g.us", "reply_to": "RPL*", "gowa_msg_ids": ["3EB099C92BF14F75F2F8992F"]}
+ 1 | {"text": "Some details are missing or wrong. Please check and send again.", "chat_jid": "120363000000000000@g.us", "reply_to": "RPL*", "gowa_msg_ids": ["3EB0A146FDBE26D1D3C8BBC4"]}
+ 1 | {"text": "Some details are missing or wrong. Please check and send again.", "chat_jid": "120363000000000000@g.us", "reply_to": "RPL*", "gowa_msg_ids": ["3EB0A3F41884DD42A5A18A86"]}
+ 1 | {"text": "Some details are missing or wrong. Please check and send again.", "chat_jid": "120363000000000000@g.us", "reply_to": "RPL*", "gowa_msg_ids": ["3EB0A5250003C382345D6AC2"]}
+ 1 | {"text": "Some details are missing or wrong. Please check and send again.", "chat_jid": "120363000000000000@g.us", "reply_to": "RPL*", "gowa_msg_ids": ["3EB0B040C6EEC2CF4A2A3D78"]}
+ 1 | {"text": "Some details are missing or wrong. Please check and send again.", "chat_jid": "120363000000000000@g.us", "reply_to": "RPL*", "gowa_msg_ids": ["3EB0BE3D1E89FE8B13161E27"]}
+ 1 | {"text": "Some details are missing or wrong. Please check and send again.", "chat_jid": "120363000000000000@g.us", "reply_to": "RPL*", "gowa_msg_ids": ["3EB0C4B81C328078C4F8C1AF"]}
+ 1 | {"text": "Some details are missing or wrong. Please check and send again.", "chat_jid": "120363000000000000@g.us", "reply_to": "RPL*", "gowa_msg_ids": ["3EB0C4DE405C673D496C72D7"]}
+ 1 | {"text": "Some details are missing or wrong. Please check and send again.", "chat_jid": "120363000000000000@g.us", "reply_to": "RPL*", "gowa_msg_ids": ["3EB0C50CE20DE9A56E2892CD"]}
+ 1 | {"text": "Some details are missing or wrong. Please check and send again.", "chat_jid": "120363000000000000@g.us", "reply_to": "RPL*", "gowa_msg_ids": ["3EB0D259A59B788703C2A2BB"]}
+ 1 | {"text": "Some details are missing or wrong. Please check and send again.", "chat_jid": "120363000000000000@g.us", "reply_to": "RPL*", "gowa_msg_ids": ["3EB0D73399461BDF9C497EF8"]}
+ 1 | {"text": "Some details are missing or wrong. Please check and send again.", "chat_jid": "120363000000000000@g.us", "reply_to": "RPL*", "gowa_msg_ids": ["3EB0E3DD80C9411491391081"]}
+ 1 | {"text": "Some details are missing or wrong. Please check and send again.", "chat_jid": "120363000000000000@g.us", "reply_to": "RPL*", "gowa_msg_ids": ["3EB0E40E671C1F3A6BD083F5"]}
+ 1 | {"text": "Some details are missing or wrong. Please check and send again.", "chat_jid": "120363000000000000@g.us", "reply_to": "RPL*", "gowa_msg_ids": ["3EB0F1055F7DE0DB6AD8655C"]}
+ 1 | {"text": "Some details are missing or wrong. Please check and send again.", "chat_jid": "120363000000000000@g.us", "reply_to": "RPL*", "gowa_msg_ids": ["3EB0F420DE01C9951A3B39D8"]}
+ 1 | {"text": "Some details are missing or wrong. Please check and send again.", "chat_jid": "120363000000000000@g.us", "reply_to": "RPL*", "gowa_msg_ids": ["3EB0F42EC9F3E2B51363B870"]}
+(30 rows)
+
+$ psql -c "select state, count(*) n, left(regexp_replace(coalesce(result::text, ''), 'RPL[0-9A-F]+N[0-9]+', 'RPL*', 'g'), 200) result from msg_claim where key like '%RPL%' group by 1, 3 order by 2 desc limit 40"
+ state |  n  | result 
+-------+-----+--------
+ DONE  | 198 | 
+(1 row)
+
+$ psql -c "select kind, state, chat_jid, count(*) from ask group by 1, 2, 3 order by 1, 2, 3"
+ kind | state | chat_jid | count 
+------+-------+----------+-------
+(0 rows)
+
+$ psql -c "select object_type, count(*) from event group by 1 order by 1"
+ object_type | count 
+-------------+-------
+ trade       |    70
+(1 row)
+
+
+## container logs
+$ docker compose -p toolaah-cr170 -f compose.test.yml --profile full logs --no-color toolaah-core > /mnt/c/toolaah/factory/jobs/410-cr-170-d-650/evidence-CR-170/toolaah-core.log
+16 lines
+$ docker compose -p toolaah-cr170 -f compose.test.yml --profile full logs --no-color toolaah-wa-bridge > /mnt/c/toolaah/factory/jobs/410-cr-170-d-650/evidence-CR-170/toolaah-wa-bridge.log
+5 lines
+$ docker compose -p toolaah-cr170 -f compose.test.yml --profile full logs --no-color toolaah-ai-adapter > /mnt/c/toolaah/factory/jobs/410-cr-170-d-650/evidence-CR-170/toolaah-ai-adapter.log
+2 lines
+$ docker compose -p toolaah-cr170 -f compose.test.yml --profile full logs --no-color toolaah-gowa-stub > /mnt/c/toolaah/factory/jobs/410-cr-170-d-650/evidence-CR-170/toolaah-gowa-stub.log
+1 lines
+
+result: FAIL
+
+## down (trap)
+$ docker compose -p toolaah-cr170 -f compose.test.yml --profile full down -v
+ Container toolaah-cr170-toolaah-gowa-stub-1  Stopping
+ Container toolaah-cr170-toolaah-ai-adapter-1  Stopping
+ Container toolaah-cr170-toolaah-wa-bridge-1  Stopping
+ Container toolaah-cr170-toolaah-wa-bridge-1  Stopped
+ Container toolaah-cr170-toolaah-wa-bridge-1  Removing
+ Container toolaah-cr170-toolaah-wa-bridge-1  Removed
+ Container toolaah-cr170-toolaah-core-1  Stopping
+ Container toolaah-cr170-toolaah-gowa-stub-1  Stopped
+ Container toolaah-cr170-toolaah-gowa-stub-1  Removing
+ Container toolaah-cr170-toolaah-gowa-stub-1  Removed
+ Container toolaah-cr170-toolaah-ai-adapter-1  Stopped
+ Container toolaah-cr170-toolaah-ai-adapter-1  Removing
+ Container toolaah-cr170-toolaah-ai-adapter-1  Removed
+ Container toolaah-cr170-toolaah-core-1  Stopped
+ Container toolaah-cr170-toolaah-core-1  Removing
+ Container toolaah-cr170-toolaah-core-1  Removed
+ Container toolaah-cr170-toolaah-db-seed-1  Stopping
+ Container toolaah-cr170-toolaah-bridge-token-1  Stopping
+ Container toolaah-cr170-toolaah-postgres-standby-1  Stopping
+ Container toolaah-cr170-toolaah-bridge-token-1  Stopped
+ Container toolaah-cr170-toolaah-bridge-token-1  Removing
+ Container toolaah-cr170-toolaah-db-seed-1  Stopped
+ Container toolaah-cr170-toolaah-db-seed-1  Removing
+ Container toolaah-cr170-toolaah-db-seed-1  Removed
+ Container toolaah-cr170-toolaah-bridge-token-1  Removed
+ Container toolaah-cr170-toolaah-postgres-standby-1  Stopped
+ Container toolaah-cr170-toolaah-postgres-standby-1  Removing
+ Container toolaah-cr170-toolaah-postgres-standby-1  Removed
+ Container toolaah-cr170-toolaah-postgres-1  Stopping
+ Container toolaah-cr170-toolaah-postgres-1  Stopped
+ Container toolaah-cr170-toolaah-postgres-1  Removing
+ Container toolaah-cr170-toolaah-postgres-1  Removed
+ Volume toolaah-cr170_pgdata_t_standby  Removing
+ Volume toolaah-cr170_waqueue_t  Removing
+ Volume toolaah-cr170_pgdata_t  Removing
+ Volume toolaah-cr170_bridge_token_t  Removing
+ Network toolaah-cr170_default  Removing
+ Volume toolaah-cr170_waqueue_t  Removed
+ Volume toolaah-cr170_bridge_token_t  Removed
+ Volume toolaah-cr170_pgdata_t_standby  Removed
+ Volume toolaah-cr170_pgdata_t  Removed
+ Network toolaah-cr170_default  Removed
+down exit: 0
+$ git checkout -- compose.test.yml
+$ git status --porcelain -- compose.test.yml (expect empty)
+$ docker compose -p toolaah-cr170 ps -a (expect no containers)
+NAME      IMAGE     COMMAND   SERVICE   CREATED   STATUS    PORTS
