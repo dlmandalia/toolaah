@@ -14,9 +14,12 @@ path = "lib.rs"
 [dependencies]
 toolaah-clock = { workspace = true }
 regex = { workspace = true }
+# CR-170: tests/golden/booking/seed.toml parse (replay/seed.rs).
+serde = { workspace = true }
 serde_json = { workspace = true }
 sqlx = { workspace = true }
 tokio = { workspace = true }
+toml = { workspace = true }
 
 [dev-dependencies]
 async-trait = { workspace = true }

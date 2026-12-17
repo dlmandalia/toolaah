@@ -7,6 +7,15 @@
 //! the PC. When run, a missing stack or corpus fails with the reason; they
 //! never skip. The `harness_*` tests check the harness itself.
 //!
+//! CR-170 (D-650): the stack tests run with each case's `given` honoured
+//! (once-per-process seed, superuser isolation per case, the clocks set
+//! from each message's timestamp; see `runner.rs`), and the DB address can
+//! come from `TOOLAAH_REPLAY_DB_ADDR`. `replay_corpus_twice_same_result`
+//! replays the corpus twice with one runner. The `harness_given_*`,
+//! `harness_db_addr_*` and `harness_seed_*` tests check the `given` loader,
+//! the address override and the seed without a stack; none of them mutates
+//! the process env (the crate forbids `unsafe`).
+//!
 //! Failure messages name case ids and counts only; they never print a
 //! fixture body.
 #![allow(
@@ -26,8 +35,11 @@ use serde_json::{Value, json};
 
 use super::addrs;
 use super::clock;
-use super::corpus::{self, CorpusError, GoldenCase, PathClass};
+use super::corpus::{self, CorpusError, Given, GoldenCase, PathClass, SeedBar};
 use super::runner::{self, CaseOutcome, Config, EYES, Runner, THUMBS_UP};
+use super::seed;
+use crate::booking_post::ops::Cmd;
+use crate::notes::api::{DEFAULT_ISSUER_SQL, RESTART_SERVICES, SEED_SQL};
 use super::stub::Stub;
 use super::timing::{self, Stopwatch, TimingRecord};
 
@@ -658,4 +670,572 @@ fn harness_unreachable_stack_is_an_error() {
     );
     let p = addrs::golden_booking_dir();
     assert!(p.ends_with(Path::new("tests").join("golden").join("booking")));
+}
+
+// ---------- CR-170: run twice (stack) ----------
+
+/// The reply text core sends for an NFR-25 duplicate hold.
+const REPEAT_REPLY: &str = "repeat of an earlier trade";
+
+/// What must not change between two replays of the same case.
+fn comparable(c: &GoldenCase, o: &CaseOutcome) -> (Vec<String>, u64, u64, bool, bool) {
+    let replies = o.replies();
+    let reply_ok = match &c.expect.reply_re {
+        Some(re) => replies.iter().any(|r| re.is_match(r)),
+        None => !replies.is_empty(),
+    };
+    (
+        runner::check(&c.expect, o),
+        o.writes,
+        o.asks,
+        o.has_reaction(EYES),
+        reply_ok,
+    )
+}
+
+/// CR-170 acceptance: each case replayed twice in one process (one
+/// runner) gives the same result, and no reply in either run is a
+/// "repeat of an earlier trade" duplicate hold.
+#[test]
+#[ignore = "needs compose.test.yml stack (U2.00 PC run)"]
+fn replay_corpus_twice_same_result() {
+    let cases = corpus_or_fail();
+    let mut r = runner();
+    let first = replay_all(&mut r, &cases);
+    let second = replay_all(&mut r, &cases);
+    let mut bad = Vec::new();
+    for ((c, a), b) in cases.iter().zip(&first).zip(&second) {
+        let (ca, cb) = (comparable(c, a), comparable(c, b));
+        if ca != cb {
+            bad.push(format!("{}: run 1 {ca:?} != run 2 {cb:?}", c.id));
+        }
+        for (run, o) in [(1, a), (2, b)] {
+            let n = o
+                .replies()
+                .iter()
+                .filter(|t| t.to_lowercase().contains(REPEAT_REPLY))
+                .count();
+            if n > 0 {
+                bad.push(format!("{}: run {run}: {n} \"{REPEAT_REPLY}\" reply(ies)", c.id));
+            }
+        }
+    }
+    assert!(
+        bad.is_empty(),
+        "{} difference(s) between two replays:\n{}",
+        bad.len(),
+        bad.join("\n")
+    );
+}
+
+// ---------- CR-170 harness self-tests (no stack) ----------
+
+fn case_with_given(given: Value) -> Value {
+    let mut v = valid_case_json("GC-g");
+    v["given"] = given;
+    v
+}
+
+fn given_field_err(given: Value) -> (&'static str, String) {
+    match corpus::parse_case(&case_with_given(given.clone()), Path::new("g.json")) {
+        Err(CorpusError::Field { field, why, .. }) => (field, why),
+        other => panic!("given {given}: want a Field error, got {other:?}"),
+    }
+}
+
+/// Every `given` key loads into `Given`.
+#[test]
+fn harness_given_loads_each_key() {
+    let v = case_with_given(json!({
+        "isolated": true,
+        "clock_from_msg_ts": true,
+        "seed_bars": [{"bar_no": "004647", "net_kg": "30.0351"}, {"bar_no": "7", "net_kg": "30"}],
+        "alloc_run_after": true,
+        "party_tds": {"AMS": "0.05%", "JJPL": "1%"},
+        "no_prior_trade_for": "CHINTAMANI"
+    }));
+    let c = corpus::parse_case(&v, Path::new("g.json")).unwrap();
+    assert!(c.given.isolated);
+    assert!(c.given.clock_from_msg_ts);
+    assert!(c.given.alloc_run_after);
+    assert_eq!(
+        c.given.seed_bars,
+        vec![
+            SeedBar {
+                bar_no: "004647".into(),
+                net_kg: "30.0351".into()
+            },
+            SeedBar {
+                bar_no: "7".into(),
+                net_kg: "30".into()
+            }
+        ],
+        "bar_no keeps its leading zeros"
+    );
+    assert_eq!(c.given.party_tds.get("AMS").map(String::as_str), Some("0.05%"));
+    assert_eq!(c.given.party_tds.get("JJPL").map(String::as_str), Some("1%"));
+    assert_eq!(c.given.no_prior_trade_for.as_deref(), Some("CHINTAMANI"));
+
+    for (key, val) in [
+        ("isolated", json!(true)),
+        ("clock_from_msg_ts", json!(true)),
+        ("alloc_run_after", json!(true)),
+        ("no_prior_trade_for", json!("AMS")),
+        ("party_tds", json!({"AMS": "0.05%"})),
+        ("seed_bars", json!([{"bar_no": "1", "net_kg": "1.5"}])),
+    ] {
+        let mut g = serde_json::Map::new();
+        g.insert(key.to_string(), val);
+        let c = corpus::parse_case(&case_with_given(Value::Object(g)), Path::new("g.json"))
+            .unwrap_or_else(|e| panic!("given with only {key}: {e}"));
+        assert_ne!(c.given, Given::default(), "given.{key} was dropped");
+    }
+}
+
+/// A missing or `null` `given` (or a `null` key) is the default.
+#[test]
+fn harness_given_absent_or_null_is_default() {
+    let c = corpus::parse_case(&valid_case_json("GC-g"), Path::new("g.json")).unwrap();
+    assert_eq!(c.given, Given::default());
+    let c = corpus::parse_case(&case_with_given(Value::Null), Path::new("g.json")).unwrap();
+    assert_eq!(c.given, Given::default());
+    let c = corpus::parse_case(&case_with_given(json!({})), Path::new("g.json")).unwrap();
+    assert_eq!(c.given, Given::default());
+    let c = corpus::parse_case(
+        &case_with_given(json!({"isolated": null, "seed_bars": null, "party_tds": null, "no_prior_trade_for": null})),
+        Path::new("g.json"),
+    )
+    .unwrap();
+    assert_eq!(c.given, Given::default());
+    let d = Given::default();
+    assert!(!d.isolated && !d.clock_from_msg_ts && !d.alloc_run_after);
+    assert!(d.seed_bars.is_empty() && d.party_tds.is_empty() && d.no_prior_trade_for.is_none());
+}
+
+/// `given` fails closed: not an object, a wrong type, an unknown key, a
+/// bad `net_kg` and a bad `party_tds` rate are each a `Field` error that
+/// names `given` or `given.<key>`.
+#[test]
+fn harness_given_fails_closed() {
+    // Spec acceptance 2.
+    assert_eq!(given_field_err(json!({"isolated": "yes"})).0, "given.isolated");
+    let (f, why) = given_field_err(json!({"bogus": true}));
+    assert_eq!(f, "given");
+    assert!(why.contains("bogus"), "unknown key not named: {why}");
+    assert_eq!(given_field_err(json!({"party_tds": {"AMS": "5"}})).0, "given.party_tds");
+
+    let cases: Vec<(Value, &str)> = vec![
+        (json!(true), "given"),
+        (json!("isolated"), "given"),
+        (json!([{"isolated": true}]), "given"),
+        (json!(1), "given"),
+        (json!({"clock_from_msg_ts": 1}), "given.clock_from_msg_ts"),
+        (json!({"alloc_run_after": "true"}), "given.alloc_run_after"),
+        (json!({"seed_bars": {"bar_no": "1", "net_kg": "30"}}), "given.seed_bars"),
+        (json!({"seed_bars": ["004647"]}), "given.seed_bars"),
+        (json!({"seed_bars": [{"bar_no": "1", "net_kg": 30.0351}]}), "given.seed_bars"),
+        (json!({"seed_bars": [{"bar_no": "1", "net_kg": "thirty"}]}), "given.seed_bars"),
+        (json!({"seed_bars": [{"bar_no": "1", "net_kg": "-30"}]}), "given.seed_bars"),
+        (json!({"seed_bars": [{"bar_no": "1", "net_kg": "3e1"}]}), "given.seed_bars"),
+        (json!({"seed_bars": [{"bar_no": "1", "net_kg": ""}]}), "given.seed_bars"),
+        (json!({"seed_bars": [{"bar_no": "1"}]}), "given.seed_bars"),
+        (json!({"seed_bars": [{"net_kg": "30"}]}), "given.seed_bars"),
+        (json!({"seed_bars": [{"bar_no": 4647, "net_kg": "30"}]}), "given.seed_bars"),
+        (json!({"seed_bars": [{"bar_no": "1", "net_kg": "30", "x": 1}]}), "given.seed_bars"),
+        (json!({"party_tds": ["AMS", "0.05%"]}), "given.party_tds"),
+        (json!({"party_tds": {"AMS": 0.05}}), "given.party_tds"),
+        (json!({"party_tds": {"AMS": "0.05"}}), "given.party_tds"),
+        (json!({"party_tds": {"AMS": "%"}}), "given.party_tds"),
+        (json!({"party_tds": {"AMS": "abc%"}}), "given.party_tds"),
+        (json!({"party_tds": {"AMS": "-1%"}}), "given.party_tds"),
+        (json!({"party_tds": {"AMS": "0.005%"}}), "given.party_tds"),
+        (json!({"no_prior_trade_for": ["CHINTAMANI"]}), "given.no_prior_trade_for"),
+        (json!({"no_prior_trade_for": true}), "given.no_prior_trade_for"),
+        (json!({"no_prior_trade_for": ""}), "given.no_prior_trade_for"),
+    ];
+    for (g, want) in cases {
+        let (f, _) = given_field_err(g.clone());
+        assert_eq!(f, want, "given {g}");
+    }
+}
+
+/// The real corpus loads all 18 cases with their `given` (spec acceptance 3).
+#[test]
+fn harness_given_real_corpus() {
+    let cases = corpus_or_fail();
+    assert_eq!(cases.len(), 18, "golden booking cases");
+    let by = |id: &str| {
+        cases
+            .iter()
+            .find(|c| c.id == id)
+            .unwrap_or_else(|| panic!("{id} missing"))
+    };
+    for c in &cases {
+        assert!(c.given.isolated, "{}: given.isolated", c.id);
+        assert!(c.given.clock_from_msg_ts, "{}: given.clock_from_msg_ts", c.id);
+        for m in &c.messages {
+            let ts = corpus::msg_timestamp(m)
+                .unwrap_or_else(|| panic!("{}: message without payload.timestamp", c.id));
+            assert!(
+                timing::parse_iso_utc_micros(ts).is_some(),
+                "{}: timestamp is not RFC 3339 UTC",
+                c.id
+            );
+        }
+    }
+    let a = by("GC-04a");
+    assert_eq!(a.given.seed_bars.len(), 2, "GC-04a seed_bars");
+    assert!(a.given.alloc_run_after, "GC-04a alloc_run_after");
+    assert_eq!(
+        a.given
+            .seed_bars
+            .iter()
+            .map(|b| corpus::kg_to_e4(&b.net_kg).unwrap())
+            .collect::<Vec<_>>(),
+        vec![300_351, 300_422]
+    );
+    assert_eq!(
+        by("GC-01i").given.party_tds.get("AMS").map(String::as_str),
+        Some("0.05%")
+    );
+    for id in ["GC-03a", "GC-04b"] {
+        assert_eq!(
+            by(id).given.no_prior_trade_for.as_deref(),
+            Some("CHINTAMANI"),
+            "{id}"
+        );
+    }
+    for c in cases.iter().filter(|c| c.id != "GC-04a") {
+        assert!(c.given.seed_bars.is_empty() && !c.given.alloc_run_after, "{}", c.id);
+    }
+}
+
+/// Decimal helpers: kg to 1e-4 and TDS percent to basis points.
+#[test]
+fn harness_given_kg_and_tds_units() {
+    assert_eq!(corpus::kg_to_e4("30.0351"), Ok(300_351));
+    assert_eq!(corpus::kg_to_e4("30"), Ok(300_000));
+    assert_eq!(corpus::kg_to_e4("0.5"), Ok(5_000));
+    for bad in ["", ".5", "30.", "30.00001", "-1", "+1", "1e3", " 30", "30,1", "0", "0.0000"] {
+        assert!(corpus::kg_to_e4(bad).is_err(), "kg {bad:?} accepted");
+    }
+    assert_eq!(corpus::tds_rate_bp("0.05%"), Ok(5));
+    assert_eq!(corpus::tds_rate_bp("0.1%"), Ok(10));
+    assert_eq!(corpus::tds_rate_bp("1%"), Ok(100));
+    assert_eq!(corpus::tds_rate_bp("0.050%"), Ok(5));
+    assert_eq!(corpus::tds_rate_bp("0%"), Ok(0));
+    for bad in ["0.05", "5", "%", "0.005%", "-1%", "abc%", "0.05 %", "101%", ""] {
+        assert!(corpus::tds_rate_bp(bad).is_err(), "rate {bad:?} accepted");
+    }
+}
+
+/// `db_addr_from`: unset and empty give the `SERVICES` primary, a valid
+/// `ip:port` is used as given, anything else is an error (acceptance 4).
+#[test]
+fn harness_db_addr_from_override() {
+    let dflt: SocketAddr = "127.0.0.1:55432".parse().unwrap();
+    assert_eq!(addrs::db_addr_from(None), Ok(dflt));
+    assert_eq!(addrs::db_addr_from(Some("")), Ok(dflt));
+    assert_eq!(addrs::db_addr_from(Some("  ")), Ok(dflt));
+    assert_eq!(
+        addrs::db_addr_from(Some("172.18.0.2:5432")),
+        Ok("172.18.0.2:5432".parse().unwrap())
+    );
+    assert_eq!(
+        addrs::db_addr_from(Some("[::1]:5432")),
+        Ok("[::1]:5432".parse().unwrap())
+    );
+    for bad in ["nope", "172.18.0.2", "172.18.0.2:", "localhost:5432", "1.2.3.4:99999", ":5432"] {
+        assert!(
+            addrs::db_addr_from(Some(bad)).is_err(),
+            "{bad:?} must be an error, not a fallback"
+        );
+    }
+    assert_eq!(addrs::DB_ADDR_ENV, "TOOLAAH_REPLAY_DB_ADDR");
+    // The fixed table is untouched (at_nfr_4_a still checks it).
+    assert_eq!(addrs::host_addr(addrs::POSTGRES), Some(dflt));
+}
+
+/// `seed.toml` parses fail-closed: the real file has 8 parties, AMS at
+/// 5 bp; a bad rate, an unknown key, a bad role and a repeated alias fail.
+#[test]
+fn harness_seed_toml_parse() {
+    let parties = seed::load_seed_parties().unwrap();
+    assert_eq!(parties.len(), 8);
+    let ams = parties.iter().find(|p| p.name == "AMS").unwrap();
+    assert_eq!(ams.tds_rate_bp, Some(5));
+    assert_eq!(ams.roles, vec!["supplier".to_string()]);
+    let jjpl = parties.iter().find(|p| p.name == "JJPL").unwrap();
+    assert_eq!(jjpl.roles, vec!["client".to_string(), "supplier".to_string()]);
+    let chin = parties.iter().find(|p| p.name == "CHINTAMANI").unwrap();
+    assert_eq!(chin.roles, vec!["client".to_string()], "default role");
+    assert_eq!(chin.tds_rate_bp, None);
+    assert!(
+        parties.iter().all(|p| p.aliases.iter().all(|a| *a == a.to_lowercase())),
+        "aliases are lowercased"
+    );
+    assert_eq!(
+        parties.iter().find(|p| p.is_supplier()).map(|p| p.name.as_str()),
+        Some("JJPL"),
+        "first supplier in file order"
+    );
+
+    let one = |extra: &str| format!("[[party]]\nname = \"X\"\naliases = [\"x\"]\n{extra}");
+    assert_eq!(
+        seed::parse_seed_toml(&one("tds_rate = \"0.1%\"")).unwrap()[0].tds_rate_bp,
+        Some(10)
+    );
+    assert_eq!(
+        seed::parse_seed_toml("[[party]]\nname = \"X\"\naliases = [\"Mixed Case\"]\n").unwrap()[0]
+            .aliases,
+        vec!["mixed case".to_string()]
+    );
+    for bad in [
+        one("tds_rate = \"0.05\""),
+        one("tds_rate = \"five%\""),
+        one("tds_rate = 0.05"),
+        one("role = [\"broker\"]"),
+        one("role = \"client\""),
+        one("gstin = \"X\""),
+        format!("{}{}", one(""), one("")),
+        format!("{}[[party]]\nname = \"Y\"\naliases = [\"X\"]\n", one("")),
+        "[[party]]\nname = \"\"\naliases = [\"x\"]\n".to_string(),
+        "[[party]]\naliases = [\"x\"]\n".to_string(),
+        "not toml = = =".to_string(),
+        String::new(),
+    ] {
+        assert!(seed::parse_seed_toml(&bad).is_err(), "seed.toml accepted:\n{bad}");
+    }
+}
+
+/// Party upsert SQL: matched by name, deterministic code under `U322 LKS`,
+/// lowercased aliases, roles, TDS in bp, and an alias owned by another
+/// party is an error naming the alias. Quotes are escaped.
+#[test]
+fn harness_seed_party_upsert_sql() {
+    let parties = seed::load_seed_parties().unwrap();
+    let ams = parties.iter().find(|p| p.name == "AMS").unwrap();
+    let sql = seed::party_upsert_sql(ams).unwrap();
+    assert!(sql.contains("display_name = 'AMS'"));
+    assert!(sql.contains("'U322 LKS'"));
+    assert!(sql.contains("'GC-AMS'"));
+    assert!(sql.contains("tds_rate_bp = 5"));
+    assert!(sql.contains("'supplier'") && !sql.contains("'client'"));
+    assert!(sql.contains("alias_norm = 'ams'"));
+    assert!(sql.contains("raise exception"), "alias conflict must raise");
+    let low = sql.to_lowercase();
+    for forbidden in ["delete ", "truncate", "grant ", "revoke ", "drop "] {
+        assert!(!low.contains(forbidden), "party upsert has {forbidden:?}");
+    }
+    let chin = parties.iter().find(|p| p.name == "CHINTAMANI").unwrap();
+    assert!(
+        !seed::party_upsert_sql(chin).unwrap().contains("tds_rate_bp ="),
+        "no tds_rate in seed.toml keeps the DB rate"
+    );
+    assert_eq!(seed::party_code("PAREKH BROTHERS RAJKOT"), "GC-PAREKH-BROTHERS-RAJKOT");
+    assert_eq!(seed::party_code("shyam  bullion"), "GC-SHYAM-BULLION");
+    assert_eq!(seed::party_code("AMS"), seed::party_code("AMS"));
+    let q = seed::SeedParty {
+        name: "O'BRIEN".into(),
+        aliases: vec!["o'brien".into()],
+        roles: vec!["client".into()],
+        tds_rate_bp: None,
+    };
+    let sql = seed::party_upsert_sql(&q).unwrap();
+    assert!(sql.contains("'O''BRIEN'") && sql.contains("'o''brien'"));
+    assert!(seed::sql_str("a\\b").is_err());
+}
+
+/// The `fr60_bullion_jid` insert holds the corpus group as a JSON string,
+/// is guarded on the latest version and reports whether it added a row.
+#[test]
+fn harness_seed_bullion_jid_sql() {
+    assert_eq!(seed::CORPUS_GROUP_JID, "120363000000000000@g.us");
+    let sql = seed::bullion_jid_sql();
+    assert!(sql.contains("'fr60_bullion_jid'"));
+    assert!(sql.contains("120363000000000000@g.us"));
+    assert!(sql.contains("to_jsonb("), "value must be a JSON string");
+    assert!(sql.contains("order by ver desc limit 1"), "guarded on the latest version");
+    assert!(sql.contains("returning"));
+    assert_eq!(seed::row_added("x", ""), Ok(false));
+    assert_eq!(seed::row_added("x", "\n \n"), Ok(false));
+    assert_eq!(seed::row_added("x", "2\n"), Ok(true));
+    assert!(seed::row_added("x", "0\n").is_err());
+    assert!(seed::row_added("x", "abc\n").is_err());
+    assert!(seed::row_added("x", "2\n3\n").is_err());
+}
+
+fn psql_sql(cmd: &Cmd) -> Option<&str> {
+    let a = &cmd.args;
+    (a.iter().any(|x| x == "psql") && a.len() >= 2 && a[a.len() - 2] == "-c")
+        .then(|| a[a.len() - 1].as_str())
+}
+
+/// Runs `seed_steps` with fake `run`/`wait`; returns labelled steps.
+fn fake_seed(jid_out: &str, issuer_out: &str) -> (Result<seed::SeedReport, String>, Vec<String>) {
+    let parties = seed::load_seed_parties().unwrap();
+    let log = std::cell::RefCell::new(Vec::<String>::new());
+    let res = seed::seed_steps(
+        &parties,
+        |cmd| {
+            let label = match psql_sql(cmd) {
+                Some(s) if s == SEED_SQL => "seed_sql".to_string(),
+                Some(s) if s == DEFAULT_ISSUER_SQL => "default_issuer".to_string(),
+                Some(s) if s.contains("fr60_bullion_jid") => "bullion_jid".to_string(),
+                Some(s) if s.contains("party_alias") => "party".to_string(),
+                Some(_) => "other_sql".to_string(),
+                None => format!("cmd {}", cmd.args.join(" ")),
+            };
+            let out = match label.as_str() {
+                "bullion_jid" => jid_out.to_string(),
+                "default_issuer" => issuer_out.to_string(),
+                _ => String::new(),
+            };
+            log.borrow_mut().push(label);
+            Ok(out)
+        },
+        |svc| {
+            log.borrow_mut().push(format!("wait {svc}"));
+            Ok(())
+        },
+    );
+    (res, log.into_inner())
+}
+
+/// Seed order (acceptance 5): `SEED_SQL`, the 8 party upserts,
+/// `fr60_bullion_jid`, `DEFAULT_ISSUER_SQL`, then restarts of core,
+/// bridge and AI adapter in that order only when a setting row was added.
+#[test]
+fn harness_seed_steps_order_restarts_only_when_added() {
+    let (res, log) = fake_seed("2\n", "1\n");
+    let rep = res.unwrap();
+    assert_eq!(rep.parties, 8);
+    assert!(rep.jid_added && rep.issuer_added);
+    assert_eq!(
+        rep.restarted,
+        RESTART_SERVICES.iter().map(|s| s.to_string()).collect::<Vec<_>>()
+    );
+    let mut want: Vec<String> = vec!["seed_sql".into()];
+    want.extend(std::iter::repeat_n("party".to_string(), 8));
+    want.push("bullion_jid".into());
+    want.push("default_issuer".into());
+    for svc in RESTART_SERVICES {
+        want.push(format!("cmd compose -f compose.test.yml restart {svc}"));
+        want.push(format!("cmd compose -f compose.test.yml up -d --wait --no-deps {svc}"));
+        want.push(format!("wait {svc}"));
+    }
+    assert_eq!(log, want);
+    assert_eq!(
+        RESTART_SERVICES,
+        ["toolaah-core", "toolaah-wa-bridge", "toolaah-ai-adapter"]
+    );
+
+    // Only one of the two settings added: still a restart.
+    for (jid, iss) in [("2\n", ""), ("", "1\n")] {
+        let (res, log) = fake_seed(jid, iss);
+        assert_eq!(res.unwrap().restarted.len(), 3, "jid {jid:?} issuer {iss:?}");
+        assert_eq!(log.iter().filter(|l| l.starts_with("wait ")).count(), 3);
+    }
+
+    // Nothing added (second run): no restart command and no wait.
+    let (res, log) = fake_seed("", "");
+    let rep = res.unwrap();
+    assert!(!rep.jid_added && !rep.issuer_added && rep.restarted.is_empty());
+    assert!(
+        log.iter().all(|l| !l.starts_with("cmd ") && !l.starts_with("wait ")),
+        "restart without a new setting: {log:?}"
+    );
+    assert_eq!(log.len(), 11, "seed + 8 parties + jid + issuer: {log:?}");
+
+    // A failing step is an Err that names the seed, never a skip.
+    let parties = seed::load_seed_parties().unwrap();
+    let err = seed::seed_steps(&parties, |_| Err("boom".to_string()), |_| Ok(())).unwrap_err();
+    assert!(err.contains("CR-170") && err.contains("boom"), "{err}");
+    let err = seed::seed_steps(
+        &parties,
+        |cmd| match psql_sql(cmd) {
+            Some(s) if s.contains("fr60_bullion_jid") => Ok("x\n".into()),
+            _ => Ok(String::new()),
+        },
+        |_| Ok(()),
+    )
+    .unwrap_err();
+    assert!(err.contains("fr60_bullion_jid"), "{err}");
+    let err = seed::seed_steps(
+        &parties,
+        |cmd| match psql_sql(cmd) {
+            Some(s) if s.contains("fr60_bullion_jid") => Ok("2\n".into()),
+            _ => Ok(String::new()),
+        },
+        |svc| Err(format!("{svc} down")),
+    )
+    .unwrap_err();
+    assert!(err.contains("toolaah-core down"), "{err}");
+}
+
+/// Isolation touches only its filters: void WA trades of seed parties or
+/// replay ids, expire open asks of the given chats, fail stuck replay
+/// claims, kill pending sends to the group or a seed party number. No
+/// `event` row, no delete, no truncate, no grant.
+#[test]
+fn harness_seed_isolate_sql_scope() {
+    let parties = seed::load_seed_parties().unwrap();
+    let chats = vec![
+        seed::CORPUS_GROUP_JID.to_string(),
+        "919800000131@s.whatsapp.net".to_string(),
+    ];
+    let sql = seed::isolate_sql(&parties, &chats).unwrap();
+    let low = sql.to_lowercase();
+    for forbidden in ["event", "delete ", "truncate", "grant ", "revoke ", "drop ", "insert "] {
+        assert!(!low.contains(forbidden), "isolation has {forbidden:?}");
+    }
+    assert!(low.contains("update trade set void = true"));
+    assert!(low.contains("source = 'wa'") && low.contains("not void"));
+    assert!(low.contains("src_msg_id like 'rpl%'"));
+    assert!(low.contains("'chintamani'") && low.contains("'usha jewellers'"));
+    assert!(low.contains("update ask set state = 'expired'") && low.contains("state = 'open'"));
+    assert!(low.contains("'120363000000000000@g.us'"));
+    assert!(low.contains("919800000131@"), "sender chat not covered");
+    assert!(low.contains("update msg_claim set state = 'failed'"));
+    assert!(low.contains("state = 'in_progress'") && low.contains("'%rpl%'"));
+    assert!(low.contains("update outbox set state = 'dead'"));
+    assert!(low.contains("state in ('new', 'claimed')"));
+    assert!(
+        low.contains("kind not in ('booking_post', 'query_escalate')"),
+        "guarded outbox kinds must be left alone"
+    );
+    assert_eq!(low.matches("update ").count(), 4, "exactly four updates");
+    assert!(seed::isolate_sql(&parties, &[]).is_err());
+    assert!(seed::isolate_sql(&parties, &["x@g.us".to_string()]).is_err());
+    assert!(seed::isolate_sql(&[], &chats).is_err());
+
+    let sql = seed::party_trades_sql("CHINTAMANI").unwrap();
+    assert!(sql.contains("'CHINTAMANI'") && sql.contains("not t.void"));
+    let sql = seed::set_tds_sql("AMS", 5).unwrap();
+    assert!(sql.contains("tds_rate_bp = 5") && sql.contains("select tds_rate_bp"));
+    assert!(seed::case_trade_parties_sql(&["RPLABCN1".into(), "RPLABCN2".into()])
+        .unwrap()
+        .contains("'RPLABCN1', 'RPLABCN2'"));
+    assert!(seed::case_trade_parties_sql(&["x' or 1=1 --".into()]).is_err());
+    assert!(seed::case_trade_parties_sql(&[]).is_err());
+    assert_eq!(seed::int_rows("12|3\n\n4|0\r\n"), Ok(vec![vec![12, 3], vec![4, 0]]));
+    assert!(seed::int_rows("1|x\n").is_err());
+}
+
+/// Dates for `seed_bars` and `alloc_run_after`: one day back keeps UTC,
+/// and the allotment date is the message's UTC date.
+#[test]
+fn harness_given_dates() {
+    assert_eq!(
+        runner::shift_days("2026-11-24T05:44:00Z", -1).unwrap(),
+        "2026-11-23T05:44:00.000Z"
+    );
+    assert_eq!(
+        runner::shift_days("2026-03-01T00:30:00Z", -1).unwrap(),
+        "2026-02-28T00:30:00.000Z"
+    );
+    assert_eq!(runner::utc_date("2026-11-25T05:45:00Z").unwrap(), "2026-11-25");
+    assert_eq!(runner::utc_date("2026-11-25T23:59:59Z").unwrap(), "2026-11-25");
+    assert!(runner::utc_date("25-11-2026").is_err());
+    assert!(runner::shift_days("nope", -1).is_err());
 }

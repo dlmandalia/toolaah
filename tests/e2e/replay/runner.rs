@@ -2,22 +2,51 @@
 //! its messages to the stub webhook, drive the fake clock until the core
 //! claim settles, then collect the stub-recorded sends and the DB counts
 //! and compare them with `expect`.
+//!
+//! CR-170 (D-650): the runner honours each case's `given`
+//! ([`super::corpus::Given`]).
+//!
+//! - [`Runner::connect`] seeds the stack once per process
+//!   ([`super::seed::seed`]: `notes/seed.sql`, the `seed.toml` parties,
+//!   `fr60_bullion_jid` = the corpus group, `default_issuer`, and a restart
+//!   of core, bridge and AI adapter only when a setting row was added), and
+//!   connects to the DB at [`addrs::db_addr`] (`TOOLAAH_REPLAY_DB_ADDR`,
+//!   default `127.0.0.1:55432`).
+//! - [`Runner::prepare`] applies the case preconditions before its first
+//!   message, so `replay_case`, `replay_all` and a hand-driven
+//!   `prepare` + `replay_prepared` all get them: `isolated` (as the
+//!   container superuser through `psql`: void earlier live WA trades of the
+//!   seed parties or with replay ids, expire open asks of the group and the
+//!   case's senders, fail stuck replay claims, kill pending sends to the
+//!   group or a seed party number; no `event` row and no grant is touched),
+//!   `no_prior_trade_for`, `party_tds` and `seed_bars` (a UI buy trade for a
+//!   seed supplier dated a day before the first message, then the bars
+//!   through `POST /v1/receipts`).
+//! - With `clock_from_msg_ts`, each message sets the core and bridge clocks
+//!   to its `payload.timestamp` right before it is posted (outside the
+//!   overhead stopwatch).
+//! - With `alloc_run_after`, `POST /v1/allotments/run` runs after the last
+//!   message settles, for the counterparty of the trades the case wrote.
 
 use std::collections::BTreeMap;
 use std::fmt;
 use std::num::NonZeroU32;
 use std::thread;
-use std::time::Duration;
+use std::time::{Duration, UNIX_EPOCH};
 
 use serde_json::Value;
 
 use super::addrs;
 use super::clock::{ClockControl, ClockError};
-use super::corpus::{self, CorpusError, Expect, GoldenCase};
+use super::corpus::{self, CorpusError, Expect, Given, GoldenCase};
 use super::db::{Db, DbError};
 use super::lock::StackLock;
+use super::seed::{self, SeedParty};
 use super::stub::{SendRecord, Stub, StubError, digits};
-use super::timing::{Stopwatch, TimingRecord};
+use super::timing::{self, Stopwatch, TimingRecord};
+use crate::booking_post::db::psql_cmd;
+use crate::booking_post::ops;
+use crate::notes::api::{Booking, Core};
 use crate::stack::{RetryPolicy, StackError, wait_healthy};
 
 /// The 👀 "seen" reaction (FR-76 claim ack).
@@ -77,6 +106,10 @@ pub enum RunError {
     Clock(ClockError),
     Db(DbError),
     Corpus(CorpusError),
+    /// The DB address override is bad (`TOOLAAH_REPLAY_DB_ADDR`).
+    Addr(addrs::AddrError),
+    /// The once-per-process stack seed failed.
+    Seed(String),
     /// A case cannot be replayed as written.
     Case {
         id: String,
@@ -97,6 +130,8 @@ impl fmt::Display for RunError {
             Self::Clock(e) => write!(f, "fake clock: {e}"),
             Self::Db(e) => write!(f, "{e}"),
             Self::Corpus(e) => write!(f, "{e}"),
+            Self::Addr(e) => write!(f, "{e}"),
+            Self::Seed(e) => write!(f, "{e}"),
             Self::Case { id, why } => write!(f, "case {id}: {why}"),
         }
     }
@@ -133,6 +168,10 @@ pub struct Prepared {
     pub msg_ids: Vec<String>,
     pub chat_jid: String,
     pub chat_digits: String,
+    /// The case's preconditions (`given`).
+    pub given: Given,
+    /// Distinct senders (`payload.from`) of the case's messages.
+    pub senders: Vec<String>,
 }
 
 /// What one case produced.
@@ -247,6 +286,7 @@ impl Runner {
     /// Takes the stack lock, waits for every service, connects to the DB
     /// and empties the stub log. Any failure is an `Err`, never a skip.
     pub fn connect(cfg: Config) -> Result<Self, RunError> {
+        let db_addr = addrs::db_addr().map_err(RunError::Addr)?;
         let lock = StackLock::acquire(cfg.lock_wait, Duration::from_millis(100))
             .map_err(RunError::Lock)?;
         let policy = RetryPolicy {
@@ -259,6 +299,7 @@ impl Runner {
             let path = addrs::health_path(service).ok_or(RunError::NoAddr(service))?;
             wait_healthy(addr, path, &policy).map_err(|err| RunError::Stack { service, err })?;
         }
+        seed::seed().map_err(RunError::Seed)?;
         let stub = Stub::new(addr_of(addrs::STUB)?, cfg.http_timeout);
         stub.healthz()?;
         let clock = ClockControl::new(
@@ -267,7 +308,7 @@ impl Runner {
             cfg.http_timeout,
         );
         let db = Db::connect(
-            addr_of(addrs::POSTGRES)?,
+            db_addr,
             addrs::DB_USER,
             addrs::DB_NAME,
             &addrs::db_password_file(),
@@ -327,13 +368,203 @@ impl Runner {
             })?
             .to_string();
         let chat_digits = digits(&chat_jid);
-        Ok(Prepared {
+        let mut senders: Vec<String> = Vec::new();
+        for m in &messages {
+            if let Some(s) = corpus::sender_jid(m)
+                && !senders.iter().any(|x| x == s)
+            {
+                senders.push(s.to_string());
+            }
+        }
+        let p = Prepared {
             case_id: case.id.clone(),
             messages,
             msg_ids,
             chat_jid,
             chat_digits,
+            given: case.given.clone(),
+            senders,
+        };
+        self.apply_given(&p)?;
+        Ok(p)
+    }
+
+    /// Applies the case's preconditions (module doc) before its first
+    /// message. Every failure is a [`RunError::Case`].
+    fn apply_given(&mut self, p: &Prepared) -> Result<(), RunError> {
+        let g = &p.given;
+        let case_err = |why: String| RunError::Case {
+            id: p.case_id.clone(),
+            why,
+        };
+        let needs_parties = g.isolated
+            || g.no_prior_trade_for.is_some()
+            || !g.party_tds.is_empty()
+            || !g.seed_bars.is_empty();
+        if !needs_parties {
+            return Ok(());
+        }
+        let parties = seed::load_seed_parties().map_err(case_err)?;
+        if g.isolated {
+            let mut chats = vec![seed::CORPUS_GROUP_JID.to_string()];
+            if p.chat_jid != seed::CORPUS_GROUP_JID {
+                chats.push(p.chat_jid.clone());
+            }
+            chats.extend(p.senders.iter().cloned());
+            let sql = seed::isolate_sql(&parties, &chats).map_err(case_err)?;
+            psql(&sql).map_err(|e| case_err(format!("isolate: {e}")))?;
+        }
+        if let Some(name) = &g.no_prior_trade_for {
+            let rows = seed::int_rows(&psql(&seed::party_trades_sql(name).map_err(case_err)?)
+                .map_err(|e| case_err(format!("no_prior_trade_for: {e}")))?)
+            .map_err(case_err)?;
+            match rows.as_slice() {
+                [r] if r.len() == 2 && r[0] >= 1 && r[1] == 0 => {}
+                [r] if r.len() == 2 && r[0] == 0 => {
+                    return Err(case_err(format!("no_prior_trade_for: no party {name:?}")));
+                }
+                [r] if r.len() == 2 => {
+                    return Err(case_err(format!(
+                        "no_prior_trade_for: {name:?} still has {} live trade(s)",
+                        r[1]
+                    )));
+                }
+                _ => return Err(case_err(format!("no_prior_trade_for: bad reply {rows:?}"))),
+            }
+        }
+        for (name, rate) in &g.party_tds {
+            let bp = corpus::tds_rate_bp(rate).map_err(case_err)?;
+            let rows = seed::int_rows(
+                &psql(&seed::set_tds_sql(name, bp).map_err(case_err)?)
+                    .map_err(|e| case_err(format!("party_tds: {e}")))?,
+            )
+            .map_err(case_err)?;
+            match rows.as_slice() {
+                [] => return Err(case_err(format!("party_tds: no party {name:?}"))),
+                rs if rs.iter().all(|r| r.as_slice() == [bp]) => {}
+                rs => {
+                    return Err(case_err(format!(
+                        "party_tds: {name:?} reads back {rs:?}, want {bp} bp"
+                    )));
+                }
+            }
+        }
+        if !g.seed_bars.is_empty() {
+            self.seed_bars(p, &parties).map_err(case_err)?;
+        }
+        Ok(())
+    }
+
+    /// `seed_bars`: one UI buy trade for the first `seed.toml` supplier,
+    /// dated a day before the case's first message, then the bars through
+    /// `POST /v1/receipts` (weight = declared weight = `net_kg`). The brand
+    /// is unique per call, so a rerun never hits the FR-102 duplicate bar
+    /// key `(supplier, brand, bar_no)`.
+    fn seed_bars(&mut self, p: &Prepared, parties: &[SeedParty]) -> Result<(), String> {
+        let supplier = parties
+            .iter()
+            .find(|x| x.is_supplier())
+            .ok_or("seed.toml has no supplier for the seed bars")?;
+        let party = single_id(&psql(&seed::party_id_sql(&supplier.name)?)?, &supplier.name)?;
+        let first_ts = p
+            .messages
+            .first()
+            .and_then(corpus::msg_timestamp)
+            .ok_or("first message has no payload.timestamp")?;
+        let day_before = shift_days(first_ts, -1)?;
+        self.clock
+            .set(&day_before)
+            .map_err(|e| format!("seed_bars clock: {e}"))?;
+        let weights = p
+            .given
+            .seed_bars
+            .iter()
+            .map(|b| corpus::kg_to_e4(&b.net_kg))
+            .collect::<Result<Vec<_>, _>>()?;
+        let n = i64::try_from(weights.len()).map_err(|e| e.to_string())?;
+        let core = self.core()?;
+        let trade = core
+            .book(&Booking {
+                side: "buy",
+                party,
+                qty_e4: n * SEED_BAR_E4,
+                mcx_paise: SEED_BUY_MCX_PAISE,
+                premium_paise: SEED_BUY_PREMIUM_PAISE,
+                promised_date: &day_before[..10],
+            })
+            .map_err(|e| format!("seed_bars buy trade: {}", e.0))?;
+        let brand = format!("CR170 {}", self.fresh_id());
+        let bars: Vec<String> = p
+            .given
+            .seed_bars
+            .iter()
+            .zip(&weights)
+            .map(|(b, w)| {
+                serde_json::json!({
+                    "bar_no": b.bar_no,
+                    "weight": {"value": w.to_string(), "unit_code": "kg"},
+                    "brand": brand,
+                    "declared_weight": {"value": w.to_string(), "unit_code": "kg"},
+                })
+                .to_string()
+            })
+            .collect();
+        let body = format!(r#"{{"trade_id":{trade},"bars":[{}]}}"#, bars.join(","));
+        core.ok("POST", "/v1/receipts", Some(&body))
+            .map(|_| ())
+            .map_err(|e| format!("seed_bars receipt: {}", e.0))
+    }
+
+    fn core(&self) -> Result<Core, String> {
+        Ok(Core {
+            addr: addrs::host_addr(addrs::CORE).ok_or("toolaah-core has no address")?,
+            legal_entity_id: 0,
         })
+    }
+
+    /// `alloc_run_after`: `POST /v1/allotments/run` for the counterparty of
+    /// the trades the case wrote, on the last message's UTC date, for their
+    /// total packages. A case that wrote no trade has nothing to allot (its
+    /// `writes` mismatch is reported by [`check`]).
+    fn alloc_run_after(&mut self, p: &Prepared) -> Result<(), RunError> {
+        let case_err = |why: String| RunError::Case {
+            id: p.case_id.clone(),
+            why: format!("alloc_run_after: {why}"),
+        };
+        let last_ts = p
+            .messages
+            .last()
+            .and_then(corpus::msg_timestamp)
+            .ok_or_else(|| case_err("last message has no payload.timestamp".into()))?;
+        let date = utc_date(last_ts).map_err(case_err)?;
+        let rows = seed::int_rows(
+            &psql(&seed::case_trade_parties_sql(&p.msg_ids).map_err(case_err)?).map_err(case_err)?,
+        )
+        .map_err(case_err)?;
+        let (party, peti) = match rows.as_slice() {
+            [] => return Ok(()),
+            [r] if r.len() == 2 => (r[0], r[1]),
+            _ => {
+                return Err(case_err(format!(
+                    "want one counterparty for the case's trades, got {rows:?}"
+                )));
+            }
+        };
+        if peti < 1 {
+            return Err(case_err(format!("the case's trades carry {peti} package(s)")));
+        }
+        let core = self.core().map_err(case_err)?;
+        let resp = core
+            .allot_run(&date, party, peti)
+            .map_err(|e| case_err(e.0))?;
+        if !resp.is_success() {
+            return Err(case_err(format!(
+                "POST /v1/allotments/run -> {}: {}",
+                resp.status,
+                resp.body.chars().take(200).collect::<String>()
+            )));
+        }
+        Ok(())
     }
 
     /// Replays a whole case and collects its outcome.
@@ -365,6 +596,9 @@ impl Runner {
             out.bridge_statuses.push(status);
             out.claim_states.insert(id, states);
         }
+        if p.given.alloc_run_after {
+            self.alloc_run_after(p)?;
+        }
         out.sends = self
             .stub
             .sends_after(seq_before)?
@@ -394,6 +628,13 @@ impl Runner {
             ..TimingRecord::default()
         };
 
+        if p.given.clock_from_msg_ts {
+            let ts = corpus::msg_timestamp(msg).ok_or_else(|| RunError::Case {
+                id: p.case_id.clone(),
+                why: format!("message {id}: clock_from_msg_ts but no string payload.timestamp"),
+            })?;
+            sw.exclude(&mut excluded, || self.clock.set(ts))?;
+        }
         let seq_before = sw.exclude(&mut excluded, || self.stub.last_seq())?;
         let hook = sw.exclude(&mut excluded, || self.stub.webhook(msg))?;
         timing.t[0] = Some(hook.t0_micros);
@@ -442,6 +683,40 @@ impl Runner {
     pub fn replay_all(&mut self, cases: &[GoldenCase]) -> Result<Vec<CaseOutcome>, RunError> {
         cases.iter().map(|c| self.replay_case(c)).collect()
     }
+}
+
+/// 1e-4 kg of silver per peti (1 peti = 30 kg) for the seed buy trade.
+pub const SEED_BAR_E4: i64 = 300_000;
+/// MCX and premium of the seed buy trade (paise per kg; not checked).
+pub const SEED_BUY_MCX_PAISE: i64 = 16_447_900;
+pub const SEED_BUY_PREMIUM_PAISE: i64 = 10_000;
+
+/// Runs one superuser `psql` batch on the stack primary.
+fn psql(sql: &str) -> Result<String, String> {
+    ops::run(&psql_cmd(sql)).map_err(|e| e.0)
+}
+
+fn single_id(out: &str, what: &str) -> Result<i64, String> {
+    match seed::int_rows(out)?.as_slice() {
+        [r] if r.len() == 1 && r[0] > 0 => Ok(r[0]),
+        rows => Err(format!("party {what:?}: want one id, got {rows:?}")),
+    }
+}
+
+/// The UTC date (`YYYY-MM-DD`) of an RFC 3339 timestamp.
+pub fn utc_date(rfc3339: &str) -> Result<String, String> {
+    shift_days(rfc3339, 0).map(|s| s[..10].to_string())
+}
+
+/// `rfc3339` moved by `days`, as RFC 3339 UTC with milliseconds.
+pub fn shift_days(rfc3339: &str, days: i64) -> Result<String, String> {
+    let us = timing::parse_iso_utc_micros(rfc3339)
+        .ok_or_else(|| format!("{rfc3339:?} is not an RFC 3339 UTC timestamp"))?;
+    let us = us
+        .checked_add(days * 86_400_000_000)
+        .and_then(|v| u64::try_from(v).ok())
+        .ok_or_else(|| format!("{rfc3339:?} shifted by {days} day(s) is out of range"))?;
+    Ok(ops::rfc3339_utc(UNIX_EPOCH + Duration::from_micros(us)))
 }
 
 /// True once every positive expectation is visible in the sends. With no

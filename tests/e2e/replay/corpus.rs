@@ -15,11 +15,20 @@
 //!   `expect.eyes`: whether a 👀 reaction is sent.
 //! - optional `path`: `code` | `cloud` | `local` | `file` (NFR-1 class;
 //!   default `cloud`).
+//! - optional `given` (README "Preconditions (`given`)"; CR-170): the
+//!   case's preconditions, loaded into [`Given`] and honoured by the
+//!   runner (`super::runner`). Keys: `isolated` and `clock_from_msg_ts`
+//!   (booleans), `seed_bars` (`[{bar_no, net_kg}]`, `net_kg` a decimal kg
+//!   string), `alloc_run_after` (boolean), `party_tds` (`{party name:
+//!   "<decimal>%"}`) and `no_prior_trade_for` (a party name). A missing or
+//!   `null` `given` (or key) is the default: no precondition. An unknown
+//!   key, a wrong type, a bad `net_kg` or a bad TDS rate is an error.
 //!
 //! Loading fails closed: a missing key, a wrong type, a bad regex, a
 //! duplicate id or an empty corpus is an error, never a skipped case.
 //! A UTF-8 BOM and CRLF line ends are accepted (Windows checkouts, NFR-4).
 
+use std::collections::BTreeMap;
 use std::fmt;
 use std::path::{Path, PathBuf};
 
@@ -66,6 +75,44 @@ pub struct Expect {
     pub eyes: bool,
 }
 
+/// One bar to receive before a case (`given.seed_bars`).
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct SeedBar {
+    pub bar_no: String,
+    /// Net weight in kg, a decimal string (`"30.0351"`).
+    pub net_kg: String,
+}
+
+/// A case's preconditions (`given`; README "Preconditions (`given`)").
+/// The default is no precondition at all.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct Given {
+    /// Start the case with no earlier trades, asks, claims or pending sends
+    /// for its parties and chats.
+    pub isolated: bool,
+    /// Set the core and bridge clocks to each message's
+    /// `payload.timestamp` before it is posted.
+    pub clock_from_msg_ts: bool,
+    /// Bars received before the first message.
+    pub seed_bars: Vec<SeedBar>,
+    /// Run an allotment after the last message settles.
+    pub alloc_run_after: bool,
+    /// Party display name -> TDS rate (`"0.05%"`), set before the case.
+    pub party_tds: BTreeMap<String, String>,
+    /// Party display name that must have no live trade before the case.
+    pub no_prior_trade_for: Option<String>,
+}
+
+/// The `given` keys the loader knows; any other key is an error.
+pub const GIVEN_KEYS: [&str; 6] = [
+    "isolated",
+    "clock_from_msg_ts",
+    "seed_bars",
+    "alloc_run_after",
+    "party_tds",
+    "no_prior_trade_for",
+];
+
 /// One golden case.
 #[derive(Debug, Clone)]
 pub struct GoldenCase {
@@ -75,6 +122,8 @@ pub struct GoldenCase {
     pub messages: Vec<Value>,
     pub expect: Expect,
     pub path: PathClass,
+    /// Preconditions (`given`), default when absent.
+    pub given: Given,
     /// File it came from.
     pub source: PathBuf,
 }
@@ -283,6 +332,8 @@ pub fn parse_case(v: &Value, file: &Path) -> Result<GoldenCase, CorpusError> {
         Some(_) => return Err(err("path", "must be a string")),
     };
 
+    let given = parse_given(v.get("given")).map_err(|(field, why)| err(field, &why))?;
+
     Ok(GoldenCase {
         id,
         chat_lines,
@@ -294,8 +345,174 @@ pub fn parse_case(v: &Value, file: &Path) -> Result<GoldenCase, CorpusError> {
             eyes,
         },
         path,
+        given,
         source: file.to_path_buf(),
     })
+}
+
+type GivenErr = (&'static str, String);
+
+/// Parses `given`, failing closed. `None` or `null` is [`Given::default`];
+/// a `null` key is that key's default.
+pub fn parse_given(v: Option<&Value>) -> Result<Given, GivenErr> {
+    let obj = match v {
+        None | Some(Value::Null) => return Ok(Given::default()),
+        Some(Value::Object(o)) => o,
+        Some(_) => return Err(("given", "must be an object or null".into())),
+    };
+    if let Some(k) = obj.keys().find(|k| !GIVEN_KEYS.contains(&k.as_str())) {
+        return Err(("given", format!("has unknown key `{k}`")));
+    }
+    let flag = |key: &str, field: &'static str| -> Result<bool, GivenErr> {
+        match obj.get(key) {
+            None | Some(Value::Null) => Ok(false),
+            Some(Value::Bool(b)) => Ok(*b),
+            Some(_) => Err((field, "must be a boolean".into())),
+        }
+    };
+    let isolated = flag("isolated", "given.isolated")?;
+    let clock_from_msg_ts = flag("clock_from_msg_ts", "given.clock_from_msg_ts")?;
+    let alloc_run_after = flag("alloc_run_after", "given.alloc_run_after")?;
+
+    let seed_bars = match obj.get("seed_bars") {
+        None | Some(Value::Null) => Vec::new(),
+        Some(Value::Array(a)) => a
+            .iter()
+            .map(parse_seed_bar)
+            .collect::<Result<Vec<_>, _>>()
+            .map_err(|why| ("given.seed_bars", why))?,
+        Some(_) => return Err(("given.seed_bars", "must be an array".into())),
+    };
+
+    let party_tds = match obj.get("party_tds") {
+        None | Some(Value::Null) => BTreeMap::new(),
+        Some(Value::Object(o)) => {
+            let mut m = BTreeMap::new();
+            for (name, rate) in o {
+                if name.trim().is_empty() {
+                    return Err(("given.party_tds", "has an empty party name".into()));
+                }
+                let r = rate.as_str().ok_or_else(|| {
+                    ("given.party_tds", format!("{name}: rate must be a string"))
+                })?;
+                tds_rate_bp(r).map_err(|why| ("given.party_tds", format!("{name}: {why}")))?;
+                m.insert(name.clone(), r.to_string());
+            }
+            m
+        }
+        Some(_) => return Err(("given.party_tds", "must be an object".into())),
+    };
+
+    let no_prior_trade_for = match obj.get("no_prior_trade_for") {
+        None | Some(Value::Null) => None,
+        Some(Value::String(s)) if !s.trim().is_empty() => Some(s.clone()),
+        Some(_) => {
+            return Err((
+                "given.no_prior_trade_for",
+                "must be a non-empty string or null".into(),
+            ));
+        }
+    };
+
+    Ok(Given {
+        isolated,
+        clock_from_msg_ts,
+        seed_bars,
+        alloc_run_after,
+        party_tds,
+        no_prior_trade_for,
+    })
+}
+
+fn parse_seed_bar(v: &Value) -> Result<SeedBar, String> {
+    let o = v.as_object().ok_or("each bar must be an object")?;
+    if let Some(k) = o.keys().find(|k| *k != "bar_no" && *k != "net_kg") {
+        return Err(format!("bar has unknown key `{k}`"));
+    }
+    let bar_no = o
+        .get("bar_no")
+        .and_then(Value::as_str)
+        .filter(|s| !s.trim().is_empty())
+        .ok_or("bar_no must be a non-empty string")?;
+    let net_kg = o
+        .get("net_kg")
+        .and_then(Value::as_str)
+        .ok_or("net_kg must be a decimal string")?;
+    kg_to_e4(net_kg).map_err(|why| format!("bar {bar_no}: net_kg {why}"))?;
+    Ok(SeedBar {
+        bar_no: bar_no.to_string(),
+        net_kg: net_kg.to_string(),
+    })
+}
+
+/// Splits a plain non-negative decimal (`"30.0351"`, `"0.05"`) into its
+/// integer and fraction digits; anything else (sign, exponent, spaces,
+/// empty parts) is `None`.
+fn decimal_parts(s: &str) -> Option<(&str, &str)> {
+    let (int, frac) = match s.split_once('.') {
+        Some((i, f)) => (i, f),
+        None => (s, ""),
+    };
+    let digits = |x: &str| x.chars().all(|c| c.is_ascii_digit());
+    if int.is_empty() || !digits(int) || !digits(frac) || (s.contains('.') && frac.is_empty()) {
+        return None;
+    }
+    Some((int, frac))
+}
+
+/// `"30.0351"` kg -> 300351 (1e-4 kg, the API weight unit). More than
+/// four decimals, or anything that is not a plain decimal, is an error.
+pub fn kg_to_e4(s: &str) -> Result<i64, String> {
+    let (int, frac) = decimal_parts(s).ok_or_else(|| format!("{s:?} is not a decimal string"))?;
+    if frac.len() > 4 {
+        return Err(format!("{s:?} has more than 4 decimals"));
+    }
+    let padded = format!("{int}{frac:0<4}");
+    let v: i64 = padded
+        .parse()
+        .map_err(|e| format!("{s:?} is out of range: {e}"))?;
+    if v <= 0 {
+        return Err(format!("{s:?} is not positive"));
+    }
+    Ok(v)
+}
+
+/// A TDS rate `"<decimal>%"` in basis points (`"0.05%"` -> 5; 1 bp =
+/// 0.01%). A missing `%`, a non-decimal, or a rate finer than 1 bp is an
+/// error.
+pub fn tds_rate_bp(s: &str) -> Result<i64, String> {
+    let pct = s
+        .strip_suffix('%')
+        .ok_or_else(|| format!("{s:?} is not a \"<decimal>%\" rate"))?;
+    let (int, frac) =
+        decimal_parts(pct).ok_or_else(|| format!("{s:?} is not a \"<decimal>%\" rate"))?;
+    let frac = frac.trim_end_matches('0');
+    if frac.len() > 2 {
+        return Err(format!("{s:?} is finer than 1 basis point"));
+    }
+    let bp: i64 = format!("{int}{frac:0<2}")
+        .parse()
+        .map_err(|e| format!("{s:?} is out of range: {e}"))?;
+    if bp > 10_000 {
+        return Err(format!("{s:?} is above 100%"));
+    }
+    Ok(bp)
+}
+
+/// `payload.timestamp` of a GOWA webhook object.
+pub fn msg_timestamp(m: &Value) -> Option<&str> {
+    m.get("payload")
+        .and_then(|p| p.get("timestamp"))
+        .and_then(Value::as_str)
+        .filter(|s| !s.is_empty())
+}
+
+/// `payload.from` of a GOWA webhook object (the sender).
+pub fn sender_jid(m: &Value) -> Option<&str> {
+    m.get("payload")
+        .and_then(|p| p.get("from"))
+        .and_then(Value::as_str)
+        .filter(|s| !s.is_empty())
 }
 
 /// `payload.id` of a GOWA webhook object.
