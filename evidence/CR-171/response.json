@@ -1,0 +1,35 @@
+{
+    "attempts": [
+        {
+            "ms": 800,
+            "outcome": "ok",
+            "provider": "mock"
+        }
+    ],
+    "json": {
+        "commodity": "silver",
+        "confidence": 1.0,
+        "delivery_hint": null,
+        "fix_lines": [],
+        "gst_incl_price": null,
+        "is_limit_order": false,
+        "kind": "booking",
+        "mcx": "16370000",
+        "party_match": "USHA JEWELLERS",
+        "party_raw": "Usha",
+        "peti": 1,
+        "premium": "-20000",
+        "price_type": "FIXED_MCX",
+        "qty": null,
+        "reply_to_msg_id": null,
+        "side": "sell",
+        "total_mode": null,
+        "unit": null,
+        "unsure_fields": []
+    },
+    "latency_ms": 800,
+    "model": "mock",
+    "provider": "mock",
+    "queue_ms": 0,
+    "status": "ok"
+}
