@@ -638,20 +638,22 @@ impl AiClient {
         })
     }
 
-    /// One extract call under the deadline.
+    /// One extract call under the deadline; its outcome is logged (CR-175).
     async fn call(&self, req: ExtractRequest) -> Result<ExtractResponse, Error> {
         let body = request_body(&req)?;
         let window = req.cloud_window_ms.max(req.local_deadline_ms);
         let limit = Duration::from_millis(u64::from(window)) + DEADLINE_SLACK;
         let now = self.clock.monotonic();
         let until = now.checked_add(limit).unwrap_or(now);
-        tokio::select! {
+        let res = tokio::select! {
             res = self.send(body) => res,
             () = self.clock.sleep_until(until) => Err(Error::new(
                 ErrorCode::Deadline,
                 format!("ai-adapter gave no answer within {} ms", limit.as_millis()),
             )),
-        }
+        };
+        log_extract(&req, &res);
+        res
     }
 
     /// Sends `body` once on an idle or new connection and maps the answer. The connection goes
@@ -746,6 +748,30 @@ impl AiAdapter for AiClient {
     {
         Box::pin(self.call(req))
     }
+}
+
+/// One line per extract: job, claim key, attempt id and the answer's provider and attempts, or
+/// the error code. No input or answer text is logged.
+fn log_extract(req: &ExtractRequest, res: &Result<ExtractResponse, Error>) {
+    let outcome = match res {
+        Ok(r) => {
+            let attempts: Vec<String> = r
+                .attempts
+                .iter()
+                .map(|a| format!("{}:{:?}", a.provider, a.outcome))
+                .collect();
+            format!(
+                "ok provider={} attempts=[{}]",
+                r.provider.as_deref().unwrap_or("-"),
+                attempts.join(",")
+            )
+        }
+        Err(e) => format!("err {}", e.code),
+    };
+    eprintln!(
+        "toolaah-core-bin: ai-adapter extract job={} claim_key={} attempt_id={}: {outcome}",
+        req.job, req.claim_key, req.attempt_id
+    );
 }
 
 fn internal(detail: &'static str) -> Error {
