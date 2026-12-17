@@ -1,0 +1,481 @@
+$ flock /home/dipen/.toolaah-factory/live-u322.lock bash evidence/CR-173/run.sh /home/dipen/toolaah-wt/413-cr-173-d-653
+run: U3.02c save, dashboard, re-allot, real clock, 200 attempts per flow (CR-173)
+date: 2026-12-17T04:30:19Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+checkout: 81099639064caa892351e37086aaae60008bbb69 (factory/413-cr-173-d-653), base origin/main 0cb68c04
+docker: 29.1.3
+
+## secrets (names only)
+$ bash tests/stack-secrets.sh
+created tests/.secrets/pg_app_password
+created tests/.secrets/pg_mon_password
+created tests/.secrets/pg_repl_password
+created tests/.secrets/pg_super_password
+
+## build the test images from this checkout
+$ bash deploy/images/test/build.sh
+== build toolaah-core:test
+== build toolaah-wa-bridge:test
+== build toolaah-ai-adapter:test
+== build toolaah-gowa-stub:test
+build exit: 0
+
+## temporary compose.test.yml edit (reverted by the trap)
+$ sed: name: toolaah-test -> toolaah-cr173; drop the toolaah-postgres ports: and 127.0.0.1:55432 lines
+diff --git a/compose.test.yml b/compose.test.yml
+index bacb46f4..54e6973b 100644
+--- a/compose.test.yml
++++ b/compose.test.yml
+@@ -20,7 +20,7 @@
+ #   TOOLAAH_TEST_DB_STANDBY_NAME=vps
+ # Password is read from tests/.secrets/pg_app_password (not in the URL / this file).
+ 
+-name: toolaah-test
++name: toolaah-cr173
+ 
+ secrets:
+   pg_app_password:
+@@ -162,8 +162,6 @@ services:
+     image: postgres:16
+     profiles: ["db", "full"]
+     hostname: toolaah-postgres
+-    ports:
+-      - "127.0.0.1:55432:5432"
+     volumes:
+       - pgdata_t:/var/lib/postgresql/data
+     secrets:
+
+## up --wait
+$ docker compose -p toolaah-cr173 -f compose.test.yml --profile full up -d --wait
+ Network toolaah-cr173_default  Creating
+ Network toolaah-cr173_default  Created
+ Volume toolaah-cr173_pgdata_t  Creating
+ Volume toolaah-cr173_pgdata_t  Created
+ Volume toolaah-cr173_pgdata_t_standby  Creating
+ Volume toolaah-cr173_pgdata_t_standby  Created
+ Volume toolaah-cr173_bridge_token_t  Creating
+ Volume toolaah-cr173_bridge_token_t  Created
+ Volume toolaah-cr173_waqueue_t  Creating
+ Volume toolaah-cr173_waqueue_t  Created
+ Container toolaah-cr173-toolaah-gowa-stub-1  Creating
+ Container toolaah-cr173-toolaah-postgres-1  Creating
+ Container toolaah-cr173-toolaah-ai-adapter-1  Creating
+ Container toolaah-cr173-toolaah-bridge-token-1  Creating
+time="2026-12-17T10:10:09+05:30" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+time="2026-12-17T10:10:09+05:30" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+time="2026-12-17T10:10:09+05:30" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+time="2026-12-17T10:10:09+05:30" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+ Container toolaah-cr173-toolaah-ai-adapter-1  Created
+ Container toolaah-cr173-toolaah-gowa-stub-1  Created
+ Container toolaah-cr173-toolaah-bridge-token-1  Created
+ Container toolaah-cr173-toolaah-postgres-1  Created
+ Container toolaah-cr173-toolaah-postgres-standby-1  Creating
+time="2026-12-17T10:10:09+05:30" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+ Container toolaah-cr173-toolaah-db-seed-1  Creating
+time="2026-12-17T10:10:09+05:30" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+ Container toolaah-cr173-toolaah-postgres-standby-1  Created
+ Container toolaah-cr173-toolaah-db-seed-1  Created
+ Container toolaah-cr173-toolaah-core-1  Creating
+time="2026-12-17T10:10:09+05:30" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+time="2026-12-17T10:10:09+05:30" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+ Container toolaah-cr173-toolaah-core-1  Created
+ Container toolaah-cr173-toolaah-wa-bridge-1  Creating
+ Container toolaah-cr173-toolaah-wa-bridge-1  Created
+ Container toolaah-cr173-toolaah-ai-adapter-1  Starting
+ Container toolaah-cr173-toolaah-gowa-stub-1  Starting
+ Container toolaah-cr173-toolaah-bridge-token-1  Starting
+ Container toolaah-cr173-toolaah-postgres-1  Starting
+ Container toolaah-cr173-toolaah-bridge-token-1  Started
+ Container toolaah-cr173-toolaah-gowa-stub-1  Started
+ Container toolaah-cr173-toolaah-postgres-1  Started
+ Container toolaah-cr173-toolaah-postgres-1  Waiting
+ Container toolaah-cr173-toolaah-postgres-1  Waiting
+ Container toolaah-cr173-toolaah-ai-adapter-1  Started
+ Container toolaah-cr173-toolaah-postgres-1  Healthy
+ Container toolaah-cr173-toolaah-postgres-1  Healthy
+ Container toolaah-cr173-toolaah-postgres-standby-1  Starting
+ Container toolaah-cr173-toolaah-db-seed-1  Starting
+ Container toolaah-cr173-toolaah-postgres-standby-1  Started
+ Container toolaah-cr173-toolaah-db-seed-1  Started
+ Container toolaah-cr173-toolaah-bridge-token-1  Waiting
+ Container toolaah-cr173-toolaah-postgres-1  Waiting
+ Container toolaah-cr173-toolaah-postgres-standby-1  Waiting
+ Container toolaah-cr173-toolaah-db-seed-1  Waiting
+ Container toolaah-cr173-toolaah-bridge-token-1  Exited
+ Container toolaah-cr173-toolaah-postgres-1  Healthy
+ Container toolaah-cr173-toolaah-db-seed-1  Exited
+ Container toolaah-cr173-toolaah-postgres-standby-1  Healthy
+ Container toolaah-cr173-toolaah-core-1  Starting
+ Container toolaah-cr173-toolaah-core-1  Started
+ Container toolaah-cr173-toolaah-bridge-token-1  Waiting
+ Container toolaah-cr173-toolaah-core-1  Waiting
+ Container toolaah-cr173-toolaah-bridge-token-1  Exited
+ Container toolaah-cr173-toolaah-core-1  Healthy
+ Container toolaah-cr173-toolaah-wa-bridge-1  Starting
+ Container toolaah-cr173-toolaah-wa-bridge-1  Started
+ Container toolaah-cr173-toolaah-postgres-1  Waiting
+ Container toolaah-cr173-toolaah-ai-adapter-1  Waiting
+ Container toolaah-cr173-toolaah-gowa-stub-1  Waiting
+ Container toolaah-cr173-toolaah-core-1  Waiting
+ Container toolaah-cr173-toolaah-db-seed-1  Waiting
+ Container toolaah-cr173-toolaah-postgres-standby-1  Waiting
+ Container toolaah-cr173-toolaah-wa-bridge-1  Waiting
+ Container toolaah-cr173-toolaah-bridge-token-1  Waiting
+ Container toolaah-cr173-toolaah-db-seed-1  Exited
+ Container toolaah-cr173-toolaah-gowa-stub-1  Healthy
+ Container toolaah-cr173-toolaah-postgres-standby-1  Healthy
+ Container toolaah-cr173-toolaah-core-1  Healthy
+ Container toolaah-cr173-toolaah-postgres-1  Healthy
+ Container toolaah-cr173-toolaah-bridge-token-1  Exited
+ Container toolaah-cr173-toolaah-ai-adapter-1  Healthy
+ Container toolaah-cr173-toolaah-wa-bridge-1  Healthy
+up --wait exit: 0
+SERVICE                    IMAGE                     STATUS
+toolaah-ai-adapter         toolaah-ai-adapter:test   Up 29 seconds (healthy)
+toolaah-bridge-token       postgres:16               Exited (0) 28 seconds ago
+toolaah-core               toolaah-core:test         Up 11 seconds (healthy)
+toolaah-db-seed            postgres:16               Exited (0) 13 seconds ago
+toolaah-gowa-stub          toolaah-gowa-stub:test    Up 29 seconds (healthy)
+toolaah-postgres           postgres:16               Up 29 seconds (healthy)
+toolaah-postgres-standby   postgres:16               Up 22 seconds (healthy)
+toolaah-wa-bridge          toolaah-wa-bridge:test    Up 6 seconds (healthy)
+
+## image digests of the running containers (docker image inspect)
+/toolaah-cr173-toolaah-ai-adapter-1 toolaah-ai-adapter:test sha256:fcee548c3244b084df9f26acc08c9031b7a05bf421f578eaee5a70784aa99966
+/toolaah-cr173-toolaah-core-1 toolaah-core:test sha256:0836ce1e0b767fe265a6d60a69952aebfaecb43a6432baab65e40133d5b2aa54
+/toolaah-cr173-toolaah-gowa-stub-1 toolaah-gowa-stub:test sha256:bc18d38783cd47ecc4b03c653691f222f3de5218213fe8eb6e36ced0384423b8
+/toolaah-cr173-toolaah-postgres-1 postgres:16 sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a
+/toolaah-cr173-toolaah-postgres-standby-1 postgres:16 sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a
+/toolaah-cr173-toolaah-wa-bridge-1 toolaah-wa-bridge:test sha256:6c65e2c2333faf82bb72efff5626d64bcd5fe2b2c56c7dcd017cbcf9c7a8e05d
+
+## legal entity for the run's counterparty (the stack seeds none)
+$ docker compose -p toolaah-cr173 -f compose.test.yml --profile full exec -T toolaah-postgres psql -X -At -U postgres -d toolaah_test -c "insert into legal_entity (name, gstin) select 'U302C LKS', '24AAAAA0000A1Z5' where not exists (select 1 from legal_entity where name = 'U302C LKS'); select id from legal_entity where name = 'U302C LKS';"
+legal_entity id: 1
+
+## U3.02c live run (real clock; save, dashboard, re-allot)
+$ U302C_COMMIT=81099639064caa892351e37086aaae60008bbb69 U302C_IMAGE_DIGESTS=sha256:fcee548c3244b084df9f26acc08c9031b7a05bf421f578eaee5a70784aa99966,sha256:0836ce1e0b767fe265a6d60a69952aebfaecb43a6432baab65e40133d5b2aa54,sha256:bc18d38783cd47ecc4b03c653691f222f3de5218213fe8eb6e36ced0384423b8,sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a,sha256:6c65e2c2333faf82bb72efff5626d64bcd5fe2b2c56c7dcd017cbcf9c7a8e05d U302C_SUMMARY_OUT=/home/dipen/toolaah-wt/413-cr-173-d-653/evidence/CR-173/summary.json U302C_LEGAL_ENTITY_ID=1 cargo test -p toolaah-e2e latency_ui::ui::live -- --ignored --test-threads=1 --nocapture
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 39.59s
+     Running unittests lib.rs (/home/dipen/.cargo-target/890/debug/build/toolaah-e2e/5918744008b5e9b1/out/toolaah_e2e-5918744008b5e9b1)
+
+running 1 test
+test latency_ui::ui::live::u3_02c_real_clock ... u302c real clock: core 127.0.0.1:18080, n 200 attempts per flow (save, dashboard, re-allot), save timeout 5s, legal entity 1
+u302c commit 81099639064caa892351e37086aaae60008bbb69
+u302c image digests ["sha256:fcee548c3244b084df9f26acc08c9031b7a05bf421f578eaee5a70784aa99966", "sha256:0836ce1e0b767fe265a6d60a69952aebfaecb43a6432baab65e40133d5b2aa54", "sha256:bc18d38783cd47ecc4b03c653691f222f3de5218213fe8eb6e36ced0384423b8", "sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a", "sha256:6c65e2c2333faf82bb72efff5626d64bcd5fe2b2c56c7dcd017cbcf9c7a8e05d"]
+u302c note: save and dashboard durations are client-side request sent -> response read (loopback connect included), not M35 clock points; the stack records no save t2 -> t6
+u302c counterparty 1
+u302c Save: attempts 200 valid n 0 incomplete 200 p50 0 us p95 0 us p99 0 us max 0 us
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"0000000000000001","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"0000000000000002","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"0000000000000003","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"0000000000000004","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"0000000000000005","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"0000000000000006","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"0000000000000007","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"0000000000000008","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"0000000000000009","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"000000000000000a","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"000000000000000b","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"000000000000000c","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"000000000000000d","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"000000000000000e","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"000000000000000f","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"0000000000000010","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"0000000000000011","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"0000000000000012","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"0000000000000013","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"0000000000000014","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"0000000000000015","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"0000000000000016","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"0000000000000017","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"0000000000000018","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"0000000000000019","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"000000000000001a","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"000000000000001b","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"000000000000001c","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"000000000000001d","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"000000000000001e","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"000000000000001f","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"0000000000000020","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"0000000000000021","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"0000000000000022","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"0000000000000023","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"0000000000000024","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"0000000000000025","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"0000000000000026","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"0000000000000027","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"0000000000000028","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"0000000000000029","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"000000000000002a","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"000000000000002b","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"000000000000002c","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"000000000000002d","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"000000000000002e","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"000000000000002f","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"0000000000000030","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"0000000000000031","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"0000000000000032","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"0000000000000033","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"0000000000000034","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"0000000000000035","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"0000000000000036","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"0000000000000037","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"0000000000000038","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"0000000000000039","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"000000000000003a","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"000000000000003b","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"000000000000003c","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"000000000000003d","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"000000000000003e","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"000000000000003f","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"0000000000000040","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"0000000000000041","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"0000000000000042","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"0000000000000043","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"0000000000000044","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"0000000000000045","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"0000000000000046","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"0000000000000047","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"0000000000000048","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"0000000000000049","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"000000000000004a","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"000000000000004b","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"000000000000004c","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"000000000000004d","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"000000000000004e","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"000000000000004f","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"0000000000000050","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"0000000000000051","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"0000000000000052","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"0000000000000053","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"0000000000000054","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"0000000000000055","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"0000000000000056","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"0000000000000057","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"0000000000000058","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"0000000000000059","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"000000000000005a","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"000000000000005b","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"000000000000005c","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"000000000000005d","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"000000000000005e","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"000000000000005f","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"0000000000000060","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"0000000000000061","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"0000000000000062","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"0000000000000063","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"0000000000000064","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"0000000000000065","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"0000000000000066","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"0000000000000067","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"0000000000000068","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"0000000000000069","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"000000000000006a","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"000000000000006b","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"000000000000006c","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"000000000000006d","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"000000000000006e","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"000000000000006f","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"0000000000000070","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"0000000000000071","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"0000000000000072","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"0000000000000073","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"0000000000000074","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"0000000000000075","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"0000000000000076","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"0000000000000077","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"0000000000000078","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"0000000000000079","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"000000000000007a","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"000000000000007b","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"000000000000007c","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"000000000000007d","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"000000000000007e","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"000000000000007f","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"0000000000000080","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"0000000000000081","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"0000000000000082","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"0000000000000083","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"0000000000000084","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"0000000000000085","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"0000000000000086","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"0000000000000087","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"0000000000000088","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"0000000000000089","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"000000000000008a","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"000000000000008b","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"000000000000008c","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"000000000000008d","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"000000000000008e","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"000000000000008f","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"0000000000000090","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"0000000000000091","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"0000000000000092","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"0000000000000093","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"0000000000000094","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"0000000000000095","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"0000000000000096","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"0000000000000097","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"0000000000000098","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"0000000000000099","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"000000000000009a","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"000000000000009b","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"000000000000009c","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"000000000000009d","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"000000000000009e","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"000000000000009f","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"00000000000000a0","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"00000000000000a1","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"00000000000000a2","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"00000000000000a3","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"00000000000000a4","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"00000000000000a5","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"00000000000000a6","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"00000000000000a7","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"00000000000000a8","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"00000000000000a9","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"00000000000000aa","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"00000000000000ab","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"00000000000000ac","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"00000000000000ad","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"00000000000000ae","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"00000000000000af","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"00000000000000b0","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"00000000000000b1","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"00000000000000b2","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"00000000000000b3","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"00000000000000b4","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"00000000000000b5","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"00000000000000b6","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"00000000000000b7","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"00000000000000b8","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"00000000000000b9","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"00000000000000ba","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"00000000000000bb","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"00000000000000bc","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"00000000000000bd","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"00000000000000be","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"00000000000000bf","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"00000000000000c0","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"00000000000000c1","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"00000000000000c2","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"00000000000000c3","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"00000000000000c4","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"00000000000000c5","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"00000000000000c6","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"00000000000000c7","type":"urn:to
+u302c Save:   incomplete x1: setup: POST /v1/trades: status 422: {"code":"VALIDATION","code_num":1001,"detail":"trade create is invalid","fields":[{"path":"trade_type","rule":"unknown"}],"status":422,"title":"VALIDATION","trace_id":"00000000000000c8","type":"urn:to
+u302c Dashboard: attempts 200 valid n 200 incomplete 0 p50 1773 us p95 2174 us p99 3365 us max 6653 us
+u302c Reallot: Unsupported(Reallot): the stack records none of the G7 points t_commit, t_pickup, t_solve0, t_solve1, t_alloc_commit, t_visible (no product caller of Metrics::latency); see evidence/CR-173/defects.md
+u302c Reallot hop p95: Pickup 0 us, Snapshot 0 us, Solve 0 us, AllocTxn 0 us, Fanout 0 us | sum 0 us
+u302c reason: TooFewSamples { flow: Save, n: 0 }
+u302c reason: TooFewSamples { flow: Reallot, n: 0 }
+u302c summary written to /home/dipen/toolaah-wt/413-cr-173-d-653/evidence/CR-173/summary.json, pass false
+Error: "U3.02c not complete: Unsupported(Reallot): the stack records none of the G7 points t_commit, t_pickup, t_solve0, t_solve1, t_alloc_commit, t_visible (no product caller of Metrics::latency); see evidence/CR-173/defects.md"
+FAILED
+
+failures:
+
+failures:
+    latency_ui::ui::live::u3_02c_real_clock
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 318 filtered out; finished in 0.58s
+
+error: test failed, to rerun pass `-p toolaah-e2e --lib`
+live test exit: 101 (40 s)
+summary: /home/dipen/toolaah-wt/413-cr-173-d-653/evidence/CR-173/summary.json
+{
+  "unit": "U3.02c",
+  "commit": "81099639064caa892351e37086aaae60008bbb69",
+  "image_digests": ["sha256:fcee548c3244b084df9f26acc08c9031b7a05bf421f578eaee5a70784aa99966", "sha256:0836ce1e0b767fe265a6d60a69952aebfaecb43a6432baab65e40133d5b2aa54", "sha256:bc18d38783cd47ecc4b03c653691f222f3de5218213fe8eb6e36ced0384423b8", "sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a", "sha256:6c65e2c2333faf82bb72efff5626d64bcd5fe2b2c56c7dcd017cbcf9c7a8e05d"],
+  "pass": false,
+  "numbers": {
+    "save_n": 0,
+    "save_p50_us": 0,
+    "save_p95_us": 0,
+    "save_p99_us": 0,
+    "save_max_us": 0,
+    "reallot_n": 0,
+    "reallot_p50_us": 0,
+    "reallot_p95_us": 0,
+    "reallot_p99_us": 0,
+    "reallot_max_us": 0,
+    "reallot_pickup_p95_us": 0,
+    "reallot_snapshot_p95_us": 0,
+    "reallot_solve_p95_us": 0,
+    "reallot_alloc_txn_p95_us": 0,
+    "reallot_fanout_p95_us": 0,
+    "reallot_hop_p95_sum_us": 0,
+    "dashboard_n": 200,
+    "dashboard_p50_us": 1773,
+    "dashboard_p95_us": 2174,
+    "dashboard_p99_us": 3365,
+    "dashboard_max_us": 6653
+  }
+}
+
+SERVICE                    STATUS
+toolaah-ai-adapter         Up About a minute (healthy)
+toolaah-bridge-token       Exited (0) About a minute ago
+toolaah-core               Up 58 seconds (healthy)
+toolaah-db-seed            Exited (0) About a minute ago
+toolaah-gowa-stub          Up About a minute (healthy)
+toolaah-postgres           Up About a minute (healthy)
+toolaah-postgres-standby   Up About a minute (healthy)
+toolaah-wa-bridge          Up 52 seconds (healthy)
+
+result: FAIL
+
+## compose logs (before down)
+$ docker compose -p toolaah-cr173 -f compose.test.yml --profile full logs --no-color > /home/dipen/toolaah-wt/413-cr-173-d-653/evidence/CR-173/compose.log
+151 lines
+
+## down (trap)
+$ docker compose -p toolaah-cr173 -f compose.test.yml --profile full down -v
+ Container toolaah-cr173-toolaah-gowa-stub-1  Stopping
+ Container toolaah-cr173-toolaah-wa-bridge-1  Stopping
+ Container toolaah-cr173-toolaah-ai-adapter-1  Stopping
+ Container toolaah-cr173-toolaah-ai-adapter-1  Stopped
+ Container toolaah-cr173-toolaah-ai-adapter-1  Removing
+ Container toolaah-cr173-toolaah-gowa-stub-1  Stopped
+ Container toolaah-cr173-toolaah-gowa-stub-1  Removing
+ Container toolaah-cr173-toolaah-wa-bridge-1  Stopped
+ Container toolaah-cr173-toolaah-wa-bridge-1  Removing
+ Container toolaah-cr173-toolaah-ai-adapter-1  Removed
+ Container toolaah-cr173-toolaah-gowa-stub-1  Removed
+ Container toolaah-cr173-toolaah-wa-bridge-1  Removed
+ Container toolaah-cr173-toolaah-core-1  Stopping
+ Container toolaah-cr173-toolaah-core-1  Stopped
+ Container toolaah-cr173-toolaah-core-1  Removing
+ Container toolaah-cr173-toolaah-core-1  Removed
+ Container toolaah-cr173-toolaah-db-seed-1  Stopping
+ Container toolaah-cr173-toolaah-postgres-standby-1  Stopping
+ Container toolaah-cr173-toolaah-bridge-token-1  Stopping
+ Container toolaah-cr173-toolaah-bridge-token-1  Stopped
+ Container toolaah-cr173-toolaah-bridge-token-1  Removing
+ Container toolaah-cr173-toolaah-db-seed-1  Stopped
+ Container toolaah-cr173-toolaah-db-seed-1  Removing
+ Container toolaah-cr173-toolaah-bridge-token-1  Removed
+ Container toolaah-cr173-toolaah-db-seed-1  Removed
+ Container toolaah-cr173-toolaah-postgres-standby-1  Stopped
+ Container toolaah-cr173-toolaah-postgres-standby-1  Removing
+ Container toolaah-cr173-toolaah-postgres-standby-1  Removed
+ Container toolaah-cr173-toolaah-postgres-1  Stopping
+ Container toolaah-cr173-toolaah-postgres-1  Stopped
+ Container toolaah-cr173-toolaah-postgres-1  Removing
+ Container toolaah-cr173-toolaah-postgres-1  Removed
+ Volume toolaah-cr173_bridge_token_t  Removing
+ Volume toolaah-cr173_pgdata_t_standby  Removing
+ Volume toolaah-cr173_waqueue_t  Removing
+ Volume toolaah-cr173_pgdata_t  Removing
+ Network toolaah-cr173_default  Removing
+ Volume toolaah-cr173_waqueue_t  Removed
+ Volume toolaah-cr173_bridge_token_t  Removed
+ Volume toolaah-cr173_pgdata_t_standby  Removed
+ Volume toolaah-cr173_pgdata_t  Removed
+ Network toolaah-cr173_default  Removed
+down exit: 0
+$ git checkout -- compose.test.yml
+$ git status --porcelain -- compose.test.yml (expect empty)
+$ docker compose -p toolaah-cr173 ps -a (expect empty)
+NAME      IMAGE     COMMAND   SERVICE   CREATED   STATUS    PORTS
+exit 1
