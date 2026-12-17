@@ -271,6 +271,7 @@ services:
   # Core starts as root only to copy its two secrets (host files are 0600) and the
   # bridge token from bridge_token_t into /run/secrets owned by 65532, then drops
   # to 65532:65532 with setpriv.
+  # CR-183: TOOLAAH_TEST_REAL_CLOCK=1 is for scratch latency runs only (evidence/CR-183/run.sh), never committed; no environment: key here (ADR-014).
   toolaah-core:
     image: toolaah-core:test
     profiles: ["full"]
