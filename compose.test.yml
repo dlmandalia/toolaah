@@ -4,6 +4,7 @@
 # contracts/sql/NNNN_*.sql, then tests/site/seed.sql), then the app services.
 # App images are built by deploy/images/test/build.sh; the app services mount
 # tests/site/stack.toml as site.toml. No Compose environment or env_file keys (ADR-014).
+# The ai-adapter runs only the `mock` provider, from tests/ai-fixtures (CR-171).
 # Dummy secrets live in git-ignored tests/.secrets/, made by tests/stack-secrets.sh
 # (never commit, never print). The bridge bearer `core_bridge_token` is the exception
 # (CR-154): the one-shot toolaah-bridge-token writes 48 random hex chars into the
@@ -315,7 +316,16 @@ services:
     volumes:
       - ./tests/site/stack.toml:/etc/toolaah/site.toml:ro
       - ./prompts:/etc/toolaah/prompts:ro
-    command: ["--config", "/etc/toolaah/site.toml", "--prompts", "/etc/toolaah/prompts"]
+      - ./tests/ai-fixtures:/etc/toolaah/ai-fixtures:ro
+    command:
+      [
+        "--config",
+        "/etc/toolaah/site.toml",
+        "--prompts",
+        "/etc/toolaah/prompts",
+        "--mock-fixtures",
+        "/etc/toolaah/ai-fixtures",
+      ]
     healthcheck:
       test:
         [
