@@ -1,0 +1,67 @@
+﻿command: cargo test --locked -p toolaah-metrics -p toolaah-alloc --lib; cargo test --locked -p toolaah-core-bin --test wire_wa --test wire_trades --test workers -- cr179
+exit_code: 0
+timestamp: 2026-12-18T00:34:00.2873491+05:30
+os: Microsoft Windows NT 10.0.26300.0 / Windows PowerShell 5.1.26100.10248
+WINDOWS-GAP: the Windows host's Rust toolchains cannot link (msvc: link.exe not found; gnu: dlltool.exe not found), so the commands run in WSL2 launched from Windows PowerShell (powershell.exe -> wsl.exe), as in evidence/U2.53/windows-test.log (WSL2 counts as the Windows host).
+PS> wsl.exe -e bash -lc /home/dipen/.toolaah-factory/tmp/419/cr179/run.sh
+---
+commit: 7ec9592f
+os (inside WSL2): Linux 6.6.87.2-microsoft-standard-WSL2 x86_64
+$ cargo test --locked -p toolaah-metrics -p toolaah-alloc --lib
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 20.90s
+     Running unittests src/lib.rs (target/debug/build/toolaah-alloc/2fbe8e7a3716e8a1/out/toolaah_alloc-2fbe8e7a3716e8a1)
+
+running 6 tests
+test bar_cap::tests::bar_cap_line_and_message_are_exact ... ok
+test reallot::tests::stale_rerun_stamps_replace_the_first_attempt ... ok
+test reallot::tests::failed_call_keeps_the_points_reached ... ok
+test reallot::tests::scoped_call_records_solve_and_commit_in_order ... ok
+test reallot::tests::unscoped_call_is_unchanged ... ok
+test reallot::tests::version_gate_ok_records_none ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/toolaah-metrics/5f4d739a57c21ae1/out/toolaah_metrics-5f4d739a57c21ae1)
+
+running 6 tests
+test metrics::stamps::tests::commit_is_taken_once_per_trade_version ... ok
+test metrics::stamps::tests::entries_older_than_120_s_are_dropped ... ok
+test metrics::stamps::tests::mono_micros_converts_and_overflow_is_none ... ok
+test metrics::stamps::tests::reply_joins_its_message_once ... ok
+test metrics::stamps::tests::utc_micros_is_unix_micros ... ok
+test metrics::stamps::tests::each_map_holds_at_most_4096_oldest_first ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+$ cargo test --locked -p toolaah-core-bin --test wire_wa --test wire_trades --test workers -- cr179
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2m 02s
+     Running tests/wire_trades.rs (target/debug/build/toolaah-core-bin/c6092da25db36a88/out/wire_trades-c6092da25db36a88)
+
+running 3 tests
+test cr179_failed_edit_writes_an_error_row ... ok
+test cr179_edit_writes_one_ui_save_row ... ok
+test cr179_metrics_err_or_stall_never_holds_the_edit ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.00s
+
+     Running tests/wire_wa.rs (target/debug/build/toolaah-core-bin/1d20b1b525fa54ef/out/wire_wa-1d20b1b525fa54ef)
+
+running 5 tests
+test cr179_unset_metrics_slot_writes_nothing ... ok
+test cr179_ai_message_writes_one_ordered_row ... ok
+test cr179_file_message_and_ignored_inputs ... ok
+test cr179_metrics_err_or_stall_never_holds_the_ack ... ok
+test cr179_code_message_eyes_and_unknown_ids_write_no_row ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 13 filtered out; finished in 0.00s
+
+     Running tests/workers.rs (target/debug/build/toolaah-core-bin/3cfcc33d15e5adbf/out/workers-3cfcc33d15e5adbf)
+
+running 3 tests
+test cr179_metrics_err_or_stall_never_holds_the_pass ... ok
+test cr179_reallot_writes_one_ordered_row ... ok
+test cr179_failed_reallot_writes_an_error_row ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 17 filtered out; finished in 0.00s
+
+

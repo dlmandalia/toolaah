@@ -1,0 +1,62 @@
+command: cargo test --locked -p toolaah-metrics -p toolaah-alloc --lib; cargo test --locked -p toolaah-core-bin --test wire_wa --test wire_trades --test workers -- cr179
+exit_code: 0
+timestamp: 2026-12-17T19:01:15+00:00
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+checkout: /home/dipen/toolaah-wt/419-cr-179-d-659 7ec9592f
+---
+## cargo test --locked -p toolaah-metrics -p toolaah-alloc --lib (exit 0)
+    Finished `test` profile [unoptimized] target(s) in 8.98s
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/904/debug/build/toolaah-alloc/a38dc8f9cd0f4c15/out/toolaah_alloc-a38dc8f9cd0f4c15)
+
+running 6 tests
+test bar_cap::tests::bar_cap_line_and_message_are_exact ... ok
+test reallot::tests::scoped_call_records_solve_and_commit_in_order ... ok
+test reallot::tests::stale_rerun_stamps_replace_the_first_attempt ... ok
+test reallot::tests::failed_call_keeps_the_points_reached ... ok
+test reallot::tests::unscoped_call_is_unchanged ... ok
+test reallot::tests::version_gate_ok_records_none ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/904/debug/build/toolaah-metrics/319dbda314427f8a/out/toolaah_metrics-319dbda314427f8a)
+
+running 6 tests
+test metrics::stamps::tests::commit_is_taken_once_per_trade_version ... ok
+test metrics::stamps::tests::entries_older_than_120_s_are_dropped ... ok
+test metrics::stamps::tests::mono_micros_converts_and_overflow_is_none ... ok
+test metrics::stamps::tests::reply_joins_its_message_once ... ok
+test metrics::stamps::tests::utc_micros_is_unix_micros ... ok
+test metrics::stamps::tests::each_map_holds_at_most_4096_oldest_first ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+## cargo test --locked -p toolaah-core-bin --test wire_wa --test wire_trades --test workers -- cr179 (exit 0)
+    Finished `test` profile [unoptimized] target(s) in 3.73s
+     Running tests/wire_trades.rs (/home/dipen/.cargo-target/904/debug/build/toolaah-core-bin/1d8d7c0e690f3669/out/wire_trades-1d8d7c0e690f3669)
+
+running 3 tests
+test cr179_failed_edit_writes_an_error_row ... ok
+test cr179_edit_writes_one_ui_save_row ... ok
+test cr179_metrics_err_or_stall_never_holds_the_edit ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.00s
+
+     Running tests/wire_wa.rs (/home/dipen/.cargo-target/904/debug/build/toolaah-core-bin/b2c80d4868759f9b/out/wire_wa-b2c80d4868759f9b)
+
+running 5 tests
+test cr179_file_message_and_ignored_inputs ... ok
+test cr179_metrics_err_or_stall_never_holds_the_ack ... ok
+test cr179_ai_message_writes_one_ordered_row ... ok
+test cr179_unset_metrics_slot_writes_nothing ... ok
+test cr179_code_message_eyes_and_unknown_ids_write_no_row ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 13 filtered out; finished in 0.00s
+
+     Running tests/workers.rs (/home/dipen/.cargo-target/904/debug/build/toolaah-core-bin/30a8fc527fa41009/out/workers-30a8fc527fa41009)
+
+running 3 tests
+test cr179_reallot_writes_one_ordered_row ... ok
+test cr179_metrics_err_or_stall_never_holds_the_pass ... ok
+test cr179_failed_reallot_writes_an_error_row ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 17 filtered out; finished in 0.00s
