@@ -1,0 +1,13 @@
+# CR-178 defects
+
+These come from the live U3.01 replay in `run.log` at `31d9b959`. A case counts as failed when `at_nfr_4_a` names it. Each row gives what was seen, the cause and the owner of the follow-up. No golden case, fixture, `expect` or replay assertion was changed.
+
+GC-01a and GC-01i meet their `expect`. GC-03a meets its write half (1 trade per run, `mcx_paise` 16953600, `premium_paise` null, `INCOMPLETE`). What still fails is below.
+
+| # | Item | Observed | Cause | Owner |
+|---|---|---|---|---|
+| 1 | GC-03a asks | asks 0 (expected 1) in all 6 full runs. `at_nfr_4_a`: `GC-03a: asks: expected 1, got 0`. The trade is written, gets a 👍 and the claim is DONE 200 | No code path opens an `ask` row for a trade awaiting premium (FR-68). The FR-72 reminder is an outbox `reminder` row, not an `ask`, and the golden note says it must not fire in the case window. The spec ("Out of scope", "Assumptions") and the intake ruled out any new ask code, and the ask code is not in this job's owned paths. | Product/scope call for the approver, then a follow-up CR: an FR-68 premium ask for an `INCOMPLETE` trade (M20 + `PetiDeal`/`InboundFlow`) |
+| 2 | GC-01i TDS/TCS figures | Not observable in this replay. The trade stores `tds_rate_bp` 5 (0.05%, the `given.party_tds`) and `gst_incl_price_paise` 1449650 on 3000 g, so value 43489500 as in `want`. The replay does not compute or check `tds_inr` 21111, `tcs_inr` 0 or `payable_inr` 43468389, and the booking computes no tax amount | The tax amounts are derived later (invoice/settlement), not at booking. New tax logic is out of scope here. | Whoever owns the GC-01i `want` tax check (M14 invoice / holdout writer): confirm the figures once a test asserts them |
+| 3 | `replay_records_t0_to_t7_per_message` | `metric_latency gained 0 row(s) for 24 replied message(s)` | Unchanged from CR-176 row 4: no product code writes `metric_latency` (CR-173 defect (a)). | product (M35) |
+| 4 | `at_nfr_1_a` | NFR-1 reply p95 9529 ms > 8000 ms | Unchanged from CR-176 row 6 (9676 ms there): the mock ai-adapter waits on real time while the harness adds advanced fake time to the reply latency. | Test stack / replay harness (holdout writer) |
+| 5 | Stack stability | Two of four attempts (`invalid-1/`, `invalid-2/`) lost quorum: `QUORUM_LOST (3001): standby vps not streaming in sync with flush lag <= 50 ms`, then bridge 504s and in `invalid-2` core health 503. Both were discarded. | The scratch standby fell behind the 50 ms flush-lag bound on a loaded host. It is not caused by this change: the same commit ran healthy in `superseded-3/`. | Test stack (ops) |
