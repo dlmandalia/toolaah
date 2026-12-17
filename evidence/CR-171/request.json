@@ -1,0 +1,19 @@
+{
+    "job": "wa_intent",
+    "prompt_ver": "p1",
+    "schema_ver": "v1",
+    "input": {
+        "text": "1 peti 163700 -200 Usha"
+    },
+    "ctx": {},
+    "chain": [
+        {
+            "provider": "mock",
+            "cap_ms": null
+        }
+    ],
+    "claim_key": "cr171-gc-04a",
+    "attempt_id": 1,
+    "cloud_window_ms": 5450,
+    "local_deadline_ms": 12000
+}

@@ -24,7 +24,14 @@
 //!
 //! A chain name `mock:<outcome>` forces that outcome with no file read and no
 //! delay. [`check_chain_role`] refuses any mock entry outside the test role.
+//!
+//! CR-171: [`MockChainStep`] runs a [`MockProvider`] as a chain step (cloud
+//! kind; a failure maps through [`CallFailure::from_outcome`]), and
+//! [`chain_steps`] builds the six named steps, `mock` and `mock:ok|timeout|
+//! limit|error|invalid`, the only steps the binary registers under
+//! `--mock-fixtures <dir>`.
 
+use std::collections::HashMap;
 use std::fmt;
 use std::future::Future;
 use std::path::PathBuf;
@@ -36,6 +43,8 @@ use serde::Deserialize;
 use serde_json::{Map, Value};
 use sha2::{Digest, Sha256};
 use toolaah_ports::{AttemptOutcome, Clock, ExtractRequest, Mono};
+
+use crate::chain::{CallFailure, CallFuture, CallOk, ChainProvider, ProviderKind};
 
 /// Chain name of the fixture-lookup provider (03-hld-test §3).
 pub const PROVIDER_NAME: &str = "mock";
@@ -264,6 +273,69 @@ impl StepProvider for MockProvider {
             }
         })
     }
+}
+
+/// A [`MockProvider`] as a chain step: cloud kind, a reply is `CallOk`, a
+/// failure is [`CallFailure::from_outcome`] of its outcome.
+pub struct MockChainStep {
+    provider: MockProvider,
+}
+
+impl MockChainStep {
+    /// Wraps `provider` as a chain step.
+    pub fn new(provider: MockProvider) -> MockChainStep {
+        MockChainStep { provider }
+    }
+}
+
+impl ChainProvider for MockChainStep {
+    fn kind(&self) -> ProviderKind {
+        ProviderKind::Cloud
+    }
+
+    fn call(&self, req: &ExtractRequest, deadline: Mono) -> CallFuture {
+        let step = self.provider.call(req, deadline);
+        Box::pin(async move {
+            match step.await {
+                Ok(reply) => Ok(CallOk {
+                    json: reply.json,
+                    model: reply.model,
+                }),
+                Err(failure) => Err(CallFailure::from_outcome(failure.outcome)),
+            }
+        })
+    }
+}
+
+/// The six mock chain names and their modes.
+const STEPS: [(&str, Mode); 6] = [
+    (PROVIDER_NAME, Mode::Fixtures),
+    ("mock:ok", Mode::Forced(Outcome::Ok)),
+    ("mock:timeout", Mode::Forced(Outcome::Timeout)),
+    ("mock:limit", Mode::Forced(Outcome::Limit)),
+    ("mock:error", Mode::Forced(Outcome::Error)),
+    ("mock:invalid", Mode::Forced(Outcome::Invalid)),
+];
+
+/// The chain steps `mock` (fixtures under `fixture_root`) and
+/// `mock:ok|timeout|limit|error|invalid`, keyed by their chain names.
+pub fn chain_steps(
+    clock: Arc<dyn Clock>,
+    fixture_root: PathBuf,
+) -> HashMap<String, Arc<dyn ChainProvider>> {
+    STEPS
+        .into_iter()
+        .map(|(name, mode)| {
+            let provider = MockProvider {
+                name: name.to_owned(),
+                clock: Arc::clone(&clock),
+                fixture_root: fixture_root.clone(),
+                mode,
+            };
+            let step: Arc<dyn ChainProvider> = Arc::new(MockChainStep::new(provider));
+            (name.to_owned(), step)
+        })
+        .collect()
 }
 
 /// The fixture key for a request: lowercase hex sha256 of

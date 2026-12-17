@@ -13,6 +13,12 @@
 //! `openai:gpt-6-luna` step is the Codex CLI on the ChatGPT subscription
 //! (CR-057); its helpers are warmed in the background at start-up, outside any
 //! window, and a failed warm-up is one stderr line.
+//!
+//! Test stack only (CR-171, 03-hld-test §2–3): `--mock-fixtures <dir>` swaps
+//! the three steps for the `mock` steps alone (`mock` reads fixtures under
+//! `<dir>`, `mock:<outcome>` forces one), builds no Codex or Claude provider
+//! and warms nothing. A `<dir>` that is not a directory is exit 2. Without the
+//! flag, a chain with a mock entry is refused per request (422 VALIDATION).
 #![forbid(unsafe_code)]
 #![deny(
     clippy::unwrap_used,
@@ -33,10 +39,12 @@ use toolaah_ai_adapter::chain::{ChainAdapter, ChainProvider, FilePrompts, Prompt
 use toolaah_ai_adapter::claude::{self, ClaudeChainStep, ClaudeProvider, CliLauncher};
 use toolaah_ai_adapter::codex::{self, CodexChainStep, CodexProvider};
 use toolaah_ai_adapter::local::{self, LazyLocalStep};
+use toolaah_ai_adapter::mock;
 use toolaah_clock::{Clock, SystemClock};
 
 const ME: &str = "toolaah-ai-adapter";
-const USAGE: &str = "usage: toolaah-ai-adapter [--config <site.toml>] [--prompts <dir>]";
+const USAGE: &str =
+    "usage: toolaah-ai-adapter [--config <site.toml>] [--prompts <dir>] [--mock-fixtures <dir>]";
 const DEFAULT_CONFIG: &str = "/etc/toolaah/site.toml";
 const DEFAULT_PROMPTS: &str = "prompts";
 const CODEX_PROGRAM: &str = "codex";
@@ -64,6 +72,12 @@ async fn main() -> ExitCode {
         );
         return ExitCode::from(2);
     }
+    if let Some(root) = &args.mock_fixtures
+        && !root.is_dir()
+    {
+        eprintln!("{ME}: mock fixtures root {} does not exist", root.display());
+        return ExitCode::from(2);
+    }
     let local_override = std::env::var_os(local::ADDR_ENV);
     if let Some(value) = &local_override
         && let Err(e) = local::select_addr(Some(value), || false)
@@ -73,10 +87,12 @@ async fn main() -> ExitCode {
     }
     let clock: Arc<dyn Clock> = Arc::new(SystemClock::new());
     let prompts: Arc<dyn PromptSource> = Arc::new(FilePrompts::new(args.prompts));
-    let adapter = Arc::new(ChainAdapter::new(
-        clock.clone(),
-        providers(&clock, &prompts, local_override),
-    ));
+    let is_test_role = args.mock_fixtures.is_some();
+    let steps = match args.mock_fixtures {
+        Some(root) => mock::chain_steps(clock.clone(), root),
+        None => providers(&clock, &prompts, local_override),
+    };
+    let adapter = Arc::new(ChainAdapter::new(clock.clone(), steps).with_test_role(is_test_role));
     let listener = match TcpListener::bind((Ipv4Addr::UNSPECIFIED, port)).await {
         Ok(listener) => listener,
         Err(e) => {
@@ -96,18 +112,22 @@ async fn main() -> ExitCode {
 struct Args {
     config: PathBuf,
     prompts: PathBuf,
+    mock_fixtures: Option<PathBuf>,
 }
 
-/// `--config <path>` and `--prompts <dir>`, each at most once, in any order;
-/// anything else is a usage error.
+/// `--config <path>`, `--prompts <dir>` and `--mock-fixtures <dir>`, each at
+/// most once, in any order; anything else is a usage error.
 fn parse_args(mut args: impl Iterator<Item = OsString>) -> Option<Args> {
     let mut config = None;
     let mut prompts = None;
+    let mut mock_fixtures = None;
     while let Some(flag) = args.next() {
         let slot = if flag == "--config" {
             &mut config
         } else if flag == "--prompts" {
             &mut prompts
+        } else if flag == "--mock-fixtures" {
+            &mut mock_fixtures
         } else {
             return None;
         };
@@ -119,6 +139,7 @@ fn parse_args(mut args: impl Iterator<Item = OsString>) -> Option<Args> {
     Some(Args {
         config: config.unwrap_or_else(|| PathBuf::from(DEFAULT_CONFIG)),
         prompts: prompts.unwrap_or_else(|| PathBuf::from(DEFAULT_PROMPTS)),
+        mock_fixtures,
     })
 }
 
