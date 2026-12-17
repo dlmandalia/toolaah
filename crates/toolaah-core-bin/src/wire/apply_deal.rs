@@ -3,12 +3,21 @@
 //! trade, the 👍 `wa_react` outbox row, the `trade.create` event and the claim DONE in one
 //! `Db::tx()` (04-lld/00-walkthrough §1 step 5). No `wire` fn; the U0.9 seed covers this file.
 //!
+//! CR-176 adds two kinds in the same one-txn shape: `top_up` (`N more`, FR-71; `Total N`, FR-70)
+//! and `fix` (an MCX fix, FR-101). Their rules are `toolaah-trade`'s `TotalMore`, `FixCancel` and
+//! `route_fix`, run over `TotalMoreStore` / `FixCancelStore` implementations on the claim's `Tx`
+//! (`TxTrades`); the stores keep the ledger event, which is appended after the 👍.
+//!
 //! # Refusals
-//! Before any statement, `apply` is `VALIDATION` when `kind` is not `trade` (so `fix` and `cancel`),
-//! `side` is unset, `unsure_fields` is not empty, `peti` is unset or 0, or `party_raw` is unset or
-//! normalizes to empty. Inside the txn, an alias count other than 1 is `VALIDATION`, a peti
-//! commodity count other than 1 or a `peti × package_qty` overflow is `INTERNAL`. Every `Err` drops
-//! the txn uncommitted; `InboundFlow` then sends the code's group note and closes the claim.
+//! Before any statement, `apply` is `VALIDATION` when `kind` is not `trade`, `top_up` or `fix` (so
+//! `cancel`) or `unsure_fields` is not empty. A `trade` is also `VALIDATION` when `side` is unset,
+//! `peti` is unset or 0, or `party_raw` is unset or normalizes to empty. A `top_up` is `VALIDATION`
+//! when `peti` is unset or 0 or `total_mode` is not `more` or `total`, and `AMBIGUOUS` with no
+//! `reply_to_msg_id`. A `fix` is `VALIDATION` with neither `mcx` nor `fix_lines`, or a line with
+//! no peti. Inside the txn, an alias count other than 1 is `VALIDATION`, a peti commodity count
+//! other than 1 or a `peti × package_qty` overflow is `INTERNAL`. Every `Err` drops the txn
+//! uncommitted; `InboundFlow` then sends the code's group note and closes the claim, or opens an
+//! ask for an `AMBIGUOUS` top-up or fix.
 //!
 //! # Mapping (v1)
 //! - commodity: the one `active` row with `package_qty` set (silver);
@@ -22,37 +31,76 @@
 //!   optional field, `promised_date` included, is `None`;
 //! - the `WriteCtx` from `InboundFlow` is used as it is.
 //!
+//! # Top-up (CR-176)
+//! The target is only the one non-void trade whose `src_msg_id` is the quoted
+//! `reply_to_msg_id`, locked `FOR UPDATE`; none or more than one is `AMBIGUOUS`. There is no other
+//! fallback and the party is never guessed.
+//! - `more`: `TotalMore::more` inserts one trade of `peti` with the opener's terms through
+//!   `create_in_tx`, with `qty_packages` the peti count and `src_msg_id` the `N more` message. Its
+//!   event is `create_in_tx`'s `trade.create` (not `trade.more`).
+//! - `total` above booked: `TotalMore::total` sets `qty` and `qty_packages` in one
+//!   version-checked update; one `trade.total` event with the before and after rows.
+//! - `total` equal to or below booked: no trade write, no event, no 👍; one `wa_reply`
+//!   `Already <booked> peti booked. No change made.` (booked is `qty_packages`, else
+//!   `qty / package_qty`) and the claim DONE in the same txn.
+//!
+//! # Fix (CR-176)
+//! - Party: the quoted trade's (`src_msg_id`, one non-void row), else the one alias `party_raw`
+//!   names (none or several is `VALIDATION`), else `AMBIGUOUS`.
+//! - Candidates: that party's non-void `UNFIXED_MCX_LATER` / `OPEN_UNPRICED` trades with
+//!   `qty_packages > 0` (no fix lines are stored, so all of it is open), locked `FOR UPDATE` in id
+//!   order and read as one JSON array.
+//! - `route_fix` with the peti sum of `fix_lines`, or `None` for a whole fix. Its `AMBIGUOUS`
+//!   (premiums differ) is returned as it is and its `NOT_FOUND` (no candidate) becomes `AMBIGUOUS`;
+//!   the candidate ids stay in `fields`. Nothing is written.
+//! - The trade it picks gets `FixCancel::fix` (whole, `mcx`) or `FixCancel::fix_lines`: `mcx_paise`
+//!   and `OPEN_PRICED` in one version-checked update, one `trade.fix` event. As in
+//!   `PgFixCancelStore`, more than one line, or lines that do not price every open peti, is
+//!   `VALIDATION` `lines`/`part_fix_unsupported`. A fix is never split across trades.
+//!
 //! # Statement order
 //! 1. the claim row, `FOR UPDATE` on `key`, IN_PROGRESS and `attempt_id`; no row is
 //!    `CLAIM_LEASE_LOST`;
-//! 2. the peti commodity: count, then `id`, `package_qty` and `base_unit`;
-//! 3. the alias: count, then `party_id`;
-//! 4. `create_in_tx` (CR-157); its `Err`, `DUPLICATE_HELD` included, is returned as it is;
-//! 5. `Outbox::enqueue` of the 👍 reaction;
-//! 6. `Ledger::append` of the `trade.create` event;
-//! 7. `Idem::finish` with `http_status` 200 and no result body;
-//! 8. COMMIT.
+//! 2. `trade`: the peti commodity: count, then `id`, `package_qty` and `base_unit`; the alias:
+//!    count, then `party_id`; then `create_in_tx` (CR-157), whose `Err`, `DUPLICATE_HELD`
+//!    included, is returned as it is. `top_up`: the quoted trade (lock, id, version), then the
+//!    rule's reads and its one write. `fix`: the party, the candidate locks, the version, then the
+//!    rule's read and its one write;
+//! 3. `Outbox::enqueue` of the 👍 reaction (the "already" reply instead for a `Total N` that adds
+//!    nothing);
+//! 4. `Ledger::append` of the event (none for that reply);
+//! 5. `Idem::finish` with `http_status` 200 and no result body;
+//! 6. COMMIT.
 //!
-//! So `msg_claim` is locked first and `ledger_head` last (`contracts/sql/lock_order.txt`); the
-//! final claim DONE re-touches the row locked in step 1.
+//! So `msg_claim` is locked first, then `trade` rows, `outbox`, and `ledger_head` last
+//! (`contracts/sql/lock_order.txt`); the final claim DONE re-touches the row locked in step 1. The
+//! `trade.total` and `trade.fix` events carry the `to_jsonb(trade)` before and after rows, as the
+//! `toolaah-trade` pg `Writer` does.
 //!
 //! # v1 limits
 //! Only `peti` bookings with a known alias; the peti count is stored as `qty_packages` (CR-159).
-//! `fix`, `cancel`, the FR-5 party ask, FR-7 party-less trades, `delivery_hint` and non-peti
-//! quantities are follow-ups.
+//! `cancel`, part fixes across fix-line rows, the FR-5 party ask, FR-7 party-less trades,
+//! `delivery_hint` and non-peti quantities are follow-ups.
 // The port `Error` is >= 256 bytes by design (04-lld/00-error-codes §1); allowed here as in state.rs.
 #![allow(clippy::result_large_err)]
 
-use std::sync::Arc;
+use std::sync::{Arc, Mutex, PoisonError};
 
+use serde_json::{Value, json};
 use toolaah_clock::Clock;
 use toolaah_party::numbers_alias::normalize_alias;
 use toolaah_ports::{
-    Db, Error, ErrorCode, Idem, Intent, Ledger, Outbox, Param, PricingType, Side, StoredResult,
-    TradeCreate, UnitQty, WriteCtx,
+    Db, Error, ErrorCode, FixLine, Idem, Intent, IstDate, Ledger, NewEvent, Outbox, OutboxKind,
+    Param, PricingType, ReallotState, Side, StoredResult, Trade, TradeCreate, Tx, UnitQty,
+    WriteCtx,
 };
 use toolaah_trade::create::create_in_tx;
-use toolaah_types::{CommodityId, Money, PartyId, Qty};
+use toolaah_trade::fix_cancel::{
+    CancelPlan, FixCancel, FixCancelStore, FixCancelView, FixCandidate, FixLineRec, WriteOutcome,
+    route_fix,
+};
+use toolaah_trade::total_more::{SetQty, StoreFuture, StoredTrade, TotalMore, TotalMoreStore};
+use toolaah_types::{CommodityId, Money, PartyId, Qty, TradeId, Version};
 use toolaah_wa_flow::inbound_flow::{ApplyDeal, ApplyFuture, Reaction};
 
 /// Locks the claim row of the current attempt (04-lld/00-claim-state §3).
@@ -70,8 +118,59 @@ const PETI_UNIT_SQL: &str =
 const ALIAS_COUNT_SQL: &str = "SELECT count(*) FROM party_alias WHERE alias_norm = $1";
 const ALIAS_PARTY_SQL: &str = "SELECT party_id FROM party_alias WHERE alias_norm = $1";
 
+/// Locks the non-void trades a quote names (`src_msg_id`) and counts them (CR-176).
+const QUOTED_LOCK_SQL: &str = "SELECT count(*) FROM (SELECT id FROM trade \
+     WHERE src_msg_id = $1 AND NOT void ORDER BY id FOR UPDATE) q";
+/// Counts the non-void trades a quote names, no lock (CR-176).
+const QUOTED_COUNT_SQL: &str = "SELECT count(*) FROM trade WHERE src_msg_id = $1 AND NOT void";
+const QUOTED_ID_SQL: &str = "SELECT id FROM trade WHERE src_msg_id = $1 AND NOT void";
+const QUOTED_PARTY_SQL: &str =
+    "SELECT counterparty_id FROM trade WHERE src_msg_id = $1 AND NOT void";
+const VERSION_SQL: &str = "SELECT version::bigint FROM trade WHERE id = $1";
+/// The booked peti of a trade: `qty_packages`, else `qty / package_qty`.
+const BOOKED_SQL: &str = "SELECT coalesce(t.qty_packages, t.qty / c.package_qty)::bigint \
+     FROM trade t JOIN commodity c ON c.id = t.commodity_id WHERE t.id = $1";
+/// One trade as JSON text: the port `Trade` columns, `void`, `price_state`, `qty_packages` and
+/// the commodity's `base_unit` and `package_qty` (the `Tx` port reads one column).
+const TRADE_READ_SQL: &str = "SELECT jsonb_build_object('id', t.id, 'ref', t.ref, \
+     'version', t.version, 'side', t.side, 'pricing_type', t.pricing_type, \
+     'trade_type', t.trade_type, 'counterparty_id', t.counterparty_id, \
+     'commodity_id', t.commodity_id, 'qty', t.qty, 'base_unit', c.base_unit, \
+     'premium_paise', t.premium_paise, 'mcx_paise', t.mcx_paise, \
+     'gst_incl_price_paise', t.gst_incl_price_paise, \
+     'duty_inr_per_unit_paise', t.duty_inr_per_unit_paise, \
+     'spot_usd_oz_e4', t.spot_usd_oz_e4, 'spot_prem_usd_oz_e4', t.spot_prem_usd_oz_e4, \
+     'fx_usd_inr_e4', t.fx_usd_inr_e4, \
+     'pd_year', extract(year from t.promised_date)::int, \
+     'pd_month', extract(month from t.promised_date)::int, \
+     'pd_day', extract(day from t.promised_date)::int, \
+     'void', t.void, 'qty_packages', t.qty_packages, 'price_state', t.price_state, \
+     'package_qty', c.package_qty)::text \
+     FROM trade t JOIN commodity c ON c.id = t.commodity_id WHERE t.id = $1";
+/// The event before / after image, as the `toolaah-trade` pg `Writer` stores it.
+const ROW_JSON_SQL: &str = "SELECT to_jsonb(t)::text FROM trade t WHERE t.id = $1";
+/// `TotalMore::total`'s one write; 0 rows is stale.
+const SET_QTY_SQL: &str = "UPDATE trade SET qty = $2, qty_packages = $3, version = version + 1, \
+     updated_at = now() WHERE id = $1 AND version = $4";
+/// A whole fix's one write, as the pg `FIX_SQL`; 0 rows is stale.
+const FIX_SQL: &str = "UPDATE trade SET mcx_paise = $2, price_state = 'OPEN_PRICED', \
+     version = version + 1, updated_at = now() WHERE id = $1 AND version = $3";
+/// The FR-101 candidates of party `$1`, locked in id order, as one JSON array.
+const CANDIDATES_SQL: &str = "SELECT coalesce(jsonb_agg(jsonb_build_object('id', c.id, \
+     'year', extract(year from c.trade_day)::int, 'month', extract(month from c.trade_day)::int, \
+     'day', extract(day from c.trade_day)::int, 'serial', c.serial, \
+     'premium', c.premium_paise, 'peti', c.qty_packages) ORDER BY c.id), '[]'::jsonb)::text \
+     FROM (SELECT id, trade_day, serial, premium_paise, qty_packages FROM trade \
+     WHERE counterparty_id = $1 AND NOT void AND pricing_type = 'UNFIXED_MCX_LATER' \
+     AND price_state = 'OPEN_UNPRICED' AND qty_packages > 0 ORDER BY id FOR UPDATE) c";
+
 /// `trade_type` of every booking; the creator's `resolve` may make it INCOMPLETE.
 const TRADE_TYPE: &str = "NORMAL";
+
+/// The Intent kinds `apply` writes.
+const TRADE: &str = "trade";
+const TOP_UP: &str = "top_up";
+const FIX: &str = "fix";
 
 /// The `ApplyDeal` for v1 `peti` bookings; built from ports only, no I/O.
 pub struct PetiDeal {
@@ -100,7 +199,7 @@ impl PetiDeal {
         }
     }
 
-    /// The one write txn of the module doc; any `Err` drops it uncommitted.
+    /// The one write txn of the module doc for the Intent's kind; any `Err` drops it uncommitted.
     async fn write(
         &self,
         intent: Intent,
@@ -109,17 +208,24 @@ impl PetiDeal {
         attempt_id: i32,
         react: Reaction,
     ) -> Result<(), Error> {
-        let booking = Booking::from_intent(&intent)?;
-        let mut tx = self.db.tx().await?;
-        tx.fetch_i64(
-            CLAIM_LOCK_SQL,
-            &[
-                Param::Text(key.to_owned().into()),
-                Param::I64(i64::from(attempt_id)),
-            ],
-        )
-        .await?
-        .ok_or_else(|| Error::new(ErrorCode::ClaimLeaseLost, "claim attempt is not current"))?;
+        match intent.kind.as_deref() {
+            Some(TOP_UP) => self.top_up(&intent, ctx, key, attempt_id, react).await,
+            Some(FIX) => self.fix(&intent, ctx, key, attempt_id, react).await,
+            _ => self.booking(&intent, ctx, key, attempt_id, react).await,
+        }
+    }
+
+    /// A `trade` booking: one new trade.
+    async fn booking(
+        &self,
+        intent: &Intent,
+        ctx: WriteCtx,
+        key: &str,
+        attempt_id: i32,
+        react: Reaction,
+    ) -> Result<(), Error> {
+        let booking = Booking::from_intent(intent)?;
+        let mut tx = self.claim(key, attempt_id).await?;
 
         if tx.fetch_i64(PETI_COUNT_SQL, &[]).await? != Some(1) {
             return Err(internal("not exactly one active peti commodity"));
@@ -137,14 +243,7 @@ impl PetiDeal {
             .await?
             .ok_or_else(|| internal("peti commodity not found"))?;
 
-        let alias = [Param::Text(booking.alias.clone().into())];
-        if tx.fetch_i64(ALIAS_COUNT_SQL, &alias).await? != Some(1) {
-            return Err(validation("party is not exactly one alias"));
-        }
-        let party = tx
-            .fetch_i64(ALIAS_PARTY_SQL, &alias)
-            .await?
-            .ok_or_else(|| validation("party alias not found"))?;
+        let party = alias_party(&mut tx, &booking.alias).await?;
 
         let qty = UnitQty::new(peti_qty(booking.peti, package_qty)?, base_unit);
         let body = booking.trade(PartyId::new(party), CommodityId::new(commodity), qty);
@@ -156,10 +255,141 @@ impl PetiDeal {
             self.clock.as_ref(),
         )
         .await?;
+        self.applied(tx, key, attempt_id, &react, created.event)
+            .await
+    }
+
+    /// A `top_up` on the quoted trade (module doc).
+    async fn top_up(
+        &self,
+        intent: &Intent,
+        ctx: WriteCtx,
+        key: &str,
+        attempt_id: i32,
+        react: Reaction,
+    ) -> Result<(), Error> {
+        let top = TopUp::from_intent(intent)?;
+        let mut tx = self.claim(key, attempt_id).await?;
+        let quote = [Param::Text(top.quote.clone().into())];
+        if tx.fetch_i64(QUOTED_LOCK_SQL, &quote).await? != Some(1) {
+            return Err(ambiguous("the quote names no single live trade"));
+        }
+        let id = TradeId::new(
+            tx.fetch_i64(QUOTED_ID_SQL, &quote)
+                .await?
+                .ok_or_else(|| internal("quoted trade not found"))?,
+        );
+        let version = trade_version(&mut tx, id).await?;
+
+        let store = TxTrades::new(tx, &ctx, self.idem.as_ref(), self.clock.as_ref(), top.peti);
+        let ruled = {
+            let rules = TotalMore::new(&store);
+            if top.more {
+                rules.more(&ctx, id, top.peti).await.map(|_| ())
+            } else {
+                rules.total(&ctx, id, version, top.peti).await.map(|_| ())
+            }
+        };
+        let (mut tx, event) = store.into_parts();
+        let event = match ruled {
+            Ok(()) => event,
+            Err(e) if e.fields.iter().any(|f| f.rule == "not_below_booked") => None,
+            Err(e) => return Err(e),
+        };
+        match event {
+            Some(event) => self.applied(tx, key, attempt_id, &react, event).await,
+            None => {
+                let booked = tx
+                    .fetch_i64(BOOKED_SQL, &[Param::I64(id.get())])
+                    .await?
+                    .ok_or_else(|| internal("quoted trade not found"))?;
+                let text = format!("Already {booked} peti booked. No change made.");
+                let reply = json!({
+                    "chat_jid": react.chat_jid,
+                    "reply_to": react.msg_id,
+                    "text": text,
+                });
+                self.outbox
+                    .enqueue(&mut tx, OutboxKind::WaReply, reply.to_string())
+                    .await?;
+                self.done(tx, key, attempt_id).await
+            }
+        }
+    }
+
+    /// An MCX `fix` routed to one trade of the party (module doc).
+    async fn fix(
+        &self,
+        intent: &Intent,
+        ctx: WriteCtx,
+        key: &str,
+        attempt_id: i32,
+        react: Reaction,
+    ) -> Result<(), Error> {
+        let fix = Fix::from_intent(intent)?;
+        let mut tx = self.claim(key, attempt_id).await?;
+        let party = fix_party(&mut tx, intent).await?;
+        let listed = tx
+            .fetch_text(CANDIDATES_SQL, &[Param::I64(party)])
+            .await?
+            .ok_or_else(|| internal("fix candidates not read"))?;
+        let candidates = parse_candidates(&listed)?;
+        let id = route_fix(&candidates, fix.peti).map_err(|mut e| {
+            if e.code == ErrorCode::NotFound {
+                e.code = ErrorCode::Ambiguous;
+            }
+            e
+        })?;
+        let version = trade_version(&mut tx, id).await?;
+
+        let store = TxTrades::new(tx, &ctx, self.idem.as_ref(), self.clock.as_ref(), 0);
+        let ruled = {
+            let rules = FixCancel::new(&store);
+            match (&fix.lines, intent.mcx) {
+                (Some(lines), _) => rules.fix_lines(&ctx, id, version, lines).await,
+                (None, Some(mcx)) => rules.fix(&ctx, id, version, mcx).await,
+                (None, None) => Err(validation("fix has no price")),
+            }
+        };
+        let (tx, event) = store.into_parts();
+        ruled?;
+        let event = event.ok_or_else(|| internal("fix wrote no event"))?;
+        self.applied(tx, key, attempt_id, &react, event).await
+    }
+
+    /// A txn with the claim row of this attempt locked (step 1).
+    async fn claim(&self, key: &str, attempt_id: i32) -> Result<Box<dyn Tx>, Error> {
+        let mut tx = self.db.tx().await?;
+        tx.fetch_i64(
+            CLAIM_LOCK_SQL,
+            &[
+                Param::Text(key.to_owned().into()),
+                Param::I64(i64::from(attempt_id)),
+            ],
+        )
+        .await?
+        .ok_or_else(|| Error::new(ErrorCode::ClaimLeaseLost, "claim attempt is not current"))?;
+        Ok(tx)
+    }
+
+    /// Steps 3 to 6 of a write: the 👍, the event, the claim DONE and COMMIT.
+    async fn applied(
+        &self,
+        mut tx: Box<dyn Tx>,
+        key: &str,
+        attempt_id: i32,
+        react: &Reaction,
+        event: NewEvent,
+    ) -> Result<(), Error> {
         self.outbox
             .enqueue(&mut tx, react.kind, react.payload())
             .await?;
-        self.ledger.append(&mut tx, created.event).await?;
+        self.ledger.append(&mut tx, event).await?;
+        self.done(tx, key, attempt_id).await
+    }
+
+    /// The claim DONE with 200 and no result body, then COMMIT.
+    async fn done(&self, mut tx: Box<dyn Tx>, key: &str, attempt_id: i32) -> Result<(), Error> {
         let mut done = StoredResult::default();
         done.http_status = Some(200);
         self.idem.finish(&mut tx, key, attempt_id, done).await?;
@@ -180,6 +410,50 @@ impl ApplyDeal for PetiDeal {
     }
 }
 
+/// The party of the one `party_alias` row named `alias`; any other count is `VALIDATION`.
+async fn alias_party(tx: &mut Box<dyn Tx>, alias: &str) -> Result<i64, Error> {
+    let alias = [Param::Text(alias.to_owned().into())];
+    if tx.fetch_i64(ALIAS_COUNT_SQL, &alias).await? != Some(1) {
+        return Err(validation("party is not exactly one alias"));
+    }
+    tx.fetch_i64(ALIAS_PARTY_SQL, &alias)
+        .await?
+        .ok_or_else(|| validation("party alias not found"))
+}
+
+/// The fix's party: the quoted trade's, else the alias `party_raw` names, else `AMBIGUOUS`.
+async fn fix_party(tx: &mut Box<dyn Tx>, intent: &Intent) -> Result<i64, Error> {
+    if let Some(quote) = &intent.reply_to_msg_id {
+        let quote = [Param::Text(quote.clone().into())];
+        if tx.fetch_i64(QUOTED_COUNT_SQL, &quote).await? == Some(1) {
+            return tx
+                .fetch_i64(QUOTED_PARTY_SQL, &quote)
+                .await?
+                .ok_or_else(|| internal("quoted trade not found"));
+        }
+    }
+    match intent
+        .party_raw
+        .as_deref()
+        .map(normalize_alias)
+        .filter(|a| !a.is_empty())
+    {
+        Some(alias) => alias_party(tx, &alias).await,
+        None => Err(ambiguous("the fix names no party")),
+    }
+}
+
+/// The trade's current `version` (its row is locked).
+async fn trade_version(tx: &mut Box<dyn Tx>, id: TradeId) -> Result<Version, Error> {
+    let v = tx
+        .fetch_i64(VERSION_SQL, &[Param::I64(id.get())])
+        .await?
+        .ok_or_else(|| internal("trade not found"))?;
+    i32::try_from(v)
+        .map(Version::new)
+        .map_err(|_| internal("trade version out of range"))
+}
+
 /// The Intent fields a v1 booking needs, checked with no statement.
 #[derive(Debug)]
 struct Booking {
@@ -196,8 +470,8 @@ struct Booking {
 impl Booking {
     /// `VALIDATION` for each refusal of the module doc.
     fn from_intent(intent: &Intent) -> Result<Booking, Error> {
-        if intent.kind.as_deref() != Some("trade") {
-            return Err(validation("only a trade booking is applied"));
+        if intent.kind.as_deref() != Some(TRADE) {
+            return Err(validation("only a trade, top-up or fix is applied"));
         }
         let side = intent
             .side
@@ -244,6 +518,379 @@ impl Booking {
     }
 }
 
+/// The Intent fields a top-up needs, checked with no statement (CR-176).
+#[derive(Debug)]
+struct TopUp {
+    /// `N more` (true) or `Total N` (false).
+    more: bool,
+    peti: u32,
+    /// The quoted message id.
+    quote: String,
+}
+
+impl TopUp {
+    /// `VALIDATION` or `AMBIGUOUS` for each refusal of the module doc.
+    fn from_intent(intent: &Intent) -> Result<TopUp, Error> {
+        if !intent.unsure_fields.is_empty() {
+            return Err(validation("top-up has unsure fields"));
+        }
+        let peti = intent
+            .peti
+            .filter(|n| *n > 0)
+            .ok_or_else(|| validation("top-up has no peti count"))?;
+        let more = match intent.total_mode.as_deref() {
+            Some("more") => true,
+            Some("total") => false,
+            _ => return Err(validation("top-up is neither more nor total")),
+        };
+        let quote = intent
+            .reply_to_msg_id
+            .clone()
+            .ok_or_else(|| ambiguous("top-up quotes no booking"))?;
+        Ok(TopUp { more, peti, quote })
+    }
+}
+
+/// The Intent fields an MCX fix needs, checked with no statement (CR-176).
+#[derive(Debug)]
+struct Fix {
+    /// The part-fix lines, if any; else a whole fix at `intent.mcx`.
+    lines: Option<Vec<FixLine>>,
+    /// The lines' peti sum for `route_fix`; `None` for a whole fix.
+    peti: Option<u32>,
+}
+
+impl Fix {
+    /// `VALIDATION` for each refusal of the module doc.
+    fn from_intent(intent: &Intent) -> Result<Fix, Error> {
+        if !intent.unsure_fields.is_empty() {
+            return Err(validation("fix has unsure fields"));
+        }
+        match (&intent.fix_lines, intent.mcx) {
+            (Some(lines), _) => {
+                let peti = lines
+                    .iter()
+                    .try_fold(0u32, |sum, l| l.peti.and_then(|p| sum.checked_add(p)))
+                    .ok_or_else(|| validation("fix line has no peti"))?;
+                Ok(Fix {
+                    lines: Some(lines.clone()),
+                    peti: Some(peti),
+                })
+            }
+            (None, Some(_)) => Ok(Fix {
+                lines: None,
+                peti: None,
+            }),
+            (None, None) => Err(validation("fix has no price")),
+        }
+    }
+}
+
+/// The FR-101 candidates from [`CANDIDATES_SQL`]'s JSON array.
+fn parse_candidates(text: &str) -> Result<Vec<FixCandidate>, Error> {
+    let bad = || internal("fix candidates are not readable");
+    let rows: Vec<Value> = serde_json::from_str(text).map_err(|_| bad())?;
+    rows.iter()
+        .map(|r| {
+            let int = |k: &str| r.get(k).and_then(Value::as_i64).ok_or_else(bad);
+            Ok(FixCandidate {
+                id: TradeId::new(int("id")?),
+                trade_day: IstDate {
+                    year: i32::try_from(int("year")?).map_err(|_| bad())?,
+                    month: u8::try_from(int("month")?).map_err(|_| bad())?,
+                    day: u8::try_from(int("day")?).map_err(|_| bad())?,
+                },
+                serial: i32::try_from(int("serial")?).map_err(|_| bad())?,
+                premium_paise: r
+                    .get("premium")
+                    .and_then(Value::as_i64)
+                    .map(Money::from_paise),
+                open_peti: u32::try_from(int("peti")?).map_err(|_| bad())?,
+            })
+        })
+        .collect()
+}
+
+/// A trade read by [`TRADE_READ_SQL`] with the columns the stores need.
+struct ReadTrade {
+    trade: Trade,
+    void: bool,
+    priced: bool,
+    qty_packages: Option<u32>,
+    package_qty: Option<Qty>,
+}
+
+/// [`TRADE_READ_SQL`] on `tx`; `None` when the id is unknown.
+async fn read_trade(tx: &mut Box<dyn Tx>, id: TradeId) -> Result<Option<ReadTrade>, Error> {
+    match tx
+        .fetch_text(TRADE_READ_SQL, &[Param::I64(id.get())])
+        .await?
+    {
+        Some(text) => trade_from_json(&text).map(Some),
+        None => Ok(None),
+    }
+}
+
+/// Maps the [`TRADE_READ_SQL`] JSON; a value that does not fit is `INTERNAL`.
+fn trade_from_json(text: &str) -> Result<ReadTrade, Error> {
+    let bad = || internal("trade row is not readable");
+    let r: Value = serde_json::from_str(text).map_err(|_| bad())?;
+    let opt = |k: &str| r.get(k).and_then(Value::as_i64);
+    let int = |k: &str| opt(k).ok_or_else(bad);
+    let txt = |k: &str| r.get(k).and_then(Value::as_str).ok_or_else(bad);
+    let money = |k: &str| opt(k).map(Money::from_paise);
+    let side = match txt("side")? {
+        "buy" => Side::Buy,
+        "sell" => Side::Sell,
+        _ => return Err(bad()),
+    };
+    let pricing = match txt("pricing_type")? {
+        "FIXED_MCX" => PricingType::FixedMcx,
+        "UNFIXED_MCX_LATER" => PricingType::UnfixedMcxLater,
+        "OUTRIGHT" => PricingType::Outright,
+        "SPOT_USD" => PricingType::SpotUsd,
+        _ => return Err(bad()),
+    };
+    let mut body = TradeCreate::new(
+        side,
+        pricing,
+        txt("trade_type")?,
+        PartyId::new(int("counterparty_id")?),
+        CommodityId::new(int("commodity_id")?),
+        UnitQty::new(Qty::from_e4(int("qty")?), txt("base_unit")?),
+    );
+    body.premium_paise = money("premium_paise");
+    body.mcx_paise = money("mcx_paise");
+    body.gst_incl_price_paise = money("gst_incl_price_paise");
+    body.duty_inr_per_unit_paise = money("duty_inr_per_unit_paise");
+    body.spot_usd_oz_e4 = opt("spot_usd_oz_e4");
+    body.spot_prem_usd_oz_e4 = opt("spot_prem_usd_oz_e4");
+    body.fx_usd_inr_e4 = opt("fx_usd_inr_e4");
+    body.promised_date = match (opt("pd_year"), opt("pd_month"), opt("pd_day")) {
+        (Some(year), Some(month), Some(day)) => Some(IstDate {
+            year: i32::try_from(year).map_err(|_| bad())?,
+            month: u8::try_from(month).map_err(|_| bad())?,
+            day: u8::try_from(day).map_err(|_| bad())?,
+        }),
+        _ => None,
+    };
+    let qty_packages = opt("qty_packages")
+        .map(|p| u32::try_from(p).map_err(|_| bad()))
+        .transpose()?;
+    body.qty_packages = qty_packages;
+    let version = i32::try_from(int("version")?).map_err(|_| bad())?;
+    Ok(ReadTrade {
+        trade: Trade::new(
+            TradeId::new(int("id")?),
+            txt("ref")?,
+            Version::new(version),
+            ReallotState::Done,
+            body,
+        ),
+        void: r.get("void").and_then(Value::as_bool).ok_or_else(bad)?,
+        priced: txt("price_state")? == "OPEN_PRICED",
+        qty_packages,
+        package_qty: opt("package_qty").map(Qty::from_e4),
+    })
+}
+
+/// `TotalMoreStore` and `FixCancelStore` on the claim's `Tx` (CR-176). Each write keeps its
+/// ledger event for the caller, who appends it after the 👍; nothing here commits.
+struct TxTrades<'a> {
+    tx: tokio::sync::Mutex<Box<dyn Tx>>,
+    event: Mutex<Option<NewEvent>>,
+    ctx: &'a WriteCtx,
+    idem: &'a dyn Idem,
+    clock: &'a dyn Clock,
+    /// The peti count an `N more` insert stores as `qty_packages`.
+    peti: u32,
+}
+
+impl<'a> TxTrades<'a> {
+    fn new(
+        tx: Box<dyn Tx>,
+        ctx: &'a WriteCtx,
+        idem: &'a dyn Idem,
+        clock: &'a dyn Clock,
+        peti: u32,
+    ) -> TxTrades<'a> {
+        TxTrades {
+            tx: tokio::sync::Mutex::new(tx),
+            event: Mutex::new(None),
+            ctx,
+            idem,
+            clock,
+            peti,
+        }
+    }
+
+    /// The `Tx` back, and the event of the write, if one was made.
+    fn into_parts(self) -> (Box<dyn Tx>, Option<NewEvent>) {
+        let event = self
+            .event
+            .into_inner()
+            .unwrap_or_else(PoisonError::into_inner);
+        (self.tx.into_inner(), event)
+    }
+
+    fn keep(&self, event: NewEvent) {
+        *self.event.lock().unwrap_or_else(PoisonError::into_inner) = Some(event);
+    }
+
+    /// One version-checked update of `sql` (`$1` id, then `params`, then the version), with the
+    /// `action` event of its before and after rows. `None` when the version was not `expected`.
+    async fn update(
+        &self,
+        id: TradeId,
+        expected: Version,
+        action: &'static str,
+        sql: &'static str,
+        params: Vec<Param>,
+    ) -> Result<Option<Trade>, Error> {
+        let mut tx = self.tx.lock().await;
+        let key = [Param::I64(id.get())];
+        let before = tx.fetch_text(ROW_JSON_SQL, &key).await?;
+        let mut all = vec![Param::I64(id.get())];
+        all.extend(params);
+        all.push(Param::I64(i64::from(expected.get())));
+        if tx.execute(sql, &all).await? != 1 {
+            return Ok(None);
+        }
+        let after = tx.fetch_text(ROW_JSON_SQL, &key).await?;
+        let trade = read_trade(&mut tx, id)
+            .await?
+            .ok_or_else(|| internal("written trade not found"))?
+            .trade;
+        let mut event = NewEvent::new(
+            self.clock.now_utc(),
+            self.ctx.actor.clone(),
+            self.ctx.source,
+            action,
+            "trade",
+            id.get().to_string(),
+            trade.version,
+        );
+        event.before = before;
+        event.after = after;
+        event.msg_id = self.ctx.msg_id.clone();
+        self.keep(event);
+        Ok(Some(trade))
+    }
+}
+
+impl TotalMoreStore for &TxTrades<'_> {
+    fn read<'life0, 'async_trait>(
+        &'life0 self,
+        id: TradeId,
+    ) -> StoreFuture<'async_trait, Option<StoredTrade>>
+    where
+        'life0: 'async_trait,
+        Self: 'async_trait,
+    {
+        Box::pin(async move {
+            let mut tx = self.tx.lock().await;
+            Ok(read_trade(&mut tx, id).await?.map(|r| StoredTrade {
+                trade: r.trade,
+                void: r.void,
+                package_qty: r.package_qty,
+            }))
+        })
+    }
+
+    fn set_qty<'life0, 'async_trait>(
+        &'life0 self,
+        id: TradeId,
+        expected: Version,
+        qty: Qty,
+        peti: u32,
+    ) -> StoreFuture<'async_trait, SetQty>
+    where
+        'life0: 'async_trait,
+        Self: 'async_trait,
+    {
+        Box::pin(async move {
+            let params = vec![Param::I64(qty.e4()), Param::I64(i64::from(peti))];
+            Ok(
+                match self
+                    .update(id, expected, "trade.total", SET_QTY_SQL, params)
+                    .await?
+                {
+                    Some(trade) => SetQty::Updated(Box::new(trade)),
+                    None => SetQty::Stale,
+                },
+            )
+        })
+    }
+
+    fn insert<'life0, 'async_trait>(
+        &'life0 self,
+        body: TradeCreate,
+    ) -> StoreFuture<'async_trait, Trade>
+    where
+        'life0: 'async_trait,
+        Self: 'async_trait,
+    {
+        Box::pin(async move {
+            let mut body = body;
+            body.qty_packages = Some(self.peti);
+            let mut tx = self.tx.lock().await;
+            let created = create_in_tx(&mut **tx, self.ctx, body, self.idem, self.clock).await?;
+            self.keep(created.event);
+            Ok(created.trade)
+        })
+    }
+}
+
+impl FixCancelStore for &TxTrades<'_> {
+    /// The fix view; `fixed_peti`, the delivered and cancelled qty and the dependents are 0 or
+    /// empty: a fix reads none of them and no fix lines are stored.
+    async fn read(&self, id: TradeId) -> Result<Option<FixCancelView>, Error> {
+        let mut tx = self.tx.lock().await;
+        Ok(read_trade(&mut tx, id).await?.map(|r| FixCancelView {
+            trade: r.trade,
+            void: r.void,
+            priced: r.priced,
+            qty_packages: r.qty_packages,
+            fixed_peti: 0,
+            delivered_qty: Qty::from_e4(0),
+            cancelled_qty: Qty::from_e4(0),
+            dependents: Vec::new(),
+        }))
+    }
+
+    /// The `PgFixCancelStore` limit: one line that prices every open peti.
+    async fn write_fix(
+        &self,
+        id: TradeId,
+        expected: Version,
+        lines: Vec<FixLineRec>,
+        fully_priced: bool,
+    ) -> Result<WriteOutcome, Error> {
+        let ([line], true) = (lines.as_slice(), fully_priced) else {
+            return Err(field_validation("lines", "part_fix_unsupported"));
+        };
+        let params = vec![Param::I64(line.mcx_paise.paise())];
+        Ok(
+            match self
+                .update(id, expected, "trade.fix", FIX_SQL, params)
+                .await?
+            {
+                Some(trade) => WriteOutcome::Written(trade),
+                None => WriteOutcome::Stale,
+            },
+        )
+    }
+
+    async fn write_cancel(
+        &self,
+        _id: TradeId,
+        _expected: Version,
+        _plan: CancelPlan,
+    ) -> Result<WriteOutcome, Error> {
+        Err(validation("cancel is not applied from WA"))
+    }
+}
+
 /// `OUTRIGHT` with a GST-inclusive price, else `FIXED_MCX` with an MCX rate, else
 /// `UNFIXED_MCX_LATER`.
 fn pricing_type(intent: &Intent) -> PricingType {
@@ -266,6 +913,17 @@ fn peti_qty(peti: u32, package_qty: i64) -> Result<Qty, Error> {
 
 fn validation(detail: &'static str) -> Error {
     Error::new(ErrorCode::Validation, detail)
+}
+
+/// `VALIDATION` with one field, as `toolaah-trade` builds it.
+fn field_validation(path: &'static str, rule: &'static str) -> Error {
+    let mut err = Error::new(ErrorCode::Validation, "fix/cancel rule failed");
+    err.fields.push(toolaah_ports::FieldErr::new(path, rule));
+    err
+}
+
+fn ambiguous(detail: &'static str) -> Error {
+    Error::new(ErrorCode::Ambiguous, detail)
 }
 
 fn internal(detail: &'static str) -> Error {
@@ -291,11 +949,60 @@ mod tests {
         "UPDATE ledger_head SET last_seq = last_seq + 1 WHERE id = 1 RETURNING last_seq";
     const COMMIT: &str = "COMMIT";
 
-    /// A `Tx` that records every SQL text and returns canned values; `alias_count` is the
-    /// `party_alias` count it answers.
+    /// What a [`RecordingTx`] answers.
+    #[derive(Clone)]
+    struct Script {
+        /// The `party_alias` count.
+        alias_count: i64,
+        /// Whether the claim row of the attempt is there (IN_PROGRESS).
+        claim: bool,
+        /// The count of non-void trades the quote names (CR-176).
+        quoted: i64,
+        /// The [`TRADE_READ_SQL`] JSON (CR-176).
+        trade: String,
+        /// The [`CANDIDATES_SQL`] JSON (CR-176).
+        candidates: String,
+    }
+
+    impl Script {
+        /// One alias, the claim current, one quoted trade: [`opener`] with 6 peti.
+        fn new(alias_count: i64) -> Script {
+            Script {
+                alias_count,
+                claim: true,
+                quoted: 1,
+                trade: opener(6),
+                candidates: "[]".to_owned(),
+            }
+        }
+    }
+
+    /// Trade 41 (version 1) of party 25: `peti` peti of silver (30 kg each), -150 premium,
+    /// `UNFIXED_MCX_LATER`, `OPEN_UNPRICED`, as [`TRADE_READ_SQL`] reads it.
+    fn opener(peti: i64) -> String {
+        json!({
+            "id": 41, "ref": "T-0041", "version": 1, "side": "sell",
+            "pricing_type": "UNFIXED_MCX_LATER", "trade_type": "NORMAL",
+            "counterparty_id": 25, "commodity_id": 7, "qty": peti * 300_000, "base_unit": "kg",
+            "premium_paise": -15_000, "mcx_paise": null, "gst_incl_price_paise": null,
+            "duty_inr_per_unit_paise": null, "spot_usd_oz_e4": null, "spot_prem_usd_oz_e4": null,
+            "fx_usd_inr_e4": null, "pd_year": null, "pd_month": null, "pd_day": null,
+            "void": false, "qty_packages": peti, "price_state": "OPEN_UNPRICED",
+            "package_qty": 300_000,
+        })
+        .to_string()
+    }
+
+    /// A [`CANDIDATES_SQL`] row: trade `id`, serial `serial` on 25-11-2026, `peti` open peti.
+    fn candidate(id: i64, serial: i64, premium: i64, peti: i64) -> Value {
+        json!({"id": id, "year": 2026, "month": 11, "day": 25, "serial": serial,
+            "premium": premium, "peti": peti})
+    }
+
+    /// A `Tx` that records every SQL text and returns what its [`Script`] says.
     struct RecordingTx {
         log: Log,
-        alias_count: i64,
+        script: Script,
     }
 
     #[async_trait]
@@ -317,7 +1024,11 @@ mod tests {
         ) -> Result<Option<i64>, Error> {
             self.log.lock().unwrap().push(sql);
             let v = match sql {
-                ALIAS_COUNT_SQL => self.alias_count,
+                CLAIM_LOCK_SQL if !self.script.claim => return Ok(None),
+                ALIAS_COUNT_SQL => self.script.alias_count,
+                QUOTED_LOCK_SQL | QUOTED_COUNT_SQL => self.script.quoted,
+                QUOTED_ID_SQL => 41,
+                BOOKED_SQL => 6,
                 ALIAS_PARTY_SQL => 25,
                 PETI_ID_SQL => 7,
                 PETI_QTY_SQL => 300_000,
@@ -333,6 +1044,11 @@ mod tests {
             _params: &[Param],
         ) -> Result<Option<String>, Error> {
             self.log.lock().unwrap().push(sql);
+            match sql {
+                TRADE_READ_SQL => return Ok(Some(self.script.trade.clone())),
+                CANDIDATES_SQL => return Ok(Some(self.script.candidates.clone())),
+                _ => {}
+            }
             let v = if sql.contains("base_unit") {
                 "kg"
             } else if sql.contains("SET ref") {
@@ -347,7 +1063,7 @@ mod tests {
     /// A `Db` handing out a [`RecordingTx`] on one log; counts `tx()` calls.
     struct RecordingDb {
         log: Log,
-        alias_count: i64,
+        script: Script,
         txs: Mutex<u32>,
     }
 
@@ -357,7 +1073,7 @@ mod tests {
             *self.txs.lock().unwrap() += 1;
             Ok(Box::new(RecordingTx {
                 log: Arc::clone(&self.log),
-                alias_count: self.alias_count,
+                script: self.script.clone(),
             }))
         }
 
@@ -411,29 +1127,37 @@ mod tests {
         }
     }
 
-    /// `enqueue` is one outbox INSERT on the given `Tx`.
-    struct TxOutbox;
+    /// `enqueue` is one outbox INSERT on the given `Tx`; the rows are kept.
+    #[derive(Default)]
+    struct TxOutbox {
+        rows: Mutex<Vec<(OutboxKind, String)>>,
+    }
 
     #[async_trait]
     impl Outbox for TxOutbox {
         async fn enqueue(
             &self,
             tx: &mut Box<dyn Tx>,
-            _kind: OutboxKind,
-            _payload: String,
+            kind: OutboxKind,
+            payload: String,
         ) -> Result<OutboxId, Error> {
             tx.execute(OUTBOX_SQL, &[]).await?;
+            self.rows.lock().unwrap().push((kind, payload));
             Ok(OutboxId::new(1))
         }
     }
 
-    /// `append` bumps `ledger_head` on the given `Tx`.
-    struct HeadLedger;
+    /// `append` bumps `ledger_head` on the given `Tx`; the events are kept.
+    #[derive(Default)]
+    struct HeadLedger {
+        events: Mutex<Vec<NewEvent>>,
+    }
 
     #[async_trait]
     impl Ledger for HeadLedger {
-        async fn append(&self, tx: &mut Box<dyn Tx>, _event: NewEvent) -> Result<EventSeq, Error> {
+        async fn append(&self, tx: &mut Box<dyn Tx>, event: NewEvent) -> Result<EventSeq, Error> {
             let seq = tx.fetch_i64(HEAD_SQL, &[]).await?.unwrap_or(0);
+            self.events.lock().unwrap().push(event);
             Ok(EventSeq::new(seq))
         }
 
@@ -453,22 +1177,31 @@ mod tests {
 
     /// The deal over a recording `Db` answering `alias_count`, and that `Db`.
     fn deal(alias_count: i64) -> (PetiDeal, Arc<RecordingDb>) {
+        let (deal, db, _, _) = scripted(Script::new(alias_count));
+        (deal, db)
+    }
+
+    /// The deal over a recording `Db` answering as `script` says, that `Db`, its outbox and its
+    /// ledger.
+    fn scripted(script: Script) -> (PetiDeal, Arc<RecordingDb>, Arc<TxOutbox>, Arc<HeadLedger>) {
         let db = Arc::new(RecordingDb {
             log: Arc::default(),
-            alias_count,
+            script,
             txs: Mutex::new(0),
         });
         let clock = Arc::new(FakeClock::new(UtcTime::from_unix_micros(
             1_800_000_000_000_000,
         )));
+        let outbox = Arc::new(TxOutbox::default());
+        let ledger = Arc::new(HeadLedger::default());
         let deal = PetiDeal::new(
             db.clone(),
             Arc::new(TxIdem),
-            Arc::new(TxOutbox),
-            Arc::new(HeadLedger),
+            outbox.clone(),
+            ledger.clone(),
             clock,
         );
-        (deal, db)
+        (deal, db, outbox, ledger)
     }
 
     /// "1 peti -400 Usha Jwels" as the parser reads it.
@@ -608,5 +1341,297 @@ mod tests {
         let n = log.len();
         assert_eq!(&log[n - 2..], [CLAIM_DONE_SQL, COMMIT], "claim DONE last");
         assert_eq!(head, n - 3, "ledger_head right before the claim DONE");
+    }
+
+    // ------------------------------------------------------------ CR-176 top-up and fix
+
+    /// The parser's `N more` / `Total N`, quoting `quote`.
+    fn top_up(mode: &str, peti: u32, quote: Option<&str>) -> Intent {
+        let mut i = Intent::default();
+        i.kind = Some("top_up".into());
+        i.total_mode = Some(mode.into());
+        i.peti = Some(peti);
+        i.reply_to_msg_id = quote.map(str::to_owned);
+        i
+    }
+
+    /// The parser's `Mcx price <mcx>` (whole) or part lines, quoting `m-open`.
+    fn fix(mcx: Option<i64>, lines: &[(u32, i64)]) -> Intent {
+        let mut i = Intent::default();
+        i.kind = Some("fix".into());
+        i.mcx = mcx.map(Money::from_paise);
+        if !lines.is_empty() {
+            i.fix_lines = Some(
+                lines
+                    .iter()
+                    .map(|(peti, mcx)| {
+                        let mut l = FixLine::default();
+                        l.peti = Some(*peti);
+                        l.mcx = Some(Money::from_paise(*mcx));
+                        l
+                    })
+                    .collect(),
+            );
+        }
+        i.reply_to_msg_id = Some("m-open".into());
+        i
+    }
+
+    fn count(log: &[&'static str], f: impl Fn(&str) -> bool) -> usize {
+        log.iter().filter(|s| f(s)).count()
+    }
+
+    /// Committed: the 👍 enqueue, `ledger_head`, the claim DONE and COMMIT end the log.
+    fn ends_applied(log: &[&'static str]) {
+        let n = log.len();
+        assert_eq!(
+            &log[n - 4..],
+            [OUTBOX_SQL, HEAD_SQL, CLAIM_DONE_SQL, COMMIT],
+            "{log:#?}"
+        );
+    }
+
+    /// AC6: `10 more` quoting a 6-peti opener inserts one trade of 10 peti at its terms: the claim
+    /// lock, the opener read, one insert, the 👍, the ledger, the finish.
+    #[tokio::test]
+    async fn cr176_more_writes_one_new_trade() {
+        let (deal, db, outbox, ledger) = scripted(Script::new(1));
+        apply(&deal, top_up("more", 10, Some("m-open")))
+            .await
+            .unwrap();
+        let log = db.log.lock().unwrap().clone();
+        assert_eq!(*db.txs.lock().unwrap(), 1, "one txn");
+        assert_eq!(
+            &log[..5],
+            [
+                CLAIM_LOCK_SQL,
+                QUOTED_LOCK_SQL,
+                QUOTED_ID_SQL,
+                VERSION_SQL,
+                TRADE_READ_SQL
+            ],
+            "{log:#?}"
+        );
+        assert!(QUOTED_LOCK_SQL.contains("FOR UPDATE"));
+        assert_eq!(count(&log, |s| s.starts_with("INSERT INTO trade")), 1);
+        assert_eq!(count(&log, |s| s == SET_QTY_SQL || s == FIX_SQL), 0);
+        let insert = pos(&log, |s| s.starts_with("INSERT INTO trade"));
+        assert!(insert < pos(&log, |s| s == OUTBOX_SQL));
+        ends_applied(&log);
+        let rows = outbox.rows.lock().unwrap();
+        assert_eq!(rows.len(), 1);
+        assert_eq!(rows[0].0, OutboxKind::WaReact);
+        assert!(rows[0].1.contains("👍"));
+        let events = ledger.events.lock().unwrap();
+        assert_eq!(events.len(), 1);
+        assert_eq!(events[0].action, "trade.create");
+        assert_eq!(events[0].msg_id.as_deref(), Some("m-1"));
+    }
+
+    /// AC7: `Total 10` quoting a 6-peti opener updates that trade (no insert), one `trade.total`
+    /// event with the before and after rows, and the 👍.
+    #[tokio::test]
+    async fn cr176_total_adds_only_the_balance() {
+        let (deal, db, outbox, ledger) = scripted(Script::new(1));
+        apply(&deal, top_up("total", 10, Some("m-open")))
+            .await
+            .unwrap();
+        let log = db.log.lock().unwrap().clone();
+        assert_eq!(count(&log, |s| s == SET_QTY_SQL), 1, "{log:#?}");
+        assert_eq!(
+            count(&log, |s| s.starts_with("INSERT INTO trade")),
+            0,
+            "{log:#?}"
+        );
+        assert!(pos(&log, |s| s == SET_QTY_SQL) < pos(&log, |s| s == OUTBOX_SQL));
+        ends_applied(&log);
+        assert_eq!(outbox.rows.lock().unwrap()[0].0, OutboxKind::WaReact);
+        let events = ledger.events.lock().unwrap();
+        assert_eq!(events.len(), 1);
+        let e = &events[0];
+        assert_eq!(
+            (e.action.as_str(), e.object_type.as_str()),
+            ("trade.total", "trade")
+        );
+        assert_eq!(e.object_id, "41");
+        assert!(e.before.is_some() && e.after.is_some());
+        assert_eq!(e.msg_id.as_deref(), Some("m-1"));
+    }
+
+    /// AC8: `Total 6` and `Total 5` on 6 booked write no trade, no event and no 👍; one
+    /// "Already 6" reply and the claim DONE commit together.
+    #[tokio::test]
+    async fn cr176_total_at_or_below_booked_replies_already() {
+        for peti in [6, 5] {
+            let (deal, db, outbox, ledger) = scripted(Script::new(1));
+            apply(&deal, top_up("total", peti, Some("m-open")))
+                .await
+                .unwrap();
+            let log = db.log.lock().unwrap().clone();
+            assert_eq!(count(&log, |s| s.starts_with("UPDATE trade")), 0, "{peti}");
+            assert_eq!(
+                count(&log, |s| s.starts_with("INSERT INTO trade")),
+                0,
+                "{peti}"
+            );
+            assert_eq!(count(&log, |s| s == HEAD_SQL), 0, "{peti}: no event");
+            let n = log.len();
+            assert_eq!(
+                &log[n - 4..],
+                [BOOKED_SQL, OUTBOX_SQL, CLAIM_DONE_SQL, COMMIT],
+                "{log:#?}"
+            );
+            assert!(ledger.events.lock().unwrap().is_empty());
+            let rows = outbox.rows.lock().unwrap();
+            assert_eq!(rows.len(), 1);
+            assert_eq!(rows[0].0, OutboxKind::WaReply);
+            let reply: Value = serde_json::from_str(&rows[0].1).unwrap();
+            assert_eq!(
+                reply,
+                json!({"chat_jid": "g@g.us", "reply_to": "m-1",
+                    "text": "Already 6 peti booked. No change made."})
+            );
+        }
+    }
+
+    /// AC9: `Total 10` with no quote is `AMBIGUOUS` with no statement; a quote that names no live
+    /// trade is `AMBIGUOUS` with no write and no commit.
+    #[tokio::test]
+    async fn cr176_total_without_target_is_ambiguous() {
+        let (deal, db) = deal(1);
+        let err = apply(&deal, top_up("total", 10, None)).await.unwrap_err();
+        assert_eq!(err.code, ErrorCode::Ambiguous);
+        assert_eq!(*db.txs.lock().unwrap(), 0, "no txn");
+        assert!(db.log.lock().unwrap().is_empty(), "no statement");
+
+        for quoted in [0, 2] {
+            let mut script = Script::new(1);
+            script.quoted = quoted;
+            let (deal, db, outbox, _) = scripted(script);
+            let err = apply(&deal, top_up("total", 10, Some("m-chat")))
+                .await
+                .unwrap_err();
+            assert_eq!(err.code, ErrorCode::Ambiguous, "{quoted}");
+            let log = db.log.lock().unwrap().clone();
+            assert_eq!(log, [CLAIM_LOCK_SQL, QUOTED_LOCK_SQL], "{quoted}");
+            assert!(outbox.rows.lock().unwrap().is_empty());
+        }
+    }
+
+    /// Top-up refusals before any statement: no peti, a mode that is neither, unsure fields.
+    #[tokio::test]
+    async fn cr176_top_up_pure_refusals_run_no_statement() {
+        type Edit = fn(&mut Intent);
+        let cases: [(&str, Edit); 4] = [
+            ("no peti", |i| i.peti = None),
+            ("zero peti", |i| i.peti = Some(0)),
+            ("mode", |i| i.total_mode = Some("half".into())),
+            ("unsure", |i| i.unsure_fields = vec!["peti".into()]),
+        ];
+        for (name, edit) in cases {
+            let (deal, db) = deal(1);
+            let mut intent = top_up("more", 10, Some("m-open"));
+            edit(&mut intent);
+            let err = apply(&deal, intent).await.unwrap_err();
+            assert_eq!(err.code, ErrorCode::Validation, "{name}");
+            assert!(db.log.lock().unwrap().is_empty(), "{name}: no statement");
+        }
+    }
+
+    /// AC12 (unit): a redelivered `10 more` whose claim is no longer IN_PROGRESS for this attempt
+    /// is `CLAIM_LEASE_LOST` after the claim lock alone: no second trade.
+    #[tokio::test]
+    async fn cr176_redelivered_more_writes_no_second_trade() {
+        let mut script = Script::new(1);
+        script.claim = false;
+        let (deal, db, outbox, _) = scripted(script);
+        let err = apply(&deal, top_up("more", 10, Some("m-open")))
+            .await
+            .unwrap_err();
+        assert_eq!(err.code, ErrorCode::ClaimLeaseLost);
+        assert_eq!(*db.log.lock().unwrap(), [CLAIM_LOCK_SQL]);
+        assert!(outbox.rows.lock().unwrap().is_empty());
+    }
+
+    /// AC10: a whole fix quoting a 1-peti `UNFIXED_MCX_LATER` trade, the party's one candidate,
+    /// sets its MCX and `OPEN_PRICED` with one `trade.fix` event and the 👍.
+    #[tokio::test]
+    async fn cr176_whole_fix_single_candidate_applies() {
+        let mut script = Script::new(1);
+        script.trade = opener(1);
+        script.candidates = json!([candidate(41, 1, -30_000, 1)]).to_string();
+        let (deal, db, _, ledger) = scripted(script);
+        apply(&deal, fix(Some(15_932_000), &[])).await.unwrap();
+        let log = db.log.lock().unwrap().clone();
+        assert_eq!(
+            &log[..6],
+            [
+                CLAIM_LOCK_SQL,
+                QUOTED_COUNT_SQL,
+                QUOTED_PARTY_SQL,
+                CANDIDATES_SQL,
+                VERSION_SQL,
+                TRADE_READ_SQL
+            ],
+            "{log:#?}"
+        );
+        assert!(CANDIDATES_SQL.contains("FOR UPDATE"));
+        assert_eq!(count(&log, |s| s == FIX_SQL), 1, "{log:#?}");
+        ends_applied(&log);
+        let events = ledger.events.lock().unwrap();
+        assert_eq!(events.len(), 1);
+        assert_eq!(events[0].action, "trade.fix");
+        assert_eq!(events[0].object_id, "41");
+    }
+
+    /// AC11: two open trades of the party at different premiums are `AMBIGUOUS` with both ids in
+    /// `fields` and no write; no candidate at all is `AMBIGUOUS` too.
+    #[tokio::test]
+    async fn cr176_differing_premiums_are_ambiguous() {
+        let lines = [(3, 17_700_800), (1, 17_650_000)];
+        for (cands, ids) in [
+            (
+                json!([candidate(41, 1, -110_000, 2), candidate(42, 2, -100_000, 2)]),
+                vec!["41", "42"],
+            ),
+            (json!([]), vec![]),
+        ] {
+            let mut script = Script::new(1);
+            script.candidates = cands.to_string();
+            let (deal, db, outbox, _) = scripted(script);
+            let err = apply(&deal, fix(None, &lines)).await.unwrap_err();
+            assert_eq!(err.code, ErrorCode::Ambiguous, "{cands}");
+            let got: Vec<&str> = err.fields.iter().map(|f| f.rule.as_ref()).collect();
+            assert_eq!(got, ids);
+            let log = db.log.lock().unwrap().clone();
+            assert_eq!(log.last(), Some(&CANDIDATES_SQL), "{log:#?}");
+            assert!(outbox.rows.lock().unwrap().is_empty());
+        }
+    }
+
+    /// A fix with no quoted trade and no party is `AMBIGUOUS`; a part fix is
+    /// `part_fix_unsupported`; neither writes.
+    #[tokio::test]
+    async fn cr176_fix_refusals_write_nothing() {
+        let mut script = Script::new(1);
+        script.quoted = 0;
+        let (deal, db, _, _) = scripted(script);
+        let err = apply(&deal, fix(Some(15_932_000), &[])).await.unwrap_err();
+        assert_eq!(err.code, ErrorCode::Ambiguous);
+        assert_eq!(*db.log.lock().unwrap(), [CLAIM_LOCK_SQL, QUOTED_COUNT_SQL]);
+
+        let mut script = Script::new(1);
+        script.trade = opener(2);
+        script.candidates = json!([candidate(41, 1, -30_000, 2)]).to_string();
+        let (deal, db, outbox, _) = scripted(script);
+        let err = apply(&deal, fix(None, &[(1, 15_932_000)]))
+            .await
+            .unwrap_err();
+        assert_eq!(err.code, ErrorCode::Validation);
+        assert_eq!(err.fields[0].path, "lines");
+        assert_eq!(err.fields[0].rule, "part_fix_unsupported");
+        let log = db.log.lock().unwrap().clone();
+        assert_eq!(count(&log, |s| s == FIX_SQL || s == COMMIT), 0, "{log:#?}");
+        assert!(outbox.rows.lock().unwrap().is_empty());
     }
 }
