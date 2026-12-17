@@ -12,42 +12,56 @@
 //! samples come from one of two sources:
 //!
 //! - `samples.rs`: sample sets defined by this unit, for the unit tests.
-//! - [`real_clock::RealClockDriver`] (CR-173): the PC stack on the real
-//!   clock, through the [`real_clock::CorePort`] seam. Save is one
+//! - [`real_clock::RealClockDriver`] (CR-173, CR-181): the PC stack on the
+//!   real clock, through the [`real_clock::CorePort`] seam. Save is one
 //!   `PATCH /v1/trades/{id}` on a throwaway trade with the UI's headers
 //!   and dashboard one `GET /v1/dashboard`, both timed client-side,
 //!   request sent to response read: the stack records no M35 save
-//!   t2 -> t6 points, so this is the fallback. Re-allot is
-//!   `Unsupported(Reallot)` until the stack records the G7 points
-//!   (`evidence/CR-173/defects.md`). Its self-tests
-//!   (`real_clock_tests.rs`) use a fake core and timer and need no stack.
-//!   It never touches `/v1/test/clock`.
+//!   t2 -> t6 points, so this is the fallback (`evidence/CR-173/defects.md`).
+//!   Re-allot saves one more throwaway trade per sample, then the real port
+//!   ([`real_clock::StackCore`]) inserts that save's `reallot` outbox row
+//!   itself, because no product code enqueues one (CR-179 defect b), and
+//!   reads the G7 points core wrote to `metric_latency`. A row is matched
+//!   as the multiset difference of the `path = 'reallot'` rows before the
+//!   insert and after the wait (the table has no trade key, so samples run
+//!   one at a time); [`real_clock::sample_from_rows`] keeps exactly one new
+//!   `ok` row with six non-null, non-negative points unchanged and fails
+//!   the sample otherwise. Two guards stop the run as `Unsupported`: no
+//!   row for the first sample (on `compose.test.yml` core runs on the
+//!   `FakeClock`, and an outbox row inserted from outside wakes no worker),
+//!   and a `t_commit` not after the previous valid sample's (core's clock
+//!   does not move with real time). The DB is `replay::addrs::db_addr()`
+//!   (`TOOLAAH_REPLAY_DB_ADDR`, e.g. the scratch Postgres container) as
+//!   `toolaah_app`, password from `tests/.secrets/pg_app_password`. Its
+//!   self-tests (`real_clock_tests.rs`) use a fake core and timer and need
+//!   no stack or DB. It never touches `/v1/test/clock`.
 //!
 //! The live test `live::u3_02c_real_clock` is `#[ignore]`d. It takes the
 //! stack lock, waits for core health, makes `SAMPLE_N` attempts per flow
 //! (save, dashboard, then re-allot; no retry, no top-up), prints attempts,
-//! valid n, incompletes with reasons, p50/p95/p99/max, the re-allot hop
-//! p95s and the report reasons, and writes `summary_json()` to the file
-//! named by `U302C_SUMMARY_OUT`, also when the run fails. The commit comes
-//! from `U302C_COMMIT`, the comma-separated image digests from
-//! `U302C_IMAGE_DIGESTS`, and the counterparty's legal entity from
-//! `U302C_LEGAL_ENTITY_ID` (the stack seeds none). It fails on
-//! `Unsupported` or a failed gate and never writes into `evidence/U3.02c/`.
-//! Live run, from the repo root:
+//! valid n, incompletes with reasons, p50/p95/p99/max, how re-allot was
+//! triggered, the re-allot hop p95s and the report reasons, and writes
+//! `summary_json()` to the file named by `U302C_SUMMARY_OUT`, also when
+//! the run fails. The commit comes from `U302C_COMMIT`, the
+//! comma-separated image digests from `U302C_IMAGE_DIGESTS`, and the
+//! counterparty's legal entity from `U302C_LEGAL_ENTITY_ID` (the stack
+//! seeds none). It fails on `Unsupported` or a failed gate and never
+//! writes into `evidence/U3.02c/`. Live run, from the repo root:
 //!
 //! ```text
 //! bash tests/stack-secrets.sh
 //! bash deploy/images/test/build.sh
 //! docker compose -f compose.test.yml --profile full up -d --wait
-//! U302C_COMMIT=<sha> U302C_IMAGE_DIGESTS=<a,b,..> U302C_SUMMARY_OUT=<file> \
+//! TOOLAAH_REPLAY_DB_ADDR=<pg ip:port> \
+//!   U302C_COMMIT=<sha> U302C_IMAGE_DIGESTS=<a,b,..> U302C_SUMMARY_OUT=<file> \
 //!   U302C_LEGAL_ENTITY_ID=<id> \
 //!   cargo test -p toolaah-e2e latency_ui::ui::live -- --ignored --nocapture
 //! docker compose -f compose.test.yml --profile full down -v
 //! ```
 //!
-//! `evidence/CR-173/run.sh` does this on a scratch compose project. The
+//! `evidence/CR-181/run.sh` does this on a scratch compose project. The
 //! U3.02c evidence (`evidence/U3.02c/{linux.log,windows.log,summary.json}`)
-//! comes only from a passing real run on both OSes.
+//! comes only from a passing real run on both OSes; no run here writes it.
 //!
 //! Rules (the tests in `tests.rs` pin each one):
 //! - Percentiles use nearest rank: rank = ceil(permille * n / 1000), min 1,
@@ -567,6 +581,7 @@ mod live;
 pub mod real_clock;
 #[cfg(test)]
 mod real_clock_tests;
+pub mod reallot_db;
 #[cfg(test)]
 mod samples;
 #[cfg(test)]
