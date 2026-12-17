@@ -125,6 +125,20 @@ fn wa_parser_routes_buy_and_outright_trades_in_bullion() {
 }
 
 #[test]
+fn wa_parser_cr178_trailing_hint_and_price_clause() {
+    for text in [
+        "2 peti -1100 Chintamani next week",
+        "7 peti price 169536 Chintamani",
+    ] {
+        let got = parsed(text, BULLION_JID);
+        assert_eq!(got, booking::parse(text, &ctx(BULLION_JID)), "{text:?}");
+        let intent = got.unwrap_or_default();
+        assert_eq!(intent.kind.as_deref(), Some("trade"), "{text:?}");
+        assert_eq!(intent.party_raw.as_deref(), Some("Chintamani"), "{text:?}");
+    }
+}
+
+#[test]
 fn wa_parser_number_kind_before_booking() {
     assert_eq!(
         parsed("PURCHASE JJPL 1 PETI 150169", BULLION_JID),

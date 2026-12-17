@@ -8,6 +8,11 @@
 //! booking with no party or price is still a trade (FR-7). Anything else, limit orders included,
 //! is `ParseErr::Unknown` (FR-61).
 //!
+//! CR-178, booking only: a bare `price [is] <n>` outside those clauses is the MCX price (a second
+//! MCX price is `Unknown`; a bare `price` with no amount stays a party word), and a trailing
+//! delivery phrase (`next week`), when it is the last unused words, is the `delivery_hint` as
+//! typed (with a `<day> delivery` hint too it is `Unknown`).
+//!
 //! It never sets `party_match`, `commodity`, `qty`, `unit`, `price_type`, `total_mode`,
 //! `is_limit_order` or `unsure_fields`, and never returns `Ambiguous` or `WrongGroup`. The one
 //! `impl WaParse` and the order unit parsers are tried in belong to the wave integrator.
@@ -77,6 +82,15 @@ fn booking(toks: &[Tok], at: usize) -> Result<Intent, ParseErr> {
     if let Some(g) = find(toks, words::WITH_GST_PRICE) {
         i.gst_incl_price = Some(clause(toks, &mut used, g, words::WITH_GST_PRICE.len())?);
     }
+    for p in 0..toks.len() {
+        if !bare_price(toks, &used, p) {
+            continue;
+        }
+        if i.mcx.is_some() {
+            return Err(ParseErr::Unknown);
+        }
+        i.mcx = Some(clause(toks, &mut used, p, words::PRICE.len())?);
+    }
     for phrase in words::BUY {
         if let Some(b) = find(toks, phrase) {
             i.side = Some(Side::Buy);
@@ -94,6 +108,14 @@ fn booking(toks: &[Tok], at: usize) -> Result<Intent, ParseErr> {
     if let Some(h) = hint {
         i.delivery_hint = toks.get(h).map(|t| t.raw.to_owned());
         mark(&mut used, h, 2);
+    }
+    if let Some((t, n)) = trailing_hint(toks, &used) {
+        if i.delivery_hint.is_some() {
+            return Err(ParseErr::Unknown);
+        }
+        let hint: Vec<&str> = toks.iter().skip(t).take(n).map(|t| t.raw).collect();
+        i.delivery_hint = Some(hint.join(" "));
+        mark(&mut used, t, n);
     }
     let mut rest = Vec::new();
     for (k, (t, _)) in toks
@@ -193,6 +215,37 @@ fn clause(toks: &[Tok], used: &mut [bool], at: usize, len: usize) -> Result<Mone
     rupees(amount.raw)
 }
 
+/// An unused bare `price [is] <amount>` at `at`, its amount unused too.
+fn bare_price(toks: &[Tok], used: &[bool], at: usize) -> bool {
+    let unused = |k: usize| used.get(k) == Some(&false);
+    let mut end = at + words::PRICE.len();
+    let phrase = toks.get(at..end).unwrap_or_default();
+    if !unused(at) || !same(phrase, words::PRICE) {
+        return false;
+    }
+    if toks
+        .get(end)
+        .is_some_and(|t| words::IS.contains(&t.low.as_str()))
+    {
+        end += 1;
+    }
+    unused(end) && toks.get(end).is_some_and(|t| amount_like(t.raw))
+}
+
+/// Start and length of a [`words::TRAILING_HINTS`] phrase that is the last unused words.
+fn trailing_hint(toks: &[Tok], used: &[bool]) -> Option<(usize, usize)> {
+    let unused: Vec<usize> = (0..toks.len())
+        .filter(|&k| used.get(k) == Some(&false))
+        .collect();
+    words::TRAILING_HINTS.iter().find_map(|phrase| {
+        let tail = unused.get(unused.len().checked_sub(phrase.len())?..)?;
+        let start = *tail.first()?;
+        let words = toks.get(start..start + phrase.len())?;
+        let joined = tail.windows(2).all(|w| matches!(w, [a, b] if *b == a + 1));
+        (joined && same(words, phrase)).then_some((start, phrase.len()))
+    })
+}
+
 /// The party name: the words joined by one space, joining words trimmed from both ends.
 fn party(toks: &[&Tok]) -> Option<String> {
     let is_name = |t: &&Tok| !words::JOINERS.contains(&t.low.as_str());
@@ -206,6 +259,13 @@ fn party(toks: &[&Tok]) -> Option<String> {
 fn find(toks: &[Tok], phrase: &[&str]) -> Option<usize> {
     toks.windows(phrase.len().max(1))
         .position(|w| w.iter().map(|t| t.low.as_str()).eq(phrase.iter().copied()))
+}
+
+/// The lower-cased words are exactly `phrase`.
+fn same(toks: &[Tok], phrase: &[&str]) -> bool {
+    toks.iter()
+        .map(|t| t.low.as_str())
+        .eq(phrase.iter().copied())
 }
 
 /// Sets `n` flags from `at`.
