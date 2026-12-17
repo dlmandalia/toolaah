@@ -1,0 +1,321 @@
+$ flock /home/dipen/.toolaah-factory/live-u322.lock bash evidence/CR-177/run.sh /home/dipen/toolaah-wt/417-cr-177-d-657
+run: WA file path live (CR-177): media webhooks through the stub, bridge download and PUT, core file path
+date: 2026-12-17T15:52:52Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+checkout: 45132e52 (factory/417-cr-177-d-657), base origin/main ecdf0215
+docker: 29.1.3
+
+## secrets (names only)
+$ bash tests/stack-secrets.sh
+kept tests/.secrets/pg_app_password
+kept tests/.secrets/pg_mon_password
+kept tests/.secrets/pg_repl_password
+kept tests/.secrets/pg_super_password
+
+## build the test images from this checkout
+$ bash deploy/images/test/build.sh
+== build toolaah-core:test
+== build toolaah-wa-bridge:test
+== build toolaah-ai-adapter:test
+== build toolaah-gowa-stub:test
+build exit: 0
+
+## temporary compose.test.yml edit (reverted by the trap)
+$ sed: name: toolaah-test -> toolaah-cr177; drop the toolaah-postgres ports: and 127.0.0.1:55432 lines
+diff --git a/compose.test.yml b/compose.test.yml
+index bacb46f4..64d0ceae 100644
+--- a/compose.test.yml
++++ b/compose.test.yml
+@@ -20,7 +20,7 @@
+ #   TOOLAAH_TEST_DB_STANDBY_NAME=vps
+ # Password is read from tests/.secrets/pg_app_password (not in the URL / this file).
+ 
+-name: toolaah-test
++name: toolaah-cr177
+ 
+ secrets:
+   pg_app_password:
+@@ -162,8 +162,6 @@ services:
+     image: postgres:16
+     profiles: ["db", "full"]
+     hostname: toolaah-postgres
+-    ports:
+-      - "127.0.0.1:55432:5432"
+     volumes:
+       - pgdata_t:/var/lib/postgresql/data
+     secrets:
+
+## up --wait
+$ docker compose -p toolaah-cr177 -f compose.test.yml --profile full up -d --wait
+ Network toolaah-cr177_default  Creating
+ Network toolaah-cr177_default  Created
+ Volume toolaah-cr177_pgdata_t_standby  Creating
+ Volume toolaah-cr177_pgdata_t_standby  Created
+ Volume toolaah-cr177_bridge_token_t  Creating
+ Volume toolaah-cr177_bridge_token_t  Created
+ Volume toolaah-cr177_pgdata_t  Creating
+ Volume toolaah-cr177_pgdata_t  Created
+ Volume toolaah-cr177_waqueue_t  Creating
+ Volume toolaah-cr177_waqueue_t  Created
+ Container toolaah-cr177-toolaah-ai-adapter-1  Creating
+ Container toolaah-cr177-toolaah-postgres-1  Creating
+ Container toolaah-cr177-toolaah-gowa-stub-1  Creating
+ Container toolaah-cr177-toolaah-bridge-token-1  Creating
+time="2026-12-17T21:30:43+05:30" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+time="2026-12-17T21:30:43+05:30" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+time="2026-12-17T21:30:43+05:30" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+time="2026-12-17T21:30:43+05:30" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+ Container toolaah-cr177-toolaah-gowa-stub-1  Created
+ Container toolaah-cr177-toolaah-ai-adapter-1  Created
+ Container toolaah-cr177-toolaah-postgres-1  Created
+ Container toolaah-cr177-toolaah-postgres-standby-1  Creating
+time="2026-12-17T21:30:43+05:30" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+ Container toolaah-cr177-toolaah-db-seed-1  Creating
+time="2026-12-17T21:30:43+05:30" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+ Container toolaah-cr177-toolaah-bridge-token-1  Created
+ Container toolaah-cr177-toolaah-postgres-standby-1  Created
+ Container toolaah-cr177-toolaah-db-seed-1  Created
+ Container toolaah-cr177-toolaah-core-1  Creating
+time="2026-12-17T21:30:43+05:30" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+time="2026-12-17T21:30:43+05:30" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+ Container toolaah-cr177-toolaah-core-1  Created
+ Container toolaah-cr177-toolaah-wa-bridge-1  Creating
+ Container toolaah-cr177-toolaah-wa-bridge-1  Created
+ Container toolaah-cr177-toolaah-ai-adapter-1  Starting
+ Container toolaah-cr177-toolaah-gowa-stub-1  Starting
+ Container toolaah-cr177-toolaah-bridge-token-1  Starting
+ Container toolaah-cr177-toolaah-postgres-1  Starting
+ Container toolaah-cr177-toolaah-bridge-token-1  Started
+ Container toolaah-cr177-toolaah-gowa-stub-1  Started
+ Container toolaah-cr177-toolaah-postgres-1  Started
+ Container toolaah-cr177-toolaah-postgres-1  Waiting
+ Container toolaah-cr177-toolaah-postgres-1  Waiting
+ Container toolaah-cr177-toolaah-ai-adapter-1  Started
+ Container toolaah-cr177-toolaah-postgres-1  Healthy
+ Container toolaah-cr177-toolaah-postgres-1  Healthy
+ Container toolaah-cr177-toolaah-postgres-standby-1  Starting
+ Container toolaah-cr177-toolaah-db-seed-1  Starting
+ Container toolaah-cr177-toolaah-postgres-standby-1  Started
+ Container toolaah-cr177-toolaah-db-seed-1  Started
+ Container toolaah-cr177-toolaah-db-seed-1  Waiting
+ Container toolaah-cr177-toolaah-bridge-token-1  Waiting
+ Container toolaah-cr177-toolaah-postgres-1  Waiting
+ Container toolaah-cr177-toolaah-postgres-standby-1  Waiting
+ Container toolaah-cr177-toolaah-bridge-token-1  Exited
+ Container toolaah-cr177-toolaah-postgres-1  Healthy
+ Container toolaah-cr177-toolaah-db-seed-1  Exited
+ Container toolaah-cr177-toolaah-postgres-standby-1  Healthy
+ Container toolaah-cr177-toolaah-core-1  Starting
+ Container toolaah-cr177-toolaah-core-1  Started
+ Container toolaah-cr177-toolaah-bridge-token-1  Waiting
+ Container toolaah-cr177-toolaah-core-1  Waiting
+ Container toolaah-cr177-toolaah-bridge-token-1  Exited
+ Container toolaah-cr177-toolaah-core-1  Healthy
+ Container toolaah-cr177-toolaah-wa-bridge-1  Starting
+ Container toolaah-cr177-toolaah-wa-bridge-1  Started
+ Container toolaah-cr177-toolaah-postgres-standby-1  Waiting
+ Container toolaah-cr177-toolaah-ai-adapter-1  Waiting
+ Container toolaah-cr177-toolaah-core-1  Waiting
+ Container toolaah-cr177-toolaah-db-seed-1  Waiting
+ Container toolaah-cr177-toolaah-gowa-stub-1  Waiting
+ Container toolaah-cr177-toolaah-bridge-token-1  Waiting
+ Container toolaah-cr177-toolaah-wa-bridge-1  Waiting
+ Container toolaah-cr177-toolaah-postgres-1  Waiting
+ Container toolaah-cr177-toolaah-postgres-1  Healthy
+ Container toolaah-cr177-toolaah-gowa-stub-1  Healthy
+ Container toolaah-cr177-toolaah-bridge-token-1  Exited
+ Container toolaah-cr177-toolaah-db-seed-1  Exited
+ Container toolaah-cr177-toolaah-postgres-standby-1  Healthy
+ Container toolaah-cr177-toolaah-ai-adapter-1  Healthy
+ Container toolaah-cr177-toolaah-core-1  Healthy
+ Container toolaah-cr177-toolaah-wa-bridge-1  Healthy
+up --wait exit: 0
+SERVICE                    STATUS                      PORTS
+toolaah-ai-adapter         Up 28 seconds (healthy)     127.0.0.1:18081->8080/tcp
+toolaah-bridge-token       Exited (0) 28 seconds ago   
+toolaah-core               Up 11 seconds (healthy)     127.0.0.1:18080->8080/tcp
+toolaah-db-seed            Exited (0) 14 seconds ago   
+toolaah-gowa-stub          Up 28 seconds (healthy)     127.0.0.1:18083->8080/tcp
+toolaah-postgres           Up 28 seconds (healthy)     5432/tcp
+toolaah-postgres-standby   Up 22 seconds (healthy)     5432/tcp
+toolaah-wa-bridge          Up 6 seconds (healthy)      127.0.0.1:18082->8080/tcp
+$ ss -ltn | grep -c ':55432 ' (expect 0: 55432 is not published)
+0
+scratch toolaah-postgres container address: 172.26.0.3:5432
+
+## core-bin media route and wired-flow tests on the scratch Postgres (require mode)
+(TOOLAAH_REQUIRE_PG=1 TOOLAAH_TEST_DB_URL=postgres://*** for the next command)
+$ cargo test --locked -p toolaah-core-bin --test wire_wa_media --test wire_wa_flow
+running 18 tests
+test cr166_reply_before_its_question_ack_still_settles ... ok
+test cr165_wa_cut_then_chat_reply_writes_nothing ... ok
+test cr165_wa_cut_then_answer_settles_and_posts_to_delivery ... ok
+test cr166_reply_settles_only_the_ask_whose_question_it_quotes ... ok
+test cr175_wired_ai_fallback_applies_the_answer ... ok
+test cr175_wired_without_ai_url_is_chat ... ok
+test cr176_ambiguous_fix_asks ... ok
+test cr176_bare_number_asks_only_with_asks ... ok
+test cr176_clear_fix_applies ... ok
+test cr176_more_writes_one_new_trade_once ... ok
+test cr176_total_adds_only_the_balance_or_says_already ... ok
+test cr176_total_without_quote_asks ... ok
+test wire_wa_flow_booking_stores_peti_count ... ok
+test wire_wa_flow_booking_writes_trade_react_event_and_done ... ok
+test wire_wa_flow_duplicate_writes_nothing ... ok
+test wire_wa_flow_forced_failure_commits_nothing ... ok
+test wire_wa_flow_outbox_reminder_and_ack ... ok
+test wire_wa_flow_unknown_party_fix_and_cancel_write_nothing ... ok
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 39.33s
+running 6 tests
+test cr177_settings_file_codec ... ok
+test cr177_media_route_checks_without_a_db ... ok
+test cr177_media_route_checks_as_mounted ... ok
+test cr177_stub_fixtures_read_by_m28 ... ok
+test cr177_media_route_stores_a_complete_asset ... ok
+test cr177_wired_flow_has_the_file_path ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.30s
+SKIP db lines: 0
+wire tests exit: 0
+
+## the stub serves the media fixtures (CR-177 req. 15)
+$ curl -s -o /dev/null -w '%{http_code} %{content_type}' http://127.0.0.1:18083/statics/media/packing_list.pdf
+200 application/pdf
+$ curl -s -o /dev/null -w '%{http_code} %{content_type}' http://127.0.0.1:18083/statics/media/allotment.xlsx
+200 application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+$ curl -s -o /dev/null -w '%{http_code} %{content_type}' http://127.0.0.1:18083/statics/media/photo.jpeg
+200 image/jpeg
+$ curl -s -o /dev/null -w '%{http_code} %{content_type}' http://127.0.0.1:18083/statics/media/..%2fREADME.md
+404 application/json
+
+## each shipped media webhook fixture once, and the reply it gets
+inbound_document_pdf: bridge_status 200
+inbound_image: bridge_status 200
+inbound_image_caption: bridge_status 200
+inbound_document_xlsx: bridge_status 200
+inbound_document_url_only: bridge_status 200
+inbound_document_pdf: reply "File read: packing list, 3 bars. Checks passed."
+inbound_image: reply "Some details are missing or wrong. Please check and send again."
+inbound_image_caption: reply "Some details are missing or wrong. Please check and send again."
+inbound_document_xlsx: reply "Some details are missing or wrong. Please check and send again.\nbar CR177-0001: not in stock\nbar CR177-0001: unknown party Ramesh Jewellers\nbar CR177-0002: not in stock\nbar CR177-0002: unknown party Ramesh Jewellers"
+inbound_document_url_only: reply "Some details are missing or wrong. Please check and send again."
+
+## live run: 220 PDF file messages through the stub
+posted 220 webhooks, bridge_status counts {200: 220}, nonce C7B1BF23
+file messages n=220 replied=220 missing=0
+latency t0 -> reply received_at (ms): p50=106 p95=137 max=144 min=59
+replies equal to 'File read: packing list, 3 bars. Checks passed.': 220 of 220
+other reply texts: []
+p95 <= 15000 ms: yes
+live run exit: 0
+
+## database after the run
+$ psql -c "select state, mime, size, chunks, encode(sha256, 'hex') sha256 from asset order by mime"
+  state   |                               mime                                | size | chunks |                              sha256                              
+----------+-------------------------------------------------------------------+------+--------+------------------------------------------------------------------
+ COMPLETE | application/pdf                                                   |  761 |      1 | 67c2572992843242c633b29e0cf981c5e36fc57e748da9b4173ae125db73fa3e
+ COMPLETE | application/vnd.openxmlformats-officedocument.spreadsheetml.sheet | 2909 |      1 | cd8555d7c459349fab114738529651e91da36cdd76f4af776e7c2617fec01d84
+ COMPLETE | image/jpeg                                                        |  631 |      1 | 95cbc7d5c17c72720395d2f1c12ab6188d96f1299ca7c0a62341feb2a600cffb
+(3 rows)
+
+$ psql -c "select state, http_status, count(*) from msg_claim where key like 'CR177%' group by 1, 2 order by 1, 2"
+ state | http_status | count 
+-------+-------------+-------
+ DONE  |         200 |   220
+(1 row)
+
+$ psql -c "select kind, state, count(*) from outbox group by 1, 2 order by 1, 2"
+   kind   | state | count 
+----------+-------+-------
+ wa_reply | DONE  |   225
+(1 row)
+
+$ psql -c "select payload->>'text' text, count(*) from outbox where kind = 'wa_reply' group by 1 order by 2 desc"
+                              text                               | count 
+-----------------------------------------------------------------+-------
+ File read: packing list, 3 bars. Checks passed.                 |   221
+ Some details are missing or wrong. Please check and send again. |     3
+ Some details are missing or wrong. Please check and send again.+|     1
+ bar CR177-0001: not in stock                                   +| 
+ bar CR177-0001: unknown party Ramesh Jewellers                 +| 
+ bar CR177-0002: not in stock                                   +| 
+ bar CR177-0002: unknown party Ramesh Jewellers                  | 
+(3 rows)
+
+$ psql -c "select (select count(*) from allocation) allocations, (select count(*) from event) events, (select count(*) from receipt) receipts, (select count(*) from doc_version) doc_versions"
+ allocations | events | receipts | doc_versions 
+-------------+--------+----------+--------------
+           0 |      0 |        0 |            0
+(1 row)
+
+
+## bridge media events and local media dir
+$ grep -c media_upload_failed (bridge log)
+0
+$ ls /var/lib/toolaah/waqueue/media (expect empty: uploaded files are deleted)
+0
+
+## U3.02a real-clock driver, file path (tests/e2e, read-only)
+$ grep -n 'Unsupported(other)' tests/e2e/latency/code_file/real_clock.rs
+185:            other => Err(DriveError::Unsupported(other)),
+
+result: PASS
+
+## container logs
+$ docker compose -p toolaah-cr177 -f compose.test.yml --profile full logs --no-color toolaah-core > /home/dipen/toolaah-wt/417-cr-177-d-657/evidence/CR-177/toolaah-core.log
+10 lines
+$ docker compose -p toolaah-cr177 -f compose.test.yml --profile full logs --no-color toolaah-wa-bridge > /home/dipen/toolaah-wt/417-cr-177-d-657/evidence/CR-177/toolaah-wa-bridge.log
+1 lines
+$ docker compose -p toolaah-cr177 -f compose.test.yml --profile full logs --no-color toolaah-ai-adapter > /home/dipen/toolaah-wt/417-cr-177-d-657/evidence/CR-177/toolaah-ai-adapter.log
+0 lines
+$ docker compose -p toolaah-cr177 -f compose.test.yml --profile full logs --no-color toolaah-gowa-stub > /home/dipen/toolaah-wt/417-cr-177-d-657/evidence/CR-177/toolaah-gowa-stub.log
+1 lines
+
+## down (trap)
+$ docker compose -p toolaah-cr177 -f compose.test.yml --profile full down -v
+ Container toolaah-cr177-toolaah-gowa-stub-1  Stopping
+ Container toolaah-cr177-toolaah-ai-adapter-1  Stopping
+ Container toolaah-cr177-toolaah-wa-bridge-1  Stopping
+ Container toolaah-cr177-toolaah-ai-adapter-1  Stopped
+ Container toolaah-cr177-toolaah-ai-adapter-1  Removing
+ Container toolaah-cr177-toolaah-ai-adapter-1  Removed
+ Container toolaah-cr177-toolaah-gowa-stub-1  Stopped
+ Container toolaah-cr177-toolaah-gowa-stub-1  Removing
+ Container toolaah-cr177-toolaah-gowa-stub-1  Removed
+ Container toolaah-cr177-toolaah-wa-bridge-1  Stopped
+ Container toolaah-cr177-toolaah-wa-bridge-1  Removing
+ Container toolaah-cr177-toolaah-wa-bridge-1  Removed
+ Container toolaah-cr177-toolaah-core-1  Stopping
+ Container toolaah-cr177-toolaah-core-1  Stopped
+ Container toolaah-cr177-toolaah-core-1  Removing
+ Container toolaah-cr177-toolaah-core-1  Removed
+ Container toolaah-cr177-toolaah-postgres-standby-1  Stopping
+ Container toolaah-cr177-toolaah-bridge-token-1  Stopping
+ Container toolaah-cr177-toolaah-db-seed-1  Stopping
+ Container toolaah-cr177-toolaah-bridge-token-1  Stopped
+ Container toolaah-cr177-toolaah-bridge-token-1  Removing
+ Container toolaah-cr177-toolaah-db-seed-1  Stopped
+ Container toolaah-cr177-toolaah-db-seed-1  Removing
+ Container toolaah-cr177-toolaah-db-seed-1  Removed
+ Container toolaah-cr177-toolaah-bridge-token-1  Removed
+ Container toolaah-cr177-toolaah-postgres-standby-1  Stopped
+ Container toolaah-cr177-toolaah-postgres-standby-1  Removing
+ Container toolaah-cr177-toolaah-postgres-standby-1  Removed
+ Container toolaah-cr177-toolaah-postgres-1  Stopping
+ Container toolaah-cr177-toolaah-postgres-1  Stopped
+ Container toolaah-cr177-toolaah-postgres-1  Removing
+ Container toolaah-cr177-toolaah-postgres-1  Removed
+ Volume toolaah-cr177_waqueue_t  Removing
+ Volume toolaah-cr177_pgdata_t  Removing
+ Volume toolaah-cr177_bridge_token_t  Removing
+ Volume toolaah-cr177_pgdata_t_standby  Removing
+ Network toolaah-cr177_default  Removing
+ Volume toolaah-cr177_waqueue_t  Removed
+ Volume toolaah-cr177_pgdata_t_standby  Removed
+ Volume toolaah-cr177_pgdata_t  Removed
+ Volume toolaah-cr177_bridge_token_t  Removed
+ Network toolaah-cr177_default  Removed
+down exit: 0
+$ git checkout -- compose.test.yml
+$ git status --porcelain -- compose.test.yml (expect empty)
+$ docker compose -p toolaah-cr177 ps -a (expect no containers)
+NAME      IMAGE     COMMAND   SERVICE   CREATED   STATUS    PORTS
