@@ -34,7 +34,7 @@ pub(super) struct AiSetup {
 }
 
 impl AiSetup {
-    fn deal(kind: &'static str) -> AiSetup {
+    pub(super) fn deal(kind: &'static str) -> AiSetup {
         AiSetup {
             request: Ok(true),
             extract: Extract::Json,

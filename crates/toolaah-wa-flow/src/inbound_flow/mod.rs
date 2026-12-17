@@ -7,9 +7,10 @@
 //!   A second `inbound` for a message whose task is still running starts no second task.
 //! - Each task is cancelled at t0 + 57.85 s (04-lld/00-claim-state §1): the work is dropped with no
 //!   write, and the sweeper (M03) recovers the claim after the lease.
-//! - Eyes (FR-61): `eyes` is true only when the code parser reads the text as kind `trade`, `fix` or
-//!   `cancel`. Empty text, any other kind (`qty_cut` included), answers and every `ParseErr` give
-//!   no eyes.
+//! - Eyes (FR-61): `eyes` is true when the code parser reads the text as kind `trade`, `fix` or
+//!   `cancel`, and (CR-176, with `with_asks`) for a top-up and a bare number: FR-61 lists only the
+//!   deal kinds, but the golden `expect` asks for 👀 on those two paths too. Empty text, any other
+//!   kind (`qty_cut` included), answers and every other `ParseErr` give no eyes.
 //! - Thumbs-up (FR-110): the 👍 only travels inside `ApplyDeal::apply`, which commits it with the
 //!   trade write and claim DONE. The only reaction this module enqueues itself is the AI path's 👀.
 //! - A non-deal closes the claim with 200 and no reply. A failed apply sends the code's group note
@@ -50,7 +51,24 @@
 //!   `report(AI_EXHAUSTED)`; an answer with no `json` is `report(VALIDATION)`; a codec `intent` `Err`
 //!   is `report(code)`. None of them writes a trade.
 //!
-//! Not implemented yet: M20 asks and the 45 s holding reply.
+//! CR-176: [`InboundFlow::with_asks`] adds the real M20 `Asks` and an [`AskLookup`]; without it a
+//! top-up and a bare number stay chat (no eyes) and an `AMBIGUOUS` apply closes 200 with no reply.
+//!
+//! - Top-up: parsed kind `top_up` (`N more`, `Total N`), reply or not, is a deal with eyes. It goes
+//!   through `ApplyDeal::apply` like a deal; it comes before the answer path.
+//! - Bare number: `ParseErr::Ambiguous` on a message that is not a reply (FR-108). Nothing is
+//!   applied; the ask step opens one `ambiguous` ask and asks e.g. `Q-001 MCX or net?`. An
+//!   `Ambiguous` reply keeps the answer path (settle_prem premiums are bare numbers).
+//! - Ask step: also run when `apply` returns `AMBIGUOUS` for a `top_up` or `fix`. [`AskLookup`]
+//!   finds an ask whose `claim_key` is the message id (a redelivery after a crash between `open`
+//!   and the close) and reuses it; else `Asks::open` runs once (own txn) with kind `Ambiguous`,
+//!   `claim_key` the message id and a JSON payload naming the reason (and the readings or the
+//!   candidate trade ids, cut to the 4 KB ask limit). Then `close(200)` commits the question reply
+//!   (it starts with the `q_no`, never echoes member text) and the claim DONE in one txn. A lookup
+//!   or `open` `Err` is `report(code)`, `CLAIM_LEASE_LOST` dropped. `QtyCutRouter` keeps `NoAsks`.
+//!
+//! Not implemented yet: the ask answer path (a reply to an M20 ask writes nothing: with
+//! `with_qty_cut` it is chat, never the AI) and the 45 s holding reply.
 // `Error` is >= 256 bytes by contract (04-lld/00-error-codes §1).
 #![allow(clippy::result_large_err)]
 
@@ -61,7 +79,7 @@ use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::Duration;
 
 use toolaah_ports::{
-    AiAdapter, AskOpen, AskRef, Asks, Claim, Clock, Db, Error, ErrorCode, ExtractRequest,
+    AiAdapter, AskKind, AskOpen, AskRef, Asks, Claim, Clock, Db, Error, ErrorCode, ExtractRequest,
     ExtractStatus, Idem, InboundAck, Intent, Mono, Notify, Outbox, OutboxKind, ParseCtx, ParseErr,
     SettleService, Source, StoredResult, WaFlow, WaInbound, WaParse, WriteCtx,
 };
@@ -77,6 +95,12 @@ pub const TASK_DEADLINE: Duration = Duration::from_millis(57_850);
 const DEAL_KINDS: [&str; 3] = ["trade", "fix", "cancel"];
 /// The parser's qty-cut kind (CR-165).
 const QTY_CUT_KIND: &str = "qty_cut";
+/// The parser's `N more` / `Total N` kind (CR-176).
+const TOP_UP_KIND: &str = "top_up";
+/// The parser's MCX fix kind; with `top_up`, an `AMBIGUOUS` apply of it opens an ask (CR-176).
+const FIX_KIND: &str = "fix";
+/// Largest ask payload in bytes (04-lld/01-budgets-core M20: payload <= 4 KB).
+const MAX_ASK_PAYLOAD: usize = 4096;
 /// Grams per kg.
 const G_PER_KG: i64 = 1_000;
 /// The cloud window ends at t0 + 5.85 s (03-hld-wa-path §1 #3).
@@ -191,6 +215,19 @@ pub trait WaIntentCodec: Send + Sync {
     fn intent(&self, json: &str) -> Result<Option<Intent>, Error>;
 }
 
+/// Seam for the M20 read the ask step needs (CR-176); core-bin reads Postgres, tests use a fake.
+pub trait AskLookup: Send + Sync {
+    /// The ask whose `claim_key` is `claim_key`; `None` when there is none. Read only.
+    fn ask_for_claim<'a>(&'a self, claim_key: &'a str) -> LookupFuture<'a, Option<AskRef>>;
+}
+
+/// The M20 seams `with_asks` sets.
+#[derive(Clone)]
+struct AskPorts {
+    asks: Arc<dyn Asks>,
+    lookup: Arc<dyn AskLookup>,
+}
+
 /// The AI seams `with_ai` sets.
 #[derive(Clone)]
 struct AiPorts {
@@ -216,6 +253,7 @@ struct Ports {
     apply: Arc<dyn ApplyDeal>,
     cut: Option<CutPorts>,
     ai: Option<AiPorts>,
+    ask: Option<AskPorts>,
 }
 
 /// The M20 side of the router: only `settle_prem` answers are routed, so every call is 3004.
@@ -291,6 +329,10 @@ enum Work {
     Answer(String, String),
     /// Unreadable text for the AI and the replied-to message id, if any (CR-175).
     Ai(String, Option<String>),
+    /// A parsed `top_up` (CR-176).
+    TopUp(Intent),
+    /// A bare number and its two readings (CR-176).
+    Bare(&'static str, &'static str),
 }
 
 /// M24 `WaFlow` implementation (03-hld-modules §2 M24).
@@ -321,6 +363,7 @@ impl InboundFlow {
                 apply,
                 cut: None,
                 ai: None,
+                ask: None,
             }),
             running: Arc::new(Mutex::new(HashSet::new())),
         }
@@ -342,6 +385,15 @@ impl InboundFlow {
     pub fn with_ai(mut self, ai: Arc<dyn AiAdapter>, codec: Arc<dyn WaIntentCodec>) -> InboundFlow {
         let mut ports = Ports::clone(&self.ports);
         ports.ai = Some(AiPorts { adapter: ai, codec });
+        self.ports = Arc::new(ports);
+        self
+    }
+
+    /// Turns on the top-up and bare-number paths and the ask step over M20 `asks` and `lookup`
+    /// (module doc).
+    pub fn with_asks(mut self, asks: Arc<dyn Asks>, lookup: Arc<dyn AskLookup>) -> InboundFlow {
+        let mut ports = Ports::clone(&self.ports);
+        ports.ask = Some(AskPorts { asks, lookup });
         self.ports = Arc::new(ports);
         self
     }
@@ -382,7 +434,7 @@ impl InboundFlow {
 
         let work = self.classify(&msg);
         let ack = InboundAck::Accepted {
-            eyes: matches!(work, Work::Deal(_)),
+            eyes: matches!(work, Work::Deal(_) | Work::TopUp(_) | Work::Bare(..)),
         };
         let Some(slot) = slot else {
             return Ok(ack);
@@ -412,7 +464,8 @@ impl InboundFlow {
         Ok(ack)
     }
 
-    /// A deal when the code parser reads a deal kind (FR-61); with `with_qty_cut`, a cut for kind
+    /// A deal when the code parser reads a deal kind (FR-61); with `with_asks`, a top-up for kind
+    /// `top_up` and a bare number for `Ambiguous` with no reply; with `with_qty_cut`, a cut for kind
     /// `qty_cut` and an answer for any other reply with text; with `with_ai`, the AI for eligible
     /// `ParseErr::Unknown` text; else chat.
     fn classify(&self, msg: &WaInbound) -> Work {
@@ -426,10 +479,16 @@ impl InboundFlow {
         ctx.edited = msg.edited;
         let parsed = self.ports.parse.parse(text, &ctx);
         let unknown = parsed == Err(ParseErr::Unknown);
+        let asks = self.ports.ask.is_some();
+        if let (Err(ParseErr::Ambiguous(a, b)), true, None) = (&parsed, asks, &msg.reply_to_msg_id)
+        {
+            return Work::Bare(a, b);
+        }
         let intent = parsed.ok();
         let kind = intent.as_ref().and_then(|i| i.kind.clone());
         match (intent, kind.as_deref(), &self.ports.cut) {
             (Some(intent), Some(k), _) if DEAL_KINDS.contains(&k) => return Work::Deal(intent),
+            (Some(intent), Some(TOP_UP_KIND), _) if asks => return Work::TopUp(intent),
             (Some(intent), Some(QTY_CUT_KIND), Some(_)) => {
                 return Work::Cut(intent, text.to_owned());
             }
@@ -464,7 +523,15 @@ impl WaFlow for InboundFlow {
 /// The task body; failures write nothing and leave the claim to the sweeper.
 async fn run(ports: &Ports, task: &Task) {
     let intent = match (&task.work, &ports.cut) {
-        (Work::Deal(intent), _) => intent.clone(),
+        (Work::Deal(intent) | Work::TopUp(intent), _) => intent.clone(),
+        (Work::Bare(a, b), _) => {
+            if let Some(asks) = &ports.ask {
+                ask(ports, asks, task, &Question::Bare(a, b)).await;
+            } else {
+                let _ = close(ports, task, 200, None).await;
+            }
+            return;
+        }
         (Work::Cut(intent, text), Some(cut)) => {
             return run_cut(ports, cut, task, intent, text).await;
         }
@@ -486,9 +553,11 @@ async fn run(ports: &Ports, task: &Task) {
     apply_deal(ports, task, intent).await;
 }
 
-/// A deal through `ApplyDeal::apply` with the 👍; `Ok` and a lost lease need nothing more, any
-/// other `Err` is `report(code)`.
+/// A deal through `ApplyDeal::apply` with the 👍; `Ok` and a lost lease need nothing more. An
+/// `AMBIGUOUS` `top_up` or `fix` goes to the ask step (close 200 with no reply without
+/// `with_asks`); any other `Err` is `report(code)`.
 async fn apply_deal(ports: &Ports, task: &Task, intent: Intent) {
+    let kind = intent.kind.clone();
     let mut ctx = WriteCtx::new(Source::Wa, task.sender.as_str());
     ctx.msg_id = Some(task.msg_id.clone());
     let react = Reaction::thumbs_up(&task.chat_jid, &task.msg_id);
@@ -499,10 +568,136 @@ async fn apply_deal(ports: &Ports, task: &Task, intent: Intent) {
     match applied {
         Ok(()) => {}
         Err(e) if e.code == ErrorCode::ClaimLeaseLost => {}
+        Err(e) if e.code == ErrorCode::Ambiguous => {
+            let question = match kind.as_deref() {
+                Some(TOP_UP_KIND) => Question::TopUp,
+                Some(FIX_KIND) => {
+                    let ids = e
+                        .fields
+                        .iter()
+                        .filter(|f| f.path.starts_with("candidates["))
+                        .map(|f| f.rule.to_string())
+                        .collect();
+                    Question::Fix(ids)
+                }
+                _ => {
+                    let _ = report(ports, task, e.code).await;
+                    return;
+                }
+            };
+            match &ports.ask {
+                Some(asks) => ask(ports, asks, task, &question).await,
+                None => {
+                    let _ = close(ports, task, 200, None).await;
+                }
+            }
+        }
         Err(e) => {
             let _ = report(ports, task, e.code).await;
         }
     }
+}
+
+/// What an ask asks (CR-176).
+enum Question {
+    /// A bare number and its two readings (FR-108).
+    Bare(&'static str, &'static str),
+    /// A top-up with no single quoted target.
+    TopUp,
+    /// A fix whose trade is unclear; the candidate trade ids, oldest first.
+    Fix(Vec<String>),
+}
+
+impl Question {
+    /// The `ask.payload` JSON: the reason and the readings or candidates, within 4 KB.
+    fn payload(&self) -> String {
+        let mut out = String::from("{\"reason\":");
+        match self {
+            Question::Bare(a, b) => {
+                push_json_str(&mut out, "bare_number");
+                out.push_str(",\"readings\":[");
+                push_json_str(&mut out, a);
+                out.push(',');
+                push_json_str(&mut out, b);
+                out.push(']');
+            }
+            Question::TopUp => push_json_str(&mut out, "top_up_target"),
+            Question::Fix(ids) => {
+                push_json_str(&mut out, "fix_target");
+                out.push_str(",\"candidates\":[");
+                let mut first = true;
+                for id in ids {
+                    let mut item = String::new();
+                    if !first {
+                        item.push(',');
+                    }
+                    push_json_str(&mut item, id);
+                    // Room for the closing `]}`.
+                    if out.len() + item.len() + 2 > MAX_ASK_PAYLOAD {
+                        break;
+                    }
+                    out.push_str(&item);
+                    first = false;
+                }
+                out.push(']');
+            }
+        }
+        out.push('}');
+        out
+    }
+
+    /// The group question: the `q_no`, then fixed text (never member text).
+    fn text(&self, q_no: &str) -> String {
+        match self {
+            Question::Bare(a, b) => format!("{q_no} {} or {}?", reading(a), reading(b)),
+            Question::TopUp => {
+                format!("{q_no} Which booking is this for? Please reply to that booking.")
+            }
+            Question::Fix(_) => {
+                format!("{q_no} Which booking is this MCX fix for? Please reply to that booking.")
+            }
+        }
+    }
+}
+
+/// A parser reading word as the group sees it: `mcx` is `MCX`.
+fn reading(word: &str) -> &str {
+    if word.eq_ignore_ascii_case("mcx") {
+        "MCX"
+    } else {
+        word
+    }
+}
+
+/// The ask step (module doc): reuse the message's ask or open one, then close 200 with the
+/// question.
+async fn ask(ports: &Ports, asks: &AskPorts, task: &Task, question: &Question) {
+    let found = match asks.lookup.ask_for_claim(&task.msg_id).await {
+        Ok(found) => found,
+        Err(e) if e.code == ErrorCode::ClaimLeaseLost => return,
+        Err(e) => {
+            let _ = report(ports, task, e.code).await;
+            return;
+        }
+    };
+    let opened = match found {
+        Some(opened) => opened,
+        None => {
+            let mut open = AskOpen::new(AskKind::Ambiguous, &task.chat_jid, question.payload());
+            open.claim_key = Some(task.msg_id.clone());
+            match asks.asks.open(open).await {
+                Ok(opened) => opened,
+                Err(e) if e.code == ErrorCode::ClaimLeaseLost => return,
+                Err(e) => {
+                    let _ = report(ports, task, e.code).await;
+                    return;
+                }
+            }
+        }
+    };
+    let text = question.text(&opened.q_no);
+    let reply = outbox_payload(&task.chat_jid, &task.msg_id, "text", &text);
+    let _ = close(ports, task, 200, Some(reply)).await;
 }
 
 /// The AI path (module doc): one `extract` with no txn held, then the deal (after a 👀) or chat.
