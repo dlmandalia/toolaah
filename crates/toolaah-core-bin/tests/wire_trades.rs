@@ -16,24 +16,32 @@
 //! field on the create and PATCH responses; `cr_152_get_trade_lists_live_bars` checks that
 //! `allotted_bars` lists the live bars in `bar.id` order and leaves out a REVERSED one. Both read
 //! `GET /v1/trades/{id}` through `PgTradeReader::get_view` and fail without that override.
+//!
+//! CR-179 (D-659): the `cr179_*` cases drive `app::StampTrades` over a `MockTradeService` and a
+//! recording `Metrics` on a `FakeClock`: `edit` writes one `ui_save` row with t2 <= t5 and
+//! t5 == t6 == t_commit and leaves (trade, version) -> t_commit in the book; other methods write
+//! nothing; a `Metrics` that answers `Err` or never answers leaves the edit's result as it is.
 
 mod common;
 
 use std::net::SocketAddr;
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
+use async_trait::async_trait;
 use axum::body::to_bytes;
 use axum::response::IntoResponse;
 use common::*;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::TcpStream;
 use toolaah_api::edge::Problem;
-use toolaah_core_bin::app::{PgConnector, Startup};
+use toolaah_clock::Clock;
+use toolaah_core_bin::app::{PgConnector, StampTrades, Startup};
 use toolaah_core_bin::state::{Deps, Mode, StateBuilder};
 use toolaah_core_bin::wire;
+use toolaah_metrics::metrics::StampBook;
 use toolaah_ports::*;
-use toolaah_types::{Money, Qty, value_at_rate};
+use toolaah_types::{CommodityId, Money, PartyId, Qty, TradeId, Version, value_at_rate};
 
 /// `Deps` over mocks.
 fn deps() -> Deps {
@@ -936,3 +944,203 @@ async fn open_stream(addr: SocketAddr, path: &str) -> (TcpStream, String) {
 
 /// The first SSE frame (04-lld/00-contracts-api §1).
 const RETRY: &str = "retry: 2000\n\n";
+
+// ------------------------------------------------------- CR-179 UI save row (ui_save)
+
+/// What a [`RecMetrics`] answers `latency` with.
+#[derive(Clone, Copy, PartialEq)]
+enum MetricsMode {
+    Ok,
+    Err,
+    Never,
+}
+
+/// `Metrics` that records each latency row, then answers per its mode.
+struct RecMetrics {
+    mode: MetricsMode,
+    rows: Mutex<Vec<LatencyRow>>,
+}
+
+#[async_trait]
+impl Metrics for RecMetrics {
+    async fn latency(&self, row: LatencyRow) -> Result<(), Error> {
+        self.rows.lock().unwrap().push(row);
+        match self.mode {
+            MetricsMode::Ok => Ok(()),
+            MetricsMode::Err => Err(Error::new(ErrorCode::QuorumLost, "metrics down")),
+            MetricsMode::Never => std::future::pending().await,
+        }
+    }
+
+    async fn rss(&self, _process: String, _rss_bytes: i64) -> Result<(), Error> {
+        Ok(())
+    }
+
+    async fn ai_cost(&self, _row: AiAttemptRow) -> Result<(), Error> {
+        Ok(())
+    }
+}
+
+/// Lets detached row tasks run; the rows `m` has after that.
+async fn drained(m: &RecMetrics) -> Vec<LatencyRow> {
+    for _ in 0..200 {
+        tokio::task::yield_now().await;
+    }
+    m.rows.lock().unwrap().clone()
+}
+
+fn saved_trade(id: i64, version: i32) -> Trade {
+    let body = TradeCreate::new(
+        Side::Sell,
+        PricingType::FixedMcx,
+        "local",
+        PartyId::new(1),
+        CommodityId::new(1),
+        UnitQty::new(Qty::from_e4(10_0000), "kg"),
+    );
+    Trade::new(
+        TradeId::new(id),
+        "T-1",
+        Version::new(version),
+        ReallotState::Pending,
+        body,
+    )
+}
+
+/// `StampTrades` over a mock whose `edit` takes 7 ms of `clock` and answers `edited`.
+// The port `Error` is >= 256 bytes by design (04-lld/00-error-codes §1); the mock closures return it.
+#[allow(clippy::result_large_err)]
+fn stamped(
+    clock: &Arc<toolaah_clock::FakeClock>,
+    edited: Result<Trade, Error>,
+    metrics: &Arc<RecMetrics>,
+    book: &Arc<StampBook>,
+) -> StampTrades {
+    let mut inner = MockTradeService::new();
+    let c = clock.clone();
+    inner.expect_edit().returning(move |_, _, _, _| {
+        c.advance(Duration::from_millis(7));
+        edited.clone()
+    });
+    inner
+        .expect_cancel()
+        .returning(|_, id, v| Ok(saved_trade(id.get(), v.get())));
+    StampTrades::new(
+        Arc::new(inner),
+        clock.clone(),
+        book.clone(),
+        Some(metrics.clone() as Arc<dyn Metrics>),
+    )
+}
+
+fn ctx() -> WriteCtx {
+    WriteCtx::new(Source::Ui, "ui")
+}
+
+/// CR-179: `edit` writes one `ui_save` row, t2 <= t5 and t5 == t6 == t_commit, and puts
+/// (trade, version) -> t_commit in the book; `cancel` passes through with no row.
+#[tokio::test]
+async fn cr179_edit_writes_one_ui_save_row() {
+    let clock = clock();
+    clock.advance(Duration::from_millis(5));
+    let metrics = Arc::new(RecMetrics {
+        mode: MetricsMode::Ok,
+        rows: Mutex::new(Vec::new()),
+    });
+    let book = Arc::new(StampBook::new());
+    let svc = stamped(&clock, Ok(saved_trade(41, 3)), &metrics, &book);
+    let got = svc
+        .edit(
+            &ctx(),
+            TradeId::new(41),
+            Version::new(2),
+            TradePatch::default(),
+        )
+        .await
+        .unwrap();
+    assert_eq!((got.id, got.version), (TradeId::new(41), Version::new(3)));
+    let rows = drained(&metrics).await;
+    assert_eq!(rows.len(), 1);
+    let row = &rows[0];
+    assert_eq!((row.path.as_str(), row.outcome.as_str()), ("ui_save", "ok"));
+    assert_eq!(
+        (row.t2, row.t5),
+        (Some(5_000), Some(12_000)),
+        "monotonic µs"
+    );
+    assert!(row.t2 <= row.t5);
+    assert_eq!(row.t6, row.t5);
+    assert_eq!(row.t_commit, row.t5);
+    assert_eq!(
+        (row.t0, row.t1, row.t3, row.t4, row.t7),
+        (None, None, None, None, None)
+    );
+    let now = clock.monotonic();
+    assert_eq!(
+        book.take_commit(TradeId::new(41), Version::new(3), now),
+        Some(now),
+        "the reallot worker finds the save's commit"
+    );
+
+    svc.cancel(&ctx(), TradeId::new(41), Version::new(3))
+        .await
+        .unwrap();
+    assert_eq!(drained(&metrics).await.len(), 1, "cancel writes no row");
+}
+
+/// CR-179: a failed `edit` writes an `error` row and leaves nothing in the book.
+#[tokio::test]
+async fn cr179_failed_edit_writes_an_error_row() {
+    let clock = clock();
+    let metrics = Arc::new(RecMetrics {
+        mode: MetricsMode::Ok,
+        rows: Mutex::new(Vec::new()),
+    });
+    let book = Arc::new(StampBook::new());
+    let stale = Error::new(ErrorCode::VersionStale, "stale");
+    let svc = stamped(&clock, Err(stale.clone()), &metrics, &book);
+    let got = svc
+        .edit(
+            &ctx(),
+            TradeId::new(42),
+            Version::new(1),
+            TradePatch::default(),
+        )
+        .await;
+    assert_eq!(got, Err(stale), "the error passes unchanged");
+    let rows = drained(&metrics).await;
+    assert_eq!(rows.len(), 1);
+    assert_eq!(
+        (rows[0].path.as_str(), rows[0].outcome.as_str()),
+        ("ui_save", "error")
+    );
+    assert!(book.is_empty());
+}
+
+/// CR-179 failure rule: a `Metrics` that answers `Err`, or never answers, leaves the edit's result
+/// as it is, within 1 s of test time.
+#[tokio::test]
+async fn cr179_metrics_err_or_stall_never_holds_the_edit() {
+    for mode in [MetricsMode::Err, MetricsMode::Never] {
+        let clock = clock();
+        let metrics = Arc::new(RecMetrics {
+            mode,
+            rows: Mutex::new(Vec::new()),
+        });
+        let book = Arc::new(StampBook::new());
+        let svc = stamped(&clock, Ok(saved_trade(43, 2)), &metrics, &book);
+        let ctx = ctx();
+        let edit = svc.edit(
+            &ctx,
+            TradeId::new(43),
+            Version::new(1),
+            TradePatch::default(),
+        );
+        let got = tokio::time::timeout(Duration::from_secs(1), edit)
+            .await
+            .expect("the edit returns within 1 s")
+            .unwrap();
+        assert_eq!(got, saved_trade(43, 2), "the result is unchanged");
+        assert_eq!(drained(&metrics).await.len(), 1, "the row was tried once");
+    }
+}

@@ -15,6 +15,19 @@
 //!   the claim commits before `reallot` runs, so no outbox row lock is held while M12 locks `trade`
 //!   and the other tables listed before `outbox`.
 //!
+//! - **Latency row (CR-179, D-659).** One `metric_latency` row per coalesced trade, `path`
+//!   `reallot`, µs from `Clock::monotonic`: **t_commit** is the UI save's stamp for (trade_id,
+//!   coalesced version), taken out of the process-wide `toolaah_metrics::metrics::STAMPS` book
+//!   (`app.rs` `StampTrades` puts it there), else `None`; **t_pickup** when `next_batch` /
+//!   `claim_batch` returned the batch; **t_solve0**, **t_solve1** and **t_alloc_commit** from M12
+//!   (`toolaah_alloc::reallot::with_stamps` scoped around `AllocService::reallot`); **t_visible**
+//!   right after `s.publish` returns. `outcome` is `ok` (Ok and a solve committed), `noop` (Ok from
+//!   the version gate, no solve) or `error` (any Err, no `AllocService` and the solver-permit
+//!   timeout included), which keeps the points reached and has no t_visible. A bad-payload row
+//!   writes no row. Failure rule: the row is written through `app::write_latency` (a detached
+//!   task) after the permit is dropped and the rows are completed or failed, so a metrics error or
+//!   a slow insert never changes or holds up the pass.
+//!
 //! The registered [`spawn`] (U2.00q) runs [`spawn_with`] on a queue over the CR-070 kind-scoped
 //! `PgOutboxStore::for_kinds(PgDb::outbox(), ["reallot"])`, with the `AllocService` slot that
 //! `wire/stock_alloc.rs` sets; it idles until shutdown when the state has no `PgDb` (`MockDb` test
@@ -29,11 +42,15 @@ use std::time::Duration;
 
 use serde::Deserialize;
 use tokio::task::JoinHandle;
+use toolaah_alloc::reallot::{ReallotStamps, with_stamps};
+use toolaah_clock::Mono;
+use toolaah_metrics::metrics::{STAMPS, mono_micros};
 use toolaah_outbox::queue::{BATCH, ClaimedRow, Queue};
-use toolaah_ports::{Error, ErrorCode};
+use toolaah_ports::{Error, ErrorCode, LatencyRow};
 use toolaah_types::{OutboxId, TradeId, Version};
 
 use super::outbox::{ERROR_PAUSE, idle, next_batch, pause, supervise};
+use crate::app::write_latency;
 use crate::state::{AppState, Shutdown, acquire};
 
 /// Longest wait for the solver permit (04-lld/02-w2-core-bin §4 re-allot p99.9 3 s).
@@ -125,7 +142,8 @@ pub fn spawn_with(s: &AppState, sd: Shutdown, queue: Arc<Queue>) -> JoinHandle<(
                 };
                 match got {
                     Ok(()) => {
-                        handle(&s, &queue, &batch).await;
+                        let t_pickup = s.clock.monotonic();
+                        handle(&s, &queue, &batch, t_pickup).await;
                         health.clean_tick();
                     }
                     Err(e) => {
@@ -147,11 +165,12 @@ pub async fn pass(
     batch: &mut Vec<ClaimedRow>,
 ) -> Result<usize, Error> {
     queue.claim_batch(batch).await?;
-    handle(s, queue, batch).await;
+    let t_pickup = s.clock.monotonic();
+    handle(s, queue, batch, t_pickup).await;
     Ok(batch.len())
 }
 
-async fn handle(s: &AppState, queue: &Queue, batch: &[ClaimedRow]) {
+async fn handle(s: &AppState, queue: &Queue, batch: &[ClaimedRow], t_pickup: Mono) {
     let (groups, bad) = coalesce(batch);
     for id in bad {
         eprintln!(
@@ -161,7 +180,8 @@ async fn handle(s: &AppState, queue: &Queue, batch: &[ClaimedRow]) {
         finish(queue.fail(id).await, id);
     }
     for g in groups {
-        let done = reallot(s, &g).await;
+        let t_commit = STAMPS.take_commit(g.trade_id, g.version, s.clock.monotonic());
+        let (done, m12) = reallot(s, &g).await;
         for id in &g.rows {
             let r = match &done {
                 Ok(()) => queue.complete(*id).await,
@@ -169,7 +189,7 @@ async fn handle(s: &AppState, queue: &Queue, batch: &[ClaimedRow]) {
             };
             finish(r, *id);
         }
-        match done {
+        let t_visible = match &done {
             Ok(()) => {
                 let t = g.trade_id.get();
                 let data = format!(
@@ -177,22 +197,43 @@ async fn handle(s: &AppState, queue: &Queue, batch: &[ClaimedRow]) {
                     g.version.get()
                 );
                 s.publish(&t.to_string(), EVENT, &data);
+                Some(s.clock.monotonic())
             }
-            Err(e) => eprintln!("toolaah-core-bin: reallot: trade {}: {e}", g.trade_id.get()),
-        }
+            Err(e) => {
+                eprintln!("toolaah-core-bin: reallot: trade {}: {e}", g.trade_id.get());
+                None
+            }
+        };
+        let outcome = match (&done, m12.t_alloc_commit) {
+            (Ok(()), Some(_)) => "ok",
+            (Ok(()), None) => "noop",
+            (Err(_), _) => "error",
+        };
+        let mut row = LatencyRow::default();
+        row.path = EVENT.to_owned();
+        row.t_commit = t_commit.and_then(mono_micros);
+        row.t_pickup = mono_micros(t_pickup);
+        row.t_solve0 = m12.t_solve0.and_then(mono_micros);
+        row.t_solve1 = m12.t_solve1.and_then(mono_micros);
+        row.t_alloc_commit = m12.t_alloc_commit.and_then(mono_micros);
+        row.t_visible = t_visible.and_then(mono_micros);
+        row.outcome = outcome.to_owned();
+        write_latency(s.ports.metrics.clone(), row);
     }
 }
 
-/// `reallot(trade, version)` under the solver permit.
-async fn reallot(s: &AppState, g: &Coalesced) -> Result<(), Error> {
+/// `reallot(trade, version)` under the solver permit, with the M12 stamps it reached; the permit
+/// is dropped on return.
+async fn reallot(s: &AppState, g: &Coalesced) -> (Result<(), Error>, ReallotStamps) {
     let Some(alloc) = &s.ports.alloc_service else {
-        return Err(Error::new(
-            ErrorCode::Internal,
-            "the AllocService port is not wired",
-        ));
+        let e = Error::new(ErrorCode::Internal, "the AllocService port is not wired");
+        return (Err(e), ReallotStamps::default());
     };
-    let _permit = acquire(&s.cpu.solver, &*s.clock, SOLVER_WAIT).await?;
-    alloc.reallot(g.trade_id, g.version).await
+    let _permit = match acquire(&s.cpu.solver, &*s.clock, SOLVER_WAIT).await {
+        Ok(permit) => permit,
+        Err(e) => return (Err(e), ReallotStamps::default()),
+    };
+    with_stamps(alloc.reallot(g.trade_id, g.version)).await
 }
 
 fn finish(r: Result<(), Error>, id: OutboxId) {

@@ -11,6 +11,7 @@
 
 mod common;
 
+use std::future::Future;
 use std::net::SocketAddr;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
@@ -21,11 +22,15 @@ use common::*;
 use serde_json::{Value, json};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::{TcpListener, TcpStream};
+use toolaah_api::routes::wa::WaOutboxSource;
 use toolaah_clock::FakeClock;
-use toolaah_core_bin::app::{PgConnector, Startup};
+use toolaah_core_bin::app::{PgConnector, StampOutboxSource, StampWaFlow, Startup};
 use toolaah_core_bin::state::{Deps, Mode, StateBuilder};
 use toolaah_core_bin::wire;
+use toolaah_core_bin::wire::wa_flow::{StampAi, StampOutbox};
+use toolaah_metrics::metrics::StampBook;
 use toolaah_ports::*;
+use toolaah_types::OutboxId;
 
 /// Bridge bearer the wa routes check (core-v1.yaml `bridgeBearer`). No core-bin `BridgeAuth` is
 /// wired yet (defects.md D7); the test token is what that wiring must accept in test mode.
@@ -967,4 +972,436 @@ async fn wire_wa_stand_in_counts_connections_and_hits() {
             r#"{"job":"wa_intent"}"#.to_string()
         )
     );
+}
+
+// ------------------------------------------------- CR-179 WA latency row (t0..t7)
+
+/// What a [`RecMetrics`] answers `latency` with.
+#[derive(Clone, Copy, PartialEq)]
+enum MetricsMode {
+    Ok,
+    Err,
+    Never,
+}
+
+/// `Metrics` that records each latency row, then answers per its mode.
+struct RecMetrics {
+    mode: MetricsMode,
+    rows: Mutex<Vec<LatencyRow>>,
+}
+
+impl RecMetrics {
+    fn new(mode: MetricsMode) -> Arc<RecMetrics> {
+        Arc::new(RecMetrics {
+            mode,
+            rows: Mutex::new(Vec::new()),
+        })
+    }
+
+    fn rows(&self) -> Vec<LatencyRow> {
+        self.rows.lock().unwrap().clone()
+    }
+}
+
+#[async_trait]
+impl Metrics for RecMetrics {
+    async fn latency(&self, row: LatencyRow) -> Result<(), Error> {
+        self.rows.lock().unwrap().push(row);
+        match self.mode {
+            MetricsMode::Ok => Ok(()),
+            MetricsMode::Err => Err(Error::new(ErrorCode::QuorumLost, "metrics down")),
+            MetricsMode::Never => std::future::pending().await,
+        }
+    }
+
+    async fn rss(&self, _process: String, _rss_bytes: i64) -> Result<(), Error> {
+        Ok(())
+    }
+
+    async fn ai_cost(&self, _row: AiAttemptRow) -> Result<(), Error> {
+        Ok(())
+    }
+}
+
+/// Lets detached row tasks run; the rows `m` has after that.
+async fn drained(m: &RecMetrics) -> Vec<LatencyRow> {
+    for _ in 0..200 {
+        tokio::task::yield_now().await;
+    }
+    m.rows()
+}
+
+/// Inner `WaFlow` that answers `Accepted`, or `Err` for msg id "bad".
+struct AcceptFlow;
+
+#[async_trait]
+impl WaFlow for AcceptFlow {
+    async fn inbound(&self, msg: WaInbound, _: u32, _: u32) -> Result<InboundAck, Error> {
+        if msg.msg_id == "bad" {
+            return Err(Error::new(ErrorCode::Busy, "busy"));
+        }
+        Ok(InboundAck::Accepted { eyes: true })
+    }
+}
+
+/// Inner `AiAdapter` that answers `BUSY` (t4 is stamped on Ok and on Err).
+struct BusyAi;
+
+#[async_trait]
+impl AiAdapter for BusyAi {
+    async fn extract(&self, _req: ExtractRequest) -> Result<ExtractResponse, Error> {
+        Err(Error::new(ErrorCode::Busy, "adapter busy"))
+    }
+}
+
+/// Inner `Outbox` that hands out ids 1, 2, 3, ...
+#[derive(Default)]
+struct SeqOutbox(AtomicUsize);
+
+#[async_trait]
+impl Outbox for SeqOutbox {
+    async fn enqueue(
+        &self,
+        _tx: &mut Box<dyn Tx>,
+        _kind: OutboxKind,
+        _payload: String,
+    ) -> Result<OutboxId, Error> {
+        let n = self.0.fetch_add(1, Ordering::SeqCst) + 1;
+        Ok(OutboxId::new(n as i64))
+    }
+}
+
+/// Inner `WaOutboxSource`: the page is the ids in `pending`; acks are recorded.
+#[derive(Default)]
+struct FakeSource {
+    pending: Mutex<Vec<OutboxId>>,
+    acked: Mutex<Vec<OutboxId>>,
+}
+
+impl WaOutboxSource for FakeSource {
+    fn outbox(
+        &self,
+        _cursor: Option<String>,
+        _wait_ms: u32,
+    ) -> std::pin::Pin<Box<dyn Future<Output = Result<WaOutboxPage, Error>> + Send + '_>> {
+        let items = self
+            .pending
+            .lock()
+            .unwrap()
+            .iter()
+            .map(|id| WaOutboxItem::new(*id, "g@g.us", WaOutKind::Reply))
+            .collect();
+        let mut page = WaOutboxPage::default();
+        page.items = items;
+        Box::pin(async move { Ok(page) })
+    }
+
+    fn ack(
+        &self,
+        id: OutboxId,
+        _ack: WaAck,
+    ) -> std::pin::Pin<Box<dyn Future<Output = Result<(), Error>> + Send + '_>> {
+        self.acked.lock().unwrap().push(id);
+        Box::pin(async { Ok(()) })
+    }
+}
+
+/// Bridge stamps of an ack, Unix µs.
+const T0: i64 = 1_765_000_000_000_000;
+const T1: i64 = T0 + 1_500;
+const T7: i64 = T0 + 900_000;
+
+/// The decorators over the fakes, on one `FakeClock` and a book of their own.
+struct Rig {
+    clock: Arc<FakeClock>,
+    flow: StampWaFlow,
+    ai: StampAi,
+    outbox: StampOutbox,
+    source: StampOutboxSource,
+    inner: Arc<FakeSource>,
+    metrics: Arc<RecMetrics>,
+}
+
+fn rig(mode: MetricsMode) -> Rig {
+    let clock = clock();
+    let book = Arc::new(StampBook::new());
+    let metrics = RecMetrics::new(mode);
+    let inner = Arc::new(FakeSource::default());
+    let c: Arc<dyn Clock> = clock.clone();
+    Rig {
+        flow: StampWaFlow::new(Arc::new(AcceptFlow), c.clone(), book.clone()),
+        ai: StampAi::new(Arc::new(BusyAi), c.clone(), book.clone()),
+        outbox: StampOutbox::new(Arc::new(SeqOutbox::default()), c.clone(), book.clone()),
+        source: StampOutboxSource::new(
+            inner.clone(),
+            c,
+            book,
+            Some(metrics.clone() as Arc<dyn Metrics>),
+        ),
+        inner,
+        metrics,
+        clock,
+    }
+}
+
+impl Rig {
+    fn step(&self) {
+        self.clock.advance(Duration::from_millis(3));
+    }
+
+    async fn inbound(&self, msg_id: &str, file: bool) -> Result<InboundAck, Error> {
+        let mut msg = WaInbound::new(msg_id, "g@g.us", "91999", self.clock.now_utc(), false);
+        if file {
+            msg.media_ref = Some("sha256:ab".into());
+        }
+        let res = self.flow.inbound(msg, 0, 1500).await;
+        self.step();
+        res
+    }
+
+    async fn ai(&self, msg_id: &str) {
+        let mut req = ExtractRequest::default();
+        req.claim_key = msg_id.into();
+        assert!(
+            self.ai.extract(req).await.is_err(),
+            "the inner result passes"
+        );
+        self.step();
+    }
+
+    async fn enqueue(&self, kind: OutboxKind, payload: Value) -> OutboxId {
+        let mut tx: Box<dyn Tx> = Box::new(MockTx::new());
+        let id = self
+            .outbox
+            .enqueue(&mut tx, kind, payload.to_string())
+            .await
+            .unwrap();
+        self.step();
+        id
+    }
+
+    async fn hand_out(&self, ids: &[OutboxId]) {
+        *self.inner.pending.lock().unwrap() = ids.to_vec();
+        let page = self.source.outbox(None, 0).await.unwrap();
+        assert_eq!(page.items.len(), ids.len());
+        self.step();
+    }
+
+    async fn ack(&self, id: OutboxId) -> Result<(), Error> {
+        let ack = WaAck::new(
+            "gowa-1",
+            UtcTime::from_unix_micros(T7),
+            UtcTime::from_unix_micros(T0),
+            UtcTime::from_unix_micros(T1),
+            UtcTime::from_unix_micros(T7),
+        );
+        tokio::time::timeout(Duration::from_secs(1), self.source.ack(id, ack))
+            .await
+            .expect("the ack returns within 1 s")
+    }
+
+    /// One code-path message: inbound, 👀, 👍 reply, hand-out of both; the reply's id.
+    async fn code_message(&self, msg_id: &str) -> (OutboxId, OutboxId) {
+        self.inbound(msg_id, false).await.unwrap();
+        let eyes = self
+            .enqueue(
+                OutboxKind::WaReact,
+                json!({"chat_jid": "g@g.us", "reply_to": msg_id, "emoji": "👀"}),
+            )
+            .await;
+        let thumbs = self
+            .enqueue(
+                OutboxKind::WaReact,
+                json!({"chat_jid": "g@g.us", "reply_to": msg_id, "emoji": "👍"}),
+            )
+            .await;
+        self.hand_out(&[eyes, thumbs]).await;
+        (eyes, thumbs)
+    }
+}
+
+fn assert_ordered(row: &LatencyRow) {
+    let all = [
+        row.t0, row.t1, row.t2, row.t3, row.t4, row.t5, row.t6, row.t7,
+    ];
+    assert!(all.iter().all(Option::is_some), "t0..t7 all Some: {row:?}");
+    let [t0, t1, t2, t3, t4, t5, t6, t7] = all.map(Option::unwrap);
+    assert!(t0 <= t1 && t6 <= t7, "bridge order: {row:?}");
+    assert!(
+        t2 <= t3 && t3 <= t4 && t4 <= t5 && t5 <= t6,
+        "core order: {row:?}"
+    );
+    assert_eq!((t0, t1, t7), (T0, T1, T7), "the ack's unix_micros");
+}
+
+/// CR-179: one AI message writes exactly one row, t0..t7 all `Some` in µs and non-decreasing per
+/// host, `path` `cloud`; a repeat ack adds no row.
+#[tokio::test]
+async fn cr179_ai_message_writes_one_ordered_row() {
+    let r = rig(MetricsMode::Ok);
+    r.inbound("m-ai", false).await.unwrap();
+    r.ai("m-ai").await;
+    let reply = r
+        .enqueue(
+            OutboxKind::WaReply,
+            json!({"chat_jid": "g@g.us", "reply_to": "m-ai", "text": "ok"}),
+        )
+        .await;
+    r.hand_out(&[reply]).await;
+    r.ack(reply).await.unwrap();
+    let rows = drained(&r.metrics).await;
+    assert_eq!(rows.len(), 1, "one row per message");
+    let row = &rows[0];
+    assert_eq!((row.path.as_str(), row.outcome.as_str()), ("cloud", "ok"));
+    assert_ordered(row);
+    // The clock moved 3 ms per step: t2 = 0, t3 = 0 (same step), t4 = 3 ms, t5 = 6 ms, t6 = 9 ms.
+    assert_eq!(
+        (row.t2, row.t3, row.t4, row.t5, row.t6),
+        (Some(0), Some(0), Some(3_000), Some(6_000), Some(9_000)),
+        "core points are monotonic µs"
+    );
+    assert_eq!(
+        (row.t_commit, row.t_pickup, row.t_visible),
+        (None, None, None)
+    );
+
+    r.ack(reply).await.unwrap();
+    assert_eq!(
+        drained(&r.metrics).await.len(),
+        1,
+        "a repeat ack adds no row"
+    );
+    assert_eq!(
+        r.inner.acked.lock().unwrap().len(),
+        2,
+        "both acks reached the source"
+    );
+}
+
+/// CR-179: a code-path message has `path` `code` and t4 == t3; the 👀 ack, an unknown outbox id
+/// and a second reply to the same message write no row.
+#[tokio::test]
+async fn cr179_code_message_eyes_and_unknown_ids_write_no_row() {
+    let r = rig(MetricsMode::Ok);
+    let (eyes, thumbs) = r.code_message("m-code").await;
+    r.ack(eyes).await.unwrap();
+    assert!(
+        drained(&r.metrics).await.is_empty(),
+        "the 👀 ack writes no row"
+    );
+    r.ack(OutboxId::new(999)).await.unwrap();
+    assert!(
+        drained(&r.metrics).await.is_empty(),
+        "an unknown id writes no row"
+    );
+
+    r.ack(thumbs).await.unwrap();
+    let rows = drained(&r.metrics).await;
+    assert_eq!(rows.len(), 1);
+    assert_eq!(rows[0].path, "code");
+    assert_eq!(rows[0].t4, rows[0].t3, "no AI call: t4 = t3");
+    assert_ordered(&rows[0]);
+
+    let late = r
+        .enqueue(
+            OutboxKind::WaReply,
+            json!({"chat_jid": "g@g.us", "reply_to": "m-code", "text": "again"}),
+        )
+        .await;
+    r.hand_out(&[late]).await;
+    r.ack(late).await.unwrap();
+    assert_eq!(drained(&r.metrics).await.len(), 1, "one row per message");
+}
+
+/// CR-179: a file message is `path` `file`; an `Err` from the flow, a payload that does not parse
+/// and a kind other than a WA reply write no row.
+#[tokio::test]
+async fn cr179_file_message_and_ignored_inputs() {
+    let r = rig(MetricsMode::Ok);
+    r.inbound("m-file", true).await.unwrap();
+    r.ai("m-file").await;
+    let file = r
+        .enqueue(
+            OutboxKind::WaFile,
+            json!({"chat_jid": "g@g.us", "reply_to": "m-file", "doc_ref": "d1"}),
+        )
+        .await;
+    r.hand_out(&[file]).await;
+    r.ack(file).await.unwrap();
+    let rows = drained(&r.metrics).await;
+    assert_eq!(rows.len(), 1);
+    assert_eq!(rows[0].path, "file");
+    assert_ordered(&rows[0]);
+
+    assert!(r.inbound("bad", false).await.is_err(), "the error passes");
+    let reply = r
+        .enqueue(
+            OutboxKind::WaReply,
+            json!({"chat_jid": "g@g.us", "reply_to": "bad", "text": "x"}),
+        )
+        .await;
+    let mut tx: Box<dyn Tx> = Box::new(MockTx::new());
+    let junk = r
+        .outbox
+        .enqueue(&mut tx, OutboxKind::WaReply, "not json".into())
+        .await
+        .unwrap();
+    let holding = r
+        .enqueue(OutboxKind::Holding, json!({"reply_to": "m-file"}))
+        .await;
+    r.hand_out(&[reply, junk, holding]).await;
+    for id in [reply, junk, holding] {
+        r.ack(id).await.unwrap();
+    }
+    assert_eq!(
+        drained(&r.metrics).await.len(),
+        1,
+        "none of these writes a row"
+    );
+}
+
+/// CR-179 failure rule: a `Metrics` that answers `Err`, or never answers, leaves the ack's result
+/// and its source call as they are, within 1 s of test time.
+#[tokio::test]
+async fn cr179_metrics_err_or_stall_never_holds_the_ack() {
+    for mode in [MetricsMode::Err, MetricsMode::Never] {
+        let r = rig(mode);
+        let (_, thumbs) = r.code_message("m-fail").await;
+        assert_eq!(r.ack(thumbs).await, Ok(()), "the ack result is unchanged");
+        assert_eq!(
+            *r.inner.acked.lock().unwrap(),
+            [thumbs],
+            "the row reached its ack"
+        );
+        assert_eq!(drained(&r.metrics).await.len(), 1, "the row was tried once");
+    }
+}
+
+/// CR-179: with no `Metrics` slot the ack still passes and nothing is written.
+#[tokio::test]
+async fn cr179_unset_metrics_slot_writes_nothing() {
+    let clock = clock();
+    let book = Arc::new(StampBook::new());
+    let c: Arc<dyn Clock> = clock.clone();
+    let inner = Arc::new(FakeSource::default());
+    let flow = StampWaFlow::new(Arc::new(AcceptFlow), c.clone(), book.clone());
+    let outbox = StampOutbox::new(Arc::new(SeqOutbox::default()), c.clone(), book.clone());
+    let source = StampOutboxSource::new(inner.clone(), c, book.clone(), None);
+    let msg = WaInbound::new("m-none", "g@g.us", "91999", clock.now_utc(), false);
+    flow.inbound(msg, 0, 1500).await.unwrap();
+    let mut tx: Box<dyn Tx> = Box::new(MockTx::new());
+    let payload = json!({"chat_jid": "g", "reply_to": "m-none", "text": "ok"}).to_string();
+    let id = outbox
+        .enqueue(&mut tx, OutboxKind::WaReply, payload)
+        .await
+        .unwrap();
+    let ack = WaAck::new(
+        "g1",
+        clock.now_utc(),
+        clock.now_utc(),
+        clock.now_utc(),
+        clock.now_utc(),
+    );
+    assert_eq!(source.ack(id, ack).await, Ok(()));
+    assert!(book.is_empty(), "the entries were taken");
 }
