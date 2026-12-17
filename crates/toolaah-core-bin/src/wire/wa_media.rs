@@ -32,9 +32,9 @@ use std::sync::Arc;
 
 use axum::Router;
 use axum::body::Body;
-use axum::extract::{Path, State};
+use axum::extract::State;
 use axum::http::header::{AUTHORIZATION, CONTENT_LENGTH, CONTENT_TYPE};
-use axum::http::{HeaderMap, StatusCode};
+use axum::http::{HeaderMap, StatusCode, Uri};
 use axum::response::{IntoResponse, Response};
 use axum::routing::put;
 use hyper::body::Body as _;
@@ -85,10 +85,12 @@ pub fn router(auth: Arc<dyn BridgeAuth>, state: AppState) -> Router {
     })
 }
 
-/// The steps in the module doc.
+/// The steps in the module doc. `{sha256}` is read from the URI, not with `Path`: mounted by
+/// `route_service` under the same pattern, the outer router's capture reaches this one too, so a
+/// one-value `Path` extractor would fail (500).
 async fn upload(
     State(m): State<Media>,
-    Path(sha256): Path<String>,
+    uri: Uri,
     headers: HeaderMap,
     body: Body,
 ) -> Result<Response, Problem> {
@@ -96,8 +98,9 @@ async fn upload(
         return Err(Error::new(ErrorCode::Unauthorized, "bridge bearer missing or wrong").into());
     }
     authorize(&headers, &*m.auth)?;
-    let sha = sha256_bytes(&sha256).ok_or_else(|| invalid("sha256 must be 64 lowercase hex"))?;
-    store(&m, &sha256, sha, &headers, body).await
+    let sha256 = uri.path().strip_prefix("/v1/wa/media/").unwrap_or_default();
+    let sha = sha256_bytes(sha256).ok_or_else(|| invalid("sha256 must be 64 lowercase hex"))?;
+    store(&m, sha256, sha, &headers, body).await
 }
 
 #[cfg(feature = "postgres")]

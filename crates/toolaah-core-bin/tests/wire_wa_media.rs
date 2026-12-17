@@ -150,6 +150,43 @@ async fn cr177_media_route_checks_without_a_db() {
     assert_eq!(body["code_num"], 3004);
 }
 
+/// The same checks through the router `app.rs` serves: the mount must hand the route exactly one
+/// path parameter (the live run's first build answered every upload 500 here).
+#[tokio::test]
+async fn cr177_media_route_checks_as_mounted() {
+    let mut b = StateBuilder::new(
+        clock(),
+        Arc::new(MockDb::new()),
+        Arc::new(FakeMon::healthy()),
+    );
+    b.set_read(Arc::new(MockRead::new()));
+    b.set_settings(Arc::new(MockSettings::new()));
+    let state = b.build(Mode::Test).unwrap();
+    let path = std::env::temp_dir().join(format!("cr177-mounted-{}", std::process::id()));
+    std::fs::write(&path, format!("{TOKEN}\n")).unwrap();
+    let router = app::router_with_bridge_token(&state, &path).unwrap();
+    std::fs::remove_file(&path).unwrap();
+    let (status, body) = call(
+        &router,
+        put("x", Some(BEARER), "application/pdf", b"x".to_vec()),
+    )
+    .await;
+    assert_eq!(status, 422, "{body}");
+    assert_eq!(body["code_num"], 1001);
+    let (status, body) = call(
+        &router,
+        put(
+            &"a".repeat(64),
+            Some(BEARER),
+            "application/pdf",
+            b"x".to_vec(),
+        ),
+    )
+    .await;
+    assert_eq!(status, 503, "{body}");
+    assert_eq!(body["code_num"], 3004);
+}
+
 /// A state with a real `PgDb` on `db`'s schema and the `FakeClock`; no wiring.
 fn pg_state(db: &TestDb, clock: Arc<FakeClock>) -> (AppState, Arc<PgDb>) {
     let pg = Arc::new(PgDb::new(DbConfig::new(scoped_url(&db.schema)), clock.clone()).unwrap());
