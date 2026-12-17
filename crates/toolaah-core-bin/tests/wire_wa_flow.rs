@@ -20,6 +20,11 @@
 //! which Y's reply then quotes. The `cr166_*` cases check that a reply settles only the ask whose
 //! question was sent with the replied-to id, and that a reply posted before that ack still settles
 //! it once the ack lands.
+//!
+//! CR-175: the `cr175_*` cases set `ai.chain.wa_intent` and, for the AI case, the ai-adapter URL to
+//! a local TCP listener that answers one `POST /v1/extract` with a booking. With the URL, the
+//! wired flow sends an unreadable text to it and applies the answer (one trade, 👀 and 👍); with
+//! no URL the same text is chat.
 // The port `Error` is >= 256 bytes by design (04-lld/00-error-codes §1); allowed here as in state.rs.
 #![allow(clippy::result_large_err)]
 
@@ -101,15 +106,26 @@ impl Harness {
     /// The app on a fresh `full_db` schema; `fail_ledger` makes every `append` fail. `None` (after
     /// `SKIP db`) without a test database.
     async fn new(name: &str, fail_ledger: bool) -> Option<Harness> {
-        Harness::open(name, fail_ledger, false).await
+        Harness::open(name, fail_ledger, false, None).await
     }
 
     /// `new` plus `wire::notes::wire` and an issuer as `default_issuer` (CR-165).
     async fn with_settle(name: &str) -> Option<Harness> {
-        Harness::open(name, false, true).await
+        Harness::open(name, false, true, None).await
     }
 
-    async fn open(name: &str, fail_ledger: bool, settle: bool) -> Option<Harness> {
+    /// `new` with `ai.chain.wa_intent` set to the mock provider and, when `url` is set, the
+    /// ai-adapter URL (CR-175).
+    async fn with_ai(name: &str, url: Option<&str>) -> Option<Harness> {
+        Harness::open(name, false, false, Some(url)).await
+    }
+
+    async fn open(
+        name: &str,
+        fail_ledger: bool,
+        settle: bool,
+        ai: Option<Option<&str>>,
+    ) -> Option<Harness> {
         let db = full_db(name).await?;
         let clock = clock();
         let pg = Arc::new(PgDb::new(DbConfig::new(scoped_url(&db.schema)), clock.clone()).unwrap());
@@ -131,6 +147,9 @@ impl Harness {
                 Box::leak(issuer.to_string().into_boxed_str()),
             );
         }
+        if ai.is_some() {
+            settings.insert("ai.chain.wa_intent", AI_CHAIN);
+        }
         let settings = MapSettings(settings);
         let dp = dep_ports(&db, clock.clone(), settings);
         let ledger = Arc::new(FailLedger {
@@ -148,6 +167,9 @@ impl Harness {
         };
         let mut b = StateBuilder::new(clock, pg.clone(), Arc::new(FakeMon::healthy()));
         b.set_pg(pg.clone());
+        if let Some(Some(url)) = ai {
+            b.set_ai_adapter_url(url);
+        }
         wire::wa::wire(&mut b, &deps);
         wire::wa_flow::wire(&mut b, &deps);
         if settle {
@@ -632,6 +654,156 @@ async fn wire_wa_flow_duplicate_writes_nothing() {
             .await,
         1
     );
+    h.close().await;
+}
+
+/// The chain the CR-175 cases set (the test stack's mock provider).
+const AI_CHAIN: &str = r#"[{"provider":"mock","cap_ms":null}]"#;
+/// A booking the code parser cannot read at all (`ParseErr::Unknown`).
+const UNREADABLE: &str = "Usha Jwels ko ek peti, -400 lagao";
+
+/// A one-shot ai-adapter: accepts one connection, reads one `POST /v1/extract` and answers it with
+/// `answer` as `json` (status `ok`, provider `mock`). The request line and body come back on the
+/// handle.
+async fn one_extract(answer: Value) -> (String, tokio::task::JoinHandle<(String, String)>) {
+    use tokio::io::{AsyncReadExt, AsyncWriteExt};
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let url = format!("http://{}", listener.local_addr().unwrap());
+    let task = tokio::spawn(async move {
+        let (mut sock, _) = listener.accept().await.unwrap();
+        let mut buf = Vec::new();
+        let mut chunk = [0u8; 4096];
+        let (head_end, len) = loop {
+            let n = sock.read(&mut chunk).await.unwrap();
+            assert!(n > 0, "connection closed before the request was read");
+            buf.extend_from_slice(&chunk[..n]);
+            if let Some(i) = buf.windows(4).position(|w| w == b"\r\n\r\n") {
+                let head = String::from_utf8_lossy(&buf[..i]).to_ascii_lowercase();
+                let len = head
+                    .lines()
+                    .find_map(|l| l.strip_prefix("content-length:"))
+                    .map_or(0, |v| v.trim().parse::<usize>().unwrap());
+                break (i + 4, len);
+            }
+        };
+        while buf.len() < head_end + len {
+            let n = sock.read(&mut chunk).await.unwrap();
+            assert!(n > 0, "connection closed before the body was read");
+            buf.extend_from_slice(&chunk[..n]);
+        }
+        let head = String::from_utf8_lossy(&buf[..head_end]).into_owned();
+        let line = head.lines().next().unwrap_or_default().to_owned();
+        let body = String::from_utf8_lossy(&buf[head_end..head_end + len]).into_owned();
+        let res = json!({
+            "status": "ok",
+            "json": answer,
+            "provider": "mock",
+            "model": "fixture",
+            "latency_ms": 800,
+            "queue_ms": 0,
+            "attempts": [{"provider": "mock", "outcome": "ok", "ms": 800}],
+        })
+        .to_string();
+        let out = format!(
+            "HTTP/1.1 200 OK\r\ncontent-type: application/json\r\ncontent-length: {}\r\n\
+             connection: close\r\n\r\n{res}",
+            res.len()
+        );
+        sock.write_all(out.as_bytes()).await.unwrap();
+        sock.shutdown().await.unwrap();
+        (line, body)
+    });
+    (url, task)
+}
+
+/// A job A booking answer for 1 peti at -400 to "Usha Jwels".
+fn usha_booking() -> Value {
+    json!({
+        "kind": "booking",
+        "side": "sell",
+        "party_raw": "Usha Jwels",
+        "party_match": null,
+        "commodity": "silver",
+        "qty": null,
+        "unit": null,
+        "peti": 1,
+        "premium": "-40000",
+        "mcx": null,
+        "gst_incl_price": null,
+        "price_type": null,
+        "fix_lines": [],
+        "total_mode": null,
+        "delivery_hint": null,
+        "is_limit_order": false,
+        "reply_to_msg_id": null,
+        "confidence": 1.0,
+        "unsure_fields": [],
+    })
+}
+
+/// CR-175 AC3/AC5: with the ai-adapter URL set, the wired flow sends an unreadable bullion text to
+/// `/v1/extract` (job `wa_intent`, the msg id as claim key) and applies the booking it gets back:
+/// one trade, one 👀 and one 👍 `wa_react`, the claim DONE 200, no `wa_reply`.
+#[tokio::test]
+async fn cr175_wired_ai_fallback_applies_the_answer() {
+    let _g = DB.lock().await;
+    let (url, adapter) = one_extract(usha_booking()).await;
+    let Some(h) = Harness::with_ai("cr175_ai", Some(&url)).await else {
+        return;
+    };
+    let msg = "m-cr175-ai";
+    assert_eq!(h.wa(msg, UNREADABLE, SENDER, None).await, Some(200));
+    let (line, body) = adapter.await.unwrap();
+    assert!(line.starts_with("POST /v1/extract "), "{line}");
+    let req: Value = serde_json::from_str(&body).unwrap();
+    assert_eq!(req["job"], "wa_intent");
+    assert_eq!(req["prompt_ver"], "p1");
+    assert_eq!(req["schema_ver"], "s1");
+    assert_eq!(req["input"], json!({"text": UNREADABLE}));
+    assert_eq!(req["ctx"], json!({}));
+    assert_eq!(req["chain"], json!([{"provider": "mock", "cap_ms": null}]));
+    assert_eq!(req["claim_key"], msg);
+    assert_eq!(req["attempt_id"], 1);
+
+    let mut c = h.conn().await;
+    let rows: Vec<(i64, i64, Option<i64>, String)> = sqlx::query_as(
+        "SELECT counterparty_id, qty, premium_paise, side FROM trade WHERE src_msg_id = $1",
+    )
+    .bind(msg)
+    .fetch_all(&mut c)
+    .await
+    .unwrap();
+    assert_eq!(
+        rows,
+        vec![(h.party, PETI, Some(-40_000), "sell".to_owned())]
+    );
+    let emojis: Vec<String> = sqlx::query_scalar(
+        "SELECT payload->>'emoji' FROM outbox WHERE kind = 'wa_react' \
+         AND payload->>'reply_to' = $1 ORDER BY id",
+    )
+    .bind(msg)
+    .fetch_all(&mut c)
+    .await
+    .unwrap();
+    assert_eq!(emojis, ["👀", "👍"]);
+    assert_eq!(h.replies(msg).await, 0, "no wa_reply");
+    drop(c);
+    h.close().await;
+}
+
+/// CR-175 AC5: with no ai-adapter URL (the chain is set) the same text is chat: DONE 200, no
+/// trade, no reaction, no reply.
+#[tokio::test]
+async fn cr175_wired_without_ai_url_is_chat() {
+    let _g = DB.lock().await;
+    let Some(h) = Harness::with_ai("cr175_no_ai", None).await else {
+        return;
+    };
+    let msg = "m-cr175-chat";
+    assert_eq!(h.wa(msg, UNREADABLE, SENDER, None).await, Some(200));
+    assert_eq!(h.trades(msg).await, 0);
+    assert_eq!(h.reacts(msg).await, 0);
+    assert_eq!(h.replies(msg).await, 0);
     h.close().await;
 }
 

@@ -21,9 +21,15 @@
 //!   was sent with the replied-to id (`outbox.payload.gowa_msg_ids`, stored by the bridge ack in
 //!   `bridge.rs`); there is no fallback to another ask. While the chat has a question not yet
 //!   acked, a miss is re-checked every 250 ms for at most 5 s of real time.
-//! - `AiAdapter` is an [`AiClient`] on the URL set with `StateBuilder::set_ai_adapter_url`. With no
-//!   URL, or one [`AiClient::new`] refuses, the slot stays unset (exit 4 in prod). `app.rs` does
-//!   not set the URL yet.
+//! - `AiAdapter` is an [`AiClient`] on the URL set with `StateBuilder::set_ai_adapter_url` (from
+//!   `app.rs`, CR-156). With no URL, or one [`AiClient::new`] refuses, the slot stays unset (exit 4
+//!   in prod).
+//! - CR-175: when that client exists, the `InboundFlow` also gets `with_ai` over the same client
+//!   `Arc` and a [`SettingsWaIntent`] codec, so an unreadable bullion-group text goes to job
+//!   `wa_intent`. The codec reads `fr60_bullion_jid` and the chain `ai.chain.wa_intent` from
+//!   `Settings` on every call (a missing or bad chain means no call: chat), sends `prompt_ver` `p1`,
+//!   `schema_ver` `s1`, `input` `{"text"}` and `ctx` `{}`, and maps the answer strictly against
+//!   schemas/wa_intent.schema.json. Without the client the flow has no AI path.
 //!
 //! `wire` does no I/O: no DB call, connect or DNS.
 // The port `Error` is >= 256 bytes by design (04-lld/00-error-codes §1); allowed here as in state.rs.
@@ -56,11 +62,13 @@ use toolaah_notify::notifier::Notifier;
 #[cfg(feature = "postgres")]
 use toolaah_ports::Idem;
 use toolaah_ports::{
-    AiAdapter, AttemptOutcome, Error, ErrorCode, ExtractAttempt, ExtractRequest, ExtractResponse,
-    ExtractStatus, Intent, ParseCtx, ParseErr, Settings, WaParse,
+    AiAdapter, AttemptOutcome, ChainStep, Error, ErrorCode, ExtractAttempt, ExtractRequest,
+    ExtractResponse, ExtractStatus, FixLine, Intent, ParseCtx, ParseErr, Settings, Side, WaParse,
 };
 #[cfg(feature = "postgres")]
 use toolaah_types::{AskId, TradeId, Version};
+use toolaah_types::{Money, Qty};
+use toolaah_wa_flow::inbound_flow::WaIntentCodec;
 #[cfg(feature = "postgres")]
 use toolaah_wa_flow::inbound_flow::{CutTrade, InboundFlow, LookupFuture, QtyCutLookup};
 use toolaah_wa_parse::groups::GroupConfig;
@@ -78,12 +86,58 @@ const DELIVERY_JID_KEY: &str = "fr60_delivery_jid";
 const DEADLINE_SLACK: Duration = Duration::from_millis(200);
 /// The adapter path under the base URL (paths/extract.yaml).
 const EXTRACT_PATH: &str = "/v1/extract";
+/// Settings key of the job A provider chain (03-hld-wa-path §1 `ai.chain.<job>`).
+const CHAIN_KEY: &str = "ai.chain.wa_intent";
+/// Steps a chain may have (paths/extract.yaml `chain`).
+const MAX_CHAIN_STEPS: usize = 4;
+/// Every key of a job A answer (schemas/wa_intent.schema.json `required`).
+const INTENT_KEYS: [&str; 19] = [
+    "kind",
+    "side",
+    "party_raw",
+    "party_match",
+    "commodity",
+    "qty",
+    "unit",
+    "peti",
+    "premium",
+    "mcx",
+    "gst_incl_price",
+    "price_type",
+    "fix_lines",
+    "total_mode",
+    "delivery_hint",
+    "is_limit_order",
+    "reply_to_msg_id",
+    "confidence",
+    "unsure_fields",
+];
+/// Every key of a `fix_lines` item (schemas/wa_intent.schema.json `$defs.fix_line`).
+const FIX_LINE_KEYS: [&str; 2] = ["peti", "mcx"];
+/// The job A kinds (prompts/job_a/v1/system.txt).
+const PROMPT_KINDS: [&str; 9] = [
+    "booking",
+    "mcx_fix",
+    "premium",
+    "cancel",
+    "delivery_done",
+    "status_query",
+    "allotment_request",
+    "do_request",
+    "other",
+];
+/// A deal answer below this confidence is refused (03-hld-channels §3).
+const MIN_CONFIDENCE: f64 = 0.7;
 
 /// Sets `Notify`, `WaParse`, the WA `Idem` and `WaFlow` (with a `PgDb`) and `AiAdapter` (with a
 /// usable URL); no I/O.
 pub fn wire(b: &mut StateBuilder, deps: &Deps) {
     b.set_notify(Arc::new(Notifier));
     b.set_wa_parse(Arc::new(SettingsWaParser::new(deps.settings.clone())));
+    let client = b
+        .ai_adapter_url()
+        .and_then(|url| AiClient::new(url, deps.clock.clone()).ok())
+        .map(Arc::new);
     #[cfg(feature = "postgres")]
     if let Some(pg) = &deps.pg {
         let store = PgMsgClaimStore::new(pg.reads().clone(), deps.clock.clone());
@@ -109,13 +163,17 @@ pub fn wire(b: &mut StateBuilder, deps: &Deps) {
             Arc::new(PgQtyCutLookup::new(pg.reads().clone())),
             b.late_settle_service(),
         );
+        let flow = match &client {
+            Some(client) => flow.with_ai(
+                client.clone(),
+                Arc::new(SettingsWaIntent::new(deps.settings.clone())),
+            ),
+            None => flow,
+        };
         b.set_wa_flow(Arc::new(flow));
     }
-    let client = b
-        .ai_adapter_url()
-        .and_then(|url| AiClient::new(url, deps.clock.clone()).ok());
     if let Some(client) = client {
-        b.set_ai_adapter(Arc::new(client));
+        b.set_ai_adapter(client);
     }
 }
 
@@ -303,6 +361,225 @@ fn group_jid(settings: &dyn Settings, key: &str) -> Option<String> {
         .map(str::trim)
         .filter(|j| !j.is_empty())
         .map(str::to_owned)
+}
+
+/// The CR-175 `WaIntentCodec` over `Settings`: job `wa_intent` requests for the bullion group and
+/// a strict mapping of the answer (module doc).
+pub struct SettingsWaIntent {
+    settings: Arc<dyn Settings>,
+}
+
+impl SettingsWaIntent {
+    /// A codec reading the bullion jid and the chain from `settings` on every call.
+    pub fn new(settings: Arc<dyn Settings>) -> SettingsWaIntent {
+        SettingsWaIntent { settings }
+    }
+}
+
+impl WaIntentCodec for SettingsWaIntent {
+    /// `Ok(None)` unless `chat_jid` is the bullion group; `Err` when the chain is missing or bad.
+    fn request(
+        &self,
+        chat_jid: &str,
+        text: &str,
+        claim_key: &str,
+        attempt_id: i32,
+        cloud_window_ms: u32,
+        local_deadline_ms: u32,
+    ) -> Result<Option<ExtractRequest>, Error> {
+        if group_jid(self.settings.as_ref(), BULLION_JID_KEY).as_deref() != Some(chat_jid) {
+            return Ok(None);
+        }
+        let chain = chain_steps(&self.settings.get(CHAIN_KEY)?.value)?;
+        let input = serde_json::to_string(&json!({ "text": text }))
+            .map_err(|_| internal("extract input not encoded"))?;
+        let mut req = ExtractRequest::default();
+        req.job = "wa_intent".to_owned();
+        req.prompt_ver = "p1".to_owned();
+        req.schema_ver = "s1".to_owned();
+        req.input = input;
+        req.ctx = "{}".to_owned();
+        req.chain = chain;
+        req.claim_key = claim_key.to_owned();
+        req.attempt_id = attempt_id;
+        req.cloud_window_ms = cloud_window_ms;
+        req.local_deadline_ms = local_deadline_ms;
+        Ok(Some(req))
+    }
+
+    fn intent(&self, json: &str) -> Result<Option<Intent>, Error> {
+        wa_intent(json)
+    }
+}
+
+/// `ai.chain.wa_intent`: a JSON array of 1 to 4 `{provider, cap_ms}` (non-empty provider; `cap_ms`
+/// an integer >= 1 or null); anything else is 1001.
+fn chain_steps(text: &str) -> Result<Vec<ChainStep>, Error> {
+    let bad = || {
+        Error::new(
+            ErrorCode::Validation,
+            "ai.chain.wa_intent is not a valid chain",
+        )
+    };
+    let v: Value = serde_json::from_str(text).map_err(|_| bad())?;
+    let steps = v
+        .as_array()
+        .filter(|s| (1..=MAX_CHAIN_STEPS).contains(&s.len()))
+        .ok_or_else(bad)?;
+    steps
+        .iter()
+        .map(|step| {
+            let o = step.as_object().filter(|o| o.len() == 2).ok_or_else(bad)?;
+            let provider = o
+                .get("provider")
+                .and_then(Value::as_str)
+                .filter(|p| !p.is_empty())
+                .ok_or_else(bad)?;
+            let cap_ms = match o.get("cap_ms").ok_or_else(bad)? {
+                Value::Null => None,
+                cap => Some(
+                    cap.as_u64()
+                        .and_then(|n| u32::try_from(n).ok())
+                        .filter(|n| *n >= 1)
+                        .ok_or_else(bad)?,
+                ),
+            };
+            Ok(ChainStep::new(provider, cap_ms))
+        })
+        .collect()
+}
+
+fn invalid() -> Error {
+    Error::new(ErrorCode::Validation, "AI answer does not match wa_intent")
+}
+
+/// A job A answer mapped strictly against schemas/wa_intent.schema.json (1001 on any mismatch).
+/// `booking`, `mcx_fix` and `cancel` are deals (`trade`, `fix`, `cancel`) and need confidence
+/// 0.7; any other kind, a null kind or a limit order is `Ok(None)`. `party_match` and
+/// `reply_to_msg_id` are checked but not taken.
+fn wa_intent(text: &str) -> Result<Option<Intent>, Error> {
+    let v: Value = serde_json::from_str(text).map_err(|_| invalid())?;
+    let o = v.as_object().ok_or_else(invalid)?;
+    exact_keys(o, &INTENT_KEYS)?;
+    let kind = opt_str(&o["kind"])?;
+    if kind.as_deref().is_some_and(|k| !PROMPT_KINDS.contains(&k)) {
+        return Err(invalid());
+    }
+    let side = match &o["side"] {
+        Value::Null => None,
+        Value::String(s) if s == "buy" => Some(Side::Buy),
+        Value::String(s) if s == "sell" => Some(Side::Sell),
+        _ => return Err(invalid()),
+    };
+    let fix_lines = match &o["fix_lines"] {
+        Value::Null => None,
+        Value::Array(items) => Some(items.iter().map(fix_line).collect::<Result<Vec<_>, _>>()?),
+        _ => return Err(invalid()),
+    };
+    let is_limit_order = match &o["is_limit_order"] {
+        Value::Null => None,
+        Value::Bool(b) => Some(*b),
+        _ => return Err(invalid()),
+    };
+    let confidence = o["confidence"]
+        .as_f64()
+        .filter(|c| (0.0..=1.0).contains(c))
+        .ok_or_else(invalid)?;
+    let unsure = o["unsure_fields"].as_array().ok_or_else(invalid)?;
+    let mut unsure_fields: Vec<String> = Vec::with_capacity(unsure.len());
+    for field in unsure {
+        let field = field.as_str().ok_or_else(invalid)?;
+        if unsure_fields.iter().any(|f| f == field) {
+            return Err(invalid());
+        }
+        unsure_fields.push(field.to_owned());
+    }
+    let mut intent = Intent::default();
+    intent.side = side;
+    intent.party_raw = opt_str(&o["party_raw"])?;
+    opt_str(&o["party_match"])?;
+    intent.commodity = opt_str(&o["commodity"])?;
+    intent.qty = opt_i64(&o["qty"])?.map(Qty::from_e4);
+    intent.unit = opt_str(&o["unit"])?;
+    intent.peti = opt_peti(&o["peti"])?;
+    intent.premium = opt_i64(&o["premium"])?.map(Money::from_paise);
+    intent.mcx = opt_i64(&o["mcx"])?.map(Money::from_paise);
+    intent.gst_incl_price = opt_i64(&o["gst_incl_price"])?.map(Money::from_paise);
+    intent.price_type = opt_str(&o["price_type"])?;
+    intent.fix_lines = fix_lines;
+    intent.total_mode = opt_str(&o["total_mode"])?;
+    intent.delivery_hint = opt_str(&o["delivery_hint"])?;
+    intent.is_limit_order = is_limit_order;
+    opt_str(&o["reply_to_msg_id"])?;
+    intent.unsure_fields = unsure_fields;
+    let deal = match kind.as_deref() {
+        Some("booking") => "trade",
+        Some("mcx_fix") => "fix",
+        Some("cancel") => "cancel",
+        _ => return Ok(None),
+    };
+    if is_limit_order == Some(true) {
+        return Ok(None);
+    }
+    if confidence < MIN_CONFIDENCE {
+        return Err(invalid());
+    }
+    intent.kind = Some(deal.to_owned());
+    Ok(Some(intent))
+}
+
+/// `o` has exactly `keys`, no more and no fewer.
+fn exact_keys(o: &serde_json::Map<String, Value>, keys: &[&str]) -> Result<(), Error> {
+    if o.len() == keys.len() && keys.iter().all(|k| o.contains_key(*k)) {
+        Ok(())
+    } else {
+        Err(invalid())
+    }
+}
+
+/// A `fix_lines` item: exactly `peti` and `mcx`.
+fn fix_line(item: &Value) -> Result<FixLine, Error> {
+    let o = item.as_object().ok_or_else(invalid)?;
+    exact_keys(o, &FIX_LINE_KEYS)?;
+    let mut line = FixLine::default();
+    line.peti = opt_peti(&o["peti"])?;
+    line.mcx = opt_i64(&o["mcx"])?.map(Money::from_paise);
+    Ok(line)
+}
+
+/// A string or null.
+fn opt_str(v: &Value) -> Result<Option<String>, Error> {
+    match v {
+        Value::Null => Ok(None),
+        Value::String(s) => Ok(Some(s.clone())),
+        _ => Err(invalid()),
+    }
+}
+
+/// A `^-?[0-9]+$` string that fits i64, or null.
+fn opt_i64(v: &Value) -> Result<Option<i64>, Error> {
+    let s = match v {
+        Value::Null => return Ok(None),
+        Value::String(s) => s,
+        _ => return Err(invalid()),
+    };
+    let digits = s.strip_prefix('-').unwrap_or(s);
+    if digits.is_empty() || !digits.bytes().all(|b| b.is_ascii_digit()) {
+        return Err(invalid());
+    }
+    s.parse::<i64>().map(Some).map_err(|_| invalid())
+}
+
+/// An integer from 0 to `u32::MAX`, or null.
+fn opt_peti(v: &Value) -> Result<Option<u32>, Error> {
+    match v {
+        Value::Null => Ok(None),
+        n => n
+            .as_u64()
+            .and_then(|n| u32::try_from(n).ok())
+            .map(Some)
+            .ok_or_else(invalid),
+    }
 }
 
 /// The `AiAdapter` port as an HTTP/1.1 client of the ai-adapter's `POST {url}/v1/extract`
