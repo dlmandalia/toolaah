@@ -1,0 +1,291 @@
+$ flock /home/dipen/.toolaah-factory/live-u322.lock bash /mnt/c/toolaah/factory/jobs/414-cr-174-d-654/evidence-CR-174/run.sh /home/dipen/toolaah-wt/414-cr-174-d-654
+run: U3.02b W2/W3 mock evidence (CR-174, G7 deferral 17-12)
+date: 2026-12-17T05:44:12Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+checkout: 73b4ad2eb0dea9a711b9209d5a62c93799eb95df (factory/414-cr-174-d-654), base origin/main 0cb68c04
+docker: 29.1.3
+nproc: 16, mem: 31 GiB total, 28 GiB available, load: 1.06 3.10 4.81
+
+## secrets (names only)
+$ bash tests/stack-secrets.sh
+kept tests/.secrets/pg_app_password
+kept tests/.secrets/pg_mon_password
+kept tests/.secrets/pg_repl_password
+kept tests/.secrets/pg_super_password
+
+## build the test images from this checkout
+$ bash deploy/images/test/build.sh
+== build toolaah-core:test
+== build toolaah-wa-bridge:test
+== build toolaah-ai-adapter:test
+== build toolaah-gowa-stub:test
+build exit: 0
+
+## build the tests before the stack is up (compile time is not in the run wall time)
+$ cargo test -p toolaah-e2e latency::ai::w2w3 --no-run
+    Finished `test` profile [unoptimized] target(s) in 0.19s
+  Executable unittests lib.rs (/home/dipen/.cargo-target/891/debug/build/toolaah-e2e/b4d5a3a49a00158e/out/toolaah_e2e-b4d5a3a49a00158e)
+
+## temporary compose.test.yml edit (reverted by the trap)
+$ sed: name: toolaah-test -> toolaah-cr174; drop the toolaah-postgres ports: and 127.0.0.1:55432 lines
+diff --git a/compose.test.yml b/compose.test.yml
+index bacb46f4..aebbb050 100644
+--- a/compose.test.yml
++++ b/compose.test.yml
+@@ -20,7 +20,7 @@
+ #   TOOLAAH_TEST_DB_STANDBY_NAME=vps
+ # Password is read from tests/.secrets/pg_app_password (not in the URL / this file).
+ 
+-name: toolaah-test
++name: toolaah-cr174
+ 
+ secrets:
+   pg_app_password:
+@@ -162,8 +162,6 @@ services:
+     image: postgres:16
+     profiles: ["db", "full"]
+     hostname: toolaah-postgres
+-    ports:
+-      - "127.0.0.1:55432:5432"
+     volumes:
+       - pgdata_t:/var/lib/postgresql/data
+     secrets:
+
+## up --wait
+$ docker compose -p toolaah-cr174 -f compose.test.yml --profile full up -d --wait
+ Network toolaah-cr174_default  Creating
+ Network toolaah-cr174_default  Created
+ Volume toolaah-cr174_waqueue_t  Creating
+ Volume toolaah-cr174_waqueue_t  Created
+ Volume toolaah-cr174_bridge_token_t  Creating
+ Volume toolaah-cr174_bridge_token_t  Created
+ Volume toolaah-cr174_pgdata_t  Creating
+ Volume toolaah-cr174_pgdata_t  Created
+ Volume toolaah-cr174_pgdata_t_standby  Creating
+ Volume toolaah-cr174_pgdata_t_standby  Created
+ Container toolaah-cr174-toolaah-gowa-stub-1  Creating
+ Container toolaah-cr174-toolaah-ai-adapter-1  Creating
+ Container toolaah-cr174-toolaah-bridge-token-1  Creating
+ Container toolaah-cr174-toolaah-postgres-1  Creating
+time="2026-12-17T05:51:13Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+time="2026-12-17T05:51:13Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+time="2026-12-17T05:51:13Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+time="2026-12-17T05:51:13Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+ Container toolaah-cr174-toolaah-gowa-stub-1  Created
+ Container toolaah-cr174-toolaah-ai-adapter-1  Created
+ Container toolaah-cr174-toolaah-bridge-token-1  Created
+ Container toolaah-cr174-toolaah-postgres-1  Created
+ Container toolaah-cr174-toolaah-db-seed-1  Creating
+ Container toolaah-cr174-toolaah-postgres-standby-1  Creating
+time="2026-12-17T05:51:13Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+time="2026-12-17T05:51:13Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+ Container toolaah-cr174-toolaah-postgres-standby-1  Created
+ Container toolaah-cr174-toolaah-db-seed-1  Created
+ Container toolaah-cr174-toolaah-core-1  Creating
+time="2026-12-17T05:51:13Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+time="2026-12-17T05:51:13Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+ Container toolaah-cr174-toolaah-core-1  Created
+ Container toolaah-cr174-toolaah-wa-bridge-1  Creating
+ Container toolaah-cr174-toolaah-wa-bridge-1  Created
+ Container toolaah-cr174-toolaah-gowa-stub-1  Starting
+ Container toolaah-cr174-toolaah-ai-adapter-1  Starting
+ Container toolaah-cr174-toolaah-bridge-token-1  Starting
+ Container toolaah-cr174-toolaah-postgres-1  Starting
+ Container toolaah-cr174-toolaah-bridge-token-1  Started
+ Container toolaah-cr174-toolaah-ai-adapter-1  Started
+ Container toolaah-cr174-toolaah-gowa-stub-1  Started
+ Container toolaah-cr174-toolaah-postgres-1  Started
+ Container toolaah-cr174-toolaah-postgres-1  Waiting
+ Container toolaah-cr174-toolaah-postgres-1  Waiting
+ Container toolaah-cr174-toolaah-postgres-1  Healthy
+ Container toolaah-cr174-toolaah-postgres-1  Healthy
+ Container toolaah-cr174-toolaah-postgres-standby-1  Starting
+ Container toolaah-cr174-toolaah-db-seed-1  Starting
+ Container toolaah-cr174-toolaah-postgres-standby-1  Started
+ Container toolaah-cr174-toolaah-db-seed-1  Started
+ Container toolaah-cr174-toolaah-db-seed-1  Waiting
+ Container toolaah-cr174-toolaah-bridge-token-1  Waiting
+ Container toolaah-cr174-toolaah-postgres-1  Waiting
+ Container toolaah-cr174-toolaah-postgres-standby-1  Waiting
+ Container toolaah-cr174-toolaah-bridge-token-1  Exited
+ Container toolaah-cr174-toolaah-postgres-1  Healthy
+ Container toolaah-cr174-toolaah-db-seed-1  Exited
+ Container toolaah-cr174-toolaah-postgres-standby-1  Healthy
+ Container toolaah-cr174-toolaah-core-1  Starting
+ Container toolaah-cr174-toolaah-core-1  Started
+ Container toolaah-cr174-toolaah-core-1  Waiting
+ Container toolaah-cr174-toolaah-bridge-token-1  Waiting
+ Container toolaah-cr174-toolaah-bridge-token-1  Exited
+ Container toolaah-cr174-toolaah-core-1  Healthy
+ Container toolaah-cr174-toolaah-wa-bridge-1  Starting
+ Container toolaah-cr174-toolaah-wa-bridge-1  Started
+ Container toolaah-cr174-toolaah-db-seed-1  Waiting
+ Container toolaah-cr174-toolaah-wa-bridge-1  Waiting
+ Container toolaah-cr174-toolaah-core-1  Waiting
+ Container toolaah-cr174-toolaah-ai-adapter-1  Waiting
+ Container toolaah-cr174-toolaah-bridge-token-1  Waiting
+ Container toolaah-cr174-toolaah-postgres-1  Waiting
+ Container toolaah-cr174-toolaah-postgres-standby-1  Waiting
+ Container toolaah-cr174-toolaah-gowa-stub-1  Waiting
+ Container toolaah-cr174-toolaah-db-seed-1  Exited
+ Container toolaah-cr174-toolaah-bridge-token-1  Exited
+ Container toolaah-cr174-toolaah-postgres-standby-1  Healthy
+ Container toolaah-cr174-toolaah-core-1  Healthy
+ Container toolaah-cr174-toolaah-gowa-stub-1  Healthy
+ Container toolaah-cr174-toolaah-postgres-1  Healthy
+ Container toolaah-cr174-toolaah-ai-adapter-1  Healthy
+ Container toolaah-cr174-toolaah-wa-bridge-1  Healthy
+up --wait exit: 0
+SERVICE                    STATUS                      PORTS
+toolaah-ai-adapter         Up 23 seconds (healthy)     127.0.0.1:18081->8080/tcp
+toolaah-bridge-token       Exited (0) 23 seconds ago   
+toolaah-core               Up 11 seconds (healthy)     127.0.0.1:18080->8080/tcp
+toolaah-db-seed            Exited (0) 14 seconds ago   
+toolaah-gowa-stub          Up 23 seconds (healthy)     127.0.0.1:18083->8080/tcp
+toolaah-postgres           Up 23 seconds (healthy)     5432/tcp
+toolaah-postgres-standby   Up 17 seconds (healthy)     5432/tcp
+toolaah-wa-bridge          Up 6 seconds (healthy)      127.0.0.1:18082->8080/tcp
+
+## W3 adapter (one-off, scratch project only)
+$ docker compose -p toolaah-cr174 -f compose.test.yml --profile full run -d --no-deps --name toolaah-cr174-w3-adapter -p 127.0.0.1:18084:8080 -v /home/dipen/toolaah-wt/414-cr-174-d-654/tests/e2e/latency/ai/fixtures:/etc/toolaah/cr174-fixtures:ro toolaah-ai-adapter --config /etc/toolaah/site.toml --prompts /etc/toolaah/prompts --mock-fixtures /etc/toolaah/cr174-fixtures
+cd0e517ac8468da8d1e8d3b08c9c29ece4a30ccd7f223431ecbfb54d776d2fa0
+run exit: 0
+$ curl http://127.0.0.1:18084/healthz -> 200 (healthy=1)
+NAMES                      IMAGE                     STATUS                                     PORTS
+toolaah-cr174-w3-adapter   toolaah-ai-adapter:test   Up Less than a second (health: starting)   127.0.0.1:18084->8080/tcp
+$ docker top toolaah-cr174-w3-adapter
+UID                 PID                 PPID                C                   STIME               TTY                 TIME                CMD
+dipen               1417240             1417215             6                   05:51               ?                   00:00:00            /usr/local/bin/toolaah-ai-adapter --config /etc/toolaah/site.toml --prompts /etc/toolaah/prompts --mock-fixtures /etc/toolaah/cr174-fixtures
+
+commit: 73b4ad2eb0dea9a711b9209d5a62c93799eb95df
+image digests (toolaah-ai-adapter:test toolaah-core:test): sha256:fcee548c3244b084df9f26acc08c9031b7a05bf421f578eaee5a70784aa99966 sha256:0836ce1e0b767fe265a6d60a69952aebfaecb43a6432baab65e40133d5b2aa54 
+
+## W2 + W3 live tests
+$ CR174_COMMIT=73b4ad2eb0dea9a711b9209d5a62c93799eb95df CR174_IMAGE_DIGESTS='sha256:fcee548c3244b084df9f26acc08c9031b7a05bf421f578eaee5a70784aa99966 sha256:0836ce1e0b767fe265a6d60a69952aebfaecb43a6432baab65e40133d5b2aa54 ' CR174_U302B_DIR=<stage> cargo test -p toolaah-e2e latency::ai::w2w3 -- --ignored --test-threads=1 --nocapture
+    Finished `test` profile [unoptimized] target(s) in 0.11s
+     Running unittests lib.rs (/home/dipen/.cargo-target/891/debug/build/toolaah-e2e/b4d5a3a49a00158e/out/toolaah_e2e-b4d5a3a49a00158e)
+
+running 3 tests
+test latency::ai::w2w3::live::w2w3_live_1_w2_overhead ... w2: 26 ok fixtures, 200 calls to 127.0.0.1:18081, one at a time
+w2_overhead n=200 failures=0 p50_us=1437 p99_us=2236 max_us=2311 provider_p50_ms=800 provider_p99_ms=800 round_trip_p50_us=801437 round_trip_p99_us=802236
+w2: t0..t2 and t5..t7 (core render) not measurable on this base (no AI fallback in core)
+ok
+test latency::ai::w2w3::live::w2w3_live_2_w3_delay_30s ... leak delay baseline: VmRSS=4480 KiB Threads=17 processes=1
+w3 delay run 1: wall 5453 ms, adapter probe Some(1) ms, core probe Some(1) ms, ok
+w3 delay run 50: wall 5452 ms, adapter probe Some(1) ms, core probe Some(1) ms, ok
+w3 delay run 100: wall 5452 ms, adapter probe Some(3) ms, core probe Some(1) ms, ok
+w3 delay run 150: wall 5452 ms, adapter probe Some(2) ms, core probe Some(1) ms, ok
+w3 delay run 200: wall 5452 ms, adapter probe Some(2) ms, core probe Some(1) ms, ok
+leak delay after 15s settle: VmRSS=4736 KiB Threads=17 processes=1
+permit delay: ok (2 x ok, queue_ms 0, no busy)
+w3 delay: runs=200 wall_max_ms=5461 probe_adapter_max_ms=3 probe_core_max_ms=4 violations=0
+ok
+test latency::ai::w2w3::live::w2w3_live_3_w3_hang ... leak hang baseline: VmRSS=4736 KiB Threads=17 processes=1
+w3 hang run 1: wall 5452 ms, adapter probe Some(2) ms, core probe Some(1) ms, ok
+w3 hang run 50: wall 5452 ms, adapter probe Some(1) ms, core probe Some(1) ms, ok
+w3 hang run 100: wall 5452 ms, adapter probe Some(2) ms, core probe Some(1) ms, ok
+w3 hang run 150: wall 5452 ms, adapter probe Some(2) ms, core probe Some(2) ms, ok
+w3 hang run 200: wall 5452 ms, adapter probe Some(1) ms, core probe Some(1) ms, ok
+leak hang after 15s settle: VmRSS=4736 KiB Threads=17 processes=1
+permit hang: ok (2 x ok, queue_ms 0, no busy)
+w3 hang: runs=200 wall_max_ms=5461 probe_adapter_max_ms=13 probe_core_max_ms=8 violations=0
+w2w3 wall_ms=2374693 (cap 3600000)
+w2w3-summary.json:
+{
+  "commit": "73b4ad2eb0dea9a711b9209d5a62c93799eb95df",
+  "image_digests": [
+    "sha256:fcee548c3244b084df9f26acc08c9031b7a05bf421f578eaee5a70784aa99966",
+    "sha256:0836ce1e0b767fe265a6d60a69952aebfaecb43a6432baab65e40133d5b2aa54"
+  ],
+  "numbers": {
+    "leak_processes_delta": 0,
+    "leak_rss_delta_kib": 256,
+    "leak_threads_delta": 0,
+    "violations": 0,
+    "w2_failures": 0,
+    "w2_n": 200,
+    "w2_overhead_max_us": 2311,
+    "w2_overhead_p50_us": 1437,
+    "w2_overhead_p99_us": 2236,
+    "w2_provider_p50_ms": 800,
+    "w2_provider_p99_ms": 800,
+    "w3_delay_runs": 200,
+    "w3_delay_wall_max_ms": 5461,
+    "w3_hang_runs": 200,
+    "w3_hang_wall_max_ms": 5461,
+    "w3_probe_adapter_max_ms": 13,
+    "w3_probe_core_max_ms": 8,
+    "wall_ms": 2374693
+  },
+  "pass": true,
+  "unit": "U3.02b"
+}
+
+wrote /home/dipen/.toolaah-factory/tmp/891/tmp.n76u0NodpJ/w2w3-summary.json
+ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 346 filtered out; finished in 2374.70s
+
+w2w3 live exit: 0
+
+## leak readings after the run (W3 container)
+$ docker exec toolaah-cr174-w3-adapter grep -E 'VmRSS|Threads' /proc/1/status
+VmRSS:	    4736 kB
+Threads:	17
+$ docker top toolaah-cr174-w3-adapter
+UID                 PID                 PPID                C                   STIME               TTY                 TIME                CMD
+dipen               1417240             1417215             0                   05:51               ?                   00:00:00            /usr/local/bin/toolaah-ai-adapter --config /etc/toolaah/site.toml --prompts /etc/toolaah/prompts --mock-fixtures /etc/toolaah/cr174-fixtures
+
+## logs
+$ docker compose -p toolaah-cr174 -f compose.test.yml --profile full logs --no-color > /mnt/c/toolaah/factory/jobs/414-cr-174-d-654/evidence-CR-174/stack.log
+154 lines
+$ docker logs toolaah-cr174-w3-adapter > /mnt/c/toolaah/factory/jobs/414-cr-174-d-654/evidence-CR-174/w3-adapter.log
+0 lines
+
+## U3.02b W2/W3 evidence
+wrote /mnt/c/toolaah/factory/jobs/414-cr-174-d-654/evidence-U3.02b/{w2w3-summary.json,w2w3-linux.log,README.md}
+
+result: PASS
+
+## cleanup (trap)
+$ docker rm -f toolaah-cr174-w3-adapter
+toolaah-cr174-w3-adapter
+$ docker compose -p toolaah-cr174 -f compose.test.yml --profile full down -v
+ Container toolaah-cr174-toolaah-ai-adapter-1  Stopping
+ Container toolaah-cr174-toolaah-wa-bridge-1  Stopping
+ Container toolaah-cr174-toolaah-gowa-stub-1  Stopping
+ Container toolaah-cr174-toolaah-ai-adapter-1  Error while Stopping
+ Container toolaah-cr174-toolaah-gowa-stub-1  Error while Stopping
+ Container toolaah-cr174-toolaah-wa-bridge-1  Error while Stopping
+
+down exit: 130
+$ git checkout -- compose.test.yml
+$ git status --porcelain -- compose.test.yml (expect empty)
+$ docker compose -p toolaah-cr174 ps -a (expect empty)
+
+$ docker ps -a --filter name=toolaah-cr174-w3-adapter (expect header only)
+NAMES     STATUS
+
+## cleanup, second pass (operator): docker compose down -v hung for 13 min under host load (1-min load 22 to 34; other runners building); "Error while Stopping" after it was killed. The same teardown with plain docker, project toolaah-cr174 only, under the same flock:
+$ docker ps -aq --filter label=com.docker.compose.project=toolaah-cr174 | xargs docker rm -f
+76ba44b86467
+fbc0b7fdab63
+1a94eb9d9d15
+84d59b6e4aac
+f854d7ed859a
+a1ecdb0abf09
+84f5f648fe62
+c15557e88d85
+rm exit: 0
+$ docker volume ls -q --filter label=com.docker.compose.project=toolaah-cr174 | xargs docker volume rm
+toolaah-cr174_bridge_token_t
+toolaah-cr174_pgdata_t
+toolaah-cr174_pgdata_t_standby
+toolaah-cr174_waqueue_t
+volume rm exit: 0
+$ docker network ls -q --filter label=com.docker.compose.project=toolaah-cr174 | xargs docker network rm
+e10162608d4f
+network rm exit: 0
+$ docker ps -a / volume ls / network ls --filter label=com.docker.compose.project=toolaah-cr174 (expect empty)
+$ git status --porcelain (worktree, expect empty)
+cleanup second pass done: 2026-12-17T06:59:15Z

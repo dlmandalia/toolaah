@@ -1,0 +1,29 @@
+{
+  "commit": "73b4ad2eb0dea9a711b9209d5a62c93799eb95df",
+  "image_digests": [
+    "sha256:fcee548c3244b084df9f26acc08c9031b7a05bf421f578eaee5a70784aa99966",
+    "sha256:0836ce1e0b767fe265a6d60a69952aebfaecb43a6432baab65e40133d5b2aa54"
+  ],
+  "numbers": {
+    "leak_processes_delta": 0,
+    "leak_rss_delta_kib": 256,
+    "leak_threads_delta": 0,
+    "violations": 0,
+    "w2_failures": 0,
+    "w2_n": 200,
+    "w2_overhead_max_us": 2311,
+    "w2_overhead_p50_us": 1437,
+    "w2_overhead_p99_us": 2236,
+    "w2_provider_p50_ms": 800,
+    "w2_provider_p99_ms": 800,
+    "w3_delay_runs": 200,
+    "w3_delay_wall_max_ms": 5461,
+    "w3_hang_runs": 200,
+    "w3_hang_wall_max_ms": 5461,
+    "w3_probe_adapter_max_ms": 13,
+    "w3_probe_core_max_ms": 8,
+    "wall_ms": 2374693
+  },
+  "pass": true,
+  "unit": "U3.02b"
+}

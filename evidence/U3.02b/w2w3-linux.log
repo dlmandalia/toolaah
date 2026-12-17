@@ -1,0 +1,64 @@
+    Finished `test` profile [unoptimized] target(s) in 0.11s
+     Running unittests lib.rs (/home/dipen/.cargo-target/891/debug/build/toolaah-e2e/b4d5a3a49a00158e/out/toolaah_e2e-b4d5a3a49a00158e)
+
+running 3 tests
+test latency::ai::w2w3::live::w2w3_live_1_w2_overhead ... w2: 26 ok fixtures, 200 calls to 127.0.0.1:18081, one at a time
+w2_overhead n=200 failures=0 p50_us=1437 p99_us=2236 max_us=2311 provider_p50_ms=800 provider_p99_ms=800 round_trip_p50_us=801437 round_trip_p99_us=802236
+w2: t0..t2 and t5..t7 (core render) not measurable on this base (no AI fallback in core)
+ok
+test latency::ai::w2w3::live::w2w3_live_2_w3_delay_30s ... leak delay baseline: VmRSS=4480 KiB Threads=17 processes=1
+w3 delay run 1: wall 5453 ms, adapter probe Some(1) ms, core probe Some(1) ms, ok
+w3 delay run 50: wall 5452 ms, adapter probe Some(1) ms, core probe Some(1) ms, ok
+w3 delay run 100: wall 5452 ms, adapter probe Some(3) ms, core probe Some(1) ms, ok
+w3 delay run 150: wall 5452 ms, adapter probe Some(2) ms, core probe Some(1) ms, ok
+w3 delay run 200: wall 5452 ms, adapter probe Some(2) ms, core probe Some(1) ms, ok
+leak delay after 15s settle: VmRSS=4736 KiB Threads=17 processes=1
+permit delay: ok (2 x ok, queue_ms 0, no busy)
+w3 delay: runs=200 wall_max_ms=5461 probe_adapter_max_ms=3 probe_core_max_ms=4 violations=0
+ok
+test latency::ai::w2w3::live::w2w3_live_3_w3_hang ... leak hang baseline: VmRSS=4736 KiB Threads=17 processes=1
+w3 hang run 1: wall 5452 ms, adapter probe Some(2) ms, core probe Some(1) ms, ok
+w3 hang run 50: wall 5452 ms, adapter probe Some(1) ms, core probe Some(1) ms, ok
+w3 hang run 100: wall 5452 ms, adapter probe Some(2) ms, core probe Some(1) ms, ok
+w3 hang run 150: wall 5452 ms, adapter probe Some(2) ms, core probe Some(2) ms, ok
+w3 hang run 200: wall 5452 ms, adapter probe Some(1) ms, core probe Some(1) ms, ok
+leak hang after 15s settle: VmRSS=4736 KiB Threads=17 processes=1
+permit hang: ok (2 x ok, queue_ms 0, no busy)
+w3 hang: runs=200 wall_max_ms=5461 probe_adapter_max_ms=13 probe_core_max_ms=8 violations=0
+w2w3 wall_ms=2374693 (cap 3600000)
+w2w3-summary.json:
+{
+  "commit": "73b4ad2eb0dea9a711b9209d5a62c93799eb95df",
+  "image_digests": [
+    "sha256:fcee548c3244b084df9f26acc08c9031b7a05bf421f578eaee5a70784aa99966",
+    "sha256:0836ce1e0b767fe265a6d60a69952aebfaecb43a6432baab65e40133d5b2aa54"
+  ],
+  "numbers": {
+    "leak_processes_delta": 0,
+    "leak_rss_delta_kib": 256,
+    "leak_threads_delta": 0,
+    "violations": 0,
+    "w2_failures": 0,
+    "w2_n": 200,
+    "w2_overhead_max_us": 2311,
+    "w2_overhead_p50_us": 1437,
+    "w2_overhead_p99_us": 2236,
+    "w2_provider_p50_ms": 800,
+    "w2_provider_p99_ms": 800,
+    "w3_delay_runs": 200,
+    "w3_delay_wall_max_ms": 5461,
+    "w3_hang_runs": 200,
+    "w3_hang_wall_max_ms": 5461,
+    "w3_probe_adapter_max_ms": 13,
+    "w3_probe_core_max_ms": 8,
+    "wall_ms": 2374693
+  },
+  "pass": true,
+  "unit": "U3.02b"
+}
+
+wrote /home/dipen/.toolaah-factory/tmp/891/tmp.n76u0NodpJ/w2w3-summary.json
+ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 346 filtered out; finished in 2374.70s
+

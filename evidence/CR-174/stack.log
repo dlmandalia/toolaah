@@ -1,0 +1,154 @@
+toolaah-bridge-token-1      | bridge-token: created
+toolaah-gowa-stub-1         | toolaah-gowa-stub listening on 0.0.0.0:8080 bridge=http://toolaah-wa-bridge:8080/webhook
+toolaah-postgres-standby-1  | waiting for checkpoint
+toolaah-postgres-standby-1  | 31055/31055 kB (100%), 0/1 tablespace
+toolaah-postgres-standby-1  | 31055/31055 kB (100%), 1/1 tablespace
+toolaah-postgres-standby-1  | 2026-12-17 05:51:20.473 UTC [1] LOG:  starting PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+toolaah-postgres-standby-1  | 2026-12-17 05:51:20.473 UTC [1] LOG:  listening on IPv4 address "0.0.0.0", port 5432
+toolaah-postgres-standby-1  | 2026-12-17 05:51:20.473 UTC [1] LOG:  listening on IPv6 address "::", port 5432
+toolaah-postgres-standby-1  | 2026-12-17 05:51:20.476 UTC [1] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
+toolaah-postgres-standby-1  | 2026-12-17 05:51:20.479 UTC [28] LOG:  database system was interrupted; last known up at 2026-12-17 05:51:20 UTC
+toolaah-postgres-standby-1  | 2026-12-17 05:51:20.609 UTC [28] LOG:  entering standby mode
+toolaah-postgres-standby-1  | 2026-12-17 05:51:20.610 UTC [28] LOG:  starting backup recovery with redo LSN 0/2000028, checkpoint LSN 0/2029098, on timeline ID 1
+toolaah-postgres-standby-1  | 2026-12-17 05:51:20.613 UTC [28] LOG:  redo starts at 0/2000028
+toolaah-postgres-standby-1  | 2026-12-17 05:51:20.615 UTC [28] LOG:  completed backup recovery with redo LSN 0/2000028 and end LSN 0/2029138
+toolaah-postgres-standby-1  | 2026-12-17 05:51:20.615 UTC [28] LOG:  consistent recovery state reached at 0/2029138
+toolaah-postgres-standby-1  | 2026-12-17 05:51:20.615 UTC [1] LOG:  database system is ready to accept read-only connections
+toolaah-postgres-standby-1  | 2026-12-17 05:51:20.628 UTC [29] LOG:  started streaming WAL from primary at 0/3000000 on timeline 1
+toolaah-postgres-standby-1  | 2026-12-17 05:57:05.522 UTC [26] LOG:  restartpoint starting: time
+toolaah-postgres-standby-1  | 2026-12-17 05:58:01.457 UTC [26] LOG:  restartpoint complete: wrote 560 buffers (3.4%); 0 WAL file(s) added, 0 removed, 1 recycled; write=55.881 s, sync=0.038 s, total=55.935 s; sync files=375, longest=0.002 s, average=0.001 s; distance=19321 kB, estimate=19321 kB; lsn=0/32DE858, redo lsn=0/32DE820
+toolaah-postgres-standby-1  | 2026-12-17 05:58:01.457 UTC [26] LOG:  recovery restart point at 0/32DE820
+toolaah-postgres-standby-1  | 2026-12-17 05:58:01.457 UTC [26] DETAIL:  Last completed transaction was at log time 2026-12-17 05:52:05.482205+00.
+toolaah-db-seed-1           | db-seed: apply sql/0001_unit_commodity.sql
+toolaah-db-seed-1           | db-seed: apply sql/0002_party.sql
+toolaah-db-seed-1           | db-seed: apply sql/0003_trade_stock_alloc.sql
+toolaah-db-seed-1           | db-seed: apply sql/0004_docs_vaults_templates.sql
+toolaah-db-seed-1           | db-seed: apply sql/0005_ask.sql
+toolaah-db-seed-1           | db-seed: apply sql/0006_domain_indexes.sql
+toolaah-db-seed-1           | db-seed: apply sql/0007_bar_brand.sql
+toolaah-db-seed-1           | db-seed: apply sql/0010_event_ledger.sql
+toolaah-db-seed-1           | db-seed: apply sql/0011_msg_claim.sql
+toolaah-db-seed-1           | db-seed: apply sql/0012_outbox.sql
+toolaah-db-seed-1           | db-seed: apply sql/0013_setting_metric.sql
+toolaah-db-seed-1           | db-seed: apply sql/0014_grants_roles.sql
+toolaah-db-seed-1           | db-seed: apply sql/0015_ledger_indexes.sql
+toolaah-db-seed-1           | db-seed: apply sql/0020_outbox_holding_lock.sql
+toolaah-db-seed-1           | db-seed: apply sql/0100_read_views.sql
+toolaah-core-1              | toolaah-core-bin: DoService unset: no valid default_issuer setting
+toolaah-core-1              | toolaah-core-bin: Asks unset: no valid default_issuer setting
+toolaah-core-1              | toolaah-core-bin: WARN port Ledger not wired in the test stack; placeholder answers 503
+toolaah-core-1              | toolaah-core-bin: WARN port DoService not wired in the test stack; placeholder answers 503
+toolaah-core-1              | toolaah-core-bin: WARN port VaultDelivery not wired in the test stack; placeholder answers 503
+toolaah-core-1              | toolaah-core-bin: WARN port Recon not wired in the test stack; placeholder answers 503
+toolaah-core-1              | toolaah-core-bin: WARN port Asks not wired in the test stack; placeholder answers 503
+toolaah-core-1              | toolaah-core-bin: WARN port Sheet not wired in the test stack; placeholder answers 503
+toolaah-core-1              | toolaah-core-bin: ingest: M28 serve_stdio() framing is not on this base; no warm child (A29)
+toolaah-core-1              | toolaah-core-bin: scheduler: digest: no source yet
+toolaah-postgres-1          | The files belonging to this database system will be owned by user "postgres".
+toolaah-postgres-1          | This user must also own the server process.
+toolaah-postgres-1          | 
+toolaah-postgres-1          | The database cluster will be initialized with locale "en_US.utf8".
+toolaah-postgres-1          | The default database encoding has accordingly been set to "UTF8".
+toolaah-postgres-1          | The default text search configuration will be set to "english".
+toolaah-postgres-1          | 
+toolaah-postgres-1          | Data page checksums are disabled.
+toolaah-postgres-1          | 
+toolaah-postgres-1          | fixing permissions on existing directory /var/lib/postgresql/data ... ok
+toolaah-postgres-1          | creating subdirectories ... ok
+toolaah-postgres-1          | selecting dynamic shared memory implementation ... posix
+toolaah-postgres-1          | selecting default max_connections ... 100
+toolaah-postgres-1          | selecting default shared_buffers ... 128MB
+toolaah-postgres-1          | selecting default time zone ... Etc/UTC
+toolaah-postgres-1          | creating configuration files ... ok
+toolaah-postgres-1          | running bootstrap script ... ok
+toolaah-postgres-1          | performing post-bootstrap initialization ... ok
+toolaah-postgres-1          | syncing data to disk ... ok
+toolaah-postgres-1          | 
+toolaah-postgres-1          | 
+toolaah-postgres-1          | Success. You can now start the database server using:
+toolaah-postgres-1          | 
+toolaah-postgres-1          |     pg_ctl -D /var/lib/postgresql/data -l logfile start
+toolaah-postgres-1          | 
+toolaah-postgres-1          | initdb: warning: enabling "trust" authentication for local connections
+toolaah-postgres-1          | initdb: hint: You can change this by editing pg_hba.conf or using the option -A, or --auth-local and --auth-host, the next time you run initdb.
+toolaah-postgres-1          | waiting for server to start....2026-12-17 05:51:15.001 UTC [61] LOG:  starting PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+toolaah-postgres-1          | 2026-12-17 05:51:15.003 UTC [61] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
+toolaah-postgres-1          | 2026-12-17 05:51:15.007 UTC [64] LOG:  database system was shut down at 2026-12-17 05:51:14 UTC
+toolaah-postgres-1          | 2026-12-17 05:51:15.013 UTC [61] LOG:  database system is ready to accept connections
+toolaah-postgres-1          |  done
+toolaah-postgres-1          | server started
+toolaah-postgres-1          | 
+toolaah-postgres-1          | /usr/local/bin/docker-entrypoint.sh: running /docker-entrypoint-initdb.d/01-init.sh
+toolaah-db-seed-1           | db-seed: apply sql/0105_v_trade_position.sql
+toolaah-db-seed-1           | db-seed: apply sql/0110_role_mon.sql
+toolaah-db-seed-1           | psql:/seed/sql/0110_role_mon.sql:14: NOTICE:  role "toolaah_mon" has already been granted membership in role "pg_monitor" by role "postgres"
+toolaah-db-seed-1           | db-seed: apply sql/0200_note.sql
+toolaah-db-seed-1           | db-seed: apply sql/0201_do_number.sql
+toolaah-db-seed-1           | db-seed: apply sql/0202_party_contact.sql
+toolaah-db-seed-1           | db-seed: apply sql/0203_outbox_gate.sql
+toolaah-db-seed-1           | db-seed: apply sql/0204_booking_post.sql
+toolaah-db-seed-1           | db-seed: apply sql/0205_booking_post_guards.sql
+toolaah-db-seed-1           | db-seed: apply sql/0206_invoice.sql
+toolaah-postgres-1          | SET
+toolaah-wa-bridge-1         | toolaah-wa-bridge test listener on 0.0.0.0:8080
+toolaah-postgres-1          | CREATE ROLE
+toolaah-postgres-1          | CREATE ROLE
+toolaah-postgres-1          | CREATE ROLE
+toolaah-postgres-1          | CREATE DATABASE
+toolaah-postgres-1          | GRANT ROLE
+toolaah-postgres-1          | GRANT ROLE
+toolaah-postgres-1          | 
+toolaah-postgres-1          | 2026-12-17 05:51:15.249 UTC [61] LOG:  received fast shutdown request
+toolaah-postgres-1          | waiting for server to shut down....2026-12-17 05:51:15.250 UTC [61] LOG:  aborting any active transactions
+toolaah-postgres-1          | 2026-12-17 05:51:15.253 UTC [61] LOG:  background worker "logical replication launcher" (PID 67) exited with exit code 1
+toolaah-postgres-1          | 2026-12-17 05:51:15.253 UTC [62] LOG:  shutting down
+toolaah-postgres-1          | 2026-12-17 05:51:15.254 UTC [62] LOG:  checkpoint starting: shutdown immediate
+toolaah-postgres-1          | 2026-12-17 05:51:15.311 UTC [62] LOG:  checkpoint complete: wrote 950 buffers (5.8%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.019 s, sync=0.034 s, total=0.059 s; sync files=314, longest=0.002 s, average=0.001 s; distance=4352 kB, estimate=4352 kB; lsn=0/1944980, redo lsn=0/1944980
+toolaah-postgres-1          | 2026-12-17 05:51:15.319 UTC [61] LOG:  database system is shut down
+toolaah-postgres-1          |  done
+toolaah-postgres-1          | server stopped
+toolaah-postgres-1          | 
+toolaah-postgres-1          | PostgreSQL init process complete; ready for start up.
+toolaah-postgres-1          | 
+toolaah-postgres-1          | 2026-12-17 05:51:15.372 UTC [1] LOG:  starting PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+toolaah-postgres-1          | 2026-12-17 05:51:15.372 UTC [1] LOG:  listening on IPv4 address "0.0.0.0", port 5432
+toolaah-postgres-1          | 2026-12-17 05:51:15.372 UTC [1] LOG:  listening on IPv6 address "::", port 5432
+toolaah-postgres-1          | 2026-12-17 05:51:15.375 UTC [1] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
+toolaah-postgres-1          | 2026-12-17 05:51:15.380 UTC [85] LOG:  database system was shut down at 2026-12-17 05:51:15 UTC
+toolaah-postgres-1          | 2026-12-17 05:51:15.384 UTC [1] LOG:  database system is ready to accept connections
+toolaah-postgres-1          | 2026-12-17 05:51:19.935 UTC [83] LOG:  checkpoint starting: force wait
+toolaah-postgres-1          | 2026-12-17 05:51:20.152 UTC [83] LOG:  checkpoint complete: wrote 5 buffers (0.0%); 0 WAL file(s) added, 0 removed, 1 recycled; write=0.204 s, sync=0.007 s, total=0.217 s; sync files=12, longest=0.002 s, average=0.001 s; distance=6893 kB, estimate=6893 kB; lsn=0/2029098, redo lsn=0/2000028
+toolaah-postgres-1          | 2026-12-17 05:51:20.629 UTC [105] LOG:  standby "vps" is now a synchronous standby with priority 1
+toolaah-postgres-1          | 2026-12-17 05:51:20.629 UTC [105] STATEMENT:  START_REPLICATION SLOT "vps" 0/3000000 TIMELINE 1
+toolaah-postgres-1          | 2026-12-17 05:56:19.237 UTC [83] LOG:  checkpoint starting: time
+toolaah-postgres-1          | 2026-12-17 05:57:02.919 UTC [83] LOG:  checkpoint complete: wrote 436 buffers (2.7%); 0 WAL file(s) added, 0 removed, 1 recycled; write=43.636 s, sync=0.039 s, total=43.682 s; sync files=381, longest=0.002 s, average=0.001 s; distance=19321 kB, estimate=19321 kB; lsn=0/32DE858, redo lsn=0/32DE820
+toolaah-db-seed-1           | db-seed: apply sql/0207_dest_jid_banner.sql
+toolaah-db-seed-1           | psql:/seed/sql/0207_dest_jid_banner.sql:32: NOTICE:  column "dest_class" of relation "outbox" already exists, skipping
+toolaah-db-seed-1           | psql:/seed/sql/0207_dest_jid_banner.sql:32: NOTICE:  column "created_at" of relation "outbox" already exists, skipping
+toolaah-db-seed-1           | db-seed: apply sql/0208_invoice_query_guards.sql
+toolaah-db-seed-1           | db-seed: apply sql/0209_trade_delivery_closed_short.sql
+toolaah-db-seed-1           | db-seed: apply sql/0210_carry_settle_ask.sql
+toolaah-db-seed-1           | db-seed: apply sql/0211_allocation_package_qty.sql
+toolaah-db-seed-1           | db-seed: apply sql/0212_extra_short_settlement_event.sql
+toolaah-db-seed-1           | db-seed: apply sql/0213_revert_auto_closed_short.sql
+toolaah-db-seed-1           | db-seed: apply sql/0214_delivery_net.sql
+toolaah-db-seed-1           | db-seed: apply sql/0214_note_settlement_nullable.sql
+toolaah-db-seed-1           | db-seed: apply sql/0215_net_ask_event_note.sql
+toolaah-db-seed-1           | db-seed: apply sql/0216_trade_delivery_v_net.sql
+toolaah-db-seed-1           | db-seed: apply sql/0217_delivery_net_alloc_v.sql
+toolaah-db-seed-1           | db-seed: apply sql/0218_extra_short_settlement_q2_net.sql
+toolaah-db-seed-1           |    set_config    
+toolaah-db-seed-1           | -----------------
+toolaah-db-seed-1           |  public, pg_temp
+toolaah-db-seed-1           | (1 row)
+toolaah-db-seed-1           | 
+toolaah-db-seed-1           | db-seed: apply sql/0219_toolaah_app_grants.sql
+toolaah-db-seed-1           | db-seed: apply sql/0220_note_grants.sql
+toolaah-db-seed-1           | db-seed: apply sql/0221_invoice_do_link.sql
+toolaah-db-seed-1           | db-seed: apply sql/0222_do_collector.sql
+toolaah-db-seed-1           | db-seed: apply sql/0223_idempotency_key.sql
+toolaah-db-seed-1           | db-seed: apply sql/0224_number_settlement_grants.sql
+toolaah-db-seed-1           | db-seed: apply sql/0225_trade_short_over_stamp_guard.sql
+toolaah-db-seed-1           | db-seed: apply sql/0226_note_invoice_ref.sql
+toolaah-db-seed-1           | db-seed: apply seed.sql
+toolaah-db-seed-1           | db-seed: done
