@@ -1,0 +1,12 @@
+11:      "default": []
+12-    },
+13-    "ai.chain.doc_extract": {
+14-      "$ref": "#/$defs/ai_chain",
+15:      "default": []
+16-    },
+17-    "ai.chain.allot_extract": {
+18-      "$ref": "#/$defs/ai_chain",
+19:      "default": []
+20-    }
+21-  },
+22-  "$defs": {
