@@ -1,4 +1,4 @@
-//! Self-tests for the real-clock driver (CR-172). No stack: every test
+//! Self-tests for the real-clock driver (CR-172, file path CR-180). No stack: every test
 //! drives [`RealClockDriver`] against [`FakeStub`], an in-memory stub that
 //! logs each call and answers from a script.
 #![allow(
@@ -17,7 +17,8 @@ use serde_json::{Value, json};
 use super::super::lib::{GateFailure, LatencyPath};
 use super::driver::{DriveError, PathDriver};
 use super::real_clock::{
-    self, Config, DEFAULT_WAIT, EYES, LKS_GROUP, RealClockDriver, StubPort, is_reply_to,
+    self, Config, DEFAULT_WAIT, EYES, FILE_FIXTURE_PATH, LKS_GROUP, RealClockDriver, SENDER,
+    StubPort, file_message, is_reply_to,
 };
 use super::sample_timings::SAMPLE_N;
 use super::suite::{run_code_file, run_path};
@@ -215,17 +216,7 @@ fn default_window_is_at_least_the_nfr_1_maximum() {
     assert!(Config::default().poll_pause < Duration::from_secs(1));
 }
 
-// (b) unsupported path stops
-
-#[test]
-fn file_path_is_unsupported_and_posts_nothing() {
-    let mut d = RealClockDriver::new(FakeStub::replying(), quick());
-    assert_eq!(
-        d.drive(LatencyPath::File, 0),
-        Err(DriveError::Unsupported(LatencyPath::File))
-    );
-    assert!(d.stub().calls.is_empty(), "{:?}", d.stub().calls);
-}
+// (b) paths other than code and file stop
 
 #[test]
 fn every_path_other_than_code_and_file_is_unsupported() {
@@ -241,18 +232,6 @@ fn every_path_other_than_code_and_file_is_unsupported() {
         );
         assert!(d.stub().calls.is_empty(), "{path:?} posted");
     }
-}
-
-#[test]
-fn run_code_file_keeps_going_through_code_then_stops_on_file() {
-    let mut d = RealClockDriver::new(FakeStub::replying(), quick());
-    assert_eq!(
-        run_code_file(&mut d, 4),
-        Err(DriveError::Unsupported(LatencyPath::File))
-    );
-    assert_eq!(d.stub().posted_ids().len(), 4, "code ran first, file posted none");
-    let code = run_path(&mut d, LatencyPath::Code, 2).unwrap();
-    assert_eq!((code.report.n, code.report.incomplete), (2, 0));
 }
 
 // (c) fresh ids
@@ -420,10 +399,13 @@ fn the_driver_only_posts_webhooks_and_reads_sends() {
     let mut d = RealClockDriver::new(FakeStub::replying(), quick());
     for seq in 0..5 {
         d.drive(LatencyPath::Code, seq).unwrap();
+        d.drive(LatencyPath::File, seq).unwrap();
     }
-    let _ = d.drive(LatencyPath::File, 0);
     let mut silent = RealClockDriver::new(FakeStub::silent(), quick());
     let _ = silent.drive(LatencyPath::Code, 0);
+    let _ = silent.drive(LatencyPath::File, 0);
+    assert_eq!(d.stub().posted().len(), 10, "one webhook per sample, both paths");
+    assert_eq!(silent.stub().posted().len(), 2);
     for c in d.stub().calls.iter().chain(&silent.stub().calls) {
         match c {
             Call::Webhook(v) => {
@@ -528,4 +510,258 @@ fn code_body_is_the_golden_gc_01d_code_case_with_a_stepped_price() {
     );
     let all: BTreeSet<String> = (0..1_000).map(real_clock::code_body).collect();
     assert_eq!(all.len(), 1_000);
+}
+
+// (g) file path (CR-180): one CR-177 PDF document webhook per sample
+
+/// A file-path reply as core sends it: a text quoting the message.
+fn file_read_reply(target: &str, at: &str) -> Value {
+    let mut v = text_reply(Some(target), at);
+    v["fields"]["message"] = json!("File read: packing list, 3 bars. Checks passed.");
+    v
+}
+
+#[test]
+fn file_path_posts_one_packing_list_document_to_the_lks_group() {
+    let mut d = RealClockDriver::new(FakeStub::replying(), quick());
+    let s = d.drive(LatencyPath::File, 0).unwrap();
+    assert_eq!(s.path, LatencyPath::File, "a file sample is labelled file");
+    let posted = d.stub().posted();
+    assert_eq!(posted.len(), 1, "exactly one webhook per file sample");
+    let m = &posted[0]["payload"];
+    assert_eq!(m["document"]["path"], json!("statics/media/packing_list.pdf"));
+    assert_eq!(m["chat_id"], json!(LKS_GROUP));
+    assert_eq!(m["id"], json!(s.msg_id), "the posted id is the sample's id");
+    assert_eq!(d.stub().posted_ids(), vec![s.msg_id.clone()]);
+}
+
+#[test]
+fn file_message_has_the_code_message_envelope_and_the_cr177_document() {
+    let ts = "2026-12-17T08:15:00Z";
+    let f = file_message("LATxN1S3", 3, ts);
+    let c = real_clock::code_message("LATxN1S3", 3, ts);
+    assert_eq!(f["event"], json!("message"));
+    assert_eq!(f["device_id"], c["device_id"], "same device as the code envelope");
+    let m = &f["payload"];
+    assert_eq!(m["id"], json!("LATxN1S3"));
+    assert_eq!(m["chat_id"], json!(LKS_GROUP));
+    assert_eq!(m["from"], json!(SENDER));
+    assert_eq!(m["is_from_me"], json!(false));
+    assert_eq!(m["timestamp"], json!(ts));
+    assert_eq!(m["body"], json!("packing list"));
+    assert_eq!(
+        m["document"],
+        json!({"path": "statics/media/packing_list.pdf", "caption": "packing list"})
+    );
+    assert_eq!(FILE_FIXTURE_PATH, "statics/media/packing_list.pdf");
+    assert_eq!(m["document"]["path"], json!(FILE_FIXTURE_PATH));
+    // Only the file shape differs from the code envelope.
+    for k in ["id", "chat_id", "from", "is_from_me", "timestamp"] {
+        assert_eq!(m[k], c["payload"][k], "{k}");
+    }
+    assert!(c["payload"].get("document").is_none(), "code messages carry no document");
+}
+
+#[test]
+fn file_fixture_is_the_one_the_stub_serves_and_its_cr177_shape() {
+    // The stub serves `statics/media/<name>` from fixtures/media/ (CR-177).
+    let pdf = include_bytes!("../../../../toolaah-gowa-stub/fixtures/media/packing_list.pdf");
+    assert!(pdf.starts_with(b"%PDF"), "the served fixture is a PDF");
+    let name = FILE_FIXTURE_PATH.strip_prefix("statics/media/").unwrap();
+    assert_eq!(name, "packing_list.pdf");
+    let shipped: Value = serde_json::from_str(include_str!(
+        "../../../../toolaah-gowa-stub/fixtures/inbound_document_pdf.json"
+    ))
+    .unwrap();
+    let ours = file_message("X1", 0, "2026-12-17T08:15:00Z");
+    assert_eq!(ours["payload"]["document"], shipped["payload"]["document"]);
+    assert_eq!(ours["payload"]["body"], shipped["payload"]["body"]);
+    assert_eq!(ours["device_id"], shipped["device_id"]);
+    // But to the allowlisted group, not the fixture's unlisted one.
+    assert_ne!(ours["payload"]["chat_id"], shipped["payload"]["chat_id"]);
+}
+
+#[test]
+fn run_code_file_completes_both_paths_when_both_are_answered() {
+    let mut d = RealClockDriver::new(FakeStub::replying(), quick());
+    let run = run_code_file(&mut d, 4).unwrap();
+    for (path, r) in [(LatencyPath::Code, &run.code.report), (LatencyPath::File, &run.file.report)] {
+        assert_eq!(r.path, path);
+        assert_eq!((r.n, r.incomplete, r.wrong_path), (4, 0, 0), "{path:?}");
+    }
+    let posted = d.stub().posted();
+    assert_eq!(posted.len(), 8, "4 code then 4 file");
+    for p in &posted[..4] {
+        assert!(p["payload"].get("document").is_none(), "code first: {p}");
+    }
+    for p in &posted[4..] {
+        assert_eq!(p["payload"]["document"]["path"], json!(FILE_FIXTURE_PATH), "{p}");
+    }
+    // run_path Code then File on a fresh driver gives the same counts.
+    let mut e = RealClockDriver::new(FakeStub::replying(), quick());
+    let code = run_path(&mut e, LatencyPath::Code, 3).unwrap();
+    let file = run_path(&mut e, LatencyPath::File, 3).unwrap();
+    assert_eq!((code.report.n, file.report.n), (3, 3));
+    assert_eq!((file.report.incomplete, file.report.wrong_path), (0, 0));
+}
+
+#[test]
+fn file_ids_are_unique_across_samples_paths_and_drivers() {
+    let mut a = RealClockDriver::new(FakeStub::replying(), quick());
+    let mut b = RealClockDriver::new(FakeStub::replying(), quick());
+    let n = SAMPLE_N + 10;
+    let mut ids = BTreeSet::new();
+    for seq in 0..n {
+        for d in [&mut a, &mut b] {
+            let f = d.drive(LatencyPath::File, seq).unwrap();
+            assert_eq!(f.path, LatencyPath::File);
+            assert!(ids.insert(f.msg_id.clone()), "dup file id {}", f.msg_id);
+        }
+    }
+    // Code and file samples of one driver at the same seq never share an id.
+    for seq in 0..5 {
+        let c = a.drive(LatencyPath::Code, seq).unwrap();
+        assert!(ids.insert(c.msg_id.clone()), "code id reused a file id {}", c.msg_id);
+    }
+    assert_eq!(ids.len(), 2 * n + 5);
+    for id in &ids {
+        assert!(!id.is_empty() && id.chars().all(|c| c.is_ascii_alphanumeric()), "{id}");
+    }
+    let posted: BTreeSet<String> = a
+        .stub()
+        .posted_ids()
+        .into_iter()
+        .chain(b.stub().posted_ids())
+        .collect();
+    assert_eq!(posted, ids, "every sample id is its posted message id");
+}
+
+#[test]
+fn file_sample_with_no_reply_is_a_timeout_and_counted_incomplete() {
+    let mut d = RealClockDriver::new(FakeStub::silent(), quick());
+    let err = d.drive(LatencyPath::File, 0).unwrap_err();
+    let ids = d.stub().posted_ids();
+    assert_eq!(ids.len(), 1);
+    assert_eq!(err, DriveError::Timeout { msg_id: ids[0].clone() });
+
+    let mut d = RealClockDriver::new(FakeStub::silent(), quick());
+    let run = run_path(&mut d, LatencyPath::File, 3).unwrap();
+    assert_eq!(run.report.path, LatencyPath::File);
+    assert_eq!((run.report.n, run.report.incomplete), (0, 3));
+    assert!(!run.report.pass());
+    assert!(run.report.failures.contains(&GateFailure::Incomplete { count: 3 }));
+    assert_eq!(d.stub().posted_ids().len(), 3, "every file sample was posted");
+}
+
+#[test]
+fn file_bridge_status_not_2xx_is_a_timeout() {
+    for status in [199u16, 300, 413, 500, 502] {
+        let mut fake = FakeStub::replying();
+        fake.bridge_status = status;
+        let mut d = RealClockDriver::new(fake, quick());
+        let r = d.drive(LatencyPath::File, 0);
+        assert!(
+            matches!(r, Err(DriveError::Timeout { .. })),
+            "bridge {status}: {r:?}"
+        );
+    }
+}
+
+#[test]
+fn file_reply_is_matched_by_id_and_only_t0_and_t7_are_set() {
+    let late = "2026-12-17T08:15:09.000001Z";
+    let fake = FakeStub::new(Box::new(move |id, poll| match poll {
+        0 => vec![
+            reaction(id, EYES, T0_ISO),
+            file_read_reply("SOMEONE-ELSE", T7_ISO),
+            text_reply(None, T7_ISO),
+        ],
+        1 => vec![file_read_reply(id, late)],
+        _ => Vec::new(),
+    }));
+    let mut d = RealClockDriver::new(fake, quick());
+    let s = d.drive(LatencyPath::File, 4).unwrap();
+    assert_eq!(s.path, LatencyPath::File);
+    assert_eq!(s.outcome, "ok");
+    assert_eq!(s.t[0], parse_iso_utc_micros(T0_ISO), "t0 is the webhook t0");
+    assert_eq!(s.t[0], Some(1_797_495_300_123_456));
+    assert_eq!(s.t[7], parse_iso_utc_micros(late), "t7 is its own reply's received_at");
+    assert_eq!(s.t[7], Some(1_797_495_309_000_001));
+    for (p, t) in s.t.iter().enumerate() {
+        if p != 0 && p != 7 {
+            assert_eq!(*t, None, "t{p} is never filled in");
+        }
+    }
+}
+
+#[test]
+fn file_sample_with_only_eyes_and_other_replies_is_a_timeout() {
+    let fake = FakeStub::new(Box::new(|id, poll| match poll {
+        0 => vec![reaction(id, EYES, T7_ISO), file_read_reply("SOMEONE-ELSE", T7_ISO)],
+        _ => Vec::new(),
+    }));
+    let mut d = RealClockDriver::new(fake, quick());
+    assert!(matches!(
+        d.drive(LatencyPath::File, 0),
+        Err(DriveError::Timeout { .. })
+    ));
+}
+
+#[test]
+fn file_baseline_is_read_before_the_post_and_older_sends_are_skipped() {
+    let mut fake = FakeStub::replying();
+    fake.push(file_read_reply("OLD1", T0_ISO));
+    fake.push(file_read_reply("OLD2", T0_ISO));
+    fake.push(file_read_reply("OLD3", T0_ISO));
+    let mut d = RealClockDriver::new(fake, quick());
+    d.drive(LatencyPath::File, 0).unwrap();
+    let calls = &d.stub().calls;
+    let hook = calls
+        .iter()
+        .position(|c| matches!(c, Call::Webhook(_)))
+        .unwrap();
+    assert!(hook > 0, "a baseline read comes before the post: {calls:?}");
+    for c in &calls[hook + 1..] {
+        assert_eq!(c, &Call::SendsAfter(3), "polls read only after the baseline");
+    }
+}
+
+#[test]
+fn file_bodies_are_one_fixture_and_timestamps_parse() {
+    let mut d = RealClockDriver::new(FakeStub::replying(), quick());
+    for seq in 0..20 {
+        d.drive(LatencyPath::File, seq).unwrap();
+    }
+    for p in d.stub().posted() {
+        let m = &p["payload"];
+        assert_eq!(m["document"]["path"], json!(FILE_FIXTURE_PATH), "{p}");
+        assert!(m.get("image").is_none() && m.get("video").is_none(), "{p}");
+        assert!(
+            m["timestamp"].as_str().and_then(parse_iso_utc_micros).is_some(),
+            "{p}"
+        );
+    }
+}
+
+#[test]
+fn drive_routes_file_to_one_shared_wait_loop() {
+    let src = include_str!("real_clock.rs");
+    let code = src.split("\n#[cfg(test)]").next().unwrap();
+    assert!(code.contains("LatencyPath::File => self.drive_file(seq)"), "File is routed");
+    assert!(code.contains("LatencyPath::Code => self.drive_code(seq)"));
+    assert!(code.contains("pub const FILE_FIXTURE_PATH: &str = \"statics/media/packing_list.pdf\""));
+    assert_eq!(code.matches("loop {").count(), 1, "code and file share one wait loop");
+    assert_eq!(code.matches(".webhook(").count(), 1, "one post site");
+    assert_eq!(code.matches("is_reply_to(r,").count(), 1, "one match site");
+}
+
+#[test]
+fn docs_no_longer_say_the_file_path_is_unsupported() {
+    for (name, src) in [("real_clock.rs", include_str!("real_clock.rs")), ("mod.rs", include_str!("mod.rs"))] {
+        assert!(!src.contains("file path returns `Unsupported(File)`"), "{name}: stale doc");
+        assert!(!src.contains("file path is `Unsupported(File)`"), "{name}: stale doc");
+        assert!(!src.contains("forwards no `media_ref`"), "{name}: stale doc");
+        assert!(src.contains("packing_list.pdf"), "{name} describes the file sample");
+        assert!(src.contains("evidence/CR-180/run.sh"), "{name} names the run script");
+    }
 }

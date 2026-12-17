@@ -1,4 +1,5 @@
-//! Real-clock driver for the U3.02a code path on the PC stack (CR-172).
+//! Real-clock driver for the U3.02a code and file paths on the PC stack
+//! (CR-172, file path CR-180).
 //!
 //! For each sample, [`RealClockDriver`] posts one GOWA-shaped inbound to
 //! the LKS Bullion group through `toolaah-gowa-stub` (`POST /test/webhook`)
@@ -9,11 +10,18 @@
 //! exist on the stack. The driver reads real time only through
 //! [`Stopwatch`] and never sets or moves a fake clock.
 //!
-//! The file path returns `Unsupported(File)`: the bridge's GOWA mapper
-//! forwards no `media_ref` and the WA flow reads none, so the stack has no
-//! file-path inbound (`evidence/CR-172/defects.md`). Code-path messages
-//! are never labelled as file.
-
+//! - Code sample: [`code_message`], a no-AI booking body ([`code_body`]).
+//! - File sample: [`file_message`], one GOWA `document` webhook for the
+//!   stub-served PDF `statics/media/packing_list.pdf` ([`FILE_FIXTURE_PATH`],
+//!   the CR-177 `inbound_document_pdf.json` shape) with a fresh id. The
+//!   bridge downloads it from the stub and forwards a `media_ref`; core's
+//!   reply is a text quoting the message ("File read: ...").
+//!
+//! Both paths share one wait-and-match loop, and a reply is matched to its
+//! own message id only ([`is_reply_to`]); the reply text is not checked.
+//! The live run (`evidence/CR-180/run.sh`) seeds over psql, on its scratch
+//! project, the party rows the code body needs to book instead of being
+//! refused, and prints which reply each sample got.
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::thread;
 use std::time::Duration;
@@ -34,6 +42,8 @@ pub const EYES: &str = "\u{1F440}";
 pub const LKS_GROUP: &str = "120363000000000101@g.us";
 /// Sender of every sample: an LKS member number no golden case uses.
 pub const SENDER: &str = "919800000172@s.whatsapp.net";
+/// GOWA device the stub reports as the receiver.
+const DEVICE_ID: &str = "628000000000@s.whatsapp.net";
 /// Default wait for one reply, real time. Longer than the NFR-1 60 s
 /// maximum, so a slow reply is measured and failed by the gate instead of
 /// being cut off here.
@@ -81,7 +91,7 @@ impl Default for Config {
 /// Distinguishes drivers built in the same process and microsecond.
 static INSTANCES: AtomicU64 = AtomicU64::new(0);
 
-/// Real-clock [`PathDriver`] for the code path.
+/// Real-clock [`PathDriver`] for the code and file paths.
 #[derive(Debug)]
 pub struct RealClockDriver<S> {
     stub: S,
@@ -133,11 +143,27 @@ impl<S: StubPort> RealClockDriver<S> {
     }
 
     fn drive_code(&mut self, seq: usize) -> Result<Sample, DriveError> {
+        self.drive_with(LatencyPath::Code, seq, code_message)
+    }
+
+    fn drive_file(&mut self, seq: usize) -> Result<Sample, DriveError> {
+        self.drive_with(LatencyPath::File, seq, file_message)
+    }
+
+    /// One sample on `path`: fresh id, baseline, post `build(id, seq, ts)`,
+    /// then wait for that message's own reply. A webhook error, a non-2xx
+    /// bridge status or no reply within `cfg.wait` is a `Timeout`.
+    fn drive_with(
+        &mut self,
+        path: LatencyPath,
+        seq: usize,
+        build: fn(&str, usize, &str) -> Value,
+    ) -> Result<Sample, DriveError> {
         let id = self.fresh_id(seq);
         let timeout = || DriveError::Timeout { msg_id: id.clone() };
         let after = self.baseline();
         let sent_at = iso_utc(self.sw.wall_micros());
-        let hook = match self.stub.webhook(&code_message(&id, seq, &sent_at)) {
+        let hook = match self.stub.webhook(&build(&id, seq, &sent_at)) {
             Ok(h) => h,
             Err(e) => {
                 eprintln!("real_clock: {id}: webhook failed: {e}");
@@ -157,7 +183,7 @@ impl<S: StubPort> RealClockDriver<S> {
             match self.stub.sends_after(after) {
                 Ok(recs) => {
                     if let Some(r) = recs.iter().find(|r| is_reply_to(r, &id)) {
-                        let mut s = Sample::new(LatencyPath::Code, id.clone())
+                        let mut s = Sample::new(path, id.clone())
                             .with_point(0, hook.t0_micros)
                             .with_point(7, r.received_at_micros);
                         s.outcome = "ok".into();
@@ -182,6 +208,7 @@ impl<S: StubPort> PathDriver for RealClockDriver<S> {
     fn drive(&mut self, path: LatencyPath, seq: usize) -> Result<Sample, DriveError> {
         match path {
             LatencyPath::Code => self.drive_code(seq),
+            LatencyPath::File => self.drive_file(seq),
             other => Err(DriveError::Unsupported(other)),
         }
     }
@@ -195,12 +222,13 @@ pub fn is_reply_to(send: &SendRecord, msg_id: &str) -> bool {
 
 /// Code-path (no AI) body for sample `seq`: the golden GC-01d outright
 /// booking (`path: code`) with the price stepped by `seq`, so no two
-/// bodies match (NFR-25 duplicate hold). On the test stack core answers it
-/// with a text reply quoting the message (claim `http_status` 422, "Some
-/// details are missing or wrong"): the stack has no Ledger wired and no
-/// party seed, so the measured round trip ends in that refusal reply, not
-/// a booking (`evidence/CR-172/defects.md`). "Total <n>" (GC-02e) and the
-/// S111 booking get no reply there at all.
+/// bodies match (NFR-25 duplicate hold). It books only when the golden
+/// party PAREKH BROTHERS RAJKOT (aliases "parekh brothers", "parekh
+/// brothers rajkot"), an issuer and Settings `default_issuer` exist;
+/// `tests/site/seed.sql` has none of them, so without the live run's seed
+/// (`evidence/CR-180/run.sh`) core refuses it with a quoted 422 text
+/// ("Some details are missing or wrong", `evidence/CR-172/defects.md`).
+/// Which reply each sample got is in `evidence/CR-180/README.md`.
 pub fn code_body(seq: usize) -> String {
     format!(
         "2 peti with GST price {} Parekh brothers Rajkot",
@@ -213,7 +241,7 @@ pub fn code_body(seq: usize) -> String {
 pub fn code_message(msg_id: &str, seq: usize, timestamp: &str) -> Value {
     json!({
         "event": "message",
-        "device_id": "628000000000@s.whatsapp.net",
+        "device_id": DEVICE_ID,
         "payload": {
             "id": msg_id,
             "chat_id": LKS_GROUP,
@@ -222,6 +250,35 @@ pub fn code_message(msg_id: &str, seq: usize, timestamp: &str) -> Value {
             "timestamp": timestamp,
             "is_from_me": false,
             "body": code_body(seq),
+        }
+    })
+}
+
+/// The stub-served PDF every file sample sends (`toolaah-gowa-stub`
+/// `GET /statics/media/packing_list.pdf`, CR-177).
+pub const FILE_FIXTURE_PATH: &str = "statics/media/packing_list.pdf";
+/// Body and caption of a file sample, as in the stub's
+/// `fixtures/inbound_document_pdf.json`.
+pub const FILE_CAPTION: &str = "packing list";
+
+/// The GOWA `document` webhook for file sample `seq` with message id
+/// `msg_id`, stamped `timestamp`: the [`code_message`] envelope to
+/// [`LKS_GROUP`] (the stub fixture's own group is not allowlisted) with
+/// the CR-177 packing-list document. `seq` is unused: the id is fresh per
+/// sample, and the same PDF every time is the CR-177 live shape.
+pub fn file_message(msg_id: &str, _seq: usize, timestamp: &str) -> Value {
+    json!({
+        "event": "message",
+        "device_id": DEVICE_ID,
+        "payload": {
+            "id": msg_id,
+            "chat_id": LKS_GROUP,
+            "from": SENDER,
+            "from_name": "LKS member",
+            "timestamp": timestamp,
+            "is_from_me": false,
+            "body": FILE_CAPTION,
+            "document": {"path": FILE_FIXTURE_PATH, "caption": FILE_CAPTION},
         }
     })
 }
