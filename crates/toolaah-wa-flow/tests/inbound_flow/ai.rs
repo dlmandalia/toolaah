@@ -425,7 +425,14 @@ async fn cr175_code_paths_make_no_ai_call() {
         let (_, rec) = run_ai(unknown(), Some(AiSetup::deal("trade")), None, m).await;
         let rec = lock(&rec);
         assert!(rec.requests.is_empty() && rec.extracts.is_empty(), "{id}");
-        only_chat_close(&rec, &id);
+        if id == "m-media" {
+            // CR-177: a media message is never chat; with no `with_files` it is VALIDATION.
+            assert_eq!(rec.notes, vec![ErrorCode::Validation]);
+            assert_eq!(rec.finishes, finished(&id, 422));
+            assert!(rec.applies.is_empty());
+        } else {
+            only_chat_close(&rec, &id);
+        }
     }
 
     // With `with_qty_cut`, an unknown reply with text stays on the answer path.
