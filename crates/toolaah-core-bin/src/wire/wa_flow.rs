@@ -30,6 +30,13 @@
 //!   `Settings` on every call (a missing or bad chain means no call: chat), sends `prompt_ver` `p1`,
 //!   `schema_ver` `s1`, `input` `{"text"}` and `ctx` `{}`, and maps the answer strictly against
 //!   schemas/wa_intent.schema.json. Without the client the flow has no AI path.
+//! - CR-176: with a valid Settings `default_issuer` (the `wire/asks.rs` rule: a JSON integer or a
+//!   JSON string of digits, above 0) the `InboundFlow` also gets `with_asks` over its own
+//!   `OpenAnswer<PgAskStore>` on the reads pool for that issuer, built as `wire/asks.rs` builds
+//!   the `Asks` slot (which has no getter), and a [`PgAskLookup`] on the reads pool. Both share
+//!   the issuer's ASK series, so `Q-nnn` stays unique. `N more`, `Total N` and MCX fixes then go
+//!   to `PetiDeal`, and a bare number or an `AMBIGUOUS` top-up or fix opens one ask. Without a
+//!   valid issuer `with_asks` is left unset.
 //!
 //! `wire` does no I/O: no DB call, connect or DNS.
 // The port `Error` is >= 256 bytes by design (04-lld/00-error-codes §1); allowed here as in state.rs.
@@ -53,24 +60,30 @@ use sqlx::{PgPool, Row};
 use tokio::io::{AsyncRead, AsyncWrite, ReadBuf};
 use tokio::net::TcpStream;
 use tokio::task::AbortHandle;
+#[cfg(feature = "postgres")]
+use toolaah_asks::open_answer::OpenAnswer;
+#[cfg(feature = "postgres")]
+use toolaah_asks::pg::PgAskStore;
 use toolaah_clock::Clock;
 #[cfg(feature = "postgres")]
 use toolaah_clock::SystemClock;
 #[cfg(feature = "postgres")]
+use toolaah_delivery::pg::DEFAULT_ISSUER_KEY;
+#[cfg(feature = "postgres")]
 use toolaah_idem::idem::{IdemService, PgMsgClaimStore};
 use toolaah_notify::notifier::Notifier;
-#[cfg(feature = "postgres")]
-use toolaah_ports::Idem;
 use toolaah_ports::{
     AiAdapter, AttemptOutcome, ChainStep, Error, ErrorCode, ExtractAttempt, ExtractRequest,
     ExtractResponse, ExtractStatus, FixLine, Intent, ParseCtx, ParseErr, Settings, Side, WaParse,
 };
 #[cfg(feature = "postgres")]
-use toolaah_types::{AskId, TradeId, Version};
+use toolaah_ports::{AskRef, Idem};
+#[cfg(feature = "postgres")]
+use toolaah_types::{AskId, IssuerId, TradeId, Version};
 use toolaah_types::{Money, Qty};
 use toolaah_wa_flow::inbound_flow::WaIntentCodec;
 #[cfg(feature = "postgres")]
-use toolaah_wa_flow::inbound_flow::{CutTrade, InboundFlow, LookupFuture, QtyCutLookup};
+use toolaah_wa_flow::inbound_flow::{AskLookup, CutTrade, InboundFlow, LookupFuture, QtyCutLookup};
 use toolaah_wa_parse::groups::GroupConfig;
 use toolaah_wa_parse::wa_parser::WaParser;
 
@@ -167,6 +180,13 @@ pub fn wire(b: &mut StateBuilder, deps: &Deps) {
             Some(client) => flow.with_ai(
                 client.clone(),
                 Arc::new(SettingsWaIntent::new(deps.settings.clone())),
+            ),
+            None => flow,
+        };
+        let flow = match default_issuer(deps.settings.as_ref()) {
+            Some(issuer) => flow.with_asks(
+                Arc::new(OpenAnswer::new(PgAskStore::new(pg.reads().clone(), issuer))),
+                Arc::new(PgAskLookup::new(pg.reads().clone())),
             ),
             None => flow,
         };
@@ -308,6 +328,56 @@ impl QtyCutLookup for PgQtyCutLookup {
         reply_to_msg_id: &'a str,
     ) -> LookupFuture<'a, Option<AskId>> {
         Box::pin(self.ask(chat_jid, reply_to_msg_id))
+    }
+}
+
+/// The Settings `default_issuer` by the `wire/asks.rs` rule: a JSON integer or a JSON string of
+/// digits, above 0. `None` when missing or not an issuer id.
+#[cfg(feature = "postgres")]
+fn default_issuer(settings: &dyn Settings) -> Option<IssuerId> {
+    let text = settings.get(DEFAULT_ISSUER_KEY).ok()?.value;
+    let text = text.trim();
+    let raw = text
+        .strip_prefix('"')
+        .and_then(|t| t.strip_suffix('"'))
+        .unwrap_or(text);
+    raw.parse::<i64>()
+        .ok()
+        .filter(|i| *i > 0)
+        .map(IssuerId::new)
+}
+
+/// The oldest ask whose `claim_key` is `$1` (`ask.claim_key` is not unique).
+#[cfg(feature = "postgres")]
+const ASK_FOR_CLAIM: &str = "SELECT id, q_no FROM ask WHERE claim_key = $1 ORDER BY id LIMIT 1";
+
+/// The CR-176 `AskLookup` on the `PgDb` reads pool; one read, no lock, no write.
+#[cfg(feature = "postgres")]
+pub struct PgAskLookup {
+    pool: PgPool,
+}
+
+#[cfg(feature = "postgres")]
+impl PgAskLookup {
+    /// A lookup over `pool`; no I/O.
+    pub fn new(pool: PgPool) -> PgAskLookup {
+        PgAskLookup { pool }
+    }
+
+    async fn ask(&self, claim_key: &str) -> Result<Option<AskRef>, Error> {
+        let row: Option<(i64, String)> = sqlx::query_as(ASK_FOR_CLAIM)
+            .bind(claim_key)
+            .fetch_optional(&self.pool)
+            .await
+            .map_err(db_err)?;
+        Ok(row.map(|(id, q_no)| AskRef::new(AskId::new(id), q_no)))
+    }
+}
+
+#[cfg(feature = "postgres")]
+impl AskLookup for PgAskLookup {
+    fn ask_for_claim<'a>(&'a self, claim_key: &'a str) -> LookupFuture<'a, Option<AskRef>> {
+        Box::pin(self.ask(claim_key))
     }
 }
 

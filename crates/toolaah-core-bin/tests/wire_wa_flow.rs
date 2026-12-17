@@ -25,6 +25,11 @@
 //! a local TCP listener that answers one `POST /v1/extract` with a booking. With the URL, the
 //! wired flow sends an unreadable text to it and applies the answer (one trade, 👀 and 👍); with
 //! no URL the same text is chat.
+//!
+//! CR-176: the `cr176_*` cases set an issuer row and `default_issuer` (so the flow gets the M20
+//! `Asks` through `with_asks`) and play the golden top-up, fix and bare-number shapes: `N more`
+//! and `Total N` quoting a booking made through the same router, an MCX fix quoting one, and a bare
+//! number. A case without `default_issuer` checks that the flow then opens no ask.
 // The port `Error` is >= 256 bytes by design (04-lld/00-error-codes §1); allowed here as in state.rs.
 #![allow(clippy::result_large_err)]
 
@@ -106,23 +111,29 @@ impl Harness {
     /// The app on a fresh `full_db` schema; `fail_ledger` makes every `append` fail. `None` (after
     /// `SKIP db`) without a test database.
     async fn new(name: &str, fail_ledger: bool) -> Option<Harness> {
-        Harness::open(name, fail_ledger, false, None).await
+        Harness::open(name, fail_ledger, false, false, None).await
     }
 
     /// `new` plus `wire::notes::wire` and an issuer as `default_issuer` (CR-165).
     async fn with_settle(name: &str) -> Option<Harness> {
-        Harness::open(name, false, true, None).await
+        Harness::open(name, false, true, true, None).await
     }
 
     /// `new` with `ai.chain.wa_intent` set to the mock provider and, when `url` is set, the
     /// ai-adapter URL (CR-175).
     async fn with_ai(name: &str, url: Option<&str>) -> Option<Harness> {
-        Harness::open(name, false, false, Some(url)).await
+        Harness::open(name, false, false, false, Some(url)).await
+    }
+
+    /// `new` plus an issuer as `default_issuer`, so the flow has `with_asks` (CR-176).
+    async fn with_asks(name: &str) -> Option<Harness> {
+        Harness::open(name, false, true, false, None).await
     }
 
     async fn open(
         name: &str,
         fail_ledger: bool,
+        issuer: bool,
         settle: bool,
         ai: Option<Option<&str>>,
     ) -> Option<Harness> {
@@ -133,7 +144,7 @@ impl Harness {
             ("fr60_bullion_jid", "\"120363000000000001@g.us\""),
             ("fr60_delivery_jid", "\"120363000000000002@g.us\""),
         ]);
-        if settle {
+        if issuer {
             let mut c = db.connect().await;
             let issuer: i64 = sqlx::query_scalar(
                 "INSERT INTO issuer (legal_co, gstin, fy_series) \
@@ -611,8 +622,9 @@ async fn wire_wa_flow_forced_failure_commits_nothing() {
     h.close().await;
 }
 
-/// AC6 to AC8: an unknown party, a `fix` and a `cancel` each write no trade, `wa_react` or event;
-/// the claim is DONE 422 with one group note.
+/// AC6 to AC8: an unknown party and a `cancel` each write no trade, `wa_react` or event; the
+/// claim is DONE 422 with one group note. CR-176: a `fix` that quotes nothing and names no party
+/// is `AMBIGUOUS`; with no `Asks` (no `default_issuer`) it is DONE 200 with no write and no reply.
 #[tokio::test]
 async fn wire_wa_flow_unknown_party_fix_and_cancel_write_nothing() {
     let _g = DB.lock().await;
@@ -621,12 +633,18 @@ async fn wire_wa_flow_unknown_party_fix_and_cancel_write_nothing() {
     };
     for (msg, text) in [
         ("m-cr158-nobody", "1 peti -400 Nobody Here"),
-        ("m-cr158-fix", "mcx price 151982"),
         ("m-cr158-cancel", "cancel Usha Jwels 2 peti"),
     ] {
         assert_eq!(h.inbound(msg, text).await, 422, "{text}");
         h.assert_wrote_only_note(msg).await;
     }
+    let msg = "m-cr158-fix";
+    assert_eq!(h.inbound(msg, "mcx price 151982").await, 200);
+    assert_eq!(h.trades(msg).await, 0);
+    assert_eq!(h.reacts(msg).await, 0);
+    assert_eq!(h.events(msg).await, 0);
+    assert_eq!(h.replies(msg).await, 0);
+    assert_eq!(h.total("SELECT count(*) FROM ask").await, 0);
     assert_eq!(h.total("SELECT count(*) FROM trade").await, 0);
     h.close().await;
 }
@@ -1172,5 +1190,298 @@ async fn cr166_reply_before_its_question_ack_still_settles() {
     assert_eq!(h.outbox_state(question).await, "DONE");
     assert_eq!(h.settlements().await, [(ask, 35_455)]);
     assert_eq!(h.ask_state(ask).await, "ANSWERED");
+    h.close().await;
+}
+
+// ---------------------------------------------------------------- CR-176 top-ups, fixes, asks
+
+impl Harness {
+    /// `text` from SENDER replying to `reply_to`, with the right bearer: 202 with eyes, then the
+    /// claim's `http_status` once it is DONE.
+    async fn eyes(&self, msg_id: &str, text: &str, reply_to: Option<&str>) -> i32 {
+        let (status, body) = self
+            .post_inbound(Some(TOKEN), msg_id, text, SENDER, reply_to)
+            .await;
+        assert_eq!(status, 202, "{msg_id}: {body}");
+        assert_eq!(
+            body,
+            json!({"state": "IN_PROGRESS", "eyes": true}),
+            "{msg_id}"
+        );
+        self.done_status(msg_id).await
+    }
+
+    /// `(id, qty_packages, qty, premium_paise, version)` of every trade, by id.
+    async fn all_trades(&self) -> Vec<(i64, Option<i64>, i64, Option<i64>, i32)> {
+        let mut c = self.conn().await;
+        sqlx::query_as(
+            "SELECT id, qty_packages, qty, premium_paise, version FROM trade ORDER BY id",
+        )
+        .fetch_all(&mut c)
+        .await
+        .unwrap()
+    }
+
+    /// The `action` of every event on trade `id`, by seq.
+    async fn trade_events(&self, id: i64) -> Vec<String> {
+        let mut c = self.conn().await;
+        sqlx::query_scalar(
+            "SELECT action FROM event WHERE object_type = 'trade' \
+             AND object_id = $1::bigint::text ORDER BY seq",
+        )
+        .bind(id)
+        .fetch_all(&mut c)
+        .await
+        .unwrap()
+    }
+
+    /// The `text` of every `wa_reply` to `msg_id`.
+    async fn reply_texts(&self, msg_id: &str) -> Vec<String> {
+        let mut c = self.conn().await;
+        sqlx::query_scalar(
+            "SELECT payload->>'text' FROM outbox WHERE kind = 'wa_reply' \
+             AND payload->>'reply_to' = $1 ORDER BY id",
+        )
+        .bind(msg_id)
+        .fetch_all(&mut c)
+        .await
+        .unwrap()
+    }
+
+    /// `(kind, claim_key, q_no, state)` of every ask, by id.
+    async fn asks(&self) -> Vec<(String, Option<String>, String, String)> {
+        let mut c = self.conn().await;
+        sqlx::query_as("SELECT kind, claim_key, q_no, state FROM ask ORDER BY id")
+            .fetch_all(&mut c)
+            .await
+            .unwrap()
+    }
+}
+
+/// AC6, AC12: `10 more` quoting a 6-peti booking writes one new trade of 10 peti at the opener's
+/// premium (its `src_msg_id` the `10 more` message), with the 👍 and one event; the same message
+/// id again is a replay and writes no second trade.
+#[tokio::test]
+async fn cr176_more_writes_one_new_trade_once() {
+    let _g = DB.lock().await;
+    let Some(h) = Harness::with_asks("cr176_more").await else {
+        return;
+    };
+    let open = "m-cr176-open";
+    assert_eq!(h.inbound(open, "6 peti -150 Usha Jwels").await, 200);
+    let more = "m-cr176-more";
+    assert_eq!(h.eyes(more, "10 more", Some(open)).await, 200);
+
+    let trades = h.all_trades().await;
+    assert_eq!(trades.len(), 2, "{trades:?}");
+    assert_eq!(
+        (trades[0].1, trades[0].2, trades[0].3, trades[0].4),
+        (Some(6), 6 * PETI, Some(-15_000), 1)
+    );
+    assert_eq!(
+        (trades[1].1, trades[1].2, trades[1].3, trades[1].4),
+        (Some(10), 10 * PETI, Some(-15_000), 1)
+    );
+    assert_eq!(
+        h.trades(more).await,
+        1,
+        "src_msg_id is the `10 more` message"
+    );
+    let mut c = h.conn().await;
+    let party: Vec<i64> = sqlx::query_scalar("SELECT counterparty_id FROM trade ORDER BY id")
+        .fetch_all(&mut c)
+        .await
+        .unwrap();
+    assert_eq!(party, [h.party, h.party]);
+    drop(c);
+    assert_eq!(h.reacts(more).await, 1, "one 👍");
+    assert_eq!(h.events(more).await, 1, "one event");
+    assert_eq!(h.replies(more).await, 0);
+    assert_eq!(h.total("SELECT count(*) FROM ask").await, 0);
+
+    let (status, body) = h
+        .post_inbound(Some(TOKEN), more, "10 more", SENDER, Some(open))
+        .await;
+    assert_eq!(status, 200, "a replay of the DONE claim: {body}");
+    assert_eq!(h.all_trades().await.len(), 2, "no second trade");
+    assert_eq!(h.reacts(more).await, 1);
+    assert_eq!(h.events(more).await, 1);
+    h.close().await;
+}
+
+/// AC7, AC8: `Total 10` quoting a 6-peti booking raises it to 10 (version + 1, one `trade.total`
+/// event, the 👍); `Total 6` and `Total 5` on another 6-peti booking change nothing and reply
+/// "Already 6".
+#[tokio::test]
+async fn cr176_total_adds_only_the_balance_or_says_already() {
+    let _g = DB.lock().await;
+    let Some(h) = Harness::with_asks("cr176_total").await else {
+        return;
+    };
+    let open = "m-cr176-open10";
+    assert_eq!(h.inbound(open, "6 peti -150 Usha Jwels").await, 200);
+    let total = "m-cr176-total10";
+    assert_eq!(h.eyes(total, "Total 10", Some(open)).await, 200);
+    let trades = h.all_trades().await;
+    assert_eq!(trades.len(), 1, "{trades:?}");
+    let (id, pkgs, qty, _, version) = trades[0];
+    assert_eq!((pkgs, qty, version), (Some(10), 10 * PETI, 2));
+    assert_eq!(h.trade_events(id).await, ["trade.create", "trade.total"]);
+    assert_eq!(h.reacts(total).await, 1);
+    assert_eq!(h.replies(total).await, 0);
+
+    let open = "m-cr176-open6";
+    assert_eq!(h.inbound(open, "6 peti -250 Usha Jwels").await, 200);
+    let opener = h.all_trades().await[1];
+    for (msg, text) in [("m-cr176-total6", "Total 6"), ("m-cr176-total5", "Total 5")] {
+        assert_eq!(h.eyes(msg, text, Some(open)).await, 200, "{text}");
+        assert_eq!(h.all_trades().await[1], opener, "{text}: unchanged");
+        assert_eq!(h.trade_events(opener.0).await, ["trade.create"], "{text}");
+        assert_eq!(h.reacts(msg).await, 0, "{text}: no 👍");
+        let replies = h.reply_texts(msg).await;
+        assert_eq!(replies.len(), 1, "{text}: {replies:?}");
+        let low = replies[0].to_lowercase();
+        let already = low
+            .find("already")
+            .map(|i| low[i + 7..].trim_start().starts_with('6'));
+        assert_eq!(already, Some(true), "{text}: {replies:?}");
+    }
+    assert_eq!(h.total("SELECT count(*) FROM ask").await, 0);
+    h.close().await;
+}
+
+/// GC-02e: `Total 10` with no quote writes nothing and opens one ask with its question.
+#[tokio::test]
+async fn cr176_total_without_quote_asks() {
+    let _g = DB.lock().await;
+    let Some(h) = Harness::with_asks("cr176_total_ask").await else {
+        return;
+    };
+    let msg = "m-cr176-total-none";
+    assert_eq!(h.eyes(msg, "Total 10", None).await, 200);
+    assert_eq!(h.total("SELECT count(*) FROM trade").await, 0);
+    let asks = h.asks().await;
+    assert_eq!(asks.len(), 1, "{asks:?}");
+    assert_eq!(
+        (asks[0].0.as_str(), asks[0].1.as_deref(), asks[0].3.as_str()),
+        ("ambiguous", Some(msg), "OPEN")
+    );
+    let replies = h.reply_texts(msg).await;
+    assert_eq!(replies.len(), 1, "{replies:?}");
+    assert!(replies[0].starts_with(&asks[0].2), "{replies:?}");
+    assert_eq!(h.reacts(msg).await, 0);
+    h.close().await;
+}
+
+/// AC10: `Mcx price 159320` quoting a 1-peti `UNFIXED_MCX_LATER` booking sets its MCX and
+/// `OPEN_PRICED` with one `trade.fix` event and one 👍.
+#[tokio::test]
+async fn cr176_clear_fix_applies() {
+    let _g = DB.lock().await;
+    let Some(h) = Harness::with_asks("cr176_fix").await else {
+        return;
+    };
+    let open = "m-cr176-fix-open";
+    assert_eq!(h.inbound(open, "1 peti -300 Usha Jwels").await, 200);
+    let msg = "m-cr176-fix";
+    assert_eq!(h.eyes(msg, "Mcx price 159320", Some(open)).await, 200);
+    let mut c = h.conn().await;
+    let row: (i64, Option<i64>, String, String, i32) =
+        sqlx::query_as("SELECT id, mcx_paise, pricing_type, price_state, version FROM trade")
+            .fetch_one(&mut c)
+            .await
+            .unwrap();
+    drop(c);
+    assert_eq!(
+        (row.1, row.2.as_str(), row.3.as_str(), row.4),
+        (Some(15_932_000), "UNFIXED_MCX_LATER", "OPEN_PRICED", 2)
+    );
+    assert_eq!(h.trade_events(row.0).await, ["trade.create", "trade.fix"]);
+    assert_eq!(h.reacts(msg).await, 1);
+    assert_eq!(h.replies(msg).await, 0);
+    assert_eq!(h.total("SELECT count(*) FROM ask").await, 0);
+    h.close().await;
+}
+
+/// AC11 (GC-04b): open trades of the party at -1100 and -1000 make the part-line fix ambiguous:
+/// no write, one ask and one question.
+#[tokio::test]
+async fn cr176_ambiguous_fix_asks() {
+    let _g = DB.lock().await;
+    let Some(h) = Harness::with_asks("cr176_fix_ask").await else {
+        return;
+    };
+    let first = "m-cr176-1100";
+    assert_eq!(h.inbound(first, "2 peti -1100 Usha Jwels").await, 200);
+    assert_eq!(
+        h.inbound("m-cr176-1000", "2 peti -1000 Usha Jwels").await,
+        200
+    );
+    let before = h.all_trades().await;
+    let msg = "m-cr176-fix-amb";
+    let text = "Mcx price 3 peti - 177008 , 1 peti - 176500";
+    assert_eq!(h.eyes(msg, text, Some(first)).await, 200);
+    assert_eq!(h.all_trades().await, before, "no write");
+    assert_eq!(
+        h.total("SELECT count(*) FROM event WHERE action = 'trade.fix'")
+            .await,
+        0
+    );
+    let asks = h.asks().await;
+    assert_eq!(asks.len(), 1, "{asks:?}");
+    assert_eq!(
+        (asks[0].0.as_str(), asks[0].1.as_deref()),
+        ("ambiguous", Some(msg))
+    );
+    let replies = h.reply_texts(msg).await;
+    assert_eq!(replies.len(), 1, "{replies:?}");
+    assert!(replies[0].starts_with(&asks[0].2), "{replies:?}");
+    assert_eq!(h.reacts(msg).await, 0);
+    h.close().await;
+}
+
+/// AC13: with `default_issuer`, `149450` opens one `ambiguous` ask keyed by the message id and
+/// queues one MCX-or-net question; a redelivery is a replay with no second ask. Without
+/// `default_issuer` it is chat: no ask, DONE 200, no reply.
+#[tokio::test]
+async fn cr176_bare_number_asks_only_with_asks() {
+    let _g = DB.lock().await;
+    let Some(h) = Harness::with_asks("cr176_bare").await else {
+        return;
+    };
+    let msg = "m-cr176-bare";
+    assert_eq!(h.eyes(msg, "149450", None).await, 200);
+    let asks = h.asks().await;
+    assert_eq!(asks.len(), 1, "{asks:?}");
+    assert_eq!(
+        (asks[0].0.as_str(), asks[0].1.as_deref(), asks[0].3.as_str()),
+        ("ambiguous", Some(msg), "OPEN")
+    );
+    let replies = h.reply_texts(msg).await;
+    assert_eq!(replies.len(), 1, "{replies:?}");
+    println!("cr176 question: {}", replies[0]);
+    assert!(replies[0].starts_with(&asks[0].2), "{replies:?}");
+    assert!(replies[0].contains("MCX or net?"), "{replies:?}");
+    assert_eq!(h.total("SELECT count(*) FROM trade").await, 0);
+    let (status, _) = h
+        .post_inbound(Some(TOKEN), msg, "149450", SENDER, None)
+        .await;
+    assert_eq!(status, 200, "replay");
+    assert_eq!(h.asks().await.len(), 1, "no second ask");
+    assert_eq!(h.replies(msg).await, 1);
+    h.close().await;
+
+    let Some(h) = Harness::new("cr176_bare_no_asks", false).await else {
+        return;
+    };
+    let msg = "m-cr176-bare-chat";
+    let (status, body) = h
+        .post_inbound(Some(TOKEN), msg, "149450", SENDER, None)
+        .await;
+    assert_eq!(status, 202, "{body}");
+    assert_eq!(body, json!({"state": "IN_PROGRESS", "eyes": false}));
+    assert_eq!(h.done_status(msg).await, 200);
+    assert_eq!(h.total("SELECT count(*) FROM ask").await, 0);
+    assert_eq!(h.replies(msg).await, 0);
     h.close().await;
 }

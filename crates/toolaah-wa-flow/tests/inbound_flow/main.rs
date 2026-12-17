@@ -1,10 +1,12 @@
 //! U1.57 tests: `InboundFlow` (M24) over `toolaah-ports` mocks, a fake `ApplyDeal` and a fake clock.
 //! CR-165 adds the qty-cut and answer routes over a fake `QtyCutLookup` and `MockSettleService`.
 //! CR-175 adds the AI fallback over `MockAiAdapter` and a fake `WaIntentCodec` (`ai.rs`).
+//! CR-176 adds top-ups, bare numbers and the ask step over a fake `Asks` and `AskLookup` (`asks.rs`).
 // `Error` is >= 256 bytes by contract (04-lld/00-error-codes §1); the mock closures return it.
 #![allow(clippy::result_large_err)]
 
 mod ai;
+mod asks;
 
 use std::future::Future;
 use std::pin::Pin;
@@ -13,10 +15,10 @@ use std::task::{Context, Poll, Waker};
 use std::time::Duration;
 
 use toolaah_ports::{
-    AskRef, Claim, Clock, Error, ErrorCode, InboundAck, Intent, IstDate, MockDb, MockIdem,
-    MockNotify, MockOutbox, MockSettleService, MockTx, MockWaParse, Mono, OutboxKind, ParseErr,
-    QtyCut, Settlement, SettlementId, Source, StoredResult, Tx, UtcTime, WaFlow, WaInbound,
-    WriteCtx,
+    AskOpen, AskRef, Claim, Clock, Error, ErrorCode, FieldErr, InboundAck, Intent, IstDate, MockDb,
+    MockIdem, MockNotify, MockOutbox, MockSettleService, MockTx, MockWaParse, Mono, OutboxKind,
+    ParseErr, QtyCut, Settlement, SettlementId, Source, StoredResult, Tx, UtcTime, WaFlow,
+    WaInbound, WriteCtx,
 };
 use toolaah_types::{AskId, Money, OutboxId, Qty, TradeId, Version};
 use toolaah_wa_flow::inbound_flow::{
@@ -125,6 +127,8 @@ enum ApplyMode {
     Pending,
     /// Resolves `Ok` once `Rec::gate` is opened.
     Gate,
+    /// `AMBIGUOUS` with one `candidates[i]` field per id, as `route_fix` gives (CR-176).
+    Candidates(&'static [&'static str]),
 }
 
 /// Every port call the flow made, in one place.
@@ -151,6 +155,10 @@ struct Rec {
     extracts: Vec<toolaah_ports::ExtractRequest>,
     /// `WaIntentCodec::intent` arguments (CR-175).
     answers: Vec<String>,
+    /// `AskLookup::ask_for_claim` arguments (CR-176).
+    ask_lookups: Vec<String>,
+    /// `Asks::open` calls (CR-176).
+    opens: Vec<AskOpen>,
 }
 
 struct FakeApply {
@@ -190,6 +198,15 @@ impl ApplyDeal for FakeApply {
                 ApplyMode::Gate => {
                     gate.notified().await;
                     Ok(())
+                }
+                ApplyMode::Candidates(ids) => {
+                    let mut err = Error::new(ErrorCode::Ambiguous, "fake apply");
+                    err.fields = ids
+                        .iter()
+                        .enumerate()
+                        .map(|(i, id)| FieldErr::new(format!("candidates[{i}]"), *id))
+                        .collect();
+                    Err(err)
                 }
             }
         })
@@ -248,6 +265,17 @@ fn build_with(
     intent: Option<Intent>,
     cut: Option<CutSetup>,
     ai: Option<ai::AiSetup>,
+) -> Harness {
+    build_all(setup, intent, cut, ai, None)
+}
+
+/// `build_with`, plus `with_asks` on the fake `Asks` and `AskLookup` `asks` makes when set (CR-176).
+fn build_all(
+    setup: Setup,
+    intent: Option<Intent>,
+    cut: Option<CutSetup>,
+    ai: Option<ai::AiSetup>,
+    asks: Option<asks::AskSetup>,
 ) -> Harness {
     let rec = Arc::new(Mutex::new(Rec::default()));
     let clock = TestClock::at(Duration::from_secs(10));
@@ -338,6 +366,13 @@ fn build_with(
         Some(ai) => {
             let (adapter, codec) = ai.ports(&rec);
             flow.with_ai(adapter, codec)
+        }
+        None => flow,
+    };
+    let flow = match asks {
+        Some(asks) => {
+            let (asks, lookup) = asks.ports(&rec);
+            flow.with_asks(asks, lookup)
         }
         None => flow,
     };
