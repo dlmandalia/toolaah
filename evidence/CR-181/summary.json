@@ -1,0 +1,29 @@
+{
+  "unit": "U3.02c",
+  "commit": "06f8cc77f413fbbe0b8f0262a9133a3bf6ff5a0e",
+  "image_digests": ["sha256:fcee548c3244b084df9f26acc08c9031b7a05bf421f578eaee5a70784aa99966", "sha256:1b919d7d8463f4d2adb058c7026994ebe23c918c4f6b107fb10d1a6ddacaba8f", "sha256:75a1d273f8851829c447b4dabf855e03a92d52609cc31d74ae1ef6ec6e60ba6f", "sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a", "sha256:fd1be98c856265b7bb97ac8b029a2e4b1fe758ceb850caadbd1976ceb4553491"],
+  "pass": false,
+  "numbers": {
+    "save_n": 200,
+    "save_p50_us": 4884,
+    "save_p95_us": 5976,
+    "save_p99_us": 6546,
+    "save_max_us": 7196,
+    "reallot_n": 0,
+    "reallot_p50_us": 0,
+    "reallot_p95_us": 0,
+    "reallot_p99_us": 0,
+    "reallot_max_us": 0,
+    "reallot_pickup_p95_us": 0,
+    "reallot_snapshot_p95_us": 0,
+    "reallot_solve_p95_us": 0,
+    "reallot_alloc_txn_p95_us": 0,
+    "reallot_fanout_p95_us": 0,
+    "reallot_hop_p95_sum_us": 0,
+    "dashboard_n": 200,
+    "dashboard_p50_us": 1504,
+    "dashboard_p95_us": 1729,
+    "dashboard_p99_us": 1922,
+    "dashboard_max_us": 2833
+  }
+}

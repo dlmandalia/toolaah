@@ -1,4 +1,4 @@
-//! Real-clock driver for the U3.02c flows on the PC stack (CR-173).
+//! Real-clock driver for the U3.02c flows on the PC stack (CR-173, CR-181).
 //!
 //! [`RealClockDriver`] makes the same core requests the UI makes
 //! (`tests/e2e/ui/lib/api.mjs`) and feeds [`RunInput`] unchanged:
@@ -8,29 +8,49 @@
 //!   then one `PATCH /v1/trades/{id}` with `If-Match: <version>`, a fresh
 //!   `Idempotency-Key`, `X-Source: ui` and `X-Actor: ui` is timed.
 //! - Dashboard: one `GET /v1/dashboard` per sample, timed.
-//! - Re-allot: the six G7 points of one re-allot per sample, from the port,
-//!   passed on as they come.
+//! - Re-allot: per sample, one more throwaway trade is created and saved
+//!   the same way (untimed, its own keys), then the port is asked for the
+//!   six G7 points of that save's re-allot, which are passed on as they come.
 //!
 //! Save and dashboard are client-side times, request sent to full response
 //! read (connect included, loopback), in µs: the stack records no M35 save
 //! t2 -> t6 points, so this is the fallback (`evidence/CR-173/defects.md`).
 //! A sample counts only on a 200. A timeout or any other failure is an
 //! incomplete attempt with its reason; it is never retried and no attempt
-//! is added. The real port's re-allot is [`Unsupported`]: no product code
-//! records the G7 points.
+//! is added.
 //!
-//! Every stack call goes through [`CorePort`] and every time read through
-//! [`Timer`]. The driver never calls `/v1/test/clock` and never sets or
-//! moves a fake clock.
+//! Re-allot on the real port ([`StackCore`], CR-181): no product code
+//! enqueues a re-allot after a save (CR-179 defect b), so the port inserts
+//! the trigger itself, `outbox (kind, payload)` = `('reallot',
+//! {"trade_id", "version"})` with the version the PATCH returned, as bind
+//! parameters. It reads every `metric_latency` `path = 'reallot'` row
+//! before the insert, then polls the same select every [`REALLOT_POLL`]
+//! until the multiset difference holds a row or [`REALLOT_TIMEOUT`]
+//! passes; [`sample_from_rows`] maps that difference to the points or an
+//! error, nothing estimated, repaired or retried. The table has no trade
+//! key, so samples run one at a time. Two guards stop the run as
+//! [`Unsupported`]: no row for the first sample (on `compose.test.yml` core
+//! runs on the `FakeClock`, and an outbox row inserted from outside wakes
+//! no worker), and a `t_commit` not after the previous valid sample's (core's
+//! clock does not move with real time). A DB that cannot be reached, read
+//! or written is `Unsupported` too. The DB is `addrs::db_addr()`
+//! (`TOOLAAH_REPLAY_DB_ADDR`) as `toolaah_app`, password from
+//! `tests/.secrets/pg_app_password`.
+//!
+//! Every stack call goes through [`CorePort`] and every time read of the
+//! driver through [`Timer`]. Neither the driver nor the port calls
+//! `/v1/test/clock` or sets or moves a fake clock.
 
 use std::fmt;
 use std::io::{Read, Write};
 use std::net::{SocketAddr, TcpStream};
+use std::path::PathBuf;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Duration;
 
 use serde_json::{Value, json};
 
+use super::reallot_db::{ReallotDb, ReallotRow};
 use super::{Flow, MIN_SAMPLES, ReallotPoints, RunInput};
 use crate::replay::http::{HttpError, MAX_BODY, Response, parse_response};
 use crate::replay::timing::Stopwatch;
@@ -46,8 +66,16 @@ pub const DASHBOARD_TIMEOUT: Duration = Duration::from_secs(10);
 pub const SETUP_TIMEOUT: Duration = Duration::from_secs(10);
 /// `commodity.id` of silver (first row of `contracts/sql/0001_unit_commodity.sql`).
 pub const SILVER_ID: i64 = 1;
-/// Where the missing stack points are written up.
-pub const DEFECTS: &str = "evidence/CR-173/defects.md";
+/// Wait for a sample's `metric_latency` re-allot row: above the 3 s hard
+/// cap plus the worker's 1 s recheck (`holding::RECHECK`), so a slow
+/// re-allot is measured and failed by the gate instead of being cut off.
+pub const REALLOT_TIMEOUT: Duration = Duration::from_secs(10);
+/// Poll interval of the `metric_latency` select while waiting for a row.
+pub const REALLOT_POLL: Duration = Duration::from_millis(25);
+/// Timeout of the DB connect (pool acquire).
+pub const DB_CONNECT_TIMEOUT: Duration = Duration::from_secs(5);
+/// Where what the stack cannot measure is written up.
+pub const DEFECTS: &str = "evidence/CR-181/defects.md";
 
 /// One request to core, built by the driver.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -78,16 +106,41 @@ impl Request {
 pub struct Unsupported {
     pub flow: Flow,
     /// What the stack is missing.
-    pub why: &'static str,
+    pub why: String,
 }
 
 impl Unsupported {
-    /// Re-allot: no G7 points are recorded on the stack.
-    pub fn reallot() -> Self {
+    /// Re-allot: the DB cannot be connected to, or `metric_latency` or
+    /// `outbox` cannot be read or written.
+    pub fn reallot_db(err: &str) -> Self {
         Self {
             flow: Flow::Reallot,
-            why: "the stack records none of the G7 points t_commit, t_pickup, t_solve0, \
-                  t_solve1, t_alloc_commit, t_visible (no product caller of Metrics::latency)",
+            why: format!("the driver cannot read metric_latency or write outbox: {err}"),
+        }
+    }
+
+    /// Re-allot: the first sample's driver-inserted trigger gave no row.
+    pub fn reallot_no_pickup() -> Self {
+        Self {
+            flow: Flow::Reallot,
+            why: format!(
+                "the stack picked up no driver-triggered re-allot: no metric_latency reallot row \
+                 within {REALLOT_TIMEOUT:?} of the first sample's outbox row (on compose.test.yml \
+                 core runs on the FakeClock, and an outbox row inserted from outside wakes no \
+                 worker)"
+            ),
+        }
+    }
+
+    /// Re-allot: `t_commit` did not advance past the previous valid sample's.
+    pub fn reallot_clock_frozen(prev_us: u64, t_commit_us: u64) -> Self {
+        Self {
+            flow: Flow::Reallot,
+            why: format!(
+                "t_commit {t_commit_us} us is not after the previous sample's {prev_us} us: \
+                 core's clock does not move with real time, so the points are not a real-clock \
+                 measurement"
+            ),
         }
     }
 }
@@ -116,8 +169,14 @@ pub trait CorePort {
     /// One HTTP request to core: create counterparty, create trade, patch
     /// trade (save) or get dashboard.
     fn send(&mut self, req: &Request) -> Result<Response, HttpError>;
-    /// The six G7 points of re-allot sample `seq`.
-    fn reallot_points(&mut self, seq: usize) -> Result<ReallotPoints, ReallotError>;
+    /// The six G7 points of the re-allot of re-allot sample `seq`'s save:
+    /// trade `trade_id` at the `version` its PATCH returned.
+    fn reallot_points(
+        &mut self,
+        seq: usize,
+        trade_id: i64,
+        version: i64,
+    ) -> Result<ReallotPoints, ReallotError>;
 }
 
 /// The only time source of the driver.
@@ -144,8 +203,8 @@ pub struct HttpCore {
     pub addr: SocketAddr,
 }
 
-impl CorePort for HttpCore {
-    fn send(&mut self, req: &Request) -> Result<Response, HttpError> {
+impl HttpCore {
+    pub fn send(&self, req: &Request) -> Result<Response, HttpError> {
         let mut stream = TcpStream::connect_timeout(&self.addr, req.timeout)?;
         stream.set_read_timeout(Some(req.timeout))?;
         stream.set_write_timeout(Some(req.timeout))?;
@@ -158,10 +217,165 @@ impl CorePort for HttpCore {
             .read_to_end(&mut raw)?;
         parse_response(&raw)
     }
+}
 
-    fn reallot_points(&mut self, _seq: usize) -> Result<ReallotPoints, ReallotError> {
-        Err(ReallotError::Unsupported(Unsupported::reallot()))
+/// The real port: core over [`HttpCore`], re-allot points from the stack's
+/// Postgres. The DB is connected on the first re-allot call.
+#[derive(Debug)]
+pub struct StackCore {
+    pub http: HttpCore,
+    db_addr: SocketAddr,
+    password_file: PathBuf,
+    db: Option<ReallotDb>,
+    /// `t_commit` of the last sample that passed the row rules.
+    prev_t_commit: Option<u64>,
+}
+
+impl StackCore {
+    pub fn new(http: HttpCore, db_addr: SocketAddr, password_file: PathBuf) -> Self {
+        Self {
+            http,
+            db_addr,
+            password_file,
+            db: None,
+            prev_t_commit: None,
+        }
     }
+
+    fn db(&mut self) -> Result<&ReallotDb, ReallotError> {
+        if self.db.is_none() {
+            let db = ReallotDb::connect(self.db_addr, &self.password_file, DB_CONNECT_TIMEOUT)
+                .map_err(|e| ReallotError::Unsupported(Unsupported::reallot_db(&e)))?;
+            self.db = Some(db);
+        }
+        self.db
+            .as_ref()
+            .ok_or_else(|| ReallotError::Unsupported(Unsupported::reallot_db("no pool")))
+    }
+}
+
+impl CorePort for StackCore {
+    fn send(&mut self, req: &Request) -> Result<Response, HttpError> {
+        self.http.send(req)
+    }
+
+    /// Inserts this save's `reallot` outbox row, then waits for the one new
+    /// `metric_latency` re-allot row. Never touches core's clock.
+    fn reallot_points(
+        &mut self,
+        seq: usize,
+        trade_id: i64,
+        version: i64,
+    ) -> Result<ReallotPoints, ReallotError> {
+        let unsupported = |e: String| ReallotError::Unsupported(Unsupported::reallot_db(&e));
+        let db = self.db()?;
+        let before = db.reallot_rows().map_err(unsupported)?;
+        db.enqueue_reallot(trade_id, version).map_err(unsupported)?;
+        let wait = Stopwatch::new();
+        let after = loop {
+            let after = db.reallot_rows().map_err(unsupported)?;
+            if !new_rows(&before, &after).is_empty() || wait.now() >= REALLOT_TIMEOUT {
+                break after;
+            }
+            std::thread::sleep(REALLOT_POLL);
+        };
+        let points = sample_from_rows(&before, &after, self.prev_t_commit, seq)?;
+        self.prev_t_commit = Some(points.t_commit_us);
+        Ok(points)
+    }
+}
+
+/// The rows of `after` not in `before`, as a multiset difference: a row
+/// equal to one old row is new only when `after` holds it more often.
+pub fn new_rows<'a>(before: &[ReallotRow], after: &'a [ReallotRow]) -> Vec<&'a ReallotRow> {
+    let mut old: Vec<&ReallotRow> = before.iter().collect();
+    after
+        .iter()
+        .filter(|r| match old.iter().position(|b| b == r) {
+            Some(i) => {
+                old.swap_remove(i);
+                false
+            }
+            None => true,
+        })
+        .collect()
+}
+
+/// Re-allot sample `seq` from the `metric_latency` re-allot rows read
+/// before its trigger and after the wait. Exactly one new `ok` row with
+/// six non-null, non-negative points gives those points unchanged (points
+/// that go backwards included, for `evaluate` to fail); anything else is a
+/// failed sample, except no row at seq 0 or a `t_commit` not after
+/// `prev_t_commit`, which are [`Unsupported`].
+pub fn sample_from_rows(
+    before: &[ReallotRow],
+    after: &[ReallotRow],
+    prev_t_commit: Option<u64>,
+    seq: usize,
+) -> Result<ReallotPoints, ReallotError> {
+    let fresh = new_rows(before, after);
+    let row = match fresh.as_slice() {
+        [] if seq == 0 => return Err(ReallotError::Unsupported(Unsupported::reallot_no_pickup())),
+        [] => {
+            return Err(ReallotError::Failed(format!(
+                "no metric_latency reallot row within {REALLOT_TIMEOUT:?}"
+            )));
+        }
+        [row] => *row,
+        many => {
+            return Err(ReallotError::Failed(format!(
+                "{} new reallot rows; cannot tell which is this sample's",
+                many.len()
+            )));
+        }
+    };
+    if row.outcome != "ok" {
+        return Err(ReallotError::Failed(format!(
+            "reallot row outcome {} (want ok)",
+            row.outcome
+        )));
+    }
+    let named = row.points();
+    let nulls: Vec<&str> = named
+        .iter()
+        .filter(|(_, v)| v.is_none())
+        .map(|(n, _)| *n)
+        .collect();
+    if !nulls.is_empty() {
+        let mut why = format!("reallot row has null {}", nulls.join(", "));
+        if row.t_commit.is_none() {
+            why += "; t_commit null: the save's stamp was not in core's STAMPS book \
+                    (120 s / 4,096 entries)";
+        }
+        return Err(ReallotError::Failed(why));
+    }
+    let negative: Vec<String> = named
+        .iter()
+        .filter_map(|(n, v)| v.filter(|x| *x < 0).map(|x| format!("{n} {x}")))
+        .collect();
+    if !negative.is_empty() {
+        return Err(ReallotError::Failed(format!(
+            "reallot row has negative {}",
+            negative.join(", ")
+        )));
+    }
+    let us = |v: Option<i64>| v.and_then(|x| u64::try_from(x).ok()).unwrap_or_default();
+    let points = ReallotPoints {
+        t_commit_us: us(row.t_commit),
+        t_pickup_us: us(row.t_pickup),
+        t_solve0_us: us(row.t_solve0),
+        t_solve1_us: us(row.t_solve1),
+        t_alloc_commit_us: us(row.t_alloc_commit),
+        t_visible_us: us(row.t_visible),
+    };
+    if let Some(prev) = prev_t_commit
+        && points.t_commit_us <= prev
+    {
+        return Err(ReallotError::Unsupported(
+            Unsupported::reallot_clock_frozen(prev, points.t_commit_us),
+        ));
+    }
+    Ok(points)
 }
 
 /// The bytes of `req` on the wire: request line, `Host`, `Connection:
@@ -397,7 +611,7 @@ impl<P: CorePort, T: Timer> RealClockDriver<P, T> {
         let counterparty_id = self.counterparty()?;
         let save = self.save(counterparty_id);
         let dashboard = self.dashboard();
-        let reallot = self.reallot();
+        let reallot = self.reallot(counterparty_id);
         Ok(Run {
             counterparty_id,
             save,
@@ -451,17 +665,52 @@ impl<P: CorePort, T: Timer> RealClockDriver<P, T> {
         run
     }
 
-    fn reallot(&mut self) -> Result<FlowRun<ReallotPoints>, Unsupported> {
+    /// Per attempt: an untimed throwaway trade and save, then the points of
+    /// that save's re-allot. A failed create or PATCH is incomplete and
+    /// asks the port for nothing.
+    fn reallot(&mut self, counterparty_id: i64) -> Result<FlowRun<ReallotPoints>, Unsupported> {
         let mut run = FlowRun::new(Flow::Reallot);
         for seq in 0..self.cfg.n {
             run.attempts += 1;
-            match self.port.reallot_points(seq) {
+            let (trade_id, version) = match self.reallot_save(counterparty_id, seq) {
+                Ok(t) => t,
+                Err(e) => {
+                    run.miss(seq, format!("setup: {e}"));
+                    continue;
+                }
+            };
+            match self.port.reallot_points(seq, trade_id, version) {
                 Ok(points) => run.samples.push(points),
                 Err(ReallotError::Failed(why)) => run.miss(seq, why),
                 Err(ReallotError::Unsupported(u)) => return Err(u),
             }
         }
         Ok(run)
+    }
+
+    /// Creates and saves re-allot sample `seq`'s trade; its id and the
+    /// version the PATCH returned.
+    fn reallot_save(&mut self, counterparty_id: i64, seq: usize) -> Result<(i64, i64), String> {
+        let create = create_trade_request(&self.key("reallot-trade", seq), counterparty_id, seq);
+        let (id, version) = expect_json(self.port.send(&create), 201, "POST /v1/trades")
+            .and_then(|v| trade_id_version(&v))?;
+        let trade_id: i64 = id
+            .parse()
+            .map_err(|_| format!("POST /v1/trades id {id:?} is not an integer"))?;
+        let patch = patch_request(&self.key("reallot-save", seq), &id, &version, seq);
+        let saved = expect_json(self.port.send(&patch), 200, "PATCH /v1/trades/{id}")?;
+        let version = match &saved["version"] {
+            Value::Number(n) => n.as_i64(),
+            Value::String(s) => s.parse().ok(),
+            _ => None,
+        }
+        .ok_or_else(|| {
+            format!(
+                "PATCH /v1/trades/{{id}} body has no integer version: {}",
+                snippet(&saved.to_string())
+            )
+        })?;
+        Ok((trade_id, version))
     }
 
     /// Sends `req`, timing request sent to full response read, in µs.

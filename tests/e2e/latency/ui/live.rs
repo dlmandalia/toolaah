@@ -1,5 +1,12 @@
-//! Live U3.02c run on the PC stack with [`RealClockDriver`] (CR-173).
+//! Live U3.02c run on the PC stack with [`RealClockDriver`] (CR-173, CR-181).
 //! Needs a running `compose.test.yml` stack; see `latency/ui/mod.rs`.
+//! Re-allot goes through [`StackCore`]: per sample the port inserts the
+//! save's `reallot` outbox row itself (no product code enqueues one, CR-179
+//! defect b) and reads the one new `metric_latency` re-allot row, from the
+//! DB at `addrs::db_addr()` (`TOOLAAH_REPLAY_DB_ADDR`) with the password in
+//! `tests/.secrets/pg_app_password`. No row for the first sample, or a
+//! `t_commit` that does not advance, stops the run as `Unsupported`. It
+//! never calls `/v1/test/clock` and never writes into `evidence/U3.02c/`.
 
 use std::collections::BTreeMap;
 use std::net::SocketAddr;
@@ -7,13 +14,18 @@ use std::num::NonZeroU32;
 use std::time::Duration;
 
 use super::real_clock::{
-    Config, FlowRun, HttpCore, RealClockDriver, SAMPLE_N, SAVE_TIMEOUT, digest_list,
+    Config, FlowRun, HttpCore, REALLOT_TIMEOUT, RealClockDriver, SAMPLE_N, SAVE_TIMEOUT, StackCore,
+    digest_list,
 };
 use super::{HOPS, Percentiles, evaluate};
 use crate::replay::addrs::{self, CORE};
 use crate::replay::lock::StackLock;
 use crate::replay::timing::Stopwatch;
 use crate::stack::{RetryPolicy, wait_healthy};
+
+/// How each re-allot sample is triggered, printed into the run log.
+const REALLOT_TRIGGER: &str = "driver-inserted `reallot` outbox row after the save; no product \
+                               code enqueues it (CR-179 defect b)";
 
 /// Where the summary goes; required, never defaulted into `evidence/`.
 const SUMMARY_OUT: &str = "U302C_SUMMARY_OUT";
@@ -63,6 +75,7 @@ fn u3_02c_real_clock() -> Result<(), String> {
     let _lock = StackLock::acquire(Duration::from_secs(20 * 60), Duration::from_millis(100))
         .map_err(|e| format!("stack lock: {e}"))?;
     let addr = core_addr()?;
+    let db_addr = addrs::db_addr().map_err(|e| format!("DB address: {e}"))?;
     let policy = RetryPolicy {
         attempts: NonZeroU32::MIN.saturating_add(29),
         timeout: Duration::from_secs(2),
@@ -80,6 +93,8 @@ fn u3_02c_real_clock() -> Result<(), String> {
         "u302c real clock: core {addr}, n {SAMPLE_N} attempts per flow (save, dashboard, re-allot), \
          save timeout {SAVE_TIMEOUT:?}, legal entity {legal_entity_id}"
     );
+    println!("u302c re-allot: DB {db_addr}, per-sample row wait {REALLOT_TIMEOUT:?}");
+    println!("u302c re-allot trigger: {REALLOT_TRIGGER}");
     println!("u302c commit {commit}");
     println!("u302c image digests {digests:?}");
     println!(
@@ -91,7 +106,8 @@ fn u3_02c_real_clock() -> Result<(), String> {
         n: SAMPLE_N,
         legal_entity_id,
     };
-    let mut driver = RealClockDriver::new(HttpCore { addr }, Stopwatch::new(), cfg);
+    let port = StackCore::new(HttpCore { addr }, db_addr, addrs::db_password_file());
+    let mut driver = RealClockDriver::new(port, Stopwatch::new(), cfg);
     let run = driver.run().map_err(|e| format!("U3.02c not run: {e}"))?;
     println!("u302c counterparty {}", run.counterparty_id);
 
@@ -102,6 +118,7 @@ fn u3_02c_real_clock() -> Result<(), String> {
         Ok(r) => print_flow(r, &report.reallot.stats),
         Err(u) => println!("u302c Reallot: {u}"),
     }
+    println!("u302c Reallot trigger: {REALLOT_TRIGGER}");
     let hops: Vec<String> = HOPS
         .iter()
         .zip(report.reallot.hop_p95_us)

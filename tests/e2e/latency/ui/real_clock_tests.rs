@@ -1,7 +1,9 @@
-//! Self-tests for the real-clock driver (CR-173). No stack: every test
-//! drives [`RealClockDriver`] against [`FakeCore`], an in-memory core that
-//! logs each request and answers from a script, and [`FakeTimer`], which
-//! only moves when the fake core says a request took time.
+//! Self-tests for the real-clock driver (CR-173, CR-181). No stack: every
+//! test drives [`RealClockDriver`] against [`FakeCore`], an in-memory core
+//! that logs each request and answers from a script, and [`FakeTimer`],
+//! which only moves when the fake core says a request took time. The
+//! re-allot row rules are tested on [`real_clock::sample_from_rows`]
+//! directly, over plain rows; no DB is needed.
 #![allow(
     clippy::unwrap_used,
     clippy::expect_used,
@@ -13,16 +15,19 @@
 use std::cell::Cell;
 use std::collections::BTreeSet;
 use std::net::{Ipv4Addr, SocketAddr};
+use std::path::PathBuf;
 use std::rc::Rc;
 use std::time::Duration;
 
 use super::real_clock::{
-    self, Config, CorePort, DASHBOARD_TIMEOUT, HttpCore, RealClockDriver, ReallotError, Request,
-    SAMPLE_N, SAVE_TIMEOUT, Timer, Unsupported,
+    self, Config, CorePort, DASHBOARD_TIMEOUT, HttpCore, REALLOT_POLL, REALLOT_TIMEOUT,
+    RealClockDriver, ReallotError, Request, SAMPLE_N, SAVE_TIMEOUT, StackCore, Timer, Unsupported,
+    sample_from_rows,
 };
+use super::reallot_db::ReallotRow;
 use super::{
-    DASHBOARD_HARD_US, Flow, Hop, MIN_SAMPLES, ReallotPoints, Reason, SAVE_HARD_US, SampleError,
-    evaluate,
+    DASHBOARD_HARD_US, Flow, Hop, MIN_SAMPLES, REALLOT_HARD_US, ReallotPoints, Reason,
+    SAVE_HARD_US, SampleError, evaluate,
 };
 use crate::replay::http::{HttpError, Response};
 
@@ -57,7 +62,8 @@ type ReallotScript = Box<dyn FnMut(usize) -> Result<ReallotPoints, ReallotError>
 struct FakeCore {
     clock: Clock,
     requests: Vec<Request>,
-    reallot_calls: usize,
+    /// (seq, trade_id, version) of every `reallot_points` call.
+    reallot_calls: Vec<(usize, i64, i64)>,
     next_trade: i64,
     patches: usize,
     dashboards: usize,
@@ -101,7 +107,7 @@ impl FakeCore {
         Self {
             clock,
             requests: Vec::new(),
-            reallot_calls: 0,
+            reallot_calls: Vec::new(),
             next_trade: 1_000,
             patches: 0,
             dashboards: 0,
@@ -149,10 +155,27 @@ impl CorePort for FakeCore {
         }
     }
 
-    fn reallot_points(&mut self, seq: usize) -> Result<ReallotPoints, ReallotError> {
-        self.reallot_calls += 1;
+    fn reallot_points(
+        &mut self,
+        seq: usize,
+        trade_id: i64,
+        version: i64,
+    ) -> Result<ReallotPoints, ReallotError> {
+        self.reallot_calls.push((seq, trade_id, version));
         (self.reallot)(seq)
     }
+}
+
+/// Requests whose `Idempotency-Key` names `what` (e.g. `-save-`).
+fn keyed<'a>(core: &'a FakeCore, method: &str, what: &str) -> Vec<&'a Request> {
+    core.requests
+        .iter()
+        .filter(|r| r.method == method)
+        .filter(|r| {
+            r.header("Idempotency-Key")
+                .is_some_and(|k| k.contains(what))
+        })
+        .collect()
 }
 
 fn driver(core: FakeCore, clock: Clock, n: usize) -> RealClockDriver<FakeCore, FakeTimer> {
@@ -200,13 +223,32 @@ fn real_clock_a_all_ok_gives_n_samples_in_fake_timer_us() {
     assert_eq!(report.save.stats.n, n as u64);
     assert_eq!(report.dashboard.stats.n, n as u64);
     assert_eq!(report.reallot.stats.n, n as u64);
-    // Flow order: every save request before the first dashboard request.
+    // Flow order: every save request before the first dashboard request,
+    // every re-allot save after the last one.
     let core = d.port();
     let last_patch = core
         .requests
         .iter()
-        .rposition(|r| r.method == "PATCH")
+        .rposition(|r| {
+            r.method == "PATCH"
+                && r.header("Idempotency-Key").unwrap().contains("-save-")
+                && !r.header("Idempotency-Key").unwrap().contains("-reallot-")
+        })
         .unwrap();
+    let last_dash = core
+        .requests
+        .iter()
+        .rposition(|r| r.method == "GET")
+        .unwrap();
+    let first_reallot = core
+        .requests
+        .iter()
+        .position(|r| {
+            r.header("Idempotency-Key")
+                .is_some_and(|k| k.contains("-reallot-"))
+        })
+        .unwrap();
+    assert!(last_dash < first_reallot);
     let first_dash = core
         .requests
         .iter()
@@ -251,7 +293,8 @@ fn real_clock_b_timeout_is_incomplete_with_no_sample() {
     assert_eq!(run.dashboard.samples.len(), 5);
     assert_eq!(run.dashboard.incomplete[0].seq, 4);
     assert!(run.dashboard.incomplete[0].reason.contains("timeout"));
-    assert_eq!(d.port().sent("PATCH", "/v1/trades/").len(), 6);
+    assert_eq!(keyed(d.port(), "PATCH", "-save-").len(), 12);
+    assert_eq!(keyed(d.port(), "PATCH", "-reallot-save-").len(), 6);
     assert_eq!(d.port().sent("GET", "/v1/dashboard").len(), 6);
 }
 
@@ -296,8 +339,13 @@ fn real_clock_failed_trade_create_is_incomplete_save() {
             }
             self.0.send(req)
         }
-        fn reallot_points(&mut self, seq: usize) -> Result<ReallotPoints, ReallotError> {
-            self.0.reallot_points(seq)
+        fn reallot_points(
+            &mut self,
+            seq: usize,
+            trade_id: i64,
+            version: i64,
+        ) -> Result<ReallotPoints, ReallotError> {
+            self.0.reallot_points(seq, trade_id, version)
         }
     }
     let c = clock();
@@ -318,6 +366,17 @@ fn real_clock_failed_trade_create_is_incomplete_save() {
             .reason
             .starts_with("setup: POST /v1/trades: status 422")
     );
+    // The re-allot flow's create fails the same way; the port is not asked.
+    let reallot = run.reallot.as_ref().unwrap();
+    assert_eq!(reallot.attempts, 3);
+    assert!(reallot.samples.is_empty());
+    assert_eq!(reallot.incomplete.len(), 3);
+    assert!(
+        reallot.incomplete[0]
+            .reason
+            .starts_with("setup: POST /v1/trades: status 422")
+    );
+    assert!(d.port().0.reallot_calls.is_empty());
 }
 
 /// (d) A re-allot sample with a point earlier than the one before it
@@ -362,14 +421,14 @@ fn real_clock_e_unsupported_reallot_stops_run_and_names_flow() {
     let core = FakeCore::new(
         c.clone(),
         ok_script(),
-        Box::new(|_| Err(ReallotError::Unsupported(Unsupported::reallot()))),
+        Box::new(|_| Err(ReallotError::Unsupported(Unsupported::reallot_no_pickup()))),
     );
     let mut d = driver(core, c, 4);
     let run = d.run().unwrap();
     let u = run.reallot.as_ref().unwrap_err();
     assert_eq!(u.flow, Flow::Reallot);
     assert!(u.to_string().contains(real_clock::DEFECTS));
-    assert_eq!(d.port().reallot_calls, 1);
+    assert_eq!(d.port().reallot_calls.len(), 1);
     assert_eq!(run.save.samples.len(), 4);
     assert_eq!(run.dashboard.samples.len(), 4);
     let input = run.input(COMMIT, vec![DIGEST.into()]);
@@ -393,7 +452,7 @@ fn real_clock_f_save_keys_and_trade_ids_unique_with_ui_headers() {
     d.run().unwrap();
     let core = d.port();
     let patches = core.sent("PATCH", "/v1/trades/");
-    assert_eq!(patches.len(), n);
+    assert_eq!(patches.len(), 2 * n);
     let mut keys = BTreeSet::new();
     let mut ids = BTreeSet::new();
     for p in &patches {
@@ -455,30 +514,353 @@ fn real_clock_g_request_writer_puts_headers_on_the_wire() {
     assert!(!text.contains("Content-Length") && text.ends_with("\r\n\r\n"));
 }
 
-/// The real port reports re-allot as unsupported, naming the defect file,
-/// without touching the network.
+/// The real port's re-allot needs the DB: a missing password file is
+/// `Unsupported` naming it and the defect file, with no request sent.
 #[test]
-fn real_clock_http_core_reallot_is_unsupported() {
-    let mut core = HttpCore {
+fn real_clock_stack_core_missing_password_file_is_unsupported() {
+    let http = HttpCore {
         addr: SocketAddr::from((Ipv4Addr::LOCALHOST, 9)),
     };
-    let err = core.reallot_points(0).unwrap_err();
+    let missing = std::env::temp_dir()
+        .join("cr181-no-such-dir")
+        .join("pg_app_password");
+    let mut core = StackCore::new(http, SocketAddr::from((Ipv4Addr::LOCALHOST, 9)), missing);
+    let err = core.reallot_points(0, 1, 2).unwrap_err();
     let ReallotError::Unsupported(u) = err else {
         panic!("expected Unsupported, got {err:?}");
     };
     assert_eq!(u.flow, Flow::Reallot);
     let msg = u.to_string();
-    for p in [
-        "t_commit",
-        "t_pickup",
-        "t_solve0",
-        "t_solve1",
-        "t_alloc_commit",
-        "t_visible",
-    ] {
-        assert!(msg.contains(p), "{msg}");
+    assert!(
+        msg.contains("metric_latency") && msg.contains("password file"),
+        "{msg}"
+    );
+    assert!(msg.contains("evidence/CR-181/defects.md"), "{msg}");
+}
+
+/// The real port tries the DB: a refused connect is `Unsupported` naming
+/// Postgres, not a silent `Unsupported` without trying.
+#[test]
+fn real_clock_stack_core_unreachable_db_is_unsupported() {
+    let dir = std::env::temp_dir().join(format!("cr181-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let pw: PathBuf = dir.join("pg_app_password");
+    std::fs::write(&pw, "dummy\n").unwrap();
+    let http = HttpCore {
+        addr: SocketAddr::from((Ipv4Addr::LOCALHOST, 9)),
+    };
+    let mut core = StackCore::new(http, SocketAddr::from((Ipv4Addr::LOCALHOST, 9)), pw);
+    let err = core.reallot_points(0, 1, 2).unwrap_err();
+    std::fs::remove_dir_all(&dir).ok();
+    let ReallotError::Unsupported(u) = err else {
+        panic!("expected Unsupported, got {err:?}");
+    };
+    assert_eq!(u.flow, Flow::Reallot);
+    assert!(u.why.contains("postgres 127.0.0.1:9"), "{}", u.why);
+}
+
+/// The row wait is above the re-allot hard cap plus the worker's 1 s
+/// recheck, and the poll is at most 50 ms.
+#[test]
+fn real_clock_reallot_timeout_exceeds_hard_cap_and_recheck() {
+    assert!(REALLOT_TIMEOUT.as_micros() > u128::from(REALLOT_HARD_US) + 1_000_000);
+    assert!(REALLOT_POLL <= Duration::from_millis(50));
+}
+
+/// The re-allot flow saves one throwaway trade per attempt (one create,
+/// one PATCH, its own keys) and passes the PATCH's returned version on.
+#[test]
+fn real_clock_reallot_saves_one_trade_per_attempt_and_passes_patch_version() {
+    let c = clock();
+    let script: Script = Box::new(|req, i| {
+        if req.method == "PATCH" {
+            (
+                1_000,
+                reply(200, &format!(r#"{{"id":1,"version":{}}}"#, 10 + i)),
+            )
+        } else {
+            (5_000, reply(200, "{}"))
+        }
+    });
+    let n = 4;
+    let core = FakeCore::new(c.clone(), script, Box::new(|seq| Ok(points(seq))));
+    let mut d = driver(core, c, n);
+    let run = d.run().unwrap();
+    let core = d.port();
+    let creates = keyed(core, "POST", "-reallot-trade-");
+    let saves = keyed(core, "PATCH", "-reallot-save-");
+    assert_eq!((creates.len(), saves.len()), (n, n));
+    // Save-flow PATCHes are 0..n, so re-allot PATCH seq has index n + seq.
+    let want: Vec<(usize, i64, i64)> = (0..n)
+        .map(|seq| {
+            let trade_id = 1_001 + (n + seq) as i64;
+            (seq, trade_id, 10 + (n + seq) as i64)
+        })
+        .collect();
+    assert_eq!(core.reallot_calls, want);
+    for (seq, p) in saves.iter().enumerate() {
+        assert_eq!(p.path, format!("/v1/trades/{}", want[seq].1));
+        assert_eq!(p.header("If-Match"), Some("1"));
     }
-    assert!(msg.contains("evidence/CR-173/defects.md"));
+    assert_eq!(
+        run.reallot.unwrap().samples,
+        (0..n).map(points).collect::<Vec<_>>()
+    );
+}
+
+/// A failed re-allot PATCH is an incomplete `setup:` sample, the attempt
+/// still counts and the port is not asked for its points.
+#[test]
+fn real_clock_reallot_failed_patch_is_incomplete_and_not_measured() {
+    let c = clock();
+    let n = 3;
+    let script: Script = Box::new(move |req, i| match (req.method, i) {
+        // PATCH index n + 1 is re-allot sample 1's save.
+        ("PATCH", i) if i == n + 1 => (900, reply(409, r#"{"code":2001}"#)),
+        _ => ok_script()(req, i),
+    });
+    let core = FakeCore::new(c.clone(), script, Box::new(|seq| Ok(points(seq))));
+    let mut d = driver(core, c, n);
+    let run = d.run().unwrap();
+    assert_eq!(run.save.samples.len(), n);
+    let r = run.reallot.as_ref().unwrap();
+    assert_eq!(r.attempts, n);
+    assert_eq!(r.samples.len() + r.incomplete.len(), n);
+    assert_eq!(r.incomplete.len(), 1);
+    assert_eq!(r.incomplete[0].seq, 1);
+    assert!(
+        r.incomplete[0]
+            .reason
+            .starts_with("setup: PATCH /v1/trades/{id}: status 409"),
+        "{:?}",
+        r.incomplete
+    );
+    let seqs: Vec<usize> = d.port().reallot_calls.iter().map(|c| c.0).collect();
+    assert_eq!(seqs, vec![0, 2]);
+}
+
+/// n attempts in, n attempts out: every attempt is a sample or an
+/// incomplete, with no top-up, across a mix of outcomes.
+#[test]
+fn real_clock_reallot_attempts_equal_samples_plus_incomplete() {
+    let c = clock();
+    let n = 9;
+    let core = FakeCore::new(
+        c.clone(),
+        ok_script(),
+        Box::new(|seq| match seq % 3 {
+            0 => Ok(points(seq)),
+            1 => Err(ReallotError::Failed(
+                "no metric_latency reallot row within 10s".into(),
+            )),
+            _ => Err(ReallotError::Failed(
+                "reallot row outcome noop (want ok)".into(),
+            )),
+        }),
+    );
+    let mut d = driver(core, c, n);
+    let run = d.run().unwrap();
+    let r = run.reallot.as_ref().unwrap();
+    assert_eq!(r.attempts, n);
+    assert_eq!(r.samples.len(), 3);
+    assert_eq!(r.incomplete.len(), 6);
+    assert_eq!(r.samples.len() + r.incomplete.len(), r.attempts);
+    assert_eq!(d.port().reallot_calls.len(), n);
+}
+
+/// A `metric_latency` re-allot row from points (µs) and an outcome.
+fn row(p: [Option<i64>; 6], outcome: &str) -> ReallotRow {
+    ReallotRow {
+        t_commit: p[0],
+        t_pickup: p[1],
+        t_solve0: p[2],
+        t_solve1: p[3],
+        t_alloc_commit: p[4],
+        t_visible: p[5],
+        outcome: outcome.into(),
+    }
+}
+
+/// The row of [`points`] for sample `seq`, outcome `ok`.
+fn ok_row(seq: usize) -> ReallotRow {
+    let p = points(seq);
+    let v = |x: u64| Some(x as i64);
+    row(
+        [
+            v(p.t_commit_us),
+            v(p.t_pickup_us),
+            v(p.t_solve0_us),
+            v(p.t_solve1_us),
+            v(p.t_alloc_commit_us),
+            v(p.t_visible_us),
+        ],
+        "ok",
+    )
+}
+
+fn failed(r: Result<ReallotPoints, ReallotError>) -> String {
+    match r {
+        Err(ReallotError::Failed(why)) => why,
+        other => panic!("expected Failed, got {other:?}"),
+    }
+}
+
+fn unsupported(r: Result<ReallotPoints, ReallotError>) -> Unsupported {
+    match r {
+        Err(ReallotError::Unsupported(u)) => u,
+        other => panic!("expected Unsupported, got {other:?}"),
+    }
+}
+
+/// One new good row gives its six points unchanged.
+#[test]
+fn real_clock_rows_one_good_row_gives_points_unchanged() {
+    let before = vec![ok_row(1)];
+    let after = vec![ok_row(1), ok_row(2)];
+    assert_eq!(
+        sample_from_rows(&before, &after, Some(1_000_000), 2),
+        Ok(points(2))
+    );
+    let raw = row(
+        [Some(7), Some(11), Some(13), Some(17), Some(19), Some(23)],
+        "ok",
+    );
+    let got = sample_from_rows(&[], &[raw], None, 0).unwrap();
+    assert_eq!(
+        [
+            got.t_commit_us,
+            got.t_pickup_us,
+            got.t_solve0_us,
+            got.t_solve1_us,
+            got.t_alloc_commit_us,
+            got.t_visible_us
+        ],
+        [7, 11, 13, 17, 19, 23]
+    );
+}
+
+/// A null point fails the sample naming the column; a null t_commit
+/// also names core's STAMPS book.
+#[test]
+fn real_clock_rows_null_point_is_failed_with_reason() {
+    let mut r = ok_row(1);
+    r.t_solve1 = None;
+    let why = failed(sample_from_rows(&[], &[r], None, 1));
+    assert!(why.contains("null t_solve1"), "{why}");
+    let mut r = ok_row(1);
+    r.t_commit = None;
+    let why = failed(sample_from_rows(&[], &[r], None, 1));
+    assert!(why.contains("t_commit") && why.contains("STAMPS"), "{why}");
+}
+
+/// `noop` and `error` rows fail the sample naming the outcome.
+#[test]
+fn real_clock_rows_noop_and_error_are_failed_with_reason() {
+    for outcome in ["noop", "error"] {
+        let mut r = ok_row(1);
+        r.outcome = outcome.into();
+        let why = failed(sample_from_rows(&[], &[r], None, 1));
+        assert!(why.contains(&format!("outcome {outcome}")), "{why}");
+    }
+}
+
+/// A negative point fails the sample naming the column and value.
+#[test]
+fn real_clock_rows_negative_point_is_failed_with_reason() {
+    let mut r = ok_row(1);
+    r.t_pickup = Some(-5);
+    let why = failed(sample_from_rows(&[], &[r], None, 1));
+    assert!(why.contains("negative t_pickup -5"), "{why}");
+}
+
+/// No new row after the first sample is a failed sample naming the wait.
+#[test]
+fn real_clock_rows_no_new_row_after_first_is_failed() {
+    let rows = vec![ok_row(1)];
+    let why = failed(sample_from_rows(&rows, &rows, Some(1_000_000), 3));
+    assert_eq!(
+        why,
+        format!("no metric_latency reallot row within {REALLOT_TIMEOUT:?}")
+    );
+}
+
+/// No new row for the first sample stops the run: the stack picked up no
+/// driver-triggered re-allot (FakeClock).
+#[test]
+fn real_clock_rows_no_new_row_at_first_sample_is_unsupported() {
+    let rows = vec![ok_row(1)];
+    let u = unsupported(sample_from_rows(&rows, &rows, None, 0));
+    assert_eq!(u.flow, Flow::Reallot);
+    assert!(
+        u.why.contains("picked up no driver-triggered re-allot"),
+        "{}",
+        u.why
+    );
+    assert!(u.why.contains("FakeClock"), "{}", u.why);
+    assert!(u.to_string().contains(real_clock::DEFECTS));
+}
+
+/// Two new rows cannot be told apart: failed sample.
+#[test]
+fn real_clock_rows_two_new_rows_are_failed() {
+    let why = failed(sample_from_rows(&[], &[ok_row(1), ok_row(2)], None, 1));
+    assert_eq!(
+        why,
+        "2 new reallot rows; cannot tell which is this sample's"
+    );
+}
+
+/// A t_commit not after the previous valid sample's stops the run: core's
+/// clock does not move with real time.
+#[test]
+fn real_clock_rows_unchanged_t_commit_is_unsupported() {
+    let prev = points(2).t_commit_us;
+    let u = unsupported(sample_from_rows(&[], &[ok_row(2)], Some(prev), 3));
+    assert!(u.why.contains("does not move with real time"), "{}", u.why);
+    let u = unsupported(sample_from_rows(&[], &[ok_row(1)], Some(prev), 3));
+    assert_eq!(u.flow, Flow::Reallot);
+}
+
+/// Matching is a multiset difference: a new row equal to an old one is
+/// new only when it appears more often than before.
+#[test]
+fn real_clock_rows_equal_row_counts_as_multiset() {
+    let before = vec![ok_row(4), ok_row(4)];
+    let same = vec![ok_row(4), ok_row(4)];
+    let why = failed(sample_from_rows(&before, &same, Some(1), 5));
+    assert!(why.starts_with("no metric_latency reallot row"), "{why}");
+    let more = vec![ok_row(4), ok_row(4), ok_row(4)];
+    assert_eq!(sample_from_rows(&before, &more, Some(1), 5), Ok(points(4)));
+    assert_eq!(real_clock::new_rows(&before, &more), vec![&ok_row(4)]);
+}
+
+/// Points that go backwards are passed through unchanged; `evaluate`
+/// fails the sample as NonMonotonic with its hop and index.
+#[test]
+fn real_clock_rows_backwards_points_pass_through_to_evaluate() {
+    let mut r = ok_row(1);
+    r.t_alloc_commit = Some(r.t_solve1.unwrap() - 1);
+    let got = sample_from_rows(&[], &[r.clone()], None, 0).unwrap();
+    assert_eq!(got.t_alloc_commit_us as i64, r.t_alloc_commit.unwrap());
+    let report = evaluate(&run_input_with(vec![points(0), got]));
+    assert!(
+        report
+            .reasons
+            .contains(&Reason::InvalidSample(SampleError::NonMonotonic {
+                index: 1,
+                hop: Hop::AllocTxn,
+            }))
+    );
+}
+
+fn run_input_with(reallot: Vec<ReallotPoints>) -> super::RunInput {
+    super::RunInput {
+        commit: COMMIT.into(),
+        image_digests: vec![DIGEST.into()],
+        save_us: Vec::new(),
+        reallot,
+        dashboard_us: Vec::new(),
+    }
 }
 
 /// A counterparty that cannot be created stops the run before any flow.
@@ -490,7 +872,12 @@ fn real_clock_setup_failure_stops_before_any_flow() {
             self.0.push(req.clone());
             Err(HttpError::Connect(std::io::ErrorKind::ConnectionRefused))
         }
-        fn reallot_points(&mut self, _: usize) -> Result<ReallotPoints, ReallotError> {
+        fn reallot_points(
+            &mut self,
+            _: usize,
+            _: i64,
+            _: i64,
+        ) -> Result<ReallotPoints, ReallotError> {
             panic!("re-allot driven after a setup failure");
         }
     }
