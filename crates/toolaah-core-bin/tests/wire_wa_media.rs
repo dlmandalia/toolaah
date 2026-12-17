@@ -565,9 +565,10 @@ impl Wired {
 }
 
 /// AC5: the wired flow has the file path. An unknown sha and the `unavailable` marker are 202
-/// with no eyes and end with the VALIDATION note; a PDF uploaded through the mounted route (over
-/// the 512 KB edge cap, so it is not edge-wrapped) is read by M28 and answered with the summary,
-/// writing no business record; a text message is still chat.
+/// with no eyes and end with the VALIDATION note; a 600 KB upload through the mounted route is
+/// stored (over the 512 KB edge cap, so it is not edge-wrapped); a PDF uploaded the same way is
+/// read by M28 and answered with the summary, writing no business record; a text message is
+/// still chat.
 #[tokio::test]
 async fn cr177_wired_flow_has_the_file_path() {
     let _db = DB.lock().await;
@@ -588,16 +589,23 @@ async fn cr177_wired_flow_has_the_file_path() {
         assert_eq!(w.replies(id).await, vec![note.clone()]);
     }
 
-    // A 600 KB PDF: the packing list with padding after %%EOF, uploaded through the full router.
-    let mut pdf = fixture("packing_list.pdf");
-    pdf.resize(600 * 1024, b' ');
-    let sha = pg_sha(&w.db, &pdf).await;
+    // A 600 KB upload through the full router is stored: the mount is not under the 512 KB edge
+    // cap. (Padded, the PDF no longer reads, so the file path below uses the plain fixture.)
+    let mut big = fixture("packing_list.pdf");
+    big.resize(600 * 1024, b' ');
+    let big_sha = pg_sha(&w.db, &big).await;
     let (status, body) = call_paced(
         &w.router,
         &w.clock,
-        put(&sha, Some(BEARER), "application/pdf", pdf),
+        put(&big_sha, Some(BEARER), "application/pdf", big),
     )
     .await;
+    assert_eq!(status, 201, "{body}");
+
+    // The packing list, uploaded through the full router, is read by M28 and summarised.
+    let pdf = fixture("packing_list.pdf");
+    let sha = pg_sha(&w.db, &pdf).await;
+    let (status, body) = call(&w.router, put(&sha, Some(BEARER), "application/pdf", pdf)).await;
     assert_eq!(status, 201, "{body}");
     let (status, _) = w.inbound("m-pdf", Some(&sha), None).await;
     assert_eq!(status, 202);
