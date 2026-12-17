@@ -12,7 +12,18 @@
  * trailing "\n") is truncated away so the next append starts on a fresh line.
  * A failed write or fsync truncates the file back to its length before the call.
  * No directory fsync is used (not portable to Windows).
+ *
+ * Media (CR-177): a real GOWA payload with `image` (checked first) or `document` is a file
+ * message. `mediaSource` reads it: a string, or an object with a string `path`, equal to
+ * `statics/media/<name>` (one plain path segment) is a download source; any other value (a
+ * `url`-only object, an absolute path, `..`, a backslash, a scheme or host) is unavailable.
+ * With `media` set on the handler, a download source is fetched from `<gowaUrl>/statics/media/
+ * <name>` only (GET, no redirects, no auth, 10 s, 10 485 760 bytes at most), written and fsynced
+ * to `<queueDir>/media/<sha256>` before the `Q` record, and `media_ref` is the lowercase hex
+ * sha256. Anything that fails sets `media_ref` to `unavailable` and stores nothing. Text, ts and
+ * reply mapping are unchanged; the handler's `t0` is still the arrival time.
  */
+import { createHash } from "node:crypto";
 import * as nodeFs from "node:fs/promises";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { join } from "node:path";
@@ -42,6 +53,15 @@ export type {
 
 export const QUEUE_LOG_FILE = "queue.log";
 export const DEFAULT_MAX_BODY_BYTES = 512 * 1024;
+/** Subdirectory of the queue dir holding downloaded media until core has it (CR-177). */
+export const MEDIA_DIR = "media";
+/** `media_ref` of a file message whose bytes the bridge could not get (CR-177). */
+export const MEDIA_UNAVAILABLE = "unavailable";
+/** Largest media file (ADR-016; `docstore::MAX_BYTES`). */
+export const MEDIA_MAX_BYTES = 10_485_760;
+/** Cut-off for one media download from GOWA. */
+export const MEDIA_DOWNLOAD_TIMEOUT_MS = 10_000;
+const MEDIA_PREFIX = "statics/media/";
 
 /** The fs calls the queue makes; injectable so tests can fail a write or fsync. */
 export type QueueFs = Pick<typeof nodeFs, "open" | "readFile" | "truncate" | "mkdir">;
@@ -157,6 +177,109 @@ function mapRealPayload(
     if (payload.replied_to_id.length > 0) out.reply_to_msg_id = payload.replied_to_id;
   }
   return { ok: true, value: out };
+}
+
+/** Where a real GOWA payload's file comes from (CR-177). */
+export type MediaSource = { kind: "none" } | { kind: "unavailable" } | { kind: "download"; name: string };
+
+/**
+ * Reads `payload.image`, else `payload.document`. A string, or an object with a string `path`,
+ * of exactly `statics/media/<name>` is `download`; `<name>` is one non-empty segment with no
+ * `/`, `\`, `:`, `%` or control character and is not `.` or `..`. Any other value is
+ * `unavailable`; neither key is `none`.
+ */
+export function mediaSource(payload: Record<string, unknown>): MediaSource {
+  const value = payload.image !== undefined ? payload.image : payload.document;
+  if (value === undefined) return { kind: "none" };
+  const path = typeof value === "string" ? value : isObject(value) ? value.path : undefined;
+  if (typeof path !== "string" || !path.startsWith(MEDIA_PREFIX)) return { kind: "unavailable" };
+  const name = path.slice(MEDIA_PREFIX.length);
+  const bad = /[\/\\:%\u0000-\u001f\u007f-\u009f]/;
+  if (name.length === 0 || name === "." || name === ".." || bad.test(name)) return { kind: "unavailable" };
+  return { kind: "download", name };
+}
+
+export type Fetch = (url: string, init: RequestInit) => Promise<Response>;
+
+/** What the handler needs to fetch and keep media (CR-177). */
+export interface MediaDeps {
+  /** The bridge's own `--gowa-url`; the only host media is fetched from. */
+  gowaUrl: string;
+  fetch: Fetch;
+  /** The queue dir; files go to `<queueDir>/media/<sha256>`. */
+  queueDir: string;
+  /** Resolves after `ms`, or early when `signal` aborts (clock.ts). */
+  sleep: (ms: number, signal: AbortSignal) => Promise<void>;
+  fs?: QueueFs;
+}
+
+/** GET `<gowaUrl>/statics/media/<name>`: the bytes, or undefined on any failure or over the cap. */
+export async function downloadMedia(deps: MediaDeps, name: string): Promise<Uint8Array | undefined> {
+  const controller = new AbortController();
+  void deps.sleep(MEDIA_DOWNLOAD_TIMEOUT_MS, controller.signal).then(() => controller.abort());
+  try {
+    const url = `${deps.gowaUrl.replace(/\/+$/, "")}/${MEDIA_PREFIX}${encodeURIComponent(name)}`;
+    const res = await deps.fetch(url, { method: "GET", redirect: "error", signal: controller.signal });
+    if (res.status !== 200) {
+      await res.body?.cancel().catch(() => undefined);
+      return undefined;
+    }
+    const declared = Number(res.headers.get("content-length") ?? "0");
+    if (declared > MEDIA_MAX_BYTES || res.body === null) {
+      await res.body?.cancel().catch(() => undefined);
+      return undefined;
+    }
+    const parts: Uint8Array[] = [];
+    let total = 0;
+    const reader = res.body.getReader();
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.length;
+      if (total > MEDIA_MAX_BYTES) {
+        await reader.cancel().catch(() => undefined);
+        return undefined;
+      }
+      parts.push(value);
+    }
+    return Buffer.concat(parts);
+  } catch {
+    return undefined;
+  } finally {
+    controller.abort();
+  }
+}
+
+/** Lowercase hex sha256 of `bytes`. */
+export function sha256Hex(bytes: Uint8Array): string {
+  return createHash("sha256").update(bytes).digest("hex");
+}
+
+/** Writes and fsyncs `<queueDir>/media/<sha>`. */
+async function storeMedia(deps: MediaDeps, sha: string, bytes: Uint8Array): Promise<void> {
+  const fs = deps.fs ?? nodeFs;
+  const dir = join(deps.queueDir, MEDIA_DIR);
+  await fs.mkdir(dir, { recursive: true });
+  const handle = await fs.open(join(dir, sha), "w");
+  try {
+    await handle.write(bytes);
+    await handle.sync();
+  } finally {
+    await handle.close();
+  }
+}
+
+/** The final `media_ref` of a real payload's file, or undefined for a text message. */
+async function resolveMedia(parsed: unknown, media: MediaDeps | undefined): Promise<string | undefined> {
+  if (!isObject(parsed) || !isObject(parsed.payload)) return undefined;
+  const source = mediaSource(parsed.payload);
+  if (source.kind === "none") return undefined;
+  if (source.kind === "unavailable" || media === undefined) return MEDIA_UNAVAILABLE;
+  const bytes = await downloadMedia(media, source.name);
+  if (bytes === undefined || bytes.length === 0) return MEDIA_UNAVAILABLE;
+  const sha = sha256Hex(bytes);
+  await storeMedia(media, sha, bytes);
+  return sha;
 }
 
 export interface WebhookQueue {
@@ -336,8 +459,10 @@ export function createWebhookHandler(opts: {
   clock: Clock;
   handoff: (entry: QueueEntry) => unknown;
   maxBodyBytes?: number;
+  /** Media download and storage (CR-177); without it every file message is `unavailable`. */
+  media?: MediaDeps;
 }): WebhookHandler {
-  const { queue, clock, handoff } = opts;
+  const { queue, clock, handoff, media } = opts;
   const maxBodyBytes = opts.maxBodyBytes ?? DEFAULT_MAX_BODY_BYTES;
 
   function fireHandoff(entry: QueueEntry): void {
@@ -361,6 +486,8 @@ export function createWebhookHandler(opts: {
       }
       const mapped = mapGowaPayload(parsed, t0);
       if (!mapped.ok) return errorResponse(mapped.error);
+      const mediaRef = await resolveMedia(parsed, media);
+      if (mediaRef !== undefined) mapped.value.media_ref = mediaRef;
       const queued = await queue.enqueue(mapped.value, t0);
       if (!queued.ok) return errorResponse(queued.error);
       if (!queued.value.duplicate) fireHandoff(queued.value.entry);

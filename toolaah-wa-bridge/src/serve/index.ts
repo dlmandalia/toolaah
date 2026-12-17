@@ -5,7 +5,8 @@
  * core, with `createGowaHttpSender` as the GOWA side and `queueDir` as its `stateDir`.
  *
  * Start order: open the queue, start live (reads the token file), build the webhook handler,
- * listen. Config comes from the caller only; no environment variable is read. The token is read by
+ * listen. The handler downloads file messages from `gowaUrl` only, into `<queueDir>/media/`
+ * (CR-177; webhook_queue module doc), and live uploads them to core before the inbound. Config comes from the caller only; no environment variable is read. The token is read by
  * `startLive` and is never held, returned or logged here. See README.md.
  */
 import { createServer } from 'node:http';
@@ -105,6 +106,12 @@ export async function startServe(opts: ServeOptions): Promise<ServeStart> {
     queue: queue.value,
     clock: { nowMs: () => clock.nowUtcMs() },
     handoff: (e: QueueEntry) => handle.handoff(e),
+    media: {
+      gowaUrl: opts.gowaUrl,
+      fetch,
+      queueDir: opts.queueDir,
+      sleep: (ms: number, signal: AbortSignal) => clock.sleepUntil(clock.monotonicMs() + ms, signal),
+    },
   });
 
   const server: Server = createServer((req, res) => {

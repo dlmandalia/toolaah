@@ -38,6 +38,7 @@ All request and response bodies are JSON (`content-type: application/json`) unle
 | POST | `/send/message` | mirrors GOWA |
 | POST | `/message/:message_id/reaction` | mirrors GOWA |
 | POST | `/send/file` | mirrors GOWA |
+| GET | `/statics/media/:name` | mirrors GOWA (auto-downloaded media) |
 | POST | `/test/webhook` | test control only |
 | GET | `/test/sends` | test control only |
 | POST | `/test/reset` | test control only |
@@ -98,6 +99,22 @@ Response `200`:
 Every successful send returns a fresh, unique `results.message_id`; the bridge uses it as
 `gowa_msg_id` in `contracts/schemas/wa_ack.schema.json`.
 
+### GET /statics/media/:name (mirrors GOWA)
+
+GOWA stores auto-downloaded media under `statics/media/` and names it in the webhook; the bridge
+downloads it from here (CR-177). Serves `fixtures/media/<name>` as raw bytes, `200` with
+`content-type` by extension: `.pdf` `application/pdf`, `.xlsx`
+`application/vnd.openxmlformats-officedocument.spreadsheetml.sheet`, `.jpeg` / `.jpg` `image/jpeg`,
+`.png` `image/png`, anything else `application/octet-stream`. `:name` is taken as sent (no
+percent-decoding) and must match `^[A-Za-z0-9._-]+$` and not be `.` or `..`; any other name, a
+missing file or a deeper path is `404` `NOT_FOUND`. Any method other than GET is `405`. Nothing is
+recorded.
+
+Shipped media: `packing_list.pdf` (a text PDF in the M28 pdf reader's strict layout: `PACKING LIST`,
+an invoice number, `Bar No  Weight (kg)` and three `bar_no weight` rows with a total),
+`allotment.xlsx` (one sheet, `Party` / `Bar No` / `Weight`, two rows, the M28 xlsx reader's layout)
+and `photo.jpeg` (an 8x8 JPEG).
+
 ### POST /test/webhook (test control only)
 
 Body has exactly one of:
@@ -121,7 +138,12 @@ Response `200`:
 `bridge_status` is the bridge's HTTP status (any status, including 4xx/5xx). `t0` is the ISO-8601 UTC
 time the stub sent the webhook (the t0 point in 03-hld-wa-path.md §2).
 
-Shipped fixtures: `inbound_text` (a GOWA-shaped inbound text message).
+Shipped fixtures: `inbound_text` (a GOWA-shaped inbound text message) and, for the CR-177 file
+path, `inbound_image` (`"image": "statics/media/photo.jpeg"`), `inbound_image_caption` (`body` plus
+`image: {path, caption}`), `inbound_document_pdf` (`document: {path: "statics/media/packing_list.pdf",
+caption}`), `inbound_document_xlsx` (`document: {path: "statics/media/allotment.xlsx", caption}`) and
+`inbound_document_url_only` (`document: {url, filename}`, GOWA auto-download off). They follow GOWA
+docs/webhook-payload.md "Media Messages".
 
 ### GET /test/sends (test control only)
 
@@ -164,7 +186,7 @@ Every error is `{"code":"<STABLE_CODE>","message":"..."}` and records nothing.
 |---|---|---|
 | Malformed JSON | 400 | `BAD_JSON` |
 | Missing or invalid required field (send endpoints and `/test/webhook`, including both or neither of `fixture`/`payload`; non-multipart body on `/send/file`) | 400 | `MISSING_FIELD` |
-| Unknown route | 404 | `NOT_FOUND` |
+| Unknown route, or a `/statics/media/:name` that is not a plain fixture name or has no file | 404 | `NOT_FOUND` |
 | Wrong method on a known route | 405 | `METHOD_NOT_ALLOWED` |
 | Fixture name not matching `^[A-Za-z0-9_-]+$`, or file absent | 404 | `UNKNOWN_FIXTURE` |
 | No bridge URL configured | 409 | `NO_BRIDGE_URL` |

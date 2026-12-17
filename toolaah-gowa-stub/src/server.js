@@ -6,6 +6,15 @@ import { readFile } from 'node:fs/promises';
 
 const DEFAULT_FIXTURES = new URL('../fixtures/', import.meta.url);
 const FIXTURE_NAME = /^[A-Za-z0-9_-]+$/;
+// CR-177: GOWA's auto-downloaded media, served from fixtures/media/.
+const MEDIA_NAME = /^[A-Za-z0-9._-]+$/;
+const MEDIA_TYPES = {
+  '.pdf': 'application/pdf',
+  '.xlsx': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  '.jpeg': 'image/jpeg',
+  '.jpg': 'image/jpeg',
+  '.png': 'image/png',
+};
 
 class HttpError extends Error {
   constructor(status, code, message) {
@@ -16,6 +25,14 @@ class HttpError extends Error {
 }
 
 const missing = (message) => new HttpError(400, 'MISSING_FIELD', message);
+
+/** A non-JSON 200 answer: raw bytes with their content type. */
+class RawBody {
+  constructor(type, bytes) {
+    this.type = type;
+    this.bytes = bytes;
+  }
+}
 
 function send(res, status, body) {
   const text = JSON.stringify(body);
@@ -152,7 +169,20 @@ export async function startServer({ port, host = '0.0.0.0', bridgeUrl, fixturesD
     return { bridge_status: res.status, t0 };
   }
 
-  // path -> method -> handler. The reaction route has a path parameter, see route().
+  async function media(name) {
+    const notFound = new HttpError(404, 'NOT_FOUND', `no media ${name}`);
+    if (!MEDIA_NAME.test(name) || name === '.' || name === '..') throw notFound;
+    let bytes;
+    try {
+      bytes = await readFile(new URL(`media/${name}`, fixturesDir));
+    } catch {
+      throw notFound;
+    }
+    const ext = /\.[^.]*$/.exec(name)?.[0].toLowerCase() ?? '';
+    return new RawBody(MEDIA_TYPES[ext] ?? 'application/octet-stream', bytes);
+  }
+
+  // path -> method -> handler. The reaction and media routes have a path parameter, see route().
   const routes = {
     '/healthz': { GET: async () => ({ status: 'ok' }) },
     '/send/message': { POST: sendMessage },
@@ -171,6 +201,8 @@ export async function startServer({ port, host = '0.0.0.0', bridgeUrl, fixturesD
     if (routes[path]) return routes[path];
     const m = /^\/message\/([^/]+)\/reaction$/.exec(path);
     if (m) return { POST: (req) => reaction(req, path, m[1]) };
+    const f = /^\/statics\/media\/([^/]+)$/.exec(path);
+    if (f) return { GET: () => media(f[1]) };
     return null;
   }
 
@@ -180,7 +212,13 @@ export async function startServer({ port, host = '0.0.0.0', bridgeUrl, fixturesD
     if (!methods) throw new HttpError(404, 'NOT_FOUND', `no route ${path}`);
     const handler = methods[req.method];
     if (!handler) throw new HttpError(405, 'METHOD_NOT_ALLOWED', `${req.method} not allowed on ${path}`);
-    send(res, 200, await handler(req));
+    const out = await handler(req);
+    if (out instanceof RawBody) {
+      res.writeHead(200, { 'content-type': out.type, 'content-length': out.bytes.length });
+      res.end(out.bytes);
+      return;
+    }
+    send(res, 200, out);
   }
 
   const server = http.createServer((req, res) => {

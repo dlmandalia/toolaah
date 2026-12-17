@@ -14,7 +14,7 @@ Config is by flags only (ADR-014); nothing here reads environment variables.
 | `--core-url <url>` | core base URL, e.g. `http://toolaah-core:8080` |
 | `--token-file <path>` | the bridge bearer file (`core_bridge_token`); read once by `startLive`, trimmed |
 | `--gowa-url <url>` | GOWA base URL, e.g. `http://toolaah-gowa-stub:8080` |
-| `--queue-dir <path>` | queue directory: `queue.log` and `holding.log` |
+| `--queue-dir <path>` | queue directory: `queue.log`, `holding.log` and `media/` (CR-177) |
 
 The three live flags go together. With none of them `src/main.ts` starts only the test listener;
 with some of them it prints `toolaah-wa-bridge: --core-url, --token-file and --gowa-url go
@@ -35,6 +35,36 @@ timestamp becomes the receipt time). The legacy assumed U1.83 shape
 (`{chat_id, sender_id, timestamp, message: {id, text?, replied_id?, is_edited?}}`) is still
 accepted; a body with a `payload` object is read as the real shape. See
 evidence/U1.83/gowa-payload.md.
+
+## Media (CR-177)
+
+A real-shape body with `payload.image` (checked first) or `payload.document` is a file message.
+The media fields are no longer dropped (the "media fields … (dropped)" row of
+evidence/U1.83/gowa-payload.md is superseded by this table); text, ts and reply mapping stay as
+above, so a caption still arrives as `text` from `payload.body`.
+
+| GOWA value | `media_ref` |
+|---|---|
+| `"statics/media/<name>"` or `{"path": "statics/media/<name>", …}` and the download succeeds | lowercase hex sha256 of the bytes (64 chars) |
+| the same, but the download fails (non-200, redirect, network error, 10 s timeout, over 10 485 760 bytes) | `unavailable` |
+| `{"url": …}` with no `path` (GOWA auto-download off), any other path (absolute, `..`, `\`, `/` inside `<name>`, `:`, `%`, control characters, scheme or host) | `unavailable` (no fetch) |
+| neither key | absent (a text message, mapped exactly as before) |
+
+Download rule: `GET <--gowa-url>/statics/media/<encodeURIComponent(name)>` with
+`redirect: 'error'`, no `Authorization` header and a 10 s cut-off; the body is read only up to
+10 485 760 bytes. Nothing from the webhook is ever used as a host or scheme. On success the bytes
+are written and fsynced to `<queue-dir>/media/<sha256>` before the queue `Q` record, so the
+queued `wa_inbound` already carries the final `media_ref` and a restart replays it. The webhook
+`t0` is still the arrival time.
+
+Upload: before `POST /v1/wa/inbound`, `src/live` sends `PUT <core-url>/v1/wa/media/<sha256>` with
+the raw bytes, the bridge bearer and a `Content-Type` sniffed from the leading bytes (`%PDF-` PDF,
+`PK\x03\x04` xlsx, `FF D8 FF` JPEG, `89 50 4E 47` PNG, else `application/octet-stream`), 30 s
+per try, inside the same inbound slot. 200 / 201 deletes the local file. 503, a timeout or a
+network error retries on the inbound backoff (HELD on the first retry, FAILED 10 min after
+`t0`). Any other status logs `{"event":"media_upload_failed","msg_id","status"}` and posts the
+inbound with `media_ref: "unavailable"`, so core sends the group its error reply. A text message,
+the marker or a missing local file (already uploaded before a restart) makes no PUT.
 
 ## Start order
 
@@ -65,9 +95,10 @@ nothing throws. No GOWA auth, per-call timeout or retry yet.
 ## Log lines
 
 Each `LiveEvent` is written as one JSON line on stdout, e.g.
-`{"event":"inbound_failed","msg_id":"…","kind":"…","status":401}` or
-`{"event":"outbox_poll_failed","code":"…","num":500,"retry_in_ms":1000}`. They carry msg ids,
-kinds and codes, never the token.
+`{"event":"inbound_failed","msg_id":"…","kind":"…","status":401}`,
+`{"event":"outbox_poll_failed","code":"…","num":500,"retry_in_ms":1000}` or
+`{"event":"media_upload_failed","msg_id":"…","status":422}`. They carry msg ids, kinds and codes,
+never the token or file bytes.
 
 ## Stop
 

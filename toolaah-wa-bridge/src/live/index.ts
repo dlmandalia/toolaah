@@ -25,8 +25,18 @@
  * flight. An inbound slot is taken before core_client `deliver` starts its first 5 s try, so
  * waiting for a slot never counts as a try; a slot is held through that entry's backoff sleeps.
  * An inbound waits only for a still-pending `reply_to_msg_id` of the same chat.
+ *
+ * Media (CR-177): when `media_ref` is a 64-char lowercase hex sha256 and `<stateDir>/media/<sha>`
+ * exists, `post` first sends `PUT /v1/wa/media/<sha>` (raw bytes, the bearer, a `Content-Type`
+ * sniffed from the leading bytes, 30 s per try) inside the same inbound slot. 200 / 201 deletes
+ * the local file and the inbound goes on as above. 503, a timeout or a network error retries on
+ * the core_client backoff (the first retry marks HELD; past the 10 min give-up the entry is
+ * FAILED). Any other status logs `media_upload_failed` and posts the inbound with `media_ref`
+ * `unavailable`, so the group gets core's error reply. A missing local file (the upload finished
+ * before a restart), a text message and the `unavailable` marker make no PUT.
  */
-import { readFile } from 'node:fs/promises';
+import { readFile, rm } from 'node:fs/promises';
+import { join } from 'node:path';
 
 import type { Clock } from '../clock.ts';
 import type {
@@ -34,6 +44,8 @@ import type {
   CoreClient,
   CoreClientConfig,
   CoreClientError,
+  DeliveryOutcome,
+  RetryableError,
   Transport,
 } from '../core_client/index.ts';
 // @ts-expect-error TS5097: node runs the .ts sources directly and tsconfig has no allowImportingTsExtensions.
@@ -50,7 +62,9 @@ import type {
 // @ts-expect-error TS5097: see above.
 import { MAX_IN_FLIGHT } from '../outbox_send/index.ts';
 import type { HoldingDue, HoldingStore, PendingEntry, TimerClock, TimerClockOptions } from '../timer_clock/index.ts';
-import type { BridgeState, MarkState, QueueEntry, QueueFs, WebhookQueue } from '../webhook_queue/index.ts';
+import type { BridgeState, MarkState, QueueEntry, QueueFs, WaInbound, WebhookQueue } from '../webhook_queue/index.ts';
+// @ts-expect-error TS5097: see above.
+import { MEDIA_DIR, MEDIA_UNAVAILABLE } from '../webhook_queue/index.ts';
 // @ts-expect-error TS5097: see above.
 import { openHoldingMarks } from './holding_store.ts';
 import type { HoldingMarks } from './holding_store.ts';
@@ -60,6 +74,20 @@ export const EYES = '👀';
 export const HOLDING_TEXT = 'Received. We are working on it and will reply shortly.';
 /** X-Budget-Ms: the bridge retry window (04-lld/00-claim-state.md §2, step 10). */
 export const BUDGET_MS: number = GIVE_UP_MS;
+/** Per-try cut-off of the media `PUT` (CR-177). */
+export const MEDIA_PUT_TIMEOUT_MS = 30_000;
+
+const SHA256_HEX = /^[0-9a-f]{64}$/;
+
+/** `Content-Type` from the leading bytes: PDF, xlsx, JPEG, PNG, else octet-stream. */
+export function sniffMime(bytes: Uint8Array): string {
+  const starts = (sig: number[]): boolean => sig.every((b, i) => bytes[i] === b);
+  if (starts([0x25, 0x50, 0x44, 0x46, 0x2d])) return 'application/pdf';
+  if (starts([0x50, 0x4b, 0x03, 0x04])) return 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+  if (starts([0xff, 0xd8, 0xff])) return 'image/jpeg';
+  if (starts([0x89, 0x50, 0x4e, 0x47])) return 'image/png';
+  return 'application/octet-stream';
+}
 
 export interface LiveConfig {
   coreBaseUrl: string;
@@ -100,7 +128,8 @@ export type LiveEvent =
   | { event: 'send_failed'; msg_id: string; what: 'holding' | 'eyes'; message: string }
   | { event: 'timer_error'; code: string; msg_id?: string }
   | { event: 'outbox_poll_failed'; code: string; num: number; retry_in_ms: number }
-  | { event: 'outbox_errors'; errors: OutboxError[] };
+  | { event: 'outbox_errors'; errors: OutboxError[] }
+  | { event: 'media_upload_failed'; msg_id: string; status: number };
 
 export interface LiveHandle {
   /** Webhook hand-off for a newly queued entry (createWebhookHandler `handoff`). */
@@ -229,7 +258,7 @@ export async function startLive(config: LiveConfig, deps: LiveDeps): Promise<Liv
   /** One core call, cut at `timeoutMs` on clock.ts or by `stop()`. */
   async function coreFetch(
     path: string,
-    init: { method: string; headers?: Record<string, string>; body?: string },
+    init: { method: string; headers?: Record<string, string>; body?: string | Uint8Array },
     timeoutMs: number,
   ): Promise<{ status: number; body: string }> {
     const controller = new AbortController();
@@ -336,15 +365,66 @@ export async function startLive(config: LiveConfig, deps: LiveDeps): Promise<Liv
     if (!tracked.has(e.msg_id)) tracked.set(e.msg_id, { state: e.state, chat: e.msg.chat_jid, t0: e.t0, t1: e.t1 });
   }
 
+  function held(id: string): void {
+    if (stopped() || tracked.get(id)?.state === 'HELD') return;
+    log({ event: 'inbound_held', msg_id: id });
+    void mark(id, 'HELD');
+  }
+
+  /**
+   * The media `PUT` for `entry` (module doc): the message to deliver next, or a FAILED outcome
+   * once the give-up passes. Text, the marker and a missing local file need no PUT.
+   */
+  async function upload(entry: QueueEntry): Promise<{ msg: WaInbound } | { outcome: DeliveryOutcome }> {
+    const sha = entry.msg.media_ref;
+    if (sha === undefined || !SHA256_HEX.test(sha)) return { msg: entry.msg };
+    const file = join(deps.stateDir, MEDIA_DIR, sha);
+    let bytes: Uint8Array;
+    try {
+      bytes = await (deps.stateFs ?? { readFile }).readFile(file);
+    } catch {
+      return { msg: entry.msg };
+    }
+    const headers = { 'Content-Type': sniffMime(bytes) };
+    for (let attempts = 1; ; attempts += 1) {
+      let cause: RetryableError;
+      try {
+        const r = await coreFetch(`/v1/wa/media/${sha}`, { method: 'PUT', headers, body: bytes }, MEDIA_PUT_TIMEOUT_MS);
+        if (r.status === 200 || r.status === 201) {
+          await rm(file, { force: true }).catch(() => undefined);
+          return { msg: entry.msg };
+        }
+        if (r.status !== 503) {
+          log({ event: 'media_upload_failed', msg_id: entry.msg_id, status: r.status });
+          return { msg: { ...entry.msg, media_ref: MEDIA_UNAVAILABLE } };
+        }
+        cause = { kind: 'unavailable', retryable: true, status: 503 };
+      } catch (e) {
+        const name = e instanceof Error ? e.name : 'Error';
+        cause =
+          name === 'AbortError'
+            ? { kind: 'timeout', retryable: true, timeout_ms: MEDIA_PUT_TIMEOUT_MS }
+            : { kind: 'network', retryable: true, name };
+      }
+      if (stopped()) return { msg: entry.msg };
+      held(entry.msg_id);
+      const wait = BACKOFF_MS[attempts - 1] ?? BACKOFF_CAP_MS;
+      if (clock.nowUtcMs() + wait >= entry.t0 + GIVE_UP_MS) {
+        return { outcome: { kind: 'failed', error: { kind: 'retry_exhausted', retryable: false, attempts, cause } } };
+      }
+      await pause(wait);
+    }
+  }
+
   async function post(entry: QueueEntry): Promise<void> {
     const id = entry.msg_id;
-    const outcome = await inboundGate.run(() =>
-      core.deliver(entry.msg, entry.t0, BUDGET_MS, (state) => {
-        if (state !== 'HELD' || stopped() || tracked.get(id)?.state === 'HELD') return;
-        log({ event: 'inbound_held', msg_id: id });
-        void mark(id, 'HELD');
-      }),
-    );
+    const outcome = await inboundGate.run(async () => {
+      const ready = await upload(entry);
+      if ('outcome' in ready) return ready.outcome;
+      return core.deliver(ready.msg, entry.t0, BUDGET_MS, (state) => {
+        if (state === 'HELD') held(id);
+      });
+    });
     if (stopped()) return;
     timer.cancel(id);
     if (outcome.kind === 'failed') {

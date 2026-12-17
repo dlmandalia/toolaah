@@ -67,6 +67,38 @@
 //!   (it starts with the `q_no`, never echoes member text) and the claim DONE in one txn. A lookup
 //!   or `open` `Err` is `report(code)`, `CLAIM_LEASE_LOST` dropped. `QtyCutRouter` keeps `NoAsks`.
 //!
+//! CR-177: [`InboundFlow::with_files`] adds the WA file path (FR-63) over the M28 `Ingest`, a
+//! [`MediaStore`], a [`StockWeights`] lookup, a [`PathBSave`] seam and a [`FileCodec`]; the AI is
+//! the adapter `with_ai` set.
+//!
+//! - Any message with a `media_ref` (an empty one too) is a file, classified before any text
+//!   parsing: a caption is never read as a deal, ask, answer or AI text, and the 202 has no eyes.
+//!   Text messages classify as before.
+//! - Without `with_files`, or when `media_ref` is not 64 lowercase hex (the bridge's `unavailable`
+//!   marker too), or the asset is missing or not `COMPLETE`, the task is `report(VALIDATION)`. Core
+//!   never fetches a path or URL.
+//! - The type comes from the leading bytes: `PK\x03\x04` Excel, `%PDF-` PDF, `FF D8 FF` (JPEG) or
+//!   `89 50 4E 47` (PNG) photo; anything else is `report(VALIDATION)`.
+//! - Reader: `Ingest::allot_extract` (Excel) or `doc_extract` (PDF) on `spawn_blocking`; a photo
+//!   has no M28 reader. `Layout` or `Timeout`, and every photo, go to one AI `extract` (job
+//!   `allot_extract` or `doc_extract`, input `{"media_ref":"<sha256>"}`, the claim key and
+//!   attempt id, the `run_ai` cloud window and local step). `Corrupt` is `report(VALIDATION)`,
+//!   `TooLarge` `report(PAYLOAD_TOO_LARGE)`; no AI (no `with_ai` or no codec request) is
+//!   `report(VALIDATION)`; an `extract` `Err` is `report(code)`, `exhausted` is
+//!   `report(AI_EXHAUSTED)` and an answer with no or invalid `json` is `report(VALIDATION)`.
+//! - Excel (FR-112..114): [`PathBSave::save`] with `WriteCtx` `wa`, the sender and the msg id.
+//!   `Ok` commits a 👍 in its own short txn (a failure is ignored) and closes 200; an `Err` with
+//!   fields replies the code's group note then one line per field `rule` (the Path B wording) and
+//!   closes with the code's status; any other `Err` is `report(code)`. Path B is the only business
+//!   write; its txn and `allocation_bar_live_uq` keep one winner per bar (NFR-16).
+//! - PDF or photo (FR-63, FR-15): no bars or any `unsure_fields` is `report(VALIDATION)`. Each bar
+//!   whose `bar_no` matches exactly one received bar must be within that commodity's
+//!   `weight_tolerance`; bars not in stock or matching several are not checked. A failure replies
+//!   the `WEIGHT_TOLERANCE` note then `bar <bar_no>: weight is outside the commodity tolerance` per
+//!   bar and closes 422; a pass closes 200 with `File read: <label>, <n> bars. Checks passed.`
+//!   (`packing list`, `invoice` or `document`; doc_type is never echoed). Nothing is written.
+//! - Every failure writes no business record, and `CLAIM_LEASE_LOST` is dropped.
+//!
 //! Not implemented yet: the ask answer path (a reply to an M20 ask writes nothing: with
 //! `with_qty_cut` it is chat, never the AI) and the 45 s holding reply.
 // `Error` is >= 256 bytes by contract (04-lld/00-error-codes §1).
@@ -79,9 +111,10 @@ use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::Duration;
 
 use toolaah_ports::{
-    AiAdapter, AskKind, AskOpen, AskRef, Asks, Claim, Clock, Db, Error, ErrorCode, ExtractRequest,
-    ExtractStatus, Idem, InboundAck, Intent, Mono, Notify, Outbox, OutboxKind, ParseCtx, ParseErr,
-    SettleService, Source, StoredResult, WaFlow, WaInbound, WaParse, WriteCtx,
+    AiAdapter, AllotExtract, AskKind, AskOpen, AskRef, Asks, Claim, Clock, Db, DocExtract, Error,
+    ErrorCode, ExtractRequest, ExtractStatus, Idem, InboundAck, Ingest, IngestErr, Intent, Mono,
+    Notify, Outbox, OutboxKind, ParseCtx, ParseErr, Plan, SettleService, Source, StoredResult,
+    WaFlow, WaInbound, WaParse, WriteCtx,
 };
 use toolaah_types::{AskId, Qty, TradeId, Version};
 
@@ -109,6 +142,15 @@ const CLOUD_WINDOW_END: Duration = Duration::from_millis(5_850);
 const LOCAL_CAP: Duration = Duration::from_millis(12_000);
 /// Kept back from the task deadline for the local step (03-hld-wa-path §1).
 const LOCAL_RESERVE: Duration = Duration::from_millis(2_150);
+
+/// Leading bytes of an xlsx (zip) file (CR-177).
+const XLSX_MAGIC: &[u8] = b"PK\x03\x04";
+/// Leading bytes of a PDF (CR-177).
+const PDF_MAGIC: &[u8] = b"%PDF-";
+/// Leading bytes of a JPEG (CR-177).
+const JPEG_MAGIC: &[u8] = &[0xFF, 0xD8, 0xFF];
+/// Leading bytes of a PNG (CR-177).
+const PNG_MAGIC: &[u8] = &[0x89, 0x50, 0x4E, 0x47];
 
 /// Future returned by `ApplyDeal::apply`.
 pub type ApplyFuture<'a> = Pin<Box<dyn Future<Output = Result<(), Error>> + Send + 'a>>;
@@ -221,6 +263,73 @@ pub trait AskLookup: Send + Sync {
     fn ask_for_claim<'a>(&'a self, claim_key: &'a str) -> LookupFuture<'a, Option<AskRef>>;
 }
 
+/// Seam for the stored WA media (CR-177): the bytes of the asset whose sha256 is `sha256`, chunks
+/// joined in order; `None` when it is missing or not `COMPLETE`. Read only.
+pub trait MediaStore: Send + Sync {
+    /// The `COMPLETE` asset's bytes, or `None`.
+    fn complete_bytes<'a>(&'a self, sha256: [u8; 32]) -> LookupFuture<'a, Option<Vec<u8>>>;
+}
+
+/// One received bar for the FR-15 weight check (CR-177).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct StockWeight {
+    /// `bar.weight` at 1e-4 of the base unit.
+    pub weight: Qty,
+    /// Its commodity's `weight_tolerance`.
+    pub tolerance: Qty,
+}
+
+/// Seam for the stock read the weight check needs (CR-177); read only.
+pub trait StockWeights: Send + Sync {
+    /// Every received bar with exactly this `bar_no`.
+    fn bars<'a>(&'a self, bar_no: &'a str) -> LookupFuture<'a, Vec<StockWeight>>;
+}
+
+/// Seam for the Path B save of a read allotment sheet (CR-177; FR-112..114): checks every bar and
+/// saves all of them pinned, or nothing (`VALIDATION` with one field per failure).
+pub trait PathBSave: Send + Sync {
+    /// Runs Path B on `extract` for `ctx`.
+    fn save<'a>(&'a self, ctx: WriteCtx, extract: AllotExtract) -> LookupFuture<'a, Plan>;
+}
+
+/// The AI job a file goes to (CR-177).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum FileJob {
+    /// `doc_extract` (job B): a PDF or photo.
+    Doc,
+    /// `allot_extract` (job C): an allotment sheet.
+    Allot,
+}
+
+/// Seam for the file jobs' JSON (CR-177), so this crate needs no JSON dependency. core-bin reads
+/// Settings; tests use a fake.
+pub trait FileCodec: Send + Sync {
+    /// The request for `job` on the file `media_ref`; `None` means no AI call can be made.
+    fn request(
+        &self,
+        job: FileJob,
+        media_ref: &str,
+        claim_key: &str,
+        attempt_id: i32,
+        cloud_window_ms: u32,
+        local_deadline_ms: u32,
+    ) -> Option<ExtractRequest>;
+    /// A `doc_extract` answer, strictly against schemas/doc_extract.schema.json.
+    fn doc(&self, json: &str) -> Result<DocExtract, Error>;
+    /// An `allot_extract` answer, strictly against schemas/allot_extract.schema.json.
+    fn allot(&self, json: &str) -> Result<AllotExtract, Error>;
+}
+
+/// The file seams `with_files` sets.
+#[derive(Clone)]
+struct FilePorts {
+    ingest: Arc<dyn Ingest>,
+    media: Arc<dyn MediaStore>,
+    stock: Arc<dyn StockWeights>,
+    path_b: Arc<dyn PathBSave>,
+    codec: Arc<dyn FileCodec>,
+}
+
 /// The M20 seams `with_asks` sets.
 #[derive(Clone)]
 struct AskPorts {
@@ -254,6 +363,7 @@ struct Ports {
     cut: Option<CutPorts>,
     ai: Option<AiPorts>,
     ask: Option<AskPorts>,
+    files: Option<FilePorts>,
 }
 
 /// The M20 side of the router: only `settle_prem` answers are routed, so every call is 3004.
@@ -333,6 +443,8 @@ enum Work {
     TopUp(Intent),
     /// A bare number and its two readings (CR-176).
     Bare(&'static str, &'static str),
+    /// A file message and its `media_ref` (CR-177).
+    File(String),
 }
 
 /// M24 `WaFlow` implementation (03-hld-modules §2 M24).
@@ -364,6 +476,7 @@ impl InboundFlow {
                 cut: None,
                 ai: None,
                 ask: None,
+                files: None,
             }),
             running: Arc::new(Mutex::new(HashSet::new())),
         }
@@ -394,6 +507,28 @@ impl InboundFlow {
     pub fn with_asks(mut self, asks: Arc<dyn Asks>, lookup: Arc<dyn AskLookup>) -> InboundFlow {
         let mut ports = Ports::clone(&self.ports);
         ports.ask = Some(AskPorts { asks, lookup });
+        self.ports = Arc::new(ports);
+        self
+    }
+
+    /// Turns on the file path over the M28 `ingest`, the `media` store, the `stock` weights, the
+    /// Path B `path_b` seam and `codec` (module doc).
+    pub fn with_files(
+        mut self,
+        ingest: Arc<dyn Ingest>,
+        media: Arc<dyn MediaStore>,
+        stock: Arc<dyn StockWeights>,
+        path_b: Arc<dyn PathBSave>,
+        codec: Arc<dyn FileCodec>,
+    ) -> InboundFlow {
+        let mut ports = Ports::clone(&self.ports);
+        ports.files = Some(FilePorts {
+            ingest,
+            media,
+            stock,
+            path_b,
+            codec,
+        });
         self.ports = Arc::new(ports);
         self
     }
@@ -467,8 +602,11 @@ impl InboundFlow {
     /// A deal when the code parser reads a deal kind (FR-61); with `with_asks`, a top-up for kind
     /// `top_up` and a bare number for `Ambiguous` with no reply; with `with_qty_cut`, a cut for kind
     /// `qty_cut` and an answer for any other reply with text; with `with_ai`, the AI for eligible
-    /// `ParseErr::Unknown` text; else chat.
+    /// `ParseErr::Unknown` text; else chat. Any message with a `media_ref` is a file (CR-177).
     fn classify(&self, msg: &WaInbound) -> Work {
+        if let Some(media_ref) = &msg.media_ref {
+            return Work::File(media_ref.clone());
+        }
         let Some(text) = msg.text.as_deref().filter(|t| !t.is_empty()) else {
             return Work::Chat;
         };
@@ -538,6 +676,7 @@ async fn run(ports: &Ports, task: &Task) {
         (Work::Answer(text, reply_to), Some(cut)) => {
             return run_answer(ports, cut, task, text, reply_to).await;
         }
+        (Work::File(media_ref), _) => return run_file(ports, task, media_ref).await,
         (Work::Ai(text, reply_to), _) => match &ports.ai {
             Some(ai) => return run_ai(ports, ai, task, text, reply_to.as_deref()).await,
             None => {
@@ -702,23 +841,10 @@ async fn ask(ports: &Ports, asks: &AskPorts, task: &Task, question: &Question) {
 
 /// The AI path (module doc): one `extract` with no txn held, then the deal (after a 👀) or chat.
 async fn run_ai(ports: &Ports, ai: &AiPorts, task: &Task, text: &str, reply_to: Option<&str>) {
-    let now = ports.clock.monotonic().as_duration();
-    let elapsed = now.saturating_sub(task.t0.as_duration());
-    let cloud = CLOUD_WINDOW_END.saturating_sub(elapsed);
-    let local = task
-        .deadline
-        .as_duration()
-        .saturating_sub(now)
-        .saturating_sub(LOCAL_RESERVE)
-        .min(LOCAL_CAP);
-    let request = ai.codec.request(
-        &task.chat_jid,
-        text,
-        &task.msg_id,
-        task.attempt_id,
-        whole_ms(cloud),
-        whole_ms(local),
-    );
+    let (cloud, local) = ai_windows(ports, task);
+    let request = ai
+        .codec
+        .request(&task.chat_jid, text, &task.msg_id, task.attempt_id, cloud, local);
     let Ok(Some(request)) = request else {
         let _ = close(ports, task, 200, None).await;
         return;
@@ -754,6 +880,244 @@ async fn run_ai(ports: &Ports, ai: &AiPorts, task: &Task, text: &str, reply_to: 
     // The 👀 is best effort: a failed txn rolls back and the deal still goes ahead.
     let _ = react(ports, &Reaction::eyes(&task.chat_jid, &task.msg_id)).await;
     apply_deal(ports, task, intent).await;
+}
+
+/// The cloud window up to t0 + 5.85 s and the local step `min(12 s, deadline - now - 2.15 s)`, in
+/// whole ms.
+fn ai_windows(ports: &Ports, task: &Task) -> (u32, u32) {
+    let now = ports.clock.monotonic().as_duration();
+    let elapsed = now.saturating_sub(task.t0.as_duration());
+    let cloud = CLOUD_WINDOW_END.saturating_sub(elapsed);
+    let local = task
+        .deadline
+        .as_duration()
+        .saturating_sub(now)
+        .saturating_sub(LOCAL_RESERVE)
+        .min(LOCAL_CAP);
+    (whole_ms(cloud), whole_ms(local))
+}
+
+/// What a file is, by its leading bytes (CR-177).
+#[derive(Clone, Copy)]
+enum FileKind {
+    Excel,
+    Pdf,
+    Photo,
+}
+
+impl FileKind {
+    fn of(bytes: &[u8]) -> Option<FileKind> {
+        if bytes.starts_with(XLSX_MAGIC) {
+            Some(FileKind::Excel)
+        } else if bytes.starts_with(PDF_MAGIC) {
+            Some(FileKind::Pdf)
+        } else if bytes.starts_with(JPEG_MAGIC) || bytes.starts_with(PNG_MAGIC) {
+            Some(FileKind::Photo)
+        } else {
+            None
+        }
+    }
+}
+
+/// The 32 bytes of a 64-char lowercase hex sha256; `None` for anything else.
+fn sha256_bytes(hex: &str) -> Option<[u8; 32]> {
+    let digit = |c: u8| match c {
+        b'0'..=b'9' => Some(c - b'0'),
+        b'a'..=b'f' => Some(c - b'a' + 10),
+        _ => None,
+    };
+    let raw = hex.as_bytes();
+    if raw.len() != 64 {
+        return None;
+    }
+    let mut out = [0u8; 32];
+    let (pairs, _) = raw.as_chunks::<2>();
+    for (byte, [hi, lo]) in out.iter_mut().zip(pairs) {
+        *byte = (digit(*hi)? << 4) | digit(*lo)?;
+    }
+    Some(out)
+}
+
+/// Why a file step stopped: a code to report, or nothing (a lost lease is dropped).
+type Stop = Option<ErrorCode>;
+
+/// `Err(e)` as a [`Stop`]: `CLAIM_LEASE_LOST` is dropped, anything else is its code.
+fn stop(e: &Error) -> Stop {
+    (e.code != ErrorCode::ClaimLeaseLost).then_some(e.code)
+}
+
+/// The file path (module doc): load, type, read, then the Excel or PDF/photo step.
+async fn run_file(ports: &Ports, task: &Task, media_ref: &str) {
+    let result = match &ports.files {
+        Some(files) => file_task(ports, files, task, media_ref).await,
+        None => Err(Some(ErrorCode::Validation)),
+    };
+    if let Err(Some(code)) = result {
+        let _ = report(ports, task, code).await;
+    }
+}
+
+async fn file_task(
+    ports: &Ports,
+    files: &FilePorts,
+    task: &Task,
+    media_ref: &str,
+) -> Result<(), Stop> {
+    let sha = sha256_bytes(media_ref).ok_or(Some(ErrorCode::Validation))?;
+    let bytes = files
+        .media
+        .complete_bytes(sha)
+        .await
+        .map_err(|e| stop(&e))?
+        .ok_or(Some(ErrorCode::Validation))?;
+    let kind = FileKind::of(&bytes).ok_or(Some(ErrorCode::Validation))?;
+    match kind {
+        FileKind::Excel => {
+            let ingest = Arc::clone(&files.ingest);
+            let read = tokio::task::spawn_blocking(move || ingest.allot_extract(&bytes)).await;
+            let extract = match m28(read)? {
+                Some(extract) => extract,
+                None => {
+                    let json = file_ai(ports, files, task, FileJob::Allot, media_ref).await?;
+                    files
+                        .codec
+                        .allot(&json)
+                        .map_err(|_| Some(ErrorCode::Validation))?
+                }
+            };
+            save_sheet(ports, files, task, extract).await
+        }
+        FileKind::Pdf | FileKind::Photo => {
+            let read = match kind {
+                FileKind::Pdf => {
+                    let ingest = Arc::clone(&files.ingest);
+                    m28(tokio::task::spawn_blocking(move || ingest.doc_extract(&bytes)).await)?
+                }
+                _ => None,
+            };
+            let doc = match read {
+                Some(doc) => doc,
+                None => {
+                    let json = file_ai(ports, files, task, FileJob::Doc, media_ref).await?;
+                    files
+                        .codec
+                        .doc(&json)
+                        .map_err(|_| Some(ErrorCode::Validation))?
+                }
+            };
+            check_doc(ports, files, task, doc).await
+        }
+    }
+}
+
+/// An M28 read: `Some` on success, `None` for the AI fallback (`Layout`, `Timeout`), else the code.
+fn m28<T>(read: Result<Result<T, IngestErr>, tokio::task::JoinError>) -> Result<Option<T>, Stop> {
+    match read {
+        Ok(Ok(value)) => Ok(Some(value)),
+        Ok(Err(IngestErr::Layout | IngestErr::Timeout)) => Ok(None),
+        Ok(Err(IngestErr::TooLarge)) => Err(Some(ErrorCode::PayloadTooLarge)),
+        Ok(Err(IngestErr::Corrupt)) => Err(Some(ErrorCode::Validation)),
+        Err(_) => Err(Some(ErrorCode::Internal)),
+    }
+}
+
+/// One AI `extract` for `job` on the file; the answer's `json` (module doc).
+async fn file_ai(
+    ports: &Ports,
+    files: &FilePorts,
+    task: &Task,
+    job: FileJob,
+    media_ref: &str,
+) -> Result<String, Stop> {
+    let ai = ports.ai.as_ref().ok_or(Some(ErrorCode::Validation))?;
+    let (cloud, local) = ai_windows(ports, task);
+    let request = files
+        .codec
+        .request(job, media_ref, &task.msg_id, task.attempt_id, cloud, local)
+        .ok_or(Some(ErrorCode::Validation))?;
+    let answer = ai.adapter.extract(request).await.map_err(|e| stop(&e))?;
+    if answer.status != ExtractStatus::Ok {
+        return Err(Some(ErrorCode::AiExhausted));
+    }
+    answer.json.ok_or(Some(ErrorCode::Validation))
+}
+
+/// Excel: Path B saves every bar pinned (then a 👍 and close 200) or nothing (the note and one
+/// line per failed rule).
+async fn save_sheet(
+    ports: &Ports,
+    files: &FilePorts,
+    task: &Task,
+    extract: AllotExtract,
+) -> Result<(), Stop> {
+    let mut ctx = WriteCtx::new(Source::Wa, task.sender.as_str());
+    ctx.msg_id = Some(task.msg_id.clone());
+    match files.path_b.save(ctx, extract).await {
+        Ok(_) => {
+            // The 👍 is best effort: a failed txn rolls back and the claim still closes.
+            let _ = react(ports, &Reaction::thumbs_up(&task.chat_jid, &task.msg_id)).await;
+            let _ = close(ports, task, 200, None).await;
+            Ok(())
+        }
+        Err(e) if e.code != ErrorCode::ClaimLeaseLost && !e.fields.is_empty() => {
+            let lines: Vec<String> = e.fields.iter().map(|f| f.rule.to_string()).collect();
+            let _ = report_lines(ports, task, e.code, &lines).await;
+            Ok(())
+        }
+        Err(e) => Err(stop(&e)),
+    }
+}
+
+/// PDF or photo: the FR-15 weight check, then a short read summary; writes nothing.
+async fn check_doc(
+    ports: &Ports,
+    files: &FilePorts,
+    task: &Task,
+    doc: DocExtract,
+) -> Result<(), Stop> {
+    if doc.bars.is_empty() || !doc.unsure_fields.is_empty() {
+        return Err(Some(ErrorCode::Validation));
+    }
+    let mut failed = Vec::new();
+    for bar in &doc.bars {
+        let stock = files
+            .stock
+            .bars(&bar.bar_no)
+            .await
+            .map_err(|e| stop(&e))?;
+        if let [one] = stock.as_slice()
+            && !within(bar.weight, one.weight, one.tolerance)
+        {
+            failed.push(format!(
+                "bar {}: weight is outside the commodity tolerance",
+                bar.bar_no
+            ));
+        }
+    }
+    if !failed.is_empty() {
+        let _ = report_lines(ports, task, ErrorCode::WeightTolerance, &failed).await;
+        return Ok(());
+    }
+    let label = match doc.doc_type.as_deref() {
+        Some("packing_list") => "packing list",
+        Some("invoice") => "invoice",
+        _ => "document",
+    };
+    let text = format!(
+        "File read: {label}, {} bars. Checks passed.",
+        doc.bars.len()
+    );
+    let reply = outbox_payload(&task.chat_jid, &task.msg_id, "text", &text);
+    let _ = close(ports, task, 200, Some(reply)).await;
+    Ok(())
+}
+
+/// `|read - stock| <= tolerance` (the Path B rule 6e); overflow fails.
+fn within(read: Qty, stock: Qty, tolerance: Qty) -> bool {
+    read.e4()
+        .checked_sub(stock.e4())
+        .and_then(i64::checked_abs)
+        .is_some_and(|d| d <= tolerance.e4())
 }
 
 /// True for a deal kind (FR-61).
@@ -912,6 +1276,22 @@ fn in_base_unit(qty: Qty, unit: &str, base: &str) -> Option<Qty> {
 async fn report(ports: &Ports, task: &Task, code: ErrorCode) -> Result<(), Error> {
     let note = ports.notify.group_note(code)?;
     let reply = outbox_payload(&task.chat_jid, &task.msg_id, "text", &note);
+    close(ports, task, http_status(code), Some(reply)).await
+}
+
+/// `report`, with `lines` after the note, one per line (CR-177).
+async fn report_lines(
+    ports: &Ports,
+    task: &Task,
+    code: ErrorCode,
+    lines: &[String],
+) -> Result<(), Error> {
+    let mut text = ports.notify.group_note(code)?;
+    for line in lines {
+        text.push('\n');
+        text.push_str(line);
+    }
+    let reply = outbox_payload(&task.chat_jid, &task.msg_id, "text", &text);
     close(ports, task, http_status(code), Some(reply)).await
 }
 

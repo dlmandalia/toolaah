@@ -74,6 +74,10 @@
 //!     `wire::vaults::PATHS`): `wire::vaults::router` over the core state inside a fifth
 //!     `edge::wrap`, the vaults from `AppState.pg`; without a `PgDb` it answers 503 `3004`.
 //!     And `POST /v1/ops/outbox/requeue` (CR-168, `wire::admin::PATHS`) in a sixth `edge::wrap`.
+//!     And `PUT /v1/wa/media/{sha256}` (CR-177, `wire::wa_media::PATHS`), the bridge's WA file
+//!     upload, mounted **without** `edge::wrap`: its fixed 512 KB body cap (`edge::BODY_LIMIT`)
+//!     would refuse files up to 10 MB, so `wire::wa_media::router` does its own bearer check (the
+//!     api's `bridge_auth` or one that refuses every bearer), 10 MB body cap and 2-upload limit.
 //!     [`router`] builds all of this and [`start`]
 //!     serves it. CR-144: the api's `bridge_auth` is `bridge::BridgeToken` from
 //!     `/run/secrets/core_bridge_token`, read once; a missing or empty file leaves it unset, so
@@ -734,6 +738,14 @@ fn router_with(
     for path in crate::wire::admin::PATHS {
         router = router.route_service(path, requeue.clone().into_service::<axum::body::Body>());
     }
+    // CR-177: no `edge::wrap` here; its 512 KB body cap would refuse files up to 10 MB.
+    let media_auth = bridge
+        .clone()
+        .unwrap_or_else(|| Arc::new(NoBridge) as Arc<dyn BridgeAuth>);
+    let media = crate::wire::wa_media::router(media_auth, state.clone());
+    for path in crate::wire::wa_media::PATHS {
+        router = router.route_service(path, media.clone().into_service::<axum::body::Body>());
+    }
     if let Some(auth) = bridge {
         router = toolaah_api::edge::with_source_auth(router, Arc::new(BridgeSource(auth)));
     }
@@ -1006,7 +1018,8 @@ impl SourceAuth for BridgeSource {
     }
 }
 
-/// The notes mount's `BridgeAuth` while the api has none: every bearer is wrong (D-602c).
+/// The notes, requeue and media mounts' `BridgeAuth` while the api has none: every bearer is wrong
+/// (D-602c).
 struct NoBridge;
 
 impl BridgeAuth for NoBridge {

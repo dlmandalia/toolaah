@@ -1,7 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
-import { readFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { startServer } from '../src/server.js';
 
 const ISO_UTC = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
@@ -217,4 +220,59 @@ test('AT-NFR-1-a: webhook t0 and send received_at are readable and ordered', asy
   const t7 = Date.parse(rec.received_at);
   assert.ok(Number.isFinite(t0) && Number.isFinite(t7));
   assert.ok(t7 >= t0, `received_at ${rec.received_at} < t0 ${hook.body.t0}`);
+});
+
+test('CR-177: GET /statics/media/<name> serves fixtures/media with the type by extension', async (t) => {
+  const stub = await startServer({ port: 0, host: '127.0.0.1' });
+  const dir = await mkdtemp(join(tmpdir(), 'stub-media-'));
+  await mkdir(join(dir, 'media'));
+  for (const name of ['a.png', 'b.JPG', 'c.bin', 'noext']) await writeFile(join(dir, 'media', name), name);
+  const other = await startServer({ port: 0, host: '127.0.0.1', fixturesDir: pathToFileURL(`${dir}/`) });
+  t.after(async () => { await stub.close(); await other.close(); await rm(dir, { recursive: true, force: true }); });
+
+  const shipped = [
+    ['packing_list.pdf', 'application/pdf'],
+    ['allotment.xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'],
+    ['photo.jpeg', 'image/jpeg'],
+  ];
+  for (const [name, type] of shipped) {
+    const res = await fetch(`${stub.url}/statics/media/${name}`);
+    assert.equal(res.status, 200, name);
+    assert.equal(res.headers.get('content-type'), type, name);
+    const want = await readFile(new URL(`../fixtures/media/${name}`, import.meta.url));
+    assert.deepEqual(Buffer.from(await res.arrayBuffer()), want, name);
+    assert.equal(res.headers.get('content-length'), String(want.length));
+  }
+  for (const [name, type] of [['a.png', 'image/png'], ['b.JPG', 'image/jpeg'], ['c.bin', 'application/octet-stream'], ['noext', 'application/octet-stream']]) {
+    const res = await fetch(`${other.url}/statics/media/${name}`);
+    assert.equal(res.status, 200, name);
+    assert.equal(res.headers.get('content-type'), type, name);
+    assert.equal(await res.text(), name);
+  }
+
+  for (const path of ['..%2fREADME.md', '..%2F..%2Fpackage.json', '%2e%2e', 'no_such.pdf', 'a%20b.pdf', 'a:b', '', 'x/y']) {
+    const res = await fetch(`${stub.url}/statics/media/${path}`);
+    assert.equal(res.status, 404, path);
+    assert.equal((await res.json()).code, 'NOT_FOUND', path);
+  }
+  const post = await fetch(`${stub.url}/statics/media/photo.jpeg`, { method: 'POST' });
+  assert.equal(post.status, 405);
+  assert.equal((await post.json()).code, 'METHOD_NOT_ALLOWED');
+  assert.deepEqual(await sends(stub.url), []);
+});
+
+test('CR-177: the media webhook fixtures are the real GOWA flat shape', async () => {
+  const want = {
+    inbound_image: (p) => p.image === 'statics/media/photo.jpeg',
+    inbound_image_caption: (p) => p.image.path === 'statics/media/photo.jpeg' && p.image.caption === p.body,
+    inbound_document_pdf: (p) => p.document.path === 'statics/media/packing_list.pdf' && typeof p.document.caption === 'string',
+    inbound_document_xlsx: (p) => p.document.path === 'statics/media/allotment.xlsx',
+    inbound_document_url_only: (p) => typeof p.document.url === 'string' && p.document.path === undefined && typeof p.document.filename === 'string',
+  };
+  for (const [name, check] of Object.entries(want)) {
+    const body = JSON.parse(await readFile(new URL(`../fixtures/${name}.json`, import.meta.url), 'utf8'));
+    assert.equal(body.event, 'message', name);
+    for (const k of ['id', 'chat_id', 'from']) assert.equal(typeof body.payload[k], 'string', `${name} ${k}`);
+    assert.ok(check(body.payload), name);
+  }
 });

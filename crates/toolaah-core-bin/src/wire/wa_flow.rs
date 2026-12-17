@@ -37,6 +37,18 @@
 //!   the issuer's ASK series, so `Q-nnn` stays unique. `N more`, `Total N` and MCX fixes then go
 //!   to `PetiDeal`, and a bare number or an `AMBIGUOUS` top-up or fix opens one ask. Without a
 //!   valid issuer `with_asks` is left unset.
+//! - CR-177: the `InboundFlow` also gets `with_files` (the WA file path, FR-63): the M28
+//!   [`PassIngest`]; a [`PgMediaStore`] over `PgStorage` on the writes pool (`asset_state`, then
+//!   `chunks` joined in `seq` order; only a `COMPLETE` asset is read); a [`PgStockWeights`] over
+//!   `PgPathBStore::bars_by_no` (reads pool) and the `Deps.units` commodity `weight_tolerance`; a
+//!   [`PgPathBSave`] that builds one `PathBService` per call over `PgPathBStore` (reads pool),
+//!   `ExactAliasMatcher`, `Deps.units`, `Deps.db`, `Deps.ledger`, `Deps.clock` and an `Ingest`
+//!   that returns the read sheet, as `PgAllocService` builds its Path B, and runs `path_b`; and a
+//!   [`SettingsFileCodec`] that reads `ai.chain.doc_extract` / `ai.chain.allot_extract` on every
+//!   call (missing or bad chain: no AI call), sends `prompt_ver` `p1`, `schema_ver` `s1`, `input`
+//!   `{"media_ref"}` and `ctx` `{}`, and maps answers strictly against
+//!   schemas/doc_extract.schema.json and allot_extract.schema.json. Without `Deps.units` the stock
+//!   lookup and the Path B seam answer `BUSY` (fail closed). The AI is the `with_ai` client.
 //!
 //! `wire` does no I/O: no DB call, connect or DNS.
 // The port `Error` is >= 256 bytes by design (04-lld/00-error-codes §1); allowed here as in state.rs.
@@ -61,6 +73,10 @@ use tokio::io::{AsyncRead, AsyncWrite, ReadBuf};
 use tokio::net::TcpStream;
 use tokio::task::AbortHandle;
 #[cfg(feature = "postgres")]
+use toolaah_alloc::path_b::{PathBService, PathBStore};
+#[cfg(feature = "postgres")]
+use toolaah_alloc::pg::PgPathBStore;
+#[cfg(feature = "postgres")]
 use toolaah_asks::open_answer::OpenAnswer;
 #[cfg(feature = "postgres")]
 use toolaah_asks::pg::PgAskStore;
@@ -70,26 +86,38 @@ use toolaah_clock::SystemClock;
 #[cfg(feature = "postgres")]
 use toolaah_delivery::pg::DEFAULT_ISSUER_KEY;
 #[cfg(feature = "postgres")]
+use toolaah_docs::docstore::{AssetState, Storage};
+#[cfg(feature = "postgres")]
+use toolaah_docs::pg::PgStorage;
+#[cfg(feature = "postgres")]
 use toolaah_idem::idem::{IdemService, PgMsgClaimStore};
 use toolaah_notify::notifier::Notifier;
+#[cfg(feature = "postgres")]
+use toolaah_party::numbers_alias::ExactAliasMatcher;
 use toolaah_ports::{
-    AiAdapter, AttemptOutcome, ChainStep, Error, ErrorCode, ExtractAttempt, ExtractRequest,
-    ExtractResponse, ExtractStatus, FixLine, Intent, ParseCtx, ParseErr, Settings, Side, WaParse,
+    AiAdapter, AllotExtract, AllotLine, AttemptOutcome, ChainStep, DocExtract, Error, ErrorCode,
+    ExtractAttempt, ExtractBar, ExtractRequest, ExtractResponse, ExtractStatus, FixLine, Intent,
+    ParseCtx, ParseErr, Settings, Side, WaParse,
 };
 #[cfg(feature = "postgres")]
-use toolaah_ports::{AskRef, Idem};
+use toolaah_ports::{AskRef, Db, Idem, Ingest, IngestErr, Ledger, Plan, Units, WriteCtx};
 #[cfg(feature = "postgres")]
 use toolaah_types::{AskId, IssuerId, TradeId, Version};
 use toolaah_types::{Money, Qty};
-use toolaah_wa_flow::inbound_flow::WaIntentCodec;
 #[cfg(feature = "postgres")]
-use toolaah_wa_flow::inbound_flow::{AskLookup, CutTrade, InboundFlow, LookupFuture, QtyCutLookup};
+use toolaah_wa_flow::inbound_flow::{
+    AskLookup, CutTrade, InboundFlow, LookupFuture, MediaStore, PathBSave, QtyCutLookup,
+    StockWeight, StockWeights,
+};
+use toolaah_wa_flow::inbound_flow::{FileCodec, FileJob, WaIntentCodec};
 use toolaah_wa_parse::groups::GroupConfig;
 use toolaah_wa_parse::wa_parser::WaParser;
 
 use crate::state::{BoxFut, Deps, StateBuilder};
 #[cfg(feature = "postgres")]
 use crate::wire::apply_deal::PetiDeal;
+#[cfg(feature = "postgres")]
+use crate::wire::stock_alloc::PassIngest;
 
 /// Settings key of the LKS Bullion group jid (FR-60).
 const BULLION_JID_KEY: &str = "fr60_bullion_jid";
@@ -139,6 +167,24 @@ const PROMPT_KINDS: [&str; 9] = [
     "do_request",
     "other",
 ];
+/// Settings key of the job B provider chain (CR-177).
+const DOC_CHAIN_KEY: &str = "ai.chain.doc_extract";
+/// Settings key of the job C provider chain (CR-177).
+const ALLOT_CHAIN_KEY: &str = "ai.chain.allot_extract";
+/// Every key of a job B answer (schemas/doc_extract.schema.json `required`).
+const DOC_KEYS: [&str; 5] = [
+    "doc_type",
+    "invoice_no",
+    "bars",
+    "confidence",
+    "unsure_fields",
+];
+/// Every key of a job B bar (schemas/doc_extract.schema.json `$defs.bar`).
+const BAR_KEYS: [&str; 2] = ["bar_no", "weight"];
+/// Every key of a job C answer (schemas/allot_extract.schema.json `required`).
+const ALLOT_KEYS: [&str; 3] = ["allocations", "confidence", "unsure_fields"];
+/// Every key of a job C line (schemas/allot_extract.schema.json `$defs.allocation`).
+const LINE_KEYS: [&str; 3] = ["party", "bar_no", "weight"];
 /// A deal answer below this confidence is refused (03-hld-channels §3).
 const MIN_CONFIDENCE: f64 = 0.7;
 
@@ -190,6 +236,20 @@ pub fn wire(b: &mut StateBuilder, deps: &Deps) {
             ),
             None => flow,
         };
+        let units: Option<Arc<dyn Units>> = deps.units.clone().map(|u| u as Arc<dyn Units>);
+        let flow = flow.with_files(
+            Arc::new(PassIngest),
+            Arc::new(PgMediaStore::new(pg.writes().clone())),
+            Arc::new(PgStockWeights::new(pg.reads().clone(), units.clone())),
+            Arc::new(PgPathBSave {
+                pool: pg.reads().clone(),
+                units,
+                db: deps.db.clone(),
+                ledger: deps.ledger.clone(),
+                clock: deps.clock.clone(),
+            }),
+            Arc::new(SettingsFileCodec::new(deps.settings.clone())),
+        );
         b.set_wa_flow(Arc::new(flow));
     }
     if let Some(client) = client {
@@ -381,6 +441,136 @@ impl AskLookup for PgAskLookup {
     }
 }
 
+/// The CR-177 `MediaStore` over `PgStorage`: the `COMPLETE` asset's chunks joined in `seq` order;
+/// reads only.
+#[cfg(feature = "postgres")]
+pub struct PgMediaStore {
+    storage: PgStorage,
+}
+
+#[cfg(feature = "postgres")]
+impl PgMediaStore {
+    /// A store over `pool` (the writes pool, as `wire/docs.rs`); no I/O.
+    pub fn new(pool: PgPool) -> PgMediaStore {
+        PgMediaStore {
+            storage: PgStorage::new(pool),
+        }
+    }
+
+    async fn bytes(&self, sha256: [u8; 32]) -> Result<Option<Vec<u8>>, Error> {
+        if self.storage.asset_state(sha256).await? != Some(AssetState::Complete) {
+            return Ok(None);
+        }
+        let mut chunks = self.storage.chunks(sha256).await?;
+        chunks.sort_by_key(|(seq, _)| *seq);
+        Ok(Some(
+            chunks.into_iter().flat_map(|(_, part)| part).collect(),
+        ))
+    }
+}
+
+#[cfg(feature = "postgres")]
+impl MediaStore for PgMediaStore {
+    fn complete_bytes<'a>(&'a self, sha256: [u8; 32]) -> LookupFuture<'a, Option<Vec<u8>>> {
+        Box::pin(self.bytes(sha256))
+    }
+}
+
+/// `BUSY` for a file seam that has no `Units` snapshot (fail closed).
+#[cfg(feature = "postgres")]
+fn no_units() -> Error {
+    Error::new(ErrorCode::Busy, "no units snapshot for the WA file path")
+}
+
+/// The CR-177 `StockWeights` over `PgPathBStore::bars_by_no` and the M06 commodity tolerance.
+#[cfg(feature = "postgres")]
+pub struct PgStockWeights {
+    store: PgPathBStore,
+    units: Option<Arc<dyn Units>>,
+}
+
+#[cfg(feature = "postgres")]
+impl PgStockWeights {
+    /// A lookup over `pool` (reads) and `units`; no I/O.
+    pub fn new(pool: PgPool, units: Option<Arc<dyn Units>>) -> PgStockWeights {
+        PgStockWeights {
+            store: PgPathBStore::new(pool),
+            units,
+        }
+    }
+
+    async fn weights(&self, bar_no: &str) -> Result<Vec<StockWeight>, Error> {
+        let units = self.units.as_ref().ok_or_else(no_units)?;
+        let bars = self.store.bars_by_no(bar_no).await?;
+        bars.iter()
+            .map(|bar| {
+                Ok(StockWeight {
+                    weight: bar.weight,
+                    tolerance: units.commodity(bar.commodity_id)?.weight_tolerance,
+                })
+            })
+            .collect()
+    }
+}
+
+#[cfg(feature = "postgres")]
+impl StockWeights for PgStockWeights {
+    fn bars<'a>(&'a self, bar_no: &'a str) -> LookupFuture<'a, Vec<StockWeight>> {
+        Box::pin(self.weights(bar_no))
+    }
+}
+
+/// The CR-177 `PathBSave`: one `PathBService` per call, as `PgAllocService` builds its Path B,
+/// whose `Ingest` hands back the sheet already read.
+#[cfg(feature = "postgres")]
+pub struct PgPathBSave {
+    pool: PgPool,
+    units: Option<Arc<dyn Units>>,
+    db: Arc<dyn Db>,
+    ledger: Arc<dyn Ledger>,
+    clock: Arc<dyn Clock>,
+}
+
+#[cfg(feature = "postgres")]
+impl PgPathBSave {
+    async fn run(&self, ctx: WriteCtx, extract: AllotExtract) -> Result<Plan, Error> {
+        let units = self.units.clone().ok_or_else(no_units)?;
+        let service = PathBService::new(
+            Arc::new(ReadSheet(extract)),
+            Arc::new(ExactAliasMatcher::default()),
+            units,
+            self.db.clone(),
+            self.ledger.clone(),
+            self.clock.clone(),
+            PgPathBStore::new(self.pool.clone()),
+        );
+        // The sheet is already read, so no file bytes are passed.
+        service.path_b(&ctx, Vec::new()).await
+    }
+}
+
+#[cfg(feature = "postgres")]
+impl PathBSave for PgPathBSave {
+    fn save<'a>(&'a self, ctx: WriteCtx, extract: AllotExtract) -> LookupFuture<'a, Plan> {
+        Box::pin(self.run(ctx, extract))
+    }
+}
+
+/// An `Ingest` that returns one sheet already read (by M28 or the AI); `doc_extract` is `Layout`.
+#[cfg(feature = "postgres")]
+struct ReadSheet(AllotExtract);
+
+#[cfg(feature = "postgres")]
+impl Ingest for ReadSheet {
+    fn doc_extract(&self, _file: &[u8]) -> Result<DocExtract, IngestErr> {
+        Err(IngestErr::Layout)
+    }
+
+    fn allot_extract(&self, _file: &[u8]) -> Result<AllotExtract, IngestErr> {
+        Ok(self.0.clone())
+    }
+}
+
 /// sqlx errors as in `toolaah-db`: pool timeout and `55P03` are `BUSY`, `40001`/`40P01` are
 /// `RETRY_EXHAUSTED`, the rest `INTERNAL`; fixed details only.
 #[cfg(feature = "postgres")]
@@ -480,6 +670,157 @@ impl WaIntentCodec for SettingsWaIntent {
     fn intent(&self, json: &str) -> Result<Option<Intent>, Error> {
         wa_intent(json)
     }
+}
+
+/// The CR-177 `FileCodec` over `Settings`: job `doc_extract` / `allot_extract` requests with input
+/// `{"media_ref"}` and a strict mapping of the answers (module doc).
+pub struct SettingsFileCodec {
+    settings: Arc<dyn Settings>,
+}
+
+impl SettingsFileCodec {
+    /// A codec reading the job chains from `settings` on every call.
+    pub fn new(settings: Arc<dyn Settings>) -> SettingsFileCodec {
+        SettingsFileCodec { settings }
+    }
+}
+
+impl FileCodec for SettingsFileCodec {
+    /// `None` when the job's chain is missing or bad.
+    fn request(
+        &self,
+        job: FileJob,
+        media_ref: &str,
+        claim_key: &str,
+        attempt_id: i32,
+        cloud_window_ms: u32,
+        local_deadline_ms: u32,
+    ) -> Option<ExtractRequest> {
+        let (name, key) = match job {
+            FileJob::Doc => ("doc_extract", DOC_CHAIN_KEY),
+            FileJob::Allot => ("allot_extract", ALLOT_CHAIN_KEY),
+        };
+        let chain = chain_steps(&self.settings.get(key).ok()?.value).ok()?;
+        let mut req = ExtractRequest::default();
+        req.job = name.to_owned();
+        req.prompt_ver = "p1".to_owned();
+        req.schema_ver = "s1".to_owned();
+        req.input = serde_json::to_string(&json!({ "media_ref": media_ref })).ok()?;
+        req.ctx = "{}".to_owned();
+        req.chain = chain;
+        req.claim_key = claim_key.to_owned();
+        req.attempt_id = attempt_id;
+        req.cloud_window_ms = cloud_window_ms;
+        req.local_deadline_ms = local_deadline_ms;
+        Some(req)
+    }
+
+    fn doc(&self, json: &str) -> Result<DocExtract, Error> {
+        doc_extract(json)
+    }
+
+    fn allot(&self, json: &str) -> Result<AllotExtract, Error> {
+        allot_extract(json)
+    }
+}
+
+fn bad_file_answer() -> Error {
+    Error::new(
+        ErrorCode::Validation,
+        "AI answer does not match the file schema",
+    )
+}
+
+/// A job B answer mapped strictly against schemas/doc_extract.schema.json (1001 on any mismatch).
+fn doc_extract(text: &str) -> Result<DocExtract, Error> {
+    let v: Value = serde_json::from_str(text).map_err(|_| bad_file_answer())?;
+    let o = v.as_object().ok_or_else(bad_file_answer)?;
+    file_keys(o, &DOC_KEYS)?;
+    let mut doc = DocExtract::default();
+    doc.doc_type = file_opt_str(&o["doc_type"])?;
+    doc.invoice_no = file_opt_str(&o["invoice_no"])?;
+    for bar in o["bars"].as_array().ok_or_else(bad_file_answer)? {
+        let b = bar.as_object().ok_or_else(bad_file_answer)?;
+        file_keys(b, &BAR_KEYS)?;
+        let bar_no = b["bar_no"].as_str().ok_or_else(bad_file_answer)?;
+        doc.bars
+            .push(ExtractBar::new(bar_no, file_weight(&b["weight"])?));
+    }
+    file_confidence(&o["confidence"])?;
+    doc.unsure_fields = file_unsure(&o["unsure_fields"])?;
+    Ok(doc)
+}
+
+/// A job C answer mapped strictly against schemas/allot_extract.schema.json (1001 on any
+/// mismatch).
+fn allot_extract(text: &str) -> Result<AllotExtract, Error> {
+    let v: Value = serde_json::from_str(text).map_err(|_| bad_file_answer())?;
+    let o = v.as_object().ok_or_else(bad_file_answer)?;
+    file_keys(o, &ALLOT_KEYS)?;
+    let mut sheet = AllotExtract::default();
+    for line in o["allocations"].as_array().ok_or_else(bad_file_answer)? {
+        let l = line.as_object().ok_or_else(bad_file_answer)?;
+        file_keys(l, &LINE_KEYS)?;
+        let party = l["party"].as_str().ok_or_else(bad_file_answer)?;
+        let bar_no = l["bar_no"].as_str().ok_or_else(bad_file_answer)?;
+        sheet
+            .allocations
+            .push(AllotLine::new(party, bar_no, file_weight(&l["weight"])?));
+    }
+    file_confidence(&o["confidence"])?;
+    sheet.unsure_fields = file_unsure(&o["unsure_fields"])?;
+    Ok(sheet)
+}
+
+/// `o` has exactly `keys`.
+fn file_keys(o: &serde_json::Map<String, Value>, keys: &[&str]) -> Result<(), Error> {
+    if o.len() == keys.len() && keys.iter().all(|k| o.contains_key(*k)) {
+        Ok(())
+    } else {
+        Err(bad_file_answer())
+    }
+}
+
+/// A string or null.
+fn file_opt_str(v: &Value) -> Result<Option<String>, Error> {
+    match v {
+        Value::Null => Ok(None),
+        Value::String(s) => Ok(Some(s.clone())),
+        _ => Err(bad_file_answer()),
+    }
+}
+
+/// A `^-?[0-9]+$` string that fits i64, as a 1e-4 `Qty`.
+fn file_weight(v: &Value) -> Result<Qty, Error> {
+    let s = v.as_str().ok_or_else(bad_file_answer)?;
+    let digits = s.strip_prefix('-').unwrap_or(s);
+    if digits.is_empty() || !digits.bytes().all(|b| b.is_ascii_digit()) {
+        return Err(bad_file_answer());
+    }
+    s.parse::<i64>()
+        .map(Qty::from_e4)
+        .map_err(|_| bad_file_answer())
+}
+
+/// A number from 0 to 1.
+fn file_confidence(v: &Value) -> Result<(), Error> {
+    v.as_f64()
+        .filter(|c| (0.0..=1.0).contains(c))
+        .map(|_| ())
+        .ok_or_else(bad_file_answer)
+}
+
+/// An array of distinct strings.
+fn file_unsure(v: &Value) -> Result<Vec<String>, Error> {
+    let mut out: Vec<String> = Vec::new();
+    for field in v.as_array().ok_or_else(bad_file_answer)? {
+        let field = field.as_str().ok_or_else(bad_file_answer)?;
+        if out.iter().any(|f| f == field) {
+            return Err(bad_file_answer());
+        }
+        out.push(field.to_owned());
+    }
+    Ok(out)
 }
 
 /// `ai.chain.wa_intent`: a JSON array of 1 to 4 `{provider, cap_ms}` (non-empty provider; `cap_ms`

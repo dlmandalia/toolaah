@@ -2,11 +2,13 @@
 //! CR-165 adds the qty-cut and answer routes over a fake `QtyCutLookup` and `MockSettleService`.
 //! CR-175 adds the AI fallback over `MockAiAdapter` and a fake `WaIntentCodec` (`ai.rs`).
 //! CR-176 adds top-ups, bare numbers and the ask step over a fake `Asks` and `AskLookup` (`asks.rs`).
+//! CR-177 adds the file path over fake file seams (`files.rs`).
 // `Error` is >= 256 bytes by contract (04-lld/00-error-codes §1); the mock closures return it.
 #![allow(clippy::result_large_err)]
 
 mod ai;
 mod asks;
+mod files;
 
 use std::future::Future;
 use std::pin::Pin;
