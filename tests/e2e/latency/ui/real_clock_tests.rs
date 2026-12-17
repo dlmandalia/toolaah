@@ -260,7 +260,7 @@ fn real_clock_b_timeout_is_incomplete_with_no_sample() {
 fn real_clock_c_non_2xx_is_incomplete() {
     let c = clock();
     let script: Script = Box::new(|req, i| match (req.method, i) {
-        ("PATCH", 0) => (900, reply(409, r#"{"code":2001}"#)),
+        ("PATCH", 0) => (900, reply(409, r#"{"code":2001,"trace_id":"00ab"}"#)),
         ("PATCH", 1) => (900, reply(202, "{}")),
         ("GET", 3) => (900, reply(503, "busy")),
         _ => ok_script()(req, i),
@@ -275,7 +275,10 @@ fn real_clock_c_non_2xx_is_incomplete() {
         .iter()
         .map(|x| x.reason.as_str())
         .collect();
-    assert!(reasons[0].contains("status 409"), "{reasons:?}");
+    assert_eq!(
+        reasons[0],
+        r#"PATCH /v1/trades/{id}: status 409: {"code":2001}"#
+    );
     assert!(reasons[1].contains("status 202"), "{reasons:?}");
     assert_eq!(run.dashboard.samples, vec![5_000, 5_001, 5_002]);
     assert_eq!(run.dashboard.incomplete[0].seq, 3);
@@ -401,6 +404,11 @@ fn real_clock_f_save_keys_and_trade_ids_unique_with_ui_headers() {
         assert!(ids.insert(p.path.clone()));
         let body: serde_json::Value = serde_json::from_str(p.body.as_deref().unwrap()).unwrap();
         assert!(body["premium_paise"].is_string());
+    }
+    // Throwaway trades use a trade_type core accepts (FR-104: NORMAL).
+    for t in core.sent("POST", "/v1/trades") {
+        let body: serde_json::Value = serde_json::from_str(t.body.as_deref().unwrap()).unwrap();
+        assert_eq!(body["trade_type"], "NORMAL");
     }
     // Write keys are unique across every POST and PATCH of the run.
     let all: Vec<&str> = core

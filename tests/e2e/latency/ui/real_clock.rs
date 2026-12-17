@@ -230,12 +230,14 @@ pub fn create_premium(seq: usize) -> u64 {
     50_000 + seq as u64 * 100
 }
 
-/// `POST /v1/trades`: the `createTrade` fixture body (FIXED_MCX buy, 30 kg).
+/// `POST /v1/trades`: the `createTrade` fixture body (FIXED_MCX buy, 30 kg)
+/// with `trade_type` `NORMAL`: core rejects the fixture's `standard`
+/// (`crates/toolaah-trade/src/create/rules.rs`, FR-104 list).
 pub fn create_trade_request(idem: &str, counterparty_id: i64, seq: usize) -> Request {
     let body = json!({
         "side": "buy",
         "pricing_type": "FIXED_MCX",
-        "trade_type": "standard",
+        "trade_type": "NORMAL",
         "counterparty_id": counterparty_id,
         "commodity_id": SILVER_ID,
         "qty": { "value": "300000", "unit_code": "kg" },
@@ -474,7 +476,7 @@ impl<P: CorePort, T: Timer> RealClockDriver<P, T> {
 /// Reason text of a failed timed request.
 fn failure(what: &str, res: Result<Response, HttpError>) -> String {
     match res {
-        Ok(r) => format!("{what}: status {}: {}", r.status, snippet(&r.text())),
+        Ok(r) => format!("{what}: status {}: {}", r.status, body_text(&r)),
         Err(HttpError::Timeout) => format!("{what}: timeout"),
         Err(e) => format!("{what}: {e}"),
     }
@@ -484,11 +486,7 @@ fn failure(what: &str, res: Result<Response, HttpError>) -> String {
 fn expect_json(res: Result<Response, HttpError>, want: u16, what: &str) -> Result<Value, String> {
     let r = res.map_err(|e| format!("{what}: {e}"))?;
     if r.status != want {
-        return Err(format!(
-            "{what}: status {}: {}",
-            r.status,
-            snippet(&r.text())
-        ));
+        return Err(format!("{what}: status {}: {}", r.status, body_text(&r)));
     }
     r.json()
         .map_err(|e| format!("{what}: bad body ({e}): {}", snippet(&r.text())))
@@ -507,6 +505,18 @@ fn trade_id_version(v: &Value) -> Result<(String, String), String> {
             "POST /v1/trades body lacks id/version: {}",
             snippet(&v.to_string())
         )),
+    }
+}
+
+/// A failed reply's body for the reason text. A JSON problem loses its
+/// per-request `trace_id`, so equal failures read the same.
+fn body_text(r: &Response) -> String {
+    match r.json() {
+        Ok(Value::Object(mut o)) => {
+            o.remove("trace_id");
+            snippet(&Value::Object(o).to_string())
+        }
+        _ => snippet(&r.text()),
     }
 }
 
