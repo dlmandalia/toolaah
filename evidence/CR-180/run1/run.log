@@ -1,0 +1,368 @@
+$ flock /home/dipen/.toolaah-factory/live-u322.lock bash /mnt/c/toolaah/factory/jobs/420-cr-180-d-660/evidence-CR-180/run.sh /home/dipen/toolaah-wt/420-cr-180-d-660
+run: U3.02a code and file paths, real clock, n = 200 per path (CR-180)
+date: 2026-12-17T18:10:23Z
+host: prediator / Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+checkout: e9baf61d2e625b066f5d65feb0f7267a1897518a (factory/420-cr-180-d-660), base origin/main fba9bef1
+worktree changes: 0 paths
+docker: 29.1.3
+
+## secrets (names only)
+$ bash tests/stack-secrets.sh
+created tests/.secrets/pg_app_password
+created tests/.secrets/pg_mon_password
+created tests/.secrets/pg_repl_password
+created tests/.secrets/pg_super_password
+
+## build the test images from this checkout
+$ bash deploy/images/test/build.sh
+== build toolaah-core:test
+== build toolaah-wa-bridge:test
+== build toolaah-ai-adapter:test
+== build toolaah-gowa-stub:test
+build exit: 0
+
+## temporary compose.test.yml edit (reverted by the trap)
+$ sed: name: toolaah-test -> toolaah-cr180; drop the toolaah-postgres ports: and 127.0.0.1:55432 lines
+diff --git a/compose.test.yml b/compose.test.yml
+index bacb46f4..30441775 100644
+--- a/compose.test.yml
++++ b/compose.test.yml
+@@ -20,7 +20,7 @@
+ #   TOOLAAH_TEST_DB_STANDBY_NAME=vps
+ # Password is read from tests/.secrets/pg_app_password (not in the URL / this file).
+ 
+-name: toolaah-test
++name: toolaah-cr180
+ 
+ secrets:
+   pg_app_password:
+@@ -162,8 +162,6 @@ services:
+     image: postgres:16
+     profiles: ["db", "full"]
+     hostname: toolaah-postgres
+-    ports:
+-      - "127.0.0.1:55432:5432"
+     volumes:
+       - pgdata_t:/var/lib/postgresql/data
+     secrets:
+
+## up --wait
+$ docker compose -p toolaah-cr180 -f compose.test.yml --profile full up -d --wait
+ Network toolaah-cr180_default  Creating
+ Network toolaah-cr180_default  Created
+ Volume toolaah-cr180_pgdata_t_standby  Creating
+ Volume toolaah-cr180_pgdata_t_standby  Created
+ Volume toolaah-cr180_waqueue_t  Creating
+ Volume toolaah-cr180_waqueue_t  Created
+ Volume toolaah-cr180_bridge_token_t  Creating
+ Volume toolaah-cr180_bridge_token_t  Created
+ Volume toolaah-cr180_pgdata_t  Creating
+ Volume toolaah-cr180_pgdata_t  Created
+ Container toolaah-cr180-toolaah-ai-adapter-1  Creating
+ Container toolaah-cr180-toolaah-gowa-stub-1  Creating
+ Container toolaah-cr180-toolaah-postgres-1  Creating
+ Container toolaah-cr180-toolaah-bridge-token-1  Creating
+time="2026-12-17T18:18:48Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+time="2026-12-17T18:18:48Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+time="2026-12-17T18:18:48Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+time="2026-12-17T18:18:48Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+ Container toolaah-cr180-toolaah-ai-adapter-1  Created
+ Container toolaah-cr180-toolaah-gowa-stub-1  Created
+ Container toolaah-cr180-toolaah-postgres-1  Created
+ Container toolaah-cr180-toolaah-db-seed-1  Creating
+time="2026-12-17T18:18:48Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+ Container toolaah-cr180-toolaah-postgres-standby-1  Creating
+time="2026-12-17T18:18:48Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+ Container toolaah-cr180-toolaah-bridge-token-1  Created
+ Container toolaah-cr180-toolaah-postgres-standby-1  Created
+ Container toolaah-cr180-toolaah-db-seed-1  Created
+ Container toolaah-cr180-toolaah-core-1  Creating
+time="2026-12-17T18:18:48Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+time="2026-12-17T18:18:48Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+ Container toolaah-cr180-toolaah-core-1  Created
+ Container toolaah-cr180-toolaah-wa-bridge-1  Creating
+ Container toolaah-cr180-toolaah-wa-bridge-1  Created
+ Container toolaah-cr180-toolaah-ai-adapter-1  Starting
+ Container toolaah-cr180-toolaah-gowa-stub-1  Starting
+ Container toolaah-cr180-toolaah-bridge-token-1  Starting
+ Container toolaah-cr180-toolaah-postgres-1  Starting
+ Container toolaah-cr180-toolaah-bridge-token-1  Started
+ Container toolaah-cr180-toolaah-ai-adapter-1  Started
+ Container toolaah-cr180-toolaah-gowa-stub-1  Started
+ Container toolaah-cr180-toolaah-postgres-1  Started
+ Container toolaah-cr180-toolaah-postgres-1  Waiting
+ Container toolaah-cr180-toolaah-postgres-1  Waiting
+ Container toolaah-cr180-toolaah-postgres-1  Healthy
+ Container toolaah-cr180-toolaah-postgres-1  Healthy
+ Container toolaah-cr180-toolaah-postgres-standby-1  Starting
+ Container toolaah-cr180-toolaah-db-seed-1  Starting
+ Container toolaah-cr180-toolaah-postgres-standby-1  Started
+ Container toolaah-cr180-toolaah-db-seed-1  Started
+ Container toolaah-cr180-toolaah-postgres-1  Waiting
+ Container toolaah-cr180-toolaah-postgres-standby-1  Waiting
+ Container toolaah-cr180-toolaah-db-seed-1  Waiting
+ Container toolaah-cr180-toolaah-bridge-token-1  Waiting
+ Container toolaah-cr180-toolaah-bridge-token-1  Exited
+ Container toolaah-cr180-toolaah-postgres-1  Healthy
+ Container toolaah-cr180-toolaah-db-seed-1  Exited
+ Container toolaah-cr180-toolaah-postgres-standby-1  Healthy
+ Container toolaah-cr180-toolaah-core-1  Starting
+ Container toolaah-cr180-toolaah-core-1  Started
+ Container toolaah-cr180-toolaah-bridge-token-1  Waiting
+ Container toolaah-cr180-toolaah-core-1  Waiting
+ Container toolaah-cr180-toolaah-bridge-token-1  Exited
+ Container toolaah-cr180-toolaah-core-1  Healthy
+ Container toolaah-cr180-toolaah-wa-bridge-1  Starting
+ Container toolaah-cr180-toolaah-wa-bridge-1  Started
+ Container toolaah-cr180-toolaah-ai-adapter-1  Waiting
+ Container toolaah-cr180-toolaah-gowa-stub-1  Waiting
+ Container toolaah-cr180-toolaah-postgres-standby-1  Waiting
+ Container toolaah-cr180-toolaah-postgres-1  Waiting
+ Container toolaah-cr180-toolaah-core-1  Waiting
+ Container toolaah-cr180-toolaah-wa-bridge-1  Waiting
+ Container toolaah-cr180-toolaah-db-seed-1  Waiting
+ Container toolaah-cr180-toolaah-bridge-token-1  Waiting
+ Container toolaah-cr180-toolaah-core-1  Healthy
+ Container toolaah-cr180-toolaah-gowa-stub-1  Healthy
+ Container toolaah-cr180-toolaah-bridge-token-1  Exited
+ Container toolaah-cr180-toolaah-postgres-standby-1  Healthy
+ Container toolaah-cr180-toolaah-db-seed-1  Exited
+ Container toolaah-cr180-toolaah-ai-adapter-1  Healthy
+ Container toolaah-cr180-toolaah-postgres-1  Healthy
+ Container toolaah-cr180-toolaah-wa-bridge-1  Healthy
+up --wait exit: 0
+SERVICE                    STATUS                      PORTS
+toolaah-ai-adapter         Up 28 seconds (healthy)     127.0.0.1:18081->8080/tcp
+toolaah-bridge-token       Exited (0) 28 seconds ago   
+toolaah-core               Up 11 seconds (healthy)     127.0.0.1:18080->8080/tcp
+toolaah-db-seed            Exited (0) 13 seconds ago   
+toolaah-gowa-stub          Up 28 seconds (healthy)     127.0.0.1:18083->8080/tcp
+toolaah-postgres           Up 28 seconds (healthy)     5432/tcp
+toolaah-postgres-standby   Up 22 seconds (healthy)     5432/tcp
+toolaah-wa-bridge          Up 6 seconds (healthy)      127.0.0.1:18082->8080/tcp
+$ ss -ltn | grep -c ':55432 ' (expect 0: 55432 is not published)
+0
+
+## code-path seed (psql, project toolaah-cr180 only)
+-- tests/e2e/notes/seed.sql (legal entity U322 LKS, one issuer)
+-- CR-151 (D-631): master rows the notes e2e suite needs on the test stack.
+-- Applied by the suite itself (`api::seed` from `Ctx::start`, once per
+-- process) to the primary of `compose.test.yml`, not by `tests/site/seed.sql`
+-- (protected path; see evidence/CR-151/defects.md). Safe to re-run; ids
+-- come from the identity columns. Settings `default_issuer` for this issuer
+-- is set right after, from its own statement in `notes/default_issuer.sql`
+-- (CR-167), which also decides whether core is restarted.
+
+-- The legal entity every notes party is created under
+-- (`PartyCreate.legal_entity_id`). The suite reads its id back by name.
+insert into legal_entity (name, gstin)
+select 'U322 LKS', '24AAAAA0000A1Z5'
+where not exists (select 1 from legal_entity where name = 'U322 LKS');
+
+-- One issuer, so the Q (qty-cut ask) series can be built from the
+-- lowest-id issuer. Added only when there is no issuer at all, so it never
+-- changes which issuer an existing series binds to.
+insert into issuer (legal_co, gstin, fy_series)
+select 'U322 LKS', '24AAAAA0000A1Z5', '2026-27'
+where not exists (select 1 from issuer);
+INSERT 0 1
+INSERT 0 1
+-- golden party PAREKH BROTHERS RAJKOT (tests/golden/booking/seed.toml)
+do $cr180$
+declare pid bigint; le bigint;
+begin
+select id into le from legal_entity where name = 'U322 LKS' order by id limit 1;
+if le is null then raise exception 'cr180 seed: legal entity U322 LKS is missing'; end if;
+select id into pid from party where display_name = 'PAREKH BROTHERS RAJKOT' order by id limit 1;
+if pid is null then
+  insert into party (code, display_name, legal_entity_id)
+  values ('GC-PAREKH-BROTHERS-RAJKOT', 'PAREKH BROTHERS RAJKOT', le) returning id into pid;
+end if;
+insert into party_role (party_id, role) values (pid, 'client') on conflict (party_id, role) do nothing;
+insert into party_alias (party_id, alias_norm) values (pid, 'parekh brothers') on conflict (alias_norm) do nothing;
+insert into party_alias (party_id, alias_norm) values (pid, 'parekh brothers rajkot') on conflict (alias_norm) do nothing;
+end
+$cr180$;
+DO
+-- tests/e2e/notes/default_issuer.sql (Settings default_issuer)
+-- CR-167 (D-647, D-631): Settings `default_issuer` for the notes e2e suite.
+-- Core reads `default_issuer` only when it wires up (no built-in issuer), and
+-- the protected stack seed `tests/site/seed.sql` does not set it. Applied by
+-- the suite itself (`api::seed_steps`, once per process) right after
+-- `notes/seed.sql`, so an issuer exists. The value is the lowest issuer id as
+-- a JSON string of digits. Nothing is added when any `default_issuer` row
+-- exists (never overwritten, no new version) or when there is no issuer.
+-- `returning` prints the issuer id only when a row was added; the suite then
+-- restarts core, bridge and AI adapter so core reads the new setting.
+insert into setting (key, ver, value, set_by)
+select 'default_issuer', 1, to_jsonb(min(id)::text), 'system'
+from issuer
+where not exists (select 1 from setting where key = 'default_issuer')
+having min(id) is not null
+returning value #>> '{}';
+1
+INSERT 0 1
+ id |           code            |      display_name      |                 aliases                 
+----+---------------------------+------------------------+-----------------------------------------
+  1 | GC-PAREKH-BROTHERS-RAJKOT | PAREKH BROTHERS RAJKOT | parekh brothers, parekh brothers rajkot
+(1 row)
+
+        key        | ver |                         value                          
+-------------------+-----+--------------------------------------------------------
+ default_issuer    |   1 | "1"
+ fr60_bullion_jid  |   1 | "120363000000000101@g.us"
+ lks_jid_allowlist |   1 | []
+ lks_jid_allowlist |   2 | ["120363000000000101@g.us", "120363000000000102@g.us"]
+(4 rows)
+
+ id | legal_co | fy_series 
+----+----------+-----------
+  1 | U322 LKS | 2026-27
+(1 row)
+
+default_issuer already set: no restart
+SERVICE                    STATUS
+toolaah-ai-adapter         Up 31 seconds (healthy)
+toolaah-bridge-token       Exited (0) 31 seconds ago
+toolaah-core               Up 14 seconds (healthy)
+toolaah-db-seed            Exited (0) 16 seconds ago
+toolaah-gowa-stub          Up 31 seconds (healthy)
+toolaah-postgres           Up 31 seconds (healthy)
+toolaah-postgres-standby   Up 25 seconds (healthy)
+toolaah-wa-bridge          Up 9 seconds (healthy)
+
+## image ids of the running stack
+toolaah-core toolaah-core:test@sha256:c6d2fbc157c0037542f1f7130b662926c0b1a2f83b403af97a9c31dce0161248
+toolaah-wa-bridge toolaah-wa-bridge:test@sha256:fd1be98c856265b7bb97ac8b029a2e4b1fe758ceb850caadbd1976ceb4553491
+toolaah-ai-adapter toolaah-ai-adapter:test@sha256:fcee548c3244b084df9f26acc08c9031b7a05bf421f578eaee5a70784aa99966
+toolaah-gowa-stub toolaah-gowa-stub:test@sha256:75a1d273f8851829c447b4dabf855e03a92d52609cc31d74ae1ef6ec6e60ba6f
+
+## probe: one sample per path (driver payload shape), reply kind and text
+probe code: id PROBE525D1DB1C body '2 peti with GST price 179999 Parekh brothers Rajkot' bridge_status 200
+probe file: id PROBE525D1DB1F body 'packing list' bridge_status 200
+probe code replies: ['reaction 👀', 'reaction 👍']
+probe file replies: ['text "File read: packing list, 3 bars. Checks passed."']
+$ psql: probe claims and trades
+      key       | state | http_status 
+----------------+-------+-------------
+ PROBE525D1DB1C | DONE  |         200
+ PROBE525D1DB1F | DONE  |         200
+(2 rows)
+
+ trades 
+--------
+      1
+(1 row)
+
+
+## U3.02a live run (real clock; code then file)
+$ U302A_COMMIT=e9baf61d2e625b066f5d65feb0f7267a1897518a U302A_IMAGE_DIGESTS=<4 image ids above> U302A_SUMMARY_OUT=/mnt/c/toolaah/factory/jobs/420-cr-180-d-660/evidence-CR-180/summary.json cargo test -p toolaah-e2e code_file::live -- --ignored --test-threads=1 --nocapture
+load before:  18:19:27 up 18:33,  0 user,  load average: 2.37, 6.87, 6.34
+    Finished `test` profile [unoptimized] target(s) in 0.14s
+     Running unittests lib.rs (/home/dipen/.cargo-target/905/debug/build/toolaah-e2e/a30c0921479627ad/out/toolaah_e2e-a30c0921479627ad)
+
+running 1 test
+test latency::code_file::live::at_nfr_1_a_real_clock ... u302a real clock: stub 127.0.0.1:18083, n 200 per path, wait 65s, poll 20ms
+u302a code: n 200 incomplete 0 wrong_path 0 p50 495 ms p95 509 ms p99 760 ms (indicative) max 1359 ms pass true failures []
+u302a file: n 200 incomplete 0 wrong_path 0 p50 484 ms p95 645 ms p99 1313 ms (indicative) max 1573 ms pass true failures []
+u302a summary written to /mnt/c/toolaah/factory/jobs/420-cr-180-d-660/evidence-CR-180/summary.json, pass true
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 408 filtered out; finished in 213.90s
+
+live test exit: 0 (214 s)
+load after:  18:23:01 up 18:36,  0 user,  load average: 3.14, 4.71, 5.56
+summary: /mnt/c/toolaah/factory/jobs/420-cr-180-d-660/evidence-CR-180/summary.json
+{"commit":"e9baf61d2e625b066f5d65feb0f7267a1897518a","image_digests":["toolaah-core:test@sha256:c6d2fbc157c0037542f1f7130b662926c0b1a2f83b403af97a9c31dce0161248","toolaah-wa-bridge:test@sha256:fd1be98c856265b7bb97ac8b029a2e4b1fe758ceb850caadbd1976ceb4553491","toolaah-ai-adapter:test@sha256:fcee548c3244b084df9f26acc08c9031b7a05bf421f578eaee5a70784aa99966","toolaah-gowa-stub:test@sha256:75a1d273f8851829c447b4dabf855e03a92d52609cc31d74ae1ef6ec6e60ba6f"],"numbers":{"code_incomplete":0,"code_max_ms":1359,"code_n":200,"code_p50_ms":495,"code_p95_ms":509,"code_p99_indicative":1,"code_p99_ms":760,"file_incomplete":0,"file_max_ms":1573,"file_n":200,"file_p50_ms":484,"file_p95_ms":645,"file_p99_indicative":1,"file_p99_ms":1313},"pass":true,"unit":"U3.02a"}
+
+## reply breakdown per path (from /test/sends; driver ids LAT...)
+sends: 603
+code: 200 of 200 samples got a send
+   200  text "This looks like a repeat of an earlier trade. Please confirm before it is saved."
+     0  no send at all
+file: 200 of 200 samples got a send
+   200  text "File read: packing list, 3 bars. Checks passed."
+     0  no send at all
+$ psql: claims and trades after the run
+ state | http_status | count 
+-------+-------------+-------
+ DONE  |         200 |   200
+ DONE  |         409 |   200
+(2 rows)
+
+ trades | wa_trades 
+--------+-----------
+      1 |         1
+(1 row)
+
+SERVICE                    STATUS
+toolaah-ai-adapter         Up 4 minutes (healthy)
+toolaah-bridge-token       Exited (0) 4 minutes ago
+toolaah-core               Up 3 minutes (healthy)
+toolaah-db-seed            Exited (0) 3 minutes ago
+toolaah-gowa-stub          Up 4 minutes (healthy)
+toolaah-postgres           Up 4 minutes (healthy)
+toolaah-postgres-standby   Up 4 minutes (healthy)
+toolaah-wa-bridge          Up 3 minutes (healthy)
+
+result: PASS
+
+## container logs
+$ docker compose -p toolaah-cr180 -f compose.test.yml --profile full logs --no-color toolaah-core > /mnt/c/toolaah/factory/jobs/420-cr-180-d-660/evidence-CR-180/toolaah-core.log
+10 lines
+$ docker compose -p toolaah-cr180 -f compose.test.yml --profile full logs --no-color toolaah-wa-bridge > /mnt/c/toolaah/factory/jobs/420-cr-180-d-660/evidence-CR-180/toolaah-wa-bridge.log
+1 lines
+$ docker compose -p toolaah-cr180 -f compose.test.yml --profile full logs --no-color toolaah-ai-adapter > /mnt/c/toolaah/factory/jobs/420-cr-180-d-660/evidence-CR-180/toolaah-ai-adapter.log
+0 lines
+$ docker compose -p toolaah-cr180 -f compose.test.yml --profile full logs --no-color toolaah-gowa-stub > /mnt/c/toolaah/factory/jobs/420-cr-180-d-660/evidence-CR-180/toolaah-gowa-stub.log
+1 lines
+
+## down (trap)
+$ docker compose -p toolaah-cr180 -f compose.test.yml --profile full down -v
+ Container toolaah-cr180-toolaah-wa-bridge-1  Stopping
+ Container toolaah-cr180-toolaah-gowa-stub-1  Stopping
+ Container toolaah-cr180-toolaah-ai-adapter-1  Stopping
+ Container toolaah-cr180-toolaah-gowa-stub-1  Stopped
+ Container toolaah-cr180-toolaah-gowa-stub-1  Removing
+ Container toolaah-cr180-toolaah-ai-adapter-1  Stopped
+ Container toolaah-cr180-toolaah-ai-adapter-1  Removing
+ Container toolaah-cr180-toolaah-wa-bridge-1  Stopped
+ Container toolaah-cr180-toolaah-wa-bridge-1  Removing
+ Container toolaah-cr180-toolaah-ai-adapter-1  Removed
+ Container toolaah-cr180-toolaah-gowa-stub-1  Removed
+ Container toolaah-cr180-toolaah-wa-bridge-1  Removed
+ Container toolaah-cr180-toolaah-core-1  Stopping
+ Container toolaah-cr180-toolaah-core-1  Stopped
+ Container toolaah-cr180-toolaah-core-1  Removing
+ Container toolaah-cr180-toolaah-core-1  Removed
+ Container toolaah-cr180-toolaah-db-seed-1  Stopping
+ Container toolaah-cr180-toolaah-postgres-standby-1  Stopping
+ Container toolaah-cr180-toolaah-bridge-token-1  Stopping
+ Container toolaah-cr180-toolaah-db-seed-1  Stopped
+ Container toolaah-cr180-toolaah-db-seed-1  Removing
+ Container toolaah-cr180-toolaah-bridge-token-1  Stopped
+ Container toolaah-cr180-toolaah-bridge-token-1  Removing
+ Container toolaah-cr180-toolaah-db-seed-1  Removed
+ Container toolaah-cr180-toolaah-bridge-token-1  Removed
+ Container toolaah-cr180-toolaah-postgres-standby-1  Stopped
+ Container toolaah-cr180-toolaah-postgres-standby-1  Removing
+ Container toolaah-cr180-toolaah-postgres-standby-1  Removed
+ Container toolaah-cr180-toolaah-postgres-1  Stopping
+ Container toolaah-cr180-toolaah-postgres-1  Stopped
+ Container toolaah-cr180-toolaah-postgres-1  Removing
+ Container toolaah-cr180-toolaah-postgres-1  Removed
+ Volume toolaah-cr180_waqueue_t  Removing
+ Volume toolaah-cr180_pgdata_t_standby  Removing
+ Volume toolaah-cr180_bridge_token_t  Removing
+ Volume toolaah-cr180_pgdata_t  Removing
+ Network toolaah-cr180_default  Removing
+ Volume toolaah-cr180_waqueue_t  Removed
+ Volume toolaah-cr180_bridge_token_t  Removed
+ Volume toolaah-cr180_pgdata_t_standby  Removed
+ Volume toolaah-cr180_pgdata_t  Removed
+ Network toolaah-cr180_default  Removed
+down exit: 0
+$ git checkout -- compose.test.yml
+$ git status --porcelain -- compose.test.yml (expect empty)
+$ docker compose -p toolaah-cr180 ps -a (expect no containers)
+NAME      IMAGE     COMMAND   SERVICE   CREATED   STATUS    PORTS

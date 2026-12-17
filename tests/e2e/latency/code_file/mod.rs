@@ -7,16 +7,17 @@
 //! - [`sample_timings::SampleTimings`]: deterministic timings defined here
 //!   (ADR-024 ruling). `at_nfr_1_a` and the suite tests run on it under a
 //!   plain `cargo test`.
-//! - [`real_clock::RealClockDriver`] (CR-172): the PC stack on the real
-//!   clock. Each sample posts one fresh code-path inbound (golden GC-01d,
-//!   price stepped per sample) to the stack's allowlisted LKS Bullion group
-//!   (`fr60_bullion_jid`) through `toolaah-gowa-stub`; t0 is the stub's
-//!   webhook `t0` and t7 the
-//!   `received_at` of the first send that targets that message and is not
-//!   the 👀 reaction. t1..t6 stay unset and no fake clock is touched. The
-//!   file path is `Unsupported(File)` until the bridge and WA flow carry a
-//!   `media_ref` (`evidence/CR-172/defects.md`). Its self-tests
-//!   (`real_clock_tests.rs`) use an in-memory stub and need no stack.
+//! - [`real_clock::RealClockDriver`] (CR-172, file path CR-180): the PC
+//!   stack on the real clock. Each code sample posts one fresh code-path
+//!   inbound (golden GC-01d, price stepped per sample); each file sample
+//!   posts one GOWA `document` webhook for the stub-served
+//!   `statics/media/packing_list.pdf` (the CR-177 shape). Both go to the
+//!   stack's allowlisted LKS Bullion group (`fr60_bullion_jid`) through
+//!   `toolaah-gowa-stub` with a fresh id. t0 is the stub's webhook `t0`
+//!   and t7 the `received_at` of the first send that targets that message
+//!   id and is not the 👀 reaction. t1..t6 stay unset and no fake clock is
+//!   touched. Its self-tests (`real_clock_tests.rs`) use an in-memory stub
+//!   and need no stack.
 //!
 //! The live test `live::at_nfr_1_a_real_clock` is `#[ignore]`d. It takes
 //! the stack lock, runs n = `SAMPLE_N` per path (code first), prints n,
@@ -36,7 +37,10 @@
 //! docker compose -f compose.test.yml --profile full down -v
 //! ```
 //!
-//! `evidence/CR-172/run.sh` does this on a scratch compose project. The
+//! `evidence/CR-180/run.sh` does this on a scratch compose project. It
+//! first seeds over psql the party rows the code body needs to be a
+//! booking (not the 422 refusal), runs one probe sample, and after the run
+//! prints which reply each path's samples got. The
 //! U3.02a evidence (`evidence/U3.02a/{linux.log,windows.log,summary.json}`)
 //! comes only from the operator's real run on both OSes.
 #![deny(
