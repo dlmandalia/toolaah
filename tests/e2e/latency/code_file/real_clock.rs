@@ -221,20 +221,30 @@ pub fn is_reply_to(send: &SendRecord, msg_id: &str) -> bool {
 }
 
 /// Code-path (no AI) body for sample `seq`: the golden GC-01d outright
-/// booking (`path: code`) with the price stepped by `seq`, so no two
-/// bodies match (NFR-25 duplicate hold). It books only when the golden
-/// party PAREKH BROTHERS RAJKOT (aliases "parekh brothers", "parekh
-/// brothers rajkot"), an issuer and Settings `default_issuer` exist;
-/// `tests/site/seed.sql` has none of them, so without the live run's seed
-/// (`evidence/CR-180/run.sh`) core refuses it with a quoted 422 text
-/// ("Some details are missing or wrong", `evidence/CR-172/defects.md`).
-/// Which reply each sample got is in `evidence/CR-180/README.md`.
+/// booking shape (`path: code`) with the peti count and the price both
+/// stepped by `seq`, so no two bodies match (NFR-25). The peti count is
+/// what keeps each sample a booking: the duplicate key is party,
+/// commodity, qty, premium and trade day (`04-lld/00-contracts-db-domain.md`
+/// `trade_dup_key_uq`), not price, so a second "2 peti" booking for the
+/// same party on the same day is held as a repeat (409 "This looks like a
+/// repeat of an earlier trade"; `evidence/CR-180/` run 1). It books only
+/// when the golden party PAREKH BROTHERS RAJKOT (aliases "parekh
+/// brothers", "parekh brothers rajkot"), an issuer and Settings
+/// `default_issuer` exist; `tests/site/seed.sql` has none of them, so
+/// the live run seeds them (`evidence/CR-180/run.sh`). Without that seed
+/// core refuses the body with a quoted 422 text
+/// (`evidence/CR-172/defects.md`).
 pub fn code_body(seq: usize) -> String {
     format!(
-        "2 peti with GST price {} Parekh brothers Rajkot",
+        "{} peti with GST price {} Parekh brothers Rajkot",
+        CODE_FIRST_PETI + seq,
         180_301 + seq
     )
 }
+
+/// Peti count of code sample 0. The live run's probe books 2 peti, so the
+/// samples start above it.
+pub const CODE_FIRST_PETI: usize = 3;
 
 /// The GOWA webhook object for sample `seq` with message id `msg_id`,
 /// stamped `timestamp` (ISO-8601 UTC).

@@ -496,20 +496,39 @@ fn iso_utc_round_trips_through_the_stub_parser_to_the_second() {
 }
 
 #[test]
-fn code_body_is_the_golden_gc_01d_code_case_with_a_stepped_price() {
+fn code_body_is_the_golden_gc_01d_code_case_with_a_stepped_qty_and_price() {
     let gc = include_str!("../../../golden/booking/gc-01d.json");
     assert!(gc.contains("\"path\": \"code\""));
     assert!(gc.contains("\"body\": \"2 peti with GST price 180300 Parekh brothers Rajkot\""));
     assert_eq!(
         real_clock::code_body(0),
-        "2 peti with GST price 180301 Parekh brothers Rajkot"
+        "3 peti with GST price 180301 Parekh brothers Rajkot"
     );
     assert_eq!(
         real_clock::code_body(199),
-        "2 peti with GST price 180500 Parekh brothers Rajkot"
+        "202 peti with GST price 180500 Parekh brothers Rajkot"
     );
     let all: BTreeSet<String> = (0..1_000).map(real_clock::code_body).collect();
     assert_eq!(all.len(), 1_000);
+}
+
+#[test]
+fn code_samples_never_share_a_dup_key_qty_or_the_probe_qty() {
+    // The NFR-25 duplicate key is party, commodity, qty, premium and trade
+    // day; price is not in it. Every code sample of a run must book, so the
+    // peti count (the qty) differs per sample and never equals the probe's 2.
+    let peti = |seq: usize| -> usize {
+        let body = real_clock::code_body(seq);
+        let (n, rest) = body.split_once(' ').unwrap();
+        assert!(rest.starts_with("peti with GST price "), "{body}");
+        assert!(rest.ends_with(" Parekh brothers Rajkot"), "{body}");
+        n.parse().unwrap()
+    };
+    let all: BTreeSet<usize> = (0..SAMPLE_N + 10).map(peti).collect();
+    assert_eq!(all.len(), SAMPLE_N + 10, "one qty per sample");
+    assert!(!all.contains(&2), "the probe books 2 peti");
+    assert!(all.iter().all(|&p| p > 0));
+    assert_eq!(real_clock::CODE_FIRST_PETI, 3);
 }
 
 // (g) file path (CR-180): one CR-177 PDF document webhook per sample
