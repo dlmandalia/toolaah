@@ -1,0 +1,13 @@
+{
+  "event": "message",
+  "device_id": "628000000000@s.whatsapp.net",
+  "payload": {
+    "id": "3EB0C177000000000001",
+    "chat_id": "120363000000000001@g.us",
+    "from": "919800000001@s.whatsapp.net",
+    "from_name": "Test Customer",
+    "timestamp": "2026-11-27T10:05:00Z",
+    "is_from_me": false,
+    "image": "statics/media/photo.jpeg"
+  }
+}
