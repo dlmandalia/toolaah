@@ -1,0 +1,76 @@
+toolaah-core-1  | toolaah-core-bin: DoService unset: no valid default_issuer setting
+toolaah-core-1  | toolaah-core-bin: Asks unset: no valid default_issuer setting
+toolaah-core-1  | toolaah-core-bin: WARN port Ledger not wired in the test stack; placeholder answers 503
+toolaah-core-1  | toolaah-core-bin: WARN port DoService not wired in the test stack; placeholder answers 503
+toolaah-core-1  | toolaah-core-bin: WARN port VaultDelivery not wired in the test stack; placeholder answers 503
+toolaah-core-1  | toolaah-core-bin: WARN port Recon not wired in the test stack; placeholder answers 503
+toolaah-core-1  | toolaah-core-bin: WARN port Asks not wired in the test stack; placeholder answers 503
+toolaah-core-1  | toolaah-core-bin: WARN port Sheet not wired in the test stack; placeholder answers 503
+toolaah-core-1  | toolaah-core-bin: scheduler: digest: no source yet
+toolaah-core-1  | toolaah-core-bin: ingest: M28 serve_stdio() framing is not on this base; no warm child (A29)
+toolaah-core-1  | toolaah-core-bin: DoService unset: no valid default_issuer setting
+toolaah-core-1  | toolaah-core-bin: Asks unset: no valid default_issuer setting
+toolaah-core-1  | toolaah-core-bin: WARN port Ledger not wired in the test stack; placeholder answers 503
+toolaah-core-1  | toolaah-core-bin: WARN port DoService not wired in the test stack; placeholder answers 503
+toolaah-core-1  | toolaah-core-bin: WARN port VaultDelivery not wired in the test stack; placeholder answers 503
+toolaah-core-1  | toolaah-core-bin: WARN port Recon not wired in the test stack; placeholder answers 503
+toolaah-core-1  | toolaah-core-bin: WARN port Asks not wired in the test stack; placeholder answers 503
+toolaah-core-1  | toolaah-core-bin: WARN port Sheet not wired in the test stack; placeholder answers 503
+toolaah-core-1  | toolaah-core-bin: scheduler: digest: no source yet
+toolaah-core-1  | toolaah-core-bin: ingest: M28 serve_stdio() framing is not on this base; no warm child (A29)
+toolaah-core-1  | toolaah-core-bin: WARN port Ledger not wired in the test stack; placeholder answers 503
+toolaah-core-1  | toolaah-core-bin: WARN port VaultDelivery not wired in the test stack; placeholder answers 503
+toolaah-core-1  | toolaah-core-bin: WARN port Recon not wired in the test stack; placeholder answers 503
+toolaah-core-1  | toolaah-core-bin: WARN port Sheet not wired in the test stack; placeholder answers 503
+toolaah-core-1  | toolaah-core-bin: scheduler: digest: no source yet
+toolaah-core-1  | toolaah-core-bin: ingest: M28 serve_stdio() framing is not on this base; no warm child (A29)
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL662D8FC97EFEA386BFN2 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL662D8FC97EFEA386BFN6 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL662D8FC97EFEA386BFN7 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL662D8FC97EFEA386BFN8 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL662D8FC97EFEA386BFN10 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL662D8FC97EFEA386BFN23 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL662D8FC97EFEA386BFN24 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL662D8FF25A2EA386BFN2 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL662D8FF25A2EA386BFN6 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL662D8FF25A2EA386BFN7 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL662D8FF25A2EA386BFN8 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL662D8FF25A2EA386BFN10 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL662D8FF25A2EA386BFN23 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL662D8FF25A2EA386BFN24 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL662D900F01048386BFN2 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL662D900F01048386BFN6 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL662D900F01048386BFN7 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL662D900F01048386BFN8 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL662D900F01048386BFN10 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL662D900F01048386BFN23 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL662D900F01048386BFN24 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL662D902DA66CF386BFN2 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL662D902DA66CF386BFN6 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL662D902DA66CF386BFN7 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL662D902DA66CF386BFN8 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL662D902DA66CF386BFN10 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL662D902DA66CF386BFN23 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL662D902DA66CF386BFN24 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL662D902DA66CF386BFN30 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL662D902DA66CF386BFN34 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL662D902DA66CF386BFN35 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL662D902DA66CF386BFN36 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL662D902DA66CF386BFN38 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL662D902DA66CF386BFN51 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL662D902DA66CF386BFN52 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL662D907F2C044386BFN2 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: scheduler: reminders failed: QUORUM_LOST (3001): standby vps not streaming in sync with flush lag <= 50 ms
+toolaah-core-1  | toolaah-core-bin: scheduler: reminders failed: QUORUM_LOST (3001): standby vps not streaming in sync with flush lag <= 50 ms
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL662D907F2C044386BFN7 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: scheduler: reminders failed: QUORUM_LOST (3001): standby vps not streaming in sync with flush lag <= 50 ms
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL662D907F2C044386BFN10 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: scheduler: reminders failed: QUORUM_LOST (3001): standby vps not streaming in sync with flush lag <= 50 ms
+toolaah-core-1  | toolaah-core-bin: scheduler: reminders failed: QUORUM_LOST (3001): standby vps not streaming in sync with flush lag <= 50 ms
+toolaah-core-1  | toolaah-core-bin: scheduler: reminders failed: QUORUM_LOST (3001): standby vps not streaming in sync with flush lag <= 50 ms
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL662D907F2C044386BFN23 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL662D907F2C044386BFN24 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: scheduler: reminders failed: QUORUM_LOST (3001): standby vps not streaming in sync with flush lag <= 50 ms
+toolaah-core-1  | toolaah-core-bin: scheduler: reminders failed: QUORUM_LOST (3001): standby vps not streaming in sync with flush lag <= 50 ms
+toolaah-core-1  | toolaah-core-bin: scheduler: reminders failed: QUORUM_LOST (3001): standby vps not streaming in sync with flush lag <= 50 ms
+toolaah-core-1  | toolaah-core-bin: scheduler: reminders failed: QUORUM_LOST (3001): standby vps not streaming in sync with flush lag <= 50 ms

@@ -1,0 +1,29 @@
+toolaah-wa-bridge-1  | toolaah-wa-bridge test listener on 0.0.0.0:8080
+toolaah-wa-bridge-1  | {"event":"outbox_poll_failed","code":"INTERNAL","num":9001,"retry_in_ms":1000}
+toolaah-wa-bridge-1  | toolaah-wa-bridge test listener on 0.0.0.0:8080
+toolaah-wa-bridge-1  | {"event":"outbox_poll_failed","code":"DEADLINE","num":3003,"retry_in_ms":1000}
+toolaah-wa-bridge-1  | {"event":"outbox_poll_failed","code":"INTERNAL","num":9001,"retry_in_ms":2000}
+toolaah-wa-bridge-1  | {"event":"inbound_failed","msg_id":"RPL662D8E5E9E3C91C165N15","kind":"unexpected_response","status":504}
+toolaah-wa-bridge-1  | {"event":"outbox_poll_failed","code":"DEADLINE","num":3003,"retry_in_ms":1000}
+toolaah-wa-bridge-1  | {"event":"outbox_poll_failed","code":"DEADLINE","num":3003,"retry_in_ms":2000}
+toolaah-wa-bridge-1  | {"event":"inbound_failed","msg_id":"RPL662D8E5E9E3C91C165N16","kind":"unexpected_response","status":504}
+toolaah-wa-bridge-1  | {"event":"outbox_poll_failed","code":"DEADLINE","num":3003,"retry_in_ms":4000}
+toolaah-wa-bridge-1  | {"event":"outbox_poll_failed","code":"DEADLINE","num":3003,"retry_in_ms":8000}
+toolaah-wa-bridge-1  | {"event":"inbound_failed","msg_id":"RPL662D8E5E9E3C91C165N17","kind":"unexpected_response","status":504}
+toolaah-wa-bridge-1  | {"event":"outbox_poll_failed","code":"DEADLINE","num":3003,"retry_in_ms":16000}
+toolaah-wa-bridge-1  | {"event":"inbound_failed","msg_id":"RPL662D8E5E9E3C91C165N18","kind":"unexpected_response","status":504}
+toolaah-wa-bridge-1  | {"event":"outbox_poll_failed","code":"DEADLINE","num":3003,"retry_in_ms":30000}
+toolaah-wa-bridge-1  | {"event":"inbound_failed","msg_id":"RPL662D8E5E9E3C91C165N19","kind":"unexpected_response","status":504}
+toolaah-wa-bridge-1  | {"event":"outbox_poll_failed","code":"DEADLINE","num":3003,"retry_in_ms":30000}
+toolaah-wa-bridge-1  | {"event":"inbound_failed","msg_id":"RPL662D8E5E9E3C91C165N21","kind":"unexpected_response","status":504}
+toolaah-wa-bridge-1  | {"event":"outbox_poll_failed","code":"DEADLINE","num":3003,"retry_in_ms":1000}
+toolaah-wa-bridge-1  | {"event":"outbox_poll_failed","code":"DEADLINE","num":3003,"retry_in_ms":2000}
+toolaah-wa-bridge-1  | {"event":"inbound_failed","msg_id":"RPL662D8E5E9E3C91C165N22","kind":"unexpected_response","status":504}
+toolaah-wa-bridge-1  | {"event":"outbox_poll_failed","code":"DEADLINE","num":3003,"retry_in_ms":4000}
+toolaah-wa-bridge-1  | {"event":"outbox_poll_failed","code":"DEADLINE","num":3003,"retry_in_ms":8000}
+toolaah-wa-bridge-1  | {"event":"inbound_failed","msg_id":"RPL662D8E5E9E3C91C165N30","kind":"unexpected_response","status":504}
+toolaah-wa-bridge-1  | {"event":"outbox_poll_failed","code":"DEADLINE","num":3003,"retry_in_ms":1000}
+toolaah-wa-bridge-1  | {"event":"outbox_poll_failed","code":"DEADLINE","num":3003,"retry_in_ms":2000}
+toolaah-wa-bridge-1  | {"event":"inbound_failed","msg_id":"RPL662D8EE3114041C165N23","kind":"unexpected_response","status":504}
+toolaah-wa-bridge-1  | {"event":"outbox_poll_failed","code":"DEADLINE","num":3003,"retry_in_ms":1000}
+toolaah-wa-bridge-1  | {"event":"outbox_poll_failed","code":"DEADLINE","num":3003,"retry_in_ms":2000}

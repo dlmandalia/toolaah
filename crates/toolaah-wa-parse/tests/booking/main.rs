@@ -244,6 +244,65 @@ fn booking_word_variants() {
     assert_eq!(f.mcx, None);
 }
 
+#[test]
+fn booking_cr178_trailing_hint_and_price_clause() {
+    // GC-01a: a trailing `next week` is the delivery hint, not part of the party.
+    let gc01a = ok("2 peti -1100 Chintamani next week");
+    assert_eq!(gc01a.kind.as_deref(), Some("trade"));
+    assert_eq!(gc01a.side, Some(Side::Sell));
+    assert_eq!(gc01a.peti, Some(2));
+    assert_eq!(gc01a.premium, paise(-110_000));
+    assert_eq!(gc01a.party_raw.as_deref(), Some("Chintamani"));
+    assert_eq!(gc01a.delivery_hint.as_deref(), Some("next week"));
+    assert_untouched(&gc01a);
+    // The hint keeps the words as typed.
+    let upper = ok("2 peti -1100 Chintamani Next WEEK");
+    assert_eq!(upper.delivery_hint.as_deref(), Some("Next WEEK"));
+    assert_eq!(upper.party_raw.as_deref(), Some("Chintamani"));
+    // Not the last words: it stays in the party.
+    let middle = ok("1 peti -400 next week Jewels");
+    assert_eq!(middle.party_raw.as_deref(), Some("next week Jewels"));
+    assert_eq!(middle.delivery_hint, None);
+
+    // GC-03a: a bare `price <n>` is the MCX price.
+    let gc03a = ok("7 peti price 169536 Chintamani");
+    assert_eq!(gc03a.kind.as_deref(), Some("trade"));
+    assert_eq!(gc03a.side, Some(Side::Sell));
+    assert_eq!(gc03a.peti, Some(7));
+    assert_eq!(gc03a.mcx, paise(16_953_600));
+    assert_eq!(gc03a.premium, None);
+    assert_eq!(gc03a.party_raw.as_deref(), Some("Chintamani"));
+    assert_untouched(&gc03a);
+    assert_eq!(
+        ok("7 peti PRICE is 169536 Chintamani").mcx,
+        paise(16_953_600)
+    );
+    // A bare `price` with no amount after it stays in the party.
+    assert_eq!(
+        ok("1 peti -400 price Usha").party_raw.as_deref(),
+        Some("price Usha")
+    );
+
+    // `mcx price` and `with gst price` keep their meaning.
+    let m = ok("4 peti -50 mcx price 151982 moon");
+    assert_eq!(m.mcx, paise(15_198_200));
+    assert_eq!(m.premium, paise(-5_000));
+    assert_eq!(m.party_raw.as_deref(), Some("moon"));
+    let fix = ok("mcx price 151982");
+    assert_eq!(fix.kind.as_deref(), Some("fix"));
+    assert_eq!(fix.mcx, paise(15_198_200));
+    let gst = ok("2 peti with GST price 180300 Parekh");
+    assert_eq!(gst.gst_incl_price, paise(18_030_000));
+    assert_eq!(gst.mcx, None);
+
+    for text in [
+        "1 peti mcx price 151982 price 150000 X",
+        "1 peti Usha Jwels today delivery next week",
+    ] {
+        assert_eq!(parse(text, &ctx()), Err(ParseErr::Unknown), "{text:?}");
+    }
+}
+
 /// One `<n> peti - <p>` line per count, joined by commas.
 fn part_fix(lines: usize) -> String {
     let parts: Vec<&str> = std::iter::repeat_n("1 peti - 100", lines).collect();
@@ -338,6 +397,14 @@ fn booking_hot_path_100pct_lines() {
             .as_deref(),
         Some("today")
     );
+    assert_eq!(
+        ok("2 peti -1100 Chintamani next week")
+            .delivery_hint
+            .as_deref(),
+        Some("next week")
+    );
+    assert_eq!(ok("7 peti price 169536 Chintamani").mcx, paise(16_953_600));
+    assert_eq!(ok("1 peti price X").party_raw.as_deref(), Some("price X"));
     assert_eq!(ok(&part_fix(16)).fix_lines.map(|l| l.len()), Some(16));
     for text in [
         "",
@@ -355,6 +422,8 @@ fn booking_hot_path_100pct_lines() {
         "mcx price 3 peti",
         "mcx price 3 - 100",
         "mcx price 151982 extra",
+        "1 peti mcx price 151982 price 150000 X",
+        "1 peti Usha today delivery next week",
     ] {
         assert_eq!(parse(text, &ctx()), Err(ParseErr::Unknown), "{text:?}");
     }

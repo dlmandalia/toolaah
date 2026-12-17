@@ -16,7 +16,10 @@ pub(super) const FROM: &[&str] = &["from"];
 /// MCX price clause, optional `is`: `mcx price [is] <n>`.
 pub(super) const MCX_PRICE: &[&str] = &["mcx", "price"];
 
-/// Optional word after [`MCX_PRICE`].
+/// Bare MCX price clause in a booking, optional `is`: `price [is] <n>` (CR-178).
+pub(super) const PRICE: &[&str] = &["price"];
+
+/// Optional word after [`MCX_PRICE`] or [`PRICE`].
 pub(super) const IS: &[&str] = &["is"];
 
 /// Outright clause: `with gst price <p>`.
@@ -39,6 +42,9 @@ pub(super) const HINT_DAYS: &[&str] = &[
 
 /// Word that closes a delivery hint: `<day> delivery`.
 pub(super) const DELIVERY: &str = "delivery";
+
+/// Delivery-hint phrases taken only as a booking's last unused words (CR-178).
+pub(super) const TRAILING_HINTS: &[&[&str]] = &[&["next", "week"]];
 
 /// Limit-order phrases; a message with one is out of scope (FR-61).
 pub(super) const LIMIT_ORDER: &[&[&str]] = &[&["limit", "order"], &["stop", "buy", "limit"]];
