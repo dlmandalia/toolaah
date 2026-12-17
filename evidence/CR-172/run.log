@@ -1,0 +1,242 @@
+$ flock /home/dipen/.toolaah-factory/live-u322.lock bash /mnt/c/toolaah/factory/jobs/412-cr-172-d-652/evidence-CR-172/run.sh /home/dipen/toolaah-wt/412-cr-172-d-652
+run: U3.02a code and file paths, real clock, n = 200 per path (CR-172)
+date: 2026-12-17T04:41:39Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+checkout: 94cd6198 (factory/412-cr-172-d-652), base origin/main 0cb68c04
+docker: 29.1.3
+
+## secrets (names only)
+$ bash tests/stack-secrets.sh
+kept tests/.secrets/pg_app_password
+kept tests/.secrets/pg_mon_password
+kept tests/.secrets/pg_repl_password
+kept tests/.secrets/pg_super_password
+
+## build the test images from this checkout
+$ bash deploy/images/test/build.sh
+== build toolaah-core:test
+== build toolaah-wa-bridge:test
+== build toolaah-ai-adapter:test
+== build toolaah-gowa-stub:test
+build exit: 0
+image toolaah-core:test sha256:0836ce1e0b767fe265a6d60a69952aebfaecb43a6432baab65e40133d5b2aa54
+image toolaah-ai-adapter:test sha256:2e47a1fe72cf21331215da1e702ee11c70c0cf9896149491f4fb08f2019b5af0
+image toolaah-wa-bridge:test sha256:6c65e2c2333faf82bb72efff5626d64bcd5fe2b2c56c7dcd017cbcf9c7a8e05d
+image toolaah-gowa-stub:test sha256:bc18d38783cd47ecc4b03c653691f222f3de5218213fe8eb6e36ced0384423b8
+
+## temporary compose.test.yml edit (reverted by the trap)
+$ sed: name: toolaah-test -> toolaah-cr172; drop the toolaah-postgres ports: and 127.0.0.1:55432 lines
+diff --git a/compose.test.yml b/compose.test.yml
+index cea9c37e..eee2ada1 100644
+--- a/compose.test.yml
++++ b/compose.test.yml
+@@ -19,7 +19,7 @@
+ #   TOOLAAH_TEST_DB_STANDBY_NAME=vps
+ # Password is read from tests/.secrets/pg_app_password (not in the URL / this file).
+ 
+-name: toolaah-test
++name: toolaah-cr172
+ 
+ secrets:
+   pg_app_password:
+@@ -161,8 +161,6 @@ services:
+     image: postgres:16
+     profiles: ["db", "full"]
+     hostname: toolaah-postgres
+-    ports:
+-      - "127.0.0.1:55432:5432"
+     volumes:
+       - pgdata_t:/var/lib/postgresql/data
+     secrets:
+
+## up --wait
+$ docker compose -p toolaah-cr172 -f compose.test.yml --profile full up -d --wait
+ Network toolaah-cr172_default  Creating
+ Network toolaah-cr172_default  Created
+ Volume toolaah-cr172_pgdata_t_standby  Creating
+ Volume toolaah-cr172_pgdata_t_standby  Created
+ Volume toolaah-cr172_waqueue_t  Creating
+ Volume toolaah-cr172_waqueue_t  Created
+ Volume toolaah-cr172_pgdata_t  Creating
+ Volume toolaah-cr172_pgdata_t  Created
+ Volume toolaah-cr172_bridge_token_t  Creating
+ Volume toolaah-cr172_bridge_token_t  Created
+ Container toolaah-cr172-toolaah-gowa-stub-1  Creating
+ Container toolaah-cr172-toolaah-postgres-1  Creating
+ Container toolaah-cr172-toolaah-bridge-token-1  Creating
+ Container toolaah-cr172-toolaah-ai-adapter-1  Creating
+time="2026-12-17T04:49:18Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+time="2026-12-17T04:49:18Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+time="2026-12-17T04:49:18Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+time="2026-12-17T04:49:18Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+ Container toolaah-cr172-toolaah-gowa-stub-1  Created
+ Container toolaah-cr172-toolaah-ai-adapter-1  Created
+ Container toolaah-cr172-toolaah-bridge-token-1  Created
+ Container toolaah-cr172-toolaah-postgres-1  Created
+ Container toolaah-cr172-toolaah-postgres-standby-1  Creating
+time="2026-12-17T04:49:19Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+ Container toolaah-cr172-toolaah-db-seed-1  Creating
+time="2026-12-17T04:49:19Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+ Container toolaah-cr172-toolaah-postgres-standby-1  Created
+ Container toolaah-cr172-toolaah-db-seed-1  Created
+ Container toolaah-cr172-toolaah-core-1  Creating
+time="2026-12-17T04:49:19Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+time="2026-12-17T04:49:19Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+ Container toolaah-cr172-toolaah-core-1  Created
+ Container toolaah-cr172-toolaah-wa-bridge-1  Creating
+ Container toolaah-cr172-toolaah-wa-bridge-1  Created
+ Container toolaah-cr172-toolaah-gowa-stub-1  Starting
+ Container toolaah-cr172-toolaah-ai-adapter-1  Starting
+ Container toolaah-cr172-toolaah-bridge-token-1  Starting
+ Container toolaah-cr172-toolaah-postgres-1  Starting
+ Container toolaah-cr172-toolaah-bridge-token-1  Started
+ Container toolaah-cr172-toolaah-gowa-stub-1  Started
+ Container toolaah-cr172-toolaah-ai-adapter-1  Started
+ Container toolaah-cr172-toolaah-postgres-1  Started
+ Container toolaah-cr172-toolaah-postgres-1  Waiting
+ Container toolaah-cr172-toolaah-postgres-1  Waiting
+ Container toolaah-cr172-toolaah-postgres-1  Healthy
+ Container toolaah-cr172-toolaah-postgres-1  Healthy
+ Container toolaah-cr172-toolaah-db-seed-1  Starting
+ Container toolaah-cr172-toolaah-postgres-standby-1  Starting
+ Container toolaah-cr172-toolaah-db-seed-1  Started
+ Container toolaah-cr172-toolaah-postgres-standby-1  Started
+ Container toolaah-cr172-toolaah-postgres-standby-1  Waiting
+ Container toolaah-cr172-toolaah-db-seed-1  Waiting
+ Container toolaah-cr172-toolaah-bridge-token-1  Waiting
+ Container toolaah-cr172-toolaah-postgres-1  Waiting
+ Container toolaah-cr172-toolaah-bridge-token-1  Exited
+ Container toolaah-cr172-toolaah-postgres-1  Healthy
+ Container toolaah-cr172-toolaah-db-seed-1  Exited
+ Container toolaah-cr172-toolaah-postgres-standby-1  Healthy
+ Container toolaah-cr172-toolaah-core-1  Starting
+ Container toolaah-cr172-toolaah-core-1  Started
+ Container toolaah-cr172-toolaah-core-1  Waiting
+ Container toolaah-cr172-toolaah-bridge-token-1  Waiting
+ Container toolaah-cr172-toolaah-bridge-token-1  Exited
+ Container toolaah-cr172-toolaah-core-1  Healthy
+ Container toolaah-cr172-toolaah-wa-bridge-1  Starting
+ Container toolaah-cr172-toolaah-wa-bridge-1  Started
+ Container toolaah-cr172-toolaah-db-seed-1  Waiting
+ Container toolaah-cr172-toolaah-ai-adapter-1  Waiting
+ Container toolaah-cr172-toolaah-gowa-stub-1  Waiting
+ Container toolaah-cr172-toolaah-postgres-standby-1  Waiting
+ Container toolaah-cr172-toolaah-core-1  Waiting
+ Container toolaah-cr172-toolaah-postgres-1  Waiting
+ Container toolaah-cr172-toolaah-bridge-token-1  Waiting
+ Container toolaah-cr172-toolaah-wa-bridge-1  Waiting
+ Container toolaah-cr172-toolaah-db-seed-1  Exited
+ Container toolaah-cr172-toolaah-core-1  Healthy
+ Container toolaah-cr172-toolaah-bridge-token-1  Exited
+ Container toolaah-cr172-toolaah-gowa-stub-1  Healthy
+ Container toolaah-cr172-toolaah-ai-adapter-1  Healthy
+ Container toolaah-cr172-toolaah-postgres-1  Healthy
+ Container toolaah-cr172-toolaah-postgres-standby-1  Healthy
+ Container toolaah-cr172-toolaah-wa-bridge-1  Healthy
+up --wait exit: 0
+SERVICE                    STATUS
+toolaah-ai-adapter         Up 28 seconds (healthy)
+toolaah-bridge-token       Exited (0) 28 seconds ago
+toolaah-core               Up 11 seconds (healthy)
+toolaah-db-seed            Exited (0) 14 seconds ago
+toolaah-gowa-stub          Up 28 seconds (healthy)
+toolaah-postgres           Up 28 seconds (healthy)
+toolaah-postgres-standby   Up 22 seconds (healthy)
+toolaah-wa-bridge          Up 6 seconds (healthy)
+
+## U3.02a live run (real clock; code then file)
+$ U302A_COMMIT=94cd61981ae527f1de57803ef3126bca90b8a53a U302A_IMAGE_DIGESTS=<4 image ids above> U302A_SUMMARY_OUT=/mnt/c/toolaah/factory/jobs/412-cr-172-d-652/evidence-CR-172/summary.json cargo test -p toolaah-e2e code_file::live -- --ignored --test-threads=1 --nocapture
+load before:  04:49:48 up  5:03,  0 user,  load average: 5.29, 9.86, 12.56
+    Finished `test` profile [unoptimized] target(s) in 0.14s
+     Running unittests lib.rs (/home/dipen/.cargo-target/889/debug/build/toolaah-e2e/b4d5a3a49a00158e/out/toolaah_e2e-b4d5a3a49a00158e)
+
+running 1 test
+test latency::code_file::live::at_nfr_1_a_real_clock ... u302a real clock: stub 127.0.0.1:18083, n 200 per path, wait 65s, poll 20ms
+u302a code: n 200 incomplete 0 wrong_path 0 p50 496 ms p95 510 ms p99 519 ms (indicative) max 634 ms pass true failures []
+u302a file: Unsupported(File) (driver does not run path file)
+Error: "U3.02a not complete: driver does not run path file"
+FAILED
+
+failures:
+
+failures:
+    latency::code_file::live::at_nfr_1_a_real_clock
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 329 filtered out; finished in 103.64s
+
+error: test failed, to rerun pass `-p toolaah-e2e --lib`
+live test exit: 101 (104 s)
+load after:  04:51:32 up  5:05,  0 user,  load average: 1.95, 7.46, 11.43
+summary: not written (a path did not run)
+
+## stub send counts after the run
+sends: 400 {('reaction', '👀'): 200, ('text', ''): 200}
+SERVICE                    STATUS
+toolaah-ai-adapter         Up 2 minutes (healthy)
+toolaah-bridge-token       Exited (0) 2 minutes ago
+toolaah-core               Up About a minute (healthy)
+toolaah-db-seed            Exited (0) About a minute ago
+toolaah-gowa-stub          Up 2 minutes (healthy)
+toolaah-postgres           Up 2 minutes (healthy)
+toolaah-postgres-standby   Up 2 minutes (healthy)
+toolaah-wa-bridge          Up About a minute (healthy)
+
+## container logs
+$ docker compose -p toolaah-cr172 -f compose.test.yml --profile full logs --no-color toolaah-core > /mnt/c/toolaah/factory/jobs/412-cr-172-d-652/evidence-CR-172/toolaah-core.log
+10 lines
+$ docker compose -p toolaah-cr172 -f compose.test.yml --profile full logs --no-color toolaah-wa-bridge > /mnt/c/toolaah/factory/jobs/412-cr-172-d-652/evidence-CR-172/toolaah-wa-bridge.log
+1 lines
+$ docker compose -p toolaah-cr172 -f compose.test.yml --profile full logs --no-color toolaah-gowa-stub > /mnt/c/toolaah/factory/jobs/412-cr-172-d-652/evidence-CR-172/toolaah-gowa-stub.log
+1 lines
+
+result: FAIL
+
+## down (trap)
+$ docker compose -p toolaah-cr172 -f compose.test.yml --profile full down -v
+ Container toolaah-cr172-toolaah-wa-bridge-1  Stopping
+ Container toolaah-cr172-toolaah-ai-adapter-1  Stopping
+ Container toolaah-cr172-toolaah-gowa-stub-1  Stopping
+ Container toolaah-cr172-toolaah-wa-bridge-1  Stopped
+ Container toolaah-cr172-toolaah-wa-bridge-1  Removing
+ Container toolaah-cr172-toolaah-wa-bridge-1  Removed
+ Container toolaah-cr172-toolaah-core-1  Stopping
+ Container toolaah-cr172-toolaah-gowa-stub-1  Stopped
+ Container toolaah-cr172-toolaah-gowa-stub-1  Removing
+ Container toolaah-cr172-toolaah-gowa-stub-1  Removed
+ Container toolaah-cr172-toolaah-ai-adapter-1  Stopped
+ Container toolaah-cr172-toolaah-ai-adapter-1  Removing
+ Container toolaah-cr172-toolaah-ai-adapter-1  Removed
+ Container toolaah-cr172-toolaah-core-1  Stopped
+ Container toolaah-cr172-toolaah-core-1  Removing
+ Container toolaah-cr172-toolaah-core-1  Removed
+ Container toolaah-cr172-toolaah-postgres-standby-1  Stopping
+ Container toolaah-cr172-toolaah-db-seed-1  Stopping
+ Container toolaah-cr172-toolaah-bridge-token-1  Stopping
+ Container toolaah-cr172-toolaah-db-seed-1  Stopped
+ Container toolaah-cr172-toolaah-db-seed-1  Removing
+ Container toolaah-cr172-toolaah-bridge-token-1  Stopped
+ Container toolaah-cr172-toolaah-bridge-token-1  Removing
+ Container toolaah-cr172-toolaah-db-seed-1  Removed
+ Container toolaah-cr172-toolaah-bridge-token-1  Removed
+ Container toolaah-cr172-toolaah-postgres-standby-1  Stopped
+ Container toolaah-cr172-toolaah-postgres-standby-1  Removing
+ Container toolaah-cr172-toolaah-postgres-standby-1  Removed
+ Container toolaah-cr172-toolaah-postgres-1  Stopping
+ Container toolaah-cr172-toolaah-postgres-1  Stopped
+ Container toolaah-cr172-toolaah-postgres-1  Removing
+ Container toolaah-cr172-toolaah-postgres-1  Removed
+ Volume toolaah-cr172_pgdata_t  Removing
+ Volume toolaah-cr172_waqueue_t  Removing
+ Volume toolaah-cr172_pgdata_t_standby  Removing
+ Volume toolaah-cr172_bridge_token_t  Removing
+ Network toolaah-cr172_default  Removing
+ Volume toolaah-cr172_pgdata_t  Removed
+ Volume toolaah-cr172_waqueue_t  Removed
+ Volume toolaah-cr172_bridge_token_t  Removed
+ Volume toolaah-cr172_pgdata_t_standby  Removed
+ Network toolaah-cr172_default  Removed
+down exit: 0
+$ git checkout -- compose.test.yml
+$ git status --porcelain -- compose.test.yml (expect empty)
+$ docker compose -p toolaah-cr172 ps -a (expect empty)
+NAME      IMAGE     COMMAND   SERVICE   CREATED   STATUS    PORTS
