@@ -1239,3 +1239,15 @@ fn harness_given_dates() {
     assert!(runner::utc_date("25-11-2026").is_err());
     assert!(runner::shift_days("nope", -1).is_err());
 }
+
+/// `alloc_run_after` target: exactly one counterparty with at least one
+/// package. A case that wrote no trade is an error, never a skipped run.
+#[test]
+fn harness_alloc_target_fails_closed() {
+    assert_eq!(runner::alloc_target(&[vec![7, 3]]), Ok((7, 3)));
+    let none = runner::alloc_target(&[]).unwrap_err();
+    assert!(none.contains("no trade"), "{none}");
+    assert!(runner::alloc_target(&[vec![7, 3], vec![8, 1]]).is_err());
+    assert!(runner::alloc_target(&[vec![7]]).is_err());
+    assert!(runner::alloc_target(&[vec![7, 0]]).is_err());
+}

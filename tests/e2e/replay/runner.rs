@@ -524,8 +524,8 @@ impl Runner {
 
     /// `alloc_run_after`: `POST /v1/allotments/run` for the counterparty of
     /// the trades the case wrote, on the last message's UTC date, for their
-    /// total packages. A case that wrote no trade has nothing to allot (its
-    /// `writes` mismatch is reported by [`check`]).
+    /// total packages. A case that wrote no trade is a [`RunError::Case`]
+    /// ([`alloc_target`]), never a skipped run.
     fn alloc_run_after(&mut self, p: &Prepared) -> Result<(), RunError> {
         let case_err = |why: String| RunError::Case {
             id: p.case_id.clone(),
@@ -541,18 +541,7 @@ impl Runner {
             &psql(&seed::case_trade_parties_sql(&p.msg_ids).map_err(case_err)?).map_err(case_err)?,
         )
         .map_err(case_err)?;
-        let (party, peti) = match rows.as_slice() {
-            [] => return Ok(()),
-            [r] if r.len() == 2 => (r[0], r[1]),
-            _ => {
-                return Err(case_err(format!(
-                    "want one counterparty for the case's trades, got {rows:?}"
-                )));
-            }
-        };
-        if peti < 1 {
-            return Err(case_err(format!("the case's trades carry {peti} package(s)")));
-        }
+        let (party, peti) = alloc_target(&rows).map_err(case_err)?;
         let core = self.core().map_err(case_err)?;
         let resp = core
             .allot_run(&date, party, peti)
@@ -701,6 +690,21 @@ fn single_id(out: &str, what: &str) -> Result<i64, String> {
         [r] if r.len() == 1 && r[0] > 0 => Ok(r[0]),
         rows => Err(format!("party {what:?}: want one id, got {rows:?}")),
     }
+}
+
+/// The `(party, peti)` an `alloc_run_after` allots for, from the
+/// `party|packages` rows of the case's trades: exactly one counterparty with
+/// at least one package. No row (the case wrote no trade) is an error.
+pub fn alloc_target(rows: &[Vec<i64>]) -> Result<(i64, i64), String> {
+    let (party, peti) = match rows {
+        [] => return Err("the case wrote no trade, so there is nothing to allot".into()),
+        [r] if r.len() == 2 => (r[0], r[1]),
+        _ => return Err(format!("want one counterparty for the case's trades, got {rows:?}")),
+    };
+    if peti < 1 {
+        return Err(format!("the case's trades carry {peti} package(s)"));
+    }
+    Ok((party, peti))
 }
 
 /// The UTC date (`YYYY-MM-DD`) of an RFC 3339 timestamp.
