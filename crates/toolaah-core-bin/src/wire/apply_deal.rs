@@ -1,5 +1,5 @@
 //! CR-158 (D-638; ADR-049 rulings 4 and 5): [`PetiDeal`], the `ApplyDeal` behind the wired
-//! `WaFlow` (`wire/wa_flow.rs`). It turns one parsed `peti` booking into one trade and writes the
+//! `WaFlow` (`wire/wa_flow.rs`). It turns one parsed booking into one trade and writes the
 //! trade, the 👍 `wa_react` outbox row, the `trade.create` event and the claim DONE in one
 //! `Db::tx()` (04-lld/00-walkthrough §1 step 5). No `wire` fn; the U0.9 seed covers this file.
 //!
@@ -8,21 +8,32 @@
 //! `route_fix`, run over `TotalMoreStore` / `FixCancelStore` implementations on the claim's `Tx`
 //! (`TxTrades`); the stores keep the ledger event, which is appended after the 👍.
 //!
+//! CR-178 adds the unit form of a booking: a `qty` in a named `unit` of a named `commodity` with
+//! no peti count (the AI's `3000 GM` gram booking), booked in that commodity's base unit in the
+//! same one-txn shape.
+//!
 //! # Refusals
 //! Before any statement, `apply` is `VALIDATION` when `kind` is not `trade`, `top_up` or `fix` (so
 //! `cancel`) or `unsure_fields` is not empty. A `trade` is also `VALIDATION` when `side` is unset,
-//! `peti` is unset or 0, or `party_raw` is unset or normalizes to empty. A `top_up` is `VALIDATION`
-//! when `peti` is unset or 0 or `total_mode` is not `more` or `total`, and `AMBIGUOUS` with no
-//! `reply_to_msg_id`. A `fix` is `VALIDATION` with neither `mcx` nor `fix_lines`, or a line with
-//! no peti. Inside the txn, an alias count other than 1 is `VALIDATION`, a peti commodity count
-//! other than 1 or a `peti × package_qty` overflow is `INTERNAL`. Every `Err` drops the txn
-//! uncommitted; `InboundFlow` then sends the code's group note and closes the claim, or opens an
-//! ask for an `AMBIGUOUS` top-up or fix.
+//! it has not exactly one quantity form, or `party_raw` is unset or normalizes to empty. The forms
+//! are the peti form (`peti` > 0, `qty` unset) and the unit form (`peti` unset, `qty` > 0, `unit`
+//! and `commodity` set and non-empty); both, neither, a 0 peti or a `qty` <= 0 is refused. A
+//! `top_up` is `VALIDATION` when `peti` is unset or 0 or `total_mode` is not `more` or `total`,
+//! and `AMBIGUOUS` with no `reply_to_msg_id`. A `fix` is `VALIDATION` with neither `mcx` nor
+//! `fix_lines`, or a line with no peti. Inside the txn, an alias count other than 1 is
+//! `VALIDATION`, a peti commodity count other than 1 or a `peti × package_qty` overflow is
+//! `INTERNAL`; for the unit form, an active `commodity` count for the code other than 1, an
+//! unknown unit, a `to_gram` <= 0 or an inexact or overflowing conversion is `VALIDATION`. Every
+//! `Err` drops the txn uncommitted; `InboundFlow` then sends the code's group note and closes the
+//! claim, or opens an ask for an `AMBIGUOUS` top-up or fix.
 //!
 //! # Mapping (v1)
 //! - commodity: the one `active` row with `package_qty` set (silver);
 //! - `qty`: `peti × package_qty` at 1e-4 of that commodity's `base_unit`;
 //! - `qty_packages`: the peti count (stored in `trade.qty_packages`, CR-159);
+//! - unit form (CR-178): the commodity is the one `active` row whose `code` is the Intent's
+//!   `commodity`; `qty` is the Intent's `qty` converted exactly (`Qty::convert`) from its `unit`
+//!   to that row's `base_unit` by their `unit.to_gram`; `qty_packages` is `None`;
 //! - counterparty: the one `party_alias` row whose `alias_norm` is `normalize_alias(party_raw)`;
 //! - `side` from the Intent, `trade_type` `NORMAL` (the creator's `resolve` sets INCOMPLETE);
 //! - `pricing_type`: `OUTRIGHT` with `gst_incl_price`, else `FIXED_MCX` with `mcx`, else
@@ -61,8 +72,10 @@
 //! # Statement order
 //! 1. the claim row, `FOR UPDATE` on `key`, IN_PROGRESS and `attempt_id`; no row is
 //!    `CLAIM_LEASE_LOST`;
-//! 2. `trade`: the peti commodity: count, then `id`, `package_qty` and `base_unit`; the alias:
-//!    count, then `party_id`; then `create_in_tx` (CR-157), whose `Err`, `DUPLICATE_HELD`
+//! 2. `trade`: the peti commodity: count, then `id`, `package_qty` and `base_unit` (unit form:
+//!    the coded commodity: count, then `id` and `base_unit`, then the `to_gram` of the Intent's
+//!    `unit` and of the `base_unit`); the alias: count, then `party_id`; then `create_in_tx`
+//!    (CR-157), whose `Err`, `DUPLICATE_HELD`
 //!    included, is returned as it is. `top_up`: the quoted trade (lock, id, version), then the
 //!    rule's reads and its one write. `fix`: the party, the candidate locks, the version, then the
 //!    rule's read and its one write;
@@ -78,9 +91,9 @@
 //! `toolaah-trade` pg `Writer` does.
 //!
 //! # v1 limits
-//! Only `peti` bookings with a known alias; the peti count is stored as `qty_packages` (CR-159).
-//! `cancel`, part fixes across fix-line rows, the FR-5 party ask, FR-7 party-less trades,
-//! `delivery_hint` and non-peti quantities are follow-ups.
+//! Only bookings with a known alias; a peti count is stored as `qty_packages` (CR-159), a unit-form
+//! booking stores none. `cancel`, part fixes across fix-line rows, the FR-5 party ask, FR-7
+//! party-less trades and `delivery_hint` are follow-ups.
 // The port `Error` is >= 256 bytes by design (04-lld/00-error-codes §1); allowed here as in state.rs.
 #![allow(clippy::result_large_err)]
 
@@ -100,7 +113,7 @@ use toolaah_trade::fix_cancel::{
     route_fix,
 };
 use toolaah_trade::total_more::{SetQty, StoreFuture, StoredTrade, TotalMore, TotalMoreStore};
-use toolaah_types::{CommodityId, Money, PartyId, Qty, TradeId, Version};
+use toolaah_types::{CommodityId, Money, PartyId, Qty, TradeId, UnitFactor, Version};
 use toolaah_wa_flow::inbound_flow::{ApplyDeal, ApplyFuture, Reaction};
 
 /// Locks the claim row of the current attempt (04-lld/00-claim-state §3).
@@ -114,6 +127,13 @@ const PETI_QTY_SQL: &str =
     "SELECT package_qty FROM commodity WHERE active AND package_qty IS NOT NULL";
 const PETI_UNIT_SQL: &str =
     "SELECT base_unit FROM commodity WHERE active AND package_qty IS NOT NULL";
+
+/// The unit form's commodity: the `active` rows whose `code` is `$1` (CR-178).
+const UNIT_COMMODITY_COUNT_SQL: &str = "SELECT count(*) FROM commodity WHERE active AND code = $1";
+const UNIT_COMMODITY_ID_SQL: &str = "SELECT id FROM commodity WHERE active AND code = $1";
+const UNIT_COMMODITY_UNIT_SQL: &str = "SELECT base_unit FROM commodity WHERE active AND code = $1";
+/// `unit.to_gram` (1e-4 g) of unit `$1` (CR-178).
+const UNIT_FACTOR_SQL: &str = "SELECT to_gram FROM unit WHERE unit_code = $1";
 
 const ALIAS_COUNT_SQL: &str = "SELECT count(*) FROM party_alias WHERE alias_norm = $1";
 const ALIAS_PARTY_SQL: &str = "SELECT party_id FROM party_alias WHERE alias_norm = $1";
@@ -172,7 +192,8 @@ const TRADE: &str = "trade";
 const TOP_UP: &str = "top_up";
 const FIX: &str = "fix";
 
-/// The `ApplyDeal` for v1 `peti` bookings; built from ports only, no I/O.
+/// The `ApplyDeal` for v1 bookings (peti or unit form), top-ups and fixes; built from ports
+/// only, no I/O.
 pub struct PetiDeal {
     db: Arc<dyn Db>,
     idem: Arc<dyn Idem>,
@@ -227,25 +248,17 @@ impl PetiDeal {
         let booking = Booking::from_intent(intent)?;
         let mut tx = self.claim(key, attempt_id).await?;
 
-        if tx.fetch_i64(PETI_COUNT_SQL, &[]).await? != Some(1) {
-            return Err(internal("not exactly one active peti commodity"));
-        }
-        let commodity = tx
-            .fetch_i64(PETI_ID_SQL, &[])
-            .await?
-            .ok_or_else(|| internal("peti commodity not found"))?;
-        let package_qty = tx
-            .fetch_i64(PETI_QTY_SQL, &[])
-            .await?
-            .ok_or_else(|| internal("peti commodity not found"))?;
-        let base_unit = tx
-            .fetch_text(PETI_UNIT_SQL, &[])
-            .await?
-            .ok_or_else(|| internal("peti commodity not found"))?;
+        let (commodity, qty) = match &booking.amount {
+            Amount::Peti(peti) => peti_commodity(&mut tx, *peti).await?,
+            Amount::Unit {
+                qty,
+                unit,
+                commodity,
+            } => unit_commodity(&mut tx, *qty, unit, commodity).await?,
+        };
 
         let party = alias_party(&mut tx, &booking.alias).await?;
 
-        let qty = UnitQty::new(peti_qty(booking.peti, package_qty)?, base_unit);
         let body = booking.trade(PartyId::new(party), CommodityId::new(commodity), qty);
         let created = create_in_tx(
             &mut *tx,
@@ -410,6 +423,64 @@ impl ApplyDeal for PetiDeal {
     }
 }
 
+/// The one active peti commodity and `peti × package_qty` of its `base_unit`; `INTERNAL` when
+/// there is not exactly one or the product overflows.
+async fn peti_commodity(tx: &mut Box<dyn Tx>, peti: u32) -> Result<(i64, UnitQty), Error> {
+    if tx.fetch_i64(PETI_COUNT_SQL, &[]).await? != Some(1) {
+        return Err(internal("not exactly one active peti commodity"));
+    }
+    let commodity = tx
+        .fetch_i64(PETI_ID_SQL, &[])
+        .await?
+        .ok_or_else(|| internal("peti commodity not found"))?;
+    let package_qty = tx
+        .fetch_i64(PETI_QTY_SQL, &[])
+        .await?
+        .ok_or_else(|| internal("peti commodity not found"))?;
+    let base_unit = tx
+        .fetch_text(PETI_UNIT_SQL, &[])
+        .await?
+        .ok_or_else(|| internal("peti commodity not found"))?;
+    Ok((
+        commodity,
+        UnitQty::new(peti_qty(peti, package_qty)?, base_unit),
+    ))
+}
+
+/// The one active commodity coded `code` and `qty` of `unit` in its `base_unit` (CR-178); any
+/// other count, an unknown unit or an inexact conversion is `VALIDATION`.
+async fn unit_commodity(
+    tx: &mut Box<dyn Tx>,
+    qty: Qty,
+    unit: &str,
+    code: &str,
+) -> Result<(i64, UnitQty), Error> {
+    let code = [Param::Text(code.to_owned().into())];
+    if tx.fetch_i64(UNIT_COMMODITY_COUNT_SQL, &code).await? != Some(1) {
+        return Err(validation("commodity is not exactly one active row"));
+    }
+    let commodity = tx
+        .fetch_i64(UNIT_COMMODITY_ID_SQL, &code)
+        .await?
+        .ok_or_else(|| validation("commodity not found"))?;
+    let base_unit = tx
+        .fetch_text(UNIT_COMMODITY_UNIT_SQL, &code)
+        .await?
+        .ok_or_else(|| validation("commodity not found"))?;
+    let from = unit_factor(tx, unit).await?;
+    let to = unit_factor(tx, &base_unit).await?;
+    Ok((commodity, UnitQty::new(unit_qty(qty, from, to)?, base_unit)))
+}
+
+/// `unit.to_gram` of `unit`; a missing unit or a factor <= 0 is `VALIDATION`.
+async fn unit_factor(tx: &mut Box<dyn Tx>, unit: &str) -> Result<UnitFactor, Error> {
+    let to_gram = tx
+        .fetch_i64(UNIT_FACTOR_SQL, &[Param::Text(unit.to_owned().into())])
+        .await?
+        .ok_or_else(|| validation("unit is not known"))?;
+    UnitFactor::new(to_gram).map_err(|_| validation("unit factor is not positive"))
+}
+
 /// The party of the one `party_alias` row named `alias`; any other count is `VALIDATION`.
 async fn alias_party(tx: &mut Box<dyn Tx>, alias: &str) -> Result<i64, Error> {
     let alias = [Param::Text(alias.to_owned().into())];
@@ -454,11 +525,24 @@ async fn trade_version(tx: &mut Box<dyn Tx>, id: TradeId) -> Result<Version, Err
         .map_err(|_| internal("trade version out of range"))
 }
 
+/// A booking's quantity: a peti count, or a qty in a named unit of a named commodity (CR-178).
+#[derive(Debug)]
+enum Amount {
+    Peti(u32),
+    Unit {
+        /// At 1e-4 of `unit`, > 0.
+        qty: Qty,
+        unit: String,
+        /// The `commodity.code`.
+        commodity: String,
+    },
+}
+
 /// The Intent fields a v1 booking needs, checked with no statement.
 #[derive(Debug)]
 struct Booking {
     side: Side,
-    peti: u32,
+    amount: Amount,
     /// `normalize_alias(party_raw)`, never empty.
     alias: String,
     pricing_type: PricingType,
@@ -479,10 +563,24 @@ impl Booking {
         if !intent.unsure_fields.is_empty() {
             return Err(validation("booking has unsure fields"));
         }
-        let peti = intent
-            .peti
-            .filter(|n| *n > 0)
-            .ok_or_else(|| validation("booking has no peti count"))?;
+        let amount = match (
+            intent.peti,
+            intent.qty,
+            intent.unit.as_deref(),
+            intent.commodity.as_deref(),
+        ) {
+            (Some(peti), None, _, _) if peti > 0 => Amount::Peti(peti),
+            (None, Some(qty), Some(unit), Some(commodity))
+                if qty.e4() > 0 && !unit.is_empty() && !commodity.is_empty() =>
+            {
+                Amount::Unit {
+                    qty,
+                    unit: unit.to_owned(),
+                    commodity: commodity.to_owned(),
+                }
+            }
+            _ => return Err(validation("booking has no single peti or unit quantity")),
+        };
         let alias = intent
             .party_raw
             .as_deref()
@@ -491,7 +589,7 @@ impl Booking {
             .ok_or_else(|| validation("booking has no party"))?;
         Ok(Booking {
             side,
-            peti,
+            amount,
             alias,
             pricing_type: pricing_type(intent),
             premium: intent.premium,
@@ -510,7 +608,10 @@ impl Booking {
             commodity,
             qty,
         );
-        body.qty_packages = Some(self.peti);
+        body.qty_packages = match self.amount {
+            Amount::Peti(peti) => Some(peti),
+            Amount::Unit { .. } => None,
+        };
         body.premium_paise = self.premium;
         body.mcx_paise = self.mcx;
         body.gst_incl_price_paise = self.gst_incl_price;
@@ -911,6 +1012,12 @@ fn peti_qty(peti: u32, package_qty: i64) -> Result<Qty, Error> {
         .ok_or_else(|| internal("peti quantity overflows"))
 }
 
+/// `qty` from the `from` unit to the `to` unit, exactly; inexact or overflow is `VALIDATION`.
+fn unit_qty(qty: Qty, from: UnitFactor, to: UnitFactor) -> Result<Qty, Error> {
+    qty.convert(from, to)
+        .map_err(|_| validation("quantity does not convert exactly to the base unit"))
+}
+
 fn validation(detail: &'static str) -> Error {
     Error::new(ErrorCode::Validation, detail)
 }
@@ -962,6 +1069,10 @@ mod tests {
         trade: String,
         /// The [`CANDIDATES_SQL`] JSON (CR-176).
         candidates: String,
+        /// The active `commodity` count for the unit form's code (CR-178).
+        commodity_count: i64,
+        /// That commodity's `base_unit` (CR-178).
+        base_unit: &'static str,
     }
 
     impl Script {
@@ -973,6 +1084,8 @@ mod tests {
                 quoted: 1,
                 trade: opener(6),
                 candidates: "[]".to_owned(),
+                commodity_count: 1,
+                base_unit: "g",
             }
         }
     }
@@ -1020,11 +1133,18 @@ mod tests {
         async fn fetch_i64(
             &mut self,
             sql: &'static str,
-            _params: &[Param],
+            params: &[Param],
         ) -> Result<Option<i64>, Error> {
             self.log.lock().unwrap().push(sql);
             let v = match sql {
                 CLAIM_LOCK_SQL if !self.script.claim => return Ok(None),
+                UNIT_COMMODITY_COUNT_SQL => self.script.commodity_count,
+                UNIT_COMMODITY_ID_SQL => 9,
+                UNIT_FACTOR_SQL => match params {
+                    [Param::Text(u)] if u == "g" => 10_000,
+                    [Param::Text(u)] if u == "kg" => 10_000_000,
+                    _ => return Ok(None),
+                },
                 ALIAS_COUNT_SQL => self.script.alias_count,
                 QUOTED_LOCK_SQL | QUOTED_COUNT_SQL => self.script.quoted,
                 QUOTED_ID_SQL => 41,
@@ -1041,12 +1161,17 @@ mod tests {
         async fn fetch_text(
             &mut self,
             sql: &'static str,
-            _params: &[Param],
+            params: &[Param],
         ) -> Result<Option<String>, Error> {
             self.log.lock().unwrap().push(sql);
-            match sql {
-                TRADE_READ_SQL => return Ok(Some(self.script.trade.clone())),
-                CANDIDATES_SQL => return Ok(Some(self.script.candidates.clone())),
+            match (sql, params) {
+                (TRADE_READ_SQL, _) => return Ok(Some(self.script.trade.clone())),
+                (CANDIDATES_SQL, _) => return Ok(Some(self.script.candidates.clone())),
+                // The unit form's commodity (code, or id 9 as `create_in_tx` reads it).
+                (UNIT_COMMODITY_UNIT_SQL, _) => return Ok(Some(self.script.base_unit.to_owned())),
+                (_, [Param::I64(9)]) if sql.contains("base_unit") => {
+                    return Ok(Some(self.script.base_unit.to_owned()));
+                }
                 _ => {}
             }
             let v = if sql.contains("base_unit") {
@@ -1633,5 +1758,179 @@ mod tests {
         let log = db.log.lock().unwrap().clone();
         assert_eq!(count(&log, |s| s == FIX_SQL || s == COMMIT), 0, "{log:#?}");
         assert!(outbox.rows.lock().unwrap().is_empty());
+    }
+
+    // ------------------------------------------------------------ CR-178 unit-form booking
+
+    /// GC-01i as the AI reads it: buy 3000 g of gold from AMS at 14496.50 with GST, no peti.
+    fn grams() -> Intent {
+        let mut i = Intent::default();
+        i.kind = Some("trade".into());
+        i.side = Some(Side::Buy);
+        i.party_raw = Some("AMS".into());
+        i.commodity = Some("gold".into());
+        i.qty = Some(Qty::from_e4(30_000_000));
+        i.unit = Some("g".into());
+        i.gst_incl_price = Some(Money::from_paise(1_449_650));
+        i
+    }
+
+    fn factor(to_gram: i64) -> UnitFactor {
+        UnitFactor::new(to_gram).unwrap()
+    }
+
+    /// (a) The GC-01i Intent maps to an `OUTRIGHT` buy of 3000 g with no package count, and
+    /// applies in one committed txn.
+    #[tokio::test]
+    async fn cr178_gc01i_grams_trade_create() {
+        let b = Booking::from_intent(&grams()).unwrap();
+        let qty = unit_qty(Qty::from_e4(30_000_000), factor(10_000), factor(10_000)).unwrap();
+        let body = b.trade(
+            PartyId::new(25),
+            CommodityId::new(9),
+            UnitQty::new(qty, "g"),
+        );
+        let mut want = TradeCreate::new(
+            Side::Buy,
+            PricingType::Outright,
+            "NORMAL",
+            PartyId::new(25),
+            CommodityId::new(9),
+            UnitQty::new(Qty::from_e4(30_000_000), "g"),
+        );
+        want.gst_incl_price_paise = Some(Money::from_paise(1_449_650));
+        assert_eq!(body, want);
+        assert_eq!(body.qty_packages, None);
+        assert_eq!(b.alias, "ams");
+
+        let (deal, db, outbox, ledger) = scripted(Script::new(1));
+        apply(&deal, grams()).await.unwrap();
+        let log = db.log.lock().unwrap().clone();
+        assert_eq!(count(&log, |s| s.starts_with("INSERT INTO trade")), 1);
+        assert_eq!(count(&log, |s| s.contains("package_qty")), 0, "{log:#?}");
+        ends_applied(&log);
+        assert_eq!(outbox.rows.lock().unwrap()[0].0, OutboxKind::WaReact);
+        assert_eq!(ledger.events.lock().unwrap()[0].action, "trade.create");
+    }
+
+    /// (b) `kg` -> `g` is exact (1 kg is 1000 g); a qty that is not a whole 1e-4 of the base unit
+    /// is `VALIDATION` with no trade insert.
+    #[tokio::test]
+    async fn cr178_unit_form_converts_exactly() {
+        let one_kg = unit_qty(Qty::from_e4(10_000), factor(10_000_000), factor(10_000));
+        assert_eq!(one_kg.unwrap(), Qty::from_e4(10_000_000));
+        let err = unit_qty(Qty::from_e4(1), factor(10_000), factor(10_000_000)).unwrap_err();
+        assert_eq!(err.code, ErrorCode::Validation);
+
+        let mut script = Script::new(1);
+        script.base_unit = "kg";
+        let (deal, db, outbox, _) = scripted(script);
+        let mut intent = grams();
+        intent.qty = Some(Qty::from_e4(1));
+        let err = apply(&deal, intent).await.unwrap_err();
+        assert_eq!(err.code, ErrorCode::Validation);
+        let log = db.log.lock().unwrap().clone();
+        assert!(
+            !log.iter().any(|s| s.starts_with("INSERT") || *s == COMMIT),
+            "{log:#?}"
+        );
+        assert!(outbox.rows.lock().unwrap().is_empty());
+
+        let mut script = Script::new(1);
+        script.base_unit = "kg";
+        let (deal, db, _, _) = scripted(script);
+        let mut intent = grams();
+        intent.qty = Some(Qty::from_e4(10_000_000));
+        apply(&deal, intent).await.unwrap();
+        assert_eq!(*db.log.lock().unwrap().last().unwrap(), COMMIT);
+    }
+
+    /// (c) Both forms, neither, a qty <= 0, or a missing unit or commodity is `VALIDATION` with
+    /// no statement.
+    #[tokio::test]
+    async fn cr178_unit_form_pure_refusals_run_no_statement() {
+        type Edit = fn(&mut Intent);
+        let cases: [(&str, Edit); 9] = [
+            ("both forms", |i| i.peti = Some(1)),
+            ("neither", |i| i.qty = None),
+            ("zero qty", |i| i.qty = Some(Qty::from_e4(0))),
+            ("negative qty", |i| i.qty = Some(Qty::from_e4(-10_000))),
+            ("no unit", |i| i.unit = None),
+            ("blank unit", |i| i.unit = Some(String::new())),
+            ("no commodity", |i| i.commodity = None),
+            ("blank commodity", |i| i.commodity = Some(String::new())),
+            ("zero peti", |i| i.peti = Some(0)),
+        ];
+        for (name, edit) in cases {
+            let (deal, db) = deal(1);
+            let mut intent = grams();
+            edit(&mut intent);
+            let err = apply(&deal, intent).await.unwrap_err();
+            assert_eq!(err.code, ErrorCode::Validation, "{name}");
+            assert_eq!(*db.txs.lock().unwrap(), 0, "{name}: no txn");
+            assert!(db.log.lock().unwrap().is_empty(), "{name}: no statement");
+        }
+    }
+
+    /// (d) A commodity count other than 1, or an unknown unit, is `VALIDATION` with no trade
+    /// insert and no commit.
+    #[tokio::test]
+    async fn cr178_unit_form_commodity_and_unit_refusals() {
+        for commodity_count in [0, 2] {
+            let mut script = Script::new(1);
+            script.commodity_count = commodity_count;
+            let (deal, db, outbox, _) = scripted(script);
+            let err = apply(&deal, grams()).await.unwrap_err();
+            assert_eq!(err.code, ErrorCode::Validation, "{commodity_count}");
+            let log = db.log.lock().unwrap().clone();
+            assert_eq!(log, [CLAIM_LOCK_SQL, UNIT_COMMODITY_COUNT_SQL], "{log:#?}");
+            assert!(outbox.rows.lock().unwrap().is_empty());
+        }
+
+        for unit in ["oz", "tola"] {
+            let (deal, db, outbox, _) = scripted(Script::new(1));
+            let mut intent = grams();
+            intent.unit = Some(unit.into());
+            let err = apply(&deal, intent).await.unwrap_err();
+            assert_eq!(err.code, ErrorCode::Validation, "{unit}");
+            let log = db.log.lock().unwrap().clone();
+            assert_eq!(log.last(), Some(&UNIT_FACTOR_SQL), "{log:#?}");
+            assert!(
+                !log.iter().any(|s| s.starts_with("INSERT") || *s == COMMIT),
+                "{log:#?}"
+            );
+            assert!(outbox.rows.lock().unwrap().is_empty());
+        }
+    }
+
+    /// (e) Unit form: the claim, the commodity and unit reads, the alias, the trade insert, then
+    /// the 👍, the ledger and the claim DONE.
+    #[tokio::test]
+    async fn cr178_unit_form_statement_order() {
+        let (deal, db) = deal(1);
+        apply(&deal, grams()).await.unwrap();
+        let log = db.log.lock().unwrap().clone();
+        assert_eq!(*db.txs.lock().unwrap(), 1, "one txn");
+        assert_eq!(
+            &log[..8],
+            [
+                CLAIM_LOCK_SQL,
+                UNIT_COMMODITY_COUNT_SQL,
+                UNIT_COMMODITY_ID_SQL,
+                UNIT_COMMODITY_UNIT_SQL,
+                UNIT_FACTOR_SQL,
+                UNIT_FACTOR_SQL,
+                ALIAS_COUNT_SQL,
+                ALIAS_PARTY_SQL
+            ],
+            "{log:#?}"
+        );
+        let trade = pos(&log, |s| s.starts_with("INSERT INTO trade"));
+        let outbox = pos(&log, |s| s == OUTBOX_SQL);
+        assert!(
+            8 <= trade && trade < outbox,
+            "trade before outbox: {log:#?}"
+        );
+        ends_applied(&log);
     }
 }
