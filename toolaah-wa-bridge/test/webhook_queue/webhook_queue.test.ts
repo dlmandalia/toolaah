@@ -4,12 +4,18 @@ import * as fsp from "node:fs/promises";
 import { mkdtemp, readFile, rm, stat, appendFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { createHash } from "node:crypto";
 import {
   createWebhookHandler,
+  MEDIA_DIR,
+  MEDIA_MAX_BYTES,
+  MEDIA_UNAVAILABLE,
   mapGowaPayload,
+  mediaSource,
   openWebhookQueue,
   QUEUE_LOG_FILE,
   type Clock,
+  type MediaDeps,
   type QueueEntry,
   type QueueFs,
 } from "../../src/webhook_queue/index.ts";
@@ -597,3 +603,215 @@ async function viaAdapter(
     node(req, res);
   });
 }
+
+// CR-177: real GOWA media payloads (docs/webhook-payload.md "Media Messages"): `image` / `document`
+// as a `statics/media/<name>` string or `{path}` object is downloaded from the bridge's own GOWA
+// URL and becomes a sha256 `media_ref`; anything else is the `unavailable` marker.
+const GOWA = "http://gowa.test:3000";
+
+async function mediaFixture(name: string): Promise<Record<string, any>> {
+  return JSON.parse(await readFile(join(here, "fixtures", `gowa_real_${name}_message.json`), "utf8"));
+}
+
+interface Fetched {
+  url: string;
+  init: RequestInit;
+}
+
+/** A fake GOWA: `serve(name)` answers each download; every call is recorded. */
+function fakeGowa(serve: (name: string) => Response): { calls: Fetched[]; fetch: MediaDeps["fetch"] } {
+  const calls: Fetched[] = [];
+  return {
+    calls,
+    fetch: async (url, init) => {
+      calls.push({ url, init });
+      const prefix = `${GOWA}/statics/media/`;
+      assert.ok(url.startsWith(prefix), url);
+      return serve(decodeURIComponent(url.slice(prefix.length)));
+    },
+  };
+}
+
+function bytesOf(name: string): Uint8Array {
+  return new TextEncoder().encode(`%PDF-1.4 bytes of ${name}`);
+}
+
+function sha(bytes: Uint8Array): string {
+  return createHash("sha256").update(bytes).digest("hex");
+}
+
+/** A handler with media on over `gowa`; it never times out (the sleep never resolves). */
+async function mediaHandler(t: { after(fn: () => Promise<void>): void }, gowa: ReturnType<typeof fakeGowa>) {
+  const dir = await tempDir(t);
+  const clock = fakeClock();
+  const queue = await openQueue({ dir, clock });
+  const handoff = recorder();
+  const media: MediaDeps = { gowaUrl: `${GOWA}/`, fetch: gowa.fetch, queueDir: dir, sleep: () => new Promise(() => {}) };
+  const handler = createWebhookHandler({ queue, clock, handoff: handoff.fn, media });
+  return { dir, queue, handoff, handler };
+}
+
+async function mediaFiles(dir: string): Promise<string[]> {
+  try {
+    return (await fsp.readdir(join(dir, MEDIA_DIR))).sort();
+  } catch {
+    return [];
+  }
+}
+
+describe("webhook_queue media (CR-177)", () => {
+  test("(a) image, image with caption, PDF and xlsx documents download and map to the sha256", async (t) => {
+    const cases: Array<[string, string, string | undefined]> = [
+      ["image", "1697366400-6f1c2a.jpeg", undefined],
+      ["image_caption", "1697366401-7a2b3c.jpeg", "bars for today"],
+      ["document_pdf", "1697366402-packing_list.pdf", undefined],
+      ["document_xlsx", "1697366403-allotment.xlsx", undefined],
+    ];
+    for (const [fixtureName, name, text] of cases) {
+      const gowa = fakeGowa((n) => new Response(bytesOf(n), { status: 200 }));
+      const { dir, queue, handoff, handler } = await mediaHandler(t, gowa);
+      const gowaBody = await mediaFixture(fixtureName);
+      assert.deepEqual(mediaSource(gowaBody.payload), { kind: "download", name }, fixtureName);
+
+      const res = await handler.handle(body(gowaBody));
+      assert.equal(res.status, 200, fixtureName);
+      const want = sha(bytesOf(name));
+      assert.match(want, /^[0-9a-f]{64}$/);
+      const [entry] = queue.pending();
+      assert.equal(entry.msg.media_ref, want, fixtureName);
+      assert.equal(entry.msg.text, text, fixtureName);
+      assert.equal(entry.msg.msg_id, gowaBody.payload.id);
+      assertMatchesSchema(await inboundSchema(), entry.msg as unknown as Record<string, unknown>);
+      assert.deepEqual(handoff.calls[0].msg, entry.msg);
+
+      assert.equal(gowa.calls.length, 1, fixtureName);
+      const [call] = gowa.calls;
+      assert.equal(call.url, `${GOWA}/statics/media/${encodeURIComponent(name)}`);
+      assert.equal(call.init.method, "GET");
+      assert.equal(call.init.redirect, "error");
+      assert.equal(new Headers(call.init.headers).get("authorization"), null);
+      assert.deepEqual(await mediaFiles(dir), [want]);
+      assert.deepEqual(new Uint8Array(await readFile(join(dir, MEDIA_DIR, want))), bytesOf(name));
+      // The Q record already carries the final media_ref, so a restart replays it.
+      const q = (await logRecords(dir)).find((r) => r.k === "Q") as Record<string, any>;
+      assert.equal(q.msg.media_ref, want);
+    }
+  });
+
+  test("(b) url-only media and unsafe paths give unavailable with no fetch", async (t) => {
+    const bodies: Array<[string, Record<string, any>]> = [
+      ["image url", await mediaFixture("image_url")],
+      ["document url", await mediaFixture("document_url")],
+    ];
+    const paths = [
+      "/etc/passwd",
+      "statics/media/../x",
+      "statics/media/a\\b",
+      "http://evil/x",
+      "statics/media/a/b",
+      "statics/media/%2e%2e",
+      "statics/media/",
+      "statics/media/..",
+      "statics/media/a:b",
+      "statics/media/a\u0000b",
+      "./statics/media/x",
+      "Statics/media/x",
+    ];
+    for (const path of paths) {
+      const asString = await mediaFixture("image");
+      asString.payload.image = path;
+      bodies.push([`image ${JSON.stringify(path)}`, asString]);
+      const asObject = await mediaFixture("document_pdf");
+      asObject.payload.document = { path, caption: "x" };
+      bodies.push([`document ${JSON.stringify(path)}`, asObject]);
+    }
+    const odd = await mediaFixture("image");
+    odd.payload.image = { path: 42 };
+    bodies.push(["non-string path", odd]);
+
+    for (const [what, gowaBody] of bodies) {
+      const gowa = fakeGowa(() => new Response("x", { status: 200 }));
+      const { dir, queue, handler } = await mediaHandler(t, gowa);
+      assert.deepEqual(mediaSource(gowaBody.payload), { kind: "unavailable" }, what);
+      assert.equal((await handler.handle(body(gowaBody))).status, 200, what);
+      const [entry] = queue.pending();
+      assert.equal(entry.msg.media_ref, MEDIA_UNAVAILABLE, what);
+      assert.equal(entry.msg.text, gowaBody.payload.body, what);
+      assert.equal(gowa.calls.length, 0, what);
+      assert.deepEqual(await mediaFiles(dir), [], what);
+    }
+  });
+
+  test("(c) an 11 MB body, an over-cap Content-Length, a 302, a 404 and a network error give unavailable", async (t) => {
+    const big = new Uint8Array(11 * 1024 * 1024);
+    const serves: Array<[string, () => Response | Promise<Response>]> = [
+      ["11 MB streamed", () => new Response(new Blob([big]).stream(), { status: 200 })],
+      ["11 MB declared", () => new Response(big, { status: 200, headers: { "content-length": String(big.length) } })],
+      ["one byte over", () => new Response(new Blob([new Uint8Array(MEDIA_MAX_BYTES + 1)]).stream(), { status: 200 })],
+      ["302", () => new Response(null, { status: 302, headers: { location: "http://evil/x" } })],
+      ["404", () => new Response("not found", { status: 404 })],
+      ["network", () => Promise.reject(new TypeError("fetch failed"))],
+    ];
+    for (const [what, serve] of serves) {
+      const gowa = fakeGowa(serve as (n: string) => Response);
+      const { dir, queue, handler } = await mediaHandler(t, gowa);
+      assert.equal((await handler.handle(body(await mediaFixture("document_pdf")))).status, 200, what);
+      assert.equal(queue.pending()[0].msg.media_ref, MEDIA_UNAVAILABLE, what);
+      assert.equal(gowa.calls.length, 1, what);
+      assert.deepEqual(await mediaFiles(dir), [], what);
+    }
+
+    // Exactly at the cap is accepted.
+    const atCap = new Uint8Array(MEDIA_MAX_BYTES);
+    const gowa = fakeGowa(() => new Response(new Blob([atCap]).stream(), { status: 200 }));
+    const { queue, handler } = await mediaHandler(t, gowa);
+    assert.equal((await handler.handle(body(await mediaFixture("document_pdf")))).status, 200);
+    assert.equal(queue.pending()[0].msg.media_ref, sha(atCap));
+  });
+
+  test("(c) a download that outlives the 10 s timer is unavailable", async (t) => {
+    const dir = await tempDir(t);
+    const clock = fakeClock();
+    const queue = await openQueue({ dir, clock });
+    const asked: number[] = [];
+    const media: MediaDeps = {
+      gowaUrl: GOWA,
+      fetch: (_url, init) =>
+        new Promise((_, reject) => {
+          init.signal?.addEventListener("abort", () => reject(Object.assign(new Error("aborted"), { name: "AbortError" })));
+        }),
+      queueDir: dir,
+      sleep: async (ms) => void asked.push(ms),
+    };
+    const handler = createWebhookHandler({ queue, clock, handoff: () => {}, media });
+    assert.equal((await handler.handle(body(await mediaFixture("image")))).status, 200);
+    assert.deepEqual(asked, [10_000]);
+    assert.equal(queue.pending()[0].msg.media_ref, MEDIA_UNAVAILABLE);
+  });
+
+  test("(d) text and reply fixtures map byte-for-byte as before, with no fetch", async (t) => {
+    for (const name of ["text", "reply"] as const) {
+      const gowa = fakeGowa(() => new Response("x", { status: 200 }));
+      const { dir, queue, handler } = await mediaHandler(t, gowa);
+      const gowaBody = await realFixture(name);
+      const plain = mapGowaPayload(gowaBody, RECEIVED_AT_MS);
+      assert.ok(plain.ok);
+      assert.equal(mediaSource(gowaBody.payload).kind, "none");
+      assert.equal((await handler.handle(body(gowaBody))).status, 200);
+      const queued = queue.pending()[0].msg;
+      assert.equal(JSON.stringify(queued), JSON.stringify(plain.value), name);
+      assert.equal("media_ref" in queued, false);
+      assert.equal(gowa.calls.length, 0);
+      assert.deepEqual(await mediaFiles(dir), []);
+    }
+  });
+
+  test("(e) without media deps a file message is unavailable", async (t) => {
+    const dir = await tempDir(t);
+    const clock = fakeClock();
+    const queue = await openQueue({ dir, clock });
+    const handler = createWebhookHandler({ queue, clock, handoff: () => {} });
+    assert.equal((await handler.handle(body(await mediaFixture("image")))).status, 200);
+    assert.equal(queue.pending()[0].msg.media_ref, MEDIA_UNAVAILABLE);
+  });
+});

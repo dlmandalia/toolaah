@@ -2,7 +2,8 @@
 // and a GOWA stub that records calls. No network and no host time.
 import assert from 'node:assert/strict';
 import * as nodeFs from 'node:fs/promises';
-import { mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import { access, mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -20,7 +21,7 @@ import { TimerClock } from '../timer_clock/index.ts';
 import { createWebhookHandler, openWebhookQueue } from '../webhook_queue/index.ts';
 import type { QueueEntry, QueueFs, WaInbound, WebhookQueue } from '../webhook_queue/index.ts';
 // @ts-expect-error TS5097: see above.
-import { EYES, HOLDING_TEXT, startLive } from './index.ts';
+import { EYES, HOLDING_TEXT, MEDIA_PUT_TIMEOUT_MS, startLive } from './index.ts';
 import type { LiveDeps, LiveEvent, LiveHandle } from './index.ts';
 
 const TOKEN = 'tok-live-U212-dummy-do-not-leak';
@@ -34,6 +35,7 @@ interface Seen {
   query: URLSearchParams;
   headers: Record<string, string>;
   body: string;
+  bytes?: Uint8Array;
   at: number;
 }
 
@@ -63,6 +65,7 @@ class MockCore {
   open = 0;
   maxOpen = 0;
   inbound: Handler = () => accepted(false);
+  media: Handler = () => json(201, {});
   outboxError: Array<'net' | Response> = [];
   ack: Handler = () => json(200, {});
   readonly #pages: WaOutboxPage[] = [];
@@ -74,6 +77,10 @@ class MockCore {
 
   inbounds(): Seen[] {
     return this.seen.filter((s) => s.path === '/v1/wa/inbound');
+  }
+
+  puts(): Seen[] {
+    return this.seen.filter((s) => s.path.startsWith('/v1/wa/media/'));
   }
 
   acks(): Seen[] {
@@ -103,6 +110,7 @@ class MockCore {
       query: u.searchParams,
       headers,
       body: typeof init.body === 'string' ? init.body : '',
+      ...(init.body instanceof Uint8Array ? { bytes: init.body } : {}),
       at: this.clock.nowUtcMs(),
     };
     this.seen.push(seen);
@@ -126,6 +134,7 @@ class MockCore {
       return Promise.race([hang(signal), new Promise<Response>((r) => this.#waiting.push(r))]);
     }
     if (/^\/v1\/wa\/outbox\/\d+\/ack$/.test(u.pathname)) return this.ack(this.acks().length, seen, signal);
+    if (u.pathname.startsWith('/v1/wa/media/')) return this.media(this.puts().length, seen, signal);
     return json(404, {});
   };
 }
@@ -623,5 +632,137 @@ test('live outbox: the poll loop backs off on 401, 5xx and network errors and ke
   await until(() => f.core.acks().length === 1, 'ack after recovery');
   const waits = f.logs.flatMap((e) => (e.event === 'outbox_poll_failed' ? [e.retry_in_ms] : []));
   assert.deepEqual(waits.slice(0, 3), [1000, 2000, 4000]);
+  await h.stop();
+});
+
+// CR-177: the media PUT before the inbound.
+const PDF = new TextEncoder().encode('%PDF-1.4 packing list bytes');
+
+/** Puts `bytes` where the webhook handler would, and returns its sha256. */
+async function stage(dir: string, bytes: Uint8Array): Promise<string> {
+  const sha = createHash('sha256').update(bytes).digest('hex');
+  await mkdir(join(dir, 'media'), { recursive: true });
+  await writeFile(join(dir, 'media', sha), bytes);
+  return sha;
+}
+
+async function exists(path: string): Promise<boolean> {
+  return access(path).then(
+    () => true,
+    () => false,
+  );
+}
+
+test('live media: PUT /v1/wa/media/<sha> with bearer and sniffed type before the inbound; file deleted after 201', async () => {
+  const f = await fixture();
+  const sha = await stage(f.dir, PDF);
+  const h = await f.start();
+  await f.receive(h, msg('M1', { text: undefined, media_ref: sha }));
+  await until(() => f.stateOf('M1') === 'CLAIMED', 'CLAIMED');
+
+  const calls = f.core.seen.filter((s) => s.path !== '/v1/wa/outbox');
+  assert.deepEqual(
+    calls.map((s) => [s.method, s.path]),
+    [
+      ['PUT', `/v1/wa/media/${sha}`],
+      ['POST', '/v1/wa/inbound'],
+    ],
+  );
+  const [put, post] = calls;
+  assert.equal(put.headers.authorization, `Bearer ${TOKEN}`);
+  assert.equal(put.headers['content-type'], 'application/pdf');
+  assert.deepEqual(new Uint8Array(put.bytes as Uint8Array), PDF);
+  assert.equal(JSON.parse(post.body).media_ref, sha);
+  assert.equal(await exists(join(f.dir, 'media', sha)), false, 'local file deleted');
+  assert.ok(!JSON.stringify(f.logs).includes(TOKEN));
+  await h.stop();
+});
+
+test('live media: Content-Type is sniffed for xlsx, JPEG, PNG and anything else', async () => {
+  const cases: Array<[number[], string]> = [
+    [[0x50, 0x4b, 0x03, 0x04, 1], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'],
+    [[0xff, 0xd8, 0xff, 0xe0], 'image/jpeg'],
+    [[0x89, 0x50, 0x4e, 0x47, 0x0d], 'image/png'],
+    [[0x47, 0x49, 0x46], 'application/octet-stream'],
+  ];
+  const f = await fixture();
+  const h = await f.start();
+  for (const [i, [lead, mime]] of cases.entries()) {
+    const sha = await stage(f.dir, new Uint8Array(lead));
+    await f.receive(h, msg(`MT${i}`, { media_ref: sha }));
+    await until(() => f.stateOf(`MT${i}`) === 'CLAIMED', `MT${i}`);
+    assert.equal((f.core.puts().at(-1) as Seen).headers['content-type'], mime);
+  }
+  await h.stop();
+});
+
+test('live media: a 503 on the PUT retries on the backoff and marks HELD', async () => {
+  const f = await fixture();
+  const sha = await stage(f.dir, PDF);
+  f.core.media = (n) => (n < 3 ? problem(503, 'BUSY', 3004) : json(201, { sha256: sha }));
+  const h = await f.start();
+  const entry = await f.receive(h, msg('M2', { media_ref: sha }));
+  await until(() => f.core.puts().length === 1, 'first PUT');
+  await until(() => f.stateOf('M2') === 'HELD', 'HELD');
+  assert.equal(f.core.inbounds().length, 0, 'no inbound before the upload');
+  await tick(f.clock, 3000);
+  await until(() => f.stateOf('M2') === 'CLAIMED', 'CLAIMED');
+  assert.deepEqual(
+    f.core.puts().map((s) => s.at - entry.t0),
+    [0, 1000, 3000],
+  );
+  assert.equal(f.logs.filter((e) => e.event === 'inbound_held').length, 1);
+  assert.equal(f.core.inbounds().length, 1);
+  assert.equal(JSON.parse(f.core.inbounds()[0].body).media_ref, sha);
+  await h.stop();
+});
+
+test('live media: a PUT that never answers is cut at 30 s and retried; past 10 min the entry is FAILED', async () => {
+  const f = await fixture();
+  const sha = await stage(f.dir, PDF);
+  f.core.media = (_n, _seen, signal) => hang(signal);
+  const h = await f.start();
+  await f.receive(h, msg('M5', { media_ref: sha }));
+  await until(() => f.core.puts().length === 1, 'first PUT');
+  await tick(f.clock, MEDIA_PUT_TIMEOUT_MS - 1000);
+  assert.equal(f.stateOf('M5'), 'QUEUED');
+  await tick(f.clock, 1000);
+  await until(() => f.stateOf('M5') === 'HELD', 'HELD at 30 s');
+  await tick(f.clock, 600_000, 5000);
+  await until(() => f.stateOf('M5') === 'finished', 'give-up');
+  assert.equal(await f.lastState('M5'), 'FAILED');
+  assert.equal(f.core.inbounds().length, 0);
+  assert.equal(await exists(join(f.dir, 'media', sha)), true, 'kept for a later look');
+  await h.stop();
+});
+
+test('live media: a 422 on the PUT logs media_upload_failed and posts the inbound as unavailable', async () => {
+  const f = await fixture();
+  const sha = await stage(f.dir, PDF);
+  f.core.media = () => problem(422, 'VALIDATION', 1001);
+  const h = await f.start();
+  await f.receive(h, msg('M3', { media_ref: sha }));
+  await until(() => f.stateOf('M3') === 'CLAIMED', 'CLAIMED');
+  assert.equal(f.core.puts().length, 1, 'no retry');
+  assert.deepEqual(
+    f.logs.filter((e) => e.event === 'media_upload_failed'),
+    [{ event: 'media_upload_failed', msg_id: 'M3', status: 422 }],
+  );
+  assert.deepEqual(JSON.parse(f.core.inbounds()[0].body), msg('M3', { media_ref: 'unavailable' }));
+  assert.ok(!JSON.stringify(f.logs).includes(TOKEN));
+  await h.stop();
+});
+
+test('live media: text, the unavailable marker and a missing local file make no PUT', async () => {
+  const f = await fixture();
+  const h = await f.start();
+  const missing = createHash('sha256').update('gone').digest('hex');
+  await f.receive(h, msg('M4a'));
+  await f.receive(h, msg('M4b', { media_ref: 'unavailable' }));
+  await f.receive(h, msg('M4c', { media_ref: missing }));
+  await until(() => ['M4a', 'M4b', 'M4c'].every((id) => f.stateOf(id) === 'CLAIMED'), 'all CLAIMED');
+  assert.equal(f.core.puts().length, 0);
+  assert.equal(f.core.inbounds().length, 3);
+  assert.equal(JSON.parse((f.core.inbounds().find((s) => s.headers['idempotency-key'] === 'M4c') as Seen).body).media_ref, missing);
   await h.stop();
 });

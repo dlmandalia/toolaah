@@ -1,0 +1,18 @@
+{
+  "event": "message",
+  "device_id": "my-device",
+  "device_jid": "628987654321@s.whatsapp.net",
+  "payload": {
+    "id": "3EB0C127D7BACC83D6B5",
+    "chat_id": "120363000000000000@g.us",
+    "from": "628123456789@s.whatsapp.net",
+    "from_name": "John Doe",
+    "timestamp": "2023-10-15T10:40:00Z",
+    "is_from_me": false,
+    "body": "see photo",
+    "image": {
+      "url": "https://mmg.whatsapp.net/v/t62.7118-24/abc.enc",
+      "caption": "see photo"
+    }
+  }
+}
