@@ -21,9 +21,11 @@
 //!   contract text (a future variant) is `INTERNAL`, also with zero store calls.
 //!
 //! # Stamp units
-//! Latency stamps are stored exactly as given: no unit conversion and no ordering check across
-//! hops. The DTO says ms and sql/0013 says monotonic µs; `reply_latency`, `save_latency`,
-//! `reallot_latency` and `p95` return results in the input unit.
+//! Latency stamps are µs (#825 Option 1; sql/0013 "monotonic microsecond stamps"): core writes
+//! `Clock::monotonic` µs, and the bridge's t0, t1 and t7 as Unix µs. They are stored exactly as
+//! given: no unit conversion and no ordering check across hops. `reply_latency`, `save_latency`,
+//! `reallot_latency` and `p95` return results in the input unit (µs). The `LatencyRow` doc in
+//! contracts still says ms (evidence/CR-179/defects.md).
 //!
 //! # RSS thresholds
 //! `classify_rss` alarms from `RSS_ALARM_BYTES` (850 MiB, 04-lld/01-budgets-common.md §2) and
@@ -38,13 +40,20 @@
 //! `DeadRows` counts the outbox rows that became `DEAD` (`outbox_dead_total`, CR-168) in this
 //! process; `DEAD_ROWS` is the one process-wide instance. It is not stored and never goes down.
 //!
+//! # Stamp book
+//! `StampBook` holds the pending points core joins in process before it writes one row (CR-179):
+//! t2, t3, t4 per WA msg id, t5 and t6 per WA outbox id, t_commit per (trade, version). It is
+//! bounded (120 s, 4,096 entries per map) and has no I/O; `STAMPS` is the one process-wide book.
+//! `mono_micros` / `utc_micros` give i64 µs, `None` on overflow.
+//!
 //! # Deferred
 //! Not built here: HDR histograms per path x hop and the 10 s flush (04-lld/01-budgets-edge.md
 //! row M35), the RSS sampler, alerts and the monthly cost report.
 //!
 //! # Postgres
 //! The Postgres store is `pg::PgMetricsStore` behind the `postgres` feature, with `pg::PgMetrics`
-//! as the port type; it is not yet wired into core-bin.
+//! as the port type. core-bin's `wire/read_metrics.rs` sets it as the `Metrics` slot when there is
+//! a `PgDb`, and core-bin calls `Metrics::latency` for the WA, UI save and re-allot paths (CR-179).
 #![deny(
     clippy::unwrap_used,
     clippy::expect_used,
@@ -58,6 +67,7 @@ mod cost;
 mod dead;
 mod latency;
 mod rss;
+mod stamps;
 mod store;
 
 pub use cost::{CostLine, cost_summary};
@@ -65,6 +75,9 @@ pub use dead::{DEAD_ROWS, DeadRows};
 pub use latency::{p95, reallot_latency, reply_latency, save_latency};
 pub use rss::{
     RSS_ALARM_BYTES, RSS_LIMIT_BYTES, RssLevel, classify_rss, parse_vm_rss, process_rss_bytes,
+};
+pub use stamps::{
+    MsgStamps, ReplyStamps, STAMP_CAP, STAMP_MAX_AGE, STAMPS, StampBook, mono_micros, utc_micros,
 };
 pub use store::{MetricsStore, RssSample};
 

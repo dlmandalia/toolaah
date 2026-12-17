@@ -2,6 +2,12 @@
 //! (N1, contracts/sql/0020_outbox_holding_lock.sql), reallot, sse_hub, scheduler, ack_gate and the
 //! ingest child supervisor. Queue-backed workers run on M21 `MemStore`; the N1 lock test runs on the
 //! test database and prints `SKIP db` without one.
+//!
+//! CR-179 (D-659): the `cr179_*` cases run `reallot::pass` with a recording `Metrics` slot: the
+//! real M12 `Reallot` over in-memory fakes writes one `reallot` row with t_commit..t_visible all
+//! `Some` and non-decreasing (t_commit from a UI save in the process-wide stamp book), a failed
+//! re-allot writes an `error` row with no t_visible, a bad payload writes none, and a `Metrics`
+//! that answers `Err` or never answers leaves the pass and its outbox rows as they are.
 // The port `Error` is >= 256 bytes by design (04-lld/00-error-codes §1); mock closures return it.
 #![allow(clippy::result_large_err)]
 
@@ -13,8 +19,10 @@ use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
+use async_trait::async_trait;
 use common::*;
 use sqlx::{Connection, PgConnection, Row};
+use toolaah_alloc::reallot::{ApplyOutcome, ReadSet, Reallot, ReallotStore, Snapshot};
 use toolaah_clock::{Clock, FakeClock};
 use toolaah_core_bin::app;
 use toolaah_core_bin::state::{
@@ -22,9 +30,10 @@ use toolaah_core_bin::state::{
 };
 use toolaah_core_bin::workers::{self, ack_gate, holding, ingest, outbox, reallot, scheduler};
 use toolaah_core_bin::workers::{sse_hub, sweeper};
+use toolaah_metrics::metrics::STAMPS;
 use toolaah_outbox::queue::{BACKOFF_CAP, ClaimedRow, Jitter, MemStore, Queue, RowState, backoff};
 use toolaah_ports::*;
-use toolaah_types::OutboxId;
+use toolaah_types::{OutboxId, TradeId, Version};
 
 // ---------------------------------------------------------------- helpers
 
@@ -824,6 +833,320 @@ async fn reallot_busy_solver_leaves_rows() {
     let r = row(&store, id);
     assert_eq!(r.state, RowState::New, "left for retry");
     assert_eq!(r.attempts, 1);
+}
+
+// ------------------------------------------------- CR-179 re-allot latency row
+
+/// What a [`RecMetrics`] answers `latency` with.
+#[derive(Clone, Copy, PartialEq)]
+enum MetricsMode {
+    Ok,
+    Err,
+    Never,
+}
+
+/// `Metrics` that records each latency row, then answers per its mode.
+struct RecMetrics {
+    mode: MetricsMode,
+    rows: Mutex<Vec<LatencyRow>>,
+}
+
+impl RecMetrics {
+    fn new(mode: MetricsMode) -> Arc<RecMetrics> {
+        Arc::new(RecMetrics {
+            mode,
+            rows: Mutex::new(Vec::new()),
+        })
+    }
+}
+
+#[async_trait]
+impl Metrics for RecMetrics {
+    async fn latency(&self, row: LatencyRow) -> Result<(), Error> {
+        self.rows.lock().unwrap().push(row);
+        match self.mode {
+            MetricsMode::Ok => Ok(()),
+            MetricsMode::Err => Err(Error::new(ErrorCode::QuorumLost, "metrics down")),
+            MetricsMode::Never => std::future::pending().await,
+        }
+    }
+
+    async fn rss(&self, _process: String, _rss_bytes: i64) -> Result<(), Error> {
+        Ok(())
+    }
+
+    async fn ai_cost(&self, _row: AiAttemptRow) -> Result<(), Error> {
+        Ok(())
+    }
+}
+
+/// Lets detached row tasks run; the rows `m` has after that.
+async fn drained(m: &RecMetrics) -> Vec<LatencyRow> {
+    for _ in 0..200 {
+        tokio::task::yield_now().await;
+    }
+    m.rows.lock().unwrap().clone()
+}
+
+/// Each M12 store call and the solve take this long on the test clock.
+const M12_STEP: Duration = Duration::from_millis(20);
+
+/// An M12 store with a `PENDING` trade at `version`; `apply` commits.
+struct M12Store {
+    clock: FakeClock,
+    version: Version,
+}
+
+impl ReallotStore for M12Store {
+    async fn snapshot(&self, _trade_id: TradeId) -> Result<Snapshot, Error> {
+        self.clock.advance(M12_STEP);
+        Ok(Snapshot {
+            input: SolveInput::default(),
+            version: self.version,
+            state: ReallotState::Pending,
+            read_set: ReadSet::default(),
+            bar_cap: None,
+        })
+    }
+
+    async fn apply(
+        &self,
+        _trade_id: TradeId,
+        _version: Version,
+        _read_set: &ReadSet,
+        _plan: &Plan,
+    ) -> Result<ApplyOutcome, Error> {
+        self.clock.advance(M12_STEP);
+        Ok(ApplyOutcome::Applied)
+    }
+}
+
+struct M12Engine(FakeClock);
+
+impl AllocEngine for M12Engine {
+    fn solve(&self, _input: &SolveInput) -> Result<Plan, SolveErr> {
+        self.0.advance(M12_STEP);
+        Ok(Plan::default())
+    }
+}
+
+/// `AllocService` whose `reallot` is the real M12 `Reallot` over the fakes above.
+struct M12Alloc(Reallot<M12Store, M12Engine, FakeClock>);
+
+#[async_trait]
+impl AllocService for M12Alloc {
+    async fn commit(&self, _ctx: &WriteCtx, _run: AllotRun) -> Result<Plan, Error> {
+        Err(Error::new(ErrorCode::Internal, "not in this test"))
+    }
+
+    async fn reallot(&self, trade_id: TradeId, version: Version) -> Result<(), Error> {
+        self.0.reallot(trade_id, version).await
+    }
+
+    async fn path_b(&self, _ctx: &WriteCtx, _xlsx: Vec<u8>) -> Result<Plan, Error> {
+        Err(Error::new(ErrorCode::Internal, "not in this test"))
+    }
+}
+
+/// A state whose `AllocService` is [`M12Alloc`] for a trade at `version`, `metrics` its slot.
+fn m12_state(clock: &Arc<FakeClock>, version: i32, metrics: &Arc<RecMetrics>) -> AppState {
+    let fake = (**clock).clone();
+    let alloc = M12Alloc(Reallot::new(
+        M12Store {
+            clock: fake.clone(),
+            version: Version::new(version),
+        },
+        M12Engine(fake.clone()),
+        fake,
+    ));
+    let metrics = metrics.clone();
+    state_with(clock.clone(), move |b| {
+        b.set_alloc_service(Arc::new(alloc));
+        b.set_metrics(metrics);
+    })
+}
+
+fn micros(d: Duration) -> Option<i64> {
+    Some(d.as_micros() as i64)
+}
+
+/// CR-179: after a UI save of trade 179001 v5 (its t_commit in the book), one re-allot pass writes
+/// one `reallot` row with t_commit <= t_pickup <= t_solve0 <= t_solve1 <= t_alloc_commit <=
+/// t_visible, all `Some`, `outcome` `ok`.
+#[tokio::test]
+async fn cr179_reallot_writes_one_ordered_row() {
+    let clock = clock();
+    let metrics = RecMetrics::new(MetricsMode::Ok);
+    let s = m12_state(&clock, 5, &metrics);
+    let sse = Arc::new(SseLog::default());
+    assert!(s.set_sse(sse.clone()));
+    let store = mem(&clock);
+    let q = queue(&store, &clock);
+    let saved_at = clock.monotonic();
+    STAMPS.saved(TradeId::new(179_001), Version::new(5), saved_at);
+    clock.advance(Duration::from_millis(10));
+    for v in [4, 5] {
+        let p = format!(r#"{{"trade_id":179001,"version":{v}}}"#);
+        enqueue(&store, &q, OutboxKind::Reallot, &p).await;
+    }
+    let bad = enqueue(&store, &q, OutboxKind::Reallot, r#"{"nope":1}"#).await;
+    let pickup = clock.monotonic().as_duration();
+    let mut batch = Vec::new();
+    assert_eq!(reallot::pass(&s, &q, &mut batch).await.unwrap(), 3);
+    assert_eq!(sse.0.lock().unwrap().len(), 1);
+    let rows = drained(&metrics).await;
+    assert_eq!(
+        rows.len(),
+        1,
+        "one row per coalesced trade, none for the bad row"
+    );
+    let lat = &rows[0];
+    assert_eq!((lat.path.as_str(), lat.outcome.as_str()), ("reallot", "ok"));
+    let points = [
+        lat.t_commit,
+        lat.t_pickup,
+        lat.t_solve0,
+        lat.t_solve1,
+        lat.t_alloc_commit,
+        lat.t_visible,
+    ];
+    assert!(
+        points.iter().all(Option::is_some),
+        "all six points: {lat:?}"
+    );
+    assert!(points.windows(2).all(|w| w[0] <= w[1]), "in order: {lat:?}");
+    assert_eq!(lat.t_commit, micros(saved_at.as_duration()));
+    assert_eq!(lat.t_pickup, micros(pickup));
+    // snapshot +20 ms, solve 20 ms, apply +20 ms.
+    assert_eq!(lat.t_solve0, micros(pickup + M12_STEP));
+    assert_eq!(lat.t_solve1, micros(pickup + M12_STEP * 2));
+    assert_eq!(lat.t_alloc_commit, micros(pickup + M12_STEP * 3));
+    assert_eq!((lat.t0, lat.t2, lat.t7), (None, None, None));
+    assert_eq!(
+        row(&store, bad).state,
+        RowState::New,
+        "the bad row failed as before"
+    );
+    assert_eq!(
+        STAMPS.take_commit(TradeId::new(179_001), Version::new(5), clock.monotonic()),
+        None,
+        "the commit was taken"
+    );
+
+    // The same version again: the M12 version gate is Ok with no solve.
+    enqueue(
+        &store,
+        &q,
+        OutboxKind::Reallot,
+        r#"{"trade_id":179001,"version":4}"#,
+    )
+    .await;
+    reallot::pass(&s, &q, &mut batch).await.unwrap();
+    let rows = drained(&metrics).await;
+    assert_eq!(rows.len(), 2);
+    assert_eq!(rows[1].outcome, "noop");
+    assert_eq!(rows[1].t_commit, None, "no save in the book");
+    assert_eq!((rows[1].t_solve0, rows[1].t_alloc_commit), (None, None));
+    assert!(rows[1].t_visible.is_some());
+}
+
+/// CR-179: a failed re-allot writes an `error` row with the points reached and no t_visible.
+#[tokio::test]
+async fn cr179_failed_reallot_writes_an_error_row() {
+    let clock = clock();
+    let metrics = RecMetrics::new(MetricsMode::Ok);
+    let s = {
+        let metrics = metrics.clone();
+        state_with(clock.clone(), move |b| {
+            let mut alloc = MockAllocService::new();
+            alloc
+                .expect_reallot()
+                .returning(|_, _| Err(Error::new(ErrorCode::VersionStale, "stale")));
+            b.set_alloc_service(Arc::new(alloc));
+            b.set_metrics(metrics);
+        })
+    };
+    let store = mem(&clock);
+    let q = queue(&store, &clock);
+    STAMPS.saved(TradeId::new(179_002), Version::new(1), clock.monotonic());
+    let id = enqueue(
+        &store,
+        &q,
+        OutboxKind::Reallot,
+        r#"{"trade_id":179002,"version":1}"#,
+    )
+    .await;
+    let mut batch = Vec::new();
+    reallot::pass(&s, &q, &mut batch).await.unwrap();
+    let rows = drained(&metrics).await;
+    assert_eq!(rows.len(), 1);
+    let lat = &rows[0];
+    assert_eq!(
+        (lat.path.as_str(), lat.outcome.as_str()),
+        ("reallot", "error")
+    );
+    assert!(lat.t_commit.is_some() && lat.t_pickup.is_some());
+    assert_eq!(
+        (lat.t_solve0, lat.t_alloc_commit, lat.t_visible),
+        (None, None, None)
+    );
+    assert_eq!(row(&store, id).state, RowState::New, "failed for retry");
+
+    // No AllocService at all is an `error` row too.
+    let bare = state_with(clock.clone(), {
+        let metrics = metrics.clone();
+        move |b| {
+            b.set_metrics(metrics);
+        }
+    });
+    enqueue(
+        &store,
+        &q,
+        OutboxKind::Reallot,
+        r#"{"trade_id":179003,"version":1}"#,
+    )
+    .await;
+    advance(&clock, Duration::from_secs(120), Duration::from_secs(30)).await;
+    reallot::pass(&bare, &q, &mut batch).await.unwrap();
+    let rows = drained(&metrics).await;
+    assert!(rows.len() >= 2);
+    assert!(
+        rows[1..]
+            .iter()
+            .all(|r| r.outcome == "error" && r.t_visible.is_none())
+    );
+}
+
+/// CR-179 failure rule: a `Metrics` that answers `Err`, or never answers, leaves the pass and its
+/// outbox rows as they are, within 1 s of test time.
+#[tokio::test]
+async fn cr179_metrics_err_or_stall_never_holds_the_pass() {
+    for mode in [MetricsMode::Err, MetricsMode::Never] {
+        let clock = clock();
+        let metrics = RecMetrics::new(mode);
+        let s = m12_state(&clock, 2, &metrics);
+        let store = mem(&clock);
+        let q = queue(&store, &clock);
+        let id = enqueue(
+            &store,
+            &q,
+            OutboxKind::Reallot,
+            r#"{"trade_id":179004,"version":2}"#,
+        )
+        .await;
+        let mut batch = Vec::new();
+        let n = tokio::time::timeout(Duration::from_secs(1), reallot::pass(&s, &q, &mut batch))
+            .await
+            .expect("the pass returns within 1 s")
+            .unwrap();
+        assert_eq!(n, 1);
+        assert_eq!(
+            row(&store, id).state,
+            RowState::Done,
+            "the row is completed"
+        );
+        assert_eq!(drained(&metrics).await.len(), 1, "the row was tried once");
+    }
 }
 
 // ----------------------------------------------------------------- sse_hub

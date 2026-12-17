@@ -50,6 +50,17 @@
 //!   schemas/doc_extract.schema.json and allot_extract.schema.json. Without `Deps.units` the stock
 //!   lookup and the Path B seam answer `BUSY` (fail closed). The AI is the `with_ai` client.
 //!
+//! - CR-179 (D-659) latency points, into the process-wide `toolaah_metrics::metrics::STAMPS` book
+//!   on `Deps.clock`'s monotonic µs. The `Outbox` given to `InboundFlow::new` and `PetiDeal::new`
+//!   is a [`StampOutbox`]: a successful `enqueue` of `wa_reply`, `wa_react` or `wa_file` whose
+//!   payload has a `reply_to` string, and is not the 👀 reaction, records **t5** for the returned
+//!   outbox id under that msg id. The `AiAdapter` given to `with_ai` (which the file path also
+//!   uses) is a [`StampAi`]: when `extract` returns, Ok or Err, it records **t4** under the
+//!   request's `claim_key` (the msg id). Both pass kind, payload, txn, request and result through
+//!   unchanged; a payload that does not parse is ignored. They write no row: `app.rs` writes the
+//!   WA row at the bridge ack, through a detached task, so a metrics error or a slow insert never
+//!   changes or holds up the business result. The `AiAdapter` slot itself is not wrapped.
+//!
 //! `wire` does no I/O: no DB call, connect or DNS.
 // The port `Error` is >= 256 bytes by design (04-lld/00-error-codes §1); allowed here as in state.rs.
 #![allow(clippy::result_large_err)]
@@ -91,19 +102,22 @@ use toolaah_docs::docstore::{AssetState, Storage};
 use toolaah_docs::pg::PgStorage;
 #[cfg(feature = "postgres")]
 use toolaah_idem::idem::{IdemService, PgMsgClaimStore};
+#[cfg(feature = "postgres")]
+use toolaah_metrics::metrics::STAMPS;
+use toolaah_metrics::metrics::StampBook;
 use toolaah_notify::notifier::Notifier;
 #[cfg(feature = "postgres")]
 use toolaah_party::numbers_alias::ExactAliasMatcher;
 use toolaah_ports::{
     AiAdapter, AllotExtract, AllotLine, AttemptOutcome, ChainStep, DocExtract, Error, ErrorCode,
     ExtractAttempt, ExtractBar, ExtractRequest, ExtractResponse, ExtractStatus, FixLine, Intent,
-    ParseCtx, ParseErr, Settings, Side, WaParse,
+    Outbox, OutboxKind, ParseCtx, ParseErr, Settings, Side, Tx, WaParse,
 };
 #[cfg(feature = "postgres")]
 use toolaah_ports::{AskRef, Db, Idem, Ingest, IngestErr, Ledger, Plan, Units, WriteCtx};
 #[cfg(feature = "postgres")]
 use toolaah_types::{AskId, IssuerId, TradeId, Version};
-use toolaah_types::{Money, Qty};
+use toolaah_types::{Money, OutboxId, Qty};
 #[cfg(feature = "postgres")]
 use toolaah_wa_flow::inbound_flow::{
     AskLookup, CutTrade, InboundFlow, LookupFuture, MediaStore, PathBSave, QtyCutLookup,
@@ -199,13 +213,19 @@ pub fn wire(b: &mut StateBuilder, deps: &Deps) {
         .map(Arc::new);
     #[cfg(feature = "postgres")]
     if let Some(pg) = &deps.pg {
+        let book = STAMPS.clone();
+        let outbox: Arc<dyn Outbox> = Arc::new(StampOutbox::new(
+            deps.outbox.clone(),
+            deps.clock.clone(),
+            book.clone(),
+        ));
         let store = PgMsgClaimStore::new(pg.reads().clone(), deps.clock.clone());
         let idem: Arc<dyn Idem> = Arc::new(IdemService::new(deps.clock.clone(), Arc::new(store)));
         b.set_idem(idem.clone());
         let apply = PetiDeal::new(
             deps.db.clone(),
             idem.clone(),
-            deps.outbox.clone(),
+            outbox.clone(),
             deps.ledger.clone(),
             deps.clock.clone(),
         );
@@ -213,7 +233,7 @@ pub fn wire(b: &mut StateBuilder, deps: &Deps) {
             idem,
             Arc::new(SettingsWaParser::new(deps.settings.clone())),
             deps.db.clone(),
-            deps.outbox.clone(),
+            outbox,
             Arc::new(Notifier),
             deps.clock.clone(),
             Arc::new(apply),
@@ -224,7 +244,7 @@ pub fn wire(b: &mut StateBuilder, deps: &Deps) {
         );
         let flow = match &client {
             Some(client) => flow.with_ai(
-                client.clone(),
+                Arc::new(StampAi::new(client.clone(), deps.clock.clone(), book)),
                 Arc::new(SettingsWaIntent::new(deps.settings.clone())),
             ),
             None => flow,
@@ -254,6 +274,95 @@ pub fn wire(b: &mut StateBuilder, deps: &Deps) {
     }
     if let Some(client) = client {
         b.set_ai_adapter(client);
+    }
+}
+
+/// The `AiAdapter` decorator that records t4 under `ExtractRequest.claim_key` when `extract`
+/// returns, Ok or Err (CR-179); the result passes through unchanged.
+pub struct StampAi {
+    inner: Arc<dyn AiAdapter>,
+    clock: Arc<dyn Clock>,
+    book: Arc<StampBook>,
+}
+
+impl StampAi {
+    /// Wraps `inner`, stamping on `clock` into `book`.
+    pub fn new(inner: Arc<dyn AiAdapter>, clock: Arc<dyn Clock>, book: Arc<StampBook>) -> StampAi {
+        StampAi { inner, clock, book }
+    }
+}
+
+impl AiAdapter for StampAi {
+    // Hand-written `async_trait` shape: `async-trait` is a dev-dependency of core-bin only.
+    fn extract<'life0, 'async_trait>(
+        &'life0 self,
+        req: ExtractRequest,
+    ) -> BoxFut<'async_trait, ExtractResponse>
+    where
+        'life0: 'async_trait,
+        Self: 'async_trait,
+    {
+        Box::pin(async move {
+            let key = req.claim_key.clone();
+            let res = self.inner.extract(req).await;
+            self.book.wa_ai(&key, self.clock.monotonic());
+            res
+        })
+    }
+}
+
+/// The `Outbox` decorator that records t5 for a WA reply (CR-179): on a successful `enqueue` of
+/// `wa_reply`, `wa_react` or `wa_file` whose payload has a `reply_to` string and is not the 👀
+/// reaction, the returned id with that msg id. Kind, payload, txn and result are unchanged.
+pub struct StampOutbox {
+    inner: Arc<dyn Outbox>,
+    clock: Arc<dyn Clock>,
+    book: Arc<StampBook>,
+}
+
+impl StampOutbox {
+    /// Wraps `inner`, stamping on `clock` into `book`.
+    pub fn new(inner: Arc<dyn Outbox>, clock: Arc<dyn Clock>, book: Arc<StampBook>) -> StampOutbox {
+        StampOutbox { inner, clock, book }
+    }
+}
+
+/// The `reply_to` of a WA reply payload, unless it is the 👀 reaction or does not parse.
+fn reply_to(kind: OutboxKind, payload: &str) -> Option<String> {
+    if !matches!(
+        kind,
+        OutboxKind::WaReply | OutboxKind::WaReact | OutboxKind::WaFile
+    ) {
+        return None;
+    }
+    let v: Value = serde_json::from_str(payload).ok()?;
+    if v.get("emoji").and_then(Value::as_str) == Some("👀") {
+        return None;
+    }
+    v.get("reply_to").and_then(Value::as_str).map(str::to_owned)
+}
+
+impl Outbox for StampOutbox {
+    // Hand-written `async_trait` shape: `async-trait` is a dev-dependency of core-bin only.
+    fn enqueue<'life0, 'life1, 'async_trait>(
+        &'life0 self,
+        tx: &'life1 mut Box<dyn Tx>,
+        kind: OutboxKind,
+        payload: String,
+    ) -> BoxFut<'async_trait, OutboxId>
+    where
+        'life0: 'async_trait,
+        'life1: 'async_trait,
+        Self: 'async_trait,
+    {
+        Box::pin(async move {
+            let msg_id = reply_to(kind, &payload);
+            let id = self.inner.enqueue(tx, kind, payload).await?;
+            if let Some(msg_id) = msg_id {
+                self.book.wa_reply(id, &msg_id, self.clock.monotonic());
+            }
+            Ok(id)
+        })
     }
 }
 

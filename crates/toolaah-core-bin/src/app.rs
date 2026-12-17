@@ -94,6 +94,31 @@
 //!     after the source-auth injection and outside every `edge::wrap` (no `X-Source`, idempotency
 //!     or edge limit). A default build, or any other site, has no such route (404).
 //!
+//! CR-179 (D-659) latency rows (`metric_latency`, µs). [`api_state`] wraps three api seams, each
+//! stamping `Clock::monotonic` µs on the state's clock into the process-wide
+//! `toolaah_metrics::metrics::STAMPS` book; results always pass through unchanged:
+//! - `wa_flow` in a [`StampWaFlow`]: **t2** on entry and **t3** when the inner `inbound` returns
+//!   `Accepted` (classify, which runs the code parser, is its last step), recorded with "file"
+//!   (`media_ref` present) under the msg id. A `Replay` or an `Err` records nothing.
+//!   `wire/wa_flow.rs` records t4 (AI out) and t5 (reply enqueued).
+//! - the `bridge::outbox_from` `wa_outbox` in a [`StampOutboxSource`]: `outbox()` stamps **t6** for
+//!   each handed-out item in the book. `ack` runs the inner ack first; only on `Ok` and for an id in
+//!   the book whose message is still there, it takes both out and writes one row: **t0**, **t1**,
+//!   **t7** from the ack body as Unix µs, t2..t6 from the book, t4 = t3 when no AI call was made,
+//!   `path` `file` / `cloud` (t4 from an AI call) / `code`, `outcome` `ok`. Core points are kept
+//!   non-decreasing (t2 <= t3 <= t4 <= t5 <= t6): a point below an earlier one is `None`. So one
+//!   message writes one row; a later ack for it, the 👀 reaction and any id not in the book
+//!   (holding replies, ask questions, other workers) write nothing.
+//! - `trade_service` in a [`StampTrades`]: `create` and `edit` only stamp **t2** on entry and
+//!   **t5** when the inner call returns, and write one `ui_save` row with t6 = t_commit = t5 and
+//!   `outcome` `ok` / `error`; on `Ok` the book gets (trade id, version) -> t_commit for the
+//!   `reallot` worker. Other methods pass through.
+//!
+//! Failure rule: every row goes through the `Metrics` slot in a detached `tokio::spawn`
+//! ([`write_latency`]) after the business call has returned, never inside a txn, a lock or before
+//! the response. An unset slot writes nothing and logs nothing; an `Err` logs one line
+//! `toolaah-core-bin: metrics: <path> row not written: <error code>`.
+//!
 //! Exit codes: 0 clean stop, 1 runtime or bind failure, 2 config, 3 secrets, 4 wiring (or
 //! `--ingest` while M28's `serve_stdio()` is missing), 5 DB.
 //!
@@ -124,7 +149,14 @@ use toolaah_clock::FakeClock;
 use toolaah_commodity::pg::PgUnits;
 use toolaah_commodity::units::CommodityUnits;
 use toolaah_db::db::{DbConfig, PgDb};
-use toolaah_ports::{Db, Error, ErrorCode, Tx};
+use toolaah_metrics::metrics::{
+    MsgStamps, ReplyStamps, STAMPS, StampBook, mono_micros, utc_micros,
+};
+use toolaah_ports::{
+    Db, Error, ErrorCode, InboundAck, LatencyRow, Metrics, Side, Trade, TradeCreate, TradePatch,
+    TradeService, Tx, UtcTime, WaAck, WaFlow, WaInbound, WaOutboxPage, WriteCtx,
+};
+use toolaah_types::{Money, OutboxId, TradeId, Version};
 
 // The M03 `Idem` is wired in `wire/trades.rs` only with the `postgres` feature (CR-108); linked here
 // so a build without it still uses the crate (CR-039).
@@ -915,7 +947,9 @@ pub fn spawn_all(s: &AppState) -> Vec<JoinHandle<()>> {
     handles
 }
 
-/// Step 10 input: the api state with the readiness `Db` wrapper and every port slot that is set.
+/// Step 10 input: the api state with the readiness `Db` wrapper and every port slot that is set;
+/// `trade_service`, `wa_flow` and the `outbox_from` `wa_outbox` go in the CR-179 stamp decorators
+/// ([`StampTrades`], [`StampWaFlow`], [`StampOutboxSource`]).
 /// The api-local seams `trade_reader` and `trade_events` (CR-115) pass from their non-`PORTS`
 /// slots when set. CR-144: `bridge_auth` is `bridge::BridgeToken::load(token_path)`, in prod
 /// `/run/secrets/core_bridge_token`, and stays unset (`/wa/*` and `/asks/*` answer 401) when that
@@ -951,7 +985,6 @@ fn api_state(
         };
     }
     pass! {
-        trade_service, with_trade_service;
         party_service, with_party_service;
         alias_matcher, with_alias_matcher;
         pricing, with_pricing;
@@ -970,7 +1003,21 @@ fn api_state(
         recon, with_recon;
         asks, with_asks;
         sheet, with_sheet;
-        wa_flow, with_wa_flow;
+    }
+    if let Some(trades) = s.ports.trade_service.clone() {
+        api = api.with_trade_service(Arc::new(StampTrades::new(
+            trades,
+            s.clock.clone(),
+            STAMPS.clone(),
+            s.ports.metrics.clone(),
+        )));
+    }
+    if let Some(flow) = s.ports.wa_flow.clone() {
+        api = api.with_wa_flow(Arc::new(StampWaFlow::new(
+            flow,
+            s.clock.clone(),
+            STAMPS.clone(),
+        )));
     }
     if let Some(reader) = s.trade_reader.clone() {
         api = api.with_trade_reader(reader);
@@ -988,7 +1035,12 @@ fn api_state(
     if let Some(pg) = &s.pg {
         let outbox = crate::bridge::outbox_from(pg, s.clock.clone(), wait)
             .map_err(|e| StartError::new(4, format!("wa_outbox: {e}")))?;
-        api = api.with_wa_outbox(Arc::new(outbox));
+        api = api.with_wa_outbox(Arc::new(StampOutboxSource::new(
+            Arc::new(outbox),
+            s.clock.clone(),
+            STAMPS.clone(),
+            s.ports.metrics.clone(),
+        )));
     }
     let stack = wa_outbox.is_some();
     if let Some(outbox) = wa_outbox
@@ -1007,6 +1059,314 @@ fn api_state(
         );
     }
     Ok(api)
+}
+
+/// Writes `row` through `metrics` in a detached task, so the caller never waits on it (CR-179). No
+/// slot: nothing, and no log line. An `Err`: one stderr line with the path and the error code only.
+pub fn write_latency(metrics: Option<Arc<dyn Metrics>>, row: LatencyRow) {
+    let Some(metrics) = metrics else {
+        return;
+    };
+    tokio::spawn(async move {
+        let path = row.path.clone();
+        if let Err(e) = metrics.latency(row).await {
+            eprintln!(
+                "toolaah-core-bin: metrics: {path} row not written: {}",
+                e.code.as_str()
+            );
+        }
+    });
+}
+
+/// `m` as µs; `None` when absent or past the i64 range.
+fn micros(m: Option<Mono>) -> Option<i64> {
+    m.and_then(mono_micros)
+}
+
+/// Sets to `None` each point lower than the last point kept before it (the order rule).
+pub fn non_decreasing(points: &mut [Option<i64>]) {
+    let mut last: Option<i64> = None;
+    for p in points.iter_mut() {
+        if let Some(v) = *p {
+            if last.is_some_and(|l| v < l) {
+                *p = None;
+            } else {
+                last = Some(v);
+            }
+        }
+    }
+}
+
+/// The WA row for `reply` to `msg`, acked with bridge stamps `t0`, `t1`, `t7`.
+fn wa_row(reply: ReplyStamps, msg: MsgStamps, [t0, t1, t7]: [UtcTime; 3]) -> LatencyRow {
+    let mut core = [
+        micros(msg.t2),
+        micros(msg.t3),
+        micros(msg.t4.or(msg.t3)),
+        mono_micros(reply.t5),
+        micros(reply.t6),
+    ];
+    non_decreasing(&mut core);
+    let mut row = LatencyRow::default();
+    row.path = if msg.file {
+        "file"
+    } else if msg.t4.is_some() {
+        "cloud"
+    } else {
+        "code"
+    }
+    .to_owned();
+    row.t0 = utc_micros(t0);
+    row.t1 = utc_micros(t1);
+    [row.t2, row.t3, row.t4, row.t5, row.t6] = core;
+    row.t7 = utc_micros(t7);
+    row.outcome = "ok".to_owned();
+    row
+}
+
+/// The `WaFlow` decorator that stamps t2 and t3 (module doc, CR-179).
+pub struct StampWaFlow {
+    inner: Arc<dyn WaFlow>,
+    clock: Arc<dyn Clock>,
+    book: Arc<StampBook>,
+}
+
+impl StampWaFlow {
+    /// Wraps `inner`, stamping on `clock` into `book`.
+    pub fn new(inner: Arc<dyn WaFlow>, clock: Arc<dyn Clock>, book: Arc<StampBook>) -> StampWaFlow {
+        StampWaFlow { inner, clock, book }
+    }
+}
+
+impl WaFlow for StampWaFlow {
+    // Hand-written `async_trait` shape: `async-trait` is only a dev-dependency here.
+    fn inbound<'life0, 'async_trait>(
+        &'life0 self,
+        msg: WaInbound,
+        elapsed_ms: u32,
+        budget_ms: u32,
+    ) -> BoxFut<'async_trait, InboundAck>
+    where
+        'life0: 'async_trait,
+        Self: 'async_trait,
+    {
+        Box::pin(async move {
+            let t2 = self.clock.monotonic();
+            let (msg_id, file) = (msg.msg_id.clone(), msg.media_ref.is_some());
+            let res = self.inner.inbound(msg, elapsed_ms, budget_ms).await;
+            if let Ok(InboundAck::Accepted { .. }) = &res {
+                self.book
+                    .wa_parsed(&msg_id, t2, self.clock.monotonic(), file);
+            }
+            res
+        })
+    }
+}
+
+/// The `WaOutboxSource` decorator that stamps t6 and writes the WA row at the ack (module doc,
+/// CR-179).
+pub struct StampOutboxSource {
+    inner: Arc<dyn WaOutboxSource>,
+    clock: Arc<dyn Clock>,
+    book: Arc<StampBook>,
+    metrics: Option<Arc<dyn Metrics>>,
+}
+
+impl StampOutboxSource {
+    /// Wraps `inner`, stamping on `clock` into `book` and writing rows through `metrics`.
+    pub fn new(
+        inner: Arc<dyn WaOutboxSource>,
+        clock: Arc<dyn Clock>,
+        book: Arc<StampBook>,
+        metrics: Option<Arc<dyn Metrics>>,
+    ) -> StampOutboxSource {
+        StampOutboxSource {
+            inner,
+            clock,
+            book,
+            metrics,
+        }
+    }
+}
+
+impl WaOutboxSource for StampOutboxSource {
+    fn outbox(&self, cursor: Option<String>, wait_ms: u32) -> BoxFut<'_, WaOutboxPage> {
+        Box::pin(async move {
+            let page = self.inner.outbox(cursor, wait_ms).await?;
+            let t6 = self.clock.monotonic();
+            for item in &page.items {
+                self.book.handed_out(item.id, t6);
+            }
+            Ok(page)
+        })
+    }
+
+    fn ack(&self, id: OutboxId, ack: WaAck) -> BoxFut<'_, ()> {
+        Box::pin(async move {
+            let bridge = [ack.t0, ack.t1, ack.t7];
+            self.inner.ack(id, ack).await?;
+            if let Some((reply, msg)) = self.book.take_reply(id, self.clock.monotonic()) {
+                write_latency(self.metrics.clone(), wa_row(reply, msg, bridge));
+            }
+            Ok(())
+        })
+    }
+}
+
+/// The `TradeService` decorator that writes the `ui_save` row for `create` and `edit` (module
+/// doc, CR-179).
+pub struct StampTrades {
+    inner: Arc<dyn TradeService>,
+    clock: Arc<dyn Clock>,
+    book: Arc<StampBook>,
+    metrics: Option<Arc<dyn Metrics>>,
+}
+
+impl StampTrades {
+    /// Wraps `inner`, stamping on `clock` into `book` and writing rows through `metrics`.
+    pub fn new(
+        inner: Arc<dyn TradeService>,
+        clock: Arc<dyn Clock>,
+        book: Arc<StampBook>,
+        metrics: Option<Arc<dyn Metrics>>,
+    ) -> StampTrades {
+        StampTrades {
+            inner,
+            clock,
+            book,
+            metrics,
+        }
+    }
+
+    /// Stamps t5 for a save that started at `t2`, records its commit and writes its row.
+    fn saved(&self, t2: Mono, res: &Result<Trade, Error>) {
+        let t5 = self.clock.monotonic();
+        if let Ok(trade) = res {
+            self.book.saved(trade.id, trade.version, t5);
+        }
+        let mut row = LatencyRow::default();
+        row.path = "ui_save".to_owned();
+        row.t2 = mono_micros(t2);
+        row.t5 = mono_micros(t5);
+        row.t6 = row.t5;
+        row.t_commit = row.t5;
+        row.outcome = if res.is_ok() { "ok" } else { "error" }.to_owned();
+        write_latency(self.metrics.clone(), row);
+    }
+}
+
+// Hand-written `async_trait` shapes: `async-trait` is only a dev-dependency here.
+impl TradeService for StampTrades {
+    fn create<'life0, 'life1, 'async_trait>(
+        &'life0 self,
+        ctx: &'life1 WriteCtx,
+        body: TradeCreate,
+    ) -> BoxFut<'async_trait, Trade>
+    where
+        'life0: 'async_trait,
+        'life1: 'async_trait,
+        Self: 'async_trait,
+    {
+        Box::pin(async move {
+            let t2 = self.clock.monotonic();
+            let res = self.inner.create(ctx, body).await;
+            self.saved(t2, &res);
+            res
+        })
+    }
+
+    fn edit<'life0, 'life1, 'async_trait>(
+        &'life0 self,
+        ctx: &'life1 WriteCtx,
+        id: TradeId,
+        expected: Version,
+        patch: TradePatch,
+    ) -> BoxFut<'async_trait, Trade>
+    where
+        'life0: 'async_trait,
+        'life1: 'async_trait,
+        Self: 'async_trait,
+    {
+        Box::pin(async move {
+            let t2 = self.clock.monotonic();
+            let res = self.inner.edit(ctx, id, expected, patch).await;
+            self.saved(t2, &res);
+            res
+        })
+    }
+
+    fn fix<'life0, 'life1, 'async_trait>(
+        &'life0 self,
+        ctx: &'life1 WriteCtx,
+        id: TradeId,
+        expected: Version,
+        mcx_paise: Money,
+    ) -> BoxFut<'async_trait, Trade>
+    where
+        'life0: 'async_trait,
+        'life1: 'async_trait,
+        Self: 'async_trait,
+    {
+        self.inner.fix(ctx, id, expected, mcx_paise)
+    }
+
+    fn cancel<'life0, 'life1, 'async_trait>(
+        &'life0 self,
+        ctx: &'life1 WriteCtx,
+        id: TradeId,
+        expected: Version,
+    ) -> BoxFut<'async_trait, Trade>
+    where
+        'life0: 'async_trait,
+        'life1: 'async_trait,
+        Self: 'async_trait,
+    {
+        self.inner.cancel(ctx, id, expected)
+    }
+
+    fn total<'life0, 'life1, 'async_trait>(
+        &'life0 self,
+        ctx: &'life1 WriteCtx,
+        id: TradeId,
+        expected: Version,
+        peti: u32,
+    ) -> BoxFut<'async_trait, Trade>
+    where
+        'life0: 'async_trait,
+        'life1: 'async_trait,
+        Self: 'async_trait,
+    {
+        self.inner.total(ctx, id, expected, peti)
+    }
+
+    fn more<'life0, 'life1, 'async_trait>(
+        &'life0 self,
+        ctx: &'life1 WriteCtx,
+        id: TradeId,
+        peti: u32,
+    ) -> BoxFut<'async_trait, Trade>
+    where
+        'life0: 'async_trait,
+        'life1: 'async_trait,
+        Self: 'async_trait,
+    {
+        self.inner.more(ctx, id, peti)
+    }
+
+    fn side_fix<'life0, 'life1, 'async_trait>(
+        &'life0 self,
+        ctx: &'life1 WriteCtx,
+        id: TradeId,
+        expected: Version,
+        side: Side,
+    ) -> BoxFut<'async_trait, Trade>
+    where
+        'life0: 'async_trait,
+        'life1: 'async_trait,
+        Self: 'async_trait,
+    {
+        self.inner.side_fix(ctx, id, expected, side)
+    }
 }
 
 /// The edge `SourceAuth` over the api's `BridgeAuth`: the same bridge token as `/wa/*`.
