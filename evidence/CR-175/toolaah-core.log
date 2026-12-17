@@ -1,0 +1,79 @@
+toolaah-core-1  | toolaah-core-bin: DoService unset: no valid default_issuer setting
+toolaah-core-1  | toolaah-core-bin: Asks unset: no valid default_issuer setting
+toolaah-core-1  | toolaah-core-bin: WARN port Ledger not wired in the test stack; placeholder answers 503
+toolaah-core-1  | toolaah-core-bin: WARN port DoService not wired in the test stack; placeholder answers 503
+toolaah-core-1  | toolaah-core-bin: WARN port VaultDelivery not wired in the test stack; placeholder answers 503
+toolaah-core-1  | toolaah-core-bin: WARN port Recon not wired in the test stack; placeholder answers 503
+toolaah-core-1  | toolaah-core-bin: WARN port Asks not wired in the test stack; placeholder answers 503
+toolaah-core-1  | toolaah-core-bin: WARN port Sheet not wired in the test stack; placeholder answers 503
+toolaah-core-1  | toolaah-core-bin: scheduler: digest: no source yet
+toolaah-core-1  | toolaah-core-bin: ingest: M28 serve_stdio() framing is not on this base; no warm child (A29)
+toolaah-core-1  | toolaah-core-bin: DoService unset: no valid default_issuer setting
+toolaah-core-1  | toolaah-core-bin: Asks unset: no valid default_issuer setting
+toolaah-core-1  | toolaah-core-bin: WARN port Ledger not wired in the test stack; placeholder answers 503
+toolaah-core-1  | toolaah-core-bin: WARN port DoService not wired in the test stack; placeholder answers 503
+toolaah-core-1  | toolaah-core-bin: WARN port VaultDelivery not wired in the test stack; placeholder answers 503
+toolaah-core-1  | toolaah-core-bin: WARN port Recon not wired in the test stack; placeholder answers 503
+toolaah-core-1  | toolaah-core-bin: WARN port Asks not wired in the test stack; placeholder answers 503
+toolaah-core-1  | toolaah-core-bin: WARN port Sheet not wired in the test stack; placeholder answers 503
+toolaah-core-1  | toolaah-core-bin: scheduler: digest: no source yet
+toolaah-core-1  | toolaah-core-bin: ingest: M28 serve_stdio() framing is not on this base; no warm child (A29)
+toolaah-core-1  | toolaah-core-bin: WARN port Ledger not wired in the test stack; placeholder answers 503
+toolaah-core-1  | toolaah-core-bin: WARN port VaultDelivery not wired in the test stack; placeholder answers 503
+toolaah-core-1  | toolaah-core-bin: WARN port Recon not wired in the test stack; placeholder answers 503
+toolaah-core-1  | toolaah-core-bin: WARN port Sheet not wired in the test stack; placeholder answers 503
+toolaah-core-1  | toolaah-core-bin: scheduler: digest: no source yet
+toolaah-core-1  | toolaah-core-bin: ingest: M28 serve_stdio() framing is not on this base; no warm child (A29)
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL662D023DED361256BCEN2 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL662D023DED361256BCEN6 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL662D023DED361256BCEN7 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL662D023DED361256BCEN8 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL662D023DED361256BCEN10 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL662D023DED361256BCEN23 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL662D023DED361256BCEN24 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL662D025F07E79256BCEN2 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL662D025F07E79256BCEN6 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL662D025F07E79256BCEN7 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL662D025F07E79256BCEN8 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL662D025F07E79256BCEN10 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL662D025F07E79256BCEN23 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL662D025F07E79256BCEN24 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL662D0280B0831256BCEN2 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL662D0280B0831256BCEN6 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL662D0280B0831256BCEN7 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL662D0280B0831256BCEN8 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL662D0280B0831256BCEN10 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL662D0280B0831256BCEN23 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL662D0280B0831256BCEN24 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL662D02A0DDA31256BCEN2 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL662D02A0DDA31256BCEN6 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL662D02A0DDA31256BCEN7 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL662D02A0DDA31256BCEN8 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL662D02A0DDA31256BCEN10 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL662D02A0DDA31256BCEN23 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL662D02A0DDA31256BCEN24 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL662D02A0DDA31256BCEN30 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL662D02A0DDA31256BCEN34 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL662D02A0DDA31256BCEN35 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL662D02A0DDA31256BCEN36 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL662D02A0DDA31256BCEN38 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL662D02A0DDA31256BCEN51 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL662D02A0DDA31256BCEN52 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL662D02E3121FD256BCEN2 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL662D02E3121FD256BCEN6 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL662D02E3121FD256BCEN7 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL662D02E3121FD256BCEN8 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL662D02E3121FD256BCEN10 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL662D02E3121FD256BCEN23 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL662D02E3121FD256BCEN24 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL662D0303BB029256BCEN1 attempt_id=1: err AI_EXHAUSTED
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL662D0304B4E6F256BCEN2 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL662D0304B4E6F256BCEN6 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL662D0304B4E6F256BCEN7 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL662D0304B4E6F256BCEN8 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL662D0304B4E6F256BCEN10 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL662D0304B4E6F256BCEN23 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL662D0304B4E6F256BCEN24 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL662D0325061DA256BCEN2 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL662D0325061DA256BCEN3 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL662D0325061DA256BCEN4 attempt_id=1: ok provider=mock attempts=[mock:Ok]

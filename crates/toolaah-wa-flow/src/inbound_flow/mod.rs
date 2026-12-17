@@ -11,7 +11,7 @@
 //!   `cancel`. Empty text, any other kind (`qty_cut` included), answers and every `ParseErr` give
 //!   no eyes.
 //! - Thumbs-up (FR-110): the 👍 only travels inside `ApplyDeal::apply`, which commits it with the
-//!   trade write and claim DONE. This module never enqueues a reaction itself.
+//!   trade write and claim DONE. The only reaction this module enqueues itself is the AI path's 👀.
 //! - A non-deal closes the claim with 200 and no reply. A failed apply sends the code's group note
 //!   as a reply and closes the claim with the code's HTTP status (`report`); `CLAIM_LEASE_LOST` is
 //!   dropped.
@@ -33,8 +33,24 @@
 //!   a new ask (`ask_id` set) closes with 200.
 //! - On both paths a lookup or M38 `Err` is `report(code)`, and `CLAIM_LEASE_LOST` is dropped.
 //!
-//! Not implemented yet: the AI fallback, M20 asks and the 45 s holding reply. An unreadable
-//! message is treated as chat.
+//! CR-175: [`InboundFlow::with_ai`] adds the AI fallback over the `AiAdapter` port (M29) and a
+//! [`WaIntentCodec`]; without it an unreadable message stays chat.
+//!
+//! - Eligible: non-empty text, no `media_ref`, not edited, `WaParse::parse` gave
+//!   `ParseErr::Unknown`, and the message is not on the answer path (with `with_qty_cut`, any reply
+//!   with text stays an answer). Parsed kinds, `Ambiguous` and `WrongGroup` never reach the AI.
+//! - The 202 has no eyes. In the claim task the codec builds the request (`Ok(None)` or `Err` is
+//!   chat, close 200) with the claim key, the `attempt_id`, the cloud window up to t0 + 5.85 s and
+//!   the local step `min(12 s, task_deadline - now - 2.15 s)`; then exactly one `extract`, with no
+//!   DB txn held. The task deadline cancels it with no write, as on every path.
+//! - A deal answer (`trade`, `fix`, `cancel`) first commits a 👀 `WaReact` in its own short txn (a
+//!   failure is ignored), then goes through `ApplyDeal::apply` as a code-path deal. Any other answer
+//!   is chat.
+//! - An `extract` `Err` is `report(code)` (`CLAIM_LEASE_LOST` dropped); an `exhausted` status is
+//!   `report(AI_EXHAUSTED)`; an answer with no `json` is `report(VALIDATION)`; a codec `intent` `Err`
+//!   is `report(code)`. None of them writes a trade.
+//!
+//! Not implemented yet: M20 asks and the 45 s holding reply.
 // `Error` is >= 256 bytes by contract (04-lld/00-error-codes §1).
 #![allow(clippy::result_large_err)]
 
@@ -45,9 +61,9 @@ use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::Duration;
 
 use toolaah_ports::{
-    AskOpen, AskRef, Asks, Claim, Clock, Db, Error, ErrorCode, Idem, InboundAck, Intent, Mono,
-    Notify, Outbox, OutboxKind, ParseCtx, SettleService, Source, StoredResult, WaFlow, WaInbound,
-    WaParse, WriteCtx,
+    AiAdapter, AskOpen, AskRef, Asks, Claim, Clock, Db, Error, ErrorCode, ExtractRequest,
+    ExtractStatus, Idem, InboundAck, Intent, Mono, Notify, Outbox, OutboxKind, ParseCtx, ParseErr,
+    SettleService, Source, StoredResult, WaFlow, WaInbound, WaParse, WriteCtx,
 };
 use toolaah_types::{AskId, Qty, TradeId, Version};
 
@@ -63,6 +79,12 @@ const DEAL_KINDS: [&str; 3] = ["trade", "fix", "cancel"];
 const QTY_CUT_KIND: &str = "qty_cut";
 /// Grams per kg.
 const G_PER_KG: i64 = 1_000;
+/// The cloud window ends at t0 + 5.85 s (03-hld-wa-path §1 #3).
+const CLOUD_WINDOW_END: Duration = Duration::from_millis(5_850);
+/// The local step's cap (03-hld-wa-path §1).
+const LOCAL_CAP: Duration = Duration::from_millis(12_000);
+/// Kept back from the task deadline for the local step (03-hld-wa-path §1).
+const LOCAL_RESERVE: Duration = Duration::from_millis(2_150);
 
 /// Future returned by `ApplyDeal::apply`.
 pub type ApplyFuture<'a> = Pin<Box<dyn Future<Output = Result<(), Error>> + Send + 'a>>;
@@ -90,6 +112,16 @@ impl Reaction {
             chat_jid: chat_jid.to_owned(),
             msg_id: msg_id.to_owned(),
             emoji: "👍",
+        }
+    }
+
+    /// The 👀 the AI path queues once its answer is a deal (FR-61).
+    fn eyes(chat_jid: &str, msg_id: &str) -> Reaction {
+        Reaction {
+            kind: OutboxKind::WaReact,
+            chat_jid: chat_jid.to_owned(),
+            msg_id: msg_id.to_owned(),
+            emoji: "👀",
         }
     }
 
@@ -141,6 +173,31 @@ pub trait QtyCutLookup: Send + Sync {
     ) -> LookupFuture<'a, Option<AskId>>;
 }
 
+/// Seam for the `wa_intent` JSON (CR-175): builds the extract request and maps the answer, so
+/// this crate needs no JSON dependency. core-bin reads Settings; tests use a fake.
+pub trait WaIntentCodec: Send + Sync {
+    /// The request for `text` from `chat_jid`; `Ok(None)` means the message is not eligible and
+    /// no call is made.
+    fn request(
+        &self,
+        chat_jid: &str,
+        text: &str,
+        claim_key: &str,
+        attempt_id: i32,
+        cloud_window_ms: u32,
+        local_deadline_ms: u32,
+    ) -> Result<Option<ExtractRequest>, Error>;
+    /// The intent in the answer's `json`; `Ok(None)` is a non-deal answer, `Err` an invalid one.
+    fn intent(&self, json: &str) -> Result<Option<Intent>, Error>;
+}
+
+/// The AI seams `with_ai` sets.
+#[derive(Clone)]
+struct AiPorts {
+    adapter: Arc<dyn AiAdapter>,
+    codec: Arc<dyn WaIntentCodec>,
+}
+
 /// The cut and answer seams `with_qty_cut` sets.
 #[derive(Clone)]
 struct CutPorts {
@@ -158,6 +215,7 @@ struct Ports {
     clock: Arc<dyn Clock>,
     apply: Arc<dyn ApplyDeal>,
     cut: Option<CutPorts>,
+    ai: Option<AiPorts>,
 }
 
 /// The M20 side of the router: only `settle_prem` answers are routed, so every call is 3004.
@@ -218,6 +276,7 @@ struct Task {
     chat_jid: String,
     sender: String,
     attempt_id: i32,
+    t0: Mono,
     deadline: Mono,
     work: Work,
 }
@@ -230,6 +289,8 @@ enum Work {
     Cut(Intent, String),
     /// A reply: its text and the replied-to message id.
     Answer(String, String),
+    /// Unreadable text for the AI and the replied-to message id, if any (CR-175).
+    Ai(String, Option<String>),
 }
 
 /// M24 `WaFlow` implementation (03-hld-modules §2 M24).
@@ -259,6 +320,7 @@ impl InboundFlow {
                 clock,
                 apply,
                 cut: None,
+                ai: None,
             }),
             running: Arc::new(Mutex::new(HashSet::new())),
         }
@@ -272,6 +334,14 @@ impl InboundFlow {
     ) -> InboundFlow {
         let mut ports = Ports::clone(&self.ports);
         ports.cut = Some(CutPorts { lookup, settle });
+        self.ports = Arc::new(ports);
+        self
+    }
+
+    /// Turns on the AI fallback over `ai` and `codec` (module doc).
+    pub fn with_ai(mut self, ai: Arc<dyn AiAdapter>, codec: Arc<dyn WaIntentCodec>) -> InboundFlow {
+        let mut ports = Ports::clone(&self.ports);
+        ports.ai = Some(AiPorts { adapter: ai, codec });
         self.ports = Arc::new(ports);
         self
     }
@@ -325,6 +395,7 @@ impl InboundFlow {
             chat_jid: msg.chat_jid,
             sender: msg.sender,
             attempt_id,
+            t0,
             deadline,
             work,
         };
@@ -342,7 +413,8 @@ impl InboundFlow {
     }
 
     /// A deal when the code parser reads a deal kind (FR-61); with `with_qty_cut`, a cut for kind
-    /// `qty_cut` and an answer for any other reply with text; else chat.
+    /// `qty_cut` and an answer for any other reply with text; with `with_ai`, the AI for eligible
+    /// `ParseErr::Unknown` text; else chat.
     fn classify(&self, msg: &WaInbound) -> Work {
         let Some(text) = msg.text.as_deref().filter(|t| !t.is_empty()) else {
             return Work::Chat;
@@ -352,18 +424,25 @@ impl InboundFlow {
         ctx.sender.clone_from(&msg.sender);
         ctx.reply_to_msg_id.clone_from(&msg.reply_to_msg_id);
         ctx.edited = msg.edited;
-        let intent = self.ports.parse.parse(text, &ctx).ok();
+        let parsed = self.ports.parse.parse(text, &ctx);
+        let unknown = parsed == Err(ParseErr::Unknown);
+        let intent = parsed.ok();
         let kind = intent.as_ref().and_then(|i| i.kind.clone());
-        match (intent, kind.as_deref()) {
-            (Some(intent), Some(k)) if DEAL_KINDS.contains(&k) => return Work::Deal(intent),
-            _ if self.ports.cut.is_none() => return Work::Chat,
-            (Some(intent), Some(QTY_CUT_KIND)) => return Work::Cut(intent, text.to_owned()),
+        match (intent, kind.as_deref(), &self.ports.cut) {
+            (Some(intent), Some(k), _) if DEAL_KINDS.contains(&k) => return Work::Deal(intent),
+            (Some(intent), Some(QTY_CUT_KIND), Some(_)) => {
+                return Work::Cut(intent, text.to_owned());
+            }
+            (_, _, Some(_)) if msg.reply_to_msg_id.is_some() => {
+                let reply_to = msg.reply_to_msg_id.clone().unwrap_or_default();
+                return Work::Answer(text.to_owned(), reply_to);
+            }
             _ => {}
         }
-        match &msg.reply_to_msg_id {
-            Some(reply_to) => Work::Answer(text.to_owned(), reply_to.clone()),
-            None => Work::Chat,
+        if unknown && self.ports.ai.is_some() && msg.media_ref.is_none() && !msg.edited {
+            return Work::Ai(text.to_owned(), msg.reply_to_msg_id.clone());
         }
+        Work::Chat
     }
 }
 
@@ -392,11 +471,24 @@ async fn run(ports: &Ports, task: &Task) {
         (Work::Answer(text, reply_to), Some(cut)) => {
             return run_answer(ports, cut, task, text, reply_to).await;
         }
+        (Work::Ai(text, reply_to), _) => match &ports.ai {
+            Some(ai) => return run_ai(ports, ai, task, text, reply_to.as_deref()).await,
+            None => {
+                let _ = close(ports, task, 200, None).await;
+                return;
+            }
+        },
         _ => {
             let _ = close(ports, task, 200, None).await;
             return;
         }
     };
+    apply_deal(ports, task, intent).await;
+}
+
+/// A deal through `ApplyDeal::apply` with the 👍; `Ok` and a lost lease need nothing more, any
+/// other `Err` is `report(code)`.
+async fn apply_deal(ports: &Ports, task: &Task, intent: Intent) {
     let mut ctx = WriteCtx::new(Source::Wa, task.sender.as_str());
     ctx.msg_id = Some(task.msg_id.clone());
     let react = Reaction::thumbs_up(&task.chat_jid, &task.msg_id);
@@ -411,6 +503,85 @@ async fn run(ports: &Ports, task: &Task) {
             let _ = report(ports, task, e.code).await;
         }
     }
+}
+
+/// The AI path (module doc): one `extract` with no txn held, then the deal (after a 👀) or chat.
+async fn run_ai(ports: &Ports, ai: &AiPorts, task: &Task, text: &str, reply_to: Option<&str>) {
+    let now = ports.clock.monotonic().as_duration();
+    let elapsed = now.saturating_sub(task.t0.as_duration());
+    let cloud = CLOUD_WINDOW_END.saturating_sub(elapsed);
+    let local = task
+        .deadline
+        .as_duration()
+        .saturating_sub(now)
+        .saturating_sub(LOCAL_RESERVE)
+        .min(LOCAL_CAP);
+    let request = ai.codec.request(
+        &task.chat_jid,
+        text,
+        &task.msg_id,
+        task.attempt_id,
+        whole_ms(cloud),
+        whole_ms(local),
+    );
+    let Ok(Some(request)) = request else {
+        let _ = close(ports, task, 200, None).await;
+        return;
+    };
+    let answer = match ai.adapter.extract(request).await {
+        Ok(answer) => answer,
+        Err(e) if e.code == ErrorCode::ClaimLeaseLost => return,
+        Err(e) => {
+            let _ = report(ports, task, e.code).await;
+            return;
+        }
+    };
+    if answer.status != ExtractStatus::Ok {
+        let _ = report(ports, task, ErrorCode::AiExhausted).await;
+        return;
+    }
+    let Some(json) = answer.json else {
+        let _ = report(ports, task, ErrorCode::Validation).await;
+        return;
+    };
+    let mut intent = match ai.codec.intent(&json) {
+        Ok(Some(intent)) if is_deal(&intent) => intent,
+        Ok(_) => {
+            let _ = close(ports, task, 200, None).await;
+            return;
+        }
+        Err(e) => {
+            let _ = report(ports, task, e.code).await;
+            return;
+        }
+    };
+    intent.reply_to_msg_id = reply_to.map(str::to_owned);
+    // The 👀 is best effort: a failed txn rolls back and the deal still goes ahead.
+    let _ = react(ports, &Reaction::eyes(&task.chat_jid, &task.msg_id)).await;
+    apply_deal(ports, task, intent).await;
+}
+
+/// True for a deal kind (FR-61).
+fn is_deal(intent: &Intent) -> bool {
+    intent
+        .kind
+        .as_deref()
+        .is_some_and(|k| DEAL_KINDS.contains(&k))
+}
+
+/// `d` in whole ms, saturating at `u32::MAX`.
+fn whole_ms(d: Duration) -> u32 {
+    u32::try_from(d.as_millis()).unwrap_or(u32::MAX)
+}
+
+/// One txn: enqueue `reaction`, then COMMIT.
+async fn react(ports: &Ports, reaction: &Reaction) -> Result<(), Error> {
+    let mut tx = ports.db.tx().await?;
+    ports
+        .outbox
+        .enqueue(&mut tx, reaction.kind, reaction.payload())
+        .await?;
+    tx.commit().await
 }
 
 /// The cut path (module doc): resolve the one ref, convert the qty, open the ask through M38.

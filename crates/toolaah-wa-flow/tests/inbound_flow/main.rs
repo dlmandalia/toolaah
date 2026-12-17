@@ -1,7 +1,10 @@
 //! U1.57 tests: `InboundFlow` (M24) over `toolaah-ports` mocks, a fake `ApplyDeal` and a fake clock.
 //! CR-165 adds the qty-cut and answer routes over a fake `QtyCutLookup` and `MockSettleService`.
+//! CR-175 adds the AI fallback over `MockAiAdapter` and a fake `WaIntentCodec` (`ai.rs`).
 // `Error` is >= 256 bytes by contract (04-lld/00-error-codes §1); the mock closures return it.
 #![allow(clippy::result_large_err)]
+
+mod ai;
 
 use std::future::Future;
 use std::pin::Pin;
@@ -107,6 +110,10 @@ struct ApplyCall {
     key: String,
     attempt_id: i32,
     react: Reaction,
+    /// The intent's `reply_to_msg_id` (CR-175).
+    reply_to: Option<String>,
+    /// How many enqueues the flow had made when apply was called (CR-175).
+    enqueued_before: usize,
 }
 
 /// What the fake apply does once called.
@@ -138,6 +145,12 @@ struct Rec {
     cuts: Vec<(WriteCtx, TradeId, Option<Version>, QtyCut)>,
     /// `SettleService::confirm` calls.
     confirms: Vec<(WriteCtx, AskId, String)>,
+    /// `WaIntentCodec::request` arguments (CR-175).
+    requests: Vec<ai::RequestArgs>,
+    /// `AiAdapter::extract` requests (CR-175).
+    extracts: Vec<toolaah_ports::ExtractRequest>,
+    /// `WaIntentCodec::intent` arguments (CR-175).
+    answers: Vec<String>,
 }
 
 struct FakeApply {
@@ -155,13 +168,18 @@ impl ApplyDeal for FakeApply {
         attempt_id: i32,
         react: Reaction,
     ) -> ApplyFuture<'a> {
-        lock(&self.rec).applies.push(ApplyCall {
+        let mut rec = lock(&self.rec);
+        let enqueued_before = rec.enqueues.len();
+        rec.applies.push(ApplyCall {
             kind: intent.kind,
             ctx,
             key: key.to_owned(),
             attempt_id,
             react,
+            reply_to: intent.reply_to_msg_id,
+            enqueued_before,
         });
+        drop(rec);
         let mode = self.mode;
         let gate = Arc::clone(&self.gate);
         Box::pin(async move {
@@ -221,6 +239,16 @@ fn harness(setup: Setup) -> Harness {
 /// `harness`, with `intent` as every parse answer when set, and `with_qty_cut` on the fake lookup
 /// and a mock M38 answering as `cut` says when set.
 fn build(setup: Setup, intent: Option<Intent>, cut: Option<CutSetup>) -> Harness {
+    build_with(setup, intent, cut, None)
+}
+
+/// `build`, plus `with_ai` on the adapter and codec `ai` makes over the record when set (CR-175).
+fn build_with(
+    setup: Setup,
+    intent: Option<Intent>,
+    cut: Option<CutSetup>,
+    ai: Option<ai::AiSetup>,
+) -> Harness {
     let rec = Arc::new(Mutex::new(Rec::default()));
     let clock = TestClock::at(Duration::from_secs(10));
     let gate = Arc::new(tokio::sync::Notify::new());
@@ -304,6 +332,13 @@ fn build(setup: Setup, intent: Option<Intent>, cut: Option<CutSetup>) -> Harness
             }),
             Arc::new(mock_m38(&rec, cut.open, cut.confirm)),
         ),
+        None => flow,
+    };
+    let flow = match ai {
+        Some(ai) => {
+            let (adapter, codec) = ai.ports(&rec);
+            flow.with_ai(adapter, codec)
+        }
         None => flow,
     };
     Harness {
