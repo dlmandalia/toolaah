@@ -11,6 +11,9 @@
 //! - Re-allot: per sample, one more throwaway trade is created and saved
 //!   the same way (untimed, its own keys), then the port is asked for the
 //!   six G7 points of that save's re-allot, which are passed on as they come.
+//!   The throwaway trade is one silver peti ([`SILVER_PETI_QTY_E4`], 30 kg),
+//!   so a re-allot needs free silver bars on the stack: `tests/site/seed.sql`
+//!   seeds none, and `evidence/CR-184/run.sh` seeds them (CR-184 / D-664).
 //!
 //! Save and dashboard are client-side times, request sent to full response
 //! read (connect included, loopback), in µs: the stack records no M35 save
@@ -66,6 +69,11 @@ pub const DASHBOARD_TIMEOUT: Duration = Duration::from_secs(10);
 pub const SETUP_TIMEOUT: Duration = Duration::from_secs(10);
 /// `commodity.id` of silver (first row of `contracts/sql/0001_unit_commodity.sql`).
 pub const SILVER_ID: i64 = 1;
+/// One silver peti as a wire qty: 30 kg at 1e-4 kg, silver `package_qty`
+/// in `contracts/sql/0001_unit_commodity.sql`. `Qty.value` in
+/// `contracts/openapi/core-v1.yaml` is a string i64 at 1e-4 of the base
+/// unit, so `"30"` would be 0.003 kg (CR-184 / D-664).
+pub const SILVER_PETI_QTY_E4: &str = "300000";
 /// Wait for a sample's `metric_latency` re-allot row: above the 3 s hard
 /// cap plus the worker's 1 s recheck (`holding::RECHECK`), so a slow
 /// re-allot is measured and failed by the gate instead of being cut off.
@@ -454,7 +462,7 @@ pub fn create_trade_request(idem: &str, counterparty_id: i64, seq: usize) -> Req
         "trade_type": "NORMAL",
         "counterparty_id": counterparty_id,
         "commodity_id": SILVER_ID,
-        "qty": { "value": "300000", "unit_code": "kg" },
+        "qty": { "value": SILVER_PETI_QTY_E4, "unit_code": "kg" },
         "premium_paise": create_premium(seq).to_string(),
         "mcx_paise": "15016900",
         "promised_date": "2026-12-01",

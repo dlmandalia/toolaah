@@ -668,6 +668,49 @@ fn real_clock_reallot_attempts_equal_samples_plus_incomplete() {
     assert_eq!(d.port().reallot_calls.len(), n);
 }
 
+/// CR-184 (D-664): every re-allot throwaway trade is exactly one silver
+/// peti, `qty` `"300000"` kg at 1e-4 kg (`contracts/openapi/core-v1.yaml`
+/// `Qty.value`; silver `package_qty` 300000 in
+/// `contracts/sql/0001_unit_commodity.sql`), and the save flow's trades
+/// carry the same qty. The literal is written here, not taken from
+/// `real_clock::SILVER_PETI_QTY_E4`, so a change to the constant fails it.
+#[test]
+fn real_clock_reallot_trade_is_one_silver_peti() {
+    let c = clock();
+    let n = 3;
+    let mut d = driver(FakeCore::ok(c.clone()), c, n);
+    d.run().unwrap();
+    let core = d.port();
+    let trades = core.sent("POST", "/v1/trades");
+    let reallot: Vec<&Request> = trades
+        .iter()
+        .copied()
+        .filter(|r| {
+            r.header("Idempotency-Key")
+                .is_some_and(|k| k.contains("-reallot-trade-"))
+        })
+        .collect();
+    let save: Vec<&Request> = trades
+        .iter()
+        .copied()
+        .filter(|r| {
+            r.header("Idempotency-Key")
+                .is_some_and(|k| k.contains("-trade-") && !k.contains("-reallot-"))
+        })
+        .collect();
+    assert_eq!(reallot.len(), n, "one re-allot trade per attempt");
+    assert_eq!(save.len(), n, "one save trade per attempt");
+    for (what, reqs) in [("reallot-trade", &reallot), ("trade", &save)] {
+        for r in reqs.iter() {
+            let body: serde_json::Value =
+                serde_json::from_str(r.body.as_deref().unwrap()).unwrap();
+            assert_eq!(body["commodity_id"], 1, "{what}: {body}");
+            assert_eq!(body["qty"]["unit_code"], "kg", "{what}: {body}");
+            assert_eq!(body["qty"]["value"], "300000", "{what}: {body}");
+        }
+    }
+}
+
 /// A `metric_latency` re-allot row from points (µs) and an outcome.
 fn row(p: [Option<i64>; 6], outcome: &str) -> ReallotRow {
     ReallotRow {

@@ -1,0 +1,381 @@
+$ flock /home/dipen/.toolaah-factory/live-u322.lock bash evidence/CR-184/run.sh /home/dipen/toolaah-wt/424-cr-184-d-664
+run: U3.02c save, dashboard, re-allot, real clock, core on SystemClock, seeded silver stock, 200 attempts per flow (CR-184)
+re-allot trigger: driver-inserted `reallot` outbox row after the save; no product code enqueues it (CR-181 defect a)
+date: 2026-12-18T01:03:16Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+checkout: f185238b86b0125fe569a683f0891d102ce71ed6 (factory/424-cr-184-d-664), base origin/main e421f535
+docker: 29.1.3
+
+## secrets (names only)
+$ bash tests/stack-secrets.sh
+created tests/.secrets/pg_app_password
+created tests/.secrets/pg_mon_password
+created tests/.secrets/pg_repl_password
+created tests/.secrets/pg_super_password
+
+## build the test images from this checkout
+$ bash deploy/images/test/build.sh
+== build toolaah-core:test
+== build toolaah-wa-bridge:test
+== build toolaah-ai-adapter:test
+== build toolaah-gowa-stub:test
+build exit: 0
+
+## temporary compose.test.yml edit (reverted by the trap)
+$ sed: name: toolaah-test -> toolaah-cr184; drop the toolaah-postgres ports: and 127.0.0.1:55432 lines; toolaah-core environment: TOOLAAH_TEST_REAL_CLOCK=1
+diff --git a/compose.test.yml b/compose.test.yml
+index 2c895a9f..7335dfad 100644
+--- a/compose.test.yml
++++ b/compose.test.yml
+@@ -20,7 +20,7 @@
+ #   TOOLAAH_TEST_DB_STANDBY_NAME=vps
+ # Password is read from tests/.secrets/pg_app_password (not in the URL / this file).
+ 
+-name: toolaah-test
++name: toolaah-cr184
+ 
+ secrets:
+   pg_app_password:
+@@ -162,8 +162,6 @@ services:
+     image: postgres:16
+     profiles: ["db", "full"]
+     hostname: toolaah-postgres
+-    ports:
+-      - "127.0.0.1:55432:5432"
+     volumes:
+       - pgdata_t:/var/lib/postgresql/data
+     secrets:
+@@ -274,6 +272,8 @@ services:
+   # CR-183: TOOLAAH_TEST_REAL_CLOCK=1 is for scratch latency runs only (evidence/CR-183/run.sh), never committed; no environment: key here (ADR-014).
+   toolaah-core:
+     image: toolaah-core:test
++    environment:
++      - TOOLAAH_TEST_REAL_CLOCK=1
+     profiles: ["full"]
+     user: "0:0"
+     ports:
+$ docker compose -p toolaah-cr184 -f compose.test.yml --profile full config toolaah-core (environment only)
+    environment:
+      TOOLAAH_TEST_REAL_CLOCK: "1"
+
+## up --wait
+$ docker compose -p toolaah-cr184 -f compose.test.yml --profile full up -d --wait
+ Network toolaah-cr184_default  Creating
+ Network toolaah-cr184_default  Created
+ Volume toolaah-cr184_pgdata_t_standby  Creating
+ Volume toolaah-cr184_pgdata_t_standby  Created
+ Volume toolaah-cr184_pgdata_t  Creating
+ Volume toolaah-cr184_pgdata_t  Created
+ Volume toolaah-cr184_bridge_token_t  Creating
+ Volume toolaah-cr184_bridge_token_t  Created
+ Volume toolaah-cr184_waqueue_t  Creating
+ Volume toolaah-cr184_waqueue_t  Created
+ Container toolaah-cr184-toolaah-bridge-token-1  Creating
+ Container toolaah-cr184-toolaah-postgres-1  Creating
+ Container toolaah-cr184-toolaah-gowa-stub-1  Creating
+ Container toolaah-cr184-toolaah-ai-adapter-1  Creating
+time="2026-12-18T01:11:18Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+time="2026-12-18T01:11:18Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+time="2026-12-18T01:11:18Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+time="2026-12-18T01:11:18Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+ Container toolaah-cr184-toolaah-gowa-stub-1  Created
+ Container toolaah-cr184-toolaah-ai-adapter-1  Created
+ Container toolaah-cr184-toolaah-postgres-1  Created
+ Container toolaah-cr184-toolaah-postgres-standby-1  Creating
+ Container toolaah-cr184-toolaah-db-seed-1  Creating
+time="2026-12-18T01:11:18Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+time="2026-12-18T01:11:18Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+ Container toolaah-cr184-toolaah-bridge-token-1  Created
+ Container toolaah-cr184-toolaah-postgres-standby-1  Created
+ Container toolaah-cr184-toolaah-db-seed-1  Created
+ Container toolaah-cr184-toolaah-core-1  Creating
+time="2026-12-18T01:11:18Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+time="2026-12-18T01:11:18Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+ Container toolaah-cr184-toolaah-core-1  Created
+ Container toolaah-cr184-toolaah-wa-bridge-1  Creating
+ Container toolaah-cr184-toolaah-wa-bridge-1  Created
+ Container toolaah-cr184-toolaah-gowa-stub-1  Starting
+ Container toolaah-cr184-toolaah-ai-adapter-1  Starting
+ Container toolaah-cr184-toolaah-bridge-token-1  Starting
+ Container toolaah-cr184-toolaah-postgres-1  Starting
+ Container toolaah-cr184-toolaah-bridge-token-1  Started
+ Container toolaah-cr184-toolaah-ai-adapter-1  Started
+ Container toolaah-cr184-toolaah-gowa-stub-1  Started
+ Container toolaah-cr184-toolaah-postgres-1  Started
+ Container toolaah-cr184-toolaah-postgres-1  Waiting
+ Container toolaah-cr184-toolaah-postgres-1  Waiting
+ Container toolaah-cr184-toolaah-postgres-1  Healthy
+ Container toolaah-cr184-toolaah-postgres-1  Healthy
+ Container toolaah-cr184-toolaah-db-seed-1  Starting
+ Container toolaah-cr184-toolaah-postgres-standby-1  Starting
+ Container toolaah-cr184-toolaah-db-seed-1  Started
+ Container toolaah-cr184-toolaah-postgres-standby-1  Started
+ Container toolaah-cr184-toolaah-postgres-standby-1  Waiting
+ Container toolaah-cr184-toolaah-db-seed-1  Waiting
+ Container toolaah-cr184-toolaah-bridge-token-1  Waiting
+ Container toolaah-cr184-toolaah-postgres-1  Waiting
+ Container toolaah-cr184-toolaah-bridge-token-1  Exited
+ Container toolaah-cr184-toolaah-postgres-1  Healthy
+ Container toolaah-cr184-toolaah-db-seed-1  Exited
+ Container toolaah-cr184-toolaah-postgres-standby-1  Healthy
+ Container toolaah-cr184-toolaah-core-1  Starting
+ Container toolaah-cr184-toolaah-core-1  Started
+ Container toolaah-cr184-toolaah-bridge-token-1  Waiting
+ Container toolaah-cr184-toolaah-core-1  Waiting
+ Container toolaah-cr184-toolaah-bridge-token-1  Exited
+ Container toolaah-cr184-toolaah-core-1  Healthy
+ Container toolaah-cr184-toolaah-wa-bridge-1  Starting
+ Container toolaah-cr184-toolaah-wa-bridge-1  Started
+ Container toolaah-cr184-toolaah-bridge-token-1  Waiting
+ Container toolaah-cr184-toolaah-postgres-standby-1  Waiting
+ Container toolaah-cr184-toolaah-ai-adapter-1  Waiting
+ Container toolaah-cr184-toolaah-postgres-1  Waiting
+ Container toolaah-cr184-toolaah-core-1  Waiting
+ Container toolaah-cr184-toolaah-wa-bridge-1  Waiting
+ Container toolaah-cr184-toolaah-db-seed-1  Waiting
+ Container toolaah-cr184-toolaah-gowa-stub-1  Waiting
+ Container toolaah-cr184-toolaah-bridge-token-1  Exited
+ Container toolaah-cr184-toolaah-db-seed-1  Exited
+ Container toolaah-cr184-toolaah-core-1  Healthy
+ Container toolaah-cr184-toolaah-gowa-stub-1  Healthy
+ Container toolaah-cr184-toolaah-postgres-1  Healthy
+ Container toolaah-cr184-toolaah-ai-adapter-1  Healthy
+ Container toolaah-cr184-toolaah-postgres-standby-1  Healthy
+ Container toolaah-cr184-toolaah-wa-bridge-1  Healthy
+up --wait exit: 0
+SERVICE                    IMAGE                     STATUS
+toolaah-ai-adapter         toolaah-ai-adapter:test   Up 28 seconds (healthy)
+toolaah-bridge-token       postgres:16               Exited (0) 28 seconds ago
+toolaah-core               toolaah-core:test         Up 11 seconds (healthy)
+toolaah-db-seed            postgres:16               Exited (0) 14 seconds ago
+toolaah-gowa-stub          toolaah-gowa-stub:test    Up 28 seconds (healthy)
+toolaah-postgres           postgres:16               Up 28 seconds (healthy)
+toolaah-postgres-standby   postgres:16               Up 22 seconds (healthy)
+toolaah-wa-bridge          toolaah-wa-bridge:test    Up 6 seconds (healthy)
+$ ss -ltn | grep -c ':55432 ' (expect 0: 55432 is not published)
+0
+TOOLAAH_REPLAY_DB_ADDR=172.26.0.4:5432 (scratch toolaah-postgres container)
+
+## image digests of the running containers (docker image inspect)
+/toolaah-cr184-toolaah-ai-adapter-1 toolaah-ai-adapter:test sha256:fcee548c3244b084df9f26acc08c9031b7a05bf421f578eaee5a70784aa99966
+/toolaah-cr184-toolaah-core-1 toolaah-core:test sha256:fb39b738b31458d9bbf2159b901ea19c0acab76ba516e2945ed6a25314082d6f
+/toolaah-cr184-toolaah-gowa-stub-1 toolaah-gowa-stub:test sha256:75a1d273f8851829c447b4dabf855e03a92d52609cc31d74ae1ef6ec6e60ba6f
+/toolaah-cr184-toolaah-postgres-1 postgres:16 sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a
+/toolaah-cr184-toolaah-postgres-standby-1 postgres:16 sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a
+/toolaah-cr184-toolaah-wa-bridge-1 toolaah-wa-bridge:test sha256:fd1be98c856265b7bb97ac8b029a2e4b1fe758ceb850caadbd1976ceb4553491
+
+## legal entity for the run's counterparty (the stack seeds none)
+$ docker compose -p toolaah-cr184 -f compose.test.yml --profile full exec -T toolaah-postgres psql -X -At -U postgres -d toolaah_test -c "insert into legal_entity (name, gstin) select 'U302C LKS', '24AAAAA0000A1Z5' where not exists (select 1 from legal_entity where name = 'U302C LKS'); select id from legal_entity where name = 'U302C LKS';"
+legal_entity id: 1
+
+## silver stock seed (CR-184; scratch DB only, one transaction, no allocation rows)
+$ docker compose -p toolaah-cr184 -f compose.test.yml --profile full exec -T toolaah-postgres psql -X -At -v ON_ERROR_STOP=1 -U postgres -d toolaah_test -c "begin;
+with p as (
+  insert into party (code, display_name, legal_entity_id)
+  values ('U302C-SUPPLIER', 'U3.02c seed supplier', 1) returning id
+), pr as (
+  insert into party_role (party_id, role) select id, 'supplier' from p returning party_id
+), t as (
+  insert into trade (side, trade_type, pricing_type, counterparty_id, commodity_id, qty, qty_packages,
+                     premium_paise, mcx_paise, tax_profile, price_state, serial, ref, source, trade_day)
+  select 'buy', 'NORMAL', 'FIXED_MCX', p.id, 1, 66000000, 220, 50000, 15016900, '{}'::jsonb,
+         'OPEN_PRICED',
+         (select coalesce(max(serial), 0) + 1 from trade where commodity_id = 1 and side = 'buy'),
+         'U302C-SEED', 'ui', current_date
+  from p returning id, counterparty_id
+), r as (
+  insert into receipt (trade_id, received_at) select id, now() from t returning id
+)
+insert into bar (commodity_id, lot, seq, bar_no, weight, receipt_id, brand, supplier_party_id)
+select 1, 'U302C-LOT', g, 'U302C-' || lpad(g::text, 3, '0'), 300000, r.id, 'U302C', t.counterparty_id
+from r, t, generate_series(1, 220) as g;
+commit;"
+BEGIN
+INSERT 0 220
+COMMIT
+seed exit: 0
+
+## seed check (before the live test)
+$ psql -c "select count(*) from bar b where commodity_id = 1 and weight = 300000 and not exists (select 1 from allocation a where a.bar_id = b.id and a.state <> 'REVERSED')"
+free silver bars (30 kg, no live allocation): 220
+$ psql -c "select count(*) from allocation"
+allocation rows: 0
+
+## metric_latency and reallot outbox rows before the run
+ path | outcome | count 
+------+---------+-------
+(0 rows)
+
+ state | count 
+-------+-------
+(0 rows)
+
+
+## U3.02c live run (real clock; save, dashboard, re-allot)
+$ U302C_COMMIT=f185238b86b0125fe569a683f0891d102ce71ed6 U302C_IMAGE_DIGESTS=sha256:fcee548c3244b084df9f26acc08c9031b7a05bf421f578eaee5a70784aa99966,sha256:fb39b738b31458d9bbf2159b901ea19c0acab76ba516e2945ed6a25314082d6f,sha256:75a1d273f8851829c447b4dabf855e03a92d52609cc31d74ae1ef6ec6e60ba6f,sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a,sha256:fd1be98c856265b7bb97ac8b029a2e4b1fe758ceb850caadbd1976ceb4553491 U302C_SUMMARY_OUT=/home/dipen/toolaah-wt/424-cr-184-d-664/evidence/CR-184/summary.json U302C_LEGAL_ENTITY_ID=1 cargo test -p toolaah-e2e latency_ui::ui::live -- --ignored --test-threads=1 --nocapture
+    Finished `test` profile [unoptimized] target(s) in 0.13s
+     Running unittests lib.rs (/home/dipen/.cargo-target/915/debug/build/toolaah-e2e/a30c0921479627ad/out/toolaah_e2e-a30c0921479627ad)
+
+running 1 test
+test latency_ui::ui::live::u3_02c_real_clock ... u302c real clock: core 127.0.0.1:18080, n 200 attempts per flow (save, dashboard, re-allot), save timeout 5s, legal entity 1
+u302c re-allot: DB 172.26.0.4:5432, per-sample row wait 10s
+u302c re-allot trigger: driver-inserted `reallot` outbox row after the save; no product code enqueues it (CR-179 defect b)
+u302c commit f185238b86b0125fe569a683f0891d102ce71ed6
+u302c image digests ["sha256:fcee548c3244b084df9f26acc08c9031b7a05bf421f578eaee5a70784aa99966", "sha256:fb39b738b31458d9bbf2159b901ea19c0acab76ba516e2945ed6a25314082d6f", "sha256:75a1d273f8851829c447b4dabf855e03a92d52609cc31d74ae1ef6ec6e60ba6f", "sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a", "sha256:fd1be98c856265b7bb97ac8b029a2e4b1fe758ceb850caadbd1976ceb4553491"]
+u302c note: save and dashboard durations are client-side request sent -> response read (loopback connect included), not M35 clock points; the stack records no save t2 -> t6
+u302c counterparty 2
+u302c Save: attempts 200 valid n 200 incomplete 0 p50 4539 us p95 5599 us p99 6060 us max 8710 us
+u302c Dashboard: attempts 200 valid n 200 incomplete 0 p50 1432 us p95 1928 us p99 2321 us max 4128 us
+u302c Reallot: attempts 200 valid n 200 incomplete 0 p50 987547 us p95 1000238 us p99 1003775 us max 1010636 us
+u302c Reallot trigger: driver-inserted `reallot` outbox row after the save; no product code enqueues it (CR-179 defect b)
+u302c Reallot hop p95: Pickup 993227 us, Snapshot 2574 us, Solve 129 us, AllocTxn 4121 us, Fanout 2541 us | sum 1002592 us
+u302c reason: P95Over { flow: Reallot, p95_us: 1000238, limit_us: 700000 }
+u302c summary written to /home/dipen/toolaah-wt/424-cr-184-d-664/evidence/CR-184/summary.json, pass false
+Error: "U3.02c gate failed: [P95Over { flow: Reallot, p95_us: 1000238, limit_us: 700000 }]"
+FAILED
+
+failures:
+
+failures:
+    latency_ui::ui::live::u3_02c_real_clock
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 425 filtered out; finished in 205.11s
+
+error: test failed, to rerun pass `-p toolaah-e2e --lib`
+live test exit: 101 (206 s)
+summary: /home/dipen/toolaah-wt/424-cr-184-d-664/evidence/CR-184/summary.json
+{
+  "unit": "U3.02c",
+  "commit": "f185238b86b0125fe569a683f0891d102ce71ed6",
+  "image_digests": ["sha256:fcee548c3244b084df9f26acc08c9031b7a05bf421f578eaee5a70784aa99966", "sha256:fb39b738b31458d9bbf2159b901ea19c0acab76ba516e2945ed6a25314082d6f", "sha256:75a1d273f8851829c447b4dabf855e03a92d52609cc31d74ae1ef6ec6e60ba6f", "sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a", "sha256:fd1be98c856265b7bb97ac8b029a2e4b1fe758ceb850caadbd1976ceb4553491"],
+  "pass": false,
+  "numbers": {
+    "save_n": 200,
+    "save_p50_us": 4539,
+    "save_p95_us": 5599,
+    "save_p99_us": 6060,
+    "save_max_us": 8710,
+    "reallot_n": 200,
+    "reallot_p50_us": 987547,
+    "reallot_p95_us": 1000238,
+    "reallot_p99_us": 1003775,
+    "reallot_max_us": 1010636,
+    "reallot_pickup_p95_us": 993227,
+    "reallot_snapshot_p95_us": 2574,
+    "reallot_solve_p95_us": 129,
+    "reallot_alloc_txn_p95_us": 4121,
+    "reallot_fanout_p95_us": 2541,
+    "reallot_hop_p95_sum_us": 1002592,
+    "dashboard_n": 200,
+    "dashboard_p50_us": 1432,
+    "dashboard_p95_us": 1928,
+    "dashboard_p99_us": 2321,
+    "dashboard_max_us": 4128
+  }
+}
+
+SERVICE                    STATUS
+toolaah-ai-adapter         Up 4 minutes (healthy)
+toolaah-bridge-token       Exited (0) 4 minutes ago
+toolaah-core               Up 3 minutes (healthy)
+toolaah-db-seed            Exited (0) 3 minutes ago
+toolaah-gowa-stub          Up 4 minutes (healthy)
+toolaah-postgres           Up 4 minutes (healthy)
+toolaah-postgres-standby   Up 3 minutes (healthy)
+toolaah-wa-bridge          Up 3 minutes (healthy)
+
+## metric_latency and reallot outbox rows after the run
+  path   | outcome | count 
+---------+---------+-------
+ reallot | ok      |   200
+ ui_save | ok      |   800
+(2 rows)
+
+ state | count 
+-------+-------
+ DONE  |   200
+(1 row)
+
+
+## allocations and free silver bars after the run (one bar COMMITTED per ok re-allot)
+   state   | count 
+-----------+-------
+ COMMITTED |   200
+(1 row)
+
+ committed_allocations 
+-----------------------
+                   200
+(1 row)
+
+ free_silver_bars 
+------------------
+               20
+(1 row)
+
+
+result: FAIL
+
+## container logs (before down)
+$ docker compose -p toolaah-cr184 -f compose.test.yml --profile full logs --no-color toolaah-core > /home/dipen/toolaah-wt/424-cr-184-d-664/evidence/CR-184/toolaah-core.log
+103 lines
+$ docker compose -p toolaah-cr184 -f compose.test.yml --profile full logs --no-color toolaah-wa-bridge > /home/dipen/toolaah-wt/424-cr-184-d-664/evidence/CR-184/toolaah-wa-bridge.log
+1 lines
+$ docker compose -p toolaah-cr184 -f compose.test.yml --profile full logs --no-color toolaah-ai-adapter > /home/dipen/toolaah-wt/424-cr-184-d-664/evidence/CR-184/toolaah-ai-adapter.log
+0 lines
+$ docker compose -p toolaah-cr184 -f compose.test.yml --profile full logs --no-color toolaah-gowa-stub > /home/dipen/toolaah-wt/424-cr-184-d-664/evidence/CR-184/toolaah-gowa-stub.log
+1 lines
+$ grep -F 'toolaah-core-bin: WARN clock: TOOLAAH_TEST_REAL_CLOCK=1, the test stack runs on the real SystemClock;' /home/dipen/toolaah-wt/424-cr-184-d-664/evidence/CR-184/toolaah-core.log (expect the boot line once)
+toolaah-core-1  | toolaah-core-bin: WARN clock: TOOLAAH_TEST_REAL_CLOCK=1, the test stack runs on the real SystemClock; POST /v1/test/clock has no effect on it
+boot line count: 1
+
+## down (trap)
+$ docker compose -p toolaah-cr184 -f compose.test.yml --profile full down -v
+ Container toolaah-cr184-toolaah-ai-adapter-1  Stopping
+ Container toolaah-cr184-toolaah-wa-bridge-1  Stopping
+ Container toolaah-cr184-toolaah-gowa-stub-1  Stopping
+ Container toolaah-cr184-toolaah-ai-adapter-1  Stopped
+ Container toolaah-cr184-toolaah-ai-adapter-1  Removing
+ Container toolaah-cr184-toolaah-ai-adapter-1  Removed
+ Container toolaah-cr184-toolaah-wa-bridge-1  Stopped
+ Container toolaah-cr184-toolaah-wa-bridge-1  Removing
+ Container toolaah-cr184-toolaah-wa-bridge-1  Removed
+ Container toolaah-cr184-toolaah-core-1  Stopping
+ Container toolaah-cr184-toolaah-gowa-stub-1  Stopped
+ Container toolaah-cr184-toolaah-gowa-stub-1  Removing
+ Container toolaah-cr184-toolaah-gowa-stub-1  Removed
+ Container toolaah-cr184-toolaah-core-1  Stopped
+ Container toolaah-cr184-toolaah-core-1  Removing
+ Container toolaah-cr184-toolaah-core-1  Removed
+ Container toolaah-cr184-toolaah-bridge-token-1  Stopping
+ Container toolaah-cr184-toolaah-postgres-standby-1  Stopping
+ Container toolaah-cr184-toolaah-db-seed-1  Stopping
+ Container toolaah-cr184-toolaah-bridge-token-1  Stopped
+ Container toolaah-cr184-toolaah-bridge-token-1  Removing
+ Container toolaah-cr184-toolaah-db-seed-1  Stopped
+ Container toolaah-cr184-toolaah-db-seed-1  Removing
+ Container toolaah-cr184-toolaah-bridge-token-1  Removed
+ Container toolaah-cr184-toolaah-db-seed-1  Removed
+ Container toolaah-cr184-toolaah-postgres-standby-1  Stopped
+ Container toolaah-cr184-toolaah-postgres-standby-1  Removing
+ Container toolaah-cr184-toolaah-postgres-standby-1  Removed
+ Container toolaah-cr184-toolaah-postgres-1  Stopping
+ Container toolaah-cr184-toolaah-postgres-1  Stopped
+ Container toolaah-cr184-toolaah-postgres-1  Removing
+ Container toolaah-cr184-toolaah-postgres-1  Removed
+ Volume toolaah-cr184_pgdata_t  Removing
+ Volume toolaah-cr184_waqueue_t  Removing
+ Volume toolaah-cr184_pgdata_t_standby  Removing
+ Network toolaah-cr184_default  Removing
+ Volume toolaah-cr184_bridge_token_t  Removing
+ Volume toolaah-cr184_pgdata_t  Removed
+ Volume toolaah-cr184_waqueue_t  Removed
+ Volume toolaah-cr184_pgdata_t_standby  Removed
+ Volume toolaah-cr184_bridge_token_t  Removed
+ Network toolaah-cr184_default  Removed
+down exit: 0
+$ git checkout -- compose.test.yml
+$ git status --porcelain -- compose.test.yml (expect empty)
+$ docker compose -p toolaah-cr184 ps -a (expect no containers)
+NAME      IMAGE     COMMAND   SERVICE   CREATED   STATUS    PORTS
+$ docker volume ls --filter label=com.docker.compose.project=toolaah-cr184 -q (expect empty)
