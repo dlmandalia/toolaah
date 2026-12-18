@@ -1,0 +1,67 @@
+run: linux
+date: 2026-12-17T23:59:03Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+rust: rustc 1.100.0 (0ef1bc386 2026-11-09)
+checkout: 0246aeba (factory/423-cr-183-d-663), base origin/main a2e6096f
+
+$ cargo test --locked -p toolaah-core-bin --features test-clock --test real_clock --test test_clock --test test_mode
+    Blocking waiting for file lock on build directory
+    Finished `test` profile [unoptimized] target(s) in 2m 29s
+     Running tests/real_clock.rs (/home/dipen/.cargo-target/913/debug/build/toolaah-core-bin/2b7889a66b386396/out/real_clock-2b7889a66b386396)
+
+running 4 tests
+test feature::env_name_is_toolaah_test_real_clock ... ok
+test feature::test_stack_boot_on_the_real_clock ... ok
+test feature::mode_on_runs_on_real_time ... ok
+test feature::mode_off_is_the_route_fake_clock ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.41s
+
+     Running tests/test_clock.rs (/home/dipen/.cargo-target/913/debug/build/toolaah-core-bin/1c364e3eaebd4fa9/out/test_clock-1c364e3eaebd4fa9)
+
+running 3 tests
+test feature::other_site_has_no_test_clock_route ... ok
+test feature::test_site_sets_and_advances_the_app_clock ... ok
+test feature::test_site_bad_bodies_are_400_and_leave_the_clock ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/test_mode.rs (/home/dipen/.cargo-target/913/debug/build/toolaah-core-bin/ccf9676cc67ee5ca/out/test_mode-ccf9676cc67ee5ca)
+
+running 8 tests
+test feature::slot_list_is_ports_and_placeholders_are_a_subset_in_order ... ok
+test feature::each_placeholder_answers_busy_with_its_reason ... ok
+test feature::fill_placeholders_fills_exactly_the_unset_slots ... ok
+test feature::test_stack_boots_on_postgres_and_is_ready ... ignored, needs TOOLAAH_TEST_DB_URL (a test Postgres)
+test feature::unset_slot_without_placeholder_exits_4_and_fills_nothing ... ok
+test feature::other_site_exits_4_as_prod ... ok
+test prod_start_with_unset_slots_exits_4_naming_each ... ok
+test feature::test_site_boots_with_placeholders_behind_the_routes ... ok
+
+test result: ok. 7 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+exit: 0
+
+$ cargo test --locked -p toolaah-core-bin --test real_clock --test test_clock --test test_mode
+    Finished `test` profile [unoptimized] target(s) in 9.55s
+     Running tests/real_clock.rs (/home/dipen/.cargo-target/913/debug/build/toolaah-core-bin/5c3a07bc49f3062f/out/real_clock-5c3a07bc49f3062f)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/test_clock.rs (/home/dipen/.cargo-target/913/debug/build/toolaah-core-bin/1b3707a90fbba50a/out/test_clock-1b3707a90fbba50a)
+
+running 1 test
+test default_build_has_no_test_clock_route ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/test_mode.rs (/home/dipen/.cargo-target/913/debug/build/toolaah-core-bin/ccae74a3b755b547/out/test_mode-ccae74a3b755b547)
+
+running 1 test
+test prod_start_with_unset_slots_exits_4_naming_each ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+exit: 0

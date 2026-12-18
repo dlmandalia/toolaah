@@ -1,0 +1,43 @@
+host: Microsoft Windows NT 10.0.26300.0 (PowerShell 5.1.26100.10248); the tests run in WSL2 launched from the Windows host (cmd.exe -> wsl.exe -d Ubuntu), which counts as the Windows host
+run: windows
+date: 2026-12-18T00:01:58Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+rust: rustc 1.100.0 (0ef1bc386 2026-11-09)
+checkout: 0246aeba (factory/423-cr-183-d-663), base origin/main a2e6096f
+
+$ cargo test --locked -p toolaah-core-bin --features test-clock --test real_clock --test test_clock --test test_mode
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2m 07s
+     Running tests/real_clock.rs (/home/dipen/.cargo-target/913/debug/build/toolaah-core-bin/9c3580bb3231a566/out/real_clock-9c3580bb3231a566)
+
+running 4 tests
+test feature::env_name_is_toolaah_test_real_clock ... ok
+test feature::test_stack_boot_on_the_real_clock ... ok
+test feature::mode_on_runs_on_real_time ... ok
+test feature::mode_off_is_the_route_fake_clock ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.41s
+
+     Running tests/test_clock.rs (/home/dipen/.cargo-target/913/debug/build/toolaah-core-bin/fa7d87c6673357eb/out/test_clock-fa7d87c6673357eb)
+
+running 3 tests
+test feature::other_site_has_no_test_clock_route ... ok
+test feature::test_site_sets_and_advances_the_app_clock ... ok
+test feature::test_site_bad_bodies_are_400_and_leave_the_clock ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/test_mode.rs (/home/dipen/.cargo-target/913/debug/build/toolaah-core-bin/6f4b87be1994a93a/out/test_mode-6f4b87be1994a93a)
+
+running 8 tests
+test feature::test_stack_boots_on_postgres_and_is_ready ... ignored, needs TOOLAAH_TEST_DB_URL (a test Postgres)
+test feature::slot_list_is_ports_and_placeholders_are_a_subset_in_order ... ok
+test feature::each_placeholder_answers_busy_with_its_reason ... ok
+test feature::fill_placeholders_fills_exactly_the_unset_slots ... ok
+test feature::unset_slot_without_placeholder_exits_4_and_fills_nothing ... ok
+test feature::other_site_exits_4_as_prod ... ok
+test prod_start_with_unset_slots_exits_4_naming_each ... ok
+test feature::test_site_boots_with_placeholders_behind_the_routes ... ok
+
+test result: ok. 7 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+exit: 0
