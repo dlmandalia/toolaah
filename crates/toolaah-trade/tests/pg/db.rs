@@ -31,6 +31,7 @@ const FILES: &[&str] = &[
     "0004_docs_vaults_templates.sql",
     "0005_ask.sql",
     "0010_event_ledger.sql",
+    "0012_outbox.sql",
     "0200_note.sql",
     "0209_trade_delivery_closed_short.sql",
 ];
@@ -128,6 +129,17 @@ impl TestDb {
             .fetch_one(&self.pool)
             .await
             .unwrap()
+    }
+
+    /// `(trade_id, version)` of every `reallot` outbox row, in id order (CR-185).
+    pub async fn reallot_rows(&self) -> Vec<(i64, i64)> {
+        sqlx::query_as(
+            "SELECT (payload->>'trade_id')::bigint, (payload->>'version')::bigint FROM outbox
+             WHERE kind = 'reallot' ORDER BY id",
+        )
+        .fetch_all(&self.pool)
+        .await
+        .unwrap()
     }
 
     /// `(qty, qty_packages, version)` of a trade.
