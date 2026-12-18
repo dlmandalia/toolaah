@@ -1,0 +1,78 @@
+# CR-183 red run: the new tests before the implementation.
+# Red step: REAL_CLOCK_ENV and test_stack_clock exist (so the tests compile), but the helper
+# always returns the FakeClock, i.e. today's wiring. Source diff of the red step against HEAD:
+$ git diff -- crates/toolaah-core-bin/src
+diff --git a/crates/toolaah-core-bin/src/app.rs b/crates/toolaah-core-bin/src/app.rs
+index 7a1a9ae6..8918ba87 100644
+--- a/crates/toolaah-core-bin/src/app.rs
++++ b/crates/toolaah-core-bin/src/app.rs
+@@ -370,6 +370,21 @@ pub fn run_test_clock(
+     exit_code(run_test_clock_prod(&args, Arc::new(sys), fake))
+ }
+ 
++/// CR-183 (D-663): the core env that opts a `site = "test"` boot into the real clock.
++#[cfg(feature = "test-clock")]
++pub const REAL_CLOCK_ENV: &str = "TOOLAAH_TEST_REAL_CLOCK";
++
++/// The test stack's state clock.
++#[cfg(feature = "test-clock")]
++pub fn test_stack_clock(
++    env: Option<&str>,
++    sys: Arc<dyn Clock>,
++    fake: &FakeClock,
++) -> Arc<dyn Clock> {
++    let _ = (env, sys);
++    Arc::new(fake.clone())
++}
++
+ /// The process exit code for a run's result; an error is printed first.
+ fn exit_code(res: Result<(), StartError>) -> ExitCode {
+     match res {
+
+run: linux
+date: 2026-12-17T23:54:50Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+rust: rustc 1.100.0 (0ef1bc386 2026-11-09)
+checkout: a2e6096f (factory/423-cr-183-d-663), base origin/main a2e6096f
+
+$ cargo test --locked -p toolaah-core-bin --features test-clock --test real_clock
+    Finished `test` profile [unoptimized] target(s) in 0.22s
+     Running tests/real_clock.rs (/home/dipen/.cargo-target/913/debug/build/toolaah-core-bin/2b7889a66b386396/out/real_clock-2b7889a66b386396)
+
+running 4 tests
+test feature::env_name_is_toolaah_test_real_clock ... ok
+test feature::mode_on_runs_on_real_time ... FAILED
+test feature::test_stack_boot_on_the_real_clock ... FAILED
+test feature::mode_off_is_the_route_fake_clock ... ok
+
+failures:
+
+---- feature::mode_on_runs_on_real_time stdout ----
+
+thread 'feature::mode_on_runs_on_real_time' (1620146) panicked at crates/toolaah-core-bin/tests/real_clock.rs:69:9:
+moved 0ns in 100 ms
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- feature::test_stack_boot_on_the_real_clock stdout ----
+toolaah-core-bin: Units unset: no units snapshot
+toolaah-core-bin: bridge token file /run/secrets/core_bridge_token: missing; /wa/* and /asks/* answer 401
+toolaah-core-bin: WARN port wa_outbox not wired in the test stack; placeholder answers 503
+toolaah-core-bin: WARN port bridge_auth not wired in the test stack; left unset, /wa/* and /asks/* answer 401
+toolaah-core-bin: outbox: no PgDb handle (MockDb connector); no Postgres outbox store to claim from
+toolaah-core-bin: reallot: no PgDb handle (MockDb connector); no Postgres outbox store to claim from
+toolaah-core-bin: holding: no PgDb handle (MockDb connector); no Postgres HoldingStore to run
+toolaah-core-bin: ingest: M28 serve_stdio() framing is not on this base; no warm child (A29)
+toolaah-core-bin: scheduler: digest: no source yet
+
+thread 'feature::test_stack_boot_on_the_real_clock' (1620147) panicked at crates/toolaah-core-bin/tests/real_clock.rs:130:9:
+state clock moved 0ns in 100 ms
+
+
+failures:
+    feature::mode_on_runs_on_real_time
+    feature::test_stack_boot_on_the_real_clock
+
+test result: FAILED. 2 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.41s
+
+error: test failed, to rerun pass `-p toolaah-core-bin --test real_clock`
+exit: 101
