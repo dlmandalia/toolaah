@@ -124,6 +124,10 @@
 //!   **t5** when the inner call returns, and write one `ui_save` row with t6 = t_commit = t5 and
 //!   `outcome` `ok` / `error`; on `Ok` the book gets (trade id, version) -> t_commit for the
 //!   `reallot` worker. Other methods pass through.
+//!   CR-185: after the inner `create`, `edit`, `side_fix`, `total` or `more` returns `Ok` (its
+//!   COMMIT done, the `reallot` row visible), `notify_one` on the process-wide
+//!   `workers::reallot::REALLOT_WAKE` (`with_wake` swaps it in tests); never before the inner call
+//!   returns, never on an `Err`. `fix` and `cancel` stay pass-through.
 //!
 //! Failure rule: every row goes through the `Metrics` slot in a detached `tokio::spawn`
 //! ([`write_latency`]) after the business call has returned, never inside a txn, a lock or before
@@ -149,7 +153,7 @@ use std::time::Duration;
 
 use sqlx::{Connection, PgConnection};
 use tokio::net::TcpListener;
-use tokio::sync::Mutex;
+use tokio::sync::{Mutex, Notify};
 use tokio::task::JoinHandle;
 use toolaah_api::edge::SourceAuth;
 use toolaah_api::routes::wa::{BridgeAuth, WaOutboxSource};
@@ -178,6 +182,7 @@ use crate::state::{
     AppState, BoxFut, DepPorts, Deps, FenceProbe, Mode, Mon, Standby, StartError, StateBuilder,
     fenced,
 };
+use crate::workers::reallot::REALLOT_WAKE;
 
 /// DB down longer than this at start-up exits 5 (04-lld/02-w2-core-bin §1 step 4).
 pub const DB_DOWN_LIMIT: Duration = Duration::from_secs(30);
@@ -1256,16 +1261,18 @@ impl WaOutboxSource for StampOutboxSource {
 }
 
 /// The `TradeService` decorator that writes the `ui_save` row for `create` and `edit` (module
-/// doc, CR-179).
+/// doc, CR-179) and wakes the `reallot` worker after a committed save (CR-185).
 pub struct StampTrades {
     inner: Arc<dyn TradeService>,
     clock: Arc<dyn Clock>,
     book: Arc<StampBook>,
     metrics: Option<Arc<dyn Metrics>>,
+    wake: Arc<Notify>,
 }
 
 impl StampTrades {
-    /// Wraps `inner`, stamping on `clock` into `book` and writing rows through `metrics`.
+    /// Wraps `inner`, stamping on `clock` into `book` and writing rows through `metrics`; a save
+    /// wakes the process-wide `workers::reallot::REALLOT_WAKE`.
     pub fn new(
         inner: Arc<dyn TradeService>,
         clock: Arc<dyn Clock>,
@@ -1277,7 +1284,14 @@ impl StampTrades {
             clock,
             book,
             metrics,
+            wake: Arc::clone(&REALLOT_WAKE),
         }
+    }
+
+    /// This decorator waking `wake` instead of `REALLOT_WAKE`; a test seam (CR-185).
+    pub fn with_wake(mut self, wake: Arc<Notify>) -> StampTrades {
+        self.wake = wake;
+        self
     }
 
     /// Stamps t5 for a save that started at `t2`, records its commit and writes its row.
@@ -1294,6 +1308,14 @@ impl StampTrades {
         row.t_commit = row.t5;
         row.outcome = if res.is_ok() { "ok" } else { "error" }.to_owned();
         write_latency(self.metrics.clone(), row);
+        self.committed(res);
+    }
+
+    /// Wakes the `reallot` worker after an `Ok` save, whose inner call has committed (CR-185).
+    fn committed(&self, res: &Result<Trade, Error>) {
+        if res.is_ok() {
+            self.wake.notify_one();
+        }
     }
 }
 
@@ -1378,7 +1400,11 @@ impl TradeService for StampTrades {
         'life1: 'async_trait,
         Self: 'async_trait,
     {
-        self.inner.total(ctx, id, expected, peti)
+        Box::pin(async move {
+            let res = self.inner.total(ctx, id, expected, peti).await;
+            self.committed(&res);
+            res
+        })
     }
 
     fn more<'life0, 'life1, 'async_trait>(
@@ -1392,7 +1418,11 @@ impl TradeService for StampTrades {
         'life1: 'async_trait,
         Self: 'async_trait,
     {
-        self.inner.more(ctx, id, peti)
+        Box::pin(async move {
+            let res = self.inner.more(ctx, id, peti).await;
+            self.committed(&res);
+            res
+        })
     }
 
     fn side_fix<'life0, 'life1, 'async_trait>(
@@ -1407,7 +1437,11 @@ impl TradeService for StampTrades {
         'life1: 'async_trait,
         Self: 'async_trait,
     {
-        self.inner.side_fix(ctx, id, expected, side)
+        Box::pin(async move {
+            let res = self.inner.side_fix(ctx, id, expected, side).await;
+            self.committed(&res);
+            res
+        })
     }
 }
 

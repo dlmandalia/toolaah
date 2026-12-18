@@ -21,6 +21,10 @@
 //! recording `Metrics` on a `FakeClock`: `edit` writes one `ui_save` row with t2 <= t5 and
 //! t5 == t6 == t_commit and leaves (trade, version) -> t_commit in the book; other methods write
 //! nothing; a `Metrics` that answers `Err` or never answers leaves the edit's result as it is.
+//!
+//! CR-185 (D-665): the `cr185_*` cases inject a `Notify` through `StampTrades::with_wake`: a
+//! successful `create`, `edit`, `side_fix`, `total` or `more` wakes it only after the inner call
+//! returned; a failed `edit`, `fix` and `cancel` send no wake.
 
 mod common;
 
@@ -1143,4 +1147,122 @@ async fn cr179_metrics_err_or_stall_never_holds_the_edit() {
         assert_eq!(got, saved_trade(43, 2), "the result is unchanged");
         assert_eq!(drained(&metrics).await.len(), 1, "the row was tried once");
     }
+}
+
+/// True when `n` holds a wake (taking it).
+fn woken(n: &tokio::sync::Notify) -> bool {
+    std::pin::pin!(n.notified()).enable()
+}
+
+/// `StampTrades` over a mock whose every method answers `Ok` (`edit` answers `edited`) and
+/// records in `early` a wake already sent when the inner call runs; the wake is `wake`.
+// The port `Error` is >= 256 bytes by design (04-lld/00-error-codes §1); the mock closures return it.
+#[allow(clippy::result_large_err)]
+fn waking(
+    wake: &Arc<tokio::sync::Notify>,
+    early: &Arc<Mutex<Vec<&'static str>>>,
+    edited: Result<Trade, Error>,
+) -> StampTrades {
+    let mut inner = MockTradeService::new();
+    let seen = |name: &'static str| {
+        let (wake, early) = (wake.clone(), early.clone());
+        move || {
+            if woken(&wake) {
+                early.lock().unwrap().push(name);
+            }
+        }
+    };
+    let f = seen("create");
+    inner.expect_create().returning(move |_, _| {
+        f();
+        Ok(saved_trade(41, 1))
+    });
+    let f = seen("edit");
+    inner.expect_edit().returning(move |_, _, _, _| {
+        f();
+        edited.clone()
+    });
+    let f = seen("side_fix");
+    inner.expect_side_fix().returning(move |_, id, v, _| {
+        f();
+        Ok(saved_trade(id.get(), v.get() + 1))
+    });
+    let f = seen("total");
+    inner.expect_total().returning(move |_, id, v, _| {
+        f();
+        Ok(saved_trade(id.get(), v.get() + 1))
+    });
+    let f = seen("more");
+    inner.expect_more().returning(move |_, _, _| {
+        f();
+        Ok(saved_trade(44, 1))
+    });
+    inner
+        .expect_fix()
+        .returning(|_, id, v, _| Ok(saved_trade(id.get(), v.get() + 1)));
+    inner
+        .expect_cancel()
+        .returning(|_, id, v| Ok(saved_trade(id.get(), v.get() + 1)));
+    StampTrades::new(Arc::new(inner), clock(), Arc::new(StampBook::new()), None)
+        .with_wake(wake.clone())
+}
+
+/// CR-185: each successful create, edit, side_fix, total and more wakes the injected `Notify`,
+/// and the wake is not there while the inner call runs.
+#[tokio::test]
+async fn cr185_saves_wake_after_the_inner_call() {
+    let wake = Arc::new(tokio::sync::Notify::new());
+    let early = Arc::new(Mutex::new(Vec::new()));
+    let svc = waking(&wake, &early, Ok(saved_trade(41, 2)));
+    let (c, id) = (ctx(), TradeId::new(41));
+
+    let body = TradeCreate::new(
+        Side::Sell,
+        PricingType::FixedMcx,
+        "local",
+        PartyId::new(1),
+        CommodityId::new(1),
+        UnitQty::new(Qty::from_e4(10_0000), "kg"),
+    );
+    svc.create(&c, body).await.unwrap();
+    assert!(woken(&wake), "create");
+    svc.edit(&c, id, Version::new(1), TradePatch::default())
+        .await
+        .unwrap();
+    assert!(woken(&wake), "edit");
+    svc.side_fix(&c, id, Version::new(2), Side::Buy)
+        .await
+        .unwrap();
+    assert!(woken(&wake), "side_fix");
+    svc.total(&c, id, Version::new(3), 2).await.unwrap();
+    assert!(woken(&wake), "total");
+    svc.more(&c, id, 1).await.unwrap();
+    assert!(woken(&wake), "more");
+    assert!(
+        early.lock().unwrap().is_empty(),
+        "{:?}",
+        early.lock().unwrap()
+    );
+}
+
+/// CR-185: a failed edit, a fix and a cancel send no wake.
+#[tokio::test]
+async fn cr185_failed_edit_fix_and_cancel_send_no_wake() {
+    let wake = Arc::new(tokio::sync::Notify::new());
+    let early = Arc::new(Mutex::new(Vec::new()));
+    let stale = Error::new(ErrorCode::VersionStale, "stale");
+    let svc = waking(&wake, &early, Err(stale.clone()));
+    let (c, id) = (ctx(), TradeId::new(41));
+
+    let got = svc
+        .edit(&c, id, Version::new(1), TradePatch::default())
+        .await;
+    assert_eq!(got, Err(stale));
+    assert!(!woken(&wake), "failed edit");
+    svc.fix(&c, id, Version::new(1), Money::from_paise(9_100_000))
+        .await
+        .unwrap();
+    assert!(!woken(&wake), "fix");
+    svc.cancel(&c, id, Version::new(2)).await.unwrap();
+    assert!(!woken(&wake), "cancel");
 }

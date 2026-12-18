@@ -80,10 +80,14 @@
 //!    rule's reads and its one write. `fix`: the party, the candidate locks, the version, then the
 //!    rule's read and its one write;
 //! 3. `Outbox::enqueue` of the 👍 reaction (the "already" reply instead for a `Total N` that adds
-//!    nothing);
+//!    nothing); then, for a `trade.create` (booking, `N more`) or `trade.total` event only, one
+//!    `OutboxKind::Reallot` row `{"trade_id", "version"}` of the event's trade and version
+//!    (CR-185; none for a fix or that reply);
 //! 4. `Ledger::append` of the event (none for that reply);
 //! 5. `Idem::finish` with `http_status` 200 and no result body;
-//! 6. COMMIT.
+//! 6. COMMIT; only once it returns `Ok`, and only after a `reallot` row, `notify_one` on the
+//!    process-wide `workers::reallot::REALLOT_WAKE` (`with_wake` swaps it in tests), so the worker
+//!    claims after the row is visible.
 //!
 //! So `msg_claim` is locked first, then `trade` rows, `outbox`, and `ledger_head` last
 //! (`contracts/sql/lock_order.txt`); the final claim DONE re-touches the row locked in step 1. The
@@ -100,6 +104,7 @@
 use std::sync::{Arc, Mutex, PoisonError};
 
 use serde_json::{Value, json};
+use tokio::sync::Notify;
 use toolaah_clock::Clock;
 use toolaah_party::numbers_alias::normalize_alias;
 use toolaah_ports::{
@@ -115,6 +120,8 @@ use toolaah_trade::fix_cancel::{
 use toolaah_trade::total_more::{SetQty, StoreFuture, StoredTrade, TotalMore, TotalMoreStore};
 use toolaah_types::{CommodityId, Money, PartyId, Qty, TradeId, UnitFactor, Version};
 use toolaah_wa_flow::inbound_flow::{ApplyDeal, ApplyFuture, Reaction};
+
+use crate::workers::reallot::REALLOT_WAKE;
 
 /// Locks the claim row of the current attempt (04-lld/00-claim-state §3).
 const CLAIM_LOCK_SQL: &str = "SELECT attempt_id::bigint FROM msg_claim \
@@ -200,10 +207,12 @@ pub struct PetiDeal {
     outbox: Arc<dyn Outbox>,
     ledger: Arc<dyn Ledger>,
     clock: Arc<dyn Clock>,
+    wake: Arc<Notify>,
 }
 
 impl PetiDeal {
-    /// A deal writer on these ports; `idem` must be the one `InboundFlow` claims with.
+    /// A deal writer on these ports; `idem` must be the one `InboundFlow` claims with. A
+    /// committed write with a `reallot` row wakes the process-wide `REALLOT_WAKE`.
     pub fn new(
         db: Arc<dyn Db>,
         idem: Arc<dyn Idem>,
@@ -217,7 +226,14 @@ impl PetiDeal {
             outbox,
             ledger,
             clock,
+            wake: Arc::clone(&REALLOT_WAKE),
         }
+    }
+
+    /// This deal waking `wake` instead of `REALLOT_WAKE`; a test seam (CR-185).
+    pub fn with_wake(mut self, wake: Arc<Notify>) -> PetiDeal {
+        self.wake = wake;
+        self
     }
 
     /// The one write txn of the module doc for the Intent's kind; any `Err` drops it uncommitted.
@@ -385,7 +401,8 @@ impl PetiDeal {
         Ok(tx)
     }
 
-    /// Steps 3 to 6 of a write: the 👍, the event, the claim DONE and COMMIT.
+    /// Steps 3 to 6 of a write: the 👍, the `reallot` row of a `trade.create` / `trade.total`,
+    /// the event, the claim DONE and COMMIT, then that row's wake.
     async fn applied(
         &self,
         mut tx: Box<dyn Tx>,
@@ -397,8 +414,23 @@ impl PetiDeal {
         self.outbox
             .enqueue(&mut tx, react.kind, react.payload())
             .await?;
+        let reallot = matches!(event.action.as_str(), "trade.create" | "trade.total");
+        if reallot {
+            let trade_id: i64 = event
+                .object_id
+                .parse()
+                .map_err(|_| internal("event object id is not a trade id"))?;
+            let payload = json!({"trade_id": trade_id, "version": event.version.get()});
+            self.outbox
+                .enqueue(&mut tx, OutboxKind::Reallot, payload.to_string())
+                .await?;
+        }
         self.ledger.append(&mut tx, event).await?;
-        self.done(tx, key, attempt_id).await
+        self.done(tx, key, attempt_id).await?;
+        if reallot {
+            self.wake.notify_one();
+        }
+        Ok(())
     }
 
     /// The claim DONE with 200 and no result body, then COMMIT.
@@ -1044,6 +1076,7 @@ mod tests {
     use async_trait::async_trait;
     use toolaah_clock::{FakeClock, UtcTime};
     use toolaah_ports::{Claim, IstDate, Mono, NewEvent, OutboxKind, Source, Tx};
+    use tokio::sync::Notify;
     use toolaah_types::{EventSeq, OutboxId};
 
     use super::*;
@@ -1055,6 +1088,8 @@ mod tests {
     const HEAD_SQL: &str =
         "UPDATE ledger_head SET last_seq = last_seq + 1 WHERE id = 1 RETURNING last_seq";
     const COMMIT: &str = "COMMIT";
+    /// Logged by a [`RecordingTx`] commit that finds the injected wake already sent (CR-185).
+    const EARLY_WAKE: &str = "WAKE BEFORE COMMIT";
 
     /// What a [`RecordingTx`] answers.
     #[derive(Clone)]
@@ -1073,6 +1108,10 @@ mod tests {
         commodity_count: i64,
         /// That commodity's `base_unit` (CR-178).
         base_unit: &'static str,
+        /// Whether COMMIT fails (CR-185).
+        commit_fails: bool,
+        /// The deal's injected wake, checked at COMMIT (CR-185).
+        wake: Option<Arc<Notify>>,
     }
 
     impl Script {
@@ -1086,6 +1125,8 @@ mod tests {
                 candidates: "[]".to_owned(),
                 commodity_count: 1,
                 base_unit: "g",
+                commit_fails: false,
+                wake: None,
             }
         }
     }
@@ -1121,7 +1162,14 @@ mod tests {
     #[async_trait]
     impl Tx for RecordingTx {
         async fn commit(self: Box<Self>) -> Result<(), Error> {
-            self.log.lock().unwrap().push(COMMIT);
+            let mut log = self.log.lock().unwrap();
+            if self.script.wake.as_deref().is_some_and(woken) {
+                log.push(EARLY_WAKE);
+            }
+            log.push(COMMIT);
+            if self.script.commit_fails {
+                return Err(internal("commit failed"));
+            }
             Ok(())
         }
 
@@ -1544,7 +1592,7 @@ mod tests {
         assert!(insert < pos(&log, |s| s == OUTBOX_SQL));
         ends_applied(&log);
         let rows = outbox.rows.lock().unwrap();
-        assert_eq!(rows.len(), 1);
+        assert_eq!(rows.len(), 2, "the 👍 and the CR-185 reallot row");
         assert_eq!(rows[0].0, OutboxKind::WaReact);
         assert!(rows[0].1.contains("👍"));
         let events = ledger.events.lock().unwrap();
@@ -1932,5 +1980,124 @@ mod tests {
             "trade before outbox: {log:#?}"
         );
         ends_applied(&log);
+    }
+
+    // ------------------------------------------------------------ CR-185 reallot row and wake
+
+    /// True when `n` holds a wake (taking it).
+    fn woken(n: &Notify) -> bool {
+        std::pin::pin!(n.notified()).enable()
+    }
+
+    /// [`scripted`] with a fresh wake injected through `with_wake` and checked at COMMIT.
+    fn waked(
+        mut script: Script,
+    ) -> (
+        PetiDeal,
+        Arc<RecordingDb>,
+        Arc<TxOutbox>,
+        Arc<HeadLedger>,
+        Arc<Notify>,
+    ) {
+        let wake = Arc::new(Notify::new());
+        script.wake = Some(wake.clone());
+        let (deal, db, outbox, ledger) = scripted(script);
+        (deal.with_wake(wake.clone()), db, outbox, ledger, wake)
+    }
+
+    /// The `Reallot` rows enqueued, as JSON.
+    fn reallots(outbox: &TxOutbox) -> Vec<Value> {
+        outbox
+            .rows
+            .lock()
+            .unwrap()
+            .iter()
+            .filter(|(k, _)| *k == OutboxKind::Reallot)
+            .map(|(_, p)| serde_json::from_str(p).unwrap())
+            .collect()
+    }
+
+    /// A booking enqueues one `Reallot` for the created trade and version after the 👍 and
+    /// before `ledger_head`, and wakes the worker only after COMMIT.
+    #[tokio::test]
+    async fn cr185_booking_enqueues_one_reallot_before_head() {
+        let (deal, db, outbox, ledger, wake) = waked(Script::new(1));
+        apply(&deal, booking()).await.unwrap();
+        let log = db.log.lock().unwrap().clone();
+        let kinds: Vec<OutboxKind> = outbox.rows.lock().unwrap().iter().map(|r| r.0).collect();
+        assert_eq!(kinds, [OutboxKind::WaReact, OutboxKind::Reallot]);
+        let e = &ledger.events.lock().unwrap()[0];
+        assert_eq!((e.action.as_str(), e.object_id.as_str()), ("trade.create", "41"));
+        assert_eq!(
+            reallots(&outbox),
+            [json!({"trade_id": 41, "version": e.version.get()})]
+        );
+        let head = pos(&log, |s| s == HEAD_SQL);
+        assert_eq!(count(&log[..head], |s| s == OUTBOX_SQL), 2, "{log:#?}");
+        assert_eq!(count(&log[head..], |s| s == OUTBOX_SQL), 0, "{log:#?}");
+        assert!(!log.contains(&EARLY_WAKE), "{log:#?}");
+        assert!(woken(&wake), "woken after COMMIT");
+    }
+
+    /// `N more` and `Total N` above booked each enqueue one `Reallot` for the event's trade and
+    /// version, and wake after COMMIT.
+    #[tokio::test]
+    async fn cr185_more_and_total_enqueue_one_reallot() {
+        for mode in ["more", "total"] {
+            let (deal, db, outbox, ledger, wake) = waked(Script::new(1));
+            apply(&deal, top_up(mode, 10, Some("m-open")))
+                .await
+                .unwrap();
+            let e = ledger.events.lock().unwrap()[0].clone();
+            let id: i64 = e.object_id.parse().unwrap();
+            assert_eq!(
+                reallots(&outbox),
+                [json!({"trade_id": id, "version": e.version.get()})],
+                "{mode}"
+            );
+            let log = db.log.lock().unwrap().clone();
+            let head = pos(&log, |s| s == HEAD_SQL);
+            assert_eq!(count(&log[..head], |s| s == OUTBOX_SQL), 2, "{mode}");
+            assert!(!log.contains(&EARLY_WAKE), "{mode}: {log:#?}");
+            assert!(woken(&wake), "{mode}: woken after COMMIT");
+        }
+    }
+
+    /// A fix, an "Already N peti" reply and a refusal enqueue no `Reallot` and send no wake.
+    #[tokio::test]
+    async fn cr185_fix_already_and_refusal_enqueue_none() {
+        let mut script = Script::new(1);
+        script.trade = opener(1);
+        script.candidates = json!([candidate(41, 1, -30_000, 1)]).to_string();
+        let (deal, _, outbox, _, wake) = waked(script);
+        apply(&deal, fix(Some(15_932_000), &[])).await.unwrap();
+        assert!(reallots(&outbox).is_empty(), "fix");
+        assert_eq!(outbox.rows.lock().unwrap().len(), 1, "fix: the 👍 only");
+        assert!(!woken(&wake), "fix");
+
+        let (deal, _, outbox, _, wake) = waked(Script::new(1));
+        apply(&deal, top_up("total", 6, Some("m-open")))
+            .await
+            .unwrap();
+        assert!(reallots(&outbox).is_empty(), "already");
+        assert!(!woken(&wake), "already");
+
+        let (deal, _, outbox, _, wake) = waked(Script::new(2));
+        apply(&deal, booking()).await.unwrap_err();
+        assert!(outbox.rows.lock().unwrap().is_empty(), "refusal");
+        assert!(!woken(&wake), "refusal");
+    }
+
+    /// A booking whose COMMIT fails sends no wake.
+    #[tokio::test]
+    async fn cr185_failed_commit_sends_no_wake() {
+        let mut script = Script::new(1);
+        script.commit_fails = true;
+        let (deal, db, outbox, _, wake) = waked(script);
+        let err = apply(&deal, booking()).await.unwrap_err();
+        assert_eq!(err.detail, "commit failed");
+        assert_eq!(reallots(&outbox).len(), 1, "enqueued in the dropped txn");
+        assert_eq!(db.log.lock().unwrap().last(), Some(&COMMIT));
+        assert!(!woken(&wake), "no wake without a commit");
     }
 }
