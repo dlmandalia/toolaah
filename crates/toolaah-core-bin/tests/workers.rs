@@ -8,6 +8,10 @@
 //! `Some` and non-decreasing (t_commit from a UI save in the process-wide stamp book), a failed
 //! re-allot writes an `error` row with no t_visible, a bad payload writes none, and a `Metrics`
 //! that answers `Err` or never answers leaves the pass and its outbox rows as they are.
+//!
+//! CR-185 (D-665): `cr185_reallot_wake_claims_with_no_recheck` runs `reallot::spawn_with` on a
+//! `MemStore` queue: a row staged by the store alone is claimed after
+//! `reallot::REALLOT_WAKE.notify_one()` with no clock advance.
 // The port `Error` is >= 256 bytes by design (04-lld/00-error-codes §1); mock closures return it.
 #![allow(clippy::result_large_err)]
 
@@ -31,7 +35,9 @@ use toolaah_core_bin::state::{
 use toolaah_core_bin::workers::{self, ack_gate, holding, ingest, outbox, reallot, scheduler};
 use toolaah_core_bin::workers::{sse_hub, sweeper};
 use toolaah_metrics::metrics::STAMPS;
-use toolaah_outbox::queue::{BACKOFF_CAP, ClaimedRow, Jitter, MemStore, Queue, RowState, backoff};
+use toolaah_outbox::queue::{
+    BACKOFF_CAP, ClaimedRow, Jitter, MemStore, OutboxStore, Queue, RowState, backoff,
+};
 use toolaah_ports::*;
 use toolaah_types::{OutboxId, TradeId, Version};
 
@@ -833,6 +839,54 @@ async fn reallot_busy_solver_leaves_rows() {
     let r = row(&store, id);
     assert_eq!(r.state, RowState::New, "left for retry");
     assert_eq!(r.attempts, 1);
+}
+
+/// CR-185: a `reallot` row staged without the queue's own wake waits in an idle worker until
+/// `REALLOT_WAKE.notify_one()`, which gets it claimed with the clock not advanced (no recheck).
+#[tokio::test]
+async fn cr185_reallot_wake_claims_with_no_recheck() {
+    let clock = clock();
+    let calls: Arc<Mutex<Vec<(i64, i32)>>> = Arc::default();
+    let s = {
+        let calls = calls.clone();
+        state_with(clock.clone(), move |b| {
+            let mut alloc = MockAllocService::new();
+            alloc.expect_reallot().returning(move |t, v| {
+                calls.lock().unwrap().push((t.get(), v.get()));
+                Ok(())
+            });
+            b.set_alloc_service(Arc::new(alloc));
+        })
+    };
+    let store = mem(&clock);
+    let q = queue(&store, &clock);
+    let handle = reallot::spawn_with(&s, s.shutdown(), q.clone());
+    settle().await;
+
+    // Staged by the store alone, as a save txn's SQL insert is: the queue's wake is not signalled.
+    let mut t = tx(&store);
+    let id = store
+        .insert(
+            &mut t,
+            "reallot",
+            r#"{"trade_id":5,"version":2}"#.into(),
+            Duration::ZERO,
+        )
+        .await
+        .unwrap();
+    t.commit().await.unwrap();
+    settle().await;
+    assert_eq!(row(&store, id).state, RowState::New, "idle until a wake");
+
+    reallot::REALLOT_WAKE.notify_one();
+    eventually(|| row(&store, id).state == RowState::Done).await;
+    assert_eq!(*calls.lock().unwrap(), [(5, 2)]);
+
+    s.trigger_shutdown();
+    tokio::time::timeout(Duration::from_secs(2), handle)
+        .await
+        .unwrap()
+        .unwrap();
 }
 
 // ------------------------------------------------- CR-179 re-allot latency row

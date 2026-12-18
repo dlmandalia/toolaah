@@ -1,0 +1,191 @@
+# CR-185 2026-12-18T03:34:54Z 06fa195b Linux 6.6.87.2-microsoft-standard-WSL2
+$ cargo test -p toolaah-trade --features postgres --test pg cr185
+
+running 5 tests
+test reallot::cr185_edit_side_fix_total_more_write_one_row_each ... FAILED
+test reallot::cr185_create_writes_one_reallot_row ... FAILED
+test reallot::cr185_failed_ledger_writes_none ... ok
+test reallot::cr185_fix_and_cancel_write_none ... ok
+test reallot::cr185_noop_and_stale_patch_write_none ... ok
+
+failures:
+
+---- reallot::cr185_edit_side_fix_total_more_write_one_row_each stdout ----
+
+thread 'reallot::cr185_edit_side_fix_total_more_write_one_row_each' (2270042) panicked at crates/toolaah-trade/tests/pg/reallot.rs:51:5:
+assertion `left == right` failed: edit
+  left: []
+ right: [(1, 2)]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- reallot::cr185_create_writes_one_reallot_row stdout ----
+
+thread 'reallot::cr185_create_writes_one_reallot_row' (2270041) panicked at crates/toolaah-trade/tests/pg/reallot.rs:33:5:
+assertion `left == right` failed
+  left: []
+ right: [(1, 1)]
+
+
+failures:
+    reallot::cr185_create_writes_one_reallot_row
+    reallot::cr185_edit_side_fix_total_more_write_one_row_each
+
+test result: FAILED. 3 passed; 2 failed; 0 ignored; 0 measured; 28 filtered out; finished in 37.28s
+
+error: test failed, to rerun pass `-p toolaah-trade --test pg`
+exit: 101
+$ cargo test -p toolaah-core-bin --lib cr185
+
+running 4 tests
+test wire::apply_deal::tests::cr185_failed_commit_sends_no_wake ... FAILED
+test wire::apply_deal::tests::cr185_more_and_total_enqueue_one_reallot ... FAILED
+test wire::apply_deal::tests::cr185_booking_enqueues_one_reallot_before_head ... FAILED
+test wire::apply_deal::tests::cr185_fix_already_and_refusal_enqueue_none ... ok
+
+failures:
+
+---- wire::apply_deal::tests::cr185_failed_commit_sends_no_wake stdout ----
+
+thread 'wire::apply_deal::tests::cr185_failed_commit_sends_no_wake' (2270746) panicked at /home/dipen/toolaah-wt/425-cr-185-d-665/crates/toolaah-core-bin/src/wire/apply_deal.rs:2079:9:
+assertion `left == right` failed: enqueued in the dropped txn
+  left: 0
+ right: 1
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- wire::apply_deal::tests::cr185_more_and_total_enqueue_one_reallot stdout ----
+
+thread 'wire::apply_deal::tests::cr185_more_and_total_enqueue_one_reallot' (2270748) panicked at /home/dipen/toolaah-wt/425-cr-185-d-665/crates/toolaah-core-bin/src/wire/apply_deal.rs:2033:13:
+assertion `left == right` failed: more
+  left: []
+ right: [Object {"trade_id": Number(41), "version": Number(1)}]
+
+---- wire::apply_deal::tests::cr185_booking_enqueues_one_reallot_before_head stdout ----
+
+thread 'wire::apply_deal::tests::cr185_booking_enqueues_one_reallot_before_head' (2270745) panicked at /home/dipen/toolaah-wt/425-cr-185-d-665/crates/toolaah-core-bin/src/wire/apply_deal.rs:2008:9:
+assertion `left == right` failed
+  left: [WaReact]
+ right: [WaReact, Reallot]
+
+
+failures:
+    wire::apply_deal::tests::cr185_booking_enqueues_one_reallot_before_head
+    wire::apply_deal::tests::cr185_failed_commit_sends_no_wake
+    wire::apply_deal::tests::cr185_more_and_total_enqueue_one_reallot
+
+test result: FAILED. 1 passed; 3 failed; 0 ignored; 0 measured; 43 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p toolaah-core-bin --lib`
+exit: 101
+$ cargo test -p toolaah-core-bin --lib apply_deal
+
+running 24 tests
+test wire::apply_deal::tests::apply_deal_peti_qty_checked ... ok
+test wire::apply_deal::tests::apply_deal_pricing_type_selection ... ok
+test wire::apply_deal::tests::apply_deal_alias_count_two_is_validation_no_insert ... ok
+test wire::apply_deal::tests::apply_deal_trade_create_mapping ... ok
+test wire::apply_deal::tests::apply_deal_statement_order ... ok
+test wire::apply_deal::tests::apply_deal_pure_refusals_run_no_statement ... ok
+test wire::apply_deal::tests::cr176_differing_premiums_are_ambiguous ... ok
+test wire::apply_deal::tests::cr176_fix_refusals_write_nothing ... ok
+test wire::apply_deal::tests::cr176_redelivered_more_writes_no_second_trade ... ok
+test wire::apply_deal::tests::cr176_more_writes_one_new_trade ... FAILED
+test wire::apply_deal::tests::cr176_top_up_pure_refusals_run_no_statement ... ok
+test wire::apply_deal::tests::cr176_total_adds_only_the_balance ... ok
+test wire::apply_deal::tests::cr176_total_without_target_is_ambiguous ... ok
+test wire::apply_deal::tests::cr176_total_at_or_below_booked_replies_already ... ok
+test wire::apply_deal::tests::cr178_gc01i_grams_trade_create ... ok
+test wire::apply_deal::tests::cr176_whole_fix_single_candidate_applies ... ok
+test wire::apply_deal::tests::cr178_unit_form_converts_exactly ... ok
+test wire::apply_deal::tests::cr178_unit_form_commodity_and_unit_refusals ... ok
+test wire::apply_deal::tests::cr178_unit_form_statement_order ... ok
+test wire::apply_deal::tests::cr185_booking_enqueues_one_reallot_before_head ... FAILED
+test wire::apply_deal::tests::cr178_unit_form_pure_refusals_run_no_statement ... ok
+test wire::apply_deal::tests::cr185_failed_commit_sends_no_wake ... FAILED
+test wire::apply_deal::tests::cr185_fix_already_and_refusal_enqueue_none ... ok
+test wire::apply_deal::tests::cr185_more_and_total_enqueue_one_reallot ... FAILED
+
+failures:
+
+---- wire::apply_deal::tests::cr176_more_writes_one_new_trade stdout ----
+
+thread 'wire::apply_deal::tests::cr176_more_writes_one_new_trade' (2270958) panicked at /home/dipen/toolaah-wt/425-cr-185-d-665/crates/toolaah-core-bin/src/wire/apply_deal.rs:1575:9:
+assertion `left == right` failed: the 👍 and the CR-185 reallot row
+  left: 1
+ right: 2
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- wire::apply_deal::tests::cr185_booking_enqueues_one_reallot_before_head stdout ----
+
+thread 'wire::apply_deal::tests::cr185_booking_enqueues_one_reallot_before_head' (2270970) panicked at /home/dipen/toolaah-wt/425-cr-185-d-665/crates/toolaah-core-bin/src/wire/apply_deal.rs:2008:9:
+assertion `left == right` failed
+  left: [WaReact]
+ right: [WaReact, Reallot]
+
+---- wire::apply_deal::tests::cr185_failed_commit_sends_no_wake stdout ----
+
+thread 'wire::apply_deal::tests::cr185_failed_commit_sends_no_wake' (2270971) panicked at /home/dipen/toolaah-wt/425-cr-185-d-665/crates/toolaah-core-bin/src/wire/apply_deal.rs:2079:9:
+assertion `left == right` failed: enqueued in the dropped txn
+  left: 0
+ right: 1
+
+---- wire::apply_deal::tests::cr185_more_and_total_enqueue_one_reallot stdout ----
+
+thread 'wire::apply_deal::tests::cr185_more_and_total_enqueue_one_reallot' (2270973) panicked at /home/dipen/toolaah-wt/425-cr-185-d-665/crates/toolaah-core-bin/src/wire/apply_deal.rs:2033:13:
+assertion `left == right` failed: more
+  left: []
+ right: [Object {"trade_id": Number(41), "version": Number(1)}]
+
+
+failures:
+    wire::apply_deal::tests::cr176_more_writes_one_new_trade
+    wire::apply_deal::tests::cr185_booking_enqueues_one_reallot_before_head
+    wire::apply_deal::tests::cr185_failed_commit_sends_no_wake
+    wire::apply_deal::tests::cr185_more_and_total_enqueue_one_reallot
+
+test result: FAILED. 20 passed; 4 failed; 0 ignored; 0 measured; 23 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p toolaah-core-bin --lib`
+exit: 101
+$ cargo test -p toolaah-core-bin --test wire_trades cr185
+
+running 2 tests
+test cr185_failed_edit_fix_and_cancel_send_no_wake ... ok
+test cr185_saves_wake_after_the_inner_call ... FAILED
+
+failures:
+
+---- cr185_saves_wake_after_the_inner_call stdout ----
+
+thread 'cr185_saves_wake_after_the_inner_call' (2271126) panicked at crates/toolaah-core-bin/tests/wire_trades.rs:1228:5:
+create
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    cr185_saves_wake_after_the_inner_call
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 15 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p toolaah-core-bin --test wire_trades`
+exit: 101
+$ cargo test -p toolaah-core-bin --test workers cr185
+
+running 1 test
+test cr185_reallot_wake_claims_with_no_recheck ... FAILED
+
+failures:
+
+---- cr185_reallot_wake_claims_with_no_recheck stdout ----
+
+thread 'cr185_reallot_wake_claims_with_no_recheck' (2271298) panicked at crates/toolaah-core-bin/tests/common/mod.rs:436:6:
+called `Result::unwrap()` on an `Err` value: Elapsed(())
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    cr185_reallot_wake_claims_with_no_recheck
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 20 filtered out; finished in 5.00s
+
+error: test failed, to rerun pass `-p toolaah-core-bin --test workers`
+exit: 101

@@ -1,5 +1,11 @@
 //! `Writer`: the one-transaction trade insert and version-checked update every store and the
 //! adapter share (04-lld/00-contracts-db-ledger §3; contracts/sql/lock_order.txt).
+//!
+//! CR-185 (D-665): a create / `more` insert and an edit / `side_fix` / `total` update also insert
+//! one `reallot` outbox row `{"trade_id", "version"}` (the written version) after the trade
+//! statements and before `Ledger::append`, so `outbox` is locked before `ledger_head`. `fix` and
+//! `cancel` insert none; a no-op patch, `Missing`, `Stale` and any error leave none (no txn, or
+//! the dropped one).
 
 use sqlx::{PgConnection, Postgres, Transaction};
 use toolaah_ports::{
@@ -54,6 +60,10 @@ const FIX_SQL: &str = "UPDATE trade SET mcx_paise = $2, price_state = 'OPEN_PRIC
 
 const CANCEL_SQL: &str =
     "UPDATE trade SET void = true, version = version + 1, updated_at = now() WHERE id = $1";
+
+/// The re-allot trigger of a written trade (CR-185); the `reallot` worker parses this payload.
+const REALLOT_SQL: &str = "INSERT INTO outbox (kind, payload) VALUES ('reallot', \
+     jsonb_build_object('trade_id', $1::bigint, 'version', $2::bigint))";
 
 /// Writes only the bound non-NULL values; `serial` is set only when the group changes.
 const PATCH_SQL: &str = "UPDATE trade SET side = coalesce($2, side), \
@@ -144,7 +154,8 @@ impl Writer {
         tx.commit().await
     }
 
-    /// Inserts one trade (serial, ref, tax snapshot, dup key, event, commit) and returns it.
+    /// Inserts one trade (serial, ref, tax snapshot, dup key, `reallot` row, event, commit) and
+    /// returns it.
     pub(super) async fn insert(
         &self,
         body: &TradeCreate,
@@ -217,11 +228,13 @@ impl Writer {
             .await
             .map_err(map)?;
         let after = written(&mut tx, id).await?;
+        reallot(&mut tx, &after).await?;
         self.finish(tx, action, None, &after).await?;
         Ok(after.trade)
     }
 
-    /// Locks the trade, checks `expected`, applies `change`, appends the event and commits.
+    /// Locks the trade, checks `expected`, applies `change`, inserts the `reallot` row (`Qty` and
+    /// `Patch` only), appends the event and commits.
     /// `regroup` is the new (`commodity_id`, `side`) when the trade moves group: its advisory
     /// lock comes before the row lock and the row takes that group's next serial.
     pub(super) async fn update(
@@ -249,6 +262,7 @@ impl Writer {
             }
             None => None,
         };
+        let reallots = matches!(change, Change::Qty { .. } | Change::Patch(_));
         let q = match change {
             Change::Qty { qty, peti } => sqlx::query(SET_QTY_SQL)
                 .bind(id.get())
@@ -284,13 +298,16 @@ impl Writer {
         };
         q.execute(&mut *tx).await.map_err(map)?;
         let after = written(&mut tx, id).await?;
+        if reallots {
+            reallot(&mut tx, &after).await?;
+        }
         self.finish(tx, action, Some(before.json), &after).await?;
         Ok(Outcome::Written(Box::new(after.trade)))
     }
 
     /// `edit` / `side_fix`: checks the patch, then [`Self::update`]. An unknown id is
     /// `NOT_FOUND`, another version `VERSION_STALE`; a patch that changes nothing returns the
-    /// stored trade with no write and no event.
+    /// stored trade with no write, no event and no `reallot` row.
     pub(super) async fn patch(
         &self,
         id: TradeId,
@@ -401,6 +418,17 @@ async fn written(tx: &mut PgConnection, id: TradeId) -> Result<TradeRow, Error> 
         .await?
         .ok_or_else(|| internal("written trade not found"))?;
     trade_row(&row, ReallotState::Pending)
+}
+
+/// The `reallot` outbox row of `after` at its written version (CR-185).
+async fn reallot(tx: &mut PgConnection, after: &TradeRow) -> Result<(), Error> {
+    sqlx::query(REALLOT_SQL)
+        .bind(after.trade.id.get())
+        .bind(i64::from(after.trade.version.get()))
+        .execute(tx)
+        .await
+        .map_err(map)?;
+    Ok(())
 }
 
 fn not_found() -> Error {

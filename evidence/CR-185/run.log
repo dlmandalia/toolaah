@@ -1,0 +1,72 @@
+# CR-185 2026-12-18T03:36:52Z 06fa195b Linux 6.6.87.2-microsoft-standard-WSL2
+$ cargo test -p toolaah-trade --features postgres --test pg cr185
+
+running 5 tests
+test reallot::cr185_create_writes_one_reallot_row ... ok
+test reallot::cr185_fix_and_cancel_write_none ... ok
+test reallot::cr185_failed_ledger_writes_none ... ok
+test reallot::cr185_edit_side_fix_total_more_write_one_row_each ... ok
+test reallot::cr185_noop_and_stale_patch_write_none ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 28 filtered out; finished in 0.40s
+
+exit: 0
+$ cargo test -p toolaah-core-bin --lib cr185
+
+running 4 tests
+test wire::apply_deal::tests::cr185_failed_commit_sends_no_wake ... ok
+test wire::apply_deal::tests::cr185_booking_enqueues_one_reallot_before_head ... ok
+test wire::apply_deal::tests::cr185_more_and_total_enqueue_one_reallot ... ok
+test wire::apply_deal::tests::cr185_fix_already_and_refusal_enqueue_none ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 43 filtered out; finished in 0.00s
+
+exit: 0
+$ cargo test -p toolaah-core-bin --lib apply_deal
+
+running 24 tests
+test wire::apply_deal::tests::apply_deal_pricing_type_selection ... ok
+test wire::apply_deal::tests::apply_deal_peti_qty_checked ... ok
+test wire::apply_deal::tests::apply_deal_alias_count_two_is_validation_no_insert ... ok
+test wire::apply_deal::tests::apply_deal_trade_create_mapping ... ok
+test wire::apply_deal::tests::apply_deal_statement_order ... ok
+test wire::apply_deal::tests::apply_deal_pure_refusals_run_no_statement ... ok
+test wire::apply_deal::tests::cr176_differing_premiums_are_ambiguous ... ok
+test wire::apply_deal::tests::cr176_more_writes_one_new_trade ... ok
+test wire::apply_deal::tests::cr176_fix_refusals_write_nothing ... ok
+test wire::apply_deal::tests::cr176_redelivered_more_writes_no_second_trade ... ok
+test wire::apply_deal::tests::cr176_top_up_pure_refusals_run_no_statement ... ok
+test wire::apply_deal::tests::cr176_total_adds_only_the_balance ... ok
+test wire::apply_deal::tests::cr176_total_at_or_below_booked_replies_already ... ok
+test wire::apply_deal::tests::cr176_total_without_target_is_ambiguous ... ok
+test wire::apply_deal::tests::cr178_gc01i_grams_trade_create ... ok
+test wire::apply_deal::tests::cr176_whole_fix_single_candidate_applies ... ok
+test wire::apply_deal::tests::cr178_unit_form_commodity_and_unit_refusals ... ok
+test wire::apply_deal::tests::cr178_unit_form_converts_exactly ... ok
+test wire::apply_deal::tests::cr178_unit_form_statement_order ... ok
+test wire::apply_deal::tests::cr185_booking_enqueues_one_reallot_before_head ... ok
+test wire::apply_deal::tests::cr185_failed_commit_sends_no_wake ... ok
+test wire::apply_deal::tests::cr178_unit_form_pure_refusals_run_no_statement ... ok
+test wire::apply_deal::tests::cr185_fix_already_and_refusal_enqueue_none ... ok
+test wire::apply_deal::tests::cr185_more_and_total_enqueue_one_reallot ... ok
+
+test result: ok. 24 passed; 0 failed; 0 ignored; 0 measured; 23 filtered out; finished in 0.00s
+
+exit: 0
+$ cargo test -p toolaah-core-bin --test wire_trades cr185
+
+running 2 tests
+test cr185_failed_edit_fix_and_cancel_send_no_wake ... ok
+test cr185_saves_wake_after_the_inner_call ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 15 filtered out; finished in 0.00s
+
+exit: 0
+$ cargo test -p toolaah-core-bin --test workers cr185
+
+running 1 test
+test cr185_reallot_wake_claims_with_no_recheck ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 20 filtered out; finished in 0.00s
+
+exit: 0

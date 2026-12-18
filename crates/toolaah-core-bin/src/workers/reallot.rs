@@ -3,7 +3,12 @@
 //! (04-lld/02-w2-core-bin §2 `reallot`, §4 "re-allot after COMMIT"; m9).
 //!
 //! - **Trigger.** `outbox::next_batch` (the M21 claim, its wake and the earliest `due_at`, rechecked
-//!   at least every `holding::RECHECK`) on a queue that claims only `reallot` rows.
+//!   at least every `holding::RECHECK`) on a queue that claims only `reallot` rows. The rows come
+//!   from the save txns (CR-185: `toolaah-trade` pg `Writer`, `wire/apply_deal.rs`), which never
+//!   reach this queue, so the saves signal the process-wide [`REALLOT_WAKE`] after COMMIT and
+//!   [`spawn_with`] forwards each signal to the queue's own wake until shutdown. `next_batch`
+//!   enables that wake before each claim and `Notify` keeps one permit for a signal with no
+//!   waiter, so a signal during a claim or a pass is not lost.
 //! - **DB class.** writes, inside M12's `reallot`; the claim itself is M21's.
 //! - **Concurrency.** 1, under the `AppState.cpu.solver` permit. Acquire waits at most
 //!   [`SOLVER_WAIT`] on `Clock`; on timeout the trade's rows go back with `Queue::fail` (retry after
@@ -37,10 +42,11 @@
 #![allow(clippy::result_large_err)]
 
 use std::collections::BTreeMap;
-use std::sync::Arc;
+use std::sync::{Arc, LazyLock};
 use std::time::Duration;
 
 use serde::Deserialize;
+use tokio::sync::Notify;
 use tokio::task::JoinHandle;
 use toolaah_alloc::reallot::{ReallotStamps, with_stamps};
 use toolaah_clock::Mono;
@@ -57,6 +63,11 @@ use crate::state::{AppState, Shutdown, acquire};
 pub const SOLVER_WAIT: Duration = Duration::from_secs(3);
 /// SSE event name for a finished re-allot.
 pub const EVENT: &str = "reallot";
+
+/// The process-wide re-allot wake (CR-185): a save signals it after COMMIT (`app.rs`
+/// `StampTrades`, `wire/apply_deal.rs` `PetiDeal`) and [`spawn_with`] forwards it to its queue's
+/// own wake until shutdown.
+pub static REALLOT_WAKE: LazyLock<Arc<Notify>> = LazyLock::new(|| Arc::new(Notify::new()));
 
 #[derive(Deserialize)]
 struct Payload {
@@ -127,8 +138,18 @@ pub fn spawn(s: &AppState, sd: Shutdown) -> JoinHandle<()> {
     )
 }
 
-/// The reallot loop on `queue` (which claims only `reallot` rows), under `supervise`.
+/// The reallot loop on `queue` (which claims only `reallot` rows), under `supervise`, plus a task
+/// that forwards [`REALLOT_WAKE`] to `queue`'s wake until shutdown.
 pub fn spawn_with(s: &AppState, sd: Shutdown, queue: Arc<Queue>) -> JoinHandle<()> {
+    let (wake, until) = (queue.notifier(), sd.clone());
+    tokio::spawn(async move {
+        loop {
+            tokio::select! {
+                () = REALLOT_WAKE.notified() => wake.notify_one(),
+                () = until.wait() => return,
+            }
+        }
+    });
     let state = s.clone();
     let stop = sd.clone();
     supervise(s, sd, "reallot", move |health| {

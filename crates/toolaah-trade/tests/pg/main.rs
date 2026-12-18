@@ -7,6 +7,7 @@
 mod cut;
 mod db;
 mod in_tx;
+mod reallot;
 
 use std::sync::Arc;
 
