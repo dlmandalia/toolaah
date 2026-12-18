@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
 # CR-184 evidence run (D-664): the U3.02c flows on the PC stack with core on the real clock, on a
-# scratch database seeded with free silver stock. A copy of evidence/CR-184/run.sh (same driver
+# scratch database seeded with free silver stock. A copy of evidence/CR-183/run.sh (same driver
 # tests/e2e/latency/ui/real_clock.rs, live test latency_ui::ui::live::u3_02c_real_clock,
-# SAMPLE_N = 200 attempts per flow, save then dashboard then re-allot; same U302C_* env, lock,
+# SAMPLE_N = 200 attempts per flow, save then dashboard then re-allot; same U302C_* test env, lock,
 # secrets, build, log capture and trap). The differences: the scratch project is toolaah-cr184,
-# the env names are CR184_*, the output dir defaults to evidence/CR-184, and one stock seed step.
+# the script's own env names are CR184_* (CR183_* there), the output dir defaults to
+# evidence/CR-184, and one stock seed step.
 # The TEMPORARY compose.test.yml edit is the CR-183 one: the top-level `name:` becomes
 # toolaah-cr184, the two lines that publish 127.0.0.1:55432 are removed (so the shared project
 # and its Postgres are untouched), and toolaah-core gets `environment: TOOLAAH_TEST_REAL_CLOCK=1`

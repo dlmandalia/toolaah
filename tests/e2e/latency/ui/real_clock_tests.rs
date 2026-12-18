@@ -668,7 +668,6 @@ fn real_clock_reallot_attempts_equal_samples_plus_incomplete() {
     assert_eq!(d.port().reallot_calls.len(), n);
 }
 
-/// A `metric_latency` re-allot row from points (µs) and an outcome.
 /// CR-184 (D-664): every re-allot throwaway trade is exactly one silver
 /// peti, `qty` `"300000"` kg at 1e-4 kg (`contracts/openapi/core-v1.yaml`
 /// `Qty.value`; silver `package_qty` 300000 in
@@ -712,6 +711,7 @@ fn real_clock_reallot_trade_is_one_silver_peti() {
     }
 }
 
+/// A `metric_latency` re-allot row from points (µs) and an outcome.
 fn row(p: [Option<i64>; 6], outcome: &str) -> ReallotRow {
     ReallotRow {
         t_commit: p[0],
