@@ -1,0 +1,61 @@
+# CR-184 red run: the new pin test before Requirement 1.
+# Red step: SILVER_PETI_QTY_E4 exists and create_trade_request uses it, but it is set to the
+# issue's literal "30" (0.003 kg). The test asserts the literal "300000". Diff of the red step against HEAD:
+$ git diff -- tests/e2e/latency/ui/real_clock.rs
+diff --git a/tests/e2e/latency/ui/real_clock.rs b/tests/e2e/latency/ui/real_clock.rs
+index 4bc47724..8b17e708 100644
+--- a/tests/e2e/latency/ui/real_clock.rs
++++ b/tests/e2e/latency/ui/real_clock.rs
+@@ -66,6 +66,11 @@ pub const DASHBOARD_TIMEOUT: Duration = Duration::from_secs(10);
+ pub const SETUP_TIMEOUT: Duration = Duration::from_secs(10);
+ /// `commodity.id` of silver (first row of `contracts/sql/0001_unit_commodity.sql`).
+ pub const SILVER_ID: i64 = 1;
++/// One silver peti as a wire qty: 30 kg at 1e-4 kg, silver `package_qty`
++/// in `contracts/sql/0001_unit_commodity.sql`. `Qty.value` in
++/// `contracts/openapi/core-v1.yaml` is a string i64 at 1e-4 of the base
++/// unit, so `"30"` would be 0.003 kg (CR-184 / D-664).
++pub const SILVER_PETI_QTY_E4: &str = "30";
+ /// Wait for a sample's `metric_latency` re-allot row: above the 3 s hard
+ /// cap plus the worker's 1 s recheck (`holding::RECHECK`), so a slow
+ /// re-allot is measured and failed by the gate instead of being cut off.
+@@ -454,7 +459,7 @@ pub fn create_trade_request(idem: &str, counterparty_id: i64, seq: usize) -> Req
+         "trade_type": "NORMAL",
+         "counterparty_id": counterparty_id,
+         "commodity_id": SILVER_ID,
+-        "qty": { "value": "300000", "unit_code": "kg" },
++        "qty": { "value": SILVER_PETI_QTY_E4, "unit_code": "kg" },
+         "premium_paise": create_premium(seq).to_string(),
+         "mcx_paise": "15016900",
+         "promised_date": "2026-12-01",
+
+run: linux
+date: 2026-12-18T01:00:09Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+rust: rustc 1.100.0 (0ef1bc386 2026-11-09)
+checkout: e421f535 (factory/424-cr-184-d-664), base origin/main e421f535
+
+$ cargo test --locked -p toolaah-e2e real_clock_reallot_trade_is_one_silver_peti
+    Finished `test` profile [unoptimized] target(s) in 29.30s
+     Running unittests lib.rs (/home/dipen/.cargo-target/915/debug/build/toolaah-e2e/a30c0921479627ad/out/toolaah_e2e-a30c0921479627ad)
+
+running 1 test
+test latency_ui::ui::real_clock_tests::real_clock_reallot_trade_is_one_silver_peti ... FAILED
+
+failures:
+
+---- latency_ui::ui::real_clock_tests::real_clock_reallot_trade_is_one_silver_peti stdout ----
+
+thread 'latency_ui::ui::real_clock_tests::real_clock_reallot_trade_is_one_silver_peti' (1826906) panicked at /home/dipen/toolaah-wt/424-cr-184-d-664/tests/e2e/latency/ui/real_clock_tests.rs:710:13:
+assertion `left == right` failed: reallot-trade: {"commodity_id":1,"counterparty_id":42,"mcx_paise":"15016900","premium_paise":"50000","pricing_type":"FIXED_MCX","promised_date":"2026-12-01","qty":{"unit_code":"kg","value":"30"},"side":"buy","trade_type":"NORMAL"}
+  left: String("30")
+ right: "300000"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    latency_ui::ui::real_clock_tests::real_clock_reallot_trade_is_one_silver_peti
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 425 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p toolaah-e2e --lib`
+exit: 101

@@ -1,0 +1,103 @@
+toolaah-core-1  | toolaah-core-bin: WARN clock: TOOLAAH_TEST_REAL_CLOCK=1, the test stack runs on the real SystemClock; POST /v1/test/clock has no effect on it
+toolaah-core-1  | toolaah-core-bin: DoService unset: no valid default_issuer setting
+toolaah-core-1  | toolaah-core-bin: Asks unset: no valid default_issuer setting
+toolaah-core-1  | toolaah-core-bin: WARN port Ledger not wired in the test stack; placeholder answers 503
+toolaah-core-1  | toolaah-core-bin: WARN port DoService not wired in the test stack; placeholder answers 503
+toolaah-core-1  | toolaah-core-bin: WARN port VaultDelivery not wired in the test stack; placeholder answers 503
+toolaah-core-1  | toolaah-core-bin: WARN port Recon not wired in the test stack; placeholder answers 503
+toolaah-core-1  | toolaah-core-bin: WARN port Asks not wired in the test stack; placeholder answers 503
+toolaah-core-1  | toolaah-core-bin: WARN port Sheet not wired in the test stack; placeholder answers 503
+toolaah-core-1  | toolaah-core-bin: scheduler: digest: no source yet
+toolaah-core-1  | toolaah-core-bin: ingest: M28 serve_stdio() framing is not on this base; no warm child (A29)
+toolaah-core-1  | toolaah-alloc: allotment_bar_cap_hit=1 free_bars=220
+toolaah-core-1  | toolaah-alloc: allotment_bar_cap_hit=1 free_bars=219
+toolaah-core-1  | toolaah-alloc: allotment_bar_cap_hit=1 free_bars=218
+toolaah-core-1  | toolaah-alloc: allotment_bar_cap_hit=1 free_bars=217
+toolaah-core-1  | toolaah-alloc: allotment_bar_cap_hit=1 free_bars=216
+toolaah-core-1  | toolaah-alloc: allotment_bar_cap_hit=1 free_bars=215
+toolaah-core-1  | toolaah-alloc: allotment_bar_cap_hit=1 free_bars=214
+toolaah-core-1  | toolaah-alloc: allotment_bar_cap_hit=1 free_bars=213
+toolaah-core-1  | toolaah-alloc: allotment_bar_cap_hit=1 free_bars=212
+toolaah-core-1  | toolaah-alloc: allotment_bar_cap_hit=1 free_bars=211
+toolaah-core-1  | toolaah-alloc: allotment_bar_cap_hit=1 free_bars=210
+toolaah-core-1  | toolaah-alloc: allotment_bar_cap_hit=1 free_bars=209
+toolaah-core-1  | toolaah-alloc: allotment_bar_cap_hit=1 free_bars=208
+toolaah-core-1  | toolaah-alloc: allotment_bar_cap_hit=1 free_bars=207
+toolaah-core-1  | toolaah-alloc: allotment_bar_cap_hit=1 free_bars=206
+toolaah-core-1  | toolaah-alloc: allotment_bar_cap_hit=1 free_bars=205
+toolaah-core-1  | toolaah-alloc: allotment_bar_cap_hit=1 free_bars=204
+toolaah-core-1  | toolaah-alloc: allotment_bar_cap_hit=1 free_bars=203
+toolaah-core-1  | toolaah-alloc: allotment_bar_cap_hit=1 free_bars=202
+toolaah-core-1  | toolaah-alloc: allotment_bar_cap_hit=1 free_bars=201
+toolaah-core-1  | toolaah-alloc: allotment_bar_cap_hit=1 free_bars=200
+toolaah-core-1  | toolaah-alloc: allotment_bar_cap_hit=1 free_bars=199
+toolaah-core-1  | toolaah-alloc: allotment_bar_cap_hit=1 free_bars=198
+toolaah-core-1  | toolaah-alloc: allotment_bar_cap_hit=1 free_bars=197
+toolaah-core-1  | toolaah-alloc: allotment_bar_cap_hit=1 free_bars=196
+toolaah-core-1  | toolaah-alloc: allotment_bar_cap_hit=1 free_bars=195
+toolaah-core-1  | toolaah-alloc: allotment_bar_cap_hit=1 free_bars=194
+toolaah-core-1  | toolaah-alloc: allotment_bar_cap_hit=1 free_bars=193
+toolaah-core-1  | toolaah-alloc: allotment_bar_cap_hit=1 free_bars=192
+toolaah-core-1  | toolaah-alloc: allotment_bar_cap_hit=1 free_bars=191
+toolaah-core-1  | toolaah-alloc: allotment_bar_cap_hit=1 free_bars=190
+toolaah-core-1  | toolaah-alloc: allotment_bar_cap_hit=1 free_bars=189
+toolaah-core-1  | toolaah-alloc: allotment_bar_cap_hit=1 free_bars=188
+toolaah-core-1  | toolaah-alloc: allotment_bar_cap_hit=1 free_bars=187
+toolaah-core-1  | toolaah-alloc: allotment_bar_cap_hit=1 free_bars=186
+toolaah-core-1  | toolaah-alloc: allotment_bar_cap_hit=1 free_bars=185
+toolaah-core-1  | toolaah-alloc: allotment_bar_cap_hit=1 free_bars=184
+toolaah-core-1  | toolaah-alloc: allotment_bar_cap_hit=1 free_bars=183
+toolaah-core-1  | toolaah-alloc: allotment_bar_cap_hit=1 free_bars=182
+toolaah-core-1  | toolaah-alloc: allotment_bar_cap_hit=1 free_bars=181
+toolaah-core-1  | toolaah-alloc: allotment_bar_cap_hit=1 free_bars=180
+toolaah-core-1  | toolaah-alloc: allotment_bar_cap_hit=1 free_bars=179
+toolaah-core-1  | toolaah-alloc: allotment_bar_cap_hit=1 free_bars=178
+toolaah-core-1  | toolaah-alloc: allotment_bar_cap_hit=1 free_bars=177
+toolaah-core-1  | toolaah-alloc: allotment_bar_cap_hit=1 free_bars=176
+toolaah-core-1  | toolaah-alloc: allotment_bar_cap_hit=1 free_bars=175
+toolaah-core-1  | toolaah-alloc: allotment_bar_cap_hit=1 free_bars=174
+toolaah-core-1  | toolaah-alloc: allotment_bar_cap_hit=1 free_bars=173
+toolaah-core-1  | toolaah-alloc: allotment_bar_cap_hit=1 free_bars=172
+toolaah-core-1  | toolaah-alloc: allotment_bar_cap_hit=1 free_bars=171
+toolaah-core-1  | toolaah-alloc: allotment_bar_cap_hit=1 free_bars=170
+toolaah-core-1  | toolaah-alloc: allotment_bar_cap_hit=1 free_bars=169
+toolaah-core-1  | toolaah-alloc: allotment_bar_cap_hit=1 free_bars=168
+toolaah-core-1  | toolaah-alloc: allotment_bar_cap_hit=1 free_bars=167
+toolaah-core-1  | toolaah-alloc: allotment_bar_cap_hit=1 free_bars=166
+toolaah-core-1  | toolaah-alloc: allotment_bar_cap_hit=1 free_bars=165
+toolaah-core-1  | toolaah-alloc: allotment_bar_cap_hit=1 free_bars=164
+toolaah-core-1  | toolaah-alloc: allotment_bar_cap_hit=1 free_bars=163
+toolaah-core-1  | toolaah-alloc: allotment_bar_cap_hit=1 free_bars=162
+toolaah-core-1  | toolaah-alloc: allotment_bar_cap_hit=1 free_bars=161
+toolaah-core-1  | toolaah-alloc: allotment_bar_cap_hit=1 free_bars=160
+toolaah-core-1  | toolaah-alloc: allotment_bar_cap_hit=1 free_bars=159
+toolaah-core-1  | toolaah-alloc: allotment_bar_cap_hit=1 free_bars=158
+toolaah-core-1  | toolaah-alloc: allotment_bar_cap_hit=1 free_bars=157
+toolaah-core-1  | toolaah-alloc: allotment_bar_cap_hit=1 free_bars=156
+toolaah-core-1  | toolaah-alloc: allotment_bar_cap_hit=1 free_bars=155
+toolaah-core-1  | toolaah-alloc: allotment_bar_cap_hit=1 free_bars=154
+toolaah-core-1  | toolaah-alloc: allotment_bar_cap_hit=1 free_bars=153
+toolaah-core-1  | toolaah-alloc: allotment_bar_cap_hit=1 free_bars=152
+toolaah-core-1  | toolaah-alloc: allotment_bar_cap_hit=1 free_bars=151
+toolaah-core-1  | toolaah-alloc: allotment_bar_cap_hit=1 free_bars=150
+toolaah-core-1  | toolaah-alloc: allotment_bar_cap_hit=1 free_bars=149
+toolaah-core-1  | toolaah-alloc: allotment_bar_cap_hit=1 free_bars=148
+toolaah-core-1  | toolaah-alloc: allotment_bar_cap_hit=1 free_bars=147
+toolaah-core-1  | toolaah-alloc: allotment_bar_cap_hit=1 free_bars=146
+toolaah-core-1  | toolaah-alloc: allotment_bar_cap_hit=1 free_bars=145
+toolaah-core-1  | toolaah-alloc: allotment_bar_cap_hit=1 free_bars=144
+toolaah-core-1  | toolaah-alloc: allotment_bar_cap_hit=1 free_bars=143
+toolaah-core-1  | toolaah-alloc: allotment_bar_cap_hit=1 free_bars=142
+toolaah-core-1  | toolaah-alloc: allotment_bar_cap_hit=1 free_bars=141
+toolaah-core-1  | toolaah-alloc: allotment_bar_cap_hit=1 free_bars=140
+toolaah-core-1  | toolaah-alloc: allotment_bar_cap_hit=1 free_bars=139
+toolaah-core-1  | toolaah-alloc: allotment_bar_cap_hit=1 free_bars=138
+toolaah-core-1  | toolaah-alloc: allotment_bar_cap_hit=1 free_bars=137
+toolaah-core-1  | toolaah-alloc: allotment_bar_cap_hit=1 free_bars=136
+toolaah-core-1  | toolaah-alloc: allotment_bar_cap_hit=1 free_bars=135
+toolaah-core-1  | toolaah-alloc: allotment_bar_cap_hit=1 free_bars=134
+toolaah-core-1  | toolaah-alloc: allotment_bar_cap_hit=1 free_bars=133
+toolaah-core-1  | toolaah-alloc: allotment_bar_cap_hit=1 free_bars=132
+toolaah-core-1  | toolaah-alloc: allotment_bar_cap_hit=1 free_bars=131
+toolaah-core-1  | toolaah-alloc: allotment_bar_cap_hit=1 free_bars=130
+toolaah-core-1  | toolaah-alloc: allotment_bar_cap_hit=1 free_bars=129
