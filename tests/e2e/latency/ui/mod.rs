@@ -18,20 +18,25 @@
 //!   and dashboard one `GET /v1/dashboard`, both timed client-side,
 //!   request sent to response read: the stack records no M35 save
 //!   t2 -> t6 points, so this is the fallback (`evidence/CR-173/defects.md`).
-//!   Re-allot saves one more throwaway trade per sample, then the real port
-//!   ([`real_clock::StackCore`]) inserts that save's `reallot` outbox row
-//!   itself, because no product code enqueues one (CR-179 defect b), and
-//!   reads the G7 points core wrote to `metric_latency`. A row is matched
-//!   as the multiset difference of the `path = 'reallot'` rows before the
-//!   insert and after the wait (the table has no trade key, so samples run
-//!   one at a time); [`real_clock::sample_from_rows`] keeps exactly one new
-//!   `ok` row with six non-null, non-negative points unchanged and fails
-//!   the sample otherwise. Two guards stop the run as `Unsupported`: no
-//!   row for the first sample (on `compose.test.yml` core runs on the
-//!   `FakeClock`, and an outbox row inserted from outside wakes no worker),
-//!   and a `t_commit` not after the previous valid sample's (core's clock
-//!   does not move with real time). The DB is `replay::addrs::db_addr()`
-//!   (`TOOLAAH_REPLAY_DB_ADDR`, e.g. the scratch Postgres container) as
+//!   Re-allot creates and saves one more throwaway trade per sample; the
+//!   create and the save each write their own `reallot` outbox row and
+//!   wake the worker (CR-185). The driver writes nothing to the DB: through
+//!   the real port ([`real_clock::StackCore`]) it only reads the G7 points
+//!   core wrote to `metric_latency`. A row is matched as the multiset
+//!   difference of the `path = 'reallot'` rows before a write and after the
+//!   wait (the table has no trade or version column, so samples run one at
+//!   a time). The create-row wait comes first: the driver waits for the
+//!   create's own `ok` row ([`real_clock::create_from_rows`]), then re-reads
+//!   the trade with `GET /v1/trades/{id}` (`reallot_state` `DONE`), because
+//!   that re-allot bumps `trade.version`, and only then takes the baseline
+//!   and sends the PATCH with the re-read version.
+//!   [`real_clock::sample_from_rows`] keeps exactly one new `ok` row with
+//!   six non-null, non-negative points unchanged and fails the sample
+//!   otherwise. Two guards stop the run as `Unsupported`: no row for the
+//!   first sample (the stack did not pick up the product's row, e.g. core
+//!   on the `FakeClock`), and a `t_commit` not after the previous valid
+//!   sample's (core's clock does not move with real time). The DB is
+//!   `replay::addrs::db_addr()` (`TOOLAAH_REPLAY_DB_ADDR`, e.g. the scratch Postgres container) as
 //!   `toolaah_app`, password from `tests/.secrets/pg_app_password`. Its
 //!   self-tests (`real_clock_tests.rs`) use a fake core and timer and need
 //!   no stack or DB. It never touches `/v1/test/clock`.

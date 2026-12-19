@@ -1,12 +1,16 @@
-//! Live U3.02c run on the PC stack with [`RealClockDriver`] (CR-173, CR-181).
-//! Needs a running `compose.test.yml` stack; see `latency/ui/mod.rs`.
-//! Re-allot goes through [`StackCore`]: per sample the port inserts the
-//! save's `reallot` outbox row itself (no product code enqueues one, CR-179
-//! defect b) and reads the one new `metric_latency` re-allot row, from the
-//! DB at `addrs::db_addr()` (`TOOLAAH_REPLAY_DB_ADDR`) with the password in
-//! `tests/.secrets/pg_app_password`. No row for the first sample, or a
-//! `t_commit` that does not advance, stops the run as `Unsupported`. It
-//! never calls `/v1/test/clock` and never writes into `evidence/U3.02c/`.
+//! Live U3.02c run on the PC stack with [`RealClockDriver`] (CR-173, CR-181,
+//! CR-186). Needs a running `compose.test.yml` stack; see `latency/ui/mod.rs`.
+//! Re-allot is product-triggered: the trade create and the save each write
+//! their own `reallot` outbox row and wake the worker (CR-185). Through
+//! [`StackCore`] the driver only reads `metric_latency` re-allot rows, from
+//! the DB at `addrs::db_addr()` (`TOOLAAH_REPLAY_DB_ADDR`) with the password
+//! in `tests/.secrets/pg_app_password`, and writes nothing to the DB. The
+//! rows have no trade key, so per sample it waits for the create's own row,
+//! re-reads the trade's version with `GET /v1/trades/{id}` (that re-allot
+//! bumps it), and then takes the PATCH's one new row. No row for the first
+//! sample, or a `t_commit` that does not advance, stops the run as
+//! `Unsupported`. It never calls `/v1/test/clock` and never writes into
+//! `evidence/U3.02c/`.
 
 use std::collections::BTreeMap;
 use std::net::SocketAddr;
@@ -24,8 +28,11 @@ use crate::replay::timing::Stopwatch;
 use crate::stack::{RetryPolicy, wait_healthy};
 
 /// How each re-allot sample is triggered, printed into the run log.
-const REALLOT_TRIGGER: &str = "driver-inserted `reallot` outbox row after the save; no product \
-                               code enqueues it (CR-179 defect b)";
+const REALLOT_TRIGGER: &str = "product-written `reallot` outbox rows of the trade create and the \
+                               save, which wake the worker (CR-185); the driver writes nothing to \
+                               the DB, waits for the create's own row and re-reads the bumped \
+                               version (GET /v1/trades/{id}) before the PATCH, as metric_latency \
+                               has no trade or version column";
 
 /// Where the summary goes; required, never defaulted into `evidence/`.
 const SUMMARY_OUT: &str = "U302C_SUMMARY_OUT";
