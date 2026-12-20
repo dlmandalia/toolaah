@@ -462,6 +462,12 @@ fn full_golden_set_replays_within_5_min_on_fake_clock() {
     let start = sw.now();
     let outs = replay_all(&mut r, &cases);
     let took = sw.now().saturating_sub(start);
+    println!(
+        "full golden set wall {} ms, {} cases (budget {} ms)",
+        took.as_millis(),
+        cases.len(),
+        timing::FULL_SET_BUDGET.as_millis()
+    );
     assert_eq!(outs.len(), cases.len());
     assert!(
         took <= timing::FULL_SET_BUDGET,
