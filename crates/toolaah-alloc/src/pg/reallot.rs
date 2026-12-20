@@ -5,7 +5,7 @@ use std::sync::Arc;
 
 use sqlx::{PgConnection, PgPool};
 use toolaah_ports::{
-    Clock, Error, ErrorCode, Plan, PlanLine, ReallotState, SolveBar, SolveInput, SolveTrade,
+    Clock, Error, ErrorCode, Plan, PlanLine, ReallotState, Side, SolveBar, SolveInput, SolveTrade,
 };
 use toolaah_types::{AllocationId, BarId, LegalEntityId, Qty, TradeId, Version};
 
@@ -14,10 +14,11 @@ use super::error::{internal, map};
 use super::row::{date_text, parse_date, price_state, side};
 use crate::reallot::{ApplyOutcome, ReadSet, ReallotStore, RowRef, Snapshot};
 
-/// The trade, its counterparty's legal co and its commodity's base unit.
+/// The trade, its counterparty's legal co, its commodity's base unit and its `promised_date`
+/// (`NULL` is HOLD).
 const TRADE: &str = "SELECT t.id, t.side, p.legal_entity_id, \
      to_char(t.trade_day, 'YYYY-MM-DD'), t.serial, t.qty, t.price_state, t.version, \
-     t.commodity_id, c.base_unit \
+     t.commodity_id, c.base_unit, to_char(t.promised_date, 'YYYY-MM-DD') \
      FROM trade t \
      JOIN party p ON p.id = t.counterparty_id \
      JOIN commodity c ON c.id = t.commodity_id \
@@ -70,7 +71,19 @@ const INSERT: &str = "INSERT INTO allocation \
 
 const BUMP_TRADE: &str = "UPDATE trade SET version = version + 1, updated_at = now() WHERE id = $1";
 
-type TradeRow = (i64, String, i64, String, i32, i64, String, i32, i64, String);
+type TradeRow = (
+    i64,
+    String,
+    i64,
+    String,
+    i32,
+    i64,
+    String,
+    i32,
+    i64,
+    String,
+    Option<String>,
+);
 type LiveRow = (i64, i64, bool, String, i32, i64, i32);
 type FreeRow = (i64, i64, i32);
 type LockedAlloc = (i64, i32, i64, i64, bool, String);
@@ -127,10 +140,17 @@ impl PgReallotStore {
 
         let id = TradeId::new(t.0);
         let version = Version::new(t.7);
+        let trade_side = side(&t.1)?;
+        // FR-124 (CR-189): `Reallot` applies `future_gate::is_due` to a sale's date.
+        let sale_promised_date = if trade_side == Side::Sell {
+            Some(t.10.as_deref().map(parse_date).transpose()?)
+        } else {
+            None
+        };
         let mut input = SolveInput::default();
         input.trades.push(SolveTrade::new(
             id,
-            side(&t.1)?,
+            trade_side,
             LegalEntityId::new(t.2),
             parse_date(&t.3)?,
             t.4,
@@ -182,6 +202,7 @@ impl PgReallotStore {
                 },
                 read_set: ReadSet { rows },
                 bar_cap,
+                sale_promised_date,
             },
             live: current,
             base_unit: t.9,

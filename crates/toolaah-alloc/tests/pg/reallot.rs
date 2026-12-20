@@ -11,7 +11,8 @@ use toolaah_ports::{
 use toolaah_types::{AllocationId, BarId, LegalEntityId, TradeId, Version};
 
 use crate::support::{
-    Covering, FixedClock, RecordingCapLog, TODAY_TEXT, TestDb, World, clock, qty, sell, test_db,
+    Covering, FixedClock, NewTrade, RecordingCapLog, TODAY_TEXT, TestDb, World, clock, qty, sell,
+    test_db,
 };
 
 fn store(db: &TestDb) -> PgReallotStore {
@@ -550,4 +551,70 @@ async fn pg_reallot_cap_hit_129_free_coverable_is_a_plan_and_logs() {
     assert_eq!(got, Ok(()));
     assert_eq!(live, 2);
     assert_eq!(hits, vec![CapHit { free_bars: 129 }]);
+}
+
+/// CR-189 (FR-124): the snapshot carries a sale's `promised_date` (HOLD is `Some(None)`) and
+/// `None` for a buy; re-allot of a sale promised after today, with one free bar that fits it,
+/// writes no allocation and leaves the bar free.
+#[tokio::test]
+async fn pg_reallot_future_sale_gets_no_bar() {
+    let Some(db) = test_db("ra_future").await else {
+        return;
+    };
+    let w = World::seed(&db).await;
+    let future = NewTrade {
+        promised: Some("2026-12-10"),
+        ..sell(w.usha, w.silver, 1, 300_000)
+    };
+    let t1 = db.trade(future).await;
+    let hold = db
+        .trade(NewTrade {
+            promised: None,
+            ..sell(w.usha, w.silver, 2, 300_000)
+        })
+        .await;
+    let buy = db
+        .trade(NewTrade {
+            side: "buy",
+            ..sell(w.mohan, w.silver, 3, 300_000)
+        })
+        .await;
+    let bar = db.bar(w.silver, w.silver_receipt, 1, "S1", 300_000).await;
+    db.outbox_reallot(t1, 1, "NEW").await;
+    let s = store(&db);
+    let promised = |t: i64| {
+        let s = s.clone();
+        async move {
+            s.snapshot(TradeId::new(t))
+                .await
+                .unwrap()
+                .sale_promised_date
+        }
+    };
+    let dec_10 = IstDate {
+        year: 2026,
+        month: 12,
+        day: 10,
+    };
+    assert_eq!(promised(t1).await, Some(Some(dec_10)));
+    assert_eq!(promised(hold).await, Some(None), "HOLD");
+    assert_eq!(promised(buy).await, None, "a buy");
+
+    let got = Reallot::new(s.clone(), Covering, FixedClock)
+        .reallot(TradeId::new(t1), Version::INITIAL)
+        .await;
+
+    assert_eq!(got, Ok(()));
+    let rows = db.allocation_rows().await;
+    assert!(
+        !rows.iter().any(|r| r.trade_id == t1 || r.bar_id == bar),
+        "no allocation for the sale or on the bar: {rows:?}"
+    );
+    let snap = s.snapshot(TradeId::new(t1)).await.unwrap();
+    assert_eq!(snap.version, Version::INITIAL, "no version bump");
+    assert!(
+        snap.input.bars.iter().any(|b| b.id == BarId::new(bar)),
+        "bar {bar} stays free"
+    );
+    db.drop_schema().await;
 }
