@@ -67,6 +67,18 @@
 //!   (it starts with the `q_no`, never echoes member text) and the claim DONE in one txn. A lookup
 //!   or `open` `Err` is `report(code)`, `CLAIM_LEASE_LOST` dropped. `QtyCutRouter` keeps `NoAsks`.
 //!
+//! CR-188: with `with_asks`, a deal whose `apply` returns [`Applied::AwaitingPremium`] (a `trade`
+//! booking, code or AI read, saved INCOMPLETE with MCX and no premium; FR-68) gets the premium ask
+//! step after the apply commit. [`AskLookup`] finding an ask for the message id ends it; else
+//! `Asks::open` runs once with kind `Ambiguous` (the contract `AskKind` has no premium kind, and a
+//! `settle_prem` ask would be read by M38 as a qty cut), `claim_key` the message id and payload
+//! `{"reason":"premium","trade_id":<id>,"trade_ref":"<ref>"}`. Its `AskRef` gets one `wa_reply`
+//! `<q_no> Premium for <party>, <quantity>?` (e.g. `Q-010 Premium for Chintamani, 7 peti?`), enqueued
+//! in its own short txn. The claim is already DONE, so the step never closes, reports or finishes
+//! it; a lookup, `open` or enqueue `Err` is dropped (no note, no retry, the trade stays). The ask has
+//! no side effect: a reply to the question takes the answer path unchanged, finds no `settle_prem`
+//! ask and is chat. Without `with_asks`, awaiting premium is the same as done.
+//!
 //! CR-177: [`InboundFlow::with_files`] adds the WA file path (FR-63) over the M28 `Ingest`, a
 //! [`MediaStore`], a [`StockWeights`] lookup, a [`PathBSave`] seam and a [`FileCodec`]; the AI is
 //! the adapter `with_ai` set.
@@ -153,7 +165,29 @@ const JPEG_MAGIC: &[u8] = &[0xFF, 0xD8, 0xFF];
 const PNG_MAGIC: &[u8] = &[0x89, 0x50, 0x4E, 0x47];
 
 /// Future returned by `ApplyDeal::apply`.
-pub type ApplyFuture<'a> = Pin<Box<dyn Future<Output = Result<(), Error>> + Send + 'a>>;
+pub type ApplyFuture<'a> = Pin<Box<dyn Future<Output = Result<Applied, Error>> + Send + 'a>>;
+
+/// What a committed `ApplyDeal::apply` wrote (CR-188).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Applied {
+    /// Committed; nothing more to do.
+    Done,
+    /// Committed: a `trade` booking saved INCOMPLETE with MCX and no premium (FR-68).
+    AwaitingPremium(AwaitingPremium),
+}
+
+/// The booking a premium ask names (CR-188).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct AwaitingPremium {
+    /// The created trade.
+    pub trade_id: TradeId,
+    /// Its `ref`.
+    pub trade_ref: String,
+    /// Its counterparty's `display_name`.
+    pub party: String,
+    /// The booked quantity as the group sees it, e.g. `7 peti` or `3 kg`.
+    pub quantity: String,
+}
 
 /// Future returned by the `QtyCutLookup` reads.
 pub type LookupFuture<'a, T> = Pin<Box<dyn Future<Output = Result<T, Error>> + Send + 'a>>;
@@ -198,7 +232,8 @@ impl Reaction {
 }
 
 /// Seam for the deal write: trade write, the 👍 `react` and claim DONE (`key`, `attempt_id`) in one
-/// transaction; `Err` means nothing was committed (04-lld/00-walkthrough step 5).
+/// transaction; `Ok` says what was committed, `Err` means nothing was (04-lld/00-walkthrough
+/// step 5).
 ///
 /// The real implementation is the W2 wiring (U2.08) or a port CR that lets `TradeService` join the
 /// claim's transaction; tests use a fake.
@@ -692,9 +727,10 @@ async fn run(ports: &Ports, task: &Task) {
     apply_deal(ports, task, intent).await;
 }
 
-/// A deal through `ApplyDeal::apply` with the 👍; `Ok` and a lost lease need nothing more. An
-/// `AMBIGUOUS` `top_up` or `fix` goes to the ask step (close 200 with no reply without
-/// `with_asks`); any other `Err` is `report(code)`.
+/// A deal through `ApplyDeal::apply` with the 👍; `Done` and a lost lease need nothing more,
+/// `AwaitingPremium` goes to the premium ask step with `with_asks` (CR-188). An `AMBIGUOUS`
+/// `top_up` or `fix` goes to the ask step (close 200 with no reply without `with_asks`); any other
+/// `Err` is `report(code)`.
 async fn apply_deal(ports: &Ports, task: &Task, intent: Intent) {
     let kind = intent.kind.clone();
     let mut ctx = WriteCtx::new(Source::Wa, task.sender.as_str());
@@ -705,7 +741,12 @@ async fn apply_deal(ports: &Ports, task: &Task, intent: Intent) {
         .apply(intent, ctx, &task.msg_id, task.attempt_id, react)
         .await;
     match applied {
-        Ok(()) => {}
+        Ok(Applied::Done) => {}
+        Ok(Applied::AwaitingPremium(booking)) => {
+            if let Some(asks) = &ports.ask {
+                premium_ask(ports, asks, task, &booking).await;
+            }
+        }
         Err(e) if e.code == ErrorCode::ClaimLeaseLost => {}
         Err(e) if e.code == ErrorCode::Ambiguous => {
             let question = match kind.as_deref() {
@@ -837,6 +878,39 @@ async fn ask(ports: &Ports, asks: &AskPorts, task: &Task, question: &Question) {
     let text = question.text(&opened.q_no);
     let reply = outbox_payload(&task.chat_jid, &task.msg_id, "text", &text);
     let _ = close(ports, task, 200, Some(reply)).await;
+}
+
+/// The premium ask step (module doc, CR-188): after the apply commit, reuse the message's ask or
+/// open one and queue its question in its own txn; every `Err` is dropped and the claim is never
+/// touched.
+async fn premium_ask(ports: &Ports, asks: &AskPorts, task: &Task, booking: &AwaitingPremium) {
+    let Ok(None) = asks.lookup.ask_for_claim(&task.msg_id).await else {
+        return;
+    };
+    let mut open = AskOpen::new(AskKind::Ambiguous, &task.chat_jid, premium_payload(booking));
+    open.claim_key = Some(task.msg_id.clone());
+    let Ok(opened) = asks.asks.open(open).await else {
+        return;
+    };
+    let text = format!(
+        "{} Premium for {}, {}?",
+        opened.q_no, booking.party, booking.quantity
+    );
+    let reply = outbox_payload(&task.chat_jid, &task.msg_id, "text", &text);
+    let _ = enqueue(ports, OutboxKind::WaReply, reply).await;
+}
+
+/// The premium ask's `ask.payload`: `{"reason":"premium","trade_id":<id>,"trade_ref":"<ref>"}`.
+fn premium_payload(booking: &AwaitingPremium) -> String {
+    let mut out = String::from("{\"reason\":");
+    push_json_str(&mut out, "premium");
+    out.push_str(&format!(
+        ",\"trade_id\":{},\"trade_ref\":",
+        booking.trade_id.get()
+    ));
+    push_json_str(&mut out, &booking.trade_ref);
+    out.push('}');
+    out
 }
 
 /// The AI path (module doc): one `extract` with no txn held, then the deal (after a 👀) or chat.
@@ -1135,11 +1209,13 @@ fn whole_ms(d: Duration) -> u32 {
 
 /// One txn: enqueue `reaction`, then COMMIT.
 async fn react(ports: &Ports, reaction: &Reaction) -> Result<(), Error> {
+    enqueue(ports, reaction.kind, reaction.payload()).await
+}
+
+/// One txn: enqueue one `kind` row of `payload`, then COMMIT.
+async fn enqueue(ports: &Ports, kind: OutboxKind, payload: String) -> Result<(), Error> {
     let mut tx = ports.db.tx().await?;
-    ports
-        .outbox
-        .enqueue(&mut tx, reaction.kind, reaction.payload())
-        .await?;
+    ports.outbox.enqueue(&mut tx, kind, payload).await?;
     tx.commit().await
 }
 

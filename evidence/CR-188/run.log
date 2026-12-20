@@ -1,0 +1,547 @@
+$ flock /home/dipen/.toolaah-factory/live-u322.lock bash evidence/CR-188/run.sh /home/dipen/toolaah-wt/428-cr-188-d-668
+run: live U3.01 replay with the FR-68 premium ask for a booking saved awaiting premium (CR-188)
+date: 2026-12-20T23:13:10Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+checkout: b8818b53 (factory/428-cr-188-d-668), base origin/main 27b4a8b8
+docker: 29.1.3
+
+## secrets (names only)
+$ bash tests/stack-secrets.sh
+kept tests/.secrets/pg_app_password
+kept tests/.secrets/pg_mon_password
+kept tests/.secrets/pg_repl_password
+kept tests/.secrets/pg_super_password
+
+## build the test images from this checkout
+$ bash deploy/images/test/build.sh
+== build toolaah-core:test
+== build toolaah-wa-bridge:test
+== build toolaah-ai-adapter:test
+== build toolaah-gowa-stub:test
+build exit: 0
+
+## temporary compose.test.yml edit (reverted by the trap)
+$ sed: name: toolaah-test -> toolaah-cr188; drop the toolaah-postgres ports: and 127.0.0.1:55432 lines
+diff --git a/compose.test.yml b/compose.test.yml
+index 2c895a9f..6a217c45 100644
+--- a/compose.test.yml
++++ b/compose.test.yml
+@@ -20,7 +20,7 @@
+ #   TOOLAAH_TEST_DB_STANDBY_NAME=vps
+ # Password is read from tests/.secrets/pg_app_password (not in the URL / this file).
+ 
+-name: toolaah-test
++name: toolaah-cr188
+ 
+ secrets:
+   pg_app_password:
+@@ -162,8 +162,6 @@ services:
+     image: postgres:16
+     profiles: ["db", "full"]
+     hostname: toolaah-postgres
+-    ports:
+-      - "127.0.0.1:55432:5432"
+     volumes:
+       - pgdata_t:/var/lib/postgresql/data
+     secrets:
+
+## up --wait
+$ docker compose -p toolaah-cr188 -f compose.test.yml --profile full up -d --wait
+ Network toolaah-cr188_default  Creating
+ Network toolaah-cr188_default  Created
+ Volume toolaah-cr188_pgdata_t  Creating
+ Volume toolaah-cr188_pgdata_t  Created
+ Volume toolaah-cr188_bridge_token_t  Creating
+ Volume toolaah-cr188_bridge_token_t  Created
+ Volume toolaah-cr188_waqueue_t  Creating
+ Volume toolaah-cr188_waqueue_t  Created
+ Volume toolaah-cr188_pgdata_t_standby  Creating
+ Volume toolaah-cr188_pgdata_t_standby  Created
+ Container toolaah-cr188-toolaah-gowa-stub-1  Creating
+ Container toolaah-cr188-toolaah-bridge-token-1  Creating
+ Container toolaah-cr188-toolaah-postgres-1  Creating
+ Container toolaah-cr188-toolaah-ai-adapter-1  Creating
+time="2026-12-20T23:13:35Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+time="2026-12-20T23:13:35Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+time="2026-12-20T23:13:35Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+time="2026-12-20T23:13:35Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+ Container toolaah-cr188-toolaah-gowa-stub-1  Created
+ Container toolaah-cr188-toolaah-ai-adapter-1  Created
+ Container toolaah-cr188-toolaah-postgres-1  Created
+ Container toolaah-cr188-toolaah-postgres-standby-1  Creating
+time="2026-12-20T23:13:36Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+ Container toolaah-cr188-toolaah-db-seed-1  Creating
+time="2026-12-20T23:13:36Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+ Container toolaah-cr188-toolaah-bridge-token-1  Created
+ Container toolaah-cr188-toolaah-postgres-standby-1  Created
+ Container toolaah-cr188-toolaah-db-seed-1  Created
+ Container toolaah-cr188-toolaah-core-1  Creating
+time="2026-12-20T23:13:36Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+time="2026-12-20T23:13:36Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+ Container toolaah-cr188-toolaah-core-1  Created
+ Container toolaah-cr188-toolaah-wa-bridge-1  Creating
+ Container toolaah-cr188-toolaah-wa-bridge-1  Created
+ Container toolaah-cr188-toolaah-gowa-stub-1  Starting
+ Container toolaah-cr188-toolaah-ai-adapter-1  Starting
+ Container toolaah-cr188-toolaah-bridge-token-1  Starting
+ Container toolaah-cr188-toolaah-postgres-1  Starting
+ Container toolaah-cr188-toolaah-bridge-token-1  Started
+ Container toolaah-cr188-toolaah-ai-adapter-1  Started
+ Container toolaah-cr188-toolaah-gowa-stub-1  Started
+ Container toolaah-cr188-toolaah-postgres-1  Started
+ Container toolaah-cr188-toolaah-postgres-1  Waiting
+ Container toolaah-cr188-toolaah-postgres-1  Waiting
+ Container toolaah-cr188-toolaah-postgres-1  Healthy
+ Container toolaah-cr188-toolaah-postgres-1  Healthy
+ Container toolaah-cr188-toolaah-db-seed-1  Starting
+ Container toolaah-cr188-toolaah-postgres-standby-1  Starting
+ Container toolaah-cr188-toolaah-postgres-standby-1  Started
+ Container toolaah-cr188-toolaah-db-seed-1  Started
+ Container toolaah-cr188-toolaah-postgres-standby-1  Waiting
+ Container toolaah-cr188-toolaah-db-seed-1  Waiting
+ Container toolaah-cr188-toolaah-bridge-token-1  Waiting
+ Container toolaah-cr188-toolaah-postgres-1  Waiting
+ Container toolaah-cr188-toolaah-bridge-token-1  Exited
+ Container toolaah-cr188-toolaah-postgres-1  Healthy
+ Container toolaah-cr188-toolaah-db-seed-1  Exited
+ Container toolaah-cr188-toolaah-postgres-standby-1  Healthy
+ Container toolaah-cr188-toolaah-core-1  Starting
+ Container toolaah-cr188-toolaah-core-1  Started
+ Container toolaah-cr188-toolaah-core-1  Waiting
+ Container toolaah-cr188-toolaah-bridge-token-1  Waiting
+ Container toolaah-cr188-toolaah-bridge-token-1  Exited
+ Container toolaah-cr188-toolaah-core-1  Healthy
+ Container toolaah-cr188-toolaah-wa-bridge-1  Starting
+ Container toolaah-cr188-toolaah-wa-bridge-1  Started
+ Container toolaah-cr188-toolaah-db-seed-1  Waiting
+ Container toolaah-cr188-toolaah-gowa-stub-1  Waiting
+ Container toolaah-cr188-toolaah-core-1  Waiting
+ Container toolaah-cr188-toolaah-wa-bridge-1  Waiting
+ Container toolaah-cr188-toolaah-bridge-token-1  Waiting
+ Container toolaah-cr188-toolaah-ai-adapter-1  Waiting
+ Container toolaah-cr188-toolaah-postgres-standby-1  Waiting
+ Container toolaah-cr188-toolaah-postgres-1  Waiting
+ Container toolaah-cr188-toolaah-core-1  Healthy
+ Container toolaah-cr188-toolaah-postgres-standby-1  Healthy
+ Container toolaah-cr188-toolaah-db-seed-1  Exited
+ Container toolaah-cr188-toolaah-bridge-token-1  Exited
+ Container toolaah-cr188-toolaah-postgres-1  Healthy
+ Container toolaah-cr188-toolaah-gowa-stub-1  Healthy
+ Container toolaah-cr188-toolaah-ai-adapter-1  Healthy
+ Container toolaah-cr188-toolaah-wa-bridge-1  Healthy
+up --wait exit: 0
+SERVICE                    STATUS                      PORTS
+toolaah-ai-adapter         Up 26 seconds (healthy)     127.0.0.1:18081->8080/tcp
+toolaah-bridge-token       Exited (0) 26 seconds ago   
+toolaah-core               Up 11 seconds (healthy)     127.0.0.1:18080->8080/tcp
+toolaah-db-seed            Exited (0) 12 seconds ago   
+toolaah-gowa-stub          Up 26 seconds (healthy)     127.0.0.1:18083->8080/tcp
+toolaah-postgres           Up 26 seconds (healthy)     5432/tcp
+toolaah-postgres-standby   Up 20 seconds (healthy)     5432/tcp
+toolaah-wa-bridge          Up 6 seconds (healthy)      127.0.0.1:18082->8080/tcp
+$ ss -ltn | grep -c ':55432 ' (expect 0: 55432 is not published)
+0
+TOOLAAH_REPLAY_DB_ADDR=172.26.0.4:5432 (scratch toolaah-postgres container)
+
+## ai.chain.wa_intent for the mock provider (new Settings version), then restart core
+$ psql -c "insert into setting (key, ver, value, set_by) select 'ai.chain.wa_intent', coalesce(max(ver), 0) + 1, '[{"provider":"mock","cap_ms":null}]'::jsonb, 'system' from setting where key = 'ai.chain.wa_intent' returning key, ver, value"
+        key         | ver |                 value                  
+--------------------+-----+----------------------------------------
+ ai.chain.wa_intent |   1 | [{"cap_ms": null, "provider": "mock"}]
+(1 row)
+
+INSERT 0 1
+$ docker compose -p toolaah-cr188 -f compose.test.yml --profile full restart toolaah-core && docker compose -p toolaah-cr188 -f compose.test.yml --profile full up -d --wait --no-deps toolaah-core
+ Container toolaah-cr188-toolaah-core-1  Restarting
+ Container toolaah-cr188-toolaah-core-1  Started
+ Container toolaah-cr188-toolaah-core-1  Running
+ Container toolaah-cr188-toolaah-core-1  Waiting
+ Container toolaah-cr188-toolaah-core-1  Healthy
+core restart exit: 0
+
+## core-bin wired-flow and codec tests on the scratch Postgres (require mode)
+(TOOLAAH_REQUIRE_PG=1 TOOLAAH_TEST_DB_URL=postgres://*** for the next commands)
+$ cargo test --locked -p toolaah-core-bin --test wire_wa_flow --test wa_intent_codec
+running 7 tests
+test cr175_booking_fixture_maps_to_a_trade ... ok
+test cr175_fix_fixture_maps_to_fix_and_chat_to_none ... ok
+test cr175_request_has_the_contract_fields ... ok
+test cr175_request_is_none_outside_the_bullion_group ... ok
+test cr175_answer_fields_map_to_the_intent_units ... ok
+test cr175_request_needs_a_valid_chain ... ok
+test cr175_invalid_answers_are_validation ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 18 tests
+test cr166_reply_before_its_question_ack_still_settles ... ok
+test cr165_wa_cut_then_answer_settles_and_posts_to_delivery ... ok
+test cr165_wa_cut_then_chat_reply_writes_nothing ... ok
+test cr166_reply_settles_only_the_ask_whose_question_it_quotes ... ok
+test cr175_wired_ai_fallback_applies_the_answer ... ok
+test cr175_wired_without_ai_url_is_chat ... ok
+test cr176_ambiguous_fix_asks ... ok
+test cr176_bare_number_asks_only_with_asks ... ok
+test cr176_clear_fix_applies ... ok
+test cr176_more_writes_one_new_trade_once ... ok
+test cr176_total_adds_only_the_balance_or_says_already ... ok
+test cr176_total_without_quote_asks ... ok
+test wire_wa_flow_booking_stores_peti_count ... ok
+test wire_wa_flow_booking_writes_trade_react_event_and_done ... ok
+test wire_wa_flow_duplicate_writes_nothing ... ok
+test wire_wa_flow_forced_failure_commits_nothing ... ok
+test wire_wa_flow_outbox_reminder_and_ack ... ok
+test wire_wa_flow_unknown_party_fix_and_cancel_write_nothing ... ok
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 30.46s
+SKIP db lines: 0
+wire tests exit: 0
+
+## Settings before the replay (fr60_bullion_jid, default_issuer, ai.chain.wa_intent)
+$ psql -c "select key, ver, value from setting where key in ('fr60_bullion_jid', 'default_issuer', 'ai.chain.wa_intent') order by key, ver"
+        key         | ver |                 value                  
+--------------------+-----+----------------------------------------
+ ai.chain.wa_intent |   1 | [{"cap_ms": null, "provider": "mock"}]
+ fr60_bullion_jid   |   1 | "120363000000000101@g.us"
+(2 rows)
+
+
+## replay e2e, every test including the ignored stack tests
+$ cargo test -p toolaah-e2e replay -- --include-ignored --test-threads=1
+    Finished `test` profile [unoptimized] target(s) in 0.17s
+     Running unittests lib.rs (/home/dipen/.cargo-target/922/debug/build/toolaah-e2e/a30c0921479627ad/out/toolaah_e2e-a30c0921479627ad)
+
+running 29 tests
+test replay::tests::at_nfr_1_a ... FAILED
+test replay::tests::at_nfr_4_a ... ok
+test replay::tests::clock_advance_and_set_on_core_and_bridge ... ok
+test replay::tests::full_golden_set_replays_within_5_min_on_fake_clock ... ok
+test replay::tests::golden_corpus_has_every_booking_case ... ok
+test replay::tests::golden_wa_set_wired_replay_harness_p_smoke ... ok
+test replay::tests::harness_alloc_target_fails_closed ... ok
+test replay::tests::harness_corpus_loader_fails_closed ... ok
+test replay::tests::harness_db_addr_from_override ... ok
+test replay::tests::harness_given_absent_or_null_is_default ... ok
+test replay::tests::harness_given_dates ... ok
+test replay::tests::harness_given_fails_closed ... ok
+test replay::tests::harness_given_kg_and_tds_units ... ok
+test replay::tests::harness_given_loads_each_key ... ok
+test replay::tests::harness_given_real_corpus ... ok
+test replay::tests::harness_rewrite_and_check ... ok
+test replay::tests::harness_seed_bullion_jid_sql ... ok
+test replay::tests::harness_seed_isolate_sql_scope ... ok
+test replay::tests::harness_seed_party_upsert_sql ... ok
+test replay::tests::harness_seed_steps_order_restarts_only_when_added ... ok
+test replay::tests::harness_seed_toml_parse ... ok
+test replay::tests::harness_timing_record_and_percentiles ... ok
+test replay::tests::harness_unreachable_stack_is_an_error ... ok
+test replay::tests::replay_corpus_twice_same_result ... ok
+test replay::tests::replay_duplicate_webhook_is_idempotent ... ok
+test replay::tests::replay_harness_overhead_within_5_20_50_ms ... ok
+test replay::tests::replay_missing_ai_fixture_key_fails_closed ... ok
+test replay::tests::replay_records_t0_to_t7_per_message ... FAILED
+test replay::tests::replay_zero_write_cases_write_nothing ... ok
+
+failures:
+
+---- replay::tests::at_nfr_1_a stdout ----
+
+thread 'replay::tests::at_nfr_1_a' (1236008) panicked at /home/dipen/toolaah-wt/428-cr-188-d-668/tests/e2e/replay/tests.rs:172:5:
+NFR-1 reply p95 9651 ms > 8000 ms
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- replay::tests::replay_records_t0_to_t7_per_message stdout ----
+
+thread 'replay::tests::replay_records_t0_to_t7_per_message' (1258360) panicked at /home/dipen/toolaah-wt/428-cr-188-d-668/tests/e2e/replay/tests.rs:370:9:
+GC-04a RPL66318F3C05E0F12DC27N24: points out of order
+
+
+failures:
+    replay::tests::at_nfr_1_a
+    replay::tests::replay_records_t0_to_t7_per_message
+
+test result: FAILED. 27 passed; 2 failed; 0 ignored; 0 measured; 411 filtered out; finished in 240.05s
+
+error: test failed, to rerun pass `-p toolaah-e2e --lib`
+replay e2e exit: 101
+
+## Settings and seed parties after the run
+$ psql -c "select key, ver, value from setting where key in ('fr60_bullion_jid', 'default_issuer', 'ai.chain.wa_intent') order by key, ver"
+        key         | ver |                 value                  
+--------------------+-----+----------------------------------------
+ ai.chain.wa_intent |   1 | [{"cap_ms": null, "provider": "mock"}]
+ default_issuer     |   1 | "1"
+ fr60_bullion_jid   |   1 | "120363000000000101@g.us"
+ fr60_bullion_jid   |   2 | "120363000000000000@g.us"
+(4 rows)
+
+$ psql -c "select p.code, p.display_name, p.tds_rate_bp, (select string_agg(role, ',' order by role) from party_role r where r.party_id = p.id) roles, (select string_agg(alias_norm, ',' order by alias_norm) from party_alias a where a.party_id = p.id) aliases from party p where p.code like 'GC-%' order by p.id"
+           code            |      display_name      | tds_rate_bp |      roles      |                  aliases                   
+---------------------------+------------------------+-------------+-----------------+--------------------------------------------
+ GC-CHINTAMANI             | CHINTAMANI             |          10 | client          | chintamani
+ GC-SHYAM-BULLION          | SHYAM BULLION          |          10 | client          | shyam,shyam bullion,shyam bullion c g road
+ GC-MOON-STAR              | MOON STAR              |          10 | client          | moon star
+ GC-PAREKH-BROTHERS-RAJKOT | PAREKH BROTHERS RAJKOT |          10 | client          | parekh brothers,parekh brothers rajkot
+ GC-JJPL                   | JJPL                   |          10 | client,supplier | jjpl
+ GC-AMS                    | AMS                    |           5 | supplier        | ams
+ GC-JAIN-JEWELLERS         | JAIN JEWELLERS         |          10 | client          | jain jewellers,jain jwels
+ GC-USHA-JEWELLERS         | USHA JEWELLERS         |          10 | client          | usha,usha jwells,usha jwels
+(8 rows)
+
+
+## outbox replies containing "repeat of an earlier trade" (expect 0)
+$ psql -c "select count(*) as repeat_replies from outbox where payload::text ilike '%repeat of an earlier trade%'"
+ repeat_replies 
+----------------
+              0
+(1 row)
+
+$ psql -c "select kind, state, count(*) from outbox group by kind, state order by kind, state"
+   kind   | state | count 
+----------+-------+-------
+ reallot  | DONE  |   124
+ reallot  | NEW   |     4
+ wa_react | DEAD  |     1
+ wa_react | DONE  |   155
+ wa_reply | DONE  |    53
+(5 rows)
+
+$ psql -c "select source, void, count(*) from trade group by source, void order by source, void"
+ source | void | count 
+--------+------+-------
+ ui     | f    |     7
+ wa     | t    |   114
+(2 rows)
+
+
+## diagnostics: replies, claims and asks (replay ids folded to RPL*)
+$ psql -c "select count(*) n, left(regexp_replace(payload::text, 'RPL[0-9A-F]+N[0-9]+', 'RPL*', 'g'), 260) payload from outbox where kind = 'wa_reply' group by 2 order by 1 desc, 2 limit 40"
+ n |                                                                                           payload                                                                                           
+---+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ 1 | {"text": "Already 6 peti booked. No change made.", "chat_jid": "120363000000000000@g.us", "reply_to": "RPL*", "gowa_msg_ids": ["3EB01F5FBFFDF301949E15BC"]}
+ 1 | {"text": "Already 6 peti booked. No change made.", "chat_jid": "120363000000000000@g.us", "reply_to": "RPL*", "gowa_msg_ids": ["3EB02B543F1FACDA10BAE538"]}
+ 1 | {"text": "Already 6 peti booked. No change made.", "chat_jid": "120363000000000000@g.us", "reply_to": "RPL*", "gowa_msg_ids": ["3EB038A1E3B628A327E16AC5"]}
+ 1 | {"text": "Already 6 peti booked. No change made.", "chat_jid": "120363000000000000@g.us", "reply_to": "RPL*", "gowa_msg_ids": ["3EB03B285878CA25F6B24593"]}
+ 1 | {"text": "Already 6 peti booked. No change made.", "chat_jid": "120363000000000000@g.us", "reply_to": "RPL*", "gowa_msg_ids": ["3EB0425E91CD2E886D48DE7F"]}
+ 1 | {"text": "Already 6 peti booked. No change made.", "chat_jid": "120363000000000000@g.us", "reply_to": "RPL*", "gowa_msg_ids": ["3EB056B20AD094290A8FC3A3"]}
+ 1 | {"text": "Already 6 peti booked. No change made.", "chat_jid": "120363000000000000@g.us", "reply_to": "RPL*", "gowa_msg_ids": ["3EB07945807E90685793B1CA"]}
+ 1 | {"text": "Already 6 peti booked. No change made.", "chat_jid": "120363000000000000@g.us", "reply_to": "RPL*", "gowa_msg_ids": ["3EB092217589AA210CAB4987"]}
+ 1 | {"text": "Already 6 peti booked. No change made.", "chat_jid": "120363000000000000@g.us", "reply_to": "RPL*", "gowa_msg_ids": ["3EB09979B5950CF31FAE0A6F"]}
+ 1 | {"text": "Already 6 peti booked. No change made.", "chat_jid": "120363000000000000@g.us", "reply_to": "RPL*", "gowa_msg_ids": ["3EB0A53DCDC64488BB10B718"]}
+ 1 | {"text": "Already 6 peti booked. No change made.", "chat_jid": "120363000000000000@g.us", "reply_to": "RPL*", "gowa_msg_ids": ["3EB0B6127B547D507A1B3BE9"]}
+ 1 | {"text": "Already 6 peti booked. No change made.", "chat_jid": "120363000000000000@g.us", "reply_to": "RPL*", "gowa_msg_ids": ["3EB0C92D85ADC96CDDD662B7"]}
+ 1 | {"text": "Already 6 peti booked. No change made.", "chat_jid": "120363000000000000@g.us", "reply_to": "RPL*", "gowa_msg_ids": ["3EB0CB331FEF32D4412F5D81"]}
+ 1 | {"text": "Already 6 peti booked. No change made.", "chat_jid": "120363000000000000@g.us", "reply_to": "RPL*", "gowa_msg_ids": ["3EB0CF7E09C6EF95781F9556"]}
+ 1 | {"text": "Q-001 MCX or net?", "chat_jid": "120363000000000000@g.us", "reply_to": "RPL*", "gowa_msg_ids": ["3EB0A9BDAC9C291820E5671B"]}
+ 1 | {"text": "Q-002 MCX or net?", "chat_jid": "120363000000000000@g.us", "reply_to": "RPL*", "gowa_msg_ids": ["3EB058EC149FA9CC128D05DF"]}
+ 1 | {"text": "Q-003 Which booking is this for? Please reply to that booking.", "chat_jid": "120363000000000000@g.us", "reply_to": "RPL*", "gowa_msg_ids": ["3EB08D76D8A4B10A63683CA3"]}
+ 1 | {"text": "Q-004 Premium for CHINTAMANI, 7 peti?", "chat_jid": "120363000000000000@g.us", "reply_to": "RPL*", "gowa_msg_ids": ["3EB0323257BA3337643FEB33"]}
+ 1 | {"text": "Q-005 Which booking is this MCX fix for? Please reply to that booking.", "chat_jid": "120363000000000000@g.us", "reply_to": "RPL*", "gowa_msg_ids": ["3EB05B7D0ECAD88491735350"]}
+ 1 | {"text": "Q-006 MCX or net?", "chat_jid": "120363000000000000@g.us", "reply_to": "RPL*", "gowa_msg_ids": ["3EB0B72F81D1A1800FE1B341"]}
+ 1 | {"text": "Q-007 MCX or net?", "chat_jid": "120363000000000000@g.us", "reply_to": "RPL*", "gowa_msg_ids": ["3EB0E244DF6FE581B4AAEDBF"]}
+ 1 | {"text": "Q-008 Which booking is this for? Please reply to that booking.", "chat_jid": "120363000000000000@g.us", "reply_to": "RPL*", "gowa_msg_ids": ["3EB09013F58EE785C03D880C"]}
+ 1 | {"text": "Q-009 Premium for CHINTAMANI, 7 peti?", "chat_jid": "120363000000000000@g.us", "reply_to": "RPL*", "gowa_msg_ids": ["3EB09D6A69BC9B39979C6B53"]}
+ 1 | {"text": "Q-010 Which booking is this MCX fix for? Please reply to that booking.", "chat_jid": "120363000000000000@g.us", "reply_to": "RPL*", "gowa_msg_ids": ["3EB0147C9195A1FAF2753A68"]}
+ 1 | {"text": "Q-011 MCX or net?", "chat_jid": "120363000000000000@g.us", "reply_to": "RPL*", "gowa_msg_ids": ["3EB0B94D85A0A11BB3B0A531"]}
+ 1 | {"text": "Q-012 MCX or net?", "chat_jid": "120363000000000000@g.us", "reply_to": "RPL*", "gowa_msg_ids": ["3EB0F35C496467D653BB0A11"]}
+ 1 | {"text": "Q-013 Which booking is this for? Please reply to that booking.", "chat_jid": "120363000000000000@g.us", "reply_to": "RPL*", "gowa_msg_ids": ["3EB0D50DB5712005A15CCEA6"]}
+ 1 | {"text": "Q-014 Premium for CHINTAMANI, 7 peti?", "chat_jid": "120363000000000000@g.us", "reply_to": "RPL*", "gowa_msg_ids": ["3EB030CD5C2568723C2443DE"]}
+ 1 | {"text": "Q-015 Which booking is this MCX fix for? Please reply to that booking.", "chat_jid": "120363000000000000@g.us", "reply_to": "RPL*", "gowa_msg_ids": ["3EB0CB509974E8D8C21DE75E"]}
+ 1 | {"text": "Q-016 MCX or net?", "chat_jid": "120363000000000000@g.us", "reply_to": "RPL*", "gowa_msg_ids": ["3EB03555E76162BF95D08345"]}
+ 1 | {"text": "Q-017 MCX or net?", "chat_jid": "120363000000000000@g.us", "reply_to": "RPL*", "gowa_msg_ids": ["3EB080C977C9682B7502D273"]}
+ 1 | {"text": "Q-018 Which booking is this for? Please reply to that booking.", "chat_jid": "120363000000000000@g.us", "reply_to": "RPL*", "gowa_msg_ids": ["3EB00EAB3B983202279EFC87"]}
+ 1 | {"text": "Q-019 Premium for CHINTAMANI, 7 peti?", "chat_jid": "120363000000000000@g.us", "reply_to": "RPL*", "gowa_msg_ids": ["3EB073D40B3E415DBD43A274"]}
+ 1 | {"text": "Q-020 Which booking is this MCX fix for? Please reply to that booking.", "chat_jid": "120363000000000000@g.us", "reply_to": "RPL*", "gowa_msg_ids": ["3EB0DD395623DFEC29D8C225"]}
+ 1 | {"text": "Q-021 MCX or net?", "chat_jid": "120363000000000000@g.us", "reply_to": "RPL*", "gowa_msg_ids": ["3EB00A9A592C7F28BD246C22"]}
+ 1 | {"text": "Q-022 MCX or net?", "chat_jid": "120363000000000000@g.us", "reply_to": "RPL*", "gowa_msg_ids": ["3EB06CEEF31121697D591D9B"]}
+ 1 | {"text": "Q-023 Which booking is this for? Please reply to that booking.", "chat_jid": "120363000000000000@g.us", "reply_to": "RPL*", "gowa_msg_ids": ["3EB0850674C285070B4E373E"]}
+ 1 | {"text": "Q-024 Premium for CHINTAMANI, 7 peti?", "chat_jid": "120363000000000000@g.us", "reply_to": "RPL*", "gowa_msg_ids": ["3EB0604F940783AD8CBEF761"]}
+ 1 | {"text": "Q-025 Which booking is this MCX fix for? Please reply to that booking.", "chat_jid": "120363000000000000@g.us", "reply_to": "RPL*", "gowa_msg_ids": ["3EB0FA95799246A404477109"]}
+ 1 | {"text": "Q-026 MCX or net?", "chat_jid": "120363000000000000@g.us", "reply_to": "RPL*", "gowa_msg_ids": ["3EB029D4945C75B1EE679585"]}
+(40 rows)
+
+$ psql -c "select state, count(*) n, left(regexp_replace(coalesce(result::text, ''), 'RPL[0-9A-F]+N[0-9]+', 'RPL*', 'g'), 200) result from msg_claim where key like '%RPL%' group by 1, 3 order by 2 desc limit 40"
+ state |  n  | result 
+-------+-----+--------
+ DONE  | 198 | 
+(1 row)
+
+$ psql -c "select kind, state, chat_jid, count(*) from ask group by 1, 2, 3 order by 1, 2, 3"
+   kind    |  state  |        chat_jid         | count 
+-----------+---------+-------------------------+-------
+ ambiguous | EXPIRED | 120363000000000000@g.us |    37
+ ambiguous | OPEN    | 120363000000000000@g.us |     1
+(2 rows)
+
+$ psql -c "select kind, state, count(*) n, count(distinct claim_key) claim_keys, left(regexp_replace(payload::text, 'RPL[0-9A-F]+N[0-9]+', 'RPL*', 'g'), 120) payload from ask where claim_key like '%RPL%' group by 1, 2, 5 order by 1, 2, 5"
+   kind    |  state  | n  | claim_keys |                            payload                            
+-----------+---------+----+------------+---------------------------------------------------------------
+ ambiguous | EXPIRED | 16 |         16 | {"reason": "bare_number", "readings": ["mcx", "net"]}
+ ambiguous | EXPIRED |  1 |          1 | {"reason": "fix_target", "candidates": ["103", "104"]}
+ ambiguous | EXPIRED |  1 |          1 | {"reason": "fix_target", "candidates": ["120", "121"]}
+ ambiguous | EXPIRED |  1 |          1 | {"reason": "fix_target", "candidates": ["16", "17"]}
+ ambiguous | EXPIRED |  1 |          1 | {"reason": "fix_target", "candidates": ["33", "34"]}
+ ambiguous | EXPIRED |  1 |          1 | {"reason": "fix_target", "candidates": ["50", "51"]}
+ ambiguous | EXPIRED |  1 |          1 | {"reason": "fix_target", "candidates": ["68", "69"]}
+ ambiguous | EXPIRED |  1 |          1 | {"reason": "fix_target", "candidates": ["85", "86"]}
+ ambiguous | EXPIRED |  1 |          1 | {"reason": "premium", "trade_id": 115, "trade_ref": "T-0115"}
+ ambiguous | EXPIRED |  1 |          1 | {"reason": "premium", "trade_id": 11, "trade_ref": "T-0011"}
+ ambiguous | EXPIRED |  1 |          1 | {"reason": "premium", "trade_id": 28, "trade_ref": "T-0028"}
+ ambiguous | EXPIRED |  1 |          1 | {"reason": "premium", "trade_id": 45, "trade_ref": "T-0045"}
+ ambiguous | EXPIRED |  1 |          1 | {"reason": "premium", "trade_id": 63, "trade_ref": "T-0063"}
+ ambiguous | EXPIRED |  1 |          1 | {"reason": "premium", "trade_id": 80, "trade_ref": "T-0080"}
+ ambiguous | EXPIRED |  1 |          1 | {"reason": "premium", "trade_id": 98, "trade_ref": "T-0098"}
+ ambiguous | EXPIRED |  7 |          7 | {"reason": "top_up_target"}
+ ambiguous | OPEN    |  1 |          1 | {"reason": "top_up_target"}
+(17 rows)
+
+$ psql -c "select object_type, count(*) from event group by 1 order by 1"
+ object_type | count 
+-------------+-------
+ allotment   |     7
+ trade       |   135
+(2 rows)
+
+
+## diagnostics: per corpus message, over every full-corpus replay
+# A runner numbers its ids RPL<nonce>N<k> in corpus order (cases sorted by id), so N<k> maps to
+# one corpus message. Only nonces whose claims reach the last message up to the first seed_bars
+# case are counted (that case takes an extra id). Bodies are not printed.
+$ psql -c "<per-message claim, trade, 👍, reply and ask counts; query in run.sh>"
+ case_id | msg | path  | runs |  claim   | trades | thumbs | replies | asks |                                                                                                                                                                                       reply_text                                                                                                                                                                                        
+---------+-----+-------+------+----------+--------+--------+---------+------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ GC-01a  |   1 | cloud |    6 | DONE 200 |      6 |      6 |       0 |    0 | 
+ GC-01b  |   1 | cloud |    6 | DONE 200 |      6 |     12 |       0 |    0 | 
+ GC-01c  |   1 | cloud |    6 | DONE 200 |      6 |      6 |       0 |    0 | 
+ GC-01d  |   1 | code  |    6 | DONE 200 |      6 |      6 |       0 |    0 | 
+ GC-01e  |   1 | cloud |    6 | DONE 200 |      0 |      0 |       6 |    6 | Q-001 MCX or net? | Q-006 MCX or net? | Q-011 MCX or net? | Q-016 MCX or net? | Q-026 MCX or net? | Q-031 MCX or net?
+ GC-01f  |   1 | code  |    6 | DONE 200 |      0 |      0 |       0 |    0 | 
+ GC-01g  |   1 | cloud |    6 | DONE 200 |      0 |      0 |       0 |    0 | 
+ GC-01g  |   2 | cloud |    6 | DONE 200 |      0 |      0 |       0 |    0 | 
+ GC-01h  |   1 | code  |    6 | DONE 200 |      0 |      0 |       6 |    6 | Q-002 MCX or net? | Q-007 MCX or net? | Q-012 MCX or net? | Q-017 MCX or net? | Q-027 MCX or net? | Q-032 MCX or net?
+ GC-01i  |   1 | cloud |    6 | DONE 200 |      6 |     12 |       0 |    0 | 
+ GC-02a  |   1 | code  |    6 | DONE 200 |      6 |      6 |       0 |    0 | 
+ GC-02a  |   2 | code  |    6 | DONE 200 |      0 |      6 |       0 |    0 | 
+ GC-02b  |   1 | code  |    6 | DONE 200 |      6 |      6 |       0 |    0 | 
+ GC-02b  |   2 | code  |    6 | DONE 200 |      6 |      6 |       0 |    0 | 
+ GC-02c  |   1 | code  |    6 | DONE 200 |      6 |      6 |       0 |    0 | 
+ GC-02c  |   2 | code  |    6 | DONE 200 |      0 |      0 |       6 |    0 | Already 6 peti booked. No change made.
+ GC-02d  |   1 | code  |    6 | DONE 200 |      6 |      6 |       0 |    0 | 
+ GC-02d  |   2 | code  |    6 | DONE 200 |      0 |      0 |       6 |    0 | Already 6 peti booked. No change made.
+ GC-02e  |   1 | code  |    6 | DONE 200 |      0 |      0 |       6 |    6 | Q-003 Which booking is this for? Please reply to that bookin | Q-008 Which booking is this for? Please reply to that bookin | Q-013 Which booking is this for? Please reply to that bookin | Q-018 Which booking is this for? Please reply to that bookin | Q-028 Which booking is this for? Please reply to that bookin | Q-033 Which booking is this for? Please reply to that bookin
+ GC-03a  |   1 | cloud |    6 | DONE 200 |      6 |      6 |       6 |    6 | Q-004 Premium for CHINTAMANI, 7 peti? | Q-009 Premium for CHINTAMANI, 7 peti? | Q-014 Premium for CHINTAMANI, 7 peti? | Q-019 Premium for CHINTAMANI, 7 peti? | Q-029 Premium for CHINTAMANI, 7 peti? | Q-034 Premium for CHINTAMANI, 7 peti?
+ GC-03b  |   1 | cloud |    6 | DONE 200 |      6 |      6 |       0 |    0 | 
+ GC-03b  |   2 | cloud |    6 | DONE 200 |      0 |      6 |       0 |    0 | 
+ GC-04a  |   1 | cloud |    6 | DONE 200 |      6 |     12 |       0 |    0 | 
+ GC-04a  |   2 | cloud |    6 | DONE 200 |      6 |     12 |       0 |    0 | 
+(24 rows)
+
+
+## CR-188 target case: the trades GC-03a wrote, over every full-corpus replay
+$ psql -c "<trade fields of the CR-188 target case; query in run.sh>"
+ case_id | side | commodity |   qty   | base_unit | qty_packages | pricing_type | trade_type |  price_state  | premium_paise | mcx_paise | gst_incl_price_paise | promised_date |     tax_profile     | n 
+---------+------+-----------+---------+-----------+--------------+--------------+------------+---------------+---------------+-----------+----------------------+---------------+---------------------+---
+ GC-03a  | sell | silver    | 2100000 | kg        |            7 | FIXED_MCX    | INCOMPLETE | OPEN_UNPRICED |               |  16953600 |                      |               | {"tds_rate_bp": 10} | 6
+(1 row)
+
+
+## CR-188 premium asks: kind, state, payload and the question reply (replay ids folded to RPL*)
+$ psql -c "select a.kind, a.state, count(*) n, count(distinct a.claim_key) claim_keys, regexp_replace(left(a.payload::text, 120), '"trade_id": [0-9]+, "trade_ref": "[^"]*"', '"trade_id": *, "trade_ref": *', 'g') payload, (select string_agg(distinct regexp_replace(o.payload->>'text', '^Q-[0-9]+', 'Q-*'), ' | ') from outbox o where o.kind = 'wa_reply' and o.payload->>'reply_to' in (select claim_key from ask a2 where a2.payload->>'reason' = 'premium')) question from ask a where a.payload->>'reason' = 'premium' group by 1, 2, 5 order by 1, 2"
+   kind    |  state  | n | claim_keys |                       payload                        |              question               
+-----------+---------+---+------------+------------------------------------------------------+-------------------------------------
+ ambiguous | EXPIRED | 7 |          7 | {"reason": "premium", "trade_id": *, "trade_ref": *} | Q-* Premium for CHINTAMANI, 7 peti?
+(1 row)
+
+$ psql -c "select (select count(*) from ask a where a.payload->>'reason' = 'premium') premium_asks, (select count(distinct a.payload->>'trade_id') from ask a where a.payload->>'reason' = 'premium') distinct_trades, (select count(*) from trade t where t.pricing_type = 'FIXED_MCX' and t.premium_paise is null and t.trade_type = 'INCOMPLETE' and t.source = 'wa') awaiting_wa_trades, (select count(*) from ask a join trade t on t.id = (a.payload->>'trade_id')::bigint where a.payload->>'reason' = 'premium' and (t.trade_type <> 'INCOMPLETE' or t.version <> 1)) changed_after_ask"
+ premium_asks | distinct_trades | awaiting_wa_trades | changed_after_ask 
+--------------+-----------------+--------------------+-------------------
+            7 |               7 |                  7 |                 7
+(1 row)
+
+
+## wa_react reactions by emoji (replay messages)
+$ psql -c "select payload->>'emoji' emoji, count(*) from outbox where kind = 'wa_react' and payload->>'reply_to' like '%RPL%' group by 1 order by 1"
+ emoji | count 
+-------+-------
+ 👀    |    28
+ 👍    |   128
+(2 rows)
+
+
+## container logs
+$ docker compose -p toolaah-cr188 -f compose.test.yml --profile full logs --no-color toolaah-core > /home/dipen/toolaah-wt/428-cr-188-d-668/evidence/CR-188/toolaah-core.log
+141 lines
+$ docker compose -p toolaah-cr188 -f compose.test.yml --profile full logs --no-color toolaah-wa-bridge > /home/dipen/toolaah-wt/428-cr-188-d-668/evidence/CR-188/toolaah-wa-bridge.log
+5 lines
+$ docker compose -p toolaah-cr188 -f compose.test.yml --profile full logs --no-color toolaah-ai-adapter > /home/dipen/toolaah-wt/428-cr-188-d-668/evidence/CR-188/toolaah-ai-adapter.log
+0 lines
+$ docker compose -p toolaah-cr188 -f compose.test.yml --profile full logs --no-color toolaah-gowa-stub > /home/dipen/toolaah-wt/428-cr-188-d-668/evidence/CR-188/toolaah-gowa-stub.log
+1 lines
+
+## ai-adapter extract lines in the core log (job, claim key, provider, attempts)
+$ grep -c 'ai-adapter extract' /home/dipen/toolaah-wt/428-cr-188-d-668/evidence/CR-188/toolaah-core.log
+53
+# Per corpus message (N<k> mapped to its case as in the diagnostics above): extract count and
+# outcomes over every replay of it.
+full-corpus runs with extract lines: 7 of 8 nonces
+GC-01b msg 1 (cloud)               7x ok provider=mock attempts=[mock:Ok]
+GC-01c msg 1 (cloud)               1x ok provider=mock attempts=[mock:Ok]
+GC-01d msg 1 (code)                1x ok provider=mock attempts=[mock:Ok]
+GC-01f msg 1 (code)                6x ok provider=mock attempts=[mock:Ok]
+GC-01g msg 1 (cloud)               6x ok provider=mock attempts=[mock:Ok]
+GC-01g msg 2 (cloud)               6x ok provider=mock attempts=[mock:Ok]
+GC-01i msg 1 (cloud)               6x ok provider=mock attempts=[mock:Ok]
+GC-04a msg 1 (cloud)               6x ok provider=mock attempts=[mock:Ok]
+GC-04a msg 2 (cloud)               6x ok provider=mock attempts=[mock:Ok]
+$ grep 'ai-adapter extract' /home/dipen/toolaah-wt/428-cr-188-d-668/evidence/CR-188/toolaah-core.log | sed 's/claim_key=[^ ]*/claim_key=*/' | sort | uniq -c
+     52 toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=* attempt_id=1: ok provider=mock attempts=[mock:Ok]
+      1 toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=* attempt_id=1: err AI_EXHAUSTED
+
+result: FAIL
+
+## down (trap)
+$ docker compose -p toolaah-cr188 -f compose.test.yml --profile full down -v
+ Container toolaah-cr188-toolaah-gowa-stub-1  Stopping
+ Container toolaah-cr188-toolaah-wa-bridge-1  Stopping
+ Container toolaah-cr188-toolaah-ai-adapter-1  Stopping
+ Container toolaah-cr188-toolaah-ai-adapter-1  Stopped
+ Container toolaah-cr188-toolaah-ai-adapter-1  Removing
+ Container toolaah-cr188-toolaah-ai-adapter-1  Removed
+ Container toolaah-cr188-toolaah-wa-bridge-1  Stopped
+ Container toolaah-cr188-toolaah-wa-bridge-1  Removing
+ Container toolaah-cr188-toolaah-wa-bridge-1  Removed
+ Container toolaah-cr188-toolaah-core-1  Stopping
+ Container toolaah-cr188-toolaah-gowa-stub-1  Stopped
+ Container toolaah-cr188-toolaah-gowa-stub-1  Removing
+ Container toolaah-cr188-toolaah-gowa-stub-1  Removed
+ Container toolaah-cr188-toolaah-core-1  Stopped
+ Container toolaah-cr188-toolaah-core-1  Removing
+ Container toolaah-cr188-toolaah-core-1  Removed
+ Container toolaah-cr188-toolaah-db-seed-1  Stopping
+ Container toolaah-cr188-toolaah-postgres-standby-1  Stopping
+ Container toolaah-cr188-toolaah-bridge-token-1  Stopping
+ Container toolaah-cr188-toolaah-db-seed-1  Stopped
+ Container toolaah-cr188-toolaah-db-seed-1  Removing
+ Container toolaah-cr188-toolaah-bridge-token-1  Stopped
+ Container toolaah-cr188-toolaah-bridge-token-1  Removing
+ Container toolaah-cr188-toolaah-db-seed-1  Removed
+ Container toolaah-cr188-toolaah-bridge-token-1  Removed
+ Container toolaah-cr188-toolaah-postgres-standby-1  Stopped
+ Container toolaah-cr188-toolaah-postgres-standby-1  Removing
+ Container toolaah-cr188-toolaah-postgres-standby-1  Removed
+ Container toolaah-cr188-toolaah-postgres-1  Stopping
+ Container toolaah-cr188-toolaah-postgres-1  Stopped
+ Container toolaah-cr188-toolaah-postgres-1  Removing
+ Container toolaah-cr188-toolaah-postgres-1  Removed
+ Volume toolaah-cr188_pgdata_t_standby  Removing
+ Volume toolaah-cr188_waqueue_t  Removing
+ Volume toolaah-cr188_bridge_token_t  Removing
+ Volume toolaah-cr188_pgdata_t  Removing
+ Network toolaah-cr188_default  Removing
+ Volume toolaah-cr188_bridge_token_t  Removed
+ Volume toolaah-cr188_pgdata_t_standby  Removed
+ Volume toolaah-cr188_waqueue_t  Removed
+ Volume toolaah-cr188_pgdata_t  Removed
+ Network toolaah-cr188_default  Removed
+down exit: 0
+$ git checkout -- compose.test.yml
+$ git status --porcelain -- compose.test.yml (expect empty)
+$ docker compose -p toolaah-cr188 ps -a (expect no containers)
+NAME      IMAGE     COMMAND   SERVICE   CREATED   STATUS    PORTS

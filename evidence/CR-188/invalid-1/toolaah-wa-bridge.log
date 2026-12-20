@@ -1,0 +1,20 @@
+toolaah-wa-bridge-1  | toolaah-wa-bridge test listener on 0.0.0.0:8080
+toolaah-wa-bridge-1  | {"event":"outbox_poll_failed","code":"INTERNAL","num":9001,"retry_in_ms":1000}
+toolaah-wa-bridge-1  | toolaah-wa-bridge test listener on 0.0.0.0:8080
+toolaah-wa-bridge-1  | {"event":"outbox_poll_failed","code":"DEADLINE","num":3003,"retry_in_ms":1000}
+toolaah-wa-bridge-1  | {"event":"outbox_poll_failed","code":"INTERNAL","num":9001,"retry_in_ms":2000}
+toolaah-wa-bridge-1  | {"event":"inbound_failed","msg_id":"RPL663189FCE5C45FF51FN2","kind":"unexpected_response","status":504}
+toolaah-wa-bridge-1  | {"event":"outbox_poll_failed","code":"DEADLINE","num":3003,"retry_in_ms":1000}
+toolaah-wa-bridge-1  | {"event":"outbox_poll_failed","code":"DEADLINE","num":3003,"retry_in_ms":2000}
+toolaah-wa-bridge-1  | {"event":"inbound_failed","msg_id":"RPL663189FCE5C45FF51FN5","kind":"unexpected_response","status":504}
+toolaah-wa-bridge-1  | {"event":"outbox_poll_failed","code":"DEADLINE","num":3003,"retry_in_ms":1000}
+toolaah-wa-bridge-1  | {"event":"outbox_poll_failed","code":"DEADLINE","num":3003,"retry_in_ms":2000}
+toolaah-wa-bridge-1  | {"event":"inbound_failed","msg_id":"RPL663189FCE5C45FF51FN7","kind":"unexpected_response","status":504}
+toolaah-wa-bridge-1  | {"event":"outbox_poll_failed","code":"DEADLINE","num":3003,"retry_in_ms":4000}
+toolaah-wa-bridge-1  | {"event":"outbox_poll_failed","code":"DEADLINE","num":3003,"retry_in_ms":8000}
+toolaah-wa-bridge-1  | {"event":"inbound_failed","msg_id":"RPL663189FCE5C45FF51FN8","kind":"unexpected_response","status":504}
+toolaah-wa-bridge-1  | {"event":"outbox_poll_failed","code":"DEADLINE","num":3003,"retry_in_ms":16000}
+toolaah-wa-bridge-1  | {"event":"inbound_failed","msg_id":"RPL663189FCE5C45FF51FN9","kind":"unexpected_response","status":504}
+toolaah-wa-bridge-1  | {"event":"outbox_poll_failed","code":"DEADLINE","num":3003,"retry_in_ms":30000}
+toolaah-wa-bridge-1  | {"event":"inbound_failed","msg_id":"RPL663189FCE5C45FF51FN10","kind":"unexpected_response","status":504}
+toolaah-wa-bridge-1  | {"event":"outbox_poll_failed","code":"DEADLINE","num":3003,"retry_in_ms":30000}
