@@ -12,6 +12,14 @@
 //! no peti count (the AI's `3000 GM` gram booking), booked in that commodity's base unit in the
 //! same one-txn shape.
 //!
+//! CR-188: `apply` returns what it committed as an [`Applied`]. A `trade` booking (peti or unit
+//! form) whose created trade is `FIXED_MCX` with `mcx_paise` set, `premium_paise` unset and
+//! `trade_type` `INCOMPLETE` (FR-68) is `AwaitingPremium` with the trade's id and ref, its
+//! counterparty's `party.display_name` and the quantity (`<peti> peti`, or the unit form's qty in
+//! the trade's base unit as a plain decimal, e.g. `3 kg`); `InboundFlow` then opens the premium
+//! ask. Every other booking, top-up, fix and "already booked" reply is `Done`. No error path is
+//! added: a missing party row is `INTERNAL` and drops the txn.
+//!
 //! # Refusals
 //! Before any statement, `apply` is `VALIDATION` when `kind` is not `trade`, `top_up` or `fix` (so
 //! `cancel`) or `unsure_fields` is not empty. A `trade` is also `VALIDATION` when `side` is unset,
@@ -76,7 +84,8 @@
 //!    the coded commodity: count, then `id` and `base_unit`, then the `to_gram` of the Intent's
 //!    `unit` and of the `base_unit`); the alias: count, then `party_id`; then `create_in_tx`
 //!    (CR-157), whose `Err`, `DUPLICATE_HELD`
-//!    included, is returned as it is. `top_up`: the quoted trade (lock, id, version), then the
+//!    included, is returned as it is; then, only for a booking awaiting premium (CR-188), one plain
+//!    `SELECT` (no lock) of the counterparty's `display_name`. `top_up`: the quoted trade (lock, id, version), then the
 //!    rule's reads and its one write. `fix`: the party, the candidate locks, the version, then the
 //!    rule's read and its one write;
 //! 3. `Outbox::enqueue` of the 👍 reaction (the "already" reply instead for a `Total N` that adds
@@ -119,7 +128,7 @@ use toolaah_trade::fix_cancel::{
 };
 use toolaah_trade::total_more::{SetQty, StoreFuture, StoredTrade, TotalMore, TotalMoreStore};
 use toolaah_types::{CommodityId, Money, PartyId, Qty, TradeId, UnitFactor, Version};
-use toolaah_wa_flow::inbound_flow::{ApplyDeal, ApplyFuture, Reaction};
+use toolaah_wa_flow::inbound_flow::{Applied, ApplyDeal, ApplyFuture, AwaitingPremium, Reaction};
 
 use crate::workers::reallot::REALLOT_WAKE;
 
@@ -144,6 +153,8 @@ const UNIT_FACTOR_SQL: &str = "SELECT to_gram FROM unit WHERE unit_code = $1";
 
 const ALIAS_COUNT_SQL: &str = "SELECT count(*) FROM party_alias WHERE alias_norm = $1";
 const ALIAS_PARTY_SQL: &str = "SELECT party_id FROM party_alias WHERE alias_norm = $1";
+/// The `display_name` of party `$1`, no lock (CR-188).
+const PARTY_NAME_SQL: &str = "SELECT display_name FROM party WHERE id = $1";
 
 /// Locks the non-void trades a quote names (`src_msg_id`) and counts them (CR-176).
 const QUOTED_LOCK_SQL: &str = "SELECT count(*) FROM (SELECT id FROM trade \
@@ -193,6 +204,8 @@ const CANDIDATES_SQL: &str = "SELECT coalesce(jsonb_agg(jsonb_build_object('id',
 
 /// `trade_type` of every booking; the creator's `resolve` may make it INCOMPLETE.
 const TRADE_TYPE: &str = "NORMAL";
+/// The `trade_type` `resolve` gives a booking with missing rates.
+const INCOMPLETE: &str = "INCOMPLETE";
 
 /// The Intent kinds `apply` writes.
 const TRADE: &str = "trade";
@@ -244,15 +257,16 @@ impl PetiDeal {
         key: &str,
         attempt_id: i32,
         react: Reaction,
-    ) -> Result<(), Error> {
+    ) -> Result<Applied, Error> {
         match intent.kind.as_deref() {
-            Some(TOP_UP) => self.top_up(&intent, ctx, key, attempt_id, react).await,
-            Some(FIX) => self.fix(&intent, ctx, key, attempt_id, react).await,
-            _ => self.booking(&intent, ctx, key, attempt_id, react).await,
+            Some(TOP_UP) => self.top_up(&intent, ctx, key, attempt_id, react).await?,
+            Some(FIX) => self.fix(&intent, ctx, key, attempt_id, react).await?,
+            _ => return self.booking(&intent, ctx, key, attempt_id, react).await,
         }
+        Ok(Applied::Done)
     }
 
-    /// A `trade` booking: one new trade.
+    /// A `trade` booking: one new trade; `AwaitingPremium` when it is saved awaiting premium.
     async fn booking(
         &self,
         intent: &Intent,
@@ -260,7 +274,7 @@ impl PetiDeal {
         key: &str,
         attempt_id: i32,
         react: Reaction,
-    ) -> Result<(), Error> {
+    ) -> Result<Applied, Error> {
         let booking = Booking::from_intent(intent)?;
         let mut tx = self.claim(key, attempt_id).await?;
 
@@ -284,8 +298,20 @@ impl PetiDeal {
             self.clock.as_ref(),
         )
         .await?;
+        let outcome = if awaits_premium(&created.trade) {
+            let trade = &created.trade;
+            Applied::AwaitingPremium(AwaitingPremium {
+                trade_id: trade.id,
+                trade_ref: trade.r#ref.clone(),
+                party: party_name(&mut tx, trade.counterparty_id).await?,
+                quantity: booking.amount.label(&trade.qty),
+            })
+        } else {
+            Applied::Done
+        };
         self.applied(tx, key, attempt_id, &react, created.event)
-            .await
+            .await?;
+        Ok(outcome)
     }
 
     /// A `top_up` on the quoted trade (module doc).
@@ -524,6 +550,21 @@ async fn alias_party(tx: &mut Box<dyn Tx>, alias: &str) -> Result<i64, Error> {
         .ok_or_else(|| validation("party alias not found"))
 }
 
+/// The `display_name` of `party`, read with no lock; no row is `INTERNAL` (CR-188).
+async fn party_name(tx: &mut Box<dyn Tx>, party: PartyId) -> Result<String, Error> {
+    tx.fetch_text(PARTY_NAME_SQL, &[Param::I64(party.get())])
+        .await?
+        .ok_or_else(|| internal("counterparty not found"))
+}
+
+/// True for a trade saved INCOMPLETE with MCX and no premium (FR-68; CR-188).
+fn awaits_premium(trade: &Trade) -> bool {
+    trade.pricing_type == PricingType::FixedMcx
+        && trade.mcx_paise.is_some()
+        && trade.premium_paise.is_none()
+        && trade.trade_type == INCOMPLETE
+}
+
 /// The fix's party: the quoted trade's, else the alias `party_raw` names, else `AMBIGUOUS`.
 async fn fix_party(tx: &mut Box<dyn Tx>, intent: &Intent) -> Result<i64, Error> {
     if let Some(quote) = &intent.reply_to_msg_id {
@@ -568,6 +609,30 @@ enum Amount {
         /// The `commodity.code`.
         commodity: String,
     },
+}
+
+impl Amount {
+    /// The quantity as the premium question names it (CR-188): `<peti> peti`, or `qty` (the
+    /// trade's, in its base unit) as a plain decimal and its unit.
+    fn label(&self, qty: &UnitQty) -> String {
+        match self {
+            Amount::Peti(peti) => format!("{peti} peti"),
+            Amount::Unit { .. } => format!("{} {}", plain_qty(qty.value), qty.unit_code),
+        }
+    }
+}
+
+/// `qty` as a plain decimal with no trailing zeros, e.g. `3` or `1.5` (CR-188).
+fn plain_qty(qty: Qty) -> String {
+    let sign = if qty.e4() < 0 { "-" } else { "" };
+    let abs = qty.e4().unsigned_abs();
+    let (whole, frac) = (abs / 10_000, abs % 10_000);
+    if frac == 0 {
+        format!("{sign}{whole}")
+    } else {
+        let frac = format!("{frac:04}");
+        format!("{sign}{whole}.{}", frac.trim_end_matches('0'))
+    }
 }
 
 /// The Intent fields a v1 booking needs, checked with no statement.
@@ -1112,6 +1177,8 @@ mod tests {
         commit_fails: bool,
         /// The deal's injected wake, checked at COMMIT (CR-185).
         wake: Option<Arc<Notify>>,
+        /// The counterparty's `display_name`; `None` is no `party` row (CR-188).
+        party: Option<&'static str>,
     }
 
     impl Script {
@@ -1127,6 +1194,7 @@ mod tests {
                 base_unit: "g",
                 commit_fails: false,
                 wake: None,
+                party: Some("Chintamani"),
             }
         }
     }
@@ -1215,6 +1283,7 @@ mod tests {
             match (sql, params) {
                 (TRADE_READ_SQL, _) => return Ok(Some(self.script.trade.clone())),
                 (CANDIDATES_SQL, _) => return Ok(Some(self.script.candidates.clone())),
+                (PARTY_NAME_SQL, _) => return Ok(self.script.party.map(str::to_owned)),
                 // The unit form's commodity (code, or id 9 as `create_in_tx` reads it).
                 (UNIT_COMMODITY_UNIT_SQL, _) => return Ok(Some(self.script.base_unit.to_owned())),
                 (_, [Param::I64(9)]) if sql.contains("base_unit") => {
@@ -1388,7 +1457,7 @@ mod tests {
         i
     }
 
-    async fn apply(deal: &PetiDeal, intent: Intent) -> Result<(), Error> {
+    async fn apply(deal: &PetiDeal, intent: Intent) -> Result<Applied, Error> {
         let mut ctx = WriteCtx::new(Source::Wa, "919800000001@s.whatsapp.net");
         ctx.msg_id = Some("m-1".into());
         let react = Reaction {
@@ -2099,5 +2168,157 @@ mod tests {
         assert_eq!(reallots(&outbox).len(), 1, "enqueued in the dropped txn");
         assert_eq!(db.log.lock().unwrap().last(), Some(&COMMIT));
         assert!(!woken(&wake), "no wake without a commit");
+    }
+
+    // ------------------------------------------------------------ CR-188 awaiting premium
+
+    /// GC-03a as the parser reads it: sell 7 peti to Chintamani at MCX 169536, no premium.
+    fn mcx_only() -> Intent {
+        let mut i = booking();
+        i.party_raw = Some("Chintamani".into());
+        i.peti = Some(7);
+        i.premium = None;
+        i.mcx = Some(Money::from_paise(16_953_600));
+        i
+    }
+
+    /// A peti booking with MCX and no premium is `AwaitingPremium` with the party's display
+    /// name, `7 peti` and the created trade's id and ref; the one party read (no lock) is the only
+    /// statement added, right before the 👍.
+    #[tokio::test]
+    async fn cr188_mcx_only_booking_awaits_premium() {
+        let (awaiting, db, outbox, _) = scripted(Script::new(1));
+        let applied = apply(&awaiting, mcx_only()).await.unwrap();
+        assert_eq!(
+            applied,
+            Applied::AwaitingPremium(AwaitingPremium {
+                trade_id: TradeId::new(41),
+                trade_ref: "T-0041".to_owned(),
+                party: "Chintamani".to_owned(),
+                quantity: "7 peti".to_owned(),
+            })
+        );
+        assert!(!PARTY_NAME_SQL.contains("FOR UPDATE"));
+        let log = db.log.lock().unwrap().clone();
+        assert_eq!(count(&log, |s| s == PARTY_NAME_SQL), 1, "{log:#?}");
+        let party = pos(&log, |s| s == PARTY_NAME_SQL);
+        assert!(pos(&log, |s| s.starts_with("INSERT INTO trade")) < party);
+        assert_eq!(
+            log[party + 1],
+            OUTBOX_SQL,
+            "party read right before the 👍: {log:#?}"
+        );
+        ends_applied(&log);
+
+        // Apart from the party read, the statements are those of a priced booking.
+        let (deal, priced_db) = deal(1);
+        let mut priced = mcx_only();
+        priced.premium = Some(Money::from_paise(-15_000));
+        assert_eq!(apply(&deal, priced).await.unwrap(), Applied::Done);
+        let without: Vec<&str> = log
+            .iter()
+            .copied()
+            .filter(|s| *s != PARTY_NAME_SQL)
+            .collect();
+        assert_eq!(without, *priced_db.log.lock().unwrap());
+        let kinds: Vec<OutboxKind> = outbox.rows.lock().unwrap().iter().map(|r| r.0).collect();
+        assert_eq!(kinds, [OutboxKind::WaReact, OutboxKind::Reallot]);
+    }
+
+    /// The peti count is the case's: `3 peti` for a 3-peti booking.
+    #[tokio::test]
+    async fn cr188_awaiting_quantity_is_the_peti_count() {
+        let (deal, _) = deal(1);
+        let mut intent = mcx_only();
+        intent.peti = Some(3);
+        let Applied::AwaitingPremium(w) = apply(&deal, intent).await.unwrap() else {
+            panic!("not awaiting premium");
+        };
+        assert_eq!(w.quantity, "3 peti");
+    }
+
+    /// A unit-form booking with MCX and no premium names its qty in the base unit as a plain
+    /// decimal with no trailing zeros.
+    #[tokio::test]
+    async fn cr188_unit_form_awaiting_quantity_in_base_unit() {
+        for (qty, base, want) in [
+            (30_000_000, "g", "3000 g"),
+            (30_000_000, "kg", "3 kg"),
+            (15_000_000, "kg", "1.5 kg"),
+            (10_250, "g", "1.025 g"),
+        ] {
+            let mut script = Script::new(1);
+            script.base_unit = base;
+            let (deal, _, _, _) = scripted(script);
+            let mut intent = grams();
+            intent.qty = Some(Qty::from_e4(qty));
+            intent.gst_incl_price = None;
+            intent.mcx = Some(Money::from_paise(16_953_600));
+            let Applied::AwaitingPremium(w) = apply(&deal, intent).await.unwrap() else {
+                panic!("{want}: not awaiting premium");
+            };
+            assert_eq!(w.quantity, want);
+        }
+        assert_eq!(plain_qty(Qty::from_e4(-5_000)), "-0.5");
+    }
+
+    /// MCX and premium, a premium only and a GST price each are `Done` with no party read.
+    #[tokio::test]
+    async fn cr188_priced_bookings_are_done() {
+        let mut both = mcx_only();
+        both.premium = Some(Money::from_paise(-15_000));
+        let mut premium_only = mcx_only();
+        premium_only.mcx = None;
+        premium_only.premium = Some(Money::from_paise(-15_000));
+        let mut gst = mcx_only();
+        gst.gst_incl_price = Some(Money::from_paise(17_000_000));
+        let mut gst_grams = grams();
+        gst_grams.mcx = Some(Money::from_paise(16_953_600));
+        for (name, intent) in [
+            ("mcx and premium", both),
+            ("premium only", premium_only),
+            ("gst price", gst),
+            ("unit form gst", gst_grams),
+        ] {
+            let (deal, db) = deal(1);
+            assert_eq!(apply(&deal, intent).await.unwrap(), Applied::Done, "{name}");
+            let log = db.log.lock().unwrap().clone();
+            assert_eq!(count(&log, |s| s == PARTY_NAME_SQL), 0, "{name}");
+        }
+        // A premium only with no MCX is UNFIXED_MCX_LATER (FR-68 is MCX given, premium missing).
+        let (deal, _) = deal(1);
+        assert_eq!(apply(&deal, booking()).await.unwrap(), Applied::Done);
+    }
+
+    /// Top-ups, fixes and the "already booked" reply are `Done`.
+    #[tokio::test]
+    async fn cr188_top_up_and_fix_are_done() {
+        for intent in [
+            top_up("more", 10, Some("m-open")),
+            top_up("total", 10, Some("m-open")),
+            top_up("total", 6, Some("m-open")),
+        ] {
+            let (deal, _) = deal(1);
+            assert_eq!(apply(&deal, intent).await.unwrap(), Applied::Done);
+        }
+        let mut script = Script::new(1);
+        script.trade = opener(1);
+        script.candidates = json!([candidate(41, 1, -30_000, 1)]).to_string();
+        let (deal, _, _, _) = scripted(script);
+        let applied = apply(&deal, fix(Some(15_932_000), &[])).await.unwrap();
+        assert_eq!(applied, Applied::Done);
+    }
+
+    /// No `party` row is `INTERNAL`: nothing is enqueued after it and the txn is not committed.
+    #[tokio::test]
+    async fn cr188_missing_party_is_internal() {
+        let mut script = Script::new(1);
+        script.party = None;
+        let (deal, db, outbox, _) = scripted(script);
+        let err = apply(&deal, mcx_only()).await.unwrap_err();
+        assert_eq!(err.code, ErrorCode::Internal);
+        let log = db.log.lock().unwrap().clone();
+        assert_eq!(log.last(), Some(&PARTY_NAME_SQL), "{log:#?}");
+        assert!(outbox.rows.lock().unwrap().is_empty());
     }
 }

@@ -1,5 +1,6 @@
 //! CR-176 tests: top-ups, bare numbers and the ask step (`InboundFlow::with_asks`) over a fake
-//! `Asks` and a fake `AskLookup`.
+//! `Asks` and a fake `AskLookup`. CR-188 adds the premium ask after a booking saved awaiting
+//! premium.
 
 use async_trait::async_trait;
 use toolaah_ports::{AskKind, Asks};
@@ -466,4 +467,273 @@ fn ai_unknown() -> Setup {
     let mut setup = Setup::kind(None);
     setup.parse = Err(ParseErr::Unknown);
     setup
+}
+
+// ------------------------------------------------------------ CR-188 premium ask
+
+/// GC-03a as the code parser reads it.
+const PREMIUM_TEXT: &str = "7 peti price 169536 Chintamani";
+
+/// A `trade` booking whose apply reports `apply` (CR-188).
+fn booking(apply: ApplyMode) -> Setup {
+    Setup {
+        apply,
+        ..Setup::kind(Some("trade"))
+    }
+}
+
+/// `^Q-\d{3,} Premium for .+, .+\?$` without a regex crate.
+fn premium_question(text: &str) -> bool {
+    let Some(rest) = text.strip_prefix("Q-") else {
+        return false;
+    };
+    let digits = rest.bytes().take_while(u8::is_ascii_digit).count();
+    let Some(rest) = rest[digits..].strip_prefix(" Premium for ") else {
+        return false;
+    };
+    let Some(body) = rest.strip_suffix('?') else {
+        return false;
+    };
+    digits >= 3
+        && body
+            .split_once(", ")
+            .is_some_and(|(party, qty)| !party.is_empty() && !qty.is_empty())
+}
+
+/// Nothing after the apply: no lookup, no open, no enqueue, no note, no close.
+fn no_premium_ask(rec: &Rec) {
+    assert!(rec.ask_lookups.is_empty(), "{:?}", rec.ask_lookups);
+    assert!(rec.opens.is_empty(), "{:?}", rec.opens);
+    assert!(rec.enqueues.is_empty(), "{:?}", rec.enqueues);
+    assert!(rec.notes.is_empty(), "{:?}", rec.notes);
+    assert!(rec.finishes.is_empty(), "{:?}", rec.finishes);
+}
+
+/// AC1: a booking saved awaiting premium opens one `Ambiguous` ask keyed by the message id with
+/// the `premium` payload, and queues one question naming the party and quantity in its own txn;
+/// the claim (DONE inside apply) is never closed again.
+#[tokio::test]
+async fn cr188_awaiting_premium_opens_one_ask() {
+    let (ack, rec) = run(
+        booking(ApplyMode::AwaitingPremium),
+        None,
+        Some(CutSetup::ok()),
+        None,
+        Some(AskSetup::ok()),
+        wa("m-prem", PREMIUM_TEXT, SENDER, None),
+    )
+    .await;
+    assert_eq!(ack, InboundAck::Accepted { eyes: true });
+    let rec = lock(&rec);
+    assert_eq!(rec.applies.len(), 1);
+    assert_eq!(rec.applies[0].react.emoji, "👍");
+    assert_eq!(rec.ask_lookups, vec!["m-prem".to_owned()]);
+    assert_eq!(rec.opens.len(), 1);
+    let open = &rec.opens[0];
+    assert_eq!(open.kind, AskKind::Ambiguous);
+    assert_eq!(open.chat_jid, CHAT);
+    assert_eq!(open.claim_key.as_deref(), Some("m-prem"));
+    assert_eq!(
+        open.payload,
+        "{\"reason\":\"premium\",\"trade_id\":41,\"trade_ref\":\"T-0041\"}"
+    );
+    assert!(open.payload.len() <= 4096);
+
+    assert_eq!(rec.enqueues.len(), 1, "{:?}", rec.enqueues);
+    let (kind, payload) = &rec.enqueues[0];
+    assert_eq!(*kind, OutboxKind::WaReply);
+    assert!(
+        payload.starts_with(&format!(
+            "{{\"chat_jid\":\"{CHAT}\",\"reply_to\":\"m-prem\",\"text\":"
+        )),
+        "{payload}"
+    );
+    let text = reply_text(payload);
+    assert_eq!(text, "Q-009 Premium for Chintamani, 7 peti?");
+    assert!(premium_question(text), "{text}");
+    assert!(!text.contains("169536"), "never echoes member text: {text}");
+    assert_eq!(rec.commits, 1, "the question's own txn");
+    assert!(
+        rec.finishes.is_empty(),
+        "no second close: {:?}",
+        rec.finishes
+    );
+    assert!(rec.notes.is_empty(), "{:?}", rec.notes);
+    assert!(rec.confirms.is_empty() && rec.cuts.is_empty());
+}
+
+/// AC2: a booking apply reports `done` (priced or complete) opens no ask and queues nothing.
+#[tokio::test]
+async fn cr188_done_booking_opens_no_ask() {
+    let (ack, rec) = run(
+        booking(ApplyMode::Ok),
+        None,
+        None,
+        None,
+        Some(AskSetup::ok()),
+        wa(
+            "m-priced",
+            "7 peti -150 mcx 169536 Chintamani",
+            SENDER,
+            None,
+        ),
+    )
+    .await;
+    assert_eq!(ack, InboundAck::Accepted { eyes: true });
+    let rec = lock(&rec);
+    assert_eq!(rec.applies.len(), 1);
+    no_premium_ask(&rec);
+    assert_eq!(rec.commits, 0);
+}
+
+/// AC3: the same message delivered again after its task finished (claim `Done`) replays the stored
+/// result: one apply, one open and one question over both deliveries.
+#[tokio::test]
+async fn cr188_redelivery_opens_no_second_ask() {
+    let mut stored = StoredResult::default();
+    stored.http_status = Some(200);
+    let h = build_all(
+        Setup {
+            later_claim: Some(Claim::Done(stored.clone())),
+            ..booking(ApplyMode::AwaitingPremium)
+        },
+        None,
+        None,
+        None,
+        Some(AskSetup::ok()),
+    );
+    let first = h
+        .flow
+        .inbound(wa("m-dup", PREMIUM_TEXT, SENDER, None), 20, BUDGET)
+        .await;
+    assert_eq!(first, Ok(InboundAck::Accepted { eyes: true }));
+    settle().await;
+    let again = h
+        .flow
+        .inbound(wa("m-dup", PREMIUM_TEXT, SENDER, None), 20, BUDGET)
+        .await;
+    assert_eq!(again, Ok(InboundAck::Replay(stored)));
+    settle().await;
+    let rec = lock(&h.rec);
+    assert_eq!(rec.claims.len(), 2);
+    assert_eq!(rec.applies.len(), 1);
+    assert_eq!(rec.opens.len(), 1, "{:?}", rec.opens);
+    let replies = rec
+        .enqueues
+        .iter()
+        .filter(|(k, _)| *k == OutboxKind::WaReply)
+        .count();
+    assert_eq!(replies, 1, "{:?}", rec.enqueues);
+}
+
+/// An ask that already has the message id as its claim key is reused: no open, no question.
+#[tokio::test]
+async fn cr188_existing_ask_opens_nothing() {
+    let (_, rec) = run(
+        booking(ApplyMode::AwaitingPremium),
+        None,
+        None,
+        None,
+        Some(AskSetup {
+            lookup: Ok(Some(AskRef::new(AskId::new(5), "Q-005"))),
+            ..AskSetup::ok()
+        }),
+        wa("m-seen", PREMIUM_TEXT, SENDER, None),
+    )
+    .await;
+    let rec = lock(&rec);
+    assert_eq!(rec.ask_lookups, vec!["m-seen".to_owned()]);
+    assert!(rec.opens.is_empty(), "{:?}", rec.opens);
+    assert!(rec.enqueues.is_empty(), "{:?}", rec.enqueues);
+    assert!(rec.finishes.is_empty() && rec.notes.is_empty());
+}
+
+/// A lookup or `open` error is dropped: no note, no question, no `finish`; the trade stays.
+#[tokio::test]
+async fn cr188_ask_errors_are_dropped() {
+    for (setup, opens) in [
+        (
+            AskSetup {
+                lookup: Err(ErrorCode::Busy),
+                ..AskSetup::ok()
+            },
+            0,
+        ),
+        (
+            AskSetup {
+                open: Err(ErrorCode::Busy),
+                ..AskSetup::ok()
+            },
+            1,
+        ),
+        (
+            AskSetup {
+                open: Err(ErrorCode::Validation),
+                ..AskSetup::ok()
+            },
+            1,
+        ),
+    ] {
+        let (_, rec) = run(
+            booking(ApplyMode::AwaitingPremium),
+            None,
+            None,
+            None,
+            Some(setup),
+            wa("m-err", PREMIUM_TEXT, SENDER, None),
+        )
+        .await;
+        let rec = lock(&rec);
+        assert_eq!(rec.applies.len(), 1);
+        assert_eq!(rec.opens.len(), opens);
+        assert!(rec.notes.is_empty(), "{:?}", rec.notes);
+        assert!(rec.enqueues.is_empty(), "{:?}", rec.enqueues);
+        assert!(rec.finishes.is_empty(), "{:?}", rec.finishes);
+        assert_eq!(rec.commits, 0);
+    }
+}
+
+/// Without `with_asks`, awaiting premium is exactly `done`: nothing after the apply.
+#[tokio::test]
+async fn cr188_without_asks_awaiting_premium_is_done() {
+    let (ack, rec) = run(
+        booking(ApplyMode::AwaitingPremium),
+        None,
+        Some(CutSetup::ok()),
+        None,
+        None,
+        wa("m-noask", PREMIUM_TEXT, SENDER, None),
+    )
+    .await;
+    assert_eq!(ack, InboundAck::Accepted { eyes: true });
+    let rec = lock(&rec);
+    assert_eq!(rec.applies.len(), 1);
+    no_premium_ask(&rec);
+}
+
+/// An AI-read `trade` booking saved awaiting premium opens the ask like a code-parsed one, after
+/// the AI path's 👀.
+#[tokio::test]
+async fn cr188_ai_booking_awaiting_premium_opens_one_ask() {
+    let (ack, rec) = run(
+        Setup {
+            apply: ApplyMode::AwaitingPremium,
+            ..ai_unknown()
+        },
+        None,
+        None,
+        Some(AiSetup::deal("trade")),
+        Some(AskSetup::ok()),
+        wa("m-ai", "chintamani 7 peti at 169536", SENDER, None),
+    )
+    .await;
+    assert_eq!(ack, InboundAck::Accepted { eyes: false });
+    let rec = lock(&rec);
+    assert_eq!(rec.applies.len(), 1);
+    assert_eq!(rec.opens.len(), 1);
+    assert_eq!(rec.opens[0].claim_key.as_deref(), Some("m-ai"));
+    let kinds: Vec<OutboxKind> = rec.enqueues.iter().map(|(k, _)| *k).collect();
+    assert_eq!(kinds, [OutboxKind::WaReact, OutboxKind::WaReply]);
+    assert!(premium_question(reply_text(&rec.enqueues[1].1)));
+    assert!(rec.finishes.is_empty() && rec.notes.is_empty());
 }

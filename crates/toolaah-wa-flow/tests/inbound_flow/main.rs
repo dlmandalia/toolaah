@@ -3,6 +3,7 @@
 //! CR-175 adds the AI fallback over `MockAiAdapter` and a fake `WaIntentCodec` (`ai.rs`).
 //! CR-176 adds top-ups, bare numbers and the ask step over a fake `Asks` and `AskLookup` (`asks.rs`).
 //! CR-177 adds the file path over fake file seams (`files.rs`).
+//! CR-188 adds the premium ask after an apply that reports awaiting premium (`asks.rs`).
 // `Error` is >= 256 bytes by contract (04-lld/00-error-codes §1); the mock closures return it.
 #![allow(clippy::result_large_err)]
 
@@ -24,7 +25,8 @@ use toolaah_ports::{
 };
 use toolaah_types::{AskId, Money, OutboxId, Qty, TradeId, Version};
 use toolaah_wa_flow::inbound_flow::{
-    ApplyDeal, ApplyFuture, CutTrade, InboundFlow, LookupFuture, QtyCutLookup, Reaction,
+    Applied, ApplyDeal, ApplyFuture, AwaitingPremium, CutTrade, InboundFlow, LookupFuture,
+    QtyCutLookup, Reaction,
 };
 
 const CHAT: &str = "120363000000000001@g.us";
@@ -131,6 +133,18 @@ enum ApplyMode {
     Gate,
     /// `AMBIGUOUS` with one `candidates[i]` field per id, as `route_fix` gives (CR-176).
     Candidates(&'static [&'static str]),
+    /// `Ok`, a booking saved awaiting premium: [`awaiting`] (CR-188).
+    AwaitingPremium,
+}
+
+/// The booking a premium ask names in these tests: GC-03a's trade 41 (CR-188).
+fn awaiting() -> AwaitingPremium {
+    AwaitingPremium {
+        trade_id: TradeId::new(41),
+        trade_ref: "T-0041".to_owned(),
+        party: "Chintamani".to_owned(),
+        quantity: "7 peti".to_owned(),
+    }
 }
 
 /// Every port call the flow made, in one place.
@@ -194,12 +208,12 @@ impl ApplyDeal for FakeApply {
         let gate = Arc::clone(&self.gate);
         Box::pin(async move {
             match mode {
-                ApplyMode::Ok => Ok(()),
+                ApplyMode::Ok => Ok(Applied::Done),
                 ApplyMode::Fail(code) => Err(Error::new(code, "fake apply")),
                 ApplyMode::Pending => std::future::pending().await,
                 ApplyMode::Gate => {
                     gate.notified().await;
-                    Ok(())
+                    Ok(Applied::Done)
                 }
                 ApplyMode::Candidates(ids) => {
                     let mut err = Error::new(ErrorCode::Ambiguous, "fake apply");
@@ -210,6 +224,7 @@ impl ApplyDeal for FakeApply {
                         .collect();
                     Err(err)
                 }
+                ApplyMode::AwaitingPremium => Ok(Applied::AwaitingPremium(awaiting())),
             }
         })
     }
@@ -223,6 +238,8 @@ struct Setup {
     apply: ApplyMode,
     finish: Result<(), ErrorCode>,
     note: &'static str,
+    /// The claim every `claim` after the first answers, when set (CR-188 redelivery).
+    later_claim: Option<Claim>,
 }
 
 impl Setup {
@@ -233,6 +250,7 @@ impl Setup {
             apply: ApplyMode::Ok,
             finish: Ok(()),
             note: "Could not save that. Please check and resend.",
+            later_claim: None,
         }
     }
 }
@@ -286,9 +304,14 @@ fn build_all(
     let mut idem = MockIdem::new();
     let r = Arc::clone(&rec);
     let claim = setup.claim.clone();
+    let later_claim = setup.later_claim.clone();
     idem.expect_claim().returning(move |key, t0| {
-        lock(&r).claims.push((key.to_owned(), t0));
-        claim.clone().map_err(|c| Error::new(c, "fake claim"))
+        let mut rec = lock(&r);
+        rec.claims.push((key.to_owned(), t0));
+        match &later_claim {
+            Some(later) if rec.claims.len() > 1 => Ok(later.clone()),
+            _ => claim.clone().map_err(|c| Error::new(c, "fake claim")),
+        }
     });
     let r = Arc::clone(&rec);
     let finish = setup.finish;
