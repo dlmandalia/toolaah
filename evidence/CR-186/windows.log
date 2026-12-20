@@ -1,0 +1,50 @@
+host: Microsoft Windows NT 10.0.26300.0 (PowerShell 5.1.26100.10248); the tests run in WSL2 launched from the Windows host (cmd.exe -> wsl.exe -d Ubuntu), which counts as the Windows host
+run: windows
+date: 2026-12-20T19:20:37Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+rust: rustc 1.100.0 (0ef1bc386 2026-11-09)
+checkout: dc8d5925 (factory/426-cr-186-d-666), base origin/main 40839e95
+
+$ cargo test --locked -p toolaah-e2e latency_ui::ui::real_clock
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 52.65s
+     Running unittests lib.rs (target/debug/build/toolaah-e2e/f22eb5b09a2c2f04/out/toolaah_e2e-f22eb5b09a2c2f04)
+
+running 33 tests
+test latency_ui::ui::real_clock_tests::real_clock_create_rows_rule ... ok
+test latency_ui::ui::real_clock_tests::real_clock_c_non_2xx_is_incomplete ... ok
+test latency_ui::ui::real_clock_tests::real_clock_b_timeout_is_incomplete_with_no_sample ... ok
+test latency_ui::ui::real_clock_tests::real_clock_a_all_ok_gives_n_samples_in_fake_timer_us ... ok
+test latency_ui::ui::real_clock_tests::real_clock_e_unsupported_reallot_stops_run_and_names_flow ... ok
+test latency_ui::ui::real_clock_tests::real_clock_g_request_writer_puts_headers_on_the_wire ... ok
+test latency_ui::ui::real_clock_tests::real_clock_failed_trade_create_is_incomplete_save ... ok
+test latency_ui::ui::real_clock_tests::real_clock_d_non_monotonic_reallot_reaches_evaluate_unchanged ... ok
+test latency_ui::ui::real_clock_tests::real_clock_reallot_attempt_event_order ... ok
+test latency_ui::ui::real_clock_tests::real_clock_reallot_bad_create_rows_are_incomplete_without_patch ... ok
+test latency_ui::ui::real_clock_tests::real_clock_reallot_failed_patch_is_incomplete_and_not_measured ... ok
+test latency_ui::ui::real_clock_tests::real_clock_reallot_timeout_exceeds_hard_cap_and_recheck ... ok
+test latency_ui::ui::real_clock_tests::real_clock_rows_backwards_points_pass_through_to_evaluate ... ok
+test latency_ui::ui::real_clock_tests::real_clock_rows_equal_row_counts_as_multiset ... ok
+test latency_ui::ui::real_clock_tests::real_clock_reallot_pending_or_failed_get_is_incomplete_without_patch ... ok
+test latency_ui::ui::real_clock_tests::real_clock_rows_negative_point_is_failed_with_reason ... ok
+test latency_ui::ui::real_clock_tests::real_clock_reallot_no_create_row_is_unsupported_then_incomplete ... ok
+test latency_ui::ui::real_clock_tests::real_clock_rows_no_new_row_after_first_is_failed ... ok
+test latency_ui::ui::real_clock_tests::real_clock_reallot_attempts_equal_samples_plus_incomplete ... ok
+test latency_ui::ui::real_clock_tests::real_clock_reallot_patch_if_match_is_get_version ... ok
+test latency_ui::ui::real_clock_tests::real_clock_rows_no_new_row_at_first_sample_is_unsupported ... ok
+test latency_ui::ui::real_clock_tests::real_clock_rows_noop_and_error_are_failed_with_reason ... ok
+test latency_ui::ui::real_clock_tests::real_clock_reallot_saves_one_trade_per_attempt_and_passes_patch_version ... ok
+test latency_ui::ui::real_clock_tests::real_clock_reallot_trade_is_one_silver_peti ... ok
+test latency_ui::ui::real_clock_tests::real_clock_rows_null_point_is_failed_with_reason ... ok
+test latency_ui::ui::real_clock_tests::real_clock_rows_one_good_row_gives_points_unchanged ... ok
+test latency_ui::ui::real_clock_tests::real_clock_rows_two_new_rows_are_failed ... ok
+test latency_ui::ui::real_clock_tests::real_clock_rows_unchanged_t_commit_is_unsupported ... ok
+test latency_ui::ui::real_clock_tests::real_clock_sample_n_is_min_samples_and_timeouts_exceed_hard_caps ... ok
+test latency_ui::ui::real_clock_tests::real_clock_setup_failure_stops_before_any_flow ... ok
+test latency_ui::ui::real_clock_tests::real_clock_stack_core_missing_password_file_is_unsupported ... ok
+test latency_ui::ui::real_clock_tests::real_clock_f_save_keys_and_trade_ids_unique_with_ui_headers ... ok
+test latency_ui::ui::real_clock_tests::real_clock_stack_core_unreachable_db_is_unsupported ... ok
+
+test result: ok. 33 passed; 0 failed; 0 ignored; 0 measured; 399 filtered out; finished in 5.01s
+
+
+exit: 0
