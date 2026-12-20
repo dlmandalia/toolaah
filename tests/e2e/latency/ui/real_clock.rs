@@ -1,4 +1,5 @@
-//! Real-clock driver for the U3.02c flows on the PC stack (CR-173, CR-181).
+//! Real-clock driver for the U3.02c flows on the PC stack (CR-173, CR-181,
+//! CR-186).
 //!
 //! [`RealClockDriver`] makes the same core requests the UI makes
 //! (`tests/e2e/ui/lib/api.mjs`) and feeds [`RunInput`] unchanged:
@@ -9,11 +10,11 @@
 //!   `Idempotency-Key`, `X-Source: ui` and `X-Actor: ui` is timed.
 //! - Dashboard: one `GET /v1/dashboard` per sample, timed.
 //! - Re-allot: per sample, one more throwaway trade is created and saved
-//!   the same way (untimed, its own keys), then the port is asked for the
-//!   six G7 points of that save's re-allot, which are passed on as they come.
-//!   The throwaway trade is one silver peti ([`SILVER_PETI_QTY_E4`], 30 kg),
-//!   so a re-allot needs free silver bars on the stack: `tests/site/seed.sql`
-//!   seeds none, and `evidence/CR-184/run.sh` seeds them (CR-184 / D-664).
+//!   (untimed, its own keys), and the six G7 points of that save's
+//!   re-allot are passed on as they come. The throwaway trade is one silver
+//!   peti ([`SILVER_PETI_QTY_E4`], 30 kg), so a re-allot needs free silver
+//!   bars on the stack: `tests/site/seed.sql` seeds none, and
+//!   `evidence/CR-186/run.sh` seeds them (CR-184 / D-664).
 //!
 //! Save and dashboard are client-side times, request sent to full response
 //! read (connect included, loopback), in µs: the stack records no M35 save
@@ -22,21 +23,34 @@
 //! incomplete attempt with its reason; it is never retried and no attempt
 //! is added.
 //!
-//! Re-allot on the real port ([`StackCore`], CR-181): no product code
-//! enqueues a re-allot after a save (CR-179 defect b), so the port inserts
-//! the trigger itself, `outbox (kind, payload)` = `('reallot',
-//! {"trade_id", "version"})` with the version the PATCH returned, as bind
-//! parameters. It reads every `metric_latency` `path = 'reallot'` row
-//! before the insert, then polls the same select every [`REALLOT_POLL`]
-//! until the multiset difference holds a row or [`REALLOT_TIMEOUT`]
-//! passes; [`sample_from_rows`] maps that difference to the points or an
-//! error, nothing estimated, repaired or retried. The table has no trade
-//! key, so samples run one at a time. Two guards stop the run as
-//! [`Unsupported`]: no row for the first sample (on `compose.test.yml` core
-//! runs on the `FakeClock`, and an outbox row inserted from outside wakes
-//! no worker), and a `t_commit` not after the previous valid sample's (core's
-//! clock does not move with real time). A DB that cannot be reached, read
-//! or written is `Unsupported` too. The DB is `addrs::db_addr()`
+//! Re-allot is product-triggered (CR-185): a trade create and a trade edit
+//! each write their own `reallot` outbox row in the save transaction and
+//! wake the worker. The driver only reads `metric_latency` `path =
+//! 'reallot'` rows through the port ([`StackCore`]) and writes nothing to
+//! the DB. Those rows have no trade or version column, so the driver runs
+//! one re-allot at a time and tells rows apart by a multiset difference
+//! ([`new_rows`]) against a baseline read just before the write. Each
+//! attempt, in order:
+//!
+//! 1. baseline A, then the untimed `POST /v1/trades`;
+//! 2. the create-row wait: poll every [`REALLOT_POLL`], for up to
+//!    [`REALLOT_TIMEOUT`], until a row not in A appears; [`create_from_rows`]
+//!    wants exactly one, `ok` (the create's own re-allot, which takes the
+//!    trade's bar);
+//! 3. `GET /v1/trades/{id}`, which must be 200 with `reallot_state` `DONE`:
+//!    an applied re-allot bumps `trade.version`, so the POST's version is
+//!    stale and the PATCH's `If-Match` is the GET's version;
+//! 4. baseline B, then the untimed `PATCH /v1/trades/{id}`;
+//! 5. the same wait against B; [`sample_from_rows`] maps the difference to
+//!    the points or an error, nothing estimated, repaired or retried.
+//!
+//! Without the create-row wait the create's row could land after baseline
+//! B and be taken for the PATCH's. Two guards stop the run as
+//! [`Unsupported`]: no row at the first sample (the product wrote the
+//! outbox row, so the stack did not pick it up, e.g. core on the
+//! `FakeClock`), and a PATCH `t_commit` not after the previous valid
+//! sample's (core's clock does not move with real time). A DB that cannot
+//! be reached or read is `Unsupported` too. The DB is `addrs::db_addr()`
 //! (`TOOLAAH_REPLAY_DB_ADDR`) as `toolaah_app`, password from
 //! `tests/.secrets/pg_app_password`.
 //!
@@ -118,24 +132,26 @@ pub struct Unsupported {
 }
 
 impl Unsupported {
-    /// Re-allot: the DB cannot be connected to, or `metric_latency` or
-    /// `outbox` cannot be read or written.
+    /// Re-allot: the DB cannot be connected to, or `metric_latency` cannot
+    /// be read. The driver only reads; it writes nothing to the DB.
     pub fn reallot_db(err: &str) -> Self {
         Self {
             flow: Flow::Reallot,
-            why: format!("the driver cannot read metric_latency or write outbox: {err}"),
+            why: format!("the driver cannot read metric_latency: {err}"),
         }
     }
 
-    /// Re-allot: the first sample's driver-inserted trigger gave no row.
-    pub fn reallot_no_pickup() -> Self {
+    /// Re-allot: the first sample's product-written `reallot` outbox row
+    /// (CR-185) gave no `metric_latency` row; `trigger` names the write,
+    /// the trade create or the save.
+    pub fn reallot_no_pickup(trigger: &str) -> Self {
         Self {
             flow: Flow::Reallot,
             why: format!(
-                "the stack picked up no driver-triggered re-allot: no metric_latency reallot row \
-                 within {REALLOT_TIMEOUT:?} of the first sample's outbox row (on compose.test.yml \
-                 core runs on the FakeClock, and an outbox row inserted from outside wakes no \
-                 worker)"
+                "the stack picked up no product-triggered re-allot: no metric_latency reallot row \
+                 after {trigger} own reallot outbox row within {REALLOT_TIMEOUT:?} at the first \
+                 sample (the write enqueues it and wakes the worker, CR-185; without \
+                 TOOLAAH_TEST_REAL_CLOCK=1 core runs on the FakeClock)"
             ),
         }
     }
@@ -174,16 +190,21 @@ pub enum ReallotError {
 
 /// Every stack call the driver makes.
 pub trait CorePort {
-    /// One HTTP request to core: create counterparty, create trade, patch
-    /// trade (save) or get dashboard.
+    /// One HTTP request to core: create counterparty, create trade, get
+    /// trade, patch trade (save) or get dashboard.
     fn send(&mut self, req: &Request) -> Result<Response, HttpError>;
-    /// The six G7 points of the re-allot of re-allot sample `seq`'s save:
-    /// trade `trade_id` at the `version` its PATCH returned.
+    /// A baseline: every `metric_latency` `path = 'reallot'` row now.
+    fn reallot_rows(&mut self) -> Result<Vec<ReallotRow>, ReallotError>;
+    /// Polls the rows every [`REALLOT_POLL`] until one not in `before`
+    /// appears or [`REALLOT_TIMEOUT`] passes; the rows after the wait.
+    fn reallot_wait(&mut self, before: &[ReallotRow]) -> Result<Vec<ReallotRow>, ReallotError>;
+    /// The six G7 points of re-allot sample `seq`'s save: waits against
+    /// `before`, the baseline read just before its PATCH, then applies
+    /// [`sample_from_rows`].
     fn reallot_points(
         &mut self,
         seq: usize,
-        trade_id: i64,
-        version: i64,
+        before: &[ReallotRow],
     ) -> Result<ReallotPoints, ReallotError>;
 }
 
@@ -267,29 +288,69 @@ impl CorePort for StackCore {
         self.http.send(req)
     }
 
-    /// Inserts this save's `reallot` outbox row, then waits for the one new
-    /// `metric_latency` re-allot row. Never touches core's clock.
+    fn reallot_rows(&mut self) -> Result<Vec<ReallotRow>, ReallotError> {
+        self.db()?
+            .reallot_rows()
+            .map_err(|e| ReallotError::Unsupported(Unsupported::reallot_db(&e)))
+    }
+
+    /// Reads only; the product wrote the `reallot` outbox row (CR-185).
+    fn reallot_wait(&mut self, before: &[ReallotRow]) -> Result<Vec<ReallotRow>, ReallotError> {
+        let wait = Stopwatch::new();
+        loop {
+            let after = self.reallot_rows()?;
+            if !new_rows(before, &after).is_empty() || wait.now() >= REALLOT_TIMEOUT {
+                return Ok(after);
+            }
+            std::thread::sleep(REALLOT_POLL);
+        }
+    }
+
+    /// Only PATCH samples move the `t_commit` guard. Never touches core's
+    /// clock.
     fn reallot_points(
         &mut self,
         seq: usize,
-        trade_id: i64,
-        version: i64,
+        before: &[ReallotRow],
     ) -> Result<ReallotPoints, ReallotError> {
-        let unsupported = |e: String| ReallotError::Unsupported(Unsupported::reallot_db(&e));
-        let db = self.db()?;
-        let before = db.reallot_rows().map_err(unsupported)?;
-        db.enqueue_reallot(trade_id, version).map_err(unsupported)?;
-        let wait = Stopwatch::new();
-        let after = loop {
-            let after = db.reallot_rows().map_err(unsupported)?;
-            if !new_rows(&before, &after).is_empty() || wait.now() >= REALLOT_TIMEOUT {
-                break after;
-            }
-            std::thread::sleep(REALLOT_POLL);
-        };
-        let points = sample_from_rows(&before, &after, self.prev_t_commit, seq)?;
+        let after = self.reallot_wait(before)?;
+        let points = sample_from_rows(before, &after, self.prev_t_commit, seq)?;
         self.prev_t_commit = Some(points.t_commit_us);
         Ok(points)
+    }
+}
+
+/// Names the trade create's own `reallot` outbox row in [`Unsupported`].
+const CREATE_TRIGGER: &str = "the trade create's";
+/// Names the save's own `reallot` outbox row in [`Unsupported`].
+const SAVE_TRIGGER: &str = "the save's";
+
+/// The create step of re-allot attempt `seq`, from the rows read before
+/// its `POST /v1/trades` and after the create-row wait. Exactly one new
+/// `ok` row (the create's own re-allot) passes. No new row is
+/// [`Unsupported`] at seq 0 and a failed attempt after; more than one new
+/// row, or a row whose outcome is not `ok`, is a failed attempt.
+pub fn create_from_rows(
+    before: &[ReallotRow],
+    after: &[ReallotRow],
+    seq: usize,
+) -> Result<(), ReallotError> {
+    match new_rows(before, after).as_slice() {
+        [] if seq == 0 => Err(ReallotError::Unsupported(Unsupported::reallot_no_pickup(
+            CREATE_TRIGGER,
+        ))),
+        [] => Err(ReallotError::Failed(format!(
+            "create: no metric_latency reallot row within {REALLOT_TIMEOUT:?}"
+        ))),
+        [row] if row.outcome == "ok" => Ok(()),
+        [row] => Err(ReallotError::Failed(format!(
+            "create: reallot row outcome {} (want ok)",
+            row.outcome
+        ))),
+        many => Err(ReallotError::Failed(format!(
+            "create: {} new reallot rows (want 1)",
+            many.len()
+        ))),
     }
 }
 
@@ -310,7 +371,7 @@ pub fn new_rows<'a>(before: &[ReallotRow], after: &'a [ReallotRow]) -> Vec<&'a R
 }
 
 /// Re-allot sample `seq` from the `metric_latency` re-allot rows read
-/// before its trigger and after the wait. Exactly one new `ok` row with
+/// before its PATCH and after the wait. Exactly one new `ok` row with
 /// six non-null, non-negative points gives those points unchanged (points
 /// that go backwards included, for `evaluate` to fail); anything else is a
 /// failed sample, except no row at seq 0 or a `t_commit` not after
@@ -323,7 +384,11 @@ pub fn sample_from_rows(
 ) -> Result<ReallotPoints, ReallotError> {
     let fresh = new_rows(before, after);
     let row = match fresh.as_slice() {
-        [] if seq == 0 => return Err(ReallotError::Unsupported(Unsupported::reallot_no_pickup())),
+        [] if seq == 0 => {
+            return Err(ReallotError::Unsupported(Unsupported::reallot_no_pickup(
+                SAVE_TRIGGER,
+            )));
+        }
         [] => {
             return Err(ReallotError::Failed(format!(
                 "no metric_latency reallot row within {REALLOT_TIMEOUT:?}"
@@ -472,6 +537,18 @@ pub fn create_trade_request(idem: &str, counterparty_id: i64, seq: usize) -> Req
         path: "/v1/trades".into(),
         headers: ui_write_headers(idem, None),
         body: Some(body.to_string()),
+        timeout: SETUP_TIMEOUT,
+    }
+}
+
+/// `GET /v1/trades/{id}`: the untimed re-read of a re-allot trade's
+/// version and `reallot_state` before its PATCH.
+pub fn trade_request(trade_id: &str) -> Request {
+    Request {
+        method: "GET",
+        path: format!("/v1/trades/{trade_id}"),
+        headers: ui_get_headers(),
+        body: None,
         timeout: SETUP_TIMEOUT,
     }
 }
@@ -673,21 +750,13 @@ impl<P: CorePort, T: Timer> RealClockDriver<P, T> {
         run
     }
 
-    /// Per attempt: an untimed throwaway trade and save, then the points of
-    /// that save's re-allot. A failed create or PATCH is incomplete and
-    /// asks the port for nothing.
+    /// `cfg.n` re-allot attempts; a failed one is incomplete with its
+    /// reason, an [`Unsupported`] one stops the flow.
     fn reallot(&mut self, counterparty_id: i64) -> Result<FlowRun<ReallotPoints>, Unsupported> {
         let mut run = FlowRun::new(Flow::Reallot);
         for seq in 0..self.cfg.n {
             run.attempts += 1;
-            let (trade_id, version) = match self.reallot_save(counterparty_id, seq) {
-                Ok(t) => t,
-                Err(e) => {
-                    run.miss(seq, format!("setup: {e}"));
-                    continue;
-                }
-            };
-            match self.port.reallot_points(seq, trade_id, version) {
+            match self.reallot_attempt(counterparty_id, seq) {
                 Ok(points) => run.samples.push(points),
                 Err(ReallotError::Failed(why)) => run.miss(seq, why),
                 Err(ReallotError::Unsupported(u)) => return Err(u),
@@ -696,29 +765,43 @@ impl<P: CorePort, T: Timer> RealClockDriver<P, T> {
         Ok(run)
     }
 
-    /// Creates and saves re-allot sample `seq`'s trade; its id and the
-    /// version the PATCH returned.
-    fn reallot_save(&mut self, counterparty_id: i64, seq: usize) -> Result<(i64, i64), String> {
+    /// One re-allot attempt, untimed: baseline, create, create-row wait,
+    /// `GET` the trade, baseline, PATCH with the GET's version, then the
+    /// points of that save's re-allot. A step that fails sends nothing
+    /// after it.
+    fn reallot_attempt(
+        &mut self,
+        counterparty_id: i64,
+        seq: usize,
+    ) -> Result<ReallotPoints, ReallotError> {
+        let setup = |e: String| ReallotError::Failed(format!("setup: {e}"));
+        let before_create = self.port.reallot_rows()?;
         let create = create_trade_request(&self.key("reallot-trade", seq), counterparty_id, seq);
-        let (id, version) = expect_json(self.port.send(&create), 201, "POST /v1/trades")
-            .and_then(|v| trade_id_version(&v))?;
-        let trade_id: i64 = id
-            .parse()
-            .map_err(|_| format!("POST /v1/trades id {id:?} is not an integer"))?;
+        let (id, _) = expect_json(self.port.send(&create), 201, "POST /v1/trades")
+            .and_then(|v| trade_id_version(&v))
+            .map_err(setup)?;
+        let after_create = self.port.reallot_wait(&before_create)?;
+        create_from_rows(&before_create, &after_create, seq)?;
+        let version = self.reallot_version(&id).map_err(ReallotError::Failed)?;
+        let before_save = self.port.reallot_rows()?;
         let patch = patch_request(&self.key("reallot-save", seq), &id, &version, seq);
-        let saved = expect_json(self.port.send(&patch), 200, "PATCH /v1/trades/{id}")?;
-        let version = match &saved["version"] {
-            Value::Number(n) => n.as_i64(),
-            Value::String(s) => s.parse().ok(),
-            _ => None,
+        expect_json(self.port.send(&patch), 200, "PATCH /v1/trades/{id}").map_err(setup)?;
+        self.port.reallot_points(seq, &before_save)
+    }
+
+    /// The version of trade `id` once its create's re-allot is `DONE`: the
+    /// re-allot bumps `trade.version`, so the POST's is stale.
+    fn reallot_version(&mut self, id: &str) -> Result<String, String> {
+        const WHAT: &str = "GET /v1/trades/{id}";
+        let v = expect_json(self.port.send(&trade_request(id)), 200, WHAT)?;
+        if v["reallot_state"] != "DONE" {
+            return Err(format!(
+                "{WHAT}: reallot_state {} (want DONE)",
+                v["reallot_state"]
+            ));
         }
-        .ok_or_else(|| {
-            format!(
-                "PATCH /v1/trades/{{id}} body has no integer version: {}",
-                snippet(&saved.to_string())
-            )
-        })?;
-        Ok((trade_id, version))
+        json_text(&v, "version")
+            .ok_or_else(|| format!("{WHAT} body has no version: {}", snippet(&v.to_string())))
     }
 
     /// Sends `req`, timing request sent to full response read, in µs.
@@ -751,17 +834,21 @@ fn expect_json(res: Result<Response, HttpError>, want: u16, what: &str) -> Resul
 
 /// `id` and `version` of a created trade, as text for the path and `If-Match`.
 fn trade_id_version(v: &Value) -> Result<(String, String), String> {
-    let text = |k: &str| match &v[k] {
-        Value::Number(n) => Some(n.to_string()),
-        Value::String(s) if !s.is_empty() => Some(s.clone()),
-        _ => None,
-    };
-    match (text("id"), text("version")) {
+    match (json_text(v, "id"), json_text(v, "version")) {
         (Some(id), Some(version)) => Ok((id, version)),
         _ => Err(format!(
             "POST /v1/trades body lacks id/version: {}",
             snippet(&v.to_string())
         )),
+    }
+}
+
+/// Field `k` of `v` as text: a number, or a non-empty string.
+fn json_text(v: &Value, k: &str) -> Option<String> {
+    match &v[k] {
+        Value::Number(n) => Some(n.to_string()),
+        Value::String(s) if !s.is_empty() => Some(s.clone()),
+        _ => None,
     }
 }
 

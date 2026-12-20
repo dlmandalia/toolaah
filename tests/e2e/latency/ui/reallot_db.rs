@@ -1,8 +1,10 @@
-//! The stack's Postgres as the re-allot port sees it (CR-181): the
-//! `metric_latency` `path = 'reallot'` rows and the driver-inserted
-//! `reallot` outbox row. Connects as `toolaah_app` to `toolaah_test`
-//! (`replay::addrs`), with the dummy password file. Every value goes in as
-//! a bind parameter.
+//! The stack's Postgres as the re-allot port sees it (CR-181, CR-186):
+//! the `metric_latency` `path = 'reallot'` rows, read only. The driver
+//! writes nothing to the DB: a trade create and a trade edit write their
+//! own `reallot` outbox row and wake the worker (CR-185). The rows have no
+//! trade or version column, so the driver tells them apart by baselines
+//! (`real_clock` module doc). Connects as `toolaah_app` to `toolaah_test`
+//! (`replay::addrs`), with the dummy password file.
 
 use std::fmt;
 use std::net::SocketAddr;
@@ -109,21 +111,5 @@ impl ReallotDb {
             })
             .collect::<Result<_, sqlx::Error>>()
             .map_err(|e| format!("read metric_latency row: {e}"))
-    }
-
-    /// Inserts `outbox (kind, payload)` = `('reallot', {"trade_id", "version"})`.
-    pub fn enqueue_reallot(&self, trade_id: i64, version: i64) -> Result<(), String> {
-        self.rt
-            .block_on(
-                sqlx::query(
-                    "insert into outbox (kind, payload) values ('reallot', \
-                     jsonb_build_object('trade_id', $1::bigint, 'version', $2::bigint))",
-                )
-                .bind(trade_id)
-                .bind(version)
-                .execute(&self.pool),
-            )
-            .map(|_| ())
-            .map_err(|e| format!("insert outbox reallot: {e}"))
     }
 }
