@@ -800,3 +800,166 @@ fn w2w3_is_registered_and_live_tests_are_ignored() {
     assert_eq!(live.matches("#[test]").count(), 3);
     assert_eq!(live.matches(ignore).count(), 3);
 }
+
+// ---------- CR-190: settle-stable process reading ----------
+
+/// The combined process verdict of one W3 case: `settle_process_violations`
+/// plus `leak_violations` with `after.processes` = the last reading (the
+/// baseline when there is no reading). Threads and RSS are kept equal so
+/// only process lines show.
+fn process_verdict(base: u64, readings: &[u64]) -> Vec<String> {
+    let b = reading(40_000, 12, base);
+    let after = reading(40_000, 12, readings.last().copied().unwrap_or(base));
+    let mut v = settle_process_violations(base, readings);
+    v.extend(leak_violations(&b, &after));
+    v
+}
+
+/// A failing verdict: at least one violation, each starting
+/// `leak: processes`, and exactly one in total (one cause, reported once).
+fn assert_fails_once(base: u64, readings: &[u64]) {
+    let v = process_verdict(base, readings);
+    assert_eq!(v.len(), 1, "base {base} readings {readings:?}: want exactly one violation, got {v:?}");
+    assert!(
+        v.iter().all(|s| s.starts_with("leak: processes")),
+        "base {base} readings {readings:?}: {v:?}"
+    );
+}
+
+/// 13 readings: `head` first, then `fill` to the end.
+fn readings_with(head: &[u64], fill: u64) -> Vec<u64> {
+    let mut r = head.to_vec();
+    r.resize(13, fill);
+    r
+}
+
+#[test]
+fn cr190_settle_constants_are_fixed() {
+    assert_eq!(LEAK_STABLE_READINGS, 3);
+    assert_eq!(LEAK_READING_EVERY, Duration::from_secs(5));
+    assert_eq!(LEAK_STABLE_WINDOW, Duration::from_secs(60));
+    // Unchanged by CR-190.
+    assert_eq!(LEAK_SETTLE, Duration::from_secs(15));
+    assert_eq!(LEAK_THREADS_TOL, 2);
+    assert_eq!(LEAK_RSS_TOL_KIB, 16_384);
+}
+
+#[test]
+fn cr190_leak_reading_offsets_are_15_to_75_s_every_5_s() {
+    let o = leak_reading_offsets();
+    assert_eq!(o.len(), 13);
+    assert_eq!(o.first(), Some(&Duration::from_secs(15)));
+    assert_eq!(o.last(), Some(&Duration::from_secs(75)));
+    for w in o.windows(2) {
+        assert_eq!(w[1] - w[0], Duration::from_secs(5), "{o:?}");
+    }
+    let secs: Vec<u64> = o.iter().map(Duration::as_secs).collect();
+    assert_eq!(secs, (15..=75).step_by(5).collect::<Vec<u64>>());
+}
+
+#[test]
+fn cr190_settle_stable_at_baseline_passes() {
+    assert!(process_verdict(1, &[1; 13]).is_empty());
+    assert!(settle_process_violations(1, &[1; 13]).is_empty());
+    // Exactly the minimum number of readings, all at baseline.
+    assert!(process_verdict(2, &[2, 2, 2]).is_empty());
+}
+
+#[test]
+fn cr190_settle_transient_extra_row_that_ends_passes() {
+    assert!(process_verdict(1, &readings_with(&[2], 1)).is_empty());
+    // Gone only at the last 3 readings still passes.
+    let mut r = vec![2u64; 10];
+    r.extend([1, 1, 1]);
+    assert!(process_verdict(1, &r).is_empty(), "{r:?}");
+}
+
+#[test]
+fn cr190_settle_extra_row_that_never_ends_fails() {
+    assert_fails_once(1, &[2; 13]);
+    // Reported by leak_violations as "1 -> 2"; the settle rule adds nothing.
+    assert!(settle_process_violations(1, &[2; 13]).is_empty());
+    let v = process_verdict(1, &[2; 13]);
+    assert_eq!(v, ["leak: processes 1 -> 2"]);
+    // Growing over the readings fails too.
+    assert_fails_once(1, &[1, 1, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3]);
+}
+
+#[test]
+fn cr190_settle_flipping_count_fails_even_when_last_is_baseline() {
+    let r = readings_with(&[1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 1, 2, 1], 1);
+    assert_eq!(r.last(), Some(&1));
+    assert_fails_once(1, &r);
+    let sv = settle_process_violations(1, &r);
+    assert_eq!(sv.len(), 1);
+    // The violation lists every reading.
+    assert!(sv[0].contains("1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 1, 2, 1"), "{sv:?}");
+}
+
+#[test]
+fn cr190_settle_only_two_trailing_equal_fails() {
+    let mut r = vec![2u64; 11];
+    r.extend([1, 1]);
+    assert_eq!(r, [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1]);
+    assert_fails_once(1, &r);
+    assert_eq!(settle_process_violations(1, &r).len(), 1);
+}
+
+#[test]
+fn cr190_settle_count_below_baseline_fails() {
+    let r = readings_with(&[1], 0);
+    assert_fails_once(1, &r);
+    assert_eq!(process_verdict(1, &r), ["leak: processes 1 -> 0"]);
+    // Below baseline in the middle, then back: the trailing 3 are what counts.
+    assert!(process_verdict(1, &readings_with(&[0, 0], 1)).is_empty());
+    // Below baseline inside the last 3 fails although the last equals base.
+    let mut r2 = vec![1u64; 11];
+    r2.extend([0, 1]);
+    assert_fails_once(1, &r2);
+}
+
+#[test]
+fn cr190_settle_fewer_than_three_readings_fails() {
+    for r in [&[][..], &[1][..], &[1, 1][..]] {
+        assert_fails_once(1, r);
+        let sv = settle_process_violations(1, r);
+        assert_eq!(sv.len(), 1, "{r:?}");
+        assert!(sv[0].starts_with("leak: processes"), "{sv:?}");
+    }
+}
+
+#[test]
+fn cr190_settle_violation_text_lists_every_reading() {
+    let r = [3u64, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 1];
+    let sv = settle_process_violations(1, &r);
+    assert_eq!(sv.len(), 1);
+    assert!(sv[0].starts_with("leak: processes"));
+    for n in r {
+        assert!(sv[0].contains(&n.to_string()), "{n} missing in {sv:?}");
+    }
+}
+
+#[test]
+fn cr190_count_top_processes_counts_adapter_plus_cat_as_two() {
+    let top = "UID PID PPID C STIME TTY TIME CMD\n\
+root 4100 4080 0 03:00 ? 00:00:01 /usr/local/bin/toolaah-ai-adapter --config /etc/toolaah/site.toml\n\
+root 4200 4100 0 03:01 ? 00:00:00 cat /proc/1/status\n";
+    assert_eq!(count_top_processes(top), Ok(2));
+}
+
+#[test]
+fn cr190_settle_rule_feeds_all_violations_once() {
+    // live_w3 pushes the settle violations into c.violations and sets
+    // after.processes to the last reading: one failure, one line.
+    let r = [1u64, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 1, 1];
+    let mut c = good_case();
+    c.after.processes = *r.last().unwrap();
+    c.violations.extend(settle_process_violations(c.base.processes, &r));
+    let v = c.all_violations("w3 hang");
+    assert_eq!(v.len(), 1, "{v:?}");
+    assert!(v[0].starts_with("w3 hang: leak: processes"), "{v:?}");
+
+    let mut ok = good_case();
+    ok.violations.extend(settle_process_violations(ok.base.processes, &[1; 13]));
+    assert!(ok.all_violations("w3 hang").is_empty());
+}

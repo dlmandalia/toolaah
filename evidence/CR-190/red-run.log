@@ -1,0 +1,15 @@
+# CR-190 red run: settle_process_violations and leak_reading_offsets stubbed to return empty (2026-12-20T21:35:41Z)
+$ cargo test -p toolaah-e2e latency::ai::w2w3::tests::cr190
+test latency::ai::w2w3::tests::cr190_settle_constants_are_fixed ... ok
+test latency::ai::w2w3::tests::cr190_count_top_processes_counts_adapter_plus_cat_as_two ... ok
+test latency::ai::w2w3::tests::cr190_leak_reading_offsets_are_15_to_75_s_every_5_s ... FAILED
+test latency::ai::w2w3::tests::cr190_settle_extra_row_that_never_ends_fails ... ok
+test latency::ai::w2w3::tests::cr190_settle_count_below_baseline_fails ... FAILED
+test latency::ai::w2w3::tests::cr190_settle_flipping_count_fails_even_when_last_is_baseline ... FAILED
+test latency::ai::w2w3::tests::cr190_settle_fewer_than_three_readings_fails ... FAILED
+test latency::ai::w2w3::tests::cr190_settle_only_two_trailing_equal_fails ... FAILED
+test latency::ai::w2w3::tests::cr190_settle_rule_feeds_all_violations_once ... FAILED
+test latency::ai::w2w3::tests::cr190_settle_stable_at_baseline_passes ... ok
+test latency::ai::w2w3::tests::cr190_settle_transient_extra_row_that_ends_passes ... ok
+test latency::ai::w2w3::tests::cr190_settle_violation_text_lists_every_reading ... FAILED
+test result: FAILED. 5 passed; 7 failed; 0 ignored; 0 measured; 432 filtered out; finished in 0.00s

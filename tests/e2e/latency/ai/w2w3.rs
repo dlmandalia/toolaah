@@ -64,8 +64,29 @@
 //! then both answer `ok` with `queue_ms` 0 and no `busy` attempt: a leaked
 //! task holding a cloud permit would show there.
 //!
+//! CR-190 (D-670) settle-stable process reading:
+//! - Reading order: every reading runs `docker top` first and only then
+//!   `docker exec ... cat /proc/1/status`. With the old order (exec, then
+//!   top) `docker top` could still list the exec'd `cat` before it was
+//!   reaped, so the reader could count itself.
+//! - After the 200 runs the process count is read 13 times,
+//!   [`leak_reading_offsets`]: [`LEAK_SETTLE`] (15 s) after the last run,
+//!   then every [`LEAK_READING_EVERY`] (5 s) up to and including
+//!   [`LEAK_SETTLE`] + [`LEAK_STABLE_WINDOW`] (75 s). All 13 are always
+//!   taken and each prints its full `docker top` rows (PID, PPID, CMD).
+//! - Pass rule for processes: at least [`LEAK_STABLE_READINGS`] readings and
+//!   the last 3 all equal to the baseline ([`settle_process_violations`]
+//!   plus [`leak_violations`] with `after.processes` = the 75 s count). A
+//!   count below the baseline is never "equal". No count tolerance, no row
+//!   filter.
+//! - Threads and RSS are still read once, at the 15 s reading, with the same
+//!   tolerances as before.
+//! - The runner for this rule is `evidence/CR-190/run.sh` (a copy of
+//!   `evidence/CR-174/run.sh`, scratch project `toolaah-cr190`).
+//!
 //! # Live run
-//! `bash evidence/CR-174/run.sh` from the worktree. Under
+//! `bash evidence/CR-190/run.sh` from the worktree (CR-190; the CR-174
+//! runner is the same apart from its project name and output dir). Under
 //! `flock /home/dipen/.toolaah-factory/live-u322.lock` it runs
 //! `bash tests/stack-secrets.sh` and `bash deploy/images/test/build.sh`,
 //! temporarily renames the compose project to `toolaah-cr174` and drops the
@@ -140,6 +161,15 @@ pub const LEAK_RSS_TOL_KIB: u64 = 16_384;
 /// Settle before the after-reading: longer than the async runtime's 10 s
 /// blocking-pool idle timeout (CR-174 spec req 8).
 pub const LEAK_SETTLE: Duration = Duration::from_secs(15);
+/// Settle-stable rule (CR-190 spec req 2): the last this many process
+/// readings must all equal the baseline.
+pub const LEAK_STABLE_READINGS: usize = 3;
+/// Settle-stable rule (CR-190 spec req 2): time between two process
+/// readings.
+pub const LEAK_READING_EVERY: Duration = Duration::from_secs(5);
+/// Settle-stable rule (CR-190 spec req 2): length of the reading window,
+/// which starts at [`LEAK_SETTLE`] after the last W3 run.
+pub const LEAK_STABLE_WINDOW: Duration = Duration::from_secs(60);
 /// W2 calls: exactly [`MIN_N`] (`04-lld/03-w3.md` §3, n >= 200).
 pub const W2_CALLS: u64 = MIN_N;
 /// W3 runs per case (G7 W3: no leak over 200 runs).
@@ -506,6 +536,49 @@ pub fn leak_violations(base: &ProcReading, after: &ProcReading) -> Vec<String> {
         ));
     }
     v
+}
+
+/// Times after the last W3 run at which the process count is read:
+/// [`LEAK_SETTLE`], then every [`LEAK_READING_EVERY`], up to and including
+/// [`LEAK_SETTLE`] + [`LEAK_STABLE_WINDOW`] (15, 20, ..., 75 s: 13 offsets).
+pub fn leak_reading_offsets() -> Vec<Duration> {
+    let end = LEAK_SETTLE + LEAK_STABLE_WINDOW;
+    let mut out = Vec::new();
+    let mut t = LEAK_SETTLE;
+    while t <= end {
+        out.push(t);
+        t += LEAK_READING_EVERY;
+    }
+    out
+}
+
+/// Settle-stable process rule (CR-190 spec req 4). The combined verdict,
+/// this plus [`leak_violations`] with `after.processes` = the last reading,
+/// passes only when there are at least [`LEAK_STABLE_READINGS`] readings and
+/// the last [`LEAK_STABLE_READINGS`] all equal `base`. Returns exactly one
+/// violation when there are fewer readings than that, or when the last
+/// reading equals `base` but the trailing readings are not all equal to it;
+/// otherwise nothing (a last reading other than `base` is already reported
+/// by [`leak_violations`] as `leak: processes B -> N`).
+pub fn settle_process_violations(base: u64, readings: &[u64]) -> Vec<String> {
+    let list = readings.iter().map(u64::to_string).collect::<Vec<_>>().join(", ");
+    if readings.len() < LEAK_STABLE_READINGS {
+        return vec![format!(
+            "leak: processes baseline {base}: {} readings [{list}], want at least {LEAK_STABLE_READINGS}",
+            readings.len()
+        )];
+    }
+    if readings.last() != Some(&base) {
+        return Vec::new();
+    }
+    let tail = &readings[readings.len() - LEAK_STABLE_READINGS..];
+    if tail.iter().all(|&n| n == base) {
+        Vec::new()
+    } else {
+        vec![format!(
+            "leak: processes baseline {base}: last {LEAK_STABLE_READINGS} readings not all equal to it, readings [{list}]"
+        )]
+    }
 }
 
 /// Permit check: exactly two concurrent `mock:ok` replies, each HTTP 200,
