@@ -36,8 +36,8 @@
 //!   first sample (the stack did not pick up the product's row, e.g. core
 //!   on the `FakeClock`), and a `t_commit` not after the previous valid
 //!   sample's (core's clock does not move with real time). The DB is
-//!   `replay::addrs::db_addr()` (`TOOLAAH_REPLAY_DB_ADDR`, e.g. the scratch Postgres container) as
-//!   `toolaah_app`, password from `tests/.secrets/pg_app_password`. Its
+//!   `replay::addrs::db_addr()` (`TOOLAAH_REPLAY_DB_ADDR`, e.g. the
+//!   scratch Postgres container) as `toolaah_app`, password from `tests/.secrets/pg_app_password`. Its
 //!   self-tests (`real_clock_tests.rs`) use a fake core and timer and need
 //!   no stack or DB. It never touches `/v1/test/clock`.
 //!

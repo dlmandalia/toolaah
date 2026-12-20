@@ -33,7 +33,8 @@
 # it), then PATCHes and takes the one new row; its pickup includes up to one 1 s worker recheck
 # (holding::RECHECK). After the run the script prints the reallot outbox total, the API trade
 # count, the duplicate (trade_id, version) count (expect 0) and the most reallot rows for one
-# trade (expect at most 2: one create, one edit). No fake clock is set or moved by this script or the driver (no call to
+# trade (expect at most 2: one create, one edit). No fake clock is set or moved by this script
+# or the driver (no call to
 # the test clock endpoint). The stack seeds no legal entity and core has no create route, so
 # one master row is inserted by SQL and its id passed as U302C_LEGAL_ENTITY_ID.
 # The script prints the composed toolaah-core environment, and the trap greps toolaah-core.log
