@@ -12,6 +12,10 @@
 //! CR-185 (D-665): `cr185_reallot_wake_claims_with_no_recheck` runs `reallot::spawn_with` on a
 //! `MemStore` queue: a row staged by the store alone is claimed after
 //! `reallot::REALLOT_WAKE.notify_one()` with no clock advance.
+//!
+//! CR-189 (D-669): the `cr189_*` cases: a `VALIDATION` error from `reallot` (infeasible) completes
+//! its rows after one call with no SSE publish and no claim after the backoff; every other error
+//! leaves the row `NEW` for the M21 backoff and it is claimed again after it.
 // The port `Error` is >= 256 bytes by design (04-lld/00-error-codes §1); mock closures return it.
 #![allow(clippy::result_large_err)]
 
@@ -960,6 +964,7 @@ impl ReallotStore for M12Store {
             state: ReallotState::Pending,
             read_set: ReadSet::default(),
             bar_cap: None,
+            sale_promised_date: None,
         })
     }
 
@@ -1201,6 +1206,153 @@ async fn cr179_metrics_err_or_stall_never_holds_the_pass() {
         );
         assert_eq!(drained(&metrics).await.len(), 1, "the row was tried once");
     }
+}
+
+// ---------------------------------------------- CR-189 infeasible re-allot
+
+/// Error codes that keep the M21 retry: every code but `VALIDATION`.
+const RETRY_CODES: [ErrorCode; 8] = [
+    ErrorCode::Internal,
+    ErrorCode::Busy,
+    ErrorCode::VersionStale,
+    ErrorCode::Deadline,
+    ErrorCode::BarAllocated,
+    ErrorCode::ReleasedLocked,
+    ErrorCode::RetryExhausted,
+    ErrorCode::NotFound,
+];
+
+#[test]
+fn cr189_reallot_retryable_is_false_only_for_validation() {
+    let infeasible = Error::new(
+        ErrorCode::Validation,
+        "re-allot infeasible: no plan satisfies the pins and quantities",
+    );
+    assert!(!reallot::retryable(&infeasible));
+    for code in RETRY_CODES {
+        assert!(reallot::retryable(&Error::new(code, "x")), "{code}");
+    }
+}
+
+/// CR-189: a `VALIDATION` error from `reallot` (an infeasible re-allot) completes every coalesced
+/// row after one call, publishes no SSE event and writes one `error` latency row; the rows are
+/// not claimed again after the backoff.
+#[tokio::test]
+async fn cr189_validation_reallot_completes_once() {
+    let clock = clock();
+    let metrics = RecMetrics::new(MetricsMode::Ok);
+    let s = {
+        let metrics = metrics.clone();
+        state_with(clock.clone(), move |b| {
+            let mut alloc = MockAllocService::new();
+            alloc.expect_reallot().times(1).returning(|_, _| {
+                Err(Error::new(
+                    ErrorCode::Validation,
+                    "re-allot infeasible: no plan satisfies the pins and quantities",
+                ))
+            });
+            b.set_alloc_service(Arc::new(alloc));
+            b.set_metrics(metrics);
+        })
+    };
+    let sse = Arc::new(SseLog::default());
+    assert!(s.set_sse(sse.clone()));
+    let store = mem(&clock);
+    let q = queue(&store, &clock);
+    let mut ids = Vec::new();
+    for v in [1, 2] {
+        let p = format!(r#"{{"trade_id":189001,"version":{v}}}"#);
+        ids.push(enqueue(&store, &q, OutboxKind::Reallot, &p).await);
+    }
+    let mut batch = Vec::new();
+    assert_eq!(reallot::pass(&s, &q, &mut batch).await.unwrap(), 2);
+    for id in &ids {
+        let r = row(&store, *id);
+        assert_eq!(
+            (r.state, r.attempts),
+            (RowState::Done, 0),
+            "completed, not failed"
+        );
+    }
+    assert!(sse.0.lock().unwrap().is_empty(), "no SSE publish");
+    let rows = drained(&metrics).await;
+    assert_eq!(rows.len(), 1);
+    assert_eq!(rows[0].outcome, "error");
+    assert_eq!(rows[0].t_visible, None);
+
+    advance(&clock, Duration::from_secs(120), Duration::from_secs(1)).await;
+    assert_eq!(
+        reallot::pass(&s, &q, &mut batch).await.unwrap(),
+        0,
+        "no row comes back after the backoff"
+    );
+}
+
+/// CR-189: any other error from `reallot`, and no `AllocService` at all, leaves the row `NEW`
+/// for the M21 backoff, and it is claimed again once the backoff has passed.
+#[tokio::test]
+async fn cr189_other_reallot_errors_retry_after_backoff() {
+    for code in RETRY_CODES {
+        let clock = clock();
+        let s = state_with(clock.clone(), move |b| {
+            let mut alloc = MockAllocService::new();
+            alloc
+                .expect_reallot()
+                .times(2)
+                .returning(move |_, _| Err(Error::new(code, "retry me")));
+            b.set_alloc_service(Arc::new(alloc));
+        });
+        let sse = Arc::new(SseLog::default());
+        assert!(s.set_sse(sse.clone()));
+        let store = mem(&clock);
+        let q = queue(&store, &clock);
+        let id = enqueue(
+            &store,
+            &q,
+            OutboxKind::Reallot,
+            r#"{"trade_id":189002,"version":1}"#,
+        )
+        .await;
+        let mut batch = Vec::new();
+        assert_eq!(reallot::pass(&s, &q, &mut batch).await.unwrap(), 1);
+        let r = row(&store, id);
+        assert_eq!((r.state, r.attempts), (RowState::New, 1), "{code}: failed");
+        assert_eq!(
+            reallot::pass(&s, &q, &mut batch).await.unwrap(),
+            0,
+            "{code}"
+        );
+        advance(
+            &clock,
+            backoff(1, &NoJitter) + Duration::from_millis(1),
+            Duration::from_millis(100),
+        )
+        .await;
+        assert_eq!(
+            reallot::pass(&s, &q, &mut batch).await.unwrap(),
+            1,
+            "{code}: claimed again after the backoff"
+        );
+        assert_eq!(row(&store, id).attempts, 2, "{code}");
+        assert!(sse.0.lock().unwrap().is_empty(), "{code}: no SSE publish");
+    }
+
+    // No AllocService (INTERNAL "not wired") keeps the retry too.
+    let clock = clock();
+    let bare = state_with(clock.clone(), |_| {});
+    let store = mem(&clock);
+    let q = queue(&store, &clock);
+    let id = enqueue(
+        &store,
+        &q,
+        OutboxKind::Reallot,
+        r#"{"trade_id":189003,"version":1}"#,
+    )
+    .await;
+    let mut batch = Vec::new();
+    reallot::pass(&bare, &q, &mut batch).await.unwrap();
+    let r = row(&store, id);
+    assert_eq!((r.state, r.attempts), (RowState::New, 1));
 }
 
 // ----------------------------------------------------------------- sse_hub
