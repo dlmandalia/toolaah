@@ -11,6 +11,19 @@
 //! top` on the W3 container (leak readings). The provider is the `mock`
 //! only; no real cloud or local model is called (ruling on issue #167).
 //!
+//! CR-190 (D-670): the runner is now `evidence/CR-190/run.sh` (scratch
+//! project `toolaah-cr190`; the W3 container keeps its CR-174 name and the
+//! `CR174_*` env names stay). Every container reading runs `docker top`
+//! before `docker exec ... cat /proc/1/status`, so the count never includes
+//! the reader's own exec. The baseline prints its `docker top` rows. After
+//! the 200 runs the process count is read at each of the 13 offsets of
+//! `leak_reading_offsets()` (15, 20, ..., 75 s after the last run, all
+//! always taken), each printed as `leak {case} t+{s}s: processes={n}` plus
+//! the raw `docker top` rows. Threads and RSS come from the 15 s reading
+//! (same tolerances); `after.processes` is the 75 s count, and
+//! `settle_process_violations` adds the "last 3 equal to the baseline" rule.
+//! The permit check runs after the last reading.
+//!
 //! The tests run one at a time (`--test-threads=1`) in name order in one
 //! process. Each stores its part; whichever finishes last with all three
 //! present renders `w2w3-summary.json`, checks the 1 h run cap and, only if
@@ -124,14 +137,32 @@ fn docker(args: &[&str]) -> Result<String, String> {
     Ok(String::from_utf8_lossy(&out.stdout).into_owned())
 }
 
-fn read_container() -> Result<ProcReading, String> {
+/// `docker top` of the W3 container: (process count, raw output).
+fn top_container() -> Result<(u64, String), String> {
+    let top = docker(&["top", W3_CONTAINER])?;
+    Ok((count_top_processes(&top)?, top))
+}
+
+/// One full reading. `docker top` runs first, then `docker exec`, so the
+/// count never includes the exec'd `cat` (CR-190 spec req 1).
+fn read_container() -> Result<(ProcReading, String), String> {
+    let top = docker(&["top", W3_CONTAINER])?;
     let (rss_kib, threads) = parse_proc_status(&docker(&["exec", W3_CONTAINER, "cat", "/proc/1/status"])?)?;
-    let processes = count_top_processes(&docker(&["top", W3_CONTAINER])?)?;
-    Ok(ProcReading {
-        rss_kib,
-        threads,
-        processes,
-    })
+    let processes = count_top_processes(&top)?;
+    Ok((
+        ProcReading {
+            rss_kib,
+            threads,
+            processes,
+        },
+        top,
+    ))
+}
+
+fn print_top(top: &str) {
+    for line in top.lines().filter(|l| !l.trim().is_empty()) {
+        println!("  {line}");
+    }
 }
 
 fn live_w2() -> Result<W2Stats, String> {
@@ -243,11 +274,12 @@ fn live_w3(case: &str, input_text: &str) -> Result<W3Case, String> {
     if !adapter_probe_ok(warm.0, &warm.1) {
         return Err(format!("w3 {case}: warm-up mock:ok failed: http {} {}", warm.0, warm.1));
     }
-    let base = read_container()?;
+    let (base, base_top) = read_container()?;
     println!(
         "leak {case} baseline: VmRSS={} KiB Threads={} processes={}",
         base.rss_kib, base.threads, base.processes
     );
+    print_top(&base_top);
     let mut c = W3Case {
         base,
         ..W3Case::default()
@@ -274,15 +306,45 @@ fn live_w3(case: &str, input_text: &str) -> Result<W3Case, String> {
         }
         c.violations.extend(v);
     }
-    thread::sleep(LEAK_SETTLE);
-    c.after = read_container()?;
+    let runs_end = clock().now();
+    let offsets = leak_reading_offsets();
+    let mut counts = Vec::with_capacity(offsets.len());
+    for (i, at) in offsets.iter().enumerate() {
+        if let Some(wait) = at.checked_sub(clock().now().saturating_sub(runs_end)) {
+            thread::sleep(wait);
+        }
+        let (n, top) = if i == 0 {
+            let (r, top) = read_container()?;
+            c.after = r;
+            (r.processes, top)
+        } else {
+            top_container()?
+        };
+        println!("leak {case} t+{}s: processes={n}", at.as_secs());
+        print_top(&top);
+        if i == 0 {
+            println!(
+                "leak {case} after {}s settle: VmRSS={} KiB Threads={} processes={}",
+                LEAK_SETTLE.as_secs(),
+                c.after.rss_kib,
+                c.after.threads,
+                c.after.processes
+            );
+        }
+        counts.push(n);
+    }
+    if let Some(&last) = counts.last() {
+        c.after.processes = last;
+    }
+    let sv = settle_process_violations(base.processes, &counts);
     println!(
-        "leak {case} after {}s settle: VmRSS={} KiB Threads={} processes={}",
-        LEAK_SETTLE.as_secs(),
-        c.after.rss_kib,
-        c.after.threads,
-        c.after.processes
+        "leak {case} process readings {:?} (baseline {}, after.processes {}): {}",
+        counts,
+        base.processes,
+        c.after.processes,
+        if sv.is_empty() { "settle rule ok".to_string() } else { sv.join("; ") }
     );
+    c.violations.extend(sv);
     let pair: Vec<_> = (0..2)
         .map(|i| {
             let body = extract_body(&json!({"text": "CR-174 permit"}), "mock:ok", &format!("cr174-w3-{case}-permit-{i}"));
