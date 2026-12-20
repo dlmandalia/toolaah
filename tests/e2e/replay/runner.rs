@@ -27,6 +27,17 @@
 //!   overhead stopwatch).
 //! - With `alloc_run_after`, `POST /v1/allotments/run` runs after the last
 //!   message settles, for the counterparty of the trades the case wrote.
+//!
+//! CR-187 (D-667): each unsettled poll advances core and bridge by
+//! [`timing::fake_step_ms`]. While the message's claim is `IN_PROGRESS` and
+//! its reply (t7) has not been seen, that is the real time since the
+//! previous advance (read through [`Stopwatch`], sub-ms remainder carried),
+//! so the fake clock follows real time while core may be waiting on the
+//! real-time provider. With no claim row yet, or once t7 is seen, it is the
+//! fixed `step_ms`. `fake_advance_ms` is the exact fake time moved between
+//! t0 and the poll that first saw t7, and the reply latency is
+//! max(wall, fake) ([`TimingRecord::reply_latency_ms`]), so a provider wait
+//! is counted once.
 
 use std::collections::BTreeMap;
 use std::fmt;
@@ -43,7 +54,7 @@ use super::db::{Db, DbError};
 use super::lock::StackLock;
 use super::seed::{self, SeedParty};
 use super::stub::{SendRecord, Stub, StubError, digits};
-use super::timing::{self, Stopwatch, TimingRecord};
+use super::timing::{self, PollPhase, Stopwatch, TimingRecord};
 use crate::booking_post::db::psql_cmd;
 use crate::booking_post::ops;
 use crate::notes::api::{Booking, Core};
@@ -629,6 +640,8 @@ impl Runner {
         timing.t[0] = Some(hook.t0_micros);
 
         let mut advanced: u64 = 0;
+        // Real instant the fake clock was last brought level with (CR-187).
+        let mut last_advance = sw.now();
         let mut grace: u32 = 0;
         let mut states;
         loop {
@@ -656,8 +669,25 @@ impl Runner {
                 }
                 grace += 1;
             } else {
-                sw.exclude(&mut excluded, || self.clock.advance_ms(self.cfg.step_ms))?;
-                advanced += self.cfg.step_ms;
+                let phase = if timing.t[7].is_some() {
+                    PollPhase::Replied
+                } else if states.iter().any(|s| s == "IN_PROGRESS") {
+                    PollPhase::InProgress
+                } else {
+                    PollPhase::NoClaim
+                };
+                let now = sw.now();
+                let step =
+                    timing::fake_step_ms(phase, now.saturating_sub(last_advance), self.cfg.step_ms);
+                if step > 0 {
+                    sw.exclude(&mut excluded, || self.clock.advance_ms(step))?;
+                }
+                last_advance = if phase == PollPhase::InProgress {
+                    last_advance + Duration::from_millis(step)
+                } else {
+                    now
+                };
+                advanced += step;
             }
             if sw.now().saturating_sub(start) > self.cfg.max_real {
                 break;
