@@ -38,6 +38,20 @@
 //! t0 and the poll that first saw t7, and the reply latency is
 //! max(wall, fake) ([`TimingRecord::reply_latency_ms`]), so a provider wait
 //! is counted once.
+//!
+//! CR-192 (D-672): a message is credited only with its own sends. Each poll
+//! of [`Runner::replay_message`] keeps the [`relevant`] sends that are also
+//! [`attributable`] to it: a send that targets an earlier message id of the
+//! case is dropped; a send that targets this message is kept; any other
+//! send (chat digits only) is kept only if it arrived at or after this
+//! message's t0. t7 is [`first_reply`] of that subset, and [`satisfied`]
+//! sees only that subset. The rule exists because `relevant()` also matches
+//! by the chat digits every corpus case shares, and a non-final message
+//! stops at its first result send, so a late send of the previous message
+//! could land between the `last_seq` read and the next webhook post and be
+//! taken as the next message's t7 (t7 < t0) or end its 👀 / result wait.
+//! Late sends are dropped, not waited for. `out.sends`, the DB counts and
+//! `check()` stay case-wide, filtered by `relevant` only.
 
 use std::collections::BTreeMap;
 use std::fmt;
@@ -590,8 +604,14 @@ impl Runner {
         let last = p.messages.len().saturating_sub(1);
         for (i, msg) in p.messages.iter().enumerate() {
             let id = corpus::msg_id(msg).unwrap_or_default().to_string();
-            let (timing, status, states) =
-                self.replay_message(p, msg, &id, if i == last { expect } else { None })?;
+            let earlier = &p.msg_ids[..i.min(p.msg_ids.len())];
+            let (timing, status, states) = self.replay_message(
+                p,
+                msg,
+                &id,
+                earlier,
+                if i == last { expect } else { None },
+            )?;
             out.timings.push(timing);
             out.bridge_statuses.push(status);
             out.claim_states.insert(id, states);
@@ -617,6 +637,7 @@ impl Runner {
         p: &Prepared,
         msg: &Value,
         id: &str,
+        earlier: &[String],
         expect: Option<&Expect>,
     ) -> Result<(TimingRecord, u16, Vec<String>), RunError> {
         let sw = self.sw;
@@ -638,6 +659,7 @@ impl Runner {
         let seq_before = sw.exclude(&mut excluded, || self.stub.last_seq())?;
         let hook = sw.exclude(&mut excluded, || self.stub.webhook(msg))?;
         timing.t[0] = Some(hook.t0_micros);
+        let t0 = hook.t0_micros;
 
         let mut advanced: u64 = 0;
         // Real instant the fake clock was last brought level with (CR-187).
@@ -645,15 +667,15 @@ impl Runner {
         let mut grace: u32 = 0;
         let mut states;
         loop {
+            // CR-192: only this message's own sends (see `attributable`).
             let sends: Vec<SendRecord> = sw
                 .exclude(&mut excluded, || self.stub.sends_after(seq_before))?
                 .into_iter()
                 .filter(|s| relevant(s, p))
+                .filter(|s| attributable(s, id, earlier, t0))
                 .collect();
             if timing.t[7].is_none()
-                && let Some(first) = sends
-                    .iter()
-                    .find(|s| !(s.kind == "reaction" && s.emoji() == Some(EYES)))
+                && let Some(first) = first_reply(&sends, id, earlier, t0)
             {
                 timing.t[7] = Some(first.received_at_micros);
                 timing.fake_advance_ms = advanced;
@@ -755,7 +777,7 @@ pub fn shift_days(rfc3339: &str, days: i64) -> Result<String, String> {
 
 /// True once every positive expectation is visible in the sends. With no
 /// `expect` (a non-final message), true once any result send arrived.
-fn satisfied(expect: Option<&Expect>, sends: &[SendRecord], has_result: bool) -> bool {
+pub fn satisfied(expect: Option<&Expect>, sends: &[SendRecord], has_result: bool) -> bool {
     let Some(e) = expect else {
         return has_result;
     };
@@ -777,6 +799,42 @@ fn satisfied(expect: Option<&Expect>, sends: &[SendRecord], has_result: bool) ->
         None => has_result,
     };
     eyes_ok && reply_ok
+}
+
+/// CR-192 (D-672): may `s` count for the current message? A send that
+/// targets an earlier message of the case never does. A send that targets
+/// the current message always does. Any other send (chat digits only, or a
+/// target outside the case) counts only from the current message's t0 on.
+pub fn attributable(s: &SendRecord, current_id: &str, earlier_ids: &[String], t0_micros: i64) -> bool {
+    let target = s.target_msg_id();
+    if let Some(t) = target
+        && earlier_ids.iter().any(|id| id == t)
+    {
+        return false;
+    }
+    if target == Some(current_id) {
+        return true;
+    }
+    s.received_at_micros >= t0_micros
+}
+
+/// CR-192 (D-672): the current message's reply (t7), the first send in
+/// arrival order that is [`attributable`] and is not a 👀 reaction.
+pub fn first_reply<'a>(
+    sends: &'a [SendRecord],
+    current_id: &str,
+    earlier_ids: &[String],
+    t0_micros: i64,
+) -> Option<&'a SendRecord> {
+    sends
+        .iter()
+        .filter(|s| attributable(s, current_id, earlier_ids, t0_micros))
+        .find(|s| !is_eyes(s))
+}
+
+/// A 👀 claim-ack reaction.
+fn is_eyes(s: &SendRecord) -> bool {
+    s.kind == "reaction" && s.emoji() == Some(EYES)
 }
 
 /// A send belongs to the case if it targets one of its messages or goes to
