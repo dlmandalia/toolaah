@@ -1,0 +1,175 @@
+$ flock /home/dipen/.toolaah-factory/live-u322.lock bash evidence/CR-187/run.sh /home/dipen/toolaah-wt/427-cr-187-d-667
+run: live U3.01 replay after the NFR-1 count-once fix (CR-187, D-667), a UI save and a re-allot
+date: 2026-12-20T22:26:01Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+checkout: 84095e01 (factory/427-cr-187-d-667), base origin/main a923e0a6
+docker: 29.1.3
+
+## secrets (names only)
+$ bash tests/stack-secrets.sh
+created tests/.secrets/pg_app_password
+created tests/.secrets/pg_mon_password
+created tests/.secrets/pg_repl_password
+created tests/.secrets/pg_super_password
+
+## build the test images from this checkout
+$ bash deploy/images/test/build.sh
+== build toolaah-core:test
+== build toolaah-wa-bridge:test
+== build toolaah-ai-adapter:test
+== build toolaah-gowa-stub:test
+build exit: 0
+
+## temporary compose.test.yml edit (reverted by the trap)
+$ sed: name: toolaah-test -> toolaah-cr187; drop the toolaah-postgres ports: and 127.0.0.1:55432 lines
+diff --git a/compose.test.yml b/compose.test.yml
+index 2c895a9f..fcf17441 100644
+--- a/compose.test.yml
++++ b/compose.test.yml
+@@ -20,7 +20,7 @@
+ #   TOOLAAH_TEST_DB_STANDBY_NAME=vps
+ # Password is read from tests/.secrets/pg_app_password (not in the URL / this file).
+ 
+-name: toolaah-test
++name: toolaah-cr187
+ 
+ secrets:
+   pg_app_password:
+@@ -162,8 +162,6 @@ services:
+     image: postgres:16
+     profiles: ["db", "full"]
+     hostname: toolaah-postgres
+-    ports:
+-      - "127.0.0.1:55432:5432"
+     volumes:
+       - pgdata_t:/var/lib/postgresql/data
+     secrets:
+
+## up --wait
+$ docker compose -p toolaah-cr187 -f compose.test.yml --profile full up -d --wait
+ Network toolaah-cr187_default  Creating
+ Network toolaah-cr187_default  Created
+ Volume toolaah-cr187_bridge_token_t  Creating
+ Volume toolaah-cr187_bridge_token_t  Created
+ Volume toolaah-cr187_pgdata_t  Creating
+ Volume toolaah-cr187_pgdata_t  Created
+ Volume toolaah-cr187_pgdata_t_standby  Creating
+ Volume toolaah-cr187_pgdata_t_standby  Created
+ Volume toolaah-cr187_waqueue_t  Creating
+ Volume toolaah-cr187_waqueue_t  Created
+ Container toolaah-cr187-toolaah-gowa-stub-1  Creating
+ Container toolaah-cr187-toolaah-postgres-1  Creating
+ Container toolaah-cr187-toolaah-bridge-token-1  Creating
+ Container toolaah-cr187-toolaah-ai-adapter-1  Creating
+time="2026-12-20T22:35:29Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+time="2026-12-20T22:35:29Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+time="2026-12-20T22:35:29Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+time="2026-12-20T22:35:29Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+ Container toolaah-cr187-toolaah-ai-adapter-1  Created
+ Container toolaah-cr187-toolaah-gowa-stub-1  Created
+ Container toolaah-cr187-toolaah-bridge-token-1  Created
+ Container toolaah-cr187-toolaah-postgres-1  Created
+ Container toolaah-cr187-toolaah-db-seed-1  Creating
+time="2026-12-20T22:35:31Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+ Container toolaah-cr187-toolaah-postgres-standby-1  Creating
+time="2026-12-20T22:35:31Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+ Container toolaah-cr187-toolaah-postgres-standby-1  Created
+ Container toolaah-cr187-toolaah-db-seed-1  Created
+ Container toolaah-cr187-toolaah-core-1  Creating
+time="2026-12-20T22:35:31Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+time="2026-12-20T22:35:31Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+ Container toolaah-cr187-toolaah-core-1  Created
+ Container toolaah-cr187-toolaah-wa-bridge-1  Creating
+ Container toolaah-cr187-toolaah-wa-bridge-1  Created
+ Container toolaah-cr187-toolaah-ai-adapter-1  Starting
+ Container toolaah-cr187-toolaah-gowa-stub-1  Starting
+ Container toolaah-cr187-toolaah-bridge-token-1  Starting
+ Container toolaah-cr187-toolaah-postgres-1  Starting
+ Container toolaah-cr187-toolaah-bridge-token-1  Started
+ Container toolaah-cr187-toolaah-gowa-stub-1  Started
+ Container toolaah-cr187-toolaah-postgres-1  Started
+ Container toolaah-cr187-toolaah-postgres-1  Waiting
+ Container toolaah-cr187-toolaah-postgres-1  Waiting
+ Container toolaah-cr187-toolaah-ai-adapter-1  Started
+ Container toolaah-cr187-toolaah-postgres-1  Healthy
+ Container toolaah-cr187-toolaah-postgres-1  Healthy
+ Container toolaah-cr187-toolaah-db-seed-1  Starting
+ Container toolaah-cr187-toolaah-postgres-standby-1  Starting
+ Container toolaah-cr187-toolaah-postgres-standby-1  Started
+ Container toolaah-cr187-toolaah-db-seed-1  Started
+ Container toolaah-cr187-toolaah-postgres-standby-1  Waiting
+ Container toolaah-cr187-toolaah-db-seed-1  Waiting
+ Container toolaah-cr187-toolaah-bridge-token-1  Waiting
+ Container toolaah-cr187-toolaah-postgres-1  Waiting
+ Container toolaah-cr187-toolaah-bridge-token-1  Exited
+ Container toolaah-cr187-toolaah-postgres-1  Healthy
+ Container toolaah-cr187-toolaah-postgres-standby-1  Healthy
+ Container toolaah-cr187-toolaah-db-seed-1  Exited
+ Container toolaah-cr187-toolaah-core-1  Starting
+ Container toolaah-cr187-toolaah-core-1  Started
+ Container toolaah-cr187-toolaah-core-1  Waiting
+ Container toolaah-cr187-toolaah-bridge-token-1  Waiting
+ Container toolaah-cr187-toolaah-bridge-token-1  Exited
+ Container toolaah-cr187-toolaah-core-1  Error
+dependency failed to start: container toolaah-cr187-toolaah-core-1 is unhealthy
+up --wait exit: 1
+
+## container logs
+$ docker compose -p toolaah-cr187 -f compose.test.yml --profile full logs --no-color toolaah-core > /home/dipen/toolaah-wt/427-cr-187-d-667/evidence/CR-187/run-1/toolaah-core.log
+11 lines
+$ docker compose -p toolaah-cr187 -f compose.test.yml --profile full logs --no-color toolaah-wa-bridge > /home/dipen/toolaah-wt/427-cr-187-d-667/evidence/CR-187/run-1/toolaah-wa-bridge.log
+0 lines
+$ docker compose -p toolaah-cr187 -f compose.test.yml --profile full logs --no-color toolaah-ai-adapter > /home/dipen/toolaah-wt/427-cr-187-d-667/evidence/CR-187/run-1/toolaah-ai-adapter.log
+0 lines
+$ docker compose -p toolaah-cr187 -f compose.test.yml --profile full logs --no-color toolaah-gowa-stub > /home/dipen/toolaah-wt/427-cr-187-d-667/evidence/CR-187/run-1/toolaah-gowa-stub.log
+1 lines
+
+## down (trap)
+$ docker compose -p toolaah-cr187 -f compose.test.yml --profile full down -v
+ Container toolaah-cr187-toolaah-wa-bridge-1  Stopping
+ Container toolaah-cr187-toolaah-gowa-stub-1  Stopping
+ Container toolaah-cr187-toolaah-ai-adapter-1  Stopping
+ Container toolaah-cr187-toolaah-wa-bridge-1  Stopped
+ Container toolaah-cr187-toolaah-wa-bridge-1  Removing
+ Container toolaah-cr187-toolaah-wa-bridge-1  Removed
+ Container toolaah-cr187-toolaah-core-1  Stopping
+ Container toolaah-cr187-toolaah-ai-adapter-1  Stopped
+ Container toolaah-cr187-toolaah-ai-adapter-1  Removing
+ Container toolaah-cr187-toolaah-gowa-stub-1  Stopped
+ Container toolaah-cr187-toolaah-gowa-stub-1  Removing
+ Container toolaah-cr187-toolaah-core-1  Stopped
+ Container toolaah-cr187-toolaah-core-1  Removing
+ Container toolaah-cr187-toolaah-ai-adapter-1  Removed
+ Container toolaah-cr187-toolaah-core-1  Removed
+ Container toolaah-cr187-toolaah-db-seed-1  Stopping
+ Container toolaah-cr187-toolaah-bridge-token-1  Stopping
+ Container toolaah-cr187-toolaah-postgres-standby-1  Stopping
+ Container toolaah-cr187-toolaah-db-seed-1  Stopped
+ Container toolaah-cr187-toolaah-db-seed-1  Removing
+ Container toolaah-cr187-toolaah-bridge-token-1  Stopped
+ Container toolaah-cr187-toolaah-bridge-token-1  Removing
+ Container toolaah-cr187-toolaah-gowa-stub-1  Removed
+ Container toolaah-cr187-toolaah-db-seed-1  Removed
+ Container toolaah-cr187-toolaah-bridge-token-1  Removed
+ Container toolaah-cr187-toolaah-postgres-standby-1  Stopped
+ Container toolaah-cr187-toolaah-postgres-standby-1  Removing
+ Container toolaah-cr187-toolaah-postgres-standby-1  Removed
+ Container toolaah-cr187-toolaah-postgres-1  Stopping
+ Container toolaah-cr187-toolaah-postgres-1  Stopped
+ Container toolaah-cr187-toolaah-postgres-1  Removing
+ Container toolaah-cr187-toolaah-postgres-1  Removed
+ Volume toolaah-cr187_pgdata_t_standby  Removing
+ Volume toolaah-cr187_bridge_token_t  Removing
+ Volume toolaah-cr187_waqueue_t  Removing
+ Volume toolaah-cr187_pgdata_t  Removing
+ Network toolaah-cr187_default  Removing
+ Volume toolaah-cr187_pgdata_t_standby  Removed
+ Volume toolaah-cr187_bridge_token_t  Removed
+ Volume toolaah-cr187_waqueue_t  Removed
+ Volume toolaah-cr187_pgdata_t  Removed
+ Network toolaah-cr187_default  Removed
+down exit: 0
+$ git checkout -- compose.test.yml
+$ git status --porcelain -- compose.test.yml (expect empty)
+$ docker compose -p toolaah-cr187 ps -a (expect no containers)
+NAME      IMAGE     COMMAND   SERVICE   CREATED   STATUS    PORTS
