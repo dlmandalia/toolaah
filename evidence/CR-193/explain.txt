@@ -1,0 +1,205 @@
+===== phase: before | query: DUE_SELL_TRADES | constant: crates/toolaah-alloc/src/pg/future_gate.rs::DUE_SELL_TRADES | params: ["2026-12-21"] | server_version: 16.16 (Debian 16.16-1.pgdg13+1) =====
+-- SELECT t.id, to_char(t.promised_date, 'YYYY-MM-DD'), v.pending, v.status, t.void FROM trade_delivery_v v JOIN trade t ON t.id = v.trade_id WHERE v.pending > 0 AND v.status IN ('OPEN', 'PART_DELIVERED') AND t.side = 'sell' AND NOT t.void AND t.promised_date <= $1::date ORDER BY t.id
+                                                                                                                                                                                                                                              QUERY PLAN                                                                                                                                                                                                                                              
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=28277.27..28277.35 rows=33 width=81) (actual time=209.998..211.988 rows=273 loops=1)
+   Sort Key: t.id
+   Sort Method: quicksort  Memory: 42kB
+   Buffers: shared hit=21319, temp read=602 written=604
+   ->  Nested Loop  (cost=19839.72..28276.44 rows=33 width=81) (actual time=106.292..211.841 rows=273 loops=1)
+         Buffers: shared hit=21319, temp read=602 written=604
+         ->  Hash Left Join  (cost=19839.43..28192.22 rows=200 width=72) (actual time=106.254..198.872 rows=5115 loops=1)
+               Hash Cond: (t_1.id = nt.trade_id)
+               Filter: ((GREATEST(((((t_1.qty)::numeric - COALESCE((sum(b.weight) FILTER (WHERE (al.state = ANY ('{RELEASED,RECEIVED}'::text[])))), '0'::numeric)) - (t_1.short_closed_qty)::numeric) - (COALESCE(nt.resid_e4, '0'::bigint))::numeric), '0'::numeric))::bigint > 0)
+               Buffers: shared hit=5974, temp read=602 written=604
+               ->  Hash Right Join  (cost=19839.39..28190.61 rows=600 width=64) (actual time=106.229..195.804 rows=5115 loops=1)
+                     Hash Cond: (al.trade_id = t_1.id)
+                     Filter: (CASE WHEN (t_1.closed_short_at IS NOT NULL) THEN 'DELIVERED'::text WHEN (COALESCE((sum(b.weight) FILTER (WHERE (al.state = ANY ('{RELEASED,RECEIVED}'::text[])))), '0'::numeric) = '0'::numeric) THEN 'OPEN'::text WHEN (((t_1.qty)::numeric - COALESCE((sum(b.weight) FILTER (WHERE (al.state = ANY ('{RELEASED,RECEIVED}'::text[])))), '0'::numeric)) > '0'::numeric) THEN 'PART_DELIVERED'::text ELSE 'DELIVERED'::text END = ANY ('{OPEN,PART_DELIVERED}'::text[]))
+                     Rows Removed by Filter: 54885
+                     Buffers: shared hit=5974, temp read=602 written=604
+                     ->  Finalize GroupAggregate  (cost=17188.39..24936.70 rows=47753 width=88) (actual time=81.969..144.000 rows=54965 loops=1)
+                           Group Key: al.trade_id
+                           Buffers: shared hit=4673, temp read=602 written=604
+                           ->  Gather Merge  (cost=17188.39..23981.64 rows=47753 width=40) (actual time=81.954..116.716 rows=57040 loops=1)
+                                 Workers Planned: 1
+                                 Workers Launched: 1
+                                 Buffers: shared hit=4673, temp read=602 written=604
+                                 ->  Partial GroupAggregate  (cost=16188.38..17609.42 rows=47753 width=40) (actual time=79.019..105.337 rows=28520 loops=2)
+                                       Group Key: al.trade_id
+                                       Buffers: shared hit=4673, temp read=602 written=604
+                                       ->  Sort  (cost=16188.38..16394.41 rows=82413 width=25) (actual time=79.003..84.595 rows=70051 loops=2)
+                                             Sort Key: al.trade_id
+                                             Sort Method: external merge  Disk: 2144kB
+                                             Buffers: shared hit=4673, temp read=602 written=604
+                                             Worker 0:  Sort Method: external merge  Disk: 2672kB
+                                             ->  Parallel Hash Left Join  (cost=4649.64..7485.12 rows=82413 width=25) (actual time=27.671..58.860 rows=70051 loops=2)
+                                                   Hash Cond: (al.bar_id = b.id)
+                                                   Buffers: shared hit=4636
+                                                   ->  Parallel Seq Scan on allocation al  (cost=0.00..2619.13 rows=82413 width=25) (actual time=0.015..7.506 rows=70051 loops=2)
+                                                         Buffers: shared hit=1795
+                                                   ->  Parallel Hash  (cost=3639.84..3639.84 rows=80784 width=16) (actual time=26.841..26.842 rows=68666 loops=2)
+                                                         Buckets: 262144  Batches: 1  Memory Usage: 8512kB
+                                                         Buffers: shared hit=2832
+                                                         ->  Parallel Seq Scan on bar b  (cost=0.00..3639.84 rows=80784 width=16) (actual time=0.014..10.677 rows=68666 loops=2)
+                                                               Buffers: shared hit=2832
+                     ->  Hash  (cost=1901.00..1901.00 rows=60000 width=32) (actual time=23.500..23.501 rows=60000 loops=1)
+                           Buckets: 65536  Batches: 1  Memory Usage: 3802kB
+                           Buffers: shared hit=1301
+                           ->  Seq Scan on trade t_1  (cost=0.00..1901.00 rows=60000 width=32) (actual time=0.013..12.776 rows=60000 loops=1)
+                                 Buffers: shared hit=1301
+               ->  Hash  (cost=0.03..0.03 rows=1 width=16) (actual time=0.010..0.011 rows=0 loops=1)
+                     Buckets: 1024  Batches: 1  Memory Usage: 8kB
+                     ->  Subquery Scan on nt  (cost=0.01..0.03 rows=1 width=16) (actual time=0.009..0.011 rows=0 loops=1)
+                           ->  HashAggregate  (cost=0.01..0.01 rows=1 width=16) (actual time=0.009..0.009 rows=0 loops=1)
+                                 Group Key: delivery_net_trade.trade_id
+                                 Batches: 1  Memory Usage: 24kB
+                                 ->  Seq Scan on delivery_net_trade  (cost=0.00..0.00 rows=1 width=16) (actual time=0.007..0.008 rows=0 loops=1)
+         ->  Index Scan using trade_pkey on trade t  (cost=0.29..0.42 rows=1 width=13) (actual time=0.002..0.002 rows=0 loops=5115)
+               Index Cond: (id = t_1.id)
+               Filter: ((NOT void) AND (side = 'sell'::text) AND (promised_date <= ($1)::date))
+               Rows Removed by Filter: 1
+               Buffers: shared hit=15345
+ Planning Time: 0.022 ms
+ Execution Time: 212.553 ms
+(59 rows)
+
+===== phase: before | query: CANDIDATES | constant: crates/toolaah-alloc/src/pg/commit.rs::CANDIDATES | params: [1, "2026-12-21"] | server_version: 16.16 (Debian 16.16-1.pgdg13+1) =====
+-- SELECT t.id, t.side, p.legal_entity_id, to_char(t.trade_day, 'YYYY-MM-DD'), t.serial, t.qty, t.price_state, t.version, t.commodity_id FROM trade t JOIN trade_delivery_v v ON v.trade_id = t.id JOIN party p ON p.id = t.counterparty_id WHERE t.counterparty_id = $1 AND t.side = 'sell' AND NOT t.void AND v.pending > 0 AND v.status IN ('OPEN', 'PART_DELIVERED') AND t.promised_date <= $2::date ORDER BY t.id
+                                                                                                                                                                                                                                                 QUERY PLAN                                                                                                                                                                                                                                                 
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=28277.31..28277.31 rows=1 width=88) (actual time=299.167..301.327 rows=28 loops=1)
+   Sort Key: t.id
+   Sort Method: quicksort  Memory: 27kB
+   Buffers: shared hit=21347, temp read=602 written=604
+   ->  Nested Loop  (cost=19839.72..28277.30 rows=1 width=88) (actual time=146.700..301.265 rows=28 loops=1)
+         Buffers: shared hit=21347, temp read=602 written=604
+         ->  Nested Loop  (cost=19839.72..28275.78 rows=1 width=60) (actual time=146.682..300.744 rows=28 loops=1)
+               Buffers: shared hit=21319, temp read=602 written=604
+               ->  Hash Left Join  (cost=19839.43..28192.22 rows=200 width=8) (actual time=146.640..285.327 rows=5115 loops=1)
+                     Hash Cond: (t_1.id = nt.trade_id)
+                     Filter: ((GREATEST(((((t_1.qty)::numeric - COALESCE((sum(b.weight) FILTER (WHERE (al.state = ANY ('{RELEASED,RECEIVED}'::text[])))), '0'::numeric)) - (t_1.short_closed_qty)::numeric) - (COALESCE(nt.resid_e4, '0'::bigint))::numeric), '0'::numeric))::bigint > 0)
+                     Buffers: shared hit=5974, temp read=602 written=604
+                     ->  Hash Right Join  (cost=19839.39..28190.61 rows=600 width=56) (actual time=146.614..281.431 rows=5115 loops=1)
+                           Hash Cond: (al.trade_id = t_1.id)
+                           Filter: (CASE WHEN (t_1.closed_short_at IS NOT NULL) THEN 'DELIVERED'::text WHEN (COALESCE((sum(b.weight) FILTER (WHERE (al.state = ANY ('{RELEASED,RECEIVED}'::text[])))), '0'::numeric) = '0'::numeric) THEN 'OPEN'::text WHEN (((t_1.qty)::numeric - COALESCE((sum(b.weight) FILTER (WHERE (al.state = ANY ('{RELEASED,RECEIVED}'::text[])))), '0'::numeric)) > '0'::numeric) THEN 'PART_DELIVERED'::text ELSE 'DELIVERED'::text END = ANY ('{OPEN,PART_DELIVERED}'::text[]))
+                           Rows Removed by Filter: 54885
+                           Buffers: shared hit=5974, temp read=602 written=604
+                           ->  Finalize GroupAggregate  (cost=17188.39..24936.70 rows=47753 width=88) (actual time=104.805..198.473 rows=54965 loops=1)
+                                 Group Key: al.trade_id
+                                 Buffers: shared hit=4673, temp read=602 written=604
+                                 ->  Gather Merge  (cost=17188.39..23981.64 rows=47753 width=40) (actual time=104.786..157.288 rows=57132 loops=1)
+                                       Workers Planned: 1
+                                       Workers Launched: 1
+                                       Buffers: shared hit=4673, temp read=602 written=604
+                                       ->  Partial GroupAggregate  (cost=16188.38..17609.42 rows=47753 width=40) (actual time=101.216..141.803 rows=28566 loops=2)
+                                             Group Key: al.trade_id
+                                             Buffers: shared hit=4673, temp read=602 written=604
+                                             ->  Sort  (cost=16188.38..16394.41 rows=82413 width=25) (actual time=101.197..110.461 rows=70051 loops=2)
+                                                   Sort Key: al.trade_id
+                                                   Sort Method: external merge  Disk: 2208kB
+                                                   Buffers: shared hit=4673, temp read=602 written=604
+                                                   Worker 0:  Sort Method: external merge  Disk: 2608kB
+                                                   ->  Parallel Hash Left Join  (cost=4649.64..7485.12 rows=82413 width=25) (actual time=39.461..76.473 rows=70051 loops=2)
+                                                         Hash Cond: (al.bar_id = b.id)
+                                                         Buffers: shared hit=4636
+                                                         ->  Parallel Seq Scan on allocation al  (cost=0.00..2619.13 rows=82413 width=25) (actual time=0.021..7.091 rows=70051 loops=2)
+                                                               Buffers: shared hit=1795
+                                                         ->  Parallel Hash  (cost=3639.84..3639.84 rows=80784 width=16) (actual time=38.116..38.117 rows=68666 loops=2)
+                                                               Buckets: 262144  Batches: 1  Memory Usage: 8544kB
+                                                               Buffers: shared hit=2832
+                                                               ->  Parallel Seq Scan on bar b  (cost=0.00..3639.84 rows=80784 width=16) (actual time=0.012..14.999 rows=68666 loops=2)
+                                                                     Buffers: shared hit=2832
+                           ->  Hash  (cost=1901.00..1901.00 rows=60000 width=32) (actual time=41.133..41.135 rows=60000 loops=1)
+                                 Buckets: 65536  Batches: 1  Memory Usage: 3802kB
+                                 Buffers: shared hit=1301
+                                 ->  Seq Scan on trade t_1  (cost=0.00..1901.00 rows=60000 width=32) (actual time=0.014..22.197 rows=60000 loops=1)
+                                       Buffers: shared hit=1301
+                     ->  Hash  (cost=0.03..0.03 rows=1 width=16) (actual time=0.010..0.012 rows=0 loops=1)
+                           Buckets: 1024  Batches: 1  Memory Usage: 8kB
+                           ->  Subquery Scan on nt  (cost=0.01..0.03 rows=1 width=16) (actual time=0.010..0.011 rows=0 loops=1)
+                                 ->  HashAggregate  (cost=0.01..0.01 rows=1 width=16) (actual time=0.009..0.009 rows=0 loops=1)
+                                       Group Key: delivery_net_trade.trade_id
+                                       Batches: 1  Memory Usage: 24kB
+                                       ->  Seq Scan on delivery_net_trade  (cost=0.00..0.00 rows=1 width=16) (actual time=0.007..0.007 rows=0 loops=1)
+               ->  Index Scan using trade_pkey on trade t  (cost=0.29..0.42 rows=1 width=60) (actual time=0.003..0.003 rows=0 loops=5115)
+                     Index Cond: (id = t_1.id)
+                     Filter: ((NOT void) AND (counterparty_id = $1) AND (side = 'sell'::text) AND (promised_date <= ($2)::date))
+                     Rows Removed by Filter: 1
+                     Buffers: shared hit=15345
+         ->  Seq Scan on party p  (cost=0.00..1.50 rows=1 width=16) (actual time=0.003..0.006 rows=1 loops=28)
+               Filter: (id = $1)
+               Rows Removed by Filter: 39
+               Buffers: shared hit=28
+ Planning Time: 0.040 ms
+ Execution Time: 302.455 ms
+(65 rows)
+
+===== phase: before | query: NOT_DUE_UNTIL | constant: crates/toolaah-alloc/src/pg/commit.rs::NOT_DUE_UNTIL | params: [1, "2026-12-21"] | server_version: 16.16 (Debian 16.16-1.pgdg13+1) =====
+-- SELECT to_char(min(t.promised_date), 'YYYY-MM-DD') FROM trade t JOIN trade_delivery_v v ON v.trade_id = t.id WHERE t.counterparty_id = $1 AND t.side = 'sell' AND NOT t.void AND v.pending > 0 AND v.status IN ('OPEN', 'PART_DELIVERED') AND t.promised_date > $2::date
+                                                                                                                                                                                                                                                                                                                                                                         QUERY PLAN                                                                                                                                                                                                                                                                                                                                                                          
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Aggregate  (cost=27435.60..27435.62 rows=1 width=32) (actual time=228.744..232.396 rows=1 loops=1)
+   Buffers: shared hit=6090, temp read=602 written=604
+   ->  Merge Right Join  (cost=19089.24..27435.60 rows=1 width=4) (actual time=227.557..232.372 rows=32 loops=1)
+         Merge Cond: (al.trade_id = t_1.id)
+         Filter: ((CASE WHEN (t_1.closed_short_at IS NOT NULL) THEN 'DELIVERED'::text WHEN (COALESCE((sum(b.weight) FILTER (WHERE (al.state = ANY ('{RELEASED,RECEIVED}'::text[])))), '0'::numeric) = '0'::numeric) THEN 'OPEN'::text WHEN (((t_1.qty)::numeric - COALESCE((sum(b.weight) FILTER (WHERE (al.state = ANY ('{RELEASED,RECEIVED}'::text[])))), '0'::numeric)) > '0'::numeric) THEN 'PART_DELIVERED'::text ELSE 'DELIVERED'::text END = ANY ('{OPEN,PART_DELIVERED}'::text[])) AND ((GREATEST(((((t_1.qty)::numeric - COALESCE((sum(b.weight) FILTER (WHERE (al.state = ANY ('{RELEASED,RECEIVED}'::text[])))), '0'::numeric)) - (t_1.short_closed_qty)::numeric) - (COALESCE(nt.resid_e4, '0'::bigint))::numeric), '0'::numeric))::bigint > 0))
+         Buffers: shared hit=6090, temp read=602 written=604
+         ->  Finalize GroupAggregate  (cost=17188.39..24936.70 rows=47753 width=88) (actual time=108.773..222.889 rows=54959 loops=1)
+               Group Key: al.trade_id
+               Buffers: shared hit=4673, temp read=602 written=604
+               ->  Gather Merge  (cost=17188.39..23981.64 rows=47753 width=40) (actual time=108.763..178.055 rows=56757 loops=1)
+                     Workers Planned: 1
+                     Workers Launched: 1
+                     Buffers: shared hit=4673, temp read=602 written=604
+                     ->  Partial GroupAggregate  (cost=16188.38..17609.42 rows=47753 width=40) (actual time=103.851..146.167 rows=28378 loops=2)
+                           Group Key: al.trade_id
+                           Buffers: shared hit=4673, temp read=602 written=604
+                           ->  Sort  (cost=16188.38..16394.41 rows=82413 width=25) (actual time=103.834..113.171 rows=70044 loops=2)
+                                 Sort Key: al.trade_id
+                                 Sort Method: external merge  Disk: 3000kB
+                                 Buffers: shared hit=4673, temp read=602 written=604
+                                 Worker 0:  Sort Method: external merge  Disk: 1816kB
+                                 ->  Parallel Hash Left Join  (cost=4649.64..7485.12 rows=82413 width=25) (actual time=42.544..80.679 rows=70051 loops=2)
+                                       Hash Cond: (al.bar_id = b.id)
+                                       Buffers: shared hit=4636
+                                       ->  Parallel Seq Scan on allocation al  (cost=0.00..2619.13 rows=82413 width=25) (actual time=0.015..7.628 rows=70051 loops=2)
+                                             Buffers: shared hit=1795
+                                       ->  Parallel Hash  (cost=3639.84..3639.84 rows=80784 width=16) (actual time=41.110..41.111 rows=68666 loops=2)
+                                             Buckets: 262144  Batches: 1  Memory Usage: 8544kB
+                                             Buffers: shared hit=2832
+                                             ->  Parallel Seq Scan on bar b  (cost=0.00..3639.84 rows=80784 width=16) (actual time=0.010..16.209 rows=68666 loops=2)
+                                                   Buffers: shared hit=2832
+         ->  Sort  (cost=1900.86..1900.93 rows=28 width=44) (actual time=4.471..4.484 rows=32 loops=1)
+               Sort Key: t_1.id
+               Sort Method: quicksort  Memory: 26kB
+               Buffers: shared hit=1417
+               ->  Hash Left Join  (cost=211.26..1900.18 rows=28 width=44) (actual time=4.285..4.458 rows=32 loops=1)
+                     Hash Cond: (t_1.id = nt.trade_id)
+                     Buffers: shared hit=1417
+                     ->  Nested Loop  (cost=211.22..1900.07 rows=28 width=36) (actual time=4.259..4.423 rows=32 loops=1)
+                           Buffers: shared hit=1417
+                           ->  Bitmap Heap Scan on trade t  (cost=210.93..1675.46 rows=28 width=12) (actual time=4.237..4.351 rows=32 loops=1)
+                                 Recheck Cond: (counterparty_id = '1'::bigint)
+                                 Filter: ((NOT void) AND (side = 'sell'::text) AND (promised_date > ('2026-12-21'::cstring)::date))
+                                 Rows Removed by Filter: 7218
+                                 Heap Blocks: exact=1295
+                                 Buffers: shared hit=1321
+                                 ->  Bitmap Index Scan on trade_counterparty_day_ix  (cost=0.00..210.92 rows=7268 width=0) (actual time=0.369..0.370 rows=7250 loops=1)
+                                       Index Cond: (counterparty_id = '1'::bigint)
+                                       Buffers: shared hit=26
+                           ->  Index Scan using trade_pkey on trade t_1  (cost=0.29..8.02 rows=1 width=32) (actual time=0.002..0.002 rows=1 loops=32)
+                                 Index Cond: (id = t.id)
+                                 Buffers: shared hit=96
+                     ->  Hash  (cost=0.03..0.03 rows=1 width=16) (actual time=0.012..0.015 rows=0 loops=1)
+                           Buckets: 1024  Batches: 1  Memory Usage: 8kB
+                           ->  Subquery Scan on nt  (cost=0.01..0.03 rows=1 width=16) (actual time=0.012..0.013 rows=0 loops=1)
+                                 ->  HashAggregate  (cost=0.01..0.01 rows=1 width=16) (actual time=0.011..0.011 rows=0 loops=1)
+                                       Group Key: delivery_net_trade.trade_id
+                                       Batches: 1  Memory Usage: 24kB
+                                       ->  Seq Scan on delivery_net_trade  (cost=0.00..0.00 rows=1 width=16) (actual time=0.008..0.008 rows=0 loops=1)
+ Planning:
+   Buffers: shared hit=22
+ Planning Time: 1.027 ms
+ Execution Time: 233.954 ms
+(63 rows)
+
