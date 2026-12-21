@@ -1,0 +1,43 @@
+command: cargo test --locked -p toolaah-e2e replay::tests::harness_ -- --test-threads=1
+exit_code: 0
+timestamp: 2026-12-21T01:19:21+00:00
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+checkout: /home/dipen/toolaah-wt/432-cr-192-d-672 f4a2b5f9
+---
+    Finished `test` profile [unoptimized] target(s) in 0.67s
+     Running unittests lib.rs (/home/dipen/.cargo-target/930/debug/build/toolaah-e2e/a30c0921479627ad/out/toolaah_e2e-a30c0921479627ad)
+
+running 31 tests
+test replay::tests::harness_alloc_target_fails_closed ... ok
+test replay::tests::harness_corpus_loader_fails_closed ... ok
+test replay::tests::harness_cr187_at_nfr_1_a_prints_p95 ... ok
+test replay::tests::harness_cr187_fake_only_timer_2000ms_still_counted ... ok
+test replay::tests::harness_cr187_fake_step_rule_per_phase ... ok
+test replay::tests::harness_cr187_mock_provider_800ms_real_wait_counted_once ... ok
+test replay::tests::harness_cr187_reply_latency_max_edges ... ok
+test replay::tests::harness_cr187_source_counts_once ... ok
+test replay::tests::harness_cr187_thresholds_and_config_unchanged ... ok
+test replay::tests::harness_cr192_earlier_target_after_t0_dropped ... ok
+test replay::tests::harness_cr192_first_reply_arrival_order ... ok
+test replay::tests::harness_cr192_late_prev_send_is_not_next_t7 ... ok
+test replay::tests::harness_cr192_late_untargeted_send_before_t0_dropped ... ok
+test replay::tests::harness_cr192_own_and_untargeted_after_t0_attributable ... ok
+test replay::tests::harness_cr192_prev_sends_do_not_satisfy_final_wait ... ok
+test replay::tests::harness_cr192_runner_source_uses_rule ... ok
+test replay::tests::harness_db_addr_from_override ... ok
+test replay::tests::harness_given_absent_or_null_is_default ... ok
+test replay::tests::harness_given_dates ... ok
+test replay::tests::harness_given_fails_closed ... ok
+test replay::tests::harness_given_kg_and_tds_units ... ok
+test replay::tests::harness_given_loads_each_key ... ok
+test replay::tests::harness_given_real_corpus ... ok
+test replay::tests::harness_rewrite_and_check ... ok
+test replay::tests::harness_seed_bullion_jid_sql ... ok
+test replay::tests::harness_seed_isolate_sql_scope ... ok
+test replay::tests::harness_seed_party_upsert_sql ... ok
+test replay::tests::harness_seed_steps_order_restarts_only_when_added ... ok
+test replay::tests::harness_seed_toml_parse ... ok
+test replay::tests::harness_timing_record_and_percentiles ... ok
+test replay::tests::harness_unreachable_stack_is_an_error ... ok
+
+test result: ok. 31 passed; 0 failed; 0 ignored; 0 measured; 427 filtered out; finished in 1.08s
