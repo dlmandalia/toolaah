@@ -1,0 +1,84 @@
+date: 2026-12-21T07:44:54Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+rust: rustc 1.100.0 (0ef1bc386 2026-11-09)
+checkout: c7faf184 (factory/437-cr-197-d-677)
+container: cr197-pg-4065698 (postgres:16, trust auth, 127.0.0.1:61270)
+server: PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+server_version_num: 160016
+TOOLAAH_TEST_DB_URL=<redacted> TOOLAAH_REQUIRE_PG=1
+
+== commit_lock_lint
+$ cargo test -p toolaah-alloc --features postgres --test commit_lock_lint -- --nocapture
+   Compiling toolaah-alloc v0.1.0 (/home/dipen/toolaah-wt/437-cr-197-d-677/crates/toolaah-alloc)
+    Finished `test` profile [unoptimized] target(s) in 1.58s
+     Running tests/commit_lock_lint/main.rs (/home/dipen/.cargo-target/938/debug/build/toolaah-alloc/41b4c644310ec947/out/commit_lock_lint-41b4c644310ec947)
+
+running 10 tests
+test static_lint::commit_lock_lint_check_lock_order_rule ... ok
+test static_lint::commit_lock_lint_classifier ... ok
+test static_lint::commit_lock_lint_fail_b_trade_update_after_allocation_insert ... ok
+test static_lint::commit_lock_lint_fail_a_ledger_head_lock_before_trade ... ok
+test static_lint::commit_lock_lint_fail_c_unknown_table ... ok
+test static_lint::commit_lock_lint_lock_order_is_read_from_the_file ... ok
+test static_lint::commit_lock_lint_fail_d_no_trade_sort ... ok
+test static_lint::commit_lock_lint_fail_e_no_bar_sort ... ok
+test static_lint::commit_lock_lint_save_passes ... ok
+# CR-197 R-1 pg_locks of the PgCommitStore::save backend (pid 91)
+# Session: support::begin, BEGIN ISOLATION LEVEL READ COMMITTED, through a recording Tx.
+# Captured after save returned Ok and before COMMIT, from a second pool connection.
+# Server: PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit (server_version 16.16 (Debian 16.16-1.pgdg13+1))
+# Trades 3 < 4; bars [1, 2, 3, 4]; rows passed as [(3, 4), (1, 4), (4, 3), (2, 3)]
+# Recorded (table, key) sequence: [("trade", 3), ("trade", 4), ("allocation", 1), ("allocation", 2), ("allocation", 3), ("allocation", 4)]
+# Query: SELECT l.locktype, coalesce(c.relname::text, ''), coalesce(o.relname::text, ''), l.mode, l.granted FROM pg_locks l LEFT JOIN pg_class c ON c.oid = l.relation LEFT JOIN pg_index i ON c.relkind = 'i' AND i.indexrelid = c.oid LEFT JOIN pg_depend d ON c.relkind = 'S' AND d.classid = 'pg_class'::regclass AND d.objid = c.oid AND d.refclassid = 'pg_class'::regclass AND d.deptype IN ('a', 'i') LEFT JOIN pg_class o ON o.oid = CASE c.relkind WHEN 'i' THEN i.indrelid WHEN 'S' THEN d.refobjid ELSE c.oid END WHERE l.pid = $1 ORDER BY l.locktype, coalesce(o.relname::text, ''), coalesce(c.relname::text, ''), l.mode
+locktype	relation	owning table	rank	mode	granted
+relation	allocation	allocation	6	RowExclusiveLock	true
+relation	allocation_bar_live_uq	allocation	6	RowExclusiveLock	true
+relation	allocation_id_seq	allocation	6	RowExclusiveLock	true
+relation	allocation_pkey	allocation	6	RowExclusiveLock	true
+relation	bar	bar	5	RowShareLock	true
+relation	bar_lot_seq_key	bar	5	RowShareLock	true
+relation	bar_pkey	bar	5	RowShareLock	true
+relation	trade	trade	3	AccessShareLock	true
+relation	trade	trade	3	RowShareLock	true
+relation	trade_commodity_id_side_serial_key	trade	3	AccessShareLock	true
+relation	trade_commodity_id_side_serial_key	trade	3	RowShareLock	true
+relation	trade_dup_key_uq	trade	3	AccessShareLock	true
+relation	trade_dup_key_uq	trade	3	RowShareLock	true
+relation	trade_pkey	trade	3	AccessShareLock	true
+relation	trade_pkey	trade	3	RowShareLock	true
+relation	trade_ref_key	trade	3	AccessShareLock	true
+relation	trade_ref_key	trade	3	RowShareLock	true
+transactionid			-	ExclusiveLock	true
+virtualxid			-	ExclusiveLock	true
+
+test pg::commit_lock_lint_pg_save_order_and_pg_locks ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+
+commit_lock_lint exit: 0
+
+== m0213_nonzero
+$ cargo test -p toolaah-delivery --features postgres --test m0213_nonzero -- --nocapture
+   Compiling toolaah-delivery v0.1.0 (/home/dipen/toolaah-wt/437-cr-197-d-677/crates/toolaah-delivery)
+    Finished `test` profile [unoptimized] target(s) in 0.90s
+     Running tests/m0213_nonzero/main.rs (/home/dipen/.cargo-target/938/debug/build/toolaah-delivery/a181675a25856082/out/m0213_nonzero-a181675a25856082)
+
+running 1 test
+golden: the test's cr197_event_hash reproduces 2eb2cd93049a8be61d4152e9f1fbf70042d17154618aef37508626925ad612ce
+fixture: A-1..A-3 auto-stamped, U-1 unstamped, S-1 settled at seq 1; chain 1 events ok
+(a) reverted: A-1, A-2, A-3 closed_short_at NULL, short_closed_qty 0, version + 1
+(b) events: 3 auto_closed_short_reverted at seq 2..4 for A-1, A-2, A-3 in ascending trade id
+(c) chain: 4 events from genesis recompute with cr197_event_hash; ledger_head = seq 4
+(d) asks: Q-001, Q-002, Q-003 OPEN carry_settle, next_no 1 -> 4; 3 wa_reply posts
+(e) controls: U-1 and S-1 unchanged; no event, ask or post names them (S-1 keeps seq 1)
+(f) trigger: trg_trade_closed_short_immut tgenabled = O
+rerun: no-op (trades, counts event 4 ask 3 outbox 3, ledger_head seq 4, ASK series unchanged)
+test m0213_nonzero_reverts_three_and_rerun_is_noop ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.39s
+
+m0213_nonzero exit: 0
+
+commit_lock_lint exit: 0
+m0213_nonzero exit: 0
+result: ok
