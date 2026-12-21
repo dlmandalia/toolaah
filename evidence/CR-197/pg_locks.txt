@@ -1,0 +1,27 @@
+# CR-197 R-1 pg_locks of the PgCommitStore::save backend (pid 91)
+# Session: support::begin, BEGIN ISOLATION LEVEL READ COMMITTED, through a recording Tx.
+# Captured after save returned Ok and before COMMIT, from a second pool connection.
+# Server: PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit (server_version 16.16 (Debian 16.16-1.pgdg13+1))
+# Trades 3 < 4; bars [1, 2, 3, 4]; rows passed as [(3, 4), (1, 4), (4, 3), (2, 3)]
+# Recorded (table, key) sequence: [("trade", 3), ("trade", 4), ("allocation", 1), ("allocation", 2), ("allocation", 3), ("allocation", 4)]
+# Query: SELECT l.locktype, coalesce(c.relname::text, ''), coalesce(o.relname::text, ''), l.mode, l.granted FROM pg_locks l LEFT JOIN pg_class c ON c.oid = l.relation LEFT JOIN pg_index i ON c.relkind = 'i' AND i.indexrelid = c.oid LEFT JOIN pg_depend d ON c.relkind = 'S' AND d.classid = 'pg_class'::regclass AND d.objid = c.oid AND d.refclassid = 'pg_class'::regclass AND d.deptype IN ('a', 'i') LEFT JOIN pg_class o ON o.oid = CASE c.relkind WHEN 'i' THEN i.indrelid WHEN 'S' THEN d.refobjid ELSE c.oid END WHERE l.pid = $1 ORDER BY l.locktype, coalesce(o.relname::text, ''), coalesce(c.relname::text, ''), l.mode
+locktype	relation	owning table	rank	mode	granted
+relation	allocation	allocation	6	RowExclusiveLock	true
+relation	allocation_bar_live_uq	allocation	6	RowExclusiveLock	true
+relation	allocation_id_seq	allocation	6	RowExclusiveLock	true
+relation	allocation_pkey	allocation	6	RowExclusiveLock	true
+relation	bar	bar	5	RowShareLock	true
+relation	bar_lot_seq_key	bar	5	RowShareLock	true
+relation	bar_pkey	bar	5	RowShareLock	true
+relation	trade	trade	3	AccessShareLock	true
+relation	trade	trade	3	RowShareLock	true
+relation	trade_commodity_id_side_serial_key	trade	3	AccessShareLock	true
+relation	trade_commodity_id_side_serial_key	trade	3	RowShareLock	true
+relation	trade_dup_key_uq	trade	3	AccessShareLock	true
+relation	trade_dup_key_uq	trade	3	RowShareLock	true
+relation	trade_pkey	trade	3	AccessShareLock	true
+relation	trade_pkey	trade	3	RowShareLock	true
+relation	trade_ref_key	trade	3	AccessShareLock	true
+relation	trade_ref_key	trade	3	RowShareLock	true
+transactionid			-	ExclusiveLock	true
+virtualxid			-	ExclusiveLock	true
