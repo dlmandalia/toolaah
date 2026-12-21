@@ -36,10 +36,13 @@ snapshot. `GATE_OPEN` then reads the old row as OPEN, and the handoff stamps `CL
 `gate_version` and commits after the close.
 
 Not fixed here: `crates/toolaah-outbox/src/**` is out of scope, and so is fixing a gate-close
-invariant failure (spec, Out of scope). One possible follow-up, for the approver to decide: after
-the FOR SHARE lock returns, re-read the current gate `ver` in a new statement (a new READ COMMITTED
-snapshot) and treat a mismatch as closed. The test is not relaxed: the late handoff, the assertion
-and the commit-order source stay as specified.
+invariant failure (spec, Out of scope). The approver accepted CR-194 with D1 open (feedback,
+2026-12-21). The fix is follow-up CR-200, #946 (`depends_on: [#935]`): after the FOR SHARE lock
+returns, re-read the latest `outbound_gate` `ver` in a new statement (a new READ COMMITTED
+snapshot) in `crates/toolaah-outbox/src/pg/handoff.rs` and fail closed on a mismatch, then re-run
+`evidence/CR-194/run.sh` to 0 violations. The test is not relaxed: the late handoff, the assertion,
+the cap and the commit-order source stay as specified, so `summary.json` records
+`gate_close_20` `failures: 111`, `pass: false`.
 
 ## D2 (CR-072): `party_send_switch` FOR SHARE still fails as `toolaah_app`, so the timed rows are DO pack
 
@@ -48,7 +51,8 @@ and the commit-order source stay as specified.
 lock, so `PgHandoffStore::read_gate` with any party fails `42501` as `toolaah_app`. Every timed
 handoff is therefore an FR-118 DO-pack row (`do_pack = true`): the gated path locks only the
 global gate FOR SHARE and no switch row. The `t6_release` and `gate_close_20` numbers do not
-include the per-party `SHARE_SWITCH` reads. The grant is outside this CR (`contracts/**`).
+include the per-party `SHARE_SWITCH` reads. The grant is outside this CR (`contracts/**`); follow-up
+CR-200, #946, adds it in `contracts/sql/0228_party_send_switch_for_share_grant.sql`.
 
 ## Budgets
 
