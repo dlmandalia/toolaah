@@ -1,0 +1,34 @@
+{
+  "unit": "CR-201",
+  "project": "toolaah-cr201",
+  "commit": "7b6703ef",
+  "date": "2026-12-21T23:19:06Z",
+  "os": "Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS",
+  "total": 12,
+  "passed": 7,
+  "failed": 5,
+  "failed_tests": [
+    {
+      "name": "pending_delivery::tests::prd_fixture_end_to_end",
+      "reason": "Error: PRD WA A: want a report, got \"Sorry, this number cannot get the pending-delivery report. Please contact LKS.\""
+    },
+    {
+      "name": "pending_delivery::tests::r11b_wa_own_number_in_lks_group_gets_own_party_only",
+      "reason": "Error: R11b A in lks_group: HOLDOUT 0AAA55A2 must not be shown: \"Pending delivery\\n*HOLDOUT 136EB34F*\\nBuy\\n  Silver: 30.0000kg \u2212 0.0000kg = 30.0000kg\\n    2026-12-11: 10.0000kg\\n    2026-12-20: 20.0000kg\\nSell\\n  Silver: 100.0000kg \u2212 35.0000kg = 65.0000kg\\n    2026-12-10: 25.0000kg\\n    2026-12-15:"
+    },
+    {
+      "name": "pending_delivery::tests::r15_wa_each_accepted_token_gets_a_report",
+      "reason": "Error: pending delivery: want a report, got \"Sorry, this number cannot get the pending-delivery report. Please contact LKS.\""
+    },
+    {
+      "name": "pending_delivery::tests::r9_wa_own_number_gets_own_party_only",
+      "reason": "Error: R9 A's number: want a report, got \"Sorry, this number cannot get the pending-delivery report. Please contact LKS.\""
+    },
+    {
+      "name": "pending_delivery::tests::timeout_3007_on_http_and_wa",
+      "reason": "Error: WA under lock: want the retry text, got \"Sorry, this number cannot get the pending-delivery report. Please contact LKS.\""
+    }
+  ],
+  "quorum_lost": 0,
+  "unexpected_503_504": 0
+}

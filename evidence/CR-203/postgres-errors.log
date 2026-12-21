@@ -1,0 +1,4 @@
+toolaah-postgres-1  | 2026-12-21 23:26:12.359 UTC [126] STATEMENT:  START_REPLICATION SLOT "vps" 0/2000000 TIMELINE 1
+toolaah-postgres-1  | 2026-12-21 23:26:12.801 UTC [127] STATEMENT:  START_REPLICATION SLOT "vps" 0/3000000 TIMELINE 1
+toolaah-postgres-1  | 2026-12-21 23:27:33.604 UTC [212] ERROR:  canceling statement due to statement timeout
+toolaah-postgres-1  | 2026-12-21 23:27:33.604 UTC [212] STATEMENT:  select r.g_party = 1 as g_party, r.g_date = 1 as g_date, r.g_commodity = 1 as g_commodity, r.party_id, r.side, r.commodity_id, to_char(r.promised_date, 'YYYY-MM-DD') as promised_date, r.booked, r.delivered, r.netted, r.pending, r.incomplete_qty, r.short_awaiting_decision from (
