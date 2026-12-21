@@ -3,7 +3,7 @@ Nila. Sources: ADR-002/003/004/005/007/010/016, `03-hld.md` §5, `03-hld-channel
 
 ## 1 Conventions
 - Money `bigint` paise; qty `bigint` at 1e-4 base unit + `commodity_id`; events carry `unit_code` snapshot (ADR-007). No `float`/`numeric` for money/qty.
-- Every writable row: `id bigint generated always as identity`, `version int not null default 1`, `created_at timestamptz`, `updated_at timestamptz`. No DELETE grant to `toolaah_app` on any table; corrections = reversing event + new version (ADR-003, FR-67).
+- Every writable row: `id bigint generated always as identity`, `version int not null default 1`, `created_at timestamptz`, `updated_at timestamptz`. No DELETE grant to `toolaah_app` on any table, except `party_contact` (0230), because contacts are hard-deleted by `DELETE /v1/parties/{id}/contacts` (`06-delta-v032-data.md`); corrections = reversing event + new version (ADR-003, FR-67).
 - Status columns that come from views are never stored (ADR-004).
 
 ## 2 Reference
