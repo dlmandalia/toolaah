@@ -1391,7 +1391,9 @@ async fn cr189_reallot_state_pending_rule_in_both_readers() {
     );
     let store = trades.total_more_store(&WriteCtx::new(Source::Ui, "ui"));
 
-    let cases: [(&str, &[(&str, i32)], &str); 7] = [
+    // (label, `reallot` rows as (state, payload version), the expected `reallot_state`)
+    type Case = (&'static str, &'static [(&'static str, i32)], &'static str);
+    let cases: [Case; 7] = [
         ("no row", &[], "DONE"),
         ("NEW at the version", &[("NEW", 2)], "PENDING"),
         ("CLAIMED at the version", &[("CLAIMED", 2)], "PENDING"),

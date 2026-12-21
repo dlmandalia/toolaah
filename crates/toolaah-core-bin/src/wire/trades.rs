@@ -104,6 +104,8 @@ struct PgTradeReader(PgTrade, PgTradeView, PgPool);
 #[cfg(feature = "postgres")]
 impl PgTradeReader {
     /// `PgTrade::get` with `reallot_state` by the M12 rule at the trade's version.
+    // The port `Error` is >= 256 bytes by design (04-lld/00-error-codes §1).
+    #[allow(clippy::result_large_err)]
     async fn trade(&self, id: TradeId) -> Result<Trade, Error> {
         let mut trade = self.0.get(id).await?;
         trade.reallot_state = reallot_state(&self.2, trade.id, trade.version).await?;
