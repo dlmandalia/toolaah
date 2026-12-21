@@ -36,3 +36,6 @@
   example a column-level `grant update (at)` plus a `before update` trigger that rejects any
   change), or an LLD ruling that replaces the `FOR SHARE` token read. Then re-run
   `evidence/CR-198/run.sh`.
+- **Ruling (2026-12-21):** accepted for CR-198 as documented gap evidence; the AC2/AC8 red
+  results on confirm stay as recorded and no assertion is relaxed. The contracts fix and the full
+  green re-run of `evidence/CR-198/run.sh` are tracked in #951 (CR-202, D-682).
