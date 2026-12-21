@@ -15,6 +15,12 @@
 # toolaah-cr195 only, runs `git checkout -- compose.test.yml`, and shows that compose.test.yml
 # is clean and that `docker compose -p toolaah-cr195 ps -a` is empty (tail of bench.log).
 #
+# Every compose call passes -p toolaah-cr195 (the DC array, and the trap's `ps -a`), so none relies
+# on the file's `name:` line; the rename is kept for the suite's own compose calls. It refuses
+# (refused:, exit 2) an empty project or toolaah-test before the lock, any mkdir, docker call
+# or file edit. The trap is set before the rename and is safe there: its `down -v` can only
+# reach toolaah-cr195, and `git checkout -- compose.test.yml` runs on every exit path (issue #955).
+#
 # Run: bash evidence/CR-195/run.sh [worktree]
 # Any Postgres URL is masked in the output.
 set -uo pipefail
@@ -23,6 +29,12 @@ ROOT=${1:-"$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"}
 OUT="$ROOT/evidence/CR-195"
 LOCK=/home/dipen/.toolaah-factory/live-u322.lock
 PROJECT=toolaah-cr195
+# Guard (issue #955): before the lock, any mkdir, docker call or file edit.
+case $PROJECT in
+  '' | toolaah-test)
+    echo "run.sh: refused: project '$PROJECT' is empty or the shared toolaah-test; use a scratch project such as toolaah-cr195" >&2
+    exit 2 ;;
+esac
 CORE=http://127.0.0.1:18080
 cd "$ROOT"
 
@@ -33,7 +45,7 @@ if [ -z "${CR195_LOCKED:-}" ]; then
 fi
 
 mask() { sed -E 's#postgres(ql)?://[^ "]*#postgres://***#g'; }
-DC=(docker compose -f compose.test.yml --profile full)
+DC=(docker compose -p "$PROJECT" -f compose.test.yml --profile full)
 E2E_LOG="$OUT/e2e.log"
 BENCH_LOG="$OUT/bench.log"
 

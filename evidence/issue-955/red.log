@@ -1,0 +1,266 @@
+run: issue-955 compose scope proof (red)
+date: 2026-12-21T18:00:00Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+checkout: e4826ee6 (factory/444-cr-201-cr-195), base origin/main e4826ee6, /home/dipen/toolaah-wt/444-cr-201-cr-195
+evidence/CR-201/run.sh: sha256 97230f74cef79ab9, same as origin/main: yes
+evidence/CR-195/run.sh: sha256 0bf3c8af3e3b4d0d, same as origin/main: yes
+
+$ git worktree add --detach <tmp>/checkout HEAD
+
+## CR-201 (a) docker build exits 1 (before the rename)
+$ CR201_LOCKED=1 STANDIN_FAIL=build bash evidence/CR-201/run.sh <checkout>
+exit: 1
+recorded docker calls: 6
+  docker version --format {{.Server.Version}}
+  docker build -f deploy/images/test/toolaah-core.Dockerfile -t toolaah-core:test .
+  docker compose -f compose.test.yml --profile full logs --no-color toolaah-core
+  docker compose -f compose.test.yml --profile full logs --no-color toolaah-postgres
+  docker compose -f compose.test.yml --profile full down -v
+  docker compose -p toolaah-cr201 ps -a
+  FAIL: every compose call carries -p toolaah-cr201 (without: 3)
+    no -p: docker compose -f compose.test.yml --profile full logs --no-color toolaah-core
+    no -p: docker compose -f compose.test.yml --profile full logs --no-color toolaah-postgres
+    no -p: docker compose -f compose.test.yml --profile full down -v
+  ok: no recorded call names toolaah-test
+  FAIL: a down -v carries -p toolaah-cr201
+  ok: git status --porcelain -- compose.test.yml is empty
+FAIL CR-201 (a)
+
+## CR-201 (b) compose up exits 1 (after the rename)
+$ CR201_LOCKED=1 STANDIN_FAIL=up bash evidence/CR-201/run.sh <checkout>
+exit: 1
+recorded docker calls: 11
+  docker version --format {{.Server.Version}}
+  docker build -f deploy/images/test/toolaah-core.Dockerfile -t toolaah-core:test .
+  docker build -f deploy/images/test/toolaah-wa-bridge.Dockerfile -t toolaah-wa-bridge:test .
+  docker build -f deploy/images/test/toolaah-ai-adapter.Dockerfile -t toolaah-ai-adapter:test .
+  docker build -f deploy/images/test/toolaah-gowa-stub.Dockerfile -t toolaah-gowa-stub:test .
+  docker compose -f compose.test.yml --profile full up -d --wait
+  docker compose -f compose.test.yml --profile full ps -a --format table {{.Service}}\t{{.Status}}
+  docker compose -f compose.test.yml --profile full logs --no-color toolaah-core
+  docker compose -f compose.test.yml --profile full logs --no-color toolaah-postgres
+  docker compose -f compose.test.yml --profile full down -v
+  docker compose -p toolaah-cr201 ps -a
+  FAIL: every compose call carries -p toolaah-cr201 (without: 5)
+    no -p: docker compose -f compose.test.yml --profile full up -d --wait
+    no -p: docker compose -f compose.test.yml --profile full ps -a --format table {{.Service}}\t{{.Status}}
+    no -p: docker compose -f compose.test.yml --profile full logs --no-color toolaah-core
+    no -p: docker compose -f compose.test.yml --profile full logs --no-color toolaah-postgres
+    no -p: docker compose -f compose.test.yml --profile full down -v
+  ok: no recorded call names toolaah-test
+  FAIL: a down -v carries -p toolaah-cr201
+  ok: git status --porcelain -- compose.test.yml is empty
+FAIL CR-201 (b)
+
+## CR-201 (c) no injected failure
+$ CR201_LOCKED=1 STANDIN_FAIL= bash evidence/CR-201/run.sh <checkout>
+exit: 0
+  script: result: PASS
+recorded docker calls: 13
+  docker version --format {{.Server.Version}}
+  docker build -f deploy/images/test/toolaah-core.Dockerfile -t toolaah-core:test .
+  docker build -f deploy/images/test/toolaah-wa-bridge.Dockerfile -t toolaah-wa-bridge:test .
+  docker build -f deploy/images/test/toolaah-ai-adapter.Dockerfile -t toolaah-ai-adapter:test .
+  docker build -f deploy/images/test/toolaah-gowa-stub.Dockerfile -t toolaah-gowa-stub:test .
+  docker compose -f compose.test.yml --profile full up -d --wait
+  docker compose -f compose.test.yml --profile full ps -a --format table {{.Service}}\t{{.Status}}
+  docker compose -f compose.test.yml --profile full exec -T toolaah-postgres psql -X -v ON_ERROR_STOP=1 -U postgres -d toolaah_test -c insert into legal_entity (name, gstin) select 'CR201 LKS', '27AACCR0201L1Z5' where not exists (select 1 from legal_entity)
+  docker compose -f compose.test.yml --profile full exec -T toolaah-postgres psql -X -At -U postgres -d toolaah_test -c select name from legal_entity where id = 1
+  docker compose -f compose.test.yml --profile full logs --no-color toolaah-core
+  docker compose -f compose.test.yml --profile full logs --no-color toolaah-postgres
+  docker compose -f compose.test.yml --profile full down -v
+  docker compose -p toolaah-cr201 ps -a
+  FAIL: every compose call carries -p toolaah-cr201 (without: 7)
+    no -p: docker compose -f compose.test.yml --profile full up -d --wait
+    no -p: docker compose -f compose.test.yml --profile full ps -a --format table {{.Service}}\t{{.Status}}
+    no -p: docker compose -f compose.test.yml --profile full exec -T toolaah-postgres psql -X -v ON_ERROR_STOP=1 -U postgres -d toolaah_test -c insert into legal_entity (name, gstin) select 'CR201 LKS', '27AACCR0201L1Z5' where not exists (select 1 from legal_entity)
+    no -p: docker compose -f compose.test.yml --profile full exec -T toolaah-postgres psql -X -At -U postgres -d toolaah_test -c select name from legal_entity where id = 1
+    no -p: docker compose -f compose.test.yml --profile full logs --no-color toolaah-core
+    no -p: docker compose -f compose.test.yml --profile full logs --no-color toolaah-postgres
+    no -p: docker compose -f compose.test.yml --profile full down -v
+  ok: no recorded call names toolaah-test
+  FAIL: a down -v carries -p toolaah-cr201
+  ok: git status --porcelain -- compose.test.yml is empty
+FAIL CR-201 (c)
+
+## CR-201 (d) copy with PROJECT=toolaah-test
+$ CR201_LOCKED=1 STANDIN_FAIL= bash evidence/CR-201/run-955-d.sh <checkout>
+exit: 0
+  script: result: PASS
+recorded docker calls: 13
+  docker version --format {{.Server.Version}}
+  docker build -f deploy/images/test/toolaah-core.Dockerfile -t toolaah-core:test .
+  docker build -f deploy/images/test/toolaah-wa-bridge.Dockerfile -t toolaah-wa-bridge:test .
+  docker build -f deploy/images/test/toolaah-ai-adapter.Dockerfile -t toolaah-ai-adapter:test .
+  docker build -f deploy/images/test/toolaah-gowa-stub.Dockerfile -t toolaah-gowa-stub:test .
+  docker compose -f compose.test.yml --profile full up -d --wait
+  docker compose -f compose.test.yml --profile full ps -a --format table {{.Service}}\t{{.Status}}
+  docker compose -f compose.test.yml --profile full exec -T toolaah-postgres psql -X -v ON_ERROR_STOP=1 -U postgres -d toolaah_test -c insert into legal_entity (name, gstin) select 'CR201 LKS', '27AACCR0201L1Z5' where not exists (select 1 from legal_entity)
+  docker compose -f compose.test.yml --profile full exec -T toolaah-postgres psql -X -At -U postgres -d toolaah_test -c select name from legal_entity where id = 1
+  docker compose -f compose.test.yml --profile full logs --no-color toolaah-core
+  docker compose -f compose.test.yml --profile full logs --no-color toolaah-postgres
+  docker compose -f compose.test.yml --profile full down -v
+  docker compose -p toolaah-test ps -a
+  ok: the copy sets PROJECT=toolaah-test
+  stderr/stdout: run: CR-201 live pending-delivery e2e (contacts mount)
+  FAIL: non-zero exit (0)
+  FAIL: record is empty (13 lines)
+  ok: git status --porcelain -- compose.test.yml is empty
+FAIL CR-201 (d)
+
+## CR-201 (e) copy with PROJECT= (empty)
+$ CR201_LOCKED=1 STANDIN_FAIL= bash evidence/CR-201/run-955-e.sh <checkout>
+exit: 0
+  script: result: PASS
+recorded docker calls: 13
+  docker version --format {{.Server.Version}}
+  docker build -f deploy/images/test/toolaah-core.Dockerfile -t toolaah-core:test .
+  docker build -f deploy/images/test/toolaah-wa-bridge.Dockerfile -t toolaah-wa-bridge:test .
+  docker build -f deploy/images/test/toolaah-ai-adapter.Dockerfile -t toolaah-ai-adapter:test .
+  docker build -f deploy/images/test/toolaah-gowa-stub.Dockerfile -t toolaah-gowa-stub:test .
+  docker compose -f compose.test.yml --profile full up -d --wait
+  docker compose -f compose.test.yml --profile full ps -a --format table {{.Service}}\t{{.Status}}
+  docker compose -f compose.test.yml --profile full exec -T toolaah-postgres psql -X -v ON_ERROR_STOP=1 -U postgres -d toolaah_test -c insert into legal_entity (name, gstin) select 'CR201 LKS', '27AACCR0201L1Z5' where not exists (select 1 from legal_entity)
+  docker compose -f compose.test.yml --profile full exec -T toolaah-postgres psql -X -At -U postgres -d toolaah_test -c select name from legal_entity where id = 1
+  docker compose -f compose.test.yml --profile full logs --no-color toolaah-core
+  docker compose -f compose.test.yml --profile full logs --no-color toolaah-postgres
+  docker compose -f compose.test.yml --profile full down -v
+  docker compose -p  ps -a
+  ok: the copy sets PROJECT=
+  stderr/stdout: run: CR-201 live pending-delivery e2e (contacts mount)
+  FAIL: non-zero exit (0)
+  FAIL: record is empty (13 lines)
+  ok: git status --porcelain -- compose.test.yml is empty
+FAIL CR-201 (e)
+
+## CR-195 (a) docker build exits 1 (before the rename)
+$ CR195_LOCKED=1 STANDIN_FAIL=build bash evidence/CR-195/run.sh <checkout>
+exit: 1
+recorded docker calls: 5
+  docker version --format {{.Server.Version}}
+  docker build -f deploy/images/test/toolaah-core.Dockerfile -t toolaah-core:test .
+  docker compose -f compose.test.yml --profile full logs --no-color toolaah-core
+  docker compose -f compose.test.yml --profile full down -v
+  docker compose -p toolaah-cr195 ps -a
+  FAIL: every compose call carries -p toolaah-cr195 (without: 2)
+    no -p: docker compose -f compose.test.yml --profile full logs --no-color toolaah-core
+    no -p: docker compose -f compose.test.yml --profile full down -v
+  ok: no recorded call names toolaah-test
+  FAIL: a down -v carries -p toolaah-cr195
+  ok: git status --porcelain -- compose.test.yml is empty
+FAIL CR-195 (a)
+
+## CR-195 (b) compose up exits 1 (after the rename)
+$ CR195_LOCKED=1 STANDIN_FAIL=up bash evidence/CR-195/run.sh <checkout>
+exit: 1
+recorded docker calls: 10
+  docker version --format {{.Server.Version}}
+  docker build -f deploy/images/test/toolaah-core.Dockerfile -t toolaah-core:test .
+  docker build -f deploy/images/test/toolaah-wa-bridge.Dockerfile -t toolaah-wa-bridge:test .
+  docker build -f deploy/images/test/toolaah-ai-adapter.Dockerfile -t toolaah-ai-adapter:test .
+  docker build -f deploy/images/test/toolaah-gowa-stub.Dockerfile -t toolaah-gowa-stub:test .
+  docker compose -f compose.test.yml --profile full up -d --wait
+  docker compose -f compose.test.yml --profile full ps -a --format table {{.Service}}\t{{.Status}}
+  docker compose -f compose.test.yml --profile full logs --no-color toolaah-core
+  docker compose -f compose.test.yml --profile full down -v
+  docker compose -p toolaah-cr195 ps -a
+  FAIL: every compose call carries -p toolaah-cr195 (without: 4)
+    no -p: docker compose -f compose.test.yml --profile full up -d --wait
+    no -p: docker compose -f compose.test.yml --profile full ps -a --format table {{.Service}}\t{{.Status}}
+    no -p: docker compose -f compose.test.yml --profile full logs --no-color toolaah-core
+    no -p: docker compose -f compose.test.yml --profile full down -v
+  ok: no recorded call names toolaah-test
+  FAIL: a down -v carries -p toolaah-cr195
+  ok: git status --porcelain -- compose.test.yml is empty
+FAIL CR-195 (b)
+
+## CR-195 (c) no injected failure
+$ CR195_LOCKED=1 STANDIN_FAIL= bash evidence/CR-195/run.sh <checkout>
+exit: 1
+  script: run.sh: no top party in seed.json
+  script: result: FAIL
+recorded docker calls: 24
+  docker version --format {{.Server.Version}}
+  docker build -f deploy/images/test/toolaah-core.Dockerfile -t toolaah-core:test .
+  docker build -f deploy/images/test/toolaah-wa-bridge.Dockerfile -t toolaah-wa-bridge:test .
+  docker build -f deploy/images/test/toolaah-ai-adapter.Dockerfile -t toolaah-ai-adapter:test .
+  docker build -f deploy/images/test/toolaah-gowa-stub.Dockerfile -t toolaah-gowa-stub:test .
+  docker compose -f compose.test.yml --profile full up -d --wait
+  docker compose -f compose.test.yml --profile full ps -a --format table {{.Service}}\t{{.Status}}
+  docker ps -q --filter label=com.docker.compose.project=toolaah-cr195 --filter label=com.docker.compose.service=toolaah-postgres
+  docker ps -q --filter label=com.docker.compose.project=toolaah-cr195 --filter label=com.docker.compose.service=toolaah-core
+  docker port standin-ctr 8080/tcp
+  docker exec -i standin-ctr psql -X -q -v ON_ERROR_STOP=1 -U postgres -d toolaah_test -c insert into legal_entity (name, gstin) select 'CR195 LKS', '27AACCR0195L1Z5' where not exists (select 1 from legal_entity)
+  docker exec -i standin-ctr psql -X -q -v ON_ERROR_STOP=1 -U postgres -d toolaah_test -At -c select id || ' ' || name from legal_entity where id = 1
+  docker compose -f compose.test.yml --profile full logs --no-color toolaah-core
+  docker compose -f compose.test.yml --profile full exec -T toolaah-postgres psql -X -At -U postgres -d toolaah_test -c select min(id) from party
+  docker ps -q --filter label=com.docker.compose.project=toolaah-cr195 --filter label=com.docker.compose.service=toolaah-postgres
+  docker ps -q --filter label=com.docker.compose.project=toolaah-cr195 --filter label=com.docker.compose.service=toolaah-core
+  docker port standin-ctr 8080/tcp
+  docker inspect -f {{.Name}} {{.Config.Image}} standin-ctr
+  docker exec -i standin-ctr psql -X -q -v ON_ERROR_STOP=1 -U postgres -d toolaah_test -At -c select count(*) from trade where ref like 'CR195-%'
+  docker exec -i standin-ctr psql -X -q -v ON_ERROR_STOP=1 -U postgres -d toolaah_test -c ANALYZE
+  docker exec -i standin-ctr psql -X -q -v ON_ERROR_STOP=1 -U postgres -d toolaah_test -At
+  docker compose -f compose.test.yml --profile full logs --no-color toolaah-core
+  docker compose -f compose.test.yml --profile full down -v
+  docker compose -p toolaah-cr195 ps -a
+  FAIL: every compose call carries -p toolaah-cr195 (without: 6)
+    no -p: docker compose -f compose.test.yml --profile full up -d --wait
+    no -p: docker compose -f compose.test.yml --profile full ps -a --format table {{.Service}}\t{{.Status}}
+    no -p: docker compose -f compose.test.yml --profile full logs --no-color toolaah-core
+    no -p: docker compose -f compose.test.yml --profile full exec -T toolaah-postgres psql -X -At -U postgres -d toolaah_test -c select min(id) from party
+    no -p: docker compose -f compose.test.yml --profile full logs --no-color toolaah-core
+    no -p: docker compose -f compose.test.yml --profile full down -v
+  ok: no recorded call names toolaah-test
+  FAIL: a down -v carries -p toolaah-cr195
+  ok: git status --porcelain -- compose.test.yml is empty
+FAIL CR-195 (c)
+
+## CR-195 (d) copy with PROJECT=toolaah-test
+$ CR195_LOCKED=1 STANDIN_FAIL= bash evidence/CR-195/run-955-d.sh <checkout>
+exit: 1
+  script: run.sh: refused: project 'toolaah-test' is protected (toolaah-test, rakazo*, bullion*, toolaah-rsc-pg); use a scratch project such as toolaah-cr195
+recorded docker calls: 10
+  docker version --format {{.Server.Version}}
+  docker build -f deploy/images/test/toolaah-core.Dockerfile -t toolaah-core:test .
+  docker build -f deploy/images/test/toolaah-wa-bridge.Dockerfile -t toolaah-wa-bridge:test .
+  docker build -f deploy/images/test/toolaah-ai-adapter.Dockerfile -t toolaah-ai-adapter:test .
+  docker build -f deploy/images/test/toolaah-gowa-stub.Dockerfile -t toolaah-gowa-stub:test .
+  docker compose -f compose.test.yml --profile full up -d --wait
+  docker compose -f compose.test.yml --profile full ps -a --format table {{.Service}}\t{{.Status}}
+  docker compose -f compose.test.yml --profile full logs --no-color toolaah-core
+  docker compose -f compose.test.yml --profile full down -v
+  docker compose -p toolaah-test ps -a
+  ok: the copy sets PROJECT=toolaah-test
+  stderr/stdout: run.sh: refused: project 'toolaah-test' is protected (toolaah-test, rakazo*, bullion*, toolaah-rsc-pg); use a scratch project such as toolaah-cr195
+  ok: non-zero exit (1)
+  FAIL: record is empty (10 lines)
+  ok: git status --porcelain -- compose.test.yml is empty
+FAIL CR-195 (d)
+
+## CR-195 (e) copy with PROJECT= (empty)
+$ CR195_LOCKED=1 STANDIN_FAIL= bash evidence/CR-195/run-955-e.sh <checkout>
+exit: 1
+  script: run.sh: missing <project>
+recorded docker calls: 10
+  docker version --format {{.Server.Version}}
+  docker build -f deploy/images/test/toolaah-core.Dockerfile -t toolaah-core:test .
+  docker build -f deploy/images/test/toolaah-wa-bridge.Dockerfile -t toolaah-wa-bridge:test .
+  docker build -f deploy/images/test/toolaah-ai-adapter.Dockerfile -t toolaah-ai-adapter:test .
+  docker build -f deploy/images/test/toolaah-gowa-stub.Dockerfile -t toolaah-gowa-stub:test .
+  docker compose -f compose.test.yml --profile full up -d --wait
+  docker compose -f compose.test.yml --profile full ps -a --format table {{.Service}}\t{{.Status}}
+  docker compose -f compose.test.yml --profile full logs --no-color toolaah-core
+  docker compose -f compose.test.yml --profile full down -v
+  docker compose -p  ps -a
+  ok: the copy sets PROJECT=
+  stderr/stdout:   <project>        compose project of a running test stack (required); refused:
+  ok: non-zero exit (1)
+  FAIL: record is empty (10 lines)
+  ok: git status --porcelain -- compose.test.yml is empty
+FAIL CR-195 (e)
+
+## the real checkout is untouched
+$ git status --porcelain -- evidence/CR-201 evidence/CR-195 compose.test.yml (expect only the files under change)
+
+result: FAIL (10 of 10 cases)
