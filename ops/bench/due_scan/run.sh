@@ -3,7 +3,8 @@
 # CANDIDATES and NOT_DUE_UNTIL on a seeded 5-year dataset in a throwaway postgres:16 container.
 #   bash ops/bench/due_scan/run.sh [--out DIR]
 # Default --out is evidence/CR-193. Writes explain.txt and summary.json there; stdout is the log.
-# Exit 0: final_pass. 1: a final p99 over budget or a result check failed. 2: setup or input error.
+# Exit 0: final_pass. 1: a final p99 over budget, every result check passed (a clean baseline).
+# 2: setup or input error. 3: a result check failed or a query has fewer than 200 timings.
 # Never touches: the shared test PG or any long-lived container (it names, starts and connects to
 # none), and never reads the test PG URL variables. It publishes no host port; all SQL goes through
 # docker exec psql.

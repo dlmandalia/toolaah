@@ -25,7 +25,7 @@ Linux or WSL2, with `docker` and `python3` on the path:
 | tests | `python3 -m unittest ops/bench/due_scan/test_due_scan.py` |
 | extracted SQL | `python3 ops/bench/due_scan/due_scan.py sql` |
 
-A run takes about 10 minutes at the before-phase latency (630 executions per query and phase).
+A run takes about 5 minutes per phase at the baseline latency (212 executions per query: 10 warm-up, 1 EXPLAIN ANALYZE, 1 row check, 200 timed).
 
 ## What it never touches
 
@@ -81,12 +81,17 @@ For each query and phase, one `psql` session as `toolaah_app`:
 - `summary.json`: `pg_version`, `bench_today`, `seed`, `dataset` (counts, trade-day range, the
   benched party), `index_0227`, `budget_p99_ms` (50), `phases` (`before`, then `after` when `0227`
   exists; per query `source_file`, `constant`, `sql`, `params`, `n`, `rows`, `p50_ms`, `p95_ms`,
-  `p99_ms`, `max_ms`, `seq_scan_on_trade`, `result_ok`) and `final_pass`.
+  `p99_ms`, `max_ms`, `seq_scan_on_trade`, `result_ok`), `budget_met` (every final p99 <= 50 ms),
+  `results_ok` (every query of every phase has n = 200 and passed its result check) and `final_pass`
+  (both).
 - stdout is the log.
 
-Exit 0: `final_pass` (every final-phase p99 <= 50 ms and every result check passed). 1: a final p99
-over budget or a result check failed. 2: a setup or input error (constant extraction, migration,
-seed, dataset shape).
+`ops/bench/due_scan/run.sh` exits 0 on `final_pass`; 1 when only the budget is missed (`budget_met`
+false, `results_ok` true: a clean baseline); 2 on a setup or input error (constant extraction,
+migration, seed, dataset shape); 3 when a result check failed. `evidence/CR-193/run.sh` exits 0 when
+the baseline is recorded cleanly (bench exit 0 or 1) and the container is gone, and non-zero
+otherwise. The budget is never relaxed: a missed budget stays `budget_met: false` and
+`final_pass: false` in `summary.json`.
 
 ## Index decision and result
 
@@ -94,10 +99,9 @@ The before phase always runs without `contracts/sql/0227_trade_promised_date_due
 file exists, the bench then applies it, runs `ANALYZE trade` and benches again as the after phase;
 `final_pass` reads the after phase.
 
-Result on this dataset: every before p99 was over 50 ms, so `0227` (one partial index on
-`trade (promised_date, counterparty_id) where side = 'sell' and not void and promised_date is not
-null`) was added. The after phase is still over budget for all three queries: each plan's cost is
-`trade_delivery_v`'s `GROUP BY trade_id` aggregate over every `allocation` joined to `bar`, which
-runs in full whatever `trade` index the outer filter uses. The bench reports FAIL and exits 1; per
-CR-193 the queries and the view are not changed here and no second index is added. Numbers:
-`evidence/CR-193/summary.json`.
+Result on this dataset: every p99 is over 50 ms (numbers in `evidence/CR-193/summary.json`), so the
+budget is not met. This PR records that baseline and adds no index: a partial index on `trade` was
+tried and does not help, because each plan's cost is `trade_delivery_v`'s `GROUP BY trade_id`
+aggregate over every `allocation` joined to `bar`, which runs in full whatever `trade` index the
+outer filter uses. The root cause is in `evidence/CR-193/defects.md`; the SQL fix and the passing
+run are CR-199 (#945).

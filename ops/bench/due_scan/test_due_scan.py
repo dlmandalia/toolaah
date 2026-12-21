@@ -73,8 +73,12 @@ class SummaryTest(unittest.TestCase):
         s = due_scan.build_summary("16.4", {}, False, [phase("before", ok)])
         self.assertTrue(s["final_pass"])
         self.assertEqual(s["budget_p99_ms"], 50)
+        self.assertTrue(s["budget_met"] and s["results_ok"])
         s = due_scan.build_summary("16.4", {}, False, [phase("before", over)])
         self.assertFalse(s["final_pass"])
+        # A baseline over budget is still a clean recording: budget_met false, results_ok true.
+        self.assertFalse(s["budget_met"])
+        self.assertTrue(s["results_ok"])
         # Only the final phase gates: a slow before with a fast after passes, and the reverse fails.
         s = due_scan.build_summary("16.4", {}, True, [phase("before", over), phase("after", ok)])
         self.assertTrue(s["final_pass"])
@@ -83,7 +87,13 @@ class SummaryTest(unittest.TestCase):
         self.assertFalse(s["final_pass"])
         bad = phase("before", ok)
         bad["queries"]["NOT_DUE_UNTIL"]["result_ok"] = False
-        self.assertFalse(due_scan.build_summary("16.4", {}, False, [bad])["final_pass"])
+        s = due_scan.build_summary("16.4", {}, False, [bad])
+        self.assertFalse(s["final_pass"])
+        self.assertTrue(s["budget_met"])
+        self.assertFalse(s["results_ok"])
+        short = phase("before", ok)
+        short["queries"]["CANDIDATES"]["n"] = 199
+        self.assertFalse(due_scan.build_summary("16.4", {}, False, [short])["results_ok"])
 
 
 if __name__ == "__main__":

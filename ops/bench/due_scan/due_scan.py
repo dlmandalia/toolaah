@@ -8,7 +8,8 @@ Usage:
                                                     bench the three queries as toolaah_app, write
                                                     <dir>/phase-<phase>.json, append to explain.txt
   due_scan.py summary <dir> <dataset.json> <index_0227 0|1> <phase>...
-                                                    write <dir>/summary.json, exit 0 only on final_pass
+                                                    write <dir>/summary.json; exit 0 final_pass,
+                                                    1 budget missed, 3 a result check failed
 
 The SQL comes from the Rust constants at run time (Rust's backslash-newline rule applied), never from
 a copy. Percentiles are nearest-rank (index = ceil(q*n), 1-based) as in ops/bench/settle/latency_gate.py.
@@ -254,10 +255,13 @@ def measure(container, phase, out_dir, data):
 
 
 def build_summary(pg_version, data, index_0227, phases):
-    """summary.json document; final_pass needs every final p99 <= budget and every result check."""
+    """summary.json document. budget_met: every final p99 <= budget. results_ok: every query of every
+    phase has n >= N_TIMED and passed its result check. final_pass needs both."""
     final = phases[-1]["queries"] if phases else {}
-    final_pass = bool(final) and len(final) == len(QUERIES) and all(
-        q["p99_ms"] <= BUDGET_P99_MS and q.get("result_ok", True) for q in final.values()
+    complete = bool(final) and all(len(p["queries"]) == len(QUERIES) for p in phases)
+    budget_met = complete and all(q["p99_ms"] <= BUDGET_P99_MS for q in final.values())
+    results_ok = complete and all(
+        q["n"] >= N_TIMED and q.get("result_ok", True) for p in phases for q in p["queries"].values()
     )
     return {
         "pg_version": pg_version,
@@ -267,7 +271,9 @@ def build_summary(pg_version, data, index_0227, phases):
         "index_0227": index_0227,
         "budget_p99_ms": BUDGET_P99_MS,
         "phases": phases,
-        "final_pass": final_pass,
+        "budget_met": budget_met,
+        "results_ok": results_ok,
+        "final_pass": budget_met and results_ok,
     }
 
 
@@ -301,8 +307,11 @@ def main(argv):
                 verdict = "PASS" if q["p99_ms"] <= BUDGET_P99_MS else "FAIL"
                 print(f"{verdict} [{p['name']}] {name} p99 {q['p99_ms']:.3f} <= {BUDGET_P99_MS} ms "
                       f"(n={q['n']})")
-        print(f"RESULT: {'PASS' if doc['final_pass'] else 'FAIL'} (final phase {phases[-1]['name']})")
-        return 0 if doc["final_pass"] else 1
+        print(f"RESULT: {'PASS' if doc['final_pass'] else 'FAIL'} (final phase {phases[-1]['name']}, "
+              f"budget_met={doc['budget_met']}, results_ok={doc['results_ok']})")
+        if not doc["results_ok"]:
+            return 3
+        return 0 if doc["budget_met"] else 1
     print(__doc__, file=sys.stderr)
     return 2
 
