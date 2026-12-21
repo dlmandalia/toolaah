@@ -1,0 +1,125 @@
+ current_user 
+--------------
+ toolaah_app
+(1 row)
+
+@run 0
+Time: 0.173 ms
+Time: 0.190 ms
+Time: 0.197 ms
+Time: 261.679 ms
+Time: 0.245 ms
+@run 1
+Time: 0.140 ms
+Time: 0.190 ms
+Time: 0.157 ms
+Time: 236.330 ms
+Time: 0.360 ms
+@run 2
+Time: 0.115 ms
+Time: 0.115 ms
+Time: 0.180 ms
+Time: 195.003 ms
+Time: 0.221 ms
+@run 3
+Time: 0.120 ms
+Time: 0.142 ms
+Time: 0.221 ms
+Time: 190.022 ms
+Time: 0.205 ms
+@run 4
+Time: 0.155 ms
+Time: 0.244 ms
+Time: 0.256 ms
+Time: 228.039 ms
+Time: 0.272 ms
+@run 5
+Time: 0.134 ms
+Time: 0.190 ms
+Time: 0.172 ms
+Time: 205.485 ms
+Time: 0.189 ms
+@run 6
+Time: 0.198 ms
+Time: 0.212 ms
+Time: 0.219 ms
+Time: 239.259 ms
+Time: 0.290 ms
+@run 7
+Time: 0.212 ms
+Time: 0.175 ms
+Time: 0.155 ms
+Time: 187.045 ms
+Time: 0.232 ms
+@run 8
+Time: 0.125 ms
+Time: 0.157 ms
+Time: 0.160 ms
+Time: 208.262 ms
+Time: 0.298 ms
+@run 9
+Time: 0.178 ms
+Time: 0.229 ms
+Time: 0.215 ms
+Time: 211.366 ms
+Time: 0.194 ms
+@run 10
+Time: 0.117 ms
+Time: 0.108 ms
+Time: 0.137 ms
+Time: 210.667 ms
+Time: 0.157 ms
+@run 11
+Time: 0.083 ms
+Time: 0.102 ms
+Time: 0.152 ms
+Time: 220.465 ms
+Time: 0.193 ms
+@run 12
+Time: 0.242 ms
+Time: 0.258 ms
+Time: 0.200 ms
+Time: 203.055 ms
+Time: 0.238 ms
+@run 13
+Time: 0.184 ms
+Time: 0.183 ms
+Time: 0.147 ms
+Time: 222.908 ms
+Time: 0.218 ms
+@run 14
+Time: 0.102 ms
+Time: 0.094 ms
+Time: 0.107 ms
+Time: 193.376 ms
+Time: 0.163 ms
+@run 15
+Time: 0.108 ms
+Time: 0.118 ms
+Time: 0.136 ms
+Time: 179.340 ms
+Time: 0.314 ms
+@run 16
+Time: 0.201 ms
+Time: 0.153 ms
+Time: 0.138 ms
+Time: 188.579 ms
+Time: 0.169 ms
+@run 17
+Time: 0.113 ms
+Time: 0.202 ms
+Time: 0.167 ms
+Time: 203.510 ms
+Time: 0.293 ms
+@run 18
+Time: 0.193 ms
+Time: 0.241 ms
+Time: 0.204 ms
+Time: 209.579 ms
+Time: 0.222 ms
+@run 19
+Time: 0.174 ms
+Time: 0.138 ms
+Time: 0.162 ms
+Time: 193.916 ms
+Time: 0.201 ms

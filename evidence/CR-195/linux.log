@@ -1,0 +1,16 @@
+date: 2026-12-21T06:56:42Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+checkout: 5cbaefc4
+docker access hidden: PATH without docker, plus unshare -rn when available
+$ bash ops/bench/pending_delivery/test.sh
+PASS nearest_rank_percentiles
+PASS status_classification
+PASS summary_all_pass
+PASS summary_verdicts_and_exit_codes
+PASS summary_missing_input_is_tool_error
+PASS guard_refuses_forbidden_projects
+PASS usage_errors_exit_2
+PASS tool_failure_exit_3
+PASS static_rules
+PASS readme_documents_fields_guard_exit_codes
+exit: 0

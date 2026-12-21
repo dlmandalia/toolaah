@@ -1,0 +1,170 @@
+# CR-195 red run: the final ops/bench/pending_delivery/test.sh against empty stubs (written before run.sh / pd.py / README.md)
+# stub run.sh = 'exit 0'; stub pd.py = 'sys.exit(0)'; stub README.md empty
+date: 2026-12-21T06:47:25Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64
+test.sh sha256: 5cc065625cc8cd5f
+$ bash ops/bench/pending_delivery/test.sh
+FAIL nearest_rank_percentiles
+  - 1..100 p50 = 50
+  - 1..100 p95 = 95
+  - 1..100 p99 = 99
+  - 1..100 p100 = 100
+  - [5 1 3] p50 = 3
+  - [5 1 3] p95 = 5
+  - [4 2] p50 = 2 (rank 1, not the mean 3)
+  - single value p99 = itself
+  - 20 values p95 = 19th (190)
+  - 20 values p99 = 20th (200)
+  - 1..200 p99 = 198
+  - empty list = null
+FAIL status_classification
+  - 200 -> ok
+  - 503 code_num 3007 -> 3007
+  - 503 code_num 3001 -> other
+  - 503 non-JSON body -> other
+  - 503 empty body -> other
+  - 200 with a 3007 body -> ok (class is by status first)
+  - 400 3007 -> other (3007 counts only on 503)
+  - 504 -> other
+  - 500 -> other
+  - status 0 (connection error) -> other
+usage: python -m json.tool [-h] [--sort-keys] [--no-ensure-ascii]
+                           [--json-lines]
+                           [--indent INDENT | --tab | --no-indent | --compact]
+                           [infile] [outfile]
+python -m json.tool: error: argument infile: can't open '/home/dipen/.toolaah-factory/tmp/936/tmp.7r2trRJDgY/pass/summary.json': [Errno 2] No such file or directory: '/home/dipen/.toolaah-factory/tmp/936/tmp.7r2trRJDgY/pass/summary.json'
+FAIL summary_all_pass
+  - all-pass: pass true
+  - all-pass: verdict explain_within_nfr2 true
+  - all-pass: verdict serial_p95_within_nfr2 true
+  - all-pass: verdict semaphore_ok true
+  - all-pass: verdict burst_no_unexpected_status true
+  - burst n 200
+  - burst callers 20
+  - burst 200 count 180
+  - burst 3007 count 20
+  - burst other count 0
+  - burst p50 109
+  - burst p95 2001 (no threshold on burst)
+  - burst p99 2001
+  - burst max 2001
+  - serial all-party n 20
+  - serial all-party p95 118 (rank 19)
+  - serial party n 20
+  - serial party p95 68 (txn = sum of its 5 Time lines)
+  - serial party max 69
+  - explain all ms
+  - explain party ms
+  - semaphore max 2
+  - semaphore samples 6
+  - timeout events 20
+  - seed trades carried
+  - seed no_date carried
+  - seed date_from carried
+  - commit carried
+  - os carried
+  - date carried
+  - summary parses with json.tool
+  - log prints pass line
+FAIL summary_verdicts_and_exit_codes
+  - explain 1000.000 ms: within (<=)
+  - explain all 1000.5: explain_within_nfr2 false
+  - explain all 1000.5: pass false
+  - explain all 1000.5: exit 1 (got 0)
+  - explain all 1000.5: summary still written
+  - explain party 1500: explain_within_nfr2 false
+  - explain party 1500: exit 1 (got 0)
+  - no Execution Time line: explain_within_nfr2 false
+  - no Execution Time line: party_ms null
+  - no Execution Time line: exit 1 (got 0)
+  - serial all-party p95 1000.1: serial_p95_within_nfr2 false
+  - serial all-party p95 1000.1: exit 1 (got 0)
+  - one slow of 20 (rank 20 > p95 rank 19): serial verdict true
+  - one slow of 20: serial max 5000
+  - serial party p95 1001: serial_p95_within_nfr2 false
+  - serial party p95 1001: exit 1 (got 0)
+  - 19 serial requests (< 20): serial verdict false
+  - a serial (non-queued) 3007: serial verdict false
+  - 3 concurrent report statements: semaphore_ok false
+  - 3 concurrent: max recorded 3
+  - 3 concurrent: exit 1 (got 0)
+  - no activity samples: semaphore_ok false (not observed)
+  - no activity samples: exit 1 (got 0)
+  - a 504 in the burst: burst_no_unexpected_status false
+  - a 504 in the burst: status_other 1
+  - a 504 in the burst: exit 1 (got 0)
+  - a 503/3001 QUORUM_LOST in the burst: verdict false
+  - a connection error in the burst: verdict false
+  - all 200 burst requests 3007: no threshold, verdict true
+  - all 3007: pass true
+  - burst of 150 (pass is only the AND of the 4 verdicts): n recorded 150
+  - burst of 150: pass = AND of verdicts (true)
+FAIL summary_missing_input_is_tool_error
+  - missing burst.jsonl: exit 3 (got 0)
+FAIL guard_refuses_forbidden_projects
+  - toolaah-test: exit 2 (got 0)
+  - toolaah-test: refusal printed
+  - rakazo: exit 2 (got 0)
+  - rakazo: refusal printed
+  - rakazo-x: exit 2 (got 0)
+  - rakazo-x: refusal printed
+  - rakazo_prod: exit 2 (got 0)
+  - rakazo_prod: refusal printed
+  - bullion: exit 2 (got 0)
+  - bullion: refusal printed
+  - bullion-x: exit 2 (got 0)
+  - bullion-x: refusal printed
+  - bullion-wa-pg: exit 2 (got 0)
+  - bullion-wa-pg: refusal printed
+  - toolaah-rsc-pg: exit 2 (got 0)
+  - toolaah-rsc-pg: refusal printed
+  - toolaah-test without --out: exit 2 (got 0)
+FAIL usage_errors_exit_2
+  - no project argument: exit 2 (got 0)
+  - unknown flag: exit 2 (got 0)
+  - --burst-n 199: exit 2 (got 0)
+  - --trades 49999: exit 2 (got 0)
+  - --serial-n 19: exit 2 (got 0)
+  - project name with ';': exit 2 (got 0)
+grep: /home/dipen/.toolaah-factory/tmp/936/tmp.7r2trRJDgY/trip.EaTwr3/calls.log: No such file or directory
+FAIL tool_failure_exit_3
+  - docker exits 99: exit 3 (got 0)
+  - docker exits 99: docker was called
+FAIL static_rules
+  - run.sh reads report.sql from the crate file
+  - run.sh reads BEGIN_SQL / STATEMENT_TIMEOUT_SQL from store.rs
+  - run.sh EXPLAINs with ANALYZE, BUFFERS, FORMAT TEXT
+  - run.sh records select current_user
+  - run.sh runs ANALYZE after the seed
+  - the guard lists every forbidden name
+FAIL readme_documents_fields_guard_exit_codes
+  - README mentions explain_within_nfr2
+  - README mentions serial_p95_within_nfr2
+  - README mentions semaphore_ok
+  - README mentions burst_no_unexpected_status
+  - README mentions pass
+  - README mentions max_concurrent_report_statements
+  - README mentions pending_delivery_timeout_events
+  - README mentions status_503_3007
+  - README mentions status_other
+  - README mentions p50_ms
+  - README mentions p95_ms
+  - README mentions p99_ms
+  - README mentions max_ms
+  - README mentions serial_all_http
+  - README mentions serial_party_sql
+  - README mentions part_delivered
+  - README mentions no_date
+  - README mentions toolaah-test
+  - README mentions rakazo
+  - README mentions bullion
+  - README mentions toolaah-rsc-pg
+  - README mentions nearest-rank
+  - README mentions 10-delta-v053-budgets.md
+  - README mentions R8
+  - README mentions wsl
+  - README documents exit 0
+  - README documents exit 1
+  - README documents exit 2
+  - README documents exit 3
+exit: 1

@@ -1,0 +1,17 @@
+date: 2026-12-21T06:56:59Z  checkout: 5cbaefc4
+$ bash ops/bench/pending_delivery/run.sh toolaah-test --out <tmp>/out-toolaah-test
+run.sh: refused: project 'toolaah-test' is protected (toolaah-test, rakazo*, bullion*, toolaah-rsc-pg); use a scratch project such as toolaah-cr195
+exit: 2
+files under the --out dir: 0
+$ bash ops/bench/pending_delivery/run.sh rakazo-x --out <tmp>/out-rakazo-x
+run.sh: refused: project 'rakazo-x' is protected (toolaah-test, rakazo*, bullion*, toolaah-rsc-pg); use a scratch project such as toolaah-cr195
+exit: 2
+files under the --out dir: 0
+$ bash ops/bench/pending_delivery/run.sh bullion-x --out <tmp>/out-bullion-x
+run.sh: refused: project 'bullion-x' is protected (toolaah-test, rakazo*, bullion*, toolaah-rsc-pg); use a scratch project such as toolaah-cr195
+exit: 2
+files under the --out dir: 0
+$ bash ops/bench/pending_delivery/run.sh toolaah-rsc-pg --out <tmp>/out-toolaah-rsc-pg
+run.sh: refused: project 'toolaah-rsc-pg' is protected (toolaah-test, rakazo*, bullion*, toolaah-rsc-pg); use a scratch project such as toolaah-cr195
+exit: 2
+files under the --out dir: 0

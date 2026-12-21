@@ -1,0 +1,75 @@
+{
+  "unit": "CR-195",
+  "project": "toolaah-cr195",
+  "commit": "5cbaefc4e2951ea6b8be6e296d5f4f223827a370",
+  "date": "2026-12-21T06:57:23Z",
+  "os": "Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS",
+  "nfr2_ms": 1000.0,
+  "seed": {
+    "trades": 50400,
+    "parties": 60,
+    "buy": 25287,
+    "sell": 25113,
+    "delivered": 46017,
+    "part_delivered": 2207,
+    "pending": 2176,
+    "no_date": 2547,
+    "older_than_90d": 47876,
+    "older_than_90d_delivered": 45518,
+    "date_from": "2021-12-21",
+    "date_to": "2026-12-21",
+    "years": 5.0,
+    "released_allocations": 70926,
+    "db_trades_total": 50400,
+    "top_party_id": 21,
+    "top_party_trades": 6454
+  },
+  "explain": {
+    "all_ms": 427.37,
+    "party_ms": 285.655,
+    "all_current_user": "toolaah_app",
+    "party_current_user": "toolaah_app"
+  },
+  "burst": {
+    "n": 200,
+    "p50_ms": 2029.449,
+    "p95_ms": 2486.923,
+    "p99_ms": 2580.008,
+    "max_ms": 2595.525,
+    "status_200": 82,
+    "status_503_3007": 118,
+    "status_other": 0,
+    "callers": 20
+  },
+  "serial_all_http": {
+    "n": 20,
+    "p50_ms": 400.705,
+    "p95_ms": 431.449,
+    "p99_ms": 456.841,
+    "max_ms": 456.841,
+    "status_200": 20,
+    "status_503_3007": 0,
+    "status_other": 0
+  },
+  "serial_party_sql": {
+    "n": 20,
+    "p50_ms": 206.17,
+    "p95_ms": 240.178,
+    "p99_ms": 262.484,
+    "max_ms": 262.484
+  },
+  "semaphore": {
+    "permits": 2,
+    "samples": 463,
+    "sample_interval_ms": 50,
+    "max_concurrent_report_statements": 2
+  },
+  "pending_delivery_timeout_events": 118,
+  "verdicts": {
+    "explain_within_nfr2": true,
+    "serial_p95_within_nfr2": true,
+    "semaphore_ok": true,
+    "burst_no_unexpected_status": true
+  },
+  "pass": true
+}

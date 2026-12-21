@@ -1,0 +1,30 @@
+date: 2026-12-21T06:56:33Z
+os: Microsoft Windows NT 10.0.26300.0 / Microsoft Windows 11 Home Single Language
+shell: Windows PowerShell 5.1.26100.10248
+
+WINDOWS-GAP: no Docker stack and no Rust toolchain on the Windows host; the live run (evidence/CR-195/run.sh) is Linux-only. Windows runs the offline ops/bench/pending_delivery/test.sh in WSL2 launched from PowerShell (evidence/CR-073/windows.log precedent).
+
+PS> where.exe docker
+where.exe : INFO: Could not find files for the given pattern(s).
+At line:1 char:545
++ ... ecedent)."; ""; "PS> where.exe docker"; where.exe docker 2>&1 | Out-S ...
++                                             ~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (INFO: Could not...ven pattern(s).:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+
+PS> wsl.exe -d Ubuntu -- bash -lc cd /home/dipen/toolaah-wt/435-cr-195-d-675 && uname -srm && git rev-parse --short HEAD && bash ops/bench/pending_delivery/test.sh
+Linux 6.6.87.2-microsoft-standard-WSL2 x86_64
+5cbaefc4
+PASS nearest_rank_percentiles
+PASS status_classification
+PASS summary_all_pass
+PASS summary_verdicts_and_exit_codes
+PASS summary_missing_input_is_tool_error
+PASS guard_refuses_forbidden_projects
+PASS usage_errors_exit_2
+PASS tool_failure_exit_3
+PASS static_rules
+PASS readme_documents_fields_guard_exit_codes
+exit: 0

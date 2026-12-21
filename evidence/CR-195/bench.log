@@ -1,0 +1,111 @@
+run: CR-195 live pending-delivery e2e + 5-yr bench
+date: 2026-12-21T06:56:21Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+checkout: 5cbaefc4 (factory/435-cr-195-d-675), base origin/main 24e0af57
+docker: 29.1.3
+
+## bench (seed, ANALYZE, EXPLAIN x2, serial x2, burst20)
+$ bash ops/bench/pending_delivery/run.sh toolaah-cr195 --out evidence/CR-195
+bench: CR-195 pending-delivery (04-lld/10-delta-v053-budgets.md §1)
+project: toolaah-cr195  core: http://127.0.0.1:18080  postgres: toolaah-cr195-toolaah-postgres-1 postgres:16
+commit: 5cbaefc4e2951ea6b8be6e296d5f4f223827a370  date: 2026-12-21T06:57:23Z  os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+BEGIN_SQL: SET TRANSACTION READ ONLY, ISOLATION LEVEL REPEATABLE READ
+STATEMENT_TIMEOUT_SQL: SET LOCAL statement_timeout = '2s'
+report.sql: 2838 bytes, sha256 af84de52e5b93efb
+
+## seed (as postgres, plain SQL, triggers enabled)
+ setseed 
+---------
+ 
+(1 row)
+
+seed: 13 s
+$ ANALYZE
+seed: {"trades" : 50400, "parties" : 60, "buy" : 25287, "sell" : 25113, "delivered" : 46017, "part_delivered" : 2207, "pending" : 2176, "no_date" : 2547, "older_than_90d" : 47876, "older_than_90d_delivered" : 45518, "date_from" : "2021-12-21", "date_to" : "2026-12-21", "years" : 5.00, "released_allocations" : 70926, "db_trades_total" : 50400, "top_party_id" : 21, "top_party_trades" : 6454}
+
+## EXPLAIN as toolaah_app
+explain_5yr_all.txt: toolaah_app
+explain_5yr_all.txt: Execution Time: 427.370 ms
+explain_5yr_party.txt: toolaah_app
+explain_5yr_party.txt: Execution Time: 285.655 ms
+
+## serial party-filtered report transaction in SQL (n=20, toolaah_app; HTTP takes no party, R8)
+
+## serial all-party HTTP (n=20, one at a time)
+serial callers=1 n=20 p50_ms=400.705 p95_ms=431.449 p99_ms=456.841 max_ms=456.841 status_200=20 status_503_3007=0 status_other=0
+
+## burst20: 20 callers, n=200, pg_stat_activity sampled every 50 ms
+report marker: -- U2.54 M26 FR-157 pending-delivery report (04-lld/10-delta
+burst callers=20 n=200 p50_ms=2029.449 p95_ms=2486.923 p99_ms=2580.008 max_ms=2595.525 status_200=82 status_503_3007=118 status_other=0
+pending_delivery_timeout events: before 0, after 118
+
+## summary (/home/dipen/toolaah-wt/435-cr-195-d-675/evidence/CR-195/summary.json)
+seed trades=50400 parties=60 delivered=46017 part_delivered=2207 pending=2176 no_date=2547 range=2021-12-21..2026-12-21
+explain all_ms=427.370 party_ms=285.655 current_user=toolaah_app/toolaah_app
+burst callers=20 n=200 p50_ms=2029.449 p95_ms=2486.923 p99_ms=2580.008 max_ms=2595.525 status_200=82 status_503_3007=118 status_other=0
+serial_all_http n=20 p50_ms=400.705 p95_ms=431.449 p99_ms=456.841 max_ms=456.841 status_200=20 status_503_3007=0 status_other=0
+serial_party_sql n=20 p50_ms=206.170 p95_ms=240.178 p99_ms=262.484 max_ms=262.484
+semaphore samples=463 max_concurrent_report_statements=2 permits=2
+pending_delivery_timeout_events=118
+PASS explain_within_nfr2
+PASS serial_p95_within_nfr2
+PASS semaphore_ok
+PASS burst_no_unexpected_status
+pass=true
+exit: 0
+bench exit: 0
+result: FAIL
+
+## core log (trap) -> evidence/CR-195/toolaah-core.log
+toolaah-core.log: 10 lines
+quorum-lost (3001) lines in core log: 0
+
+## down (trap)
+$ docker compose -f compose.test.yml --profile full down -v
+ Container toolaah-cr195-toolaah-wa-bridge-1  Stopping
+ Container toolaah-cr195-toolaah-gowa-stub-1  Stopping
+ Container toolaah-cr195-toolaah-ai-adapter-1  Stopping
+ Container toolaah-cr195-toolaah-wa-bridge-1  Stopped
+ Container toolaah-cr195-toolaah-wa-bridge-1  Removing
+ Container toolaah-cr195-toolaah-ai-adapter-1  Stopped
+ Container toolaah-cr195-toolaah-ai-adapter-1  Removing
+ Container toolaah-cr195-toolaah-gowa-stub-1  Stopped
+ Container toolaah-cr195-toolaah-gowa-stub-1  Removing
+ Container toolaah-cr195-toolaah-ai-adapter-1  Removed
+ Container toolaah-cr195-toolaah-gowa-stub-1  Removed
+ Container toolaah-cr195-toolaah-wa-bridge-1  Removed
+ Container toolaah-cr195-toolaah-core-1  Stopping
+ Container toolaah-cr195-toolaah-core-1  Stopped
+ Container toolaah-cr195-toolaah-core-1  Removing
+ Container toolaah-cr195-toolaah-core-1  Removed
+ Container toolaah-cr195-toolaah-bridge-token-1  Stopping
+ Container toolaah-cr195-toolaah-postgres-standby-1  Stopping
+ Container toolaah-cr195-toolaah-db-seed-1  Stopping
+ Container toolaah-cr195-toolaah-db-seed-1  Stopped
+ Container toolaah-cr195-toolaah-db-seed-1  Removing
+ Container toolaah-cr195-toolaah-bridge-token-1  Stopped
+ Container toolaah-cr195-toolaah-bridge-token-1  Removing
+ Container toolaah-cr195-toolaah-bridge-token-1  Removed
+ Container toolaah-cr195-toolaah-db-seed-1  Removed
+ Container toolaah-cr195-toolaah-postgres-standby-1  Stopped
+ Container toolaah-cr195-toolaah-postgres-standby-1  Removing
+ Container toolaah-cr195-toolaah-postgres-standby-1  Removed
+ Container toolaah-cr195-toolaah-postgres-1  Stopping
+ Container toolaah-cr195-toolaah-postgres-1  Stopped
+ Container toolaah-cr195-toolaah-postgres-1  Removing
+ Container toolaah-cr195-toolaah-postgres-1  Removed
+ Volume toolaah-cr195_pgdata_t  Removing
+ Volume toolaah-cr195_bridge_token_t  Removing
+ Volume toolaah-cr195_pgdata_t_standby  Removing
+ Network toolaah-cr195_default  Removing
+ Volume toolaah-cr195_waqueue_t  Removing
+ Volume toolaah-cr195_pgdata_t  Removed
+ Volume toolaah-cr195_pgdata_t_standby  Removed
+ Volume toolaah-cr195_bridge_token_t  Removed
+ Volume toolaah-cr195_waqueue_t  Removed
+ Network toolaah-cr195_default  Removed
+down exit: 0
+$ git checkout -- compose.test.yml
+$ git status --porcelain -- compose.test.yml (expect empty)
+$ docker compose -p toolaah-cr195 ps -a (expect empty)
+NAME      IMAGE     COMMAND   SERVICE   CREATED   STATUS    PORTS
