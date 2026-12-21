@@ -7,6 +7,10 @@
 #    built from the text of contracts/sql/0216_trade_delivery_v_net.sql with only the view name changed.
 # c. the diff after each write of a mix, and once inside an open transaction before COMMIT.
 # d. a second apply of 0227, then the diff.
+# With every diff: trade_alloc_sum against a recompute from trade, allocation, bar and delivery_net_trade
+# (outside a transaction), the open dated sells of trade_delivery_v_0216 missing from trade_open_sell_v
+# (must be 0), and the three due-scan constants of this branch against the same constants at the base
+# commit on trade_delivery_v_0216 (queries.py; rows and md5 must match).
 # e. two toolaah_app sessions that hold trade FOR SHARE on T and U and insert allocations in opposite
 #    order; both must COMMIT with no 40P01, then the diff.
 # Prints "FAIL ..." for every failed check and ends with "equiv: PASS" or "equiv: FAIL"; exit 0 only on PASS.
@@ -15,6 +19,9 @@ set -uo pipefail
 
 root=${1:-"$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"}
 sql="$root/contracts/sql"
+# CR-199 base commit: the due-scan constants before requirement 8.
+qbase=9ca3bdb5
+dates=2026-12-21,2099-12-31
 mig="$sql/0227_due_scan_perf.sql"
 name="cr199-equiv-$$"
 work=$(mktemp -d)
@@ -39,7 +46,7 @@ app_psql() {
   docker exec -i "$name" psql -X -q -v ON_ERROR_STOP=1 -U toolaah_app -d postgres "$@"
 }
 
-# diff LABEL [psql runner]: both EXCEPT ALL counts must be 0.
+# diff LABEL: both EXCEPT ALL counts must be 0, then the summary and scan checks.
 diff_check() {
   local label=$1 out
   out=$(su_psql -At -c 'select a, b from cr199_diff()') || {
@@ -48,6 +55,38 @@ diff_check() {
   }
   echo "diff $label: view-minus-0216=${out%|*} 0216-minus-view=${out#*|}"
   [[ $out == "0|0" ]] || fail "diff $label: $out"
+  out=$(su_psql -At -c 'select a, b from cr199_sum_diff()') || {
+    fail "summary $label: query failed"
+    return
+  }
+  echo "  summary vs recompute: stored-minus-recompute=${out%|*} recompute-minus-stored=${out#*|}"
+  [[ $out == "0|0" ]] || fail "summary $label: $out"
+  scan_check "$label" "$(su_psql -At <"$work/q.sql"; su_psql -At -c 'select cr199_open_missing()')"
+}
+
+# scan_check LABEL OUTPUT: queries.py lines (old = new) and the open-missing count (0).
+scan_check() {
+  local label=$1 line n=0 bad=0 missing
+  while IFS= read -r line; do
+    IFS='|' read -r q on om nn nm <<<"$line"
+    n=$((n + 1))
+    [[ $on == "$nn" && $om == "$nm" ]] || {
+      bad=$((bad + 1))
+      echo "  query differs: $q old $on rows, new $nn rows"
+    }
+  done < <(grep '|' <<<"$2")
+  missing=$(grep -v '|' <<<"$2" | tail -1)
+  echo "  open sells missing from trade_open_sell_v: $missing; due-scan constants new vs base: $n compared, $bad differ"
+  [[ $missing == 0 ]] || fail "open sells missing $label: $missing"
+  [[ $n -gt 0 && $bad == 0 ]] || fail "due-scan constants $label: $bad of $n differ"
+}
+
+# queries PARTY...: rebuild $work/q.sql for the parties (comma-separated) and $dates.
+queries() {
+  python3 -I "$root/evidence/CR-199/queries.py" "$root" "$qbase" "$1" "$dates" >"$work/q.sql" || {
+    echo "queries.py failed"
+    exit 2
+  }
 }
 
 echo "== container $name (postgres:16, trust auth, no published port)"
@@ -127,12 +166,43 @@ create function cr199_diff(out a bigint, out b bigint) language sql stable as $$
            (select count(*) from (select * from trade_delivery_v_0216 except all select * from trade_delivery_v) y)
 $$;
 grant execute on function cr199_diff() to toolaah_app;
+-- trade_alloc_sum against a recompute from its sources (the 0227 backfill, from the 0216 view).
+create function cr199_sum_diff(out a bigint, out b bigint) language sql stable as $$
+    with r as (
+        select t.id trade_id, v.allocated_peti, v.delivered_peti, v.delivered_qty, t.qty - v.unallocated allocated_qty,
+            t.qty, t.short_closed_qty, t.closed_short_at is not null closed_short, t.side = 'sell' sell, t.void,
+            t.promised_date is not null dated,
+            coalesce((select max(n.resid_e4) from delivery_net_trade n where n.trade_id = t.id), 0) resid_e4,
+            t.side = 'sell' and not t.void and t.promised_date is not null and v.pending > 0
+                and v.status in ('OPEN', 'PART_DELIVERED') open_sell
+        from trade t join trade_delivery_v_0216 v on v.trade_id = t.id
+    ), s as (
+        select trade_id, allocated_peti, delivered_peti, delivered_qty, allocated_qty, qty, short_closed_qty,
+            closed_short, sell, void, dated, resid_e4, open_sell
+        from trade_alloc_sum
+    )
+    select (select count(*) from (select * from s except all select * from r) x),
+           (select count(*) from (select * from r except all select * from s) y)
+$$;
+-- Open dated sells of the 0216 view (the due-scan predicate without the date bound) missing from
+-- trade_open_sell_v in the caller's transaction.
+create function cr199_open_missing() returns bigint language sql stable as $$
+    select count(*) from trade t join trade_delivery_v_0216 v on v.trade_id = t.id
+    where t.side = 'sell' and not t.void and t.promised_date is not null and v.pending > 0
+        and v.status in ('OPEN', 'PART_DELIVERED')
+        and t.id not in (select trade_id from trade_open_sell_v)
+$$;
+grant execute on function cr199_open_missing() to toolaah_app;
 -- Write fixtures: free silver bars (no allocation) on an existing receipt, for the inserts below.
 insert into bar (commodity_id, lot, seq, bar_no, weight, receipt_id, brand, supplier_party_id)
 select b.commodity_id, 'CR199-FREE', g, 'CR199-F' || g, b.weight, b.receipt_id, b.brand, b.supplier_party_id
 from (select * from bar where commodity_id = (select id from commodity where code = 'silver') order by id limit 1) b
 cross join generate_series(1, 6) g;
 SQL
+party=$(su_psql -At -c "select counterparty_id from trade group by 1 order by count(*) desc, 1 limit 1")
+parties=$party
+queries "$parties"
+echo "bench party $party; due-scan constants at base $qbase vs this branch, dates $dates"
 su_psql -At -c "select 'rows: trade_delivery_v ' || (select count(*) from trade_delivery_v) || ', trade_delivery_v_0216 '
   || (select count(*) from trade_delivery_v_0216) || ', trade_alloc_sum ' || (select count(*) from trade_alloc_sum)"
 diff_check seed
@@ -146,6 +216,8 @@ open_sell=$(su_psql -At -c "select t.id from trade t join trade_delivery_v_0216 
   order by t.id limit 1")
 bar1=$(su_psql -At -c "select id from bar where lot = 'CR199-FREE' and seq = 1")
 echo "open sell $open_sell, free bar $bar1"
+parties=$parties,$(su_psql -At -c "select counterparty_id from trade where id = $open_sell")
+queries "$parties"
 alloc=$(app_psql -At -c "insert into allocation (bar_id, trade_id, state, delivery_date, package_qty)
   values ($bar1, $open_sell, 'COMMITTED', date '2026-12-21', 300000) returning id" | head -1) || fail "allocation insert"
 diff_check "allocation insert (COMMITTED, trade $open_sell)"
@@ -179,6 +251,8 @@ insert into delivery_net_trade (net_id, trade_id, petis, w_e4, d_e4, resid_e4)
 values (currval('delivery_net_id_seq'), $net_trade, 1, 300000, -100000, 100000);
 commit;
 SQL
+parties=$parties,$net_party
+queries "$parties"
 diff_check "delivery_net + delivery_net_trade insert (trade $net_trade, resid_e4 100000)"
 # Short-close stamp: a part-delivered sell, short = qty - delivered.
 short_trade=$(su_psql -At -c "select v.trade_id from trade_delivery_v_0216 v join trade t on t.id = v.trade_id
@@ -193,24 +267,46 @@ app_psql -c "update trade set qty = qty + 300000 where id = $qty_trade" >/dev/nu
 diff_check "trade.qty +300000 (trade $qty_trade)"
 
 echo
-echo "== c. inside one open toolaah_app transaction, after an allocation insert and before COMMIT"
+echo "== c. inside one open toolaah_app transaction, before COMMIT: an allocation insert, and two delivered"
+echo "   due sells reopened (trade.qty +300000; a RELEASED allocation to REVERSED), whose stored open_sell is false"
 bar2=$(su_psql -At -c "select id from bar where lot = 'CR199-FREE' and seq = 2")
-out=$(app_psql -At <<SQL
+read -r reopen_qty reopen_rev rev_alloc < <(su_psql -At -F ' ' -c "with d as (select t.id from trade t
+  join trade_delivery_v_0216 v on v.trade_id = t.id
+  where t.side = 'sell' and not t.void and t.promised_date <= date '2026-12-21' and t.closed_short_at is null
+    and v.status = 'DELIVERED' and t.counterparty_id = $party
+    and t.id <> all (array[$open_sell, $net_trade, $short_trade, $qty_trade]) order by t.id limit 2)
+  select min(d.id), max(d.id), (select min(a.id) from allocation a where a.trade_id = max(d.id) and a.state = 'RELEASED') from d")
+parties=$parties,$(su_psql -At -c "select counterparty_id from trade where id = $short_trade"),$(su_psql -At -c "select counterparty_id from trade where id = $qty_trade")
+queries "$parties"
+echo "trade.qty on $reopen_qty, allocation $rev_alloc of $reopen_rev to REVERSED"
+out=$({
+  cat <<SQL
 begin;
 insert into allocation (bar_id, trade_id, state, delivery_date, package_qty)
 values ($bar2, $open_sell, 'RELEASED', date '2026-12-21', 300000);
+update trade set qty = qty + 300000 where id = $reopen_qty;
+update allocation set state = 'REVERSED', version = version + 1 where id = $rev_alloc;
 select 'in-txn ' || a || '|' || b from cr199_diff();
 select 'in-txn trade ' || trade_id || ' delivered_peti ' || delivered_peti || ' pending ' || pending
 from trade_delivery_v where trade_id = $open_sell;
 select 'in-txn 0216 ' || trade_id || ' delivered_peti ' || delivered_peti || ' pending ' || pending
 from trade_delivery_v_0216 where trade_id = $open_sell;
-commit;
+select 'in-txn reopened ' || s.trade_id || ': 0216 ' || v.status || ' pending ' || v.pending
+  || ', stored open_sell ' || s.open_sell || ', in trade_open_sell_v ' || (s.trade_id in (select trade_id from trade_open_sell_v))
+from trade_alloc_sum s join trade_delivery_v_0216 v on v.trade_id = s.trade_id
+where s.trade_id in ($reopen_qty, $reopen_rev) order by 1;
 SQL
-) || fail "open transaction"
-echo "$out"
+  cat "$work/q.sql"
+  echo "select 'in-txn missing ' || cr199_open_missing();"
+  echo "commit;"
+} | app_psql -At) || fail "open transaction"
+grep '^in-txn' <<<"$out"
 in_txn=$(grep '^in-txn [0-9]' <<<"$out" | head -1)
 echo "diff in open transaction: view-minus-0216=${in_txn#in-txn } (view-minus-0216|0216-minus-view)"
 [[ $in_txn == "in-txn 0|0" ]] || fail "diff in open transaction: $in_txn"
+[[ $(grep -cE '^in-txn reopened .*0216 (OPEN|PART_DELIVERED) pending [1-9].*stored open_sell false, in trade_open_sell_v true' <<<"$out") == 2 ]] \
+  || fail "reopened trades not listed by trade_open_sell_v in the open transaction"
+scan_check "in open transaction" "$(grep -E '^(DUE_SELL_TRADES|CANDIDATES|NOT_DUE_UNTIL) ' <<<"$out"; sed -n 's/^in-txn missing //p' <<<"$out")"
 diff_check "after that COMMIT"
 
 echo
