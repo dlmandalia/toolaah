@@ -693,6 +693,85 @@ async fn cr188_ask_errors_are_dropped() {
     }
 }
 
+/// CR-196: a premium ask run of `setup` over `asks`; the ack is the code path's 👀 and the trade's
+/// apply is the only one.
+async fn cr196_run(setup: Setup, asks: AskSetup, msg_id: &str) -> Arc<Mutex<Rec>> {
+    let (ack, rec) = run(
+        setup,
+        None,
+        None,
+        None,
+        Some(asks),
+        wa(msg_id, PREMIUM_TEXT, SENDER, None),
+    )
+    .await;
+    assert_eq!(ack, InboundAck::Accepted { eyes: true });
+    assert_eq!(lock(&rec).applies.len(), 1);
+    rec
+}
+
+/// CR-196: a lookup `Err` is logged and dropped: no open, no question, no note, no `finish`.
+#[tokio::test]
+async fn cr196_lookup_err_logged_and_dropped() {
+    let rec = cr196_run(
+        booking(ApplyMode::AwaitingPremium),
+        AskSetup {
+            lookup: Err(ErrorCode::Busy),
+            ..AskSetup::ok()
+        },
+        "m-lookup",
+    )
+    .await;
+    let rec = lock(&rec);
+    assert!(rec.opens.is_empty(), "{:?}", rec.opens);
+    assert!(rec.enqueues.is_empty(), "{:?}", rec.enqueues);
+    assert!(rec.notes.is_empty(), "{:?}", rec.notes);
+    assert!(rec.finishes.is_empty(), "{:?}", rec.finishes);
+    assert_eq!(rec.commits, 0);
+}
+
+/// CR-196: an `open` `Err` is logged and dropped: one open, no question, no note, no `finish`.
+#[tokio::test]
+async fn cr196_open_err_logged_and_dropped() {
+    let rec = cr196_run(
+        booking(ApplyMode::AwaitingPremium),
+        AskSetup {
+            open: Err(ErrorCode::Busy),
+            ..AskSetup::ok()
+        },
+        "m-open",
+    )
+    .await;
+    let rec = lock(&rec);
+    assert_eq!(rec.opens.len(), 1, "{:?}", rec.opens);
+    assert!(rec.enqueues.is_empty(), "{:?}", rec.enqueues);
+    assert!(rec.notes.is_empty(), "{:?}", rec.notes);
+    assert!(rec.finishes.is_empty(), "{:?}", rec.finishes);
+    assert_eq!(rec.commits, 0);
+}
+
+/// CR-196: an enqueue `Err` is logged and dropped: the one question attempt is never committed,
+/// and there is no note and no `finish`.
+#[tokio::test]
+async fn cr196_enqueue_err_logged_and_dropped() {
+    let rec = cr196_run(
+        Setup {
+            enqueue: Err(ErrorCode::Busy),
+            ..booking(ApplyMode::AwaitingPremium)
+        },
+        AskSetup::ok(),
+        "m-enqueue",
+    )
+    .await;
+    let rec = lock(&rec);
+    assert_eq!(rec.opens.len(), 1, "{:?}", rec.opens);
+    let kinds: Vec<OutboxKind> = rec.enqueues.iter().map(|(k, _)| *k).collect();
+    assert_eq!(kinds, [OutboxKind::WaReply], "the failed question attempt");
+    assert_eq!(rec.commits, 0, "the question's txn is never committed");
+    assert!(rec.notes.is_empty(), "{:?}", rec.notes);
+    assert!(rec.finishes.is_empty(), "{:?}", rec.finishes);
+}
+
 /// Without `with_asks`, awaiting premium is exactly `done`: nothing after the apply.
 #[tokio::test]
 async fn cr188_without_asks_awaiting_premium_is_done() {
