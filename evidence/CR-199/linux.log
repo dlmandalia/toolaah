@@ -1,39 +1,39 @@
 run: linux
-date: 2026-12-21T18:00:18Z
+date: 2026-12-21T22:18:56Z
 os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
-host: 16 CPUs, load average 6.27 7.01 12.70
+host: 16 CPUs, load average 4.31 6.17 5.16
 docker: Docker version 29.1.3, build 29.1.3-0ubuntu3~24.04.2
 python: Python 3.12.3
-checkout: 4d9419b6 (factory/439-cr-199-d-679), /home/dipen/toolaah-wt/439-cr-199-d-679
+checkout: 1113872b (factory/439-cr-199-d-679), /home/dipen/toolaah-wt/439-cr-199-d-679
 migration: contracts/sql/0227_due_scan_perf.sql (applied by the bench with the other migrations, before the seed)
 
-== container cr193-due-scan-1346079 (postgres:16, trust auth, no published port)
+== container cr193-due-scan-578337 (postgres:16, trust auth, no published port)
 server: postgres (PostgreSQL) 16.16 (Debian 16.16-1.pgdg13+1)
 
 == migrations (superuser, byte-wise name order, 0227 held back for the after phase)
-applied 47 files, last 0228_party_send_switch_for_share_grant.sql
+applied 49 files, last 0230_party_contact_dml_grants.sql
 
 == seed (ops/bench/due_scan/seed.sql, setseed(0.193), bench today 2026-12-21)
-seeded and analyzed in 29 s
+seeded and analyzed in 21 s
 dataset: {"total_trades": 60000, "buy": 29850, "sell": 30150, "void": 1812, "hold": 2421, "delivered": 53795, "short_closed": 1090, "open_or_part_delivered": 3303, "due_open_sell": 273, "min_trade_day": "2021-12-21", "max_trade_day": "2026-12-21", "parties": 40, "commodities": 2, "allocation_rows": 140102, "bar_rows": 137333, "receipt_rows": 29850, "party": {"id": 1, "trades": 7250, "due_open_sell": 28, "future_open_sell": 32}, "pg_version": "16.16 (Debian 16.16-1.pgdg13+1)"}
 
 == before phase (no 0227), as toolaah_app: one psql session and PREPARE per query, 10 warm-up, EXPLAIN (ANALYZE, BUFFERS), 200 timed EXECUTEs
-[before] DUE_SELL_TRADES (crates/toolaah-alloc/src/pg/future_gate.rs) params=["2026-12-21"] rows=273 n=200 p50=4.165 p95=7.247 p99=11.338 max=12.394 ms seq_scan_on_trade=False result_ok=True
+[before] DUE_SELL_TRADES (crates/toolaah-alloc/src/pg/future_gate.rs) params=["2026-12-21"] rows=273 n=200 p50=2.845 p95=3.601 p99=4.265 max=6.177 ms seq_scan_on_trade=False result_ok=True
 [before] DUE_SELL_TRADES sql: SELECT t.id, to_char(t.promised_date, 'YYYY-MM-DD'), v.pending, v.status, t.void FROM trade_delivery_v v JOIN trade t ON t.id = v.trade_id WHERE t.id = ANY (ARRAY(SELECT trade_id FROM trade_open_sell_v)) AND v.pending > 0 AND v.status IN ('OPEN', 'PART_DELIVERED') AND t.side = 'sell' AND NOT t.void AND t.promised_date <= $1::date ORDER BY t.id
-[before] CANDIDATES (crates/toolaah-alloc/src/pg/commit.rs) params=[1, "2026-12-21"] rows=28 n=200 p50=2.173 p95=4.291 p99=6.157 max=7.798 ms seq_scan_on_trade=False result_ok=True
+[before] CANDIDATES (crates/toolaah-alloc/src/pg/commit.rs) params=[1, "2026-12-21"] rows=28 n=200 p50=1.217 p95=1.584 p99=1.795 max=1.857 ms seq_scan_on_trade=False result_ok=True
 [before] CANDIDATES sql: SELECT t.id, t.side, p.legal_entity_id, to_char(t.trade_day, 'YYYY-MM-DD'), t.serial, t.qty, t.price_state, t.version, t.commodity_id FROM trade t JOIN trade_delivery_v v ON v.trade_id = t.id JOIN party p ON p.id = t.counterparty_id WHERE t.id = ANY (ARRAY(SELECT trade_id FROM trade_open_sell_v)) AND t.counterparty_id = $1 AND t.side = 'sell' AND NOT t.void AND v.pending > 0 AND v.status IN ('OPEN', 'PART_DELIVERED') AND t.promised_date <= $2::date ORDER BY t.id
-[before] NOT_DUE_UNTIL (crates/toolaah-alloc/src/pg/commit.rs) params=[1, "2026-12-21"] rows=1 value=2026-12-23 n=200 p50=2.090 p95=3.958 p99=5.562 max=10.011 ms seq_scan_on_trade=False result_ok=True
+[before] NOT_DUE_UNTIL (crates/toolaah-alloc/src/pg/commit.rs) params=[1, "2026-12-21"] rows=1 value=2026-12-23 n=200 p50=1.141 p95=1.744 p99=2.079 max=2.702 ms seq_scan_on_trade=False result_ok=True
 [before] NOT_DUE_UNTIL sql: SELECT to_char(min(t.promised_date), 'YYYY-MM-DD') FROM trade t JOIN trade_delivery_v v ON v.trade_id = t.id WHERE t.id = ANY (ARRAY(SELECT trade_id FROM trade_open_sell_v)) AND t.counterparty_id = $1 AND t.side = 'sell' AND NOT t.void AND v.pending > 0 AND v.status IN ('OPEN', 'PART_DELIVERED') AND t.promised_date > $2::date
 
 == summary (/home/dipen/toolaah-wt/439-cr-199-d-679/evidence/CR-199/summary.json)
-PASS [before] DUE_SELL_TRADES p99 11.338 <= 50 ms (n=200)
-PASS [before] CANDIDATES p99 6.157 <= 50 ms (n=200)
-PASS [before] NOT_DUE_UNTIL p99 5.562 <= 50 ms (n=200)
+PASS [before] DUE_SELL_TRADES p99 4.265 <= 50 ms (n=200)
+PASS [before] CANDIDATES p99 1.795 <= 50 ms (n=200)
+PASS [before] NOT_DUE_UNTIL p99 2.079 <= 50 ms (n=200)
 RESULT: PASS (final phase before, budget_met=True, results_ok=True)
 bench exit: 0
 
 == equivalence and concurrency checks (evidence/CR-199/equiv.sh)
-== container cr199-equiv-1354735 (postgres:16, trust auth, no published port)
+== container cr199-equiv-581068 (postgres:16, trust auth, no published port)
 server: postgres (PostgreSQL) 16.16 (Debian 16.16-1.pgdg13+1)
 
 == a. migrations up to 0226 (superuser, byte-wise name order)
@@ -54,7 +54,7 @@ column changes (trade_delivery_v, v_pending, v_trade_position: name, position, t
 trade_delivery_v columns: trade_id:bigint, allocated_peti:bigint, delivered_peti:bigint, delivered_qty:bigint, pending:bigint, unallocated:bigint, status:text, closed_short:boolean, short_closed_qty:bigint, short_awaiting_decision:boolean
 
 == b. seed (ops/bench/due_scan/seed.sql) and trade_delivery_v_0216 from the 0216 file text
-seeded and analyzed in 31 s
+seeded and analyzed in 21 s
 bench party 1; due-scan constants at base 9ca3bdb5 vs this branch, dates 2026-12-21,2099-12-31
 rows: trade_delivery_v 60000, trade_delivery_v_0216 60000, trade_alloc_sum 60000
 diff seed: view-minus-0216=0 0216-minus-view=0
@@ -124,8 +124,8 @@ diff after both opposite-order commits: view-minus-0216=0 0216-minus-view=0
 equiv: PASS
 equiv exit: 0
 
-host after: load average 13.11 11.10 12.79
-$ docker ps -a --filter name=^cr193-due-scan-1346079$ -q; docker ps -a --filter name=^cr199-equiv-1354735$ -q
+host after: load average 5.51 5.75 5.18
+$ docker ps -a --filter name=^cr193-due-scan-578337$ -q; docker ps -a --filter name=^cr199-equiv-581068$ -q
 (none)
 exit: 0
 result: ok
