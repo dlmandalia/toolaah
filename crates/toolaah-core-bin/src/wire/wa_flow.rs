@@ -13,7 +13,8 @@
 //! - `WaFlow` with a `PgDb` is the M24 `InboundFlow` (CR-158) on that same `IdemService`
 //!   instance, a [`SettingsWaParser`], `Deps.db`, `Deps.outbox`, the [`Notifier`], `Deps.clock` and
 //!   the `wire/apply_deal.rs` `PetiDeal` (`Deps.ledger`, same `Idem`), so `/v1/wa/*` is mounted.
-//!   Without a `PgDb` it stays unset, as `Idem` does.
+//!   Without a `PgDb` it stays unset, as `Idem` does. `wire/pending_delivery.rs` (65) later wraps
+//!   the `WaFlow` set here in `wire::wa::ReportFlow` (CR-203).
 //! - CR-165: that `InboundFlow` also gets `with_qty_cut` over [`PgQtyCutLookup`] (the reads pool)
 //!   and `StateBuilder::late_settle_service`, the M38 `SettleService` that `wire/notes.rs` (70)
 //!   fills later; until then, and when it stays unset, the WA cut and answer paths get 3004.

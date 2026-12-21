@@ -353,6 +353,7 @@ async fn wa_report_3007_is_the_retry_text() {
     let (wa, _, audits) = handler(s, Names);
     let reply = wa.reply("pending", OWN, OTHER_CHAT).await;
     assert_eq!(reply, vec![RETRY_TEXT.to_owned()]);
+    assert!(RETRY_TEXT.to_lowercase().contains("try"), "{RETRY_TEXT}");
     no_report_data(&reply);
     assert_eq!(*audits.failed.lock().unwrap(), vec![(Entry::Wa, 3007)]);
     assert!(audits.denied.lock().unwrap().is_empty());

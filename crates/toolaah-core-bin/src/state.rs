@@ -507,6 +507,16 @@ impl StateBuilder {
         self.ai_adapter_url.as_deref()
     }
 
+    /// The `WaFlow` slot, if a wire file set it (CR-203: `wire/pending_delivery.rs` wraps it).
+    pub fn wa_flow(&self) -> Option<Arc<dyn WaFlow>> {
+        self.ports.wa_flow.clone()
+    }
+
+    /// The `Idem` slot, if a wire file set it (CR-203: the `ReportFlow` claims on it).
+    pub fn idem(&self) -> Option<Arc<dyn Idem>> {
+        self.ports.idem.clone()
+    }
+
     /// A `SettleService` forwarding to the late cell (CR-165; module doc); 3004 `BUSY` while
     /// [`StateBuilder::fill_late_settle_service`] has not run.
     pub fn late_settle_service(&self) -> Arc<dyn SettleService> {

@@ -7,6 +7,10 @@
 //!   and sets the `AppState` report slot; no handle (or no `postgres` feature) leaves it unset. No
 //!   I/O at wire time. The HTTP seam and the WA handler (`wire/wa.rs`) share that instance, so they
 //!   share its semaphore of 2.
+//! - **WA (CR-203).** With that instance set, and the `WaFlow` and `Idem` slots set (by
+//!   `wire/wa_flow.rs`, ORDER 52), `wire` wraps the `WaFlow` slot in `wire::wa::ReportFlow` over
+//!   the same instance, a `JidResolver` on [`LedgerAudit`], `PgReportNames` on the read pool, the
+//!   slot's `Idem`, `Deps.db`, `Deps.outbox` and `Deps.clock`. Either slot unset changes nothing.
 //! - **Seam.** The route hands the raw query string, header map and body bytes to a
 //!   [`PendingDeliverySeam`] unchanged and maps its answer: success to `application/json`, an error
 //!   to `application/problem+json` with `code` and `code_num` (2026 400, 2027 403, 3007 503). It
@@ -40,6 +44,8 @@ use toolaah_read::pg::PgReportStore;
 use toolaah_types::Version;
 
 use crate::state::{Deps, StateBuilder};
+#[cfg(feature = "postgres")]
+use crate::wire::wa::{JidResolver, PgReportNames, ReportFlow, WaReport};
 
 /// The route path.
 pub const PATH: &str = "/v1/reports/pending-delivery";
@@ -55,10 +61,27 @@ pub type Reports = std::convert::Infallible;
 pub fn wire(b: &mut StateBuilder, deps: &Deps) {
     #[cfg(feature = "postgres")]
     if let Some(pg) = &deps.pg {
-        b.set_pending_delivery(Arc::new(PendingDelivery::new(
+        let reports = Arc::new(PendingDelivery::new(
             PgReportStore::new(pg.reads().clone()),
             LedgerAudit::new(deps),
-        )));
+        ));
+        b.set_pending_delivery(reports.clone());
+        // CR-203: WA report commands and DM text go to the same instance (module doc).
+        if let (Some(inner), Some(idem)) = (b.wa_flow(), b.idem()) {
+            let report = WaReport::new(
+                reports,
+                JidResolver::new(LedgerAudit::new(deps)),
+                PgReportNames::new(pg.reads().clone()),
+            );
+            b.set_wa_flow(Arc::new(ReportFlow::new(
+                inner,
+                report,
+                idem,
+                deps.db.clone(),
+                deps.outbox.clone(),
+                deps.clock.clone(),
+            )));
+        }
     }
     #[cfg(not(feature = "postgres"))]
     let _ = (b, deps);
