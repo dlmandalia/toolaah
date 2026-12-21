@@ -88,6 +88,8 @@ pub struct StoreState {
     pub input: SolveInput,
     /// What `snapshot` returns as `Snapshot::bar_cap`.
     pub bar_cap: Option<CapHit>,
+    /// What `snapshot` returns as `Snapshot::sale_promised_date`; `None` (a buy) by default.
+    pub sale_promised_date: Option<Option<IstDate>>,
     pub snapshot_err: Option<Error>,
     /// Scripted `apply` results, in call order; `Applied` once empty.
     pub apply_script: VecDeque<Result<ApplyOutcome, Error>>,
@@ -117,6 +119,7 @@ impl FakeStore {
                 lines,
                 input: SolveInput::default(),
                 bar_cap: None,
+                sale_promised_date: None,
                 snapshot_err: None,
                 apply_script: VecDeque::new(),
                 bump_on_stale: false,
@@ -157,6 +160,7 @@ impl ReallotStore for FakeStore {
             state: s.state,
             read_set: self.read_set(&s),
             bar_cap: s.bar_cap,
+            sale_promised_date: s.sale_promised_date,
         })
     }
 
