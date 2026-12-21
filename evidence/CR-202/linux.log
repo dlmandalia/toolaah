@@ -1,0 +1,421 @@
+# CR-202 evidence, Linux (WSL2 Ubuntu), 2026-12-21T17:12:06Z
+# server: throwaway docker postgres:16 container cr202-pg16 on 127.0.0.1:9402 (trust auth), started with --rm, removed on exit (trap)
+# command: TOOLAAH_TEST_PG_URL=postgres://postgres@127.0.0.1:9402/postgres PSQL='docker exec -i cr202-pg16 psql -U postgres' bash evidence/CR-202/run.sh $PWD
+
+checkout: e4826ee6 (factory/442-cr-202-d-682), /home/dipen/toolaah-wt/442-cr-202-d-682
+rustc: rustc 1.100.0 (0ef1bc386 2026-11-09)
+server: PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+
+# Build first, so the runs below are test time only.
+
+# R14, the x100 races and the lock order; pg_locks snapshots to evidence/CR-202/pg_locks.txt
+
+$ env CR198_PG_LOCKS_OUT=/home/dipen/toolaah-wt/442-cr-202-d-682/evidence/CR-202/pg_locks.txt cargo test -p toolaah-docs --features postgres --test invoice_g7_races -- invoice_g7_races --include-ignored --nocapture
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.11s
+     Running tests/invoice_g7_races/main.rs (/home/dipen/.cargo-target/951/debug/build/toolaah-docs/6fa8d45b6eb1f08e/out/invoice_g7_races-6fa8d45b6eb1f08e)
+
+running 8 tests
+test invoice_g7_races::lock_order_confirm_supersede ... ok
+test invoice_g7_races::lock_order_first_current ... ok
+invoice_g7_races first_current_do rounds=100 overlapped=100 violations=0 winners=44/56
+invoice_g7_races first_current_booking rounds=100 overlapped=100 violations=0 winners=52/48
+test invoice_g7_races::first_current_x100_party_do ... ok
+test invoice_g7_races::r14_insert_same_jid_other_class ... ok
+test invoice_g7_races::first_current_x100_party_booking ... ok
+test invoice_g7_races::r14_move_other_class_row_onto_jid ... ok
+test invoice_g7_races::r14_one_class_after_both_attacks ... ok
+invoice_g7_races confirm rounds=100 overlapped=100 violations=0 winners=38/62 replay=100 rollback=0
+test invoice_g7_races::confirm_x100 ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 2.56s
+
+exit=0
+
+# The benches (n = 200), bench.json to evidence/CR-202/
+
+$ bash ops/bench/invoice/run.sh evidence/CR-202
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.12s
+     Running tests/invoice_g7_races/main.rs (/home/dipen/.cargo-target/951/debug/build/toolaah-docs/6fa8d45b6eb1f08e/out/invoice_g7_races-6fa8d45b6eb1f08e)
+
+running 1 test
+test invoice_g7_bench::bench_invoice_txns ... CR198_BENCH_JSON {"pg_version":"16.16 (Debian 16.16-1.pgdg13+1)","ingest":{"n":200,"errors":0,"p50_ms":2.451,"p95_ms":2.696,"p99_ms":2.855,"max_ms":7.328,"budget_p99_ms":60,"cap_p99_ms":null},"first_current":{"n":200,"errors":0,"p50_ms":3.028,"p95_ms":3.240,"p99_ms":3.538,"max_ms":4.759,"budget_p99_ms":70,"cap_p99_ms":150},"confirm":{"n":200,"errors":0,"p50_ms":5.525,"p95_ms":5.980,"p99_ms":6.262,"max_ms":11.952,"budget_p99_ms":85,"cap_p99_ms":150},"confirm_dn_adjust":{"n":200,"errors":0,"p50_ms":6.016,"p95_ms":6.478,"p99_ms":6.821,"max_ms":7.054,"budget_p99_ms":85,"cap_p99_ms":150}}
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 6.54s
+
+
+bench: wrote evidence/CR-202/bench.json
+server 16.16 (Debian 16.16-1.pgdg13+1)
+op                             n        errors        p50_ms        p95_ms        p99_ms        max_ms budget_p99_ms    cap_p99_ms  p99 vs budget
+ingest                       200             0         2.451         2.696         2.855         7.328            60          null  within
+first_current                200             0         3.028          3.24         3.538         4.759            70           150  within
+confirm                      200             0         5.525          5.98         6.262        11.952            85           150  within
+confirm_dn_adjust            200             0         6.016         6.478         6.821         7.054            85           150  within
+exit=0
+
+# Control: CR198_BENCH_N=199 (must fail)
+
+$ env CR198_BENCH_N=199 bash ops/bench/invoice/run.sh /home/dipen/.toolaah-factory/tmp/951/tmp.SveV9ZD5zf
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.11s
+     Running tests/invoice_g7_races/main.rs (/home/dipen/.cargo-target/951/debug/build/toolaah-docs/6fa8d45b6eb1f08e/out/invoice_g7_races-6fa8d45b6eb1f08e)
+
+running 1 test
+test invoice_g7_bench::bench_invoice_txns ... 
+thread 'invoice_g7_bench::bench_invoice_txns' (1092243) panicked at crates/toolaah-docs/tests/invoice_g7_races/bench.rs:29:5:
+CR198_BENCH_N=199: n must be >= 200
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+
+failures:
+
+failures:
+    invoice_g7_bench::bench_invoice_txns
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p toolaah-docs --test invoice_g7_races`
+bench: no CR198_BENCH_JSON line, nothing written
+exit=101
+
+# Control: TOOLAAH_TEST_PG_URL unset (every test must fail, naming the variable)
+
+$ env -u TOOLAAH_TEST_PG_URL cargo test -p toolaah-docs --features postgres --test invoice_g7_races -- invoice_g7_races --include-ignored --nocapture
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.11s
+     Running tests/invoice_g7_races/main.rs (/home/dipen/.cargo-target/951/debug/build/toolaah-docs/6fa8d45b6eb1f08e/out/invoice_g7_races-6fa8d45b6eb1f08e)
+
+running 8 tests
+
+thread 'invoice_g7_races::lock_order_confirm_supersede' (1092287) panicked at crates/toolaah-docs/tests/invoice_g7_races/harness.rs:25:9:
+TOOLAAH_TEST_PG_URL is unset or empty: set it to a postgres:// URL of a role that may CREATE DATABASE, on PostgreSQL 16 (see crates/toolaah-docs/tests/invoice_g7_races/README.md)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test invoice_g7_races::lock_order_confirm_supersede ... FAILED
+
+thread 'invoice_g7_races::first_current_x100_party_do' (1092286) panicked at crates/toolaah-docs/tests/invoice_g7_races/harness.rs:25:9:
+TOOLAAH_TEST_PG_URL is unset or empty: set it to a postgres:// URL of a role that may CREATE DATABASE, on PostgreSQL 16 (see crates/toolaah-docs/tests/invoice_g7_races/README.md)
+
+thread 'invoice_g7_races::confirm_x100' (1092284) panicked at crates/toolaah-docs/tests/invoice_g7_races/harness.rs:25:9:
+TOOLAAH_TEST_PG_URL is unset or empty: set it to a postgres:// URL of a role that may CREATE DATABASE, on PostgreSQL 16 (see crates/toolaah-docs/tests/invoice_g7_races/README.md)
+
+thread 'invoice_g7_races::first_current_x100_party_booking' (1092285) panicked at crates/toolaah-docs/tests/invoice_g7_races/harness.rs:25:9:
+TOOLAAH_TEST_PG_URL is unset or empty: set it to a postgres:// URL of a role that may CREATE DATABASE, on PostgreSQL 16 (see crates/toolaah-docs/tests/invoice_g7_races/README.md)
+test invoice_g7_races::first_current_x100_party_booking ... FAILED
+
+thread 'invoice_g7_races::lock_order_first_current' (1092298) panicked at crates/toolaah-docs/tests/invoice_g7_races/harness.rs:25:9:
+TOOLAAH_TEST_PG_URL is unset or empty: set it to a postgres:// URL of a role that may CREATE DATABASE, on PostgreSQL 16 (see crates/toolaah-docs/tests/invoice_g7_races/README.md)
+test invoice_g7_races::first_current_x100_party_do ... FAILED
+test invoice_g7_races::lock_order_first_current ... 
+thread 'invoice_g7_races::r14_insert_same_jid_other_class' (1092301) panicked at crates/toolaah-docs/tests/invoice_g7_races/harness.rs:25:9:
+TOOLAAH_TEST_PG_URL is unset or empty: set it to a postgres:// URL of a role that may CREATE DATABASE, on PostgreSQL 16 (see crates/toolaah-docs/tests/invoice_g7_races/README.md)
+FAILED
+test invoice_g7_races::confirm_x100 ... FAILED
+test invoice_g7_races::r14_insert_same_jid_other_class ... FAILED
+
+thread 'invoice_g7_races::r14_move_other_class_row_onto_jid' (1092302) panicked at crates/toolaah-docs/tests/invoice_g7_races/harness.rs:25:9:
+TOOLAAH_TEST_PG_URL is unset or empty: set it to a postgres:// URL of a role that may CREATE DATABASE, on PostgreSQL 16 (see crates/toolaah-docs/tests/invoice_g7_races/README.md)
+
+thread 'invoice_g7_races::r14_one_class_after_both_attacks' (1092303) panicked at crates/toolaah-docs/tests/invoice_g7_races/harness.rs:25:9:
+TOOLAAH_TEST_PG_URL is unset or empty: set it to a postgres:// URL of a role that may CREATE DATABASE, on PostgreSQL 16 (see crates/toolaah-docs/tests/invoice_g7_races/README.md)
+test invoice_g7_races::r14_move_other_class_row_onto_jid ... FAILED
+test invoice_g7_races::r14_one_class_after_both_attacks ... FAILED
+
+failures:
+
+failures:
+    invoice_g7_races::confirm_x100
+    invoice_g7_races::first_current_x100_party_booking
+    invoice_g7_races::first_current_x100_party_do
+    invoice_g7_races::lock_order_confirm_supersede
+    invoice_g7_races::lock_order_first_current
+    invoice_g7_races::r14_insert_same_jid_other_class
+    invoice_g7_races::r14_move_other_class_row_onto_jid
+    invoice_g7_races::r14_one_class_after_both_attacks
+
+test result: FAILED. 0 passed; 8 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p toolaah-docs --test invoice_g7_races`
+exit=101
+
+# Write-once check: toolaah_cr202_writeonce, every contracts/sql/*.sql, one token row, then toolaah_app
+write_once: applied 47 files, last contracts/sql/0229_invoice_bind_prompt_for_share_grant.sql
+write_once: owner inserted token 'cr202-token' for (920001, 920002)
+write_once for_share: session 'toolaah_app toolaah_app', sql "begin; select old_invoice_id, new_invoice_id from invoice_bind_prompt where token = 'cr202-token' for share; commit", rc=0, sqlstate=None, message=None, rows=['920001|920002']
+write_once for_share: expected {"session": "toolaah_app toolaah_app", "sqlstate": "00000"} actual {"session": "toolaah_app toolaah_app", "sqlstate": "00000"} PASS
+write_once update_at: session 'toolaah_app toolaah_app', sql "update invoice_bind_prompt set at = now() where token = 'cr202-token'", rc=1, sqlstate=P0001, message='toolaah:bind_prompt_immutable', rows=[]
+write_once update_at: expected {"session": "toolaah_app toolaah_app", "sqlstate": "P0001", "message": "toolaah:bind_prompt_immutable"} actual {"session": "toolaah_app toolaah_app", "sqlstate": "P0001", "message": "toolaah:bind_prompt_immutable"} PASS
+write_once update_new_invoice_id: session 'toolaah_app toolaah_app', sql "update invoice_bind_prompt set new_invoice_id = new_invoice_id + 1 where token = 'cr202-token'", rc=1, sqlstate=P0001, message='toolaah:bind_prompt_immutable', rows=[]
+write_once update_new_invoice_id: expected {"session": "toolaah_app toolaah_app", "sqlstate": "P0001", "message": "toolaah:bind_prompt_immutable"} actual {"session": "toolaah_app toolaah_app", "sqlstate": "P0001", "message": "toolaah:bind_prompt_immutable"} PASS
+write_once delete: session 'toolaah_app toolaah_app', sql 'delete from invoice_bind_prompt', rc=1, sqlstate=42501, message='permission denied for table invoice_bind_prompt', rows=[]
+write_once delete: expected {"session": "toolaah_app toolaah_app", "sqlstate": "42501", "message": "permission denied for table invoice_bind_prompt"} actual {"session": "toolaah_app toolaah_app", "sqlstate": "42501", "message": "permission denied for table invoice_bind_prompt"} PASS
+write_once truncate: session 'toolaah_app toolaah_app', sql 'truncate invoice_bind_prompt', rc=1, sqlstate=42501, message='permission denied for table invoice_bind_prompt', rows=[]
+write_once truncate: expected {"session": "toolaah_app toolaah_app", "sqlstate": "42501", "message": "permission denied for table invoice_bind_prompt"} actual {"session": "toolaah_app toolaah_app", "sqlstate": "42501", "message": "permission denied for table invoice_bind_prompt"} PASS
+write_once insert_on_conflict: session 'toolaah_app toolaah_app', sql "prepare bp(text, bigint, bigint) as INSERT INTO invoice_bind_prompt (token, old_invoice_id, new_invoice_id, at) VALUES ($1, $2, $3, now()) ON CONFLICT (old_invoice_id, new_invoice_id) DO NOTHING RETURNING token; execute bp('cr202-token-new', 920001, 920002)", rc=0, sqlstate=None, message=None, rows=[]
+write_once insert_on_conflict: expected {"session": "toolaah_app toolaah_app", "sqlstate": "00000"} actual {"session": "toolaah_app toolaah_app", "sqlstate": "00000"} PASS
+write_once insert_on_conflict_rows: expected 0 actual 0 PASS
+write_once token_unchanged: expected ["cr202-token"] actual ["cr202-token"] PASS
+write_once privilege_toolaah_app_SELECT: expected true actual true PASS
+write_once privilege_toolaah_app_INSERT: expected true actual true PASS
+write_once privilege_toolaah_app_UPDATE: expected true actual true PASS
+write_once privilege_toolaah_app_DELETE: expected false actual false PASS
+write_once privilege_toolaah_app_TRUNCATE: expected false actual false PASS
+write_once privilege_toolaah_app_TRIGGER: expected false actual false PASS
+write_once privilege_toolaah_app_REFERENCES: expected false actual false PASS
+write_once privilege_toolaah_ro_SELECT: expected true actual true PASS
+write_once privilege_toolaah_ro_INSERT: expected false actual false PASS
+write_once privilege_toolaah_ro_UPDATE: expected false actual false PASS
+write_once privilege_toolaah_ro_DELETE: expected false actual false PASS
+write_once privilege_toolaah_ro_TRUNCATE: expected false actual false PASS
+write_once privilege_toolaah_ro_TRIGGER: expected false actual false PASS
+write_once privilege_toolaah_ro_REFERENCES: expected false actual false PASS
+write_once: dropped toolaah_cr202_writeonce (rc=0)
+write_once: 22/22 pass
+exit=0
+
+# No database left behind (toolaah_cr198_% and toolaah_cr202_writeonce)
+
+$ docker exec -i cr202-pg16 psql -U postgres -Atc select count(*) from pg_database where datname like 'toolaah_cr198_%' or datname = 'toolaah_cr202_writeonce'
+0
+exit=0
+
+# summary: evidence/CR-202/summary.json
+{
+  "pg_version": "PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
+  "checkout": "e4826ee6 (factory/442-cr-202-d-682)",
+  "races": {
+    "first_current_do": {
+      "rounds": 100,
+      "overlapped": 100,
+      "violations": 0
+    },
+    "first_current_booking": {
+      "rounds": 100,
+      "overlapped": 100,
+      "violations": 0
+    },
+    "confirm": {
+      "rounds": 100,
+      "overlapped": 100,
+      "violations": 0
+    }
+  },
+  "r14": {
+    "r14_insert_same_jid_other_class": true,
+    "r14_move_other_class_row_onto_jid": true,
+    "r14_one_class_after_both_attacks": true
+  },
+  "lock_order": {
+    "lock_order_confirm_supersede": true,
+    "lock_order_first_current": true
+  },
+  "race_tests": {
+    "first_current_x100_party_do": true,
+    "first_current_x100_party_booking": true,
+    "confirm_x100": true
+  },
+  "leftover_databases": 0,
+  "bench": {
+    "pg_version": "16.16 (Debian 16.16-1.pgdg13+1)",
+    "ingest": {
+      "n": 200,
+      "errors": 0,
+      "p50_ms": 2.451,
+      "p95_ms": 2.696,
+      "p99_ms": 2.855,
+      "max_ms": 7.328,
+      "budget_p99_ms": 60,
+      "cap_p99_ms": null
+    },
+    "first_current": {
+      "n": 200,
+      "errors": 0,
+      "p50_ms": 3.028,
+      "p95_ms": 3.24,
+      "p99_ms": 3.538,
+      "max_ms": 4.759,
+      "budget_p99_ms": 70,
+      "cap_p99_ms": 150
+    },
+    "confirm": {
+      "n": 200,
+      "errors": 0,
+      "p50_ms": 5.525,
+      "p95_ms": 5.98,
+      "p99_ms": 6.262,
+      "max_ms": 11.952,
+      "budget_p99_ms": 85,
+      "cap_p99_ms": 150
+    },
+    "confirm_dn_adjust": {
+      "n": 200,
+      "errors": 0,
+      "p50_ms": 6.016,
+      "p95_ms": 6.478,
+      "p99_ms": 6.821,
+      "max_ms": 7.054,
+      "budget_p99_ms": 85,
+      "cap_p99_ms": 150
+    }
+  },
+  "write_once": {
+    "for_share": {
+      "expected": {
+        "session": "toolaah_app toolaah_app",
+        "sqlstate": "00000"
+      },
+      "actual": {
+        "session": "toolaah_app toolaah_app",
+        "sqlstate": "00000"
+      },
+      "pass": true
+    },
+    "update_at": {
+      "expected": {
+        "session": "toolaah_app toolaah_app",
+        "sqlstate": "P0001",
+        "message": "toolaah:bind_prompt_immutable"
+      },
+      "actual": {
+        "session": "toolaah_app toolaah_app",
+        "sqlstate": "P0001",
+        "message": "toolaah:bind_prompt_immutable"
+      },
+      "pass": true
+    },
+    "update_new_invoice_id": {
+      "expected": {
+        "session": "toolaah_app toolaah_app",
+        "sqlstate": "P0001",
+        "message": "toolaah:bind_prompt_immutable"
+      },
+      "actual": {
+        "session": "toolaah_app toolaah_app",
+        "sqlstate": "P0001",
+        "message": "toolaah:bind_prompt_immutable"
+      },
+      "pass": true
+    },
+    "delete": {
+      "expected": {
+        "session": "toolaah_app toolaah_app",
+        "sqlstate": "42501",
+        "message": "permission denied for table invoice_bind_prompt"
+      },
+      "actual": {
+        "session": "toolaah_app toolaah_app",
+        "sqlstate": "42501",
+        "message": "permission denied for table invoice_bind_prompt"
+      },
+      "pass": true
+    },
+    "truncate": {
+      "expected": {
+        "session": "toolaah_app toolaah_app",
+        "sqlstate": "42501",
+        "message": "permission denied for table invoice_bind_prompt"
+      },
+      "actual": {
+        "session": "toolaah_app toolaah_app",
+        "sqlstate": "42501",
+        "message": "permission denied for table invoice_bind_prompt"
+      },
+      "pass": true
+    },
+    "insert_on_conflict": {
+      "expected": {
+        "session": "toolaah_app toolaah_app",
+        "sqlstate": "00000"
+      },
+      "actual": {
+        "session": "toolaah_app toolaah_app",
+        "sqlstate": "00000"
+      },
+      "pass": true
+    },
+    "insert_on_conflict_rows": {
+      "expected": 0,
+      "actual": 0,
+      "pass": true
+    },
+    "token_unchanged": {
+      "expected": [
+        "cr202-token"
+      ],
+      "actual": [
+        "cr202-token"
+      ],
+      "pass": true
+    },
+    "privilege_toolaah_app_SELECT": {
+      "expected": true,
+      "actual": true,
+      "pass": true
+    },
+    "privilege_toolaah_app_INSERT": {
+      "expected": true,
+      "actual": true,
+      "pass": true
+    },
+    "privilege_toolaah_app_UPDATE": {
+      "expected": true,
+      "actual": true,
+      "pass": true
+    },
+    "privilege_toolaah_app_DELETE": {
+      "expected": false,
+      "actual": false,
+      "pass": true
+    },
+    "privilege_toolaah_app_TRUNCATE": {
+      "expected": false,
+      "actual": false,
+      "pass": true
+    },
+    "privilege_toolaah_app_TRIGGER": {
+      "expected": false,
+      "actual": false,
+      "pass": true
+    },
+    "privilege_toolaah_app_REFERENCES": {
+      "expected": false,
+      "actual": false,
+      "pass": true
+    },
+    "privilege_toolaah_ro_SELECT": {
+      "expected": true,
+      "actual": true,
+      "pass": true
+    },
+    "privilege_toolaah_ro_INSERT": {
+      "expected": false,
+      "actual": false,
+      "pass": true
+    },
+    "privilege_toolaah_ro_UPDATE": {
+      "expected": false,
+      "actual": false,
+      "pass": true
+    },
+    "privilege_toolaah_ro_DELETE": {
+      "expected": false,
+      "actual": false,
+      "pass": true
+    },
+    "privilege_toolaah_ro_TRUNCATE": {
+      "expected": false,
+      "actual": false,
+      "pass": true
+    },
+    "privilege_toolaah_ro_TRIGGER": {
+      "expected": false,
+      "actual": false,
+      "pass": true
+    },
+    "privilege_toolaah_ro_REFERENCES": {
+      "expected": false,
+      "actual": false,
+      "pass": true
+    }
+  }
+}
+
+run.sh exit=0
+# container cr202-pg16 removed; docker ps -a --filter name=^cr202-pg16$: none
