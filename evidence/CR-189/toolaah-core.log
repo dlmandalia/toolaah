@@ -1,0 +1,17 @@
+toolaah-core-1  | 2026-12-20T23:43:56.029467013Z toolaah-core-bin: DoService unset: no valid default_issuer setting
+toolaah-core-1  | 2026-12-20T23:43:56.029504384Z toolaah-core-bin: Asks unset: no valid default_issuer setting
+toolaah-core-1  | 2026-12-20T23:43:56.029507226Z toolaah-core-bin: WARN port Ledger not wired in the test stack; placeholder answers 503
+toolaah-core-1  | 2026-12-20T23:43:56.029532491Z toolaah-core-bin: WARN port DoService not wired in the test stack; placeholder answers 503
+toolaah-core-1  | 2026-12-20T23:43:56.029533859Z toolaah-core-bin: WARN port VaultDelivery not wired in the test stack; placeholder answers 503
+toolaah-core-1  | 2026-12-20T23:43:56.029535228Z toolaah-core-bin: WARN port Recon not wired in the test stack; placeholder answers 503
+toolaah-core-1  | 2026-12-20T23:43:56.029536702Z toolaah-core-bin: WARN port Asks not wired in the test stack; placeholder answers 503
+toolaah-core-1  | 2026-12-20T23:43:56.029538070Z toolaah-core-bin: WARN port Sheet not wired in the test stack; placeholder answers 503
+toolaah-core-1  | 2026-12-20T23:43:56.031252281Z toolaah-core-bin: scheduler: digest: no source yet
+toolaah-core-1  | 2026-12-20T23:43:56.031362603Z toolaah-core-bin: ingest: M28 serve_stdio() framing is not on this base; no warm child (A29)
+toolaah-core-1  | 2026-12-20T23:44:42.141901393Z toolaah-core-bin: WARN port Ledger not wired in the test stack; placeholder answers 503
+toolaah-core-1  | 2026-12-20T23:44:42.141930026Z toolaah-core-bin: WARN port VaultDelivery not wired in the test stack; placeholder answers 503
+toolaah-core-1  | 2026-12-20T23:44:42.141933301Z toolaah-core-bin: WARN port Recon not wired in the test stack; placeholder answers 503
+toolaah-core-1  | 2026-12-20T23:44:42.141935520Z toolaah-core-bin: WARN port Sheet not wired in the test stack; placeholder answers 503
+toolaah-core-1  | 2026-12-20T23:44:42.143737694Z toolaah-core-bin: scheduler: digest: no source yet
+toolaah-core-1  | 2026-12-20T23:44:42.143751007Z toolaah-core-bin: ingest: M28 serve_stdio() framing is not on this base; no warm child (A29)
+toolaah-core-1  | 2026-12-20T23:52:33.875404617Z toolaah-core-bin: reallot: trade 4: VALIDATION (1001): re-allot infeasible: no plan satisfies the pins and quantities (final for this trigger)

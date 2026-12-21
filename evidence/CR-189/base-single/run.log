@@ -1,0 +1,306 @@
+$ flock /home/dipen/.toolaah-factory/live-u322.lock bash evidence/CR-189/run.sh /home/dipen/.toolaah-factory/tmp/429-cr-189-d-669/base
+run: live U3.22 notes, filter 'notes::sc15::at_fr_124_b' (CR-189)
+date: 2026-12-20T22:37:03Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+checkout: a923e0a6 (), base origin/main a923e0a6
+docker: 29.1.3
+
+## secrets (names only)
+$ bash tests/stack-secrets.sh
+created tests/.secrets/pg_app_password
+created tests/.secrets/pg_mon_password
+created tests/.secrets/pg_repl_password
+created tests/.secrets/pg_super_password
+
+## build the test images from this checkout
+$ bash deploy/images/test/build.sh
+== build toolaah-core:test
+== build toolaah-wa-bridge:test
+== build toolaah-ai-adapter:test
+== build toolaah-gowa-stub:test
+build exit: 0
+
+## temporary compose.test.yml edit (reverted by the trap)
+$ sed: name: toolaah-test -> toolaah-cr189; drop the toolaah-postgres ports: and 127.0.0.1:55432 lines
+diff --git a/compose.test.yml b/compose.test.yml
+index 2c895a9f..774b5a9d 100644
+--- a/compose.test.yml
++++ b/compose.test.yml
+@@ -20,7 +20,7 @@
+ #   TOOLAAH_TEST_DB_STANDBY_NAME=vps
+ # Password is read from tests/.secrets/pg_app_password (not in the URL / this file).
+ 
+-name: toolaah-test
++name: toolaah-cr189
+ 
+ secrets:
+   pg_app_password:
+@@ -162,8 +162,6 @@ services:
+     image: postgres:16
+     profiles: ["db", "full"]
+     hostname: toolaah-postgres
+-    ports:
+-      - "127.0.0.1:55432:5432"
+     volumes:
+       - pgdata_t:/var/lib/postgresql/data
+     secrets:
+
+## up --wait
+$ docker compose -p toolaah-cr189 -f compose.test.yml --profile full up -d --wait
+ Network toolaah-cr189_default  Creating
+ Network toolaah-cr189_default  Created
+ Volume toolaah-cr189_pgdata_t  Creating
+ Volume toolaah-cr189_pgdata_t  Created
+ Volume toolaah-cr189_waqueue_t  Creating
+ Volume toolaah-cr189_waqueue_t  Created
+ Volume toolaah-cr189_bridge_token_t  Creating
+ Volume toolaah-cr189_bridge_token_t  Created
+ Volume toolaah-cr189_pgdata_t_standby  Creating
+ Volume toolaah-cr189_pgdata_t_standby  Created
+ Container toolaah-cr189-toolaah-postgres-1  Creating
+ Container toolaah-cr189-toolaah-ai-adapter-1  Creating
+ Container toolaah-cr189-toolaah-bridge-token-1  Creating
+ Container toolaah-cr189-toolaah-gowa-stub-1  Creating
+time="2026-12-20T22:38:02Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+time="2026-12-20T22:38:02Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+time="2026-12-20T22:38:02Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+time="2026-12-20T22:38:02Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+ Container toolaah-cr189-toolaah-gowa-stub-1  Created
+ Container toolaah-cr189-toolaah-bridge-token-1  Created
+ Container toolaah-cr189-toolaah-ai-adapter-1  Created
+ Container toolaah-cr189-toolaah-postgres-1  Created
+ Container toolaah-cr189-toolaah-db-seed-1  Creating
+ Container toolaah-cr189-toolaah-postgres-standby-1  Creating
+time="2026-12-20T22:38:16Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+time="2026-12-20T22:38:16Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+ Container toolaah-cr189-toolaah-postgres-standby-1  Created
+ Container toolaah-cr189-toolaah-db-seed-1  Created
+ Container toolaah-cr189-toolaah-core-1  Creating
+time="2026-12-20T22:38:15Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+time="2026-12-20T22:38:15Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+ Container toolaah-cr189-toolaah-core-1  Created
+ Container toolaah-cr189-toolaah-wa-bridge-1  Creating
+ Container toolaah-cr189-toolaah-wa-bridge-1  Created
+ Container toolaah-cr189-toolaah-gowa-stub-1  Starting
+ Container toolaah-cr189-toolaah-ai-adapter-1  Starting
+ Container toolaah-cr189-toolaah-bridge-token-1  Starting
+ Container toolaah-cr189-toolaah-postgres-1  Starting
+ Container toolaah-cr189-toolaah-bridge-token-1  Started
+ Container toolaah-cr189-toolaah-gowa-stub-1  Started
+ Container toolaah-cr189-toolaah-ai-adapter-1  Started
+ Container toolaah-cr189-toolaah-postgres-1  Started
+ Container toolaah-cr189-toolaah-postgres-1  Waiting
+ Container toolaah-cr189-toolaah-postgres-1  Waiting
+ Container toolaah-cr189-toolaah-postgres-1  Healthy
+ Container toolaah-cr189-toolaah-postgres-1  Healthy
+ Container toolaah-cr189-toolaah-postgres-standby-1  Starting
+ Container toolaah-cr189-toolaah-db-seed-1  Starting
+ Container toolaah-cr189-toolaah-db-seed-1  Started
+ Container toolaah-cr189-toolaah-postgres-standby-1  Started
+ Container toolaah-cr189-toolaah-bridge-token-1  Waiting
+ Container toolaah-cr189-toolaah-postgres-1  Waiting
+ Container toolaah-cr189-toolaah-postgres-standby-1  Waiting
+ Container toolaah-cr189-toolaah-db-seed-1  Waiting
+ Container toolaah-cr189-toolaah-bridge-token-1  Exited
+ Container toolaah-cr189-toolaah-postgres-1  Healthy
+ Container toolaah-cr189-toolaah-db-seed-1  Exited
+ Container toolaah-cr189-toolaah-postgres-standby-1  Healthy
+ Container toolaah-cr189-toolaah-core-1  Starting
+ Container toolaah-cr189-toolaah-core-1  Started
+ Container toolaah-cr189-toolaah-core-1  Waiting
+ Container toolaah-cr189-toolaah-bridge-token-1  Waiting
+ Container toolaah-cr189-toolaah-bridge-token-1  Exited
+ Container toolaah-cr189-toolaah-core-1  Healthy
+ Container toolaah-cr189-toolaah-wa-bridge-1  Starting
+ Container toolaah-cr189-toolaah-wa-bridge-1  Started
+ Container toolaah-cr189-toolaah-postgres-standby-1  Waiting
+ Container toolaah-cr189-toolaah-wa-bridge-1  Waiting
+ Container toolaah-cr189-toolaah-db-seed-1  Waiting
+ Container toolaah-cr189-toolaah-gowa-stub-1  Waiting
+ Container toolaah-cr189-toolaah-ai-adapter-1  Waiting
+ Container toolaah-cr189-toolaah-bridge-token-1  Waiting
+ Container toolaah-cr189-toolaah-postgres-1  Waiting
+ Container toolaah-cr189-toolaah-core-1  Waiting
+ Container toolaah-cr189-toolaah-gowa-stub-1  Healthy
+ Container toolaah-cr189-toolaah-db-seed-1  Exited
+ Container toolaah-cr189-toolaah-postgres-1  Healthy
+ Container toolaah-cr189-toolaah-bridge-token-1  Exited
+ Container toolaah-cr189-toolaah-core-1  Healthy
+ Container toolaah-cr189-toolaah-postgres-standby-1  Healthy
+ Container toolaah-cr189-toolaah-ai-adapter-1  Healthy
+ Container toolaah-cr189-toolaah-wa-bridge-1  Healthy
+up --wait exit: 0
+SERVICE                    STATUS
+toolaah-ai-adapter         Up 29 seconds (healthy)
+toolaah-bridge-token       Exited (0) 29 seconds ago
+toolaah-core               Up 12 seconds (healthy)
+toolaah-db-seed            Exited (0) 12 seconds ago
+toolaah-gowa-stub          Up 29 seconds (healthy)
+toolaah-postgres           Up 29 seconds (healthy)
+toolaah-postgres-standby   Up 22 seconds (healthy)
+toolaah-wa-bridge          Up 6 seconds (healthy)
+
+## poller: trade, allocation, bar and reallot outbox rows, printed when they change
+$ psql -c select id, side, counterparty_id as party, to_char(promised_date, 'YYYY-MM-DD') as promised, qty, version from trade order by id -c select id, bar_id, trade_id, state, pinned, version, to_char(delivery_date, 'YYYY-MM-DD') as delivery, to_char(created_at, 'HH24:MI:SS.MS') as created, to_char(updated_at, 'HH24:MI:SS.MS') as updated from allocation order by id -c select b.id, b.commodity_id, b.weight, b.receipt_id, r.trade_id as receipt_trade, b.version from bar b join receipt r on r.id = b.receipt_id order by b.id -c select id, state, attempts, payload::text, to_char(due_at, 'HH24:MI:SS') as due from outbox where kind = 'reallot' order by id
+
+## notes e2e, filter 'notes::sc15::at_fr_124_b'
+$ cargo test -p toolaah-e2e notes::sc15::at_fr_124_b -- --ignored --test-threads=1 --nocapture
+### poll 22:38:46.407
+ id | side | party | promised | qty | version 
+----+------+-------+----------+-----+---------
+(0 rows)
+
+ id | bar_id | trade_id | state | pinned | version | delivery | created | updated 
+----+--------+----------+-------+--------+---------+----------+---------+---------
+(0 rows)
+
+ id | commodity_id | weight | receipt_id | receipt_trade | version 
+----+--------------+--------+------------+---------------+---------
+(0 rows)
+
+ id | state | attempts | payload | due 
+----+-------+----------+---------+-----
+(0 rows)
+    Finished `test` profile [unoptimized] target(s) in 46.83s
+     Running unittests lib.rs (/home/dipen/.cargo-target/923-base/debug/build/toolaah-e2e/a30c0921479627ad/out/toolaah_e2e-a30c0921479627ad)
+
+running 1 test
+test notes::sc15::at_fr_124_b ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 431 filtered out; finished in 33.66s
+
+notes e2e exit: 0
+### poll 22:40:01.382
+ id | side | party |  promised  |  qty   | version 
+----+------+-------+------------+--------+---------
+  1 | buy  |     1 | 2026-11-27 | 300000 |       1
+  2 | sell |     2 | 2026-11-30 | 300000 |       2
+(2 rows)
+
+ id | bar_id | trade_id |   state   | pinned | version |  delivery  |   created    |   updated    
+----+--------+----------+-----------+--------+---------+------------+--------------+--------------
+  1 |      1 |        2 | COMMITTED | f      |       1 | 2026-11-30 | 22:40:01.077 | 22:40:01.077
+(1 row)
+
+ id | commodity_id | weight | receipt_id | receipt_trade | version 
+----+--------------+--------+------------+---------------+---------
+  1 |            1 | 300000 |          1 |             1 |       1
+(1 row)
+
+ id | state | attempts |            payload            |   due    
+----+-------+----------+-------------------------------+----------
+  1 | NEW   |        1 | {"version": 1, "trade_id": 1} | 22:40:02
+  2 | DONE  |        0 | {"version": 1, "trade_id": 2} | 22:40:01
+(2 rows)
+
+## rows after the run
+$ psql -c select id, side, counterparty_id as party, to_char(promised_date, 'YYYY-MM-DD') as promised, qty, version from trade order by id -c select id, bar_id, trade_id, state, pinned, version, to_char(delivery_date, 'YYYY-MM-DD') as delivery, to_char(created_at, 'HH24:MI:SS.MS') as created, to_char(updated_at, 'HH24:MI:SS.MS') as updated from allocation order by id -c select b.id, b.commodity_id, b.weight, b.receipt_id, r.trade_id as receipt_trade, b.version from bar b join receipt r on r.id = b.receipt_id order by b.id -c select id, state, attempts, payload::text, to_char(due_at, 'HH24:MI:SS') as due from outbox where kind = 'reallot' order by id
+ id | side | party |  promised  |  qty   | version 
+----+------+-------+------------+--------+---------
+  1 | buy  |     1 | 2026-11-27 | 300000 |       1
+  2 | sell |     2 | 2026-11-30 | 300000 |       2
+(2 rows)
+
+ id | bar_id | trade_id |   state   | pinned | version |  delivery  |   created    |   updated    
+----+--------+----------+-----------+--------+---------+------------+--------------+--------------
+  1 |      1 |        2 | COMMITTED | f      |       1 | 2026-11-30 | 22:40:01.077 | 22:40:01.077
+(1 row)
+
+ id | commodity_id | weight | receipt_id | receipt_trade | version 
+----+--------------+--------+------------+---------------+---------
+  1 |            1 | 300000 |          1 |             1 |       1
+(1 row)
+
+ id | state | attempts |            payload            |   due    
+----+-------+----------+-------------------------------+----------
+  1 | NEW   |        1 | {"version": 1, "trade_id": 1} | 22:40:02
+  2 | DONE  |        0 | {"version": 1, "trade_id": 2} | 22:40:01
+(2 rows)
+
+
+## reallot outbox totals
+$ psql -c "select state, attempts, count(*) from outbox where kind = 'reallot' group by 1, 2 order by 1, 2" -c "select count(*) as reallot_rows, count(*) filter (where attempts > 0) as retried_rows from outbox where kind = 'reallot'"
+ state | attempts | count 
+-------+----------+-------
+ DONE  |        0 |     1
+ NEW   |        1 |     1
+(2 rows)
+
+ reallot_rows | retried_rows 
+--------------+--------------
+            2 |            1
+(1 row)
+
+SERVICE                    STATUS
+toolaah-ai-adapter         Up 12 seconds (healthy)
+toolaah-bridge-token       Exited (0) About a minute ago
+toolaah-core               Up 23 seconds (healthy)
+toolaah-db-seed            Exited (0) About a minute ago
+toolaah-gowa-stub          Up About a minute (healthy)
+toolaah-postgres           Up About a minute (healthy)
+toolaah-postgres-standby   Up About a minute (healthy)
+toolaah-wa-bridge          Up 17 seconds (healthy)
+
+## container logs
+$ docker compose -p toolaah-cr189 -f compose.test.yml --profile full logs --no-color toolaah-core > /home/dipen/toolaah-wt/429-cr-189-d-669/evidence/CR-189/base-single/toolaah-core.log
+17 lines
+$ docker compose -p toolaah-cr189 -f compose.test.yml --profile full logs --no-color toolaah-wa-bridge > /home/dipen/toolaah-wt/429-cr-189-d-669/evidence/CR-189/base-single/toolaah-wa-bridge.log
+3 lines
+$ docker compose -p toolaah-cr189 -f compose.test.yml --profile full logs --no-color toolaah-gowa-stub > /home/dipen/toolaah-wt/429-cr-189-d-669/evidence/CR-189/base-single/toolaah-gowa-stub.log
+1 lines
+$ grep -F 'reallot' /home/dipen/toolaah-wt/429-cr-189-d-669/evidence/CR-189/base-single/toolaah-core.log
+toolaah-core-1  | toolaah-core-bin: reallot: trade 1: VALIDATION (1001): re-allot infeasible: no plan satisfies the pins and quantities
+$ grep -c 're-allot infeasible' /home/dipen/toolaah-wt/429-cr-189-d-669/evidence/CR-189/base-single/toolaah-core.log
+1
+
+result: PASS
+
+## down (trap)
+$ docker compose -p toolaah-cr189 -f compose.test.yml --profile full down -v
+ Container toolaah-cr189-toolaah-wa-bridge-1  Stopping
+ Container toolaah-cr189-toolaah-gowa-stub-1  Stopping
+ Container toolaah-cr189-toolaah-ai-adapter-1  Stopping
+ Container toolaah-cr189-toolaah-ai-adapter-1  Stopped
+ Container toolaah-cr189-toolaah-ai-adapter-1  Removing
+ Container toolaah-cr189-toolaah-ai-adapter-1  Removed
+ Container toolaah-cr189-toolaah-gowa-stub-1  Stopped
+ Container toolaah-cr189-toolaah-gowa-stub-1  Removing
+ Container toolaah-cr189-toolaah-gowa-stub-1  Removed
+ Container toolaah-cr189-toolaah-wa-bridge-1  Stopped
+ Container toolaah-cr189-toolaah-wa-bridge-1  Removing
+ Container toolaah-cr189-toolaah-wa-bridge-1  Removed
+ Container toolaah-cr189-toolaah-core-1  Stopping
+ Container toolaah-cr189-toolaah-core-1  Stopped
+ Container toolaah-cr189-toolaah-core-1  Removing
+ Container toolaah-cr189-toolaah-core-1  Removed
+ Container toolaah-cr189-toolaah-bridge-token-1  Stopping
+ Container toolaah-cr189-toolaah-postgres-standby-1  Stopping
+ Container toolaah-cr189-toolaah-db-seed-1  Stopping
+ Container toolaah-cr189-toolaah-db-seed-1  Stopped
+ Container toolaah-cr189-toolaah-db-seed-1  Removing
+ Container toolaah-cr189-toolaah-bridge-token-1  Stopped
+ Container toolaah-cr189-toolaah-bridge-token-1  Removing
+ Container toolaah-cr189-toolaah-bridge-token-1  Removed
+ Container toolaah-cr189-toolaah-db-seed-1  Removed
+ Container toolaah-cr189-toolaah-postgres-standby-1  Stopped
+ Container toolaah-cr189-toolaah-postgres-standby-1  Removing
+ Container toolaah-cr189-toolaah-postgres-standby-1  Removed
+ Container toolaah-cr189-toolaah-postgres-1  Stopping
+ Container toolaah-cr189-toolaah-postgres-1  Stopped
+ Container toolaah-cr189-toolaah-postgres-1  Removing
+ Container toolaah-cr189-toolaah-postgres-1  Removed
+ Volume toolaah-cr189_pgdata_t  Removing
+ Volume toolaah-cr189_waqueue_t  Removing
+ Volume toolaah-cr189_bridge_token_t  Removing
+ Network toolaah-cr189_default  Removing
+ Volume toolaah-cr189_waqueue_t  Removed
+ Volume toolaah-cr189_pgdata_t_standby  Removing
+ Volume toolaah-cr189_bridge_token_t  Removed
+ Volume toolaah-cr189_pgdata_t  Removed
+ Volume toolaah-cr189_pgdata_t_standby  Removed
+ Network toolaah-cr189_default  Removed
+down exit: 0
+$ git checkout -- compose.test.yml
+$ git status --porcelain -- compose.test.yml (expect empty)
+$ docker compose -p toolaah-cr189 ps -a (expect empty)
+NAME      IMAGE     COMMAND   SERVICE   CREATED   STATUS    PORTS
