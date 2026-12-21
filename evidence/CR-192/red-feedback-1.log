@@ -1,0 +1,25 @@
+# CR-192 feedback 1 red run: ask_sent is a stub that returns true (old final-wait rule: satisfied alone), on ad8aef9d + the new test, 2026-12-21T04:53:04Z
+$ cargo test -p toolaah-e2e replay::tests::harness_cr192_final -- --test-threads=1
+   Compiling toolaah-e2e v0.1.0 (/home/dipen/toolaah-wt/432-cr-192-d-672/tests/e2e)
+    Finished `test` profile [unoptimized] target(s) in 7.84s
+     Running unittests lib.rs (/home/dipen/.cargo-target/930/debug/build/toolaah-e2e/a30c0921479627ad/out/toolaah_e2e-a30c0921479627ad)
+
+running 1 test
+test replay::tests::harness_cr192_final_ask_waits_for_text_send ... FAILED
+
+failures:
+
+---- replay::tests::harness_cr192_final_ask_waits_for_text_send stdout ----
+
+thread 'replay::tests::harness_cr192_final_ask_waits_for_text_send' (2919014) panicked at /home/dipen/toolaah-wt/432-cr-192-d-672/tests/e2e/replay/tests.rs:1779:5:
+asks 1, reply_re null: the wait must not end at the 👍
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    replay::tests::harness_cr192_final_ask_waits_for_text_send
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 458 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p toolaah-e2e --lib`
+exit: 101

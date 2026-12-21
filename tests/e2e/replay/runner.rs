@@ -52,6 +52,10 @@
 //! taken as the next message's t7 (t7 < t0) or end its 👀 / result wait.
 //! Late sends are dropped, not waited for. `out.sends`, the DB counts and
 //! `check()` stay case-wide, filtered by `relevant` only.
+//! A settled message ends its wait on [`satisfied`] and [`ask_sent`]: a
+//! final message with `asks > 0` and no `reply_re` also needs an
+//! attributable text send, so GC-03a's wait does not end at the 👍 before
+//! its ask is sent.
 
 use std::collections::BTreeMap;
 use std::fmt;
@@ -685,7 +689,8 @@ impl Runner {
                 || (states.is_empty() && advanced >= self.cfg.no_claim_settle_ms)
                 || advanced >= self.cfg.max_fake_ms;
             if settled {
-                if satisfied(expect, &sends, timing.t[7].is_some()) || grace >= self.cfg.grace_polls
+                if (satisfied(expect, &sends, timing.t[7].is_some()) && ask_sent(expect, &sends))
+                    || grace >= self.cfg.grace_polls
                 {
                     break;
                 }
@@ -799,6 +804,15 @@ pub fn satisfied(expect: Option<&Expect>, sends: &[SendRecord], has_result: bool
         None => has_result,
     };
     eyes_ok && reply_ok
+}
+
+/// CR-192 feedback 1: the extra condition on a settled message's wait, on
+/// top of [`satisfied`]. A final message with `asks > 0` and no `reply_re`
+/// needs a text send among `sends` (the attributable ones), so its wait does
+/// not end at the 👍 before the ask is sent (GC-03a). Any other message: true.
+pub fn ask_sent(expect: Option<&Expect>, sends: &[SendRecord]) -> bool {
+    let needs_text = expect.is_some_and(|e| e.asks > 0 && e.reply_re.is_none());
+    !needs_text || sends.iter().any(|s| s.kind == "text")
 }
 
 /// CR-192 (D-672): may `s` count for the current message? A send that

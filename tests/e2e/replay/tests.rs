@@ -1745,3 +1745,79 @@ fn harness_cr192_runner_source_uses_rule() {
         assert!(module_doc.contains(cite), "runner.rs module doc must cite {cite}");
     }
 }
+
+/// Feedback 1 (GC-03a in failed-1): a final message with `asks > 0` and no
+/// `reply_re` is not done at its 👍; it is done once its attributable text
+/// send (the ask) has arrived. `replay_message` ends a settled wait on
+/// `satisfied(..) && ask_sent(..)`; other expects end where `satisfied` does.
+#[test]
+fn harness_cr192_final_ask_waits_for_text_send() {
+    let t0 = cr192_t0();
+    let prev = cr192_prev();
+    let done = |e: Option<&corpus::Expect>, sends: &[super::stub::SendRecord], has: bool| {
+        runner::satisfied(e, sends, has) && runner::ask_sent(e, sends)
+    };
+    let ask = corpus::Expect {
+        writes: 1,
+        asks: 1,
+        reply_re: None,
+        eyes: true,
+    };
+    let attr = |all: &[super::stub::SendRecord]| -> Vec<super::stub::SendRecord> {
+        all.iter()
+            .filter(|s| runner::attributable(s, "CUR", &prev, t0))
+            .cloned()
+            .collect()
+    };
+    let mut all = vec![
+        cr192_reaction(81, "CUR", EYES, 40),
+        cr192_reaction(82, "CUR", THUMBS_UP, 600),
+    ];
+    let has_t7 = runner::first_reply(&all, "CUR", &prev, t0).is_some();
+    assert!(has_t7, "the 👍 is a result send");
+    assert!(runner::satisfied(Some(&ask), &attr(&all), has_t7), "satisfied alone ends at the 👍");
+    assert!(
+        !done(Some(&ask), &attr(&all), has_t7),
+        "asks 1, reply_re null: the wait must not end at the 👍"
+    );
+    // A PREV text send is not attributable, so it does not end the wait.
+    all.push(cr192_text(83, Some("PREV"), 700, "PREV text"));
+    assert!(!done(Some(&ask), &attr(&all), has_t7));
+    // CUR's own ask (it quotes nothing) ends it.
+    all.push(cr192_text(84, None, 900, "premium?"));
+    assert!(done(Some(&ask), &attr(&all), has_t7));
+    // A text send that quotes CUR ends it too.
+    let quoted = vec![
+        cr192_reaction(85, "CUR", EYES, 40),
+        cr192_reaction(86, "CUR", THUMBS_UP, 600),
+        cr192_text(87, Some("CUR"), 900, "premium?"),
+    ];
+    assert!(done(Some(&ask), &attr(&quoted), true));
+    // Never looser than satisfied: no 👀, no end.
+    assert!(!done(Some(&ask), &attr(&quoted[1..]), true));
+
+    // asks 0, a reply_re, or a non-final message: ask_sent adds nothing.
+    let thumbs = attr(&quoted[..2]);
+    let no_ask = corpus::Expect { asks: 0, ..ask.clone() };
+    assert!(runner::ask_sent(Some(&no_ask), &thumbs));
+    assert!(done(Some(&no_ask), &thumbs, true));
+    let with_re = corpus::Expect {
+        reply_re: Some(regex::Regex::new("Premium").unwrap()),
+        ..ask.clone()
+    };
+    assert!(runner::ask_sent(Some(&with_re), &thumbs));
+    assert!(runner::ask_sent(None, &thumbs));
+    assert!(runner::ask_sent(None, &[]));
+
+    // replay_message applies it on top of satisfied, in the settled branch.
+    let src = include_str!("runner.rs");
+    let body = src
+        .split("fn replay_message(")
+        .nth(1)
+        .and_then(|s| s.split("\n    }\n").next())
+        .expect("replay_message in runner.rs");
+    assert!(
+        body.contains("satisfied(expect, &sends, timing.t[7].is_some()) && ask_sent(expect, &sends)"),
+        "replay_message must end a settled wait on satisfied && ask_sent"
+    );
+}
