@@ -30,7 +30,22 @@ const SQL_FILES: &[&str] = &[
     "0012_outbox.sql",
     "0209_trade_delivery_closed_short.sql",
     "0211_allocation_package_qty.sql",
+    "0214_delivery_net.sql",
+    "0216_trade_delivery_v_net.sql",
+    "0227_due_scan_perf.sql",
 ];
+
+/// 0014's role step for the two roles 0214 and 0227 grant to; a role that exists is left as it is.
+const ROLES: &str = "do $$ begin \
+     if not exists (select from pg_roles where rolname = 'toolaah_app') then \
+     create role toolaah_app login; end if; \
+     if not exists (select from pg_roles where rolname = 'toolaah_ro') then \
+     create role toolaah_ro login; end if; end $$";
+
+/// Serialises [`ROLES`] with the other test harnesses that apply 0014: roles are cluster-wide,
+/// so two first runs on a fresh cluster could both try to create the same role.
+const ROLE_LOCK: &str = "select pg_advisory_lock(hashtext('toolaah_rsc_apply'))";
+const ROLE_UNLOCK: &str = "select pg_advisory_unlock(hashtext('toolaah_rsc_apply'))";
 
 /// The run date and `Clock::today_ist` of every test.
 pub const TODAY: IstDate = IstDate {
@@ -69,6 +84,9 @@ pub async fn test_db(name: &str) -> Option<TestDb> {
     .execute(&mut c)
     .await
     .unwrap();
+    for sql in [ROLE_LOCK, ROLES, ROLE_UNLOCK] {
+        sqlx::raw_sql(sql).execute(&mut c).await.unwrap();
+    }
     c.close().await.unwrap();
     let opts = base.clone().options([("search_path", schema.as_str())]);
     let mut c = PgConnection::connect_with(&opts).await.unwrap();
