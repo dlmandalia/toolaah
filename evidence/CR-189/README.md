@@ -10,9 +10,11 @@ the run (`name:`, the two `127.0.0.1:55432` lines), and its trap runs `down -v` 
 |---|---|---|---|---|
 | `base-single/` | a923e0a6 (unfixed base, a clean clone) | `run.sh`, `CR189_FILTER=notes::sc15::at_fr_124_b` | the test alone, with the row poller | 1/1 pass |
 | `base-full/` | a923e0a6 | `run.sh`, `CR189_POLL=0` | full notes suite | 11/12, `at_fr_124_b` 422 "no plan fills the run" (reproduced) |
-| `.` (`run.log`, `toolaah-*.log`) | 93d9c4b1 (this branch) | `run.sh`, `CR189_POLL=0` | full notes suite | 11/12, `at_fr_124_b` now 409 `VERSION_STALE` |
-| `run-2/` | 93d9c4b1 | `run.sh`, `CR189_POLL=0` | full notes suite again | 11/12, the same 409 |
-| `u302c/` | 93d9c4b1 | `u302c.sh` (a copy of `evidence/CR-186/run.sh`) | U3.02c, n 200, 440-bar seed | PASS, save p95 9231 us, re-allot p95 14818 us |
+| `r1-fixed/` | 93d9c4b1 (round 1: R2 + R4 only) | `run.sh`, `CR189_POLL=0` | full notes suite | 11/12, `at_fr_124_b` now 409 `VERSION_STALE` |
+| `r1-fixed-2/` | 93d9c4b1 | `run.sh`, `CR189_POLL=0` | full notes suite again | 11/12, the same 409 |
+| `r1-u302c/` | 93d9c4b1 | `u302c.sh` (a copy of `evidence/CR-186/run.sh`) | U3.02c, n 200, 440-bar seed | PASS, save p95 9231 us, re-allot p95 14818 us |
+| `.` (`run.log`, `toolaah-*.log`) | 21a310d9 (round 2: plus the derived `reallot_state`, D-669-a) | `run.sh`, `CR189_POLL=0` | full notes suite | **12/12** |
+| `u302c/` | 21a310d9 | `u302c.sh` | U3.02c, n 200, 440-bar seed | PASS, save p95 7007 us, re-allot p95 14162 us |
 
 `run.sh` is `evidence/CR-169/run.sh` with the project, env names and output dir changed, and the
 FR-72 dump replaced by dumps of the `trade`, `allocation`, `bar` (with its receipt's trade) and
@@ -65,7 +67,7 @@ defect too: sale 7's retry took the next test's bar. Suspect 3 (the CR-161 futur
 explicit run) is not the cause: the run's candidate was sale 7, due on 30-11, and it failed only
 for lack of a free bar.
 
-## The fix and the fixed runs (`run.log`, `run-2/`)
+## Round 1: the fix and the fixed runs (`r1-fixed/`, `r1-fixed-2/`)
 
 - R4: `Reallot::reallot` skips a sale not due (`future_gate::is_due` on the snapshot's
   `sale_promised_date`): sale 5 now keeps 0 bars (row 9 `DONE`, no allocation, no core line).
@@ -76,7 +78,7 @@ for lack of a free bar.
   line for 20 rows. `run-2/` gives the same counts.
 
 `at_fr_124_b` still fails, now with 409 `VERSION_STALE` "trade version changed since the snapshot"
-(`pg/commit.rs`), the same in both fixed runs. Rows after the fixed run (`run.log`):
+(`pg/commit.rs`), the same in both fixed runs. Rows after the fixed run (`r1-fixed/run.log`):
 
 ```
  trade  7 | sell | promised 2026-11-30 | version 2 | created 23:52:36.004
@@ -84,7 +86,7 @@ for lack of a free bar.
  alloc  2 | bar 2 | trade 7 | COMMITTED | delivery 2026-11-30 | created 23:52:36.017
 ```
 
-(A summary of the rows in `run.log`; `run-2/run.log` has the same shape.) Bar 1 was left free by
+(A summary of the rows in `r1-fixed/run.log`; `r1-fixed-2/run.log` has the same shape.) Bar 1 was left free by
 `at_fr_124_a` (sale 5 skipped, buy 4's re-allot ran before its receipt), and buy 6's create
 re-allot took it. Sale 7's own post-COMMIT re-allot applied 13 ms after the sale was created, with `delivery_date`
 30-11: it ran after the test had set the fake clock to 30-11, so the sale was due, solved, took
@@ -93,11 +95,45 @@ version 2 at its write, hence 409. The test waits for the re-allot with `reallot
 `GET /v1/trades/{id}` always reports `reallot_state` `DONE` (defects.md D-669-a), so it moves the
 clock and posts the run while the re-allot is still running. The
 sale does end with a bar (bar 2) on its delivery day, but not through the explicit run. Fixing the
-race needs D-669-a, outside the owned paths: see defects.md D-669-c and build.md.
+race needed D-669-a, outside the round-1 owned paths (defects.md D-669-c).
+
+## Round 2: the derived `reallot_state` (`run.log`)
+
+Ruling (Lakshmana 21-12, option (a)): the owned paths were widened by
+`crates/toolaah-trade/src/pg/write.rs` and `crates/toolaah-core-bin/src/wire/trades.rs`.
+`GET /v1/trades/{id}` (`PgTradeReader`, through `toolaah_alloc::pg::reallot_state`, the function the
+re-allot snapshot uses) and `Writer::read` (the same SQL; `toolaah-trade` does not depend on
+`toolaah-alloc`) now report `PENDING` while a `reallot` row for the trade at or above its version is
+`NEW` or `CLAIMED`, else `DONE`. `cr189_reallot_state_pending_rule_in_both_readers` pins the three
+to one rule.
+
+Live U3.22 on 21a310d9 (`run.log`): `test result: ok. 12 passed; 0 failed`, with
+`notes::sc15::at_fr_124_b ... ok`. Rows after the run for `at_fr_124_b` (trades 6/7):
+
+```
+ trade  6 | buy  | promised 2026-11-27 | version 2 | created 01:37:16.468
+ trade  7 | sell | promised 2026-11-30 | version 1 | created 01:37:16.485
+ alloc  1 | bar 1 | trade 6 | COMMITTED | delivery 2026-11-27 | created 01:37:16.479
+ alloc  2 | bar 2 | trade 7 | COMMITTED | delivery 2026-11-30 | created 01:37:16.754
+```
+
+Sale 7's own re-allot (row 11) ran on 27-11 and skipped the not-due sale (version stays 1), and
+`reallot_done(sale)` waited for it. The delivery-day `POST /v1/allotments/run` then gave the sale
+the free bar 2 at 01:37:16.754, 269 ms after the sale was saved, with `delivery_date` 30-11. Buy 6
+still took bar 1 through its create re-allot (D-669-b, the residual business call).
+
+No retry storm: `## reallot outbox totals` in `run.log` shows 20 `reallot` rows, all `DONE` at
+attempts 0 (`retried_rows` 0), and `grep -c "re-allot infeasible" toolaah-core.log` = 1.
 
 ## U3.02c (`u302c/`)
 
-`u302c/run.log`: `test latency_ui::ui::live::u3_02c_real_clock ... ok`, `u302c Save: ... valid n
+Round 2 (21a310d9), after the trade read path changed, `u302c/run.log`:
+`test latency_ui::ui::live::u3_02c_real_clock ... ok`, `u302c Save: ... valid n 200 ... p95 7007
+us`, `u302c Reallot: ... valid n 200 ... p95 14162 us`, 440 bars seeded, 400 COMMITTED
+allocations, 800 `reallot` rows all `DONE`, latency outcomes `ok` 600 (re-allot) and 800
+(`ui_save`), `noop` 73, `result: PASS`. Both p95 are under 1.5 s.
+
+Round 1, `r1-u302c/run.log`: `test latency_ui::ui::live::u3_02c_real_clock ... ok`, `u302c Save: ... valid n
 200 ... p95 9231 us`, `u302c Reallot: ... valid n 200 ... p95 14818 us`, 440 bars seeded, 400
 COMMITTED allocations, 800 `reallot` rows all `DONE`, 0 duplicates, at most 2 rows per trade,
 latency outcomes `ok` 600, `noop` 48. Both p95 are under 1.5 s. Its trades are buys, which re-allot
