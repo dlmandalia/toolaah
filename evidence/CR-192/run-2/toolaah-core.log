@@ -1,0 +1,87 @@
+toolaah-core-1  | toolaah-core-bin: DoService unset: no valid default_issuer setting
+toolaah-core-1  | toolaah-core-bin: Asks unset: no valid default_issuer setting
+toolaah-core-1  | toolaah-core-bin: WARN port Ledger not wired in the test stack; placeholder answers 503
+toolaah-core-1  | toolaah-core-bin: WARN port DoService not wired in the test stack; placeholder answers 503
+toolaah-core-1  | toolaah-core-bin: WARN port VaultDelivery not wired in the test stack; placeholder answers 503
+toolaah-core-1  | toolaah-core-bin: WARN port Recon not wired in the test stack; placeholder answers 503
+toolaah-core-1  | toolaah-core-bin: WARN port Asks not wired in the test stack; placeholder answers 503
+toolaah-core-1  | toolaah-core-bin: WARN port Sheet not wired in the test stack; placeholder answers 503
+toolaah-core-1  | toolaah-core-bin: scheduler: digest: no source yet
+toolaah-core-1  | toolaah-core-bin: ingest: M28 serve_stdio() framing is not on this base; no warm child (A29)
+toolaah-core-1  | toolaah-core-bin: DoService unset: no valid default_issuer setting
+toolaah-core-1  | toolaah-core-bin: Asks unset: no valid default_issuer setting
+toolaah-core-1  | toolaah-core-bin: WARN port Ledger not wired in the test stack; placeholder answers 503
+toolaah-core-1  | toolaah-core-bin: WARN port DoService not wired in the test stack; placeholder answers 503
+toolaah-core-1  | toolaah-core-bin: WARN port VaultDelivery not wired in the test stack; placeholder answers 503
+toolaah-core-1  | toolaah-core-bin: WARN port Recon not wired in the test stack; placeholder answers 503
+toolaah-core-1  | toolaah-core-bin: WARN port Asks not wired in the test stack; placeholder answers 503
+toolaah-core-1  | toolaah-core-bin: WARN port Sheet not wired in the test stack; placeholder answers 503
+toolaah-core-1  | toolaah-core-bin: scheduler: digest: no source yet
+toolaah-core-1  | toolaah-core-bin: ingest: M28 serve_stdio() framing is not on this base; no warm child (A29)
+toolaah-core-1  | toolaah-core-bin: WARN port Ledger not wired in the test stack; placeholder answers 503
+toolaah-core-1  | toolaah-core-bin: WARN port VaultDelivery not wired in the test stack; placeholder answers 503
+toolaah-core-1  | toolaah-core-bin: WARN port Recon not wired in the test stack; placeholder answers 503
+toolaah-core-1  | toolaah-core-bin: WARN port Sheet not wired in the test stack; placeholder answers 503
+toolaah-core-1  | toolaah-core-bin: scheduler: digest: no source yet
+toolaah-core-1  | toolaah-core-bin: ingest: M28 serve_stdio() framing is not on this base; no warm child (A29)
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL6631DF2B7D0A82E71E2N2 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL6631DF2B7D0A82E71E2N6 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL6631DF2B7D0A82E71E2N7 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL6631DF2B7D0A82E71E2N8 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL6631DF2B7D0A82E71E2N10 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: reallot: trade 5: VALIDATION (1001): re-allot infeasible: no plan satisfies the pins and quantities (final for this trigger)
+toolaah-core-1  | toolaah-core-bin: reallot: trade 13: VALIDATION (1001): re-allot infeasible: no plan satisfies the pins and quantities (final for this trigger)
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL6631DF2B7D0A82E71E2N23 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL6631DF2B7D0A82E71E2N24 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL6631DF43DD47C2E71E2N2 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL6631DF43DD47C2E71E2N6 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL6631DF43DD47C2E71E2N7 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL6631DF43DD47C2E71E2N8 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL6631DF43DD47C2E71E2N10 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: reallot: trade 22: VALIDATION (1001): re-allot infeasible: no plan satisfies the pins and quantities (final for this trigger)
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL6631DF43DD47C2E71E2N23 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL6631DF43DD47C2E71E2N24 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL6631DF5DA0C7C2E71E2N2 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL6631DF5DA0C7C2E71E2N6 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL6631DF5DA0C7C2E71E2N7 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL6631DF5DA0C7C2E71E2N8 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL6631DF5DA0C7C2E71E2N10 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: reallot: trade 39: VALIDATION (1001): re-allot infeasible: no plan satisfies the pins and quantities (final for this trigger)
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL6631DF5DA0C7C2E71E2N23 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL6631DF5DA0C7C2E71E2N24 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL6631DF78CC52E2E71E2N2 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL6631DF78CC52E2E71E2N6 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL6631DF78CC52E2E71E2N7 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL6631DF78CC52E2E71E2N8 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL6631DF78CC52E2E71E2N10 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: reallot: trade 57: VALIDATION (1001): re-allot infeasible: no plan satisfies the pins and quantities (final for this trigger)
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL6631DF78CC52E2E71E2N23 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL6631DF78CC52E2E71E2N24 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL6631DF78CC52E2E71E2N30 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL6631DF78CC52E2E71E2N34 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL6631DF78CC52E2E71E2N35 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL6631DF78CC52E2E71E2N36 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL6631DF78CC52E2E71E2N38 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: reallot: trade 74: VALIDATION (1001): re-allot infeasible: no plan satisfies the pins and quantities (final for this trigger)
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL6631DF78CC52E2E71E2N51 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL6631DF78CC52E2E71E2N52 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL6631DFACCF61D2E71E2N2 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL6631DFACCF61D2E71E2N6 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL6631DFACCF61D2E71E2N7 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL6631DFACCF61D2E71E2N8 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL6631DFACCF61D2E71E2N10 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: reallot: trade 92: VALIDATION (1001): re-allot infeasible: no plan satisfies the pins and quantities (final for this trigger)
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL6631DFACCF61D2E71E2N23 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL6631DFACCF61D2E71E2N24 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL6631DFC7D77322E71E2N1 attempt_id=1: err AI_EXHAUSTED
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL6631DFC8CF3602E71E2N2 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL6631DFC8CF3602E71E2N6 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL6631DFC8CF3602E71E2N7 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL6631DFC8CF3602E71E2N8 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL6631DFC8CF3602E71E2N10 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: reallot: trade 109: VALIDATION (1001): re-allot infeasible: no plan satisfies the pins and quantities (final for this trigger)
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL6631DFC8CF3602E71E2N23 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL6631DFC8CF3602E71E2N24 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL6631DFE2875AE2E71E2N2 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL6631DFE2875AE2E71E2N3 attempt_id=1: ok provider=mock attempts=[mock:Ok]
+toolaah-core-1  | toolaah-core-bin: ai-adapter extract job=wa_intent claim_key=RPL6631DFE2875AE2E71E2N4 attempt_id=1: ok provider=mock attempts=[mock:Ok]

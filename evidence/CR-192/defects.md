@@ -1,8 +1,14 @@
 # CR-192 defects
 
-These rows come from the one valid run, `failed-1/run.log` (commit `f4a2b5f9`). The two other runs, `invalid-1/` and `invalid-2/`, are invalid because of QUORUM_LOST and bridge 504s (see README). Their failures are listed at the end for completeness, but they are not counted as defects.
+## Clean sequence (`run-1/` to `run-3/`, commit `2d8d9320`)
+None. All three runs are valid and clean: replay `cargo test` exit 0, 44 passed / 0 failed, QUORUM_LOST 0, 503/504 0 in the core and bridge logs. The re-allot section was ok in each run (trade 122: outbox 338 DONE version 1, 339 DONE version 2, after 1 advance), so no save-owned reallot row stayed NEW. For information only, `metric_latency` after each replay still holds 8 `reallot` `error` outcomes (114 `noop`, 6 `ok`).
+
+## First sequence (`failed-1/`, commit `f4a2b5f9`)
+These rows come from the one valid run of the first sequence, `failed-1/run.log`. The two other runs, `invalid-1/` and `invalid-2/`, are invalid because of QUORUM_LOST and bridge 504s (see README). Their failures are listed at the end for completeness, but they are not counted as defects.
 
 Nothing was fixed or hidden. No assertion, threshold, budget, `Config` default, golden case or fixture was changed. No file outside `tests/e2e/replay/` and `evidence/CR-192/` was changed.
+
+**Row 1 resolved (feedback 1):** the ruling allowed the stricter final-message wait. `replay_message` now ends a settled wait on `satisfied(..) && ask_sent(..)`, so a final message with `asks > 0` and `reply_re` null also needs an attributable text send (`harness_cr192_final_ask_waits_for_text_send`). `satisfied`'s body is unchanged. GC-03a then passed `replay_corpus_twice_same_result` in all three clean runs. **Row 2:** did not recur in the clean sequence (base now includes CR-189).
 
 | # | Test | Case | Exact text (failed-1) | Failed | Likely cause | Owner |
 |---|---|---|---|---|---|---|
@@ -10,6 +16,9 @@ Nothing was fixed or hidden. No assertion, threshold, budget, `Config` default, 
 | 2 | (script section, not a test) UI save / re-allot | trade 122 | `reallot rows of trade 122 after 30 advance(s): 2 row(s), 1 not DONE` / `reallot: FAIL (1 of the save's own reallot row(s) not DONE)`; outbox 338 DONE (version 1), 339 NEW (version 2); `result: FAIL` | 1 of 1 valid run. Also in both invalid runs: trade 58, 154 DONE / 155 NEW; trade 80, 223 NEW / 224 NEW | Product, outside the owned paths. The psql-inserted duplicate row is gone, so these are the save's own rows (Requirement 8). The version-2 row did not reach DONE in 30 one-second advances. `metric_latency` shows repeated `reallot` `error` outcomes, as in CR-187 (66 `error`, 32 `noop`, 91 `ok` reallot rows in failed-1). The script reports it and does not hide it | U3.02c / M12 owner (CR-187 defects row 3): the `reallot` `error` outcomes and the version-2 row left in NEW |
 
 ## Named flakes (Requirement 11)
+- **Clean sequence:** GC-04a `writes: expected 2, got 1`: 0 of 3 runs. GC-02e `reply expected but no t7`: 0 of 3 runs. `points out of order`: 0 of 3 runs (`grep -c` = 0 in each `run-N/run.log`). `replay_corpus_twice_same_result` and `replay_records_t0_to_t7_per_message` were `ok` in all three.
+
+First sequence:
 - **`replay_corpus_twice_same_result` (GC-04a "writes: expected 2, got 1")**: the GC-04a writes text appears in none of the 3 runs (0 of 1 valid, 0 of 2 invalid). In the valid run, the only difference that test found was GC-03a (row 1). GC-04a matched across both replays.
 - **`replay_records_t0_to_t7_per_message` (GC-02e "reply expected but no t7")**: the text appears in no run (0 of 3). `points out of order`, the D-672 symptom, also appears in no run (0 of 3, `grep -c "points out of order"` = 0 in each `run.log`). The test passed in `failed-1` and `invalid-2`. In `invalid-1` it failed with `replaying GC-01c: gowa-stub: timed out`, which is the degraded stack (QUORUM_LOST 7, bridge 504 x17), not a timing check.
 
