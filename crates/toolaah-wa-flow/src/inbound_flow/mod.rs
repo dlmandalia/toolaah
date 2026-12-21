@@ -75,7 +75,8 @@
 //! `{"reason":"premium","trade_id":<id>,"trade_ref":"<ref>"}`. Its `AskRef` gets one `wa_reply`
 //! `<q_no> Premium for <party>, <quantity>?` (e.g. `Q-010 Premium for Chintamani, 7 peti?`), enqueued
 //! in its own short txn. The claim is already DONE, so the step never closes, reports or finishes
-//! it; a lookup, `open` or enqueue `Err` is dropped (no note, no retry, the trade stays). The ask has
+//! it; a lookup, `open` or enqueue `Err` is logged to stderr (CR-196: step, message id, trade id,
+//! error) and dropped (no note, no retry, the trade stays). The ask has
 //! no side effect: a reply to the question takes the answer path unchanged, finds no `settle_prem`
 //! ask and is chat. Without `with_asks`, awaiting premium is the same as done.
 //!
@@ -881,23 +882,46 @@ async fn ask(ports: &Ports, asks: &AskPorts, task: &Task, question: &Question) {
 }
 
 /// The premium ask step (module doc, CR-188): after the apply commit, reuse the message's ask or
-/// open one and queue its question in its own txn; every `Err` is dropped and the claim is never
-/// touched.
+/// open one and queue its question in its own txn; every `Err` is logged (step, message id, trade
+/// id, error) and dropped, and the claim is never touched.
 async fn premium_ask(ports: &Ports, asks: &AskPorts, task: &Task, booking: &AwaitingPremium) {
-    let Ok(None) = asks.lookup.ask_for_claim(&task.msg_id).await else {
-        return;
-    };
+    match asks.lookup.ask_for_claim(&task.msg_id).await {
+        Ok(None) => {}
+        Ok(Some(_)) => return,
+        Err(e) => {
+            eprintln!(
+                "toolaah-wa-flow: premium ask: lookup failed: msg_id={} trade_id={}: {e}",
+                task.msg_id,
+                booking.trade_id.get()
+            );
+            return;
+        }
+    }
     let mut open = AskOpen::new(AskKind::Ambiguous, &task.chat_jid, premium_payload(booking));
     open.claim_key = Some(task.msg_id.clone());
-    let Ok(opened) = asks.asks.open(open).await else {
-        return;
+    let opened = match asks.asks.open(open).await {
+        Ok(opened) => opened,
+        Err(e) => {
+            eprintln!(
+                "toolaah-wa-flow: premium ask: open failed: msg_id={} trade_id={}: {e}",
+                task.msg_id,
+                booking.trade_id.get()
+            );
+            return;
+        }
     };
     let text = format!(
         "{} Premium for {}, {}?",
         opened.q_no, booking.party, booking.quantity
     );
     let reply = outbox_payload(&task.chat_jid, &task.msg_id, "text", &text);
-    let _ = enqueue(ports, OutboxKind::WaReply, reply).await;
+    if let Err(e) = enqueue(ports, OutboxKind::WaReply, reply).await {
+        eprintln!(
+            "toolaah-wa-flow: premium ask: enqueue failed: msg_id={} trade_id={}: {e}",
+            task.msg_id,
+            booking.trade_id.get()
+        );
+    }
 }
 
 /// The premium ask's `ask.payload`: `{"reason":"premium","trade_id":<id>,"trade_ref":"<ref>"}`.

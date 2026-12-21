@@ -240,6 +240,8 @@ struct Setup {
     note: &'static str,
     /// The claim every `claim` after the first answers, when set (CR-188 redelivery).
     later_claim: Option<Claim>,
+    /// What every outbox `enqueue` answers after it is recorded (CR-196).
+    enqueue: Result<(), ErrorCode>,
 }
 
 impl Setup {
@@ -251,6 +253,7 @@ impl Setup {
             finish: Ok(()),
             note: "Could not save that. Please check and resend.",
             later_claim: None,
+            enqueue: Ok(()),
         }
     }
 }
@@ -350,9 +353,12 @@ fn build_all(
 
     let mut outbox = MockOutbox::new();
     let r = Arc::clone(&rec);
+    let enqueue = setup.enqueue;
     outbox.expect_enqueue().returning(move |_, kind, payload| {
         lock(&r).enqueues.push((kind, payload));
-        Ok(OutboxId::new(1))
+        enqueue
+            .map(|()| OutboxId::new(1))
+            .map_err(|c| Error::new(c, "fake enqueue"))
     });
 
     let mut notify = MockNotify::new();
