@@ -82,6 +82,10 @@
 //!     `wire::vaults::PATHS`): `wire::vaults::router` over the core state inside a fifth
 //!     `edge::wrap`, the vaults from `AppState.pg`; without a `PgDb` it answers 503 `3004`.
 //!     And `POST /v1/ops/outbox/requeue` (CR-168, `wire::admin::PATHS`) in a sixth `edge::wrap`.
+//!     And the contacts and send-switch routes (CR-201, `wire::contacts::PATHS`:
+//!     `GET`/`POST`/`PATCH`/`DELETE /v1/parties/{id}/contacts`, `PATCH /v1/parties/{id}/send-switch`):
+//!     `wire::contacts::routes` over the contacts slot inside a seventh `edge::wrap`, always with
+//!     `NoBridge` (so `X-Source: wa` and any bearer are 401 / 1005); an unset slot answers 503 `3004`.
 //!     And `PUT /v1/wa/media/{sha256}` (CR-177, `wire::wa_media::PATHS`), the bridge's WA file
 //!     upload, mounted **without** `edge::wrap`: its fixed 512 KB body cap (`edge::BODY_LIMIT`)
 //!     would refuse files up to 10 MB, so `wire::wa_media::router` does its own bearer check (the
@@ -745,8 +749,9 @@ async fn start_with(
 }
 
 /// Step 10's router, the one [`start`] serves: the api router over [`api_state`], the
-/// pending-delivery report, the invoice paths, the notes paths and `GET /v1/vaults` (CR-164; 503
-/// `3004` without a `PgDb`), each mount in its own
+/// pending-delivery report, the invoice paths, the notes paths, `GET /v1/vaults` (CR-164; 503
+/// `3004` without a `PgDb`), the requeue path and the contacts / send-switch paths (CR-201;
+/// `NoBridge` always, 503 `3004` with the slot unset), each mount in its own
 /// `edge::wrap`, then the source-auth injection when the api has a `bridge_auth`, which comes from
 /// `/run/secrets/core_bridge_token` (`bridge::BRIDGE_TOKEN_PATH`; unset, so 401, when that file is
 /// missing or empty). Exit 4 when the api state cannot be built.
@@ -816,6 +821,14 @@ fn router_with(
     );
     for path in crate::wire::admin::PATHS {
         router = router.route_service(path, requeue.clone().into_service::<axum::body::Body>());
+    }
+    // CR-201: always the deny-all bridge auth, even with a loaded token file.
+    let contacts = toolaah_api::edge::wrap(
+        crate::wire::contacts::routes(state.contacts.clone(), Arc::new(NoBridge)),
+        state.clock.clone(),
+    );
+    for path in crate::wire::contacts::PATHS {
+        router = router.route_service(path, contacts.clone().into_service::<axum::body::Body>());
     }
     // CR-177: no `edge::wrap` here; its 512 KB body cap would refuse files up to 10 MB.
     let media_auth = bridge
@@ -1454,8 +1467,8 @@ impl SourceAuth for BridgeSource {
     }
 }
 
-/// The notes, requeue and media mounts' `BridgeAuth` while the api has none: every bearer is wrong
-/// (D-602c).
+/// The notes, requeue and media mounts' `BridgeAuth` while the api has none, and the contacts
+/// mount's always (CR-201): every bearer is wrong (D-602c).
 struct NoBridge;
 
 impl BridgeAuth for NoBridge {
