@@ -1,0 +1,79 @@
+{
+  "pg_version": "PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
+  "checkout": "12d8beba (factory/438-cr-198-d-678)",
+  "races": {
+    "first_current_do": {
+      "rounds": 100,
+      "overlapped": 100,
+      "violations": 0
+    },
+    "confirm": {
+      "rounds": 100,
+      "overlapped": 0,
+      "violations": 100
+    },
+    "first_current_booking": {
+      "rounds": 100,
+      "overlapped": 100,
+      "violations": 0
+    }
+  },
+  "r14": {
+    "r14_insert_same_jid_other_class": true,
+    "r14_move_other_class_row_onto_jid": true,
+    "r14_one_class_after_both_attacks": true
+  },
+  "lock_order": {
+    "lock_order_confirm_supersede": false,
+    "lock_order_first_current": true
+  },
+  "race_tests": {
+    "first_current_x100_party_do": true,
+    "confirm_x100": false,
+    "first_current_x100_party_booking": true
+  },
+  "leftover_databases": 0,
+  "bench": {
+    "pg_version": "16.16 (Debian 16.16-1.pgdg13+1)",
+    "ingest": {
+      "n": 200,
+      "errors": 0,
+      "p50_ms": 4.862,
+      "p95_ms": 7.066,
+      "p99_ms": 13.528,
+      "max_ms": 14.625,
+      "budget_p99_ms": 60,
+      "cap_p99_ms": null
+    },
+    "first_current": {
+      "n": 200,
+      "errors": 0,
+      "p50_ms": 6.327,
+      "p95_ms": 9.072,
+      "p99_ms": 9.714,
+      "max_ms": 9.862,
+      "budget_p99_ms": 70,
+      "cap_p99_ms": 150
+    },
+    "confirm": {
+      "n": 200,
+      "errors": 200,
+      "p50_ms": null,
+      "p95_ms": null,
+      "p99_ms": null,
+      "max_ms": null,
+      "budget_p99_ms": 85,
+      "cap_p99_ms": 150
+    },
+    "confirm_dn_adjust": {
+      "n": 200,
+      "errors": 200,
+      "p50_ms": null,
+      "p95_ms": null,
+      "p99_ms": null,
+      "max_ms": null,
+      "budget_p99_ms": 85,
+      "cap_p99_ms": 150
+    }
+  }
+}

@@ -1,0 +1,263 @@
+# CR-198 evidence, Linux (WSL2 Ubuntu), 2026-12-21T16:20:03Z
+# server: throwaway docker postgres:16 container cr198-pg16 on 127.0.0.1:9400 (trust auth)
+# command: TOOLAAH_TEST_PG_URL=postgres://postgres@127.0.0.1:9400/postgres PSQL='docker exec -i cr198-pg16 psql -U postgres' bash evidence/CR-198/run.sh $PWD
+
+checkout: 12d8beba (factory/438-cr-198-d-678), /home/dipen/toolaah-wt/438-cr-198-d-678
+rustc: rustc 1.100.0 (0ef1bc386 2026-11-09)
+server: PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+
+# Build first, so the runs below are test time only.
+
+# AC2 + AC7: R14, the x100 races and the lock order; pg_locks snapshots to evidence/CR-198/pg_locks.txt
+
+$ env CR198_PG_LOCKS_OUT=/home/dipen/toolaah-wt/438-cr-198-d-678/evidence/CR-198/pg_locks.txt cargo test -p toolaah-docs --features postgres --test invoice_g7_races -- invoice_g7_races --include-ignored --nocapture
+    Finished `test` profile [unoptimized] target(s) in 0.29s
+     Running tests/invoice_g7_races/main.rs (/home/dipen/.cargo-target/939/debug/build/toolaah-docs/b3fd7dc19618652f/out/invoice_g7_races-b3fd7dc19618652f)
+
+running 8 tests
+invoice_g7_races confirm round 0 violation: outcomes Err("BIND_PROMPT_SHARE: 42501 error returned from database: permission denied for table invoice_bind_prompt at line 2812") / Err("BIND_PROMPT_SHARE: 42501 error returned from database: permission denied for table invoice_bind_prompt at line 2812")
+invoice_g7_races confirm round 0 violation: chain CURRENT=1 new CURRENT=0 old SUPERSEDED=0 adjust rows=0
+
+thread 'invoice_g7_races::lock_order_confirm_supersede' (537775) panicked at crates/toolaah-docs/tests/invoice_g7_races/invoice_g7_races.rs:483:9:
+Err("BIND_PROMPT_SHARE: 42501 error returned from database: permission denied for table invoice_bind_prompt at line 2812")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+invoice_g7_races confirm round 1 violation: outcomes Err("BIND_PROMPT_SHARE: 42501 error returned from database: permission denied for table invoice_bind_prompt at line 2812") / Err("BIND_PROMPT_SHARE: 42501 error returned from database: permission denied for table invoice_bind_prompt at line 2812")
+invoice_g7_races confirm round 1 violation: chain CURRENT=1 new CURRENT=0 old SUPERSEDED=0 adjust rows=0
+invoice_g7_races confirm round 2 violation: outcomes Err("BIND_PROMPT_SHARE: 42501 error returned from database: permission denied for table invoice_bind_prompt at line 2812") / Err("BIND_PROMPT_SHARE: 42501 error returned from database: permission denied for table invoice_bind_prompt at line 2812")
+invoice_g7_races confirm: further violations are counted, not printed
+test invoice_g7_races::lock_order_confirm_supersede ... FAILED
+test invoice_g7_races::lock_order_first_current ... ok
+test invoice_g7_races::r14_insert_same_jid_other_class ... ok
+invoice_g7_races first_current_do rounds=100 overlapped=100 violations=0 winners=43/57
+invoice_g7_races confirm rounds=100 overlapped=0 violations=100 winners=0/0 replay=0 rollback=0
+
+thread 'tokio-rt-worker' (537776) panicked at crates/toolaah-docs/tests/invoice_g7_races/invoice_g7_races.rs:335:9:
+assertion `left == right` failed: confirm: violations
+  left: 100
+ right: 0
+test invoice_g7_races::first_current_x100_party_do ... ok
+invoice_g7_races first_current_booking rounds=100 overlapped=100 violations=0 winners=50/50
+test invoice_g7_races::confirm_x100 ... FAILED
+test invoice_g7_races::first_current_x100_party_booking ... ok
+test invoice_g7_races::r14_move_other_class_row_onto_jid ... ok
+test invoice_g7_races::r14_one_class_after_both_attacks ... ok
+
+failures:
+
+failures:
+    invoice_g7_races::confirm_x100
+    invoice_g7_races::lock_order_confirm_supersede
+
+test result: FAILED. 6 passed; 2 failed; 0 ignored; 0 measured; 1 filtered out; finished in 4.69s
+
+error: test failed, to rerun pass `-p toolaah-docs --test invoice_g7_races`
+exit=101
+
+# AC8: the benches (n = 200), bench.json to evidence/CR-198/
+
+$ bash ops/bench/invoice/run.sh evidence/CR-198
+    Finished `test` profile [unoptimized] target(s) in 0.18s
+     Running tests/invoice_g7_races/main.rs (/home/dipen/.cargo-target/939/debug/build/toolaah-docs/b3fd7dc19618652f/out/invoice_g7_races-b3fd7dc19618652f)
+
+running 1 test
+test invoice_g7_bench::bench_invoice_txns ... CR198_BENCH confirm iteration 0 error: BIND_PROMPT_SHARE: 42501 error returned from database: permission denied for table invoice_bind_prompt at line 2812
+CR198_BENCH confirm iteration 1 error: BIND_PROMPT_SHARE: 42501 error returned from database: permission denied for table invoice_bind_prompt at line 2812
+CR198_BENCH confirm iteration 2 error: BIND_PROMPT_SHARE: 42501 error returned from database: permission denied for table invoice_bind_prompt at line 2812
+CR198_BENCH confirm_dn_adjust iteration 0 error: BIND_PROMPT_SHARE: 42501 error returned from database: permission denied for table invoice_bind_prompt at line 2812
+CR198_BENCH confirm_dn_adjust iteration 1 error: BIND_PROMPT_SHARE: 42501 error returned from database: permission denied for table invoice_bind_prompt at line 2812
+CR198_BENCH confirm_dn_adjust iteration 2 error: BIND_PROMPT_SHARE: 42501 error returned from database: permission denied for table invoice_bind_prompt at line 2812
+CR198_BENCH_JSON {"pg_version":"16.16 (Debian 16.16-1.pgdg13+1)","ingest":{"n":200,"errors":0,"p50_ms":4.862,"p95_ms":7.066,"p99_ms":13.528,"max_ms":14.625,"budget_p99_ms":60,"cap_p99_ms":null},"first_current":{"n":200,"errors":0,"p50_ms":6.327,"p95_ms":9.072,"p99_ms":9.714,"max_ms":9.862,"budget_p99_ms":70,"cap_p99_ms":150},"confirm":{"n":200,"errors":200,"p50_ms":null,"p95_ms":null,"p99_ms":null,"max_ms":null,"budget_p99_ms":85,"cap_p99_ms":150},"confirm_dn_adjust":{"n":200,"errors":200,"p50_ms":null,"p95_ms":null,"p99_ms":null,"max_ms":null,"budget_p99_ms":85,"cap_p99_ms":150}}
+
+thread 'invoice_g7_bench::bench_invoice_txns' (538412) panicked at crates/toolaah-docs/tests/invoice_g7_races/bench.rs:200:13:
+assertion `left == right` failed: confirm: errors
+  left: 200
+ right: 0
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+
+failures:
+
+failures:
+    invoice_g7_bench::bench_invoice_txns
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 8 filtered out; finished in 11.86s
+
+error: test failed, to rerun pass `-p toolaah-docs --test invoice_g7_races`
+
+bench: wrote evidence/CR-198/bench.json
+server 16.16 (Debian 16.16-1.pgdg13+1)
+op                             n        errors        p50_ms        p95_ms        p99_ms        max_ms budget_p99_ms    cap_p99_ms  p99 vs budget
+ingest                       200             0         4.862         7.066        13.528        14.625            60          null  within
+first_current                200             0         6.327         9.072         9.714         9.862            70           150  within
+confirm                      200           200          null          null          null          null            85           150  no timing
+confirm_dn_adjust            200           200          null          null          null          null            85           150  no timing
+exit=101
+
+# AC8: CR198_BENCH_N=199 (must fail)
+
+$ env CR198_BENCH_N=199 bash ops/bench/invoice/run.sh /home/dipen/.toolaah-factory/tmp/939/tmp.FAeDD8MAcc
+    Finished `test` profile [unoptimized] target(s) in 0.19s
+     Running tests/invoice_g7_races/main.rs (/home/dipen/.cargo-target/939/debug/build/toolaah-docs/b3fd7dc19618652f/out/invoice_g7_races-b3fd7dc19618652f)
+
+running 1 test
+test invoice_g7_bench::bench_invoice_txns ... 
+thread 'invoice_g7_bench::bench_invoice_txns' (539020) panicked at crates/toolaah-docs/tests/invoice_g7_races/bench.rs:29:5:
+CR198_BENCH_N=199: n must be >= 200
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+
+failures:
+
+failures:
+    invoice_g7_bench::bench_invoice_txns
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p toolaah-docs --test invoice_g7_races`
+bench: no CR198_BENCH_JSON line, nothing written
+exit=101
+
+# AC3: TOOLAAH_TEST_PG_URL unset (every test must fail, naming the variable)
+
+$ env -u TOOLAAH_TEST_PG_URL cargo test -p toolaah-docs --features postgres --test invoice_g7_races -- invoice_g7_races --include-ignored --nocapture
+    Finished `test` profile [unoptimized] target(s) in 0.20s
+     Running tests/invoice_g7_races/main.rs (/home/dipen/.cargo-target/939/debug/build/toolaah-docs/b3fd7dc19618652f/out/invoice_g7_races-b3fd7dc19618652f)
+
+running 8 tests
+
+thread 'invoice_g7_races::lock_order_confirm_supersede' (539106) panicked at crates/toolaah-docs/tests/invoice_g7_races/harness.rs:25:9:
+TOOLAAH_TEST_PG_URL is unset or empty: set it to a postgres:// URL of a role that may CREATE DATABASE, on PostgreSQL 16 (see crates/toolaah-docs/tests/invoice_g7_races/README.md)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test invoice_g7_races::lock_order_confirm_supersede ... FAILED
+
+thread 'invoice_g7_races::first_current_x100_party_do' (539105) panicked at crates/toolaah-docs/tests/invoice_g7_races/harness.rs:25:9:
+TOOLAAH_TEST_PG_URL is unset or empty: set it to a postgres:// URL of a role that may CREATE DATABASE, on PostgreSQL 16 (see crates/toolaah-docs/tests/invoice_g7_races/README.md)
+
+thread 'invoice_g7_races::confirm_x100' (539103) panicked at crates/toolaah-docs/tests/invoice_g7_races/harness.rs:25:9:
+TOOLAAH_TEST_PG_URL is unset or empty: set it to a postgres:// URL of a role that may CREATE DATABASE, on PostgreSQL 16 (see crates/toolaah-docs/tests/invoice_g7_races/README.md)
+
+thread 'invoice_g7_races::first_current_x100_party_booking' (539104) panicked at crates/toolaah-docs/tests/invoice_g7_races/harness.rs:25:9:
+TOOLAAH_TEST_PG_URL is unset or empty: set it to a postgres:// URL of a role that may CREATE DATABASE, on PostgreSQL 16 (see crates/toolaah-docs/tests/invoice_g7_races/README.md)
+
+thread 'invoice_g7_races::lock_order_first_current' (539114) panicked at crates/toolaah-docs/tests/invoice_g7_races/harness.rs:25:9:
+TOOLAAH_TEST_PG_URL is unset or empty: set it to a postgres:// URL of a role that may CREATE DATABASE, on PostgreSQL 16 (see crates/toolaah-docs/tests/invoice_g7_races/README.md)
+test invoice_g7_races::first_current_x100_party_do ... FAILED
+test invoice_g7_races::lock_order_first_current ... FAILED
+test invoice_g7_races::confirm_x100 ... FAILED
+
+thread 'invoice_g7_races::r14_insert_same_jid_other_class' (539121) panicked at crates/toolaah-docs/tests/invoice_g7_races/harness.rs:25:9:
+TOOLAAH_TEST_PG_URL is unset or empty: set it to a postgres:// URL of a role that may CREATE DATABASE, on PostgreSQL 16 (see crates/toolaah-docs/tests/invoice_g7_races/README.md)
+test invoice_g7_races::first_current_x100_party_booking ... FAILED
+
+thread 'invoice_g7_races::r14_move_other_class_row_onto_jid' (539122) panicked at crates/toolaah-docs/tests/invoice_g7_races/harness.rs:25:9:
+TOOLAAH_TEST_PG_URL is unset or empty: set it to a postgres:// URL of a role that may CREATE DATABASE, on PostgreSQL 16 (see crates/toolaah-docs/tests/invoice_g7_races/README.md)
+test invoice_g7_races::r14_insert_same_jid_other_class ... FAILED
+
+thread 'invoice_g7_races::r14_one_class_after_both_attacks' (539123) panicked at crates/toolaah-docs/tests/invoice_g7_races/harness.rs:25:9:
+TOOLAAH_TEST_PG_URL is unset or empty: set it to a postgres:// URL of a role that may CREATE DATABASE, on PostgreSQL 16 (see crates/toolaah-docs/tests/invoice_g7_races/README.md)
+test invoice_g7_races::r14_move_other_class_row_onto_jid ... FAILED
+test invoice_g7_races::r14_one_class_after_both_attacks ... FAILED
+
+failures:
+
+failures:
+    invoice_g7_races::confirm_x100
+    invoice_g7_races::first_current_x100_party_booking
+    invoice_g7_races::first_current_x100_party_do
+    invoice_g7_races::lock_order_confirm_supersede
+    invoice_g7_races::lock_order_first_current
+    invoice_g7_races::r14_insert_same_jid_other_class
+    invoice_g7_races::r14_move_other_class_row_onto_jid
+    invoice_g7_races::r14_one_class_after_both_attacks
+
+test result: FAILED. 0 passed; 8 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `-p toolaah-docs --test invoice_g7_races`
+exit=101
+
+# AC4: no database left behind
+
+$ docker exec -i cr198-pg16 psql -U postgres -Atc select count(*) from pg_database where datname like 'toolaah_cr198_%'
+0
+exit=0
+
+# summary: evidence/CR-198/summary.json
+{
+  "pg_version": "PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
+  "checkout": "12d8beba (factory/438-cr-198-d-678)",
+  "races": {
+    "first_current_do": {
+      "rounds": 100,
+      "overlapped": 100,
+      "violations": 0
+    },
+    "confirm": {
+      "rounds": 100,
+      "overlapped": 0,
+      "violations": 100
+    },
+    "first_current_booking": {
+      "rounds": 100,
+      "overlapped": 100,
+      "violations": 0
+    }
+  },
+  "r14": {
+    "r14_insert_same_jid_other_class": true,
+    "r14_move_other_class_row_onto_jid": true,
+    "r14_one_class_after_both_attacks": true
+  },
+  "lock_order": {
+    "lock_order_confirm_supersede": false,
+    "lock_order_first_current": true
+  },
+  "race_tests": {
+    "first_current_x100_party_do": true,
+    "confirm_x100": false,
+    "first_current_x100_party_booking": true
+  },
+  "leftover_databases": 0,
+  "bench": {
+    "pg_version": "16.16 (Debian 16.16-1.pgdg13+1)",
+    "ingest": {
+      "n": 200,
+      "errors": 0,
+      "p50_ms": 4.862,
+      "p95_ms": 7.066,
+      "p99_ms": 13.528,
+      "max_ms": 14.625,
+      "budget_p99_ms": 60,
+      "cap_p99_ms": null
+    },
+    "first_current": {
+      "n": 200,
+      "errors": 0,
+      "p50_ms": 6.327,
+      "p95_ms": 9.072,
+      "p99_ms": 9.714,
+      "max_ms": 9.862,
+      "budget_p99_ms": 70,
+      "cap_p99_ms": 150
+    },
+    "confirm": {
+      "n": 200,
+      "errors": 200,
+      "p50_ms": null,
+      "p95_ms": null,
+      "p99_ms": null,
+      "max_ms": null,
+      "budget_p99_ms": 85,
+      "cap_p99_ms": 150
+    },
+    "confirm_dn_adjust": {
+      "n": 200,
+      "errors": 200,
+      "p50_ms": null,
+      "p95_ms": null,
+      "p99_ms": null,
+      "max_ms": null,
+      "budget_p99_ms": 85,
+      "cap_p99_ms": 150
+    }
+  }
+}

@@ -7,8 +7,16 @@
 //! `SendSwitchCore`; validation, the `(party_id, number)` duplicate and the version bump stay there.
 //! Saving a contact never touches the switch. Auth (core-v1.yaml `Access`): `X-Source` is required,
 //! `X-Source: wa` needs the bridge bearer and any wrong bearer is 401 / 1005, all before the core is
-//! called. The actor is the `X-Actor` header, never a body field. The router is not mounted in the
-//! app yet and has no port slot, so the U0.9 seed `wire` applies (evidence/U2.45/defects.md).
+//! called. The actor is the `X-Actor` header, never a body field.
+//!
+//! - **Slot (CR-201).** `wire` builds [`Cores`] (`ContactsCore` over `PgContactStore` and
+//!   `SendSwitchCore` over `PgSendSwitchStore`, both on the `PgDb` write pool) from the `Deps`
+//!   Postgres handle and sets the `AppState` contacts slot; no handle (or no `postgres` feature)
+//!   leaves it unset. No I/O at wire time.
+//! - **Mount (CR-201).** `app.rs` step 10 serves [`routes`] at every [`PATHS`] entry inside its own
+//!   `edge::wrap`; an unset slot answers `edge::unset_slot()` (503 `3004`) after the same bearer
+//!   check. The auth is always the deny-all bridge auth, so `X-Source: wa` and any `Authorization`
+//!   are 401 / 1005 until the secrets loader lands.
 
 use std::sync::Arc;
 
@@ -23,14 +31,76 @@ use serde_json::{Map, Value, json};
 use toolaah_api::edge::Problem;
 use toolaah_api::routes::wa::BridgeAuth;
 use toolaah_party::contacts::{Contact, ContactId, ContactStore, ContactsCore, NewContact};
+#[cfg(feature = "postgres")]
+use toolaah_party::pg::{PgContactStore, PgSendSwitchStore};
 use toolaah_party::send_switch::{SendSwitch, SendSwitchCore, SendSwitchStore};
 use toolaah_ports::{Error, ErrorCode, FieldErr, Source, WriteCtx};
 use toolaah_types::{PartyId, Version};
+
+use crate::state::{Deps, StateBuilder};
 
 /// Contacts path.
 pub const CONTACTS: &str = "/v1/parties/{id}/contacts";
 /// Send-switch path.
 pub const SEND_SWITCH: &str = "/v1/parties/{id}/send-switch";
+/// Every path [`router`] serves; `app.rs` step 10 mounts each one.
+pub const PATHS: [&str; 2] = [CONTACTS, SEND_SWITCH];
+
+/// The process's contacts and send-switch cores over the Postgres stores (CR-201).
+#[cfg(feature = "postgres")]
+pub struct Cores {
+    /// FR-74 / FR-75 contacts.
+    pub contacts: Arc<ContactsCore<PgContactStore>>,
+    /// FR-132 send switch.
+    pub switch: Arc<SendSwitchCore<PgSendSwitchStore>>,
+}
+/// Without the `postgres` feature there are no stores, so the slot is never set.
+#[cfg(not(feature = "postgres"))]
+pub type Cores = std::convert::Infallible;
+
+/// Sets the contacts slot from the `Deps` Postgres handle; unset without it. No I/O.
+pub fn wire(b: &mut StateBuilder, deps: &Deps) {
+    #[cfg(feature = "postgres")]
+    if let Some(pg) = &deps.pg {
+        b.set_contacts(Arc::new(Cores {
+            contacts: Arc::new(ContactsCore::new(PgContactStore::new(pg.writes().clone()))),
+            switch: Arc::new(SendSwitchCore::new(PgSendSwitchStore::new(
+                pg.writes().clone(),
+            ))),
+        }));
+    }
+    #[cfg(not(feature = "postgres"))]
+    let _ = (b, deps);
+}
+
+/// The contacts router for the slot, not edge-wrapped: [`router`] over the slot's cores, or every
+/// method [`router`] serves answering `edge::unset_slot()` after the bearer check while it is unset.
+pub fn routes(cores: Option<Arc<Cores>>, auth: Arc<dyn BridgeAuth>) -> Router {
+    match cores {
+        #[cfg(feature = "postgres")]
+        Some(cores) => router(cores.contacts.clone(), cores.switch.clone(), auth),
+        _ => {
+            let unset = move |headers: HeaderMap| {
+                let auth = auth.clone();
+                async move {
+                    match authorize(&headers, &*auth) {
+                        Ok(()) => toolaah_api::edge::unset_slot(),
+                        Err(p) => p.into_response(),
+                    }
+                }
+            };
+            Router::new()
+                .route(
+                    CONTACTS,
+                    get(unset.clone())
+                        .post(unset.clone())
+                        .patch(unset.clone())
+                        .delete(unset.clone()),
+                )
+                .route(SEND_SWITCH, patch(unset))
+        }
+    }
+}
 
 struct Ctx<C, W> {
     contacts: Arc<ContactsCore<C>>,
@@ -76,25 +146,25 @@ where
 
 async fn list<C: ContactStore, W: SendSwitchStore>(
     State(s): State<Ctx<C, W>>,
-    Path(id): Path<String>,
+    Path(params): Path<Vec<(String, String)>>,
     headers: HeaderMap,
 ) -> Result<Response, Problem> {
     authorize(&headers, &*s.auth)?;
     write_ctx(&headers, false)?;
-    let party = party_id(&id)?;
+    let party = party_id(id_param(&params))?;
     let rows: Vec<Value> = s.contacts.list(party).await?.iter().map(contact).collect();
     Ok(Json(Value::Array(rows)).into_response())
 }
 
 async fn add<C: ContactStore, W: SendSwitchStore>(
     State(s): State<Ctx<C, W>>,
-    Path(id): Path<String>,
+    Path(params): Path<Vec<(String, String)>>,
     headers: HeaderMap,
     body: Bytes,
 ) -> Result<Response, Problem> {
     authorize(&headers, &*s.auth)?;
     let ctx = write_ctx(&headers, true)?;
-    let party = party_id(&id)?;
+    let party = party_id(id_param(&params))?;
     let obj = object(&body)?;
     let mut fields = Vec::new();
     let number = text(&obj, "number", &mut fields);
@@ -117,7 +187,7 @@ async fn add<C: ContactStore, W: SendSwitchStore>(
 
 async fn edit<C: ContactStore, W: SendSwitchStore>(
     State(s): State<Ctx<C, W>>,
-    Path(id): Path<String>,
+    Path(params): Path<Vec<(String, String)>>,
     RawQuery(query): RawQuery,
     headers: HeaderMap,
     body: Bytes,
@@ -125,7 +195,7 @@ async fn edit<C: ContactStore, W: SendSwitchStore>(
     authorize(&headers, &*s.auth)?;
     if_match(&headers)?;
     let ctx = write_ctx(&headers, true)?;
-    let party = party_id(&id)?;
+    let party = party_id(id_param(&params))?;
     let contact_id = contact_id(query.as_deref())?;
     let obj = object(&body)?;
     let mut fields = Vec::new();
@@ -149,13 +219,13 @@ async fn edit<C: ContactStore, W: SendSwitchStore>(
 
 async fn remove<C: ContactStore, W: SendSwitchStore>(
     State(s): State<Ctx<C, W>>,
-    Path(id): Path<String>,
+    Path(params): Path<Vec<(String, String)>>,
     RawQuery(query): RawQuery,
     headers: HeaderMap,
 ) -> Result<Response, Problem> {
     authorize(&headers, &*s.auth)?;
     let ctx = write_ctx(&headers, false)?;
-    let party = party_id(&id)?;
+    let party = party_id(id_param(&params))?;
     let contact_id = contact_id(query.as_deref())?;
     s.contacts.remove(&ctx, party, contact_id).await?;
     Ok(StatusCode::NO_CONTENT.into_response())
@@ -164,14 +234,14 @@ async fn remove<C: ContactStore, W: SendSwitchStore>(
 /// 409 / 2001 when `If-Match` is not the current switch version; `SendSwitchCore::set` does the CAS.
 async fn set_switch<C: ContactStore, W: SendSwitchStore>(
     State(s): State<Ctx<C, W>>,
-    Path(id): Path<String>,
+    Path(params): Path<Vec<(String, String)>>,
     headers: HeaderMap,
     body: Bytes,
 ) -> Result<Response, Problem> {
     authorize(&headers, &*s.auth)?;
     let expected = if_match(&headers)?;
     let ctx = write_ctx(&headers, true)?;
-    let party = party_id(&id)?;
+    let party = party_id(id_param(&params))?;
     let Some(on) = object(&body)?.get("on").and_then(Value::as_bool) else {
         return Err(invalid(
             "invalid send switch",
@@ -203,6 +273,16 @@ fn contact(c: &Contact) -> Value {
         "nickname": c.nickname,
         "source_msg_id": c.source_msg_id,
     })
+}
+
+/// The route's `{id}`. Mounted by `app.rs` (`route_service` at the full path, CR-201), the outer
+/// route's `{id}` comes first and this router's own last, so the last one is taken.
+fn id_param(params: &[(String, String)]) -> &str {
+    params
+        .iter()
+        .rev()
+        .find(|(k, _)| k == "id")
+        .map_or("", |(_, v)| v.as_str())
 }
 
 fn party_id(raw: &str) -> Result<PartyId, Problem> {

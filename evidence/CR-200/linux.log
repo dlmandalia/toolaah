@@ -1,0 +1,120 @@
+date: 2026-12-21T16:43:58Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+rust: rustc 1.100.0 (0ef1bc386 2026-11-09)
+commit: 41f829d9 (factory/440-cr-200-d-680)
+postgres: postgres (PostgreSQL) 16.16 (Debian 16.16-1.pgdg13+1)
+container: cr200-pg16-740606 on 127.0.0.1:58200 (trust, no password, track_commit_timestamp=on)
+TOOLAAH_TEST_PG_URL=postgres://postgres@127.0.0.1:58200/postgres
+$ cargo test -p toolaah-outbox --locked --features pg-tests --test m21_handoff_bench -- --include-ignored --nocapture --test-threads=1
+    Finished `test` profile [unoptimized] target(s) in 0.26s
+     Running tests/m21_handoff_bench/main.rs (/home/dipen/.cargo-target/946/debug/build/toolaah-outbox/607bb278468f01c7/out/m21_handoff_bench-607bb278468f01c7)
+
+running 6 tests
+test bench::gate_close_20 ... CR194-NOTE {"name":"gate_close_20","late_claimed":23,"late_held":197,"rows_committed_after_close":197,"invariant_violations":0}
+CR194-RESULT {"name":"gate_close_20","n":200,"p50_ms":9.68,"p95_ms":14.85,"p99_ms":17.70,"max_ms":45.77,"failures":0,"cap_ms":100,"pass":true,"span":"close txn on its own toolaah_app connection: BEGIN, deps_prod CURRENT_VERSION (outbound_gate ... FOR UPDATE, waits for the 20 FOR SHARE holders to commit), INSERT ver+1 {\"state\":\"CLOSED\"}, COMMIT"}
+ok
+test bench::t5_t6 ... CR194-RESULT {"name":"t5_t6","n":200,"p50_ms":7.86,"p95_ms":10.61,"p99_ms":11.59,"max_ms":12.65,"failures":0,"cap_ms":50,"pass":true,"span":"enqueue COMMIT return -> Queue::notifier().notify_one() -> worker Queue::next_batch returns a batch holding the row (expire_leases txn, claim txn on the 2-connection PgOutboxStore pool)"}
+ok
+test bench::t6_release ... CR194-RESULT {"name":"t6_release","n":200,"p50_ms":6.76,"p95_ms":7.84,"p99_ms":9.01,"max_ms":9.79,"failures":0,"cap_ms":55,"pass":true,"span":"Handoff::handoff(id): Db::tx acquire from the 2-connection pool + SET LOCAL lock_timeout, read_row, msg_claim FOR SHARE, outbox FOR UPDATE SKIP LOCKED, allowlist_version, classify, SET dest_class, outbound_gate FOR SHARE + GATE_OPEN, SET CLAIMED, COMMIT"}
+ok
+test lock_order::lock_order_forward_contention ... CR194-RESULT {"name":"lock_order_forward","workers":8,"txns":240,"handed":64,"skipped":56,"writes_committed":120,"deadlocks":0,"lock_timeouts":0,"other_errors":0}
+ok
+test lock_order::lock_order_forward_pg_locks ... CR194-PG_LOCKS-BEGIN forward_after_share_claim
+pid	locktype	relation	mode	granted
+141	relation	msg_claim	RowShareLock	true
+141	relation	msg_claim_lease_ix	RowShareLock	true
+141	relation	msg_claim_pkey	RowShareLock	true
+141	relation	outbox	AccessShareLock	true
+141	relation	outbox_due_ix	AccessShareLock	true
+141	relation	outbox_held_at_ix	AccessShareLock	true
+141	relation	outbox_held_party_ix	AccessShareLock	true
+141	relation	outbox_pkey	AccessShareLock	true
+141	relation	uq_outbox_bp_attempt	AccessShareLock	true
+141	relation	uq_outbox_inv_sheet	AccessShareLock	true
+141	relation	uq_outbox_live_idem	AccessShareLock	true
+141	relation	uq_outbox_qe_live	AccessShareLock	true
+141	transactionid		ExclusiveLock	true
+141	virtualxid		ExclusiveLock	true
+CR194-PG_LOCKS-END
+CR194-PG_LOCKS-BEGIN forward_after_lock_new
+pid	locktype	relation	mode	granted
+141	relation	msg_claim	RowShareLock	true
+141	relation	msg_claim_lease_ix	RowShareLock	true
+141	relation	msg_claim_pkey	RowShareLock	true
+141	relation	outbox	AccessShareLock	true
+141	relation	outbox	RowShareLock	true
+141	relation	outbox_due_ix	AccessShareLock	true
+141	relation	outbox_due_ix	RowShareLock	true
+141	relation	outbox_held_at_ix	AccessShareLock	true
+141	relation	outbox_held_at_ix	RowShareLock	true
+141	relation	outbox_held_party_ix	AccessShareLock	true
+141	relation	outbox_held_party_ix	RowShareLock	true
+141	relation	outbox_pkey	AccessShareLock	true
+141	relation	outbox_pkey	RowShareLock	true
+141	relation	uq_outbox_bp_attempt	AccessShareLock	true
+141	relation	uq_outbox_bp_attempt	RowShareLock	true
+141	relation	uq_outbox_inv_sheet	AccessShareLock	true
+141	relation	uq_outbox_inv_sheet	RowShareLock	true
+141	relation	uq_outbox_live_idem	AccessShareLock	true
+141	relation	uq_outbox_live_idem	RowShareLock	true
+141	relation	uq_outbox_qe_live	AccessShareLock	true
+141	relation	uq_outbox_qe_live	RowShareLock	true
+141	transactionid		ExclusiveLock	true
+141	virtualxid		ExclusiveLock	true
+CR194-PG_LOCKS-END
+ok
+test lock_order::lock_order_inverted ... CR194-PG_LOCKS-BEGIN inverted_race
+pid	locktype	relation	mode	granted
+147	relation	msg_claim	RowExclusiveLock	true
+147	relation	msg_claim_lease_ix	RowExclusiveLock	true
+147	relation	msg_claim_pkey	RowExclusiveLock	true
+147	relation	outbox	RowExclusiveLock	true
+147	relation	outbox_due_ix	RowExclusiveLock	true
+147	relation	outbox_held_at_ix	RowExclusiveLock	true
+147	relation	outbox_held_party_ix	RowExclusiveLock	true
+147	relation	outbox_pkey	RowExclusiveLock	true
+147	relation	uq_outbox_bp_attempt	RowExclusiveLock	true
+147	relation	uq_outbox_inv_sheet	RowExclusiveLock	true
+147	relation	uq_outbox_live_idem	RowExclusiveLock	true
+147	relation	uq_outbox_qe_live	RowExclusiveLock	true
+147	transactionid		ExclusiveLock	true
+147	transactionid		ShareLock	false
+147	tuple	outbox	ExclusiveLock	true
+147	virtualxid		ExclusiveLock	true
+148	relation	msg_claim	RowShareLock	true
+148	relation	msg_claim_lease_ix	RowShareLock	true
+148	relation	msg_claim_pkey	RowShareLock	true
+148	relation	outbox	RowShareLock	true
+148	relation	outbox_due_ix	RowShareLock	true
+148	relation	outbox_held_at_ix	RowShareLock	true
+148	relation	outbox_held_party_ix	RowShareLock	true
+148	relation	outbox_pkey	RowShareLock	true
+148	relation	uq_outbox_bp_attempt	RowShareLock	true
+148	relation	uq_outbox_inv_sheet	RowShareLock	true
+148	relation	uq_outbox_live_idem	RowShareLock	true
+148	relation	uq_outbox_qe_live	RowShareLock	true
+148	transactionid		ExclusiveLock	true
+148	transactionid		ShareLock	false
+148	tuple	msg_claim	RowShareLock	true
+148	virtualxid		ExclusiveLock	true
+CR194-PG_LOCKS-END
+CR194-RESULT {"name":"lock_order_inverted","runs":20,"conflicts":20,"deadlocks":0,"lock_timeouts":39,"both_committed":0,"other_errors":0}
+ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 39.18s
+
+exit: 0
+probe: createdb cr200_probe
+NOTICE:  role "toolaah_mon" has already been granted membership in role "pg_monitor" by role "postgres"
+NOTICE:  column "dest_class" of relation "outbox" already exists, skipping
+NOTICE:  column "created_at" of relation "outbox" already exists, skipping
+probe: applied 46 migrations as postgres (last contracts/sql/0228_party_send_switch_for_share_grant.sql)
+probe: seeded party_id=1 with party_send_switch.send_on=true as postgres
+probe: select current_user -> toolaah_app
+probe: as toolaah_app: BEGIN; SELECT CASE WHEN send_on THEN 1 ELSE 0 END::bigint FROM party_send_switch WHERE party_id = 1 ORDER BY party_id FOR SHARE; COMMIT;
+probe: locked rows -> 1 (psql exit 0)
+probe: sqlstate -> none
+probe: has_table_privilege(toolaah_app, party_send_switch, SELECT|UPDATE|DELETE|TRUNCATE) -> t|t|f|f
+probe: pass -> true
+wrote /home/dipen/toolaah-wt/440-cr-200-d-680/evidence/CR-200/summary.json (6 results) and /home/dipen/toolaah-wt/440-cr-200-d-680/evidence/CR-200/pg_locks.txt (3 blocks)
+result: ok

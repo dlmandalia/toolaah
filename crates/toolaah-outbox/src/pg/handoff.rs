@@ -40,6 +40,12 @@ const SHARE_SWITCH: &str = "SELECT CASE WHEN send_on THEN 1 ELSE 0 END::bigint \
 const SHARE_GATE: &str = "SELECT ver::bigint FROM setting WHERE key = 'outbound_gate' \
      ORDER BY ver DESC LIMIT 1 FOR SHARE";
 
+/// The latest `outbound_gate` `ver`, unlocked. Run as its own statement after `SHARE_GATE`, it reads
+/// a new READ COMMITTED snapshot, so it sees a close (`ver + 1`) that committed while `SHARE_GATE`
+/// waited for the row lock (CR-200 D1; evidence/CR-194/defects.md D1).
+const LATEST_GATE: &str =
+    "SELECT ver::bigint FROM setting WHERE key = 'outbound_gate' ORDER BY ver DESC LIMIT 1";
+
 /// 1 when gate row `ver` $1 is `{"state":"OPEN",..}`, else 0 (fails closed).
 const GATE_OPEN: &str = "SELECT CASE WHEN value->>'state' = 'OPEN' THEN 1 ELSE 0 END::bigint \
      FROM setting WHERE key = 'outbound_gate' AND ver = $1";
@@ -94,6 +100,26 @@ fn hhmm(minutes: i64) -> Option<String> {
         out.push(char::from_digit(u32::try_from(d).ok()?, 10)?);
     }
     Some(out)
+}
+
+/// The gate state and version for locked `ver` and the unlocked `latest` re-read. A `latest` other
+/// than `ver` (a close, or a close and reopen, committed while `SHARE_GATE` waited) or none fails
+/// closed at `latest` when present, else at `ver`.
+fn gate_state(ver: i64, latest: Option<i64>, open: bool) -> Result<(GateState, i32), Error> {
+    let (state, ver) = match latest {
+        Some(latest) if latest == ver => (
+            if open {
+                GateState::Open
+            } else {
+                GateState::Closed
+            },
+            ver,
+        ),
+        Some(latest) => (GateState::Closed, latest),
+        None => (GateState::Closed, ver),
+    };
+    let ver = i32::try_from(ver).map_err(|_| internal("gate version out of range"))?;
+    Ok((state, ver))
 }
 
 /// The 0203 `dest_class` text.
@@ -178,7 +204,9 @@ impl HandoffStore for PgHandoffStore {
     }
 
     /// Locks the switch rows (deduped, ascending) FOR SHARE, then the current gate row FOR SHARE,
-    /// and reads the values under those locks. A lock timeout passes through from `tx`.
+    /// and reads the values under those locks. It then re-reads the latest gate `ver` unlocked
+    /// (`LATEST_GATE`); when that is not the locked `ver`, the gate reads `Closed` (`gate_state`).
+    /// A lock timeout passes through from `tx`.
     async fn read_gate(
         &self,
         tx: &mut Box<dyn Tx>,
@@ -199,14 +227,13 @@ impl HandoffStore for PgHandoffStore {
                 switches,
             });
         };
-        let open = tx.fetch_i64(GATE_OPEN, &[Param::I64(ver)]).await?;
+        let latest = tx.fetch_i64(LATEST_GATE, &[]).await?;
+        let open = latest == Some(ver)
+            && tx.fetch_i64(GATE_OPEN, &[Param::I64(ver)]).await? == Some(1);
+        let (state, gate_version) = gate_state(ver, latest, open)?;
         Ok(GateRead {
-            state: if open == Some(1) {
-                GateState::Open
-            } else {
-                GateState::Closed
-            },
-            gate_version: i32::try_from(ver).map_err(|_| internal("gate version out of range"))?,
+            state,
+            gate_version,
             switches,
         })
     }
@@ -271,7 +298,8 @@ impl HandoffStore for PgHandoffStore {
 
 #[cfg(test)]
 mod tests {
-    use super::{hhmm, jid_number};
+    use super::{gate_state, hhmm, internal, jid_number};
+    use crate::handoff::GateState;
 
     #[test]
     fn jid_user_part_digits_only() {
@@ -296,5 +324,33 @@ mod tests {
         assert_eq!(hhmm(23 * 60 + 59).as_deref(), Some("23:59"));
         assert_eq!(hhmm(24 * 60), None);
         assert_eq!(hhmm(-1), None);
+    }
+
+    #[test]
+    fn gate_state_reads_locked_ver_when_latest_matches() {
+        assert_eq!(gate_state(7, Some(7), true), Ok((GateState::Open, 7)));
+        assert_eq!(gate_state(7, Some(7), false), Ok((GateState::Closed, 7)));
+    }
+
+    #[test]
+    fn gate_state_fails_closed_on_a_newer_ver() {
+        // A close committed while SHARE_GATE waited: the locked ver is stale.
+        assert_eq!(gate_state(7, Some(8), true), Ok((GateState::Closed, 8)));
+        assert_eq!(gate_state(7, Some(8), false), Ok((GateState::Closed, 8)));
+        // Close then reopen while waiting: the reopened row is not locked, so still closed.
+        assert_eq!(gate_state(7, Some(9), true), Ok((GateState::Closed, 9)));
+    }
+
+    #[test]
+    fn gate_state_fails_closed_on_a_missing_latest() {
+        assert_eq!(gate_state(7, None, true), Ok((GateState::Closed, 7)));
+    }
+
+    #[test]
+    fn gate_state_rejects_out_of_range_versions() {
+        let range = Err(internal("gate version out of range"));
+        assert_eq!(gate_state(i64::from(i32::MAX) + 1, None, true), range);
+        assert_eq!(gate_state(-(1_i64 << 40), Some(-(1_i64 << 40)), true), range);
+        assert_eq!(gate_state(7, Some(i64::MAX), false), range);
     }
 }

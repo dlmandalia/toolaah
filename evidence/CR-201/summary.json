@@ -1,0 +1,54 @@
+{
+  "unit": "CR-201",
+  "project": "toolaah-cr201",
+  "commit": "988fccbc",
+  "date": "2026-12-21T16:40:40Z",
+  "os": "Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS",
+  "total": 12,
+  "passed": 2,
+  "failed": 10,
+  "failed_tests": [
+    {
+      "name": "pending_delivery::tests::prd_fixture_end_to_end",
+      "reason": "Error: core POST /v1/parties/1/contacts -> 500: {\"code\":\"INTERNAL\",\"code_num\":9001,\"detail\":\"database error\",\"fields\":[],\"status\":500,\"title\":\"INTERNAL\",\"trace_id\":\"1\",\"type\":\"urn:toolaah:err:INTERNAL\"}"
+    },
+    {
+      "name": "pending_delivery::tests::r10_wa_number_of_two_parties_is_2027",
+      "reason": "Error: core POST /v1/parties/3/contacts -> 500: {\"code\":\"INTERNAL\",\"code_num\":9001,\"detail\":\"database error\",\"fields\":[],\"status\":500,\"title\":\"INTERNAL\",\"trace_id\":\"2\",\"type\":\"urn:toolaah:err:INTERNAL\"}"
+    },
+    {
+      "name": "pending_delivery::tests::r11_wa_unknown_number_in_lks_group_gets_all_parties",
+      "reason": "Error: core POST /v1/parties/5/contacts -> 500: {\"code\":\"INTERNAL\",\"code_num\":9001,\"detail\":\"database error\",\"fields\":[],\"status\":500,\"title\":\"INTERNAL\",\"trace_id\":\"3\",\"type\":\"urn:toolaah:err:INTERNAL\"}"
+    },
+    {
+      "name": "pending_delivery::tests::r11_wa_unknown_number_outside_lks_group_is_2027",
+      "reason": "Error: core POST /v1/parties/7/contacts -> 500: {\"code\":\"INTERNAL\",\"code_num\":9001,\"detail\":\"database error\",\"fields\":[],\"status\":500,\"title\":\"INTERNAL\",\"trace_id\":\"4\",\"type\":\"urn:toolaah:err:INTERNAL\"}"
+    },
+    {
+      "name": "pending_delivery::tests::r11b_wa_own_number_in_lks_group_gets_own_party_only",
+      "reason": "Error: core POST /v1/parties/9/contacts -> 500: {\"code\":\"INTERNAL\",\"code_num\":9001,\"detail\":\"database error\",\"fields\":[],\"status\":500,\"title\":\"INTERNAL\",\"trace_id\":\"5\",\"type\":\"urn:toolaah:err:INTERNAL\"}"
+    },
+    {
+      "name": "pending_delivery::tests::r15_wa_each_accepted_token_gets_a_report",
+      "reason": "Error: core POST /v1/parties/11/contacts -> 500: {\"code\":\"INTERNAL\",\"code_num\":9001,\"detail\":\"database error\",\"fields\":[],\"status\":500,\"title\":\"INTERNAL\",\"trace_id\":\"6\",\"type\":\"urn:toolaah:err:INTERNAL\"}"
+    },
+    {
+      "name": "pending_delivery::tests::r15_wa_free_text_gets_help_not_400",
+      "reason": "Error: core POST /v1/parties/13/contacts -> 500: {\"code\":\"INTERNAL\",\"code_num\":9001,\"detail\":\"database error\",\"fields\":[],\"status\":500,\"title\":\"INTERNAL\",\"trace_id\":\"7\",\"type\":\"urn:toolaah:err:INTERNAL\"}"
+    },
+    {
+      "name": "pending_delivery::tests::r8_party_params_are_400_2026_with_no_b_data",
+      "reason": "Error: core POST /v1/parties/15/contacts -> 500: {\"code\":\"INTERNAL\",\"code_num\":9001,\"detail\":\"database error\",\"fields\":[],\"status\":500,\"title\":\"INTERNAL\",\"trace_id\":\"8\",\"type\":\"urn:toolaah:err:INTERNAL\"}"
+    },
+    {
+      "name": "pending_delivery::tests::r9_wa_own_number_gets_own_party_only",
+      "reason": "Error: core POST /v1/parties/17/contacts -> 500: {\"code\":\"INTERNAL\",\"code_num\":9001,\"detail\":\"database error\",\"fields\":[],\"status\":500,\"title\":\"INTERNAL\",\"trace_id\":\"9\",\"type\":\"urn:toolaah:err:INTERNAL\"}"
+    },
+    {
+      "name": "pending_delivery::tests::timeout_3007_on_http_and_wa",
+      "reason": "Error: core POST /v1/parties/19/contacts -> 500: {\"code\":\"INTERNAL\",\"code_num\":9001,\"detail\":\"database error\",\"fields\":[],\"status\":500,\"title\":\"INTERNAL\",\"trace_id\":\"10\",\"type\":\"urn:toolaah:err:INTERNAL\"}"
+    }
+  ],
+  "quorum_lost": 0,
+  "unexpected_503_504": 0
+}

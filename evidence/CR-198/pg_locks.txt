@@ -1,0 +1,30 @@
+== lock_order_confirm_supersede (toolaah_app backend pid 158)
+-- step 1 INVOICE_READ
+-- step 2 TRADE_SHARE
+   trade RowShareLock granted=true
+-- step 3 INVOICE_LOCK_PAIR
+   invoice RowShareLock granted=true
+   trade RowShareLock granted=true
+derived (table, id): (trade, 1) (invoice, 1) (invoice, 2)
+
+== lock_order_first_current (toolaah_app backend pid 164)
+-- step 1 INVOICE_READ
+-- step 2 TRADE_SHARE
+   trade RowShareLock granted=true
+-- step 3 INVOICE_LOCK_RECEIVED
+   invoice RowShareLock granted=true
+   trade RowShareLock granted=true
+-- step 4 SAVEPOINT_FIRST_CURRENT
+   invoice RowShareLock granted=true
+   trade RowShareLock granted=true
+-- step 5 INVOICE_FIRST_CURRENT_CAS
+   invoice RowExclusiveLock granted=true
+   invoice RowShareLock granted=true
+   trade RowShareLock granted=true
+-- step 6 LEDGER_HEAD
+   invoice RowExclusiveLock granted=true
+   invoice RowShareLock granted=true
+   ledger_head RowShareLock granted=true
+   trade RowShareLock granted=true
+derived (table, id): (trade, 1) (invoice, 1) (ledger_head, 1)
+

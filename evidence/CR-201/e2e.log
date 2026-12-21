@@ -1,0 +1,254 @@
+run: CR-201 live pending-delivery e2e (contacts mount)
+date: 2026-12-21T16:40:40Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+checkout: 988fccbc (factory/441-cr-201-d-681), base origin/main 9ca3bdb5
+docker: 29.1.3
+
+## secrets (names only)
+$ bash tests/stack-secrets.sh
+kept tests/.secrets/pg_app_password
+kept tests/.secrets/pg_mon_password
+kept tests/.secrets/pg_repl_password
+kept tests/.secrets/pg_super_password
+
+## build the test images from this checkout
+$ bash deploy/images/test/build.sh
+== build toolaah-core:test
+Successfully tagged toolaah-core:test
+== build toolaah-wa-bridge:test
+Successfully tagged toolaah-wa-bridge:test
+== build toolaah-ai-adapter:test
+Successfully tagged toolaah-ai-adapter:test
+== build toolaah-gowa-stub:test
+Successfully tagged toolaah-gowa-stub:test
+build exit: 0
+
+## temporary compose.test.yml edit (reverted by the trap)
+$ sed: name: toolaah-test -> toolaah-cr201; drop the toolaah-postgres ports: and 127.0.0.1:55432 lines
+diff --git a/compose.test.yml b/compose.test.yml
+index 2c895a9f..7ad48c7c 100644
+--- a/compose.test.yml
++++ b/compose.test.yml
+@@ -20,7 +20,7 @@
+ #   TOOLAAH_TEST_DB_STANDBY_NAME=vps
+ # Password is read from tests/.secrets/pg_app_password (not in the URL / this file).
+ 
+-name: toolaah-test
++name: toolaah-cr201
+ 
+ secrets:
+   pg_app_password:
+@@ -162,8 +162,6 @@ services:
+     image: postgres:16
+     profiles: ["db", "full"]
+     hostname: toolaah-postgres
+-    ports:
+-      - "127.0.0.1:55432:5432"
+     volumes:
+       - pgdata_t:/var/lib/postgresql/data
+     secrets:
+
+## up --wait
+$ docker compose -f compose.test.yml --profile full up -d --wait
+ Network toolaah-cr201_default  Creating
+ Network toolaah-cr201_default  Created
+ Volume toolaah-cr201_pgdata_t_standby  Creating
+ Volume toolaah-cr201_pgdata_t_standby  Created
+ Volume toolaah-cr201_bridge_token_t  Creating
+ Volume toolaah-cr201_bridge_token_t  Created
+ Volume toolaah-cr201_pgdata_t  Creating
+ Volume toolaah-cr201_pgdata_t  Created
+ Volume toolaah-cr201_waqueue_t  Creating
+ Volume toolaah-cr201_waqueue_t  Created
+ Container toolaah-cr201-toolaah-postgres-1  Creating
+ Container toolaah-cr201-toolaah-bridge-token-1  Creating
+ Container toolaah-cr201-toolaah-ai-adapter-1  Creating
+ Container toolaah-cr201-toolaah-gowa-stub-1  Creating
+time="2026-12-21T16:40:53Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+time="2026-12-21T16:40:53Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+time="2026-12-21T16:40:53Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+time="2026-12-21T16:40:53Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+ Container toolaah-cr201-toolaah-ai-adapter-1  Created
+ Container toolaah-cr201-toolaah-gowa-stub-1  Created
+ Container toolaah-cr201-toolaah-bridge-token-1  Created
+ Container toolaah-cr201-toolaah-postgres-1  Created
+ Container toolaah-cr201-toolaah-db-seed-1  Creating
+ Container toolaah-cr201-toolaah-postgres-standby-1  Creating
+time="2026-12-21T16:40:53Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+time="2026-12-21T16:40:53Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+ Container toolaah-cr201-toolaah-postgres-standby-1  Created
+ Container toolaah-cr201-toolaah-db-seed-1  Created
+ Container toolaah-cr201-toolaah-core-1  Creating
+time="2026-12-21T16:40:53Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+time="2026-12-21T16:40:53Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+ Container toolaah-cr201-toolaah-core-1  Created
+ Container toolaah-cr201-toolaah-wa-bridge-1  Creating
+ Container toolaah-cr201-toolaah-wa-bridge-1  Created
+ Container toolaah-cr201-toolaah-ai-adapter-1  Starting
+ Container toolaah-cr201-toolaah-gowa-stub-1  Starting
+ Container toolaah-cr201-toolaah-bridge-token-1  Starting
+ Container toolaah-cr201-toolaah-postgres-1  Starting
+ Container toolaah-cr201-toolaah-bridge-token-1  Started
+ Container toolaah-cr201-toolaah-ai-adapter-1  Started
+ Container toolaah-cr201-toolaah-gowa-stub-1  Started
+ Container toolaah-cr201-toolaah-postgres-1  Started
+ Container toolaah-cr201-toolaah-postgres-1  Waiting
+ Container toolaah-cr201-toolaah-postgres-1  Waiting
+ Container toolaah-cr201-toolaah-postgres-1  Healthy
+ Container toolaah-cr201-toolaah-postgres-1  Healthy
+ Container toolaah-cr201-toolaah-postgres-standby-1  Starting
+ Container toolaah-cr201-toolaah-db-seed-1  Starting
+ Container toolaah-cr201-toolaah-postgres-standby-1  Started
+ Container toolaah-cr201-toolaah-db-seed-1  Started
+ Container toolaah-cr201-toolaah-postgres-standby-1  Waiting
+ Container toolaah-cr201-toolaah-db-seed-1  Waiting
+ Container toolaah-cr201-toolaah-bridge-token-1  Waiting
+ Container toolaah-cr201-toolaah-postgres-1  Waiting
+ Container toolaah-cr201-toolaah-bridge-token-1  Exited
+ Container toolaah-cr201-toolaah-postgres-1  Healthy
+ Container toolaah-cr201-toolaah-db-seed-1  Exited
+ Container toolaah-cr201-toolaah-postgres-standby-1  Healthy
+ Container toolaah-cr201-toolaah-core-1  Starting
+ Container toolaah-cr201-toolaah-core-1  Started
+ Container toolaah-cr201-toolaah-core-1  Waiting
+ Container toolaah-cr201-toolaah-bridge-token-1  Waiting
+ Container toolaah-cr201-toolaah-bridge-token-1  Exited
+ Container toolaah-cr201-toolaah-core-1  Healthy
+ Container toolaah-cr201-toolaah-wa-bridge-1  Starting
+ Container toolaah-cr201-toolaah-wa-bridge-1  Started
+ Container toolaah-cr201-toolaah-postgres-1  Waiting
+ Container toolaah-cr201-toolaah-db-seed-1  Waiting
+ Container toolaah-cr201-toolaah-bridge-token-1  Waiting
+ Container toolaah-cr201-toolaah-core-1  Waiting
+ Container toolaah-cr201-toolaah-wa-bridge-1  Waiting
+ Container toolaah-cr201-toolaah-postgres-standby-1  Waiting
+ Container toolaah-cr201-toolaah-ai-adapter-1  Waiting
+ Container toolaah-cr201-toolaah-gowa-stub-1  Waiting
+ Container toolaah-cr201-toolaah-gowa-stub-1  Healthy
+ Container toolaah-cr201-toolaah-postgres-1  Healthy
+ Container toolaah-cr201-toolaah-postgres-standby-1  Healthy
+ Container toolaah-cr201-toolaah-db-seed-1  Exited
+ Container toolaah-cr201-toolaah-ai-adapter-1  Healthy
+ Container toolaah-cr201-toolaah-bridge-token-1  Exited
+ Container toolaah-cr201-toolaah-core-1  Healthy
+ Container toolaah-cr201-toolaah-wa-bridge-1  Healthy
+up --wait exit: 0
+SERVICE                    STATUS
+toolaah-ai-adapter         Up 24 seconds (healthy)
+toolaah-bridge-token       Exited (0) 24 seconds ago
+toolaah-core               Up 12 seconds (healthy)
+toolaah-db-seed            Exited (0) 12 seconds ago
+toolaah-gowa-stub          Up 24 seconds (healthy)
+toolaah-postgres           Up 24 seconds (healthy)
+toolaah-postgres-standby   Up 18 seconds (healthy)
+toolaah-wa-bridge          Up 6 seconds (healthy)
+
+## e2e precondition: legal_entity id 1
+$ psql -U postgres -d toolaah_test -c "insert into legal_entity (name, gstin) select 'CR201 LKS', '27AACCR0201L1Z5' where not exists (select 1 from legal_entity)"
+INSERT 0 1
+legal_entity id 1: CR201 LKS
+
+## pending_delivery e2e (12 tests, run with --ignored)
+$ cargo test -p toolaah-e2e pending_delivery:: -- --ignored --test-threads=1 --nocapture
+    Finished `test` profile [unoptimized] target(s) in 0.16s
+     Running unittests lib.rs (/home/dipen/.cargo-target/947/debug/build/toolaah-e2e/a30c0921479627ad/out/toolaah_e2e-a30c0921479627ad)
+
+running 12 tests
+test pending_delivery::tests::prd_fixture_end_to_end ... Error: core POST /v1/parties/1/contacts -> 500: {"code":"INTERNAL","code_num":9001,"detail":"database error","fields":[],"status":500,"title":"INTERNAL","trace_id":"1","type":"urn:toolaah:err:INTERNAL"}
+FAILED
+test pending_delivery::tests::r10_wa_number_of_two_parties_is_2027 ... Error: core POST /v1/parties/3/contacts -> 500: {"code":"INTERNAL","code_num":9001,"detail":"database error","fields":[],"status":500,"title":"INTERNAL","trace_id":"2","type":"urn:toolaah:err:INTERNAL"}
+FAILED
+test pending_delivery::tests::r11_wa_unknown_number_in_lks_group_gets_all_parties ... Error: core POST /v1/parties/5/contacts -> 500: {"code":"INTERNAL","code_num":9001,"detail":"database error","fields":[],"status":500,"title":"INTERNAL","trace_id":"3","type":"urn:toolaah:err:INTERNAL"}
+FAILED
+test pending_delivery::tests::r11_wa_unknown_number_outside_lks_group_is_2027 ... Error: core POST /v1/parties/7/contacts -> 500: {"code":"INTERNAL","code_num":9001,"detail":"database error","fields":[],"status":500,"title":"INTERNAL","trace_id":"4","type":"urn:toolaah:err:INTERNAL"}
+FAILED
+test pending_delivery::tests::r11b_wa_own_number_in_lks_group_gets_own_party_only ... Error: core POST /v1/parties/9/contacts -> 500: {"code":"INTERNAL","code_num":9001,"detail":"database error","fields":[],"status":500,"title":"INTERNAL","trace_id":"5","type":"urn:toolaah:err:INTERNAL"}
+FAILED
+test pending_delivery::tests::r15_wa_each_accepted_token_gets_a_report ... Error: core POST /v1/parties/11/contacts -> 500: {"code":"INTERNAL","code_num":9001,"detail":"database error","fields":[],"status":500,"title":"INTERNAL","trace_id":"6","type":"urn:toolaah:err:INTERNAL"}
+FAILED
+test pending_delivery::tests::r15_wa_free_text_gets_help_not_400 ... Error: core POST /v1/parties/13/contacts -> 500: {"code":"INTERNAL","code_num":9001,"detail":"database error","fields":[],"status":500,"title":"INTERNAL","trace_id":"7","type":"urn:toolaah:err:INTERNAL"}
+FAILED
+test pending_delivery::tests::r7_date_param_in_header_and_body_are_400_2026 ... ok
+test pending_delivery::tests::r7_date_params_in_query_are_400_2026 ... ok
+test pending_delivery::tests::r8_party_params_are_400_2026_with_no_b_data ... Error: core POST /v1/parties/15/contacts -> 500: {"code":"INTERNAL","code_num":9001,"detail":"database error","fields":[],"status":500,"title":"INTERNAL","trace_id":"8","type":"urn:toolaah:err:INTERNAL"}
+FAILED
+test pending_delivery::tests::r9_wa_own_number_gets_own_party_only ... Error: core POST /v1/parties/17/contacts -> 500: {"code":"INTERNAL","code_num":9001,"detail":"database error","fields":[],"status":500,"title":"INTERNAL","trace_id":"9","type":"urn:toolaah:err:INTERNAL"}
+FAILED
+test pending_delivery::tests::timeout_3007_on_http_and_wa ... Error: core POST /v1/parties/19/contacts -> 500: {"code":"INTERNAL","code_num":9001,"detail":"database error","fields":[],"status":500,"title":"INTERNAL","trace_id":"10","type":"urn:toolaah:err:INTERNAL"}
+FAILED
+
+failures:
+
+failures:
+    pending_delivery::tests::prd_fixture_end_to_end
+    pending_delivery::tests::r10_wa_number_of_two_parties_is_2027
+    pending_delivery::tests::r11_wa_unknown_number_in_lks_group_gets_all_parties
+    pending_delivery::tests::r11_wa_unknown_number_outside_lks_group_is_2027
+    pending_delivery::tests::r11b_wa_own_number_in_lks_group_gets_own_party_only
+    pending_delivery::tests::r15_wa_each_accepted_token_gets_a_report
+    pending_delivery::tests::r15_wa_free_text_gets_help_not_400
+    pending_delivery::tests::r8_party_params_are_400_2026_with_no_b_data
+    pending_delivery::tests::r9_wa_own_number_gets_own_party_only
+    pending_delivery::tests::timeout_3007_on_http_and_wa
+
+test result: FAILED. 2 passed; 10 failed; 0 ignored; 0 measured; 447 filtered out; finished in 0.17s
+
+error: test failed, to rerun pass `-p toolaah-e2e --lib`
+pending_delivery e2e exit: 101
+result: FAIL
+
+## core log (trap) -> evidence/CR-201/toolaah-core.log
+toolaah-core.log: 10 lines
+quorum-lost (3001) lines in core log: 0
+## postgres ERROR lines (trap) -> evidence/CR-201/postgres-errors.log
+postgres-errors.log: 21 lines
+
+## down (trap)
+$ docker compose -f compose.test.yml --profile full down -v
+ Container toolaah-cr201-toolaah-wa-bridge-1  Stopping
+ Container toolaah-cr201-toolaah-ai-adapter-1  Stopping
+ Container toolaah-cr201-toolaah-gowa-stub-1  Stopping
+ Container toolaah-cr201-toolaah-ai-adapter-1  Stopped
+ Container toolaah-cr201-toolaah-ai-adapter-1  Removing
+ Container toolaah-cr201-toolaah-ai-adapter-1  Removed
+ Container toolaah-cr201-toolaah-wa-bridge-1  Stopped
+ Container toolaah-cr201-toolaah-wa-bridge-1  Removing
+ Container toolaah-cr201-toolaah-wa-bridge-1  Removed
+ Container toolaah-cr201-toolaah-core-1  Stopping
+ Container toolaah-cr201-toolaah-gowa-stub-1  Stopped
+ Container toolaah-cr201-toolaah-gowa-stub-1  Removing
+ Container toolaah-cr201-toolaah-gowa-stub-1  Removed
+ Container toolaah-cr201-toolaah-core-1  Stopped
+ Container toolaah-cr201-toolaah-core-1  Removing
+ Container toolaah-cr201-toolaah-core-1  Removed
+ Container toolaah-cr201-toolaah-bridge-token-1  Stopping
+ Container toolaah-cr201-toolaah-postgres-standby-1  Stopping
+ Container toolaah-cr201-toolaah-db-seed-1  Stopping
+ Container toolaah-cr201-toolaah-bridge-token-1  Stopped
+ Container toolaah-cr201-toolaah-bridge-token-1  Removing
+ Container toolaah-cr201-toolaah-db-seed-1  Stopped
+ Container toolaah-cr201-toolaah-db-seed-1  Removing
+ Container toolaah-cr201-toolaah-bridge-token-1  Removed
+ Container toolaah-cr201-toolaah-db-seed-1  Removed
+ Container toolaah-cr201-toolaah-postgres-standby-1  Stopped
+ Container toolaah-cr201-toolaah-postgres-standby-1  Removing
+ Container toolaah-cr201-toolaah-postgres-standby-1  Removed
+ Container toolaah-cr201-toolaah-postgres-1  Stopping
+ Container toolaah-cr201-toolaah-postgres-1  Stopped
+ Container toolaah-cr201-toolaah-postgres-1  Removing
+ Container toolaah-cr201-toolaah-postgres-1  Removed
+ Volume toolaah-cr201_pgdata_t_standby  Removing
+ Volume toolaah-cr201_pgdata_t  Removing
+ Volume toolaah-cr201_bridge_token_t  Removing
+ Volume toolaah-cr201_waqueue_t  Removing
+ Network toolaah-cr201_default  Removing
+ Volume toolaah-cr201_pgdata_t  Removed
+ Volume toolaah-cr201_pgdata_t_standby  Removed
+ Volume toolaah-cr201_waqueue_t  Removed
+ Volume toolaah-cr201_bridge_token_t  Removed
+ Network toolaah-cr201_default  Removed
+down exit: 0
+$ git checkout -- compose.test.yml
+$ git status --porcelain -- compose.test.yml (expect empty)
+$ docker compose -p toolaah-cr201 ps -a (expect empty)
+NAME      IMAGE     COMMAND   SERVICE   CREATED   STATUS    PORTS
