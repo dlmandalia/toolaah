@@ -1,0 +1,146 @@
+{
+  "pg_version": "16.16 (Debian 16.16-1.pgdg13+1)",
+  "bench_today": "2026-12-21",
+  "seed": "setseed(0.193)",
+  "dataset": {
+    "total_trades": 60000,
+    "buy": 29850,
+    "sell": 30150,
+    "void": 1812,
+    "hold": 2421,
+    "delivered": 53795,
+    "short_closed": 1090,
+    "open_or_part_delivered": 3303,
+    "due_open_sell": 273,
+    "min_trade_day": "2021-12-21",
+    "max_trade_day": "2026-12-21",
+    "parties": 40,
+    "commodities": 2,
+    "allocation_rows": 140102,
+    "bar_rows": 137333,
+    "receipt_rows": 29850,
+    "party": {
+      "id": 1,
+      "trades": 7250,
+      "due_open_sell": 28,
+      "future_open_sell": 32
+    }
+  },
+  "index_0227": true,
+  "budget_p99_ms": 50,
+  "phases": [
+    {
+      "name": "before",
+      "queries": {
+        "DUE_SELL_TRADES": {
+          "source_file": "crates/toolaah-alloc/src/pg/future_gate.rs",
+          "constant": "DUE_SELL_TRADES",
+          "sql": "SELECT t.id, to_char(t.promised_date, 'YYYY-MM-DD'), v.pending, v.status, t.void FROM trade_delivery_v v JOIN trade t ON t.id = v.trade_id WHERE v.pending > 0 AND v.status IN ('OPEN', 'PART_DELIVERED') AND t.side = 'sell' AND NOT t.void AND t.promised_date <= $1::date ORDER BY t.id",
+          "params": [
+            "2026-12-21"
+          ],
+          "n": 200,
+          "rows": 273,
+          "p50_ms": 309.842,
+          "p95_ms": 367.574,
+          "p99_ms": 786.794,
+          "max_ms": 2562.063,
+          "seq_scan_on_trade": true,
+          "result_ok": true
+        },
+        "CANDIDATES": {
+          "source_file": "crates/toolaah-alloc/src/pg/commit.rs",
+          "constant": "CANDIDATES",
+          "sql": "SELECT t.id, t.side, p.legal_entity_id, to_char(t.trade_day, 'YYYY-MM-DD'), t.serial, t.qty, t.price_state, t.version, t.commodity_id FROM trade t JOIN trade_delivery_v v ON v.trade_id = t.id JOIN party p ON p.id = t.counterparty_id WHERE t.counterparty_id = $1 AND t.side = 'sell' AND NOT t.void AND v.pending > 0 AND v.status IN ('OPEN', 'PART_DELIVERED') AND t.promised_date <= $2::date ORDER BY t.id",
+          "params": [
+            1,
+            "2026-12-21"
+          ],
+          "n": 200,
+          "rows": 28,
+          "p50_ms": 307.726,
+          "p95_ms": 416.609,
+          "p99_ms": 497.525,
+          "max_ms": 1667.59,
+          "seq_scan_on_trade": true,
+          "result_ok": true
+        },
+        "NOT_DUE_UNTIL": {
+          "source_file": "crates/toolaah-alloc/src/pg/commit.rs",
+          "constant": "NOT_DUE_UNTIL",
+          "sql": "SELECT to_char(min(t.promised_date), 'YYYY-MM-DD') FROM trade t JOIN trade_delivery_v v ON v.trade_id = t.id WHERE t.counterparty_id = $1 AND t.side = 'sell' AND NOT t.void AND v.pending > 0 AND v.status IN ('OPEN', 'PART_DELIVERED') AND t.promised_date > $2::date",
+          "params": [
+            1,
+            "2026-12-21"
+          ],
+          "n": 200,
+          "rows": 1,
+          "p50_ms": 239.193,
+          "p95_ms": 266.38,
+          "p99_ms": 335.21,
+          "max_ms": 3617.788,
+          "seq_scan_on_trade": false,
+          "result_ok": true,
+          "value": "2026-12-23"
+        }
+      }
+    },
+    {
+      "name": "after",
+      "queries": {
+        "DUE_SELL_TRADES": {
+          "source_file": "crates/toolaah-alloc/src/pg/future_gate.rs",
+          "constant": "DUE_SELL_TRADES",
+          "sql": "SELECT t.id, to_char(t.promised_date, 'YYYY-MM-DD'), v.pending, v.status, t.void FROM trade_delivery_v v JOIN trade t ON t.id = v.trade_id WHERE v.pending > 0 AND v.status IN ('OPEN', 'PART_DELIVERED') AND t.side = 'sell' AND NOT t.void AND t.promised_date <= $1::date ORDER BY t.id",
+          "params": [
+            "2026-12-21"
+          ],
+          "n": 200,
+          "rows": 273,
+          "p50_ms": 370.77,
+          "p95_ms": 436.485,
+          "p99_ms": 743.378,
+          "max_ms": 9039.015,
+          "seq_scan_on_trade": true,
+          "result_ok": true
+        },
+        "CANDIDATES": {
+          "source_file": "crates/toolaah-alloc/src/pg/commit.rs",
+          "constant": "CANDIDATES",
+          "sql": "SELECT t.id, t.side, p.legal_entity_id, to_char(t.trade_day, 'YYYY-MM-DD'), t.serial, t.qty, t.price_state, t.version, t.commodity_id FROM trade t JOIN trade_delivery_v v ON v.trade_id = t.id JOIN party p ON p.id = t.counterparty_id WHERE t.counterparty_id = $1 AND t.side = 'sell' AND NOT t.void AND v.pending > 0 AND v.status IN ('OPEN', 'PART_DELIVERED') AND t.promised_date <= $2::date ORDER BY t.id",
+          "params": [
+            1,
+            "2026-12-21"
+          ],
+          "n": 200,
+          "rows": 28,
+          "p50_ms": 271.729,
+          "p95_ms": 308.003,
+          "p99_ms": 317.641,
+          "max_ms": 332.332,
+          "seq_scan_on_trade": false,
+          "result_ok": true
+        },
+        "NOT_DUE_UNTIL": {
+          "source_file": "crates/toolaah-alloc/src/pg/commit.rs",
+          "constant": "NOT_DUE_UNTIL",
+          "sql": "SELECT to_char(min(t.promised_date), 'YYYY-MM-DD') FROM trade t JOIN trade_delivery_v v ON v.trade_id = t.id WHERE t.counterparty_id = $1 AND t.side = 'sell' AND NOT t.void AND v.pending > 0 AND v.status IN ('OPEN', 'PART_DELIVERED') AND t.promised_date > $2::date",
+          "params": [
+            1,
+            "2026-12-21"
+          ],
+          "n": 200,
+          "rows": 1,
+          "p50_ms": 232.167,
+          "p95_ms": 266.132,
+          "p99_ms": 276.989,
+          "max_ms": 283.168,
+          "seq_scan_on_trade": false,
+          "result_ok": true,
+          "value": "2026-12-23"
+        }
+      }
+    }
+  ],
+  "final_pass": false
+}
