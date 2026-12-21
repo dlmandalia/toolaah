@@ -16,13 +16,15 @@ use crate::commit::{
 };
 
 /// Sell trades of `$1` that pass G13 on the run date `$2`; HOLD has no `promised_date` and fails
-/// `<=`. A sale due later is not a candidate; when none is, `NOT_DUE_UNTIL` looks for one.
+/// `<=`. A sale due later is not a candidate; when none is, `NOT_DUE_UNTIL` looks for one. In both,
+/// the `trade_open_sell_v` (0227) term only narrows the scan to open sells by `trade_pkey` (CR-199).
 const CANDIDATES: &str = "SELECT t.id, t.side, p.legal_entity_id, \
      to_char(t.trade_day, 'YYYY-MM-DD'), t.serial, t.qty, t.price_state, t.version, t.commodity_id \
      FROM trade t \
      JOIN trade_delivery_v v ON v.trade_id = t.id \
      JOIN party p ON p.id = t.counterparty_id \
-     WHERE t.counterparty_id = $1 AND t.side = 'sell' AND NOT t.void AND v.pending > 0 \
+     WHERE t.id = ANY (ARRAY(SELECT trade_id FROM trade_open_sell_v)) \
+     AND t.counterparty_id = $1 AND t.side = 'sell' AND NOT t.void AND v.pending > 0 \
      AND v.status IN ('OPEN', 'PART_DELIVERED') AND t.promised_date <= $2::date \
      ORDER BY t.id";
 
@@ -31,7 +33,8 @@ const CANDIDATES: &str = "SELECT t.id, t.side, p.legal_entity_id, \
 const NOT_DUE_UNTIL: &str = "SELECT to_char(min(t.promised_date), 'YYYY-MM-DD') \
      FROM trade t \
      JOIN trade_delivery_v v ON v.trade_id = t.id \
-     WHERE t.counterparty_id = $1 AND t.side = 'sell' AND NOT t.void AND v.pending > 0 \
+     WHERE t.id = ANY (ARRAY(SELECT trade_id FROM trade_open_sell_v)) \
+     AND t.counterparty_id = $1 AND t.side = 'sell' AND NOT t.void AND v.pending > 0 \
      AND v.status IN ('OPEN', 'PART_DELIVERED') AND t.promised_date > $2::date";
 
 /// Live allocations of the candidate trades `$1`, with their bar and its commodity's package.

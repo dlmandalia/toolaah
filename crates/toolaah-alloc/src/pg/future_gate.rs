@@ -8,12 +8,14 @@ use super::error::{internal, map};
 use super::row::{date_text, parse_date};
 use crate::future_gate::{DeliveryStatus, FutureGateStore, GateTrade};
 
-/// The G13 predicate of `FutureGateStore::due_sell_trades`, `$1` = today.
+/// The G13 predicate of `FutureGateStore::due_sell_trades`, `$1` = today. The `trade_open_sell_v`
+/// (0227) term only narrows the scan to open sells by `trade_pkey` (CR-199).
 const DUE_SELL_TRADES: &str = "SELECT t.id, to_char(t.promised_date, 'YYYY-MM-DD'), v.pending, \
      v.status, t.void \
      FROM trade_delivery_v v \
      JOIN trade t ON t.id = v.trade_id \
-     WHERE v.pending > 0 AND v.status IN ('OPEN', 'PART_DELIVERED') AND t.side = 'sell' \
+     WHERE t.id = ANY (ARRAY(SELECT trade_id FROM trade_open_sell_v)) \
+     AND v.pending > 0 AND v.status IN ('OPEN', 'PART_DELIVERED') AND t.side = 'sell' \
      AND NOT t.void AND t.promised_date <= $1::date \
      ORDER BY t.id";
 
