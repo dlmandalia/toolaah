@@ -6,6 +6,14 @@
 //! stub wall times (ISO-8601 UTC) in microseconds. t1..t6 are the hop stamps
 //! M35 writes to `metric_latency`; that table has no message key, so the
 //! harness fills them only when the caller links a row.
+//!
+//! CR-187 (D-667): the reply latency counts each millisecond once. While
+//! core works on a claim (`IN_PROGRESS`, no t7 yet) the runner moves the
+//! fake clock by the real time since its previous advance
+//! ([`fake_step_ms`]), so the stub wall delta t7 - t0 and the fake advance
+//! measure the same interval, and [`TimingRecord::reply_latency_ms`] is the
+//! larger of the two, not their sum. A wait that only fake time ends (a core
+//! timer, or a fixed step before t7) still raises the latency through `max`.
 
 use std::time::Duration;
 
@@ -35,20 +43,52 @@ pub struct TimingRecord {
     pub msg_id: String,
     /// t0..t7 in microseconds; index = hop point.
     pub t: [Option<i64>; 8],
-    /// Fake-clock time the harness advanced between t0 and the poll that
-    /// first saw t7 (ms). Added to t7 - t0 for the virtual reply latency.
+    /// Fake-clock time the harness advanced core and bridge between t0 and
+    /// the poll that first saw t7 (ms). CR-187 (D-667): while the claim is
+    /// `IN_PROGRESS` this follows real time, so it measures the same
+    /// interval as t7 - t0; the reply latency is the larger of the two.
     pub fake_advance_ms: u64,
     /// Real time spent in harness code, I/O and pauses excluded.
     pub overhead: Duration,
 }
 
+/// Where an unsettled message is when the runner advances the fake clock.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PollPhase {
+    /// No `msg_claim` row for the message yet.
+    NoClaim,
+    /// A claim is `IN_PROGRESS` and t7 has not been seen.
+    InProgress,
+    /// t7 has been seen; the claim has not settled.
+    Replied,
+}
+
+/// Fake ms to advance on one unsettled poll (CR-187, D-667, option (c)).
+///
+/// - [`PollPhase::InProgress`]: the whole real ms in `real_since_last` (the
+///   real time since the previous advance, read through [`Stopwatch`]).
+///   Core is working on the message, possibly waiting on the real-time
+///   provider, so the fake clock tracks real time 1:1. The caller carries
+///   the sub-ms remainder.
+/// - [`PollPhase::NoClaim`] and [`PollPhase::Replied`]: `step_ms`, so the
+///   no-claim settle and the grace polls stay fast.
+pub fn fake_step_ms(phase: PollPhase, real_since_last: Duration, step_ms: u64) -> u64 {
+    match phase {
+        PollPhase::InProgress => u64::try_from(real_since_last.as_millis()).unwrap_or(u64::MAX),
+        PollPhase::NoClaim | PollPhase::Replied => step_ms,
+    }
+}
+
 impl TimingRecord {
-    /// Virtual reply latency t0 -> t7 in ms: stub wall delta plus the fake
-    /// time advanced while waiting. `None` without both points.
+    /// Virtual reply latency t0 -> t7 in ms: the larger of the stub wall
+    /// delta and the fake time advanced while waiting (CR-187, D-667: the
+    /// fake clock follows real time while core works on the claim, so the
+    /// two terms cover the same interval and a sum would count it twice).
+    /// `None` without both points.
     pub fn reply_latency_ms(&self) -> Option<u64> {
         let (t0, t7) = (self.t[0]?, self.t[7]?);
         let wall = u64::try_from((t7 - t0).max(0) / 1_000).ok()?;
-        Some(wall + self.fake_advance_ms)
+        Some(wall.max(self.fake_advance_ms))
     }
 
     /// Every present point is >= the previous present point.

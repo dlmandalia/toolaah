@@ -1,0 +1,661 @@
+$ flock /home/dipen/.toolaah-factory/live-u322.lock bash evidence/CR-187/run.sh /home/dipen/toolaah-wt/427-cr-187-d-667
+run: live U3.01 replay after the NFR-1 count-once fix (CR-187, D-667), a UI save and a re-allot
+date: 2026-12-21T00:10:26Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+checkout: 45c5718f (factory/427-cr-187-d-667), base origin/main 0cd20342
+docker: 29.1.3
+
+## secrets (names only)
+$ bash tests/stack-secrets.sh
+kept tests/.secrets/pg_app_password
+kept tests/.secrets/pg_mon_password
+kept tests/.secrets/pg_repl_password
+kept tests/.secrets/pg_super_password
+
+## build the test images from this checkout
+$ bash deploy/images/test/build.sh
+== build toolaah-core:test
+== build toolaah-wa-bridge:test
+== build toolaah-ai-adapter:test
+== build toolaah-gowa-stub:test
+build exit: 0
+
+## temporary compose.test.yml edit (reverted by the trap)
+$ sed: name: toolaah-test -> toolaah-cr187; drop the toolaah-postgres ports: and 127.0.0.1:55432 lines
+diff --git a/compose.test.yml b/compose.test.yml
+index 2c895a9f..fcf17441 100644
+--- a/compose.test.yml
++++ b/compose.test.yml
+@@ -20,7 +20,7 @@
+ #   TOOLAAH_TEST_DB_STANDBY_NAME=vps
+ # Password is read from tests/.secrets/pg_app_password (not in the URL / this file).
+ 
+-name: toolaah-test
++name: toolaah-cr187
+ 
+ secrets:
+   pg_app_password:
+@@ -162,8 +162,6 @@ services:
+     image: postgres:16
+     profiles: ["db", "full"]
+     hostname: toolaah-postgres
+-    ports:
+-      - "127.0.0.1:55432:5432"
+     volumes:
+       - pgdata_t:/var/lib/postgresql/data
+     secrets:
+
+## up --wait
+$ docker compose -p toolaah-cr187 -f compose.test.yml --profile full up -d --wait
+ Network toolaah-cr187_default  Creating
+ Network toolaah-cr187_default  Created
+ Volume toolaah-cr187_waqueue_t  Creating
+ Volume toolaah-cr187_waqueue_t  Created
+ Volume toolaah-cr187_pgdata_t  Creating
+ Volume toolaah-cr187_pgdata_t  Created
+ Volume toolaah-cr187_bridge_token_t  Creating
+ Volume toolaah-cr187_bridge_token_t  Created
+ Volume toolaah-cr187_pgdata_t_standby  Creating
+ Volume toolaah-cr187_pgdata_t_standby  Created
+ Container toolaah-cr187-toolaah-gowa-stub-1  Creating
+ Container toolaah-cr187-toolaah-ai-adapter-1  Creating
+ Container toolaah-cr187-toolaah-bridge-token-1  Creating
+ Container toolaah-cr187-toolaah-postgres-1  Creating
+time="2026-12-21T00:11:25Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+time="2026-12-21T00:11:25Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+time="2026-12-21T00:11:25Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+time="2026-12-21T00:11:25Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+ Container toolaah-cr187-toolaah-ai-adapter-1  Created
+ Container toolaah-cr187-toolaah-gowa-stub-1  Created
+ Container toolaah-cr187-toolaah-postgres-1  Created
+ Container toolaah-cr187-toolaah-postgres-standby-1  Creating
+time="2026-12-21T00:11:26Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+ Container toolaah-cr187-toolaah-db-seed-1  Creating
+time="2026-12-21T00:11:26Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+ Container toolaah-cr187-toolaah-bridge-token-1  Created
+ Container toolaah-cr187-toolaah-postgres-standby-1  Created
+ Container toolaah-cr187-toolaah-db-seed-1  Created
+ Container toolaah-cr187-toolaah-core-1  Creating
+time="2026-12-21T00:11:26Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+time="2026-12-21T00:11:26Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+ Container toolaah-cr187-toolaah-core-1  Created
+ Container toolaah-cr187-toolaah-wa-bridge-1  Creating
+ Container toolaah-cr187-toolaah-wa-bridge-1  Created
+ Container toolaah-cr187-toolaah-gowa-stub-1  Starting
+ Container toolaah-cr187-toolaah-ai-adapter-1  Starting
+ Container toolaah-cr187-toolaah-bridge-token-1  Starting
+ Container toolaah-cr187-toolaah-postgres-1  Starting
+ Container toolaah-cr187-toolaah-bridge-token-1  Started
+ Container toolaah-cr187-toolaah-gowa-stub-1  Started
+ Container toolaah-cr187-toolaah-ai-adapter-1  Started
+ Container toolaah-cr187-toolaah-postgres-1  Started
+ Container toolaah-cr187-toolaah-postgres-1  Waiting
+ Container toolaah-cr187-toolaah-postgres-1  Waiting
+ Container toolaah-cr187-toolaah-postgres-1  Healthy
+ Container toolaah-cr187-toolaah-postgres-1  Healthy
+ Container toolaah-cr187-toolaah-db-seed-1  Starting
+ Container toolaah-cr187-toolaah-postgres-standby-1  Starting
+ Container toolaah-cr187-toolaah-db-seed-1  Started
+ Container toolaah-cr187-toolaah-postgres-standby-1  Started
+ Container toolaah-cr187-toolaah-bridge-token-1  Waiting
+ Container toolaah-cr187-toolaah-postgres-1  Waiting
+ Container toolaah-cr187-toolaah-postgres-standby-1  Waiting
+ Container toolaah-cr187-toolaah-db-seed-1  Waiting
+ Container toolaah-cr187-toolaah-bridge-token-1  Exited
+ Container toolaah-cr187-toolaah-postgres-1  Healthy
+ Container toolaah-cr187-toolaah-db-seed-1  Exited
+ Container toolaah-cr187-toolaah-postgres-standby-1  Healthy
+ Container toolaah-cr187-toolaah-core-1  Starting
+ Container toolaah-cr187-toolaah-core-1  Started
+ Container toolaah-cr187-toolaah-bridge-token-1  Waiting
+ Container toolaah-cr187-toolaah-core-1  Waiting
+ Container toolaah-cr187-toolaah-bridge-token-1  Exited
+ Container toolaah-cr187-toolaah-core-1  Healthy
+ Container toolaah-cr187-toolaah-wa-bridge-1  Starting
+ Container toolaah-cr187-toolaah-wa-bridge-1  Started
+ Container toolaah-cr187-toolaah-gowa-stub-1  Waiting
+ Container toolaah-cr187-toolaah-db-seed-1  Waiting
+ Container toolaah-cr187-toolaah-ai-adapter-1  Waiting
+ Container toolaah-cr187-toolaah-postgres-standby-1  Waiting
+ Container toolaah-cr187-toolaah-wa-bridge-1  Waiting
+ Container toolaah-cr187-toolaah-bridge-token-1  Waiting
+ Container toolaah-cr187-toolaah-postgres-1  Waiting
+ Container toolaah-cr187-toolaah-core-1  Waiting
+ Container toolaah-cr187-toolaah-bridge-token-1  Exited
+ Container toolaah-cr187-toolaah-postgres-1  Healthy
+ Container toolaah-cr187-toolaah-gowa-stub-1  Healthy
+ Container toolaah-cr187-toolaah-db-seed-1  Exited
+ Container toolaah-cr187-toolaah-postgres-standby-1  Healthy
+ Container toolaah-cr187-toolaah-ai-adapter-1  Healthy
+ Container toolaah-cr187-toolaah-core-1  Healthy
+ Container toolaah-cr187-toolaah-wa-bridge-1  Healthy
+up --wait exit: 0
+SERVICE                    STATUS                      PORTS
+toolaah-ai-adapter         Up 26 seconds (healthy)     127.0.0.1:18081->8080/tcp
+toolaah-bridge-token       Exited (0) 26 seconds ago   
+toolaah-core               Up 10 seconds (healthy)     127.0.0.1:18080->8080/tcp
+toolaah-db-seed            Exited (0) 11 seconds ago   
+toolaah-gowa-stub          Up 26 seconds (healthy)     127.0.0.1:18083->8080/tcp
+toolaah-postgres           Up 26 seconds (healthy)     5432/tcp
+toolaah-postgres-standby   Up 20 seconds (healthy)     5432/tcp
+toolaah-wa-bridge          Up 4 seconds (healthy)      127.0.0.1:18082->8080/tcp
+$ ss -ltn | grep -c ':55432 ' (expect 0: 55432 is not published)
+0
+TOOLAAH_REPLAY_DB_ADDR=172.26.0.4:5432 (scratch toolaah-postgres container)
+
+## ai.chain.wa_intent for the mock provider (new Settings version), then restart core
+$ psql -c "insert into setting (key, ver, value, set_by) select 'ai.chain.wa_intent', coalesce(max(ver), 0) + 1, '[{"provider":"mock","cap_ms":null}]'::jsonb, 'system' from setting where key = 'ai.chain.wa_intent' returning key, ver, value"
+        key         | ver |                 value                  
+--------------------+-----+----------------------------------------
+ ai.chain.wa_intent |   1 | [{"cap_ms": null, "provider": "mock"}]
+(1 row)
+
+INSERT 0 1
+$ docker compose -p toolaah-cr187 -f compose.test.yml --profile full restart toolaah-core && docker compose -p toolaah-cr187 -f compose.test.yml --profile full up -d --wait --no-deps toolaah-core
+ Container toolaah-cr187-toolaah-core-1  Restarting
+ Container toolaah-cr187-toolaah-core-1  Started
+ Container toolaah-cr187-toolaah-core-1  Running
+ Container toolaah-cr187-toolaah-core-1  Waiting
+ Container toolaah-cr187-toolaah-core-1  Healthy
+core restart exit: 0
+
+## metric_latency before the replay
+$ psql -c "select path, outcome, count(*) from metric_latency group by 1, 2 order by 1, 2"
+ path | outcome | count 
+------+---------+-------
+(0 rows)
+
+
+## replay e2e, every test including the ignored stack tests
+$ cargo test -p toolaah-e2e replay -- --include-ignored --test-threads=1 --show-output
+    Finished `test` profile [unoptimized] target(s) in 0.16s
+     Running unittests lib.rs (/home/dipen/.cargo-target/921/debug/build/toolaah-e2e/a30c0921479627ad/out/toolaah_e2e-a30c0921479627ad)
+
+running 36 tests
+test replay::tests::at_nfr_1_a ... ok
+test replay::tests::at_nfr_4_a ... FAILED
+test replay::tests::clock_advance_and_set_on_core_and_bridge ... ok
+test replay::tests::full_golden_set_replays_within_5_min_on_fake_clock ... ok
+test replay::tests::golden_corpus_has_every_booking_case ... ok
+test replay::tests::golden_wa_set_wired_replay_harness_p_smoke ... ok
+test replay::tests::harness_alloc_target_fails_closed ... ok
+test replay::tests::harness_corpus_loader_fails_closed ... ok
+test replay::tests::harness_cr187_at_nfr_1_a_prints_p95 ... ok
+test replay::tests::harness_cr187_fake_only_timer_2000ms_still_counted ... ok
+test replay::tests::harness_cr187_fake_step_rule_per_phase ... ok
+test replay::tests::harness_cr187_mock_provider_800ms_real_wait_counted_once ... ok
+test replay::tests::harness_cr187_reply_latency_max_edges ... ok
+test replay::tests::harness_cr187_source_counts_once ... ok
+test replay::tests::harness_cr187_thresholds_and_config_unchanged ... ok
+test replay::tests::harness_db_addr_from_override ... ok
+test replay::tests::harness_given_absent_or_null_is_default ... ok
+test replay::tests::harness_given_dates ... ok
+test replay::tests::harness_given_fails_closed ... ok
+test replay::tests::harness_given_kg_and_tds_units ... ok
+test replay::tests::harness_given_loads_each_key ... ok
+test replay::tests::harness_given_real_corpus ... ok
+test replay::tests::harness_rewrite_and_check ... ok
+test replay::tests::harness_seed_bullion_jid_sql ... ok
+test replay::tests::harness_seed_isolate_sql_scope ... ok
+test replay::tests::harness_seed_party_upsert_sql ... ok
+test replay::tests::harness_seed_steps_order_restarts_only_when_added ... ok
+test replay::tests::harness_seed_toml_parse ... ok
+test replay::tests::harness_timing_record_and_percentiles ... ok
+test replay::tests::harness_unreachable_stack_is_an_error ... ok
+test replay::tests::replay_corpus_twice_same_result ... ok
+test replay::tests::replay_duplicate_webhook_is_idempotent ... ok
+test replay::tests::replay_harness_overhead_within_5_20_50_ms ... ok
+test replay::tests::replay_missing_ai_fixture_key_fails_closed ... ok
+test replay::tests::replay_records_t0_to_t7_per_message ... FAILED
+test replay::tests::replay_zero_write_cases_write_nothing ... ok
+
+successes:
+
+---- replay::tests::at_nfr_1_a stdout ----
+NFR-1 reply p95 1072 ms, max 1141 ms, n 24
+NFR-1 Code p95 528 ms, max 528 ms, n 14 (deadline 6000 ms)
+NFR-1 Cloud p95 1141 ms, max 1141 ms, n 10 (deadline 8000 ms)
+
+---- replay::tests::full_golden_set_replays_within_5_min_on_fake_clock stdout ----
+full golden set wall 26478 ms, 18 cases (budget 300000 ms)
+
+
+successes:
+    replay::tests::at_nfr_1_a
+    replay::tests::clock_advance_and_set_on_core_and_bridge
+    replay::tests::full_golden_set_replays_within_5_min_on_fake_clock
+    replay::tests::golden_corpus_has_every_booking_case
+    replay::tests::golden_wa_set_wired_replay_harness_p_smoke
+    replay::tests::harness_alloc_target_fails_closed
+    replay::tests::harness_corpus_loader_fails_closed
+    replay::tests::harness_cr187_at_nfr_1_a_prints_p95
+    replay::tests::harness_cr187_fake_only_timer_2000ms_still_counted
+    replay::tests::harness_cr187_fake_step_rule_per_phase
+    replay::tests::harness_cr187_mock_provider_800ms_real_wait_counted_once
+    replay::tests::harness_cr187_reply_latency_max_edges
+    replay::tests::harness_cr187_source_counts_once
+    replay::tests::harness_cr187_thresholds_and_config_unchanged
+    replay::tests::harness_db_addr_from_override
+    replay::tests::harness_given_absent_or_null_is_default
+    replay::tests::harness_given_dates
+    replay::tests::harness_given_fails_closed
+    replay::tests::harness_given_kg_and_tds_units
+    replay::tests::harness_given_loads_each_key
+    replay::tests::harness_given_real_corpus
+    replay::tests::harness_rewrite_and_check
+    replay::tests::harness_seed_bullion_jid_sql
+    replay::tests::harness_seed_isolate_sql_scope
+    replay::tests::harness_seed_party_upsert_sql
+    replay::tests::harness_seed_steps_order_restarts_only_when_added
+    replay::tests::harness_seed_toml_parse
+    replay::tests::harness_timing_record_and_percentiles
+    replay::tests::harness_unreachable_stack_is_an_error
+    replay::tests::replay_corpus_twice_same_result
+    replay::tests::replay_duplicate_webhook_is_idempotent
+    replay::tests::replay_harness_overhead_within_5_20_50_ms
+    replay::tests::replay_missing_ai_fixture_key_fails_closed
+    replay::tests::replay_zero_write_cases_write_nothing
+
+failures:
+
+---- replay::tests::at_nfr_4_a stdout ----
+
+thread 'replay::tests::at_nfr_4_a' (1721542) panicked at /home/dipen/toolaah-wt/427-cr-187-d-667/tests/e2e/replay/tests.rs:244:5:
+linux: 1 case(s) failed:
+GC-03a: asks: expected 1, got 0
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- replay::tests::replay_records_t0_to_t7_per_message stdout ----
+
+thread 'replay::tests::replay_records_t0_to_t7_per_message' (1737392) panicked at /home/dipen/toolaah-wt/427-cr-187-d-667/tests/e2e/replay/tests.rs:385:9:
+GC-04a RPL66319C08D94D81A2D9BN24: points out of order
+
+
+failures:
+    replay::tests::at_nfr_4_a
+    replay::tests::replay_records_t0_to_t7_per_message
+
+test result: FAILED. 34 passed; 2 failed; 0 ignored; 0 measured; 403 filtered out; finished in 233.91s
+
+error: test failed, to rerun pass `-p toolaah-e2e --lib`
+replay e2e exit: 101
+
+## run validity: QUORUM_LOST and 503/504 in the core and bridge logs, core health
+$ docker compose -p toolaah-cr187 -f compose.test.yml --profile full logs --no-color toolaah-core | grep -c QUORUM_LOST
+QUORUM_LOST count: 0
+toolaah-core 503 count: 0
+toolaah-core 504 count: 0
+toolaah-wa-bridge 503 count: 0
+toolaah-wa-bridge 504 count: 0
+$ curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:18080/healthz
+core health after the replay: 200
+
+## metric_latency after the replay (WA rows)
+$ psql -c "select path, outcome, count(*) from metric_latency group by 1, 2 order by 1, 2"
+  path   | outcome | count 
+---------+---------+-------
+ cloud   | ok      |    29
+ code    | ok      |   145
+ reallot | error   |    66
+ reallot | noop    |    32
+ reallot | ok      |    91
+ ui_save | ok      |     7
+(6 rows)
+
+$ psql -c "select count(*) filter (where t0 is not null and t1 is not null and t2 is not null and t3 is not null and t4 is not null and t5 is not null and t6 is not null and t7 is not null) all_eight, count(*) filter (where t0 <= t1 and t6 <= t7 and t2 <= t3 and t3 <= t4 and t4 <= t5 and t5 <= t6) ordered, count(*) rows from metric_latency where path in ('code', 'cloud', 'file')"
+ all_eight | ordered | rows 
+-----------+---------+------
+       174 |     174 |  174
+(1 row)
+
+$ psql -c "select path, t0, t1, t2, t3, t4, t5, t6, t7, outcome from metric_latency where path in ('code', 'cloud', 'file') order by t0 limit 8"
+ path |        t0        |        t1        |    t2     |    t3     |    t4     |    t5     |    t6     |        t7        | outcome 
+------+------------------+------------------+-----------+-----------+-----------+-----------+-----------+------------------+---------
+ code | 1795496400000000 | 1795496400000000 |  81477000 |  81477000 |  81477000 |  81477000 |  81477000 | 1795496400000000 | ok
+ code | 1795496400000000 | 1795496400000000 | 101686000 | 101686000 | 101686000 | 101686000 | 101686000 | 1795496400000000 | ok
+ code | 1795496400000000 | 1795496400000000 |  11569000 |  11569000 |  11569000 |  11569000 |  11569000 | 1795496400000000 | ok
+ code | 1795496400000000 | 1795496400000000 |  69658000 |  69658000 |  69658000 |  69658000 |  69658000 | 1795496400000000 | ok
+ code | 1795496400000000 | 1795496400000000 |  81477000 |  81477000 |  81477000 |  81477000 |  81477000 | 1795496400000000 | ok
+ code | 1795496400000000 | 1795496400000000 |  93575000 |  93575000 |  93575000 |  93825000 |  93825000 | 1795496400250000 | ok
+ code | 1795496400000000 | 1795496400000000 |         0 |         0 |         0 |         0 |         0 | 1795496400000000 | ok
+ code | 1795496400000000 | 1795496400000000 | 101686000 | 101686000 | 101686000 | 101686000 | 101686000 | 1795496400000000 | ok
+(8 rows)
+
+$ grep -c 'metrics: .* row not written' (core log)
+0
+
+## UI save, then a re-allot of that save
+$ psql -At -c "insert into legal_entity (name, gstin) select 'CR187 LKS', '24AAAAA0000A1Z5' where not exists (select 1 from legal_entity where name = 'CR187 LKS'); select id from legal_entity where name = 'CR187 LKS';"
+legal_entity id: 2
+POST /v1/parties -> 201
+POST /v1/trades -> 201 id 122 version 1
+PATCH /v1/trades/122 (If-Match 1) -> 200 version 2 reallot_state PENDING
+122 2
+save exit: 0
+$ psql -c "INSERT INTO outbox (kind, payload) VALUES ('reallot', '{"trade_id":122,"version":2}') RETURNING id, kind, state, payload"
+ id  |  kind   | state |             payload             
+-----+---------+-------+---------------------------------
+ 333 | reallot | NEW   | {"version": 2, "trade_id": 122}
+(1 row)
+
+INSERT 0 1
+$ until the row is DONE: curl -s -X POST http://127.0.0.1:18080/v1/test/clock -d '{"advance_ms":1000}' (at most 30 times)
+reallot row state after 30 advance(s): NEW
+$ psql -c "select id, version from trade where id = 122"
+ id  | version 
+-----+---------
+ 122 |       2
+(1 row)
+
+$ psql -c "select id, state from outbox where kind = 'reallot' and payload->>'trade_id' = '122' order by id"
+ id  | state 
+-----+-------
+ 331 | DONE
+ 332 | NEW
+ 333 | NEW
+(3 rows)
+
+
+## metric_latency re-allot and UI save rows
+$ psql -c "select path, t_commit, t_pickup, t_solve0, t_solve1, t_alloc_commit, t_visible, outcome from metric_latency where path in ('reallot','ui_save')"
+  path   | t_commit  | t_pickup  | t_solve0  | t_solve1  | t_alloc_commit | t_visible | outcome 
+---------+-----------+-----------+-----------+-----------+----------------+-----------+---------
+ reallot |           |         0 |         0 |         0 |              0 |         0 | ok
+ reallot |           |   1072000 |   1072000 |           |                |           | error
+ reallot |           |   1322000 |   1322000 |           |                |           | error
+ reallot |           |   1572000 |           |           |                |   1572000 | noop
+ reallot |           |   1572000 |   1572000 |           |                |           | error
+ reallot |           |   2589000 |           |           |                |   2589000 | noop
+ reallot |           |   2589000 |           |           |                |   2589000 | noop
+ reallot |           |   6219000 |   6219000 |           |                |           | error
+ reallot |           |   6469000 |   6469000 |   6469000 |        6469000 |   6469000 | ok
+ reallot |           |   6719000 |   6719000 |   6719000 |        6719000 |   6719000 | ok
+ reallot |           |   6969000 |           |           |                |   6969000 | noop
+ reallot |           |   6969000 |   6969000 |   6969000 |        6969000 |   6969000 | ok
+ reallot |           |   7219000 |   7219000 |   7219000 |        7219000 |   7219000 | ok
+ reallot |           |   7469000 |   7469000 |   7469000 |        7469000 |   7469000 | ok
+ reallot |           |   7969000 |   7969000 |   7969000 |        7969000 |   7969000 | ok
+ reallot |           |   8474000 |   8474000 |   8474000 |        8474000 |   8474000 | ok
+ reallot |           |   8724000 |   8724000 |   8724000 |        8724000 |   8724000 | ok
+ ui_save |   8974000 |           |           |           |                |           | ok
+ reallot |   8974000 |   8974000 |   8974000 |           |                |           | error
+ reallot |           |  10026000 |  10026000 |  10026000 |       10026000 |  10026000 | ok
+ reallot |           |  10819000 |  10819000 |           |                |           | error
+ reallot |           |  10819000 |  10819000 |  10819000 |       10819000 |  10819000 | ok
+ reallot |           |  11069000 |  11069000 |  11069000 |       11069000 |  11069000 | ok
+ reallot |           |  11319000 |  11319000 |  11319000 |       11319000 |  11319000 | ok
+ reallot |           |  11569000 |  11569000 |           |                |           | error
+ reallot |           |  11569000 |  11569000 |  11569000 |       11569000 |  11569000 | ok
+ reallot |           |  12618000 |  12618000 |           |                |           | error
+ reallot |           |  12868000 |  12868000 |           |                |           | error
+ reallot |           |  13118000 |           |           |                |  13118000 | noop
+ reallot |           |  13118000 |  13118000 |           |                |           | error
+ reallot |           |  14135000 |  14135000 |           |                |           | error
+ reallot |           |  14135000 |           |           |                |  14135000 | noop
+ reallot |           |  14135000 |           |           |                |  14135000 | noop
+ reallot |           |  17791000 |  17791000 |           |                |           | error
+ reallot |           |  18041000 |  18041000 |           |                |           | error
+ reallot |           |  18041000 |  18041000 |  18041000 |       18041000 |  18041000 | ok
+ reallot |           |  18291000 |  18291000 |  18291000 |       18291000 |  18291000 | ok
+ reallot |           |  18541000 |           |           |                |  18541000 | noop
+ reallot |           |  18541000 |  18541000 |  18541000 |       18541000 |  18541000 | ok
+ reallot |           |  18791000 |  18791000 |  18791000 |       18791000 |  18791000 | ok
+ reallot |           |  19041000 |  19041000 |  19041000 |       19041000 |  19041000 | ok
+ reallot |           |  19541000 |  19541000 |  19541000 |       19541000 |  19541000 | ok
+ reallot |           |  20316000 |  20316000 |  20316000 |       20316000 |  20316000 | ok
+ reallot |           | 116073000 | 116073000 |           |                |           | error
+ reallot |           |  20566000 |  20566000 |  20566000 |       20566000 |  20566000 | ok
+ ui_save |  20816000 |           |           |           |                |           | ok
+ reallot |  20816000 |  20816000 |  20816000 |           |                |           | error
+ reallot |           |  22908000 |  22908000 |  22908000 |       22908000 |  22908000 | ok
+ reallot |           |  23158000 |  23158000 |  23158000 |       23158000 |  23158000 | ok
+ reallot |           |  70962000 |  70962000 |           |                |           | error
+ reallot |           |  71212000 |           |           |                |  71212000 | noop
+ reallot |           |  72212000 |           |           |                |  72212000 | noop
+ reallot |           |  76139000 |  76139000 |  76139000 |       76139000 |  76139000 | ok
+ reallot |           |  76639000 |           |           |                |  76639000 | noop
+ reallot |           |  76889000 |  76889000 |  76889000 |       76889000 |  76889000 | ok
+ reallot |           |  78389000 |  78389000 |  78389000 |       78389000 |  78389000 | ok
+ reallot |           |  79931000 |  79931000 |           |                |           | error
+ reallot |           |  80975000 |  80975000 |           |                |           | error
+ reallot |           |  81225000 |  81225000 |  81225000 |       81225000 |  81225000 | ok
+ reallot |           |  81477000 |  81477000 |  81477000 |       81477000 |  81477000 | ok
+ reallot |           |  82767000 |  82767000 |           |                |           | error
+ reallot |           |  21860000 |  21860000 |  21860000 |       21860000 |  21860000 | ok
+ reallot |           |  22883000 |  22883000 |           |                |           | error
+ reallot |           |  23408000 |  23408000 |  23408000 |       23408000 |  23408000 | ok
+ reallot |           |  69658000 |  69658000 |           |                |           | error
+ reallot |           |  69658000 |  69658000 |  69658000 |       69658000 |  69658000 | ok
+ reallot |           |  70712000 |  70712000 |           |                |           | error
+ reallot |           |  70962000 |  70962000 |           |                |           | error
+ reallot |           |  71212000 |  71212000 |           |                |           | error
+ reallot |           |  72212000 |  72212000 |           |                |           | error
+ reallot |           |  72212000 |           |           |                |  72212000 | noop
+ reallot |           |  75889000 |  75889000 |           |                |           | error
+ reallot |           |  76389000 |  76389000 |  76389000 |       76389000 |  76389000 | ok
+ reallot |           |  76639000 |  76639000 |  76639000 |       76639000 |  76639000 | ok
+ reallot |           |  77139000 |  77139000 |           |                |           | error
+ reallot |           |  77139000 |  77139000 |  77139000 |       77139000 |  77139000 | ok
+ reallot |           |  77639000 |  77639000 |  77639000 |       77639000 |  77639000 | ok
+ reallot |           |  78639000 |  78639000 |  78639000 |       78639000 |  78639000 | ok
+ ui_save |  78889000 |           |           |           |                |           | ok
+ reallot |  78889000 |  78889000 |  78889000 |  78889000 |       78889000 |  78889000 | ok
+ reallot |           |  80975000 |  80975000 |           |                |           | error
+ reallot |           |  81225000 |           |           |                |  81225000 | noop
+ reallot |           |  81227000 |  81227000 |  81227000 |       81227000 |  81227000 | ok
+ reallot |           |  81477000 |           |           |                |  81477000 | noop
+ reallot |           |  81477000 |  81477000 |  81477000 |       81477000 |  81477000 | ok
+ reallot |           |  82517000 |  82517000 |           |                |           | error
+ reallot |           |  83017000 |           |           |                |  83017000 | noop
+ reallot |           |  83017000 |  83017000 |           |                |           | error
+ reallot |           |  84026000 |  84026000 |           |                |           | error
+ reallot |           |  84026000 |           |           |                |  84026000 | noop
+ reallot |           |  84026000 |           |           |                |  84026000 | noop
+ reallot |           |  87065000 |  87065000 |           |                |           | error
+ reallot |           |  87707000 |  87707000 |           |                |           | error
+ reallot |           |  87957000 |  87957000 |  87957000 |       87957000 |  87957000 | ok
+ reallot |           |  88207000 |  88207000 |  88207000 |       88207000 |  88207000 | ok
+ reallot |           |  88457000 |  88457000 |  88457000 |       88457000 |  88457000 | ok
+ reallot |           |  88707000 |           |           |                |  88707000 | noop
+ reallot |           |  88707000 |  88707000 |  88707000 |       88707000 |  88707000 | ok
+ reallot |           |  88957000 |  88957000 |  88957000 |       88957000 |  88957000 | ok
+ reallot |           |  89457000 |  89457000 |  89457000 |       89457000 |  89457000 | ok
+ reallot |           |  90207000 |  90207000 |  90207000 |       90207000 |  90207000 | ok
+ reallot |           |  90457000 |  90457000 |  90457000 |       90457000 |  90457000 | ok
+ ui_save |  90707000 |           |           |           |                |           | ok
+ reallot |  90707000 |  90707000 |  90707000 |           |                |           | error
+ reallot |           |  91764000 |  91764000 |  91764000 |       91764000 |  91764000 | ok
+ reallot |           |  92776000 |  92776000 |           |                |           | error
+ reallot |           |  92825000 |  92825000 |  92825000 |       92825000 |  92825000 | ok
+ reallot |           |  93075000 |  93075000 |  93075000 |       93075000 |  93075000 | ok
+ reallot |           |  93325000 |  93325000 |  93325000 |       93325000 |  93325000 | ok
+ reallot |           |  93825000 |  93825000 |           |                |           | error
+ reallot |           |  93825000 |  93825000 |  93825000 |       93825000 |  93825000 | ok
+ reallot |           |  94886000 |  94886000 |           |                |           | error
+ reallot |           |  94888000 |  94888000 |           |                |           | error
+ reallot |           |  95138000 |  95138000 |           |                |           | error
+ reallot |           |  96163000 |  96163000 |           |                |           | error
+ reallot |           |  96163000 |           |           |                |  96163000 | noop
+ reallot |           |  99219000 |  99219000 |           |                |           | error
+ reallot |           | 100061000 | 100061000 |           |                |           | error
+ reallot |           | 100063000 | 100063000 | 100063000 |      100063000 | 100063000 | ok
+ reallot |           | 100066000 | 100066000 | 100066000 |      100066000 | 100066000 | ok
+ reallot |           | 100070000 | 100070000 | 100070000 |      100070000 | 100070000 | ok
+ reallot |           | 100083000 | 100083000 | 100083000 |      100083000 | 100083000 | ok
+ reallot |           | 100882000 | 100882000 |           |                |           | error
+ reallot |           | 101679000 | 101679000 |           |                |           | error
+ reallot |           | 101681000 | 101681000 | 101681000 |      101681000 | 101681000 | ok
+ reallot |           | 101686000 | 101686000 | 101686000 |      101686000 | 101686000 | ok
+ reallot |           | 102992000 | 102992000 |           |                |           | error
+ reallot |           | 103242000 | 103242000 |           |                |           | error
+ reallot |           | 104264000 | 104264000 |           |                |           | error
+ reallot |           | 104264000 |           |           |                | 104264000 | noop
+ reallot |           |  95138000 |           |           |                |  95138000 | noop
+ reallot |           |  96163000 |           |           |                |  96163000 | noop
+ reallot |           |  99811000 |  99811000 |           |                |           | error
+ reallot |           | 100061000 | 100061000 | 100061000 |      100061000 | 100061000 | ok
+ reallot |           | 100066000 |           |           |                | 100066000 | noop
+ reallot |           | 100068000 | 100068000 | 100068000 |      100068000 | 100068000 | ok
+ reallot |           | 100075000 | 100075000 | 100075000 |      100075000 | 100075000 | ok
+ reallot |           | 100085000 | 100085000 | 100085000 |      100085000 | 100085000 | ok
+ ui_save | 100087000 |           |           |           |                |           | ok
+ reallot | 100087000 | 100087000 | 100087000 | 100087000 |      100087000 | 100087000 | ok
+ reallot |           | 101679000 | 101679000 |           |                |           | error
+ reallot |           | 101681000 |           |           |                | 101681000 | noop
+ reallot |           | 101684000 | 101684000 | 101684000 |      101684000 | 101684000 | ok
+ reallot |           | 101686000 |           |           |                | 101686000 | noop
+ reallot |           | 101686000 | 101686000 | 101686000 |      101686000 | 101686000 | ok
+ reallot |           | 102742000 | 102742000 |           |                |           | error
+ reallot |           | 103242000 |           |           |                | 103242000 | noop
+ reallot |           | 104264000 |           |           |                | 104264000 | noop
+ reallot |           | 107906000 | 107906000 |           |                |           | error
+ reallot |           | 108156000 | 108156000 | 108156000 |      108156000 | 108156000 | ok
+ reallot |           | 108406000 | 108406000 | 108406000 |      108406000 | 108406000 | ok
+ reallot |           | 108656000 |           |           |                | 108656000 | noop
+ reallot |           | 108656000 | 108656000 | 108656000 |      108656000 | 108656000 | ok
+ reallot |           | 108906000 | 108906000 | 108906000 |      108906000 | 108906000 | ok
+ reallot |           | 109156000 | 109156000 | 109156000 |      109156000 | 109156000 | ok
+ reallot |           | 109407000 | 109407000 | 109407000 |      109407000 | 109407000 | ok
+ reallot |           | 110157000 | 110157000 | 110157000 |      110157000 | 110157000 | ok
+ reallot |           | 110407000 | 110407000 | 110407000 |      110407000 | 110407000 | ok
+ ui_save | 110657000 |           |           |           |                |           | ok
+ reallot | 110657000 | 110657000 | 110657000 |           |                |           | error
+ reallot |           | 111711000 | 111711000 | 111711000 |      111711000 | 111711000 | ok
+ reallot |           | 112713000 | 112713000 |           |                |           | error
+ reallot |           | 112762000 | 112762000 | 112762000 |      112762000 | 112762000 | ok
+ reallot |           | 112764000 | 112764000 |           |                |           | error
+ reallot |           | 112764000 | 112764000 | 112764000 |      112764000 | 112764000 | ok
+ reallot |           | 113014000 | 113014000 | 113014000 |      113014000 | 113014000 | ok
+ reallot |           | 113514000 | 113514000 |           |                |           | error
+ reallot |           | 113514000 | 113514000 | 113514000 |      113514000 | 113514000 | ok
+ reallot |           | 114560000 | 114560000 |           |                |           | error
+ reallot |           | 114810000 | 114810000 |           |                |           | error
+ reallot |           | 115060000 |           |           |                | 115060000 | noop
+ reallot |           | 115060000 | 115060000 |           |                |           | error
+ reallot |           | 116073000 |           |           |                | 116073000 | noop
+ reallot |           | 119741000 | 119741000 |           |                |           | error
+ reallot |           | 119991000 | 119991000 | 119991000 |      119991000 | 119991000 | ok
+ reallot |           | 120491000 |           |           |                | 120491000 | noop
+ reallot |           | 120741000 | 120741000 | 120741000 |      120741000 | 120741000 | ok
+ reallot |           | 121491000 | 121491000 | 121491000 |      121491000 | 121491000 | ok
+ reallot |           | 122491000 | 122491000 | 122491000 |      122491000 | 122491000 | ok
+ ui_save | 122741000 |           |           |           |                |           | ok
+ reallot | 122741000 | 122741000 | 122741000 |           |                |           | error
+ reallot |           | 125097000 | 125097000 | 125097000 |      125097000 | 125097000 | ok
+ reallot |           | 126351000 | 126351000 |           |                |           | error
+ reallot |           | 127373000 | 127373000 |           |                |           | error
+ ui_save | 129231000 |           |           |           |                |           | ok
+ reallot | 129231000 | 129231000 |           |           |                | 129231000 | noop
+ reallot |           | 116073000 |           |           |                | 116073000 | noop
+ reallot |           | 119089000 | 119089000 |           |                |           | error
+ reallot |           | 119991000 | 119991000 |           |                |           | error
+ reallot |           | 120241000 | 120241000 | 120241000 |      120241000 | 120241000 | ok
+ reallot |           | 120491000 | 120491000 | 120491000 |      120491000 | 120491000 | ok
+ reallot |           | 120991000 | 120991000 | 120991000 |      120991000 | 120991000 | ok
+ reallot |           | 122241000 | 122241000 | 122241000 |      122241000 | 122241000 | ok
+ reallot |           | 123785000 | 123785000 | 123785000 |      123785000 | 123785000 | ok
+ reallot |           | 124847000 | 124847000 | 124847000 |      124847000 | 124847000 | ok
+ reallot |           | 125097000 | 125097000 |           |                |           | error
+ reallot |           | 125347000 | 125347000 | 125347000 |      125347000 | 125347000 | ok
+ reallot |           | 127373000 | 127373000 |           |                |           | error
+ ui_save | 129231000 |           |           |           |                |           | ok
+ reallot |           | 129231000 | 129231000 |           |                |           | error
+ reallot | 129231000 | 129231000 | 129231000 |           |                |           | error
+ reallot |           | 130231000 | 130231000 |           |                |           | error
+ reallot |           | 131231000 | 131231000 |           |                |           | error
+ reallot |           | 132231000 | 132231000 |           |                |           | error
+ reallot |           | 134231000 | 134231000 |           |                |           | error
+ reallot |           | 135231000 | 135231000 |           |                |           | error
+ reallot |           | 139231000 | 139231000 |           |                |           | error
+ reallot |           | 139231000 | 139231000 |           |                |           | error
+ reallot |           | 149231000 | 149231000 |           |                |           | error
+ reallot |           | 150231000 | 150231000 |           |                |           | error
+ reallot |           | 157231000 | 157231000 |           |                |           | error
+ reallot |           | 158231000 | 158231000 |           |                |           | error
+(212 rows)
+
+$ psql -c "select path, count(*) from metric_latency group by path order by path"
+  path   | count 
+---------+-------
+ cloud   |    29
+ code    |   145
+ reallot |   203
+ ui_save |     9
+(4 rows)
+
+reallot rows ok with all six points non-null and non-decreasing: 2
+ui_save rows: 9
+
+## the U3.02c real-clock driver's re-allot points (tests/e2e, read-only)
+$ grep -n 'fn reallot_points\|Unsupported::reallot' tests/e2e/latency/ui/real_clock.rs
+204:    fn reallot_points(
+277:                .map_err(|e| ReallotError::Unsupported(Unsupported::reallot_db(&e)))?;
+282:            .ok_or_else(|| ReallotError::Unsupported(Unsupported::reallot_db("no pool")))
+294:            .map_err(|e| ReallotError::Unsupported(Unsupported::reallot_db(&e)))
+311:    fn reallot_points(
+339:        [] if seq == 0 => Err(ReallotError::Unsupported(Unsupported::reallot_no_pickup(
+388:            return Err(ReallotError::Unsupported(Unsupported::reallot_no_pickup(
+448:            Unsupported::reallot_clock_frozen(prev, points.t_commit_us),
+
+replay e2e exit: 101
+result: FAIL (live re-allot / save checks; the replay suite exit is above)
+
+## container logs
+$ docker compose -p toolaah-cr187 -f compose.test.yml --profile full logs --no-color toolaah-core > /home/dipen/toolaah-wt/427-cr-187-d-667/evidence/CR-187/run-1/toolaah-core.log
+158 lines
+$ docker compose -p toolaah-cr187 -f compose.test.yml --profile full logs --no-color toolaah-wa-bridge > /home/dipen/toolaah-wt/427-cr-187-d-667/evidence/CR-187/run-1/toolaah-wa-bridge.log
+5 lines
+$ docker compose -p toolaah-cr187 -f compose.test.yml --profile full logs --no-color toolaah-ai-adapter > /home/dipen/toolaah-wt/427-cr-187-d-667/evidence/CR-187/run-1/toolaah-ai-adapter.log
+0 lines
+$ docker compose -p toolaah-cr187 -f compose.test.yml --profile full logs --no-color toolaah-gowa-stub > /home/dipen/toolaah-wt/427-cr-187-d-667/evidence/CR-187/run-1/toolaah-gowa-stub.log
+1 lines
+
+## down (trap)
+$ docker compose -p toolaah-cr187 -f compose.test.yml --profile full down -v
+ Container toolaah-cr187-toolaah-wa-bridge-1  Stopping
+ Container toolaah-cr187-toolaah-ai-adapter-1  Stopping
+ Container toolaah-cr187-toolaah-gowa-stub-1  Stopping
+ Container toolaah-cr187-toolaah-ai-adapter-1  Stopped
+ Container toolaah-cr187-toolaah-ai-adapter-1  Removing
+ Container toolaah-cr187-toolaah-ai-adapter-1  Removed
+ Container toolaah-cr187-toolaah-gowa-stub-1  Stopped
+ Container toolaah-cr187-toolaah-gowa-stub-1  Removing
+ Container toolaah-cr187-toolaah-gowa-stub-1  Removed
+ Container toolaah-cr187-toolaah-wa-bridge-1  Stopped
+ Container toolaah-cr187-toolaah-wa-bridge-1  Removing
+ Container toolaah-cr187-toolaah-wa-bridge-1  Removed
+ Container toolaah-cr187-toolaah-core-1  Stopping
+ Container toolaah-cr187-toolaah-core-1  Stopped
+ Container toolaah-cr187-toolaah-core-1  Removing
+ Container toolaah-cr187-toolaah-core-1  Removed
+ Container toolaah-cr187-toolaah-bridge-token-1  Stopping
+ Container toolaah-cr187-toolaah-db-seed-1  Stopping
+ Container toolaah-cr187-toolaah-postgres-standby-1  Stopping
+ Container toolaah-cr187-toolaah-bridge-token-1  Stopped
+ Container toolaah-cr187-toolaah-bridge-token-1  Removing
+ Container toolaah-cr187-toolaah-db-seed-1  Stopped
+ Container toolaah-cr187-toolaah-db-seed-1  Removing
+ Container toolaah-cr187-toolaah-bridge-token-1  Removed
+ Container toolaah-cr187-toolaah-db-seed-1  Removed
+ Container toolaah-cr187-toolaah-postgres-standby-1  Stopped
+ Container toolaah-cr187-toolaah-postgres-standby-1  Removing
+ Container toolaah-cr187-toolaah-postgres-standby-1  Removed
+ Container toolaah-cr187-toolaah-postgres-1  Stopping
+ Container toolaah-cr187-toolaah-postgres-1  Stopped
+ Container toolaah-cr187-toolaah-postgres-1  Removing
+ Container toolaah-cr187-toolaah-postgres-1  Removed
+ Volume toolaah-cr187_pgdata_t_standby  Removing
+ Volume toolaah-cr187_waqueue_t  Removing
+ Volume toolaah-cr187_pgdata_t  Removing
+ Volume toolaah-cr187_bridge_token_t  Removing
+ Network toolaah-cr187_default  Removing
+ Volume toolaah-cr187_pgdata_t_standby  Removed
+ Volume toolaah-cr187_waqueue_t  Removed
+ Volume toolaah-cr187_pgdata_t  Removed
+ Volume toolaah-cr187_bridge_token_t  Removed
+ Network toolaah-cr187_default  Removed
+down exit: 0
+$ git checkout -- compose.test.yml
+$ git status --porcelain -- compose.test.yml (expect empty)
+$ docker compose -p toolaah-cr187 ps -a (expect no containers)
+NAME      IMAGE     COMMAND   SERVICE   CREATED   STATUS    PORTS

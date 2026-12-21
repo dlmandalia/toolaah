@@ -164,6 +164,21 @@ fn at_nfr_1_a() {
             }
         }
     }
+    println!(
+        "NFR-1 reply p95 {} ms, max {} ms, n {}",
+        timing::percentile(&all, 95).unwrap_or(0),
+        all.iter().max().copied().unwrap_or(0),
+        all.len()
+    );
+    for (path, v) in &by_path {
+        println!(
+            "NFR-1 {path:?} p95 {} ms, max {} ms, n {} (deadline {} ms)",
+            timing::percentile(v, 95).unwrap_or(0),
+            v.iter().max().copied().unwrap_or(0),
+            v.len(),
+            path.deadline_ms()
+        );
+    }
     assert!(
         !all.is_empty(),
         "no message produced a reply send: nothing to measure for NFR-1"
@@ -447,6 +462,12 @@ fn full_golden_set_replays_within_5_min_on_fake_clock() {
     let start = sw.now();
     let outs = replay_all(&mut r, &cases);
     let took = sw.now().saturating_sub(start);
+    println!(
+        "full golden set wall {} ms, {} cases (budget {} ms)",
+        took.as_millis(),
+        cases.len(),
+        timing::FULL_SET_BUDGET.as_millis()
+    );
     assert_eq!(outs.len(), cases.len());
     assert!(
         took <= timing::FULL_SET_BUDGET,
@@ -640,7 +661,13 @@ fn harness_timing_record_and_percentiles() {
         ..TimingRecord::default()
     };
     assert!(rec.is_ordered());
-    assert_eq!(rec.reply_latency_ms(), Some(3_333));
+    // CR-187 (D-667): the latency is max(wall, fake), not their sum. While
+    // core works on a claim the fake clock follows real time, so both terms
+    // measure the same interval; the old sum (3_333) counted it twice.
+    assert_eq!(rec.reply_latency_ms(), Some(2_000));
+    rec.fake_advance_ms = 500;
+    assert_eq!(rec.reply_latency_ms(), Some(1_333));
+    rec.fake_advance_ms = 2_000;
     rec.t[1] = Some(t7 + 1);
     assert!(!rec.is_ordered());
     let v: Vec<u64> = (1..=100).collect();
@@ -648,6 +675,241 @@ fn harness_timing_record_and_percentiles() {
     assert_eq!(timing::percentile(&v, 95), Some(95));
     assert_eq!(timing::percentile(&v, 100), Some(100));
     assert_eq!(timing::percentile::<u64>(&[], 95), None);
+}
+
+// ---------- CR-187 (D-667): count each millisecond once ----------
+
+/// One simulated `replay_message` poll loop. `phase` gives the phase of
+/// each poll; `replied(advanced)` says whether the reply (t7) is visible
+/// now. It advances by [`timing::fake_step_ms`] exactly as the runner does
+/// (real time read only through `Stopwatch`, the sub-ms remainder carried)
+/// and returns the finished record.
+fn simulate_poll_loop(
+    cfg: &Config,
+    phase: timing::PollPhase,
+    mut replied: impl FnMut(u64) -> bool,
+) -> TimingRecord {
+    let sw = Stopwatch::new();
+    let start = sw.now();
+    let mut rec = TimingRecord {
+        case_id: "CR-187".into(),
+        msg_id: "SIM".into(),
+        ..TimingRecord::default()
+    };
+    rec.t[0] = Some(sw.wall_micros());
+    let mut last = sw.now();
+    let mut advanced: u64 = 0;
+    loop {
+        if replied(advanced) {
+            rec.t[7] = Some(sw.wall_micros());
+            rec.fake_advance_ms = advanced;
+            break;
+        }
+        let now = sw.now();
+        let ms = timing::fake_step_ms(phase, now.saturating_sub(last), cfg.step_ms);
+        if phase == timing::PollPhase::InProgress {
+            last += Duration::from_millis(ms);
+        } else {
+            last = now;
+        }
+        advanced += ms;
+        assert!(
+            sw.now().saturating_sub(start) < Duration::from_secs(20),
+            "simulated poll loop ran 20 s real without a reply"
+        );
+        std::thread::sleep(cfg.poll_pause);
+    }
+    rec
+}
+
+fn wall_ms(rec: &TimingRecord) -> u64 {
+    u64::try_from((rec.t[7].unwrap() - rec.t[0].unwrap()).max(0) / 1_000).unwrap()
+}
+
+/// Requirement 4: a mock provider that answers after 800 ms of real time,
+/// polled in the `IN_PROGRESS` phase with `Config::default()`'s
+/// `poll_pause` and `step_ms`, is counted once (>= 800, < 1600), and the
+/// fake advance is at most the wall delta plus one step.
+#[test]
+fn harness_cr187_mock_provider_800ms_real_wait_counted_once() {
+    use std::sync::Arc;
+    use std::sync::atomic::{AtomicBool, Ordering};
+    let cfg = Config::default();
+    let done = Arc::new(AtomicBool::new(false));
+    let flag = Arc::clone(&done);
+    let provider = std::thread::spawn(move || {
+        std::thread::sleep(Duration::from_millis(800));
+        flag.store(true, Ordering::SeqCst);
+    });
+    let rec = simulate_poll_loop(&cfg, timing::PollPhase::InProgress, |_| {
+        done.load(Ordering::SeqCst)
+    });
+    provider.join().unwrap();
+    let wall = wall_ms(&rec);
+    let lat = rec.reply_latency_ms().unwrap();
+    assert!(lat >= 800, "800 ms provider wait reported as {lat} ms");
+    assert!(
+        lat < 1_600,
+        "800 ms provider wait reported as {lat} ms (wall {wall}, fake {}): counted twice",
+        rec.fake_advance_ms
+    );
+    assert!(
+        rec.fake_advance_ms <= wall + cfg.step_ms,
+        "fake advance {} ms > wall {wall} ms + one step {} ms",
+        rec.fake_advance_ms,
+        cfg.step_ms
+    );
+}
+
+/// Requirement 5 and 3: a core timer that fires only on fake time (2000 ms,
+/// no claim row yet, so the fixed `step_ms` phase) still raises the latency
+/// to at least 2000 ms although almost no real time passed.
+#[test]
+fn harness_cr187_fake_only_timer_2000ms_still_counted() {
+    let cfg = Config::default();
+    let rec = simulate_poll_loop(&cfg, timing::PollPhase::NoClaim, |adv| adv >= 2_000);
+    let wall = wall_ms(&rec);
+    assert!(
+        wall < 2_000,
+        "the fake-only timer must not wait in real time (wall {wall} ms)"
+    );
+    assert_eq!(rec.fake_advance_ms, 2_000, "8 fixed steps of 250 ms");
+    let lat = rec.reply_latency_ms().unwrap();
+    assert!(lat >= 2_000, "fake-only 2000 ms timer reported as {lat} ms");
+}
+
+/// Requirement 1: the helper's rule per phase. `IN_PROGRESS` before t7
+/// tracks real time 1:1 (whole ms); no claim row and t7 seen use `step_ms`
+/// whatever the real time was.
+#[test]
+fn harness_cr187_fake_step_rule_per_phase() {
+    use timing::PollPhase::{InProgress, NoClaim, Replied};
+    let ms = Duration::from_millis;
+    assert_eq!(timing::fake_step_ms(InProgress, ms(37), 250), 37);
+    assert_eq!(timing::fake_step_ms(InProgress, ms(800), 250), 800);
+    assert_eq!(timing::fake_step_ms(InProgress, ms(1_234), 250), 1_234);
+    assert_eq!(timing::fake_step_ms(InProgress, Duration::ZERO, 250), 0);
+    assert_eq!(
+        timing::fake_step_ms(InProgress, Duration::from_micros(20_999), 250),
+        20,
+        "whole ms only; the remainder is carried by the caller"
+    );
+    assert_eq!(timing::fake_step_ms(NoClaim, ms(37), 250), 250);
+    assert_eq!(timing::fake_step_ms(NoClaim, ms(5_000), 250), 250);
+    assert_eq!(timing::fake_step_ms(NoClaim, Duration::ZERO, 250), 250);
+    assert_eq!(timing::fake_step_ms(Replied, ms(37), 250), 250);
+    assert_eq!(timing::fake_step_ms(Replied, ms(5_000), 250), 250);
+    assert_eq!(timing::fake_step_ms(NoClaim, ms(37), 100), 100);
+}
+
+/// Requirement 2: `max`, never the sum, and `None` without both points; a
+/// t7 before t0 has a zero wall term, so the fake term is the latency.
+#[test]
+fn harness_cr187_reply_latency_max_edges() {
+    let rec = |t0: Option<i64>, t7: Option<i64>, fake: u64| TimingRecord {
+        t: [t0, None, None, None, None, None, None, t7],
+        fake_advance_ms: fake,
+        ..TimingRecord::default()
+    };
+    let t0 = 1_000_000_000_i64;
+    assert_eq!(rec(None, Some(t0), 500).reply_latency_ms(), None);
+    assert_eq!(rec(Some(t0), None, 500).reply_latency_ms(), None);
+    assert_eq!(rec(None, None, 0).reply_latency_ms(), None);
+    assert_eq!(rec(Some(t0), Some(t0), 0).reply_latency_ms(), Some(0));
+    assert_eq!(rec(Some(t0), Some(t0 + 800_000), 800).reply_latency_ms(), Some(800));
+    assert_eq!(rec(Some(t0), Some(t0 + 800_000), 0).reply_latency_ms(), Some(800));
+    assert_eq!(rec(Some(t0), Some(t0), 2_000).reply_latency_ms(), Some(2_000));
+    assert_eq!(rec(Some(t0), Some(t0 + 799_999), 0).reply_latency_ms(), Some(799));
+    assert_eq!(rec(Some(t0), Some(t0 - 5_000_000), 300).reply_latency_ms(), Some(300));
+    assert_eq!(
+        rec(Some(t0), Some(t0 + 9_500_000), 9_250).reply_latency_ms(),
+        Some(9_500),
+        "the D-667 shape: 9.5 s wall + 9.25 s fake is one 9.5 s wait"
+    );
+}
+
+/// Acceptance 2 and 6 and Requirement 2's docs: no sum in `timing.rs`, no
+/// fixed-step advance in `runner.rs`, the runner advances by the helper,
+/// and both module docs cite CR-187 / D-667.
+#[test]
+fn harness_cr187_source_counts_once() {
+    let timing_src = include_str!("timing.rs");
+    let runner_src = include_str!("runner.rs");
+    assert!(!timing_src.contains("wall + self.fake_advance_ms"));
+    let body = timing_src
+        .split("fn reply_latency_ms")
+        .nth(1)
+        .and_then(|s| s.split("\n    }\n").next())
+        .expect("reply_latency_ms in timing.rs");
+    assert!(body.contains("max("), "reply_latency_ms must use max: {body}");
+    assert!(!body.contains(" + "), "reply_latency_ms must not add: {body}");
+    assert!(!runner_src.contains("advance_ms(self.cfg.step_ms)"));
+    assert!(runner_src.contains("fake_step_ms("), "runner must use the timing.rs helper");
+    assert!(!timing_src.contains("STUB"), "the red-run stub is gone");
+    assert!(
+        !timing_src.contains("Added to t7 - t0"),
+        "the fake_advance_ms doc still describes the sum"
+    );
+    for (name, src) in [("timing.rs", timing_src), ("runner.rs", runner_src)] {
+        let module_doc: String = src
+            .lines()
+            .take_while(|l| l.starts_with("//!") || l.trim().is_empty())
+            .collect::<Vec<_>>()
+            .join("\n");
+        assert!(
+            module_doc.contains("CR-187") && module_doc.contains("D-667"),
+            "{name} module doc must cite CR-187 / D-667"
+        );
+    }
+    for forbidden in ["Instant::now", "SystemTime::now"] {
+        assert!(!timing_src.contains(forbidden) && !runner_src.contains(forbidden));
+    }
+}
+
+/// Out of scope / Acceptance 5: no threshold, budget or `Config` default
+/// moved.
+#[test]
+fn harness_cr187_thresholds_and_config_unchanged() {
+    assert_eq!(timing::DEADLINE_CODE_MS, 6_000);
+    assert_eq!(timing::DEADLINE_CLOUD_MS, 8_000);
+    assert_eq!(timing::DEADLINE_FILE_MS, 15_000);
+    assert_eq!(timing::MAX_REPLY_MS, 60_000);
+    assert_eq!(timing::OVERHEAD_P50, Duration::from_millis(5));
+    assert_eq!(timing::OVERHEAD_P99, Duration::from_millis(20));
+    assert_eq!(timing::OVERHEAD_MAX, Duration::from_millis(50));
+    assert_eq!(timing::FULL_SET_BUDGET, Duration::from_secs(300));
+    let c = Config::default();
+    assert_eq!(c.poll_pause, Duration::from_millis(20));
+    assert_eq!(c.step_ms, 250);
+    assert_eq!(c.max_fake_ms, 63_000);
+    assert_eq!(c.no_claim_settle_ms, 10_000);
+    assert_eq!(c.grace_polls, 50);
+    assert_eq!(c.max_real, Duration::from_secs(30));
+}
+
+/// Requirement 7: `at_nfr_1_a` prints the overall p95 / max / n line and one
+/// p95 line per path class, before its assertions.
+#[test]
+fn harness_cr187_at_nfr_1_a_prints_p95() {
+    let src = include_str!("tests.rs");
+    let body = src
+        .split("\nfn at_nfr_1_a() {")
+        .nth(1)
+        .and_then(|s| s.split("\n}\n").next())
+        .expect("at_nfr_1_a in tests.rs");
+    let first_print = body.find("\"NFR-1 reply p95 ").expect("overall p95 println");
+    assert!(
+        body[..first_print].trim_end().ends_with("println!("),
+        "the NFR-1 reply p95 line is a println!"
+    );
+    let first_assert_on_p95 = body.find("p95 <= timing::DEADLINE_CLOUD_MS").unwrap();
+    assert!(first_print < first_assert_on_p95, "p95 is printed before it is asserted");
+    assert!(body[first_print..].contains("max "), "the line has the max");
+    assert!(body[first_print..].contains(" n "), "the line has the count");
+    assert!(
+        body.matches("println!(").count() >= 2,
+        "one more println for the per-path p95"
+    );
 }
 
 /// With nothing listening, the stub client and the runner return errors;
