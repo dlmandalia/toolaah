@@ -1,0 +1,239 @@
+{
+  "pg_version": "PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
+  "checkout": "e4826ee6 (factory/442-cr-202-d-682)",
+  "races": {
+    "first_current_do": {
+      "rounds": 100,
+      "overlapped": 100,
+      "violations": 0
+    },
+    "first_current_booking": {
+      "rounds": 100,
+      "overlapped": 100,
+      "violations": 0
+    },
+    "confirm": {
+      "rounds": 100,
+      "overlapped": 100,
+      "violations": 0
+    }
+  },
+  "r14": {
+    "r14_insert_same_jid_other_class": true,
+    "r14_move_other_class_row_onto_jid": true,
+    "r14_one_class_after_both_attacks": true
+  },
+  "lock_order": {
+    "lock_order_confirm_supersede": true,
+    "lock_order_first_current": true
+  },
+  "race_tests": {
+    "first_current_x100_party_do": true,
+    "first_current_x100_party_booking": true,
+    "confirm_x100": true
+  },
+  "leftover_databases": 0,
+  "bench": {
+    "pg_version": "16.16 (Debian 16.16-1.pgdg13+1)",
+    "ingest": {
+      "n": 200,
+      "errors": 0,
+      "p50_ms": 2.451,
+      "p95_ms": 2.696,
+      "p99_ms": 2.855,
+      "max_ms": 7.328,
+      "budget_p99_ms": 60,
+      "cap_p99_ms": null
+    },
+    "first_current": {
+      "n": 200,
+      "errors": 0,
+      "p50_ms": 3.028,
+      "p95_ms": 3.24,
+      "p99_ms": 3.538,
+      "max_ms": 4.759,
+      "budget_p99_ms": 70,
+      "cap_p99_ms": 150
+    },
+    "confirm": {
+      "n": 200,
+      "errors": 0,
+      "p50_ms": 5.525,
+      "p95_ms": 5.98,
+      "p99_ms": 6.262,
+      "max_ms": 11.952,
+      "budget_p99_ms": 85,
+      "cap_p99_ms": 150
+    },
+    "confirm_dn_adjust": {
+      "n": 200,
+      "errors": 0,
+      "p50_ms": 6.016,
+      "p95_ms": 6.478,
+      "p99_ms": 6.821,
+      "max_ms": 7.054,
+      "budget_p99_ms": 85,
+      "cap_p99_ms": 150
+    }
+  },
+  "write_once": {
+    "for_share": {
+      "expected": {
+        "session": "toolaah_app toolaah_app",
+        "sqlstate": "00000"
+      },
+      "actual": {
+        "session": "toolaah_app toolaah_app",
+        "sqlstate": "00000"
+      },
+      "pass": true
+    },
+    "update_at": {
+      "expected": {
+        "session": "toolaah_app toolaah_app",
+        "sqlstate": "P0001",
+        "message": "toolaah:bind_prompt_immutable"
+      },
+      "actual": {
+        "session": "toolaah_app toolaah_app",
+        "sqlstate": "P0001",
+        "message": "toolaah:bind_prompt_immutable"
+      },
+      "pass": true
+    },
+    "update_new_invoice_id": {
+      "expected": {
+        "session": "toolaah_app toolaah_app",
+        "sqlstate": "P0001",
+        "message": "toolaah:bind_prompt_immutable"
+      },
+      "actual": {
+        "session": "toolaah_app toolaah_app",
+        "sqlstate": "P0001",
+        "message": "toolaah:bind_prompt_immutable"
+      },
+      "pass": true
+    },
+    "delete": {
+      "expected": {
+        "session": "toolaah_app toolaah_app",
+        "sqlstate": "42501",
+        "message": "permission denied for table invoice_bind_prompt"
+      },
+      "actual": {
+        "session": "toolaah_app toolaah_app",
+        "sqlstate": "42501",
+        "message": "permission denied for table invoice_bind_prompt"
+      },
+      "pass": true
+    },
+    "truncate": {
+      "expected": {
+        "session": "toolaah_app toolaah_app",
+        "sqlstate": "42501",
+        "message": "permission denied for table invoice_bind_prompt"
+      },
+      "actual": {
+        "session": "toolaah_app toolaah_app",
+        "sqlstate": "42501",
+        "message": "permission denied for table invoice_bind_prompt"
+      },
+      "pass": true
+    },
+    "insert_on_conflict": {
+      "expected": {
+        "session": "toolaah_app toolaah_app",
+        "sqlstate": "00000"
+      },
+      "actual": {
+        "session": "toolaah_app toolaah_app",
+        "sqlstate": "00000"
+      },
+      "pass": true
+    },
+    "insert_on_conflict_rows": {
+      "expected": 0,
+      "actual": 0,
+      "pass": true
+    },
+    "token_unchanged": {
+      "expected": [
+        "cr202-token"
+      ],
+      "actual": [
+        "cr202-token"
+      ],
+      "pass": true
+    },
+    "privilege_toolaah_app_SELECT": {
+      "expected": true,
+      "actual": true,
+      "pass": true
+    },
+    "privilege_toolaah_app_INSERT": {
+      "expected": true,
+      "actual": true,
+      "pass": true
+    },
+    "privilege_toolaah_app_UPDATE": {
+      "expected": true,
+      "actual": true,
+      "pass": true
+    },
+    "privilege_toolaah_app_DELETE": {
+      "expected": false,
+      "actual": false,
+      "pass": true
+    },
+    "privilege_toolaah_app_TRUNCATE": {
+      "expected": false,
+      "actual": false,
+      "pass": true
+    },
+    "privilege_toolaah_app_TRIGGER": {
+      "expected": false,
+      "actual": false,
+      "pass": true
+    },
+    "privilege_toolaah_app_REFERENCES": {
+      "expected": false,
+      "actual": false,
+      "pass": true
+    },
+    "privilege_toolaah_ro_SELECT": {
+      "expected": true,
+      "actual": true,
+      "pass": true
+    },
+    "privilege_toolaah_ro_INSERT": {
+      "expected": false,
+      "actual": false,
+      "pass": true
+    },
+    "privilege_toolaah_ro_UPDATE": {
+      "expected": false,
+      "actual": false,
+      "pass": true
+    },
+    "privilege_toolaah_ro_DELETE": {
+      "expected": false,
+      "actual": false,
+      "pass": true
+    },
+    "privilege_toolaah_ro_TRUNCATE": {
+      "expected": false,
+      "actual": false,
+      "pass": true
+    },
+    "privilege_toolaah_ro_TRIGGER": {
+      "expected": false,
+      "actual": false,
+      "pass": true
+    },
+    "privilege_toolaah_ro_REFERENCES": {
+      "expected": false,
+      "actual": false,
+      "pass": true
+    }
+  }
+}
