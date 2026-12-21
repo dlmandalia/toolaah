@@ -54,6 +54,7 @@ use toolaah_ports::{
 };
 use toolaah_types::{AskId, TradeId, Version};
 
+use crate::wire::contacts::Cores as Contacts;
 use crate::wire::invoice::InvoiceApi;
 use crate::wire::pending_delivery::Reports;
 use crate::workers::sse_hub::Subscription;
@@ -422,6 +423,7 @@ pub struct StateBuilder {
     db: Arc<dyn Db>,
     pg: Option<Arc<PgDb>>,
     pending_delivery: Option<Arc<Reports>>,
+    contacts: Option<Arc<Contacts>>,
     trade_reader: Option<Arc<dyn TradeReader>>,
     trade_events: Option<Arc<dyn TradeEvents>>,
     invoice: Option<Arc<dyn InvoiceApi>>,
@@ -443,6 +445,7 @@ impl StateBuilder {
             db,
             pg: None,
             pending_delivery: None,
+            contacts: None,
             trade_reader: None,
             trade_events: None,
             invoice: None,
@@ -463,6 +466,13 @@ impl StateBuilder {
     /// Sets the one pending-delivery report service (not a `PORTS` slot; prod does not check it).
     pub fn set_pending_delivery(&mut self, reports: Arc<Reports>) -> &mut StateBuilder {
         self.pending_delivery = Some(reports);
+        self
+    }
+
+    /// Sets the contacts and send-switch cores `app.rs` step 10 mounts (CR-201; not a `PORTS` slot;
+    /// prod does not check it).
+    pub fn set_contacts(&mut self, contacts: Arc<Contacts>) -> &mut StateBuilder {
+        self.contacts = Some(contacts);
         self
     }
 
@@ -545,6 +555,7 @@ impl StateBuilder {
             db: self.db,
             pg: self.pg,
             pending_delivery: self.pending_delivery,
+            contacts: self.contacts,
             trade_reader: self.trade_reader,
             trade_events: self.trade_events,
             invoice: self.invoice,
@@ -641,6 +652,9 @@ pub struct AppState {
     pub pg: Option<Arc<PgDb>>,
     /// The pending-delivery report service the HTTP route and the WA handler share; `None` unwired.
     pub pending_delivery: Option<Arc<Reports>>,
+    /// The contacts and send-switch cores behind `/v1/parties/{id}/contacts` and `/send-switch`
+    /// that `app.rs` step 10 mounts (CR-201); `None` unwired, and those paths answer 503 `3004`.
+    pub contacts: Option<Arc<Contacts>>,
     /// The api `trade_reader` seam; `None` unwired.
     pub trade_reader: Option<Arc<dyn TradeReader>>,
     /// The api `trade_events` seam; `None` unwired.

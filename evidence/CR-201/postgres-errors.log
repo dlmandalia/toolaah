@@ -1,0 +1,21 @@
+toolaah-postgres-1  | 2026-12-21 16:41:02.601 UTC [117] STATEMENT:  START_REPLICATION SLOT "vps" 0/3000000 TIMELINE 1
+toolaah-postgres-1  | 2026-12-21 16:41:20.144 UTC [190] ERROR:  permission denied for table party_contact
+toolaah-postgres-1  | 2026-12-21 16:41:20.144 UTC [190] STATEMENT:  INSERT INTO party_contact (party_id, number, nickname, source_msg_id) VALUES ($1, $2, $3, $4) ON CONFLICT (party_id, number) DO NOTHING RETURNING id
+toolaah-postgres-1  | 2026-12-21 16:41:20.157 UTC [271] ERROR:  permission denied for table party_contact
+toolaah-postgres-1  | 2026-12-21 16:41:20.157 UTC [271] STATEMENT:  INSERT INTO party_contact (party_id, number, nickname, source_msg_id) VALUES ($1, $2, $3, $4) ON CONFLICT (party_id, number) DO NOTHING RETURNING id
+toolaah-postgres-1  | 2026-12-21 16:41:20.169 UTC [190] ERROR:  permission denied for table party_contact
+toolaah-postgres-1  | 2026-12-21 16:41:20.169 UTC [190] STATEMENT:  INSERT INTO party_contact (party_id, number, nickname, source_msg_id) VALUES ($1, $2, $3, $4) ON CONFLICT (party_id, number) DO NOTHING RETURNING id
+toolaah-postgres-1  | 2026-12-21 16:41:20.184 UTC [271] ERROR:  permission denied for table party_contact
+toolaah-postgres-1  | 2026-12-21 16:41:20.184 UTC [271] STATEMENT:  INSERT INTO party_contact (party_id, number, nickname, source_msg_id) VALUES ($1, $2, $3, $4) ON CONFLICT (party_id, number) DO NOTHING RETURNING id
+toolaah-postgres-1  | 2026-12-21 16:41:20.197 UTC [190] ERROR:  permission denied for table party_contact
+toolaah-postgres-1  | 2026-12-21 16:41:20.197 UTC [190] STATEMENT:  INSERT INTO party_contact (party_id, number, nickname, source_msg_id) VALUES ($1, $2, $3, $4) ON CONFLICT (party_id, number) DO NOTHING RETURNING id
+toolaah-postgres-1  | 2026-12-21 16:41:20.209 UTC [271] ERROR:  permission denied for table party_contact
+toolaah-postgres-1  | 2026-12-21 16:41:20.209 UTC [271] STATEMENT:  INSERT INTO party_contact (party_id, number, nickname, source_msg_id) VALUES ($1, $2, $3, $4) ON CONFLICT (party_id, number) DO NOTHING RETURNING id
+toolaah-postgres-1  | 2026-12-21 16:41:20.221 UTC [190] ERROR:  permission denied for table party_contact
+toolaah-postgres-1  | 2026-12-21 16:41:20.221 UTC [190] STATEMENT:  INSERT INTO party_contact (party_id, number, nickname, source_msg_id) VALUES ($1, $2, $3, $4) ON CONFLICT (party_id, number) DO NOTHING RETURNING id
+toolaah-postgres-1  | 2026-12-21 16:41:20.252 UTC [271] ERROR:  permission denied for table party_contact
+toolaah-postgres-1  | 2026-12-21 16:41:20.252 UTC [271] STATEMENT:  INSERT INTO party_contact (party_id, number, nickname, source_msg_id) VALUES ($1, $2, $3, $4) ON CONFLICT (party_id, number) DO NOTHING RETURNING id
+toolaah-postgres-1  | 2026-12-21 16:41:20.266 UTC [190] ERROR:  permission denied for table party_contact
+toolaah-postgres-1  | 2026-12-21 16:41:20.266 UTC [190] STATEMENT:  INSERT INTO party_contact (party_id, number, nickname, source_msg_id) VALUES ($1, $2, $3, $4) ON CONFLICT (party_id, number) DO NOTHING RETURNING id
+toolaah-postgres-1  | 2026-12-21 16:41:20.278 UTC [271] ERROR:  permission denied for table party_contact
+toolaah-postgres-1  | 2026-12-21 16:41:20.278 UTC [271] STATEMENT:  INSERT INTO party_contact (party_id, number, nickname, source_msg_id) VALUES ($1, $2, $3, $4) ON CONFLICT (party_id, number) DO NOTHING RETURNING id
