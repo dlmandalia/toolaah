@@ -35,50 +35,50 @@
         "DUE_SELL_TRADES": {
           "source_file": "crates/toolaah-alloc/src/pg/future_gate.rs",
           "constant": "DUE_SELL_TRADES",
-          "sql": "SELECT t.id, to_char(t.promised_date, 'YYYY-MM-DD'), v.pending, v.status, t.void FROM trade_delivery_v v JOIN trade t ON t.id = v.trade_id WHERE v.pending > 0 AND v.status IN ('OPEN', 'PART_DELIVERED') AND t.side = 'sell' AND NOT t.void AND t.promised_date <= $1::date ORDER BY t.id",
+          "sql": "SELECT t.id, to_char(t.promised_date, 'YYYY-MM-DD'), v.pending, v.status, t.void FROM trade_delivery_v v JOIN trade t ON t.id = v.trade_id WHERE t.id = ANY (ARRAY(SELECT trade_id FROM trade_open_sell_v)) AND v.pending > 0 AND v.status IN ('OPEN', 'PART_DELIVERED') AND t.side = 'sell' AND NOT t.void AND t.promised_date <= $1::date ORDER BY t.id",
           "params": [
             "2026-12-21"
           ],
           "n": 200,
           "rows": 273,
-          "p50_ms": 61.68,
-          "p95_ms": 86.399,
-          "p99_ms": 111.92,
-          "max_ms": 115.246,
-          "seq_scan_on_trade": true,
+          "p50_ms": 4.165,
+          "p95_ms": 7.247,
+          "p99_ms": 11.338,
+          "max_ms": 12.394,
+          "seq_scan_on_trade": false,
           "result_ok": true
         },
         "CANDIDATES": {
           "source_file": "crates/toolaah-alloc/src/pg/commit.rs",
           "constant": "CANDIDATES",
-          "sql": "SELECT t.id, t.side, p.legal_entity_id, to_char(t.trade_day, 'YYYY-MM-DD'), t.serial, t.qty, t.price_state, t.version, t.commodity_id FROM trade t JOIN trade_delivery_v v ON v.trade_id = t.id JOIN party p ON p.id = t.counterparty_id WHERE t.counterparty_id = $1 AND t.side = 'sell' AND NOT t.void AND v.pending > 0 AND v.status IN ('OPEN', 'PART_DELIVERED') AND t.promised_date <= $2::date ORDER BY t.id",
+          "sql": "SELECT t.id, t.side, p.legal_entity_id, to_char(t.trade_day, 'YYYY-MM-DD'), t.serial, t.qty, t.price_state, t.version, t.commodity_id FROM trade t JOIN trade_delivery_v v ON v.trade_id = t.id JOIN party p ON p.id = t.counterparty_id WHERE t.id = ANY (ARRAY(SELECT trade_id FROM trade_open_sell_v)) AND t.counterparty_id = $1 AND t.side = 'sell' AND NOT t.void AND v.pending > 0 AND v.status IN ('OPEN', 'PART_DELIVERED') AND t.promised_date <= $2::date ORDER BY t.id",
           "params": [
             1,
             "2026-12-21"
           ],
           "n": 200,
           "rows": 28,
-          "p50_ms": 16.663,
-          "p95_ms": 20.116,
-          "p99_ms": 22.635,
-          "max_ms": 24.149,
+          "p50_ms": 2.173,
+          "p95_ms": 4.291,
+          "p99_ms": 6.157,
+          "max_ms": 7.798,
           "seq_scan_on_trade": false,
           "result_ok": true
         },
         "NOT_DUE_UNTIL": {
           "source_file": "crates/toolaah-alloc/src/pg/commit.rs",
           "constant": "NOT_DUE_UNTIL",
-          "sql": "SELECT to_char(min(t.promised_date), 'YYYY-MM-DD') FROM trade t JOIN trade_delivery_v v ON v.trade_id = t.id WHERE t.counterparty_id = $1 AND t.side = 'sell' AND NOT t.void AND v.pending > 0 AND v.status IN ('OPEN', 'PART_DELIVERED') AND t.promised_date > $2::date",
+          "sql": "SELECT to_char(min(t.promised_date), 'YYYY-MM-DD') FROM trade t JOIN trade_delivery_v v ON v.trade_id = t.id WHERE t.id = ANY (ARRAY(SELECT trade_id FROM trade_open_sell_v)) AND t.counterparty_id = $1 AND t.side = 'sell' AND NOT t.void AND v.pending > 0 AND v.status IN ('OPEN', 'PART_DELIVERED') AND t.promised_date > $2::date",
           "params": [
             1,
             "2026-12-21"
           ],
           "n": 200,
           "rows": 1,
-          "p50_ms": 5.433,
-          "p95_ms": 6.527,
-          "p99_ms": 7.39,
-          "max_ms": 7.487,
+          "p50_ms": 2.09,
+          "p95_ms": 3.958,
+          "p99_ms": 5.562,
+          "max_ms": 10.011,
           "seq_scan_on_trade": false,
           "result_ok": true,
           "value": "2026-12-23"
@@ -86,7 +86,7 @@
       }
     }
   ],
-  "budget_met": false,
+  "budget_met": true,
   "results_ok": true,
-  "final_pass": false
+  "final_pass": true
 }

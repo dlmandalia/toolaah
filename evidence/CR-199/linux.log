@@ -1,40 +1,39 @@
 run: linux
-date: 2026-12-21T16:55:35Z
+date: 2026-12-21T18:00:18Z
 os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
-host: 16 CPUs, load average 8.26 10.91 10.48
+host: 16 CPUs, load average 6.27 7.01 12.70
 docker: Docker version 29.1.3, build 29.1.3-0ubuntu3~24.04.2
 python: Python 3.12.3
-checkout: cc576223 (factory/439-cr-199-d-679), /home/dipen/toolaah-wt/439-cr-199-d-679
+checkout: 4d9419b6 (factory/439-cr-199-d-679), /home/dipen/toolaah-wt/439-cr-199-d-679
 migration: contracts/sql/0227_due_scan_perf.sql (applied by the bench with the other migrations, before the seed)
 
-== container cr193-due-scan-944601 (postgres:16, trust auth, no published port)
+== container cr193-due-scan-1346079 (postgres:16, trust auth, no published port)
 server: postgres (PostgreSQL) 16.16 (Debian 16.16-1.pgdg13+1)
 
 == migrations (superuser, byte-wise name order, 0227 held back for the after phase)
-applied 46 files, last 0226_note_invoice_ref.sql
+applied 47 files, last 0228_party_send_switch_for_share_grant.sql
 
 == seed (ops/bench/due_scan/seed.sql, setseed(0.193), bench today 2026-12-21)
-seeded and analyzed in 19 s
+seeded and analyzed in 29 s
 dataset: {"total_trades": 60000, "buy": 29850, "sell": 30150, "void": 1812, "hold": 2421, "delivered": 53795, "short_closed": 1090, "open_or_part_delivered": 3303, "due_open_sell": 273, "min_trade_day": "2021-12-21", "max_trade_day": "2026-12-21", "parties": 40, "commodities": 2, "allocation_rows": 140102, "bar_rows": 137333, "receipt_rows": 29850, "party": {"id": 1, "trades": 7250, "due_open_sell": 28, "future_open_sell": 32}, "pg_version": "16.16 (Debian 16.16-1.pgdg13+1)"}
 
 == before phase (no 0227), as toolaah_app: one psql session and PREPARE per query, 10 warm-up, EXPLAIN (ANALYZE, BUFFERS), 200 timed EXECUTEs
-[before] DUE_SELL_TRADES (crates/toolaah-alloc/src/pg/future_gate.rs) params=["2026-12-21"] rows=273 n=200 p50=61.680 p95=86.399 p99=111.920 max=115.246 ms seq_scan_on_trade=True result_ok=True
-[before] DUE_SELL_TRADES sql: SELECT t.id, to_char(t.promised_date, 'YYYY-MM-DD'), v.pending, v.status, t.void FROM trade_delivery_v v JOIN trade t ON t.id = v.trade_id WHERE v.pending > 0 AND v.status IN ('OPEN', 'PART_DELIVERED') AND t.side = 'sell' AND NOT t.void AND t.promised_date <= $1::date ORDER BY t.id
-[before] CANDIDATES (crates/toolaah-alloc/src/pg/commit.rs) params=[1, "2026-12-21"] rows=28 n=200 p50=16.663 p95=20.116 p99=22.635 max=24.149 ms seq_scan_on_trade=False result_ok=True
-[before] CANDIDATES sql: SELECT t.id, t.side, p.legal_entity_id, to_char(t.trade_day, 'YYYY-MM-DD'), t.serial, t.qty, t.price_state, t.version, t.commodity_id FROM trade t JOIN trade_delivery_v v ON v.trade_id = t.id JOIN party p ON p.id = t.counterparty_id WHERE t.counterparty_id = $1 AND t.side = 'sell' AND NOT t.void AND v.pending > 0 AND v.status IN ('OPEN', 'PART_DELIVERED') AND t.promised_date <= $2::date ORDER BY t.id
-[before] NOT_DUE_UNTIL (crates/toolaah-alloc/src/pg/commit.rs) params=[1, "2026-12-21"] rows=1 value=2026-12-23 n=200 p50=5.433 p95=6.527 p99=7.390 max=7.487 ms seq_scan_on_trade=False result_ok=True
-[before] NOT_DUE_UNTIL sql: SELECT to_char(min(t.promised_date), 'YYYY-MM-DD') FROM trade t JOIN trade_delivery_v v ON v.trade_id = t.id WHERE t.counterparty_id = $1 AND t.side = 'sell' AND NOT t.void AND v.pending > 0 AND v.status IN ('OPEN', 'PART_DELIVERED') AND t.promised_date > $2::date
+[before] DUE_SELL_TRADES (crates/toolaah-alloc/src/pg/future_gate.rs) params=["2026-12-21"] rows=273 n=200 p50=4.165 p95=7.247 p99=11.338 max=12.394 ms seq_scan_on_trade=False result_ok=True
+[before] DUE_SELL_TRADES sql: SELECT t.id, to_char(t.promised_date, 'YYYY-MM-DD'), v.pending, v.status, t.void FROM trade_delivery_v v JOIN trade t ON t.id = v.trade_id WHERE t.id = ANY (ARRAY(SELECT trade_id FROM trade_open_sell_v)) AND v.pending > 0 AND v.status IN ('OPEN', 'PART_DELIVERED') AND t.side = 'sell' AND NOT t.void AND t.promised_date <= $1::date ORDER BY t.id
+[before] CANDIDATES (crates/toolaah-alloc/src/pg/commit.rs) params=[1, "2026-12-21"] rows=28 n=200 p50=2.173 p95=4.291 p99=6.157 max=7.798 ms seq_scan_on_trade=False result_ok=True
+[before] CANDIDATES sql: SELECT t.id, t.side, p.legal_entity_id, to_char(t.trade_day, 'YYYY-MM-DD'), t.serial, t.qty, t.price_state, t.version, t.commodity_id FROM trade t JOIN trade_delivery_v v ON v.trade_id = t.id JOIN party p ON p.id = t.counterparty_id WHERE t.id = ANY (ARRAY(SELECT trade_id FROM trade_open_sell_v)) AND t.counterparty_id = $1 AND t.side = 'sell' AND NOT t.void AND v.pending > 0 AND v.status IN ('OPEN', 'PART_DELIVERED') AND t.promised_date <= $2::date ORDER BY t.id
+[before] NOT_DUE_UNTIL (crates/toolaah-alloc/src/pg/commit.rs) params=[1, "2026-12-21"] rows=1 value=2026-12-23 n=200 p50=2.090 p95=3.958 p99=5.562 max=10.011 ms seq_scan_on_trade=False result_ok=True
+[before] NOT_DUE_UNTIL sql: SELECT to_char(min(t.promised_date), 'YYYY-MM-DD') FROM trade t JOIN trade_delivery_v v ON v.trade_id = t.id WHERE t.id = ANY (ARRAY(SELECT trade_id FROM trade_open_sell_v)) AND t.counterparty_id = $1 AND t.side = 'sell' AND NOT t.void AND v.pending > 0 AND v.status IN ('OPEN', 'PART_DELIVERED') AND t.promised_date > $2::date
 
 == summary (/home/dipen/toolaah-wt/439-cr-199-d-679/evidence/CR-199/summary.json)
-FAIL [before] DUE_SELL_TRADES p99 111.920 <= 50 ms (n=200)
-PASS [before] CANDIDATES p99 22.635 <= 50 ms (n=200)
-PASS [before] NOT_DUE_UNTIL p99 7.390 <= 50 ms (n=200)
-RESULT: FAIL (final phase before, budget_met=False, results_ok=True)
-bench exit: 1
-p99 budget (50 ms) not met, see summary.json budget_met: a failure for CR-199
+PASS [before] DUE_SELL_TRADES p99 11.338 <= 50 ms (n=200)
+PASS [before] CANDIDATES p99 6.157 <= 50 ms (n=200)
+PASS [before] NOT_DUE_UNTIL p99 5.562 <= 50 ms (n=200)
+RESULT: PASS (final phase before, budget_met=True, results_ok=True)
+bench exit: 0
 
 == equivalence and concurrency checks (evidence/CR-199/equiv.sh)
-== container cr199-equiv-947891 (postgres:16, trust auth, no published port)
+== container cr199-equiv-1354735 (postgres:16, trust auth, no published port)
 server: postgres (PostgreSQL) 16.16 (Debian 16.16-1.pgdg13+1)
 
 == a. migrations up to 0226 (superuser, byte-wise name order)
@@ -46,52 +45,87 @@ grants lost (toolaah_app, toolaah_ro):
 grants added (toolaah_app, toolaah_ro):
 toolaah_app INSERT on trade_alloc_sum
 toolaah_app SELECT on trade_alloc_sum
+toolaah_app SELECT on trade_open_sell_v
 toolaah_app UPDATE on trade_alloc_sum
 toolaah_ro SELECT on trade_alloc_sum
+toolaah_ro SELECT on trade_open_sell_v
 column changes (trade_delivery_v, v_pending, v_trade_position: name, position, type):
 (none)
 trade_delivery_v columns: trade_id:bigint, allocated_peti:bigint, delivered_peti:bigint, delivered_qty:bigint, pending:bigint, unallocated:bigint, status:text, closed_short:boolean, short_closed_qty:bigint, short_awaiting_decision:boolean
 
 == b. seed (ops/bench/due_scan/seed.sql) and trade_delivery_v_0216 from the 0216 file text
-seeded and analyzed in 20 s
-rows: trade_delivery_v 60000, trade_delivery_v_0216 60000, trade_alloc_sum 54965
+seeded and analyzed in 31 s
+bench party 1; due-scan constants at base 9ca3bdb5 vs this branch, dates 2026-12-21,2099-12-31
+rows: trade_delivery_v 60000, trade_delivery_v_0216 60000, trade_alloc_sum 60000
 diff seed: view-minus-0216=0 0216-minus-view=0
+  summary vs recompute: stored-minus-recompute=0 recompute-minus-stored=0
+  open sells missing from trade_open_sell_v: 0; due-scan constants new vs base: 6 compared, 0 differ
 
 == c. writes (allocation writes as toolaah_app)
 open sell 35, free bar 137334
 diff allocation insert (COMMITTED, trade 35): view-minus-0216=0 0216-minus-view=0
+  summary vs recompute: stored-minus-recompute=0 recompute-minus-stored=0
+  open sells missing from trade_open_sell_v: 0; due-scan constants new vs base: 10 compared, 0 differ
 diff allocation RELEASED: view-minus-0216=0 0216-minus-view=0
+  summary vs recompute: stored-minus-recompute=0 recompute-minus-stored=0
+  open sells missing from trade_open_sell_v: 0; due-scan constants new vs base: 10 compared, 0 differ
 diff allocation REVERSED: view-minus-0216=0 0216-minus-view=0
+  summary vs recompute: stored-minus-recompute=0 recompute-minus-stored=0
+  open sells missing from trade_open_sell_v: 0; due-scan constants new vs base: 10 compared, 0 differ
 diff allocation insert (RELEASED, same bar): view-minus-0216=0 0216-minus-view=0
+  summary vs recompute: stored-minus-recompute=0 recompute-minus-stored=0
+  open sells missing from trade_open_sell_v: 0; due-scan constants new vs base: 10 compared, 0 differ
 diff allocation delete (superuser): view-minus-0216=0 0216-minus-view=0
+  summary vs recompute: stored-minus-recompute=0 recompute-minus-stored=0
+  open sells missing from trade_open_sell_v: 0; due-scan constants new vs base: 10 compared, 0 differ
 diff bar.weight +7 (bar 35, RELEASED and REVERSED allocations, superuser): view-minus-0216=0 0216-minus-view=0
+  summary vs recompute: stored-minus-recompute=0 recompute-minus-stored=0
+  open sells missing from trade_open_sell_v: 0; due-scan constants new vs base: 10 compared, 0 differ
 diff delivery_net + delivery_net_trade insert (trade 362, resid_e4 100000): view-minus-0216=0 0216-minus-view=0
+  summary vs recompute: stored-minus-recompute=0 recompute-minus-stored=0
+  open sells missing from trade_open_sell_v: 0; due-scan constants new vs base: 14 compared, 0 differ
 diff short-close stamp (trade 1862): view-minus-0216=0 0216-minus-view=0
+  summary vs recompute: stored-minus-recompute=0 recompute-minus-stored=0
+  open sells missing from trade_open_sell_v: 0; due-scan constants new vs base: 14 compared, 0 differ
 diff trade.qty +300000 (trade 1870): view-minus-0216=0 0216-minus-view=0
+  summary vs recompute: stored-minus-recompute=0 recompute-minus-stored=0
+  open sells missing from trade_open_sell_v: 0; due-scan constants new vs base: 14 compared, 0 differ
 
-== c. inside one open toolaah_app transaction, after an allocation insert and before COMMIT
+== c. inside one open toolaah_app transaction, before COMMIT: an allocation insert, and two delivered
+   due sells reopened (trade.qty +300000; a RELEASED allocation to REVERSED), whose stored open_sell is false
+trade.qty on 4, allocation 10 of 5 to REVERSED
 in-txn 0|0
 in-txn trade 35 delivered_peti 1 pending 900000
 in-txn 0216 35 delivered_peti 1 pending 900000
+in-txn reopened 4: 0216 PART_DELIVERED pending 300000, stored open_sell false, in trade_open_sell_v true
+in-txn reopened 5: 0216 OPEN pending 10000000, stored open_sell false, in trade_open_sell_v true
+in-txn missing 0
 diff in open transaction: view-minus-0216=0|0 (view-minus-0216|0216-minus-view)
+  open sells missing from trade_open_sell_v: 0; due-scan constants new vs base: 22 compared, 0 differ
 diff after that COMMIT: view-minus-0216=0 0216-minus-view=0
+  summary vs recompute: stored-minus-recompute=0 recompute-minus-stored=0
+  open sells missing from trade_open_sell_v: 0; due-scan constants new vs base: 22 compared, 0 differ
 
 == d. second apply of 0227_due_scan_perf.sql
-before: triggers 7, functions 5, summary md5 22d95a77ec4ff059beab06d2044921b9
-after:  triggers 7, functions 5, summary md5 22d95a77ec4ff059beab06d2044921b9
+before: triggers 14, functions 8, summary md5 118f762ad3d9ec890aec9a18ff240a30
+after:  triggers 14, functions 8, summary md5 118f762ad3d9ec890aec9a18ff240a30
 diff after second apply: view-minus-0216=0 0216-minus-view=0
+  summary vs recompute: stored-minus-recompute=0 recompute-minus-stored=0
+  open sells missing from trade_open_sell_v: 0; due-scan constants new vs base: 22 compared, 0 differ
 
 == e. opposite-order commits: two toolaah_app sessions, trade FOR SHARE on T and U
-T 143, U 225; A inserts T then U, B inserts U then T, each holding its first row while the other writes
+T 4, U 143; A inserts T then U, B inserts U then T, each holding its first row while the other writes
 session a: exit 0, 1 committed, 40P01 lines: 0
 session b: exit 0, 1 committed, 40P01 lines: 0
 diff after both opposite-order commits: view-minus-0216=0 0216-minus-view=0
+  summary vs recompute: stored-minus-recompute=0 recompute-minus-stored=0
+  open sells missing from trade_open_sell_v: 0; due-scan constants new vs base: 22 compared, 0 differ
 
 equiv: PASS
 equiv exit: 0
 
-host after: load average 10.59 10.53 10.37
-$ docker ps -a --filter name=^cr193-due-scan-944601$ -q; docker ps -a --filter name=^cr199-equiv-947891$ -q
+host after: load average 13.11 11.10 12.79
+$ docker ps -a --filter name=^cr193-due-scan-1346079$ -q; docker ps -a --filter name=^cr199-equiv-1354735$ -q
 (none)
-exit: 1
-result: FAILED
+exit: 0
+result: ok
