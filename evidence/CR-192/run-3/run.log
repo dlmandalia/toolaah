@@ -1,0 +1,579 @@
+$ flock /home/dipen/.toolaah-factory/live-u322.lock bash evidence/CR-192/run.sh /home/dipen/toolaah-wt/432-cr-192-d-672
+run: live U3.01 replay after the replay runner attribution fix (CR-192, D-672), a UI save and a re-allot
+date: 2026-12-21T05:19:20Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+checkout: 2d8d9320 (factory/432-cr-192-d-672), base origin/main 9c2557a4
+docker: 29.1.3
+
+## secrets (names only)
+$ bash tests/stack-secrets.sh
+kept tests/.secrets/pg_app_password
+kept tests/.secrets/pg_mon_password
+kept tests/.secrets/pg_repl_password
+kept tests/.secrets/pg_super_password
+
+## build the test images from this checkout
+$ bash deploy/images/test/build.sh
+== build toolaah-core:test
+== build toolaah-wa-bridge:test
+== build toolaah-ai-adapter:test
+== build toolaah-gowa-stub:test
+build exit: 0
+
+## temporary compose.test.yml edit (reverted by the trap)
+$ sed: name: toolaah-test -> toolaah-cr192; drop the toolaah-postgres ports: and 127.0.0.1:55432 lines
+diff --git a/compose.test.yml b/compose.test.yml
+index 2c895a9f..dea4c523 100644
+--- a/compose.test.yml
++++ b/compose.test.yml
+@@ -20,7 +20,7 @@
+ #   TOOLAAH_TEST_DB_STANDBY_NAME=vps
+ # Password is read from tests/.secrets/pg_app_password (not in the URL / this file).
+ 
+-name: toolaah-test
++name: toolaah-cr192
+ 
+ secrets:
+   pg_app_password:
+@@ -162,8 +162,6 @@ services:
+     image: postgres:16
+     profiles: ["db", "full"]
+     hostname: toolaah-postgres
+-    ports:
+-      - "127.0.0.1:55432:5432"
+     volumes:
+       - pgdata_t:/var/lib/postgresql/data
+     secrets:
+
+## up --wait
+$ docker compose -p toolaah-cr192 -f compose.test.yml --profile full up -d --wait
+ Network toolaah-cr192_default  Creating
+ Network toolaah-cr192_default  Created
+ Volume toolaah-cr192_bridge_token_t  Creating
+ Volume toolaah-cr192_bridge_token_t  Created
+ Volume toolaah-cr192_waqueue_t  Creating
+ Volume toolaah-cr192_waqueue_t  Created
+ Volume toolaah-cr192_pgdata_t_standby  Creating
+ Volume toolaah-cr192_pgdata_t_standby  Created
+ Volume toolaah-cr192_pgdata_t  Creating
+ Volume toolaah-cr192_pgdata_t  Created
+ Container toolaah-cr192-toolaah-gowa-stub-1  Creating
+ Container toolaah-cr192-toolaah-ai-adapter-1  Creating
+ Container toolaah-cr192-toolaah-postgres-1  Creating
+ Container toolaah-cr192-toolaah-bridge-token-1  Creating
+time="2026-12-21T05:19:44Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+time="2026-12-21T05:19:44Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+time="2026-12-21T05:19:44Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+time="2026-12-21T05:19:44Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+ Container toolaah-cr192-toolaah-gowa-stub-1  Created
+ Container toolaah-cr192-toolaah-ai-adapter-1  Created
+ Container toolaah-cr192-toolaah-postgres-1  Created
+ Container toolaah-cr192-toolaah-postgres-standby-1  Creating
+time="2026-12-21T05:19:45Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+ Container toolaah-cr192-toolaah-db-seed-1  Creating
+time="2026-12-21T05:19:45Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+ Container toolaah-cr192-toolaah-bridge-token-1  Created
+ Container toolaah-cr192-toolaah-postgres-standby-1  Created
+ Container toolaah-cr192-toolaah-db-seed-1  Created
+ Container toolaah-cr192-toolaah-core-1  Creating
+time="2026-12-21T05:19:45Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+time="2026-12-21T05:19:45Z" level=warning msg="secrets `uid`, `gid` and `mode` are not supported, they will be ignored"
+ Container toolaah-cr192-toolaah-core-1  Created
+ Container toolaah-cr192-toolaah-wa-bridge-1  Creating
+ Container toolaah-cr192-toolaah-wa-bridge-1  Created
+ Container toolaah-cr192-toolaah-gowa-stub-1  Starting
+ Container toolaah-cr192-toolaah-ai-adapter-1  Starting
+ Container toolaah-cr192-toolaah-bridge-token-1  Starting
+ Container toolaah-cr192-toolaah-postgres-1  Starting
+ Container toolaah-cr192-toolaah-bridge-token-1  Started
+ Container toolaah-cr192-toolaah-ai-adapter-1  Started
+ Container toolaah-cr192-toolaah-gowa-stub-1  Started
+ Container toolaah-cr192-toolaah-postgres-1  Started
+ Container toolaah-cr192-toolaah-postgres-1  Waiting
+ Container toolaah-cr192-toolaah-postgres-1  Waiting
+ Container toolaah-cr192-toolaah-postgres-1  Healthy
+ Container toolaah-cr192-toolaah-postgres-1  Healthy
+ Container toolaah-cr192-toolaah-db-seed-1  Starting
+ Container toolaah-cr192-toolaah-postgres-standby-1  Starting
+ Container toolaah-cr192-toolaah-db-seed-1  Started
+ Container toolaah-cr192-toolaah-postgres-standby-1  Started
+ Container toolaah-cr192-toolaah-db-seed-1  Waiting
+ Container toolaah-cr192-toolaah-bridge-token-1  Waiting
+ Container toolaah-cr192-toolaah-postgres-1  Waiting
+ Container toolaah-cr192-toolaah-postgres-standby-1  Waiting
+ Container toolaah-cr192-toolaah-postgres-1  Healthy
+ Container toolaah-cr192-toolaah-bridge-token-1  Exited
+ Container toolaah-cr192-toolaah-db-seed-1  Exited
+ Container toolaah-cr192-toolaah-postgres-standby-1  Healthy
+ Container toolaah-cr192-toolaah-core-1  Starting
+ Container toolaah-cr192-toolaah-core-1  Started
+ Container toolaah-cr192-toolaah-bridge-token-1  Waiting
+ Container toolaah-cr192-toolaah-core-1  Waiting
+ Container toolaah-cr192-toolaah-bridge-token-1  Exited
+ Container toolaah-cr192-toolaah-core-1  Healthy
+ Container toolaah-cr192-toolaah-wa-bridge-1  Starting
+ Container toolaah-cr192-toolaah-wa-bridge-1  Started
+ Container toolaah-cr192-toolaah-core-1  Waiting
+ Container toolaah-cr192-toolaah-ai-adapter-1  Waiting
+ Container toolaah-cr192-toolaah-postgres-1  Waiting
+ Container toolaah-cr192-toolaah-db-seed-1  Waiting
+ Container toolaah-cr192-toolaah-wa-bridge-1  Waiting
+ Container toolaah-cr192-toolaah-bridge-token-1  Waiting
+ Container toolaah-cr192-toolaah-postgres-standby-1  Waiting
+ Container toolaah-cr192-toolaah-gowa-stub-1  Waiting
+ Container toolaah-cr192-toolaah-ai-adapter-1  Healthy
+ Container toolaah-cr192-toolaah-core-1  Healthy
+ Container toolaah-cr192-toolaah-bridge-token-1  Exited
+ Container toolaah-cr192-toolaah-db-seed-1  Exited
+ Container toolaah-cr192-toolaah-gowa-stub-1  Healthy
+ Container toolaah-cr192-toolaah-postgres-standby-1  Healthy
+ Container toolaah-cr192-toolaah-postgres-1  Healthy
+ Container toolaah-cr192-toolaah-wa-bridge-1  Healthy
+up --wait exit: 0
+SERVICE                    STATUS                      PORTS
+toolaah-ai-adapter         Up 28 seconds (healthy)     127.0.0.1:18081->8080/tcp
+toolaah-bridge-token       Exited (0) 28 seconds ago   
+toolaah-core               Up 11 seconds (healthy)     127.0.0.1:18080->8080/tcp
+toolaah-db-seed            Exited (0) 14 seconds ago   
+toolaah-gowa-stub          Up 28 seconds (healthy)     127.0.0.1:18083->8080/tcp
+toolaah-postgres           Up 28 seconds (healthy)     5432/tcp
+toolaah-postgres-standby   Up 22 seconds (healthy)     5432/tcp
+toolaah-wa-bridge          Up 6 seconds (healthy)      127.0.0.1:18082->8080/tcp
+$ ss -ltn | grep -c ':55432 ' (expect 0: 55432 is not published)
+0
+TOOLAAH_REPLAY_DB_ADDR=172.26.0.3:5432 (scratch toolaah-postgres container)
+
+## ai.chain.wa_intent for the mock provider (new Settings version), then restart core
+$ psql -c "insert into setting (key, ver, value, set_by) select 'ai.chain.wa_intent', coalesce(max(ver), 0) + 1, '[{"provider":"mock","cap_ms":null}]'::jsonb, 'system' from setting where key = 'ai.chain.wa_intent' returning key, ver, value"
+        key         | ver |                 value                  
+--------------------+-----+----------------------------------------
+ ai.chain.wa_intent |   1 | [{"cap_ms": null, "provider": "mock"}]
+(1 row)
+
+INSERT 0 1
+$ docker compose -p toolaah-cr192 -f compose.test.yml --profile full restart toolaah-core && docker compose -p toolaah-cr192 -f compose.test.yml --profile full up -d --wait --no-deps toolaah-core
+ Container toolaah-cr192-toolaah-core-1  Restarting
+ Container toolaah-cr192-toolaah-core-1  Started
+ Container toolaah-cr192-toolaah-core-1  Running
+ Container toolaah-cr192-toolaah-core-1  Waiting
+ Container toolaah-cr192-toolaah-core-1  Healthy
+core restart exit: 0
+
+## metric_latency before the replay
+$ psql -c "select path, outcome, count(*) from metric_latency group by 1, 2 order by 1, 2"
+ path | outcome | count 
+------+---------+-------
+(0 rows)
+
+
+## replay e2e, every test including the ignored stack tests
+$ cargo test -p toolaah-e2e replay -- --include-ignored --test-threads=1 --show-output
+    Finished `test` profile [unoptimized] target(s) in 0.12s
+     Running unittests lib.rs (/home/dipen/.cargo-target/930/debug/build/toolaah-e2e/a30c0921479627ad/out/toolaah_e2e-a30c0921479627ad)
+
+running 44 tests
+test replay::tests::at_nfr_1_a ... ok
+test replay::tests::at_nfr_4_a ... ok
+test replay::tests::clock_advance_and_set_on_core_and_bridge ... ok
+test replay::tests::full_golden_set_replays_within_5_min_on_fake_clock ... ok
+test replay::tests::golden_corpus_has_every_booking_case ... ok
+test replay::tests::golden_wa_set_wired_replay_harness_p_smoke ... ok
+test replay::tests::harness_alloc_target_fails_closed ... ok
+test replay::tests::harness_corpus_loader_fails_closed ... ok
+test replay::tests::harness_cr187_at_nfr_1_a_prints_p95 ... ok
+test replay::tests::harness_cr187_fake_only_timer_2000ms_still_counted ... ok
+test replay::tests::harness_cr187_fake_step_rule_per_phase ... ok
+test replay::tests::harness_cr187_mock_provider_800ms_real_wait_counted_once ... ok
+test replay::tests::harness_cr187_reply_latency_max_edges ... ok
+test replay::tests::harness_cr187_source_counts_once ... ok
+test replay::tests::harness_cr187_thresholds_and_config_unchanged ... ok
+test replay::tests::harness_cr192_earlier_target_after_t0_dropped ... ok
+test replay::tests::harness_cr192_final_ask_waits_for_text_send ... ok
+test replay::tests::harness_cr192_first_reply_arrival_order ... ok
+test replay::tests::harness_cr192_late_prev_send_is_not_next_t7 ... ok
+test replay::tests::harness_cr192_late_untargeted_send_before_t0_dropped ... ok
+test replay::tests::harness_cr192_own_and_untargeted_after_t0_attributable ... ok
+test replay::tests::harness_cr192_prev_sends_do_not_satisfy_final_wait ... ok
+test replay::tests::harness_cr192_runner_source_uses_rule ... ok
+test replay::tests::harness_db_addr_from_override ... ok
+test replay::tests::harness_given_absent_or_null_is_default ... ok
+test replay::tests::harness_given_dates ... ok
+test replay::tests::harness_given_fails_closed ... ok
+test replay::tests::harness_given_kg_and_tds_units ... ok
+test replay::tests::harness_given_loads_each_key ... ok
+test replay::tests::harness_given_real_corpus ... ok
+test replay::tests::harness_rewrite_and_check ... ok
+test replay::tests::harness_seed_bullion_jid_sql ... ok
+test replay::tests::harness_seed_isolate_sql_scope ... ok
+test replay::tests::harness_seed_party_upsert_sql ... ok
+test replay::tests::harness_seed_steps_order_restarts_only_when_added ... ok
+test replay::tests::harness_seed_toml_parse ... ok
+test replay::tests::harness_timing_record_and_percentiles ... ok
+test replay::tests::harness_unreachable_stack_is_an_error ... ok
+test replay::tests::replay_corpus_twice_same_result ... ok
+test replay::tests::replay_duplicate_webhook_is_idempotent ... ok
+test replay::tests::replay_harness_overhead_within_5_20_50_ms ... ok
+test replay::tests::replay_missing_ai_fixture_key_fails_closed ... ok
+test replay::tests::replay_records_t0_to_t7_per_message ... ok
+test replay::tests::replay_zero_write_cases_write_nothing ... ok
+
+successes:
+
+---- replay::tests::at_nfr_1_a stdout ----
+NFR-1 reply p95 1104 ms, max 1172 ms, n 24
+NFR-1 Code p95 505 ms, max 505 ms, n 14 (deadline 6000 ms)
+NFR-1 Cloud p95 1172 ms, max 1172 ms, n 10 (deadline 8000 ms)
+
+---- replay::tests::full_golden_set_replays_within_5_min_on_fake_clock stdout ----
+full golden set wall 26404 ms, 18 cases (budget 300000 ms)
+
+
+successes:
+    replay::tests::at_nfr_1_a
+    replay::tests::at_nfr_4_a
+    replay::tests::clock_advance_and_set_on_core_and_bridge
+    replay::tests::full_golden_set_replays_within_5_min_on_fake_clock
+    replay::tests::golden_corpus_has_every_booking_case
+    replay::tests::golden_wa_set_wired_replay_harness_p_smoke
+    replay::tests::harness_alloc_target_fails_closed
+    replay::tests::harness_corpus_loader_fails_closed
+    replay::tests::harness_cr187_at_nfr_1_a_prints_p95
+    replay::tests::harness_cr187_fake_only_timer_2000ms_still_counted
+    replay::tests::harness_cr187_fake_step_rule_per_phase
+    replay::tests::harness_cr187_mock_provider_800ms_real_wait_counted_once
+    replay::tests::harness_cr187_reply_latency_max_edges
+    replay::tests::harness_cr187_source_counts_once
+    replay::tests::harness_cr187_thresholds_and_config_unchanged
+    replay::tests::harness_cr192_earlier_target_after_t0_dropped
+    replay::tests::harness_cr192_final_ask_waits_for_text_send
+    replay::tests::harness_cr192_first_reply_arrival_order
+    replay::tests::harness_cr192_late_prev_send_is_not_next_t7
+    replay::tests::harness_cr192_late_untargeted_send_before_t0_dropped
+    replay::tests::harness_cr192_own_and_untargeted_after_t0_attributable
+    replay::tests::harness_cr192_prev_sends_do_not_satisfy_final_wait
+    replay::tests::harness_cr192_runner_source_uses_rule
+    replay::tests::harness_db_addr_from_override
+    replay::tests::harness_given_absent_or_null_is_default
+    replay::tests::harness_given_dates
+    replay::tests::harness_given_fails_closed
+    replay::tests::harness_given_kg_and_tds_units
+    replay::tests::harness_given_loads_each_key
+    replay::tests::harness_given_real_corpus
+    replay::tests::harness_rewrite_and_check
+    replay::tests::harness_seed_bullion_jid_sql
+    replay::tests::harness_seed_isolate_sql_scope
+    replay::tests::harness_seed_party_upsert_sql
+    replay::tests::harness_seed_steps_order_restarts_only_when_added
+    replay::tests::harness_seed_toml_parse
+    replay::tests::harness_timing_record_and_percentiles
+    replay::tests::harness_unreachable_stack_is_an_error
+    replay::tests::replay_corpus_twice_same_result
+    replay::tests::replay_duplicate_webhook_is_idempotent
+    replay::tests::replay_harness_overhead_within_5_20_50_ms
+    replay::tests::replay_missing_ai_fixture_key_fails_closed
+    replay::tests::replay_records_t0_to_t7_per_message
+    replay::tests::replay_zero_write_cases_write_nothing
+
+test result: ok. 44 passed; 0 failed; 0 ignored; 0 measured; 415 filtered out; finished in 220.26s
+
+replay e2e exit: 0
+
+## run validity: QUORUM_LOST and 503/504 in the core and bridge logs, core health
+$ docker compose -p toolaah-cr192 -f compose.test.yml --profile full logs --no-color toolaah-core | grep -c QUORUM_LOST
+QUORUM_LOST count: 0
+toolaah-core 503 count: 0
+toolaah-core 504 count: 0
+toolaah-wa-bridge 503 count: 0
+toolaah-wa-bridge 504 count: 0
+$ curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:18080/healthz
+core health after the replay: 200
+
+## metric_latency after the replay (WA rows)
+$ psql -c "select path, outcome, count(*) from metric_latency group by 1, 2 order by 1, 2"
+  path   | outcome | count 
+---------+---------+-------
+ cloud   | ok      |    29
+ code    | ok      |   145
+ reallot | error   |     8
+ reallot | noop    |   114
+ reallot | ok      |     6
+ ui_save | ok      |     7
+(6 rows)
+
+$ psql -c "select count(*) filter (where t0 is not null and t1 is not null and t2 is not null and t3 is not null and t4 is not null and t5 is not null and t6 is not null and t7 is not null) all_eight, count(*) filter (where t0 <= t1 and t6 <= t7 and t2 <= t3 and t3 <= t4 and t4 <= t5 and t5 <= t6) ordered, count(*) rows from metric_latency where path in ('code', 'cloud', 'file')"
+ all_eight | ordered | rows 
+-----------+---------+------
+       174 |     174 |  174
+(1 row)
+
+$ psql -c "select path, t0, t1, t2, t3, t4, t5, t6, t7, outcome from metric_latency where path in ('code', 'cloud', 'file') order by t0 limit 8"
+ path |        t0        |        t1        |    t2     |    t3     |    t4     |    t5     |    t6     |        t7        | outcome 
+------+------------------+------------------+-----------+-----------+-----------+-----------+-----------+------------------+---------
+ code | 1795496400000000 | 1795496400000000 |  82313000 |  82313000 |  82313000 |  82313000 |  82313000 | 1795496400000000 | ok
+ code | 1795496400000000 | 1795496400000000 | 103995000 | 103995000 | 103995000 | 103995000 | 103995000 | 1795496400000000 | ok
+ code | 1795496400000000 | 1795496400000000 |  12135000 |  12135000 |  12135000 |  12135000 |  12135000 | 1795496400000000 | ok
+ code | 1795496400000000 | 1795496400000000 |  70220000 |  70220000 |  70220000 |  70220000 |  70220000 | 1795496400000000 | ok
+ code | 1795496400000000 | 1795496400000000 |  82313000 |  82313000 |  82313000 |  82313000 |  82313000 | 1795496400000000 | ok
+ code | 1795496400000000 | 1795496400000000 |  94354000 |  94604000 |  94604000 |  94604000 |  94604000 | 1795496400250000 | ok
+ code | 1795496400000000 | 1795496400000000 |         0 |         0 |         0 |         0 |         0 | 1795496400000000 | ok
+ code | 1795496400000000 | 1795496400000000 | 103995000 | 103995000 | 103995000 | 103995000 | 103995000 | 1795496400000000 | ok
+(8 rows)
+
+$ grep -c 'metrics: .* row not written' (core log)
+0
+
+## UI save, then a re-allot of that save
+$ psql -At -c "insert into legal_entity (name, gstin) select 'CR192 LKS', '24AAAAA0000A1Z5' where not exists (select 1 from legal_entity where name = 'CR192 LKS'); select id from legal_entity where name = 'CR192 LKS';"
+legal_entity id: 2
+POST /v1/parties -> 201
+POST /v1/trades -> 201 id 122 version 1
+PATCH /v1/trades/122 (If-Match 1) -> 200 version 2 reallot_state PENDING
+122 2
+save exit: 0
+$ until every reallot row of trade 122 is DONE: curl -s -X POST http://127.0.0.1:18080/v1/test/clock -d '{"advance_ms":1000}' (at most 30 times)
+reallot rows of trade 122 after 1 advance(s): 2 row(s), 0 not DONE
+reallot: ok (every reallot row of the save is DONE)
+$ psql -c "select id, version from trade where id = 122"
+ id  | version 
+-----+---------
+ 122 |       3
+(1 row)
+
+$ psql -c "select id, state, payload from outbox where kind = 'reallot' and payload->>'trade_id' = '122' order by id"
+ id  | state |             payload             
+-----+-------+---------------------------------
+ 338 | DONE  | {"version": 1, "trade_id": 122}
+ 339 | DONE  | {"version": 2, "trade_id": 122}
+(2 rows)
+
+
+## metric_latency re-allot and UI save rows
+$ psql -c "select path, t_commit, t_pickup, t_solve0, t_solve1, t_alloc_commit, t_visible, outcome from metric_latency where path in ('reallot','ui_save')"
+  path   | t_commit  | t_pickup  | t_solve0  | t_solve1  | t_alloc_commit | t_visible | outcome 
+---------+-----------+-----------+-----------+-----------+----------------+-----------+---------
+ reallot |           |         0 |           |           |                |         0 | noop
+ reallot |           |   1081000 |           |           |                |   1081000 | noop
+ reallot |           |   1331000 |           |           |                |   1331000 | noop
+ reallot |           |   1581000 |           |           |                |   1581000 | noop
+ reallot |           |   6279000 |   6279000 |           |                |           | error
+ reallot |           |   6529000 |           |           |                |   6529000 | noop
+ reallot |           |   6779000 |           |           |                |   6779000 | noop
+ reallot |           |   7029000 |           |           |                |   7029000 | noop
+ reallot |           |   7279000 |           |           |                |   7279000 | noop
+ reallot |           |   7529000 |           |           |                |   7529000 | noop
+ reallot |           |   8029000 |           |           |                |   8029000 | noop
+ reallot |           |   8779000 |           |           |                |   8779000 | noop
+ reallot |           |   9029000 |           |           |                |   9029000 | noop
+ ui_save |   9279000 |           |           |           |                |           | ok
+ reallot |   9279000 |   9279000 |   9279000 |           |                |           | error
+ reallot |           |  10336000 |           |           |                |  10336000 | noop
+ reallot |           |  11385000 |           |           |                |  11385000 | noop
+ reallot |           |  11635000 |           |           |                |  11635000 | noop
+ reallot |           |  11885000 |           |           |                |  11885000 | noop
+ reallot |           |  12135000 |           |           |                |  12135000 | noop
+ reallot |           |  13176000 |           |           |                |  13176000 | noop
+ reallot |           |  13426000 |           |           |                |  13426000 | noop
+ reallot |           |  13676000 |           |           |                |  13676000 | noop
+ reallot |           |  18368000 |  18368000 |           |                |           | error
+ reallot |           |  18618000 |           |           |                |  18618000 | noop
+ reallot |           |  18868000 |           |           |                |  18868000 | noop
+ reallot |           |  19118000 |           |           |                |  19118000 | noop
+ reallot |           |  19368000 |           |           |                |  19368000 | noop
+ reallot |           |  19618000 |           |           |                |  19618000 | noop
+ reallot |           |  20118000 |           |           |                |  20118000 | noop
+ reallot |           |  20868000 |           |           |                |  20868000 | noop
+ reallot |           |  21118000 |           |           |                |  21118000 | noop
+ ui_save |  21368000 |           |           |           |                |           | ok
+ reallot |  21368000 |  21368000 |  21368000 |  21368000 |       21368000 |  21368000 | ok
+ reallot |           |  22432000 |           |           |                |  22432000 | noop
+ reallot |           |  23470000 |           |           |                |  23470000 | noop
+ reallot |           |  23720000 |           |           |                |  23720000 | noop
+ reallot |           |  23970000 |           |           |                |  23970000 | noop
+ reallot |           |  71530000 |           |           |                |  71530000 | noop
+ reallot |           |  76459000 |  76459000 |           |                |           | error
+ reallot |           |  76959000 |           |           |                |  76959000 | noop
+ reallot |           |  77459000 |           |           |                |  77459000 | noop
+ reallot |           |  78209000 |           |           |                |  78209000 | noop
+ reallot |           |  78959000 |           |           |                |  78959000 | noop
+ reallot |           |  80512000 |           |           |                |  80512000 | noop
+ reallot |           |  81563000 |           |           |                |  81563000 | noop
+ reallot |           |  81813000 |           |           |                |  81813000 | noop
+ reallot |           |  82313000 |           |           |                |  82313000 | noop
+ reallot |           |  70220000 |           |           |                |  70220000 | noop
+ reallot |           |  71280000 |           |           |                |  71280000 | noop
+ reallot |           |  71780000 |           |           |                |  71780000 | noop
+ reallot |           |  76709000 |           |           |                |  76709000 | noop
+ reallot |           |  77209000 |           |           |                |  77209000 | noop
+ reallot |           |  77709000 |           |           |                |  77709000 | noop
+ reallot |           |  79209000 |           |           |                |  79209000 | noop
+ ui_save |  79459000 |           |           |           |                |           | ok
+ reallot |  79459000 |  79459000 |  79459000 |  79459000 |       79459000 |  79459000 | ok
+ reallot |           |  82063000 |           |           |                |  82063000 | noop
+ reallot |           |  82313000 |           |           |                |  82313000 | noop
+ reallot |           |  83366000 |           |           |                |  83366000 | noop
+ reallot |           |  83616000 |           |           |                |  83616000 | noop
+ reallot |           |  83866000 |           |           |                |  83866000 | noop
+ reallot |           |  88518000 |  88518000 |           |                |           | error
+ reallot |           |  88768000 |           |           |                |  88768000 | noop
+ reallot |           |  89018000 |           |           |                |  89018000 | noop
+ reallot |           |  89268000 |           |           |                |  89268000 | noop
+ reallot |           |  89518000 |           |           |                |  89518000 | noop
+ reallot |           |  89768000 |           |           |                |  89768000 | noop
+ reallot |           |  90268000 |           |           |                |  90268000 | noop
+ reallot |           |  91018000 |           |           |                |  91018000 | noop
+ reallot |           |  91268000 |           |           |                |  91268000 | noop
+ ui_save |  91518000 |           |           |           |                |           | ok
+ reallot |  91518000 |  91518000 |  91518000 |  91518000 |       91518000 |  91518000 | ok
+ reallot |           |  92563000 |           |           |                |  92563000 | noop
+ reallot |           |  93604000 |           |           |                |  93604000 | noop
+ reallot |           |  93854000 |           |           |                |  93854000 | noop
+ reallot |           |  94104000 |           |           |                |  94104000 | noop
+ reallot |           |  94604000 |           |           |                |  94604000 | noop
+ reallot |           |  95659000 |           |           |                |  95659000 | noop
+ reallot |           |  95909000 |           |           |                |  95909000 | noop
+ reallot |           |  96159000 |           |           |                |  96159000 | noop
+ reallot |           | 100602000 | 100602000 |           |                |           | error
+ reallot |           | 100852000 |           |           |                | 100852000 | noop
+ reallot |           | 101102000 |           |           |                | 101102000 | noop
+ reallot |           | 101352000 |           |           |                | 101352000 | noop
+ reallot |           | 101602000 |           |           |                | 101602000 | noop
+ reallot |           | 101604000 |           |           |                | 101604000 | noop
+ reallot |           | 102361000 |           |           |                | 102361000 | noop
+ ui_save | 102363000 |           |           |           |                |           | ok
+ reallot | 102363000 | 102363000 | 102363000 | 102363000 |      102363000 | 102363000 | ok
+ reallot |           | 103993000 |           |           |                | 103993000 | noop
+ reallot |           | 103995000 |           |           |                | 103995000 | noop
+ reallot |           | 105287000 |           |           |                | 105287000 | noop
+ reallot |           | 101857000 |           |           |                | 101857000 | noop
+ reallot |           | 102359000 |           |           |                | 102359000 | noop
+ reallot |           | 103174000 |           |           |                | 103174000 | noop
+ reallot |           | 103987000 |           |           |                | 103987000 | noop
+ reallot |           | 103990000 |           |           |                | 103990000 | noop
+ reallot |           | 103995000 |           |           |                | 103995000 | noop
+ reallot |           | 105037000 |           |           |                | 105037000 | noop
+ reallot |           | 105537000 |           |           |                | 105537000 | noop
+ reallot |           | 110215000 | 110215000 |           |                |           | error
+ reallot |           | 110465000 |           |           |                | 110465000 | noop
+ reallot |           | 110715000 |           |           |                | 110715000 | noop
+ reallot |           | 110965000 |           |           |                | 110965000 | noop
+ reallot |           | 111215000 |           |           |                | 111215000 | noop
+ reallot |           | 111465000 |           |           |                | 111465000 | noop
+ reallot |           | 111965000 |           |           |                | 111965000 | noop
+ reallot |           | 112715000 |           |           |                | 112715000 | noop
+ reallot |           | 112965000 |           |           |                | 112965000 | noop
+ ui_save | 113215000 |           |           |           |                |           | ok
+ reallot | 113215000 | 113215000 | 113215000 | 113215000 |      113215000 | 113215000 | ok
+ reallot |           | 114257000 |           |           |                | 114257000 | noop
+ reallot |           | 115295000 |           |           |                | 115295000 | noop
+ reallot |           | 115545000 |           |           |                | 115545000 | noop
+ reallot |           | 115795000 |           |           |                | 115795000 | noop
+ reallot |           | 116295000 |           |           |                | 116295000 | noop
+ reallot |           | 117336000 |           |           |                | 117336000 | noop
+ reallot |           | 117586000 |           |           |                | 117586000 | noop
+ reallot |           | 117836000 |           |           |                | 117836000 | noop
+ reallot |           | 122526000 | 122526000 |           |                |           | error
+ reallot |           | 122776000 |           |           |                | 122776000 | noop
+ reallot |           | 123026000 |           |           |                | 123026000 | noop
+ reallot |           | 123276000 |           |           |                | 123276000 | noop
+ reallot |           | 123526000 |           |           |                | 123526000 | noop
+ reallot |           | 123776000 |           |           |                | 123776000 | noop
+ reallot |           | 124276000 |           |           |                | 124276000 | noop
+ reallot |           | 125026000 |           |           |                | 125026000 | noop
+ reallot |           | 125276000 |           |           |                | 125276000 | noop
+ ui_save | 125526000 |           |           |           |                |           | ok
+ reallot | 125526000 | 125526000 | 125526000 | 125526000 |      125526000 | 125526000 | ok
+ reallot |           | 126586000 |           |           |                | 126586000 | noop
+ reallot |           | 127626000 |           |           |                | 127626000 | noop
+ reallot |           | 128126000 |           |           |                | 128126000 | noop
+ ui_save | 131996000 |           |           |           |                |           | ok
+ reallot | 131996000 | 131996000 |           |           |                | 131996000 | noop
+ reallot |           | 127876000 |           |           |                | 127876000 | noop
+ ui_save | 131996000 |           |           |           |                |           | ok
+ reallot | 131996000 | 131996000 | 132996000 | 132996000 |      132996000 | 132996000 | ok
+(139 rows)
+
+$ psql -c "select path, count(*) from metric_latency group by path order by path"
+  path   | count 
+---------+-------
+ cloud   |    29
+ code    |   145
+ reallot |   130
+ ui_save |     9
+(4 rows)
+
+reallot rows ok with all six points non-null and non-decreasing: 7
+ui_save rows: 9
+
+## the U3.02c real-clock driver's re-allot points (tests/e2e, read-only)
+$ grep -n 'fn reallot_points\|Unsupported::reallot' tests/e2e/latency/ui/real_clock.rs
+204:    fn reallot_points(
+277:                .map_err(|e| ReallotError::Unsupported(Unsupported::reallot_db(&e)))?;
+282:            .ok_or_else(|| ReallotError::Unsupported(Unsupported::reallot_db("no pool")))
+294:            .map_err(|e| ReallotError::Unsupported(Unsupported::reallot_db(&e)))
+311:    fn reallot_points(
+339:        [] if seq == 0 => Err(ReallotError::Unsupported(Unsupported::reallot_no_pickup(
+388:            return Err(ReallotError::Unsupported(Unsupported::reallot_no_pickup(
+448:            Unsupported::reallot_clock_frozen(prev, points.t_commit_us),
+
+replay e2e exit: 0
+result: PASS (live re-allot / save checks; the replay suite exit is above)
+
+## container logs
+$ docker compose -p toolaah-cr192 -f compose.test.yml --profile full logs --no-color toolaah-core > /home/dipen/toolaah-wt/432-cr-192-d-672/evidence/CR-192/run-3/toolaah-core.log
+87 lines
+$ docker compose -p toolaah-cr192 -f compose.test.yml --profile full logs --no-color toolaah-wa-bridge > /home/dipen/toolaah-wt/432-cr-192-d-672/evidence/CR-192/run-3/toolaah-wa-bridge.log
+5 lines
+$ docker compose -p toolaah-cr192 -f compose.test.yml --profile full logs --no-color toolaah-ai-adapter > /home/dipen/toolaah-wt/432-cr-192-d-672/evidence/CR-192/run-3/toolaah-ai-adapter.log
+0 lines
+$ docker compose -p toolaah-cr192 -f compose.test.yml --profile full logs --no-color toolaah-gowa-stub > /home/dipen/toolaah-wt/432-cr-192-d-672/evidence/CR-192/run-3/toolaah-gowa-stub.log
+1 lines
+
+## down (trap)
+$ docker compose -p toolaah-cr192 -f compose.test.yml --profile full down -v
+ Container toolaah-cr192-toolaah-gowa-stub-1  Stopping
+ Container toolaah-cr192-toolaah-wa-bridge-1  Stopping
+ Container toolaah-cr192-toolaah-ai-adapter-1  Stopping
+ Container toolaah-cr192-toolaah-ai-adapter-1  Stopped
+ Container toolaah-cr192-toolaah-ai-adapter-1  Removing
+ Container toolaah-cr192-toolaah-ai-adapter-1  Removed
+ Container toolaah-cr192-toolaah-gowa-stub-1  Stopped
+ Container toolaah-cr192-toolaah-gowa-stub-1  Removing
+ Container toolaah-cr192-toolaah-gowa-stub-1  Removed
+ Container toolaah-cr192-toolaah-wa-bridge-1  Stopped
+ Container toolaah-cr192-toolaah-wa-bridge-1  Removing
+ Container toolaah-cr192-toolaah-wa-bridge-1  Removed
+ Container toolaah-cr192-toolaah-core-1  Stopping
+ Container toolaah-cr192-toolaah-core-1  Stopped
+ Container toolaah-cr192-toolaah-core-1  Removing
+ Container toolaah-cr192-toolaah-core-1  Removed
+ Container toolaah-cr192-toolaah-db-seed-1  Stopping
+ Container toolaah-cr192-toolaah-bridge-token-1  Stopping
+ Container toolaah-cr192-toolaah-postgres-standby-1  Stopping
+ Container toolaah-cr192-toolaah-bridge-token-1  Stopped
+ Container toolaah-cr192-toolaah-bridge-token-1  Removing
+ Container toolaah-cr192-toolaah-db-seed-1  Stopped
+ Container toolaah-cr192-toolaah-db-seed-1  Removing
+ Container toolaah-cr192-toolaah-bridge-token-1  Removed
+ Container toolaah-cr192-toolaah-db-seed-1  Removed
+ Container toolaah-cr192-toolaah-postgres-standby-1  Stopped
+ Container toolaah-cr192-toolaah-postgres-standby-1  Removing
+ Container toolaah-cr192-toolaah-postgres-standby-1  Removed
+ Container toolaah-cr192-toolaah-postgres-1  Stopping
+ Container toolaah-cr192-toolaah-postgres-1  Stopped
+ Container toolaah-cr192-toolaah-postgres-1  Removing
+ Container toolaah-cr192-toolaah-postgres-1  Removed
+ Volume toolaah-cr192_pgdata_t  Removing
+ Volume toolaah-cr192_waqueue_t  Removing
+ Volume toolaah-cr192_bridge_token_t  Removing
+ Volume toolaah-cr192_pgdata_t_standby  Removing
+ Network toolaah-cr192_default  Removing
+ Volume toolaah-cr192_waqueue_t  Removed
+ Volume toolaah-cr192_pgdata_t  Removed
+ Volume toolaah-cr192_bridge_token_t  Removed
+ Volume toolaah-cr192_pgdata_t_standby  Removed
+ Network toolaah-cr192_default  Removed
+down exit: 0
+$ git checkout -- compose.test.yml
+$ git status --porcelain -- compose.test.yml (expect empty)
+$ docker compose -p toolaah-cr192 ps -a (expect no containers)
+NAME      IMAGE     COMMAND   SERVICE   CREATED   STATUS    PORTS

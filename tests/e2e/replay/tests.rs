@@ -1513,3 +1513,311 @@ fn harness_alloc_target_fails_closed() {
     assert!(runner::alloc_target(&[vec![7]]).is_err());
     assert!(runner::alloc_target(&[vec![7, 0]]).is_err());
 }
+
+// ---- CR-192 (D-672): a message's t7 is only its own reply ----
+
+/// The corpus group chat every case shares (`relevant()` matches it by digits).
+const CR192_GROUP: &str = "120363000000000000@g.us";
+/// t0 of `CUR` in the CR-192 cases.
+const CR192_T0: &str = "2026-12-21T10:00:00.000Z";
+
+fn cr192_t0() -> i64 {
+    timing::parse_iso_utc_micros(CR192_T0).unwrap()
+}
+
+/// An ISO time `ms` milliseconds after (negative: before) `CR192_T0`.
+fn cr192_at(ms: i64) -> String {
+    let us = u64::try_from(cr192_t0() + ms * 1_000).unwrap();
+    crate::booking_post::ops::rfc3339_utc(std::time::UNIX_EPOCH + Duration::from_micros(us))
+}
+
+/// A text send to the group, quoting `reply_to` when given.
+fn cr192_text(seq: u64, reply_to: Option<&str>, at_ms: i64, body: &str) -> super::stub::SendRecord {
+    let mut fields = json!({"phone": CR192_GROUP, "message": body});
+    if let Some(r) = reply_to {
+        fields["reply_message_id"] = json!(r);
+    }
+    super::stub::parse_record(&json!({
+        "seq": seq, "kind": "text", "path": "/send/message", "fields": fields,
+        "message_id": format!("3EB0{seq}"), "received_at": cr192_at(at_ms)
+    }))
+    .unwrap()
+}
+
+/// A reaction send to the group targeting `target`.
+fn cr192_reaction(seq: u64, target: &str, emoji: &str, at_ms: i64) -> super::stub::SendRecord {
+    super::stub::parse_record(&json!({
+        "seq": seq, "kind": "reaction", "path": format!("/message/{target}/reaction"),
+        "fields": {"message_id": target, "phone": CR192_GROUP, "emoji": emoji},
+        "message_id": format!("3EB0{seq}"), "received_at": cr192_at(at_ms)
+    }))
+    .unwrap()
+}
+
+fn cr192_prev() -> Vec<String> {
+    vec!["PREV".to_string()]
+}
+
+/// Requirement 5 / Acceptance 3, the race: after `CUR`'s `last_seq` read and
+/// before its webhook post, a late send of `PREV` lands (5 ms before t0).
+/// It must not become `CUR`'s t7; `CUR`'s own reply does, and t0 <= t7.
+#[test]
+fn harness_cr192_late_prev_send_is_not_next_t7() {
+    let t0 = cr192_t0();
+    let sends = vec![
+        cr192_text(11, Some("PREV"), -5, "PREV late result"),
+        cr192_reaction(12, "CUR", EYES, 40),
+        cr192_text(13, Some("CUR"), 900, "CUR reply"),
+    ];
+    assert!(sends[0].received_at_micros < t0, "fixture: (a) lands before t0");
+    let got = runner::first_reply(&sends, "CUR", &cr192_prev(), t0)
+        .expect("CUR's own reply must be found");
+    assert_eq!(
+        got.seq, 13,
+        "t7 must be CUR's reply (c), got seq {} at {} us vs t0 {} us (t7 - t0 = {} us)",
+        got.seq,
+        got.received_at_micros,
+        t0,
+        got.received_at_micros - t0
+    );
+    let rec = TimingRecord {
+        t: [Some(t0), None, None, None, None, None, None, Some(got.received_at_micros)],
+        ..TimingRecord::default()
+    };
+    assert!(rec.is_ordered(), "points out of order: t0 {t0} t7 {}", got.received_at_micros);
+    assert!(!runner::attributable(&sends[0], "CUR", &cr192_prev(), t0));
+    assert!(runner::attributable(&sends[1], "CUR", &cr192_prev(), t0));
+    assert!(runner::attributable(&sends[2], "CUR", &cr192_prev(), t0));
+}
+
+/// Requirement 5, same race with no target id: the late send only matches
+/// the chat digits and lands before t0, so it is not attributable.
+#[test]
+fn harness_cr192_late_untargeted_send_before_t0_dropped() {
+    let t0 = cr192_t0();
+    let sends = vec![
+        cr192_text(21, None, -5, "late, quotes nothing"),
+        cr192_reaction(22, "CUR", EYES, 40),
+        cr192_text(23, Some("CUR"), 900, "CUR reply"),
+    ];
+    assert!(!runner::attributable(&sends[0], "CUR", &cr192_prev(), t0));
+    let got = runner::first_reply(&sends, "CUR", &cr192_prev(), t0).expect("CUR reply");
+    assert_eq!(got.seq, 23, "t7 picked seq {} (t7 - t0 = {} us)", got.seq, got.received_at_micros - t0);
+    // One microsecond before t0 is still before t0.
+    let mut edge = cr192_text(24, None, 0, "edge");
+    edge.received_at_micros = t0 - 1;
+    assert!(!runner::attributable(&edge, "CUR", &cr192_prev(), t0));
+}
+
+/// Requirement 5: a send that targets an earlier message is never `CUR`'s,
+/// even when it arrives after t0 (text or reaction, any earlier id).
+#[test]
+fn harness_cr192_earlier_target_after_t0_dropped() {
+    let t0 = cr192_t0();
+    let earlier = vec!["P1".to_string(), "PREV".to_string()];
+    for at in [0, 1, 900, 60_000] {
+        assert!(!runner::attributable(&cr192_text(31, Some("PREV"), at, "x"), "CUR", &earlier, t0));
+        assert!(!runner::attributable(&cr192_text(32, Some("P1"), at, "x"), "CUR", &earlier, t0));
+        assert!(!runner::attributable(&cr192_reaction(33, "PREV", THUMBS_UP, at), "CUR", &earlier, t0));
+    }
+    let only_prev = vec![cr192_text(34, Some("PREV"), 900, "PREV result after t0")];
+    assert!(
+        runner::first_reply(&only_prev, "CUR", &earlier, t0).is_none(),
+        "a PREV send after t0 must not be CUR's t7"
+    );
+}
+
+/// Requirement 5: `CUR`'s own sends count, and a group send at or after t0
+/// that quotes nothing counts too (a reply that does not quote the message).
+#[test]
+fn harness_cr192_own_and_untargeted_after_t0_attributable() {
+    let t0 = cr192_t0();
+    let prev = cr192_prev();
+    assert!(runner::attributable(&cr192_text(41, Some("CUR"), 900, "r"), "CUR", &prev, t0));
+    assert!(runner::attributable(&cr192_reaction(42, "CUR", THUMBS_UP, 900), "CUR", &prev, t0));
+    assert!(runner::attributable(&cr192_text(43, None, 0, "at t0"), "CUR", &prev, t0));
+    assert!(runner::attributable(&cr192_text(44, None, 700, "ask"), "CUR", &prev, t0));
+    // A target that is neither earlier nor current falls back to the t0 rule.
+    assert!(runner::attributable(&cr192_text(45, Some("OTHER"), 10, "x"), "CUR", &prev, t0));
+    assert!(!runner::attributable(&cr192_text(46, Some("OTHER"), -10, "x"), "CUR", &prev, t0));
+    // First message of a case: no earlier ids.
+    assert!(runner::attributable(&cr192_text(47, Some("CUR"), 5, "r"), "CUR", &[], t0));
+
+    let sends = vec![
+        cr192_reaction(48, "CUR", EYES, 30),
+        cr192_text(49, None, 700, "ask, quotes nothing"),
+    ];
+    let got = runner::first_reply(&sends, "CUR", &prev, t0).expect("unquoted reply is found");
+    assert_eq!(got.seq, 49);
+    // Only 👀 is skipped; a 👍 is a result.
+    let thumbs = vec![cr192_reaction(50, "CUR", EYES, 30), cr192_reaction(51, "CUR", THUMBS_UP, 60)];
+    assert_eq!(runner::first_reply(&thumbs, "CUR", &prev, t0).map(|s| s.seq), Some(51));
+    let eyes_only = vec![cr192_reaction(52, "CUR", EYES, 30)];
+    assert!(runner::first_reply(&eyes_only, "CUR", &prev, t0).is_none());
+    assert!(runner::first_reply(&[], "CUR", &prev, t0).is_none());
+}
+
+/// `first_reply` keeps arrival order among attributable sends: the earliest
+/// own reply wins, never a later one.
+#[test]
+fn harness_cr192_first_reply_arrival_order() {
+    let t0 = cr192_t0();
+    let sends = vec![
+        cr192_text(61, Some("PREV"), -20, "prev"),
+        cr192_text(62, Some("PREV"), 100, "prev after t0"),
+        cr192_text(63, Some("CUR"), 400, "first"),
+        cr192_text(64, Some("CUR"), 800, "second"),
+    ];
+    let got = runner::first_reply(&sends, "CUR", &cr192_prev(), t0).unwrap();
+    assert_eq!(got.seq, 63);
+}
+
+/// Requirement 5, final-message wait (GC-04a-style `expect`: writes 2, 👀,
+/// no reply_re): `PREV`'s 👀 and result send do not satisfy `CUR`.
+#[test]
+fn harness_cr192_prev_sends_do_not_satisfy_final_wait() {
+    let t0 = cr192_t0();
+    let prev = cr192_prev();
+    let e = corpus::Expect {
+        writes: 2,
+        asks: 0,
+        reply_re: None,
+        eyes: true,
+    };
+    let all = vec![
+        cr192_reaction(71, "PREV", EYES, 50),
+        cr192_text(72, Some("PREV"), 300, "PREV result"),
+    ];
+    let attr: Vec<_> = all
+        .iter()
+        .filter(|s| runner::attributable(s, "CUR", &prev, t0))
+        .cloned()
+        .collect();
+    let has_t7 = runner::first_reply(&all, "CUR", &prev, t0).is_some();
+    assert!(!has_t7, "PREV's result is not CUR's t7");
+    assert!(
+        !runner::satisfied(Some(&e), &attr, has_t7),
+        "PREV's 👀 + result must not end CUR's wait"
+    );
+    // Non-final message: PREV's result does not end CUR's wait either.
+    assert!(!runner::satisfied(None, &attr, has_t7));
+
+    // CUR's own 👀 and result do.
+    let mut own = all.clone();
+    own.push(cr192_reaction(73, "CUR", EYES, 60));
+    own.push(cr192_text(74, Some("CUR"), 900, "CUR result"));
+    let attr: Vec<_> = own
+        .iter()
+        .filter(|s| runner::attributable(s, "CUR", &prev, t0))
+        .cloned()
+        .collect();
+    let t7 = runner::first_reply(&own, "CUR", &prev, t0).map(|s| s.seq);
+    assert_eq!(t7, Some(74));
+    assert!(runner::satisfied(Some(&e), &attr, t7.is_some()));
+}
+
+/// Acceptance 2, 5 and 7: `replay_message` filters with `attributable(` and
+/// picks t7 with `first_reply(`; the old unconditional pick is gone; the
+/// module doc cites CR-192 / D-672 and still CR-187 / D-667 and CR-170.
+#[test]
+fn harness_cr192_runner_source_uses_rule() {
+    let src = include_str!("runner.rs");
+    let body = src
+        .split("fn replay_message(")
+        .nth(1)
+        .and_then(|s| s.split("\n    }\n").next())
+        .expect("replay_message in runner.rs");
+    assert!(body.contains("attributable("), "replay_message must filter with attributable");
+    assert!(body.contains("first_reply("), "replay_message must pick t7 with first_reply");
+    assert!(body.contains("satisfied("), "replay_message still waits through satisfied");
+    assert!(body.contains("fake_advance_ms = advanced"), "fake_advance_ms still set at t7");
+    assert!(
+        !src.contains(".find(|s| !(s.kind == \"reaction\""),
+        "the old unconditional t7 pick is still in runner.rs"
+    );
+    assert!(!src.contains("RED-RUN STUB"), "the CR-192 red-run stub is gone");
+    let module_doc: String = src
+        .lines()
+        .take_while(|l| l.starts_with("//!") || l.trim().is_empty())
+        .collect::<Vec<_>>()
+        .join("\n");
+    for cite in ["CR-192", "D-672", "CR-187", "D-667", "CR-170"] {
+        assert!(module_doc.contains(cite), "runner.rs module doc must cite {cite}");
+    }
+}
+
+/// Feedback 1 (GC-03a in failed-1): a final message with `asks > 0` and no
+/// `reply_re` is not done at its 👍; it is done once its attributable text
+/// send (the ask) has arrived. `replay_message` ends a settled wait on
+/// `satisfied(..) && ask_sent(..)`; other expects end where `satisfied` does.
+#[test]
+fn harness_cr192_final_ask_waits_for_text_send() {
+    let t0 = cr192_t0();
+    let prev = cr192_prev();
+    let done = |e: Option<&corpus::Expect>, sends: &[super::stub::SendRecord], has: bool| {
+        runner::satisfied(e, sends, has) && runner::ask_sent(e, sends)
+    };
+    let ask = corpus::Expect {
+        writes: 1,
+        asks: 1,
+        reply_re: None,
+        eyes: true,
+    };
+    let attr = |all: &[super::stub::SendRecord]| -> Vec<super::stub::SendRecord> {
+        all.iter()
+            .filter(|s| runner::attributable(s, "CUR", &prev, t0))
+            .cloned()
+            .collect()
+    };
+    let mut all = vec![
+        cr192_reaction(81, "CUR", EYES, 40),
+        cr192_reaction(82, "CUR", THUMBS_UP, 600),
+    ];
+    let has_t7 = runner::first_reply(&all, "CUR", &prev, t0).is_some();
+    assert!(has_t7, "the 👍 is a result send");
+    assert!(runner::satisfied(Some(&ask), &attr(&all), has_t7), "satisfied alone ends at the 👍");
+    assert!(
+        !done(Some(&ask), &attr(&all), has_t7),
+        "asks 1, reply_re null: the wait must not end at the 👍"
+    );
+    // A PREV text send is not attributable, so it does not end the wait.
+    all.push(cr192_text(83, Some("PREV"), 700, "PREV text"));
+    assert!(!done(Some(&ask), &attr(&all), has_t7));
+    // CUR's own ask (it quotes nothing) ends it.
+    all.push(cr192_text(84, None, 900, "premium?"));
+    assert!(done(Some(&ask), &attr(&all), has_t7));
+    // A text send that quotes CUR ends it too.
+    let quoted = vec![
+        cr192_reaction(85, "CUR", EYES, 40),
+        cr192_reaction(86, "CUR", THUMBS_UP, 600),
+        cr192_text(87, Some("CUR"), 900, "premium?"),
+    ];
+    assert!(done(Some(&ask), &attr(&quoted), true));
+    // Never looser than satisfied: no 👀, no end.
+    assert!(!done(Some(&ask), &attr(&quoted[1..]), true));
+
+    // asks 0, a reply_re, or a non-final message: ask_sent adds nothing.
+    let thumbs = attr(&quoted[..2]);
+    let no_ask = corpus::Expect { asks: 0, ..ask.clone() };
+    assert!(runner::ask_sent(Some(&no_ask), &thumbs));
+    assert!(done(Some(&no_ask), &thumbs, true));
+    let with_re = corpus::Expect {
+        reply_re: Some(regex::Regex::new("Premium").unwrap()),
+        ..ask.clone()
+    };
+    assert!(runner::ask_sent(Some(&with_re), &thumbs));
+    assert!(runner::ask_sent(None, &thumbs));
+    assert!(runner::ask_sent(None, &[]));
+
+    // replay_message applies it on top of satisfied, in the settled branch.
+    let src = include_str!("runner.rs");
+    let body = src
+        .split("fn replay_message(")
+        .nth(1)
+        .and_then(|s| s.split("\n    }\n").next())
+        .expect("replay_message in runner.rs");
+    assert!(
+        body.contains("satisfied(expect, &sends, timing.t[7].is_some()) && ask_sent(expect, &sends)"),
+        "replay_message must end a settled wait on satisfied && ask_sent"
+    );
+}
