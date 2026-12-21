@@ -1,28 +1,28 @@
 {
-  "commit": "73b4ad2eb0dea9a711b9209d5a62c93799eb95df",
+  "commit": "08b89657510fe0e097b8ef4f772a86691b80115b",
   "image_digests": [
-    "sha256:fcee548c3244b084df9f26acc08c9031b7a05bf421f578eaee5a70784aa99966",
-    "sha256:0836ce1e0b767fe265a6d60a69952aebfaecb43a6432baab65e40133d5b2aa54"
+    "sha256:cc46510ea8ff9e3d629ca03cfa68d380cf0b1e288759b3c047275a7033f80e4c",
+    "sha256:16c91a719ac9efb3b327a7fb3d4c19ea55dd868e4a637738f8e891ed31c97288"
   ],
   "numbers": {
     "leak_processes_delta": 0,
-    "leak_rss_delta_kib": 256,
+    "leak_rss_delta_kib": 128,
     "leak_threads_delta": 0,
     "violations": 0,
     "w2_failures": 0,
     "w2_n": 200,
-    "w2_overhead_max_us": 2311,
-    "w2_overhead_p50_us": 1437,
-    "w2_overhead_p99_us": 2236,
+    "w2_overhead_max_us": 5309,
+    "w2_overhead_p50_us": 1461,
+    "w2_overhead_p99_us": 3861,
     "w2_provider_p50_ms": 800,
-    "w2_provider_p99_ms": 800,
+    "w2_provider_p99_ms": 801,
     "w3_delay_runs": 200,
-    "w3_delay_wall_max_ms": 5461,
+    "w3_delay_wall_max_ms": 5453,
     "w3_hang_runs": 200,
-    "w3_hang_wall_max_ms": 5461,
-    "w3_probe_adapter_max_ms": 13,
-    "w3_probe_core_max_ms": 8,
-    "wall_ms": 2374693
+    "w3_hang_wall_max_ms": 5453,
+    "w3_probe_adapter_max_ms": 2,
+    "w3_probe_core_max_ms": 2,
+    "wall_ms": 2492011
   },
   "pass": true,
   "unit": "U3.02b"

@@ -1,0 +1,4 @@
+services:
+  toolaah-ai-adapter:
+    healthcheck:
+      disable: true

@@ -20,11 +20,23 @@ real-clock U3.02b run is **deferred, not waived**: it is not here.
   max 50 ms; cloud window 5.45 s (W3 band 5450..5500 ms). `04-lld/02-w2-wiring.md` row U2.09:
   core `/healthz` max 2.5 s. `04-lld/03-w3.md` §5 row U3.02b: run cap 1 h.
 - **Leak tolerance** (fixed in code before the run): process count equal to baseline, threads
-  <= baseline + 2, VmRSS <= baseline + 16 384 KiB, read from the W3 container after a 15 s
-  settle; then two concurrent `mock:ok` calls must both be `ok` with `queue_ms` 0 and no
-  `busy` attempt.
-- **Commit:** `73b4ad2eb0dea9a711b9209d5a62c93799eb95df`
-- **Image digests** (toolaah-ai-adapter:test, toolaah-core:test): `sha256:fcee548c3244b084df9f26acc08c9031b7a05bf421f578eaee5a70784aa99966 sha256:0836ce1e0b767fe265a6d60a69952aebfaecb43a6432baab65e40133d5b2aa54 `
+  <= baseline + 2, VmRSS <= baseline + 16 384 KiB, read from the W3 container; then two
+  concurrent `mock:ok` calls must both be `ok` with `queue_ms` 0 and no `busy` attempt.
+- **Leak reading rule (CR-190).** Every reading runs `docker top` before `docker exec`, so the
+  reader's own exec is never counted. After the 200 runs of each W3 case the process count is
+  read 13 times, 5 s apart, from 15 s to 75 s after the last run, each with its full
+  `docker top` rows in the log. Processes pass only when the last 3 readings all equal the
+  baseline (`leak_processes_delta` is the 75 s count minus the baseline). Threads and VmRSS are
+  read at the 15 s reading with the tolerances above. No row is filtered from the count.
+- **W3 healthcheck off (CR-191).** The W3 container ran with its Docker healthcheck disabled. The
+  runner first starts it by `compose run` with `evidence/CR-191/compose.w3.override.yml`
+  (`healthcheck.disable: true`); this run used `docker run --no-healthcheck` (same image, name, port, mounts and args), as the `compose run` container did not give exactly `{"Test":["NONE"]}`.
+  (`docker inspect` `.Config.Healthcheck`: `{"Test":["NONE"]}`). Why: `docker top` listed the 5 s
+  `node -e fetch(...)` healthcheck exec of the `toolaah-ai-adapter` service as a container
+  process (CR-190 D1). The rule "processes equal to baseline" and all tolerances are unchanged.
+- **Commit:** `08b89657510fe0e097b8ef4f772a86691b80115b`
+- **Image digests** (toolaah-ai-adapter:test, toolaah-core:test): `sha256:cc46510ea8ff9e3d629ca03cfa68d380cf0b1e288759b3c047275a7033f80e4c sha256:16c91a719ac9efb3b327a7fb3d4c19ea55dd868e4a637738f8e891ed31c97288 `
 
 Files: `w2w3-summary.json` (written by the test from the run), `w2w3-linux.log` (the run's
-test output). Run log, stack and W3 adapter logs: `evidence/CR-174/`.
+test output). Run log, stack and W3 adapter logs: `evidence/CR-191/` (`run.log`, `stack.log`,
+`w3-adapter.log`; runner `evidence/CR-191/run.sh`).
