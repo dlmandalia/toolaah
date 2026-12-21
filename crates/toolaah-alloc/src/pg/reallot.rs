@@ -98,6 +98,26 @@ pub(crate) struct Read {
     pub(crate) base_unit: String,
 }
 
+/// The derived `reallot_state` of trade `id` at `version` by the [`PENDING`] rule. The re-allot
+/// snapshot and the API trade reader (`wire/trades.rs`, CR-189) share this one rule.
+pub async fn reallot_state(
+    pool: &PgPool,
+    id: TradeId,
+    version: Version,
+) -> Result<ReallotState, Error> {
+    let pending: bool = sqlx::query_scalar(PENDING)
+        .bind(id.get())
+        .bind(version.get())
+        .fetch_one(pool)
+        .await
+        .map_err(map)?;
+    Ok(if pending {
+        ReallotState::Pending
+    } else {
+        ReallotState::Done
+    })
+}
+
 /// Postgres `ReallotStore` over a pool; `apply` dates new rows with `Clock::today_ist`.
 #[derive(Clone)]
 pub struct PgReallotStore {
@@ -131,15 +151,10 @@ impl PgReallotStore {
             .fetch_all(&self.pool)
             .await
             .map_err(map)?;
-        let pending: bool = sqlx::query_scalar(PENDING)
-            .bind(t.0)
-            .bind(t.7)
-            .fetch_one(&self.pool)
-            .await
-            .map_err(map)?;
 
         let id = TradeId::new(t.0);
         let version = Version::new(t.7);
+        let state = reallot_state(&self.pool, id, version).await?;
         let trade_side = side(&t.1)?;
         // FR-124 (CR-189): `Reallot` applies `future_gate::is_due` to a sale's date.
         let sale_promised_date = if trade_side == Side::Sell {
@@ -195,11 +210,7 @@ impl PgReallotStore {
             snapshot: Snapshot {
                 input,
                 version,
-                state: if pending {
-                    ReallotState::Pending
-                } else {
-                    ReallotState::Done
-                },
+                state,
                 read_set: ReadSet { rows },
                 bar_cap,
                 sale_promised_date,

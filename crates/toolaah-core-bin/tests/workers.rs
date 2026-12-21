@@ -16,6 +16,9 @@
 //! CR-189 (D-669): the `cr189_*` cases: a `VALIDATION` error from `reallot` (infeasible) completes
 //! its rows after one call with no SSE publish and no claim after the backoff; every other error
 //! leaves the row `NEW` for the M21 backoff and it is claimed again after it.
+//! `cr189_reallot_state_pending_rule_in_both_readers` (test database, `SKIP db` without one): the
+//! API trade reader, the M09 `Writer::read` and the M12 rule report the same derived
+//! `reallot_state` for each set of `reallot` outbox rows.
 // The port `Error` is >= 256 bytes by design (04-lld/00-error-codes §1); mock closures return it.
 #![allow(clippy::result_large_err)]
 
@@ -1353,6 +1356,108 @@ async fn cr189_other_reallot_errors_retry_after_backoff() {
     reallot::pass(&bare, &q, &mut batch).await.unwrap();
     let r = row(&store, id);
     assert_eq!((r.state, r.attempts), (RowState::New, 1));
+}
+
+/// CR-189 (D-669): `GET /v1/trades/{id}` (`PgTradeReader`), the M09 `Writer::read` (through
+/// `PgTotalMoreStore::read`) and the M12 rule `toolaah_alloc::pg::reallot_state` give the same
+/// derived `reallot_state` for each set of `reallot` outbox rows of a version-2 trade: `PENDING`
+/// for a `NEW` or `CLAIMED` row at or above the version, else `DONE`. The rows are due, and
+/// claimed, in 2999, so the app's own `reallot` worker never takes them.
+#[cfg(feature = "postgres")]
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn cr189_reallot_state_pending_rule_in_both_readers() {
+    use toolaah_trade::pg::PgTrade;
+    use toolaah_trade::total_more::TotalMoreStore;
+
+    let Some(db) = full_db("cr189_state").await else {
+        return;
+    };
+    let mut c = db.connect().await;
+    sqlx::raw_sql(
+        "INSERT INTO legal_entity (name, gstin) VALUES ('Co', '27AAAAA0000A1Z5');
+         INSERT INTO party (code, display_name, legal_entity_id, tds_rate_bp) \
+         VALUES ('p1', 'P1', 1, 25);",
+    )
+    .execute(&mut c)
+    .await
+    .unwrap();
+    let app = pg_app(&db, 1).await;
+    let pool = sqlx::postgres::PgPoolOptions::new().connect_lazy_with(db.opts.clone());
+    let trades = PgTrade::new(
+        pool.clone(),
+        Arc::new(SeqLedger::default()),
+        Arc::new(MockIdem::new()),
+        clock(),
+    );
+    let store = trades.total_more_store(&WriteCtx::new(Source::Ui, "ui"));
+
+    let cases: [(&str, &[(&str, i32)], &str); 7] = [
+        ("no row", &[], "DONE"),
+        ("NEW at the version", &[("NEW", 2)], "PENDING"),
+        ("CLAIMED at the version", &[("CLAIMED", 2)], "PENDING"),
+        ("NEW above the version", &[("NEW", 3)], "PENDING"),
+        ("DONE and DEAD only", &[("DONE", 2), ("DEAD", 2)], "DONE"),
+        ("NEW below the version", &[("NEW", 1)], "DONE"),
+        (
+            "DONE beside CLAIMED",
+            &[("DONE", 2), ("CLAIMED", 2)],
+            "PENDING",
+        ),
+    ];
+    for (label, rows, want) in cases {
+        let id: i64 = sqlx::query_scalar(
+            "INSERT INTO trade (side, trade_type, pricing_type, counterparty_id, commodity_id, \
+             qty, qty_packages, premium_paise, tax_profile, price_state, serial, ref, source, \
+             trade_day, version) \
+             VALUES ('buy', 'NORMAL', 'UNFIXED_MCX_LATER', 1, 1, 600000, 2, 1500, \
+             '{\"tds_rate_bp\": 25}', 'OPEN_UNPRICED', \
+             (SELECT coalesce(max(serial), 0) + 1 FROM trade WHERE commodity_id = 1 AND side = 'buy'), \
+             'S-' || (SELECT count(*) + 1 FROM trade), 'ui', DATE '2027-01-14', 2) \
+             RETURNING id",
+        )
+        .fetch_one(&mut c)
+        .await
+        .unwrap();
+        for (state, version) in rows {
+            sqlx::query(
+                "INSERT INTO outbox (kind, payload, due_at, state, claim_until) \
+                 VALUES ('reallot', jsonb_build_object('trade_id', $1::bigint, 'version', $2::int), \
+                 TIMESTAMPTZ '2999-01-01 00:00:00+00', $3, \
+                 CASE WHEN $3 = 'CLAIMED' THEN TIMESTAMPTZ '2999-01-01 00:00:00+00' END)",
+            )
+            .bind(id)
+            .bind(*version)
+            .bind(*state)
+            .execute(&mut c)
+            .await
+            .unwrap();
+        }
+
+        let (status, body) = get(app.addr, &format!("/v1/trades/{id}")).await;
+        assert_eq!(status, 200, "{label}: {body}");
+        let json: serde_json::Value = serde_json::from_str(&body).unwrap();
+        assert_eq!(
+            json["reallot_state"], want,
+            "{label}: GET /v1/trades/{{id}}"
+        );
+        assert_eq!(json["version"], 2, "{label}: the read bumps no version");
+
+        let want = if want == "PENDING" {
+            ReallotState::Pending
+        } else {
+            ReallotState::Done
+        };
+        let read = store.read(TradeId::new(id)).await.unwrap().unwrap();
+        assert_eq!(read.trade.reallot_state, want, "{label}: Writer::read");
+        let rule = toolaah_alloc::pg::reallot_state(&pool, TradeId::new(id), Version::new(2))
+            .await
+            .unwrap();
+        assert_eq!(rule, want, "{label}: the M12 rule");
+    }
+
+    app.stop();
+    assert_eq!(app.done.await.unwrap(), 0);
+    db.drop_schema().await;
 }
 
 // ----------------------------------------------------------------- sse_hub
