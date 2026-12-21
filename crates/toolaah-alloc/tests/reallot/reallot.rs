@@ -7,7 +7,8 @@ use std::time::Duration;
 use async_trait::async_trait;
 use toolaah_alloc::reallot::{ApplyOutcome, Reallot, RowRef};
 use toolaah_ports::{
-    AllocService, AllotRun, Error, ErrorCode, Plan, ReallotState, SolveErr, Source, WriteCtx,
+    AllocService, AllotRun, Error, ErrorCode, IstDate, Plan, ReallotState, SolveErr, Source,
+    WriteCtx,
 };
 use toolaah_types::{BarId, TradeId, Version};
 
@@ -316,4 +317,54 @@ async fn reallot_errors_typed_zero_writes() {
     }
     expect_err(op, &store, N, ErrorCode::VersionStale, N).await;
     assert_eq!(engine.calls(), 2);
+}
+
+/// IST date `d` January 1970; the fake clock's `today_ist` is 1970-01-01 until it moves a day.
+fn jan_1970(d: u8) -> IstDate {
+    IstDate {
+        year: 1970,
+        month: 1,
+        day: d,
+    }
+}
+
+/// CR-189 (FR-124): a sale not due today (promised after today, or HOLD) re-allots to `Ok` with no
+/// solve and no `apply`, and keeps its allocations.
+#[tokio::test]
+async fn cr189_not_due_sale_skips_solve_and_apply() {
+    for promised in [Some(jan_1970(2)), None] {
+        let (op, store, engine) = setup(N, &[1], ms(10), Ok(plan(&[5])));
+        store.state().sale_promised_date = Some(promised);
+
+        let got = op.reallot(trade(), Version::new(N)).await;
+
+        assert_eq!(got, Ok(()), "promised {promised:?}");
+        assert_eq!(engine.calls(), 0, "no solve for promised {promised:?}");
+        assert_eq!(store.state().apply_calls, 0, "no apply");
+        assert_unchanged(&store, N, &[1]);
+    }
+}
+
+/// CR-189 (FR-124): a sale due today (or overdue) and a buy still solve and apply.
+#[tokio::test]
+async fn cr189_due_sale_and_buy_solve_and_apply() {
+    for sale in [
+        Some(Some(jan_1970(1))),
+        Some(Some(IstDate {
+            year: 1969,
+            month: 12,
+            day: 31,
+        })),
+        None,
+    ] {
+        let (op, store, engine) = setup(N, &[1], ms(10), Ok(plan(&[5])));
+        store.state().sale_promised_date = sale;
+
+        let got = op.reallot(trade(), Version::new(N)).await;
+
+        assert_eq!(got, Ok(()), "sale {sale:?}");
+        assert_eq!(engine.calls(), 1, "one solve for sale {sale:?}");
+        assert_eq!(store.state().apply_calls, 1, "one apply");
+        assert_done(&store, N + 1, &[5]);
+    }
 }

@@ -6,7 +6,10 @@
 //! 2. Version gate: a snapshot newer than the requested version means a later re-allot
 //!    supersedes this one, and the same version already `DONE` is an outbox redelivery; both
 //!    return `Ok(())` with no solve and no write. A snapshot older than the requested version
-//!    returns `VERSION_STALE`.
+//!    returns `VERSION_STALE`. Then the FR-124 skip (CR-189): a sale whose snapshot
+//!    `sale_promised_date` is not due on `Clock::today_ist` by [`crate::future_gate::is_due`]
+//!    (promised after today, or HOLD) returns `Ok(())` with no solve and no write, so its
+//!    allocations stay as they are. A buy and a due sale go on to step 3.
 //! 3. M11 solves inline. At elapsed >= 3 s the call returns `DEADLINE` before `apply`, as
 //!    `DEADLINE` is allowed only before BEGIN (04-lld/00-contracts-api.md).
 //! 4. [`ReallotStore::apply`] runs its own transaction in the total lock order: it re-checks every
@@ -23,7 +26,7 @@
 //! `engine.solve`, `t_solve1` just after `solve` returns `Ok` (before `apply`) and `t_alloc_commit`
 //! when `apply` returns `Applied`. Each attempt starts with empty stamps, so on the one `Stale`
 //! re-run the second attempt's stamps replace the first's and the order holds; a version-gate `Ok`
-//! records none. With no scope set, recording does nothing. Stamps never change the result, the
+//! and an FR-124 skip record none. With no scope set, recording does nothing. Stamps never change the result, the
 //! errors or the 3 s / 1.5 s caps. `PgAllocService::reallot` awaits [`Reallot::reallot`] directly,
 //! so a scope around `AllocService::reallot` sees these stamps (core-bin `workers/reallot.rs`).
 //!
@@ -40,11 +43,12 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use toolaah_ports::{
-    AllocEngine, Clock, Error, ErrorCode, Mono, Plan, ReallotState, SolveErr, SolveInput,
+    AllocEngine, Clock, Error, ErrorCode, IstDate, Mono, Plan, ReallotState, SolveErr, SolveInput,
 };
 use toolaah_types::{AllocationId, BarId, TradeId, Version};
 
 use crate::bar_cap::{CapHit, CapLog, NARROW_BY_LOT, StderrCapLog};
+use crate::future_gate::is_due;
 
 /// A re-solve is allowed only while elapsed is below this (04-lld/00-contracts-db-ledger.md §3).
 const RESOLVE_CAP: Duration = Duration::from_millis(1500);
@@ -118,6 +122,9 @@ pub struct Snapshot {
     /// `Some` when the M11 bar cap left free bars out of `input.bars` (CR-106, ADR-031 §4): a
     /// solve of this snapshot logs the hit and an infeasible one is the "narrow by lot" error.
     pub bar_cap: Option<CapHit>,
+    /// FR-124 (CR-189): `Some` for a sell trade, holding its `promised_date` (`None` inside is
+    /// HOLD); `None` for a buy, which re-allots whatever its date.
+    pub sale_promised_date: Option<Option<IstDate>>,
 }
 
 /// Result of [`ReallotStore::apply`] when its transaction did not fail.
@@ -199,6 +206,11 @@ where
                         "re-allot snapshot is older than the saved version",
                     ));
                 }
+            }
+            if let Some(promised) = snap.sale_promised_date
+                && !is_due(promised, self.clock.today_ist())
+            {
+                return Ok(());
             }
             if let Some(hit) = snap.bar_cap {
                 self.cap_log.cap_hit(hit);
@@ -302,6 +314,7 @@ mod tests {
                 state: self.state,
                 read_set: ReadSet::default(),
                 bar_cap: None,
+                sale_promised_date: None,
             })
         }
 

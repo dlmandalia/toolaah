@@ -58,5 +58,5 @@ mod service;
 pub use commit::PgCommitStore;
 pub use future_gate::PgFutureGateStore;
 pub use path_b::PgPathBStore;
-pub use reallot::PgReallotStore;
+pub use reallot::{PgReallotStore, reallot_state};
 pub use service::PgAllocService;

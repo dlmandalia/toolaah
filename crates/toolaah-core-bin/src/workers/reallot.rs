@@ -16,6 +16,13 @@
 //! - **Contract.** Latest version wins: per trade only the highest `version` in the batch is passed
 //!   to `reallot(trade_id, version)`, once; on `Ok` every coalesced row is `complete`d and
 //!   `SseHub::publish` runs once for the trade. `reallot_state = DONE` is written by M12, not here.
+//! - **Failure handling (CR-189, D-669).** [`retryable`] decides: a `VALIDATION` error (infeasible,
+//!   narrow by lot, too many bars, a plan line for another trade) is final for this trigger, as the
+//!   same snapshot gives the same answer, so every coalesced row is `complete`d once, one line is
+//!   logged and no SSE event is published; the next save enqueues a new row. Any other error (no
+//!   `AllocService`, the solver-permit timeout, `VERSION_STALE`, `DEADLINE`, `BAR_ALLOCATED`,
+//!   `RELEASED_LOCKED`, DB and lock-timeout errors) goes back with `Queue::fail` for the M21
+//!   backoff (`DEAD` at `MAX_ATTEMPTS`). A bad-payload row is `fail`ed.
 //! - **Lock order.** N1 (contracts/sql/0020_outbox_holding_lock.sql; contracts/sql/lock_order.txt):
 //!   the claim commits before `reallot` runs, so no outbox row lock is held while M12 locks `trade`
 //!   and the other tables listed before `outbox`.
@@ -27,8 +34,9 @@
 //!   `claim_batch` returned the batch; **t_solve0**, **t_solve1** and **t_alloc_commit** from M12
 //!   (`toolaah_alloc::reallot::with_stamps` scoped around `AllocService::reallot`); **t_visible**
 //!   right after `s.publish` returns. `outcome` is `ok` (Ok and a solve committed), `noop` (Ok from
-//!   the version gate, no solve) or `error` (any Err, no `AllocService` and the solver-permit
-//!   timeout included), which keeps the points reached and has no t_visible. A bad-payload row
+//!   the version gate or the M12 FR-124 skip of a sale not due, no solve) or `error` (any Err, a
+//!   final `VALIDATION` one, no `AllocService` and the solver-permit timeout included), which
+//!   keeps the points reached and has no t_visible. A bad-payload row
 //!   writes no row. Failure rule: the row is written through `app::write_latency` (a detached
 //!   task) after the permit is dropped and the rows are completed or failed, so a metrics error or
 //!   a slow insert never changes or holds up the pass.
@@ -205,8 +213,8 @@ async fn handle(s: &AppState, queue: &Queue, batch: &[ClaimedRow], t_pickup: Mon
         let (done, m12) = reallot(s, &g).await;
         for id in &g.rows {
             let r = match &done {
-                Ok(()) => queue.complete(*id).await,
-                Err(_) => queue.fail(*id).await,
+                Err(e) if retryable(e) => queue.fail(*id).await,
+                Ok(()) | Err(_) => queue.complete(*id).await,
             };
             finish(r, *id);
         }
@@ -221,7 +229,15 @@ async fn handle(s: &AppState, queue: &Queue, batch: &[ClaimedRow], t_pickup: Mon
                 Some(s.clock.monotonic())
             }
             Err(e) => {
-                eprintln!("toolaah-core-bin: reallot: trade {}: {e}", g.trade_id.get());
+                let then = if retryable(e) {
+                    "retry after the backoff"
+                } else {
+                    "final for this trigger"
+                };
+                eprintln!(
+                    "toolaah-core-bin: reallot: trade {}: {e} ({then})",
+                    g.trade_id.get()
+                );
                 None
             }
         };
@@ -241,6 +257,12 @@ async fn handle(s: &AppState, queue: &Queue, batch: &[ClaimedRow], t_pickup: Mon
         row.outcome = outcome.to_owned();
         write_latency(s.ports.metrics.clone(), row);
     }
+}
+
+/// Whether a failed re-allot goes back for the M21 backoff: every error but `VALIDATION`, which
+/// the same snapshot would give again (CR-189).
+pub fn retryable(e: &Error) -> bool {
+    e.code != ErrorCode::Validation
 }
 
 /// `reallot(trade, version)` under the solver permit, with the M12 stamps it reached; the permit
