@@ -15,7 +15,10 @@
 //! non-`PORTS` slots, as `pending_delivery`), so `/v1/trades*` are mounted; without it both stay
 //! unset and `/trades*` answer 503 `3004`.
 //! - `PgTradeReader` reads one trade with `PgTrade::get` on the same `PgTrade` (reads pool): the
-//!   current `version`, `reallot_state` always `Done` (no re-allot column), 1003 for an unknown id.
+//!   current `version` and 1003 for an unknown id. CR-189 (D-669): `reallot_state` is the derived
+//!   M12 state from `toolaah_alloc::pg::reallot_state` on the reads pool at that version (`PENDING`
+//!   while a `reallot` outbox row for the trade at or above it is `NEW` or `CLAIMED`, else `DONE`),
+//!   not the `Done` of `PgTrade::get`; an error from it is returned unchanged.
 //!   CR-152 (D-604; FR-125): its `get_view` adds `peti_count` and `allotted_bars` from the CR-121
 //!   `PgTradeView` on the same reads pool, mapped field for field (no peti arithmetic or bar
 //!   filtering here). It reads the trade first, then the view; an error from either is returned
@@ -34,7 +37,11 @@ use std::pin::Pin;
 use std::sync::Arc;
 
 #[cfg(feature = "postgres")]
+use sqlx::PgPool;
+#[cfg(feature = "postgres")]
 use tokio::sync::mpsc;
+#[cfg(feature = "postgres")]
+use toolaah_alloc::pg::reallot_state;
 #[cfg(feature = "postgres")]
 use toolaah_api::routes::trades::{
     AllottedBar, TradeEvent, TradeEvents, TradeReader, TradeStock, TradeView,
@@ -77,7 +84,11 @@ pub fn wire(b: &mut StateBuilder, deps: &Deps) {
             deps.clock.clone(),
         );
         let view = PgTradeView::new(pg.reads().clone());
-        b.set_trade_reader(Arc::new(PgTradeReader(trade.clone(), view)));
+        b.set_trade_reader(Arc::new(PgTradeReader(
+            trade.clone(),
+            view,
+            pg.reads().clone(),
+        )));
         b.set_trade_events(Arc::new(OpenTradeEvents(b.shutdown())));
         b.set_trade_service(Arc::new(PgTradeService::new(trade)));
     }
@@ -85,14 +96,25 @@ pub fn wire(b: &mut StateBuilder, deps: &Deps) {
     let _ = deps;
 }
 
-/// The api `TradeReader` over `PgTrade::get`, with the stock fields from `PgTradeView` (CR-152).
+/// The api `TradeReader` over `PgTrade::get`, with the stock fields from `PgTradeView` (CR-152)
+/// and the derived `reallot_state` on the pool (CR-189).
 #[cfg(feature = "postgres")]
-struct PgTradeReader(PgTrade, PgTradeView);
+struct PgTradeReader(PgTrade, PgTradeView, PgPool);
+
+#[cfg(feature = "postgres")]
+impl PgTradeReader {
+    /// `PgTrade::get` with `reallot_state` by the M12 rule at the trade's version.
+    async fn trade(&self, id: TradeId) -> Result<Trade, Error> {
+        let mut trade = self.0.get(id).await?;
+        trade.reallot_state = reallot_state(&self.2, trade.id, trade.version).await?;
+        Ok(trade)
+    }
+}
 
 #[cfg(feature = "postgres")]
 impl TradeReader for PgTradeReader {
     fn get(&self, id: TradeId) -> Pin<Box<dyn Future<Output = Result<Trade, Error>> + Send + '_>> {
-        Box::pin(self.0.get(id))
+        Box::pin(self.trade(id))
     }
 
     fn get_view(
@@ -100,7 +122,7 @@ impl TradeReader for PgTradeReader {
         id: TradeId,
     ) -> Pin<Box<dyn Future<Output = Result<TradeView, Error>> + Send + '_>> {
         Box::pin(async move {
-            let trade = self.0.get(id).await?;
+            let trade = self.trade(id).await?;
             let view = self.1.get(id).await?;
             let allotted_bars = view
                 .allotted_bars

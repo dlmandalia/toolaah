@@ -6,6 +6,12 @@
 //! statements and before `Ledger::append`, so `outbox` is locked before `ledger_head`. `fix` and
 //! `cancel` insert none; a no-op patch, `Missing`, `Stale` and any error leave none (no txn, or
 //! the dropped one).
+//!
+//! CR-189 (D-669): `Writer::read` reports the derived `reallot_state` by the M12 rule (`PENDING`
+//! while a `reallot` outbox row for the trade at or above its version is `NEW` or `CLAIMED`, else
+//! `DONE`). `toolaah-trade` does not depend on `toolaah-alloc`, so [`REALLOT_PENDING_SQL`] is the
+//! same statement as its `pg::reallot` `PENDING`; the core-bin test
+//! `cr189_reallot_state_pending_rule_in_both_readers` pins the two to one rule.
 
 use sqlx::{PgConnection, Postgres, Transaction};
 use toolaah_ports::{
@@ -65,6 +71,12 @@ const CANCEL_SQL: &str =
 const REALLOT_SQL: &str = "INSERT INTO outbox (kind, payload) VALUES ('reallot', \
      jsonb_build_object('trade_id', $1::bigint, 'version', $2::bigint))";
 
+/// `reallot_state` has no column: PENDING while a `reallot` outbox row for trade `$1` at or above
+/// version `$2` is not yet done (the M12 rule, `toolaah-alloc` `pg::reallot`).
+const REALLOT_PENDING_SQL: &str = "SELECT EXISTS (SELECT 1 FROM outbox \
+     WHERE kind = 'reallot' AND state IN ('NEW', 'CLAIMED') \
+     AND (payload->>'trade_id')::bigint = $1 AND (payload->>'version')::int >= $2)";
+
 /// Writes only the bound non-NULL values; `serial` is set only when the group changes.
 const PATCH_SQL: &str = "UPDATE trade SET side = coalesce($2, side), \
      pricing_type = coalesce($3, pricing_type), trade_type = coalesce($4, trade_type), \
@@ -116,16 +128,27 @@ impl Writer {
             .map_err(map)
     }
 
-    /// One trade by id outside any transaction, as a read (`reallot_state` `Done`).
+    /// One trade by id outside any transaction, as a read: `reallot_state` is derived from the
+    /// outbox at the trade's version by [`REALLOT_PENDING_SQL`] (CR-189).
     pub(super) async fn read(
         &self,
         sql: &'static str,
         id: TradeId,
     ) -> Result<Option<TradeRow>, Error> {
-        match fetch(&self.h.pool, sql, id).await? {
-            Some(row) => trade_row(&row, ReallotState::Done).map(Some),
-            None => Ok(None),
+        let Some(row) = fetch(&self.h.pool, sql, id).await? else {
+            return Ok(None);
+        };
+        let mut read = trade_row(&row, ReallotState::Done)?;
+        let pending: bool = sqlx::query_scalar(REALLOT_PENDING_SQL)
+            .bind(id.get())
+            .bind(read.trade.version.get())
+            .fetch_one(&self.h.pool)
+            .await
+            .map_err(map)?;
+        if pending {
+            read.trade.reallot_state = ReallotState::Pending;
         }
+        Ok(Some(read))
     }
 
     /// Appends the event through the `Ledger` port on the boxed transaction, then commits.
