@@ -1,0 +1,12 @@
+{
+  "date": "2026-12-21T07:06:15Z",
+  "commit": "11940b9097e449eae0464ee3199b35b587a628dd",
+  "postgres": "postgres (PostgreSQL) 16.16 (Debian 16.16-1.pgdg13+1)",
+  "results": [
+    {"name":"gate_close_20","n":200,"p50_ms":13.66,"p95_ms":20.97,"p99_ms":30.79,"max_ms":46.98,"failures":111,"cap_ms":100,"pass":false,"span":"close txn on its own toolaah_app connection: BEGIN, deps_prod CURRENT_VERSION (outbound_gate ... FOR UPDATE, waits for the 20 FOR SHARE holders to commit), INSERT ver+1 {\"state\":\"CLOSED\"}, COMMIT"},
+    {"name":"t5_t6","n":200,"p50_ms":10.46,"p95_ms":24.93,"p99_ms":42.18,"max_ms":123.99,"failures":0,"cap_ms":50,"pass":true,"span":"enqueue COMMIT return -> Queue::notifier().notify_one() -> worker Queue::next_batch returns a batch holding the row (expire_leases txn, claim txn on the 2-connection PgOutboxStore pool)"},
+    {"name":"t6_release","n":200,"p50_ms":8.75,"p95_ms":12.70,"p99_ms":18.17,"max_ms":56.02,"failures":0,"cap_ms":55,"pass":true,"span":"Handoff::handoff(id): Db::tx acquire from the 2-connection pool + SET LOCAL lock_timeout, read_row, msg_claim FOR SHARE, outbox FOR UPDATE SKIP LOCKED, allowlist_version, classify, SET dest_class, outbound_gate FOR SHARE + GATE_OPEN, SET CLAIMED, COMMIT"},
+    {"name":"lock_order_forward","workers":8,"txns":240,"handed":69,"skipped":51,"writes_committed":120,"deadlocks":0,"lock_timeouts":0,"other_errors":0},
+    {"name":"lock_order_inverted","runs":20,"conflicts":20,"deadlocks":0,"lock_timeouts":40,"both_committed":0,"other_errors":0}
+  ]
+}

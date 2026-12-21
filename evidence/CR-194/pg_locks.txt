@@ -1,0 +1,78 @@
+CR194-PG_LOCKS-BEGIN forward_after_share_claim
+pid	locktype	relation	mode	granted
+140	relation	msg_claim	RowShareLock	true
+140	relation	msg_claim_lease_ix	RowShareLock	true
+140	relation	msg_claim_pkey	RowShareLock	true
+140	relation	outbox	AccessShareLock	true
+140	relation	outbox_due_ix	AccessShareLock	true
+140	relation	outbox_held_at_ix	AccessShareLock	true
+140	relation	outbox_held_party_ix	AccessShareLock	true
+140	relation	outbox_pkey	AccessShareLock	true
+140	relation	uq_outbox_bp_attempt	AccessShareLock	true
+140	relation	uq_outbox_inv_sheet	AccessShareLock	true
+140	relation	uq_outbox_live_idem	AccessShareLock	true
+140	relation	uq_outbox_qe_live	AccessShareLock	true
+140	transactionid		ExclusiveLock	true
+140	virtualxid		ExclusiveLock	true
+CR194-PG_LOCKS-END
+CR194-PG_LOCKS-BEGIN forward_after_lock_new
+pid	locktype	relation	mode	granted
+140	relation	msg_claim	RowShareLock	true
+140	relation	msg_claim_lease_ix	RowShareLock	true
+140	relation	msg_claim_pkey	RowShareLock	true
+140	relation	outbox	AccessShareLock	true
+140	relation	outbox	RowShareLock	true
+140	relation	outbox_due_ix	AccessShareLock	true
+140	relation	outbox_due_ix	RowShareLock	true
+140	relation	outbox_held_at_ix	AccessShareLock	true
+140	relation	outbox_held_at_ix	RowShareLock	true
+140	relation	outbox_held_party_ix	AccessShareLock	true
+140	relation	outbox_held_party_ix	RowShareLock	true
+140	relation	outbox_pkey	AccessShareLock	true
+140	relation	outbox_pkey	RowShareLock	true
+140	relation	uq_outbox_bp_attempt	AccessShareLock	true
+140	relation	uq_outbox_bp_attempt	RowShareLock	true
+140	relation	uq_outbox_inv_sheet	AccessShareLock	true
+140	relation	uq_outbox_inv_sheet	RowShareLock	true
+140	relation	uq_outbox_live_idem	AccessShareLock	true
+140	relation	uq_outbox_live_idem	RowShareLock	true
+140	relation	uq_outbox_qe_live	AccessShareLock	true
+140	relation	uq_outbox_qe_live	RowShareLock	true
+140	transactionid		ExclusiveLock	true
+140	virtualxid		ExclusiveLock	true
+CR194-PG_LOCKS-END
+CR194-PG_LOCKS-BEGIN inverted_race
+pid	locktype	relation	mode	granted
+146	relation	msg_claim	RowExclusiveLock	true
+146	relation	msg_claim_lease_ix	RowExclusiveLock	true
+146	relation	msg_claim_pkey	RowExclusiveLock	true
+146	relation	outbox	RowExclusiveLock	true
+146	relation	outbox_due_ix	RowExclusiveLock	true
+146	relation	outbox_held_at_ix	RowExclusiveLock	true
+146	relation	outbox_held_party_ix	RowExclusiveLock	true
+146	relation	outbox_pkey	RowExclusiveLock	true
+146	relation	uq_outbox_bp_attempt	RowExclusiveLock	true
+146	relation	uq_outbox_inv_sheet	RowExclusiveLock	true
+146	relation	uq_outbox_live_idem	RowExclusiveLock	true
+146	relation	uq_outbox_qe_live	RowExclusiveLock	true
+146	transactionid		ExclusiveLock	true
+146	transactionid		ShareLock	false
+146	tuple	outbox	ExclusiveLock	true
+146	virtualxid		ExclusiveLock	true
+147	relation	msg_claim	RowShareLock	true
+147	relation	msg_claim_lease_ix	RowShareLock	true
+147	relation	msg_claim_pkey	RowShareLock	true
+147	relation	outbox	RowShareLock	true
+147	relation	outbox_due_ix	RowShareLock	true
+147	relation	outbox_held_at_ix	RowShareLock	true
+147	relation	outbox_held_party_ix	RowShareLock	true
+147	relation	outbox_pkey	RowShareLock	true
+147	relation	uq_outbox_bp_attempt	RowShareLock	true
+147	relation	uq_outbox_inv_sheet	RowShareLock	true
+147	relation	uq_outbox_live_idem	RowShareLock	true
+147	relation	uq_outbox_qe_live	RowShareLock	true
+147	transactionid		ExclusiveLock	true
+147	transactionid		ShareLock	false
+147	tuple	msg_claim	RowShareLock	true
+147	virtualxid		ExclusiveLock	true
+CR194-PG_LOCKS-END
