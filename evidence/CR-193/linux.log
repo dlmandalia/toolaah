@@ -1,49 +1,37 @@
 run: linux
-date: 2026-12-21T07:03:29Z
+date: 2026-12-21T07:36:28Z
 os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
 docker: Docker version 29.1.3, build 29.1.3-0ubuntu3~24.04.2
 python: Python 3.12.3
-checkout: 9f65a511 (factory/433-cr-193-d-673), /home/dipen/toolaah-wt/433-cr-193-d-673
+checkout: 692a2e4b (factory/433-cr-193-d-673), /home/dipen/toolaah-wt/433-cr-193-d-673
 
-== container cr193-due-scan-3653101 (postgres:16, trust auth, no published port)
+== container cr193-due-scan-3968235 (postgres:16, trust auth, no published port)
 server: postgres (PostgreSQL) 16.16 (Debian 16.16-1.pgdg13+1)
 
 == migrations (superuser, byte-wise name order, 0227 held back for the after phase)
 applied 45 files, last 0226_note_invoice_ref.sql
 
 == seed (ops/bench/due_scan/seed.sql, setseed(0.193), bench today 2026-12-21)
-seeded and analyzed in 27 s
+seeded and analyzed in 21 s
 dataset: {"total_trades": 60000, "buy": 29850, "sell": 30150, "void": 1812, "hold": 2421, "delivered": 53795, "short_closed": 1090, "open_or_part_delivered": 3303, "due_open_sell": 273, "min_trade_day": "2021-12-21", "max_trade_day": "2026-12-21", "parties": 40, "commodities": 2, "allocation_rows": 140102, "bar_rows": 137333, "receipt_rows": 29850, "party": {"id": 1, "trades": 7250, "due_open_sell": 28, "future_open_sell": 32}, "pg_version": "16.16 (Debian 16.16-1.pgdg13+1)"}
 
 == before phase (no 0227), as toolaah_app: one psql session and PREPARE per query, 10 warm-up, EXPLAIN (ANALYZE, BUFFERS), 200 timed EXECUTEs
-[before] DUE_SELL_TRADES (crates/toolaah-alloc/src/pg/future_gate.rs) params=["2026-12-21"] rows=273 n=200 p50=309.842 p95=367.574 p99=786.794 max=2562.063 ms seq_scan_on_trade=True result_ok=True
+[before] DUE_SELL_TRADES (crates/toolaah-alloc/src/pg/future_gate.rs) params=["2026-12-21"] rows=273 n=200 p50=197.072 p95=232.395 p99=254.479 max=275.090 ms seq_scan_on_trade=True result_ok=True
 [before] DUE_SELL_TRADES sql: SELECT t.id, to_char(t.promised_date, 'YYYY-MM-DD'), v.pending, v.status, t.void FROM trade_delivery_v v JOIN trade t ON t.id = v.trade_id WHERE v.pending > 0 AND v.status IN ('OPEN', 'PART_DELIVERED') AND t.side = 'sell' AND NOT t.void AND t.promised_date <= $1::date ORDER BY t.id
-[before] CANDIDATES (crates/toolaah-alloc/src/pg/commit.rs) params=[1, "2026-12-21"] rows=28 n=200 p50=307.726 p95=416.609 p99=497.525 max=1667.590 ms seq_scan_on_trade=True result_ok=True
+[before] CANDIDATES (crates/toolaah-alloc/src/pg/commit.rs) params=[1, "2026-12-21"] rows=28 n=200 p50=274.080 p95=333.571 p99=361.196 max=1293.907 ms seq_scan_on_trade=True result_ok=True
 [before] CANDIDATES sql: SELECT t.id, t.side, p.legal_entity_id, to_char(t.trade_day, 'YYYY-MM-DD'), t.serial, t.qty, t.price_state, t.version, t.commodity_id FROM trade t JOIN trade_delivery_v v ON v.trade_id = t.id JOIN party p ON p.id = t.counterparty_id WHERE t.counterparty_id = $1 AND t.side = 'sell' AND NOT t.void AND v.pending > 0 AND v.status IN ('OPEN', 'PART_DELIVERED') AND t.promised_date <= $2::date ORDER BY t.id
-[before] NOT_DUE_UNTIL (crates/toolaah-alloc/src/pg/commit.rs) params=[1, "2026-12-21"] rows=1 value=2026-12-23 n=200 p50=239.193 p95=266.380 p99=335.210 max=3617.788 ms seq_scan_on_trade=False result_ok=True
+[before] NOT_DUE_UNTIL (crates/toolaah-alloc/src/pg/commit.rs) params=[1, "2026-12-21"] rows=1 value=2026-12-23 n=200 p50=178.489 p95=225.039 p99=234.766 max=266.485 ms seq_scan_on_trade=False result_ok=True
 [before] NOT_DUE_UNTIL sql: SELECT to_char(min(t.promised_date), 'YYYY-MM-DD') FROM trade t JOIN trade_delivery_v v ON v.trade_id = t.id WHERE t.counterparty_id = $1 AND t.side = 'sell' AND NOT t.void AND v.pending > 0 AND v.status IN ('OPEN', 'PART_DELIVERED') AND t.promised_date > $2::date
 
-== apply contracts/sql/0227_trade_promised_date_due_ix.sql, ANALYZE trade
-    "trade_promised_date_due_ix" btree (promised_date, counterparty_id) WHERE side = 'sell'::text AND NOT void AND promised_date IS NOT NULL
-
-== after phase (0227 applied), as toolaah_app
-[after] DUE_SELL_TRADES (crates/toolaah-alloc/src/pg/future_gate.rs) params=["2026-12-21"] rows=273 n=200 p50=370.770 p95=436.485 p99=743.378 max=9039.015 ms seq_scan_on_trade=True result_ok=True
-[after] DUE_SELL_TRADES sql: SELECT t.id, to_char(t.promised_date, 'YYYY-MM-DD'), v.pending, v.status, t.void FROM trade_delivery_v v JOIN trade t ON t.id = v.trade_id WHERE v.pending > 0 AND v.status IN ('OPEN', 'PART_DELIVERED') AND t.side = 'sell' AND NOT t.void AND t.promised_date <= $1::date ORDER BY t.id
-[after] CANDIDATES (crates/toolaah-alloc/src/pg/commit.rs) params=[1, "2026-12-21"] rows=28 n=200 p50=271.729 p95=308.003 p99=317.641 max=332.332 ms seq_scan_on_trade=False result_ok=True
-[after] CANDIDATES sql: SELECT t.id, t.side, p.legal_entity_id, to_char(t.trade_day, 'YYYY-MM-DD'), t.serial, t.qty, t.price_state, t.version, t.commodity_id FROM trade t JOIN trade_delivery_v v ON v.trade_id = t.id JOIN party p ON p.id = t.counterparty_id WHERE t.counterparty_id = $1 AND t.side = 'sell' AND NOT t.void AND v.pending > 0 AND v.status IN ('OPEN', 'PART_DELIVERED') AND t.promised_date <= $2::date ORDER BY t.id
-[after] NOT_DUE_UNTIL (crates/toolaah-alloc/src/pg/commit.rs) params=[1, "2026-12-21"] rows=1 value=2026-12-23 n=200 p50=232.167 p95=266.132 p99=276.989 max=283.168 ms seq_scan_on_trade=False result_ok=True
-[after] NOT_DUE_UNTIL sql: SELECT to_char(min(t.promised_date), 'YYYY-MM-DD') FROM trade t JOIN trade_delivery_v v ON v.trade_id = t.id WHERE t.counterparty_id = $1 AND t.side = 'sell' AND NOT t.void AND v.pending > 0 AND v.status IN ('OPEN', 'PART_DELIVERED') AND t.promised_date > $2::date
-
 == summary (/home/dipen/toolaah-wt/433-cr-193-d-673/evidence/CR-193/summary.json)
-FAIL [before] DUE_SELL_TRADES p99 786.794 <= 50 ms (n=200)
-FAIL [before] CANDIDATES p99 497.525 <= 50 ms (n=200)
-FAIL [before] NOT_DUE_UNTIL p99 335.210 <= 50 ms (n=200)
-FAIL [after] DUE_SELL_TRADES p99 743.378 <= 50 ms (n=200)
-FAIL [after] CANDIDATES p99 317.641 <= 50 ms (n=200)
-FAIL [after] NOT_DUE_UNTIL p99 276.989 <= 50 ms (n=200)
-RESULT: FAIL (final phase after)
+FAIL [before] DUE_SELL_TRADES p99 254.479 <= 50 ms (n=200)
+FAIL [before] CANDIDATES p99 361.196 <= 50 ms (n=200)
+FAIL [before] NOT_DUE_UNTIL p99 234.766 <= 50 ms (n=200)
+RESULT: FAIL (final phase before, budget_met=False, results_ok=True)
+bench exit: 1
+baseline recorded: p99 budget (50 ms) not met, see summary.json budget_met
 
 $ docker ps -a --filter name=cr193-due-scan -q
 (none)
-exit: 1
-result: FAILED
+exit: 0
+result: ok
