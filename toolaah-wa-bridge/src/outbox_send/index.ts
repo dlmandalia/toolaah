@@ -8,17 +8,27 @@
  * nothing is thrown out of `pollOnce` or `run`. `query_escalate` rows go only through
  * `query_escalate_send_hook.ts` (CR-033). `booking_post` rows go only to the injected
  * `BookingPort` (`booking_send_hook.ts`, CR-031); without one they fail closed.
+ * `reply`/`holding` rows to `@s.whatsapp.net` DMs pass `dm_send_limit.ts` first; one over
+ * the limit is neither sent nor acked and comes back as `BUSY` for core's lease retry (#964).
  */
 
 // @ts-expect-error TS5097: node runs the .ts sources directly and tsconfig has no allowImportingTsExtensions.
 import { createQueryEscalateHook } from './query_escalate_send_hook.ts';
 import type { QueryEscalateDeps } from './query_escalate_send_hook.ts';
 import type { BookingSendMsg } from './booking_send_hook.ts';
+// @ts-expect-error TS5097: node runs the .ts sources directly and tsconfig has no allowImportingTsExtensions.
+import { createDmSendLimit } from './dm_send_limit.ts';
 
 /** `wait_ms` on every long-poll; the contract maximum (paths/wa.yaml). */
 export const WAIT_MS = 25000;
 /** Sends in flight per page (04-lld/01-budgets-edge.md row M31). */
 export const MAX_IN_FLIGHT = 16;
+/** Sliding window for the DM send limit (04-lld/01-budgets-edge.md row M31). */
+export const DM_WINDOW_MS = 60000;
+/** `reply`/`holding` sends to one `@s.whatsapp.net` jid per window (04-lld/01-budgets-edge.md row M31). */
+export const DM_PER_RECIPIENT_MAX = 5;
+/** `reply`/`holding` sends to all `@s.whatsapp.net` jids per window (04-lld/01-budgets-edge.md row M31). */
+export const DM_GLOBAL_MAX = 30;
 /** Taken off a `booking_post` lease for the round trip (04-lld/08-delta-v042-budgets.md §4). */
 export const LEASE_RTT_MARGIN_MS = 1000;
 
@@ -66,7 +76,7 @@ export interface CoreError {
 
 export type CoreResult<T> = { ok: true; value: T } | { ok: false; error: CoreError };
 
-export type ErrorSource = 'core' | 'gowa' | 'page' | 'stamps' | 'booking';
+export type ErrorSource = 'core' | 'gowa' | 'page' | 'stamps' | 'booking' | 'limit';
 
 export interface OutboxError {
   code: string;
@@ -109,6 +119,8 @@ export interface OutboxSenderDeps {
   core: OutboxCore;
   gowa: GowaSender;
   clock: WallClock;
+  /** Monotonic time for the DM send limit (clock.ts `Clock`). */
+  monotonic: { monotonicMs(): number };
   stamps: StampsLookup;
   /** `/unknown`, `/fail` and the SendLog loader for `query_escalate`; without it those rows fail closed. */
   queryEscalate?: QueryEscalateDeps;
@@ -159,6 +171,7 @@ export interface OutboxSender {
 const VALIDATION = { code: 'VALIDATION', num: 1001 };
 const NOT_FOUND = 1003;
 const INTERNAL = { code: 'INTERNAL', num: 9001 };
+const BUSY = { code: 'BUSY', num: 3004 };
 /** The signal a direct `pollOnce` hands the booking port. */
 const NEVER_ABORTED: AbortSignalLike = { aborted: false };
 
@@ -280,6 +293,8 @@ export function createOutboxSender(deps: OutboxSenderDeps): OutboxSender {
   const { core, gowa, clock, stamps } = deps;
   /** Ack bodies for confirmed sends whose ack failed, keyed by outbox id. */
   const pending = new Map<number, WaAck>();
+  /** Lives across pages and polls; a restart resets it. */
+  const dmLimit = createDmSendLimit(deps.monotonic);
   const queryEscalate = createQueryEscalateHook({
     ack: (id, body, key) => core.ack(id, body, key),
     gowa,
@@ -368,6 +383,11 @@ export function createOutboxSender(deps: OutboxSenderDeps): OutboxSender {
   async function handleGeneric(item: WaOutboxItem): Promise<OutboxError | null> {
     const waiting = pending.get(item.id);
     if (waiting) return ack(item.id, waiting);
+
+    if ((item.kind === 'reply' || item.kind === 'holding') && item.chat_jid.endsWith('@s.whatsapp.net')) {
+      const taken = dmLimit.take(item.chat_jid);
+      if (taken !== 'ok') return { ...BUSY, source: 'limit', outbox_id: item.id, message: `dm send limit: ${taken}` };
+    }
 
     let sentAt: string;
     let gowaMsgId: string;

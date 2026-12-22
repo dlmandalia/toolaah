@@ -195,6 +195,7 @@ function sender(o: { pages: CoreResult<WaOutboxPage>[]; booking?: BookingPort; c
       sendFile: (chat, docRef) => gowaSend({ op: 'file', chat, docRef }),
     },
     clock: { now: () => NOW },
+    monotonic: { monotonicMs: () => 0 },
     stamps: { lookup: async () => STAMPS },
     ...(o.booking ? { booking: o.booking } : {}),
   });

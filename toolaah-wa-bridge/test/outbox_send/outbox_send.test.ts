@@ -2,7 +2,15 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 
-import { createOutboxSender, MAX_IN_FLIGHT, WAIT_MS } from '../../src/outbox_send/index.ts';
+import { FakeClock } from '../../src/clock.ts';
+import {
+  createOutboxSender,
+  DM_GLOBAL_MAX,
+  DM_PER_RECIPIENT_MAX,
+  DM_WINDOW_MS,
+  MAX_IN_FLIGHT,
+  WAIT_MS,
+} from '../../src/outbox_send/index.ts';
 import type {
   CoreResult,
   GowaResult,
@@ -41,6 +49,7 @@ function harness(o: {
   send?: SendReply;
   stamps?: (key: string) => Stamps | null;
   onOutbox?: (n: number) => void;
+  monotonic?: { monotonicMs(): number };
 }) {
   const calls: Call[] = [];
   let polls = 0;
@@ -70,6 +79,7 @@ function harness(o: {
       sendFile: (chat, docRef) => send({ op: 'file', chat, docRef }),
     },
     clock: { now: () => NOW },
+    monotonic: o.monotonic ?? { monotonicMs: () => 0 },
     stamps: { lookup: async (key) => (o.stamps ? o.stamps(key) : STAMPS) },
   });
   return { sender, calls };
@@ -574,6 +584,7 @@ describe('outbox_send_errors_typed_zero_writes', () => {
         sendFile: async () => ({ ok: true, gowa_msg_id: 'g' }),
       },
       clock: { now: boom },
+      monotonic: { monotonicMs: () => 0 },
       stamps: { lookup: async () => STAMPS },
     });
     r = await clockThrows.pollOnce(null);
@@ -583,5 +594,146 @@ describe('outbox_send_errors_typed_zero_writes', () => {
     const runThrows = harness({ pages: [() => Promise.reject(new Error('socket'))] });
     const done = await runThrows.sender.run({ signal: ac.signal });
     assert.deepEqual(done.error && brief(done.error), ['INTERNAL', 9001, 'core', undefined]);
+  });
+});
+
+describe('outbox_send_dm_send_limit (#964)', () => {
+  type Item = WaOutboxPage['items'][number];
+  const dm = (id: number, chat: string, kind: 'reply' | 'holding' = 'reply'): Item => ({
+    id,
+    chat_jid: chat,
+    kind,
+    reply_to: null,
+    text: `t${id}`,
+  });
+  const page = (items: Item[]) => ok({ items, next_cursor: null });
+  const limitErr = (id: number, why: 'recipient' | 'global'): OutboxError => ({
+    code: 'BUSY',
+    num: 3004,
+    source: 'limit',
+    outbox_id: id,
+    message: `dm send limit: ${why}`,
+  });
+  const textsTo = (calls: Call[]) => calls.filter((c) => c.op === 'text').length;
+  const acked = (calls: Call[]) => calls.flatMap((c) => (c.op === 'ack' ? [c.id] : []));
+
+  it('sends and acks DM_PER_RECIPIENT_MAX replies to one DM jid in one page', async () => {
+    const items = [1, 2, 3, 4, 5].map((id) => dm(id, 'u1@s.whatsapp.net'));
+    const { sender, calls } = harness({ pages: [page(items)], monotonic: new FakeClock(0) });
+    const r = await sender.pollOnce(null);
+    assert.deepEqual(r, { ok: true, cursor: null, errors: [] });
+    assert.equal(textsTo(calls), DM_PER_RECIPIENT_MAX);
+    assert.deepEqual(acked(calls).sort(), [1, 2, 3, 4, 5]);
+  });
+
+  it('refuses the 6th reply/holding to one DM jid: no send, no ack, not pending', async () => {
+    const items = [1, 2, 3, 4, 5].map((id) => dm(id, 'u1@s.whatsapp.net'));
+    const { sender, calls } = harness({
+      pages: [page([...items, dm(6, 'u1@s.whatsapp.net', 'holding')]), EMPTY],
+      monotonic: new FakeClock(0),
+    });
+    const r = await sender.pollOnce(null);
+    assert.deepEqual(r.ok && r.errors, [limitErr(6, 'recipient')]);
+    assert.equal(textsTo(calls), DM_PER_RECIPIENT_MAX);
+    assert.ok(!calls.some((c) => c.op === 'text' && c.text === 't6'));
+    assert.ok(!acked(calls).includes(6));
+    const before = calls.length;
+    const again = await sender.pollOnce(null);
+    assert.deepEqual(again, { ok: true, cursor: null, errors: [] });
+    assert.deepEqual(ops(calls.slice(before)), ['outbox']);
+  });
+
+  it('refuses the DM after DM_GLOBAL_MAX across jids with global', async () => {
+    const items = Array.from({ length: DM_GLOBAL_MAX }, (_, i) => dm(i + 1, `u${i % 10}@s.whatsapp.net`));
+    const { sender, calls } = harness({
+      pages: [page([...items, dm(99, 'new@s.whatsapp.net')])],
+      monotonic: new FakeClock(0),
+    });
+    const r = await sender.pollOnce(null);
+    assert.deepEqual(r.ok && r.errors, [limitErr(99, 'global')]);
+    assert.equal(textsTo(calls), DM_GLOBAL_MAX);
+    assert.ok(!calls.some((c) => c.op === 'text' && c.chat === 'new@s.whatsapp.net'));
+    assert.ok(!acked(calls).includes(99));
+  });
+
+  it('refuses at DM_WINDOW_MS - 1 and sends at DM_WINDOW_MS after the first send', async () => {
+    const clock = new FakeClock(0);
+    const items = [1, 2, 3, 4, 5].map((id) => dm(id, 'u1@s.whatsapp.net'));
+    const { sender, calls } = harness({
+      pages: [page(items), page([dm(6, 'u1@s.whatsapp.net')]), page([dm(6, 'u1@s.whatsapp.net')]), page([dm(6, 'u1@s.whatsapp.net')])],
+      monotonic: clock,
+    });
+    await sender.pollOnce(null);
+    let r = await sender.pollOnce(null);
+    assert.deepEqual(r.ok && r.errors, [limitErr(6, 'recipient')]);
+    await clock.advance(DM_WINDOW_MS - 1);
+    r = await sender.pollOnce(null);
+    assert.deepEqual(r.ok && r.errors, [limitErr(6, 'recipient')]);
+    await clock.advance(1);
+    const before = calls.length;
+    r = await sender.pollOnce(null);
+    assert.deepEqual(r, { ok: true, cursor: null, errors: [] });
+    assert.deepEqual(ops(calls.slice(before)), ['outbox', 'text', 'ack:6']);
+  });
+
+  it('never limits group replies or react/file items to a DM jid', async () => {
+    const groups = Array.from({ length: DM_GLOBAL_MAX + 5 }, (_, i) => dm(i + 1, 'g@g.us'));
+    const others: Item[] = Array.from({ length: DM_PER_RECIPIENT_MAX + 2 }, (_, i) => [
+      { id: 100 + 2 * i, chat_jid: 'u1@s.whatsapp.net', kind: 'react', reply_to: `M${i}`, emoji: 'ok' } as Item,
+      { id: 101 + 2 * i, chat_jid: 'u1@s.whatsapp.net', kind: 'file', reply_to: null, doc_ref: `d${i}` } as Item,
+    ]).flat();
+    const { sender, calls } = harness({ pages: [page([...groups, ...others])], monotonic: new FakeClock(0) });
+    const r = await sender.pollOnce(null);
+    assert.deepEqual(r, { ok: true, cursor: null, errors: [] });
+    assert.equal(acked(calls).length, groups.length + others.length);
+    assert.equal(calls.filter((c) => c.op !== 'outbox' && c.op !== 'ack').length, groups.length + others.length);
+  });
+
+  it('sends and acks a refused item when core serves it again after the window', async () => {
+    const clock = new FakeClock(0);
+    const items = [1, 2, 3, 4, 5].map((id) => dm(id, 'u1@s.whatsapp.net'));
+    const { sender, calls } = harness({
+      pages: [page([...items, dm(6, 'u1@s.whatsapp.net')]), page([dm(6, 'u1@s.whatsapp.net')])],
+      monotonic: clock,
+    });
+    let r = await sender.pollOnce(null);
+    assert.deepEqual(r.ok && r.errors, [limitErr(6, 'recipient')]);
+    await clock.advance(DM_WINDOW_MS);
+    const before = calls.length;
+    r = await sender.pollOnce(null);
+    assert.deepEqual(r, { ok: true, cursor: null, errors: [] });
+    assert.deepEqual(ops(calls.slice(before)), ['outbox', 'text', 'ack:6']);
+  });
+
+  it('counts a send that GOWA fails, and re-acks a pending item without checking the limit', async () => {
+    let failFirst = true;
+    let ackFails = 2;
+    const { sender, calls } = harness({
+      pages: [
+        page([dm(1, 'u1@s.whatsapp.net')]),
+        page([2, 3, 4, 5].map((id) => dm(id, 'u1@s.whatsapp.net'))),
+        page([dm(5, 'u1@s.whatsapp.net'), dm(6, 'u1@s.whatsapp.net')]),
+      ],
+      send: () => {
+        if (failFirst) {
+          failFirst = false;
+          return { ok: false, message: 'gowa down' };
+        }
+        return { ok: true, gowa_msg_id: 'G' };
+      },
+      ack: (id) => (id === 5 && ackFails-- > 0 ? coreErr('INTERNAL', 9001) : ok(null)),
+      monotonic: new FakeClock(0),
+    });
+    let r = await sender.pollOnce(null);
+    assert.deepEqual(r.ok && r.errors.map((e) => e.source), ['gowa']);
+    r = await sender.pollOnce(null);
+    assert.deepEqual(r.ok && r.errors.map((e) => [e.source, e.outbox_id]), [['core', 5]]);
+    const before = calls.length;
+    r = await sender.pollOnce(null);
+    assert.deepEqual(r.ok && r.errors.map((e) => [e.code, e.source, e.outbox_id]), [
+      ['INTERNAL', 'core', 5],
+      ['BUSY', 'limit', 6],
+    ]);
+    assert.deepEqual(ops(calls.slice(before)), ['ack:5', 'outbox', 'ack:5']);
   });
 });

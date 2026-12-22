@@ -24,3 +24,15 @@ adds only a skeleton: no GOWA webhook, no queue, no business logic.
 - With no `SendLog` loaded the row fails closed: no GOWA call, a typed per-item error.
 - The log is loaded at run time from `src/send_log` (U2.49), which must export
   `openSendLog()` returning the `SendLog`. Until it lands the loader returns `undefined`.
+
+### DM send limit (#964)
+
+- `reply` and `holding` rows whose `chat_jid` ends in `@s.whatsapp.net` pass
+  `src/outbox_send/dm_send_limit.ts` before GOWA: at most `DM_PER_RECIPIENT_MAX` (5)
+  sends per jid and `DM_GLOBAL_MAX` (30) sends overall in any sliding `DM_WINDOW_MS`
+  (60 s), on the injected monotonic clock. Groups and other kinds are never limited.
+- A row over either limit is not sent, not acked and not kept pending. It comes back as
+  a per-item `BUSY` (3004) error with `source: 'limit'`, and core serves it again after
+  its lease.
+- Only accepted sends are recorded and expired ones are dropped on every check, so the
+  state holds at most `DM_GLOBAL_MAX` timestamps and recipients. It is in memory only.
