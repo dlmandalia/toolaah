@@ -50,7 +50,7 @@ fn party_contact_unique_party_id_number_shared_ok() {
 }
 
 #[test]
-fn contacts_add_trims_fields_and_compares_numbers_as_given() {
+fn contacts_add_trims_fields() {
     let core = core(FakeStore::default());
     let c = block_on(core.add(
         &ctx(),
@@ -61,13 +61,41 @@ fn contacts_add_trims_fields_and_compares_numbers_as_given() {
     assert_eq!(c.number, "919800000001");
     assert_eq!(c.nickname, "USHA");
     assert_eq!(c.source_msg_id, "msg-a");
+}
 
-    // Trimmed duplicate is taken; a differently written number is not normalised.
-    let err =
-        block_on(core.add(&ctx(), P1, new_contact("919800000001  ", "USHA", "msg-b"))).unwrap_err();
-    assert_err(&err, ErrorCode::Validation, Some(("number", "taken")));
-    block_on(core.add(&ctx(), P1, new_contact("+919800000001", "USHA", "msg-c"))).unwrap();
-    assert_eq!(block_on(core.list(P1)).unwrap().len(), 2);
+#[test]
+fn contacts_add_stores_number_in_fr_74_normalized_form() {
+    let core = core(FakeStore::default());
+    let c = block_on(core.add(&ctx(), P1, new_contact("+919800000001", "USHA", "msg-a"))).unwrap();
+    assert_eq!(c.number, "919800000001");
+    let rows = block_on(core.list(P1)).unwrap();
+    assert_eq!(rows.len(), 1);
+    assert_eq!(rows[0].number, "919800000001");
+}
+
+#[test]
+fn contacts_add_duplicate_compares_normalized_numbers() {
+    let core = core(FakeStore::default());
+    block_on(core.add(&ctx(), P1, new_contact("919800000001", "USHA", "msg-a"))).unwrap();
+
+    // `+`, spaces and hyphens normalise to the stored number, so each is the same contact.
+    for raw in ["+919800000001", "+91 98000-00001", "91 (98000) 00001"] {
+        let err = block_on(core.add(&ctx(), P1, new_contact(raw, "USHA 2", "msg-b"))).unwrap_err();
+        assert_err(&err, ErrorCode::Validation, Some(("number", "taken")));
+    }
+    let rows = block_on(core.list(P1)).unwrap();
+    assert_eq!(rows.len(), 1);
+    assert_eq!(rows[0].number, "919800000001");
+    assert_eq!(rows[0].nickname, "USHA");
+
+    // The same number under another party is still its own row (V14).
+    let other = block_on(core.add(
+        &ctx(),
+        P2,
+        new_contact("+91 98000-00001", "dalaji", "msg-c"),
+    ))
+    .unwrap();
+    assert_eq!(other.number, "919800000001");
 }
 
 #[test]
