@@ -11,16 +11,19 @@ mod common;
 
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
+use std::time::Duration;
 
 use async_trait::async_trait;
 use common::{clock, eventually};
 use serde_json::Value;
 use tokio::sync::Semaphore;
-use toolaah_clock::UtcTime;
+use toolaah_clock::{Clock, FakeClock, Mono, UtcTime};
 use toolaah_core_bin::wire::wa::{
     JidResolver, REFUSED_TEXT, RETRY_TEXT, ReportFlow, ReportNames, WaReport,
 };
+use toolaah_core_bin::wire::wa_flow::StampOutbox;
 use toolaah_idem::idem::{ClaimState, IdemService, MemStore};
+use toolaah_metrics::metrics::StampBook;
 use toolaah_notify::pending_delivery::pending_delivery_help;
 use toolaah_party::jid_lookup::{Denial, DenialAudit};
 use toolaah_ports::{Db, Error, ErrorCode, InboundAck, Outbox, OutboxKind, Tx, WaFlow, WaInbound};
@@ -28,6 +31,7 @@ use toolaah_read::pending_delivery::{
     Entry, GroupRow, PendingDelivery, ReportAudit, ReportStore, ReportTx, StoreError,
 };
 use toolaah_types::OutboxId;
+use toolaah_wa_flow::inbound_flow::{MAX_TASKS, TASK_DEADLINE};
 
 const OWN: &str = "919876543210@s.whatsapp.net";
 const OWN_NUMBER: &str = "919876543210";
@@ -268,9 +272,15 @@ struct Rig {
     writes: Log,
     claims: Arc<MemStore>,
     audits: Audits,
+    clock: Arc<FakeClock>,
 }
 
 fn rig(s: Script) -> Rig {
+    rig_with(s, None)
+}
+
+/// As [`rig`]; with `book`, the outbox is a `StampOutbox` into it, as production wires it.
+fn rig_with(s: Script, book: Option<Arc<StampBook>>) -> Rig {
     let reports = Log::default();
     let writes = Log::default();
     let audits = Audits::default();
@@ -285,6 +295,12 @@ fn rig(s: Script) -> Rig {
         audits.clone(),
     ));
     let report = WaReport::new(shared, JidResolver::new(audits.clone()), Names);
+    let mut outbox: Arc<dyn Outbox> = Arc::new(RecOutbox {
+        log: writes.clone(),
+    });
+    if let Some(book) = book {
+        outbox = Arc::new(StampOutbox::new(outbox, clock.clone(), book));
+    }
     let flow = ReportFlow::new(
         inner.clone(),
         report,
@@ -292,10 +308,8 @@ fn rig(s: Script) -> Rig {
         Arc::new(RecDb {
             log: writes.clone(),
         }),
-        Arc::new(RecOutbox {
-            log: writes.clone(),
-        }),
-        clock,
+        outbox,
+        clock.clone(),
     );
     Rig {
         flow,
@@ -304,6 +318,7 @@ fn rig(s: Script) -> Rig {
         writes,
         claims,
         audits,
+        clock,
     }
 }
 
@@ -507,4 +522,92 @@ async fn every_enqueued_payload_is_json_with_chat_reply_to_and_text() {
     let texts = r.replies("m-\"9\"", quoted).await;
     assert!(!texts.is_empty());
     assert!(texts.iter().all(|t| !t.is_empty()));
+}
+
+// Codex P2 (PR #961): the intercepted path keeps `InboundFlow`'s admission rules.
+
+#[tokio::test]
+async fn spent_budget_is_deadline_with_no_claim() {
+    let r = rig(script());
+    let err = r
+        .flow
+        .inbound(msg("b-1", OWN, OWN, Some("pending")), 1000, 1000)
+        .await
+        .unwrap_err();
+    assert_eq!(err.code, ErrorCode::Deadline);
+    assert!(r.claims.snapshot().is_empty());
+    assert!(logged(&r.reports).is_empty());
+    assert!(r.inner_seen().is_empty());
+}
+
+#[tokio::test]
+async fn tasks_past_the_inbound_cap_are_busy_with_no_claim() {
+    let gate = Arc::new(Semaphore::new(0));
+    let mut s = script();
+    s.gate = Some(gate.clone());
+    let r = rig(s);
+    for i in 0..MAX_TASKS {
+        let ack = r
+            .send(msg(&format!("c-{i}"), OWN, OWN, Some("pending")))
+            .await;
+        assert_eq!(ack, InboundAck::Accepted { eyes: false });
+    }
+    // Help text skips the report semaphore, so it must be capped here too.
+    for text in ["pending", "hello"] {
+        let err = r
+            .flow
+            .inbound(msg("c-full", OWN, OWN, Some(text)), 10, 1000)
+            .await
+            .unwrap_err();
+        assert_eq!(err.code, ErrorCode::Busy, "{text}");
+    }
+    assert_eq!(r.claims.snapshot().len(), MAX_TASKS);
+    // A running message is still acked as before, with no second task.
+    let again = r.send(msg("c-0", OWN, OWN, Some("pending"))).await;
+    assert_eq!(again, InboundAck::Accepted { eyes: false });
+    gate.add_permits(MAX_TASKS);
+    let writes = r.writes.clone();
+    eventually(|| logged(&writes).iter().filter(|w| *w == "commit").count() == MAX_TASKS).await;
+    let ack = r.send(msg("c-next", OWN, OWN, Some("hello"))).await;
+    assert_eq!(ack, InboundAck::Accepted { eyes: false });
+}
+
+#[tokio::test]
+async fn task_deadline_cancels_the_report_with_no_write() {
+    let gate = Arc::new(Semaphore::new(0));
+    let mut s = script();
+    s.gate = Some(gate.clone());
+    let r = rig(s);
+    r.send(msg("d-1", OWN, OWN, Some("pending"))).await;
+    let reports = r.reports.clone();
+    eventually(|| logged(&reports).contains(&"begin".to_owned())).await;
+    // The report's own 3007 timeout is due too; without the deadline it would write the retry.
+    r.clock.advance(TASK_DEADLINE);
+    gate.add_permits(1);
+    for _ in 0..100 {
+        tokio::task::yield_now().await;
+    }
+    assert!(logged(&r.writes).is_empty(), "{:?}", logged(&r.writes));
+    let claims = r.claims.snapshot();
+    assert_eq!(claims.len(), 1);
+    assert_ne!(claims[0].state, ClaimState::Done);
+}
+
+#[tokio::test]
+async fn every_reply_is_stamped_for_the_latency_row() {
+    let book = Arc::new(StampBook::new());
+    let r = rig_with(script(), Some(book.clone()));
+    r.send(msg("s-1", OWN, OWN, Some("pending"))).await;
+    let replies = r.replies("s-1", OWN).await;
+    assert!(!replies.is_empty());
+    assert_eq!(book.len(), (0, replies.len(), 0));
+    let first = OutboxId::new(2);
+    book.wa_parsed(
+        "s-1",
+        Mono::from_duration(Duration::ZERO),
+        r.clock.monotonic(),
+        false,
+    );
+    let (reply, _) = book.take_reply(first, r.clock.monotonic()).unwrap();
+    assert_eq!(reply.msg_id, "s-1");
 }

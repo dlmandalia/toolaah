@@ -10,7 +10,9 @@
 //! - **WA (CR-203).** With that instance set, and the `WaFlow` and `Idem` slots set (by
 //!   `wire/wa_flow.rs`, ORDER 52), `wire` wraps the `WaFlow` slot in `wire::wa::ReportFlow` over
 //!   the same instance, a `JidResolver` on [`LedgerAudit`], `PgReportNames` on the read pool, the
-//!   slot's `Idem`, `Deps.db`, `Deps.outbox` and `Deps.clock`. Either slot unset changes nothing.
+//!   slot's `Idem`, `Deps.db`, `Deps.outbox` in a `wire::wa_flow::StampOutbox` on the process-wide
+//!   `STAMPS` book (so its replies get the CR-179 t5, as `InboundFlow`'s do) and `Deps.clock`.
+//!   Either slot unset changes nothing.
 //! - **Seam.** The route hands the raw query string, header map and body bytes to a
 //!   [`PendingDeliverySeam`] unchanged and maps its answer: success to `application/json`, an error
 //!   to `application/problem+json` with `code` and `code_num` (2026 400, 2027 403, 3007 503). It
@@ -40,12 +42,18 @@ use toolaah_read::pending_delivery::{
     Entry, PendingDelivery, ReportAudit, ReportError, ReportStore,
 };
 #[cfg(feature = "postgres")]
+use toolaah_metrics::metrics::STAMPS;
+#[cfg(feature = "postgres")]
+use toolaah_ports::Outbox;
+#[cfg(feature = "postgres")]
 use toolaah_read::pg::PgReportStore;
 use toolaah_types::Version;
 
 use crate::state::{Deps, StateBuilder};
 #[cfg(feature = "postgres")]
 use crate::wire::wa::{JidResolver, PgReportNames, ReportFlow, WaReport};
+#[cfg(feature = "postgres")]
+use crate::wire::wa_flow::StampOutbox;
 
 /// The route path.
 pub const PATH: &str = "/v1/reports/pending-delivery";
@@ -73,12 +81,17 @@ pub fn wire(b: &mut StateBuilder, deps: &Deps) {
                 JidResolver::new(LedgerAudit::new(deps)),
                 PgReportNames::new(pg.reads().clone()),
             );
+            let outbox: Arc<dyn Outbox> = Arc::new(StampOutbox::new(
+                deps.outbox.clone(),
+                deps.clock.clone(),
+                STAMPS.clone(),
+            ));
             b.set_wa_flow(Arc::new(ReportFlow::new(
                 inner,
                 report,
                 idem,
                 deps.db.clone(),
-                deps.outbox.clone(),
+                outbox,
                 deps.clock.clone(),
             )));
         }

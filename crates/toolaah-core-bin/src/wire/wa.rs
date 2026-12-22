@@ -24,8 +24,9 @@
 //! `base_unit` as the unit code). [`ReportFlow`] is the `WaFlow` that `wire/pending_delivery.rs`
 //! puts in front of `InboundFlow`: a report command in any chat, and any direct-message text,
 //! goes to [`WaReport`] (claimed through `Idem`, acked `Accepted { eyes: false }` at once, the
-//! replies enqueued with the claim finish in one transaction); everything else passes to
-//! `InboundFlow` unchanged.
+//! replies enqueued with the claim finish in one transaction; `InboundFlow`'s budget check,
+//! `MAX_TASKS` cap and `TASK_DEADLINE` apply too); everything else passes to `InboundFlow`
+//! unchanged.
 // The port `Error` is >= 256 bytes by design (04-lld/00-error-codes §1); allowed here as in state.rs.
 #![allow(clippy::result_large_err)]
 
@@ -54,6 +55,7 @@ use toolaah_read::pending_delivery::{
     ReportTx, Scope, StoreError, WaReply, is_report_command,
 };
 use toolaah_types::{CommodityId, PartyId, Qty};
+use toolaah_wa_flow::inbound_flow::{MAX_TASKS, TASK_DEADLINE};
 
 use crate::state::{BoxFut, Deps, StateBuilder};
 
@@ -377,22 +379,35 @@ where
         }
     }
 
-    /// As `InboundFlow::handle`: claim, then the report on a spawned task; the ack never waits
-    /// for it. A message whose task is already running is acked with no second spawn.
+    /// As `InboundFlow::handle`: a spent budget is `Deadline` and a full set of [`MAX_TASKS`] is
+    /// `Busy`, both before the claim; then the report on a spawned task, cancelled with no write
+    /// at t0 + [`TASK_DEADLINE`]; the ack never waits for it. A message whose task is already
+    /// running is acked with no second spawn.
     async fn handle(
         &self,
         msg: WaInbound,
         text: String,
         elapsed_ms: u32,
+        budget_ms: u32,
     ) -> Result<InboundAck, Error> {
+        if elapsed_ms >= budget_ms {
+            return Err(Error::new(ErrorCode::Deadline, "inbound budget spent"));
+        }
         let now = self.ports.clock.monotonic().as_duration();
         let t0 = Mono::from_duration(now.saturating_sub(Duration::from_millis(elapsed_ms.into())));
         let slot = {
             let mut running = self.running.lock().unwrap_or_else(PoisonError::into_inner);
-            running.insert(msg.msg_id.clone()).then(|| Slot {
-                running: Arc::clone(&self.running),
-                msg_id: msg.msg_id.clone(),
-            })
+            if running.contains(&msg.msg_id) {
+                None
+            } else if running.len() >= MAX_TASKS {
+                return Err(Error::new(ErrorCode::Busy, "report tasks full"));
+            } else {
+                running.insert(msg.msg_id.clone());
+                Some(Slot {
+                    running: Arc::clone(&self.running),
+                    msg_id: msg.msg_id.clone(),
+                })
+            }
         };
         let attempt_id = match self.ports.idem.claim(&msg.msg_id, t0).await? {
             Claim::Done(stored) => return Ok(InboundAck::Replay(stored)),
@@ -403,20 +418,38 @@ where
         let Some(slot) = slot else {
             return Ok(ack);
         };
+        let Some(deadline) = t0.checked_add(TASK_DEADLINE) else {
+            return Ok(ack);
+        };
         let ports = Arc::clone(&self.ports);
         tokio::spawn(async move {
             let _slot = slot;
-            let replies = ports.report.reply(&text, &msg.sender, &msg.chat_jid).await;
-            let closed = close(&ports, &msg, attempt_id, &replies).await;
-            if let Err(e) = closed {
-                eprintln!(
-                    "toolaah-core-bin: pending-delivery WA reply not written: {} msg {}",
-                    e.code.as_str(),
-                    msg.msg_id
-                );
+            let expired = ports.clock.sleep_until(deadline);
+            tokio::select! {
+                biased;
+                () = expired => {}
+                () = run(&ports, &msg, attempt_id, &text) => {}
             }
         });
         Ok(ack)
+    }
+}
+
+/// The task body: the report, then [`close`]; a failed close is one stderr line.
+async fn run<S, A, D, N>(ports: &FlowPorts<S, A, D, N>, msg: &WaInbound, attempt_id: i32, text: &str)
+where
+    S: ReportStore,
+    A: ReportAudit,
+    D: DenialAudit,
+    N: ReportNames,
+{
+    let replies = ports.report.reply(text, &msg.sender, &msg.chat_jid).await;
+    if let Err(e) = close(ports, msg, attempt_id, &replies).await {
+        eprintln!(
+            "toolaah-core-bin: pending-delivery WA reply not written: {} msg {}",
+            e.code.as_str(),
+            msg.msg_id
+        );
     }
 }
 
@@ -489,7 +522,7 @@ where
     {
         Box::pin(async move {
             match report_text(&msg) {
-                Some(text) => self.handle(msg, text, elapsed_ms).await,
+                Some(text) => self.handle(msg, text, elapsed_ms, budget_ms).await,
                 None => self.inner.inbound(msg, elapsed_ms, budget_ms).await,
             }
         })
