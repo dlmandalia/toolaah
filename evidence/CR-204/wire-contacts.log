@@ -1,11 +1,11 @@
 run: CR-204 toolaah-core-bin wire_contacts
-date: 2026-12-22T00:24:34Z
+date: 2026-12-22T00:26:28Z
 os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
-checkout: 9e07d261 (factory/446-cr-204-d-684), base origin/main f9174146
+checkout: 0e12b19e (factory/446-cr-204-d-684), base origin/main f9174146
 rustc: rustc 1.100.0 (0ef1bc386 2026-11-09)
 
 $ cargo test -p toolaah-core-bin --test wire_contacts
-    Finished `test` profile [unoptimized] target(s) in 0.20s
+    Finished `test` profile [unoptimized] target(s) in 8.83s
      Running tests/wire_contacts.rs (/home/dipen/.cargo-target/962/debug/build/toolaah-core-bin/8a1f0cf336d690f6/out/wire_contacts-8a1f0cf336d690f6)
 
 running 12 tests
@@ -14,11 +14,11 @@ test contacts_patch_without_if_match_is_428 ... ok
 test contacts_duplicate_number_is_422_1001_on_number ... ok
 test contacts_patch_nickname_and_delete_by_contact_id ... ok
 test contacts_post_without_idempotency_key_is_422_and_no_store_call ... ok
-test missing_x_source_is_422_and_no_store_call ... ok
 test contacts_post_second_number_then_get_lists_both ... ok
+test missing_x_source_is_422_and_no_store_call ... ok
 test send_switch_body_without_on_is_422 ... ok
-test send_switch_stale_if_match_is_409_and_no_write ... ok
 test send_switch_on_bumps_version_and_sets_etag ... ok
+test send_switch_stale_if_match_is_409_and_no_write ... ok
 test send_switch_without_if_match_is_428_1006 ... ok
 test unauthenticated_wa_call_refused ... ok
 

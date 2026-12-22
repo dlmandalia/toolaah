@@ -1,11 +1,11 @@
 run: CR-204 toolaah-party without postgres
-date: 2026-12-22T00:24:32Z
+date: 2026-12-22T00:26:21Z
 os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
-checkout: 9e07d261 (factory/446-cr-204-d-684), base origin/main f9174146
+checkout: 0e12b19e (factory/446-cr-204-d-684), base origin/main f9174146
 rustc: rustc 1.100.0 (0ef1bc386 2026-11-09)
 
 $ cargo test -p toolaah-party
-    Finished `test` profile [unoptimized] target(s) in 0.08s
+    Finished `test` profile [unoptimized] target(s) in 1.47s
      Running unittests src/lib.rs (/home/dipen/.cargo-target/962/debug/build/toolaah-party/e711d737b7713a92/out/toolaah_party-e711d737b7713a92)
 
 running 0 tests
@@ -59,8 +59,8 @@ test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fin
 running 9 tests
 test numbers_alias::at_fr_74_a ... ok
 test numbers_alias::numbers_alias_errors_typed_zero_writes ... ok
-test numbers_alias::numbers_alias_matcher_duplicate_same_party_one_hit ... ok
 test numbers_alias::numbers_alias_implements_port_against_mock ... ok
+test numbers_alias::numbers_alias_matcher_duplicate_same_party_one_hit ... ok
 test numbers_alias::numbers_alias_matcher_implements_port ... ok
 test numbers_alias::numbers_alias_matcher_normalises_input ... ok
 test numbers_alias::numbers_alias_matcher_two_parties_ambiguous ... ok
