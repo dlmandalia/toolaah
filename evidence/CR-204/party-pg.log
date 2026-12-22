@@ -1,11 +1,11 @@
 run: CR-204 toolaah-party with postgres (PG16)
-date: 2026-12-22T00:26:23Z
+date: 2026-12-22T00:28:33Z
 os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
-checkout: 0e12b19e (factory/446-cr-204-d-684), base origin/main f9174146
+checkout: 8cc01146 (factory/446-cr-204-d-684), base origin/main f9174146
 rustc: rustc 1.100.0 (0ef1bc386 2026-11-09)
 
 $ TOOLAAH_TEST_DB_URL=postgres://*** cargo test -p toolaah-party --features postgres
-    Finished `test` profile [unoptimized] target(s) in 3.08s
+    Finished `test` profile [unoptimized] target(s) in 0.12s
      Running unittests src/lib.rs (/home/dipen/.cargo-target/962/debug/build/toolaah-party/d629c027f2f4ae6c/out/toolaah_party-d629c027f2f4ae6c)
 
 running 5 tests
@@ -50,9 +50,9 @@ test result: ok. 1 passed; 0 failed; 3 ignored; 0 measured; 0 filtered out; fini
 running 10 tests
 test jid_lookup_normalize_strips_server_and_device ... ok
 test jid_lookup_one_hit_in_lks_group_is_own_party_r11b ... ok
+test jid_lookup_one_hit_is_that_party ... ok
 test jid_lookup_reader_error_passes_through_without_audit ... ok
 test jid_lookup_reads_only_through_the_supplied_reader ... ok
-test jid_lookup_one_hit_is_that_party ... ok
 test jid_lookup_sql_has_no_row_lock_clause ... ok
 test jid_lookup_two_or_more_hits_is_2027_even_in_lks_group ... ok
 test jid_lookup_unparsable_sender_counts_as_zero_hits ... ok
@@ -65,10 +65,10 @@ test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fin
 
 running 9 tests
 test numbers_alias::at_fr_74_a ... ok
-test numbers_alias::numbers_alias_implements_port_against_mock ... ok
-test numbers_alias::numbers_alias_matcher_duplicate_same_party_one_hit ... ok
 test numbers_alias::numbers_alias_errors_typed_zero_writes ... ok
+test numbers_alias::numbers_alias_matcher_duplicate_same_party_one_hit ... ok
 test numbers_alias::numbers_alias_matcher_implements_port ... ok
+test numbers_alias::numbers_alias_implements_port_against_mock ... ok
 test numbers_alias::numbers_alias_matcher_normalises_input ... ok
 test numbers_alias::numbers_alias_matcher_two_parties_ambiguous ... ok
 test numbers_alias::numbers_alias_matcher_unknown_and_empty_none ... ok
@@ -94,8 +94,8 @@ test contacts::pg_insert_contact_and_list_in_id_order ... ok
 test contacts::pg_delete_contact_found_and_unknown ... ok
 test contacts::pg_insert_contact_duplicate_is_duplicate_and_writes_nothing ... ok
 test contacts::pg_insert_contact_unknown_party_is_not_found ... ok
-test contacts::pg_list_contacts_empty_for_party_without_contacts ... ok
 test contacts::pg_null_nickname_and_source_read_as_empty ... ok
+test contacts::pg_list_contacts_empty_for_party_without_contacts ... ok
 test contacts::pg_other_partys_contact_is_invisible ... ok
 test contacts::pg_update_nickname_found_and_unknown ... ok
 test contacts_normalize::pg_0231_keeps_lowest_id_when_three_forms_collide ... ok
@@ -103,34 +103,34 @@ test contacts_normalize::pg_0231_normalizes_rows_collapses_collisions_and_is_ide
 test contacts_normalize::pg_contacts_add_plus_number_stored_normalized_and_found_by_jid_reader ... ok
 test jid::pg_dest_class_listed_and_unlisted ... ok
 test injection::pg_injection_payload_round_trips_as_data ... ok
-test numbers::pg_insert_number_bumps_version_and_returns_party ... ok
 test jid::pg_party_ids_for_number_distinct_in_id_order ... ok
+test numbers::pg_insert_number_bumps_version_and_returns_party ... ok
 test numbers::pg_insert_number_unknown_party_is_version_stale ... ok
 test numbers::pg_insert_number_stale_is_version_stale_and_writes_nothing ... ok
 test numbers::pg_insert_number_held_by_other_party_rolls_back_the_bump ... ok
 test numbers::pg_number_owner_is_exact ... ok
-test party_store::pg_get_party_unknown_is_none ... ok
 test numbers::pg_number_store_get_party_with_roles_and_unknown ... ok
 test party_store::pg_code_in_use_is_exact_and_honours_exclude ... ok
+test party_store::pg_get_party_unknown_is_none ... ok
 test party_store::pg_get_party_reads_roles_and_gst_cos_in_id_order ... ok
 test party_store::pg_insert_gst_co_unknown_party_is_stale ... ok
-test party_store::pg_insert_gst_co_links_and_bumps_version ... ok
 test party_store::pg_insert_gst_co_stale_writes_nothing ... ok
+test party_store::pg_insert_gst_co_links_and_bumps_version ... ok
 test party_store::pg_insert_party_keeps_roles_order_at_version_1 ... ok
-test party_store::pg_legal_entity_exists_true_and_false ... ok
-test party_store::pg_insert_party_taken_code_is_validation_and_writes_nothing ... ok
 test party_store::pg_insert_party_tds_none_reads_column_default_10 ... ok
+test party_store::pg_insert_party_taken_code_is_validation_and_writes_nothing ... ok
+test party_store::pg_legal_entity_exists_true_and_false ... ok
 test party_store::pg_update_party_stale_writes_nothing ... ok
 test party_store::pg_update_party_unknown_is_stale ... ok
 test send_switch::pg_get_switch_without_row_is_none_and_inserts_nothing ... ok
-test party_store::pg_update_party_writes_fields_and_replaces_roles ... ok
 test send_switch::pg_insert_switch_existing_row_is_stale_and_unchanged ... ok
-test send_switch::pg_insert_switch_unknown_party_is_not_found ... ok
+test party_store::pg_update_party_writes_fields_and_replaces_roles ... ok
 test send_switch::pg_insert_switch_then_get ... ok
+test send_switch::pg_insert_switch_unknown_party_is_not_found ... ok
 test send_switch::pg_update_switch_flips_at_expected_version ... ok
 test send_switch::pg_update_switch_stale_writes_nothing ... ok
-test send_switch::pg_update_switch_without_row_is_stale ... ok
 test service::pg_party_service_add_alias_blank_is_validation_blank ... ok
+test send_switch::pg_update_switch_without_row_is_stale ... ok
 test service::pg_party_service_add_alias_new_bumps_version ... ok
 test service::pg_party_service_add_alias_other_party_is_validation_unique ... ok
 test service::pg_party_service_add_alias_stale_and_unknown ... ok
@@ -140,7 +140,7 @@ test service::pg_party_service_add_number_new_and_same_party ... ok
 test service::pg_party_service_edit_stale_is_version_stale ... ok
 test service::pg_party_service_implements_port_on_db ... ok
 
-test result: ok. 50 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.78s
+test result: ok. 50 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.77s
 
      Running tests/send_switch/main.rs (/home/dipen/.cargo-target/962/debug/build/toolaah-party/531397d6ad73697e/out/send_switch-531397d6ad73697e)
 

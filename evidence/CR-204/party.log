@@ -1,11 +1,11 @@
 run: CR-204 toolaah-party without postgres
-date: 2026-12-22T00:26:21Z
+date: 2026-12-22T00:28:32Z
 os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
-checkout: 0e12b19e (factory/446-cr-204-d-684), base origin/main f9174146
+checkout: 8cc01146 (factory/446-cr-204-d-684), base origin/main f9174146
 rustc: rustc 1.100.0 (0ef1bc386 2026-11-09)
 
 $ cargo test -p toolaah-party
-    Finished `test` profile [unoptimized] target(s) in 1.47s
+    Finished `test` profile [unoptimized] target(s) in 0.12s
      Running unittests src/lib.rs (/home/dipen/.cargo-target/962/debug/build/toolaah-party/e711d737b7713a92/out/toolaah_party-e711d737b7713a92)
 
 running 0 tests
@@ -17,9 +17,9 @@ test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 running 12 tests
 test errors::contacts_add_blank_fields_validation_zero_writes ... ok
 test errors::contacts_add_blank_number_is_blank_only ... ok
-test errors::contacts_add_invalid_number_format_zero_writes ... ok
 test errors::contacts_add_invalid_number_reported_with_other_blank_fields ... ok
 test errors::contacts_add_one_blank_field_names_only_it ... ok
+test errors::contacts_add_invalid_number_format_zero_writes ... ok
 test errors::contacts_set_nickname_blank_validation_zero_writes ... ok
 test errors::contacts_store_errors_pass_through ... ok
 test fr_74::contacts_add_duplicate_compares_normalized_numbers ... ok
@@ -88,8 +88,8 @@ test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
      Running tests/send_switch/main.rs (/home/dipen/.cargo-target/962/debug/build/toolaah-party/50ab19b79dcef02d/out/send_switch-50ab19b79dcef02d)
 
 running 10 tests
-test at_fr_132::send_switch_at_fr_132_a ... ok
 test at_fr_132::send_switch_at_fr_132_b ... ok
+test at_fr_132::send_switch_at_fr_132_a ... ok
 test default_off::party_send_switch_default_off_never_auto_on ... ok
 test default_off::send_switch_default_for_is_off_v1 ... ok
 test default_off::send_switch_get_store_error_passes_through ... ok
