@@ -14,7 +14,8 @@
 //!   instance, a [`SettingsWaParser`], `Deps.db`, `Deps.outbox`, the [`Notifier`], `Deps.clock` and
 //!   the `wire/apply_deal.rs` `PetiDeal` (`Deps.ledger`, same `Idem`), so `/v1/wa/*` is mounted.
 //!   Without a `PgDb` it stays unset, as `Idem` does. `wire/pending_delivery.rs` (65) later wraps
-//!   the `WaFlow` set here in `wire::wa::ReportFlow` (CR-203).
+//!   the `WaFlow` set here in `wire::wa::ReportFlow` (CR-203). The flow counts its tasks against
+//!   the shared `StateBuilder::wa_task_limit` (`with_task_limit`, #967), one cap with that wrapper.
 //! - CR-165: that `InboundFlow` also gets `with_qty_cut` over [`PgQtyCutLookup`] (the reads pool)
 //!   and `StateBuilder::late_settle_service`, the M38 `SettleService` that `wire/notes.rs` (70)
 //!   fills later; until then, and when it stays unset, the WA cut and answer paths get 3004.
@@ -239,6 +240,7 @@ pub fn wire(b: &mut StateBuilder, deps: &Deps) {
             deps.clock.clone(),
             Arc::new(apply),
         )
+        .with_task_limit(b.wa_task_limit())
         .with_qty_cut(
             Arc::new(PgQtyCutLookup::new(pg.reads().clone())),
             b.late_settle_service(),

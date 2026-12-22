@@ -11,7 +11,8 @@
 //!   `wire/wa_flow.rs`, ORDER 52), `wire` wraps the `WaFlow` slot in `wire::wa::ReportFlow` over
 //!   the same instance, a `JidResolver` on [`LedgerAudit`], `PgReportNames` on the read pool, the
 //!   slot's `Idem`, `Deps.db`, `Deps.outbox` in a `wire::wa_flow::StampOutbox` on the process-wide
-//!   `STAMPS` book (so its replies get the CR-179 t5, as `InboundFlow`'s do) and `Deps.clock`.
+//!   `STAMPS` book (so its replies get the CR-179 t5, as `InboundFlow`'s do), `Deps.clock` and
+//!   the shared `StateBuilder::wa_task_limit` the wrapped `InboundFlow` also counts against (#967).
 //!   Either slot unset changes nothing.
 //! - **Seam.** The route hands the raw query string, header map and body bytes to a
 //!   [`PendingDeliverySeam`] unchanged and maps its answer: success to `application/json`, an error
@@ -93,6 +94,7 @@ pub fn wire(b: &mut StateBuilder, deps: &Deps) {
                 deps.db.clone(),
                 outbox,
                 deps.clock.clone(),
+                b.wa_task_limit(),
             )));
         }
     }
