@@ -26,7 +26,7 @@ use toolaah_ports::{
 use toolaah_types::{AskId, Money, OutboxId, Qty, TradeId, Version};
 use toolaah_wa_flow::inbound_flow::{
     Applied, ApplyDeal, ApplyFuture, AwaitingPremium, CutTrade, InboundFlow, LookupFuture,
-    QtyCutLookup, Reaction,
+    MAX_TASKS, QtyCutLookup, Reaction, TaskLimit,
 };
 
 const CHAT: &str = "120363000000000001@g.us";
@@ -242,6 +242,8 @@ struct Setup {
     later_claim: Option<Claim>,
     /// What every outbox `enqueue` answers after it is recorded (CR-196).
     enqueue: Result<(), ErrorCode>,
+    /// The shared task limit given through `with_task_limit`, when set (#967).
+    limit: Option<TaskLimit>,
 }
 
 impl Setup {
@@ -254,6 +256,7 @@ impl Setup {
             note: "Could not save that. Please check and resend.",
             later_claim: None,
             enqueue: Ok(()),
+            limit: None,
         }
     }
 }
@@ -405,6 +408,10 @@ fn build_all(
             let (asks, lookup) = asks.ports(&rec);
             flow.with_asks(asks, lookup)
         }
+        None => flow,
+    };
+    let flow = match setup.limit {
+        Some(limit) => flow.with_task_limit(limit),
         None => flow,
     };
     Harness {
@@ -689,6 +696,46 @@ async fn inbound_flow_errors_typed_zero_writes() {
     assert!(rec.enqueues.is_empty());
     assert!(rec.finishes.is_empty());
     assert_eq!(rec.commits, 0);
+}
+
+#[tokio::test]
+async fn shared_task_limit_full_is_busy_with_no_claim_until_a_permit_frees() {
+    // #967: the test holds every permit of the limit the flow shares.
+    let limit = TaskLimit::new();
+    let mut held: Vec<_> = (0..MAX_TASKS).map(|_| limit.try_reserve()).collect();
+    assert!(held.iter().all(Option::is_some));
+    assert!(
+        limit.try_reserve().is_none(),
+        "all {MAX_TASKS} slots are held"
+    );
+    let h = harness(Setup {
+        limit: Some(limit.clone()),
+        ..Setup::kind(Some("trade"))
+    });
+    let got = h.flow.inbound(msg("s0", Some("s 1")), 20, BUDGET).await;
+    assert_eq!(got.map_err(|e| e.code), Err(ErrorCode::Busy));
+    settle().await;
+    {
+        let rec = lock(&h.rec);
+        assert!(rec.claims.is_empty());
+        assert_eq!(rec.parses, 0);
+        zero_writes(&rec);
+    }
+
+    // One permit given back: the same flow admits the next message.
+    drop(held.pop());
+    let ack = h.flow.inbound(msg("s1", Some("s 1")), 20, BUDGET).await;
+    assert_eq!(ack, Ok(InboundAck::Accepted { eyes: true }));
+    settle().await;
+    {
+        let rec = lock(&h.rec);
+        assert_eq!(rec.claims.len(), 1);
+        assert_eq!(rec.claims[0].0, "s1");
+        assert_eq!(rec.applies.len(), 1);
+    }
+
+    // The finished task gave its permit back to the shared limit.
+    assert!(limit.try_reserve().is_some());
 }
 
 #[tokio::test]

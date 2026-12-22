@@ -3,7 +3,8 @@
 //! `InboundFlow::inbound` checks the deadline, claims the message (`Idem::claim`), and answers 202
 //! with `eyes` or replays the stored result. It then runs one background task per claim.
 //!
-//! - At most 64 tasks run at once per `InboundFlow`; a 65th distinct message gets `BUSY` and no claim.
+//! - At most 64 tasks run at once per [`TaskLimit`]; a 65th distinct message gets `BUSY` and no
+//!   claim. core-bin shares one limit with its `ReportFlow` through [`InboundFlow::with_task_limit`].
 //!   A second `inbound` for a message whose task is still running starts no second task.
 //! - Each task is cancelled at t0 + 57.85 s (04-lld/00-claim-state §1): the work is dropped with no
 //!   write, and the sweeper (M03) recovers the claim after the lease.
@@ -123,6 +124,7 @@ use std::pin::Pin;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::Duration;
 
+use tokio::sync::{OwnedSemaphorePermit, Semaphore};
 use toolaah_ports::{
     AiAdapter, AllotExtract, AskKind, AskOpen, AskRef, Asks, Claim, Clock, Db, DocExtract, Error,
     ErrorCode, ExtractRequest, ExtractStatus, Idem, InboundAck, Ingest, IngestErr, Intent, Mono,
@@ -133,7 +135,8 @@ use toolaah_types::{AskId, Qty, TradeId, Version};
 
 use crate::qty_cut::{AskAnswer, InboundAskKind, QtyCutIntent, QtyCutRouter, premium_paise};
 
-/// Tasks in flight per `InboundFlow` (04-lld/01-budgets-edge M24 `JoinSet` cap).
+/// Tasks in flight per [`TaskLimit`] (04-lld/01-budgets-edge M24 task cap), shared with core-bin's
+/// `ReportFlow` when it wires [`InboundFlow::with_task_limit`].
 pub const MAX_TASKS: usize = 64;
 /// task_deadline = t0 + 57.85 s (04-lld/00-claim-state §1).
 pub const TASK_DEADLINE: Duration = Duration::from_millis(57_850);
@@ -442,10 +445,43 @@ fn lock(running: &Running) -> MutexGuard<'_, HashSet<String>> {
     running.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
-/// One reserved task slot; dropping it frees the slot and the `msg_id` entry.
+/// [`MAX_TASKS`] task slots; clones share the same slots (#967). A reserve never waits.
+#[derive(Clone)]
+pub struct TaskLimit {
+    slots: Arc<Semaphore>,
+}
+
+impl TaskLimit {
+    /// A limit of [`MAX_TASKS`] free slots.
+    pub fn new() -> TaskLimit {
+        TaskLimit {
+            slots: Arc::new(Semaphore::new(MAX_TASKS)),
+        }
+    }
+
+    /// One slot, or `None` at once when all [`MAX_TASKS`] are held.
+    pub fn try_reserve(&self) -> Option<TaskPermit> {
+        let permit = Arc::clone(&self.slots).try_acquire_owned().ok()?;
+        Some(TaskPermit { _permit: permit })
+    }
+}
+
+impl Default for TaskLimit {
+    fn default() -> TaskLimit {
+        TaskLimit::new()
+    }
+}
+
+/// One held [`TaskLimit`] slot; dropping it gives the slot back.
+pub struct TaskPermit {
+    _permit: OwnedSemaphorePermit,
+}
+
+/// One reserved task slot; dropping it frees the `msg_id` entry and the permit.
 struct Slot {
     running: Running,
     msg_id: String,
+    _permit: TaskPermit,
 }
 
 impl Drop for Slot {
@@ -487,6 +523,7 @@ enum Work {
 pub struct InboundFlow {
     ports: Arc<Ports>,
     running: Running,
+    limit: TaskLimit,
 }
 
 impl InboundFlow {
@@ -515,7 +552,15 @@ impl InboundFlow {
                 files: None,
             }),
             running: Arc::new(Mutex::new(HashSet::new())),
+            limit: TaskLimit::new(),
         }
+    }
+
+    /// Counts this flow's tasks against `limit` instead of its own (core-bin shares it with
+    /// `ReportFlow`; module doc).
+    pub fn with_task_limit(mut self, limit: TaskLimit) -> InboundFlow {
+        self.limit = limit;
+        self
     }
 
     /// Turns on the qty-cut and answer paths over `lookup` and M38 `settle` (module doc).
@@ -586,14 +631,15 @@ impl InboundFlow {
             let mut running = lock(&self.running);
             if running.contains(&msg.msg_id) {
                 None
-            } else if running.len() >= MAX_TASKS {
-                return Err(Error::new(ErrorCode::Busy, "inbound tasks full"));
-            } else {
+            } else if let Some(permit) = self.limit.try_reserve() {
                 running.insert(msg.msg_id.clone());
                 Some(Slot {
                     running: Arc::clone(&self.running),
                     msg_id: msg.msg_id.clone(),
+                    _permit: permit,
                 })
+            } else {
+                return Err(Error::new(ErrorCode::Busy, "inbound tasks full"));
             }
         };
 
