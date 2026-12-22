@@ -90,6 +90,26 @@ fn wa_flow_wire_sets_notify_and_wa_parse_only() {
     assert!(p.settings.is_none() && p.read.is_none() && p.trade_service.is_none());
 }
 
+/// CR-203: without a `PgDb`, `wire/pending_delivery.rs` leaves the `WaFlow` slot as
+/// `wire/wa_flow.rs` left it (unset), and a slot set before it stays the same `Arc`; no I/O
+/// (`MockDb` without expectations).
+#[test]
+fn pending_delivery_wire_without_pg_leaves_the_wa_flow_slot() {
+    let deps = deps(clock(), group_settings());
+    let mut b = builder(clock());
+    wire::wa_flow::wire(&mut b, &deps);
+    wire::pending_delivery::wire(&mut b, &deps);
+    assert!(b.wa_flow().is_none() && b.idem().is_none());
+    assert!(b.build(Mode::Test).unwrap().ports.wa_flow.is_none());
+
+    let mut b = builder(clock());
+    let flow: Arc<dyn WaFlow> = Arc::new(MockWaFlow::new());
+    b.set_wa_flow(flow.clone());
+    b.set_idem(Arc::new(MockIdem::new()));
+    wire::pending_delivery::wire(&mut b, &deps);
+    assert!(Arc::ptr_eq(&b.wa_flow().expect("slot kept"), &flow));
+}
+
 /// 10.2: the wired `Notify` gives the `Notifier` texts.
 #[test]
 fn wa_flow_notify_is_notifier() {

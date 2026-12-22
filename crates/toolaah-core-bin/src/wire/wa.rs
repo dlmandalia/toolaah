@@ -19,15 +19,26 @@
 //! `PendingDelivery::wa` on the shared report service (`wire/pending_delivery.rs`) with the
 //! [`JidResolver`] adapter over `toolaah_party::jid_lookup::resolve_actor`, reading only through the
 //! report transaction, and renders the reply through `toolaah_notify::pending_delivery`, with names
-//! from a [`ReportNames`] seam that only tests implement so far. The party never comes from the
-//! text. The handler is not reachable yet: nothing routes `/v1/wa/inbound` text to it
-//! (evidence/CR-073/defects.md).
+//! from a [`ReportNames`] seam. The party never comes from the text. CR-203: [`PgReportNames`] is
+//! the production names reader on the reads pool (party `display_name`; commodity `name`, with
+//! `base_unit` as the unit code). [`ReportFlow`] is the `WaFlow` that `wire/pending_delivery.rs`
+//! puts in front of `InboundFlow`: a report command in any chat, and any direct-message text,
+//! goes to [`WaReport`] (claimed through `Idem`, acked `Accepted { eyes: false }` at once, the
+//! replies enqueued with the claim finish in one transaction; `InboundFlow`'s budget check,
+//! `MAX_TASKS` cap and `TASK_DEADLINE` apply too); everything else passes to `InboundFlow`
+//! unchanged.
 // The port `Error` is >= 256 bytes by design (04-lld/00-error-codes §1); allowed here as in state.rs.
 #![allow(clippy::result_large_err)]
 
+use std::collections::HashSet;
 use std::future::Future;
-use std::sync::Arc;
+use std::sync::{Arc, Mutex, PoisonError};
+use std::time::Duration;
 
+use serde_json::json;
+#[cfg(feature = "postgres")]
+use sqlx::PgPool;
+use toolaah_clock::Clock;
 #[cfg(feature = "postgres")]
 use toolaah_idem::idem::{IdemService, PgMsgClaimStore};
 use toolaah_notify::pending_delivery::{
@@ -35,23 +46,29 @@ use toolaah_notify::pending_delivery::{
     pending_delivery_body, pending_delivery_help,
 };
 use toolaah_party::jid_lookup::{ActorScope, DenialAudit, JidReader, ResolveError, resolve_actor};
-use toolaah_ports::{Error, ErrorCode};
+use toolaah_ports::{
+    Claim, Db, Error, ErrorCode, Idem, InboundAck, Mono, Outbox, OutboxKind, StoredResult, WaFlow,
+    WaInbound,
+};
 use toolaah_read::pending_delivery::{
     ActorResolver, CommodityLine, PendingDelivery, Report, ReportAudit, ReportError, ReportStore,
-    ReportTx, Scope, StoreError, WaReply,
+    ReportTx, Scope, StoreError, WaReply, is_report_command,
 };
 use toolaah_types::{CommodityId, PartyId, Qty};
+use toolaah_wa_flow::inbound_flow::{MAX_TASKS, TASK_DEADLINE};
 
-use crate::state::{Deps, StateBuilder};
+use crate::state::{BoxFut, Deps, StateBuilder};
 
 /// The reply to a refused sender (2027).
 pub const REFUSED_TEXT: &str =
     "Sorry, this number cannot get the pending-delivery report. Please contact LKS.";
 /// The reply when the report timed out (3007).
-pub const RETRY_TEXT: &str = "The pending-delivery report is busy right now. Please send the same command again in a minute.";
+pub const RETRY_TEXT: &str = "The pending-delivery report is busy right now. Please try the same command again in a minute.";
 /// The reply to any other failure, including a missing name.
 pub const FAILED_TEXT: &str =
     "The pending-delivery report could not be made right now. Please try again later.";
+/// A direct-message chat jid ends with this; group jids end with `@g.us`.
+const DM_SUFFIX: &str = "@s.whatsapp.net";
 
 /// Sets this unit's port slots from `deps`; no I/O (the pools are lazy).
 pub fn wire(b: &mut StateBuilder, deps: &Deps) {
@@ -252,6 +269,262 @@ where
                     incomplete_qty: Qty::from_e4(r.incomplete_qty),
                 })
                 .collect(),
+        })
+    }
+}
+
+/// The party's `display_name`, no lock; the same text as `wire/apply_deal.rs` `PARTY_NAME_SQL`.
+#[cfg(feature = "postgres")]
+const PARTY_NAME_SQL: &str = "SELECT display_name FROM party WHERE id = $1";
+/// The commodity's name and base unit; report quantities are e4 of the base unit.
+#[cfg(feature = "postgres")]
+const COMMODITY_SQL: &str = "SELECT name, base_unit FROM commodity WHERE id = $1";
+
+/// [`ReportNames`] on the `PgDb` reads pool. A missing row, a NULL or blank value, or a query
+/// error is `INTERNAL` with a fixed detail.
+#[cfg(feature = "postgres")]
+pub struct PgReportNames {
+    pool: PgPool,
+}
+
+#[cfg(feature = "postgres")]
+impl PgReportNames {
+    /// The reader over `pool` (`PgDb::reads()`); no I/O.
+    pub fn new(pool: PgPool) -> PgReportNames {
+        PgReportNames { pool }
+    }
+}
+
+#[cfg(feature = "postgres")]
+impl ReportNames for PgReportNames {
+    async fn party_name(&self, party_id: i64) -> Result<String, Error> {
+        let name = sqlx::query_scalar::<_, Option<String>>(PARTY_NAME_SQL)
+            .bind(party_id)
+            .fetch_optional(&self.pool)
+            .await
+            .map_err(|_| names_err("party name: database error"))?;
+        filled(name.flatten()).ok_or_else(|| names_err("party name not found"))
+    }
+
+    async fn commodity(&self, commodity_id: i64) -> Result<(String, String), Error> {
+        let row = sqlx::query_as::<_, (Option<String>, Option<String>)>(COMMODITY_SQL)
+            .bind(commodity_id)
+            .fetch_optional(&self.pool)
+            .await
+            .map_err(|_| names_err("commodity name: database error"))?;
+        let (name, unit) = row.unwrap_or_default();
+        match (filled(name), filled(unit)) {
+            (Some(name), Some(unit)) => Ok((name, unit)),
+            _ => Err(names_err("commodity name not found")),
+        }
+    }
+}
+
+/// `value` unless it is missing or blank.
+#[cfg(feature = "postgres")]
+fn filled(value: Option<String>) -> Option<String> {
+    value.filter(|v| !v.trim().is_empty())
+}
+
+#[cfg(feature = "postgres")]
+fn names_err(detail: &'static str) -> Error {
+    Error::new(ErrorCode::Internal, detail)
+}
+
+/// The parts the spawned report task needs.
+struct FlowPorts<S, A, D, N> {
+    report: WaReport<S, A, D, N>,
+    idem: Arc<dyn Idem>,
+    db: Arc<dyn Db>,
+    outbox: Arc<dyn Outbox>,
+    clock: Arc<dyn Clock>,
+}
+
+/// The `WaFlow` in front of `inner` (CR-203): a non-media text that is a report command (any
+/// chat) or is in a direct message goes to [`WaReport`]; every other message goes to `inner`
+/// unchanged and only to it.
+pub struct ReportFlow<S, A, D, N> {
+    inner: Arc<dyn WaFlow>,
+    ports: Arc<FlowPorts<S, A, D, N>>,
+    running: Arc<Mutex<HashSet<String>>>,
+}
+
+impl<S, A, D, N> ReportFlow<S, A, D, N>
+where
+    S: ReportStore + 'static,
+    A: ReportAudit + 'static,
+    D: DenialAudit + 'static,
+    N: ReportNames + 'static,
+{
+    /// The flow over `inner`, answering through `report`, claiming on `idem` and writing the
+    /// replies through `db` and `outbox`; t0 on `clock`.
+    pub fn new(
+        inner: Arc<dyn WaFlow>,
+        report: WaReport<S, A, D, N>,
+        idem: Arc<dyn Idem>,
+        db: Arc<dyn Db>,
+        outbox: Arc<dyn Outbox>,
+        clock: Arc<dyn Clock>,
+    ) -> ReportFlow<S, A, D, N> {
+        ReportFlow {
+            inner,
+            ports: Arc::new(FlowPorts {
+                report,
+                idem,
+                db,
+                outbox,
+                clock,
+            }),
+            running: Arc::new(Mutex::new(HashSet::new())),
+        }
+    }
+
+    /// As `InboundFlow::handle`: a spent budget is `Deadline` and a full set of [`MAX_TASKS`] is
+    /// `Busy`, both before the claim; then the report on a spawned task, cancelled with no write
+    /// at t0 + [`TASK_DEADLINE`]; the ack never waits for it. A message whose task is already
+    /// running is acked with no second spawn.
+    async fn handle(
+        &self,
+        msg: WaInbound,
+        text: String,
+        elapsed_ms: u32,
+        budget_ms: u32,
+    ) -> Result<InboundAck, Error> {
+        if elapsed_ms >= budget_ms {
+            return Err(Error::new(ErrorCode::Deadline, "inbound budget spent"));
+        }
+        let now = self.ports.clock.monotonic().as_duration();
+        let t0 = Mono::from_duration(now.saturating_sub(Duration::from_millis(elapsed_ms.into())));
+        let slot = {
+            let mut running = self.running.lock().unwrap_or_else(PoisonError::into_inner);
+            if running.contains(&msg.msg_id) {
+                None
+            } else if running.len() >= MAX_TASKS {
+                return Err(Error::new(ErrorCode::Busy, "report tasks full"));
+            } else {
+                running.insert(msg.msg_id.clone());
+                Some(Slot {
+                    running: Arc::clone(&self.running),
+                    msg_id: msg.msg_id.clone(),
+                })
+            }
+        };
+        let attempt_id = match self.ports.idem.claim(&msg.msg_id, t0).await? {
+            Claim::Done(stored) => return Ok(InboundAck::Replay(stored)),
+            Claim::InProgress { attempt_id, .. } => attempt_id,
+            _ => return Err(Error::new(ErrorCode::Internal, "unknown claim state")),
+        };
+        let ack = InboundAck::Accepted { eyes: false };
+        let Some(slot) = slot else {
+            return Ok(ack);
+        };
+        let Some(deadline) = t0.checked_add(TASK_DEADLINE) else {
+            return Ok(ack);
+        };
+        let ports = Arc::clone(&self.ports);
+        tokio::spawn(async move {
+            let _slot = slot;
+            let expired = ports.clock.sleep_until(deadline);
+            tokio::select! {
+                biased;
+                () = expired => {}
+                () = run(&ports, &msg, attempt_id, &text) => {}
+            }
+        });
+        Ok(ack)
+    }
+}
+
+/// The task body: the report, then [`close`]; a failed close is one stderr line.
+async fn run<S, A, D, N>(ports: &FlowPorts<S, A, D, N>, msg: &WaInbound, attempt_id: i32, text: &str)
+where
+    S: ReportStore,
+    A: ReportAudit,
+    D: DenialAudit,
+    N: ReportNames,
+{
+    let replies = ports.report.reply(text, &msg.sender, &msg.chat_jid).await;
+    if let Err(e) = close(ports, msg, attempt_id, &replies).await {
+        eprintln!(
+            "toolaah-core-bin: pending-delivery WA reply not written: {} msg {}",
+            e.code.as_str(),
+            msg.msg_id
+        );
+    }
+}
+
+/// One txn: each reply in order as a `wa_reply`, then the claim DONE (200), then COMMIT. Any
+/// error drops the txn (rollback) and leaves the claim to the sweeper.
+async fn close<S, A, D, N>(
+    ports: &FlowPorts<S, A, D, N>,
+    msg: &WaInbound,
+    attempt_id: i32,
+    replies: &[String],
+) -> Result<(), Error> {
+    let mut tx = ports.db.tx().await?;
+    for text in replies {
+        let payload = json!({"chat_jid": msg.chat_jid, "reply_to": msg.msg_id, "text": text});
+        ports
+            .outbox
+            .enqueue(&mut tx, OutboxKind::WaReply, payload.to_string())
+            .await?;
+    }
+    let mut result = StoredResult::default();
+    result.http_status = Some(200);
+    ports
+        .idem
+        .finish(&mut tx, &msg.msg_id, attempt_id, result)
+        .await?;
+    tx.commit().await
+}
+
+/// The text [`ReportFlow`] takes: no media, non-empty, and a report command or in a DM.
+fn report_text(msg: &WaInbound) -> Option<String> {
+    if msg.media_ref.is_some() {
+        return None;
+    }
+    let text = msg.text.as_deref().filter(|t| !t.is_empty())?;
+    (is_report_command(text) || msg.chat_jid.ends_with(DM_SUFFIX)).then(|| text.to_owned())
+}
+
+/// A running message id; dropping it frees the id.
+struct Slot {
+    running: Arc<Mutex<HashSet<String>>>,
+    msg_id: String,
+}
+
+impl Drop for Slot {
+    fn drop(&mut self) {
+        self.running
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .remove(&self.msg_id);
+    }
+}
+
+impl<S, A, D, N> WaFlow for ReportFlow<S, A, D, N>
+where
+    S: ReportStore + 'static,
+    A: ReportAudit + 'static,
+    D: DenialAudit + 'static,
+    N: ReportNames + 'static,
+{
+    // Hand-written `async_trait` shape: `async-trait` is only a dev-dependency here.
+    fn inbound<'life0, 'async_trait>(
+        &'life0 self,
+        msg: WaInbound,
+        elapsed_ms: u32,
+        budget_ms: u32,
+    ) -> BoxFut<'async_trait, InboundAck>
+    where
+        'life0: 'async_trait,
+        Self: 'async_trait,
+    {
+        Box::pin(async move {
+            match report_text(&msg) {
+                Some(text) => self.handle(msg, text, elapsed_ms, budget_ms).await,
+                None => self.inner.inbound(msg, elapsed_ms, budget_ms).await,
+            }
         })
     }
 }
