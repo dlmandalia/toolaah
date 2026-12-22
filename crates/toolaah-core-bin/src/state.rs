@@ -21,6 +21,9 @@
 //!   `SettleService` that forwards to one shared set-once cell, and
 //!   [`StateBuilder::fill_late_settle_service`] fills it with the slot's `Settle`. While the cell is
 //!   empty every call is 3004 `BUSY`. No wire order changes and nothing does I/O.
+//! - **Shared WA task limit (#967).** [`StateBuilder::wa_task_limit`] hands out clones of one
+//!   `TaskLimit` per builder: `wire/wa_flow.rs` gives it to `InboundFlow` and
+//!   `wire/pending_delivery.rs` to `ReportFlow`, so their tasks share one cap of `MAX_TASKS` (64).
 //! - **CPU permits.** `cpu.solver` and `cpu.render` are `Semaphore(1)`; [`acquire`] waits at most the
 //!   per-op timeout on `Clock`, then 3004 `BUSY`.
 //! - **Shutdown (A27).** Cancellable AI/parse tasks run on one path and detached COMMITs on another.
@@ -53,6 +56,7 @@ use toolaah_ports::{
     TradeService, Units, VaultDelivery, WaFlow, WaParse, WriteCtx,
 };
 use toolaah_types::{AskId, TradeId, Version};
+use toolaah_wa_flow::inbound_flow::TaskLimit;
 
 use crate::wire::contacts::Cores as Contacts;
 use crate::wire::invoice::InvoiceApi;
@@ -429,6 +433,7 @@ pub struct StateBuilder {
     invoice: Option<Arc<dyn InvoiceApi>>,
     ai_adapter_url: Option<String>,
     late_settle: Arc<OnceLock<Arc<dyn SettleService>>>,
+    wa_task_limit: TaskLimit,
     mon: Arc<dyn Mon>,
     shutdown_tx: Arc<watch::Sender<bool>>,
     shutdown: Shutdown,
@@ -451,6 +456,7 @@ impl StateBuilder {
             invoice: None,
             ai_adapter_url: None,
             late_settle: Arc::new(OnceLock::new()),
+            wa_task_limit: TaskLimit::new(),
             mon,
             shutdown_tx,
             shutdown,
@@ -526,6 +532,11 @@ impl StateBuilder {
     /// Fills the late `SettleService` cell once; `false` if it was already filled.
     pub fn fill_late_settle_service(&self, settle: Arc<dyn SettleService>) -> bool {
         self.late_settle.set(settle).is_ok()
+    }
+
+    /// The task limit `InboundFlow` and `ReportFlow` share (#967; module doc); clones share slots.
+    pub fn wa_task_limit(&self) -> TaskLimit {
+        self.wa_task_limit.clone()
     }
 
     /// The app's shutdown signal, for a wire file whose impl must stop with the app.

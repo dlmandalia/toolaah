@@ -24,8 +24,9 @@
 //! `base_unit` as the unit code). [`ReportFlow`] is the `WaFlow` that `wire/pending_delivery.rs`
 //! puts in front of `InboundFlow`: a report command in any chat, and any direct-message text,
 //! goes to [`WaReport`] (claimed through `Idem`, acked `Accepted { eyes: false }` at once, the
-//! replies enqueued with the claim finish in one transaction; `InboundFlow`'s budget check,
-//! `MAX_TASKS` cap and `TASK_DEADLINE` apply too); everything else passes to `InboundFlow`
+//! replies enqueued with the claim finish in one transaction; `InboundFlow`'s budget check and
+//! `TASK_DEADLINE` apply too, and its tasks count against the `TaskLimit` shared with
+//! `InboundFlow` (#967: one `MAX_TASKS` cap for both); everything else passes to `InboundFlow`
 //! unchanged.
 // The port `Error` is >= 256 bytes by design (04-lld/00-error-codes §1); allowed here as in state.rs.
 #![allow(clippy::result_large_err)]
@@ -55,7 +56,7 @@ use toolaah_read::pending_delivery::{
     ReportTx, Scope, StoreError, WaReply, is_report_command,
 };
 use toolaah_types::{CommodityId, PartyId, Qty};
-use toolaah_wa_flow::inbound_flow::{MAX_TASKS, TASK_DEADLINE};
+use toolaah_wa_flow::inbound_flow::{TASK_DEADLINE, TaskLimit, TaskPermit};
 
 use crate::state::{BoxFut, Deps, StateBuilder};
 
@@ -347,6 +348,7 @@ pub struct ReportFlow<S, A, D, N> {
     inner: Arc<dyn WaFlow>,
     ports: Arc<FlowPorts<S, A, D, N>>,
     running: Arc<Mutex<HashSet<String>>>,
+    limit: TaskLimit,
 }
 
 impl<S, A, D, N> ReportFlow<S, A, D, N>
@@ -357,7 +359,7 @@ where
     N: ReportNames + 'static,
 {
     /// The flow over `inner`, answering through `report`, claiming on `idem` and writing the
-    /// replies through `db` and `outbox`; t0 on `clock`.
+    /// replies through `db` and `outbox`; t0 on `clock`; its tasks count against `limit`.
     pub fn new(
         inner: Arc<dyn WaFlow>,
         report: WaReport<S, A, D, N>,
@@ -365,6 +367,7 @@ where
         db: Arc<dyn Db>,
         outbox: Arc<dyn Outbox>,
         clock: Arc<dyn Clock>,
+        limit: TaskLimit,
     ) -> ReportFlow<S, A, D, N> {
         ReportFlow {
             inner,
@@ -376,11 +379,12 @@ where
                 clock,
             }),
             running: Arc::new(Mutex::new(HashSet::new())),
+            limit,
         }
     }
 
-    /// As `InboundFlow::handle`: a spent budget is `Deadline` and a full set of [`MAX_TASKS`] is
-    /// `Busy`, both before the claim; then the report on a spawned task, cancelled with no write
+    /// As `InboundFlow::handle`: a spent budget is `Deadline` and a full [`TaskLimit`] (shared
+    /// with `InboundFlow`) is `Busy`, both before the claim; then the report on a spawned task, cancelled with no write
     /// at t0 + [`TASK_DEADLINE`]; the ack never waits for it. A message whose task is already
     /// running is acked with no second spawn.
     async fn handle(
@@ -399,14 +403,15 @@ where
             let mut running = self.running.lock().unwrap_or_else(PoisonError::into_inner);
             if running.contains(&msg.msg_id) {
                 None
-            } else if running.len() >= MAX_TASKS {
-                return Err(Error::new(ErrorCode::Busy, "report tasks full"));
-            } else {
+            } else if let Some(permit) = self.limit.try_reserve() {
                 running.insert(msg.msg_id.clone());
                 Some(Slot {
                     running: Arc::clone(&self.running),
                     msg_id: msg.msg_id.clone(),
+                    _permit: permit,
                 })
+            } else {
+                return Err(Error::new(ErrorCode::Busy, "report tasks full"));
             }
         };
         let attempt_id = match self.ports.idem.claim(&msg.msg_id, t0).await? {
@@ -487,10 +492,11 @@ fn report_text(msg: &WaInbound) -> Option<String> {
     (is_report_command(text) || msg.chat_jid.ends_with(DM_SUFFIX)).then(|| text.to_owned())
 }
 
-/// A running message id; dropping it frees the id.
+/// A running message id and its shared slot; dropping it frees both.
 struct Slot {
     running: Arc<Mutex<HashSet<String>>>,
     msg_id: String,
+    _permit: TaskPermit,
 }
 
 impl Drop for Slot {

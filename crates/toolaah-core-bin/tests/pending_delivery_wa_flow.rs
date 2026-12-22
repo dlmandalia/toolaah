@@ -3,7 +3,8 @@
 //! `Idem`, acks `Accepted { eyes: false }` at once, and enqueues the reply messages with the claim
 //! finish in one transaction. Everything else reaches the inner flow unchanged. All fakes: an
 //! `IdemService` over the M03 `MemStore`, a recording `Db`/`Tx`/`Outbox`, a recording inner
-//! `WaFlow` and the CR-073 `WaReport` fakes.
+//! `WaFlow` and the CR-073 `WaReport` fakes. #967 adds a real `InboundFlow` as the inner flow
+//! (mock parse and notify, a gated `ApplyDeal`), both flows on one shared `TaskLimit`.
 // The port `Error` is >= 256 bytes by design (04-lld/00-error-codes §1); allowed here as in state.rs.
 #![allow(clippy::result_large_err)]
 
@@ -26,12 +27,17 @@ use toolaah_idem::idem::{ClaimState, IdemService, MemStore};
 use toolaah_metrics::metrics::StampBook;
 use toolaah_notify::pending_delivery::pending_delivery_help;
 use toolaah_party::jid_lookup::{Denial, DenialAudit};
-use toolaah_ports::{Db, Error, ErrorCode, InboundAck, Outbox, OutboxKind, Tx, WaFlow, WaInbound};
+use toolaah_ports::{
+    Db, Error, ErrorCode, InboundAck, Intent, MockNotify, MockWaParse, Outbox, OutboxKind, Tx,
+    WaFlow, WaInbound, WriteCtx,
+};
 use toolaah_read::pending_delivery::{
     Entry, GroupRow, PendingDelivery, ReportAudit, ReportStore, ReportTx, StoreError,
 };
 use toolaah_types::OutboxId;
-use toolaah_wa_flow::inbound_flow::{MAX_TASKS, TASK_DEADLINE};
+use toolaah_wa_flow::inbound_flow::{
+    Applied, ApplyDeal, ApplyFuture, InboundFlow, MAX_TASKS, Reaction, TASK_DEADLINE, TaskLimit,
+};
 
 const OWN: &str = "919876543210@s.whatsapp.net";
 const OWN_NUMBER: &str = "919876543210";
@@ -310,6 +316,7 @@ fn rig_with(s: Script, book: Option<Arc<StampBook>>) -> Rig {
         }),
         outbox,
         clock.clone(),
+        TaskLimit::new(),
     );
     Rig {
         flow,
@@ -610,4 +617,242 @@ async fn every_reply_is_stamped_for_the_latency_row() {
     );
     let (reply, _) = book.take_reply(first, r.clock.monotonic()).unwrap();
     assert_eq!(reply.msg_id, "s-1");
+}
+
+// #967: one `TaskLimit` shared by `ReportFlow` and the real `InboundFlow` it wraps.
+
+/// `ApplyDeal` that logs each key, then holds the deal until `gate` has a permit.
+struct GatedApply {
+    applies: Log,
+    gate: Arc<Semaphore>,
+}
+
+impl ApplyDeal for GatedApply {
+    fn apply<'a>(
+        &'a self,
+        _intent: Intent,
+        _ctx: WriteCtx,
+        key: &'a str,
+        _attempt_id: i32,
+        _react: Reaction,
+    ) -> ApplyFuture<'a> {
+        self.applies.lock().unwrap().push(key.to_owned());
+        Box::pin(async move {
+            self.gate.acquire().await.unwrap().forget();
+            Ok(Applied::Done)
+        })
+    }
+}
+
+/// A `ReportFlow` over a real `InboundFlow`, both on `limit` and one `IdemService`.
+struct SharedRig {
+    flow: ReportFlow<FakeStore, Audits, Audits, Names>,
+    limit: TaskLimit,
+    /// Report store calls.
+    reports: Log,
+    /// The report flow's `tx`, `enqueue <payload>` and `commit`.
+    writes: Log,
+    /// `ApplyDeal::apply` keys.
+    applies: Log,
+    /// Holds each report task at `begin`.
+    report_gate: Arc<Semaphore>,
+    /// Holds each inbound deal in `apply`.
+    apply_gate: Arc<Semaphore>,
+    claims: Arc<MemStore>,
+}
+
+fn shared_rig() -> SharedRig {
+    let limit = TaskLimit::new();
+    let report_gate = Arc::new(Semaphore::new(0));
+    let apply_gate = Arc::new(Semaphore::new(0));
+    let reports = Log::default();
+    let writes = Log::default();
+    let applies = Log::default();
+    let audits = Audits::default();
+    let clock = clock();
+    let claims = Arc::new(MemStore::default());
+    let idem = Arc::new(IdemService::new(clock.clone(), claims.clone()));
+    let mut parse = MockWaParse::new();
+    parse.expect_parse().returning(|_, _| {
+        let mut intent = Intent::default();
+        intent.kind = Some("trade".into());
+        Ok(intent)
+    });
+    let mut notify = MockNotify::new();
+    notify
+        .expect_group_note()
+        .returning(|_| Ok("note".to_owned()));
+    let inbound_log = Log::default();
+    let inbound = InboundFlow::new(
+        idem.clone(),
+        Arc::new(parse),
+        Arc::new(RecDb {
+            log: inbound_log.clone(),
+        }),
+        Arc::new(RecOutbox { log: inbound_log }),
+        Arc::new(notify),
+        clock.clone(),
+        Arc::new(GatedApply {
+            applies: applies.clone(),
+            gate: apply_gate.clone(),
+        }),
+    )
+    .with_task_limit(limit.clone());
+    let mut s = script();
+    s.gate = Some(report_gate.clone());
+    let shared = Arc::new(PendingDelivery::new(
+        FakeStore {
+            script: s,
+            log: reports.clone(),
+        },
+        audits.clone(),
+    ));
+    let flow = ReportFlow::new(
+        Arc::new(inbound),
+        WaReport::new(shared, JidResolver::new(audits.clone()), Names),
+        idem,
+        Arc::new(RecDb {
+            log: writes.clone(),
+        }),
+        Arc::new(RecOutbox {
+            log: writes.clone(),
+        }),
+        clock,
+        limit.clone(),
+    );
+    SharedRig {
+        flow,
+        limit,
+        reports,
+        writes,
+        applies,
+        report_gate,
+        apply_gate,
+        claims,
+    }
+}
+
+/// A report command in a DM: `ReportFlow` takes it.
+fn report_msg(id: &str) -> WaInbound {
+    msg(id, OWN, OWN, Some("pending"))
+}
+
+/// A deal in the bullion group: it passes to the `InboundFlow`.
+fn deal_msg(id: &str) -> WaInbound {
+    msg(id, BULLION, OWN, Some("asha 30 kg buy 950"))
+}
+
+impl SharedRig {
+    async fn inbound(&self, m: WaInbound) -> Result<InboundAck, Error> {
+        self.flow.inbound(m, 10, 1000).await
+    }
+
+    /// Fills the limit with `reports` report tasks and `MAX_TASKS - reports` inbound deals.
+    async fn fill(&self, reports: usize) {
+        for i in 0..reports {
+            let ack = self.inbound(report_msg(&format!("r-{i}"))).await;
+            assert_eq!(ack.unwrap(), InboundAck::Accepted { eyes: false }, "r-{i}");
+        }
+        for i in 0..MAX_TASKS - reports {
+            let ack = self.inbound(deal_msg(&format!("i-{i}"))).await;
+            assert_eq!(ack.unwrap(), InboundAck::Accepted { eyes: true }, "i-{i}");
+        }
+        let applies = self.applies.clone();
+        eventually(|| logged(&applies).len() == MAX_TASKS - reports).await;
+        assert_eq!(self.claims.snapshot().len(), MAX_TASKS);
+    }
+
+    /// Waits until the shared limit has a free slot again (the probe permit is dropped at once).
+    async fn slot_freed(&self) {
+        let limit = self.limit.clone();
+        eventually(|| limit.try_reserve().is_some()).await;
+    }
+}
+
+fn busy(got: Result<InboundAck, Error>, text: &str) {
+    let err = got.unwrap_err();
+    assert_eq!(err.code, ErrorCode::Busy);
+    assert_eq!(err.detail, text);
+}
+
+#[tokio::test]
+async fn mixed_report_and_inbound_tasks_up_to_the_shared_cap_are_admitted() {
+    for reports in [1, MAX_TASKS / 2, MAX_TASKS - 1] {
+        let r = shared_rig();
+        r.fill(reports).await;
+        assert!(
+            r.limit.try_reserve().is_none(),
+            "{reports}: the limit is full"
+        );
+    }
+}
+
+#[tokio::test]
+async fn the_next_distinct_message_on_either_flow_is_busy_with_no_claim() {
+    let r = shared_rig();
+    r.fill(MAX_TASKS / 2).await;
+    busy(r.inbound(report_msg("r-full")).await, "report tasks full");
+    // Help text skips the report semaphore; it is capped by the shared limit too.
+    busy(
+        r.inbound(msg("r-help", OWN, OWN, Some("hello"))).await,
+        "report tasks full",
+    );
+    busy(r.inbound(deal_msg("i-full")).await, "inbound tasks full");
+    assert_eq!(r.claims.snapshot().len(), MAX_TASKS);
+    assert_eq!(logged(&r.applies).len(), MAX_TASKS / 2);
+    assert!(logged(&r.writes).is_empty());
+}
+
+#[tokio::test]
+async fn a_slot_freed_by_one_flow_is_used_by_the_other() {
+    let r = shared_rig();
+    r.fill(MAX_TASKS / 2).await;
+
+    // An inbound deal finishes: a report message gets its slot.
+    r.apply_gate.add_permits(1);
+    r.slot_freed().await;
+    let ack = r.inbound(report_msg("r-next")).await;
+    assert_eq!(ack.unwrap(), InboundAck::Accepted { eyes: false });
+    assert_eq!(r.claims.snapshot().len(), MAX_TASKS + 1);
+    busy(r.inbound(deal_msg("i-full")).await, "inbound tasks full");
+
+    // A report finishes: an inbound deal gets its slot.
+    let reports = r.reports.clone();
+    eventually(|| logged(&reports).iter().any(|l| l == "begin")).await;
+    r.report_gate.add_permits(1);
+    let writes = r.writes.clone();
+    eventually(|| logged(&writes).iter().any(|w| w == "commit")).await;
+    r.slot_freed().await;
+    let ack = r.inbound(deal_msg("i-next")).await;
+    assert_eq!(ack.unwrap(), InboundAck::Accepted { eyes: true });
+    let applies = r.applies.clone();
+    eventually(|| logged(&applies).contains(&"i-next".to_owned())).await;
+    assert_eq!(r.claims.snapshot().len(), MAX_TASKS + 2);
+    busy(r.inbound(report_msg("r-full")).await, "report tasks full");
+}
+
+#[tokio::test]
+async fn a_repeat_of_a_running_message_is_acked_while_the_limit_is_full() {
+    let r = shared_rig();
+    r.fill(MAX_TASKS / 2).await;
+    let reports = r.reports.clone();
+    eventually(|| logged(&reports).iter().any(|l| l == "begin")).await;
+    let begins = logged(&r.reports).iter().filter(|l| *l == "begin").count();
+
+    let again = r.inbound(report_msg("r-0")).await;
+    assert_eq!(again.unwrap(), InboundAck::Accepted { eyes: false });
+    let again = r.inbound(deal_msg("i-0")).await;
+    assert_eq!(again.unwrap(), InboundAck::Accepted { eyes: true });
+    for _ in 0..100 {
+        tokio::task::yield_now().await;
+    }
+    assert_eq!(r.claims.snapshot().len(), MAX_TASKS);
+    assert_eq!(
+        logged(&r.applies).len(),
+        MAX_TASKS / 2,
+        "no second inbound task"
+    );
+    let after = logged(&r.reports).iter().filter(|l| *l == "begin").count();
+    assert_eq!(after, begins, "no second report task");
+    assert!(r.limit.try_reserve().is_none(), "the repeats took no slot");
 }
