@@ -25,12 +25,17 @@ adds only a skeleton: no GOWA webhook, no queue, no business logic.
 - The log is loaded at run time from `src/send_log` (U2.49), which must export
   `openSendLog()` returning the `SendLog`. Until it lands the loader returns `undefined`.
 
-### DM send limit (#964)
+### DM send limit (#964, #966)
 
-- `reply` and `holding` rows whose `chat_jid` ends in `@s.whatsapp.net` pass
+- `reply` and `holding` rows whose `chat_jid` ends in `@s.whatsapp.net` or `@lid` pass
   `src/outbox_send/dm_send_limit.ts` before GOWA: at most `DM_PER_RECIPIENT_MAX` (5)
   sends per jid and `DM_GLOBAL_MAX` (30) sends overall in any sliding `DM_WINDOW_MS`
   (60 s), on the injected monotonic clock. Groups and other kinds are never limited.
+- Before the scope check and the count, `dmLimitKey` lowercases the jid and removes its
+  `:device` suffix, so `user:5@s.whatsapp.net` and `USER@s.whatsapp.net` share one
+  window. Only the limiter sees that form: GOWA, the ack and the per-chat order still use
+  the original jid. An `@lid` jid and a phone-number jid for the same person are counted
+  separately; the bridge has no mapping between them.
 - A row over either limit is not sent, not acked and not kept pending. It comes back as
   a per-item `BUSY` (3004) error with `source: 'limit'`, and core serves it again after
   its lease.
