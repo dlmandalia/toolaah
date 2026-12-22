@@ -12,7 +12,7 @@
 -- nickname and source_msg_id; nothing is merged (V14). No table references party_contact.
 -- Step 2 rewrites each remaining valid row to its normalized value. Both steps run in one
 -- transaction. A second run, or a run on normalized data, changes nothing.
--- Applied by the owner or superuser, never by toolaah_app. Privileges are unchanged (0219, 0230).
+-- Applied by the owner or superuser, never by toolaah_app. No grant change (0219, 0230 stand).
 begin;
 
 -- Step 1: collapse rows that normalize to the same number within a party, keeping the lowest id.
