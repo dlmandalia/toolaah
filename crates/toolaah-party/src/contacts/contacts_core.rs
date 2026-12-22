@@ -5,8 +5,10 @@ use toolaah_ports::{Error, ErrorCode, FieldErr, WriteCtx};
 use toolaah_types::PartyId;
 
 use super::store::{Contact, ContactId, ContactInsert, ContactStore, NewContact};
+use crate::numbers_alias::normalize_number;
 
-/// M05 contacts logic over a store. Numbers are compared exactly as given after trimming.
+/// M05 contacts logic over a store. Numbers are stored and compared in the FR-74 normalized form
+/// of `normalize_number`, the form the WA sender lookup searches for.
 #[derive(Debug)]
 pub struct ContactsCore<S> {
     store: S,
@@ -18,21 +20,28 @@ impl<S: ContactStore> ContactsCore<S> {
         ContactsCore { store }
     }
 
-    /// Adds one number to `party_id`. Blank fields and a number the party already has are
-    /// `VALIDATION`; the same number under another party is accepted as its own row.
+    /// Adds one number to `party_id`, normalized. Blank fields, a number that does not normalize
+    /// and a number the party already has are `VALIDATION`; the same number under another party is
+    /// accepted as its own row.
     pub async fn add(
         &self,
         _ctx: &WriteCtx,
         party_id: PartyId,
         body: NewContact,
     ) -> Result<Contact, Error> {
-        let body = NewContact {
+        let mut body = NewContact {
             number: body.number.trim().to_owned(),
             nickname: body.nickname.trim().to_owned(),
             source_msg_id: body.source_msg_id.trim().to_owned(),
         };
         let mut fields = Vec::new();
         check_text(&mut fields, "number", &body.number);
+        if !body.number.is_empty() {
+            match normalize_number(&body.number) {
+                Some(number) => body.number = number,
+                None => fields.push(FieldErr::new("number", "format")),
+            }
+        }
         check_text(&mut fields, "nickname", &body.nickname);
         check_text(&mut fields, "source_msg_id", &body.source_msg_id);
         if !fields.is_empty() {

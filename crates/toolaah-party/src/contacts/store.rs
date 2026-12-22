@@ -26,7 +26,7 @@ impl ContactId {
 /// A number to add to a party (FR-74).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct NewContact {
-    /// WA number, compared exactly as given after trimming.
+    /// WA number; `ContactsCore::add` stores and compares it in FR-74 `normalize_number` form.
     pub number: String,
     /// Nickname the party uses on this number.
     pub nickname: String,

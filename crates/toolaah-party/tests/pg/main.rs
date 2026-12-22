@@ -8,6 +8,7 @@
 #![allow(clippy::result_large_err)]
 
 mod contacts;
+mod contacts_normalize;
 mod injection;
 mod jid;
 mod numbers;
