@@ -308,6 +308,7 @@ export async function startLive(config: LiveConfig, deps: LiveDeps): Promise<Liv
     core: outboxCore,
     gowa,
     clock: { now: () => iso(clock.nowUtcMs()) },
+    monotonic: clock,
     stamps: {
       // Ack times are metrics only; an unknown msg_id (e.g. finished before a restart) gets now.
       lookup(key) {

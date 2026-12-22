@@ -110,6 +110,7 @@ function harness(o: {
       sendFile: (chat, docRef) => send({ op: 'file', chat, docRef }),
     },
     clock: { now: () => NOW },
+    monotonic: { monotonicMs: () => 0 },
     stamps: { lookup: async () => STAMPS },
     ...(o.withHook === false
       ? {}
