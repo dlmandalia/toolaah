@@ -8,8 +8,9 @@
  * nothing is thrown out of `pollOnce` or `run`. `query_escalate` rows go only through
  * `query_escalate_send_hook.ts` (CR-033). `booking_post` rows go only to the injected
  * `BookingPort` (`booking_send_hook.ts`, CR-031); without one they fail closed.
- * `reply`/`holding` rows to `@s.whatsapp.net` DMs pass `dm_send_limit.ts` first; one over
- * the limit is neither sent nor acked and comes back as `BUSY` for core's lease retry (#964).
+ * `reply`/`holding` rows to `@s.whatsapp.net` and `@lid` DMs (jid normalised) pass
+ * `dm_send_limit.ts` first; one over the limit is neither sent nor acked and comes back as
+ * `BUSY` for core's lease retry (#964, #966).
  */
 
 // @ts-expect-error TS5097: node runs the .ts sources directly and tsconfig has no allowImportingTsExtensions.
@@ -17,7 +18,7 @@ import { createQueryEscalateHook } from './query_escalate_send_hook.ts';
 import type { QueryEscalateDeps } from './query_escalate_send_hook.ts';
 import type { BookingSendMsg } from './booking_send_hook.ts';
 // @ts-expect-error TS5097: node runs the .ts sources directly and tsconfig has no allowImportingTsExtensions.
-import { createDmSendLimit } from './dm_send_limit.ts';
+import { createDmSendLimit, dmLimitKey } from './dm_send_limit.ts';
 
 /** `wait_ms` on every long-poll; the contract maximum (paths/wa.yaml). */
 export const WAIT_MS = 25000;
@@ -25,9 +26,9 @@ export const WAIT_MS = 25000;
 export const MAX_IN_FLIGHT = 16;
 /** Sliding window for the DM send limit (04-lld/01-budgets-edge.md row M31). */
 export const DM_WINDOW_MS = 60000;
-/** `reply`/`holding` sends to one `@s.whatsapp.net` jid per window (04-lld/01-budgets-edge.md row M31). */
+/** `reply`/`holding` sends to one normalised `@s.whatsapp.net` or `@lid` jid per window (04-lld/01-budgets-edge.md row M31). */
 export const DM_PER_RECIPIENT_MAX = 5;
-/** `reply`/`holding` sends to all `@s.whatsapp.net` jids per window (04-lld/01-budgets-edge.md row M31). */
+/** `reply`/`holding` sends to all `@s.whatsapp.net` and `@lid` jids per window (04-lld/01-budgets-edge.md row M31). */
 export const DM_GLOBAL_MAX = 30;
 /** Taken off a `booking_post` lease for the round trip (04-lld/08-delta-v042-budgets.md §4). */
 export const LEASE_RTT_MARGIN_MS = 1000;
@@ -384,8 +385,9 @@ export function createOutboxSender(deps: OutboxSenderDeps): OutboxSender {
     const waiting = pending.get(item.id);
     if (waiting) return ack(item.id, waiting);
 
-    if ((item.kind === 'reply' || item.kind === 'holding') && item.chat_jid.endsWith('@s.whatsapp.net')) {
-      const taken = dmLimit.take(item.chat_jid);
+    const dmKey = item.kind === 'reply' || item.kind === 'holding' ? dmLimitKey(item.chat_jid) : null;
+    if (dmKey !== null) {
+      const taken = dmLimit.take(dmKey);
       if (taken !== 'ok') return { ...BUSY, source: 'limit', outbox_id: item.id, message: `dm send limit: ${taken}` };
     }
 

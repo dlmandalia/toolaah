@@ -689,6 +689,53 @@ describe('outbox_send_dm_send_limit (#964)', () => {
     assert.equal(calls.filter((c) => c.op !== 'outbox' && c.op !== 'ack').length, groups.length + others.length);
   });
 
+  it('shares one window across case and :device forms of a jid, and GOWA gets the original jid (#966)', async () => {
+    const forms = ['user:5@s.whatsapp.net', 'USER@s.whatsapp.net', 'user@s.whatsapp.net'];
+    const items = [1, 2, 3, 4, 5].map((id) => dm(id, forms[id % 3], id % 2 ? 'reply' : 'holding'));
+    const { sender, calls } = harness({
+      pages: [page([...items, dm(6, 'USER:9@S.WHATSAPP.NET')])],
+      monotonic: new FakeClock(0),
+    });
+    const r = await sender.pollOnce(null);
+    assert.deepEqual(r.ok && r.errors, [limitErr(6, 'recipient')]);
+    assert.equal(textsTo(calls), DM_PER_RECIPIENT_MAX);
+    assert.deepEqual(acked(calls).sort(), [1, 2, 3, 4, 5]);
+    assert.ok(!calls.some((c) => c.op === 'text' && c.text === 't6'));
+    const chats = calls.flatMap((c) => (c.op === 'text' ? [c.chat] : []));
+    assert.deepEqual([...new Set(chats)].sort(), [...forms].sort());
+  });
+
+  it('refuses the 6th reply to one @lid jid with recipient (#966)', async () => {
+    const items = [1, 2, 3, 4, 5].map((id) => dm(id, id % 2 ? '123@lid' : '123:7@LID'));
+    const { sender, calls } = harness({ pages: [page([...items, dm(6, '123@lid')])], monotonic: new FakeClock(0) });
+    const r = await sender.pollOnce(null);
+    assert.deepEqual(r.ok && r.errors, [limitErr(6, 'recipient')]);
+    assert.equal(textsTo(calls), DM_PER_RECIPIENT_MAX);
+    assert.deepEqual(acked(calls).sort(), [1, 2, 3, 4, 5]);
+    assert.ok(!acked(calls).includes(6));
+  });
+
+  it('counts @lid sends towards the global cap (#966)', async () => {
+    const items = Array.from({ length: DM_GLOBAL_MAX }, (_, i) =>
+      dm(i + 1, i % 2 ? `${i % 10}@lid` : `u${i % 10}@s.whatsapp.net`),
+    );
+    const { sender, calls } = harness({ pages: [page([...items, dm(99, '999@lid')])], monotonic: new FakeClock(0) });
+    const r = await sender.pollOnce(null);
+    assert.deepEqual(r.ok && r.errors, [limitErr(99, 'global')]);
+    assert.equal(textsTo(calls), DM_GLOBAL_MAX);
+    assert.ok(!calls.some((c) => c.op === 'text' && c.chat === '999@lid'));
+    assert.ok(!acked(calls).includes(99));
+  });
+
+  it('never limits replies to an upper-case group jid (#966)', async () => {
+    const groups = Array.from({ length: DM_GLOBAL_MAX + 5 }, (_, i) => dm(i + 1, 'G@G.US'));
+    const { sender, calls } = harness({ pages: [page(groups)], monotonic: new FakeClock(0) });
+    const r = await sender.pollOnce(null);
+    assert.deepEqual(r, { ok: true, cursor: null, errors: [] });
+    assert.equal(textsTo(calls), groups.length);
+    assert.equal(acked(calls).length, groups.length);
+  });
+
   it('sends and acks a refused item when core serves it again after the window', async () => {
     const clock = new FakeClock(0);
     const items = [1, 2, 3, 4, 5].map((id) => dm(id, 'u1@s.whatsapp.net'));
