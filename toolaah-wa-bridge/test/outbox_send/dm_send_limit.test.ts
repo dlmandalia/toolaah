@@ -1,9 +1,9 @@
-// #964 tests. All time comes from FakeClock; no test waits on host time.
+// #964 and #966 tests. All time comes from FakeClock; no test waits on host time.
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { FakeClock } from '../../src/clock.ts';
-import { createDmSendLimit } from '../../src/outbox_send/dm_send_limit.ts';
+import { createDmSendLimit, dmLimitKey } from '../../src/outbox_send/dm_send_limit.ts';
 import { DM_GLOBAL_MAX, DM_PER_RECIPIENT_MAX, DM_WINDOW_MS } from '../../src/outbox_send/index.ts';
 
 const T = Date.UTC(2026, 11, 22, 9, 0, 0);
@@ -70,5 +70,22 @@ describe('dm_send_limit', () => {
     await clock.advance(DM_WINDOW_MS);
     assert.equal(limit.take(jid(5000)), 'ok');
     assert.deepEqual(limit.size(), { recipients: 1, sends: 1 });
+  });
+});
+
+describe('dm_limit_key (#966)', () => {
+  it('lowercases and strips :device for @s.whatsapp.net and @lid', () => {
+    assert.equal(dmLimitKey('user:5@s.whatsapp.net'), 'user@s.whatsapp.net');
+    assert.equal(dmLimitKey('USER@s.whatsapp.net'), 'user@s.whatsapp.net');
+    assert.equal(dmLimitKey('user@S.WHATSAPP.NET'), 'user@s.whatsapp.net');
+    assert.equal(dmLimitKey('user@s.whatsapp.net'), 'user@s.whatsapp.net');
+    assert.equal(dmLimitKey('123:7@LID'), '123@lid');
+    assert.equal(dmLimitKey('123@lid'), '123@lid');
+  });
+
+  it('returns null for groups, other servers and a jid with no @', () => {
+    for (const j of ['g@g.us', 'G@G.US', 'x@broadcast', 'x@newsletter', 'x@c.us', 'no-at-sign']) {
+      assert.equal(dmLimitKey(j), null, j);
+    }
   });
 });
