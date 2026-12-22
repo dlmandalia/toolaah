@@ -1,0 +1,108 @@
+run: CR-204 toolaah-party without postgres
+date: 2026-12-22T00:24:32Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+checkout: 9e07d261 (factory/446-cr-204-d-684), base origin/main f9174146
+rustc: rustc 1.100.0 (0ef1bc386 2026-11-09)
+
+$ cargo test -p toolaah-party
+    Finished `test` profile [unoptimized] target(s) in 0.08s
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/962/debug/build/toolaah-party/e711d737b7713a92/out/toolaah_party-e711d737b7713a92)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/contacts/main.rs (/home/dipen/.cargo-target/962/debug/build/toolaah-party/212170c0646a98b5/out/contacts-212170c0646a98b5)
+
+running 12 tests
+test errors::contacts_add_blank_fields_validation_zero_writes ... ok
+test errors::contacts_add_blank_number_is_blank_only ... ok
+test errors::contacts_add_invalid_number_format_zero_writes ... ok
+test errors::contacts_add_invalid_number_reported_with_other_blank_fields ... ok
+test errors::contacts_add_one_blank_field_names_only_it ... ok
+test errors::contacts_set_nickname_blank_validation_zero_writes ... ok
+test errors::contacts_store_errors_pass_through ... ok
+test fr_74::contacts_add_duplicate_compares_normalized_numbers ... ok
+test fr_74::contacts_add_stores_number_in_fr_74_normalized_form ... ok
+test fr_74::contacts_add_trims_fields ... ok
+test fr_74::contacts_set_nickname_and_remove ... ok
+test fr_74::party_contact_unique_party_id_number_shared_ok ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/cr201_grants/main.rs (/home/dipen/.cargo-target/962/debug/build/toolaah-party/bceec3905e5405f9/out/cr201_grants-bceec3905e5405f9)
+
+running 2 tests
+test cr201_grants_needs_postgres_feature ... ignored, needs PostgreSQL: set TOOLAAH_TEST_PG_URL and run with --include-ignored
+test pin::cr201_grants_0230_pins_the_store_writes ... ok
+
+test result: ok. 1 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/jid_lookup/main.rs (/home/dipen/.cargo-target/962/debug/build/toolaah-party/7f804e6b1a66a6e8/out/jid_lookup-7f804e6b1a66a6e8)
+
+running 10 tests
+test jid_lookup_normalize_strips_server_and_device ... ok
+test jid_lookup_one_hit_in_lks_group_is_own_party_r11b ... ok
+test jid_lookup_one_hit_is_that_party ... ok
+test jid_lookup_reader_error_passes_through_without_audit ... ok
+test jid_lookup_reads_only_through_the_supplied_reader ... ok
+test jid_lookup_sql_has_no_row_lock_clause ... ok
+test jid_lookup_two_or_more_hits_is_2027_even_in_lks_group ... ok
+test jid_lookup_unparsable_sender_counts_as_zero_hits ... ok
+test jid_lookup_zero_hits_elsewhere_is_2027_with_one_audit ... ok
+test jid_lookup_zero_hits_in_lks_group_is_all_parties ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/numbers_alias/main.rs (/home/dipen/.cargo-target/962/debug/build/toolaah-party/03b0adee7d09cad2/out/numbers_alias-03b0adee7d09cad2)
+
+running 9 tests
+test numbers_alias::at_fr_74_a ... ok
+test numbers_alias::numbers_alias_errors_typed_zero_writes ... ok
+test numbers_alias::numbers_alias_matcher_duplicate_same_party_one_hit ... ok
+test numbers_alias::numbers_alias_implements_port_against_mock ... ok
+test numbers_alias::numbers_alias_matcher_implements_port ... ok
+test numbers_alias::numbers_alias_matcher_normalises_input ... ok
+test numbers_alias::numbers_alias_matcher_two_parties_ambiguous ... ok
+test numbers_alias::numbers_alias_matcher_unknown_and_empty_none ... ok
+test numbers_alias::numbers_alias_normalise_number_rules ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/party_service/main.rs (/home/dipen/.cargo-target/962/debug/build/toolaah-party/7955ca4445e406e8/out/party_service-7955ca4445e406e8)
+
+running 4 tests
+test at_fr_105::party_service_at_fr_105_a ... ok
+test at_fr_4::party_service_at_fr_4_a ... ok
+test port::party_service_implements_port_against_mock ... ok
+test errors::party_service_errors_typed_zero_writes ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/pg/main.rs (/home/dipen/.cargo-target/962/debug/build/toolaah-party/5aa56df03e4c65f6/out/pg-5aa56df03e4c65f6)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/send_switch/main.rs (/home/dipen/.cargo-target/962/debug/build/toolaah-party/50ab19b79dcef02d/out/send_switch-50ab19b79dcef02d)
+
+running 10 tests
+test at_fr_132::send_switch_at_fr_132_a ... ok
+test at_fr_132::send_switch_at_fr_132_b ... ok
+test default_off::party_send_switch_default_off_never_auto_on ... ok
+test default_off::send_switch_default_for_is_off_v1 ... ok
+test default_off::send_switch_get_store_error_passes_through ... ok
+test default_off::send_switch_may_send_true_only_for_on_row ... ok
+test flip::send_switch_flip_bumps_version ... ok
+test flip::send_switch_insert_stale_is_version_stale ... ok
+test flip::send_switch_set_store_errors_pass_through ... ok
+test flip::send_switch_version_overflow_is_internal ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests toolaah_party
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
