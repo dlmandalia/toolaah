@@ -1,0 +1,100 @@
+date: 2026-12-30T05:36:33Z; os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS; rust: rustc 1.100.0 (0ef1bc386 2026-11-09)
+checkout: 3e959e11 + working tree (factory/450-cr-205-pc-only)
+TOOLAAH_TEST_DB_URL=postgres://***@127.0.0.1:55432/toolaah_test (compose.test.yml --profile db, live sync standby vps; password from git-ignored tests/.secrets, not shown)
+
+$ cargo test --locked -p toolaah-db --test db
+     Running tests/db/main.rs (<target>/debug/build/toolaah-db/00a6e81c1e52e40b/out/db-00a6e81c1e52e40b)
+running 9 tests
+test db::cr_205_default_needs_one_standby ... ok
+test db::at_nfr_18_a ... ok
+test db::cr_157_fetch_text ... ok
+test db::db_implements_port_against_mock ... ok
+test db::db_implements_port_compiles ... ok
+test require_pg_required_only_for_exactly_one ... ok
+test db::cr_205_single_node_skips_quorum ... ok
+test db::at_nfr_8_a ... ok
+test db::db_errors_typed_zero_writes ... ok
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.77s
+exit 0; SKIP lines: 0
+
+$ cargo test --locked -p toolaah-core-bin --test config --test app_config --test workers --test single_node
+     Running tests/app_config.rs (<target>/debug/build/toolaah-core-bin/87812e9c9966c8b8/out/app_config-87812e9c9966c8b8)
+running 18 tests
+test async_needs_no_standby ... ok
+test ai_adapter_url_is_mapped ... ok
+test bad_config_keeps_loader_text_and_exit_2 ... ok
+test bad_url_error_hides_passwords ... ok
+test any1_and_any2_are_reserved ... ok
+test debug_hides_passwords ... ok
+test empty_mon_secret_exits_3 ... ok
+test http_port_is_required ... ok
+test missing_secret_file_exits_3 ... ok
+test no_ai_adapter_table_is_none ... ok
+test password_is_percent_encoded ... ok
+test query_is_kept_in_both_urls ... ok
+test url_without_scheme_separator_is_format ... ok
+test single_node_needs_no_standby ... ok
+test url_without_user_gets_toolaah_app ... ok
+test valid_config_loads ... ok
+test start_sets_ai_adapter_from_config ... ok
+test connect_error_hides_passwords ... ok
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.00s
+     Running tests/config.rs (<target>/debug/build/toolaah-core-bin/cd31491c3cd59385/out/config-cd31491c3cd59385)
+running 6 tests
+test at_nfr_13_a ... ok
+test at_nfr_6_a ... ok
+test env_child_probe ... ok
+test core_bin_config_secrets_smoke ... ok
+test at_nfr_23_a ... ok
+test config_rejects_schema_violations ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/single_node.rs (<target>/debug/build/toolaah-core-bin/0f65bd7956c8bfdc/out/single_node-0f65bd7956c8bfdc)
+running 3 tests
+test cr_205_single_node_boot_is_ready ... ok
+test cr_205_vps_without_standby_is_not_ready ... ok
+test pg::cr_205_pg_write_single_node_and_vps_without_standby ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.91s
+     Running tests/workers.rs (<target>/debug/build/toolaah-core-bin/30a8fc527fa41009/out/workers-30a8fc527fa41009)
+running 26 tests
+test at_fr_11_a ... ok
+test at_fr_22_a ... ok
+test ack_gate_fills_slot_and_readiness ... ok
+test core_bin_workers_incl_ingest_child_super_smoke ... ok
+test cr179_failed_reallot_writes_an_error_row ... ok
+test cr179_metrics_err_or_stall_never_holds_the_pass ... ok
+test cr179_reallot_writes_one_ordered_row ... ok
+test cr185_reallot_wake_claims_with_no_recheck ... ok
+test cr189_reallot_retryable_is_false_only_for_validation ... ok
+test at_nfr_8_a ... ok
+test cr189_other_reallot_errors_retry_after_backoff ... ok
+test cr_205_single_node_gate ... ok
+test cr189_validation_reallot_completes_once ... ok
+test ingest_stub_child ... ok
+test outbox_backoff_and_dead ... ok
+test outbox_routes_sheet_mirror_to_port ... ok
+test outbox_wakes_on_notify_and_due_at ... ok
+test at_fr_63_a ... ok
+test reallot_busy_solver_leaves_rows ... ok
+test scheduler_slots_once_no_burst ... ok
+test sse_hub_cap_and_drop ... ok
+test sweeper_error_is_a_failed_tick ... ok
+test sweeper_ticks_every_10s_skip ... ok
+test worker_panic_restart_backoff ... ok
+test holding_lock_order_n1 ... ok
+test cr189_reallot_state_pending_rule_in_both_readers ... ok
+test result: ok. 26 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.19s
+exit 0; SKIP lines: 0
+
+$ cargo test --locked -p toolaah-settings --test site_config
+     Running tests/site_config/main.rs (<target>/debug/build/toolaah-settings/d3b9e1101670511e/out/site_config-d3b9e1101670511e)
+running 8 tests
+test at_nfr_23::site_config_at_nfr_23_a_env_probe ... ok
+test at_nfr_6::site_config_at_nfr_6_a ... ok
+test port::site_config_implements_port_against_mock ... ok
+test at_nfr_13::site_config_at_nfr_13_a ... ok
+test at_nfr_23::site_config_at_nfr_23_a ... ok
+test valid::site_config_loads_minimal_and_full ... ok
+test valid::site_config_accepts_each_role_and_sync_mode ... ok
+test errors::site_config_errors_typed_zero_writes ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+exit 0; SKIP lines: 0

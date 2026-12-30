@@ -418,6 +418,7 @@ fn core_bin_config_secrets_smoke() {
         ("vps", SyncMode::Vps),
         ("any1", SyncMode::Any1),
         ("any2", SyncMode::Any2),
+        ("single_node", SyncMode::SingleNode),
     ] {
         let doc = base_doc(&fx).replace("sync_mode = \"vps\"", &format!("sync_mode = \"{text}\""));
         assert_eq!(

@@ -10,7 +10,9 @@
 //!   `db.url` or `ai_adapter.url` (the schema's pattern `://[^/@]*:[^/@]*@`);
 //! - absent keys take the schema defaults: `db.pool` 8/6/2, `db.lock_timeout_ms` 1000,
 //!   `db.sync_standbys` `["vps"]`, `limits` 64 / 524288 / 10485760 / 65536, each per field.
-//!   `db.sync_mode` has no default.
+//!   `db.sync_mode` has no default; it is one of `async`, `vps`, `any1`, `any2` and `single_node`
+//!   (the PC-only mode with no standby, CR-205). `any1` / `any2` parse here and are refused at
+//!   start-up (`app::load_config`).
 //!
 //! No environment variable is read (ADR-014, NFR-23); secrets are file paths only, opened by
 //! [`crate::secrets::load`]. Every failure is a [`StartupError`] naming the dotted key and the
@@ -72,13 +74,15 @@ pub struct Pool {
     pub outbox: u32,
 }
 
-/// `db.sync_mode` (M1, A26): required, no default.
+/// `db.sync_mode` (M1, A26): required, no default. `SingleNode` is the explicit PC-only opt-in
+/// with no standby (CR-205).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum SyncMode {
     Async,
     Vps,
     Any1,
     Any2,
+    SingleNode,
 }
 
 /// `[ai_adapter]`.
@@ -383,6 +387,7 @@ fn db(t: &Table) -> Res<Db> {
                 ("vps", SyncMode::Vps),
                 ("any1", SyncMode::Any1),
                 ("any2", SyncMode::Any2),
+                ("single_node", SyncMode::SingleNode),
             ],
         )?,
         P,

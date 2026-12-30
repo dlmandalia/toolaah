@@ -63,11 +63,14 @@ Then: `exec env -i ... <pg-bin-dir>/postgres -D <data-dir> [-c synchronous_stand
 |---|---|---|
 | `vps` | `-c synchronous_standby_names=FIRST 1 (vps)` | no `-c` |
 | `async` | `-c synchronous_standby_names=` (empty) | no `-c` |
+| `single_node` | `-c synchronous_standby_names=` (empty) | no `-c` |
 | `any1`, `any2` | reserved: refuse (exit 14) | refuse (exit 14) |
 | missing | refuse (exit 13) | refuse (exit 13) |
 | anything else | unknown: refuse (exit 15) | refuse (exit 15) |
 
-There is no default and no fall-back to async. The value is passed at `exec` and nothing is written to the
+`single_node` is the explicit PC-only opt-in with no standby (CR-205, `deploy/site/pc-single/`); `vps` never
+degrades to it. No `synchronous_commit`, `fsync` or `full_page_writes` argument is passed in any mode, so they
+keep the PG16 defaults (on). There is no default and no fall-back to async. The value is passed at `exec` and nothing is written to the
 volume, so it also applies to an already-initialised cluster.
 
 ## Exit codes

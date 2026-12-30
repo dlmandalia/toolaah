@@ -1,0 +1,17 @@
+date: 2026-12-30T05:27:27Z; os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64
+$ python3 -I -B deploy/site/common/check_site.py deploy/site/pc-single/site.toml
+OK deploy/site/pc-single/site.toml
+exit 0
+$ python3 -I -B deploy/site/common/check_site.py deploy/site/common/fixtures/missing_sync_mode.toml
+FAIL 7 schema violation at db: 'sync_mode' is a required property
+exit 7
+$ grep -n "sync_mode\|_file\|env\|\${" deploy/site/pc-single/site.toml
+3:# Copied from deploy/site/pc/site.toml. Changes: db.sync_mode = "single_node", the explicit PC-only
+8:# Mounted read-only at /etc/toolaah/site.toml in every service and passed with --config. No env
+9:# vars are read. Secrets are never written here: each *_file key names a file Compose mounts at
+21:password_file = "/run/secrets/pg_app_password"
+22:mon_password_file = "/run/secrets/pg_mon_password"
+23:sync_mode = "single_node"
+$ python3 -c "...sync_mode enum and db.required"
+['async', 'vps', 'any1', 'any2', 'single_node']
+True

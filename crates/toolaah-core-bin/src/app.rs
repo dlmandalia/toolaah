@@ -17,9 +17,12 @@
 //! step 10:
 //! 1. config: [`load_config`] calls `config::load`; a failure exits 2 with the loader's key and
 //!    rule. `[http] port` is required (`http.port: required`, no default) and is bound on
-//!    `0.0.0.0`; `db.sync_mode` `async` needs 0 standbys, `vps` 1, and `any1` / `any2` exit 2
-//!    (`db.sync_mode: reserved`). A `db.url` without `://` exits 2 (`db.url: format`). The
-//!    `[ai_adapter] url`, when present, is kept unchanged as `StartConfig.ai_adapter_url`.
+//!    `0.0.0.0`; `db.sync_mode` `async` needs 0 standbys, `vps` 1, `single_node` (the explicit
+//!    PC-only opt-in, CR-205) 0, and `any1` / `any2` exit 2 (`db.sync_mode: reserved`). Nothing
+//!    picks `single_node` or `async` unless `site.toml` names it. `db.sync_mode` and
+//!    `db.sync_standbys` are kept as `StartConfig.sync_mode` / `sync_standbys`. A `db.url` without
+//!    `://` exits 2 (`db.url: format`). The `[ai_adapter] url`, when present, is kept unchanged as
+//!    `StartConfig.ai_adapter_url`.
 //! 2. secrets: `secrets::load` reads both password files; a failure exits 3 with its text. The
 //!    pool URL is `db.url` with `<user>:<password_file>` as userinfo (user `toolaah_app` when the
 //!    URL names none); the mon URL is `db.url` with userinfo `toolaah_mon:<mon_password_file>`.
@@ -38,6 +41,8 @@
 //!    `FakeClock` as above.
 //! 4. DB: pool classes 8/6/2 through `toolaah-db` plus one non-pool `toolaah_mon` connection;
 //!    retried while down, exit 5 once 30 s have passed on `Clock`. No statement timeout is set.
+//!    `PgConnector` sets `DbConfig.standbys_needed` from `StartConfig.standbys_needed`, so 0
+//!    skips the quorum pre-check (CR-205); the standby probed stays `vps`.
 //! 5. unclean-restart fence (ADR-018): read-only with WAL end behind the highest standby flush
 //!    marks the node fenced. With a `PgDb` handle, the M06 `Units` snapshot is then read once on
 //!    its reads pool (CR-085 `PgUnits::load`) for `Deps.units`; a failed read exits 5.
@@ -48,7 +53,9 @@
 //!    exits 4.
 //! 7. `Deps`, `wire_all` over the generated registry, then `build(mode)`: in prod any unset or
 //!    mock port slot exits 4. Before `wire_all`, a set `StartConfig.ai_adapter_url` is handed to
-//!    the builder with `set_ai_adapter_url`, so `wire/wa_flow.rs` can set `AiAdapter` (CR-156).
+//!    the builder with `set_ai_adapter_url`, so `wire/wa_flow.rs` can set `AiAdapter` (CR-156),
+//!    and `StartConfig.sync_mode` / `sync_standbys` with `set_sync`, so the `ack_gate` worker gates
+//!    on the configured mode (CR-205).
 //!
 //!    7a. Test stack only (`test-clock` and `site = "test"`, CR-129): step 6 without injected
 //!    `DepPorts` uses `deps_prod::prod_ledger` when it returns a ledger, else the marked M02 double
@@ -212,8 +219,12 @@ pub struct StartConfig {
     pub mon_url: String,
     /// HTTP listen address.
     pub listen: SocketAddr,
-    /// Standbys `db.sync_mode` needs (0 for `async`, 1 for `vps`).
+    /// Standbys `db.sync_mode` needs (0 for `async` and `single_node`, 1 for `vps`).
     pub standbys_needed: u8,
+    /// `db.sync_mode`, for the `ack_gate` worker (CR-205).
+    pub sync_mode: SyncMode,
+    /// `db.sync_standbys`, for the `ack_gate` worker (CR-205).
+    pub sync_standbys: Vec<String>,
     /// The `[ai_adapter] url` from `site.toml`, or `None` when that table is absent.
     pub ai_adapter_url: Option<String>,
 }
@@ -225,6 +236,8 @@ impl fmt::Debug for StartConfig {
             .field("mon_url", &masked(&self.mon_url))
             .field("listen", &self.listen)
             .field("standbys_needed", &self.standbys_needed)
+            .field("sync_mode", &self.sync_mode)
+            .field("sync_standbys", &self.sync_standbys)
             .field("ai_adapter_url", &self.ai_adapter_url.as_deref().map(masked))
             .finish()
     }
@@ -527,7 +540,7 @@ fn load_site_config(path: &Path) -> Result<(StartConfig, String), StartError> {
         return Err(invalid("http.port", "required"));
     };
     let standbys_needed = match site.db.sync_mode {
-        SyncMode::Async => 0,
+        SyncMode::Async | SyncMode::SingleNode => 0,
         SyncMode::Vps => 1,
         SyncMode::Any1 | SyncMode::Any2 => return Err(invalid("db.sync_mode", "reserved")),
     };
@@ -549,6 +562,8 @@ fn load_site_config(path: &Path) -> Result<(StartConfig, String), StartError> {
         mon_url: with("toolaah_mon", secrets.mon_password.expose()),
         listen: SocketAddr::from((Ipv4Addr::UNSPECIFIED, port)),
         standbys_needed,
+        sync_mode: site.db.sync_mode,
+        sync_standbys: site.db.sync_standbys,
         ai_adapter_url: site.ai_adapter.map(|a| a.url),
     };
     Ok((config, site.site))
@@ -700,6 +715,7 @@ async fn start_with(
     if let Some(url) = &config.ai_adapter_url {
         b.set_ai_adapter_url(url.clone());
     }
+    b.set_sync(config.sync_mode, config.sync_standbys.clone());
     wire_all(&mut b, &deps);
     if let Some(extra) = wire_extra {
         extra(&mut b, &deps);
@@ -1575,7 +1591,11 @@ impl Connector for PgConnector {
     fn connect<'a>(&'a self, cfg: &'a StartConfig) -> BoxFut<'a, Connected> {
         Box::pin(async move {
             let attempt = async {
-                let db = PgDb::new(DbConfig::new(cfg.db_url.clone()), self.clock.clone())?;
+                let db_cfg = DbConfig {
+                    standbys_needed: cfg.standbys_needed,
+                    ..DbConfig::new(cfg.db_url.clone())
+                };
+                let db = PgDb::new(db_cfg, self.clock.clone())?;
                 sqlx::query("SELECT 1")
                     .execute(db.reads())
                     .await

@@ -17,7 +17,8 @@ vars: config is one `site.toml` per node and secrets are host files.
 ## Making a site's own site.toml
 
 `site.toml` has no include or merge. Each site (`deploy/site/pc/`, `deploy/site/vps/`)
-keeps one complete file:
+keeps one complete file. `deploy/site/pc-single/` is the PC-only variant of `pc` with
+`db.sync_mode = "single_node"` (no standby, CR-205); every other site stays `vps`:
 
 1. Copy `deploy/site/common/site.toml` into the site folder.
 2. Change only the lines marked `# SITE:`: `role` (`primary`, `standby` or `wa`),

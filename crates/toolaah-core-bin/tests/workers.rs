@@ -1738,6 +1738,27 @@ async fn at_nfr_8_a() {
     assert_eq!(any.wait(0).await.unwrap_err().code, ErrorCode::QuorumLost);
 }
 
+/// CR-205: `single_node` needs 0 standbys, so a gate with no rows is fresh and `wait` resolves;
+/// `vps` with no rows stays stale and `wait` is 3001.
+#[tokio::test]
+async fn cr_205_single_node_gate() {
+    assert_eq!(ack_gate::SyncMode::SingleNode.needed(), Some(0));
+    let clock = clock();
+    let s = test_state(clock.clone());
+    let none = Arc::new(FakeRepl::default());
+    let g = gate(&s, &clock, &none, ack_gate::SyncMode::SingleNode);
+    g.poll_once().await;
+    assert!(g.fresh(), "single_node with no standby rows");
+    g.wait(0x9000).await.unwrap();
+
+    let g = gate(&s, &clock, &none, ack_gate::SyncMode::Vps);
+    g.poll_once().await;
+    assert!(!g.fresh(), "vps with no standby rows");
+    let e = g.wait(0).await.unwrap_err();
+    assert_eq!(e.code, ErrorCode::QuorumLost);
+    assert_eq!(e.code.num(), 3001);
+}
+
 #[tokio::test]
 async fn ack_gate_fills_slot_and_readiness() {
     let clock = clock();

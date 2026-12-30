@@ -75,8 +75,8 @@
           "default": ["vps"]
         },
         "sync_mode": {
-          "description": "Synchronous replication mode (M1, A26 FINAL). Required with no default: unset exits 2. Shipped site.toml uses vps; any1/any2 are reserved for later.",
-          "enum": ["async", "vps", "any1", "any2"]
+          "description": "Synchronous replication mode (M1, A26 FINAL). Required with no default: unset exits 2. Shipped site.toml uses vps; single_node is the explicit PC-only mode with no standby (CR-205, deploy/site/pc-single); any1/any2 are reserved for later.",
+          "enum": ["async", "vps", "any1", "any2", "single_node"]
         }
       }
     },

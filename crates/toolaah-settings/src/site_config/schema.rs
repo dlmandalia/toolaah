@@ -30,7 +30,13 @@ const ROLES: &[(&str, Role)] = &[
     ("standby", Role::Standby),
     ("wa", Role::Wa),
 ];
-const SYNC_MODES: &[(&str, ())] = &[("async", ()), ("vps", ()), ("any1", ()), ("any2", ())];
+const SYNC_MODES: &[(&str, ())] = &[
+    ("async", ()),
+    ("vps", ()),
+    ("any1", ()),
+    ("any2", ()),
+    ("single_node", ()),
+];
 
 /// Checks `doc` against the schema and returns the `Site`, or one error listing every broken key.
 pub(super) fn validate(doc: &Table) -> Result<Site, Error> {

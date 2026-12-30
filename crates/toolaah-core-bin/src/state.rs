@@ -54,6 +54,7 @@ use toolaah_ports::{
 };
 use toolaah_types::{AskId, TradeId, Version};
 
+use crate::config::SyncMode;
 use crate::wire::contacts::Cores as Contacts;
 use crate::wire::invoice::InvoiceApi;
 use crate::wire::pending_delivery::Reports;
@@ -428,6 +429,8 @@ pub struct StateBuilder {
     trade_events: Option<Arc<dyn TradeEvents>>,
     invoice: Option<Arc<dyn InvoiceApi>>,
     ai_adapter_url: Option<String>,
+    sync_mode: SyncMode,
+    sync_standbys: Vec<String>,
     late_settle: Arc<OnceLock<Arc<dyn SettleService>>>,
     mon: Arc<dyn Mon>,
     shutdown_tx: Arc<watch::Sender<bool>>,
@@ -435,7 +438,7 @@ pub struct StateBuilder {
 }
 
 impl StateBuilder {
-    /// A builder with every slot unset.
+    /// A builder with every slot unset and the sync config `vps` on `["vps"]`.
     pub fn new(clock: Arc<dyn Clock>, db: Arc<dyn Db>, mon: Arc<dyn Mon>) -> StateBuilder {
         let (shutdown_tx, shutdown) = Shutdown::channel();
         StateBuilder {
@@ -450,6 +453,8 @@ impl StateBuilder {
             trade_events: None,
             invoice: None,
             ai_adapter_url: None,
+            sync_mode: SyncMode::Vps,
+            sync_standbys: vec!["vps".to_owned()],
             late_settle: Arc::new(OnceLock::new()),
             mon,
             shutdown_tx,
@@ -505,6 +510,14 @@ impl StateBuilder {
     /// The ai-adapter base URL, if one was set (CR-143).
     pub fn ai_adapter_url(&self) -> Option<&str> {
         self.ai_adapter_url.as_deref()
+    }
+
+    /// Sets `db.sync_mode` and `db.sync_standbys` the `ack_gate` worker builds its gate from
+    /// (CR-205; not a `PORTS` slot). Unset, they stay `vps` on `["vps"]`.
+    pub fn set_sync(&mut self, mode: SyncMode, standbys: Vec<String>) -> &mut StateBuilder {
+        self.sync_mode = mode;
+        self.sync_standbys = standbys;
+        self
     }
 
     /// The `WaFlow` slot, if a wire file set it (CR-203: `wire/pending_delivery.rs` wraps it).
@@ -569,6 +582,8 @@ impl StateBuilder {
             trade_reader: self.trade_reader,
             trade_events: self.trade_events,
             invoice: self.invoice,
+            sync_mode: self.sync_mode,
+            sync_standbys: self.sync_standbys.into(),
             mon: self.mon,
             cpu: Arc::new(Cpu::default()),
             ready: Arc::new(Readiness::default()),
@@ -673,6 +688,8 @@ pub struct AppState {
     /// `app.rs` step 10 mounts (CR-116, `PgInvoiceApi` with a `PgDb`); `None` unwired, and those
     /// paths answer 503 `3004`.
     pub invoice: Option<Arc<dyn InvoiceApi>>,
+    sync_mode: SyncMode,
+    sync_standbys: Arc<[String]>,
     /// Dedicated `toolaah_mon` connection.
     pub mon: Arc<dyn Mon>,
     /// CPU permits.
@@ -688,6 +705,16 @@ pub struct AppState {
 }
 
 impl AppState {
+    /// `db.sync_mode` as set with [`StateBuilder::set_sync`] (CR-205).
+    pub fn sync_mode(&self) -> SyncMode {
+        self.sync_mode
+    }
+
+    /// `db.sync_standbys` as set with [`StateBuilder::set_sync`] (CR-205).
+    pub fn sync_standbys(&self) -> &[String] {
+        &self.sync_standbys
+    }
+
     /// Fills the `ack` slot once; `false` if it was already set.
     pub fn set_ack(&self, gate: Arc<dyn AckGate>) -> bool {
         self.ack.set(gate).is_ok()

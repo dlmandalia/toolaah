@@ -1,0 +1,12 @@
+$ bash deploy/pg-init/test.sh
+date: 2026-12-30T05:27:15Z; os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS; checkout: 3e959e11 + working tree (factory/450-cr-205-pc-only)
+PASS AT-NFR-22-a
+PASS AT-NFR-8-a
+PASS CR-205-single_node
+PASS AT-NFR-23-a
+PASS pg_init_implements_port_against_mock
+PASS pg_init_errors_typed_zero_writes
+exit 0
+
+$ grep -n "want vps, async or single_node" deploy/pg-init/toolaah-pg-init
+89:  *) refuse 15 "db.sync_mode ${sync_mode#=} unknown (want vps, async or single_node) in $config" ;;

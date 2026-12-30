@@ -357,8 +357,33 @@ t_errors_typed_zero_writes() {
   result pg_init_errors_typed_zero_writes
 }
 
+# CR-205: single_node (PC-only, no standby) renders empty names on a primary, no -c on a standby,
+# and leaves synchronous_commit / fsync / full_page_writes at the PG16 defaults (on).
+t_cr_205_single_node() {
+  local role f
+  new_case 205-primary primary single_node
+  run_pg "$C"
+  expect_rc "single_node primary" 0
+  expect_argv "$C/rec/postgres.argv" "single_node primary postgres" -D "$C/data" -c 'synchronous_standby_names='
+  new_case 205-standby standby single_node
+  run_pg "$C"
+  expect_rc "single_node standby" 0
+  check_basebackup "single_node standby" "$C"
+  expect_argv "$C/rec/postgres.argv" "single_node standby postgres" -D "$C/data"
+  for role in primary standby; do
+    f=$T/205-$role/rec/postgres.argv
+    grep -qE 'synchronous_commit|fsync|full_page_writes' "$f" && failed "single_node $role: durability arg in argv"
+  done
+  new_case 205-unknown primary single
+  run_pg "$C"
+  expect_rc "single unknown" 15
+  grep -qF 'want vps, async or single_node' "$C/stderr" || failed "15: message does not list single_node"
+  result CR-205-single_node
+}
+
 t_at_nfr_22_a
 t_at_nfr_8_a
+t_cr_205_single_node
 t_at_nfr_23_a
 t_port_against_mock
 t_errors_typed_zero_writes
