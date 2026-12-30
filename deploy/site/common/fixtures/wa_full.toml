@@ -1,0 +1,17 @@
+# CR-209 fixture: a complete [wa] table (sends off)
+# Expected exit: 0 (see ../README.md).
+role = "wa"
+site = "pc"
+
+[db]
+url = "postgresql://toolaah_app@toolaah-postgres:5432/toolaah"
+password_file = "/run/secrets/pg_app_password"
+mon_password_file = "/run/secrets/pg_mon_password"
+sync_mode = "vps"
+
+[wa]
+core_url = "http://toolaah-core:8080"
+token_file = "/run/secrets/core_bridge_token"
+gowa_url = "http://toolaah-gowa:3000"
+queue_dir = "/var/lib/toolaah/waqueue"
+outbound_enabled = false
