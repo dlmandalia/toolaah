@@ -1,0 +1,8 @@
+PASS bad_input_refused
+PASS copy_failure_leaves_original
+PASS switch_back_keeps_volume
+PASS second_run_noop
+PASS no_volume_removal
+PASS others_untouched
+PASS teardown_clean
+test: all cases passed
