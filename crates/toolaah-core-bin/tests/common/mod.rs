@@ -162,9 +162,19 @@ pub fn config() -> StartConfig {
 /// Sets the two ports the api router needs (`Read`, `Settings`) as marked mocks.
 pub fn api_mocks(b: &mut StateBuilder, _d: &Deps) {
     b.set_read(Arc::new(MockRead::new()));
-    b.set_settings(Arc::new(MockSettings::new()));
+    b.set_settings(Arc::new(not_found_settings()));
     b.mark_mock("Read");
     b.mark_mock("Settings");
+}
+
+/// A `MockSettings` whose `get` answers NOT_FOUND for every key, like `PgSettingRows` and
+/// `MapSettings` do for a missing key; the outbox worker reads `features.sheet` (CR-212).
+#[allow(clippy::result_large_err)]
+pub fn not_found_settings() -> MockSettings {
+    let mut s = MockSettings::new();
+    s.expect_get()
+        .returning(|_| Err(Error::new(ErrorCode::NotFound, "setting key not found")));
+    s
 }
 
 /// A test-mode startup on `clock` with the api mocks, plus `extra` wiring after them.

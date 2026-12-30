@@ -316,7 +316,7 @@ async fn db_app(name: &str) -> Option<(TestApp, TestDb)> {
         connector: Arc::new(PgConnector::new(clock)),
         deps: Some(deps_ports()),
         wire_extra: Some(Box::new(|b: &mut StateBuilder, _: &Deps| {
-            b.set_settings(Arc::new(MockSettings::new()));
+            b.set_settings(Arc::new(not_found_settings()));
             b.mark_mock("Settings");
         })),
     };
