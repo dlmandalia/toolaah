@@ -25,7 +25,7 @@ name: toolaah
 
 services:
   toolaah-postgres:
-    image: toolaah-postgres@sha256:0000000000000000000000000000000000000000000000000000000000000000
+    image: toolaah-postgres@sha256:1e96a5e42e45a9b6e5bde5c3ddfb7f1ffa5d96c3b0c6abc62d380013491e4d41
     pull_policy: never
     command: ["--config", "/etc/toolaah/site.toml"]
     restart: unless-stopped
@@ -56,7 +56,7 @@ services:
       start_period: 60s
 
   toolaah-core:
-    image: toolaah-core@sha256:0000000000000000000000000000000000000000000000000000000000000000
+    image: toolaah-core@sha256:43118d07d55b70524bf4c3a0842240d074ad8d406c576cfa653cf89a766fcd80
     pull_policy: never
     command: ["--config", "/etc/toolaah/site.toml"]
     restart: unless-stopped
@@ -86,7 +86,7 @@ services:
       start_period: 60s
 
   toolaah-wa-bridge:
-    image: toolaah-wa-bridge@sha256:0000000000000000000000000000000000000000000000000000000000000000
+    image: toolaah-wa-bridge@sha256:11b3ecc2c6cb8f95e5024430f1393c4cf3b3ab48415d6d1df7ac3ba9749d3588
     pull_policy: never
     command: ["--config", "/etc/toolaah/site.toml"]
     restart: unless-stopped
