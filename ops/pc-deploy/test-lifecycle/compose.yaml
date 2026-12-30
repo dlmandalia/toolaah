@@ -1,0 +1,61 @@
+# CR-206d self-test stack, run only by ops/pc-deploy/test-lifecycle.sh as
+# project toolaah-pclife-test. The test copies this file into its temp work
+# dir, so ./secrets/ below is that run's synthetic secrets. Same service names
+# as deploy/compose.pc-only.yaml; no image: here, because every image comes
+# from the pin override the lifecycle scripts generate (digest-pinned
+# postgres:16 and busybox stand-ins). No host port is published: the
+# readiness probe and the DB runner use the project network.
+name: toolaah-pclife-test
+
+configs:
+  pg_entrypoint:
+    content: |
+      #!/bin/bash
+      set -euo pipefail
+      mkdir -p /run/pg-secrets
+      cp /run/secrets/pg_superuser_password /run/pg-secrets/pg_superuser_password
+      chmod 644 /run/pg-secrets/pg_superuser_password
+      export POSTGRES_USER=postgres
+      export POSTGRES_PASSWORD_FILE=/run/pg-secrets/pg_superuser_password
+      export POSTGRES_HOST_AUTH_METHOD=scram-sha-256
+      exec /usr/local/bin/docker-entrypoint.sh "$$@"
+  # The stand-in core serves this file as GET /readyz with 200.
+  readyz:
+    content: |
+      ready
+
+secrets:
+  pg_superuser_password:
+    file: ./secrets/pg_superuser_password
+
+services:
+  toolaah-postgres:
+    secrets:
+      - pg_superuser_password
+    configs:
+      - source: pg_entrypoint
+        target: /usr/local/bin/pclife-pg-entrypoint.sh
+        mode: 0755
+    entrypoint: ["/usr/local/bin/pclife-pg-entrypoint.sh"]
+    command: ["postgres", "-c", "listen_addresses=*"]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -h 127.0.0.1"]
+      interval: 1s
+      timeout: 5s
+      retries: 60
+      start_period: 5s
+
+  toolaah-core:
+    command: ["httpd", "-f", "-p", "8080", "-h", "/www"]
+    configs:
+      - source: readyz
+        target: /www/readyz
+        mode: 0444
+    depends_on:
+      toolaah-postgres:
+        condition: service_healthy
+
+volumes:
+  pgdata: {}
