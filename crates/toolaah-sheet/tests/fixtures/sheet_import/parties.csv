@@ -1,0 +1,4 @@
+party_code,display_name,legal_entity,gstin,role,aliases,tds_rate_bp
+EXA,Example Party A,Example Ltd,27AAAAA0000A1Z5,client,Example A|Example Alpha,
+EXB,Example Party B,Example Ltd,27AAAAA0000A1Z5,supplier,Example B,25
+EXC,Example Party C,Example Two Ltd,27BBBBB0000B1Z5,client,,

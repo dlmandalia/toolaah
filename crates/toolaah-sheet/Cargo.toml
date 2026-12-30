@@ -10,10 +10,26 @@ tokio = { workspace = true }
 
 [dependencies]
 async-trait = { workspace = true }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
 sqlx = { workspace = true, optional = true }
+tokio = { workspace = true, optional = true }
+toml = { workspace = true }
+toolaah-clock = { workspace = true }
+toolaah-party = { workspace = true }
 toolaah-ports = { workspace = true }
+toolaah-settings = { workspace = true }
 toolaah-types = { workspace = true }
+# CR-208 (`sheet_import`): the M01 `PgDb` and the M02 `PgLedger`. toolaah-ledger is a path dep
+# because the root Cargo.toml is not owned.
+toolaah-db = { workspace = true, optional = true }
+toolaah-ledger = { path = "../toolaah-ledger", optional = true, features = ["postgres"] }
 
 [features]
 default = []
-postgres = ["dep:sqlx"]
+postgres = ["dep:sqlx", "dep:tokio", "dep:toolaah-db", "dep:toolaah-ledger"]
+
+# CR-208: the PostgreSQL-backed importer (dry run unless `--apply`).
+[[bin]]
+name = "sheet_import"
+required-features = ["postgres"]
