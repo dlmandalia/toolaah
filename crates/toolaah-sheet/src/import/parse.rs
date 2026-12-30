@@ -6,7 +6,7 @@ use std::collections::HashSet;
 use toolaah_ports::{Error, ErrorCode, FieldErr, IstDate};
 use toolaah_types::{Money, Qty};
 
-use super::{ImportRecord, ImportSide, OldExcessNote, SheetRow};
+use super::{ImportRecord, ImportSide, OldExcessNote, SheetBooking, SheetRow};
 
 /// The failing `SheetRow` field and the rule it broke.
 type Bad = (&'static str, &'static str);
@@ -95,6 +95,66 @@ fn parse_row(row: &SheetRow) -> Result<(Option<ImportRecord>, Option<OldExcessNo
         cleared: false,
     });
     Ok((record, note))
+}
+
+/// CR-208 (ADR-052 ruling 1): `parse_row`'s rules, except that `booking_ref` must be a positive
+/// `int` (the trade serial) and `rate` may be blank.
+pub(super) fn parse_booking(
+    row: &SheetRow,
+) -> Result<(Option<SheetBooking>, Option<OldExcessNote>), Bad> {
+    let row_key = required(&row.row_key, "row_key")?;
+    let booking_ref = row.booking_ref.trim();
+    let old_excess = row.old_excess.trim();
+    if booking_ref.is_empty() && old_excess.is_empty() {
+        return Err(("booking_ref", "booking_ref or old_excess is required"));
+    }
+    let legal_entity = required(&row.legal_entity, "legal_entity")?;
+    let booking = !booking_ref.is_empty();
+    let party = if booking {
+        required(&row.party, "party")?
+    } else {
+        ""
+    };
+    let commodity = required(&row.commodity, "commodity")?;
+    let record = if booking {
+        Some(SheetBooking {
+            row_key: row_key.to_owned(),
+            serial: serial(booking_ref)?,
+            legal_entity: legal_entity.to_owned(),
+            party: party.to_owned(),
+            commodity: commodity.to_owned(),
+            side: side(&row.side)?,
+            qty: qty(&row.qty)?,
+            rate: match row.rate.trim() {
+                "" => None,
+                value => Some(rate(value)?),
+            },
+            trade_day: date(&row.date).map_err(|rule| ("date", rule))?,
+        })
+    } else {
+        None
+    };
+    let note = (!old_excess.is_empty()).then(|| OldExcessNote {
+        row_key: row_key.to_owned(),
+        legal_entity: legal_entity.to_owned(),
+        commodity: commodity.to_owned(),
+        text: old_excess.to_owned(),
+        cleared: false,
+    });
+    Ok((record, note))
+}
+
+/// A positive whole number that fits `trade.serial` (`int`).
+fn serial(value: &str) -> Result<i32, Bad> {
+    const SERIAL: &str = "must be a positive whole number";
+    if !value.chars().all(|c| c.is_ascii_digit()) {
+        return Err(("booking_ref", SERIAL));
+    }
+    match digits(value).and_then(|v| i32::try_from(v).ok()) {
+        Some(0) => Err(("booking_ref", SERIAL)),
+        Some(v) => Ok(v),
+        None => Err(("booking_ref", RANGE)),
+    }
 }
 
 fn required<'a>(value: &'a str, field: &'static str) -> Result<&'a str, Bad> {
