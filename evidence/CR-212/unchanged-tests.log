@@ -1,0 +1,11 @@
+date: 2026-12-30T07:47:24Z; os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS; checkout: ba5b5d11 (factory/455-cr-212-prod-boot); TOOLAAH_TEST_DB_URL: set (shared test PG16, not shown)
+$ cargo test -p toolaah-core-bin --locked --test workers --test test_mode --test wire_invoice --test wire_ledger
+     Running tests/test_mode.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-core-bin/ccae74a3b755b547/out/test_mode-ccae74a3b755b547)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/wire_invoice.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-core-bin/24d25bc68029fb45/out/wire_invoice-24d25bc68029fb45)
+test result: ok. 28 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.96s
+     Running tests/wire_ledger.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-core-bin/de2fc25c2ac23c32/out/wire_ledger-de2fc25c2ac23c32)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/workers.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-core-bin/30a8fc527fa41009/out/workers-30a8fc527fa41009)
+test result: ok. 26 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.55s
+exit 0
