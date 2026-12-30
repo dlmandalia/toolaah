@@ -53,6 +53,11 @@ services:
       - source: readyz
         target: /www/readyz
         mode: 0444
+    # The never-ready pin runs the postgres image here, which declares a
+    # VOLUME at this path; a tmpfs keeps Docker from making an anonymous
+    # volume that down -v would not remove.
+    tmpfs:
+      - /var/lib/postgresql/data
     depends_on:
       toolaah-postgres:
         condition: service_healthy

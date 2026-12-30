@@ -204,6 +204,8 @@ t_not_ready_times_out() {
   want_rc 3
   ((SECONDS - t0 >= 10)) || fail "gave up after $((SECONDS - t0)) s"
   grep -q 'not ready within 10 s' "$ERR" || fail "message: $(cat "$ERR")"
+  [[ $(docker inspect --format '{{range .Mounts}}{{.Type}} {{end}}' "$(cid toolaah-core)") != *volume* ]] ||
+    fail "core has a volume mount"
   run never-status status.sh "${COMMON[@]}" --state-dir "$W/state-never"
   ((RC != 0)) || fail "status.sh exit 0"
   grep -q '^readyz: ' "$OUT" || fail "no readyz line"
