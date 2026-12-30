@@ -1,0 +1,30 @@
+   Compiling toolaah-core-bin v0.1.0 (/home/dipen/toolaah-wt/454-cr-211-prod-boot/crates/toolaah-core-bin)
+warning: fields `state` and `uploads` are never read
+  --> /home/dipen/toolaah-wt/454-cr-211-prod-boot/crates/toolaah-core-bin/src/wire/wa_media.rs:74:5
+   |
+72 | struct Media {
+   |        ----- fields in this struct
+73 |     auth: Arc<dyn BridgeAuth>,
+74 |     state: AppState,
+   |     ^^^^^
+75 |     uploads: Arc<Semaphore>,
+   |     ^^^^^^^
+   |
+   = note: `Media` has a derived impl for the trait `Clone`, but this is intentionally ignored during dead code analysis
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `answer` is never used
+   --> /home/dipen/toolaah-wt/454-cr-211-prod-boot/crates/toolaah-core-bin/src/wire/wa_media.rs:169:4
+    |
+169 | fn answer(status: StatusCode, hex: &str) -> Response {
+    |    ^^^^^^
+
+warning: `toolaah-core-bin` (lib) generated 2 warnings
+    Finished `test` profile [unoptimized] target(s) in 6.72s
+     Running tests/wire_ledger.rs (/home/dipen/.cargo-target/976/debug/build/toolaah-core-bin/716caa19b1ef42c0/out/wire_ledger-716caa19b1ef42c0)
+
+running 1 test
+test cr_211_no_postgres_feature_leaves_ledger_unset ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
