@@ -12,6 +12,8 @@
 # See packaging/ROLLBACK.md.
 # Usage: bash ops/pc-deploy/switch-back.sh [--project NAME]
 #   [--compose-file FILE] [--state-dir DIR] [--archive NAME]
+# --archive defaults to <pgdata volume>_switchback_<UTC yyyymmddThhmmssZ>,
+# for example toolaah_pgdata_switchback_20270105T093000Z.
 # Exit (the same table for all five lifecycle scripts; see RUNBOOK.md):
 #   0 done
 #   1 Docker/Compose or other runtime error, or an upgrade/rollback step

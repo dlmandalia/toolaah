@@ -11,7 +11,7 @@ once toolaah has run cleanly.
 ## Rules
 
 - The live sheet is read-only for the factory. Only the original bot sheet writers write it.
-- Do not touch row 107 or any FAIL row, in either direction.
+- Nothing touches row 107 or any FAIL row, in either direction.
 - Keep toolaah's data: nothing in this page deletes a database, a volume or a backup.
 - `switch-back.sh` sends no WhatsApp message and does not touch the sheets or the bots.
 
@@ -26,9 +26,9 @@ once toolaah has run cleanly.
    it prints anything else, such as a refusal or `step ... failed`, stop here and call (step 9).
    Do not run other commands to "fix" it. A second run that says `already switched back`
    is fine: nothing changed.
-5. Note where the data is. The line names the archive volume (for example
-   `toolaah_pgdata_switchback_20270105T093000Z`). The original database volume is kept as well;
-   nothing is deleted.
+5. Note where the data is: in the archive volume the line names (for example
+   `toolaah_pgdata_switchback_20270105T093000Z`), with the original database volume kept as
+   well. Nothing deleted.
 6. Switch the bot sheet writers back on, as they ran before go-live (FR-66). From now on they
    are again the only writers of the live sheet.
 7. Check that one new booking reaches the sheet through the bots.

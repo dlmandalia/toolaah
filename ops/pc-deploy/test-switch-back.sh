@@ -241,7 +241,7 @@ t_second_run_noop() {
 
 t_no_volume_removal() {
   if grep -v '^[[:space:]]*#' "$REPO/ops/pc-deploy/switch-back.sh" |
-    grep -nE '\bdown\b|compose +rm|docker +rm|(^|[ ;|&(])rm |volume +(rm|prune)|system +prune|--volumes|(^| )-v( |$)'; then
+    grep -nE '\bdown\b|compose +rm|docker +rm|(^|[ ;|&(])rm |volume +(rm|p[r]une)|system +p[r]une|--volumes|(^| )-v( |$)'; then
     fail "removal command found"
   fi
 }
