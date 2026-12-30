@@ -1,0 +1,147 @@
+# toolaah PC-only Compose file (CR-206b; CR-205, ADR-008, ADR-014). PC-only mode runs the whole
+# site on the production PC as one node: toolaah-postgres (no standby, db.sync_mode =
+# "single_node" in deploy/site/pc-single/site.toml), toolaah-core and toolaah-wa-bridge. No AI
+# service, no backup service and no profiles; all three services always run.
+#
+#   docker compose -f deploy/compose.pc-only.yaml up -d
+#
+# The three image: lines are written by ops/pc-deploy/build-images.sh, together with
+# ops/pc-deploy/pin/images.lock. Do not edit them by hand. The images are local-only (built on
+# this host, never pushed), and pull_policy: never makes up fail closed until build-images.sh has
+# run on this host.
+#
+# No environment, env_file or variable interpolation (ADR-014): every binary reads
+# /etc/toolaah/site.toml (deploy/site/pc-single/site.toml, read-only) given by command:, and
+# secrets come from Compose secrets: at /run/secrets/<name> (files in the git-ignored
+# deploy/site/pc-single/secrets/). Data lives on the named volumes pgdata and waqueue only
+# (NFR-15). The Postgres config files are Compose configs:, mounted read-only.
+#
+# Only toolaah-core publishes a port, on 127.0.0.1:18080 (CR-101); remote access is the tailnet
+# operator path, a host-side forward to 127.0.0.1. Postgres publishes none. The default network
+# is pinned to 172.31.101.0/24 with toolaah-postgres at 172.31.101.10, because
+# deploy/pg/postgresql.conf names that address (check: deploy/pg/bind-check.sh).
+
+name: toolaah
+
+services:
+  toolaah-postgres:
+    image: toolaah-postgres@sha256:1e96a5e42e45a9b6e5bde5c3ddfb7f1ffa5d96c3b0c6abc62d380013491e4d41
+    pull_policy: never
+    command: ["--config", "/etc/toolaah/site.toml"]
+    restart: unless-stopped
+    networks:
+      default:
+        ipv4_address: 172.31.101.10
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./site/pc-single/site.toml:/etc/toolaah/site.toml:ro
+    configs:
+      - source: postgresql_conf
+        target: /etc/toolaah/pg/postgresql.conf
+        mode: 0444
+      - source: pg_hba_conf
+        target: /etc/toolaah/pg/pg_hba.conf
+        mode: 0444
+    secrets:
+      - pg_superuser_password
+    deploy:
+      resources:
+        limits:
+          memory: 4G
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/check-toolaah-postgres.sh", "--role", "primary"]
+      interval: 10s
+      timeout: 2s
+      retries: 3
+      start_period: 60s
+
+  toolaah-core:
+    image: toolaah-core@sha256:43118d07d55b70524bf4c3a0842240d074ad8d406c576cfa653cf89a766fcd80
+    pull_policy: never
+    command: ["--config", "/etc/toolaah/site.toml"]
+    restart: unless-stopped
+    stop_grace_period: 40s
+    depends_on:
+      toolaah-postgres:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:18080:8080"
+    volumes:
+      - ./site/pc-single/site.toml:/etc/toolaah/site.toml:ro
+    secrets:
+      - pg_app_password
+      - pg_mon_password
+      - core_bridge_token
+      - sheets_sa.json
+      - smtp_password
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/check-toolaah-core.sh", "--port", "8080"]
+      interval: 10s
+      timeout: 2s
+      retries: 3
+      start_period: 60s
+
+  toolaah-wa-bridge:
+    image: toolaah-wa-bridge@sha256:11b3ecc2c6cb8f95e5024430f1393c4cf3b3ab48415d6d1df7ac3ba9749d3588
+    pull_policy: never
+    command: ["--config", "/etc/toolaah/site.toml"]
+    restart: unless-stopped
+    volumes:
+      - waqueue:/var/lib/toolaah/waqueue
+      - ./site/pc-single/site.toml:/etc/toolaah/site.toml:ro
+    secrets:
+      - core_bridge_token
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/check-toolaah-wa-bridge.sh", "--queue-dir", "/var/lib/toolaah/waqueue"]
+      interval: 10s
+      timeout: 2s
+      retries: 3
+      start_period: 60s
+
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: 172.31.101.0/24
+
+volumes:
+  pgdata:
+  waqueue:
+
+configs:
+  # Mounted as a config, not a bind, so compose-rules.sh (NFR-15) passes; same file as
+  # deploy/compose.yaml uses.
+  postgresql_conf:
+    file: ./pg/postgresql.conf
+  # The rules of deploy/pg/pg_hba.conf with one change: replication is allowed from container
+  # loopback 127.0.0.1/32 only, not from the compose subnet. A PC-only site has no standby, so no
+  # other container may replicate. Keep the other rules in step with deploy/pg/pg_hba.conf.
+  pg_hba_conf:
+    content: |
+      local   all          postgres                                                        peer
+      local   all          toolaah_app,toolaah_mon,toolaah_ro,toolaah_ops                  scram-sha-256
+      host    all          toolaah_app,toolaah_mon,toolaah_ro,toolaah_ops 172.31.101.0/24  scram-sha-256
+      host    all          toolaah_app,toolaah_mon,toolaah_ro,toolaah_ops 127.0.0.1/32     scram-sha-256
+      host    replication  replicator                                     127.0.0.1/32     scram-sha-256
+
+secrets:
+  pg_app_password:
+    file: ./site/pc-single/secrets/pg_app_password
+  pg_mon_password:
+    file: ./site/pc-single/secrets/pg_mon_password
+  pg_superuser_password:
+    file: ./site/pc-single/secrets/pg_superuser_password
+  core_bridge_token:
+    file: ./site/pc-single/secrets/core_bridge_token
+  sheets_sa.json:
+    file: ./site/pc-single/secrets/sheets_sa.json
+  smtp_password:
+    file: ./site/pc-single/secrets/smtp_password

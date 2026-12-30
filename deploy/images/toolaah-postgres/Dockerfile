@@ -5,6 +5,7 @@
 # mounted files and Compose command:, never from ENV.
 FROM postgres:16.16-trixie@sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a
 
-COPY --chmod=0755 deploy/pg-init/toolaah-pg-init /usr/local/bin/toolaah-pg-init
+COPY deploy/pg-init/toolaah-pg-init /usr/local/bin/toolaah-pg-init
+RUN chmod 0755 /usr/local/bin/toolaah-pg-init
 
 ENTRYPOINT ["/usr/local/bin/toolaah-pg-init"]
