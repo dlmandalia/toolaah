@@ -3,7 +3,9 @@
 
 use toolaah_ports::ErrorCode;
 
-use crate::{Fixture, MINIMAL, TestResult, check_field, expect_err, load};
+use crate::{
+    Fixture, MINIMAL, TestResult, WA, check_field, check_no_leak, expect_err, load, load_str,
+};
 
 /// `MINIMAL` without the lines that set `key`.
 fn without(key: &str) -> String {
@@ -222,6 +224,69 @@ fn site_config_errors_typed_zero_writes() -> TestResult {
         if fx.snapshot()? != before {
             return Err(format!("{path}: fixture dir changed"));
         }
+    }
+    Ok(())
+}
+
+/// `MINIMAL` plus `[wa]` (CR-209) with `from` replaced by `to`.
+fn wa(from: &str, to: &str) -> String {
+    format!("{MINIMAL}\n{}", WA.replace(from, to))
+}
+
+#[test]
+fn site_config_rejects_bad_wa_keys() -> TestResult {
+    let cases = [
+        (
+            wa("[wa]\n", "[wa]\ntoken = \"tok-CR209-wa-leak\"\n"),
+            "wa.token",
+            "unknown_key",
+        ),
+        (
+            wa("[wa]\n", "[wa]\nlisten = \"tok-CR209-wa-leak\"\n"),
+            "wa.listen",
+            "unknown_key",
+        ),
+        (
+            wa("core_url = \"http://core:8080\"\n", ""),
+            "wa.core_url",
+            "required",
+        ),
+        (
+            wa(
+                "queue_dir = \"/var/lib/toolaah/waqueue\"",
+                "queue_dir = \"\"",
+            ),
+            "wa.queue_dir",
+            "min_length",
+        ),
+        (
+            wa(
+                "token_file = \"/run/secrets/core_bridge_token\"",
+                "token_file = 1",
+            ),
+            "wa.token_file",
+            "type",
+        ),
+        (
+            format!("{}outbound_enabled = \"true\"\n", wa("", "")),
+            "wa.outbound_enabled",
+            "type",
+        ),
+        (
+            wa("http://gowa:3000", "http://u:tok-CR209-wa-leak@gowa:3000"),
+            "wa.gowa_url",
+            "no_credentials",
+        ),
+        (
+            wa("http://core:8080", "http://u:tok-CR209-wa-leak@core:8080"),
+            "wa.core_url",
+            "no_credentials",
+        ),
+    ];
+    for (body, key, rule) in &cases {
+        let err = expect_err(load_str(body)).map_err(|e| format!("{body:?}: {e}"))?;
+        check_field(&err, key, rule).map_err(|e| format!("{body:?}: {e}"))?;
+        check_no_leak(&err, "tok-CR209-wa-leak").map_err(|e| format!("{body:?}: {e}"))?;
     }
     Ok(())
 }

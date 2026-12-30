@@ -8,6 +8,10 @@
 //! - every schema rule is checked: required keys, enums, value types, integer minimums (port
 //!   1..=65535), non-empty strings, a non-empty `db.sync_standbys`, and no credentials in
 //!   `db.url` or `ai_adapter.url` (the schema's pattern `://[^/@]*:[^/@]*@`);
+//! - `[wa]` (the WhatsApp bridge's table, CR-209) is checked with the same rules: only
+//!   `core_url`, `token_file`, `gowa_url`, `queue_dir` and `outbound_enabled`; the four strings
+//!   required and non-empty, no credentials in the two URLs, and `outbound_enabled` a boolean.
+//!   Core does not store or act on it, so [`SiteConfig`] has no field for it;
 //! - absent keys take the schema defaults: `db.pool` 8/6/2, `db.lock_timeout_ms` 1000,
 //!   `db.sync_standbys` `["vps"]`, `limits` 64 / 524288 / 10485760 / 65536, each per field.
 //!   `db.sync_mode` has no default; it is one of `async`, `vps`, `any1`, `any2` and `single_node`
@@ -233,6 +237,7 @@ fn site_config(t: &Table) -> Res<SiteConfig> {
             "tailnet",
             "limits",
             "paths",
+            "wa",
         ],
     )?;
     let role = required(
@@ -310,6 +315,9 @@ fn site_config(t: &Table) -> Res<SiteConfig> {
         }
         None => None,
     };
+    if let Some(w) = table(t, "", "wa")? {
+        wa(w)?;
+    }
     Ok(SiteConfig {
         role,
         site,
@@ -402,6 +410,32 @@ fn db(t: &Table) -> Res<Db> {
         sync_standbys,
         sync_mode,
     })
+}
+
+/// `[wa]`: validated only; core ignores the bridge's values.
+fn wa(t: &Table) -> Res<()> {
+    const P: &str = "wa";
+    only(
+        t,
+        P,
+        &[
+            "core_url",
+            "token_file",
+            "gowa_url",
+            "queue_dir",
+            "outbound_enabled",
+        ],
+    )?;
+    for name in ["core_url", "token_file", "gowa_url", "queue_dir"] {
+        let value = required(string(t, P, name)?, P, name)?;
+        if name.ends_with("_url") && has_credentials(value) {
+            return Err(fault(key(P, name), "no_credentials"));
+        }
+    }
+    match t.get("outbound_enabled") {
+        None | Some(Value::Boolean(_)) => Ok(()),
+        Some(_) => Err(fault(key(P, "outbound_enabled"), "type")),
+    }
 }
 
 fn key(prefix: &str, name: &str) -> String {

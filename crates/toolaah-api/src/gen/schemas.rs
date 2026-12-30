@@ -149,6 +149,8 @@ pub struct Site {
     pub site: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub tailnet: Option<SiteTailnet>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub wa: Option<SiteWa>,
 }
 
 /// From `contracts/schemas/site.schema.json#/properties/ai_adapter`.
@@ -245,6 +247,18 @@ pub enum SiteRole {
 pub struct SiteTailnet {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub host: Option<String>,
+}
+
+/// From `contracts/schemas/site.schema.json#/properties/wa`.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SiteWa {
+    pub core_url: String,
+    pub gowa_url: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub outbound_enabled: Option<bool>,
+    pub queue_dir: String,
+    pub token_file: String,
 }
 
 /// From `contracts/schemas/wa_ack.schema.json`.

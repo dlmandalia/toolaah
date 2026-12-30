@@ -13,6 +13,7 @@ const TOP: &[&str] = &[
     "tailnet",
     "limits",
     "paths",
+    "wa",
 ];
 const DB: &[&str] = &[
     "url",
@@ -24,6 +25,13 @@ const DB: &[&str] = &[
     "sync_mode",
 ];
 const POOL: &[&str] = &["writes", "reads", "outbox"];
+const WA: &[&str] = &[
+    "core_url",
+    "token_file",
+    "gowa_url",
+    "queue_dir",
+    "outbound_enabled",
+];
 const LIMITS: &[&str] = &["concurrency", "body_bytes", "file_bytes", "chunk_bytes"];
 const ROLES: &[(&str, Role)] = &[
     ("primary", Role::Primary),
@@ -79,6 +87,14 @@ pub(super) fn validate(doc: &Table) -> Result<Site, Error> {
     }
     if let Some(paths) = c.table(doc, "", "paths", false) {
         c.known(paths, "paths", &[]);
+    }
+    if let Some(wa) = c.table(doc, "", "wa", false) {
+        c.known(wa, "wa", WA);
+        c.url(wa, "wa", "core_url", true);
+        c.string(wa, "wa", "token_file", true);
+        c.url(wa, "wa", "gowa_url", true);
+        c.string(wa, "wa", "queue_dir", true);
+        c.boolean(wa, "wa", "outbound_enabled");
     }
     match (role, site) {
         (Some(role), Some(site)) if c.errs.is_empty() => Ok(Site::new(role, site)),
@@ -201,6 +217,14 @@ impl Check {
             None => {}
             Some(Value::Integer(n)) if (1..=max).contains(n) => {}
             Some(Value::Integer(_)) => self.fail(join(at, key), "range"),
+            Some(_) => self.fail(join(at, key), "type"),
+        }
+    }
+
+    /// An optional boolean.
+    fn boolean(&mut self, t: &Table, at: &str, key: &str) {
+        match t.get(key) {
+            None | Some(Value::Boolean(_)) => {}
             Some(_) => self.fail(join(at, key), "type"),
         }
     }

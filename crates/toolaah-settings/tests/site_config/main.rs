@@ -68,6 +68,21 @@ file_bytes = 10485760
 chunk_bytes = 65536
 
 [paths]
+
+[wa]
+core_url = "http://core:8080"
+token_file = "/run/secrets/core_bridge_token"
+gowa_url = "http://gowa:3000"
+queue_dir = "/var/lib/toolaah/waqueue"
+outbound_enabled = false
+"#;
+
+/// A complete `[wa]` table (CR-209) without `outbound_enabled`, to append to `MINIMAL`.
+pub const WA: &str = r#"[wa]
+core_url = "http://core:8080"
+token_file = "/run/secrets/core_bridge_token"
+gowa_url = "http://gowa:3000"
+queue_dir = "/var/lib/toolaah/waqueue"
 "#;
 
 /// File names, sizes and modified times in a fixture directory.
