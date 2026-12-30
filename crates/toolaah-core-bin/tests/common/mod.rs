@@ -24,6 +24,7 @@ use toolaah_clock::{Clock, FakeClock, UtcTime};
 #[cfg(feature = "postgres")]
 use toolaah_core_bin::app::PgConnector;
 use toolaah_core_bin::app::{self, App, Connected, Connector, StartConfig, Startup};
+use toolaah_core_bin::config::SyncMode;
 use toolaah_core_bin::state::{
     AckGate, AppState, BoxFut, DepPorts, Deps, FenceProbe, Mode, Mon, Standby, StateBuilder,
 };
@@ -152,6 +153,8 @@ pub fn config() -> StartConfig {
         mon_url: "postgres://toolaah_mon@127.0.0.1:1/none".into(),
         listen: SocketAddr::from(([127, 0, 0, 1], 0)),
         standbys_needed: 1,
+        sync_mode: SyncMode::Vps,
+        sync_standbys: vec!["vps".into()],
         ai_adapter_url: None,
     }
 }

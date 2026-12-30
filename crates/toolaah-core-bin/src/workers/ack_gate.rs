@@ -6,16 +6,19 @@
 //!   startup row waits, timed on `Clock`.
 //! - **DB class.** Only the dedicated `toolaah_mon` connection (`AppState.mon`), never a pool.
 //! - **Concurrency.** 1 poller; any number of waiters.
-//! - **Contract.** `db.sync_mode` sets the standbys needed: `vps` 1, `async` 0; `any1`/`any2` are
-//!   reserved and refused as 3001 rather than guessed. `wait(lsn)` resolves once enough listed
-//!   standbys report `flush_lsn >= lsn`. While the quorum is stale (last good read older than 1 s,
-//!   a needed standby not streaming, or flush lag over 50 ms) it returns 3001 `QUORUM_LOST`; it never
-//!   degrades to async. New commits never call it (M2): only UNKNOWN rows and pre-restart rows up to
-//!   L0 do. Each read updates `AppState.ready` (quorum time, streaming, lag) for `/readyz` and M35.
+//! - **Contract.** `db.sync_mode` sets the standbys needed: `vps` 1, `async` 0, `single_node` 0
+//!   (the explicit PC-only opt-in, CR-205); `any1`/`any2` are reserved and refused as 3001 rather
+//!   than guessed. `wait(lsn)` resolves once enough listed standbys report `flush_lsn >= lsn`; with
+//!   0 needed, once a read has succeeded within 1 s. While the quorum is stale (last good read older
+//!   than 1 s, a needed standby not streaming, or flush lag over 50 ms) it returns 3001
+//!   `QUORUM_LOST`; `vps` never degrades to async or `single_node`. New commits never call it (M2):
+//!   only UNKNOWN rows and pre-restart rows up to L0 do. Each read updates `AppState.ready` (quorum
+//!   time, streaming, lag) for `/readyz` and M35.
 //!
-//! `AppState` exposes no `db.sync_mode` / `db.sync_standbys` on this base (U2.03 config), so the
-//! registered [`spawn`] uses the shipped `vps` with standby `vps` (A26 FINAL). It fills the `ack`
-//! slot on the first fresh read, so `/readyz` stays 503 until the quorum has been seen.
+//! The registered [`spawn`] builds its gate from `AppState::sync_mode` and
+//! `AppState::sync_standbys`, which `app::start` sets from `site.toml` with
+//! `StateBuilder::set_sync` (default `vps` on `["vps"]`, A26 FINAL). It fills the `ack` slot on the
+//! first fresh read, so `/readyz` stays 503 until the quorum has been seen.
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 // The port `Error` is >= 256 bytes by design (04-lld/00-error-codes §1).
 #![allow(clippy::result_large_err)]
@@ -29,6 +32,7 @@ use toolaah_clock::{Clock, Mono};
 use toolaah_ports::{Error, ErrorCode};
 
 use super::outbox::supervise;
+use crate::config;
 use crate::state::{
     AckGate, AppState, BoxFut, MAX_FLUSH_LAG_MS, Mon, QUORUM_FRESH, Readiness, Shutdown, Standby,
 };
@@ -49,13 +53,28 @@ pub enum SyncMode {
     Any1,
     /// Reserved.
     Any2,
+    /// No standby: the PC-only mode (CR-205).
+    SingleNode,
+}
+
+/// The gate mode for a configured `db.sync_mode`, one to one.
+impl From<config::SyncMode> for SyncMode {
+    fn from(mode: config::SyncMode) -> SyncMode {
+        match mode {
+            config::SyncMode::Async => Self::Async,
+            config::SyncMode::Vps => Self::Vps,
+            config::SyncMode::Any1 => Self::Any1,
+            config::SyncMode::Any2 => Self::Any2,
+            config::SyncMode::SingleNode => Self::SingleNode,
+        }
+    }
 }
 
 impl SyncMode {
     /// Standbys needed; `None` for the reserved modes, which this gate refuses.
     pub fn needed(self) -> Option<usize> {
         match self {
-            SyncMode::Async => Some(0),
+            SyncMode::Async | SyncMode::SingleNode => Some(0),
             SyncMode::Vps => Some(1),
             SyncMode::Any1 | SyncMode::Any2 => None,
         }
@@ -268,15 +287,15 @@ impl AckGate for Gate {
     }
 }
 
-/// The registered worker: `vps` on standby `vps` through `AppState.mon`; fills the `ack` slot on the
-/// first fresh read.
+/// The registered worker: the configured `db.sync_mode` on `db.sync_standbys` (from `AppState`)
+/// through `AppState.mon`; fills the `ack` slot on the first fresh read.
 pub fn spawn(s: &AppState, sd: Shutdown) -> JoinHandle<()> {
     let gate = Arc::new(Gate::new(
         s.mon.clone(),
         s.clock.clone(),
         s.ready.clone(),
-        SyncMode::Vps,
-        vec!["vps".to_owned()],
+        s.sync_mode().into(),
+        s.sync_standbys().to_vec(),
     ));
     let state = s.clone();
     let stop = sd.clone();

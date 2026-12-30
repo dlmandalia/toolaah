@@ -90,6 +90,21 @@ fn async_needs_no_standby() {
     assert_eq!(cfg.standbys_needed, 0);
 }
 
+/// CR-205: `single_node` is the PC-only opt-in with no standby; `vps` still needs 1.
+#[test]
+fn single_node_needs_no_standby() {
+    let fx = Fixture::new("single_node");
+    let cfg = app::load_config(&fx.valid(URL, "single_node")).unwrap();
+    assert_eq!(cfg.standbys_needed, 0);
+    assert_eq!(cfg.sync_mode, config::SyncMode::SingleNode);
+    assert_eq!(cfg.sync_standbys, vec!["vps".to_owned()], "loader default");
+    let fx = Fixture::new("single_node_vps");
+    let cfg = app::load_config(&fx.valid(URL, "vps")).unwrap();
+    assert_eq!(cfg.standbys_needed, 1);
+    assert_eq!(cfg.sync_mode, config::SyncMode::Vps);
+    assert_eq!(cfg.sync_standbys, vec!["vps".to_owned()]);
+}
+
 #[test]
 fn query_is_kept_in_both_urls() {
     let fx = Fixture::new("query");
@@ -277,6 +292,8 @@ async fn connect_error_hides_passwords() {
         mon_url: "postgresql://toolaah_mon:leak-mon-pw@127.0.0.1:1/toolaah".into(),
         listen: "127.0.0.1:0".parse().unwrap(),
         standbys_needed: 0,
+        sync_mode: config::SyncMode::Async,
+        sync_standbys: vec!["vps".into()],
         ai_adapter_url: None,
     };
     let connector = PgConnector::new(Arc::new(SystemClock::new()));
@@ -296,6 +313,8 @@ async fn bad_url_error_hides_passwords() {
         mon_url: "postgresql://toolaah_mon:leak-mon-pw@127.0.0.1:1/toolaah".into(),
         listen: "127.0.0.1:0".parse().unwrap(),
         standbys_needed: 0,
+        sync_mode: config::SyncMode::Async,
+        sync_standbys: vec!["vps".into()],
         ai_adapter_url: None,
     };
     let connector = PgConnector::new(Arc::new(SystemClock::new()));
