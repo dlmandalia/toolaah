@@ -33,7 +33,7 @@ fn site_config_accepts_each_role_and_sync_mode() -> TestResult {
         let body = MINIMAL.replace("role = \"primary\"", &format!("role = \"{text}\""));
         loads(&body, Site::new(role, "hq"))?;
     }
-    for mode in ["async", "vps", "any1", "any2"] {
+    for mode in ["async", "vps", "any1", "any2", "single_node"] {
         let body = MINIMAL.replace("sync_mode = \"vps\"", &format!("sync_mode = \"{mode}\""));
         loads(&body, Site::new(Role::Primary, "hq"))?;
     }

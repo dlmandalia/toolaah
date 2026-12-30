@@ -197,6 +197,8 @@ pub enum SiteDbSyncMode {
     Any1,
     #[serde(rename = "any2")]
     Any2,
+    #[serde(rename = "single_node")]
+    SingleNode,
 }
 
 /// From `contracts/schemas/site.schema.json#/properties/http`.
