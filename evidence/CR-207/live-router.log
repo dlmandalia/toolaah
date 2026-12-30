@@ -1,0 +1,103 @@
+# CR-207 live HTTP check: router_with_ui over the built toolaah-ui/dist on 127.0.0.1:5610
+# (a throwaway harness outside the repo; MockRead answers one synthetic dashboard row)
+$ curl -si http://127.0.0.1:5610/
+HTTP/1.1 200 OK
+content-type: text/html; charset=utf-8
+content-length: 395
+x-content-type-options: nosniff
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>toolaah-ui</title>
+    <script type="module" crossorigin src="/assets/index-BtBJhXoM.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-DqRkgh0t.css">
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>
+$ curl -si http://127.0.0.1:5610/bookings/42
+HTTP/1.1 200 OK
+content-type: text/html; charset=utf-8
+content-length: 395
+x-content-type-options: nosniff
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>toolaah-ui</title>
+    <script type="module" crossorigin src="/assets/index-BtBJhXoM.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-DqRkgh0t.css">
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>
+$ curl -sI http://127.0.0.1:5610/
+HTTP/1.1 200 OK
+content-type: text/html; charset=utf-8
+content-length: 395
+x-content-type-options: nosniff
+
+$ curl -s -D - -o /dev/null http://127.0.0.1:5610/assets/index-BtBJhXoM.js
+HTTP/1.1 200 OK
+content-type: text/javascript; charset=utf-8
+content-length: 235814
+x-content-type-options: nosniff
+
+$ curl -s -D - -o /dev/null http://127.0.0.1:5610/assets/index-DqRkgh0t.css
+HTTP/1.1 200 OK
+content-type: text/css; charset=utf-8
+content-length: 4679
+x-content-type-options: nosniff
+
+$ curl -si http://127.0.0.1:5610/assets/missing.js
+HTTP/1.1 404 Not Found
+x-content-type-options: nosniff
+content-length: 0
+
+$ curl -si --path-as-is 'http://127.0.0.1:5610/../../../etc/passwd'
+HTTP/1.1 400 Bad Request
+x-content-type-options: nosniff
+content-length: 0
+
+$ curl -si --path-as-is 'http://127.0.0.1:5610/assets/%2e%2e%2f..%2f..%2fetc%2fpasswd'
+HTTP/1.1 400 Bad Request
+x-content-type-options: nosniff
+content-length: 0
+
+$ curl -si --path-as-is 'http://127.0.0.1:5610/assets/..%5cindex.html'
+HTTP/1.1 400 Bad Request
+x-content-type-options: nosniff
+content-length: 0
+
+$ curl -si -X POST http://127.0.0.1:5610/
+HTTP/1.1 405 Method Not Allowed
+x-content-type-options: nosniff
+allow: GET, HEAD
+content-length: 0
+
+$ curl -si -H 'X-Source: ui' 'http://127.0.0.1:5610/v1/dashboard?limit=200'
+HTTP/1.1 200 OK
+content-type: application/json
+content-length: 188
+
+{"items":[{"commodity_code":"gold","net_qty_e4":"250000","net_value":"1500000","party_id":"p-9","party_name":"Synthetic Bullion Co","period":"2026-05","unit_code":"g"}],"next_cursor":null}
+
+$ curl -si http://127.0.0.1:5610/v1/login
+HTTP/1.1 404 Not Found
+content-length: 0
+
+$ curl -si http://127.0.0.1:5610/healthz
+HTTP/1.1 200 OK
+content-length: 0
+
+$ curl -si http://127.0.0.1:5610/v1/healthz
+HTTP/1.1 200 OK
+content-length: 0
+

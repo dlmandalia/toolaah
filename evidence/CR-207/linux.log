@@ -1,0 +1,436 @@
+command: cargo test -p toolaah-api --locked
+exit_code: 0
+timestamp: 2026-12-30T05:20:56+00:00
+os: Linux 6.6.87.2-microsoft-standard-WSL2
+---
+   Compiling toolaah-api v0.1.0 (/home/dipen/toolaah-wt/451-cr-207-web-ui/crates/toolaah-api)
+    Finished `test` profile [unoptimized] target(s) in 4.06s
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/971/debug/build/toolaah-api/32cd1ce8eb221b7c/out/toolaah_api-32cd1ce8eb221b7c)
+
+running 11 tests
+test edge::source::tests::source_trust_gated_key_decodes_the_path ... ok
+test edge::source::tests::source_trust_percent_decode_keeps_malformed_escapes ... ok
+test r#gen::codegen_fixtures::at_fr_15_a ... ok
+test r#gen::codegen_fixtures::at_fr_45_a ... ok
+test r#gen::codegen_fixtures::at_fr_58_a ... ok
+test routes::trades::tests::trades_dates_and_versions ... ok
+test routes::trades::tests::trades_sse_ping_every_15s ... ok
+test routes::wa::tests::wa_asks_rfc3339_accepts_z_offset_and_fraction ... ok
+test routes::wa::tests::wa_asks_rfc3339_rejects_bad_input ... ok
+test r#gen::codegen_fixtures::regen_is_clean ... ok
+test r#gen::codegen_fixtures::fixtures_match_openapi ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running tests/delivery/main.rs (/home/dipen/.cargo-target/971/debug/build/toolaah-api/140a2f4a27b00fbf/out/delivery-140a2f4a27b00fbf)
+
+running 3 tests
+test delivery_handover_ok_echoes_request ... ok
+test delivery_released_locked_passes_through ... ok
+test delivery_request_errors_zero_calls ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/docs_do/main.rs (/home/dipen/.cargo-target/971/debug/build/toolaah-api/b2f417080b70fe2f/out/docs_do-b2f417080b70fe2f)
+
+running 23 tests
+test docs_do_at_fr_25_a_checks_pass_packs ... ok
+test docs_do_at_fr_25_a_blocked_do_never_packs ... ok
+test docs_do_cr086_ac7_valid_body_reaches_port ... ok
+test docs_do_cr086_null_collector_is_absent ... ok
+test docs_do_cr087_no_warning_body_is_id_and_version ... ok
+test docs_do_cr087_warning_in_201_body ... ok
+test docs_do_cr087_warning_log_line ... ok
+test docs_do_cr087_warning_then_pack_error_is_the_problem ... ok
+test docs_do_cr094_warning_then_pack_blocked_is_the_problem ... ok
+test docs_do_cr107_rate_missing_log_line ... ok
+test docs_do_cr086_ac6_collector_text_fields ... ok
+test docs_do_cr086_ac6_bad_last4_is_validation_without_digits ... ok
+test docs_do_cr107_rate_missing_in_201_body ... ok
+test docs_do_errors_typed_zero_writes_file_not_found ... ok
+test docs_do_errors_typed_zero_writes_approve_errors ... ok
+test docs_do_errors_typed_zero_writes_non_utf8_header ... ok
+test docs_do_errors_typed_zero_writes_pack_errors ... ok
+test docs_do_implements_port_against_mock_approve_do ... ok
+test docs_do_implements_port_against_mock_create_do ... ok
+test docs_do_implements_port_against_mock_get_doc_file ... ok
+test docs_do_implements_port_against_mock_get_doc_file_binary ... ok
+test docs_do_implements_port_against_mock_ui_actor_defaults ... ok
+test docs_do_errors_typed_zero_writes_request_checks ... ok
+
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/edge_read/main.rs (/home/dipen/.cargo-target/971/debug/build/toolaah-api/16b66b5747063faf/out/edge_read-16b66b5747063faf)
+
+running 15 tests
+test classes::edge_read_deadline_class_poll_is_30s ... ok
+test classes::edge_read_deadline_class_save_is_1500ms ... ok
+test classes::edge_read_deadline_class_read_is_5s ... ok
+test errors::cr_043_settle_dup_held_and_ask_cas_failed_problem ... ok
+test classes::edge_read_deadline_class_sse_stream_outlives_30s ... ok
+test classes::edge_read_deadline_class_sse_has_none ... ok
+test classes::edge_read_deadline_class_wa_in_is_1s ... ok
+test errors::edge_read_errors_typed_zero_writes_problem_map ... ok
+test fr_1::edge_read_at_fr_1_a ... ok
+test port::edge_read_implements_port_against_mock ... ok
+test root_alias::edge_read_root_alias_quorum_lost ... ok
+test errors::edge_read_errors_typed_zero_writes ... ok
+test root_alias::edge_read_root_alias_ready ... ok
+test root_alias::edge_read_root_alias_outside_limit ... ok
+test nfr_2::edge_read_at_nfr_2_a ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/parties/main.rs (/home/dipen/.cargo-target/971/debug/build/toolaah-api/2f0b4ecdaf5624e2/out/parties-2f0b4ecdaf5624e2)
+
+running 4 tests
+test at_fr_95_a_parties_ui_write_source ... ok
+test at_fr_4_a_parties_any_field_no_role ... ok
+test parties_implements_port_against_mock ... ok
+test parties_errors_typed_zero_writes ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/router/main.rs (/home/dipen/.cargo-target/971/debug/build/toolaah-api/88394dec44442f38/out/router-88394dec44442f38)
+
+running 10 tests
+test auth::router_unset_bridge_auth_is_401_before_busy ... ok
+test auth::router_wa_bearer_checked_before_busy ... ok
+test auth::router_unset_bridge_auth_is_401_on_wa_and_asks ... ok
+test reach::router_unknown_paths_stay_404_with_every_slot_set ... ok
+test unset::router_asks_unset_answers_busy_with_or_without_bearer ... ok
+test reach::router_every_mounted_route_reaches_its_handler ... ok
+test sse::router_sse_cap_shared_33rd_stream_is_busy ... ok
+test unset::router_trades_with_a_missing_seam_answers_busy ... ok
+test unset::router_wa_with_a_missing_slot_answers_busy_after_the_bearer ... ok
+test unset::router_no_slots_set_answers_busy_on_every_route ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/source_trust/main.rs (/home/dipen/.cargo-target/971/debug/build/toolaah-api/3a8c84d6f16a340c/out/source_trust-3a8c84d6f16a340c)
+
+running 15 tests
+test source_trust_asks ... ok
+test source_trust_alloc ... ok
+test source_trust_delivery ... ok
+test source_trust_do ... ok
+test source_trust_health_routes_stay_outside_the_edge ... ok
+test source_trust_no_source_header_passes_untouched ... ok
+test source_trust_other_settings_keys_and_gate_reads_unchanged ... ok
+test source_trust_docs ... ok
+test source_trust_read ... ok
+test source_trust_parties ... ok
+test source_trust_settings ... ok
+test source_trust_stock ... ok
+test source_trust_wa ... ok
+test source_trust_trades ... ok
+test source_trust_raw_gate_settings_writes_are_403 ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/stock_alloc/main.rs (/home/dipen/.cargo-target/971/debug/build/toolaah-api/d249e42670911033/out/stock_alloc-d249e42670911033)
+
+running 14 tests
+test stock_alloc_impact_not_found ... ok
+test stock_alloc_errors_typed_service_pass_through ... ok
+test stock_alloc_impact_ok_decodes_patch ... ok
+test stock_alloc_impact_request_errors_zero_calls ... ok
+test stock_alloc_implements_port_against_mock ... ok
+test stock_alloc_patch_bar_ok_echoes_bar_and_etag ... ok
+test stock_alloc_patch_bar_passes_bar_no_and_empty_patch ... ok
+test stock_alloc_patch_bar_port_errors ... ok
+test stock_alloc_patch_bar_request_errors_zero_calls ... ok
+test stock_alloc_plan_lines_serialize ... ok
+test stock_alloc_same_distinct_body_unchanged ... ok
+test stock_alloc_receipt_requires_trade_brand_declared_weight ... ok
+test stock_alloc_errors_typed_zero_writes ... ok
+test stock_alloc_at_fr_112_a ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/trades/main.rs (/home/dipen/.cargo-target/971/debug/build/toolaah-api/cf99e197c7b49c13/out/trades-cf99e197c7b49c13)
+
+running 20 tests
+test stock::cr_121_default_get_view_sends_neither_field ... ok
+test stock::cr_121_get_trade_gold_has_no_peti_count_key ... ok
+test stock::cr_121_get_trade_lists_allotted_bars_after_an_allot ... ok
+test stock::cr_121_get_trade_silver_peti_count_is_ceil_kg_over_30 ... ok
+test trades::at_fr_10_a_stale_if_match_is_409_after_one_edit ... ok
+test trades::at_fr_30_a_patch_fixture_round_trips ... ok
+test trades::at_fr_10_a_missing_if_match_is_428_with_no_call ... ok
+test trades::at_fr_10_a_if_match_forms ... ok
+test stock::cr_121_write_responses_send_neither_field ... ok
+test trades::at_fr_30_a_patch_reaches_edit_with_all_14_fields ... ok
+test trades::at_nfr_2_a_patch_answers_pending_without_waiting ... ok
+test trades::trades_etag_matches_returned_version ... ok
+test trades::trades_sse_cap_33rd_stream_is_busy ... ok
+test trades::trades_sse_frames_and_last_event_id_replay ... ok
+test trades::trades_implements_port_against_mock ... ok
+test trades::trades_sse_subscribe_not_found_is_404 ... ok
+test trades::trades_sse_last_event_id_ignored_when_bad_or_other_trade ... ok
+test trades::trades_write_ctx_from_headers ... ok
+test trades::trades_sse_failed_subscribe_releases_permit ... ok
+test trades::trades_errors_typed_zero_writes ... ok
+
+test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/ui/main.rs (/home/dipen/.cargo-target/971/debug/build/toolaah-api/21016e354da37c80/out/ui-21016e354da37c80)
+
+running 16 tests
+test api::ui_health_matches_router_without_ui ... ok
+test api::ui_unknown_v1_path_stays_404_without_nosniff ... ok
+test api::ui_dashboard_matches_router_without_ui ... ok
+test api::ui_unwired_slot_matches_router_without_ui ... ok
+test serve::ui_file_as_dir_keeps_404 ... ok
+test serve::ui_assets_carry_content_type_and_nosniff ... ok
+test serve::ui_client_route_serves_index_html ... ok
+test serve::ui_head_matches_get_without_body ... ok
+test serve::ui_missing_dir_keeps_404_and_health ... ok
+test serve::ui_missing_asset_is_404_not_index ... ok
+test serve::ui_missing_index_is_404 ... ok
+test serve::ui_other_methods_are_405_with_allow ... ok
+test serve::ui_root_serves_index_html ... ok
+test traversal::ui_symlink_outside_root_is_404 ... ok
+test traversal::ui_traversal_never_returns_the_secret ... ok
+test traversal::ui_unsafe_segments_are_400 ... ok
+
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/wa_asks/main.rs (/home/dipen/.cargo-target/971/debug/build/toolaah-api/8eb271dff08e7aff/out/wa_asks-8eb271dff08e7aff)
+
+running 5 tests
+test wa_asks_at_fr_5_a ... ok
+test wa_asks_at_nfr_17_a ... ok
+test wa_asks_implements_port_against_mock ... ok
+test wa_asks_trace_ids_unique_and_text_not_inspected ... ok
+test wa_asks_errors_typed_zero_writes ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+   Doc-tests toolaah_api
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+command: cargo build -p toolaah-core-bin --locked
+exit_code: 0
+timestamp: 2026-12-30T05:21:50+00:00
+os: Linux 6.6.87.2-microsoft-standard-WSL2
+---
+   Compiling either v1.19.0
+   Compiling bitflags v2.13.2
+   Compiling toolaah-ports v0.1.0 (/home/dipen/toolaah-wt/451-cr-207-web-ui/contracts/ports)
+   Compiling png v0.18.1
+   Compiling rustybuzz v0.20.1
+   Compiling rayon v1.12.0
+   Compiling wasmparser v0.239.0
+   Compiling image v0.25.10
+   Compiling indexmap v2.14.2
+   Compiling usvg v0.47.0
+   Compiling sqlx-core v0.9.1
+   Compiling sqlx-postgres v0.9.1
+   Compiling toml_edit v0.22.27
+   Compiling plist v1.10.4
+   Compiling syntect v5.3.0
+   Compiling serde_yaml v0.9.34+deprecated
+   Compiling toml v0.8.23
+   Compiling typst-utils v0.15.1
+   Compiling two-face v0.4.5
+   Compiling typst-syntax v0.15.1
+   Compiling sqlx v0.9.1
+   Compiling hayagriva v0.10.1
+   Compiling wasmi v1.1.0
+   Compiling typst-assets v0.15.1
+   Compiling vello_common v0.0.8
+   Compiling hayro-interpret v0.7.0
+   Compiling vello_cpu v0.0.8
+   Compiling typst-library v0.15.1
+   Compiling hayro-svg v0.7.0
+   Compiling hayro v0.7.1
+   Compiling write-fonts v0.48.1
+   Compiling pdf-writer v0.15.0
+   Compiling zip v9.8.2
+   Compiling hayro-write v0.7.0
+   Compiling h2 v0.4.21
+   Compiling tiny-skia v0.12.0
+   Compiling resvg v0.47.0
+   Compiling toolaah-metrics v0.1.0 (/home/dipen/toolaah-wt/451-cr-207-web-ui/crates/toolaah-metrics)
+   Compiling lopdf v0.42.0
+   Compiling subsetter v0.2.6
+   Compiling krilla v0.8.2
+   Compiling hyper v1.13.0
+   Compiling krilla-svg v0.8.1
+   Compiling hyper-util v0.1.21
+   Compiling axum v0.8.9
+   Compiling pdf-extract v0.12.1
+   Compiling calamine v0.38.0
+   Compiling rust_xlsxwriter v0.104.0
+   Compiling toolaah-trade v0.1.0 (/home/dipen/toolaah-wt/451-cr-207-web-ui/crates/toolaah-trade)
+   Compiling toolaah-stock v0.1.0 (/home/dipen/toolaah-wt/451-cr-207-web-ui/crates/toolaah-stock)
+   Compiling toolaah-ledger v0.1.0 (/home/dipen/toolaah-wt/451-cr-207-web-ui/crates/toolaah-ledger)
+   Compiling toolaah-notes v0.1.0 (/home/dipen/toolaah-wt/451-cr-207-web-ui/crates/toolaah-notes)
+   Compiling toolaah-read v0.1.0 (/home/dipen/toolaah-wt/451-cr-207-web-ui/crates/toolaah-read)
+   Compiling toolaah-api v0.1.0 (/home/dipen/toolaah-wt/451-cr-207-web-ui/crates/toolaah-api)
+   Compiling toolaah-ingest v0.1.0 (/home/dipen/toolaah-wt/451-cr-207-web-ui/crates/toolaah-ingest)
+   Compiling toolaah-outbox v0.1.0 (/home/dipen/toolaah-wt/451-cr-207-web-ui/crates/toolaah-outbox)
+   Compiling toolaah-sheet v0.1.0 (/home/dipen/toolaah-wt/451-cr-207-web-ui/crates/toolaah-sheet)
+   Compiling toolaah-excess v0.1.0 (/home/dipen/toolaah-wt/451-cr-207-web-ui/crates/toolaah-excess)
+   Compiling toolaah-db v0.1.0 (/home/dipen/toolaah-wt/451-cr-207-web-ui/crates/toolaah-db)
+   Compiling toolaah-delivery v0.1.0 (/home/dipen/toolaah-wt/451-cr-207-web-ui/crates/toolaah-delivery)
+   Compiling typst-layout v0.15.1
+   Compiling typst-eval v0.15.1
+   Compiling toolaah-asks v0.1.0 (/home/dipen/toolaah-wt/451-cr-207-web-ui/crates/toolaah-asks)
+   Compiling toolaah-alloc v0.1.0 (/home/dipen/toolaah-wt/451-cr-207-web-ui/crates/toolaah-alloc)
+   Compiling toolaah-commodity v0.1.0 (/home/dipen/toolaah-wt/451-cr-207-web-ui/crates/toolaah-commodity)
+   Compiling toolaah-party v0.1.0 (/home/dipen/toolaah-wt/451-cr-207-web-ui/crates/toolaah-party)
+   Compiling typst-svg v0.15.1
+   Compiling typst-pdf v0.15.1
+   Compiling typst-html v0.15.1
+   Compiling toolaah-recon v0.1.0 (/home/dipen/toolaah-wt/451-cr-207-web-ui/crates/toolaah-recon)
+   Compiling typst-realize v0.15.1
+   Compiling toolaah-idem v0.1.0 (/home/dipen/toolaah-wt/451-cr-207-web-ui/crates/toolaah-idem)
+   Compiling typst v0.15.1
+   Compiling toolaah-vault v0.1.0 (/home/dipen/toolaah-wt/451-cr-207-web-ui/crates/toolaah-vault)
+   Compiling toolaah-render v0.1.0 (/home/dipen/toolaah-wt/451-cr-207-web-ui/crates/toolaah-render)
+   Compiling toolaah-do v0.1.0 (/home/dipen/toolaah-wt/451-cr-207-web-ui/crates/toolaah-do)
+   Compiling toolaah-docs v0.1.0 (/home/dipen/toolaah-wt/451-cr-207-web-ui/crates/toolaah-docs)
+   Compiling toolaah-settings v0.1.0 (/home/dipen/toolaah-wt/451-cr-207-web-ui/crates/toolaah-settings)
+   Compiling toolaah-notify v0.1.0 (/home/dipen/toolaah-wt/451-cr-207-web-ui/crates/toolaah-notify)
+   Compiling toolaah-tax v0.1.0 (/home/dipen/toolaah-wt/451-cr-207-web-ui/crates/toolaah-tax)
+   Compiling toolaah-alloc-engine v0.1.0 (/home/dipen/toolaah-wt/451-cr-207-web-ui/crates/toolaah-alloc-engine)
+   Compiling toolaah-wa-flow v0.1.0 (/home/dipen/toolaah-wt/451-cr-207-web-ui/crates/toolaah-wa-flow)
+   Compiling toolaah-wa-parse v0.1.0 (/home/dipen/toolaah-wt/451-cr-207-web-ui/crates/toolaah-wa-parse)
+   Compiling toolaah-pricing v0.1.0 (/home/dipen/toolaah-wt/451-cr-207-web-ui/crates/toolaah-pricing)
+   Compiling toolaah-core-bin v0.1.0 (/home/dipen/toolaah-wt/451-cr-207-web-ui/crates/toolaah-core-bin)
+warning: unused dependency `toolaah-recon`
+  --> crates/toolaah-core-bin/Cargo.toml:51:1
+   |
+51 | toolaah-recon = { path = "../toolaah-recon" }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `toolaah-recon`
+warning: unused dependency `toolaah-sheet`
+  --> crates/toolaah-core-bin/Cargo.toml:52:1
+   |
+52 | toolaah-sheet = { path = "../toolaah-sheet" }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `toolaah-sheet`
+warning: `toolaah-core-bin` (manifest) generated 2 warnings
+    Finished `dev` profile [unoptimized] target(s) in 54.06s
+
+command: cd toolaah-ui && npm test
+exit_code: 0
+timestamp: 2026-12-30T05:21:58+00:00
+os: Linux 6.6.87.2-microsoft-standard-WSL2
+---
+
+> toolaah-ui@0.1.0 test
+> vitest run
+
+
+ RUN  v5.1.2 /home/dipen/toolaah-wt/451-cr-207-web-ui/toolaah-ui
+
+
+ Test Files  46 passed (46)
+      Tests  455 passed (455)
+   Start at  05:21:51
+   Duration  7.48s (environment 54%, tests 26%, import 17%, transform 2%, worker 1%)
+
+Environment  happy-dom was created 46 times · 47.80s total, 54% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+
+command: cd toolaah-ui && npm run build && cat dist/index.html
+exit_code: 0
+timestamp: 2026-12-30T05:22:00+00:00
+os: Linux 6.6.87.2-microsoft-standard-WSL2
+---
+
+> toolaah-ui@0.1.0 build
+> vite build
+
+vite v7.3.8 building client environment for production...
+transforming...
+✓ 49 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.40 kB │ gzip:  0.26 kB
+dist/assets/index-DqRkgh0t.css    4.68 kB │ gzip:  1.60 kB
+dist/assets/index-BtBJhXoM.js   235.81 kB │ gzip: 74.26 kB
+✓ built in 1.19s
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>toolaah-ui</title>
+    <script type="module" crossorigin src="/assets/index-BtBJhXoM.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-DqRkgh0t.css">
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>
+
+command: bash deploy/images/test.sh
+exit_code: 0
+timestamp: 2026-12-30T05:22:00+00:00
+os: Linux 6.6.87.2-microsoft-standard-WSL2
+---
+PASS AT-NFR-20-a
+PASS AT-NFR-5-a
+PASS images_implements_port_against_mock
+PASS images_no_env_no_secrets
+PASS images_errors_typed_zero_writes
+
+command: grep -rn 'toolaah-ui skeleton' toolaah-ui/src; test $? -eq 1
+exit_code: 0
+timestamp: 2026-12-30T05:22:00+00:00
+os: Linux 6.6.87.2-microsoft-standard-WSL2
+---
+
+
+command: grep -niE 'node|npm|^\s*(env|arg)\b|latest' deploy/images/toolaah-core/Dockerfile; test $? -eq 1
+exit_code: 0
+timestamp: 2026-12-30T05:22:00+00:00
+os: Linux 6.6.87.2-microsoft-standard-WSL2
+---
+
+
+command: grep -n 'COPY toolaah-ui/dist /usr/local/share/toolaah-ui' deploy/images/toolaah-core/Dockerfile
+exit_code: 0
+timestamp: 2026-12-30T05:22:00+00:00
+os: Linux 6.6.87.2-microsoft-standard-WSL2
+---
+23:COPY toolaah-ui/dist /usr/local/share/toolaah-ui
+
+command: test -z "$(git diff --name-only origin/main HEAD -- Cargo.toml Cargo.lock crates/toolaah-api/Cargo.toml crates/toolaah-api/tests/router crates/toolaah-api/tests/edge_read crates/toolaah-api/tests/source_trust toolaah-ui/src/shell crates/toolaah-core-bin)" && echo 'no committed change under these paths'
+exit_code: 0
+timestamp: 2026-12-30T05:22:09+00:00
+os: Linux 6.6.87.2-microsoft-standard-WSL2
+---
+no committed change under these paths
+
+command: git diff --name-only origin/main HEAD
+exit_code: 0
+timestamp: 2026-12-30T05:22:10+00:00
+os: Linux 6.6.87.2-microsoft-standard-WSL2
+---
+crates/toolaah-api/src/router.rs
+crates/toolaah-api/src/routes/ui.rs
+crates/toolaah-api/tests/ui/api.rs
+crates/toolaah-api/tests/ui/fakes.rs
+crates/toolaah-api/tests/ui/main.rs
+crates/toolaah-api/tests/ui/serve.rs
+crates/toolaah-api/tests/ui/traversal.rs
+deploy/images/toolaah-core/Dockerfile
+toolaah-ui/README.md
+toolaah-ui/src/App.test.tsx
+toolaah-ui/src/routes.tsx
+toolaah-ui/src/screens/dashboard/api.ts
+toolaah-ui/src/screens/dashboard/index.ts
+toolaah-ui/tests/dashboard/dashboard_live_loader.test.ts
+

@@ -1,9 +1,27 @@
-# toolaah-ui (W0 skeleton, CR-002)
+# toolaah-ui (CR-002, CR-207)
 
-Compile-clean Vite + React stub so `npm test` / `npm run build` are green.
+Vite + React app. `src/routes.tsx` renders the `Shell` (`src/shell/`) with only
+Overview live: it mounts `DashboardScreen` on same-origin `GET /v1/dashboard`
+(`src/screens/dashboard/api.ts`). Every other destination shows the Shell's
+"Not built yet" panel. There is no login.
 
-This package was in U0.9's `owned_paths` but did not land on `main`. CR-002
-adds only a skeleton: no screens, no business logic, no generated API client.
+## Serving from toolaah-core (CR-207)
+
+The core image ships the production build (`dist/`) at
+`/usr/local/share/toolaah-ui`, and `toolaah-core` serves it on `/` (client
+routes get `index.html`, bundles live under `/assets/`); `/v1/*`, `/healthz`
+and `/readyz` are unchanged. The image does not build the UI itself, so run
+the build first, from `toolaah-ui/`:
+
+```sh
+npm ci && npm run build
+```
+
+then, from the repo root:
+
+```sh
+docker build -f deploy/images/toolaah-core/Dockerfile .
+```
 
 **Owners (04-lld/02-shared-files.md, 03-hld-modules.md M32):**
 - Scaffold / package root: U0.9 (M00), completed here by CR-002

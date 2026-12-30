@@ -1,4 +1,12 @@
-/** Skeleton routes. Screen units (M32 / U2.10+) own real routes. */
+import { DashboardScreen, getDashboard } from "./screens/dashboard";
+import { Shell } from "./shell";
+
+/** Overview: the dashboard on live same-origin `GET /v1/dashboard` (CR-207). */
+function Overview() {
+  return <DashboardScreen getDashboard={getDashboard} />;
+}
+
+/** The app: the Shell with only Overview mounted; every other destination shows "Not built yet". */
 export function App() {
-  return <main>toolaah-ui skeleton</main>;
+  return <Shell screens={{ overview: Overview }} />;
 }

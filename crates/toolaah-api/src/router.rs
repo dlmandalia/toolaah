@@ -13,12 +13,20 @@
 //! and no port is called. `/wa/*` and `/asks/*` answer `edge::no_bridge_auth` (401) when
 //! `bridge_auth` is unset, before any 503; with it set, an unwired `/wa/*` route checks the bearer
 //! first, then answers 503.
+//!
+//! Every other path falls back by prefix (CR-207): `/v1` and `/v1/*` go to the edge stack as
+//! above, so an unknown `/v1` path stays 404; any other path goes to `routes::ui`, which serves
+//! the built UI from [`ui::DEFAULT_UI_DIR`] (or the directory given to [`router_with_ui`]),
+//! outside the edge stack. When that directory is missing or not a directory, every other path
+//! goes to the edge stack too (404).
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
+use std::convert::Infallible;
+use std::path::Path;
 use std::sync::Arc;
 
 use axum::Router;
-use axum::extract::State;
+use axum::extract::{Request, State};
 use axum::http::HeaderMap;
 use axum::response::{IntoResponse, Response};
 use axum::routing::{any, get};
@@ -26,6 +34,7 @@ use axum::routing::{any, get};
 use crate::edge::{self, AppState};
 use crate::routes::asks::{self, AsksState};
 use crate::routes::trades::{self, TradesState};
+use crate::routes::ui::{self, UiDir};
 use crate::routes::wa::{self, BridgeAuth, WaState};
 use crate::routes::{alloc, delivery, r#do, docs, parties, read, settings, stock};
 
@@ -58,8 +67,14 @@ const DOCS: &[&str] = &["/docs/{id}/v/{n}/file"];
 const WA: &[&str] = &["/wa/inbound", "/wa/outbox", "/wa/outbox/{id}/ack"];
 const ASKS: &[&str] = &["/asks/{id}/answer"];
 
-/// The whole API: health first, every other path through `edge::wrap`.
+/// The whole API with the UI served from [`ui::DEFAULT_UI_DIR`].
 pub fn router(state: AppState) -> Router {
+    router_with_ui(state, Path::new(ui::DEFAULT_UI_DIR))
+}
+
+/// The whole API: health first, `/v1` through `edge::wrap`, other paths from `ui_dir` when it
+/// is a directory, else through `edge::wrap` too.
+pub fn router_with_ui(state: AppState, ui_dir: &Path) -> Router {
     let trades_state = match (
         &state.trade_service,
         &state.trade_reader,
@@ -93,13 +108,28 @@ pub fn router(state: AppState) -> Router {
         Router::new().nest("/v1", resources),
         Arc::clone(&state.clock),
     );
-    Router::new()
+    let health = Router::new()
         .route("/v1/healthz", get(read::healthz))
         .route("/v1/readyz", get(read::readyz))
         .route("/healthz", get(read::healthz))
         .route("/readyz", get(read::readyz))
-        .with_state(state)
-        .fallback_service(edged)
+        .with_state(state);
+    match UiDir::open(ui_dir) {
+        Some(ui) => health.fallback_service(tower::service_fn(move |req: Request| {
+            by_prefix(edged.clone(), ui.clone(), req)
+        })),
+        None => health.fallback_service(edged),
+    }
+}
+
+/// `/v1` and `/v1/*` to the edge stack, every other path to the UI.
+async fn by_prefix(edged: Router, ui: UiDir, req: Request) -> Result<Response, Infallible> {
+    let path = req.uri().path();
+    if path == "/v1" || path.starts_with("/v1/") {
+        tower::ServiceExt::oneshot(edged, req).await
+    } else {
+        Ok(ui.serve(req).await)
+    }
 }
 
 /// `live` over its state when the state could be built, else `paths` answering 503.
