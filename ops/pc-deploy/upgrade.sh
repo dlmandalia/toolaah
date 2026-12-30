@@ -9,10 +9,18 @@
 # Usage: bash ops/pc-deploy/upgrade.sh --pin FILE [--project NAME]
 #   [--compose-file FILE] [--state-dir DIR] [--ready-timeout SECONDS]
 #   [--secrets-dir DIR] [--backup-dir DIR] [--sql-dir DIR]
-# Exit: 0 ok, 1 Docker/Compose or other runtime error, or a step after the
-# backup failed, 2 usage/input (missing file, folder or called script, invalid
-# pin), 3 /readyz not 200 in time, 4 refused by state (no recorded pin, stack
-# not up), 5 the pre-upgrade backup failed and nothing was changed.
+# Exit (the same table for all five lifecycle scripts; see RUNBOOK.md):
+#   0 done
+#   1 Docker/Compose or other runtime error, or an upgrade/rollback step
+#     failed after changes began
+#   2 usage or input error: unknown option, missing Compose file, pin or
+#     called script, invalid pin
+#   3 /readyz not 200 within --ready-timeout
+#   4 refused by state: no recorded pin, a --pin that differs from the
+#     recorded one, no recorded pre-upgrade backup, --confirm missing, stack
+#     not up for upgrade
+#   5 upgrade.sh only: the pre-upgrade backup failed, nothing was changed
+# upgrade.sh uses all of them.
 set -euo pipefail
 
 usage() {
