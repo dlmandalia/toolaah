@@ -1,0 +1,46 @@
+# CR-205 pc-backup self-test stack, run only by ops/pc-backup/test.sh as project
+# toolaah-pcbackup-test with --project-directory set to the test's temp dir, so
+# ./secrets/ below is that run's synthetic secrets. No host port is published:
+# the runner container reaches the DB by service name on the project network.
+name: toolaah-pcbackup-test
+
+configs:
+  pg_entrypoint:
+    content: |
+      #!/bin/bash
+      set -euo pipefail
+      mkdir -p /run/pg-secrets
+      cp /run/secrets/pg_superuser_password /run/pg-secrets/pg_superuser_password
+      chmod 644 /run/pg-secrets/pg_superuser_password
+      export POSTGRES_USER=postgres
+      export POSTGRES_PASSWORD_FILE=/run/pg-secrets/pg_superuser_password
+      export POSTGRES_HOST_AUTH_METHOD=scram-sha-256
+      exec /usr/local/bin/docker-entrypoint.sh "$$@"
+
+secrets:
+  pg_superuser_password:
+    file: ./secrets/pg_superuser_password
+
+services:
+  db:
+    image: postgres:16
+    hostname: db
+    secrets:
+      - pg_superuser_password
+    configs:
+      - source: pg_entrypoint
+        target: /usr/local/bin/pcbackup-pg-entrypoint.sh
+        mode: 0755
+    entrypoint: ["/usr/local/bin/pcbackup-pg-entrypoint.sh"]
+    command: ["postgres", "-c", "listen_addresses=*"]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -h 127.0.0.1"]
+      interval: 1s
+      timeout: 5s
+      retries: 60
+      start_period: 5s
+
+volumes:
+  pgdata: {}
