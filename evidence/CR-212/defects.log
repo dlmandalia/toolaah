@@ -1,36 +1,34 @@
-date: 2026-12-30T07:47:47Z; os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS; checkout: ba5b5d11 (factory/455-cr-212-prod-boot)
+date: 2026-12-30T10:05:14Z; os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS; checkout: bbe55b24 (factory/455-cr-212-prod-boot)
 TOOLAAH_TEST_DB_URL: unset (as in the gate's cargo test --workspace step)
 $ cargo test -p toolaah-core-bin --locked --test pg_slots
-test alloc_and_delivery_unset_without_units ... ok
 test do_service_unset_without_default_issuer ... ok
-test pg_slots_set_with_no_io ... FAILED
+test alloc_and_delivery_unset_without_units ... ok
+test pg_slots_set_with_no_io ... ok
 test no_handle_leaves_u2_00q_slots_unset ... ok
-thread 'pg_slots_set_with_no_io' (2018841) panicked at crates/toolaah-core-bin/tests/pg_slots.rs:65:5:
-VaultDelivery: no MailTransport
-test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
-exit 101
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+exit 0
 
-TOOLAAH_TEST_DB_URL: set (shared test PG16, not shown)
+TOOLAAH_TEST_DB_URL: set (throwaway postgres:16 container cr212-r2-pg on 127.0.0.1:9871, removed after the run; not toolaah-test, 55432, toolaah-rsc-pg, rakazo* or bullion*)
 $ cargo test -p toolaah-core-bin --locked --no-fail-fast --test pg_boot --test wire_read --test wire_trades --test pending_delivery_route -- pg_boot wire_read_events at_fr_74_a pending_delivery_route_real_pg_report
      Running tests/pending_delivery_route.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-core-bin/0401b134d2c3f005/out/pending_delivery_route-0401b134d2c3f005)
-test pg::pending_delivery_route_real_pg_report ... FAILED
-thread 'pg::pending_delivery_route_real_pg_report' (2019081) panicked at contracts/ports/src/service.rs:149:30:
-MockSettings::get("features.sheet"): No matching expectation found
-test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.44s
+test pg::pending_delivery_route_real_pg_report ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 1.02s
      Running tests/pg_boot.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-core-bin/7d8e29be8b99de1c/out/pg_boot-7d8e29be8b99de1c)
 test pg_boot_without_handle_leaves_slots_unset ... ok
 test pg_boot ... FAILED
-thread 'pg_boot' (2019125) panicked at contracts/ports/src/service.rs:149:30:
-MockSettings::get("features.sheet"): No matching expectation found
-test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.35s
+thread 'pg_boot' (2246399) panicked at crates/toolaah-core-bin/tests/pg_boot.rs:226:5:
+VaultDelivery is listed as unset in remaining.md
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.44s
      Running tests/wire_read.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-core-bin/d993b5f113b28a6e/out/wire_read-d993b5f113b28a6e)
-test wire_read_events ... FAILED
-thread 'wire_read_events' (2019135) panicked at contracts/ports/src/service.rs:149:30:
-MockSettings::get("features.sheet"): No matching expectation found
-test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.10s
+test wire_read_events ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 1.09s
      Running tests/wire_trades.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-core-bin/1d8d7c0e690f3669/out/wire_trades-1d8d7c0e690f3669)
-test at_fr_74_a ... FAILED
-thread 'at_fr_74_a' (2019143) panicked at contracts/ports/src/service.rs:149:30:
-MockSettings::get("features.sheet"): No matching expectation found
-test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.06s
+test at_fr_74_a ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.73s
 exit 101
+
+D3 probe (not committed): the same run of pg_boot with only line 227 changed from is_none() to is_some() in a scratch copy, reverted right after
+$ cargo test -p toolaah-core-bin --locked --test pg_boot
+test pg_boot_without_handle_leaves_slots_unset ... ok
+test pg_boot ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.70s

@@ -1,12 +1,14 @@
 # CR-212 evidence: prod boot with Sheet, Recon and VaultDelivery wired (ADR-051)
 
-**Status: blocked, see `defects.md`.** Prod boots and every CR-212 test passes, but two rulings
-break existing core-bin tests outside the owned paths (D1 `pg_slots.rs`, which fails the gate;
-D2 four PG tests whose `MockSettings` panics on the worker's Settings read).
+**Status: blocked on D3, see `defects.md`.** Round 2 fixed D1 (`pg_slots.rs`) and D2 (Settings
+doubles answer `get` with `NOT_FOUND`) as ruled in feedback-1 / ADR-052. `factory/checks.sh` is
+green and prod boots. One PG test, `pg_boot`, still asserts that VaultDelivery is unset with a
+`PgDb`, which contradicts ruling 5 (D3). The ruling does not cover changing that assertion.
 
 Runs on the WSL2 host (Ubuntu 24.04 on Windows; WSL2 counts as the Windows host), cargo 1.100.0.
-PG tests use `TOOLAAH_TEST_DB_URL` on the shared test PG16 (URL not shown). The boot proof uses its
-own throwaway PG16 compose project.
+Round 2 PG tests use `TOOLAAH_TEST_DB_URL` on a throwaway `postgres:16` container on
+`127.0.0.1:9871`, which was removed after the run. It is not `toolaah-test`, 55432, `toolaah-rsc-pg`,
+`rakazo*` or `bullion*`. The boot proof uses its own throwaway PG16 compose project.
 
 | Log | Command | What it proves |
 |---|---|---|
@@ -14,8 +16,8 @@ own throwaway PG16 compose project.
 | `crates.log` | `cargo test -p toolaah-outbox --locked`; `cargo test -p toolaah-outbox --locked --features pg-tests`; `cargo test -p toolaah-vault --locked` | Criterion 5: `queue::tests::fail_permanent_is_dead_after_one_call_and_counted` and `delivery::tests::email_not_enabled_passes_through_and_other_errors_stay_internal` pass, and so does every other test in both crates. |
 | `unchanged-tests.log` | `cargo test -p toolaah-core-bin --locked --test workers --test test_mode --test wire_invoice --test wire_ledger` | Criterion 6: those four test files pass with no edits (57 tests, with PG). |
 | `boot-proof.log` | `bash evidence/CR-212/boot-proof.sh` (the script is in this folder) | Criterion 7, below: `RESULT boot_ok: PASS`, `RESULT boot_no_sheet: PASS`, `RESULT boot_no_eod: PASS`, and the teardown leaves 0 containers. |
-| `checks.log` | `bash /mnt/c/toolaah/factory/checks.sh` (filtered to the result lines) | The gate fails: `pg_slots_set_with_no_io` panics with `VaultDelivery: no MailTransport` (defect D1). |
-| `defects.log` | `cargo test -p toolaah-core-bin --locked --test pg_slots` (no DB); the four D2 tests with a DB | D1 and D2 as they fail on this branch. |
+| `checks.log` | `bash /mnt/c/toolaah/factory/checks.sh` (filtered to the result lines) | The gate passes at the round 2 head (`toolaah checks passed`, exit 0), including `pg_slots_set_with_no_io ... ok`. |
+| `defects.log` | `cargo test -p toolaah-core-bin --locked --test pg_slots` (no DB); the four D2 tests with a DB; the D3 probe | D1 fixed (4 passed). D2 fixed: `wire_read_events`, `at_fr_74_a` and `pending_delivery_route_real_pg_report` pass, with no `MockSettings` panic. `pg_boot` fails only on the D3 assertion and passes with that one line flipped. |
 
 ## Criterion 2: units and the wired vault delivery (`tests.log`)
 
@@ -95,4 +97,4 @@ and runs `wire::recon_sheet_vault::wire` alone:
 - `boot_no_eod` exits 4 with `prod needs a real impl for every port: Recon (unset)`, which does not
   name `Sheet (unset)`.
 - The `checkout` line says `tree clean: no` only because this evidence folder was still
-  uncommitted. The code was the committed `ba5b5d11`.
+  uncommitted. The code was the committed `bbe55b24` (round 2).
