@@ -1,9 +1,64 @@
 # src/serve: bridge runtime (CR-154)
 
 `startServe` in `index.ts` is the running bridge: one `node:http` server that takes the GOWA
-webhook and starts the live loops of `src/live` (04-lld/02-w2-wiring.md §4). It is the entry the
-prod image (#798) can reuse with its own clock and fallback; today only the test entry
-`src/main.ts` starts it.
+webhook and starts the live loops of `src/live` (04-lld/02-w2-wiring.md §4). Two entries start
+it: the production entry `src/prod.ts` (`dist/prod.js`, CR-209, the prod image) and the test
+entry `src/main.ts` (`dist/main.js`, the test image only).
+
+## Production entry (`src/prod.ts`)
+
+`node dist/prod.js --config <site.toml> [--host <addr>] [--port <0-65535>]`. Config is the
+`[wa]` table of `site.toml` (`src/prod_config.ts`; contracts/schemas/site.schema.json); every
+other table is ignored and no environment variable is read (ADR-014).
+
+| Flag | Default |
+|---|---|
+| `--config <path>` | required; the `site.toml` with `[wa]` |
+| `--host <addr>` | `0.0.0.0` |
+| `--port <0-65535>` | `8080` |
+
+| `[wa]` key | Meaning |
+|---|---|
+| `core_url` | core base URL, no `user:pass@` |
+| `token_file` | the bridge bearer file, `/run/secrets/core_bridge_token` |
+| `gowa_url` | GOWA base URL, no `user:pass@` |
+| `queue_dir` | the queue directory (as `--queue-dir` below) |
+| `outbound_enabled` | sends on only when exactly the TOML boolean `true`; anything else, or no key, is shadow mode |
+
+Start order: flags, config, `checkTransport({production: true, transport: 'gowa'})`, then
+`startServe` on a `SystemClock` (never `FakeClock`; nothing from `src/fake/` is imported). Every
+failure prints one line on stderr and exits 2 before a socket is open:
+`toolaah-wa-bridge: <flag message>`, `toolaah-wa-bridge: config: <key> <rule>` (for example
+`config: wa required`, `config: wa.core_url required`, `config: wa.token unknown_key`),
+`config: unreadable <code>`, `config: invalid TOML`, `transport refused: <refusal>` or
+`start failed: <kind>[ <code|key>]`. No error names a config value or the token. On success it
+prints `toolaah-wa-bridge listening on <host>:<port> outbound=<shadow|enabled>`. SIGTERM or
+SIGINT closes the server and exits 0.
+
+Its fallback routes:
+
+| Request | Answer |
+|---|---|
+| `GET /healthz` | 200 (no body) while `queue_dir` is writable, else 503 `{"error":"queue_not_writable"}` |
+| any other method on `/healthz` | 405 `{"error":"method_not_allowed"}` with `Allow: GET` |
+| any other path | 404 `{"error":"not_found"}` |
+
+## Shadow mode (FR-41, CR-209)
+
+`ServeOptions.outboundEnabled` goes to `startLive`, which treats anything but `true` as sends
+off; the safe default is in `startLive`. `src/main.ts` passes `true` (the test image sends to the
+GOWA stub only); `src/prod.ts` passes the `[wa]` value.
+
+- `<queue-dir>/shadow_suppressed.log` (`src/live/shadow_store.ts`) is opened on every start, in
+  both modes: one decimal outbox id per line, fsynced before a mark returns.
+- Every outbox page is filtered before the outbox sender sees it, for every row kind. A row in
+  the log is dropped, never sent and never acked, in either mode. With sends off, any other row
+  is written to the log first and then dropped, not acked. With sends on it passes through.
+- With sends off the 👀 reaction and the 45 s holding reply are not sent (the holding mark is
+  still written), and the GOWA sender is never called.
+- Inbound is the same in both modes: the queue, the media download, the media `PUT` and
+  `/v1/wa/inbound`.
+- The log has no clear or replay: a row kept back in shadow mode is never sent.
 
 ## Flags (`src/main.ts`)
 
@@ -14,7 +69,7 @@ Config is by flags only (ADR-014); nothing here reads environment variables.
 | `--core-url <url>` | core base URL, e.g. `http://toolaah-core:8080` |
 | `--token-file <path>` | the bridge bearer file (`core_bridge_token`); read once by `startLive`, trimmed |
 | `--gowa-url <url>` | GOWA base URL, e.g. `http://toolaah-gowa-stub:8080` |
-| `--queue-dir <path>` | queue directory: `queue.log`, `holding.log` and `media/` (CR-177) |
+| `--queue-dir <path>` | queue directory: `queue.log`, `holding.log`, `shadow_suppressed.log` and `media/` (CR-177) |
 
 The three live flags go together. With none of them `src/main.ts` starts only the test listener;
 with some of them it prints `toolaah-wa-bridge: --core-url, --token-file and --gowa-url go
@@ -26,7 +81,7 @@ together` and exits 2.
 |---|---|
 | `POST /webhook` | `createWebhookHandler`: 200 `{"msg_id","state":"QUEUED"}` (a repeated `msg_id` gets 200 and no new hand-off); 400 `invalid_json` / `invalid_payload` / `body_read`; 413; 503 |
 | any other method on `/webhook` | 405 `{"error":"method_not_allowed"}` with `Allow: POST` |
-| any other path | the caller's `fallback` (the test entry passes the CR-123 test routes: `/healthz`, `/v1/test/clock`, 404) |
+| any other path | the caller's `fallback` (the prod entry's routes above; the test entry passes the CR-123 test routes: `/healthz`, `/v1/test/clock`, 404) |
 
 Success is 200, not 202: that is what `createWebhookHandler` answers (evidence/CR-154/defects.md).
 The body is the real GOWA webhook shape `mapGowaPayload` maps
@@ -69,14 +124,14 @@ the marker or a missing local file (already uploaded before a restart) makes no 
 ## Start order
 
 1. `openWebhookQueue({dir: queueDir})`, on the caller's clock.
-2. `startLive({coreBaseUrl, tokenFile})` with the core client, outbox sender, `TimerClock`,
+2. `startLive({coreBaseUrl, tokenFile, outboundEnabled})` with the core client, outbox sender, `TimerClock`,
    `createGowaHttpSender({baseUrl: gowaUrl})` and `stateDir = queueDir`.
 3. `createWebhookHandler` with `LiveHandle.handoff` as the hand-off.
 4. Listen on `host:port`.
 
 A failure returns `{ok: false, error}` with a kind and an fs code or config key only:
 `queue` (with the queue error kind), `missing_config`, `token_file_unreadable`,
-`token_file_empty`, `storage` or `listen`. `src/main.ts` prints
+`token_file_empty`, `storage` or `listen`. `src/main.ts` and `src/prod.ts` print
 `toolaah-wa-bridge: start failed: <kind>[ <code|key>]` and exits 2. No token or file contents
 are held, returned or printed.
 
@@ -98,12 +153,20 @@ Each `LiveEvent` is written as one JSON line on stdout, e.g.
 `{"event":"inbound_failed","msg_id":"…","kind":"…","status":401}`,
 `{"event":"outbox_poll_failed","code":"…","num":500,"retry_in_ms":1000}` or
 `{"event":"media_upload_failed","msg_id":"…","status":422}`. They carry msg ids, kinds and codes,
-never the token or file bytes.
+never the token or file bytes. Shadow mode adds:
+
+| Line | When |
+|---|---|
+| `{"event":"shadow_suppressed","what":"outbox","outbox_id":<id>,"kind":"<kind>"}` | sends off: the row's id is in the log; the row is dropped |
+| `{"event":"shadow_skipped","outbox_id":<id>,"kind":"<kind>"}` | either mode: the row was already in the log; dropped |
+| `{"event":"shadow_log_failed","outbox_id":<id>,"code":"<fs code>"}` | sends off: the log write failed; the row is dropped anyway |
+| `{"event":"shadow_suppressed","what":"eyes","msg_id":"…"}` | sends off: the 👀 was not sent |
+| `{"event":"shadow_suppressed","what":"holding","msg_id":"…"}` | sends off: the holding reply was not sent |
 
 ## Stop
 
 `close()` stops accepting requests, closes open connections, then awaits `LiveHandle.stop()`
-(polling, timers and posts end). `src/main.ts` calls it on SIGTERM or SIGINT and exits 0.
+(polling, timers and posts end). `src/main.ts` and `src/prod.ts` call it on SIGTERM or SIGINT and exits 0.
 
 ## Resolve hook (`ts_specifier_hook.ts`)
 
@@ -111,5 +174,5 @@ never the token or file bytes.
 unchanged, so their compiled files do not load (Defect 1 in evidence/CR-154/defects.md). The
 `.ts` sources here use the same style so they run under `node --test`. `registerTsSpecifierHook()`
 (`node:module` `registerHooks`) rewrites a relative `.ts` specifier to `.js` when the importer is
-a `.js` file; `src/main.ts` calls it before it imports `./serve/index.js`. Remove it once the unit
+a `.js` file; `src/main.ts` and `src/prod.ts` call it before they import `./serve/index.js`. Remove it once the unit
 imports are fixed.

@@ -14,7 +14,8 @@ the `FakeClock` in `src/clock.ts`, so the e2e harness can set and advance bridge
 - Outside `src/fake/`, only `src/main.ts` imports this folder. `npm run build` keeps
   `dist/fake/` and `dist/main.js`; `npm run build:prod` deletes both `dist/fake` and
   `dist/main.js`, so the prod output has neither the listener, the route nor an entry point that
-  starts them. `test/fake/prod_build.test.ts` checks that.
+  starts them. The prod image `deploy/images/toolaah-wa-bridge/Dockerfile` runs `build:prod` and
+  starts `dist/prod.js` (CR-209). `test/fake/prod_build.test.ts` checks both.
 
 ## Entry point
 
@@ -65,8 +66,3 @@ Clock body rules:
 - `advance_ms` is a JSON integer from 0 to `Number.MAX_SAFE_INTEGER`. It moves wall and
   monotonic time and wakes due sleepers before the 204.
 - Clock requests run one at a time, in arrival order. A 400 body never echoes the request.
-
-## Follow-up (not done here)
-
-- `deploy/images/toolaah-wa-bridge/Dockerfile` choosing `build:prod` for the prod image and
-  `build` for the test image.

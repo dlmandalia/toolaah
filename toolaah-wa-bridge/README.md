@@ -41,3 +41,16 @@ adds only a skeleton: no GOWA webhook, no queue, no business logic.
   its lease.
 - Only accepted sends are recorded and expired ones are dropped on every check, so the
   state holds at most `DM_GLOBAL_MAX` timestamps and recipients. It is in memory only.
+
+## Production entry and shadow mode (CR-209)
+
+- `dist/prod.js --config <site.toml>` is the prod image's entry point. It reads the `[wa]` table
+  (`core_url`, `token_file`, `gowa_url`, `queue_dir`, `outbound_enabled`) with `smol-toml`, the
+  package's only runtime dependency, runs on `SystemClock` and checks the transport at start-up.
+  See src/serve/README.md.
+- WhatsApp sends are off (shadow mode) unless `outbound_enabled = true`. Inbound still reaches
+  core, but no outbox row, 👀 reaction or holding reply goes to GOWA. Each kept-back outbox id is
+  fsynced to `<queue_dir>/shadow_suppressed.log` and is never sent, even after sends are turned
+  on.
+- `npm run build:prod` drops the test-only `dist/main.js` and `dist/fake`; the prod Dockerfile
+  uses it (#798).
