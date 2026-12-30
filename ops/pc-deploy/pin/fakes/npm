@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Fake npm for test.sh. The sandbox is the parent of this script's folder; every call is logged
+# to calls.log with the working directory. state/npm_fail makes every call fail.
+set -euo pipefail
+S=$(cd -- "$(dirname -- "$0")/.." && pwd)
+{ printf 'npm\t'; printf '[%s] ' "$@"; printf '\tcwd=%s\n' "$PWD"; } >> "$S/calls.log"
+if [[ -f $S/state/npm_fail ]]; then
+  echo "npm ERR! [fake] failed" >&2
+  exit 1
+fi

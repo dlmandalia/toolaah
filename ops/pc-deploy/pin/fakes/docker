@@ -1,0 +1,65 @@
+#!/usr/bin/env bash
+# Fake docker for test.sh. The sandbox is the parent of this script's folder; every call is
+# logged to calls.log with the working directory. Talks to no daemon.
+# build:          state/build_fail names an image whose build fails.
+# create:         prints ctr-<n> (counter in state/ctr_count).
+# cp core binary: copies state/core_bin to the destination; state/cp_fail makes it fail.
+# cp /app/dist -: a tar of state/distroot/dist on stdout.
+# image inspect:  --format '{{.Id}}' prints state/id_<name>; '{{json .Config.Entrypoint}}'
+#                 prints state/entrypoint; a bare reference fails when state/unresolvable exists.
+# rm:             logged only.
+set -euo pipefail
+S=$(cd -- "$(dirname -- "$0")/.." && pwd)
+{ printf 'docker\t'; printf '[%s] ' "$@"; printf '\tcwd=%s\n' "$PWD"; } >> "$S/calls.log"
+
+case ${1-} in
+  build)
+    tag=''
+    while [[ $# -gt 0 ]]; do
+      [[ $1 == -t ]] && tag=$2
+      shift
+    done
+    if [[ -f $S/state/build_fail && ${tag%:*} == "$(< "$S/state/build_fail")" ]]; then
+      echo "ERROR: [fake] build of $tag failed" >&2
+      exit 1
+    fi
+    ;;
+  create)
+    n=0
+    [[ -f $S/state/ctr_count ]] && n=$(< "$S/state/ctr_count")
+    n=$((n + 1))
+    echo "$n" > "$S/state/ctr_count"
+    echo "ctr-$n"
+    ;;
+  cp)
+    src=$2 dst=$3
+    if [[ $src == *:/usr/local/bin/toolaah-core-bin ]]; then
+      [[ -f $S/state/cp_fail ]] && { echo "Error: [fake] cp failed" >&2; exit 1; }
+      cp "$S/state/core_bin" "$dst"
+    elif [[ $src == *:/app/dist && $dst == - ]]; then
+      tar -C "$S/state/distroot" -c dist
+    else
+      echo "fake docker: unexpected cp $src $dst" >&2
+      exit 99
+    fi
+    ;;
+  image)
+    [[ ${2-} == inspect ]] || { echo "fake docker: unexpected image ${2-}" >&2; exit 99; }
+    if [[ ${3-} == --format ]]; then
+      name=${5%:pc-only}
+      case $4 in
+        '{{.Id}}') cat "$S/state/id_$name" ;;
+        '{{json .Config.Entrypoint}}') cat "$S/state/entrypoint" ;;
+        *) echo "fake docker: unexpected format $4" >&2; exit 99 ;;
+      esac
+    else
+      [[ -f $S/state/unresolvable ]] && { echo "Error: No such image: $3" >&2; exit 1; }
+      echo '[]'
+    fi
+    ;;
+  rm) ;;
+  *)
+    echo "fake docker: unexpected command ${1-}" >&2
+    exit 99
+    ;;
+esac
