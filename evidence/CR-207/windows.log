@@ -1,0 +1,170 @@
+﻿command: cargo +stable-x86_64-pc-windows-gnu --version && cargo +stable-x86_64-pc-windows-gnu test -p toolaah-api --locked
+exit_code: 101
+timestamp: 2026-12-30T10:54:29.7816227+05:30
+os: Microsoft Windows NT 10.0.26300.0
+---
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling futures-core v0.3.34
+   Compiling cfg-if v1.0.5
+   Compiling smallvec v1.16.6
+   Compiling windows-link v0.2.1
+   Compiling bytes v1.12.2
+   Compiling pin-project-lite v0.2.18
+   Compiling itoa v1.0.19
+   Compiling parking_lot_core v0.9.12
+   Compiling scopeguard v1.2.0
+   Compiling once_cell v1.21.4
+   Compiling serde_core v1.0.229
+   Compiling mockall_derive v0.15.0
+   Compiling log v0.4.35
+   Compiling windows-sys v0.61.2
+   Compiling lock_api v0.4.14
+   Compiling tracing-core v0.1.36
+   Compiling predicates-core v1.0.10
+   Compiling anstyle v1.0.14
+   Compiling mockall v0.15.0
+   Compiling slab v0.4.12
+   Compiling termtree v0.5.1
+   Compiling futures-sink v0.3.34
+   Compiling fragile v2.1.0
+   Compiling http v1.5.0
+   Compiling predicates-tree v1.0.13
+   Compiling equivalent v1.0.3
+   Compiling typenum v1.20.1
+   Compiling httparse v1.10.1
+   Compiling predicates v3.1.4
+   Compiling downcast v0.11.0
+   Compiling hashbrown v0.17.2
+   Compiling tracing v0.1.44
+   Compiling zmij v1.0.23
+   Compiling toolaah-types v0.1.0 (C:\Users\dipen\AppData\Local\Temp\cr207-win\src\contracts\types)
+   Compiling try-lock v0.2.5
+   Compiling serde v1.0.229
+   Compiling atomic-waker v1.1.2
+   Compiling tower-service v0.3.3
+   Compiling http-body v1.1.0
+   Compiling toolaah-clock v0.1.0 (C:\Users\dipen\AppData\Local\Temp\cr207-win\src\contracts\clock)
+   Compiling fnv v1.0.7
+   Compiling want v0.3.2
+   Compiling hybrid-array v0.4.15
+   Compiling futures-channel v0.3.34
+   Compiling serde_json v1.0.154
+   Compiling parking_lot v0.12.5
+   Compiling percent-encoding v2.3.2
+error: error calling dlltool 'dlltool.exe': program not found
+
+error: could not compile `parking_lot_core` (lib) due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `windows-sys` (lib) due to 1 previous error
+
+
+command: npm ci
+exit_code: 0
+timestamp: 2026-12-30T10:54:43.9203170+05:30
+os: Microsoft Windows NT 10.0.26300.0
+---
+
+added 132 packages, and audited 133 packages in 14s
+
+21 packages are looking for funding
+  run `npm fund` for details
+
+found 0 vulnerabilities
+
+
+command: npm test
+exit_code: 0
+timestamp: 2026-12-30T10:54:58.9128279+05:30
+os: Microsoft Windows NT 10.0.26300.0
+---
+
+> toolaah-ui@0.1.0 test
+> vitest run
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90mC:/Users/dipen/AppData/Local/Temp/cr207-win/src/toolaah-ui[39m
+
+ [32mΓ£ô[39m src/api/sse.test.ts [2m([22m[2m19 tests[22m[2m)[22m[32m 47[2mms[22m[39m
+ [32mΓ£ô[39m src/api/client.test.ts [2m([22m[2m13 tests[22m[2m)[22m[32m 42[2mms[22m[39m
+ [32mΓ£ô[39m tests/reallot_impact/reallot_impact.test.tsx [2m([22m[2m14 tests[22m[2m)[22m[33m 363[2mms[22m[39m
+ [32mΓ£ô[39m tests/query_escalate/query_escalate.test.tsx [2m([22m[2m13 tests[22m[2m)[22m[33m 416[2mms[22m[39m
+ [32mΓ£ô[39m tests/booking_spot/booking_spot.test.tsx [2m([22m[2m28 tests[22m[2m)[22m[33m 330[2mms[22m[39m
+ [32mΓ£ô[39m tests/dashboard/dashboard_implements_port_against_mock.test.tsx [2m([22m[2m9 tests[22m[2m)[22m[33m 411[2mms[22m[39m
+ [32mΓ£ô[39m tests/contacts/contacts.test.tsx [2m([22m[2m9 tests[22m[2m)[22m[33m 782[2mms[22m[39m
+ [32mΓ£ô[39m tests/allotment/allotment.test.tsx [2m([22m[2m30 tests[22m[2m)[22m[33m 1309[2mms[22m[39m
+ [32mΓ£ô[39m tests/bookings_list/bookings_list.test.tsx [2m([22m[2m17 tests[22m[2m)[22m[33m 885[2mms[22m[39m
+ [32mΓ£ô[39m tests/pending_delivery/pending_delivery.test.tsx [2m([22m[2m22 tests[22m[2m)[22m[33m 883[2mms[22m[39m
+ [32mΓ£ô[39m tests/held_posts/held_posts.test.tsx [2m([22m[2m17 tests[22m[2m)[22m[33m 1141[2mms[22m[39m
+ [32mΓ£ô[39m tests/today_eod/today_eod.test.tsx [2m([22m[2m40 tests[22m[2m)[22m[33m 1367[2mms[22m[39m
+ [32mΓ£ô[39m tests/receipts/receipts.test.tsx [2m([22m[2m9 tests[22m[2m)[22m[33m 1650[2mms[22m[39m
+   [32mΓ£ô[39m receipts screen [2m(9)[22m
+     [33m[2mΓ£ô[22m[39m receipts_errors_typed_zero_writes: every failure is typed, shown with Retry, and writes nothing[33m 445[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m receipts entry: brand sent as typed; bad trade, brand or declared weight blocks Save[33m 623[2mms[22m[39m
+ [32mΓ£ô[39m tests/booking_editor/booking_editor.test.tsx [2m([22m[2m31 tests[22m[2m)[22m[33m 2271[2mms[22m[39m
+ [32mΓ£ô[39m tests/do/do.test.tsx [2m([22m[2m59 tests[22m[2m)[22m[33m 2153[2mms[22m[39m
+ [32mΓ£ô[39m tests/notes/notes_list_view_states.test.tsx [2m([22m[2m8 tests[22m[2m)[22m[33m 346[2mms[22m[39m
+ [32mΓ£ô[39m tests/settings/errors.test.tsx [2m([22m[2m9 tests[22m[2m)[22m[33m 664[2mms[22m[39m
+ [32mΓ£ô[39m tests/dashboard/dashboard_live_loader.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 24[2mms[22m[39m
+ [32mΓ£ô[39m tests/lib/lib_errors_typed_zero_writes.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 12[2mms[22m[39m
+ [32mΓ£ô[39m tests/dashboard/at_fr_33_a.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[32m 216[2mms[22m[39m
+ [32mΓ£ô[39m tests/invoice_supersede/invoice_supersede.test.tsx [2m([22m[2m7 tests[22m[2m)[22m[32m 182[2mms[22m[39m
+ [32mΓ£ô[39m tests/post_banner/post_banner.test.tsx [2m([22m[2m8 tests[22m[2m)[22m[32m 169[2mms[22m[39m
+ [32mΓ£ô[39m tests/shell/shell_frame.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[32m 99[2mms[22m[39m
+ [32mΓ£ô[39m tests/dashboard/dashboard_errors_typed_zero_writes.test.tsx [2m([22m[2m21 tests[22m[2m)[22m[33m 748[2mms[22m[39m
+ [32mΓ£ô[39m tests/settings/ai-order.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[32m 265[2mms[22m[39m
+ [32mΓ£ô[39m src/App.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[32m 253[2mms[22m[39m
+ [32mΓ£ô[39m tests/shell/shell_implements_port_against_mock.test.tsx [2m([22m[2m6 tests[22m[2m)[22m[33m 484[2mms[22m[39m
+ [32mΓ£ô[39m tests/shell/shell_errors_typed_zero_writes.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[32m 211[2mms[22m[39m
+ [32mΓ£ô[39m tests/settings/templates.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[32m 176[2mms[22m[39m
+ [32mΓ£ô[39m tests/settings/vaults.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[32m 176[2mms[22m[39m
+ [32mΓ£ô[39m tests/lib/AT-FR-77-a.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 19[2mms[22m[39m
+ [32mΓ£ô[39m tests/lib/lib_implements_port_against_mock.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 18[2mms[22m[39m
+ [32mΓ£ô[39m tests/lib/AT-FR-34-a.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+ [32mΓ£ô[39m tests/bookings_list/format.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 154[2mms[22m[39m
+ [32mΓ£ô[39m tests/lib/AT-FR-45-a.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+ [32mΓ£ô[39m tests/notes/AT-FR-127-a.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[32m 126[2mms[22m[39m
+ [32mΓ£ô[39m tests/settings/port.test.tsx [2m([22m[2m1 test[22m[2m)[22m[32m 213[2mms[22m[39m
+ [32mΓ£ô[39m tests/shell/dialog_host.test.tsx [2m([22m[2m1 test[22m[2m)[22m[32m 74[2mms[22m[39m
+ [32mΓ£ô[39m tests/settings/unit-changes.test.tsx [2m([22m[2m1 test[22m[2m)[22m[32m 107[2mms[22m[39m
+ [32mΓ£ô[39m tests/lib/lib_ui_fidelity_vs_design_prototype.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+ [32mΓ£ô[39m tests/shell/toast_host.test.tsx [2m([22m[2m1 test[22m[2m)[22m[32m 66[2mms[22m[39m
+ [32mΓ£ô[39m tests/shell/AT-FR-4-a.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[32m 66[2mms[22m[39m
+ [32mΓ£ô[39m src/api/gen.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32mΓ£ô[39m tests/notes/AT-FR-129-a.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[32m 103[2mms[22m[39m
+ [32mΓ£ô[39m tests/shell/AT-FR-1-a.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[32m 132[2mms[22m[39m
+ [32mΓ£ô[39m tests/notes/AT-FR-127-b.test.tsx [2m([22m[2m1 test[22m[2m)[22m[32m 36[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m46 passed[39m[22m[90m (46)[39m
+[2m      Tests [22m [1m[32m455 passed[39m[22m[90m (455)[39m
+[2m   Start at [22m 10:54:44
+[2m   Duration [22m 13.88s[2m (environment 64%, import 20%, tests 11%, transform 4%, worker 1%)[22m
+
+[2mEnvironment [22m [33mhappy-dom was created 46 times[39m[2m ┬╖ 112.79s total, 64% of tracked time[22m
+[2m            [22m [2mcreate it once per worker with [22m[33mpool: 'vmThreads'[39m[2m (keeps per-file isolation) or [22m[33misolate: false[39m[2m (shares it across files)[22m
+[2m            [22m [2mlearn more: https://vitest.dev/guide/improving-performance#test-environments[22m
+
+
+
+command: npm run build
+exit_code: 0
+timestamp: 2026-12-30T10:55:00.7396376+05:30
+os: Microsoft Windows NT 10.0.26300.0
+---
+
+> toolaah-ui@0.1.0 build
+> vite build
+
+[36mvite v7.3.8 [32mbuilding client environment for production...[36m[39m
+transforming...
+[32mΓ£ô[39m 49 modules transformed.
+rendering chunks...
+computing gzip size...
+[2mdist/[22m[32mindex.html                 [39m[1m[2m  0.40 kB[22m[1m[22m[2m Γöé gzip:  0.26 kB[22m
+[2mdist/[22m[35massets/index-DqRkgh0t.css  [39m[1m[2m  4.68 kB[22m[1m[22m[2m Γöé gzip:  1.60 kB[22m
+[2mdist/[22m[36massets/index-BtBJhXoM.js   [39m[1m[2m235.81 kB[22m[1m[22m[2m Γöé gzip: 74.26 kB[22m
+[32mΓ£ô built in 837ms[39m
+
+
