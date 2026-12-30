@@ -45,3 +45,47 @@ Runs on the WSL2 host (Ubuntu 24.04 on Windows; WSL2 counts as the Windows host)
 
 `POST /v1/parties` is not the write used for (a)/(b): `PgPartyService` writes on the writes pool
 without `Db::tx()` (CR-117), so it never runs the quorum pre-check in either mode.
+
+# CR-205 evidence: PC-only local backup and restore (`ops/pc-backup/`)
+
+The host has no `psql` / `pg_dump`, so `backup.sh`, `restore.sh` and `ops/pc-deploy/migrate.sh` run
+inside a throwaway `postgres:16` runner container on the test project's network, as the calling
+user, with the repo mounted read-only. The stack is Compose project `toolaah-pcbackup-test` with no
+host port. All secrets and rows are synthetic and generated per run in a temp dir; none is shown.
+
+| Log | Command | What it proves |
+|---|---|---|
+| `pc-backup-linux.log` | `bash ops/pc-backup/test.sh` (WSL2 Ubuntu 24.04 shell) | Exit 0, a `PASS` line for every case below, no `FAIL`, ends `test: all cases passed`. |
+| `pc-backup-windows.log` | `wsl.exe --cd <worktree> bash ops/pc-backup/test.sh` (launched from the Windows side; WSL2 counts as the Windows host, per the CR-205/CR-206 precedent) | The same. |
+
+`docker ps -a`, `docker network ls` and `docker volume ls` names were the same before and after
+each run (the `toolaah-test`, `toolaah-rsc-pg`, `rakazo*` and `bullion*` entries included).
+
+## Cases in `pc-backup-*.log`
+
+The source DB is built by `ops/pc-deploy/migrate.sh` (real `contracts/sql` schema and roles), then
+seeded with a 5-event `event` chain (`prev_hash` / `hash` linked), `ledger_head` on seq 5 and its
+hash, and `legal_entity` / `party` rows.
+
+- `backup_manifest_verifies` (U4.02): the backup dir is `toolaah-<UTC stamp>` with `toolaah.dump`
+  and `CHECKSUMS.sha256`; the manifest lists every other file and `sha256sum -c` passes; the source
+  is unchanged. Copies with one byte changed in `toolaah.dump`, an extra `notes.txt`, the dump
+  deleted, or no manifest each give restore exit 3 with a one-line cause naming the file, and the
+  target database does not exist afterwards.
+- `backup_never_overwrites`: with a fixed clock, a pre-existing `toolaah-<stamp>` gives exit 3 and
+  its contents are unchanged, with no `.partial` left; the same clock on a free out dir gives that
+  name. A wrong port and a missing database each give exit 1 with one `backup:` line and leave the
+  out dir empty (no `toolaah-*`, no `.partial`).
+- `restore_roundtrip_isolated` (U4.02): restore into a fresh `toolaah_restore` (owner `postgres`);
+  for every table in `public` the row count and the `md5` of the rows' text in text order match the
+  source, and `ledger_head.last_seq` / `last_hash` match and equal the last event.
+- `restore_refuses_non_empty`: a second restore into `toolaah_restore` without `--clean` gives exit
+  4 with the `pass --clean` message and leaves the tables unchanged; with `--clean` it gives exit 0
+  and the tables match the source again.
+- `no_secret_in_output`: no secret value (including the parts of the superuser password around its
+  `:` and `\`) appears in any captured stdout/stderr, the DB container log, the backup dirs or
+  `evidence/CR-205/`.
+- `pgpass_removed`: the runner's `/tmp` is empty after a successful backup and restore, two failed
+  backups, a refused restore and a manifest failure; no output names `pgpass`.
+- `teardown_clean`: after `docker compose down -v`, no container, network or volume with the
+  `toolaah-pcbackup-test` label or name is left.
