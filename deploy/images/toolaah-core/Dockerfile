@@ -19,6 +19,8 @@ RUN cargo build --release --locked -p toolaah-core-bin --target x86_64-unknown-l
 FROM gcr.io/distroless/static-debian13:nonroot@sha256:8ce6dd87e9823c5b48dcfb2c8604714ccb351ce59607327bcc4957448da279b5
 
 COPY --from=build /src/target/x86_64-unknown-linux-musl/release/toolaah-core-bin /usr/local/bin/toolaah-core-bin
+# CR-207: the toolaah-ui production build must exist in toolaah-ui/dist first; see toolaah-ui/README.md.
+COPY toolaah-ui/dist /usr/local/share/toolaah-ui
 
 USER 65532:65532
 ENTRYPOINT ["/usr/local/bin/toolaah-core-bin"]
