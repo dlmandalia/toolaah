@@ -59,12 +59,16 @@ afterEach(() => {
 });
 
 describe("App (CR-207)", () => {
-  it("renders the Shell's eleven destinations, not the skeleton", async () => {
+  it("renders the Shell's eleven destinations in place of the W0 text-only main", async () => {
     stubFetch(() => json(200, { items: [], next_cursor: null }));
     const { container } = render(<App />);
     const nav = screen.getByRole("navigation", { name: "Main navigation" });
     expect([...nav.querySelectorAll("button")].map((b) => b.textContent)).toEqual(NAV_LABELS);
-    expect(container.textContent).not.toContain("toolaah-ui skeleton");
+    // The W0 stub was a lone <main> holding only text; the Shell's <main> holds its header and content.
+    const mains = container.querySelectorAll("main");
+    expect(mains).toHaveLength(1);
+    expect(mains[0].querySelector("header #title")?.textContent).toBe("Overview");
+    expect(mains[0].querySelector("#content")).not.toBeNull();
     await screen.findByText("No dashboard rows yet");
   });
 
