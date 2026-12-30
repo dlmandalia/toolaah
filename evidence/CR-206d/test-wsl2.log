@@ -1,0 +1,18 @@
+PASS bad_option
+PASS zero_pin_refused
+PASS missing_dependency_refused
+PASS start_ready
+PASS start_twice_noop
+PASS pin_conflict_refused
+PASS not_ready_times_out
+PASS stop_keeps_data
+PASS backup_failure_aborts
+PASS upgrade_ok
+PASS rollback_needs_confirm
+PASS rollback_ok
+PASS rollback_without_record_refused
+PASS reupgrade_after_rollback
+PASS no_volume_removal
+PASS no_secret_in_output
+PASS teardown_clean
+test: all cases passed
