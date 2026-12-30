@@ -11,6 +11,10 @@
 //! - **Concurrency.** One loop, one batch at a time.
 //! - **Contract.** Success is `Queue::complete`; failure is `Queue::fail` (backoff 1 s doubling to
 //!   5 min plus jitter, `DEAD` after 10). The SQL and backoff rules are M21's; none is copied here.
+//!   One exception (CR-212, ADR-051): a `sheet_mirror` row whose delivery is the Sheet not-enabled
+//!   error (`features_disabled::is_not_enabled(.., "features.sheet")`) is logged with its id and
+//!   made `DEAD` at once by `Queue::fail_permanent`, never `complete`d, and the batch goes on.
+//!   Every other error, a real `BUSY` included, is `Queue::fail`.
 //!   `holding` and `reallot` rows belong to their own workers and `wa_*` rows to the bridge long-poll
 //!   (U2.08): the queue handed to [`spawn_with`] must claim only [`KINDS`]. A row of another kind is
 //!   left to its claim lease.
@@ -27,12 +31,22 @@
 //! CR-070 kind-scoped `PgOutboxStore::for_kinds(PgDb::outbox(), KINDS)`, so it never claims another
 //! worker's rows; it idles until shutdown when the state has no `PgDb` (`MockDb` test connectors).
 //! A refused kind set is a worker error ([`refused`]), never an unscoped store.
+//!
+//! **Startup retire** (CR-212, ADR-051 ruling 6). This worker never claims `invoice_sheet_mirror`
+//! rows. When [`spawn`] starts with a `PgDb` and the startup Settings slot says `features.sheet`
+//! is `"disabled"` (`features_disabled::disabled`, read once), each pass of the loop, before its
+//! claim, first runs [`RETIRE_SQL`] in one transaction on the outbox pool under
+//! `lock_timeout = '1s'`: every `NEW` or `CLAIMED` `invoice_sheet_mirror` row becomes `RETIRED`
+//! with `claim_until` cleared. The first pass runs it before the first claim. A failure is logged
+//! and the loop goes on delivering; the next pass (a claimed batch, or an idle recheck with
+//! nothing claimed) retries it, once per pass, until it succeeds. Shutdown cancels a pending one.
+//! Other workers' `next_batch` loops run no such step.
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 // The port `Error` is >= 256 bytes by design (04-lld/00-error-codes §1).
 #![allow(clippy::result_large_err)]
 
 use std::future::Future;
-use std::pin::pin;
+use std::pin::{Pin, pin};
 use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, PoisonError, Weak};
 use std::time::Duration;
@@ -43,6 +57,7 @@ use toolaah_clock::Clock;
 use toolaah_outbox::queue::{BATCH, ClaimedRow, Jitter, Queue};
 use toolaah_ports::{Db, Error, ErrorCode, OutboxKind};
 
+use crate::features_disabled::{SHEET, is_not_enabled};
 use crate::state::{AppState, BoxFut, Ports, Readiness, Shutdown};
 
 /// Kinds this worker delivers (04-lld/02-w2-core-bin §2 `outbox`).
@@ -69,8 +84,28 @@ pub(crate) async fn next_batch(
     clock: &dyn Clock,
     batch: &mut Vec<ClaimedRow>,
 ) -> Result<(), Error> {
+    next_batch_with(queue, clock, batch, None).await
+}
+
+/// Work a loop runs once per pass, before the pass's claim (CR-212 startup retire).
+trait BeforeClaim: Send + Sync {
+    /// Runs the step; it reports its own errors and never fails the pass.
+    fn run(&self) -> Pin<Box<dyn Future<Output = ()> + Send + '_>>;
+}
+
+/// [`next_batch`] that runs `before` (if any) at the start of every pass: each claim, including
+/// the one after an idle recheck.
+async fn next_batch_with(
+    queue: &Queue,
+    clock: &dyn Clock,
+    batch: &mut Vec<ClaimedRow>,
+    before: Option<&dyn BeforeClaim>,
+) -> Result<(), Error> {
     let wake = queue.notifier();
     loop {
+        if let Some(step) = before {
+            step.run().await;
+        }
         let mut woken = pin!(wake.notified());
         woken.as_mut().enable();
         let next = queue.claim_batch(batch).await?;
@@ -398,7 +433,18 @@ pub fn spawn(s: &AppState, sd: Shutdown) -> JoinHandle<()> {
             Arc::new(SeqJitter::new(0)),
         );
         let deliver = Arc::new(PortDelivery::with_db(s.ports.clone(), s.db.clone()));
-        return spawn_with(s, sd, Arc::new(queue), deliver);
+        let sheet_off = s
+            .ports
+            .settings
+            .as_deref()
+            .is_some_and(|st| crate::features_disabled::disabled(st, SHEET));
+        let retire = sheet_off.then(|| {
+            Arc::new(Retire {
+                pool: pg.outbox().clone(),
+                done: AtomicBool::new(false),
+            }) as Arc<dyn BeforeClaim>
+        });
+        return spawn_loop(s, sd, Arc::new(queue), deliver, retire);
     }
     #[cfg(not(feature = "postgres"))]
     let _ = s;
@@ -409,6 +455,58 @@ pub fn spawn(s: &AppState, sd: Shutdown) -> JoinHandle<()> {
     )
 }
 
+/// The startup retire of `invoice_sheet_mirror` rows (module doc): one transaction on the outbox
+/// pool, after `SET LOCAL lock_timeout = '1s'`.
+pub const RETIRE_SQL: &str = "UPDATE outbox SET state = 'RETIRED', claim_until = NULL \
+     WHERE kind = 'invoice_sheet_mirror' AND state IN ('NEW', 'CLAIMED')";
+
+/// `lock_timeout` of the retire transaction.
+#[cfg(feature = "postgres")]
+const RETIRE_LOCK_TIMEOUT: &str = "SET LOCAL lock_timeout = '1s'";
+
+/// The retire step on the outbox pool; `done` once it has committed, then a no-op.
+#[cfg(feature = "postgres")]
+struct Retire {
+    pool: sqlx::PgPool,
+    done: AtomicBool,
+}
+
+#[cfg(feature = "postgres")]
+impl Retire {
+    async fn retire(&self) -> Result<u64, sqlx::Error> {
+        let mut tx = self.pool.begin().await?;
+        sqlx::query(RETIRE_LOCK_TIMEOUT).execute(&mut *tx).await?;
+        let n = sqlx::query(RETIRE_SQL)
+            .execute(&mut *tx)
+            .await?
+            .rows_affected();
+        tx.commit().await?;
+        Ok(n)
+    }
+}
+
+#[cfg(feature = "postgres")]
+impl BeforeClaim for Retire {
+    fn run(&self) -> Pin<Box<dyn Future<Output = ()> + Send + '_>> {
+        Box::pin(async move {
+            if self.done.load(Ordering::Relaxed) {
+                return;
+            }
+            match self.retire().await {
+                Ok(n) => {
+                    self.done.store(true, Ordering::Relaxed);
+                    eprintln!(
+                        "toolaah-core-bin: outbox: Sheet disabled; retired {n} open invoice_sheet_mirror rows"
+                    );
+                }
+                Err(e) => eprintln!(
+                    "toolaah-core-bin: outbox: retiring open invoice_sheet_mirror rows failed: {e}; retrying next pass"
+                ),
+            }
+        })
+    }
+}
+
 /// The outbox loop on `queue`, delivering through `deliver`, under [`supervise`].
 pub fn spawn_with(
     s: &AppState,
@@ -416,16 +514,32 @@ pub fn spawn_with(
     queue: Arc<Queue>,
     deliver: Arc<dyn Deliver>,
 ) -> JoinHandle<()> {
+    spawn_loop(s, sd, queue, deliver, None)
+}
+
+/// [`spawn_with`] running `before` at the start of each pass.
+fn spawn_loop(
+    s: &AppState,
+    sd: Shutdown,
+    queue: Arc<Queue>,
+    deliver: Arc<dyn Deliver>,
+    before: Option<Arc<dyn BeforeClaim>>,
+) -> JoinHandle<()> {
     let clock = s.clock.clone();
     let stop = sd.clone();
     supervise(s, sd, "outbox", move |health| {
-        let (queue, deliver, sd, clock) =
-            (queue.clone(), deliver.clone(), stop.clone(), clock.clone());
+        let (queue, deliver, sd, clock, before) = (
+            queue.clone(),
+            deliver.clone(),
+            stop.clone(),
+            clock.clone(),
+            before.clone(),
+        );
         async move {
             let mut batch = Vec::with_capacity(BATCH);
             while !sd.is_set() {
                 let got = tokio::select! {
-                    r = next_batch(&queue, &*clock, &mut batch) => r,
+                    r = next_batch_with(&queue, &*clock, &mut batch, before.as_deref()) => r,
                     () = sd.wait() => return,
                 };
                 match got {
@@ -456,8 +570,9 @@ pub async fn pass(
     Ok(deliver_batch(queue, deliver, batch, sd).await)
 }
 
-/// Delivers claimed rows one by one: `complete` on success, `fail` on error. Stops early on shutdown;
-/// rows not reached go back to the queue when their lease ends.
+/// Delivers claimed rows one by one: `complete` on success, `fail` on error, except
+/// `fail_permanent` for a `sheet_mirror` row on the Sheet not-enabled error (module doc). Stops
+/// early on shutdown; rows not reached go back to the queue when their lease ends.
 pub async fn deliver_batch(
     queue: &Queue,
     deliver: &dyn Deliver,
@@ -479,6 +594,13 @@ pub async fn deliver_batch(
         }
         let done = match deliver.deliver(row.kind, &row.payload).await {
             Ok(()) => queue.complete(row.id).await,
+            Err(e) if row.kind == "sheet_mirror" && is_not_enabled(&e, SHEET) => {
+                eprintln!(
+                    "toolaah-core-bin: outbox: row {} (sheet_mirror) not enabled: {e}; DEAD, not retried",
+                    row.id.get()
+                );
+                queue.fail_permanent(row.id).await
+            }
             Err(e) => {
                 eprintln!(
                     "toolaah-core-bin: outbox: row {} ({}) failed: {e}",
