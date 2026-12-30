@@ -1,0 +1,41 @@
+# toolaah site.toml: PC-only single node, no standby (CR-205; 03-hld-deploy.md §2, ADR-014).
+#
+# Copied from deploy/site/pc/site.toml. Changes: db.sync_mode = "single_node", the explicit PC-only
+# opt-in (the quorum probe is skipped and the ack gate needs 0 standbys; synchronous_commit, fsync
+# and full_page_writes stay at the PG16 defaults, on), and no db.sync_standbys (the loader defaults
+# it and single_node does not use it). A "vps" site never falls back to this mode.
+#
+# Mounted read-only at /etc/toolaah/site.toml in every service and passed with --config. No env
+# vars are read. Secrets are never written here: each *_file key names a file Compose mounts at
+# /run/secrets/<name> from the host secrets/ dir (git-ignored; deploy/site/common/README.md).
+# Check with: python3 -I -B deploy/site/common/check_site.py deploy/site/pc-single/site.toml
+
+role = "primary"
+site = "pc"
+
+[http]
+port = 8080
+
+[db]
+url = "postgresql://toolaah_app@toolaah-postgres:5432/toolaah"
+password_file = "/run/secrets/pg_app_password"
+mon_password_file = "/run/secrets/pg_mon_password"
+sync_mode = "single_node"
+lock_timeout_ms = 1000
+
+[db.pool]
+writes = 8
+reads = 6
+outbox = 2
+
+[ai_adapter]
+url = "http://toolaah-ai-adapter:8080"
+
+[tailnet]
+host = "toolaah-pc"
+
+[limits]
+concurrency = 64
+body_bytes = 524288
+file_bytes = 10485760
+chunk_bytes = 65536
