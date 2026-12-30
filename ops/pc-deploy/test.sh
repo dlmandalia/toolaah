@@ -257,13 +257,13 @@ t_seed_ok_and_rerun_noop() {
 t_seed_conflict_refused() {
   local total
   total=$(q toolaah "SELECT count(*) FROM setting")
-  python3 -I -c 'import json,sys;d=json.load(open(sys.argv[1]));d["fr60_delivery_jid"]="000000000000-0000000001@g.us";json.dump(d,open(sys.argv[2],"w"))' \
+  python3 -I -c 'import json,sys;d=json.load(open(sys.argv[1]));d["do.number.default_format"]="DO-{inv_no}";json.dump(d,open(sys.argv[2],"w"))' \
     "$W/seed-ok.json" "$W/seed-conflict.json"
   seed seed_conflict seed-conflict.json
   [[ $RC -eq 6 ]] || fail "exit $RC, want 6: $(cat "$ERR")"
-  grep -q 'fr60_delivery_jid' "$ERR" || fail "key not named"
+  grep -q 'do.number.default_format' "$ERR" || fail "key not named"
   grep -q 'change it through the core API' "$ERR" || fail "no core API hint"
-  ! grep -q '0000000001@g.us' "$OUT" "$ERR" || fail "value printed"
+  ! grep -qF 'DO-{inv_no}' "$OUT" "$ERR" || fail "value printed"
   [[ $(q toolaah "SELECT count(*) FROM setting") == "$total" ]] || fail "rows written"
 }
 

@@ -30,8 +30,8 @@ secrets and seed values are synthetic and generated per run in a temp dir; none 
   each give exit 6 naming the key; no row written.
 - `seed_ok_and_rerun_noop`: six `ver` 1 rows with `set_by = 'pc-deploy-seed'` and the seed values;
   a re-run writes none; `outbound_gate` is still one `ver` 1 row, `CLOSED`.
-- `seed_conflict_refused`: a different `fr60_delivery_jid` gives exit 6 naming the key with "change
-  it through the core API", without printing the value; no row written.
+- `seed_conflict_refused`: a different `do.number.default_format` gives exit 6 naming the key with
+  "change it through the core API", without printing the value; no row written.
 - `no_secret_in_output`: no secret value (including the parts of the superuser password around its
   `:` and `\`) appears in any captured stdout/stderr, in the DB container log or in
   `evidence/CR-206/`.
