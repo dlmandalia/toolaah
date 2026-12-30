@@ -1,0 +1,104 @@
+{
+  "bookings_by_commodity": [
+    {
+      "commodity": "gold",
+      "db_kg": "0.01012340000",
+      "db_rows": 1,
+      "source_kg": "0.01012340000",
+      "source_rows": 1
+    },
+    {
+      "commodity": "silver",
+      "db_kg": "31.75000000000",
+      "db_rows": 2,
+      "source_kg": "31.75000000000",
+      "source_rows": 2
+    }
+  ],
+  "bookings_by_party_commodity": [
+    {
+      "commodity": "gold",
+      "db_kg": "0.01012340000",
+      "db_rows": 1,
+      "party_code": "EXA",
+      "source_kg": "0.01012340000",
+      "source_rows": 1
+    },
+    {
+      "commodity": "silver",
+      "db_kg": "30.50000000000",
+      "db_rows": 1,
+      "party_code": "EXB",
+      "source_kg": "30.50000000000",
+      "source_rows": 1
+    },
+    {
+      "commodity": "silver",
+      "db_kg": "1.25000000000",
+      "db_rows": 1,
+      "party_code": "EXC",
+      "source_kg": "1.25000000000",
+      "source_rows": 1
+    }
+  ],
+  "committed": true,
+  "entities": {
+    "bookings": {
+      "created": 3,
+      "db": 3,
+      "skipped": 0,
+      "source": 3
+    },
+    "contacts": {
+      "created": 3,
+      "db": 3,
+      "skipped": 0,
+      "source": 3
+    },
+    "old_excess_notes": {
+      "created": 2,
+      "db": 2,
+      "skipped": 0,
+      "source": 2
+    },
+    "parties": {
+      "created": 3,
+      "db": 3,
+      "skipped": 0,
+      "source": 3
+    },
+    "vaults": {
+      "created": 2,
+      "db": 2,
+      "skipped": 0,
+      "source": 2
+    }
+  },
+  "inputs": [
+    {
+      "entity": "parties",
+      "file": "parties.csv",
+      "sha256": "2e41cf58709f7c0c538691e5469f55b2582acee6c256bc7120a3c3722934ac5a"
+    },
+    {
+      "entity": "contacts",
+      "file": "contacts.csv",
+      "sha256": "4aeb42ee9628ca32de18b4e91d4a9a3e342403d61cbd6a2bf8cec3c521451ffc"
+    },
+    {
+      "entity": "vaults",
+      "file": "vaults.csv",
+      "sha256": "faf0156ca4bc3b03a40cd6fbd5bbc80d2ae5f191a8958a98bc7907f60db419e5"
+    },
+    {
+      "entity": "bookings",
+      "file": "bookings.csv",
+      "sha256": "382da27b704c145d1c0c79ed826f948e20dfb1c7aa77ca99521111bcbd442ad5"
+    }
+  ],
+  "mismatches": [],
+  "mode": "apply",
+  "rejected": [],
+  "result": "ok",
+  "tool": "sheet_import"
+}

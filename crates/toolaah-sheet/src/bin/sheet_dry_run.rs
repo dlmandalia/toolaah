@@ -21,11 +21,14 @@
 use std::collections::HashSet;
 use std::fmt;
 use std::fs::{self, File, OpenOptions};
-use std::io::{self, BufRead, BufReader, BufWriter, Read, Write};
+use std::io::{self, BufRead, BufReader, BufWriter, Write};
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
 use toolaah_ports::ErrorCode;
+#[cfg(test)]
+use toolaah_sheet::csv::MAX_RECORD_BYTES;
+use toolaah_sheet::csv::{self, CsvError};
 use toolaah_sheet::import::{BATCH_MAX, SheetRow};
 use toolaah_types::{Money, Qty, value_at_rate};
 
@@ -64,11 +67,6 @@ const COMPARED: [&str; 7] = [
 
 /// One unit of the commodity at 1e-4: rates are per unit.
 const UNIT: Qty = Qty::from_e4(10_000);
-
-/// Largest export record, in raw bytes with its line terminators, the reader accepts. A batch of
-/// `BATCH_MAX` (500) records of 4 KiB is 2 MiB per copy, inside the 32 MB M27 budget
-/// (04-lld/02-w2-ops.md §1); real rows run to about 100 bytes.
-const MAX_RECORD_BYTES: usize = 4096;
 
 const UNAVAILABLE: &str = "DB validation unavailable in this build: toolaah-sheet has no Postgres \
                            or M05/M09 dependencies (see evidence/U2.16/defects.md)";
@@ -402,9 +400,7 @@ fn is_date(value: &str) -> bool {
 fn layout(header: &[String]) -> Result<Layout, RunError> {
     let mut at = [0; COLUMNS.len()];
     for (slot, name) in at.iter_mut().zip(COLUMNS) {
-        *slot = header
-            .iter()
-            .position(|cell| cell.trim_start_matches('\u{feff}').trim() == name)
+        *slot = csv::column(header, name)
             .ok_or_else(|| RunError::Input(format!("input header has no `{name}` column")))?;
     }
     Ok(Layout {
@@ -490,62 +486,18 @@ fn write_line<W: Write>(out: &mut W, cells: [&str; 5]) -> io::Result<()> {
     out.write_all(b"\n")
 }
 
-/// Reads one RFC 4180 record into `cells`, reusing `text` and `cells`. A quoted cell may span
-/// lines. Returns `false` at the end of the input. A record over `MAX_RECORD_BYTES` (raw bytes,
-/// line terminators included) is an input error naming `record`; the reader stops after at most
-/// `MAX_RECORD_BYTES + 1` bytes of it.
+/// Reads one RFC 4180 record with the shared `csv::read_record` (its limit and rules), mapping an
+/// oversize record to an input error naming `record`.
 fn read_record<R: BufRead>(
     input: &mut R,
     text: &mut String,
     cells: &mut Vec<String>,
     record: usize,
 ) -> Result<bool, RunError> {
-    let mut bytes = std::mem::take(text).into_bytes();
-    bytes.clear();
-    loop {
-        let room = MAX_RECORD_BYTES + 1 - bytes.len();
-        let read = input
-            .by_ref()
-            .take(room as u64)
-            .read_until(b'\n', &mut bytes)?;
-        if bytes.len() > MAX_RECORD_BYTES {
-            return Err(RunError::Input(format!(
-                "record {record} is over the {MAX_RECORD_BYTES}-byte record limit"
-            )));
-        }
-        if read == 0 || bytes.iter().filter(|&&b| b == b'"').count() % 2 == 0 {
-            break;
-        }
-    }
-    if bytes.is_empty() {
-        return Ok(false);
-    }
-    *text = String::from_utf8(bytes).map_err(|_| {
-        io::Error::new(
-            io::ErrorKind::InvalidData,
-            "stream did not contain valid UTF-8",
-        )
-    })?;
-    let record = text.strip_suffix('\n').unwrap_or(text);
-    let record = record.strip_suffix('\r').unwrap_or(record);
-    cells.clear();
-    let mut cell = String::new();
-    let mut quoted = false;
-    let mut chars = record.chars().peekable();
-    while let Some(c) = chars.next() {
-        match c {
-            '"' if quoted && chars.peek() == Some(&'"') => {
-                cell.push('"');
-                chars.next();
-            }
-            '"' if quoted => quoted = false,
-            '"' if cell.is_empty() => quoted = true,
-            ',' if !quoted => cells.push(std::mem::take(&mut cell)),
-            c => cell.push(c),
-        }
-    }
-    cells.push(cell);
-    Ok(true)
+    csv::read_record(input, text, cells, record).map_err(|e| match e {
+        CsvError::Oversize(msg) => RunError::Input(msg),
+        CsvError::Io(e) => RunError::Io(e),
+    })
 }
 
 /// Report file opened on the first write, so a run that fails before the header leaves no file.

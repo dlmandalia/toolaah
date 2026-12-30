@@ -7,8 +7,12 @@
 //! All or nothing: any error commits nothing.
 //!
 //! FR-87: old-sheet excess becomes an `OldExcessNote` with no quantity or money and goes to the
-//! store as a note only. Notes are not persisted yet: the frozen schema has no table or port for
-//! them (evidence/U1.68/defects.md D2).
+//! store as a note only. `HistoryImport` persists no notes (evidence/U1.68/defects.md D2); the
+//! CR-208 `sheet_import` binary stores them in `sheet_old_excess_note`
+//! (`contracts/sql/0232_sheet_import.sql`).
+//!
+//! CR-208: [`parse_booking`] parses one row for `sheet_import` with the same rules, except that
+//! `booking_ref` must be a positive `int` (`trade.serial`) and `rate` may be blank (ADR-052).
 #![deny(
     clippy::unwrap_used,
     clippy::expect_used,
@@ -100,6 +104,46 @@ pub struct OldExcessNote {
     pub text: String,
     /// Cleared by hand; the import always sets `false`.
     pub cleared: bool,
+}
+
+/// A booking row parsed for `sheet_import` (CR-208, ADR-052 ruling 1).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct SheetBooking {
+    /// Sheet row id.
+    pub row_key: String,
+    /// `booking_ref` as the trade serial: a positive `int`.
+    pub serial: i32,
+    /// Legal company name.
+    pub legal_entity: String,
+    /// Counterparty name.
+    pub party: String,
+    /// Commodity name or code.
+    pub commodity: String,
+    /// Trade side.
+    pub side: ImportSide,
+    /// Quantity at 1e-4 of the commodity's base unit.
+    pub qty: Qty,
+    /// Rate in paise, or `None` when the cell is blank (an INCOMPLETE trade, FR-7).
+    pub rate: Option<Money>,
+    /// Trade day.
+    pub trade_day: IstDate,
+}
+
+/// The `SheetRow` field a row failed on and the rule it broke.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct RowRule {
+    /// `SheetRow` field name.
+    pub field: &'static str,
+    /// The broken rule.
+    pub rule: &'static str,
+}
+
+/// Parses one row for `sheet_import`: a booking row gives a `SheetBooking` (and a note if it has
+/// old excess), a note-only row gives a note. Duplicates across rows are the caller's check.
+pub fn parse_booking(
+    row: &SheetRow,
+) -> Result<(Option<SheetBooking>, Option<OldExcessNote>), RowRule> {
+    parse::parse_booking(row).map_err(|(field, rule)| RowRule { field, rule })
 }
 
 /// Where history rows come from.

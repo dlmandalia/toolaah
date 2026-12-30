@@ -1,0 +1,5 @@
+row_key,booking_ref,legal_entity,party,commodity,side,qty,rate,date,old_excess
+T!2,1,Example Ltd,Example A,gold,buy,10.1234,71500.50,2026-04-01,
+T!3,2,Example Ltd,Example Party B,Silver,sell,30.5,,2026-04-02,
+T!4,3,Example Two Ltd,Example Party C,silver,buy,1.25,90000,2026-04-03,0.5 kg old excess
+N!5,,Example Ltd,,Gold,,,,,12.5 g old excess

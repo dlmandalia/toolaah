@@ -4253,9 +4253,17 @@ version = "0.1.0"
 dependencies = [
  "async-trait",
  "mockall",
+ "serde_json",
+ "sha2 0.11.2",
  "sqlx",
  "tokio",
+ "toml 0.8.23",
+ "toolaah-clock",
+ "toolaah-db",
+ "toolaah-ledger",
+ "toolaah-party",
  "toolaah-ports",
+ "toolaah-settings",
  "toolaah-types",
 ]
 

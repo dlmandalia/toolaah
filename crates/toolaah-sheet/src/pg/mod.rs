@@ -52,7 +52,9 @@
 //! **Not built.** The sheet-side seams (`mirror::SheetApi`, `import::SheetSource`,
 //! `shadow_diff::SheetReader`, `rollback::SheetMaster`), `shadow_diff::SystemReader`,
 //! `shadow_diff::ShadowLog` and `import::ImportStore` have no store here, and core-bin does not
-//! fill the `Sheet` slot yet. Each gap is a row in `evidence/CR-131/defects.md`.
+//! fill the `Sheet` slot yet. Each gap is a row in `evidence/CR-131/defects.md`. The sheet import
+//! itself is the CR-208 `sheet_import` binary (`sheet_import` module), which writes through its
+//! own `PgTx` and `contracts/sql/0232_sheet_import.sql` rather than an `ImportStore`.
 
 mod error;
 mod store;

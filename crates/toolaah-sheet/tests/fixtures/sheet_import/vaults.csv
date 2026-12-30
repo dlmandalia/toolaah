@@ -1,0 +1,3 @@
+name,delivery_method,active
+Example Vault A,email,
+Example Vault B,,false
