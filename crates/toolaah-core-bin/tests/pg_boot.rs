@@ -210,7 +210,7 @@ async fn pg_boot() {
     };
     let mut c = db.connect().await;
 
-    // 1. Slots wired from the PgDb handle; the rest stay unset (remaining.md).
+    // 1. Slots wired from the PgDb handle; VaultDelivery is wired by CR-212.
     let p = &app.state.ports;
     assert!(app.state.pg.is_some(), "PgConnector hands its PgDb on");
     assert!(p.party_service.is_some(), "PartyService");
@@ -224,8 +224,8 @@ async fn pg_boot() {
     assert!(p.pricing.is_some(), "Pricing");
     assert!(p.trade_service.is_some(), "TradeService (CR-108)");
     assert!(
-        p.vault_delivery.is_none(),
-        "VaultDelivery is listed as unset in remaining.md"
+        p.vault_delivery.is_some(),
+        "VaultDelivery: PgVaultDelivery (CR-212, ADR-051 ruling 5)"
     );
 
     // 2. Party create through the PartyService slot.

@@ -1,0 +1,90 @@
+date: 2026-12-30T10:35:26Z; os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+checkout: 6ca1257d (factory/455-cr-212-prod-boot); tree clean: yes
+compose project: cr212-boot-1798626926; postgres 127.0.0.1:9551; core http :9550
+
+$ docker compose -p cr212-boot-1798626926 up -d --wait
+ Container cr212-boot-1798626926-pg-1  Started
+ Container cr212-boot-1798626926-pg-1  Waiting
+ Container cr212-boot-1798626926-pg-1  Healthy
+server: 16.16 (Debian 16.16-1.pgdg13+1)
+
+psql:/sql/0110_role_mon.sql:14: NOTICE:  role "toolaah_mon" has already been granted membership in role "pg_monitor" by role "postgres"
+psql:/sql/0207_dest_jid_banner.sql:32: NOTICE:  column "dest_class" of relation "outbox" already exists, skipping
+psql:/sql/0207_dest_jid_banner.sql:32: NOTICE:  column "created_at" of relation "outbox" already exists, skipping
+psql:/sql/0227_due_scan_perf.sql:361: NOTICE:  trigger "trg_allocation_sum_fold" for relation "allocation" does not exist, skipping
+psql:/sql/0227_due_scan_perf.sql:367: NOTICE:  trigger "trg_bar_sum_fold" for relation "bar" does not exist, skipping
+psql:/sql/0227_due_scan_perf.sql:373: NOTICE:  trigger "trg_trade_sum_fold" for relation "trade" does not exist, skipping
+psql:/sql/0227_due_scan_perf.sql:379: NOTICE:  trigger "trg_dnt_sum_fold" for relation "delivery_net_trade" does not exist, skipping
+db boot_ok: 50 migrations applied; settings: default_issuer=1, features.recon_eod="disabled", features.sheet="disabled", fr60_bullion_jid="lks-bullion@g.us", fr60_delivery_jid="lks-delivery@g.us"
+psql:/sql/0110_role_mon.sql:14: NOTICE:  role "toolaah_mon" has already been granted membership in role "pg_monitor" by role "postgres"
+psql:/sql/0207_dest_jid_banner.sql:32: NOTICE:  column "dest_class" of relation "outbox" already exists, skipping
+psql:/sql/0207_dest_jid_banner.sql:32: NOTICE:  column "created_at" of relation "outbox" already exists, skipping
+psql:/sql/0227_due_scan_perf.sql:361: NOTICE:  trigger "trg_allocation_sum_fold" for relation "allocation" does not exist, skipping
+psql:/sql/0227_due_scan_perf.sql:367: NOTICE:  trigger "trg_bar_sum_fold" for relation "bar" does not exist, skipping
+psql:/sql/0227_due_scan_perf.sql:373: NOTICE:  trigger "trg_trade_sum_fold" for relation "trade" does not exist, skipping
+psql:/sql/0227_due_scan_perf.sql:379: NOTICE:  trigger "trg_dnt_sum_fold" for relation "delivery_net_trade" does not exist, skipping
+db boot_no_sheet: 50 migrations applied; settings: default_issuer=1, features.recon_eod="disabled", fr60_bullion_jid="lks-bullion@g.us", fr60_delivery_jid="lks-delivery@g.us"
+psql:/sql/0110_role_mon.sql:14: NOTICE:  role "toolaah_mon" has already been granted membership in role "pg_monitor" by role "postgres"
+psql:/sql/0207_dest_jid_banner.sql:32: NOTICE:  column "dest_class" of relation "outbox" already exists, skipping
+psql:/sql/0207_dest_jid_banner.sql:32: NOTICE:  column "created_at" of relation "outbox" already exists, skipping
+psql:/sql/0227_due_scan_perf.sql:361: NOTICE:  trigger "trg_allocation_sum_fold" for relation "allocation" does not exist, skipping
+psql:/sql/0227_due_scan_perf.sql:367: NOTICE:  trigger "trg_bar_sum_fold" for relation "bar" does not exist, skipping
+psql:/sql/0227_due_scan_perf.sql:373: NOTICE:  trigger "trg_trade_sum_fold" for relation "trade" does not exist, skipping
+psql:/sql/0227_due_scan_perf.sql:379: NOTICE:  trigger "trg_dnt_sum_fold" for relation "delivery_net_trade" does not exist, skipping
+db boot_no_eod: 50 migrations applied; settings: default_issuer=1, features.sheet="disabled", fr60_bullion_jid="lks-bullion@g.us", fr60_delivery_jid="lks-delivery@g.us"
+
+$ cargo build -p toolaah-core-bin --locked   # default features (postgres), no test-clock
+    Finished `dev` profile [unoptimized] target(s) in 0.23s
+binary: /home/dipen/.cargo-target/977/debug/toolaah-core-bin
+
+== boot_ok: both features disabled; expect a running core and /v1/readyz 200
+site.toml:
+  role = "primary"
+  site = "pc"
+  
+  [http]
+  port = 9550
+  
+  [db]
+  url = "postgresql://toolaah_app@127.0.0.1:9551/boot_ok"
+  password_file = "<tmp>/pg_app_password"
+  mon_password_file = "<tmp>/pg_mon_password"
+  sync_mode = "single_node"
+  lock_timeout_ms = 1000
+  
+  [ai_adapter]
+  url = "http://127.0.0.1:9"
+$ toolaah-core-bin --config <tmp>/site-boot_ok.toml &
+first /v1/readyz 200 (startup complete): 200
+process still running 5 s after startup complete: yes
+$ curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:9550/v1/readyz
+200
+$ curl -s http://127.0.0.1:9550/v1/readyz
+
+after SIGTERM: exit 0
+--- startup log (boot_ok) ---
+toolaah-core-bin: bridge token file /run/secrets/core_bridge_token: missing; /wa/* and /asks/* answer 401
+toolaah-core-bin: scheduler: digest: no source yet
+toolaah-core-bin: ingest: M28 serve_stdio() framing is not on this base; no warm child (A29)
+toolaah-core-bin: outbox: Sheet disabled; retired 0 open invoice_sheet_mirror rows
+--- end ---
+startup log lines with '(unset)': 0; with 'prod needs a real impl': 0
+RESULT boot_ok: PASS
+
+== boot_no_sheet: expect exit 4 naming: Sheet (unset) Recon (unset)
+$ toolaah-core-bin --config <tmp>/site-boot_no_sheet.toml
+exit 4
+toolaah-core-bin: prod needs a real impl for every port: Recon (unset), Sheet (unset)
+names 'Sheet (unset)': yes
+names 'Recon (unset)': yes
+RESULT boot_no_sheet: PASS
+
+== boot_no_eod: expect exit 4 naming: Recon (unset) !Sheet (unset)
+$ toolaah-core-bin --config <tmp>/site-boot_no_eod.toml
+exit 4
+toolaah-core-bin: prod needs a real impl for every port: Recon (unset)
+names 'Recon (unset)': yes
+names 'Sheet (unset)': no
+RESULT boot_no_eod: PASS
+
+teardown: compose project cr212-boot-1798626926 removed: 0 containers left

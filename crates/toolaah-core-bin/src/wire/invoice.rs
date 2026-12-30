@@ -22,7 +22,9 @@
 //! that one transaction. It commits on `Ok` and rolls back on `Err`, except the first-CURRENT
 //! loser: once the store has rolled back to `first_current`, the transaction commits before the
 //! 2019 goes out, so the FR-156 notice persists (txn.md §2). Every statement is a `sql` constant;
-//! the only text here is the `gen_random_uuid()` read of the FR-156 token. [`wire`] sets the
+//! the only text here is the `gen_random_uuid()` read of the FR-156 token and
+//! `OUTBOX_SHEET_MIRROR_UNLESS_DISABLED`, the CR-212 (ADR-051 ruling 6) `invoice_sheet_mirror`
+//! insert that adds no row while Settings `features.sheet` is `"disabled"`. [`wire`] sets the
 //! `AppState` invoice slot from the `Deps` handle, and `app.rs` step 10 mounts [`routes`].
 // The port `Error` is >= 256 bytes by design (04-lld/00-error-codes §1); allowed here as in state.rs.
 #![allow(clippy::result_large_err)]
@@ -652,6 +654,11 @@ impl BridgeAuth for NoBridge {
 
 /// The FR-156 token read, the one statement written here: PostgreSQL's random UUID (PG13+).
 const TOKEN_READ: &str = "SELECT gen_random_uuid()::text";
+
+/// CR-212 (ADR-051 ruling 6): `sql::OUTBOX_SHEET_MIRROR`, except that it inserts nothing while the
+/// latest `features.sheet` setting is the JSON string `"disabled"`; any other or missing value
+/// keeps the insert. It runs in the supersede transaction, so a DB error fails it.
+const OUTBOX_SHEET_MIRROR_UNLESS_DISABLED: &str = "INSERT INTO outbox (kind, idem_key, payload) SELECT 'invoice_sheet_mirror', $1, $2::jsonb WHERE COALESCE((SELECT value FROM setting WHERE key = 'features.sheet' ORDER BY ver DESC LIMIT 1), 'null'::jsonb) <> '\"disabled\"'::jsonb ON CONFLICT (idem_key) WHERE kind = 'invoice_sheet_mirror' DO NOTHING";
 
 /// `date` type OID, for `document_date` (PostgreSQL `pg_type`).
 const DATE_OID: u32 = 1082;
@@ -1403,7 +1410,7 @@ impl InvoiceStore for PgInvoiceStore {
         new_id: i64,
     ) -> Result<(), StoreError> {
         let payload = json!({"old_invoice_id": old_id, "new_invoice_id": new_id}).to_string();
-        let q = sqlx::query(sql::OUTBOX_SHEET_MIRROR)
+        let q = sqlx::query(OUTBOX_SHEET_MIRROR_UNLESS_DISABLED)
             .bind(idem_key)
             .bind(payload);
         self.conn.exec(q).await?;

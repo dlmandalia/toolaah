@@ -1,0 +1,77 @@
+date: 2026-12-30T07:46:43Z; os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS; checkout: ba5b5d11 (factory/455-cr-212-prod-boot); TOOLAAH_TEST_DB_URL: set (shared test PG16, not shown)
+$ cargo test -p toolaah-outbox --locked
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-outbox/24a08fb4f17deba1/out/toolaah_outbox-24a08fb4f17deba1)
+test queue::tests::fail_permanent_is_dead_after_one_call_and_counted ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/booking_post/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-outbox/5d65bbaa70f3429c/out/booking_post-5d65bbaa70f3429c)
+test booking_post_cas::booking_post_error_code_nums ... ok
+test booking_post_lint_lock_order::booking_post_lock_order_unresolved_const_is_an_error ... ok
+test result: ok. 65 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/digest/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-outbox/31579da10efea09d/out/digest-31579da10efea09d)
+test errors::digest_errors_typed_zero_writes ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/gate_races/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-outbox/022e5bb2c7eac7f7/out/gate_races-022e5bb2c7eac7f7)
+test matrix::gate_read_error_stays_new ... ok
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+     Running tests/handoff/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-outbox/c7d2963d45f55ca5/out/handoff-c7d2963d45f55ca5)
+test errors::gate_read_error_leaves_row_new ... ok
+test errors::held_on_commit_hands_nothing ... ok
+test errors::quorum_lost_at_begin_hands_nothing ... ok
+test result: ok. 24 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.62s
+     Running tests/m21_handoff_bench/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-outbox/bf2d005105472d53/out/m21_handoff_bench-bf2d005105472d53)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/query_escalate/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-outbox/d7c4e3e6f7f4acc5/out/query_escalate-d7c4e3e6f7f4acc5)
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/queue/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-outbox/21e523c5706d3291/out/queue-21e523c5706d3291)
+test errors::queue_errors_typed_zero_writes ... ok
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/scheduler/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-outbox/f1644ccd26dc7d5d/out/scheduler-f1644ccd26dc7d5d)
+test scheduler::errors::scheduler_errors_typed_zero_writes ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit 0
+
+$ cargo test -p toolaah-outbox --locked --features pg-tests
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-outbox/09892cd1d1f9b16e/out/toolaah_outbox-09892cd1d1f9b16e)
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/booking_post/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-outbox/0c8cf7b391c1682c/out/booking_post-0c8cf7b391c1682c)
+test result: ok. 65 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/digest/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-outbox/6dc02d311c4e4bb5/out/digest-6dc02d311c4e4bb5)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/gate_races/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-outbox/faef579b0add9691/out/gate_races-faef579b0add9691)
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+     Running tests/handoff/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-outbox/61c619bf9d20ff20/out/handoff-61c619bf9d20ff20)
+test result: ok. 24 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.41s
+     Running tests/m21_handoff_bench/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-outbox/607bb278468f01c7/out/m21_handoff_bench-607bb278468f01c7)
+test result: ok. 0 passed; 0 failed; 6 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/pg/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-outbox/0a1514fb6eb16dc8/out/pg-0a1514fb6eb16dc8)
+test result: ok. 90 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.21s
+     Running tests/query_escalate/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-outbox/229c94f77c3d2890/out/query_escalate-229c94f77c3d2890)
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/queue/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-outbox/3b46575a228c3db1/out/queue-3b46575a228c3db1)
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/raw_sql_constraints/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-outbox/5d5f9e0d2678ab4a/out/raw_sql_constraints-5d5f9e0d2678ab4a)
+test result: ok. 27 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.35s
+     Running tests/raw_sql_query_escalate/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-outbox/6f115a94eb52f81c/out/raw_sql_query_escalate-6f115a94eb52f81c)
+test result: ok. 0 passed; 0 failed; 7 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/scheduler/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-outbox/212a7e49a9bc800e/out/scheduler-212a7e49a9bc800e)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit 0
+
+$ cargo test -p toolaah-vault --locked
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-vault/ca1732fe825e18e7/out/toolaah_vault-ca1732fe825e18e7)
+test delivery::tests::email_not_enabled_passes_through_and_other_errors_stay_internal ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/delivery/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-vault/b0ea2f9d6f488334/out/delivery-b0ea2f9d6f488334)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/pg/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-vault/07f6c17e00417292/out/pg-07f6c17e00417292)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/senders/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-vault/e9173689d0904fc2/out/senders-e9173689d0904fc2)
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/templates/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-vault/49007cafa7e19108/out/templates-49007cafa7e19108)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/vaults/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-vault/1463a46da3e68121/out/vaults-1463a46da3e68121)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit 0

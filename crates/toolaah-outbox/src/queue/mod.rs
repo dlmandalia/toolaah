@@ -19,6 +19,10 @@
 //! for `Queue::new`, or the one given to `with_dead_rows`. `requeue_dead` puts `DEAD` rows back to
 //! `NEW` with attempts 0, due now.
 //!
+//! CR-212 (ADR-051): `fail_permanent` is a failed attempt that is never retried: an open row is
+//! `DEAD` after the one call (attempts +1), reported like any other `DEAD` row. core-bin's outbox
+//! worker uses it only for a `sheet_mirror` row whose Sheet is disabled.
+//!
 //! Open values decided here (U1.46 spec, Assumptions):
 //! - Claim lease `CLAIM_LEASE` = 60 s: above the slowest delivery call (vault p99.9 30 s).
 //! - Jitter is 0 to `JITTER_MAX_PCT` (10 %) of the backoff, added on top, never subtracted.
@@ -239,6 +243,16 @@ impl Queue {
         Ok(())
     }
 
+    /// Records a failed delivery that must not be retried: an open row is `DEAD` at once with
+    /// attempts +1, counted on the `DeadRows` counter and given its ERROR line as in `fail`. A
+    /// `DONE`/`DEAD` row is left as is.
+    pub async fn fail_permanent(&self, id: OutboxId) -> Result<(), Error> {
+        if let Some(row) = self.store.fail(id, &|_| None).await? {
+            self.report(&row);
+        }
+        Ok(())
+    }
+
     /// Puts the `DEAD` rows among `ids` back to `NEW` with attempts 0, due now; the ids changed,
     /// ascending. Any other row is left as is, so a repeat changes nothing.
     pub async fn requeue_dead(&self, ids: &[OutboxId]) -> Result<Vec<OutboxId>, Error> {
@@ -290,5 +304,66 @@ impl Outbox for Queue {
         payload: String,
     ) -> Result<OutboxId, Error> {
         self.stage(tx, kind, payload, Duration::ZERO).await
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    #![allow(clippy::unwrap_used)]
+
+    use toolaah_clock::FakeClock;
+    use toolaah_ports::MockTx;
+
+    use super::*;
+
+    struct NoJitter;
+
+    impl Jitter for NoJitter {
+        fn sample(&self, _max: Duration) -> Duration {
+            Duration::ZERO
+        }
+    }
+
+    /// CR-212: one `fail_permanent` makes an open row `DEAD` with attempts 1 and counts it once on
+    /// `DeadRows`; a repeat on the `DEAD` row changes nothing.
+    #[tokio::test]
+    async fn fail_permanent_is_dead_after_one_call_and_counted() {
+        let clock = Arc::new(FakeClock::new(UtcTime::from_unix_micros(
+            1_795_737_600_000_000,
+        )));
+        let store = Arc::new(MemStore::new(clock.clone()));
+        let dead = Arc::new(DeadRows::new());
+        let q = Queue::new(store.clone(), clock, Arc::new(NoJitter)).with_dead_rows(dead.clone());
+        let mut inner = MockTx::new();
+        inner.expect_commit().returning(|| Ok(()));
+        let mut tx = store.begin(Box::new(inner));
+        let id = q
+            .enqueue(&mut tx, OutboxKind::SheetMirror, "{}".to_owned())
+            .await
+            .unwrap();
+        tx.commit().await.unwrap();
+        let mut batch = Vec::new();
+        q.claim_batch(&mut batch).await.unwrap();
+        assert_eq!(batch.len(), 1);
+
+        q.fail_permanent(id).await.unwrap();
+        let row = store
+            .snapshot()
+            .unwrap()
+            .into_iter()
+            .find(|r| r.id == id)
+            .unwrap();
+        assert_eq!((row.state, row.attempts), (RowState::Dead, 1));
+        assert_eq!(dead.get(), 1, "counted once on DeadRows");
+
+        q.fail_permanent(id).await.unwrap();
+        let row = store
+            .snapshot()
+            .unwrap()
+            .into_iter()
+            .find(|r| r.id == id)
+            .unwrap();
+        assert_eq!((row.state, row.attempts), (RowState::Dead, 1));
+        assert_eq!(dead.get(), 1, "a DEAD row is left as is");
     }
 }

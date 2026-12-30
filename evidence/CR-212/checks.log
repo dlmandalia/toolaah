@@ -1,0 +1,899 @@
+$ bash /mnt/c/toolaah/factory/checks.sh   # gate, from the worktree, at 6ca1257d (round 3)
+toolaah checks in /home/dipen/toolaah-wt/455-cr-212-prod-boot
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-ai-adapter/4cb1a77eb57805c6/out/toolaah_ai_adapter-4cb1a77eb57805c6)
+test local::addr::tests::error_never_echoes_the_value ... ok
+test local::config::tests::error_names_the_key ... ok
+test result: ok. 21 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running unittests src/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-ai-adapter/1429b9778f1fc7e3/out/toolaah_ai_adapter-1429b9778f1fc7e3)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/chain/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-ai-adapter/58cf2786aa3c20ee/out/chain-58cf2786aa3c20ee)
+test chain::chain_errors_typed_zero_writes ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/claude/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-ai-adapter/62139c32172d16ef/out/claude-62139c32172d16ef)
+test claude::claude_tool_use_kills_tree_and_is_error ... ok
+test claude::claude_warm_spawn_failure_is_error ... ok
+test claude::claude_errors_typed_zero_writes ... ok
+test result: ok. 18 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/codex/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-ai-adapter/3c73a302704fa43a/out/codex-3c73a302704fa43a)
+test codex::codex_failed_turn_is_error ... ok
+test codex::codex_spawn_failure_is_error ... ok
+test codex::codex_server_request_is_error ... ok
+test codex::codex_any_tool_item_is_error ... ok
+test result: ok. 25 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 7.02s
+     Running tests/healthz.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-ai-adapter/02af1dccbf42805a/out/healthz-02af1dccbf42805a)
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/http/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-ai-adapter/144df186ba3e2a59/out/http-144df186ba3e2a59)
+test http_extract::http_errors_typed_zero_writes ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+     Running tests/job_a/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-ai-adapter/dd9ac58c13ece237/out/job_a-dd9ac58c13ece237)
+test prompts_job_a::job_a_errors_typed_zero_writes ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/job_b/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-ai-adapter/319bbf35eebf0435/out/job_b-319bbf35eebf0435)
+test prompts_job_b::job_b_errors_typed_zero_writes ... ok
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/job_c/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-ai-adapter/aaee325a4e1bb5a2/out/job_c-aaee325a4e1bb5a2)
+test prompts_job_c::job_c_errors_typed_zero_writes ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/local/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-ai-adapter/b561fb172b933f6c/out/local-b561fb172b933f6c)
+test local::local_errors_typed_zero_writes ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/mock/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-ai-adapter/89edf36901a9bba5/out/mock-89edf36901a9bba5)
+test mock::mock_errors_typed_zero_writes ... ok
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/mock_switch.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-ai-adapter/0279ce3ebb3ca2a3/out/mock_switch-0279ce3ebb3ca2a3)
+test flag_usage_errors ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.86s
+     Running tests/openai/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-ai-adapter/f806d21f90baf067/out/openai-f806d21f90baf067)
+test openai::openai_errors_typed_zero_writes ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/permits/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-ai-adapter/3fa8137dd1d759c5/out/permits-3fa8137dd1d759c5)
+test permits::permits_errors_typed_zero_writes ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/providers_chain.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-ai-adapter/9a465334747fad0d/out/providers_chain-9a465334747fad0d)
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/qwen_absent.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-ai-adapter/43c73f15710a0cf4/out/qwen_absent-43c73f15710a0cf4)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+     Running tests/qwen_addr.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-ai-adapter/0b4154f0ea1a71e1/out/qwen_addr-0b4154f0ea1a71e1)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+     Running tests/smoke_chain.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-ai-adapter/e0fe2b201531114f/out/smoke_chain-e0fe2b201531114f)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-alloc/158c544c0ad646b8/out/toolaah_alloc-158c544c0ad646b8)
+test pg::error::tests::pool_timeout_is_busy ... ok
+test pg::error::tests::protocol_text_never_reaches_detail ... ok
+test pg::error::tests::row_not_found_has_fixed_detail ... ok
+test pg::error::tests::sqlstate_mapping ... ok
+test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/commit/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-alloc/0f74316f22136ba1/out/commit-0f74316f22136ba1)
+test errors::commit_errors_typed_zero_writes ... ok
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+     Running tests/commit_lock_lint/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-alloc/53827a12129b79a1/out/commit_lock_lint-53827a12129b79a1)
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/future_gate/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-alloc/50569e40f765badd/out/future_gate-50569e40f765badd)
+test future_gate::errors_pass_through ... ok
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/package_qty_stamp/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-alloc/9d454416d6daf916/out/package_qty_stamp-9d454416d6daf916)
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/path_b/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-alloc/7f784e869a38b13f/out/path_b-7f784e869a38b13f)
+test path_b::path_b_errors_typed_zero_writes ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/pg/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-alloc/7dcc1199ac1399a8/out/pg-7dcc1199ac1399a8)
+test result: ok. 59 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/reallot/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-alloc/f3ef208df611fdce/out/reallot-f3ef208df611fdce)
+test reallot::reallot_errors_typed_zero_writes ... ok
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-alloc-engine/e47c0d928864fb9e/out/toolaah_alloc_engine-e47c0d928864fb9e)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/fifo/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-alloc-engine/3c82e22ba388af50/out/fifo-3c82e22ba388af50)
+test fifo_errors_typed_zero_writes ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.56s
+     Running tests/least_excess/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-alloc-engine/f5a0f4f921753271/out/least_excess-f5a0f4f921753271)
+test least_excess_errors_typed_zero_writes ... ok
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.93s
+     Running tests/pins/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-alloc-engine/2a5ac782f7ada287/out/pins-2a5ac782f7ada287)
+test pins_errors_typed_zero_writes ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.64s
+     Running tests/solve/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-alloc-engine/037c4f7b35cecb1f/out/solve-037c4f7b35cecb1f)
+test solve_errors_typed ... ok
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.83s
+     Running tests/solve_alloc/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-alloc-engine/16028cf53900aafd/out/solve_alloc-16028cf53900aafd)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-api/c6e81b6e2e3ed845/out/toolaah_api-c6e81b6e2e3ed845)
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+     Running tests/delivery/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-api/06c9f70804abedf9/out/delivery-06c9f70804abedf9)
+test delivery_request_errors_zero_calls ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/docs_do/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-api/ad381280a4758305/out/docs_do-ad381280a4758305)
+test docs_do_cr087_warning_then_pack_error_is_the_problem ... ok
+test docs_do_errors_typed_zero_writes_file_not_found ... ok
+test docs_do_errors_typed_zero_writes_approve_errors ... ok
+test docs_do_errors_typed_zero_writes_non_utf8_header ... ok
+test docs_do_errors_typed_zero_writes_pack_errors ... ok
+test docs_do_errors_typed_zero_writes_request_checks ... ok
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/edge_read/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-api/23373ae03da4310d/out/edge_read-23373ae03da4310d)
+test errors::cr_043_settle_dup_held_and_ask_cas_failed_problem ... ok
+test errors::edge_read_errors_typed_zero_writes_problem_map ... ok
+test errors::edge_read_errors_typed_zero_writes ... ok
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/parties/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-api/3b33d5884089611b/out/parties-3b33d5884089611b)
+test parties_errors_typed_zero_writes ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/router/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-api/483159757a402e43/out/router-483159757a402e43)
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/source_trust/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-api/846bfde95b75de30/out/source_trust-846bfde95b75de30)
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+     Running tests/stock_alloc/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-api/9fbb97170f0278f7/out/stock_alloc-9fbb97170f0278f7)
+test stock_alloc_errors_typed_service_pass_through ... ok
+test stock_alloc_impact_request_errors_zero_calls ... ok
+test stock_alloc_patch_bar_port_errors ... ok
+test stock_alloc_patch_bar_request_errors_zero_calls ... ok
+test stock_alloc_errors_typed_zero_writes ... ok
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/trades/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-api/d5f8b0893dc849fd/out/trades-d5f8b0893dc849fd)
+test trades::trades_errors_typed_zero_writes ... ok
+test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/ui/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-api/f2647c12db61d5f3/out/ui-f2647c12db61d5f3)
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/wa_asks/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-api/434be158e2c58e97/out/wa_asks-434be158e2c58e97)
+test wa_asks_errors_typed_zero_writes ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-asks/f0e255cd9c35c4f0/out/toolaah_asks-f0e255cd9c35c4f0)
+test pg::error::tests::ask_q_no_unique_is_series_conflict ... ok
+test pg::error::tests::invalid_json_is_validation ... ok
+test pg::error::tests::kind_check_is_validation ... ok
+test pg::error::tests::lock_timeout_is_busy ... ok
+test pg::error::tests::pool_timeout_is_busy ... ok
+test pg::error::tests::serialization_and_deadlock_are_retry_exhausted ... ok
+test pg::error::tests::series_issuer_fkey_is_validation ... ok
+test pg::error::tests::unknown_sqlstate_is_internal ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/contact_ask/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-asks/9a73f395a3878c59/out/contact_ask-9a73f395a3878c59)
+test errors::contact_ask_errors_typed_zero_writes ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/open_answer/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-asks/ecb05cd00717ad13/out/open_answer-ecb05cd00717ad13)
+test errors::open_answer_errors_typed_zero_writes ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/pack_list_gate/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-asks/82ac8133aa465adf/out/pack_list_gate-82ac8133aa465adf)
+test open_error_propagates ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/pg/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-asks/dd6f06ae89efd695/out/pg-dd6f06ae89efd695)
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/query_escalate/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-asks/7acf639c7853e54f/out/query_escalate-7acf639c7853e54f)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-clock/bf8d87d0c2788298/out/toolaah_clock-bf8d87d0c2788298)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/types_clock.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-clock/e00545de015b8f5b/out/types_clock-e00545de015b8f5b)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-commodity/6a758604c4023999/out/toolaah_commodity-6a758604c4023999)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/pg/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-commodity/19fac9c76a2daa67/out/pg-19fac9c76a2daa67)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.00s
+     Running tests/units/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-commodity/9c18db5abb999578/out/units-9c18db5abb999578)
+test units_port::units_errors_typed_zero_writes ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-core-bin/0825ee3806cd2e92/out/toolaah_core_bin-0825ee3806cd2e92)
+test result: ok. 55 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+     Running unittests src/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-core-bin/9816d913498e8e37/out/toolaah_core_bin-9816d913498e8e37)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/app_config.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-core-bin/3d5c208b662c6cdc/out/app_config-3d5c208b662c6cdc)
+test bad_url_error_hides_passwords ... ok
+test connect_error_hides_passwords ... ok
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.01s
+     Running tests/app_deps.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-core-bin/d1bbb242f17be0e8/out/app_deps-d1bbb242f17be0e8)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/bridge_seams.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-core-bin/f12991b59a37d191/out/bridge_seams-f12991b59a37d191)
+test bridge_seams_ack_record_error_is_err_row_stays_claimed ... ok
+test bridge_seams_outbox_fail_error_mid_batch_returns_collected ... ok
+test bridge_seams_outbox_fail_error_only_bad_row_is_err ... ok
+test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/config.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-core-bin/c82c04fff4465134/out/config-c82c04fff4465134)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/e2e/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-core-bin/42f80460a5c0eff9/out/e2e-42f80460a5c0eff9)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/env_guard.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-core-bin/6cca8c53b2e8340d/out/env_guard-6cca8c53b2e8340d)
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/holding_pg.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-core-bin/d45977d1f381ae48/out/holding_pg-d45977d1f381ae48)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/ledger_pg.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-core-bin/bf8a13202039a8a0/out/ledger_pg-bf8a13202039a8a0)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/notes_pg.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-core-bin/94829284146b4b4e/out/notes_pg-94829284146b4b4e)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/outbox_reminder.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-core-bin/6e5b76cab205a136/out/outbox_reminder-6e5b76cab205a136)
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/pending_delivery_audit.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-core-bin/f29bc257d9c65304/out/pending_delivery_audit-f29bc257d9c65304)
+test audit_append_error_is_swallowed_and_not_committed ... ok
+test audit_tx_error_is_swallowed ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/pending_delivery_names_pg.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-core-bin/cf604a7d003f8a26/out/pending_delivery_names_pg-cf604a7d003f8a26)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/pending_delivery_route.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-core-bin/aa28c45b978c5772/out/pending_delivery_route-aa28c45b978c5772)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/pending_delivery_wa.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-core-bin/b451269da7e238cc/out/pending_delivery_wa-b451269da7e238cc)
+test http_seam_maps_timeout_and_store_errors ... ok
+test wa_report_store_error_or_missing_name_is_the_failure_text ... ok
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/pending_delivery_wa_flow.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-core-bin/726a57286f6050e7/out/pending_delivery_wa_flow-726a57286f6050e7)
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/pg_boot.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-core-bin/bb4fe6de4d674a21/out/pg_boot-bb4fe6de4d674a21)
+test pg_boot ... ok
+test pg_boot_without_handle_leaves_slots_unset ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/pg_slots.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-core-bin/84666007609d21f1/out/pg_slots-84666007609d21f1)
+test pg_slots_set_with_no_io ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/pg_writes_class.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-core-bin/7a69942c900cf6cc/out/pg_writes_class-7a69942c900cf6cc)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/real_clock.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-core-bin/ef5053fb815a0146/out/real_clock-ef5053fb815a0146)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/scheduler_hooks.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-core-bin/32c55d734439112c/out/scheduler_hooks-32c55d734439112c)
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/shutdown.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-core-bin/07febfaf1253b92e/out/shutdown-07febfaf1253b92e)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+     Running tests/single_node.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-core-bin/50737730d635a632/out/single_node-50737730d635a632)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/startup.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-core-bin/d911de43cc95f171/out/startup-d911de43cc95f171)
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/status_rss.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-core-bin/ae891b469a2c957d/out/status_rss-ae891b469a2c957d)
+test status_port_error_has_no_rss_bytes ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/test_clock.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-core-bin/9f30739bd1e82665/out/test_clock-9f30739bd1e82665)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/test_mode.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-core-bin/ee76fbe443027711/out/test_mode-ee76fbe443027711)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/wa_intent_codec.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-core-bin/efb54f1ede803488/out/wa_intent_codec-efb54f1ede803488)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/wire_admin.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-core-bin/42cba35f5852bbd9/out/wire_admin-42cba35f5852bbd9)
+test result: ok. 2 passed; 0 failed; 6 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/wire_admin_mount.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-core-bin/2e6dbbfa895bc102/out/wire_admin_mount-2e6dbbfa895bc102)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/wire_booking_post.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-core-bin/bcce24afd9fb03b2/out/wire_booking_post-bcce24afd9fb03b2)
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/wire_contacts.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-core-bin/b8bb3aa42e9f4a77/out/wire_contacts-b8bb3aa42e9f4a77)
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/wire_contacts_mount.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-core-bin/77c92022f518d721/out/wire_contacts_mount-77c92022f518d721)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/wire_docs.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-core-bin/fc102af2482ce0bc/out/wire_docs-fc102af2482ce0bc)
+test result: ok. 4 passed; 0 failed; 5 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/wire_extra_short_settlement.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-core-bin/f103d440909fe495/out/wire_extra_short_settlement-f103d440909fe495)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/wire_invoice.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-core-bin/8c2eea978a1cd90b/out/wire_invoice-8c2eea978a1cd90b)
+test result: ok. 28 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/wire_ledger.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-core-bin/c9050bba104d80d3/out/wire_ledger-c9050bba104d80d3)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/wire_net_fix.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-core-bin/fe763ce23ebea1ff/out/wire_net_fix-fe763ce23ebea1ff)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/wire_notes.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-core-bin/e72e31e99cc8d2b3/out/wire_notes-e72e31e99cc8d2b3)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/wire_notes_mount.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-core-bin/15e449c57e0e505b/out/wire_notes_mount-15e449c57e0e505b)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/wire_outbound.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-core-bin/e5b52377bfa5bbc4/out/wire_outbound-e5b52377bfa5bbc4)
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/wire_outbox_requeue.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-core-bin/8e050d58bb6c5749/out/wire_outbox_requeue-8e050d58bb6c5749)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/wire_pending_delivery.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-core-bin/01e551c264b61f84/out/wire_pending_delivery-01e551c264b61f84)
+test wire_pending_delivery_maps_errors_to_problem_json ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/wire_query_escalate.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-core-bin/286b86431ce49c65/out/wire_query_escalate-286b86431ce49c65)
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/wire_read.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-core-bin/b8b6ad7813298db5/out/wire_read-b8b6ad7813298db5)
+test result: ok. 6 passed; 0 failed; 5 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/wire_read_mount.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-core-bin/c5c1b84592366c8a/out/wire_read_mount-c5c1b84592366c8a)
+test result: ok. 2 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/wire_recon_sheet_vault.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-core-bin/846032eb9b71be62/out/wire_recon_sheet_vault-846032eb9b71be62)
+test cr212_nightly_returns_other_shadow_diff_errors ... ok
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/wire_stock_alloc.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-core-bin/682fb92a02eeba03/out/wire_stock_alloc-682fb92a02eeba03)
+test result: ok. 4 passed; 0 failed; 3 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/wire_trades.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-core-bin/6391a7cb972cd892/out/wire_trades-6391a7cb972cd892)
+test cr179_failed_edit_writes_an_error_row ... ok
+test wire_trades_error_map ... ok
+test result: ok. 15 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/wire_units_ingest.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-core-bin/d1ed0478c231571f/out/wire_units_ingest-d1ed0478c231571f)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+     Running tests/wire_vaults.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-core-bin/d86392668d6eb46d/out/wire_vaults-d86392668d6eb46d)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/wire_wa.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-core-bin/42c3a4a5aff18453/out/wire_wa-42c3a4a5aff18453)
+test result: ok. 9 passed; 0 failed; 9 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/wire_wa_flow.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-core-bin/e8e59a388ffe4da4/out/wire_wa_flow-e8e59a388ffe4da4)
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/wire_wa_media.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-core-bin/b9d9ef9907b3160b/out/wire_wa_media-b9d9ef9907b3160b)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/wire_wa_mount.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-core-bin/218dfdc436557b81/out/wire_wa_mount-218dfdc436557b81)
+test wa_flow_ai_client_connect_error_not_retried ... ok
+test result: ok. 12 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/workers.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-core-bin/69264b028a1ca483/out/workers-69264b028a1ca483)
+test cr179_failed_reallot_writes_an_error_row ... ok
+test sweeper_error_is_a_failed_tick ... ok
+test cr189_other_reallot_errors_retry_after_backoff ... ok
+test result: ok. 26 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-db/8cf033573b5c5fba/out/toolaah_db-8cf033573b5c5fba)
+test db::error::tests::pool_timeout_is_busy ... ok
+test db::error::tests::sqlstate_mapping ... ok
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/db/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-db/5dabcb1579f50b92/out/db-5dabcb1579f50b92)
+test db::db_errors_typed_zero_writes ... ok
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-delivery/66a75bc953ccabde/out/toolaah_delivery-66a75bc953ccabde)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/carry_settle_ask/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-delivery/978aa1af9ea7b861/out/carry_settle_ask-978aa1af9ea7b861)
+test refusals::carry_settle_ask_error_constants ... ok
+test result: ok. 36 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/cut_fence/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-delivery/e4ce6afd9d87000d/out/cut_fence-e4ce6afd9d87000d)
+test cut_fence_order_share_lock_error_stops_before_allocations ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/delivery_net/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-delivery/47c268fc664216b2/out/delivery_net-47c268fc664216b2)
+test errors::delivery_net_codes_2033_2030_2024_2028 ... ok
+test errors::delivery_net_from_error_uses_the_map ... ok
+test errors::delivery_net_map_23505_net_key_only ... ok
+test errors::delivery_net_map_p0001_rules ... ok
+test result: ok. 57 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/delivery_net_lint/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-delivery/0ea3f3b2fa18ac1f/out/delivery_net_lint-0ea3f3b2fa18ac1f)
+test result: ok. 24 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
+     Running tests/extra_short/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-delivery/b648d909eae02395/out/extra_short-b648d909eae02395)
+test closed_short_stamp::settle_stamp_error_returned_unchanged ... ok
+test errors::extra_short_errors_typed_zero_writes ... ok
+test net_members::d_membership_read_error_returned_unchanged ... ok
+test net_members::g_net_stamp_error_returned_unchanged ... ok
+test result: ok. 32 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/extra_short_settlement/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-delivery/da13e6296bc45724/out/extra_short_settlement-da13e6296bc45724)
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/handover/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-delivery/785a67566a87e7f7/out/handover-785a67566a87e7f7)
+test errors::handover_errors_typed_zero_writes ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/m0213_nonzero/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-delivery/683843d1f7eada29/out/m0213_nonzero-683843d1f7eada29)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/net_ask/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-delivery/efa101adac80aade/out/net_ask-efa101adac80aade)
+test fix::net_ask_fix_fence_lost_and_seam_error ... ok
+test unit::net_ask_error_map ... ok
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/pg/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-delivery/20bd42604bb6ba96/out/pg-20bd42604bb6ba96)
+test extra_short::cr069_lock_trade_unknown_and_units_error ... ok
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/pg_delivery_net/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-delivery/e4b53c1e67567c4b/out/pg_delivery_net-e4b53c1e67567c4b)
+test errors::pg_delivery_net_error_map_port_error_passes_through ... ok
+test errors::pg_delivery_net_error_map_refusals_are_released_locked_with_code_in_detail ... ok
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-do/018c2688e74a2eff/out/toolaah_do-018c2688e74a2eff)
+test pg::error::tests::cr082_link_errors_carry_the_rule ... ok
+test pg::error::tests::cr082_live_do_unique_is_invoice_state_conflict ... ok
+test pg::error::tests::do_number_unique_is_series_conflict ... ok
+test pg::error::tests::doc_vault_fkey_is_not_found ... ok
+test pg::error::tests::lock_timeout_is_busy ... ok
+test pg::error::tests::pool_timeout_is_busy ... ok
+test pg::error::tests::serialization_and_deadlock_are_retry_exhausted ... ok
+test pg::error::tests::unknown_sqlstate_is_internal ... ok
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/approve/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-do/4375b250c8da2694/out/approve-4375b250c8da2694)
+test ask_errors::approve_ask_errors_typed_zero_writes ... ok
+test errors::approve_errors_typed_zero_writes ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/checks/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-do/a8312fe7c36a8c24/out/checks-a8312fe7c36a8c24)
+test checks::checks_errors_typed_zero_writes ... ok
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/do_number/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-do/495214e734a7f1af/out/do_number-495214e734a7f1af)
+test errors_display_the_number ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/future_pack/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-do/34ce3616f665b28c/out/future_pack-34ce3616f665b28c)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/issue/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-do/f922ac692d5576a5/out/issue-f922ac692d5576a5)
+test cr094::cr094_failing_rule_blocks_with_the_preview_error_and_no_insert ... ok
+test errors::issue_errors_typed_zero_writes ... ok
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/pg/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-do/0e61aaa7f186f520/out/pg-0e61aaa7f186f520)
+test result: ok. 72 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-docs/e02009ac977d5110/out/toolaah_docs-e02009ac977d5110)
+test pg::error::tests::deadlock_40p01_is_retry_exhausted ... ok
+test pg::error::tests::detail_never_carries_the_message ... ok
+test pg::error::tests::lock_timeout_55p03_is_busy ... ok
+test pg::error::tests::pool_timeout_is_busy ... ok
+test pg::error::tests::serialization_failure_40001_is_retry_exhausted ... ok
+test pg::error::tests::unique_violation_23505_is_internal ... ok
+test pg::error::tests::unknown_sqlstate_is_internal ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/docstore/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-docs/84bfb2f797e6174f/out/docstore-84bfb2f797e6174f)
+test docstore::docstore_errors_typed_zero_writes ... ok
+test docstore::docstore_storage_errors_write_no_version ... ok
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.80s
+     Running tests/invoice/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-docs/c3b6e06d2a4b0bcd/out/invoice-c3b6e06d2a4b0bcd)
+test errors::invoice_error_codes_match_annex ... ok
+test errors::invoice_error_store_mapping ... ok
+test extra_billed_event_hook::invoice_extra_billed_rollback_on_store_error ... ok
+test net_line::invoice_net_line_new_errors_are_internal_500 ... ok
+test result: ok. 115 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/invoice_g7_races/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-docs/ca7ce24934ffaa81/out/invoice_g7_races-ca7ce24934ffaa81)
+test result: ok. 0 passed; 0 failed; 9 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/net_invoice_link/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-docs/336cf4dd0bf38316/out/net_invoice_link-336cf4dd0bf38316)
+test net_invoice_link_error_map ... ok
+test net_invoice_link_line_errors_map ... ok
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/pg/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-docs/dad14427426b766d/out/pg-dad14427426b766d)
+test extra_billed::append_event_returns_ledger_error_unchanged ... ok
+test series::tx_errors_are_returned_unchanged ... ok
+test result: ok. 33 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/raw_sql_invoice/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-docs/618f55863bd77796/out/raw_sql_invoice-618f55863bd77796)
+test result: ok. 0 passed; 0 failed; 40 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/series/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-docs/e6e03ff28d610393/out/series-e6e03ff28d610393)
+test series_errors_typed_zero_writes ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running unittests lib.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-e2e/8f2ceddfc7b6ec1b/out/toolaah_e2e-8f2ceddfc7b6ec1b)
+test cr_034_settle_stamp::tests::cr034_h05_zero_rows_is_false_not_error ... ok
+test cr_034_settle_stamp::tests::cr034_h08_deadline_error_unchanged ... ok
+test cr_034_settle_stamp::tests::cr034_h09_other_errors_unchanged ... ok
+test cr_101_bind_compose::check::check_usage_errors_exit_2 ... ok
+test latency::ai::w2w3::tests::parse_proc_status_missing_field_is_an_error ... ok
+test latency_ui::ui::real_clock_tests::real_clock_rows_noop_and_error_are_failed_with_reason ... ok
+test notes::fixture_tests::bar_count_missing_or_non_array_is_an_error ... ok
+test notes::fixture_tests::default_issuer_cmd_runs_psql_on_the_primary_and_stops_on_error ... ok
+test notes::fixture_tests::drain_passes_a_stub_error_through ... ok
+test notes::fixture_tests::now_utc_micros_missing_or_not_an_integer_is_an_error ... ok
+test notes::fixture_tests::seed_cmd_runs_psql_on_the_primary_and_stops_on_error ... ok
+test notes::fixture_tests::step_until_passes_errors_through ... ok
+test notes::tests::malformed_reply_is_an_error ... ok
+test notes::tests::problem_json_4xx_is_a_reply_not_an_error ... ok
+test notes::tests::refused_connection_is_connect_error ... ok
+test replay::tests::harness_unreachable_stack_is_an_error ... ok
+test stack::tests::stack_errors_typed_zero_writes ... ok
+test result: ok. 343 passed; 0 failed; 116 ignored; 0 measured; 0 filtered out; finished in 22.34s
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-excess/67c9a47e9e26baa8/out/toolaah_excess-67c9a47e9e26baa8)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/excess/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-excess/325ac544cf22e0cb/out/excess-325ac544cf22e0cb)
+test excess::excess_errors_typed_zero_writes ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/pg/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-excess/1b5206a08c9c5933/out/pg-1b5206a08c9c5933)
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-idem/6736650dd9a207ca/out/toolaah_idem-6736650dd9a207ca)
+test idem::pg::tests::pool_timeout_is_busy_other_errors_are_internal ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/idem/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-idem/2f1ee2c2c5fa2e1e/out/idem-2f1ee2c2c5fa2e1e)
+test idem_m03::idem_errors_typed_zero_writes ... ok
+test idem_m03::idem_release_own_store_errors_zero_writes ... ok
+test result: ok. 38 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-ingest/df7c4c145f3d8f20/out/toolaah_ingest-df7c4c145f3d8f20)
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+     Running tests/bomb/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-ingest/cb053258b575256e/out/bomb-cb053258b575256e)
+test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.79s
+     Running tests/pdf/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-ingest/005316f710484300/out/pdf-005316f710484300)
+test errors::pdf_errors_typed_zero_writes ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.55s
+     Running tests/xlsx/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-ingest/41a44e4484000838/out/xlsx-41a44e4484000838)
+test xlsx_errors_typed_zero_writes ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.54s
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-ledger/f1b48c94f156f9d9/out/toolaah_ledger-f1b48c94f156f9d9)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/append/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-ledger/2674e22c91dcac57/out/append-2674e22c91dcac57)
+test append_chain::append_errors_typed_zero_writes ... ok
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/reverse/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-ledger/c73ce428ed20f90a/out/reverse-c73ce428ed20f90a)
+test reverse_errors_seq_overflow_internal_zero_writes ... ok
+test reverse_hash_rule_error_returned_no_writes ... ok
+test reverse_errors_typed_zero_writes ... ok
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-metrics/81b3a42b31a464ab/out/toolaah_metrics-81b3a42b31a464ab)
+test pg::error::tests::deadlock_40p01_is_retry_exhausted ... ok
+test pg::error::tests::detail_never_carries_the_message ... ok
+test pg::error::tests::lock_timeout_55p03_is_busy ... ok
+test pg::error::tests::pool_timeout_is_busy ... ok
+test pg::error::tests::serialization_failure_40001_is_retry_exhausted ... ok
+test pg::error::tests::unique_violation_23505_is_internal ... ok
+test pg::error::tests::unknown_sqlstate_is_internal ... ok
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running unittests src/bin/bench_rss.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-metrics/fd15eca73f99364d/out/bench_rss-fd15eca73f99364d)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.06s
+     Running tests/dead_rows/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-metrics/79c3657fa33adef9/out/dead_rows-79c3657fa33adef9)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/metrics/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-metrics/a6f38ef058aaf5cc/out/metrics-a6f38ef058aaf5cc)
+test metrics::metrics_errors_typed_zero_writes ... ok
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/pg/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-metrics/f03626c7bf58c917/out/pg-f03626c7bf58c917)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-notes/c6a3b1f58f0ca2e3/out/toolaah_notes-c6a3b1f58f0ca2e3)
+test store::tests::unknown_sqlstate_and_other_errors_are_internal ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/calc.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-notes/623ab157567a2258/out/calc-623ab157567a2258)
+test overflow_is_an_error ... ok
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/invoice_adjust/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-notes/47beed1121ce94b7/out/invoice_adjust-47beed1121ce94b7)
+test invoice_adjust_error_mapping ... ok
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/lock_order.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-notes/14c99a76a800ed08/out/lock_order-14c99a76a800ed08)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/net_settle_note/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-notes/ae8b3c6b36cb3449/out/net_settle_note-ae8b3c6b36cb3449)
+test net_settle_note::net_settle_note_error_map ... ok
+test result: ok. 25 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/note.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-notes/5b8b8fc852acd60a/out/note-5b8b8fc852acd60a)
+test result: ok. 37 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/note_settlement_nullable.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-notes/9ece5ca289d3d42c/out/note_settlement_nullable-9ece5ca289d3d42c)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/race/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-notes/ea00024e5f6ced9c/out/race-ea00024e5f6ced9c)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/settle.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-notes/c27a75dbee08f33e/out/settle-c27a75dbee08f33e)
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/short_settle_note/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-notes/ae90dcc631b85821/out/short_settle_note-ae90dcc631b85821)
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/store.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-notes/707c536f822982cc/out/store-707c536f822982cc)
+test trade_cutter_passes_store_and_cut_errors_through ... ok
+test result: ok. 32 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-notify/69a9268efbe719c5/out/toolaah_notify-69a9268efbe719c5)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/alloc_weight/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-notify/f8e508afc9d29fed/out/alloc_weight-f8e508afc9d29fed)
+test alloc_weight_validation_errors ... ok
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/carry_settle_ask/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-notify/f96dea46d8a4e81f/out/carry_settle_ask-f96dea46d8a4e81f)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/client_confirm/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-notify/f696a1fdca1c015d/out/client_confirm-f696a1fdca1c015d)
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/confirm/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-notify/1656b53cffabb121/out/confirm-1656b53cffabb121)
+test errors::confirm_errors_typed_zero_writes ... ok
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/file_send/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-notify/04e710b19076fb4f/out/file_send-04e710b19076fb4f)
+test file_send_errors_typed_zero_writes ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/held_alert/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-notify/3d395c1dbb7cbf4e/out/held_alert-3d395c1dbb7cbf4e)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/net_ask/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-notify/f25eee93d217b6f0/out/net_ask-f25eee93d217b6f0)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/notifier/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-notify/548133e92a463cfd/out/notifier-548133e92a463cfd)
+test notifier_group_note_every_error_code ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/pending_delivery/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-notify/85744193861843c2/out/pending_delivery-85744193861843c2)
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-outbox/c50373211cb96155/out/toolaah_outbox-c50373211cb96155)
+test pg::error::tests::durations_past_i64_micros_are_internal ... ok
+test pg::error::tests::other_errors_are_internal ... ok
+test pg::error::tests::serialization_and_deadlock_are_retry_exhausted ... ok
+test pg::error::tests::pool_timeout_and_lock_timeout_are_busy ... ok
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/booking_post/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-outbox/ddd35440446bfc6f/out/booking_post-ddd35440446bfc6f)
+test booking_post_cas::booking_post_error_code_nums ... ok
+test booking_post_lint_lock_order::booking_post_lock_order_unresolved_const_is_an_error ... ok
+test result: ok. 65 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/digest/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-outbox/d09928e2e7223ebe/out/digest-d09928e2e7223ebe)
+test errors::digest_errors_typed_zero_writes ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/gate_races/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-outbox/dad632fb23564197/out/gate_races-dad632fb23564197)
+test matrix::gate_read_error_stays_new ... ok
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+     Running tests/handoff/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-outbox/4962327bdb822b02/out/handoff-4962327bdb822b02)
+test errors::gate_read_error_leaves_row_new ... ok
+test errors::quorum_lost_at_begin_hands_nothing ... ok
+test errors::held_on_commit_hands_nothing ... ok
+test result: ok. 24 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.67s
+     Running tests/m21_handoff_bench/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-outbox/d065d9bef702fa64/out/m21_handoff_bench-d065d9bef702fa64)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/query_escalate/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-outbox/a39bf63e72b0535a/out/query_escalate-a39bf63e72b0535a)
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/queue/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-outbox/2995c645ef4ff4b3/out/queue-2995c645ef4ff4b3)
+test errors::queue_errors_typed_zero_writes ... ok
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/scheduler/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-outbox/5f18c180d64991cf/out/scheduler-5f18c180d64991cf)
+test scheduler::errors::scheduler_errors_typed_zero_writes ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-party/d0380b3539ed55a8/out/toolaah_party-d0380b3539ed55a8)
+test pg::error::tests::party_foreign_key_is_not_found ... ok
+test pg::error::tests::pool_timeout_and_lock_timeout_are_busy ... ok
+test pg::error::tests::serialization_and_deadlock_are_retry_exhausted ... ok
+test pg::error::tests::unique_violations_match_the_core_pre_checks ... ok
+test pg::error::tests::unknown_sqlstate_and_other_errors_are_internal ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/contacts/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-party/ac5850dd7176d9ed/out/contacts-ac5850dd7176d9ed)
+test errors::contacts_add_blank_number_is_blank_only ... ok
+test errors::contacts_add_blank_fields_validation_zero_writes ... ok
+test errors::contacts_add_invalid_number_reported_with_other_blank_fields ... ok
+test errors::contacts_add_invalid_number_format_zero_writes ... ok
+test errors::contacts_add_one_blank_field_names_only_it ... ok
+test errors::contacts_set_nickname_blank_validation_zero_writes ... ok
+test errors::contacts_store_errors_pass_through ... ok
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/cr201_grants/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-party/64f83baeb6ad0fe4/out/cr201_grants-64f83baeb6ad0fe4)
+test result: ok. 1 passed; 0 failed; 3 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/jid_lookup/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-party/d2c728d2cf60cba1/out/jid_lookup-d2c728d2cf60cba1)
+test jid_lookup_reader_error_passes_through_without_audit ... ok
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/numbers_alias/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-party/fdb58dbd2b376ed1/out/numbers_alias-fdb58dbd2b376ed1)
+test numbers_alias::numbers_alias_errors_typed_zero_writes ... ok
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/party_service/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-party/f594e8570f353b10/out/party_service-f594e8570f353b10)
+test errors::party_service_errors_typed_zero_writes ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/pg/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-party/2773707a5ec37fad/out/pg-2773707a5ec37fad)
+test result: ok. 50 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/send_switch/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-party/aa5ec697737fa06e/out/send_switch-aa5ec697737fa06e)
+test default_off::send_switch_get_store_error_passes_through ... ok
+test flip::send_switch_set_store_errors_pass_through ... ok
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-ports/035fecd1e8f25d40/out/toolaah_ports-035fecd1e8f25d40)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/ports.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-ports/306b0ab7932e4321/out/ports-306b0ab7932e4321)
+test ports::error_codes_match_errors_toml ... ok
+test ports::pure_port_errors_are_copy ... ok
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-pricing/365e986f588cb906/out/toolaah_pricing-365e986f588cb906)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/calc/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-pricing/dd964ac2fbd83ee1/out/calc-dd964ac2fbd83ee1)
+test calc_price_errors_pass_through ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+     Running tests/net/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-pricing/b5b7d0e500075104/out/net-b5b7d0e500075104)
+test net_errors_typed_zero_writes ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/round_inr/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-pricing/b9f08f3c53d36647/out/round_inr-b9f08f3c53d36647)
+test round_inr_errors_typed_zero_writes ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/spot/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-pricing/da65f12d5143f256/out/spot-da65f12d5143f256)
+test spot::spot_errors_typed_zero_writes ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-read/27f37c54b2ccd664/out/toolaah_read-27f37c54b2ccd664)
+test pg::error::tests::pg_db_error_is_internal_without_sql_text ... ok
+test pg::error::tests::pg_limit_past_i64_is_internal ... ok
+test pg::error::tests::pg_map_57014_is_statement_timeout ... ok
+test pg::error::tests::pg_map_other_sqlstate_is_internal ... ok
+test pg::error::tests::pg_map_row_not_found_and_pool_timeout_are_internal ... ok
+test trade_view::pg::tests::trade_view_pg_db_error_is_internal_without_detail ... ok
+test pg::error::tests::pg_map_never_leaks_the_db_message ... ok
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/delivery_net_g7/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-read/1c442f0c00d40c75/out/delivery_net_g7-1c442f0c00d40c75)
+test result: ok. 0 passed; 0 failed; 30 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/pending_delivery/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-read/5f50805938995403/out/pending_delivery-5f50805938995403)
+test wa::pending_delivery_wa_help_runs_no_query_and_no_error ... ok
+test result: ok. 35 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+     Running tests/pending_delivery_g7/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-read/3085a52195ab0b70/out/pending_delivery_g7-3085a52195ab0b70)
+test result: ok. 2 passed; 0 failed; 15 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/pending_net/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-read/735ebdc6d4dbd14b/out/pending_net-735ebdc6d4dbd14b)
+test line::pending_net_overflow_is_an_error ... ok
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/pg/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-read/900b59ac920280fd/out/pg-900b59ac920280fd)
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/status_sse/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-read/21647d444bf99dd9/out/status_sse-21647d444bf99dd9)
+test errors::status_sse_errors_typed_zero_writes ... ok
+test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/views/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-read/18274a40cb6feea8/out/views-18274a40cb6feea8)
+test errors::views_errors_typed_zero_writes ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-recon/485f72272dde420f/out/toolaah_recon-485f72272dde420f)
+test pg::error::tests::lock_timeout_is_busy ... ok
+test pg::error::tests::pool_timeout_is_busy ... ok
+test pg::error::tests::row_not_found_is_internal ... ok
+test pg::error::tests::unknown_sqlstate_is_internal ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/eod/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-recon/287a5ea36ba7c7f4/out/eod-287a5ea36ba7c7f4)
+test errors::eod_errors_typed_zero_writes ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/nightly/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-recon/14efb70685be3dd3/out/nightly-14efb70685be3dd3)
+test errors::nightly_errors_typed_zero_writes ... ok
+test errors::nightly_errors_typed_zero_writes_excess_fails ... ok
+test errors::nightly_errors_typed_zero_writes_lots_out_of_order ... ok
+test errors::nightly_errors_typed_zero_writes_excess_out_of_order ... ok
+test errors::nightly_errors_typed_zero_writes_shadow_diff_fails_after_mismatches ... ok
+test errors::nightly_errors_typed_zero_writes_second_page_fails_after_mismatch ... ok
+test errors::nightly_errors_typed_zero_writes_page_not_after_cursor ... ok
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/pg/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-recon/5bba492979667329/out/pg-5bba492979667329)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/service/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-recon/5a60817aeefd5b18/out/service-5a60817aeefd5b18)
+test service_passes_errors_through_unchanged ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-render/9175576126a07b25/out/toolaah_render-9175576126a07b25)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/allot_xlsx/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-render/0647703e1bc70ab5/out/allot_xlsx-0647703e1bc70ab5)
+test allot_xlsx_errors_kind ... ok
+test allot_xlsx_errors_layout ... ok
+test allot_xlsx_errors_model ... ok
+test allot_xlsx_errors_xlsx_writer ... ok
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.91s
+     Running tests/do_doc/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-render/2bc1ad42670193d5/out/do_doc-2bc1ad42670193d5)
+test do_doc_errors_typed_zero_writes ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.00s
+     Running tests/note_pdf/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-render/f9d801045c536e80/out/note_pdf-f9d801045c536e80)
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+     Running tests/pack/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-render/9d03ab3d66b7eaad/out/pack-9d03ab3d66b7eaad)
+test pack_errors_typed_zero_writes ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s
+     Running tests/proforma/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-render/e83313249e1fe701/out/proforma-e83313249e1fe701)
+test proforma_errors_typed_zero_writes ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
+     Running tests/world/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-render/c212e2c4e7f2c3ee/out/world-c212e2c4e7f2c3ee)
+test world::world_errors_typed_zero_writes ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-settings/9ebac183a5bf6bf9/out/toolaah_settings-9ebac183a5bf6bf9)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/dest_jid/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-settings/9653e8a23da2bb63/out/dest_jid-9653e8a23da2bb63)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/outbound_gate/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-settings/65212e83d7079bd9/out/outbound_gate-65212e83d7079bd9)
+test gate::outbound_gate_read_error_is_err_never_open ... ok
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/settings_store/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-settings/f42fb0eefa29901c/out/settings_store-f42fb0eefa29901c)
+test errors::settings_store_errors_typed_zero_writes ... ok
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/site_config/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-settings/f4ae7668c0e5ab09/out/site_config-f4ae7668c0e5ab09)
+test errors::site_config_errors_typed_zero_writes ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-sheet/baefd9c03d26e31f/out/toolaah_sheet-baefd9c03d26e31f)
+test pg::error::tests::other_errors_are_query_failed ... ok
+test pg::error::tests::pool_timeout_is_fixed_text ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running unittests src/bin/sheet_dry_run.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-sheet/819aa03c23702c00/out/sheet_dry_run-819aa03c23702c00)
+test tests::oversize_multibyte_record_is_not_a_utf8_error ... ok
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/env_guard/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-sheet/74256ef2dff42e1a/out/env_guard-74256ef2dff42e1a)
+test error_display_has_no_id ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/import/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-sheet/a7e22bf1e01d60d5/out/import-a7e22bf1e01d60d5)
+test import::import_errors_typed_zero_writes ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/mirror/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-sheet/e6745aa80eaf1880/out/mirror-e6745aa80eaf1880)
+test mirror_errors::mirror_errors_typed_zero_writes ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/net_col_t/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-sheet/9dd3319ea4fca217/out/net_col_t-9dd3319ea4fca217)
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/pg/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-sheet/0822482844fdaa7f/out/pg-0822482844fdaa7f)
+test t9d_closed_pool_is_fixed_seam_error ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/rollback/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-sheet/1849643ac7b2a6c1/out/rollback-1849643ac7b2a6c1)
+test rollback_errors_typed_zero_writes ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/service/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-sheet/2e9bb4c6c77f17b7/out/service-2e9bb4c6c77f17b7)
+test service_e_port_errors_equal_operation_errors ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/shadow_diff/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-sheet/8eda3a9489e1280d/out/shadow_diff-8eda3a9489e1280d)
+test shadow_diff_at_fr_98_a_reply_time_error_rate ... ok
+test shadow_diff_errors_typed_zero_writes ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-stock/b215069bb279eeed/out/toolaah_stock-b215069bb279eeed)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/dup_bar/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-stock/b66ed0c011ccdd95/out/dup_bar-b66ed0c011ccdd95)
+test dup_bar::dup_bar_errors_typed_zero_writes ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/peti/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-stock/6ba929218e5f745a/out/peti-6ba929218e5f745a)
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+     Running tests/pg/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-stock/f10b18fb9f733247/out/pg-f10b18fb9f733247)
+test result: ok. 42 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.00s
+     Running tests/receipt/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-stock/f99a24c5266abb57/out/receipt-f99a24c5266abb57)
+test receipt::receipt_errors_typed_zero_writes ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-tax/418ce8c1706462b5/out/toolaah_tax-418ce8c1706462b5)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/payable/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-tax/a208d0c0a355cfac/out/payable-a208d0c0a355cfac)
+test payable::reconcile::cr_105_large_diff_warns_not_error ... ok
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/tax/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-tax/0e318c4fd582c72c/out/tax-0e318c4fd582c72c)
+test tax::tax_errors_typed_zero_writes ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-trade/4d27b50766e461b7/out/toolaah_trade-4d27b50766e461b7)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/booking_post_hook/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-trade/ec1e6538b907ec74/out/booking_post_hook-ec1e6538b907ec74)
+test booking_post_hook_error_propagates_through_dyn ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/confirm_hook/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-trade/3b077cd619da58d3/out/confirm_hook-3b077cd619da58d3)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/create/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-trade/ee2f194fbd3d6351/out/create-ee2f194fbd3d6351)
+test errors::create_errors_typed_zero_writes ... ok
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/cut_qty/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-trade/a7c33081ce0f2293/out/cut_qty-a7c33081ce0f2293)
+test cut_qty_call_order_and_store_errors ... ok
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/fix_cancel/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-trade/c648a1add55155f6/out/fix_cancel-c648a1add55155f6)
+test fix_cancel::fix_cancel_errors_typed_zero_writes ... ok
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/pg/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-trade/44316838a6ebdf35/out/pg-44316838a6ebdf35)
+test pg_ledger_error_rolls_back_insert_and_set_qty ... ok
+test result: ok. 33 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/premium/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-trade/2be0d8bf1fa89707/out/premium-2be0d8bf1fa89707)
+test premium_errors_typed_zero_writes ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/total_more/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-trade/4327e30670c3b063/out/total_more-4327e30670c3b063)
+test total_more_errors_typed_zero_writes ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-types/762558c3f6762d46/out/toolaah_types-762558c3f6762d46)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/types_clock.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-types/3413ae03318768ac/out/types_clock-3413ae03318768ac)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-vault/2c13c7fea1c1448b/out/toolaah_vault-2c13c7fea1c1448b)
+test pg::error::tests::detail_never_carries_sqlx_text ... ok
+test pg::error::tests::pool_timeout_is_busy ... ok
+test pg::error::tests::sqlstate_mapping ... ok
+test delivery::tests::email_not_enabled_passes_through_and_other_errors_stay_internal ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/delivery/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-vault/d46ede333f0d9427/out/delivery-d46ede333f0d9427)
+test errors::delivery_errors_typed_zero_writes ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/pg/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-vault/6ba86f25c12cbdba/out/pg-6ba86f25c12cbdba)
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/senders/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-vault/7e0392813d69d54b/out/senders-7e0392813d69d54b)
+test errors::email_failure ... ok
+test errors::failures_through_delivery_are_internal ... ok
+test errors::outbox_commit_failure ... ok
+test errors::outbox_enqueue_failure_never_commits ... ok
+test errors::outbox_tx_failure ... ok
+test no_secret::delivery_errors_carry_no_secret_or_target ... ok
+test no_secret::errors_carry_no_secret_or_target ... ok
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/templates/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-vault/6e3b412eca780231/out/templates-6e3b412eca780231)
+test templates::templates_errors_typed_zero_writes ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/vaults/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-vault/4f2310ab7f6005ac/out/vaults-4f2310ab7f6005ac)
+test vaults_errors_typed_zero_writes ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-wa-flow/bc40edac45983ab9/out/toolaah_wa_flow-bc40edac45983ab9)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/inbound_flow/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-wa-flow/c584e66e2dda390e/out/inbound_flow-c584e66e2dda390e)
+test asks::cr176_ask_errors ... ok
+test asks::cr188_ask_errors_are_dropped ... ok
+test cr165_answer_errors ... ok
+test inbound_flow_apply_error_becomes_group_note ... ok
+test inbound_flow_apply_error_status_follows_code ... ok
+test inbound_flow_errors_typed_zero_writes ... ok
+test result: ok. 52 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.66s
+     Running tests/qty_cut/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-wa-flow/2fa53ff08ddabf83/out/qty_cut-2fa53ff08ddabf83)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/reply_edit/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-wa-flow/c7bf0f2dfea6266a/out/reply_edit-c7bf0f2dfea6266a)
+test errors::reply_edit_errors_typed_zero_writes_alias_error_passes_through ... ok
+test errors::reply_edit_errors_typed_zero_writes_ambiguous_from_edit ... ok
+test errors::reply_edit_errors_typed_zero_writes_file_lookup_fails ... ok
+test errors::reply_edit_errors_typed_zero_writes_file_send_fails ... ok
+test errors::reply_edit_errors_typed_zero_writes_trade_lookup_fails_on_edit ... ok
+test errors::reply_edit_errors_typed_zero_writes_trade_lookup_fails_on_status ... ok
+test errors::reply_edit_errors_typed_zero_writes_version_stale_no_retry ... ok
+test port::reply_edit_wa_text_has_no_error_code ... ok
+test result: ok. 42 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-wa-parse/ba1c953f944a94a8/out/toolaah_wa_parse-ba1c953f944a94a8)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/booking/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-wa-parse/4557fd95f789ea8f/out/booking-4557fd95f789ea8f)
+test booking_errors_typed_zero_writes ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.94s
+     Running tests/extra_short_settlement/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-wa-parse/d5e5ccc91827e3e0/out/extra_short_settlement-d5e5ccc91827e3e0)
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.42s
+     Running tests/groups/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-wa-parse/38bc81e617b1a3f3/out/groups-38bc81e617b1a3f3)
+test groups_errors_typed_zero_writes ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
+     Running tests/more/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-wa-parse/142602c318148bcf/out/more-142602c318148bcf)
+test more_errors_typed_zero_writes ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.28s
+     Running tests/net_fix/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-wa-parse/df746a051a9d19dc/out/net_fix-df746a051a9d19dc)
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+     Running tests/number_kind/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-wa-parse/c356a2cd9ea89cbd/out/number_kind-c356a2cd9ea89cbd)
+test number_kind_errors_typed_zero_writes ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+     Running tests/qty_cut/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-wa-parse/8ed9c4dc5a31ac22/out/qty_cut-8ed9c4dc5a31ac22)
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+     Running tests/total/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-wa-parse/c501609703745269/out/total-c501609703745269)
+test total_errors_typed_zero_writes ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s
+     Running tests/wa_parser/main.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-wa-parse/be7ea78e41862e1f/out/wa_parser-be7ea78e41862e1f)
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.04s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+toolaah checks passed
+exit 0

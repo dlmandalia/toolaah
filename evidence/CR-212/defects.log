@@ -1,0 +1,33 @@
+date: 2026-12-30T10:35:10Z; os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS; checkout: 6e8a036f (factory/455-cr-212-prod-boot)
+TOOLAAH_TEST_DB_URL: unset (as in the gate's cargo test --workspace step)
+$ cargo test -p toolaah-core-bin --locked --test pg_slots
+test alloc_and_delivery_unset_without_units ... ok
+test do_service_unset_without_default_issuer ... ok
+test pg_slots_set_with_no_io ... ok
+test no_handle_leaves_u2_00q_slots_unset ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+exit 0
+
+TOOLAAH_TEST_DB_URL: set (throwaway postgres:16 container cr212-r3-pg on 127.0.0.1:9871, removed after the run; not toolaah-test, 55432, toolaah-rsc-pg, rakazo* or bullion*)
+$ cargo test -p toolaah-core-bin --locked --no-fail-fast --test pg_boot --test wire_read --test wire_trades --test pending_delivery_route --test pg_slots -- pg_boot wire_read_events at_fr_74_a pending_delivery_route_real_pg_report pg_slots no_handle do_service alloc_and
+     Running tests/pending_delivery_route.rs 
+test pg::pending_delivery_route_real_pg_report ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.93s
+     Running tests/pg_boot.rs 
+test pg_boot_without_handle_leaves_slots_unset ... ok
+test pg_boot ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.68s
+     Running tests/pg_slots.rs 
+test do_service_unset_without_default_issuer ... ok
+test pg_slots_set_with_no_io ... ok
+test alloc_and_delivery_unset_without_units ... ok
+test no_handle_leaves_u2_00q_slots_unset ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/wire_read.rs 
+test wire_read_events ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 1.00s
+     Running tests/wire_trades.rs 
+test at_fr_74_a ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.76s
+exit 0
+skip lines in the DB run: 0

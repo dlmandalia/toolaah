@@ -1,0 +1,43 @@
+date: 2026-12-30T10:05:14Z; os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS; checkout: bbe55b24 (factory/455-cr-212-prod-boot)
+TOOLAAH_TEST_DB_URL: set (throwaway postgres:16 container cr212-r2-pg on 127.0.0.1:9871, removed after the run; not toolaah-test, 55432, toolaah-rsc-pg, rakazo* or bullion*)
+$ cargo test -p toolaah-core-bin --locked --test wire_recon_sheet_vault -- --nocapture --test-threads=1
+     Running tests/wire_recon_sheet_vault.rs (/home/dipen/.cargo-target/977/debug/build/toolaah-core-bin/520880aee19f0de1/out/wire_recon_sheet_vault-520880aee19f0de1)
+
+running 12 tests
+test cr212_disabled_mail_is_not_enabled ... ok
+test cr212_disabled_sheet_methods_are_not_enabled ... ok
+test cr212_eod_is_not_enabled ... ok
+test cr212_nightly_returns_other_shadow_diff_errors ... ok
+test cr212_nightly_skips_only_the_sheet_step_when_disabled ... nightly recon: sheet mirror check skipped (Sheet disabled)
+nightly recon: sheet mirror check skipped (Sheet disabled)
+ok
+test pg::cr212_busy_sheet_mirror_row_still_retries ... toolaah-core-bin: outbox: row 1 (sheet_mirror) failed: BUSY (3004): sheet busy
+ok
+test pg::cr212_config_slots_follow_the_setting_table ... toolaah-core-bin: AllocService unset: no units snapshot
+toolaah-core-bin: Units unset: no units snapshot
+toolaah-core-bin: DoService unset: no valid default_issuer setting
+toolaah-core-bin: DeliveryService unset: no units snapshot
+toolaah-core-bin: Asks unset: no valid default_issuer setting
+toolaah-core-bin: SettleService unset: no valid fr60_bullion_jid / fr60_delivery_jid setting
+ok
+test pg::cr212_disabled_sheet_mirror_row_is_dead_and_the_batch_goes_on ... toolaah-core-bin: outbox: row 1 (sheet_mirror) not enabled: VALIDATION (1001): not enabled: Sheet (M27) is disabled; DEAD, not retried
+toolaah-core-bin: ERROR outbox row 1 kind sheet_mirror DEAD after 1 attempts; outbox_dead_total=1
+ok
+test pg::cr212_invoice_supersede_mirror_row_follows_the_setting ... ok
+test pg::cr212_outbox_worker_retries_the_retire_after_a_lock_timeout ... toolaah-core-bin: outbox: retiring open invoice_sheet_mirror rows failed: error returned from database: canceling statement due to lock timeout at line 3387; retrying next pass
+toolaah-core-bin: outbox: Sheet disabled; retired 2 open invoice_sheet_mirror rows
+ok
+test pg::cr212_outbox_worker_startup_retires_open_invoice_sheet_mirror_rows ... toolaah-core-bin: outbox: Sheet disabled; retired 2 open invoice_sheet_mirror rows
+toolaah-core-bin: outbox: row 6 (render) failed: INTERNAL (9001): outbox kind render: no payload contract on this base
+toolaah-core-bin: outbox: row 6 (render) failed: INTERNAL (9001): outbox kind render: no payload contract on this base
+ok
+test pg::cr212_wired_vault_delivery_per_method ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.43s
+
+exit 0
+$ cargo test -p toolaah-core-bin --locked --lib features_disabled
+test features_disabled::tests::not_enabled_matches_its_path_only ... ok
+test features_disabled::tests::disabled_is_only_the_json_string_disabled ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 53 filtered out; finished in 0.00s
+exit 0
