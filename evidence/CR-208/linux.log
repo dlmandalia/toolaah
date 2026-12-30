@@ -1,0 +1,214 @@
+date: 2026-12-30T10:54:57Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+rust: rustc 1.100.0 (0ef1bc386 2026-11-09)
+commit: f191487b (factory/452-cr-208-working-pc)
+postgres: postgres (PostgreSQL) 16.16 (Debian 16.16-1.pgdg13+1)
+container: cr208-pg16-2631213 on 127.0.0.1:58208 (trust, no password)
+$ TOOLAAH_TEST_DB_URL=postgres://postgres@127.0.0.1:58208/postgres TOOLAAH_REQUIRE_PG=1 cargo test -p toolaah-sheet --locked --features postgres
+   Compiling toolaah-sheet v0.1.0 (/home/dipen/toolaah-wt/452-cr-208-working-pc/crates/toolaah-sheet)
+    Finished `test` profile [unoptimized] target(s) in 3.04s
+     Running unittests src/lib.rs (/home/dipen/.cargo-target/972/debug/build/toolaah-sheet/ee948ec8c03db717/out/toolaah_sheet-ee948ec8c03db717)
+
+running 23 tests
+test pg::error::tests::pool_timeout_is_fixed_text ... ok
+test sheet_import::args::tests::full_command_line ... ok
+test sheet_import::args::tests::confirm_prod_without_apply_is_a_usage_error ... ok
+test pg::error::tests::other_errors_are_query_failed ... ok
+test sheet_import::args::tests::dry_run_is_the_default ... ok
+test sheet_import::args::tests::usage_errors ... ok
+test sheet_import::config::tests::production_guard ... ok
+test sheet_import::db::tests::failures_are_fixed_text ... ok
+test sheet_import::config::tests::loads_url_user_and_sync_mode ... ok
+test sheet_import::input::tests::bookings_integer_ref_and_blank_rate ... ok
+test sheet_import::config::tests::bad_configs_are_errors ... ok
+test sheet_import::config::tests::password_never_in_debug_or_errors ... ok
+test sheet_import::input::tests::contacts_accept_and_reject ... ok
+test sheet_import::input::tests::content_hash_is_stable_and_changes_with_any_cell ... ok
+test sheet_import::input::tests::parties_blank_code_or_gstin_rejected ... ok
+test sheet_import::input::tests::parties_accept_and_reject ... ok
+test sheet_import::input::tests::missing_column_and_oversize_are_file_errors ... ok
+test sheet_import::report::tests::kg_arithmetic ... ok
+test sheet_import::input::tests::vaults_accept_and_reject ... ok
+test sheet_import::report::tests::reconcile_exact_match_is_ok ... ok
+test sheet_import::report::tests::reconcile_one_unit_off_is_a_mismatch ... ok
+test sheet_import::report::tests::rejected_wins_and_json_has_the_named_keys ... ok
+test sheet_import::db::tests::unreachable_database_is_a_fixed_failure ... ok
+
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.00s
+
+     Running unittests src/bin/sheet_dry_run.rs (/home/dipen/.cargo-target/972/debug/build/toolaah-sheet/cc984e0eacf99d29/out/sheet_dry_run-cc984e0eacf99d29)
+
+running 10 tests
+test tests::oversize_first_data_record_names_record_2 ... ok
+test tests::at_fr_87_a ... ok
+test tests::at_fr_41_a ... ok
+test tests::oversize_header_exits_2_with_no_report ... ok
+test tests::oversize_multibyte_record_is_not_a_utf8_error ... ok
+test tests::oversize_single_line_record_exits_2 ... ok
+test tests::record_of_exactly_the_limit_is_accepted ... ok
+test tests::oversize_unbalanced_quote_spanning_lines_exits_2 ... ok
+test tests::oversize_read_consumes_at_most_limit_plus_one ... ok
+test tests::sheet_import_dry_run_smoke ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running unittests src/bin/sheet_import.rs (/home/dipen/.cargo-target/972/debug/build/toolaah-sheet/c64a5f494f55bb03/out/sheet_import-c64a5f494f55bb03)
+
+running 5 tests
+test tests::confirm_prod_without_apply_exits_2 ... ok
+test tests::no_arguments_is_usage ... ok
+test tests::production_apply_exits_2_and_connects_to_nothing ... ok
+test tests::missing_report_directory_exits_2_before_the_database ... ok
+test tests::unreachable_database_exits_3_without_the_password ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.00s
+
+     Running tests/env_guard/main.rs (/home/dipen/.cargo-target/972/debug/build/toolaah-sheet/b06bc0a2b2d1ddd2/out/env_guard-b06bc0a2b2d1ddd2)
+
+running 5 tests
+test error_display_has_no_id ... ok
+test non_prod_same_id_refused ... ok
+test non_prod_different_ids_ok ... ok
+test non_prod_same_id_with_whitespace_refused ... ok
+test prod_same_id_ok ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/import/main.rs (/home/dipen/.cargo-target/972/debug/build/toolaah-sheet/948726083f3156f0/out/import-948726083f3156f0)
+
+running 4 tests
+test import::at_fr_87_a ... ok
+test import::import_implements_port_against_mock ... ok
+test import::at_fr_41_a ... ok
+test import::import_errors_typed_zero_writes ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/mirror/main.rs (/home/dipen/.cargo-target/972/debug/build/toolaah-sheet/a8aed4a2b989d2f6/out/mirror-a8aed4a2b989d2f6)
+
+running 8 tests
+test mirror_access::mirror_at_fr_66_a_bot_sheet_write_refused ... ok
+test mirror_access::mirror_at_fr_106_a_user_edit_denied ... ok
+test mirror_payload::mirror_payload_rejects_non_strict_json ... ok
+test mirror_port::mirror_implements_port_against_mock ... ok
+test mirror_payload::mirror_payload_strict_json_decodes_escapes ... ok
+test mirror_push::mirror_push_is_idempotent ... ok
+test mirror_errors::mirror_errors_typed_zero_writes ... ok
+test mirror_push::mirror_batches_at_most_500_rows ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/net_col_t/main.rs (/home/dipen/.cargo-target/972/debug/build/toolaah-sheet/92bdaae9de63ee8c/out/net_col_t-92bdaae9de63ee8c)
+
+running 8 tests
+test net_col_t_cr065_goldens ... ok
+test net_col_t_inv_no_charset ... ok
+test net_col_t_kg_decimals ... ok
+test net_col_t_never_a_formula ... ok
+test net_col_t_rate_paise_and_grouping ... ok
+test net_col_t_refusals ... ok
+test net_col_t_short_prints_net_short_e4 ... ok
+test net_col_t_unlinked_is_inv_dash ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/pg/main.rs (/home/dipen/.cargo-target/972/debug/build/toolaah-sheet/b1786f6e60f66efa/out/pg-b1786f6e60f66efa)
+
+running 5 tests
+test t9a_empty_event_table_is_empty_list ... ok
+test t9d_closed_pool_is_fixed_seam_error ... ok
+test t9c_events_writes_nothing ... ok
+test t9b_rows_in_seq_order_with_exact_cells_in_utc ... ok
+test t9e_service_rollback_over_pg_core_events ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests/rollback/main.rs (/home/dipen/.cargo-target/972/debug/build/toolaah-sheet/8f657560499e2bd1/out/rollback-8f657560499e2bd1)
+
+running 4 tests
+test rollback_at_fr_107_a_zero_lost_events ... ok
+test rollback_implements_port_against_mock ... ok
+test rollback_errors_typed_zero_writes ... ok
+test rollback_batches_at_most_500_rows ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/service/main.rs (/home/dipen/.cargo-target/972/debug/build/toolaah-sheet/785c6b333c9c7ac6/out/service-785c6b333c9c7ac6)
+
+running 5 tests
+test service_a_mirror_delegates_to_mirror ... ok
+test service_b_import_delegates_to_history_import ... ok
+test service_c_shadow_diff_delegates_to_shadow_diff ... ok
+test service_d_rollback_delegates_to_rollback ... ok
+test service_e_port_errors_equal_operation_errors ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/shadow_diff/main.rs (/home/dipen/.cargo-target/972/debug/build/toolaah-sheet/b11ecd6e0b276fc8/out/shadow_diff-b11ecd6e0b276fc8)
+
+running 5 tests
+test shadow_diff_at_fr_98_a_reply_time_error_rate ... ok
+test shadow_diff_at_fr_41_a_gc10_cases ... ok
+test shadow_diff_implements_port_against_mock ... ok
+test shadow_diff_errors_typed_zero_writes ... ok
+test shadow_diff_runs_are_stateless ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/sheet_import/main.rs (/home/dipen/.cargo-target/972/debug/build/toolaah-sheet/34fee3a4dfa84ab4/out/sheet_import-34fee3a4dfa84ab4)
+
+running 7 tests
+test apply_loads_parties_contacts_vaults_bookings ... ok
+test bad_row_rolls_back_whole_import ... ok
+test import_idempotent ... ok
+test dry_run_writes_zero_rows ... ok
+test reconcile_counts_and_kg_match ... ok
+test reconcile_mismatch_fails_closed ... ok
+test same_key_changed_row_fails_closed ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.47s
+
+   Doc-tests toolaah_sheet
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+tests exit: 0
+cli: createdb cr208_cli
+cli: applied 51 migrations as postgres (last contracts/sql/0232_sheet_import.sql)
+cli: counts before: party=0 party_contact=0 party_send_switch=0 vault=0 trade=0 event=0 sheet_import_row=0 sheet_old_excess_note=0 ledger_head.last_seq=0
+$ bash ops/sheet/dry-run.sh --config /home/dipen/.toolaah-factory/tmp/972/tmp.v5dm5HrrXN/site.toml --parties crates/toolaah-sheet/tests/fixtures/sheet_import/parties.csv --contacts crates/toolaah-sheet/tests/fixtures/sheet_import/contacts.csv --vaults crates/toolaah-sheet/tests/fixtures/sheet_import/vaults.csv --bookings crates/toolaah-sheet/tests/fixtures/sheet_import/bookings.csv --report /home/dipen/toolaah-wt/452-cr-208-working-pc/evidence/CR-208/cli-dry-run
+    Finished `dev` profile [unoptimized] target(s) in 0.11s
+     Running `/home/dipen/.cargo-target/972/debug/sheet_import --config /home/dipen/.toolaah-factory/tmp/972/tmp.v5dm5HrrXN/site.toml --parties crates/toolaah-sheet/tests/fixtures/sheet_import/parties.csv --contacts crates/toolaah-sheet/tests/fixtures/sheet_import/contacts.csv --vaults crates/toolaah-sheet/tests/fixtures/sheet_import/vaults.csv --bookings crates/toolaah-sheet/tests/fixtures/sheet_import/bookings.csv --report /home/dipen/toolaah-wt/452-cr-208-working-pc/evidence/CR-208/cli-dry-run`
+sheet_import: dry_run ok: committed false, 0 rejected, 0 mismatches; report /home/dipen/toolaah-wt/452-cr-208-working-pc/evidence/CR-208/cli-dry-run.md and .json
+cli: dry-run exit 0
+cli: dry-run counts: party=0 party_contact=0 party_send_switch=0 vault=0 trade=0 event=0 sheet_import_row=0 sheet_old_excess_note=0 ledger_head.last_seq=0
+$ bash ops/sheet/import.sh --config /home/dipen/.toolaah-factory/tmp/972/tmp.v5dm5HrrXN/site.toml --parties crates/toolaah-sheet/tests/fixtures/sheet_import/parties.csv --contacts crates/toolaah-sheet/tests/fixtures/sheet_import/contacts.csv --vaults crates/toolaah-sheet/tests/fixtures/sheet_import/vaults.csv --bookings crates/toolaah-sheet/tests/fixtures/sheet_import/bookings.csv --report /home/dipen/toolaah-wt/452-cr-208-working-pc/evidence/CR-208/cli-apply-1
+    Finished `dev` profile [unoptimized] target(s) in 0.11s
+     Running `/home/dipen/.cargo-target/972/debug/sheet_import --config /home/dipen/.toolaah-factory/tmp/972/tmp.v5dm5HrrXN/site.toml --parties crates/toolaah-sheet/tests/fixtures/sheet_import/parties.csv --contacts crates/toolaah-sheet/tests/fixtures/sheet_import/contacts.csv --vaults crates/toolaah-sheet/tests/fixtures/sheet_import/vaults.csv --bookings crates/toolaah-sheet/tests/fixtures/sheet_import/bookings.csv --report /home/dipen/toolaah-wt/452-cr-208-working-pc/evidence/CR-208/cli-apply-1 --apply`
+sheet_import: apply ok: committed true, 0 rejected, 0 mismatches; report /home/dipen/toolaah-wt/452-cr-208-working-pc/evidence/CR-208/cli-apply-1.md and .json
+cli: apply-1 exit 0
+cli: apply-1 counts: party=3 party_contact=3 party_send_switch=0 vault=2 trade=3 event=3 sheet_import_row=15 sheet_old_excess_note=2 ledger_head.last_seq=3
+$ bash ops/sheet/import.sh --config /home/dipen/.toolaah-factory/tmp/972/tmp.v5dm5HrrXN/site.toml --parties crates/toolaah-sheet/tests/fixtures/sheet_import/parties.csv --contacts crates/toolaah-sheet/tests/fixtures/sheet_import/contacts.csv --vaults crates/toolaah-sheet/tests/fixtures/sheet_import/vaults.csv --bookings crates/toolaah-sheet/tests/fixtures/sheet_import/bookings.csv --report /home/dipen/toolaah-wt/452-cr-208-working-pc/evidence/CR-208/cli-apply-2
+    Finished `dev` profile [unoptimized] target(s) in 0.10s
+     Running `/home/dipen/.cargo-target/972/debug/sheet_import --config /home/dipen/.toolaah-factory/tmp/972/tmp.v5dm5HrrXN/site.toml --parties crates/toolaah-sheet/tests/fixtures/sheet_import/parties.csv --contacts crates/toolaah-sheet/tests/fixtures/sheet_import/contacts.csv --vaults crates/toolaah-sheet/tests/fixtures/sheet_import/vaults.csv --bookings crates/toolaah-sheet/tests/fixtures/sheet_import/bookings.csv --report /home/dipen/toolaah-wt/452-cr-208-working-pc/evidence/CR-208/cli-apply-2 --apply`
+sheet_import: apply ok: committed true, 0 rejected, 0 mismatches; report /home/dipen/toolaah-wt/452-cr-208-working-pc/evidence/CR-208/cli-apply-2.md and .json
+cli: apply-2 exit 0
+cli: apply-2 counts: party=3 party_contact=3 party_send_switch=0 vault=2 trade=3 event=3 sheet_import_row=15 sheet_old_excess_note=2 ledger_head.last_seq=3
+$ bash ops/sheet/dry-run.sh --config /home/dipen/.toolaah-factory/tmp/972/tmp.v5dm5HrrXN/site.toml --parties crates/toolaah-sheet/tests/fixtures/sheet_import/parties.csv --contacts crates/toolaah-sheet/tests/fixtures/sheet_import/contacts.csv --vaults crates/toolaah-sheet/tests/fixtures/sheet_import/vaults.csv --bookings crates/toolaah-sheet/tests/fixtures/sheet_import/bookings.csv --report /home/dipen/.toolaah-factory/tmp/972/tmp.v5dm5HrrXN/x --apply
+dry-run.sh: --apply is not allowed here; use ops/sheet/import.sh
+cli: dry-run-wrapper-apply exit 2
+cli: dry-run-wrapper-apply counts: party=3 party_contact=3 party_send_switch=0 vault=2 trade=3 event=3 sheet_import_row=15 sheet_old_excess_note=2 ledger_head.last_seq=3
+$ bash ops/sheet/import.sh --config /home/dipen/.toolaah-factory/tmp/972/tmp.v5dm5HrrXN/site-pc.toml --parties crates/toolaah-sheet/tests/fixtures/sheet_import/parties.csv --contacts crates/toolaah-sheet/tests/fixtures/sheet_import/contacts.csv --vaults crates/toolaah-sheet/tests/fixtures/sheet_import/vaults.csv --bookings crates/toolaah-sheet/tests/fixtures/sheet_import/bookings.csv --report /home/dipen/.toolaah-factory/tmp/972/tmp.v5dm5HrrXN/x
+    Finished `dev` profile [unoptimized] target(s) in 0.11s
+     Running `/home/dipen/.cargo-target/972/debug/sheet_import --config /home/dipen/.toolaah-factory/tmp/972/tmp.v5dm5HrrXN/site-pc.toml --parties crates/toolaah-sheet/tests/fixtures/sheet_import/parties.csv --contacts crates/toolaah-sheet/tests/fixtures/sheet_import/contacts.csv --vaults crates/toolaah-sheet/tests/fixtures/sheet_import/vaults.csv --bookings crates/toolaah-sheet/tests/fixtures/sheet_import/bookings.csv --report /home/dipen/.toolaah-factory/tmp/972/tmp.v5dm5HrrXN/x --apply`
+sheet_import: --apply on site `pc` is a production import: it also needs --confirm-prod; nothing was written
+cli: prod-guard exit 2
+cli: prod-guard counts: party=3 party_contact=3 party_send_switch=0 vault=2 trade=3 event=3 sheet_import_row=15 sheet_old_excess_note=2 ledger_head.last_seq=3
+cli: exit codes: dry-run=0 apply-1=0 apply-2=0 dry-run-wrapper-apply=2 prod-guard=2
+cli: cli-dry-run.json: "committed":false,"mode":"dry_run","result":"ok",
+cli: cli-apply-1.json: "committed":true,"mode":"apply","result":"ok",
+cli: cli-apply-2.json: "committed":true,"mode":"apply","result":"ok",
+docker ps -a --filter name=cr208-pg16-: 0 containers
+result: ok
