@@ -1,0 +1,23 @@
+$ bash ops/pc-deploy/pin/test.sh   (Linux, WSL2 Ubuntu, kernel 6.6.87.2-microsoft-standard-WSL2, HEAD adec8754)
+PASS happy_path_writes_pin
+PASS rerun_replaces_pin
+PASS test_clock_refused
+PASS bridge_main_js_refused
+PASS bridge_fake_dir_refused
+PASS bridge_no_prod_js_refused
+PASS zero_digest_refused
+PASS malformed_digest_refused
+PASS tag_only_refused
+PASS unresolvable_digest_refused
+PASS build_failure_no_pin
+PASS usage_and_missing_tool
+PASS compose_three_services_only
+PASS compose_no_ai
+PASS compose_no_env_no_interpolation
+PASS compose_no_forbidden_ports
+PASS compose_images_pinned
+PASS compose_rules
+PASS compose_bind_check
+PASS compose_replication_loopback_only
+test: all cases passed
+exit: 0
