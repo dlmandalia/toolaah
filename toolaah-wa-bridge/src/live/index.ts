@@ -3,10 +3,24 @@
  * core_client, outbox_send, timer_clock, clock.ts) to a real core over the three `/v1/wa/*` routes.
  * It adds no queue, retry, outbox or timer logic of its own.
  *
- * Config: `{coreBaseUrl, tokenFile}`. The bridge `site.toml` has no keys for them yet
- * (contracts/schemas/site.schema.json; defect D1 in evidence/U2.12/defects.md), so the entry point
- * fills this typed config; no env var is read. The token is read from `tokenFile` once at start and
- * never appears in a log event or an error.
+ * Config: `{coreBaseUrl, tokenFile, outboundEnabled}`. The production entry (src/prod.ts, CR-209)
+ * fills it from the `[wa]` table of `site.toml` (`core_url`, `token_file`, `outbound_enabled`);
+ * the test entry fills it from flags. No env var is read. The token is read from `tokenFile` once
+ * at start and never appears in a log event or an error.
+ *
+ * Shadow mode (FR-41, CR-209): sends are off unless `outboundEnabled` is exactly `true`; the safe
+ * default lives here. `<stateDir>/shadow_suppressed.log` (shadow_store.ts) is opened on every start,
+ * in both modes. Each outbox page is filtered before outbox_send sees it, for every row kind:
+ * - a row already in the log is dropped, never sent and never acked (`shadow_skipped`), in either
+ *   mode, so a row kept back while sends were off never goes out after they are turned on;
+ * - with sends off, the row's id is fsynced into the log first, then the row is dropped and not
+ *   acked (`shadow_suppressed`, `what: "outbox"`); if that write fails the row is dropped anyway
+ *   (`shadow_log_failed`);
+ * - with sends on, any other row passes through unchanged. `next_cursor` is never changed.
+ * With sends off the 👀 reaction and the holding reply are not sent either (`shadow_suppressed`
+ * with `what` `eyes` / `holding`; the holding mark is still written), and the GOWA wrapper returns
+ * `{ok: false, message: 'shadow'}` without calling GOWA. Inbound (queue, media download and PUT,
+ * `/v1/wa/inbound`, marks) is the same in both modes.
  *
  * Inbound: each queued entry goes through core_client `deliver` (Idempotency-Key = msg_id, relative
  * X-Elapsed-Ms from the stored t0, X-Budget-Ms = the 10 min give-up, 5 s per try, 503 / timeout /
@@ -52,11 +66,13 @@ import type {
 import { BACKOFF_CAP_MS, BACKOFF_MS, GIVE_UP_MS, TRY_TIMEOUT_MS } from '../core_client/index.ts';
 import type {
   CoreError,
+  GowaResult,
   GowaSender,
   OutboxCore,
   OutboxError,
   OutboxSender,
   OutboxSenderDeps,
+  WaOutboxItem,
   WaOutboxPage,
 } from '../outbox_send/index.ts';
 // @ts-expect-error TS5097: see above.
@@ -68,6 +84,9 @@ import { MEDIA_DIR, MEDIA_UNAVAILABLE } from '../webhook_queue/index.ts';
 // @ts-expect-error TS5097: see above.
 import { openHoldingMarks } from './holding_store.ts';
 import type { HoldingMarks } from './holding_store.ts';
+// @ts-expect-error TS5097: see above.
+import { openShadowSuppressed } from './shadow_store.ts';
+import type { ShadowSuppressed } from './shadow_store.ts';
 
 export const EYES = '👀';
 /** The bridge's own holding reply (core-down case). No Q-ref: core has issued none. */
@@ -93,6 +112,8 @@ export interface LiveConfig {
   coreBaseUrl: string;
   /** Path of the bridge bearer secret file, e.g. /run/secrets/core_bridge_token. */
   tokenFile: string;
+  /** WhatsApp sends (FR-41). Anything but `true` is shadow mode: nothing goes to GOWA. */
+  outboundEnabled?: boolean;
 }
 
 export type Fetch = (url: string, init: RequestInit) => Promise<Response>;
@@ -102,9 +123,9 @@ export interface LiveDeps {
   queue: WebhookQueue;
   gowa: GowaSender;
   fetch: Fetch;
-  /** Directory of `holding.log` (the queue directory). */
+  /** Directory of `holding.log` and `shadow_suppressed.log` (the queue directory). */
   stateDir: string;
-  /** fs for `holding.log`; the same seam as the queue's `fs`. Defaults to node:fs/promises. */
+  /** fs for both logs; the same seam as the queue's `fs`. Defaults to node:fs/promises. */
   stateFs?: QueueFs;
   createCoreClient: (deps: { config: CoreClientConfig; clock: CoreClock; transport: Transport }) => CoreClient;
   createOutboxSender: (deps: OutboxSenderDeps) => OutboxSender;
@@ -129,7 +150,11 @@ export type LiveEvent =
   | { event: 'timer_error'; code: string; msg_id?: string }
   | { event: 'outbox_poll_failed'; code: string; num: number; retry_in_ms: number }
   | { event: 'outbox_errors'; errors: OutboxError[] }
-  | { event: 'media_upload_failed'; msg_id: string; status: number };
+  | { event: 'media_upload_failed'; msg_id: string; status: number }
+  | { event: 'shadow_skipped'; outbox_id: number; kind: string }
+  | { event: 'shadow_suppressed'; what: 'outbox'; outbox_id: number; kind: string }
+  | { event: 'shadow_suppressed'; what: 'eyes' | 'holding'; msg_id: string }
+  | { event: 'shadow_log_failed'; outbox_id: number; code: string };
 
 export interface LiveHandle {
   /** Webhook hand-off for a newly queued entry (createWebhookHandler `handoff`). */
@@ -160,6 +185,8 @@ function fsCode(e: unknown): string {
 function iso(ms: number): string {
   return new Date(ms).toISOString();
 }
+
+const isOutboxId = (v: unknown): v is number => typeof v === 'number' && Number.isSafeInteger(v) && v >= 1;
 
 const unclaimed = (state: BridgeState | undefined): boolean => state === 'QUEUED' || state === 'HELD';
 
@@ -211,11 +238,14 @@ export async function startLive(config: LiveConfig, deps: LiveDeps): Promise<Liv
   }
   if (token === '') return { ok: false, error: { kind: 'token_file_empty' } };
   let marks: HoldingMarks;
+  let shadow: ShadowSuppressed;
   try {
     marks = await openHoldingMarks(deps.stateDir, deps.stateFs);
+    shadow = await openShadowSuppressed(deps.stateDir, deps.stateFs);
   } catch (e) {
     return { ok: false, error: { kind: 'storage', code: fsCode(e) } };
   }
+  const sendsOn = config.outboundEnabled === true;
 
   const { clock, queue, log } = deps;
   const baseUrl = config.coreBaseUrl.replace(/\/+$/, '');
@@ -282,7 +312,7 @@ export async function startLive(config: LiveConfig, deps: LiveDeps): Promise<Liv
       if (cursor !== null) query.set('cursor', cursor);
       const r = await coreFetch(`/v1/wa/outbox?${query}`, { method: 'GET' }, waitMs + TRY_TIMEOUT_MS);
       if (r.status !== 200) return { ok: false, error: coreError(r.status, r.body) };
-      return { ok: true, value: JSON.parse(r.body) as WaOutboxPage };
+      return { ok: true, value: await shadowFilter(JSON.parse(r.body) as WaOutboxPage) };
     },
     async ack(id, body, idempotencyKey) {
       const r = await coreFetch(
@@ -298,11 +328,46 @@ export async function startLive(config: LiveConfig, deps: LiveDeps): Promise<Liv
     },
   };
 
-  const gowa: GowaSender = {
-    sendText: (chat, text, quote) => gowaGate.run(() => deps.gowa.sendText(chat, text, quote)),
-    sendReact: (chat, msgId, emoji) => gowaGate.run(() => deps.gowa.sendReact(chat, msgId, emoji)),
-    sendFile: (chat, docRef) => gowaGate.run(() => deps.gowa.sendFile(chat, docRef)),
-  };
+  /**
+   * The shadow page filter (module doc). A page that is not an object with an `items` array, and
+   * an item with no valid id, pass through for outbox_send to reject the page as before.
+   */
+  async function shadowFilter(page: WaOutboxPage): Promise<WaOutboxPage> {
+    if (typeof page !== 'object' || page === null || !Array.isArray(page.items)) return page;
+    const items: WaOutboxItem[] = [];
+    for (const item of page.items) {
+      const id: unknown = (item as { id?: unknown } | null)?.id;
+      if (!isOutboxId(id)) {
+        items.push(item);
+        continue;
+      }
+      if (shadow.has(id)) {
+        log({ event: 'shadow_skipped', outbox_id: id, kind: item.kind });
+        continue;
+      }
+      if (sendsOn) {
+        items.push(item);
+        continue;
+      }
+      try {
+        await shadow.mark(id);
+        log({ event: 'shadow_suppressed', what: 'outbox', outbox_id: id, kind: item.kind });
+      } catch (e) {
+        log({ event: 'shadow_log_failed', outbox_id: id, code: fsCode(e) });
+      }
+    }
+    return { ...page, items };
+  }
+
+  // Second guard: with sends off nothing reaches deps.gowa.
+  const shadowed = async (): Promise<GowaResult> => ({ ok: false, message: 'shadow' });
+  const gowa: GowaSender = sendsOn
+    ? {
+        sendText: (chat, text, quote) => gowaGate.run(() => deps.gowa.sendText(chat, text, quote)),
+        sendReact: (chat, msgId, emoji) => gowaGate.run(() => deps.gowa.sendReact(chat, msgId, emoji)),
+        sendFile: (chat, docRef) => gowaGate.run(() => deps.gowa.sendFile(chat, docRef)),
+      }
+    : { sendText: shadowed, sendReact: shadowed, sendFile: shadowed };
 
   const outbox = deps.createOutboxSender({
     core: outboxCore,
@@ -340,6 +405,10 @@ export async function startLive(config: LiveConfig, deps: LiveDeps): Promise<Liv
 
   function onHoldingDue(due: HoldingDue): void {
     if (stopped() || !unclaimed(tracked.get(due.msgId)?.state)) return;
+    if (!sendsOn) {
+      log({ event: 'shadow_suppressed', what: 'holding', msg_id: due.msgId });
+      return;
+    }
     void send(due.msgId, 'holding', () => gowa.sendText(due.chatJid, HOLDING_TEXT, due.msgId));
   }
 
@@ -448,6 +517,10 @@ export async function startLive(config: LiveConfig, deps: LiveDeps): Promise<Liv
     if (state !== 'CLAIMED' && state !== 'SENT') await mark(id, 'CLAIMED');
     if (outcome.ack.eyes && !eyesSent.has(id)) {
       eyesSent.add(id);
+      if (!sendsOn) {
+        log({ event: 'shadow_suppressed', what: 'eyes', msg_id: id });
+        return;
+      }
       await send(id, 'eyes', () => gowa.sendReact(entry.msg.chat_jid, id, EYES));
     }
   }

@@ -591,3 +591,86 @@ fn config_rejects_schema_violations() {
     let e = bad_toml(&fx, "role = \"primary\"\nsite = = 1\n");
     assert!(e.to_string().contains("line 2"), "{e}");
 }
+
+/// CR-209: `[wa]` is the bridge's table. Core validates it and keeps nothing from it.
+#[test]
+fn config_validates_wa_and_ignores_it() {
+    let fx = Fixture::new("wa");
+    let base = base_doc(&fx);
+    let wa = "[wa]\ncore_url = \"http://core:8080\"\ntoken_file = \"/run/secrets/core_bridge_token\"\ngowa_url = \"http://gowa:3000\"\nqueue_dir = \"/var/lib/toolaah/waqueue\"\n";
+    let plain = config::load(&fx.write("plain.toml", &base)).unwrap();
+    for extra in [
+        "",
+        "outbound_enabled = false\n",
+        "outbound_enabled = true\n",
+    ] {
+        let path = fx.write("wa.toml", &format!("{base}{wa}{extra}"));
+        assert_eq!(config::load(&path).unwrap(), plain, "{extra}");
+    }
+
+    let with = |from: &str, to: &str| -> String {
+        assert!(wa.contains(from), "{from}");
+        format!("{base}{}", wa.replace(from, to))
+    };
+    let plus = |extra: &str| -> String { format!("{base}{wa}{extra}\n") };
+    let cases: Vec<(String, &str, &str)> = vec![
+        (
+            plus(&format!("token = \"{SENTINEL}\"")),
+            "wa.token",
+            "unknown_key",
+        ),
+        (
+            plus(&format!("listen = \"{SENTINEL}\"")),
+            "wa.listen",
+            "unknown_key",
+        ),
+        (
+            with("core_url = \"http://core:8080\"\n", ""),
+            "wa.core_url",
+            "required",
+        ),
+        (
+            with(
+                "queue_dir = \"/var/lib/toolaah/waqueue\"",
+                "queue_dir = \"\"",
+            ),
+            "wa.queue_dir",
+            "min_length",
+        ),
+        (
+            with(
+                "token_file = \"/run/secrets/core_bridge_token\"",
+                "token_file = 1",
+            ),
+            "wa.token_file",
+            "type",
+        ),
+        (
+            plus("outbound_enabled = \"true\""),
+            "wa.outbound_enabled",
+            "type",
+        ),
+        (
+            with(
+                "http://gowa:3000",
+                &format!("http://app:{SENTINEL}@gowa:3000"),
+            ),
+            "wa.gowa_url",
+            "no_credentials",
+        ),
+        (
+            with(
+                "http://core:8080",
+                &format!("http://app:{SENTINEL}@core:8080"),
+            ),
+            "wa.core_url",
+            "no_credentials",
+        ),
+        (format!("wa = 1\n{base}"), "wa", "type"),
+    ];
+    for (doc, key, rule) in &cases {
+        let e = bad_toml(&fx, doc);
+        assert_config_err(&e, key);
+        assert!(e.to_string().contains(rule), "{key}: {e}");
+    }
+}

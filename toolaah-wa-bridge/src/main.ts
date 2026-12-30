@@ -97,6 +97,8 @@ if (opts.coreUrl !== undefined && opts.tokenFile !== undefined && opts.gowaUrl !
     coreUrl: opts.coreUrl,
     tokenFile: opts.tokenFile,
     gowaUrl: opts.gowaUrl,
+    // The test image sends to the GOWA stub only.
+    outboundEnabled: true,
     clock,
     fallback,
     log: (line) => process.stdout.write(`${line}\n`),

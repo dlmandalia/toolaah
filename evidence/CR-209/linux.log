@@ -1,0 +1,1896 @@
+# CR-209 Linux evidence (Linux 6.6.87.2-microsoft-standard-WSL2, node v22.23.5, npm 10.9.9, cargo 1.100.0 (3acc79c0c 2026-11-05))
+# commit 68621a7f, 2026-12-30T10:35:51Z
+
+$ cd toolaah-wa-bridge && npm ci && npm test
+
+added 4 packages, and audited 5 packages in 655ms
+
+1 package is looking for funding
+  run `npm fund` for details
+
+found 0 vulnerabilities
+
+> toolaah-wa-bridge@0.1.0 test
+> tsc --noEmit && node --test
+
+TAP version 13
+# Subtest: live AT-FR-11-a: holding reply at t1 + 45 s when core is unreachable
+ok 1 - live AT-FR-11-a: holding reply at t1 + 45 s when core is unreachable
+  ---
+  duration_ms: 417.902434
+  type: 'test'
+  ...
+# Subtest: live AT-FR-11-a: no holding reply after an early 202
+ok 2 - live AT-FR-11-a: no holding reply after an early 202
+  ---
+  duration_ms: 139.942682
+  type: 'test'
+  ...
+# Subtest: live AT-FR-76-a: 503 -> HELD -> same-key retry; restart mid-retry resends once, keeps t1, FAILED at 10 min
+ok 3 - live AT-FR-76-a: 503 -> HELD -> same-key retry; restart mid-retry resends once, keeps t1, FAILED at 10 min
+  ---
+  duration_ms: 869.9715
+  type: 'test'
+  ...
+# Subtest: live AT-NFR-17-a: same msg_id twice, then resent after restart -> one key, one reply
+ok 4 - live AT-NFR-17-a: same msg_id twice, then resent after restart -> one key, one reply
+  ---
+  duration_ms: 67.753274
+  type: 'test'
+  ...
+# Subtest: live inbound headers: X-Elapsed-Ms and X-Budget-Ms are relative integers, no timestamps
+ok 5 - live inbound headers: X-Elapsed-Ms and X-Budget-Ms are relative integers, no timestamps
+  ---
+  duration_ms: 23.622166
+  type: 'test'
+  ...
+# Subtest: live config: missing or empty token file or missing URL -> typed error, nothing posted, no token text
+ok 6 - live config: missing or empty token file or missing URL -> typed error, nothing posted, no token text
+  ---
+  duration_ms: 50.276153
+  type: 'test'
+  ...
+# Subtest: live inbound 4xx: FAILED with no retry; the log has status and code but no token
+ok 7 - live inbound 4xx: FAILED with no retry; the log has status and code but no token
+  ---
+  duration_ms: 57.582404
+  type: 'test'
+  ...
+# Subtest: live eyes: one 👀 on 202 eyes true, none on a 200 replay
+ok 8 - live eyes: one 👀 on 202 eyes true, none on a 200 replay
+  ---
+  duration_ms: 16.960519
+  type: 'test'
+  ...
+# Subtest: live restart: an overdue unclaimed entry gets its holding at once; a sent one never again
+ok 9 - live restart: an overdue unclaimed entry gets its holding at once; a sent one never again
+  ---
+  duration_ms: 293.423808
+  type: 'test'
+  ...
+# Subtest: live in-flight cap: 20 queued entries, at most 16 inbound posts open
+ok 10 - live in-flight cap: 20 queued entries, at most 16 inbound posts open
+  ---
+  duration_ms: 101.161973
+  type: 'test'
+  ...
+# Subtest: live in-flight cap: waiting for a slot is not a try, so the 17th is never HELD before it posts
+ok 11 - live in-flight cap: waiting for a slot is not a try, so the 17th is never HELD before it posts
+  ---
+  duration_ms: 86.389645
+  type: 'test'
+  ...
+# Subtest: live outbox: failed GOWA send is not acked; a sent item is acked once after the send
+ok 12 - live outbox: failed GOWA send is not acked; a sent item is acked once after the send
+  ---
+  duration_ms: 19.851671
+  type: 'test'
+  ...
+# Subtest: live outbox: the poll loop backs off on 401, 5xx and network errors and keeps going
+ok 13 - live outbox: the poll loop backs off on 401, 5xx and network errors and keeps going
+  ---
+  duration_ms: 41.77166
+  type: 'test'
+  ...
+# Subtest: live media: PUT /v1/wa/media/<sha> with bearer and sniffed type before the inbound; file deleted after 201
+ok 14 - live media: PUT /v1/wa/media/<sha> with bearer and sniffed type before the inbound; file deleted after 201
+  ---
+  duration_ms: 23.331401
+  type: 'test'
+  ...
+# Subtest: live media: Content-Type is sniffed for xlsx, JPEG, PNG and anything else
+ok 15 - live media: Content-Type is sniffed for xlsx, JPEG, PNG and anything else
+  ---
+  duration_ms: 40.625951
+  type: 'test'
+  ...
+# Subtest: live media: a 503 on the PUT retries on the backoff and marks HELD
+ok 16 - live media: a 503 on the PUT retries on the backoff and marks HELD
+  ---
+  duration_ms: 35.533307
+  type: 'test'
+  ...
+# Subtest: live media: a PUT that never answers is cut at 30 s and retried; past 10 min the entry is FAILED
+ok 17 - live media: a PUT that never answers is cut at 30 s and retried; past 10 min the entry is FAILED
+  ---
+  duration_ms: 572.309832
+  type: 'test'
+  ...
+# Subtest: live media: a 422 on the PUT logs media_upload_failed and posts the inbound as unavailable
+ok 18 - live media: a 422 on the PUT logs media_upload_failed and posts the inbound as unavailable
+  ---
+  duration_ms: 9.912186
+  type: 'test'
+  ...
+# Subtest: live media: text, the unavailable marker and a missing local file make no PUT
+ok 19 - live media: text, the unavailable marker and a missing local file make no PUT
+  ---
+  duration_ms: 13.360916
+  type: 'test'
+  ...
+# Subtest: live shadow: outboundEnabled omitted -> no 👀, no holding reply and no outbox send; the row is logged, not acked
+ok 20 - live shadow: outboundEnabled omitted -> no 👀, no holding reply and no outbox send; the row is logged, not acked
+  ---
+  duration_ms: 184.621491
+  type: 'test'
+  ...
+# Subtest: live shadow: a logged row is never sent after sends are turned on; a new row is
+ok 21 - live shadow: a logged row is never sent after sends are turned on; a new row is
+  ---
+  duration_ms: 20.033572
+  type: 'test'
+  ...
+# Subtest: live shadow: a failed log write still keeps the row from GOWA (shadow_log_failed)
+ok 22 - live shadow: a failed log write still keeps the row from GOWA (shadow_log_failed)
+  ---
+  duration_ms: 11.761501
+  type: 'test'
+  ...
+# Subtest: AT-FR-76-a core_client: 503 3006, 503 3001, timeout, then 202 -> HELD each, same key and body
+ok 23 - AT-FR-76-a core_client: 503 3006, 503 3001, timeout, then 202 -> HELD each, same key and body
+  ---
+  duration_ms: 22.944961
+  type: 'test'
+  ...
+# Subtest: AT-FR-76-a core_client: 503 3004 retry_after_ms is the wait
+ok 24 - AT-FR-76-a core_client: 503 3004 retry_after_ms is the wait
+  ---
+  duration_ms: 3.938827
+  type: 'test'
+  ...
+# Subtest: AT-FR-76-a core_client: FAILED at t0 + 10 min with repeated 503
+ok 25 - AT-FR-76-a core_client: FAILED at t0 + 10 min with repeated 503
+  ---
+  duration_ms: 17.150921
+  type: 'test'
+  ...
+# Subtest: core_client_implements_port_against_mock: request shape, relative headers, contract body
+ok 26 - core_client_implements_port_against_mock: request shape, relative headers, contract body
+  ---
+  duration_ms: 13.800397
+  type: 'test'
+  ...
+# Subtest: core_client_implements_port_against_mock: optional fields sent when present, base URL slash
+ok 27 - core_client_implements_port_against_mock: optional fields sent when present, base URL slash
+  ---
+  duration_ms: 1.903513
+  type: 'test'
+  ...
+# Subtest: core_client_implements_port_against_mock: X-Elapsed-Ms is now - t0, floored at 0
+ok 28 - core_client_implements_port_against_mock: X-Elapsed-Ms is now - t0, floored at 0
+  ---
+  duration_ms: 3.247423
+  type: 'test'
+  ...
+# Subtest: core_client_implements_port_against_mock: 202 accepted and 200 replay
+ok 29 - core_client_implements_port_against_mock: 202 accepted and 200 replay
+  ---
+  duration_ms: 1.43661
+  type: 'test'
+  ...
+# Subtest: core_client_implements_port_against_mock: try aborted via AbortSignal at exactly 5000 ms
+ok 30 - core_client_implements_port_against_mock: try aborted via AbortSignal at exactly 5000 ms
+  ---
+  duration_ms: 1.53821
+  type: 'test'
+  ...
+# Subtest: core_client_implements_port_against_mock: backoff 1,2,4,8,16 s then capped at 30 s
+ok 31 - core_client_implements_port_against_mock: backoff 1,2,4,8,16 s then capped at 30 s
+  ---
+  duration_ms: 6.994549
+  type: 'test'
+  ...
+# Subtest: core_client_implements_port_against_mock: retry_after_ms honoured and clamped, step advances
+ok 32 - core_client_implements_port_against_mock: retry_after_ms honoured and clamped, step advances
+  ---
+  duration_ms: 3.581425
+  type: 'test'
+  ...
+# Subtest: core_client_implements_port_against_mock: 503 with unknown or missing code is retryable
+ok 33 - core_client_implements_port_against_mock: 503 with unknown or missing code is retryable
+  ---
+  duration_ms: 1.40021
+  type: 'test'
+  ...
+# Subtest: core_client_implements_port_against_mock: deliver keeps no state across calls
+ok 34 - core_client_implements_port_against_mock: deliver keeps no state across calls
+  ---
+  duration_ms: 1.886713
+  type: 'test'
+  ...
+# Subtest: core_client_errors_typed_zero_writes: 401 is a typed error, one call, no retry
+ok 35 - core_client_errors_typed_zero_writes: 401 is a typed error, one call, no retry
+  ---
+  duration_ms: 8.810262
+  type: 'test'
+  ...
+# Subtest: core_client_errors_typed_zero_writes: 422 is a typed error, one call, no retry
+ok 36 - core_client_errors_typed_zero_writes: 422 is a typed error, one call, no retry
+  ---
+  duration_ms: 1.39141
+  type: 'test'
+  ...
+# Subtest: core_client_errors_typed_zero_writes: 500 is a typed error, one call, no retry
+ok 37 - core_client_errors_typed_zero_writes: 500 is a typed error, one call, no retry
+  ---
+  duration_ms: 3.556925
+  type: 'test'
+  ...
+# Subtest: core_client_errors_typed_zero_writes: 418 is a typed error, one call, no retry
+ok 38 - core_client_errors_typed_zero_writes: 418 is a typed error, one call, no retry
+  ---
+  duration_ms: 0.932306
+  type: 'test'
+  ...
+# Subtest: core_client_errors_typed_zero_writes: 202 bad JSON is a typed error, one call, no retry
+ok 39 - core_client_errors_typed_zero_writes: 202 bad JSON is a typed error, one call, no retry
+  ---
+  duration_ms: 1.008407
+  type: 'test'
+  ...
+# Subtest: core_client_errors_typed_zero_writes: 202 wrong shape is a typed error, one call, no retry
+ok 40 - core_client_errors_typed_zero_writes: 202 wrong shape is a typed error, one call, no retry
+  ---
+  duration_ms: 1.293509
+  type: 'test'
+  ...
+# Subtest: core_client_errors_typed_zero_writes: 200 bad JSON is a typed error, one call, no retry
+ok 41 - core_client_errors_typed_zero_writes: 200 bad JSON is a typed error, one call, no retry
+  ---
+  duration_ms: 5.838741
+  type: 'test'
+  ...
+# Subtest: core_client_errors_typed_zero_writes: transport reject or sync throw is a typed network error
+ok 42 - core_client_errors_typed_zero_writes: transport reject or sync throw is a typed network error
+  ---
+  duration_ms: 8.811662
+  type: 'test'
+  ...
+# Subtest: core_client_errors_typed_zero_writes: a throwing onState does not make deliver reject
+ok 43 - core_client_errors_typed_zero_writes: a throwing onState does not make deliver reject
+  ---
+  duration_ms: 1.33371
+  type: 'test'
+  ...
+# Subtest: core_client_errors_typed_zero_writes: src/core_client imports no write-capable module
+ok 44 - core_client_errors_typed_zero_writes: src/core_client imports no write-capable module
+  ---
+  duration_ms: 1.228209
+  type: 'test'
+  ...
+# Subtest: main --role test: listening line, /healthz 200, clock set and advance 204
+ok 45 - main --role test: listening line, /healthz 200, clock set and advance 204
+  ---
+  duration_ms: 2650.65162
+  type: 'test'
+  ...
+# Subtest: main --role test with a missing queue dir: /healthz 503 queue_not_writable
+ok 46 - main --role test with a missing queue dir: /healthz 503 queue_not_writable
+  ---
+  duration_ms: 114.055283
+  type: 'test'
+  ...
+# Subtest: main --role primary: exits 2 with a toolaah-wa-bridge: stderr line and no listener
+ok 47 - main --role primary: exits 2 with a toolaah-wa-bridge: stderr line and no listener
+  ---
+  duration_ms: 70.183305
+  type: 'test'
+  ...
+# Subtest: main no --role: exits 2 with a toolaah-wa-bridge: stderr line and no listener
+ok 48 - main no --role: exits 2 with a toolaah-wa-bridge: stderr line and no listener
+  ---
+  duration_ms: 63.053043
+  type: 'test'
+  ...
+# Subtest: main exits 0 on SIGTERM after a successful start
+ok 49 - main exits 0 on SIGTERM after a successful start
+  ---
+  duration_ms: 90.415779
+  type: 'test'
+  ...
+# Subtest: build:prod output has no dist/fake, no /v1/test/clock, no startTestListener and no fake/ import
+ok 50 - build:prod output has no dist/fake, no /v1/test/clock, no startTestListener and no fake/ import
+  ---
+  duration_ms: 2759.166553
+  type: 'test'
+  ...
+# Subtest: the production Dockerfile builds with build:prod and starts dist/prod.js (CR-209, \#798)
+ok 51 - the production Dockerfile builds with build:prod and starts dist/prod.js (CR-209, \#798)
+  ---
+  duration_ms: 0.364603
+  type: 'test'
+  ...
+# Subtest: set then advance 45000 ms is seen by send_log at and the TimerClock holding timer
+ok 52 - set then advance 45000 ms is seen by send_log at and the TimerClock holding timer
+  ---
+  duration_ms: 124.138773
+  type: 'test'
+  ...
+# Subtest: one advance_ms 45000 after set makes the armed holding timer due, and the send_log at moves with it
+ok 53 - one advance_ms 45000 after set makes the armed holding timer due, and the send_log at moves with it
+  ---
+  duration_ms: 52.68947
+  type: 'test'
+  ...
+# Subtest: set accepts fractional seconds and may move wall time backwards; advance_ms 0 is a no-op
+ok 54 - set accepts fractional seconds and may move wall time backwards; advance_ms 0 is a no-op
+  ---
+  duration_ms: 11.559781
+  type: 'test'
+  ...
+# Subtest: POST /v1/test/clock with no key {} is 400 and leaves the clock unchanged
+ok 55 - POST /v1/test/clock with no key {} is 400 and leaves the clock unchanged
+  ---
+  duration_ms: 10.112671
+  type: 'test'
+  ...
+# Subtest: POST /v1/test/clock with both keys is 400 and leaves the clock unchanged
+ok 56 - POST /v1/test/clock with both keys is 400 and leaves the clock unchanged
+  ---
+  duration_ms: 28.136197
+  type: 'test'
+  ...
+# Subtest: POST /v1/test/clock with an extra key is 400 and leaves the clock unchanged
+ok 57 - POST /v1/test/clock with an extra key is 400 and leaves the clock unchanged
+  ---
+  duration_ms: 17.847525
+  type: 'test'
+  ...
+# Subtest: POST /v1/test/clock with an unknown key is 400 and leaves the clock unchanged
+ok 58 - POST /v1/test/clock with an unknown key is 400 and leaves the clock unchanged
+  ---
+  duration_ms: 6.805348
+  type: 'test'
+  ...
+# Subtest: POST /v1/test/clock with an array is 400 and leaves the clock unchanged
+ok 59 - POST /v1/test/clock with an array is 400 and leaves the clock unchanged
+  ---
+  duration_ms: 5.66834
+  type: 'test'
+  ...
+# Subtest: POST /v1/test/clock with a string is 400 and leaves the clock unchanged
+ok 60 - POST /v1/test/clock with a string is 400 and leaves the clock unchanged
+  ---
+  duration_ms: 6.732447
+  type: 'test'
+  ...
+# Subtest: POST /v1/test/clock with null is 400 and leaves the clock unchanged
+ok 61 - POST /v1/test/clock with null is 400 and leaves the clock unchanged
+  ---
+  duration_ms: 5.62044
+  type: 'test'
+  ...
+# Subtest: POST /v1/test/clock with a number is 400 and leaves the clock unchanged
+ok 62 - POST /v1/test/clock with a number is 400 and leaves the clock unchanged
+  ---
+  duration_ms: 4.486931
+  type: 'test'
+  ...
+# Subtest: POST /v1/test/clock with advance_ms as a string is 400 and leaves the clock unchanged
+ok 63 - POST /v1/test/clock with advance_ms as a string is 400 and leaves the clock unchanged
+  ---
+  duration_ms: 5.568639
+  type: 'test'
+  ...
+# Subtest: POST /v1/test/clock with advance_ms null is 400 and leaves the clock unchanged
+ok 64 - POST /v1/test/clock with advance_ms null is 400 and leaves the clock unchanged
+  ---
+  duration_ms: 5.72174
+  type: 'test'
+  ...
+# Subtest: POST /v1/test/clock with a negative advance_ms is 400 and leaves the clock unchanged
+ok 65 - POST /v1/test/clock with a negative advance_ms is 400 and leaves the clock unchanged
+  ---
+  duration_ms: 7.714954
+  type: 'test'
+  ...
+# Subtest: POST /v1/test/clock with a fractional advance_ms is 400 and leaves the clock unchanged
+ok 66 - POST /v1/test/clock with a fractional advance_ms is 400 and leaves the clock unchanged
+  ---
+  duration_ms: 4.829734
+  type: 'test'
+  ...
+# Subtest: POST /v1/test/clock with an unsafe-integer advance_ms is 400 and leaves the clock unchanged
+ok 67 - POST /v1/test/clock with an unsafe-integer advance_ms is 400 and leaves the clock unchanged
+  ---
+  duration_ms: 6.468845
+  type: 'test'
+  ...
+# Subtest: POST /v1/test/clock with an exponent past MAX_SAFE_INTEGER is 400 and leaves the clock unchanged
+ok 68 - POST /v1/test/clock with an exponent past MAX_SAFE_INTEGER is 400 and leaves the clock unchanged
+  ---
+  duration_ms: 4.799734
+  type: 'test'
+  ...
+# Subtest: POST /v1/test/clock with set as a number is 400 and leaves the clock unchanged
+ok 69 - POST /v1/test/clock with set as a number is 400 and leaves the clock unchanged
+  ---
+  duration_ms: 4.964735
+  type: 'test'
+  ...
+# Subtest: POST /v1/test/clock with set with +05:30 is 400 and leaves the clock unchanged
+ok 70 - POST /v1/test/clock with set with +05:30 is 400 and leaves the clock unchanged
+  ---
+  duration_ms: 5.428438
+  type: 'test'
+  ...
+# Subtest: POST /v1/test/clock with set with +00:00 is 400 and leaves the clock unchanged
+ok 71 - POST /v1/test/clock with set with +00:00 is 400 and leaves the clock unchanged
+  ---
+  duration_ms: 9.806569
+  type: 'test'
+  ...
+# Subtest: POST /v1/test/clock with set with no offset is 400 and leaves the clock unchanged
+ok 72 - POST /v1/test/clock with set with no offset is 400 and leaves the clock unchanged
+  ---
+  duration_ms: 5.272637
+  type: 'test'
+  ...
+# Subtest: POST /v1/test/clock with set as a date only is 400 and leaves the clock unchanged
+ok 73 - POST /v1/test/clock with set as a date only is 400 and leaves the clock unchanged
+  ---
+  duration_ms: 5.57014
+  type: 'test'
+  ...
+# Subtest: POST /v1/test/clock with set with a lowercase z is 400 and leaves the clock unchanged
+ok 74 - POST /v1/test/clock with set with a lowercase z is 400 and leaves the clock unchanged
+  ---
+  duration_ms: 4.815534
+  type: 'test'
+  ...
+# Subtest: POST /v1/test/clock with set with a space separator is 400 and leaves the clock unchanged
+ok 75 - POST /v1/test/clock with set with a space separator is 400 and leaves the clock unchanged
+  ---
+  duration_ms: 4.764534
+  type: 'test'
+  ...
+# Subtest: POST /v1/test/clock with set with 10 fraction digits is 400 and leaves the clock unchanged
+ok 76 - POST /v1/test/clock with set with 10 fraction digits is 400 and leaves the clock unchanged
+  ---
+  duration_ms: 4.840533
+  type: 'test'
+  ...
+# Subtest: POST /v1/test/clock with set with an impossible date 02-30 is 400 and leaves the clock unchanged
+ok 77 - POST /v1/test/clock with set with an impossible date 02-30 is 400 and leaves the clock unchanged
+  ---
+  duration_ms: 6.478246
+  type: 'test'
+  ...
+# Subtest: POST /v1/test/clock with set with an impossible hour 24 is 400 and leaves the clock unchanged
+ok 78 - POST /v1/test/clock with set with an impossible hour 24 is 400 and leaves the clock unchanged
+  ---
+  duration_ms: 4.508132
+  type: 'test'
+  ...
+# Subtest: POST /v1/test/clock with set with a leap second is 400 and leaves the clock unchanged
+ok 79 - POST /v1/test/clock with set with a leap second is 400 and leaves the clock unchanged
+  ---
+  duration_ms: 4.24153
+  type: 'test'
+  ...
+# Subtest: POST /v1/test/clock with set as free text is 400 and leaves the clock unchanged
+ok 80 - POST /v1/test/clock with set as free text is 400 and leaves the clock unchanged
+  ---
+  duration_ms: 3.407724
+  type: 'test'
+  ...
+# Subtest: POST /v1/test/clock with invalid JSON is 400 and leaves the clock unchanged
+ok 81 - POST /v1/test/clock with invalid JSON is 400 and leaves the clock unchanged
+  ---
+  duration_ms: 6.515546
+  type: 'test'
+  ...
+# Subtest: POST /v1/test/clock with an empty body is 400 and leaves the clock unchanged
+ok 82 - POST /v1/test/clock with an empty body is 400 and leaves the clock unchanged
+  ---
+  duration_ms: 7.612654
+  type: 'test'
+  ...
+# Subtest: POST /v1/test/clock with invalid UTF-8 is 400 and leaves the clock unchanged
+ok 83 - POST /v1/test/clock with invalid UTF-8 is 400 and leaves the clock unchanged
+  ---
+  duration_ms: 5.133136
+  type: 'test'
+  ...
+# Subtest: POST /v1/test/clock with a body over the 4096-byte cap is 400 and leaves the clock unchanged
+ok 84 - POST /v1/test/clock with a body over the 4096-byte cap is 400 and leaves the clock unchanged
+  ---
+  duration_ms: 2.907321
+  type: 'test'
+  ...
+# Subtest: a body just under the cap is accepted, so the cap is what rejects the oversized one
+ok 85 - a body just under the cap is accepted, so the cap is what rejects the oversized one
+  ---
+  duration_ms: 4.484632
+  type: 'test'
+  ...
+# Subtest: concurrent advances run one at a time and both land
+ok 86 - concurrent advances run one at a time and both land
+  ---
+  duration_ms: 6.693947
+  type: 'test'
+  ...
+# Subtest: GET /healthz is 200 when the queue probe is true, sync or async
+ok 87 - GET /healthz is 200 when the queue probe is true, sync or async
+  ---
+  duration_ms: 7.519853
+  type: 'test'
+  ...
+# Subtest: GET /healthz is 503 when the queue probe is false, throws or rejects
+ok 88 - GET /healthz is 503 when the queue probe is false, throws or rejects
+  ---
+  duration_ms: 12.412187
+  type: 'test'
+  ...
+# Subtest: an unknown path is 404 and leaves the clock unchanged
+ok 89 - an unknown path is 404 and leaves the clock unchanged
+  ---
+  duration_ms: 10.510074
+  type: 'test'
+  ...
+# Subtest: a wrong method on a known path is 405 and leaves the clock unchanged
+ok 90 - a wrong method on a known path is 405 and leaves the clock unchanged
+  ---
+  duration_ms: 17.821725
+  type: 'test'
+  ...
+# Subtest: a client that aborts mid-body does not crash the listener
+ok 91 - a client that aborts mid-body does not crash the listener
+  ---
+  duration_ms: 11.920383
+  type: 'test'
+  ...
+# Subtest: role "primary" rejects with TestListenerRoleError, opens no socket and never touches the clock
+ok 92 - role "primary" rejects with TestListenerRoleError, opens no socket and never touches the clock
+  ---
+  duration_ms: 7.054049
+  type: 'test'
+  ...
+# Subtest: role "" rejects with TestListenerRoleError, opens no socket and never touches the clock
+ok 93 - role "" rejects with TestListenerRoleError, opens no socket and never touches the clock
+  ---
+  duration_ms: 2.436917
+  type: 'test'
+  ...
+# Subtest: role "Test" rejects with TestListenerRoleError, opens no socket and never touches the clock
+ok 94 - role "Test" rejects with TestListenerRoleError, opens no socket and never touches the clock
+  ---
+  duration_ms: 1.686112
+  type: 'test'
+  ...
+# Subtest: role "standby" rejects with TestListenerRoleError, opens no socket and never touches the clock
+ok 95 - role "standby" rejects with TestListenerRoleError, opens no socket and never touches the clock
+  ---
+  duration_ms: 1.937613
+  type: 'test'
+  ...
+# Subtest: role "wa" rejects with TestListenerRoleError, opens no socket and never touches the clock
+ok 96 - role "wa" rejects with TestListenerRoleError, opens no socket and never touches the clock
+  ---
+  duration_ms: 1.834613
+  type: 'test'
+  ...
+# Subtest: role test binds the asked host and reports the real port
+ok 97 - role test binds the asked host and reports the real port
+  ---
+  duration_ms: 2.202115
+  type: 'test'
+  ...
+# Subtest: shadow_store: mark resolves only after the id is written and fsynced
+ok 98 - shadow_store: mark resolves only after the id is written and fsynced
+  ---
+  duration_ms: 114.569905
+  type: 'test'
+  ...
+# Subtest: shadow_store: marks survive a reopen; concurrent marks are serialised
+ok 99 - shadow_store: marks survive a reopen; concurrent marks are serialised
+  ---
+  duration_ms: 38.700072
+  type: 'test'
+  ...
+# Subtest: shadow_store: on open a torn last line is cut and non-ids are skipped
+ok 100 - shadow_store: on open a torn last line is cut and non-ids are skipped
+  ---
+  duration_ms: 16.386215
+  type: 'test'
+  ...
+# Subtest: shadow_store: a rejected write rejects mark and records nothing
+ok 101 - shadow_store: a rejected write rejects mark and records nothing
+  ---
+  duration_ms: 11.32468
+  type: 'test'
+  ...
+# Subtest: booking_send_hook
+    # Subtest: booking_send_attempting_fsync_before_gowa
+    ok 1 - booking_send_attempting_fsync_before_gowa
+      ---
+      duration_ms: 5.239437
+      type: 'test'
+      ...
+    # Subtest: booking_send_fsync_fail_does_not_call_gowa_reports_local_log
+    ok 2 - booking_send_fsync_fail_does_not_call_gowa_reports_local_log
+      ---
+      duration_ms: 1.355509
+      type: 'test'
+      ...
+    # Subtest: booking_send_accepted_then_ack_then_confirmed
+    ok 3 - booking_send_accepted_then_ack_then_confirmed
+      ---
+      duration_ms: 0.824306
+      type: 'test'
+      ...
+    # Subtest: booking_send_past_local_deadline_no_gowa_reports_unknown
+    ok 4 - booking_send_past_local_deadline_no_gowa_reports_unknown
+      ---
+      duration_ms: 0.607404
+      type: 'test'
+      ...
+    # Subtest: replay_attempting_posts_unknown_never_resends
+    ok 5 - replay_attempting_posts_unknown_never_resends
+      ---
+      duration_ms: 0.560004
+      type: 'test'
+      ...
+    # Subtest: replay_accepted_reposts_ack
+    ok 6 - replay_accepted_reposts_ack
+      ---
+      duration_ms: 0.554004
+      type: 'test'
+      ...
+    # Subtest: generic_kind_send_unchanged
+    ok 7 - generic_kind_send_unchanged
+      ---
+      duration_ms: 5.528638
+      type: 'test'
+      ...
+    # Subtest: loadSendLog_undefined_booking_row_does_not_call_gowa
+    ok 8 - loadSendLog_undefined_booking_row_does_not_call_gowa
+      ---
+      duration_ms: 48.219639
+      type: 'test'
+      ...
+    # Subtest: booking_post row validation: valid row passes, missing idem_key and booking keys on reply fail the page
+    ok 9 - booking_post row validation: valid row passes, missing idem_key and booking keys on reply fail the page
+      ---
+      duration_ms: 3.819827
+      type: 'test'
+      ...
+    # Subtest: booking row goes to the port with the run signal, never to sendText/sendReact/sendFile
+    ok 10 - booking row goes to the port with the run signal, never to sendText/sendReact/sendFile
+      ---
+      duration_ms: 1.785813
+      type: 'test'
+      ...
+    # Subtest: mixed page with no booking port still sends and acks the reply
+    ok 11 - mixed page with no booking port still sends and acks the reply
+      ---
+      duration_ms: 0.726605
+      type: 'test'
+      ...
+    # Subtest: run replays booking sends once before the first poll and reports their errors
+    ok 12 - run replays booking sends once before the first poll and reports their errors
+      ---
+      duration_ms: 1.085008
+      type: 'test'
+      ...
+    # Subtest: a /fail answered with 2018 falls back to /unknown
+    ok 13 - a /fail answered with 2018 falls back to /unknown
+      ---
+      duration_ms: 0.355203
+      type: 'test'
+      ...
+    # Subtest: a GOWA error reports /unknown, never /fail, and never resends
+    ok 14 - a GOWA error reports /unknown, never /fail, and never resends
+      ---
+      duration_ms: 1.020707
+      type: 'test'
+      ...
+    # Subtest: ack retry stops on abort without confirmed
+    ok 15 - ack retry stops on abort without confirmed
+      ---
+      duration_ms: 0.763305
+      type: 'test'
+      ...
+    # Subtest: a duplicate idem_key:att makes no second GOWA call
+    ok 16 - a duplicate idem_key:att makes no second GOWA call
+      ---
+      duration_ms: 0.790106
+      type: 'test'
+      ...
+    # Subtest: replay: one failure does not stop the rest, replayOpen throwing is one error, query_escalate keys are skipped
+    ok 17 - replay: one failure does not stop the rest, replayOpen throwing is one error, query_escalate keys are skipped
+      ---
+      duration_ms: 0.513304
+      type: 'test'
+      ...
+    1..17
+ok 102 - booking_send_hook
+  ---
+  duration_ms: 76.667639
+  type: 'suite'
+  ...
+# Subtest: dm_send_limit
+    # Subtest: has the \#964 numbers
+    ok 1 - has the \#964 numbers
+      ---
+      duration_ms: 5.987142
+      type: 'test'
+      ...
+    # Subtest: allows DM_PER_RECIPIENT_MAX sends to one jid, then refuses with recipient
+    ok 2 - allows DM_PER_RECIPIENT_MAX sends to one jid, then refuses with recipient
+      ---
+      duration_ms: 1.817213
+      type: 'test'
+      ...
+    # Subtest: refuses with global once DM_GLOBAL_MAX sends are in the window
+    ok 3 - refuses with global once DM_GLOBAL_MAX sends are in the window
+      ---
+      duration_ms: 4.122129
+      type: 'test'
+      ...
+    # Subtest: checks the recipient limit before the global one
+    ok 4 - checks the recipient limit before the global one
+      ---
+      duration_ms: 0.632204
+      type: 'test'
+      ...
+    # Subtest: slides: a send counts while now - t < DM_WINDOW_MS
+    ok 5 - slides: a send counts while now - t < DM_WINDOW_MS
+      ---
+      duration_ms: 1.301409
+      type: 'test'
+      ...
+    # Subtest: does not record refused attempts, so they never extend the lockout
+    ok 6 - does not record refused attempts, so they never extend the lockout
+      ---
+      duration_ms: 82.594881
+      type: 'test'
+      ...
+    # Subtest: keeps bounded state for 1000 distinct jids and drops expired recipients
+    ok 7 - keeps bounded state for 1000 distinct jids and drops expired recipients
+      ---
+      duration_ms: 34.765445
+      type: 'test'
+      ...
+    1..7
+ok 103 - dm_send_limit
+  ---
+  duration_ms: 136.56566
+  type: 'suite'
+  ...
+# Subtest: dm_limit_key (\#966)
+    # Subtest: lowercases and strips :device for @s.whatsapp.net and @lid
+    ok 1 - lowercases and strips :device for @s.whatsapp.net and @lid
+      ---
+      duration_ms: 0.486803
+      type: 'test'
+      ...
+    # Subtest: returns null for groups, other servers and a jid with no @
+    ok 2 - returns null for groups, other servers and a jid with no @
+      ---
+      duration_ms: 2.427318
+      type: 'test'
+      ...
+    1..2
+ok 104 - dm_limit_key (\#966)
+  ---
+  duration_ms: 3.730226
+  type: 'suite'
+  ...
+# Subtest: outbox_send_implements_port_against_mock
+    # Subtest: sends the getWaOutbox fixture as a quoted reply, then acks it
+    ok 1 - sends the getWaOutbox fixture as a quoted reply, then acks it
+      ---
+      duration_ms: 4.712633
+      type: 'test'
+      ...
+    # Subtest: looks up stamps by claim_key, else by reply_to
+    ok 2 - looks up stamps by claim_key, else by reply_to
+      ---
+      duration_ms: 1.099408
+      type: 'test'
+      ...
+    # Subtest: long-polls with wait_ms 25000, follows next_cursor, keeps the last cursor on null
+    ok 3 - long-polls with wait_ms 25000, follows next_cursor, keeps the last cursor on null
+      ---
+      duration_ms: 0.758105
+      type: 'test'
+      ...
+    # Subtest: run polls again straight after an empty page, with no timer in between
+    ok 4 - run polls again straight after an empty page, with no timer in between
+      ---
+      duration_ms: 1.606411
+      type: 'test'
+      ...
+    # Subtest: run returns at once when the signal is already aborted
+    ok 5 - run returns at once when the signal is already aborted
+      ---
+      duration_ms: 0.353002
+      type: 'test'
+      ...
+    # Subtest: run hands per-item errors to onErrors and keeps polling
+    ok 6 - run hands per-item errors to onErrors and keeps polling
+      ---
+      duration_ms: 3.126622
+      type: 'test'
+      ...
+    # Subtest: keeps per-chat order for reply_to items, and does not hold back others
+    ok 7 - keeps per-chat order for reply_to items, and does not hold back others
+      ---
+      duration_ms: 27.08579
+      type: 'test'
+      ...
+    # Subtest: never has more than 16 sends in flight
+    ok 8 - never has more than 16 sends in flight
+      ---
+      duration_ms: 6.757448
+      type: 'test'
+      ...
+    # Subtest: starts the next poll only after every item on the page has settled
+    ok 9 - starts the next poll only after every item on the page has settled
+      ---
+      duration_ms: 2.296116
+      type: 'test'
+      ...
+    1..9
+ok 105 - outbox_send_implements_port_against_mock
+  ---
+  duration_ms: 50.869957
+  type: 'suite'
+  ...
+# Subtest: AT-FR-11-a outbox_send
+    # Subtest: sends the holding text exactly as given, then acks once
+    ok 1 - sends the holding text exactly as given, then acks once
+      ---
+      duration_ms: 1.174808
+      type: 'test'
+      ...
+    1..1
+ok 106 - AT-FR-11-a outbox_send
+  ---
+  duration_ms: 1.575111
+  type: 'suite'
+  ...
+# Subtest: AT-FR-110-a outbox_send
+    # Subtest: reply and holding items never react
+    ok 1 - reply and holding items never react
+      ---
+      duration_ms: 0.874706
+      type: 'test'
+      ...
+    # Subtest: a react item sends its own emoji on reply_to, then acks
+    ok 2 - a react item sends its own emoji on reply_to, then acks
+      ---
+      duration_ms: 0.518903
+      type: 'test'
+      ...
+    1..2
+ok 107 - AT-FR-110-a outbox_send
+  ---
+  duration_ms: 1.617212
+  type: 'suite'
+  ...
+# Subtest: outbox_send_errors_typed_zero_writes
+    # Subtest: core outbox 401 UNAUTHORIZED: no send, no ack, cursor kept, run resolves with it
+    ok 1 - core outbox 401 UNAUTHORIZED: no send, no ack, cursor kept, run resolves with it
+      ---
+      duration_ms: 0.950806
+      type: 'test'
+      ...
+    # Subtest: core outbox 422 VALIDATION: no send, no ack, cursor kept, run resolves with it
+    ok 2 - core outbox 422 VALIDATION: no send, no ack, cursor kept, run resolves with it
+      ---
+      duration_ms: 0.472503
+      type: 'test'
+      ...
+    # Subtest: core outbox 500 INTERNAL: no send, no ack, cursor kept, run resolves with it
+    ok 3 - core outbox 500 INTERNAL: no send, no ack, cursor kept, run resolves with it
+      ---
+      duration_ms: 0.392202
+      type: 'test'
+      ...
+    # Subtest: core outbox 503 BUSY: no send, no ack, cursor kept, run resolves with it
+    ok 4 - core outbox 503 BUSY: no send, no ack, cursor kept, run resolves with it
+      ---
+      duration_ms: 0.344402
+      type: 'test'
+      ...
+    # Subtest: malformed page (unknown kind): VALIDATION 1001, nothing sent or acked, cursor kept
+    ok 5 - malformed page (unknown kind): VALIDATION 1001, nothing sent or acked, cursor kept
+      ---
+      duration_ms: 0.342102
+      type: 'test'
+      ...
+    # Subtest: malformed page (react without reply_to): VALIDATION 1001, nothing sent or acked, cursor kept
+    ok 6 - malformed page (react without reply_to): VALIDATION 1001, nothing sent or acked, cursor kept
+      ---
+      duration_ms: 0.265902
+      type: 'test'
+      ...
+    # Subtest: malformed page (file without doc_ref): VALIDATION 1001, nothing sent or acked, cursor kept
+    ok 7 - malformed page (file without doc_ref): VALIDATION 1001, nothing sent or acked, cursor kept
+      ---
+      duration_ms: 6.380545
+      type: 'test'
+      ...
+    # Subtest: malformed page (reply without text): VALIDATION 1001, nothing sent or acked, cursor kept
+    ok 8 - malformed page (reply without text): VALIDATION 1001, nothing sent or acked, cursor kept
+      ---
+      duration_ms: 0.342702
+      type: 'test'
+      ...
+    # Subtest: malformed page (react without emoji): VALIDATION 1001, nothing sent or acked, cursor kept
+    ok 9 - malformed page (react without emoji): VALIDATION 1001, nothing sent or acked, cursor kept
+      ---
+      duration_ms: 0.262001
+      type: 'test'
+      ...
+    # Subtest: malformed page (id 0): VALIDATION 1001, nothing sent or acked, cursor kept
+    ok 10 - malformed page (id 0): VALIDATION 1001, nothing sent or acked, cursor kept
+      ---
+      duration_ms: 12.393987
+      type: 'test'
+      ...
+    # Subtest: malformed page (id not an integer): VALIDATION 1001, nothing sent or acked, cursor kept
+    ok 11 - malformed page (id not an integer): VALIDATION 1001, nothing sent or acked, cursor kept
+      ---
+      duration_ms: 0.205202
+      type: 'test'
+      ...
+    # Subtest: malformed page (missing reply_to): VALIDATION 1001, nothing sent or acked, cursor kept
+    ok 12 - malformed page (missing reply_to): VALIDATION 1001, nothing sent or acked, cursor kept
+      ---
+      duration_ms: 0.180702
+      type: 'test'
+      ...
+    # Subtest: malformed page (empty chat_jid): VALIDATION 1001, nothing sent or acked, cursor kept
+    ok 13 - malformed page (empty chat_jid): VALIDATION 1001, nothing sent or acked, cursor kept
+      ---
+      duration_ms: 0.145601
+      type: 'test'
+      ...
+    # Subtest: malformed page (unknown key): VALIDATION 1001, nothing sent or acked, cursor kept
+    ok 14 - malformed page (unknown key): VALIDATION 1001, nothing sent or acked, cursor kept
+      ---
+      duration_ms: 0.245002
+      type: 'test'
+      ...
+    # Subtest: malformed page shape (no next_cursor): VALIDATION 1001
+    ok 15 - malformed page shape (no next_cursor): VALIDATION 1001
+      ---
+      duration_ms: 0.618105
+      type: 'test'
+      ...
+    # Subtest: a GOWA send fails: INTERNAL 9001, no ack for it, the rest still sent and acked
+    ok 16 - a GOWA send fails: INTERNAL 9001, no ack for it, the rest still sent and acked
+      ---
+      duration_ms: 0.548704
+      type: 'test'
+      ...
+    # Subtest: stamps are missing: INTERNAL 9001 from stamps, no ack
+    ok 17 - stamps are missing: INTERNAL 9001 from stamps, no ack
+      ---
+      duration_ms: 0.491004
+      type: 'test'
+      ...
+    # Subtest: a post-only item (no claim_key, no reply_to) is acked with its sent id and the send time, no stamps lookup
+    ok 18 - a post-only item (no claim_key, no reply_to) is acked with its sent id and the send time, no stamps lookup
+      ---
+      duration_ms: 2.79912
+      type: 'test'
+      ...
+    # Subtest: a post-only item whose send fails or throws: one gowa error, no ack
+    ok 19 - a post-only item whose send fails or throws: one gowa error, no ack
+      ---
+      duration_ms: 0.873006
+      type: 'test'
+      ...
+    # Subtest: a post-only ack that fails (503 or throw) is re-acked next poll with the same body and key; a re-served item is not re-sent
+    ok 20 - a post-only ack that fails (503 or throw) is re-acked next poll with the same body and key; a re-served item is not re-sent
+      ---
+      duration_ms: 1.796112
+      type: 'test'
+      ...
+    # Subtest: an ack fails with 503: retried next poll with the same body and key; a re-served item is acked without a resend
+    ok 21 - an ack fails with 503: retried next poll with the same body and key; a re-served item is acked without a resend
+      ---
+      duration_ms: 1.002007
+      type: 'test'
+      ...
+    # Subtest: a retried ack that returns 404 drops the pending entry
+    ok 22 - a retried ack that returns 404 drops the pending entry
+      ---
+      duration_ms: 0.510804
+      type: 'test'
+      ...
+    # Subtest: a throwing dependency becomes a typed INTERNAL error and pollOnce does not reject
+    ok 23 - a throwing dependency becomes a typed INTERNAL error and pollOnce does not reject
+      ---
+      duration_ms: 1.41171
+      type: 'test'
+      ...
+    1..23
+ok 108 - outbox_send_errors_typed_zero_writes
+  ---
+  duration_ms: 34.351942
+  type: 'suite'
+  ...
+# Subtest: outbox_send_dm_send_limit (\#964)
+    # Subtest: sends and acks DM_PER_RECIPIENT_MAX replies to one DM jid in one page
+    ok 1 - sends and acks DM_PER_RECIPIENT_MAX replies to one DM jid in one page
+      ---
+      duration_ms: 1.251309
+      type: 'test'
+      ...
+    # Subtest: refuses the 6th reply/holding to one DM jid: no send, no ack, not pending
+    ok 2 - refuses the 6th reply/holding to one DM jid: no send, no ack, not pending
+      ---
+      duration_ms: 1.270309
+      type: 'test'
+      ...
+    # Subtest: refuses the DM after DM_GLOBAL_MAX across jids with global
+    ok 3 - refuses the DM after DM_GLOBAL_MAX across jids with global
+      ---
+      duration_ms: 2.360716
+      type: 'test'
+      ...
+    # Subtest: refuses at DM_WINDOW_MS - 1 and sends at DM_WINDOW_MS after the first send
+    ok 4 - refuses at DM_WINDOW_MS - 1 and sends at DM_WINDOW_MS after the first send
+      ---
+      duration_ms: 6.205543
+      type: 'test'
+      ...
+    # Subtest: never limits group replies or react/file items to a DM jid
+    ok 5 - never limits group replies or react/file items to a DM jid
+      ---
+      duration_ms: 2.689019
+      type: 'test'
+      ...
+    # Subtest: shares one window across case and :device forms of a jid, and GOWA gets the original jid (\#966)
+    ok 6 - shares one window across case and :device forms of a jid, and GOWA gets the original jid (\#966)
+      ---
+      duration_ms: 0.819006
+      type: 'test'
+      ...
+    # Subtest: refuses the 6th reply to one @lid jid with recipient (\#966)
+    ok 7 - refuses the 6th reply to one @lid jid with recipient (\#966)
+      ---
+      duration_ms: 0.486804
+      type: 'test'
+      ...
+    # Subtest: counts @lid sends towards the global cap (\#966)
+    ok 8 - counts @lid sends towards the global cap (\#966)
+      ---
+      duration_ms: 4.613932
+      type: 'test'
+      ...
+    # Subtest: never limits replies to an upper-case group jid (\#966)
+    ok 9 - never limits replies to an upper-case group jid (\#966)
+      ---
+      duration_ms: 1.046207
+      type: 'test'
+      ...
+    # Subtest: sends and acks a refused item when core serves it again after the window
+    ok 10 - sends and acks a refused item when core serves it again after the window
+      ---
+      duration_ms: 0.755805
+      type: 'test'
+      ...
+    # Subtest: counts a send that GOWA fails, and re-acks a pending item without checking the limit
+    ok 11 - counts a send that GOWA fails, and re-acks a pending item without checking the limit
+      ---
+      duration_ms: 0.746706
+      type: 'test'
+      ...
+    1..11
+ok 109 - outbox_send_dm_send_limit (\#964)
+  ---
+  duration_ms: 23.420665
+  type: 'suite'
+  ...
+# Subtest: query_escalate_send_hook
+    # Subtest: attempting_fsync_before_gowa
+    ok 1 - attempting_fsync_before_gowa
+      ---
+      duration_ms: 7.577753
+      type: 'test'
+      ...
+    # Subtest: kill_after_attempting_restart_reports_unknown_no_gowa
+    ok 2 - kill_after_attempting_restart_reports_unknown_no_gowa
+      ---
+      duration_ms: 1.43041
+      type: 'test'
+      ...
+    # Subtest: kill_after_accepted_restart_reposts_ack_only
+    ok 3 - kill_after_accepted_restart_reposts_ack_only
+      ---
+      duration_ms: 0.791405
+      type: 'test'
+      ...
+    # Subtest: send_log_missing_fails_closed
+    ok 4 - send_log_missing_fails_closed
+      ---
+      duration_ms: 2.458417
+      type: 'test'
+      ...
+    # Subtest: attempting_fails_reports_local_log_no_gowa
+    ok 5 - attempting_fails_reports_local_log_no_gowa
+      ---
+      duration_ms: 1.558911
+      type: 'test'
+      ...
+    # Subtest: attempting_fails_fail_body_carries_the_error
+    ok 6 - attempting_fails_fail_body_carries_the_error
+      ---
+      duration_ms: 0.906306
+      type: 'test'
+      ...
+    # Subtest: gowa_error_reports_unknown_no_resend
+    ok 7 - gowa_error_reports_unknown_no_resend
+      ---
+      duration_ms: 2.049514
+      type: 'test'
+      ...
+    # Subtest: a new attempt_no for the same id is a new send
+    ok 8 - a new attempt_no for the same id is a new send
+      ---
+      duration_ms: 1.189708
+      type: 'test'
+      ...
+    # Subtest: fail_2018_reports_unknown
+    ok 9 - fail_2018_reports_unknown
+      ---
+      duration_ms: 1.008107
+      type: 'test'
+      ...
+    # Subtest: lease_expired_reports_unknown_no_gowa
+    ok 10 - lease_expired_reports_unknown_no_gowa
+      ---
+      duration_ms: 1.51291
+      type: 'test'
+      ...
+    # Subtest: ack_failure_retried_next_poll_without_resend
+    ok 11 - ack_failure_retried_next_poll_without_resend
+      ---
+      duration_ms: 3.743727
+      type: 'test'
+      ...
+    # Subtest: a pending report is re-run when the row is re-served, never the send
+    ok 12 - a pending report is re-run when the row is re-served, never the send
+      ---
+      duration_ms: 1.065808
+      type: 'test'
+      ...
+    # Subtest: accepted log failure still acks and returns a typed error
+    ok 13 - accepted log failure still acks and returns a typed error
+      ---
+      duration_ms: 0.846806
+      type: 'test'
+      ...
+    # Subtest: an ack 404 closes the key
+    ok 14 - an ack 404 closes the key
+      ---
+      duration_ms: 7.403652
+      type: 'test'
+      ...
+    # Subtest: replay_ignores_foreign_keys
+    ok 15 - replay_ignores_foreign_keys
+      ---
+      duration_ms: 4.048128
+      type: 'test'
+      ...
+    # Subtest: a replayed row re-served by core makes no GOWA call or log write
+    ok 16 - a replayed row re-served by core makes no GOWA call or log write
+      ---
+      duration_ms: 0.646804
+      type: 'test'
+      ...
+    # Subtest: run hands replay errors to onErrors and keeps polling
+    ok 17 - run hands replay errors to onErrors and keeps polling
+      ---
+      duration_ms: 0.763705
+      type: 'test'
+      ...
+    # Subtest: pollOnce alone does not replay, and replay with no log does nothing
+    ok 18 - pollOnce alone does not replay, and replay with no log does nothing
+      ---
+      duration_ms: 0.374003
+      type: 'test'
+      ...
+    # Subtest: generic_kinds_unchanged
+    ok 19 - generic_kinds_unchanged
+      ---
+      duration_ms: 15.031906
+      type: 'test'
+      ...
+    # Subtest: validation: a query_escalate row with a non-null reply_to fails the page
+    ok 20 - validation: a query_escalate row with a non-null reply_to fails the page
+      ---
+      duration_ms: 1.087808
+      type: 'test'
+      ...
+    # Subtest: toQueryEscalateMsg maps a row to the hook message
+    ok 21 - toQueryEscalateMsg maps a row to the hook message
+      ---
+      duration_ms: 0.247802
+      type: 'test'
+      ...
+    # Subtest: load_send_log_missing_module_returns_undefined
+    ok 22 - load_send_log_missing_module_returns_undefined
+      ---
+      duration_ms: 47.509234
+      type: 'test'
+      ...
+    1..22
+ok 110 - query_escalate_send_hook
+  ---
+  duration_ms: 109.206368
+  type: 'suite'
+  ...
+# Subtest: prod_config: a valid [wa] gives a typed WaConfig and ignores the other tables
+ok 111 - prod_config: a valid [wa] gives a typed WaConfig and ignores the other tables
+  ---
+  duration_ms: 15.470209
+  type: 'test'
+  ...
+# Subtest: prod_config: each required key missing, empty or not a string is an error naming the key
+ok 112 - prod_config: each required key missing, empty or not a string is an error naming the key
+  ---
+  duration_ms: 3.786127
+  type: 'test'
+  ...
+# Subtest: prod_config: an unknown [wa] key, a credentialed URL, no [wa] and bad TOML are errors
+ok 113 - prod_config: an unknown [wa] key, a credentialed URL, no [wa] and bad TOML are errors
+  ---
+  duration_ms: 1.752212
+  type: 'test'
+  ...
+# Subtest: prod_config: outbound_enabled is true only for the TOML boolean true
+ok 114 - prod_config: outbound_enabled is true only for the TOML boolean true
+  ---
+  duration_ms: 1.339609
+  type: 'test'
+  ...
+# Subtest: send_log
+    # Subtest: send_log writes ATTEMPTING, ACCEPTED and CONFIRMED lines with the exact shape
+    ok 1 - send_log writes ATTEMPTING, ACCEPTED and CONFIRMED lines with the exact shape
+      ---
+      duration_ms: 46.872629
+      type: 'test'
+      ...
+    # Subtest: send_log records the clock time and no payload
+    ok 2 - send_log records the clock time and no payload
+      ---
+      duration_ms: 29.344507
+      type: 'test'
+      ...
+    # Subtest: send_log kill after ATTEMPTING: replay gives ATTEMPTING, 0 GOWA calls and 1 /unknown
+    ok 3 - send_log kill after ATTEMPTING: replay gives ATTEMPTING, 0 GOWA calls and 1 /unknown
+      ---
+      duration_ms: 20.202342
+      type: 'test'
+      ...
+    # Subtest: send_log kill after ACCEPTED: replay gives ACCEPTED with wa_msg_id, 1 /ack and 0 GOWA calls
+    ok 4 - send_log kill after ACCEPTED: replay gives ACCEPTED with wa_msg_id, 1 /ack and 0 GOWA calls
+      ---
+      duration_ms: 20.362043
+      type: 'test'
+      ...
+    # Subtest: send_log kill after CONFIRMED: replay is empty
+    ok 5 - send_log kill after CONFIRMED: replay is empty
+      ---
+      duration_ms: 17.421422
+      type: 'test'
+      ...
+    # Subtest: send_log torn ATTEMPTING last line: key absent, file truncated to the last newline
+    ok 6 - send_log torn ATTEMPTING last line: key absent, file truncated to the last newline
+      ---
+      duration_ms: 16.397216
+      type: 'test'
+      ...
+    # Subtest: send_log torn ACCEPTED last line: key reported as ATTEMPTING
+    ok 7 - send_log torn ACCEPTED last line: key reported as ATTEMPTING
+      ---
+      duration_ms: 17.416122
+      type: 'test'
+      ...
+    # Subtest: send_log mid-file garbage or a wrong-shape line gives Corrupt
+    ok 8 - send_log mid-file garbage or a wrong-shape line gives Corrupt
+      ---
+      duration_ms: 66.053464
+      type: 'test'
+      ...
+    # Subtest: send_log rotation at ROTATE_BYTES keeps open keys, drops CONFIRMED keys and removes the tmp
+    ok 9 - send_log rotation at ROTATE_BYTES keeps open keys, drops CONFIRMED keys and removes the tmp
+      ---
+      duration_ms: 717.704337
+      type: 'test'
+      ...
+    # Subtest: send_log win32 rotation runs only at open, with the reopen check
+    ok 10 - send_log win32 rotation runs only at open, with the reopen check
+      ---
+      duration_ms: 424.143873
+      type: 'test'
+      ...
+    # Subtest: send_log deletes a leftover tmp before reading
+    ok 11 - send_log deletes a leftover tmp before reading
+      ---
+      duration_ms: 5.63804
+      type: 'test'
+      ...
+    # Subtest: send_log index cap evicts CONFIRMED oldest-first and gives Full when every key is open
+    ok 12 - send_log index cap evicts CONFIRMED oldest-first and gives Full when every key is open
+      ---
+      duration_ms: 16.491516
+      type: 'test'
+      ...
+    # Subtest: send_log fsync failure on ATTEMPTING gives FsyncFailed, keeps the file length and makes no GOWA call
+    ok 13 - send_log fsync failure on ATTEMPTING gives FsyncFailed, keeps the file length and makes no GOWA call
+      ---
+      duration_ms: 19.335436
+      type: 'test'
+      ...
+    # Subtest: send_log open never throws: an unreadable log gives FsyncFailed
+    ok 14 - send_log open never throws: an unreadable log gives FsyncFailed
+      ---
+      duration_ms: 3.514825
+      type: 'test'
+      ...
+    # Subtest: send_log order violations give Corrupt and write nothing
+    ok 15 - send_log order violations give Corrupt and write nothing
+      ---
+      duration_ms: 7.759955
+      type: 'test'
+      ...
+    # Subtest: send_log refetchDecision skips a logged booking item in every phase and sends a higher att
+    ok 16 - send_log refetchDecision skips a logged booking item in every phase and sends a higher att
+      ---
+      duration_ms: 9.96877
+      type: 'test'
+      ...
+    # Subtest: send_log a re-fetched logged booking item makes 0 GOWA calls
+    ok 17 - send_log a re-fetched logged booking item makes 0 GOWA calls
+      ---
+      duration_ms: 17.426923
+      type: 'test'
+      ...
+    # Subtest: send_log ATTEMPTING is written and datasynced before the GOWA call on every booking send
+    ok 18 - send_log ATTEMPTING is written and datasynced before the GOWA call on every booking send
+      ---
+      duration_ms: 16.028212
+      type: 'test'
+      ...
+    1..18
+ok 115 - send_log
+  ---
+  duration_ms: 1476.007056
+  type: 'suite'
+  ...
+# Subtest: timer_clock AT-FR-11-a: holding due at t1 + 45 s, not before; cancel stops it
+ok 116 - timer_clock AT-FR-11-a: holding due at t1 + 45 s, not before; cancel stops it
+  ---
+  duration_ms: 9.398166
+  type: 'test'
+  ...
+# Subtest: timer_clock AT-FR-76-a: core-independent, restart re-arms from stored t1, fires once
+ok 117 - timer_clock AT-FR-76-a: core-independent, restart re-arms from stored t1, fires once
+  ---
+  duration_ms: 18.55583
+  type: 'test'
+  ...
+# Subtest: timer_clock_implements_port_against_mock
+ok 118 - timer_clock_implements_port_against_mock
+  ---
+  duration_ms: 10.432574
+  type: 'test'
+  ...
+# Subtest: timer_clock_errors_typed_zero_writes
+ok 119 - timer_clock_errors_typed_zero_writes
+  ---
+  duration_ms: 4.891435
+  type: 'test'
+  ...
+# Subtest: transport_guard
+    # Subtest: transport_guard refuses production with the fake transport
+    ok 1 - transport_guard refuses production with the fake transport
+      ---
+      duration_ms: 2.478417
+      type: 'test'
+      ...
+    # Subtest: transport_guard allows production with gowa
+    ok 2 - transport_guard allows production with gowa
+      ---
+      duration_ms: 0.326803
+      type: 'test'
+      ...
+    # Subtest: transport_guard allows non-production with the fake transport
+    ok 3 - transport_guard allows non-production with the fake transport
+      ---
+      duration_ms: 0.259502
+      type: 'test'
+      ...
+    # Subtest: transport_guard refuses non-production with GOWA credentials
+    ok 4 - transport_guard refuses non-production with GOWA credentials
+      ---
+      duration_ms: 0.814105
+      type: 'test'
+      ...
+    # Subtest: transport_guard allows non-production with empty credential values
+    ok 5 - transport_guard allows non-production with empty credential values
+      ---
+      duration_ms: 0.278702
+      type: 'test'
+      ...
+    # Subtest: transport_guard refusal text contains none of the supplied credential values
+    ok 6 - transport_guard refusal text contains none of the supplied credential values
+      ---
+      duration_ms: 0.684305
+      type: 'test'
+      ...
+    1..6
+ok 120 - transport_guard
+  ---
+  duration_ms: 7.027749
+  type: 'suite'
+  ...
+# Subtest: webhook_queue
+    # Subtest: AT-NFR-17-a
+    ok 1 - AT-NFR-17-a
+      ---
+      duration_ms: 58.30991
+      type: 'test'
+      ...
+    # Subtest: AT-FR-76-a
+    ok 2 - AT-FR-76-a
+      ---
+      duration_ms: 63.404145
+      type: 'test'
+      ...
+    # Subtest: webhook_queue_implements_port_against_mock
+    ok 3 - webhook_queue_implements_port_against_mock
+      ---
+      duration_ms: 6.570046
+      type: 'test'
+      ...
+    # Subtest: webhook_queue_errors_typed_zero_writes
+    ok 4 - webhook_queue_errors_typed_zero_writes
+      ---
+      duration_ms: 154.804987
+      type: 'test'
+      ...
+    1..4
+ok 121 - webhook_queue
+  ---
+  duration_ms: 285.804306
+  type: 'suite'
+  ...
+# Subtest: webhook_queue real GOWA payload (CR-160)
+    # Subtest: (a) real text message maps to wa_inbound
+    ok 1 - (a) real text message maps to wa_inbound
+      ---
+      duration_ms: 4.36253
+      type: 'test'
+      ...
+    # Subtest: (b) real reply message sets reply_to_msg_id
+    ok 2 - (b) real reply message sets reply_to_msg_id
+      ---
+      duration_ms: 5.003836
+      type: 'test'
+      ...
+    # Subtest: (c) group message maps chat_jid to the group and sender to the participant
+    ok 3 - (c) group message maps chat_jid to the group and sender to the participant
+      ---
+      duration_ms: 1.724613
+      type: 'test'
+      ...
+    # Subtest: (d) no timestamp anywhere falls back to the receipt time
+    ok 4 - (d) no timestamp anywhere falls back to the receipt time
+      ---
+      duration_ms: 15.67161
+      type: 'test'
+      ...
+    # Subtest: (e) payload.timestamp, top-level timestamp, and payload.timestamp wins
+    ok 5 - (e) payload.timestamp, top-level timestamp, and payload.timestamp wins
+      ---
+      duration_ms: 3.400324
+      type: 'test'
+      ...
+    # Subtest: (f) legacy shape still maps as before
+    ok 6 - (f) legacy shape still maps as before
+      ---
+      duration_ms: 2.78012
+      type: 'test'
+      ...
+    # Subtest: (g) invalid real payloads answer 400 invalid_payload with the field and write nothing
+    ok 7 - (g) invalid real payloads answer 400 invalid_payload with the field and write nothing
+      ---
+      duration_ms: 20.496444
+      type: 'test'
+      ...
+    # Subtest: (h) real payload wins over a legacy message in the same body
+    ok 8 - (h) real payload wins over a legacy message in the same body
+      ---
+      duration_ms: 1.899513
+      type: 'test'
+      ...
+    # Subtest: (i) the Stub::inbound body answers 200 and queues the exact wa_inbound
+    ok 9 - (i) the Stub::inbound body answers 200 and queues the exact wa_inbound
+      ---
+      duration_ms: 12.282087
+      type: 'test'
+      ...
+    1..9
+ok 122 - webhook_queue real GOWA payload (CR-160)
+  ---
+  duration_ms: 69.107185
+  type: 'suite'
+  ...
+# Subtest: webhook_queue media (CR-177)
+    # Subtest: (a) image, image with caption, PDF and xlsx documents download and map to the sha256
+    ok 1 - (a) image, image with caption, PDF and xlsx documents download and map to the sha256
+      ---
+      duration_ms: 123.842369
+      type: 'test'
+      ...
+    # Subtest: (b) url-only media and unsafe paths give unavailable with no fetch
+    ok 2 - (b) url-only media and unsafe paths give unavailable with no fetch
+      ---
+      duration_ms: 540.576794
+      type: 'test'
+      ...
+    # Subtest: (c) an 11 MB body, an over-cap Content-Length, a 302, a 404 and a network error give unavailable
+    ok 3 - (c) an 11 MB body, an over-cap Content-Length, a 302, a 404 and a network error give unavailable
+      ---
+      duration_ms: 258.843113
+      type: 'test'
+      ...
+    # Subtest: (c) a download that outlives the 10 s timer is unavailable
+    ok 4 - (c) a download that outlives the 10 s timer is unavailable
+      ---
+      duration_ms: 7.421352
+      type: 'test'
+      ...
+    # Subtest: (d) text and reply fixtures map byte-for-byte as before, with no fetch
+    ok 5 - (d) text and reply fixtures map byte-for-byte as before, with no fetch
+      ---
+      duration_ms: 12.618489
+      type: 'test'
+      ...
+    # Subtest: (e) without media deps a file message is unavailable
+    ok 6 - (e) without media deps a file message is unavailable
+      ---
+      duration_ms: 6.892248
+      type: 'test'
+      ...
+    1..6
+ok 123 - webhook_queue media (CR-177)
+  ---
+  duration_ms: 950.96897
+  type: 'suite'
+  ...
+# Subtest: 7e: sendText, sendReact and sendFile send the GOWA request shapes and map 200 to gowa_msg_id
+ok 124 - 7e: sendText, sendReact and sendFile send the GOWA request shapes and map 200 to gowa_msg_id
+  ---
+  duration_ms: 97.567385
+  type: 'test'
+  ...
+# Subtest: 7e: a 500, a bad body, a refused connection and an unreadable docRef give {ok:false} without throwing
+ok 125 - 7e: a 500, a bad body, a refused connection and an unreadable docRef give {ok:false} without throwing
+  ---
+  duration_ms: 36.817658
+  type: 'test'
+  ...
+# Subtest: 7f: compiled main with the live flags serves /healthz, the clock route and /webhook; core gets the bearer
+ok 126 - 7f: compiled main with the live flags serves /healthz, the clock route and /webhook; core gets the bearer
+  ---
+  duration_ms: 2538.373862
+  type: 'test'
+  ...
+# Subtest: 7g: with core answering 401 and 500 the token never appears in stdout or stderr
+ok 127 - 7g: with core answering 401 and 500 the token never appears in stdout or stderr
+  ---
+  duration_ms: 138.136691
+  type: 'test'
+  ...
+# Subtest: 7h: only --core-url exits 2 with a toolaah-wa-bridge: stderr line and no listener
+ok 128 - 7h: only --core-url exits 2 with a toolaah-wa-bridge: stderr line and no listener
+  ---
+  duration_ms: 74.26564
+  type: 'test'
+  ...
+# Subtest: 7h: no --gowa-url exits 2 with a toolaah-wa-bridge: stderr line and no listener
+ok 129 - 7h: no --gowa-url exits 2 with a toolaah-wa-bridge: stderr line and no listener
+  ---
+  duration_ms: 110.28205
+  type: 'test'
+  ...
+# Subtest: 7h: a missing token file exits 2 with token_file_unreadable and no token text
+ok 130 - 7h: a missing token file exits 2 with token_file_unreadable and no token text
+  ---
+  duration_ms: 78.977379
+  type: 'test'
+  ...
+# Subtest: 7h: --role primary with the live flags exits 2 before starting
+ok 131 - 7h: --role primary with the live flags exits 2 before starting
+  ---
+  duration_ms: 67.719683
+  type: 'test'
+  ...
+# Subtest: prod (a): ready line, /healthz 200, 405 and 404 routes, no FakeClock in prod.js, no token in the output
+ok 132 - prod (a): ready line, /healthz 200, 405 and 404 routes, no FakeClock in prod.js, no token in the output
+  ---
+  duration_ms: 2530.857914
+  type: 'test'
+  ...
+# Subtest: prod (b): sends off by default; group and DM inbound reach core, GOWA gets nothing, ids are logged, no ack
+ok 133 - prod (b): sends off by default; group and DM inbound reach core, GOWA gets nothing, ids are logged, no ack
+  ---
+  duration_ms: 399.156038
+  type: 'test'
+  ...
+# Subtest: prod (c): outbound_enabled = true sends the 👀 and the reply, and core gets the ack
+ok 134 - prod (c): outbound_enabled = true sends the 👀 and the reply, and core gets the ack
+  ---
+  duration_ms: 203.923054
+  type: 'test'
+  ...
+# Subtest: prod: outbound_enabled = "true" (a string) stays in shadow mode
+ok 135 - prod: outbound_enabled = "true" (a string) stays in shadow mode
+  ---
+  duration_ms: 146.896564
+  type: 'test'
+  ...
+# Subtest: prod (e): rows suppressed in shadow mode are never sent after a restart with sends on; a new row is
+ok 136 - prod (e): rows suppressed in shadow mode are never sent after a restart with sends on; a new row is
+  ---
+  duration_ms: 470.742149
+  type: 'test'
+  ...
+# Subtest: prod: no --config exits 2 with a toolaah-wa-bridge: line and no listener
+ok 137 - prod: no --config exits 2 with a toolaah-wa-bridge: line and no listener
+  ---
+  duration_ms: 51.413542
+  type: 'test'
+  ...
+# Subtest: prod: a [wa] with no core_url exits 2 with a config: line, no listener, no core call and no value on stderr
+ok 138 - prod: a [wa] with no core_url exits 2 with a config: line, no listener, no core call and no value on stderr
+  ---
+  duration_ms: 91.101883
+  type: 'test'
+  ...
+# Subtest: prod: a [wa] with an extra key exits 2 with a config: line, no listener, no core call and no value on stderr
+ok 139 - prod: a [wa] with an extra key exits 2 with a config: line, no listener, no core call and no value on stderr
+  ---
+  duration_ms: 63.319744
+  type: 'test'
+  ...
+# Subtest: 7a: a GOWA group message gets 200 QUEUED and reaches core inbound with the bearer and Idempotency-Key
+ok 140 - 7a: a GOWA group message gets 200 QUEUED and reaches core inbound with the bearer and Idempotency-Key
+  ---
+  duration_ms: 106.363947
+  type: 'test'
+  ...
+# Subtest: 7b: a non-JSON body gets 400 invalid_json and a body with no message gets 400 invalid_payload
+ok 141 - 7b: a non-JSON body gets 400 invalid_json and a body with no message gets 400 invalid_payload
+  ---
+  duration_ms: 25.622279
+  type: 'test'
+  ...
+# Subtest: 7c: the same msg_id twice gets 200 both times, one QUEUED line and one inbound POST
+ok 142 - 7c: the same msg_id twice gets 200 both times, one QUEUED line and one inbound POST
+  ---
+  duration_ms: 383.585892
+  type: 'test'
+  ...
+# Subtest: 7d: GET /webhook gets 405 with Allow: POST; an unknown path reaches the fallback
+ok 143 - 7d: GET /webhook gets 405 with Allow: POST; an unknown path reaches the fallback
+  ---
+  duration_ms: 22.057454
+  type: 'test'
+  ...
+# Subtest: startServe with a missing token file returns token_file_unreadable and opens no socket
+ok 144 - startServe with a missing token file returns token_file_unreadable and opens no socket
+  ---
+  duration_ms: 4.006028
+  type: 'test'
+  ...
+# Subtest: wa-bridge test runner is node:test
+ok 145 - wa-bridge test runner is node:test
+  ---
+  duration_ms: 1.31131
+  type: 'test'
+  ...
+1..145
+# tests 268
+# suites 14
+# pass 268
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4548.465977
+exit=0
+
+$ cd toolaah-wa-bridge && npm run build:prod && ls dist && grep -c "new FakeClock" dist/prod.js
+
+> toolaah-wa-bridge@0.1.0 build:prod
+> tsc -p tsconfig.json && node -e "require('fs').rmSync('dist/fake', { recursive: true, force: true }); require('fs').rmSync('dist/main.js', { force: true })"
+
+clock.js
+core_client
+index.js
+live
+outbox_send
+prod.js
+prod_config.js
+send_log
+serve
+timer_clock
+transport_guard
+webhook_queue
+0
+
+$ grep -n 'build:prod\|ENTRYPOINT' deploy/images/toolaah-wa-bridge/Dockerfile
+2:# sources from toolaah-wa-bridge/ (package.json, package-lock.json, npm run build:prod
+12:RUN npm run build:prod && npm prune --omit=dev
+22:ENTRYPOINT ["node", "/app/dist/prod.js"]
+
+$ bash deploy/site/common/test.sh
+PASS AT-NFR-23-a
+PASS AT-NFR-13-a
+PASS AT-NFR-6-a
+PASS site_common_implements_port_against_mock
+PASS site_common_errors_typed_zero_writes
+PASS site_common_wa_table
+exit=0
+
+$ python3 -I -B deploy/site/common/check_site.py deploy/site/common/fixtures/wa_full.toml
+OK deploy/site/common/fixtures/wa_full.toml
+exit=0
+
+$ python3 -I -B deploy/site/common/check_site.py deploy/site/common/fixtures/wa_inline_token.toml
+FAIL 6 inline secret key wa.token (use a *_file path)
+exit=6
+
+$ python3 -I -B deploy/site/common/check_site.py deploy/site/common/fixtures/wa_unknown_key.toml
+FAIL 7 schema violation at wa: Additional properties are not allowed ('listen_port' was unexpected)
+exit=7
+
+$ python3 -I -B deploy/site/common/check_site.py deploy/site/common/fixtures/wa_token_file_outside_run_secrets.toml
+FAIL 8 wa.token_file is not /run/secrets/<name>
+exit=8
+
+$ cargo test -p toolaah-settings
+    Finished `test` profile [unoptimized] target(s) in 0.53s
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 5 tests
+test dest_jid_insert_version_1 ... ok
+test dest_jid_fr60_pin_2022 ... ok
+test dest_jid_bump_on_write_fr2 ... ok
+test dest_jid_lock_order ... ok
+test dest_jid_stale_version ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 11 tests
+test allowlist::allowlist_write_bumps_allowlist_version ... ok
+test gate::at_fr_133_a_gate_reads_closed_with_no_row_or_garbage ... ok
+test gate::outbound_gate_0203_seed_reads_closed ... ok
+test gate::outbound_gate_default_closed_open_close_bumps_gate_version ... ok
+test gate::outbound_gate_read_error_is_err_never_open ... ok
+test products::at_fr_134_a_default_list_has_silver_and_gold ... ok
+test products::product_list_malformed_value_is_validation ... ok
+test trading_day_end::at_fr_135_a_default_00_00_and_edit_read_fresh ... ok
+test products::product_list_set_replaces_and_refuses_bad_lists ... ok
+test wording::payable_wording_default_set_and_read ... ok
+test trading_day_end::trading_day_end_seed_00_00_hhmm_check ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 14 tests
+test at_fr_96::settings_store_at_fr_96_a ... ok
+test cr_083::explicit_cloud_chain_validates ... ok
+test cr_083::default_chains_have_no_local_step_and_validate ... ok
+test cr_182::fresh_store_has_no_fallback_chain ... ok
+test cr_182::empty_chain_sets ... ok
+test cr_182::schema_default_is_the_empty_chain ... ok
+test cr_083::settings_change_adding_local_still_validates ... ok
+test cr_182::cloud_and_local_chains_still_set ... ok
+test port::settings_store_implements_port_against_mock ... ok
+test snapshot::settings_store_snapshot_unchanged_on_append_or_commit_failure ... ok
+test snapshot::settings_store_snapshot_updates_after_commit ... ok
+test errors::settings_store_errors_typed_zero_writes ... ok
+test snapshot::settings_store_snapshot_keeps_sets_of_different_keys ... ok
+test snapshot::settings_store_snapshot_concurrent_readers_see_whole_pairs ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+running 10 tests
+test at_nfr_23::site_config_at_nfr_23_a_env_probe ... ok
+test at_nfr_6::site_config_at_nfr_6_a ... ok
+test at_nfr_13::site_config_at_nfr_13_a ... ok
+test port::site_config_implements_port_against_mock ... ok
+test at_nfr_23::site_config_at_nfr_23_a ... ok
+test errors::site_config_rejects_bad_wa_keys ... ok
+test valid::site_config_loads_a_full_wa_table ... ok
+test valid::site_config_accepts_each_role_and_sync_mode ... ok
+test valid::site_config_loads_minimal_and_full ... ok
+test errors::site_config_errors_typed_zero_writes ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+exit=0
+
+$ cargo test -p toolaah-core-bin --test config
+    Finished `test` profile [unoptimized] target(s) in 11.81s
+     Running tests/config.rs (~/.cargo-target/973/debug/build/toolaah-core-bin/cd31491c3cd59385/out/config-cd31491c3cd59385)
+
+running 7 tests
+test at_nfr_13_a ... ok
+test at_nfr_6_a ... ok
+test core_bin_config_secrets_smoke ... ok
+test env_child_probe ... ok
+test config_validates_wa_and_ignores_it ... ok
+test at_nfr_23_a ... ok
+test config_rejects_schema_violations ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+exit=0
+
+$ cargo test -p toolaah-api codegen_fixtures
+test r#gen::codegen_fixtures::at_fr_45_a ... ok
+test r#gen::codegen_fixtures::at_fr_58_a ... ok
+test r#gen::codegen_fixtures::at_fr_15_a ... ok
+test r#gen::codegen_fixtures::regen_is_clean ... ok
+test r#gen::codegen_fixtures::fixtures_match_openapi ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.09s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 23 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 15 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 15 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 14 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 20 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+exit=0
+
+$ git diff origin/main --stat -- deploy/site/pc deploy/site/pc-single deploy/site/vps deploy/site/common/site.toml deploy/compose.yaml
+(empty above = unchanged)
+
+$ grep -rn "process.env" toolaah-wa-bridge/src
+exit=1 (1 = no match)

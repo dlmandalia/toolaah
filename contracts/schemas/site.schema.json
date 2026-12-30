@@ -122,6 +122,41 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {}
+    },
+    "wa": {
+      "description": "WhatsApp bridge (toolaah-wa-bridge dist/prod.js, CR-209). Read by the bridge only; core validates it and ignores it.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["core_url", "token_file", "gowa_url", "queue_dir"],
+      "properties": {
+        "core_url": {
+          "description": "Core base URL without credentials; the bearer comes from token_file.",
+          "type": "string",
+          "minLength": 1,
+          "not": { "pattern": "://[^/@]*:[^/@]*@" }
+        },
+        "token_file": {
+          "description": "Path to the secret file holding the bridge bearer token, /run/secrets/core_bridge_token.",
+          "type": "string",
+          "minLength": 1
+        },
+        "gowa_url": {
+          "description": "GOWA base URL without credentials.",
+          "type": "string",
+          "minLength": 1,
+          "not": { "pattern": "://[^/@]*:[^/@]*@" }
+        },
+        "queue_dir": {
+          "description": "Directory of the fsynced webhook queue, holding.log and shadow_suppressed.log.",
+          "type": "string",
+          "minLength": 1
+        },
+        "outbound_enabled": {
+          "description": "WhatsApp sends (FR-41). Sends are off (shadow mode) unless the value is true: inbound still reaches core, but no outbox row, eyes reaction or holding reply goes to GOWA.",
+          "type": "boolean",
+          "default": false
+        }
+      }
     }
   }
 }

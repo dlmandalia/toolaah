@@ -287,6 +287,20 @@ t_errors_typed_zero_writes() {
   fi
 }
 
+# CR-209: [wa] is accepted through the schema; an inline token, an unknown key and a
+# token_file outside /run/secrets stay rejected.
+t_wa_table() {
+  check_inputs_exist || return 1
+  expect_rc 0 "$FIXTURES/wa_full.toml" || return 1
+  if [[ $OUT != "OK $FIXTURES/wa_full.toml" ]]; then
+    WHY="wa_full: stdout [$OUT], want [OK $FIXTURES/wa_full.toml]"
+    return 1
+  fi
+  expect_rc 6 "$FIXTURES/wa_inline_token.toml" || return 1
+  expect_rc 7 "$FIXTURES/wa_unknown_key.toml" || return 1
+  expect_rc 8 "$FIXTURES/wa_token_file_outside_run_secrets.toml" || return 1
+}
+
 run_test() {
   local name=$1 fn=$2
   WHY=""
@@ -303,5 +317,6 @@ run_test AT-NFR-13-a t_at_nfr_13_a
 run_test AT-NFR-6-a t_at_nfr_6_a
 run_test site_common_implements_port_against_mock t_implements_port_against_mock
 run_test site_common_errors_typed_zero_writes t_errors_typed_zero_writes
+run_test site_common_wa_table t_wa_table
 
 exit "$FAILED"

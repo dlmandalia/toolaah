@@ -7,6 +7,7 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 const PKG = fileURLToPath(new URL('../..', import.meta.url));
+const DOCKERFILE = join(PKG, '..', 'deploy', 'images', 'toolaah-wa-bridge', 'Dockerfile');
 const DIST = join(PKG, 'dist');
 const FAKE_IMPORT = /["'][^"'\n]*\bfake\/[^"'\n]*["']/;
 
@@ -29,6 +30,8 @@ test('build:prod output has no dist/fake, no /v1/test/clock, no startTestListene
   assert.equal(existsSync(join(DIST, 'fake')), false);
   // CR-126: the test-image entry point starts the listener, so prod output drops it too.
   assert.equal(existsSync(join(DIST, 'main.js')), false, 'build:prod left dist/main.js');
+  // CR-209: the production entry point stays.
+  assert.equal(existsSync(join(DIST, 'prod.js')), true, 'build:prod has no dist/prod.js');
   const out = files(DIST);
   assert.ok(out.some((f) => f.endsWith('.js')), 'build:prod emitted JavaScript');
   for (const f of out) {
@@ -37,4 +40,12 @@ test('build:prod output has no dist/fake, no /v1/test/clock, no startTestListene
     assert.ok(!text.includes('startTestListener'), `${f} names startTestListener`);
     assert.doesNotMatch(text, FAKE_IMPORT, `${f} has a fake/ import specifier`);
   }
+});
+
+test('the production Dockerfile builds with build:prod and starts dist/prod.js (CR-209, #798)', () => {
+  const text = readFileSync(DOCKERFILE, 'utf8');
+  assert.match(text, /^RUN npm run build:prod && npm prune --omit=dev$/m);
+  assert.doesNotMatch(text, /npm run build(?!:prod)/, 'a bare npm run build');
+  assert.match(text, /^ENTRYPOINT \["node", "\/app\/dist\/prod\.js"\]$/m);
+  assert.doesNotMatch(text, /dist\/main\.js"/);
 });

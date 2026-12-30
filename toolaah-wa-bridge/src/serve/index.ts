@@ -42,6 +42,8 @@ export interface ServeOptions {
   coreUrl: string;
   tokenFile: string;
   gowaUrl: string;
+  /** WhatsApp sends (FR-41), passed to `startLive`. Anything but `true` is shadow mode. */
+  outboundEnabled?: boolean;
   clock: Clock;
   /** Handles every path the server does not own. */
   fallback: Fallback;
@@ -86,7 +88,7 @@ export async function startServe(opts: ServeOptions): Promise<ServeStart> {
   if (!queue.ok) return { ok: false, error: { kind: 'queue', code: queue.error.kind } };
 
   const live = await startLive(
-    { coreBaseUrl: opts.coreUrl, tokenFile: opts.tokenFile },
+    { coreBaseUrl: opts.coreUrl, tokenFile: opts.tokenFile, outboundEnabled: opts.outboundEnabled },
     {
       clock,
       queue: queue.value,

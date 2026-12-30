@@ -60,20 +60,32 @@ Success prints `OK <site.toml>` and exits 0.
 
 | exit | meaning | fixture / case |
 |---|---|---|
-| 0 | OK | `site.toml` |
+| 0 | OK | `site.toml`, `fixtures/wa_full.toml` |
 | 2 | usage error (wrong argument count) | no arguments; three arguments |
 | 3 | input missing or unreadable (site.toml, schema, manifest, secrets dir) | missing site.toml path; missing secrets dir |
 | 4 | TOML does not parse | `fixtures/bad_toml.toml` |
 | 5 | env-style config: a key equal to or starting with `env` (any case, any depth), or a value with `${` or `$NAME` | `fixtures/env_table_key.toml`, `fixtures/env_file_key.toml`, `fixtures/dollar_brace_value.toml` |
-| 6 | inline secret: a key containing `password`, `token`, `secret` or `key` not ending in `_file`, or a `*url` value with `user:pass@` | `fixtures/inline_db_password.toml`, `fixtures/password_in_url.toml` |
-| 7 | schema violation (`site.schema.json`: unknown key, missing key, wrong value) | `fixtures/unknown_top_key.toml`, `fixtures/missing_sync_mode.toml` |
-| 8 | bad secret path: a `*_file` value not `/run/secrets/<name>`, or `<name>` not in `secret-files.toml` | `fixtures/password_file_outside_run_secrets.toml`, `fixtures/unknown_secret_name.toml` |
+| 6 | inline secret: a key containing `password`, `token`, `secret` or `key` not ending in `_file`, or a `*url` value with `user:pass@` | `fixtures/inline_db_password.toml`, `fixtures/password_in_url.toml`, `fixtures/wa_inline_token.toml` |
+| 7 | schema violation (`site.schema.json`: unknown key, missing key, wrong value) | `fixtures/unknown_top_key.toml`, `fixtures/missing_sync_mode.toml`, `fixtures/wa_unknown_key.toml` |
+| 8 | bad secret path: a `*_file` value not `/run/secrets/<name>`, or `<name>` not in `secret-files.toml` | `fixtures/password_file_outside_run_secrets.toml`, `fixtures/unknown_secret_name.toml`, `fixtures/wa_token_file_outside_run_secrets.toml` |
 | 9 | a secret file the role needs is missing from `<secrets-dir>` | secrets dir without one file |
 | 10 | a required secret file is empty (zero bytes or whitespace only) | secrets dir with an empty file |
 | 11 | a required secret file's mode is not exactly `600` | secrets dir with a mode-644 file |
 
 Checks 9 to 11 run only when `<secrets-dir>` is given; the required set is the
 manifest entries whose `roles` include the file's `role`.
+
+## [wa] (WhatsApp bridge)
+
+The optional `[wa]` table (CR-209) configures the bridge's production entry
+(`toolaah-wa-bridge` `dist/prod.js`). It has exactly five keys: `core_url`,
+`token_file`, `gowa_url` and `queue_dir` (required, non-empty, no credentials in
+the two URLs) and `outbound_enabled` (a boolean, default `false`). `token_file` is
+`/run/secrets/core_bridge_token`. WhatsApp sends stay off (shadow mode) unless
+`outbound_enabled = true`. Core validates the table and ignores it. No checked-in
+site file has `[wa]` yet. Fixtures: `fixtures/wa_full.toml` (exit 0),
+`fixtures/wa_inline_token.toml` (6), `fixtures/wa_unknown_key.toml` (7) and
+`fixtures/wa_token_file_outside_run_secrets.toml` (8).
 
 ## pg_mon_password
 

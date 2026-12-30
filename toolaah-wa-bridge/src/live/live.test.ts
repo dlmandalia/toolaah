@@ -131,7 +131,15 @@ class MockCore {
       if (err) return err;
       const page = this.#pages.shift();
       if (page) return json(200, page);
-      return Promise.race([hang(signal), new Promise<Response>((r) => this.#waiting.push(r))]);
+      // An aborted poll leaves the queue, so a later `push` reaches a live one.
+      return new Promise<Response>((resolve, reject) => {
+        this.#waiting.push(resolve);
+        hang(signal).catch((e: unknown) => {
+          const i = this.#waiting.indexOf(resolve);
+          if (i >= 0) this.#waiting.splice(i, 1);
+          reject(e);
+        });
+      });
     }
     if (/^\/v1\/wa\/outbox\/\d+\/ack$/.test(u.pathname)) return this.ack(this.acks().length, seen, signal);
     if (u.pathname.startsWith('/v1/wa/media/')) return this.media(this.puts().length, seen, signal);
@@ -274,8 +282,10 @@ async function fixture() {
         log: (e) => logs.push(e),
       };
     },
-    async start(): Promise<LiveHandle> {
-      const r = await startLive({ coreBaseUrl: BASE, tokenFile }, f.deps());
+    /** Sends on unless `outboundEnabled` is given; `null` omits the key (shadow mode, CR-209). */
+    async start(outboundEnabled: boolean | null = true): Promise<LiveHandle> {
+      const config = { coreBaseUrl: BASE, tokenFile, ...(outboundEnabled === null ? {} : { outboundEnabled }) };
+      const r = await startLive(config, f.deps());
       assert.ok(r.ok, JSON.stringify(r));
       return r.value;
     },
@@ -765,4 +775,96 @@ test('live media: text, the unavailable marker and a missing local file make no 
   assert.equal(f.core.inbounds().length, 3);
   assert.equal(JSON.parse((f.core.inbounds().find((s) => s.headers['idempotency-key'] === 'M4c') as Seen).body).media_ref, missing);
   await h.stop();
+});
+
+// CR-209 (FR-41): with outboundEnabled omitted nothing reaches GOWA.
+test('live shadow: outboundEnabled omitted -> no 👀, no holding reply and no outbox send; the row is logged, not acked', async () => {
+  const f = await fixture();
+  f.core.inbound = (_n, seen) => (seen.headers['idempotency-key'] === 'S1' ? accepted(true) : problem(503, 'HELD', 3006));
+  const h = await f.start(null);
+  await f.receive(h, msg('S1'));
+  await f.receive(h, msg('S2'));
+  await until(() => f.stateOf('S1') === 'CLAIMED' && f.stateOf('S2') === 'HELD', 'S1 CLAIMED, S2 HELD');
+  await tick(f.clock, 45_000);
+  await until(() => f.logs.some((e) => e.event === 'shadow_suppressed' && e.what === 'holding'), 'holding suppressed');
+  f.core.push({ items: [{ id: 21, chat_jid: CHAT, kind: 'reply', reply_to: 'S1', text: 'Booked' }], next_cursor: 'c1' });
+  await until(() => f.logs.some((e) => e.event === 'shadow_suppressed' && e.what === 'outbox'), 'row suppressed');
+  await settle();
+
+  assert.equal(f.gowa.calls.length, 0, 'zero GOWA calls');
+  assert.equal(f.core.acks().length, 0, 'no ack');
+  assert.equal(await readFile(join(f.dir, 'shadow_suppressed.log'), 'utf8'), '21\n');
+  assert.deepEqual(
+    f.logs.filter((e) => e.event.startsWith('shadow_')),
+    [
+      { event: 'shadow_suppressed', what: 'eyes', msg_id: 'S1' },
+      { event: 'shadow_suppressed', what: 'holding', msg_id: 'S2' },
+      { event: 'shadow_suppressed', what: 'outbox', outbox_id: 21, kind: 'reply' },
+    ],
+  );
+  assert.ok((await readFile(join(f.dir, 'holding.log'), 'utf8')).includes('"S2"'), 'holding mark still written');
+  await h.stop();
+});
+
+test('live shadow: a logged row is never sent after sends are turned on; a new row is', async () => {
+  const f = await fixture();
+  const h = await f.start(false);
+  f.core.push({
+    items: [
+      { id: 31, chat_jid: CHAT, kind: 'reply', reply_to: null, text: 'old' },
+      { id: 32, chat_jid: CHAT, kind: 'query_escalate', reply_to: null, text: 'q?', attempt_no: 1, lease_remaining_ms: 1000 },
+    ],
+    next_cursor: 'c1',
+  });
+  await until(() => f.logs.filter((e) => e.event === 'shadow_suppressed').length === 2, 'two suppressed');
+  await h.stop();
+
+  const h2 = await f.start(true);
+  f.core.push({
+    items: [
+      { id: 31, chat_jid: CHAT, kind: 'reply', reply_to: null, text: 'old' },
+      { id: 33, chat_jid: CHAT, kind: 'reply', reply_to: null, text: 'new' },
+    ],
+    next_cursor: 'c2',
+  });
+  await until(() => f.core.acks().length === 1, 'ack of the new row');
+  await settle();
+  assert.deepEqual(
+    f.gowa.calls.map((c) => c.text),
+    ['new'],
+  );
+  assert.equal(f.core.acks()[0].path, '/v1/wa/outbox/33/ack');
+  assert.ok(f.logs.some((e) => e.event === 'shadow_skipped' && e.outbox_id === 31));
+  assert.equal(await readFile(join(f.dir, 'shadow_suppressed.log'), 'utf8'), '31\n32\n');
+  await h2.stop();
+});
+
+test('live shadow: a failed log write still keeps the row from GOWA (shadow_log_failed)', async () => {
+  const f = await fixture();
+  let failWrites = false;
+  const faultFs: QueueFs = {
+    ...fastFs,
+    open: (async (path: string, flags?: string) => {
+      const handle = await fastFs.open(path, flags);
+      if (failWrites && path.endsWith('shadow_suppressed.log')) {
+        handle.write = (async () => {
+          throw Object.assign(new Error('no space'), { code: 'ENOSPC' });
+        }) as typeof handle.write;
+      }
+      return handle;
+    }) as QueueFs['open'],
+  };
+  const r = await startLive({ coreBaseUrl: BASE, tokenFile: f.tokenFile }, { ...f.deps(), stateFs: faultFs });
+  assert.ok(r.ok, JSON.stringify(r));
+  failWrites = true;
+  f.core.push({ items: [{ id: 41, chat_jid: CHAT, kind: 'reply', reply_to: null, text: 'x' }], next_cursor: null });
+  await until(() => f.logs.some((e) => e.event === 'shadow_log_failed'), 'shadow_log_failed');
+  await settle();
+  assert.deepEqual(
+    f.logs.find((e) => e.event === 'shadow_log_failed'),
+    { event: 'shadow_log_failed', outbox_id: 41, code: 'ENOSPC' },
+  );
+  assert.equal(f.gowa.calls.length, 0);
+  assert.equal(f.core.acks().length, 0);
+  await r.value.stop();
 });

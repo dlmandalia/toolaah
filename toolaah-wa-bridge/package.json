@@ -12,5 +12,8 @@
   "devDependencies": {
     "typescript": "^5.9.3",
     "@types/node": "^22"
+  },
+  "dependencies": {
+    "smol-toml": "1.9.1"
   }
 }

@@ -2,7 +2,7 @@
 
 use toolaah_ports::{Role, Site};
 
-use crate::{FULL, MINIMAL, TestResult, expect_ok, load_str};
+use crate::{FULL, MINIMAL, TestResult, WA, expect_ok, load_str};
 
 fn loads(body: &str, want: Site) -> TestResult {
     let got = expect_ok(load_str(body))?;
@@ -35,6 +35,16 @@ fn site_config_accepts_each_role_and_sync_mode() -> TestResult {
     }
     for mode in ["async", "vps", "any1", "any2", "single_node"] {
         let body = MINIMAL.replace("sync_mode = \"vps\"", &format!("sync_mode = \"{mode}\""));
+        loads(&body, Site::new(Role::Primary, "hq"))?;
+    }
+    Ok(())
+}
+
+#[test]
+fn site_config_loads_a_full_wa_table() -> TestResult {
+    loads(&format!("{MINIMAL}\n{WA}"), Site::new(Role::Primary, "hq"))?;
+    for value in ["true", "false"] {
+        let body = format!("{MINIMAL}\n{WA}outbound_enabled = {value}\n");
         loads(&body, Site::new(Role::Primary, "hq"))?;
     }
     Ok(())
