@@ -1,11 +1,11 @@
-date: 2026-12-30T10:05:55Z; os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
-checkout: bbe55b24 (factory/455-cr-212-prod-boot); tree clean: no
-compose project: cr212-boot-1798625155; postgres 127.0.0.1:9551; core http :9550
+date: 2026-12-30T10:35:26Z; os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+checkout: 6ca1257d (factory/455-cr-212-prod-boot); tree clean: yes
+compose project: cr212-boot-1798626926; postgres 127.0.0.1:9551; core http :9550
 
-$ docker compose -p cr212-boot-1798625155 up -d --wait
- Container cr212-boot-1798625155-pg-1  Started
- Container cr212-boot-1798625155-pg-1  Waiting
- Container cr212-boot-1798625155-pg-1  Healthy
+$ docker compose -p cr212-boot-1798626926 up -d --wait
+ Container cr212-boot-1798626926-pg-1  Started
+ Container cr212-boot-1798626926-pg-1  Waiting
+ Container cr212-boot-1798626926-pg-1  Healthy
 server: 16.16 (Debian 16.16-1.pgdg13+1)
 
 psql:/sql/0110_role_mon.sql:14: NOTICE:  role "toolaah_mon" has already been granted membership in role "pg_monitor" by role "postgres"
@@ -34,7 +34,7 @@ psql:/sql/0227_due_scan_perf.sql:379: NOTICE:  trigger "trg_dnt_sum_fold" for re
 db boot_no_eod: 50 migrations applied; settings: default_issuer=1, features.sheet="disabled", fr60_bullion_jid="lks-bullion@g.us", fr60_delivery_jid="lks-delivery@g.us"
 
 $ cargo build -p toolaah-core-bin --locked   # default features (postgres), no test-clock
-    Finished `dev` profile [unoptimized] target(s) in 0.21s
+    Finished `dev` profile [unoptimized] target(s) in 0.23s
 binary: /home/dipen/.cargo-target/977/debug/toolaah-core-bin
 
 == boot_ok: both features disabled; expect a running core and /v1/readyz 200
@@ -87,4 +87,4 @@ names 'Recon (unset)': yes
 names 'Sheet (unset)': no
 RESULT boot_no_eod: PASS
 
-teardown: compose project cr212-boot-1798625155 removed: 0 containers left
+teardown: compose project cr212-boot-1798626926 removed: 0 containers left

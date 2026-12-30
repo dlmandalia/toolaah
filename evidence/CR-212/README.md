@@ -1,13 +1,13 @@
 # CR-212 evidence: prod boot with Sheet, Recon and VaultDelivery wired (ADR-051)
 
-**Status: blocked on D3, see `defects.md`.** Round 2 fixed D1 (`pg_slots.rs`) and D2 (Settings
-doubles answer `get` with `NOT_FOUND`) as ruled in feedback-1 / ADR-052. `factory/checks.sh` is
-green and prod boots. One PG test, `pg_boot`, still asserts that VaultDelivery is unset with a
-`PgDb`, which contradicts ruling 5 (D3). The ruling does not cover changing that assertion.
+**Status: ready.** Round 2 fixed D1 (`pg_slots.rs`) and D2 (Settings doubles answer `get` with
+`NOT_FOUND`) as ruled in feedback-1 / ADR-052. Round 3 fixed D3 (`pg_boot.rs` expects VaultDelivery
+set with a `PgDb`) as ruled in the ADR-052 addendum (feedback-2). `factory/checks.sh` is green, the
+four PG tests and `pg_slots` pass on a throwaway PG16, and prod boots. See `defects.md`.
 
 Runs on the WSL2 host (Ubuntu 24.04 on Windows; WSL2 counts as the Windows host), cargo 1.100.0.
-Round 2 PG tests use `TOOLAAH_TEST_DB_URL` on a throwaway `postgres:16` container on
-`127.0.0.1:9871`, which was removed after the run. It is not `toolaah-test`, 55432, `toolaah-rsc-pg`,
+Round 2 and round 3 PG tests use `TOOLAAH_TEST_DB_URL` on a throwaway `postgres:16` container on
+`127.0.0.1:9871` (`cr212-r2-pg`, then `cr212-r3-pg`), each removed after its run. It is not `toolaah-test`, 55432, `toolaah-rsc-pg`,
 `rakazo*` or `bullion*`. The boot proof uses its own throwaway PG16 compose project.
 
 | Log | Command | What it proves |
@@ -16,8 +16,8 @@ Round 2 PG tests use `TOOLAAH_TEST_DB_URL` on a throwaway `postgres:16` containe
 | `crates.log` | `cargo test -p toolaah-outbox --locked`; `cargo test -p toolaah-outbox --locked --features pg-tests`; `cargo test -p toolaah-vault --locked` | Criterion 5: `queue::tests::fail_permanent_is_dead_after_one_call_and_counted` and `delivery::tests::email_not_enabled_passes_through_and_other_errors_stay_internal` pass, and so does every other test in both crates. |
 | `unchanged-tests.log` | `cargo test -p toolaah-core-bin --locked --test workers --test test_mode --test wire_invoice --test wire_ledger` | Criterion 6: those four test files pass with no edits (57 tests, with PG). |
 | `boot-proof.log` | `bash evidence/CR-212/boot-proof.sh` (the script is in this folder) | Criterion 7, below: `RESULT boot_ok: PASS`, `RESULT boot_no_sheet: PASS`, `RESULT boot_no_eod: PASS`, and the teardown leaves 0 containers. |
-| `checks.log` | `bash /mnt/c/toolaah/factory/checks.sh` (filtered to the result lines) | The gate passes at the round 2 head (`toolaah checks passed`, exit 0), including `pg_slots_set_with_no_io ... ok`. |
-| `defects.log` | `cargo test -p toolaah-core-bin --locked --test pg_slots` (no DB); the four D2 tests with a DB; the D3 probe | D1 fixed (4 passed). D2 fixed: `wire_read_events`, `at_fr_74_a` and `pending_delivery_route_real_pg_report` pass, with no `MockSettings` panic. `pg_boot` fails only on the D3 assertion and passes with that one line flipped. |
+| `checks.log` | `bash /mnt/c/toolaah/factory/checks.sh` (filtered to the result lines) | The gate passes at the round 3 head (`toolaah checks passed`, exit 0), including `pg_slots_set_with_no_io ... ok`. |
+| `defects.log` | Round 3: `cargo test -p toolaah-core-bin --locked --test pg_slots` (no DB); `pg_boot`, `wire_read_events`, `at_fr_74_a`, `pending_delivery_route_real_pg_report` and `pg_slots` with a DB | D1, D2 and D3 fixed: `pg_slots` 4 passed with no DB; with the DB `pg_boot` 2 passed and the other three 1 passed each, `pg_slots` 4 passed, exit 0, 0 skip lines. |
 
 ## Criterion 2: units and the wired vault delivery (`tests.log`)
 
@@ -96,5 +96,6 @@ and runs `wire::recon_sheet_vault::wire` alone:
 - `boot_no_sheet` exits 4 with `prod needs a real impl for every port: Recon (unset), Sheet (unset)`.
 - `boot_no_eod` exits 4 with `prod needs a real impl for every port: Recon (unset)`, which does not
   name `Sheet (unset)`.
-- The `checkout` line says `tree clean: no` only because this evidence folder was still
-  uncommitted. The code was the committed `bbe55b24` (round 2).
+- Rerun in round 3 at `6ca1257d` (`tree clean: yes`): all three RESULT lines PASS.
+- `tests.log`, `crates.log` and `unchanged-tests.log` are from round 2 (`bbe55b24`). Round 3 changed
+  only `tests/pg_boot.rs` and this folder, no code those logs cover.
