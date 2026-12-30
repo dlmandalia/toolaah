@@ -1,0 +1,16 @@
+   Compiling toolaah-core-bin v0.1.0 (/home/dipen/toolaah-wt/454-cr-211-prod-boot/crates/toolaah-core-bin)
+    Finished `test` profile [unoptimized] target(s) in 8.75s
+     Running tests/test_mode.rs (/home/dipen/.cargo-target/976/debug/build/toolaah-core-bin/ccf9676cc67ee5ca/out/test_mode-ccf9676cc67ee5ca)
+
+running 8 tests
+test feature::slot_list_is_ports_and_placeholders_are_a_subset_in_order ... ok
+test feature::each_placeholder_answers_busy_with_its_reason ... ok
+test feature::fill_placeholders_fills_exactly_the_unset_slots ... ok
+test feature::test_stack_boots_on_postgres_and_is_ready ... ignored, needs TOOLAAH_TEST_DB_URL (a test Postgres)
+test feature::unset_slot_without_placeholder_exits_4_and_fills_nothing ... ok
+test prod_start_with_unset_slots_exits_4_naming_each ... ok
+test feature::other_site_exits_4_as_prod ... ok
+test feature::test_site_boots_with_placeholders_behind_the_routes ... ok
+
+test result: ok. 7 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.04s
+

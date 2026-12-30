@@ -1,0 +1,28 @@
+   Compiling toolaah-core-bin v0.1.0 (/home/dipen/toolaah-wt/454-cr-211-prod-boot/crates/toolaah-core-bin)
+    Finished `test` profile [unoptimized] target(s) in 8.84s
+     Running tests/test_mode.rs (/home/dipen/.cargo-target/976/debug/build/toolaah-core-bin/ccae74a3b755b547/out/test_mode-ccae74a3b755b547)
+
+running 1 test
+test prod_start_with_unset_slots_exits_4_naming_each ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/wire_ledger.rs (/home/dipen/.cargo-target/976/debug/build/toolaah-core-bin/de2fc25c2ac23c32/out/wire_ledger-de2fc25c2ac23c32)
+
+running 2 tests
+test cr_211_no_pg_leaves_ledger_unset ... ok
+test cr_211_pg_build_sets_ledger_from_deps ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/wire_units_ingest.rs (/home/dipen/.cargo-target/976/debug/build/toolaah-core-bin/7708c338f1c3b85b/out/wire_units_ingest-7708c338f1c3b85b)
+
+running 5 tests
+test units_slot_is_the_deps_snapshot ... ok
+test units_slot_on_real_postgres ... ok
+test units_unset_without_snapshot_ingest_set ... ok
+test ingest_slot_extracts ... ok
+test prod_list_has_no_units_or_ingest ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
