@@ -130,7 +130,7 @@ For containerized deployment with PostgreSQL 16, synchronous standby replication
 - **Compose stack:** [`deploy/compose.yaml`](deploy/compose.yaml) defines `toolaah-postgres` (`127.0.0.1:5432`), `toolaah-core` (`127.0.0.1:8080`), `toolaah-backup`, `toolaah-wa-bridge`, plus optional `toolaah-ai-adapter` and `toolaah-qwen`.
 - **Site configs & Postgres tuning:** [`deploy/site/`](deploy/site/) (`deploy/site/common/`, `deploy/site/pc/`, `deploy/site/vps/`), [`deploy/pg/`](deploy/pg/), and [`deploy/pg-init/`](deploy/pg-init/).
 - **Image pin & healthcheck verification:** [`deploy/images/`](deploy/images/) and [`deploy/healthchecks/`](deploy/healthchecks/).
-- **Backups, standby & failover:** [`deploy/backup/`](deploy/backup/), [`deploy/restore-drill/`](deploy/restore-drill/), [`ops/standby/`](ops/standby/), [`ops/backup-run/`](ops/backup-run/), [`ops/promote.sh`](ops/promote.sh) / [`ops/promote.ps1`](ops/promote.ps1), and [`ops/restart-check.sh`](ops/restart-check.sh) / [`ops/restart-check.ps1`](ops/restart-check.ps1).
+- **Backups, standby & failover:** [`deploy/backup/`](deploy/backup/), [`deploy/restore-drill/`](deploy/restore-drill/), [`ops/standby/`](ops/standby/), [`ops/backup-run/`](ops/backup-run/), [`ops/pc-backup/`](ops/pc-backup/) (PC-only local DB backup and restore), [`ops/promote.sh`](ops/promote.sh) / [`ops/promote.ps1`](ops/promote.ps1), and [`ops/restart-check.sh`](ops/restart-check.sh) / [`ops/restart-check.ps1`](ops/restart-check.ps1).
 - **Deployment architecture guide:** [`03-hld-deploy.md`](03-hld-deploy.md).
 
 ### Option C: Local Development & Test Stack (Clone, Build, Test)

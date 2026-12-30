@@ -1,0 +1,10 @@
+# bash ops/pc-backup/test.sh (Linux: Linux 6.6.87.2-microsoft-standard-WSL2, Ubuntu 24.04.4 LTS, Docker 29.1.3, 2026-12-30T16:36:15Z, commit 9aa9f6ad)
+PASS backup_manifest_verifies
+PASS backup_never_overwrites
+PASS restore_roundtrip_isolated
+PASS restore_refuses_non_empty
+PASS no_secret_in_output
+PASS pgpass_removed
+PASS teardown_clean
+test: all cases passed
+exit=0
