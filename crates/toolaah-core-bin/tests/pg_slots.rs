@@ -4,7 +4,7 @@
 //! loads), and wiring opens no connection. The handle is a lazy `PgDb` on an unreachable URL, so
 //! any connect at wire time would show as an open pool connection.
 //! CR-108: `Idem` (`PgClaimStore`) and `TradeService` are set too; CR-115: the api seams
-//! `trade_reader` and `trade_events`. `VaultDelivery` stays unset (evidence/U2.00q/remaining.md).
+//! `trade_reader` and `trade_events`. CR-212 (ADR-051 ruling 5): `VaultDelivery` (`PgVaultDelivery`) is set too.
 //! CR-139: `Units` (the `Deps.units` snapshot) and `Ingest` (`PassIngest`) are set too.
 //! No test database is needed.
 
@@ -61,10 +61,10 @@ async fn pg_slots_set_with_no_io() {
     assert!(p.do_service.is_some(), "DoService");
     assert!(p.delivery_service.is_some(), "DeliveryService");
     assert!(p.pricing.is_some(), "Pricing");
-    // Listed as undelivered in evidence/U2.00q/remaining.md.
+    // ADR-051 ruling 5 (CR-212): PgVaultDelivery whenever Deps.pg is present.
     assert!(
-        p.vault_delivery.is_none(),
-        "VaultDelivery: no MailTransport"
+        p.vault_delivery.is_some(),
+        "VaultDelivery: PgVaultDelivery (CR-212)"
     );
     assert!(
         p.trade_service.is_some(),
