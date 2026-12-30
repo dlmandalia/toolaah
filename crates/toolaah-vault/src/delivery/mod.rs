@@ -23,9 +23,13 @@
 //! | `email` with absent or blank `to`               | `VALIDATION` | `vault.method_cfg.to`   |
 //! | `whatsapp`/`manual` with absent or blank `chat` | `VALIDATION` | `vault.method_cfg.chat` |
 //! | the sender fails (after its one call)           | `INTERNAL`   |                         |
+//! | the sender's error is `vault.email` not_enabled | `VALIDATION` | `vault.email`           |
 //!
 //! `INTERNAL` keeps the cause's code and detail in `detail`; the outbox retries it
-//! (04-lld/01-budgets-core M17).
+//! (04-lld/01-budgets-core M17). The one exception is a sender error that
+//! [`crate::senders::is_email_not_enabled`] matches (1001 `VALIDATION`, field `vault.email` /
+//! `not_enabled`, from core-bin's `DisabledMail`): it is returned unchanged, code, detail and
+//! fields, not as `INTERNAL`.
 //!
 //! The vault lookup and the three senders are injected through [`VaultLookup`] and
 //! [`PackSender`]. The three senders (email, the wa-bridge outbox and the group post) are
@@ -47,6 +51,8 @@ use std::future::Future;
 
 use toolaah_ports::{DeliveryMethod, Error, ErrorCode, FieldErr, VaultPack, VaultReceipt};
 use toolaah_types::{DocVersionId, VaultId};
+
+use crate::senders::is_email_not_enabled;
 
 /// A `vault` row as delivery needs it (contracts/sql/0004).
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -173,7 +179,13 @@ impl<L: VaultLookup, S: PackSender> Delivery<L, S> {
                 docs: pack.docs,
             })
             .await
-            .map_err(|e| internal("vault send failed", &e))?;
+            .map_err(|e| {
+                if is_email_not_enabled(&e) {
+                    e
+                } else {
+                    internal("vault send failed", &e)
+                }
+            })?;
         Ok(VaultReceipt::new(method))
     }
 }
@@ -188,4 +200,102 @@ fn validation(path: &'static str, rule: &'static str, detail: &'static str) -> E
 /// `INTERNAL` carrying the cause's code and detail; the outbox retries it.
 fn internal(what: &str, cause: &Error) -> Error {
     Error::new(ErrorCode::Internal, format!("{what}: {cause}"))
+}
+
+#[cfg(test)]
+mod tests {
+    #![allow(clippy::unwrap_used, clippy::indexing_slicing)]
+
+    use super::*;
+    use crate::senders::{EmailSender, Mail, MailTransport};
+
+    /// One active email vault.
+    struct EmailVault;
+
+    impl VaultLookup for EmailVault {
+        async fn vault(&self, id: VaultId) -> Result<Option<VaultRecord>, Error> {
+            Ok(Some(VaultRecord {
+                id,
+                active: true,
+                delivery_method: Some("email".to_owned()),
+                method_cfg: MethodCfg {
+                    to: Some("vault@example.com".to_owned()),
+                    chat: None,
+                },
+            }))
+        }
+    }
+
+    /// A transport that answers `self.0` every time.
+    struct Answer(Error);
+
+    impl MailTransport for Answer {
+        async fn send(&self, _mail: Mail) -> Result<(), Error> {
+            Err(self.0.clone())
+        }
+    }
+
+    fn with_field(
+        code: ErrorCode,
+        detail: &'static str,
+        path: &'static str,
+        rule: &'static str,
+    ) -> Error {
+        let mut e = Error::new(code, detail);
+        e.fields.push(FieldErr::new(path, rule));
+        e
+    }
+
+    async fn deliver(transport: Error) -> (Result<(), Error>, Error) {
+        let sender = EmailSender::new(Answer(transport.clone()));
+        let sent = sender
+            .send(SendRequest {
+                vault_id: VaultId::new(1),
+                target: "vault@example.com".to_owned(),
+                docs: vec![DocVersionId::new(1)],
+            })
+            .await;
+        let delivery = Delivery::new(
+            EmailVault,
+            sender,
+            EmailSender::new(Answer(transport.clone())),
+            EmailSender::new(Answer(transport)),
+        );
+        let err = delivery
+            .deliver(VaultPack::new(VaultId::new(1), vec![DocVersionId::new(1)]))
+            .await
+            .unwrap_err();
+        (sent, err)
+    }
+
+    /// CR-212: the `vault.email` not-enabled error passes through `EmailSender` and `Delivery`
+    /// unchanged; any other sender error is still `vault mail: failed` and then `INTERNAL`.
+    #[tokio::test]
+    async fn email_not_enabled_passes_through_and_other_errors_stay_internal() {
+        let off = with_field(
+            ErrorCode::Validation,
+            "not enabled: vault email delivery (no approved mail crate)",
+            "vault.email",
+            "not_enabled",
+        );
+        let (sent, err) = deliver(off.clone()).await;
+        assert_eq!(sent.unwrap_err(), off, "EmailSender keeps it");
+        assert_eq!(err, off, "Delivery keeps it");
+
+        for other in [
+            Error::new(ErrorCode::Internal, "smtp down: secret@host"),
+            with_field(ErrorCode::Validation, "bad", "vault.email", "required"),
+            with_field(ErrorCode::Validation, "bad", "vault.other", "not_enabled"),
+            with_field(ErrorCode::Busy, "busy", "vault.email", "not_enabled"),
+        ] {
+            let (sent, err) = deliver(other.clone()).await;
+            let sent = sent.unwrap_err();
+            assert_eq!(sent.code, other.code, "{other:?}");
+            assert_eq!(sent.detail, "vault mail: failed", "{other:?}");
+            assert!(sent.fields.is_empty(), "{other:?}");
+            assert_eq!(err.code, ErrorCode::Internal, "{other:?}");
+            assert!(err.detail.starts_with("vault send failed: "), "{err:?}");
+            assert!(!err.detail.contains("secret"), "{err:?}");
+        }
+    }
 }

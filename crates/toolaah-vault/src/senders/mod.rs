@@ -2,9 +2,9 @@
 //! (03-hld-channels §4; 02-prd FR-92). One type, [`VaultSender`], fills the `email`, `whatsapp`
 //! and `manual` slots of `Delivery::new` and `PgVaultDelivery::new`.
 //!
-//! - `email`: [`EmailSender`] calls a [`MailTransport`] once with the pack. Only test fakes
-//!   implement [`MailTransport`] today; the real SMTP transport and its settings keys are a
-//!   follow-up (evidence/CR-071/defects.md).
+//! - `email`: [`EmailSender`] calls a [`MailTransport`] once with the pack. No real transport
+//!   exists yet: prod wires core-bin's `DisabledMail` (CR-212), which sends nothing; the SMTP
+//!   transport and its settings keys are a follow-up (evidence/CR-071/defects.md).
 //! - `whatsapp` and `manual`: [`OutboxSender`] opens its own transaction with [`Db::tx`], enqueues
 //!   exactly one `wa_file` outbox row with [`Outbox::enqueue`] and commits. Manual is the post of
 //!   the pack to the vault's chat in the LKS group. On any error the transaction is dropped
@@ -26,6 +26,11 @@
 //! `"vault mail: failed"`, because `Delivery` copies the detail into its `INTERNAL` error: no
 //! target, payload or cause text leaves a sender. Nothing is retried here; the outbox retries
 //! the `INTERNAL` (04-lld/01-budgets-core M17). `Debug` prints only the method.
+//!
+//! One exception (CR-212, ADR-051 ruling 5): a transport error that is 1001 `VALIDATION` with a
+//! field `vault.email` / `not_enabled` ([`is_email_not_enabled`]) is returned by [`EmailSender`]
+//! unchanged, code, detail and fields, and `Delivery` passes it on unchanged too. Its detail is a
+//! fixed text with no target or cause in it, and it is not retryable.
 #![deny(
     clippy::unwrap_used,
     clippy::expect_used,
@@ -42,7 +47,7 @@ use std::fmt;
 use std::future::Future;
 use std::sync::Arc;
 
-use toolaah_ports::{Db, Error, Outbox, OutboxKind};
+use toolaah_ports::{Db, Error, ErrorCode, Outbox, OutboxKind};
 use toolaah_types::{DocVersionId, VaultId};
 
 use crate::delivery::{PackSender, SendRequest};
@@ -56,6 +61,15 @@ pub struct Mail {
     pub vault_id: VaultId,
     /// The pack's doc versions, in pack order; the transport fetches and attaches the files.
     pub docs: Vec<DocVersionId>,
+}
+
+/// Whether `e` is the vault email not-enabled error: code `VALIDATION` with a field `vault.email`
+/// / `not_enabled` (CR-212). [`EmailSender`] and `Delivery` return it unchanged.
+pub fn is_email_not_enabled(e: &Error) -> bool {
+    e.code == ErrorCode::Validation
+        && e.fields
+            .iter()
+            .any(|f| f.path == "vault.email" && f.rule == "not_enabled")
 }
 
 /// Sends one mail.
@@ -91,7 +105,13 @@ impl<M: MailTransport> PackSender for EmailSender<M> {
                 docs: req.docs,
             })
             .await
-            .map_err(|e| Error::new(e.code, "vault mail: failed"))
+            .map_err(|e| {
+                if is_email_not_enabled(&e) {
+                    e
+                } else {
+                    Error::new(e.code, "vault mail: failed")
+                }
+            })
     }
 }
 
