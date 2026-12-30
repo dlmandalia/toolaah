@@ -161,7 +161,7 @@ first_backup() {
 
 t_backup_manifest_verifies() {
   backup backup_ok --out-dir /work/backups
-  [[ $RC -eq 0 ]] || fail "backup exit $RC: $(cat "$ERR")"
+  [[ $RC -eq 0 && ! -s $ERR ]] || fail "backup exit $RC: $(cat "$ERR")"
   local name
   name=$(ls -A "$W/backups")
   [[ $name =~ ^toolaah-[0-9]{8}T[0-9]{6}Z$ ]] || fail "backups dir holds '$name'"
@@ -210,7 +210,7 @@ t_backup_never_overwrites() {
   before=$(cd "$W/backups-fixed" && find . | LC_ALL=C sort && cat "toolaah-$FAKE_STAMP/marker")
   backup exists --fake-date --out-dir /work/backups-fixed
   [[ $RC -eq 3 ]] || fail "exit $RC, want 3: $(cat "$ERR")"
-  grep -qx "backup: backup dir /work/backups-fixed/toolaah-$FAKE_STAMP already exists; nothing written" "$ERR" ||
+  [[ $(cat "$ERR") == "backup: backup dir /work/backups-fixed/toolaah-$FAKE_STAMP already exists; nothing written" ]] ||
     fail "message: $(cat "$ERR")"
   [[ $(cd "$W/backups-fixed" && find . | LC_ALL=C sort && cat "toolaah-$FAKE_STAMP/marker") == "$before" ]] ||
     fail "existing dir changed or a staging dir left"
@@ -242,7 +242,7 @@ t_restore_roundtrip_isolated() {
   first_backup
   [[ $(db_exists toolaah_restore) == 0 ]] || fail "toolaah_restore exists before the restore"
   restore restore_ok --backup "/work/backups/${BK##*/}" --target-db toolaah_restore
-  [[ $RC -eq 0 ]] || fail "exit $RC: $(cat "$ERR")"
+  [[ $RC -eq 0 && ! -s $ERR ]] || fail "exit $RC: $(cat "$ERR")"
   grep -qx "restore: toolaah_restore restored from /work/backups/${BK##*/}" "$OUT" || fail "stdout: $(cat "$OUT")"
   [[ $(q postgres "SELECT pg_get_userbyid(datdba) FROM pg_database WHERE datname = 'toolaah_restore'") == postgres ]] ||
     fail "owner is not postgres"
@@ -262,11 +262,11 @@ t_restore_refuses_non_empty() {
   before=$(snapshot toolaah_restore)
   restore restore_refused --backup "/work/backups/${BK##*/}" --target-db toolaah_restore
   [[ $RC -eq 4 ]] || fail "exit $RC, want 4: $(cat "$ERR")"
-  grep -qx 'restore: target toolaah_restore is not empty; pass --clean to replace its objects' "$ERR" ||
+  [[ $(cat "$ERR") == 'restore: target toolaah_restore is not empty; pass --clean to replace its objects' ]] ||
     fail "message: $(cat "$ERR")"
   [[ $(snapshot toolaah_restore) == "$before" ]] || fail "refused restore changed the target"
   restore restore_clean --backup "/work/backups/${BK##*/}" --target-db toolaah_restore --clean
-  [[ $RC -eq 0 ]] || fail "--clean exit $RC: $(cat "$ERR")"
+  [[ $RC -eq 0 && ! -s $ERR ]] || fail "--clean exit $RC: $(cat "$ERR")"
   [[ $(snapshot toolaah_restore) == "$(cat "$W/source.snap")" ]] || fail "--clean restore differs from the source"
 }
 

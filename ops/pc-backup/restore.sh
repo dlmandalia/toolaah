@@ -143,13 +143,10 @@ have_db=$(pq postgres <<< "SELECT EXISTS (SELECT FROM pg_database WHERE datname 
   die 1 "cannot connect to $host:$port: $(first_err)"
 
 if [[ $have_db == t ]]; then
-  non_empty=$(pq "$target" <<'SQL') || die 1 "cannot query database $target on $host:$port: $(first_err)"
-SELECT EXISTS (SELECT FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
-               WHERE c.relkind IN ('r', 'p')
-                 AND n.nspname NOT IN ('pg_catalog', 'information_schema')
-                 AND n.nspname NOT LIKE 'pg\_toast%'
-                 AND n.nspname NOT LIKE 'pg\_temp\_%');
-SQL
+  non_empty=$(pq "$target" <<< "SELECT EXISTS (SELECT FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+    WHERE c.relkind IN ('r', 'p') AND n.nspname NOT IN ('pg_catalog', 'information_schema')
+      AND n.nspname NOT LIKE 'pg\\_toast%' AND n.nspname NOT LIKE 'pg\\_temp\\_%');") ||
+    die 1 "cannot query database $target on $host:$port: $(first_err)"
   [[ $non_empty == f || $clean == 1 ]] ||
     die 4 "target $target is not empty; pass --clean to replace its objects"
 else
