@@ -52,6 +52,15 @@ fn start(args: impl Iterator<Item = String>) -> (u8, String) {
         Ok(i) => i,
         Err(msg) => return (EXIT_USAGE, msg),
     };
+    // Checked before the database, so an apply never commits without its report.
+    if let Some(dir) = args.report.parent().filter(|d| !d.as_os_str().is_empty())
+        && !dir.is_dir()
+    {
+        return (
+            EXIT_USAGE,
+            format!("--report: directory {} does not exist", dir.display()),
+        );
+    }
     let runtime = match tokio::runtime::Builder::new_current_thread()
         .enable_all()
         .build()
@@ -175,6 +184,21 @@ mod tests {
         assert!(listener.accept().is_err(), "the guard must not connect");
         assert!(!dir.join("report.json").exists());
         assert!(!dir.join("report.md").exists());
+    }
+
+    #[test]
+    fn missing_report_directory_exits_2_before_the_database() {
+        let dir = site("nodir", "test", 1);
+        let (code, msg) = run(&[
+            "--config",
+            dir.join("site.toml").to_str().unwrap(),
+            "--bookings",
+            dir.join("b.csv").to_str().unwrap(),
+            "--report",
+            dir.join("missing/r").to_str().unwrap(),
+        ]);
+        assert_eq!(code, 2, "{msg}");
+        assert!(msg.contains("does not exist"), "{msg}");
     }
 
     #[test]
