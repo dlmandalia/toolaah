@@ -47,6 +47,10 @@ After creating, the script checks that all five secrets are regular, non-empty, 
 an existing file fails, or `DIR/secrets` already exists with any group or other permission, the
 script stops naming it and does not fix it: fix the file or folder by hand and re-run.
 
+The script checks modes, not owners. `DIR` must not be writable by other users: anyone who can write
+there could plant a `secrets/` folder or secret files the script would keep. The default
+`/etc/toolaah` is root-owned, so this only matters for a `--dir` you choose.
+
 ## site.toml
 
 A new `site.toml` is `deploy/site/pc-single/site.toml` (CR-205) plus this table:
