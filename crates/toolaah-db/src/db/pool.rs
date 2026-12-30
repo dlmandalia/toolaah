@@ -1,5 +1,10 @@
 //! `PgDb`: the three pool classes, `Db::tx()` and the cached quorum pre-check
 //! (04-lld/00-contracts-db-ledger.md §3; 04-lld/01-budgets-core M01).
+//!
+//! `DbConfig.standbys_needed` comes from `db.sync_mode` (CR-205): with 1 (`vps`, the default) every
+//! `begin_with` runs the cached quorum pre-check and `Db::quorum_probe` probes `standby_name`; with
+//! 0 (`single_node` or `async`, chosen only by that config value) neither one queries
+//! `pg_stat_replication` and both pass.
 
 use std::future::Future;
 use std::pin::Pin;
@@ -32,6 +37,9 @@ pub struct DbConfig {
     pub primary_url: String,
     /// `application_name` of the sync standby the quorum probe looks for.
     pub standby_name: String,
+    /// Standbys `db.sync_mode` needs: 1 for `vps` (default), 0 for `single_node` / `async`, which
+    /// skips the quorum probe (CR-205).
+    pub standbys_needed: u8,
     /// Writes class: save txns.
     pub writes: ClassConfig,
     /// Reads class: snapshots and the quorum probe.
@@ -45,11 +53,13 @@ pub struct DbConfig {
 }
 
 impl DbConfig {
-    /// Shipped M01 values: writes 8 / reads 6 / outbox 2, cache 64, writes acquire 1 s, standby `vps`.
+    /// Shipped M01 values: writes 8 / reads 6 / outbox 2, cache 64, writes acquire 1 s, standby `vps`,
+    /// 1 standby needed.
     pub fn new(primary_url: impl Into<String>) -> DbConfig {
         DbConfig {
             primary_url: primary_url.into(),
             standby_name: "vps".to_owned(),
+            standbys_needed: 1,
             writes: ClassConfig {
                 max: 8,
                 acquire_timeout: Duration::from_secs(1),
@@ -75,6 +85,7 @@ pub struct PgDb {
     outbox: PgPool,
     writes_acquire: Duration,
     standby_name: String,
+    standbys_needed: u8,
     tx_deadline: Duration,
     clock: Arc<dyn Clock>,
     quorum: Mutex<QuorumCache>,
@@ -98,6 +109,7 @@ impl PgDb {
             outbox: class(&cfg.outbox),
             writes_acquire: cfg.writes.acquire_timeout,
             standby_name: cfg.standby_name,
+            standbys_needed: cfg.standbys_needed,
             tx_deadline: cfg.tx_deadline,
             clock,
             quorum: Mutex::new(QuorumCache::default()),
@@ -130,11 +142,14 @@ impl PgDb {
 
     /// Begins a write txn with a caller deadline and acquire timeout (claim path <= 250 ms), in the
     /// order of 04-lld/00-contracts-db-ledger.md §3: deadline, quorum, acquire, BEGIN, lock_timeout.
+    /// The quorum step is skipped when no standby is needed.
     pub async fn begin_with(&self, opts: TxOpts) -> Result<PgTx, Error> {
         if self.remaining(&opts).is_zero() {
             return Err(deadline());
         }
-        self.quorum_check().await?;
+        if self.standbys_needed != 0 {
+            self.quorum_check().await?;
+        }
         let wait = opts.acquire_timeout.min(self.remaining(&opts));
         if wait.is_zero() {
             return Err(deadline());
@@ -212,6 +227,11 @@ impl Db for PgDb {
         'life0: 'async_trait,
         Self: 'async_trait,
     {
-        Box::pin(probe(&self.reads, &self.standby_name))
+        Box::pin(async move {
+            if self.standbys_needed == 0 {
+                return Ok(());
+            }
+            probe(&self.reads, &self.standby_name).await
+        })
     }
 }

@@ -354,6 +354,48 @@ mod db {
         scratch.drop_table().await;
     }
 
+    /// CR-205: `DbConfig::new` needs one standby (`vps`).
+    #[test]
+    fn cr_205_default_needs_one_standby() {
+        assert_eq!(DbConfig::new("postgres://x/y").standbys_needed, 1);
+    }
+
+    /// CR-205: `standbys_needed = 0` (`single_node`) skips the quorum probe, so a write commits
+    /// with no standby; the same config needing 1 is `QUORUM_LOST` before BEGIN, nothing written.
+    #[tokio::test]
+    async fn cr_205_single_node_skips_quorum() {
+        let Some(env) = env() else { return };
+        let mut scratch = Scratch::create(&env.url, "cr205").await;
+        let insert = scratch.insert_sql();
+        let clock = TestClock::shared();
+
+        let mut single = config(&env);
+        single.standby_name = "not_a_standby".to_owned();
+        single.standbys_needed = 0;
+        let db = PgDb::new(single.clone(), clock.clone()).unwrap();
+        assert!(db.quorum_probe().await.is_ok(), "single_node probe");
+        let mut tx = db.tx().await.unwrap();
+        assert_eq!(
+            tx.execute(insert, &[Param::I64(1), text("s")])
+                .await
+                .unwrap(),
+            1
+        );
+        tx.commit().await.unwrap();
+        assert_eq!(scratch.count().await, 1, "single_node write committed");
+
+        let mut vps = single;
+        vps.standbys_needed = 1;
+        let db = PgDb::new(vps, clock).unwrap();
+        assert_eq!(
+            db.quorum_probe().await.err().map(|e| e.code),
+            Some(ErrorCode::QuorumLost)
+        );
+        assert_eq!(code(db.tx().await), ErrorCode::QuorumLost);
+        assert_eq!(scratch.count().await, 1, "no row written without quorum");
+        scratch.drop_table().await;
+    }
+
     /// CR-157: `PgTx::fetch_text` reads column 0 as text; NULL or a wrong type is `INTERNAL` and
     /// marks the txn failed.
     #[tokio::test]
