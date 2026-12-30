@@ -1,0 +1,8 @@
+{
+  "default_issuer": 1,
+  "fr60_delivery_jid": "000000000000-0000000000@g.us",
+  "fr60_bullion_jid": "000000000000-0000000000@g.us",
+  "do.number.default_format": "{inv_no}",
+  "features.sheet": "disabled",
+  "features.recon_eod": "disabled"
+}
