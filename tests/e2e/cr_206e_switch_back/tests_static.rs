@@ -477,7 +477,8 @@ fn s05_self_test_and_evidence() {
     );
 }
 
-/// s06 (req 13, AC 9, AC 10, AC 11): the diff is only the six allowed paths;
+/// s06 (req 13, AC 9, AC 10, AC 11): the diff is only the six allowed paths
+/// (plus this holdout directory, committed by the product-tests lane);
 /// both docs are modified in place; no new rollback/checklist doc; nothing
 /// under ops/package, deploy, factory or the other lifecycle scripts.
 #[test]
@@ -498,7 +499,11 @@ fn s06_diff_scope() {
                 | "ops/pc-deploy/test-switch-back.sh"
                 | "packaging/ROLLBACK.md"
                 | "packaging/CHECKLIST.md"
-        ) || path.starts_with("evidence/CR-206e/");
+        ) || path.starts_with("evidence/CR-206e/")
+            // The product-tests lane (job holdout) commits this directory on
+            // the same branch; only these test files are allowed, nothing
+            // else under tests/.
+            || path.starts_with("tests/e2e/cr_206e_switch_back/");
         if !allowed {
             bad.push(l.to_string());
         }
