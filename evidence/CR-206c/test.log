@@ -1,0 +1,12 @@
+PASS fresh_run
+PASS site_valid
+PASS rerun_noop
+PASS missing_recreated
+PASS distinct_runs
+PASS existing_bad_mode_refused
+PASS existing_site_kept
+PASS invalid_site_refused
+PASS bad_option
+PASS migrate_compatible
+PASS no_secret_in_output
+test-init-site: all cases passed
