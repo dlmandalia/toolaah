@@ -477,14 +477,20 @@ fn s05_self_test_and_evidence() {
     );
 }
 
-/// s06 (req 13, AC 9, AC 10, AC 11): the diff is only the six allowed paths
-/// (plus this holdout directory, committed by the product-tests lane);
-/// both docs are modified in place; no new rollback/checklist doc; nothing
-/// under ops/package, deploy, factory or the other lifecycle scripts.
+/// s06 (req 13, AC 9, AC 10, AC 11): the historical CR-206e change
+/// (`HIST_BASE..HIST_END`, the two parents of the PR #1003 merge; CR-213)
+/// is only the six allowed paths (plus this holdout directory, committed by
+/// the product-tests lane); both docs are modified in place; no new
+/// rollback/checklist doc; nothing under ops/package. Then the current
+/// tree: the three files still exist, and no tracked or untracked second
+/// rollback/checklist doc or golive path exists. Unrelated files on the
+/// current branch are not flagged.
 #[test]
 fn s06_diff_scope() {
-    let b = base();
-    let ns = git(&["diff", "--name-status", &b, "HEAD"]);
+    require_commit(HIST_BASE);
+    require_commit(HIST_END);
+    let (b, e) = (HIST_BASE, HIST_END);
+    let ns = git(&["diff", "--name-status", b, e]);
     let mut seen = BTreeSet::new();
     let mut bad = Vec::new();
     for l in ns.lines() {
@@ -500,8 +506,8 @@ fn s06_diff_scope() {
                 | "packaging/ROLLBACK.md"
                 | "packaging/CHECKLIST.md"
         ) || path.starts_with("evidence/CR-206e/")
-            // The product-tests lane (job holdout) commits this directory on
-            // the same branch; only these test files are allowed, nothing
+            // The product-tests lane (job holdout) committed this directory
+            // on the same branch; only these test files are allowed, nothing
             // else under tests/.
             || path.starts_with("tests/e2e/cr_206e_switch_back/");
         if !allowed {
@@ -524,38 +530,63 @@ fn s06_diff_scope() {
     }
     assert!(
         bad.is_empty(),
-        "files outside the CR-206e scope:\n{}",
+        "files outside the CR-206e scope in {b}..{e}:\n{}",
         bad.join("\n")
     );
     for want in [SCRIPT, SELF_TEST, ROLLBACK, CHECKLIST] {
         assert!(
             seen.contains(want),
-            "{want} must be in the diff against {b}"
+            "{want} must be in the CR-206e diff {b}..{e}"
         );
     }
-    let pkg = git(&["diff", "--name-only", &b, "--", "ops/package"]);
+    for f in ["test.log", "test-wsl2.log", "README.md"] {
+        let p = format!("{EVIDENCE}/{f}");
+        assert!(
+            seen.contains(&p),
+            "{p} must be in the CR-206e diff {b}..{e}"
+        );
+    }
+    let pkg = git(&["diff", "--name-only", b, e, "--", "ops/package"]);
     assert!(
         pkg.trim().is_empty(),
-        "ops/package must be unchanged:\n{pkg}"
+        "ops/package must be unchanged by CR-206e ({b}..{e}):\n{pkg}"
     );
 
-    // No untracked second doc either.
-    let untracked = git(&[
-        "ls-files",
-        "--others",
-        "--exclude-standard",
-        "packaging",
-        "docs",
-    ]);
-    let extra: Vec<&str> = untracked
-        .lines()
-        .filter(|l| {
-            let low = l.to_lowercase();
-            low.contains("rollback") || low.contains("checklist")
-        })
-        .collect();
+    // Current tree: the three files still exist.
+    let root = repo_root();
+    for want in [ROLLBACK, CHECKLIST, SCRIPT] {
+        assert!(
+            root.join(want).is_file(),
+            "{want} must exist in the current tree"
+        );
+    }
+
+    // Current tree, tracked and untracked: no second rollback/checklist
+    // doc (any file under packaging/ or docs/ so named) and nothing under ops/golive/
+    // or docs/golive/. Other files are not this test's business.
+    let tracked = git(&["ls-files"]);
+    let untracked = git(&["ls-files", "--others", "--exclude-standard"]);
+    let mut cur_bad = Vec::new();
+    for (kind, list) in [("tracked", &tracked), ("untracked", &untracked)] {
+        for path in list.lines() {
+            let path = path.replace('\\', "/");
+            let low = path.to_lowercase();
+            let doc_dir = low.starts_with("packaging/") || low.starts_with("docs/");
+            if doc_dir
+                && (low.contains("rollback") || low.contains("checklist"))
+                && path != ROLLBACK
+                && path != CHECKLIST
+            {
+                cur_bad.push(format!("{kind}: {path} (a second rollback/checklist doc)"));
+            }
+            if low.starts_with("ops/golive/") || low.starts_with("docs/golive/") {
+                cur_bad.push(format!("{kind}: {path} (golive path)"));
+            }
+        }
+    }
     assert!(
-        extra.is_empty(),
-        "untracked rollback/checklist docs: {extra:?}"
+        cur_bad.is_empty(),
+        "current tree breaks the CR-206e scope:\n{}",
+        cur_bad.join("\n")
     );
 }
