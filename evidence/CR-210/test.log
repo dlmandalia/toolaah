@@ -1,0 +1,7 @@
+$ bash ops/pc-e2e/test.sh   # Linux (WSL2 Ubuntu), commit 1b959e9d, 2026-12-31T01:25:21Z
+PASS missing_dependency_preflight
+PASS overrides_refused
+PASS summary_shape
+PASS deny_list_only_in_guard
+test: all cases passed
+exit 0

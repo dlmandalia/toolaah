@@ -1,0 +1,4 @@
+01:24:36 all 12 dependency paths present; docker, curl, git, python3 and cargo on PATH
+01:24:36 clean state: 0 toolaah-pce2e containers, 0 toolaah-pce2e volumes
+01:24:37 subnet 172.31.101.0/24 is free
+01:24:37 127.0.0.1:18080 is free

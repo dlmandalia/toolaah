@@ -1,0 +1,18 @@
+initdb: error: cannot be run as root
+initdb: hint: Please log in (using, e.g., "su") as the (unprivileged) user that will own the server process.
+toolaah-pg-init: initdb failed for data dir /var/lib/postgresql/data
+initdb: error: cannot be run as root
+initdb: hint: Please log in (using, e.g., "su") as the (unprivileged) user that will own the server process.
+toolaah-pg-init: initdb failed for data dir /var/lib/postgresql/data
+initdb: error: cannot be run as root
+initdb: hint: Please log in (using, e.g., "su") as the (unprivileged) user that will own the server process.
+toolaah-pg-init: initdb failed for data dir /var/lib/postgresql/data
+initdb: error: cannot be run as root
+initdb: hint: Please log in (using, e.g., "su") as the (unprivileged) user that will own the server process.
+toolaah-pg-init: initdb failed for data dir /var/lib/postgresql/data
+initdb: error: cannot be run as root
+initdb: hint: Please log in (using, e.g., "su") as the (unprivileged) user that will own the server process.
+toolaah-pg-init: initdb failed for data dir /var/lib/postgresql/data
+initdb: error: cannot be run as root
+initdb: hint: Please log in (using, e.g., "su") as the (unprivileged) user that will own the server process.
+toolaah-pg-init: initdb failed for data dir /var/lib/postgresql/data

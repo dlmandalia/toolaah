@@ -1,0 +1,9 @@
+01:25:07 container logs: toolaah-core.log toolaah-postgres.log toolaah-wa-bridge.log 
+$ docker volume rm toolaah-pce2e_pgdata toolaah-pce2e_waqueue
+toolaah-pce2e_pgdata
+toolaah-pce2e_waqueue
+01:25:08 exit 0
+$ docker network rm 789830f6562f
+789830f6562f
+01:25:09 exit 0
+01:25:09 left: 0 containers, 0 volumes for toolaah-pce2e
