@@ -178,6 +178,11 @@ want "core's sessions log in as toolaah_app (monitor pool: toolaah_mon), never p
 x docker run --rm --network "${P}_default" --entrypoint bash "$(docker inspect --format '{{.Image}}' "$(cid toolaah-postgres)")" \
   -c 'PGCONNECT_TIMEOUT=3 psql -X -h toolaah-postgres -U postgres -d postgres -w -c "select 1"'
 want "postgres over TCP without a password is refused" test "$(tail -n 1 "$S")" != '[exit 0]'
+want "max_wal_senders is 0 (ADR-052 addendum)" test "$(psql_su -d postgres -c 'SHOW max_wal_senders')" == 0
+x docker run --rm --network "${P}_default" --entrypoint bash -v "$SD/pg_superuser_password:/s/pw:ro" \
+  "$(docker inspect --format '{{.Image}}' "$(cid toolaah-postgres)")" \
+  -c 'PGPASSWORD=$(cat /s/pw) PGCONNECT_TIMEOUT=3 psql -X "host=toolaah-postgres user=postgres dbname=toolaah replication=database" -c IDENTIFY_SYSTEM'
+want "logical replication as postgres over the project network is refused" test "$(tail -n 1 "$S")" != '[exit 0]'
 
 step 07 secrets
 x docker run --rm --network none --entrypoint stat -v "${P}_core-secrets:/v:ro" \

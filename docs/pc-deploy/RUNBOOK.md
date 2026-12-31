@@ -204,8 +204,8 @@ labels), on that project's network, as the calling user, with the repo and `--se
 mounted read-only. The database script inside logs in over TCP as `postgres` to
 `toolaah-postgres:5432` with `pg_superuser_password` (a mode-600 temp pgpass). The PC-only
 `pg_hba_conf` in `deploy/compose.pc-only.yaml` has one rule for that (CR-214):
-`host all postgres 172.31.101.0/24 scram-sha-256`. There is no `trust` rule, replication stays
-on container loopback `127.0.0.1/32`, and `deploy/pg/pg_hba.conf` is unchanged.
+`host all postgres 172.31.101.0/24 scram-sha-256`. There is no `trust` rule and no replication
+rule, and `deploy/pg/pg_hba.conf` is unchanged.
 
 Run the four database scripts on the PC-only stack only through `db-run.sh`:
 
@@ -241,7 +241,9 @@ Postgres starts as root: `toolaah-pg-init` gives the data volume to `postgres`, 
 secret to a private temp file, and runs `initdb` and `postgres` as `postgres` through `gosu`
 (see `deploy/pg-init/README.md`). It runs with the mounted config:
 `-c config_file=/etc/toolaah/pg/postgresql.conf` (listen `127.0.0.1,172.31.101.10`,
-`hba_file = /etc/toolaah/pg/pg_hba.conf`). Core connects as `toolaah_app`.
+`hba_file = /etc/toolaah/pg/pg_hba.conf`) and `-c max_wal_senders=0`. Core connects as
+`toolaah_app`. A PC-only site has no standby and backs up with `pg_dump` (`backup.sh`,
+`restore.sh`), so it accepts no replication connection, physical or logical (ADR-052 addendum).
 
 Compose ignores `uid`, `gid` and `mode` for file secrets, and the host files stay mode 600 for the
 operator, so `toolaah-core` (uid 65532) and `toolaah-wa-bridge` (`node`, uid 1000) cannot read

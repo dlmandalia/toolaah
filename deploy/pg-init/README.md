@@ -50,7 +50,7 @@ still write nothing) and before `initdb`, `pg_basebackup` or `postgres`, the scr
 Started as any other user it does exactly what it did before: no drop tool, no chown, and
 `initdb --pwfile` reads `<secrets-dir>/pg_superuser_password` directly. The `--` arguments, the
 flags, the decision table and exit codes 10 to 19 are the same on both paths. The PC-only Compose
-file passes `-- -c config_file=/etc/toolaah/pg/postgresql.conf`.
+file passes `-- -c config_file=/etc/toolaah/pg/postgresql.conf -c max_wal_senders=0`.
 
 ## Config read from site.toml
 

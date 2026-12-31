@@ -341,7 +341,9 @@ bash deploy/pg/bind-check.sh "$C" deploy/pg/postgresql.conf "$HBA" 2> "$ROOT/bin
   || why+="bind-check.sh: $(tr '\n' ' ' < "$ROOT/bind.err")"
 verdict "$name" "$why"
 
-name=compose_replication_loopback_only
+# A PC-only site has no standby and its backups use pg_dump (ADR-052 addendum): no replication
+# rule in pg_hba, and max_wal_senders=0 so no walsender (physical or logical) is accepted.
+name=compose_no_replication
 why=$(python3 -I - "$JSON" << 'EOF'
 import json, sys
 d = json.load(open(sys.argv[1]))
@@ -349,11 +351,14 @@ out = []
 content = d.get("configs", {}).get("pg_hba_conf", {}).get("content", "")
 rows = [l.split() for l in content.splitlines() if l.split() and not l.lstrip().startswith("#")]
 repl = [r for r in rows if len(r) > 1 and r[1] == "replication"]
-if [r[3] if len(r) > 3 else "" for r in repl] != ["127.0.0.1/32"]:
+if repl:
     out.append("replication rules %s" % repl)
 if any("trust" in r for r in rows):
     out.append("trust rule")
 pg = d.get("services", {}).get("toolaah-postgres", {})
+cmd = pg.get("command") or []
+if cmd[-4:] != ["-c", "config_file=/etc/toolaah/pg/postgresql.conf", "-c", "max_wal_senders=0"]:
+    out.append("command does not end with config_file then max_wal_senders=0: %s" % cmd)
 if {"source": "pg_hba_conf", "target": "/etc/toolaah/pg/pg_hba.conf"} not in [{"source": c.get("source"), "target": c.get("target")} for c in pg.get("configs", [])]:
     out.append("pg_hba_conf not mounted at /etc/toolaah/pg/pg_hba.conf")
 if any("pg_hba.conf" in str(v.get("source", "")) for v in pg.get("volumes", [])):
