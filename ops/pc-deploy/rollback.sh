@@ -42,7 +42,7 @@ project=toolaah
 compose_file=$REPO/deploy/compose.pc-only.yaml
 state_dir=/var/lib/toolaah/pc-deploy
 ready_timeout=300
-secrets_dir=/etc/toolaah/secrets
+secrets_dir=$REPO/deploy/site/pc-single/secrets
 confirm=0
 
 while (($#)); do
@@ -69,7 +69,7 @@ done
 [[ $ready_timeout =~ ^[1-9][0-9]{0,5}$ ]] || usage
 
 [[ -f $compose_file ]] || die 2 "compose file $compose_file not found"
-for f in ops/pc-backup/restore.sh deploy/images/pin-check.sh; do
+for f in ops/pc-backup/restore.sh deploy/images/pin-check.sh ops/pc-deploy/lib/db-run.sh; do
   [[ -f $REPO/$f ]] || die 2 "$REPO/$f not found"
 done
 [[ -d $secrets_dir ]] || die 2 "secrets dir $secrets_dir not found"
@@ -183,27 +183,9 @@ put() {
   fi
 }
 
-# db_run OVERRIDE SCRIPT ARGS...: runs <repo>/ops/SCRIPT ARGS --host
-# toolaah-postgres --port 5432 in a throwaway container made from the image of
-# the running toolaah-postgres container, on its network, as the calling user.
-# The repo and --secrets-dir are mounted read-only at their own paths; MOUNTS
-# holds any further -v arguments. Secrets pass only as the folder path.
-MOUNTS=()
-db_run() {
-  local ov=$1 script=$2 cid image net
-  shift 2
-  cid=$(compose "$ov" ps -q toolaah-postgres 2> "$tmp/err") && [[ -n $cid ]] || {
-    echo "${me}: toolaah-postgres container not found" >&2
-    return 1
-  }
-  image=$(docker inspect --format '{{.Image}}' "$cid") || return 1
-  net=$(docker inspect --format '{{range $k, $v := .NetworkSettings.Networks}}{{$k}} {{end}}' "$cid") || return 1
-  net=${net%% *}
-  docker run --rm --label "com.docker.compose.project=$project" --network "$net" \
-    --user "$(id -u):$(id -g)" --entrypoint bash \
-    -v "$REPO:$REPO:ro" -v "$secrets_dir:$secrets_dir:ro" "${MOUNTS[@]}" \
-    "$image" "$REPO/ops/$script" "$@" --host toolaah-postgres --port 5432
-}
+# db_run SCRIPT ARGS... and MOUNTS: ops/pc-deploy/lib/db-run.sh (CR-214).
+# shellcheck source=lib/db-run.sh
+source "$REPO/ops/pc-deploy/lib/db-run.sh"
 
 # psql_su ARGS...: psql as postgres over the local socket of toolaah-postgres
 # (pg_hba "local all postgres peer"), connected to the postgres database.
@@ -235,7 +217,7 @@ compose "$tmp/previous.yaml" stop toolaah-core 2> "$tmp/err" ||
 
 # 4. Restore into the staging database, never into toolaah, and never --clean.
 MOUNTS=(-v "$backup:$backup:ro")
-db_run "$tmp/previous.yaml" pc-backup/restore.sh --secrets-dir "$secrets_dir" --backup "$backup" --target-db toolaah_rollback ||
+db_run pc-backup/restore.sh --secrets-dir "$secrets_dir" --backup "$backup" --target-db toolaah_rollback ||
   die 1 "step restore failed; toolaah database unchanged"
 
 # 5. Swap both names in one transaction; refused while another session is on

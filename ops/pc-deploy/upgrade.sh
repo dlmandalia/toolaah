@@ -40,7 +40,7 @@ project=toolaah
 compose_file=$REPO/deploy/compose.pc-only.yaml
 state_dir=/var/lib/toolaah/pc-deploy
 ready_timeout=300
-secrets_dir=/etc/toolaah/secrets
+secrets_dir=$REPO/deploy/site/pc-single/secrets
 backup_dir=/var/lib/toolaah/backups
 sql_dir=
 pin=
@@ -69,7 +69,7 @@ done
 
 [[ -f $compose_file ]] || die 2 "compose file $compose_file not found"
 [[ -f $pin ]] || die 2 "pin $pin not found"
-for f in ops/pc-backup/backup.sh ops/pc-deploy/migrate.sh deploy/images/pin-check.sh; do
+for f in ops/pc-backup/backup.sh ops/pc-deploy/migrate.sh deploy/images/pin-check.sh ops/pc-deploy/lib/db-run.sh; do
   [[ -f $REPO/$f ]] || die 2 "$REPO/$f not found"
 done
 [[ -d $secrets_dir ]] || die 2 "secrets dir $secrets_dir not found"
@@ -187,27 +187,9 @@ put() {
   fi
 }
 
-# db_run OVERRIDE SCRIPT ARGS...: runs <repo>/ops/SCRIPT ARGS --host
-# toolaah-postgres --port 5432 in a throwaway container made from the image of
-# the running toolaah-postgres container, on its network, as the calling user.
-# The repo and --secrets-dir are mounted read-only at their own paths; MOUNTS
-# holds any further -v arguments. Secrets pass only as the folder path.
-MOUNTS=()
-db_run() {
-  local ov=$1 script=$2 cid image net
-  shift 2
-  cid=$(compose "$ov" ps -q toolaah-postgres 2> "$tmp/err") && [[ -n $cid ]] || {
-    echo "${me}: toolaah-postgres container not found" >&2
-    return 1
-  }
-  image=$(docker inspect --format '{{.Image}}' "$cid") || return 1
-  net=$(docker inspect --format '{{range $k, $v := .NetworkSettings.Networks}}{{$k}} {{end}}' "$cid") || return 1
-  net=${net%% *}
-  docker run --rm --label "com.docker.compose.project=$project" --network "$net" \
-    --user "$(id -u):$(id -g)" --entrypoint bash \
-    -v "$REPO:$REPO:ro" -v "$secrets_dir:$secrets_dir:ro" "${MOUNTS[@]}" \
-    "$image" "$REPO/ops/$script" "$@" --host toolaah-postgres --port 5432
-}
+# db_run SCRIPT ARGS... and MOUNTS: ops/pc-deploy/lib/db-run.sh (CR-214).
+# shellcheck source=lib/db-run.sh
+source "$REPO/ops/pc-deploy/lib/db-run.sh"
 
 # step_failed NAME RC: a step after the backup failed; print the rollback
 # command with this run's paths and exit RC. No automatic rollback.
@@ -230,7 +212,7 @@ running=$(compose "$tmp/current.yaml" ps --status running -q toolaah-postgres 2>
 
 # 2. Backup, before any write to the state folder.
 MOUNTS=(-v "$backup_dir:$backup_dir")
-if ! db_run "$tmp/current.yaml" pc-backup/backup.sh --secrets-dir "$secrets_dir" --out-dir "$backup_dir" > "$tmp/backup.out"; then
+if ! db_run pc-backup/backup.sh --secrets-dir "$secrets_dir" --out-dir "$backup_dir" > "$tmp/backup.out"; then
   die 5 "step backup failed; nothing changed"
 fi
 backup=$(sed -n 's/^backup: //p' "$tmp/backup.out" | tail -n 1)
@@ -249,7 +231,7 @@ MOUNTS=()
 [[ -z $sql_dir ]] || MOUNTS=(-v "$sql_dir:$sql_dir:ro")
 args=(--secrets-dir "$secrets_dir")
 [[ -z $sql_dir ]] || args+=(--sql-dir "$sql_dir")
-db_run "$tmp/current.yaml" pc-deploy/migrate.sh "${args[@]}" || step_failed migrate 1
+db_run pc-deploy/migrate.sh "${args[@]}" || step_failed migrate 1
 
 # 5. Switch the pin, only after the migration succeeded.
 put "$pin" current.pin || step_failed switch 1
