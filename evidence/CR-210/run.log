@@ -1,0 +1,265 @@
+01:24:36 CR-210 PC-only end-to-end run: project toolaah-pce2e, commit 1b959e9d (clean tree: true), repo /home/dipen/toolaah-wt/457-cr-210-final-pc
+01:24:36 os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+-- docker ps names (other than toolaah-pce2e) before the run:
+bbms-openbot-1b4def3a88fa
+bbms-openbot-43352d1b8db8
+bbms-openbot-7c40d038298b
+bbms-orca-497f4cc60fb2
+bbms-orca-5a9f378da03d
+bbms-orca-ca9e7c43fc81
+bbms-orca-f7db7d5cd0c1
+bbms-rakazo-8f2ac82cefef
+bbms-rakazo-a4f218c76c79
+bbms-rakazo-d60fb11ad636
+bbms-rakazo-eeedf806e05c
+bullion-wa-pg
+rakazo-api-1
+rakazo-postgres-1
+rakazo-supervisor-1
+rakazo-updater-1
+rakazo-web-1
+rakazo-worker-1
+toolaah-rsc-pg
+01:24:36 == step preflight: start (log: steps/01-preflight.log)
+01:24:36 all 12 dependency paths present; docker, curl, git, python3 and cargo on PATH
+01:24:36 clean state: 0 toolaah-pce2e containers, 0 toolaah-pce2e volumes
+01:24:37 subnet 172.31.101.0/24 is free
+01:24:37 127.0.0.1:18080 is free
+01:24:37 == step preflight: pass
+01:24:37 == step boot: start (log: steps/02-boot.log)
+01:24:37 work dir /home/dipen/.toolaah-factory/tmp/975/tmp.pn01xuW8ac (mode 700)
+$ git clone -q --shared --no-checkout /home/dipen/toolaah-wt/457-cr-210-final-pc /home/dipen/.toolaah-factory/tmp/975/tmp.pn01xuW8ac/repo
+01:24:37 exit 0
+$ git -C /home/dipen/.toolaah-factory/tmp/975/tmp.pn01xuW8ac/repo checkout -q --detach 1b959e9d695616631995efc824573585c5e66613
+01:24:38 exit 0
+$ bash /home/dipen/.toolaah-factory/tmp/975/tmp.pn01xuW8ac/repo/ops/pc-deploy/init-site.sh --dir /home/dipen/.toolaah-factory/tmp/975/tmp.pn01xuW8ac/site
+secret created: secrets/pg_superuser_password
+secret created: secrets/pg_app_password
+secret created: secrets/pg_mon_password
+secret created: secrets/pg_repl_password
+secret created: secrets/core_bridge_token
+site.toml created: /home/dipen/.toolaah-factory/tmp/975/tmp.pn01xuW8ac/site/site.toml
+OK /home/dipen/.toolaah-factory/tmp/975/tmp.pn01xuW8ac/site/site.toml
+init-site: done, 5 created, 0 kept
+01:24:38 exit 0
+01:24:38 added synthetic secrets/sheets_sa.json and secrets/smtp_password (mode 600)
+01:24:38 clone deploy/site/pc-single -> /home/dipen/.toolaah-factory/tmp/975/tmp.pn01xuW8ac/site
+$ bash /home/dipen/.toolaah-factory/tmp/975/tmp.pn01xuW8ac/repo/ops/pc-deploy/build-images.sh
+build toolaah-ui
+
+added 132 packages, and audited 133 packages in 5s
+
+21 packages are looking for funding
+  run `npm fund` for details
+
+3 high severity vulnerabilities
+
+To address all issues, run:
+  npm audit fix
+
+Run `npm audit` for details.
+
+> toolaah-ui@0.1.0 build
+> vite build
+
+vite v7.3.8 building client environment for production...
+transforming...
+✓ 49 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.40 kB │ gzip:  0.26 kB
+dist/assets/index-DqRkgh0t.css    4.68 kB │ gzip:  1.60 kB
+dist/assets/index-BtBJhXoM.js   235.81 kB │ gzip: 74.26 kB
+✓ built in 829ms
+build toolaah-postgres
+DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+            Install the buildx component to build images with BuildKit:
+            https://docs.docker.com/go/buildx/
+
+Sending build context to Docker daemon  169.1MB
+Step 1/4 : FROM postgres:16.16-trixie@sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a
+ ---> ce8115080264
+Step 2/4 : COPY deploy/pg-init/toolaah-pg-init /usr/local/bin/toolaah-pg-init
+ ---> Using cache
+ ---> 3ffad89f790b
+Step 3/4 : RUN chmod 0755 /usr/local/bin/toolaah-pg-init
+ ---> Using cache
+ ---> 43e81dd1b98c
+Step 4/4 : ENTRYPOINT ["/usr/local/bin/toolaah-pg-init"]
+ ---> Using cache
+ ---> 1e96a5e42e45
+Successfully built 1e96a5e42e45
+Successfully tagged toolaah-postgres:pc-only
+build toolaah-core
+DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+            Install the buildx component to build images with BuildKit:
+            https://docs.docker.com/go/buildx/
+
+Sending build context to Docker daemon  169.1MB
+Step 1/15 : FROM rust:1.100.0-trixie@sha256:e84068000361bf3d4a5ba2b7647f62893528b1eb9f847d7a23b493f5ce8ea254 AS build
+ ---> e84068000361
+Step 2/15 : RUN apt-get update  && apt-get install -y --no-install-recommends musl-tools=1.2.5-3.1~deb13u1  && rm -rf /var/lib/apt/lists/*  && rustup target add x86_64-unknown-linux-musl
+ ---> Using cache
+ ---> 50589b45a518
+Step 3/15 : WORKDIR /src
+ ---> Using cache
+ ---> 224e0f87921c
+Step 4/15 : COPY Cargo.toml Cargo.lock rust-toolchain.toml ./
+ ---> Using cache
+ ---> 69d1534c35f6
+Step 5/15 : COPY .config .config
+ ---> Using cache
+ ---> bcf8e2c45f09
+Step 6/15 : COPY contracts contracts
+ ---> Using cache
+ ---> f09efe9ed818
+Step 7/15 : COPY crates crates
+ ---> Using cache
+ ---> a7fdb431bfaf
+Step 8/15 : COPY toolaah-ai-adapter toolaah-ai-adapter
+ ---> Using cache
+ ---> 765b4dbb59f0
+Step 9/15 : COPY tests/e2e tests/e2e
+ ---> Using cache
+ ---> a6e249d3361c
+Step 10/15 : RUN cargo build --release --locked -p toolaah-core-bin --target x86_64-unknown-linux-musl
+ ---> Using cache
+ ---> b21e9883900b
+Step 11/15 : FROM gcr.io/distroless/static-debian13:nonroot@sha256:8ce6dd87e9823c5b48dcfb2c8604714ccb351ce59607327bcc4957448da279b5
+ ---> 8ce6dd87e982
+Step 12/15 : COPY --from=build /src/target/x86_64-unknown-linux-musl/release/toolaah-core-bin /usr/local/bin/toolaah-core-bin
+ ---> Using cache
+ ---> b63b94b79190
+Step 13/15 : COPY toolaah-ui/dist /usr/local/share/toolaah-ui
+ ---> Using cache
+ ---> e00a212de9a5
+Step 14/15 : USER 65532:65532
+ ---> Using cache
+ ---> 57e929719a54
+Step 15/15 : ENTRYPOINT ["/usr/local/bin/toolaah-core-bin"]
+ ---> Using cache
+ ---> 43118d07d55b
+Successfully built 43118d07d55b
+Successfully tagged toolaah-core:pc-only
+build toolaah-wa-bridge
+DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+            Install the buildx component to build images with BuildKit:
+            https://docs.docker.com/go/buildx/
+
+Sending build context to Docker daemon  169.1MB
+Step 1/13 : FROM node:26.13.1-trixie-slim@sha256:abe7e5a82b61a8ef67b315b85497c9e65173387ccf2f4a029248184b8e020be5 AS build
+ ---> abe7e5a82b61
+Step 2/13 : WORKDIR /src
+ ---> Using cache
+ ---> 6d624f359b8d
+Step 3/13 : COPY toolaah-wa-bridge/package.json toolaah-wa-bridge/package-lock.json ./
+ ---> Using cache
+ ---> 9ce01e89717d
+Step 4/13 : RUN npm ci
+ ---> Using cache
+ ---> efb65f76d0d2
+Step 5/13 : COPY toolaah-wa-bridge/ ./
+ ---> Using cache
+ ---> 10e1ecdf0861
+Step 6/13 : RUN npm run build:prod && npm prune --omit=dev
+ ---> Using cache
+ ---> 734fd1467eea
+Step 7/13 : FROM node:26.13.1-trixie-slim@sha256:abe7e5a82b61a8ef67b315b85497c9e65173387ccf2f4a029248184b8e020be5
+ ---> abe7e5a82b61
+Step 8/13 : WORKDIR /app
+ ---> Using cache
+ ---> b90a702d3088
+Step 9/13 : COPY --from=build --chown=node:node /src/package.json ./
+ ---> Using cache
+ ---> e48bcffe3def
+Step 10/13 : COPY --from=build --chown=node:node /src/node_modules node_modules
+ ---> Using cache
+ ---> 1db7a428d57e
+Step 11/13 : COPY --from=build --chown=node:node /src/dist dist
+ ---> Using cache
+ ---> 8be99fabd313
+Step 12/13 : USER node
+ ---> Using cache
+ ---> dd482f47b2fd
+Step 13/13 : ENTRYPOINT ["node", "/app/dist/prod.js"]
+ ---> Using cache
+ ---> 11b3ecc2c6cb
+Successfully built 11b3ecc2c6cb
+Successfully tagged toolaah-wa-bridge:pc-only
+check toolaah-core: ok
+check toolaah-wa-bridge: ok
+pin toolaah-postgres toolaah-postgres@sha256:1e96a5e42e45a9b6e5bde5c3ddfb7f1ffa5d96c3b0c6abc62d380013491e4d41
+pin toolaah-core toolaah-core@sha256:43118d07d55b70524bf4c3a0842240d074ad8d406c576cfa653cf89a766fcd80
+pin toolaah-wa-bridge toolaah-wa-bridge@sha256:11b3ecc2c6cb8f95e5024430f1393c4cf3b3ab48415d6d1df7ac3ba9749d3588
+build-images: done, commit 1b959e9d695616631995efc824573585c5e66613
+01:25:00 exit 0
+$ bash /home/dipen/.toolaah-factory/tmp/975/tmp.pn01xuW8ac/repo/ops/pc-deploy/start.sh --pin /home/dipen/.toolaah-factory/tmp/975/tmp.pn01xuW8ac/repo/ops/pc-deploy/pin/images.lock --project toolaah-pce2e --state-dir /home/dipen/.toolaah-factory/tmp/975/tmp.pn01xuW8ac/state --ready-timeout 300 &
+start: recorded pin /home/dipen/.toolaah-factory/tmp/975/tmp.pn01xuW8ac/repo/ops/pc-deploy/pin/images.lock as /home/dipen/.toolaah-factory/tmp/975/tmp.pn01xuW8ac/state/current.pin
+OCI runtime exec failed: exec failed: unable to start container process: procReady not received
+start: docker compose up failed: dependency failed to start: container toolaah-pce2e-toolaah-postgres-1 is unhealthy
+01:25:04 start.sh exit 1 (before toolaah-postgres accepted connections)
+01:25:04 service toolaah-postgres: restarting exit=19 restarts=5
+-- last 20 log lines of toolaah-postgres:
+initdb: error: cannot be run as root
+initdb: hint: Please log in (using, e.g., "su") as the (unprivileged) user that will own the server process.
+toolaah-pg-init: initdb failed for data dir /var/lib/postgresql/data
+initdb: error: cannot be run as root
+initdb: hint: Please log in (using, e.g., "su") as the (unprivileged) user that will own the server process.
+toolaah-pg-init: initdb failed for data dir /var/lib/postgresql/data
+initdb: error: cannot be run as root
+initdb: hint: Please log in (using, e.g., "su") as the (unprivileged) user that will own the server process.
+toolaah-pg-init: initdb failed for data dir /var/lib/postgresql/data
+initdb: error: cannot be run as root
+initdb: hint: Please log in (using, e.g., "su") as the (unprivileged) user that will own the server process.
+toolaah-pg-init: initdb failed for data dir /var/lib/postgresql/data
+initdb: error: cannot be run as root
+initdb: hint: Please log in (using, e.g., "su") as the (unprivileged) user that will own the server process.
+toolaah-pg-init: initdb failed for data dir /var/lib/postgresql/data
+01:25:05 service toolaah-core: created exit=0 restarts=0
+-- last 20 log lines of toolaah-core:
+01:25:05 service toolaah-wa-bridge: restarting exit=2 restarts=5
+-- last 20 log lines of toolaah-wa-bridge:
+toolaah-wa-bridge: start failed: storage EACCES
+toolaah-wa-bridge: start failed: storage EACCES
+toolaah-wa-bridge: start failed: storage EACCES
+toolaah-wa-bridge: start failed: storage EACCES
+toolaah-wa-bridge: start failed: storage EACCES
+01:25:06 core exit code: created
+01:25:06 FAIL: start.sh exit 1 before toolaah-postgres accepted connections
+01:25:06 == step boot: FAIL: start.sh exit 1 before toolaah-postgres accepted connections
+run: step boot failed: start.sh exit 1 before toolaah-postgres accepted connections
+01:25:06 == step teardown: start (log: steps/03-teardown.log)
+01:25:07 container logs: toolaah-core.log toolaah-postgres.log toolaah-wa-bridge.log 
+$ docker volume rm toolaah-pce2e_pgdata toolaah-pce2e_waqueue
+toolaah-pce2e_pgdata
+toolaah-pce2e_waqueue
+01:25:08 exit 0
+$ docker network rm 789830f6562f
+789830f6562f
+01:25:09 exit 0
+01:25:09 left: 0 containers, 0 volumes for toolaah-pce2e
+01:25:09 == step teardown: pass
+-- docker ps names (other than toolaah-pce2e) after the run:
+bbms-openbot-1b4def3a88fa
+bbms-openbot-43352d1b8db8
+bbms-openbot-7c40d038298b
+bbms-orca-497f4cc60fb2
+bbms-orca-5a9f378da03d
+bbms-orca-ca9e7c43fc81
+bbms-orca-f7db7d5cd0c1
+bbms-rakazo-8f2ac82cefef
+bbms-rakazo-a4f218c76c79
+bbms-rakazo-d60fb11ad636
+bbms-rakazo-eeedf806e05c
+bullion-wa-pg
+rakazo-api-1
+rakazo-postgres-1
+rakazo-supervisor-1
+rakazo-updater-1
+rakazo-web-1
+rakazo-worker-1
+toolaah-rsc-pg
+01:25:10 secret grep: 6 secrets, 0 files with a hit
+01:25:10 work dir removed
+01:25:10 summary: /home/dipen/toolaah-wt/457-cr-210-final-pc/evidence/CR-210/summary.json
+01:25:10 run: exit 1

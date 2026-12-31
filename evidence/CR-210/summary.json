@@ -1,0 +1,111 @@
+{
+  "unit": "CR-210",
+  "project": "toolaah-pce2e",
+  "commit": {
+    "sha": "1b959e9d",
+    "clean": true
+  },
+  "date": "2026-12-31T01:24:36Z",
+  "os": "Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS",
+  "steps": {
+    "preflight": {
+      "result": "pass",
+      "log": "steps/01-preflight.log"
+    },
+    "boot": {
+      "result": "fail",
+      "log": "steps/02-boot.log",
+      "reason": "start.sh exit 1 before toolaah-postgres accepted connections"
+    },
+    "ui": {
+      "result": "not_run"
+    },
+    "import": {
+      "result": "not_run"
+    },
+    "wa_shadow": {
+      "result": "not_run"
+    },
+    "wa_outbound": {
+      "result": "not_run"
+    },
+    "backup_restore": {
+      "result": "not_run"
+    },
+    "restart": {
+      "result": "not_run"
+    },
+    "teardown": {
+      "result": "pass",
+      "log": "steps/03-teardown.log"
+    }
+  },
+  "core_exit": "created",
+  "boot": {
+    "services": {
+      "toolaah-postgres": "restarting exit=19 restarts=5",
+      "toolaah-core": "created exit=0 restarts=0",
+      "toolaah-wa-bridge": "restarting exit=2 restarts=5"
+    }
+  },
+  "ui": {},
+  "import": {},
+  "wa": {},
+  "backup_restore": {},
+  "restart": {},
+  "teardown": {
+    "containers_left": 0,
+    "volumes_left": 0,
+    "networks_left": 0
+  },
+  "other_containers": {
+    "same": true,
+    "before": [
+      "bbms-openbot-1b4def3a88fa",
+      "bbms-openbot-43352d1b8db8",
+      "bbms-openbot-7c40d038298b",
+      "bbms-orca-497f4cc60fb2",
+      "bbms-orca-5a9f378da03d",
+      "bbms-orca-ca9e7c43fc81",
+      "bbms-orca-f7db7d5cd0c1",
+      "bbms-rakazo-8f2ac82cefef",
+      "bbms-rakazo-a4f218c76c79",
+      "bbms-rakazo-d60fb11ad636",
+      "bbms-rakazo-eeedf806e05c",
+      "bullion-wa-pg",
+      "rakazo-api-1",
+      "rakazo-postgres-1",
+      "rakazo-supervisor-1",
+      "rakazo-updater-1",
+      "rakazo-web-1",
+      "rakazo-worker-1",
+      "toolaah-rsc-pg"
+    ],
+    "after": [
+      "bbms-openbot-1b4def3a88fa",
+      "bbms-openbot-43352d1b8db8",
+      "bbms-openbot-7c40d038298b",
+      "bbms-orca-497f4cc60fb2",
+      "bbms-orca-5a9f378da03d",
+      "bbms-orca-ca9e7c43fc81",
+      "bbms-orca-f7db7d5cd0c1",
+      "bbms-rakazo-8f2ac82cefef",
+      "bbms-rakazo-a4f218c76c79",
+      "bbms-rakazo-d60fb11ad636",
+      "bbms-rakazo-eeedf806e05c",
+      "bullion-wa-pg",
+      "rakazo-api-1",
+      "rakazo-postgres-1",
+      "rakazo-supervisor-1",
+      "rakazo-updater-1",
+      "rakazo-web-1",
+      "rakazo-worker-1",
+      "toolaah-rsc-pg"
+    ]
+  },
+  "secret_grep": {
+    "secrets": 6,
+    "hits": 0,
+    "method": "grep -rlF -f <secret file> over every file in the evidence dir, before summary.json is written"
+  }
+}

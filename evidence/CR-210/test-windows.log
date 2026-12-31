@@ -1,0 +1,7 @@
+$ wsl.exe -d Ubuntu -- bash -lc "cd /home/dipen/toolaah-wt/457-cr-210-final-pc && bash ops/pc-e2e/test.sh"   # from the Windows host, commit 1b959e9d, 2026-12-31T01:25:50Z
+PASS missing_dependency_preflight
+PASS overrides_refused
+PASS summary_shape
+PASS deny_list_only_in_guard
+test: all cases passed
+exit 0
