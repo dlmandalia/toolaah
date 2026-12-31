@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Checks one Compose file for NFR-11 (one file), NFR-15 (data on the five named volumes only)
-# and NFR-21 (a live healthcheck on every service). Plain bash and awk; writes no file.
+# Checks one Compose file for NFR-11 (one file), NFR-15 (data on the five named volumes only,
+# plus the two CR-214 secret volumes) and NFR-21 (a live healthcheck on every service). Plain
+# bash and awk; writes no file.
 # Usage: bash compose-rules.sh <compose-file>
 # Exit 0 clean; 1 with "<file>:<service>: <reason>" lines on stderr; 2 on usage or unreadable input.
 set -euo pipefail
@@ -146,7 +147,9 @@ function check_volume(i,   svc, src, tgt, ro, type) {
     return
   }
   if (!(src in owner)) viol(svc, "unknown volume " src " (NFR-15)")
-  else if (owner[src] != svc) viol(svc, "volume " src " belongs to " owner[src] " (NFR-15)")
+  else if ((src in reader) && reader[src] == svc) {
+    if (!ro) viol(svc, "volume " src " must be read-only on " svc " (NFR-15)")
+  } else if (owner[src] != svc) viol(svc, "volume " src " belongs to " owner[src] " (NFR-15)")
   if (!(src in declared)) viol(svc, "volume " src " not declared (NFR-15)")
 }
 function check_bind(svc, src, ro) {
@@ -159,6 +162,11 @@ BEGIN {
   owner["models"] = "toolaah-qwen"
   owner["ai-cli-home"] = "toolaah-ai-adapter"
   owner["waqueue"] = "toolaah-wa-bridge"
+  # CR-214: written only by toolaah-secrets-init, mounted read-only by its one consumer.
+  owner["core-secrets"] = "toolaah-secrets-init"
+  reader["core-secrets"] = "toolaah-core"
+  owner["bridge-secrets"] = "toolaah-secrets-init"
+  reader["bridge-secrets"] = "toolaah-wa-bridge"
   n = 0
   nv = 0
   ns = 0
