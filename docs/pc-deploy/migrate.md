@@ -1,8 +1,11 @@
 # PC-only database: migrations and settings seed (CR-206)
 
-Two scripts set up and upgrade the production database on the PC. Both run on the host with
-`psql` 16 and `sha256sum`, and connect as the superuser `postgres` to `127.0.0.1:5432` unless
-`--host` / `--port` say otherwise.
+Two scripts set up and upgrade the production database on the PC. They need `psql` 16 and
+`sha256sum`, and connect as the superuser `postgres` to `127.0.0.1:5432` unless `--host` /
+`--port` say otherwise. The PC-only stack publishes no Postgres port, so there they run only
+through `ops/pc-deploy/db-run.sh` (CR-214), which runs them in a throwaway container of the
+running `toolaah-postgres` image on the project network and adds `--secrets-dir`, `--host
+toolaah-postgres` and `--port 5432` (see [RUNBOOK.md](RUNBOOK.md#database-login-and-db-runsh)).
 
 ## What each script does
 
@@ -32,30 +35,33 @@ A file that is already recorded must never change; ship a new `NNNN_*.sql` file 
 - A role that already exists keeps its password; the runner does not rotate passwords.
 - The seed file is a JSON object with exactly the six keys. `ops/pc-deploy/seed.example.json` shows
   the shape with synthetic values only. The real file lives outside git, for example next to the
-  site secrets as `/etc/toolaah/seed.json`, mode 600. `default_issuer` is a JSON integer (or a
+  site folder as `deploy/site/pc-single/seed.json` (git-ignored is safest: keep it in
+`deploy/site/pc-single/secrets/`), mode 600. `default_issuer` is a JSON integer (or a
   string of digits) greater than 0; the other five are non-empty JSON strings, and `features.sheet`
   and `features.recon_eod` are `"disabled"` on the PC-only install.
 
 ## Commands
 
-Fresh install (empty cluster, Postgres up on `127.0.0.1:5432`):
+On the PC-only stack, with the default secrets folder `deploy/site/pc-single/secrets`:
+
+Fresh install (the stack started, `toolaah-postgres` initialised):
 
 ```bash
-bash ops/pc-deploy/migrate.sh --secrets-dir /etc/toolaah/secrets
-bash ops/pc-deploy/seed-settings.sh --secrets-dir /etc/toolaah/secrets --seed-file /etc/toolaah/seed.json
+sudo bash ops/pc-deploy/db-run.sh pc-deploy/migrate.sh
+sudo bash ops/pc-deploy/db-run.sh pc-deploy/seed-settings.sh --seed-file deploy/site/pc-single/secrets/seed.json
 ```
 
 Upgrade (after pulling a release with new `contracts/sql` files; safe to re-run, applies only new
-files):
+files; `upgrade.sh` runs this step itself):
 
 ```bash
-bash ops/pc-deploy/migrate.sh --secrets-dir /etc/toolaah/secrets
+sudo bash ops/pc-deploy/db-run.sh pc-deploy/migrate.sh
 ```
 
 Seed step on its own (a re-run with the same file is a no-op):
 
 ```bash
-bash ops/pc-deploy/seed-settings.sh --secrets-dir /etc/toolaah/secrets --seed-file /etc/toolaah/seed.json
+sudo bash ops/pc-deploy/db-run.sh pc-deploy/seed-settings.sh --seed-file deploy/site/pc-single/secrets/seed.json
 ```
 
 ## Exit codes
