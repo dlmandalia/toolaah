@@ -24,7 +24,9 @@ fn s01_pg_command_mounted_config_no_port() {
             "/etc/toolaah/site.toml",
             "--",
             "-c",
-            "config_file=/etc/toolaah/pg/postgresql.conf"
+            "config_file=/etc/toolaah/pg/postgresql.conf",
+            "-c",
+            "max_wal_senders=0"
         ],
         "{PG} command must be exactly the R8 list"
     );
@@ -94,16 +96,40 @@ fn s02_pg_hba_adds_exactly_one_scram_line() {
             removed.remove(i);
         }
     }
+    // ADR-052 (2027-01-01): PC-only single_node has no replication. The only
+    // rule that may disappear is the old loopback replicator rule. Also valid
+    // once CR-214 itself is the merge base.
+    const OLD_REPL: &str = "host replication replicator 127.0.0.1/32 scram-sha-256";
+    let old_rules = hba_rules(&old);
+    let expected_added: Vec<String> = if old_rules.iter().any(|r| r == NEW_HBA) {
+        vec![]
+    } else {
+        vec![NEW_HBA.to_string()]
+    };
+    let expected_removed: Vec<String> = if old_rules.iter().any(|r| r == OLD_REPL) {
+        vec![OLD_REPL.to_string()]
+    } else {
+        vec![]
+    };
     assert_eq!(
-        added,
-        vec![NEW_HBA.to_string()],
-        "exactly one pg_hba rule must be added, `{NEW_HBA}`"
+        added, expected_added,
+        "only the PC-only pg_hba rule `{NEW_HBA}` may be added"
     );
-    assert!(removed.is_empty(), "no pg_hba rule may be removed or changed: {removed:?}");
+    assert_eq!(
+        removed, expected_removed,
+        "only the old replication rule may be removed: {removed:?}"
+    );
+    assert!(
+        hba_rules(&new).iter().any(|r| r == NEW_HBA),
+        "the pg_hba rule `{NEW_HBA}` must be present"
+    );
     for r in hba_rules(&new) {
         let f: Vec<&str> = r.split(' ').collect();
-        if f.len() >= 4 && f[1].split(',').any(|d| d == "replication") && f[0] != "local" {
-            assert_eq!(f[3], "127.0.0.1/32", "replication must stay on 127.0.0.1/32 only: {r}");
+        if f.len() >= 2 {
+            assert!(
+                !f[1].split(',').any(|d| d == "replication"),
+                "PC-only single_node must have no replication rule: {r}"
+            );
         }
         if f.len() >= 4 && f[0] != "local" && f[2].split(',').any(|u| u == "postgres" || u == "all") {
             let method = f.get(4).copied().unwrap_or("");
