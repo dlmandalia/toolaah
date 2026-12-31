@@ -8,3 +8,16 @@
 2026-12-31T12:43:29.0104743Z pg-tests: TOOLAAH_TEST_PG_URL (and TOOLAAH_TEST_DB_URL) is unset or empty
 2026-12-31T12:43:29.0359369Z ##[error]Process completed with exit code 1.
 
+
+### PR-run-53028303205-job-164198192750-(9a260e69,-postgres:16-service-and-PG-env,-ADR-052-AC-9)
+2026-12-31T19:50:34.6572942Z   Downloaded allocator-api2 v0.2.22
+2026-12-31T19:50:51.7081920Z     Checking allocator-api2 v0.2.22
+2026-12-31T19:52:19.9241822Z    Compiling allocator-api2 v0.2.22
+2026-12-31T19:59:07.8641438Z test outbox_enqueues_a_row_in_a_pg_tx ... FAILED
+2026-12-31T19:59:08.1317330Z test settings_load_latest_and_set_adds_a_version_row ... FAILED
+2026-12-31T19:59:08.1319965Z thread 'outbox_enqueues_a_row_in_a_pg_tx' (21828) panicked at crates/toolaah-core-bin/tests/app_deps.rs:164:32:
+2026-12-31T19:59:08.1321734Z called `Result::unwrap()` on an `Err` value: Error { code: QuorumLost, detail: "standby vps not streaming in sync with flush lag <= 50 ms", fields: [], ask_id: None }
+2026-12-31T19:59:08.1325693Z thread 'settings_load_latest_and_set_adds_a_version_row' (21829) panicked at crates/toolaah-core-bin/tests/app_deps.rs:113:10:
+2026-12-31T19:59:08.1327278Z called `Result::unwrap()` on an `Err` value: Error { code: QuorumLost, detail: "standby vps not streaming in sync with flush lag <= 50 ms", fields: [], ask_id: None }
+2026-12-31T19:59:08.1333848Z test result: FAILED. 1 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.56s
+2026-12-31T19:59:08.2662216Z ##[error]Process completed with exit code 101.

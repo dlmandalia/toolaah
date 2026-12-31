@@ -11,3 +11,15 @@
 2026-12-31T12:35:27.3291652Z   name: 'TimeoutError'
 2026-12-31T12:35:27.3474818Z ##[error]Process completed with exit code 1.
 
+
+### PR-run-53028303202-job-164198193269-(9a260e69)
+2026-12-31T19:50:09.9336334Z ##[command]/usr/bin/docker pull mcr.microsoft.com/playwright:v1.65.1-noble
+2026-12-31T19:50:28.7880619Z Status: Downloaded newer image for mcr.microsoft.com/playwright:v1.65.1-noble
+2026-12-31T19:50:28.7886347Z mcr.microsoft.com/playwright:v1.65.1-noble
+2026-12-31T19:50:28.8026653Z ##[command]/usr/bin/docker create --name 200e3ed286c64ec2a30cd70cf316d6b1_mcrmicrosoftcomplaywrightv1651noble_dfcdeb --label e2a571 --workdir /__w/toolaah/toolaah --network github_network_84a9aba0cbfe4606b549725ee5b8a775 --user 1001 --ipc=host -e "HOME=/github/home" -e GITHUB_ACTIONS=true -e CI=true -v "/var/run/docker.sock":"/var/run/docker.sock" -v "/home/runner/work":"/__w" -v "/home/runner/actions-runner/extracted/externals":"/__e":ro -v "/home/runner/work/_temp":"/__w/_temp" -v "/home/runner/work/_actions":"/__w/_actions" -v "/opt/hostedtoolcache":"/__t" -v "/home/runner/work/_temp/_github_home":"/github/home" -v "/home/runner/work/_temp/_github_workflow":"/github/workflow" --entrypoint "tail" mcr.microsoft.com/playwright:v1.65.1-noble "-f" "/dev/null"
+2026-12-31T19:50:41.1270007Z app up after 2s
+2026-12-31T19:51:15.1423928Z locator.hover: Timeout 30000ms exceeded.
+2026-12-31T19:51:15.1424505Z   - waiting for locator('#loginForm button.primary').first()
+2026-12-31T19:51:15.1426022Z   log: [ "  - waiting for locator('#loginForm button.primary').first()" ],
+2026-12-31T19:51:15.1426379Z   name: 'TimeoutError'
+2026-12-31T19:51:15.1544069Z ##[error]Process completed with exit code 1.
