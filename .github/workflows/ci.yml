@@ -18,10 +18,6 @@ jobs:
       matrix:
         os: [ubuntu-latest, windows-latest]
     steps:
-      # CR-217: the Windows runner checks out with CRLF, which breaks the toolaah-alloc
-      # commit_lock_lint fixture anchors before cargo test reaches toolaah-e2e (s06).
-      - name: Check out with LF line endings
-        run: git config --global core.autocrlf false
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
