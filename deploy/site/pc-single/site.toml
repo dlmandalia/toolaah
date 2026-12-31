@@ -5,9 +5,13 @@
 # and full_page_writes stay at the PG16 defaults, on), and no db.sync_standbys (the loader defaults
 # it and single_node does not use it). A "vps" site never falls back to this mode.
 #
+# CR-214: plus the [wa] table that ops/pc-deploy/init-site.sh used to append, with WhatsApp sends
+# off (outbound_enabled = false, shadow mode), so this kept file also starts toolaah-wa-bridge.
+#
 # Mounted read-only at /etc/toolaah/site.toml in every service and passed with --config. No env
-# vars are read. Secrets are never written here: each *_file key names a file Compose mounts at
-# /run/secrets/<name> from the host secrets/ dir (git-ignored; deploy/site/common/README.md).
+# vars are read. Secrets are never written here: each *_file key names a file at
+# /run/secrets/<name>, copied from the host secrets/ dir (git-ignored; deploy/site/common/README.md)
+# by the one-shot toolaah-secrets-init of deploy/compose.pc-only.yaml.
 # Check with: python3 -I -B deploy/site/common/check_site.py deploy/site/pc-single/site.toml
 
 role = "primary"
@@ -39,3 +43,10 @@ concurrency = 64
 body_bytes = 524288
 file_bytes = 10485760
 chunk_bytes = 65536
+
+[wa]
+core_url = "http://toolaah-core:8080"
+token_file = "/run/secrets/core_bridge_token"
+gowa_url = "http://toolaah-gowa:3000"
+queue_dir = "/var/lib/toolaah/waqueue"
+outbound_enabled = false
