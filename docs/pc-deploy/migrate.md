@@ -44,7 +44,8 @@ A file that is already recorded must never change; ship a new `NNNN_*.sql` file 
 
 On the PC-only stack, with the default secrets folder `deploy/site/pc-single/secrets`:
 
-Fresh install (the stack started, `toolaah-postgres` initialised):
+Fresh install (`toolaah-postgres` up and initialised, core not started yet; see the first install
+in [RUNBOOK.md](RUNBOOK.md#start)):
 
 ```bash
 sudo bash ops/pc-deploy/db-run.sh pc-deploy/migrate.sh

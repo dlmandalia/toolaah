@@ -96,6 +96,17 @@ sudo bash ops/pc-deploy/start.sh --pin ops/pc-deploy/pin/images.lock   # first s
 sudo bash ops/pc-deploy/start.sh                                       # every later start
 ```
 
+First install on an empty `pgdata` volume: production core exits 4 (ADR-051) while the database
+has no schema or settings, so bring up `toolaah-postgres` alone, migrate and seed, then do the
+first start:
+
+```bash
+sudo docker compose -p toolaah -f deploy/compose.pc-only.yaml up -d toolaah-postgres
+sudo bash ops/pc-deploy/db-run.sh pc-deploy/migrate.sh
+sudo bash ops/pc-deploy/db-run.sh pc-deploy/seed-settings.sh --seed-file deploy/site/pc-single/secrets/seed.json
+sudo bash ops/pc-deploy/start.sh --pin ops/pc-deploy/pin/images.lock
+```
+
 The first start records the pin as `current.pin` and prints `start: recorded pin ...`. Later
 starts use `current.pin`; a `--pin` with different content exits 4 with `use upgrade.sh to change
 the pin`. The script runs `docker compose up -d`, then asks `GET /readyz` of `toolaah-core:8080`
