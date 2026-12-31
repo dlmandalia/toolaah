@@ -23,6 +23,7 @@ echo "os: $(uname -srm) / $(. /etc/os-release && echo "$PRETTY_NAME")"
 echo "rust: $(rustc --version)"
 echo "commit: $(git rev-parse --short HEAD) ($(git branch --show-current))"
 
+echo "\$ docker run -d --name $NAME -e POSTGRES_USER=postgres -e POSTGRES_HOST_AUTH_METHOD=trust -p 127.0.0.1:$PORT:5432 postgres:16 -c track_commit_timestamp=on"
 docker run -d --name "$NAME" -e POSTGRES_USER=postgres -e POSTGRES_HOST_AUTH_METHOD=trust \
   -p "127.0.0.1:$PORT:5432" postgres:16 -c track_commit_timestamp=on >/dev/null \
   || { echo "docker run failed"; exit 1; }

@@ -1,31 +1,17 @@
-date: 2026-12-31T12:32:53Z
+date: 2026-12-31T14:01:48Z
 os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
 rust: rustc 1.100.0 (0ef1bc386 2026-11-09)
-commit: cef97c00 (factory/467-cr-217-ci-environment)
+commit: 363104cb (factory/467-cr-217-ci-environment)
+$ docker run -d --name cr217-pg16-3412016 -e POSTGRES_USER=postgres -e POSTGRES_HOST_AUTH_METHOD=trust -p 127.0.0.1:51615:5432 postgres:16 -c track_commit_timestamp=on
 postgres: postgres (PostgreSQL) 16.16 (Debian 16.16-1.pgdg13+1)
-container: cr217-pg16-3138481 on 127.0.0.1:41487 (trust, no password)
+container: cr217-pg16-3412016 on 127.0.0.1:51615 (trust, no password)
 SHOW track_commit_timestamp -> on
-TOOLAAH_TEST_PG_URL=postgres://postgres@127.0.0.1:41487/postgres
+TOOLAAH_TEST_PG_URL=postgres://postgres@127.0.0.1:51615/postgres
 $ cargo test -p toolaah-outbox --locked --features pg-tests --test m21_handoff_bench -- --include-ignored
-   Compiling syn v2.0.119
-   Compiling serde_core v1.0.229
-   Compiling serde v1.0.229
-   Compiling toolaah-outbox v0.1.0 (/home/dipen/toolaah-wt/467-cr-217-ci-environment/crates/toolaah-outbox)
-   Compiling serde_spanned v1.1.3
-   Compiling serde_json v1.0.154
-   Compiling toml_datetime v1.1.3+spec-1.1.0
-   Compiling toml v1.2.3+spec-1.1.0
-   Compiling trybuild v1.0.125
-   Compiling tracing-attributes v0.1.31
-   Compiling mockall_derive v0.15.0
-   Compiling tracing v0.1.44
-   Compiling sqlx-core v0.9.1
-   Compiling mockall v0.15.0
    Compiling toolaah-ports v0.1.0 (/home/dipen/toolaah-wt/467-cr-217-ci-environment/contracts/ports)
-   Compiling sqlx-postgres v0.9.1
-   Compiling sqlx v0.9.1
    Compiling toolaah-metrics v0.1.0 (/home/dipen/toolaah-wt/467-cr-217-ci-environment/crates/toolaah-metrics)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 21.10s
+   Compiling toolaah-outbox v0.1.0 (/home/dipen/toolaah-wt/467-cr-217-ci-environment/crates/toolaah-outbox)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 6.47s
      Running tests/m21_handoff_bench/main.rs (/home/dipen/.cargo-target/1013/debug/build/toolaah-outbox/4153ef5b2fd7ccc5/out/m21_handoff_bench-4153ef5b2fd7ccc5)
 
 running 6 tests
@@ -36,6 +22,6 @@ test bench::t5_t6 ... ok
 test bench::gate_close_20 ... ok
 test lock_order::lock_order_inverted ... ok
 
-test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 24.44s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 24.95s
 
 exit: 0
