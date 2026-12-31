@@ -4,14 +4,15 @@
 # The same runner as upgrade.sh and rollback.sh (ops/pc-deploy/lib/db-run.sh): a throwaway
 # container from the image of the running toolaah-postgres container, on its network, as the
 # calling user, with the repo and --secrets-dir mounted read-only, and --secrets-dir DIR --host
-# toolaah-postgres --port 5432 added to ARGS. The folder or file of --out-dir (read-write),
+# toolaah-postgres --port 5432 passed to the script. The folder or file of --out-dir (read-write),
 # --backup, --sql-dir and --seed-file (read-only) in ARGS is mounted at its own absolute path.
 # No Postgres port is published; the login is postgres with scram-sha-256 from the project
 # subnet (the PC-only pg_hba rule). Secrets pass only as the folder path; no value is printed.
 # See docs/pc-deploy/RUNBOOK.md.
 # Usage: bash ops/pc-deploy/db-run.sh [--project NAME] [--secrets-dir DIR] SCRIPT [ARGS...]
 # --secrets-dir defaults to <repo>/deploy/site/pc-single/secrets, the folder
-# deploy/compose.pc-only.yaml reads. ARGS must not set --secrets-dir, --host or --port.
+# deploy/compose.pc-only.yaml reads; it may also be given in ARGS (the last one wins). ARGS must
+# not set --host or --port.
 # Exit: the script's own exit code; 1 Docker error or no running toolaah-postgres; 2 usage or
 # input error (unknown SCRIPT, missing folder or file).
 set -euo pipefail
@@ -58,10 +59,6 @@ esac
 for f in "ops/$script" ops/pc-deploy/lib/db-run.sh; do
   [[ -f $REPO/$f ]] || die 2 "$REPO/$f not found"
 done
-[[ -d $secrets_dir ]] || die 2 "secrets dir $secrets_dir not found"
-command -v docker > /dev/null || die 1 "docker not found on PATH"
-secrets_dir=$(cd "$secrets_dir" && pwd -P)
-
 # shellcheck source=lib/db-run.sh
 source "$REPO/ops/pc-deploy/lib/db-run.sh"
 
@@ -69,7 +66,12 @@ source "$REPO/ops/pc-deploy/lib/db-run.sh"
 args=()
 while (($#)); do
   case $1 in
-    --secrets-dir | --host | --port) die 2 "$1 is set by db-run.sh; pass --secrets-dir before SCRIPT" ;;
+    --host | --port) die 2 "$1 is set by db-run.sh" ;;
+    --secrets-dir)
+      (($# >= 2)) && [[ -n $2 ]] || usage
+      secrets_dir=$2
+      shift 2
+      ;;
     --out-dir | --backup | --sql-dir)
       (($# >= 2)) || usage
       [[ -d $2 ]] || die 2 "$1 folder $2 not found"
@@ -92,5 +94,8 @@ while (($#)); do
       ;;
   esac
 done
+[[ -d $secrets_dir ]] || die 2 "secrets dir $secrets_dir not found"
+command -v docker > /dev/null || die 1 "docker not found on PATH"
+secrets_dir=$(cd "$secrets_dir" && pwd -P)
 
 db_run "$script" --secrets-dir "$secrets_dir" "${args[@]}"

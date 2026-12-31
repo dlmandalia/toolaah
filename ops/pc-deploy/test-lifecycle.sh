@@ -115,8 +115,9 @@ dbs() { q postgres "SELECT string_agg(datname, ',' ORDER BY datname) FROM pg_dat
 
 # migrate.sh through the operator's DB runner ops/pc-deploy/db-run.sh (CR-214): a throwaway
 # container of the running toolaah-postgres image on the project network, as the calling user.
+# --secrets-dir goes in ARGS here; t_db_run_refusals covers it before SCRIPT too.
 migrate() {
-  bash "$REPO/ops/pc-deploy/db-run.sh" --project "$PROJECT" --secrets-dir "$W/secrets" pc-deploy/migrate.sh \
+  bash "$REPO/ops/pc-deploy/db-run.sh" --project "$PROJECT" pc-deploy/migrate.sh --secrets-dir "$W/secrets" \
     > "$W/out/migrate-direct.out" 2> "$W/out/migrate-direct.err"
 }
 
@@ -221,7 +222,8 @@ t_not_ready_times_out() {
   [[ $(core_image) == "$CORE_A" ]] || fail "core runs $(core_image)"
 }
 
-# CR-214: db-run.sh refuses a script it does not run, and ARGS that set its own flags.
+# CR-214: db-run.sh refuses a script it does not run, ARGS that set --host or --port, and a
+# missing --secrets-dir given before SCRIPT or in ARGS.
 t_db_run_refusals() {
   run db-run-script db-run.sh --project "$PROJECT" --secrets-dir "$W/secrets" pc-deploy/start.sh
   want_rc 2
@@ -229,6 +231,12 @@ t_db_run_refusals() {
   run db-run-host db-run.sh --project "$PROJECT" --secrets-dir "$W/secrets" pc-deploy/migrate.sh --host x
   want_rc 2
   grep -q -- '--host is set by db-run.sh' "$ERR" || fail "message: $(cat "$ERR")"
+  run db-run-secrets-before db-run.sh --project "$PROJECT" --secrets-dir "$W/nope" pc-deploy/migrate.sh
+  want_rc 2
+  grep -qF "secrets dir $W/nope not found" "$ERR" || fail "message: $(cat "$ERR")"
+  run db-run-secrets-args db-run.sh --project "$PROJECT" pc-deploy/migrate.sh --secrets-dir "$W/nope"
+  want_rc 2
+  grep -qF "secrets dir $W/nope not found" "$ERR" || fail "message: $(cat "$ERR")"
 }
 
 t_stop_keeps_data() {

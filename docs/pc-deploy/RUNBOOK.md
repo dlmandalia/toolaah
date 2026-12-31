@@ -216,8 +216,9 @@ sudo bash ops/pc-deploy/db-run.sh pc-backup/backup.sh --out-dir /var/lib/toolaah
 sudo bash ops/pc-deploy/db-run.sh pc-backup/restore.sh --backup /var/lib/toolaah/backups/toolaah-<stamp> --target-db toolaah_restore
 ```
 
-`db-run.sh [--project NAME] [--secrets-dir DIR] SCRIPT [ARGS...]` adds `--secrets-dir DIR --host
-toolaah-postgres --port 5432` to ARGS (ARGS may not set them) and mounts the `--out-dir`
+`db-run.sh [--project NAME] [--secrets-dir DIR] SCRIPT [ARGS...]` passes `--secrets-dir DIR --host
+toolaah-postgres --port 5432` to the script. `--secrets-dir` may also be given in ARGS (the last
+one wins); ARGS may not set `--host` or `--port`. It mounts the `--out-dir`
 (read-write), `--backup`, `--sql-dir` and `--seed-file` paths at their absolute paths. It exits
 with the script's own code; 2 for an unknown SCRIPT or a missing folder, 1 when no
 `toolaah-postgres` of the project is running.
