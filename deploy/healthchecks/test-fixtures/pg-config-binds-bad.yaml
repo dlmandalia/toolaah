@@ -1,0 +1,23 @@
+# CR-214: near misses of the two Postgres config binds: writable, on another service, another
+# host file, another target, and a long-syntax bind (NFR-15).
+services:
+  toolaah-postgres:
+    volumes:
+      - ./pg/postgresql.conf:/etc/toolaah/pg/postgresql.conf
+      - ./pg/pg_hba.conf:/etc/toolaah/pg/pg_hba.conf:rw
+      - ./pg/extra.conf:/etc/toolaah/pg/extra.conf:ro
+      - ./pg/pg_ident.conf:/etc/toolaah/pg/pg_hba.conf:ro
+      - ./pg/postgresql.conf:/etc/postgresql/postgresql.conf:ro
+      - ./pg/pg_hba.conf:/etc/toolaah/pg/pg_hba.conf:ro,z
+      - type: bind
+        source: ./pg/postgresql.conf
+        target: /etc/toolaah/pg/postgresql.conf
+        read_only: true
+    healthcheck:
+      test: ["CMD", "true"]
+  toolaah-core:
+    volumes:
+      - ./pg/postgresql.conf:/etc/toolaah/pg/postgresql.conf:ro
+      - ./pg/pg_hba.conf:/etc/toolaah/pg/pg_hba.conf:ro
+    healthcheck:
+      test: ["CMD", "true"]

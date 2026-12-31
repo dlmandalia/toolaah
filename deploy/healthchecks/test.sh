@@ -224,6 +224,22 @@ done
 compose 'pc-only compose file' 0 '' "$repo/deploy/compose.pc-only.yaml"
 report CR-214-secret_volumes
 
+# --------------------------------------------- CR-214 Postgres config binds (NFR-15)
+compose 'pg config binds ok' 0 '' "$fx/pg-config-binds-good.yaml"
+compose 'pg config binds near misses' 1 ': bind mount ./pg/' "$fx/pg-config-binds-bad.yaml"
+for want in 'toolaah-postgres: bind mount ./pg/postgresql.conf (NFR-15)' \
+  'toolaah-postgres: bind mount ./pg/pg_hba.conf (NFR-15)' \
+  'toolaah-postgres: bind mount ./pg/extra.conf (NFR-15)' \
+  'toolaah-postgres: bind mount ./pg/pg_ident.conf (NFR-15)' \
+  'toolaah-core: bind mount ./pg/postgresql.conf (NFR-15)' \
+  'toolaah-core: bind mount ./pg/pg_hba.conf (NFR-15)'; do
+  grep -qxF "$fx/pg-config-binds-bad.yaml:$want" "$tmp/err" || note_fail "pg config binds near misses: no [$want] line"
+done
+# Writable, :rw, extra file, other source, other target, ro,z and long syntax on postgres; both on core.
+[ "$(wc -l <"$tmp/err")" = 9 ] || note_fail 'pg config binds near misses: want 9 lines'
+compose 'production compose file' 0 '' "$repo/deploy/compose.yaml"
+report CR-214-pg_config_binds
+
 # ---------------------------------------------------------------- AT-NFR-11-a
 compose 'six services in one file' 0 '' "$fx/good.yaml"
 n=$(grep -cE '^  toolaah-[a-z-]+:' "$fx/good.yaml" || true)
