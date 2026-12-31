@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Tests for deploy/pg-init/toolaah-pg-init (U1.101). Run from the repo root:
 #   bash deploy/pg-init/test.sh
-# Uses temp dirs and stub initdb / pg_basebackup / postgres. No Docker, no real Postgres.
+# Uses temp dirs and stub initdb / pg_basebackup / postgres, plus stub id / chown / gosu for the
+# root path (CR-214). No Docker, no real Postgres.
 # Prints PASS <name> or FAIL <name> per named test; exits 0 only if all pass.
 set -uo pipefail
 
@@ -34,6 +35,9 @@ failed() { printf '  %s\n' "$*"; fails=$((fails + 1)); }
 
 # make_stubs <bin> <rec>: stub initdb, pg_basebackup, postgres that record argv
 # and env into <rec>. A marker file <bin>/<name>.fail makes a stub exit 1.
+# Root path (CR-214): stub id reports uid <bin>/uid (default 1000) and postgres as 999:999,
+# stub chown appends its argv to <rec>/chown.log, and stub gosu appends its argv to
+# <rec>/drop.log and its env to <rec>/drop.env, then runs the command.
 make_stubs() {
   local bin=$1 rec=$2 name
   mkdir -p "$bin" "$rec"
@@ -49,6 +53,17 @@ for a in "$@"; do
   [[ $prev == -d ]] && conn=$a
   prev=$a
 done
+if [[ $NAME == initdb ]]; then
+  for a in "$@"; do
+    [[ $a == --pwfile=* ]] || continue
+    pf=${a#--pwfile=}
+    printf '%s\n' "$pf" > "$REC/pwfile.path"
+    if [[ -f $pf ]]; then
+      stat -c %a "$pf" > "$REC/pwfile.mode"
+      cat "$pf" > "$REC/pwfile.content"
+    fi
+  done
+fi
 if [[ $NAME == pg_basebackup ]]; then
   pf=$(printf '%s\n' "$conn" | sed -n 's/.*passfile=\([^ ]*\).*/\1/p')
   printf '%s\n' "$pf" > "$REC/passfile.path"
@@ -67,6 +82,37 @@ EOF
     } > "$bin/$name"
     chmod 755 "$bin/$name"
   done
+  {
+    printf '#!/bin/bash\nBIN=%q\n' "$bin"
+    cat <<'EOF'
+uid=$(cat "$BIN/uid" 2>/dev/null || echo 1000)
+case "$*" in
+  -u) echo "$uid" ;;
+  '-u postgres' | '-g postgres') [[ -e $BIN/id.fail ]] && exit 1; echo 999 ;;
+  *) exit 1 ;;
+esac
+EOF
+  } > "$bin/id"
+  {
+    printf '#!/bin/bash\nREC=%q\nBIN=%q\n' "$rec" "$bin"
+    cat <<'EOF'
+printf '%s\n' "$*" >> "$REC/chown.log"
+[[ -e $BIN/chown.fail ]] && exit 1
+exit 0
+EOF
+  } > "$bin/chown"
+  {
+    printf '#!/bin/bash\nREC=%q\nBIN=%q\n' "$rec" "$bin"
+    cat <<'EOF'
+printf '%s\n' "$*" >> "$REC/drop.log"
+env >> "$REC/drop.env"
+[[ -e $BIN/gosu.fail ]] && exit 1
+[[ $1 == postgres ]] || exit 1
+shift
+exec "$@"
+EOF
+  } > "$bin/gosu"
+  chmod 755 "$bin/id" "$bin/chown" "$bin/gosu"
 }
 
 # write_site <file> <role> <sync_mode|-> [site|-] [url|-]; "-" leaves the key out.
@@ -117,7 +163,8 @@ run_raw() {
 # run_pg <case dir> [extra args...]: run with the case's standard flags.
 run_pg() {
   local c=$1; shift
-  run_raw "$c" --config "$c/site.toml" --data-dir "$c/data" --secrets-dir "$c/secrets" --pg-bin-dir "$c/bin" "$@"
+  run_raw "$c" --config "$c/site.toml" --data-dir "$c/data" --secrets-dir "$c/secrets" --pg-bin-dir "$c/bin" \
+    --id-tool "$c/bin/id" --chown-tool "$c/bin/chown" --drop-tool "$c/bin/gosu" "$@"
 }
 
 snapshot() {
@@ -381,10 +428,149 @@ t_cr_205_single_node() {
   result CR-205-single_node
 }
 
+# ---------------------------------------------------------------------------
+# CR-214: started as root, pg-init gives the data dir to postgres, copies the secret to a
+# postgres-owned temp file and runs every child through the drop tool as postgres.
+
+# expect_dropped <label> <tool>: the drop log has a "postgres /usr/bin/env -i ... <tool>" call.
+expect_dropped() {
+  grep -qxE "postgres /usr/bin/env -i PATH=/usr/bin:/bin LC_ALL=C.UTF-8 $C/bin/$2( .*)?" "$C/rec/drop.log" 2>/dev/null ||
+    failed "$1: $2 not run through the drop tool as postgres"
+}
+
+# root_env_clean <label>: no canary reaches the drop tool or a child (env, argv, output).
+root_env_clean() {
+  local n m
+  for n in "$C"/rec/*.env; do
+    grep -qF -- "$ENV_MARK" "$n" && failed "$1: canary env reached ${n##*/}"
+    grep -qF -- "$PGDATA_CANARY" "$n" && failed "$1: PGDATA reached ${n##*/}"
+    cut -d= -f1 "$n" | grep -vqE "$ALLOWED_CHILD_ENV" && failed "$1: ${n##*/} has vars beyond allow-list"
+  done
+  grep -qF -- "$ENV_MARK" "$C/rec/drop.log" "$C/rec/chown.log" "$C/stdout" "$C/stderr" 2>/dev/null &&
+    failed "$1: canary in drop/chown argv or output"
+  for m in "${PW_MARKS[@]}"; do
+    grep -qF -- "$m" "$C/rec/drop.log" "$C/rec/chown.log" "$C"/rec/*.env 2>/dev/null &&
+      failed "$1: password canary in drop/chown argv or env"
+  done
+  no_password_leak "$1" "$C"
+}
+
+t_cr_214_root_primary_drop() {
+  local pf
+  new_case 214-root-primary primary single_node
+  echo 0 > "$C/bin/uid"
+  run_pg "$C" -- -c config_file=/etc/toolaah/pg/postgresql.conf
+  expect_rc "root primary" 0
+  [[ $(head -n 1 "$C/rec/drop.log" 2>/dev/null) == "postgres /usr/bin/true" ]] || failed "root primary: drop not proven first"
+  expect_dropped "root primary" initdb
+  expect_dropped "root primary" postgres
+  grep -qE -- "^-h 999:999 -- .*$C/data( |$)" "$C/rec/chown.log" 2>/dev/null || failed "root primary: data dir chown not attempted"
+  pf=$(cat "$C/rec/pwfile.path" 2>/dev/null)
+  [[ -n $pf && $pf != "$C/secrets/"* && $pf != "$C/data"* ]] || failed "root primary: --pwfile [$pf] is not a private copy"
+  [[ $(cat "$C/rec/pwfile.mode" 2>/dev/null) =~ ^(400|600)$ ]] ||
+    failed "root primary: pwfile mode $(cat "$C/rec/pwfile.mode" 2>/dev/null), want 400 or 600"
+  [[ $(cat "$C/rec/pwfile.content" 2>/dev/null) == "$SU_PW" ]] || failed "root primary: pwfile content wrong"
+  grep -qxF -- "-R 999:999 -- $(dirname "$pf")" "$C/rec/chown.log" || failed "root primary: pwfile dir not given to postgres"
+  [[ ! -e $pf && ! -e $(dirname "$pf") ]] || failed "root primary: pwfile or its dir still exists"
+  [[ $TMP_LEAK == 0 ]] || failed "root primary: temp files left in /tmp"
+  expect_argv "$C/rec/postgres.argv" "root primary postgres" -D "$C/data" -c 'synchronous_standby_names=' \
+    -c config_file=/etc/toolaah/pg/postgresql.conf
+  root_env_clean "root primary"
+  result CR-214-root_primary_drop
+}
+
+t_cr_214_root_standby_drop() {
+  local pf
+  new_case 214-root-standby standby vps
+  echo 0 > "$C/bin/uid"
+  run_pg "$C"
+  expect_rc "root standby" 0
+  expect_dropped "root standby" pg_basebackup
+  expect_dropped "root standby" postgres
+  expect_not_called "root standby" initdb
+  check_basebackup "root standby" "$C"
+  pf=$(cat "$C/rec/passfile.path" 2>/dev/null)
+  grep -qxF -- "-R 999:999 -- $(dirname "$pf")" "$C/rec/chown.log" || failed "root standby: passfile dir not given to postgres"
+  root_env_clean "root standby"
+  result CR-214-root_standby_drop
+}
+
+t_cr_214_root_initialised_drop() {
+  local before
+  new_case 214-root-init primary single_node
+  echo 0 > "$C/bin/uid"
+  echo 16 > "$C/data/PG_VERSION"
+  before=$(snapshot "$C/data")
+  run_pg "$C"
+  expect_rc "root initialised" 0
+  expect_not_called "root initialised" initdb
+  expect_not_called "root initialised" pg_basebackup
+  grep -qE -- "^-h 999:999 -- .*$C/data/PG_VERSION( |$)" "$C/rec/chown.log" 2>/dev/null ||
+    failed "root initialised: chown of existing entries not attempted"
+  [[ $(snapshot "$C/data") == "$before" ]] || failed "root initialised: data dir content changed"
+  expect_dropped "root initialised" postgres
+  [[ $TMP_LEAK == 0 ]] || failed "root initialised: temp files left"
+  root_env_clean "root initialised"
+  result CR-214-root_initialised_drop
+}
+
+t_cr_214_root_failures() {
+  local pf
+  new_case 214-root-initdb-fail primary single_node
+  echo 0 > "$C/bin/uid"
+  touch "$C/bin/initdb.fail"
+  run_pg "$C"
+  expect_rc "root initdb fails" 19
+  expect_one_err_line "root initdb fails" initdb
+  expect_not_called "root initdb fails" postgres
+  pf=$(cat "$C/rec/pwfile.path" 2>/dev/null)
+  [[ -n $pf && ! -e $pf && ! -e $(dirname "$pf") ]] || failed "root initdb fails: secret copy left behind"
+  [[ $TMP_LEAK == 0 ]] || failed "root initdb fails: temp files left"
+  root_env_clean "root initdb fails"
+
+  new_case 214-root-drop-fail primary single_node
+  echo 0 > "$C/bin/uid"
+  touch "$C/bin/gosu.fail"
+  refusal "20 root drop fails" 20 postgres
+  [[ ! -e $C/rec/chown.log ]] || failed "20 root drop fails: chown ran before the drop was proven"
+
+  new_case 214-root-no-user primary single_node
+  echo 0 > "$C/bin/uid"
+  touch "$C/bin/id.fail"
+  refusal "20 root no postgres user" 20 postgres
+
+  new_case 214-root-chown-fail primary single_node
+  echo 0 > "$C/bin/uid"
+  touch "$C/bin/chown.fail"
+  run_pg "$C"
+  expect_rc "root chown fails" 20
+  expect_one_err_line "root chown fails" postgres
+  expect_not_called "root chown fails" initdb
+  expect_not_called "root chown fails" postgres
+  [[ $TMP_LEAK == 0 ]] || failed "root chown fails: temp files left"
+  no_password_leak "root chown fails" "$C"
+  result CR-214-root_drop_failures
+}
+
+# Non-root (today's path): no drop tool and no chown; initdb reads the mounted secret directly.
+t_cr_214_nonroot_no_drop() {
+  local c
+  for c in "$T"/22-* "$T"/mock-* "$T"/205-*; do
+    [[ ! -e $c/rec/drop.log ]] || failed "${c##*/}: drop tool used without root"
+    [[ ! -e $c/rec/chown.log ]] || failed "${c##*/}: chown ran without root"
+  done
+  result CR-214-nonroot_no_drop
+}
+
 t_at_nfr_22_a
 t_at_nfr_8_a
 t_cr_205_single_node
 t_at_nfr_23_a
 t_port_against_mock
 t_errors_typed_zero_writes
+t_cr_214_nonroot_no_drop
+t_cr_214_root_primary_drop
+t_cr_214_root_standby_drop
+t_cr_214_root_initialised_drop
+t_cr_214_root_failures
 exit "$FAILED_ANY"

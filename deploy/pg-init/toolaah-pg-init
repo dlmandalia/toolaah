@@ -4,6 +4,8 @@ set -euo pipefail
 # Reads only flags, site.toml and secret files; no env (ADR-014, NFR-23).
 # Primary + empty data dir: initdb. Standby + empty data dir: pg_basebackup -R.
 # Initialised data dir: untouched. Then exec postgres. Exit codes: README.md.
+# Started as root (CR-214): chown the data dir to postgres, copy the secret to a
+# postgres-owned temp dir, and run initdb, pg_basebackup and postgres through gosu.
 
 PATH=/usr/bin:/bin
 readonly CHILD_ENV=(PATH=/usr/bin:/bin LC_ALL=C.UTF-8)
@@ -17,17 +19,23 @@ config=/etc/toolaah/site.toml
 data_dir=/var/lib/postgresql/data
 secrets_dir=/run/secrets
 pg_bin_dir=/usr/lib/postgresql/16/bin
+id_tool=/usr/bin/id
+chown_tool=/usr/bin/chown
+drop_tool=/usr/local/bin/gosu
 extra=()
 
 while (($# > 0)); do
   case $1 in
-    --config | --data-dir | --secrets-dir | --pg-bin-dir)
+    --config | --data-dir | --secrets-dir | --pg-bin-dir | --id-tool | --chown-tool | --drop-tool)
       (($# >= 2)) || refuse 10 "flag $1 needs a value"
       case $1 in
         --config) config=$2 ;;
         --data-dir) data_dir=$2 ;;
         --secrets-dir) secrets_dir=$2 ;;
         --pg-bin-dir) pg_bin_dir=$2 ;;
+        --id-tool) id_tool=$2 ;;
+        --chown-tool) chown_tool=$2 ;;
+        --drop-tool) drop_tool=$2 ;;
       esac
       shift 2
       ;;
@@ -124,19 +132,57 @@ else
   refuse 18 "data dir $data_dir is not a directory"
 fi
 
-if [[ $state == empty && $role == primary ]]; then
-  /usr/bin/env -i "${CHILD_ENV[@]}" "$pg_bin_dir/initdb" -D "$data_dir" -U postgres \
-    "--pwfile=$secret" --auth-local=scram-sha-256 --auth-host=scram-sha-256 ||
-    refuse 19 "initdb failed for data dir $data_dir"
-elif [[ $state == empty ]]; then
-  tmp=$(mktemp -d /tmp/toolaah-pg-init.XXXXXX) || refuse 19 "cannot create temp dir for the pg_basebackup passfile"
+# As root, every child runs as postgres through the drop tool (itself under env -i); otherwise as
+# the current user. Refusals above write nothing, so the chown comes only after them (exit 20).
+as_pg=()
+pg_owner=''
+if [[ $("$id_tool" -u 2>/dev/null) == 0 ]]; then
+  pg_uid=$("$id_tool" -u postgres 2>/dev/null) && pg_gid=$("$id_tool" -g postgres 2>/dev/null) &&
+    [[ $pg_uid =~ ^[0-9]+$ && $pg_gid =~ ^[0-9]+$ ]] || refuse 20 "started as root but user postgres not found"
+  pg_owner=$pg_uid:$pg_gid
+  as_pg=(/usr/bin/env -i "${CHILD_ENV[@]}" "$drop_tool" postgres)
+  "${as_pg[@]}" /usr/bin/true || refuse 20 "started as root but cannot drop to user postgres with $drop_tool"
+  if [[ ! -e $data_dir ]]; then
+    (umask 077 && mkdir -p -- "$data_dir") || refuse 20 "cannot create data dir $data_dir for user postgres"
+  fi
+  find "$data_dir" ! \( -uid "$pg_uid" -gid "$pg_gid" \) -exec "$chown_tool" -h "$pg_owner" -- {} + ||
+    refuse 20 "cannot give data dir $data_dir to user postgres"
+fi
+
+# new_tmp <what>: a fresh 700 temp dir in $tmp, removed on exit; owned by postgres when root.
+new_tmp() {
+  tmp=$(mktemp -d /tmp/toolaah-pg-init.XXXXXX) || refuse 19 "cannot create temp dir for the $1"
   trap 'rm -rf -- "$tmp"' EXIT
   trap 'exit 19' HUP INT TERM
+}
+own_tmp() {
+  [[ -z $pg_owner ]] || "$chown_tool" -R "$pg_owner" -- "$tmp" || refuse 20 "cannot give the $1 to user postgres"
+}
+
+if [[ $state == empty && $role == primary ]]; then
+  pwfile=$secret
+  if [[ -n $pg_owner ]]; then
+    new_tmp "initdb password file"
+    (umask 077 && printf '%s\n' "$password" > "$tmp/pwfile") || refuse 20 "cannot copy secret $secret"
+    own_tmp "initdb password file"
+    pwfile=$tmp/pwfile
+  fi
+  rc=0
+  "${as_pg[@]}" /usr/bin/env -i "${CHILD_ENV[@]}" "$pg_bin_dir/initdb" -D "$data_dir" -U postgres \
+    "--pwfile=$pwfile" --auth-local=scram-sha-256 --auth-host=scram-sha-256 || rc=$?
+  if [[ -n $pg_owner ]]; then
+    rm -rf -- "$tmp"
+    trap - EXIT HUP INT TERM
+  fi
+  ((rc == 0)) || refuse 19 "initdb failed for data dir $data_dir"
+elif [[ $state == empty ]]; then
+  new_tmp "pg_basebackup passfile"
   esc=${password//\\/\\\\}
   esc=${esc//:/\\:}
   (umask 077 && printf '%s:%s:*:replicator:%s\n' "$up_host" "$up_port" "$esc" > "$tmp/pgpass")
+  own_tmp "pg_basebackup passfile"
   rc=0
-  /usr/bin/env -i "${CHILD_ENV[@]}" "$pg_bin_dir/pg_basebackup" -D "$data_dir" \
+  "${as_pg[@]}" /usr/bin/env -i "${CHILD_ENV[@]}" "$pg_bin_dir/pg_basebackup" -D "$data_dir" \
     -d "host=$up_host port=$up_port user=replicator application_name=$site passfile=$tmp/pgpass" \
     -X stream -R -C -S "slot_$site" || rc=$?
   rm -rf -- "$tmp"
@@ -150,4 +196,4 @@ sync_args=()
 if [[ $role == primary ]]; then
   sync_args=(-c "synchronous_standby_names=$sync_names")
 fi
-exec /usr/bin/env -i "${CHILD_ENV[@]}" "$pg_bin_dir/postgres" -D "$data_dir" "${sync_args[@]}" "${extra[@]}"
+exec "${as_pg[@]}" /usr/bin/env -i "${CHILD_ENV[@]}" "$pg_bin_dir/postgres" -D "$data_dir" "${sync_args[@]}" "${extra[@]}"
