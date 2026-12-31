@@ -1,20 +1,30 @@
-# toolaah PC-only Compose file (CR-206b; CR-205, ADR-008, ADR-014). PC-only mode runs the whole
-# site on the production PC as one node: toolaah-postgres (no standby, db.sync_mode =
-# "single_node" in deploy/site/pc-single/site.toml), toolaah-core and toolaah-wa-bridge. No AI
-# service, no backup service and no profiles; all three services always run.
+# toolaah PC-only Compose file (CR-206b; CR-205, CR-214, ADR-008, ADR-014). PC-only mode runs the
+# whole site on the production PC as one node: toolaah-postgres (no standby, db.sync_mode =
+# "single_node" in deploy/site/pc-single/site.toml), toolaah-core and toolaah-wa-bridge, plus the
+# one-shot toolaah-secrets-init. No AI service, no backup service and no profiles.
 #
 #   docker compose -f deploy/compose.pc-only.yaml up -d
 #
-# The three image: lines are written by ops/pc-deploy/build-images.sh, together with
-# ops/pc-deploy/pin/images.lock. Do not edit them by hand. The images are local-only (built on
-# this host, never pushed), and pull_policy: never makes up fail closed until build-images.sh has
-# run on this host.
+# The four image: lines are written by ops/pc-deploy/build-images.sh, together with
+# ops/pc-deploy/pin/images.lock (toolaah-secrets-init runs the toolaah-postgres image). Do not
+# edit them by hand. The images are local-only (built on this host, never pushed), and
+# pull_policy: never makes up fail closed until build-images.sh has run on this host.
 #
 # No environment, env_file or variable interpolation (ADR-014): every binary reads
-# /etc/toolaah/site.toml (deploy/site/pc-single/site.toml, read-only) given by command:, and
-# secrets come from Compose secrets: at /run/secrets/<name> (files in the git-ignored
-# deploy/site/pc-single/secrets/). Data lives on the named volumes pgdata and waqueue only
-# (NFR-15). The Postgres config files are Compose configs:, mounted read-only.
+# /etc/toolaah/site.toml (deploy/site/pc-single/site.toml, read-only) given by command:. The
+# secret files are in the git-ignored deploy/site/pc-single/secrets/ (mode 600, owned by the
+# operator; ops/pc-deploy/init-site.sh). Compose ignores uid/gid/mode on file secrets, so the
+# non-root core (65532) and bridge (node) cannot read them directly: toolaah-secrets-init (root,
+# runs to completion before both) copies core's five into the core-secrets volume and
+# core_bridge_token into bridge-secrets, owned by the consumer with mode 400, and each consumer
+# mounts only its own volume read-only at /run/secrets. toolaah-postgres keeps its Compose secret
+# pg_superuser_password; pg-init reads it as root and drops to postgres. Data lives on the named
+# volumes pgdata and waqueue only (NFR-15). The Postgres config files are Compose configs:,
+# mounted read-only, and used through -c config_file=.
+#
+# Healthchecks run inside their own images: check-toolaah-postgres.sh (as the OS user postgres,
+# for local peer auth), toolaah-core-bin --healthcheck (core is distroless), and
+# check-toolaah-wa-bridge.sh (the bridge image ships curl).
 #
 # Only toolaah-core publishes a port, on 127.0.0.1:18080 (CR-101); remote access is the tailnet
 # operator path, a host-side forward to 127.0.0.1. Postgres publishes none. The default network
@@ -27,7 +37,7 @@ services:
   toolaah-postgres:
     image: toolaah-postgres@sha256:1e96a5e42e45a9b6e5bde5c3ddfb7f1ffa5d96c3b0c6abc62d380013491e4d41
     pull_policy: never
-    command: ["--config", "/etc/toolaah/site.toml"]
+    command: ["--config", "/etc/toolaah/site.toml", "--", "-c", "config_file=/etc/toolaah/pg/postgresql.conf"]
     restart: unless-stopped
     networks:
       default:
@@ -49,11 +59,38 @@ services:
         limits:
           memory: 4G
     healthcheck:
-      test: ["CMD", "/usr/local/bin/check-toolaah-postgres.sh", "--role", "primary"]
+      test: ["CMD", "/usr/local/bin/gosu", "postgres", "/usr/local/bin/check-toolaah-postgres.sh", "--role", "primary"]
       interval: 10s
       timeout: 2s
       retries: 3
       start_period: 60s
+
+  # One-shot, as root: copies each consumer's own secrets into its private volume (owner set,
+  # files 400, dir 500) and exits 0; it replaces stale copies on every run. No network.
+  toolaah-secrets-init:
+    image: toolaah-postgres@sha256:1e96a5e42e45a9b6e5bde5c3ddfb7f1ffa5d96c3b0c6abc62d380013491e4d41
+    pull_policy: never
+    entrypoint: ["/usr/local/bin/toolaah-secrets-init"]
+    user: "0:0"
+    restart: "no"
+    network_mode: none
+    volumes:
+      - core-secrets:/var/lib/toolaah/core-secrets
+      - bridge-secrets:/var/lib/toolaah/bridge-secrets
+    # The image declares a data VOLUME; a tmpfs keeps Docker from making an anonymous volume.
+    tmpfs:
+      - /var/lib/postgresql/data
+    secrets:
+      - pg_app_password
+      - pg_mon_password
+      - core_bridge_token
+      - sheets_sa.json
+      - smtp_password
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/toolaah-secrets-init", "--check"]
+      interval: 10s
+      timeout: 2s
+      retries: 3
 
   toolaah-core:
     image: toolaah-core@sha256:43118d07d55b70524bf4c3a0842240d074ad8d406c576cfa653cf89a766fcd80
@@ -64,22 +101,19 @@ services:
     depends_on:
       toolaah-postgres:
         condition: service_healthy
+      toolaah-secrets-init:
+        condition: service_completed_successfully
     ports:
       - "127.0.0.1:18080:8080"
     volumes:
       - ./site/pc-single/site.toml:/etc/toolaah/site.toml:ro
-    secrets:
-      - pg_app_password
-      - pg_mon_password
-      - core_bridge_token
-      - sheets_sa.json
-      - smtp_password
+      - core-secrets:/run/secrets:ro
     deploy:
       resources:
         limits:
           memory: 1G
     healthcheck:
-      test: ["CMD", "/usr/local/bin/check-toolaah-core.sh", "--port", "8080"]
+      test: ["CMD", "/usr/local/bin/toolaah-core-bin", "--healthcheck"]
       interval: 10s
       timeout: 2s
       retries: 3
@@ -90,11 +124,13 @@ services:
     pull_policy: never
     command: ["--config", "/etc/toolaah/site.toml"]
     restart: unless-stopped
+    depends_on:
+      toolaah-secrets-init:
+        condition: service_completed_successfully
     volumes:
       - waqueue:/var/lib/toolaah/waqueue
       - ./site/pc-single/site.toml:/etc/toolaah/site.toml:ro
-    secrets:
-      - core_bridge_token
+      - bridge-secrets:/run/secrets:ro
     deploy:
       resources:
         limits:
@@ -115,20 +151,27 @@ networks:
 volumes:
   pgdata:
   waqueue:
+  core-secrets:
+  bridge-secrets:
 
 configs:
   # Mounted as a config, not a bind, so compose-rules.sh (NFR-15) passes; same file as
   # deploy/compose.yaml uses.
   postgresql_conf:
     file: ./pg/postgresql.conf
-  # The rules of deploy/pg/pg_hba.conf with one change: replication is allowed from container
-  # loopback 127.0.0.1/32 only, not from the compose subnet. A PC-only site has no standby, so no
-  # other container may replicate. Keep the other rules in step with deploy/pg/pg_hba.conf.
+  # The rules of deploy/pg/pg_hba.conf with two changes. Replication is allowed from container
+  # loopback 127.0.0.1/32 only, not from the compose subnet: a PC-only site has no standby, so no
+  # other container may replicate. And the superuser postgres may log in with scram-sha-256 from
+  # the project subnet (CR-214): ops/pc-deploy/db-run.sh runs migrate.sh, seed-settings.sh,
+  # backup.sh and restore.sh in a throwaway container on this network as postgres with
+  # pg_superuser_password, and no Postgres port is published. Keep the other rules in step with
+  # deploy/pg/pg_hba.conf.
   pg_hba_conf:
     content: |
       local   all          postgres                                                        peer
       local   all          toolaah_app,toolaah_mon,toolaah_ro,toolaah_ops                  scram-sha-256
       host    all          toolaah_app,toolaah_mon,toolaah_ro,toolaah_ops 172.31.101.0/24  scram-sha-256
+      host    all          postgres                                       172.31.101.0/24  scram-sha-256
       host    all          toolaah_app,toolaah_mon,toolaah_ro,toolaah_ops 127.0.0.1/32     scram-sha-256
       host    replication  replicator                                     127.0.0.1/32     scram-sha-256
 

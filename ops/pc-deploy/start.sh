@@ -3,7 +3,9 @@
 # GET /readyz 200 from toolaah-core. The first start records a byte copy of
 # --pin (ops/pc-deploy/pin/images.lock) as <state-dir>/current.pin; later
 # starts use that copy and refuse a different pin (use upgrade.sh). On a stack
-# that is already up nothing is recreated. Never removes a volume.
+# that is already up nothing is recreated; only the one-shot
+# toolaah-secrets-init runs again and refreshes the secret copies (CR-214).
+# Never removes a volume.
 # See docs/pc-deploy/RUNBOOK.md.
 # Usage: bash ops/pc-deploy/start.sh [--pin FILE] [--project NAME]
 #   [--compose-file FILE] [--state-dir DIR] [--ready-timeout SECONDS]

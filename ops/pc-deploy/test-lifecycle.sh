@@ -4,9 +4,11 @@
 # ops/pc-deploy/test-lifecycle/compose.yaml as Compose project
 # toolaah-pclife-test (own network and volume, no host port) with stand-in
 # images pinned by digest: postgres:16 as toolaah-postgres and busybox httpd
-# as toolaah-core (pin A busybox:1, pin B busybox:1.36). The real migrate.sh,
-# backup.sh and restore.sh run unchanged. Secrets are synthetic and live in a
-# mktemp dir with the state and backup folders. Touches no other project.
+# as toolaah-core (pin A busybox:1, pin B busybox:1.36), and busybox true as
+# the one-shot toolaah-secrets-init. The real migrate.sh, backup.sh and
+# restore.sh run unchanged, migrate.sh through db-run.sh (CR-214). Secrets are
+# synthetic and live in a mktemp dir with the state and backup folders.
+# Touches no other project.
 # Usage: bash ops/pc-deploy/test-lifecycle.sh
 set -euo pipefail
 
@@ -57,10 +59,11 @@ SECRETS=("$SU_PW" "$SU_A" "$SU_B" "$APP_PW" "$MON_PW" "$REPL_PW")
 
 # The compose file is copied so ./secrets resolves to this run's secrets.
 cp "$HERE/test-lifecycle/compose.yaml" "$W/compose.yaml"
-printf 'services:\n  toolaah-postgres:\n    image: "%s"\n  toolaah-core:\n    image: "%s"\n' "$PG_IMG" "$CORE_A" > "$W/teardown.yaml"
+printf 'services:\n  toolaah-postgres:\n    image: "%s"\n  toolaah-core:\n    image: "%s"\n  toolaah-secrets-init:\n    image: "%s"\n' \
+  "$PG_IMG" "$CORE_A" "$CORE_A" > "$W/teardown.yaml"
 
 # Pins in the images.lock format of ops/pc-deploy/build-images.sh.
-pin() { printf '# test pin %s\ntoolaah-postgres %s\ntoolaah-core %s\n' "$1" "$PG_IMG" "$2" > "$W/pins/$1"; }
+pin() { printf '# test pin %s\ntoolaah-postgres %s\ntoolaah-secrets-init %s\ntoolaah-core %s\n' "$1" "$PG_IMG" "$CORE_A" "$2" > "$W/pins/$1"; }
 pin A "$CORE_A"
 pin B "$CORE_B"
 # Never ready: the postgres image has no httpd, so core exits at once.
@@ -95,7 +98,11 @@ cid() { docker ps -aq --filter "label=$LABEL" --filter "label=com.docker.compose
 # q DB SQL: one value from the test DB over the container's local socket.
 q() { docker exec -i -u postgres "$(cid toolaah-postgres)" psql -X -q -d "$1" -tA -v ON_ERROR_STOP=1 -c "$2"; }
 core_image() { docker inspect --format '{{.Config.Image}}' "$(cid toolaah-core)"; }
-ids() { docker ps -aq --filter "label=$LABEL" | sort | xargs -r docker inspect --format '{{.Id}} {{.State.StartedAt}}'; }
+# ids: the long-running containers; the one-shot toolaah-secrets-init runs again on every up.
+ids() {
+  docker ps -aq --filter "label=$LABEL" | sort | xargs -r docker inspect \
+    --format '{{index .Config.Labels "com.docker.compose.service"}} {{.Id}} {{.State.StartedAt}}' | grep -v '^toolaah-secrets-init '
+}
 # snap DIR: names, modes and contents of a state folder, for "unchanged".
 snap() {
   if [[ -d $1 ]]; then
@@ -106,12 +113,10 @@ snap() {
 }
 dbs() { q postgres "SELECT string_agg(datname, ',' ORDER BY datname) FROM pg_database"; }
 
-# The test's own DB runner, as in ops/pc-deploy/test.sh: migrate.sh in a
-# throwaway postgres container on the project network, as the calling user.
+# migrate.sh through the operator's DB runner ops/pc-deploy/db-run.sh (CR-214): a throwaway
+# container of the running toolaah-postgres image on the project network, as the calling user.
 migrate() {
-  docker run --rm --label "$LABEL" --network "$NET" --user "$(id -u):$(id -g)" --entrypoint bash \
-    -v "$REPO:$REPO:ro" -v "$W/secrets:$W/secrets:ro" "$PG_IMG" \
-    "$REPO/ops/pc-deploy/migrate.sh" --secrets-dir "$W/secrets" --host toolaah-postgres --port 5432 \
+  bash "$REPO/ops/pc-deploy/db-run.sh" --project "$PROJECT" --secrets-dir "$W/secrets" pc-deploy/migrate.sh \
     > "$W/out/migrate-direct.out" 2> "$W/out/migrate-direct.err"
 }
 
@@ -136,7 +141,7 @@ check() {
 
 t_bad_option() {
   local s
-  for s in start stop status upgrade rollback; do
+  for s in start stop status upgrade rollback db-run; do
     run "bogus-$s" "$s.sh" --bogus
     want_rc 2
     grep -q '^usage: ' "$ERR" || fail "$s.sh: no usage line"
@@ -177,6 +182,7 @@ t_start_ready() {
   want_rc 0
   grep -qx "toolaah-postgres running $PG_IMG" "$OUT" || fail "status postgres line: $(cat "$OUT")"
   grep -qx "toolaah-core running $CORE_A" "$OUT" || fail "status core line: $(cat "$OUT")"
+  grep -qx "toolaah-secrets-init exited(0) $CORE_A" "$OUT" || fail "status secrets-init line: $(cat "$OUT")"
   grep -qx 'readyz: 200' "$OUT" || fail "no readyz: 200"
   [[ $(core_image) == "$CORE_A" ]] || fail "core runs $(core_image)"
 }
@@ -213,6 +219,16 @@ t_not_ready_times_out() {
   run restore-a start.sh "${COMMON[@]}" --state-dir "$ST"
   want_rc 0
   [[ $(core_image) == "$CORE_A" ]] || fail "core runs $(core_image)"
+}
+
+# CR-214: db-run.sh refuses a script it does not run, and ARGS that set its own flags.
+t_db_run_refusals() {
+  run db-run-script db-run.sh --project "$PROJECT" --secrets-dir "$W/secrets" pc-deploy/start.sh
+  want_rc 2
+  grep -q '^usage: ' "$ERR" || fail "unknown script: no usage line"
+  run db-run-host db-run.sh --project "$PROJECT" --secrets-dir "$W/secrets" pc-deploy/migrate.sh --host x
+  want_rc 2
+  grep -q -- '--host is set by db-run.sh' "$ERR" || fail "message: $(cat "$ERR")"
 }
 
 t_stop_keeps_data() {
@@ -355,6 +371,7 @@ check start_ready
 check start_twice_noop
 check pin_conflict_refused
 check not_ready_times_out
+check db_run_refusals
 check stop_keeps_data
 check backup_failure_aborts
 check upgrade_ok

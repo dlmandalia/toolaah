@@ -3,7 +3,8 @@
 # ops/pc-deploy/test-lifecycle/compose.yaml as Compose project
 # toolaah-swback-test (own network and volume, no host port), brought up with
 # the real start.sh --pin from digest-pinned stand-ins: postgres:16 as
-# toolaah-postgres and busybox httpd as toolaah-core. A busybox sleep named
+# toolaah-postgres, busybox httpd as toolaah-core and busybox true as the
+# one-shot toolaah-secrets-init. A busybox sleep named
 # toolaah-swback-test-sheet stands in for the sheet process, outside the
 # project. Secrets are synthetic and live in a mktemp dir with the state
 # folder. Touches no other project; removes only what it made, by exact name.
@@ -68,8 +69,10 @@ touch "$W/archives"
 
 # The compose file is copied so ./secrets resolves to this run's secrets.
 cp "$HERE/test-lifecycle/compose.yaml" "$W/compose.yaml"
-printf 'services:\n  toolaah-postgres:\n    image: "%s"\n  toolaah-core:\n    image: "%s"\n' "$PG_IMG" "$CORE" > "$W/teardown.yaml"
-printf '# test pin\ntoolaah-postgres %s\ntoolaah-core %s\n' "$PG_IMG" "$CORE" > "$W/pin"
+# CR-214: busybox (true) also stands in for the one-shot toolaah-secrets-init.
+printf 'services:\n  toolaah-postgres:\n    image: "%s"\n  toolaah-core:\n    image: "%s"\n  toolaah-secrets-init:\n    image: "%s"\n' \
+  "$PG_IMG" "$CORE" "$CORE" > "$W/teardown.yaml"
+printf '# test pin\ntoolaah-postgres %s\ntoolaah-secrets-init %s\ntoolaah-core %s\n' "$PG_IMG" "$CORE" "$CORE" > "$W/pin"
 
 # A docker wrapper, first on PATH for copy_failure_leaves_original only, that
 # fails the copy step and passes everything else to the real docker.
