@@ -423,6 +423,55 @@ def escalate(job, why):
     (job_dir(job["id"]) / "decision.md").write_text(f"ESCALATE\n\n## Why\n{why}\n")
 
 
+
+# Lakshmana 31-12 ADR-052 addendum (#1006): the launcher leaves the current job's
+# holdout folder untracked in the worktree, and the builder must not read, edit or
+# commit it. job advance ignores only untracked paths inside the holdout folder(s)
+# named on the "Module:" line of this job's own holdout.md. Every other change,
+# including a tracked modification under that folder, still blocks.
+HOLDOUT_ROOTS = ("tests/e2e/", "tests/golden/", "tests/ai-fixtures/")
+
+
+def holdout_dirs(job):
+    md = job_dir(job["id"]) / "holdout.md"
+    if not md.exists():
+        return []
+    dirs = []
+    for line in md.read_text(errors="replace").splitlines():
+        m = re.match(r"\s*-?\s*Module:\s*\`?([^\`\s,(]+)", line)
+        if not m:
+            continue
+        p = m.group(1).strip()
+        if not p.endswith("/"):
+            continue
+        if p.startswith(HOLDOUT_ROOTS) and ".." not in p.split("/") and p.count("/") >= 3:
+            dirs.append(p)
+    return sorted(set(dirs))
+
+
+def _porcelain_path(line):
+    p = line[3:]
+    if p.startswith('"') and p.endswith('"') and len(p) >= 2:
+        p = p[1:-1].encode("latin-1", "backslashreplace").decode("unicode_escape")
+    return p
+
+
+def blocking_changes(job):
+    """Porcelain lines that block advance: everything except untracked paths
+    inside this job's own launcher holdout folder."""
+    out = git(job, "status", "--porcelain").stdout
+    allowed = holdout_dirs(job)
+    kept = []
+    for line in out.splitlines():
+        if not line.strip():
+            continue
+        if line.startswith("?? ") and allowed:
+            p = _porcelain_path(line)
+            if any(p == d.rstrip("/") or p.startswith(d) for d in allowed):
+                continue
+        kept.append(line)
+    return kept
+
 def git(job, *args, check=True):
     return run(["git", *args], cwd=job["worktree"], check=check)
 
@@ -530,7 +579,7 @@ def advance(job, stage):
     elif old == "holdout" and stage == "gate":
         status = first_line(d / "holdout.md") if (d / "holdout.md").exists() else None
         require(status == "STATUS: READY", f"holdout.md starts with {status!r}, not STATUS: READY")
-        require(not git(job, "status", "--porcelain").stdout.strip(), "the worktree has uncommitted changes")
+        require(not blocking_changes(job), "the worktree has uncommitted changes")
         require(int(git(job, "rev-list", "--count", f"origin/{BASE}..HEAD").stdout) > 0,
                 f"{job['branch']} has no commits on top of origin/{BASE}")
         git(job, "fetch", "origin", job["branch"], check=False)
@@ -557,7 +606,7 @@ def advance(job, stage):
     elif old == "build" and stage == "gate":
         status = first_line(d / "build.md")
         require(status == "STATUS: READY", f"build.md starts with {status!r}, not STATUS: READY")
-        require(not git(job, "status", "--porcelain").stdout.strip(), "the worktree has uncommitted changes")
+        require(not blocking_changes(job), "the worktree has uncommitted changes")
         require(int(git(job, "rev-list", "--count", f"origin/{BASE}..HEAD").stdout) > 0,
                 f"{job['branch']} has no commits on top of origin/{BASE}")
         git(job, "fetch", "origin", job["branch"], check=False)
