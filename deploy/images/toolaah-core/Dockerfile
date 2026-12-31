@@ -1,5 +1,7 @@
 # toolaah-core (M33, 03-hld-deploy §1): static Rust binary on distroless.
 # Build context: repo root. Only the workspace sources are copied in.
+# No shell or curl in the final stage: the Compose healthcheck is the binary's own
+# probe, toolaah-core-bin --healthcheck (CR-214; GET /readyz on 127.0.0.1:8080).
 FROM rust:1.100.0-trixie@sha256:e84068000361bf3d4a5ba2b7647f62893528b1eb9f847d7a23b493f5ce8ea254 AS build
 
 RUN apt-get update \
