@@ -1,0 +1,44 @@
+# CR-217 excerpts (grep of the GitHub job log; full log at the job URL in ci-checks.md)
+### PR-run-52965479648-job-163988400850-(4466512e)
+2026-12-31T12:34:51.1318673Z   Downloaded allocator-api2 v0.2.22
+2026-12-31T12:35:14.8121149Z     Checking allocator-api2 v0.2.22
+2026-12-31T12:37:56.2150175Z    Compiling allocator-api2 v0.2.22
+2026-12-31T12:49:41.9721981Z test static_lint::commit_lock_lint_fail_c_unknown_table ... FAILED
+2026-12-31T12:49:41.9722601Z test static_lint::commit_lock_lint_fail_b_trade_update_after_allocation_insert ... FAILED
+2026-12-31T12:49:41.9723104Z test static_lint::commit_lock_lint_fail_d_no_trade_sort ... FAILED
+2026-12-31T12:49:41.9725987Z test static_lint::commit_lock_lint_fail_a_ledger_head_lock_before_trade ... FAILED
+2026-12-31T12:49:41.9726665Z test static_lint::commit_lock_lint_fail_e_no_bar_sort ... FAILED
+2026-12-31T12:49:41.9735350Z thread 'static_lint::commit_lock_lint_fail_c_unknown_table' (5872) panicked at crates\toolaah-alloc\tests\commit_lock_lint\static_lint.rs:18:5:
+2026-12-31T12:49:41.9739374Z assertion `left == right` failed: fixture anchor `        Ok(saved)
+2026-12-31T12:49:41.9743041Z   left: 0
+2026-12-31T12:49:41.9743191Z  right: 1
+2026-12-31T12:49:41.9747283Z thread 'static_lint::commit_lock_lint_fail_b_trade_update_after_allocation_insert' (3984) panicked at crates\toolaah-alloc\tests\commit_lock_lint\static_lint.rs:18:5:
+2026-12-31T12:49:41.9747719Z assertion `left == right` failed: fixture anchor `        Ok(saved)
+2026-12-31T12:49:41.9750772Z   left: 0
+2026-12-31T12:49:41.9753229Z  right: 1
+2026-12-31T12:49:41.9753851Z thread 'static_lint::commit_lock_lint_fail_d_no_trade_sort' (2024) panicked at crates\toolaah-alloc\tests\commit_lock_lint\static_lint.rs:18:5:
+2026-12-31T12:49:41.9754272Z assertion `left == right` failed: fixture anchor `    wanted.sort_unstable();
+2026-12-31T12:49:41.9762842Z   left: 0
+2026-12-31T12:49:41.9762985Z  right: 1
+2026-12-31T12:49:41.9768237Z thread 'static_lint::commit_lock_lint_fail_a_ledger_head_lock_before_trade' (2952) panicked at crates\toolaah-alloc\tests\commit_lock_lint\static_lint.rs:18:5:
+2026-12-31T12:49:41.9809786Z assertion `left == right` failed: fixture anchor `        lock_trades(tx, rows).await?;
+2026-12-31T12:49:41.9814568Z   left: 0
+2026-12-31T12:49:41.9814695Z  right: 1
+2026-12-31T12:49:41.9823417Z thread 'static_lint::commit_lock_lint_fail_e_no_bar_sort' (2028) panicked at crates\toolaah-alloc\tests\commit_lock_lint\static_lint.rs:18:5:
+2026-12-31T12:49:41.9823854Z assertion `left == right` failed: fixture anchor `        ordered.sort_unstable_by_key(|r| r.bar_id);
+2026-12-31T12:49:41.9828472Z   left: 0
+2026-12-31T12:49:41.9828598Z  right: 1
+2026-12-31T12:49:41.9848358Z test result: FAILED. 5 passed; 5 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+2026-12-31T12:49:43.0625413Z ##[error]Process completed with exit code 1.
+
+### PR-probe-run-52967986772-job-163996711071-(81825f24,-LF-checkout-step,-reverted-in-519783d9)
+2026-12-31T12:52:48.3394631Z   Downloaded allocator-api2 v0.2.22
+2026-12-31T12:53:36.7359855Z     Checking allocator-api2 v0.2.22
+2026-12-31T12:58:12.7208787Z    Compiling allocator-api2 v0.2.22
+2026-12-31T13:16:07.6236508Z test pending_delivery_route_body_cap_is_413 ... FAILED
+2026-12-31T13:16:07.6245203Z thread 'pending_delivery_route_body_cap_is_413' (7648) panicked at crates\toolaah-core-bin\tests\pending_delivery_route.rs:88:5:
+2026-12-31T13:16:07.6247002Z   left: 0
+2026-12-31T13:16:07.6247259Z  right: 413
+2026-12-31T13:16:07.6250275Z test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+2026-12-31T13:16:08.3710804Z ##[error]Process completed with exit code 1.
+

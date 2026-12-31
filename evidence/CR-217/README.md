@@ -1,0 +1,24 @@
+# CR-217 evidence: CI environment (history depth, Windows dead code, ui-fidelity start, commit timestamps)
+
+Local runs are on the WSL2 host (Ubuntu 24.04 on Windows, kernel `6.6.87.2-microsoft-standard-WSL2`),
+from the job worktree on branch `factory/467-cr-217-ci-environment`. Windows proof for the
+`fakes.rs` gates comes from the CI `rust (windows-latest)` clippy step, with a local cross clippy
+for `x86_64-pc-windows-gnu` as a cross-check. The throwaway PG16 for `gate_close_20` is
+`cr217-pg16-<pid>` on a free loopback port picked at run time, started with
+`-c track_commit_timestamp=on` and removed on exit. No other container is touched.
+
+| Log | Command | What it proves |
+|---|---|---|
+| `checks.log` | `bash factory/checks.sh` (from the worktree) | The full local factory checks on the branch, with the exit code on the last line. |
+| `ui-tests-linux.log` | `cargo clippy -p toolaah-api --all-targets --locked -- -D warnings` then `cargo test -p toolaah-api --locked --test ui` | Linux clippy is clean with the `#[cfg(unix)]` gates, and `traversal::ui_symlink_outside_root_is_404 ... ok` still runs (16 passed). |
+| `ui-clippy-windows-cross.log` | `CARGO_TARGET_DIR=/tmp/cr217-win cargo clippy -p toolaah-api --all-targets --locked --target x86_64-pc-windows-gnu -- -D warnings` | With `cfg(unix)` false, there is no dead `base()` and no unused `Path` import (exit 0). |
+| `gate_close_20.log` | `bash evidence/CR-217/run-gate-close-20.sh` (runs `cargo test -p toolaah-outbox --locked --features pg-tests --test m21_handoff_bench -- --include-ignored`) | `SHOW track_commit_timestamp -> on` and `bench::gate_close_20 ... ok` (6 passed) against PG16 with the setting on. |
+| `ci-rust-ubuntu.log` | grep of the `rust (ubuntu-latest)` job log, PR run 52965479648 | `s06_diff_scope ... ok` with `fetch-depth: 0`. |
+| `ci-rust-windows.log` | grep of the `rust (windows-latest)` job logs, PR run 52965479648 and probe run 52967986772 | Clippy passes. The later `cargo test` failures (`commit_lock_lint` on CRLF, then `pending_delivery_route_body_cap_is_413`) are not CR-217 items. |
+| `ci-rust-pg.log` | grep of the `rust-pg` job log, PR run 52965479648 | Unchanged job, passes. `lapse::pg_expire_leases_limit_and_skip_locked ... ok`. |
+| `ci-rust-pg-all.log` | grep of the `rust-pg-all` job logs, PR runs 52965479648 and 52967986772 | The new step prints `track_commit_timestamp=on`. `bench::gate_close_20`, `bench::t5_t6`, `bench::t6_release` and `lapse::...` are `ok`, and `toolaah-outbox` leaves the failed-crates list. |
+| `ci-factory-checks.log` | grep of the `factory-checks` job log, PR run 52965479436 | `s06_diff_scope ... ok`. The job then stops at the checks.sh pg-tests preflight (no PostgreSQL in that job). |
+| `ci-ui-fidelity.log` | grep of the `ui-fidelity` job log, PR run 52965479409 | `app up after 2s` from `vite preview`. The gate runs and fails on `#loginForm` (a real UI difference). |
+
+`run-gate-close-20.sh` is the script behind `gate_close_20.log`. `ci-checks.md` has the six-check
+table (PR against main) and the timing-bench results.

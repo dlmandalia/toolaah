@@ -1,0 +1,10 @@
+# CR-217 excerpts (grep of the GitHub job log; full log at the job URL in ci-checks.md)
+### PR-run-52965479436-(4466512e)
+2026-12-31T12:34:39.4116567Z   Downloaded allocator-api2 v0.2.22
+2026-12-31T12:34:54.1447745Z     Checking allocator-api2 v0.2.22
+2026-12-31T12:36:10.3368434Z    Compiling allocator-api2 v0.2.22
+2026-12-31T12:42:17.8867786Z test cr_206e_switch_back::tests_static::s06_diff_scope ... ok
+2026-12-31T12:42:49.9940791Z    Compiling allocator-api2 v0.2.22
+2026-12-31T12:43:29.0104743Z pg-tests: TOOLAAH_TEST_PG_URL (and TOOLAAH_TEST_DB_URL) is unset or empty
+2026-12-31T12:43:29.0359369Z ##[error]Process completed with exit code 1.
+

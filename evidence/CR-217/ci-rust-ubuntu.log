@@ -1,0 +1,8 @@
+# CR-217 excerpts (grep of the GitHub job log; full log at the job URL in ci-checks.md)
+### PR-run-52965479648-job-163988400739-(4466512e)
+2026-12-31T12:34:38.8619559Z   Downloaded allocator-api2 v0.2.22
+2026-12-31T12:34:58.5613861Z     Checking allocator-api2 v0.2.22
+2026-12-31T12:37:57.7445939Z    Compiling allocator-api2 v0.2.22
+2026-12-31T12:45:13.6795741Z test cr_206e_switch_back::tests_static::s06_diff_scope ... ok
+2026-12-31T12:45:47.2498854Z    Compiling allocator-api2 v0.2.22
+

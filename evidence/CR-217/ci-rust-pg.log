@@ -1,0 +1,11 @@
+# CR-217 excerpts (grep of the GitHub job log; full log at the job URL in ci-checks.md)
+### PR-run-52965479648-job-163988400733-(4466512e)
+2026-12-31T12:35:03.8594763Z   Downloaded allocator-api2 v0.2.22
+2026-12-31T12:35:07.4222655Z     Checking allocator-api2 v0.2.22
+2026-12-31T12:35:22.4012925Z    Compiling allocator-api2 v0.2.22
+2026-12-31T12:35:44.9393079Z    Compiling allocator-api2 v0.2.22
+2026-12-31T12:36:02.5969524Z test bench::gate_close_20 ... ignored, needs PostgreSQL 16: set TOOLAAH_TEST_PG_URL and run with --include-ignored
+2026-12-31T12:36:02.5970191Z test bench::t5_t6 ... ignored, needs PostgreSQL 16: set TOOLAAH_TEST_PG_URL and run with --include-ignored
+2026-12-31T12:36:02.5970965Z test bench::t6_release ... ignored, needs PostgreSQL 16: set TOOLAAH_TEST_PG_URL and run with --include-ignored
+2026-12-31T12:36:04.1882718Z test lapse::pg_expire_leases_limit_and_skip_locked ... ok
+

@@ -1,0 +1,37 @@
+# CR-217: the six checks, draft PR #1015 against main 73e80b75
+
+PR runs are on `4466512e`, which has the same workflows and code as the final branch head (the
+later commits add evidence only, plus an LF-checkout probe that was reverted, see the notes).
+Main runs: `ci` 52954767898 and `factory-checks` 52954767735, both on `73e80b75`. `ui-fidelity`
+runs on `pull_request` only, so main has no run; the main column gives the run on `6929b87c`, the
+head of #1009 that merged as `73e80b75`.
+
+| Check | PR result | PR run | Main result (73e80b75) |
+|---|---|---|---|
+| `rust (ubuntu-latest)` | success; `s06_diff_scope ... ok` | [52965479648 / job 163988400739](https://github.com/dlmandalia/toolaah/actions/runs/52965479648/job/163988400739) | failure: `s06_diff_scope` FAILED, CR-206e commit missing in the shallow clone ([52954767898 / job 163952862138](https://github.com/dlmandalia/toolaah/actions/runs/52954767898/job/163952862138)) |
+| `rust (windows-latest)` | failure: check and clippy `-D warnings` pass (no "method `base` is never used", no "unused import"). `cargo test` then fails in `toolaah-alloc` `commit_lock_lint` (5 `static_lint::commit_lock_lint_fail_*` tests, "fixture anchor ... must occur once in commit.rs": CRLF checkout). It stops before `toolaah-e2e`, so `s06_diff_scope` does not run on Windows | [52965479648 / job 163988400850](https://github.com/dlmandalia/toolaah/actions/runs/52965479648/job/163988400850) | failure: clippy "method `base` is never used" ([52954767898 / job 163952861667](https://github.com/dlmandalia/toolaah/actions/runs/52954767898/job/163952861667)) |
+| `rust-pg` | success (`lapse::pg_expire_leases_limit_and_skip_locked ... ok`) | [52965479648 / job 163988400733](https://github.com/dlmandalia/toolaah/actions/runs/52965479648/job/163988400733) | failure: `lapse::pg_expire_leases_limit_and_skip_locked` FAILED (`("CLAIMED", 0)` vs `("NEW", 1)`) ([52954767898 / job 163952862181](https://github.com/dlmandalia/toolaah/actions/runs/52954767898/job/163952862181)) |
+| `rust-pg-all` | failure: the new step prints `track_commit_timestamp=on`. `bench::gate_close_20 ... ok`, so `toolaah-outbox` passes. `failed crates: toolaah-read toolaah-core-bin toolaah-trade` (`cut::*`, `in_tx::*` and others, not CR-217 items) | [52965479648 / job 163988400387](https://github.com/dlmandalia/toolaah/actions/runs/52965479648/job/163988400387) | failure: `gate_close_20 needs track_commit_timestamp=on`. `failed crates: toolaah-read toolaah-core-bin toolaah-trade toolaah-outbox` ([52954767898 / job 163952862231](https://github.com/dlmandalia/toolaah/actions/runs/52954767898/job/163952862231)) |
+| `factory-checks` | failure: `s06_diff_scope ... ok` and `cargo test --workspace` passes. `factory/checks.sh` then stops at its CR-079 pg-tests preflight (`pg-tests: TOOLAAH_TEST_PG_URL (and TOOLAAH_TEST_DB_URL) is unset or empty`). The job has no PostgreSQL | [52965479436 / job 163988399387](https://github.com/dlmandalia/toolaah/actions/runs/52965479436/job/163988399387) | failure: `s06_diff_scope` FAILED, shallow clone ([52954767735 / job 163952861736](https://github.com/dlmandalia/toolaah/actions/runs/52954767735/job/163952861736)) |
+| `ui-fidelity` | failure: "Install and start the app" prints `app up after 2s` and the gate step runs. The gate then fails with `locator.hover: Timeout 30000ms exceeded` waiting for `#loginForm button.primary`, because the built app has no login form. This is a real UI difference, recorded here and not worked around | [52965479409 / job 163988399585](https://github.com/dlmandalia/toolaah/actions/runs/52965479409/job/163988399585) | failure: `npm error Missing script: "dev"`, "app did not open port 5173 within 120 s" ([52926102397](https://github.com/dlmandalia/toolaah/actions/runs/52926102397)) |
+
+## Timing benches on the PR
+
+| Test | Job | PR result |
+|---|---|---|
+| `bench::t6_release` | `rust-pg-all` | passed (`ok`) in 52965479648 and 52967986772 |
+| `bench::t5_t6` | `rust-pg-all` | passed (`ok`) in 52965479648 and 52967986772 |
+| `lapse::pg_expire_leases_limit_and_skip_locked` | `rust-pg`, `rust-pg-all` | passed (`ok`) in both jobs of 52965479648 and 52967986772 |
+
+None failed, so there is no p99 or cap to report. In `rust-pg` the two `bench::*` tests are
+`ignored` (that job passes `--include-ignored` only to `raw_sql_query_escalate`).
+
+## Notes
+
+- Probe run 52967986772 on `81825f24` added `git config --global core.autocrlf false` before
+  the `rust` checkout. On Windows, `commit_lock_lint` then passed, and `cargo test` failed next on
+  `toolaah-core-bin` `pending_delivery_route_body_cap_is_413` (status `0`, expected `413`), still
+  before `toolaah-e2e`. The step is outside the spec and was reverted in `519783d9`. The excerpts
+  are in `ci-rust-windows.log`.
+- No PR job log contains "missing from this clone", "method `base` is never used" or
+  "unused import".

@@ -1,0 +1,89 @@
+# CR-217 excerpts (grep of the GitHub job log; full log at the job URL in ci-checks.md)
+### PR-run-52965479648-job-163988400387-(4466512e)
+2026-12-31T12:34:50.8169711Z ##[group]Run psql -h 127.0.0.1 -p 5432 -U postgres -c "ALTER SYSTEM SET track_commit_timestamp = on"
+2026-12-31T12:34:52.2182475Z track_commit_timestamp=on
+2026-12-31T12:34:54.1102814Z   Downloaded allocator-api2 v0.2.22
+2026-12-31T12:34:58.0383156Z    Compiling allocator-api2 v0.2.22
+2026-12-31T12:42:46.7904877Z test pending_delivery_g7_r6_pg_locks_access_share_only ... FAILED
+2026-12-31T12:42:46.7906579Z thread 'pending_delivery_g7_r6_pg_locks_access_share_only' (60742) panicked at crates/toolaah-read/tests/pending_delivery_g7/locks.rs:39:9:
+2026-12-31T12:42:46.7929969Z test result: FAILED. 16 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.64s
+2026-12-31T12:48:10.5695474Z test outbox_enqueues_a_row_in_a_pg_tx ... FAILED
+2026-12-31T12:48:10.8177071Z test settings_load_latest_and_set_adds_a_version_row ... FAILED
+2026-12-31T12:48:10.8182331Z thread 'outbox_enqueues_a_row_in_a_pg_tx' (69602) panicked at crates/toolaah-core-bin/tests/app_deps.rs:164:32:
+2026-12-31T12:48:10.8192709Z thread 'settings_load_latest_and_set_adds_a_version_row' (69603) panicked at crates/toolaah-core-bin/tests/app_deps.rs:113:10:
+2026-12-31T12:48:10.8201912Z test result: FAILED. 1 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.71s
+2026-12-31T12:49:27.1288905Z test cut::pg_cut_store_missing_trade_is_not_found ... FAILED
+2026-12-31T12:49:27.1366327Z test cut::pg_cut_store_no_allocations_lowers_qty ... FAILED
+2026-12-31T12:49:27.1481992Z test cut::pg_cut_store_below_delivered_is_released_locked ... FAILED
+2026-12-31T12:49:27.1589409Z test cut::pg_cut_store_partial_reversal_newest_first ... FAILED
+2026-12-31T12:49:27.2597703Z test cut::pg_cut_store_stale_version_is_version_stale ... FAILED
+2026-12-31T12:49:27.2709669Z test in_tx::pg_create_in_tx_commit_writes_trade_event_probe ... FAILED
+2026-12-31T12:49:27.2862363Z test in_tx::pg_create_in_tx_duplicate_is_duplicate_held_and_tx_usable ... FAILED
+2026-12-31T12:49:27.2932251Z test in_tx::pg_create_in_tx_qty_packages_none_is_null ... FAILED
+2026-12-31T12:49:27.3953485Z test in_tx::pg_create_in_tx_qty_packages_some_is_stored ... FAILED
+2026-12-31T12:49:27.4078339Z test in_tx::pg_create_in_tx_rollback_by_drop_leaves_nothing ... FAILED
+2026-12-31T12:49:27.4319286Z test in_tx::pg_create_in_tx_same_row_as_rest ... FAILED
+2026-12-31T12:49:28.5471150Z thread 'cut::pg_cut_store_missing_trade_is_not_found' (74021) panicked at crates/toolaah-trade/tests/pg/cut.rs:43:32:
+2026-12-31T12:49:28.5473033Z thread 'cut::pg_cut_store_no_allocations_lowers_qty' (74022) panicked at crates/toolaah-trade/tests/pg/cut.rs:43:32:
+2026-12-31T12:49:28.5474569Z thread 'cut::pg_cut_store_below_delivered_is_released_locked' (74020) panicked at crates/toolaah-trade/tests/pg/cut.rs:43:32:
+2026-12-31T12:49:28.5476300Z thread 'cut::pg_cut_store_partial_reversal_newest_first' (74023) panicked at crates/toolaah-trade/tests/pg/cut.rs:43:32:
+2026-12-31T12:49:28.5478078Z thread 'cut::pg_cut_store_stale_version_is_version_stale' (74039) panicked at crates/toolaah-trade/tests/pg/cut.rs:43:32:
+2026-12-31T12:49:28.5479899Z thread 'in_tx::pg_create_in_tx_commit_writes_trade_event_probe' (74043) panicked at crates/toolaah-trade/tests/pg/in_tx.rs:123:32:
+2026-12-31T12:49:28.5482343Z thread 'in_tx::pg_create_in_tx_duplicate_is_duplicate_held_and_tx_usable' (74047) panicked at crates/toolaah-trade/tests/pg/in_tx.rs:169:32:
+2026-12-31T12:49:28.5484166Z thread 'in_tx::pg_create_in_tx_qty_packages_none_is_null' (74051) panicked at crates/toolaah-trade/tests/pg/in_tx.rs:273:32:
+2026-12-31T12:49:28.5486144Z thread 'in_tx::pg_create_in_tx_qty_packages_some_is_stored' (74057) panicked at crates/toolaah-trade/tests/pg/in_tx.rs:273:32:
+2026-12-31T12:49:28.5487994Z thread 'in_tx::pg_create_in_tx_rollback_by_drop_leaves_nothing' (74061) panicked at crates/toolaah-trade/tests/pg/in_tx.rs:97:32:
+2026-12-31T12:49:28.5489753Z thread 'in_tx::pg_create_in_tx_same_row_as_rest' (74067) panicked at crates/toolaah-trade/tests/pg/in_tx.rs:241:36:
+2026-12-31T12:49:28.5494828Z test result: FAILED. 22 passed; 11 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.54s
+2026-12-31T12:49:44.6575374Z    Compiling allocator-api2 v0.2.22
+2026-12-31T12:50:05.9371532Z test bench::t6_release ... ok
+2026-12-31T12:50:06.7481581Z test bench::t5_t6 ... ok
+2026-12-31T12:50:08.0648455Z test bench::gate_close_20 ... ok
+2026-12-31T12:50:28.8184540Z test lapse::pg_expire_leases_limit_and_skip_locked ... ok
+2026-12-31T12:50:59.4286973Z failed crates: toolaah-read toolaah-core-bin toolaah-trade
+2026-12-31T12:50:59.4598243Z ##[error]Process completed with exit code 1.
+
+### PR-run-52967986772-job-163996711158-(81825f24)
+2026-12-31T12:52:53.1601272Z ##[group]Run psql -h 127.0.0.1 -p 5432 -U postgres -c "ALTER SYSTEM SET track_commit_timestamp = on"
+2026-12-31T12:52:54.4944525Z track_commit_timestamp=on
+2026-12-31T12:52:56.0398028Z   Downloaded allocator-api2 v0.2.22
+2026-12-31T12:52:58.9858367Z    Compiling allocator-api2 v0.2.22
+2026-12-31T13:01:47.5912939Z test pending_delivery_g7_r6_pg_locks_access_share_only ... FAILED
+2026-12-31T13:01:47.5915299Z thread 'pending_delivery_g7_r6_pg_locks_access_share_only' (79324) panicked at crates/toolaah-read/tests/pending_delivery_g7/locks.rs:39:9:
+2026-12-31T13:01:47.5934046Z test result: FAILED. 16 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.60s
+2026-12-31T13:06:41.4903723Z test outbox_enqueues_a_row_in_a_pg_tx ... FAILED
+2026-12-31T13:06:41.6504622Z test settings_load_latest_and_set_adds_a_version_row ... FAILED
+2026-12-31T13:06:41.6507125Z thread 'outbox_enqueues_a_row_in_a_pg_tx' (88079) panicked at crates/toolaah-core-bin/tests/app_deps.rs:164:32:
+2026-12-31T13:06:41.6511183Z thread 'settings_load_latest_and_set_adds_a_version_row' (88080) panicked at crates/toolaah-core-bin/tests/app_deps.rs:113:10:
+2026-12-31T13:06:41.6523318Z test result: FAILED. 1 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.14s
+2026-12-31T13:07:43.2560560Z test cut::pg_cut_store_missing_trade_is_not_found ... FAILED
+2026-12-31T13:07:43.2625745Z test cut::pg_cut_store_no_allocations_lowers_qty ... FAILED
+2026-12-31T13:07:43.2766876Z test cut::pg_cut_store_partial_reversal_newest_first ... FAILED
+2026-12-31T13:07:43.2784546Z test cut::pg_cut_store_below_delivered_is_released_locked ... FAILED
+2026-12-31T13:07:43.3761829Z test in_tx::pg_create_in_tx_commit_writes_trade_event_probe ... FAILED
+2026-12-31T13:07:43.3839473Z test in_tx::pg_create_in_tx_qty_packages_none_is_null ... FAILED
+2026-12-31T13:07:43.3845013Z test cut::pg_cut_store_stale_version_is_version_stale ... FAILED
+2026-12-31T13:07:43.3871281Z test in_tx::pg_create_in_tx_duplicate_is_duplicate_held_and_tx_usable ... FAILED
+2026-12-31T13:07:43.4957619Z test in_tx::pg_create_in_tx_qty_packages_some_is_stored ... FAILED
+2026-12-31T13:07:43.5052577Z test in_tx::pg_create_in_tx_rollback_by_drop_leaves_nothing ... FAILED
+2026-12-31T13:07:43.5223506Z test in_tx::pg_create_in_tx_same_row_as_rest ... FAILED
+2026-12-31T13:07:44.4729627Z thread 'cut::pg_cut_store_missing_trade_is_not_found' (92432) panicked at crates/toolaah-trade/tests/pg/cut.rs:43:32:
+2026-12-31T13:07:44.4733202Z thread 'cut::pg_cut_store_no_allocations_lowers_qty' (92433) panicked at crates/toolaah-trade/tests/pg/cut.rs:43:32:
+2026-12-31T13:07:44.4735938Z thread 'cut::pg_cut_store_partial_reversal_newest_first' (92434) panicked at crates/toolaah-trade/tests/pg/cut.rs:43:32:
+2026-12-31T13:07:44.4738978Z thread 'cut::pg_cut_store_below_delivered_is_released_locked' (92431) panicked at crates/toolaah-trade/tests/pg/cut.rs:43:32:
+2026-12-31T13:07:44.4742114Z thread 'in_tx::pg_create_in_tx_commit_writes_trade_event_probe' (92454) panicked at crates/toolaah-trade/tests/pg/in_tx.rs:123:32:
+2026-12-31T13:07:44.4744516Z thread 'in_tx::pg_create_in_tx_qty_packages_none_is_null' (92461) panicked at crates/toolaah-trade/tests/pg/in_tx.rs:273:32:
+2026-12-31T13:07:44.4747537Z thread 'cut::pg_cut_store_stale_version_is_version_stale' (92449) panicked at crates/toolaah-trade/tests/pg/cut.rs:43:32:
+2026-12-31T13:07:44.4750328Z thread 'in_tx::pg_create_in_tx_duplicate_is_duplicate_held_and_tx_usable' (92459) panicked at crates/toolaah-trade/tests/pg/in_tx.rs:169:32:
+2026-12-31T13:07:44.4753250Z thread 'in_tx::pg_create_in_tx_qty_packages_some_is_stored' (92470) panicked at crates/toolaah-trade/tests/pg/in_tx.rs:273:32:
+2026-12-31T13:07:44.4755834Z thread 'in_tx::pg_create_in_tx_rollback_by_drop_leaves_nothing' (92476) panicked at crates/toolaah-trade/tests/pg/in_tx.rs:97:32:
+2026-12-31T13:07:44.4758314Z thread 'in_tx::pg_create_in_tx_same_row_as_rest' (92477) panicked at crates/toolaah-trade/tests/pg/in_tx.rs:241:36:
+2026-12-31T13:07:44.4766594Z test result: FAILED. 22 passed; 11 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.33s
+2026-12-31T13:08:00.0692795Z    Compiling allocator-api2 v0.2.22
+2026-12-31T13:08:20.2548868Z test bench::t6_release ... ok
+2026-12-31T13:08:20.5476451Z test bench::t5_t6 ... ok
+2026-12-31T13:08:22.2404962Z test bench::gate_close_20 ... ok
+2026-12-31T13:08:42.0145343Z test lapse::pg_expire_leases_limit_and_skip_locked ... ok
+2026-12-31T13:09:06.7755798Z failed crates: toolaah-read toolaah-core-bin toolaah-trade
+2026-12-31T13:09:06.7809709Z ##[error]Process completed with exit code 1.
+
