@@ -42,3 +42,34 @@
 2026-12-31T13:16:07.6250275Z test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
 2026-12-31T13:16:08.3710804Z ##[error]Process completed with exit code 1.
 
+### PR-head-run-52978054399-job-164030104873-(4eb7ce6c)
+2026-12-31T14:03:27.6028761Z   Downloaded allocator-api2 v0.2.22
+2026-12-31T14:03:48.3073500Z     Checking allocator-api2 v0.2.22
+2026-12-31T14:06:17.7477712Z    Compiling allocator-api2 v0.2.22
+2026-12-31T14:17:36.2048861Z test static_lint::commit_lock_lint_fail_d_no_trade_sort ... FAILED
+2026-12-31T14:17:36.2050108Z test static_lint::commit_lock_lint_fail_a_ledger_head_lock_before_trade ... FAILED
+2026-12-31T14:17:36.2052769Z test static_lint::commit_lock_lint_fail_b_trade_update_after_allocation_insert ... FAILED
+2026-12-31T14:17:36.2053323Z test static_lint::commit_lock_lint_fail_c_unknown_table ... FAILED
+2026-12-31T14:17:36.2053942Z test static_lint::commit_lock_lint_fail_e_no_bar_sort ... FAILED
+2026-12-31T14:17:36.2064348Z thread 'static_lint::commit_lock_lint_fail_d_no_trade_sort' (6652) panicked at crates\toolaah-alloc\tests\commit_lock_lint\static_lint.rs:18:5:
+2026-12-31T14:17:36.2064840Z assertion `left == right` failed: fixture anchor `    wanted.sort_unstable();
+2026-12-31T14:17:36.2067491Z   left: 0
+2026-12-31T14:17:36.2067631Z  right: 1
+2026-12-31T14:17:36.2070751Z thread 'static_lint::commit_lock_lint_fail_a_ledger_head_lock_before_trade' (6792) panicked at crates\toolaah-alloc\tests\commit_lock_lint\static_lint.rs:18:5:
+2026-12-31T14:17:36.2071560Z assertion `left == right` failed: fixture anchor `        lock_trades(tx, rows).await?;
+2026-12-31T14:17:36.2074188Z   left: 0
+2026-12-31T14:17:36.2074347Z  right: 1
+2026-12-31T14:17:36.2077749Z thread 'static_lint::commit_lock_lint_fail_b_trade_update_after_allocation_insert' (3968) panicked at crates\toolaah-alloc\tests\commit_lock_lint\static_lint.rs:18:5:
+2026-12-31T14:17:36.2080016Z assertion `left == right` failed: fixture anchor `        Ok(saved)
+2026-12-31T14:17:36.2080458Z   left: 0
+2026-12-31T14:17:36.2084231Z  right: 1
+2026-12-31T14:17:36.2088023Z thread 'static_lint::commit_lock_lint_fail_c_unknown_table' (4164) panicked at crates\toolaah-alloc\tests\commit_lock_lint\static_lint.rs:18:5:
+2026-12-31T14:17:36.2088483Z assertion `left == right` failed: fixture anchor `        Ok(saved)
+2026-12-31T14:17:36.2091828Z   left: 0
+2026-12-31T14:17:36.2095479Z  right: 1
+2026-12-31T14:17:36.2096154Z thread 'static_lint::commit_lock_lint_fail_e_no_bar_sort' (6668) panicked at crates\toolaah-alloc\tests\commit_lock_lint\static_lint.rs:18:5:
+2026-12-31T14:17:36.2099698Z assertion `left == right` failed: fixture anchor `        ordered.sort_unstable_by_key(|r| r.bar_id);
+2026-12-31T14:17:36.2104232Z   left: 0
+2026-12-31T14:17:36.2104368Z  right: 1
+2026-12-31T14:17:36.2112341Z test result: FAILED. 5 passed; 5 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+2026-12-31T14:17:37.0220762Z ##[error]Process completed with exit code 1.

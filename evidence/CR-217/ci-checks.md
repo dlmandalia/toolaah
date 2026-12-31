@@ -9,7 +9,7 @@ head of #1009 that merged as `73e80b75`.
 | Check | PR result | PR run | Main result (73e80b75) |
 |---|---|---|---|
 | `rust (ubuntu-latest)` | success; `s06_diff_scope ... ok` | [52965479648 / job 163988400739](https://github.com/dlmandalia/toolaah/actions/runs/52965479648/job/163988400739) | failure: `s06_diff_scope` FAILED, CR-206e commit missing in the shallow clone ([52954767898 / job 163952862138](https://github.com/dlmandalia/toolaah/actions/runs/52954767898/job/163952862138)) |
-| `rust (windows-latest)` | failure: check and clippy `-D warnings` pass (no "method `base` is never used", no "unused import"). `cargo test` then fails in `toolaah-alloc` `commit_lock_lint` (5 `static_lint::commit_lock_lint_fail_*` tests, "fixture anchor ... must occur once in commit.rs": CRLF checkout). It stops before `toolaah-e2e`, so `s06_diff_scope` does not run on Windows | [52965479648 / job 163988400850](https://github.com/dlmandalia/toolaah/actions/runs/52965479648/job/163988400850) | failure: clippy "method `base` is never used" ([52954767898 / job 163952861667](https://github.com/dlmandalia/toolaah/actions/runs/52954767898/job/163952861667)) |
+| `rust (windows-latest)` | failure: check and clippy `-D warnings` pass (no "method `base` is never used", no "unused import"). `cargo test` then fails in `toolaah-alloc` `commit_lock_lint` (5 `static_lint::commit_lock_lint_fail_*` tests, "fixture anchor ... must occur once in commit.rs": CRLF checkout). It stops before `toolaah-e2e`, so `s06_diff_scope` does not run on Windows. Same result on the head run, see "Windows and AC 2" below; tracked in [#1016](https://github.com/dlmandalia/toolaah/issues/1016) | [52965479648 / job 163988400850](https://github.com/dlmandalia/toolaah/actions/runs/52965479648/job/163988400850) | failure: clippy "method `base` is never used" ([52954767898 / job 163952861667](https://github.com/dlmandalia/toolaah/actions/runs/52954767898/job/163952861667)) |
 | `rust-pg` | success (the lapse limit test passes, see the timing table) | [52965479648 / job 163988400733](https://github.com/dlmandalia/toolaah/actions/runs/52965479648/job/163988400733) | failure: the lapse limit test failed a state assertion at `crates/toolaah-outbox/tests/pg/lapse.rs:134` (`("CLAIMED", 0)` vs `("NEW", 1)`), not a timing cap ([52954767898 / job 163952862181](https://github.com/dlmandalia/toolaah/actions/runs/52954767898/job/163952862181)) |
 | `rust-pg-all` | failure: the new step prints `track_commit_timestamp=on`. `bench::gate_close_20 ... ok`, so `toolaah-outbox` passes. `failed crates: toolaah-read toolaah-core-bin toolaah-trade` (`cut::*`, `in_tx::*` and others, not CR-217 items) | [52965479648 / job 163988400387](https://github.com/dlmandalia/toolaah/actions/runs/52965479648/job/163988400387) | failure: `gate_close_20 needs track_commit_timestamp=on`. `failed crates: toolaah-read toolaah-core-bin toolaah-trade toolaah-outbox` ([52954767898 / job 163952862231](https://github.com/dlmandalia/toolaah/actions/runs/52954767898/job/163952862231)) |
 | `factory-checks` | failure: `s06_diff_scope ... ok` and `cargo test --workspace` passes. `factory/checks.sh` then stops at its CR-079 pg-tests preflight (`pg-tests: TOOLAAH_TEST_PG_URL (and TOOLAAH_TEST_DB_URL) is unset or empty`). The job has no PostgreSQL | [52965479436 / job 163988399387](https://github.com/dlmandalia/toolaah/actions/runs/52965479436/job/163988399387) | failure: `s06_diff_scope` FAILED, shallow clone ([52954767735 / job 163952861736](https://github.com/dlmandalia/toolaah/actions/runs/52954767735/job/163952861736)) |
@@ -25,6 +25,27 @@ head of #1009 that merged as `73e80b75`.
 
 None failed, so there is no p99 or cap to report. In `rust-pg` the two `bench::*` tests are
 `ignored` (that job passes `--include-ignored` only to `raw_sql_query_escalate`).
+
+## Windows and AC 2 (ADR-052 addendum, 2027-01-01, option (a))
+
+AC 2 is narrowed: `s06_diff_scope` must pass in `rust (ubuntu-latest)` and `factory-checks`, and
+no log may contain "missing from this clone". On `rust (windows-latest)`, a missing
+`s06_diff_scope ... ok` does not block CR-217 only when Windows stops earlier on `toolaah-alloc`
+`commit_lock_lint` (CRLF checkout) or `toolaah-core-bin` `pending_delivery_route_body_cap_is_413`
+(status 0). Both Windows failures are tracked in
+[#1016](https://github.com/dlmandalia/toolaah/issues/1016) (CR-219). Windows CI is not green on
+this PR.
+
+| Run | Commit | Windows result |
+|---|---|---|
+| [52965479648 / job 163988400850](https://github.com/dlmandalia/toolaah/actions/runs/52965479648/job/163988400850) | `4466512e` | check and clippy pass; `cargo test` fails in `toolaah-alloc` `commit_lock_lint` (5 `commit_lock_lint_fail_*`, "fixture anchor ... must occur once in commit.rs", CRLF checkout) |
+| [52967986772 / job 163996711071](https://github.com/dlmandalia/toolaah/actions/runs/52967986772/job/163996711071) | `81825f24` (LF probe, reverted) | `commit_lock_lint` passes; `cargo test` fails in `toolaah-core-bin` `pending_delivery_route_body_cap_is_413` (status 0, expected 413) |
+| [52978054399 / job 164030104873](https://github.com/dlmandalia/toolaah/actions/runs/52978054399/job/164030104873) | `4eb7ce6c` | same as `4466512e`: check and clippy pass; `cargo test` fails in `toolaah-alloc` `commit_lock_lint` (5 failed), before `toolaah-e2e` |
+
+On the same head run, `s06_diff_scope ... ok` is in `rust (ubuntu-latest)` (job 164030104897) and
+`factory-checks` (run 52978054370, job 164030103926). None of the four `rust`, `rust-pg-all` and
+`factory-checks` job logs contains "missing from this clone", "is never used" or "unused import".
+The Windows failure is one of the two the ruling allows, so it does not block CR-217.
 
 ## Notes
 
