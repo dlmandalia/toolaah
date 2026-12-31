@@ -1,0 +1,364 @@
+toolaah-core-bin: scheduler: digest: no source yet
+toolaah-core-bin: ingest: M28 serve_stdio() framing is not on this base; no warm child (A29)
+toolaah-core-bin: outbox: Sheet disabled; retired 0 open invoice_sheet_mirror rows
+toolaah-core-bin: HTTP drain cut at 10 s
+toolaah-core-bin: scheduler: digest: no source yet
+toolaah-core-bin: ingest: M28 serve_stdio() framing is not on this base; no warm child (A29)
+toolaah-core-bin: outbox: Sheet disabled; retired 0 open invoice_sheet_mirror rows
+toolaah-core-bin: scheduler: digest: no source yet
+toolaah-core-bin: ingest: M28 serve_stdio() framing is not on this base; no warm child (A29)
+toolaah-core-bin: outbox: Sheet disabled; retired 0 open invoice_sheet_mirror rows
+toolaah-core-bin: database not reachable, retrying: INTERNAL (9001): error communicating with database: failed to lookup address information: Name does not resolve
+toolaah-core-bin: scheduler: digest: no source yet
+toolaah-core-bin: ingest: M28 serve_stdio() framing is not on this base; no warm child (A29)
+toolaah-core-bin: outbox: Sheet disabled; retired 0 open invoice_sheet_mirror rows
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error returned from database: terminating connection due to administrator command at line 3286
+toolaah-core-bin: holding: due read failed: INTERNAL (9001): holding: database error
+toolaah-core-bin: outbox: claim failed: INTERNAL (9001): database error
+toolaah-core-bin: reallot: claim failed: INTERNAL (9001): database error
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: sweeper: sweep failed: INTERNAL (9001): database error
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: holding: due read failed: INTERNAL (9001): holding: database error
+toolaah-core-bin: outbox: claim failed: INTERNAL (9001): database error
+toolaah-core-bin: reallot: claim failed: INTERNAL (9001): database error
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: holding: due read failed: INTERNAL (9001): holding: database error
+toolaah-core-bin: outbox: claim failed: INTERNAL (9001): database error
+toolaah-core-bin: reallot: claim failed: INTERNAL (9001): database error
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: holding: due read failed: INTERNAL (9001): holding: database error
+toolaah-core-bin: outbox: claim failed: INTERNAL (9001): database error
+toolaah-core-bin: reallot: claim failed: INTERNAL (9001): database error
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: holding: due read failed: INTERNAL (9001): holding: database error
+toolaah-core-bin: outbox: claim failed: INTERNAL (9001): database error
+toolaah-core-bin: reallot: claim failed: INTERNAL (9001): database error
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: holding: due read failed: INTERNAL (9001): holding: database error
+toolaah-core-bin: outbox: claim failed: INTERNAL (9001): database error
+toolaah-core-bin: reallot: claim failed: INTERNAL (9001): database error
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: holding: due read failed: INTERNAL (9001): holding: database error
+toolaah-core-bin: outbox: claim failed: INTERNAL (9001): database error
+toolaah-core-bin: reallot: claim failed: INTERNAL (9001): database error
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: holding: due read failed: INTERNAL (9001): holding: database error
+toolaah-core-bin: outbox: claim failed: INTERNAL (9001): database error
+toolaah-core-bin: reallot: claim failed: INTERNAL (9001): database error
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: holding: due read failed: INTERNAL (9001): holding: database error
+toolaah-core-bin: outbox: claim failed: INTERNAL (9001): database error
+toolaah-core-bin: reallot: claim failed: INTERNAL (9001): database error
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: holding: due read failed: INTERNAL (9001): holding: database error
+toolaah-core-bin: outbox: claim failed: INTERNAL (9001): database error
+toolaah-core-bin: reallot: claim failed: INTERNAL (9001): database error
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: holding: due read failed: INTERNAL (9001): holding: database error
+toolaah-core-bin: outbox: claim failed: INTERNAL (9001): database error
+toolaah-core-bin: reallot: claim failed: INTERNAL (9001): database error
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: sweeper: sweep failed: INTERNAL (9001): database error
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: holding: due read failed: INTERNAL (9001): holding: database error
+toolaah-core-bin: outbox: claim failed: INTERNAL (9001): database error
+toolaah-core-bin: reallot: claim failed: INTERNAL (9001): database error
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: holding: due read failed: INTERNAL (9001): holding: database error
+toolaah-core-bin: outbox: claim failed: INTERNAL (9001): database error
+toolaah-core-bin: reallot: claim failed: INTERNAL (9001): database error
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: holding: due read failed: INTERNAL (9001): holding: database error
+toolaah-core-bin: outbox: claim failed: INTERNAL (9001): database error
+toolaah-core-bin: reallot: claim failed: INTERNAL (9001): database error
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: holding: due read failed: INTERNAL (9001): holding: database error
+toolaah-core-bin: outbox: claim failed: INTERNAL (9001): database error
+toolaah-core-bin: reallot: claim failed: INTERNAL (9001): database error
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: holding: due read failed: INTERNAL (9001): holding: database error
+toolaah-core-bin: outbox: claim failed: INTERNAL (9001): database error
+toolaah-core-bin: reallot: claim failed: INTERNAL (9001): database error
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: holding: due read failed: INTERNAL (9001): holding: database error
+toolaah-core-bin: outbox: claim failed: INTERNAL (9001): database error
+toolaah-core-bin: reallot: claim failed: INTERNAL (9001): database error
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: holding: due read failed: INTERNAL (9001): holding: database error
+toolaah-core-bin: outbox: claim failed: INTERNAL (9001): database error
+toolaah-core-bin: reallot: claim failed: INTERNAL (9001): database error
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: holding: due read failed: INTERNAL (9001): holding: database error
+toolaah-core-bin: outbox: claim failed: INTERNAL (9001): database error
+toolaah-core-bin: reallot: claim failed: INTERNAL (9001): database error
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: holding: due read failed: INTERNAL (9001): holding: database error
+toolaah-core-bin: outbox: claim failed: INTERNAL (9001): database error
+toolaah-core-bin: reallot: claim failed: INTERNAL (9001): database error
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: holding: due read failed: INTERNAL (9001): holding: database error
+toolaah-core-bin: outbox: claim failed: INTERNAL (9001): database error
+toolaah-core-bin: reallot: claim failed: INTERNAL (9001): database error
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: sweeper: sweep failed: INTERNAL (9001): database error
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: holding: due read failed: INTERNAL (9001): holding: database error
+toolaah-core-bin: outbox: claim failed: INTERNAL (9001): database error
+toolaah-core-bin: reallot: claim failed: INTERNAL (9001): database error
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: holding: due read failed: INTERNAL (9001): holding: database error
+toolaah-core-bin: outbox: claim failed: INTERNAL (9001): database error
+toolaah-core-bin: reallot: claim failed: INTERNAL (9001): database error
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: holding: due read failed: INTERNAL (9001): holding: database error
+toolaah-core-bin: outbox: claim failed: INTERNAL (9001): database error
+toolaah-core-bin: reallot: claim failed: INTERNAL (9001): database error
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: holding: due read failed: INTERNAL (9001): holding: database error
+toolaah-core-bin: outbox: claim failed: INTERNAL (9001): database error
+toolaah-core-bin: reallot: claim failed: INTERNAL (9001): database error
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: holding: due read failed: INTERNAL (9001): holding: database error
+toolaah-core-bin: outbox: claim failed: INTERNAL (9001): database error
+toolaah-core-bin: reallot: claim failed: INTERNAL (9001): database error
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: holding: due read failed: INTERNAL (9001): holding: database error
+toolaah-core-bin: outbox: claim failed: INTERNAL (9001): database error
+toolaah-core-bin: reallot: claim failed: INTERNAL (9001): database error
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: holding: due read failed: INTERNAL (9001): holding: database error
+toolaah-core-bin: outbox: claim failed: INTERNAL (9001): database error
+toolaah-core-bin: reallot: claim failed: INTERNAL (9001): database error
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: holding: due read failed: INTERNAL (9001): holding: database error
+toolaah-core-bin: outbox: claim failed: INTERNAL (9001): database error
+toolaah-core-bin: reallot: claim failed: INTERNAL (9001): database error
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+toolaah-core-bin: scheduler: digest: no source yet
+toolaah-core-bin: ingest: M28 serve_stdio() framing is not on this base; no warm child (A29)
+toolaah-core-bin: outbox: Sheet disabled; retired 0 open invoice_sheet_mirror rows

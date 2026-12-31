@@ -1,0 +1,26 @@
+$ git -C /home/dipen/toolaah-wt/464-cr-214-fix-pc rev-parse HEAD
+720868d8bedd7c0da7dca8b81063e1f12b7bc01c
+[exit 0]
+$ git clone -q --no-hardlinks /home/dipen/toolaah-wt/464-cr-214-fix-pc /home/dipen/.toolaah-factory/tmp/1006/tmp.Z6TjQMcokZ/toolaah
+[exit 0]
+$ git -C /home/dipen/.toolaah-factory/tmp/1006/tmp.Z6TjQMcokZ/toolaah checkout -q --detach HEAD
+[exit 0]
+$ git -C /home/dipen/.toolaah-factory/tmp/1006/tmp.Z6TjQMcokZ/toolaah log --oneline -1
+720868d8 CR-214: first install brings up Postgres alone before migrate, seed and start
+[exit 0]
+$ docker version --format {{.Server.Version}}
+29.1.3
+[exit 0]
+$ docker compose version
+Docker Compose version 2.40.3+ds1-0ubuntu1~24.04.1
+[exit 0]
+$ docker info --format {{.DriverStatus}}
+[[driver-type io.containerd.snapshotter.v1]]
+[exit 0]
+CHECK PASS no buildx plugin
+CHECK PASS port 18080 free on 127.0.0.1
+CHECK PASS subnet 172.31.101.0/24 unused
+project toolaah-cr214-d3d2fe68, clone /home/dipen/.toolaah-factory/tmp/1006/tmp.Z6TjQMcokZ/toolaah at 720868d8bedd7c0da7dca8b81063e1f12b7bc01c
+CHECK PASS image toolaah-core@sha256:9f7227b19c91dc85d84c631cef02e761479d3722d95d321808578074e27e2bee present
+CHECK PASS image toolaah-postgres@sha256:494d107ad3951c9e406023dd063e67c71919ac1cbddf01acdff19fc948bae799 present
+CHECK PASS image toolaah-wa-bridge@sha256:7053a504d7c7b113e37312c6866434055ce73d42e13fe8ba8f4ddaeddb44e45c present

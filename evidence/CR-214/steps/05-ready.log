@@ -1,0 +1,41 @@
+$ bash /home/dipen/.toolaah-factory/tmp/1006/tmp.Z6TjQMcokZ/toolaah/ops/pc-deploy/start.sh --project toolaah-cr214-d3d2fe68 --compose-file /home/dipen/.toolaah-factory/tmp/1006/tmp.Z6TjQMcokZ/toolaah/deploy/compose.pc-only.yaml --state-dir /home/dipen/.toolaah-factory/tmp/1006/tmp.Z6TjQMcokZ/state --pin /home/dipen/.toolaah-factory/tmp/1006/tmp.Z6TjQMcokZ/toolaah/ops/pc-deploy/pin/images.lock --ready-timeout 600
+start: recorded pin /home/dipen/.toolaah-factory/tmp/1006/tmp.Z6TjQMcokZ/toolaah/ops/pc-deploy/pin/images.lock as /home/dipen/.toolaah-factory/tmp/1006/tmp.Z6TjQMcokZ/state/current.pin
+start: ready (readyz: 200)
+[exit 0]
+CHECK PASS start.sh exit 0 (readyz 200)
+CHECK PASS core healthy
+CHECK PASS bridge healthy
+$ dc ps -a --format table {{.Service}}\t{{.Status}}
+SERVICE                STATUS
+toolaah-core           Up 6 seconds (healthy)
+toolaah-postgres       Up 21 seconds (healthy)
+toolaah-secrets-init   Exited (0) 6 seconds ago
+toolaah-wa-bridge      Up 6 seconds (healthy)
+[exit 0]
+CHECK PASS secrets-init exited (0)
+$ bash /home/dipen/.toolaah-factory/tmp/1006/tmp.Z6TjQMcokZ/toolaah/ops/pc-deploy/status.sh --project toolaah-cr214-d3d2fe68 --compose-file /home/dipen/.toolaah-factory/tmp/1006/tmp.Z6TjQMcokZ/toolaah/deploy/compose.pc-only.yaml --state-dir /home/dipen/.toolaah-factory/tmp/1006/tmp.Z6TjQMcokZ/state
+toolaah-secrets-init exited(0) toolaah-postgres@sha256:494d107ad3951c9e406023dd063e67c71919ac1cbddf01acdff19fc948bae799
+toolaah-wa-bridge running toolaah-wa-bridge@sha256:7053a504d7c7b113e37312c6866434055ce73d42e13fe8ba8f4ddaeddb44e45c
+toolaah-postgres running toolaah-postgres@sha256:494d107ad3951c9e406023dd063e67c71919ac1cbddf01acdff19fc948bae799
+toolaah-core running toolaah-core@sha256:9f7227b19c91dc85d84c631cef02e761479d3722d95d321808578074e27e2bee
+readyz: 200
+[exit 0]
+CHECK PASS status.sh exit 0
+GET http://127.0.0.1:18080/readyz -> 200
+CHECK PASS GET /readyz 200 on 127.0.0.1:18080
+$ docker inspect --format {{json .HostConfig.PortBindings}} a51869ce1e87
+{"8080/tcp":[{"HostIp":"127.0.0.1","HostPort":"18080"}]}
+[exit 0]
+CHECK PASS core port bound to 127.0.0.1 only
+$ docker inspect --format {{json .HostConfig.PortBindings}} a2720e951880
+{}
+[exit 0]
+CHECK PASS postgres publishes no port
+$ grep -c prod needs a real impl for every port /home/dipen/.toolaah-factory/tmp/1006/tmp.Z6TjQMcokZ/core.log
+0
+[exit 1]
+CHECK PASS core log has no exit 4 (no unset-port line)
+$ docker inspect --format RestartCount={{.RestartCount}} ExitCode={{.State.ExitCode}} Status={{.State.Status}} a51869ce1e87
+RestartCount=0 ExitCode=0 Status=running
+[exit 0]
+CHECK PASS core never restarted or exited

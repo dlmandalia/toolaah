@@ -1,0 +1,90 @@
+$ bash /home/dipen/.toolaah-factory/tmp/1006/tmp.Z6TjQMcokZ/toolaah/ops/pc-deploy/db-run.sh --project toolaah-cr214-d3d2fe68 pc-deploy/migrate.sh
+role toolaah_app: created
+role toolaah_mon: created
+role replicator: created
+apply 0001_unit_commodity.sql
+apply 0002_party.sql
+apply 0003_trade_stock_alloc.sql
+apply 0004_docs_vaults_templates.sql
+apply 0005_ask.sql
+apply 0006_domain_indexes.sql
+apply 0007_bar_brand.sql
+apply 0010_event_ledger.sql
+apply 0011_msg_claim.sql
+apply 0012_outbox.sql
+apply 0013_setting_metric.sql
+apply 0014_grants_roles.sql
+apply 0015_ledger_indexes.sql
+apply 0020_outbox_holding_lock.sql
+apply 0100_read_views.sql
+apply 0105_v_trade_position.sql
+apply 0110_role_mon.sql
+apply 0200_note.sql
+apply 0201_do_number.sql
+apply 0202_party_contact.sql
+apply 0203_outbox_gate.sql
+apply 0204_booking_post.sql
+apply 0205_booking_post_guards.sql
+apply 0206_invoice.sql
+apply 0207_dest_jid_banner.sql
+psql:/home/dipen/.toolaah-factory/tmp/1006/tmp.Z6TjQMcokZ/toolaah/contracts/sql/0207_dest_jid_banner.sql:32: NOTICE:  column "dest_class" of relation "outbox" already exists, skipping
+psql:/home/dipen/.toolaah-factory/tmp/1006/tmp.Z6TjQMcokZ/toolaah/contracts/sql/0207_dest_jid_banner.sql:32: NOTICE:  column "created_at" of relation "outbox" already exists, skipping
+apply 0208_invoice_query_guards.sql
+apply 0209_trade_delivery_closed_short.sql
+apply 0210_carry_settle_ask.sql
+apply 0211_allocation_package_qty.sql
+apply 0212_extra_short_settlement_event.sql
+apply 0213_revert_auto_closed_short.sql
+psql:/home/dipen/.toolaah-factory/tmp/1006/tmp.Z6TjQMcokZ/toolaah/contracts/sql/0213_revert_auto_closed_short.sql:27: WARNING:  there is already a transaction in progress
+WARNING:  there is no transaction in progress
+apply 0214_delivery_net.sql
+apply 0214_note_settlement_nullable.sql
+apply 0215_net_ask_event_note.sql
+psql:/home/dipen/.toolaah-factory/tmp/1006/tmp.Z6TjQMcokZ/toolaah/contracts/sql/0215_net_ask_event_note.sql:11: WARNING:  there is already a transaction in progress
+WARNING:  there is no transaction in progress
+apply 0216_trade_delivery_v_net.sql
+apply 0217_delivery_net_alloc_v.sql
+apply 0218_extra_short_settlement_q2_net.sql
+psql:/home/dipen/.toolaah-factory/tmp/1006/tmp.Z6TjQMcokZ/toolaah/contracts/sql/0218_extra_short_settlement_q2_net.sql:22: WARNING:  there is already a transaction in progress
+WARNING:  there is no transaction in progress
+apply 0219_toolaah_app_grants.sql
+apply 0220_note_grants.sql
+apply 0221_invoice_do_link.sql
+psql:/home/dipen/.toolaah-factory/tmp/1006/tmp.Z6TjQMcokZ/toolaah/contracts/sql/0221_invoice_do_link.sql:11: WARNING:  there is already a transaction in progress
+WARNING:  there is no transaction in progress
+apply 0222_do_collector.sql
+psql:/home/dipen/.toolaah-factory/tmp/1006/tmp.Z6TjQMcokZ/toolaah/contracts/sql/0222_do_collector.sql:7: WARNING:  there is already a transaction in progress
+WARNING:  there is no transaction in progress
+apply 0223_idempotency_key.sql
+apply 0224_number_settlement_grants.sql
+apply 0225_trade_short_over_stamp_guard.sql
+psql:/home/dipen/.toolaah-factory/tmp/1006/tmp.Z6TjQMcokZ/toolaah/contracts/sql/0225_trade_short_over_stamp_guard.sql:12: WARNING:  there is already a transaction in progress
+WARNING:  there is no transaction in progress
+apply 0226_note_invoice_ref.sql
+apply 0227_due_scan_perf.sql
+psql:/home/dipen/.toolaah-factory/tmp/1006/tmp.Z6TjQMcokZ/toolaah/contracts/sql/0227_due_scan_perf.sql:61: WARNING:  there is already a transaction in progress
+psql:/home/dipen/.toolaah-factory/tmp/1006/tmp.Z6TjQMcokZ/toolaah/contracts/sql/0227_due_scan_perf.sql:361: NOTICE:  trigger "trg_allocation_sum_fold" for relation "allocation" does not exist, skipping
+psql:/home/dipen/.toolaah-factory/tmp/1006/tmp.Z6TjQMcokZ/toolaah/contracts/sql/0227_due_scan_perf.sql:367: NOTICE:  trigger "trg_bar_sum_fold" for relation "bar" does not exist, skipping
+psql:/home/dipen/.toolaah-factory/tmp/1006/tmp.Z6TjQMcokZ/toolaah/contracts/sql/0227_due_scan_perf.sql:373: NOTICE:  trigger "trg_trade_sum_fold" for relation "trade" does not exist, skipping
+psql:/home/dipen/.toolaah-factory/tmp/1006/tmp.Z6TjQMcokZ/toolaah/contracts/sql/0227_due_scan_perf.sql:379: NOTICE:  trigger "trg_dnt_sum_fold" for relation "delivery_net_trade" does not exist, skipping
+WARNING:  there is no transaction in progress
+apply 0228_party_send_switch_for_share_grant.sql
+apply 0229_invoice_bind_prompt_for_share_grant.sql
+apply 0230_party_contact_dml_grants.sql
+apply 0231_party_contact_normalize.sql
+psql:/home/dipen/.toolaah-factory/tmp/1006/tmp.Z6TjQMcokZ/toolaah/contracts/sql/0231_party_contact_normalize.sql:16: WARNING:  there is already a transaction in progress
+WARNING:  there is no transaction in progress
+apply 0232_sheet_import.sql
+migrate: done, 51 applied, 0 skipped
+[exit 0]
+CHECK PASS db-run migrate.sh exit 0
+$ bash /home/dipen/.toolaah-factory/tmp/1006/tmp.Z6TjQMcokZ/toolaah/ops/pc-deploy/db-run.sh --project toolaah-cr214-d3d2fe68 pc-deploy/seed-settings.sh --seed-file /home/dipen/.toolaah-factory/tmp/1006/tmp.Z6TjQMcokZ/seed.json
+seed default_issuer: inserted
+seed fr60_delivery_jid: inserted
+seed fr60_bullion_jid: inserted
+seed do.number.default_format: inserted
+seed features.sheet: inserted
+seed features.recon_eod: inserted
+seed-settings: done, 6 inserted, 0 unchanged
+[exit 0]
+CHECK PASS db-run seed-settings.sh exit 0

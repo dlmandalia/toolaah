@@ -1,0 +1,59 @@
+$ docker exec a2720e951880 ps -o user=,pid=,args= -C postgres
+postgres       1 /usr/lib/postgresql/16/bin/postgres -D /var/lib/postgresql/data -c synchronous_standby_names= -c config_file=/etc/toolaah/pg/postgresql.conf
+postgres      50 postgres: checkpointer 
+postgres      51 postgres: background writer 
+postgres      53 postgres: walwriter 
+postgres      54 postgres: autovacuum launcher 
+postgres      55 postgres: logical replication launcher 
+postgres     150 postgres: toolaah_app toolaah 172.31.101.3(34340) idle
+postgres     151 postgres: toolaah_mon toolaah 172.31.101.3(34352) idle
+postgres     152 postgres: toolaah_app toolaah 172.31.101.3(34364) idle
+postgres     153 postgres: toolaah_app toolaah 172.31.101.3(34366) idle
+postgres     154 postgres: toolaah_app toolaah 172.31.101.3(34372) idle
+postgres     155 postgres: toolaah_app toolaah 172.31.101.3(34374) idle
+[exit 0]
+CHECK PASS every postgres process runs as postgres
+$ docker top a2720e951880 -o user,pid,comm
+USER                PID                 COMMAND
+dnsmasq             1891793             postgres
+dnsmasq             1891914             postgres
+dnsmasq             1891915             postgres
+dnsmasq             1891917             postgres
+dnsmasq             1891918             postgres
+dnsmasq             1891919             postgres
+dnsmasq             1893522             postgres
+dnsmasq             1893526             postgres
+dnsmasq             1893537             postgres
+dnsmasq             1893542             postgres
+dnsmasq             1893544             postgres
+dnsmasq             1893545             postgres
+[exit 0]
+$ psql_su -d postgres -c SHOW listen_addresses -c SHOW hba_file -c SHOW config_file
+127.0.0.1,172.31.101.10
+/etc/toolaah/pg/pg_hba.conf
+/etc/toolaah/pg/postgresql.conf
+[exit 0]
+CHECK PASS listen_addresses from the mounted postgresql.conf
+CHECK PASS hba_file is the mounted pg_hba.conf
+$ psql_su -d postgres -c SELECT type, database, user_name, address, netmask, auth_method FROM pg_hba_file_rules ORDER BY line_number
+local|{all}|{postgres}|||peer
+local|{all}|{toolaah_app,toolaah_mon,toolaah_ro,toolaah_ops}|||scram-sha-256
+host|{all}|{toolaah_app,toolaah_mon,toolaah_ro,toolaah_ops}|172.31.101.0|255.255.255.0|scram-sha-256
+host|{all}|{postgres}|172.31.101.0|255.255.255.0|scram-sha-256
+host|{all}|{toolaah_app,toolaah_mon,toolaah_ro,toolaah_ops}|127.0.0.1|255.255.255.255|scram-sha-256
+host|{replication}|{replicator}|127.0.0.1|255.255.255.255|scram-sha-256
+[exit 0]
+$ psql_su -d postgres -c SELECT usename, datname, client_addr, application_name FROM pg_stat_activity WHERE datname = 'toolaah' AND backend_type = 'client backend' ORDER BY 1, 3
+toolaah_app|toolaah|172.31.101.3|
+toolaah_app|toolaah|172.31.101.3|
+toolaah_app|toolaah|172.31.101.3|
+toolaah_app|toolaah|172.31.101.3|
+toolaah_app|toolaah|172.31.101.3|
+toolaah_mon|toolaah|172.31.101.3|
+[exit 0]
+core 172.31.101.3 session users: toolaah_app,toolaah_mon
+CHECK PASS core's sessions log in as toolaah_app (monitor pool: toolaah_mon), never postgres
+$ docker run --rm --network toolaah-cr214-d3d2fe68_default --entrypoint bash sha256:494d107ad3951c9e406023dd063e67c71919ac1cbddf01acdff19fc948bae799 -c PGCONNECT_TIMEOUT=3 psql -X -h toolaah-postgres -U postgres -d postgres -w -c "select 1"
+psql: error: connection to server at "toolaah-postgres" (172.31.101.10), port 5432 failed: fe_sendauth: no password supplied
+[exit 2]
+CHECK PASS postgres over TCP without a password is refused

@@ -1,0 +1,139 @@
+=== bash deploy/pg-init/test.sh
+PASS AT-NFR-22-a
+PASS AT-NFR-8-a
+PASS CR-205-single_node
+PASS AT-NFR-23-a
+PASS pg_init_implements_port_against_mock
+PASS pg_init_errors_typed_zero_writes
+PASS CR-214-nonroot_no_drop
+PASS CR-214-root_primary_drop
+PASS CR-214-root_standby_drop
+PASS CR-214-root_initialised_drop
+PASS CR-214-root_drop_failures
+[exit 0]
+=== bash deploy/healthchecks/test.sh
+PASS AT-NFR-21-a
+PASS AT-NFR-15-a
+PASS CR-214-secret_volumes
+PASS AT-NFR-11-a
+PASS healthchecks_implements_port_against_mock
+PASS healthchecks_errors_typed_zero_writes
+[exit 0]
+=== bash deploy/images/test.sh
+PASS AT-NFR-20-a
+PASS AT-NFR-5-a
+PASS images_implements_port_against_mock
+PASS images_no_env_no_secrets
+PASS images_errors_typed_zero_writes
+[exit 0]
+=== bash ops/pc-deploy/secrets-init/test.sh
+PASS copies_own_secrets_only
+PASS rerun_replaces_stale_copies
+PASS check_reports_wrong_outputs
+PASS missing_or_empty_source_refused
+PASS usage
+[exit 0]
+=== bash ops/pc-deploy/test-init-site.sh
+PASS fresh_run
+PASS site_valid
+PASS rerun_noop
+PASS missing_recreated
+PASS distinct_runs
+PASS existing_bad_mode_refused
+PASS existing_site_kept
+PASS invalid_site_refused
+PASS default_dir_is_pc_single
+PASS one_wa_table
+PASS bad_option
+PASS migrate_compatible
+PASS no_secret_in_output
+test-init-site: all cases passed
+[exit 0]
+=== bash ops/pc-deploy/pin/test.sh
+PASS happy_path_writes_pin
+PASS rerun_replaces_pin
+PASS test_clock_refused
+PASS bridge_main_js_refused
+PASS bridge_fake_dir_refused
+PASS bridge_no_prod_js_refused
+PASS zero_digest_refused
+PASS malformed_digest_refused
+PASS tag_only_refused
+PASS unresolvable_digest_refused
+PASS build_failure_no_pin
+PASS usage_and_missing_tool
+PASS compose_four_services_only
+PASS compose_no_ai
+PASS compose_no_env_no_interpolation
+PASS compose_no_forbidden_ports
+PASS compose_images_pinned
+PASS compose_rules
+PASS compose_bind_check
+PASS compose_replication_loopback_only
+test: all cases passed
+[exit 0]
+=== bash deploy/site/common/test.sh
+PASS AT-NFR-23-a
+PASS AT-NFR-13-a
+PASS AT-NFR-6-a
+PASS site_common_implements_port_against_mock
+PASS site_common_errors_typed_zero_writes
+PASS site_common_wa_table
+[exit 0]
+=== bash ops/pc-deploy/test.sh
+PASS unknown_db_refused
+PASS fresh_apply
+PASS rerun_noop
+PASS upgrade_new_file
+PASS checksum_mismatch_refused
+PASS failing_migration_no_row
+PASS seed_missing_key_refused
+PASS seed_bad_input_refused
+PASS seed_ok_and_rerun_noop
+PASS seed_conflict_refused
+PASS no_secret_in_output
+PASS pgpass_removed
+PASS teardown_clean
+test: all cases passed
+[exit 0]
+=== bash ops/pc-deploy/test-lifecycle.sh
+PASS bad_option
+PASS zero_pin_refused
+PASS missing_dependency_refused
+PASS start_ready
+PASS start_twice_noop
+PASS pin_conflict_refused
+PASS not_ready_times_out
+PASS db_run_refusals
+PASS stop_keeps_data
+PASS backup_failure_aborts
+PASS upgrade_ok
+PASS rollback_needs_confirm
+PASS rollback_ok
+PASS rollback_without_record_refused
+PASS reupgrade_after_rollback
+PASS no_volume_removal
+PASS no_secret_in_output
+PASS teardown_clean
+test: all cases passed
+[exit 0]
+=== bash ops/pc-deploy/test-switch-back.sh
+PASS bad_input_refused
+PASS copy_failure_leaves_original
+PASS switch_back_keeps_volume
+PASS second_run_noop
+PASS no_volume_removal
+PASS others_untouched
+PASS teardown_clean
+test: all cases passed
+[exit 0]
+=== bash ops/pc-backup/test.sh
+PASS backup_manifest_verifies
+PASS backup_never_overwrites
+PASS restore_roundtrip_isolated
+PASS restore_refuses_non_empty
+PASS no_secret_in_output
+PASS pgpass_removed
+PASS teardown_clean
+test: all cases passed
+[exit 0]
