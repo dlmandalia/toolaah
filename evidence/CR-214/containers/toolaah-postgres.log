@@ -22,76 +22,84 @@ Success. You can now start the database server using:
 
     /usr/lib/postgresql/16/bin/pg_ctl -D /var/lib/postgresql/data -l logfile start
 
-2026-12-31 04:57:36.952 GMT [1] LOG:  starting PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
-2026-12-31 04:57:36.952 GMT [1] LOG:  listening on IPv4 address "127.0.0.1", port 5432
-2026-12-31 04:57:36.953 GMT [1] LOG:  listening on IPv4 address "172.31.101.10", port 5432
-2026-12-31 04:57:36.955 GMT [1] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
-2026-12-31 04:57:36.960 GMT [52] LOG:  database system was shut down at 2026-12-31 04:57:36 GMT
-2026-12-31 04:57:36.964 GMT [1] LOG:  database system is ready to accept connections
-2026-12-31 04:57:47.094 GMT [109] WARNING:  there is already a transaction in progress
-2026-12-31 04:57:47.099 GMT [109] WARNING:  there is no transaction in progress
-2026-12-31 04:57:47.239 GMT [112] WARNING:  there is already a transaction in progress
-2026-12-31 04:57:47.262 GMT [112] WARNING:  there is no transaction in progress
-2026-12-31 04:57:47.404 GMT [115] WARNING:  there is already a transaction in progress
-2026-12-31 04:57:47.407 GMT [115] WARNING:  there is no transaction in progress
-2026-12-31 04:57:47.531 GMT [118] WARNING:  there is already a transaction in progress
-2026-12-31 04:57:47.544 GMT [118] WARNING:  there is no transaction in progress
-2026-12-31 04:57:47.589 GMT [119] WARNING:  there is already a transaction in progress
-2026-12-31 04:57:47.595 GMT [119] WARNING:  there is no transaction in progress
-2026-12-31 04:57:47.731 GMT [122] WARNING:  there is already a transaction in progress
-2026-12-31 04:57:47.734 GMT [122] WARNING:  there is no transaction in progress
-2026-12-31 04:57:47.818 GMT [124] WARNING:  there is already a transaction in progress
-2026-12-31 04:57:47.840 GMT [124] WARNING:  there is no transaction in progress
-2026-12-31 04:57:47.998 GMT [128] WARNING:  there is already a transaction in progress
-2026-12-31 04:57:48.001 GMT [128] WARNING:  there is no transaction in progress
-2026-12-31 04:58:43.679 GMT [1] LOG:  received fast shutdown request
-2026-12-31 04:58:43.681 GMT [1] LOG:  aborting any active transactions
-2026-12-31 04:58:43.683 GMT [1] LOG:  background worker "logical replication launcher" (PID 55) exited with exit code 1
-2026-12-31 04:58:43.683 GMT [50] LOG:  shutting down
-2026-12-31 04:58:43.684 GMT [50] LOG:  checkpoint starting: shutdown immediate
-2026-12-31 04:58:43.913 GMT [50] LOG:  checkpoint complete: wrote 3444 buffers (21.0%); 0 WAL file(s) added, 0 removed, 1 recycled; write=0.048 s, sync=0.176 s, total=0.230 s; sync files=1828, longest=0.002 s, average=0.001 s; distance=19540 kB, estimate=19540 kB; lsn=0/2819758, redo lsn=0/2819758
-2026-12-31 04:58:43.922 GMT [1] LOG:  database system is shut down
-2026-12-31 04:58:45.931 GMT [1] LOG:  starting PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
-2026-12-31 04:58:45.931 GMT [1] LOG:  listening on IPv4 address "127.0.0.1", port 5432
-2026-12-31 04:58:45.932 GMT [1] LOG:  listening on IPv4 address "172.31.101.10", port 5432
-2026-12-31 04:58:45.934 GMT [1] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
-2026-12-31 04:58:45.938 GMT [29] LOG:  database system was shut down at 2026-12-31 04:58:43 GMT
-2026-12-31 04:58:45.943 GMT [1] LOG:  database system is ready to accept connections
-2026-12-31 04:58:59.733 GMT [1] LOG:  received fast shutdown request
-2026-12-31 04:58:59.734 GMT [1] LOG:  aborting any active transactions
-2026-12-31 04:58:59.734 GMT [58] FATAL:  terminating connection due to administrator command
-2026-12-31 04:58:59.734 GMT [57] FATAL:  terminating connection due to administrator command
-2026-12-31 04:58:59.734 GMT [56] FATAL:  terminating connection due to administrator command
-2026-12-31 04:58:59.734 GMT [55] FATAL:  terminating connection due to administrator command
-2026-12-31 04:58:59.734 GMT [54] FATAL:  terminating connection due to administrator command
-2026-12-31 04:58:59.734 GMT [53] FATAL:  terminating connection due to administrator command
-2026-12-31 04:58:59.737 GMT [1] LOG:  background worker "logical replication launcher" (PID 32) exited with exit code 1
-2026-12-31 04:58:59.737 GMT [27] LOG:  shutting down
-2026-12-31 04:58:59.739 GMT [27] LOG:  checkpoint starting: shutdown immediate
-2026-12-31 04:58:59.756 GMT [27] LOG:  checkpoint complete: wrote 100 buffers (0.6%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.005 s, sync=0.008 s, total=0.019 s; sync files=24, longest=0.002 s, average=0.001 s; distance=566 kB, estimate=566 kB; lsn=0/28A7028, redo lsn=0/28A7028
-2026-12-31 04:58:59.762 GMT [1] LOG:  database system is shut down
-2026-12-31 04:59:00.643 GMT [1] LOG:  starting PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
-2026-12-31 04:59:00.643 GMT [1] LOG:  listening on IPv4 address "127.0.0.1", port 5432
-2026-12-31 04:59:00.644 GMT [1] LOG:  listening on IPv4 address "172.31.101.10", port 5432
-2026-12-31 04:59:00.645 GMT [1] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
-2026-12-31 04:59:00.649 GMT [30] LOG:  database system was shut down at 2026-12-31 04:58:59 GMT
-2026-12-31 04:59:00.655 GMT [1] LOG:  database system is ready to accept connections
-2026-12-31 04:59:09.283 GMT [1] LOG:  received fast shutdown request
-2026-12-31 04:59:09.284 GMT [1] LOG:  aborting any active transactions
-2026-12-31 04:59:09.284 GMT [39] FATAL:  terminating connection due to administrator command
-2026-12-31 04:59:09.284 GMT [38] FATAL:  terminating connection due to administrator command
-2026-12-31 04:59:09.284 GMT [37] FATAL:  terminating connection due to administrator command
-2026-12-31 04:59:09.284 GMT [36] FATAL:  terminating connection due to administrator command
-2026-12-31 04:59:09.284 GMT [35] FATAL:  terminating connection due to administrator command
-2026-12-31 04:59:09.284 GMT [34] FATAL:  terminating connection due to administrator command
-2026-12-31 04:59:09.286 GMT [1] LOG:  background worker "logical replication launcher" (PID 33) exited with exit code 1
-2026-12-31 04:59:09.287 GMT [28] LOG:  shutting down
-2026-12-31 04:59:09.288 GMT [28] LOG:  checkpoint starting: shutdown immediate
-2026-12-31 04:59:09.294 GMT [28] LOG:  checkpoint complete: wrote 3 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.002 s, sync=0.001 s, total=0.007 s; sync files=2, longest=0.001 s, average=0.001 s; distance=0 kB, estimate=0 kB; lsn=0/28A70A0, redo lsn=0/28A70A0
-2026-12-31 04:59:09.298 GMT [1] LOG:  database system is shut down
-2026-12-31 04:59:38.782 GMT [1] LOG:  starting PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
-2026-12-31 04:59:38.782 GMT [1] LOG:  listening on IPv4 address "127.0.0.1", port 5432
-2026-12-31 04:59:38.783 GMT [1] LOG:  listening on IPv4 address "172.31.101.10", port 5432
-2026-12-31 04:59:38.785 GMT [1] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
-2026-12-31 04:59:38.789 GMT [30] LOG:  database system was shut down at 2026-12-31 04:59:09 GMT
-2026-12-31 04:59:38.794 GMT [1] LOG:  database system is ready to accept connections
+2026-12-31 19:41:41.375 GMT [1] LOG:  starting PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+2026-12-31 19:41:41.376 GMT [1] LOG:  listening on IPv4 address "127.0.0.1", port 5432
+2026-12-31 19:41:41.378 GMT [1] LOG:  listening on IPv4 address "172.31.101.10", port 5432
+2026-12-31 19:41:41.382 GMT [1] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
+2026-12-31 19:41:41.388 GMT [51] LOG:  database system was shut down at 2026-12-31 19:41:40 GMT
+2026-12-31 19:41:41.394 GMT [1] LOG:  database system is ready to accept connections
+2026-12-31 19:41:53.075 GMT [108] WARNING:  there is already a transaction in progress
+2026-12-31 19:41:53.083 GMT [108] WARNING:  there is no transaction in progress
+2026-12-31 19:41:53.303 GMT [111] WARNING:  there is already a transaction in progress
+2026-12-31 19:41:53.340 GMT [111] WARNING:  there is no transaction in progress
+2026-12-31 19:41:53.558 GMT [114] WARNING:  there is already a transaction in progress
+2026-12-31 19:41:53.564 GMT [114] WARNING:  there is no transaction in progress
+2026-12-31 19:41:53.779 GMT [117] WARNING:  there is already a transaction in progress
+2026-12-31 19:41:53.805 GMT [117] WARNING:  there is no transaction in progress
+2026-12-31 19:41:53.881 GMT [118] WARNING:  there is already a transaction in progress
+2026-12-31 19:41:53.894 GMT [118] WARNING:  there is no transaction in progress
+2026-12-31 19:41:54.121 GMT [121] WARNING:  there is already a transaction in progress
+2026-12-31 19:41:54.126 GMT [121] WARNING:  there is no transaction in progress
+2026-12-31 19:41:54.254 GMT [123] WARNING:  there is already a transaction in progress
+2026-12-31 19:41:54.293 GMT [123] WARNING:  there is no transaction in progress
+2026-12-31 19:41:54.576 GMT [127] WARNING:  there is already a transaction in progress
+2026-12-31 19:41:54.580 GMT [127] WARNING:  there is no transaction in progress
+2026-12-31 19:42:22.598 GMT [276] FATAL:  number of requested standby connections exceeds max_wal_senders (currently 0)
+2026-12-31 19:43:11.842 GMT [1] LOG:  received fast shutdown request
+2026-12-31 19:43:11.843 GMT [1] LOG:  aborting any active transactions
+2026-12-31 19:43:11.846 GMT [1] LOG:  background worker "logical replication launcher" (PID 54) exited with exit code 1
+2026-12-31 19:43:11.846 GMT [49] LOG:  shutting down
+2026-12-31 19:43:11.848 GMT [49] LOG:  checkpoint starting: shutdown immediate
+2026-12-31 19:43:12.508 GMT [49] LOG:  checkpoint complete: wrote 3466 buffers (21.2%); 0 WAL file(s) added, 0 removed, 1 recycled; write=0.075 s, sync=0.579 s, total=0.662 s; sync files=1828, longest=0.339 s, average=0.001 s; distance=19805 kB, estimate=19805 kB; lsn=0/285BCB8, redo lsn=0/285BCB8
+2026-12-31 19:43:12.522 GMT [1] LOG:  database system is shut down
+2026-12-31 19:43:17.842 GMT [1] LOG:  starting PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+2026-12-31 19:43:17.842 GMT [1] LOG:  listening on IPv4 address "127.0.0.1", port 5432
+2026-12-31 19:43:17.845 GMT [1] LOG:  listening on IPv4 address "172.31.101.10", port 5432
+2026-12-31 19:43:17.848 GMT [1] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
+2026-12-31 19:43:17.857 GMT [29] LOG:  database system was shut down at 2026-12-31 19:43:12 GMT
+2026-12-31 19:43:17.867 GMT [1] LOG:  database system is ready to accept connections
+2026-12-31 19:43:32.010 GMT [1] LOG:  received fast shutdown request
+2026-12-31 19:43:32.013 GMT [1] LOG:  aborting any active transactions
+2026-12-31 19:43:32.013 GMT [58] FATAL:  terminating connection due to administrator command
+2026-12-31 19:43:32.013 GMT [57] FATAL:  terminating connection due to administrator command
+2026-12-31 19:43:32.013 GMT [56] FATAL:  terminating connection due to administrator command
+2026-12-31 19:43:32.013 GMT [55] FATAL:  terminating connection due to administrator command
+2026-12-31 19:43:32.013 GMT [54] FATAL:  terminating connection due to administrator command
+2026-12-31 19:43:32.013 GMT [53] FATAL:  terminating connection due to administrator command
+2026-12-31 19:43:32.016 GMT [1] LOG:  background worker "logical replication launcher" (PID 32) exited with exit code 1
+2026-12-31 19:43:32.020 GMT [27] LOG:  shutting down
+2026-12-31 19:43:32.022 GMT [27] LOG:  checkpoint starting: shutdown immediate
+2026-12-31 19:43:32.049 GMT [27] LOG:  checkpoint complete: wrote 98 buffers (0.6%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.007 s, sync=0.011 s, total=0.030 s; sync files=23, longest=0.004 s, average=0.001 s; distance=562 kB, estimate=562 kB; lsn=0/28E8540, redo lsn=0/28E8540
+2026-12-31 19:43:32.058 GMT [1] LOG:  database system is shut down
+2026-12-31 19:43:35.276 GMT [1] LOG:  starting PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+2026-12-31 19:43:35.276 GMT [1] LOG:  listening on IPv4 address "127.0.0.1", port 5432
+2026-12-31 19:43:35.329 GMT [1] LOG:  listening on IPv4 address "172.31.101.10", port 5432
+2026-12-31 19:43:35.351 GMT [1] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
+2026-12-31 19:43:35.391 GMT [31] LOG:  database system was shut down at 2026-12-31 19:43:32 GMT
+2026-12-31 19:43:35.548 GMT [32] FATAL:  the database system is starting up
+2026-12-31 19:43:35.562 GMT [33] FATAL:  the database system is starting up
+2026-12-31 19:43:35.586 GMT [34] FATAL:  the database system is starting up
+2026-12-31 19:43:35.628 GMT [1] LOG:  database system is ready to accept connections
+2026-12-31 19:43:44.786 GMT [1] LOG:  received fast shutdown request
+2026-12-31 19:43:44.788 GMT [1] LOG:  aborting any active transactions
+2026-12-31 19:43:44.788 GMT [43] FATAL:  terminating connection due to administrator command
+2026-12-31 19:43:44.788 GMT [42] FATAL:  terminating connection due to administrator command
+2026-12-31 19:43:44.788 GMT [40] FATAL:  terminating connection due to administrator command
+2026-12-31 19:43:44.788 GMT [41] FATAL:  terminating connection due to administrator command
+2026-12-31 19:43:44.788 GMT [39] FATAL:  terminating connection due to administrator command
+2026-12-31 19:43:44.788 GMT [38] FATAL:  terminating connection due to administrator command
+2026-12-31 19:43:44.793 GMT [1] LOG:  background worker "logical replication launcher" (PID 37) exited with exit code 1
+2026-12-31 19:43:44.793 GMT [29] LOG:  shutting down
+2026-12-31 19:43:44.795 GMT [29] LOG:  checkpoint starting: shutdown immediate
+2026-12-31 19:43:44.810 GMT [29] LOG:  checkpoint complete: wrote 3 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.005 s, sync=0.002 s, total=0.017 s; sync files=2, longest=0.001 s, average=0.001 s; distance=0 kB, estimate=0 kB; lsn=0/28E85B8, redo lsn=0/28E85B8
+2026-12-31 19:43:44.817 GMT [1] LOG:  database system is shut down
+2026-12-31 19:44:14.564 GMT [1] LOG:  starting PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+2026-12-31 19:44:14.564 GMT [1] LOG:  listening on IPv4 address "127.0.0.1", port 5432
+2026-12-31 19:44:14.771 GMT [1] LOG:  listening on IPv4 address "172.31.101.10", port 5432
+2026-12-31 19:44:14.773 GMT [1] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
+2026-12-31 19:44:14.862 GMT [29] LOG:  database system was shut down at 2026-12-31 19:43:44 GMT
+2026-12-31 19:44:14.950 GMT [30] FATAL:  the database system is starting up
+2026-12-31 19:44:14.951 GMT [31] FATAL:  the database system is starting up
+2026-12-31 19:44:14.964 GMT [32] FATAL:  the database system is starting up
+2026-12-31 19:44:14.973 GMT [33] FATAL:  the database system is starting up
+2026-12-31 19:44:14.978 GMT [1] LOG:  database system is ready to accept connections

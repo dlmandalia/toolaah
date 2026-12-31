@@ -1,20 +1,20 @@
-04:57:29Z step 01 preflight
+19:41:21Z step 01 preflight
 CHECK PASS no buildx plugin
 CHECK PASS port 18080 free on 127.0.0.1
 CHECK PASS subnet 172.31.101.0/24 unused
 CHECK PASS image toolaah-core@sha256:9f7227b19c91dc85d84c631cef02e761479d3722d95d321808578074e27e2bee present
 CHECK PASS image toolaah-postgres@sha256:494d107ad3951c9e406023dd063e67c71919ac1cbddf01acdff19fc948bae799 present
 CHECK PASS image toolaah-wa-bridge@sha256:7053a504d7c7b113e37312c6866434055ce73d42e13fe8ba8f4ddaeddb44e45c present
-04:57:34Z step 02 init-site
+19:41:34Z step 02 init-site
 CHECK PASS secrets dir 700, files 600, owned by dipen
 CHECK PASS clone unchanged (secrets/ is git-ignored)
-04:57:34Z step 03 boot-postgres
+19:41:34Z step 03 boot-postgres
 CHECK PASS postgres healthy
 CHECK PASS core not started yet
-04:57:44Z step 04 migrate-seed
+19:41:47Z step 04 migrate-seed
 CHECK PASS db-run migrate.sh exit 0
 CHECK PASS db-run seed-settings.sh exit 0
-04:57:49Z step 05 ready
+19:41:56Z step 05 ready
 CHECK PASS start.sh exit 0 (readyz 200)
 CHECK PASS core healthy
 CHECK PASS bridge healthy
@@ -25,31 +25,33 @@ CHECK PASS core port bound to 127.0.0.1 only
 CHECK PASS postgres publishes no port
 CHECK PASS core log has no exit 4 (no unset-port line)
 CHECK PASS core never restarted or exited
-04:58:02Z step 06 postgres
+19:42:12Z step 06 postgres
 CHECK PASS every postgres process runs as postgres
 CHECK PASS listen_addresses from the mounted postgresql.conf
 CHECK PASS hba_file is the mounted pg_hba.conf
 CHECK PASS core's sessions log in as toolaah_app (monitor pool: toolaah_mon), never postgres
 CHECK PASS postgres over TCP without a password is refused
-04:58:07Z step 07 secrets
+CHECK PASS max_wal_senders is 0 (ADR-052 addendum)
+CHECK PASS logical replication as postgres over the project network is refused
+19:42:23Z step 07 secrets
 CHECK PASS core /run/secrets holds only its five files, 400 65532:65532
 CHECK PASS core mounts core-secrets read-only at /run/secrets
 CHECK PASS bridge /run/secrets holds only core_bridge_token, 400 node
 CHECK PASS bridge waqueue owned by node
 CHECK PASS postgres /run/secrets holds only pg_superuser_password
-04:58:15Z step 08 backup-restore
+19:42:33Z step 08 backup-restore
 CHECK PASS db-run backup.sh exit 0
 CHECK PASS db-run restore.sh exit 0
 CHECK PASS row counts equal in every table (56 tables)
-04:58:19Z step 09 upgrade
+19:42:40Z step 09 upgrade
 CHECK PASS upgrade.sh exit 0 (backup, migrate, switch, ready)
 CHECK PASS upgrade.sh got past backup
 CHECK PASS upgrade.sh got past migrate
-04:58:25Z step 10 rollback
+19:42:49Z step 10 rollback
 CHECK PASS rollback.sh --confirm exit 0
 CHECK PASS rollback.sh got past restore
 CHECK PASS readyz 200 after rollback
-04:58:41Z step 11 restart
+19:43:08Z step 11 restart
 CHECK PASS stop.sh exit 0
 CHECK PASS start.sh exit 0 after stop
 CHECK PASS postgres healthy after restart
@@ -62,15 +64,15 @@ CHECK PASS postgres healthy after compose restart
 CHECK PASS core healthy after compose restart
 CHECK PASS bridge healthy after compose restart
 CHECK PASS marker row kept after compose restart
-04:59:08Z step 12 unhealthy
+19:43:44Z step 12 unhealthy
 CHECK PASS core unhealthy while postgres is stopped
 CHECK PASS postgres healthy again
 CHECK PASS core healthy again (after a core restart if needed)
 CHECK PASS bridge unhealthy while its queue dir is not writable
 CHECK PASS bridge healthy again
-05:02:09Z step 98 secret-grep
+19:47:02Z step 98 secret-grep
 CHECK PASS no secret value in evidence/CR-214 (7 secrets checked)
-05:02:11Z step 99 teardown
+19:47:04Z step 99 teardown
 CHECK PASS teardown: 0 containers
 CHECK PASS teardown: 0 volumes
-05:02:13Z done: 0 failed check(s)
+19:47:09Z done: 0 failed check(s)

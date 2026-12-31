@@ -1,5 +1,5 @@
-$ bash /home/dipen/.toolaah-factory/tmp/1006/tmp.Z6TjQMcokZ/toolaah/ops/pc-deploy/upgrade.sh --project toolaah-cr214-d3d2fe68 --compose-file /home/dipen/.toolaah-factory/tmp/1006/tmp.Z6TjQMcokZ/toolaah/deploy/compose.pc-only.yaml --state-dir /home/dipen/.toolaah-factory/tmp/1006/tmp.Z6TjQMcokZ/state --pin /home/dipen/.toolaah-factory/tmp/1006/tmp.Z6TjQMcokZ/toolaah/ops/pc-deploy/pin/images.lock --backup-dir /home/dipen/.toolaah-factory/tmp/1006/tmp.Z6TjQMcokZ/backups
-upgrade: pre-upgrade backup /home/dipen/.toolaah-factory/tmp/1006/tmp.Z6TjQMcokZ/backups/toolaah-20261231T045821Z
+$ bash /home/dipen/.toolaah-factory/tmp/1006/tmp.M0hIOvGE52/toolaah/ops/pc-deploy/upgrade.sh --project toolaah-cr214-d772c3e8 --compose-file /home/dipen/.toolaah-factory/tmp/1006/tmp.M0hIOvGE52/toolaah/deploy/compose.pc-only.yaml --state-dir /home/dipen/.toolaah-factory/tmp/1006/tmp.M0hIOvGE52/state --pin /home/dipen/.toolaah-factory/tmp/1006/tmp.M0hIOvGE52/toolaah/ops/pc-deploy/pin/images.lock --backup-dir /home/dipen/.toolaah-factory/tmp/1006/tmp.M0hIOvGE52/backups
+upgrade: pre-upgrade backup /home/dipen/.toolaah-factory/tmp/1006/tmp.M0hIOvGE52/backups/toolaah-20261231T194244Z
 role toolaah_app: kept
 role toolaah_mon: kept
 role replicator: kept
@@ -55,7 +55,7 @@ skip 0230_party_contact_dml_grants.sql
 skip 0231_party_contact_normalize.sql
 skip 0232_sheet_import.sql
 migrate: done, 0 applied, 51 skipped
-upgrade: current pin is now a copy of /home/dipen/.toolaah-factory/tmp/1006/tmp.Z6TjQMcokZ/toolaah/ops/pc-deploy/pin/images.lock; previous pin kept as /home/dipen/.toolaah-factory/tmp/1006/tmp.Z6TjQMcokZ/state/previous.pin
+upgrade: current pin is now a copy of /home/dipen/.toolaah-factory/tmp/1006/tmp.M0hIOvGE52/toolaah/ops/pc-deploy/pin/images.lock; previous pin kept as /home/dipen/.toolaah-factory/tmp/1006/tmp.M0hIOvGE52/state/previous.pin
 upgrade: done, ready (readyz: 200)
 [exit 0]
 CHECK PASS upgrade.sh exit 0 (backup, migrate, switch, ready)

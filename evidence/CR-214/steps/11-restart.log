@@ -1,15 +1,15 @@
-$ bash /home/dipen/.toolaah-factory/tmp/1006/tmp.Z6TjQMcokZ/toolaah/ops/pc-deploy/stop.sh --project toolaah-cr214-d3d2fe68 --compose-file /home/dipen/.toolaah-factory/tmp/1006/tmp.Z6TjQMcokZ/toolaah/deploy/compose.pc-only.yaml --state-dir /home/dipen/.toolaah-factory/tmp/1006/tmp.Z6TjQMcokZ/state
+$ bash /home/dipen/.toolaah-factory/tmp/1006/tmp.M0hIOvGE52/toolaah/ops/pc-deploy/stop.sh --project toolaah-cr214-d772c3e8 --compose-file /home/dipen/.toolaah-factory/tmp/1006/tmp.M0hIOvGE52/toolaah/deploy/compose.pc-only.yaml --state-dir /home/dipen/.toolaah-factory/tmp/1006/tmp.M0hIOvGE52/state
 stop: stopped; volumes kept
 [exit 0]
 CHECK PASS stop.sh exit 0
 $ dc ps -a --format table {{.Service}}\t{{.Status}}
 SERVICE                STATUS
-toolaah-core           Exited (0) 1 second ago
-toolaah-postgres       Exited (0) Less than a second ago
-toolaah-secrets-init   Exited (0) 4 seconds ago
-toolaah-wa-bridge      Exited (0) 1 second ago
+toolaah-core           Exited (0) 3 seconds ago
+toolaah-postgres       Exited (0) 1 second ago
+toolaah-secrets-init   Exited (0) 7 seconds ago
+toolaah-wa-bridge      Exited (0) 3 seconds ago
 [exit 0]
-$ bash /home/dipen/.toolaah-factory/tmp/1006/tmp.Z6TjQMcokZ/toolaah/ops/pc-deploy/start.sh --project toolaah-cr214-d3d2fe68 --compose-file /home/dipen/.toolaah-factory/tmp/1006/tmp.Z6TjQMcokZ/toolaah/deploy/compose.pc-only.yaml --state-dir /home/dipen/.toolaah-factory/tmp/1006/tmp.Z6TjQMcokZ/state --ready-timeout 300
+$ bash /home/dipen/.toolaah-factory/tmp/1006/tmp.M0hIOvGE52/toolaah/ops/pc-deploy/start.sh --project toolaah-cr214-d772c3e8 --compose-file /home/dipen/.toolaah-factory/tmp/1006/tmp.M0hIOvGE52/toolaah/deploy/compose.pc-only.yaml --state-dir /home/dipen/.toolaah-factory/tmp/1006/tmp.M0hIOvGE52/state --ready-timeout 300
 start: ready (readyz: 200)
 [exit 0]
 CHECK PASS start.sh exit 0 after stop
@@ -19,27 +19,27 @@ CHECK PASS bridge healthy after restart
 $ dc ps -a --format table {{.Service}}\t{{.Status}}
 SERVICE                STATUS
 toolaah-core           Up 6 seconds (healthy)
-toolaah-postgres       Up 12 seconds (healthy)
-toolaah-secrets-init   Exited (0) 12 seconds ago
-toolaah-wa-bridge      Up 11 seconds (healthy)
+toolaah-postgres       Up 13 seconds (healthy)
+toolaah-secrets-init   Exited (0) 13 seconds ago
+toolaah-wa-bridge      Up 12 seconds (healthy)
 [exit 0]
-$ diff /home/dipen/.toolaah-factory/tmp/1006/tmp.Z6TjQMcokZ/r1 /home/dipen/.toolaah-factory/tmp/1006/tmp.Z6TjQMcokZ/r2
+$ diff /home/dipen/.toolaah-factory/tmp/1006/tmp.M0hIOvGE52/r1 /home/dipen/.toolaah-factory/tmp/1006/tmp.M0hIOvGE52/r2
 [exit 0]
 CHECK PASS rows unchanged across stop/start
 CHECK PASS marker row kept
-$ docker exec ae3eb995138e bash -c f=/var/lib/toolaah/waqueue/.cr214-probe && : > "$f" && rm -f "$f" && echo writable
+$ docker exec 0de6888e380e bash -c f=/var/lib/toolaah/waqueue/.cr214-probe && : > "$f" && rm -f "$f" && echo writable
 writable
 [exit 0]
 CHECK PASS bridge can write its queue dir after restart
 $ dc restart
- Container toolaah-cr214-d3d2fe68-toolaah-core-1  Restarting
- Container toolaah-cr214-d3d2fe68-toolaah-secrets-init-1  Restarting
- Container toolaah-cr214-d3d2fe68-toolaah-postgres-1  Restarting
- Container toolaah-cr214-d3d2fe68-toolaah-wa-bridge-1  Restarting
- Container toolaah-cr214-d3d2fe68-toolaah-secrets-init-1  Started
- Container toolaah-cr214-d3d2fe68-toolaah-core-1  Started
- Container toolaah-cr214-d3d2fe68-toolaah-postgres-1  Started
- Container toolaah-cr214-d3d2fe68-toolaah-wa-bridge-1  Started
+ Container toolaah-cr214-d772c3e8-toolaah-core-1  Restarting
+ Container toolaah-cr214-d772c3e8-toolaah-wa-bridge-1  Restarting
+ Container toolaah-cr214-d772c3e8-toolaah-postgres-1  Restarting
+ Container toolaah-cr214-d772c3e8-toolaah-secrets-init-1  Restarting
+ Container toolaah-cr214-d772c3e8-toolaah-secrets-init-1  Started
+ Container toolaah-cr214-d772c3e8-toolaah-core-1  Started
+ Container toolaah-cr214-d772c3e8-toolaah-wa-bridge-1  Started
+ Container toolaah-cr214-d772c3e8-toolaah-postgres-1  Started
 [exit 0]
 CHECK PASS postgres healthy after compose restart
 CHECK PASS core healthy after compose restart

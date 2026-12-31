@@ -15,6 +15,7 @@ PASS CR-214-root_drop_failures
 PASS AT-NFR-21-a
 PASS AT-NFR-15-a
 PASS CR-214-secret_volumes
+PASS CR-214-pg_config_binds
 PASS AT-NFR-11-a
 PASS healthchecks_implements_port_against_mock
 PASS healthchecks_errors_typed_zero_writes
@@ -69,7 +70,7 @@ PASS compose_no_forbidden_ports
 PASS compose_images_pinned
 PASS compose_rules
 PASS compose_bind_check
-PASS compose_replication_loopback_only
+PASS compose_no_replication
 test: all cases passed
 [exit 0]
 === bash deploy/site/common/test.sh

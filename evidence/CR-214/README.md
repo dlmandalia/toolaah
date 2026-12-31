@@ -37,6 +37,9 @@ Last run: 0 failed checks (`run.log`). In order:
    `SHOW listen_addresses` is `127.0.0.1,172.31.101.10` and `SHOW hba_file` is
    `/etc/toolaah/pg/pg_hba.conf`. Core's sessions are `toolaah_app` (and `toolaah_mon` for its
    monitor pool), never `postgres`. A TCP login as `postgres` without a password is refused.
+   `SHOW max_wal_senders` is `0`, and a logical-replication login (`replication=database`) as
+   `postgres` with its password from the project network is refused (`number of requested
+   standby connections exceeds max_wal_senders (currently 0)`, ADR-052 addendum).
 5. Secrets: core's `/run/secrets` (volume `core-secrets`, read-only) holds exactly its five files,
    each `400 65532:65532`; the bridge's holds only `core_bridge_token`, `400 node`; Postgres sees
    only `pg_superuser_password`.

@@ -13,3 +13,6 @@ toolaah-wa-bridge listening on 0.0.0.0:8080 outbound=shadow
 {"event":"outbox_poll_failed","code":"INTERNAL","num":9001,"retry_in_ms":8000}
 {"event":"outbox_poll_failed","code":"INTERNAL","num":9001,"retry_in_ms":16000}
 {"event":"outbox_poll_failed","code":"INTERNAL","num":9001,"retry_in_ms":1000}
+{"event":"outbox_poll_failed","code":"INTERNAL","num":9001,"retry_in_ms":2000}
+{"event":"outbox_poll_failed","code":"INTERNAL","num":9001,"retry_in_ms":4000}
+{"event":"outbox_poll_failed","code":"INTERNAL","num":9001,"retry_in_ms":8000}

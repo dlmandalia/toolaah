@@ -1,32 +1,32 @@
-$ docker exec a2720e951880 ps -o user=,pid=,args= -C postgres
-postgres       1 /usr/lib/postgresql/16/bin/postgres -D /var/lib/postgresql/data -c synchronous_standby_names= -c config_file=/etc/toolaah/pg/postgresql.conf
-postgres      50 postgres: checkpointer 
-postgres      51 postgres: background writer 
-postgres      53 postgres: walwriter 
-postgres      54 postgres: autovacuum launcher 
-postgres      55 postgres: logical replication launcher 
-postgres     150 postgres: toolaah_app toolaah 172.31.101.3(34340) idle
-postgres     151 postgres: toolaah_mon toolaah 172.31.101.3(34352) idle
-postgres     152 postgres: toolaah_app toolaah 172.31.101.3(34364) idle
-postgres     153 postgres: toolaah_app toolaah 172.31.101.3(34366) idle
-postgres     154 postgres: toolaah_app toolaah 172.31.101.3(34372) idle
-postgres     155 postgres: toolaah_app toolaah 172.31.101.3(34374) idle
+$ docker exec 604042331f6e ps -o user=,pid=,args= -C postgres
+postgres       1 /usr/lib/postgresql/16/bin/postgres -D /var/lib/postgresql/data -c synchronous_standby_names= -c config_file=/etc/toolaah/pg/postgresql.conf -c max_wal_senders=0
+postgres      49 postgres: checkpointer 
+postgres      50 postgres: background writer 
+postgres      52 postgres: walwriter 
+postgres      53 postgres: autovacuum launcher 
+postgres      54 postgres: logical replication launcher 
+postgres     149 postgres: toolaah_app toolaah 172.31.101.3(45168) idle
+postgres     150 postgres: toolaah_mon toolaah 172.31.101.3(45184) idle
+postgres     151 postgres: toolaah_app toolaah 172.31.101.3(45200) idle
+postgres     152 postgres: toolaah_app toolaah 172.31.101.3(45202) idle
+postgres     153 postgres: toolaah_app toolaah 172.31.101.3(45204) idle
+postgres     154 postgres: toolaah_app toolaah 172.31.101.3(45210) idle
 [exit 0]
 CHECK PASS every postgres process runs as postgres
-$ docker top a2720e951880 -o user,pid,comm
+$ docker top 604042331f6e -o user,pid,comm
 USER                PID                 COMMAND
-dnsmasq             1891793             postgres
-dnsmasq             1891914             postgres
-dnsmasq             1891915             postgres
-dnsmasq             1891917             postgres
-dnsmasq             1891918             postgres
-dnsmasq             1891919             postgres
-dnsmasq             1893522             postgres
-dnsmasq             1893526             postgres
-dnsmasq             1893537             postgres
-dnsmasq             1893542             postgres
-dnsmasq             1893544             postgres
-dnsmasq             1893545             postgres
+dnsmasq             3900906             postgres
+dnsmasq             3901194             postgres
+dnsmasq             3901195             postgres
+dnsmasq             3901197             postgres
+dnsmasq             3901198             postgres
+dnsmasq             3901199             postgres
+dnsmasq             3903945             postgres
+dnsmasq             3903946             postgres
+dnsmasq             3903947             postgres
+dnsmasq             3903952             postgres
+dnsmasq             3903954             postgres
+dnsmasq             3903955             postgres
 [exit 0]
 $ psql_su -d postgres -c SHOW listen_addresses -c SHOW hba_file -c SHOW config_file
 127.0.0.1,172.31.101.10
@@ -41,7 +41,6 @@ local|{all}|{toolaah_app,toolaah_mon,toolaah_ro,toolaah_ops}|||scram-sha-256
 host|{all}|{toolaah_app,toolaah_mon,toolaah_ro,toolaah_ops}|172.31.101.0|255.255.255.0|scram-sha-256
 host|{all}|{postgres}|172.31.101.0|255.255.255.0|scram-sha-256
 host|{all}|{toolaah_app,toolaah_mon,toolaah_ro,toolaah_ops}|127.0.0.1|255.255.255.255|scram-sha-256
-host|{replication}|{replicator}|127.0.0.1|255.255.255.255|scram-sha-256
 [exit 0]
 $ psql_su -d postgres -c SELECT usename, datname, client_addr, application_name FROM pg_stat_activity WHERE datname = 'toolaah' AND backend_type = 'client backend' ORDER BY 1, 3
 toolaah_app|toolaah|172.31.101.3|
@@ -53,7 +52,12 @@ toolaah_mon|toolaah|172.31.101.3|
 [exit 0]
 core 172.31.101.3 session users: toolaah_app,toolaah_mon
 CHECK PASS core's sessions log in as toolaah_app (monitor pool: toolaah_mon), never postgres
-$ docker run --rm --network toolaah-cr214-d3d2fe68_default --entrypoint bash sha256:494d107ad3951c9e406023dd063e67c71919ac1cbddf01acdff19fc948bae799 -c PGCONNECT_TIMEOUT=3 psql -X -h toolaah-postgres -U postgres -d postgres -w -c "select 1"
+$ docker run --rm --network toolaah-cr214-d772c3e8_default --entrypoint bash sha256:494d107ad3951c9e406023dd063e67c71919ac1cbddf01acdff19fc948bae799 -c PGCONNECT_TIMEOUT=3 psql -X -h toolaah-postgres -U postgres -d postgres -w -c "select 1"
 psql: error: connection to server at "toolaah-postgres" (172.31.101.10), port 5432 failed: fe_sendauth: no password supplied
 [exit 2]
 CHECK PASS postgres over TCP without a password is refused
+CHECK PASS max_wal_senders is 0 (ADR-052 addendum)
+$ docker run --rm --network toolaah-cr214-d772c3e8_default --entrypoint bash -v /home/dipen/.toolaah-factory/tmp/1006/tmp.M0hIOvGE52/toolaah/deploy/site/pc-single/secrets/pg_superuser_password:/s/pw:ro sha256:494d107ad3951c9e406023dd063e67c71919ac1cbddf01acdff19fc948bae799 -c PGPASSWORD=$(cat /s/pw) PGCONNECT_TIMEOUT=3 psql -X "host=toolaah-postgres user=postgres dbname=toolaah replication=database" -c IDENTIFY_SYSTEM
+psql: error: connection to server at "toolaah-postgres" (172.31.101.10), port 5432 failed: FATAL:  number of requested standby connections exceeds max_wal_senders (currently 0)
+[exit 2]
+CHECK PASS logical replication as postgres over the project network is refused
