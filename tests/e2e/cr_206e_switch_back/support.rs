@@ -194,6 +194,31 @@ pub fn base() -> String {
     }
 }
 
+/// The fixed historical CR-206e change (CR-213): PR #1003's merge
+/// `91dda5e6` has first parent `HIST_BASE` (main before CR-206e) and second
+/// parent `HIST_END` (the CR-206e branch tip). s06 measures the diff scope
+/// between these two, so it gives the same answer on every branch.
+pub const HIST_BASE: &str = "5e18eae84667ae9f68463e3e0aa5f30379d01def";
+pub const HIST_END: &str = "dcf83fbce12482c9a2bce70bb7a0e42d474b100b";
+
+/// Panics with a clear message unless `sha` is a commit in this clone
+/// (a shallow or partial clone may lack the historical CR-206e commits).
+pub fn require_commit(sha: &str) {
+    let out = Command::new("git")
+        .arg("-C")
+        .arg(repo_root())
+        .args(["cat-file", "-e", &format!("{sha}^{{commit}}")])
+        .output()
+        .expect("git must be on PATH");
+    assert!(
+        out.status.success(),
+        "historical CR-206e commit {sha} is missing from this clone (shallow clone?); \
+         fetch full history (e.g. `git fetch --unshallow origin`) and rerun. \
+         This test does not skip. git said: {}",
+        String::from_utf8_lossy(&out.stderr).trim()
+    );
+}
+
 /// The result of one process run.
 #[derive(Debug, Clone)]
 pub struct Run {
