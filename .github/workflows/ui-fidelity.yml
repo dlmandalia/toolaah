@@ -31,7 +31,8 @@ jobs:
         working-directory: toolaah-ui
         run: |
           npm ci
-          nohup npm run dev -- --host 0.0.0.0 --port 5173 > ../app.log 2>&1 &
+          npm run build
+          nohup npx vite preview --host 0.0.0.0 --port 5173 --strictPort > ../app.log 2>&1 &
           for i in $(seq 1 120); do
             if curl -fs http://localhost:5173 >/dev/null; then echo "app up after ${i}s"; exit 0; fi
             sleep 1
