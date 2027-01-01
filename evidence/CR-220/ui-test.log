@@ -1,0 +1,22 @@
+command: cd toolaah-ui && npm test
+exit_code: 0
+timestamp: 2027-01-01T19:10:09+00:00
+os: Linux 6.6.87.2-microsoft-standard-WSL2 (WSL2, Ubuntu)
+commit: af86da6f
+---
+
+> toolaah-ui@0.1.0 test
+> vitest run
+
+
+ RUN  v5.1.2 /home/dipen/toolaah-wt/468-cr-220-ui-fidelity/toolaah-ui
+
+
+ Test Files  47 passed (47)
+      Tests  490 passed (490)
+   Start at  19:10:02
+   Duration  6.53s (environment 52%, tests 29%, import 17%, transform 2%, worker 1%)
+
+Environment  happy-dom was created 47 times · 40.04s total, 52% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments

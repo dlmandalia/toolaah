@@ -1,0 +1,20 @@
+﻿command: cd toolaah-ui && npm run build
+exit_code: 0
+timestamp: 2027-01-02T00:38:04.5643847+05:30
+os: Microsoft Windows NT 10.0.26300.0
+commit: 9d69041a
+---
+
+> toolaah-ui@0.1.0 build
+> vite build
+
+[36mvite v7.3.8 [32mbuilding client environment for production...[36m[39m
+transforming...
+[32mΓ£ô[39m 54 modules transformed.
+rendering chunks...
+computing gzip size...
+[2mdist/[22m[32mindex.html                 [39m[1m[2m  0.40 kB[22m[1m[22m[2m Γöé gzip:  0.26 kB[22m
+[2mdist/[22m[35massets/index-DqRkgh0t.css  [39m[1m[2m  4.68 kB[22m[1m[22m[2m Γöé gzip:  1.60 kB[22m
+[2mdist/[22m[36massets/index-CAZgexai.js   [39m[1m[2m238.27 kB[22m[1m[22m[2m Γöé gzip: 75.03 kB[22m
+[32mΓ£ô built in 1.07s[39m
+

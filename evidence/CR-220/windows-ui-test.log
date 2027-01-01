@@ -1,0 +1,74 @@
+﻿command: cd toolaah-ui && npm test
+exit_code: 0
+timestamp: 2027-01-02T00:38:02.3066323+05:30
+os: Microsoft Windows NT 10.0.26300.0
+commit: 9d69041a
+---
+
+> toolaah-ui@0.1.0 test
+> vitest run
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90mC:/toolaah-wt/468-cr-220-ui-fidelity-winrun/toolaah-ui[39m
+
+ [32mΓ£ô[39m src/api/sse.test.ts [2m([22m[2m19 tests[22m[2m)[22m[32m 47[2mms[22m[39m
+ [32mΓ£ô[39m src/api/client.test.ts [2m([22m[2m13 tests[22m[2m)[22m[32m 49[2mms[22m[39m
+ [32mΓ£ô[39m tests/reallot_impact/reallot_impact.test.tsx [2m([22m[2m14 tests[22m[2m)[22m[32m 256[2mms[22m[39m
+ [32mΓ£ô[39m tests/booking_spot/booking_spot.test.tsx [2m([22m[2m28 tests[22m[2m)[22m[32m 296[2mms[22m[39m
+ [32mΓ£ô[39m tests/query_escalate/query_escalate.test.tsx [2m([22m[2m13 tests[22m[2m)[22m[33m 443[2mms[22m[39m
+ [32mΓ£ô[39m tests/contacts/contacts.test.tsx [2m([22m[2m9 tests[22m[2m)[22m[33m 693[2mms[22m[39m
+ [32mΓ£ô[39m tests/allotment/allotment.test.tsx [2m([22m[2m30 tests[22m[2m)[22m[33m 1109[2mms[22m[39m
+ [32mΓ£ô[39m tests/bookings_list/bookings_list.test.tsx [2m([22m[2m17 tests[22m[2m)[22m[33m 909[2mms[22m[39m
+ [32mΓ£ô[39m tests/pending_delivery/pending_delivery.test.tsx [2m([22m[2m22 tests[22m[2m)[22m[33m 930[2mms[22m[39m
+ [32mΓ£ô[39m tests/held_posts/held_posts.test.tsx [2m([22m[2m17 tests[22m[2m)[22m[33m 1159[2mms[22m[39m
+ [32mΓ£ô[39m tests/overview/overview.test.tsx [2m([22m[2m35 tests[22m[2m)[22m[33m 682[2mms[22m[39m
+ [32mΓ£ô[39m tests/today_eod/today_eod.test.tsx [2m([22m[2m40 tests[22m[2m)[22m[33m 1381[2mms[22m[39m
+ [32mΓ£ô[39m tests/receipts/receipts.test.tsx [2m([22m[2m9 tests[22m[2m)[22m[33m 1582[2mms[22m[39m
+   [32mΓ£ô[39m receipts screen [2m(9)[22m
+     [33m[2mΓ£ô[22m[39m receipts_errors_typed_zero_writes: every failure is typed, shown with Retry, and writes nothing[33m 395[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m receipts entry: brand sent as typed; bad trade, brand or declared weight blocks Save[33m 536[2mms[22m[39m
+ [32mΓ£ô[39m tests/do/do.test.tsx [2m([22m[2m59 tests[22m[2m)[22m[33m 2115[2mms[22m[39m
+ [32mΓ£ô[39m tests/booking_editor/booking_editor.test.tsx [2m([22m[2m31 tests[22m[2m)[22m[33m 2177[2mms[22m[39m
+ [32mΓ£ô[39m tests/dashboard/dashboard_implements_port_against_mock.test.tsx [2m([22m[2m9 tests[22m[2m)[22m[32m 296[2mms[22m[39m
+ [32mΓ£ô[39m tests/notes/notes_list_view_states.test.tsx [2m([22m[2m8 tests[22m[2m)[22m[33m 375[2mms[22m[39m
+ [32mΓ£ô[39m tests/dashboard/dashboard_live_loader.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 21[2mms[22m[39m
+ [32mΓ£ô[39m tests/lib/lib_errors_typed_zero_writes.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 16[2mms[22m[39m
+ [32mΓ£ô[39m tests/invoice_supersede/invoice_supersede.test.tsx [2m([22m[2m7 tests[22m[2m)[22m[32m 285[2mms[22m[39m
+ [32mΓ£ô[39m tests/dashboard/at_fr_33_a.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[33m 325[2mms[22m[39m
+ [32mΓ£ô[39m tests/post_banner/post_banner.test.tsx [2m([22m[2m8 tests[22m[2m)[22m[32m 221[2mms[22m[39m
+ [32mΓ£ô[39m tests/shell/shell_frame.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[32m 111[2mms[22m[39m
+ [32mΓ£ô[39m tests/dashboard/dashboard_errors_typed_zero_writes.test.tsx [2m([22m[2m21 tests[22m[2m)[22m[33m 868[2mms[22m[39m
+ [32mΓ£ô[39m src/App.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[32m 279[2mms[22m[39m
+ [32mΓ£ô[39m tests/settings/ai-order.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[32m 281[2mms[22m[39m
+ [32mΓ£ô[39m tests/shell/shell_implements_port_against_mock.test.tsx [2m([22m[2m6 tests[22m[2m)[22m[33m 481[2mms[22m[39m
+ [32mΓ£ô[39m tests/settings/errors.test.tsx [2m([22m[2m9 tests[22m[2m)[22m[33m 813[2mms[22m[39m
+ [32mΓ£ô[39m tests/shell/shell_errors_typed_zero_writes.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[32m 188[2mms[22m[39m
+ [32mΓ£ô[39m tests/settings/templates.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[32m 227[2mms[22m[39m
+ [32mΓ£ô[39m tests/lib/AT-FR-77-a.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 16[2mms[22m[39m
+ [32mΓ£ô[39m tests/lib/lib_implements_port_against_mock.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 12[2mms[22m[39m
+ [32mΓ£ô[39m tests/lib/AT-FR-34-a.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 16[2mms[22m[39m
+ [32mΓ£ô[39m tests/lib/AT-FR-45-a.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+ [32mΓ£ô[39m tests/bookings_list/format.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 180[2mms[22m[39m
+ [32mΓ£ô[39m tests/settings/vaults.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[32m 198[2mms[22m[39m
+ [32mΓ£ô[39m tests/notes/AT-FR-127-a.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[32m 131[2mms[22m[39m
+ [32mΓ£ô[39m tests/settings/port.test.tsx [2m([22m[2m1 test[22m[2m)[22m[32m 236[2mms[22m[39m
+ [32mΓ£ô[39m tests/shell/dialog_host.test.tsx [2m([22m[2m1 test[22m[2m)[22m[32m 82[2mms[22m[39m
+ [32mΓ£ô[39m tests/settings/unit-changes.test.tsx [2m([22m[2m1 test[22m[2m)[22m[32m 110[2mms[22m[39m
+ [32mΓ£ô[39m tests/shell/toast_host.test.tsx [2m([22m[2m1 test[22m[2m)[22m[32m 76[2mms[22m[39m
+ [32mΓ£ô[39m tests/shell/AT-FR-4-a.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[32m 80[2mms[22m[39m
+ [32mΓ£ô[39m tests/shell/AT-FR-1-a.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[32m 169[2mms[22m[39m
+ [32mΓ£ô[39m tests/lib/lib_ui_fidelity_vs_design_prototype.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32mΓ£ô[39m src/api/gen.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32mΓ£ô[39m tests/notes/AT-FR-127-b.test.tsx [2m([22m[2m1 test[22m[2m)[22m[32m 55[2mms[22m[39m
+ [32mΓ£ô[39m tests/notes/AT-FR-129-a.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[32m 119[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m47 passed[39m[22m[90m (47)[39m
+[2m      Tests [22m [1m[32m490 passed[39m[22m[90m (490)[39m
+[2m   Start at [22m 00:37:47
+[2m   Duration [22m 15.04s[2m (environment 63%, import 21%, tests 11%, transform 5%, worker 1%)[22m
+
+[2mEnvironment [22m [33mhappy-dom was created 47 times[39m[2m ┬╖ 120.43s total, 63% of tracked time[22m
+[2m            [22m [2mcreate it once per worker with [22m[33mpool: 'vmThreads'[39m[2m (keeps per-file isolation) or [22m[33misolate: false[39m[2m (shares it across files)[22m
+[2m            [22m [2mlearn more: https://vitest.dev/guide/improving-performance#test-environments[22m
+
+
