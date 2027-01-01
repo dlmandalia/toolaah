@@ -1,5 +1,5 @@
 ### CR-218: bash factory/checks.sh (branch copy, as the factory-checks workflow runs it) at 3397bcce
-### env: TOOLAAH_TEST_PG_URL=TOOLAAH_TEST_DB_URL=postgres://postgres@127.0.0.1:<port>/postgres (toolaah-cr218-pg16, redacted), TOOLAAH_REQUIRE_PG=1
+### env: TOOLAAH_TEST_PG_URL=TOOLAAH_TEST_DB_URL=postgres://postgres@127.0.0.1:<port>/postgres (toolaah-cr218-pg16, redacted), require-mode=1 (the rust-pg-all require-mode env)
 ### ~/.config/toolaah/test-pg-url bind-mounted (unshare -rm) to the same throwaway URL, so checks.sh never reads the local toolaah-rsc-pg URL
 toolaah checks in /home/dipen/toolaah-wt/469-cr-218-pg-tests
     Checking serde_core v1.0.229

@@ -1,0 +1,77 @@
+### head: c1f15f5d (CR-218: evidence for the 14 tests, rust-pg-all, checks.sh and the PR factory-checks run)
+### worktree diff vs HEAD:  5 files changed, 37 insertions(+), 15 deletions(-)
+### PG: PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+### require-mode=1 (the rust-pg-all require-mode env) TOOLAAH_TEST_DB_URL=TOOLAAH_TEST_PG_URL=postgres://postgres@127.0.0.1:<port>/postgres (container toolaah-cr218r2-pg16)
+### $ cargo test --locked --no-fail-fast -p toolaah-core-bin --features postgres --test ledger_pg --test notes_pg --test wire_read_mount --test wire_wa_flow --test wire_wa_media -- --include-ignored
+    Finished `test` profile [unoptimized] target(s) in 10.80s
+     Running tests/ledger_pg.rs (/home/dipen/.cargo-target/1014/debug/build/toolaah-core-bin/8e4ebf14714e5b3e/out/ledger_pg-8e4ebf14714e5b3e)
+
+running 7 tests
+test append_then_head ... ok
+test invalid_json_is_validation_with_no_write ... ok
+test prod_deps_builds_and_setting_set_appends ... ok
+test reverse_and_verify ... ok
+test reverse_missing_is_not_found ... ok
+test rollback_leaves_no_trace ... ok
+test verify_detects_tamper ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.49s
+
+     Running tests/notes_pg.rs (/home/dipen/.cargo-target/1014/debug/build/toolaah-core-bin/83ea87e698172a2b/out/notes_pg-83ea87e698172a2b)
+
+running 5 tests
+test notes_pg_no_handle_leaves_both_unset ... ok
+test notes_pg_both_jids_set_both_slots_with_no_io ... ok
+test notes_pg_missing_bullion_jid_leaves_settle_unset ... ok
+test notes_pg_empty_delivery_jid_leaves_settle_unset ... ok
+test notes_pg_qty_cut_confirm_settlement_and_note_through_the_router ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.07s
+
+     Running tests/wire_read_mount.rs (/home/dipen/.cargo-target/1014/debug/build/toolaah-core-bin/3fe027184dfd07af/out/wire_read_mount-3fe027184dfd07af)
+
+running 4 tests
+test no_pg_leaves_read_and_metrics_unset ... ok
+test pg_sets_read_and_metrics_with_no_io ... ok
+test metrics_rss_writes_a_row ... ok
+test read_routes_answer_from_db ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.48s
+
+     Running tests/wire_wa_flow.rs (/home/dipen/.cargo-target/1014/debug/build/toolaah-core-bin/a7628a6007b606e0/out/wire_wa_flow-a7628a6007b606e0)
+
+running 18 tests
+test cr166_reply_before_its_question_ack_still_settles ... ok
+test cr165_wa_cut_then_answer_settles_and_posts_to_delivery ... ok
+test cr166_reply_settles_only_the_ask_whose_question_it_quotes ... ok
+test cr165_wa_cut_then_chat_reply_writes_nothing ... ok
+test cr175_wired_ai_fallback_applies_the_answer ... ok
+test cr175_wired_without_ai_url_is_chat ... ok
+test cr176_ambiguous_fix_asks ... ok
+test cr176_bare_number_asks_only_with_asks ... ok
+test cr176_clear_fix_applies ... ok
+test cr176_more_writes_one_new_trade_once ... ok
+test cr176_total_adds_only_the_balance_or_says_already ... ok
+test cr176_total_without_quote_asks ... ok
+test wire_wa_flow_booking_stores_peti_count ... ok
+test wire_wa_flow_booking_writes_trade_react_event_and_done ... ok
+test wire_wa_flow_duplicate_writes_nothing ... ok
+test wire_wa_flow_forced_failure_commits_nothing ... ok
+test wire_wa_flow_outbox_reminder_and_ack ... ok
+test wire_wa_flow_unknown_party_fix_and_cancel_write_nothing ... ok
+
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 19.44s
+
+     Running tests/wire_wa_media.rs (/home/dipen/.cargo-target/1014/debug/build/toolaah-core-bin/21e36aec22d4371c/out/wire_wa_media-21e36aec22d4371c)
+
+running 6 tests
+test cr177_settings_file_codec ... ok
+test cr177_media_route_checks_without_a_db ... ok
+test cr177_media_route_checks_as_mounted ... ok
+test cr177_stub_fixtures_read_by_m28 ... ok
+test cr177_media_route_stores_a_complete_asset ... ok
+test cr177_wired_flow_has_the_file_path ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.51s
+
+### exit: 0

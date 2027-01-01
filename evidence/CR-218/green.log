@@ -2,7 +2,7 @@
 ### worktree diff vs HEAD:  5 files changed, 39 insertions(+), 11 deletions(-)
 ### PG: PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
 ### track_commit_timestamp=on
-### TOOLAAH_REQUIRE_PG=1 TOOLAAH_TEST_DB_URL=TOOLAAH_TEST_PG_URL=postgres://postgres@127.0.0.1:<port>/postgres (container toolaah-cr218-pg16)
+### require-mode=1 (the rust-pg-all require-mode env) TOOLAAH_TEST_DB_URL=TOOLAAH_TEST_PG_URL=postgres://postgres@127.0.0.1:<port>/postgres (container toolaah-cr218-pg16)
 ### $ cargo test --locked -p toolaah-core-bin --features postgres --test app_deps -- --include-ignored
     Finished `test` profile [unoptimized] target(s) in 1.86s
      Running tests/app_deps.rs (/home/dipen/.cargo-target/1014/debug/build/toolaah-core-bin/74a8f00493185e41/out/app_deps-74a8f00493185e41)

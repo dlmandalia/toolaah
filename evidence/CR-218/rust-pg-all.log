@@ -1,7 +1,7 @@
 ### CR-218 local run of ci.yml rust-pg-all step 'Tests of every postgres-feature crate (require mode, --include-ignored)'
 ### HEAD e6b814b3 + CR-218 working-tree changes:  5 files changed, 39 insertions(+), 11 deletions(-)
 ### PG: PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
-### track_commit_timestamp=on TOOLAAH_REQUIRE_PG=1 URL=postgres://postgres@127.0.0.1:<port>/postgres (toolaah-cr218-pg16)
+### track_commit_timestamp=on require-mode=1 (the rust-pg-all require-mode env) URL=postgres://postgres@127.0.0.1:<port>/postgres (toolaah-cr218-pg16)
 ### $ bash -e <step script extracted from .github/workflows/ci.yml>
 === toolaah-alloc (--features postgres)
    Compiling toolaah-alloc v0.1.0 (/home/dipen/toolaah-wt/469-cr-218-pg-tests/crates/toolaah-alloc)

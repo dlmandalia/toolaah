@@ -14,7 +14,7 @@ It was removed afterwards (`docker rm -f toolaah-cr218-pg16`). No other containe
 docker run -d --name toolaah-cr218-pg16 -e POSTGRES_USER=postgres -e POSTGRES_HOST_AUTH_METHOD=trust \
   -p 127.0.0.1::5432 postgres:16 -c track_commit_timestamp=on
 docker port toolaah-cr218-pg16 5432
-export TOOLAAH_TEST_DB_URL=<url> TOOLAAH_TEST_PG_URL=<url> TOOLAAH_REQUIRE_PG=1
+export TOOLAAH_TEST_DB_URL=<url> TOOLAAH_TEST_PG_URL=<url>   # plus require mode = 1, the rust-pg-all env
 ```
 
 `<url>` is `postgres://postgres@127.0.0.1:<port>/postgres` (redacted in every log).
@@ -95,4 +95,51 @@ issue (single_node `DbConfig` in the test), but the files are not in owned_paths
 Run [53145285081 / job 164571997090](https://github.com/dlmandalia/toolaah/actions/runs/53145285081/job/164571997090)
 (head `3397bcce`): the postgres:16 service starts and is healthy, then `cargo test --workspace`
 fails on `ledger_pg` (item 1). Its log has no `pg-tests: PostgreSQL reachable` line, because the
-preflight runs after the workspace tests. AC 9 is not met; see the job's `build.md` (BLOCKED).
+preflight runs after the workspace tests. AC 9 was not met in round 1; see "Round 2" below.
+
+## Round 2 (Lakshmana ruling, ADR-052 addendum, 2027-01-02 00:18)
+
+The ruling widened owned_paths by five files: `crates/toolaah-core-bin/tests/ledger_pg.rs`,
+`notes_pg.rs`, `wire_read_mount.rs`, `wire_wa_flow.rs`, `wire_wa_media.rs`.
+
+- `ledger_pg` (`pg()`), `notes_pg` (the router-flow `PgDb`), `wire_wa_flow` (`Harness::new`) and
+  `wire_wa_media` (`pg_state`, `Wired::new`): `let mut cfg = DbConfig::new(..); cfg.standbys_needed = 0;`.
+  The lazy unreachable-URL `PgDb`s (wiring-only, no connection) are unchanged. Every assertion is kept,
+  claim `DONE` and the exactly-once `msg_claim` checks included. `wire_wa_media`'s module doc no
+  longer says the claim closes need a sync standby.
+- `wire_read_mount` `db_app`: `Settings` is `sheet_unset_settings()`, a strict `MockSettings` whose only
+  expectation is `get("features.sheet")` answering NOT_FOUND (the unset default, as `MapSettings` and
+  `PgSettingRows` answer a missing key). Any other key has no expectation and panics. The sheet feature
+  is not enabled.
+
+Throwaway PG16: container `toolaah-cr218r2-pg16`, same image digest and server `16.16`, started with
+`-c track_commit_timestamp=on` on `127.0.0.1:32788` (chosen by docker, `-p 127.0.0.1::5432`), removed
+afterwards with `docker rm -f`.
+
+| Log | Command | What it shows |
+|---|---|---|
+| `r2-red.log` | Before the round-2 edits: `cargo test --locked --no-fail-fast -p toolaah-core-bin --features postgres --test ledger_pg --test notes_pg --test wire_read_mount --test wire_wa_flow --test wire_wa_media -- --include-ignored` | 28 failures: ledger_pg 7 `QuorumLost`, notes_pg 1, wire_read_mount 2 (`features.sheet` no expectation), wire_wa_flow 17 and wire_wa_media 1 (claim not DONE). |
+| `r2-green.log` | The same command after the edits | ledger_pg 7, notes_pg 5, wire_read_mount 4, wire_wa_flow 18, wire_wa_media 6 passed, 0 failed, no `SKIP`. |
+| `r2-rust-pg-all.log` | The `ci.yml` `rust-pg-all` step, extracted verbatim, with only `--no-fail-fast` added to its `cargo test`, `bash -e` | Exit 0: every postgres-feature crate passes, the `m21_handoff_bench` benches included (`t5_t6`, `t6_release`, `gate_close_20` ok on this run). No `FAILED`, no `SKIP`. |
+| `r2-workspace-no-fail-fast.log` | `cargo test --workspace --locked --no-fail-fast` with the PG env | 2 targets fail: `-p toolaah-db --test db` (item 7 below) and `-p toolaah-e2e --lib` (only the untracked operator holdout's checks; their output is omitted from the log). Every core-bin binary passes. |
+| `r2-toolaah-db.log` | `cargo test --locked -p toolaah-db --test db` with the PG env | Item 7 on its own: 4 `QuorumLost`. |
+| `r2-checks.log` | Branch `bash factory/checks.sh`, with `HOME` pointing at a temp dir whose `.config/toolaah/test-pg-url` holds the throwaway URL (checks.sh prefers that file; the real one points at a non-throwaway PG) | Fails inside `cargo test --workspace` on `toolaah-core-bin --test e2e` `kinds::ac6_each_worker_claims_only_its_kind`: `tuple concurrently updated` at `tests/common/mod.rs:333` (item 8, a flake). |
+| `r2-ci-factory-checks.log` | `gh api repos/dlmandalia/toolaah/actions/jobs/164705187486/logs`, grepped | PR factory-checks run [53187556699 / job 164705187486](https://github.com/dlmandalia/toolaah/actions/runs/53187556699/job/164705187486) (head `20987463`): the five widened binaries pass; `cargo test --workspace` then fails on `toolaah-db --test db` (item 7). The preflight line is not reached. |
+
+Round-1 items 1 to 5 are fixed. Item 6 (benches) passed locally this round.
+
+### Remaining failures (not skipped, ignored or loosened)
+
+7. `toolaah-db` `tests/db/main.rs`: `db::at_nfr_8_a` (`main.rs:201:36`), `db::at_nfr_18_a` (`:249:61`),
+   `db::db_errors_typed_zero_writes` (`:300:61`), `db::cr_157_fetch_text` (`:406:61`):
+   `Error { code: QuorumLost, detail: "standby vps not streaming in sync with flush lag <= 50 ms" }`.
+   Its `config(env)` (`main.rs:81`) builds `DbConfig::new(..)` (vps) for the `compose.test.yml` pair;
+   with `TOOLAAH_TEST_DB_URL` on a standalone PG16 these 4 fail. `toolaah-db` has no `postgres`
+   feature, so `rust-pg-all` never runs it; `factory-checks` does, through `cargo test --workspace`.
+   The crate is byte-for-byte as on main (`git diff origin/main -- crates/toolaah-db` is empty), so it
+   fails the same way on main. The file is outside owned_paths, and spec AC 3 requires that diff to
+   stay empty. **This blocks AC 7 and AC 9.**
+8. `toolaah-core-bin` `tests/e2e` `kinds::ac6_each_worker_claims_only_its_kind`: `PgDatabaseError
+   "tuple concurrently updated"` in `common/mod.rs:333` (parallel `full_db` migrations). It failed in
+   one local checks.sh run and passed in the local no-fail-fast workspace run and in the PR's
+   factory-checks. It is already in `rust-pg-all`'s skip list (U2.00q defect 7). Outside owned_paths.

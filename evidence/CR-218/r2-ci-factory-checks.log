@@ -1,0 +1,133 @@
+# PR #1023 factory-checks run 53187556699 / job 164705187486 (head 20987463), round 2
+# gh api repos/dlmandalia/toolaah/actions/jobs/164705187486/logs > job.log; grep -E <pattern> job.log
+2027-01-01T19:25:16.7719089Z ##[command]/usr/bin/docker pull postgres:16
+2027-01-01T19:25:34.2916467Z healthy
+2027-01-01T19:33:03.0780059Z test result: ok. 21 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.01s
+2027-01-01T19:33:03.0902889Z test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+2027-01-01T19:33:03.1177472Z test result: ok. 18 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.02s
+2027-01-01T19:33:10.1441785Z test result: ok. 25 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 7.02s
+2027-01-01T19:33:10.1603271Z test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+2027-01-01T19:33:10.2287265Z test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+2027-01-01T19:33:10.2380288Z test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+2027-01-01T19:33:10.2500899Z test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+2027-01-01T19:33:10.2645433Z test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+2027-01-01T19:33:10.2851786Z test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+2027-01-01T19:33:10.2953036Z test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+2027-01-01T19:33:11.1543616Z test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.86s
+2027-01-01T19:33:11.1644207Z test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+2027-01-01T19:33:11.1715491Z test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+2027-01-01T19:33:11.1869872Z test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+2027-01-01T19:33:11.2421703Z test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+2027-01-01T19:33:11.2962411Z test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+2027-01-01T19:33:11.3061558Z test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+2027-01-01T19:33:11.3114322Z test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+2027-01-01T19:33:11.3191431Z test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+2027-01-01T19:33:11.5202874Z test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+2027-01-01T19:33:11.5250055Z test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+2027-01-01T19:33:11.5272955Z test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+2027-01-01T19:33:11.5291572Z test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+2027-01-01T19:33:15.0996398Z test result: ok. 59 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.57s
+2027-01-01T19:33:15.1052458Z test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+2027-01-01T19:33:15.5341292Z test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.42s
+2027-01-01T19:33:16.6065094Z test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.07s
+2027-01-01T19:33:17.0686456Z test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.46s
+2027-01-01T19:33:18.4617054Z test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.39s
+2027-01-01T19:33:18.5682826Z test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+2027-01-01T19:33:23.6742232Z test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.10s
+2027-01-01T19:33:23.6773671Z test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+2027-01-01T19:33:23.6859470Z test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+2027-01-01T19:33:23.6966806Z test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+2027-01-01T19:33:23.6997755Z test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+2027-01-01T19:33:23.7081397Z test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+2027-01-01T19:33:23.7494252Z test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+2027-01-01T19:33:23.7650650Z test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+2027-01-01T19:33:23.7746829Z test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+2027-01-01T19:33:23.7870285Z test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+2027-01-01T19:33:23.7961288Z test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+2027-01-01T19:33:23.7977408Z test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+2027-01-01T19:33:23.7989907Z test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+2027-01-01T19:33:23.8003390Z test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+2027-01-01T19:33:23.8015978Z test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+2027-01-01T19:33:26.4865995Z test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.68s
+2027-01-01T19:33:26.4890211Z test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+2027-01-01T19:33:26.5114879Z test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+2027-01-01T19:33:28.9508639Z test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.44s
+2027-01-01T19:33:28.9622088Z test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+2027-01-01T19:33:29.1650029Z test result: ok. 62 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+2027-01-01T19:33:30.2264424Z test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.03s
+2027-01-01T19:33:30.7374040Z test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.48s
+2027-01-01T19:33:32.4093005Z test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.66s
+2027-01-01T19:33:32.4379916Z test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+2027-01-01T19:33:39.1105389Z test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.65s
+2027-01-01T19:33:39.1166959Z test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+2027-01-01T19:33:39.2045429Z test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+2027-01-01T19:33:39.2054811Z      Running tests/ledger_pg.rs (target/debug/build/toolaah-core-bin/2bdea4ce03211933/out/ledger_pg-2bdea4ce03211933)
+2027-01-01T19:33:40.9455823Z      Running tests/notes_pg.rs (target/debug/build/toolaah-core-bin/0a1cb802d0b72440/out/notes_pg-0a1cb802d0b72440)
+2027-01-01T19:33:40.9458818Z test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.73s
+2027-01-01T19:33:41.3277337Z test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.35s
+2027-01-01T19:33:41.5736613Z test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
+2027-01-01T19:33:41.5835073Z test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+2027-01-01T19:33:41.6392013Z test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+2027-01-01T19:33:42.2025167Z test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.53s
+2027-01-01T19:33:42.2127042Z test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+2027-01-01T19:33:42.2275776Z test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+2027-01-01T19:33:42.5936610Z test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.34s
+2027-01-01T19:34:02.0752779Z test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 19.46s
+2027-01-01T19:34:02.1770888Z test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+2027-01-01T19:34:02.5021262Z test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.29s
+2027-01-01T19:34:02.7460922Z test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
+2027-01-01T19:34:03.8349020Z test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.06s
+2027-01-01T19:34:04.3719107Z test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.51s
+2027-01-01T19:34:04.5157307Z test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+2027-01-01T19:34:04.6319945Z test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+2027-01-01T19:34:04.7476278Z test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+2027-01-01T19:34:04.8373248Z test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+2027-01-01T19:34:04.8456440Z test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+2027-01-01T19:34:04.9647394Z test result: ok. 2 passed; 0 failed; 6 ignored; 0 measured; 0 filtered out; finished in 0.09s
+2027-01-01T19:34:05.2953680Z test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.29s
+2027-01-01T19:34:05.3093748Z test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+2027-01-01T19:34:05.3249761Z test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+2027-01-01T19:34:05.6304234Z test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.30s
+2027-01-01T19:34:06.0663574Z test result: ok. 4 passed; 0 failed; 5 ignored; 0 measured; 0 filtered out; finished in 0.41s
+2027-01-01T19:34:06.0758052Z test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+2027-01-01T19:34:08.8868495Z test result: ok. 28 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.78s
+2027-01-01T19:34:08.9678056Z test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+2027-01-01T19:34:08.9732928Z test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+2027-01-01T19:34:08.9878667Z test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+2027-01-01T19:34:09.0187271Z test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+2027-01-01T19:34:09.0419056Z test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+2027-01-01T19:34:09.0669164Z test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+2027-01-01T19:34:09.0770483Z test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+2027-01-01T19:34:09.0922011Z test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+2027-01-01T19:34:09.3052756Z test result: ok. 6 passed; 0 failed; 5 ignored; 0 measured; 0 filtered out; finished in 0.18s
+2027-01-01T19:34:09.3088295Z      Running tests/wire_read_mount.rs (target/debug/build/toolaah-core-bin/407959bc610b1b5b/out/wire_read_mount-407959bc610b1b5b)
+2027-01-01T19:34:09.4009467Z test result: ok. 2 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.07s
+2027-01-01T19:34:13.1321262Z test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.70s
+2027-01-01T19:34:13.5338015Z test result: ok. 4 passed; 0 failed; 3 ignored; 0 measured; 0 filtered out; finished in 0.37s
+2027-01-01T19:34:14.9913458Z test result: ok. 15 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 1.42s
+2027-01-01T19:34:15.2825970Z test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s
+2027-01-01T19:34:15.5351442Z test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+2027-01-01T19:34:15.6465300Z test result: ok. 9 passed; 0 failed; 9 ignored; 0 measured; 0 filtered out; finished in 0.08s
+2027-01-01T19:34:15.6480872Z      Running tests/wire_wa_flow.rs (target/debug/build/toolaah-core-bin/2451f07e6ad6414a/out/wire_wa_flow-2451f07e6ad6414a)
+2027-01-01T19:34:22.9855982Z test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.33s
+2027-01-01T19:34:22.9868016Z      Running tests/wire_wa_media.rs (target/debug/build/toolaah-core-bin/dfa8acf3ec8157e6/out/wire_wa_media-dfa8acf3ec8157e6)
+2027-01-01T19:34:25.0568276Z test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.06s
+2027-01-01T19:34:25.0975016Z test result: ok. 12 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.03s
+2027-01-01T19:34:25.5214154Z test result: ok. 26 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.39s
+2027-01-01T19:34:25.5241408Z test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+2027-01-01T19:34:25.5245562Z      Running tests/db/main.rs (target/debug/build/toolaah-db/f0502617ed9c8299/out/db-f0502617ed9c8299)
+2027-01-01T19:34:25.5327790Z test db::cr_157_fetch_text ... FAILED
+2027-01-01T19:34:25.5384428Z test db::at_nfr_8_a ... FAILED
+2027-01-01T19:34:25.5414586Z test db::at_nfr_18_a ... FAILED
+2027-01-01T19:34:25.5508710Z test db::db_errors_typed_zero_writes ... FAILED
+2027-01-01T19:34:25.5529819Z thread 'db::cr_157_fetch_text' (24722) panicked at crates/toolaah-db/tests/db/main.rs:406:61:
+2027-01-01T19:34:25.5530618Z called `Result::unwrap()` on an `Err` value: Error { code: QuorumLost, detail: "standby vps not streaming in sync with flush lag <= 50 ms", fields: [], ask_id: None }
+2027-01-01T19:34:25.5532635Z thread 'db::at_nfr_8_a' (24721) panicked at crates/toolaah-db/tests/db/main.rs:201:36:
+2027-01-01T19:34:25.5533341Z called `Result::unwrap()` on an `Err` value: Error { code: QuorumLost, detail: "standby vps not streaming in sync with flush lag <= 50 ms", fields: [], ask_id: None }
+2027-01-01T19:34:25.5534664Z thread 'db::at_nfr_18_a' (24720) panicked at crates/toolaah-db/tests/db/main.rs:249:61:
+2027-01-01T19:34:25.5535442Z called `Result::unwrap()` on an `Err` value: Error { code: QuorumLost, detail: "standby vps not streaming in sync with flush lag <= 50 ms", fields: [], ask_id: None }
+2027-01-01T19:34:25.5537321Z thread 'db::db_errors_typed_zero_writes' (24730) panicked at crates/toolaah-db/tests/db/main.rs:300:61:
+2027-01-01T19:34:25.5538101Z called `Result::unwrap()` on an `Err` value: Error { code: QuorumLost, detail: "standby vps not streaming in sync with flush lag <= 50 ms", fields: [], ask_id: None }
+2027-01-01T19:34:25.5540740Z test result: FAILED. 5 passed; 4 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+2027-01-01T19:34:25.5566935Z error: test failed, to rerun pass `-p toolaah-db --test db`
+2027-01-01T19:34:25.6270576Z ##[error]Process completed with exit code 101.

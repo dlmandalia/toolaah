@@ -1,5 +1,5 @@
 ### CR-218: ci.yml rust-pg-all step for toolaah-core-bin only, same skip list, plus cargo --no-fail-fast to list every failing test binary
-### HEAD 3397bcce; PG 16.16 (Debian 16.16-1.pgdg13+1), track_commit_timestamp=on, TOOLAAH_REQUIRE_PG=1, URL redacted (toolaah-cr218-pg16)
+### HEAD 3397bcce; PG 16.16 (Debian 16.16-1.pgdg13+1), track_commit_timestamp=on, require-mode=1 (the rust-pg-all require-mode env), URL redacted (toolaah-cr218-pg16)
 === toolaah-core-bin (--features postgres)
 warning: unused dependency `toolaah-sheet`
   --> crates/toolaah-core-bin/Cargo.toml:52:1
