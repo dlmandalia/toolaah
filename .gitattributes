@@ -1,0 +1,5 @@
+# CR-219: sources that static tests read as text and match on `\n`-terminated anchors or lines
+# keep LF on every checkout, including Windows with core.autocrlf=true (evidence/CR-219/README.md).
+*.rs text eol=lf
+*.sql text eol=lf
+contracts/sql/lock_order.txt text eol=lf
