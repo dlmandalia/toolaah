@@ -1,6 +1,6 @@
 //! CR-157: `create_in_tx` in a real `PgDb` txn with the real `PgLedger`. Each case runs on a fresh
-//! schema and prints `SKIP` without `TOOLAAH_TEST_DB_URL`. `PgDb::tx` runs the quorum pre-check,
-//! so the database is the `compose.test.yml` `db` pair (sync standby `vps`).
+//! schema and prints `SKIP` without `TOOLAAH_TEST_DB_URL`. The `PgDb` is single_node
+//! (`standbys_needed = 0`), as in the PC-only product, so a standalone PG16 serves.
 
 use std::future::Future;
 use std::pin::Pin;
@@ -50,7 +50,9 @@ async fn setup(name: &str) -> Option<(TestDb, PgDb, PgLedger)> {
         .execute(&db.pool)
         .await
         .unwrap();
-    let pg = PgDb::new(DbConfig::new(db.scoped_url()), Arc::new(WaitClock)).unwrap();
+    let mut cfg = DbConfig::new(db.scoped_url());
+    cfg.standbys_needed = 0;
+    let pg = PgDb::new(cfg, Arc::new(WaitClock)).unwrap();
     let ledger = PgLedger::new(db.pool.clone());
     Some((db, pg, ledger))
 }

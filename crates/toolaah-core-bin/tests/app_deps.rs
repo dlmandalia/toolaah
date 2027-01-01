@@ -3,8 +3,9 @@
 //! and 7). The settings (M04 over `PgSettingRows`) and outbox (M21 over `PgOutboxStore`) halves are
 //! built on a `full_db` schema with the `SeqLedger` double injected through `prod_deps_with`
 //! (`prod_deps` over the real M02 `PgLedger` is in `ledger_pg.rs`). A `deps: None` start on a
-//! `MockDb` connector exits 4 naming the missing `PgDb`. Without `TOOLAAH_TEST_DB_URL` the DB tests print
-//! `SKIP db` and return.
+//! `MockDb` connector exits 4 naming the missing `PgDb`. The DB tests run single_node
+//! (`standbys_needed = 0`) on a standalone PG16. Without `TOOLAAH_TEST_DB_URL` they print `SKIP db`
+//! and return.
 
 mod common;
 
@@ -24,9 +25,11 @@ use toolaah_types::Version;
 /// ("tuple concurrently updated").
 static DB: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
 
-/// A `PgDb` on `db`'s schema, timed on `clock`.
+/// A single_node `PgDb` on `db`'s schema, timed on `clock`.
 fn pg(db: &TestDb, clock: Arc<dyn Clock>) -> Arc<PgDb> {
-    Arc::new(PgDb::new(DbConfig::new(scoped_url(&db.schema)), clock).unwrap())
+    let mut cfg = DbConfig::new(scoped_url(&db.schema));
+    cfg.standbys_needed = 0;
+    Arc::new(PgDb::new(cfg, clock).unwrap())
 }
 
 /// Seeds `setting` rows `(key, ver, value)` stamped at `set_at` microseconds.
