@@ -59,13 +59,13 @@ async function prep(page, target, screen, actions) {
   await page.goto(url(target.base, target.path), { waitUntil: 'networkidle' });
   await page.addStyleTag({ content: NORM });
   await page.evaluate(() => document.fonts.ready);
-  for (const a of actions) {
+  for (const a of actions) try {
     const l = a.selector ? page.locator(a.selector).first() : null;
     if (a.do === 'hover') await l.hover(); else if (a.do === 'focus') await l.focus();
     else if (a.do === 'click') await l.click(); else if (a.do === 'fill') await l.fill(a.value ?? '');
     else if (a.do === 'press') await page.keyboard.press(a.key); else if (a.do === 'eval') await page.evaluate(a.js);
     else if (a.do === 'wait') await page.waitForTimeout(a.ms ?? 0); else throw new Error('unknown action ' + a.do);
-  }
+  } catch (e) { throw new Error(`${target.side} ${a.do} ${a.selector || a.key || ''}: ${String(e && e.message || e).split('\n')[0]}`); }
   if (!actions.some(a => a.do === 'hover')) await page.mouse.move(-1, -1);
   const mask = [...(cfg.mask || []), ...(screen.mask || [])].map(s => page.locator(s));
   const png = await page.screenshot({ fullPage: true, animations: 'disabled', caret: 'hide', mask, maskColor: '#FF00FF', scale: 'css' });
@@ -89,9 +89,9 @@ try {
       const id = `${screen.name}__${bp.name}__${state.name}`.replace(/[^\w.-]+/g, '-');
       const page = await ctx.newPage();
       try {
-        const P = await prep(page, { base: cfg.prototypeBase, path: screen.prototype }, screen, actionsFor(cfg, state, 'prototype'));
+        const P = await prep(page, { side: 'prototype', base: cfg.prototypeBase, path: screen.prototype }, screen, actionsFor(cfg, state, 'prototype'));
         await appFixture(page);
-        const A = await prep(page, { base: cfg.appBase, path: screen.app }, screen, actionsFor(cfg, state, 'app'));
+        const A = await prep(page, { side: 'app', base: cfg.appBase, path: screen.app }, screen, actionsFor(cfg, state, 'app'));
         // a11y on the built app in this state
         const axe = await new AxeBuilder({ page }).analyze();
         const bad = axe.violations.filter(v => T.axeFail.includes(v.impact));
