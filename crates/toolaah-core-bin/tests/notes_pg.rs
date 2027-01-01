@@ -13,9 +13,8 @@
 //!   entity, party, issuer, the priced trade with two unreleased allocations (receipt, bars) and the
 //!   answer's `msg_claim`. Test doubles, each only where main has no impl: the `Read` port (marked
 //!   mock), and in `Deps` the M04 settings (`MapSettings`; no Postgres `SettingRows`), the M21
-//!   outbox mock and the M02 ledger double (no Postgres `Ledger`). The `PgDb` runs single_node
-//!   (`standbys_needed = 0`) on a standalone PG16. Without `TOOLAAH_TEST_DB_URL` the flow prints
-//!   `SKIP db`.
+//!   outbox mock and the M02 ledger double (no Postgres `Ledger`). Without `TOOLAAH_TEST_DB_URL`
+//!   the flow prints `SKIP db`.
 // The port `Error` is >= 256 bytes by design (04-lld/00-error-codes §1); allowed here as in state.rs.
 #![allow(clippy::result_large_err)]
 

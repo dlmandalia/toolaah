@@ -2,9 +2,8 @@
 //! CR-128 (D-608): the M02 `PgLedger` on a `full_db` schema. `append` and `reverse` run in a
 //! `PgDb::tx()`; `ledger_head` and the `event` rows are read back on a test connection, and
 //! `verify_chain` walks the chain that was written (JSON in non-canonical spacing included).
-//! `prod_deps` builds `PgLedger` and `setting.set` appends through it. The `PgDb` runs single_node
-//! (`standbys_needed = 0`) on a standalone PG16. Without `TOOLAAH_TEST_DB_URL` each test prints
-//! `SKIP db` and returns.
+//! `prod_deps` builds `PgLedger` and `setting.set` appends through it. Without
+//! `TOOLAAH_TEST_DB_URL` each test prints `SKIP db` and returns.
 
 mod common;
 
@@ -23,7 +22,8 @@ use toolaah_types::{EventSeq, Version};
 /// ("tuple concurrently updated").
 static DB: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
 
-/// A single_node `PgDb` on `db`'s schema, timed on `clock`.
+/// A single_node (`standbys_needed = 0`) `PgDb` on `db`'s schema, timed on `clock`, for a
+/// standalone PG16.
 fn pg(db: &TestDb, clock: Arc<dyn Clock>) -> Arc<PgDb> {
     let mut cfg = DbConfig::new(scoped_url(&db.schema));
     cfg.standbys_needed = 0;
