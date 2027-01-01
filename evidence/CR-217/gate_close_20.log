@@ -1,0 +1,27 @@
+date: 2026-12-31T14:01:48Z
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 / Ubuntu 24.04.4 LTS
+rust: rustc 1.100.0 (0ef1bc386 2026-11-09)
+commit: 363104cb (factory/467-cr-217-ci-environment)
+$ docker run -d --name cr217-pg16-3412016 -e POSTGRES_USER=postgres -e POSTGRES_HOST_AUTH_METHOD=trust -p 127.0.0.1:51615:5432 postgres:16 -c track_commit_timestamp=on
+postgres: postgres (PostgreSQL) 16.16 (Debian 16.16-1.pgdg13+1)
+container: cr217-pg16-3412016 on 127.0.0.1:51615 (trust, no password)
+SHOW track_commit_timestamp -> on
+TOOLAAH_TEST_PG_URL=postgres://postgres@127.0.0.1:51615/postgres
+$ cargo test -p toolaah-outbox --locked --features pg-tests --test m21_handoff_bench -- --include-ignored
+   Compiling toolaah-ports v0.1.0 (/home/dipen/toolaah-wt/467-cr-217-ci-environment/contracts/ports)
+   Compiling toolaah-metrics v0.1.0 (/home/dipen/toolaah-wt/467-cr-217-ci-environment/crates/toolaah-metrics)
+   Compiling toolaah-outbox v0.1.0 (/home/dipen/toolaah-wt/467-cr-217-ci-environment/crates/toolaah-outbox)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 6.47s
+     Running tests/m21_handoff_bench/main.rs (/home/dipen/.cargo-target/1013/debug/build/toolaah-outbox/4153ef5b2fd7ccc5/out/m21_handoff_bench-4153ef5b2fd7ccc5)
+
+running 6 tests
+test lock_order::lock_order_forward_contention ... ok
+test lock_order::lock_order_forward_pg_locks ... ok
+test bench::t6_release ... ok
+test bench::t5_t6 ... ok
+test bench::gate_close_20 ... ok
+test lock_order::lock_order_inverted ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 24.95s
+
+exit: 0

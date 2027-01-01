@@ -2,7 +2,9 @@
 //! tests' style, and helpers that drive the router in process with `oneshot`.
 
 use std::future::Future;
-use std::path::{Path, PathBuf};
+#[cfg(unix)]
+use std::path::Path;
+use std::path::PathBuf;
 use std::pin::Pin;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -84,6 +86,7 @@ impl TempUi {
     }
 
     /// The folder above the root, which holds `secret.txt`.
+    #[cfg(unix)]
     pub fn base(&self) -> &Path {
         &self.base
     }

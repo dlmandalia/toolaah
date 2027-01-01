@@ -1,0 +1,40 @@
+# CR-217 excerpts (grep of the GitHub job log; full log at the job URL in ci-checks.md)
+### PR-run-52965479409-(4466512e)
+2026-12-31T12:34:22.9252959Z ##[command]/usr/bin/docker pull mcr.microsoft.com/playwright:v1.65.1-noble
+2026-12-31T12:34:39.9651565Z Status: Downloaded newer image for mcr.microsoft.com/playwright:v1.65.1-noble
+2026-12-31T12:34:39.9889041Z mcr.microsoft.com/playwright:v1.65.1-noble
+2026-12-31T12:34:39.9979890Z ##[command]/usr/bin/docker create --name 89dbd9fc7b7c4d1e9f0184145c74f49e_mcrmicrosoftcomplaywrightv1651noble_844b69 --label 1835aa --workdir /__w/toolaah/toolaah --network github_network_4ced5814795d45eab7791ce281f7ec45 --user 1001 --ipc=host -e "HOME=/github/home" -e GITHUB_ACTIONS=true -e CI=true -v "/var/run/docker.sock":"/var/run/docker.sock" -v "/home/runner/work
+2026-12-31T12:34:53.0154186Z app up after 2s
+2026-12-31T12:35:27.3287849Z locator.hover: Timeout 30000ms exceeded.
+2026-12-31T12:35:27.3288668Z   - waiting for locator('#loginForm button.primary').first()
+2026-12-31T12:35:27.3291014Z   log: [ "  - waiting for locator('#loginForm button.primary').first()" ],
+2026-12-31T12:35:27.3291652Z   name: 'TimeoutError'
+2026-12-31T12:35:27.3474818Z ##[error]Process completed with exit code 1.
+
+
+### PR-run-53028303202-job-164198193269-(9a260e69)
+2026-12-31T19:50:09.9336334Z ##[command]/usr/bin/docker pull mcr.microsoft.com/playwright:v1.65.1-noble
+2026-12-31T19:50:28.7880619Z Status: Downloaded newer image for mcr.microsoft.com/playwright:v1.65.1-noble
+2026-12-31T19:50:28.7886347Z mcr.microsoft.com/playwright:v1.65.1-noble
+2026-12-31T19:50:28.8026653Z ##[command]/usr/bin/docker create --name 200e3ed286c64ec2a30cd70cf316d6b1_mcrmicrosoftcomplaywrightv1651noble_dfcdeb --label e2a571 --workdir /__w/toolaah/toolaah --network github_network_84a9aba0cbfe4606b549725ee5b8a775 --user 1001 --ipc=host -e "HOME=/github/home" -e GITHUB_ACTIONS=true -e CI=true -v "/var/run/docker.sock":"/var/run/docker.sock" -v "/home/runner/work":"/__w" -v "/home/runner/actions-runner/extracted/externals":"/__e":ro -v "/home/runner/work/_temp":"/__w/_temp" -v "/home/runner/work/_actions":"/__w/_actions" -v "/opt/hostedtoolcache":"/__t" -v "/home/runner/work/_temp/_github_home":"/github/home" -v "/home/runner/work/_temp/_github_workflow":"/github/workflow" --entrypoint "tail" mcr.microsoft.com/playwright:v1.65.1-noble "-f" "/dev/null"
+2026-12-31T19:50:41.1270007Z app up after 2s
+2026-12-31T19:51:15.1423928Z locator.hover: Timeout 30000ms exceeded.
+2026-12-31T19:51:15.1424505Z   - waiting for locator('#loginForm button.primary').first()
+2026-12-31T19:51:15.1426022Z   log: [ "  - waiting for locator('#loginForm button.primary').first()" ],
+2026-12-31T19:51:15.1426379Z   name: 'TimeoutError'
+2026-12-31T19:51:15.1544069Z ##[error]Process completed with exit code 1.
+
+
+### PR-head-run-53084541038-job-164381765727-(c3786266)
+2027-01-01T03:49:58.7924082Z ##[command]/usr/bin/docker pull mcr.microsoft.com/playwright:v1.65.1-noble
+2027-01-01T03:50:21.7902329Z Status: Downloaded newer image for mcr.microsoft.com/playwright:v1.65.1-noble
+2027-01-01T03:50:21.8070858Z mcr.microsoft.com/playwright:v1.65.1-noble
+2027-01-01T03:50:21.8180417Z ##[command]/usr/bin/docker create --name 10c8c4c359ee4ae7b5c01241f134a80a_mcrmicrosoftcomplaywrightv1651noble_d71743 --label dad347 --workdir /__w/toolaah/toolaah --network github_network_d93f4e9261eb411089624c3ee3d3b7c6 --user 1001 --ipc=host -e "HOME=/github/home" -e GITHUB_ACTIONS=true -e CI=true -v "/var/run/docker.sock":"/var/run/docker.sock" -v "/home/runner/work":"/__w" -v "/home/runner/actions-runner/cached/2.338.2/externals":"/__e":ro -v "/home/runner/work/_temp":"/__w/_temp" -v "/home/runner/work/_actions":"/__w/_actions" -v "/opt/hostedtoolcache":"/__t" -v "/home/runner/work/_temp/_github_home":"/github/home" -v "/home/runner/work/_temp/_github_workflow":"/github/workflow" --entrypoint "tail" mcr.microsoft.com/playwright:v1.65.1-noble "-f" "/dev/null"
+2027-01-01T03:50:35.2147412Z [36;1m  if curl -fs http://localhost:5173 >/dev/null; then echo "app up after ${i}s"; exit 0; fi[0m
+2027-01-01T03:50:35.2148780Z [36;1mecho "app did not open port 5173 within 120 s"; cat ../app.log; exit 1[0m
+2027-01-01T03:50:40.7525795Z app up after 2s
+2027-01-01T03:51:14.7696768Z locator.hover: Timeout 30000ms exceeded.
+2027-01-01T03:51:14.7697602Z   - waiting for locator('#loginForm button.primary').first()
+2027-01-01T03:51:14.7699465Z   log: [ "  - waiting for locator('#loginForm button.primary').first()" ],
+2027-01-01T03:51:14.7699928Z   name: 'TimeoutError'
+2027-01-01T03:51:14.7813726Z ##[error]Process completed with exit code 1.

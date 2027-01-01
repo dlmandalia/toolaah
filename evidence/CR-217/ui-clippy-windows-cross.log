@@ -1,0 +1,4 @@
+# CR-217 Windows cross clippy (x86_64-pc-windows-gnu from WSL2), 2026-12-31T12:15:34Z, HEAD cef97c00
+$ CARGO_TARGET_DIR=/tmp/cr217-win cargo clippy -p toolaah-api --all-targets --locked --target x86_64-pc-windows-gnu -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.10s
+exit=0

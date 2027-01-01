@@ -19,6 +19,8 @@ jobs:
         os: [ubuntu-latest, windows-latest]
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: Install the toolchain pinned in rust-toolchain.toml
         run: rustup toolchain install
       - run: cargo check --workspace --all-targets --locked
@@ -88,6 +90,8 @@ jobs:
       TOOLAAH_REQUIRE_PG: "1"
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: Install the toolchain pinned in rust-toolchain.toml
         run: rustup toolchain install
       - name: Preflight (URL set, PostgreSQL reachable)
@@ -97,6 +101,27 @@ jobs:
             exit 1
           fi
           pg_isready -h 127.0.0.1 -p 5432 -U postgres
+      # CR-217: gate_close_20 needs track_commit_timestamp=on. Service options cannot pass `-c` to
+      # the server, so set it with ALTER SYSTEM, restart the container and check it took.
+      - name: Turn on track_commit_timestamp (ALTER SYSTEM, restart, SHOW)
+        run: |
+          psql -h 127.0.0.1 -p 5432 -U postgres -c "ALTER SYSTEM SET track_commit_timestamp = on"
+          docker restart ${{ job.services.postgres.id }}
+          ready=0
+          for i in $(seq 1 60); do
+            if pg_isready -h 127.0.0.1 -p 5432 -U postgres; then ready=1; break; fi
+            sleep 1
+          done
+          if [ "$ready" -ne 1 ]; then
+            echo "PostgreSQL not ready within 60 s after restart" >&2
+            exit 1
+          fi
+          setting="$(psql -h 127.0.0.1 -p 5432 -U postgres -tAc "SHOW track_commit_timestamp")"
+          echo "track_commit_timestamp=$setting"
+          if [ "$setting" != "on" ]; then
+            echo "track_commit_timestamp is '$setting', expected 'on'" >&2
+            exit 1
+          fi
       - name: skip_means_fail lint self-test
         run: python3 tools/skip-lint/test_skip_lint.py -v
       - name: skip_means_fail lint
