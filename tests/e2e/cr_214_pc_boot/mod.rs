@@ -36,4 +36,4 @@ mod tests_probe;
 mod stack;
 
 #[cfg(all(test, unix))]
-mod tests_docker;
+pub(crate) mod tests_docker;

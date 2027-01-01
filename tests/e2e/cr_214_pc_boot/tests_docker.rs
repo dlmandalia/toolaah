@@ -149,12 +149,18 @@ fn d01_images_pins_and_self_tests() {
 /// - stop/start keeps the data and a writable queue; a root-owned file in
 ///   an existing pgdata is handed back to postgres on start;
 /// - unhealthy is reported: core while Postgres is stopped, the bridge
-///   while its queue dir is not writable; both recover;
+///   while its queue dir is not writable; bridge recovers, core recovers
+///   after a core restart (automatic core recovery is CR-215);
 /// - secrets-init replaces a stale copy and fails on an empty source;
 /// - no secret value appears in any output or container log.
 #[test]
 #[ignore = "needs Docker and the pinned images; boots a full isolated stack (~10 min)"]
 fn d02_fresh_stack_boot_db_backup_restart() {
+    run_fresh_stack(false);
+}
+
+/// Shared body. require_auto_recovery is true only for the CR-215 holdout.
+pub(crate) fn run_fresh_stack(require_auto_recovery: bool) {
     let mut s = Stack::new();
     let me = my_uid();
     let check_host_secrets = |s: &Stack, when: &str| {
@@ -389,10 +395,31 @@ fn d02_fresh_stack_boot_db_backup_restart() {
     let pgc = s.cid(PG);
     docker_ok(&["stop", "-t", "10", &pgc]);
     s.wait_health(CORE, "unhealthy", 300);
+    let core_before = s.cid(CORE);
+    let started_before = s.inspect(&core_before, "{{.State.StartedAt}}");
     docker_ok(&["start", &pgc]);
-    s.wait_for("recovered after Postgres restart", 300, |s| {
-        [PG, CORE, BRIDGE].iter().all(|n| s.health(n) == "healthy")
-    });
+    if require_auto_recovery {
+        // Moved to CR-215 (#1010), ADR-052 2027-01-01: core recovers by itself.
+        s.wait_for("recovered after Postgres restart", 300, |s| {
+            [PG, CORE, BRIDGE].iter().all(|n| s.health(n) == "healthy")
+        });
+        assert_eq!(s.cid(CORE), core_before, "core must not be recreated to recover");
+        assert_eq!(
+            s.inspect(&core_before, "{{.State.StartedAt}}"),
+            started_before,
+            "core must recover after a Postgres-only restart without restarting"
+        );
+        assert_eq!(host_readyz(s.port), Ok(200), "readyz after Postgres-only restart");
+    } else {
+        // CR-214 requires core to report unhealthy while Postgres is stopped.
+        // Automatic core recovery is checked by recovery_cr215 (CR-215, #1010).
+        s.wait_health(PG, "healthy", 300);
+        let r = s.compose_cmd(&["restart", CORE], 600);
+        assert!(r.ok(), "compose restart core after Postgres-only restart\n{}", r.show());
+        s.wait_for("healthy after Postgres start and core restart", 300, |s| {
+            [PG, CORE, BRIDGE].iter().all(|n| s.health(n) == "healthy")
+        });
+    }
     let mode = docker_ok(&["exec", &br, "stat", "-c", "%a", "/var/lib/toolaah/waqueue"]).trim().to_string();
     docker_ok(&["exec", "-u", "0", &br, "chmod", "0555", "/var/lib/toolaah/waqueue"]);
     s.wait_health(BRIDGE, "unhealthy", 300);
