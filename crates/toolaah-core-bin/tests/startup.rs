@@ -12,6 +12,7 @@ use common::*;
 use toolaah_clock::Clock;
 use toolaah_core_bin::app::{self, PgMon};
 use toolaah_core_bin::state::{FenceProbe, Mode, Mon, PORTS, StateBuilder, acquire, fenced};
+use toolaah_db::db::MonConn;
 use toolaah_ports::{ErrorCode, MODULE_PORTS, MockDb};
 
 #[tokio::test]
@@ -306,7 +307,11 @@ async fn pg_mon_reads_fence_and_l0() {
         require_pg::skip("SKIP db: no test database");
         return;
     };
-    let mon = PgMon::new(db.connect().await);
+    let mon = PgMon::new(
+        MonConn::connect_with(db.opts.clone(), clock())
+            .await
+            .unwrap(),
+    );
     let probe = mon.fence_probe().await.unwrap();
     assert!(!probe.read_only);
     assert!(probe.wal_end > 0);

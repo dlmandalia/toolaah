@@ -164,9 +164,8 @@ use std::process::ExitCode;
 use std::sync::Arc;
 use std::time::Duration;
 
-use sqlx::{Connection, PgConnection};
 use tokio::net::TcpListener;
-use tokio::sync::{Mutex, Notify};
+use tokio::sync::Notify;
 use tokio::task::JoinHandle;
 use toolaah_api::edge::SourceAuth;
 use toolaah_api::routes::wa::{BridgeAuth, WaOutboxSource};
@@ -176,7 +175,7 @@ use toolaah_clock::FakeClock;
 #[cfg(feature = "postgres")]
 use toolaah_commodity::pg::PgUnits;
 use toolaah_commodity::units::CommodityUnits;
-use toolaah_db::db::{DbConfig, PgDb};
+use toolaah_db::db::PgDb;
 use toolaah_metrics::metrics::{
     MsgStamps, ReplyStamps, STAMPS, StampBook, mono_micros, utc_micros,
 };
@@ -191,10 +190,7 @@ use toolaah_types::{Money, OutboxId, TradeId, Version};
 use toolaah_idem as _;
 
 use crate::config::{StartupError, SyncMode};
-use crate::state::{
-    AppState, BoxFut, DepPorts, Deps, FenceProbe, Mode, Mon, Standby, StartError, StateBuilder,
-    fenced,
-};
+use crate::state::{AppState, BoxFut, DepPorts, Deps, Mode, Mon, StartError, StateBuilder, fenced};
 use crate::workers::reallot::REALLOT_WAKE;
 
 /// DB down longer than this at start-up exits 5 (04-lld/02-w2-core-bin §1 step 4).
@@ -1564,24 +1560,8 @@ pub async fn graceful_stop(state: &AppState, http: Http) -> u8 {
     0
 }
 
-/// M01 pools through `toolaah-db` plus the dedicated `toolaah_mon` connection (step 4).
-pub struct PgConnector {
-    clock: Arc<dyn Clock>,
-}
-
-impl PgConnector {
-    /// A connector whose pools time out on `clock`.
-    pub fn new(clock: Arc<dyn Clock>) -> PgConnector {
-        PgConnector { clock }
-    }
-}
-
-fn db_err(e: impl std::fmt::Display) -> Error {
-    Error::new(ErrorCode::Internal, e.to_string())
-}
-
 /// `e` with every password of `cfg`'s two URLs, as written and decoded, replaced by `***`.
-fn scrub(mut e: Error, cfg: &StartConfig) -> Error {
+pub(crate) fn scrub(mut e: Error, cfg: &StartConfig) -> Error {
     let mut detail = e.detail.into_owned();
     for url in [&cfg.db_url, &cfg.mon_url] {
         if let Some((_, pw)) = url_password(url) {
@@ -1596,106 +1576,7 @@ fn scrub(mut e: Error, cfg: &StartConfig) -> Error {
     e
 }
 
-impl Connector for PgConnector {
-    fn connect<'a>(&'a self, cfg: &'a StartConfig) -> BoxFut<'a, Connected> {
-        Box::pin(async move {
-            let attempt = async {
-                let db_cfg = DbConfig {
-                    standbys_needed: cfg.standbys_needed,
-                    ..DbConfig::new(cfg.db_url.clone())
-                };
-                let db = PgDb::new(db_cfg, self.clock.clone())?;
-                sqlx::query("SELECT 1")
-                    .execute(db.reads())
-                    .await
-                    .map_err(db_err)?;
-                let mon = PgConnection::connect(&cfg.mon_url).await.map_err(db_err)?;
-                let db = Arc::new(db);
-                Ok(Connected {
-                    db: db.clone(),
-                    pg: Some(db),
-                    mon: Arc::new(PgMon::new(mon)),
-                })
-            };
-            attempt.await.map_err(|e| scrub(e, cfg))
-        })
-    }
-}
-
-/// The dedicated non-pool `toolaah_mon` connection.
-pub struct PgMon {
-    conn: Mutex<PgConnection>,
-}
-
-impl PgMon {
-    /// Wraps an open connection.
-    pub fn new(conn: PgConnection) -> PgMon {
-        PgMon {
-            conn: Mutex::new(conn),
-        }
-    }
-}
-
-fn lsn(v: i64) -> u64 {
-    u64::try_from(v).unwrap_or(0)
-}
-
-impl Mon for PgMon {
-    fn fence_probe(&self) -> BoxFut<'_, FenceProbe> {
-        Box::pin(async move {
-            let mut c = self.conn.lock().await;
-            let (read_only, wal_end, flush): (bool, i64, Option<i64>) = sqlx::query_as(
-                "SELECT current_setting('default_transaction_read_only') = 'on', \
-                 (pg_current_wal_lsn() - '0/0'::pg_lsn)::bigint, \
-                 (SELECT max(flush_lsn - '0/0'::pg_lsn) FROM pg_stat_replication)::bigint",
-            )
-            .fetch_one(&mut *c)
-            .await
-            .map_err(db_err)?;
-            Ok(FenceProbe {
-                read_only,
-                wal_end: lsn(wal_end),
-                standby_flush: flush.map(lsn),
-            })
-        })
-    }
-
-    fn current_wal_lsn(&self) -> BoxFut<'_, u64> {
-        Box::pin(async move {
-            let mut c = self.conn.lock().await;
-            let (l0,): (i64,) =
-                sqlx::query_as("SELECT (pg_current_wal_lsn() - '0/0'::pg_lsn)::bigint")
-                    .fetch_one(&mut *c)
-                    .await
-                    .map_err(db_err)?;
-            Ok(lsn(l0))
-        })
-    }
-
-    fn standbys(&self) -> BoxFut<'_, Vec<Standby>> {
-        Box::pin(async move {
-            let mut c = self.conn.lock().await;
-            let rows: Vec<(String, bool, i64, Option<i64>)> = sqlx::query_as(
-                "SELECT application_name, state = 'streaming', \
-                 coalesce((flush_lsn - '0/0'::pg_lsn)::bigint, 0), \
-                 (extract(epoch FROM flush_lag) * 1000)::bigint \
-                 FROM pg_stat_replication",
-            )
-            .fetch_all(&mut *c)
-            .await
-            .map_err(db_err)?;
-            Ok(rows
-                .into_iter()
-                .map(|(name, streaming, flush, lag)| Standby {
-                    name,
-                    streaming,
-                    flush_lsn: lsn(flush),
-                    flush_lag_ms: lag.map(lsn),
-                })
-                .collect())
-        })
-    }
-}
+pub use crate::pg_conn::{PgConnector, PgMon};
 
 #[cfg(test)]
 mod tests {

@@ -77,15 +77,14 @@ mod pg {
     use std::net::SocketAddr;
     use std::sync::Arc;
 
-    use sqlx::{Connection, PgConnection};
     use tokio::io::{AsyncReadExt, AsyncWriteExt};
     use tokio::net::TcpStream;
     use toolaah_clock::Clock;
     use toolaah_core_bin::app::{Connected, Connector, PgMon, StartConfig, Startup};
     use toolaah_core_bin::config::SyncMode;
     use toolaah_core_bin::state::{BoxFut, Mode, StateBuilder};
-    use toolaah_db::db::{DbConfig, PgDb};
-    use toolaah_ports::{Error, ErrorCode, MockRead};
+    use toolaah_db::db::{DbConfig, MonConn, PgDb};
+    use toolaah_ports::MockRead;
 
     use super::code_num;
     use crate::common::*;
@@ -100,9 +99,7 @@ mod pg {
                 db_cfg.standby_name = "not_a_standby".to_owned();
                 db_cfg.standbys_needed = cfg.standbys_needed;
                 let db = Arc::new(PgDb::new(db_cfg, self.0.clone())?);
-                let mon = PgConnection::connect(&cfg.mon_url)
-                    .await
-                    .map_err(|e| Error::new(ErrorCode::Internal, e.to_string()))?;
+                let mon = MonConn::connect(&cfg.mon_url, self.0.clone()).await?;
                 Ok(Connected {
                     db: db.clone(),
                     pg: Some(db),

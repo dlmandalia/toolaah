@@ -35,7 +35,7 @@ name: toolaah
 
 services:
   toolaah-postgres:
-    image: toolaah-postgres@sha256:494d107ad3951c9e406023dd063e67c71919ac1cbddf01acdff19fc948bae799
+    image: toolaah-postgres@sha256:c26de226a7176d25a3b524efb24fa299a4cc6271b97251d2c6ce1ad088f893dd
     pull_policy: never
     command: ["--config", "/etc/toolaah/site.toml", "--", "-c", "config_file=/etc/toolaah/pg/postgresql.conf", "-c", "max_wal_senders=0"]
     restart: unless-stopped
@@ -68,7 +68,7 @@ services:
   # One-shot, as root: copies each consumer's own secrets into its private volume (owner set,
   # files 400, dir 500) and exits 0; it replaces stale copies on every run. No network.
   toolaah-secrets-init:
-    image: toolaah-postgres@sha256:494d107ad3951c9e406023dd063e67c71919ac1cbddf01acdff19fc948bae799
+    image: toolaah-postgres@sha256:c26de226a7176d25a3b524efb24fa299a4cc6271b97251d2c6ce1ad088f893dd
     pull_policy: never
     entrypoint: ["/usr/local/bin/toolaah-secrets-init"]
     user: "0:0"
@@ -93,7 +93,7 @@ services:
       retries: 3
 
   toolaah-core:
-    image: toolaah-core@sha256:9f7227b19c91dc85d84c631cef02e761479d3722d95d321808578074e27e2bee
+    image: toolaah-core@sha256:585af45afa435a25c848a7c439b02e2016e4f7fe9ed1f91fec0de03e2f9c70af
     pull_policy: never
     command: ["--config", "/etc/toolaah/site.toml"]
     restart: unless-stopped
@@ -120,7 +120,7 @@ services:
       start_period: 60s
 
   toolaah-wa-bridge:
-    image: toolaah-wa-bridge@sha256:7053a504d7c7b113e37312c6866434055ce73d42e13fe8ba8f4ddaeddb44e45c
+    image: toolaah-wa-bridge@sha256:4b0a8138fd15568d92554440a2221f128497a3db0e79e35bd0f55930072c339e
     pull_policy: never
     command: ["--config", "/etc/toolaah/site.toml"]
     restart: unless-stopped
