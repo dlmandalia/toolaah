@@ -1,5 +1,6 @@
-$ node tools/ui-fidelity/fidelity.mjs <config> fidelity-out   # at 9d69041a, 2027-01-01T19:06:09Z, Linux 6.6.87.2-microsoft-standard-WSL2
+$ node tools/ui-fidelity/fidelity.mjs <config> fidelity-out   # at 511be0da, 2027-01-01T20:55:18Z, Linux 6.6.87.2-microsoft-standard-WSL2
 # <config> = tools/ui-fidelity/fidelity.config.json with appBase http://localhost:5140 (5173 is held by another process on this host) and appFixture as an absolute path; nothing else differs
+page-today__desktop__hover-primary: FAIL (app click #nav button:text-is("Today"): locator.click: Timeout 30000ms exceeded.)
 dialogs__desktop__new-booking-focus-field: FAIL (app focus dialog input[type=number]: locator.focus: Timeout 30000ms exceeded.)
 dialogs__desktop__gold-select-inline: FAIL (app click #content button:text-is("Select delivery"): locator.click: Timeout 30000ms exceeded.)
 dialogs__desktop__gold-select-dialog-source: FAIL (app click #content button:text-is("Edit / create gold booking"): locator.click: Timeout 30000ms exceeded.)
@@ -177,7 +178,7 @@ error-and-after-action__mobile-s__settings-key-created-closed: FAIL (app click #
 error-and-after-action__mobile-s__settings-revoke-dialog: FAIL (app click #content button:text-is("Create demo API key"): locator.click: Timeout 30000ms exceeded.)
 FAIL: 28/490 cases pass. Report: /tmp/468-fidelity-out/report.md
 
-real	103m26.154s
-user	3m22.928s
-sys	1m6.904s
+real	103m45.960s
+user	3m6.279s
+sys	1m5.105s
 exit code: 1

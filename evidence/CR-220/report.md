@@ -1,6 +1,6 @@
 # UI fidelity gate: FAIL
 
-Prototype: design/prototype/screens | App: http://localhost:5140 | 2027-01-01T20:49:35.147Z
+Prototype: design/prototype/screens | App: http://localhost:5140 | 2027-01-01T22:39:04.150Z
 Rules: pixel ratio <= 0.001 (pixelmatch threshold 0.1, AA ignored), 0 token mismatches, 0 axe serious/critical.
 
 | screen__breakpoint__state | pixel diff | token mismatches | axe fails | result |
@@ -10,7 +10,7 @@ Rules: pixel ratio <= 0.001 (pixelmatch threshold 0.1, AA ignored), 0 token mism
 | page-overview__desktop__hover-nav | 0.000% (0 px) | 0 | 0 | PASS |
 | page-overview__desktop__focus-nav | 0.038% (605 px) | 0 | 0 | PASS |
 | page-today__desktop__default | 100.000% (size 1440x1130 vs 1440x900) | 10 | 0 | **FAIL** |
-| page-today__desktop__hover-primary | 100.000% (size 1440x1130 vs 1440x900) | 10 | 0 | **FAIL** |
+| page-today__desktop__hover-primary | 100.000% (error: app click #nav button:text-is("Today"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
 | page-today__desktop__hover-nav | 100.000% (size 1440x1130 vs 1440x900) | 10 | 0 | **FAIL** |
 | page-today__desktop__focus-nav | 100.000% (size 1440x1130 vs 1440x900) | 10 | 0 | **FAIL** |
 | page-gold-ledger__desktop__default | 100.000% (size 1440x1120 vs 1440x900) | 5 | 0 | **FAIL** |
@@ -50,31 +50,31 @@ Rules: pixel ratio <= 0.001 (pixelmatch threshold 0.1, AA ignored), 0 token mism
 | page-settings__desktop__hover-nav | 100.000% (size 1440x1520 vs 1440x900) | 8 | 0 | **FAIL** |
 | page-settings__desktop__focus-nav | 100.000% (size 1440x1520 vs 1440x900) | 8 | 0 | **FAIL** |
 | dialogs__desktop__new-booking | 47.435% (762989 px) | 15 | 0 | **FAIL** |
-| dialogs__desktop__new-booking-focus-field | n/a (error: app focus dialog input[type=number]: locator.focus: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| dialogs__desktop__gold-select-inline | n/a (error: app click #content button:text-is("Select delivery"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| dialogs__desktop__gold-select-dialog-source | n/a (error: app click #content button:text-is("Edit / create gold booking"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| dialogs__desktop__silver-select-inline | n/a (error: app click #content button:text-is("Select delivery"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| dialogs__desktop__weight-history | n/a (error: app click #content button:text-is("Weight history & apply carried weight"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| dialogs__desktop__settle-weight | n/a (error: app click #content button:text-is("Settle weight"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| dialogs__desktop__settle-weight-focus | n/a (error: app click #content button:text-is("Settle weight"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| dialogs__desktop__payment-shortfall | n/a (error: app click #content button:text-is("Record shortfall release decision"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| dialogs__desktop__documents | n/a (error: app click #content button:text-is("Documents"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| dialogs__desktop__confirm-receipt | n/a (error: app click #content button:text-is("Confirm receipt"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| dialogs__desktop__supplier-receipt | n/a (error: app click #content button:text-is("Supplier receipt"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| dialogs__desktop__api-key-created | n/a (error: app click #content button:text-is("Create demo API key"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| error-and-after-action__desktop__shortfall-decision-recorded | n/a (error: app click #content button:text-is("Record shortfall release decision"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| error-and-after-action__desktop__documents-issue-enabled | n/a (error: app click #content button:text-is("Reserve for DL-2041"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| error-and-after-action__desktop__documents-issued | n/a (error: app click #content button:text-is("Reserve for DL-2041"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| error-and-after-action__desktop__stock-disabled-after-issue | n/a (error: app click #content button:text-is("Reserve for DL-2041"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| error-and-after-action__desktop__receipt-dialog-enabled | n/a (error: app click #content button:text-is("Reserve for DL-2041"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| error-and-after-action__desktop__receipt-missing-ref-toast | n/a (error: app click #content button:text-is("Reserve for DL-2041"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| error-and-after-action__desktop__cancel-dialog | n/a (error: app click #content button:text-is("Documents"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| error-and-after-action__desktop__cancel-no-reason-toast | n/a (error: app click #content button:text-is("Documents"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| error-and-after-action__desktop__stock-reserved | n/a (error: app click #content button:text-is("Reserve for DL-2041"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| error-and-after-action__desktop__stock-review-toast | n/a (error: app click #content button:text-is("Review pasted rows"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| error-and-after-action__desktop__contacts-add-toast | n/a (error: app click #content button:text-is("Add company or contact"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| error-and-after-action__desktop__settings-key-created-closed | n/a (error: app click #content button:text-is("Create demo API key"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| error-and-after-action__desktop__settings-revoke-dialog | n/a (error: app click #content button:text-is("Create demo API key"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
+| dialogs__desktop__new-booking-focus-field | 100.000% (error: app focus dialog input[type=number]: locator.focus: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| dialogs__desktop__gold-select-inline | 100.000% (error: app click #content button:text-is("Select delivery"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| dialogs__desktop__gold-select-dialog-source | 100.000% (error: app click #content button:text-is("Edit / create gold booking"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| dialogs__desktop__silver-select-inline | 100.000% (error: app click #content button:text-is("Select delivery"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| dialogs__desktop__weight-history | 100.000% (error: app click #content button:text-is("Weight history & apply carried weight"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| dialogs__desktop__settle-weight | 100.000% (error: app click #content button:text-is("Settle weight"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| dialogs__desktop__settle-weight-focus | 100.000% (error: app click #content button:text-is("Settle weight"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| dialogs__desktop__payment-shortfall | 100.000% (error: app click #content button:text-is("Record shortfall release decision"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| dialogs__desktop__documents | 100.000% (error: app click #content button:text-is("Documents"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| dialogs__desktop__confirm-receipt | 100.000% (error: app click #content button:text-is("Confirm receipt"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| dialogs__desktop__supplier-receipt | 100.000% (error: app click #content button:text-is("Supplier receipt"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| dialogs__desktop__api-key-created | 100.000% (error: app click #content button:text-is("Create demo API key"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| error-and-after-action__desktop__shortfall-decision-recorded | 100.000% (error: app click #content button:text-is("Record shortfall release decision"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| error-and-after-action__desktop__documents-issue-enabled | 100.000% (error: app click #content button:text-is("Reserve for DL-2041"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| error-and-after-action__desktop__documents-issued | 100.000% (error: app click #content button:text-is("Reserve for DL-2041"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| error-and-after-action__desktop__stock-disabled-after-issue | 100.000% (error: app click #content button:text-is("Reserve for DL-2041"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| error-and-after-action__desktop__receipt-dialog-enabled | 100.000% (error: app click #content button:text-is("Reserve for DL-2041"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| error-and-after-action__desktop__receipt-missing-ref-toast | 100.000% (error: app click #content button:text-is("Reserve for DL-2041"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| error-and-after-action__desktop__cancel-dialog | 100.000% (error: app click #content button:text-is("Documents"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| error-and-after-action__desktop__cancel-no-reason-toast | 100.000% (error: app click #content button:text-is("Documents"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| error-and-after-action__desktop__stock-reserved | 100.000% (error: app click #content button:text-is("Reserve for DL-2041"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| error-and-after-action__desktop__stock-review-toast | 100.000% (error: app click #content button:text-is("Review pasted rows"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| error-and-after-action__desktop__contacts-add-toast | 100.000% (error: app click #content button:text-is("Add company or contact"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| error-and-after-action__desktop__settings-key-created-closed | 100.000% (error: app click #content button:text-is("Create demo API key"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| error-and-after-action__desktop__settings-revoke-dialog | 100.000% (error: app click #content button:text-is("Create demo API key"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
 | page-overview__laptop__default | 0.000% (0 px) | 0 | 0 | PASS |
 | page-overview__laptop__hover-primary | 0.000% (0 px) | 0 | 0 | PASS |
 | page-overview__laptop__hover-nav | 0.000% (0 px) | 0 | 0 | PASS |
@@ -120,31 +120,31 @@ Rules: pixel ratio <= 0.001 (pixelmatch threshold 0.1, AA ignored), 0 token mism
 | page-settings__laptop__hover-nav | 100.000% (size 1280x1540 vs 1280x900) | 8 | 0 | **FAIL** |
 | page-settings__laptop__focus-nav | 100.000% (size 1280x1540 vs 1280x900) | 8 | 0 | **FAIL** |
 | dialogs__laptop__new-booking | 43.522% (622265 px) | 15 | 0 | **FAIL** |
-| dialogs__laptop__new-booking-focus-field | n/a (error: app focus dialog input[type=number]: locator.focus: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| dialogs__laptop__gold-select-inline | n/a (error: app click #content button:text-is("Select delivery"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| dialogs__laptop__gold-select-dialog-source | n/a (error: app click #content button:text-is("Edit / create gold booking"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| dialogs__laptop__silver-select-inline | n/a (error: app click #content button:text-is("Select delivery"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| dialogs__laptop__weight-history | n/a (error: app click #content button:text-is("Weight history & apply carried weight"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| dialogs__laptop__settle-weight | n/a (error: app click #content button:text-is("Settle weight"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| dialogs__laptop__settle-weight-focus | n/a (error: app click #content button:text-is("Settle weight"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| dialogs__laptop__payment-shortfall | n/a (error: app click #content button:text-is("Record shortfall release decision"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| dialogs__laptop__documents | n/a (error: app click #content button:text-is("Documents"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| dialogs__laptop__confirm-receipt | n/a (error: app click #content button:text-is("Confirm receipt"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| dialogs__laptop__supplier-receipt | n/a (error: app click #content button:text-is("Supplier receipt"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| dialogs__laptop__api-key-created | n/a (error: app click #content button:text-is("Create demo API key"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| error-and-after-action__laptop__shortfall-decision-recorded | n/a (error: app click #content button:text-is("Record shortfall release decision"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| error-and-after-action__laptop__documents-issue-enabled | n/a (error: app click #content button:text-is("Reserve for DL-2041"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| error-and-after-action__laptop__documents-issued | n/a (error: app click #content button:text-is("Reserve for DL-2041"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| error-and-after-action__laptop__stock-disabled-after-issue | n/a (error: app click #content button:text-is("Reserve for DL-2041"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| error-and-after-action__laptop__receipt-dialog-enabled | n/a (error: app click #content button:text-is("Reserve for DL-2041"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| error-and-after-action__laptop__receipt-missing-ref-toast | n/a (error: app click #content button:text-is("Reserve for DL-2041"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| error-and-after-action__laptop__cancel-dialog | n/a (error: app click #content button:text-is("Documents"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| error-and-after-action__laptop__cancel-no-reason-toast | n/a (error: app click #content button:text-is("Documents"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| error-and-after-action__laptop__stock-reserved | n/a (error: app click #content button:text-is("Reserve for DL-2041"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| error-and-after-action__laptop__stock-review-toast | n/a (error: app click #content button:text-is("Review pasted rows"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| error-and-after-action__laptop__contacts-add-toast | n/a (error: app click #content button:text-is("Add company or contact"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| error-and-after-action__laptop__settings-key-created-closed | n/a (error: app click #content button:text-is("Create demo API key"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| error-and-after-action__laptop__settings-revoke-dialog | n/a (error: app click #content button:text-is("Create demo API key"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
+| dialogs__laptop__new-booking-focus-field | 100.000% (error: app focus dialog input[type=number]: locator.focus: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| dialogs__laptop__gold-select-inline | 100.000% (error: app click #content button:text-is("Select delivery"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| dialogs__laptop__gold-select-dialog-source | 100.000% (error: app click #content button:text-is("Edit / create gold booking"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| dialogs__laptop__silver-select-inline | 100.000% (error: app click #content button:text-is("Select delivery"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| dialogs__laptop__weight-history | 100.000% (error: app click #content button:text-is("Weight history & apply carried weight"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| dialogs__laptop__settle-weight | 100.000% (error: app click #content button:text-is("Settle weight"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| dialogs__laptop__settle-weight-focus | 100.000% (error: app click #content button:text-is("Settle weight"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| dialogs__laptop__payment-shortfall | 100.000% (error: app click #content button:text-is("Record shortfall release decision"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| dialogs__laptop__documents | 100.000% (error: app click #content button:text-is("Documents"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| dialogs__laptop__confirm-receipt | 100.000% (error: app click #content button:text-is("Confirm receipt"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| dialogs__laptop__supplier-receipt | 100.000% (error: app click #content button:text-is("Supplier receipt"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| dialogs__laptop__api-key-created | 100.000% (error: app click #content button:text-is("Create demo API key"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| error-and-after-action__laptop__shortfall-decision-recorded | 100.000% (error: app click #content button:text-is("Record shortfall release decision"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| error-and-after-action__laptop__documents-issue-enabled | 100.000% (error: app click #content button:text-is("Reserve for DL-2041"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| error-and-after-action__laptop__documents-issued | 100.000% (error: app click #content button:text-is("Reserve for DL-2041"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| error-and-after-action__laptop__stock-disabled-after-issue | 100.000% (error: app click #content button:text-is("Reserve for DL-2041"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| error-and-after-action__laptop__receipt-dialog-enabled | 100.000% (error: app click #content button:text-is("Reserve for DL-2041"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| error-and-after-action__laptop__receipt-missing-ref-toast | 100.000% (error: app click #content button:text-is("Reserve for DL-2041"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| error-and-after-action__laptop__cancel-dialog | 100.000% (error: app click #content button:text-is("Documents"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| error-and-after-action__laptop__cancel-no-reason-toast | 100.000% (error: app click #content button:text-is("Documents"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| error-and-after-action__laptop__stock-reserved | 100.000% (error: app click #content button:text-is("Reserve for DL-2041"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| error-and-after-action__laptop__stock-review-toast | 100.000% (error: app click #content button:text-is("Review pasted rows"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| error-and-after-action__laptop__contacts-add-toast | 100.000% (error: app click #content button:text-is("Add company or contact"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| error-and-after-action__laptop__settings-key-created-closed | 100.000% (error: app click #content button:text-is("Create demo API key"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| error-and-after-action__laptop__settings-revoke-dialog | 100.000% (error: app click #content button:text-is("Create demo API key"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
 | page-overview__tablet-l__default | 0.000% (0 px) | 0 | 0 | PASS |
 | page-overview__tablet-l__hover-primary | 0.000% (0 px) | 0 | 0 | PASS |
 | page-overview__tablet-l__hover-nav | 0.000% (0 px) | 0 | 0 | PASS |
@@ -190,31 +190,31 @@ Rules: pixel ratio <= 0.001 (pixelmatch threshold 0.1, AA ignored), 0 token mism
 | page-settings__tablet-l__hover-nav | 100.000% (size 900x1554 vs 900x900) | 8 | 0 | **FAIL** |
 | page-settings__tablet-l__focus-nav | 100.000% (size 900x1554 vs 900x900) | 8 | 0 | **FAIL** |
 | dialogs__tablet-l__new-booking | 20.676% (301276 px) | 15 | 0 | **FAIL** |
-| dialogs__tablet-l__new-booking-focus-field | n/a (error: app focus dialog input[type=number]: locator.focus: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| dialogs__tablet-l__gold-select-inline | n/a (error: app click #content button:text-is("Select delivery"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| dialogs__tablet-l__gold-select-dialog-source | n/a (error: app click #content button:text-is("Edit / create gold booking"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| dialogs__tablet-l__silver-select-inline | n/a (error: app click #content button:text-is("Select delivery"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| dialogs__tablet-l__weight-history | n/a (error: app click #content button:text-is("Weight history & apply carried weight"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| dialogs__tablet-l__settle-weight | n/a (error: app click #content button:text-is("Settle weight"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| dialogs__tablet-l__settle-weight-focus | n/a (error: app click #content button:text-is("Settle weight"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| dialogs__tablet-l__payment-shortfall | n/a (error: app click #content button:text-is("Record shortfall release decision"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| dialogs__tablet-l__documents | n/a (error: app click #content button:text-is("Documents"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| dialogs__tablet-l__confirm-receipt | n/a (error: app click #content button:text-is("Confirm receipt"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| dialogs__tablet-l__supplier-receipt | n/a (error: app click #content button:text-is("Supplier receipt"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| dialogs__tablet-l__api-key-created | n/a (error: app click #content button:text-is("Create demo API key"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| error-and-after-action__tablet-l__shortfall-decision-recorded | n/a (error: app click #content button:text-is("Record shortfall release decision"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| error-and-after-action__tablet-l__documents-issue-enabled | n/a (error: app click #content button:text-is("Reserve for DL-2041"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| error-and-after-action__tablet-l__documents-issued | n/a (error: app click #content button:text-is("Reserve for DL-2041"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| error-and-after-action__tablet-l__stock-disabled-after-issue | n/a (error: app click #content button:text-is("Reserve for DL-2041"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| error-and-after-action__tablet-l__receipt-dialog-enabled | n/a (error: app click #content button:text-is("Reserve for DL-2041"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| error-and-after-action__tablet-l__receipt-missing-ref-toast | n/a (error: app click #content button:text-is("Reserve for DL-2041"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| error-and-after-action__tablet-l__cancel-dialog | n/a (error: app click #content button:text-is("Documents"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| error-and-after-action__tablet-l__cancel-no-reason-toast | n/a (error: app click #content button:text-is("Documents"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| error-and-after-action__tablet-l__stock-reserved | n/a (error: app click #content button:text-is("Reserve for DL-2041"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| error-and-after-action__tablet-l__stock-review-toast | n/a (error: app click #content button:text-is("Review pasted rows"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| error-and-after-action__tablet-l__contacts-add-toast | n/a (error: app click #content button:text-is("Add company or contact"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| error-and-after-action__tablet-l__settings-key-created-closed | n/a (error: app click #content button:text-is("Create demo API key"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| error-and-after-action__tablet-l__settings-revoke-dialog | n/a (error: app click #content button:text-is("Create demo API key"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
+| dialogs__tablet-l__new-booking-focus-field | 100.000% (error: app focus dialog input[type=number]: locator.focus: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| dialogs__tablet-l__gold-select-inline | 100.000% (error: app click #content button:text-is("Select delivery"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| dialogs__tablet-l__gold-select-dialog-source | 100.000% (error: app click #content button:text-is("Edit / create gold booking"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| dialogs__tablet-l__silver-select-inline | 100.000% (error: app click #content button:text-is("Select delivery"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| dialogs__tablet-l__weight-history | 100.000% (error: app click #content button:text-is("Weight history & apply carried weight"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| dialogs__tablet-l__settle-weight | 100.000% (error: app click #content button:text-is("Settle weight"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| dialogs__tablet-l__settle-weight-focus | 100.000% (error: app click #content button:text-is("Settle weight"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| dialogs__tablet-l__payment-shortfall | 100.000% (error: app click #content button:text-is("Record shortfall release decision"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| dialogs__tablet-l__documents | 100.000% (error: app click #content button:text-is("Documents"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| dialogs__tablet-l__confirm-receipt | 100.000% (error: app click #content button:text-is("Confirm receipt"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| dialogs__tablet-l__supplier-receipt | 100.000% (error: app click #content button:text-is("Supplier receipt"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| dialogs__tablet-l__api-key-created | 100.000% (error: app click #content button:text-is("Create demo API key"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| error-and-after-action__tablet-l__shortfall-decision-recorded | 100.000% (error: app click #content button:text-is("Record shortfall release decision"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| error-and-after-action__tablet-l__documents-issue-enabled | 100.000% (error: app click #content button:text-is("Reserve for DL-2041"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| error-and-after-action__tablet-l__documents-issued | 100.000% (error: app click #content button:text-is("Reserve for DL-2041"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| error-and-after-action__tablet-l__stock-disabled-after-issue | 100.000% (error: app click #content button:text-is("Reserve for DL-2041"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| error-and-after-action__tablet-l__receipt-dialog-enabled | 100.000% (error: app click #content button:text-is("Reserve for DL-2041"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| error-and-after-action__tablet-l__receipt-missing-ref-toast | 100.000% (error: app click #content button:text-is("Reserve for DL-2041"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| error-and-after-action__tablet-l__cancel-dialog | 100.000% (error: app click #content button:text-is("Documents"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| error-and-after-action__tablet-l__cancel-no-reason-toast | 100.000% (error: app click #content button:text-is("Documents"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| error-and-after-action__tablet-l__stock-reserved | 100.000% (error: app click #content button:text-is("Reserve for DL-2041"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| error-and-after-action__tablet-l__stock-review-toast | 100.000% (error: app click #content button:text-is("Review pasted rows"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| error-and-after-action__tablet-l__contacts-add-toast | 100.000% (error: app click #content button:text-is("Add company or contact"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| error-and-after-action__tablet-l__settings-key-created-closed | 100.000% (error: app click #content button:text-is("Create demo API key"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| error-and-after-action__tablet-l__settings-revoke-dialog | 100.000% (error: app click #content button:text-is("Create demo API key"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
 | page-overview__tablet__default | 0.000% (0 px) | 0 | 0 | PASS |
 | page-overview__tablet__hover-primary | 0.000% (0 px) | 0 | 0 | PASS |
 | page-overview__tablet__hover-nav | 0.000% (0 px) | 0 | 0 | PASS |
@@ -260,31 +260,31 @@ Rules: pixel ratio <= 0.001 (pixelmatch threshold 0.1, AA ignored), 0 token mism
 | page-settings__tablet__hover-nav | 100.000% (size 768x1602 vs 768x900) | 8 | 0 | **FAIL** |
 | page-settings__tablet__focus-nav | 100.000% (size 768x1602 vs 768x900) | 8 | 0 | **FAIL** |
 | dialogs__tablet__new-booking | 15.197% (194556 px) | 15 | 0 | **FAIL** |
-| dialogs__tablet__new-booking-focus-field | n/a (error: app focus dialog input[type=number]: locator.focus: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| dialogs__tablet__gold-select-inline | n/a (error: app click #content button:text-is("Select delivery"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| dialogs__tablet__gold-select-dialog-source | n/a (error: app click #content button:text-is("Edit / create gold booking"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| dialogs__tablet__silver-select-inline | n/a (error: app click #content button:text-is("Select delivery"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| dialogs__tablet__weight-history | n/a (error: app click #content button:text-is("Weight history & apply carried weight"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| dialogs__tablet__settle-weight | n/a (error: app click #content button:text-is("Settle weight"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| dialogs__tablet__settle-weight-focus | n/a (error: app click #content button:text-is("Settle weight"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| dialogs__tablet__payment-shortfall | n/a (error: app click #content button:text-is("Record shortfall release decision"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| dialogs__tablet__documents | n/a (error: app click #content button:text-is("Documents"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| dialogs__tablet__confirm-receipt | n/a (error: app click #content button:text-is("Confirm receipt"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| dialogs__tablet__supplier-receipt | n/a (error: app click #content button:text-is("Supplier receipt"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| dialogs__tablet__api-key-created | n/a (error: app click #content button:text-is("Create demo API key"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| error-and-after-action__tablet__shortfall-decision-recorded | n/a (error: app click #content button:text-is("Record shortfall release decision"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| error-and-after-action__tablet__documents-issue-enabled | n/a (error: app click #content button:text-is("Reserve for DL-2041"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| error-and-after-action__tablet__documents-issued | n/a (error: app click #content button:text-is("Reserve for DL-2041"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| error-and-after-action__tablet__stock-disabled-after-issue | n/a (error: app click #content button:text-is("Reserve for DL-2041"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| error-and-after-action__tablet__receipt-dialog-enabled | n/a (error: app click #content button:text-is("Reserve for DL-2041"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| error-and-after-action__tablet__receipt-missing-ref-toast | n/a (error: app click #content button:text-is("Reserve for DL-2041"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| error-and-after-action__tablet__cancel-dialog | n/a (error: app click #content button:text-is("Documents"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| error-and-after-action__tablet__cancel-no-reason-toast | n/a (error: app click #content button:text-is("Documents"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| error-and-after-action__tablet__stock-reserved | n/a (error: app click #content button:text-is("Reserve for DL-2041"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| error-and-after-action__tablet__stock-review-toast | n/a (error: app click #content button:text-is("Review pasted rows"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| error-and-after-action__tablet__contacts-add-toast | n/a (error: app click #content button:text-is("Add company or contact"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| error-and-after-action__tablet__settings-key-created-closed | n/a (error: app click #content button:text-is("Create demo API key"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| error-and-after-action__tablet__settings-revoke-dialog | n/a (error: app click #content button:text-is("Create demo API key"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
+| dialogs__tablet__new-booking-focus-field | 100.000% (error: app focus dialog input[type=number]: locator.focus: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| dialogs__tablet__gold-select-inline | 100.000% (error: app click #content button:text-is("Select delivery"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| dialogs__tablet__gold-select-dialog-source | 100.000% (error: app click #content button:text-is("Edit / create gold booking"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| dialogs__tablet__silver-select-inline | 100.000% (error: app click #content button:text-is("Select delivery"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| dialogs__tablet__weight-history | 100.000% (error: app click #content button:text-is("Weight history & apply carried weight"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| dialogs__tablet__settle-weight | 100.000% (error: app click #content button:text-is("Settle weight"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| dialogs__tablet__settle-weight-focus | 100.000% (error: app click #content button:text-is("Settle weight"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| dialogs__tablet__payment-shortfall | 100.000% (error: app click #content button:text-is("Record shortfall release decision"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| dialogs__tablet__documents | 100.000% (error: app click #content button:text-is("Documents"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| dialogs__tablet__confirm-receipt | 100.000% (error: app click #content button:text-is("Confirm receipt"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| dialogs__tablet__supplier-receipt | 100.000% (error: app click #content button:text-is("Supplier receipt"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| dialogs__tablet__api-key-created | 100.000% (error: app click #content button:text-is("Create demo API key"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| error-and-after-action__tablet__shortfall-decision-recorded | 100.000% (error: app click #content button:text-is("Record shortfall release decision"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| error-and-after-action__tablet__documents-issue-enabled | 100.000% (error: app click #content button:text-is("Reserve for DL-2041"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| error-and-after-action__tablet__documents-issued | 100.000% (error: app click #content button:text-is("Reserve for DL-2041"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| error-and-after-action__tablet__stock-disabled-after-issue | 100.000% (error: app click #content button:text-is("Reserve for DL-2041"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| error-and-after-action__tablet__receipt-dialog-enabled | 100.000% (error: app click #content button:text-is("Reserve for DL-2041"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| error-and-after-action__tablet__receipt-missing-ref-toast | 100.000% (error: app click #content button:text-is("Reserve for DL-2041"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| error-and-after-action__tablet__cancel-dialog | 100.000% (error: app click #content button:text-is("Documents"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| error-and-after-action__tablet__cancel-no-reason-toast | 100.000% (error: app click #content button:text-is("Documents"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| error-and-after-action__tablet__stock-reserved | 100.000% (error: app click #content button:text-is("Reserve for DL-2041"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| error-and-after-action__tablet__stock-review-toast | 100.000% (error: app click #content button:text-is("Review pasted rows"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| error-and-after-action__tablet__contacts-add-toast | 100.000% (error: app click #content button:text-is("Add company or contact"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| error-and-after-action__tablet__settings-key-created-closed | 100.000% (error: app click #content button:text-is("Create demo API key"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| error-and-after-action__tablet__settings-revoke-dialog | 100.000% (error: app click #content button:text-is("Create demo API key"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
 | page-overview__phone-l__default | 0.000% (0 px) | 0 | 0 | PASS |
 | page-overview__phone-l__hover-primary | 0.000% (0 px) | 0 | 0 | PASS |
 | page-overview__phone-l__hover-nav | 0.000% (0 px) | 0 | 0 | PASS |
@@ -330,31 +330,31 @@ Rules: pixel ratio <= 0.001 (pixelmatch threshold 0.1, AA ignored), 0 token mism
 | page-settings__phone-l__hover-nav | 100.000% (size 650x1638 vs 650x900) | 8 | 0 | **FAIL** |
 | page-settings__phone-l__focus-nav | 100.000% (size 650x1638 vs 650x900) | 8 | 0 | **FAIL** |
 | dialogs__phone-l__new-booking | 11.829% (125715 px) | 15 | 0 | **FAIL** |
-| dialogs__phone-l__new-booking-focus-field | n/a (error: app focus dialog input[type=number]: locator.focus: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| dialogs__phone-l__gold-select-inline | n/a (error: app click #content button:text-is("Select delivery"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| dialogs__phone-l__gold-select-dialog-source | n/a (error: app click #content button:text-is("Edit / create gold booking"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| dialogs__phone-l__silver-select-inline | n/a (error: app click #content button:text-is("Select delivery"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| dialogs__phone-l__weight-history | n/a (error: app click #content button:text-is("Weight history & apply carried weight"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| dialogs__phone-l__settle-weight | n/a (error: app click #content button:text-is("Settle weight"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| dialogs__phone-l__settle-weight-focus | n/a (error: app click #content button:text-is("Settle weight"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| dialogs__phone-l__payment-shortfall | n/a (error: app click #content button:text-is("Record shortfall release decision"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| dialogs__phone-l__documents | n/a (error: app click #content button:text-is("Documents"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| dialogs__phone-l__confirm-receipt | n/a (error: app click #content button:text-is("Confirm receipt"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| dialogs__phone-l__supplier-receipt | n/a (error: app click #content button:text-is("Supplier receipt"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| dialogs__phone-l__api-key-created | n/a (error: app click #content button:text-is("Create demo API key"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| error-and-after-action__phone-l__shortfall-decision-recorded | n/a (error: app click #content button:text-is("Record shortfall release decision"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| error-and-after-action__phone-l__documents-issue-enabled | n/a (error: app click #content button:text-is("Reserve for DL-2041"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| error-and-after-action__phone-l__documents-issued | n/a (error: app click #content button:text-is("Reserve for DL-2041"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| error-and-after-action__phone-l__stock-disabled-after-issue | n/a (error: app click #content button:text-is("Reserve for DL-2041"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| error-and-after-action__phone-l__receipt-dialog-enabled | n/a (error: app click #content button:text-is("Reserve for DL-2041"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| error-and-after-action__phone-l__receipt-missing-ref-toast | n/a (error: app click #content button:text-is("Reserve for DL-2041"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| error-and-after-action__phone-l__cancel-dialog | n/a (error: app click #content button:text-is("Documents"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| error-and-after-action__phone-l__cancel-no-reason-toast | n/a (error: app click #content button:text-is("Documents"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| error-and-after-action__phone-l__stock-reserved | n/a (error: app click #content button:text-is("Reserve for DL-2041"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| error-and-after-action__phone-l__stock-review-toast | n/a (error: app click #content button:text-is("Review pasted rows"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| error-and-after-action__phone-l__contacts-add-toast | n/a (error: app click #content button:text-is("Add company or contact"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| error-and-after-action__phone-l__settings-key-created-closed | n/a (error: app click #content button:text-is("Create demo API key"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| error-and-after-action__phone-l__settings-revoke-dialog | n/a (error: app click #content button:text-is("Create demo API key"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
+| dialogs__phone-l__new-booking-focus-field | 100.000% (error: app focus dialog input[type=number]: locator.focus: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| dialogs__phone-l__gold-select-inline | 100.000% (error: app click #content button:text-is("Select delivery"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| dialogs__phone-l__gold-select-dialog-source | 100.000% (error: app click #content button:text-is("Edit / create gold booking"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| dialogs__phone-l__silver-select-inline | 100.000% (error: app click #content button:text-is("Select delivery"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| dialogs__phone-l__weight-history | 100.000% (error: app click #content button:text-is("Weight history & apply carried weight"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| dialogs__phone-l__settle-weight | 100.000% (error: app click #content button:text-is("Settle weight"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| dialogs__phone-l__settle-weight-focus | 100.000% (error: app click #content button:text-is("Settle weight"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| dialogs__phone-l__payment-shortfall | 100.000% (error: app click #content button:text-is("Record shortfall release decision"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| dialogs__phone-l__documents | 100.000% (error: app click #content button:text-is("Documents"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| dialogs__phone-l__confirm-receipt | 100.000% (error: app click #content button:text-is("Confirm receipt"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| dialogs__phone-l__supplier-receipt | 100.000% (error: app click #content button:text-is("Supplier receipt"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| dialogs__phone-l__api-key-created | 100.000% (error: app click #content button:text-is("Create demo API key"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| error-and-after-action__phone-l__shortfall-decision-recorded | 100.000% (error: app click #content button:text-is("Record shortfall release decision"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| error-and-after-action__phone-l__documents-issue-enabled | 100.000% (error: app click #content button:text-is("Reserve for DL-2041"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| error-and-after-action__phone-l__documents-issued | 100.000% (error: app click #content button:text-is("Reserve for DL-2041"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| error-and-after-action__phone-l__stock-disabled-after-issue | 100.000% (error: app click #content button:text-is("Reserve for DL-2041"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| error-and-after-action__phone-l__receipt-dialog-enabled | 100.000% (error: app click #content button:text-is("Reserve for DL-2041"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| error-and-after-action__phone-l__receipt-missing-ref-toast | 100.000% (error: app click #content button:text-is("Reserve for DL-2041"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| error-and-after-action__phone-l__cancel-dialog | 100.000% (error: app click #content button:text-is("Documents"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| error-and-after-action__phone-l__cancel-no-reason-toast | 100.000% (error: app click #content button:text-is("Documents"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| error-and-after-action__phone-l__stock-reserved | 100.000% (error: app click #content button:text-is("Reserve for DL-2041"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| error-and-after-action__phone-l__stock-review-toast | 100.000% (error: app click #content button:text-is("Review pasted rows"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| error-and-after-action__phone-l__contacts-add-toast | 100.000% (error: app click #content button:text-is("Add company or contact"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| error-and-after-action__phone-l__settings-key-created-closed | 100.000% (error: app click #content button:text-is("Create demo API key"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| error-and-after-action__phone-l__settings-revoke-dialog | 100.000% (error: app click #content button:text-is("Create demo API key"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
 | page-overview__mobile__default | 0.000% (0 px) | 0 | 0 | PASS |
 | page-overview__mobile__hover-primary | 0.000% (0 px) | 0 | 0 | PASS |
 | page-overview__mobile__hover-nav | 0.000% (0 px) | 0 | 0 | PASS |
@@ -400,31 +400,31 @@ Rules: pixel ratio <= 0.001 (pixelmatch threshold 0.1, AA ignored), 0 token mism
 | page-settings__mobile__hover-nav | 100.000% (size 390x1946 vs 390x900) | 8 | 0 | **FAIL** |
 | page-settings__mobile__focus-nav | 100.000% (size 390x1946 vs 390x900) | 8 | 0 | **FAIL** |
 | dialogs__mobile__new-booking | 12.702% (93875 px) | 15 | 0 | **FAIL** |
-| dialogs__mobile__new-booking-focus-field | n/a (error: app focus dialog input[type=number]: locator.focus: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| dialogs__mobile__gold-select-inline | n/a (error: app click #content button:text-is("Select delivery"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| dialogs__mobile__gold-select-dialog-source | n/a (error: app click #content button:text-is("Edit / create gold booking"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| dialogs__mobile__silver-select-inline | n/a (error: app click #content button:text-is("Select delivery"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| dialogs__mobile__weight-history | n/a (error: app click #content button:text-is("Weight history & apply carried weight"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| dialogs__mobile__settle-weight | n/a (error: app click #content button:text-is("Settle weight"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| dialogs__mobile__settle-weight-focus | n/a (error: app click #content button:text-is("Settle weight"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| dialogs__mobile__payment-shortfall | n/a (error: app click #content button:text-is("Record shortfall release decision"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| dialogs__mobile__documents | n/a (error: app click #content button:text-is("Documents"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| dialogs__mobile__confirm-receipt | n/a (error: app click #content button:text-is("Confirm receipt"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| dialogs__mobile__supplier-receipt | n/a (error: app click #content button:text-is("Supplier receipt"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| dialogs__mobile__api-key-created | n/a (error: app click #content button:text-is("Create demo API key"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| error-and-after-action__mobile__shortfall-decision-recorded | n/a (error: app click #content button:text-is("Record shortfall release decision"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| error-and-after-action__mobile__documents-issue-enabled | n/a (error: app click #content button:text-is("Reserve for DL-2041"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| error-and-after-action__mobile__documents-issued | n/a (error: app click #content button:text-is("Reserve for DL-2041"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| error-and-after-action__mobile__stock-disabled-after-issue | n/a (error: app click #content button:text-is("Reserve for DL-2041"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| error-and-after-action__mobile__receipt-dialog-enabled | n/a (error: app click #content button:text-is("Reserve for DL-2041"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| error-and-after-action__mobile__receipt-missing-ref-toast | n/a (error: app click #content button:text-is("Reserve for DL-2041"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| error-and-after-action__mobile__cancel-dialog | n/a (error: app click #content button:text-is("Documents"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| error-and-after-action__mobile__cancel-no-reason-toast | n/a (error: app click #content button:text-is("Documents"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| error-and-after-action__mobile__stock-reserved | n/a (error: app click #content button:text-is("Reserve for DL-2041"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| error-and-after-action__mobile__stock-review-toast | n/a (error: app click #content button:text-is("Review pasted rows"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| error-and-after-action__mobile__contacts-add-toast | n/a (error: app click #content button:text-is("Add company or contact"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| error-and-after-action__mobile__settings-key-created-closed | n/a (error: app click #content button:text-is("Create demo API key"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| error-and-after-action__mobile__settings-revoke-dialog | n/a (error: app click #content button:text-is("Create demo API key"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
+| dialogs__mobile__new-booking-focus-field | 100.000% (error: app focus dialog input[type=number]: locator.focus: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| dialogs__mobile__gold-select-inline | 100.000% (error: app click #content button:text-is("Select delivery"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| dialogs__mobile__gold-select-dialog-source | 100.000% (error: app click #content button:text-is("Edit / create gold booking"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| dialogs__mobile__silver-select-inline | 100.000% (error: app click #content button:text-is("Select delivery"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| dialogs__mobile__weight-history | 100.000% (error: app click #content button:text-is("Weight history & apply carried weight"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| dialogs__mobile__settle-weight | 100.000% (error: app click #content button:text-is("Settle weight"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| dialogs__mobile__settle-weight-focus | 100.000% (error: app click #content button:text-is("Settle weight"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| dialogs__mobile__payment-shortfall | 100.000% (error: app click #content button:text-is("Record shortfall release decision"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| dialogs__mobile__documents | 100.000% (error: app click #content button:text-is("Documents"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| dialogs__mobile__confirm-receipt | 100.000% (error: app click #content button:text-is("Confirm receipt"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| dialogs__mobile__supplier-receipt | 100.000% (error: app click #content button:text-is("Supplier receipt"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| dialogs__mobile__api-key-created | 100.000% (error: app click #content button:text-is("Create demo API key"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| error-and-after-action__mobile__shortfall-decision-recorded | 100.000% (error: app click #content button:text-is("Record shortfall release decision"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| error-and-after-action__mobile__documents-issue-enabled | 100.000% (error: app click #content button:text-is("Reserve for DL-2041"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| error-and-after-action__mobile__documents-issued | 100.000% (error: app click #content button:text-is("Reserve for DL-2041"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| error-and-after-action__mobile__stock-disabled-after-issue | 100.000% (error: app click #content button:text-is("Reserve for DL-2041"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| error-and-after-action__mobile__receipt-dialog-enabled | 100.000% (error: app click #content button:text-is("Reserve for DL-2041"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| error-and-after-action__mobile__receipt-missing-ref-toast | 100.000% (error: app click #content button:text-is("Reserve for DL-2041"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| error-and-after-action__mobile__cancel-dialog | 100.000% (error: app click #content button:text-is("Documents"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| error-and-after-action__mobile__cancel-no-reason-toast | 100.000% (error: app click #content button:text-is("Documents"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| error-and-after-action__mobile__stock-reserved | 100.000% (error: app click #content button:text-is("Reserve for DL-2041"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| error-and-after-action__mobile__stock-review-toast | 100.000% (error: app click #content button:text-is("Review pasted rows"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| error-and-after-action__mobile__contacts-add-toast | 100.000% (error: app click #content button:text-is("Add company or contact"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| error-and-after-action__mobile__settings-key-created-closed | 100.000% (error: app click #content button:text-is("Create demo API key"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| error-and-after-action__mobile__settings-revoke-dialog | 100.000% (error: app click #content button:text-is("Create demo API key"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
 | page-overview__mobile-s__default | 0.000% (0 px) | 0 | 0 | PASS |
 | page-overview__mobile-s__hover-primary | 0.000% (0 px) | 0 | 0 | PASS |
 | page-overview__mobile-s__hover-nav | 0.000% (0 px) | 0 | 0 | PASS |
@@ -470,31 +470,31 @@ Rules: pixel ratio <= 0.001 (pixelmatch threshold 0.1, AA ignored), 0 token mism
 | page-settings__mobile-s__hover-nav | 100.000% (size 320x2115 vs 320x900) | 8 | 0 | **FAIL** |
 | page-settings__mobile-s__focus-nav | 100.000% (size 320x2115 vs 320x900) | 8 | 0 | **FAIL** |
 | dialogs__mobile-s__new-booking | 13.426% (84769 px) | 15 | 0 | **FAIL** |
-| dialogs__mobile-s__new-booking-focus-field | n/a (error: app focus dialog input[type=number]: locator.focus: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| dialogs__mobile-s__gold-select-inline | n/a (error: app click #content button:text-is("Select delivery"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| dialogs__mobile-s__gold-select-dialog-source | n/a (error: app click #content button:text-is("Edit / create gold booking"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| dialogs__mobile-s__silver-select-inline | n/a (error: app click #content button:text-is("Select delivery"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| dialogs__mobile-s__weight-history | n/a (error: app click #content button:text-is("Weight history & apply carried weight"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| dialogs__mobile-s__settle-weight | n/a (error: app click #content button:text-is("Settle weight"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| dialogs__mobile-s__settle-weight-focus | n/a (error: app click #content button:text-is("Settle weight"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| dialogs__mobile-s__payment-shortfall | n/a (error: app click #content button:text-is("Record shortfall release decision"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| dialogs__mobile-s__documents | n/a (error: app click #content button:text-is("Documents"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| dialogs__mobile-s__confirm-receipt | n/a (error: app click #content button:text-is("Confirm receipt"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| dialogs__mobile-s__supplier-receipt | n/a (error: app click #content button:text-is("Supplier receipt"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| dialogs__mobile-s__api-key-created | n/a (error: app click #content button:text-is("Create demo API key"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| error-and-after-action__mobile-s__shortfall-decision-recorded | n/a (error: app click #content button:text-is("Record shortfall release decision"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| error-and-after-action__mobile-s__documents-issue-enabled | n/a (error: app click #content button:text-is("Reserve for DL-2041"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| error-and-after-action__mobile-s__documents-issued | n/a (error: app click #content button:text-is("Reserve for DL-2041"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| error-and-after-action__mobile-s__stock-disabled-after-issue | n/a (error: app click #content button:text-is("Reserve for DL-2041"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| error-and-after-action__mobile-s__receipt-dialog-enabled | n/a (error: app click #content button:text-is("Reserve for DL-2041"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| error-and-after-action__mobile-s__receipt-missing-ref-toast | n/a (error: app click #content button:text-is("Reserve for DL-2041"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| error-and-after-action__mobile-s__cancel-dialog | n/a (error: app click #content button:text-is("Documents"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| error-and-after-action__mobile-s__cancel-no-reason-toast | n/a (error: app click #content button:text-is("Documents"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| error-and-after-action__mobile-s__stock-reserved | n/a (error: app click #content button:text-is("Reserve for DL-2041"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| error-and-after-action__mobile-s__stock-review-toast | n/a (error: app click #content button:text-is("Review pasted rows"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| error-and-after-action__mobile-s__contacts-add-toast | n/a (error: app click #content button:text-is("Add company or contact"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| error-and-after-action__mobile-s__settings-key-created-closed | n/a (error: app click #content button:text-is("Create demo API key"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
-| error-and-after-action__mobile-s__settings-revoke-dialog | n/a (error: app click #content button:text-is("Create demo API key"): locator.click: Timeout 30000ms exceeded.) | n/a | n/a | **FAIL** |
+| dialogs__mobile-s__new-booking-focus-field | 100.000% (error: app focus dialog input[type=number]: locator.focus: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| dialogs__mobile-s__gold-select-inline | 100.000% (error: app click #content button:text-is("Select delivery"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| dialogs__mobile-s__gold-select-dialog-source | 100.000% (error: app click #content button:text-is("Edit / create gold booking"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| dialogs__mobile-s__silver-select-inline | 100.000% (error: app click #content button:text-is("Select delivery"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| dialogs__mobile-s__weight-history | 100.000% (error: app click #content button:text-is("Weight history & apply carried weight"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| dialogs__mobile-s__settle-weight | 100.000% (error: app click #content button:text-is("Settle weight"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| dialogs__mobile-s__settle-weight-focus | 100.000% (error: app click #content button:text-is("Settle weight"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| dialogs__mobile-s__payment-shortfall | 100.000% (error: app click #content button:text-is("Record shortfall release decision"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| dialogs__mobile-s__documents | 100.000% (error: app click #content button:text-is("Documents"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| dialogs__mobile-s__confirm-receipt | 100.000% (error: app click #content button:text-is("Confirm receipt"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| dialogs__mobile-s__supplier-receipt | 100.000% (error: app click #content button:text-is("Supplier receipt"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| dialogs__mobile-s__api-key-created | 100.000% (error: app click #content button:text-is("Create demo API key"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| error-and-after-action__mobile-s__shortfall-decision-recorded | 100.000% (error: app click #content button:text-is("Record shortfall release decision"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| error-and-after-action__mobile-s__documents-issue-enabled | 100.000% (error: app click #content button:text-is("Reserve for DL-2041"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| error-and-after-action__mobile-s__documents-issued | 100.000% (error: app click #content button:text-is("Reserve for DL-2041"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| error-and-after-action__mobile-s__stock-disabled-after-issue | 100.000% (error: app click #content button:text-is("Reserve for DL-2041"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| error-and-after-action__mobile-s__receipt-dialog-enabled | 100.000% (error: app click #content button:text-is("Reserve for DL-2041"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| error-and-after-action__mobile-s__receipt-missing-ref-toast | 100.000% (error: app click #content button:text-is("Reserve for DL-2041"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| error-and-after-action__mobile-s__cancel-dialog | 100.000% (error: app click #content button:text-is("Documents"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| error-and-after-action__mobile-s__cancel-no-reason-toast | 100.000% (error: app click #content button:text-is("Documents"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| error-and-after-action__mobile-s__stock-reserved | 100.000% (error: app click #content button:text-is("Reserve for DL-2041"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| error-and-after-action__mobile-s__stock-review-toast | 100.000% (error: app click #content button:text-is("Review pasted rows"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| error-and-after-action__mobile-s__contacts-add-toast | 100.000% (error: app click #content button:text-is("Add company or contact"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| error-and-after-action__mobile-s__settings-key-created-closed | 100.000% (error: app click #content button:text-is("Create demo API key"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
+| error-and-after-action__mobile-s__settings-revoke-dialog | 100.000% (error: app click #content button:text-is("Create demo API key"): locator.click: Timeout 30000ms exceeded.) | 0 | 0 | **FAIL** |
 
 ## Token mismatches (prototype vs app)
 | case | selector | prop | prototype | app |
@@ -509,16 +509,6 @@ Rules: pixel ratio <= 0.001 (pixelmatch threshold 0.1, AA ignored), 0 token mism
 | page-today__desktop__default | `.badge` | count | 2 | 0 |
 | page-today__desktop__default | `.row` | count | 4 | 0 |
 | page-today__desktop__default | `footer`[0] | box.y | 1040px | 627px |
-| page-today__desktop__hover-primary | `body`[0] | height | 1130px | 717px |
-| page-today__desktop__hover-primary | `h2`[0] | box.y | 594px | 506px |
-| page-today__desktop__hover-primary | `button` | count | 13 | 12 |
-| page-today__desktop__hover-primary | `input` | count | 1 | 0 |
-| page-today__desktop__hover-primary | `label` | count | 1 | 0 |
-| page-today__desktop__hover-primary | `.panel`[0] | height | 407px | 126.5px |
-| page-today__desktop__hover-primary | `.panel`[0] | box.y | 569px | 481px |
-| page-today__desktop__hover-primary | `.badge` | count | 2 | 0 |
-| page-today__desktop__hover-primary | `.row` | count | 4 | 0 |
-| page-today__desktop__hover-primary | `footer`[0] | box.y | 1040px | 627px |
 | page-today__desktop__hover-nav | `body`[0] | height | 1130px | 717px |
 | page-today__desktop__hover-nav | `h2`[0] | box.y | 594px | 506px |
 | page-today__desktop__hover-nav | `button` | count | 13 | 12 |
