@@ -12,11 +12,11 @@ no network).
 
 |image|base (pinned)|contents|user|
 |---|---|---|---|
-|`toolaah-postgres`|`postgres:16.16-trixie`|PostgreSQL 16 plus the `toolaah-pg-init` entrypoint. Also the image of the `toolaah-backup` service, which has no Dockerfile of its own.|starts as root; pg-init drops to `postgres`, like the base entrypoint|
-|`toolaah-core`|build `rust:1.100.0-trixie`, final `gcr.io/distroless/static-debian13:nonroot`|static (musl) `toolaah-core-bin` binary only. No shell, no managed runtime.|`65532:65532`|
+|`toolaah-postgres`|`postgres:16.16-trixie`|PostgreSQL 16 plus the `toolaah-pg-init` entrypoint. Also the image of the `toolaah-backup` service and of the PC-only one-shot `toolaah-secrets-init`, which have no Dockerfile of their own. CR-214: `/usr/local/bin/check-toolaah-postgres.sh` (the healthcheck; `pg_isready` and `psql` come from the base, `gosu` too) and `/usr/local/bin/toolaah-secrets-init` (from `ops/pc-deploy/secrets-init/`).|starts as root; pg-init drops to `postgres` through `gosu` (CR-214)|
+|`toolaah-core`|build `rust:1.100.0-trixie`, final `gcr.io/distroless/static-debian13:nonroot`|static (musl) `toolaah-core-bin` binary only. No shell, no managed runtime. Its healthcheck is the binary itself: `/usr/local/bin/toolaah-core-bin --healthcheck` (CR-214).|`65532:65532`|
 |`toolaah-ai-adapter`|build `rust:1.100.0-trixie`, final `node:26.13.1-trixie-slim`|`toolaah-ai-adapter` binary plus `@openai/codex@0.172.0` and `@anthropic-ai/claude-code@2.1.332` (npm, exact versions).|`node`|
 |`toolaah-qwen`|`ghcr.io/ggml-org/llama.cpp:server-b12808`|llama.cpp server as published. No model files: they come from the `models` volume.|`65532:65532`|
-|`toolaah-wa-bridge`|`node:26.13.1-trixie-slim` (build and final)|the built bridge (`dist/`, production `node_modules`).|`node`|
+|`toolaah-wa-bridge`|`node:26.13.1-trixie-slim` (build and final)|the built bridge (`dist/`, production `node_modules`). CR-214: `/usr/local/bin/check-toolaah-wa-bridge.sh` (the healthcheck), `curl` at `/usr/bin/curl` (apt, pinned), and `/var/lib/toolaah/waqueue` owned by `node:node`, so a fresh `waqueue` volume is writable by `node`.|`node`|
 
 Digests, resolve dates and the commands used: `evidence/U1.100/digests.md`.
 
@@ -39,7 +39,7 @@ Compose `image:` key has the form:
   digest), any reference containing `$` (a build variable), and a malformed
   digest (wrong length, uppercase hex, other algorithm).
 - Compose `image:` lines get no exemption, including our own `toolaah-*` images.
-- Anything installed by version is pinned exactly (the two CLIs, `musl-tools`),
+- Anything installed by version is pinned exactly (the two CLIs, `musl-tools`, the bridge's `curl`),
   and the word `latest` appears in no Dockerfile.
 
 ## pin-check.sh
@@ -89,6 +89,8 @@ at these paths (or update the Dockerfile in their own PR).
 |Dockerfile|path it expects|owner|
 |---|---|---|
 |toolaah-postgres|`deploy/pg-init/toolaah-pg-init`, an executable copied to `/usr/local/bin/toolaah-pg-init` and used as `ENTRYPOINT`; it starts as root and drops to `postgres`|U1.101|
+|toolaah-postgres|`deploy/healthchecks/check-toolaah-postgres.sh` to `/usr/local/bin/check-toolaah-postgres.sh`, and `ops/pc-deploy/secrets-init/toolaah-secrets-init` to `/usr/local/bin/toolaah-secrets-init`, both copied unchanged|U1.103, CR-214|
+|toolaah-wa-bridge|`deploy/healthchecks/check-toolaah-wa-bridge.sh` to `/usr/local/bin/check-toolaah-wa-bridge.sh`, copied unchanged|U1.103|
 |toolaah-core|`crates/toolaah-core-bin/` (Cargo package `toolaah-core-bin`), built with the workspace files `Cargo.toml`, `Cargo.lock`, `rust-toolchain.toml`, `.config/`, `contracts/`, `crates/`, `toolaah-ai-adapter/`, `tests/e2e/`; binary `target/x86_64-unknown-linux-musl/release/toolaah-core-bin`|U0.9, U2.01|
 |toolaah-ai-adapter|`toolaah-ai-adapter/` (Cargo package `toolaah-ai-adapter`), same workspace files; binary `target/release/toolaah-ai-adapter`|M31 units|
 |toolaah-wa-bridge|`toolaah-wa-bridge/` with `package.json`, `package-lock.json` and an `npm run build` that writes `dist/main.js`|wa-bridge units|

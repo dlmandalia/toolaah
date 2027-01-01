@@ -1,0 +1,11 @@
+# CR-214: the two read-only Postgres config binds deploy/compose.yaml has on toolaah-postgres (NFR-15).
+services:
+  toolaah-postgres:
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./pg/postgresql.conf:/etc/toolaah/pg/postgresql.conf:ro
+      - ./pg/pg_hba.conf:/etc/toolaah/pg/pg_hba.conf:ro
+    healthcheck:
+      test: ["CMD", "true"]
+volumes:
+  pgdata:

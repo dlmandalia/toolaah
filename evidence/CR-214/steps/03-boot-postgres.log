@@ -1,0 +1,17 @@
+$ dc up -d toolaah-postgres
+ Network toolaah-cr214-d772c3e8_default  Creating
+ Network toolaah-cr214-d772c3e8_default  Created
+ Volume toolaah-cr214-d772c3e8_pgdata  Creating
+ Volume toolaah-cr214-d772c3e8_pgdata  Created
+ Container toolaah-cr214-d772c3e8-toolaah-postgres-1  Creating
+time="2026-12-31T19:41:35Z" level=warning msg="config `uid`, `gid` and `mode` are not supported, they will be ignored"
+ Container toolaah-cr214-d772c3e8-toolaah-postgres-1  Created
+ Container toolaah-cr214-d772c3e8-toolaah-postgres-1  Starting
+ Container toolaah-cr214-d772c3e8-toolaah-postgres-1  Started
+[exit 0]
+CHECK PASS postgres healthy
+CHECK PASS core not started yet
+$ dc ps -a
+NAME                                        IMAGE                                                                                      COMMAND                  SERVICE            CREATED          STATUS                   PORTS
+toolaah-cr214-d772c3e8-toolaah-postgres-1   toolaah-postgres@sha256:494d107ad3951c9e406023dd063e67c71919ac1cbddf01acdff19fc948bae799   "/usr/local/bin/tool…"   toolaah-postgres   12 seconds ago   Up 8 seconds (healthy)   5432/tcp
+[exit 0]

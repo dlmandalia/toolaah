@@ -1,9 +1,10 @@
 # PC-only image pin (CR-206b)
 
 `images.lock` pins the three PC-only images by their local digest, one
-`<service> <name>@sha256:<64 hex>` line each for `toolaah-postgres`, `toolaah-core` and
+`<service> <name>@sha256:<64 hex>` line for each of the four services `toolaah-postgres`,
+`toolaah-secrets-init` (CR-214: the `toolaah-postgres` image), `toolaah-core` and
 `toolaah-wa-bridge`, under a generated header. `ops/pc-deploy/build-images.sh` regenerates it,
-and writes the same references into the three `image:` lines of `deploy/compose.pc-only.yaml`.
+and writes the same references into the four `image:` lines of `deploy/compose.pc-only.yaml`.
 Do not edit either by hand.
 
 ## Build and pin

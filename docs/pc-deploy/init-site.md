@@ -8,9 +8,14 @@ Docker.
 ## Command
 
 ```bash
-bash ops/pc-deploy/init-site.sh                 # site folder /etc/toolaah
+sudo bash ops/pc-deploy/init-site.sh            # site folder deploy/site/pc-single of the checkout
 bash ops/pc-deploy/init-site.sh --dir DIR       # any other folder, for example a test folder
 ```
+
+The default `DIR` is `<repo>/deploy/site/pc-single`, the folder `deploy/compose.pc-only.yaml`
+reads (`./site/pc-single/site.toml` and `./site/pc-single/secrets/<name>`; CR-214, #1000). Its
+`secrets/` is git-ignored. Its `site.toml` is committed and already has the `[wa]` table, so it is
+kept.
 
 It prints one line per file, `secret created: secrets/<name>` or `secret kept: secrets/<name>`,
 then `site.toml created: <path>` or `site.toml kept: <path>`, the checker's `OK <path>` and
@@ -48,12 +53,19 @@ an existing file fails, or `DIR/secrets` already exists with any group or other 
 script stops naming it and does not fix it: fix the file or folder by hand and re-run.
 
 The script checks modes, not owners. `DIR` must not be writable by other users: anyone who can write
-there could plant a `secrets/` folder or secret files the script would keep. The default
-`/etc/toolaah` is root-owned, so this only matters for a `--dir` you choose.
+there could plant a `secrets/` folder or secret files the script would keep. Keep the checkout,
+and so the default `deploy/site/pc-single`, writable only by the operator.
+
+The secret files stay mode 600 and owned by whoever ran the script. The non-root `toolaah-core`
+and `toolaah-wa-bridge` get their copies from the one-shot `toolaah-secrets-init` (see
+[RUNBOOK.md](RUNBOOK.md#healthchecks-and-secrets-init)); never chmod or chown the host files for
+them.
 
 ## site.toml
 
-A new `site.toml` is `deploy/site/pc-single/site.toml` (CR-205) plus this table:
+A new `site.toml` (for a `--dir` without one) is a copy of `deploy/site/pc-single/site.toml`
+(CR-205), which has this table (CR-214; the script adds it only when the template has none, so
+there is never a second one):
 
 ```toml
 [wa]
@@ -72,19 +84,21 @@ stops if it fails, showing the checker's `FAIL` line.
 
 ## Next steps
 
-- `DIR/secrets` is the `--secrets-dir` for `ops/pc-deploy/migrate.sh` (see
-  [migrate.md](migrate.md)):
+- `DIR/secrets` is the `--secrets-dir` of `ops/pc-deploy/db-run.sh`, `upgrade.sh` and
+  `rollback.sh` (default `deploy/site/pc-single/secrets`). On the running PC-only stack, migrate
+  through `db-run.sh` (see [migrate.md](migrate.md)):
 
   ```bash
-  bash ops/pc-deploy/migrate.sh --secrets-dir /etc/toolaah/secrets
+  sudo bash ops/pc-deploy/db-run.sh pc-deploy/migrate.sh
   ```
 
-- The other primary secrets are not created by this script. Add `openai_key`, `codex_auth.json`,
-  `claude_credentials.json`, `sheets_sa.json` and `smtp_password` to `DIR/secrets` by hand, each
-  mode 600, then check the full set:
+- The other primary secrets are not created by this script. Add `sheets_sa.json` and
+  `smtp_password` (both needed by `toolaah-secrets-init` before core starts), and on a full site
+  `openai_key`, `codex_auth.json` and `claude_credentials.json`, to `DIR/secrets` by hand, each
+  mode 600, then check the set:
 
   ```bash
-  python3 -I -B deploy/site/common/check_site.py /etc/toolaah/site.toml /etc/toolaah/secrets
+  python3 -I -B deploy/site/common/check_site.py deploy/site/pc-single/site.toml deploy/site/pc-single/secrets
   ```
 
 ## Exit codes
@@ -103,5 +117,6 @@ stops if it fails, showing the checker's `FAIL` line.
 bash ops/pc-deploy/test-init-site.sh
 ```
 
-It runs the script only with `--dir` under a `mktemp -d` folder, needs no Docker, prints `PASS` or
+It runs the script only with `--dir` under a `mktemp -d` folder (or with the default `--dir` in a
+copy of the script laid out like the repo in that folder), needs no Docker, prints `PASS` or
 `FAIL` per case and removes the folder at the end. The last runs are in `evidence/CR-206c/`.

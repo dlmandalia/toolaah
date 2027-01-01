@@ -2,7 +2,8 @@
 # Read-only status of the PC-only stack (CR-206d). Prints one line per service
 # in the Compose config, "<service> <state> <image>" (state running, exited,
 # missing or another Docker state; image from <state-dir>/current.pin), then
-# one "readyz: <result>" line from a single GET /readyz probe. Starts, stops
+# one "readyz: <result>" line from a single GET /readyz probe. The one-shot
+# toolaah-secrets-init (CR-214) is up when it shows "exited(0)". Starts, stops
 # and writes nothing, and never writes the state folder.
 # See docs/pc-deploy/RUNBOOK.md.
 # Usage: bash ops/pc-deploy/status.sh [--project NAME] [--compose-file FILE]
@@ -18,7 +19,8 @@
 #     recorded one, no recorded pre-upgrade backup, --confirm missing, stack
 #     not up for upgrade
 #   5 upgrade.sh only: the pre-upgrade backup failed, nothing was changed
-# status.sh uses 0 only when every service is running and readyz is 200,
+# status.sh uses 0 only when every service is running (toolaah-secrets-init:
+# exited with code 0) and readyz is 200,
 # 1 otherwise, and 2 and 4 (it probes once and never waits).
 set -euo pipefail
 
@@ -153,16 +155,22 @@ while read -r svc ref _; do
 done < <(tr -d '\r' < "$current")
 services=$(compose "$tmp/current.yaml" config --services 2> "$tmp/err") ||
   die 1 "docker compose config failed: $(head -n 1 "$tmp/err")"
-ps=$(compose "$tmp/current.yaml" ps -a --format '{{.Service}} {{.State}}' 2> "$tmp/err") ||
+ps=$(compose "$tmp/current.yaml" ps -a --format '{{.Service}} {{.State}} {{.ExitCode}}' 2> "$tmp/err") ||
   die 1 "docker compose ps failed: $(head -n 1 "$tmp/err")"
-while read -r svc st; do
-  [[ -z $svc ]] || state[$svc]=$st
+while read -r svc st code; do
+  [[ -z $svc ]] && continue
+  [[ $st == exited ]] && st="exited($code)"
+  state[$svc]=$st
 done <<< "$ps"
 
 ok=1
 for svc in $services; do
   st=${state[$svc]:-missing}
-  [[ $st == running ]] || ok=0
+  if [[ $svc == toolaah-secrets-init ]]; then
+    [[ $st == 'exited(0)' ]] || ok=0
+  else
+    [[ $st == running ]] || ok=0
+  fi
   echo "$svc $st ${image[$svc]}"
 done
 probe "$tmp/current.yaml"

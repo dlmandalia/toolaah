@@ -61,6 +61,16 @@ services:
     depends_on:
       toolaah-postgres:
         condition: service_healthy
+      toolaah-secrets-init:
+        condition: service_completed_successfully
+
+  # CR-214: a one-shot like the real toolaah-secrets-init (busybox true), so the lifecycle
+  # scripts see a service that is up when it has exited with code 0.
+  toolaah-secrets-init:
+    command: ["true"]
+    restart: "no"
+    healthcheck:
+      test: ["CMD", "true"]
 
 volumes:
   pgdata: {}

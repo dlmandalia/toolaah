@@ -7,6 +7,12 @@ connect as the superuser `postgres` to `127.0.0.1:5432` unless `--host` / `--por
 like `ops/pc-deploy/migrate.sh` (see `docs/pc-deploy/migrate.md`). Policy:
 `decisions/ADR-014-config-secrets-no-env.md` (secrets from files, no env).
 
+The PC-only stack publishes no Postgres port, so on it both scripts run only through
+`ops/pc-deploy/db-run.sh` (CR-214; `docs/pc-deploy/RUNBOOK.md`). It runs them in a throwaway
+container of the running `toolaah-postgres` image on the project network, as the calling user,
+adds `--secrets-dir` (default `deploy/site/pc-single/secrets`), `--host toolaah-postgres` and
+`--port 5432`, and mounts the `--out-dir` and `--backup` folders.
+
 | File | What it is |
 |---|---|
 | `backup.sh` | takes a `pg_dump --format=custom` dump of the running database into a new dated dir with a `CHECKSUMS.sha256` manifest |
@@ -17,7 +23,7 @@ like `ops/pc-deploy/migrate.sh` (see `docs/pc-deploy/migrate.md`). Policy:
 ## Backup
 
 ```bash
-bash ops/pc-backup/backup.sh --secrets-dir /etc/toolaah/secrets --out-dir /var/backups/toolaah
+sudo bash ops/pc-deploy/db-run.sh pc-backup/backup.sh --out-dir /var/lib/toolaah/backups
 ```
 
 Usage: `bash ops/pc-backup/backup.sh --secrets-dir DIR --out-dir DIR [--host H] [--port P] [--dbname NAME]`
@@ -37,8 +43,8 @@ Usage: `bash ops/pc-backup/backup.sh --secrets-dir DIR --out-dir DIR [--host H] 
 ## Restore
 
 ```bash
-bash ops/pc-backup/restore.sh --secrets-dir /etc/toolaah/secrets \
-  --backup /var/backups/toolaah/toolaah-20261230T020000Z --target-db toolaah_restore
+sudo bash ops/pc-deploy/db-run.sh pc-backup/restore.sh \
+  --backup /var/lib/toolaah/backups/toolaah-20261230T020000Z --target-db toolaah_restore
 ```
 
 Usage: `bash ops/pc-backup/restore.sh --secrets-dir DIR --backup DIR --target-db NAME [--host H] [--port P] [--clean]`

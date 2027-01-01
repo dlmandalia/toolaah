@@ -1,0 +1,12 @@
+$ bash /home/dipen/.toolaah-factory/tmp/1006/tmp.M0hIOvGE52/toolaah/ops/pc-deploy/db-run.sh --project toolaah-cr214-d772c3e8 pc-backup/backup.sh --out-dir /home/dipen/.toolaah-factory/tmp/1006/tmp.M0hIOvGE52/backups
+backup: /home/dipen/.toolaah-factory/tmp/1006/tmp.M0hIOvGE52/backups/toolaah-20261231T194235Z
+[exit 0]
+CHECK PASS db-run backup.sh exit 0
+$ bash /home/dipen/.toolaah-factory/tmp/1006/tmp.M0hIOvGE52/toolaah/ops/pc-deploy/db-run.sh --project toolaah-cr214-d772c3e8 pc-backup/restore.sh --backup /home/dipen/.toolaah-factory/tmp/1006/tmp.M0hIOvGE52/backups/toolaah-20261231T194235Z --target-db toolaah_cr214_restore
+restore: toolaah_cr214_restore restored from /home/dipen/.toolaah-factory/tmp/1006/tmp.M0hIOvGE52/backups/toolaah-20261231T194235Z
+[exit 0]
+CHECK PASS db-run restore.sh exit 0
+tables: 56, rows in toolaah: 71
+$ diff /home/dipen/.toolaah-factory/tmp/1006/tmp.M0hIOvGE52/c1 /home/dipen/.toolaah-factory/tmp/1006/tmp.M0hIOvGE52/c2
+[exit 0]
+CHECK PASS row counts equal in every table (56 tables)

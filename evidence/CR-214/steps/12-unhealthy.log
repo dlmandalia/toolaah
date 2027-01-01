@@ -1,0 +1,41 @@
+$ dc stop toolaah-postgres
+ Container toolaah-cr214-d772c3e8-toolaah-postgres-1  Stopping
+ Container toolaah-cr214-d772c3e8-toolaah-postgres-1  Stopped
+[exit 0]
+$ docker inspect --format {{.State.Status}} {{.RestartCount}} f66a9864be2d
+running 0
+[exit 0]
+CHECK PASS core unhealthy while postgres is stopped
+$ docker inspect --format {{json .State.Health.Log}} f66a9864be2d
+[{"Start":"2026-12-31T19:43:28.607783551Z","End":"2026-12-31T19:43:28.680737341Z","ExitCode":0,"Output":""},{"Start":"2026-12-31T19:43:39.674425343Z","End":"2026-12-31T19:43:39.772036275Z","ExitCode":0,"Output":""},{"Start":"2026-12-31T19:43:49.773247851Z","End":"2026-12-31T19:43:49.861207275Z","ExitCode":1,"Output":"toolaah-core-bin: healthcheck: http status 503\n"},{"Start":"2026-12-31T19:43:59.862606799Z","End":"2026-12-31T19:43:59.946573511Z","ExitCode":1,"Output":"toolaah-core-bin: healthcheck: http status 503\n"},{"Start":"2026-12-31T19:44:09.947209992Z","End":"2026-12-31T19:44:10.015999564Z","ExitCode":1,"Output":"toolaah-core-bin: healthcheck: http status 503\n"}]
+[exit 0]
+readyz from the host while postgres is stopped: 503
+$ dc start toolaah-postgres
+ Container toolaah-cr214-d772c3e8-toolaah-postgres-1  Starting
+ Container toolaah-cr214-d772c3e8-toolaah-postgres-1  Started
+[exit 0]
+CHECK PASS postgres healthy again
+toolaah-core health unhealthy after 90 s, want healthy
+NOTE core still unhealthy 90 s after Postgres is healthy again; readyz 503
+    109 toolaah-core-bin: ack_gate: replication read failed: INTERNAL (9001): error communicating with database: expected to read 5 bytes, got 0 bytes at EOF
+$ dc restart toolaah-core
+ Container toolaah-cr214-d772c3e8-toolaah-core-1  Restarting
+ Container toolaah-cr214-d772c3e8-toolaah-core-1  Started
+[exit 0]
+CHECK PASS core healthy again (after a core restart if needed)
+$ docker exec -u 0 0de6888e380e chmod 555 /var/lib/toolaah/waqueue
+[exit 0]
+CHECK PASS bridge unhealthy while its queue dir is not writable
+$ docker inspect --format {{json .State.Health.Log}} 0de6888e380e
+[{"Start":"2026-12-31T19:46:09.709939538Z","End":"2026-12-31T19:46:09.796097875Z","ExitCode":0,"Output":""},{"Start":"2026-12-31T19:46:19.797206171Z","End":"2026-12-31T19:46:19.901518553Z","ExitCode":0,"Output":""},{"Start":"2026-12-31T19:46:29.902386567Z","End":"2026-12-31T19:46:30.018785474Z","ExitCode":1,"Output":"check-toolaah-wa-bridge.sh: http status 503\n"},{"Start":"2026-12-31T19:46:40.019507623Z","End":"2026-12-31T19:46:40.109221352Z","ExitCode":1,"Output":"check-toolaah-wa-bridge.sh: http status 503\n"},{"Start":"2026-12-31T19:46:50.110286631Z","End":"2026-12-31T19:46:50.240714156Z","ExitCode":1,"Output":"check-toolaah-wa-bridge.sh: http status 503\n"}]
+[exit 0]
+$ docker exec -u 0 0de6888e380e chmod 755 /var/lib/toolaah/waqueue
+[exit 0]
+CHECK PASS bridge healthy again
+$ dc ps -a --format table {{.Service}}\t{{.Status}}
+SERVICE                STATUS
+toolaah-core           Up 45 seconds (healthy)
+toolaah-postgres       Up 2 minutes (healthy)
+toolaah-secrets-init   Exited (0) 3 minutes ago
+toolaah-wa-bridge      Up 3 minutes (healthy)
+[exit 0]

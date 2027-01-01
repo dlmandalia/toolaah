@@ -1,0 +1,27 @@
+$ bash /home/dipen/.toolaah-factory/tmp/1006/tmp.M0hIOvGE52/toolaah/ops/pc-deploy/init-site.sh
+secret created: secrets/pg_superuser_password
+secret created: secrets/pg_app_password
+secret created: secrets/pg_mon_password
+secret created: secrets/pg_repl_password
+secret created: secrets/core_bridge_token
+site.toml kept: /home/dipen/.toolaah-factory/tmp/1006/tmp.M0hIOvGE52/toolaah/deploy/site/pc-single/site.toml
+OK /home/dipen/.toolaah-factory/tmp/1006/tmp.M0hIOvGE52/toolaah/deploy/site/pc-single/site.toml
+init-site: done, 5 created, 0 kept
+[exit 0]
+$ bash /home/dipen/.toolaah-factory/tmp/1006/tmp.M0hIOvGE52/toolaah/ops/pc-deploy/init-site.sh --help
+usage: bash ops/pc-deploy/init-site.sh [--dir DIR]   (default <repo>/deploy/site/pc-single)
+[exit 2]
+$ stat -c %a %U %n /home/dipen/.toolaah-factory/tmp/1006/tmp.M0hIOvGE52/toolaah/deploy/site/pc-single/secrets /home/dipen/.toolaah-factory/tmp/1006/tmp.M0hIOvGE52/toolaah/deploy/site/pc-single/secrets/core_bridge_token /home/dipen/.toolaah-factory/tmp/1006/tmp.M0hIOvGE52/toolaah/deploy/site/pc-single/secrets/pg_app_password /home/dipen/.toolaah-factory/tmp/1006/tmp.M0hIOvGE52/toolaah/deploy/site/pc-single/secrets/pg_mon_password /home/dipen/.toolaah-factory/tmp/1006/tmp.M0hIOvGE52/toolaah/deploy/site/pc-single/secrets/pg_repl_password /home/dipen/.toolaah-factory/tmp/1006/tmp.M0hIOvGE52/toolaah/deploy/site/pc-single/secrets/pg_superuser_password /home/dipen/.toolaah-factory/tmp/1006/tmp.M0hIOvGE52/toolaah/deploy/site/pc-single/secrets/sheets_sa.json /home/dipen/.toolaah-factory/tmp/1006/tmp.M0hIOvGE52/toolaah/deploy/site/pc-single/secrets/smtp_password
+700 dipen /home/dipen/.toolaah-factory/tmp/1006/tmp.M0hIOvGE52/toolaah/deploy/site/pc-single/secrets
+600 dipen /home/dipen/.toolaah-factory/tmp/1006/tmp.M0hIOvGE52/toolaah/deploy/site/pc-single/secrets/core_bridge_token
+600 dipen /home/dipen/.toolaah-factory/tmp/1006/tmp.M0hIOvGE52/toolaah/deploy/site/pc-single/secrets/pg_app_password
+600 dipen /home/dipen/.toolaah-factory/tmp/1006/tmp.M0hIOvGE52/toolaah/deploy/site/pc-single/secrets/pg_mon_password
+600 dipen /home/dipen/.toolaah-factory/tmp/1006/tmp.M0hIOvGE52/toolaah/deploy/site/pc-single/secrets/pg_repl_password
+600 dipen /home/dipen/.toolaah-factory/tmp/1006/tmp.M0hIOvGE52/toolaah/deploy/site/pc-single/secrets/pg_superuser_password
+600 dipen /home/dipen/.toolaah-factory/tmp/1006/tmp.M0hIOvGE52/toolaah/deploy/site/pc-single/secrets/sheets_sa.json
+600 dipen /home/dipen/.toolaah-factory/tmp/1006/tmp.M0hIOvGE52/toolaah/deploy/site/pc-single/secrets/smtp_password
+[exit 0]
+CHECK PASS secrets dir 700, files 600, owned by dipen
+$ git -C /home/dipen/.toolaah-factory/tmp/1006/tmp.M0hIOvGE52/toolaah status --porcelain
+[exit 0]
+CHECK PASS clone unchanged (secrets/ is git-ignored)

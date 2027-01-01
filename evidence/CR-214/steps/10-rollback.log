@@ -1,0 +1,19 @@
+$ bash /home/dipen/.toolaah-factory/tmp/1006/tmp.M0hIOvGE52/toolaah/ops/pc-deploy/rollback.sh --project toolaah-cr214-d772c3e8 --compose-file /home/dipen/.toolaah-factory/tmp/1006/tmp.M0hIOvGE52/toolaah/deploy/compose.pc-only.yaml --state-dir /home/dipen/.toolaah-factory/tmp/1006/tmp.M0hIOvGE52/state --confirm
+rollback: restores the pre-upgrade backup /home/dipen/.toolaah-factory/tmp/1006/tmp.M0hIOvGE52/backups/toolaah-20261231T194244Z as database toolaah
+rollback: everything written to toolaah since that backup is moved to the archive database toolaah_pre_rollback_20261231T194250Z and is no longer used
+rollback: switches back to the previous pin /home/dipen/.toolaah-factory/tmp/1006/tmp.M0hIOvGE52/state/previous.pin
+restore: toolaah_rollback restored from /home/dipen/.toolaah-factory/tmp/1006/tmp.M0hIOvGE52/backups/toolaah-20261231T194244Z
+rollback: toolaah restored from /home/dipen/.toolaah-factory/tmp/1006/tmp.M0hIOvGE52/backups/toolaah-20261231T194244Z; the post-upgrade data is in database toolaah_pre_rollback_20261231T194250Z
+rollback: done, ready (readyz: 200); archive database toolaah_pre_rollback_20261231T194250Z
+[exit 0]
+CHECK PASS rollback.sh --confirm exit 0
+CHECK PASS rollback.sh got past restore
+CHECK PASS readyz 200 after rollback
+$ psql_su -d postgres -c SELECT datname FROM pg_database ORDER BY 1
+postgres
+template0
+template1
+toolaah
+toolaah_cr214_restore
+toolaah_pre_rollback_20261231T194250Z
+[exit 0]

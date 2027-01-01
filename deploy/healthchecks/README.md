@@ -84,10 +84,12 @@ These give exit 1 with `unsupported yaml: <construct>` and never silently pass:
 | a. more than one file argument | `more than one compose file (NFR-11)` |
 | b. top-level `include:`, or a service `extends:` with a `file:` key | `include/extends another file (NFR-11)` |
 | c. host-path volume (source starts `/`, `./`, `../`, `~`, or `type: bind`); a read-only bind whose source ends in `site.toml` or contains `deploy/site/` is allowed | `bind mount <src> (NFR-15)` |
+| c. CR-214 (ADR-052): on `toolaah-postgres` only, exactly the short-syntax entries `./pg/postgresql.conf:/etc/toolaah/pg/postgresql.conf:ro` and `./pg/pg_hba.conf:/etc/toolaah/pg/pg_hba.conf:ro` are allowed; any other source, target, mode (no `:ro`, `:rw`, `:ro,z`), long syntax or service is still a bind mount | `bind mount <src> (NFR-15)` |
 | c. any source under `/mnt/c` (case-insensitive), `C:\` or `C:/`, even read-only | `/mnt/c path <src> (NFR-15)` |
 | d. anonymous volume (target only, or long syntax with no `source`) | `anonymous volume <target> (NFR-15)` |
 | e. named volume not one of `pgdata`, `walarchive`, `models`, `ai-cli-home`, `waqueue` | `unknown volume <name> (NFR-15)` |
 | f. known volume on the wrong service (`pgdata`→`toolaah-postgres`, `walarchive`→`toolaah-backup`, `models`→`toolaah-qwen`, `ai-cli-home`→`toolaah-ai-adapter`, `waqueue`→`toolaah-wa-bridge`) | `volume <name> belongs to <service> (NFR-15)` |
+| f. CR-214 secret volumes `core-secrets` and `bridge-secrets`: written only by `toolaah-secrets-init`, and mounted read-only only by their consumer (`toolaah-core`, `toolaah-wa-bridge`); a writable consumer mount, or any other service | `volume <name> must be read-only on <service> (NFR-15)` / `volume <name> belongs to toolaah-secrets-init (NFR-15)` |
 | g. named volume not declared under top-level `volumes:` | `volume <name> not declared (NFR-15)` |
 | h. service without `healthcheck:` | `no healthcheck (NFR-21)` |
 | h. `disable: true`, or `test:` of `NONE` / `["NONE"]` / a block list starting with `NONE` | `healthcheck disabled (NFR-21)` |
@@ -103,7 +105,8 @@ Run from the repo root (Windows: `wsl -d Ubuntu -- bash -lc "cd /mnt/c/toolaah-w
 It builds stub `curl`, `pg_isready` and `psql` in a `mktemp -d` dir (behaviour from
 `<tool>.mode` marker files, argv logged to `argv.log`), uses temp archive/queue dirs and the
 Compose fixtures in `test-fixtures/`, and prints one `PASS <name>` or `FAIL <name>: <reason>`
-line for each of `AT-NFR-21-a`, `AT-NFR-15-a`, `AT-NFR-11-a`,
+line for each of `AT-NFR-21-a`, `AT-NFR-15-a`, `CR-214-secret_volumes`,
+`CR-214-pg_config_binds`, `AT-NFR-11-a`,
 `healthchecks_implements_port_against_mock` and `healthchecks_errors_typed_zero_writes`.
 It exits 0 only when all pass, and writes nothing inside the repo. `factory/checks.sh` does
 not run it, so run it explicitly.

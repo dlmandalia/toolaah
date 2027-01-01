@@ -211,6 +211,35 @@ tr -d '\r' <"$fx/good.yaml" | sed 's/$/\r/' >"$tmp/good-crlf.yaml"
 compose 'correct fixture CRLF' 0 '' "$tmp/good-crlf.yaml"
 report AT-NFR-15-a
 
+# ------------------------------------------------- CR-214 secret volumes (NFR-15)
+compose 'secret volumes ok' 0 '' "$fx/secrets-volumes-good.yaml"
+compose 'secret volumes misused' 1 ' (NFR-15)' "$fx/secrets-volumes-bad.yaml"
+for want in 'toolaah-core: volume core-secrets must be read-only on toolaah-core (NFR-15)' \
+  'toolaah-core: volume bridge-secrets belongs to toolaah-secrets-init (NFR-15)' \
+  'toolaah-wa-bridge: volume bridge-secrets must be read-only on toolaah-wa-bridge (NFR-15)' \
+  'toolaah-postgres: volume core-secrets belongs to toolaah-secrets-init (NFR-15)'; do
+  grep -qxF "$fx/secrets-volumes-bad.yaml:$want" "$tmp/err" || note_fail "secret volumes misused: no [$want] line"
+done
+[ "$(wc -l <"$tmp/err")" = 4 ] || note_fail 'secret volumes misused: want 4 lines'
+compose 'pc-only compose file' 0 '' "$repo/deploy/compose.pc-only.yaml"
+report CR-214-secret_volumes
+
+# --------------------------------------------- CR-214 Postgres config binds (NFR-15)
+compose 'pg config binds ok' 0 '' "$fx/pg-config-binds-good.yaml"
+compose 'pg config binds near misses' 1 ': bind mount ./pg/' "$fx/pg-config-binds-bad.yaml"
+for want in 'toolaah-postgres: bind mount ./pg/postgresql.conf (NFR-15)' \
+  'toolaah-postgres: bind mount ./pg/pg_hba.conf (NFR-15)' \
+  'toolaah-postgres: bind mount ./pg/extra.conf (NFR-15)' \
+  'toolaah-postgres: bind mount ./pg/pg_ident.conf (NFR-15)' \
+  'toolaah-core: bind mount ./pg/postgresql.conf (NFR-15)' \
+  'toolaah-core: bind mount ./pg/pg_hba.conf (NFR-15)'; do
+  grep -qxF "$fx/pg-config-binds-bad.yaml:$want" "$tmp/err" || note_fail "pg config binds near misses: no [$want] line"
+done
+# Writable, :rw, extra file, other source, other target, ro,z and long syntax on postgres; both on core.
+[ "$(wc -l <"$tmp/err")" = 9 ] || note_fail 'pg config binds near misses: want 9 lines'
+compose 'production compose file' 0 '' "$repo/deploy/compose.yaml"
+report CR-214-pg_config_binds
+
 # ---------------------------------------------------------------- AT-NFR-11-a
 compose 'six services in one file' 0 '' "$fx/good.yaml"
 n=$(grep -cE '^  toolaah-[a-z-]+:' "$fx/good.yaml" || true)

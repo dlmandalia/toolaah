@@ -5,10 +5,12 @@
 //! builds a `FakeClock` at the system wall time and calls `run_test_clock` instead, which runs
 //! like [`run`] but, when the loaded `site.toml` has `site = "test"`, runs on that `FakeClock` (or,
 //! with `TOOLAAH_TEST_REAL_CLOCK=1`, on `SystemClock`: step 3) and serves `POST /v1/test/clock`
-//! through `start_test_stack` (CR-120, CR-129, CR-183). Modes: serve (default)
-//! and `--ingest` (M28 stdio child). The binary runs [`Mode::Prod`], with one exception: a
-//! `test-clock` build whose `site.toml` has `site = "test"` boots the test stack in [`Mode::Test`]
-//! through `start_test_stack` (CR-129, D-609; step 7a). Every other build and site is
+//! through `start_test_stack` (CR-120, CR-129, CR-183). Modes: serve (default),
+//! `--ingest` (M28 stdio child) and `--healthcheck` (CR-214: one `GET /readyz` on
+//! `127.0.0.1:8080`, see `healthcheck`, dispatched before any config is read). The binary runs
+//! [`Mode::Prod`], with one exception: a `test-clock` build whose `site.toml` has
+//! `site = "test"` boots the test stack in [`Mode::Test`] through `start_test_stack` (CR-129,
+//! D-609; step 7a). Every other build and site is
 //! [`Mode::Prod`] and exits 4 on an unset slot. Tests call [`start`] in [`Mode::Test`] with a
 //! `FakeClock` and injected config values, connector and dependency ports.
 //!
@@ -386,6 +388,9 @@ impl App {
 /// Process entry: `args` as from `std::env::args()`, `clock` built by `main`.
 pub fn run(args: impl IntoIterator<Item = String>, clock: impl Clock + 'static) -> ExitCode {
     let args: Vec<String> = args.into_iter().skip(1).collect();
+    if args == ["--healthcheck"] {
+        return crate::healthcheck::run();
+    }
     exit_code(run_prod(&args, Arc::new(clock)))
 }
 
@@ -402,6 +407,9 @@ pub fn run_test_clock(
     fake: FakeClock,
 ) -> ExitCode {
     let args: Vec<String> = args.into_iter().skip(1).collect();
+    if args == ["--healthcheck"] {
+        return crate::healthcheck::run();
+    }
     exit_code(run_test_clock_prod(&args, Arc::new(sys), fake))
 }
 
@@ -465,6 +473,7 @@ fn run_test_clock_prod(
 }
 
 /// The `--config <path>` of `args`; `--ingest` exits 4 and anything else is the usage (exit 2).
+/// `--healthcheck` alone never gets here: [`run`] and `run_test_clock` dispatch it first.
 fn config_path(args: &[String]) -> Result<&Path, StartError> {
     match args {
         [flag] if flag == "--ingest" => Err(StartError::new(
@@ -474,7 +483,7 @@ fn config_path(args: &[String]) -> Result<&Path, StartError> {
         [flag, path] if flag == "--config" => Ok(Path::new(path)),
         _ => Err(StartError::new(
             2,
-            "usage: toolaah-core-bin --config <site.toml> | --ingest",
+            "usage: toolaah-core-bin --config <site.toml> | --ingest | --healthcheck",
         )),
     }
 }

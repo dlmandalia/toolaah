@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Self-test for ops/pc-deploy/init-site.sh (CR-206c). Runs the script only with
-# --dir under a mktemp -d folder and needs no Docker. Generated secret values
+# --dir under a mktemp -d folder, or with the default --dir in a copy of the
+# script laid out like the repo in that folder (CR-214), and needs no Docker. Generated secret values
 # are read back from those folders only to compare them; none is printed.
 # Usage: bash ops/pc-deploy/test-init-site.sh
 set -euo pipefail
@@ -50,7 +51,7 @@ hashes() {
   done
 }
 
-# expected_json: pc-single/site.toml plus the [wa] table, as sorted JSON.
+# expected_json: pc-single/site.toml with the [wa] table (CR-214: committed in it), as sorted JSON.
 expected_json() {
   python3 -I -B -c '
 import json, sys, tomllib
@@ -193,6 +194,37 @@ t_invalid_site_refused() {
   [[ $(sha256sum < "$D/site.toml") == "$before" ]] || fail "site.toml changed"
 }
 case_ invalid_site_refused t_invalid_site_refused
+
+# CR-214 (#1000): with no --dir the site folder is <repo>/deploy/site/pc-single, the one
+# deploy/compose.pc-only.yaml reads; its committed site.toml (with [wa]) is kept.
+t_default_dir_is_pc_single() {
+  local R=$W/repo-copy before
+  mkdir -p "$R/ops/pc-deploy" "$R/deploy/site" "$R/contracts/schemas"
+  cp "$INIT" "$R/ops/pc-deploy/init-site.sh"
+  cp "$REPO/contracts/schemas/site.schema.json" "$R/contracts/schemas/"
+  cp -R "$REPO/deploy/site/common" "$REPO/deploy/site/pc-single" "$R/deploy/site/"
+  rm -rf -- "$R/deploy/site/pc-single/secrets"
+  before=$(sha256sum < "$R/deploy/site/pc-single/site.toml")
+  OUT=$W/out/default.out ERR=$W/out/default.err
+  set +e
+  bash "$R/ops/pc-deploy/init-site.sh" > "$OUT" 2> "$ERR"
+  RC=$?
+  set -e
+  ((RC == 0)) || fail "exit $RC: $(cat "$ERR")"
+  [[ $(stat -c %a "$R/deploy/site/pc-single/secrets") == 700 ]] || fail "secrets/ not mode 700"
+  [[ $(ls "$R/deploy/site/pc-single/secrets" | wc -l) == 5 ]] || fail "not 5 secrets"
+  grep -qx "site.toml kept: $R/deploy/site/pc-single/site.toml" "$OUT" || fail "committed site.toml not kept"
+  [[ $(sha256sum < "$R/deploy/site/pc-single/site.toml") == "$before" ]] || fail "site.toml changed"
+  raw usage --bogus
+  grep -qF 'default <repo>/deploy/site/pc-single' "$ERR" || fail "usage does not name the default"
+}
+case_ default_dir_is_pc_single t_default_dir_is_pc_single
+
+t_one_wa_table() {
+  [[ $(grep -c '^\[wa\]' "$BASE_SITE") == 1 ]] || fail "template has no single [wa]"
+  [[ $(grep -c '^\[wa\]' "$D1/site.toml") == 1 ]] || fail "generated site.toml has $(grep -c '^\[wa\]' "$D1/site.toml") [wa] tables"
+}
+case_ one_wa_table t_one_wa_table
 
 t_bad_option() {
   raw bogus --bogus
