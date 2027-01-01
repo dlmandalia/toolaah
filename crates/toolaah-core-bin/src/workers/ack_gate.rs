@@ -14,6 +14,13 @@
 //!   `QUORUM_LOST`; `vps` never degrades to async or `single_node`. New commits never call it (M2):
 //!   only UNKNOWN rows and pre-restart rows up to L0 do. Each read updates `AppState.ready` (quorum
 //!   time, streaming, lag) for `/readyz` and M35.
+//! - **Reconnect** (CR-215). After a Postgres restart, `toolaah_db::db::MonConn` under `PgMon`
+//!   reopens the mon connection with a backoff of 200 ms doubling to a 2 s cap; a read inside the
+//!   backoff window fails at once without a socket. A failed read records nothing, so the quorum
+//!   goes stale within 1 s and `/readyz` is 503; the first good read makes it fresh again and
+//!   `/readyz` returns to 200 with no core restart. The gate logs one line on the first failure,
+//!   one per real reconnect attempt that fails (not the refusals inside the backoff window), and
+//!   one `replication read recovered after <ms> ms` line on the first good read after failures.
 //!
 //! The registered [`spawn`] builds its gate from `AppState::sync_mode` and
 //! `AppState::sync_standbys`, which `app::start` sets from `site.toml` with
@@ -29,6 +36,7 @@ use std::time::Duration;
 use tokio::sync::Notify;
 use tokio::task::JoinHandle;
 use toolaah_clock::{Clock, Mono};
+use toolaah_db::db::RECONNECTING;
 use toolaah_ports::{Error, ErrorCode};
 
 use super::outbox::supervise;
@@ -95,6 +103,37 @@ struct Quorum {
     waiting: Vec<u64>,
 }
 
+/// The run of failed reads since the last good one, for bounded logging (CR-215).
+#[derive(Default)]
+pub struct Failures {
+    since: Option<Mono>,
+}
+
+impl Failures {
+    /// The line to log for a failed read at `now`: the first failure and every real reconnect
+    /// attempt, not a refusal inside the mon backoff window.
+    pub fn failed(&mut self, e: &Error, now: Mono) -> Option<String> {
+        let first = self.since.is_none();
+        if first {
+            self.since = Some(now);
+        }
+        (first || !e.detail.starts_with(RECONNECTING))
+            .then(|| format!("toolaah-core-bin: ack_gate: replication read failed: {e}"))
+    }
+
+    /// The line to log for a good read at `now`: the recovery, once, after failures.
+    pub fn ok(&mut self, now: Mono) -> Option<String> {
+        let since = self.since.take()?;
+        let ms = now
+            .as_duration()
+            .saturating_sub(since.as_duration())
+            .as_millis();
+        Some(format!(
+            "toolaah-core-bin: ack_gate: replication read recovered after {ms} ms"
+        ))
+    }
+}
+
 /// The ack gate: one poller on the mon connection and the waiters it releases.
 pub struct Gate {
     mon: Arc<dyn Mon>,
@@ -103,6 +142,7 @@ pub struct Gate {
     mode: SyncMode,
     names: Vec<String>,
     quorum: Mutex<Quorum>,
+    failures: Mutex<Failures>,
     polled: Notify,
     waiter: Notify,
 }
@@ -123,6 +163,7 @@ impl Gate {
             mode,
             names,
             quorum: Mutex::new(Quorum::default()),
+            failures: Mutex::new(Failures::default()),
             polled: Notify::new(),
             waiter: Notify::new(),
         }
@@ -136,21 +177,27 @@ impl Gate {
     pub async fn poll_once(&self) {
         let read = self.mon.standbys().await;
         let now = self.clock.monotonic();
-        match read {
-            Ok(rows) => {
-                let (flushed, streaming, lag_ms) = self.tally(&rows);
-                {
-                    let mut q = self.lock();
-                    q.last_read = Some(now);
-                    q.flushed = flushed;
-                    q.streaming = streaming;
-                    q.lag_ms = lag_ms;
-                }
-                self.ready.set_quorum_ok_at(now);
-                self.ready.set_streaming(streaming);
-                self.ready.set_flush_lag_ms(lag_ms);
+        let mut failures = self.failures.lock().unwrap_or_else(PoisonError::into_inner);
+        let line = match &read {
+            Ok(_) => failures.ok(now),
+            Err(e) => failures.failed(e, now),
+        };
+        drop(failures);
+        if let Some(line) = line {
+            eprintln!("{line}");
+        }
+        if let Ok(rows) = read {
+            let (flushed, streaming, lag_ms) = self.tally(&rows);
+            {
+                let mut q = self.lock();
+                q.last_read = Some(now);
+                q.flushed = flushed;
+                q.streaming = streaming;
+                q.lag_ms = lag_ms;
             }
-            Err(e) => eprintln!("toolaah-core-bin: ack_gate: replication read failed: {e}"),
+            self.ready.set_quorum_ok_at(now);
+            self.ready.set_streaming(streaming);
+            self.ready.set_flush_lag_ms(lag_ms);
         }
         self.polled.notify_waiters();
     }
@@ -312,4 +359,54 @@ pub fn spawn(s: &AppState, sd: Shutdown) -> JoinHandle<()> {
             .await;
         }
     })
+}
+
+#[cfg(test)]
+mod tests {
+    #![allow(clippy::unwrap_used)]
+
+    use super::*;
+
+    fn at(ms: u64) -> Mono {
+        Mono::from_duration(Duration::from_millis(ms))
+    }
+
+    fn lost() -> Error {
+        Error::new(ErrorCode::Internal, "error communicating with database")
+    }
+
+    fn refused(left: u64) -> Error {
+        Error::new(
+            ErrorCode::Internal,
+            format!("{RECONNECTING}, next attempt in {left} ms"),
+        )
+    }
+
+    #[test]
+    fn failures_log_first_failure_real_attempts_and_recovery_once() {
+        let mut f = Failures::default();
+        assert_eq!(f.ok(at(0)), None, "no line while healthy");
+        assert!(f.failed(&lost(), at(100)).is_some(), "the first failure");
+        for t in [200, 300] {
+            assert_eq!(
+                f.failed(&refused(50), at(t)),
+                None,
+                "a refusal in the window"
+            );
+        }
+        assert!(
+            f.failed(&lost(), at(400)).is_some(),
+            "a real attempt failed"
+        );
+        assert_eq!(f.failed(&refused(300), at(500)), None);
+        assert_eq!(
+            f.ok(at(1_350)).as_deref(),
+            Some("toolaah-core-bin: ack_gate: replication read recovered after 1250 ms")
+        );
+        assert_eq!(f.ok(at(1_450)), None, "recovery is logged once");
+        assert!(
+            f.failed(&refused(200), at(2_000)).is_some(),
+            "the first failure of a new run is logged"
+        );
+    }
 }
