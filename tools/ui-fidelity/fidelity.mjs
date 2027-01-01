@@ -87,6 +87,8 @@ try {
       reducedMotion: 'reduce', colorScheme: cfg.colorScheme || 'light', locale: 'en-US', timezoneId: 'Asia/Kolkata' });
     for (const screen of cfg.screens) for (const state of screen.states || [{ name: 'default' }]) {
       const id = `${screen.name}__${bp.name}__${state.name}`.replace(/[^\w.-]+/g, '-');
+      // Detail rows name the case as screen / breakpoint / state, so the results table is the only place with one row per case id.
+      const ref = `${screen.name} / ${bp.name} / ${state.name}`;
       const page = await ctx.newPage();
       try {
         const P = await prep(page, { side: 'prototype', base: cfg.prototypeBase, path: screen.prototype }, screen, actionsFor(cfg, state, 'prototype'));
@@ -95,7 +97,7 @@ try {
         // a11y on the built app in this state
         const axe = await new AxeBuilder({ page }).analyze();
         const bad = axe.violations.filter(v => T.axeFail.includes(v.impact));
-        for (const v of bad) axeRows.push(`| ${id} | ${v.impact} | ${v.id} | ${v.nodes.length} | ${v.help} |`);
+        for (const v of bad) axeRows.push(`| ${ref} | ${v.impact} | ${v.id} | ${v.nodes.length} | ${v.help} |`);
         const a = PNG.sync.read(P.png), b = PNG.sync.read(A.png);
         fs.writeFileSync(path.join(out, 'img', id + '.prototype.png'), P.png); fs.writeFileSync(path.join(out, 'img', id + '.app.png'), A.png);
         let ratio = 1, note = '';
@@ -106,8 +108,8 @@ try {
         // token diff: exact match, every matched element
         let tm = 0;
         for (const [sel, pe] of Object.entries(P.tokens)) { const ae = A.tokens[sel] || [];
-          if (pe.length !== ae.length) { tm++; tokenRows.push(`| ${id} | \`${sel}\` | count | ${pe.length} | ${ae.length} |`); continue; }
-          pe.forEach((p, i) => { for (const k of Object.keys(p)) if (p[k] !== ae[i][k]) { tm++; tokenRows.push(`| ${id} | \`${sel}\`[${i}] | ${k} | ${p[k]} | ${ae[i][k]} |`); } }); }
+          if (pe.length !== ae.length) { tm++; tokenRows.push(`| ${ref} | \`${sel}\` | count | ${pe.length} | ${ae.length} |`); continue; }
+          pe.forEach((p, i) => { for (const k of Object.keys(p)) if (p[k] !== ae[i][k]) { tm++; tokenRows.push(`| ${ref} | \`${sel}\`[${i}] | ${k} | ${p[k]} | ${ae[i][k]} |`); } }); }
         const pass = !note.startsWith('size') && ratio <= T.maxDiffPixelRatio && tm === 0 && bad.length === 0;
         if (!pass) fails.push(id);
         rows.push(`| ${id} | ${(ratio * 100).toFixed(3)}% (${note}) | ${tm} | ${bad.length} | ${pass ? 'PASS' : '**FAIL**'} |`);

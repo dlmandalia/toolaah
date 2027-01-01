@@ -55,15 +55,20 @@ test('a missing selector fails that case, later cases still run, exit code 1', (
     { name: 'first', prototype: 'index.html', app: 'index.html', states: [{ name: 'default', actions: [click('#go')] }] },
     { name: 'broken', prototype: 'index.html', app: 'index.html',
       states: [{ name: 'default', actions: [click('#go')], appActions: [{ do: 'hover', selector: '#missing' }] }] },
+    { name: 'differs', prototype: 'index.html', app: 'index.html',
+      states: [{ name: 'default', appActions: [{ do: 'eval', js: "document.querySelector('main').append(document.createElement('h1'))" }] }] },
     { name: 'last', prototype: 'index.html', app: 'index.html', states: [{ name: 'default' }] },
   ] });
   assert.equal(r.status, 1, r.stderr + r.stdout);
-  assert.equal(r.rows.length, 3, r.report);
+  // One row per case id; token rows name the case as screen / breakpoint / state.
+  assert.equal(r.rows.length, 4, r.report);
   assert.match(r.rows[0], /^\| first__small__default \|.*\| PASS \|$/);
   assert.match(r.rows[1], /^\| broken__small__default \| 100\.000% \(error: app hover #missing: .*Timeout.*\) \| 0 \| 0 \| \*\*FAIL\*\* \|$/);
-  assert.match(r.rows[2], /^\| last__small__default \|.*\| PASS \|$/);
+  assert.match(r.rows[2], /^\| differs__small__default \|.*\| [1-9]\d* \| 0 \| \*\*FAIL\*\* \|$/);
+  assert.match(r.report, /^\| differs \/ small \/ default \| `h1` \| count \| 1 \| 2 \|$/m);
+  assert.match(r.rows[3], /^\| last__small__default \|.*\| PASS \|$/);
   assert.match(r.report, /^# UI fidelity gate: FAIL$/m);
-  assert.match(r.stdout, /FAIL: 2\/3 cases pass/);
+  assert.match(r.stdout, /FAIL: 2\/4 cases pass/);
 });
 
 test('all cases passing exits 0', () => {
