@@ -2,14 +2,14 @@
 //!
 //! [`PgConnector`] opens the M01 pools through `toolaah-db` plus the dedicated `toolaah_mon`
 //! connection, and scrubs every password from its errors. [`PgMon`] runs the `Mon` queries on that
-//! connection.
+//! connection through `toolaah_db::db::MonConn`, which reopens it after Postgres closes it, with a
+//! backoff of 200 ms doubling to a 2 s cap on the `Clock` port (CR-215). So `ack_gate` reads
+//! `pg_stat_replication` again, and `/readyz` returns to 200, with no core restart.
 
 use std::sync::Arc;
 
-use sqlx::{Connection, PgConnection};
-use tokio::sync::Mutex;
 use toolaah_clock::Clock;
-use toolaah_db::db::{DbConfig, PgDb};
+use toolaah_db::db::{DbConfig, MonConn, PgDb};
 use toolaah_ports::{Error, ErrorCode};
 
 use crate::app::{Connected, Connector, StartConfig, scrub};
@@ -44,7 +44,7 @@ impl Connector for PgConnector {
                     .execute(db.reads())
                     .await
                     .map_err(db_err)?;
-                let mon = PgConnection::connect(&cfg.mon_url).await.map_err(db_err)?;
+                let mon = MonConn::connect(&cfg.mon_url, self.clock.clone()).await?;
                 let db = Arc::new(db);
                 Ok(Connected {
                     db: db.clone(),
@@ -57,17 +57,15 @@ impl Connector for PgConnector {
     }
 }
 
-/// The dedicated non-pool `toolaah_mon` connection.
+/// The dedicated non-pool `toolaah_mon` connection; reconnects by itself with backoff (CR-215).
 pub struct PgMon {
-    conn: Mutex<PgConnection>,
+    conn: MonConn,
 }
 
 impl PgMon {
-    /// Wraps an open connection.
-    pub fn new(conn: PgConnection) -> PgMon {
-        PgMon {
-            conn: Mutex::new(conn),
-        }
+    /// Wraps an open mon connection.
+    pub fn new(conn: MonConn) -> PgMon {
+        PgMon { conn }
     }
 }
 
@@ -78,15 +76,14 @@ fn lsn(v: i64) -> u64 {
 impl Mon for PgMon {
     fn fence_probe(&self) -> BoxFut<'_, FenceProbe> {
         Box::pin(async move {
-            let mut c = self.conn.lock().await;
-            let (read_only, wal_end, flush): (bool, i64, Option<i64>) = sqlx::query_as(
-                "SELECT current_setting('default_transaction_read_only') = 'on', \
-                 (pg_current_wal_lsn() - '0/0'::pg_lsn)::bigint, \
-                 (SELECT max(flush_lsn - '0/0'::pg_lsn) FROM pg_stat_replication)::bigint",
-            )
-            .fetch_one(&mut *c)
-            .await
-            .map_err(db_err)?;
+            let (read_only, wal_end, flush): (bool, i64, Option<i64>) = self
+                .conn
+                .fetch_one(
+                    "SELECT current_setting('default_transaction_read_only') = 'on', \
+                     (pg_current_wal_lsn() - '0/0'::pg_lsn)::bigint, \
+                     (SELECT max(flush_lsn - '0/0'::pg_lsn) FROM pg_stat_replication)::bigint",
+                )
+                .await?;
             Ok(FenceProbe {
                 read_only,
                 wal_end: lsn(wal_end),
@@ -97,28 +94,25 @@ impl Mon for PgMon {
 
     fn current_wal_lsn(&self) -> BoxFut<'_, u64> {
         Box::pin(async move {
-            let mut c = self.conn.lock().await;
-            let (l0,): (i64,) =
-                sqlx::query_as("SELECT (pg_current_wal_lsn() - '0/0'::pg_lsn)::bigint")
-                    .fetch_one(&mut *c)
-                    .await
-                    .map_err(db_err)?;
+            let (l0,): (i64,) = self
+                .conn
+                .fetch_one("SELECT (pg_current_wal_lsn() - '0/0'::pg_lsn)::bigint")
+                .await?;
             Ok(lsn(l0))
         })
     }
 
     fn standbys(&self) -> BoxFut<'_, Vec<Standby>> {
         Box::pin(async move {
-            let mut c = self.conn.lock().await;
-            let rows: Vec<(String, bool, i64, Option<i64>)> = sqlx::query_as(
-                "SELECT application_name, state = 'streaming', \
-                 coalesce((flush_lsn - '0/0'::pg_lsn)::bigint, 0), \
-                 (extract(epoch FROM flush_lag) * 1000)::bigint \
-                 FROM pg_stat_replication",
-            )
-            .fetch_all(&mut *c)
-            .await
-            .map_err(db_err)?;
+            let rows: Vec<(String, bool, i64, Option<i64>)> = self
+                .conn
+                .fetch_all(
+                    "SELECT application_name, state = 'streaming', \
+                     coalesce((flush_lsn - '0/0'::pg_lsn)::bigint, 0), \
+                     (extract(epoch FROM flush_lag) * 1000)::bigint \
+                     FROM pg_stat_replication",
+                )
+                .await?;
             Ok(rows
                 .into_iter()
                 .map(|(name, streaming, flush, lag)| Standby {
