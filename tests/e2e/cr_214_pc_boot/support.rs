@@ -190,19 +190,34 @@ pub fn git(args: &[&str]) -> String {
     git_in(&repo_root(), args)
 }
 
-/// The merge base of HEAD with `origin/main` (falls back to `origin/main`).
-pub fn base() -> String {
+/// The fixed historical CR-214 change (CR-216): PR #1008's merge
+/// `fc9aa14b` has first parent `HIST_BASE` (main before CR-214) and second
+/// parent `HIST_END` (the CR-214 branch tip). The s* tests measure CR-214
+/// against these two, so they give the same answer on every branch.
+pub const HIST_BASE: &str = "73e80b75e5bcc0c395079681c6a0f9f472b2e81f";
+pub const HIST_END: &str = "a76a6b8af78ea8958296ca1c8caa5c0ca1b2fdb4";
+
+/// Fails (never skips) when a historical commit is not in this clone.
+pub fn require_commit(sha: &str) {
     let out = Command::new("git")
         .arg("-C")
         .arg(repo_root())
-        .args(["merge-base", "HEAD", "origin/main"])
+        .args(["cat-file", "-e", &format!("{sha}^{{commit}}")])
         .output()
-        .expect("git");
-    if out.status.success() {
-        String::from_utf8_lossy(&out.stdout).trim().to_string()
-    } else {
-        "origin/main".to_string()
-    }
+        .expect("git must be on PATH");
+    assert!(
+        out.status.success(),
+        "historical CR-214 commit {sha} is missing from this clone (shallow clone?); \
+         fetch full history (e.g. `git fetch --unshallow origin`) and rerun. \
+         This test does not skip. git said: {}",
+        String::from_utf8_lossy(&out.stderr).trim()
+    );
+}
+
+/// Main before CR-214 (`HIST_BASE`).
+pub fn base() -> String {
+    require_commit(HIST_BASE);
+    HIST_BASE.to_string()
 }
 
 /// A file as it was at `base()`.
@@ -446,24 +461,14 @@ pub fn lock_lines(text: &str) -> Vec<(String, String)> {
         .collect()
 }
 
-/// Files changed by the branch's own commits (first parent, no merges,
-/// since the merge base with origin/main) plus working-tree changes and
-/// untracked files. Merged-in main commits are not counted.
+/// Files changed by the CR-214 branch's own commits (first parent, no
+/// merges, `HIST_BASE..HIST_END`). Merged-in main commits are not counted.
 pub fn changed_paths() -> BTreeSet<String> {
     let b = base();
+    require_commit(HIST_END);
     let mut set = BTreeSet::new();
-    let range = format!("{b}..HEAD");
+    let range = format!("{b}..{HIST_END}");
     for l in git(&["log", "--first-parent", "--no-merges", "--format=", "--name-only", &range]).lines() {
-        if !l.trim().is_empty() {
-            set.insert(l.trim().to_string());
-        }
-    }
-    for l in git(&["diff", "--name-only", "HEAD"]).lines() {
-        if !l.trim().is_empty() {
-            set.insert(l.trim().to_string());
-        }
-    }
-    for l in git(&["ls-files", "--others", "--exclude-standard"]).lines() {
         if !l.trim().is_empty() {
             set.insert(l.trim().to_string());
         }
